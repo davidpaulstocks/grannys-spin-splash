@@ -14,7 +14,6 @@ import Phaser from 'phaser';
 
 import {
   GAME_HEIGHT,
-  GAME_WIDTH,
   WATER_PARTICLE_GRAVITY,
   WATER_PARTICLE_RADIUS,
   WATER_PARTICLE_SPEED,
@@ -24,6 +23,7 @@ import { COLOUR } from '../../utils/colour';
 import { distance } from '../../utils/math';
 import { SPINNER_HIT_RING_PADDING, resolveShotLock, spinnersForShot } from '../../utils/shotLock';
 import type { Spinner } from '../spinner/Spinner';
+import { view } from '../../utils/view';
 
 /** How far out of bounds (px) a particle may drift before being recycled. */
 const OUT_OF_BOUNDS_MARGIN = 20;
@@ -193,8 +193,8 @@ export class WaterParticle extends Phaser.GameObjects.Arc {
     this._lifeSeconds -= dt;
 
     const outOfBounds =
-      this.x < -OUT_OF_BOUNDS_MARGIN ||
-      this.x > GAME_WIDTH + OUT_OF_BOUNDS_MARGIN ||
+      this.x < view.left - OUT_OF_BOUNDS_MARGIN ||
+      this.x > view.right + OUT_OF_BOUNDS_MARGIN ||
       this.y > GAME_HEIGHT + OUT_OF_BOUNDS_MARGIN;
 
     if (this._lifeSeconds <= 0 || outOfBounds) {

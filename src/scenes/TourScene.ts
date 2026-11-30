@@ -36,6 +36,7 @@ import { createStatPill } from '../ui/StatPill';
 import { createTourNode } from '../ui/TourNode';
 import { COLOUR, COLOUR_HEX } from '../utils/colour';
 import { textStyle } from '../utils/typography';
+import { COVER_LEFT, COVER_WIDTH, view } from '../utils/view';
 
 /**
  * Layout. A header (back, title, stars owned) over one big card per venue.
@@ -45,7 +46,8 @@ import { textStyle } from '../utils/typography';
  */
 const BACK_X = 72;
 const HEADER_Y = 60;
-const STARS_PILL_X = GAME_WIDTH - 104;
+/** The stars pill is pinned this far in from the right edge of the screen. */
+const STARS_PILL_FROM_RIGHT = 104;
 
 const CARD_Y = 392;
 const CARD_WIDTH = 980;
@@ -105,7 +107,7 @@ export class TourScene extends Phaser.Scene {
       ),
     );
 
-    this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, COLOUR.cloud).setOrigin(0);
+    this.add.rectangle(COVER_LEFT, 0, COVER_WIDTH, GAME_HEIGHT, COLOUR.cloud).setOrigin(0);
     this.add
       .text(
         GAME_WIDTH / 2,
@@ -114,9 +116,9 @@ export class TourScene extends Phaser.Scene {
         textStyle('displayM', COLOUR_HEX.ink, COLOUR_HEX.cloud),
       )
       .setOrigin(0.5);
-    createStatPill(this, STARS_PILL_X, HEADER_Y, 'stars', totalStars(save));
+    createStatPill(this, view.right - STARS_PILL_FROM_RIGHT, HEADER_Y, 'stars', totalStars(save));
     createIconButton(this, {
-      x: BACK_X,
+      x: view.left + BACK_X,
       y: HEADER_Y,
       icon: drawBackIcon,
       onClick: () => this._leaveTo('HomeScene'),

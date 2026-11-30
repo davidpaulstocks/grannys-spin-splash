@@ -24,6 +24,7 @@ import { MuzzleBurst } from './MuzzleBurst';
 import { Sheen } from './Sheen';
 import { REVEAL_LAYOUT, revealGunScale } from './revealTiming';
 import type { RevealCtx } from './RevealTracker';
+import { view } from '../../utils/view';
 
 /** The vignette is painted small and stretched: a soft dark frame, Ink at its corners. */
 const VIGNETTE_W = 320;
@@ -180,7 +181,7 @@ export class FilmRig {
     }
     return scene.add
       .image(GAME_WIDTH / 2, GAME_HEIGHT / 2, this._vignetteKey)
-      .setDisplaySize(GAME_WIDTH, GAME_HEIGHT)
+      .setDisplaySize(view.width, GAME_HEIGHT)
       .setAlpha(0);
   }
 }

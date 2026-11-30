@@ -8,9 +8,17 @@ import { Conductor } from './audio/orchestra/Conductor';
 import { OrchestraGraph } from './audio/orchestra/OrchestraGraph';
 import { sampleBank } from './audio/orchestra/SampleBank';
 import { resolveScore } from './audio/scores';
-import { BACKGROUND_COLOUR, fitCameraToLogicalSize, SCALE_CONFIG } from './config';
+import {
+  BACKGROUND_COLOUR,
+  fitCameraToLogicalSize,
+  GAME_HEIGHT,
+  RENDER_SCALE,
+  SCALE_CONFIG,
+  windowViewWidth,
+} from './config';
 import type { BotSim } from './dev/botSim';
 import type { EntranceDebug, RevealDebug } from './dev/revealDebug';
+import { setViewWidth, view } from './utils/view';
 import * as poki from './poki';
 import { BootScene } from './scenes/BootScene';
 import { ResultsScene } from './scenes/ResultsScene';
@@ -103,6 +111,21 @@ async function boot(): Promise<void> {
     for (const scene of game.scene.scenes) {
       scene.events.on(Phaser.Scenes.Events.START, () => fitCameraToLogicalSize(scene));
       if (scene.cameras?.main) fitCameraToLogicalSize(scene);
+    }
+  });
+
+  // The view's width follows the window's shape (a phone turned, a browser resized): the canvas is
+  // resized, every camera re-centred, edge-pinned things re-place themselves (utils/view.ts), and
+  // the menu screens, which lay themselves out once, are drawn again.
+  const RELAID_SCENES = ['HomeScene', 'TourScene', 'ShopScene'];
+  window.addEventListener('resize', () => {
+    const width = windowViewWidth();
+    if (width === view.width) return;
+    game.scale.setGameSize(width * RENDER_SCALE, GAME_HEIGHT * RENDER_SCALE);
+    setViewWidth(width);
+    for (const scene of game.scene.getScenes(true)) {
+      fitCameraToLogicalSize(scene);
+      if (RELAID_SCENES.includes(scene.scene.key)) scene.scene.restart();
     }
   });
 

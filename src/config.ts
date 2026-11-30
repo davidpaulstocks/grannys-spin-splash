@@ -3,6 +3,7 @@
 import Phaser from 'phaser';
 
 import { COLOUR_HEX } from './utils/colour';
+import { landscapeViewWidth, setViewWidth, view } from './utils/view';
 
 export const GAME_WIDTH = 1280;
 export const GAME_HEIGHT = 720;
@@ -23,7 +24,8 @@ const RENDER_SCALE_STEP = 0.25;
  * device pixels, up to MAX_RENDER_SCALE, and every scene's camera zooms by
  * the same factor (`fitCameraToLogicalSize`). All layout stays in 1280x720
  * logical coordinates; only the number of pixels drawn changes. Measured
- * once at boot: a later resize just scales the canvas, as before.
+ * once at boot: a later resize just scales the canvas, as before (the view's
+ * width, though, follows the window: see `windowViewWidth`).
  */
 export const RENDER_SCALE = ((): number => {
   if (typeof window === 'undefined') return 1;
@@ -32,24 +34,37 @@ export const RENDER_SCALE = ((): number => {
   // estimate, and the result is capped).
   const viewWidth = window.innerWidth || window.screen.width;
   const viewHeight = window.innerHeight || window.screen.height;
-  const shownWidth = Math.min(viewWidth, (viewHeight * GAME_WIDTH) / GAME_HEIGHT);
-  const needed = (shownWidth * (window.devicePixelRatio || 1)) / GAME_WIDTH;
+  // The canvas is as tall as the screen unless the screen is squarer than 16:9 (then it is letterboxed
+  // by its width). Measured by height because a wide phone shows more than 1280 logical px across.
+  const shownHeight = Math.min(viewHeight, (viewWidth * GAME_HEIGHT) / GAME_WIDTH);
+  const needed = (shownHeight * (window.devicePixelRatio || 1)) / GAME_HEIGHT;
   const stepped = Math.round(needed / RENDER_SCALE_STEP) * RENDER_SCALE_STEP;
   return Math.min(MAX_RENDER_SCALE, Math.max(1, stepped));
 })();
 
+/** The logical width this window should show (utils/view.ts): 1280 on 16:9, up to 1560 on a wide phone. */
+export function windowViewWidth(): number {
+  if (typeof window === 'undefined') return GAME_WIDTH;
+  return landscapeViewWidth(
+    window.innerWidth || window.screen.width,
+    window.innerHeight || window.screen.height,
+  );
+}
+setViewWidth(windowViewWidth());
+
 export const SCALE_CONFIG: Phaser.Types.Core.ScaleConfig = {
   mode: Phaser.Scale.FIT,
   autoCenter: Phaser.Scale.CENTER_BOTH,
-  width: GAME_WIDTH * RENDER_SCALE,
+  width: view.width * RENDER_SCALE,
   height: GAME_HEIGHT * RENDER_SCALE,
   parent: 'game',
 };
 
 /**
- * Points a scene's camera at the 1280x720 logical play area, at the render
- * scale. Centred, so camera zoom effects (the Frenzy punch) still zoom about
- * the middle of the screen. Applied to every scene from main.ts.
+ * Points a scene's camera at the 1280x720 design box, at the render scale.
+ * Centred, so camera zoom effects (the Frenzy punch) still zoom about the
+ * middle of the screen, and a wider view (utils/view.ts) shows the same
+ * amount extra on each side. Applied to every scene from main.ts.
  */
 export function fitCameraToLogicalSize(scene: Phaser.Scene): void {
   const camera = scene.cameras.main;

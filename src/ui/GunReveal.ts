@@ -46,6 +46,7 @@ import { buildTagRow, showPill } from './reveal/RevealPanels';
 import { RevealEnding } from './reveal/RevealEnding';
 import { RevealTracker, type RevealCtx } from './reveal/RevealTracker';
 import { REVEAL_DEPTH, REVEAL_LAYOUT, revealTimeline } from './reveal/revealTiming';
+import { COVER_WIDTH } from '../utils/view';
 
 export interface GunRevealConfig {
   /** The gun just bought. */
@@ -147,7 +148,7 @@ function openReveal(
   };
 
   const backdrop = scene.add
-    .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, COLOUR.ink, 1)
+    .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, COVER_WIDTH, GAME_HEIGHT, COLOUR.ink, 1)
     .setInteractive();
   backdrop.on('pointerup', skip);
   root.add(backdrop);

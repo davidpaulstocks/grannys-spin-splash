@@ -17,6 +17,7 @@ import { COLOUR, COLOUR_HEX } from '../../utils/colour';
 import { pillRadius } from '../../utils/math';
 import { EASE } from '../../utils/tween';
 import { textStyle } from '../../utils/typography';
+import { view } from '../../utils/view';
 
 /** Above the wall and the count-in's numbers' neighbours; the same layer as the pause button. */
 const DEPTH = 400;
@@ -62,7 +63,7 @@ export class JamControls {
     const scene = _d.scene;
     this._buildTag();
     createIconButton(scene, {
-      x: BUTTON_X,
+      x: view.left + BUTTON_X,
       y: BUTTON_Y,
       icon: drawHomeIcon,
       diameter: BUTTON_DIAMETER,
@@ -71,7 +72,7 @@ export class JamControls {
     }).setDepth(DEPTH);
 
     const gunButton = createIconButton(scene, {
-      x: GAME_WIDTH - BUTTON_X,
+      x: view.right - BUTTON_X,
       y: BUTTON_Y,
       diameter: BUTTON_DIAMETER,
       onClick: _d.onGun,
@@ -83,7 +84,7 @@ export class JamControls {
 
     this._name = scene.add
       .text(
-        GAME_WIDTH - BUTTON_X + BUTTON_DIAMETER / 2,
+        view.right - BUTTON_X + BUTTON_DIAMETER / 2,
         BUTTON_Y - NAME_GAP,
         '',
         textStyle('bodyL', COLOUR_HEX.cloud, COLOUR_HEX.ink),

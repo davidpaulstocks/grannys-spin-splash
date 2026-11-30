@@ -69,6 +69,7 @@ import {
   SCORE_TOP,
   SLOT_CENTRE_Y,
 } from './results/resultsLayout';
+import { view } from '../utils/view';
 
 const FADE_IN_MS = 300;
 const PATH_DELAY_MS = 150;
@@ -110,7 +111,7 @@ export class ResultsScene extends Phaser.Scene {
       this._unlocks.getSelectedGrannyId(),
       passed,
     );
-    this._pill = createStatPill(this, PILL_X, PILL_Y, 'coins', vaultBefore);
+    this._pill = createStatPill(this, view.left + PILL_X, PILL_Y, 'coins', vaultBefore);
     const score = new ResultsScore(this, {
       x: CENTRE_X,
       y: SCORE_TOP + SCORE_HEIGHT / 2,

@@ -18,6 +18,7 @@ import { createButton } from '../ui/Button';
 import { createPanel } from '../ui/Panel';
 import { COLOUR } from '../utils/colour';
 import { DURATION } from '../utils/tween';
+import { COVER_LEFT, COVER_WIDTH } from '../utils/view';
 
 const DIM_ALPHA = 0.7;
 
@@ -49,7 +50,7 @@ export class PauseScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, COLOUR.ink, DIM_ALPHA).setOrigin(0);
+    this.add.rectangle(COVER_LEFT, 0, COVER_WIDTH, GAME_HEIGHT, COLOUR.ink, DIM_ALPHA).setOrigin(0);
     createPanel(this, {
       x: CENTRE_X,
       y: CENTRE_Y,

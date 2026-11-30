@@ -9,12 +9,12 @@
 
 import Phaser from 'phaser';
 
-import { GAME_WIDTH } from '../../config';
 import type { Spinner } from '../spinner/Spinner';
 import type { WaterParticle } from '../waterParticle/WaterParticle';
 import { VISIT_MOTION as M } from './visitorTuning.data';
 import type { VisitorDef, VisitorHit, VisitorPhase } from './visitor.types';
 import { VisitorBody } from './VisitorBody';
+import { view } from '../../utils/view';
 
 const { Back } = Phaser.Math.Easing;
 const NO_SPINNERS: readonly Spinner[] = [];
@@ -60,8 +60,9 @@ export abstract class Visitor extends Phaser.GameObjects.Container {
     this._baseY = spec.y;
     const width = spec.widthPx ?? spec.def.artPx;
     const half = width * M.offscreenFraction;
-    this._startX = spec.dir > 0 ? -half : GAME_WIDTH + half;
-    this._endX = spec.dir > 0 ? GAME_WIDTH + half : -half;
+    // Off the edges of what the screen shows, which is wider than the design box on a phone held sideways.
+    this._startX = spec.dir > 0 ? view.left - half : view.right + half;
+    this._endX = spec.dir > 0 ? view.right + half : view.left - half;
     this._peekX = this._startX + spec.dir * width * M.peekFraction;
     this._x = this._startX;
     this._body = new VisitorBody(scene, spec.def, spec.dir);

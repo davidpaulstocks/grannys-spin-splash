@@ -10,7 +10,6 @@
 import Phaser from 'phaser';
 
 import { AD_MUTE_HOOKS } from '../audio/AudioBus';
-import { GAME_WIDTH } from '../config';
 import { WORLD_DEFS } from '../entities/world/world.data';
 import { drawWorldBackground } from '../entities/world/worldBackgrounds';
 import { adManager } from '../systems/AdManager';
@@ -45,6 +44,7 @@ import {
   buildTitle,
   type HomeGrannyConfig,
 } from './home/homeDecor';
+import { view } from '../utils/view';
 
 /**
  * Layout. Along the top: what the player owns (coins, stars), the wordmark,
@@ -57,7 +57,8 @@ const STARS_PILL_X = 264;
 const PILLS_Y = 50;
 const SHOP_X = 440;
 const SHOP_Y = 52;
-const GIFT_X = GAME_WIDTH - 176;
+/** The daily gift is pinned this far in from the right edge of the screen. */
+const GIFT_FROM_RIGHT = 176;
 const GIFT_Y = 54;
 
 const ALL_GIGS_X = 104;
@@ -116,8 +117,8 @@ export class HomeScene extends Phaser.Scene {
 
     this._setBackdrop();
     buildTitle(this);
-    this._coinsPill = createStatPill(this, COINS_PILL_X, PILLS_Y, 'coins', save.vault);
-    createStatPill(this, STARS_PILL_X, PILLS_Y, 'stars', totalStars(save));
+    this._coinsPill = createStatPill(this, view.left + COINS_PILL_X, PILLS_Y, 'coins', save.vault);
+    createStatPill(this, view.left + STARS_PILL_X, PILLS_Y, 'stars', totalStars(save));
     const granny: HomeGrannyConfig = {
       grannyId: this._unlocks.getSelectedGrannyId(),
       onTap: () => this._chooseGranny(),
@@ -128,12 +129,12 @@ export class HomeScene extends Phaser.Scene {
     buildTalentTag(this, granny);
     this._setCard();
     createDailyGiftButton(this, {
-      x: GIFT_X,
+      x: view.right - GIFT_FROM_RIGHT,
       y: GIFT_Y,
       onClaimed: (vault) => this._coinsPill.setValue(vault),
     });
     createSavingForStrip(this, {
-      x: SAVING_X,
+      x: view.left + SAVING_X,
       y: SAVING_Y,
       reward: nextReward(save),
       onTap: () => this._goTo('ShopScene'),
@@ -158,7 +159,7 @@ export class HomeScene extends Phaser.Scene {
       onClick: () => void this._play(),
     });
     createIconButton(this, {
-      x: ALL_GIGS_X,
+      x: view.left + ALL_GIGS_X,
       y: ALL_GIGS_Y,
       icon: drawTourIcon,
       diameter: ALL_GIGS_DIAMETER,

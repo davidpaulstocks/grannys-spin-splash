@@ -26,12 +26,13 @@ import { ScoreBar } from '../ui/ScoreBar';
 import { TimerDial } from '../ui/TimerDial';
 import { UrgencyOverlay } from '../ui/UrgencyOverlay';
 import { WaterBar } from '../ui/WaterBar';
+import { view } from '../utils/view';
 
 /**
  * Top-right, left of the touch pause button's corner (96 px wide, 16 px
  * margin). The score bar owns the centre of the top strip.
  */
-const TIMER_X = GAME_WIDTH - 16 - 96 - 16 - 48;
+const TIMER_FROM_RIGHT = 16 + 96 + 16 + 48;
 const TIMER_Y = 46;
 
 export class HUDScene extends Phaser.Scene {
@@ -47,7 +48,7 @@ export class HUDScene extends Phaser.Scene {
   }
 
   create(): void {
-    this._timerDial = new TimerDial(this, TIMER_X, TIMER_Y);
+    this._timerDial = new TimerDial(this, view.right - TIMER_FROM_RIGHT, TIMER_Y);
     this._scoreBar = new ScoreBar(this);
     this._waterBar = new WaterBar(
       this,
@@ -57,7 +58,7 @@ export class HUDScene extends Phaser.Scene {
       WATER_BAR_HEIGHT,
     );
     this._frenzyMeterUI = new FrenzyMeterUI(this);
-    this._urgencyOverlay = new UrgencyOverlay(this, GAME_WIDTH, GAME_HEIGHT);
+    this._urgencyOverlay = new UrgencyOverlay(this, GAME_HEIGHT);
     this._lastRefreshAt = this.time.now;
   }
 

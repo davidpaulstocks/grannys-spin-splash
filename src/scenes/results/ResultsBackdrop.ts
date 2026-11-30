@@ -3,11 +3,12 @@
 import type Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../../assets/keys';
-import { GAME_HEIGHT, GAME_WIDTH } from '../../config';
+import { GAME_HEIGHT } from '../../config';
 import { drawWorldBackground } from '../../entities/world/worldBackgrounds';
 import { COLOUR } from '../../utils/colour';
 import { EASE } from '../../utils/tween';
 import { GRANNY_HEIGHT, GRANNY_X, GRANNY_Y } from './resultsLayout';
+import { COVER_LEFT, COVER_WIDTH } from '../../utils/view';
 
 const BACKDROP_DIM_ALPHA = 0.5;
 const BOUNCE_PX = 14;
@@ -21,7 +22,9 @@ export function buildResultsBackdrop(
   passed: boolean,
 ): Phaser.GameObjects.Image | null {
   drawWorldBackground(scene, worldId);
-  scene.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, COLOUR.cloud, BACKDROP_DIM_ALPHA).setOrigin(0);
+  scene.add
+    .rectangle(COVER_LEFT, 0, COVER_WIDTH, GAME_HEIGHT, COLOUR.cloud, BACKDROP_DIM_ALPHA)
+    .setOrigin(0);
 
   const key = SPRITE_KEYS.grannyPose(grannyId, 'front');
   if (!scene.textures.exists(key)) return null;

@@ -18,9 +18,9 @@
 import Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../assets/keys';
-import { GAME_WIDTH } from '../config';
 import type { InputManager } from '../systems/InputManager';
 import { usesTouchControls } from './touchControls';
+import { view } from '../utils/view';
 
 /**
  * 96 logical px keeps the touch target at or above the 44pt/48dp minimum
@@ -50,7 +50,7 @@ export function createPauseButton(
 ): void {
   if (!usesTouchControls(scene.sys.game)) return;
 
-  const x = GAME_WIDTH - MARGIN - BUTTON_SIZE / 2;
+  const x = view.right - MARGIN - BUTTON_SIZE / 2;
   const y = MARGIN + BUTTON_SIZE / 2;
 
   const image = scene.add

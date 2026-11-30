@@ -33,6 +33,7 @@ import {
   STRIP_PAGE_SIZE,
   visibleCount,
 } from './venueStripPaging';
+import { view } from '../utils/view';
 
 export interface VenueStripConfig {
   /** Vertical centre of the (unraised) tiles. */
@@ -125,7 +126,10 @@ export function createVenueStrip(scene: Phaser.Scene, config: VenueStripConfig):
   } {
     const make = (direction: -1 | 1): Phaser.GameObjects.Container =>
       createIconButton(scene, {
-        x: direction === -1 ? ARROW_CENTRE_FROM_EDGE : GAME_WIDTH - ARROW_CENTRE_FROM_EDGE,
+        x:
+          direction === -1
+            ? view.left + ARROW_CENTRE_FROM_EDGE
+            : view.right - ARROW_CENTRE_FROM_EDGE,
         y: config.y,
         icon: direction === -1 ? drawBackIcon : drawForwardIcon,
         diameter: ARROW_DIAMETER,

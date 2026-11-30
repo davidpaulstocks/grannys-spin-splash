@@ -9,6 +9,7 @@ import Phaser from 'phaser';
 
 import { GAME_HEIGHT, GAME_WIDTH } from '../../config';
 import { COLOUR, shade } from '../../utils/colour';
+import { keepPlaced, view } from '../../utils/view';
 
 /*
  * Removed 2026-09-12: a soft cream scrim used to be painted over the wall
@@ -247,8 +248,10 @@ const BACKGROUND_DRAWERS: Readonly<Record<string, (scene: Phaser.Scene) => void>
 /** Draws an already-loaded illustrated background, scaled to cover the canvas with no distortion (may crop slightly). */
 function drawIllustratedBackground(scene: Phaser.Scene, textureKey: string): void {
   const image = scene.add.image(GAME_WIDTH / 2, GAME_HEIGHT / 2, textureKey).setDepth(-100);
-  const scale = Math.max(GAME_WIDTH / image.width, GAME_HEIGHT / image.height);
-  image.setScale(scale);
+  // Cover whatever the screen shows: all of the picture on 16:9, a little cropped top and bottom on a wider phone.
+  keepPlaced(scene, () =>
+    image.setScale(Math.max(view.width / image.width, GAME_HEIGHT / image.height)),
+  );
 }
 
 /** Renders the named world's backdrop — real illustrated art if it's loaded, else the procedural placeholder. */

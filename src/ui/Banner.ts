@@ -7,11 +7,11 @@ import {
   FRENZY_SHAKE_DURATION_MS,
   FRENZY_SHAKE_INTENSITY,
   GAME_HEIGHT,
-  GAME_WIDTH,
 } from '../config';
 import { COLOUR, COLOUR_HEX } from '../utils/colour';
 import { BOUNCE_OVERSHOOT, DURATION, EASE } from '../utils/tween';
 import { textStyle } from '../utils/typography';
+import { COVER_LEFT, COVER_WIDTH } from '../utils/view';
 
 const ENTRANCE_START_SCALE = 0.3;
 const FLASH_ALPHA = 0.8;
@@ -53,7 +53,7 @@ export function playFrenzyImpact(scene: Phaser.Scene): void {
   scene.cameras.main.shake(FRENZY_SHAKE_DURATION_MS, FRENZY_SHAKE_INTENSITY);
 
   const flash = scene.add
-    .rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, COLOUR.cloud, FLASH_ALPHA)
+    .rectangle(COVER_LEFT, 0, COVER_WIDTH, GAME_HEIGHT, COLOUR.cloud, FLASH_ALPHA)
     .setOrigin(0)
     .setDepth(250);
   scene.tweens.add({
