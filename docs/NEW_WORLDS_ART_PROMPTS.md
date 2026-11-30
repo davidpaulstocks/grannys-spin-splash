@@ -1,5 +1,8 @@
 # Art prompts for worlds 7 to 16 (written 2026-11-28)
 
+> **2026-11-30: the Ice Palace is dropped** (David's decision; Antarctica, in section 5, covers it). Its
+> rows have been removed from the tables below; nothing is to be painted for it.
+
 Everything David needs to paint for the ten new worlds, ready to paste into Nano Banana. For each
 picture: attach the reference image named, paste the template, and add the world's own lines where
 marked. **The session must send David the reference image file with each prompt** (he does not go
@@ -29,7 +32,6 @@ No people, no animals, no characters, no weapons, no text, no user interface.
 | `jungle`  | Jungle          | a sunny jungle clearing in front of an ancient, friendly stone temple, with big leaves, hanging vines, bright flowers and a waterfall glimpsed at one edge. | The wall is the temple's big smooth stone front, lightly mossy at its edges. |
 | `castle`  | Castle          | the great hall of a cheerful storybook castle, with stone arches, tall windows with coloured light, bunting and a red carpet.                               | The wall is a huge plain cream tapestry hanging between two pillars.         |
 | `beach`   | Beach           | a sunny seaside beach, with gentle waves, a striped deckchair, a sandcastle and a lighthouse far off.                                                       | The wall is the big pastel-painted wooden side of a beach hut.               |
-| `ice`     | Ice Palace      | the inside of a sparkling ice palace on a snowy mountain, with icicles, frosted pillars and snowy pines seen through an arch.                               | The wall is a great smooth wall of pale blue ice.                            |
 | `saloon`  | Wild West       | a friendly Wild West town street at golden hour, with a water trough, barrels, a wagon wheel and cactus hills far off.                                      | The wall is the big plain wooden front of a barn.                            |
 | `haunted` | Haunted House   | the hallway of a friendly, not scary, haunted house, with a crooked staircase, candles, cobwebs and a smiling portrait frame left empty.                    | The wall is a big wall of faded striped wallpaper.                           |
 | `toyshop` | Toy Shop        | the inside of a cosy old toy shop, with shelves of toys at the edges, a rocking horse, a train track on the floor and fairy lights.                         | The wall is a big empty display board in the middle of the shop.             |
@@ -72,7 +74,6 @@ The six, reading left to right, top row first:
 | `jungle`  | 1. A huge glossy green jungle leaf. 2. A curtain of hanging vines with pink flowers. 3. A cheeky monkey hanging by its tail, holding a gold coin. 4. A toucan with a huge colourful beak, a gold coin in it. 5. A bunch of bright yellow bananas, sparkling. 6. A small golden jungle idol with a friendly face, gleaming. |
 | `castle`  | 1. A big royal banner in pink and gold on a pole. 2. A large round knight's shield with a star on it. 3. A tiny friendly baby dragon clutching a gold coin. 4. A cheeky raven with a gold coin in its beak. 5. A jewelled golden crown, sparkling. 6. A big golden key with a heart-shaped bow, gleaming.                  |
 | `beach`   | 1. A big open striped beach umbrella. 2. A large flapping beach towel with a sun pattern. 3. A hermit crab in a pink shell holding a gold coin. 4. A pelican with a gold coin in its big beak. 5. An ice cream cone with three scoops and a wafer, sparkling. 6. A golden starfish, gleaming.                              |
-| `ice`     | 1. A big fluffy snow cloud dropping snowflakes. 2. A long woolly scarf in pink and mint stripes, flapping. 3. A cheeky penguin sliding on its tummy, holding a gold coin. 4. A white arctic fox with a gold coin in its mouth. 5. A mug of hot chocolate with marshmallows, steaming. 6. A big golden snowflake, gleaming. |
 | `saloon`  | 1. A big round tumbleweed. 2. A pair of wooden swing doors. 3. A raccoon in a little neckerchief holding a gold coin. 4. A magpie with a gold coin in its beak. 5. A shiny gold sheriff's star badge with no writing. 6. A golden horseshoe, gleaming.                                                                     |
 | `haunted` | 1. A friendly smiling bedsheet ghost. 2. A big round cobweb with dewdrops. 3. A little purple bat with a toothy grin, holding a gold coin. 4. A round cheerful spider on a thread, holding a gold coin. 5. A smiling jack-o'-lantern pumpkin, glowing. 6. A golden wrapped sweet, gleaming.                                |
 | `toyshop` | 1. A wobbly tower of colourful building blocks. 2. A big diamond kite with a ribbon tail. 3. A wind-up toy mouse with a key in its back, holding a gold coin. 4. A cheeky teddy bear hugging a gold coin. 5. A bright spinning top, sparkling. 6. A golden toy train engine, gleaming.                                     |
