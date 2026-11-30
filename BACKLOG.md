@@ -13,8 +13,8 @@
 
 | # | Painting | Inbox file | Prompt sent | Arrived | Cut in |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Macaron Blaster | `_art_inbox/guns/sheet-kid-macaron` | 2026-11-30 | no | no |
-| 2 | His son's blasters, sheet 1 | `_art_inbox/guns/sheet-kid-1` | no | no | no |
+| 1 | Macaron Blaster | `_art_inbox/guns/sheet-kid-macarons` (his file name) | 2026-11-30 | 2026-11-30 | picture, nozzle and hero cut (`public/sprites/guns/macaron_blaster/`); the gun itself not yet built |
+| 2 | His son's blasters, sheet 1 | `_art_inbox/guns/sheet-kid-1` | 2026-11-30 | no | no |
 | 3 | His son's blasters, sheet 2 | `_art_inbox/guns/sheet-kid-2` | no | no | no |
 | 4 | Tall backdrops: garden, workshop, kitchen, funfair, disco, ship | `_art_inbox/worlds/<id>_bg_tall` | 2026-11-28 (by the last session) | none on 2026-11-30 | no |
 | 5 | Golden Spinner picture | `_art_inbox/visitors/golden_spinner` | no | no | no |
@@ -25,6 +25,8 @@
 - [x] **Job 0, Golden Spinner aim and treat aim.** The Golden Spinner takes the aim like a visitor: always within its radius plus 12 px, and out to 90 px while the pointer is not on an instrument's body; it gets a gold ring and shots locked onto it are tested against it alone (`pickAimLock` in `src/utils/shotLock.ts`, `FireControl.ts`). A treat within 110 px of the pointer takes the aim before an instrument does, unless the pointer is inside an instrument's body (`treatAimReachPx`). Nothing about how often either appears, how they move or what they pay was changed. Checked on screen by Claude (Disco and Garden, forced spawn: gold ring, locked, claimed in under 1.5 s); the treat rule is covered by unit tests only. Not played by David. The Golden Spinner's painted picture is in the art queue; it still wears the old drawing.
   - Power-ups: a milder form of the same problem. A pickup takes the aim only when the pointer is within 38 px of it; further out an instrument's snap wins. Left as they are, as the brief says.
   - Noted, not changed: a Golden Spinner pays 10 coins outright, which is nothing against gig totals in the thousands, and outside the Disco one rarely appears (first spawn 25 to 40 s into gigs of 20 to 30 s).
+- [x] **Job 0b, leftover white cut out of the visitors.** The visitors set takes `holes` seeds like the guns (`tools/visitor-sheets.json`, `punch_holes` in `tools/slice-instrument-sheet.py`, which also gained `--only <sheet>`). Claude looked at every enclosed near-white region of all 24 on a coloured background and seeded 13 pictures: the watering can (both handles), trophy (both handles), umbrella (strap loop), balloons (between the strings), flamingo (the ring's hole), pigeon (inside the headphone band, between the legs), gnome (between the ropes, arms and body), dodgem (inside the steering wheel), ship's sail (between the ropes and the yard, between the yard and the sail), fishing net (the rope loop), parrot (between the legs), crab (inside the claw), golden compass (the ring). Left as paint: the seagull, the three cloths, the bloomers' waistband, beards, eyes, highlights, the compass dial, and the fishing net's mesh (it is shaded, not plain white). Checked on green and on Ink; `git status` showed only those 13 pictures changed. Not seen in the game by David.
+  - **Instruments looked over, nothing cut (waiting for David's word).** Enclosed white that is background showing through: French horn, trumpet, trombone and tuba (between the tubes), vibraphone and marimba (the large panels under the bars), drum kit (under and between the drums), the cymbal, snare and tom stands (between the tripod legs), clappers (the gap between the paddles), piano (a strip beside the leg), mirror ball (its hanging ring), euphonium (probably, between its tubes: silver on white is hard to tell). Left on purpose before: the harp's strings and the whisk. They sit on a cream disc in the game, so it shows little.
 
 ## Uplift — Granny's Grand Tour (2026-11-25)
 

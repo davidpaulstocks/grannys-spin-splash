@@ -4,6 +4,7 @@
 Usage:  npm run instruments           (reads _art_inbox/instruments/<sheet name>.png, .jpg, .jpeg or .webp)
         npm run visitors              (the same for the visitors: --set visitors)
         npm run guns                  (the same for the guns: --set guns)
+        npm run guns -- --only <sheet>  (any set: cut just that sheet, e.g. one that has just arrived)
 
 --set instruments (the default) cuts the instrument sheets named in tools/instrument-sheets.json
 into public/sprites/instruments. --set visitors cuts the two visitor sheets named in
@@ -259,7 +260,8 @@ def place_like_small(tile, small_path):
 
 
 def punch_holes(canvas, seeds, factor=1):
-    """Makes enclosed white see-through: from each seed (x, y in the small 384x256 picture, scaled by
+    """Makes enclosed white see-through: from each seed (x, y in the small picture: 384x256 for a gun,
+    256x256 for a visitor or an instrument; scaled by
     `factor` for a hero picture) every connected near-white pixel loses its alpha. For shapes with a real
     hole, such as the middle of a coiled hose, which the border flood-fill cannot reach."""
     if not seeds:
@@ -383,6 +385,8 @@ def slice_sheet(path, icons, out_dir, wide=False, flip=(), nozzles=None, hero=Fa
         square = Image.new("RGBA", (side, side), (0, 0, 0, 0))
         square.paste(tile, ((side - tile.width) // 2, (side - tile.height) // 2))
         square = square.resize((OUTPUT_SIZE, OUTPUT_SIZE), Image.LANCZOS)
+        # Enclosed white the border flood-fill cannot reach (inside a handle, between strings): seeds per id.
+        square = punch_holes(square, (holes or {}).get(icon))
         square.save(os.path.join(out_dir, f"{icon}.png"))
         written.append(icon)
     return written
@@ -397,6 +401,8 @@ def main():
     parser.add_argument("--hero-only", action="store_true",
                         help="guns: cut only the hero pictures, leave 0.webp and anchor.json alone")
     parser.add_argument("--no-optimise", action="store_true", help="skip `npm run optimise` (PNG -> WebP)")
+    parser.add_argument("--only", action="append", metavar="SHEET",
+                        help="cut only this sheet (its name in the sheets file); may be given more than once")
     args = parser.parse_args()
     chosen = SETS[args.art_set]
     args.inbox = args.inbox or chosen["inbox"]
@@ -406,6 +412,8 @@ def main():
         sheets = json.load(f)["sheets"]
     done = []
     for name, entry in sheets.items():
+        if args.only and name not in args.only:
+            continue
         icons, flip = (entry["ids"], entry.get("flip", [])) if isinstance(entry, dict) else (entry, [])
         nozzles = entry.get("nozzle") if isinstance(entry, dict) else None
         holes = entry.get("holes") if isinstance(entry, dict) else None
