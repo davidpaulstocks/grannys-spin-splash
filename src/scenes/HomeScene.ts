@@ -44,40 +44,18 @@ import {
   buildTitle,
   type HomeGrannyConfig,
 } from './home/homeDecor';
+import { homeLayout, type HomeLayout } from './home/homeLayout';
 import { view } from '../utils/view';
 
 /**
- * Layout. Along the top: what the player owns (coins, stars), the wordmark,
- * SHOP, and when there is one the daily gift. In the middle: Granny on the
- * left, ALL GIGS beneath her, and on the right the next-gig card with the one
- * big PLAY button under it. Along the bottom: the five venue tiles.
+ * Layout (the places are in home/homeLayout.ts, one set sideways and one upright). Sideways, along
+ * the top: what the player owns (coins, stars), the wordmark, SHOP, and when there is one the daily
+ * gift; in the middle: Granny on the left, ALL GIGS beneath her, and on the right the next-gig card
+ * with the one big PLAY button under it; along the bottom: the five venue tiles. Upright, the same
+ * pieces are stacked in one column over three venue tiles.
  */
-const COINS_PILL_X = 104;
-const STARS_PILL_X = 264;
-const PILLS_Y = 50;
-const SHOP_X = 440;
-const SHOP_Y = 52;
-/** The daily gift is pinned this far in from the right edge of the screen. */
-const GIFT_FROM_RIGHT = 176;
-const GIFT_Y = 54;
-
-const ALL_GIGS_X = 104;
-const ALL_GIGS_Y = 480;
 const ALL_GIGS_DIAMETER = 64;
-
-const CARD_X = 890;
-const CARD_Y = 302;
-const PLAY_Y = 524;
-const PLAY_MIN_WIDTH = 420;
-/** JAM: a small secondary button to the right of PLAY, only once the selected venue's Jam is open. */
-const JAM_X = 1190;
 const JAM_MIN_WIDTH = 110;
-
-/** "Saving for" strip: under the pills, above ALL GIGS, clear of Granny's left edge (about 270). */
-const SAVING_X = 136;
-const SAVING_Y = 194;
-
-const STRIP_Y = 652;
 
 export class HomeScene extends Phaser.Scene {
   private _unlocks = new UnlockManager(saveManager);
@@ -91,6 +69,8 @@ export class HomeScene extends Phaser.Scene {
   private _card: Phaser.GameObjects.GameObject[] = [];
   private _strip!: VenueStrip;
   private _jamButton: Phaser.GameObjects.GameObject | null = null;
+  /** Where everything stands on this screen (home/homeLayout.ts), set at the top of create(). */
+  private _at: HomeLayout = homeLayout(view);
 
   constructor() {
     super('HomeScene');
@@ -116,33 +96,38 @@ export class HomeScene extends Phaser.Scene {
         : playGig(save, this._venueId);
 
     this._setBackdrop();
-    buildTitle(this);
-    this._coinsPill = createStatPill(this, view.left + COINS_PILL_X, PILLS_Y, 'coins', save.vault);
-    createStatPill(this, view.left + STARS_PILL_X, PILLS_Y, 'stars', totalStars(save));
+    const at = homeLayout(view);
+    this._at = at;
+    buildTitle(this, at.title);
+    this._coinsPill = createStatPill(this, at.coins.x, at.coins.y, 'coins', save.vault);
+    createStatPill(this, at.stars.x, at.stars.y, 'stars', totalStars(save));
     const granny: HomeGrannyConfig = {
       grannyId: this._unlocks.getSelectedGrannyId(),
       onTap: () => this._chooseGranny(),
       news: hasGrannyNews(save),
       nextLine: nextGrannyLine(save),
+      at: at.granny,
+      badgeY: at.badgeY,
+      tagAt: at.tag,
     };
     buildGranny(this, granny);
     buildTalentTag(this, granny);
     this._setCard();
     createDailyGiftButton(this, {
-      x: view.right - GIFT_FROM_RIGHT,
-      y: GIFT_Y,
+      x: at.gift.x,
+      y: at.gift.y,
       onClaimed: (vault) => this._coinsPill.setValue(vault),
     });
     createSavingForStrip(this, {
-      x: view.left + SAVING_X,
-      y: SAVING_Y,
+      x: at.saving.x,
+      y: at.saving.y,
       reward: nextReward(save),
       onTap: () => this._goTo('ShopScene'),
     });
 
     const shopButton = createButton(this, {
-      x: SHOP_X,
-      y: SHOP_Y,
+      x: at.shop.x,
+      y: at.shop.y,
       label: 'SHOP',
       variant: 'secondary',
       size: 'sm',
@@ -150,17 +135,17 @@ export class HomeScene extends Phaser.Scene {
     });
     if (shopHasNews(save)) buildShopDot(this, shopButton);
     createButton(this, {
-      x: CARD_X,
-      y: PLAY_Y,
+      x: at.play.x,
+      y: at.play.y,
       label: 'PLAY',
       variant: 'primary',
       size: 'lg',
-      minWidth: PLAY_MIN_WIDTH,
+      minWidth: at.play.minWidth,
       onClick: () => void this._play(),
     });
     createIconButton(this, {
-      x: view.left + ALL_GIGS_X,
-      y: ALL_GIGS_Y,
+      x: at.allGigs.x,
+      y: at.allGigs.y,
       icon: drawTourIcon,
       diameter: ALL_GIGS_DIAMETER,
       caption: 'ALL GIGS',
@@ -168,7 +153,9 @@ export class HomeScene extends Phaser.Scene {
     });
     this._setJam();
     this._strip = createVenueStrip(this, {
-      y: STRIP_Y,
+      y: at.stripY,
+      pageSize: at.stripPageSize,
+      arrowsY: at.stripArrowsY,
       save,
       selectedId: this._venueId,
       onSelect: (venueId) => this._select(venueId),
@@ -211,8 +198,8 @@ export class HomeScene extends Phaser.Scene {
     this._jamButton = null;
     if (!isJamUnlocked(saveManager.load(), this._venueId)) return;
     this._jamButton = createButton(this, {
-      x: JAM_X,
-      y: PLAY_Y,
+      x: this._at.jam.x,
+      y: this._at.jam.y,
       label: 'JAM',
       variant: 'secondary',
       size: 'sm',
@@ -235,8 +222,8 @@ export class HomeScene extends Phaser.Scene {
     const venue = WORLD_DEFS.find((w) => w.id === this._venueId);
     if (!venue) return;
     this._card = createGigCard(this, {
-      x: CARD_X,
-      y: CARD_Y,
+      x: this._at.card.x,
+      y: this._at.card.y,
       venueId: venue.id,
       venueName: venue.name,
       gig: this._gig,

@@ -43,6 +43,10 @@ export interface VenueStripConfig {
   readonly onSelect: (venueId: string) => void;
   /** The next world to open was tapped (after its shake and its "7 more stars open..." toast): go and win them. */
   readonly onNextLocked?: () => void;
+  /** Tiles on show at once (five sideways, the default; three upright). */
+  readonly pageSize?: number;
+  /** Where the paging arrows sit, if not at the tiles' own height (upright they go above the strip's ends). */
+  readonly arrowsY?: number | null;
 }
 
 export interface VenueStrip {
@@ -67,6 +71,7 @@ export function createVenueStrip(scene: Phaser.Scene, config: VenueStripConfig):
   const pitch = VENUE_TILE_WIDTH + TILE_GAP;
   const count = WORLD_DEFS.length;
   const entries: Entry[] = [];
+  const pageSize = config.pageSize ?? STRIP_PAGE_SIZE;
   let selectedId = config.selectedId;
   let first = firstInView(
     count,
@@ -75,13 +80,14 @@ export function createVenueStrip(scene: Phaser.Scene, config: VenueStripConfig):
       WORLD_DEFS.findIndex((w) => w.id === selectedId),
     ),
     0,
+    pageSize,
   );
 
   /** Where tile `index` stands now, or null when it is off the page. */
   const xOf = (index: number): number | null => {
     const slot = index - first;
-    if (slot < 0 || slot >= STRIP_PAGE_SIZE) return null;
-    return slotCentreX(GAME_WIDTH / 2, slot, visibleCount(count), pitch);
+    if (slot < 0 || slot >= pageSize) return null;
+    return slotCentreX(GAME_WIDTH / 2, slot, visibleCount(count, pageSize), pitch);
   };
 
   const nextLocked = nextLockedVenue(config.save, WORLD_DEFS);
@@ -118,7 +124,7 @@ export function createVenueStrip(scene: Phaser.Scene, config: VenueStripConfig):
     entries.push({ id: venue.id, tile });
   });
 
-  const arrows = needsPaging(count) ? buildArrows() : null;
+  const arrows = needsPaging(count, pageSize) ? buildArrows() : null;
 
   function buildArrows(): {
     left: Phaser.GameObjects.Container;
@@ -130,11 +136,11 @@ export function createVenueStrip(scene: Phaser.Scene, config: VenueStripConfig):
           direction === -1
             ? view.left + ARROW_CENTRE_FROM_EDGE
             : view.right - ARROW_CENTRE_FROM_EDGE,
-        y: config.y,
+        y: config.arrowsY ?? config.y,
         icon: direction === -1 ? drawBackIcon : drawForwardIcon,
         diameter: ARROW_DIAMETER,
         onClick: () => {
-          const next = firstAfterPaging(count, first, direction);
+          const next = firstAfterPaging(count, first, direction, pageSize);
           if (next === first) return;
           first = next;
           layout();
@@ -151,7 +157,7 @@ export function createVenueStrip(scene: Phaser.Scene, config: VenueStripConfig):
       if (x !== null) entry.tile.container.setX(x);
     });
     if (arrows) {
-      const last = count - STRIP_PAGE_SIZE;
+      const last = count - pageSize;
       arrows.left.setAlpha(first > 0 ? 1 : ARROW_DISABLED_ALPHA);
       arrows.right.setAlpha(first < last ? 1 : ARROW_DISABLED_ALPHA);
     }
@@ -165,7 +171,7 @@ export function createVenueStrip(scene: Phaser.Scene, config: VenueStripConfig):
         0,
         WORLD_DEFS.findIndex((w) => w.id === venueId),
       );
-      const next = firstInView(count, index, first);
+      const next = firstInView(count, index, first, pageSize);
       if (next !== first) {
         first = next;
         layout();

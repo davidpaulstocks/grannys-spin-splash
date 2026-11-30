@@ -14,18 +14,15 @@ import { COLOUR, COLOUR_HEX } from '../../utils/colour';
 import { pillRadius } from '../../utils/math';
 import { EASE } from '../../utils/tween';
 import { textStyle } from '../../utils/typography';
+import type { Spot } from './homeLayout';
 
 const TITLE_Y = 50;
 const TITLE_HEIGHT = 88;
 
-const GRANNY_X = 380;
-const GRANNY_Y = 350;
-const GRANNY_HEIGHT = 400;
 const GRANNY_BOB_PX = 10;
 const GRANNY_BOB_MS = 900;
 
 /** The talent tag: a Cloud pill under Granny's feet, between "ALL GIGS" on the left and the gig card on the right. */
-const TAG_Y = 556;
 const TAG_MAX_WIDTH = 400;
 const TAG_HEIGHT = 30;
 const TAG_PADDING = 24;
@@ -37,25 +34,27 @@ const TAG_NEXT_SCALE = 0.86;
 const TAG_MAX_RADIUS = 18;
 
 /** The NEW badge by Granny's shoulder after a granny has joined, until the picker has been opened. */
-const NEW_BADGE_Y = 196;
 const NEW_BADGE_HEIGHT = 40;
 const NEW_BADGE_PADDING = 32;
 const NEW_BADGE_PULSE = 1.12;
 
 /** The wordmark, or the title in plain type when the picture is missing. */
-export function buildTitle(scene: Phaser.Scene): void {
+export function buildTitle(
+  scene: Phaser.Scene,
+  at: Spot = { x: GAME_WIDTH / 2, y: TITLE_Y },
+): void {
   if (!scene.textures.exists(SPRITE_KEYS.titleWordmark)) {
     scene.add
       .text(
-        GAME_WIDTH / 2,
-        TITLE_Y,
+        at.x,
+        at.y,
         "GRANNY'S SPIN SPLASH",
         textStyle('displayL', COLOUR_HEX.grannyPink, COLOUR_HEX.ink),
       )
       .setOrigin(0.5);
     return;
   }
-  const wordmark = scene.add.image(GAME_WIDTH / 2, TITLE_Y, SPRITE_KEYS.titleWordmark);
+  const wordmark = scene.add.image(at.x, at.y, SPRITE_KEYS.titleWordmark);
   wordmark.setScale(TITLE_HEIGHT / wordmark.height);
 }
 
@@ -68,27 +67,32 @@ export interface HomeGrannyConfig {
   readonly news: boolean;
   /** "Nana Joy joins at 40 stars (you have 31)", or null once they all have. */
   readonly nextLine: string | null;
+  /** Where she stands and how tall, where her NEW badge sits, and where the tag under her goes (homeLayout.ts). */
+  readonly at: Spot & { readonly height: number };
+  readonly badgeY: number;
+  readonly tagAt: Spot;
 }
 
 /** The chosen granny's front pose, gently bobbing; a tap on her opens the picker. */
 export function buildGranny(scene: Phaser.Scene, config: HomeGrannyConfig): void {
   const key = SPRITE_KEYS.grannyPose(config.grannyId, 'front');
   if (!scene.textures.exists(key)) return;
-  const granny = scene.add.image(GRANNY_X, GRANNY_Y, key);
-  granny.setScale(GRANNY_HEIGHT / granny.height);
+  const { x, y, height } = config.at;
+  const granny = scene.add.image(x, y, key);
+  granny.setScale(height / granny.height);
   scene.tweens.add({
     targets: granny,
-    y: GRANNY_Y - GRANNY_BOB_PX,
+    y: y - GRANNY_BOB_PX,
     duration: GRANNY_BOB_MS,
     ease: EASE.standardOut,
     yoyo: true,
     repeat: -1,
   });
   const zone = scene.add
-    .zone(GRANNY_X, GRANNY_Y, granny.displayWidth, GRANNY_HEIGHT)
+    .zone(x, y, granny.displayWidth, height)
     .setInteractive({ useHandCursor: true });
   zone.on('pointerup', config.onTap);
-  if (config.news) buildNewBadge(scene, GRANNY_X + granny.displayWidth * 0.38, NEW_BADGE_Y);
+  if (config.news) buildNewBadge(scene, x + granny.displayWidth * 0.38, config.badgeY);
 }
 
 /** The gold NEW badge by Granny's shoulder, breathing so it is noticed. */
@@ -130,6 +134,7 @@ function buildNewBadge(scene: Phaser.Scene, x: number, y: number): void {
  * it, smaller, who joins next and at how many stars. A tap on it opens the picker too.
  */
 export function buildTalentTag(scene: Phaser.Scene, config: HomeGrannyConfig): void {
+  const { x: tagX, y: tagY } = config.tagAt;
   const talent = GRANNY_LADDER_DEFS.find((g) => g.id === config.grannyId)?.talent;
   if (!talent) return;
   const maxText = TAG_MAX_WIDTH - TAG_PADDING;
@@ -137,8 +142,8 @@ export function buildTalentTag(scene: Phaser.Scene, config: HomeGrannyConfig): v
   const height = two ? TAG_HEIGHT_TWO_LINES : TAG_HEIGHT;
   const label = scene.add
     .text(
-      GRANNY_X,
-      two ? TAG_Y - TAG_LINE_OFFSET : TAG_Y,
+      tagX,
+      two ? tagY - TAG_LINE_OFFSET : tagY,
       `${talent.name}: ${talent.line}`,
       textStyle('bodyM', COLOUR_HEX.ink, COLOUR_HEX.cloud),
     )
@@ -149,8 +154,8 @@ export function buildTalentTag(scene: Phaser.Scene, config: HomeGrannyConfig): v
   if (config.nextLine !== null) {
     next = scene.add
       .text(
-        GRANNY_X,
-        TAG_Y + TAG_LINE_OFFSET,
+        tagX,
+        tagY + TAG_LINE_OFFSET,
         config.nextLine,
         textStyle('bodyM', COLOUR_HEX.softSlate, COLOUR_HEX.cloud),
       )
@@ -162,14 +167,12 @@ export function buildTalentTag(scene: Phaser.Scene, config: HomeGrannyConfig): v
   const bg = scene.add.graphics();
   const radius = Math.min(pillRadius(width, height), TAG_MAX_RADIUS);
   bg.fillStyle(COLOUR.cloud, 0.96);
-  bg.fillRoundedRect(GRANNY_X - width / 2, TAG_Y - height / 2, width, height, radius);
+  bg.fillRoundedRect(tagX - width / 2, tagY - height / 2, width, height, radius);
   bg.lineStyle(TAG_OUTLINE_PX, COLOUR.ink, 1);
-  bg.strokeRoundedRect(GRANNY_X - width / 2, TAG_Y - height / 2, width, height, radius);
+  bg.strokeRoundedRect(tagX - width / 2, tagY - height / 2, width, height, radius);
   scene.children.bringToTop(label);
   if (next) scene.children.bringToTop(next);
-  const zone = scene.add
-    .zone(GRANNY_X, TAG_Y, width, height)
-    .setInteractive({ useHandCursor: true });
+  const zone = scene.add.zone(tagX, tagY, width, height).setInteractive({ useHandCursor: true });
   zone.on('pointerup', config.onTap);
 }
 
