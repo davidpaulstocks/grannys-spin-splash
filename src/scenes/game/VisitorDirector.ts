@@ -42,7 +42,8 @@ import { castFor, VisitorSchedule, type RandomFn } from '../../entities/visitor/
 import { spawnImpact } from '../../entities/waterParticle/projectiles/impacts';
 import { spawnSparks } from '../../entities/waterParticle/splashVFX';
 import type { WaterParticle } from '../../entities/waterParticle/WaterParticle';
-import { starTargets, type GigDef } from '../../entities/world/gigs.data';
+import type { GigDef } from '../../entities/world/gigs.data';
+import { starTargets } from '../../entities/world/starTargets';
 import { wallAreaFor } from '../../entities/world/wallBuilder';
 import type { WorldDef } from '../../entities/world/world.types';
 import { spawnFloatingText } from '../../ui/FloatingText';

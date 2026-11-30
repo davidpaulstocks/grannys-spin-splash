@@ -16,10 +16,11 @@ const DIST_DIR = 'dist';
 const EXCLUDED_SUFFIXES = ['.map'];
 /**
  * Not part of the initial download that is counted: the gun reveal's big pictures, fetched on
- * demand, and each world's tall backdrop, which a phone held upright loads IN PLACE OF the wide
- * one (every tall file is smaller than its wide one, so the counted figure is the larger case).
+ * demand, and each tall picture (a world's tall backdrop, the Shop's tall frame), which a phone
+ * held upright loads IN PLACE OF the wide one (every tall file is smaller than its wide one, so
+ * the counted figure is the larger case).
  */
-const ON_DEMAND_SUFFIXES = ['/hero.webp', '_bg_tall.webp'];
+const ON_DEMAND_SUFFIXES = ['/hero.webp', '_tall.webp'];
 
 interface FileEntry {
   path: string;

@@ -3,7 +3,8 @@
  * best rating kept, coins added, newly earned stars paid.
  */
 
-import { starTargets, type GigDef } from '../../entities/world/gigs.data';
+import type { GigDef } from '../../entities/world/gigs.data';
+import { starTargets } from '../../entities/world/starTargets';
 import type { WorldDef } from '../../entities/world/world.types';
 import { joinGrannies } from '../../systems/GrannyJoining';
 import { recordGig } from '../../systems/Progress';

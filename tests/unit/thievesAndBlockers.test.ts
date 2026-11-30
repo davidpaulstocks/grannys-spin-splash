@@ -6,12 +6,8 @@ import { BLOCKER, THIEF } from '../../src/entities/visitor/visitorTuning.data';
 import type { WorldDef } from '../../src/entities/world/world.types';
 import { WORLD_DEFS } from '../../src/entities/world/world.data';
 import { GUN_LADDER } from '../../src/entities/gun/gun.data';
-import {
-  FIRST_PASS_GUNS,
-  GIGS_PER_VENUE,
-  gigFor,
-  starTargets,
-} from '../../src/entities/world/gigs.data';
+import { FIRST_PASS_GUNS, GIGS_PER_VENUE, gigFor } from '../../src/entities/world/gigs.data';
+import { UPRIGHT_TARGET_SCALE, starTargets } from '../../src/entities/world/starTargets';
 
 const GARDEN: WorldDef = WORLD_DEFS.find((w) => w.id === 'garden') ?? WORLD_DEFS[0];
 
@@ -92,6 +88,22 @@ describe('star targets', () => {
       const [one, , three] = starTargets(gigFor(world, 3));
       expect(one / three).toBeLessThanOrEqual(0.8 / 6 + 0.005);
       expect(one / three).toBeGreaterThan(0.5 * (0.8 / 6));
+    }
+  });
+
+  it('are eased by the same share on a phone held upright, for every star of every gig', () => {
+    for (const world of WORLD_DEFS) {
+      for (let i = 0; i < GIGS_PER_VENUE; i++) {
+        const gig = gigFor(world, i);
+        const sideways = starTargets(gig, false);
+        const upright = starTargets(gig, true);
+        sideways.forEach((target, star) => {
+          // Both are rounded to the nearest ten coins, so they can differ by up to that.
+          expect(
+            Math.abs((upright[star] ?? 0) - target * UPRIGHT_TARGET_SCALE),
+          ).toBeLessThanOrEqual(10);
+        });
+      }
     }
   });
 

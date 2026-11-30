@@ -26,6 +26,7 @@ import { saveManager } from '../systems/SaveManager';
 import type { GameSceneData, JamSceneData } from '../types/sceneData';
 import { usesTouchControls } from '../ui/touchControls';
 import { COLOUR } from '../utils/colour';
+import { view } from '../utils/view';
 
 const GRANNY_POSES: readonly GrannyPose[] = ['front', 'back', 'back_firing'];
 
@@ -92,7 +93,12 @@ export class BootScene extends Phaser.Scene {
     }
     this.load.image(SPRITE_KEYS.goldenSpinner, SPRITE_KEYS.goldenSpinnerPath);
     this.load.image(SPRITE_KEYS.titleWordmark, 'sprites/ui/wordmark.webp');
-    this.load.image(SPRITE_KEYS.titleFlourish, 'sprites/ui/title_flourish.webp');
+    // The Shop's swirl frame: the one painted for the way the screen is held (the other is fetched if the phone is turned).
+    if (view.portrait) {
+      this.load.image(SPRITE_KEYS.titleFlourishTall, SPRITE_KEYS.titleFlourishTallPath);
+    } else {
+      this.load.image(SPRITE_KEYS.titleFlourish, SPRITE_KEYS.titleFlourishPath);
+    }
 
     // Touch-only art — skipped on desktop, where the pause button is never
     // built, so mouse/keyboard players don't download it. Gated on the same

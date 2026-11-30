@@ -175,7 +175,7 @@ par    = band x FULL_SPEED_PAY x seconds x PAY_TICKS_PER_SECOND
 star n = round(par x STAR_TARGET_FRACTIONS[n] x ease, to 10)      (at least 10)
 ```
 
-with `FULL_SPEED_PAY` 4, `PAY_TICKS_PER_SECOND` 2 (so a full-speed instrument pays 8 coins a second before the groove and the gun), `STAR_TARGET_FRACTIONS` **0.8 / 3.0 / 6.0**, and `ease` equal to `FIRST_STAR_EASE` for the first star only and 1 for the others. All constants are in `src/entities/world/gigs.data.ts`; the numbers below are copied from it.
+with `FULL_SPEED_PAY` 4, `PAY_TICKS_PER_SECOND` 2 (so a full-speed instrument pays 8 coins a second before the groove and the gun), `STAR_TARGET_FRACTIONS` **0.8 / 3.0 / 6.0**, and `ease` equal to `FIRST_STAR_EASE` for the first star only and 1 for the others. All constants are in `src/entities/world/starTargets.ts` (moved out of `gigs.data.ts` on 2026-11-30); the numbers below are copied from it.
 
 | Constant                   | Garden | Workshop | Kitchen | Funfair | Disco | Pirate Ship |
 | -------------------------- | -----: | -------: | ------: | ------: | ----: | ----------: |
@@ -187,6 +187,19 @@ with `FULL_SPEED_PAY` 4, `PAY_TICKS_PER_SECOND` 2 (so a full-speed instrument pa
 | `STAR_TARGET_GIG_SCALE` | 1.2 | 1.05 | 1.2 | 1.2 | 1.1 | 1.1 | 1.05 | 1.0 |
 
 The Garden and Disco gains sit a little under 1 (the starter pistol; the mirror-ball finale's extra spinner), the Workshop, Kitchen and Funfair a little over, and the Pirate Ship (2026-11-27, the sixth venue) further over at 1.13 with its first star eased to 0.85: its small bands saturate, so a keen player three-stars its first two gigs most of the time (only on a cliff edge: at 1.2 they stop doing so at all), while its last three gigs stay at two stars. The scale is high on gigs 1, 3 and 4 because a trio is saturated by any gun, and lower later because bigger bands are harder to keep at full speed; gig 2 dips because it is as long as gig 1 with a musician more. The Garden's first star is eased to 0.7 because the starter pistol leaves a slow child with a bad run a fifth of a normal one. (Before 2026-11-27 the targets were par x a venue gain of 1 / 1.25 / 1.6 / 2 / 2.6, with no gun term; the gain's meaning changed with this rule.)
+
+### A phone held upright (`UPRIGHT_TARGET_SCALE`, 2026-11-30)
+
+Held upright, the wall is taller and further from Granny, and the bot earned about a quarter fewer coins on the same gig (Garden, the same seeds: a keen player 0.76 of the sideways coins, a child 0.70). The owner asked for the stars to match, so **upright, every target is 0.75 of the sideways one** (`starTargets(gig, upright)`; the score bar, the thieves' takings and the results all read the same eased targets). Stars won upright and sideways are saved as the same stars.
+
+| Bot, mean stars (pass rate) | Sideways              | Upright before | Upright at 0.75                              |
+| --------------------------- | --------------------- | -------------- | -------------------------------------------- |
+| Garden, CHILD               | 1.63 (88% to 100%)    | 1.31 (75% up)  | 1.55 over 16 runs (88% to 100%); 1.38 over 8 |
+| Garden, KEEN                | 2.44                  | 2.03           | 2.39 over 16 runs; 2.31 over 8               |
+| Disco, CHILD                | 2.01 (measured 11-27) | not measured   | 2.00                                         |
+| Disco, KEEN                 | 2.45 (measured 11-27) | not measured   | 2.67                                         |
+
+Eight runs a case swing by a quarter of a star, so the 16-run Garden figures are the ones to trust. The Workshop, Kitchen, Funfair and Pirate Ship were not measured upright; one scale is used for all six. Bot-measured, not played by a person.
 
 ### The gun a first pass is expected to hold (`FIRST_PASS_GUNS`)
 

@@ -11,7 +11,6 @@
  * numbers were set against a bot that plays like a child (see gun.data.ts).
  */
 
-import { GUN_LADDER } from '../gun/gun.data';
 import { FRENZY_THRESHOLDS } from '../spinner/spinner.data';
 import { DECK_ROLL_FROM_GIG } from './deckRoll';
 import { WORLD_DEFS } from './world.data';
@@ -214,84 +213,3 @@ export const FIRST_PASS_GUNS: Readonly<Record<string, readonly string[]>> = {
     'dragon_drencher',
   ],
 };
-
-/**
- * Coin targets for one, two and three stars (docs/REWARD_LOOP.md). They are
- * fractions of "par": the whole band at full speed for the whole gig with no
- * groove and no gun. One star is 0.8 of par, three stars 6 times it (raised
- * from 0.5 / 1.8 / 3.2 after a play-test took three stars on every gig
- * without trying), so three cannot be reached without building the groove
- * high and keeping it.
- */
-const PAY_TICKS_PER_SECOND = 2;
-const FULL_SPEED_PAY = 4;
-const STAR_TARGET_FRACTIONS = [0.8, 3.0, 6.0] as const;
-/**
- * Par is then multiplied by the coin boost of the gun the venue's first pass
- * is expected to hold at that gig (`FIRST_PASS_GUNS`), because that gun is
- * what pays the coins, and by two small factors that say how hard the venue
- * and the place on its ladder make it to reach par.
- *
- * Tuned 2026-11-27 against the dev bot (src/dev/botSim.ts: a child, a keen
- * and an expert player, visitors on, the Big Finish bow bonus included, 16
- * runs a case) holding the expected gun at level 1. A child passes (one
- * star) in nine runs in ten at the start of each venue and three in four
- * elsewhere, and averages about two stars; a keen player averages about two
- * and a quarter, three-stars the first two gigs of a venue about half the
- * time or better and a third or fewer of the last three; an expert
- * three-stars the last gig in at most seven runs in ten; and a keen player
- * two guns further up the ladder three-stars most gigs.
- *
- * Venue by venue: Garden and Disco a little under the coin boost (the
- * pistol, and the mirror-ball finale's extra spinner), the rest a little over.
- * The Pirate Ship (2026-11-27, the sixth) sits further over, at 1.13, with
- * the first star eased to 0.85: its small bands saturate, so a keen player
- * three-stars its first two gigs most of the time (and only on a cliff edge:
- * at 1.2 they stop doing so at all), while its last three stay at two.
- */
-const STAR_TARGET_VENUE_GAIN = [0.95, 1.05, 1.05, 1.05, 0.95, 1.13] as const;
-/**
- * By gig on the ladder. A trio is saturated by any gun, so the early gigs
- * ask for close to full boost (1.2 x par x boost); bigger bands are harder
- * to keep at full speed, so the later gigs ask for less per gun. The second
- * gig dips because it is as long as the first (20 s) with a musician more.
- */
-const STAR_TARGET_GIG_SCALE = [1.2, 1.05, 1.2, 1.2, 1.1, 1.1, 1.05, 1.0] as const;
-/**
- * Only the first star, by venue. The Garden's starter pistol leaves a slow
- * child with a bad run a fifth of a normal one, so its first star sits at
- * 0.7 of the share above; elsewhere it follows the other two.
- */
-const FIRST_STAR_EASE = [0.7, 1, 1, 1, 1, 0.85] as const;
-const STAR_TARGET_ROUND_TO = 10;
-
-/** The coin boost of the gun a first pass holds at this gig (1 if the venue or gun is unknown). */
-function firstPassBoost(venueId: string, index: number): number {
-  const gunId = (FIRST_PASS_GUNS[venueId] ?? FIRST_PASS_GUNS.garden)?.[index];
-  return GUN_LADDER.find((gun) => gun.id === gunId)?.coinBoost ?? 1;
-}
-
-export function starTargets(gig: GigDef): readonly [number, number, number] {
-  const venueTier = Math.max(
-    0,
-    WORLD_DEFS.findIndex((world) => world.id === gig.venueId),
-  );
-  const par =
-    gig.band *
-    FULL_SPEED_PAY *
-    gig.seconds *
-    PAY_TICKS_PER_SECOND *
-    firstPassBoost(gig.venueId, gig.index) *
-    (STAR_TARGET_VENUE_GAIN[venueTier] ?? 1) *
-    (STAR_TARGET_GIG_SCALE[gig.index] ?? 1);
-  const target = (fraction: number, ease = 1): number =>
-    Math.max(
-      STAR_TARGET_ROUND_TO,
-      Math.round((par * fraction * ease) / STAR_TARGET_ROUND_TO) * STAR_TARGET_ROUND_TO,
-    );
-  return [
-    target(STAR_TARGET_FRACTIONS[0], FIRST_STAR_EASE[venueTier] ?? 1),
-    target(STAR_TARGET_FRACTIONS[1]),
-    target(STAR_TARGET_FRACTIONS[2]),
-  ];
-}

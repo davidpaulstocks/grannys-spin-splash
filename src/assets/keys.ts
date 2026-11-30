@@ -41,6 +41,10 @@ export const SPRITE_KEYS = {
   /** public/sprites/ui/*.webp */
   titleWordmark: 'ui_wordmark',
   titleFlourish: 'ui_title_flourish',
+  /** The same frame painted tall, for a phone held upright; loaded in place of the wide one. */
+  titleFlourishTall: 'ui_title_flourish_tall',
+  titleFlourishPath: 'sprites/ui/title_flourish.webp',
+  titleFlourishTallPath: 'sprites/ui/title_flourish_tall.webp',
 
   /** public/sprites/ui/buttons/pause.webp — the touch-only pause control. */
   pauseButton: 'ui_pause',
