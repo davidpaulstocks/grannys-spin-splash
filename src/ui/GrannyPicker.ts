@@ -18,8 +18,9 @@ import { COLOUR, COLOUR_HEX, shade } from '../utils/colour';
 import { pillRadius } from '../utils/math';
 import { textStyle } from '../utils/typography';
 import { createButton } from './Button';
+import { PICKER_TILE_HEIGHT, PICKER_TILE_WIDTH, pickerLayout } from './grannyPickerLayout';
 import { createPanel } from './Panel';
-import { COVER_HEIGHT, COVER_WIDTH } from '../utils/view';
+import { COVER_HEIGHT, COVER_WIDTH, view } from '../utils/view';
 
 export interface GrannyPickerConfig {
   /** The save as it was when the picker opened (who has joined, who is in use, who is new). */
@@ -35,16 +36,8 @@ export interface GrannyPickerHandle {
 /** Above the screen's own buttons, below a reveal or an entrance (1000). */
 const PICKER_DEPTH = 900;
 const DIM_ALPHA = 0.72;
-const PANEL_X = GAME_WIDTH / 2;
-const PANEL_Y = 366;
-const PANEL_WIDTH = 1164;
-const PANEL_HEIGHT = 476;
-const CLOSE_Y = 664;
-
-const TILE_WIDTH = 176;
-const TILE_HEIGHT = 400;
-const TILE_GAP = 12;
-const TILE_TOP = PANEL_Y - PANEL_HEIGHT / 2 + 50;
+const TILE_WIDTH = PICKER_TILE_WIDTH;
+const TILE_HEIGHT = PICKER_TILE_HEIGHT;
 const TILE_RADIUS = 20;
 const TILE_FILL = shade(COLOUR.cloud, 0.95);
 const TILE_OUTLINE_PX = 4;
@@ -115,29 +108,29 @@ export function showGrannyPicker(
   dim.on('pointerup', close);
   root.add(dim);
   // A plate under the panel that swallows taps, so a tap between tiles does not close the picker.
-  const plate = scene.add.zone(PANEL_X, PANEL_Y, PANEL_WIDTH, PANEL_HEIGHT).setInteractive();
+  const at = pickerLayout(GRANNY_DEFS.length, view.portrait);
+  const { panel } = at;
+  const plate = scene.add.zone(panel.x, panel.y, panel.width, panel.height).setInteractive();
   root.add(plate);
   root.add(
     createPanel(scene, {
-      x: PANEL_X,
-      y: PANEL_Y,
-      width: PANEL_WIDTH,
-      height: PANEL_HEIGHT,
+      x: panel.x,
+      y: panel.y,
+      width: panel.width,
+      height: panel.height,
       ribbon: 'CHOOSE YOUR GRANNY',
     }),
   );
 
-  const rowWidth = GRANNY_DEFS.length * TILE_WIDTH + (GRANNY_DEFS.length - 1) * TILE_GAP;
-  const firstX = PANEL_X - rowWidth / 2 + TILE_WIDTH / 2;
   GRANNY_DEFS.forEach((granny, i) => {
-    const x = firstX + i * (TILE_WIDTH + TILE_GAP);
-    addTile(scene, root, granny, x, save, pick);
+    const tile = at.tiles[i];
+    if (tile) addTile(scene, root, granny, tile, save, pick);
   });
 
   root.add(
     createButton(scene, {
-      x: PANEL_X,
-      y: CLOSE_Y,
+      x: panel.x,
+      y: at.closeY,
       label: 'CLOSE',
       variant: 'secondary',
       size: 'sm',
@@ -147,15 +140,16 @@ export function showGrannyPicker(
   return { close };
 }
 
-/** One granny's tile, centred on `x`. */
+/** One granny's tile, centred on `at.x` with its top edge at `at.top`. */
 function addTile(
   scene: Phaser.Scene,
   root: Phaser.GameObjects.Container,
   granny: GrannyDef,
-  x: number,
+  at: { readonly x: number; readonly top: number },
   save: SaveData,
   pick: (id: string) => void,
 ): void {
+  const { x, top: TILE_TOP } = at;
   const joined = isGrannyJoined(save, granny);
   const inUse = save.selectedGrannyId === granny.id;
   const left = x - TILE_WIDTH / 2;

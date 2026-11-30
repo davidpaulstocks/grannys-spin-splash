@@ -339,7 +339,8 @@ def slice_sheet(path, icons, out_dir, wide=False, flip=(), nozzles=None, hero=Fa
                         if x > b[2]: b[2] = x
                         if y > b[3]: b[3] = y
     # A sheet normally holds CELLS_PER_SHEET pictures; a guns sheet may hold more or fewer (its ids say how many).
-    wanted = len(icons) if (hero_only or wide) else CELLS_PER_SHEET
+    # ...and a sheet that lists fewer ids than that holds just those (a single picture, such as the Golden Spinner).
+    wanted = len(icons) if (hero_only or wide or len(icons) < CELLS_PER_SHEET) else CELLS_PER_SHEET
     ranked = sorted(range(1, count + 1), key=lambda k: areas[k], reverse=True)[:wanted]
     if len(ranked) < wanted:
         raise SystemExit(f"{path}: found only {len(ranked)} instruments, expected {wanted}")

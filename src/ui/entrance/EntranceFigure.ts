@@ -10,6 +10,7 @@ import { SPRITE_KEYS } from '../../assets/keys';
 import { GAME_WIDTH } from '../../config';
 import type { GrannyPose } from '../../entities/granny/granny.types';
 import { COLOUR, shade } from '../../utils/colour';
+import { view } from '../../utils/view';
 import { entrancePose } from './entranceTiming';
 
 /** Where her feet stand and how tall she is, on the 1280x720 screen. */
@@ -38,19 +39,21 @@ export class EntranceFigure {
     private readonly _grannyId: string,
   ) {
     const floor = ENTRANCE_FLOOR_Y;
+    // The cone comes down from the top of the screen, which is above the design box on an upright phone.
+    const top = view.top;
     this.spot = _scene.add.graphics().setAlpha(0);
     this.spot.fillStyle(COLOUR.cloud, CONE_ALPHA);
     this.spot.fillTriangle(
       CENTRE_X - CONE_TOP_HALF,
-      0,
+      top,
       CENTRE_X + CONE_TOP_HALF,
-      0,
+      top,
       CENTRE_X + SPOT_WIDTH / 2,
       floor,
     );
     this.spot.fillTriangle(
       CENTRE_X - CONE_TOP_HALF,
-      0,
+      top,
       CENTRE_X - SPOT_WIDTH / 2,
       floor,
       CENTRE_X + SPOT_WIDTH / 2,

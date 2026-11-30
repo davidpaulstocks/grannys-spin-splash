@@ -37,7 +37,7 @@ import { addRays, burstRays, shockwave } from './reveal/ImpactBeat';
 import { RevealTracker, type RevealCtx } from './reveal/RevealTracker';
 import { REVEAL_DEPTH } from './reveal/revealTiming';
 import { spawnSparkles } from './sparkle';
-import { COVER_HEIGHT, COVER_WIDTH } from '../utils/view';
+import { COVER_HEIGHT, COVER_WIDTH, view } from '../utils/view';
 
 export interface GrannyEntranceConfig {
   readonly grannyId: string;
@@ -63,6 +63,7 @@ const LETS_GO_X = CENTRE_X;
 const LETS_GO_MIN_WIDTH = 300;
 const LATER_X = CENTRE_X + 270;
 const NAME_MAX_WIDTH = 1100;
+const NAME_SIDE_MARGIN = 48;
 
 const BACKDROP_FADE_MS = 150;
 const SPOT_OPEN_MS = 320;
@@ -141,7 +142,9 @@ export function showGrannyEntrance(
     )
     .setOrigin(0.5)
     .setAlpha(0);
-  const nameScale = Math.min(1, NAME_MAX_WIDTH / name.width);
+  // Never wider than the screen, which is 720 across on an upright phone.
+  const widest = Math.min(NAME_MAX_WIDTH, view.width - NAME_SIDE_MARGIN);
+  const nameScale = Math.min(1, widest / name.width);
   const talent = scene.add
     .text(
       CENTRE_X,
@@ -151,6 +154,7 @@ export function showGrannyEntrance(
     )
     .setOrigin(0.5)
     .setAlpha(0);
+  talent.setScale(Math.min(1, widest / talent.width));
   root.add([headline, name, talent]);
 
   const close = (): void => {

@@ -10,6 +10,7 @@ import { MAX_SPEED_HOLD_MS, MAX_SPINNER_SPEED, SPINNER_STATE_THRESHOLDS } from '
 import { SpinnerState, type SpinnerDef } from './spinner.types';
 import { drawInstrumentBadge } from './instrumentBadge';
 import { InstrumentMount } from './InstrumentMount';
+import { mountSpinnerPicture } from './spinnerPicture';
 import { drawSpinner } from './spinnerRenderers';
 import { COLOUR } from '../../utils/colour';
 
@@ -108,6 +109,7 @@ export class Spinner extends Phaser.GameObjects.Container {
   private readonly _flashGfx: Phaser.GameObjects.Graphics;
   private readonly _warnGfx: Phaser.GameObjects.Graphics;
   private readonly _instrument: InstrumentMount | null = null;
+  private readonly _picture: Phaser.GameObjects.Image | null;
   private _pulse = 0;
 
   // Funfair-only: side-to-side drift (§1, world.data.ts's `movingTargets`).
@@ -150,6 +152,7 @@ export class Spinner extends Phaser.GameObjects.Container {
     }
     this.add([this._glowGfx, this._bladeGfx, badge]);
     if (this._instrument) this.add(this._instrument);
+    this._picture = mountSpinnerPicture(scene, this, def, this._bladeGfx);
     this.add(this._flashGfx);
     this._warnGfx = scene.add.graphics();
     this._warnGfx.lineStyle(WARN_RING_PX, COLOUR.heatOrange, 1);
@@ -178,6 +181,7 @@ export class Spinner extends Phaser.GameObjects.Container {
       this.currentSpeed = Math.max(0, this.currentSpeed - this.def.decay * dt);
     }
     this._bladeGfx.rotation += this.currentSpeed * SPIN_ROTATION_FACTOR * dt;
+    this._picture?.setRotation(this._bladeGfx.rotation);
     this._pulse *= Math.exp(-dt / PULSE_DECAY_SECONDS);
     this._flashGfx.setAlpha(this._pulse * PULSE_FLASH_ALPHA);
     this._instrument?.sync(this._pulse, this.currentSpeed <= 0);

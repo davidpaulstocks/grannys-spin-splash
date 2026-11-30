@@ -90,6 +90,7 @@ export class BootScene extends Phaser.Scene {
     for (const id of VISITOR_ART_READY) {
       this.load.image(SPRITE_KEYS.visitor(id), SPRITE_KEYS.visitorPath(id));
     }
+    this.load.image(SPRITE_KEYS.goldenSpinner, SPRITE_KEYS.goldenSpinnerPath);
     this.load.image(SPRITE_KEYS.titleWordmark, 'sprites/ui/wordmark.webp');
     this.load.image(SPRITE_KEYS.titleFlourish, 'sprites/ui/title_flourish.webp');
 

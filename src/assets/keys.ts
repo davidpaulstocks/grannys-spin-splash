@@ -34,6 +34,10 @@ export const SPRITE_KEYS = {
   visitor: (id: VisitorId): string => `visitor_${id}`,
   visitorPath: (id: VisitorId): string => `sprites/visitors/${id}.webp`,
 
+  /** public/sprites/visitors/golden_spinner.webp — the Golden Spinner's painted golden record (not a visitor; painted in their style). */
+  goldenSpinner: 'golden_spinner',
+  goldenSpinnerPath: 'sprites/visitors/golden_spinner.webp',
+
   /** public/sprites/ui/*.webp */
   titleWordmark: 'ui_wordmark',
   titleFlourish: 'ui_title_flourish',
