@@ -38,6 +38,7 @@ import { pickCluster, type ClusterCandidate } from '../../entities/visitor/block
 import { createVisitor, type PlacedSpec } from '../../entities/visitor/createVisitor';
 import { stealPerTick } from '../../entities/visitor/theft';
 import { ThiefVisitor } from '../../entities/visitor/ThiefVisitor';
+import { fetchVisitorArt } from '../../entities/visitor/visitorArtLoader';
 import { castFor, VisitorSchedule, type RandomFn } from '../../entities/visitor/visitorSchedule';
 import { spawnImpact } from '../../entities/waterParticle/projectiles/impacts';
 import { spawnSparks } from '../../entities/waterParticle/splashVFX';
@@ -87,6 +88,7 @@ export class VisitorDirector {
   constructor(private readonly _d: VisitorDirectorDeps) {
     this._random = _d.random ?? Math.random;
     this._schedule = new VisitorSchedule(castFor(_d.world.id), _d.gig.index, this._random);
+    fetchVisitorArt(_d.scene, _d.world.id);
   }
 
   /** Where the player may aim at a visitor (a treat or a blocker), for the aim assist. */

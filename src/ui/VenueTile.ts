@@ -12,7 +12,11 @@ import type Phaser from 'phaser';
 
 import { GIGS_PER_VENUE } from '../entities/world/gigs.data';
 import type { WorldDef } from '../entities/world/world.types';
-import { standInTileFill, loadedBackgroundKey } from '../entities/world/worldBackgrounds';
+import {
+  loadedBackgroundKey,
+  standInTileFill,
+  worldThumbKey,
+} from '../entities/world/worldBackgrounds';
 import { MAX_STARS_PER_GIG } from '../systems/Progress';
 import { COLOUR, COLOUR_HEX } from '../utils/colour';
 import { DURATION, EASE } from '../utils/tween';
@@ -61,8 +65,6 @@ const RING_HALO_PX = 10;
 const THUMB_TEXTURE_SCALE = 2;
 const THUMB_KEY_SUFFIX = '_tile';
 const FALLBACK_FILL = 0x8a8a9a;
-/** A tall painting's thumbnail starts this far down the picture (a share of its height). */
-const TALL_THUMB_TOP = 0.08;
 
 const BAND_HEIGHT = 52;
 const BAND_ALPHA = 0.64;
@@ -260,9 +262,9 @@ function buildThumb(scene: Phaser.Scene, venueId: string): Phaser.GameObjects.Ga
   return swatch;
 }
 
-/** Bakes the rounded, cover-cropped thumbnail once per venue; returns its texture key, or null without art. */
+/** Bakes the rounded, cover-cropped thumbnail once per venue, from its small picture; returns its texture key, or null without art. */
 export function ensureThumbTexture(scene: Phaser.Scene, venueId: string): string | null {
-  const source = loadedBackgroundKey(scene, venueId);
+  const source = worldThumbKey(scene, venueId) ?? loadedBackgroundKey(scene, venueId);
   if (!source) return null;
   const key = `${source}${THUMB_KEY_SUFFIX}`;
   if (scene.textures.exists(key)) return key;
@@ -289,10 +291,8 @@ export function ensureThumbTexture(scene: Phaser.Scene, venueId: string): string
   const cover = Math.max(width / image.width, height / image.height);
   const drawW = image.width * cover;
   const drawH = image.height * cover;
-  // A wide painting is centred; a tall one (a phone held upright) shows its upper part, where the scene is.
-  const tall = image.height > image.width;
-  const top = tall ? -drawH * TALL_THUMB_TOP : (height - drawH) / 2;
-  ctx.drawImage(image, (width - drawW) / 2, top, drawW, drawH);
+  // Made from the world's small picture (wide), centred.
+  ctx.drawImage(image, (width - drawW) / 2, (height - drawH) / 2, drawW, drawH);
   canvas.refresh();
   return key;
 }

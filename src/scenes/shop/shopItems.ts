@@ -1,10 +1,12 @@
 /** The Shop's carousel items: what each selector shows for the grannies, the guns and the venue on the stage. */
 
+import type Phaser from 'phaser';
+
 import { SPRITE_KEYS } from '../../assets/keys';
 import { GRANNY_DEFS } from '../../entities/granny/granny.data';
 import { GUN_DEFS } from '../../entities/gun/gun.data';
 import { WORLD_DEFS } from '../../entities/world/world.data';
-import { worldBackgroundKey } from '../../entities/world/worldBackgrounds';
+import { loadedBackgroundKey, worldThumbKey } from '../../entities/world/worldBackgrounds';
 import { joinLine } from '../../systems/GrannyJoining';
 import { frontier } from '../../systems/Progress';
 import { saveManager } from '../../systems/SaveManager';
@@ -58,10 +60,11 @@ export function gunItems(unlocks: UnlockManager): CarouselItem[] {
 }
 
 /** The stage shows one venue: the one being toured. Venues are chosen on the tour, not in the shop. */
-export function worldItems(): CarouselItem[] {
+export function worldItems(scene: Phaser.Scene): CarouselItem[] {
   const venueId = frontier(saveManager.load(), WORLD_DEFS).venueId;
   return WORLD_DEFS.filter((w) => w.id === venueId).map((w) => {
-    const bgKey = worldBackgroundKey(w.id);
+    // Its painting if that is loaded, else its small picture: the Shop does not wait for a download.
+    const bgKey = loadedBackgroundKey(scene, w.id) ?? worldThumbKey(scene, w.id);
     return {
       id: w.id,
       label: w.name,

@@ -1,8 +1,13 @@
 /**
  * World backdrops (CLAUDE.md §5.7 / WORLD_BACKGROUND_BRIEF.md). Real
  * illustrated art (WORLD_BG_ASSETS below) takes priority once delivered;
- * the procedural drawers below it (muted, low-saturation, never animated)
- * stay as the fallback for any world that doesn't have art yet.
+ * the procedural drawers (backdropDrawings.ts) stay as the fallback for a
+ * world with no art yet.
+ *
+ * Loaded on demand since 2026-11-30: at start-up only the small picture of
+ * every world (`<id>_thumb.webp`, for tiles) and the backdrop of the world
+ * the player is in are loaded. Any other backdrop is fetched the first time
+ * it is drawn, with the small picture standing in, soft, until it arrives.
  */
 
 import Phaser from 'phaser';
@@ -11,24 +16,17 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../../config';
 import { keepPlaced, view } from '../../utils/view';
 import { BACKGROUND_DRAWERS } from './backdropDrawings';
 
-/*
- * Removed 2026-09-12: a soft cream scrim used to be painted over the wall
- * band to keep dim spinners legible against busy illustrated art. It
- * worked, but it read as exactly what it was — a lighter rectangle pasted
- * over the painting, with visible straight edges cutting through the
- * scene. Direct user feedback ("match scene style carefully so they feel
- * native not add on") made that trade the wrong way round. Legibility now
- * comes from the spinners themselves instead: thick Ink outlines and a
- * contact shadow per spinner (spinnerRenderers.ts), which is how the
- * backgrounds' own hand-drawn objects hold up against their backdrops.
- */
-
 /**
  * worldId → texture key + file path for every world's illustrated backdrop
  * (WORLD_BACKGROUND_BRIEF.md), painted or not. Only the worlds named in
  * WORLD_BG_READY are loaded; the rest are drawn in code below.
  */
-const WORLD_BG_ASSETS: Readonly<Record<string, { key: string; path: string }>> = {
+interface PictureAsset {
+  readonly key: string;
+  readonly path: string;
+}
+
+const WORLD_BG_ASSETS: Readonly<Record<string, PictureAsset>> = {
   garden: { key: 'world_garden_bg', path: 'sprites/worlds/garden_bg.webp' },
   workshop: { key: 'world_workshop_bg', path: 'sprites/worlds/workshop_bg.webp' },
   kitchen: { key: 'world_kitchen_bg', path: 'sprites/worlds/kitchen_bg.webp' },
@@ -71,7 +69,7 @@ export function standInTileFill(worldId: string): number | undefined {
   return STAND_IN_TILE_FILL[worldId];
 }
 
-function readyAsset(worldId: string): { key: string; path: string } | undefined {
+function readyAsset(worldId: string): PictureAsset | undefined {
   return WORLD_BG_READY.has(worldId) ? WORLD_BG_ASSETS[worldId] : undefined;
 }
 
@@ -81,17 +79,53 @@ function readyAsset(worldId: string): { key: string; path: string } | undefined 
  * wide one when the game starts upright, and fetched the first time it is needed if the phone is
  * turned later; until it arrives the wide painting is shown, cropped.
  */
-function tallAsset(worldId: string): { key: string; path: string } | undefined {
+function tallAsset(worldId: string): PictureAsset | undefined {
   if (!WORLD_BG_TALL_READY.has(worldId)) return undefined;
   return { key: `world_${worldId}_bg_tall`, path: `sprites/worlds/${worldId}_bg_tall.webp` };
 }
 
 /** The painting that fits the way the screen is held now, then the other one: wide then tall sideways, tall then wide upright. */
-function assetsInOrder(worldId: string): { key: string; path: string }[] {
+function assetsInOrder(worldId: string): PictureAsset[] {
   const wide = readyAsset(worldId);
   const tall = tallAsset(worldId);
   const order = view.portrait ? [tall, wide] : [wide, tall];
-  return order.filter((a): a is { key: string; path: string } => a !== undefined);
+  return order.filter((a): a is PictureAsset => a !== undefined);
+}
+
+/** The small picture of a world (320x180, `npm run thumbs`), which every painted world ships. */
+function thumbAsset(worldId: string): PictureAsset | undefined {
+  if (!WORLD_BG_READY.has(worldId)) return undefined;
+  return { key: `world_${worldId}_thumb`, path: `sprites/worlds/${worldId}_thumb.webp` };
+}
+
+/** Loads a world's small picture: every world's, at start-up. */
+export function preloadWorldThumb(scene: Phaser.Scene, worldId: string): void {
+  const asset = thumbAsset(worldId);
+  if (asset && !scene.textures.exists(asset.key)) scene.load.image(asset.key, asset.path);
+}
+
+/** The texture key of a world's small picture, if it is loaded. */
+export function worldThumbKey(scene: Phaser.Scene, worldId: string): string | undefined {
+  const key = thumbAsset(worldId)?.key;
+  return key !== undefined && scene.textures.exists(key) ? key : undefined;
+}
+
+/** A wide picture of a world that can be shown now: its wide painting if that is loaded, else its small picture. */
+export function widePictureKey(scene: Phaser.Scene, worldId: string): string | undefined {
+  const wide = readyAsset(worldId)?.key;
+  if (wide !== undefined && scene.textures.exists(wide)) return wide;
+  return worldThumbKey(scene, worldId);
+}
+
+/** Fetches a picture that is not loaded yet and calls `onReady` when it is (at once if it already is). */
+function fetchPicture(scene: Phaser.Scene, asset: PictureAsset, onReady: () => void): void {
+  if (scene.textures.exists(asset.key)) {
+    onReady();
+    return;
+  }
+  scene.load.image(asset.key, asset.path);
+  scene.load.once(`filecomplete-image-${asset.key}`, onReady);
+  scene.load.start();
 }
 
 /** Loads the world's painting for the way the screen is held now, if real art exists for it (the procedural fallback needs no asset). */
@@ -142,9 +176,10 @@ function drawIllustratedBackground(
 }
 
 /**
- * Renders the named world's backdrop: the painting that fits the way the screen is held; if only
- * the other one is loaded (the phone was turned since the game started), that one cropped, while
- * the right one is fetched and swapped in; and the procedural placeholder for a world with no art.
+ * Renders the named world's backdrop: the painting that fits the way the screen is held. If it is
+ * not loaded yet (another world's, or the phone was turned), what there is stands in while it is
+ * fetched and swapped in: the other painting cropped, else the world's small picture, soft, else
+ * the procedural drawing. A world with no art gets the procedural drawing.
  */
 export function drawWorldBackground(
   scene: Phaser.Scene,
@@ -152,18 +187,21 @@ export function drawWorldBackground(
   fit: BackdropFit = STANDARD_FIT,
 ): void {
   const wanted = assetsInOrder(worldId)[0];
-  const loaded = loadedBackgroundKey(scene, worldId);
-  if (!wanted || !loaded) {
+  if (!wanted) {
     BACKGROUND_DRAWERS[worldId]?.(scene);
     return;
   }
-  const image = drawIllustratedBackground(scene, loaded, fit);
-  if (loaded === wanted.key) return;
-  scene.load.image(wanted.key, wanted.path);
-  scene.load.once(`filecomplete-image-${wanted.key}`, () => {
+  const standIn = loadedBackgroundKey(scene, worldId) ?? worldThumbKey(scene, worldId);
+  const image = standIn ? drawIllustratedBackground(scene, standIn, fit) : null;
+  if (!image) BACKGROUND_DRAWERS[worldId]?.(scene);
+  if (standIn === wanted.key) return;
+  fetchPicture(scene, wanted, () => {
+    if (!image) {
+      if (scene.sys.isActive()) drawIllustratedBackground(scene, wanted.key, fit);
+      return;
+    }
     if (!image.active) return;
     image.setTexture(wanted.key);
     image.setScale(coverScale(image, fit));
   });
-  scene.load.start();
 }

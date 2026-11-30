@@ -17,10 +17,10 @@ import { audioOrchestra } from '../audio/AudioOrchestra';
 import { GRANNY_DEFS } from '../entities/granny/granny.data';
 import type { GrannyPose } from '../entities/granny/granny.types';
 import { INSTRUMENT_ART_READY } from '../entities/spinner/instrumentArt.data';
-import { VISITOR_ART_READY } from '../entities/visitor/visitorArt.data';
+import { queueVisitorArt } from '../entities/visitor/visitorArtLoader';
 import { GUN_DEFS } from '../entities/gun/gun.data';
 import { WORLD_DEFS } from '../entities/world/world.data';
-import { preloadWorldBackground } from '../entities/world/worldBackgrounds';
+import { preloadWorldBackground, preloadWorldThumb } from '../entities/world/worldBackgrounds';
 import * as poki from '../poki';
 import { saveManager } from '../systems/SaveManager';
 import type { GameSceneData, JamSceneData } from '../types/sceneData';
@@ -59,6 +59,14 @@ export function jamLink(search: string): { worldId: string } | null {
   return venue ? { worldId: venue.id } : null;
 }
 
+/** The world whose art is loaded at start-up: the one a test link names, else the one the player was last in. */
+function firstWorldId(): string {
+  const search = window.location.search;
+  return (
+    jamLink(search)?.worldId ?? reviewLink(search)?.worldId ?? saveManager.load().selectedWorldId
+  );
+}
+
 export class BootScene extends Phaser.Scene {
   constructor() {
     super('BootScene');
@@ -79,17 +87,16 @@ export class BootScene extends Phaser.Scene {
       this.load.image(SPRITE_KEYS.gun(g.id), SPRITE_KEYS.gunPath(g.id));
       this.load.json(SPRITE_KEYS.gunAnchorKey(g.id), SPRITE_KEYS.gunAnchorPath(g.id));
     }
-    for (const w of WORLD_DEFS) {
-      preloadWorldBackground(this, w.id);
-    }
+    // Every world's small picture (the tiles), but only the backdrop and the visitors of the world
+    // the player lands in: the rest are fetched when their world is opened (worldBackgrounds.ts).
+    const firstWorld = firstWorldId();
+    for (const w of WORLD_DEFS) preloadWorldThumb(this, w.id);
+    preloadWorldBackground(this, firstWorld);
+    queueVisitorArt(this, firstWorld);
     // Painted instruments for the spinners — only the ones that exist, so an
     // icon not yet painted costs no 404 and its spinner keeps the drawn badge.
     for (const icon of INSTRUMENT_ART_READY) {
       this.load.image(SPRITE_KEYS.instrumentIcon(icon), SPRITE_KEYS.instrumentIconPath(icon));
-    }
-    // Painted visitors likewise: only the ones that exist; the rest are drawn.
-    for (const id of VISITOR_ART_READY) {
-      this.load.image(SPRITE_KEYS.visitor(id), SPRITE_KEYS.visitorPath(id));
     }
     this.load.image(SPRITE_KEYS.goldenSpinner, SPRITE_KEYS.goldenSpinnerPath);
     this.load.image(SPRITE_KEYS.titleWordmark, 'sprites/ui/wordmark.webp');

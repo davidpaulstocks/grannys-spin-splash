@@ -95,7 +95,7 @@ export class ShopScene extends Phaser.Scene {
       this,
       at.stage.x,
       at.stage.y,
-      worldItems(),
+      worldItems(this),
       frontier(saveManager.load(), WORLD_DEFS).venueId,
       () => undefined,
     );

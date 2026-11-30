@@ -7,7 +7,7 @@
  * printed, so the on-demand weight is never hidden.
  */
 
-import { statSync, readdirSync } from 'node:fs';
+import { readFileSync, statSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import process from 'node:process';
 
@@ -55,9 +55,28 @@ try {
   process.exit(1);
 }
 
+/**
+ * World art fetched when its world is opened (since 2026-11-30): every backdrop and visitor
+ * picture except the first world's, which tools/initial-art.json names.
+ */
+const initialArt = JSON.parse(readFileSync('tools/initial-art.json', 'utf8')) as {
+  world: string;
+  visitors: string[];
+};
+const WORLD_BACKDROP = /\/sprites\/worlds\/([a-z_]+)_bg\.webp$/;
+const VISITOR_PICTURE = /\/sprites\/visitors\/([a-z_]+)\.webp$/;
+function isLaterWorldArt(path: string): boolean {
+  const backdrop = WORLD_BACKDROP.exec(path);
+  if (backdrop) return backdrop[1] !== initialArt.world;
+  const visitor = VISITOR_PICTURE.exec(path);
+  return visitor !== null && !initialArt.visitors.includes(visitor[1] ?? '');
+}
+
 const files = walk(DIST_DIR).sort((a, b) => b.bytes - a.bytes);
-const isOnDemand = (path: string): boolean =>
-  ON_DEMAND_SUFFIXES.some((suffix) => path.split('\\').join('/').endsWith(suffix));
+const isOnDemand = (path: string): boolean => {
+  const posix = path.split('\\').join('/');
+  return ON_DEMAND_SUFFIXES.some((suffix) => posix.endsWith(suffix)) || isLaterWorldArt(posix);
+};
 const onDemand = files.filter((f) => isOnDemand(f.path)).reduce((sum, f) => sum + f.bytes, 0);
 const total = files.reduce((sum, f) => sum + f.bytes, 0) - onDemand;
 
@@ -68,7 +87,7 @@ for (const f of files) {
 console.log(`  ${'-'.repeat(10)}`);
 console.log(`  ${format(total).padStart(10)}  initial download`);
 console.log(
-  `  ${format(onDemand).padStart(10)}  fetched on demand or in place of a counted file (gun reveal pictures, tall backdrops), not counted`,
+  `  ${format(onDemand).padStart(10)}  fetched on demand or in place of a counted file (gun reveal pictures, tall pictures, the art of every world but the first), not counted`,
 );
 console.log(`  ${format(BUDGET_BYTES).padStart(10)}  budget (Poki 8 MB cap)`);
 

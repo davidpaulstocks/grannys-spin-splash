@@ -18,6 +18,7 @@
     "guns": "python3 tools/slice-instrument-sheet.py --set guns",
     "grannies": "python3 tools/cut-granny.py",
     "frame": "python3 tools/cut-frame.py",
+    "thumbs": "python3 tools/make-world-thumbs.py",
     "samples": "node tools/build-orchestra-samples.ts"
   },
   "dependencies": {

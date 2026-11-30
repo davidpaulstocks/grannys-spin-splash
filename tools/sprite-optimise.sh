@@ -135,11 +135,28 @@ LAZY_NAMES = {"hero.webp"}
 # A tall picture (a world's tall backdrop, the Shop's tall frame) is loaded by a phone held upright
 # IN PLACE OF the wide one (and is the smaller file), so it is not added on top of the wide one here.
 ALTERNATE_SUFFIX = "_tall.webp"
+# World art is fetched when its world is opened (since 2026-11-30): only the first world's backdrop
+# and visitors, named in tools/initial-art.json, are part of the first download.
+import json
+
+with open(os.path.join("tools", "initial-art.json")) as f:  # the script runs from the project root
+    initial_art = json.load(f)
+
+
+def later_world_art(folder, name):
+    part = os.path.basename(folder)
+    if part == "worlds" and name.endswith("_bg.webp"):
+        return name[: -len("_bg.webp")] != initial_art["world"]
+    if part == "visitors" and name.endswith(".webp"):
+        return name[: -len(".webp")] not in initial_art["visitors"]
+    return False
+
+
 total = sum(
     os.path.getsize(os.path.join(r, n))
     for r, _d, ns in os.walk(sprite_dir)
     for n in ns
-    if n not in LAZY_NAMES and not n.endswith(ALTERNATE_SUFFIX)
+    if n not in LAZY_NAMES and not n.endswith(ALTERNATE_SUFFIX) and not later_world_art(r, n)
 )
 
 
