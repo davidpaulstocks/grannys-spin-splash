@@ -10,13 +10,12 @@
 
 import type Phaser from 'phaser';
 
-import { GAME_HEIGHT } from '../../config';
 import type { GunDef } from '../../entities/gun/gun.types';
 import { COLOUR } from '../../utils/colour';
 import { clamp01, cubicOut, flashAlphaAt, lerp, type FilmPose, type Point } from './filmMaths';
 import { drawBit } from './muzzleBits';
 import * as M from './muzzleStyles.data';
-import { COVER_LEFT, COVER_WIDTH } from '../../utils/view';
+import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH } from '../../utils/view';
 
 interface Bit {
   readonly angle: number;
@@ -66,7 +65,7 @@ export class MuzzleBurst {
     const flash = flashAlphaAt(t);
     if (flash > 0) {
       g.fillStyle(COLOUR.cloud, flash);
-      g.fillRect(COVER_LEFT, 0, COVER_WIDTH, GAME_HEIGHT);
+      g.fillRect(COVER_LEFT, COVER_TOP, COVER_WIDTH, COVER_HEIGHT);
     }
     if (t >= M.MUZZLE_END_MS) return;
     if (!this._origin) this._spawn(nozzle);

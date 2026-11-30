@@ -37,7 +37,7 @@ import { addRays, burstRays, shockwave } from './reveal/ImpactBeat';
 import { RevealTracker, type RevealCtx } from './reveal/RevealTracker';
 import { REVEAL_DEPTH } from './reveal/revealTiming';
 import { spawnSparkles } from './sparkle';
-import { COVER_WIDTH } from '../utils/view';
+import { COVER_HEIGHT, COVER_WIDTH } from '../utils/view';
 
 export interface GrannyEntranceConfig {
   readonly grannyId: string;
@@ -113,7 +113,7 @@ export function showGrannyEntrance(
 
   // Index 0: the dark screen. Index 1: the rays. The shockwave rings slot in just above them.
   const backdrop = scene.add
-    .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, COVER_WIDTH, GAME_HEIGHT, COLOUR.ink, 1)
+    .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, COVER_WIDTH, COVER_HEIGHT, COLOUR.ink, 1)
     .setAlpha(0)
     .setInteractive();
   backdrop.on('pointerup', skip);
@@ -207,7 +207,7 @@ export function showGrannyEntrance(
     burstRays(ctx, rays);
     if (instant) return;
     const flash = scene.add
-      .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, COVER_WIDTH, GAME_HEIGHT, COLOUR.cloud, 1)
+      .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, COVER_WIDTH, COVER_HEIGHT, COLOUR.cloud, 1)
       .setAlpha(FLASH_ALPHA);
     root.add(flash);
     tracker.tween({

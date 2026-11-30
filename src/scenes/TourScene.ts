@@ -12,7 +12,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { GIGS_PER_VENUE } from '../entities/world/gigs.data';
 import { WORLD_DEFS } from '../entities/world/world.data';
 import type { WorldDef } from '../entities/world/world.types';
-import { standInTileFill, worldBackgroundKey } from '../entities/world/worldBackgrounds';
+import { loadedBackgroundKey, standInTileFill } from '../entities/world/worldBackgrounds';
 import { adManager } from '../systems/AdManager';
 import {
   currentGig,
@@ -36,7 +36,7 @@ import { createStatPill } from '../ui/StatPill';
 import { createTourNode } from '../ui/TourNode';
 import { COLOUR, COLOUR_HEX } from '../utils/colour';
 import { textStyle } from '../utils/typography';
-import { COVER_LEFT, COVER_WIDTH, view } from '../utils/view';
+import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH, view } from '../utils/view';
 
 /**
  * Layout. A header (back, title, stars owned) over one big card per venue.
@@ -107,7 +107,7 @@ export class TourScene extends Phaser.Scene {
       ),
     );
 
-    this.add.rectangle(COVER_LEFT, 0, COVER_WIDTH, GAME_HEIGHT, COLOUR.cloud).setOrigin(0);
+    this.add.rectangle(COVER_LEFT, COVER_TOP, COVER_WIDTH, COVER_HEIGHT, COLOUR.cloud).setOrigin(0);
     this.add
       .text(
         GAME_WIDTH / 2,
@@ -201,8 +201,8 @@ export class TourScene extends Phaser.Scene {
   }
 
   private _buildArt(venue: WorldDef, open: boolean): void {
-    const key = worldBackgroundKey(venue.id);
-    if (key && this.textures.exists(key)) {
+    const key = loadedBackgroundKey(this, venue.id);
+    if (key) {
       const art = this.add.image(ART_X, ART_Y, key).setDisplaySize(ART_WIDTH, ART_HEIGHT);
       if (!open) art.setTint(0x8a8a9a);
       this._pageLayer.add(art);

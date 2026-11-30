@@ -27,10 +27,15 @@ import { GrooveBadge } from './GrooveBadge';
 import { drawStarIcon } from './icons';
 import { createPanel } from './Panel';
 import { ScoreCounter } from './ScoreCounter';
+import { view } from '../utils/view';
 
 /** Where the coin beside the number sits — the coin fountain flies its coins here. */
 export const SCORE_COIN_X = 556;
-export const SCORE_COIN_Y = 32;
+const SCORE_COIN_Y = 32;
+/** Where the coin by the score stands on screen now: what flying coins aim for. */
+export function scoreCoinPoint(): { x: number; y: number } {
+  return { x: SCORE_COIN_X, y: view.top + SCORE_COIN_Y };
+}
 
 /** The plate behind the whole score bar. */
 const PLATE_LEFT = 296;
@@ -64,6 +69,8 @@ const STAR_POP_MS = 320;
 
 export class ScoreBar {
   private readonly _scene: Phaser.Scene;
+  /** The top of the screen: 0 sideways, above the 720 box when the phone is upright. Every y here is measured from it. */
+  private readonly _top = view.top;
   private readonly _counter: ScoreCounter;
   private readonly _fill: Phaser.GameObjects.Graphics;
   private readonly _badge: GrooveBadge;
@@ -78,22 +85,27 @@ export class ScoreBar {
     this._scene = scene;
     createPanel(scene, {
       x: PLATE_LEFT + PLATE_WIDTH / 2,
-      y: PLATE_TOP + PLATE_HEIGHT / 2,
+      y: this._top + PLATE_TOP + PLATE_HEIGHT / 2,
       width: PLATE_WIDTH,
       height: PLATE_HEIGHT,
       alpha: PLATE_ALPHA,
     });
-    const track = scene.add.graphics();
+    const track = scene.add.graphics({ y: this._top });
     const radius = pillRadius(BAR_WIDTH, BAR_HEIGHT);
     track.fillStyle(COLOUR.cloud, 0.94);
     track.fillRoundedRect(BAR_LEFT, BAR_Y - BAR_HEIGHT / 2, BAR_WIDTH, BAR_HEIGHT, radius);
     track.lineStyle(BAR_OUTLINE_PX, COLOUR.ink, 1);
     track.strokeRoundedRect(BAR_LEFT, BAR_Y - BAR_HEIGHT / 2, BAR_WIDTH, BAR_HEIGHT, radius);
-    this._fill = scene.add.graphics();
-    this._counter = new ScoreCounter(scene, SCORE_COIN_X, SCORE_COIN_Y, 'bare');
-    this._badge = new GrooveBadge(scene, BADGE_X, BADGE_Y);
+    this._fill = scene.add.graphics({ y: this._top });
+    this._counter = new ScoreCounter(scene, SCORE_COIN_X, this._top + SCORE_COIN_Y, 'bare');
+    this._badge = new GrooveBadge(scene, BADGE_X, this._top + BADGE_Y);
     this._toGo = scene.add
-      .text(TO_GO_X, BAR_Y, '', textStyle('bodyM', COLOUR_HEX.heatOrange, COLOUR_HEX.ink))
+      .text(
+        TO_GO_X,
+        this._top + BAR_Y,
+        '',
+        textStyle('bodyM', COLOUR_HEX.heatOrange, COLOUR_HEX.ink),
+      )
       .setOrigin(0, 0.5)
       .setVisible(false);
   }
@@ -154,12 +166,12 @@ export class ScoreBar {
     const third = targets[2];
     this._stars = targets.map((mark) => {
       const x = BAR_LEFT + (third > 0 ? (BAR_WIDTH * mark) / third : BAR_WIDTH);
-      const star = this._scene.add.graphics({ x, y: BAR_Y });
+      const star = this._scene.add.graphics({ x, y: this._top + BAR_Y });
       this._drawStar(star, false);
       this._scene.add
         .text(
           x,
-          BAR_Y + TARGET_OFFSET_Y,
+          this._top + BAR_Y + TARGET_OFFSET_Y,
           String(mark),
           textStyle('bodyM', COLOUR_HEX.ink, COLOUR_HEX.cloud),
         )

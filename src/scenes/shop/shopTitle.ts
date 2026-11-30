@@ -11,7 +11,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../../config';
 import { SPRITE_KEYS } from '../../assets/keys';
 import { COLOUR, COLOUR_HEX } from '../../utils/colour';
 import { textStyle } from '../../utils/typography';
-import { COVER_LEFT, COVER_WIDTH, view } from '../../utils/view';
+import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH, view } from '../../utils/view';
 
 const TITLE_CENTRE_Y = 110;
 const TITLE_WORDMARK_HEIGHT = 120;
@@ -19,7 +19,7 @@ const FALLBACK_TITLE_DROP = 10;
 
 /** Paints the cloud background, the wreath frame and the wordmark. */
 export function buildShopTitle(scene: Phaser.Scene): void {
-  scene.add.rectangle(COVER_LEFT, 0, COVER_WIDTH, GAME_HEIGHT, COLOUR.cloud).setOrigin(0);
+  scene.add.rectangle(COVER_LEFT, COVER_TOP, COVER_WIDTH, COVER_HEIGHT, COLOUR.cloud).setOrigin(0);
   const hasArt =
     scene.textures.exists(SPRITE_KEYS.titleFlourish) &&
     scene.textures.exists(SPRITE_KEYS.titleWordmark);

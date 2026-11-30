@@ -12,7 +12,7 @@ import { showBanner } from '../../ui/Banner';
 import { COLOUR_HEX } from '../../utils/colour';
 import { DURATION, EASE } from '../../utils/tween';
 import { textStyle } from '../../utils/typography';
-import { stageFor, STAGE_X, STAGE_Y, textBox, visualOf } from './BigMessageStage';
+import { stageFor, STAGE_X, stageY, textBox, visualOf } from './BigMessageStage';
 import { STAGE_PRIORITY, type StagePriority, type StageTie } from './stageRules';
 
 /** A banner's fade-out once its hold is over, ms. */
@@ -51,7 +51,7 @@ export function showStageBanner(
     const banner = showBanner(
       scene,
       STAGE_X,
-      STAGE_Y,
+      stageY(),
       text,
       options.fillHex,
       options.small ? 'displayL' : 'displayXL',
@@ -67,7 +67,7 @@ export function showStageBanner(
         },
       });
     });
-    const visual = visualOf(scene, [banner], textBox(banner, STAGE_X, STAGE_Y));
+    const visual = visualOf(scene, [banner], textBox(banner, STAGE_X, stageY()));
     return {
       bounds: visual.bounds,
       dismiss: () => {
@@ -96,7 +96,7 @@ export function showCountdownNumber(
   const colour = final ? ALARM_RED : COLOUR_HEX.heatOrange;
   return stageFor(scene).show(STAGE_PRIORITY.countdown, 'replace', (done) => {
     const text = scene.add
-      .text(STAGE_X, STAGE_Y, label, {
+      .text(STAGE_X, stageY(), label, {
         ...textStyle('displayXL', colour, COLOUR_HEX.ink),
         fontSize: `${fontSize}px`,
         strokeThickness: NUMBER_STROKE_PX,
@@ -116,6 +116,6 @@ export function showCountdownNumber(
         done();
       },
     });
-    return visualOf(scene, [text], textBox(text, STAGE_X, STAGE_Y));
+    return visualOf(scene, [text], textBox(text, STAGE_X, stageY()));
   });
 }

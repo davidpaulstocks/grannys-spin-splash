@@ -60,6 +60,8 @@ import { bindPauseHandlers } from './game/pauseHandlers';
 import { WaterCollisions } from './game/WaterCollisions';
 import { JamControls } from './jam/JamControls';
 import { JAM_ROUND_PROGRESS, jamGig, nextGun, ownedGunCycle } from './jam/jamRules';
+import { waterBarRect } from './game/gigLayout';
+import { fromBottom } from '../utils/view';
 
 const PERCENT = 100;
 /** Nothing blocks the water in Jam: there are no visitors. */
@@ -129,7 +131,7 @@ export class JamScene extends Phaser.Scene {
     this._granny = new Granny(
       this,
       GAME_WIDTH / 2,
-      GAME_HEIGHT - GRANNY_Y_FROM_BOTTOM,
+      fromBottom(GAME_HEIGHT - GRANNY_Y_FROM_BOTTOM),
       this._grannyId,
     );
     this._gunSprite = new Gun(this, this._gun.id, this._gun.handScale);
@@ -164,13 +166,8 @@ export class JamScene extends Phaser.Scene {
       gun: this._gun,
       activeSpinners: () => this._spinners,
     });
-    this._waterBar = new WaterBar(
-      this,
-      WATER_BAR_MARGIN_X,
-      WATER_BAR_Y,
-      GAME_WIDTH - WATER_BAR_MARGIN_X * 2,
-      WATER_BAR_HEIGHT,
-    );
+    const bar = waterBarRect(WATER_BAR_MARGIN_X, WATER_BAR_Y, WATER_BAR_HEIGHT);
+    this._waterBar = new WaterBar(this, bar.x, bar.y, bar.width, bar.height);
     this._controls = new JamControls({
       scene: this,
       venueName: this._world.name,

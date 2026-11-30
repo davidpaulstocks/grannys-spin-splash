@@ -11,6 +11,7 @@ import type Phaser from 'phaser';
 import { createPanel } from '../../ui/Panel';
 import { COLOUR_HEX } from '../../utils/colour';
 import { textStyle } from '../../utils/typography';
+import { goalCardPoint } from './gigLayout';
 
 /** On the floor to Granny's left: below the wall, above the water bar. */
 const PLATE_X = 304;
@@ -32,14 +33,15 @@ export class GoalCard {
 
   /** Shows the headline. */
   show(): void {
+    const at = goalCardPoint({ x: PLATE_X, y: PLATE_Y });
     const plate = createPanel(this._scene, {
-      x: PLATE_X,
-      y: PLATE_Y,
+      x: at.x,
+      y: at.y,
       width: PLATE_WIDTH,
       height: PLATE_HEIGHT,
     });
     const headline = this._scene.add
-      .text(PLATE_X, PLATE_Y, HEADLINE, textStyle('displayM', COLOUR_HEX.ink, COLOUR_HEX.ink))
+      .text(at.x, at.y, HEADLINE, textStyle('displayM', COLOUR_HEX.ink, COLOUR_HEX.ink))
       .setOrigin(0.5);
     this._parts = this._scene.add.container(0, 0, [...plate, headline]).setDepth(DEPTH);
   }

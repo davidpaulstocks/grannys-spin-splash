@@ -8,8 +8,8 @@
 import Phaser from 'phaser';
 
 import { GAME_HEIGHT, GAME_WIDTH } from '../../config';
-import { COLOUR, shade } from '../../utils/colour';
 import { keepPlaced, view } from '../../utils/view';
+import { BACKGROUND_DRAWERS } from './backdropDrawings';
 
 /*
  * Removed 2026-09-12: a soft cream scrim used to be painted over the wall
@@ -51,6 +51,16 @@ const WORLD_BG_READY: ReadonlySet<string> = new Set([
   'ship',
 ]);
 
+/** Worlds whose tall painting (for a phone held upright) is in `public/sprites/worlds/<id>_bg_tall.webp`. */
+const WORLD_BG_TALL_READY: ReadonlySet<string> = new Set([
+  'garden',
+  'workshop',
+  'kitchen',
+  'funfair',
+  'disco',
+  'ship',
+]);
+
 /** The colour a world's tile on Home shows until its painting arrives. */
 const STAND_IN_TILE_FILL: Readonly<Record<string, number>> = {
   ship: 0x6fb6d9,
@@ -65,201 +75,77 @@ function readyAsset(worldId: string): { key: string; path: string } | undefined 
   return WORLD_BG_READY.has(worldId) ? WORLD_BG_ASSETS[worldId] : undefined;
 }
 
-/** Loads the world's background image if real art exists for it — no-op otherwise (procedural fallback needs no asset). */
+/**
+ * The tall painting of a world, for a phone held upright (900x1600, cut from the owner's 9:16
+ * repaint of the same scene; every one is smaller than its wide painting). Loaded in place of the
+ * wide one when the game starts upright, and fetched the first time it is needed if the phone is
+ * turned later; until it arrives the wide painting is shown, cropped.
+ */
+function tallAsset(worldId: string): { key: string; path: string } | undefined {
+  if (!WORLD_BG_TALL_READY.has(worldId)) return undefined;
+  return { key: `world_${worldId}_bg_tall`, path: `sprites/worlds/${worldId}_bg_tall.webp` };
+}
+
+/** The painting that fits the way the screen is held now, then the other one: wide then tall sideways, tall then wide upright. */
+function assetsInOrder(worldId: string): { key: string; path: string }[] {
+  const wide = readyAsset(worldId);
+  const tall = tallAsset(worldId);
+  const order = view.portrait ? [tall, wide] : [wide, tall];
+  return order.filter((a): a is { key: string; path: string } => a !== undefined);
+}
+
+/** Loads the world's painting for the way the screen is held now, if real art exists for it (the procedural fallback needs no asset). */
 export function preloadWorldBackground(scene: Phaser.Scene, worldId: string): void {
-  const asset = readyAsset(worldId);
+  const asset = assetsInOrder(worldId)[0];
   if (asset && !scene.textures.exists(asset.key)) {
     scene.load.image(asset.key, asset.path);
   }
 }
 
-/** The loaded texture key for a world's illustrated background, if art has landed for it — for carousel swatches etc. */
+/** The texture key of a painting of this world that is loaded (the one that fits the screen first), if any: for tiles and swatches. */
 export function worldBackgroundKey(worldId: string): string | undefined {
-  return readyAsset(worldId)?.key;
+  // Outside a scene there is no texture manager to ask, so this names the preferred painting;
+  // callers check that it is loaded, and `loadedBackgroundKey` picks one that is.
+  return assetsInOrder(worldId)[0]?.key;
 }
 
-/** Ground plane occupies the bottom slice of the canvas — where Granny stands. */
-const GROUND_HEIGHT_RATIO = 0.24;
-
-function drawGarden(scene: Phaser.Scene): void {
-  const g = scene.add.graphics().setDepth(-100);
-  const groundY = GAME_HEIGHT * (1 - GROUND_HEIGHT_RATIO);
-
-  // Two large, soft "hedge" shapes in the back corners — depth cue only,
-  // never animated (§5.7), low enough opacity to stay out of the way.
-  g.fillStyle(shade(COLOUR.mintGreen, 0.75), 0.1);
-  g.fillCircle(-40, GAME_HEIGHT * 0.15, 260);
-  g.fillCircle(GAME_WIDTH + 40, GAME_HEIGHT * 0.1, 220);
-
-  // Ground plane: warm muted grass green (CLAUDE.md §5.7 — "warm wood tone or grass").
-  g.fillStyle(shade(COLOUR.mintGreen, 0.55), 1);
-  g.fillRect(0, groundY, GAME_WIDTH, GAME_HEIGHT - groundY);
-
-  // A soft seam so the ground reads as a plane, not a hard-edged rectangle.
-  g.fillStyle(shade(COLOUR.mintGreen, 0.4), 0.35);
-  g.fillRect(0, groundY, GAME_WIDTH, 8);
+/** As `worldBackgroundKey`, but only a painting that is loaded in `scene` (whichever way up it was painted). */
+export function loadedBackgroundKey(scene: Phaser.Scene, worldId: string): string | undefined {
+  return assetsInOrder(worldId).find((a) => scene.textures.exists(a.key))?.key;
 }
 
-function drawWorkshop(scene: Phaser.Scene): void {
-  const g = scene.add.graphics().setDepth(-100);
-  const groundY = GAME_HEIGHT * (1 - GROUND_HEIGHT_RATIO);
-
-  // Pegboard wall — a faint dot grid, low enough opacity to read as texture, not detail.
-  g.fillStyle(shade(COLOUR.softSlate, 1.3), 0.08);
-  for (let x = 40; x < GAME_WIDTH; x += 56) {
-    for (let y = 30; y < groundY; y += 56) {
-      g.fillCircle(x, y, 3);
-    }
-  }
-
-  // Workbench ground — warm wood tone (§5.7).
-  g.fillStyle(shade(COLOUR.heatOrange, 0.5), 1);
-  g.fillRect(0, groundY, GAME_WIDTH, GAME_HEIGHT - groundY);
-  g.fillStyle(shade(COLOUR.heatOrange, 0.38), 0.35);
-  g.fillRect(0, groundY, GAME_WIDTH, 8);
-}
-
-function drawKitchen(scene: Phaser.Scene): void {
-  const g = scene.add.graphics().setDepth(-100);
-  const groundY = GAME_HEIGHT * (1 - GROUND_HEIGHT_RATIO);
-
-  // Soft tile checker on the back wall.
-  const tile = 64;
-  for (let x = 0; x < GAME_WIDTH; x += tile) {
-    for (let y = 0; y < groundY; y += tile) {
-      const even = (Math.round(x / tile) + Math.round(y / tile)) % 2 === 0;
-      g.fillStyle(shade(COLOUR.sunnyGold, even ? 1.25 : 1.15), 0.06);
-      g.fillRect(x, y, tile, tile);
-    }
-  }
-
-  // Countertop ground — warm cream tone.
-  g.fillStyle(shade(COLOUR.sunnyGold, 0.65), 1);
-  g.fillRect(0, groundY, GAME_WIDTH, GAME_HEIGHT - groundY);
-  g.fillStyle(shade(COLOUR.sunnyGold, 0.5), 0.35);
-  g.fillRect(0, groundY, GAME_WIDTH, 8);
-}
-
-function drawFunfair(scene: Phaser.Scene): void {
-  const g = scene.add.graphics().setDepth(-100);
-  const groundY = GAME_HEIGHT * (1 - GROUND_HEIGHT_RATIO);
-
-  // Big-top tent stripes — alternating muted pink/cloud wedges from a peak above the wall.
-  const peakX = GAME_WIDTH / 2;
-  const peakY = -80;
-  const stripes = 12;
-  for (let i = 0; i < stripes; i++) {
-    const a0 = (i / stripes) * Math.PI - Math.PI / 2 - Math.PI / 2;
-    const a1 = ((i + 1) / stripes) * Math.PI - Math.PI / 2 - Math.PI / 2;
-    const reach = 1400;
-    g.fillStyle(i % 2 === 0 ? shade(COLOUR.grannyPink, 1.5) : COLOUR.cloud, i % 2 === 0 ? 0.1 : 1);
-    g.beginPath();
-    g.moveTo(peakX, peakY);
-    g.lineTo(peakX + Math.cos(a0) * reach, peakY + Math.sin(a0) * reach);
-    g.lineTo(peakX + Math.cos(a1) * reach, peakY + Math.sin(a1) * reach);
-    g.closePath();
-    g.fillPath();
-  }
-
-  // Sawdust-ring ground.
-  g.fillStyle(shade(COLOUR.heatOrange, 0.7), 1);
-  g.fillRect(0, groundY, GAME_WIDTH, GAME_HEIGHT - groundY);
-  g.fillStyle(shade(COLOUR.heatOrange, 0.55), 0.35);
-  g.fillRect(0, groundY, GAME_WIDTH, 8);
-}
-
-function drawDisco(scene: Phaser.Scene): void {
-  const g = scene.add.graphics().setDepth(-100);
-  const groundY = GAME_HEIGHT * (1 - GROUND_HEIGHT_RATIO);
-
-  // Dance-floor dark backdrop (Ink is a neutral, not a saturated hero colour — stays within §5.1's rules).
-  g.fillStyle(shade(COLOUR.ink, 1.15), 1);
-  g.fillRect(0, 0, GAME_WIDTH, groundY);
-
-  // Soft mirror-ball glow pools — low opacity, never animated (§5.7).
-  const glowSpots: readonly (readonly [number, number, number])[] = [
-    [GAME_WIDTH * 0.2, GAME_HEIGHT * 0.15, 180],
-    [GAME_WIDTH * 0.8, GAME_HEIGHT * 0.1, 150],
-    [GAME_WIDTH * 0.5, GAME_HEIGHT * 0.3, 220],
-  ];
-  const glowColours = [COLOUR.sunnyGold, COLOUR.grannyPink, COLOUR.waterBlue];
-  glowSpots.forEach(([x, y, r], i) => {
-    g.fillStyle(glowColours[i % glowColours.length], 0.08);
-    g.fillCircle(x, y, r);
-  });
-
-  // Tiny sparkle dots — a still starfield, not a twinkle animation.
-  g.fillStyle(COLOUR.cloud, 0.15);
-  for (let i = 0; i < 40; i++) {
-    const x = Math.random() * GAME_WIDTH;
-    const y = Math.random() * groundY;
-    g.fillCircle(x, y, Math.random() * 1.5 + 0.5);
-  }
-
-  // Chequered dance floor.
-  g.fillStyle(shade(COLOUR.ink, 1.35), 1);
-  g.fillRect(0, groundY, GAME_WIDTH, GAME_HEIGHT - groundY);
-  g.fillStyle(COLOUR.sunnyGold, 0.12);
-  g.fillRect(0, groundY, GAME_WIDTH, 8);
-}
-
-/** Pirate Ship stand-in: sky and sea behind, a sail-cloth wall, a rail and a wooden deck. Now only a fallback: the owner's painting ships. */
-function drawShip(scene: Phaser.Scene): void {
-  const g = scene.add.graphics().setDepth(-100);
-  const groundY = GAME_HEIGHT * (1 - GROUND_HEIGHT_RATIO);
-  const seaY = GAME_HEIGHT * 0.52;
-
-  g.fillStyle(shade(COLOUR.waterBlue, 1.45), 1);
-  g.fillRect(0, 0, GAME_WIDTH, seaY);
-  g.fillStyle(shade(COLOUR.waterBlue, 1.2), 1);
-  g.fillRect(0, GAME_HEIGHT * 0.2, GAME_WIDTH, seaY - GAME_HEIGHT * 0.2);
-  // The sea, with a few still wave lines.
-  g.fillStyle(shade(COLOUR.waterBlue, 0.8), 1);
-  g.fillRect(0, seaY, GAME_WIDTH, groundY - seaY);
-  g.fillStyle(COLOUR.cloud, 0.2);
-  for (let i = 0; i < 14; i++) {
-    g.fillRoundedRect(40 + i * 92, seaY + 24 + (i % 3) * 22, 48, 5, 2);
-  }
-  // Sail-cloth behind the wall, hung from a yard.
-  g.fillStyle(COLOUR.cloud, 0.55);
-  g.fillRoundedRect(110, 100, GAME_WIDTH - 220, 420, 20);
-  g.fillStyle(shade(COLOUR.heatOrange, 0.5), 1);
-  g.fillRoundedRect(90, 84, GAME_WIDTH - 180, 18, 9);
-  // The rail along the front of the deck.
-  g.fillStyle(shade(COLOUR.heatOrange, 0.42), 1);
-  g.fillRect(0, groundY - 20, GAME_WIDTH, 20);
-  for (let x = 30; x < GAME_WIDTH; x += 120) g.fillRect(x, groundY - 64, 14, 48);
-  // Deck planks.
-  g.fillStyle(shade(COLOUR.heatOrange, 0.6), 1);
-  g.fillRect(0, groundY, GAME_WIDTH, GAME_HEIGHT - groundY);
-  g.fillStyle(shade(COLOUR.heatOrange, 0.45), 0.5);
-  for (let y = groundY + 36; y < GAME_HEIGHT; y += 36) g.fillRect(0, y, GAME_WIDTH, 3);
-}
-
-const BACKGROUND_DRAWERS: Readonly<Record<string, (scene: Phaser.Scene) => void>> = {
-  garden: drawGarden,
-  workshop: drawWorkshop,
-  kitchen: drawKitchen,
-  funfair: drawFunfair,
-  disco: drawDisco,
-  ship: drawShip,
-};
-
-/** Draws an already-loaded illustrated background, scaled to cover the canvas with no distortion (may crop slightly). */
-function drawIllustratedBackground(scene: Phaser.Scene, textureKey: string): void {
+/** Draws an already-loaded illustrated background, scaled to cover the screen with no distortion (may crop). */
+function drawIllustratedBackground(
+  scene: Phaser.Scene,
+  textureKey: string,
+): Phaser.GameObjects.Image {
   const image = scene.add.image(GAME_WIDTH / 2, GAME_HEIGHT / 2, textureKey).setDepth(-100);
-  // Cover whatever the screen shows: all of the picture on 16:9, a little cropped top and bottom on a wider phone.
+  // Cover whatever the screen shows: all of the picture on 16:9, a little cropped on a longer phone.
   keepPlaced(scene, () =>
-    image.setScale(Math.max(view.width / image.width, GAME_HEIGHT / image.height)),
+    image.setScale(Math.max(view.width / image.width, view.height / image.height)),
   );
+  return image;
 }
 
-/** Renders the named world's backdrop — real illustrated art if it's loaded, else the procedural placeholder. */
+/**
+ * Renders the named world's backdrop: the painting that fits the way the screen is held; if only
+ * the other one is loaded (the phone was turned since the game started), that one cropped, while
+ * the right one is fetched and swapped in; and the procedural placeholder for a world with no art.
+ */
 export function drawWorldBackground(scene: Phaser.Scene, worldId: string): void {
-  const asset = readyAsset(worldId);
-  if (asset && scene.textures.exists(asset.key)) {
-    drawIllustratedBackground(scene, asset.key);
+  const wanted = assetsInOrder(worldId)[0];
+  const loaded = loadedBackgroundKey(scene, worldId);
+  if (!wanted || !loaded) {
+    BACKGROUND_DRAWERS[worldId]?.(scene);
     return;
   }
-  BACKGROUND_DRAWERS[worldId]?.(scene);
+  const image = drawIllustratedBackground(scene, loaded);
+  if (loaded === wanted.key) return;
+  scene.load.image(wanted.key, wanted.path);
+  scene.load.once(`filecomplete-image-${wanted.key}`, () => {
+    if (!image.active) return;
+    image.setTexture(wanted.key);
+    image.setScale(Math.max(view.width / image.width, view.height / image.height));
+  });
+  scene.load.start();
 }

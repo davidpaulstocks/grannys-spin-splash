@@ -33,7 +33,11 @@ import {
 } from './world.data';
 import type { GigDef } from './gigs.data';
 import type { WorldDef } from './world.types';
+import { bandMaxPerRow, gigWallArea } from '../../scenes/game/gigLayout';
+import { view } from '../../utils/view';
 
+/** Upright: the gap between a world's feature spinner at the head of the wall and the grid under it. */
+const FEATURE_GAP_PX = 16;
 /** How far a drifting spinner swings either side of its mount (prototype: 55px). */
 const MOVING_TARGET_DRIFT_RANGE = 55;
 
@@ -58,7 +62,7 @@ export interface WallArea {
  * needed its own.
  */
 export function wallAreaFor(world: WorldDef): WallArea {
-  return world.wallArea ?? WALL_AREA;
+  return gigWallArea(world.wallArea ?? WALL_AREA);
 }
 
 /**
@@ -76,9 +80,21 @@ export function buildWall(
   talents: GrannyTalents = NO_TALENTS,
 ): Spinner[] {
   const kinds = world.types;
-  const area = wallAreaFor(world);
+  const whole = wallAreaFor(world);
   const gridCount = gig.band - (gig.feature ? 1 : 0);
-  const { positions, cols, rows } = layoutBand(gridCount, area.x, area.y, area.width, area.height);
+  const featured = gig.feature ? world.featureSpinner : undefined;
+  // Upright, the world's feature spinner (Disco's mirror ball) cannot sit where the wide painting
+  // put it: it heads the wall, and the grid starts beneath it.
+  const headroom = view.portrait && featured ? featured.r * 2 + FEATURE_GAP_PX : 0;
+  const area = { ...whole, y: whole.y + headroom, height: whole.height - headroom };
+  const { positions, cols, rows } = layoutBand(
+    gridCount,
+    area.x,
+    area.y,
+    area.width,
+    area.height,
+    bandMaxPerRow(gridCount),
+  );
 
   const palette = SPINNER_PALETTE_BY_WORLD[world.id];
   const typePalettes = WORLD_TYPE_PALETTE[world.id];
@@ -120,7 +136,7 @@ export function buildWall(
   // The background's own painted centrepiece, if this world has one (Disco's
   // mirror ball). Deliberately built after the grid and from the unscaled
   // def: its size comes from the art it sits on, not from the grid fit.
-  const feature = gig.feature ? world.featureSpinner : undefined;
+  const feature = featured;
   if (feature) {
     const def = SPINNER_DEFS.find((d) => d.type === feature.type);
     if (!def) throw new Error(`No SPINNER_DEFS entry for featureSpinner "${feature.type}"`);
@@ -129,12 +145,17 @@ export function buildWall(
     // what the background painted. The world palette would tint it pink and
     // it would stop reading as the ball it is sitting on.
     spinners.push(
-      new Spinner(scene, feature.x, feature.y, {
-        ...def,
-        r: feature.r,
-        decay: def.decay * gig.decayScale,
-        ...(sparkle ? { sparkle: true } : {}),
-      }),
+      new Spinner(
+        scene,
+        view.portrait ? view.centreX : feature.x,
+        view.portrait ? whole.y + feature.r : feature.y,
+        {
+          ...def,
+          r: feature.r,
+          decay: def.decay * gig.decayScale,
+          ...(sparkle ? { sparkle: true } : {}),
+        },
+      ),
     );
   }
 

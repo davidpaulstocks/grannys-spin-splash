@@ -64,6 +64,7 @@ import { RewardLoop } from './game/RewardLoop';
 import { VisitorDirector } from './game/VisitorDirector';
 import { WaterCollisions } from './game/WaterCollisions';
 import type { HUDScene } from './HUDScene';
+import { fromBottom } from '../utils/view';
 
 export class GameScene extends Phaser.Scene {
   private _spinners: Spinner[] = [];
@@ -161,7 +162,7 @@ export class GameScene extends Phaser.Scene {
     this._granny = new Granny(
       this,
       GAME_WIDTH / 2,
-      GAME_HEIGHT - GRANNY_Y_FROM_BOTTOM,
+      fromBottom(GAME_HEIGHT - GRANNY_Y_FROM_BOTTOM),
       this._grannyId,
     );
     this._gunSprite = new Gun(this, this._gun.id, this._gun.handScale);

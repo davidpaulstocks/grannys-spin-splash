@@ -14,8 +14,12 @@ import process from 'node:process';
 const BUDGET_BYTES = 8 * 1024 * 1024;
 const DIST_DIR = 'dist';
 const EXCLUDED_SUFFIXES = ['.map'];
-/** Fetched on demand, never at start-up: not part of the initial download. */
-const ON_DEMAND_SUFFIXES = ['/hero.webp'];
+/**
+ * Not part of the initial download that is counted: the gun reveal's big pictures, fetched on
+ * demand, and each world's tall backdrop, which a phone held upright loads IN PLACE OF the wide
+ * one (every tall file is smaller than its wide one, so the counted figure is the larger case).
+ */
+const ON_DEMAND_SUFFIXES = ['/hero.webp', '_bg_tall.webp'];
 
 interface FileEntry {
   path: string;
@@ -63,7 +67,7 @@ for (const f of files) {
 console.log(`  ${'-'.repeat(10)}`);
 console.log(`  ${format(total).padStart(10)}  initial download`);
 console.log(
-  `  ${format(onDemand).padStart(10)}  fetched on demand (gun reveal pictures), not counted`,
+  `  ${format(onDemand).padStart(10)}  fetched on demand or in place of a counted file (gun reveal pictures, tall backdrops), not counted`,
 );
 console.log(`  ${format(BUDGET_BYTES).padStart(10)}  budget (Poki 8 MB cap)`);
 

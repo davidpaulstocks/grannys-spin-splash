@@ -23,8 +23,6 @@ import {
   AIM_RING_POP_FROM,
   AIM_RING_POP_MS,
   AIM_RING_STROKE,
-  GAME_HEIGHT,
-  GAME_WIDTH,
   GRANNY_Y_FROM_BOTTOM,
 } from '../../config';
 import type { Granny } from '../../entities/granny/Granny';
@@ -37,11 +35,13 @@ import type { InputManager } from '../../systems/InputManager';
 import { spawnFloatingText } from '../../ui/FloatingText';
 import { COLOUR, COLOUR_HEX } from '../../utils/colour';
 import type { AimResult } from '../../types/input';
-import { distance, resolveMagneticAim, scaleAboutPivot } from '../../utils/math';
+import { clamp, distance, resolveMagneticAim } from '../../utils/math';
 import { pickAimLock } from '../../utils/shotLock';
 import { aimBox, clampToBox, resolveSoftAim } from '../../utils/softAim';
 import { FreeAimMarker } from './FreeAimMarker';
 import type { PowerUpEffects } from './PowerUpEffects';
+import { aimPivot } from './gigLayout';
+import { view } from '../../utils/view';
 
 /** What the firing line reads from the rest of the scene. */
 export interface FireControlDeps {
@@ -165,10 +165,15 @@ export class FireControl {
     const d = this._d;
     const touch = d.input.isTouchAim();
     const aimed = d.input.hasAimed();
-    const raw = aimed ? d.input.getPointer() : AIM_REACH_PIVOT;
+    const pivot = aimPivot(AIM_REACH_PIVOT);
+    const raw = aimed ? d.input.getPointer() : pivot;
+    // The reach boost, kept inside whatever the screen shows (upright, that runs above y 0).
     const point = touch
       ? raw
-      : scaleAboutPivot(raw, AIM_REACH_PIVOT, AIM_REACH_GAIN, GAME_WIDTH, GAME_HEIGHT);
+      : {
+          x: clamp(pivot.x + (raw.x - pivot.x) * AIM_REACH_GAIN, view.left, view.right),
+          y: clamp(pivot.y + (raw.y - pivot.y) * AIM_REACH_GAIN, view.top, view.bottom),
+        };
     this._setCursorHidden(!touch);
 
     const golden = d.bonusSpinner?.() ?? null;

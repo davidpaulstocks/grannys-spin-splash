@@ -16,7 +16,7 @@ import { SpinnerState } from '../../entities/spinner/spinner.types';
 import { THIEF } from '../../entities/visitor/visitorTuning.data';
 import { starTargets, type GigDef } from '../../entities/world/gigs.data';
 import { Groove } from '../../systems/Groove';
-import { SCORE_COIN_X, SCORE_COIN_Y } from '../../ui/ScoreBar';
+import { scoreCoinPoint } from '../../ui/ScoreBar';
 import { CoinFountain, COIN_TRAVEL_MS } from './CoinFountain';
 import { GigScore, payFor, type StarTargets } from './GigScore';
 import { showStageBanner } from './stageMessages';
@@ -159,7 +159,7 @@ export class RewardLoop {
   steal(amount: number, to: { readonly x: number; readonly y: number }): number {
     const taken = this._score.steal(amount);
     if (taken > 0) {
-      this._fountain.flyCoins({ x: SCORE_COIN_X, y: SCORE_COIN_Y }, to, THIEF.stealFlyCoins);
+      this._fountain.flyCoins(scoreCoinPoint(), to, THIEF.stealFlyCoins);
     }
     return taken;
   }

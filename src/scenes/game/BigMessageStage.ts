@@ -16,10 +16,15 @@ import { WALL_AREA, GAME_WIDTH } from '../../config';
 import { fadeFloatingTextIn } from '../../ui/FloatingText';
 import { setStageBounds, type Box } from '../../ui/stageBounds';
 import { STAGE_PRIORITY, takesStage, type StagePriority, type StageTie } from './stageRules';
+import { stageCentreY } from './gigLayout';
 
 /** Where big messages sit: the centre of the wall. */
 export const STAGE_X = GAME_WIDTH / 2;
-export const STAGE_Y = WALL_AREA.y + WALL_AREA.height / 2;
+const LANDSCAPE_STAGE_Y = WALL_AREA.y + WALL_AREA.height / 2;
+/** The middle of the wall, where every big message stands: a fixed point sideways, the upright wall's middle upright. */
+export function stageY(): number {
+  return stageCentreY(LANDSCAPE_STAGE_Y);
+}
 const SCENE_SHUTDOWN = 'shutdown';
 
 /** What a presented message gives back: how to remove it at once, and where it sits. */

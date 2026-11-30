@@ -181,7 +181,7 @@ export class FilmRig {
     }
     return scene.add
       .image(GAME_WIDTH / 2, GAME_HEIGHT / 2, this._vignetteKey)
-      .setDisplaySize(view.width, GAME_HEIGHT)
+      .setDisplaySize(view.width, view.height)
       .setAlpha(0);
   }
 }

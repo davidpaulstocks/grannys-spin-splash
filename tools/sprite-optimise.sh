@@ -132,11 +132,14 @@ with tempfile.TemporaryDirectory() as tmp:
 # reveal opens, never at start-up, so they are not counted against this cap of
 # the initial download. `npm run budget` still counts them in dist/.
 LAZY_NAMES = {"hero.webp"}
+# A world's tall backdrop is loaded by a phone held upright IN PLACE OF the wide one (and is the
+# smaller file), so it is not added on top of the wide one here.
+ALTERNATE_SUFFIX = "_bg_tall.webp"
 total = sum(
     os.path.getsize(os.path.join(r, n))
     for r, _d, ns in os.walk(sprite_dir)
     for n in ns
-    if n not in LAZY_NAMES
+    if n not in LAZY_NAMES and not n.endswith(ALTERNATE_SUFFIX)
 )
 
 

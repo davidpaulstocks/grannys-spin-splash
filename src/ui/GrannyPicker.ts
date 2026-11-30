@@ -19,7 +19,7 @@ import { pillRadius } from '../utils/math';
 import { textStyle } from '../utils/typography';
 import { createButton } from './Button';
 import { createPanel } from './Panel';
-import { COVER_WIDTH } from '../utils/view';
+import { COVER_HEIGHT, COVER_WIDTH } from '../utils/view';
 
 export interface GrannyPickerConfig {
   /** The save as it was when the picker opened (who has joined, who is in use, who is new). */
@@ -110,7 +110,7 @@ export function showGrannyPicker(
   };
 
   const dim = scene.add
-    .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, COVER_WIDTH, GAME_HEIGHT, COLOUR.ink, DIM_ALPHA)
+    .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, COVER_WIDTH, COVER_HEIGHT, COLOUR.ink, DIM_ALPHA)
     .setInteractive();
   dim.on('pointerup', close);
   root.add(dim);

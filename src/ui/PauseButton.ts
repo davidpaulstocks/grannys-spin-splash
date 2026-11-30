@@ -20,7 +20,7 @@ import Phaser from 'phaser';
 import { SPRITE_KEYS } from '../assets/keys';
 import type { InputManager } from '../systems/InputManager';
 import { usesTouchControls } from './touchControls';
-import { view } from '../utils/view';
+import { pausePoint } from '../scenes/game/gigLayout';
 
 /**
  * 96 logical px keeps the touch target at or above the 44pt/48dp minimum
@@ -29,7 +29,6 @@ import { view } from '../utils/view';
  * pass on a phone and fail at 640x360.
  */
 const BUTTON_SIZE = 96;
-const MARGIN = 16;
 /** Above the spinner wall and every transient overlay, so the corner is always tappable. */
 const DEPTH = 400;
 const PRESSED_SCALE = 0.92;
@@ -50,8 +49,7 @@ export function createPauseButton(
 ): void {
   if (!usesTouchControls(scene.sys.game)) return;
 
-  const x = view.right - MARGIN - BUTTON_SIZE / 2;
-  const y = MARGIN + BUTTON_SIZE / 2;
+  const { x, y } = pausePoint();
 
   const image = scene.add
     .image(x, y, SPRITE_KEYS.pauseButton)

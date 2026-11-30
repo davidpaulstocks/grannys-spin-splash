@@ -11,14 +11,13 @@ import { resolveScore } from './audio/scores';
 import {
   BACKGROUND_COLOUR,
   fitCameraToLogicalSize,
-  GAME_HEIGHT,
   RENDER_SCALE,
   SCALE_CONFIG,
-  windowViewWidth,
+  windowViewSize,
 } from './config';
 import type { BotSim } from './dev/botSim';
 import type { EntranceDebug, RevealDebug } from './dev/revealDebug';
-import { setViewWidth, view } from './utils/view';
+import { setViewSize, view } from './utils/view';
 import * as poki from './poki';
 import { BootScene } from './scenes/BootScene';
 import { ResultsScene } from './scenes/ResultsScene';
@@ -118,17 +117,22 @@ async function boot(): Promise<void> {
   // resized, every camera re-centred, edge-pinned things re-place themselves (utils/view.ts), and
   // the menu screens, which lay themselves out once, are drawn again.
   const RELAID_SCENES = ['HomeScene', 'TourScene', 'ShopScene'];
+  /** A gig cannot be re-laid while it runs: when the screen is turned it starts again from the count-in. */
+  const RESTARTED_ON_TURN = ['GameScene', 'JamScene'];
   window.addEventListener('resize', () => {
-    const width = windowViewWidth();
-    if (width === view.width) return;
-    game.scale.setGameSize(width * RENDER_SCALE, GAME_HEIGHT * RENDER_SCALE);
-    setViewWidth(width);
+    const next = windowViewSize();
+    const turned = next.portrait !== view.portrait;
+    game.scale.setGameSize(next.width * RENDER_SCALE, next.height * RENDER_SCALE);
+    if (!setViewSize(next)) return;
     for (const scene of game.scene.getScenes(true)) {
       fitCameraToLogicalSize(scene);
-      if (RELAID_SCENES.includes(scene.scene.key)) scene.scene.restart();
+      const key = scene.scene.key;
+      if (RELAID_SCENES.includes(key)) scene.scene.restart();
+      else if (turned && RESTARTED_ON_TURN.includes(key)) {
+        scene.scene.restart(scene.scene.settings.data);
+      }
     }
   });
-
   if (import.meta.env.DEV) {
     window.__gameForDebug = game;
     // Dev-only handles for measuring the orchestra (offline renders, level

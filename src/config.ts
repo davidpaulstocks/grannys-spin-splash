@@ -3,7 +3,7 @@
 import Phaser from 'phaser';
 
 import { COLOUR_HEX } from './utils/colour';
-import { landscapeViewWidth, setViewWidth, view } from './utils/view';
+import { setViewSize, view, viewSizeFor, type ViewSize } from './utils/view';
 
 export const GAME_WIDTH = 1280;
 export const GAME_HEIGHT = 720;
@@ -34,29 +34,44 @@ export const RENDER_SCALE = ((): number => {
   // estimate, and the result is capped).
   const viewWidth = window.innerWidth || window.screen.width;
   const viewHeight = window.innerHeight || window.screen.height;
-  // The canvas is as tall as the screen unless the screen is squarer than 16:9 (then it is letterboxed
-  // by its width). Measured by height because a wide phone shows more than 1280 logical px across.
-  const shownHeight = Math.min(viewHeight, (viewWidth * GAME_HEIGHT) / GAME_WIDTH);
-  const needed = (shownHeight * (window.devicePixelRatio || 1)) / GAME_HEIGHT;
+  // The screen's short side shows 720 logical px whichever way up it is held (unless the screen is
+  // squarer than 16:9, when it is letterboxed by its long side).
+  const short = Math.min(viewWidth, viewHeight);
+  const long = Math.max(viewWidth, viewHeight);
+  const shownShort = Math.min(short, (long * GAME_HEIGHT) / GAME_WIDTH);
+  const needed = (shownShort * (window.devicePixelRatio || 1)) / GAME_HEIGHT;
   const stepped = Math.round(needed / RENDER_SCALE_STEP) * RENDER_SCALE_STEP;
   return Math.min(MAX_RENDER_SCALE, Math.max(1, stepped));
 })();
 
-/** The logical width this window should show (utils/view.ts): 1280 on 16:9, up to 1560 on a wide phone. */
-export function windowViewWidth(): number {
-  if (typeof window === 'undefined') return GAME_WIDTH;
-  return landscapeViewWidth(
+/**
+ * Whether an upright screen gets the portrait layout. Off until every core screen is laid out for
+ * it (Job 3 step 2): until then an upright phone sees the rotate gate in index.html. A dev build
+ * can try it with `?portrait=1`.
+ */
+export const PORTRAIT_ENABLED =
+  typeof window !== 'undefined' &&
+  import.meta.env.DEV &&
+  new URLSearchParams(window.location.search).has('portrait');
+// Lifts the rotate gate (index.html) before the game is created, so the canvas has a parent to size itself to.
+if (PORTRAIT_ENABLED) document.documentElement.dataset.portrait = 'on';
+
+/** The view this window should show (utils/view.ts): 1280x720 on 16:9, wider on a phone held sideways, taller on one held upright. */
+export function windowViewSize(): ViewSize {
+  if (typeof window === 'undefined') return viewSizeFor(GAME_WIDTH, GAME_HEIGHT, false);
+  return viewSizeFor(
     window.innerWidth || window.screen.width,
     window.innerHeight || window.screen.height,
+    PORTRAIT_ENABLED,
   );
 }
-setViewWidth(windowViewWidth());
+setViewSize(windowViewSize());
 
 export const SCALE_CONFIG: Phaser.Types.Core.ScaleConfig = {
   mode: Phaser.Scale.FIT,
   autoCenter: Phaser.Scale.CENTER_BOTH,
   width: view.width * RENDER_SCALE,
-  height: GAME_HEIGHT * RENDER_SCALE,
+  height: view.height * RENDER_SCALE,
   parent: 'game',
 };
 

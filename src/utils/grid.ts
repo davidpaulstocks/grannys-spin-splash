@@ -77,8 +77,9 @@ export function layoutBand(
   areaY: number,
   areaWidth: number,
   areaHeight: number,
+  maxPerRow: number = MAX_PER_ROW,
 ): BandLayout {
-  const rows = Math.max(1, Math.ceil(count / MAX_PER_ROW));
+  const rows = Math.max(1, Math.ceil(count / maxPerRow));
   const cols = Math.ceil(count / rows);
   const cellWidth = areaWidth / cols;
   const cellHeight = areaHeight / rows;

@@ -13,20 +13,14 @@
 
 import Phaser from 'phaser';
 
-import {
-  GAME_HEIGHT,
-  GAME_WIDTH,
-  WATER_BAR_HEIGHT,
-  WATER_BAR_MARGIN_X,
-  WATER_BAR_Y,
-} from '../config';
+import { WATER_BAR_HEIGHT, WATER_BAR_MARGIN_X, WATER_BAR_Y } from '../config';
 import type { HudRefreshData } from '../types/hud';
 import { FrenzyMeterUI } from '../ui/FrenzyMeterUI';
 import { ScoreBar } from '../ui/ScoreBar';
 import { TimerDial } from '../ui/TimerDial';
 import { UrgencyOverlay } from '../ui/UrgencyOverlay';
 import { WaterBar } from '../ui/WaterBar';
-import { view } from '../utils/view';
+import { timerPoint, waterBarRect } from './game/gigLayout';
 
 /**
  * Top-right, left of the touch pause button's corner (96 px wide, 16 px
@@ -48,17 +42,13 @@ export class HUDScene extends Phaser.Scene {
   }
 
   create(): void {
-    this._timerDial = new TimerDial(this, view.right - TIMER_FROM_RIGHT, TIMER_Y);
+    const timer = timerPoint(TIMER_FROM_RIGHT, TIMER_Y);
+    this._timerDial = new TimerDial(this, timer.x, timer.y);
     this._scoreBar = new ScoreBar(this);
-    this._waterBar = new WaterBar(
-      this,
-      WATER_BAR_MARGIN_X,
-      WATER_BAR_Y,
-      GAME_WIDTH - WATER_BAR_MARGIN_X * 2,
-      WATER_BAR_HEIGHT,
-    );
+    const bar = waterBarRect(WATER_BAR_MARGIN_X, WATER_BAR_Y, WATER_BAR_HEIGHT);
+    this._waterBar = new WaterBar(this, bar.x, bar.y, bar.width, bar.height);
     this._frenzyMeterUI = new FrenzyMeterUI(this);
-    this._urgencyOverlay = new UrgencyOverlay(this, GAME_HEIGHT);
+    this._urgencyOverlay = new UrgencyOverlay(this);
     this._lastRefreshAt = this.time.now;
   }
 

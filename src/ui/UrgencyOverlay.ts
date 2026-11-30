@@ -13,7 +13,7 @@ import Phaser from 'phaser';
 
 import { URGENT_COUNTDOWN_SECONDS } from '../config';
 import { COLOUR } from '../utils/colour';
-import { COVER_LEFT, COVER_WIDTH, view } from '../utils/view';
+import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH, view } from '../utils/view';
 
 /** How thick the vignette bands grow at maximum urgency, in px (prototype: `20+intensity*55`). */
 const VIGNETTE_BASE_THICKNESS = 20;
@@ -24,14 +24,12 @@ const FLASH_MS = 350;
 
 export class UrgencyOverlay {
   private readonly _scene: Phaser.Scene;
-  private readonly _height: number;
   private readonly _vignette: Phaser.GameObjects.Graphics;
   private _lastTickedSecond = -1;
 
-  /** `height` is the screen's logical height; the width is read live from the view, which a wide phone stretches. */
-  constructor(scene: Phaser.Scene, height: number) {
+  /** The screen's edges are read live from the view (utils/view.ts), which a phone stretches. */
+  constructor(scene: Phaser.Scene) {
     this._scene = scene;
-    this._height = height;
     this._vignette = scene.add.graphics().setDepth(380);
   }
 
@@ -54,17 +52,18 @@ export class UrgencyOverlay {
     const intensity = Phaser.Math.Clamp((URGENT_COUNTDOWN_SECONDS - secondsRemaining) / 10, 0, 1);
     const thickness = VIGNETTE_BASE_THICKNESS + intensity * VIGNETTE_MAX_EXTRA_THICKNESS;
     this._vignette.fillStyle(0xff0000, intensity * VIGNETTE_MAX_ALPHA);
-    // Round the edges of whatever the screen shows now, not of the 1280 design box.
-    this._vignette.fillRect(view.left, 0, view.width, thickness);
-    this._vignette.fillRect(view.left, this._height - thickness, view.width, thickness);
-    this._vignette.fillRect(view.left, 0, thickness, this._height);
-    this._vignette.fillRect(view.right - thickness, 0, thickness, this._height);
+    // Round the edges of whatever the screen shows now, not of the 1280x720 design box.
+    const { left, top, width, height } = view;
+    this._vignette.fillRect(left, top, width, thickness);
+    this._vignette.fillRect(left, view.bottom - thickness, width, thickness);
+    this._vignette.fillRect(left, top, thickness, height);
+    this._vignette.fillRect(view.right - thickness, top, thickness, height);
   }
 
   /** A brief pink wash on each of the last seconds — the number itself is a stage message (CountdownUrgency). */
   private _pulse(): void {
     const flash = this._scene.add
-      .rectangle(COVER_LEFT, 0, COVER_WIDTH, this._height, COLOUR.grannyPink, 0)
+      .rectangle(COVER_LEFT, COVER_TOP, COVER_WIDTH, COVER_HEIGHT, COLOUR.grannyPink, 0)
       .setOrigin(0)
       .setDepth(390);
     this._scene.tweens.add({

@@ -13,7 +13,7 @@
 import type Phaser from 'phaser';
 
 import { drawCoinIcon } from '../../ui/icons';
-import { SCORE_COIN_X, SCORE_COIN_Y } from '../../ui/ScoreBar';
+import { scoreCoinPoint } from '../../ui/ScoreBar';
 import { COLOUR, shade } from '../../utils/colour';
 import { EASE } from '../../utils/tween';
 
@@ -100,7 +100,7 @@ export class CoinFountain {
     coin: PooledCoin,
     payer: Payer,
     delayMs: number,
-    to: { readonly x: number; readonly y: number } = { x: SCORE_COIN_X, y: SCORE_COIN_Y },
+    to: { readonly x: number; readonly y: number } = scoreCoinPoint(),
   ): void {
     const scene = this._scene;
     const scale = SCALE_BY_PAY[payer.pay] ?? DEFAULT_SCALE;

@@ -27,7 +27,7 @@ import { stageFor, STAGE_X, visualOf } from './BigMessageStage';
 import type { RewardLoop } from './RewardLoop';
 import { showStageBanner } from './stageMessages';
 import { STAGE_PRIORITY } from './stageRules';
-import { COVER_LEFT, COVER_WIDTH } from '../../utils/view';
+import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH } from '../../utils/view';
 
 /** The banner lands over this long, then the cascade starts. */
 const CASCADE_START_MS = 500;
@@ -197,7 +197,7 @@ export class BigFinish {
 
     const made: Phaser.GameObjects.GameObject[] = [];
     const shade = scene.add
-      .rectangle(COVER_LEFT, 0, COVER_WIDTH, GAME_HEIGHT, COLOUR.ink, 0)
+      .rectangle(COVER_LEFT, COVER_TOP, COVER_WIDTH, COVER_HEIGHT, COLOUR.ink, 0)
       .setOrigin(0)
       .setDepth(DEPTH - 1);
     made.push(shade);

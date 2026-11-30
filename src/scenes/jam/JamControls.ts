@@ -17,7 +17,7 @@ import { COLOUR, COLOUR_HEX } from '../../utils/colour';
 import { pillRadius } from '../../utils/math';
 import { EASE } from '../../utils/tween';
 import { textStyle } from '../../utils/typography';
-import { view } from '../../utils/view';
+import { fromBottom, fromTop, view } from '../../utils/view';
 
 /** Above the wall and the count-in's numbers' neighbours; the same layer as the pause button. */
 const DEPTH = 400;
@@ -64,7 +64,7 @@ export class JamControls {
     this._buildTag();
     createIconButton(scene, {
       x: view.left + BUTTON_X,
-      y: BUTTON_Y,
+      y: fromBottom(BUTTON_Y),
       icon: drawHomeIcon,
       diameter: BUTTON_DIAMETER,
       onClick: _d.onHome,
@@ -73,7 +73,7 @@ export class JamControls {
 
     const gunButton = createIconButton(scene, {
       x: view.right - BUTTON_X,
-      y: BUTTON_Y,
+      y: fromBottom(BUTTON_Y),
       diameter: BUTTON_DIAMETER,
       onClick: _d.onGun,
       pointerGuard: _d.pointerGuard,
@@ -85,7 +85,7 @@ export class JamControls {
     this._name = scene.add
       .text(
         view.right - BUTTON_X + BUTTON_DIAMETER / 2,
-        BUTTON_Y - NAME_GAP,
+        fromBottom(BUTTON_Y) - NAME_GAP,
         '',
         textStyle('bodyL', COLOUR_HEX.cloud, COLOUR_HEX.ink),
       )
@@ -133,6 +133,6 @@ export class JamControls {
       TAG_HEIGHT,
       pillRadius(width, TAG_HEIGHT),
     );
-    scene.add.container(GAME_WIDTH / 2, TAG_Y, [plate, jam, name]).setDepth(DEPTH);
+    scene.add.container(GAME_WIDTH / 2, fromTop(TAG_Y), [plate, jam, name]).setDepth(DEPTH);
   }
 }

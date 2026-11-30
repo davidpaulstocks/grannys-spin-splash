@@ -15,19 +15,18 @@ import Phaser from 'phaser';
 
 import { audioBus } from '../../audio/AudioBus';
 import { audioOrchestra } from '../../audio/AudioOrchestra';
-import { GAME_WIDTH, WALL_AREA } from '../../config';
+import { GAME_WIDTH } from '../../config';
 import type { Spinner } from '../../entities/spinner/Spinner';
 import { createButton } from '../../ui/Button';
 import { COLOUR_HEX } from '../../utils/colour';
 import { DURATION, EASE } from '../../utils/tween';
 import { textStyle } from '../../utils/typography';
-import { stageFor, textBox, visualOf, type StageVisual } from './BigMessageStage';
+import { stageFor, stageY, textBox, visualOf, type StageVisual } from './BigMessageStage';
 import { STAGE_PRIORITY } from './stageRules';
 import { COUNT_IN_DELAY_MS, COUNT_LABELS, GO_INDEX, beatMs, countInOffsets } from './countInTiming';
 
 /** Centre of the wall, where the numbers and the tap button sit. */
 const CENTRE_X = GAME_WIDTH / 2;
-const CENTRE_Y = WALL_AREA.y + WALL_AREA.height / 2;
 const DEPTH = 400;
 
 /** The numbers are far larger than any other type; they are the screen for a moment. */
@@ -162,7 +161,7 @@ export class CountIn {
       COLOUR_HEX.ink,
     );
     const label = scene.add
-      .text(CENTRE_X, CENTRE_Y, word, {
+      .text(CENTRE_X, stageY(), word, {
         ...style,
         fontSize: `${isGo ? GO_FONT_PX : COUNT_FONT_PX}px`,
         strokeThickness: isGo ? GO_STROKE_PX : COUNT_STROKE_PX,
@@ -190,14 +189,14 @@ export class CountIn {
         done();
       },
     });
-    return visualOf(scene, [label], textBox(label, CENTRE_X, CENTRE_Y));
+    return visualOf(scene, [label], textBox(label, CENTRE_X, stageY()));
   }
 
   private _showTapButton(): void {
     const scene = this._d.scene;
     const button = createButton(scene, {
       x: CENTRE_X,
-      y: CENTRE_Y,
+      y: stageY(),
       label: TAP_LABEL,
       variant: 'primary',
       size: 'lg',
