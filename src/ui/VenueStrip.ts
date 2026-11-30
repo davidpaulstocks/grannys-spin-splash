@@ -1,6 +1,9 @@
 /**
  * The row of venue tiles along the bottom of Home. Tapping an open venue
  * selects it; tapping a locked one shakes and says how many more stars it needs.
+ * An open tile wears a tick when every star there is won and a gold dot while
+ * some are left; the next world to open says "7 more" and a tap on it leads to
+ * the gig where those stars are.
  * It shows five tiles at a time; with more venues than that, a round arrow at
  * each end pages through them and the selected venue is always in view.
  */
@@ -9,8 +12,15 @@ import type Phaser from 'phaser';
 
 import { GAME_WIDTH } from '../config';
 import { WORLD_DEFS } from '../entities/world/world.data';
-import { isVenueOpen, starsToGo, venueStarTotal } from '../systems/Progress';
+import {
+  isVenueComplete,
+  isVenueOpen,
+  nextLockedVenue,
+  starsToGo,
+  venueStarTotal,
+} from '../systems/Progress';
 import type { SaveData } from '../types/save';
+import { opensLine } from './gigLines';
 import { drawBackIcon, drawForwardIcon } from './icons';
 import { createIconButton } from './IconButton';
 import { showToast } from './Toast';
@@ -30,6 +40,8 @@ export interface VenueStripConfig {
   readonly save: SaveData;
   readonly selectedId: string;
   readonly onSelect: (venueId: string) => void;
+  /** The next world to open was tapped (after its shake and its "7 more stars open..." toast): go and win them. */
+  readonly onNextLocked?: () => void;
 }
 
 export interface VenueStrip {
@@ -71,8 +83,10 @@ export function createVenueStrip(scene: Phaser.Scene, config: VenueStripConfig):
     return slotCentreX(GAME_WIDTH / 2, slot, visibleCount(count), pitch);
   };
 
+  const nextLocked = nextLockedVenue(config.save, WORLD_DEFS);
   WORLD_DEFS.forEach((venue, i) => {
     const open = isVenueOpen(config.save, venue);
+    const isNext = nextLocked?.venue.id === venue.id;
     const tile = createVenueTile(scene, {
       x: xOf(i) ?? GAME_WIDTH / 2,
       y: config.y,
@@ -80,6 +94,8 @@ export function createVenueStrip(scene: Phaser.Scene, config: VenueStripConfig):
       earned: venueStarTotal(config.save, venue.id),
       open,
       selected: venue.id === selectedId,
+      ...(open ? { badge: isVenueComplete(config.save, venue.id) ? 'tick' : 'dot' } : {}),
+      ...(isNext && nextLocked ? { starsLabel: `${nextLocked.starsNeeded} more` } : {}),
       onTap: () => {
         if (open) {
           config.onSelect(venue.id);
@@ -91,8 +107,11 @@ export function createVenueStrip(scene: Phaser.Scene, config: VenueStripConfig):
           scene,
           xOf(i) ?? GAME_WIDTH / 2,
           config.y + TOAST_OFFSET_Y,
-          `${needed} more ${needed === 1 ? 'star' : 'stars'} to open`,
+          isNext
+            ? opensLine(needed, venue.name)
+            : `${needed} more ${needed === 1 ? 'star' : 'stars'} to open`,
         );
+        if (isNext) config.onNextLocked?.();
       },
     });
     entries.push({ id: venue.id, tile });

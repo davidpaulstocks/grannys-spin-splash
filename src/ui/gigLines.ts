@@ -22,3 +22,30 @@ export function starsStillLine(gig: number, best: number): string {
   const left = Math.max(1, MAX_STARS_PER_GIG - best);
   return `${left} ${left === 1 ? 'star' : 'stars'} still to win in gig ${gig + 1}`;
 }
+
+/** "GARDEN · GIG 3": the main button when it leads to a gig in another world. Zero-based `gig`. */
+export function stopLabel(venueName: string, gig: number): string {
+  return `${venueName.toUpperCase()} · GIG ${gig + 1}`;
+}
+
+/** "7 more stars open the Pirate Ship", "1 more star opens the Castle". */
+export function opensLine(starsNeeded: number, lockedName: string): string {
+  return starsNeeded === 1
+    ? `1 more star opens the ${lockedName}`
+    : `${starsNeeded} more stars open the ${lockedName}`;
+}
+
+/**
+ * The line above the main button when it leads to another world: "7 more stars open the Pirate
+ * Ship. 2 to win here." (here = the gig the button goes to), or, with every world open,
+ * "2 stars still to win in the Garden".
+ */
+export function elsewhereLine(
+  venueName: string,
+  best: number,
+  locked: { readonly name: string; readonly starsNeeded: number } | null,
+): string {
+  const left = Math.max(1, MAX_STARS_PER_GIG - best);
+  if (locked) return `${opensLine(locked.starsNeeded, locked.name)}. ${left} to win here.`;
+  return `${left} ${left === 1 ? 'star' : 'stars'} still to win in the ${venueName}`;
+}

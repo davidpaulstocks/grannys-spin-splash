@@ -7,15 +7,18 @@ import {
   currentGig,
   isGigOpen,
   isJamUnlocked,
+  isVenueComplete,
   isVenueOpen,
   nextLockedVenue,
   nextStop,
   playGig,
   recommendedGig,
+  recommendedStop,
   recordGig,
   starsLeft,
   starsToGo,
   totalStars,
+  tourAdvice,
   venueStars,
   venueStarTotal,
 } from '../../src/systems/Progress';
@@ -177,5 +180,53 @@ describe('where to go next in a venue', () => {
     expect(starsLeft(save, 'garden', 0)).toBe(0);
     expect(starsLeft(save, 'garden', 1)).toBe(2);
     expect(starsLeft(save, 'garden', 2)).toBe(3);
+  });
+});
+
+describe('where to play next, across the whole tour', () => {
+  /** A save with these best stars per gig in each named venue. */
+  const withStars = (gigStars: Record<string, number[]>): SaveData => ({ ...fresh(), gigStars });
+  const full = Array(GIGS_PER_VENUE).fill(3) as number[];
+  const stop = (save: SaveData, here: string) => recommendedStop(save, WORLD_DEFS, here);
+
+  it('puts progress first: the next unplayed gig of the world the player is in', () => {
+    expect(stop(fresh(), 'garden')).toEqual({ venueId: 'garden', gig: 0 });
+    const save = withStars({
+      garden: [1, 1, 1, 1, 1, 1, 1, 1],
+      workshop: [2, 2, 0, 0, 0, 0, 0, 0],
+    });
+    expect(stop(save, 'workshop')).toEqual({ venueId: 'workshop', gig: 2 });
+  });
+
+  it('sends a world whose ladder is done back to the gig with the fewest stars anywhere, earliest world first', () => {
+    // 8 + 16 = 24 stars: the Kitchen (30) is still locked, and the Workshop has nothing unplayed.
+    const save = withStars({
+      garden: [1, 1, 1, 1, 1, 1, 1, 1],
+      workshop: [2, 2, 2, 2, 2, 2, 2, 2],
+    });
+    expect(stop(save, 'workshop')).toEqual({ venueId: 'garden', gig: 0 });
+    const advice = tourAdvice(save, WORLD_DEFS, 'workshop');
+    expect(advice).toMatchObject({ venueName: 'Garden', best: 1 });
+    expect(advice?.locked).toEqual({ name: 'Kitchen', starsNeeded: 6 });
+  });
+
+  it('prefers an unplayed gig in another open world to an old gig with a star or two', () => {
+    // 24 + 21 = 45 stars: the Kitchen is open and untouched; the Workshop's ladder is finished.
+    const save = withStars({ garden: full, workshop: [3, 3, 3, 3, 3, 2, 2, 2] });
+    expect(stop(save, 'workshop')).toEqual({ venueId: 'kitchen', gig: 0 });
+  });
+
+  it('never points at a gig that is still locked', () => {
+    const save = withStars({ garden: [3, 0, 0, 0, 0, 0, 0, 0] });
+    expect(stop(save, 'garden')).toEqual({ venueId: 'garden', gig: 1 });
+  });
+
+  it('knows a complete world, and has nowhere to send a player who has every star', () => {
+    const garden = withStars({ garden: full });
+    expect(isVenueComplete(garden, 'garden')).toBe(true);
+    expect(isVenueComplete(garden, 'workshop')).toBe(false);
+    const everything = withStars(Object.fromEntries(WORLD_DEFS.map((w) => [w.id, full])));
+    expect(stop(everything, 'garden')).toBeNull();
+    expect(tourAdvice(everything, WORLD_DEFS, 'garden')).toBeNull();
   });
 });

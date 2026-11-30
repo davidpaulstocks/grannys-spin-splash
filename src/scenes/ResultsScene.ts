@@ -32,9 +32,11 @@ import { applyGigToMission } from '../systems/Missions';
 import {
   currentGig,
   isGigOpen,
+  isVenueComplete,
   nextStop,
   recommendedGig,
   starsToGo,
+  tourAdvice,
   venueStars,
   type TourStop,
 } from '../systems/Progress';
@@ -156,7 +158,7 @@ export class ResultsScene extends Phaser.Scene {
         here,
         onward,
         stars,
-        recommended,
+        advice: tourAdvice(save, WORLD_DEFS, data.worldId),
         joins: onward ? joinsLine(data.worldId, data.gig, onward) : null,
       }),
       here,
@@ -173,6 +175,11 @@ export class ResultsScene extends Phaser.Scene {
           REQUEST_TOAST_Y,
           `Request done! +${mission.mission.reward}`,
         );
+      }
+      if (data.newStars > 0 && isVenueComplete(save, data.worldId)) {
+        // Said once: the moment the world's last star lands. The main button already points at the stars left elsewhere.
+        showToast(this, CENTRE_X, PATH_CENTRE_Y, `${venue.name} complete!`);
+        playStarChime(2);
       }
       slot.reveal();
       this._fadeIn(path.container, PATH_DELAY_MS);

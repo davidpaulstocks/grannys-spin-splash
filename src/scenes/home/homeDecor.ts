@@ -172,3 +172,23 @@ export function buildTalentTag(scene: Phaser.Scene, config: HomeGrannyConfig): v
     .setInteractive({ useHandCursor: true });
   zone.on('pointerup', config.onTap);
 }
+
+/** The gold "something to buy" dot on the SHOP button's top-right corner. */
+const SHOP_DOT_RADIUS = 10;
+const SHOP_DOT_INSET = 4;
+const SHOP_DOT_OUTLINE = 3;
+const SHOP_DOT_DEPTH = 10;
+
+/** A gold dot on the SHOP button's corner: something in there can be bought now. */
+export function buildShopDot(scene: Phaser.Scene, shopButton: Phaser.GameObjects.Container): void {
+  const edge = shopButton.getBounds();
+  scene.add
+    .circle(
+      edge.right - SHOP_DOT_INSET,
+      edge.top + SHOP_DOT_INSET,
+      SHOP_DOT_RADIUS,
+      COLOUR.sunnyGold,
+    )
+    .setStrokeStyle(SHOP_DOT_OUTLINE, COLOUR.ink)
+    .setDepth(SHOP_DOT_DEPTH);
+}

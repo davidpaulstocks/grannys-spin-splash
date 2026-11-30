@@ -205,3 +205,69 @@ export function frontier(save: SaveData, venues: readonly WorldDef[]): TourStop 
   const last = open[open.length - 1] ?? venues[0];
   return { venueId: last?.id ?? '', gig: GIGS_PER_VENUE - 1 };
 }
+
+/** True when every gig of the venue has all three stars. */
+export function isVenueComplete(save: SaveData, venueId: string): boolean {
+  return venueStars(save, venueId).every((stars) => stars >= MAX_STARS_PER_GIG);
+}
+
+/**
+ * Where the player should play next, looking across the whole tour (the owner: "kids can get stuck
+ * in a loop in one world... and forget that there are stars available in previous worlds").
+ *
+ *  1. Progress first: if the world the player is in has an open gig with no stars yet, that gig.
+ *  2. Otherwise the open gig with the fewest stars across every open world, the earliest world
+ *     (then the earliest gig) on a tie: an unplayed gig anywhere comes first, then the old gigs,
+ *     which are the easy stars with a better gun.
+ *
+ * Null only when every open gig everywhere has all three stars.
+ */
+export function recommendedStop(
+  save: SaveData,
+  venues: readonly WorldDef[],
+  hereVenueId: string,
+): TourStop | null {
+  const open = venues.filter((venue) => isVenueOpen(save, venue));
+  if (open.some((venue) => venue.id === hereVenueId)) {
+    const fresh = venueStars(save, hereVenueId).findIndex(
+      (stars, gig) => stars === 0 && isGigOpen(save, hereVenueId, gig),
+    );
+    if (fresh !== -1) return { venueId: hereVenueId, gig: fresh };
+  }
+  let best: (TourStop & { readonly stars: number }) | null = null;
+  for (const venue of open) {
+    venueStars(save, venue.id).forEach((stars, gig) => {
+      if (stars >= MAX_STARS_PER_GIG || !isGigOpen(save, venue.id, gig)) return;
+      if (best === null || stars < best.stars) best = { venueId: venue.id, gig, stars };
+    });
+  }
+  const found = best as TourStop | null;
+  return found ? { venueId: found.venueId, gig: found.gig } : null;
+}
+
+/** `recommendedStop` with what a screen needs to say about it. */
+export interface TourAdvice {
+  readonly stop: TourStop;
+  /** The name of the stop's venue, and the stars already held on that gig. */
+  readonly venueName: string;
+  readonly best: number;
+  /** The next venue still locked and the stars it needs, or null when every venue is open. */
+  readonly locked: { readonly name: string; readonly starsNeeded: number } | null;
+}
+
+/** Where to play next and why, or null when there is nothing left to win anywhere. */
+export function tourAdvice(
+  save: SaveData,
+  venues: readonly WorldDef[],
+  hereVenueId: string,
+): TourAdvice | null {
+  const stop = recommendedStop(save, venues, hereVenueId);
+  if (!stop) return null;
+  const locked = nextLockedVenue(save, venues);
+  return {
+    stop,
+    venueName: venues.find((venue) => venue.id === stop.venueId)?.name ?? '',
+    best: venueStars(save, stop.venueId)[stop.gig] ?? 0,
+    locked: locked ? { name: locked.venue.name, starsNeeded: locked.starsNeeded } : null,
+  };
+}

@@ -18,6 +18,7 @@ import { COLOUR, COLOUR_HEX } from '../utils/colour';
 import { DURATION, EASE } from '../utils/tween';
 import { textStyle } from '../utils/typography';
 import { drawLockIcon, drawStarIcon } from './icons';
+import { buildTileBadge } from './venueTileBadge';
 
 export interface VenueTileConfig {
   /** Centre of the tile when it is not raised. */
@@ -28,6 +29,10 @@ export interface VenueTileConfig {
   readonly earned: number;
   readonly open: boolean;
   readonly selected: boolean;
+  /** A mark in the tile's top-right corner: a tick when every star here is won, a gold dot while some are left. */
+  readonly badge?: 'tick' | 'dot';
+  /** Words beside the star instead of the usual ones: "7 more" on the next world to open. */
+  readonly starsLabel?: string;
   /** Called on a tap, open or locked alike; the strip decides what a locked tap means. */
   readonly onTap: () => void;
 }
@@ -67,6 +72,7 @@ const LOCK_SIZE = 34;
 const STAR_RADIUS = 9;
 const STAR_OUTLINE_PX = 2;
 const STAR_TEXT_GAP = 6;
+const BADGE_INSET = 22;
 const SHAKE_PX = 8;
 const SHAKE_MS = 50;
 const SHAKE_REPEATS = 2;
@@ -115,9 +121,17 @@ export function createVenueTile(scene: Phaser.Scene, config: VenueTileConfig): V
   parts.push(
     ...buildStarsRow(
       scene,
-      open ? `${config.earned} / ${GIGS_PER_VENUE * MAX_STARS_PER_GIG}` : String(venue.starsToOpen),
+      config.starsLabel ??
+        (open
+          ? `${config.earned} / ${GIGS_PER_VENUE * MAX_STARS_PER_GIG}`
+          : String(venue.starsToOpen)),
     ),
   );
+  if (config.badge) {
+    parts.push(
+      buildTileBadge(scene, config.badge, HALF_WIDTH - BADGE_INSET, -HALF_HEIGHT + BADGE_INSET),
+    );
+  }
   if (!open) {
     const lock = scene.add.graphics({ x: 0, y: LOCK_Y });
     drawLockIcon(lock, LOCK_SIZE, COLOUR.cloud);

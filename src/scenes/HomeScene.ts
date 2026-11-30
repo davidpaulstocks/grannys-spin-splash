@@ -22,6 +22,7 @@ import {
   playGig,
   recommendedGig,
   totalStars,
+  tourAdvice,
 } from '../systems/Progress';
 import { nextReward, shopHasNews } from '../systems/Rewards';
 import { saveManager } from '../systems/SaveManager';
@@ -37,8 +38,13 @@ import { createSavingForStrip } from '../ui/SavingForStrip';
 import { createStatPill, type StatPill } from '../ui/StatPill';
 import { createVenueStrip, type VenueStrip } from '../ui/VenueStrip';
 import { openGrannyChoice } from './home/grannyChoice';
-import { buildGranny, buildTalentTag, buildTitle, type HomeGrannyConfig } from './home/homeDecor';
-import { COLOUR } from '../utils/colour';
+import {
+  buildGranny,
+  buildShopDot,
+  buildTalentTag,
+  buildTitle,
+  type HomeGrannyConfig,
+} from './home/homeDecor';
 
 /**
  * Layout. Along the top: what the player owns (coins, stars), the wordmark,
@@ -51,12 +57,6 @@ const STARS_PILL_X = 264;
 const PILLS_Y = 50;
 const SHOP_X = 440;
 const SHOP_Y = 52;
-/** The gold "something to buy" dot on the SHOP button's top-right corner. */
-const SHOP_DOT_RADIUS = 10;
-const SHOP_DOT_INSET = 4;
-const SHOP_DOT_OUTLINE = 3;
-const SHOP_DOT_DEPTH = 10;
-
 const GIFT_X = GAME_WIDTH - 176;
 const GIFT_Y = 54;
 
@@ -101,13 +101,18 @@ export class HomeScene extends Phaser.Scene {
     this._card = [];
     this._jamButton = null;
     const save = saveManager.load();
-    // Opens on the venue the player is working through; tapping a tile changes it.
-    this._venueId = frontier(save, WORLD_DEFS).venueId;
+    // Opens where the tour says to play next (the world the player is in while it has an unplayed
+    // gig, else wherever stars are left); tapping a tile changes it.
+    const advice = tourAdvice(save, WORLD_DEFS, save.selectedWorldId);
+    this._venueId = advice?.stop.venueId ?? frontier(save, WORLD_DEFS).venueId;
     // Redrawn after a change of granny: stay on the venue the player was looking at.
     const asked = WORLD_DEFS.find((w) => w.id === data?.venueId);
     if (asked && isVenueOpen(save, asked)) this._venueId = asked.id;
     if (!WORLD_DEFS.some((w) => w.id === this._venueId)) return;
-    this._gig = playGig(save, this._venueId);
+    this._gig =
+      advice && advice.stop.venueId === this._venueId
+        ? advice.stop.gig
+        : playGig(save, this._venueId);
 
     this._setBackdrop();
     buildTitle(this);
@@ -142,19 +147,7 @@ export class HomeScene extends Phaser.Scene {
       size: 'sm',
       onClick: () => this._goTo('ShopScene'),
     });
-    if (shopHasNews(save)) {
-      // A gold dot on the button's corner: something in there can be bought now.
-      const edge = shopButton.getBounds();
-      this.add
-        .circle(
-          edge.right - SHOP_DOT_INSET,
-          edge.top + SHOP_DOT_INSET,
-          SHOP_DOT_RADIUS,
-          COLOUR.sunnyGold,
-        )
-        .setStrokeStyle(SHOP_DOT_OUTLINE, COLOUR.ink)
-        .setDepth(SHOP_DOT_DEPTH);
-    }
+    if (shopHasNews(save)) buildShopDot(this, shopButton);
     createButton(this, {
       x: CARD_X,
       y: PLAY_Y,
@@ -178,6 +171,7 @@ export class HomeScene extends Phaser.Scene {
       save,
       selectedId: this._venueId,
       onSelect: (venueId) => this._select(venueId),
+      onNextLocked: () => this._goToAdvice(),
     });
   }
 
@@ -188,6 +182,15 @@ export class HomeScene extends Phaser.Scene {
       const data: HomeSceneData = { venueId: this._venueId };
       this.scene.restart(data);
     });
+  }
+
+  /** The next world to open was tapped: show the gig where its stars are to be won. */
+  private _goToAdvice(): void {
+    const advice = tourAdvice(saveManager.load(), WORLD_DEFS, this._venueId);
+    if (!advice || this._isLeaving) return;
+    this._select(advice.stop.venueId);
+    this._gig = advice.stop.gig;
+    this._setCard();
   }
 
   /** Switches the screen to another open venue: backdrop, card and the tile's ring. */
