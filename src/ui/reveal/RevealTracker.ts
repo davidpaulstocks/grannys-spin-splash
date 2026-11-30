@@ -57,3 +57,10 @@ export interface RevealCtx {
   readonly root: Phaser.GameObjects.Container;
   readonly tracker: RevealTracker;
 }
+
+/** One timed step of a reveal, run from the frame update against the film's clock (`instant` when skipped to). */
+export interface RevealStep {
+  at: number;
+  run: (instant: boolean) => void;
+  done: boolean;
+}

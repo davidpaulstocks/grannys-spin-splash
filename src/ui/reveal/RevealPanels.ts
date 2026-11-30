@@ -19,7 +19,7 @@ import { addPowerPill, rarityHex, rarityLabel } from '../gunRarity';
 import { buildRow, finishRow, playRow, type RowParts } from '../GunRevealRows';
 import { createRewardBar, fitWidth } from '../RewardParts';
 import type { RevealCtx } from './RevealTracker';
-import { POWER_COUNT_MS, REVEAL_LAYOUT, ROWS_OFFSET_MS, ROW_STEP_MS } from './revealTiming';
+import { POWER_COUNT_MS, revealLayout, ROWS_OFFSET_MS, ROW_STEP_MS } from './revealTiming';
 
 const CENTRE_X = GAME_WIDTH / 2;
 const TAG_SCALE = 1.25;
@@ -50,8 +50,8 @@ export function buildTagRow(ctx: RevealCtx, gun: GunDef, powerMax: number): TagR
     .setOrigin(0, 0.5);
   const total = pillWidth + TAG_GAP + power.width;
   const left = CENTRE_X - total / 2;
-  pill.setPosition(left + pillWidth / 2, REVEAL_LAYOUT.tagRowY).setScale(0);
-  power.setPosition(left + pillWidth + TAG_GAP, REVEAL_LAYOUT.tagRowY).setAlpha(0);
+  pill.setPosition(left + pillWidth / 2, revealLayout().tagRowY).setScale(0);
+  power.setPosition(left + pillWidth + TAG_GAP, revealLayout().tagRowY).setAlpha(0);
   root.add([pill, power]);
   return { pill, power };
 }
@@ -97,7 +97,7 @@ export function showPower(
 export function startOwnedRows(ctx: RevealCtx, rows: readonly StatRow[], instant: boolean): void {
   const { scene, root, tracker } = ctx;
   rows.forEach((row, i) => {
-    const parts: RowParts = buildRow(scene, root, row, REVEAL_LAYOUT.rowsY[i] ?? 0);
+    const parts: RowParts = buildRow(scene, root, row, revealLayout().rowsY[i] ?? 0);
     if (instant) {
       finishRow(parts);
       return;
@@ -119,10 +119,10 @@ export function buildPreviewPrice(
   const canBuy = have >= price;
   if (!canBuy) {
     const bar = createRewardBar(scene, {
-      x: CENTRE_X - REVEAL_LAYOUT.previewBarWidth / 2,
-      y: REVEAL_LAYOUT.previewBarY,
-      width: REVEAL_LAYOUT.previewBarWidth,
-      height: REVEAL_LAYOUT.previewBarHeight,
+      x: CENTRE_X - revealLayout().previewBarWidth / 2,
+      y: revealLayout().previewBarY,
+      width: revealLayout().previewBarWidth,
+      height: revealLayout().previewBarHeight,
     });
     bar.setProgress(have / price);
     made.push(bar.graphics);
@@ -133,12 +133,12 @@ export function buildPreviewPrice(
   const text = scene.add
     .text(
       CENTRE_X,
-      canBuy ? REVEAL_LAYOUT.previewBarY : REVEAL_LAYOUT.previewCountY,
+      canBuy ? revealLayout().previewBarY : revealLayout().previewCountY,
       line,
       textStyle(canBuy ? 'displayM' : 'bodyL', COLOUR_HEX.cloud, COLOUR_HEX.ink),
     )
     .setOrigin(0.5);
-  fitWidth(text, REVEAL_LAYOUT.previewBarWidth + PRICE_TEXT_PAD);
+  fitWidth(text, revealLayout().previewBarWidth + PRICE_TEXT_PAD);
   made.push(text);
   made.forEach((m) => (m as Fadable).setAlpha(0));
   root.add(made);
@@ -167,7 +167,7 @@ export function buildOwnedButtons(
   onUse: () => void,
   onLater: () => void,
 ): Phaser.GameObjects.Container[] {
-  const y = REVEAL_LAYOUT.buttonsY;
+  const y = revealLayout().buttonsY;
   return hidden(ctx, [
     createButton(ctx.scene, {
       x: USE_X,
@@ -197,7 +197,7 @@ export function buildPreviewButtons(
   onBuy: () => void,
   onClose: () => void,
 ): Phaser.GameObjects.Container[] {
-  const y = REVEAL_LAYOUT.buttonsY;
+  const y = revealLayout().buttonsY;
   if (!canBuy) {
     return hidden(ctx, [
       createButton(ctx.scene, {

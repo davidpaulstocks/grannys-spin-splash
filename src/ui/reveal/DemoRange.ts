@@ -23,7 +23,7 @@ import { DemoTarget } from './DemoTarget';
 import type { RevealTracker } from './RevealTracker';
 import {
   REVEAL_DEPTH,
-  REVEAL_LAYOUT,
+  revealLayout,
   demoPhase,
   easeAngle,
   nozzlePoint,
@@ -108,8 +108,8 @@ export class DemoRange {
       root.add(shape);
       this._coins.push({ shape, life: 0, vx: 0, vy: 0 });
     }
-    REVEAL_LAYOUT.targets.forEach((t, i) => {
-      const target = new DemoTarget(_scene, root, t.x, t.y, REVEAL_LAYOUT.targetRadius, i);
+    revealLayout().targets.forEach((t, i) => {
+      const target = new DemoTarget(_scene, root, t.x, t.y, revealLayout().targetRadius, i);
       target.appear(tracker, i * TARGET_STAGGER_MS);
       this._targets.push(target);
       this._coinAt.push(0);

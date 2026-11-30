@@ -7,6 +7,7 @@
 import { GUN_SHOW_SCALE_MAX } from '../../entities/gun/gun.data';
 import type { GunRarity } from '../../entities/gun/gun.types';
 import { HERO_CENTRE_Y, filmCues, type FilmCues } from './filmMaths';
+import { COVER_HEIGHT, COVER_WIDTH, view } from '../../utils/view';
 
 export interface Point {
   readonly x: number;
@@ -110,12 +111,71 @@ export const REVEAL_LAYOUT = {
   minGap: 16,
 } as const;
 
+/**
+ * How the reveal is shown. Sideways it is the 1280x720 design as it stands. On a phone held upright
+ * the camera shows the design at four fifths of its size, so 900 px of its width fit the 720-wide
+ * screen (from x 190 to 1090): the film is framed for that width, and the gun and its targets stand
+ * a little closer together so all of them are inside it.
+ */
+export interface RevealFrame {
+  readonly zoom: number;
+  /** The left edge and width of what the screen shows, in the design's coordinates. */
+  readonly left: number;
+  readonly width: number;
+}
+const WIDE_FRAME: RevealFrame = { zoom: 1, left: 0, width: 1280 };
+const UPRIGHT_ZOOM = 0.8;
+
+/** The frame for this screen. */
+export function revealFrame(portrait: boolean = view.portrait): RevealFrame {
+  if (!portrait) return WIDE_FRAME;
+  const width = view.width / UPRIGHT_ZOOM;
+  return { zoom: UPRIGHT_ZOOM, left: view.centreX - width / 2, width };
+}
+
+/** The layout's shape, with the gun's place free to differ between the two screens. */
+export type RevealLayout = Omit<typeof REVEAL_LAYOUT, 'gun'> & {
+  readonly gun: {
+    readonly x: number;
+    readonly y: number;
+    readonly maxW: number;
+    readonly maxH: number;
+  };
+};
+
+/** A rectangle that covers the whole screen at this frame's zoom, for the dark backdrop and the flashes. */
+export function revealCover(frame: RevealFrame = revealFrame()): {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+} {
+  const width = COVER_WIDTH / frame.zoom;
+  const height = COVER_HEIGHT / frame.zoom;
+  return { x: view.centreX - width / 2, y: view.centreY - height / 2, width, height };
+}
+
+const UPRIGHT_LAYOUT: RevealLayout = {
+  ...REVEAL_LAYOUT,
+  gun: { ...REVEAL_LAYOUT.gun, x: 400 },
+  targets: [
+    { x: 800, y: 150 },
+    { x: 930, y: 236 },
+    { x: 1030, y: 160 },
+  ] as readonly Point[],
+};
+
+/** Where everything sits on this screen: `REVEAL_LAYOUT`, with the gun and targets drawn in when the phone is upright. */
+export function revealLayout(portrait: boolean = view.portrait): RevealLayout {
+  return portrait ? UPRIGHT_LAYOUT : REVEAL_LAYOUT;
+}
+
 /** A gun's size on the reveal: the box it fits, scaled from 80% (pistol) to 100% (the biggest) by its `showScale`. */
 export const GUN_SIZE_MIN = 0.8;
 
 /** Scale that fits a picture of `w` x `h` into the gun box, bigger guns bigger. */
 export function revealGunScale(w: number, h: number, showScale: number): number {
-  const { maxW, maxH } = REVEAL_LAYOUT.gun;
+  const { maxW, maxH } = revealLayout().gun;
   const along = Math.min(1, Math.max(0, (showScale - 1) / (GUN_SHOW_SCALE_MAX - 1)));
   return Math.min(maxW / w, maxH / h) * (GUN_SIZE_MIN + (1 - GUN_SIZE_MIN) * along);
 }

@@ -91,6 +91,13 @@ export function fitCameraToLogicalSize(scene: Phaser.Scene): void {
 /** A scene's own adjustment to the standard fit, re-applied whenever the fit is (a start, a resize). */
 const SCENE_FITS = new WeakMap<Phaser.Scene, (camera: Phaser.Cameras.Scene2D.Camera) => void>();
 
+/** The fit `scene` has been given with `setSceneCameraFit`, or null: so an overlay can borrow the camera and hand it back. */
+export function sceneCameraFit(
+  scene: Phaser.Scene,
+): ((camera: Phaser.Cameras.Scene2D.Camera) => void) | null {
+  return SCENE_FITS.get(scene) ?? null;
+}
+
 /**
  * Gives `scene` its own camera fit on top of the standard one (the results screen upright shows
  * its design a little smaller and centred lower), or takes it away with null. It is applied at

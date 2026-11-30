@@ -16,7 +16,7 @@ import { textStyle } from '../../utils/typography';
 import { addPowerPill, rarityColour, rarityLabel } from '../gunRarity';
 import { SHRINK_MS, cubicInOut } from './filmMaths';
 import type { RevealCtx } from './RevealTracker';
-import { REVEAL_LAYOUT } from './revealTiming';
+import { revealFrame, revealLayout } from './revealTiming';
 
 const CENTRE_X = GAME_WIDTH / 2;
 /** The name is Display XL at the hero shot, up to this much bigger, and never wider than the max below. */
@@ -25,6 +25,7 @@ const HERO_NAME_MAX_WIDTH = 1100;
 /** In the numbers' layout it is Display L (48 of 64 px), never wider than this. */
 const SLOT_NAME_SCALE = 0.75;
 const SLOT_NAME_MAX_WIDTH = 900;
+const NAME_SIDE_MARGIN = 96;
 const SLAM_FROM = 2.4;
 const SLAM_MS = 200;
 const UNDERLINE_SHARE = 0.5;
@@ -48,19 +49,27 @@ export class HeroShot {
     this.name = scene.add
       .text(
         CENTRE_X,
-        REVEAL_LAYOUT.hero.nameY,
+        revealLayout().hero.nameY,
         gun.name,
         textStyle('displayXL', COLOUR_HEX.cloud, COLOUR_HEX.ink),
       )
       .setOrigin(0.5)
       .setAlpha(0);
-    this._heroScale = Math.min(HERO_NAME_SCALE, HERO_NAME_MAX_WIDTH / this.name.width);
-    this._slotScale = Math.min(SLOT_NAME_SCALE, SLOT_NAME_MAX_WIDTH / this.name.width);
+    // Never wider than what the screen shows, which is narrower on an upright phone.
+    const widest = revealFrame().width - NAME_SIDE_MARGIN;
+    this._heroScale = Math.min(
+      HERO_NAME_SCALE,
+      Math.min(HERO_NAME_MAX_WIDTH, widest) / this.name.width,
+    );
+    this._slotScale = Math.min(
+      SLOT_NAME_SCALE,
+      Math.min(SLOT_NAME_MAX_WIDTH, widest) / this.name.width,
+    );
     this.name.setScale(this._heroScale);
     this._underline = scene.add
       .rectangle(
         CENTRE_X,
-        REVEAL_LAYOUT.hero.underlineY,
+        revealLayout().hero.underlineY,
         this.name.width * this._heroScale * UNDERLINE_SHARE,
         UNDERLINE_HEIGHT,
         rarityColour(gun.rarity),
@@ -69,7 +78,7 @@ export class HeroShot {
     this._pill = addPowerPill(
       scene,
       CENTRE_X,
-      REVEAL_LAYOUT.hero.tagY,
+      revealLayout().hero.tagY,
       rarityLabel(gun.rarity),
       gun.rarity,
     ).setScale(0);
@@ -117,7 +126,7 @@ export class HeroShot {
 
   /** The film moves on: the name slides and shrinks to its place, the underline and the big tag go. */
   leave(instant: boolean): void {
-    const slot = { y: REVEAL_LAYOUT.nameY, scale: this._slotScale };
+    const slot = { y: revealLayout().nameY, scale: this._slotScale };
     if (instant) {
       this.name.setAlpha(1).setPosition(CENTRE_X, slot.y).setScale(slot.scale);
       this._underline.destroy();

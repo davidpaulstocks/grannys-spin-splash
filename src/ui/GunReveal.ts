@@ -9,8 +9,8 @@
  * 2. At the nozzle a glow charges, then it FIRES: a flash, a bloom, a ring and
  *    a spray in the gun's colours, a shake and a recoil (`MuzzleBurst.ts`).
  * 3. A fast pull-back to the whole gun over slow rays in its rarity colour, its
- *    real projectile now streaming from the nozzle (`CloseUpFire.ts`); the name
- *    slams in beneath it with the rarity tag and a shockwave (`HeroShot.ts`).
+ *    projectile streaming from the nozzle (`CloseUpFire.ts`); the name slams in
+ *    beneath it with the rarity tag and a shockwave (`HeroShot.ts`).
  * 4. It shrinks to its place; the target discs pop in and it blasts them
  *    (`reveal/DemoRange.ts`); then the numbers: POWER counts up and the Coins /
  *    Power / Water rows (a gun just bought, with USE IT and Later), or the price
@@ -18,9 +18,9 @@
  *    affordable and then straight on into the owned gun's numbers).
  *
  * A tap once the pull-back has started skips to step 4's numbers. Nothing here
- * buys or equips anything: the caller's callbacks do. The big hero picture is
- * loaded when the reveal opens (`reveal/HeroArt.ts`) and everything the film
- * makes is destroyed when it closes.
+ * buys or equips anything: the caller's callbacks do. The hero picture loads as
+ * the reveal opens (`reveal/HeroArt.ts`); all of it is destroyed on closing.
+ * On an upright phone the camera shows it smaller (`reveal/revealCamera.ts`).
  */
 
 import Phaser from 'phaser';
@@ -44,9 +44,9 @@ import { HeroShot } from './reveal/HeroShot';
 import { addRays, burstRays, fireSound, heroRings } from './reveal/ImpactBeat';
 import { buildTagRow, showPill } from './reveal/RevealPanels';
 import { RevealEnding } from './reveal/RevealEnding';
-import { RevealTracker, type RevealCtx } from './reveal/RevealTracker';
-import { REVEAL_DEPTH, REVEAL_LAYOUT, revealTimeline } from './reveal/revealTiming';
-import { COVER_HEIGHT, COVER_WIDTH } from '../utils/view';
+import { RevealTracker, type RevealCtx, type RevealStep } from './reveal/RevealTracker';
+import { borrowCameraForReveal } from './reveal/revealCamera';
+import { REVEAL_DEPTH, revealCover, revealLayout, revealTimeline } from './reveal/revealTiming';
 
 export interface GunRevealConfig {
   /** The gun just bought. */
@@ -100,12 +100,6 @@ export function showGunPreview(scene: Phaser.Scene, preview: GunPreviewConfig): 
   return openReveal(scene, preview.gunId, null, preview);
 }
 
-interface Step {
-  at: number;
-  run: (instant: boolean) => void;
-  done: boolean;
-}
-
 function openReveal(
   scene: Phaser.Scene,
   gunId: string,
@@ -120,8 +114,7 @@ function openReveal(
   const ctx: RevealCtx = { scene, root, tracker };
   const timeline = revealTimeline(gun.rarity);
   const { film } = timeline;
-  const at = { x: REVEAL_LAYOUT.gun.x, y: REVEAL_LAYOUT.gun.y };
-  const hero = { x: REVEAL_LAYOUT.hero.x, y: REVEAL_LAYOUT.hero.y };
+  const { gun: at, hero } = revealLayout();
   let owned = ownedConfig;
   let preview = previewConfig;
   let open = true;
@@ -130,7 +123,7 @@ function openReveal(
   let startMs = 0;
   let range: DemoRange | null = null;
   let rig: FilmRig | null = null;
-  const steps: Step[] = [];
+  const steps: RevealStep[] = [];
 
   /** Steps are run from the frame update against the film's own clock, so they can never drift from the picture. */
   const schedule = (when: number, run: (instant: boolean) => void): void => {
@@ -147,8 +140,10 @@ function openReveal(
       });
   };
 
+  const returnCamera = borrowCameraForReveal(scene);
+  const cover = revealCover();
   const backdrop = scene.add
-    .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, COVER_WIDTH, COVER_HEIGHT, COLOUR.ink, 1)
+    .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, cover.width, cover.height, COLOUR.ink, 1)
     .setInteractive();
   backdrop.on('pointerup', skip);
   root.add(backdrop);
@@ -157,7 +152,7 @@ function openReveal(
   const headline = scene.add
     .text(
       CENTRE_X,
-      REVEAL_LAYOUT.headlineY,
+      revealLayout().headlineY,
       preview ? HEADLINE_PREVIEW : HEADLINE_NEW,
       textStyle('displayM', COLOUR_HEX.sunnyGold, COLOUR_HEX.ink),
     )
@@ -191,6 +186,7 @@ function openReveal(
     tracker.clear();
     scene.tweens.killTweensOf(root.list);
     root.destroy();
+    returnCamera();
     art.release();
     if (notify) owned?.onClosed?.();
   };

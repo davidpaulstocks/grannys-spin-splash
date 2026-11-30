@@ -22,7 +22,7 @@ import {
 } from './filmMaths';
 import { MuzzleBurst } from './MuzzleBurst';
 import { Sheen } from './Sheen';
-import { REVEAL_LAYOUT, revealGunScale } from './revealTiming';
+import { revealFrame, revealLayout, revealGunScale } from './revealTiming';
 import type { RevealCtx } from './RevealTracker';
 import { view } from '../../utils/view';
 
@@ -71,18 +71,19 @@ export class FilmRig {
     const k = this.image.width / smallWidth;
     this._demoScale = revealGunScale(this.image.width, this.image.height, gun.showScale);
     this.anchor = { x: anchor.x * k, y: anchor.y * k };
+    const frame = revealFrame();
     this.geometry = filmGeometry(
       this.image.width,
       this.image.height,
       this.anchor,
-      { w: GAME_WIDTH, h: GAME_HEIGHT },
-      { x: REVEAL_LAYOUT.gun.x, y: REVEAL_LAYOUT.gun.y },
+      { w: frame.width, h: GAME_HEIGHT, left: frame.left },
+      { x: revealLayout().gun.x, y: revealLayout().gun.y },
       this._demoScale,
     );
     root.add(this.image);
     this._sheen = this._makeSheen(textureKey);
     if (this._sheen) root.add(this._sheen.image);
-    this._fire = new CloseUpFire(scene, root, gun, GAME_WIDTH);
+    this._fire = new CloseUpFire(scene, root, gun, frame.left + frame.width);
     // Behind the gun, so the stream comes out of the muzzle instead of sitting across it.
     root.moveBelow(this._fire.gfx as Phaser.GameObjects.GameObject, this.image);
     this._vignetteKey = `film_vignette_${scene.time.now}`;
@@ -181,7 +182,7 @@ export class FilmRig {
     }
     return scene.add
       .image(GAME_WIDTH / 2, GAME_HEIGHT / 2, this._vignetteKey)
-      .setDisplaySize(view.width, view.height)
+      .setDisplaySize(view.width / revealFrame().zoom, view.height / revealFrame().zoom)
       .setAlpha(0);
   }
 }

@@ -11,7 +11,7 @@
 
 import Phaser from 'phaser';
 
-import { GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { GAME_WIDTH } from '../config';
 import { SPRITE_KEYS } from '../assets/keys';
 import { GRANNY_DEFS } from '../entities/granny/granny.data';
 import { GUN_DEFS } from '../entities/gun/gun.data';
@@ -19,7 +19,9 @@ import { WORLD_DEFS } from '../entities/world/world.data';
 import { GunShopping } from './shop/GunShopping';
 import { isMysteryGun, MYSTERY_MESSAGE } from './shop/mystery';
 import { grannyItems, gunItems, worldItems } from './shop/shopItems';
+import { shopLayout, type ShopLayout } from './shop/shopLayout';
 import { buildShopTitle } from './shop/shopTitle';
+import { view } from '../utils/view';
 import { adManager } from '../systems/AdManager';
 import { AD_MUTE_HOOKS } from '../audio/AudioBus';
 import { joinLine, starsUntilJoin } from '../systems/GrannyJoining';
@@ -41,31 +43,19 @@ import { showToast } from '../ui/Toast';
  * rewarded button side by side (646-717). The gun card fills the right column
  * under the gun thumbnail (498-698). The coin readout is a pill top-left.
  */
-const CAROUSEL_Y = 365;
 /** Inset arrows keep each selector's footprint at its own width, so the three never overlap (2026-09-12). */
-const GRANNY_CAROUSEL_X = 150;
-const WORLD_CAROUSEL_X = GAME_WIDTH * 0.5;
-const GUN_CAROUSEL_X = GAME_WIDTH - 150;
 /** Random-unlock reward pool cap — a random gun at or below the player's current highest tier (CLAUDE.md §11.1). */
 const REWARD_MAX_TIER = 3;
 /** Where unlock/select feedback toasts appear — a shared anchor above the rack. */
-const SELECT_TOAST_Y = GAME_HEIGHT * 0.68;
-const VAULT_PILL_X = 104;
-const VAULT_PILL_Y = 50;
-const RACK_Y = 590;
 /** The granny's talent card hangs under her selector (which ends at 481), left of the gun rack. */
-const TALENT_CARD_Y = 540;
-const BUTTONS_Y = 678;
-const DONE_X = 470;
-const AD_X = 830;
 /** The gun card: under the gun's thumbnail, inside the right column (498-698). */
-const GUN_CARD_Y = 598;
 /** CLAUDE.md §11.3: the standard continue button must be larger or equal to the rewarded one beside it. */
-const BUTTON_MIN_WIDTH = 340;
 const AD_TOAST_RISE = 50;
 
 export class ShopScene extends Phaser.Scene {
   private _unlocks = new UnlockManager(saveManager);
+  /** Where everything stands on this screen (shop/shopLayout.ts), set at the top of create(). */
+  private _at: ShopLayout = shopLayout(view);
   private _grannySelector!: ThumbnailSelector;
   private _talentCard!: GrannyTalentCard;
   private _loadoutStage!: LoadoutStage;
@@ -80,37 +70,39 @@ export class ShopScene extends Phaser.Scene {
 
   create(): void {
     // Phaser REUSES the scene instance, so `private _x = ...` initialisers run once; create() is the per-visit reset.
-    buildShopTitle(this);
+    const at = shopLayout(view);
+    this._at = at;
+    buildShopTitle(this, at.titleY);
     this._vaultPill = createStatPill(
       this,
-      VAULT_PILL_X,
-      VAULT_PILL_Y,
+      at.vault.x,
+      at.vault.y,
       'coins',
       this._unlocks.getVault(),
     );
 
     this._grannySelector = new ThumbnailSelector(
       this,
-      GRANNY_CAROUSEL_X,
-      CAROUSEL_Y,
+      at.grannySelector.x,
+      at.grannySelector.y,
       grannyItems(this._unlocks),
       this._unlocks.getSelectedGrannyId(),
       (id) => this._onTapGranny(id),
     );
-    this._talentCard = createGrannyTalentCard(this, GRANNY_CAROUSEL_X, TALENT_CARD_Y);
+    this._talentCard = createGrannyTalentCard(this, at.talentCard.x, at.talentCard.y);
     this._showTalent(this._grannySelector.getSelectedId());
     this._loadoutStage = new LoadoutStage(
       this,
-      WORLD_CAROUSEL_X,
-      CAROUSEL_Y,
+      at.stage.x,
+      at.stage.y,
       worldItems(),
       frontier(saveManager.load(), WORLD_DEFS).venueId,
       () => undefined,
     );
     this._gunSelector = new ThumbnailSelector(
       this,
-      GUN_CAROUSEL_X,
-      CAROUSEL_Y,
+      at.gunSelector.x,
+      at.gunSelector.y,
       gunItems(this._unlocks),
       this._unlocks.getSelectedGunId(),
       (id) => this._onTapGun(id),
@@ -122,9 +114,9 @@ export class ShopScene extends Phaser.Scene {
     this._gunShopping = new GunShopping({
       scene: this,
       unlocks: this._unlocks,
-      x: GUN_CAROUSEL_X,
-      y: GUN_CARD_Y,
-      toastY: SELECT_TOAST_Y,
+      x: at.gunCard.x,
+      y: at.gunCard.y,
+      toastY: at.toastY,
       onChanged: () => {
         this._gunSelector.setItems(gunItems(this._unlocks));
         this._refreshGunViews();
@@ -132,11 +124,11 @@ export class ShopScene extends Phaser.Scene {
       },
     });
     this._rack = createGunRack(this, {
-      x: WORLD_CAROUSEL_X,
-      y: RACK_Y,
+      x: at.rack.x,
+      y: at.rack.y,
       onPick: (id) => {
         if (isMysteryGun(this._unlocks, id)) {
-          showToast(this, GAME_WIDTH / 2, SELECT_TOAST_Y, MYSTERY_MESSAGE);
+          showToast(this, GAME_WIDTH / 2, this._at.toastY, MYSTERY_MESSAGE);
           return;
         }
         this._gunSelector.selectId(id);
@@ -146,12 +138,12 @@ export class ShopScene extends Phaser.Scene {
     this._refreshGunViews();
 
     createButton(this, {
-      x: DONE_X,
-      y: BUTTONS_Y,
+      x: at.done.x,
+      y: at.done.y,
       label: 'DONE',
       variant: 'primary',
       size: 'md',
-      minWidth: BUTTON_MIN_WIDTH,
+      minWidth: this._at.buttonMinWidth,
       onClick: () => this.scene.start('HomeScene'),
     });
     this._buildRewardButton();
@@ -180,7 +172,7 @@ export class ShopScene extends Phaser.Scene {
       showToast(
         this,
         GAME_WIDTH / 2,
-        SELECT_TOAST_Y,
+        this._at.toastY,
         `${toGo} more ${toGo === 1 ? 'star' : 'stars'} and ${def.name} joins`,
       );
     }
@@ -233,12 +225,12 @@ export class ShopScene extends Phaser.Scene {
   /** CLAUDE.md §11.1/§11.3: rewarded button must never be Mint Green, must be visible alongside DONE, one reward per ad. */
   private _buildRewardButton(): void {
     createButton(this, {
-      x: AD_X,
-      y: BUTTONS_Y,
+      x: this._at.ad.x,
+      y: this._at.ad.y,
       label: 'Watch an ad for a free gun',
       variant: 'reward',
       size: 'sm',
-      minWidth: BUTTON_MIN_WIDTH,
+      minWidth: this._at.buttonMinWidth,
       showPlayIcon: true,
       // Keeps its hit zone at its drawn size: DONE sits beside it and an expanded zone could steal its taps.
       expandHitArea: false,
@@ -252,7 +244,7 @@ export class ShopScene extends Phaser.Scene {
       showToast(
         this,
         GAME_WIDTH / 2,
-        BUTTONS_Y - AD_TOAST_RISE,
+        this._at.ad.y - AD_TOAST_RISE,
         'All eligible guns already unlocked!',
       );
       return;
@@ -265,6 +257,6 @@ export class ShopScene extends Phaser.Scene {
     this._gunSelector.setItems(gunItems(this._unlocks));
     this._refreshGunViews();
     const unlockedName = GUN_DEFS.find((g) => g.id === reward)?.name ?? reward;
-    showToast(this, GAME_WIDTH / 2, BUTTONS_Y - AD_TOAST_RISE, `Unlocked ${unlockedName}!`);
+    showToast(this, GAME_WIDTH / 2, this._at.ad.y - AD_TOAST_RISE, `Unlocked ${unlockedName}!`);
   }
 }

@@ -5,9 +5,9 @@
  * Four shots: a close-up glide from the handle to the nozzle, the gun firing
  * there, a fast pull-back to the hero shot (where the name lands), and the gun
  * shrinking to its place. Nothing moves by tweens: `filmPose(rarity, elapsedMs,
- * geometry)` says where the gun is NOW, so a skip is just "ask for the last
- * pose". The camera is a zoom (screen px per picture px), a focus (a picture
- * point) and where on screen the focus is shown; the picture's centre sits at
+ * geometry)` says where the gun is NOW, so a skip is "ask for the last pose".
+ * The camera is a zoom (screen px per picture px), a focus (a picture point)
+ * and where on screen the focus is shown; the picture's centre sits at
  * `view - zoom * focus`. Unit-tested in tests/unit/filmMaths.test.ts.
  */
 
@@ -40,8 +40,7 @@ export const FADE_MS = 450;
 export const SHEEN_START_MS = 300;
 export const NOZZLE_HOLD_MS = 330;
 export const FIRE_MS = 800;
-/** The pull-back starts this long after the shot. */
-export const PULL_AFTER_FIRE_MS = 600;
+export const PULL_AFTER_FIRE_MS = 600; // the pull-back starts this long after the shot
 export const PULL_MS = 700;
 export const SHRINK_MS = 550;
 export const SHAKE_MS = 240;
@@ -51,8 +50,7 @@ export const SHAKE_Y_RATE = 0.13;
 export const RECOIL_PX = 34;
 export const RECOIL_MS = 380;
 export const RECOIL_PEAK = 0.12;
-/** The charge-up: the gun tenses back this far (px) as the glow swells. */
-export const TENSE_PX = 7;
+export const TENSE_PX = 7; // the charge-up: the gun tenses back this far as the glow swells
 /** The muzzle flash is a pop that never hides the gun. */
 export const FLASH_PEAK_MS = 50;
 export const FLASH_END_MS = 170;
@@ -72,8 +70,7 @@ export const FILM_TIMING: Readonly<Record<GunRarity, FilmTiming>> = {
   epic: { panMs: 2100, heroHoldMs: 950 },
   legendary: { panMs: 2400, heroHoldMs: 1100 },
   mythic: { panMs: 2700, heroHoldMs: 1200 },
-  // The Macaron Blaster: the longest reveal in the game.
-  ultimate: { panMs: 3300, heroHoldMs: 1600 },
+  ultimate: { panMs: 3300, heroHoldMs: 1600 }, // the Macaron Blaster: the longest reveal
 };
 
 /** When each shot of the film starts, in ms from the moment it starts. */
@@ -87,7 +84,6 @@ export interface FilmCues {
   readonly shrinkEnd: number;
 }
 
-/** The cues for a rarity. */
 export function filmCues(rarity: GunRarity): FilmCues {
   const { panMs, heroHoldMs } = FILM_TIMING[rarity];
   const fireAt = panMs + NOZZLE_HOLD_MS;
@@ -107,11 +103,11 @@ export function filmCues(rarity: GunRarity): FilmCues {
 
 /** What the camera needs to know about the picture and the screen. All picture points are from the picture's centre, in picture px. */
 export interface FilmGeometry {
-  readonly screen: { readonly w: number; readonly h: number };
+  /** The screen the film is framed for; `left` is its left edge when it is not at 0 (an upright phone). */
+  readonly screen: { readonly w: number; readonly h: number; readonly left?: number };
   readonly imageW: number;
   readonly imageH: number;
-  /** The nozzle, from the picture's centre. */
-  readonly nozzle: Point;
+  readonly nozzle: Point; // from the picture's centre
   readonly closeZoom: number;
   readonly heroZoom: number;
   /** Where the picture's centre ends up when the numbers show, and its zoom there (screen px per picture px). */
@@ -119,15 +115,16 @@ export interface FilmGeometry {
   readonly placeZoom: number;
 }
 
-/**
- * Builds the geometry for a picture `imageW` x `imageH` whose nozzle is at
- * `anchor` (px from the picture's top-left), on a `screenW` x `screenH` screen.
- */
+/** The x that is `share` of the way across the film's screen. */
+const screenX = (g: FilmGeometry, share: number): number =>
+  (g.screen.left ?? 0) + g.screen.w * share;
+
+/** The geometry for a picture whose nozzle is at `anchor` (px from its top-left), shown on `screen`. */
 export function filmGeometry(
   imageW: number,
   imageH: number,
   anchor: Point,
-  screen: { readonly w: number; readonly h: number },
+  screen: { readonly w: number; readonly h: number; readonly left?: number },
   place: Point,
   placeZoom: number,
 ): FilmGeometry {
@@ -186,8 +183,8 @@ export const lerpZoom = (a: number, b: number, t: number): number =>
 /** Where the gun's left end is shown at the start, and where the nozzle is shown at the end, of the pan. */
 export function panViews(g: FilmGeometry): { from: Point; to: Point } {
   return {
-    from: { x: g.screen.w / 2, y: g.screen.h / 2 },
-    to: { x: g.screen.w * NOZZLE_VIEW_X, y: g.screen.h / 2 },
+    from: { x: screenX(g, 0.5), y: g.screen.h / 2 },
+    to: { x: screenX(g, NOZZLE_VIEW_X), y: g.screen.h / 2 },
   };
 }
 
@@ -244,7 +241,7 @@ export function filmPose(rarity: GunRarity, elapsedMs: number, g: FilmGeometry):
   const t = Math.max(0, elapsedMs);
   const views = panViews(g);
   const focus0 = panStartFocus(g);
-  const hero = { x: g.screen.w / 2, y: HERO_CENTRE_Y };
+  const hero = { x: screenX(g, 0.5), y: HERO_CENTRE_Y };
   const imageAlpha = sineInOut((t - FADE_START_MS) / FADE_MS);
   const shake = shakeAt(t - cues.fireAt);
   const sheen =
