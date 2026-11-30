@@ -183,3 +183,57 @@ export function pathTileBox(): LayoutBox {
 
 /** Minimum air between the last gig's reach and the tile. */
 export const PATH_TILE_MIN_GAP = PATH_TILE_CLEARANCE;
+
+/**
+ * Upright. The column is built exactly as it is sideways (760 wide, in the 720-high design box)
+ * and the screen's camera shows it a little smaller, so it is 688 wide on the 720-wide screen;
+ * the coins pill sits above it on the left and Granny stands below it, as large as the room left.
+ */
+export const PORTRAIT_COLUMN_WIDTH = 688;
+export const PORTRAIT_ZOOM = PORTRAIT_COLUMN_WIDTH / CARD_WIDTH;
+const PORTRAIT_GRANNY_MIN = 200;
+const PORTRAIT_GRANNY_MAX = 440;
+const PORTRAIT_GAP = 24;
+
+export interface ResultsFrame {
+  /** The camera shows the design at this scale, centred on (`CENTRE_X`, `centreY`). */
+  readonly zoom: number;
+  readonly centreY: number;
+  /** What the screen then shows, in the design's own coordinates. */
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+  readonly pill: { readonly x: number; readonly y: number };
+  readonly granny: { readonly x: number; readonly y: number; readonly height: number };
+  /** Where the "Request done!" toast appears. */
+  readonly toast: { readonly x: number; readonly y: number };
+}
+
+/** Where everything stands on an upright screen showing `viewWidth` x `viewHeight` logical px. */
+export function portraitResultsFrame(viewWidth: number, viewHeight: number): ResultsFrame {
+  const zoom = PORTRAIT_ZOOM;
+  const shownWidth = viewWidth / zoom;
+  const shownHeight = viewHeight / zoom;
+  const columnTop = SCORE_TOP - RIBBON_RISE;
+  const pillTop = columnTop - PORTRAIT_GAP - PILL_HEIGHT;
+  const room = shownHeight - SCREEN_MARGIN * 2 - (MAIN_BOTTOM - pillTop) - PORTRAIT_GAP;
+  const grannyHeight = Math.max(PORTRAIT_GRANNY_MIN, Math.min(PORTRAIT_GRANNY_MAX, room));
+  const grannyTop = MAIN_BOTTOM + PORTRAIT_GAP;
+  const contentBottom = grannyTop + grannyHeight;
+  const centreY = (pillTop + contentBottom) / 2;
+  const left = CENTRE_X - shownWidth / 2;
+  const top = centreY - shownHeight / 2;
+  const pillY = pillTop + PILL_HEIGHT / 2;
+  return {
+    zoom,
+    centreY,
+    left,
+    right: left + shownWidth,
+    top,
+    bottom: top + shownHeight,
+    pill: { x: left + SCREEN_MARGIN + PILL_WIDTH / 2, y: pillY },
+    granny: { x: CENTRE_X, y: grannyTop + grannyHeight / 2, height: grannyHeight },
+    toast: { x: CENTRE_X + PILL_WIDTH, y: pillY },
+  };
+}

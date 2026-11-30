@@ -16,6 +16,8 @@ import {
   SCREEN_MARGIN,
   MAIN_MIN_WIDTH,
   CENTRE_X,
+  PORTRAIT_COLUMN_WIDTH,
+  portraitResultsFrame,
 } from '../../src/scenes/results/resultsLayout';
 import {
   PANEL_INNER_INSET,
@@ -111,5 +113,40 @@ describe('score panel lines', () => {
     expect(nextStarLine({ stars: 1, score: 1200, targets }, String)).toBe('1300 more for 2 stars');
     expect(nextStarLine({ stars: 2, score: 2600, targets }, String)).toBe('2400 more for 3 stars');
     expect(nextStarLine({ stars: 3, score: 6000, targets }, String)).toBeNull();
+  });
+});
+
+describe.each([1280, 1560])('the results screen upright on a %i-tall view', (height) => {
+  const frame = portraitResultsFrame(720, height);
+
+  it('shows the 760-wide column 688 wide, inside the screen', () => {
+    expect(760 * frame.zoom).toBeCloseTo(PORTRAIT_COLUMN_WIDTH);
+    expect(frame.right - frame.left).toBeCloseTo(720 / frame.zoom);
+    for (const b of COLUMN_BOXES) {
+      expect(b.left, b.name).toBeGreaterThanOrEqual(frame.left + SCREEN_MARGIN);
+      expect(b.right, b.name).toBeLessThanOrEqual(frame.right - SCREEN_MARGIN);
+      expect(b.top, b.name).toBeGreaterThanOrEqual(frame.top + SCREEN_MARGIN);
+      expect(b.bottom, b.name).toBeLessThanOrEqual(frame.bottom - SCREEN_MARGIN);
+    }
+  });
+
+  it('puts the coins pill above the column and Granny below it, both on screen and clear of it', () => {
+    const column = COLUMN_BOXES;
+    const columnTop = Math.min(...column.map((b) => b.top));
+    const columnBottom = Math.max(...column.map((b) => b.bottom));
+    expect(frame.pill.y + PILL_HEIGHT / 2).toBeLessThanOrEqual(columnTop - MIN_GAP);
+    expect(frame.pill.y - PILL_HEIGHT / 2).toBeGreaterThanOrEqual(frame.top + SCREEN_MARGIN - 1);
+    expect(frame.pill.x - PILL_WIDTH / 2).toBeGreaterThanOrEqual(frame.left + SCREEN_MARGIN - 1);
+    const grannyTop = frame.granny.y - frame.granny.height / 2;
+    const grannyBottom = frame.granny.y + frame.granny.height / 2;
+    expect(grannyTop).toBeGreaterThanOrEqual(columnBottom + MIN_GAP);
+    expect(grannyBottom).toBeLessThanOrEqual(frame.bottom - SCREEN_MARGIN + 1);
+    expect(frame.granny.height).toBeGreaterThanOrEqual(200);
+  });
+
+  it('keeps the main button a finger tall on the smallest upright phone', () => {
+    // 720 logical px across a 360 CSS px phone: half a CSS px each, then the frame's zoom. The button's
+    // tap zone is at least 88 logical px tall (Button.ts).
+    expect(88 * frame.zoom * 0.5).toBeGreaterThanOrEqual(39);
   });
 });

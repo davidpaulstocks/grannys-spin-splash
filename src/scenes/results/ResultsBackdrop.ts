@@ -6,7 +6,7 @@ import { SPRITE_KEYS } from '../../assets/keys';
 import { drawWorldBackground } from '../../entities/world/worldBackgrounds';
 import { COLOUR } from '../../utils/colour';
 import { EASE } from '../../utils/tween';
-import { GRANNY_HEIGHT, GRANNY_X, GRANNY_Y } from './resultsLayout';
+import { GRANNY_HEIGHT, GRANNY_X, GRANNY_Y, type ResultsFrame } from './resultsLayout';
 import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH } from '../../utils/view';
 
 const BACKDROP_DIM_ALPHA = 0.5;
@@ -19,20 +19,32 @@ export function buildResultsBackdrop(
   worldId: string,
   grannyId: string,
   passed: boolean,
+  frame: ResultsFrame | null = null,
 ): Phaser.GameObjects.Image | null {
-  drawWorldBackground(scene, worldId);
-  scene.add
+  // Upright, the camera shows the design smaller and centred lower (`frame`): the backdrop and the
+  // wash over it follow, so they still cover the screen.
+  drawWorldBackground(
+    scene,
+    worldId,
+    frame ? { centreY: frame.centreY, zoom: frame.zoom } : undefined,
+  );
+  const wash = scene.add
     .rectangle(COVER_LEFT, COVER_TOP, COVER_WIDTH, COVER_HEIGHT, COLOUR.cloud, BACKDROP_DIM_ALPHA)
     .setOrigin(0);
+  if (frame)
+    wash
+      .setPosition(frame.left, frame.top)
+      .setSize(frame.right - frame.left, frame.bottom - frame.top);
+  const at = frame ? frame.granny : { x: GRANNY_X, y: GRANNY_Y, height: GRANNY_HEIGHT };
 
   const key = SPRITE_KEYS.grannyPose(grannyId, 'front');
   if (!scene.textures.exists(key)) return null;
-  const granny = scene.add.image(GRANNY_X, GRANNY_Y, key);
-  granny.setScale(GRANNY_HEIGHT / granny.height);
+  const granny = scene.add.image(at.x, at.y, key);
+  granny.setScale(at.height / granny.height);
   if (!passed) return granny;
   scene.tweens.add({
     targets: granny,
-    y: GRANNY_Y - BOUNCE_PX,
+    y: at.y - BOUNCE_PX,
     duration: BOUNCE_MS,
     ease: EASE.standardOut,
     yoyo: true,

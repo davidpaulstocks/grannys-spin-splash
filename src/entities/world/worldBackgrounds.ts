@@ -114,16 +114,30 @@ export function loadedBackgroundKey(scene: Phaser.Scene, worldId: string): strin
   return assetsInOrder(worldId).find((a) => scene.textures.exists(a.key))?.key;
 }
 
+/**
+ * How a scene's camera shows the backdrop: centred on y `centreY` at `zoom` (1 and the design
+ * box's middle for every scene but the upright results screen, which shows its design smaller).
+ */
+export interface BackdropFit {
+  readonly centreY: number;
+  readonly zoom: number;
+}
+const STANDARD_FIT: BackdropFit = { centreY: GAME_HEIGHT / 2, zoom: 1 };
+
+/** The scale at which the picture covers the screen with no distortion. */
+function coverScale(image: Phaser.GameObjects.Image, fit: BackdropFit): number {
+  return Math.max(view.width / image.width, view.height / image.height) / fit.zoom;
+}
+
 /** Draws an already-loaded illustrated background, scaled to cover the screen with no distortion (may crop). */
 function drawIllustratedBackground(
   scene: Phaser.Scene,
   textureKey: string,
+  fit: BackdropFit,
 ): Phaser.GameObjects.Image {
-  const image = scene.add.image(GAME_WIDTH / 2, GAME_HEIGHT / 2, textureKey).setDepth(-100);
+  const image = scene.add.image(GAME_WIDTH / 2, fit.centreY, textureKey).setDepth(-100);
   // Cover whatever the screen shows: all of the picture on 16:9, a little cropped on a longer phone.
-  keepPlaced(scene, () =>
-    image.setScale(Math.max(view.width / image.width, view.height / image.height)),
-  );
+  keepPlaced(scene, () => image.setScale(coverScale(image, fit)));
   return image;
 }
 
@@ -132,20 +146,24 @@ function drawIllustratedBackground(
  * the other one is loaded (the phone was turned since the game started), that one cropped, while
  * the right one is fetched and swapped in; and the procedural placeholder for a world with no art.
  */
-export function drawWorldBackground(scene: Phaser.Scene, worldId: string): void {
+export function drawWorldBackground(
+  scene: Phaser.Scene,
+  worldId: string,
+  fit: BackdropFit = STANDARD_FIT,
+): void {
   const wanted = assetsInOrder(worldId)[0];
   const loaded = loadedBackgroundKey(scene, worldId);
   if (!wanted || !loaded) {
     BACKGROUND_DRAWERS[worldId]?.(scene);
     return;
   }
-  const image = drawIllustratedBackground(scene, loaded);
+  const image = drawIllustratedBackground(scene, loaded, fit);
   if (loaded === wanted.key) return;
   scene.load.image(wanted.key, wanted.path);
   scene.load.once(`filecomplete-image-${wanted.key}`, () => {
     if (!image.active) return;
     image.setTexture(wanted.key);
-    image.setScale(Math.max(view.width / image.width, view.height / image.height));
+    image.setScale(coverScale(image, fit));
   });
   scene.load.start();
 }

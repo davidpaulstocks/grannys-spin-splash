@@ -68,8 +68,10 @@ import {
   SCORE_HEIGHT,
   SCORE_TOP,
   SLOT_CENTRE_Y,
+  portraitResultsFrame,
 } from './results/resultsLayout';
 import { view } from '../utils/view';
+import { RENDER_SCALE, setSceneCameraFit } from '../config';
 
 const FADE_IN_MS = 300;
 const PATH_DELAY_MS = 150;
@@ -80,6 +82,7 @@ export class ResultsScene extends Phaser.Scene {
   private _unlocks = new UnlockManager(saveManager);
   private _slot: ResultsSlot | null = null;
   private _granny: Phaser.GameObjects.Image | null = null;
+  private _grannyHeight = GRANNY_HEIGHT;
   private _pill!: StatPill;
   /** Phaser reuses scene instances, so this is reset in create() rather than at construction. */
   private _isLeaving = false;
@@ -105,13 +108,29 @@ export class ResultsScene extends Phaser.Scene {
     const save = saveManager.load();
     const vaultBefore = save.vault - coins - (mission.completed ? mission.mission.reward : 0);
 
+    // Upright, the same column is shown a little smaller with the pill above it and Granny below.
+    const frame = view.portrait ? portraitResultsFrame(view.width, view.height) : null;
+    this._grannyHeight = frame ? frame.granny.height : GRANNY_HEIGHT;
+    setSceneCameraFit(
+      this,
+      frame
+        ? (camera) => {
+            const now = portraitResultsFrame(view.width, view.height);
+            camera.setZoom(RENDER_SCALE * now.zoom);
+            camera.centerOn(CENTRE_X, now.centreY);
+          }
+        : null,
+    );
     this._granny = buildResultsBackdrop(
       this,
       data.worldId,
       this._unlocks.getSelectedGrannyId(),
       passed,
+      frame,
     );
-    this._pill = createStatPill(this, view.left + PILL_X, PILL_Y, 'coins', vaultBefore);
+    const pill = frame ? frame.pill : { x: view.left + PILL_X, y: PILL_Y };
+    this._pill = createStatPill(this, pill.x, pill.y, 'coins', vaultBefore);
+    const toast = frame ? frame.toast : { x: REQUEST_TOAST_X, y: REQUEST_TOAST_Y };
     const score = new ResultsScore(this, {
       x: CENTRE_X,
       y: SCORE_TOP + SCORE_HEIGHT / 2,
@@ -170,12 +189,7 @@ export class ResultsScene extends Phaser.Scene {
     score.start(() => {
       this._pill.setValue(saveManager.load().vault);
       if (mission.completed) {
-        showToast(
-          this,
-          REQUEST_TOAST_X,
-          REQUEST_TOAST_Y,
-          `Request done! +${mission.mission.reward}`,
-        );
+        showToast(this, toast.x, toast.y, `Request done! +${mission.mission.reward}`);
       }
       if (data.newStars > 0 && isVenueComplete(save, data.worldId)) {
         // Said once: the moment the world's last star lands. The main button already points at the stars left elsewhere.
@@ -201,7 +215,7 @@ export class ResultsScene extends Phaser.Scene {
         const key = SPRITE_KEYS.grannyPose(granny.id, 'front');
         if (this._granny && this.textures.exists(key)) {
           this._granny.setTexture(key);
-          this._granny.setScale(GRANNY_HEIGHT / this._granny.height);
+          this._granny.setScale(this._grannyHeight / this._granny.height);
         }
       },
       onLater: () => saveManager.save(markGrannyMet(saveManager.load(), granny.id)),

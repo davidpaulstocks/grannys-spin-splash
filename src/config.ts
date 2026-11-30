@@ -85,6 +85,24 @@ export function fitCameraToLogicalSize(scene: Phaser.Scene): void {
   const camera = scene.cameras.main;
   camera.setZoom(RENDER_SCALE);
   camera.setScroll(-(camera.width - GAME_WIDTH) / 2, -(camera.height - GAME_HEIGHT) / 2);
+  SCENE_FITS.get(scene)?.(camera);
+}
+
+/** A scene's own adjustment to the standard fit, re-applied whenever the fit is (a start, a resize). */
+const SCENE_FITS = new WeakMap<Phaser.Scene, (camera: Phaser.Cameras.Scene2D.Camera) => void>();
+
+/**
+ * Gives `scene` its own camera fit on top of the standard one (the results screen upright shows
+ * its design a little smaller and centred lower), or takes it away with null. It is applied at
+ * once and again on every later fit.
+ */
+export function setSceneCameraFit(
+  scene: Phaser.Scene,
+  fit: ((camera: Phaser.Cameras.Scene2D.Camera) => void) | null,
+): void {
+  if (fit) SCENE_FITS.set(scene, fit);
+  else SCENE_FITS.delete(scene);
+  fitCameraToLogicalSize(scene);
 }
 
 /** Cloud — CLAUDE.md §5.1 backgrounds. */
