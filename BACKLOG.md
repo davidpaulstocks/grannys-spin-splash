@@ -7,6 +7,25 @@
 
 ---
 
+## Session of 2026-11-30 (following `docs/NEXT_SESSION_BRIEF.md`)
+
+### Art queue (one painting waiting for David at all times)
+
+| # | Painting | Inbox file | Prompt sent | Arrived | Cut in |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Macaron Blaster | `_art_inbox/guns/sheet-kid-macaron` | 2026-11-30 | no | no |
+| 2 | His son's blasters, sheet 1 | `_art_inbox/guns/sheet-kid-1` | no | no | no |
+| 3 | His son's blasters, sheet 2 | `_art_inbox/guns/sheet-kid-2` | no | no | no |
+| 4 | Tall backdrops: garden, workshop, kitchen, funfair, disco, ship | `_art_inbox/worlds/<id>_bg_tall` | 2026-11-28 (by the last session) | none on 2026-11-30 | no |
+| 5 | Golden Spinner picture | `_art_inbox/visitors/golden_spinner` | no | no | no |
+| 6 | Then world by world (jungle first): wide, tall, visitors; a gun sheet after every second world | see the brief | no | no | no |
+
+### Jobs
+
+- [x] **Job 0, Golden Spinner aim and treat aim.** The Golden Spinner takes the aim like a visitor: always within its radius plus 12 px, and out to 90 px while the pointer is not on an instrument's body; it gets a gold ring and shots locked onto it are tested against it alone (`pickAimLock` in `src/utils/shotLock.ts`, `FireControl.ts`). A treat within 110 px of the pointer takes the aim before an instrument does, unless the pointer is inside an instrument's body (`treatAimReachPx`). Nothing about how often either appears, how they move or what they pay was changed. Checked on screen by Claude (Disco and Garden, forced spawn: gold ring, locked, claimed in under 1.5 s); the treat rule is covered by unit tests only. Not played by David. The Golden Spinner's painted picture is in the art queue; it still wears the old drawing.
+  - Power-ups: a milder form of the same problem. A pickup takes the aim only when the pointer is within 38 px of it; further out an instrument's snap wins. Left as they are, as the brief says.
+  - Noted, not changed: a Golden Spinner pays 10 coins outright, which is nothing against gig totals in the thousands, and outside the Disco one rarely appears (first spawn 25 to 40 s into gigs of 20 to 30 s).
+
 ## Uplift — Granny's Grand Tour (2026-11-25)
 
 Commits `8b36957` … `113bf62`. Tracked against `docs/UPLIFT_PLAN.md` (phases A–D) and `docs/ENGAGEMENT_DESIGN.md` (slices 1–4). Commits `b3aa058` … `4b4cd4e` (2026-11-26) are listed at the end of the Done list. Items below that mention waking the band, sleeping spinners or the `BandMeter` describe 2026-11-25 work that the 2026-11-26 wording change replaced.

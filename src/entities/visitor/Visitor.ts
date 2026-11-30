@@ -36,6 +36,8 @@ export interface VisitorAimPoint {
   readonly x: number;
   readonly y: number;
   readonly aimRadius: number;
+  /** A wider radius that still takes the aim while the pointer is not on an instrument (treats). */
+  readonly reach?: number;
 }
 
 export abstract class Visitor extends Phaser.GameObjects.Container {

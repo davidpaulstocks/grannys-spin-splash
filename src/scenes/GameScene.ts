@@ -341,6 +341,7 @@ export class GameScene extends Phaser.Scene {
       gun: this._gun,
       powerups: this._powerups,
       activeSpinners: () => this._activeSpinners(),
+      bonusSpinner: () => this._golden.live,
       pickupPoints: () => this._powerupSpawner.points,
       visitorPoints: () => this._visitors.aimPoints,
     });

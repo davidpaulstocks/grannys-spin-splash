@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   SPINNER_HIT_RING_PADDING,
+  pickAimLock,
   pickVisitorLock,
   resolveShotLock,
   spinnersForShot,
@@ -107,5 +108,68 @@ describe('pickVisitorLock', () => {
     const a = { x: 300, y: 300, aimRadius: 90 };
     const b = { x: 340, y: 300, aimRadius: 90 };
     expect(pickVisitorLock(330, 300, [a, b], 0)).toBe(b);
+  });
+});
+
+describe('reach: a treat near the pointer takes the aim', () => {
+  const body = { x: 400, y: 300, r: 45 };
+  const treat = { x: 480, y: 300, aimRadius: 30, reach: 110 };
+
+  it('takes an aim point within its reach when the pointer is on no instrument', () => {
+    // 100 px from the treat, 180 px from the instrument.
+    expect(pickVisitorLock(580, 300, [treat], 16, [body])).toBe(treat);
+  });
+
+  it('does not take a pointer that is inside an instrument body', () => {
+    // 70 px from the treat (inside its reach, outside its ring) and 10 px from the instrument's centre.
+    expect(pickVisitorLock(410, 300, [treat], 16, [body])).toBeNull();
+  });
+
+  it('always takes a pointer inside its own ring, even over an instrument', () => {
+    expect(pickVisitorLock(440, 300, [treat], 16, [body])).toBe(treat);
+  });
+
+  it('leaves the aim alone beyond the reach, and a visitor with no reach keeps its ring only', () => {
+    expect(pickVisitorLock(600, 300, [treat], 16, [body])).toBeNull();
+    const blocker = { x: 480, y: 300, aimRadius: 30 };
+    expect(pickVisitorLock(580, 300, [blocker], 16, [body])).toBeNull();
+  });
+});
+
+describe('pickAimLock: the Golden Spinner takes the aim before instruments', () => {
+  const tuning = { margin: 16, bonusPad: 12, bonusReach: 90 };
+  const body = { x: 400, y: 300, r: 45 };
+  // 65 px from the instrument's centre: the closest a Golden Spinner is placed.
+  const golden = { x: 465, y: 300, r: 28 };
+
+  it('takes a pointer on the golden spinner even where an instrument would have captured it', () => {
+    // 45 px from the golden centre: outside its ring (28 + 12), inside its reach,
+    // and on the far side from the instrument, so no body holds the pointer.
+    expect(pickAimLock({ x: 510, y: 300 }, [], golden, [body], tuning)).toEqual({
+      kind: 'bonus',
+      bonus: golden,
+    });
+    // Right on it, overlapping the instrument's capture ring (54 px): still the golden one.
+    expect(pickAimLock({ x: 450, y: 300 }, [], golden, [body], tuning)?.kind).toBe('bonus');
+  });
+
+  it('leaves a pointer that is inside an instrument body, away from the golden ring', () => {
+    expect(pickAimLock({ x: 410, y: 300 }, [], golden, [body], tuning)).toBeNull();
+  });
+
+  it('gives the aim to whichever of a visitor and the golden spinner is nearer', () => {
+    const visitor = { x: 560, y: 300, aimRadius: 40 };
+    expect(pickAimLock({ x: 540, y: 300 }, [visitor], golden, [body], tuning)?.kind).toBe(
+      'visitor',
+    );
+    expect(pickAimLock({ x: 480, y: 300 }, [visitor], golden, [body], tuning)?.kind).toBe('bonus');
+  });
+
+  it('is a plain visitor lock when no golden spinner is out', () => {
+    const visitor = { x: 560, y: 300, aimRadius: 40 };
+    expect(pickAimLock({ x: 540, y: 300 }, [visitor], null, [body], tuning)).toEqual({
+      kind: 'visitor',
+      visitor,
+    });
   });
 });

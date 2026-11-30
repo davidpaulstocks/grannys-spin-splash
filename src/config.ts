@@ -106,6 +106,15 @@ export const AIM_BOX_GROW = 0.5;
 export const AIM_PICKUP_MARGIN = 16;
 /** How close a water particle must pass to collect a power-up pickup, px (mirrors PowerUp.ts). */
 export const AIM_PICKUP_RADIUS = 22;
+/**
+ * The Golden Spinner takes the aim like a visitor (2026-11-30; the owner: "your
+ * aim snaps to the nearest actual spinner" when going for it): always within
+ * its radius plus the pad, and out to the reach while the pointer is not on an
+ * instrument's body. Its ring is gold and this thick.
+ */
+export const AIM_BONUS_PAD = 12;
+export const AIM_BONUS_REACH = 90;
+export const AIM_BONUS_RING_STROKE = 6;
 /** Targeting ring: gap outside the spinner's radius, stroke width, and scale-in time on a new target. */
 export const AIM_RING_PADDING = 6;
 export const AIM_RING_STROKE = 4;

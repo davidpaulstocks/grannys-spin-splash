@@ -11,7 +11,12 @@ export class TreatVisitor extends Visitor {
   override get aimPoint(): VisitorAimPoint | null {
     if (this._phase !== 'active') return null;
     const radius = Math.max(this.def.hitRx, this.def.hitRy);
-    return { x: this.x, y: this.y + this.def.hitOffsetY, aimRadius: radius };
+    return {
+      x: this.x,
+      y: this.y + this.def.hitOffsetY,
+      aimRadius: radius,
+      reach: M.treatAimReachPx,
+    };
   }
 
   override tryBlock(particle: WaterParticle): VisitorHit | null {

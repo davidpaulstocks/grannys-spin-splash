@@ -8,6 +8,9 @@ import type Phaser from 'phaser';
 
 import { waterSound } from '../../audio/WaterSound';
 import {
+  AIM_BONUS_PAD,
+  AIM_BONUS_REACH,
+  AIM_BONUS_RING_STROKE,
   AIM_BOX_GROW,
   AIM_CAPTURE_EXTRA,
   AIM_CAPTURE_SCALE,
@@ -35,7 +38,7 @@ import { spawnFloatingText } from '../../ui/FloatingText';
 import { COLOUR, COLOUR_HEX } from '../../utils/colour';
 import type { AimResult } from '../../types/input';
 import { distance, resolveMagneticAim, scaleAboutPivot } from '../../utils/math';
-import { pickVisitorLock } from '../../utils/shotLock';
+import { pickAimLock } from '../../utils/shotLock';
 import { aimBox, clampToBox, resolveSoftAim } from '../../utils/softAim';
 import { FreeAimMarker } from './FreeAimMarker';
 import type { PowerUpEffects } from './PowerUpEffects';
@@ -53,6 +56,12 @@ export interface FireControlDeps {
   readonly powerups?: PowerUpEffects;
   /** The fixed grid plus a live Golden Spinner, if any — for aim/fire only. */
   readonly activeSpinners: () => readonly Spinner[];
+  /**
+   * The live Golden Spinner, if one is out. It takes the aim the way a visitor
+   * does (before any instrument, with a gold ring), and shots locked onto it
+   * are tested against it alone, so they fly over the instruments in the way.
+   */
+  readonly bonusSpinner?: () => Spinner | null;
   /**
    * Live power-up pickups, so aim can go to one the pointer is on instead of
    * the magnet pulling to the nearest spinner — power-ups and visitors alike
@@ -72,6 +81,7 @@ export interface FireControlDeps {
     readonly x: number;
     readonly y: number;
     readonly aimRadius: number;
+    readonly reach?: number;
   }[];
 }
 
@@ -116,24 +126,9 @@ export class FireControl {
     const aim = this._updateAim();
     const grip = d.granny.getGunGripOrigin();
     d.gunSprite.updateAim(grip.x, grip.y, aim.x, aim.y);
-    // Aim-to-fire (2026-09-12, direct user request: "if that's best, remove
-    // the need to shoot and just have aim via mouse or trackpad"). The player
-    // only ever steers; the water is always on once the round has started.
-    //
-    // It fires unconditionally rather than only when the crosshair is snapped
-    // to a spinner. The snapped-only version was gated to avoid wasting tank
-    // on bare wall — but that reason died when the tank was resized to last
-    // the whole round (gun.data.ts), and measuring the geometry showed what
-    // it actually cost: only 67% of Garden's wall is inside the 96px snap
-    // radius, with 73px-wide dead columns between spinner columns, so roughly
-    // a third of the time a player was sweeping the wall the cannon silently
-    // produced nothing at all. That is a large part of why Splash Frenzy felt
-    // out of reach (direct user feedback: "I seem to be nowhere near getting
-    // a splash frenzy going... it feels like I don't have the power").
-    //
-    // Still gated on `started` (GO of the count-in, see CountIn.ts). There is
-    // no off switch: Space used to toggle the jet and children kept pressing
-    // it by accident (owner, 2026-11-27), so the water is always on.
+    // The player only steers: the water is always on from GO of the count-in
+    // (CountIn.ts), wherever it is aimed, and there is no off switch (Space
+    // used to toggle it and children pressed it by accident, 2026-11-27).
     const firing = !introPlaying && started;
     d.granny.setFiring(firing);
     d.cannon.update(time, {
@@ -176,20 +171,35 @@ export class FireControl {
       : scaleAboutPivot(raw, AIM_REACH_PIVOT, AIM_REACH_GAIN, GAME_WIDTH, GAME_HEIGHT);
     this._setCursorHidden(!touch);
 
-    const visitor = pickVisitorLock(point.x, point.y, d.visitorPoints?.() ?? [], AIM_PICKUP_MARGIN);
-    this._visitorLock = visitor !== null;
-    if (visitor) {
+    const golden = d.bonusSpinner?.() ?? null;
+    const spinners = d.activeSpinners().filter((s) => s !== golden);
+    const bodies = spinners.map((s) => ({ x: s.x, y: s.y, r: s.def.r * s.scaleX }));
+    const lock = pickAimLock(
+      point,
+      d.visitorPoints?.() ?? [],
+      golden ? { x: golden.x, y: golden.y, r: golden.def.r, spinner: golden } : null,
+      bodies,
+      { margin: AIM_PICKUP_MARGIN, bonusPad: AIM_BONUS_PAD, bonusReach: AIM_BONUS_REACH },
+    );
+    this._visitorLock = lock?.kind === 'visitor';
+    if (lock?.kind === 'bonus') {
+      // The Golden Spinner: dead-centre, locked onto it alone, ringed in gold.
+      const g = lock.bonus.spinner;
+      this._showRing(g);
+      this._free = false;
+      return { x: g.x, y: g.y, target: { id: g.id, x: g.x, y: g.y }, snapped: true };
+    }
+    if (lock) {
       // Dead-centre on the visitor, whatever the instruments in between.
       this._showRing(null);
       this._free = false;
-      return { x: visitor.x, y: visitor.y, target: null, snapped: false };
+      return { x: lock.visitor.x, y: lock.visitor.y, target: null, snapped: false };
     }
     const onPickup = (d.pickupPoints?.() ?? []).some(
       (p) =>
         distance(point.x, point.y, p.x, p.y) <
         (p.aimRadius ?? AIM_PICKUP_RADIUS) + AIM_PICKUP_MARGIN,
     );
-    const spinners = d.activeSpinners();
     let aim: AimResult;
     if (onPickup) {
       aim = { x: point.x, y: point.y, target: null, snapped: false };
@@ -238,7 +248,12 @@ export class FireControl {
         ease: 'Quad.easeOut',
       });
     }
+    const bonus = spinner.def.isGolden === true;
     ring
+      .setStrokeStyle(
+        bonus ? AIM_BONUS_RING_STROKE : AIM_RING_STROKE,
+        bonus ? COLOUR.sunnyGold : COLOUR.mintGreen,
+      )
       .setVisible(true)
       .setPosition(spinner.x, spinner.y)
       .setRadius(spinner.def.r * spinner.scaleX + AIM_RING_PADDING);
@@ -251,19 +266,7 @@ export class FireControl {
     this._d.scene.input.setDefaultCursor(hidden ? 'none' : '');
   }
 
-  /**
-   * The REFILLED! flourish, off the cannon's own pump cycle.
-   *
-   * The mid-run "watch an ad to refill now" prompt that used to ride along
-   * here was removed 2026-09-12 on direct user feedback ("annoying, very
-   * interruptive"). CLAUDE.md §11.1 lists it as a placement, but the pump
-   * only takes PUMP_REFILL_MS (2s): it offered a full-screen rewarded ad to
-   * skip a two-second wait, roughly twice per 30-second round. That is a bad
-   * trade for a seven-year-old and barely monetises. The other three §11.1
-   * placements — the between-runs commercial break, double-score at game
-   * over, and the free-gun offer on the splash — are all at natural breaks
-   * and are untouched.
-   */
+  /** The REFILLED! flourish, off the cannon's own pump cycle. */
   private _onPumpEvent(event: PumpEvent): void {
     if (event === 'completed') {
       spawnFloatingText(

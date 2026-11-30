@@ -17,6 +17,12 @@ export const VISIT_MOTION = {
   offscreenFraction: 0.6,
   /** How big the aim target on a bunch of balloons is, as a share of its width. */
   balloonAimFraction: 0.4,
+  /**
+   * A treat this close to the pointer takes the aim before an instrument does, px (2026-11-30;
+   * the owner: "your aim snaps to the nearest actual spinner"). The pointer inside an
+   * instrument's body keeps the instrument.
+   */
+  treatAimReachPx: 110,
   backOvershoot: 1.6,
   /** Blockers and treats are laid out inside this margin above and below the wall's own height. */
   edgeMarginPx: 40,
