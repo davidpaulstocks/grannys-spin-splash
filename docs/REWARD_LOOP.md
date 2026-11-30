@@ -153,16 +153,16 @@ The shark, ice, trident and Inferno shots had not been looked at on screen when 
 
 A granny is never bought. She **joins the band when the player's total stars reach her milestone** (stars are a rating and are never spent), and each has one **talent**, a named multiplier on one mechanic that is read once by the module that owns the mechanic (`talents.ts`). Balance in this document was measured **without any talent**; the starting granny's Steady hands makes every gig slightly easier. A granny with no painting is left out of the game (`GRANNY_ART_READY`): Nani Priya's pictures arrived after `150dccd` ((`8f9b8bd`)) and Grandma Mei is not yet painted.
 
-| Granny                    | Joins at (total stars) | Talent        | Constant                    | Effect                                                                            |
-| ------------------------- | ---------------------: | ------------- | --------------------------- | --------------------------------------------------------------------------------- |
-| Classic Granny            |                      0 | Steady hands  | `STEADY_HANDS_HOLD` 1.2     | Instruments hold full speed 20% longer                                            |
-| Nana Storm (id `squirt`)  |                      0 | Big tank      | `BIG_TANK_SIZE` 1.3         | Water tank 30% bigger (almost no effect today: every tank already outlasts a gig) |
-| Punk Granny               |                     20 | Loud          | `LOUD_FRENZY_LENGTH` 1.3    | Splash Frenzy lasts 30% longer                                                    |
-| Nana Joy                  |                     40 | Crowd-pleaser | `CROWD_PLEASER_TREAT_PAY` 2 | Treats pay double                                                                 |
-| Nani Priya                |                     70 | Sharp eye     | `SHARP_EYE_SHOO_HITS` 0.65  | Thieves and blockers need 35% fewer hits (never below one)                        |
-| Grandma Mei (not painted) |                    100 | Big finish    | `BIG_FINISH_BONUS` 1.5      | The Big Finish bow bonus is 50% bigger                                            |
+| Granny                   | Joins at (total stars) | Talent        | Constant                    | Effect                                                                                                                                                                         |
+| ------------------------ | ---------------------: | ------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Classic Granny           |                      0 | Steady hands  | `STEADY_HANDS_HOLD` 1.2     | Instruments hold full speed 20% longer                                                                                                                                         |
+| Nana Storm (id `squirt`) |                      0 | Downpour      | `DOWNPOUR_FILL_POWER` 1.15  | Instruments spin up 15% faster (each splash of her water adds 15% more speed). It replaced "Big tank" on 2026-11-30, which could not be felt because every tank outlasts a gig |
+| Punk Granny              |                     20 | Loud          | `LOUD_FRENZY_LENGTH` 1.3    | Splash Frenzy lasts 30% longer                                                                                                                                                 |
+| Nana Joy                 |                     40 | Crowd-pleaser | `CROWD_PLEASER_TREAT_PAY` 2 | Treats pay double                                                                                                                                                              |
+| Nani Priya               |                     70 | Sharp eye     | `SHARP_EYE_SHOO_HITS` 0.65  | Thieves and blockers need 35% fewer hits (never below one)                                                                                                                     |
+| Grandma Mei              |                    100 | Big finish    | `BIG_FINISH_BONUS` 1.5      | The Big Finish bow bonus is 50% bigger                                                                                                                                         |
 
-Jam mode does not apply talents. An old save that bought the Punk Granny with coins keeps her.
+Jam mode applies the talents that have something to act on there (hold, fill power, Frenzy length) since 2026-11-30. An old save that bought the Punk Granny with coins keeps her.
 
 ## Star targets
 

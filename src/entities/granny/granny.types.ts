@@ -5,14 +5,14 @@ export type GrannyPose = 'front' | 'back' | 'back_firing';
 
 /**
  * What a granny's talent changes in play, as small named multipliers (1 = no change). Each is read
- * once, by the module that owns the mechanic: the wall builder (hold), the water cannon (tank), the
+ * once, by the module that owns the mechanic: the wall builder (hold), the water collisions (fill power), the
  * Frenzy controller (length), the visitor director (treat pay, shoo hits) and the Big Finish (bonus).
  */
 export interface GrannyTalents {
   /** How long a topped-up instrument holds full speed before it starts winding down. */
   readonly holdFullSpeed: number;
-  /** The size of the water tank. */
-  readonly tankSize: number;
+  /** How much each splash of her water speeds an instrument up. */
+  readonly fillPower: number;
   /** How long Splash Frenzy lasts. */
   readonly frenzyLength: number;
   /** What a treat pays. */
@@ -42,4 +42,6 @@ export interface GrannyDef {
   /** Total stars at which she joins the band; 0 means available from first run. Stars are never spent. */
   readonly starsToJoin: number;
   readonly talent: GrannyTalent;
+  /** Her own colour (palette): the rings and rays of her entrance, her frame in the picker. */
+  readonly colour: number;
 }

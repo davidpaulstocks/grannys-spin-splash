@@ -20,12 +20,14 @@ import Phaser from 'phaser';
 
 import { AD_MUTE_HOOKS } from '../audio/AudioBus';
 import { playStarChime } from '../audio/ResultsMusic';
+import { SPRITE_KEYS } from '../assets/keys';
 import { GRANNY_DEFS } from '../entities/granny/granny.data';
+import type { GrannyDef } from '../entities/granny/granny.types';
 import { spawnConfetti } from '../entities/waterParticle/splashVFX';
 import { WORLD_DEFS } from '../entities/world/world.data';
 import type { WorldDef } from '../entities/world/world.types';
 import { adManager } from '../systems/AdManager';
-import { joinedMessage } from '../systems/GrannyJoining';
+import { markGranniesSeen, markGrannyMet } from '../systems/GrannyJoining';
 import { applyGigToMission } from '../systems/Missions';
 import {
   currentGig,
@@ -33,7 +35,6 @@ import {
   nextStop,
   recommendedGig,
   starsToGo,
-  venueJustOpened,
   venueStars,
   type TourStop,
 } from '../systems/Progress';
@@ -43,8 +44,7 @@ import { startRoundAfterAdGate } from '../systems/startRound';
 import { UnlockManager } from '../systems/UnlockManager';
 import type { GameSceneData, GigResultData } from '../types/sceneData';
 import { joinsLine } from '../ui/joinsLine';
-import { createNewWorldCard, type NewWorldCard } from '../ui/NewWorldCard';
-import { createNextRewardCard, type NextRewardCard } from '../ui/NextRewardCard';
+import { showGrannyEntrance } from '../ui/GrannyEntrance';
 import { ResultsScore } from '../ui/ResultsScore';
 import { createStatPill, type StatPill } from '../ui/StatPill';
 import { showToast } from '../ui/Toast';
@@ -54,8 +54,10 @@ import { EASE } from '../utils/tween';
 import { buildResultsBackdrop } from './results/ResultsBackdrop';
 import { buildResultsButtons } from './results/resultsButtons';
 import { planMain } from './results/resultsPlan';
+import { ResultsSlot } from './results/ResultsSlot';
 import {
   CENTRE_X,
+  GRANNY_HEIGHT,
   PATH_CENTRE_Y,
   PILL_X,
   PILL_Y,
@@ -68,15 +70,13 @@ import {
 
 const FADE_IN_MS = 300;
 const PATH_DELAY_MS = 150;
-/** Two grannies joining at once are announced this far apart, so each toast is read. */
-const GRANNY_TOAST_GAP_MS = 2600;
 const START_ALPHA = 0;
 const CONFETTI_COLOURS = [COLOUR.grannyPink, COLOUR.sunnyGold, COLOUR.waterBlue, COLOUR.mintGreen];
 
 export class ResultsScene extends Phaser.Scene {
   private _unlocks = new UnlockManager(saveManager);
-  private _card: NextRewardCard | null = null;
-  private _worldCard: NewWorldCard | null = null;
+  private _slot: ResultsSlot | null = null;
+  private _granny: Phaser.GameObjects.Image | null = null;
   private _pill!: StatPill;
   /** Phaser reuses scene instances, so this is reset in create() rather than at construction. */
   private _isLeaving = false;
@@ -87,8 +87,7 @@ export class ResultsScene extends Phaser.Scene {
 
   create(data: GigResultData): void {
     this._isLeaving = false;
-    this._card = null;
-    this._worldCard = null;
+    this._slot = null;
     const passed = data.stars > 0;
     const venue = WORLD_DEFS.find((w) => w.id === data.worldId) ?? WORLD_DEFS[0];
     if (!venue) return;
@@ -103,7 +102,12 @@ export class ResultsScene extends Phaser.Scene {
     const save = saveManager.load();
     const vaultBefore = save.vault - coins - (mission.completed ? mission.mission.reward : 0);
 
-    buildResultsBackdrop(this, data.worldId, this._unlocks.getSelectedGrannyId(), passed);
+    this._granny = buildResultsBackdrop(
+      this,
+      data.worldId,
+      this._unlocks.getSelectedGrannyId(),
+      passed,
+    );
     this._pill = createStatPill(this, PILL_X, PILL_Y, 'coins', vaultBefore);
     const score = new ResultsScore(this, {
       x: CENTRE_X,
@@ -113,25 +117,19 @@ export class ResultsScene extends Phaser.Scene {
       bestStars: venueStars(save, data.worldId)[data.gig] ?? 0,
     });
 
-    const opened = venueJustOpened(save, WORLD_DEFS, data.newStars);
-    let slot: Phaser.GameObjects.Container;
-    if (opened) {
-      this._worldCard = createNewWorldCard(this, {
-        x: CENTRE_X,
-        y: SLOT_CENTRE_Y,
-        venue: opened,
-        onGo: () => void this._play({ venueId: opened.id, gig: currentGig(save, opened.id) }),
-      });
-      slot = this._worldCard.container;
-    } else {
-      this._card = createNextRewardCard(this, {
-        x: CENTRE_X,
-        y: SLOT_CENTRE_Y,
-        onBuy: (reward) => this._buy(reward),
-      });
-      slot = this._card.container;
-    }
-    slot.setAlpha(START_ALPHA);
+    const joined = (data.joinedGrannies ?? []).flatMap(
+      (id) => GRANNY_DEFS.find((g) => g.id === id) ?? [],
+    );
+    const slot = new ResultsSlot(this, {
+      newStars: data.newStars,
+      joined,
+      vaultBefore,
+      onGoToVenue: (opened) =>
+        void this._play({ venueId: opened.id, gig: currentGig(save, opened.id) }),
+      onBuy: (reward) => this._buy(reward),
+      onUseGranny: (granny, done) => this._useGranny(granny, done),
+    });
+    this._slot = slot;
 
     const here: TourStop = { venueId: data.worldId, gig: data.gig };
     const onward = passed ? nextStop(save, WORLD_DEFS, data.worldId, data.gig) : null;
@@ -176,26 +174,30 @@ export class ResultsScene extends Phaser.Scene {
           `Request done! +${mission.mission.reward}`,
         );
       }
-      this._announceGrannies(data.joinedGrannies ?? []);
-      if (this._card) {
-        const reward = nextReward(saveManager.load());
-        this._card.show(reward, reward ? Math.min(1, vaultBefore / Math.max(1, reward.cost)) : 0);
-      }
-      this._fadeIn(slot, 0);
-      this._worldCard?.celebrate();
+      slot.reveal();
       this._fadeIn(path.container, PATH_DELAY_MS);
     });
   }
 
-  /** A granny who has just joined the band is announced with a toast, one after another, with what she is good at. */
-  private _announceGrannies(ids: readonly string[]): void {
-    ids.forEach((id, i) => {
-      const granny = GRANNY_DEFS.find((g) => g.id === id);
-      if (!granny) return;
-      this.time.delayedCall(i * GRANNY_TOAST_GAP_MS, () => {
-        showToast(this, CENTRE_X, PATH_CENTRE_Y, joinedMessage(granny));
-        playStarChime(2);
-      });
+  /**
+   * USE HER on a granny's card: her entrance plays; LET'S GO! puts her in the band's front (and on
+   * this screen), Later keeps the current one. Either way the entrance has played, so choosing her
+   * afterwards is instant.
+   */
+  private _useGranny(granny: GrannyDef, done: () => void): void {
+    showGrannyEntrance(this, {
+      grannyId: granny.id,
+      onLetsGo: () => {
+        saveManager.save(markGranniesSeen(markGrannyMet(saveManager.load(), granny.id)));
+        this._unlocks.selectGranny(granny.id);
+        const key = SPRITE_KEYS.grannyPose(granny.id, 'front');
+        if (this._granny && this.textures.exists(key)) {
+          this._granny.setTexture(key);
+          this._granny.setScale(GRANNY_HEIGHT / this._granny.height);
+        }
+      },
+      onLater: () => saveManager.save(markGrannyMet(saveManager.load(), granny.id)),
+      onClosed: done,
     });
   }
 
@@ -228,7 +230,7 @@ export class ResultsScene extends Phaser.Scene {
       `${reward.kind === 'upgrade' ? 'Upgraded' : 'Unlocked'} ${reward.name}! ${reward.perk}`,
     );
     this._pill.setValue(this._unlocks.getVault());
-    this._card?.show(nextReward(saveManager.load()));
+    this._slot?.showReward(nextReward(saveManager.load()));
   }
 
   /** Starts a gig through the same between-runs ad gate as every other way into play. */

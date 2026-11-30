@@ -1,6 +1,8 @@
 /**
  * Home's set dressing: the wordmark across the top, Granny bobbing on the
- * left and the one-line tag under her naming her talent. Split out of HomeScene, which is about the buttons.
+ * left (a tap on her opens the granny picker; a NEW badge when one has just
+ * joined) and the tag under her naming her talent and who joins next. Split
+ * out of HomeScene, which is about the buttons.
  */
 
 import type Phaser from 'phaser';
@@ -23,11 +25,22 @@ const GRANNY_BOB_PX = 10;
 const GRANNY_BOB_MS = 900;
 
 /** The talent tag: a Cloud pill under Granny's feet, between "ALL GIGS" on the left and the gig card on the right. */
-const TAG_Y = 560;
+const TAG_Y = 556;
 const TAG_MAX_WIDTH = 400;
 const TAG_HEIGHT = 30;
 const TAG_PADDING = 24;
 const TAG_OUTLINE_PX = 3;
+/** With the "who joins next" line under the talent: a taller tag, its two lines this far either side of centre. */
+const TAG_HEIGHT_TWO_LINES = 52;
+const TAG_LINE_OFFSET = 11;
+const TAG_NEXT_SCALE = 0.86;
+const TAG_MAX_RADIUS = 18;
+
+/** The NEW badge by Granny's shoulder after a granny has joined, until the picker has been opened. */
+const NEW_BADGE_Y = 196;
+const NEW_BADGE_HEIGHT = 40;
+const NEW_BADGE_PADDING = 32;
+const NEW_BADGE_PULSE = 1.12;
 
 /** The wordmark, or the title in plain type when the picture is missing. */
 export function buildTitle(scene: Phaser.Scene): void {
@@ -46,9 +59,20 @@ export function buildTitle(scene: Phaser.Scene): void {
   wordmark.setScale(TITLE_HEIGHT / wordmark.height);
 }
 
-/** The chosen granny's front pose, gently bobbing. */
-export function buildGranny(scene: Phaser.Scene, grannyId: string): void {
-  const key = SPRITE_KEYS.grannyPose(grannyId, 'front');
+/** What Home's Granny needs beyond her picture. */
+export interface HomeGrannyConfig {
+  readonly grannyId: string;
+  /** A tap on her (or on the tag under her) opens the picker. */
+  readonly onTap: () => void;
+  /** A granny has joined and has not been looked at yet: she wears a NEW badge. */
+  readonly news: boolean;
+  /** "Nana Joy joins at 40 stars (you have 31)", or null once they all have. */
+  readonly nextLine: string | null;
+}
+
+/** The chosen granny's front pose, gently bobbing; a tap on her opens the picker. */
+export function buildGranny(scene: Phaser.Scene, config: HomeGrannyConfig): void {
+  const key = SPRITE_KEYS.grannyPose(config.grannyId, 'front');
   if (!scene.textures.exists(key)) return;
   const granny = scene.add.image(GRANNY_X, GRANNY_Y, key);
   granny.setScale(GRANNY_HEIGHT / granny.height);
@@ -60,39 +84,91 @@ export function buildGranny(scene: Phaser.Scene, grannyId: string): void {
     yoyo: true,
     repeat: -1,
   });
+  const zone = scene.add
+    .zone(GRANNY_X, GRANNY_Y, granny.displayWidth, GRANNY_HEIGHT)
+    .setInteractive({ useHandCursor: true });
+  zone.on('pointerup', config.onTap);
+  if (config.news) buildNewBadge(scene, GRANNY_X + granny.displayWidth * 0.38, NEW_BADGE_Y);
 }
 
-/** "Steady hands: Instruments hold full speed 20% longer", in a small pill under the chosen granny. */
-export function buildTalentTag(scene: Phaser.Scene, grannyId: string): void {
-  const talent = GRANNY_LADDER_DEFS.find((g) => g.id === grannyId)?.talent;
+/** The gold NEW badge by Granny's shoulder, breathing so it is noticed. */
+function buildNewBadge(scene: Phaser.Scene, x: number, y: number): void {
+  const label = scene.add
+    .text(0, 0, 'NEW', textStyle('bodyL', COLOUR_HEX.ink, COLOUR_HEX.ink))
+    .setOrigin(0.5);
+  const width = label.width + NEW_BADGE_PADDING;
+  const bg = scene.add.graphics();
+  bg.fillStyle(COLOUR.sunnyGold, 1);
+  bg.fillRoundedRect(
+    -width / 2,
+    -NEW_BADGE_HEIGHT / 2,
+    width,
+    NEW_BADGE_HEIGHT,
+    NEW_BADGE_HEIGHT / 2,
+  );
+  bg.lineStyle(TAG_OUTLINE_PX, COLOUR.ink, 1);
+  bg.strokeRoundedRect(
+    -width / 2,
+    -NEW_BADGE_HEIGHT / 2,
+    width,
+    NEW_BADGE_HEIGHT,
+    NEW_BADGE_HEIGHT / 2,
+  );
+  const badge = scene.add.container(x, y, [bg, label]);
+  scene.tweens.add({
+    targets: badge,
+    scale: NEW_BADGE_PULSE,
+    duration: GRANNY_BOB_MS / 2,
+    ease: EASE.standardOut,
+    yoyo: true,
+    repeat: -1,
+  });
+}
+
+/**
+ * The tag under the chosen granny: "Steady hands: Instruments hold full speed 20% longer", and under
+ * it, smaller, who joins next and at how many stars. A tap on it opens the picker too.
+ */
+export function buildTalentTag(scene: Phaser.Scene, config: HomeGrannyConfig): void {
+  const talent = GRANNY_LADDER_DEFS.find((g) => g.id === config.grannyId)?.talent;
   if (!talent) return;
+  const maxText = TAG_MAX_WIDTH - TAG_PADDING;
+  const two = config.nextLine !== null;
+  const height = two ? TAG_HEIGHT_TWO_LINES : TAG_HEIGHT;
   const label = scene.add
     .text(
       GRANNY_X,
-      TAG_Y,
+      two ? TAG_Y - TAG_LINE_OFFSET : TAG_Y,
       `${talent.name}: ${talent.line}`,
       textStyle('bodyM', COLOUR_HEX.ink, COLOUR_HEX.cloud),
     )
     .setOrigin(0.5);
-  const maxText = TAG_MAX_WIDTH - TAG_PADDING;
   if (label.width > maxText) label.setScale(maxText / label.width);
-  const width = label.width * label.scaleX + TAG_PADDING;
+  let width = label.width * label.scaleX + TAG_PADDING;
+  let next: Phaser.GameObjects.Text | null = null;
+  if (config.nextLine !== null) {
+    next = scene.add
+      .text(
+        GRANNY_X,
+        TAG_Y + TAG_LINE_OFFSET,
+        config.nextLine,
+        textStyle('bodyM', COLOUR_HEX.softSlate, COLOUR_HEX.cloud),
+      )
+      .setOrigin(0.5)
+      .setScale(TAG_NEXT_SCALE);
+    if (next.width * TAG_NEXT_SCALE > maxText) next.setScale(maxText / next.width);
+    width = Math.max(width, next.width * next.scaleX + TAG_PADDING);
+  }
   const bg = scene.add.graphics();
+  const radius = Math.min(pillRadius(width, height), TAG_MAX_RADIUS);
   bg.fillStyle(COLOUR.cloud, 0.96);
-  bg.fillRoundedRect(
-    GRANNY_X - width / 2,
-    TAG_Y - TAG_HEIGHT / 2,
-    width,
-    TAG_HEIGHT,
-    pillRadius(width, TAG_HEIGHT),
-  );
+  bg.fillRoundedRect(GRANNY_X - width / 2, TAG_Y - height / 2, width, height, radius);
   bg.lineStyle(TAG_OUTLINE_PX, COLOUR.ink, 1);
-  bg.strokeRoundedRect(
-    GRANNY_X - width / 2,
-    TAG_Y - TAG_HEIGHT / 2,
-    width,
-    TAG_HEIGHT,
-    pillRadius(width, TAG_HEIGHT),
-  );
+  bg.strokeRoundedRect(GRANNY_X - width / 2, TAG_Y - height / 2, width, height, radius);
   scene.children.bringToTop(label);
+  if (next) scene.children.bringToTop(next);
+  const zone = scene.add
+    .zone(GRANNY_X, TAG_Y, width, height)
+    .setInteractive({ useHandCursor: true });
+  zone.on('pointerup', config.onTap);
 }

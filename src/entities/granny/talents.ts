@@ -6,7 +6,7 @@ import type { GrannyTalents } from './granny.types';
 /** No talent at all: every multiplier 1. What every module defaults to, so nothing needs a granny to run. */
 export const NO_TALENTS: GrannyTalents = {
   holdFullSpeed: 1,
-  tankSize: 1,
+  fillPower: 1,
   frenzyLength: 1,
   treatPay: 1,
   shooHits: 1,

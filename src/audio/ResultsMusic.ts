@@ -34,3 +34,26 @@ export function playStarChime(index: number): void {
     sampleBank.play(ctx, master, ting, 0, at, { gain: 0.3 });
   }
 }
+
+/** A granny's entrance, part one: the band's drum roll under a rising swell while she steps into the light. */
+export function playEntranceRoll(): void {
+  const ctx = audioBus.context;
+  const master = audioBus.master;
+  if (!ctx || !master || !audioBus.ready) return;
+  const { roll, swell } = resolvePalette(audioOrchestra.activeScore()).instruments;
+  const at = ctx.currentTime + 0.01;
+  sampleBank.play(ctx, master, roll, 0, at, { gain: 0.3 });
+  sampleBank.play(ctx, master, swell, 0, at, { gain: 0.2 });
+}
+
+/** A granny's entrance, part two: the crash and the low drum as she turns to face the player, with the top chime. */
+export function playEntranceLanding(): void {
+  const ctx = audioBus.context;
+  const master = audioBus.master;
+  if (!ctx || !master || !audioBus.ready) return;
+  const { thump, shimmer } = resolvePalette(audioOrchestra.activeScore()).instruments;
+  const at = ctx.currentTime + 0.01;
+  sampleBank.play(ctx, master, thump, 0, at, { gain: 0.34 });
+  sampleBank.play(ctx, master, shimmer, 0, at, { gain: 0.22 });
+  playStarChime(STAR_NOTES.length - 1);
+}

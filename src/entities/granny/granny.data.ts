@@ -6,11 +6,17 @@
  * they are not offered, and load no pictures, until their art is switched on in `GRANNY_ART_READY`.
  */
 
+import { COLOUR } from '../../utils/colour';
 import type { GrannyDef } from './granny.types';
 
 /** Talent strengths: each is a multiplier on one mechanic. Balance was measured without any of them. */
 export const STEADY_HANDS_HOLD = 1.2;
-export const BIG_TANK_SIZE = 1.3;
+/**
+ * Nana Storm's water speeds instruments up this much faster (2026-11-30). It replaced "Big tank"
+ * (a 30% bigger tank), which did nothing a player could feel because every tank outlasts a gig;
+ * a faster refill would have been unfelt for the same reason.
+ */
+export const DOWNPOUR_FILL_POWER = 1.15;
 export const LOUD_FRENZY_LENGTH = 1.3;
 export const CROWD_PLEASER_TREAT_PAY = 2;
 export const SHARP_EYE_SHOO_HITS = 0.65;
@@ -29,6 +35,7 @@ export const GRANNY_LADDER_DEFS: readonly GrannyDef[] = [
     name: 'Classic Granny',
     spriteKey: 'granny_classic',
     starsToJoin: 0,
+    colour: COLOUR.grannyPink,
     talent: {
       id: 'steady_hands',
       name: 'Steady hands',
@@ -41,11 +48,12 @@ export const GRANNY_LADDER_DEFS: readonly GrannyDef[] = [
     name: 'Nana Storm',
     spriteKey: 'granny_squirt',
     starsToJoin: 0,
+    colour: COLOUR.sunnyGold,
     talent: {
-      id: 'big_tank',
-      name: 'Big tank',
-      line: 'Her water tank is 30% bigger',
-      effect: { tankSize: BIG_TANK_SIZE },
+      id: 'downpour',
+      name: 'Downpour',
+      line: 'Instruments spin up 15% faster',
+      effect: { fillPower: DOWNPOUR_FILL_POWER },
     },
   },
   {
@@ -53,6 +61,7 @@ export const GRANNY_LADDER_DEFS: readonly GrannyDef[] = [
     name: 'Punk Granny',
     spriteKey: 'granny_punk',
     starsToJoin: PUNK_STARS_TO_JOIN,
+    colour: COLOUR.heatOrange,
     talent: {
       id: 'loud',
       name: 'Loud',
@@ -65,6 +74,7 @@ export const GRANNY_LADDER_DEFS: readonly GrannyDef[] = [
     name: 'Nana Joy',
     spriteKey: 'granny_joy',
     starsToJoin: JOY_STARS_TO_JOIN,
+    colour: COLOUR.sunnyGold,
     talent: {
       id: 'crowd_pleaser',
       name: 'Crowd-pleaser',
@@ -77,6 +87,7 @@ export const GRANNY_LADDER_DEFS: readonly GrannyDef[] = [
     name: 'Nani Priya',
     spriteKey: 'granny_priya',
     starsToJoin: PRIYA_STARS_TO_JOIN,
+    colour: COLOUR.mintGreen,
     talent: {
       id: 'sharp_eye',
       name: 'Sharp eye',
@@ -89,6 +100,7 @@ export const GRANNY_LADDER_DEFS: readonly GrannyDef[] = [
     name: 'Grandma Mei',
     spriteKey: 'granny_mei',
     starsToJoin: MEI_STARS_TO_JOIN,
+    colour: COLOUR.waterBlue,
     talent: {
       id: 'big_finish',
       name: 'Big finish',

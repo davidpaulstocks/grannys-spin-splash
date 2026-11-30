@@ -10,7 +10,7 @@ import { sampleBank } from './audio/orchestra/SampleBank';
 import { resolveScore } from './audio/scores';
 import { BACKGROUND_COLOUR, fitCameraToLogicalSize, SCALE_CONFIG } from './config';
 import type { BotSim } from './dev/botSim';
-import type { RevealDebug } from './dev/revealDebug';
+import type { EntranceDebug, RevealDebug } from './dev/revealDebug';
 import * as poki from './poki';
 import { BootScene } from './scenes/BootScene';
 import { ResultsScene } from './scenes/ResultsScene';
@@ -32,6 +32,8 @@ declare global {
     __bot?: BotSim;
     /** Dev-only: opens the gun reveal for any gun without buying it (src/dev/revealDebug.ts). */
     __revealGun?: RevealDebug;
+    /** Dev-only: plays a granny's entrance without her joining (src/dev/revealDebug.ts). */
+    __showGranny?: EntranceDebug;
   }
 }
 
@@ -138,8 +140,9 @@ async function boot(): Promise<void> {
     void import('./dev/botSim').then(({ installBotSim }) => {
       window.__bot = installBotSim(game);
     });
-    void import('./dev/revealDebug').then(({ installRevealDebug }) => {
+    void import('./dev/revealDebug').then(({ installRevealDebug, installEntranceDebug }) => {
       window.__revealGun = installRevealDebug(game);
+      window.__showGranny = installEntranceDebug(game);
     });
   }
 }

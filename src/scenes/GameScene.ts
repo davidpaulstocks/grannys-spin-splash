@@ -171,7 +171,7 @@ export class GameScene extends Phaser.Scene {
       maxSize: WATER_PARTICLE_MAX_POOL,
       runChildUpdate: true,
     });
-    this._cannon = new WaterCannon(this, this._gun, this._waterPool, this._talents);
+    this._cannon = new WaterCannon(this, this._gun, this._waterPool);
     this._jet = new WaterJet(this, this._waterPool);
     this._jet.drawBehind(this._gunSprite);
     this._music = new MusicReactions(this, this._world, this._gig);
@@ -205,6 +205,7 @@ export class GameScene extends Phaser.Scene {
       gun: this._gun,
       frenzy: this._frenzy,
       powerups: this._powerups,
+      talents: this._talents,
     });
 
     this._createOverlays();

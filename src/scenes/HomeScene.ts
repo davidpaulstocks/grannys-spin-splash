@@ -14,12 +14,20 @@ import { GAME_WIDTH } from '../config';
 import { WORLD_DEFS } from '../entities/world/world.data';
 import { drawWorldBackground } from '../entities/world/worldBackgrounds';
 import { adManager } from '../systems/AdManager';
-import { frontier, isJamUnlocked, playGig, recommendedGig, totalStars } from '../systems/Progress';
+import { hasGrannyNews, nextGrannyLine } from '../systems/GrannyJoining';
+import {
+  frontier,
+  isJamUnlocked,
+  isVenueOpen,
+  playGig,
+  recommendedGig,
+  totalStars,
+} from '../systems/Progress';
 import { nextReward, shopHasNews } from '../systems/Rewards';
 import { saveManager } from '../systems/SaveManager';
 import { startRoundAfterAdGate } from '../systems/startRound';
 import { UnlockManager } from '../systems/UnlockManager';
-import type { GameSceneData, JamSceneData, TourSceneData } from '../types/sceneData';
+import type { GameSceneData, HomeSceneData, JamSceneData, TourSceneData } from '../types/sceneData';
 import { createButton } from '../ui/Button';
 import { createDailyGiftButton } from '../ui/DailyGiftButton';
 import { createGigCard } from '../ui/GigCard';
@@ -28,7 +36,8 @@ import { drawTourIcon } from '../ui/icons';
 import { createSavingForStrip } from '../ui/SavingForStrip';
 import { createStatPill, type StatPill } from '../ui/StatPill';
 import { createVenueStrip, type VenueStrip } from '../ui/VenueStrip';
-import { buildGranny, buildTalentTag, buildTitle } from './home/homeDecor';
+import { openGrannyChoice } from './home/grannyChoice';
+import { buildGranny, buildTalentTag, buildTitle, type HomeGrannyConfig } from './home/homeDecor';
 import { COLOUR } from '../utils/colour';
 
 /**
@@ -86,7 +95,7 @@ export class HomeScene extends Phaser.Scene {
     super('HomeScene');
   }
 
-  create(): void {
+  create(data?: HomeSceneData): void {
     this._isLeaving = false;
     this._backdrop = [];
     this._card = [];
@@ -94,6 +103,9 @@ export class HomeScene extends Phaser.Scene {
     const save = saveManager.load();
     // Opens on the venue the player is working through; tapping a tile changes it.
     this._venueId = frontier(save, WORLD_DEFS).venueId;
+    // Redrawn after a change of granny: stay on the venue the player was looking at.
+    const asked = WORLD_DEFS.find((w) => w.id === data?.venueId);
+    if (asked && isVenueOpen(save, asked)) this._venueId = asked.id;
     if (!WORLD_DEFS.some((w) => w.id === this._venueId)) return;
     this._gig = playGig(save, this._venueId);
 
@@ -101,8 +113,14 @@ export class HomeScene extends Phaser.Scene {
     buildTitle(this);
     this._coinsPill = createStatPill(this, COINS_PILL_X, PILLS_Y, 'coins', save.vault);
     createStatPill(this, STARS_PILL_X, PILLS_Y, 'stars', totalStars(save));
-    buildGranny(this, this._unlocks.getSelectedGrannyId());
-    buildTalentTag(this, this._unlocks.getSelectedGrannyId());
+    const granny: HomeGrannyConfig = {
+      grannyId: this._unlocks.getSelectedGrannyId(),
+      onTap: () => this._chooseGranny(),
+      news: hasGrannyNews(save),
+      nextLine: nextGrannyLine(save),
+    };
+    buildGranny(this, granny);
+    buildTalentTag(this, granny);
     this._setCard();
     createDailyGiftButton(this, {
       x: GIFT_X,
@@ -160,6 +178,15 @@ export class HomeScene extends Phaser.Scene {
       save,
       selectedId: this._venueId,
       onSelect: (venueId) => this._select(venueId),
+    });
+  }
+
+  /** A tap on Granny: the picker, and if she changes (or the NEW badge clears) the screen is drawn again. */
+  private _chooseGranny(): void {
+    if (this._isLeaving) return;
+    openGrannyChoice(this, this._unlocks, () => {
+      const data: HomeSceneData = { venueId: this._venueId };
+      this.scene.restart(data);
     });
   }
 

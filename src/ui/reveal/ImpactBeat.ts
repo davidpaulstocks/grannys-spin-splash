@@ -1,5 +1,5 @@
 /**
- * The light and shock of the gun reveal's film: the turning rays in the rarity
+ * The light and shock of the gun reveal's film (the rays and the ring are also used by a granny's entrance): the turning rays in the rarity
  * colour that come up behind the gun as the camera pulls back, and
  * the sound of the shot, and the shockwave ring(s) (a second ring and a sparkle burst
  * for the rarest guns) when the hero shot settles. Everything is added to the
@@ -33,10 +33,10 @@ const UPGRADE_CHORD = 3;
 /** Index in the overlay's container just above the backdrop (0) and the rays (1). */
 const RING_INDEX = 2;
 
-/** The turning rays, built hidden: `burstRays` shows them. */
-export function addRays(ctx: RevealCtx, at: Point, rarity: GunRarity): Phaser.GameObjects.Graphics {
+/** The turning rays in `colour`, built hidden: `burstRays` shows them. */
+export function addRays(ctx: RevealCtx, at: Point, colour: number): Phaser.GameObjects.Graphics {
   const rays = ctx.scene.add.graphics({ x: at.x, y: at.y });
-  rays.fillStyle(rarityColour(rarity), RAY_ALPHA);
+  rays.fillStyle(colour, RAY_ALPHA);
   for (let i = 0; i < RAY_COUNT; i++) {
     const a = (i / RAY_COUNT) * Math.PI * 2;
     rays.fillTriangle(
@@ -53,9 +53,8 @@ export function addRays(ctx: RevealCtx, at: Point, rarity: GunRarity): Phaser.Ga
   return rays;
 }
 
-/** One shockwave ring from `at` in the rarity colour. */
-export function shockwave(ctx: RevealCtx, at: Point, rarity: GunRarity): void {
-  const colour = rarityColour(rarity);
+/** One shockwave ring from `at` in `colour`. */
+export function shockwave(ctx: RevealCtx, at: Point, colour: number): void {
   const ring = ctx.scene.add
     .circle(at.x, at.y, SHOCKWAVE_START_RADIUS, colour, 0)
     .setStrokeStyle(SHOCKWAVE_OUTLINE_PX, colour, 1);
@@ -92,10 +91,10 @@ export function fireSound(): void {
 /** The hero shot settling: the shockwave ring, and for the rarest guns a second ring and a sparkle burst. */
 export function heroRings(ctx: RevealCtx, at: Point, rarity: GunRarity): void {
   const { scene, tracker } = ctx;
-  shockwave(ctx, at, rarity);
+  shockwave(ctx, at, rarityColour(rarity));
   for (let i = 1; i < RARITY_RINGS[rarity]; i++) {
     tracker.delay(SECOND_WAVE_DELAY_MS * i, () => {
-      shockwave(ctx, at, rarity);
+      shockwave(ctx, at, rarityColour(rarity));
       spawnSparkles(scene, at.x, at.y, REVEAL_DEPTH + 1, [rarityColour(rarity), COLOUR.cloud]);
       playStarChime(2);
     });

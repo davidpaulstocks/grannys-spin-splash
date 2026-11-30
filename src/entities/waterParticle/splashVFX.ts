@@ -114,6 +114,7 @@ export function spawnConfetti(
   x: number,
   y: number,
   colours: readonly number[],
+  depth = 0,
 ): void {
   const pool = impactPoolFor(scene);
   for (let i = 0; i < CONFETTI_COUNT; i++) {
@@ -129,6 +130,7 @@ export function spawnConfetti(
       y,
       colour: colours[i % colours.length] as number,
       alpha: 1,
+      depth,
       rotation: startRotation,
       to: {
         x: x + Math.cos(angle) * speed,

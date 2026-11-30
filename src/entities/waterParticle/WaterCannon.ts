@@ -14,8 +14,6 @@ import Phaser from 'phaser';
 import { PUMP_REFILL_MS, SOAKER_EXTRA_WOBBLE } from '../../config';
 import { audioOrchestra } from '../../audio/AudioOrchestra';
 import * as SFX from '../../audio/SFX';
-import type { GrannyTalents } from '../granny/granny.types';
-import { NO_TALENTS } from '../granny/talents';
 import type { GunDef } from '../gun/gun.types';
 import type { Spinner } from '../spinner/Spinner';
 import { BARREL_SPACING_PX, FIRE_DENSITY_SCALE } from './fireDensity';
@@ -80,9 +78,8 @@ export class WaterCannon {
     private readonly _scene: Phaser.Scene,
     private readonly _gun: GunDef,
     private readonly _pool: Phaser.GameObjects.Group,
-    talents: GrannyTalents = NO_TALENTS,
   ) {
-    this._capacity = _gun.tank * talents.tankSize;
+    this._capacity = _gun.tank;
     this._tank = this._capacity;
   }
 

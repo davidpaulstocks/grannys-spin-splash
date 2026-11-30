@@ -11,6 +11,7 @@ import { audioOrchestra } from '../../audio/AudioOrchestra';
 import * as SFX from '../../audio/SFX';
 import { waterSound } from '../../audio/WaterSound';
 import { GAME_WIDTH } from '../../config';
+import type { GrannyTalents } from '../../entities/granny/granny.types';
 import type { GunDef } from '../../entities/gun/gun.types';
 import { MAX_SPINNER_SPEED } from '../../entities/spinner/spinner.data';
 import type { Spinner } from '../../entities/spinner/Spinner';
@@ -43,6 +44,8 @@ export interface WaterCollisionDeps {
   readonly frenzy: FrenzyController;
   /** Golden Splash's pending boost. Absent where there are no pickups (Jam). */
   readonly powerups?: PowerUpEffects;
+  /** The granny's talents: how much each splash speeds an instrument up. */
+  readonly talents?: GrannyTalents;
 }
 
 export class WaterCollisions {
@@ -75,7 +78,9 @@ export class WaterCollisions {
       // FIRE_DENSITY_SCALE: each of the N denser particles carries 1/N the
       // power, so a shot that lands all of them still delivers the exact
       // total the tuned balance expects — see the constant's doc comment.
-      const power = usingGoldenSplash ? MAX_SPINNER_SPEED : d.gun.power / FIRE_DENSITY_SCALE;
+      const power = usingGoldenSplash
+        ? MAX_SPINNER_SPEED
+        : (d.gun.power / FIRE_DENSITY_SCALE) * (d.talents?.fillPower ?? 1);
       const landed = hitSpinner.hit(power);
       hitSpinner.pulse(HIT_PULSE);
       spawnImpact(d.scene, hitX, hitY, d.gun);

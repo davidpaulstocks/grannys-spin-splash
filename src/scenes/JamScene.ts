@@ -26,7 +26,9 @@ import { gunAtLevel, gunLevelIn } from '../entities/gun/gunLevels';
 import type { GunDef } from '../entities/gun/gun.types';
 import { DEFAULT_GRANNY_ID } from '../entities/granny/granny.data';
 import { Granny } from '../entities/granny/Granny';
+import type { GrannyTalents } from '../entities/granny/granny.types';
 import { playRoundIntro, type RoundIntro } from '../entities/granny/roundIntro';
+import { NO_TALENTS, talentsFor } from '../entities/granny/talents';
 import { Gun } from '../entities/gun/Gun';
 import { MAX_SPINNER_SPEED } from '../entities/spinner/spinner.data';
 import type { Spinner } from '../entities/spinner/Spinner';
@@ -72,6 +74,8 @@ export class JamScene extends Phaser.Scene {
   private readonly _frenzyMeter = new FrenzyMeter();
   private _world!: WorldDef;
   private _grannyId = DEFAULT_GRANNY_ID;
+  /** The chosen granny's talent applies in Jam too (hold, fill power, Frenzy length; the others have nothing to act on here). */
+  private _talents: GrannyTalents = NO_TALENTS;
   private _gun!: GunDef;
   private _gig!: GigDef;
   /** The guns she owns, in ladder order, for the gun button. */
@@ -93,6 +97,7 @@ export class JamScene extends Phaser.Scene {
     this,
     () => this._spinners,
     () => undefined, // Frenzy is a celebration here: it pays nothing.
+    () => this._talents,
   );
 
   constructor() {
@@ -104,6 +109,7 @@ export class JamScene extends Phaser.Scene {
     this._playerClicked = data.playerClicked === true;
     this._world = WORLD_DEFS.find((w) => w.id === data.worldId) ?? WORLD_DEFS[0];
     this._grannyId = data.grannyId ?? DEFAULT_GRANNY_ID;
+    this._talents = talentsFor(this._grannyId);
     this._gig = jamGig(this._world);
     const save = saveManager.load();
     this._guns = ownedGunCycle(save.unlockedGuns);
@@ -119,7 +125,7 @@ export class JamScene extends Phaser.Scene {
     this._frenzyMeter.reset();
 
     drawWorldBackground(this, this._world.id);
-    this._spinners = buildWall(this, this._world, this._gig);
+    this._spinners = buildWall(this, this._world, this._gig, this._talents);
     this._granny = new Granny(
       this,
       GAME_WIDTH / 2,
@@ -146,6 +152,7 @@ export class JamScene extends Phaser.Scene {
       activeSpinners: () => this._spinners,
       gun: this._gun,
       frenzy: this._frenzy,
+      talents: this._talents,
     });
     this._fire = new FireControl({
       scene: this,

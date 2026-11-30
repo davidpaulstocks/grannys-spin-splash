@@ -44,6 +44,11 @@ export interface GigResultData {
   readonly joinedGrannies?: readonly string[];
 }
 
+/** HomeScene redrawing itself (after a change of granny): which venue to stay on. Omitted = the one the player is working through. */
+export interface HomeSceneData {
+  readonly venueId?: string;
+}
+
 /** HomeScene → TourScene: which venue's page to open on. Omitted = the one the player is working through. */
 export interface TourSceneData {
   readonly venueId?: string;

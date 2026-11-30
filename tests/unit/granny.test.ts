@@ -14,7 +14,6 @@ import { bowBonus, planBows } from '../../src/scenes/game/bigFinishRules';
 import { saveManager, SaveManager } from '../../src/systems/SaveManager';
 import {
   isGrannyJoined,
-  joinedMessage,
   joinGrannies,
   joinLine,
   starsUntilJoin,
@@ -34,7 +33,7 @@ function saveWithStars(stars: number): SaveData {
 describe('talents', () => {
   it('gives every granny exactly one talent, each moving one multiplier by the stated amount', () => {
     expect(talentsFor('classic').holdFullSpeed).toBeCloseTo(1.2);
-    expect(talentsFor('squirt').tankSize).toBeCloseTo(1.3);
+    expect(talentsFor('squirt').fillPower).toBeCloseTo(1.15);
     expect(talentsFor('punk').frenzyLength).toBeCloseTo(1.3);
     expect(talentsFor('joy').treatPay).toBe(2);
     expect(talentsFor('priya').shooHits).toBeCloseTo(0.65);
@@ -126,9 +125,6 @@ describe('joining by stars', () => {
 
   it('says what she is good at when she joins', () => {
     expect(joinLine(punk)).toBe('Joins at 20 stars');
-    expect(joinedMessage(punk)).toBe(
-      'Punk Granny has joined! Loud: Splash Frenzy lasts 30% longer',
-    );
   });
 });
 

@@ -8,6 +8,13 @@ export interface SaveData {
   /** Total stars in the Granny Gold Vault (earn-only, never purchasable — §11.4). */
   vault: number;
   unlockedGrannies: readonly string[];
+  /**
+   * Grannies the player has been shown in Home's picker (a joined one not listed wears the NEW badge),
+   * and grannies whose entrance has played (choosing one not listed plays it once). Absent from older
+   * saves; the default-merge fills in `[]`.
+   */
+  grannySeen: readonly string[];
+  grannyMet: readonly string[];
   unlockedGuns: readonly string[];
   /**
    * Upgrade level (1–5) of each gun, by gun id. A gun with no entry is level

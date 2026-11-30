@@ -8,6 +8,7 @@
 import type Phaser from 'phaser';
 
 import { GUN_LADDER_DEFS } from '../entities/gun/gun.data';
+import { showGrannyEntrance } from '../ui/GrannyEntrance';
 import { showGunPreview, showGunReveal, type GunRevealConfig } from '../ui/GunReveal';
 
 export interface RevealDebugOptions {
@@ -45,6 +46,21 @@ export function installRevealDebug(game: Phaser.Game): RevealDebug {
       have,
       price: def.cost,
       ...(have >= def.cost ? { onBuy: () => owned } : {}),
+    });
+  };
+}
+
+export type EntranceDebug = (grannyId: string) => { close(): void } | undefined;
+
+/** `__showGranny('punk')`: plays a granny's entrance over the current scene. Nothing is saved. */
+export function installEntranceDebug(game: Phaser.Game): EntranceDebug {
+  return (grannyId) => {
+    const scene = game.scene.getScenes(true)[0];
+    if (!scene) return undefined;
+    return showGrannyEntrance(scene, {
+      grannyId,
+      onLetsGo: () => undefined,
+      onLater: () => undefined,
     });
   };
 }

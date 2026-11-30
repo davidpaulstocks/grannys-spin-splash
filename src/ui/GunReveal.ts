@@ -35,6 +35,7 @@ import { powerRatingAt } from '../entities/gun/gunLevels';
 import { COLOUR, COLOUR_HEX } from '../utils/colour';
 import { EASE } from '../utils/tween';
 import { textStyle } from '../utils/typography';
+import { rarityColour } from './gunRarity';
 import { DemoRange } from './reveal/DemoRange';
 import { FilmRig } from './reveal/FilmRig';
 import { SHRINK_MS } from './reveal/filmMaths';
@@ -150,7 +151,7 @@ function openReveal(
     .setInteractive();
   backdrop.on('pointerup', skip);
   root.add(backdrop);
-  const rays = addRays(ctx, hero, gun.rarity);
+  const rays = addRays(ctx, hero, rarityColour(gun.rarity));
 
   const headline = scene.add
     .text(
