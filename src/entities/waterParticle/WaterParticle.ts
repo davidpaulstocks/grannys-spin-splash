@@ -13,7 +13,6 @@
 import Phaser from 'phaser';
 
 import {
-  GAME_HEIGHT,
   WATER_PARTICLE_GRAVITY,
   WATER_PARTICLE_RADIUS,
   WATER_PARTICLE_SPEED,
@@ -195,7 +194,7 @@ export class WaterParticle extends Phaser.GameObjects.Arc {
     const outOfBounds =
       this.x < view.left - OUT_OF_BOUNDS_MARGIN ||
       this.x > view.right + OUT_OF_BOUNDS_MARGIN ||
-      this.y > GAME_HEIGHT + OUT_OF_BOUNDS_MARGIN;
+      this.y > view.bottom + OUT_OF_BOUNDS_MARGIN;
 
     if (this._lifeSeconds <= 0 || outOfBounds) {
       this._deactivate();

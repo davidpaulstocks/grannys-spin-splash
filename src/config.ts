@@ -45,16 +45,11 @@ export const RENDER_SCALE = ((): number => {
 })();
 
 /**
- * Whether an upright screen gets the portrait layout. Off until every core screen is laid out for
- * it (Job 3 step 2): until then an upright phone sees the rotate gate in index.html. A dev build
- * can try it with `?portrait=1`.
+ * Whether an upright screen gets the portrait layout. On since 2026-11-30: every screen is laid
+ * out for it and the "turn your phone" gate is gone from index.html. Set it to false and an
+ * upright screen shows the sideways layout letterboxed, as before.
  */
-export const PORTRAIT_ENABLED =
-  typeof window !== 'undefined' &&
-  import.meta.env.DEV &&
-  new URLSearchParams(window.location.search).has('portrait');
-// Lifts the rotate gate (index.html) before the game is created, so the canvas has a parent to size itself to.
-if (PORTRAIT_ENABLED) document.documentElement.dataset.portrait = 'on';
+export const PORTRAIT_ENABLED = true;
 
 /** The view this window should show (utils/view.ts): 1280x720 on 16:9, wider on a phone held sideways, taller on one held upright. */
 export function windowViewSize(): ViewSize {
