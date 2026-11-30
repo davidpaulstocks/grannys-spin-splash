@@ -1,26 +1,47 @@
 {
-  "_comment": "Each sheet is a 3x2 grid read left to right, top to bottom. 'ids' is the visitor id of each cell in that order. Keep in step with VISITOR_IDS in src/entities/visitor/visitor.types.ts. 'holes' optionally lists seed points ({id: [[x, y], ...]} in the 256x256 picture) where enclosed white is made see-through: the slicer removes white from the border inward, so white shut in by an outline (inside a handle, between strings, between legs) survives without a seed. 'golden_spinner' is a single picture, not a visitor: the Golden Spinner's golden record (SPRITE_KEYS.goldenSpinner), cut here because it is painted in the visitors' style. Seeded 2026-11-30 after looking at every enclosed white region of all 24; white that is paint was left (the seagull, the cloths, beards, eyes, highlights, the compass dial, the bloomers' waistband, and the fishing net's mesh, which is shaded, not plain white).",
+  "_comment": "Each sheet is a 3x2 grid read left to right, top to bottom. 'ids' is the visitor id of each cell in that order. Keep in step with VISITOR_IDS in src/entities/visitor/visitor.types.ts. 'holes' optionally lists seed points ({id: [[x, y], ...]} in the 256x256 picture) where enclosed white is made see-through: the slicer removes white from the border inward, so white shut in by an outline (inside a handle, between strings, between legs) survives without a seed. 'golden_spinner' is a single picture, not a visitor: the Golden Spinner's golden record (SPRITE_KEYS.goldenSpinner), cut here because it is painted in the visitors' style. Seeded 2026-11-30 after looking at every enclosed white region of all 24; white that is paint was left (the seagull, the cloths, beards, eyes, highlights, the compass dial, the bloomers' waistband, and the fishing net's mesh, which is shaded, not plain white). 'dilate' (an odd number) is how far apart pieces may be and still count as one picture; the jungle sheet's pictures sit close, so it groups less (3, not the usual 7).",
   "sheets": {
     "sheet-1-hurdles": {
       "ids": ["cat", "seagull", "bloomers", "umbrella", "balloons", "flamingo"],
       "holes": {
         "umbrella": [[172, 227]],
-        "balloons": [[144, 168], [115, 159], [107, 170], [125, 162], [133, 166]],
+        "balloons": [
+          [144, 168],
+          [115, 159],
+          [107, 170],
+          [125, 162],
+          [133, 166]
+        ],
         "flamingo": [[132, 171]]
       }
     },
     "sheet-2-treats": {
       "ids": ["rubber_duck", "watering_can", "cupcake", "piggy_bank", "candyfloss", "trophy"],
       "holes": {
-        "watering_can": [[216, 120], [149, 57]],
-        "trophy": [[49, 74], [205, 74]]
+        "watering_can": [
+          [216, 120],
+          [149, 57]
+        ],
+        "trophy": [
+          [49, 74],
+          [205, 74]
+        ]
       }
     },
     "sheet-3-more": {
       "ids": ["dust_sheet", "squirrel", "tea_towel", "pigeon", "gnome", "dodgem"],
       "holes": {
-        "pigeon": [[163, 27], [185, 34], [146, 220]],
-        "gnome": [[164, 160], [177, 175], [75, 172], [70, 191]],
+        "pigeon": [
+          [163, 27],
+          [185, 34],
+          [146, 220]
+        ],
+        "gnome": [
+          [164, 160],
+          [177, 175],
+          [75, 172],
+          [70, 191]
+        ],
         "dodgem": [[115, 116]]
       }
     },
@@ -30,11 +51,38 @@
     "sheet-4-pirate": {
       "ids": ["ship_sail", "fishing_net", "parrot", "crab", "treasure_chest", "golden_compass"],
       "holes": {
-        "ship_sail": [[146, 42], [100, 47], [172, 61], [86, 72], [139, 65], [114, 68]],
+        "ship_sail": [
+          [146, 42],
+          [100, 47],
+          [172, 61],
+          [86, 72],
+          [139, 65],
+          [114, 68]
+        ],
         "fishing_net": [[127, 30]],
         "parrot": [[147, 175]],
         "crab": [[203, 66]],
         "golden_compass": [[59, 228]]
+      }
+    },
+    "sheet-jungle": {
+      "ids": ["jungle_leaf", "vine_curtain", "monkey", "toucan", "bananas", "golden_idol"],
+      "dilate": 3,
+      "holes": {
+        "jungle_leaf": [[146, 123]],
+        "vine_curtain": [
+          [219, 102],
+          [62, 92],
+          [206, 84],
+          [80, 72],
+          [198, 75],
+          [189, 96]
+        ],
+        "monkey": [[183, 86]],
+        "toucan": [
+          [62, 70],
+          [150, 195]
+        ]
       }
     }
   }

@@ -9,6 +9,7 @@ import type { VisitorId } from './visitor.types';
 
 export const VISITOR_ART_READY: readonly VisitorId[] = [
   'balloons',
+  'bananas',
   'bloomers',
   'candyfloss',
   'cat',
@@ -20,6 +21,9 @@ export const VISITOR_ART_READY: readonly VisitorId[] = [
   'flamingo',
   'gnome',
   'golden_compass',
+  'golden_idol',
+  'jungle_leaf',
+  'monkey',
   'parrot',
   'pigeon',
   'piggy_bank',
@@ -28,9 +32,11 @@ export const VISITOR_ART_READY: readonly VisitorId[] = [
   'ship_sail',
   'squirrel',
   'tea_towel',
+  'toucan',
   'treasure_chest',
   'trophy',
   'umbrella',
+  'vine_curtain',
   'watering_can',
 ];
 
@@ -40,4 +46,5 @@ export const VISITOR_ART_FACES_LEFT: readonly VisitorId[] = [
   'piggy_bank',
   'watering_can',
   'dodgem',
+  'toucan',
 ];

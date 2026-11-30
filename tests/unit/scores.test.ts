@@ -226,4 +226,14 @@ describe('rooms and palettes', () => {
     expect(ship.bpm).toBeLessThanOrEqual(108);
     expect(ship.swing).toBeGreaterThan(0);
   });
+
+  it('seats the Jungle as a percussion ensemble: bass, harmony and tune first, eighteen in all', () => {
+    const jungle = resolveScore('jungle');
+    expect(jungle.id).toBe('jungle');
+    expect(jungle.lineup.slice(0, 3)).toEqual(['bass', 'marimba', 'flute']);
+    expect(jungle.seats).toHaveLength(18);
+    expect(new Set(jungle.lineup).size).toBe(18);
+    expect(jungle.bpm).toBeGreaterThanOrEqual(108);
+    expect(jungle.bpm).toBeLessThanOrEqual(116);
+  });
 });

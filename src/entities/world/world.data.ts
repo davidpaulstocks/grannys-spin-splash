@@ -1,8 +1,8 @@
 /**
- * WORLD_DEFS — all 6 worlds (CLAUDE.md §1, §4; re-planned into v1
- * scope 2026-09-11, see BACKLOG.md — originally launch was Garden-only
- * with the other 4 as post-launch drops, but the whole prototype roster
- * ships together now). Round length is 30 s for every world per §4.
+ * WORLD_DEFS — all 7 worlds: the prototype's five (CLAUDE.md §1, §4;
+ * re-planned into v1 scope 2026-09-11, see BACKLOG.md), the Pirate Ship
+ * (2026-11-27) and the Jungle (2026-11-30), the first of the nineteen new
+ * worlds of docs/NEXT_SESSION_BRIEF.md. Round length is 30 s per §4.
  *
  * Grid/types/movingTargets/goldenFrequent are extracted
  * verbatim from the reference prototype's `WORLDS` table
@@ -98,6 +98,18 @@ export const WORLD_DEFS: readonly WorldDef[] = [
     // Measured against the painting: the big cream sail (about x 211 to 1037, to y 591).
     wallArea: { x: 225, y: 140, width: 800, height: 350 },
   },
+  {
+    id: 'jungle',
+    name: 'Jungle',
+    bg: 'world_jungle_bg',
+    grid: { cols: 6, rows: 3 },
+    types: ['pinwheel', 'fan', 'windmill', 'whirligig', 'propeller'],
+    time: ROUND_LENGTH_SECONDS,
+    starsToOpen: 130,
+    // Measured against the painting: the temple's stone slab (about x 395 to 890) and on across the
+    // waterfall beside it, which the owner asked to keep in play ("even if there's a spinner on top of it").
+    wallArea: { x: 360, y: 125, width: 720, height: 400 },
+  },
 ];
 
 export const DEFAULT_WORLD_ID = 'garden';
@@ -128,6 +140,8 @@ export const SPINNER_PALETTE_BY_WORLD: Readonly<Record<string, readonly string[]
   disco: ['#FF6BA8', '#4DB3E5', '#FFC93C', '#6B6F8C'],
   // Pirate Ship: sea blue, sail cloth, brass and flag pink.
   ship: ['#4DB3E5', '#F5F2E8', '#FFC93C', '#FF6BA8'],
+  // Jungle: leaf green, flower pink and orange, sunlight.
+  jungle: ['#7FD9A8', '#FF6BA8', '#FF8A3D', '#FFC93C'],
 };
 
 /**
@@ -212,6 +226,7 @@ export const WORLD_EASTER_EGG: Readonly<Record<string, WorldEasterEgg>> = {
   },
   disco: { text: 'GROOVY!', textColour: '#4DB3E5', confetti: [0xff6ba8, 0x4db3e5, 0xffc93c] },
   ship: { text: 'AHOY!', textColour: '#4DB3E5', confetti: [0x4db3e5, 0xffc93c, 0xf5f2e8] },
+  jungle: { text: 'ROAR!', textColour: '#7FD9A8', confetti: [0x7fd9a8, 0xff8a3d, 0xffc93c] },
 };
 
 /** How often a level-up triggers its world's easter egg — rare enough to stay a surprise. */

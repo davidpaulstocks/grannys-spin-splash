@@ -231,6 +231,10 @@ Computed from `starTargets` in `gigs.data.ts` on 2026-11-27 (band, seconds, then
 
 The deck rolls from gig 4 (`deckRoll.ts`); the targets do not allow for it.
 
+### The Jungle's star targets (2026-11-30)
+
+The seventh venue uses the Pirate Ship's settings: band ladder 5 · 6 · 8 · 10 · 12 · 14 · 16 · 18, venue gain 1.13, first star eased to 0.85, and the next two guns on the ladder as the ones a first pass holds (`neptunes_trident` for gigs 1 to 4, `galaxy_blaster` for gigs 5 to 8). Its last gig asks 30,980 / 136,680 / 273,370 sideways. Bot, sideways, 8 runs a case, the expected gun at each gig: **CHILD 1.75 stars, passing every run of every gig; KEEN 2.35 stars**, three stars in every run of gig 1, in 63% of gig 2 and in 0% to 38% of gigs 3 to 8. That is inside the targets below, so nothing was adjusted. Not measured upright, and not played by a person.
+
 ### What the bot measured (2026-11-27, `b16d1d6`)
 
 The balance bot (`src/dev/`, run from the console of a dev build as `window.__bot`) now plays visitors: it shoos thieves, clears blockers and chases treats, with a per-profile chance of noticing each one. It counts the Big Finish bonus into the stars it reports. Its three players are CHILD (450 ms to react, 85% of moves land, notices 6 visitors in 10), KEEN (180 ms, 97%, sees every visitor) and EXPERT (120 ms, never misses; about the owner's own level). A batch runner plays 16 to 56 runs per gig case with seeded randomness and a headless mode steps the game by hand, so the reading does not depend on the browser's frame rate. Each gig is run for the child, keen and expert players holding the expected gun, and for a keen player holding the gun two rungs further up the ladder. Across all five venues:

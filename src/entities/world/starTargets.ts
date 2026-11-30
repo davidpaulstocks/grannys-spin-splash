@@ -44,7 +44,7 @@ const STAR_TARGET_FRACTIONS = [0.8, 3.0, 6.0] as const;
  * three-stars its first two gigs most of the time (and only on a cliff edge:
  * at 1.2 they stop doing so at all), while its last three stay at two.
  */
-const STAR_TARGET_VENUE_GAIN = [0.95, 1.05, 1.05, 1.05, 0.95, 1.13] as const;
+const STAR_TARGET_VENUE_GAIN = [0.95, 1.05, 1.05, 1.05, 0.95, 1.13, 1.13] as const;
 /**
  * By gig on the ladder. A trio is saturated by any gun, so the early gigs
  * ask for close to full boost (1.2 x par x boost); bigger bands are harder
@@ -57,7 +57,7 @@ const STAR_TARGET_GIG_SCALE = [1.2, 1.05, 1.2, 1.2, 1.1, 1.1, 1.05, 1.0] as cons
  * child with a bad run a fifth of a normal one, so its first star sits at
  * 0.7 of the share above; elsewhere it follows the other two.
  */
-const FIRST_STAR_EASE = [0.7, 1, 1, 1, 1, 0.85] as const;
+const FIRST_STAR_EASE = [0.7, 1, 1, 1, 1, 0.85, 0.85] as const;
 const STAR_TARGET_ROUND_TO = 10;
 /**
  * Held upright, the wall is taller and further from Granny, and the balance bot earns about a

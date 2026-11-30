@@ -69,6 +69,24 @@ describe('band layout', () => {
   });
 });
 
+describe('the Jungle', () => {
+  const jungle = WORLD_DEFS.find((w) => w.id === 'jungle');
+
+  it('is the seventh world, opens at 130 stars and grows from five musicians to eighteen', () => {
+    expect(WORLD_DEFS.indexOf(jungle as (typeof WORLD_DEFS)[number])).toBe(6);
+    expect(jungle?.starsToOpen).toBe(130);
+    if (!jungle) throw new Error('no jungle');
+    expect(gigFor(jungle, 0).band).toBe(5);
+    expect(gigFor(jungle, GIGS_PER_VENUE - 1).band).toBe(18);
+  });
+
+  it('opens after the Pirate Ship and before every star is won', () => {
+    const before = WORLD_DEFS.slice(0, 6);
+    expect(jungle?.starsToOpen ?? 0).toBeGreaterThan(Math.max(...before.map((w) => w.starsToOpen)));
+    expect(jungle?.starsToOpen ?? 0).toBeLessThan(before.length * GIGS_PER_VENUE * 3);
+  });
+});
+
 describe('the Pirate Ship', () => {
   const ship = WORLD_DEFS.find((w) => w.id === 'ship');
 

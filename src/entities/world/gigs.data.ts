@@ -45,6 +45,7 @@ const BAND_LADDER: Readonly<Record<string, readonly number[]>> = {
   funfair: [4, 6, 8, 9, 10, 12, 14, 16],
   disco: [5, 6, 8, 10, 12, 15, 18, 20],
   ship: [5, 6, 8, 10, 12, 14, 16, 18],
+  jungle: [5, 6, 8, 10, 12, 14, 16, 18],
 };
 
 /** Round length by gig: the first gigs are quick wins, the rest run the full thirty seconds. */
@@ -211,5 +212,15 @@ export const FIRST_PASS_GUNS: Readonly<Record<string, readonly string[]>> = {
     'dragon_drencher',
     'dragon_drencher',
     'dragon_drencher',
+  ],
+  jungle: [
+    'neptunes_trident',
+    'neptunes_trident',
+    'neptunes_trident',
+    'neptunes_trident',
+    'galaxy_blaster',
+    'galaxy_blaster',
+    'galaxy_blaster',
+    'galaxy_blaster',
   ],
 };

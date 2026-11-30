@@ -22,6 +22,7 @@ const WORLD_SWATCH: Readonly<Record<string, number>> = {
   funfair: COLOUR.grannyPink,
   disco: COLOUR.waterBlue,
   ship: COLOUR.waterBlue,
+  jungle: COLOUR.mintGreen,
 };
 
 /** One carousel item per granny. */

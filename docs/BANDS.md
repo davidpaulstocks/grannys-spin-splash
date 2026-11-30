@@ -30,11 +30,28 @@ score plus a new set of recordings. No engine change.
 | Disco       | Funk/disco band       | D minor, 118 BPM, four on the floor                                                                               | **Built**, 21 seats (20 musicians plus the mirror ball): bass guitar, kick, hi-hats, rhythm guitar, disco strings, snare and claps, electric piano, congas, trumpet, clavinet, saxophone, trombone, cowbell, tambourine, violins, glockenspiel, harp, violas, flute, cellos, mirror ball; `src/audio/scores/disco.ts`                                                                                                            |
 | Pirate Ship | Sea-shanty band       | D minor, 104 BPM, a lilt (off-beat eighths a twelfth of a bar late), stomp on one and three, call-and-answer tune | **Built 2026-11-27**, 18 seats for the 18 spinners of its Grand Concert, **written only for instruments already recorded** (the orchestra sprite), so no new download. Line-up: double bass, squeezebox, fiddle, stomping drum, snare and tambourine, tin whistle, guitar, tuba, shaker, clarinet, ship's bell, cello, trombone, French horn, cannon drum, cymbal, harp, trumpet; `src/audio/scores/ship.ts`. Not heard by David |
 
+### The Jungle (built 2026-11-30, not heard)
+
+`src/audio/scores/jungle.ts`: a **percussion ensemble in A major at 112 BPM**,
+straight, eighteen seats. The bass walks a three-three-two, a marimba bounces
+the chords across it and a flute calls like a bird round an eight-bar form
+(A, D, A, E, F sharp minor, D, E, A). Line-up: **bass, marimba and flute
+first**, then congas and maracas, then xylophone, tom-toms, vibraphone, claves
+(the son clave), cowbell, a big drum (timpani), piccolo, glockenspiel, harp,
+bass drum, tambourine, clarinet and cymbal. Written only for instruments
+already recorded (the orchestra's sprite, the kitchen's vibraphone, the kit's
+congas and toms), so it costs no download. Its room is a clearing
+(`CLEARING_ROOM`: 0.45 of the hall's reverb, bright from the start) and its
+palette is its own drums and mallets. Its frenzy line is the shared
+`tuttiFrenzy`; its finale is its own (marimba runs, the big drum, congas).
+Checked by the unit tests (in key in every tier, eighteen seats, a root, a
+harmony and a tune first); **nobody has heard it**.
+
 ### Planned, not built
 
-Four more worlds are planned (2026-11-27): **Jungle, Castle, Beach and Space**
-(`CLAUDE.md` §14). **No band, key, tempo or recordings have been chosen for any
-of them.** A band is a new score plus, where its instruments are not already
+More worlds are planned (`docs/NEXT_SESSION_BRIEF.md`: Castle, Beach and
+sixteen more after the Jungle). **No band, key, tempo or recordings have been
+chosen for any of them.** A band is a new score plus, where its instruments are not already
 recorded, a new sample bank from the approved CC0 sources below (no engine
 change). Like the Pirate Ship's, a band written only for recorded instruments
 costs no download. **Space needs new synthesised sounds** that the engine does

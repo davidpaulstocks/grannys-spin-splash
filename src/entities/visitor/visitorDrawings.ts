@@ -23,6 +23,14 @@ import {
   drawShipSail,
   drawTreasureChest,
 } from './pirateDrawings';
+import {
+  drawBananas,
+  drawGoldenIdol,
+  drawJungleLeaf,
+  drawMonkey,
+  drawToucan,
+  drawVineCurtain,
+} from './jungleDrawings';
 import { BALLOON_KNOT, BALLOON_LAYOUT } from './visitorTuning.data';
 import type { VisitorId } from './visitor.types';
 
@@ -146,7 +154,7 @@ function drawSeagull(g: Gfx, leaving: boolean): void {
  * Redraws visitor `id` into `g` (cleared first) at its natural size, facing
  * right. The six visitors of the third art sheet borrow the nearest
  * drawing (they ship painted); the Pirate Ship's six have their own
- * stand-ins (pirateDrawings.ts), now only a fallback since sheet 4 is painted.
+ * stand-ins (pirateDrawings.ts), and the Jungle's six theirs (jungleDrawings.ts): both only a fallback, since both sheets are painted.
  */
 export function drawVisitor(g: Gfx, id: VisitorId, state: DrawState): void {
   g.clear();
@@ -193,5 +201,17 @@ export function drawVisitor(g: Gfx, id: VisitorId, state: DrawState): void {
       return drawTreasureChest(g);
     case 'golden_compass':
       return drawGoldenCompass(g);
+    case 'jungle_leaf':
+      return drawJungleLeaf(g);
+    case 'vine_curtain':
+      return drawVineCurtain(g);
+    case 'monkey':
+      return drawMonkey(g, state.leaving);
+    case 'toucan':
+      return drawToucan(g, state.leaving);
+    case 'bananas':
+      return drawBananas(g);
+    case 'golden_idol':
+      return drawGoldenIdol(g);
   }
 }

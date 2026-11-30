@@ -33,6 +33,7 @@ const WORLD_BG_ASSETS: Readonly<Record<string, PictureAsset>> = {
   funfair: { key: 'world_funfair_bg', path: 'sprites/worlds/funfair_bg.webp' },
   disco: { key: 'world_disco_bg', path: 'sprites/worlds/disco_bg.webp' },
   ship: { key: 'world_ship_bg', path: 'sprites/worlds/ship_bg.webp' },
+  jungle: { key: 'world_jungle_bg', path: 'sprites/worlds/jungle_bg.webp' },
 };
 
 /**
@@ -47,6 +48,7 @@ const WORLD_BG_READY: ReadonlySet<string> = new Set([
   'funfair',
   'disco',
   'ship',
+  'jungle',
 ]);
 
 /** Worlds whose tall painting (for a phone held upright) is in `public/sprites/worlds/<id>_bg_tall.webp`. */
@@ -57,6 +59,7 @@ const WORLD_BG_TALL_READY: ReadonlySet<string> = new Set([
   'funfair',
   'disco',
   'ship',
+  'jungle',
 ]);
 
 /** The colour a world's tile on Home shows until its painting arrives. */

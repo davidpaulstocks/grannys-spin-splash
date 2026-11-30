@@ -27,6 +27,13 @@ export const VISITOR_IDS = [
   'crab',
   'treasure_chest',
   'golden_compass',
+  // Sheet 5 — the Jungle
+  'jungle_leaf',
+  'vine_curtain',
+  'monkey',
+  'toucan',
+  'bananas',
+  'golden_idol',
 ] as const;
 
 export type VisitorId = (typeof VISITOR_IDS)[number];

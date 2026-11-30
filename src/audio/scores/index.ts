@@ -5,6 +5,7 @@ import type { Score } from '../orchestra/score.types';
 import { DISCO_SCORE } from './disco';
 import { FUNFAIR_SCORE } from './funfair';
 import { GARDEN_SCORE } from './garden';
+import { JUNGLE_SCORE } from './jungle';
 import { KITCHEN_SCORE } from './kitchen';
 import { SHIP_SCORE } from './ship';
 import { WORKSHOP_SCORE } from './workshop';
@@ -16,6 +17,7 @@ export const SCORES: readonly Score[] = [
   FUNFAIR_SCORE,
   DISCO_SCORE,
   SHIP_SCORE,
+  JUNGLE_SCORE,
 ];
 
 const BY_ID: ReadonlyMap<string, Score> = new Map(SCORES.map((score) => [score.id, score]));
