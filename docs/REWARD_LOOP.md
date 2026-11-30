@@ -110,32 +110,42 @@ Twenty-four guns, in five rarities (common, rare, epic, legendary, mythic), each
 
 **The ladder rule beyond MEGA CANNON.** Guns 1 to 18 are hand-set (`gunLadderBase.data.ts`). Each gun after MEGA CANNON costs `LADDER_PRICE_STEP` (1.25) times the one before, pays `LADDER_BOOST_STEP` (1.25) times the coins, and shows `LADDER_RATING_STEP` (1.3) times the POWER; the chain runs on unrounded values, then prices and ratings are rounded to two significant figures and the boost to one decimal. Price and coin boost therefore rise together, so a new gun keeps arriving at about the same pace however long the ladder gets. **Why:** the owner's son played two hours, reached gun 17 and "has enjoyed every minute because he's able to get new guns quite frequently, so I wouldn't want to slow that down" (2026-11-27). Claude had recommended slowing the top of the ladder; he overruled it, so the ladder was extended at the same pace instead. Damage rises only gently (see `gunMechanics.mythic.data.ts`): the steep rise is in coins.
 
-| #   | Gun               | Rarity    | Price (coins) | Coins |  POWER | Shot      | First upgrade (level 2) |
-| --- | ----------------- | --------- | ------------: | ----: | -----: | --------- | ----------------------: |
-| 1   | Drip Pistol       | common    |             0 |    x1 |    100 | water     |                   1,500 |
-| 2   | The Squirter      | common    |             0 |    x1 |    120 | water     |                   1,500 |
-| 3   | Garden Hose       | common    |         6,000 |  x1.5 |    200 | water     |                   1,800 |
-| 4   | Bubble Blitz      | common    |        12,000 | x1.75 |    280 | bubbles   |                   3,600 |
-| 5   | Splash Jr         | rare      |        20,000 |    x2 |    400 | water     |                   6,000 |
-| 6   | Hydro Blaster     | rare      |        35,000 |  x2.4 |    550 | water     |                  10,500 |
-| 7   | Slime Slinger     | rare      |        55,000 |  x2.8 |    700 | slime     |                  16,500 |
-| 8   | Soaker 3000       | rare      |        80,000 |  x3.2 |    900 | water     |                  24,000 |
-| 9   | Shark Soaker      | epic      |       120,000 |  x3.7 |  1,200 | shark     |                  36,000 |
-| 10  | Blizzard Blaster  | epic      |       170,000 |  x4.2 |  1,500 | ice       |                  51,000 |
-| 11  | Thunder Soaker    | epic      |       240,000 |  x4.8 |  1,900 | lightning |                  72,000 |
-| 12  | Inferno           | epic      |       330,000 |  x5.5 |  2,400 | flame     |                  99,000 |
-| 13  | Rainbow Rocket    | epic      |       450,000 |  x6.2 |  3,000 | rainbow   |                 135,000 |
-| 14  | Turbo Tornado     | legendary |       600,000 |    x7 |  3,800 | tornado   |                 180,000 |
-| 15  | Dragon Drencher   | legendary |       800,000 |    x8 |  4,800 | dragon    |                 240,000 |
-| 16  | Neptune's Trident | legendary |     1,050,000 |    x9 |  6,000 | trident   |                 315,000 |
-| 17  | Galaxy Blaster    | legendary |     1,400,000 |   x10 |  7,500 | laser     |                 420,000 |
-| 18  | MEGA CANNON       | legendary |     2,000,000 |   x12 |  9,999 | mega      |                 600,000 |
-| 19  | Volcano Blaster   | mythic    |     2,500,000 |   x15 | 13,000 | lava      |                 750,000 |
-| 20  | Unicorn Sparkler  | mythic    |     3,100,000 | x18.8 | 17,000 | glitter   |                 930,000 |
-| 21  | Kraken Cannon     | mythic    |     3,900,000 | x23.4 | 22,000 | kraken    |               1,170,000 |
-| 22  | Star Pony         | mythic    |     4,900,000 | x29.3 | 29,000 | starpony  |               1,470,000 |
-| 23  | Robo-Rex          | mythic    |     6,100,000 | x36.6 | 37,000 | vortex    |               1,830,000 |
-| 24  | Phoenix Fury      | mythic    |     7,600,000 | x45.8 | 48,000 | phoenix   |               2,280,000 |
+| #   | Gun                  | Rarity    | Price (coins) |  Coins |   POWER | Shot       | First upgrade (level 2) |
+| --- | -------------------- | --------- | ------------: | -----: | ------: | ---------- | ----------------------: |
+| 1   | Drip Pistol          | common    |             0 |     x1 |     100 | water      |                   1,500 |
+| 2   | The Squirter         | common    |             0 |     x1 |     120 | water      |                   1,500 |
+| 3   | Garden Hose          | common    |         6,000 |   x1.5 |     200 | water      |                   1,800 |
+| 4   | Bubble Blitz         | common    |        12,000 |  x1.75 |     280 | bubbles    |                   3,600 |
+| 5   | Splash Jr            | rare      |        20,000 |     x2 |     400 | water      |                   6,000 |
+| 6   | Hydro Blaster        | rare      |        35,000 |   x2.4 |     550 | water      |                  10,500 |
+| 7   | Slime Slinger        | rare      |        55,000 |   x2.8 |     700 | slime      |                  16,500 |
+| 8   | Soaker 3000          | rare      |        80,000 |   x3.2 |     900 | water      |                  24,000 |
+| 9   | Shark Soaker         | epic      |       120,000 |   x3.7 |   1,200 | shark      |                  36,000 |
+| 10  | Blizzard Blaster     | epic      |       170,000 |   x4.2 |   1,500 | ice        |                  51,000 |
+| 11  | Thunder Soaker       | epic      |       240,000 |   x4.8 |   1,900 | lightning  |                  72,000 |
+| 12  | Inferno              | epic      |       330,000 |   x5.5 |   2,400 | flame      |                  99,000 |
+| 13  | Rainbow Rocket       | epic      |       450,000 |   x6.2 |   3,000 | rainbow    |                 135,000 |
+| 14  | Turbo Tornado        | legendary |       600,000 |     x7 |   3,800 | tornado    |                 180,000 |
+| 15  | Dragon Drencher      | legendary |       800,000 |     x8 |   4,800 | dragon     |                 240,000 |
+| 16  | Neptune's Trident    | legendary |     1,050,000 |     x9 |   6,000 | trident    |                 315,000 |
+| 17  | Galaxy Blaster       | legendary |     1,400,000 |    x10 |   7,500 | laser      |                 420,000 |
+| 18  | MEGA CANNON          | legendary |     2,000,000 |    x12 |   9,999 | mega       |                 600,000 |
+| 19  | Volcano Blaster      | mythic    |     2,500,000 |    x15 |  13,000 | lava       |                 750,000 |
+| 20  | Unicorn Sparkler     | mythic    |     3,100,000 |  x18.8 |  17,000 | glitter    |                 930,000 |
+| 21  | Kraken Cannon        | mythic    |     3,900,000 |  x23.4 |  22,000 | kraken     |               1,170,000 |
+| 22  | Star Pony            | mythic    |     4,900,000 |  x29.3 |  29,000 | starpony   |               1,470,000 |
+| 23  | Robo-Rex             | mythic    |     6,100,000 |  x36.6 |  37,000 | vortex     |               1,830,000 |
+| 24  | Phoenix Fury         | mythic    |     7,600,000 |  x45.8 |  48,000 | phoenix    |               2,280,000 |
+| 25  | Snake Blaster        | mythic    |     9,500,000 |  x57.2 |  63,000 | venom      |               2,850,000 |
+| 26  | Chicken Egg Blaster  | mythic    |    12,000,000 |  x71.5 |  82,000 | eggs       |               3,600,000 |
+| 27  | Pineapple Blaster    | mythic    |    15,000,000 |  x89.4 | 110,000 | pineapples |               4,500,000 |
+| 28  | Peacock Blaster      | mythic    |    19,000,000 | x111.8 | 140,000 | feathers   |               5,700,000 |
+| 29  | Hover Suck Blaster   | mythic    |    23,000,000 | x139.7 | 180,000 | suction    |               6,900,000 |
+| 30  | Crystal Blaster      | mythic    |    29,000,000 | x174.6 | 230,000 | crystals   |               8,700,000 |
+| 31  | Stretch Blue Blaster | mythic    |    36,000,000 | x218.3 | 300,000 | elastic    |              10,800,000 |
+| 32  | Macaron Blaster      | ultimate  |    45,000,000 | x272.8 | 390,000 | macarons   |              13,500,000 |
+
+**Guns 25 to 32 (2026-11-30): designed by the owner's seven-year-old son.** Seven blasters painted from his ideas (Snake, Chicken Egg, Pineapple, Peacock, Hover Suck, Crystal, Stretch Blue) follow Phoenix Fury by the same 25% rule, each firing what he drew. The **Macaron Blaster**, painted faithfully from his drawing, is the most powerful gun in the game: it is always the **last** gun on the ladder (`LAST_GUN` in `gun.data.ts`; new guns go before it, so its price and boost rise as the ladder grows) and is alone in the rarity **ultimate** (Mint Green), with the longest reveal. The owner decided there is no "Designed by" line on any of them. `FIRST_PASS_GUNS` was not changed (no world expects these guns yet), and no balance was measured with them. Seen firing in Jam mode and in the reveal by Claude; not played by the owner.
 
 The shark, ice, trident and Inferno shots had not been looked at on screen when the eighteen were built, and none of the six Mythic projectiles has been seen in play by the owner; the owner has not played the ladder himself; his son reached gun 17 on builds from earlier on 2026-11-27.
 

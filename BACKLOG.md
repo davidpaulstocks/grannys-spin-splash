@@ -13,12 +13,14 @@
 
 | # | Painting | Inbox file | Prompt sent | Arrived | Cut in |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Macaron Blaster | `_art_inbox/guns/sheet-kid-macarons` (his file name) | 2026-11-30 | 2026-11-30 | picture, nozzle and hero cut (`public/sprites/guns/macaron_blaster/`); the gun itself not yet built |
-| 2 | His son's blasters, sheet 1 | `_art_inbox/guns/sheet-kid-1` | 2026-11-30 | no | no |
-| 3 | His son's blasters, sheet 2 | `_art_inbox/guns/sheet-kid-2` | no | no | no |
-| 4 | Tall backdrops: garden, workshop, kitchen, funfair, disco, ship | `_art_inbox/worlds/<id>_bg_tall` | 2026-11-28 (by the last session) | none on 2026-11-30 | no |
+| 1 | Macaron Blaster | `_art_inbox/guns/sheet-kid-macarons` (his file name) | 2026-11-30 | 2026-11-30 | yes: gun 32, rarity ultimate |
+| 2 | His son's blasters, sheet 1 | `_art_inbox/guns/sheet-kid-1` | 2026-11-30 | 2026-11-30 | yes: guns 25 to 28 |
+| 3 | His son's blasters, sheet 2 | `_art_inbox/guns/sheet-kid-2` | 2026-11-30 | 2026-11-30 | yes: guns 29 to 31 |
+| 4 | Tall backdrops: garden, workshop, kitchen, funfair, disco, ship | `_art_inbox/worlds/<id>_bg_tall` | garden 2026-11-30 (the 2026-11-28 prompts produced nothing in the inbox); the other five not yet | no | no (they are used by Job 3) |
 | 5 | Golden Spinner picture | `_art_inbox/visitors/golden_spinner` | no | no | no |
 | 6 | Then world by world (jungle first): wide, tall, visitors; a gun sheet after every second world | see the brief | no | no | no |
+
+Prompts go to David as a text file beside the reference image (`_art_inbox/_prompts/`), because a prompt written only in a chat message did not reach him in full.
 
 ### Jobs
 
@@ -27,6 +29,7 @@
   - Noted, not changed: a Golden Spinner pays 10 coins outright, which is nothing against gig totals in the thousands, and outside the Disco one rarely appears (first spawn 25 to 40 s into gigs of 20 to 30 s).
 - [x] **Job 0b, leftover white cut out of the visitors.** The visitors set takes `holes` seeds like the guns (`tools/visitor-sheets.json`, `punch_holes` in `tools/slice-instrument-sheet.py`, which also gained `--only <sheet>`). Claude looked at every enclosed near-white region of all 24 on a coloured background and seeded 13 pictures: the watering can (both handles), trophy (both handles), umbrella (strap loop), balloons (between the strings), flamingo (the ring's hole), pigeon (inside the headphone band, between the legs), gnome (between the ropes, arms and body), dodgem (inside the steering wheel), ship's sail (between the ropes and the yard, between the yard and the sail), fishing net (the rope loop), parrot (between the legs), crab (inside the claw), golden compass (the ring). Left as paint: the seagull, the three cloths, the bloomers' waistband, beards, eyes, highlights, the compass dial, and the fishing net's mesh (it is shaded, not plain white). Checked on green and on Ink; `git status` showed only those 13 pictures changed. Not seen in the game by David.
   - **Instruments looked over, nothing cut (waiting for David's word).** Enclosed white that is background showing through: French horn, trumpet, trombone and tuba (between the tubes), vibraphone and marimba (the large panels under the bars), drum kit (under and between the drums), the cymbal, snare and tom stands (between the tripod legs), clappers (the gap between the paddles), piano (a strip beside the leg), mirror ball (its hanging ring), euphonium (probably, between its tubes: silver on white is hard to tell). Left on purpose before: the harp's strings and the whisk. They sit on a cream disc in the game, so it shows little.
+- [x] **Eight blasters from the owner's son (brought forward from Job 4 because the paintings arrived).** Guns 25 to 31 (Snake, Chicken Egg, Pineapple, Peacock, Hover Suck, Crystal, Stretch Blue) and the Macaron Blaster, always last, in its own rarity "ultimate" (the owner confirmed the word, and that no "Designed by" line is wanted). Each fires what he drew, from shared parts (`projectiles/tossKit.ts`, `tossedJets.ts`, `dartJets.ts`, `bandJets.ts`), with its own landing burst and reveal muzzle style; the Macaron Blaster sprays macarons three wide with gold sparkles and two golden shock arcs at the muzzle. Table and rules in `docs/REWARD_LOOP.md`. Seen by Claude: all eight firing in Jam mode, the Macaron Blaster in a gig and in its reveal. Not checked: the other seven reveals, the Shop's rack with 32 guns, sound. Not played by David. Initial download now 7.04 MB (0.96 MB under the cap).
 
 ## Uplift — Granny's Grand Tour (2026-11-25)
 

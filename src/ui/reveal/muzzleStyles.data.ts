@@ -70,6 +70,27 @@ export const MUZZLE_STYLES: Readonly<Record<ProjectileStyle, MuzzleStyle>> = {
   },
   vortex: { shape: 'shard', speed: 1.3, size: 1.1, count: 1, gravity: 0 },
   phoenix: { shape: 'flame', speed: 1.25, size: 1.3, count: 0.7, gravity: -300 },
+  venom: { shape: 'drop', speed: 1.05, size: 1.1, count: 1, gravity: 420 },
+  eggs: { shape: 'bubble', speed: 0.85, size: 1.3, count: 0.7, gravity: 480 },
+  pineapples: { shape: 'blob', speed: 0.9, size: 1.3, count: 0.7, gravity: 420 },
+  feathers: { shape: 'shard', speed: 1, size: 1.1, count: 1.1, gravity: 90 },
+  suction: { shape: 'bubble', speed: 1.2, size: 1.4, count: 0.8, gravity: 0 },
+  crystals: { shape: 'shard', speed: 1.35, size: 1.2, count: 1.1, gravity: 0 },
+  elastic: { shape: 'band', speed: 1.3, size: 1.1, count: 0.9, gravity: 0 },
+  macarons: {
+    shape: 'blob',
+    speed: 1.2,
+    size: 1.25,
+    count: 1.3,
+    gravity: 160,
+    palette: [
+      COLOUR.grannyPink,
+      COLOUR.sunnyGold,
+      COLOUR.mintGreen,
+      COLOUR.waterBlue,
+      COLOUR.heatOrange,
+    ],
+  },
 };
 
 /** How many flying bits and speed lines each rarity throws. */
@@ -79,6 +100,7 @@ export const MUZZLE_COUNTS: Readonly<Record<GunRarity, { bits: number; lines: nu
   epic: { bits: 36, lines: 14 },
   legendary: { bits: 48, lines: 18 },
   mythic: { bits: 60, lines: 22 },
+  ultimate: { bits: 80, lines: 28 },
 };
 
 /** The burst's clock (ms from the shot). Everything is gone by `MUZZLE_END_MS`. */

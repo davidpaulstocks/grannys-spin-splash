@@ -1,5 +1,5 @@
 /**
- * The gun ladder: twenty-four guns in the order a child climbs them (cost, coin boost, rarity, power
+ * The gun ladder: thirty-two guns in the order a child climbs them (cost, coin boost, rarity, power
  * rating), the upgrade-level constants, and which pictures are painted. How each gun shoots and
  * what its shots look like is in gunMechanics.data.ts.
  *
@@ -14,7 +14,7 @@
  * Still not a substitute for a real playtest.
  */
 
-import type { GunDef, GunLadderEntry } from './gun.types';
+import type { GunDef, GunLadderEntry, GunRarity } from './gun.types';
 import { GUN_LADDER_BASE } from './gunLadderBase.data';
 import { GUN_MECHANICS } from './gunMechanics.data';
 
@@ -36,15 +36,39 @@ export const GUN_UPGRADE_ROUNDING = 100;
 export const GUN_SHOW_SCALE_MAX = 1.5;
 export const GUN_HAND_SCALE_MAX = 1.25;
 
-/** Guns beyond MEGA CANNON, weakest first: each is priced and boosted by the rule below. */
-const MYTHIC_GUNS: readonly { readonly id: string; readonly name: string }[] = [
+/** A gun beyond MEGA CANNON: priced and boosted by the rule below, in the order listed. */
+interface LadderGun {
+  readonly id: string;
+  readonly name: string;
+  readonly rarity?: GunRarity;
+}
+
+/** Guns beyond MEGA CANNON, weakest first: the six mythic guns, then the seven the owner's son designed. */
+const EXTENDED_GUNS: readonly LadderGun[] = [
   { id: 'volcano_blaster', name: 'Volcano Blaster' },
   { id: 'unicorn_sparkler', name: 'Unicorn Sparkler' },
   { id: 'kraken_cannon', name: 'Kraken Cannon' },
   { id: 'star_pony', name: 'Star Pony' },
   { id: 'robo_rex', name: 'Robo-Rex' },
   { id: 'phoenix_fury', name: 'Phoenix Fury' },
+  { id: 'snake_blaster', name: 'Snake Blaster' },
+  { id: 'chicken_egg_blaster', name: 'Chicken Egg Blaster' },
+  { id: 'pineapple_blaster', name: 'Pineapple Blaster' },
+  { id: 'peacock_blaster', name: 'Peacock Blaster' },
+  { id: 'hover_suck_blaster', name: 'Hover Suck Blaster' },
+  { id: 'crystal_blaster', name: 'Crystal Blaster' },
+  { id: 'stretch_blue_blaster', name: 'Stretch Blue Blaster' },
 ];
+/**
+ * The Macaron Blaster, drawn by the owner's son, is the most powerful blaster in the game: it is
+ * ALWAYS the last gun on the ladder, in a rarity of its own. New guns go in the list above, never
+ * after it.
+ */
+const LAST_GUN: LadderGun = {
+  id: 'macaron_blaster',
+  name: 'Macaron Blaster',
+  rarity: 'ultimate',
+};
 /**
  * Price and power rise together past MEGA CANNON: each new gun costs this many times the last and
  * pays this many times the coins, so a new gun keeps arriving at the same pace however long the
@@ -63,13 +87,13 @@ function roundSignificant(value: number, digits: number): number {
   return Math.round(value / magnitude) * magnitude;
 }
 
-/** The mythic guns, each a step above the last (the chain runs on unrounded values so rounding never drifts). */
+/** The guns past MEGA CANNON, each a step above the last (the chain runs on unrounded values so rounding never drifts). */
 function extendLadder(base: readonly GunLadderEntry[]): GunLadderEntry[] {
   const top = base[base.length - 1] as GunLadderEntry;
   let cost = top.cost;
   let boost = top.coinBoost;
   let rating = top.powerRating;
-  return MYTHIC_GUNS.map((gun, i) => {
+  return [...EXTENDED_GUNS, LAST_GUN].map((gun, i) => {
     cost *= LADDER_PRICE_STEP;
     boost *= LADDER_BOOST_STEP;
     rating *= LADDER_RATING_STEP;
@@ -77,7 +101,7 @@ function extendLadder(base: readonly GunLadderEntry[]): GunLadderEntry[] {
       order: top.order + i + 1,
       id: gun.id,
       name: gun.name,
-      rarity: 'mythic',
+      rarity: gun.rarity ?? 'mythic',
       cost: roundSignificant(cost, LADDER_SIGNIFICANT_DIGITS),
       coinBoost: Number(boost.toFixed(LADDER_BOOST_DECIMALS)),
       powerRating: roundSignificant(rating, LADDER_SIGNIFICANT_DIGITS),
@@ -85,7 +109,7 @@ function extendLadder(base: readonly GunLadderEntry[]): GunLadderEntry[] {
   });
 }
 
-/** The whole ladder, cheapest first: the hand-set eighteen, then the mythic guns by the rule above. */
+/** The whole ladder, cheapest first: the hand-set eighteen, then the rest by the rule above, the Macaron Blaster last. */
 export const GUN_LADDER: readonly GunLadderEntry[] = [
   ...GUN_LADDER_BASE,
   ...extendLadder(GUN_LADDER_BASE),
@@ -122,6 +146,14 @@ export const GUN_ART_READY: readonly string[] = [
   'star_pony',
   'robo_rex',
   'phoenix_fury',
+  'snake_blaster',
+  'chicken_egg_blaster',
+  'pineapple_blaster',
+  'peacock_blaster',
+  'hover_suck_blaster',
+  'crystal_blaster',
+  'stretch_blue_blaster',
+  'macaron_blaster',
 ];
 
 /** Fully built gun for one ladder entry: ladder facts + mechanics + the size it is shown at. */

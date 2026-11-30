@@ -1,7 +1,7 @@
 /**
  * How a gun's rarity and POWER number are shown: the rarity colours (palette
  * only: common Soft Slate, rare Water Blue, epic Granny Pink, legendary Sunny
- * Gold, mythic Heat Orange), the tag text, the POWER number at a level, and the small drawn pieces
+ * Gold, mythic Heat Orange, and Mint Green for the one ULTIMATE gun, the Macaron Blaster), the tag text, the POWER number at a level, and the small drawn pieces
  * the Shop, the rack and the reward cards share (a thin frame, a pill).
  */
 
@@ -21,6 +21,7 @@ const RARITY_COLOUR: Readonly<Record<GunRarity, number>> = {
   epic: COLOUR.grannyPink,
   legendary: COLOUR.sunnyGold,
   mythic: COLOUR.heatOrange,
+  ultimate: COLOUR.mintGreen,
 };
 const RARITY_HEX: Readonly<Record<GunRarity, string>> = {
   common: COLOUR_HEX.softSlate,
@@ -28,6 +29,7 @@ const RARITY_HEX: Readonly<Record<GunRarity, string>> = {
   epic: COLOUR_HEX.grannyPink,
   legendary: COLOUR_HEX.sunnyGold,
   mythic: COLOUR_HEX.heatOrange,
+  ultimate: COLOUR_HEX.mintGreen,
 };
 const FRAME_PX = 3;
 const FRAME_RADIUS = 14;

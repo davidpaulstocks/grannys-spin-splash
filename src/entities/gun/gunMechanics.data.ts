@@ -13,6 +13,7 @@
 
 import { COLOUR, shade } from '../../utils/colour';
 import type { GunMechanics } from './gun.types';
+import { KID_MECHANICS } from './gunMechanics.kid.data';
 import { MYTHIC_MECHANICS } from './gunMechanics.mythic.data';
 
 const ICE = shade(COLOUR.waterBlue, 1.55);
@@ -263,8 +264,9 @@ const BASE_MECHANICS: Readonly<Record<string, GunMechanics>> = {
   },
 };
 
-/** Every gun's mechanics: the first eighteen above, the six mythic guns in gunMechanics.mythic.data.ts. */
+/** Every gun's mechanics: the first eighteen above, the six mythic guns and the eight the owner's son designed in their own files. */
 export const GUN_MECHANICS: Readonly<Record<string, GunMechanics>> = {
   ...BASE_MECHANICS,
   ...MYTHIC_MECHANICS,
+  ...KID_MECHANICS,
 };

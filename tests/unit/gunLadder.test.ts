@@ -17,10 +17,10 @@ import { powerRatingAt } from '../../src/entities/gun/gunLevels';
 const pairs = GUN_LADDER_DEFS.slice(1).map((g, i) => [GUN_LADDER_DEFS[i] ?? g, g] as const);
 
 describe('the gun ladder', () => {
-  it('has twenty-four guns, in order, with unique ids', () => {
-    expect(GUN_LADDER).toHaveLength(24);
-    expect(GUN_LADDER.map((g) => g.order)).toEqual(Array.from({ length: 24 }, (_, i) => i + 1));
-    expect(new Set(GUN_LADDER.map((g) => g.id)).size).toBe(24);
+  it('has thirty-two guns, in order, with unique ids', () => {
+    expect(GUN_LADDER).toHaveLength(32);
+    expect(GUN_LADDER.map((g) => g.order)).toEqual(Array.from({ length: 32 }, (_, i) => i + 1));
+    expect(new Set(GUN_LADDER.map((g) => g.id)).size).toBe(32);
   });
 
   it('never goes down in cost, coin boost or power rating', () => {
@@ -47,9 +47,10 @@ describe('the gun ladder', () => {
     }
   });
 
-  it('grows the mythic guns past MEGA CANNON by the price, boost and rating rule', () => {
+  it('grows the guns past MEGA CANNON by the price, boost and rating rule', () => {
     const mega = GUN_LADDER.find((g) => g.id === 'mega_cannon');
-    const mythic = GUN_LADDER.filter((g) => g.rarity === 'mythic');
+    if (!mega) throw new Error('no mega cannon');
+    const mythic = GUN_LADDER.filter((g) => g.order > mega.order);
     expect(mythic.map((g) => g.id)).toEqual([
       'volcano_blaster',
       'unicorn_sparkler',
@@ -57,8 +58,15 @@ describe('the gun ladder', () => {
       'star_pony',
       'robo_rex',
       'phoenix_fury',
+      'snake_blaster',
+      'chicken_egg_blaster',
+      'pineapple_blaster',
+      'peacock_blaster',
+      'hover_suck_blaster',
+      'crystal_blaster',
+      'stretch_blue_blaster',
+      'macaron_blaster',
     ]);
-    if (!mega) throw new Error('no mega cannon');
     let price = mega.cost;
     let boost = mega.coinBoost;
     let previous = mega;
@@ -75,6 +83,19 @@ describe('the gun ladder', () => {
     expect(GUN_LADDER.find((g) => g.id === 'volcano_blaster')?.cost).toBe(2500000);
   });
 
+  it('keeps the Macaron Blaster last, alone in its rarity, with the highest price, boost and power', () => {
+    const last = GUN_LADDER[GUN_LADDER.length - 1];
+    expect(last?.id).toBe('macaron_blaster');
+    expect(GUN_LADDER.filter((g) => g.rarity === 'ultimate').map((g) => g.id)).toEqual([
+      'macaron_blaster',
+    ]);
+    for (const g of GUN_LADDER.slice(0, -1)) {
+      expect(g.cost).toBeLessThan(last?.cost ?? 0);
+      expect(g.coinBoost).toBeLessThan(last?.coinBoost ?? 0);
+      expect(g.powerRating).toBeLessThan(last?.powerRating ?? 0);
+    }
+  });
+
   it('keeps the old ids and the prices the owner decided', () => {
     const cost = (id: string): number | undefined => GUN_LADDER.find((g) => g.id === id)?.cost;
     expect(cost('soaker3000')).toBe(80000);
@@ -84,7 +105,7 @@ describe('the gun ladder', () => {
   });
 
   it('gives every gun mechanics, a growing picture size and a rarity in ladder order', () => {
-    const rank = { common: 0, rare: 1, epic: 2, legendary: 3, mythic: 4 } as const;
+    const rank = { common: 0, rare: 1, epic: 2, legendary: 3, mythic: 4, ultimate: 5 } as const;
     for (const [a, b] of pairs) {
       expect(rank[b.rarity]).toBeGreaterThanOrEqual(rank[a.rarity]);
       expect(b.showScale).toBeGreaterThan(a.showScale);

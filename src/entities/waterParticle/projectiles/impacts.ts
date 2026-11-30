@@ -12,163 +12,10 @@ import type Phaser from 'phaser';
 
 import { COLOUR } from '../../../utils/colour';
 import { DURATION, EASE } from '../../../utils/tween';
-import type { GunDef, ProjectileStyle } from '../../gun/gun.types';
+import type { GunDef } from '../../gun/gun.types';
 import { impactPoolFor, type PieceShape } from '../impactPool';
 import { spawnSplash } from '../splashVFX';
-
-type Shape = 'circle' | 'ring' | 'spark' | 'triangle' | 'star';
-
-interface ImpactExtra {
-  readonly shape: Shape;
-  readonly count: number;
-  readonly distance: number;
-  readonly size: number;
-  /** Pixels the pieces drift down (positive) or rise (negative) as they fly. */
-  readonly drift: number;
-  /** Colours of the pieces, taken from the gun: 'main', 'accent' or 'white'. */
-  readonly tones: readonly ('main' | 'accent' | 'white')[];
-  /** A big soft flash under the burst. */
-  readonly flash?: number;
-  /** How long it lasts, as a multiple of the shared splash's time. */
-  readonly slow?: number;
-}
-
-const EXTRAS: Readonly<Partial<Record<ProjectileStyle, ImpactExtra>>> = {
-  bubbles: { shape: 'ring', count: 6, distance: 26, size: 6, drift: -8, tones: ['white', 'main'] },
-  slime: {
-    shape: 'circle',
-    count: 5,
-    distance: 14,
-    size: 7,
-    drift: 34,
-    tones: ['main', 'accent'],
-    flash: 20,
-    slow: 2.2,
-  },
-  shark: { shape: 'triangle', count: 7, distance: 22, size: 7, drift: 0, tones: ['white'] },
-  ice: { shape: 'spark', count: 8, distance: 34, size: 12, drift: 0, tones: ['white', 'main'] },
-  lightning: {
-    shape: 'spark',
-    count: 7,
-    distance: 32,
-    size: 14,
-    drift: 0,
-    tones: ['main', 'white'],
-    flash: 26,
-  },
-  flame: {
-    shape: 'circle',
-    count: 5,
-    distance: 16,
-    size: 4,
-    drift: -34,
-    tones: ['main', 'accent'],
-  },
-  dragon: {
-    shape: 'circle',
-    count: 9,
-    distance: 26,
-    size: 6,
-    drift: -44,
-    tones: ['main', 'accent', 'white'],
-    flash: 30,
-    slow: 1.6,
-  },
-  rainbow: {
-    shape: 'circle',
-    count: 6,
-    distance: 26,
-    size: 5,
-    drift: 20,
-    tones: ['main', 'accent'],
-  },
-  trident: {
-    shape: 'ring',
-    count: 3,
-    distance: 6,
-    size: 10,
-    drift: 0,
-    tones: ['accent', 'main'],
-    slow: 1.8,
-  },
-  laser: {
-    shape: 'star',
-    count: 5,
-    distance: 26,
-    size: 6,
-    drift: 0,
-    tones: ['main', 'accent', 'white'],
-    flash: 18,
-  },
-  lava: {
-    shape: 'circle',
-    count: 8,
-    distance: 22,
-    size: 9,
-    drift: 42,
-    tones: ['main', 'accent', 'main'],
-    flash: 36,
-    slow: 2.1,
-  },
-  glitter: {
-    shape: 'star',
-    count: 10,
-    distance: 34,
-    size: 6,
-    drift: 8,
-    tones: ['main', 'accent', 'white'],
-    flash: 16,
-  },
-  kraken: {
-    shape: 'circle',
-    count: 6,
-    distance: 18,
-    size: 9,
-    drift: 30,
-    tones: ['main', 'accent'],
-    flash: 40,
-    slow: 2.4,
-  },
-  starpony: {
-    shape: 'star',
-    count: 8,
-    distance: 32,
-    size: 8,
-    drift: 6,
-    tones: ['accent', 'main', 'white'],
-    flash: 14,
-  },
-  vortex: {
-    shape: 'ring',
-    count: 4,
-    distance: 8,
-    size: 12,
-    drift: 0,
-    tones: ['accent', 'main'],
-    flash: 30,
-    slow: 1.8,
-  },
-  phoenix: {
-    shape: 'spark',
-    count: 12,
-    distance: 44,
-    size: 13,
-    drift: -30,
-    tones: ['main', 'accent', 'white'],
-    flash: 38,
-    slow: 1.7,
-  },
-  mega: {
-    shape: 'ring',
-    count: 9,
-    distance: 56,
-    size: 10,
-    drift: 18,
-    tones: ['accent', 'main', 'white'],
-    flash: 52,
-    slow: 1.6,
-  },
-};
+import { EXTRAS, type Shape } from './impactStyles.data';
 
 /** Where each style's rainbow of colours lands (the five palette colours). */
 const RAINBOW_TONES = [
@@ -178,12 +25,22 @@ const RAINBOW_TONES = [
   COLOUR.mintGreen,
   COLOUR.waterBlue,
 ] as const;
+/** The Macaron Blaster's crumbs: the colours of its macarons, with gold. */
+const MACARON_TONES = [
+  COLOUR.grannyPink,
+  COLOUR.sunnyGold,
+  COLOUR.mintGreen,
+  COLOUR.waterBlue,
+  COLOUR.heatOrange,
+  COLOUR.sunnyGold,
+] as const;
 const MEGA_RING_GROWTH = 5;
 const SHARK_TOOTH_END_SCALE = 0.3;
 
 function tone(gun: GunDef, which: 'main' | 'accent' | 'white', i: number): number {
   if (gun.projectile === 'rainbow' || gun.projectile === 'starpony')
     return RAINBOW_TONES[i % RAINBOW_TONES.length] as number;
+  if (gun.projectile === 'macarons') return MACARON_TONES[i % MACARON_TONES.length] as number;
   if (which === 'main') return gun.particleColour;
   if (which === 'accent') return gun.accentColour;
   return COLOUR.cloud;
@@ -229,7 +86,12 @@ export function spawnImpact(
       colour: tone(gun, extra.tones[0] as 'main', 0),
       alpha: FLASH_ALPHA,
       depth,
-      to: { scale: gun.projectile === 'mega' ? MEGA_RING_GROWTH : FLASH_GROWTH },
+      to: {
+        scale:
+          gun.projectile === 'mega' || gun.projectile === 'macarons'
+            ? MEGA_RING_GROWTH
+            : FLASH_GROWTH,
+      },
       duration,
       ease: EASE.standardOut,
     });
