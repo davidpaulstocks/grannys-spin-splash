@@ -4,6 +4,7 @@
  */
 
 import type { VisitorDef, VisitorId } from './visitor.types';
+import { CASTLE_VISITOR_DEFS } from './visitor.castle.data';
 import { JUNGLE_VISITOR_DEFS } from './visitor.jungle.data';
 import { SHIP_VISITOR_DEFS } from './visitor.ship.data';
 
@@ -197,6 +198,7 @@ export const VISITOR_DEFS: Readonly<Record<VisitorId, VisitorDef>> = {
   },
   ...SHIP_VISITOR_DEFS,
   ...JUNGLE_VISITOR_DEFS,
+  ...CASTLE_VISITOR_DEFS,
   trophy: {
     id: 'trophy',
     kind: 'treat',
@@ -234,6 +236,15 @@ export const VENUE_CAST: Readonly<Record<string, readonly VisitorId[]>> = {
     'rubber_duck',
     'bananas',
     'golden_idol',
+  ],
+  castle: [
+    'royal_banner',
+    'knight_shield',
+    'baby_dragon',
+    'raven',
+    'rubber_duck',
+    'crown',
+    'golden_key',
   ],
 };
 

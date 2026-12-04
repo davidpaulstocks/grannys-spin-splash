@@ -69,6 +69,24 @@ describe('band layout', () => {
   });
 });
 
+describe('the Castle', () => {
+  const castle = WORLD_DEFS.find((w) => w.id === 'castle');
+
+  it('is the eighth world, opens at 150 stars and grows from five musicians to eighteen', () => {
+    expect(WORLD_DEFS.indexOf(castle as (typeof WORLD_DEFS)[number])).toBe(7);
+    expect(castle?.starsToOpen).toBe(150);
+    if (!castle) throw new Error('no castle');
+    expect(gigFor(castle, 0).band).toBe(5);
+    expect(gigFor(castle, GIGS_PER_VENUE - 1).band).toBe(18);
+  });
+
+  it('opens after the Jungle and before every star is won', () => {
+    const before = WORLD_DEFS.slice(0, 7);
+    expect(castle?.starsToOpen ?? 0).toBeGreaterThan(Math.max(...before.map((w) => w.starsToOpen)));
+    expect(castle?.starsToOpen ?? 0).toBeLessThan(before.length * GIGS_PER_VENUE * 3);
+  });
+});
+
 describe('the Jungle', () => {
   const jungle = WORLD_DEFS.find((w) => w.id === 'jungle');
 

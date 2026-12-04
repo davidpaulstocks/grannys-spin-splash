@@ -84,6 +84,18 @@
           [150, 195]
         ]
       }
+    },
+    "sheet-castle": {
+      "ids": ["royal_banner", "knight_shield", "baby_dragon", "raven", "crown", "golden_key"],
+      "dilate": 3,
+      "holes": {
+        "royal_banner": [
+          [153, 37],
+          [103, 37]
+        ],
+        "raven": [[125, 205]],
+        "golden_key": [[175, 70]]
+      }
     }
   }
 }

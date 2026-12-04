@@ -23,6 +23,7 @@ const BANDSTAND_WETNESS = 2 / 3;
 const BALLROOM_WETNESS = 1.2;
 const DECK_WETNESS = 0.3;
 const CLEARING_WETNESS = 0.45;
+const GREAT_HALL_WETNESS = 1.35;
 
 /** Opening low-pass cutoffs for the bands that are bright from the first second. */
 const GARAGE_TONE_MIN_HZ = 7000;
@@ -42,3 +43,5 @@ export const BALLROOM_ROOM: Room = roomLike(BALLROOM_WETNESS, BALLROOM_TONE_MIN_
 export const DECK_ROOM: Room = roomLike(DECK_WETNESS, DECK_TONE_MIN_HZ);
 /** Jungle: a clearing among the trees, which hand a little of the sound back; bright from the start. */
 export const CLEARING_ROOM: Room = roomLike(CLEARING_WETNESS, CLEARING_TONE_MIN_HZ);
+/** Castle: a stone great hall, which rings longer than the concert hall; it opens dark and brightens with the round. */
+export const GREAT_HALL_ROOM: Room = roomLike(GREAT_HALL_WETNESS);

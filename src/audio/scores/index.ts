@@ -2,6 +2,7 @@
 
 import { familyOf, type InstrumentFamily } from '../orchestra/families';
 import type { Score } from '../orchestra/score.types';
+import { CASTLE_SCORE } from './castle';
 import { DISCO_SCORE } from './disco';
 import { FUNFAIR_SCORE } from './funfair';
 import { GARDEN_SCORE } from './garden';
@@ -18,6 +19,7 @@ export const SCORES: readonly Score[] = [
   DISCO_SCORE,
   SHIP_SCORE,
   JUNGLE_SCORE,
+  CASTLE_SCORE,
 ];
 
 const BY_ID: ReadonlyMap<string, Score> = new Map(SCORES.map((score) => [score.id, score]));

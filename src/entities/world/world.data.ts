@@ -1,7 +1,7 @@
 /**
- * WORLD_DEFS — all 7 worlds: the prototype's five (CLAUDE.md §1, §4;
+ * WORLD_DEFS — all 8 worlds: the prototype's five (CLAUDE.md §1, §4;
  * re-planned into v1 scope 2026-09-11, see BACKLOG.md), the Pirate Ship
- * (2026-11-27) and the Jungle (2026-11-30), the first of the nineteen new
+ * (2026-11-27), the Jungle (2026-11-30) and the Castle (2026-12-04), the first two of the nineteen new
  * worlds of docs/NEXT_SESSION_BRIEF.md. Round length is 30 s per §4.
  *
  * Grid/types/movingTargets/goldenFrequent are extracted
@@ -110,6 +110,18 @@ export const WORLD_DEFS: readonly WorldDef[] = [
     // waterfall beside it, which the owner asked to keep in play ("even if there's a spinner on top of it").
     wallArea: { x: 360, y: 125, width: 720, height: 400 },
   },
+  {
+    id: 'castle',
+    name: 'Castle',
+    bg: 'world_castle_bg',
+    grid: { cols: 6, rows: 3 },
+    types: ['windmill', 'pinwheel', 'cog', 'fan', 'whirligig'],
+    time: ROUND_LENGTH_SECONDS,
+    starsToOpen: 150,
+    // Measured against the painting: the cream tapestry (about x 409 to 871, y 111 to 610) and out
+    // over the pillars either side of it, so an eighteen-piece band has room.
+    wallArea: { x: 280, y: 125, width: 720, height: 400 },
+  },
 ];
 
 export const DEFAULT_WORLD_ID = 'garden';
@@ -142,6 +154,8 @@ export const SPINNER_PALETTE_BY_WORLD: Readonly<Record<string, readonly string[]
   ship: ['#4DB3E5', '#F5F2E8', '#FFC93C', '#FF6BA8'],
   // Jungle: leaf green, flower pink and orange, sunlight.
   jungle: ['#7FD9A8', '#FF6BA8', '#FF8A3D', '#FFC93C'],
+  // Castle: royal pink and gold, window blue, stone.
+  castle: ['#FF6BA8', '#FFC93C', '#4DB3E5', '#6B6F8C'],
 };
 
 /**
@@ -227,6 +241,7 @@ export const WORLD_EASTER_EGG: Readonly<Record<string, WorldEasterEgg>> = {
   disco: { text: 'GROOVY!', textColour: '#4DB3E5', confetti: [0xff6ba8, 0x4db3e5, 0xffc93c] },
   ship: { text: 'AHOY!', textColour: '#4DB3E5', confetti: [0x4db3e5, 0xffc93c, 0xf5f2e8] },
   jungle: { text: 'ROAR!', textColour: '#7FD9A8', confetti: [0x7fd9a8, 0xff8a3d, 0xffc93c] },
+  castle: { text: 'HUZZAH!', textColour: '#FFC93C', confetti: [0xff6ba8, 0xffc93c, 0x4db3e5] },
 };
 
 /** How often a level-up triggers its world's easter egg — rare enough to stay a surprise. */

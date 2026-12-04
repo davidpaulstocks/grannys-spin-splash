@@ -24,6 +24,14 @@ import {
   drawTreasureChest,
 } from './pirateDrawings';
 import {
+  drawBabyDragon,
+  drawCrown,
+  drawGoldenKey,
+  drawKnightShield,
+  drawRaven,
+  drawRoyalBanner,
+} from './castleDrawings';
+import {
   drawBananas,
   drawGoldenIdol,
   drawJungleLeaf,
@@ -154,7 +162,7 @@ function drawSeagull(g: Gfx, leaving: boolean): void {
  * Redraws visitor `id` into `g` (cleared first) at its natural size, facing
  * right. The six visitors of the third art sheet borrow the nearest
  * drawing (they ship painted); the Pirate Ship's six have their own
- * stand-ins (pirateDrawings.ts), and the Jungle's six theirs (jungleDrawings.ts): both only a fallback, since both sheets are painted.
+ * stand-ins (pirateDrawings.ts), the Jungle's six theirs (jungleDrawings.ts) and the Castle's six theirs (castleDrawings.ts): all only a fallback, since every sheet is painted.
  */
 export function drawVisitor(g: Gfx, id: VisitorId, state: DrawState): void {
   g.clear();
@@ -213,5 +221,17 @@ export function drawVisitor(g: Gfx, id: VisitorId, state: DrawState): void {
       return drawBananas(g);
     case 'golden_idol':
       return drawGoldenIdol(g);
+    case 'royal_banner':
+      return drawRoyalBanner(g);
+    case 'knight_shield':
+      return drawKnightShield(g);
+    case 'baby_dragon':
+      return drawBabyDragon(g, state.leaving);
+    case 'raven':
+      return drawRaven(g, state.leaving);
+    case 'crown':
+      return drawCrown(g);
+    case 'golden_key':
+      return drawGoldenKey(g);
   }
 }

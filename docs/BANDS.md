@@ -47,6 +47,20 @@ palette is its own drums and mallets. Its frenzy line is the shared
 Checked by the unit tests (in key in every tier, eighteen seats, a root, a
 harmony and a tune first); **nobody has heard it**.
 
+### The Castle (built 2026-12-04, not heard)
+
+`src/audio/scores/castle.ts`: a **royal court band in D major at 100 BPM**,
+straight, eighteen seats, in four (the brief asked for three, which the bar
+notation cannot write). The tuba treads the roots, a harp rolls the chords
+and a trumpet plays a dotted fanfare round an eight-bar form (D, A, B minor,
+G, D, G, A, D). Line-up: **tuba, harp and trumpet first**, then kettle drums
+and bells, then French horn, snare, trombone, a lute (pizzicato strings),
+organ, violins, cello, flute, bass drum, oboe, bassoon, tambourine and
+cymbals. Written only for the orchestra's sprite, so it costs no download.
+Its room is a stone great hall (`GREAT_HALL_ROOM`: 1.35 times the hall's
+reverb) and its set pieces are the orchestra's. Finale and frenzy are the
+shared arrangements. Checked by the unit tests; **nobody has heard it**.
+
 ### Planned, not built
 
 More worlds are planned (`docs/NEXT_SESSION_BRIEF.md`: Castle, Beach and
