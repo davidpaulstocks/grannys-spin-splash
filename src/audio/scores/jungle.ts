@@ -18,7 +18,7 @@
 
 import type { Bars, Score } from '../orchestra/score.types';
 import { CLEARING_ROOM } from './rooms';
-import { held, line, struck, tuttiFrenzy } from './shared';
+import { held, line, struck } from './shared';
 
 /** The flute's bird call: scale degrees of A major, shaped to each bar's chord (A, D, A, E, F#m, D, E, A). */
 const FLUTE_CALL: Bars = [
@@ -169,7 +169,15 @@ export const JUNGLE_SCORE: Score = {
     line('timpani', 33, 0.5, ['r . . r . . r .']),
     line('conga', 0, 0.34, ['x x? x x? x x? x x?']),
   ],
-  frenzy: tuttiFrenzy(57, 69, 33),
+  // Carnival in the clearing: the marimba plays a montuno, the flute dances on top and every drum answers.
+  frenzy: [
+    line('marimba', 57, 0.5, ['a . c d . c a . c d . c a . d c']),
+    line('flute_stac', 81, 0.4, ["5 . 6 5 3 . 5 . 1' . 6 5 6 . 5 ."]),
+    line('conga', 0, 0.5, ['x x? x x x? x x x? x x x? x x? x x x']),
+    line('cowbell', 0, 0.4, ['x . x . x . x x']),
+    line('timpani', 33, 0.55, ['r . . r . . f r']),
+    line('bass_drum', 0, 0.8, ['x . . x . . x .']),
+  ],
 
   // A clearing among the trees; the ensemble's own drums and mallets play the lean-in, the fanfare, the closing chord and the chimes.
   room: CLEARING_ROOM,

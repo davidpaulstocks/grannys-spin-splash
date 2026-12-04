@@ -1,167 +1,186 @@
 /**
- * Mountains — an alpine band in D major at 118 BPM, a yodelling polka across
- * the pastures. The tuba goes oom, a clarinet goes pah, cowbells clonk on the
- * way, and the tune is an accordion (the orchestra's organ, bellowing) that
- * leaps up each bar's chord round an eight-bar form (D, G, D, A, D, G, A, D).
- * A long alpine horn calls from one peak to the next. A yodelling flute,
- * trumpet, zither, folk violin, clogs and the rest of the village fill the
- * valley. Eighteen musicians for the eighteen spinners of the Grand Concert.
+ * Mountains: an alpine dance in B flat major at 108 BPM with a triplet
+ * lilt, so every beat goes long-short and the whole band rocks from foot to
+ * foot. The tuba goes oom and the accordion goes pah-pah after it. The tune
+ * is a yodel: it works by flipping between a low note and a high one a
+ * sixth or an octave away, over and over, which is what a yodel is. An
+ * alphorn holds the home note and its fifth under the first bar of each
+ * half and plays the open-air call (one, three, five, eight) to finish, an
+ * echo answers from across the valley, and cowbells clonk whenever they
+ * feel like it.
  *
- * Written only for instruments already recorded (the orchestra's sprite), so
- * the band costs no download.
- *
- * Line-up: tuba, pah clarinet and accordion first (a root, a harmony and a
- * tune), then the cowbells and the alpine horn, so five already sound like a
- * mountain meadow.
+ * Written only for instruments already recorded, so the band costs no download.
+ * Line-up: tuba, accordion and the yodelling clarinet first (a root, a harmony and a tune).
  */
 
 import type { Bars, Score } from '../orchestra/score.types';
 import { MEADOW_ROOM } from './rooms';
-import { drivingFinale, held, line, struck, tuttiFrenzy } from './shared';
+import { held, line, struck } from './shared';
 
-/** The accordion's tune: scale degrees of D major, shaped to each bar's chord (D, G, D, A, D, G, A, D). */
-const ALPINE_TUNE: Bars = [
-  "1 - 3 5 1' - 5 3",
-  "4 - 6 1' 4' - 1' 6",
-  "1 - 3 5 1' - 3' 1'",
-  "5 - 7 - 2' - 7 5",
-  "1 - 3 5 1' - 5 3",
-  "6 - 4 6 1' - 4' -",
-  "7 - 5 - 2' - 7 -",
-  "1' - 5 - 3 - 1 -",
+/** The lilt: off-beat eighths land two-thirds of the way through the beat. */
+const LILT = 1 / 6;
+
+/** The yodel, in scale degrees of B flat major: low note, high note, low note, high note. */
+const YODEL: Bars = [
+  "1 5 3' 5 1' . 5 .",
+  "7, 5 2' 5 7 . 5 .",
+  "1 5 3' 5 5' . 3' .",
+  "4' . 1' . 6 . . .",
+  "3' 1' 5 1' 3' . 1' .",
+  "2' 7 5 7 2' . 4' .",
+  "4' 1' 6 1' 2' 7 5 7",
+  "1' . 5 . 1 . . .",
 ];
 
-/** The tune with only its landing notes: what the accordion plays while its spinner is still slow. */
-const ALPINE_LIGHT: Bars = ["1 1'", "4 4'", "1 3'", "5 2'", "1 1'", "6 4'", "7 2'", "1' 1"];
+/** The alphorn: long home notes, then the call up the open notes of the horn. */
+const ALPHORN: Bars = [
+  '1 - - - 5 - - -',
+  '.',
+  '.',
+  '.',
+  '1 - - - 5 - - -',
+  '.',
+  '.',
+  "1 - 3 5 1' - - -",
+];
 
 export const MOUNTAINS_SCORE: Score = {
   id: 'mountains',
-  bpm: 118,
-  tonic: 'D',
+  bpm: 108,
+  tonic: 'Bb',
   mode: 'major',
-  chords: ['D', 'G', 'D', 'A', 'D', 'G', 'A', 'D'],
-  swing: 0,
-  // Levelled against the other bands by the offline render (docs/BANDS.md).
-  trim: 1.12,
+  chords: ['Bb', 'F7', 'Bb', 'Eb', 'Bb', 'F7', 'Eb F7', 'Bb'],
+  swing: LILT,
 
   bed: [
-    line('organ', 50, 0.12, ['a+c - a+c -'], true),
-    line('tuba_stac', 38, 0.3, ['z . . .']),
-    line('sleighbells', 0, 0.12, ['. x? . x?']),
+    line('organ', 58, 0.1, ['. a+c . a+c']),
+    line('tuba_stac', 34, 0.28, ['z . . .']),
+    line('cowbell', 0, 0.08, ['. . . x?']),
   ],
 
   seats: [
-    // ── The opening trio and the oom-pah: a root, a harmony, a tune ──────
-    struck('tuba', 'Alpine Tuba', 'tuba_stac', 38, 1.1, ['z . . . z . . z'], {
-      light: ['z . . .'],
-      ornament: line('bassoon_stac', 38, 0.4, ['. . f . . . f .']),
-      sprayFloor: 38,
+    struck('tuba', 'Tuba', 'tuba_stac', 34, 1.1, ['z . . . f . . .', 'z . . . f . z t'], {
+      light: ['z . f .'],
+      sprayFloor: 46,
     }),
-    struck('clarinet', 'Pah Clarinet', 'clarinet_stac', 58, 0.65, ['. . b+c . . . b+c .'], {
+    struck('accordion', 'Accordion', 'organ', 58, 0.65, ['. a+b+c a+b+c . . a+b+c a+b+c .'], {
+      icon: 'organ',
+      light: ['. a+c . a+c'],
+    }),
+    struck('yodel', 'Yodelling Clarinet', 'clarinet_stac', 58, 0.85, YODEL, {
       icon: 'clarinet',
-      light: ['. . . . . . b+c .'],
+      light: [
+        "1 3' 1' 5",
+        "7, 2' 7 5",
+        "1 3' 5' 3'",
+        "4' 1' 6 .",
+        "3' 5 3' 1'",
+        "2' 5 2' 4'",
+        "4' 6 2' 5",
+        "1' 5 1 .",
+      ],
+      ornament: line('clarinet_stac', 70, 0.3, ['. . . . . . . c']),
     }),
-    held('accordion', 'Accordion', 'organ', 53, 0.9, ALPINE_TUNE, {
-      light: ALPINE_LIGHT,
-      ornament: line('flute_stac', 65, 0.3, ALPINE_TUNE),
+    struck('cowbells', 'Cowbells', 'cowbell', 0, 0.5, ['x . . . . x . .', '. . x . . . . x'], {
+      light: ['x . . .', '. x . .'],
     }),
-    struck('cowbells', 'Cowbells', 'cowbell', 0, 0.7, ['x . x . . . x .'], {
-      light: ['x . . .'],
-    }),
-    held('horn', 'Alpine Horn', 'horn_sus', 50, 0.7, ['r - - - - - - -', 'f - - - o - - -'], {
+    held('alphorn', 'Alphorn', 'horn_sus', 46, 0.65, ALPHORN, {
       icon: 'french_horn',
-      light: ['r -', 'f -'],
+      light: ['1 - 5 -', '.', '.', '.', '1 - 5 -', '.', '.', "1 3 1' -"],
     }),
-
-    // ── The village fills the valley ─────────────────────────────────────
-    struck(
-      'yodel',
-      'Yodelling Flute',
-      'flute_stac',
-      72,
-      0.5,
-      ['. . . . . a c b', '. . . . . c b a'],
-      {
-        icon: 'flute',
-        light: ['. . . . . a . .'],
-      },
-    ),
+    struck('zither', 'Zither', 'harp', 58, 0.5, ['a+c a+c a+c a+c b+c b+c b+c b+c'], {
+      icon: 'harp',
+      light: ['a+c . b+c .'],
+    }),
     struck(
       'trumpet',
-      'Cowherd Trumpet',
+      'Flugelhorn',
       'trumpet_stac',
-      60,
-      0.55,
-      ['r . . r f . . .', 'o . . f r . . .'],
+      58,
+      0.6,
+      ['.', '.', '.', ". . . . 6 . 1' .", '.', '.', '.', '. . . . 5 3 1 .'],
       {
         icon: 'trumpet',
-        light: ['r . . . . . . .'],
+        light: ['.', '.', '.', '. . 6 .', '.', '.', '.', '. . 5 1'],
       },
     ),
-    held('trombone', 'Slide Trombone', 'trombone_sus', 46, 0.5, ['z - - - f - - -'], {
-      icon: 'trombone',
-      light: ['z -'],
+    held('clarinet2', 'Second Clarinet', 'clarinet_sus', 58, 0.45, ['b - - - c - b -'], {
+      icon: 'clarinet',
+      light: ['b - c -'],
     }),
-    struck('zither', 'Zither', 'harp', 55, 0.5, ['r f o f r f o f'], {
-      icon: 'harp',
-      light: ['r . o .'],
+    struck('snare', 'Snare Drum', 'snare', 0, 0.65, ['x . . x x . . x'], {
+      light: ['x . x .'],
     }),
-    held('violin', 'Folk Violin', 'violin_sus', 62, 0.45, ['c - - - b - - -'], {
+    struck('clogs', 'Dancing Clogs', 'claves', 0, 0.5, ['. . x . x . . .', '. x . . x . x .'], {
+      icon: 'clappers',
+      light: ['. x . .', '. . x .'],
+    }),
+    struck('echo', 'Valley Echo', 'flute_stac', 70, 0.4, ['.', '. . c . a . . .', '.', '.'], {
+      icon: 'flute',
+      light: ['.', '. c . .', '.', '.'],
+    }),
+    struck('bassoon', 'Bassoon', 'bassoon_stac', 46, 0.55, ['. . z . . . f .'], {
+      light: ['. z . f'],
+    }),
+    struck('glock', 'Edelweiss Bells', 'glock', 70, 0.45, ['.', '. . . . c . d .'], {
+      light: ['.', '. . c .'],
+    }),
+    held('fiddle', 'Fiddle', 'violin_sus', 58, 0.45, ['c - b - c - - -'], {
       icon: 'violin',
-      light: ['c -'],
+      light: ['c - - -'],
     }),
-    struck('snare', 'Snare Drum', 'snare', 0, 0.6, ['. . x . . . x .'], {
-      light: ['. . x .'],
-    }),
-    struck('bassdrum', 'Oom Drum', 'bass_drum', 0, 0.8, ['x . . . x . . .'], {
-      light: ['x . . .'],
-    }),
-    struck('triangle', 'Chalet Triangle', 'triangle', 0, 0.4, ['. x . x . x . x'], {
+    struck('triangle', 'Triangle', 'triangle', 0, 0.4, ['. x . . . x . .'], {
       light: ['. x . .'],
     }),
-    struck('sleigh', 'Sleigh Bells', 'sleighbells', 0, 0.4, ['x? x? x? x?'], {
+    struck('goatbells', 'Goat Bells', 'sleighbells', 0, 0.35, ['. x? . . . x? . .'], {
       icon: 'tambourine',
+      light: ['. x? . .'],
+    }),
+    struck('cablecar', 'Cable-Car Marimba', 'marimba', 58, 0.45, ['a . . c . . a .'], {
+      icon: 'marimba',
+      light: ['a . . c'],
+    }),
+    struck('bassdrum', 'Bass Drum', 'bass_drum', 0, 0.95, ['x . . . . . . x?'], {
       light: ['x . . .'],
-    }),
-    struck('tambourine', 'Tambourine', 'tambourine', 0, 0.4, ['. x . x . x . x'], {
-      light: ['. x . x'],
-    }),
-    struck('bells', 'Church Bells', 'glock', 77, 0.5, ['d . . . . . c .', '. . . . d . . .'], {
-      light: ['d . . . . . . .'],
-    }),
-    struck('clogs', 'Wooden Clogs', 'claves', 0, 0.5, ['x . x x . x . .'], {
-      icon: 'clappers',
-      light: ['x . . .'],
-    }),
-    struck('bassoon', 'Bassoon', 'bassoon_stac', 38, 0.55, ['r . . r . . f .'], {
-      light: ['r . . .'],
     }),
   ],
 
   lineup: [
     'tuba',
-    'clarinet',
     'accordion',
-    'cowbells',
-    'horn',
     'yodel',
-    'trumpet',
-    'trombone',
+    'cowbells',
+    'alphorn',
     'zither',
-    'violin',
+    'trumpet',
+    'clarinet2',
     'snare',
-    'bassdrum',
-    'triangle',
-    'sleigh',
-    'tambourine',
-    'bells',
     'clogs',
+    'echo',
     'bassoon',
+    'glock',
+    'fiddle',
+    'triangle',
+    'goatbells',
+    'cablecar',
+    'bassdrum',
   ],
 
-  // The last third: spiccato fiddles, the oom drum and tambourine whirl the polka faster.
-  finale: drivingFinale(67, 38),
-  frenzy: tuttiFrenzy(60, 72, 38),
+  // The last third: the dance speeds up, the accordion shaking its bellows.
+  finale: [
+    line('organ', 58, 0.35, ['a+c a+c . a+c a+c . a+c .']),
+    line('tuba_stac', 34, 0.5, ['z . f . z f . f']),
+    line('cowbell', 0, 0.3, ['x . x x . x . x']),
+  ],
+  // The summit: everyone yodels at once and the alphorn holds the whole valley.
+  frenzy: [
+    line('clarinet_stac', 58, 0.45, ["r f t' f o f t' f"]),
+    line('horn_sus', 46, 0.45, ['r+f - - - o - - -'], true),
+    line('trumpet_stac', 58, 0.55, ['o . f . o . . .', "o . f . t' . . ."]),
+    line('snare', 0, 0.4, ['x x . x x . x x']),
+    line('bass_drum', 0, 0.8, ['x . . x? x . . x?']),
+    line('cowbell', 0, 0.35, ['x x . x . x x .']),
+  ],
 
   // A mountain meadow, wide open, with a clean echo off the peaks; the band's own bells, snare and horns play the set pieces.
   room: MEADOW_ROOM,

@@ -28,7 +28,7 @@ score plus a new set of recordings. No engine change.
 | Workshop    | Garage rock band      | A minor, 136 BPM, straight eighths, backbeat                                                                      | **Built**, 15 seats in line-up order: drums, bass, rhythm guitar, lead guitar, organ, tambourine, claps, cowbell, toms, cymbals, anvil, piano, sax, horns, clean guitar. The `kit` bank plus the jazz guitar run through the amp (`Part.drive`) for the rock guitars; `src/audio/scores/workshop.ts`                                                                                                                             |
 | Funfair     | Fairground brass band | F major, 120 BPM, oom-pah                                                                                         | **Built**, 16 seats: tuba, clarinets, fairground organ, snare, bass drum and cymbal, trumpet, glockenspiel, piccolo, trombone, xylophone, saxophone, French horn, bassoon, euphonium, solo clarinet, guitar. No strings; `src/audio/scores/funfair.ts`                                                                                                                                                                           |
 | Disco       | Funk/disco band       | D minor, 118 BPM, four on the floor                                                                               | **Built**, 21 seats (20 musicians plus the mirror ball): bass guitar, kick, hi-hats, rhythm guitar, disco strings, snare and claps, electric piano, congas, trumpet, clavinet, saxophone, trombone, cowbell, tambourine, violins, glockenspiel, harp, violas, flute, cellos, mirror ball; `src/audio/scores/disco.ts`                                                                                                            |
-| Pirate Ship | Sea-shanty band       | D minor, 104 BPM, a lilt (off-beat eighths a twelfth of a bar late), stomp on one and three, call-and-answer tune | **Built 2026-11-27**, 18 seats for the 18 spinners of its Grand Concert, **written only for instruments already recorded** (the orchestra sprite), so no new download. Line-up: double bass, squeezebox, fiddle, stomping drum, snare and tambourine, tin whistle, guitar, tuba, shaker, clarinet, ship's bell, cello, trombone, French horn, cannon drum, cymbal, harp, trumpet; `src/audio/scores/ship.ts`. Not heard by David |
+| Pirate Ship | Sea-shanty band       | D dorian, 104 BPM (recomposed 2026-12-04; was D minor), a lilt (off-beat eighths a twelfth of a bar late), stomp on one and three, call-and-answer tune | **Built 2026-11-27**, 18 seats for the 18 spinners of its Grand Concert, **written only for instruments already recorded** (the orchestra sprite), so no new download. Line-up: double bass, squeezebox, fiddle, stomping drum, snare and tambourine, tin whistle, guitar, tuba, shaker, clarinet, ship's bell, cello, trombone, French horn, cannon drum, cymbal, harp, trumpet; `src/audio/scores/ship.ts`. Not heard by David |
 
 ### The Jungle (built 2026-11-30, not heard)
 
@@ -42,56 +42,72 @@ bass drum, tambourine, clarinet and cymbal. Written only for instruments
 already recorded (the orchestra's sprite, the kitchen's vibraphone, the kit's
 congas and toms), so it costs no download. Its room is a clearing
 (`CLEARING_ROOM`: 0.45 of the hall's reverb, bright from the start) and its
-palette is its own drums and mallets. Its frenzy line is the shared
-`tuttiFrenzy`; its finale is its own (marimba runs, the big drum, congas).
+palette is its own drums and mallets. Its finale is its own (marimba runs,
+the big drum, congas) and, since 2026-12-04, so is its Splash Frenzy (a
+marimba montuno, the flute dancing over it, congas and cowbell).
 Checked by the unit tests (in key in every tier, eighteen seats, a root, a
 harmony and a tune first); **nobody has heard it**.
 
-### The Castle (built 2026-12-04, not heard)
+### The Castle (built 2026-12-04, recomposed the same day, not heard)
 
 `src/audio/scores/castle.ts`: a **royal court band in D major at 100 BPM**,
 straight, eighteen seats, in four (the brief asked for three, which the bar
-notation cannot write). The tuba treads the roots, a harp rolls the chords
-and a trumpet plays a dotted fanfare round an eight-bar form (D, A, B minor,
-G, D, G, A, D). Line-up: **tuba, harp and trumpet first**, then kettle drums
-and bells, then French horn, snare, trombone, a lute (pizzicato strings),
-organ, violins, cello, flute, bass drum, oboe, bassoon, tambourine and
-cymbals. Written only for the orchestra's sprite, so it costs no download.
-Its room is a stone great hall (`GREAT_HALL_ROOM`: 1.35 times the hall's
-reverb) and its set pieces are the orchestra's. Finale and frenzy are the
-shared arrangements. Checked by the unit tests; **nobody has heard it**.
+notation cannot write). It is built the way court music was: over a **ground
+bass**, a bass line that steps down the scale and never changes (D, A over C
+sharp, B minor, F sharp minor over A, G, D over F sharp, E minor, A), while
+the tune above it is a **trumpet voluntary** in dotted rhythm, a violin
+descant climbs over the second half and a flute echoes the trumpet's last
+notes. Line-up: **tuba, harp and trumpet first**, then kettle drums and
+bells, then the rest of the court. Written only for the orchestra's sprite,
+so it costs no download. Its room is a stone great hall (`GREAT_HALL_ROOM`:
+1.35 times the hall's reverb). Its finale and Splash Frenzy are its own.
+Checked by the unit tests; **nobody has heard it**.
 
-### The seventeen bands of worlds nine to twenty-five (written 2026-12-04, not heard)
+### Recomposed 2026-12-04: every band its own piece (not heard)
 
-One score each in `src/audio/scores/<id>.ts`, written by a helper on a cheaper model to a brief and checked by the unit tests (in key in every tier, eighteen seats, a root, a harmony and a tune first, the first three musicians not all from one section, no two bands sharing key and tempo). All are written for instruments already recorded, so none costs a download; each has its own room in `rooms.ts`.
+The owner asked how distinct the music was per world, and for it to sound "like a composer did it. Big variety. Delightful." The honest answer, measured first: **not distinct enough.** Of the twenty-five bands, twenty-one closed on the identical Splash Frenzy (`tuttiFrenzy`), most shared the identical finale (`drivingFinale`), and the seventeen helper-written bands shared between five and seventeen of their eighteen parts note for note with another band (Toy Shop 17, Castle 16, Stadium, Cricket, Speedboat and Train 15). They differed in key, tempo and instrument names, and little else.
 
-| World | Key, tempo | Opens with |
-| --- | --- | --- |
-| Beach | B flat major, 92, a lilt | bass, off-beat guitar, vibraphone, congas, shaker |
-| Wild West | E major, 144 | bass, honky-tonk piano, fiddle, clip-clop block, guitar |
-| Haunted House | C minor, 88 | bass, organ, xylophone "bones", bassoon, pizzicato |
-| Toy Shop | C major, 108 | bass, toy piano, music box, drum, clarinet |
-| Under the Sea | A flat major, 84, swung | cello, harp, vibraphone, horn, clarinet |
-| Dinosaur Valley | E minor, 90 | tuba, cello, trombone, bass drum, bassoon |
-| Space Station | F sharp minor, 124 | bass, electric piano, vibraphone, kick, hats |
-| Football Stadium | G minor, 120 | tuba, stadium organ, trumpet, stomp drum, claps |
-| Antarctica | B major, 88 | bassoon, vibraphone, piccolo, timpani, glockenspiel |
-| Desert | B minor, 96 | bass, harp, flute, hand drums, finger cymbals |
-| Speedboat | C sharp minor, 148 | bass, organ, guitar, kick, snare |
-| Office | D flat major, 104, swung | bass, vibraphone, clarinet, brushes, clicks |
-| Cricket Pitch | E flat major, 120 | tuba, clarinet, cornet, snare, bell |
-| Bowling Alley | A major, 138, swung | bass, piano, sax, claps, snare |
-| In the Car | F minor, 108 | bass, electric piano, clavinet, kick, horns |
-| On the Train | G major, 126, swung | bass, guitar, clarinet, brushes, whistle |
-| Mountains | D major, 118 | tuba, clarinet, accordion, cowbells, horn |
+So twenty bands were recomposed by hand (the Pirate Ship, the Castle and worlds nine to twenty-five; the Jungle got its own Splash Frenzy). **The first five (Garden, Workshop, Kitchen, Funfair, Disco) were left exactly as they were**, because the owner has heard and approved them. What was applied, band by band:
 
-Stand-ins where nothing is recorded: the wood block is the claves, the washboard the shaker, the accordion the organ, the toy piano the piano played high; **the Space Station is not a synth band** (the brief asked for new synthesised voices; it is electric piano, clavinet and vibraphone). The train cannot speed up (one tempo a score).
+- **A mode that carries the place**, not just major or minor. The engine learned six more scales (`theory.ts`: dorian, mixolydian, lydian, phrygian, harmonic minor and hijaz) and four more chords (sixths, minor sixths, suspended seconds, diminished). Lydian's raised fourth floats (Under the Sea, Space Station); phrygian's flattened second is heavy and ancient (Dinosaur Valley); hijaz's flattened second under a major third is the sound of the caravan (Desert); mixolydian's flattened seventh is the terrace chant and the open road (Football Stadium, On the Train); dorian is the folk minor of shanties and funk (Pirate Ship, In the Car).
+- **A groove that belongs to the style**: a reggae one-drop, ragtime's left hand against a syncopated right, a bossa nova rim pattern, the maqsum hand-drum rhythm, a surf beat, a boogie-woogie bass, a train beat on brushed snare, sixteenth-note slap funk, a stomp-stomp-clap, an alpine oom-pah-pah lilt.
+- **A tune a child could sing back**: eight bars written as a question and an answer (bars one to four ask, five to eight answer and come home), built from one small motif that repeats and varies, with a second instrument that answers in the gaps instead of playing over the tune.
+- **A harmony that moves**: every band has its own eight-bar chord progression (a ground bass in the Castle, a ii-V turnaround in the Office, a twelve-bar-blues outline in the Bowling Alley, drones and one borrowed chord in the modal worlds).
+- **Its own ending**: each of the twenty has its own finale lines and its own Splash Frenzy, written in its style.
 
-### Offline renders of all twenty-five bands (2026-12-04)
+| World | Key, tempo | Style | Opens with |
+| --- | --- | --- | --- |
+| Pirate Ship | D dorian, 104, a lilt | sea shanty, call and answer | bass, squeezebox, fiddle |
+| Castle | D major, 100 | court music over a ground bass | tuba, harp, trumpet |
+| Beach | B flat major, 84 | one-drop reggae | bass, off-beat guitar, vibraphone |
+| Wild West | E major, 144 | ragtime | bass, honky-tonk piano, fiddle |
+| Haunted House | C harmonic minor, 92 | a creepy tiptoe, xylophone bones and finger snaps | bass, organ, bones |
+| Toy Shop | E flat major, 126 | music-box march | bass, toy piano, music box |
+| Under the Sea | F lydian, 76, swung | slow and floating | cello, harp, vibraphone |
+| Dinosaur Valley | E phrygian, 86 | heavy low brass | tuba, cellos, trombone |
+| Space Station | A lydian, 124 | bright, pulsing arpeggios | bass, arpeggio, vibraphone |
+| Football Stadium | C mixolydian, 126 | terrace chant, stomp-stomp-clap | tuba, stadium organ, trumpet |
+| Antarctica | B major, 80 | still and glassy, suspended chords | bassoon, vibraphone, piccolo |
+| Desert | G hijaz, 100 | caravan dance on the maqsum rhythm | bass, oud, ney |
+| Speedboat | B minor, 152 | surf rock, a twanging guitar | bass, organ, guitar |
+| Office | F sharp major, 104 | bossa nova | bass, guitar, vibraphone |
+| Cricket Pitch | A flat major, 112 | village brass band, euphonium countermelody | tuba, clarinet, cornet |
+| Bowling Alley | G major, 140, shuffled | fifties rock and roll, boogie bass | bass, piano, sax |
+| In the Car | G dorian, 104 | road-trip funk, slap bass | bass, electric piano, trumpet |
+| On the Train | D mixolydian, 128 | train beat, boom-chicka guitar, a two-note whistle | bass, guitar, clarinet |
+| Mountains | B flat major, 108, a lilt | alpine yodel with an alphorn | tuba, accordion, yodelling clarinet |
 
-`window.__renderBands()` (`src/dev/renderBand.ts`, dev build only) plays each band's eight-bar form into an offline context through the game's own signal path, with every seated musician at full speed, and reads the loudest sample, the average level (RMS) and the share of samples at the ceiling. It reproduced the figures recorded before (Garden: opening four 0.144, whole band 0.189; Workshop whole band 0.168).
+Across all twenty-five there are now eight modes, twenty distinct home keys and tempos from 76 to 152 BPM. `tests/unit/bandVariety.test.ts` keeps it that way: every band outside the Garden and Funfair has a Splash Frenzy no other band plays, every band from the Pirate Ship on has its own finale, every band has its own chord progression, and no two bands share more than three pitched parts note for note.
 
-**Nothing clips in any band.** Whole-band RMS before levelling ran from 0.123 (Toy Shop) to 0.199 (Under the Sea) against the first eight bands' 0.152 to 0.189, so `Score.trim` was added (a volume trim on every note a band plays) and set on eight bands: Toy Shop 1.35, Dinosaur Valley 1.28, Football Stadium and Cricket Pitch 1.15, Mountains 1.12, In the Car 1.1, Under the Sea and Space Station 0.9. After it **every whole band reads 0.15 to 0.19** (Toy Shop 0.154, Dinosaur Valley 0.163, Stadium 0.155, Cricket 0.161, Mountains 0.167, Car 0.165, Sea 0.188, Space 0.187), peaks 0.80 to 0.96. Opening fours run from 0.09 (Disco, as before) to 0.19 (Space Station). This measures loudness only: **nobody has heard any band from the Pirate Ship on.**
+All twenty are still written for instruments already recorded, so none costs a download. Stand-ins where nothing is recorded: the wood block is the claves, the washboard the shaker, the accordion and squeezebox the organ, the oud and banjo the harp, the ney the flute, the toy piano the piano played high, the yodel a clarinet; **the Space Station is not a synth band** (it is electric piano, clavinet and vibraphone). The train cannot speed up (one tempo a score), and the Castle is in four, not three.
+
+**To hear them: the `?listen` test link** (`ListenScene.ts`, `scenes/listen/`): one button per world; a tap plays that band through the real orchestra as a good gig would build it (the first three musicians, half the band, everyone, the last push, Splash Frenzy, the closing chord), in 25 to 65 seconds. It is a test link and must be removed with `?venue=&gig=` and `?jam=` before submission.
+
+### Offline renders of all twenty-five bands (2026-12-04, after the recomposition)
+
+`window.__renderBands()` (`src/dev/renderBand.ts`, dev build only) plays each band's eight-bar form into an offline context through the game's own signal path, with every seated musician at full speed, and reads the loudest sample, the average level (RMS) and the share of samples at the ceiling.
+
+**Nothing clips in any band.** `Score.trim` (a volume trim on every note a band plays) was reset for the new arrangements: Cricket Pitch 1.4, Football Stadium 1.3, Dinosaur Valley and Haunted House 1.15, Antarctica and In the Car 1.1, Speedboat 0.95; the earlier trims went with the old arrangements. After it **every whole band reads 0.147 to 0.192 RMS** against the Garden's 0.189 (quietest Cricket Pitch 0.147, Kitchen 0.149, Stadium 0.151; loudest Under the Sea 0.192, Speedboat 0.191), whole-band peaks 0.78 to 0.93, Splash Frenzy peaks up to 0.98. Opening fours run from 0.09 (Disco, as before) to 0.20 (Under the Sea). This measures loudness only. It says nothing about whether the music is any good: **nobody has heard any band from the Pirate Ship on, and Claude cannot hear at all.**
 
 ### Planned, not built
 

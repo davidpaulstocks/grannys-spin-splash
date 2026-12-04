@@ -59,6 +59,15 @@ export function jamLink(search: string): { worldId: string } | null {
   return venue ? { worldId: venue.id } : null;
 }
 
+/**
+ * The listening link: `?listen` opens the page where each world's band can
+ * be heard on its own (ListenScene). A test link like the two above, to be
+ * removed with them before submission.
+ */
+export function listenLink(search: string): boolean {
+  return new URLSearchParams(search).has('listen');
+}
+
 /** The world whose art is loaded at start-up: the one a test link names, else the one the player was last in. */
 function firstWorldId(): string {
   const search = window.location.search;
@@ -122,6 +131,10 @@ export class BootScene extends Phaser.Scene {
     // how many visitors reach their first input, and a menu before play costs
     // some of them. Everyone else lands on Home.
     const save = saveManager.load();
+    if (listenLink(window.location.search)) {
+      this.scene.start('ListenScene');
+      return;
+    }
     const jam = jamLink(window.location.search);
     if (jam) {
       this.scene.start('JamScene', {

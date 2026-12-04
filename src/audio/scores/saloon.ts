@@ -1,146 +1,149 @@
 /**
- * Wild West — a saloon hoedown in E major at 144 BPM, brisk and stomping. A
- * honky-tonk piano plays the boom-chick, an upright bass walks under it, a
- * wood block clip-clops like a horse at a trot, and the tune is a fiddle reel
- * that skips up each bar's chord round an eight-bar form (E, A, E, B7, E, A,
- * B7, E). A strummed guitar, a banjo, tambourine and spurs, a whistle and the
- * rest of the bar fill the room. Eighteen musicians for the eighteen spinners
- * of the Grand Concert.
+ * Wild West: a ragtime hoedown in E major at 144 BPM. The left hand goes
+ * boom-chick (bass on one and three, guitar on two and four), the piano's
+ * right hand plays the ragtime trick of landing just before the beat, the
+ * fiddle saws a shuffle-bow (long, short-short), the banjo rolls and a wood
+ * block gallops clip-clop underneath. The harmony goes round the circle
+ * (E, C sharp minor, F sharp minor, B7), which is what makes a rag sound
+ * like it is tumbling forward.
  *
- * Written only for instruments already recorded (the orchestra's sprite and
- * the jazz combo), so the band costs no download.
- *
- * Line-up: bass, honky-tonk piano and fiddle first (a root, a harmony and a
- * tune), then the clip-clop block and the guitar, so five already sound like
- * a saloon.
+ * Written for instruments already recorded, so the band costs no download.
+ * Line-up: bass, honky-tonk piano and fiddle first (a root, a tune and its shadow).
  */
 
 import type { Bars, Score } from '../orchestra/score.types';
 import { SALOON_ROOM } from './rooms';
-import { drivingFinale, held, line, struck, tuttiFrenzy } from './shared';
+import { held, line, struck } from './shared';
 
-/** The fiddle's reel: scale degrees of E major, shaped to each bar's chord (E, A, E, B7, E, A, B7, E). */
-const REEL: Bars = [
-  "3 5 1' 5 3 5 1' -",
-  "1' 6 4 6 1' 6 4 -",
-  "3 5 1' 5 3 1 3 -",
-  "5 7 2' 4' 2' 7 5 -",
-  "3 5 1' 5 3 5 1' -",
-  "1' 6 4 6 1' 3' 1' -",
-  "2' 7 5 7 2' 7 5 -",
-  "1' - 5 3 1 - . .",
+/** The piano rag, in scale degrees of E major: sixteenths that lean ahead of the beat. */
+const RAG: Bars = [
+  "3 . 5 1' . 5 3 . 5 . 1' 3' . 1' 5 .",
+  "6 . 1' 3' . 1' 6 . 5 . 6 1' . 6 5 .",
+  "2 . 4 6 . 4 2 . 4 . 6 1' . 6 4 .",
+  "5 . 7 2' . 4' 2' . 7 . 5 . 2 . . .",
+  "3 . 5 1' . 5 3 . 5 . 1' 3' . 5' 3' .",
+  "4' . 1' 6 . 1' 4' . 3' . 1' 6 . 4 6 .",
+  "2' . 6 4 . 6 2' . 7 . 5 2 . 5 7 .",
+  "1' . . . 5 . 3 . 1 . . . . . . .",
 ];
-
-/** The reel with only its landing notes: what the fiddle plays while its spinner is still slow. */
-const REEL_LIGHT: Bars = ["3 1'", "1' 4", '3 1', "5 2'", "3 1'", "1' 4", "2' 5", "1' 1"];
 
 export const SALOON_SCORE: Score = {
   id: 'saloon',
   bpm: 144,
   tonic: 'E',
   mode: 'major',
-  chords: ['E', 'A', 'E', 'B7', 'E', 'A', 'B7', 'E'],
+  chords: ['E', 'C#m', 'F#m', 'B7', 'E', 'A', 'F#m B7', 'E'],
   swing: 0,
 
   bed: [
-    line('piano', 52, 0.14, ['a+c . . .']),
-    line('bass_pizz', 28, 0.3, ['z . . .']),
-    line('claves', 0, 0.12, ['. x? . x?']),
+    line('jazz_bass', 40, 0.3, ['r . . .']),
+    line('jazz_guitar', 52, 0.12, ['. a+c . a+c']),
+    line('claves', 0, 0.12, ['x . x x']),
   ],
 
   seats: [
-    // ── The opening trio and the trot: a root, a harmony, a tune ─────────
-    struck('bass', 'Upright Bass', 'bass_pizz', 28, 1.0, ['z . f . z . f .'], {
-      light: ['z . . .'],
-      ornament: line('cello_pizz', 40, 0.4, ['. . o . . . o .']),
-      sprayFloor: 40,
+    struck(
+      'bass',
+      'Upright Bass',
+      'jazz_bass',
+      40,
+      0.9,
+      ['r . f, . r . f, .', 'r . f, . r t f, .'],
+      {
+        light: ['r . f, .'],
+        sprayFloor: 52,
+      },
+    ),
+    struck('piano', 'Honky-Tonk Piano', 'piano', 64, 0.85, RAG, {
+      light: ['3 5', "6 1'", '2 4', '5 7', '3 5', "4' 1'", "2' 7", "1' 1"],
+      ornament: line('piano', 76, 0.3, ['. . . . . . d .']),
     }),
-    struck('piano', 'Honky-Tonk Piano', 'piano', 40, 0.7, ['z . a+c . z . a+c .'], {
-      light: ['z . . . z . . .'],
-      ornament: line('piano', 64, 0.3, ['. c . . . c . .']),
+    struck('fiddle', 'Fiddle', 'violin_spic', 64, 0.7, ['a . a a c . c c d . d d c . c c'], {
+      light: ['a . c .'],
     }),
-    held('fiddle', 'Fiddle', 'violin_sus', 62, 0.85, REEL, {
-      light: REEL_LIGHT,
-      ornament: line('violin_pizz', 55, 0.4, ['a . c . b . c .']),
-    }),
-    struck('block', 'Clip-Clop Block', 'claves', 0, 0.8, ['x . x . x . x x'], {
+    struck('block', 'Clip-Clop Block', 'claves', 0, 0.6, ['x . x x x . x x x . x x x . x x'], {
       icon: 'clappers',
-      light: ['x . x .'],
+      light: ['x . x x'],
     }),
-    struck('guitar', 'Strummed Guitar', 'jazz_guitar', 52, 0.55, ['z . a+c . f . a+c .'], {
+    struck('guitar', 'Guitar', 'jazz_guitar', 52, 0.6, ['. . a+b+c . . . a+b+c .'], {
       icon: 'acoustic_guitar',
-      light: ['z . . . f . . .'],
+      light: ['. a+c . a+c'],
     }),
-
-    // ── The rest of the bar ──────────────────────────────────────────────
-    struck('tambourine', 'Tambourine', 'tambourine', 0, 0.5, ['. x . x . x . x'], {
+    struck('banjo', 'Banjo', 'harp', 52, 0.55, ['a b d a b d a b a b d a b d a b'], {
+      icon: 'acoustic_guitar',
+      light: ['a b d a'],
+    }),
+    struck(
+      'washboard',
+      'Washboard',
+      'shaker',
+      0,
+      0.5,
+      ['x x? x! x? x x? x! x? x x? x! x? x x? x! x?'],
+      {
+        icon: 'pots',
+        light: ['x . x! .'],
+      },
+    ),
+    struck('snare', 'Snare Drum', 'snare', 0, 0.7, ['. . x . . . x x'], {
       light: ['. x . x'],
     }),
-    struck('banjo', 'Banjo', 'jazz_guitar', 60, 0.5, ['r f o f r f o f'], {
-      icon: 'acoustic_guitar',
-      light: ['r . o . r . o .'],
+    struck('jug', 'Jug', 'tuba_stac', 40, 0.9, ['z . . . . . z .', 'z . . . f . . .'], {
+      icon: 'tuba',
+      light: ['z . . .'],
     }),
-    struck('snare', 'Snare Drum', 'snare', 0, 0.7, ['. . x . . . x .'], {
-      light: ['. . x .'],
+    struck('tambourine', 'Tambourine', 'tambourine', 0, 0.45, ['. . x . . x x .'], {
+      light: ['. x . x'],
     }),
-    held(
-      'whistle',
-      'Lonesome Whistle',
-      'flute_sus',
-      72,
+    struck('tackpiano', 'Tack Piano', 'piano', 76, 0.4, ['d . . d . . d . d . . d . . d .'], {
+      light: ['d . . .'],
+    }),
+    struck(
+      'clarinet',
+      'Clarinet',
+      'clarinet_stac',
+      64,
       0.5,
-      ['. . . . . . . .', 'c - - - b - - -'],
+      ['. c . d . c . a', '. a . c . d . c'],
       {
-        icon: 'flute',
-        light: ['. .', 'c -'],
+        light: ['. c . a'],
       },
     ),
-    held('trombone', 'Slide Trombone', 'trombone_sus', 46, 0.5, ['z - - - f - - -'], {
-      light: ['z -'],
+    held('harmonica', 'Harmonica', 'oboe_sus', 64, 0.45, ['c - - - d - c -', 'b - - - - - . .'], {
+      icon: 'clarinet',
+      light: ['c - - -', 'b - . .'],
     }),
-    struck('washboard', 'Washboard', 'shaker', 0, 0.45, ['x x? x x? x x? x x?'], {
-      icon: 'pots',
+    held('trombone', 'Trombone', 'trombone_sus', 40, 0.5, ['r - - - - - f -', 'r - - - . . . .'], {
+      light: ['r -'],
+    }),
+    struck('bassdrum', 'Bass Drum', 'bass_drum', 0, 1, ['x . . . x . . x'], {
       light: ['x . x .'],
     }),
-    struck('bassdrum', 'Kick Drum', 'bass_drum', 0, 0.9, ['x . x . x . x .'], {
-      light: ['x . . .'],
-    }),
-    held(
-      'clarinet',
-      'Harmony Reed',
-      'clarinet_sus',
-      55,
+    struck(
+      'whistle',
+      'Whistle',
+      'flute_stac',
+      76,
       0.5,
-      ['. . . . t - f -', '. . t - f - o -'],
+      ['.', '.', '.', ". . . . 5 7 2' .", '.', '.', '.', ". . 1' 3' 5' . . ."],
       {
-        icon: 'clarinet',
-        light: ['. . . . t - - -'],
+        icon: 'flute',
+        light: ['.', '.', '.', '. . 5 .'],
       },
     ),
-    struck('spurs', 'Jingling Spurs', 'sleighbells', 0, 0.4, ['x? x? x? x?'], {
+    struck('spurs', 'Jingling Spurs', 'sleighbells', 0, 0.35, ['. . . . x . . .'], {
       icon: 'tambourine',
-      light: ['x . . .'],
-    }),
-    struck('cowbell', 'Cowbell', 'cowbell', 0, 0.45, ['. . . . x . . .'], {
-      light: ['. . . . x . . .'],
-    }),
-    held('secondfiddle', 'Second Fiddle', 'violin_sus', 55, 0.45, ['b - - - c - - -'], {
-      icon: 'violin',
-      light: ['b -'],
-    }),
-    struck('chimes', 'Piano Plink', 'glock', 77, 0.4, ['. . . . d . c .', '. . . . . . . .'], {
-      icon: 'piano',
-      light: ['. . . . d . . .'],
+      light: ['. . x .'],
     }),
     struck(
       'cymbal',
       'Cymbal',
       'cymbal_crash',
       0,
-      0.5,
-      ['x . . .', '. . . .', '. . . .', '. . . .'],
+      0.45,
+      ['x . . . . . . .', '.', '.', '. . . . . . . x'],
       {
-        light: ['x . . .', '. . . .', '. . . .', '. . . .'],
+        light: ['x . . .', '.', '.', '.'],
       },
     ),
   ],
@@ -151,24 +154,35 @@ export const SALOON_SCORE: Score = {
     'fiddle',
     'block',
     'guitar',
-    'tambourine',
     'banjo',
-    'snare',
-    'whistle',
-    'trombone',
     'washboard',
-    'bassdrum',
+    'snare',
+    'jug',
+    'tambourine',
+    'tackpiano',
     'clarinet',
+    'harmonica',
+    'trombone',
+    'bassdrum',
+    'whistle',
     'spurs',
-    'cowbell',
-    'secondfiddle',
-    'chimes',
     'cymbal',
   ],
 
-  // The last third: spiccato fiddles, kettle and tambourine drive the dance on.
-  finale: drivingFinale(67, 40),
-  frenzy: tuttiFrenzy(60, 72, 40),
+  // The last third: the fiddle doubles its bow and the horses break into a gallop.
+  finale: [
+    line('violin_spic', 64, 0.4, ['a c d c a c d c a c d c a c d c']),
+    line('claves', 0, 0.35, ['x x x . x x x . x x x . x x x x']),
+    line('bass_drum', 0, 0.45, ['x x . x x x . x']),
+  ],
+  // The whole saloon: piano runs, a bugle charge and everyone stamping on the boards.
+  frenzy: [
+    line('piano', 64, 0.45, ["1 2 3 4 5 6 7 1' 2' 3' 4' 5' 4' 3' 2' 1'"]),
+    line('trumpet_stac', 64, 0.55, ['r . t . f . o .', 'o . f . o o o .']),
+    line('snare', 0, 0.4, ['x x x! x x x x! x x x x! x x x! x x!']),
+    line('bass_drum', 0, 0.8, ['x . x . x . x .']),
+    line('tambourine', 0, 0.35, ['x x x x x x x x']),
+  ],
 
   // A wooden barroom, dry and close, bright from the start; the saloon's own snare, bells and bass drum play the set pieces.
   room: SALOON_ROOM,

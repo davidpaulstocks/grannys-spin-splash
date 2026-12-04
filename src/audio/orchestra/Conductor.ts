@@ -14,11 +14,12 @@ import { BARS_PER_FORM, type InstrumentId, type Line, type Part, type Score } fr
 import {
   bassTone,
   chord,
+  type Chord,
   pitchClass,
   scaleDegree,
   stackedTone,
+  tonicChord,
   windowTone,
-  type Chord,
 } from './theory';
 
 /** A spinner's charge (0–1) at which its musician plays the full part, and then adds the ornament. */
@@ -299,7 +300,7 @@ export class Conductor {
     },
   ): void {
     const harmony = options.tonic
-      ? chord(this.score.tonic + (this.score.mode === 'minor' ? 'm' : ''))
+      ? tonicChord(this.score.tonic, this.score.mode)
       : this.chordAt(step);
     const midi =
       options.tone === undefined ? 0 : stackedTone(harmony, options.tone, options.floor ?? 60);

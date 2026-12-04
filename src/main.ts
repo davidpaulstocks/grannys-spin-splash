@@ -26,6 +26,7 @@ import { GameScene } from './scenes/GameScene';
 import { HomeScene } from './scenes/HomeScene';
 import { HUDScene } from './scenes/HUDScene';
 import { JamScene } from './scenes/JamScene';
+import { ListenScene } from './scenes/ListenScene';
 import { PauseScene } from './scenes/PauseScene';
 import { ShopScene } from './scenes/ShopScene';
 import { TourScene } from './scenes/TourScene';
@@ -98,6 +99,7 @@ async function boot(): Promise<void> {
       ShopScene,
       GameScene,
       JamScene,
+      ListenScene,
       HUDScene,
       ResultsScene,
       PauseScene,
@@ -119,7 +121,7 @@ async function boot(): Promise<void> {
   // The view's width follows the window's shape (a phone turned, a browser resized): the canvas is
   // resized, every camera re-centred, edge-pinned things re-place themselves (utils/view.ts), and
   // the menu screens, which lay themselves out once, are drawn again.
-  const RELAID_SCENES = ['HomeScene', 'TourScene', 'ShopScene'];
+  const RELAID_SCENES = ['HomeScene', 'TourScene', 'ShopScene', 'ListenScene'];
   /** A gig cannot be re-laid while it runs: when the screen is turned it starts again from the count-in. */
   const RESTARTED_ON_TURN = ['GameScene', 'JamScene'];
   window.addEventListener('resize', () => {

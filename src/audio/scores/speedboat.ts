@@ -1,150 +1,177 @@
 /**
- * Speedboat — a surf-rock band in C-sharp minor at 148 BPM, fast and spraying.
- * A bass pumps eighth notes, an organ stabs the chords, the drums drive
- * (kick on one, snare on two and four, hats on every eighth), and the tune is
- * a twangy guitar that picks the same note over and over and then leaps, the
- * way surf guitars do, round an eight-bar form (C-sharp minor, A, E, B,
- * C-sharp minor, A, B, home). A rhythm guitar, saxophone, trumpet and the rest
- * of the crew hang on. Eighteen musicians for the eighteen spinners of the
- * Grand Concert.
+ * Speedboat: surf rock in B minor at 152 BPM, the fastest band in the game.
+ * The guitar plays the tune the surf way: every note picked twice as fast as
+ * it needs to be (tremolo picking), through a little amplifier grit. The
+ * drums play the surf beat (snare on two, the and of two, and four), the
+ * bass hammers eighth notes, an organ stabs between the beats and the
+ * tom-toms roll across the end of every fourth bar.
  *
- * Made only from instruments already recorded (the jazz combo, the rhythm
- * section and the orchestra), so the band costs no download. The guitars play
- * clean: a surf guitar twangs, it does not roar.
- *
- * Line-up: bass, organ and surf guitar first (a root, a harmony and a tune),
- * then the kick and the snare, so five already sound like a wave breaking.
+ * Written for instruments already recorded, so the band costs no download.
+ * Line-up: bass, organ and surf guitar first (a root, a harmony and a tune).
  */
 
 import type { Bars, Score } from '../orchestra/score.types';
 import { OPEN_WATER_ROOM } from './rooms';
-import { held, line, struck, tuttiFrenzy } from './shared';
+import { held, line, struck } from './shared';
 
-/** The surf guitar's tune: scale degrees of C-sharp minor, shaped to each bar's chord (C#m, A, E, B, C#m, A, B, C#m). */
+/** How hard the guitars are pushed through the amp: twang, not roar. */
+const TWANG = 0.3;
+
+/** The surf guitar's tune, in scale degrees of B minor, every note picked twice. */
 const SURF_TUNE: Bars = [
-  '1 1 1 3 5 5 3 1',
-  "6 6 6 1' 3' 3' 1' 6",
-  '3 3 3 5 7 7 5 3',
-  "7 7 7 2' 4' 4' 2' 7",
-  '1 1 1 3 5 5 3 1',
-  "6 6 6 1' 3' 3' 1' 6",
-  "7 7 2' 2' 4' 4' 2' 7",
-  "1' . 5 . 3 . 1 .",
-];
-
-/** The tune with only its landing notes: what the guitar plays while its spinner is still slow. */
-const SURF_LIGHT: Bars = [
-  '1 . . . 5 . . .',
-  "6 . . . 3' . . .",
-  '3 . . . 7 . . .',
-  "7 . . . 4' . . .",
-  '1 . . . 5 . . .',
-  "6 . . . 3' . . .",
-  "7 . . . 4' . . .",
-  "1' . . . 1 . . .",
+  '1 1 1 1 3 3 5 5 4 4 3 3 1 1 . .',
+  '7, 7, 7, 7, 2 2 4 4 3 3 2 2 7, 7, . .',
+  '6, 6, 6, 6, 1 1 3 3 2 2 1 1 6, 6, . .',
+  '7, 7, 2 2 4 4 7 7 7 . . . . . . .',
+  "5 5 5 5 1' 1' 7 7 5 5 3 3 5 5 . .",
+  "3' 3' 2' 2' 1' 1' 7 7 5 5 3 3 5 5 . .",
+  "6 6 1' 1' 3' 3' 1' 1' 7 7 2' 2' 4' 4' 2' 2'",
+  "1' 1' 1' 1' 1' . . . 1 . . . . . . .",
 ];
 
 export const SPEEDBOAT_SCORE: Score = {
   id: 'speedboat',
-  bpm: 148,
-  tonic: 'C#',
+  bpm: 152,
+  tonic: 'B',
   mode: 'minor',
-  chords: ['C#m', 'A', 'E', 'B', 'C#m', 'A', 'B', 'C#m'],
+  chords: ['Bm', 'A', 'G', 'A', 'Bm', 'D', 'G A', 'Bm'],
   swing: 0,
+  // Levelled against the Garden's band by offline render (docs/BANDS.md).
+  trim: 0.95,
 
   bed: [
-    line('ebass', 28, 0.3, ['r . . . r . . .']),
-    line('hat_closed', 0, 0.14, ['. x . x']),
-    line('organ', 48, 0.1, ['a+c - a+c -'], true),
+    line('ebass', 35, 0.28, ['r . r .']),
+    line('organ', 59, 0.1, ['. a+c . .'], true),
+    line('hat_closed', 0, 0.12, ['x x x x']),
   ],
 
   seats: [
-    // ── The opening trio and the drive: a root, a harmony, a tune ────────
-    struck('bass', 'Surf Bass', 'ebass', 28, 1.05, ['r r o r r r o r', 'r r o r r o r f'], {
-      icon: 'bass_guitar',
-      light: ['r . . . r . . .'],
-      ornament: line('ebass_stac', 40, 0.4, ['. . . r . . . r']),
-      sprayFloor: 40,
+    struck('bass', 'Bass Guitar', 'ebass', 35, 0.9, ['r r f f o o f f'], {
+      light: ['r . f .'],
+      sprayFloor: 47,
     }),
-    held('organ', 'Surf Organ', 'organ', 48, 0.6, ['a+c - a+c - a+c - a+c -'], {
-      light: ['a+c - . .'],
+    struck('organ', 'Surf Organ', 'organ', 59, 0.55, ['. . a+b+c . . a+b+c . a+b+c'], {
+      light: ['. a+c . a+c'],
     }),
-    struck('guitar', 'Surf Guitar', 'jazz_guitar', 52, 0.85, SURF_TUNE, {
+    struck('guitar', 'Surf Guitar', 'jazz_guitar', 59, 0.85, SURF_TUNE, {
       icon: 'electric_guitar',
-      light: SURF_LIGHT,
-      ornament: line('jazz_guitar', 64, 0.3, ['. . . . c . . .']),
+      drive: TWANG,
+      light: [
+        '1 . 3 5 4 . 1 .',
+        '7, . 2 4 3 . 7, .',
+        '6, . 1 3 2 . 6, .',
+        '7, . 4 . 7 . . .',
+        "5 . 1' . 5 . 5 .",
+        "3' . 1' . 5 . 5 .",
+        "6 . 3' . 7 . 4' .",
+        "1' . . . 1 . . .",
+      ],
+      ornament: line('jazz_guitar', 71, 0.3, ['. . . . . . . a'], false, TWANG),
     }),
-    struck('kick', 'Driving Kick', 'kick', 0, 1.0, ['x . . . x . x .'], {
-      light: ['x . . .'],
-    }),
-    struck('snare', 'Snare', 'snare_kit', 0, 0.85, ['. . x . . . x .'], {
-      icon: 'snare_drum',
-      light: ['. . x .'],
-      with: [line('hat_closed', 0, 0.3, ['x x x x x x x x'])],
-    }),
-
-    // ── The crew hangs on ────────────────────────────────────────────────
-    struck('rhythm', 'Rhythm Guitar', 'jazz_guitar', 50, 0.5, ['a+c a+c a+c a+c a+c a+c a+c a+c'], {
-      icon: 'electric_guitar',
-      light: ['a+c . . .'],
-    }),
-    struck('hats', 'Hi-Hats', 'hat_closed', 0, 0.4, ['x x x x x x x x'], {
+    struck('kick', 'Kick Drum', 'kick', 0, 1.05, ['x . . . x x . .'], {
+      icon: 'bass_drum',
       light: ['x . x .'],
-      ornament: line('hat_open', 0, 0.3, ['. . . . . . . x']),
     }),
-    struck('tambourine', 'Tambourine', 'tambourine', 0, 0.4, ['. x . x . x . x'], {
+    struck('snare', 'Surf Snare', 'snare_kit', 0, 0.9, ['. . x x . . x .'], {
+      icon: 'snare_drum',
       light: ['. x . x'],
     }),
-    struck('toms', 'Wave Toms', 'tom_lo', 0, 0.6, ['. . . . . . x x', '. . . . x . x x'], {
-      icon: 'tom_toms',
-      light: ['. . . . . . . x'],
-      with: [line('tom_hi', 0, 0.45, ['. . . x . . . .'])],
+    struck('hats', 'Hi-Hats', 'hat_closed', 0, 0.45, ['x x x x x x x x'], {
+      light: ['x . x .'],
     }),
     struck(
-      'crash',
-      'Wipeout Crash',
-      'crash',
-      0,
-      0.5,
-      ['x . . .', '. . . .', '. . . .', '. . . .'],
+      'rhythm',
+      'Rhythm Guitar',
+      'jazz_guitar',
+      47,
+      0.55,
+      ['r+f r+f r+f r+f r+f r+f r+f r+f'],
       {
-        icon: 'cymbal',
-        light: ['x . . .', '. . . .', '. . . .', '. . . .'],
+        icon: 'electric_guitar',
+        drive: TWANG,
+        light: ['r+f . r+f .'],
       },
     ),
-    held('sax', 'Surf Sax', 'tenor_sus', 48, 0.55, ['b - - - c - - -'], {
-      light: ['b -'],
+    struck(
+      'sax',
+      'Honking Sax',
+      'tenor_stac',
+      47,
+      0.6,
+      ['.', '.', '.', '. . . . . r r t', '.', '.', '.', '. . . . r . r .'],
+      {
+        icon: 'saxophone',
+        light: ['.', '.', '.', '. . . r'],
+      },
+    ),
+    struck(
+      'toms',
+      'Rolling Toms',
+      'tom_lo',
+      0,
+      0.7,
+      ['.', '.', '.', 'x! x x x x! x x x x! x x x x! x x x'],
+      {
+        icon: 'tom_toms',
+        light: ['.', '.', '.', 'x x x x'],
+      },
+    ),
+    struck('tambourine', 'Tambourine', 'tambourine', 0, 0.45, ['x! x x x! x x x! x'], {
+      light: ['x . x .'],
+    }),
+    struck('bongos', 'Bongos', 'conga', 0, 0.55, ['x . x x . x x x'], {
+      icon: 'congas',
+      light: ['x . . x'],
     }),
     struck(
       'trumpet',
-      'Beach Trumpet',
+      'Trumpet',
       'trumpet_stac',
-      60,
+      59,
       0.55,
-      ['r . . r f . . .', 'o . . f r . . .'],
+      ['.', '.', '.', '.', '.', '.', 'a . . . c . . .', 'c . . . . . . .'],
       {
-        light: ['r . . . . . . .'],
+        light: ['.', '.', '.', '.', '.', '.', 'a . c .', 'c . . .'],
       },
     ),
-    struck('keys', 'Surf Keys', 'epiano', 48, 0.45, ['. a+c . a+c . a+c . a+c'], {
-      light: ['. . . a+c . . . a+c'],
+    struck('vibes', 'Vibraphone', 'vibes', 59, 0.45, ['a+c . . . . . . .'], {
+      light: ['a+c . . .'],
     }),
-    struck('vibes', 'Splash Vibes', 'vibes', 60, 0.45, ['r . f . o . f .'], {
-      icon: 'vibraphone',
-      light: ['r . . . f . . .'],
+    struck('sparkle', 'Sea Sparkle', 'glock', 71, 0.4, ['. . . . . . . . c . . . . . . .', '.'], {
+      icon: 'glockenspiel',
+      light: ['. . c .', '.'],
     }),
-    struck('cowbell', 'Cowbell', 'cowbell', 0, 0.45, ['. . x . . . x .'], {
-      light: ['. . x .'],
+    struck(
+      'motor',
+      'Outboard Motor',
+      'bassoon_stac',
+      35,
+      0.5,
+      ['r r . r r . r r . r r . r r . .'],
+      {
+        icon: 'bassoon',
+        light: ['r . r .'],
+      },
+    ),
+    struck('gull', 'Seagull Flute', 'flute_stac', 71, 0.45, ['.', '. . . . . . d c', '.', '.'], {
+      icon: 'flute',
+      light: ['.', '. . . d', '.', '.'],
     }),
-    struck('claps', 'Hand Claps', 'clap', 0, 0.4, ['. . x . . . x .'], {
-      light: ['. . . .'],
-    }),
-    struck('shaker', 'Spray Shaker', 'shaker', 0, 0.4, ['x x? x x? x x? x x?'], {
-      light: ['x . x .'],
-    }),
-    struck('rim', 'Rimshot', 'rimshot', 0, 0.4, ['. . . x . . . .'], {
-      icon: 'snare_drum',
-      light: ['. . . x'],
+    held(
+      'boathorn',
+      'Boat Horn',
+      'horn_sus',
+      47,
+      0.45,
+      ['.', '.', '.', '.', '.', '.', '.', 'r+f - - - - - - -'],
+      {
+        icon: 'french_horn',
+        light: ['.', '.', '.', '.', '.', '.', '.', 'r - - -'],
+      },
+    ),
+    struck('crash', 'Splash Cymbal', 'crash', 0, 0.45, ['x . . . . . . .', '.', '.', '.'], {
+      icon: 'cymbal',
+      light: ['x . . .', '.', '.', '.'],
     }),
   ],
 
@@ -154,28 +181,36 @@ export const SPEEDBOAT_SCORE: Score = {
     'guitar',
     'kick',
     'snare',
-    'rhythm',
     'hats',
-    'tambourine',
-    'toms',
-    'crash',
+    'rhythm',
     'sax',
+    'toms',
+    'tambourine',
+    'bongos',
     'trumpet',
-    'keys',
     'vibes',
-    'cowbell',
-    'claps',
-    'shaker',
-    'rim',
+    'sparkle',
+    'motor',
+    'gull',
+    'boathorn',
+    'crash',
   ],
 
-  // The last third: the bass and hats pour on eighth notes and the guitar runs the chord.
+  // The last third: full throttle.
   finale: [
-    line('ebass', 30, 0.5, ['r r r r r r r r']),
-    line('hat_closed', 0, 0.35, ['x x x x x x x x']),
-    line('jazz_guitar', 60, 0.35, ['a c b c a c b c']),
+    line('jazz_guitar', 59, 0.4, ['a a c c d d c c a a c c d d c c'], false, TWANG),
+    line('kick', 0, 0.45, ['x . x x . x x .']),
+    line('hat_open', 0, 0.25, ['x . x . x . x .']),
   ],
-  frenzy: tuttiFrenzy(60, 72, 36),
+  // Wipe-out: the toms roll without stopping and the guitar slides down the whole scale.
+  frenzy: [
+    line('tom_lo', 0, 0.5, ['x! x x x x! x x x x! x x x x! x x x']),
+    line('jazz_guitar', 59, 0.45, ["1' 7 6 5 4 3 2 1 1' 7 6 5 4 3 2 1"], false, TWANG),
+    line('trumpet_stac', 59, 0.5, ['o . . o . . o .']),
+    line('snare_kit', 0, 0.4, ['. . x x . . x x']),
+    line('kick', 0, 0.8, ['x . . x x . . x']),
+    line('crash', 0, 0.3, ['x . . . x . . .']),
+  ],
 
   // Open water, wind and spray: very dry and bright from the first second; the band's own kit and keys play the set pieces.
   room: OPEN_WATER_ROOM,

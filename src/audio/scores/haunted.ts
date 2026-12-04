@@ -1,183 +1,203 @@
 /**
- * Haunted House — a friendly spooky band in C minor at 88 BPM, all tiptoe and
- * creak, never scary. A pizzicato double bass picks its way along the roots,
- * a haunted organ breathes the chords, and the tune is a xylophone of bones
- * that creeps up each bar's chord and rattles back down, round an eight-bar
- * form (C minor, A-flat, F minor, C minor, G minor, home). A bassoon waddles,
- * pizzicato violins pick, and a ghostly harp, flute, thunder drum and dinner
- * bell fill the old mansion. Eighteen musicians for the eighteen spinners of
- * the Grand Concert.
+ * Haunted House: a tiptoe in C harmonic minor at 92 BPM. Harmonic minor is
+ * the stage-spooky scale: its raised seventh (B natural) pulls up to the home
+ * note like a creaking door, and gives the band a proper G7 to resolve from.
+ * The tune is a skeleton's dance on the xylophone: five quick bones, then a
+ * gap, and in the gap two finger snaps. The bass tiptoes, the bassoon creeps
+ * up the scale's crooked step, pizzicato strings patter on the off-beats and
+ * a flute glides over the top like something behind the curtains. Friendly
+ * spooky: every phrase resolves.
  *
- * Written only for instruments already recorded (the orchestra's sprite and
- * the jazz combo), so the band costs no download.
- *
- * Line-up: bass, organ and bone xylophone first (a root, a harmony and a
- * tune), then the bassoon and the pizzicato violins, so five already sound
- * like a haunted house.
+ * Written only for instruments already recorded, so the band costs no download.
+ * Line-up: bass, organ and the xylophone "bones" first (a root, a harmony and a tune).
  */
 
 import type { Bars, Score } from '../orchestra/score.types';
 import { MANSION_ROOM } from './rooms';
-import { drivingFinale, held, line, struck, tuttiFrenzy } from './shared';
+import { held, line, struck } from './shared';
 
-/** The bone xylophone's tune: scale degrees of C minor, shaped to each bar's chord (Cm, Cm, Ab, Ab, Fm, Cm, Gm, Cm). */
-const BONES_TUNE: Bars = [
-  '1 . 3 . 5 . 3 1',
-  '5 . . . 3 . 1 .',
-  "6 . 1' . 3' . 1' .",
-  "6 . 3' . 1' . 6 .",
-  "4 . 6 . 1' . 6 .",
-  "5 . 3 . 5 . 1' .",
-  "5 . 7 . 2' . 7 .",
-  "1' . 5 . 3 . 1 .",
+/** The skeleton dance, in scale degrees of C harmonic minor (C D Eb F G Ab B). */
+const BONES: Bars = [
+  "1 3 5 1' 7 . . .",
+  "7 2' 4' 2' 7 . . .",
+  "1' 5 3 5 6 . 5 .",
+  "4 . 6 . 1' . . .",
+  "3' . 1' 6 . 1' 3' .",
+  "4' 3' 2' 1' 6 . 4 .",
+  "5 . 7 . 2' . 4' .",
+  "3' . 2' 7 1' . . .",
 ];
 
-/** The tune with only its landing notes: what the xylophone plays while its spinner is still slow. */
-const BONES_LIGHT: Bars = [
-  '1 . . . 5 . . .',
-  '5 . . . 1 . . .',
-  "6 . . . 3' . . .",
-  '6 . . . 6 . . .',
-  "4 . . . 1' . . .",
-  "5 . . . 1' . . .",
-  "5 . . . 2' . . .",
-  "1' . . . 1 . . .",
+/** The ghost: a flute line that slides over the top, landing on each chord's own note. */
+const GHOST: Bars = [
+  '5 - - - 6 - 5 -',
+  '7 - - - - - . .',
+  "3' - - - 2' - 1' -",
+  '6 - - - - - . .',
+  "3' - - - 1' - 3' -",
+  "4' - - - - - . .",
+  "2' - - - 4' - 2' -",
+  "1' - - - - - . .",
 ];
 
 export const HAUNTED_SCORE: Score = {
   id: 'haunted',
-  bpm: 88,
+  bpm: 92,
   tonic: 'C',
-  mode: 'minor',
-  chords: ['Cm', 'Cm', 'Ab', 'Ab', 'Fm', 'Cm', 'Gm', 'Cm'],
+  mode: 'harmonic',
+  chords: ['Cm', 'G7', 'Cm', 'Fm', 'Ab', 'Fm', 'G7', 'Cm'],
   swing: 0,
+  // Levelled against the Garden's band by offline render (docs/BANDS.md).
+  trim: 1.15,
 
   bed: [
-    line('organ', 48, 0.12, ['a+c - a+c -'], true),
-    line('bass_pizz', 31, 0.3, ['. . z .']),
-    line('triangle', 0, 0.1, ['. . . x?']),
+    line('organ', 48, 0.1, ['a+c - - -'], true),
+    line('bass_pizz', 36, 0.28, ['z . . .']),
+    line('claves', 0, 0.1, ['x . x? .']),
   ],
 
   seats: [
-    // ── The opening trio and the creep: a root, a harmony, a tune ────────
-    struck('bass', 'Creaky Bass', 'bass_pizz', 31, 1.0, ['. . z . . . f .', '. . z . . . z f'], {
-      light: ['. . z .'],
-      ornament: line('cello_pizz', 43, 0.4, ['. . . . . . o .']),
-      sprayFloor: 43,
+    struck('bass', 'Tiptoe Bass', 'bass_pizz', 36, 0.9, ['z . . . . . f .', 'z . . . . z . .'], {
+      light: ['z . . .'],
+      sprayFloor: 48,
     }),
-    held('organ', 'Haunted Organ', 'organ', 48, 0.7, ['a+b+c - - - - - - -'], {
+    held('organ', 'Creaky Organ', 'organ', 48, 0.6, ['a+c - - - - - - -', 'a+b+c - - - . . . .'], {
       light: ['a+c -'],
-      ornament: line('organ', 72, 0.25, ['. . . . c - - -']),
     }),
-    struck('bones', 'Bone Xylophone', 'xylo', 72, 0.8, BONES_TUNE, {
+    struck('bones', 'Xylophone Bones', 'xylo', 72, 0.8, BONES, {
       icon: 'marimba',
-      light: BONES_LIGHT,
-      ornament: line('xylo', 84, 0.3, ['. . . . . . c .']),
+      light: [
+        '1 5 7 .',
+        "7 4' 7 .",
+        "1' 3 6 .",
+        "4 6 1' .",
+        "3' 6 3' .",
+        "4' 2' 6 .",
+        "5 7 2' .",
+        "3' 2' 1' .",
+      ],
+      ornament: line('glock', 84, 0.3, ['. . . . . . c .']),
     }),
     struck(
-      'bassoon',
-      'Waddling Bassoon',
-      'bassoon_stac',
-      43,
-      0.75,
-      ['r . . . f . . .', 'r . . . . . f .'],
+      'snaps',
+      'Finger Snaps',
+      'clap',
+      0,
+      0.7,
+      ['. . . . . x x .', '. . . . . x x .', '.', '. . . . . x x .'],
       {
-        light: ['r . . .'],
+        light: ['. . . x', '. . . x', '.', '. . . x'],
       },
     ),
-    struck('pizz', 'Tiptoe Violins', 'violin_pizz', 55, 0.6, ['. a . c . b . c'], {
-      icon: 'violin',
-      light: ['. a . .'],
+    struck('bassoon', 'Creeping Bassoon', 'bassoon_stac', 48, 0.7, ['5, . 6, . 7, . 1 .', '.'], {
+      light: ['5, . 7, .', '.'],
     }),
-
-    // ── The rest of the mansion ──────────────────────────────────────────
-    held('cello', 'Cello', 'cello_sus', 43, 0.55, ['z - - - f - - -'], {
-      light: ['z -'],
+    struck(
+      'pizz',
+      'Tiptoe Strings',
+      'violin_pizz',
+      60,
+      0.6,
+      ['. a . c . b . .', '. c . a . . . .'],
+      {
+        icon: 'violin',
+        light: ['. a . b', '. c . .'],
+      },
+    ),
+    held('ghost', 'Ghostly Flute', 'flute_sus', 72, 0.5, GHOST, {
+      light: ['5 -', '7 -', "3' -", '6 -', "3' -", "4' -", "2' -", "1' -"],
     }),
-    struck('harp', 'Ghostly Harp', 'harp', 55, 0.5, ["r f o t' f' t' o f"], {
-      light: ["r o t' o"],
+    struck('clock', 'Grandfather Clock', 'claves', 0, 0.5, ['x . . . x? . . .'], {
+      icon: 'clappers',
+      light: ['x . x? .'],
     }),
-    held('flute', 'Wailing Flute', 'flute_sus', 72, 0.45, ['. . . . . . . .', 'c - - - b - - -'], {
-      icon: 'flute',
-      light: ['. .', 'c -'],
+    struck('celesta', 'Music Box', 'glock', 84, 0.45, ['.', '. . . . . . . . a c b c a . . .'], {
+      light: ['.', '. . a c'],
     }),
-    struck('thunder', 'Thunder Drum', 'timpani', 36, 0.8, ['r . . . . . . .', '. . . . . . r .'], {
+    struck('heartbeat', 'Heartbeat Drum', 'timpani', 36, 0.8, ['r . . r? . . . .'], {
       icon: 'bass_drum',
       light: ['r . . .'],
     }),
-    struck('bell', 'Dinner Bell', 'triangle', 0, 0.45, ['. . x . . . . .', '. . . . . . x? .'], {
-      light: ['. . x .'],
+    held('cello', 'Cello', 'cello_sus', 36, 0.55, ['r - - - - - f -'], {
+      light: ['r -'],
     }),
-    struck('bonesclick', 'Rattling Bones', 'claves', 0, 0.5, ['x . x? . x . . x?'], {
-      icon: 'clappers',
-      light: ['x . . .'],
+    held('clarinet', 'Clarinet', 'clarinet_sus', 48, 0.5, ['. . . . c - b -', 'a - - - . . . .'], {
+      light: ['. . c -', 'a - . .'],
     }),
-    held(
-      'clarinet',
-      'Moaning Clarinet',
-      'clarinet_sus',
-      55,
-      0.45,
-      ['. . . . t - f -', '. . t - f - o -'],
-      {
-        icon: 'clarinet',
-        light: ['. . . . t - - -'],
-      },
-    ),
-    struck('clock', 'Grandfather Clock', 'cowbell', 0, 0.4, ['x . . . x . . .'], {
-      light: ['x . . .'],
-    }),
-    held('horn', 'Distant Horn', 'horn_sus', 50, 0.45, ['b - - - c - - -'], {
-      light: ['b -'],
-    }),
-    struck('chains', 'Rattling Chains', 'sleighbells', 0, 0.4, ['x? . x? . x? . x? .'], {
-      icon: 'tambourine',
-      light: ['x . . .'],
-    }),
-    struck('brush', 'Ghostly Brush', 'brush_snare', 0, 0.45, ['. . x? . . . x? .'], {
-      icon: 'snare_drum',
-      light: ['. . x? .'],
-    }),
-    struck('chimes', 'Wind Chimes', 'glock', 77, 0.4, ['d . . . . . c .', '. . . . . . . .'], {
-      light: ['d . . . . . . .'],
+    held('door', 'Creaking Door', 'viola_sus', 48, 0.4, ['z - - - - - - -', '.', '.', '.'], {
+      icon: 'cello',
+      light: ['z - - -', '.', '.', '.'],
     }),
     struck(
-      'cymbal',
-      'Cymbal',
-      'cymbal_crash',
-      0,
+      'harp',
+      'Harp',
+      'harp',
+      48,
       0.45,
-      ['x . . .', '. . . .', '. . . .', '. . . .'],
+      ['.', '.', '.', "1 2 3 4 5 6 7 1' 2' 3' 4' 5' 6' 7' . ."],
       {
-        light: ['x . . .', '. . . .', '. . . .', '. . . .'],
+        light: ['.', '.', '.', "1 3 5 1'"],
       },
     ),
+    held('horn', 'French Horn', 'horn_sus', 48, 0.45, ['.', 'b - - - - - - -'], {
+      light: ['.', 'b -'],
+    }),
+    struck(
+      'trombone',
+      'Trombone',
+      'trombone_stac',
+      48,
+      0.5,
+      ['. . . . . . r .', '. . . . r . . .'],
+      {
+        light: ['. . . r', '. . r .'],
+      },
+    ),
+    struck('bell', 'Midnight Bell', 'triangle', 0, 0.45, ['x . . . . . . .', '.', '.', '.'], {
+      icon: 'glockenspiel',
+      light: ['x . . .', '.', '.', '.'],
+    }),
+    struck('rattle', 'Rattling Chains', 'tambourine', 0, 0.4, ['. . . . . . x? x?'], {
+      light: ['. . . x?'],
+    }),
   ],
 
   lineup: [
     'bass',
     'organ',
     'bones',
+    'snaps',
     'bassoon',
     'pizz',
-    'cello',
-    'harp',
-    'flute',
-    'thunder',
-    'bell',
-    'bonesclick',
-    'clarinet',
+    'ghost',
     'clock',
+    'celesta',
+    'heartbeat',
+    'cello',
+    'clarinet',
+    'door',
+    'harp',
     'horn',
-    'chains',
-    'brush',
-    'chimes',
-    'cymbal',
+    'trombone',
+    'bell',
+    'rattle',
   ],
 
-  // The last third: spiccato strings, thunder and tambourine drive the chase.
-  finale: drivingFinale(67, 36),
-  frenzy: tuttiFrenzy(60, 72, 36),
+  // The last third: the strings scurry and the clock ticks twice as fast.
+  finale: [
+    line('violin_pizz', 60, 0.4, ['a c d c b c d c a c d c b d c a']),
+    line('timpani', 36, 0.5, ['r . r . r . r r']),
+    line('claves', 0, 0.3, ['x x x x x x x x']),
+  ],
+  // The monster mash: the organ stabs, the bones run and the whole house jumps.
+  frenzy: [
+    line('organ', 48, 0.4, ['a+b+c . a+b+c . a+b+c a+b+c . a+b+c']),
+    line('xylo', 72, 0.4, ["1' 7 1' 2' 3' 2' 1' 7 6 5 6 7 1' 2' 3' 5'"]),
+    line('trumpet_stac', 60, 0.5, ['r . . r . . r t']),
+    line('snare', 0, 0.4, ['x . x x x . x x']),
+    line('bass_drum', 0, 0.8, ['x . . x . . x .']),
+    line('timpani', 36, 0.55, ['r . f, . r . f, r']),
+  ],
 
   // A big empty mansion, which echoes a long way; the house's own thunder, bells and organ play the set pieces.
   room: MANSION_ROOM,

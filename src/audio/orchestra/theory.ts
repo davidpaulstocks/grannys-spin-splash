@@ -7,8 +7,33 @@
  * with C = 0.
  */
 
-export type ChordQuality = 'maj' | 'min' | 'sus4' | 'maj7' | 'min7' | 'dom7';
-export type Mode = 'major' | 'minor';
+export type ChordQuality =
+  | 'maj'
+  | 'min'
+  | 'dim'
+  | 'sus2'
+  | 'sus4'
+  | 'maj6'
+  | 'min6'
+  | 'maj7'
+  | 'min7'
+  | 'dom7';
+/**
+ * The scale a band plays in. Major and (natural) minor, and the modes that give a world its
+ * colour: dorian (minor with a bright sixth: shanties, funk), mixolydian (major with a flat
+ * seventh: chants, trains, folk), lydian (major with a raised fourth: dreamy, weightless),
+ * phrygian (minor with a flat second: heavy, ancient), harmonic (minor with a leading note:
+ * spooky, theatrical) and hijaz (phrygian with a major third: the desert).
+ */
+export type Mode =
+  | 'major'
+  | 'minor'
+  | 'dorian'
+  | 'mixolydian'
+  | 'lydian'
+  | 'phrygian'
+  | 'harmonic'
+  | 'hijaz';
 
 export interface Chord {
   /** Pitch class of the root, 0–11. */
@@ -23,7 +48,11 @@ const SEMITONES_PER_OCTAVE = 12;
 const QUALITY_INTERVALS: Readonly<Record<ChordQuality, readonly number[]>> = {
   maj: [0, 4, 7],
   min: [0, 3, 7],
+  dim: [0, 3, 6],
+  sus2: [0, 2, 7],
   sus4: [0, 5, 7],
+  maj6: [0, 4, 7, 9],
+  min6: [0, 3, 7, 9],
   maj7: [0, 4, 7, 11],
   min7: [0, 3, 7, 10],
   dom7: [0, 4, 7, 10],
@@ -33,6 +62,14 @@ const SCALE_INTERVALS: Readonly<Record<Mode, readonly number[]>> = {
   major: [0, 2, 4, 5, 7, 9, 11],
   /** Natural minor. */
   minor: [0, 2, 3, 5, 7, 8, 10],
+  dorian: [0, 2, 3, 5, 7, 9, 10],
+  mixolydian: [0, 2, 4, 5, 7, 9, 10],
+  lydian: [0, 2, 4, 6, 7, 9, 11],
+  phrygian: [0, 1, 3, 5, 7, 8, 10],
+  /** Harmonic minor: the natural minor with its seventh raised. */
+  harmonic: [0, 2, 3, 5, 7, 8, 11],
+  /** Phrygian dominant: the fifth mode of the harmonic minor. */
+  hijaz: [0, 1, 4, 5, 7, 8, 10],
 };
 
 const NOTE_NAMES: Readonly<Record<string, number>> = {
@@ -48,7 +85,11 @@ const NOTE_NAMES: Readonly<Record<string, number>> = {
 const QUALITY_SUFFIXES: Readonly<Record<string, ChordQuality>> = {
   '': 'maj',
   m: 'min',
+  dim: 'dim',
+  sus2: 'sus2',
   sus4: 'sus4',
+  '6': 'maj6',
+  m6: 'min6',
   maj7: 'maj7',
   m7: 'min7',
   '7': 'dom7',
@@ -128,6 +169,12 @@ export function scaleDegree(tonic: number, mode: Mode, degree: number, floor: nu
 }
 
 /** True when `midi` belongs to the key's scale — used by tests to prove no part leaves the key. */
+/** The chord on a key's home note: minor in the modes with a minor third (minor, dorian, phrygian, harmonic), major in the rest. */
+export function tonicChord(tonic: string, mode: Mode): Chord {
+  const MINOR_THIRD = 3;
+  return chord(tonic + (SCALE_INTERVALS[mode][2] === MINOR_THIRD ? 'm' : ''));
+}
+
 export function isInScale(midi: number, tonic: number, mode: Mode): boolean {
   const relative =
     (((midi - tonic) % SEMITONES_PER_OCTAVE) + SEMITONES_PER_OCTAVE) % SEMITONES_PER_OCTAVE;

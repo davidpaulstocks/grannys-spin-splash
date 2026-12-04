@@ -1,0 +1,174 @@
+/**
+ * The listening page, a test link (`?listen`), not part of the game's own
+ * screens: one button per world, and a tap plays that world's band through
+ * the real orchestra the way a good gig would build it (the first three
+ * musicians, half the band, everyone, the last push, Splash Frenzy and the
+ * closing chord; scenes/listen/listenProgramme.ts). It exists so the music
+ * can be judged by ear, on a phone or a laptop, without playing twenty-five
+ * worlds to the end. Remove it with the other test links before submission.
+ */
+
+import Phaser from 'phaser';
+
+import { audioBus } from '../audio/AudioBus';
+import { audioOrchestra } from '../audio/AudioOrchestra';
+import { resolveScore } from '../audio/scores';
+import { GAME_WIDTH } from '../config';
+import { WORLD_DEFS } from '../entities/world/world.data';
+import { createButton } from '../ui/Button';
+import { createIconButton } from '../ui/IconButton';
+import { drawBackIcon } from '../ui/icons';
+import { createPanel } from '../ui/Panel';
+import { COLOUR, COLOUR_HEX } from '../utils/colour';
+import { textStyle } from '../utils/typography';
+import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH, view } from '../utils/view';
+import { gridCell, listenLayout } from './listen/listenLayout';
+import { BAND_STYLE, MODE_NAME } from './listen/listenNotes.data';
+import { LISTEN_STAGE_LABEL, listenMoment, type ListenStage } from './listen/listenProgramme';
+
+const TITLE = 'LISTEN TO THE BANDS';
+const IDLE_NAME = 'Twenty-five worlds, twenty-five bands';
+/** Rows of text on the card, as offsets from its centre. */
+const NAME_OFFSET_Y = -38;
+const STYLE_OFFSET_Y = 4;
+const STAGE_OFFSET_Y = 40;
+/** How far across the stage the band is spread, left to right. */
+const PAN_SPREAD = 0.8;
+const MS_PER_SECOND = 1000;
+const FADE_MS = 120;
+
+/** A band being auditioned. */
+interface Audition {
+  readonly worldId: string;
+  /** Its key and tempo, as the card shows them. */
+  readonly key: string;
+  readonly bpm: number;
+  readonly bandSize: number;
+  readonly startedAt: number;
+  stage: ListenStage | null;
+}
+
+export class ListenScene extends Phaser.Scene {
+  private _name!: Phaser.GameObjects.Text;
+  private _style!: Phaser.GameObjects.Text;
+  private _stage!: Phaser.GameObjects.Text;
+  private _audition: Audition | null = null;
+
+  constructor() {
+    super('ListenScene');
+  }
+
+  create(): void {
+    this._audition = null;
+    const at = listenLayout(view);
+    this.add.rectangle(COVER_LEFT, COVER_TOP, COVER_WIDTH, COVER_HEIGHT, COLOUR.cloud).setOrigin(0);
+    this.add
+      .text(
+        GAME_WIDTH / 2,
+        at.titleY,
+        TITLE,
+        textStyle('displayM', COLOUR_HEX.ink, COLOUR_HEX.cloud),
+      )
+      .setOrigin(0.5);
+    createIconButton(this, {
+      x: at.home.x,
+      y: at.home.y,
+      icon: drawBackIcon,
+      onClick: () => this.scene.start('HomeScene'),
+    });
+
+    createPanel(this, {
+      x: GAME_WIDTH / 2,
+      y: at.card.y,
+      width: at.card.width,
+      height: at.card.height,
+    });
+    const line = (
+      offsetY: number,
+      tier: 'displayM' | 'bodyL',
+      colour: string,
+    ): Phaser.GameObjects.Text =>
+      this.add
+        .text(GAME_WIDTH / 2, at.card.y + offsetY, '', textStyle(tier, colour, colour))
+        .setOrigin(0.5);
+    this._name = line(NAME_OFFSET_Y, 'displayM', COLOUR_HEX.ink).setText(IDLE_NAME);
+    this._style = line(STYLE_OFFSET_Y, 'bodyL', COLOUR_HEX.softSlate);
+    this._stage = line(STAGE_OFFSET_Y, 'bodyL', COLOUR_HEX.ink).setText(LISTEN_STAGE_LABEL.done);
+
+    WORLD_DEFS.forEach((world, index) => {
+      const cell = gridCell(at, index, GAME_WIDTH / 2);
+      createButton(this, {
+        x: cell.x,
+        y: cell.y,
+        label: world.name,
+        size: 'sm',
+        variant: 'secondary',
+        minWidth: at.buttonWidth,
+        expandHitArea: false,
+        onClick: () => this._play(world.id, world.name),
+      });
+    });
+
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      audioOrchestra.stop();
+      this._audition = null;
+    });
+  }
+
+  /** Starts a world's band from the top; a second tap, on any world, starts again from there. */
+  private _play(worldId: string, name: string): void {
+    // A tap is a real user gesture, which is what lets the browser make sound.
+    audioBus.init();
+    audioBus.resume();
+    audioBus.fadeIn(FADE_MS);
+    audioOrchestra.stop();
+    const score = resolveScore(worldId);
+    const bandSize = score.lineup.length;
+    const pans = score.lineup.map((_, seat) =>
+      bandSize > 1 ? ((seat / (bandSize - 1)) * 2 - 1) * PAN_SPREAD : 0,
+    );
+    audioOrchestra.start(worldId, pans);
+    this._audition = {
+      worldId,
+      key: `${score.tonic} ${MODE_NAME[score.mode]}, ${score.bpm} BPM`,
+      bpm: score.bpm,
+      bandSize,
+      startedAt: this.time.now,
+      stage: null,
+    };
+    this._name.setText(name);
+    this._style.setText(BAND_STYLE[worldId] ?? '');
+  }
+
+  override update(): void {
+    const audition = this._audition;
+    if (!audition) return;
+    const seconds = (this.time.now - audition.startedAt) / MS_PER_SECOND;
+    const moment = listenMoment(seconds, audition.bpm, audition.bandSize);
+    if (moment.stage !== audition.stage) this._enter(audition, moment.stage);
+    if (moment.stage === 'done') return;
+    audioOrchestra.updateMix(
+      Array.from({ length: audition.bandSize }, (_, seat) => ({
+        charge: seat < moment.seats ? 1 : 0,
+      })),
+    );
+    audioOrchestra.setRoundProgress(moment.progress);
+  }
+
+  /** What changes as the programme moves to its next stage. */
+  private _enter(audition: Audition, stage: ListenStage): void {
+    audition.stage = stage;
+    this._stage.setText(
+      stage === 'done'
+        ? LISTEN_STAGE_LABEL.done
+        : `${audition.key}  ·  ${LISTEN_STAGE_LABEL[stage]}`,
+    );
+    if (stage === 'leanIn') audioOrchestra.onFrenzyNear();
+    if (stage === 'frenzy') audioOrchestra.onFrenzyStart();
+    if (stage === 'done') {
+      audioOrchestra.onFrenzyEnd();
+      audioOrchestra.finish();
+      this._audition = null;
+    }
+  }
+}

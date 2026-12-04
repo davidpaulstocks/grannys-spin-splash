@@ -1,201 +1,201 @@
 /**
- * Dinosaur Valley — a heavy, funny band in E minor at 90 BPM, all footsteps
- * and bellows. The tuba stomps the roots, low horns lean on the chords, and
- * the tune is a lumbering trombone riff that goes "dun dun DUN" up each
- * bar's chord round an eight-bar form (E minor, C, D, E minor, A minor, D, E
- * minor). A giant bass drum and timpani are the footsteps, a bassoon stomps
- * along, and a squeaky raptor clarinet, a pterodactyl flute and a rattle of
- * eggs make it silly. Eighteen musicians for the eighteen spinners of the
- * Grand Concert.
+ * Dinosaur Valley: a stomp in E phrygian at 86 BPM, heavy and funny.
+ * Phrygian is the oldest-sounding mode: a minor scale whose second note sits
+ * only a half step above home, so the F major chord looms over E minor like
+ * something very large coming over the hill. The tuba and the big drum go
+ * BOOM ... boom-boom, the trombone lumbers through a tune made of big clumsy
+ * leaps that lands on F and falls home to E, and a bassoon waddles in the
+ * gaps. A clarinet raptor scurries past every fourth bar.
  *
- * Written only for instruments already recorded (the orchestra's sprite, the
- * jazz combo and the rhythm section), so the band costs no download.
- *
- * Line-up: tuba, cello and trombone first (a root, a harmony and a tune),
- * then the giant bass drum and the stomping bassoon, so five already sound
- * like something very large walking past.
+ * Written for instruments already recorded, so the band costs no download.
+ * Line-up: tuba, low strings and trombone first (a root, a harmony and a tune).
  */
 
 import type { Bars, Score } from '../orchestra/score.types';
 import { VALLEY_ROOM } from './rooms';
-import { drivingFinale, held, line, struck, tuttiFrenzy } from './shared';
+import { held, line, struck } from './shared';
 
-/** The trombone's stomp: scale degrees of E minor, shaped to each bar's chord (Em, Em, C, D, Em, Am, D, Em). */
-const STOMP_TUNE: Bars = [
-  '1 . 1 3 . . 5 .',
-  '5 . 3 . 1 . . .',
-  "6 . 6 1' . . 3' .",
-  "7 . 7 2' . . 4' .",
-  '1 . 1 3 . . 5 .',
-  "4 . 4 6 . . 1' .",
-  "7 . 7 2' . . 7 .",
-  "1' . 5 . 3 . 1 .",
-];
-
-/** The stomp with only its landing notes: what the trombone plays while its spinner is still slow. */
-const STOMP_LIGHT: Bars = [
-  '1 . . . 5 . . .',
-  '5 . . . 1 . . .',
-  "6 . . . 3' . . .",
-  "7 . . . 4' . . .",
-  '1 . . . 5 . . .',
-  "4 . . . 1' . . .",
-  '7 . . . 7 . . .',
-  "1' . . . 1 . . .",
+/** The trombone's lumbering tune, in scale degrees of E phrygian (E F G A B C D). */
+const LUMBER: Bars = [
+  '1 . . 1 5 . 3 .',
+  '2 . . 2 6 . 4 .',
+  "1 . 3 5 1' . 7 5",
+  '4 . 2 . 7, . . .',
+  "5 . . 5 1' . 7 .",
+  "6 . . 6 2' . 1' .",
+  "7 . 5 7 2' . 4' .",
+  "3' . 2' 1' 1 . . .",
 ];
 
 export const DINO_SCORE: Score = {
   id: 'dino',
-  bpm: 90,
+  bpm: 86,
   tonic: 'E',
-  mode: 'minor',
-  chords: ['Em', 'Em', 'C', 'D', 'Em', 'Am', 'D', 'Em'],
+  mode: 'phrygian',
+  chords: ['Em', 'F', 'Em', 'Dm', 'Em', 'F', 'G', 'Em'],
   swing: 0,
-  // Levelled against the other bands by the offline render (docs/BANDS.md).
-  trim: 1.28,
+  // Levelled against the Garden's band by offline render (docs/BANDS.md).
+  trim: 1.15,
 
   bed: [
-    line('horn_sus', 40, 0.14, ['a+c - a+c -'], true),
-    line('tuba_stac', 28, 0.3, ['z . . .']),
-    line('bass_drum', 0, 0.12, ['x? . . .']),
+    line('cello_sus', 40, 0.14, ['r - - -'], true),
+    line('tuba_stac', 40, 0.28, ['z . . .']),
+    line('shaker', 0, 0.1, ['. x? . x?']),
   ],
 
   seats: [
-    // ── The opening trio and the footsteps: a root, a harmony, a tune ────
-    struck('tuba', 'Big Tuba', 'tuba_stac', 28, 1.15, ['z . . . z . . .', 'z . . z . . z .'], {
-      light: ['z . . .'],
-      ornament: line('bassoon_stac', 40, 0.4, ['. . f . . . f .']),
-      sprayFloor: 40,
+    struck('tuba', 'Big Tuba', 'tuba_stac', 40, 1.15, ['z . . . z z . .', 'z . . . z . z .'], {
+      light: ['z . z .'],
+      sprayFloor: 52,
     }),
-    held('horns', 'Low Horns', 'horn_sus', 45, 0.6, ['a+c - - - b+c - - -'], {
-      icon: 'french_horn',
+    held('cellos', 'Low Strings', 'cello_sus', 40, 0.65, ['a+c - - - - - - -'], {
+      icon: 'cello',
       light: ['a -'],
     }),
-    struck('trombone', 'Lumbering Trombone', 'trombone_stac', 52, 0.9, STOMP_TUNE, {
-      light: STOMP_LIGHT,
-      ornament: line('trombone_stac', 40, 0.4, ['r . . . . . . .']),
+    struck('trombone', 'Lumbering Trombone', 'trombone_stac', 52, 0.9, LUMBER, {
+      light: [
+        '1 . 5 .',
+        '2 . 6 .',
+        "1 . 1' .",
+        '4 . 7, .',
+        "5 . 1' .",
+        "6 . 2' .",
+        "7 . 2' .",
+        "3' . 1 .",
+      ],
+      ornament: line('trombone_stac', 40, 0.4, ['. . . . . . . r']),
+    }),
+    struck('bassdrum', 'Giant Drum', 'bass_drum', 0, 1.15, ['x . . . x x . .'], {
+      light: ['x . x .'],
     }),
     struck(
-      'bassdrum',
-      'Giant Bass Drum',
-      'bass_drum',
-      0,
-      1.1,
-      ['x . . . x . . .', 'x . . x . . x .'],
+      'bassoon',
+      'Waddling Bassoon',
+      'bassoon_stac',
+      40,
+      0.75,
+      ['. z . . . f . .', '. . z . . z f .'],
       {
-        light: ['x . . .'],
+        light: ['. z . f'],
       },
     ),
-    struck('bassoon', 'Stomping Bassoon', 'bassoon_stac', 40, 0.75, ['r . . r . . f .'], {
-      light: ['r . . .'],
+    struck('timpani', 'Thunder Drums', 'timpani', 40, 0.9, ['r . . . . . f, f,'], {
+      icon: 'bass_drum',
+      light: ['r . . f,'],
     }),
-
-    // ── The rest of the herd ─────────────────────────────────────────────
-    struck(
-      'timpani',
-      'Footstep Timpani',
-      'timpani',
-      36,
-      0.85,
-      ['r . . . r . . .', 'r . . . . . . r'],
-      {
-        icon: 'bass_drum',
-        light: ['r . . .'],
-      },
-    ),
-    struck('toms', 'Boulder Toms', 'tom_lo', 0, 0.7, ['. . . . . . x x', '. . . . x . x x'], {
-      light: ['. . . . . . . x'],
-      with: [line('tom_hi', 0, 0.45, ['. . . x . . . .'])],
+    struck('toms', 'Boulder Toms', 'tom_lo', 0, 0.75, ['. . . . . . x x', '. . x . . x x x'], {
+      icon: 'tom_toms',
+      light: ['. . . x'],
+      with: [line('tom_hi', 0, 0.5, ['.', '. . . . x . . .'])],
     }),
-    struck('kick', 'Rock Kick', 'kick', 0, 0.8, ['x . . . x . . .'], {
-      light: ['x . . .'],
+    held('horns', 'Low Horns', 'horn_sus', 52, 0.55, ['. . . . a+c - - -', 'b+c - - - . . . .'], {
+      light: ['. . a -', 'b - . .'],
     }),
-    struck('snare', 'Snare Drum', 'snare', 0, 0.6, ['. . x . . . x .'], {
+    struck('clank', 'Rock Clank', 'anvil', 0, 0.5, ['. . . . x . . .'], {
       light: ['. . x .'],
-    }),
-    struck(
-      'cymbal',
-      'Volcano Crash',
-      'cymbal_crash',
-      0,
-      0.55,
-      ['x . . .', '. . . .', '. . . .', '. . . .'],
-      {
-        icon: 'cymbal',
-        light: ['x . . .', '. . . .', '. . . .', '. . . .'],
-      },
-    ),
-    held('slide', 'Slide Trombone', 'trombone_sus', 46, 0.5, ['z - - - f - - -'], {
-      icon: 'trombone',
-      light: ['z -'],
-    }),
-    held('cello', 'Lumbering Cello', 'cello_sus', 36, 0.55, ['z - - - f - - -'], {
-      icon: 'cello',
-      light: ['z -'],
-    }),
-    struck('anvil', 'Rock Clank', 'anvil', 0, 0.5, ['. . . . x . . .', '. . . . . . x? .'], {
-      light: ['. . . . x . . .'],
-    }),
-    struck('cowbell', 'Prehistoric Cowbell', 'cowbell', 0, 0.45, ['x . . . . . x .'], {
-      light: ['x . . .'],
     }),
     struck(
       'raptor',
       'Raptor Clarinet',
       'clarinet_stac',
-      70,
-      0.5,
-      ['. . . . . . c b', '. . . . b . c .'],
+      64,
+      0.55,
+      ['.', '2 3 4 3 2 3 4 6 4 3 2 . . . . .', '.', '.'],
       {
         icon: 'clarinet',
-        light: ['. . . . . . c .'],
+        light: ['.', '2 4 2 .', '.', '.'],
+      },
+    ),
+    struck('trumpet', 'Trumpet', 'trumpet_stac', 52, 0.6, ['. . . . . . r! .', '.'], {
+      light: ['. . . r', '.'],
+    }),
+    struck('rattle', 'Egg Rattle', 'shaker', 0, 0.45, ['x . x x . x x .'], {
+      light: ['x . x .'],
+    }),
+    struck(
+      'ribs',
+      'Rib-Cage Xylophone',
+      'xylo',
+      64,
+      0.5,
+      ['.', '.', '.', '.', '.', '.', '.', 'd c b a d c b a b a . . . . . .'],
+      {
+        icon: 'marimba',
+        light: ['.', '.', '.', '.', '.', '.', '.', 'd b a .'],
+      },
+    ),
+    held(
+      'pterodactyl',
+      'Pterodactyl Flute',
+      'flute_sus',
+      76,
+      0.45,
+      ['.', '.', '.', "7' - - - 5' - - -"],
+      {
+        icon: 'flute',
+        light: ['.', '.', '.', "7' - 5' -"],
       },
     ),
     struck(
-      'pterodactyl',
-      'Pterodactyl Flute',
-      'flute_stac',
-      72,
+      'volcano',
+      'Volcano Cymbal',
+      'cymbal_swell',
+      0,
       0.45,
-      ['. . . . . a c b', '. . . . . c b a'],
+      ['.', '.', '.', '.', '.', '.', 'x . . . . . . .', '.'],
       {
-        icon: 'flute',
-        light: ['. . . . . a . .'],
+        icon: 'cymbal',
+        light: ['.', '.', '.', '.', '.', '.', 'x . . .', '.'],
       },
     ),
-    struck('rattle', 'Egg Rattle', 'shaker', 0, 0.45, ['x x? x x? x x? x x?'], {
-      light: ['x . x .'],
+    struck('contrabass', 'Double Bass', 'bass_pizz', 40, 0.7, ['z . . . . . . .'], {
+      light: ['z . . .'],
     }),
-    struck('claves', 'Bone Claves', 'claves', 0, 0.45, ['x . . x . . x .'], {
-      icon: 'clappers',
-      light: ['x . . .'],
+    struck('tail', 'Tail Whip', 'snare', 0, 0.6, ['. . . . . . . x!'], {
+      icon: 'snare_drum',
+      light: ['. . . x'],
+    }),
+    struck('stonebell', 'Stone Bell', 'cowbell', 0, 0.4, ['x . . . . . . .', '.'], {
+      light: ['x . . .', '.'],
     }),
   ],
 
   lineup: [
     'tuba',
-    'cello',
+    'cellos',
     'trombone',
     'bassdrum',
     'bassoon',
     'timpani',
     'toms',
-    'kick',
-    'snare',
-    'cymbal',
-    'slide',
     'horns',
-    'anvil',
-    'cowbell',
+    'clank',
     'raptor',
-    'pterodactyl',
+    'trumpet',
     'rattle',
-    'claves',
+    'ribs',
+    'pterodactyl',
+    'volcano',
+    'contrabass',
+    'tail',
+    'stonebell',
   ],
 
-  // The last third: spiccato strings, a pounding timpani and rattles stampede home.
-  finale: drivingFinale(67, 36),
-  frenzy: tuttiFrenzy(48, 72, 36),
+  // The last third: the ground starts to shake.
+  finale: [
+    line('cello_pizz', 40, 0.45, ['r r f f r r f f r r t t r r f f']),
+    line('timpani', 40, 0.5, ['r . r r . r r .']),
+    line('bass_drum', 0, 0.45, ['x . . x . . x x']),
+  ],
+  // The stampede: everything in the valley running the same way at once.
+  frenzy: [
+    line('trombone_stac', 52, 0.55, ['r . r . r r r .', 'f . f . t . r .']),
+    line('tuba_stac', 40, 0.6, ['z z . z z . z z']),
+    line('tom_lo', 0, 0.45, ['x x x x x x x x x x x x x! x! x! x!']),
+    line('cymbal_crash', 0, 0.35, ['x . . . . . . .']),
+    line('trumpet_stac', 64, 0.45, ['. . o . . . o o']),
+    line('bass_drum', 0, 0.8, ['x x . x x . x x']),
+  ],
 
   // A wide open valley, which hands the sound back from the cliffs; the herd's own brass and drums play the set pieces.
   room: VALLEY_ROOM,

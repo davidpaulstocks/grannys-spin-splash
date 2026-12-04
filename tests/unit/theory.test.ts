@@ -9,6 +9,7 @@ import {
   playbackRateFor,
   scaleDegree,
   stackedTone,
+  tonicChord,
   windowVoicing,
 } from '../../src/audio/orchestra/theory';
 
@@ -28,7 +29,7 @@ describe('theory', () => {
     expect(chord('A7').quality).toBe('dom7');
     expect(chord('Bm7').quality).toBe('min7');
     expect(chord('Dsus4').quality).toBe('sus4');
-    expect(() => chord('Gdim')).toThrow();
+    expect(() => chord('Gaug')).toThrow();
   });
 
   it('places a pitch class at or above a floor', () => {
@@ -70,5 +71,34 @@ describe('theory', () => {
     expect(playbackRateFor(69, 69)).toBeCloseTo(1);
     expect(playbackRateFor(81, 69)).toBeCloseTo(2);
     expect(playbackRateFor(69, 69, 100)).toBeCloseTo(Math.pow(2, -1 / 12));
+  });
+
+  it('knows the modes that colour a world, each seven notes from its home note', () => {
+    const d = pitchClass('D');
+    const notes = (mode: Parameters<typeof scaleDegree>[1]): number[] =>
+      [1, 2, 3, 4, 5, 6, 7].map((degree) => scaleDegree(d, mode, degree, 62) - 62);
+    expect(notes('dorian')).toEqual([0, 2, 3, 5, 7, 9, 10]);
+    expect(notes('mixolydian')).toEqual([0, 2, 4, 5, 7, 9, 10]);
+    expect(notes('lydian')).toEqual([0, 2, 4, 6, 7, 9, 11]);
+    expect(notes('phrygian')).toEqual([0, 1, 3, 5, 7, 8, 10]);
+    expect(notes('harmonic')).toEqual([0, 2, 3, 5, 7, 8, 11]);
+    expect(notes('hijaz')).toEqual([0, 1, 4, 5, 7, 8, 10]);
+  });
+
+  it('parses the richer chords: sixths, suspended seconds and diminished', () => {
+    expect(chord('C6').quality).toBe('maj6');
+    expect(chord('Dm6').quality).toBe('min6');
+    expect(chord('Esus2').quality).toBe('sus2');
+    expect(chord('Bdim').quality).toBe('dim');
+    expect(stackedTone(chord('C6'), 3, 60)).toBe(69);
+  });
+
+  it('gives a key its home chord: minor where the mode has a minor third', () => {
+    expect(tonicChord('D', 'dorian').quality).toBe('min');
+    expect(tonicChord('C', 'harmonic').quality).toBe('min');
+    expect(tonicChord('E', 'phrygian').quality).toBe('min');
+    expect(tonicChord('G', 'hijaz').quality).toBe('maj');
+    expect(tonicChord('A', 'lydian').quality).toBe('maj');
+    expect(tonicChord('C', 'mixolydian').quality).toBe('maj');
   });
 });

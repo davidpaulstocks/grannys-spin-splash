@@ -1,157 +1,165 @@
 /**
- * Under the Sea — a dreamy band in A-flat major at 84 BPM, slow and swaying
- * like a tide. A deep cello holds the roots, a harp rolls its chords up and
- * down in waves, and the tune is a vibraphone melody that floats over seventh
- * chords round an eight-bar form (A-flat, D-flat, F minor, D-flat, A-flat, B-flat
- * minor, E-flat, home). Soft horns and a low clarinet glow underneath, and
- * flutes, strings, bubbling marimba and a slow tide of cymbals fill the reef.
- * Eighteen musicians for the eighteen spinners of the Grand Concert.
+ * Under the Sea: a slow sway in F lydian at 76 BPM, with a triplet lilt.
+ * Lydian is the weightless mode: a major scale whose fourth note is raised
+ * (B natural here), so nothing ever pulls down to earth. The harp rolls up
+ * and down each chord like a swell, the cello holds one long note under
+ * everything, and the vibraphone sings a slow tune that rests on that raised
+ * fourth in its second bar and ends on the third of the chord, unresolved,
+ * like something drifting away. An oboe answers every other line from
+ * further off.
  *
- * Written only for instruments already recorded (the orchestra's sprite and
- * the jazz combo), so the band costs no download.
- *
- * Line-up: cello, harp and vibraphone first (a root, a harmony and a tune),
- * then the soft horn and the low clarinet, so five already sound like the sea.
+ * Written for instruments already recorded, so the band costs no download.
+ * Line-up: cello, harp and vibraphone first (a root, a harmony and a tune).
  */
 
 import type { Bars, Score } from '../orchestra/score.types';
 import { REEF_ROOM } from './rooms';
-import { drivingFinale, held, line, struck, tuttiFrenzy } from './shared';
+import { held, line, struck } from './shared';
 
-/** Triplet swing: a rolling, rocking feel on the off-beat eighths. */
-const TIDE_SWING = 1 / 6;
+/** A slow sway: off-beat eighths land two-thirds of the way through the beat. */
+const SWAY = 1 / 6;
 
-/** The vibraphone's melody: scale degrees of A-flat major, shaped to each bar's chord (Abmaj7, Dbmaj7, Fm7, Dbmaj7, Abmaj7, Bbm7, Eb7, Abmaj7). */
-const TIDE_TUNE: Bars = [
-  "3 . 5 . 1' . 7 5",
-  "6 . 4 . 1' . 6 .",
-  "6 . 1' . 3' . 1' 6",
-  "4 . 6 . 1' . . .",
-  "3 . 5 . 7 . 1' .",
-  "2' . 1' . 6 . 4 .",
-  "5 . 7 . 2' . 4' 2'",
-  "1' . 5 . 3 . 1 .",
+/** The vibraphone's tune, in scale degrees of F lydian (F G A B C D E). */
+const DRIFT: Bars = [
+  '3 - 5 - 7 - 6 5',
+  '4 - - - 2 - - -',
+  '4 - 5 - 7 - 5 4',
+  '3 - - - 5 - - -',
+  "1' - 7 - 5 - 3 -",
+  "2' - 1' 7 6 - 4 -",
+  '5 - 4 - 3 - 5 -',
+  '3 - - - - - . .',
 ];
 
-/** The melody with only its landing notes: what the vibraphone plays while its spinner is still slow. */
-const TIDE_LIGHT: Bars = [
-  "3 . . . 1' . . .",
-  "6 . . . 1' . . .",
-  "6 . . . 3' . . .",
-  "4 . . . 1' . . .",
-  '3 . . . 7 . . .',
-  "2' . . . 6 . . .",
-  "5 . . . 2' . . .",
-  "1' . . . 1 . . .",
+/** The oboe, from further off: it answers the ends of the second and fourth lines. */
+const SIREN: Bars = [
+  '.',
+  '.',
+  '7 - 5 - 4 - - -',
+  '3 - - - . . . .',
+  '.',
+  '.',
+  '5 - 4 - 3 - - -',
+  '1 - - - . . . .',
 ];
 
 export const SEA_SCORE: Score = {
   id: 'sea',
-  bpm: 84,
-  tonic: 'Ab',
-  mode: 'major',
-  chords: ['Abmaj7', 'Dbmaj7', 'Fm7', 'Dbmaj7', 'Abmaj7', 'Bbm7', 'Eb7', 'Abmaj7'],
-  swing: TIDE_SWING,
-  // Levelled against the other bands by the offline render (docs/BANDS.md).
-  trim: 0.9,
+  bpm: 76,
+  tonic: 'F',
+  mode: 'lydian',
+  chords: ['Fmaj7', 'G/F', 'Em7', 'Am7', 'Fmaj7', 'G', 'Em7 Am7', 'Fmaj7'],
+  swing: SWAY,
 
   bed: [
-    line('cello_sus', 43, 0.16, ['z - - -'], true),
-    line('harp', 55, 0.14, ['r . . . . . . .']),
-    line('brush_swirl', 0, 0.1, ['x . . .']),
+    line('cello_sus', 41, 0.16, ['z - - -'], true),
+    line('harp', 53, 0.12, ['a . c .']),
+    line('shaker', 0, 0.08, ['x? . x? .']),
   ],
 
   seats: [
-    // ── The opening trio and the tide: a root, a harmony, a tune ─────────
-    held('cello', 'Whale Cello', 'cello_sus', 36, 0.9, ['z - - - - - f -'], {
+    held('cello', 'Deep Cello', 'cello_sus', 41, 0.8, ['z - - - - - - -'], {
       light: ['z -'],
-      ornament: line('bass_pizz', 31, 0.35, ['. . . . z . . .']),
     }),
-    struck('harp', 'Harp', 'harp', 48, 0.75, ['r t f s o s f t'], {
-      light: ['r f o f'],
-      ornament: line('harp', 72, 0.3, ['. . . . c . . .']),
+    struck('harp', 'Harp', 'harp', 41, 0.75, ["r f s o t' f' s' f' t' o s f r f s f"], {
+      light: ["r f o t'"],
     }),
-    struck('vibes', 'Vibraphone', 'vibes', 60, 0.8, TIDE_TUNE, {
-      light: TIDE_LIGHT,
-      ornament: line('vibes', 72, 0.3, ['. . . . . . c .']),
+    struck('vibes', 'Vibraphone', 'vibes', 65, 0.8, DRIFT, {
+      light: [
+        '3 - 7 -',
+        '4 - 2 -',
+        '4 - 7 -',
+        '3 - 5 -',
+        "1' - 5 -",
+        "2' - 6 -",
+        '5 - 3 -',
+        '3 - - -',
+      ],
+      ornament: line('glock', 77, 0.25, ['. . . . . . . c']),
     }),
-    held('horn', 'Soft Horn', 'horn_sus', 50, 0.6, ['a+c - - - b+c - - -'], {
-      light: ['a -'],
+    held('horn', 'French Horn', 'horn_sus', 53, 0.5, ['. . a+c - - - . .'], {
+      light: ['. a+c - .'],
     }),
     held(
       'clarinet',
       'Low Clarinet',
       'clarinet_sus',
-      48,
-      0.6,
-      ['. . . . t - f -', '. . t - f - o -'],
+      53,
+      0.5,
+      ['. . . . . . a b', 'c - - - . . . .'],
       {
-        light: ['. . . . t - - -'],
+        light: ['. . . a', 'c - . .'],
       },
     ),
-
-    // ── The reef joins in ────────────────────────────────────────────────
-    held('flute', 'Dolphin Flute', 'flute_sus', 72, 0.45, ['. . . . . . . .', 'c - - - b - - -'], {
-      icon: 'flute',
-      light: ['. .', 'c -'],
-    }),
-    held('violins', 'Seaweed Strings', 'violin_sus', 62, 0.5, ['c - - - b - - -'], {
-      icon: 'violin',
-      light: ['c -'],
-    }),
-    held('viola', 'Coral Strings', 'viola_sus', 55, 0.45, ['a - - - b - - -'], {
-      icon: 'violin',
-      light: ['a -'],
-    }),
     struck(
       'bubbles',
-      'Bubble Marimba',
-      'marimba',
-      60,
-      0.5,
-      ['. . . . f . . .', '. . r . . . f .'],
-      {
-        light: ['. . . . f . . .'],
-      },
-    ),
-    struck('sparkle', 'Sparkle Bells', 'glock', 77, 0.4, ['d . . . . . c .', '. . . . . . . .'], {
-      light: ['d . . . . . . .'],
-    }),
-    struck('pearl', 'Pearl Triangle', 'triangle', 0, 0.35, ['. . x? . . . . .'], {
-      light: ['. . x? .'],
-    }),
-    struck('waves', 'Wave Brushes', 'brush_swirl', 0, 0.4, ['x . . . x . . .'], {
-      icon: 'snare_drum',
-      light: ['x . . .'],
-    }),
-    struck(
-      'tide',
-      'Tide Cymbal',
-      'cymbal_swell',
-      0,
+      'Bubbles',
+      'glock',
+      72,
       0.4,
-      ['x . . .', '. . . .', '. . . .', '. . . .'],
+      ['. . . c . . . . . d . . . . . .', '. . . . . . b . . . . . c . . .'],
       {
-        icon: 'cymbal',
-        light: ['x . . .', '. . . .', '. . . .', '. . . .'],
+        icon: 'glockenspiel',
+        light: ['. c . .', '. . b .'],
       },
     ),
-    struck('drum', 'Deep Drum', 'timpani', 36, 0.7, ['r . . . . . . .', '. . . . . . f .'], {
-      icon: 'bass_drum',
+    held('violins', 'Violins', 'violin_sus', 65, 0.45, ['a+c - - - - - - -'], {
+      light: ['a -'],
+    }),
+    held(
+      'flute',
+      'Flute',
+      'flute_sus',
+      77,
+      0.45,
+      [
+        '.',
+        '.',
+        '.',
+        '.',
+        '5 - - - 7 - - -',
+        '6 - - - 4 - - -',
+        '5 - - - 3 - - -',
+        '5 - - - - - - -',
+      ],
+      {
+        light: ['.', '.', '.', '.', '5 -', '6 -', '5 -', '5 -'],
+      },
+    ),
+    struck('waves', 'Waves', 'cymbal_swell', 0, 0.45, ['x . . . . . . .', '.'], {
+      icon: 'cymbal',
+      light: ['x . . .', '.'],
+    }),
+    struck('tide', 'Tide Shaker', 'shaker', 0, 0.35, ['x? . x? x? . x? x? .'], {
+      light: ['x? . x? .'],
+    }),
+    held('oboe', 'Siren Oboe', 'oboe_sus', 65, 0.5, SIREN, {
+      icon: 'clarinet',
+      light: ['.', '.', '7 - 4 -', '3 - . .', '.', '.', '5 - 3 -', '1 - . .'],
+    }),
+    struck('piano', 'Piano', 'piano', 65, 0.4, ['r . . . . . f .'], {
       light: ['r . . .'],
     }),
-    held('oboe', 'Oboe', 'oboe_sus', 55, 0.4, ['. . . . t - f -', '. . t - f - o -'], {
-      icon: 'clarinet',
-      light: ['. . . . t - - -'],
+    struck('coral', 'Coral Marimba', 'marimba', 53, 0.45, ['a . . c . . b .'], {
+      icon: 'marimba',
+      light: ['a . . c'],
     }),
-    held('trombone', 'Trombone', 'trombone_sus', 43, 0.45, ['z - - - f - - -'], {
-      light: ['z -'],
+    held('whale', 'Whale Song', 'trombone_sus', 41, 0.45, ['.', '.', '.', 'r - - - f - - -'], {
+      icon: 'trombone',
+      light: ['.', '.', '.', 'r - f -'],
     }),
-    struck('piano', 'Rain Piano', 'piano', 60, 0.4, ['. . a+c . . . . .', '. . . . . . b+c .'], {
-      light: ['. . a+c .'],
+    struck('drum', 'Heartbeat Drum', 'bass_drum', 0, 0.7, ['x . . . . . x? .'], {
+      light: ['x . . .'],
     }),
-    held('organ', 'Coral Organ', 'organ', 50, 0.4, ['a+b+c - - -'], {
-      light: ['a+c -'],
+    struck('pearl', 'Pearl Triangle', 'triangle', 0, 0.35, ['. . . . . . . x'], {
+      light: ['. . . x'],
+    }),
+    held('organ', 'Deep Organ', 'organ', 41, 0.4, ['r - - - - - - -'], {
+      light: ['r -'],
+    }),
+    held('viola', 'Violas', 'viola_sus', 53, 0.4, ['b - - - - - c -'], {
+      icon: 'violin',
+      light: ['b -'],
     }),
   ],
 
@@ -161,24 +169,36 @@ export const SEA_SCORE: Score = {
     'vibes',
     'horn',
     'clarinet',
-    'flute',
-    'violins',
-    'viola',
     'bubbles',
-    'sparkle',
-    'pearl',
+    'violins',
+    'flute',
     'waves',
     'tide',
-    'drum',
     'oboe',
-    'trombone',
     'piano',
+    'coral',
+    'whale',
+    'drum',
+    'pearl',
     'organ',
+    'viola',
   ],
 
-  // The last third: shimmering strings and a slow drum lift the tide.
-  finale: drivingFinale(67, 36),
-  frenzy: tuttiFrenzy(60, 72, 36),
+  // The last third: the current picks up and the harp runs faster.
+  finale: [
+    line('harp', 53, 0.4, ['a c b d c b a c b d c b a c b d']),
+    line('vibes', 65, 0.35, ['a+c . . a+c . . a+c .']),
+    line('timpani', 41, 0.4, ['r . . . r . . .']),
+  ],
+  // The tide comes in: the harp sweeps three octaves and the horns hold the whole chord.
+  frenzy: [
+    line('harp', 41, 0.45, ["r f o t' f' o' f' t' o f r f o t' f' o'"]),
+    line('horn_sus', 53, 0.4, ['a+b+c - - - - - - -'], true),
+    line('glock', 72, 0.34, ['d . c . d . c . d c b a b c d c']),
+    line('bass_drum', 0, 0.7, ['x . . x? . . x .']),
+    line('cymbal_swell', 0, 0.4, ['x . . . . . . .']),
+    line('timpani', 41, 0.5, ['r . . . f, . r .']),
+  ],
 
   // A reef, hushed and watery: a long, soft reverb that opens only a little with the round.
   room: REEF_ROOM,
