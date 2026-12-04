@@ -50,6 +50,8 @@ export const CRICKET_SCORE: Score = {
   mode: 'major',
   chords: ['Eb', 'Ab', 'Eb', 'Bb', 'Eb', 'Ab', 'Bb', 'Eb'],
   swing: 0,
+  // Levelled against the other bands by the offline render (docs/BANDS.md).
+  trim: 1.15,
 
   bed: [
     line('horn_sus', 51, 0.14, ['a+c - a+c -'], true),

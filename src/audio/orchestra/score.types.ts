@@ -211,6 +211,11 @@ export interface Score {
   readonly finale: readonly Line[];
   /** Joins for the Splash Frenzy window. */
   readonly frenzy: readonly Line[];
+  /**
+   * A volume trim on every note the band plays, to level it with the other bands: 1 if omitted.
+   * Set from the offline renders (src/dev/renderBand.ts), which read each whole band's average level.
+   */
+  readonly trim?: number;
   /** The room the band plays in. Omit for the concert hall (Garden's). */
   readonly room?: Room;
   /** Who plays the set pieces and chimes. Omit for the orchestra's. */

@@ -50,6 +50,8 @@ export const SPACE_SCORE: Score = {
   mode: 'minor',
   chords: ['F#m', 'D', 'A', 'E', 'F#m', 'D', 'E', 'F#m'],
   swing: 0,
+  // Levelled against the other bands by the offline render (docs/BANDS.md).
+  trim: 0.9,
 
   bed: [
     line('ebass', 28, 0.3, ['r . . . r . . .']),

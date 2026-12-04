@@ -52,6 +52,8 @@ export const SEA_SCORE: Score = {
   mode: 'major',
   chords: ['Abmaj7', 'Dbmaj7', 'Fm7', 'Dbmaj7', 'Abmaj7', 'Bbm7', 'Eb7', 'Abmaj7'],
   swing: TIDE_SWING,
+  // Levelled against the other bands by the offline render (docs/BANDS.md).
+  trim: 0.9,
 
   bed: [
     line('cello_sus', 43, 0.16, ['z - - -'], true),

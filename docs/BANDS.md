@@ -61,14 +61,44 @@ Its room is a stone great hall (`GREAT_HALL_ROOM`: 1.35 times the hall's
 reverb) and its set pieces are the orchestra's. Finale and frenzy are the
 shared arrangements. Checked by the unit tests; **nobody has heard it**.
 
+### The seventeen bands of worlds nine to twenty-five (written 2026-12-04, not heard)
+
+One score each in `src/audio/scores/<id>.ts`, written by a helper on a cheaper model to a brief and checked by the unit tests (in key in every tier, eighteen seats, a root, a harmony and a tune first, the first three musicians not all from one section, no two bands sharing key and tempo). All are written for instruments already recorded, so none costs a download; each has its own room in `rooms.ts`.
+
+| World | Key, tempo | Opens with |
+| --- | --- | --- |
+| Beach | B flat major, 92, a lilt | bass, off-beat guitar, vibraphone, congas, shaker |
+| Wild West | E major, 144 | bass, honky-tonk piano, fiddle, clip-clop block, guitar |
+| Haunted House | C minor, 88 | bass, organ, xylophone "bones", bassoon, pizzicato |
+| Toy Shop | C major, 108 | bass, toy piano, music box, drum, clarinet |
+| Under the Sea | A flat major, 84, swung | cello, harp, vibraphone, horn, clarinet |
+| Dinosaur Valley | E minor, 90 | tuba, cello, trombone, bass drum, bassoon |
+| Space Station | F sharp minor, 124 | bass, electric piano, vibraphone, kick, hats |
+| Football Stadium | G minor, 120 | tuba, stadium organ, trumpet, stomp drum, claps |
+| Antarctica | B major, 88 | bassoon, vibraphone, piccolo, timpani, glockenspiel |
+| Desert | B minor, 96 | bass, harp, flute, hand drums, finger cymbals |
+| Speedboat | C sharp minor, 148 | bass, organ, guitar, kick, snare |
+| Office | D flat major, 104, swung | bass, vibraphone, clarinet, brushes, clicks |
+| Cricket Pitch | E flat major, 120 | tuba, clarinet, cornet, snare, bell |
+| Bowling Alley | A major, 138, swung | bass, piano, sax, claps, snare |
+| In the Car | F minor, 108 | bass, electric piano, clavinet, kick, horns |
+| On the Train | G major, 126, swung | bass, guitar, clarinet, brushes, whistle |
+| Mountains | D major, 118 | tuba, clarinet, accordion, cowbells, horn |
+
+Stand-ins where nothing is recorded: the wood block is the claves, the washboard the shaker, the accordion the organ, the toy piano the piano played high; **the Space Station is not a synth band** (the brief asked for new synthesised voices; it is electric piano, clavinet and vibraphone). The train cannot speed up (one tempo a score).
+
+### Offline renders of all twenty-five bands (2026-12-04)
+
+`window.__renderBands()` (`src/dev/renderBand.ts`, dev build only) plays each band's eight-bar form into an offline context through the game's own signal path, with every seated musician at full speed, and reads the loudest sample, the average level (RMS) and the share of samples at the ceiling. It reproduced the figures recorded before (Garden: opening four 0.144, whole band 0.189; Workshop whole band 0.168).
+
+**Nothing clips in any band.** Whole-band RMS before levelling ran from 0.123 (Toy Shop) to 0.199 (Under the Sea) against the first eight bands' 0.152 to 0.189, so `Score.trim` was added (a volume trim on every note a band plays) and set on eight bands: Toy Shop 1.35, Dinosaur Valley 1.28, Football Stadium and Cricket Pitch 1.15, Mountains 1.12, In the Car 1.1, Under the Sea and Space Station 0.9. After it **every whole band reads 0.15 to 0.19** (Toy Shop 0.154, Dinosaur Valley 0.163, Stadium 0.155, Cricket 0.161, Mountains 0.167, Car 0.165, Sea 0.188, Space 0.187), peaks 0.80 to 0.96. Opening fours run from 0.09 (Disco, as before) to 0.19 (Space Station). This measures loudness only: **nobody has heard any band from the Pirate Ship on.**
+
 ### Planned, not built
 
-More worlds are planned (`docs/NEXT_SESSION_BRIEF.md`: Castle, Beach and
-sixteen more after the Jungle). **No band, key, tempo or recordings have been
-chosen for any of them.** A band is a new score plus, where its instruments are not already
+Every planned world has its band. If a world is added, a band is a new score plus, where its instruments are not already
 recorded, a new sample bank from the approved CC0 sources below (no engine
-change). Like the Pirate Ship's, a band written only for recorded instruments
-costs no download. **Space needs new synthesised sounds** that the engine does
+change). A band written only for recorded instruments costs no download.
+A true synth band for the Space Station would need synthesised voices the engine does
 not have today: it plays recordings, and the only synthesised music voice in
 the code is the plain fallback pluck.
 

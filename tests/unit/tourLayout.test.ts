@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { tourLayout, type TourView } from '../../src/scenes/tour/tourLayout';
+import { dotStrip, tourLayout, type TourView } from '../../src/scenes/tour/tourLayout';
 
 describe('the Tour map sideways', () => {
   it('is where it has always been', () => {
@@ -45,5 +45,21 @@ describe.each([1280, 1560])('the Tour map upright on a %i-tall view', (height) =
     expect(at.jam.y + 40).toBeLessThanOrEqual(cardBottom - 16);
     // Four gigs across (118 apart) fit the card.
     expect(1.5 * 118 + 44).toBeLessThanOrEqual(at.card.width / 2 - 16);
+  });
+});
+
+describe('the page dots', () => {
+  it('stand as they always did while they fit', () => {
+    expect(dotStrip(7, false)).toEqual({ spacing: 30, radius: 8 });
+    expect(dotStrip(25, false)).toEqual({ spacing: 30, radius: 8 });
+    expect(dotStrip(7, true)).toEqual({ spacing: 30, radius: 8 });
+  });
+
+  it('squeeze up between the page arrows for twenty-five worlds upright', () => {
+    const strip = dotStrip(25, true);
+    // The arrows stand 270 either side of the middle and are 76 across.
+    expect(25 * strip.spacing).toBeLessThanOrEqual(2 * 270 - 76 - 16);
+    expect(strip.radius * 2).toBeLessThan(strip.spacing);
+    expect(strip.radius).toBeGreaterThanOrEqual(4);
   });
 });

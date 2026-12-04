@@ -51,6 +51,8 @@ export const DINO_SCORE: Score = {
   mode: 'minor',
   chords: ['Em', 'Em', 'C', 'D', 'Em', 'Am', 'D', 'Em'],
   swing: 0,
+  // Levelled against the other bands by the offline render (docs/BANDS.md).
+  trim: 1.28,
 
   bed: [
     line('horn_sus', 40, 0.14, ['a+c - a+c -'], true),

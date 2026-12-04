@@ -277,4 +277,11 @@ describe('rooms and palettes', () => {
     );
     expect(others).not.toContain(triple);
   });
+
+  it('trims no band by more than a modest step either way', () => {
+    for (const score of SCORES) {
+      expect(score.trim ?? 1, score.id).toBeGreaterThanOrEqual(0.8);
+      expect(score.trim ?? 1, score.id).toBeLessThanOrEqual(1.4);
+    }
+  });
 });

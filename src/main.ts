@@ -16,6 +16,7 @@ import {
   windowViewSize,
 } from './config';
 import type { BotSim } from './dev/botSim';
+import type { RenderBands } from './dev/renderBand';
 import type { EntranceDebug, RevealDebug } from './dev/revealDebug';
 import { setViewSize, view } from './utils/view';
 import * as poki from './poki';
@@ -41,6 +42,8 @@ declare global {
     __revealGun?: RevealDebug;
     /** Dev-only: plays a granny's entrance without her joining (src/dev/revealDebug.ts). */
     __showGranny?: EntranceDebug;
+    /** Dev-only: renders each band offline and measures its loudness (src/dev/renderBand.ts). */
+    __renderBands?: RenderBands;
   }
 }
 
@@ -166,6 +169,9 @@ async function boot(): Promise<void> {
     // is never in a production bundle.
     void import('./dev/botSim').then(({ installBotSim }) => {
       window.__bot = installBotSim(game);
+    });
+    void import('./dev/renderBand').then(({ renderBands }) => {
+      window.__renderBands = renderBands;
     });
     void import('./dev/revealDebug').then(({ installRevealDebug, installEntranceDebug }) => {
       window.__revealGun = installRevealDebug(game);

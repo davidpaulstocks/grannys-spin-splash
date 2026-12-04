@@ -37,7 +37,7 @@ import { createTourNode } from '../ui/TourNode';
 import { COLOUR, COLOUR_HEX } from '../utils/colour';
 import { textStyle } from '../utils/typography';
 import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH, view } from '../utils/view';
-import { tourLayout, type TourLayout } from './tour/tourLayout';
+import { dotStrip, tourLayout, type TourLayout } from './tour/tourLayout';
 
 /**
  * Layout. A header (back, title, stars owned) over one big card per venue.
@@ -56,8 +56,6 @@ const NODE_SPACING_X = 118;
 const NODE_ROW_OFFSET_Y = 86;
 
 const ARROW_DIAMETER = 64;
-const DOT_SPACING = 30;
-const DOT_RADIUS = 8;
 
 export class TourScene extends Phaser.Scene {
   private _unlocks = new UnlockManager(saveManager);
@@ -112,12 +110,13 @@ export class TourScene extends Phaser.Scene {
     this._pageLayer = this.add.container(0, 0);
     this._buildArrow(-1);
     this._buildArrow(1);
+    const strip = dotStrip(WORLD_DEFS.length, view.portrait);
     this._dots = WORLD_DEFS.map((_, i) =>
       this.add
         .circle(
-          GAME_WIDTH / 2 + (i - (WORLD_DEFS.length - 1) / 2) * DOT_SPACING,
+          GAME_WIDTH / 2 + (i - (WORLD_DEFS.length - 1) / 2) * strip.spacing,
           this._at.dotsY,
-          DOT_RADIUS,
+          strip.radius,
           COLOUR.softSlate,
         )
         .setStrokeStyle(2, COLOUR.ink),

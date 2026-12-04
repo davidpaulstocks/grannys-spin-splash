@@ -51,6 +51,8 @@ export const TOYSHOP_SCORE: Score = {
   mode: 'major',
   chords: ['C', 'Am', 'F', 'G', 'C', 'F', 'G', 'C'],
   swing: 0,
+  // Levelled against the other bands by the offline render (docs/BANDS.md).
+  trim: 1.35,
 
   bed: [
     line('piano', 72, 0.12, ['a+c . . .']),

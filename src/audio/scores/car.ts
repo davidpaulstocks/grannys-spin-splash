@@ -50,6 +50,8 @@ export const CAR_SCORE: Score = {
   mode: 'minor',
   chords: ['Fm7', 'Fm7', 'Bbm7', 'Bbm7', 'Fm7', 'Db', 'Eb7', 'Fm7'],
   swing: 0,
+  // Levelled against the other bands by the offline render (docs/BANDS.md).
+  trim: 1.1,
 
   bed: [
     line('ebass', 29, 0.3, ['r . . . r . . .']),

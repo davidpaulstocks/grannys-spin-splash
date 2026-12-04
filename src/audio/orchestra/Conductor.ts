@@ -104,6 +104,8 @@ export class Conductor {
   readonly stepSeconds: number;
   private readonly _bank: SampleBank;
   private readonly _tonic: number;
+  /** The band's volume trim (Score.trim), on every note it plays. */
+  private readonly _trim: number;
   /** One chord per half bar across the form. */
   private readonly _chords: readonly Chord[];
   private readonly _seats: readonly CompiledSeat[];
@@ -117,6 +119,7 @@ export class Conductor {
     this._bank = bank;
     this.stepSeconds = 60 / score.bpm / 4;
     this._tonic = pitchClass(score.tonic);
+    this._trim = score.trim ?? 1;
 
     if (score.chords.length !== BARS_PER_FORM) {
       throw new Error(`Score "${score.id}" needs ${BARS_PER_FORM} bars of chords`);
@@ -239,7 +242,7 @@ export class Conductor {
       ? 0
       : stackedTone(this.chordAt(step), contour, voiceFloor(part));
     this._bank.play(ctx, graph.channel(sprayChannel(seat)), voiceOf(part), midi, time, {
-      gain: SPRAY_GAIN * level * part.level,
+      gain: SPRAY_GAIN * level * part.level * this._trim,
       ...(part.sustain ? { holdSeconds: SPRAY_HOLD_STEPS * this.stepSeconds } : {}),
     });
   }
@@ -257,7 +260,7 @@ export class Conductor {
     const { part } = compiled;
     const dest = graph.channel(sprayChannel(seat));
     const harmony = this.chordAt(step);
-    const gain = WAKE_CALL_GAIN * part.level;
+    const gain = WAKE_CALL_GAIN * part.level * this._trim;
     if (part.sustain) {
       for (const note of WAKE_CALL_HELD) {
         const midi = stackedTone(harmony, note.tone, voiceFloor(part));
@@ -330,7 +333,7 @@ export class Conductor {
       const velocity =
         event.velocity * velocityScale * (1 + (Math.random() - 0.5) * HUMANISE_VELOCITY);
       this._bank.play(ctx, dest, line.instrument, this._pitch(event, line.floor, step), when, {
-        gain: NOTE_GAIN * line.level * velocity,
+        gain: NOTE_GAIN * line.level * velocity * this._trim,
         ...(line.sustain
           ? { holdSeconds: event.lengthSteps * this.stepSeconds * SUSTAIN_LEGATO }
           : {}),

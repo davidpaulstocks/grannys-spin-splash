@@ -71,11 +71,28 @@ function portrait(v: TourView): TourLayout {
     art: { x: CENTRE_X, y: top + 44 + ART.height / 2, ...ART },
     venueStars: { x: CENTRE_X, y: top + 316 },
     nodes: { x: CENTRE_X, y: top + 492 },
-    lockedLine: { x: CENTRE_X, y: top + 668 },
+    lockedLine: { x: CENTRE_X, y: top + 690 },
     jam: { x: CENTRE_X, y: top + 752 },
     arrows: { offsetX: 270, y: card.y + card.height / 2 + 64 },
     dotsY: card.y + card.height / 2 + 64,
   };
+}
+
+/** The widest the row of page dots may be: most of the screen sideways, the gap between the two page arrows upright. */
+const DOTS_ROOM = { landscape: 1100, portrait: 440 } as const;
+const DOT_SPACING_MAX = 30;
+const DOT_RADIUS_MAX = 8;
+/** A dot's radius as a share of the spacing, once the dots have to squeeze up. */
+const DOT_RADIUS_SHARE = 0.27;
+
+/**
+ * How far apart the page dots stand and how big they are, for `count` worlds: as they always were
+ * while they fit, closer and smaller once there are too many (twenty-five worlds upright).
+ */
+export function dotStrip(count: number, portrait: boolean): { spacing: number; radius: number } {
+  const room = portrait ? DOTS_ROOM.portrait : DOTS_ROOM.landscape;
+  const spacing = Math.min(DOT_SPACING_MAX, room / Math.max(1, count));
+  return { spacing, radius: Math.min(DOT_RADIUS_MAX, spacing * DOT_RADIUS_SHARE) };
 }
 
 /** The Tour map's layout for this view. */

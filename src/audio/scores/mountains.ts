@@ -41,6 +41,8 @@ export const MOUNTAINS_SCORE: Score = {
   mode: 'major',
   chords: ['D', 'G', 'D', 'A', 'D', 'G', 'A', 'D'],
   swing: 0,
+  // Levelled against the other bands by the offline render (docs/BANDS.md).
+  trim: 1.12,
 
   bed: [
     line('organ', 50, 0.12, ['a+c - a+c -'], true),

@@ -50,6 +50,8 @@ export const STADIUM_SCORE: Score = {
   mode: 'minor',
   chords: ['Gm', 'Eb', 'Bb', 'F', 'Gm', 'Eb', 'F', 'Gm'],
   swing: 0,
+  // Levelled against the other bands by the offline render (docs/BANDS.md).
+  trim: 1.15,
 
   bed: [
     line('horn_sus', 43, 0.14, ['a+c - a+c -'], true),
