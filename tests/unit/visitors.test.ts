@@ -47,8 +47,9 @@ function runVisits(
 }
 
 describe('the cast', () => {
-  it('has the thirty-six visitors, each in at least one venue', () => {
-    expect(VISITOR_IDS).toHaveLength(36);
+  it('has thirty-six visitors and six more for each of the seventeen later worlds, each in at least one venue', () => {
+    expect(VISITOR_IDS).toHaveLength(36 + 17 * 6);
+    expect(new Set(VISITOR_IDS).size).toBe(VISITOR_IDS.length);
     const used = new Set(Object.values(VENUE_CAST).flat());
     for (const id of VISITOR_IDS) expect(used.has(id)).toBe(true);
   });

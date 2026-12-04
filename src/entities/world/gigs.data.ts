@@ -13,6 +13,7 @@
 
 import { FRENZY_THRESHOLDS } from '../spinner/spinner.data';
 import { DECK_ROLL_FROM_GIG } from './deckRoll';
+import { GIGS_PER_EXPECTED_GUN, LATER_WORLD_LADDER, LATER_WORLDS } from './laterWorlds.data';
 import { WORLD_DEFS } from './world.data';
 import type { WorldDef } from './world.types';
 
@@ -47,6 +48,7 @@ const BAND_LADDER: Readonly<Record<string, readonly number[]>> = {
   ship: [5, 6, 8, 10, 12, 14, 16, 18],
   jungle: [5, 6, 8, 10, 12, 14, 16, 18],
   castle: [5, 6, 8, 10, 12, 14, 16, 18],
+  ...Object.fromEntries(LATER_WORLDS.map((row) => [row.id, LATER_WORLD_LADDER])),
 };
 
 /** Round length by gig: the first gigs are quick wins, the rest run the full thirty seconds. */
@@ -234,4 +236,11 @@ export const FIRST_PASS_GUNS: Readonly<Record<string, readonly string[]>> = {
     'volcano_blaster',
     'volcano_blaster',
   ],
+  // A later world: its first expected gun for gigs 1 to 4, its second for gigs 5 to 8.
+  ...Object.fromEntries(
+    LATER_WORLDS.map((row) => [
+      row.id,
+      row.guns.flatMap((gun) => new Array<string>(GIGS_PER_EXPECTED_GUN).fill(gun)),
+    ]),
+  ),
 };

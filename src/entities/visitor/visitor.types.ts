@@ -1,5 +1,7 @@
 /** Visitor ids and kinds — the surprises that wander across the wall (see visitor.data.ts). */
 
+import { LATER_VISITOR_IDS } from './visitor.later.ids';
+
 /** Every visitor there is, in the order the painted sheets list them. */
 export const VISITOR_IDS = [
   'cat',
@@ -41,6 +43,8 @@ export const VISITOR_IDS = [
   'raven',
   'crown',
   'golden_key',
+  // The worlds after the Castle (visitor.later.ids.ts)
+  ...LATER_VISITOR_IDS,
 ] as const;
 
 export type VisitorId = (typeof VISITOR_IDS)[number];

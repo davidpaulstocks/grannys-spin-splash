@@ -247,4 +247,34 @@ describe('rooms and palettes', () => {
     expect(castle.bpm).toBeLessThanOrEqual(104);
     expect(resolveRoom(castle).reverbSendMin).toBeGreaterThan(HALL_ROOM.reverbSendMin);
   });
+
+  it.each([
+    'beach',
+    'saloon',
+    'haunted',
+    'toyshop',
+    'sea',
+    'dino',
+    'space',
+    'stadium',
+    'antarctica',
+    'desert',
+    'speedboat',
+    'office',
+    'cricket',
+    'bowling',
+    'car',
+    'train',
+    'mountains',
+  ])('seats %s as a full band with a key and tempo of its own', (id) => {
+    const score = resolveScore(id);
+    expect(score.id).toBe(id);
+    expect(score.seats).toHaveLength(18);
+    expect([...score.lineup].sort()).toEqual(score.seats.map((seat) => seat.id).sort());
+    const triple = `${score.tonic} ${score.mode} ${score.bpm}`;
+    const others = SCORES.filter((other) => other !== score).map(
+      (other) => `${other.tonic} ${other.mode} ${other.bpm}`,
+    );
+    expect(others).not.toContain(triple);
+  });
 });

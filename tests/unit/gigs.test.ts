@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { resolveScore } from '../../src/audio/scores';
-import { gigFor, GIGS_PER_VENUE, newMusicianCount } from '../../src/entities/world/gigs.data';
+import { GUN_LADDER } from '../../src/entities/gun/gun.data';
+import { castFor } from '../../src/entities/visitor/visitorSchedule';
+import {
+  FIRST_PASS_GUNS,
+  gigFor,
+  GIGS_PER_VENUE,
+  newMusicianCount,
+} from '../../src/entities/world/gigs.data';
 import { WORLD_DEFS } from '../../src/entities/world/world.data';
 import { layoutBand } from '../../src/utils/grid';
 
@@ -66,6 +73,33 @@ describe('band layout', () => {
   it('centres a short row', () => {
     const { positions } = layoutBand(3, 0, 0, 900, 300);
     expect(positions.map((p) => p.x)).toEqual([150, 450, 750]);
+  });
+});
+
+describe('the worlds after the Castle', () => {
+  const later = WORLD_DEFS.slice(8);
+
+  it.each(later.map((world) => [world.id, world] as const))(
+    '%s opens 20 stars after the world before it and grows from five musicians to eighteen',
+    (_id, world) => {
+      const before = WORLD_DEFS[WORLD_DEFS.indexOf(world) - 1];
+      expect(world.starsToOpen).toBe((before?.starsToOpen ?? 0) + 20);
+      expect(gigFor(world, 0).band).toBe(5);
+      expect(gigFor(world, GIGS_PER_VENUE - 1).band).toBe(18);
+      expect(resolveScore(world.id).id).toBe(world.id);
+      expect(castFor(world.id)).toHaveLength(7);
+      expect(FIRST_PASS_GUNS[world.id]).toHaveLength(GIGS_PER_VENUE);
+      for (const gun of FIRST_PASS_GUNS[world.id] ?? []) {
+        expect(GUN_LADDER.some((entry) => entry.id === gun)).toBe(true);
+      }
+    },
+  );
+
+  it('always opens a world before every star of the worlds before it is won', () => {
+    for (const world of later) {
+      const before = WORLD_DEFS.indexOf(world);
+      expect(world.starsToOpen).toBeLessThan(before * GIGS_PER_VENUE * 3);
+    }
   });
 });
 

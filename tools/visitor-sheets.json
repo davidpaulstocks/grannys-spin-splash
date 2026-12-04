@@ -96,6 +96,66 @@
         "raven": [[125, 205]],
         "golden_key": [[175, 70]]
       }
+    },
+    "sheet-beach": {
+      "ids": [
+        "beach_umbrella",
+        "beach_towel",
+        "hermit_crab",
+        "pelican",
+        "ice_cream",
+        "golden_starfish"
+      ],
+      "dilate": 3,
+      "holes": {
+        "pelican": [[104, 208]]
+      }
+    },
+    "sheet-saloon": {
+      "ids": ["tumbleweed", "swing_doors", "raccoon", "magpie", "sheriff_star", "golden_horseshoe"],
+      "dilate": 3,
+      "holes": {
+        "magpie": [[130, 200]],
+        "tumbleweed": [[106, 56]]
+      }
+    },
+    "sheet-haunted": {
+      "ids": ["ghost", "cobweb", "bat", "spider", "pumpkin", "golden_sweet"],
+      "dilate": 3,
+      "holes": {
+        "spider": [[99, 157]]
+      }
+    },
+    "sheet-toyshop": {
+      "ids": ["block_tower", "kite", "windup_mouse", "teddy_bear", "spinning_top", "golden_train"],
+      "dilate": 3,
+      "holes": {
+        "block_tower": [[118, 130]],
+        "kite": [[51, 183]],
+        "golden_train": [
+          [198, 72],
+          [131, 68]
+        ]
+      }
+    },
+    "sheet-sea": {
+      "ids": ["jellyfish", "seaweed", "octopus", "pufferfish", "pearl_clam", "golden_seahorse"],
+      "dilate": 3,
+      "holes": {
+        "seaweed": [
+          [152, 115],
+          [194, 170],
+          [84, 109],
+          [195, 193],
+          [65, 137],
+          [172, 92]
+        ],
+        "jellyfish": [[176, 139]]
+      }
+    },
+    "sheet-dino": {
+      "ids": ["fern_frond", "egg_shell", "baby_raptor", "pterodactyl", "dino_egg", "amber_gem"],
+      "dilate": 3
     }
   }
 }

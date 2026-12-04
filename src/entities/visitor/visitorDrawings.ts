@@ -39,6 +39,8 @@ import {
   drawToucan,
   drawVineCurtain,
 } from './jungleDrawings';
+import { drawStandIn } from './genericDrawings';
+import { laterVisitorKind } from './visitor.later.ids';
 import { BALLOON_KNOT, BALLOON_LAYOUT } from './visitorTuning.data';
 import type { VisitorId } from './visitor.types';
 
@@ -233,5 +235,8 @@ export function drawVisitor(g: Gfx, id: VisitorId, state: DrawState): void {
       return drawCrown(g);
     case 'golden_key':
       return drawGoldenKey(g);
+    default:
+      // The worlds after the Castle share one stand-in per kind (genericDrawings.ts).
+      return drawStandIn(g, laterVisitorKind(id), state.leaving);
   }
 }

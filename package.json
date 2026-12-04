@@ -19,6 +19,7 @@
     "grannies": "python3 tools/cut-granny.py",
     "frame": "python3 tools/cut-frame.py",
     "thumbs": "python3 tools/make-world-thumbs.py",
+    "backdrops": "python3 tools/cut-backdrop.py",
     "samples": "node tools/build-orchestra-samples.ts"
   },
   "dependencies": {

@@ -6,6 +6,7 @@
 import type { VisitorDef, VisitorId } from './visitor.types';
 import { CASTLE_VISITOR_DEFS } from './visitor.castle.data';
 import { JUNGLE_VISITOR_DEFS } from './visitor.jungle.data';
+import { LATER_VENUE_CASTS, LATER_VISITOR_DEFS } from './visitor.later.data';
 import { SHIP_VISITOR_DEFS } from './visitor.ship.data';
 
 export const VISITOR_DEFS: Readonly<Record<VisitorId, VisitorDef>> = {
@@ -199,6 +200,7 @@ export const VISITOR_DEFS: Readonly<Record<VisitorId, VisitorDef>> = {
   ...SHIP_VISITOR_DEFS,
   ...JUNGLE_VISITOR_DEFS,
   ...CASTLE_VISITOR_DEFS,
+  ...LATER_VISITOR_DEFS,
   trophy: {
     id: 'trophy',
     kind: 'treat',
@@ -246,6 +248,7 @@ export const VENUE_CAST: Readonly<Record<string, readonly VisitorId[]>> = {
     'crown',
     'golden_key',
   ],
+  ...LATER_VENUE_CASTS,
 };
 
 /** Venue used when an id has no cast of its own. */

@@ -2,13 +2,30 @@
 
 import { familyOf, type InstrumentFamily } from '../orchestra/families';
 import type { Score } from '../orchestra/score.types';
+import { ANTARCTICA_SCORE } from './antarctica';
+import { BEACH_SCORE } from './beach';
+import { BOWLING_SCORE } from './bowling';
+import { CAR_SCORE } from './car';
 import { CASTLE_SCORE } from './castle';
+import { CRICKET_SCORE } from './cricket';
+import { DESERT_SCORE } from './desert';
+import { DINO_SCORE } from './dino';
 import { DISCO_SCORE } from './disco';
 import { FUNFAIR_SCORE } from './funfair';
 import { GARDEN_SCORE } from './garden';
+import { HAUNTED_SCORE } from './haunted';
 import { JUNGLE_SCORE } from './jungle';
 import { KITCHEN_SCORE } from './kitchen';
+import { MOUNTAINS_SCORE } from './mountains';
+import { OFFICE_SCORE } from './office';
+import { SALOON_SCORE } from './saloon';
+import { SEA_SCORE } from './sea';
 import { SHIP_SCORE } from './ship';
+import { SPACE_SCORE } from './space';
+import { SPEEDBOAT_SCORE } from './speedboat';
+import { STADIUM_SCORE } from './stadium';
+import { TOYSHOP_SCORE } from './toyshop';
+import { TRAIN_SCORE } from './train';
 import { WORKSHOP_SCORE } from './workshop';
 
 export const SCORES: readonly Score[] = [
@@ -20,6 +37,23 @@ export const SCORES: readonly Score[] = [
   SHIP_SCORE,
   JUNGLE_SCORE,
   CASTLE_SCORE,
+  BEACH_SCORE,
+  SALOON_SCORE,
+  HAUNTED_SCORE,
+  TOYSHOP_SCORE,
+  SEA_SCORE,
+  DINO_SCORE,
+  SPACE_SCORE,
+  STADIUM_SCORE,
+  ANTARCTICA_SCORE,
+  DESERT_SCORE,
+  SPEEDBOAT_SCORE,
+  OFFICE_SCORE,
+  CRICKET_SCORE,
+  BOWLING_SCORE,
+  CAR_SCORE,
+  TRAIN_SCORE,
+  MOUNTAINS_SCORE,
 ];
 
 const BY_ID: ReadonlyMap<string, Score> = new Map(SCORES.map((score) => [score.id, score]));

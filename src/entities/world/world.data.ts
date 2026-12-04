@@ -1,8 +1,8 @@
 /**
- * WORLD_DEFS — all 8 worlds: the prototype's five (CLAUDE.md §1, §4;
+ * WORLD_DEFS — every world: the prototype's five (CLAUDE.md §1, §4;
  * re-planned into v1 scope 2026-09-11, see BACKLOG.md), the Pirate Ship
  * (2026-11-27), the Jungle (2026-11-30) and the Castle (2026-12-04), the first two of the nineteen new
- * worlds of docs/NEXT_SESSION_BRIEF.md. Round length is 30 s per §4.
+ * worlds of docs/NEXT_SESSION_BRIEF.md, then the worlds listed in laterWorlds.data.ts. Round length is 30 s per §4.
  *
  * Grid/types/movingTargets/goldenFrequent are extracted
  * verbatim from the reference prototype's `WORLDS` table
@@ -17,9 +17,29 @@
  * and Kitchen/Funfair filled in between.
  */
 
+import {
+  LATER_WALL_AREA,
+  LATER_WORLD_GRID,
+  LATER_WORLDS,
+  type LaterWorldRow,
+} from './laterWorlds.data';
 import type { WorldDef } from './world.types';
 
 export const ROUND_LENGTH_SECONDS = 30;
+
+/** A later world's row (laterWorlds.data.ts) as a full world: they all share one grid and round length. */
+function laterWorldDef(row: LaterWorldRow): WorldDef {
+  return {
+    id: row.id,
+    name: row.name,
+    bg: `world_${row.id}_bg`,
+    grid: LATER_WORLD_GRID,
+    types: row.types,
+    time: ROUND_LENGTH_SECONDS,
+    starsToOpen: row.starsToOpen,
+    wallArea: row.wallArea ?? LATER_WALL_AREA,
+  };
+}
 
 export const WORLD_DEFS: readonly WorldDef[] = [
   {
@@ -122,6 +142,7 @@ export const WORLD_DEFS: readonly WorldDef[] = [
     // over the pillars either side of it, so an eighteen-piece band has room.
     wallArea: { x: 280, y: 125, width: 720, height: 400 },
   },
+  ...LATER_WORLDS.map(laterWorldDef),
 ];
 
 export const DEFAULT_WORLD_ID = 'garden';
@@ -156,6 +177,7 @@ export const SPINNER_PALETTE_BY_WORLD: Readonly<Record<string, readonly string[]
   jungle: ['#7FD9A8', '#FF6BA8', '#FF8A3D', '#FFC93C'],
   // Castle: royal pink and gold, window blue, stone.
   castle: ['#FF6BA8', '#FFC93C', '#4DB3E5', '#6B6F8C'],
+  ...Object.fromEntries(LATER_WORLDS.map((row) => [row.id, row.palette])),
 };
 
 /**
@@ -242,6 +264,12 @@ export const WORLD_EASTER_EGG: Readonly<Record<string, WorldEasterEgg>> = {
   ship: { text: 'AHOY!', textColour: '#4DB3E5', confetti: [0x4db3e5, 0xffc93c, 0xf5f2e8] },
   jungle: { text: 'ROAR!', textColour: '#7FD9A8', confetti: [0x7fd9a8, 0xff8a3d, 0xffc93c] },
   castle: { text: 'HUZZAH!', textColour: '#FFC93C', confetti: [0xff6ba8, 0xffc93c, 0x4db3e5] },
+  ...Object.fromEntries(
+    LATER_WORLDS.map((row) => [
+      row.id,
+      { text: row.shout, textColour: row.shoutColour, confetti: row.confetti },
+    ]),
+  ),
 };
 
 /** How often a level-up triggers its world's easter egg — rare enough to stay a surprise. */

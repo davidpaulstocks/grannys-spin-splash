@@ -15,6 +15,7 @@ import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../config';
 import { keepPlaced, view } from '../../utils/view';
 import { BACKGROUND_DRAWERS } from './backdropDrawings';
+import { LATER_WORLDS } from './laterWorlds.data';
 
 /**
  * worldId → texture key + file path for every world's illustrated backdrop
@@ -35,6 +36,12 @@ const WORLD_BG_ASSETS: Readonly<Record<string, PictureAsset>> = {
   ship: { key: 'world_ship_bg', path: 'sprites/worlds/ship_bg.webp' },
   jungle: { key: 'world_jungle_bg', path: 'sprites/worlds/jungle_bg.webp' },
   castle: { key: 'world_castle_bg', path: 'sprites/worlds/castle_bg.webp' },
+  ...Object.fromEntries(
+    LATER_WORLDS.map((row) => [
+      row.id,
+      { key: `world_${row.id}_bg`, path: `sprites/worlds/${row.id}_bg.webp` },
+    ]),
+  ),
 };
 
 /**
@@ -51,6 +58,7 @@ const WORLD_BG_READY: ReadonlySet<string> = new Set([
   'ship',
   'jungle',
   'castle',
+  ...LATER_WORLDS.map((row) => row.id),
 ]);
 
 /** Worlds whose tall painting (for a phone held upright) is in `public/sprites/worlds/<id>_bg_tall.webp`. */
@@ -63,6 +71,7 @@ const WORLD_BG_TALL_READY: ReadonlySet<string> = new Set([
   'ship',
   'jungle',
   'castle',
+  ...LATER_WORLDS.map((row) => row.id),
 ]);
 
 /** The colour a world's tile on Home shows until its painting arrives. */

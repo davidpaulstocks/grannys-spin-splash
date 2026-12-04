@@ -5,6 +5,8 @@
  * then add the ids it prints here. Painted pictures should face right.
  */
 
+import { LATER_WORLDS } from '../world/laterWorlds.data';
+import { LATER_CASTS } from './visitor.later.ids';
 import type { VisitorId } from './visitor.types';
 
 export const VISITOR_ART_READY: readonly VisitorId[] = [
@@ -44,6 +46,8 @@ export const VISITOR_ART_READY: readonly VisitorId[] = [
   'umbrella',
   'vine_curtain',
   'watering_can',
+  // A later world is listed (laterWorlds.data.ts) only once its sheet is painted and cut.
+  ...LATER_WORLDS.flatMap((world) => LATER_CASTS[world.id]),
 ];
 
 /** Painted pictures that were drawn facing left; they are mirrored once so every visitor faces right before it is turned to face the way it is going. */
@@ -53,4 +57,6 @@ export const VISITOR_ART_FACES_LEFT: readonly VisitorId[] = [
   'watering_can',
   'dodgem',
   'toucan',
+  'windup_mouse',
+  'pufferfish',
 ];
