@@ -59,4 +59,7 @@ export const VISITOR_ART_FACES_LEFT: readonly VisitorId[] = [
   'toucan',
   'windup_mouse',
   'pufferfish',
+  'baby_raptor',
+  'golden_fish',
+  'dolphin',
 ];

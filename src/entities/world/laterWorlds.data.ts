@@ -4,9 +4,8 @@
  * star settings as the Jungle and the Castle), so a new world is a row here,
  * its three paintings (`<id>_bg.webp`, `<id>_bg_tall.webp`, `<id>_thumb.webp`
  * and six visitor pictures) and its score (`src/audio/scores/<id>.ts`).
- * A world is in the game only once its paintings are (`PAINTED_WORLDS`):
  * world.data.ts, gigs.data.ts, worldBackgrounds.ts and visitorArt.data.ts
- * all read `LATER_WORLDS`.
+ * all read `LATER_WORLDS`, so add a row only once the world's paintings are in.
  */
 
 import type { SpinnerKind } from '../spinner/spinner.types';
@@ -44,14 +43,8 @@ export const LATER_WALL_AREA = { x: 280, y: 125, width: 720, height: 400 } as co
 /** How many gigs a first pass plays on each of its two expected guns. */
 export const GIGS_PER_EXPECTED_GUN = 4;
 
-/**
- * How many of the planned worlds below have their paintings in the game. They are painted in the
- * order listed, so the worlds that are live are the first this many.
- */
-const PAINTED_WORLDS = 5;
-
-/** Every world planned after the Castle, in the order they open (docs/NEXT_SESSION_BRIEF.md). */
-const PLANNED_WORLDS: readonly LaterWorldRow[] = [
+/** Every world after the Castle, in the order they open (docs/NEXT_SESSION_BRIEF.md). All seventeen are painted and in the game. */
+export const LATER_WORLDS: readonly LaterWorldRow[] = [
   {
     id: 'beach',
     name: 'Beach',
@@ -240,6 +233,3 @@ const PLANNED_WORLDS: readonly LaterWorldRow[] = [
     guns: ['macaron_blaster', 'macaron_blaster'],
   },
 ];
-
-/** The later worlds that are in the game. */
-export const LATER_WORLDS: readonly LaterWorldRow[] = PLANNED_WORLDS.slice(0, PAINTED_WORLDS);

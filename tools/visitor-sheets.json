@@ -156,6 +156,102 @@
     "sheet-dino": {
       "ids": ["fern_frond", "egg_shell", "baby_raptor", "pterodactyl", "dino_egg", "amber_gem"],
       "dilate": 3
+    },
+    "sheet-space": {
+      "ids": ["asteroid", "satellite", "alien", "robot", "shooting_star", "golden_planet"],
+      "dilate": 3,
+      "holes": {
+        "golden_planet": [
+          [53, 160],
+          [197, 89]
+        ]
+      }
+    },
+    "sheet-stadium": {
+      "ids": ["foam_hand", "scarf", "fox_cub", "hedgehog", "golden_boot", "golden_football"],
+      "dilate": 3
+    },
+    "sheet-antarctica": {
+      "ids": ["iceberg", "expedition_tent", "seal_pup", "albatross", "snow_globe", "golden_fish"],
+      "dilate": 3,
+      "holes": {
+        "albatross": [[124, 197]]
+      }
+    },
+    "sheet-desert": {
+      "ids": ["sand_whirlwind", "flying_rug", "fennec_fox", "meerkat", "watermelon", "golden_lamp"],
+      "dilate": 3,
+      "holes": {
+        "golden_lamp": [[211, 93]]
+      }
+    },
+    "sheet-speedboat": {
+      "ids": [
+        "spray_wave",
+        "inflatable_ring",
+        "dolphin",
+        "cormorant",
+        "beach_ball",
+        "golden_anchor"
+      ],
+      "dilate": 3,
+      "holes": {
+        "inflatable_ring": [[117, 103]],
+        "cormorant": [[117, 207]],
+        "golden_anchor": [[125, 34]]
+      }
+    },
+    "sheet-office": {
+      "ids": [
+        "flying_papers",
+        "swivel_chair",
+        "office_mouse",
+        "robot_vacuum",
+        "doughnut",
+        "golden_stapler"
+      ],
+      "dilate": 3,
+      "holes": {
+        "doughnut": [[120, 109]],
+        "swivel_chair": [[164, 107]]
+      }
+    },
+    "sheet-cricket": {
+      "ids": ["cricket_bat", "pitch_cover", "mole", "mallard", "scone", "golden_cricket_ball"],
+      "dilate": 3
+    },
+    "sheet-bowling": {
+      "ids": ["bowling_ball", "pin_rack", "hamster", "grinning_pin", "milkshake", "golden_pin"],
+      "dilate": 3
+    },
+    "sheet-car": {
+      "ids": [
+        "road_map",
+        "fluffy_dice",
+        "happy_dog",
+        "bumblebee",
+        "travel_sweets",
+        "golden_car_key"
+      ],
+      "dilate": 3,
+      "holes": {
+        "fluffy_dice": [[160, 21]],
+        "golden_car_key": [[153, 31]]
+      }
+    },
+    "sheet-train": {
+      "ids": ["steam_puff", "suitcases", "conductor_mouse", "jackdaw", "sandwich", "golden_ticket"],
+      "dilate": 3,
+      "holes": {
+        "jackdaw": [[117, 197]]
+      }
+    },
+    "sheet-mountains": {
+      "ids": ["fluffy_cloud", "hang_glider", "marmot", "mountain_goat", "cheese", "golden_cowbell"],
+      "dilate": 3,
+      "holes": {
+        "hang_glider": [[153, 152]]
+      }
     }
   }
 }
