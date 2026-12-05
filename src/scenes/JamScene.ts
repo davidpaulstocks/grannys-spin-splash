@@ -56,6 +56,7 @@ import { FireControl } from './game/FireControl';
 import { FrenzyController } from './game/FrenzyController';
 import { LEVEL_UP_ACCENT } from './game/levelUpAccent';
 import { LevelUpFlair } from './game/LevelUpFlair';
+import { lightShowFor, type LightShow } from './game/LightShow';
 import { MusicReactions } from './game/MusicReactions';
 import { bindPauseHandlers } from './game/pauseHandlers';
 import { WaterCollisions } from './game/WaterCollisions';
@@ -92,6 +93,7 @@ export class JamScene extends Phaser.Scene {
   private _playerClicked = false;
   private _countIn!: CountIn;
   private _music!: MusicReactions;
+  private _lights!: LightShow;
   private _flair!: LevelUpFlair;
   private _fire!: FireControl;
   private _collisions!: WaterCollisions;
@@ -154,6 +156,7 @@ export class JamScene extends Phaser.Scene {
     this._jet = new WaterJet(this, this._waterPool);
     this._jet.drawBehind(this._gunSprite);
     this._music = new MusicReactions(this, this._world, this._gig);
+    this._lights = lightShowFor(this, this._world.id, () => this._spinners, this._granny);
     this._flair = new LevelUpFlair(this, this._world);
     this._collisions = new WaterCollisions({
       scene: this,
@@ -237,6 +240,7 @@ export class JamScene extends Phaser.Scene {
     audioOrchestra.setRoundProgress(JAM_ROUND_PROGRESS);
     this._fire.update(time, this._started, this._intro?.isPlaying() === true);
     this._music.react(time, this._spinners, this._frenzy.active);
+    this._lights.update(time, this._frenzy.active);
     this._collisions.update();
     this._frenzy.updateWindow(time);
     this._waterBar.update((this._cannon.tank / this._gun.tank) * PERCENT, this._cannon.isPumping);

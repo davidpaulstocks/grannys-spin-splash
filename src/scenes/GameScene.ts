@@ -59,6 +59,7 @@ import { FrenzyController } from './game/FrenzyController';
 import { LevelUpFlair } from './game/LevelUpFlair';
 import { LEVEL_UP_ACCENT } from './game/levelUpAccent';
 import { GoalCard } from './game/GoalCard';
+import { lightShowFor, type LightShow } from './game/LightShow';
 import { MusicReactions } from './game/MusicReactions';
 import { PowerUpEffects } from './game/PowerUpEffects';
 import { RewardLoop } from './game/RewardLoop';
@@ -103,6 +104,7 @@ export class GameScene extends Phaser.Scene {
   /** Coins, stars, the groove and the coin fountain (see game/RewardLoop.ts); src/dev/botSim.ts reads it by name. */
   private _reward!: RewardLoop;
   private _music!: MusicReactions;
+  private _lights!: LightShow;
   private _goalCard!: GoalCard;
   private _guide!: FirstRunGuide;
   private _flair!: LevelUpFlair;
@@ -182,6 +184,7 @@ export class GameScene extends Phaser.Scene {
     this._jet = new WaterJet(this, this._waterPool);
     this._jet.drawBehind(this._gunSprite);
     this._music = new MusicReactions(this, this._world, this._gig);
+    this._lights = lightShowFor(this, this._world.id, () => this._spinners, this._granny);
     this._guide = new FirstRunGuide(this, this._world);
     this._flair = new LevelUpFlair(this, this._world);
     this._reward = new RewardLoop({
@@ -225,6 +228,7 @@ export class GameScene extends Phaser.Scene {
     this._frenzyMeter.on('full', () => this._frenzy.start());
     // At 80% of the band at full the orchestra leans in toward the Frenzy drop.
     this._frenzyMeter.on('miniHigh', () => audioOrchestra.onFrenzyNear());
+    this._frenzyMeter.on('miniHigh', () => this._lights.hintMissing());
 
     // A brief turn-to-face-the-wall before play, skipped at GO. The round
     // clock doesn't start until GO, so this costs the player no time.
@@ -321,6 +325,7 @@ export class GameScene extends Phaser.Scene {
 
     this._fire.update(time, this._started, introPlaying);
     this._music.react(time, this._spinners, this._frenzy.active);
+    this._lights.update(time, this._frenzy.active);
     this._collisions.update();
     this._frenzy.updateWindow(time);
 
@@ -381,6 +386,7 @@ export class GameScene extends Phaser.Scene {
     this._flair.sparkBurst(spinner, newState);
     this._flair.maybeEasterEgg(spinner);
     if (newState === SpinnerState.FULL) {
+      this._lights.fullPop(spinner);
       this._flair.maybeEncourage();
       this._guide.onSpinnerFull();
     }
@@ -443,6 +449,7 @@ export class GameScene extends Phaser.Scene {
    */
   private _endRound(): void {
     this._roundOver = true;
+    this._lights.rest();
     // Everything from the gig leaves the stage at once; only the finish and its verdict may speak.
     stageFor(this).closeForFinish();
     this._frenzy.cutShort();

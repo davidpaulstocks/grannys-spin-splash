@@ -168,7 +168,7 @@ export const INSTRUMENT_MOUNT = {
   /** Degrees a quiet (stopped) instrument slumps to one side. */
   sleepTiltDegrees: 18,
   /** Brightness multiplier (0-1) of a quiet instrument. */
-  sleepBrightness: 0.72,
+  sleepBrightness: 0.56,
   /** How much a full pulse enlarges the picture, and lifts it (fraction of radius). */
   pulseScale: 0.22,
   pulseLift: 0.08,

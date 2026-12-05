@@ -16,11 +16,15 @@ import { EASE } from '../../utils/tween';
 
 /** See getGunGripOrigin()'s doc comment for how this was measured. */
 const HAND_HEIGHT_FRACTION = 0.58;
+/** How high she bobs on the hardest beat, px. */
+const BEAT_BOB_PX = 7;
 
 export class Granny extends Phaser.GameObjects.Container {
   private readonly _grannyId: string;
   private readonly _sprite: Phaser.GameObjects.Image;
   private _firing = false;
+  /** How far the beat has lifted her, px (see setBeatBob). */
+  private _bob = 0;
 
   constructor(scene: Phaser.Scene, x: number, y: number, grannyId: string) {
     super(scene, x, y);
@@ -117,6 +121,16 @@ export class Granny extends Phaser.GameObjects.Container {
    */
   getGunGripOrigin(): { x: number; y: number } {
     const feetY = this.y + GRANNY_HEIGHT / 2;
-    return { x: this.x, y: feetY - GRANNY_HEIGHT * HAND_HEIGHT_FRACTION };
+    return { x: this.x, y: feetY - GRANNY_HEIGHT * HAND_HEIGHT_FRACTION - this._bob };
+  }
+
+  /**
+   * Bobs her to the beat (the light show, scenes/game/LightShow.ts): `amount` is 0 at rest, 1 at
+   * the top of the hardest bob. Her picture rises inside the container, and the gun in her hands
+   * rises with it, so her feet's place on the ground and her aim are untouched.
+   */
+  setBeatBob(amount: number): void {
+    this._bob = Math.max(0, Math.min(1, amount)) * BEAT_BOB_PX;
+    this._sprite.y = GRANNY_HEIGHT / 2 - this._bob;
   }
 }
