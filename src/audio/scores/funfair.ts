@@ -9,7 +9,7 @@
 
 import type { Bars, Score } from '../orchestra/score.types';
 import { BANDSTAND_ROOM } from './rooms';
-import { held, line, struck, tuttiFrenzy } from './shared';
+import { held, line, struck } from './shared';
 
 const CAROUSEL_TUNE: Bars = [
   "5 3 1 3 5 3 1' .",
@@ -22,12 +22,38 @@ const CAROUSEL_TUNE: Bars = [
   "1' - 5 - 1' - . .",
 ];
 
+/**
+ * Added 2026-12-05, on top of the parts the owner heard and liked. A brass band's tune is never
+ * alone: the euphonium sings a slower tune of its own underneath, falling where the carousel tune
+ * rises, and the solo clarinet runs up the chord in the two bars where the tune holds its breath.
+ */
+const EUPHONIUM_COUNTER: Bars = [
+  '1 - - - 3 - 1 -',
+  '3 - - - 1 - 6 -',
+  '7 - - - 5 - 7 -',
+  '2 - 7 - 6 - 5 -',
+  '1 - - - 3 - 1 -',
+  '4 - - - 6 - 4 -',
+  '5 - 7 - 2 - 7 -',
+  '1 - - - - - . .',
+];
+const CLARINET_OBBLIGATO: Bars = [
+  '.',
+  ". . . . . . 1' 2'",
+  '.',
+  ". . 5 7 2' 4' 2' 7",
+  '.',
+  ". . . . . . 1' 6",
+  '.',
+  ". . 3' 1' 5 3' 1' .",
+];
+
 export const FUNFAIR_SCORE: Score = {
   id: 'funfair',
   bpm: 120,
   tonic: 'F',
   mode: 'major',
-  chords: ['F', 'F', 'C7', 'C7', 'F', 'Bb', 'C7', 'F'],
+  chords: ['F', 'F/A', 'C7/G', 'C7', 'F', 'Bb', 'C7', 'F'],
   swing: 0,
 
   bed: [
@@ -82,21 +108,13 @@ export const FUNFAIR_SCORE: Score = {
     struck('bassoon', 'Bassoon', 'bassoon_stac', 41, 0.65, ['. f . f . f . f'], {
       light: ['. . . f . . . f'],
     }),
-    held('euphonium', 'Euphonium', 'trombone_sus', 46, 0.46, ['z - - - f - - -'], {
+    held('euphonium', 'Euphonium', 'trombone_sus', 46, 0.46, EUPHONIUM_COUNTER, {
       icon: 'euphonium',
       light: ['z -'],
     }),
-    held(
-      'clarinet',
-      'Solo Clarinet',
-      'clarinet_sus',
-      60,
-      0.5,
-      ['. . . . t - f -', '. . t - f - o -'],
-      {
-        light: ['. . . . t - - -'],
-      },
-    ),
+    held('clarinet', 'Solo Clarinet', 'clarinet_sus', 60, 0.5, CLARINET_OBBLIGATO, {
+      light: ['.', '.', '.', ". . 5 . 2' . . .", '.', '.', '.', ". . 3' . 5 . . ."],
+    }),
     struck('guitar', 'Guitar', 'jazz_guitar', 53, 0.42, ['r f o f r f o f'], {
       icon: 'acoustic_guitar',
       light: ['r . o . r . o .'],
@@ -128,7 +146,19 @@ export const FUNFAIR_SCORE: Score = {
     line('trombone_stac', 48, 0.4, ['. a+c . a+c . a+c . a+c']),
     line('tambourine', 0, 0.3, ['x x? x x? x x? x x?']),
   ],
-  frenzy: tuttiFrenzy(60, 72, 36),
+  // Splash Frenzy is a circus gallop: the trumpets' "da-da-da DAA", the piccolo trilling, the tuba at the double.
+  frenzy: [
+    line('trumpet_stac', 60, 0.6, [
+      "5 5 5 . 1' . 3' . 5' . 3' . 1' . . .",
+      "5 5 5 . 2' . 4' . 5' . 4' . 2' . . .",
+    ]),
+    line('flute_stac', 77, 0.34, ['a c d c a c d c a c d c a c d c']),
+    line('tuba_stac', 34, 0.7, ['z . f . z . f .']),
+    line('trombone_stac', 48, 0.4, ['. a+c . a+c . a+c . a+c']),
+    line('snare', 0, 0.4, ['x x? x? x x x? x? x x x? x? x x x! x! x!']),
+    line('bass_drum', 0, 0.8, ['x . x . x . x .']),
+    line('cymbal_crash', 0, 0.3, ['x . . . . . . .', '.']),
+  ],
 
   // An open bandstand; the brass band's own voices for the fanfare, the closing chord and the chimes.
   room: BANDSTAND_ROOM,

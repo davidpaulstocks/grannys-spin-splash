@@ -103,6 +103,18 @@ All twenty are still written for instruments already recorded, so none costs a d
 
 **To hear them: the `?listen` test link** (`ListenScene.ts`, `scenes/listen/`): one button per world; a tap plays that band through the real orchestra as a good gig would build it (the first three musicians, half the band, everyone, the last push, Splash Frenzy, the closing chord), in 25 to 65 seconds. It is a test link and must be removed with `?venue=&gig=` and `?jam=` before submission.
 
+### The first five bands enhanced (2026-12-05, not heard)
+
+The owner, after the recomposition: "Enhance the original music for those initial worlds too. I want them all to sound amazing." He had heard and liked these five, so nothing he approved was replaced: each keeps its key, tempo, feel, tune and opening line-up, and gains what a composer would add next.
+
+- **Garden:** the clarinet stopped holding chord notes and now **answers the flute**, moving where the flute holds still. The harmony gained sevenths, a bass that steps (G, F sharp, E, C, B, E, A, C, D) and a **4-3 suspension at the cadence** (D sus 4 falling to D). The violins climb above their line in the second half, the horn calls a rising fourth at the end of each half, the cellos step toward the next chord. Its Splash Frenzy is the orchestra's tutti with a flute run and held horns on top.
+- **Kitchen:** the bass used to climb the same four chord notes every bar; it now **walks** (four notes a bar, the last always a step from the next root). The trombone plays the **guide tones** (the third of one chord is the seventh of the next, so one held note carries each ii-V). The piano comps a two-bar rhythm.
+- **Workshop:** at full speed a second guitar joins the hook **a third above** (twin-lead harmony), and the bass pops the octave into every fourth bar.
+- **Funfair:** the bass line now moves (F, A, G, C in place of F, F, C, C). The **euphonium sings a countermelody** under the carousel tune, falling where the tune rises; the solo clarinet runs up the chord in the two bars where the tune holds. It has **its own Splash Frenzy**, a circus gallop (it borrowed the orchestra's before).
+- **Disco:** sevenths on every chord and a turnaround through A minor 7 that pulls bar eight back to the top; the electric piano plays those sevenths; the octave bass walks up into every fourth bar.
+
+Every one of the twenty-five bands now has a Splash Frenzy no other band plays (`bandVariety.test.ts`). Offline render after the changes: Garden 0.189 RMS whole band (as before), Workshop 0.169, Kitchen 0.142, Funfair 0.154, Disco 0.175; nothing clips.
+
 ### Offline renders of all twenty-five bands (2026-12-04, after the recomposition)
 
 `window.__renderBands()` (`src/dev/renderBand.ts`, dev build only) plays each band's eight-bar form into an offline context through the game's own signal path, with every seated musician at full speed, and reads the loudest sample, the average level (RMS) and the share of samples at the ceiling.

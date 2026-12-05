@@ -40,7 +40,7 @@ const BASS_EIGHTHS: Bars = [
   'r! r r r! r! r r r',
   'r! r r r! r! r r r',
   'r! r r r! r! r r r',
-  'r! r r r! r! r r f',
+  'r! r r o r! r o f',
 ];
 
 /** The lead guitar's hook: A minor pentatonic, a few notes and then air. Repeats every four bars, with a turnaround at the end. */
@@ -53,6 +53,18 @@ const HOOK: Bars = [
   '5 . 5 4 3 . . .',
   '1 . 1 3 5 . 7 .',
   "5 . 7 . 1' . . .",
+];
+
+/** Added 2026-12-05: the hook a third higher, for the second guitar that joins at full speed. */
+const HOOK_HARMONY: Bars = [
+  '3 . 3 5 7 . . .',
+  '7 . 7 6 5 . . .',
+  "3 . 3 5 7 . 2' .",
+  '7 . 5 . 3 . . .',
+  '3 . 3 5 7 . . .',
+  '7 . 7 6 5 . . .',
+  "3 . 3 5 7 . 2' .",
+  "7 . 2' . 3' . . .",
 ];
 
 export const WORKSHOP_SCORE: Score = {
@@ -119,6 +131,8 @@ export const WORKSHOP_SCORE: Score = {
     struck('lead', 'Lead Guitar', 'jazz_guitar', 57, 0.55, HOOK, {
       light: ["1' . . . 5 . . .", '6 . . . 3 . . .', "1' . . . 5 . . .", '5 . . . 1 . . .'],
       drive: LEAD_DRIVE,
+      // At full speed a second guitar joins a third above: the twin-lead harmony of every stadium band.
+      ornament: line('jazz_guitar', 57, 0.32, HOOK_HARMONY, false, LEAD_DRIVE),
       sprayFloor: 57,
     }),
 

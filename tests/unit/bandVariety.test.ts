@@ -3,8 +3,6 @@ import { describe, expect, it } from 'vitest';
 import type { Line, Score } from '../../src/audio/orchestra/score.types';
 import { SCORES } from '../../src/audio/scores';
 
-/** The two bands that still close on the orchestra's shared tutti (the Garden, and the Funfair that borrows it). */
-const SHARED_TUTTI = new Set(['garden', 'funfair']);
 /** The most pitched parts one band may have note for note in common with any other single band. */
 const MOST_SHARED_PARTS = 3;
 
@@ -20,11 +18,7 @@ function pitchedParts(score: Score): Set<string> {
 
 describe('every band is its own piece of music', () => {
   it('gives each band a Splash Frenzy no other band plays', () => {
-    const own = SCORES.filter((score) => !SHARED_TUTTI.has(score.id));
-    const seen = new Set(own.map((score) => signature(score.frenzy)));
-    expect(seen.size).toBe(own.length);
-    const tutti = signature(SCORES.find((score) => score.id === 'garden')?.frenzy ?? []);
-    for (const score of own) expect(signature(score.frenzy), score.id).not.toBe(tutti);
+    expect(new Set(SCORES.map((score) => signature(score.frenzy))).size).toBe(SCORES.length);
   });
 
   it('gives each band from the Pirate Ship on a finale of its own', () => {

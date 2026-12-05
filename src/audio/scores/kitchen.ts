@@ -12,12 +12,35 @@
  * sixteenth written between them would land in the wrong place.
  */
 
-import type { Score } from '../orchestra/score.types';
+import type { Bars, Score } from '../orchestra/score.types';
 import { CLUB_ROOM } from './rooms';
 import { held, line, struck } from './shared';
 
 /** Triplet swing: the off-beat eighth lands two-thirds of the way through the beat. */
 const TRIPLET_SWING = 1 / 6;
+
+/**
+ * Added 2026-12-05, on top of the parts the owner heard and liked. The bass used to climb the same
+ * four chord notes in every bar; now it walks, as a jazz bass does: four notes a bar, the last of
+ * them always a step away from the next chord's root, so each bar leans into the next.
+ */
+const WALKING_BASS: Bars = [
+  "1 3' 5' 7'",
+  "6' 5' 4' 3'",
+  "2 4' 6' 4'",
+  "5' 7' 6' 4'",
+  "3' 5' 7' 5'",
+  "6' 5' 4' 3'",
+  "2 4' 6' 4'",
+  "5' 4' 2 7",
+];
+/** The piano comps a two-bar rhythm instead of one bar over and over. */
+const PIANO_COMP: Bars = ['t+s . . t+s . . . .', '. . t+s . . . t+s .'];
+/**
+ * The trombone plays the guide tones: the third of one chord is the seventh of the next, so one
+ * held note (or a single step) carries the whole harmony through each ii-V.
+ */
+const GUIDE_TONES: Bars = ['t - - -', 's - - -', 't - - -', 's - - -'];
 
 export const KITCHEN_SCORE: Score = {
   id: 'kitchen',
@@ -35,7 +58,7 @@ export const KITCHEN_SCORE: Score = {
 
   seats: [
     // ── The quartet ──────────────────────────────────────────────────────
-    struck('bass', 'Double Bass', 'jazz_bass', 28, 0.9, ['r t f s'], {
+    struck('bass', 'Double Bass', 'jazz_bass', 28, 0.9, WALKING_BASS, {
       light: ['r . f .'],
       sprayFloor: 40,
     }),
@@ -44,7 +67,7 @@ export const KITCHEN_SCORE: Score = {
       with: [line('hat_chick', 0, 0.3, ['. x . x'])],
       ornament: line('ride_bell', 0, 0.22, ['x . . .', '. . . .']),
     }),
-    struck('piano', 'Piano', 'piano', 48, 0.56, ['t+s . . t+s . . . .'], {
+    struck('piano', 'Piano', 'piano', 48, 0.56, PIANO_COMP, {
       light: ['t+s . . . . . . .'],
       ornament: line('piano', 60, 0.3, ['. . . . . . t+s .']),
     }),
@@ -94,7 +117,7 @@ export const KITCHEN_SCORE: Score = {
     ),
 
     // ── The horns and the colour ─────────────────────────────────────────
-    held('trombone', 'Trombone', 'trombone_sus', 43, 0.48, ['t - - - s - - -'], {
+    held('trombone', 'Trombone', 'trombone_sus', 43, 0.48, GUIDE_TONES, {
       light: ['t -'],
     }),
     struck('kick', 'Kick Drum', 'kick_soft', 0, 0.5, ['x? x? x? x?'], {

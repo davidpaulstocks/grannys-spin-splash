@@ -10,15 +10,71 @@
  * finale drives it home.
  */
 
-import type { Score } from '../orchestra/score.types';
+import type { Bars, Score } from '../orchestra/score.types';
 import { drivingFinale, held, line, struck, tuttiFrenzy } from './shared';
+
+/**
+ * Added 2026-12-05, on top of the parts the owner heard and liked. The clarinet no longer just
+ * holds chord notes: it answers the flute, moving where the flute holds still, and at the cadence
+ * it plays the oldest trick in the book, hanging on the fourth of the last chord and falling to
+ * the third (a 4-3 suspension over D sus 4 to D).
+ */
+const CLARINET_ANSWER: Bars = [
+  '3 - - - . . 1 2',
+  '2 - - - . . 7, 1',
+  '1 - - - . 3 2 1',
+  '1 - 3 - 5 - 3 -',
+  '3 - - - . . 5 3',
+  '5 - - - . . 3 2',
+  '1 - 3 - 6 - 5 -',
+  '2 - 1 - 7, - - -',
+];
+/** The violins hold their line for the first half and climb above it for the second. */
+const VIOLIN_LINE: Bars = [
+  'c - c b',
+  'c - c b',
+  'c - c b',
+  'c - b -',
+  'd - c -',
+  'd - c b',
+  'd - - c',
+  'c - b -',
+];
+/** The horn holds the middle of the chord and calls (a rising fourth) at the end of each half. */
+const HORN_CALLS: Bars = [
+  'b - - -',
+  'b - - -',
+  'b - - -',
+  'b - 5 1',
+  'b - - -',
+  'c - - -',
+  'b - - -',
+  '5 - 2 -',
+];
+/** The cellos step toward the next chord at the end of each half instead of sitting on the root. */
+const CELLO_LINE: Bars = [
+  'z - - f',
+  'z - - f',
+  'z - - f',
+  'z - t f',
+  'z - - f',
+  'z - - f',
+  'z - z -',
+  'z - z -',
+];
+const GLOCK_SPARKLE: Bars = [
+  ". . f . r' . . t",
+  ". t . . f . r' .",
+  ". . f . r' . t' .",
+  ". t . r' . f . .",
+];
 
 export const GARDEN_SCORE: Score = {
   id: 'garden',
   bpm: 96,
   tonic: 'G',
   mode: 'major',
-  chords: ['G', 'D/F#', 'Em', 'C', 'G', 'Em', 'C', 'D'],
+  chords: ['G', 'D/F#', 'Em7', 'Cmaj7', 'G/B', 'Em7', 'Am7 C', 'Dsus4 D'],
   swing: 0,
 
   bed: [
@@ -49,15 +105,15 @@ export const GARDEN_SCORE: Score = {
         light: ["5 1'", "7 2'", "3' 7", '6 5', "5 1'", "3' 6", "6 1'", "2' 7"],
       },
     ),
-    struck('glock', 'Glockenspiel', 'glock', 72, 0.55, [". . f . r' . . t", ". t . . f . r' ."], {
+    struck('glock', 'Glockenspiel', 'glock', 72, 0.55, GLOCK_SPARKLE, {
       light: [". . . . r' . . ."],
     }),
-    held('violins', 'Violins', 'violin_sus', 62, 0.66, ['c - c b'], {
+    held('violins', 'Violins', 'violin_sus', 62, 0.66, VIOLIN_LINE, {
       light: ['c -'],
       ornament: line('violin_sus', 74, 0.3, ['c - c b'], true),
     }),
-    held('clarinet', 'Clarinet', 'clarinet_sus', 55, 0.6, ['. . . . t - f -', '. . t - f - o -'], {
-      light: ['. . . . t - - -'],
+    held('clarinet', 'Clarinet', 'clarinet_sus', 55, 0.6, CLARINET_ANSWER, {
+      light: ['3 -', '2 -', '1 -', '1 -', '3 -', '5 -', '1 -', '2 -'],
     }),
 
     // ── Middle row: harmony and motion ───────────────────────────────────
@@ -88,10 +144,10 @@ export const GARDEN_SCORE: Score = {
       ornament: line('tambourine', 0, 0.5, ['. x . x']),
       spray: 'tambourine',
     }),
-    held('horn', 'French Horn', 'horn_sus', 50, 0.55, ['b - c -'], {
+    held('horn', 'French Horn', 'horn_sus', 50, 0.55, HORN_CALLS, {
       light: ['b -'],
     }),
-    held('cellos', 'Cellos', 'cello_sus', 36, 0.6, ['z - - f'], {
+    held('cellos', 'Cellos', 'cello_sus', 36, 0.6, CELLO_LINE, {
       light: ['z -'],
     }),
   ],
@@ -112,5 +168,10 @@ export const GARDEN_SCORE: Score = {
   ],
 
   finale: drivingFinale(67, 36),
-  frenzy: tuttiFrenzy(60, 72, 36),
+  // Splash Frenzy: the orchestra's tutti, with the flute running up the scale over it and the horns holding the chord.
+  frenzy: [
+    ...tuttiFrenzy(60, 72, 36),
+    line('flute_stac', 79, 0.3, ["1 2 3 5 1' 5 3 2", "1 3 5 1' 3' 1' 5 3"]),
+    line('horn_sus', 50, 0.4, ['r+f - - - o - - -'], true),
+  ],
 };

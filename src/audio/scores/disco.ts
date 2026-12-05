@@ -9,16 +9,30 @@
  * guitar, strings — so the first gig already sounds like the dance floor.
  */
 
-import type { Score } from '../orchestra/score.types';
+import type { Bars, Score } from '../orchestra/score.types';
 import { BALLROOM_ROOM } from './rooms';
 import { held, line, struck } from './shared';
+
+/**
+ * Added 2026-12-05, on top of the parts the owner heard and liked. The harmony is now the lush
+ * kind disco is made of (sevenths on every chord, and a turnaround through A minor 7 that pulls the
+ * last bar back to the top), the electric piano plays those sevenths, and the octave bass walks up
+ * into every fourth bar instead of looping the same bar for ever.
+ */
+const OCTAVE_BASS: Bars = [
+  'r o r o r o r o',
+  'r o r o r o r o',
+  'r o r o r o r o',
+  'r o r o r o t f',
+];
+const EPIANO_COMP: Bars = ['. t+f+s . . . t+f+s . .', '. t+f+s . . t+f+s . t+f+s .'];
 
 export const DISCO_SCORE: Score = {
   id: 'disco',
   bpm: 118,
   tonic: 'D',
   mode: 'minor',
-  chords: ['Dm', 'Dm', 'Bb', 'C', 'Dm', 'Gm', 'Bb', 'C'],
+  chords: ['Dm7', 'Dm7', 'Bbmaj7', 'C', 'Dm7', 'Gm7', 'Bbmaj7', 'C Am7'],
   swing: 0,
 
   bed: [
@@ -29,7 +43,7 @@ export const DISCO_SCORE: Score = {
 
   seats: [
     // ── The groove ───────────────────────────────────────────────────────
-    struck('bass', 'Bass Guitar', 'ebass', 26, 1.06, ['r o r o r o r o'], {
+    struck('bass', 'Bass Guitar', 'ebass', 26, 1.06, OCTAVE_BASS, {
       light: ['r . r . r . r .'],
       ornament: line('ebass_stac', 38, 0.4, ['. . . r . . . r . . . r . . r r']),
       sprayFloor: 38,
@@ -82,8 +96,8 @@ export const DISCO_SCORE: Score = {
       light: ['. . . x'],
       with: [line('clap', 0, 0.45, ['. x . x'])],
     }),
-    struck('epiano', 'Electric Piano', 'epiano', 53, 0.5, ['. a+b+c . . . a+b+c . .'], {
-      light: ['. . . a+b+c . . . .'],
+    struck('epiano', 'Electric Piano', 'epiano', 53, 0.5, EPIANO_COMP, {
+      light: ['. . . t+f+s . . . .'],
     }),
     struck('congas', 'Congas', 'conga', 0, 0.42, ['x . x? x . x x? . x . x? x . x x? .'], {
       light: ['x . . . x . . .'],
