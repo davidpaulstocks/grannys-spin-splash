@@ -18,7 +18,7 @@ import { GRANNY_DEFS } from '../entities/granny/granny.data';
 import type { GrannyPose } from '../entities/granny/granny.types';
 import { INSTRUMENT_ART_READY } from '../entities/spinner/instrumentArt.data';
 import { queueVisitorArt } from '../entities/visitor/visitorArtLoader';
-import { GUN_DEFS } from '../entities/gun/gun.data';
+import { queueGunArt, startupGunIds } from '../entities/gun/gunArtLoader';
 import { WORLD_DEFS } from '../entities/world/world.data';
 import { preloadWorldBackground, preloadWorldThumb } from '../entities/world/worldBackgrounds';
 import * as poki from '../poki';
@@ -92,10 +92,9 @@ export class BootScene extends Phaser.Scene {
         this.load.image(SPRITE_KEYS.grannyPose(g.id, pose), SPRITE_KEYS.grannyPath(g.id, pose));
       }
     }
-    for (const g of GUN_DEFS) {
-      this.load.image(SPRITE_KEYS.gun(g.id), SPRITE_KEYS.gunPath(g.id));
-      this.load.json(SPRITE_KEYS.gunAnchorKey(g.id), SPRITE_KEYS.gunAnchorPath(g.id));
-    }
+    // Only the guns the player owns and the next few to save for: the rest of the eighty are
+    // fetched when the Shop shows them (gunArtLoader.ts).
+    queueGunArt(this, startupGunIds(saveManager.load().unlockedGuns));
     // Every world's small picture (the tiles), but only the backdrop and the visitors of the world
     // the player lands in: the rest are fetched when their world is opened (worldBackgrounds.ts).
     const firstWorld = firstWorldId();

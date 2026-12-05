@@ -23,6 +23,9 @@ export const RARITY_RINGS: Readonly<Record<GunRarity, number>> = {
   epic: 1,
   legendary: 2,
   mythic: 3,
+  fabled: 3,
+  cosmic: 3,
+  titan: 3,
   ultimate: 4,
 };
 

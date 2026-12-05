@@ -13,6 +13,7 @@ import Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../assets/keys';
 import type { GunRarity } from '../entities/gun/gun.types';
+import { fetchGunArt } from '../entities/gun/gunArtLoader';
 import { formatCount } from '../systems/Rewards';
 import { COLOUR, COLOUR_HEX, shade } from '../utils/colour';
 import { pillRadius } from '../utils/math';
@@ -105,6 +106,14 @@ export function createGunRack(scene: Phaser.Scene, config: GunRackConfig): GunRa
         config.x - rowWidth / 2 + GUN_RACK_CELL_WIDTH / 2 + i * (GUN_RACK_CELL_WIDTH + GAP);
       container.add(buildCell(scene, item, cx, config.y, config.onPick));
     });
+    // A page whose pictures have not been fetched yet is drawn again when they arrive.
+    fetchGunArt(
+      scene,
+      shown.map((item) => item.id),
+      () => {
+        if (container.active) draw();
+      },
+    );
     if (pages <= 1) return;
     const arrowX = rowWidth / 2 + ARROW_GAP + ARROW_DIAMETER / 2;
     const step = (delta: number): void => {

@@ -10,6 +10,7 @@ import Phaser from 'phaser';
 
 import { GAME_HEIGHT, GAME_WIDTH, GRANNY_Y_FROM_BOTTOM, WATER_PARTICLE_MAX_POOL } from '../config';
 import { GUN_DEFS, DEFAULT_GUN_ID } from '../entities/gun/gun.data';
+import { queueGunArt } from '../entities/gun/gunArtLoader';
 import { gunAtLevel, gunLevelIn } from '../entities/gun/gunLevels';
 import { PowerUpSpawner } from '../entities/powerup/PowerUpSpawner';
 import { MAX_SPINNER_SPEED } from '../entities/spinner/spinner.data';
@@ -141,6 +142,11 @@ export class GameScene extends Phaser.Scene {
     const level = data.gunLevel ?? gunLevelIn(saveManager.load().gunLevels, gunId);
     this._gun = gunAtLevel(GUN_DEFS.find((g) => g.id === gunId) ?? GUN_DEFS[0], level);
     this._gig = gigFor(this._world, data.gig ?? currentGig(saveManager.load(), this._world.id));
+  }
+
+  /** The gun's picture is normally in already (start-up loads every gun owned); a test link or the balance bot may ask for one that is not. */
+  preload(): void {
+    queueGunArt(this, [this._gun.id]);
   }
 
   create(): void {

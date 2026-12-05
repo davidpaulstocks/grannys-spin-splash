@@ -5,6 +5,11 @@
  */
 
 import type { GunRarity, ProjectileStyle } from '../../entities/gun/gun.types';
+import type { KitShot } from '../../entities/waterParticle/projectiles/kit/kit.types';
+import {
+  KIT_SHOTS,
+  type KitStyle,
+} from '../../entities/waterParticle/projectiles/kit/kitShots.data';
 import { COLOUR } from '../../utils/colour';
 
 /** The shape of one flying bit. */
@@ -22,6 +27,32 @@ export interface MuzzleStyle {
   /** Colours the bits cycle through instead of the gun's own two (the rainbow). */
   readonly palette?: readonly number[];
 }
+
+/** A themed gun's burst: its row names the bits; heavy things sag, light ones hang. */
+const KIT_GRAVITY: Readonly<Record<BitShape, number>> = {
+  drop: 240,
+  bubble: -120,
+  blob: 460,
+  jag: 0,
+  flame: -260,
+  star: 60,
+  shard: 120,
+  band: 80,
+};
+const KIT_MUZZLES = Object.fromEntries(
+  Object.entries(KIT_SHOTS).map(([style, shot]) => {
+    const row: KitShot = shot;
+    const burst: MuzzleStyle = {
+      shape: row.muzzle,
+      speed: 1.15,
+      size: 1.2,
+      count: 1,
+      gravity: KIT_GRAVITY[row.muzzle],
+      ...(row.palette ? { palette: row.palette } : {}),
+    };
+    return [style, burst];
+  }),
+) as Record<KitStyle, MuzzleStyle>;
 
 export const MUZZLE_STYLES: Readonly<Record<ProjectileStyle, MuzzleStyle>> = {
   water: { shape: 'drop', speed: 1, size: 1, count: 1, gravity: 260 },
@@ -91,6 +122,7 @@ export const MUZZLE_STYLES: Readonly<Record<ProjectileStyle, MuzzleStyle>> = {
       COLOUR.heatOrange,
     ],
   },
+  ...KIT_MUZZLES,
 };
 
 /** How many flying bits and speed lines each rarity throws. */
@@ -100,6 +132,9 @@ export const MUZZLE_COUNTS: Readonly<Record<GunRarity, { bits: number; lines: nu
   epic: { bits: 36, lines: 14 },
   legendary: { bits: 48, lines: 18 },
   mythic: { bits: 60, lines: 22 },
+  fabled: { bits: 64, lines: 23 },
+  cosmic: { bits: 68, lines: 24 },
+  titan: { bits: 72, lines: 26 },
   ultimate: { bits: 80, lines: 28 },
 };
 

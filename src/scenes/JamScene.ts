@@ -24,6 +24,7 @@ import {
 import { GUN_DEFS, DEFAULT_GUN_ID } from '../entities/gun/gun.data';
 import { gunAtLevel, gunLevelIn } from '../entities/gun/gunLevels';
 import type { GunDef } from '../entities/gun/gun.types';
+import { queueGunArt } from '../entities/gun/gunArtLoader';
 import { DEFAULT_GRANNY_ID } from '../entities/granny/granny.data';
 import { Granny } from '../entities/granny/Granny';
 import type { GrannyTalents } from '../entities/granny/granny.types';
@@ -118,6 +119,14 @@ export class JamScene extends Phaser.Scene {
     const wanted = this._guns.find((g) => g.id === save.selectedGunId) ?? this._guns[0];
     const base = wanted ?? GUN_DEFS.find((g) => g.id === DEFAULT_GUN_ID) ?? GUN_DEFS[0];
     this._gun = gunAtLevel(base, gunLevelIn(save.gunLevels, base.id));
+  }
+
+  /** Every gun the player owns can be cycled to here; one bought since start-up may still need its picture. */
+  preload(): void {
+    queueGunArt(
+      this,
+      this._guns.map((gun) => gun.id),
+    );
   }
 
   create(): void {

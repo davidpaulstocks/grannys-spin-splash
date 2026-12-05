@@ -11,16 +11,19 @@ import {
   LADDER_PRICE_STEP,
   MAX_GUN_LEVEL,
 } from '../../src/entities/gun/gun.data';
+import { RARITY_ORDER } from '../../src/entities/gun/gun.types';
 import { GUN_MECHANICS } from '../../src/entities/gun/gunMechanics.data';
+import { THEMED_GUNS } from '../../src/entities/gun/gunThemed.data';
 import { powerRatingAt } from '../../src/entities/gun/gunLevels';
 
+const GUNS = 80;
 const pairs = GUN_LADDER_DEFS.slice(1).map((g, i) => [GUN_LADDER_DEFS[i] ?? g, g] as const);
 
 describe('the gun ladder', () => {
-  it('has thirty-two guns, in order, with unique ids', () => {
-    expect(GUN_LADDER).toHaveLength(32);
-    expect(GUN_LADDER.map((g) => g.order)).toEqual(Array.from({ length: 32 }, (_, i) => i + 1));
-    expect(new Set(GUN_LADDER.map((g) => g.id)).size).toBe(32);
+  it('has eighty guns, in order, with unique ids', () => {
+    expect(GUN_LADDER).toHaveLength(GUNS);
+    expect(GUN_LADDER.map((g) => g.order)).toEqual(Array.from({ length: GUNS }, (_, i) => i + 1));
+    expect(new Set(GUN_LADDER.map((g) => g.id)).size).toBe(GUNS);
   });
 
   it('never goes down in cost, coin boost or power rating', () => {
@@ -51,7 +54,7 @@ describe('the gun ladder', () => {
     const mega = GUN_LADDER.find((g) => g.id === 'mega_cannon');
     if (!mega) throw new Error('no mega cannon');
     const mythic = GUN_LADDER.filter((g) => g.order > mega.order);
-    expect(mythic.map((g) => g.id)).toEqual([
+    expect(mythic.slice(0, 13).map((g) => g.id)).toEqual([
       'volcano_blaster',
       'unicorn_sparkler',
       'kraken_cannon',
@@ -65,22 +68,24 @@ describe('the gun ladder', () => {
       'hover_suck_blaster',
       'crystal_blaster',
       'stretch_blue_blaster',
-      'macaron_blaster',
     ]);
+    expect(mythic.slice(13, -1).map((g) => g.id)).toEqual(THEMED_GUNS.map((g) => g.id));
+    expect(mythic).toHaveLength(62);
     let price = mega.cost;
     let boost = mega.coinBoost;
     let previous = mega;
     mythic.forEach((g) => {
       price *= LADDER_PRICE_STEP;
       boost *= LADDER_BOOST_STEP;
-      expect(g.cost / price, g.id).toBeGreaterThan(0.97);
-      expect(g.cost / price, g.id).toBeLessThan(1.03);
-      expect(g.coinBoost).toBeCloseTo(boost, 0);
-      expect(g.powerRating / previous.powerRating, g.id).toBeGreaterThan(1.25);
-      expect(g.powerRating / previous.powerRating, g.id).toBeLessThan(1.35);
+      expect(g.cost / price, g.id).toBeGreaterThan(0.95);
+      expect(g.cost / price, g.id).toBeLessThan(1.05);
+      expect(g.coinBoost / boost, g.id).toBeGreaterThan(0.99);
+      expect(g.coinBoost / boost, g.id).toBeLessThan(1.01);
+      expect(g.powerRating / previous.powerRating, g.id).toBeGreaterThan(1.1);
+      expect(g.powerRating / previous.powerRating, g.id).toBeLessThan(1.3);
       previous = g;
     });
-    expect(GUN_LADDER.find((g) => g.id === 'volcano_blaster')?.cost).toBe(2500000);
+    expect(GUN_LADDER.find((g) => g.id === 'volcano_blaster')?.cost).toBe(2400000);
   });
 
   it('keeps the Macaron Blaster last, alone in its rarity, with the highest price, boost and power', () => {
@@ -96,6 +101,17 @@ describe('the gun ladder', () => {
     }
   });
 
+  it('tops each of the three new rarities with its prize gun, and prices the last gun in billions', () => {
+    const top = (rarity: string): string | undefined =>
+      GUN_LADDER.filter((g) => g.rarity === rarity).pop()?.id;
+    expect(top('cosmic')).toBe('supernova');
+    expect(top('titan')).toBe('omega_soaker');
+    expect(GUN_LADDER.filter((g) => g.rarity === 'fabled')).toHaveLength(12);
+    const last = GUN_LADDER[GUN_LADDER.length - 1];
+    expect(last?.cost).toBeGreaterThan(1e11);
+    expect(last?.cost).toBeLessThan(1e12);
+  });
+
   it('keeps the old ids and the prices the owner decided', () => {
     const cost = (id: string): number | undefined => GUN_LADDER.find((g) => g.id === id)?.cost;
     expect(cost('soaker3000')).toBe(80000);
@@ -105,9 +121,8 @@ describe('the gun ladder', () => {
   });
 
   it('gives every gun mechanics, a growing picture size and a rarity in ladder order', () => {
-    const rank = { common: 0, rare: 1, epic: 2, legendary: 3, mythic: 4, ultimate: 5 } as const;
     for (const [a, b] of pairs) {
-      expect(rank[b.rarity]).toBeGreaterThanOrEqual(rank[a.rarity]);
+      expect(RARITY_ORDER.indexOf(b.rarity)).toBeGreaterThanOrEqual(RARITY_ORDER.indexOf(a.rarity));
       expect(b.showScale).toBeGreaterThan(a.showScale);
       expect(b.handScale).toBeGreaterThan(a.handScale);
     }

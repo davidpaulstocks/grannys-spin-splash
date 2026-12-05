@@ -62,12 +62,17 @@ try {
 const initialArt = JSON.parse(readFileSync('tools/initial-art.json', 'utf8')) as {
   world: string;
   visitors: string[];
+  guns: string[];
 };
+/** A gun's small picture and nozzle point are fetched when the Shop first shows it (since 2026-12-04), bar the guns a first launch loads. */
+const GUN_PICTURE = /\/sprites\/guns\/([a-z0-9_]+)\/(?:0\.webp|anchor\.json)$/;
 const WORLD_BACKDROP = /\/sprites\/worlds\/([a-z_]+)_bg\.webp$/;
 const VISITOR_PICTURE = /\/sprites\/visitors\/([a-z_]+)\.webp$/;
 function isLaterWorldArt(path: string): boolean {
   const backdrop = WORLD_BACKDROP.exec(path);
   if (backdrop) return backdrop[1] !== initialArt.world;
+  const gun = GUN_PICTURE.exec(path);
+  if (gun) return !initialArt.guns.includes(gun[1] ?? '');
   const visitor = VISITOR_PICTURE.exec(path);
   return visitor !== null && !initialArt.visitors.includes(visitor[1] ?? '');
 }

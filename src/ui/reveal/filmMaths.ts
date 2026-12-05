@@ -70,6 +70,9 @@ export const FILM_TIMING: Readonly<Record<GunRarity, FilmTiming>> = {
   epic: { panMs: 2100, heroHoldMs: 950 },
   legendary: { panMs: 2400, heroHoldMs: 1100 },
   mythic: { panMs: 2700, heroHoldMs: 1200 },
+  fabled: { panMs: 2700, heroHoldMs: 1200 },
+  cosmic: { panMs: 2800, heroHoldMs: 1250 },
+  titan: { panMs: 2900, heroHoldMs: 1300 },
   ultimate: { panMs: 3300, heroHoldMs: 1600 }, // the Macaron Blaster: the longest reveal
 };
 

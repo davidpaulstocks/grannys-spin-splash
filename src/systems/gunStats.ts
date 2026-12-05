@@ -8,6 +8,7 @@
 import { GUN_DEFS, MAX_GUN_LEVEL } from '../entities/gun/gun.data';
 import type { GunDef } from '../entities/gun/gun.types';
 import { gunAtLevel } from '../entities/gun/gunLevels';
+import { formatCount, formatMultiplier } from '../utils/formatCount';
 
 export interface GunStats {
   readonly coins: number;
@@ -70,11 +71,13 @@ export function statRows(previous: GunStats, next: GunStats): StatRow[] {
 
 /** "x1.5", "28", "197": each stat the way the reveal prints it. */
 export function formatStat(key: StatKey, value: number): string {
-  if (key === 'coins') return `×${Number(value.toFixed(2))}`;
-  return `${Math.round(value)}`;
+  if (key === 'coins') return `×${formatMultiplier(value)}`;
+  return formatCount(value);
 }
 
 /** The gain printed beside a row: "+0.5", "+12". */
 export function formatGain(key: StatKey, gain: number): string {
-  return `+${key === 'coins' ? Number(gain.toFixed(2)) : Math.round(gain)}`;
+  if (key === 'coins') return `+${formatMultiplier(gain)}`;
+  // A gain under one would round to "+0", which reads as no gain at all: show its first decimal.
+  return gain > 0 && gain < 1 ? `+${Number(gain.toFixed(1))}` : `+${formatCount(gain)}`;
 }

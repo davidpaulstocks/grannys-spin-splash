@@ -11,9 +11,15 @@
  * numbers were set against a bot that plays like a child (see gun.data.ts).
  */
 
+import { GUN_LADDER } from '../gun/gun.data';
 import { FRENZY_THRESHOLDS } from '../spinner/spinner.data';
 import { DECK_ROLL_FROM_GIG } from './deckRoll';
-import { GIGS_PER_EXPECTED_GUN, LATER_WORLD_LADDER, LATER_WORLDS } from './laterWorlds.data';
+import {
+  FIRST_LATER_GUN,
+  GIGS_ON_EACH_EXPECTED_GUN,
+  LATER_WORLD_LADDER,
+  LATER_WORLDS,
+} from './laterWorlds.data';
 import { WORLD_DEFS } from './world.data';
 import type { WorldDef } from './world.types';
 
@@ -149,6 +155,16 @@ export function awakeNeededForStars(band: number): readonly [number, number, num
   ];
 }
 
+/** The eight expected guns of the later world at `world` (0 is the Beach): see `FIRST_LATER_GUN`. */
+function laterWorldGuns(world: number): string[] {
+  const from = GUN_LADDER.findIndex((gun) => gun.id === FIRST_LATER_GUN);
+  const last = GUN_LADDER.length - 1;
+  return GIGS_ON_EACH_EXPECTED_GUN.flatMap((gigs, step) => {
+    const rung = Math.min(last, from + world * GIGS_ON_EACH_EXPECTED_GUN.length + step);
+    return new Array<string>(gigs).fill((GUN_LADDER[rung] as { id: string }).id);
+  });
+}
+
 /**
  * The gun a first pass through a venue is expected to be holding at each of
  * its eight gigs (level 1, no upgrades): the guns the owner expects a player
@@ -236,11 +252,6 @@ export const FIRST_PASS_GUNS: Readonly<Record<string, readonly string[]>> = {
     'volcano_blaster',
     'volcano_blaster',
   ],
-  // A later world: its first expected gun for gigs 1 to 4, its second for gigs 5 to 8.
-  ...Object.fromEntries(
-    LATER_WORLDS.map((row) => [
-      row.id,
-      row.guns.flatMap((gun) => new Array<string>(GIGS_PER_EXPECTED_GUN).fill(gun)),
-    ]),
-  ),
+  // A later world: three guns, each carrying on up the ladder from the world before.
+  ...Object.fromEntries(LATER_WORLDS.map((row, world) => [row.id, laterWorldGuns(world)])),
 };

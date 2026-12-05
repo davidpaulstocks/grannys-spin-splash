@@ -1,15 +1,40 @@
 /** GunDef, the nozzle anchor, rarity and projectile styles. CLAUDE.md §7.2, §8.2. */
 
+import type { KitStyle } from '../waterParticle/projectiles/kit/kitShots.data';
+
 export type GunTier = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 export type GunType = 'water' | 'fire';
 
 /** How rare a gun is: shown as a coloured tag, and the colour of the reveal's rays. */
-export type GunRarity = 'common' | 'rare' | 'epic' | 'legendary' | 'mythic' | 'ultimate';
+export type GunRarity =
+  | 'common'
+  | 'rare'
+  | 'epic'
+  | 'legendary'
+  | 'mythic'
+  | 'fabled'
+  | 'cosmic'
+  | 'titan'
+  | 'ultimate';
+
+/** The rarities in ladder order, lowest first. */
+export const RARITY_ORDER: readonly GunRarity[] = [
+  'common',
+  'rare',
+  'epic',
+  'legendary',
+  'mythic',
+  'fabled',
+  'cosmic',
+  'titan',
+  'ultimate',
+];
 
 /**
  * What a gun fires, as drawn (the hit logic is the same for all of them). One renderer per style in
- * `entities/waterParticle/projectiles/`.
+ * `entities/waterParticle/projectiles/`; the forty-eight themed guns' styles are their own ids, drawn
+ * from rows of data (`projectiles/kit/`).
  */
 export type ProjectileStyle =
   | 'water'
@@ -38,7 +63,8 @@ export type ProjectileStyle =
   | 'suction'
   | 'crystals'
   | 'elastic'
-  | 'macarons';
+  | 'macarons'
+  | KitStyle;
 
 /**
  * Where the water leaves the gun, in the pixels of the one side-on picture (nozzle pointing right).

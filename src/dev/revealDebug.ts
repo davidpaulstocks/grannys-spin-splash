@@ -7,7 +7,9 @@
 
 import type Phaser from 'phaser';
 
+import { SPRITE_KEYS } from '../assets/keys';
 import { GUN_LADDER_DEFS } from '../entities/gun/gun.data';
+import { fetchGunArt } from '../entities/gun/gunArtLoader';
 import { showGrannyEntrance } from '../ui/GrannyEntrance';
 import { showGunPreview, showGunReveal, type GunRevealConfig } from '../ui/GunReveal';
 
@@ -33,6 +35,12 @@ export function installRevealDebug(game: Phaser.Game): RevealDebug {
     const def = GUN_LADDER_DEFS[index];
     if (!scene || !def) return undefined;
     const previous = GUN_LADDER_DEFS[Math.max(0, index - 1)] ?? def;
+    // Any gun can be asked for here, so its picture may not be loaded: fetch it and open then.
+    const ids = [gunId, options.previousId ?? previous.id];
+    if (ids.some((id) => !scene.textures.exists(SPRITE_KEYS.gun(id)))) {
+      fetchGunArt(scene, ids, () => installRevealDebug(game)(gunId, options));
+      return undefined;
+    }
     const owned: GunRevealConfig = {
       gunId,
       previousGunId: options.previousId ?? previous.id,

@@ -1,5 +1,5 @@
 /**
- * The gun ladder: thirty-two guns in the order a child climbs them (cost, coin boost, rarity, power
+ * The gun ladder: eighty guns in the order a child climbs them (cost, coin boost, rarity, power
  * rating), the upgrade-level constants, and which pictures are painted. How each gun shoots and
  * what its shots look like is in gunMechanics.data.ts.
  *
@@ -17,6 +17,7 @@
 import type { GunDef, GunLadderEntry, GunRarity } from './gun.types';
 import { GUN_LADDER_BASE } from './gunLadderBase.data';
 import { GUN_MECHANICS } from './gunMechanics.data';
+import { THEMED_GUNS } from './gunThemed.data';
 
 /** Upgrade levels (see `gunLevels.ts`): every owned gun runs from level 1 to this. */
 export const MIN_GUN_LEVEL = 1;
@@ -43,7 +44,7 @@ interface LadderGun {
   readonly rarity?: GunRarity;
 }
 
-/** Guns beyond MEGA CANNON, weakest first: the six mythic guns, then the seven the owner's son designed. */
+/** Guns beyond MEGA CANNON, weakest first: the six mythic guns, the seven the owner's son designed, then the forty-eight themed blasters (gunThemed.data.ts). */
 const EXTENDED_GUNS: readonly LadderGun[] = [
   { id: 'volcano_blaster', name: 'Volcano Blaster' },
   { id: 'unicorn_sparkler', name: 'Unicorn Sparkler' },
@@ -58,6 +59,7 @@ const EXTENDED_GUNS: readonly LadderGun[] = [
   { id: 'hover_suck_blaster', name: 'Hover Suck Blaster' },
   { id: 'crystal_blaster', name: 'Crystal Blaster' },
   { id: 'stretch_blue_blaster', name: 'Stretch Blue Blaster' },
+  ...THEMED_GUNS,
 ];
 /**
  * The Macaron Blaster, drawn by the owner's son, is the most powerful blaster in the game: it is
@@ -72,11 +74,14 @@ const LAST_GUN: LadderGun = {
 /**
  * Price and power rise together past MEGA CANNON: each new gun costs this many times the last and
  * pays this many times the coins, so a new gun keeps arriving at the same pace however long the
- * ladder gets. The displayed POWER grows by `LADDER_RATING_STEP`.
+ * ladder gets. The displayed POWER grows by `LADDER_RATING_STEP`. The step was 1.25 while the
+ * ladder had thirty-two guns; with eighty it is 1.2, which keeps exactly the same pace (the price
+ * of the next gun over the coins this one pays is unchanged) and keeps the last gun's price in
+ * billions instead of trillions.
  */
-export const LADDER_PRICE_STEP = 1.25;
-export const LADDER_BOOST_STEP = 1.25;
-export const LADDER_RATING_STEP = 1.3;
+export const LADDER_PRICE_STEP = 1.2;
+export const LADDER_BOOST_STEP = 1.2;
+export const LADDER_RATING_STEP = 1.2;
 /** Prices and ratings are rounded to this many significant digits (tidy figures); boosts to one decimal. */
 const LADDER_SIGNIFICANT_DIGITS = 2;
 const LADDER_BOOST_DECIMALS = 1;
@@ -154,6 +159,7 @@ export const GUN_ART_READY: readonly string[] = [
   'crystal_blaster',
   'stretch_blue_blaster',
   'macaron_blaster',
+  ...THEMED_GUNS.map((gun) => gun.id),
 ];
 
 /** Fully built gun for one ladder entry: ladder facts + mechanics + the size it is shown at. */

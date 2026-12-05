@@ -8,6 +8,7 @@
 import type Phaser from 'phaser';
 
 import { GUN_LADDER_DEFS } from '../entities/gun/gun.data';
+import { fetchGunArt, startupGunIds } from '../entities/gun/gunArtLoader';
 import { gunLevelIn } from '../entities/gun/gunLevels';
 import { saveManager } from '../systems/SaveManager';
 import { UnlockManager } from '../systems/UnlockManager';
@@ -37,6 +38,8 @@ export function revealIfOwned(
 ): boolean {
   const unlocks = new UnlockManager(saveManager);
   if (!unlocks.isGunUnlocked(gunId)) return false;
+  // The reward cards name the next gun to save for as soon as this one is owned: have its picture ready.
+  fetchGunArt(scene, startupGunIds(saveManager.load().unlockedGuns));
   showGunReveal(scene, {
     gunId,
     level: unlocks.getGunLevel(gunId),

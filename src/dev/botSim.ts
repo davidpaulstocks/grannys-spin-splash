@@ -1,24 +1,19 @@
 /**
- * Dev-only balance harness: plays gigs with a scripted player, far faster
- * than real time, and reports stars, coins, the groove and drop-outs. It exists because difficulty
- * here is an emergent property of gun power, wind-down, hold time, band
- * size, visitors and how a person actually sweeps a wall — and guessing at
- * it is how the game ended up with every wall solvable in five seconds.
- *
- * Loaded only in development builds (see main.ts). From the browser console:
+ * Dev-only balance harness: plays gigs with a scripted player, far faster than real time, and
+ * reports stars, coins, the groove and drop-outs. It exists because difficulty here is an emergent
+ * property of gun power, wind-down, hold time, band size, visitors and how a person actually
+ * sweeps a wall, and guessing at it is how the game ended up with every wall solvable in five
+ * seconds. Loaded only in development builds (see main.ts). From the browser console:
  *
  *   await __bot.ladder('garden')                    // all eight gigs, child and keen
  *   await __bot.ready(); __bot.play('garden', 7, __bot.KEEN, 'pistol')   // one gig, one bot
  *   await __bot.batch([{ venue: 'garden', gig: 0, gun: 'pistol', profile: 'child' }], 8, 1)
  *
- * The result of a run is the banked one: the Big Finish bonus is worked out
- * with the same pure rules the finish itself uses (bigFinishRules.planBows)
- * and added to the total, so stars include the bows. The bot does not play
- * the finish out, so it never writes the save.
- *
- * The harness stops Phaser's own frame loop and steps it by hand, so a
- * browser tab that throttles animation frames cannot corrupt a reading. Reload
- * the page to return to normal play.
+ * The result of a run is the banked one: the Big Finish bonus is worked out with the same pure
+ * rules the finish itself uses (bigFinishRules.planBows) and added to the total, so stars include
+ * the bows. The bot does not play the finish out, so it never writes the save. The harness stops
+ * Phaser's own frame loop and steps it by hand, so a browser tab that throttles animation frames
+ * cannot corrupt a reading. Reload the page to return to normal play.
  */
 
 import type Phaser from 'phaser';
@@ -27,6 +22,7 @@ import { audioBus } from '../audio/AudioBus';
 import { CHILD, EXPERT, KEEN, PROFILES, type BotProfile } from './botProfiles';
 import { dropFinishListeners, finishBonus, yieldToBrowser } from './botHelpers';
 import { casesFor } from './botCases';
+import { loadGunArt } from './botGuns';
 import { seededRandom } from './botRandom';
 import { summarise } from './botStats';
 import type { BatchCase, BatchRow, BotSim, RunResult, SceneView, SpinnerView } from './botTypes';
@@ -231,6 +227,7 @@ export function installBotSim(game: Phaser.Game): BotSim {
     gigs: readonly number[] = [0, 1, 2, 3, 4, 5, 6, 7],
   ): Promise<string[]> => {
     await ready();
+    await loadGunArt(game, [gunId], () => stopped);
     const lines: string[] = [];
     for (const gig of gigs) {
       lines.push(
@@ -247,6 +244,8 @@ export function installBotSim(game: Phaser.Game): BotSim {
     seed?: number,
   ): Promise<BatchRow[]> => {
     await ready();
+    const guns = cases.map((c) => c.gun);
+    await loadGunArt(game, guns, () => stopped);
     const realRandom = Math.random;
     const rows: BatchRow[] = [];
     let lastYield = Date.now();

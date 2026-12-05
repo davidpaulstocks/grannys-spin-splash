@@ -15,6 +15,7 @@ const UNITS: readonly (readonly [number, string])[] = [
   [1_000, 'K'],
   [1_000_000, 'M'],
   [1_000_000_000, 'B'],
+  [1_000_000_000_000, 'T'],
 ];
 
 /** "1,120", "99,999", "125K", "2.5M", "12M", "1.2B". Rounds to a whole number first below 100,000. */
@@ -39,4 +40,18 @@ export function formatCount(value: number): string {
     }
     return `${sign}${text}${suffix}`;
   }
+}
+
+/** From this size on a multiplier has no use for decimals and is printed as a count. */
+const WHOLE_MULTIPLIER_FROM = 100;
+const MULTIPLIER_DECIMALS = 2;
+
+/**
+ * A multiplier or a gain in one, without its sign: "1.5", "1.15", "45.8" while it is small, then
+ * "154", "8,506", "974K" once it is big enough that decimals are noise (the top of the gun ladder
+ * multiplies coins by hundreds of thousands).
+ */
+export function formatMultiplier(value: number): string {
+  if (Math.abs(value) >= WHOLE_MULTIPLIER_FROM) return formatCount(value);
+  return `${Number(value.toFixed(MULTIPLIER_DECIMALS))}`;
 }

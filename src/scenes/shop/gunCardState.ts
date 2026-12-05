@@ -12,12 +12,12 @@ import { gunHeadline } from '../../systems/Rewards';
 import type { UnlockManager } from '../../systems/UnlockManager';
 import type { GunCardRow, GunCardState } from '../../ui/GunCard';
 import { isMysteryGun } from './mystery';
+import { formatMultiplier } from '../../utils/formatCount';
 
 const PERCENT = 100;
-const MAX_DECIMALS = 2;
 
 const whole = (n: number): string => `${Math.round(n)}`;
-const multiplier = (n: number): string => `×${Number(n.toFixed(MAX_DECIMALS))}`;
+const multiplier = (n: number): string => `×${formatMultiplier(n)}`;
 const percent = (n: number): string => `+${Math.round(n)}%`;
 
 /** A row of plain words with nothing to count. */

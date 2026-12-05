@@ -118,10 +118,10 @@ export const KID_MECHANICS: Readonly<Record<string, GunMechanics>> = {
   },
   macaron_blaster: {
     tier: 7,
-    tank: 5000,
+    tank: 5300,
     drain: 5,
-    interval: 65,
-    power: 26,
+    interval: 62,
+    power: 34,
     streams: 3,
     sz: 14,
     type: 'water',

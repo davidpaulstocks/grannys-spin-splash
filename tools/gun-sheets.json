@@ -12,60 +12,20 @@
       ],
       "flip": [],
       "nozzle": {
-        "bubble_blitz": [
-          350,
-          103
-        ],
-        "shark_soaker": [
-          356,
-          118
-        ],
-        "dragon_drencher": [
-          352,
-          92
-        ]
+        "bubble_blitz": [350, 103],
+        "shark_soaker": [356, 118],
+        "dragon_drencher": [352, 92]
       },
       "holes": {
         "bubble_blitz": [
-          [
-            345,
-            100
-          ],
-          [
-            137,
-            166
-          ]
+          [345, 100],
+          [137, 166]
         ],
-        "dragon_drencher": [
-          [
-            197,
-            161
-          ]
-        ],
-        "galaxy_blaster": [
-          [
-            153,
-            160
-          ]
-        ],
-        "rainbow_rocket": [
-          [
-            131,
-            152
-          ]
-        ],
-        "shark_soaker": [
-          [
-            153,
-            164
-          ]
-        ],
-        "slime_slinger": [
-          [
-            162,
-            152
-          ]
-        ]
+        "dragon_drencher": [[197, 161]],
+        "galaxy_blaster": [[153, 160]],
+        "rainbow_rocket": [[131, 152]],
+        "shark_soaker": [[153, 164]],
+        "slime_slinger": [[162, 152]]
       }
     },
     "sheet-2-guns": {
@@ -77,138 +37,54 @@
         "neptunes_trident",
         "mega_cannon"
       ],
-      "flip": [
-        "mega_cannon"
-      ],
+      "flip": ["mega_cannon"],
       "nozzle": {
-        "hydro_blaster": [
-          352,
-          90
-        ]
+        "hydro_blaster": [352, 90]
       },
       "holes": {
         "hydro_blaster": [
-          [
-            188,
-            62
-          ],
-          [
-            150,
-            150
-          ]
+          [188, 62],
+          [150, 150]
         ],
-        "blizzard_blaster": [
-          [
-            147,
-            158
-          ]
-        ],
+        "blizzard_blaster": [[147, 158]],
         "turbo_tornado": [
-          [
-            38,
-            111
-          ],
-          [
-            119,
-            164
-          ]
+          [38, 111],
+          [119, 164]
         ],
         "thunder_soaker": [
-          [
-            154,
-            154
-          ],
-          [
-            248,
-            134
-          ]
+          [154, 154],
+          [248, 134]
         ],
-        "neptunes_trident": [
-          [
-            127,
-            153
-          ]
-        ],
-        "mega_cannon": [
-          [
-            150,
-            167
-          ]
-        ]
+        "neptunes_trident": [[127, 153]],
+        "mega_cannon": [[150, 167]]
       }
     },
     "sheet-3-guns": {
-      "ids": [
-        "pistol",
-        "squirter",
-        "hose",
-        "_",
-        "soaker3000",
-        "splashjr",
-        "inferno"
-      ],
+      "ids": ["pistol", "squirter", "hose", "_", "soaker3000", "splashjr", "inferno"],
       "flip": [],
       "nozzle": {},
       "holes": {
-        "pistol": [
-          [
-            198,
-            168
-          ]
-        ],
+        "pistol": [[198, 168]],
         "squirter": [
-          [
-            140,
-            159
-          ],
-          [
-            208,
-            119
-          ]
+          [140, 159],
+          [208, 119]
         ],
         "hose": [
-          [
-            140,
-            145
-          ],
-          [
-            136,
-            75
-          ]
+          [140, 145],
+          [136, 75]
         ],
         "soaker3000": [
-          [
-            154,
-            153
-          ],
-          [
-            196,
-            92
-          ],
-          [
-            110,
-            94
-          ]
+          [154, 153],
+          [196, 92],
+          [110, 94]
         ],
         "splashjr": [
-          [
-            197,
-            152
-          ],
-          [
-            207,
-            66
-          ]
+          [197, 152],
+          [207, 66]
         ],
         "inferno": [
-          [
-            298,
-            119
-          ],
-          [
-            155,
-            150
-          ]
+          [298, 119],
+          [155, 150]
         ]
       }
     },
@@ -223,52 +99,16 @@
       ],
       "flip": [],
       "nozzle": {
-        "kraken_cannon": [
-          357,
-          110
-        ],
-        "robo_rex": [
-          354,
-          98
-        ]
+        "kraken_cannon": [357, 110],
+        "robo_rex": [354, 98]
       },
       "holes": {
-        "volcano_blaster": [
-          [
-            157,
-            162
-          ]
-        ],
-        "kraken_cannon": [
-          [
-            141,
-            159
-          ]
-        ],
-        "unicorn_sparkler": [
-          [
-            171,
-            153
-          ]
-        ],
-        "star_pony": [
-          [
-            157,
-            157
-          ]
-        ],
-        "robo_rex": [
-          [
-            192,
-            160
-          ]
-        ],
-        "phoenix_fury": [
-          [
-            191,
-            155
-          ]
-        ]
+        "volcano_blaster": [[157, 162]],
+        "kraken_cannon": [[141, 159]],
+        "unicorn_sparkler": [[171, 153]],
+        "star_pony": [[157, 157]],
+        "robo_rex": [[192, 160]],
+        "phoenix_fury": [[191, 155]]
       },
       "dilate": 1
     },
@@ -278,7 +118,10 @@
       "nozzle": {},
       "holes": {
         "snake_blaster": [[149, 187]],
-        "chicken_egg_blaster": [[140, 192], [71, 154]],
+        "chicken_egg_blaster": [
+          [140, 192],
+          [71, 154]
+        ],
         "pineapple_blaster": [[167, 176]],
         "peacock_blaster": [[177, 187]]
       }
@@ -288,7 +131,11 @@
       "flip": [],
       "nozzle": {},
       "holes": {
-        "hover_suck_blaster": [[82, 116], [173, 133], [216, 131]],
+        "hover_suck_blaster": [
+          [82, 116],
+          [173, 133],
+          [216, 131]
+        ],
         "crystal_blaster": [[112, 179]],
         "stretch_blue_blaster": [[97, 151]]
       }
@@ -297,7 +144,210 @@
       "ids": ["macaron_blaster"],
       "flip": [],
       "nozzle": {},
-      "holes": { "macaron_blaster": [[223, 78]] }
+      "holes": {
+        "macaron_blaster": [[223, 78]]
+      }
+    },
+    "sheet-5-guns": {
+      "ids": [
+        "banana_blaster",
+        "tiki_torrent",
+        "vine_whipper",
+        "castle_cannon",
+        "knights_lance",
+        "crown_jewel"
+      ],
+      "flip": [],
+      "nozzle": {},
+      "holes": {
+        "banana_blaster": [[119, 158]],
+        "tiki_torrent": [[149, 156]],
+        "vine_whipper": [
+          [268, 133],
+          [131, 149]
+        ],
+        "castle_cannon": [[124, 158]],
+        "knights_lance": [[128, 164]],
+        "crown_jewel": [[138, 178]]
+      },
+      "dilate": 1
+    },
+    "sheet-6-guns": {
+      "ids": [
+        "surf_soaker",
+        "coconut_cannon",
+        "snowball_slinger",
+        "penguin_popper",
+        "cactus_cannon",
+        "lasso_looper"
+      ],
+      "flip": [],
+      "nozzle": {},
+      "holes": {
+        "surf_soaker": [],
+        "coconut_cannon": [[155, 168]],
+        "snowball_slinger": [[133, 157]],
+        "penguin_popper": [[126, 148]],
+        "cactus_cannon": [[129, 169]],
+        "lasso_looper": [[148, 156]]
+      },
+      "dilate": 1
+    },
+    "sheet-7-guns": {
+      "ids": [
+        "ghost_gusher",
+        "pumpkin_pumper",
+        "teddy_blaster",
+        "windup_zapper",
+        "jellyfish_jet",
+        "submarine_soaker"
+      ],
+      "flip": [],
+      "nozzle": {},
+      "holes": {
+        "ghost_gusher": [[158, 151]],
+        "pumpkin_pumper": [
+          [291, 151],
+          [120, 162],
+          [60, 197]
+        ],
+        "teddy_blaster": [[112, 172]],
+        "windup_zapper": [[140, 156]],
+        "jellyfish_jet": [
+          [68, 128],
+          [179, 166]
+        ],
+        "submarine_soaker": [[152, 189]]
+      },
+      "dilate": 1
+    },
+    "sheet-8-guns": {
+      "ids": [
+        "triceratops_tank",
+        "meteor_blaster",
+        "rocket_ship_soaker",
+        "saucer_spinner",
+        "black_hole_blaster",
+        "supernova"
+      ],
+      "flip": [],
+      "nozzle": {},
+      "holes": {
+        "triceratops_tank": [[145, 155]],
+        "meteor_blaster": [[160, 150]],
+        "rocket_ship_soaker": [[151, 153]],
+        "saucer_spinner": [[119, 156]],
+        "black_hole_blaster": [[120, 167]],
+        "supernova": [[159, 169]]
+      },
+      "dilate": 1
+    },
+    "sheet-9-guns": {
+      "ids": [
+        "goal_getter",
+        "whistle_blaster",
+        "iceberg_cannon",
+        "seal_splasher",
+        "aurora_blaster",
+        "oasis_soaker"
+      ],
+      "flip": [],
+      "nozzle": {},
+      "holes": {
+        "goal_getter": [[118, 149]],
+        "whistle_blaster": [
+          [33, 143],
+          [146, 161]
+        ],
+        "iceberg_cannon": [[116, 159]],
+        "seal_splasher": [[128, 184]],
+        "aurora_blaster": [[130, 160]],
+        "oasis_soaker": [[139, 178]]
+      },
+      "dilate": 1
+    },
+    "sheet-10-guns": {
+      "ids": [
+        "scarab_spinner",
+        "sandstorm_blower",
+        "jetski_jetter",
+        "anchor_launcher",
+        "speedboat_spray",
+        "stapler_squirter"
+      ],
+      "flip": [],
+      "nozzle": {
+        "scarab_spinner": [346, 106]
+      },
+      "holes": {
+        "scarab_spinner": [[111, 162]],
+        "sandstorm_blower": [
+          [133, 149],
+          [105, 184]
+        ],
+        "jetski_jetter": [[138, 154]],
+        "anchor_launcher": [[115, 155]],
+        "speedboat_spray": [[133, 153]],
+        "stapler_squirter": [
+          [86, 172],
+          [130, 158],
+          [67, 202]
+        ]
+      },
+      "dilate": 1
+    },
+    "sheet-11-guns": {
+      "ids": [
+        "coffee_cannon",
+        "paper_plane_launcher",
+        "cricket_bat_blaster",
+        "tea_kettle_torrent",
+        "bowling_ball_blaster",
+        "strike_popper"
+      ],
+      "flip": [],
+      "nozzle": {
+        "tea_kettle_torrent": [347, 94]
+      },
+      "holes": {
+        "coffee_cannon": [[131, 159]],
+        "paper_plane_launcher": [[145, 153]],
+        "cricket_bat_blaster": [
+          [136, 152],
+          [241, 65],
+          [274, 65]
+        ],
+        "tea_kettle_torrent": [
+          [119, 162],
+          [177, 62]
+        ],
+        "bowling_ball_blaster": [[144, 162]],
+        "strike_popper": [[157, 162]]
+      },
+      "dilate": 1
+    },
+    "sheet-12-guns": {
+      "ids": [
+        "hot_rod_hose",
+        "traffic_light_blaster",
+        "steam_train_soaker",
+        "alphorn_avalanche",
+        "summit_storm",
+        "omega_soaker"
+      ],
+      "flip": [],
+      "nozzle": {
+        "steam_train_soaker": [350, 108]
+      },
+      "holes": {
+        "hot_rod_hose": [[128, 154]],
+        "traffic_light_blaster": [[136, 143]],
+        "steam_train_soaker": [[121, 162]],
+        "alphorn_avalanche": [[133, 159]],
+        "summit_storm": [[105, 179]],
+        "omega_soaker": [[158, 170]]
+      },
+      "dilate": 1
     }
   }
 }

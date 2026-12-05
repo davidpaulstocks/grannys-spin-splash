@@ -16,6 +16,7 @@ import type { GunDef } from '../../gun/gun.types';
 import { impactPoolFor, type PieceShape } from '../impactPool';
 import { spawnSplash } from '../splashVFX';
 import { EXTRAS, type Shape } from './impactStyles.data';
+import { kitShot } from './kit/kitShots.data';
 
 /** Where each style's rainbow of colours lands (the five palette colours). */
 const RAINBOW_TONES = [
@@ -41,6 +42,8 @@ function tone(gun: GunDef, which: 'main' | 'accent' | 'white', i: number): numbe
   if (gun.projectile === 'rainbow' || gun.projectile === 'starpony')
     return RAINBOW_TONES[i % RAINBOW_TONES.length] as number;
   if (gun.projectile === 'macarons') return MACARON_TONES[i % MACARON_TONES.length] as number;
+  const palette = kitShot(gun.projectile)?.palette;
+  if (palette && which === 'main') return palette[i % palette.length] as number;
   if (which === 'main') return gun.particleColour;
   if (which === 'accent') return gun.accentColour;
   return COLOUR.cloud;

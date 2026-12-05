@@ -12,7 +12,7 @@ import { gunAtLevel, gunLevelIn, upgradeCost } from '../entities/gun/gunLevels';
 import { WORLD_DEFS } from '../entities/world/world.data';
 import type { WorldDef } from '../entities/world/world.types';
 import type { SaveData } from '../types/save';
-import { formatCount } from '../utils/formatCount';
+import { formatCount, formatMultiplier } from '../utils/formatCount';
 import { nextLockedVenue } from './Progress';
 
 export type RewardKind = 'gun' | 'granny' | 'upgrade';
@@ -36,7 +36,6 @@ export interface NextReward {
 /** The streams count that makes a gun a "two jets" gun. */
 const TWO_JETS = 2;
 const STARTER_PERK = 'Starter gun';
-const MAX_DECIMALS = 2;
 /** A particle at least this size reads as a wider jet. */
 const WIDE_JET_SIZE = 10;
 
@@ -44,7 +43,7 @@ export { formatCount };
 
 /** A number to at most two decimals, trailing zeros dropped: 1.95, 1.3, 2. */
 function trimmed(value: number): string {
-  return `${Number(value.toFixed(MAX_DECIMALS))}`;
+  return formatMultiplier(value);
 }
 
 /** What a gun does at `level`, in words and without the level: "Coins ×1.95 · Two jets", or the starter-gun line. */

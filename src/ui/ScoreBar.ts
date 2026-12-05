@@ -172,7 +172,7 @@ export class ScoreBar {
         .text(
           x,
           this._top + BAR_Y + TARGET_OFFSET_Y,
-          String(mark),
+          formatCount(mark),
           textStyle('bodyM', COLOUR_HEX.ink, COLOUR_HEX.cloud),
         )
         .setOrigin(0.5);

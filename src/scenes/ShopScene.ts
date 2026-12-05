@@ -15,6 +15,7 @@ import { GAME_WIDTH } from '../config';
 import { SPRITE_KEYS } from '../assets/keys';
 import { GRANNY_DEFS } from '../entities/granny/granny.data';
 import { GUN_DEFS } from '../entities/gun/gun.data';
+import { fetchGunArt } from '../entities/gun/gunArtLoader';
 import { WORLD_DEFS } from '../entities/world/world.data';
 import { GunShopping } from './shop/GunShopping';
 import { isMysteryGun, MYSTERY_MESSAGE } from './shop/mystery';
@@ -195,6 +196,11 @@ export class ShopScene extends Phaser.Scene {
 
   /** Redraws everything that follows the equipped or shown gun: stage, card and rack. */
   private _refreshGunViews(): void {
+    // The gun the selector shows may not have been fetched yet: draw again when its picture arrives.
+    fetchGunArt(this, [this._gunSelector.getSelectedId()], () => {
+      this._gunSelector.setItems(gunItems(this._unlocks));
+      this._refreshGunViews();
+    });
     this._loadoutStage.setGunTexture(SPRITE_KEYS.gun(this._unlocks.getSelectedGunId()));
     this._gunShopping.show(this._gunSelector.getSelectedId());
     this._rack.setItems(this._rackItems());

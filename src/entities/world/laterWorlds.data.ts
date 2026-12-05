@@ -23,8 +23,6 @@ export interface LaterWorldRow {
   readonly shout: string;
   readonly shoutColour: string;
   readonly confetti: readonly number[];
-  /** The two guns a first pass is expected to hold: gigs 1 to 4, then gigs 5 to 8. */
-  readonly guns: readonly [string, string];
   /** Where the band mounts, when the painting's wall is not in the usual place. */
   readonly wallArea?: {
     readonly x: number;
@@ -40,8 +38,15 @@ export const LATER_WORLD_GRID = { cols: 6, rows: 3 } as const;
 export const LATER_WORLD_LADDER: readonly number[] = [5, 6, 8, 10, 12, 14, 16, 18];
 /** The middle of the picture, where every later backdrop was asked to keep a large plain wall. */
 export const LATER_WALL_AREA = { x: 280, y: 125, width: 720, height: 400 } as const;
-/** How many gigs a first pass plays on each of its two expected guns. */
-export const GIGS_PER_EXPECTED_GUN = 4;
+/**
+ * The guns a first pass is expected to hold in the later worlds (the star targets follow them).
+ * The owner's son climbed about three guns a world, so each later world expects three: the first
+ * for gigs 1 to 3, the second for gigs 4 to 6, the third for gigs 7 and 8. The Beach starts on
+ * the gun after the Castle's last (the Unicorn Sparkler, gun 20), and each world carries on from
+ * the one before, which leaves the last ten guns of the ladder as prizes beyond the first pass.
+ */
+export const FIRST_LATER_GUN = 'unicorn_sparkler';
+export const GIGS_ON_EACH_EXPECTED_GUN: readonly number[] = [3, 3, 2];
 
 /** Every world after the Castle, in the order they open (docs/NEXT_SESSION_BRIEF.md). All seventeen are painted and in the game. */
 export const LATER_WORLDS: readonly LaterWorldRow[] = [
@@ -54,7 +59,6 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
     shout: "SURF'S UP!",
     shoutColour: '#FFC93C',
     confetti: [0xff6ba8, 0x7fd9a8, 0xffc93c],
-    guns: ['unicorn_sparkler', 'kraken_cannon'],
   },
   {
     id: 'saloon',
@@ -65,7 +69,6 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
     shout: 'YEE-HAW!',
     shoutColour: '#FF8A3D',
     confetti: [0xff8a3d, 0xffc93c, 0xf5f2e8],
-    guns: ['star_pony', 'robo_rex'],
   },
   {
     id: 'haunted',
@@ -76,7 +79,6 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
     shout: 'BOO!',
     shoutColour: '#7FD9A8',
     confetti: [0x7fd9a8, 0xff8a3d, 0xf5f2e8],
-    guns: ['phoenix_fury', 'snake_blaster'],
   },
   {
     id: 'toyshop',
@@ -87,7 +89,6 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
     shout: 'WHEE!',
     shoutColour: '#FF6BA8',
     confetti: [0xff6ba8, 0x4db3e5, 0xffc93c],
-    guns: ['chicken_egg_blaster', 'pineapple_blaster'],
   },
   {
     id: 'sea',
@@ -98,7 +99,6 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
     shout: 'GLUG!',
     shoutColour: '#4DB3E5',
     confetti: [0x4db3e5, 0x7fd9a8, 0xf5f2e8],
-    guns: ['peacock_blaster', 'hover_suck_blaster'],
   },
   {
     id: 'dino',
@@ -109,7 +109,6 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
     shout: 'STOMP!',
     shoutColour: '#FF8A3D',
     confetti: [0x7fd9a8, 0xff8a3d, 0xffc93c],
-    guns: ['crystal_blaster', 'stretch_blue_blaster'],
   },
   {
     id: 'space',
@@ -120,7 +119,6 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
     shout: 'BLAST OFF!',
     shoutColour: '#4DB3E5',
     confetti: [0x4db3e5, 0xff6ba8, 0xf5f2e8],
-    guns: ['macaron_blaster', 'macaron_blaster'],
   },
   {
     id: 'stadium',
@@ -131,7 +129,6 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
     shout: 'GOAL!',
     shoutColour: '#7FD9A8',
     confetti: [0x7fd9a8, 0xf5f2e8, 0xffc93c],
-    guns: ['macaron_blaster', 'macaron_blaster'],
   },
   {
     id: 'antarctica',
@@ -142,7 +139,6 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
     shout: 'BRRR!',
     shoutColour: '#4DB3E5',
     confetti: [0x4db3e5, 0xf5f2e8, 0x7fd9a8],
-    guns: ['macaron_blaster', 'macaron_blaster'],
   },
   {
     id: 'desert',
@@ -153,7 +149,6 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
     shout: 'OASIS!',
     shoutColour: '#FFC93C',
     confetti: [0xffc93c, 0xff8a3d, 0x4db3e5],
-    guns: ['macaron_blaster', 'macaron_blaster'],
   },
   {
     id: 'speedboat',
@@ -164,7 +159,6 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
     shout: 'VROOM!',
     shoutColour: '#FF6BA8',
     confetti: [0x4db3e5, 0xff6ba8, 0xf5f2e8],
-    guns: ['macaron_blaster', 'macaron_blaster'],
   },
   {
     id: 'office',
@@ -175,7 +169,6 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
     shout: 'HOME TIME!',
     shoutColour: '#7FD9A8',
     confetti: [0x7fd9a8, 0xff6ba8, 0xffc93c],
-    guns: ['macaron_blaster', 'macaron_blaster'],
   },
   {
     id: 'cricket',
@@ -186,7 +179,6 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
     shout: 'HOWZAT!',
     shoutColour: '#FFC93C',
     confetti: [0x7fd9a8, 0xf5f2e8, 0xff6ba8],
-    guns: ['macaron_blaster', 'macaron_blaster'],
   },
   {
     id: 'bowling',
@@ -197,7 +189,6 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
     shout: 'STRIKE!',
     shoutColour: '#FF6BA8',
     confetti: [0xff6ba8, 0x4db3e5, 0xffc93c],
-    guns: ['macaron_blaster', 'macaron_blaster'],
   },
   {
     id: 'car',
@@ -208,7 +199,6 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
     shout: 'BEEP BEEP!',
     shoutColour: '#FF8A3D',
     confetti: [0xff8a3d, 0x4db3e5, 0xffc93c],
-    guns: ['macaron_blaster', 'macaron_blaster'],
   },
   {
     id: 'train',
@@ -219,7 +209,6 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
     shout: 'CHOO CHOO!',
     shoutColour: '#FFC93C',
     confetti: [0xff6ba8, 0xffc93c, 0x7fd9a8],
-    guns: ['macaron_blaster', 'macaron_blaster'],
   },
   {
     id: 'mountains',
@@ -230,6 +219,5 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
     shout: 'YODEL!',
     shoutColour: '#7FD9A8',
     confetti: [0x7fd9a8, 0x4db3e5, 0xf5f2e8],
-    guns: ['macaron_blaster', 'macaron_blaster'],
   },
 ];

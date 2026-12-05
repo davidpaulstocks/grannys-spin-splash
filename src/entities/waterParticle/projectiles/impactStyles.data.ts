@@ -4,6 +4,8 @@
  */
 
 import type { ProjectileStyle } from '../../gun/gun.types';
+import type { KitShot } from './kit/kit.types';
+import { KIT_SHOTS } from './kit/kitShots.data';
 
 export type Shape = 'circle' | 'ring' | 'spark' | 'triangle' | 'star';
 
@@ -21,6 +23,24 @@ export interface ImpactExtra {
   /** How long it lasts, as a multiple of the shared splash's time. */
   readonly slow?: number;
 }
+
+/** A themed gun's landing: its row names the pieces; rings and circles are few and big, sparks and stars many. */
+const KIT_EXTRAS = Object.fromEntries(
+  Object.entries(KIT_SHOTS).map(([style, shot]) => {
+    const row: KitShot = shot;
+    const few = row.impact === 'ring' || row.impact === 'circle';
+    const extra: ImpactExtra = {
+      shape: row.impact,
+      count: few ? 6 : 9,
+      distance: few ? 26 : 36,
+      size: few ? 8 : 11,
+      drift: row.impact === 'circle' ? 16 : 0,
+      tones: ['main', 'accent', 'white'],
+      ...(row.flash ? { flash: row.flash, slow: 1.4 } : {}),
+    };
+    return [style, extra];
+  }),
+);
 
 export const EXTRAS: Readonly<Partial<Record<ProjectileStyle, ImpactExtra>>> = {
   bubbles: { shape: 'ring', count: 6, distance: 26, size: 6, drift: -8, tones: ['white', 'main'] },
@@ -235,4 +255,5 @@ export const EXTRAS: Readonly<Partial<Record<ProjectileStyle, ImpactExtra>>> = {
     flash: 52,
     slow: 1.6,
   },
+  ...KIT_EXTRAS,
 };

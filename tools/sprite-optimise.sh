@@ -149,6 +149,10 @@ def later_world_art(folder, name):
         return name[: -len("_bg.webp")] != initial_art["world"]
     if part == "visitors" and name.endswith(".webp"):
         return name[: -len(".webp")] not in initial_art["visitors"]
+    # A gun's small picture and nozzle point are fetched when the Shop first shows that gun
+    # (since 2026-12-04): only the guns a first-ever launch loads are part of the first download.
+    if os.path.basename(os.path.dirname(folder)) == "guns" and name in ("0.webp", "anchor.json"):
+        return part not in initial_art["guns"]
     return False
 
 
