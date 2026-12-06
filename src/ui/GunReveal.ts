@@ -17,7 +17,7 @@
  *    and how far the player is from it (a preview, with OK, or BUY when it is
  *    affordable and then straight on into the owned gun's numbers).
  *
- * A tap once the pull-back has started skips to step 4's numbers. Nothing here
+ * A tap once the pull-back has started, or the SKIP button at any time, skips to step 4's numbers. Nothing here
  * buys or equips anything: the caller's callbacks do. The hero picture loads as
  * the reveal opens (`reveal/HeroArt.ts`); all of it is destroyed on closing.
  * On an upright phone the camera shows it smaller (`reveal/revealCamera.ts`).
@@ -33,7 +33,6 @@ import { GUN_LADDER_DEFS } from '../entities/gun/gun.data';
 import type { AnchorJSON, GunDef } from '../entities/gun/gun.types';
 import { powerRatingAt } from '../entities/gun/gunLevels';
 import { COLOUR, COLOUR_HEX } from '../utils/colour';
-import { EASE } from '../utils/tween';
 import { textStyle } from '../utils/typography';
 import { rarityColour } from './gunRarity';
 import { DemoRange } from './reveal/DemoRange';
@@ -41,12 +40,20 @@ import { FilmRig } from './reveal/FilmRig';
 import { SHRINK_MS } from './reveal/filmMaths';
 import { loadHeroArt } from './reveal/HeroArt';
 import { HeroShot } from './reveal/HeroShot';
-import { addRays, burstRays, fireSound, heroRings } from './reveal/ImpactBeat';
+import { addRays, burstRays, fireSound, heroRings, stampIn } from './reveal/ImpactBeat';
 import { buildTagRow, showPill } from './reveal/RevealPanels';
 import { RevealEnding } from './reveal/RevealEnding';
 import { RevealTracker, type RevealCtx, type RevealStep } from './reveal/RevealTracker';
 import { borrowCameraForReveal } from './reveal/revealCamera';
-import { REVEAL_DEPTH, revealCover, revealLayout, revealTimeline } from './reveal/revealTiming';
+import {
+  canSkip,
+  REVEAL_DEPTH,
+  revealCover,
+  revealLayout,
+  revealTimeline,
+  RISE_TONES,
+} from './reveal/revealTiming';
+import { addSkipButton } from './reveal/SkipButton';
 
 export interface GunRevealConfig {
   /** The gun just bought. */
@@ -79,15 +86,8 @@ export interface GunRevealHandle {
 }
 
 const CENTRE_X = GAME_WIDTH / 2;
-const STAMP_FROM = 2.4;
-const STAMP_MS = 160;
 const HEADLINE_NEW = 'NEW BLASTER!';
 const HEADLINE_PREVIEW = 'COMING UP';
-/** Rising tones under the pan: where each plays, and its chord. */
-const RISE_TONES = [
-  { at: 0.05, chord: 1 },
-  { at: 0.55, chord: 2 },
-] as const;
 const FALLBACK_ANCHOR_X = 0.95;
 
 /** Opens the reveal for a gun just bought over `scene` and returns a handle to close it early. */
@@ -129,8 +129,10 @@ function openReveal(
   const schedule = (when: number, run: (instant: boolean) => void): void => {
     steps.push({ at: when, run, done: false });
   };
-  const skip = (): void => {
-    if (!open || !started || beat3Started || scene.time.now - startMs < film.pullAt) return;
+  /** Jumps to the numbers: a tap on the film once the pull-back has started, or the SKIP button at any time. */
+  const skip = (always = false): void => {
+    if (!open || !started || beat3Started) return;
+    if (!always && !canSkip(scene.time.now - startMs, timeline)) return;
     steps
       .filter((s) => !s.done)
       .sort((a, b) => a.at - b.at)
@@ -145,7 +147,8 @@ function openReveal(
   const backdrop = scene.add
     .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, cover.width, cover.height, COLOUR.ink, 1)
     .setInteractive();
-  backdrop.on('pointerup', skip);
+  backdrop.on('pointerup', () => skip());
+  const skipButton = addSkipButton(scene, () => skip(true));
   root.add(backdrop);
   const rays = addRays(ctx, hero, rarityColour(gun.rarity));
 
@@ -164,16 +167,7 @@ function openReveal(
   const heroShot = new HeroShot(ctx, gun);
   const tag = buildTagRow(ctx, gun, powerTo);
 
-  const stamp = (): void => {
-    headline.setAlpha(0).setScale(STAMP_FROM);
-    tracker.tween({
-      targets: headline,
-      scale: 1,
-      alpha: 1,
-      duration: STAMP_MS,
-      ease: EASE.standardIn,
-    });
-  };
+  const stamp = (): void => stampIn(ctx, headline);
 
   const close = (notify = true): void => {
     if (!open) return;
@@ -183,6 +177,7 @@ function openReveal(
     art.cancel();
     range?.destroy();
     rig?.destroy();
+    skipButton.destroy();
     tracker.clear();
     scene.tweens.killTweensOf(root.list);
     root.destroy();
@@ -286,6 +281,7 @@ function openReveal(
     // Beat 3: the numbers.
     schedule(timeline.beat3At, (instant) => {
       beat3Started = true;
+      skipButton.destroy();
       range?.setMode('idle');
       if (owned) ending.startOwned(owned, instant);
       else if (preview) ending.startPreview(preview, instant);

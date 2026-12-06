@@ -100,3 +100,18 @@ export function heroRings(ctx: RevealCtx, at: Point, rarity: GunRarity): void {
     });
   }
 }
+
+const STAMP_FROM = 2.4;
+const STAMP_MS = 160;
+
+/** Stamps a headline in: from large and unseen down to its own size, fast. */
+export function stampIn(ctx: RevealCtx, headline: Phaser.GameObjects.Text): void {
+  headline.setAlpha(0).setScale(STAMP_FROM);
+  ctx.tracker.tween({
+    targets: headline,
+    scale: 1,
+    alpha: 1,
+    duration: STAMP_MS,
+    ease: EASE.standardIn,
+  });
+}

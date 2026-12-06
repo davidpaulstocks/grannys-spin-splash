@@ -81,6 +81,12 @@ export function revealTimeline(rarity: GunRarity): RevealTimeline {
   };
 }
 
+/** Rising tones under the pan: where each plays (as a share of the pan), and its chord. */
+export const RISE_TONES = [
+  { at: 0.05, chord: 1 },
+  { at: 0.55, chord: 2 },
+] as const;
+
 /** A tap skips to the numbers once the pull-back has started (so the opening is always seen up to the nozzle shot). */
 export function canSkip(elapsedMs: number, timeline: RevealTimeline): boolean {
   return elapsedMs >= timeline.film.pullAt;
