@@ -26,7 +26,7 @@ import { textStyle, type TYPE_SCALE } from '../utils/typography';
 import { drawPlayIcon } from './icons';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'reward' | 'tertiary';
-export type ButtonSize = 'lg' | 'md' | 'sm';
+export type ButtonSize = 'xl' | 'lg' | 'md' | 'sm';
 
 export interface ButtonConfig {
   readonly x: number;
@@ -34,7 +34,7 @@ export interface ButtonConfig {
   readonly label: string;
   readonly onClick: () => void;
   readonly variant?: ButtonVariant;
-  /** `lg` is for a screen's one main action. Defaults to `md`. */
+  /** `xl` is Home's one giant PLAY; `lg` is for a screen's one main action. Defaults to `md`. */
   readonly size?: ButtonSize;
   readonly minWidth?: number;
   /**
@@ -66,6 +66,7 @@ interface SizeSpec {
 }
 
 const SIZES: Readonly<Record<ButtonSize, SizeSpec>> = {
+  xl: { height: 140, paddingX: 64, lip: 12, type: 'buttonXL', iconRadius: 26 },
   lg: { height: 84, paddingX: 48, lip: 9, type: 'buttonL', iconRadius: 16 },
   md: { height: 64, paddingX: 34, lip: 7, type: 'buttonM', iconRadius: 13 },
   sm: { height: 52, paddingX: 26, lip: 6, type: 'buttonS', iconRadius: 11 },

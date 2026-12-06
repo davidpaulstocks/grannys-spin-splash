@@ -22,6 +22,7 @@ import { setViewSize, view } from './utils/view';
 import * as poki from './poki';
 import { BootScene } from './scenes/BootScene';
 import { ResultsScene } from './scenes/ResultsScene';
+import { GranniesScene } from './scenes/GranniesScene';
 import { GameScene } from './scenes/GameScene';
 import { HomeScene } from './scenes/HomeScene';
 import { HUDScene } from './scenes/HUDScene';
@@ -97,6 +98,7 @@ async function boot(): Promise<void> {
       HomeScene,
       TourScene,
       ShopScene,
+      GranniesScene,
       GameScene,
       JamScene,
       ListenScene,
@@ -121,7 +123,7 @@ async function boot(): Promise<void> {
   // The view's width follows the window's shape (a phone turned, a browser resized): the canvas is
   // resized, every camera re-centred, edge-pinned things re-place themselves (utils/view.ts), and
   // the menu screens, which lay themselves out once, are drawn again.
-  const RELAID_SCENES = ['HomeScene', 'TourScene', 'ShopScene', 'ListenScene'];
+  const RELAID_SCENES = ['HomeScene', 'TourScene', 'ShopScene', 'GranniesScene', 'ListenScene'];
   /** A gig cannot be re-laid while it runs: when the screen is turned it starts again from the count-in. */
   const RESTARTED_ON_TURN = ['GameScene', 'JamScene'];
   window.addEventListener('resize', () => {

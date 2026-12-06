@@ -1,100 +1,125 @@
 /**
- * Where Home's pieces stand (pure: it is given the view, so it is unit-tested). Sideways, each
- * piece is where it has always been, with the edge-pinned ones following the screen's edges.
- * Upright, the same pieces are stacked: the pills and the daily gift, then ALL GIGS, the title
- * and SHOP, then Granny with the "saving for" strip beside her, her talent tag, the gig card,
- * PLAY (with JAM beside it), and three world tiles along the bottom.
+ * Where Home's pieces stand (pure: it is given the view, so it is unit-tested). Home asks only
+ * "who, with what, where" and then PLAY: Granny with her gun, three choice cards (GRANNY, GUN,
+ * WORLD) and one giant PLAY. Upright the screen is laid out from both ends (readouts and wordmark
+ * from the top, PLAY and the cards from the bottom) and Granny fills what is left between;
+ * sideways Granny is on the left and the cards and PLAY on the right.
  */
 
-export interface HomeView {
-  readonly left: number;
-  readonly right: number;
-  readonly top: number;
-  readonly bottom: number;
-  readonly height: number;
-  readonly portrait: boolean;
-}
+import { MENU_EDGE, menuBottom, menuTop, type MenuView } from '../../ui/menu/menuFrame';
+
+export type HomeView = MenuView;
 
 export interface Spot {
   readonly x: number;
   readonly y: number;
 }
 
+/** A choice card's size, logical px. */
+export const CARD_WIDTH = 216;
+export const CARD_HEIGHT = 270;
+/** The ribbon on a card's top edge sticks out this far above it. */
+export const CARD_RIBBON_RISE = 27;
+/** The giant PLAY's drawn height (face and lip), for places that must keep clear of it. */
+export const PLAY_HEIGHT = 152;
+/** About how wide a granny's picture is, as a share of its height (for keeping clear of her). */
+export const GRANNY_ASPECT = 0.6;
+
 export interface HomeLayout {
   readonly coins: Spot;
   readonly stars: Spot;
-  readonly title: Spot;
-  readonly shop: Spot;
   readonly gift: Spot;
-  readonly allGigs: Spot;
-  readonly saving: Spot;
+  readonly title: Spot & { readonly height: number };
   readonly granny: Spot & { readonly height: number };
-  /** The NEW badge's height on the screen; it sits by her shoulder. */
-  readonly badgeY: number;
-  readonly tag: Spot;
-  readonly card: Spot;
+  /** Centres of the GRANNY, GUN and WORLD cards, left to right. */
+  readonly cards: readonly [Spot, Spot, Spot];
   readonly play: Spot & { readonly minWidth: number };
-  readonly jam: Spot;
-  /** The strip of world tiles: its centre line, how many show at once, and where its arrows sit (null = at the tiles' own height). */
-  readonly stripY: number;
-  readonly stripPageSize: number;
-  readonly stripArrowsY: number | null;
 }
 
 const CENTRE_X = 640;
-/** The design box upright is 1280 tall; a taller screen's extra room is shared above and below the middle block. */
-const PORTRAIT_BASE_HEIGHT = 1280;
+const PILL_WIDTH = 150;
+const PILL_GAP = 16;
+/** Half the width the daily gift's button takes, so it is pinned by its centre. */
+const GIFT_HALF_WIDTH = 150;
 
-/** Sideways: the places Home has always used (the 1280x720 design), edge-pinned pieces following the edges. */
-function landscape(v: HomeView): HomeLayout {
+const UP_PILL_Y = 44;
+const UP_TITLE_Y = 170;
+const UP_TITLE_HEIGHT = 110;
+const UP_PLAY_RISE = 110;
+const UP_CARDS_ABOVE_PLAY = 265;
+const UP_CARD_GAP = 12;
+const UP_PLAY_MIN_WIDTH = 560;
+const UP_GRANNY_MARGIN = 30;
+const UP_GRANNY_MIN = 360;
+const UP_GRANNY_MAX = 560;
+/** The gun stands to Granny's right, so she sits a little left of centre. */
+const UP_GRANNY_SHIFT = 20;
+
+const SIDE_PILL_Y = 56;
+const SIDE_TITLE_Y = 62;
+const SIDE_TITLE_HEIGHT = 90;
+const SIDE_GRANNY_SHARE = 0.27;
+const SIDE_GRANNY_HEIGHT = 470;
+const SIDE_GRANNY_Y = 410;
+const SIDE_RIGHT_SHARE = 0.69;
+const SIDE_CARDS_Y = 300;
+const SIDE_CARD_GAP = 16;
+const SIDE_PLAY_Y = 566;
+const SIDE_PLAY_MIN_WIDTH = 520;
+
+function cardRow(cx: number, y: number, gap: number): readonly [Spot, Spot, Spot] {
+  const step = CARD_WIDTH + gap;
+  return [
+    { x: cx - step, y },
+    { x: cx, y },
+    { x: cx + step, y },
+  ];
+}
+
+function readouts(v: HomeView, y: number): Pick<HomeLayout, 'coins' | 'stars' | 'gift'> {
+  const first = v.left + MENU_EDGE + PILL_WIDTH / 2;
   return {
-    coins: { x: v.left + 104, y: 50 },
-    stars: { x: v.left + 264, y: 50 },
-    title: { x: CENTRE_X, y: 50 },
-    shop: { x: 440, y: 52 },
-    gift: { x: v.right - 176, y: 54 },
-    allGigs: { x: v.left + 104, y: 480 },
-    saving: { x: v.left + 136, y: 194 },
-    granny: { x: 380, y: 350, height: 400 },
-    badgeY: 196,
-    tag: { x: 380, y: 556 },
-    card: { x: 890, y: 302 },
-    play: { x: 890, y: 524, minWidth: 420 },
-    jam: { x: 1190, y: 524 },
-    stripY: 652,
-    stripPageSize: 5,
-    stripArrowsY: null,
+    coins: { x: first, y },
+    stars: { x: first + PILL_WIDTH + PILL_GAP, y },
+    gift: { x: v.right - MENU_EDGE - GIFT_HALF_WIDTH, y },
   };
 }
 
-/** Upright: one column, measured down from the top of the screen, the strip pinned to the bottom. */
-function portrait(v: HomeView): HomeLayout {
-  const t = v.top;
-  // The block from Granny to PLAY moves down by half of whatever a taller screen adds.
-  const slack = Math.max(0, v.height - PORTRAIT_BASE_HEIGHT) / 2;
-  const mid = t + slack;
-  const stripY = v.bottom - 68;
+function upright(v: HomeView): HomeLayout {
+  const top = menuTop(v);
+  const playY = menuBottom(v) - UP_PLAY_RISE;
+  const cardsY = playY - UP_CARDS_ABOVE_PLAY;
+  const titleY = top + UP_TITLE_Y;
+  const spaceTop = titleY + UP_TITLE_HEIGHT / 2;
+  const spaceBottom = cardsY - CARD_HEIGHT / 2 - CARD_RIBBON_RISE;
+  const space = spaceBottom - spaceTop;
+  const height = Math.min(UP_GRANNY_MAX, Math.max(UP_GRANNY_MIN, space - UP_GRANNY_MARGIN));
   return {
-    coins: { x: v.left + 104, y: t + 50 },
-    stars: { x: v.left + 264, y: t + 50 },
-    gift: { x: v.right - 126, y: t + 54 },
-    allGigs: { x: v.left + 64, y: t + 132 },
-    title: { x: CENTRE_X, y: t + 136 },
-    shop: { x: v.right - 80, y: t + 136 },
-    granny: { x: v.left + 200, y: mid + 372, height: 330 },
-    badgeY: mid + 250,
-    saving: { x: v.right - 136, y: mid + 320 },
-    tag: { x: CENTRE_X, y: mid + 566 },
-    card: { x: CENTRE_X, y: mid + 797 },
-    play: { x: CENTRE_X, y: mid + 1021, minWidth: 400 },
-    jam: { x: v.right - 80, y: mid + 1021 },
-    stripY,
-    stripPageSize: 3,
-    stripArrowsY: stripY - 104,
+    ...readouts(v, top + UP_PILL_Y),
+    title: { x: CENTRE_X, y: titleY, height: UP_TITLE_HEIGHT },
+    granny: { x: CENTRE_X - UP_GRANNY_SHIFT, y: (spaceTop + spaceBottom) / 2, height },
+    cards: cardRow(CENTRE_X, cardsY, UP_CARD_GAP),
+    play: { x: CENTRE_X, y: playY, minWidth: UP_PLAY_MIN_WIDTH },
+  };
+}
+
+function sideways(v: HomeView): HomeLayout {
+  const width = v.right - v.left;
+  const rightX = v.left + SIDE_RIGHT_SHARE * width;
+  return {
+    ...readouts(v, SIDE_PILL_Y),
+    title: { x: CENTRE_X, y: SIDE_TITLE_Y, height: SIDE_TITLE_HEIGHT },
+    granny: {
+      x: v.left + SIDE_GRANNY_SHARE * width,
+      y: SIDE_GRANNY_Y,
+      height: SIDE_GRANNY_HEIGHT,
+    },
+    cards: cardRow(rightX, SIDE_CARDS_Y, SIDE_CARD_GAP),
+    play: { x: rightX, y: SIDE_PLAY_Y, minWidth: SIDE_PLAY_MIN_WIDTH },
   };
 }
 
 /** Home's layout for this view. */
 export function homeLayout(v: HomeView): HomeLayout {
-  return v.portrait ? portrait(v) : landscape(v);
+  return v.portrait ? upright(v) : sideways(v);
 }

@@ -53,6 +53,8 @@ export const TYPE_SCALE = {
   bodyM: tier(16, 500, false),
   caption: tier(12, 400, false),
   /** Button labels: heavier than body text so a label reads as a thing to press. See ui/Button.ts. */
+  /** The one giant PLAY on Home (ButtonSize 'xl'). */
+  buttonXL: tier(68, 700, true),
   buttonL: tier(34, 700, true),
   buttonM: tier(24, 600, true),
   buttonS: tier(20, 600, true),
@@ -72,6 +74,7 @@ export const STROKE_THICKNESS: Readonly<Record<keyof typeof TYPE_SCALE, number>>
   bodyL: 2.5,
   bodyM: 2,
   caption: 2,
+  buttonXL: 6,
   buttonL: 4,
   buttonM: 3,
   buttonS: 2.5,

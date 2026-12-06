@@ -10,7 +10,7 @@ import type { GunDef } from '../../entities/gun/gun.types';
 import { gunAtLevel, upgradeCost } from '../../entities/gun/gunLevels';
 import { gunHeadline } from '../../systems/Rewards';
 import type { UnlockManager } from '../../systems/UnlockManager';
-import type { GunCardRow, GunCardState } from '../../ui/GunCard';
+import type { GunCardRow, GunCardState } from '../../ui/gunCardState.types';
 import { isMysteryGun } from './mystery';
 import { formatMultiplier } from '../../utils/formatCount';
 

@@ -58,6 +58,10 @@ const FRAME_RADIUS = 14;
 const PILL_HEIGHT = 20;
 const PILL_PADDING = 14;
 const PILL_OUTLINE_PX = 2;
+/** The large pill, for a gun shown big (the Guns screen's hero). */
+const LARGE_PILL_HEIGHT = 44;
+const LARGE_PILL_PADDING = 36;
+const LARGE_PILL_OUTLINE_PX = 4;
 
 /** The rarity's palette colour as a Phaser number. */
 export function rarityColour(rarity: GunRarity): number {
@@ -95,34 +99,24 @@ export function addRarityFrame(
   return frame;
 }
 
-/** A small Cloud pill with a rarity-coloured rim and Ink text, centred on (x, y): "POWER 550". */
+/** A Cloud pill with a rarity-coloured rim and Ink text, centred on (x, y): "POWER 550". Small unless `large`. */
 export function addPowerPill(
   scene: Phaser.Scene,
   x: number,
   y: number,
   text: string,
   rarity: GunRarity,
+  large = false,
 ): Phaser.GameObjects.Container {
   const label = scene.add
-    .text(0, 0, text, textStyle('caption', COLOUR_HEX.ink, COLOUR_HEX.cloud))
+    .text(0, 0, text, textStyle(large ? 'bodyL' : 'caption', COLOUR_HEX.ink, COLOUR_HEX.cloud))
     .setOrigin(0.5);
-  const width = label.width + PILL_PADDING;
+  const height = large ? LARGE_PILL_HEIGHT : PILL_HEIGHT;
+  const width = label.width + (large ? LARGE_PILL_PADDING : PILL_PADDING);
   const bg = scene.add.graphics();
   bg.fillStyle(COLOUR.cloud, 1);
-  bg.fillRoundedRect(
-    -width / 2,
-    -PILL_HEIGHT / 2,
-    width,
-    PILL_HEIGHT,
-    pillRadius(width, PILL_HEIGHT),
-  );
-  bg.lineStyle(PILL_OUTLINE_PX, RARITY_COLOUR[rarity], 1);
-  bg.strokeRoundedRect(
-    -width / 2,
-    -PILL_HEIGHT / 2,
-    width,
-    PILL_HEIGHT,
-    pillRadius(width, PILL_HEIGHT),
-  );
+  bg.fillRoundedRect(-width / 2, -height / 2, width, height, pillRadius(width, height));
+  bg.lineStyle(large ? LARGE_PILL_OUTLINE_PX : PILL_OUTLINE_PX, RARITY_COLOUR[rarity], 1);
+  bg.strokeRoundedRect(-width / 2, -height / 2, width, height, pillRadius(width, height));
   return scene.add.container(x, y, [bg, label]);
 }

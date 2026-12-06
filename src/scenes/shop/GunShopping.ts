@@ -14,7 +14,7 @@ import { GUN_DEFS } from '../../entities/gun/gun.data';
 import { upgradeCost } from '../../entities/gun/gunLevels';
 import { formatCount } from '../../systems/Rewards';
 import type { UnlockManager } from '../../systems/UnlockManager';
-import { createGunCard, type GunCard } from '../../ui/GunCard';
+import type { GunCardState } from '../../ui/gunCardState.types';
 import { buyGunWithReveal, previewGunReveal } from '../../ui/gunPurchase';
 import { showToast } from '../../ui/Toast';
 import { gunCardState } from './gunCardState';
@@ -24,31 +24,22 @@ const UPGRADE_CHIME = 1;
 export interface GunShoppingConfig {
   readonly scene: Phaser.Scene;
   readonly unlocks: UnlockManager;
-  /** Centre of the gun card. */
-  readonly x: number;
-  readonly y: number;
+  /** The panel that shows the gun's state (the Guns screen's hero). */
+  readonly card: { show(state: GunCardState, bounceFrom?: number): void };
   /** Where feedback toasts appear. */
   readonly toastY: number;
-  /** Called after a purchase so the scene can refresh what it draws from the save (thumbnails, rack, stage, coin pill). */
+  /** Called after a purchase so the scene can refresh what it draws from the save (tiles, panel, coin pill). */
   readonly onChanged: () => void;
 }
 
 export class GunShopping {
   private _shownId = '';
-  private readonly _card: GunCard;
 
-  constructor(private readonly _config: GunShoppingConfig) {
-    this._card = createGunCard(_config.scene, {
-      x: _config.x,
-      y: _config.y,
-      onAction: (id) => this.act(id),
-      onBlast: (id) => this.blast(id),
-    });
-  }
+  constructor(private readonly _config: GunShoppingConfig) {}
 
-  /** Shows gun `id` if the card is not already on it (the thumbnail's arrows change the gun without telling the scene). */
-  sync(id: string): void {
-    if (id !== this._shownId) this.show(id);
+  /** The gun the card was last shown. */
+  get shownId(): string {
+    return this._shownId;
   }
 
   /** Redraws the card for gun `id`; when `bounceFrom` is given, pips from there up to the level pop in and the numbers count. */
@@ -56,7 +47,7 @@ export class GunShopping {
     const def = GUN_DEFS.find((g) => g.id === id);
     if (!def) return;
     this._shownId = id;
-    this._card.show(gunCardState(this._config.unlocks, def), bounceFrom);
+    this._config.card.show(gunCardState(this._config.unlocks, def), bounceFrom);
   }
 
   /** SEE IT BLAST: previews gun `id`; a purchase made from the preview refreshes the screen like any other. */
@@ -100,4 +91,9 @@ export class GunShopping {
     this.show(id, before);
     return true;
   }
+}
+
+/** Builds the shopping for a screen whose panel is wired to it afterwards (the panel's buttons call `act` and `blast`). */
+export function createGunShopping(config: GunShoppingConfig): GunShopping {
+  return new GunShopping(config);
 }
