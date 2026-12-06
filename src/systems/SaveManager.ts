@@ -16,14 +16,20 @@
 
 import { DEFAULT_GRANNY_ID, GRANNY_DEFS } from '../entities/granny/granny.data';
 import { DEFAULT_GUN_ID, GUN_DEFS } from '../entities/gun/gun.data';
-import { DEFAULT_WORLD_ID } from '../entities/world/world.data';
+import { GIGS_PER_VENUE } from '../entities/world/gigs.data';
+import { DEFAULT_WORLD_ID, WORLD_DEFS } from '../entities/world/world.data';
 import { SAVE_VERSION, type SaveData } from '../types/save';
 
-import { allGunsLink, pageSearch } from './testSave';
+import { pageSearch, testSaveLink, type TestSaveKind } from './testSave';
 
 const STORAGE_KEY = 'grannySpinSplash.save.v1';
-/** Where the all-guns test link keeps its own save, apart from the player's (testSave.ts). */
-const TEST_STORAGE_KEY = 'grannySpinSplash.testSave.v1';
+/** Where each test link keeps its own save, apart from the player's (testSave.ts). */
+const TEST_STORAGE_KEYS: Record<TestSaveKind, string> = {
+  guns: 'grannySpinSplash.testSave.v1',
+  everything: 'grannySpinSplash.testSaveAll.v1',
+};
+/** The stars the everything-open test save holds on every gig: the most a gig gives. */
+const TEST_STARS_PER_GIG = 3;
 
 /**
  * Wraps every read/write of the player's persisted progress. Every
@@ -35,9 +41,9 @@ export class SaveManager {
   private _cache: SaveData | null = null;
   private readonly _key: string;
 
-  /** `allGuns` plays from the separate test save in which every gun is owned (testSave.ts). */
-  constructor(private readonly _allGuns = false) {
-    this._key = _allGuns ? TEST_STORAGE_KEY : STORAGE_KEY;
+  /** A test kind plays from that link's separate, already-unlocked save (testSave.ts). */
+  constructor(private readonly _test: TestSaveKind | null = null) {
+    this._key = _test ? TEST_STORAGE_KEYS[_test] : STORAGE_KEY;
   }
 
   /** Returns the player's saved progress, or a fresh default if none exists / storage is blocked. */
@@ -77,28 +83,40 @@ export class SaveManager {
    * carousel works with multiple unlocked items from run one".
    */
   private _defaultSave(): SaveData {
+    const everything = this._test === 'everything';
+    const grannies = everything ? GRANNY_DEFS.map((g) => g.id) : [];
     return {
       version: SAVE_VERSION,
       vault: 0,
-      unlockedGrannies: GRANNY_DEFS.filter((g) => g.starsToJoin === 0).map((g) => g.id),
-      grannySeen: [],
-      grannyMet: [],
-      unlockedGuns: GUN_DEFS.filter((g) => this._allGuns || g.cost === 0).map((g) => g.id),
+      unlockedGrannies: GRANNY_DEFS.filter((g) => everything || g.starsToJoin === 0).map(
+        (g) => g.id,
+      ),
+      grannySeen: grannies,
+      grannyMet: grannies,
+      unlockedGuns: GUN_DEFS.filter((g) => this._test !== null || g.cost === 0).map((g) => g.id),
       gunLevels: {},
       selectedGrannyId: DEFAULT_GRANNY_ID,
       selectedGunId: DEFAULT_GUN_ID,
       selectedWorldId: DEFAULT_WORLD_ID,
       highScore: 0,
       bestByWorld: {},
-      gigStars: {},
+      // Three stars on every gig opens every world, gig and Jam for the everything-open test save.
+      gigStars: everything
+        ? Object.fromEntries(
+            WORLD_DEFS.map((w) => [
+              w.id,
+              new Array<number>(GIGS_PER_VENUE).fill(TEST_STARS_PER_GIG),
+            ]),
+          )
+        : {},
       gigBest: {},
       mission: { index: 0, progress: 0 },
       daily: { lastDay: '', streak: 0 },
-      // The test save lands on Home, where the Shop is, not in a first gig.
-      hasPlayed: this._allGuns,
+      // A test save lands on Home, where the Shop is, not in a first gig.
+      hasPlayed: this._test !== null,
     };
   }
 }
 
 /** The one shared instance every scene/system should use — see the class-level doc comment for why. */
-export const saveManager = new SaveManager(allGunsLink(pageSearch()));
+export const saveManager = new SaveManager(testSaveLink(pageSearch()));
