@@ -63,7 +63,11 @@ describe('the view on different screens', () => {
   it('turns the same box on its side for an upright phone, about the same centre', () => {
     expect(viewSizeFor(390, 844, true)).toEqual({ width: 720, height: 1558, portrait: true });
     expect(viewSizeFor(430, 932, true)).toEqual({ width: 720, height: 1560, portrait: true });
-    expect(viewSizeFor(768, 1024, true)).toEqual({ width: 720, height: 1280, portrait: true });
+    // A tablet held upright is squarer than a phone: the view widens to fill it, up to a limit.
+    expect(viewSizeFor(768, 1024, true)).toEqual({ width: 960, height: 1280, portrait: true });
+    expect(viewSizeFor(810, 1010, true)).toEqual({ width: 1026, height: 1280, portrait: true });
+    expect(viewSizeFor(950, 1000, true)).toEqual({ width: 1040, height: 1280, portrait: true });
+    expect(viewSizeFor(720, 1280, true)).toEqual({ width: 720, height: 1280, portrait: true });
     // Until portrait is switched on, an upright window is the letterboxed landscape box it always was.
     expect(viewSizeFor(390, 844, false)).toEqual({ width: 1280, height: 720, portrait: false });
     expect(viewSizeFor(844, 390, true)).toEqual({ width: 1558, height: 720, portrait: false });

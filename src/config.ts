@@ -64,7 +64,8 @@ setViewSize(windowViewSize());
 
 export const SCALE_CONFIG: Phaser.Types.Core.ScaleConfig = {
   mode: Phaser.Scale.FIT,
-  autoCenter: Phaser.Scale.CENTER_BOTH,
+  // index.html's #game already centres the canvas; centring it here as well pushed it off-centre whenever it was letterboxed.
+  autoCenter: Phaser.Scale.NO_CENTER,
   width: view.width * RENDER_SCALE,
   height: view.height * RENDER_SCALE,
   parent: 'game',

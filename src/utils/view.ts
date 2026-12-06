@@ -14,6 +14,8 @@ export const DESIGN_WIDTH = 1280;
 export const DESIGN_HEIGHT = 720;
 /** The long side grows to this at most: about 19.5:9, a modern phone. A longer screen gets bars. */
 export const MAX_VIEW_WIDTH = 1560;
+/** The widest an upright view grows: a tablet held upright in its browser (about 4:5). A squarer window than that is letterboxed. */
+export const MAX_PORTRAIT_WIDTH = 1040;
 /**
  * A square that covers the view at its largest in either orientation, centred where the view is
  * centred: for full-screen fills, so they never need re-laying.
@@ -48,7 +50,7 @@ export function landscapeViewWidth(windowWidth: number, windowHeight: number): n
 
 /**
  * The view for a window of this size. Sideways: 720 tall, 1280 to 1560 wide. Upright (only when
- * `allowPortrait`): 720 wide, 1280 to 1560 tall, the same box turned on its side. Both are
+ * `allowPortrait`): 720 wide and 1280 to 1560 tall on a phone, or 1280 tall and up to 1040 wide on a tablet. Both are
  * centred on the same point, (640, 360), so anything centred on the screen needs no change
  * between them: in portrait the view runs from x 280 to 1000 and from y -280 (or less) to 1000
  * (or more).
@@ -60,9 +62,14 @@ export function viewSizeFor(
 ): ViewSize {
   if (allowPortrait && windowWidth > 0 && windowHeight > windowWidth) {
     const tall = even((DESIGN_HEIGHT * windowHeight) / windowWidth);
+    if (tall >= DESIGN_WIDTH) {
+      return { width: DESIGN_HEIGHT, height: Math.min(MAX_VIEW_WIDTH, tall), portrait: true };
+    }
+    // Squarer than a phone (a tablet held upright): the height stays and the view widens to fill it.
+    const wide = even((DESIGN_WIDTH * windowWidth) / windowHeight);
     return {
-      width: DESIGN_HEIGHT,
-      height: Math.min(MAX_VIEW_WIDTH, Math.max(DESIGN_WIDTH, tall)),
+      width: Math.min(MAX_PORTRAIT_WIDTH, Math.max(DESIGN_HEIGHT, wide)),
+      height: DESIGN_WIDTH,
       portrait: true,
     };
   }
