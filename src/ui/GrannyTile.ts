@@ -87,7 +87,7 @@ export function drawGrannyTile(
       0,
       half.h - NAME_FROM_BOTTOM,
       granny.name,
-      textStyle('bodyL', COLOUR_HEX.ink, COLOUR_HEX.ink),
+      textStyle('menuBody', COLOUR_HEX.ink, COLOUR_HEX.ink),
     )
     .setOrigin(0.5);
   fitWidth(name, width - PAD * 2);
@@ -124,7 +124,7 @@ function addJoinLine(
   y: number,
 ): void {
   const label = scene.add
-    .text(0, y, `${stars}`, textStyle('bodyL', COLOUR_HEX.softSlate, COLOUR_HEX.softSlate))
+    .text(0, y, `${stars}`, textStyle('menuBody', COLOUR_HEX.softSlate, COLOUR_HEX.softSlate))
     .setOrigin(0, 0.5);
   const total = STAR_RADIUS * 2 + STAR_GAP + label.width;
   label.setX(-total / 2 + STAR_RADIUS * 2 + STAR_GAP);

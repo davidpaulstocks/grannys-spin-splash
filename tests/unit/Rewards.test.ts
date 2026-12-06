@@ -76,7 +76,7 @@ describe('the goal is always the next thing not owned', () => {
     expect(headline('splashjr')).toBe('Coins ×2 · Two jets');
     expect(headline('inferno')).toBe('Coins ×5.5 · Fire jet');
     expect(headline('hydro_blaster')).toBe('Coins ×2.4 · 3 jets');
-    expect(headline('pistol')).toBe('Starter gun');
+    expect(headline('pistol')).toBe('Starter blaster');
   });
 });
 
@@ -134,7 +134,7 @@ describe('next reward', () => {
     };
     expect(perk('hose')).toBe('Coins ×1.5');
     expect(perk('splashjr')).toBe('Coins ×2 · Two jets');
-    expect(perk('pistol')).toBe('Starter gun');
+    expect(perk('pistol')).toBe('Starter blaster');
   });
 });
 

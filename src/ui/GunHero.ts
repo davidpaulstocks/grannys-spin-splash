@@ -47,11 +47,12 @@ export interface GunHero {
 
 const SIDE_PADDING = 48;
 const NAME_Y = 40;
-const IMAGE_Y = 0.31;
+/** Shares of the panel's height, as [wide panel, narrow panel]: a narrow one (the sideways column) stacks two buttons, so its picture and words sit higher. */
+const IMAGE_Y = [0.31, 0.27] as const;
 const IMAGE_BOX_W_PADDING = 96;
-const IMAGE_BOX_H = 0.34;
-const PILL_Y = 0.53;
-const PIPS_Y = 0.66;
+const IMAGE_BOX_H = [0.34, 0.3] as const;
+const PILL_Y = [0.53, 0.47] as const;
+const PIPS_Y = [0.66, 0.6] as const;
 const PIPS_WIDTH = 200;
 const PIPS_GAP = 24;
 const WORDS_PADDING = 64;
@@ -59,7 +60,7 @@ const WORDS_DROP = 36;
 const WORDS_GAP = 8;
 const TICK_MS = 500;
 /** Room kept under the words for the buttons: two stacked, or one. */
-const BLAST_STACK_RESERVE = 200;
+const BLAST_STACK_RESERVE = 234;
 const BUTTON_RESERVE = 110;
 const MIN_WORDS_HEIGHT = 30;
 const COINS_PREFIX = 'Coins';
@@ -99,19 +100,20 @@ export function createGunHero(scene: Phaser.Scene, config: GunHeroConfig): GunHe
     fitWidth(name, config.width - SIDE_PADDING);
     container.add(name);
 
+    const shape = config.width < SIDE_BY_SIDE_WIDTH ? 1 : 0;
     const key = SPRITE_KEYS.gun(def.id);
     if (scene.textures.exists(key)) {
-      const image = scene.add.image(config.x, top + config.height * IMAGE_Y, key);
+      const image = scene.add.image(config.x, top + config.height * IMAGE_Y[shape], key);
       image.setScale(
         Math.min(
           (config.width - IMAGE_BOX_W_PADDING) / image.width,
-          (config.height * IMAGE_BOX_H) / image.height,
+          (config.height * IMAGE_BOX_H[shape]) / image.height,
         ),
       );
       container.add(image);
     }
     const level = state.owned ? state.level : 1;
-    const pillY = top + config.height * PILL_Y;
+    const pillY = top + config.height * PILL_Y[shape];
     container.add(
       addPowerPill(
         scene,
@@ -125,7 +127,7 @@ export function createGunHero(scene: Phaser.Scene, config: GunHeroConfig): GunHe
 
     if (state.owned) {
       const row = state.rows.find((r) => r.prefix === COINS_PREFIX) ?? state.rows[0];
-      const y = top + config.height * PIPS_Y;
+      const y = top + config.height * PIPS_Y[shape];
       const lineX = row ? addCoinLine(row, previous, y, bounceFrom !== undefined) : 0;
       addPips(scene, container, lineX, y, state.level, bounceFrom);
     } else {
@@ -133,7 +135,7 @@ export function createGunHero(scene: Phaser.Scene, config: GunHeroConfig): GunHe
       if (row) {
         const words = scene.add
           .text(config.x, pillY + WORDS_DROP, rowText(row, row.from, row.from), {
-            ...textStyle('bodyL', COLOUR_HEX.ink, COLOUR_HEX.cloud),
+            ...textStyle('menuBody', COLOUR_HEX.ink, COLOUR_HEX.cloud),
             align: 'center',
           })
           .setOrigin(0.5, 0);
@@ -178,7 +180,7 @@ export function createGunHero(scene: Phaser.Scene, config: GunHeroConfig): GunHe
         0,
         y,
         rowText(row, row.from, row.to ?? row.from),
-        textStyle('bodyL', COLOUR_HEX.grannyPink, COLOUR_HEX.cloud),
+        textStyle('menuBody', COLOUR_HEX.grannyPink, COLOUR_HEX.cloud),
       )
       .setOrigin(0, 0.5);
     const maxWidth = config.width - WORDS_PADDING - PIPS_WIDTH - PIPS_GAP;

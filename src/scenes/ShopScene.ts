@@ -56,7 +56,7 @@ export class ShopScene extends Phaser.Scene {
       .text(
         at.title.x,
         at.title.y,
-        'GUNS',
+        'BLASTERS',
         textStyle('displayL', COLOUR_HEX.grannyPink, COLOUR_HEX.ink),
       )
       .setOrigin(0.5);

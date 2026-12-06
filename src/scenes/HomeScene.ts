@@ -89,7 +89,7 @@ export class HomeScene extends Phaser.Scene {
     addGrannyHead(this, grannyCard.slot, grannyId);
     const gunCard = createChoiceCard(this, {
       ...gunSpot,
-      title: 'GUN',
+      title: 'BLASTER',
       name: GUN_DEFS.find((g) => g.id === gunId)?.name ?? '',
       badge: shopHasNews(save) ? 'dot' : undefined,
       onClick: () => this._goTo('ShopScene'),

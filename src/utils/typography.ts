@@ -50,6 +50,8 @@ export const TYPE_SCALE = {
   displayL: tier(48, 700, true),
   displayM: tier(32, 600, true),
   bodyL: tier(20, 500, false),
+  /** The smallest words on a menu screen: still readable at Poki's smallest size (640x360), where a logical px is half a screen px. */
+  menuBody: tier(26, 600, false),
   bodyM: tier(16, 500, false),
   caption: tier(12, 400, false),
   /** Button labels: heavier than body text so a label reads as a thing to press. See ui/Button.ts. */
@@ -72,6 +74,7 @@ export const STROKE_THICKNESS: Readonly<Record<keyof typeof TYPE_SCALE, number>>
   displayL: 5,
   displayM: 4,
   bodyL: 2.5,
+  menuBody: 3,
   bodyM: 2,
   caption: 2,
   buttonXL: 6,

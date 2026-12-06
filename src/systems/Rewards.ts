@@ -35,7 +35,7 @@ export interface NextReward {
 
 /** The streams count that makes a gun a "two jets" gun. */
 const TWO_JETS = 2;
-const STARTER_PERK = 'Starter gun';
+const STARTER_PERK = 'Starter blaster';
 /** A particle at least this size reads as a wider jet. */
 const WIDE_JET_SIZE = 10;
 

@@ -72,7 +72,7 @@ const POWER_PILL_DROP = 8;
 
 /** The ribbon: names the goal, or says a gun is ready to take. */
 function ribbonFor(reward: NextReward): string {
-  if (reward.canAfford) return reward.kind === 'granny' ? 'NEW GRANNY!' : 'NEW GUN!';
+  if (reward.canAfford) return reward.kind === 'granny' ? 'NEW GRANNY!' : 'NEW BLASTER!';
   return 'SAVING FOR';
 }
 

@@ -81,7 +81,7 @@ export interface GunRevealHandle {
 const CENTRE_X = GAME_WIDTH / 2;
 const STAMP_FROM = 2.4;
 const STAMP_MS = 160;
-const HEADLINE_NEW = 'NEW GUN!';
+const HEADLINE_NEW = 'NEW BLASTER!';
 const HEADLINE_PREVIEW = 'COMING UP';
 /** Rising tones under the pan: where each plays, and its chord. */
 const RISE_TONES = [

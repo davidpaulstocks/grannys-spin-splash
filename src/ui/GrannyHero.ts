@@ -38,12 +38,17 @@ export function createGrannyHero(scene: Phaser.Scene, rect: Rect): GrannyHero {
   const at = grannyHeroLayout(rect.width, rect.height);
   const content = scene.add.container(rect.x, rect.y);
 
-  const text = (y: number, words: string, tier: 'displayM' | 'bodyL', hex: string, stroke = hex) =>
-    scene.add.text(at.textX, y, words, textStyle(tier, hex, stroke)).setOrigin(0.5);
+  const text = (
+    y: number,
+    words: string,
+    tier: 'displayM' | 'menuBody',
+    hex: string,
+    stroke = hex,
+  ) => scene.add.text(at.textX, y, words, textStyle(tier, hex, stroke)).setOrigin(0.5);
 
   /** A badge and a line of words side by side, centred on the text column. */
   const addStatus = (y: number, words: string, hex: string, badge: (x: number) => void): void => {
-    const label = text(y, words, 'bodyL', hex);
+    const label = text(y, words, 'menuBody', hex);
     fitWidth(label, at.textWidth - BADGE_DIAMETER - BADGE_GAP);
     const total = BADGE_DIAMETER + BADGE_GAP + label.displayWidth;
     const left = at.textX - total / 2;
@@ -80,7 +85,7 @@ export function createGrannyHero(scene: Phaser.Scene, rect: Rect): GrannyHero {
       fitWidth(talent, at.textWidth);
       const line = scene.add
         .text(at.textX, at.descriptionTop, granny.talent.line, {
-          ...textStyle('bodyL', COLOUR_HEX.softSlate, COLOUR_HEX.softSlate),
+          ...textStyle('menuBody', COLOUR_HEX.softSlate, COLOUR_HEX.softSlate),
           align: 'center',
         })
         .setOrigin(0.5, 0);
@@ -101,7 +106,7 @@ export function createGrannyHero(scene: Phaser.Scene, rect: Rect): GrannyHero {
       const sub = text(
         at.subY,
         `${starsUntilJoin(save, granny)} more to go`,
-        'bodyL',
+        'menuBody',
         COLOUR_HEX.softSlate,
       );
       fitWidth(sub, at.textWidth);

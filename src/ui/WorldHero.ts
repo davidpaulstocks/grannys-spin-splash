@@ -127,7 +127,7 @@ export function createWorldHero(
         at.jam.x,
         at.jam.y,
         HINT_TEXT,
-        textStyle('bodyL', COLOUR_HEX.softSlate, COLOUR_HEX.cloud),
+        textStyle('menuBody', COLOUR_HEX.softSlate, COLOUR_HEX.cloud),
       )
       .setOrigin(0.5);
     fitWidth(hint, rect.width - at.nameLeft * 2);

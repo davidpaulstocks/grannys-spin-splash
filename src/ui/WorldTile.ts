@@ -84,7 +84,7 @@ export function createWorldTile(
 
   const bandTop = top + height - BAND_HEIGHT - FRAME_INSET;
   const name = scene.add
-    .text(0, bandTop + NAME_Y, config.name, textStyle('bodyL', COLOUR_HEX.cloud, COLOUR_HEX.ink))
+    .text(0, bandTop + NAME_Y, config.name, textStyle('menuBody', COLOUR_HEX.cloud, COLOUR_HEX.ink))
     .setOrigin(0.5);
   fitWidth(name, width - FRAME_INSET * 2 - NAME_PAD * 2);
   parts.push(name);
@@ -151,7 +151,7 @@ function buildStarsRow(
   y: number,
 ): Phaser.GameObjects.GameObject[] {
   const text = scene.add
-    .text(0, y, label, textStyle('bodyL', COLOUR_HEX.cloud, COLOUR_HEX.ink))
+    .text(0, y, label, textStyle('menuBody', COLOUR_HEX.cloud, COLOUR_HEX.ink))
     .setOrigin(0, 0.5);
   const iconWidth = (STAR_RADIUS + STAR_OUTLINE_PX) * 2;
   const start = -(iconWidth + STAR_TEXT_GAP + text.width) / 2;
