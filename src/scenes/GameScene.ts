@@ -49,7 +49,7 @@ import { resolveScore } from '../audio/scores';
 import { waterSound } from '../audio/WaterSound';
 import { WaterJet } from '../entities/waterParticle/WaterJet';
 import type { GunDef } from '../entities/gun/gun.types';
-import type { GameSceneData } from '../types/sceneData';
+import type { GameSceneData, GigResultData } from '../types/sceneData';
 import { SpinnerState } from '../entities/spinner/spinner.types';
 import { spawnFloatingText } from '../ui/FloatingText';
 import { createPauseButton } from '../ui/PauseButton';
@@ -517,8 +517,20 @@ export class GameScene extends Phaser.Scene {
       heldBoost: this._gun.coinBoost,
     });
     this.scene.stop('HUDScene');
+    // Anything going wrong on the way to the next gig must still leave the player somewhere: the
+    // results screen (2026-12-07: a playtester's game sat on "Superstar!" for eleven seconds).
+    try {
+      if (this._walkOn(resultData)) return;
+    } catch (error) {
+      console.error('[walk-through]', error);
+    }
+    this.scene.start('ResultsScene', resultData);
+  }
+
+  /** Goes straight on to the next gig or a newly opened world; false when the results screen should show. */
+  private _walkOn(resultData: GigResultData): boolean {
     const onward = walkThroughStop(resultData, saveManager.load());
-    if (!onward) return void this.scene.start('ResultsScene', resultData);
+    if (!onward) return false;
     sampleBank.hurryBands(); // the next worlds' bands: fetched now, so they are ready when one opens
     const handed = handOverNow();
     const save = saveManager.load();
@@ -531,6 +543,7 @@ export class GameScene extends Phaser.Scene {
       walkedOn: true,
       newBlaster: onward.newWorld ?? handed?.name,
     });
+    return true;
   }
 
   private _refreshHud(): void {

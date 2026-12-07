@@ -87,7 +87,8 @@ describe('star targets', () => {
     for (const world of WORLD_DEFS) {
       const [one, , three] = starTargets(gigFor(world, 3));
       expect(one / three).toBeLessThanOrEqual(0.8 / 6 + 0.005);
-      expect(one / three).toBeGreaterThan(0.5 * (0.8 / 6));
+      // The gentlest first star (the Workshop and the Kitchen) is 0.35 of the usual share.
+      expect(one / three).toBeGreaterThan(0.3 * (0.8 / 6));
     }
   });
 

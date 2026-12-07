@@ -1,5 +1,6 @@
 /** Phaser game entry point. See CLAUDE.md §7.2 (target <80 lines). */
 
+import { guardLoop } from './systems/loopGuard';
 import Phaser from 'phaser';
 
 import { audioBus } from './audio/AudioBus';
@@ -107,6 +108,8 @@ async function boot(): Promise<void> {
       PauseScene,
     ],
   });
+  // One bad frame must not freeze the game for good (systems/loopGuard.ts).
+  guardLoop(game);
 
   // Every scene's camera shows the 1280x720 logical area at the render
   // scale (see RENDER_SCALE). Hooked here, once, rather than in each scene's

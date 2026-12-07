@@ -62,8 +62,17 @@ const STAR_TARGET_GIG_SCALE = [1.2, 1.05, 1.2, 1.2, 1.1, 1.1, 1.05, 1.0] as cons
  * four: nobody should meet "Almost!" in their first two minutes); elsewhere it
  * follows the other two.
  */
-const FIRST_STAR_EASE = [0.55, 1, 1, 1, 1, 0.85, 0.85, 0.85] as const;
-const LATER_FIRST_STAR_EASE = 0.85;
+const FIRST_STAR_EASE = [0.55, 0.35, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6] as const;
+const LATER_FIRST_STAR_EASE = 0.65;
+/**
+ * The first star, which passes a gig, is now easy well beyond the Garden (2026-12-07, Poki's sixth
+ * playtest): with new worlds opening sooner, real players met the Workshop's full targets about a
+ * minute and a half in, and the best desktop player of the batch failed a gig there with 1,727
+ * coins and left on "Almost!". Failing ends sessions. The Workshop and the Kitchen also ask a
+ * smaller share for every star, so a second and third star stay in reach of someone a minute or
+ * two into the game. Second and third stars elsewhere are unchanged.
+ */
+const EARLY_VENUE_SCALE: Readonly<Record<string, number>> = { workshop: 0.6, kitchen: 0.8 };
 /**
  * The Garden's first four gigs, all three stars (2026-12-07, Poki's first ten playtest recordings).
  * Real first-time players earned 125 to 650 coins on the first gig, a fifth to a half of what the
@@ -119,6 +128,7 @@ export function starTargets(
     (STAR_TARGET_VENUE_GAIN[venueTier] ?? LATER_VENUE_GAIN) *
     (STAR_TARGET_GIG_SCALE[gig.index] ?? 1) *
     (gig.venueId === NEWCOMER_VENUE ? (NEWCOMER_SCALE[gig.index] ?? 1) : 1) *
+    (EARLY_VENUE_SCALE[gig.venueId] ?? 1) *
     (upright ? UPRIGHT_TARGET_SCALE : 1);
   const target = (fraction: number, ease = 1): number =>
     Math.max(
