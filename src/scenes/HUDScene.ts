@@ -16,6 +16,7 @@ import Phaser from 'phaser';
 import { WATER_BAR_HEIGHT, WATER_BAR_MARGIN_X, WATER_BAR_Y } from '../config';
 import type { HudRefreshData } from '../types/hud';
 import { FrenzyMeterUI } from '../ui/FrenzyMeterUI';
+import { NextBlasterGoal } from '../ui/NextBlasterGoal';
 import { ScoreBar } from '../ui/ScoreBar';
 import { TimerDial } from '../ui/TimerDial';
 import { UrgencyOverlay } from '../ui/UrgencyOverlay';
@@ -34,6 +35,7 @@ export class HUDScene extends Phaser.Scene {
   private _waterBar!: WaterBar;
   private _scoreBar!: ScoreBar;
   private _frenzyMeterUI!: FrenzyMeterUI;
+  private _nextBlaster!: NextBlasterGoal;
   private _urgencyOverlay!: UrgencyOverlay;
   private _lastRefreshAt = 0;
 
@@ -45,6 +47,7 @@ export class HUDScene extends Phaser.Scene {
     const timer = timerPoint(TIMER_FROM_RIGHT, TIMER_Y);
     this._timerDial = new TimerDial(this, timer.x, timer.y);
     this._scoreBar = new ScoreBar(this);
+    this._nextBlaster = new NextBlasterGoal(this);
     const bar = waterBarRect(WATER_BAR_MARGIN_X, WATER_BAR_Y, WATER_BAR_HEIGHT);
     this._waterBar = new WaterBar(this, bar.x, bar.y, bar.width, bar.height);
     this._frenzyMeterUI = new FrenzyMeterUI(this);
@@ -60,6 +63,7 @@ export class HUDScene extends Phaser.Scene {
 
     this._timerDial.update(data.secondsRemaining);
     this._scoreBar.update(data, deltaMs);
+    this._nextBlaster.update(data.coins);
     this._waterBar.update(data.waterPct, data.isPumping);
     this._frenzyMeterUI.update(data.spinners);
     this._urgencyOverlay.update(data.secondsRemaining);

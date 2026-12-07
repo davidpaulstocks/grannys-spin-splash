@@ -21,6 +21,7 @@ import { saveManager } from '../../systems/SaveManager';
 import { blasterToHandOver } from '../../systems/Rewards';
 import { UnlockManager } from '../../systems/UnlockManager';
 import { spawnConfetti } from '../../entities/waterParticle/splashVFX';
+import { addRewardPicture } from '../../ui/RewardParts';
 import { showToast } from '../../ui/Toast';
 import { COLOUR } from '../../utils/colour';
 import { CENTRE_X, PATH_CENTRE_Y, SLOT_CENTRE_Y } from './resultsLayout';
@@ -29,6 +30,16 @@ import { CENTRE_X, PATH_CENTRE_Y, SLOT_CENTRE_Y } from './resultsLayout';
 const HANDOVER_DELAY_MS = 1700;
 /** How long after the results screen opens it walks on to the next gig, untouched. */
 const WALK_ON_MS = 4200;
+/** The new blaster's picture bursting in over the card: its box, where it grows from, and its timing, ms. */
+const POP = {
+  width: 460,
+  height: 250,
+  depth: 900,
+  from: 0.2,
+  inMs: 320,
+  holdMs: 1300,
+  outMs: 260,
+} as const;
 const HANDOVER_CHIME = 2;
 const HANDOVER_CONFETTI = [COLOUR.sunnyGold, COLOUR.grannyPink, COLOUR.waterBlue] as const;
 
@@ -52,6 +63,22 @@ export function createHandover(scene: Phaser.Scene, onChanged: () => void): Hand
     playStarChime(HANDOVER_CHIME);
     spawnConfetti(scene, CENTRE_X, SLOT_CENTRE_Y, HANDOVER_CONFETTI);
     showToast(scene, CENTRE_X, PATH_CENTRE_Y, `NEW! ${name}`);
+    const picture = addRewardPicture(scene, CENTRE_X, SLOT_CENTRE_Y, POP.width, POP.height, {
+      kind: 'gun',
+      id: pick.id,
+    });
+    if (picture) {
+      const full = picture.scale;
+      picture.setDepth(POP.depth).setScale(full * POP.from);
+      scene.tweens.add({ targets: picture, scale: full, duration: POP.inMs, ease: 'Back.easeOut' });
+      scene.tweens.add({
+        targets: picture,
+        alpha: 0,
+        delay: POP.inMs + POP.holdMs,
+        duration: POP.outMs,
+        onComplete: () => picture.destroy(),
+      });
+    }
     onChanged();
     return true;
   };

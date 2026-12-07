@@ -81,6 +81,15 @@ export function timerPoint(fromRight: number, landscapeY: number): Point {
   return { x: view.left + EDGE_MARGIN + TIMER_HALF_WIDTH, y: fromTop(HUD_ROW_CENTRE_Y) };
 }
 
+/**
+ * The next-blaster plate's centre: the top-left corner sideways (left of the score plate), in the
+ * middle of the row under the plate upright (between the timer and the pause button).
+ */
+export function goalBadgePoint(width: number, height: number): Point {
+  if (view.portrait) return { x: (view.left + view.right) / 2, y: fromTop(HUD_ROW_CENTRE_Y) };
+  return { x: view.left + EDGE_MARGIN + width / 2, y: fromTop(EDGE_MARGIN + height / 2) };
+}
+
 /** The pause button's centre: the top-right corner sideways, under the plate on the right upright. */
 export function pausePoint(): Point {
   const x = view.right - EDGE_MARGIN - PAUSE_SIZE / 2;
