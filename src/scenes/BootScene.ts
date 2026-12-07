@@ -108,6 +108,7 @@ export class BootScene extends Phaser.Scene {
     }
     this.load.image(SPRITE_KEYS.goldenSpinner, SPRITE_KEYS.goldenSpinnerPath);
     this.load.image(SPRITE_KEYS.titleWordmark, 'sprites/ui/wordmark.webp');
+    this.load.image(SPRITE_KEYS.hintHand, SPRITE_KEYS.hintHandPath);
     // The Shop's swirl frame: the one painted for the way the screen is held (the other is fetched if the phone is turned).
     if (view.portrait) {
       this.load.image(SPRITE_KEYS.titleFlourishTall, SPRITE_KEYS.titleFlourishTallPath);

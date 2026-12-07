@@ -40,6 +40,9 @@ export const SPRITE_KEYS = {
 
   /** public/sprites/ui/*.webp */
   titleWordmark: 'ui_wordmark',
+  /** The painted pointing hand of the first-run hint (public/sprites/ui/hint_hand.webp). */
+  hintHand: 'ui_hint_hand',
+  hintHandPath: 'sprites/ui/hint_hand.webp',
   titleFlourish: 'ui_title_flourish',
   /** The same frame painted tall, for a phone held upright; loaded in place of the wide one. */
   titleFlourishTall: 'ui_title_flourish_tall',

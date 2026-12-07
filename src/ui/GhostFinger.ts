@@ -13,6 +13,7 @@
 
 import Phaser from 'phaser';
 
+import { SPRITE_KEYS } from '../assets/keys';
 import { COLOUR } from '../utils/colour';
 import { EASE } from '../utils/tween';
 
@@ -41,6 +42,8 @@ const PALM_WIDTH = 38;
 const PALM_HEIGHT = 32;
 const OUTLINE_WIDTH = 3;
 const ALPHA = 0.9;
+/** The painted hand: its height on screen before `HAND_SCALE`, and where its fingertip is in the picture. */
+const PAINTED = { height: 124, tipX: 0.292, tipY: 0.03 } as const;
 
 /** Draws the hand with its fingertip at the origin, so the container's position *is* the touch point. */
 function drawHand(g: Phaser.GameObjects.Graphics): void {
@@ -58,14 +61,27 @@ function drawHand(g: Phaser.GameObjects.Graphics): void {
 }
 
 /**
+ * The hand itself: a painted pointing hand (a yellow washing-up glove, made 2026-12-07 after the
+ * owner found the drawn one "really weird... make something that looks more like an actual
+ * finger"), its fingertip on the origin. The drawn hand is the fallback if the picture is missing.
+ */
+function handPicture(scene: Phaser.Scene): Phaser.GameObjects.GameObject {
+  if (!scene.textures.exists(SPRITE_KEYS.hintHand)) {
+    const gfx = scene.add.graphics();
+    drawHand(gfx);
+    return gfx;
+  }
+  const picture = scene.add.image(0, 0, SPRITE_KEYS.hintHand).setOrigin(PAINTED.tipX, PAINTED.tipY);
+  return picture.setScale(PAINTED.height / picture.height);
+}
+
+/**
  * Starts the looping tap hint over (x, y). Returns a dismiss function — call
  * it the moment the player fires, so the hint never talks over someone who
  * already knows what to do.
  */
 export function showGhostFinger(scene: Phaser.Scene, x: number, y: number): () => void {
-  const gfx = scene.add.graphics();
-  drawHand(gfx);
-  const hand = scene.add.container(x, y - LIFT_OFFSET_Y, [gfx]);
+  const hand = scene.add.container(x, y - LIFT_OFFSET_Y, [handPicture(scene)]);
   hand.setScale(HAND_SCALE);
   hand.setDepth(900);
 

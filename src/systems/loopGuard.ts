@@ -7,10 +7,11 @@
  * the end of a first gig, and the cause could not be reproduced here. So every frame now runs
  * inside a guard: an error ends that frame only, and the next one comes as usual.
  *
- * The first few errors are also reported: to Poki (`measure`, so the dashboard counts them) and,
- * for a few seconds, as one small line of text in a corner of the game itself, so that a playtest
- * recording shows what went wrong. The on-screen line is a diagnostic for the playtests and
- * should come out before release.
+ * The first few errors are also reported: to Poki (`measure`, so the dashboard counts them) and to
+ * the console, which Poki's playtest recordings keep. (A line of text on screen was shown too,
+ * during the playtests of 2026-12-07; it was taken out before the Player Fit Test. Twenty
+ * recordings never showed one, and the "freezes" it was hunting turned out to be players leaving:
+ * on Poki's mobile site the game stops being drawn about a second before its frame closes.)
  */
 
 import type Phaser from 'phaser';
@@ -19,8 +20,8 @@ import * as poki from '../poki';
 
 /** No more than this many errors are reported in one session: a fault that repeats every frame must not flood anything. */
 const MAX_REPORTS = 3;
-/** The on-screen line: how long it stays, its size, and how much of the message it shows. */
-const NOTE = { ms: 9000, fontPx: 15, chars: 110, inset: 6, depth: 1e6 } as const;
+/** How much of an error's message the one-line description keeps. */
+const NOTE = { chars: 110 } as const;
 
 /** One line naming an error: its message and the first place in the game's own code it passed through. */
 export function describeError(error: unknown): string {
@@ -43,7 +44,7 @@ export function guardLoop(game: Phaser.Game): void {
     try {
       step(time);
     } catch (error) {
-      if (reports++ < MAX_REPORTS) report(game, error);
+      if (reports++ < MAX_REPORTS) report(error);
     }
   };
   loop.step = safe;
@@ -51,25 +52,8 @@ export function guardLoop(game: Phaser.Game): void {
   if (loop.raf.isRunning) loop.raf.callback = safe;
 }
 
-function report(game: Phaser.Game, error: unknown): void {
+function report(error: unknown): void {
   const line = describeError(error);
   console.error('[loop guard]', error);
   poki.measure('error', 'frame', line.split(':')[0] ?? 'Error');
-  try {
-    const scenes = game.scene.getScenes(true);
-    const scene = scenes[scenes.length - 1];
-    if (!scene) return;
-    const camera = scene.cameras.main;
-    const note = scene.add
-      .text(camera.worldView.x + NOTE.inset, camera.worldView.y + NOTE.inset, line, {
-        fontFamily: 'monospace',
-        fontSize: `${NOTE.fontPx}px`,
-        color: '#1F2138',
-        backgroundColor: '#F5F2E8',
-      })
-      .setDepth(NOTE.depth);
-    scene.time.delayedCall(NOTE.ms, () => note.destroy());
-  } catch {
-    // Reporting must never be the thing that breaks.
-  }
 }
