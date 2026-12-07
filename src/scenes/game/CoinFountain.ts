@@ -13,6 +13,7 @@
 import type Phaser from 'phaser';
 
 import { drawCoinIcon } from '../../ui/icons';
+import { addBaked, BAKED_SCALE, bakeGraphics } from '../../utils/bake';
 import { scoreCoinPoint } from '../../ui/ScoreBar';
 import { COLOUR, shade } from '../../utils/colour';
 import { EASE } from '../../utils/tween';
@@ -35,6 +36,8 @@ const FLIGHT_MS = 350;
 const SPRAY_MS = 120;
 /** Depth: above the wall and its effects, below the HUD scene's own layer. */
 const DEPTH = 160;
+const COIN_TEXTURE = 'baked-flying-coin';
+const COIN_TEXTURE_MARGIN = 6;
 
 /** How long a coin is in the air from throw to arrival, ms (the HUD number waits this long to show it). */
 export const COIN_TRAVEL_MS = POP_MS + FLIGHT_MS + SPRAY_MS;
@@ -48,7 +51,7 @@ export interface Payer {
 }
 
 interface PooledCoin {
-  readonly gfx: Phaser.GameObjects.Graphics;
+  readonly gfx: Phaser.GameObjects.Image;
   busy: boolean;
 }
 
@@ -58,11 +61,16 @@ export class CoinFountain {
   private _cursor = 0;
 
   constructor(private readonly _scene: Phaser.Scene) {
+    // One coin, drawn once: thirty coins traced every frame were a quarter of a busy gig's drawing.
+    bakeGraphics(_scene, COIN_TEXTURE, COIN_RADIUS + COIN_TEXTURE_MARGIN, (g) => {
+      drawCoinIcon(g, COIN_RADIUS + 2, COLOUR.ink, COLOUR.ink);
+      drawCoinIcon(g, COIN_RADIUS, COLOUR.sunnyGold, shade(COLOUR.sunnyGold, COIN_RIM_SHADE));
+    });
     for (let i = 0; i < POOL_SIZE; i++) {
-      const gfx = _scene.add.graphics().setDepth(DEPTH).setVisible(false);
-      drawCoinIcon(gfx, COIN_RADIUS + 2, COLOUR.ink, COLOUR.ink);
-      drawCoinIcon(gfx, COIN_RADIUS, COLOUR.sunnyGold, shade(COLOUR.sunnyGold, COIN_RIM_SHADE));
-      this._pool.push({ gfx, busy: false });
+      this._pool.push({
+        gfx: addBaked(_scene, COIN_TEXTURE).setDepth(DEPTH).setVisible(false),
+        busy: false,
+      });
     }
   }
 
@@ -107,13 +115,13 @@ export class CoinFountain {
     coin.busy = true;
     coin.gfx
       .setPosition(payer.x, payer.y)
-      .setScale(scale * 0.4)
+      .setScale(scale * 0.4 * BAKED_SCALE)
       .setVisible(true)
       .setAlpha(0);
     scene.tweens.add({
       targets: coin.gfx,
       y: payer.y - POP_RISE_PX,
-      scale,
+      scale: scale * BAKED_SCALE,
       alpha: 1,
       delay: delayMs,
       duration: POP_MS,
@@ -123,7 +131,7 @@ export class CoinFountain {
           targets: coin.gfx,
           x: to.x,
           y: to.y,
-          scale: scale * 0.7,
+          scale: scale * 0.7 * BAKED_SCALE,
           duration: FLIGHT_MS,
           ease: EASE.standardIn,
           onComplete: () => {

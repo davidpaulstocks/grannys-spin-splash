@@ -1,0 +1,45 @@
+/**
+ * Baking: a shape drawn in code is traced again on every frame it is on
+ * screen (Phaser re-builds a Graphics object's geometry each time), and on
+ * 2026-12-07 that tracing was measured at about 85% of a busy gig's frame
+ * time. A baked shape is drawn once into a texture and shown as a picture,
+ * which costs one quad a frame however intricate it is.
+ *
+ * The texture is made at the canvas's own pixel density (`RENDER_SCALE`), so
+ * a baked shape is as sharp as a drawn one; pictures made from it are scaled
+ * back by `BAKED_SCALE` so they measure the same in logical px.
+ */
+
+import type Phaser from 'phaser';
+
+import { RENDER_SCALE } from '../config';
+
+/** The scale a picture of a baked texture is shown at: one logical px per logical px drawn. */
+export const BAKED_SCALE = 1 / RENDER_SCALE;
+
+/**
+ * Bakes what `draw` draws around (0, 0) into texture `key`, a square reaching
+ * `halfSize` logical px each way from the centre. Does nothing if the texture
+ * already exists, so callers can ask for it every time.
+ */
+export function bakeGraphics(
+  scene: Phaser.Scene,
+  key: string,
+  halfSize: number,
+  draw: (g: Phaser.GameObjects.Graphics) => void,
+): void {
+  if (scene.textures.exists(key)) return;
+  const size = Math.ceil(halfSize * 2 * RENDER_SCALE);
+  const g = scene.make.graphics({ x: 0, y: 0 }, false);
+  // The texture's corner is the drawing's (0, 0): move the centre to the middle and draw at the canvas's density.
+  g.translateCanvas(size / 2, size / 2);
+  g.scaleCanvas(RENDER_SCALE, RENDER_SCALE);
+  draw(g);
+  g.generateTexture(key, size, size);
+  g.destroy();
+}
+
+/** A picture of baked texture `key`, centred on (0, 0) and measuring what was drawn. */
+export function addBaked(scene: Phaser.Scene, key: string): Phaser.GameObjects.Image {
+  return scene.add.image(0, 0, key).setScale(BAKED_SCALE);
+}

@@ -25,6 +25,7 @@ import { COLOUR } from '../../utils/colour';
 import { EASE } from '../../utils/tween';
 import { view } from '../../utils/view';
 import { bandEnergy, beatKick, beatLanded, clockBeatPhase, edgeGlow } from './lightShowRules';
+import { fillDisc } from '../../utils/cheapShapes';
 
 export interface LightShowConfig {
   readonly scene: Phaser.Scene;
@@ -139,7 +140,7 @@ export class LightShow {
       const from = r * HALO_FROM;
       const reach = r * (HALO_REACH + HALO_KICK_REACH * kick);
       g.fillStyle(COLOUR.sunnyGold, DISC_ALPHA + DISC_KICK_ALPHA * kick);
-      g.fillCircle(spinner.x, spinner.y, r * HALO_DISC);
+      fillDisc(g, spinner.x, spinner.y, r * HALO_DISC);
       for (let k = 0; k < HALO_RAYS; k++) {
         // Each halo turns its own way, so a full wall does not look like one stamped pattern.
         const angle = (index % 2 === 0 ? turn : -turn) + (k / HALO_RAYS) * Math.PI * 2;

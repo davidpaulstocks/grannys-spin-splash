@@ -11,8 +11,8 @@ import { SpinnerState, type SpinnerDef } from './spinner.types';
 import { drawInstrumentBadge } from './instrumentBadge';
 import { InstrumentMount } from './InstrumentMount';
 import { mountSpinnerPicture } from './spinnerPicture';
-import { drawSpinner } from './spinnerRenderers';
-import { COLOUR } from '../../utils/colour';
+import { BAKED_SCALE } from '../../utils/bake';
+import { applySpinnerArt, spinnerExtras } from './spinnerArt';
 
 /** Degrees-per-second-per-speed-unit for the visible spin (prototype: `angle += speed * 0.065 * dt`). */
 const SPIN_ROTATION_FACTOR = 0.065;
@@ -40,16 +40,9 @@ const DROWSY_SPEED = 90;
 const DROWSY_ROCK_DEGREES = 7;
 const DROWSY_ROCK_HZ = 2.2;
 /** The Heat Orange ring that pulses around it as well, so the danger shows at a glance. */
-const WARN_RING_GAP_PX = 6;
-const WARN_RING_PX = 5;
 const WARN_PULSE_HZ = 4;
 const WARN_ALPHA_MIN = 0.45;
 const WARN_SCALE_DEPTH = 0.06;
-
-const MOUNT_RADIUS_FACTOR = 1.16;
-const MOUNT_FILL_ALPHA = 0.42;
-const MOUNT_RING_PX = 3;
-const MOUNT_RING_ALPHA = 0.45;
 
 let _nextId = 1;
 
@@ -104,16 +97,16 @@ export class Spinner extends Phaser.GameObjects.Container {
   /** Remaining decay-free grace after being topped right up, ms — see MAX_SPEED_HOLD_MS. */
   private _holdUntilMs = 0;
 
-  private readonly _bladeGfx: Phaser.GameObjects.Graphics;
-  private readonly _glowGfx: Phaser.GameObjects.Graphics;
-  private readonly _flashGfx: Phaser.GameObjects.Graphics;
-  private readonly _warnGfx: Phaser.GameObjects.Graphics;
+  /** The blades and the glow behind them: baked pictures (spinnerArt.ts), swapped on a change of state. */
+  private readonly _bladeGfx: Phaser.GameObjects.Image;
+  private readonly _glowGfx: Phaser.GameObjects.Image;
+  private readonly _flashGfx: Phaser.GameObjects.Image;
+  private readonly _warnGfx: Phaser.GameObjects.Image;
   private readonly _instrument: InstrumentMount | null = null;
   private readonly _picture: Phaser.GameObjects.Image | null;
   private _pulse = 0;
 
   // Funfair-only: side-to-side drift (§1, world.data.ts's `movingTargets`).
-  // Unset (null) for every spinner that isn't drifting — the common case.
   private _driftBaseX: number | null = null;
   private _driftRange = 0;
   private _driftSpeed = 0;
@@ -124,22 +117,11 @@ export class Spinner extends Phaser.GameObjects.Container {
     this.id = _nextId++;
     this.def = def;
 
-    // A pale backing disc, so a stopped spinner still reads as a target
-    // against a busy painted wall. Funfair's target boards already do this job.
-    const mountGfx = scene.add.graphics();
-    if (!def.mount) {
-      mountGfx.fillStyle(COLOUR.cloud, MOUNT_FILL_ALPHA);
-      mountGfx.fillCircle(0, 0, def.r * MOUNT_RADIUS_FACTOR);
-      mountGfx.lineStyle(MOUNT_RING_PX, COLOUR.ink, MOUNT_RING_ALPHA);
-      mountGfx.strokeCircle(0, 0, def.r * MOUNT_RADIUS_FACTOR);
-    }
-    this.add(mountGfx);
-    this._glowGfx = scene.add.graphics();
-    this._bladeGfx = scene.add.graphics();
-    this._flashGfx = scene.add.graphics();
-    this._flashGfx.fillStyle(0xffffff, 1);
-    this._flashGfx.fillCircle(0, 0, def.r);
-    this._flashGfx.setBlendMode(Phaser.BlendModes.ADD).setAlpha(0);
+    this._glowGfx = scene.add.image(0, 0, '__DEFAULT').setScale(BAKED_SCALE);
+    this._bladeGfx = scene.add.image(0, 0, '__DEFAULT').setScale(BAKED_SCALE);
+    applySpinnerArt(scene, this._bladeGfx, this._glowGfx, def, this.currentState);
+    const extras = spinnerExtras(scene, def);
+    this._flashGfx = extras.flash.setBlendMode(Phaser.BlendModes.ADD).setAlpha(0);
     // The instrument is added after the blades and never rotated: the blades
     // turn under it, so what the spinner *is* can always be read. Painted art
     // when it exists; otherwise the drawn badge for the musician's section.
@@ -154,14 +136,10 @@ export class Spinner extends Phaser.GameObjects.Container {
     if (this._instrument) this.add(this._instrument);
     this._picture = mountSpinnerPicture(scene, this, def, this._bladeGfx);
     this.add(this._flashGfx);
-    this._warnGfx = scene.add.graphics();
-    this._warnGfx.lineStyle(WARN_RING_PX, COLOUR.heatOrange, 1);
-    this._warnGfx.strokeCircle(0, 0, def.r * MOUNT_RADIUS_FACTOR + WARN_RING_GAP_PX);
+    this._warnGfx = extras.warn;
     this._warnGfx.setVisible(false);
     this.add(this._warnGfx);
     scene.add.existing(this);
-
-    drawSpinner(this._bladeGfx, this._glowGfx, this.def, this.currentState);
   }
 
   /**
@@ -193,7 +171,7 @@ export class Spinner extends Phaser.GameObjects.Container {
     this.currentState = resolveState(this.currentSpeed);
     if (this.currentState === prevState) return null;
 
-    drawSpinner(this._bladeGfx, this._glowGfx, this.def, this.currentState);
+    applySpinnerArt(this.scene, this._bladeGfx, this._glowGfx, this.def, this.currentState);
     return {
       state: this.currentState,
       previous: prevState,
@@ -275,7 +253,7 @@ export class Spinner extends Phaser.GameObjects.Container {
     this.setAngle(Math.sin(phase) * DROWSY_ROCK_DEGREES);
     const pulse = 0.5 + 0.5 * Math.sin((time / 1000) * WARN_PULSE_HZ * Math.PI * 2);
     this._warnGfx.setAlpha(WARN_ALPHA_MIN + (1 - WARN_ALPHA_MIN) * pulse);
-    this._warnGfx.setScale(1 + WARN_SCALE_DEPTH * pulse);
+    this._warnGfx.setScale((1 + WARN_SCALE_DEPTH * pulse) * BAKED_SCALE);
   }
 
   /** Near-max speed gets a subtle scale wobble (CLAUDE.md §5.6) — settles flat again below the threshold. */

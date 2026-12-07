@@ -20,7 +20,7 @@ export function mountSpinnerPicture(
   scene: Phaser.Scene,
   spinner: Phaser.GameObjects.Container,
   def: SpinnerDef,
-  blades: Phaser.GameObjects.Graphics,
+  blades: Phaser.GameObjects.Image,
 ): Phaser.GameObjects.Image | null {
   if (def.style !== 'golden' || !scene.textures.exists(SPRITE_KEYS.goldenSpinner)) return null;
   const picture = scene.add.image(0, 0, SPRITE_KEYS.goldenSpinner);

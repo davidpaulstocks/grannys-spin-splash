@@ -11,6 +11,7 @@ import { MAX_SPINNER_SPEED } from '../entities/spinner/spinner.data';
 import { SpinnerState } from '../entities/spinner/spinner.types';
 import type { HudSpinnerSnapshot } from '../types/hud';
 import { COLOUR } from '../utils/colour';
+import { strokeArc, strokeRing } from '../utils/cheapShapes';
 
 /** Ring sits this many px outside each spinner's own radius. */
 const RING_PADDING = 7;
@@ -42,19 +43,17 @@ export class FrenzyMeterUI {
       const colour = RING_COLOUR_BY_STATE[spinner.currentState] ?? COLOUR.heatOrange;
 
       this._gfx.lineStyle(RING_THICKNESS, COLOUR.ink, RING_BACKDROP_ALPHA);
-      this._gfx.strokeCircle(spinner.x, spinner.y, ringRadius);
+      strokeRing(this._gfx, spinner.x, spinner.y, ringRadius);
 
       this._gfx.lineStyle(RING_THICKNESS, colour, RING_ALPHA);
-      this._gfx.beginPath();
-      this._gfx.arc(
+      strokeArc(
+        this._gfx,
         spinner.x,
         spinner.y,
         ringRadius,
         -Math.PI / 2,
         -Math.PI / 2 + pct * Math.PI * 2,
-        false,
       );
-      this._gfx.strokePath();
     }
   }
 }

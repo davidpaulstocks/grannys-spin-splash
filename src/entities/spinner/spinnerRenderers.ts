@@ -484,14 +484,12 @@ function drawGlow(g: Phaser.GameObjects.Graphics, def: SpinnerDef, state: Spinne
   }
 }
 
-/** Redraws a spinner's blade + glow graphics for its current def/state. Call once per state change. */
-export function drawSpinner(
+/** Draws a spinner's blades for its def and state, around (0, 0). Baked once per look by spinnerArt.ts. */
+export function drawSpinnerBlades(
   bladeGfx: Phaser.GameObjects.Graphics,
-  glowGfx: Phaser.GameObjects.Graphics,
   def: SpinnerDef,
   state: SpinnerState,
 ): void {
-  bladeGfx.clear();
   const dim = DIM_BY_STATE[state];
   if (def.style === 'cog') drawCog(bladeGfx, def, dim);
   else if (def.style === 'disco') drawDisco(bladeGfx, def, dim);
@@ -504,8 +502,14 @@ export function drawSpinner(
   else if (def.style === 'citrus') drawCitrus(bladeGfx, def, dim);
   else drawBlades(bladeGfx, def, dim);
   if (def.sparkle) drawSparkleOverlay(bladeGfx, def, dim);
+}
 
-  glowGfx.clear();
+/** Draws what sits behind the blades: the contact shadow, a mount board, and the glow for its state. */
+export function drawSpinnerGlow(
+  glowGfx: Phaser.GameObjects.Graphics,
+  def: SpinnerDef,
+  state: SpinnerState,
+): void {
   // Contact shadow first, under the glow — lower-right per CLAUDE.md §5.4's
   // single upper-left light source, so the spinner reads as mounted on the
   // wall behind it rather than hovering in front of the illustration.

@@ -14,6 +14,7 @@ import { COLOUR } from '../../utils/colour';
 import { BOUNCE_OVERSHOOT, EASE } from '../../utils/tween';
 import { mountBounce, mountSizes, mountTilt, mountTint } from './mountGeometry';
 import { INSTRUMENT_MOUNT } from './spinner.data';
+import { addBaked, bakeGraphics } from '../../utils/bake';
 
 export class InstrumentMount extends Phaser.GameObjects.Container {
   private readonly _image: Phaser.GameObjects.Image;
@@ -37,11 +38,15 @@ export class InstrumentMount extends Phaser.GameObjects.Container {
     this._side = side;
     const sizes = mountSizes(radius);
 
-    const disc = scene.add.graphics();
-    disc.fillStyle(COLOUR.cloud, INSTRUMENT_MOUNT.discAlpha);
-    disc.fillCircle(0, 0, sizes.disc);
-    disc.lineStyle(INSTRUMENT_MOUNT.discRingPx, COLOUR.ink, 1);
-    disc.strokeCircle(0, 0, sizes.disc);
+    // The disc behind the instrument never changes: drawn once per size and shown as a picture.
+    const discKey = `baked-instrument-disc|${sizes.disc.toFixed(1)}`;
+    bakeGraphics(scene, discKey, sizes.disc + INSTRUMENT_MOUNT.discRingPx + 2, (g) => {
+      g.fillStyle(COLOUR.cloud, INSTRUMENT_MOUNT.discAlpha);
+      g.fillCircle(0, 0, sizes.disc);
+      g.lineStyle(INSTRUMENT_MOUNT.discRingPx, COLOUR.ink, 1);
+      g.strokeCircle(0, 0, sizes.disc);
+    });
+    const disc = addBaked(scene, discKey);
 
     this._image = scene.add.image(0, 0, SPRITE_KEYS.instrumentIcon(icon));
     this._baseScale = sizes.picture / Math.max(this._image.width, this._image.height);

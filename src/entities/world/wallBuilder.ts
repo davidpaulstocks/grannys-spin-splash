@@ -24,6 +24,7 @@ import { FAMILY_PALETTE } from '../spinner/instrumentBadge';
 import { MOUNT_RADIUS_SCALE, SPINNER_DEFS } from '../spinner/spinner.data';
 import type { SpinnerDef, SpinnerStyle } from '../spinner/spinner.types';
 import { Spinner } from '../spinner/Spinner';
+import { resetSpinnerArt } from '../spinner/spinnerArt';
 import {
   MOUNT_BY_WORLD,
   SPARKLE_WORLDS,
@@ -79,6 +80,8 @@ export function buildWall(
   gig: GigDef,
   talents: GrannyTalents = NO_TALENTS,
 ): Spinner[] {
+  // The last wall's baked spinner pictures are not needed again (each wall has its own sizes and colours).
+  resetSpinnerArt(scene);
   const kinds = world.types;
   const whole = wallAreaFor(world);
   const gridCount = gig.band - (gig.feature ? 1 : 0);
