@@ -126,10 +126,21 @@ async function boot(): Promise<void> {
   const RELAID_SCENES = ['HomeScene', 'TourScene', 'ShopScene', 'GranniesScene', 'ListenScene'];
   /** A gig cannot be re-laid while it runs: when the screen is turned it starts again from the count-in. */
   const RESTARTED_ON_TURN = ['GameScene', 'JamScene'];
-  window.addEventListener('resize', () => {
+  /**
+   * Fits the canvas to the page as it is now. Phaser only measures the page from its own frame
+   * loop, so a resize that lands while the loop is not turning (or between its half-second checks)
+   * could leave the canvas at an old size: Poki's Inspector showed the game cropped after its
+   * frame was shrunk to 640x360. Measuring here, at once, does not depend on the loop.
+   */
+  const fitCanvas = (): void => {
+    game.scale.getParentBounds();
+    game.scale.refresh();
+  };
+  const onResize = (): void => {
     const next = windowViewSize();
     const turned = next.portrait !== view.portrait;
     game.scale.setGameSize(next.width * RENDER_SCALE, next.height * RENDER_SCALE);
+    fitCanvas();
     if (!setViewSize(next)) return;
     for (const scene of game.scene.getScenes(true)) {
       fitCameraToLogicalSize(scene);
@@ -139,7 +150,12 @@ async function boot(): Promise<void> {
         scene.scene.restart(scene.scene.settings.data);
       }
     }
-  });
+  };
+  window.addEventListener('resize', onResize);
+  // A frame the game sits in can change size without the window saying so (a portal animating its
+  // frame); watching the page's own box catches every change, and its last step.
+  const holder = document.getElementById('game');
+  if (holder && typeof ResizeObserver !== 'undefined') new ResizeObserver(onResize).observe(holder);
   if (import.meta.env.DEV) {
     window.__gameForDebug = game;
     // Dev-only handles for measuring the orchestra (offline renders, level
