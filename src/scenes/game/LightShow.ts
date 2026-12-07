@@ -210,6 +210,14 @@ export class LightShow {
 }
 
 /** The light show for a venue: its band's tempo and the venue's own colour. */
+/** A light show that does nothing: for a phone or tablet (`LOW_POWER`). */
+export const NO_LIGHT_SHOW = {
+  update: (): void => undefined,
+  hintMissing: (): void => undefined,
+  fullPop: (): void => undefined,
+  rest: (): void => undefined,
+};
+
 export function lightShowFor(
   scene: Phaser.Scene,
   venueId: string,

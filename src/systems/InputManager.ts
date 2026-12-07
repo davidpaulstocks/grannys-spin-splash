@@ -101,6 +101,9 @@ export class InputManager extends EventEmitter {
       // moving and firing at once — the whole §6.3 control scheme — sprayed
       // water at the floor. `pointerdown` had this guard; `pointermove` did not.
       if (this._excludedPointerIds.has(pointer.id)) return;
+      // Moving the mouse over the game is a first input too (2026-12-07: a playtester sat on the
+      // start button for 34 seconds and one on a phone for 28; nothing should wait for a press).
+      this._registerFirstInput();
       this._lastWasTouch = pointer.wasTouch;
       this._hasAimed = true;
       this._pointerX = pointer.worldX;

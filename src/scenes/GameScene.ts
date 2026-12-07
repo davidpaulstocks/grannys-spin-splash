@@ -8,7 +8,13 @@
 
 import Phaser from 'phaser';
 
-import { GAME_HEIGHT, GAME_WIDTH, GRANNY_Y_FROM_BOTTOM, WATER_PARTICLE_MAX_POOL } from '../config';
+import {
+  GAME_HEIGHT,
+  GAME_WIDTH,
+  GRANNY_Y_FROM_BOTTOM,
+  LOW_POWER,
+  WATER_PARTICLE_MAX_POOL,
+} from '../config';
 import { GUN_DEFS, DEFAULT_GUN_ID } from '../entities/gun/gun.data';
 import { queueGunArt } from '../entities/gun/gunArtLoader';
 import { gunAtLevel, gunLevelIn } from '../entities/gun/gunLevels';
@@ -56,12 +62,14 @@ import { CountdownUrgency } from './game/CountdownUrgency';
 import { bindPauseHandlers } from './game/pauseHandlers';
 import { FireControl } from './game/FireControl';
 import { TapBlast } from './game/TapBlast';
+import { walkThroughStop } from './game/walkThrough';
+import { handOverNow } from './results/blasterHandover';
 import { FirstRunGuide } from './game/FirstRunGuide';
 import { FrenzyController } from './game/FrenzyController';
 import { LevelUpFlair } from './game/LevelUpFlair';
 import { LEVEL_UP_ACCENT } from './game/levelUpAccent';
 import { GoalCard } from './game/GoalCard';
-import { lightShowFor, type LightShow } from './game/LightShow';
+import { lightShowFor, NO_LIGHT_SHOW, type LightShow } from './game/LightShow';
 import { MusicReactions } from './game/MusicReactions';
 import { PowerUpEffects } from './game/PowerUpEffects';
 import { RewardLoop } from './game/RewardLoop';
@@ -92,6 +100,8 @@ export class GameScene extends Phaser.Scene {
   private _jet!: WaterJet;
   private _started = false;
   private _tapBlast: TapBlast | null = null;
+  private _walkedOn = false;
+  private _newBlaster: string | undefined;
   /** Whether a real click led here (see GameSceneData.playerClicked). */
   private _playerClicked = false;
   private _roundOver = false;
@@ -107,7 +117,7 @@ export class GameScene extends Phaser.Scene {
   /** Coins, stars, the groove and the coin fountain (see game/RewardLoop.ts); src/dev/botSim.ts reads it by name. */
   private _reward!: RewardLoop;
   private _music!: MusicReactions;
-  private _lights!: LightShow;
+  private _lights!: Pick<LightShow, 'update' | 'hintMissing' | 'fullPop' | 'rest'>;
   private _goalCard!: GoalCard;
   private _guide!: FirstRunGuide;
   private _flair!: LevelUpFlair;
@@ -139,6 +149,8 @@ export class GameScene extends Phaser.Scene {
    */
   init(data: Partial<GameSceneData>): void {
     this._playerClicked = data.playerClicked === true;
+    this._walkedOn = data.walkedOn === true;
+    this._newBlaster = data.newBlaster;
     const worldId = data.worldId ?? DEFAULT_WORLD_ID;
     this._world = WORLD_DEFS.find((w) => w.id === worldId) ?? WORLD_DEFS[0];
     this._grannyId = data.grannyId ?? DEFAULT_GRANNY_ID;
@@ -187,7 +199,9 @@ export class GameScene extends Phaser.Scene {
     this._jet = new WaterJet(this, this._waterPool);
     this._jet.drawBehind(this._gunSprite);
     this._music = new MusicReactions(this, this._world, this._gig);
-    this._lights = lightShowFor(this, this._world.id, () => this._spinners, this._granny);
+    this._lights = LOW_POWER
+      ? NO_LIGHT_SHOW
+      : lightShowFor(this, this._world.id, () => this._spinners, this._granny);
     this._guide = new FirstRunGuide(this, this._world);
     this._flair = new LevelUpFlair(this, this._world);
     this._reward = new RewardLoop({
@@ -248,7 +262,8 @@ export class GameScene extends Phaser.Scene {
       pans: this._spinners.map((s) => (s.x / GAME_WIDTH) * 2 - 1),
       spinners: () => this._spinners,
       playerClicked: this._playerClicked,
-      instant: !saveManager.load().hasPlayed,
+      instant: !saveManager.load().hasPlayed || this._walkedOn,
+      announce: this._newBlaster,
       onBegin: () => {
         this._guide.maybeShowGhostFinger(this._spinners);
       },
@@ -501,7 +516,19 @@ export class GameScene extends Phaser.Scene {
       heldBoost: this._gun.coinBoost,
     });
     this.scene.stop('HUDScene');
-    this.scene.start('ResultsScene', resultData);
+    const onward = walkThroughStop(resultData, saveManager.load());
+    if (!onward) return void this.scene.start('ResultsScene', resultData);
+    const handed = handOverNow();
+    const save = saveManager.load();
+    this.scene.start('GameScene', {
+      grannyId: save.selectedGrannyId,
+      gunId: save.selectedGunId,
+      worldId: onward.venueId,
+      gig: onward.gig,
+      playerClicked: true,
+      walkedOn: true,
+      newBlaster: handed?.name,
+    });
   }
 
   private _refreshHud(): void {

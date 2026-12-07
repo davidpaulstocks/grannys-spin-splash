@@ -8,7 +8,7 @@
 import type Phaser from 'phaser';
 
 import { audioOrchestra } from '../../audio/AudioOrchestra';
-import { FRENZY_DURATION_MS, RENDER_SCALE } from '../../config';
+import { FRENZY_DURATION_MS, LOW_POWER, RENDER_SCALE } from '../../config';
 import { NO_TALENTS } from '../../entities/granny/talents';
 import type { GrannyTalents } from '../../entities/granny/granny.types';
 import type { Spinner } from '../../entities/spinner/Spinner';
@@ -106,6 +106,7 @@ export class FrenzyController {
     playFrenzyImpact(this._scene);
     this._onStart();
     audioOrchestra.onFrenzyStart();
+    if (LOW_POWER) return; // a phone gets the banner, the sound and the coins, not the camera and confetti
     // The drop should hit the eyes as hard as the ears: a flash, a punch of
     // zoom, and confetti off the whole wall.
     const camera = this._scene.cameras.main;

@@ -48,18 +48,25 @@ export interface Handover {
   run(): boolean;
 }
 
+/** Buys (when it has to be) and equips the blaster that has been earned; its name, or null when there is none. */
+export function handOverNow(): { readonly id: string; readonly name: string } | null {
+  const pick = blasterToHandOver(saveManager.load());
+  if (!pick) return null;
+  const unlocks = new UnlockManager(saveManager);
+  if (pick.buy && !unlocks.buy({ kind: 'gun', id: pick.id })) return null;
+  unlocks.selectGun(pick.id);
+  return { id: pick.id, name: GUN_DEFS.find((g) => g.id === pick.id)?.name ?? '' };
+}
+
 /** Arms the hand-over for this visit to the results screen. `onChanged` runs after a hand-over. */
 export function createHandover(scene: Phaser.Scene, onChanged: () => void): Handover {
   let spent = false;
   const run = (): boolean => {
     if (spent) return false;
     spent = true;
-    const pick = blasterToHandOver(saveManager.load());
+    const pick = handOverNow();
     if (!pick) return false;
-    const unlocks = new UnlockManager(saveManager);
-    if (pick.buy && !unlocks.buy({ kind: 'gun', id: pick.id })) return false;
-    unlocks.selectGun(pick.id);
-    const name = GUN_DEFS.find((g) => g.id === pick.id)?.name ?? '';
+    const name = pick.name;
     playStarChime(HANDOVER_CHIME);
     spawnConfetti(scene, CENTRE_X, SLOT_CENTRE_Y, HANDOVER_CONFETTI);
     showToast(scene, CENTRE_X, PATH_CENTRE_Y, `NEW! ${name}`);

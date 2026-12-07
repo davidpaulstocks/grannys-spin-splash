@@ -16,6 +16,10 @@ export interface GameSceneData {
    * the scene asks for a tap first.
    */
   readonly playerClicked?: boolean;
+  /** This gig follows a passed one with no results screen between: it starts at once, with no count-in. */
+  readonly walkedOn?: boolean;
+  /** The name of a blaster handed over on the way in, to announce on the wall. */
+  readonly newBlaster?: string | undefined;
 }
 
 /** GameScene → ResultsScene: the just-finished run's result. */

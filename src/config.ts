@@ -17,9 +17,22 @@ const MAX_RENDER_SCALE = 2;
  * about 1440 x 3000 pixels; at 1.5x it is a little over half the pixels to fill and to hold in
  * memory, and on a screen that small the difference in sharpness is slight.
  */
-const HANDHELD_MAX_RENDER_SCALE = 1.5;
+const HANDHELD_MAX_RENDER_SCALE = 1.25;
 /** Render scale is rounded to this step so a 1.37x display doesn't produce a 1753.6px canvas. */
 const RENDER_SCALE_STEP = 0.25;
+
+/**
+ * A phone or tablet (a touchscreen whose main pointer is a finger). Poki's playtests, 2026-12-07:
+ * on upright phones the picture stopped moving two to four seconds into a Splash Frenzy, five
+ * recordings in six over three builds, while desktops never did; the Frenzy is the heaviest
+ * moment the game draws. So a handheld gets the light version: fewer canvas pixels, no light show
+ * (halos and glow redrawn every frame), no camera flash or punch at the Frenzy, and progress rings
+ * redrawn every third frame.
+ */
+export const LOW_POWER: boolean =
+  typeof window !== 'undefined' &&
+  (navigator.maxTouchPoints ?? 0) > 0 &&
+  (window.matchMedia?.('(pointer: coarse)').matches ?? false);
 
 /**
  * Canvas pixels per logical pixel. The game is laid out at 1280x720, but a
@@ -49,10 +62,7 @@ export const RENDER_SCALE = ((): number => {
   const shownShort = Math.min(short, (long * GAME_HEIGHT) / GAME_WIDTH);
   const needed = (shownShort * (window.devicePixelRatio || 1)) / GAME_HEIGHT;
   const stepped = Math.round(needed / RENDER_SCALE_STEP) * RENDER_SCALE_STEP;
-  const handheld =
-    (navigator.maxTouchPoints ?? 0) > 0 &&
-    (window.matchMedia?.('(pointer: coarse)').matches ?? false);
-  const cap = handheld ? HANDHELD_MAX_RENDER_SCALE : MAX_RENDER_SCALE;
+  const cap = LOW_POWER ? HANDHELD_MAX_RENDER_SCALE : MAX_RENDER_SCALE;
   return Math.min(cap, Math.max(1, stepped));
 })();
 

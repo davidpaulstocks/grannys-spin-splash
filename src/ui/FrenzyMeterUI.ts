@@ -11,6 +11,7 @@ import { MAX_SPINNER_SPEED } from '../entities/spinner/spinner.data';
 import { SpinnerState } from '../entities/spinner/spinner.types';
 import type { HudSpinnerSnapshot } from '../types/hud';
 import { COLOUR } from '../utils/colour';
+import { LOW_POWER } from '../config';
 import { strokeArc, strokeRing } from '../utils/cheapShapes';
 
 /** Ring sits this many px outside each spinner's own radius. */
@@ -25,6 +26,8 @@ const RING_COLOUR_BY_STATE: Readonly<Partial<Record<SpinnerState, number>>> = {
   [SpinnerState.FULL]: COLOUR.sunnyGold,
 };
 
+const LOW_POWER_EVERY = 3;
+
 export class FrenzyMeterUI {
   private readonly _gfx: Phaser.GameObjects.Graphics;
 
@@ -32,8 +35,12 @@ export class FrenzyMeterUI {
     this._gfx = scene.add.graphics();
   }
 
+  private _frame = 0;
+
   /** Redraws every spinner's progress ring. Call once per frame. */
   update(spinners: readonly HudSpinnerSnapshot[]): void {
+    // A phone redraws the rings every third frame: tracing them is the HUD's heaviest job.
+    if (LOW_POWER && this._frame++ % LOW_POWER_EVERY !== 0) return;
     this._gfx.clear();
     for (const spinner of spinners) {
       if (spinner.currentSpeed <= 0) continue;
