@@ -1,6 +1,6 @@
 {
-  "about": "The art that is part of the first download: the first world's backdrop and its visitors, and the guns a first-ever launch loads (the two starters and the next three). Every other world's backdrop and visitors are fetched when that world is opened and every other gun's picture when the Shop first shows it, so the two size checks (tools/budget-check.ts, tools/sprite-optimise.sh) leave them out. Kept true by tests/unit/initialArt.test.ts.",
+  "about": "The art that is part of the first download: the first world's backdrop and its visitors, and the guns a first-ever launch loads (the three free ones and the next three). Every other world's backdrop and visitors are fetched when that world is opened and every other gun's picture when the Shop first shows it, so the two size checks (tools/budget-check.ts, tools/sprite-optimise.sh) leave them out. Kept true by tests/unit/initialArt.test.ts.",
   "world": "garden",
   "visitors": ["bloomers", "gnome", "cat", "rubber_duck", "watering_can", "golden_spinner"],
-  "guns": ["pistol", "hose", "shark_soaker", "bubble_blitz", "squirter"]
+  "guns": ["pistol", "hose", "shark_soaker", "bubble_blitz", "squirter", "slime_slinger"]
 }

@@ -216,7 +216,7 @@ export class GameScene extends Phaser.Scene {
       gun: this._gun,
       frenzy: this._frenzy,
       powerups: this._powerups,
-      talents: this._talents,
+      talents: { ...this._talents, fillPower: this._talents.fillPower * this._gig.fill },
     });
 
     this._createOverlays();
@@ -245,6 +245,7 @@ export class GameScene extends Phaser.Scene {
       pans: this._spinners.map((s) => (s.x / GAME_WIDTH) * 2 - 1),
       spinners: () => this._spinners,
       playerClicked: this._playerClicked,
+      instant: !saveManager.load().hasPlayed,
       onBegin: () => {
         this._guide.maybeShowGhostFinger(this._spinners);
       },

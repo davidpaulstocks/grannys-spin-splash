@@ -42,7 +42,7 @@ import {
 } from '../systems/Progress';
 import { nextReward, trialBlaster, type NextReward } from '../systems/Rewards';
 import { saveManager } from '../systems/SaveManager';
-import { startRoundAfterAdGate } from '../systems/startRound';
+import { PLAYER_CLICKED, startRoundAfterAdGate } from '../systems/startRound';
 import { UnlockManager } from '../systems/UnlockManager';
 import type { GameSceneData, GigResultData } from '../types/sceneData';
 import { joinsLine } from '../ui/joinsLine';
@@ -57,7 +57,7 @@ import { EASE } from '../utils/tween';
 import { buildResultsBackdrop } from './results/ResultsBackdrop';
 import { buildResultsButtons } from './results/resultsButtons';
 import { planMain } from './results/resultsPlan';
-import { createHandover, type Handover } from './results/blasterHandover';
+import { armWalkOn, createHandover, type Handover } from './results/blasterHandover';
 import { ResultsSlot } from './results/ResultsSlot';
 import {
   CENTRE_X,
@@ -185,15 +185,17 @@ export class ResultsScene extends Phaser.Scene {
     });
     path.container.setAlpha(START_ALPHA);
 
+    const plan = planMain({
+      passed,
+      here,
+      onward,
+      stars,
+      advice: tourAdvice(save, WORLD_DEFS, data.worldId),
+      joins: onward ? joinsLine(data.worldId, data.gig, onward) : null,
+    });
+    if (passed && onward) armWalkOn(this, () => void this._play(plan.target, true));
     buildResultsButtons(this, {
-      plan: planMain({
-        passed,
-        here,
-        onward,
-        stars,
-        advice: tourAdvice(save, WORLD_DEFS, data.worldId),
-        joins: onward ? joinsLine(data.worldId, data.gig, onward) : null,
-      }),
+      plan,
       here,
       onPlay: (stop) => void this._play(stop),
       onHome: () => this._toMenu(),
@@ -271,10 +273,9 @@ export class ResultsScene extends Phaser.Scene {
   }
 
   /** Starts a gig through the same between-runs ad gate as every other way into play. */
-  private async _play(stop: TourStop): Promise<void> {
+  private async _play(stop: TourStop, walkOn = false): Promise<void> {
     if (this._isLeaving) return; // double-tap guard while the ad promise is pending
-    // A blaster waiting to be handed over comes first; play goes on when its reveal closes.
-    if (this._handover?.run(() => void this._play(stop))) return;
+    this._handover?.run(); // a blaster waiting to be handed over goes with her
     this._isLeaving = true;
     const next: GameSceneData = {
       grannyId: this._unlocks.getSelectedGrannyId(),
@@ -283,6 +284,8 @@ export class ResultsScene extends Phaser.Scene {
       gig: stop.gig,
     };
     this._unlocks.selectWorld(stop.venueId);
+    // The screen walking on by itself is not the player asking for a break: no ad on that path.
+    if (walkOn) return void this.scene.start('GameScene', { ...next, ...PLAYER_CLICKED });
     await startRoundAfterAdGate(adManager, AD_MUTE_HOOKS, (click) =>
       this.scene.start('GameScene', { ...next, ...click }),
     );

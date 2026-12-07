@@ -72,6 +72,8 @@ export interface CountInDeps {
   readonly spinners: () => readonly Spinner[];
   /** True when a real click led here: count in unprompted. False: ask for a tap first. */
   readonly playerClicked: boolean;
+  /** Start on the tap with no count (a first-ever launch: three seconds of waiting lost players). */
+  readonly instant?: boolean;
   /** The count has started ("3" is up): first-run hints begin. */
   readonly onBegin: () => void;
   /** GO: the gig starts. */
@@ -105,7 +107,10 @@ export class CountIn {
 
   /** The player's first input: starts the count if it was waiting on one. */
   tap(): void {
-    if (this._state === 'waiting') this._begin();
+    if (this._state !== 'waiting') return;
+    if (!this._d.instant) return this._begin();
+    this._d.onBegin();
+    this.skipToGo();
   }
 
   /** Straight to GO with no count — the balance bot's way in. Safe from any state. */

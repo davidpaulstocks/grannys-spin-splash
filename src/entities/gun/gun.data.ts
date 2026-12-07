@@ -184,4 +184,4 @@ export const GUN_DEFS: readonly GunDef[] = GUN_LADDER_DEFS.filter((g) =>
 );
 
 /** First-run default — appears selected on splash screen for new players. */
-export const DEFAULT_GUN_ID = 'pistol';
+export const DEFAULT_GUN_ID = 'shark_soaker';

@@ -1,48 +1,66 @@
 /**
- * The blaster hand-over (2026-12-07, after Poki's second playtest). Four players in eleven had
- * the coins for a new blaster on the results screen and none of them pressed its button; nobody
- * in twenty-one recordings ever saw a blaster reveal, the most exciting thing in the game. So a
- * blaster is no longer something to find and buy: when one has been earned (the next on the
- * ladder can be paid for, or a better one is owned and Granny still holds the starter), it is
- * bought, put in her hands and shown off, by itself, a moment after the stars land. A player who
- * presses play before that moment gets it first and then goes on to the gig.
+ * The blaster hand-over and the walk-on (2026-12-07, after Poki's playtests).
+ *
+ * Hand-over: across thirty recordings nobody ever pressed the button that buys a blaster, so a
+ * blaster is not something to find and buy. When one has been earned (the next on the ladder can
+ * be paid for, or a better one is owned and Granny still holds the first), it is bought and put
+ * in her hands by itself a moment after the stars land, with a shout and confetti; the next gig
+ * is its reveal. (For one build the hand-over played the full reveal film: both players who met
+ * it left during or straight after it, so the film is back to being something a player opens.)
+ *
+ * Walk-on: players who had just won stars sat on the results screen and left. After a gig that
+ * was passed the screen now goes on to the next gig by itself; touching anything on it first
+ * means the player is choosing for themselves, and it waits.
  */
 
 import type Phaser from 'phaser';
 
+import { playStarChime } from '../../audio/ResultsMusic';
+import { GUN_DEFS } from '../../entities/gun/gun.data';
 import { saveManager } from '../../systems/SaveManager';
 import { blasterToHandOver } from '../../systems/Rewards';
 import { UnlockManager } from '../../systems/UnlockManager';
-import { buyGunWithReveal, equippedGun, revealIfOwned } from '../../ui/gunPurchase';
+import { spawnConfetti } from '../../entities/waterParticle/splashVFX';
+import { showToast } from '../../ui/Toast';
+import { COLOUR } from '../../utils/colour';
+import { CENTRE_X, PATH_CENTRE_Y, SLOT_CENTRE_Y } from './resultsLayout';
 
-/** How long after the results screen opens the hand-over starts by itself: the stars have landed. */
+/** How long after the results screen opens the hand-over happens by itself: the stars have landed. */
 const HANDOVER_DELAY_MS = 1700;
+/** How long after the results screen opens it walks on to the next gig, untouched. */
+const WALK_ON_MS = 4200;
+const HANDOVER_CHIME = 2;
+const HANDOVER_CONFETTI = [COLOUR.sunnyGold, COLOUR.grannyPink, COLOUR.waterBlue] as const;
 
 export interface Handover {
-  /**
-   * Hands a blaster over now if one is waiting; `then` runs when its reveal has closed. Returns
-   * false when there is nothing to hand over (or it has already been done): carry on as usual.
-   */
-  run(then?: () => void): boolean;
+  /** Hands a blaster over now if one is waiting (once a visit); true when one was handed over. */
+  run(): boolean;
 }
 
-/** Arms the hand-over for this visit to the results screen. `onChanged` runs after every hand-over. */
+/** Arms the hand-over for this visit to the results screen. `onChanged` runs after a hand-over. */
 export function createHandover(scene: Phaser.Scene, onChanged: () => void): Handover {
   let spent = false;
-  const run = (then?: () => void): boolean => {
+  const run = (): boolean => {
     if (spent) return false;
     spent = true;
     const pick = blasterToHandOver(saveManager.load());
     if (!pick) return false;
-    const closed = (): void => {
-      onChanged();
-      then?.();
-    };
-    if (pick.buy) return buyGunWithReveal(scene, pick.id, closed);
-    const previous = equippedGun();
-    new UnlockManager(saveManager).selectGun(pick.id);
-    return revealIfOwned(scene, pick.id, previous, closed);
+    const unlocks = new UnlockManager(saveManager);
+    if (pick.buy && !unlocks.buy({ kind: 'gun', id: pick.id })) return false;
+    unlocks.selectGun(pick.id);
+    const name = GUN_DEFS.find((g) => g.id === pick.id)?.name ?? '';
+    playStarChime(HANDOVER_CHIME);
+    spawnConfetti(scene, CENTRE_X, SLOT_CENTRE_Y, HANDOVER_CONFETTI);
+    showToast(scene, CENTRE_X, PATH_CENTRE_Y, `NEW! ${name}`);
+    onChanged();
+    return true;
   };
   scene.time.delayedCall(HANDOVER_DELAY_MS, () => run());
   return { run };
+}
+
+/** Walks on to the next gig after a pause, unless the player touches the screen first. */
+export function armWalkOn(scene: Phaser.Scene, go: () => void): void {
+  const timer = scene.time.delayedCall(WALK_ON_MS, go);
+  scene.input.once('pointerdown', () => timer.remove());
 }

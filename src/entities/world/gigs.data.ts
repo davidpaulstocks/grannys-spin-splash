@@ -42,6 +42,8 @@ export interface GigDef {
   readonly roll: boolean;
   /** Whether the venue's painted centrepiece (Disco's mirror ball) is in play. */
   readonly feature: boolean;
+  /** How much faster than usual water speeds an instrument up (1 everywhere but the game's opening gig). */
+  readonly fill: number;
 }
 
 /** Spinners on the wall for each gig, by venue. The last is always the venue's full grid. */
@@ -100,7 +102,7 @@ const DECAY_GAIN_PER_VENUE = 0;
  * three instruments hold full speed for 3 seconds and wind down at half the rate, so pointing at
  * each of them once is enough to set off a Frenzy.
  */
-const OPENING_GIG = { seconds: 15, holdMs: 3000, decay: 0.5 } as const;
+const OPENING_GIG = { seconds: 15, holdMs: 3000, decay: 0.5, fill: 2.5 } as const;
 const HOLD_MS = 1200;
 const DECAY_RATE = 1.6;
 /** Bigger bands get a little longer: there is further to travel before coming back round. */
@@ -142,6 +144,7 @@ export function gigFor(world: WorldDef, index: number): GigDef {
     moving: world.movingTargets ? Math.min(MAX_MOVING, Math.floor(gig / 2)) : 0,
     roll: world.deckRolls === true && gig >= DECK_ROLL_FROM_GIG,
     feature,
+    fill: opening ? OPENING_GIG.fill : 1,
   };
 }
 

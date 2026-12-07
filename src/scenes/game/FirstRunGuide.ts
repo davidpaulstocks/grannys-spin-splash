@@ -7,23 +7,25 @@
 
 import type Phaser from 'phaser';
 
-import { wallAreaFor } from '../../entities/world/wallBuilder';
 import type { Spinner } from '../../entities/spinner/Spinner';
 import type { WorldDef } from '../../entities/world/world.types';
 import { saveManager } from '../../systems/SaveManager';
 import { showGhostFinger } from '../../ui/GhostFinger';
-import { distance } from '../../utils/math';
 
 /** The ghost finger stays this long after GO: long enough to see where to point, then it gets out of the way. */
-const GHOST_LINGER_MS = 2500;
+/** The hand moves to the next instrument this often, stops once this many are playing, and gives up after this many visits. */
+const GHOST_VISIT_MS = 1100;
+const GHOST_DONE_AT_PLAYING = 2;
+const GHOST_MAX_VISITS = 12;
 
 export class FirstRunGuide {
   /** First-run onboarding gesture (CLAUDE.md §6.5) — null unless this is the player's very first run. */
   private _dismissGhostFinger: (() => void) | null = null;
+  private _sweep: Phaser.Time.TimerEvent | null = null;
 
   constructor(
     private readonly _scene: Phaser.Scene,
-    private readonly _world: WorldDef,
+    _world: WorldDef,
   ) {}
 
   /**
@@ -34,22 +36,37 @@ export class FirstRunGuide {
    */
   maybeShowGhostFinger(spinners: readonly Spinner[]): void {
     if (saveManager.load().hasPlayed || spinners.length === 0) return;
-    const area = wallAreaFor(this._world);
-    const midX = area.x + area.width / 2;
-    const midY = area.y + area.height / 2;
-    const target = spinners.reduce((best, s) =>
-      distance(s.x, s.y, midX, midY) < distance(best.x, best.y, midX, midY) ? s : best,
-    );
-    this._dismissGhostFinger = showGhostFinger(this._scene, target.x, target.y);
+    // Poki's playtests (2026-12-07): mouse players pressed start and then never moved, so the
+    // water sat on the middle instrument until they left. The hand no longer taps one instrument:
+    // it visits each in turn, left to right and round again, until the player has two going.
+    const order = [...spinners].sort((p, q) => p.x - q.x);
+    let at = 0;
+    const visit = (): void => {
+      this._dismissGhostFinger?.();
+      const target = order[at++ % order.length];
+      if (target) this._dismissGhostFinger = showGhostFinger(this._scene, target.x, target.y);
+    };
+    visit();
+    this._sweep = this._scene.time.addEvent({
+      delay: GHOST_VISIT_MS,
+      loop: true,
+      callback: () => {
+        const going = spinners.filter((s) => s.playingSpeed > 0).length;
+        if (going >= GHOST_DONE_AT_PLAYING || at >= GHOST_MAX_VISITS) this.dismissGhostFinger();
+        else visit();
+      },
+    });
   }
 
-  /** GO: the water is firing by itself now; the ghost finger lingers a moment, then leaves. */
+  /** GO: nothing to do, the hand keeps visiting until the player has two instruments going. */
   onGo(): void {
-    this._scene.time.delayedCall(GHOST_LINGER_MS, () => this.dismissGhostFinger());
+    return;
   }
 
   /** The ghost finger has done its job. */
   dismissGhostFinger(): void {
+    this._sweep?.remove();
+    this._sweep = null;
     this._dismissGhostFinger?.();
     this._dismissGhostFinger = null;
   }

@@ -22,7 +22,8 @@ describe('UnlockManager', () => {
     expect(unlocks.isGrannyUnlocked('punk')).toBe(false); // joins at 20 stars
     expect(unlocks.isGunUnlocked('pistol')).toBe(true); // free
     expect(unlocks.isGunUnlocked('hose')).toBe(true); // also free
-    expect(unlocks.isGunUnlocked('shark_soaker')).toBe(false); // 6,000 coins
+    expect(unlocks.isGunUnlocked('shark_soaker')).toBe(true); // free since 2026-12-07
+    expect(unlocks.isGunUnlocked('bubble_blitz')).toBe(false); // 6,000 coins
     expect(unlocks.isWorldUnlocked('garden')).toBe(true); // open from the start
     expect(unlocks.isWorldUnlocked('workshop')).toBe(false); // needs stars
   });
@@ -138,10 +139,10 @@ describe('UnlockManager', () => {
 
   it('buy() unlocks and equips a gun, or upgrades for an upgrade reward', () => {
     unlocks.addStars(10_000);
-    expect(unlocks.buy({ kind: 'gun', id: 'shark_soaker' })).toBe(true);
-    expect(unlocks.getSelectedGunId()).toBe('shark_soaker');
-    expect(unlocks.buy({ kind: 'upgrade', id: 'shark_soaker' })).toBe(true);
-    expect(unlocks.getGunLevel('shark_soaker')).toBe(2);
+    expect(unlocks.buy({ kind: 'gun', id: 'bubble_blitz' })).toBe(true);
+    expect(unlocks.getSelectedGunId()).toBe('bubble_blitz');
+    expect(unlocks.buy({ kind: 'upgrade', id: 'bubble_blitz' })).toBe(true);
+    expect(unlocks.getGunLevel('bubble_blitz')).toBe(2);
     expect(unlocks.buy({ kind: 'gun', id: 'inferno' })).toBe(false);
   });
 });

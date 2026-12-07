@@ -97,6 +97,9 @@ interface PendingNote extends OrchestraNote {
   readonly time: number;
 }
 
+/** The one world whose band needs only the core sprite: the others ask for the band sprites when played. */
+const ORCHESTRA_ONLY_WORLD = 'garden';
+
 export class AudioOrchestra {
   private _ctx: AudioContext | null = null;
   private _graph: OrchestraGraph | null = null;
@@ -138,6 +141,7 @@ export class AudioOrchestra {
    */
   start(worldId?: string, pans: readonly number[] = []): void {
     const band = pans.length > 0 ? pans.length : undefined;
+    if (worldId !== undefined && worldId !== ORCHESTRA_ONLY_WORLD) sampleBank.hurryBands();
     audioBus.resume();
     const ctx = audioBus.context;
     const master = audioBus.master;

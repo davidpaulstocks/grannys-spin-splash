@@ -24,7 +24,7 @@ describe('the goal is always the next thing not owned', () => {
   it('is never an upgrade, even when an upgrade is the cheapest thing to buy', () => {
     const reward = nextReward({ ...fresh(), vault: 23456 });
     expect(reward?.kind).toBe('gun');
-    expect(reward?.id).toBe('shark_soaker');
+    expect(reward?.id).toBe('bubble_blitz');
     expect(reward?.cost).toBe(600);
     expect(reward?.canAfford).toBe(true);
   });
@@ -197,18 +197,21 @@ describe('venue just opened', () => {
 });
 
 describe('the blaster the results screen hands over', () => {
-  it('is the free second starter while Granny still holds the first and nothing can be bought', () => {
-    expect(blasterToHandOver({ ...fresh(), vault: 100 })).toEqual({ id: 'hose', buy: false });
+  it('is nothing for a new player with too few coins: she already holds the Shark Soaker', () => {
+    expect(blasterToHandOver({ ...fresh(), vault: 100 })).toBeNull();
   });
 
   it('is the next blaster on the ladder, bought, once the coins are there', () => {
     expect(blasterToHandOver({ ...fresh(), vault: 600 })).toEqual({
-      id: 'shark_soaker',
+      id: 'bubble_blitz',
       buy: true,
     });
   });
 
-  it('is nothing once Granny holds something else and the next one is out of reach', () => {
-    expect(blasterToHandOver({ ...fresh(), vault: 100, selectedGunId: 'hose' })).toBeNull();
+  it('is the best blaster already owned while Granny still holds the first pistol', () => {
+    expect(blasterToHandOver({ ...fresh(), vault: 100, selectedGunId: 'pistol' })).toEqual({
+      id: 'shark_soaker',
+      buy: false,
+    });
   });
 });

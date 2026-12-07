@@ -10,6 +10,14 @@ export const GAME_HEIGHT = 720;
 
 /** Never render more than this many canvas pixels per logical pixel: 4x the fill rate is the most a mid-range phone should be asked for. */
 const MAX_RENDER_SCALE = 2;
+/**
+ * The same cap on a phone or tablet (2026-12-07, Poki's playtests: on upright phones the picture
+ * froze a few seconds into the first gig, four recordings in four, and an earlier phone showed the
+ * count-in stalling for eight seconds). An upright phone at 2x was being asked for a canvas of
+ * about 1440 x 3000 pixels; at 1.5x it is a little over half the pixels to fill and to hold in
+ * memory, and on a screen that small the difference in sharpness is slight.
+ */
+const HANDHELD_MAX_RENDER_SCALE = 1.5;
 /** Render scale is rounded to this step so a 1.37x display doesn't produce a 1753.6px canvas. */
 const RENDER_SCALE_STEP = 0.25;
 
@@ -41,7 +49,11 @@ export const RENDER_SCALE = ((): number => {
   const shownShort = Math.min(short, (long * GAME_HEIGHT) / GAME_WIDTH);
   const needed = (shownShort * (window.devicePixelRatio || 1)) / GAME_HEIGHT;
   const stepped = Math.round(needed / RENDER_SCALE_STEP) * RENDER_SCALE_STEP;
-  return Math.min(MAX_RENDER_SCALE, Math.max(1, stepped));
+  const handheld =
+    (navigator.maxTouchPoints ?? 0) > 0 &&
+    (window.matchMedia?.('(pointer: coarse)').matches ?? false);
+  const cap = handheld ? HANDHELD_MAX_RENDER_SCALE : MAX_RENDER_SCALE;
+  return Math.min(cap, Math.max(1, stepped));
 })();
 
 /**
@@ -326,7 +338,7 @@ export const PUMP_REFILL_MS = 2000;
  * heads-up shown exactly once per round, matching the prototype's own
  * single early warning before the real urgency phase begins.
  */
-export const URGENT_COUNTDOWN_SECONDS = 10;
+export const URGENT_COUNTDOWN_SECONDS = 5; // was 10: big numbers and a shake a second covered half of a 20-second gig
 export const TWENTY_SECOND_CALLOUT_AT = 20;
 /** The final 3 seconds get the loudest tick + biggest shake + reddest number (prototype: `secs<=3`). */
 export const FINAL_COUNTDOWN_SECONDS = 3;
