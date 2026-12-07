@@ -113,7 +113,8 @@ export function createWorldHero(
       createButton(scene, {
         x: at.jam.x,
         y: at.jam.y,
-        label: 'JAM',
+        label: '',
+        icon: 'note',
         variant: 'secondary',
         size: 'lg',
         minWidth: JAM_MIN_WIDTH,

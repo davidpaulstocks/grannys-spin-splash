@@ -62,7 +62,7 @@ export function createGrannyJoinedCard(
       y: config.y,
       width: GRANNY_JOINED_CARD_WIDTH,
       height: GRANNY_JOINED_CARD_HEIGHT,
-      ribbon: 'JOINED THE BAND!',
+      ribbon: 'NEW',
       ribbonColour: COLOUR.sunnyGold,
     }),
   );
@@ -99,7 +99,8 @@ export function createGrannyJoinedCard(
     createButton(scene, {
       x: left + BUTTON_X,
       y: top + BUTTON_Y,
-      label: 'USE HER',
+      label: '',
+      icon: 'tick',
       variant: 'secondary',
       size: 'md',
       minWidth: BUTTON_MIN_WIDTH,

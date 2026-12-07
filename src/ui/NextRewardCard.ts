@@ -72,8 +72,7 @@ const POWER_PILL_DROP = 8;
 
 /** The ribbon: names the goal, or says a gun is ready to take. */
 function ribbonFor(reward: NextReward): string {
-  if (reward.canAfford) return reward.kind === 'granny' ? 'NEW GRANNY!' : 'NEW BLASTER!';
-  return 'SAVING FOR';
+  return reward.canAfford ? 'NEW' : '';
 }
 
 /** Builds the card (empty until `show` is called) and returns its handle. */
@@ -101,7 +100,7 @@ export function createNextRewardCard(
       y: config.y,
       width: NEXT_REWARD_CARD_WIDTH,
       height: NEXT_REWARD_CARD_HEIGHT,
-      ribbon: reward ? ribbonFor(reward) : 'ALL UNLOCKED',
+      ...(reward && ribbonFor(reward) ? { ribbon: ribbonFor(reward) } : {}),
       ribbonColour: reward?.canAfford ? COLOUR.sunnyGold : COLOUR.grannyPink,
     });
     container.add(panel);
@@ -186,7 +185,8 @@ export function createNextRewardCard(
       const buy = createButton(scene, {
         x: left + BUY_X,
         y: top + BUY_Y,
-        label: 'GET IT',
+        label: '',
+        icon: 'tick',
         variant: 'secondary',
         size: 'sm',
         minWidth: BUY_MIN_WIDTH,

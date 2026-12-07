@@ -16,7 +16,7 @@
  */
 
 import { MAX_STARS_PER_GIG, type TourAdvice, type TourStop } from '../../systems/Progress';
-import { elsewhereLine, starsStillLine, stopLabel } from '../../ui/gigLines';
+import { elsewhereLine, starsStillLine } from '../../ui/gigLines';
 
 export interface MainPlanInput {
   readonly passed: boolean;
@@ -33,7 +33,10 @@ export interface MainPlanInput {
 }
 
 export interface MainPlan {
+  /** The words on the button: a gig's number when it leads to a particular gig, else none. */
   readonly label: string;
+  /** Play (on to a gig) or retry (the same gig again). */
+  readonly icon: 'play' | 'retry';
   readonly target: TourStop;
   /** The line above the button (who joins, or the stars still to win), or null. */
   readonly line: string | null;
@@ -46,15 +49,18 @@ function followAdvice(here: TourStop, advice: TourAdvice): MainPlan {
   const { stop } = advice;
   if (stop.venueId !== here.venueId) {
     return {
-      label: stopLabel(advice.venueName, stop.gig),
+      label: `${stop.gig + 1}`,
+      icon: 'play',
       target: stop,
       line: elsewhereLine(advice.venueName, advice.best, advice.locked),
       showRetry: true,
     };
   }
   const line = starsStillLine(stop.gig, advice.best);
-  if (stop.gig === here.gig) return { label: 'TRY AGAIN', target: here, line, showRetry: false };
-  return { label: `GIG ${stop.gig + 1}`, target: stop, line, showRetry: true };
+  if (stop.gig === here.gig) {
+    return { label: '', icon: 'retry', target: here, line, showRetry: false };
+  }
+  return { label: `${stop.gig + 1}`, icon: 'play', target: stop, line, showRetry: true };
 }
 
 /** The label, destination and line for the results screen's main button. */
@@ -65,13 +71,13 @@ export function planMain(input: MainPlanInput): MainPlan {
   if (!input.passed) {
     const nothingToWinHere = (stars[here.gig] ?? 0) >= MAX_STARS_PER_GIG;
     if (nothingToWinHere && advice && !sameGig) return followAdvice(here, advice);
-    return { label: 'TRY AGAIN', target: here, line: null, showRetry: false };
+    return { label: '', icon: 'retry', target: here, line: null, showRetry: false };
   }
 
   const otherVenue = onward !== null && onward.venueId !== here.venueId;
   if (onward && (otherVenue || (stars[onward.gig] ?? 0) === 0)) {
-    return { label: 'NEXT GIG', target: onward, line: input.joins, showRetry: true };
+    return { label: '', icon: 'play', target: onward, line: input.joins, showRetry: true };
   }
   if (advice) return followAdvice(here, advice);
-  return { label: 'PLAY AGAIN', target: here, line: null, showRetry: false };
+  return { label: '', icon: 'retry', target: here, line: null, showRetry: false };
 }

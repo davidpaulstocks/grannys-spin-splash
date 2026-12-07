@@ -78,7 +78,7 @@ export class HomeScene extends Phaser.Scene {
     const [grannySpot, gunSpot, worldSpot] = at.cards;
     const grannyCard = createChoiceCard(this, {
       ...grannySpot,
-      title: 'GRANNY',
+      title: '',
       name: GRANNY_LADDER_DEFS.find((g) => g.id === grannyId)?.name ?? '',
       badge: hasGrannyNews(save) ? 'new' : undefined,
       onClick: () => this._goToGrannies(),
@@ -90,7 +90,7 @@ export class HomeScene extends Phaser.Scene {
     const newBlaster = nextBlaster?.canAfford === true;
     const gunCard = createChoiceCard(this, {
       ...gunSpot,
-      title: 'BLASTER',
+      title: '',
       name: GUN_DEFS.find((g) => g.id === gunId)?.name ?? '',
       second: { label: `${save.unlockedGuns.length} / ${GUN_DEFS.length}` },
       badge: newBlaster ? 'new' : shopHasNews(save) ? 'dot' : undefined,
@@ -113,9 +113,9 @@ export class HomeScene extends Phaser.Scene {
     const stars = totalStars(save);
     const worldCard = createChoiceCard(this, {
       ...worldSpot,
-      title: 'WORLD',
+      title: '',
       name: venue.name,
-      second: { label: `Gig ${this._gig + 1}`, stars: venueStarTotal(save, this._venueId) },
+      second: { label: '', stars: venueStarTotal(save, this._venueId) },
       progress: lockedWorld
         ? { share: stars / (stars + lockedWorld.starsNeeded), icon: 'star' }
         : undefined,
@@ -126,7 +126,8 @@ export class HomeScene extends Phaser.Scene {
     createButton(this, {
       x: at.play.x,
       y: at.play.y,
-      label: 'PLAY',
+      label: '',
+      icon: 'play',
       variant: 'primary',
       size: 'xl',
       minWidth: at.play.minWidth,

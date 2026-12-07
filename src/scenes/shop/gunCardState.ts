@@ -8,7 +8,6 @@
 import { GUN_LEVEL_POWER_STEP, MAX_GUN_LEVEL } from '../../entities/gun/gun.data';
 import type { GunDef } from '../../entities/gun/gun.types';
 import { gunAtLevel, upgradeCost } from '../../entities/gun/gunLevels';
-import { gunHeadline } from '../../systems/Rewards';
 import type { UnlockManager } from '../../systems/UnlockManager';
 import type { GunCardRow, GunCardState } from '../../ui/gunCardState.types';
 import { formatMultiplier } from '../../utils/formatCount';
@@ -54,7 +53,8 @@ export function gunCardState(unlocks: UnlockManager, def: GunDef): GunCardState 
     gunId: def.id,
     owned,
     level,
-    rows: owned ? ownedRows(def, level) : [plain(gunHeadline(def))],
+    // Not owned: the coin multiplier alone (a coin is drawn beside it); the sentence about its jet went.
+    rows: owned ? ownedRows(def, level) : [plain(multiplier(def.coinBoost))],
     price,
     canAfford: price !== null && unlocks.getVault() >= price,
     canBlast: !owned,

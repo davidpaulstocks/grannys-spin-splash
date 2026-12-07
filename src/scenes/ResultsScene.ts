@@ -136,7 +136,7 @@ export class ResultsScene extends Phaser.Scene {
     const score = new ResultsScore(this, {
       x: CENTRE_X,
       y: SCORE_TOP + SCORE_HEIGHT / 2,
-      ribbon: `${venue.name}  ·  GIG ${data.gig + 1}`.toUpperCase(),
+      ribbon: `${venue.name}  ·  ${data.gig + 1}`.toUpperCase(),
       data,
       bestStars: venueStars(save, data.worldId)[data.gig] ?? 0,
     });

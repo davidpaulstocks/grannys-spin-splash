@@ -253,7 +253,8 @@ export function showGrannyEntrance(
       createButton(scene, {
         x: LETS_GO_X,
         y: BUTTONS_Y,
-        label: "LET'S GO!",
+        label: '',
+        icon: 'tick',
         variant: 'primary',
         size: 'md',
         minWidth: LETS_GO_MIN_WIDTH,
@@ -264,7 +265,8 @@ export function showGrannyEntrance(
       createButton(scene, {
         x: LATER_X,
         y: BUTTONS_Y,
-        label: 'Later',
+        label: '',
+        icon: 'cross',
         variant: 'tertiary',
         size: 'sm',
         onClick: () => answer(config.onLater),

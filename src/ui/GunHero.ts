@@ -10,10 +10,11 @@ import type Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../assets/keys';
 import { GUN_DEFS } from '../entities/gun/gun.data';
-import { COLOUR_HEX } from '../utils/colour';
+import { COLOUR, COLOUR_HEX, shade } from '../utils/colour';
 import { EASE } from '../utils/tween';
 import { textStyle } from '../utils/typography';
-import { addPowerPill, powerText, rarityLabel } from './gunRarity';
+import { addPowerPill, powerNumber } from './gunRarity';
+import { drawCoinIcon } from './icons';
 import {
   addHeroButtons,
   addPips,
@@ -64,6 +65,8 @@ const BLAST_STACK_RESERVE = 234;
 const BUTTON_RESERVE = 110;
 const MIN_WORDS_HEIGHT = 30;
 const COINS_PREFIX = 'Coins';
+const COIN_RADIUS = 13;
+const COIN_SPACE = COIN_RADIUS * 2 + 12;
 
 /** Builds the panel (empty until `show` is called). */
 export function createGunHero(scene: Phaser.Scene, config: GunHeroConfig): GunHero {
@@ -115,14 +118,7 @@ export function createGunHero(scene: Phaser.Scene, config: GunHeroConfig): GunHe
     const level = state.owned ? state.level : 1;
     const pillY = top + config.height * PILL_Y[shape];
     container.add(
-      addPowerPill(
-        scene,
-        config.x,
-        pillY,
-        `${rarityLabel(def.rarity)} · ${powerText(def.id, level)}`,
-        def.rarity,
-        true,
-      ),
+      addPowerPill(scene, config.x, pillY, powerNumber(def.id, level), def.rarity, true, true),
     );
 
     if (state.owned) {
@@ -146,7 +142,13 @@ export function createGunHero(scene: Phaser.Scene, config: GunHeroConfig): GunHe
           config.width - WORDS_PADDING,
           Math.max(MIN_WORDS_HEIGHT, buttonsTop - words.y - WORDS_GAP),
         );
-        container.add(words);
+        container.add([
+          addCoin(
+            words.x - words.displayWidth / 2 - COIN_SPACE + COIN_RADIUS,
+            words.y + words.displayHeight / 2,
+          ),
+          words,
+        ]);
       }
     }
     // Interactive children go last so they win input.
@@ -165,6 +167,14 @@ export function createGunHero(scene: Phaser.Scene, config: GunHeroConfig): GunHe
     );
   };
 
+  /** A small gold coin, standing for the word "coins". */
+  const addCoin = (x: number, y: number): Phaser.GameObjects.Graphics => {
+    const coin = scene.add.graphics({ x, y });
+    drawCoinIcon(coin, COIN_RADIUS + 3, COLOUR.ink, COLOUR.ink);
+    drawCoinIcon(coin, COIN_RADIUS, COLOUR.sunnyGold, shade(COLOUR.sunnyGold, 0.72));
+    return coin;
+  };
+
   /**
    * The line of numbers beside the pips ("Coins ×2.3 → ×2.6"); counts from what was shown a moment
    * ago after an upgrade. Returns the x the pips should be centred on so the pair is centred.
@@ -175,20 +185,22 @@ export function createGunHero(scene: Phaser.Scene, config: GunHeroConfig): GunHe
     y: number,
     counting: boolean,
   ): number => {
+    // The coin picture says "coins"; the words are only the numbers.
+    const bare: GunCardRow = { ...row, prefix: '' };
     const text = scene.add
       .text(
         0,
         y,
-        rowText(row, row.from, row.to ?? row.from),
+        rowText(bare, row.from, row.to ?? row.from),
         textStyle('menuBody', COLOUR_HEX.grannyPink, COLOUR_HEX.cloud),
       )
       .setOrigin(0, 0.5);
     const maxWidth = config.width - WORDS_PADDING - PIPS_WIDTH - PIPS_GAP;
     fitWidth(text, maxWidth);
-    const total = PIPS_WIDTH + PIPS_GAP + text.displayWidth;
+    const total = PIPS_WIDTH + PIPS_GAP + COIN_SPACE + text.displayWidth;
     const left = config.x - total / 2;
-    text.setX(left + PIPS_WIDTH + PIPS_GAP);
-    container.add(text);
+    text.setX(left + PIPS_WIDTH + PIPS_GAP + COIN_SPACE);
+    container.add([addCoin(text.x - COIN_SPACE + COIN_RADIUS, y), text]);
     const old = previous.find((r) => r.prefix === row.prefix);
     if (counting && old) {
       tick = scene.tweens.addCounter({
@@ -201,7 +213,7 @@ export function createGunHero(scene: Phaser.Scene, config: GunHeroConfig): GunHe
           const a = old.from + (row.from - old.from) * t;
           const b =
             row.to === undefined ? a : (old.to ?? row.to) + (row.to - (old.to ?? row.to)) * t;
-          text.setText(rowText(row, a, b)).setScale(1);
+          text.setText(rowText(bare, a, b)).setScale(1);
           fitWidth(text, maxWidth);
         },
       });

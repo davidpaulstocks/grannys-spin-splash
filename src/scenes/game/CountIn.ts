@@ -50,7 +50,6 @@ const GO_PULSE = 1;
 
 const TAP_PULSE_SCALE = 1.06;
 const TAP_PULSE_MS = 520;
-const TAP_LABEL = 'PLAY';
 /** A loudspeaker on a round plate above the button: turn the sound on. It swells like a speaker playing. */
 const SOUND_CUE_RISE = 118;
 const SOUND_CUE_RADIUS = 46;
@@ -206,7 +205,8 @@ export class CountIn {
     const button = createButton(scene, {
       x: CENTRE_X,
       y: stageY(),
-      label: TAP_LABEL,
+      label: '',
+      icon: 'play',
       variant: 'primary',
       size: 'lg',
       minWidth: TAP_MIN_WIDTH,

@@ -60,7 +60,7 @@ export function createNewWorldCard(scene: Phaser.Scene, config: NewWorldCardConf
       y: config.y,
       width: NEW_WORLD_CARD_WIDTH,
       height: NEW_WORLD_CARD_HEIGHT,
-      ribbon: 'NEW WORLD!',
+      ribbon: 'NEW',
       ribbonColour: COLOUR.sunnyGold,
     }),
   );
@@ -105,7 +105,8 @@ export function createNewWorldCard(scene: Phaser.Scene, config: NewWorldCardConf
     createButton(scene, {
       x: left + BUTTON_X,
       y: top + BUTTON_Y,
-      label: 'GO THERE',
+      label: '',
+      icon: 'play',
       variant: 'secondary',
       size: 'md',
       minWidth: BUTTON_MIN_WIDTH,

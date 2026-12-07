@@ -10,14 +10,14 @@ import type Phaser from 'phaser';
 import { SPRITE_KEYS } from '../assets/keys';
 import type { GrannyDef } from '../entities/granny/granny.types';
 import { grannyHeroLayout } from '../scenes/grannies/grannyHeroLayout';
-import { isGrannyJoined, joinLine, starsUntilJoin } from '../systems/GrannyJoining';
+import { isGrannyJoined } from '../systems/GrannyJoining';
 import type { SaveData } from '../types/save';
 import { COLOUR_HEX } from '../utils/colour';
 import { textStyle } from '../utils/typography';
 import { addLockBadge, addTickBadge } from './grannyBadges';
 import type { Rect } from './menu/menuFrame';
 import { createPanel } from './Panel';
-import { fitWidth, wrapFit } from './RewardParts';
+import { fitWidth } from './RewardParts';
 
 const BADGE_DIAMETER = 44;
 const BADGE_GAP = 14;
@@ -83,34 +83,19 @@ export function createGrannyHero(scene: Phaser.Scene, rect: Rect): GrannyHero {
         COLOUR_HEX.grannyPink,
       );
       fitWidth(talent, at.textWidth);
-      const line = scene.add
-        .text(at.textX, at.descriptionTop, granny.talent.line, {
-          ...textStyle('menuBody', COLOUR_HEX.softSlate, COLOUR_HEX.softSlate),
-          align: 'center',
-        })
-        .setOrigin(0.5, 0);
-      wrapFit(line, at.textWidth, at.descriptionHeight);
-      content.add([name, talent, line]);
+      content.add([name, talent]);
 
       if (isGrannyJoined(save, granny)) {
         if (save.selectedGrannyId === granny.id) {
-          addStatus(at.statusY, 'Playing now', COLOUR_HEX.ink, (x) =>
+          addStatus(at.statusY, '', COLOUR_HEX.ink, (x) =>
             addTickBadge(scene, content, x, at.statusY, BADGE_DIAMETER),
           );
         }
         return;
       }
-      addStatus(at.statusY, joinLine(granny), COLOUR_HEX.ink, (x) =>
+      addStatus(at.statusY, `${granny.starsToJoin}`, COLOUR_HEX.ink, (x) =>
         addLockBadge(scene, content, x, at.statusY, BADGE_DIAMETER),
       );
-      const sub = text(
-        at.subY,
-        `${starsUntilJoin(save, granny)} more to go`,
-        'menuBody',
-        COLOUR_HEX.softSlate,
-      );
-      fitWidth(sub, at.textWidth);
-      content.add(sub);
     },
   };
 }

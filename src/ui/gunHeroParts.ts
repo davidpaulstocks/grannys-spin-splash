@@ -107,7 +107,8 @@ export function addHeroButtons(
     const tag = createButton(scene, {
       x,
       y: rowY,
-      label: 'MAX LEVEL',
+      label: '',
+      icon: 'tick',
       variant: 'secondary',
       size: 'lg',
       minWidth,
@@ -117,11 +118,11 @@ export function addHeroButtons(
     parent.add(tag);
     return;
   }
-  const verb = owned ? 'UPGRADE' : 'BUY';
   const button = createButton(scene, {
     x: buyX,
     y: buyY,
-    label: `${verb} · ${formatCount(state.price)}`,
+    label: formatCount(state.price),
+    icon: owned ? 'up' : 'coin',
     variant: 'primary',
     size: 'lg',
     minWidth,
@@ -148,7 +149,8 @@ export function addHeroButtons(
     createButton(scene, {
       x: sideBySide ? x + (half + BUTTON_GAP) / 2 : x,
       y: rowY,
-      label: 'SEE IT BLAST',
+      label: '',
+      icon: 'play',
       variant: 'secondary',
       size: 'lg',
       minWidth,

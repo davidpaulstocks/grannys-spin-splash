@@ -25,7 +25,8 @@ export function addSkipButton(
   return createButton(scene, {
     x: GAME_WIDTH - SKIP_FROM_RIGHT,
     y: GAME_HEIGHT - SKIP_FROM_BOTTOM,
-    label: 'SKIP',
+    label: '',
+    icon: 'skip',
     variant: 'secondary',
     size: 'lg',
     minWidth: SKIP_MIN_WIDTH,

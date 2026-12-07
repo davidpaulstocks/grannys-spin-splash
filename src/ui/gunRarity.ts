@@ -15,6 +15,7 @@ import { COLOUR, COLOUR_HEX } from '../utils/colour';
 import { formatCount } from '../utils/formatCount';
 import { pillRadius } from '../utils/math';
 import { textStyle } from '../utils/typography';
+import { drawBoltIcon } from './icons';
 
 /**
  * The three rarities above mythic (the themed blasters of the later worlds) need colours the
@@ -62,6 +63,10 @@ const PILL_OUTLINE_PX = 2;
 const LARGE_PILL_HEIGHT = 44;
 const LARGE_PILL_PADDING = 36;
 const LARGE_PILL_OUTLINE_PX = 4;
+/** The lightning bolt that stands for the word POWER. */
+const BOLT_SIZE = 26;
+const BOLT_GAP = 8;
+const BOLT_OUTLINE = 5;
 
 /** The rarity's palette colour as a Phaser number. */
 export function rarityColour(rarity: GunRarity): number {
@@ -79,6 +84,11 @@ export function rarityLabel(rarity: GunRarity): string {
 }
 
 /** "POWER 550" for gun `id` at `level`; empty for an unknown gun. */
+/** A blaster's power as a bare number, for beside a lightning bolt. */
+export function powerNumber(id: string, level = MIN_GUN_LEVEL): string {
+  return powerText(id, level).replace(/^\D+/, '');
+}
+
 export function powerText(id: string, level = MIN_GUN_LEVEL): string {
   const def = GUN_LADDER_DEFS.find((g) => g.id === id);
   return def ? `POWER ${formatCount(powerRatingAt(def, level))}` : '';
@@ -107,16 +117,26 @@ export function addPowerPill(
   text: string,
   rarity: GunRarity,
   large = false,
+  bolt = false,
 ): Phaser.GameObjects.Container {
   const label = scene.add
     .text(0, 0, text, textStyle(large ? 'bodyL' : 'caption', COLOUR_HEX.ink, COLOUR_HEX.cloud))
     .setOrigin(0.5);
   const height = large ? LARGE_PILL_HEIGHT : PILL_HEIGHT;
-  const width = label.width + (large ? LARGE_PILL_PADDING : PILL_PADDING);
+  const boltSpace = bolt ? BOLT_SIZE + BOLT_GAP : 0;
+  label.setX(boltSpace / 2);
+  const width = label.width + boltSpace + (large ? LARGE_PILL_PADDING : PILL_PADDING);
   const bg = scene.add.graphics();
   bg.fillStyle(COLOUR.cloud, 1);
   bg.fillRoundedRect(-width / 2, -height / 2, width, height, pillRadius(width, height));
   bg.lineStyle(large ? LARGE_PILL_OUTLINE_PX : PILL_OUTLINE_PX, RARITY_COLOUR[rarity], 1);
   bg.strokeRoundedRect(-width / 2, -height / 2, width, height, pillRadius(width, height));
-  return scene.add.container(x, y, [bg, label]);
+  const parts: Phaser.GameObjects.GameObject[] = [bg, label];
+  if (bolt) {
+    const icon = scene.add.graphics({ x: label.x - label.width / 2 - BOLT_GAP - BOLT_SIZE / 2 });
+    drawBoltIcon(icon, BOLT_SIZE + BOLT_OUTLINE, COLOUR.ink);
+    drawBoltIcon(icon, BOLT_SIZE - 2, COLOUR.sunnyGold);
+    parts.push(icon);
+  }
+  return scene.add.container(x, y, parts);
 }

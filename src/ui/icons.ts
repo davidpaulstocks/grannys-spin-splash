@@ -204,3 +204,76 @@ export function drawShopIcon(g: Phaser.GameObjects.Graphics, size: number, colou
   g.arc(0, -half * 0.35, half * 0.42, Math.PI, 0, false);
   g.strokePath();
 }
+
+/** A plain play triangle pointing right, about `size` across: "go", "play", "watch". */
+export function drawTriangleIcon(
+  g: Phaser.GameObjects.Graphics,
+  size: number,
+  colour: number,
+): void {
+  const half = size / 2;
+  g.fillStyle(colour, 1);
+  g.fillTriangle(-half * 0.7, -half, -half * 0.7, half, half, 0);
+}
+
+/** A tick: "yes", "use it", "done". */
+export function drawTickIcon(g: Phaser.GameObjects.Graphics, size: number, colour: number): void {
+  const half = size / 2;
+  g.lineStyle(size * 0.22, colour, 1);
+  g.beginPath();
+  g.moveTo(-half, 0);
+  g.lineTo(-half * 0.25, half * 0.75);
+  g.lineTo(half, -half * 0.7);
+  g.strokePath();
+}
+
+/** A cross: "no", "not now". */
+export function drawCrossIcon(g: Phaser.GameObjects.Graphics, size: number, colour: number): void {
+  const half = size * 0.42;
+  g.lineStyle(size * 0.22, colour, 1);
+  g.lineBetween(-half, -half, half, half);
+  g.lineBetween(-half, half, half, -half);
+}
+
+/** Two triangles and a bar: "skip to the end". */
+export function drawSkipIcon(g: Phaser.GameObjects.Graphics, size: number, colour: number): void {
+  const half = size / 2;
+  g.fillStyle(colour, 1);
+  g.fillTriangle(-half, -half * 0.8, -half, half * 0.8, -half * 0.1, 0);
+  g.fillTriangle(-half * 0.1, -half * 0.8, -half * 0.1, half * 0.8, half * 0.7, 0);
+  g.fillRect(half * 0.7, -half * 0.8, size * 0.14, half * 1.6);
+}
+
+/** An arrow pointing up: "make it better" (an upgrade). */
+export function drawUpIcon(g: Phaser.GameObjects.Graphics, size: number, colour: number): void {
+  const half = size / 2;
+  g.fillStyle(colour, 1);
+  g.fillTriangle(-half, 0, half, 0, 0, -half);
+  g.fillRect(-half * 0.36, 0, half * 0.72, half);
+}
+
+/** A quaver: music, the Jam. */
+export function drawNoteIcon(g: Phaser.GameObjects.Graphics, size: number, colour: number): void {
+  const half = size / 2;
+  g.fillStyle(colour, 1);
+  g.fillEllipse(-half * 0.3, half * 0.6, half * 0.95, half * 0.7);
+  g.fillRect(half * 0.02, -half, size * 0.13, half * 1.6);
+  g.fillTriangle(half * 0.02, -half, half * 0.9, -half * 0.45, half * 0.02, -half * 0.2);
+}
+
+/** A lightning bolt: POWER, without the word. */
+export function drawBoltIcon(g: Phaser.GameObjects.Graphics, size: number, colour: number): void {
+  const half = size / 2;
+  g.fillStyle(colour, 1);
+  g.fillPoints(
+    [
+      { x: half * 0.25, y: -half },
+      { x: -half * 0.65, y: half * 0.15 },
+      { x: -half * 0.05, y: half * 0.15 },
+      { x: -half * 0.3, y: half },
+      { x: half * 0.65, y: -half * 0.2 },
+      { x: half * 0.05, y: -half * 0.2 },
+    ],
+    true,
+  );
+}

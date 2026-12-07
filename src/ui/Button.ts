@@ -23,9 +23,57 @@ import { COLOUR, COLOUR_HEX, shade } from '../utils/colour';
 import { pillRadius } from '../utils/math';
 import { DURATION, EASE } from '../utils/tween';
 import { textStyle, type TYPE_SCALE } from '../utils/typography';
-import { drawClapperIcon } from './icons';
+import {
+  drawClapperIcon,
+  drawCoinIcon,
+  drawCrossIcon,
+  drawHomeIcon,
+  drawNoteIcon,
+  drawRetryIcon,
+  drawSkipIcon,
+  drawTickIcon,
+  drawTriangleIcon,
+  drawUpIcon,
+} from './icons';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'reward' | 'tertiary';
+/**
+ * A picture on a button, before its words or in place of them. Many players do not read English,
+ * so a button says what it does with a picture wherever one will do (the owner, 2026-12-07).
+ */
+export type ButtonIcon =
+  | 'play'
+  | 'retry'
+  | 'home'
+  | 'tick'
+  | 'cross'
+  | 'skip'
+  | 'coin'
+  | 'up'
+  | 'note'
+  | 'clapper';
+
+type IconPainter = (g: Phaser.GameObjects.Graphics, radius: number, colour: number) => void;
+
+const ICON_PAINTERS: Readonly<Record<ButtonIcon, IconPainter>> = {
+  play: (g, r, c) => drawTriangleIcon(g, r * 2, c),
+  retry: (g, r, c) => drawRetryIcon(g, r * 2, c),
+  home: (g, r, c) => drawHomeIcon(g, r * 2, c),
+  tick: (g, r, c) => drawTickIcon(g, r * 2, c),
+  cross: (g, r, c) => drawCrossIcon(g, r * 2, c),
+  skip: (g, r, c) => drawSkipIcon(g, r * 2, c),
+  coin: (g, r, c) => {
+    drawCoinIcon(g, r, c, c);
+    drawCoinIcon(g, r - COIN_RIM_PX, COLOUR.sunnyGold, shade(COLOUR.sunnyGold, 0.72));
+  },
+  up: (g, r, c) => drawUpIcon(g, r * 2, c),
+  note: (g, r, c) => drawNoteIcon(g, r * 2, c),
+  clapper: drawClapperIcon,
+};
+const COIN_RIM_PX = 3;
+/** An icon with no words beside it is drawn this much bigger. */
+const ICON_ALONE_GROW = 1.3;
+
 export type ButtonSize = 'xl' | 'lg' | 'md' | 'sm';
 
 export interface ButtonConfig {
@@ -54,6 +102,8 @@ export interface ButtonConfig {
   };
   /** Draws the clapperboard before the label: required on every rewarded-ad button (Poki's quality rules). */
   readonly showClapperIcon?: boolean;
+  /** A picture before the words, or alone when `label` is ''. */
+  readonly icon?: ButtonIcon;
 }
 
 interface SizeSpec {
@@ -110,9 +160,17 @@ export function createButton(
   if (config.variant === 'tertiary') return createTextButton(scene, config, size);
   const variant = VARIANTS[config.variant ?? 'primary'];
 
-  const iconSpace = config.showClapperIcon ? size.iconRadius * 2 + ICON_GAP : 0;
+  const iconName = config.icon ?? (config.showClapperIcon ? 'clapper' : undefined);
+  const hasWords = config.label !== '';
+  const iconRadius = size.iconRadius * (hasWords ? 1 : ICON_ALONE_GROW);
+  const iconSpace = iconName ? iconRadius * 2 + (hasWords ? ICON_GAP : 0) : 0;
   const label = scene.add
-    .text(iconSpace / 2, 0, config.label, textStyle(size.type, variant.text, variant.text))
+    .text(
+      hasWords ? iconSpace / 2 : 0,
+      0,
+      config.label,
+      textStyle(size.type, variant.text, variant.text),
+    )
     .setOrigin(0.5);
   const width = Math.max(config.minWidth ?? 0, label.width + iconSpace + size.paddingX * 2);
   const { height, lip } = size;
@@ -146,12 +204,12 @@ export function createButton(
   faceGfx.strokeRoundedRect(left, top, width, height, radius);
 
   const faceParts: Phaser.GameObjects.GameObject[] = [faceGfx, label];
-  if (config.showClapperIcon) {
+  if (iconName) {
     const icon = scene.add.graphics({
-      x: label.x - label.width / 2 - ICON_GAP - size.iconRadius,
+      x: hasWords ? label.x - label.width / 2 - ICON_GAP - iconRadius : 0,
       y: 0,
     });
-    drawClapperIcon(icon, size.iconRadius, COLOUR.ink);
+    ICON_PAINTERS[iconName](icon, iconRadius, COLOUR.ink);
     faceParts.push(icon);
   }
   const face = scene.add.container(0, 0, faceParts);

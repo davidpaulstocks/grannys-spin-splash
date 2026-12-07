@@ -91,7 +91,7 @@ export function createChoiceCard(scene: Phaser.Scene, config: ChoiceCardConfig):
     y: 0,
     width: CARD_WIDTH,
     height: CARD_HEIGHT,
-    ribbon: config.title,
+    ...(config.title ? { ribbon: config.title } : {}),
   });
   // With a progress bar along the bottom, the words sit a little higher to make room for it.
   const lift = config.progress ? PROGRESS_LIFT : 0;

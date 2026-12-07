@@ -15,7 +15,7 @@ import { formatCount } from '../utils/formatCount';
 import { pillRadius } from '../utils/math';
 import { textStyle } from '../utils/typography';
 import { rarityColour } from './gunRarity';
-import { drawCoinIcon, drawLockIcon } from './icons';
+import { drawBoltIcon, drawCoinIcon, drawLockIcon } from './icons';
 import { fitWidth } from './RewardParts';
 
 export interface GunTileItem {
@@ -106,7 +106,10 @@ function addTickBadge(
   parts.push(badge);
 }
 
-/** The line under the picture: POWER when owned, else a coin and the price. */
+/** The bolt's Ink outline is this much bigger than its gold. */
+const BOLT_GROW = 5;
+
+/** The line under the picture: a bolt and the power when owned, else a coin and the price. */
 function addInfoLine(
   scene: Phaser.Scene,
   parts: Phaser.GameObjects.GameObject[],
@@ -116,24 +119,23 @@ function addInfoLine(
 ): void {
   const y = height * LINE_Y_FRACTION;
   const maxWidth = width - LINE_PADDING * 2;
-  if (item.owned) {
-    const text = scene.add
-      .text(0, y, item.power, textStyle('buttonM', COLOUR_HEX.ink, COLOUR_HEX.cloud))
-      .setOrigin(0.5);
-    fitWidth(text, maxWidth);
-    parts.push(text);
-    return;
-  }
+  // A picture, then a number: a lightning bolt and its power when owned, a coin and its price when not.
+  const words = item.owned ? item.power : formatCount(item.price);
   const price = scene.add
-    .text(0, y, formatCount(item.price), textStyle('buttonM', COLOUR_HEX.ink, COLOUR_HEX.cloud))
+    .text(0, y, words, textStyle('buttonM', COLOUR_HEX.ink, COLOUR_HEX.cloud))
     .setOrigin(0, 0.5);
   const coinWidth = (COIN_RADIUS + COIN_OUTLINE_PX) * 2;
   const total = coinWidth + COIN_GAP + price.width;
   const scale = Math.min(1, maxWidth / total);
   const left = -(total * scale) / 2;
   const coin = scene.add.graphics({ x: left + (coinWidth / 2) * scale, y });
-  drawCoinIcon(coin, COIN_RADIUS + COIN_OUTLINE_PX, COLOUR.ink, COLOUR.ink);
-  drawCoinIcon(coin, COIN_RADIUS, COLOUR.sunnyGold, shade(COLOUR.sunnyGold, 0.72));
+  if (item.owned) {
+    drawBoltIcon(coin, coinWidth + BOLT_GROW, COLOUR.ink);
+    drawBoltIcon(coin, coinWidth - COIN_OUTLINE_PX, COLOUR.sunnyGold);
+  } else {
+    drawCoinIcon(coin, COIN_RADIUS + COIN_OUTLINE_PX, COLOUR.ink, COLOUR.ink);
+    drawCoinIcon(coin, COIN_RADIUS, COLOUR.sunnyGold, shade(COLOUR.sunnyGold, 0.72));
+  }
   coin.setScale(scale);
   price.setScale(scale).setX(left + (coinWidth + COIN_GAP) * scale);
   parts.push(coin, price);

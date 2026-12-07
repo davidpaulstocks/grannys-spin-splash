@@ -175,7 +175,8 @@ export function buildOwnedButtons(
     createButton(ctx.scene, {
       x: USE_X,
       y,
-      label: 'USE IT',
+      label: '',
+      icon: 'tick',
       variant: 'primary',
       size: 'md',
       minWidth: USE_MIN_WIDTH,
@@ -184,7 +185,8 @@ export function buildOwnedButtons(
     createButton(ctx.scene, {
       x: LATER_X,
       y,
-      label: 'Later',
+      label: '',
+      icon: 'cross',
       variant: 'secondary',
       size: 'sm',
       onClick: onLater,
@@ -209,7 +211,8 @@ export function buildPreviewButtons(
       createButton(ctx.scene, {
         x: CENTRE_X - TRY_PAIR_OFFSET,
         y,
-        label: 'OK',
+        label: '',
+        icon: 'tick',
         variant: 'primary',
         size: 'md',
         minWidth: TRY_PAIR_WIDTH,
@@ -218,7 +221,7 @@ export function buildPreviewButtons(
       createButton(ctx.scene, {
         x: CENTRE_X + TRY_PAIR_OFFSET,
         y,
-        label: 'TRY IT',
+        label: '',
         variant: 'reward',
         size: 'md',
         minWidth: TRY_PAIR_WIDTH,
@@ -232,7 +235,8 @@ export function buildPreviewButtons(
       createButton(ctx.scene, {
         x: CENTRE_X,
         y,
-        label: 'OK',
+        label: '',
+        icon: 'tick',
         variant: 'primary',
         size: 'md',
         minWidth: USE_MIN_WIDTH,
@@ -244,7 +248,8 @@ export function buildPreviewButtons(
     createButton(ctx.scene, {
       x: USE_X,
       y,
-      label: `BUY · ${formatCount(price)}`,
+      label: formatCount(price),
+      icon: 'coin',
       variant: 'primary',
       size: 'md',
       minWidth: USE_MIN_WIDTH,
@@ -253,7 +258,8 @@ export function buildPreviewButtons(
     createButton(ctx.scene, {
       x: LATER_X,
       y,
-      label: 'Later',
+      label: '',
+      icon: 'cross',
       variant: 'secondary',
       size: 'sm',
       onClick: onClose,

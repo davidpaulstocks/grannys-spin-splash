@@ -35,7 +35,7 @@ function input(over: Partial<MainPlanInput>): MainPlanInput {
 describe('the results main button', () => {
   it('is TRY AGAIN, here, after a miss', () => {
     const plan = planMain(input({ passed: false, onward: null }));
-    expect(plan).toMatchObject({ label: 'TRY AGAIN', target: garden(2), line: null });
+    expect(plan).toMatchObject({ label: '', icon: 'retry', target: garden(2), line: null });
     expect(plan.showRetry).toBe(false);
   });
 
@@ -48,13 +48,18 @@ describe('the results main button', () => {
         advice: inGarden(4, 0),
       }),
     );
-    expect(plan).toMatchObject({ label: 'GIG 5', target: garden(4), showRetry: true });
+    expect(plan).toMatchObject({ label: '5', icon: 'play', target: garden(4), showRetry: true });
     expect(plan.line).toContain('gig 5');
   });
 
   it('is NEXT GIG when the next gig up the ladder is unplayed', () => {
     const plan = planMain(input({}));
-    expect(plan).toMatchObject({ label: 'NEXT GIG', target: garden(3), line: 'The Cello joins!' });
+    expect(plan).toMatchObject({
+      label: '',
+      icon: 'play',
+      target: garden(3),
+      line: 'The Cello joins!',
+    });
     expect(plan.showRetry).toBe(true);
   });
 
@@ -68,7 +73,8 @@ describe('the results main button', () => {
       }),
     );
     expect(plan).toMatchObject({
-      label: 'GIG 4',
+      label: '4',
+      icon: 'play',
       target: garden(3),
       line: '2 stars still to win in gig 4',
     });
@@ -85,7 +91,8 @@ describe('the results main button', () => {
       }),
     );
     expect(plan).toMatchObject({
-      label: 'TRY AGAIN',
+      label: '',
+      icon: 'retry',
       target: garden(1),
       line: '1 star still to win in gig 2',
     });
@@ -103,14 +110,19 @@ describe('the results main button', () => {
         joins: 'Next stop: Workshop!',
       }),
     );
-    expect(plan).toMatchObject({ label: 'NEXT GIG', target: next, line: 'Next stop: Workshop!' });
+    expect(plan).toMatchObject({
+      label: '',
+      icon: 'play',
+      target: next,
+      line: 'Next stop: Workshop!',
+    });
   });
 
   it('is PLAY AGAIN only when there is not a star left to win anywhere', () => {
     const plan = planMain(
       input({ here: garden(7), onward: null, stars: Array(8).fill(3), advice: null }),
     );
-    expect(plan).toMatchObject({ label: 'PLAY AGAIN', target: garden(7), line: null });
+    expect(plan).toMatchObject({ label: '', icon: 'retry', target: garden(7), line: null });
   });
 
   it('sends a finished world to the stars left in another, saying what they open', () => {
@@ -123,7 +135,8 @@ describe('the results main button', () => {
     };
     const plan = planMain(input({ here: workshop, onward: null, stars: Array(8).fill(3), advice }));
     expect(plan).toMatchObject({
-      label: 'GARDEN · GIG 3',
+      label: '3',
+      icon: 'play',
       target: garden(2),
       line: '7 more stars open the Pirate Ship. 2 to win here.',
       showRetry: true,
@@ -134,12 +147,12 @@ describe('the results main button', () => {
     const advice: TourAdvice = { stop: garden(5), venueName: 'Garden', best: 2, locked: null };
     const here = { venueId: 'kitchen', gig: 3 };
     const after = planMain(input({ here, onward: null, stars: Array(8).fill(3), advice }));
-    expect(after.label).toBe('GARDEN · GIG 6');
+    expect(after.label).toBe('6');
     expect(after.line).toBe('1 star still to win in the Garden');
     const missed = planMain(
       input({ passed: false, here, onward: null, stars: Array(8).fill(3), advice }),
     );
-    expect(missed.label).toBe('GARDEN · GIG 6');
+    expect(missed.label).toBe('6');
   });
 });
 

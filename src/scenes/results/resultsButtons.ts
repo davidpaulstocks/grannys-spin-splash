@@ -15,6 +15,7 @@ import type Phaser from 'phaser';
 import type { TourStop } from '../../systems/Progress';
 import type { NextReward } from '../../systems/Rewards';
 import { createButton } from '../../ui/Button';
+import { formatCount } from '../../utils/formatCount';
 import { drawHomeIcon, drawRetryIcon } from '../../ui/icons';
 import { createIconButton } from '../../ui/IconButton';
 import {
@@ -58,7 +59,8 @@ export function buildResultsButtons(scene: Phaser.Scene, config: ResultsButtonsC
           createButton(scene, {
             x: GET_IT_X,
             y: ACTIONS_Y,
-            label: 'GET IT!',
+            label: formatCount(reward.cost),
+            icon: 'coin',
             variant: 'primary',
             size: 'lg',
             minWidth: GET_IT_MIN_WIDTH,
@@ -68,6 +70,7 @@ export function buildResultsButtons(scene: Phaser.Scene, config: ResultsButtonsC
             x: ONWARD_X,
             y: ACTIONS_Y,
             label: plan.label,
+            icon: plan.icon,
             variant: 'secondary',
             size: 'md',
             onClick: () => config.onPlay(plan.target),
@@ -81,6 +84,7 @@ export function buildResultsButtons(scene: Phaser.Scene, config: ResultsButtonsC
               x: GET_IT_X,
               y: ACTIONS_Y,
               label: plan.label,
+              icon: plan.icon,
               variant: 'primary',
               size: 'lg',
               minWidth: GET_IT_MIN_WIDTH,
@@ -89,7 +93,7 @@ export function buildResultsButtons(scene: Phaser.Scene, config: ResultsButtonsC
             createButton(scene, {
               x: ONWARD_X,
               y: ACTIONS_Y,
-              label: 'TRY IT',
+              label: '',
               variant: 'reward',
               size: 'md',
               showClapperIcon: true,
@@ -101,6 +105,7 @@ export function buildResultsButtons(scene: Phaser.Scene, config: ResultsButtonsC
               x: CENTRE_X,
               y: ACTIONS_Y,
               label: plan.label,
+              icon: plan.icon,
               variant: 'primary',
               size: 'lg',
               minWidth: MAIN_MIN_WIDTH,

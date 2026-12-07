@@ -19,7 +19,7 @@ import { textStyle } from '../utils/typography';
 import { view } from '../utils/view';
 import { createGunHero, type GunHero } from '../ui/GunHero';
 import { drawGunTile, type GunTileItem } from '../ui/GunTile';
-import { powerText } from '../ui/gunRarity';
+import { powerNumber } from '../ui/gunRarity';
 import { createIconButton } from '../ui/IconButton';
 import { drawBackIcon } from '../ui/icons';
 import { BACK_DIAMETER, pickerFrame } from '../ui/menu/menuFrame';
@@ -150,7 +150,7 @@ export class ShopScene extends Phaser.Scene {
         price: g.cost,
         isNext: g.id === next?.id,
         rarity: g.rarity,
-        power: powerText(g.id, level),
+        power: powerNumber(g.id, level),
         locked: !owned && g.cost > this._unlocks.getVault(),
       };
     });

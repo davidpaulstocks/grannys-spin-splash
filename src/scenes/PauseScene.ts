@@ -59,13 +59,13 @@ export class PauseScene extends Phaser.Scene {
       y: CENTRE_Y,
       width: PANEL_WIDTH,
       height: PANEL_HEIGHT,
-      ribbon: 'PAUSED',
     });
 
     createButton(this, {
       x: CENTRE_X,
       y: RESUME_Y,
-      label: 'RESUME',
+      label: '',
+      icon: 'play',
       variant: 'primary',
       size: 'lg',
       minWidth: BUTTON_MIN_WIDTH,
@@ -75,7 +75,8 @@ export class PauseScene extends Phaser.Scene {
     createButton(this, {
       x: CENTRE_X,
       y: QUIT_Y,
-      label: 'QUIT',
+      label: '',
+      icon: 'home',
       variant: 'secondary',
       size: 'md',
       minWidth: BUTTON_MIN_WIDTH,
