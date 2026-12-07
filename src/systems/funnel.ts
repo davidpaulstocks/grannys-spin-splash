@@ -47,3 +47,8 @@ export function blasterBought(bought: number): void {
 export function blasterTried(): void {
   poki.measure('blaster', 'trial', 'watched');
 }
+
+/** The bubble carrying the next blaster was set off in a gig, and whether the player caught it. */
+export function blasterTaste(caught: boolean): void {
+  poki.measure('blaster', 'taste', caught ? 'caught' : 'missed');
+}

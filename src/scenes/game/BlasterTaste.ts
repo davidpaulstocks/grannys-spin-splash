@@ -18,6 +18,7 @@ import { audioOrchestra } from '../../audio/AudioOrchestra';
 import { SPRITE_KEYS } from '../../assets/keys';
 import { fetchGunArt } from '../../entities/gun/gunArtLoader';
 import type { GunDef } from '../../entities/gun/gun.types';
+import { blasterTaste } from '../../systems/funnel';
 import { spawnFloatingText } from '../../ui/FloatingText';
 import { addRewardPicture } from '../../ui/RewardParts';
 import { addBaked, BAKED_SCALE, bakeGraphics } from '../../utils/bake';
@@ -104,6 +105,7 @@ export class BlasterTaste {
         this._bubble.destroy();
         this._bubble = null;
         this._stage = 'done';
+        blasterTaste(false);
         return;
       }
       this._bubble.setPosition(at.x, at.y);
@@ -195,6 +197,7 @@ export class BlasterTaste {
     scene.cameras.main.shake(SHAKE.ms, SHAKE.amount);
     this._stage = 'held';
     this._heldUntil = time + TASTE_HOLD_MS;
+    blasterTaste(true);
     this._d.hold(gun);
     const granny = this._d.granny();
     const badge = this._makeBubble(gun, granny.x, granny.y - BADGE.above).setScale(BADGE.from);
