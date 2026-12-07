@@ -48,7 +48,9 @@ export interface GigDef {
 
 /** Spinners on the wall for each gig, by venue. The last is always the venue's full grid. */
 const BAND_LADDER: Readonly<Record<string, readonly number[]>> = {
-  garden: [3, 4, 5, 6, 8, 9, 10, 12],
+  // The first two gigs were a trio and a quartet until 2026-12-07: three discs on a big fence looked
+  // empty, and with tap-to-blast there is more to do with one more to tap.
+  garden: [4, 5, 6, 7, 8, 9, 10, 12],
   workshop: [4, 5, 6, 8, 9, 10, 12, 15],
   kitchen: [4, 6, 8, 9, 10, 12, 14, 16],
   funfair: [4, 6, 8, 9, 10, 12, 14, 16],

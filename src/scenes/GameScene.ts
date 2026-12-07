@@ -55,6 +55,7 @@ import { CountIn } from './game/CountIn';
 import { CountdownUrgency } from './game/CountdownUrgency';
 import { bindPauseHandlers } from './game/pauseHandlers';
 import { FireControl } from './game/FireControl';
+import { TapBlast } from './game/TapBlast';
 import { FirstRunGuide } from './game/FirstRunGuide';
 import { FrenzyController } from './game/FrenzyController';
 import { LevelUpFlair } from './game/LevelUpFlair';
@@ -90,6 +91,7 @@ export class GameScene extends Phaser.Scene {
   private _gig!: GigDef;
   private _jet!: WaterJet;
   private _started = false;
+  private _tapBlast: TapBlast | null = null;
   /** Whether a real click led here (see GameSceneData.playerClicked). */
   private _playerClicked = false;
   private _roundOver = false;
@@ -226,6 +228,7 @@ export class GameScene extends Phaser.Scene {
 
     this._input.on('first-input', () => this._countIn.tap());
     this._input.on('pause', () => this._pauseGame());
+    this._input.on('blast', () => this._tapBlast?.blast());
     this._frenzyMeter.on('full', () => this._frenzy.start());
     // At 80% of the band at full the orchestra leans in toward the Frenzy drop.
     this._frenzyMeter.on('miniHigh', () => audioOrchestra.onFrenzyNear());
@@ -343,6 +346,14 @@ export class GameScene extends Phaser.Scene {
 
   /** Creates the GameScene-owned visual overlays that aren't part of HUDScene: the aim crosshair and the pause button. */
   private _createOverlays(): void {
+    this._tapBlast = new TapBlast({
+      scene: this,
+      input: this._input,
+      spinners: () => this._activeSpinners(),
+      seatOf: (spinner) => this._spinners.indexOf(spinner),
+      gun: () => this._gun,
+      live: () => this._started && !this._roundOver,
+    });
     this._fire = new FireControl({
       scene: this,
       input: this._input,

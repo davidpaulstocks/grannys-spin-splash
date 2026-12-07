@@ -116,6 +116,8 @@ export class InputManager extends EventEmitter {
       this._hasAimed = true;
       this._pointerX = pointer.worldX;
       this._pointerY = pointer.worldY;
+      // Every press is a blast at the aim (scenes/game/TapBlast.ts); read the point with getPointer().
+      this.emit('blast');
     });
     scene.input.on('pointerup', (pointer: Phaser.Input.Pointer) => {
       // The scene-wide listener, not the button's own zone handler, clears a
