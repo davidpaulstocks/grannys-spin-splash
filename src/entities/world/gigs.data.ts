@@ -93,6 +93,14 @@ const DECAY_GAIN_PER_VENUE = 0;
  * for five seconds and a twelve-piece for twelve. Affordable now because
  * aiming is quicker: the water always finds an instrument and flies faster.
  */
+/**
+ * The very first gig of the game (the Garden's first), 2026-12-07 after Poki's second playtest:
+ * three players in eleven left before it ended, and about half never saw a Splash Frenzy in it.
+ * It is 15 seconds, not 20, so the first stars and the first new blaster arrive sooner, and its
+ * three instruments hold full speed for 3 seconds and wind down at half the rate, so pointing at
+ * each of them once is enough to set off a Frenzy.
+ */
+const OPENING_GIG = { seconds: 15, holdMs: 3000, decay: 0.5 } as const;
 const HOLD_MS = 1200;
 const DECAY_RATE = 1.6;
 /** Bigger bands get a little longer: there is further to travel before coming back round. */
@@ -113,20 +121,24 @@ export function gigFor(world: WorldDef, index: number): GigDef {
   const isFinal = gig === GIGS_PER_VENUE - 1;
   const feature = isFinal && world.featureSpinner !== undefined;
   const grid = ladderFor(world.id)[gig] ?? world.grid.cols * world.grid.rows;
+  const opening = venueTier === 0 && gig === 0;
 
   return {
     venueId: world.id,
     index: gig,
     band: grid + (feature ? 1 : 0),
-    seconds: SECONDS_BY_GIG[gig] ?? world.time,
+    seconds: opening ? OPENING_GIG.seconds : (SECONDS_BY_GIG[gig] ?? world.time),
     decayScale:
       DECAY_RATE *
       Math.min(1, Math.pow(FULL_DECAY_BAND / grid, DECAY_FALLOFF)) *
-      (1 + DECAY_GAIN_PER_VENUE * venueTier),
-    holdMs: Math.min(
-      HOLD_MS_MAX,
-      HOLD_MS + HOLD_MS_PER_EXTRA_MUSICIAN * Math.max(0, grid - FULL_DECAY_BAND),
-    ),
+      (1 + DECAY_GAIN_PER_VENUE * venueTier) *
+      (opening ? OPENING_GIG.decay : 1),
+    holdMs: opening
+      ? OPENING_GIG.holdMs
+      : Math.min(
+          HOLD_MS_MAX,
+          HOLD_MS + HOLD_MS_PER_EXTRA_MUSICIAN * Math.max(0, grid - FULL_DECAY_BAND),
+        ),
     moving: world.movingTargets ? Math.min(MAX_MOVING, Math.floor(gig / 2)) : 0,
     roll: world.deckRolls === true && gig >= DECK_ROLL_FROM_GIG,
     feature,

@@ -260,6 +260,12 @@ export const VISIT_SCHEDULE = {
   firstGigIndex: 0,
   /** In a venue's gigs up to this index the first visitor is always a treat: a nice surprise before a nuisance. */
   treatFirstUntilGigIndex: 0,
+  /**
+   * In the first world's gigs up to this index ONLY treats come (2026-12-07, Poki's second
+   * playtest: a blocker over the second gig's instruments stalled the coins and the players left).
+   */
+  treatsOnlyVenue: 'garden',
+  treatsOnlyUntilGigIndex: 2,
   /** From this gig index two visitors may be on screen at once. */
   twoLiveFromGigIndex: 5,
   firstDelayMs: { min: 5000, max: 8000 },

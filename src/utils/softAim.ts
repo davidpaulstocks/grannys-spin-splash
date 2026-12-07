@@ -129,3 +129,15 @@ export function clampToBox(
     y: Math.min(box.bottom, Math.max(box.top, point.y)),
   };
 }
+
+/**
+ * The point kept from going below `box` (2026-12-07: a first-time mouse player parked the
+ * crosshair on the grass under the wall for a whole gig and the water hit nothing). Up and
+ * sideways stay free.
+ */
+export function keepOffGround(
+  point: { readonly x: number; readonly y: number },
+  box: AimBox | null,
+): { x: number; y: number } {
+  return { x: point.x, y: box ? Math.min(box.bottom, point.y) : point.y };
+}

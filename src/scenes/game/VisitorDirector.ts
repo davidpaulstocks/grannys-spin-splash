@@ -39,7 +39,7 @@ import { createVisitor, type PlacedSpec } from '../../entities/visitor/createVis
 import { stealPerTick } from '../../entities/visitor/theft';
 import { ThiefVisitor } from '../../entities/visitor/ThiefVisitor';
 import { fetchVisitorArt } from '../../entities/visitor/visitorArtLoader';
-import { castFor, VisitorSchedule, type RandomFn } from '../../entities/visitor/visitorSchedule';
+import { scheduleFor, type RandomFn } from '../../entities/visitor/visitorSchedule';
 import { spawnImpact } from '../../entities/waterParticle/projectiles/impacts';
 import { spawnSparks } from '../../entities/waterParticle/splashVFX';
 import type { WaterParticle } from '../../entities/waterParticle/WaterParticle';
@@ -80,14 +80,14 @@ export interface VisitorDirectorDeps {
 }
 
 export class VisitorDirector {
-  private readonly _schedule: VisitorSchedule;
+  private readonly _schedule: ReturnType<typeof scheduleFor>;
   private readonly _random: RandomFn;
   private _live: Visitor[] = [];
   private _lastDeflectAt = -Infinity;
 
   constructor(private readonly _d: VisitorDirectorDeps) {
     this._random = _d.random ?? Math.random;
-    this._schedule = new VisitorSchedule(castFor(_d.world.id), _d.gig.index, this._random);
+    this._schedule = scheduleFor(_d.world.id, _d.gig.index, this._random);
     fetchVisitorArt(_d.scene, _d.world.id);
   }
 

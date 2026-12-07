@@ -21,6 +21,18 @@ export function castFor(venueId: string): readonly VisitorId[] {
   return VENUE_CAST[venueId] ?? VENUE_CAST[DEFAULT_CAST_VENUE] ?? [];
 }
 
+/** The cast for one gig: the venue's, cut down to its treats in the first world's opening gigs. */
+export function castForGig(venueId: string, gigIndex: number): readonly VisitorId[] {
+  const cast = castFor(venueId);
+  if (
+    venueId !== VISIT_SCHEDULE.treatsOnlyVenue ||
+    gigIndex > VISIT_SCHEDULE.treatsOnlyUntilGigIndex
+  )
+    return cast;
+  const treats = cast.filter((id) => VISITOR_DEFS[id].kind === 'treat');
+  return treats.length > 0 ? treats : cast;
+}
+
 /** True if a gig at `gigIndex` has visitors at all. */
 export function hasVisitors(gigIndex: number): boolean {
   return gigIndex >= VISIT_SCHEDULE.firstGigIndex;
@@ -110,4 +122,13 @@ export class VisitorSchedule {
     this._nextAtMs = this._elapsedMs + VISIT_SCHEDULE.retryMs;
     this._last = null;
   }
+}
+
+/** The timetable for one gig of a venue, with that gig's cast. */
+export function scheduleFor(
+  venueId: string,
+  gigIndex: number,
+  random: RandomFn = Math.random,
+): VisitorSchedule {
+  return new VisitorSchedule(castForGig(venueId, gigIndex), gigIndex, random);
 }

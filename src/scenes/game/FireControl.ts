@@ -17,8 +17,8 @@ import {
   AIM_CAPTURE_SCALE,
   AIM_MAGNET_MARGIN,
   AIM_PICKUP_MARGIN,
-  AIM_TOUCH_CAPTURE_EXTRA,
-  AIM_TOUCH_CAPTURE_SCALE,
+  AIM_TOUCH_CAPTURE_EXTRA as TOUCH_EXTRA,
+  AIM_TOUCH_CAPTURE_SCALE as TOUCH_SCALE,
   AIM_PICKUP_RADIUS,
   AIM_REACH_GAIN,
   AIM_REACH_PIVOT,
@@ -40,7 +40,13 @@ import { COLOUR, COLOUR_HEX } from '../../utils/colour';
 import type { AimResult } from '../../types/input';
 import { clamp, distance, resolveMagneticAim } from '../../utils/math';
 import { pickAimLock } from '../../utils/shotLock';
-import { aimBox, clampToBox, resolveFreeAim, resolveSoftAim } from '../../utils/softAim';
+import {
+  aimBox,
+  clampToBox,
+  keepOffGround,
+  resolveFreeAim,
+  resolveSoftAim,
+} from '../../utils/softAim';
 import { FreeAimMarker } from './FreeAimMarker';
 import type { PowerUpEffects } from './PowerUpEffects';
 import { aimPivot } from './gigLayout';
@@ -226,19 +232,15 @@ export class FireControl {
         y: s.y,
         r: s.def.r * s.scaleX,
       }));
-      // A mouse aims freely (its crosshair shows where). A finger hides what it points at, and Poki's
-      // first phone players sprayed past the instruments, so a finger keeps the help: held inside
-      // the band and snapped to an instrument it is near.
+      // A mouse aims freely (its crosshair shows where), only never at the ground under the band.
+      // A finger hides what it points at (Poki's first phone players sprayed past the instruments),
+      // so it keeps the help: held inside the band and snapped to an instrument it is near.
+      const box = aimBox(targets, AIM_BOX_GROW);
+      const kept = touch ? clampToBox(point, box) : keepOffGround(point, box);
+      this._hand = kept;
       aim = touch
-        ? resolveSoftAim(
-            clampToBox(point, aimBox(targets, AIM_BOX_GROW)),
-            targets,
-            this._targetId,
-            AIM_TOUCH_CAPTURE_SCALE,
-            AIM_TOUCH_CAPTURE_EXTRA,
-            AIM_MAGNET_MARGIN,
-          )
-        : resolveFreeAim(point, targets, AIM_CAPTURE_SCALE, AIM_CAPTURE_EXTRA, AIM_BODY_EDGE);
+        ? resolveSoftAim(kept, targets, this._targetId, TOUCH_SCALE, TOUCH_EXTRA, AIM_MAGNET_MARGIN)
+        : resolveFreeAim(kept, targets, AIM_CAPTURE_SCALE, AIM_CAPTURE_EXTRA, AIM_BODY_EDGE);
     }
     this._showRing(aim.target ? (spinners.find((s) => s.id === aim.target?.id) ?? null) : null);
     this._free = !aim.snapped;

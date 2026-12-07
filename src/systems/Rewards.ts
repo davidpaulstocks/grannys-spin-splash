@@ -110,6 +110,25 @@ export function shopHasNews(save: SaveData): boolean {
   return GUN_DEFS.some((g) => !save.unlockedGuns.includes(g.id) && save.vault >= g.cost);
 }
 
+/** A blaster the results screen hands over by itself: which one, and whether it has to be bought first. */
+export interface HandoverPick {
+  readonly id: string;
+  readonly buy: boolean;
+}
+
+/**
+ * The blaster to hand over now, or null. The next one on the ladder when the coins are there
+ * (it is bought); otherwise, while Granny still holds the starter, the best one already owned
+ * (the free second starter, which no first-time player ever went looking for).
+ */
+export function blasterToHandOver(save: SaveData): HandoverPick | null {
+  const next = nextReward(save);
+  if (next && next.kind === 'gun' && next.canAfford) return { id: next.id, buy: true };
+  if (save.selectedGunId !== GUN_DEFS[0]?.id) return null;
+  const best = [...GUN_DEFS].reverse().find((g) => save.unlockedGuns.includes(g.id));
+  return best && best.id !== save.selectedGunId ? { id: best.id, buy: false } : null;
+}
+
 /** The new blaster the player can buy right now (the next one on the ladder, when the coins are there), or null. */
 export function affordableBlaster(save: SaveData): NextReward | null {
   const next = nextReward(save);

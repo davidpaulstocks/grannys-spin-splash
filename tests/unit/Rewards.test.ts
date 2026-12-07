@@ -10,6 +10,7 @@ import {
   nextReward,
   nextVenue,
   shopHasNews,
+  blasterToHandOver,
 } from '../../src/systems/Rewards';
 import { SaveManager } from '../../src/systems/SaveManager';
 import type { SaveData } from '../../src/types/save';
@@ -192,5 +193,22 @@ describe('venue just opened', () => {
     expect(venueJustOpened(save, WORLD_DEFS, 0)).toBeNull();
     const already = { ...fresh(), gigStars: { garden: [venue.starsToOpen + 5] } };
     expect(venueJustOpened(already, WORLD_DEFS, 1)).toBeNull();
+  });
+});
+
+describe('the blaster the results screen hands over', () => {
+  it('is the free second starter while Granny still holds the first and nothing can be bought', () => {
+    expect(blasterToHandOver({ ...fresh(), vault: 100 })).toEqual({ id: 'hose', buy: false });
+  });
+
+  it('is the next blaster on the ladder, bought, once the coins are there', () => {
+    expect(blasterToHandOver({ ...fresh(), vault: 600 })).toEqual({
+      id: 'shark_soaker',
+      buy: true,
+    });
+  });
+
+  it('is nothing once Granny holds something else and the next one is out of reach', () => {
+    expect(blasterToHandOver({ ...fresh(), vault: 100, selectedGunId: 'hose' })).toBeNull();
   });
 });

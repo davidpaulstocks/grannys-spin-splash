@@ -57,6 +57,7 @@ import { EASE } from '../utils/tween';
 import { buildResultsBackdrop } from './results/ResultsBackdrop';
 import { buildResultsButtons } from './results/resultsButtons';
 import { planMain } from './results/resultsPlan';
+import { createHandover, type Handover } from './results/blasterHandover';
 import { ResultsSlot } from './results/ResultsSlot';
 import {
   CENTRE_X,
@@ -82,6 +83,7 @@ const CONFETTI_COLOURS = [COLOUR.grannyPink, COLOUR.sunnyGold, COLOUR.waterBlue,
 export class ResultsScene extends Phaser.Scene {
   private _unlocks = new UnlockManager(saveManager);
   private _slot: ResultsSlot | null = null;
+  private _handover: Handover | null = null;
   private _granny: Phaser.GameObjects.Image | null = null;
   private _grannyHeight = GRANNY_HEIGHT;
   private _pill!: StatPill;
@@ -162,6 +164,7 @@ export class ResultsScene extends Phaser.Scene {
       onUseGranny: (granny, done) => this._useGranny(granny, done),
     });
     this._slot = slot;
+    this._handover = createHandover(this, () => this._refreshReward());
 
     const here: TourStop = { venueId: data.worldId, gig: data.gig };
     const onward = passed ? nextStop(save, WORLD_DEFS, data.worldId, data.gig) : null;
@@ -257,12 +260,12 @@ export class ResultsScene extends Phaser.Scene {
 
     playStarChime(2);
     spawnConfetti(this, CENTRE_X, SLOT_CENTRE_Y, CONFETTI_COLOURS);
-    showToast(
-      this,
-      CENTRE_X,
-      PATH_CENTRE_Y,
-      `${reward.kind === 'upgrade' ? 'Upgraded' : 'Unlocked'} ${reward.name}! ${reward.perk}`,
-    );
+    showToast(this, CENTRE_X, PATH_CENTRE_Y, `Unlocked ${reward.name}! ${reward.perk}`);
+    this._refreshReward();
+  }
+
+  /** The coin pill and the "what next" card, after coins were spent or a blaster handed over. */
+  private _refreshReward(): void {
     this._pill.setValue(this._unlocks.getVault());
     this._slot?.showReward(nextReward(saveManager.load()));
   }
@@ -270,6 +273,8 @@ export class ResultsScene extends Phaser.Scene {
   /** Starts a gig through the same between-runs ad gate as every other way into play. */
   private async _play(stop: TourStop): Promise<void> {
     if (this._isLeaving) return; // double-tap guard while the ad promise is pending
+    // A blaster waiting to be handed over comes first; play goes on when its reveal closes.
+    if (this._handover?.run(() => void this._play(stop))) return;
     this._isLeaving = true;
     const next: GameSceneData = {
       grannyId: this._unlocks.getSelectedGrannyId(),
