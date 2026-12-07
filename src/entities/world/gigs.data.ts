@@ -105,6 +105,24 @@ const DECAY_GAIN_PER_VENUE = 0;
  * each of them once is enough to set off a Frenzy.
  */
 const OPENING_GIG = { seconds: 15, holdMs: 3000, decay: 0.5, fill: 2.5 } as const;
+/**
+ * The three gigs after it step down to the normal feel, not fall to it (2026-12-07, Poki's seventh
+ * playtest, read from each recording's event log: four of the first eight players left 5 to 12
+ * seconds into the SECOND gig, and nearly everyone who got through it stayed for minutes). The
+ * first gig's instruments filled 2.5 times as fast, held for 3 seconds and wound down at half
+ * speed; the second's did none of that, so the game suddenly felt heavy. Poki's guide: "Start
+ * easy, ramp gradually, and avoid sudden walls." Index 0 is the opening gig itself.
+ */
+const GARDEN_RAMP: readonly {
+  readonly holdMs: number;
+  readonly decay: number;
+  readonly fill: number;
+}[] = [
+  OPENING_GIG,
+  { holdMs: 2600, decay: 0.6, fill: 2.1 },
+  { holdMs: 2200, decay: 0.7, fill: 1.7 },
+  { holdMs: 1800, decay: 0.85, fill: 1.35 },
+];
 const HOLD_MS = 1200;
 const DECAY_RATE = 1.6;
 /** Bigger bands get a little longer: there is further to travel before coming back round. */
@@ -126,6 +144,7 @@ export function gigFor(world: WorldDef, index: number): GigDef {
   const feature = isFinal && world.featureSpinner !== undefined;
   const grid = ladderFor(world.id)[gig] ?? world.grid.cols * world.grid.rows;
   const opening = venueTier === 0 && gig === 0;
+  const ramp = venueTier === 0 ? GARDEN_RAMP[gig] : undefined;
 
   return {
     venueId: world.id,
@@ -136,9 +155,9 @@ export function gigFor(world: WorldDef, index: number): GigDef {
       DECAY_RATE *
       Math.min(1, Math.pow(FULL_DECAY_BAND / grid, DECAY_FALLOFF)) *
       (1 + DECAY_GAIN_PER_VENUE * venueTier) *
-      (opening ? OPENING_GIG.decay : 1),
-    holdMs: opening
-      ? OPENING_GIG.holdMs
+      (ramp?.decay ?? 1),
+    holdMs: ramp
+      ? ramp.holdMs
       : Math.min(
           HOLD_MS_MAX,
           HOLD_MS + HOLD_MS_PER_EXTRA_MUSICIAN * Math.max(0, grid - FULL_DECAY_BAND),
@@ -146,7 +165,7 @@ export function gigFor(world: WorldDef, index: number): GigDef {
     moving: world.movingTargets ? Math.min(MAX_MOVING, Math.floor(gig / 2)) : 0,
     roll: world.deckRolls === true && gig >= DECK_ROLL_FROM_GIG,
     feature,
-    fill: opening ? OPENING_GIG.fill : 1,
+    fill: ramp?.fill ?? 1,
   };
 }
 
