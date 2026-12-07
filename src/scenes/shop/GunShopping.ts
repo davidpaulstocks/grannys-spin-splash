@@ -6,6 +6,8 @@
  * scene owns the screen; this owns the transaction.
  */
 
+import { equippedGun, revealIfOwned } from '../../ui/gunPurchase';
+import { getGunAfterAd } from '../../ui/gunTrial';
 import type Phaser from 'phaser';
 
 import { GAME_WIDTH } from '../../config';
@@ -54,6 +56,19 @@ export class GunShopping {
         onChanged();
         this.show(id);
       },
+    });
+  }
+
+  /** GET IT NOW: a rewarded video; if it is watched the blaster is the player's, and its reveal plays. */
+  async getByAd(id: string): Promise<void> {
+    const { scene, onChanged } = this._config;
+    const previous = equippedGun();
+    if (!(await getGunAfterAd(scene, id))) return;
+    onChanged();
+    this.show(id);
+    revealIfOwned(scene, id, previous, () => {
+      onChanged();
+      this.show(id);
     });
   }
 

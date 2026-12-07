@@ -106,7 +106,7 @@ export class FireControl {
   private _visitorLock = false;
   private _cursorHidden: boolean | null = null;
   /** Where the player's hand is: the pointer after the reach boost. The crosshair is drawn here and the water goes here. */
-  private _hand = { x: 0, y: 0 };
+  hand = { x: 0, y: 0 };
 
   constructor(private _d: FireControlDeps) {
     this._ring = _d.scene.add
@@ -159,7 +159,7 @@ export class FireControl {
     this._onPumpEvent(d.cannon.updatePump(time));
     const flowing = firing && !d.cannon.isPumping && d.cannon.tank > 0;
     d.jet.update(time, d.gunSprite.getNozzleWorldPosition(), flowing, d.gun);
-    const mouse = input.hasAimed() && !input.isTouchAim() ? this._hand : null;
+    const mouse = input.hasAimed() && !input.isTouchAim() ? this.hand : null;
     this._marker.update(time, aim, this._free && input.hasAimed(), flowing, d.gun, mouse);
   }
 
@@ -188,7 +188,7 @@ export class FireControl {
           y: clamp(pivot.y + (raw.y - pivot.y) * AIM_REACH_GAIN, view.top, view.bottom),
         };
     this._setCursorHidden(!touch);
-    this._hand = point;
+    this.hand = point;
 
     const golden = d.bonusSpinner?.() ?? null;
     const spinners = d.activeSpinners().filter((s) => s !== golden);
@@ -237,7 +237,7 @@ export class FireControl {
       // so it keeps the help: held inside the band and snapped to an instrument it is near.
       const box = aimBox(targets, AIM_BOX_GROW);
       const kept = touch ? clampToBox(point, box) : keepOffGround(point, box);
-      this._hand = kept;
+      this.hand = kept;
       aim = touch
         ? resolveSoftAim(kept, targets, this._targetId, TOUCH_SCALE, TOUCH_EXTRA, AIM_MAGNET_MARGIN)
         : resolveFreeAim(kept, targets, AIM_CAPTURE_SCALE, AIM_CAPTURE_EXTRA, AIM_BODY_EDGE);

@@ -55,3 +55,11 @@ export function edgeGlow(energy: number, kick: number, frenzy: boolean): number 
   const peak = frenzy ? GLOW_FRENZY_ALPHA : GLOW_MAX_ALPHA * energy * energy;
   return peak * (GLOW_REST_SHARE + (1 - GLOW_REST_SHARE) * kick);
 }
+
+/** The share of the band at full speed from which the instruments still missing are pointed out. */
+const HINT_FROM_SHARE = 0.5;
+
+/** True when the instruments still missing should be pointed out: half the band at full, not all of it. */
+export function hintsMissing(full: number, total: number): boolean {
+  return total > 1 && full < total && full >= total * HINT_FROM_SHARE;
+}

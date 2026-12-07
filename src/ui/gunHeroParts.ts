@@ -36,6 +36,8 @@ export interface HeroButtonsConfig {
   /** The action went through (true) or coins were short (false). */
   readonly onAction: () => boolean;
   readonly onBlast: () => void;
+  /** GET IT NOW: watch a video for this blaster. */
+  readonly onAd: () => void;
 }
 
 /** Mutable lock shared with the hero so a rebuilt panel keeps its 600 ms guard. */
@@ -107,12 +109,14 @@ export function addHeroButtons(
       x: sideBySide ? x + (half + BUTTON_GAP) / 2 : x,
       y: rowY,
       label: '',
-      icon: 'play',
-      variant: 'secondary',
+      // The next blaster, still out of reach: the second button is GET IT NOW, a rewarded video.
+      // Gold with the clapperboard, never green, beside the coin button and the same size (Poki's rules).
+      ...(state.canGetByAd
+        ? { variant: 'reward' as const, showClapperIcon: true, onClick: config.onAd }
+        : { icon: 'play' as const, variant: 'secondary' as const, onClick: config.onBlast }),
       size: 'lg',
       minWidth,
       expandHitArea: false,
-      onClick: config.onBlast,
     }),
   );
 }

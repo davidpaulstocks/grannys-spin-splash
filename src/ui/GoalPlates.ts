@@ -121,6 +121,11 @@ function bakeParts(scene: Phaser.Scene): void {
 }
 
 /** The next blaster and the next world, as two plates in the gig's HUD. */
+/** The centre of the next blaster's plate, for anything that flies to it. */
+export function blasterPlatePoint(): { x: number; y: number } {
+  return goalBadgePoint(PLATE.width, PLATE.height, 0);
+}
+
 export class GoalPlates {
   private readonly _blaster: GoalPlate | null = null;
   private readonly _have: number = 0;

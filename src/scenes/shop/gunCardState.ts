@@ -3,6 +3,9 @@
  * price (on the button). An owned blaster has nothing to buy. Pure over the save.
  */
 
+import { canTryBlaster } from '../../systems/Rewards';
+import { saveManager } from '../../systems/SaveManager';
+import { adBlasterReady } from '../../ui/gunTrial';
 import type { GunDef } from '../../entities/gun/gun.types';
 import { gunAtLevel } from '../../entities/gun/gunLevels';
 import type { UnlockManager } from '../../systems/UnlockManager';
@@ -14,6 +17,11 @@ const multiplier = (n: number): string => `×${formatMultiplier(n)}`;
 /** A row of plain words with nothing to count. */
 function plain(text: string): GunCardRow {
   return { prefix: text, from: 0, format: () => '' };
+}
+
+/** True when blaster `gunId` is the next one up, cannot be paid for yet, and the video offer is not resting. */
+function canGetByAd(gunId: string): boolean {
+  return adBlasterReady() && canTryBlaster(saveManager.load(), gunId);
 }
 
 /** The card's state for gun `def` against the player's save. */
@@ -32,5 +40,6 @@ export function gunCardState(unlocks: UnlockManager, def: GunDef): GunCardState 
     price,
     canAfford: price !== null && unlocks.getVault() >= price,
     canBlast: !owned,
+    canGetByAd: !owned && canGetByAd(def.id),
   };
 }

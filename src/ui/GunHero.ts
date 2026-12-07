@@ -29,6 +29,8 @@ export interface GunHeroConfig {
   readonly onAction: (gunId: string) => boolean;
   /** SEE IT BLAST: open the preview of a gun not owned yet. */
   readonly onBlast: (gunId: string) => void;
+  /** GET IT NOW: a rewarded video for the next blaster. */
+  readonly onAd: (gunId: string) => void;
 }
 
 export interface GunHero {
@@ -137,6 +139,7 @@ export function createGunHero(scene: Phaser.Scene, config: GunHeroConfig): GunHe
         state,
         onAction: () => config.onAction(state.gunId),
         onBlast: () => config.onBlast(state.gunId),
+        onAd: () => config.onAd(state.gunId),
       },
       lock,
     );

@@ -21,4 +21,6 @@ export interface GunCardState {
   readonly canAfford: boolean;
   /** A gun not owned that may be previewed (not a mystery far up the ladder): shows SEE IT BLAST. */
   readonly canBlast?: boolean;
+  /** The next blaster, not yet affordable: it may be had now for a rewarded video. */
+  readonly canGetByAd?: boolean;
 }

@@ -50,7 +50,7 @@ import { showGrannyEntrance } from '../ui/GrannyEntrance';
 import { ResultsScore } from '../ui/ResultsScore';
 import { createStatPill, type StatPill } from '../ui/StatPill';
 import { showToast } from '../ui/Toast';
-import { tryGunAfterAd } from '../ui/gunTrial';
+import { adBlasterReady, tryGunAfterAd } from '../ui/gunTrial';
 import { createTourPath } from '../ui/TourPath';
 import { COLOUR } from '../utils/colour';
 import { EASE } from '../utils/tween';
@@ -200,7 +200,7 @@ export class ResultsScene extends Phaser.Scene {
       here,
       onPlay: (stop) => void this._play(stop),
       onHome: () => this._toMenu(),
-      trial: () => (passed ? null : trialBlaster(saveManager.load())),
+      trial: () => (passed || !adBlasterReady() ? null : trialBlaster(saveManager.load())),
       onTry: (gunId) => void tryGunAfterAd(this, gunId),
     });
 

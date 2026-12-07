@@ -63,3 +63,15 @@ describe('the light show', () => {
     }
   });
 });
+
+describe('pointing out the instruments still missing', () => {
+  it('waits for half the band, and stops when the band is full', async () => {
+    const { hintsMissing } = await import('../../src/scenes/game/lightShowRules');
+    expect(hintsMissing(0, 4)).toBe(false);
+    expect(hintsMissing(1, 4)).toBe(false);
+    expect(hintsMissing(2, 4)).toBe(true);
+    expect(hintsMissing(3, 4)).toBe(true);
+    expect(hintsMissing(4, 4)).toBe(false);
+    expect(hintsMissing(0, 1)).toBe(false);
+  });
+});

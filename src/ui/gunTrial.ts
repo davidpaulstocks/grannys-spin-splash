@@ -19,6 +19,7 @@ import { adManager } from '../systems/AdManager';
 import { blasterTried } from '../systems/funnel';
 import { frontier, isVenueOpen, playGig } from '../systems/Progress';
 import { saveManager } from '../systems/SaveManager';
+import { UnlockManager } from '../systems/UnlockManager';
 import { PLAYER_CLICKED } from '../systems/startRound';
 import type { GameSceneData } from '../types/sceneData';
 import type { SaveData } from '../types/save';
@@ -41,19 +42,44 @@ export function trialGig(save: SaveData, gunId: string): GameSceneData {
 }
 
 /** Shows the rewarded ad and, only if it was shown, starts one gig with blaster `gunId`. */
-export async function tryGunAfterAd(scene: Phaser.Scene, gunId: string): Promise<void> {
-  if (asking) return;
+/** After a blaster has been had for a video, the offer rests this long, ms (in memory: a session's limit). */
+const AD_BLASTER_COOLDOWN_MS = 150000;
+let lastGrantAt = -Infinity;
+
+/**
+ * Whether the "get it now" video may be offered. The owner (2026-12-07): players must not be able
+ * to "watch ads over and over again to unlock all the guns"; the offer is only ever for the next
+ * blaster up the ladder (`canTryBlaster`), and after one has been taken it rests for a while.
+ */
+export function adBlasterReady(now: number = Date.now()): boolean {
+  return now - lastGrantAt >= AD_BLASTER_COOLDOWN_MS;
+}
+
+/**
+ * GET IT NOW (2026-12-07; Poki's advice on the owner's earlier game: "players can either get the
+ * new skins by watching an ad or by continuing to play"). Plays the rewarded video; if it was
+ * watched, blaster `gunId` is the player's for keeps and in Granny's hands. Resolves true then,
+ * false when no video was shown (and nothing at all has happened, as Poki requires).
+ */
+export async function getGunAfterAd(scene: Phaser.Scene, gunId: string): Promise<boolean> {
+  if (asking) return false;
   asking = true;
   try {
     const watched = await adManager.playRewarded(AD_MUTE_HOOKS);
-    if (!watched || !scene.scene.isActive()) return;
+    if (!watched || !scene.scene.isActive()) return false;
     blasterTried();
-    const save = saveManager.load();
-    if (!save.triedGuns.includes(gunId)) {
-      saveManager.save({ ...save, triedGuns: [...save.triedGuns, gunId] });
-    }
-    scene.scene.start('GameScene', trialGig(saveManager.load(), gunId));
+    const unlocks = new UnlockManager(saveManager);
+    unlocks.grantGun(gunId);
+    unlocks.selectGun(gunId);
+    lastGrantAt = Date.now();
+    return true;
   } finally {
     asking = false;
   }
+}
+
+/** The video button beside TRY AGAIN and in a preview: the blaster is won, and a gig starts with it. */
+export async function tryGunAfterAd(scene: Phaser.Scene, gunId: string): Promise<void> {
+  if (!(await getGunAfterAd(scene, gunId))) return;
+  scene.scene.start('GameScene', trialGig(saveManager.load(), gunId));
 }

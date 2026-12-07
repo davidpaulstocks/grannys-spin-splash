@@ -40,6 +40,7 @@ import * as poki from '../poki';
 import { FrenzyMeter } from '../systems/FrenzyMeter';
 import { InputManager } from '../systems/InputManager';
 import { sampleBank } from '../audio/orchestra/SampleBank';
+import { nextReward } from '../systems/Rewards';
 import { saveManager } from '../systems/SaveManager';
 import { UnlockManager } from '../systems/UnlockManager';
 import { adManager } from '../systems/AdManager';
@@ -63,6 +64,8 @@ import { CountIn } from './game/CountIn';
 import { CountdownUrgency } from './game/CountdownUrgency';
 import { bindPauseHandlers } from './game/pauseHandlers';
 import { FireControl } from './game/FireControl';
+import { blasterPlatePoint } from '../ui/GoalPlates';
+import { BlasterTaste } from './game/BlasterTaste';
 import { hasNews, NEWS_BEAT_MS, showNews, type GigNews } from './game/NewsCard';
 import { TapBlast } from './game/TapBlast';
 import { walkThroughStop } from './game/walkThrough';
@@ -103,6 +106,7 @@ export class GameScene extends Phaser.Scene {
   private _jet!: WaterJet;
   private _started = false;
   private _tapBlast: TapBlast | null = null;
+  private _taste: BlasterTaste | null = null;
   private _walkedOn = false;
   private _news: GigNews | undefined;
   /** Whether a real click led here (see GameSceneData.playerClicked). */
@@ -239,6 +243,7 @@ export class GameScene extends Phaser.Scene {
     });
 
     this._createOverlays();
+    this._taste = this._createTaste();
 
     this.scene.launch('HUDScene');
     this._hud = this.scene.get('HUDScene') as HUDScene;
@@ -351,6 +356,7 @@ export class GameScene extends Phaser.Scene {
     this._frenzy.updateWindow(time);
 
     if (this._started) {
+      this._taste?.update(time, roundMs - this._timeRemainingMs, this._timeRemainingMs);
       this._reward.update(time, delta);
       this._timeRemainingMs = Math.max(0, this._timeRemainingMs - delta);
       this._urgency.update(this._timeRemainingMs);
@@ -361,6 +367,38 @@ export class GameScene extends Phaser.Scene {
     }
 
     this._refreshHud();
+  }
+
+  /**
+   * A taste of the next blaster up the ladder, mid-gig (`BlasterTaste`). Not in the opening gig,
+   * which is short and teaching the game.
+   */
+  private _createTaste(): BlasterTaste | null {
+    const opening = this._world.id === WORLD_DEFS[0]?.id && this._gig.index === 0;
+    const nextId = nextReward(saveManager.load())?.id;
+    const next = GUN_DEFS.find((g) => g.id === nextId) ?? null;
+    if (opening || !next) return null;
+    return new BlasterTaste({
+      scene: this,
+      next,
+      held: this._gun,
+      gigMs: this._gig.seconds * 1000,
+      area: wallAreaFor(this._world),
+      hand: () => this._fire.hand,
+      granny: () => this._granny,
+      plate: blasterPlatePoint,
+      hold: (gun) => this._holdBlaster(gun),
+    });
+  }
+
+  /** Puts a blaster in Granny's hands mid-gig: its picture, its shots. The pay clock keeps the one she owns. */
+  private _holdBlaster(gun: GunDef): void {
+    this._gunSprite.destroy();
+    this._gunSprite = new Gun(this, gun.id, gun.handScale);
+    this._cannon = new WaterCannon(this, gun, this._waterPool);
+    this._jet.drawBehind(this._gunSprite);
+    this._fire.swapGun({ gunSprite: this._gunSprite, cannon: this._cannon, gun });
+    this._collisions.setGun(gun);
   }
 
   /** Creates the GameScene-owned visual overlays that aren't part of HUDScene: the aim crosshair and the pause button. */
@@ -482,6 +520,7 @@ export class GameScene extends Phaser.Scene {
     // Everything from the gig leaves the stage at once; only the finish and its verdict may speak.
     stageFor(this).closeForFinish();
     this._frenzy.cutShort();
+    this._taste?.giveBack();
     this._quietWater();
     poki.gameplayStop();
     adManager.recordRunCompleted();

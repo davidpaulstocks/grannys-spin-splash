@@ -14,7 +14,7 @@ import { canTryBlaster } from '../systems/Rewards';
 import { saveManager } from '../systems/SaveManager';
 import { UnlockManager } from '../systems/UnlockManager';
 import { showGunPreview, showGunReveal, type GunRevealConfig } from './GunReveal';
-import { tryGunAfterAd } from './gunTrial';
+import { adBlasterReady, tryGunAfterAd } from './gunTrial';
 
 /** What was equipped before a purchase; take it before spending anything. */
 export interface EquippedGun {
@@ -93,7 +93,7 @@ export function previewGunReveal(
     gunId,
     have,
     price: def.cost,
-    ...(canTryBlaster(saveManager.load(), gunId)
+    ...(canTryBlaster(saveManager.load(), gunId) && adBlasterReady()
       ? { onTry: (): void => void tryGunAfterAd(scene, gunId) }
       : {}),
     ...(have >= def.cost

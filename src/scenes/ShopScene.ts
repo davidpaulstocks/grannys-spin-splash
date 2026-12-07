@@ -69,6 +69,7 @@ export class ShopScene extends Phaser.Scene {
       height: at.hero.height,
       onAction: (id) => this._shopping.act(id),
       onBlast: (id) => this._shopping.blast(id),
+      onAd: (id) => void this._shopping.getByAd(id),
     });
     this._shopping = createGunShopping({
       scene: this,
