@@ -11,18 +11,11 @@ import type Phaser from 'phaser';
 import { SPRITE_KEYS } from '../assets/keys';
 import { GUN_DEFS } from '../entities/gun/gun.data';
 import { COLOUR, COLOUR_HEX, shade } from '../utils/colour';
-import { EASE } from '../utils/tween';
 import { textStyle } from '../utils/typography';
 import { addPowerPill, powerNumber } from './gunRarity';
 import { drawCoinIcon } from './icons';
-import {
-  addHeroButtons,
-  addPips,
-  rowText,
-  SIDE_BY_SIDE_WIDTH,
-  type ButtonLock,
-} from './gunHeroParts';
-import type { GunCardRow, GunCardState } from './gunCardState.types';
+import { addHeroButtons, rowText, SIDE_BY_SIDE_WIDTH, type ButtonLock } from './gunHeroParts';
+import type { GunCardState } from './gunCardState.types';
 import { createPanel } from './Panel';
 import { fitWidth, wrapFit } from './RewardParts';
 
@@ -40,8 +33,8 @@ export interface GunHeroConfig {
 
 export interface GunHero {
   readonly container: Phaser.GameObjects.Container;
-  /** Redraws for `state`; with `bounceFrom`, pips from there up pop in and the coin line counts. */
-  show(state: GunCardState, bounceFrom?: number): void;
+  /** Redraws for `state`. */
+  show(state: GunCardState): void;
   /** Redraws the panel as last shown (a picture has arrived). */
   refreshArt(): void;
 }
@@ -53,18 +46,13 @@ const IMAGE_Y = [0.31, 0.27] as const;
 const IMAGE_BOX_W_PADDING = 96;
 const IMAGE_BOX_H = [0.34, 0.3] as const;
 const PILL_Y = [0.53, 0.47] as const;
-const PIPS_Y = [0.66, 0.6] as const;
-const PIPS_WIDTH = 200;
-const PIPS_GAP = 24;
 const WORDS_PADDING = 64;
 const WORDS_DROP = 36;
 const WORDS_GAP = 8;
-const TICK_MS = 500;
 /** Room kept under the words for the buttons: two stacked, or one. */
 const BLAST_STACK_RESERVE = 234;
 const BUTTON_RESERVE = 110;
 const MIN_WORDS_HEIGHT = 30;
-const COINS_PREFIX = 'Coins';
 const COIN_RADIUS = 13;
 const COIN_SPACE = COIN_RADIUS * 2 + 12;
 
@@ -72,21 +60,13 @@ const COIN_SPACE = COIN_RADIUS * 2 + 12;
 export function createGunHero(scene: Phaser.Scene, config: GunHeroConfig): GunHero {
   const container = scene.add.container(0, 0);
   const lock: ButtonLock = { until: 0 };
-  let lastGunId = '';
-  let lastRows: readonly GunCardRow[] = [];
   let lastState: GunCardState | null = null;
-  let tick: Phaser.Tweens.Tween | null = null;
   const top = config.y - config.height / 2;
   const bottom = config.y + config.height / 2;
 
-  const show = (state: GunCardState, bounceFrom?: number): void => {
+  const show = (state: GunCardState): void => {
     container.each((child: Phaser.GameObjects.GameObject) => scene.tweens.killTweensOf(child));
-    tick?.remove();
-    tick = null;
     container.removeAll(true);
-    const previous = lastGunId === state.gunId ? lastRows : [];
-    lastGunId = state.gunId;
-    lastRows = state.rows;
     lastState = state;
     container.add(createPanel(scene, config));
 
@@ -121,13 +101,8 @@ export function createGunHero(scene: Phaser.Scene, config: GunHeroConfig): GunHe
       addPowerPill(scene, config.x, pillY, powerNumber(def.id, level), def.rarity, true, true),
     );
 
-    if (state.owned) {
-      const row = state.rows.find((r) => r.prefix === COINS_PREFIX) ?? state.rows[0];
-      const y = top + config.height * PIPS_Y[shape];
-      const lineX = row ? addCoinLine(row, previous, y, bounceFrom !== undefined) : 0;
-      addPips(scene, container, lineX, y, state.level, bounceFrom);
-    } else {
-      const row = state.rows[0];
+    const row = state.rows[0];
+    {
       if (row) {
         const words = scene.add
           .text(config.x, pillY + WORDS_DROP, rowText(row, row.from, row.from), {
@@ -173,52 +148,6 @@ export function createGunHero(scene: Phaser.Scene, config: GunHeroConfig): GunHe
     drawCoinIcon(coin, COIN_RADIUS + 3, COLOUR.ink, COLOUR.ink);
     drawCoinIcon(coin, COIN_RADIUS, COLOUR.sunnyGold, shade(COLOUR.sunnyGold, 0.72));
     return coin;
-  };
-
-  /**
-   * The line of numbers beside the pips ("Coins ×2.3 → ×2.6"); counts from what was shown a moment
-   * ago after an upgrade. Returns the x the pips should be centred on so the pair is centred.
-   */
-  const addCoinLine = (
-    row: GunCardRow,
-    previous: readonly GunCardRow[],
-    y: number,
-    counting: boolean,
-  ): number => {
-    // The coin picture says "coins"; the words are only the numbers.
-    const bare: GunCardRow = { ...row, prefix: '' };
-    const text = scene.add
-      .text(
-        0,
-        y,
-        rowText(bare, row.from, row.to ?? row.from),
-        textStyle('menuBody', COLOUR_HEX.grannyPink, COLOUR_HEX.cloud),
-      )
-      .setOrigin(0, 0.5);
-    const maxWidth = config.width - WORDS_PADDING - PIPS_WIDTH - PIPS_GAP;
-    fitWidth(text, maxWidth);
-    const total = PIPS_WIDTH + PIPS_GAP + COIN_SPACE + text.displayWidth;
-    const left = config.x - total / 2;
-    text.setX(left + PIPS_WIDTH + PIPS_GAP + COIN_SPACE);
-    container.add([addCoin(text.x - COIN_SPACE + COIN_RADIUS, y), text]);
-    const old = previous.find((r) => r.prefix === row.prefix);
-    if (counting && old) {
-      tick = scene.tweens.addCounter({
-        from: 0,
-        to: 1,
-        duration: TICK_MS,
-        ease: EASE.standardOut,
-        onUpdate: (tween) => {
-          const t = tween.getValue() ?? 1;
-          const a = old.from + (row.from - old.from) * t;
-          const b =
-            row.to === undefined ? a : (old.to ?? row.to) + (row.to - (old.to ?? row.to)) * t;
-          text.setText(rowText(bare, a, b)).setScale(1);
-          fitWidth(text, maxWidth);
-        },
-      });
-    }
-    return left + PIPS_WIDTH / 2;
   };
 
   return {

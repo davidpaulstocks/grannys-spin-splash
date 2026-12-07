@@ -1,25 +1,14 @@
 /**
- * Drawing pieces of the gun panel (`GunHero`): the five big level pips with their pop-in, the line
- * of words under them, and the action buttons.
+ * Drawing pieces of the blaster panel (`GunHero`): its line of words and the action buttons.
  */
 
 import type Phaser from 'phaser';
 
-import { MAX_GUN_LEVEL } from '../entities/gun/gun.data';
 import { formatCount } from '../systems/Rewards';
-import { COLOUR, shade } from '../utils/colour';
-import { BOUNCE_OVERSHOOT, DURATION, EASE } from '../utils/tween';
 import { createButton } from './Button';
 import { shake } from './gunCardParts';
 import type { GunCardRow, GunCardState } from './gunCardState.types';
-import { spawnSparkles } from './sparkle';
 
-const PIP_RADIUS = 14;
-const PIP_SPACING = 40;
-const PIP_OUTLINE_PX = 3;
-const PIP_POP_FROM = 0.2;
-const PIP_STAGGER_MS = 90;
-const EMPTY_PIP = shade(COLOUR.cloud, 0.82);
 export const DISABLED_ALPHA = 0.55;
 /** After a purchase the button ignores taps for this long, so it cannot be hammered. */
 export const BUTTON_LOCK_MS = 600;
@@ -36,38 +25,6 @@ export function rowText(row: GunCardRow, a: number, b: number): string {
   const text =
     row.to === undefined ? `${row.prefix} ${first}` : `${row.prefix} ${first} → ${row.format(b)}`;
   return text.trim();
-}
-
-/** Five big level pips centred on `cx`, filled up to `filled`; those from `bounceFrom` up pop in with a sparkle. */
-export function addPips(
-  scene: Phaser.Scene,
-  parent: Phaser.GameObjects.Container,
-  cx: number,
-  y: number,
-  filled: number,
-  bounceFrom?: number,
-): void {
-  for (let i = 0; i < MAX_GUN_LEVEL; i++) {
-    const pip = scene.add.graphics({ x: cx + (i - (MAX_GUN_LEVEL - 1) / 2) * PIP_SPACING, y });
-    const isFilled = i < filled;
-    pip.fillStyle(isFilled ? COLOUR.sunnyGold : EMPTY_PIP, 1);
-    pip.fillCircle(0, 0, PIP_RADIUS);
-    pip.lineStyle(PIP_OUTLINE_PX, COLOUR.ink, 1);
-    pip.strokeCircle(0, 0, PIP_RADIUS);
-    parent.add(pip);
-    if (isFilled && bounceFrom !== undefined && i >= bounceFrom) {
-      pip.setScale(PIP_POP_FROM);
-      scene.tweens.add({
-        targets: pip,
-        scale: 1,
-        delay: (i - bounceFrom) * PIP_STAGGER_MS,
-        duration: DURATION.celebration,
-        ease: EASE.bouncy,
-        easeParams: [BOUNCE_OVERSHOOT],
-      });
-      spawnSparkles(scene, pip.x, pip.y, parent.depth + 1);
-    }
-  }
 }
 
 export interface HeroButtonsConfig {

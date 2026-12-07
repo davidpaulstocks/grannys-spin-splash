@@ -172,9 +172,7 @@ export function drawGunTile(
   addInfoLine(scene, parts, item, width, height);
 
   if (item.isNext) addCornerTag(scene, parts, width, height, 'NEXT', COLOUR.sunnyGold);
-  else if (item.owned && item.level > 1) {
-    addCornerTag(scene, parts, width, height, `Lv ${item.level}`, COLOUR.cloud);
-  }
+
   if (item.equipped) addTickBadge(scene, parts, width, height);
   if (item.locked) {
     const lock = scene.add.graphics({

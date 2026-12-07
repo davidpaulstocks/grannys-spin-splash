@@ -8,7 +8,7 @@
 
 import { GUN_DEFS } from '../entities/gun/gun.data';
 import type { GunDef } from '../entities/gun/gun.types';
-import { gunAtLevel, gunLevelIn, upgradeCost } from '../entities/gun/gunLevels';
+import { gunAtLevel } from '../entities/gun/gunLevels';
 import { WORLD_DEFS } from '../entities/world/world.data';
 import type { WorldDef } from '../entities/world/world.types';
 import type { SaveData } from '../types/save';
@@ -77,7 +77,7 @@ type Candidate = Omit<NextReward, 'have' | 'canAfford' | 'progress'>;
 /**
  * The next thing the player does not own, in price order across guns and
  * grannies, or null when they own everything. Never an upgrade: upgrades are
- * a smaller, separate thing bought in the Shop (`affordableUpgrade`). Ties go
+ * gone from the game (2026-12-07). Ties go
  * to the gun, which changes the next gig.
  */
 export function nextReward(save: SaveData): NextReward | null {
@@ -105,18 +105,9 @@ export function nextReward(save: SaveData): NextReward | null {
   };
 }
 
-/** The cost of the equipped gun's next level when the player can pay it now, else null (also null at the top level). */
-export function affordableUpgrade(save: SaveData): number | null {
-  const gun = GUN_DEFS.find((g) => g.id === save.selectedGunId);
-  if (!gun || !save.unlockedGuns.includes(gun.id)) return null;
-  const cost = upgradeCost(gun, gunLevelIn(save.gunLevels, gun.id));
-  return cost !== null && save.vault >= cost ? cost : null;
-}
-
-/** True when the Shop has something the player can buy now: a gun they do not own, or an upgrade for the equipped gun. Drives the dot on Home's SHOP button. */
+/** True when the Shop has something the player can buy now: a blaster they do not own. Drives the dot on Home's SHOP button. */
 export function shopHasNews(save: SaveData): boolean {
-  const newGun = GUN_DEFS.some((g) => !save.unlockedGuns.includes(g.id) && save.vault >= g.cost);
-  return newGun || affordableUpgrade(save) !== null;
+  return GUN_DEFS.some((g) => !save.unlockedGuns.includes(g.id) && save.vault >= g.cost);
 }
 
 /** The new blaster the player can buy right now (the next one on the ladder, when the coins are there), or null. */

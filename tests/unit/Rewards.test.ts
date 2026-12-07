@@ -4,7 +4,6 @@ import { GUN_DEFS } from '../../src/entities/gun/gun.data';
 import { WORLD_DEFS } from '../../src/entities/world/world.data';
 import { recordGig, venueBests, venueJustOpened } from '../../src/systems/Progress';
 import {
-  affordableUpgrade,
   formatCount,
   gunHeadline,
   gunPerk,
@@ -80,22 +79,10 @@ describe('the goal is always the next thing not owned', () => {
   });
 });
 
-describe('affordable upgrade and the SHOP dot', () => {
-  it('names the price of the next level only when it can be paid', () => {
-    expect(affordableUpgrade({ ...fresh(), vault: 1499 })).toBeNull();
-    expect(affordableUpgrade({ ...fresh(), vault: 1500 })).toBe(1500);
-  });
-
-  it('is null at the top level and for a gun not owned', () => {
-    expect(affordableUpgrade({ ...fresh(), vault: 999999, gunLevels: { pistol: 5 } })).toBeNull();
-    expect(
-      affordableUpgrade({ ...fresh(), vault: 999999, selectedGunId: 'shark_soaker' }),
-    ).toBeNull();
-  });
-
-  it('lights the dot for a new gun or an upgrade, and not otherwise', () => {
+describe('the SHOP dot', () => {
+  it('lights the dot for a new blaster, and not for an upgrade (upgrades are gone)', () => {
     expect(shopHasNews({ ...fresh(), vault: 100 })).toBe(false);
-    expect(shopHasNews({ ...fresh(), vault: 1500 })).toBe(true);
+    expect(shopHasNews({ ...fresh(), vault: 1500 })).toBe(false);
     const maxed = { ...fresh(), gunLevels: { pistol: 5 } };
     expect(shopHasNews({ ...maxed, vault: 2499 })).toBe(false);
     expect(shopHasNews({ ...maxed, vault: 2500 })).toBe(true);

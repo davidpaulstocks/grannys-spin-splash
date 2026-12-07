@@ -96,7 +96,11 @@ export class FireControl {
   /** True for the frame the aim sits on a visitor. */
   private _visitorLock = false;
   private _cursorHidden: boolean | null = null;
-  /** Where the player's hand is: the pointer after the reach boost, kept inside the band once it has moved. */
+  /**
+   * Where the player's hand is: the pointer after the reach boost, NOT kept inside the band. The
+   * crosshair is drawn here, so it moves freely up and down (the owner, 2026-12-07: "you're kind of
+   * stuck on the same horizontal line where the spinners are"); only the water is clamped to the band.
+   */
   private _hand = { x: 0, y: 0 };
 
   constructor(private _d: FireControlDeps) {
@@ -225,7 +229,6 @@ export class FireControl {
       }));
       // The aim cannot leave the band: an overshoot lands on the top row, not in the sky.
       const inBand = clampToBox(point, aimBox(targets, AIM_BOX_GROW));
-      this._hand = inBand;
       aim = resolveSoftAim(
         inBand,
         targets,

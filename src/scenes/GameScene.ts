@@ -496,6 +496,7 @@ export class GameScene extends Phaser.Scene {
     this._hud.refresh(
       buildHudData({
         timeRemainingMs: this._timeRemainingMs,
+        roundMs: this._gig.seconds * 1000,
         now: this.time.now,
         cannon: this._cannon,
         gun: this._gun,

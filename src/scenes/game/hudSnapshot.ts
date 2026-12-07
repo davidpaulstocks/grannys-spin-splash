@@ -12,6 +12,8 @@ const PERCENT = 100;
 export interface HudSources {
   readonly timeRemainingMs: number;
   readonly now: number;
+  /** The gig's whole length, ms. */
+  readonly roundMs: number;
   readonly cannon: WaterCannon;
   readonly gun: GunDef;
   readonly spinners: readonly Spinner[];
@@ -22,7 +24,9 @@ export interface HudSources {
 export function buildHudData(s: HudSources): HudRefreshData {
   return {
     secondsRemaining: s.timeRemainingMs / 1000,
-    waterPct: (s.cannon.tank / s.cannon.capacity) * PERCENT,
+    // The water bar IS the gig's clock (the owner, 2026-12-07: it drained at a different rate to
+    // the timer and nobody knew why): full at GO, empty at the whistle. Every tank outlasts a gig.
+    waterPct: (Math.max(0, s.timeRemainingMs) / s.roundMs) * PERCENT,
     isPumping: s.cannon.isPumping,
     spinners: s.spinners.map((sp) => ({
       x: sp.x,

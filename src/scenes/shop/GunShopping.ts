@@ -9,9 +9,7 @@
 import type Phaser from 'phaser';
 
 import { GAME_WIDTH } from '../../config';
-import { playStarChime } from '../../audio/ResultsMusic';
 import { GUN_DEFS } from '../../entities/gun/gun.data';
-import { upgradeCost } from '../../entities/gun/gunLevels';
 import { formatCount } from '../../systems/Rewards';
 import type { UnlockManager } from '../../systems/UnlockManager';
 import type { GunCardState } from '../../ui/gunCardState.types';
@@ -19,13 +17,11 @@ import { buyGunWithReveal, previewGunReveal } from '../../ui/gunPurchase';
 import { showToast } from '../../ui/Toast';
 import { gunCardState } from './gunCardState';
 
-const UPGRADE_CHIME = 1;
-
 export interface GunShoppingConfig {
   readonly scene: Phaser.Scene;
   readonly unlocks: UnlockManager;
   /** The panel that shows the gun's state (the Guns screen's hero). */
-  readonly card: { show(state: GunCardState, bounceFrom?: number): void };
+  readonly card: { show(state: GunCardState): void };
   /** Where feedback toasts appear. */
   readonly toastY: number;
   /** Called after a purchase so the scene can refresh what it draws from the save (tiles, panel, coin pill). */
@@ -42,12 +38,12 @@ export class GunShopping {
     return this._shownId;
   }
 
-  /** Redraws the card for gun `id`; when `bounceFrom` is given, pips from there up to the level pop in and the numbers count. */
-  show(id: string, bounceFrom?: number): void {
+  /** Redraws the card for gun `id`. */
+  show(id: string): void {
     const def = GUN_DEFS.find((g) => g.id === id);
     if (!def) return;
     this._shownId = id;
-    this._config.card.show(gunCardState(this._config.unlocks, def), bounceFrom);
+    this._config.card.show(gunCardState(this._config.unlocks, def));
   }
 
   /** SEE IT BLAST: previews gun `id`; a purchase made from the preview refreshes the screen like any other. */
@@ -66,30 +62,20 @@ export class GunShopping {
     const def = GUN_DEFS.find((g) => g.id === id);
     if (!def) return false;
     const { scene, unlocks, toastY } = this._config;
-    const wasOwned = unlocks.isGunUnlocked(id);
-    const before = unlocks.getGunLevel(id);
-    const price = wasOwned ? upgradeCost(def, before) : def.cost;
-    if (price === null) return false;
-    if (unlocks.getVault() < price) {
-      const short = formatCount(price - unlocks.getVault());
+    // An owned blaster has no action: upgrades were removed (2026-12-07).
+    if (unlocks.isGunUnlocked(id)) return false;
+    if (unlocks.getVault() < def.cost) {
+      const short = formatCount(def.cost - unlocks.getVault());
       showToast(scene, GAME_WIDTH / 2, toastY, `${short} more coins needed`);
       return false;
     }
-    if (!wasOwned) {
-      const bought = buyGunWithReveal(scene, id, () => {
-        this._config.onChanged();
-        this.show(id);
-      });
+    const bought = buyGunWithReveal(scene, id, () => {
       this._config.onChanged();
       this.show(id);
-      return bought;
-    }
-    if (!unlocks.upgradeGun(id)) return false;
-    playStarChime(UPGRADE_CHIME);
-    showToast(scene, GAME_WIDTH / 2, toastY, `${def.name} is level ${unlocks.getGunLevel(id)}!`);
+    });
     this._config.onChanged();
-    this.show(id, before);
-    return true;
+    this.show(id);
+    return bought;
   }
 }
 
