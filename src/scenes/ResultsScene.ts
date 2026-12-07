@@ -88,6 +88,8 @@ export class ResultsScene extends Phaser.Scene {
   private _pill!: StatPill;
   /** Phaser reuses scene instances, so this is reset in create() rather than at construction. */
   private _isLeaving = false;
+  /** The result this screen last showed, so a restart for the same one is recognised. */
+  private _shownFor: GigResultData | null = null;
 
   constructor() {
     super('ResultsScene');
@@ -101,14 +103,21 @@ export class ResultsScene extends Phaser.Scene {
     if (!venue) return;
     const coins = data.score + data.starCoins;
 
-    const mission = applyGigToMission(saveManager.load(), {
-      stars: data.stars,
-      newStars: data.newStars,
-      coins,
-    });
-    saveManager.save(mission.save);
+    // Turning the phone starts this screen again with the same result (main.ts): the request must
+    // not be counted, or paid, a second time.
+    const again = data === this._shownFor;
+    this._shownFor = data;
+    const mission = again
+      ? null
+      : applyGigToMission(saveManager.load(), {
+          stars: data.stars,
+          newStars: data.newStars,
+          coins,
+        });
+    if (mission) saveManager.save(mission.save);
     const save = saveManager.load();
-    const vaultBefore = save.vault - coins - (mission.completed ? mission.mission.reward : 0);
+    const requestPaid = mission?.completed ? mission.mission.reward : 0;
+    const vaultBefore = save.vault - coins - requestPaid;
 
     // Upright, the same column is shown a little smaller with the pill above it and Granny below.
     const frame = view.portrait ? portraitResultsFrame(view.width, view.height) : null;
@@ -198,8 +207,8 @@ export class ResultsScene extends Phaser.Scene {
 
     score.start(() => {
       this._pill.setValue(saveManager.load().vault);
-      if (mission.completed) {
-        showToast(this, toast.x, toast.y, `Request done! +${mission.mission.reward}`);
+      if (requestPaid > 0) {
+        showToast(this, toast.x, toast.y, `Request done! +${requestPaid}`);
       }
       if (data.newStars > 0 && isVenueComplete(save, data.worldId)) {
         // Said once: the moment the world's last star lands. The main button already points at the stars left elsewhere.

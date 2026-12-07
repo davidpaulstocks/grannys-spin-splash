@@ -124,8 +124,11 @@ async function boot(): Promise<void> {
   // resized, every camera re-centred, edge-pinned things re-place themselves (utils/view.ts), and
   // the menu screens, which lay themselves out once, are drawn again.
   const RELAID_SCENES = ['HomeScene', 'TourScene', 'ShopScene', 'GranniesScene', 'ListenScene'];
-  /** A gig cannot be re-laid while it runs: when the screen is turned it starts again from the count-in. */
-  const RESTARTED_ON_TURN = ['GameScene', 'JamScene'];
+  /**
+   * A gig cannot be re-laid while it runs: when the screen is turned it starts again from the
+   * count-in. The results screen is built for one way up, so a turn shows the same result again.
+   */
+  const RESTARTED_ON_TURN = ['GameScene', 'JamScene', 'ResultsScene'];
   /**
    * Fits the canvas to the page as it is now. Poki's Inspector showed the game cropped, or left
    * small, after it changed the size of the frame the game sits in: the canvas kept the size from
