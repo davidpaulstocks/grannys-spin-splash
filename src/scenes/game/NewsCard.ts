@@ -26,6 +26,8 @@ export interface GigNews {
   readonly world?: string | undefined;
   readonly granny?: string | undefined;
   readonly blaster?: string | undefined;
+  /** Total stars before and after the gig just passed: the tour beat walks Granny between them. */
+  readonly stars?: { readonly before: number; readonly after: number } | undefined;
 }
 
 /** How long the gig waits before GO when there is news, ms (the cards stay a little longer). */
@@ -40,6 +42,8 @@ const TIMING = { inMs: 220, holdMs: 1550, outMs: 240, from: 0.6 } as const;
 const DEPTH = 500;
 /** How far down the screen the row of cards sits, as a share of its height. */
 const ROW_AT = 0.4;
+/** Where the row sits when the tour beat's strip is above it. */
+export const ROW_UNDER_STRIP = 0.6;
 
 /** True when there is anything to announce. */
 export function hasNews(news: GigNews | undefined): news is GigNews {
@@ -47,7 +51,7 @@ export function hasNews(news: GigNews | undefined): news is GigNews {
 }
 
 /** Shows the cards over the wall; they leave by themselves. */
-export function showNews(scene: Phaser.Scene, news: GigNews): void {
+export function showNews(scene: Phaser.Scene, news: GigNews, rowAt = ROW_AT): void {
   const items: {
     name: string;
     picture: (x: number, y: number) => Phaser.GameObjects.Image | null;
@@ -91,7 +95,7 @@ export function showNews(scene: Phaser.Scene, news: GigNews): void {
 
   const total = items.length * CARD.width + (items.length - 1) * CARD.gap;
   const centreX = (view.left + view.right) / 2;
-  const y = view.top + (view.bottom - view.top) * ROW_AT;
+  const y = view.top + (view.bottom - view.top) * rowAt;
   items.forEach((item, i) => {
     const x = centreX - total / 2 + CARD.width / 2 + i * (CARD.width + CARD.gap);
     const card = scene.add.container(x, y).setDepth(DEPTH);

@@ -139,3 +139,15 @@ describe('GigScore steal', () => {
     expect(score.stars).toBe(3);
   });
 });
+
+describe('a full band wins the gig', () => {
+  it('locks all three stars at once, whatever the coin total, and says so once', () => {
+    const said: string[] = [];
+    const score = new GigScore((_x, _y, message) => said.push(message), [100, 200, 300]);
+    score.addCoins(20);
+    score.lockAllStars();
+    expect(score.stars).toBe(3);
+    score.lockAllStars();
+    expect(said).toEqual(['THREE STARS!']);
+  });
+});

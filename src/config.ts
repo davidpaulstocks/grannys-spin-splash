@@ -348,6 +348,17 @@ export const PUMP_REFILL_MS = 2000;
  * heads-up shown exactly once per round, matching the prototype's own
  * single early warning before the real urgency phase begins.
  */
+/**
+ * A full band wins the gig (2026-12-07). Poki's playtesters kept leaving at the game's best
+ * moment: the whole band gold, SPLASH FRENZY on the wall, and then five seconds of a locked wall
+ * with nothing left to do. So when every instrument is at full speed the Frenzy plays for
+ * `FULL_BAND_FINALE_MS`, the time left on the clock is paid out as coins, the gig is won with
+ * three stars and play goes straight on to the next, bigger band. Set to false for the old rule
+ * (a gig always runs its whole clock).
+ */
+export const FULL_BAND_WINS = true;
+export const FULL_BAND_FINALE_MS = 2600;
+
 export const URGENT_COUNTDOWN_SECONDS = 5; // was 10: big numbers and a shake a second covered half of a 20-second gig
 export const TWENTY_SECOND_CALLOUT_AT = 20;
 /** The final 3 seconds get the loudest tick + biggest shake + reddest number (prototype: `secs<=3`). */

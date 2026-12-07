@@ -12,6 +12,8 @@ import {
   GAME_HEIGHT,
   GAME_WIDTH,
   GRANNY_Y_FROM_BOTTOM,
+  FULL_BAND_FINALE_MS,
+  FULL_BAND_WINS,
   LOW_POWER,
   WATER_PARTICLE_MAX_POOL,
 } from '../config';
@@ -24,7 +26,7 @@ import { DEFAULT_WORLD_ID, WORLD_DEFS } from '../entities/world/world.data';
 import type { WorldDef } from '../entities/world/world.types';
 import { gigFor, type GigDef } from '../entities/world/gigs.data';
 import { buildWall, wallAreaFor } from '../entities/world/wallBuilder';
-import { currentGig } from '../systems/Progress';
+import { currentGig, totalStars, venueStars } from '../systems/Progress';
 import { drawWorldBackground } from '../entities/world/worldBackgrounds';
 import { DEFAULT_GRANNY_ID } from '../entities/granny/granny.data';
 import { Granny } from '../entities/granny/Granny';
@@ -64,9 +66,12 @@ import { CountIn } from './game/CountIn';
 import { CountdownUrgency } from './game/CountdownUrgency';
 import { bindPauseHandlers } from './game/pauseHandlers';
 import { FireControl } from './game/FireControl';
-import { blasterPlatePoint } from '../ui/GoalPlates';
+import { blasterBadgePoint } from '../ui/BarPrizes';
 import { BlasterTaste } from './game/BlasterTaste';
-import { hasNews, NEWS_BEAT_MS, showNews, type GigNews } from './game/NewsCard';
+import { BlasterPrize, celebrateBlaster } from './game/BlasterPrize';
+import { NEWS_BEAT_MS, ROW_UNDER_STRIP, showNews, type GigNews } from './game/NewsCard';
+import { tourBeatMs, tourSpan } from './game/prizeRules';
+import { showTourBeat } from './game/TourBeat';
 import { TapBlast } from './game/TapBlast';
 import { walkThroughStop } from './game/walkThrough';
 import { handOverNow } from './results/blasterHandover';
@@ -107,6 +112,9 @@ export class GameScene extends Phaser.Scene {
   private _started = false;
   private _tapBlast: TapBlast | null = null;
   private _taste: BlasterTaste | null = null;
+  private _prize: BlasterPrize | null = null;
+  /** The next world still locked as the gig began: its id, the stars it needed, and this gig's best before. */
+  private _worldGoal: { id: string; needed: number; bestBefore: number } | null = null;
   private _walkedOn = false;
   private _news: GigNews | undefined;
   /** Whether a real click led here (see GameSceneData.playerClicked). */
@@ -244,6 +252,7 @@ export class GameScene extends Phaser.Scene {
 
     this._createOverlays();
     this._taste = this._createTaste();
+    this._createPrizes();
 
     this.scene.launch('HUDScene');
     this._hud = this.scene.get('HUDScene') as HUDScene;
@@ -251,7 +260,7 @@ export class GameScene extends Phaser.Scene {
     this._input.on('first-input', () => this._countIn.tap());
     this._input.on('pause', () => this._pauseGame());
     this._input.on('blast', () => this._tapBlast?.blast());
-    this._frenzyMeter.on('full', () => this._frenzy.start());
+    this._frenzyMeter.on('full', () => this._onFullBand());
     // At 80% of the band at full the orchestra leans in toward the Frenzy drop.
     this._frenzyMeter.on('miniHigh', () => audioOrchestra.onFrenzyNear());
     this._frenzyMeter.on('miniHigh', () => this._lights.hintMissing());
@@ -271,13 +280,13 @@ export class GameScene extends Phaser.Scene {
       spinners: () => this._spinners,
       playerClicked: this._playerClicked,
       instant: !saveManager.load().hasPlayed || this._walkedOn,
-      walkOnBeatMs: hasNews(this._news) ? NEWS_BEAT_MS : undefined,
+      walkOnBeatMs: this._openingBeatMs(),
       onBegin: () => {
         this._guide.maybeShowGhostFinger(this._spinners);
       },
       onGo: () => this._beginGig(),
     });
-    if (hasNews(this._news)) showNews(this, this._news);
+    this._showNews();
     this._countIn.open();
 
     // A paused scene never sees fingers lift, so held pointer state is dropped both ways
@@ -357,6 +366,7 @@ export class GameScene extends Phaser.Scene {
 
     if (this._started) {
       this._taste?.update(time, roundMs - this._timeRemainingMs, this._timeRemainingMs);
+      this._prize?.update(this._reward.displayedCoins(time));
       this._reward.update(time, delta);
       this._timeRemainingMs = Math.max(0, this._timeRemainingMs - delta);
       this._urgency.update(this._timeRemainingMs);
@@ -386,9 +396,34 @@ export class GameScene extends Phaser.Scene {
       area: wallAreaFor(this._world),
       hand: () => this._fire.hand,
       granny: () => this._granny,
-      plate: blasterPlatePoint,
+      plate: blasterBadgePoint,
       hold: (gun) => this._holdBlaster(gun),
     });
+  }
+
+  /** The prizes in sight on the score bar: the next blaster (won mid-gig) and the next world. */
+  private _createPrizes(): void {
+    const save = saveManager.load();
+    this._prize = new BlasterPrize({
+      scene: this,
+      save,
+      granny: () => this._granny,
+      hold: (gun) => {
+        this._taste?.stop();
+        this._holdBlaster(gun);
+      },
+    });
+    const held = totalStars(save);
+    const next = [...WORLD_DEFS]
+      .sort((a, b) => a.starsToOpen - b.starsToOpen)
+      .find((w) => w.starsToOpen > held);
+    this._worldGoal = next
+      ? {
+          id: next.id,
+          needed: next.starsToOpen - held,
+          bestBefore: venueStars(save, this._world.id)[this._gig.index] ?? 0,
+        }
+      : null;
   }
 
   /** Puts a blaster in Granny's hands mid-gig: its picture, its shots. The pay clock keeps the one she owns. */
@@ -401,6 +436,20 @@ export class GameScene extends Phaser.Scene {
     this._collisions.setGun(gun);
   }
 
+  /**
+   * The whole band is at full speed: SPLASH FRENZY, and (`FULL_BAND_WINS`) after a short finale
+   * the gig is won there and then, the rest of the clock paid out as coins.
+   */
+  private _onFullBand(): void {
+    this._frenzy.start();
+    if (!FULL_BAND_WINS) return;
+    this.time.delayedCall(FULL_BAND_FINALE_MS * this._talents.frenzyLength, () => {
+      if (this._roundOver || !this._started) return;
+      this._reward.fullBandWin(this._timeRemainingMs);
+      this._timeRemainingMs = 0;
+    });
+  }
+
   /** Creates the GameScene-owned visual overlays that aren't part of HUDScene: the aim crosshair and the pause button. */
   private _createOverlays(): void {
     this._tapBlast = new TapBlast({
@@ -410,6 +459,9 @@ export class GameScene extends Phaser.Scene {
       seatOf: (spinner) => this._spinners.indexOf(spinner),
       gun: () => this._gun,
       live: () => this._started && !this._roundOver,
+      onHit: (spinner) => {
+        if (this._frenzy.active) this._reward.frenzyTap(spinner);
+      },
     });
     this._fire = new FireControl({
       scene: this,
@@ -484,6 +536,16 @@ export class GameScene extends Phaser.Scene {
     if (!save.hasPlayed) saveManager.save({ ...save, hasPlayed: true });
     poki.gameplayStart();
     gigStarted(this._world.id, this._gig.index);
+    // A blaster handed over on the way in is celebrated as the gig starts, over play.
+    const arrived = GUN_DEFS.find((g) => g.id === this._news?.blaster);
+    if (arrived) {
+      celebrateBlaster(
+        this,
+        arrived,
+        () => this._granny,
+        () => audioOrchestra.accent('powerup'),
+      );
+    }
   }
 
   /** Starts the gig at once with no count-in. Used by the dev balance bot (src/dev/botSim.ts); play goes through CountIn. */
@@ -588,15 +650,17 @@ export class GameScene extends Phaser.Scene {
       playerClicked: true,
       walkedOn: true,
       news: {
-        world: onward.newWorld ? onward.stop.venueId : undefined,
         granny,
-        blaster: handed?.id,
+        // A blaster won and celebrated in the gig needs no second announcement.
+        blaster: handed && handed.id !== this._prize?.wonId ? handed.id : undefined,
+        stars: { before: totalStars(save) - resultData.newStars, after: totalStars(save) },
       },
     });
     return true;
   }
 
   private _refreshHud(): void {
+    const goal = this._worldGoal;
     this._hud.refresh(
       buildHudData({
         timeRemainingMs: this._timeRemainingMs,
@@ -606,7 +670,39 @@ export class GameScene extends Phaser.Scene {
         gun: this._gun,
         spinners: this._spinners,
         reward: this._reward,
+        blasterGoal: this._prize?.hud(this._reward.displayedCoins(this.time.now)) ?? null,
+        worldGoal: goal
+          ? {
+              id: goal.id,
+              starsLeft: Math.max(
+                0,
+                goal.needed - Math.max(0, this._reward.stars - goal.bestBefore),
+              ),
+            }
+          : null,
       }),
     );
+  }
+
+  /** The stretch of stepping stones this gig opens on, when the gig before it won stars. */
+  private _tourSpan(): ReturnType<typeof tourSpan> {
+    const stars = this._news?.stars;
+    return stars ? tourSpan(WORLD_DEFS, stars.before, stars.after) : null;
+  }
+
+  /** How long a walked-on gig waits before GO: long enough for the tour beat and any cards. */
+  private _openingBeatMs(): number | undefined {
+    const span = this._tourSpan();
+    const cards = this._news?.granny ? NEWS_BEAT_MS : 0;
+    const beat = Math.max(cards, span ? tourBeatMs(span) : 0);
+    return beat > 0 ? beat : undefined;
+  }
+
+  /** What was won on the way in: Granny's hop along the stones, and a card for a granny or a blaster. */
+  private _showNews(): void {
+    const span = this._tourSpan();
+    if (span) showTourBeat(this, span, this._grannyId);
+    const granny = this._news?.granny;
+    if (granny) showNews(this, { granny }, span ? ROW_UNDER_STRIP : undefined);
   }
 }

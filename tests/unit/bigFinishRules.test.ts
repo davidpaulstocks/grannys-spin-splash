@@ -120,3 +120,14 @@ describe('coinsToNextStar', () => {
     expect(coinsToNextStar(500, targets, 1)).toBe(0);
   });
 });
+
+describe('the water bonus of a full-band win', () => {
+  it('pays the time left as a full band would have, at the groove and the coin boost', async () => {
+    const { waterBonus } = await import('../../src/scenes/game/bigFinishRules');
+    // 5 s left is 10 pay ticks; 4 instruments at 4 coins each; groove x2; boost x1.5.
+    expect(waterBonus(5000, 4, 2, 1.5)).toBe(10 * 4 * 4 * 2 * 1.5);
+    expect(waterBonus(0, 4, 2, 1.5)).toBe(0);
+    expect(waterBonus(-50, 4, 2, 1.5)).toBe(0);
+    expect(waterBonus(499, 4, 1, 1)).toBe(0);
+  });
+});

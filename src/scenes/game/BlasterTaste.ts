@@ -115,6 +115,13 @@ export class BlasterTaste {
     if (this._stage === 'held' && time >= this._heldUntil) this.giveBack();
   }
 
+  /** Ends the taste without touching what she holds: she has just been handed a blaster for keeps. */
+  stop(): void {
+    this._bubble?.destroy();
+    this._bubble = null;
+    this._stage = 'done';
+  }
+
   /** Her own blaster is back in her hands: at the end of the taste, and at the whistle if it is still running. */
   giveBack(): void {
     if (this._stage !== 'held') {

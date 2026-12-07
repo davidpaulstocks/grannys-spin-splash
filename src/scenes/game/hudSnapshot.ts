@@ -3,7 +3,7 @@
 import type { WaterCannon } from '../../entities/waterParticle/WaterCannon';
 import type { GunDef } from '../../entities/gun/gun.types';
 import type { Spinner } from '../../entities/spinner/Spinner';
-import type { HudRefreshData } from '../../types/hud';
+import type { HudBlasterGoal, HudRefreshData, HudWorldGoal } from '../../types/hud';
 import type { RewardLoop } from './RewardLoop';
 
 const PERCENT = 100;
@@ -18,6 +18,8 @@ export interface HudSources {
   readonly gun: GunDef;
   readonly spinners: readonly Spinner[];
   readonly reward: RewardLoop;
+  readonly blasterGoal: HudBlasterGoal | null;
+  readonly worldGoal: HudWorldGoal | null;
 }
 
 /** Builds one frame's HUD data: clock, water, the wall's spinners, and the coin/stars/groove readout. */
@@ -41,5 +43,7 @@ export function buildHudData(s: HudSources): HudRefreshData {
     grooveLevel: s.reward.groove.level,
     grooveRing: s.reward.groove.ring,
     jackpot: s.reward.jackpot,
+    blasterGoal: s.blasterGoal,
+    worldGoal: s.worldGoal,
   };
 }

@@ -6,7 +6,7 @@
  */
 
 import { SpinnerState } from '../../entities/spinner/spinner.types';
-import { payFor, type StarTargets } from './GigScore';
+import { PAY_TICK_MS, payFor, type StarTargets } from './GigScore';
 
 /** A bow is worth this many pay ticks of the instrument's state, so a full-speed bow beats a whole second of playing. */
 export const BOW_BONUS_TICKS = 6;
@@ -103,6 +103,21 @@ export function planBows(
     };
   });
   return { bows, fullBand, cascadeMs: Math.round(Math.max(0, band.length - 1) * gap) };
+}
+
+/**
+ * The water bonus of a full-band win: the gig ends at once, and the time left on the clock is
+ * paid as if the whole band had gone on playing at full speed (at the groove and the blaster's
+ * coin boost, without the Frenzy's doubling). Whole coins.
+ */
+export function waterBonus(
+  leftMs: number,
+  bandSize: number,
+  grooveLevel: number,
+  coinBoost: number,
+): number {
+  const ticks = Math.floor(Math.max(0, leftMs) / PAY_TICK_MS);
+  return Math.round(ticks * bandSize * payFor(SpinnerState.FULL) * grooveLevel * coinBoost);
 }
 
 /** The word that goes with `stars` earned (0 to 3). */

@@ -15,17 +15,11 @@ import {
   COUNTDOWN_TICK_SHAKE_DURATION_MS,
   COUNTDOWN_TICK_SHAKE_INTENSITY,
   FINAL_COUNTDOWN_SECONDS,
-  TWENTY_SECOND_CALLOUT_AT,
   URGENT_COUNTDOWN_SECONDS,
 } from '../../config';
 import { showCountdownNumber } from './stageMessages';
 
-/** "20 SECONDS!" is a sentence, so it is set smaller than a count-down number. */
-const TWENTY_CALLOUT_SIZE = 48;
-
 export class CountdownUrgency {
-  /** Whether the one-time "20 SECONDS!" has been shown. */
-  private _shownTwenty = false;
   /** Last whole second the tick/shake fired for — guards against re-firing every frame within the same second. */
   private _lastSecond = -1;
 
@@ -34,20 +28,16 @@ export class CountdownUrgency {
   /** Forgets the last tick — covers first boot and a "Play Again" restart alike. */
   reset(): void {
     this._lastSecond = -1;
-    this._shownTwenty = false;
   }
 
   /**
    * Ticks and shakes once per whole second inside the urgent window, and puts
-   * the big number on the stage. "20 SECONDS!" shows once; there is no
+   * the big number on the stage. ("20 SECONDS!" was removed 2026-12-07: most gigs are 20 seconds
+   * long, so it landed on the gig's first second, over whatever was being announced.) There is no
    * "TIME'S UP!" (the Big Finish says it).
    */
   update(timeRemainingMs: number): void {
     const seconds = Math.ceil(timeRemainingMs / 1000);
-    if (seconds === TWENTY_SECOND_CALLOUT_AT && !this._shownTwenty) {
-      this._shownTwenty = true;
-      showCountdownNumber(this._scene, '20 SECONDS!', seconds, TWENTY_CALLOUT_SIZE);
-    }
     if (seconds > URGENT_COUNTDOWN_SECONDS || seconds === this._lastSecond) return;
     this._lastSecond = seconds;
     if (seconds > 0) showCountdownNumber(this._scene, String(seconds), seconds);

@@ -8,21 +8,18 @@
  * One Cloud plate backs all of it, so it reads as a single HUD element and
  * never fights the painted backdrop. Logical 1280x720 layout: the plate spans
  * x 296 to 984, y 4 to 140; the coin and number sit at y 40, the bar centred on
- * y 88, the badge to the left of the bar, each star's coin target in small
- * type under the star, and in the last seconds an "N to go!" chase to the
- * right of the bar.
+ * y 74, the badge to the left of the bar, and the prizes in sight on the bar itself
+ * (`BarPrizes`): the next blaster hanging from it and the next world at its far end.
  */
 
 import Phaser from 'phaser';
 
-import { URGENT_COUNTDOWN_SECONDS } from '../config';
-import { coinsToNextStar } from '../scenes/game/bigFinishRules';
 import type { HudRefreshData } from '../types/hud';
-import { COLOUR, COLOUR_HEX } from '../utils/colour';
-import { formatCount } from '../utils/formatCount';
+import { addBaked, BAKED_SCALE, bakeGraphics } from '../utils/bake';
+import { COLOUR } from '../utils/colour';
 import { pillRadius } from '../utils/math';
 import { EASE } from '../utils/tween';
-import { textStyle } from '../utils/typography';
+import { BarPrizes } from './BarPrizes';
 import { GrooveBadge } from './GrooveBadge';
 import { drawStarIcon } from './icons';
 import { createPanel } from './Panel';
@@ -46,20 +43,30 @@ const PLATE_ALPHA = 0.95;
 /** Where the plate ends, so the goal headline can sit just under it. */
 export const SCORE_PLATE_BOTTOM = PLATE_TOP + PLATE_HEIGHT;
 
-const BAR_LEFT = 440;
-const BAR_WIDTH = 400;
-const BAR_HEIGHT = 16;
-const BAR_Y = 72;
+const BAR_LEFT = 430;
+const BAR_WIDTH = 370;
+const BAR_HEIGHT = 24;
+const BAR_Y = 74;
 const BAR_OUTLINE_PX = 4;
 const BAR_FILL_INSET = 3;
 /** How quickly the fill catches up with the coins, per second. */
 const BAR_CATCH_UP_RATE = 10;
 const BADGE_X = 352;
 const BADGE_Y = PLATE_TOP + PLATE_HEIGHT / 2;
-/** The last-seconds chase, left-aligned just right of the bar's last star. */
-const TO_GO_X = BAR_LEFT + BAR_WIDTH + 36;
+/** The next world's picture, at the right-hand end of the plate. */
+const WORLD_X = 904;
+const WORLD_Y = 60;
+/** The bright cap at the fill's leading edge: it jumps each time coins land, so the bar is seen to fill. */
+const CAP = {
+  key: 'score_bar_cap',
+  radius: 11,
+  outline: 3,
+  pop: 1.7,
+  ms: 200,
+  everyMs: 110,
+} as const;
 
-const STAR_RADIUS = 14;
+const STAR_RADIUS = 16;
 const STAR_OUTLINE_PX = 3;
 const STAR_UNLIT = 0xd8d4c6;
 const STAR_POP_SCALE = 1.8;
@@ -73,8 +80,10 @@ export class ScoreBar {
   private readonly _fill: Phaser.GameObjects.Graphics;
   private readonly _badge: GrooveBadge;
   private _stars: Phaser.GameObjects.Graphics[] = [];
-  private readonly _toGo: Phaser.GameObjects.Text;
-  private _lastToGo = -1;
+  private readonly _prizes: BarPrizes;
+  private readonly _cap: Phaser.GameObjects.Image;
+  private _lastCoins = 0;
+  private _capNextAt = 0;
   private _litStars = 0;
   private _frac = 0;
   private _drawnFrac = -1;
@@ -97,15 +106,22 @@ export class ScoreBar {
     this._fill = scene.add.graphics({ y: this._top });
     this._counter = new ScoreCounter(scene, SCORE_COIN_X, this._top + SCORE_COIN_Y, 'bare');
     this._badge = new GrooveBadge(scene, BADGE_X, this._top + BADGE_Y);
-    this._toGo = scene.add
-      .text(
-        TO_GO_X,
-        this._top + BAR_Y,
-        '',
-        textStyle('bodyM', COLOUR_HEX.heatOrange, COLOUR_HEX.ink),
-      )
-      .setOrigin(0, 0.5)
+    bakeGraphics(scene, CAP.key, CAP.radius + CAP.outline + 1, (g) => {
+      g.fillStyle(COLOUR.ink, 1);
+      g.fillCircle(0, 0, CAP.radius + CAP.outline);
+      g.fillStyle(COLOUR.cloud, 1);
+      g.fillCircle(0, 0, CAP.radius);
+    });
+    this._cap = addBaked(scene, CAP.key)
+      .setPosition(BAR_LEFT, this._top + BAR_Y)
+      .setScale(BAKED_SCALE)
       .setVisible(false);
+    this._prizes = new BarPrizes(scene, {
+      left: BAR_LEFT,
+      width: BAR_WIDTH,
+      y: this._top + BAR_Y,
+      world: { x: WORLD_X, y: this._top + WORLD_Y },
+    });
   }
 
   /** Call once per frame with the HUD's snapshot and the time since the last call. */
@@ -128,17 +144,27 @@ export class ScoreBar {
     this._lightStars(lit);
 
     this._badge.update(data.grooveLevel, data.grooveRing, data.jackpot);
-    this._updateToGo(data);
+    this._prizes.update(data);
+    this._moveCap(data.coins);
   }
 
-  /** In the last seconds, while a star is within reach, how many coins it still needs. */
-  private _updateToGo(data: HudRefreshData): void {
-    const chasing = data.secondsRemaining > 0 && data.secondsRemaining <= URGENT_COUNTDOWN_SECONDS;
-    const toGo = chasing ? coinsToNextStar(data.coins, data.starTargets, data.stars) : 0;
-    if (toGo === this._lastToGo) return;
-    this._lastToGo = toGo;
-    this._toGo.setVisible(toGo > 0);
-    if (toGo > 0) this._toGo.setText(`${formatCount(toGo)} to go!`);
+  /** The cap rides the fill's leading edge and jumps whenever coins land. */
+  private _moveCap(coins: number): void {
+    const cap = this._cap;
+    cap.setVisible(this._frac > 0).setX(BAR_LEFT + BAR_WIDTH * this._frac);
+    const landed = coins > this._lastCoins;
+    this._lastCoins = coins;
+    const now = this._scene.time.now;
+    if (!landed || now < this._capNextAt) return;
+    this._capNextAt = now + CAP.everyMs;
+    this._scene.tweens.killTweensOf(cap);
+    cap.setScale(BAKED_SCALE * CAP.pop);
+    this._scene.tweens.add({
+      targets: cap,
+      scale: BAKED_SCALE,
+      duration: CAP.ms,
+      ease: EASE.standardOut,
+    });
   }
 
   private _drawFill(): void {

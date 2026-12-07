@@ -85,6 +85,18 @@ export class GigScore {
     this._lockStars();
   }
 
+  /** Every star at once: a full band wins the gig outright (`FULL_BAND_WINS`). */
+  lockAllStars(): void {
+    if (this._stars >= this._targets.length) return;
+    this._stars = this._targets.length;
+    this._float(
+      GAME_WIDTH / 2,
+      STAR_TEXT_Y,
+      STAR_LABELS[this._stars - 1] ?? '',
+      COLOUR_HEX.sunnyGold,
+    );
+  }
+
   /**
    * Takes coins away (a thief's loot). The total never goes below 0 and stars
    * already locked in stay locked. Returns the coins actually taken.

@@ -49,6 +49,8 @@ export interface TapBlastDeps {
   readonly gun: () => GunDef;
   /** True while a gig is being played (after GO, before the whistle). */
   readonly live: () => boolean;
+  /** A blast has landed on this instrument. */
+  readonly onHit?: (spinner: Spinner) => void;
 }
 
 export class TapBlast {
@@ -88,6 +90,7 @@ export class TapBlast {
     spawnSparks(d.scene, spinner.x, spinner.y, COLOUR.sunnyGold);
     this._ring(spinner.x, spinner.y, COLOUR.sunnyGold, RING);
     d.scene.cameras.main.shake(KICK.ms, KICK.intensity);
+    d.onHit?.(spinner);
     const seat = d.seatOf(spinner);
     if (seat >= 0) audioOrchestra.onSpinnerHit(seat);
   }

@@ -20,6 +20,7 @@ import { view } from '../../utils/view';
 import { Groove } from '../../systems/Groove';
 import { scoreCoinPoint } from '../../ui/ScoreBar';
 import { CoinFountain, COIN_TRAVEL_MS } from './CoinFountain';
+import { waterBonus } from './bigFinishRules';
 import { GigScore, payFor, type StarTargets } from './GigScore';
 import { showStageBanner } from './stageMessages';
 import { STAGE_PRIORITY } from './stageRules';
@@ -30,6 +31,8 @@ const DROP_OUT_GRACE_MS = 1000;
 const AFTER_FRENZY_GRACE_MS = 2500;
 /** How long a "TWO STARS!" call-out stays on the stage once it has landed, ms. */
 const STAR_CALLOUT_HOLD_MS = 700;
+/** A blast that lands in Splash Frenzy pays this many pay ticks of a full-speed instrument. */
+const FRENZY_TAP_TICKS = 2;
 /** A visitor's coins fly as full-speed coins. */
 const COIN_BURST_PAY = 4;
 
@@ -174,6 +177,25 @@ export class RewardLoop {
     this._score.addCoins(amount);
     this._flying.push({ at: this._d.scene.time.now, amount });
     this._fountain.throwCoins(from.map((p) => ({ x: p.x, y: p.y, pay: COIN_BURST_PAY })));
+  }
+
+  /**
+   * The whole band is playing and the gig is won there and then (`FULL_BAND_WINS`): the time
+   * left on the clock is paid out as coins from every instrument, and all three stars are held.
+   */
+  fullBandWin(leftMs: number): void {
+    const spinners = this._d.spinners();
+    const bonus = waterBonus(leftMs, spinners.length, this.groove.level, this._d.gun.coinBoost);
+    if (bonus > 0) this.payBurst(spinners, bonus);
+    this._score.lockAllStars();
+  }
+
+  /** A blast that lands during Splash Frenzy pays on the spot: the climax is something to do, not to watch. */
+  frenzyTap(at: { readonly x: number; readonly y: number }): void {
+    const amount = Math.round(
+      payFor(SpinnerState.FULL) * FRENZY_TAP_TICKS * this.groove.level * this._d.gun.coinBoost,
+    );
+    this.payBurst([at], amount);
   }
 
   /** Splash Frenzy has started: straight to the top groove. */
