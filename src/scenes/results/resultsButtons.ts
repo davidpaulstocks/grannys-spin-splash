@@ -3,11 +3,17 @@
  * where it goes is `planMain`) is the only green thing on the screen, with
  * round Home (and, when the main button leads elsewhere, Retry) beside it. The
  * line that says why to press it sits ABOVE the main button, inside the screen.
+ *
+ * While a new blaster can be bought, the green button is GET IT and the way
+ * on is a smaller white button beside it (the owner, 2026-12-07): a small
+ * child presses the big green button every time, and one who never buys a
+ * blaster stops winning stars. Once it is bought the row goes back to normal.
  */
 
 import type Phaser from 'phaser';
 
 import type { TourStop } from '../../systems/Progress';
+import type { NextReward } from '../../systems/Rewards';
 import { createButton } from '../../ui/Button';
 import { drawHomeIcon, drawRetryIcon } from '../../ui/icons';
 import { createIconButton } from '../../ui/IconButton';
@@ -16,11 +22,14 @@ import { textStyle } from '../../utils/typography';
 import {
   ACTIONS_Y,
   CENTRE_X,
+  GET_IT_MIN_WIDTH,
+  GET_IT_X,
   HOME_X,
   ICON_DIAMETER,
   JOINS_CENTRE_Y,
   JOINS_MAX_WIDTH,
   MAIN_MIN_WIDTH,
+  ONWARD_X,
   RETRY_X,
 } from './resultsLayout';
 import type { MainPlan } from './resultsPlan';
@@ -31,20 +40,52 @@ export interface ResultsButtonsConfig {
   readonly here: TourStop;
   readonly onPlay: (stop: TourStop) => void;
   readonly onHome: () => void;
+  /** The new blaster that can be bought right now, or null. Asked again each time the row is drawn. */
+  readonly blaster: () => NextReward | null;
+  /** GET IT was pressed: buy it and show it off, then call `done` so the row is drawn again. */
+  readonly onGet: (reward: NextReward, done: () => void) => void;
 }
 
 /** Builds the row and the line above it. */
 export function buildResultsButtons(scene: Phaser.Scene, config: ResultsButtonsConfig): void {
   const { plan, here } = config;
-  createButton(scene, {
-    x: CENTRE_X,
-    y: ACTIONS_Y,
-    label: plan.label,
-    variant: 'primary',
-    size: 'lg',
-    minWidth: MAIN_MIN_WIDTH,
-    onClick: () => config.onPlay(plan.target),
-  });
+  let row: Phaser.GameObjects.GameObject[] = [];
+  const draw = (): void => {
+    row.forEach((part) => part.destroy());
+    const reward = config.blaster();
+    row = reward
+      ? [
+          createButton(scene, {
+            x: GET_IT_X,
+            y: ACTIONS_Y,
+            label: 'GET IT!',
+            variant: 'primary',
+            size: 'lg',
+            minWidth: GET_IT_MIN_WIDTH,
+            onClick: () => config.onGet(reward, draw),
+          }),
+          createButton(scene, {
+            x: ONWARD_X,
+            y: ACTIONS_Y,
+            label: plan.label,
+            variant: 'secondary',
+            size: 'md',
+            onClick: () => config.onPlay(plan.target),
+          }),
+        ]
+      : [
+          createButton(scene, {
+            x: CENTRE_X,
+            y: ACTIONS_Y,
+            label: plan.label,
+            variant: 'primary',
+            size: 'lg',
+            minWidth: MAIN_MIN_WIDTH,
+            onClick: () => config.onPlay(plan.target),
+          }),
+        ];
+  };
+  draw();
   if (plan.showRetry) {
     createIconButton(scene, {
       x: RETRY_X,

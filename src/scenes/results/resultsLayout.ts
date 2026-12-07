@@ -61,6 +61,10 @@ export const MAIN_HEIGHT = 84;
 export const MAIN_LIP = 9;
 export const MAIN_SHADOW = 6;
 export const MAIN_MIN_WIDTH = 340;
+/** While a new blaster can be bought: GET IT (the big green button) and, to its right, the way on. */
+export const GET_IT_MIN_WIDTH = 300;
+export const GET_IT_X = 590;
+export const ONWARD_X = 880;
 export const ACTIONS_Y = 640;
 export const MAIN_TOP = ACTIONS_Y - MAIN_HEIGHT / 2;
 export const MAIN_BOTTOM = ACTIONS_Y + MAIN_HEIGHT / 2 + MAIN_LIP + MAIN_SHADOW;

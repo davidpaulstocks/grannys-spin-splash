@@ -119,6 +119,12 @@ export function shopHasNews(save: SaveData): boolean {
   return newGun || affordableUpgrade(save) !== null;
 }
 
+/** The new blaster the player can buy right now (the next one on the ladder, when the coins are there), or null. */
+export function affordableBlaster(save: SaveData): NextReward | null {
+  const next = nextReward(save);
+  return next && next.kind === 'gun' && next.canAfford ? next : null;
+}
+
 /** The next venue still locked and how many more stars it needs, or null when all are open. */
 export function nextVenue(
   save: SaveData,
