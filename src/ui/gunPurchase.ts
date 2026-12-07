@@ -13,6 +13,7 @@ import { gunLevelIn } from '../entities/gun/gunLevels';
 import { saveManager } from '../systems/SaveManager';
 import { UnlockManager } from '../systems/UnlockManager';
 import { showGunPreview, showGunReveal, type GunRevealConfig } from './GunReveal';
+import { tryGunAfterAd } from './gunTrial';
 
 /** What was equipped before a purchase; take it before spending anything. */
 export interface EquippedGun {
@@ -91,6 +92,7 @@ export function previewGunReveal(
     gunId,
     have,
     price: def.cost,
+    onTry: () => void tryGunAfterAd(scene, gunId),
     ...(have >= def.cost
       ? {
           onBuy: (): GunRevealConfig | null => {

@@ -23,7 +23,16 @@ export function testSaveLink(search: string): TestSaveKind | null {
   return params.get(GUNS_PARAM) === ALL ? 'guns' : null;
 }
 
-/** The page's query string, or none where there is no page (unit tests). */
+/**
+ * Test links work in development and in a build made with `VITE_TEST_LINKS=1` (the owner's own
+ * play-test site, set in .github/workflows/pages.yml). A plain `npm run build`, which is what goes
+ * to Poki, has none of them: every link reads the address through `pageSearch()`, which is empty there.
+ */
+export const TEST_LINKS_ENABLED: boolean =
+  import.meta.env.DEV || import.meta.env.VITE_TEST_LINKS === '1';
+
+/** The page's query string for the test links: empty where they are switched off, or where there is no page (unit tests). */
 export function pageSearch(): string {
-  return typeof window === 'undefined' ? '' : window.location.search;
+  if (!TEST_LINKS_ENABLED || typeof window === 'undefined') return '';
+  return window.location.search;
 }

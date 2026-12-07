@@ -14,25 +14,38 @@
  */
 
 import * as poki from '../poki';
-import type { RewardSize } from '../poki';
-
-/** CLAUDE.md §11.1 — a commercial break shows on every *2nd* "Play Again", not every one. */
-const RUNS_BETWEEN_COMMERCIAL_BREAKS = 2;
 
 /**
- * ⚠️ **MUST BE `true` BEFORE POKI SUBMISSION.** ⚠️
- *
- * Temporarily false (2026-09-12, direct user request: "disable all the ads
- * for now, it's annoying while testing"). Every ad flow below becomes a
- * no-op: commercial breaks never show, and rewarded ads resolve as
- * "watched" so the reward still lands and the reward paths stay testable.
- *
- * Shipping this as `false` would fail review, not just lose revenue —
- * CLAUDE.md §12 must-fix 5 requires `commercialBreak()` between runs and
- * the reviewer checks the SDK events actually fire. One flag rather than
- * commented-out call sites precisely so it is a single, obvious switch.
+ * A break is offered before every gig after the first: Poki's guide says to call `commercialBreak()`
+ * "before every `gameplayStart()`" and that "Poki's system decides when a player is ready for
+ * another ad", so the game does no pacing of its own.
  */
-const ADS_ENABLED = false;
+const RUNS_BETWEEN_COMMERCIAL_BREAKS = 1;
+
+/**
+ * Ads are on: Poki's review checks that the SDK events really fire. (They were off for play-testing
+ * from 2026-09-12 to 2026-12-07.) With no SDK on the page (an ad blocker, a local preview) every
+ * flow below falls through at once and play carries on.
+ */
+const ADS_ENABLED = true;
+
+/**
+ * Poki: "Make sure that audio and keyboard input are disabled during commercial breaks." While an
+ * ad runs every key press is swallowed before the game (or a focused control) can see it.
+ */
+function swallowKey(event: KeyboardEvent): void {
+  event.stopImmediatePropagation();
+  event.preventDefault();
+}
+const KEY_EVENTS = ['keydown', 'keyup', 'keypress'] as const;
+function blockKeys(): void {
+  if (typeof window === 'undefined') return;
+  for (const name of KEY_EVENTS) window.addEventListener(name, swallowKey, true);
+}
+function unblockKeys(): void {
+  if (typeof window === 'undefined') return;
+  for (const name of KEY_EVENTS) window.removeEventListener(name, swallowKey, true);
+}
 
 export interface AdHooks {
   readonly onAdStart?: () => void;
@@ -82,11 +95,13 @@ export class AdManager {
     this._runsSinceLastCommercialBreak = 0;
     if (!this._enabled) return;
     hooks.onAdStart?.();
+    blockKeys();
     try {
       await poki.commercialBreak();
     } catch {
       // Treated as "the break didn't happen" — play proceeds regardless.
     } finally {
+      unblockKeys();
       hooks.onAdEnd?.();
     }
   }
@@ -99,16 +114,16 @@ export class AdManager {
    * special case beyond not bricking whatever awaited it (see
    * `playCommercialBreak`'s doc comment for the same failure mode).
    */
-  async playRewarded(size: RewardSize, hooks: AdHooks = {}): Promise<boolean> {
-    // Grants the reward without showing anything while ads are off, so the
-    // double-score and free-gun paths stay testable — see ADS_ENABLED.
+  async playRewarded(hooks: AdHooks = {}): Promise<boolean> {
     if (!this._enabled) return true;
     hooks.onAdStart?.();
+    blockKeys();
     try {
-      return await poki.rewardedBreak(size);
+      return await poki.rewardedBreak();
     } catch {
       return false;
     } finally {
+      unblockKeys();
       hooks.onAdEnd?.();
     }
   }

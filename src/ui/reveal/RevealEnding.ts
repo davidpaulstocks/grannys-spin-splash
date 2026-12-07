@@ -97,6 +97,7 @@ export class RevealEnding {
         else hooks.close();
       },
       () => hooks.close(),
+      p.onTry && !canBuy ? (): void => p.onTry?.() : undefined,
     );
     this._previewThings = [...price, ...buttons];
     fadeIn(ctx, price, instant);

@@ -23,7 +23,7 @@ import { COLOUR, COLOUR_HEX, shade } from '../utils/colour';
 import { pillRadius } from '../utils/math';
 import { DURATION, EASE } from '../utils/tween';
 import { textStyle, type TYPE_SCALE } from '../utils/typography';
-import { drawPlayIcon } from './icons';
+import { drawClapperIcon } from './icons';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'reward' | 'tertiary';
 export type ButtonSize = 'xl' | 'lg' | 'md' | 'sm';
@@ -52,8 +52,8 @@ export interface ButtonConfig {
     claimPointer(id: number): void;
     releasePointer(id: number): void;
   };
-  /** Draws the play glyph before the label — required on every rewarded-ad button (CLAUDE.md §11.3). */
-  readonly showPlayIcon?: boolean;
+  /** Draws the clapperboard before the label: required on every rewarded-ad button (Poki's quality rules). */
+  readonly showClapperIcon?: boolean;
 }
 
 interface SizeSpec {
@@ -67,9 +67,9 @@ interface SizeSpec {
 
 const SIZES: Readonly<Record<ButtonSize, SizeSpec>> = {
   xl: { height: 140, paddingX: 64, lip: 12, type: 'buttonXL', iconRadius: 26 },
-  lg: { height: 84, paddingX: 48, lip: 9, type: 'buttonL', iconRadius: 16 },
-  md: { height: 64, paddingX: 34, lip: 7, type: 'buttonM', iconRadius: 13 },
-  sm: { height: 52, paddingX: 26, lip: 6, type: 'buttonS', iconRadius: 11 },
+  lg: { height: 84, paddingX: 48, lip: 9, type: 'buttonL', iconRadius: 21 },
+  md: { height: 64, paddingX: 34, lip: 7, type: 'buttonM', iconRadius: 17 },
+  sm: { height: 52, paddingX: 26, lip: 6, type: 'buttonS', iconRadius: 14 },
 };
 
 interface VariantSpec {
@@ -110,7 +110,7 @@ export function createButton(
   if (config.variant === 'tertiary') return createTextButton(scene, config, size);
   const variant = VARIANTS[config.variant ?? 'primary'];
 
-  const iconSpace = config.showPlayIcon ? size.iconRadius * 2 + ICON_GAP : 0;
+  const iconSpace = config.showClapperIcon ? size.iconRadius * 2 + ICON_GAP : 0;
   const label = scene.add
     .text(iconSpace / 2, 0, config.label, textStyle(size.type, variant.text, variant.text))
     .setOrigin(0.5);
@@ -146,12 +146,12 @@ export function createButton(
   faceGfx.strokeRoundedRect(left, top, width, height, radius);
 
   const faceParts: Phaser.GameObjects.GameObject[] = [faceGfx, label];
-  if (config.showPlayIcon) {
+  if (config.showClapperIcon) {
     const icon = scene.add.graphics({
       x: label.x - label.width / 2 - ICON_GAP - size.iconRadius,
       y: 0,
     });
-    drawPlayIcon(icon, size.iconRadius, COLOUR.ink);
+    drawClapperIcon(icon, size.iconRadius, COLOUR.ink);
     faceParts.push(icon);
   }
   const face = scene.add.container(0, 0, faceParts);

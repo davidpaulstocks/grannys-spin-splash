@@ -54,6 +54,46 @@ export function drawPlayIcon(g: Phaser.GameObjects.Graphics, radius: number, col
   g.fillTriangle(-triRadius * 0.6, -triRadius, -triRadius * 0.6, triRadius, triRadius, 0);
 }
 
+/**
+ * A film clapperboard centred on (0, 0), about `radius` across each way: the mark Poki requires on
+ * every rewarded-ad button ("all reward buttons include prominent clapper icons"; its reviewers
+ * turned down a play triangle on an earlier game). A slate with a hinged, striped stick open above it.
+ */
+export function drawClapperIcon(
+  g: Phaser.GameObjects.Graphics,
+  radius: number,
+  colour: number,
+): void {
+  const half = radius;
+  const slateTop = -radius * 0.18;
+  const slateHeight = radius * 1.1;
+  // The slate.
+  g.fillStyle(colour, 1);
+  g.fillRoundedRect(-half, slateTop, half * 2, slateHeight, radius * 0.16);
+  // The fixed stick along the slate's top edge, as three blocks with gaps (the stripes).
+  const blocks = 3;
+  const gap = radius * 0.2;
+  const block = (half * 2 - gap * (blocks - 1)) / blocks;
+  const stick = radius * 0.3;
+  // The open stick: the same three blocks, hinged at the left end and lifted at the right.
+  const lift = radius * 0.5;
+  const y0 = slateTop - radius * 0.12;
+  for (let i = 0; i < blocks; i++) {
+    const x0 = -half + i * (block + gap);
+    const x1 = x0 + block;
+    const rise = (x: number): number => ((x + half) / (half * 2)) * lift;
+    g.fillPoints(
+      [
+        { x: x0, y: y0 - rise(x0) },
+        { x: x1, y: y0 - rise(x1) },
+        { x: x1, y: y0 - rise(x1) - stick },
+        { x: x0, y: y0 - rise(x0) - stick },
+      ],
+      true,
+    );
+  }
+}
+
 /** Draws a gold coin centred on (0, 0): rim, face and a highlight, so it reads as money at any size. */
 export function drawCoinIcon(
   g: Phaser.GameObjects.Graphics,

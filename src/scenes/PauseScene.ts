@@ -50,6 +50,7 @@ export class PauseScene extends Phaser.Scene {
   }
 
   create(): void {
+    this._listenForEscape();
     this.add
       .rectangle(COVER_LEFT, COVER_TOP, COVER_WIDTH, COVER_HEIGHT, COLOUR.ink, DIM_ALPHA)
       .setOrigin(0);
@@ -80,6 +81,11 @@ export class PauseScene extends Phaser.Scene {
       minWidth: BUTTON_MIN_WIDTH,
       onClick: () => this._quit(),
     });
+  }
+
+  /** ESC resumes as well as pausing (Poki: "implement ESC or spacebar for pause/resume"); on release, so a held key cannot repeat it. */
+  private _listenForEscape(): void {
+    this.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.ESC).on('up', () => this._resume());
   }
 
   private _resume(): void {

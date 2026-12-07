@@ -78,7 +78,9 @@ export const SCALE_CONFIG: Phaser.Types.Core.ScaleConfig = {
  * amount extra on each side. Applied to every scene from main.ts.
  */
 export function fitCameraToLogicalSize(scene: Phaser.Scene): void {
-  const camera = scene.cameras.main;
+  // A scene that is shutting down has already given its camera up (an overlay handing the camera back as its scene changes).
+  const camera = scene.cameras?.main;
+  if (!camera) return;
   camera.setZoom(RENDER_SCALE);
   camera.setScroll(-(camera.width - GAME_WIDTH) / 2, -(camera.height - GAME_HEIGHT) / 2);
   SCENE_FITS.get(scene)?.(camera);

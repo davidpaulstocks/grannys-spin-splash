@@ -29,6 +29,9 @@ const FADE_MS = DURATION.stateChange;
 const USE_X = 560;
 const LATER_X = 800;
 const USE_MIN_WIDTH = 240;
+/** OK and TRY IT, a pair of the same size either side of the centre. */
+const TRY_PAIR_WIDTH = 250;
+const TRY_PAIR_OFFSET = 140;
 const PRICE_TEXT_PAD = 48;
 
 type Fadable = Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Alpha;
@@ -196,8 +199,34 @@ export function buildPreviewButtons(
   canBuy: boolean,
   onBuy: () => void,
   onClose: () => void,
+  onTry?: () => void,
 ): Phaser.GameObjects.Container[] {
   const y = revealLayout().buttonsY;
+  if (!canBuy && onTry) {
+    // Poki's rule for a rewarded button: the standard button beside it, shown at the same time, the
+    // same size or larger; the rewarded one never green, with the clapperboard on it.
+    return hidden(ctx, [
+      createButton(ctx.scene, {
+        x: CENTRE_X - TRY_PAIR_OFFSET,
+        y,
+        label: 'OK',
+        variant: 'primary',
+        size: 'md',
+        minWidth: TRY_PAIR_WIDTH,
+        onClick: onClose,
+      }),
+      createButton(ctx.scene, {
+        x: CENTRE_X + TRY_PAIR_OFFSET,
+        y,
+        label: 'TRY IT',
+        variant: 'reward',
+        size: 'md',
+        minWidth: TRY_PAIR_WIDTH,
+        showClapperIcon: true,
+        onClick: onTry,
+      }),
+    ]);
+  }
   if (!canBuy) {
     return hidden(ctx, [
       createButton(ctx.scene, {

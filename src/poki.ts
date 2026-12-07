@@ -6,15 +6,13 @@
  * lives in index.html, since Poki rejects games that don't include it.
  */
 
-export type RewardSize = 'small' | 'medium' | 'large';
-
 interface PokiSDKv2 {
   init: () => Promise<void>;
   gameLoadingFinished: () => void;
   gameplayStart: () => void;
   gameplayStop: () => void;
   commercialBreak: (beforeAd?: () => void) => Promise<void>;
-  rewardedBreak: (opts?: { size?: RewardSize }) => Promise<boolean>;
+  rewardedBreak: (beforeAd?: () => void) => Promise<boolean>;
   movePill: (x: number, y: number) => void;
 }
 
@@ -89,11 +87,11 @@ export async function commercialBreak(beforeAd?: () => void): Promise<void> {
   await s.commercialBreak(beforeAd);
 }
 
-/** Player-initiated rewarded ad. Resolves true if the player watched to completion. */
-export async function rewardedBreak(size: RewardSize = 'medium'): Promise<boolean> {
+/** Player-initiated rewarded ad, in the form Poki's guide documents. Resolves true only if the video was shown: only then is the reward given. */
+export async function rewardedBreak(beforeAd?: () => void): Promise<boolean> {
   const s = sdk();
   if (!s) return false;
-  return s.rewardedBreak({ size });
+  return s.rewardedBreak(beforeAd);
 }
 
 /** Moves Poki's mobile branding pill so it doesn't overlap our UI (CLAUDE.md §12 must-fix 8). */

@@ -79,6 +79,8 @@ export interface GunPreviewConfig {
   readonly price: number;
   /** BUY (shown only when affordable): buys it and returns what the owned reveal needs, or null when it failed. */
   readonly onBuy?: () => GunRevealConfig | null;
+  /** TRY IT (shown beside OK when it cannot be bought yet): the rewarded ad, then one gig with this gun. */
+  readonly onTry?: () => void;
 }
 
 export interface GunRevealHandle {

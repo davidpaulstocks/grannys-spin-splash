@@ -34,7 +34,10 @@ jobs:
       - run: npx tsc --noEmit
       - run: npx eslint src --max-warnings 0
       - run: npm run test -- --run
+      # The play-test site keeps the test links (?unlock=all and the rest); the build for Poki is made without this.
       - run: npm run build
+        env:
+          VITE_TEST_LINKS: '1'
       # Asserts dist/ is under Poki's 8 MB initial-download cap (§3 rule 2).
       - run: npm run budget
       - uses: actions/upload-pages-artifact@v3

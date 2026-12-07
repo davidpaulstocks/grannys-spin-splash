@@ -10,11 +10,14 @@ describe('AdManager', () => {
     expect(ads.shouldShowCommercialBreak()).toBe(false);
   });
 
-  it('wants a commercial break only on every 2nd completed run (CLAUDE.md §11.1)', () => {
+  it('offers a commercial break before every gig after the first (Poki paces the ads itself)', () => {
     const ads = new AdManager({ enabled: true });
     ads.recordRunCompleted();
-    expect(ads.shouldShowCommercialBreak()).toBe(false);
+    expect(ads.shouldShowCommercialBreak()).toBe(true);
+  });
 
+  it('is switched on by default: the build that ships must fire the SDK events', () => {
+    const ads = new AdManager();
     ads.recordRunCompleted();
     expect(ads.shouldShowCommercialBreak()).toBe(true);
   });
@@ -47,7 +50,7 @@ describe('AdManager', () => {
   it('playRewarded() calls hooks around the ad and returns the SDK result', async () => {
     const ads = new AdManager({ enabled: true });
     const calls: string[] = [];
-    const result = await ads.playRewarded('medium', {
+    const result = await ads.playRewarded({
       onAdStart: () => calls.push('start'),
       onAdEnd: () => calls.push('end'),
     });

@@ -23,6 +23,7 @@ import { WORLD_DEFS } from '../entities/world/world.data';
 import { preloadWorldBackground, preloadWorldThumb } from '../entities/world/worldBackgrounds';
 import * as poki from '../poki';
 import { saveManager } from '../systems/SaveManager';
+import { pageSearch } from '../systems/testSave';
 import type { GameSceneData, JamSceneData } from '../types/sceneData';
 import { usesTouchControls } from '../ui/touchControls';
 import { COLOUR } from '../utils/colour';
@@ -70,7 +71,7 @@ export function listenLink(search: string): boolean {
 
 /** The world whose art is loaded at start-up: the one a test link names, else the one the player was last in. */
 function firstWorldId(): string {
-  const search = window.location.search;
+  const search = pageSearch();
   return (
     jamLink(search)?.worldId ?? reviewLink(search)?.worldId ?? saveManager.load().selectedWorldId
   );
@@ -129,11 +130,11 @@ export class BootScene extends Phaser.Scene {
     // Everyone lands on Home, a first-ever launch included (the owner, 2026-12-06: "I want to open
     // on the home screen, not straight in the game"). Home is one tap from play: a giant PLAY.
     const save = saveManager.load();
-    if (listenLink(window.location.search)) {
+    if (listenLink(pageSearch())) {
       this.scene.start('ListenScene');
       return;
     }
-    const jam = jamLink(window.location.search);
+    const jam = jamLink(pageSearch());
     if (jam) {
       this.scene.start('JamScene', {
         ...jam,
@@ -141,7 +142,7 @@ export class BootScene extends Phaser.Scene {
       } satisfies JamSceneData);
       return;
     }
-    const review = reviewLink(window.location.search);
+    const review = reviewLink(pageSearch());
     if (review) {
       this.scene.start('GameScene', {
         grannyId: save.selectedGrannyId,
