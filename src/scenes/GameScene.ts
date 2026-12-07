@@ -39,6 +39,7 @@ import { WaterCannon } from '../entities/waterParticle/WaterCannon';
 import * as poki from '../poki';
 import { FrenzyMeter } from '../systems/FrenzyMeter';
 import { InputManager } from '../systems/InputManager';
+import { sampleBank } from '../audio/orchestra/SampleBank';
 import { saveManager } from '../systems/SaveManager';
 import { adManager } from '../systems/AdManager';
 import { gigEnded, gigStarted } from '../systems/funnel';
@@ -518,16 +519,17 @@ export class GameScene extends Phaser.Scene {
     this.scene.stop('HUDScene');
     const onward = walkThroughStop(resultData, saveManager.load());
     if (!onward) return void this.scene.start('ResultsScene', resultData);
+    sampleBank.hurryBands(); // the next worlds' bands: fetched now, so they are ready when one opens
     const handed = handOverNow();
     const save = saveManager.load();
     this.scene.start('GameScene', {
       grannyId: save.selectedGrannyId,
       gunId: save.selectedGunId,
-      worldId: onward.venueId,
-      gig: onward.gig,
+      worldId: onward.stop.venueId,
+      gig: onward.stop.gig,
       playerClicked: true,
       walkedOn: true,
-      newBlaster: handed?.name,
+      newBlaster: onward.newWorld ?? handed?.name,
     });
   }
 

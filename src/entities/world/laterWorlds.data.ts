@@ -53,7 +53,7 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
   {
     id: 'beach',
     name: 'Beach',
-    starsToOpen: 170,
+    starsToOpen: 72,
     types: ['pinwheel', 'fan', 'windmill', 'propeller', 'whirligig'],
     palette: ['#FF6BA8', '#7FD9A8', '#FFC93C', '#4DB3E5'],
     shout: "SURF'S UP!",
@@ -63,7 +63,7 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
   {
     id: 'saloon',
     name: 'Wild West',
-    starsToOpen: 190,
+    starsToOpen: 84,
     types: ['cog', 'windmill', 'fan', 'pinwheel', 'propeller'],
     palette: ['#FF8A3D', '#FFC93C', '#F5F2E8', '#6B6F8C'],
     shout: 'YEE-HAW!',
@@ -73,7 +73,7 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
   {
     id: 'haunted',
     name: 'Haunted House',
-    starsToOpen: 210,
+    starsToOpen: 96,
     types: ['whirligig', 'cog', 'fan', 'windmill', 'pinwheel'],
     palette: ['#6B6F8C', '#7FD9A8', '#FF8A3D', '#F5F2E8'],
     shout: 'BOO!',
@@ -83,7 +83,7 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
   {
     id: 'toyshop',
     name: 'Toy Shop',
-    starsToOpen: 230,
+    starsToOpen: 108,
     types: ['pinwheel', 'propeller', 'whirligig', 'fan', 'cog'],
     palette: ['#FF6BA8', '#4DB3E5', '#FFC93C', '#7FD9A8'],
     shout: 'WHEE!',
@@ -93,7 +93,7 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
   {
     id: 'sea',
     name: 'Under the Sea',
-    starsToOpen: 250,
+    starsToOpen: 120,
     types: ['propeller', 'fan', 'whirligig', 'pinwheel', 'windmill'],
     palette: ['#4DB3E5', '#7FD9A8', '#FF6BA8', '#F5F2E8'],
     shout: 'GLUG!',
@@ -103,7 +103,7 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
   {
     id: 'dino',
     name: 'Dinosaur Valley',
-    starsToOpen: 270,
+    starsToOpen: 132,
     types: ['cog', 'windmill', 'whirligig', 'fan', 'propeller'],
     palette: ['#7FD9A8', '#FF8A3D', '#FFC93C', '#6B6F8C'],
     shout: 'STOMP!',
@@ -113,7 +113,7 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
   {
     id: 'space',
     name: 'Space Station',
-    starsToOpen: 290,
+    starsToOpen: 144,
     types: ['propeller', 'cog', 'whirligig', 'fan', 'pinwheel'],
     palette: ['#4DB3E5', '#FF6BA8', '#F5F2E8', '#6B6F8C'],
     shout: 'BLAST OFF!',
@@ -123,7 +123,7 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
   {
     id: 'stadium',
     name: 'Football Stadium',
-    starsToOpen: 310,
+    starsToOpen: 156,
     types: ['pinwheel', 'fan', 'propeller', 'windmill', 'cog'],
     palette: ['#7FD9A8', '#F5F2E8', '#FF6BA8', '#FFC93C'],
     shout: 'GOAL!',
@@ -133,7 +133,7 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
   {
     id: 'antarctica',
     name: 'Antarctica',
-    starsToOpen: 330,
+    starsToOpen: 168,
     types: ['windmill', 'fan', 'propeller', 'pinwheel', 'whirligig'],
     palette: ['#4DB3E5', '#F5F2E8', '#7FD9A8', '#6B6F8C'],
     shout: 'BRRR!',
@@ -143,7 +143,7 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
   {
     id: 'desert',
     name: 'Desert',
-    starsToOpen: 350,
+    starsToOpen: 180,
     types: ['whirligig', 'pinwheel', 'fan', 'windmill', 'cog'],
     palette: ['#FFC93C', '#FF8A3D', '#FF6BA8', '#4DB3E5'],
     shout: 'OASIS!',
@@ -153,7 +153,7 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
   {
     id: 'speedboat',
     name: 'Speedboat',
-    starsToOpen: 370,
+    starsToOpen: 192,
     types: ['propeller', 'fan', 'pinwheel', 'whirligig', 'windmill'],
     palette: ['#4DB3E5', '#FF6BA8', '#F5F2E8', '#FFC93C'],
     shout: 'VROOM!',
@@ -163,7 +163,7 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
   {
     id: 'office',
     name: 'Office',
-    starsToOpen: 390,
+    starsToOpen: 204,
     types: ['fan', 'cog', 'whirligig', 'pinwheel', 'propeller'],
     palette: ['#6B6F8C', '#7FD9A8', '#FF6BA8', '#FFC93C'],
     shout: 'HOME TIME!',
@@ -173,7 +173,7 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
   {
     id: 'cricket',
     name: 'Cricket Pitch',
-    starsToOpen: 410,
+    starsToOpen: 216,
     types: ['windmill', 'pinwheel', 'fan', 'cog', 'propeller'],
     palette: ['#7FD9A8', '#F5F2E8', '#FF6BA8', '#FFC93C'],
     shout: 'HOWZAT!',
@@ -183,7 +183,7 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
   {
     id: 'bowling',
     name: 'Bowling Alley',
-    starsToOpen: 430,
+    starsToOpen: 228,
     types: ['pinwheel', 'cog', 'fan', 'whirligig', 'propeller'],
     palette: ['#FF6BA8', '#4DB3E5', '#FFC93C', '#F5F2E8'],
     shout: 'STRIKE!',
@@ -193,7 +193,7 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
   {
     id: 'car',
     name: 'In the Car',
-    starsToOpen: 450,
+    starsToOpen: 240,
     types: ['cog', 'propeller', 'fan', 'pinwheel', 'windmill'],
     palette: ['#FF8A3D', '#4DB3E5', '#FFC93C', '#6B6F8C'],
     shout: 'BEEP BEEP!',
@@ -203,7 +203,7 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
   {
     id: 'train',
     name: 'On the Train',
-    starsToOpen: 470,
+    starsToOpen: 252,
     types: ['cog', 'windmill', 'propeller', 'fan', 'whirligig'],
     palette: ['#FF6BA8', '#FFC93C', '#6B6F8C', '#7FD9A8'],
     shout: 'CHOO CHOO!',
@@ -213,7 +213,7 @@ export const LATER_WORLDS: readonly LaterWorldRow[] = [
   {
     id: 'mountains',
     name: 'Mountains',
-    starsToOpen: 490,
+    starsToOpen: 264,
     types: ['windmill', 'pinwheel', 'whirligig', 'fan', 'propeller'],
     palette: ['#7FD9A8', '#4DB3E5', '#FF6BA8', '#F5F2E8'],
     shout: 'YODEL!',

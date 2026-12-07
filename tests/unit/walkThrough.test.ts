@@ -29,7 +29,7 @@ function saveWithStars(stars: number[]): ReturnType<SaveManager['load']> {
 describe('walking straight on to the next gig', () => {
   it('goes on to the next gig of the venue after a gig that was passed', () => {
     const save = saveWithStars([2, 0, 0, 0, 0, 0, 0, 0]);
-    expect(walkThroughStop(result({}), save)).toEqual({ venueId: 'garden', gig: 1 });
+    expect(walkThroughStop(result({}), save)).toEqual({ stop: { venueId: 'garden', gig: 1 } });
   });
 
   it('shows the results screen after a gig that was failed', () => {
@@ -37,9 +37,17 @@ describe('walking straight on to the next gig', () => {
     expect(walkThroughStop(result({ stars: 0, newStars: 0 }), save)).toBeNull();
   });
 
-  it('shows the results screen when a granny has joined', () => {
+  it('goes on when a granny has joined: she is found on Home', () => {
     const save = saveWithStars([2, 0, 0, 0, 0, 0, 0, 0]);
-    expect(walkThroughStop(result({ joinedGrannies: ['punk'] }), save)).toBeNull();
+    expect(walkThroughStop(result({ joinedGrannies: ['punk'] }), save)?.stop.gig).toBe(1);
+  });
+
+  it('goes straight into a world the stars have just opened', () => {
+    const save = saveWithStars([3, 3, 0, 0, 0, 0, 0, 0]);
+    expect(walkThroughStop(result({ gig: 1, stars: 3, newStars: 3 }), save)).toEqual({
+      stop: { venueId: 'workshop', gig: 0 },
+      newWorld: 'Workshop',
+    });
   });
 
   it('shows the results screen at the end of a venue', () => {

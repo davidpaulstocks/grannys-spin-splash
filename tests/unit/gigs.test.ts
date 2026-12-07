@@ -81,10 +81,10 @@ describe('the worlds after the Castle', () => {
   const later = WORLD_DEFS.slice(8);
 
   it.each(later.map((world) => [world.id, world] as const))(
-    '%s opens 20 stars after the world before it and grows from five musicians to eighteen',
+    '%s opens 12 stars after the world before it and grows from five musicians to eighteen',
     (_id, world) => {
       const before = WORLD_DEFS[WORLD_DEFS.indexOf(world) - 1];
-      expect(world.starsToOpen).toBe((before?.starsToOpen ?? 0) + 20);
+      expect(world.starsToOpen).toBe((before?.starsToOpen ?? 0) + 12);
       expect(gigFor(world, 0).band).toBe(5);
       expect(gigFor(world, GIGS_PER_VENUE - 1).band).toBe(18);
       expect(resolveScore(world.id).id).toBe(world.id);
@@ -107,9 +107,9 @@ describe('the worlds after the Castle', () => {
 describe('the Castle', () => {
   const castle = WORLD_DEFS.find((w) => w.id === 'castle');
 
-  it('is the eighth world, opens at 150 stars and grows from five musicians to eighteen', () => {
+  it('is the eighth world, opens at 60 stars and grows from five musicians to eighteen', () => {
     expect(WORLD_DEFS.indexOf(castle as (typeof WORLD_DEFS)[number])).toBe(7);
-    expect(castle?.starsToOpen).toBe(150);
+    expect(castle?.starsToOpen).toBe(60);
     if (!castle) throw new Error('no castle');
     expect(gigFor(castle, 0).band).toBe(5);
     expect(gigFor(castle, GIGS_PER_VENUE - 1).band).toBe(18);
@@ -125,9 +125,9 @@ describe('the Castle', () => {
 describe('the Jungle', () => {
   const jungle = WORLD_DEFS.find((w) => w.id === 'jungle');
 
-  it('is the seventh world, opens at 130 stars and grows from five musicians to eighteen', () => {
+  it('is the seventh world, opens at 50 stars and grows from five musicians to eighteen', () => {
     expect(WORLD_DEFS.indexOf(jungle as (typeof WORLD_DEFS)[number])).toBe(6);
-    expect(jungle?.starsToOpen).toBe(130);
+    expect(jungle?.starsToOpen).toBe(50);
     if (!jungle) throw new Error('no jungle');
     expect(gigFor(jungle, 0).band).toBe(5);
     expect(gigFor(jungle, GIGS_PER_VENUE - 1).band).toBe(18);
@@ -143,8 +143,8 @@ describe('the Jungle', () => {
 describe('the Pirate Ship', () => {
   const ship = WORLD_DEFS.find((w) => w.id === 'ship');
 
-  it('opens at 110 stars and grows from five musicians to eighteen', () => {
-    expect(ship?.starsToOpen).toBe(110);
+  it('opens at 40 stars and grows from five musicians to eighteen', () => {
+    expect(ship?.starsToOpen).toBe(40);
     if (!ship) throw new Error('no ship');
     expect(gigFor(ship, 0).band).toBe(5);
     expect(gigFor(ship, GIGS_PER_VENUE - 1).band).toBe(18);

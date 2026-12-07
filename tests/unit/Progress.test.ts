@@ -199,15 +199,21 @@ describe('where to play next, across the whole tour', () => {
   });
 
   it('sends a world whose ladder is done back to the gig with the fewest stars anywhere, earliest world first', () => {
-    // 8 + 16 = 24 stars: the Kitchen (30) is still locked, and the Workshop has nothing unplayed.
+    // Six worlds with one star a gig is 48 stars: the Jungle (50) is still locked, and no open
+    // world has anything unplayed.
+    const ones = [1, 1, 1, 1, 1, 1, 1, 1];
     const save = withStars({
-      garden: [1, 1, 1, 1, 1, 1, 1, 1],
-      workshop: [2, 2, 2, 2, 2, 2, 2, 2],
+      garden: ones,
+      workshop: ones,
+      kitchen: ones,
+      funfair: ones,
+      disco: ones,
+      ship: ones,
     });
-    expect(stop(save, 'workshop')).toEqual({ venueId: 'garden', gig: 0 });
-    const advice = tourAdvice(save, WORLD_DEFS, 'workshop');
+    expect(stop(save, 'ship')).toEqual({ venueId: 'garden', gig: 0 });
+    const advice = tourAdvice(save, WORLD_DEFS, 'ship');
     expect(advice).toMatchObject({ venueName: 'Garden', best: 1 });
-    expect(advice?.locked).toEqual({ name: 'Kitchen', starsNeeded: 6 });
+    expect(advice?.locked).toEqual({ name: 'Jungle', starsNeeded: 2 });
   });
 
   it('prefers an unplayed gig in another open world to an old gig with a star or two', () => {

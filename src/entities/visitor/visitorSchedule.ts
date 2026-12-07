@@ -21,14 +21,10 @@ export function castFor(venueId: string): readonly VisitorId[] {
   return VENUE_CAST[venueId] ?? VENUE_CAST[DEFAULT_CAST_VENUE] ?? [];
 }
 
-/** The cast for one gig: the venue's, cut down to its treats in the first world's opening gigs. */
-export function castForGig(venueId: string, gigIndex: number): readonly VisitorId[] {
+/** The cast for one gig: the venue's, cut down to its treats in the first worlds. */
+export function castForGig(venueId: string, _gigIndex: number): readonly VisitorId[] {
   const cast = castFor(venueId);
-  if (
-    venueId !== VISIT_SCHEDULE.treatsOnlyVenue ||
-    gigIndex > VISIT_SCHEDULE.treatsOnlyUntilGigIndex
-  )
-    return cast;
+  if (!VISIT_SCHEDULE.treatsOnlyVenues.includes(venueId)) return cast;
   const treats = cast.filter((id) => VISITOR_DEFS[id].kind === 'treat');
   return treats.length > 0 ? treats : cast;
 }

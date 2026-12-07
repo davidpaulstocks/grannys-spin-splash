@@ -60,7 +60,7 @@ export const WORLD_DEFS: readonly WorldDef[] = [
     grid: { cols: 5, rows: 3 },
     types: ['cog', 'propeller', 'whirligig', 'disco', 'fan', 'windmill'],
     time: ROUND_LENGTH_SECONDS,
-    starsToOpen: 12,
+    starsToOpen: 6,
     // The pegboard — tools already hang here, so spinners read as hung too.
     wallArea: { x: 265, y: 130, width: 800, height: 320 },
   },
@@ -71,7 +71,7 @@ export const WORLD_DEFS: readonly WorldDef[] = [
     grid: { cols: 4, rows: 4 },
     types: ['whirligig', 'cog', 'windmill', 'fan'],
     time: ROUND_LENGTH_SECONDS,
-    starsToOpen: 30,
+    starsToOpen: 14,
     // Lower shelf + tiled backsplash, clear of the pink side walls and counter.
     wallArea: { x: 165, y: 120, width: 950, height: 390 },
   },
@@ -82,7 +82,7 @@ export const WORLD_DEFS: readonly WorldDef[] = [
     grid: { cols: 4, rows: 4 },
     types: ['propeller', 'pinwheel', 'fan', 'windmill'],
     time: ROUND_LENGTH_SECONDS,
-    starsToOpen: 54,
+    starsToOpen: 22,
     movingTargets: true,
     // Tent canvas between the poles, above the sawdust floor.
     wallArea: { x: 120, y: 190, width: 1040, height: 350 },
@@ -101,7 +101,7 @@ export const WORLD_DEFS: readonly WorldDef[] = [
     // read as the room's centrepiece rather than another wall target.
     featureSpinner: { type: 'disco', x: 648, y: 106, r: 75 },
     time: ROUND_LENGTH_SECONDS,
-    starsToOpen: 80,
+    starsToOpen: 30,
     goldenFrequent: true,
     // Back wall in the light pools — below the mirror ball, above the dance floor.
     wallArea: { x: 165, y: 165, width: 950, height: 370 },
@@ -113,7 +113,7 @@ export const WORLD_DEFS: readonly WorldDef[] = [
     grid: { cols: 6, rows: 3 },
     types: ['propeller', 'pinwheel', 'windmill', 'whirligig', 'fan'],
     time: ROUND_LENGTH_SECONDS,
-    starsToOpen: 110,
+    starsToOpen: 40,
     deckRolls: true,
     // Measured against the painting: the big cream sail (about x 211 to 1037, to y 591).
     wallArea: { x: 225, y: 140, width: 800, height: 350 },
@@ -125,7 +125,7 @@ export const WORLD_DEFS: readonly WorldDef[] = [
     grid: { cols: 6, rows: 3 },
     types: ['pinwheel', 'fan', 'windmill', 'whirligig', 'propeller'],
     time: ROUND_LENGTH_SECONDS,
-    starsToOpen: 130,
+    starsToOpen: 50,
     // Measured against the painting: the temple's stone slab (about x 395 to 890) and on across the
     // waterfall beside it, which the owner asked to keep in play ("even if there's a spinner on top of it").
     wallArea: { x: 360, y: 125, width: 720, height: 400 },
@@ -137,7 +137,7 @@ export const WORLD_DEFS: readonly WorldDef[] = [
     grid: { cols: 6, rows: 3 },
     types: ['windmill', 'pinwheel', 'cog', 'fan', 'whirligig'],
     time: ROUND_LENGTH_SECONDS,
-    starsToOpen: 150,
+    starsToOpen: 60,
     // Measured against the painting: the cream tapestry (about x 409 to 871, y 111 to 610) and out
     // over the pillars either side of it, so an eighteen-piece band has room.
     wallArea: { x: 280, y: 125, width: 720, height: 400 },
