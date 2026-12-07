@@ -46,7 +46,7 @@ import { nextReward } from '../systems/Rewards';
 import { saveManager } from '../systems/SaveManager';
 import { UnlockManager } from '../systems/UnlockManager';
 import { adManager } from '../systems/AdManager';
-import { gigEnded, gigStarted } from '../systems/funnel';
+import { fullBandWon, gigEnded, gigStarted } from '../systems/funnel';
 import { audioOrchestra } from '../audio/AudioOrchestra';
 import { audioBus } from '../audio/AudioBus';
 import { resolveScore } from '../audio/scores';
@@ -445,6 +445,7 @@ export class GameScene extends Phaser.Scene {
     if (!FULL_BAND_WINS) return;
     this.time.delayedCall(FULL_BAND_FINALE_MS * this._talents.frenzyLength, () => {
       if (this._roundOver || !this._started) return;
+      fullBandWon(this._world.id, this._gig.index);
       this._reward.fullBandWin(this._timeRemainingMs);
       this._timeRemainingMs = 0;
     });

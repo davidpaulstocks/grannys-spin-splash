@@ -35,7 +35,9 @@ export function gigStarted(worldId: string, gig: number): void {
 
 /** A gig ended: passed with at least one star, or not. */
 export function gigEnded(worldId: string, gig: number, passed: boolean): void {
-  poki.measure('gig', gigBucket(worldId, gig), passed ? 'pass' : 'fail');
+  // Poki's Game Events page counts the actions `start`, `complete` and `fail`: a passed gig was
+  // reported as `pass` until 2026-12-08 and its Completed column stayed empty.
+  poki.measure('gig', gigBucket(worldId, gig), passed ? 'complete' : 'fail');
 }
 
 /** A blaster was bought with coins; `bought` counts purchases so far, this one included. */
@@ -51,4 +53,9 @@ export function blasterTried(): void {
 /** The bubble carrying the next blaster was set off in a gig, and whether the player caught it. */
 export function blasterTaste(caught: boolean): void {
   poki.measure('blaster', 'taste', caught ? 'caught' : 'missed');
+}
+
+/** The whole band was playing at once and the gig was won there and then (`FULL_BAND_WINS`). */
+export function fullBandWon(worldId: string, gig: number): void {
+  poki.measure('band', gigBucket(worldId, gig), 'full');
 }
