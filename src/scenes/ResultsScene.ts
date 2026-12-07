@@ -40,7 +40,7 @@ import {
   venueStars,
   type TourStop,
 } from '../systems/Progress';
-import { affordableBlaster, nextReward, trialBlaster, type NextReward } from '../systems/Rewards';
+import { nextReward, trialBlaster, type NextReward } from '../systems/Rewards';
 import { saveManager } from '../systems/SaveManager';
 import { startRoundAfterAdGate } from '../systems/startRound';
 import { UnlockManager } from '../systems/UnlockManager';
@@ -50,7 +50,6 @@ import { showGrannyEntrance } from '../ui/GrannyEntrance';
 import { ResultsScore } from '../ui/ResultsScore';
 import { createStatPill, type StatPill } from '../ui/StatPill';
 import { showToast } from '../ui/Toast';
-import { equippedGun, revealIfOwned } from '../ui/gunPurchase';
 import { tryGunAfterAd } from '../ui/gunTrial';
 import { createTourPath } from '../ui/TourPath';
 import { COLOUR } from '../utils/colour';
@@ -195,14 +194,8 @@ export class ResultsScene extends Phaser.Scene {
       here,
       onPlay: (stop) => void this._play(stop),
       onHome: () => this._toMenu(),
-      blaster: () => affordableBlaster(saveManager.load()),
       trial: () => (passed ? null : trialBlaster(saveManager.load())),
       onTry: (gunId) => void tryGunAfterAd(this, gunId),
-      onGet: (reward, done) => {
-        const previous = equippedGun();
-        this._buy(reward);
-        if (!revealIfOwned(this, reward.id, previous, done)) done();
-      },
     });
 
     score.start(() => {

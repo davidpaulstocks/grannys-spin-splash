@@ -13,9 +13,7 @@
 import type Phaser from 'phaser';
 
 import type { TourStop } from '../../systems/Progress';
-import type { NextReward } from '../../systems/Rewards';
 import { createButton } from '../../ui/Button';
-import { formatCount } from '../../utils/formatCount';
 import { drawHomeIcon, drawRetryIcon } from '../../ui/icons';
 import { createIconButton } from '../../ui/IconButton';
 import {
@@ -38,9 +36,7 @@ export interface ResultsButtonsConfig {
   readonly onPlay: (stop: TourStop) => void;
   readonly onHome: () => void;
   /** The new blaster that can be bought right now, or null. Asked again each time the row is drawn. */
-  readonly blaster: () => NextReward | null;
   /** GET IT was pressed: buy it and show it off, then call `done` so the row is drawn again. */
-  readonly onGet: (reward: NextReward, done: () => void) => void;
   /** After a failed gig: the blaster that may be tried for a video, or null. */
   readonly trial: () => string | null;
   readonly onTry: (gunId: string) => void;
@@ -52,66 +48,43 @@ export function buildResultsButtons(scene: Phaser.Scene, config: ResultsButtonsC
   let row: Phaser.GameObjects.GameObject[] = [];
   const draw = (): void => {
     row.forEach((part) => part.destroy());
-    const reward = config.blaster();
-    const trialId = reward ? null : config.trial();
-    row = reward
+    const trialId = config.trial();
+    row = trialId
       ? [
+          // Help for a player who is stuck (Poki's own advice), on Poki's terms: the free way on is
+          // the bigger, green button beside it; the video button is gold with the clapperboard.
           createButton(scene, {
             x: GET_IT_X,
             y: ACTIONS_Y,
-            label: formatCount(reward.cost),
-            icon: 'coin',
+            label: plan.label,
+            icon: plan.icon,
             variant: 'primary',
             size: 'lg',
             minWidth: GET_IT_MIN_WIDTH,
-            onClick: () => config.onGet(reward, draw),
+            onClick: () => config.onPlay(plan.target),
           }),
           createButton(scene, {
             x: ONWARD_X,
             y: ACTIONS_Y,
-            label: plan.label,
-            icon: plan.icon,
-            variant: 'secondary',
+            label: '',
+            variant: 'reward',
             size: 'md',
-            onClick: () => config.onPlay(plan.target),
+            showClapperIcon: true,
+            onClick: () => config.onTry(trialId),
           }),
         ]
-      : trialId
-        ? [
-            // Help for a player who is stuck (Poki's own advice), on Poki's terms: the free way on is
-            // the bigger, green button beside it; the video button is gold with the clapperboard.
-            createButton(scene, {
-              x: GET_IT_X,
-              y: ACTIONS_Y,
-              label: plan.label,
-              icon: plan.icon,
-              variant: 'primary',
-              size: 'lg',
-              minWidth: GET_IT_MIN_WIDTH,
-              onClick: () => config.onPlay(plan.target),
-            }),
-            createButton(scene, {
-              x: ONWARD_X,
-              y: ACTIONS_Y,
-              label: '',
-              variant: 'reward',
-              size: 'md',
-              showClapperIcon: true,
-              onClick: () => config.onTry(trialId),
-            }),
-          ]
-        : [
-            createButton(scene, {
-              x: CENTRE_X,
-              y: ACTIONS_Y,
-              label: plan.label,
-              icon: plan.icon,
-              variant: 'primary',
-              size: 'lg',
-              minWidth: MAIN_MIN_WIDTH,
-              onClick: () => config.onPlay(plan.target),
-            }),
-          ];
+      : [
+          createButton(scene, {
+            x: CENTRE_X,
+            y: ACTIONS_Y,
+            label: plan.label,
+            icon: plan.icon,
+            variant: 'primary',
+            size: 'lg',
+            minWidth: MAIN_MIN_WIDTH,
+            onClick: () => config.onPlay(plan.target),
+          }),
+        ];
   };
   draw();
   if (plan.showRetry) {

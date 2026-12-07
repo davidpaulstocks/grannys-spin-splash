@@ -185,8 +185,9 @@ export function createNextRewardCard(
       const buy = createButton(scene, {
         x: left + BUY_X,
         y: top + BUY_Y,
-        label: '',
-        icon: 'tick',
+        // A coin and the price on a white button: buying. Green is kept for playing on.
+        label: formatCount(reward.cost),
+        icon: 'coin',
         variant: 'secondary',
         size: 'sm',
         minWidth: BUY_MIN_WIDTH,
