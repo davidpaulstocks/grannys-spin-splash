@@ -29,14 +29,16 @@ import {
 } from './resultsLayout';
 import type { MainPlan } from './resultsPlan';
 
+/** The main button's beckoning swell: how far and how long each way, ms. */
+const BECKON_SCALE = 1.07;
+const BECKON_MS = 520;
+
 export interface ResultsButtonsConfig {
   readonly plan: MainPlan;
   /** The gig just played (what the small Retry icon replays). */
   readonly here: TourStop;
   readonly onPlay: (stop: TourStop) => void;
   readonly onHome: () => void;
-  /** The new blaster that can be bought right now, or null. Asked again each time the row is drawn. */
-  /** GET IT was pressed: buy it and show it off, then call `done` so the row is drawn again. */
   /** After a failed gig: the blaster that may be tried for a video, or null. */
   readonly trial: () => string | null;
   readonly onTry: (gunId: string) => void;
@@ -87,6 +89,19 @@ export function buildResultsButtons(scene: Phaser.Scene, config: ResultsButtonsC
         ];
   };
   draw();
+  // Poki's first playtests: players who had just earned a star sat on this screen for 12 to 34
+  // seconds and left without pressing anything. The way on beckons: it swells and settles, for good.
+  const main = row[0];
+  if (main) {
+    scene.tweens.add({
+      targets: main,
+      scale: BECKON_SCALE,
+      duration: BECKON_MS,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
+  }
   if (plan.showRetry) {
     createIconButton(scene, {
       x: RETRY_X,

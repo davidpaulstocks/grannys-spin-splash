@@ -12,10 +12,13 @@ import {
   AIM_BONUS_REACH,
   AIM_BONUS_RING_STROKE,
   AIM_BODY_EDGE,
+  AIM_BOX_GROW,
   AIM_CAPTURE_EXTRA,
   AIM_CAPTURE_SCALE,
   AIM_MAGNET_MARGIN,
   AIM_PICKUP_MARGIN,
+  AIM_TOUCH_CAPTURE_EXTRA,
+  AIM_TOUCH_CAPTURE_SCALE,
   AIM_PICKUP_RADIUS,
   AIM_REACH_GAIN,
   AIM_REACH_PIVOT,
@@ -37,7 +40,7 @@ import { COLOUR, COLOUR_HEX } from '../../utils/colour';
 import type { AimResult } from '../../types/input';
 import { clamp, distance, resolveMagneticAim } from '../../utils/math';
 import { pickAimLock } from '../../utils/shotLock';
-import { resolveFreeAim } from '../../utils/softAim';
+import { aimBox, clampToBox, resolveFreeAim, resolveSoftAim } from '../../utils/softAim';
 import { FreeAimMarker } from './FreeAimMarker';
 import type { PowerUpEffects } from './PowerUpEffects';
 import { aimPivot } from './gigLayout';
@@ -223,9 +226,19 @@ export class FireControl {
         y: s.y,
         r: s.def.r * s.scaleX,
       }));
-      // Free aim: the water goes where the pointer is, on an instrument too (no snap to its centre,
-      // no clamp into the band); the instrument under the pointer is still the target.
-      aim = resolveFreeAim(point, targets, AIM_CAPTURE_SCALE, AIM_CAPTURE_EXTRA, AIM_BODY_EDGE);
+      // A mouse aims freely (its crosshair shows where). A finger hides what it points at, and Poki's
+      // first phone players sprayed past the instruments, so a finger keeps the help: held inside
+      // the band and snapped to an instrument it is near.
+      aim = touch
+        ? resolveSoftAim(
+            clampToBox(point, aimBox(targets, AIM_BOX_GROW)),
+            targets,
+            this._targetId,
+            AIM_TOUCH_CAPTURE_SCALE,
+            AIM_TOUCH_CAPTURE_EXTRA,
+            AIM_MAGNET_MARGIN,
+          )
+        : resolveFreeAim(point, targets, AIM_CAPTURE_SCALE, AIM_CAPTURE_EXTRA, AIM_BODY_EDGE);
     }
     this._showRing(aim.target ? (spinners.find((s) => s.id === aim.target?.id) ?? null) : null);
     this._free = !aim.snapped;

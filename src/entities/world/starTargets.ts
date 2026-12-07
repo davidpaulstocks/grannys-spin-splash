@@ -64,6 +64,15 @@ const STAR_TARGET_GIG_SCALE = [1.2, 1.05, 1.2, 1.2, 1.1, 1.1, 1.05, 1.0] as cons
  */
 const FIRST_STAR_EASE = [0.55, 1, 1, 1, 1, 0.85, 0.85, 0.85] as const;
 const LATER_FIRST_STAR_EASE = 0.85;
+/**
+ * The Garden's first four gigs, all three stars (2026-12-07, Poki's first ten playtest recordings).
+ * Real first-time players earned 125 to 650 coins on the first gig, a fifth to a half of what the
+ * balance bot's child does; two failed it outright and nobody took a second star. These shares
+ * put the first gig at about 80 / 570 / 1,150 coins sideways, so the weakest of them passes, a
+ * typical one takes two stars and a good one three, and ease back to the full target by gig five.
+ */
+const NEWCOMER_SCALE = [0.35, 0.45, 0.6, 0.8] as const;
+const NEWCOMER_VENUE = 'garden';
 const STAR_TARGET_ROUND_TO = 10;
 /**
  * Held upright, the wall is taller and further from Granny, and the balance bot earns about a
@@ -109,6 +118,7 @@ export function starTargets(
     expectedBoost *
     (STAR_TARGET_VENUE_GAIN[venueTier] ?? LATER_VENUE_GAIN) *
     (STAR_TARGET_GIG_SCALE[gig.index] ?? 1) *
+    (gig.venueId === NEWCOMER_VENUE ? (NEWCOMER_SCALE[gig.index] ?? 1) : 1) *
     (upright ? UPRIGHT_TARGET_SCALE : 1);
   const target = (fraction: number, ease = 1): number =>
     Math.max(

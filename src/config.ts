@@ -145,6 +145,13 @@ export const AIM_MAGNET_MARGIN = 28;
  */
 export const AIM_BODY_EDGE = 0.85;
 /**
+ * A finger's snap (Poki's first playtest, 2026-12-07: phone players' water flew past the
+ * instruments and they earned a fifth of what mouse players did). Wider than the mouse's ever was:
+ * the larger of radius x this and radius + this many px.
+ */
+export const AIM_TOUCH_CAPTURE_SCALE = 1.5;
+export const AIM_TOUCH_CAPTURE_EXTRA = 30;
+/**
  * Mouse/trackpad reach assist: the aim point is the pointer pushed away from
  * a pivot at the wall's bottom-centre by this factor, so the top row is
  * reachable without the hand travelling the whole way. 1 turns it off. Touch

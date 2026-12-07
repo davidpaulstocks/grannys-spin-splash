@@ -116,8 +116,8 @@ describe('star targets', () => {
   });
 
   it('track the coin boost of the gun the first pass is expected to hold', () => {
-    // Garden gig 4 and gig 3 differ in band, length and gun: dividing each by its
-    // par and gun leaves only the (small) gig scale between them.
+    // Garden gig 6 and gig 5 differ in band and gun: dividing each by its par and gun leaves
+    // only the (small) gig scale between them. (The first four gigs carry the newcomer's ease.)
     const perGun = (index: number): number => {
       const gig = gigFor(GARDEN, index);
       const par = gig.band * 4 * gig.seconds * 2;
@@ -125,8 +125,8 @@ describe('star targets', () => {
         GUN_LADDER.find((g) => g.id === FIRST_PASS_GUNS.garden?.[index])?.coinBoost ?? 0;
       return starTargets(gig)[2] / (par * boost);
     };
-    expect(perGun(3) / perGun(2)).toBeGreaterThan(0.8);
-    expect(perGun(3) / perGun(2)).toBeLessThan(1.2);
+    expect(perGun(5) / perGun(4)).toBeGreaterThan(0.8);
+    expect(perGun(5) / perGun(4)).toBeLessThan(1.2);
   });
 
   it('list a real gun for every gig of every venue, never going back down the ladder', () => {
