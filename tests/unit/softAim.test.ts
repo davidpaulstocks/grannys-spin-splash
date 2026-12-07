@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { captureRadius, resolveSoftAim } from '../../src/utils/softAim';
+import { captureRadius, resolveFreeAim, resolveSoftAim } from '../../src/utils/softAim';
 
 const SCALE = 1.6;
 const EXTRA = 36;
@@ -47,5 +47,36 @@ describe('resolveSoftAim', () => {
 
   it('is free with no targets', () => {
     expect(resolveSoftAim({ x: 5, y: 6 }, [], null, SCALE, EXTRA, MARGIN).snapped).toBe(false);
+  });
+});
+
+describe('free aim', () => {
+  const harp = { id: 1, x: 300, y: 300, r: 50 };
+  const drum = { id: 2, x: 500, y: 300, r: 50 };
+  const aim = (x: number, y: number): ReturnType<typeof resolveFreeAim> =>
+    resolveFreeAim({ x, y }, [harp, drum], 1.2, 14, 0.85);
+
+  it('sends the water where the pointer is, on bare wall and on an instrument', () => {
+    expect(aim(400, 120)).toEqual({ x: 400, y: 120, target: null, snapped: false });
+    const on = aim(320, 290);
+    expect(on.x).toBe(320);
+    expect(on.y).toBe(290);
+    expect(on.target?.id).toBe(1);
+  });
+
+  it('does not pull the water to the centre of the instrument', () => {
+    const on = aim(300, 270);
+    expect(on.y).toBe(270);
+  });
+
+  it('draws a pointer in the outer rim in to the body, a few px and no more', () => {
+    const rim = aim(300, 240); // 60 from the centre: outside the body (50), inside the capture (64)
+    expect(rim.target?.id).toBe(1);
+    expect(rim.x).toBe(300);
+    expect(rim.y).toBeCloseTo(257.5); // 0.85 x 50 from the centre
+  });
+
+  it('leaves a pointer above an instrument free, so a treat there can be shot', () => {
+    expect(aim(300, 230).target).toBeNull();
   });
 });

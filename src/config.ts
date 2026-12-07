@@ -138,6 +138,13 @@ export const AIM_CAPTURE_SCALE = 1.2;
 export const AIM_CAPTURE_EXTRA = 14;
 export const AIM_MAGNET_MARGIN = 28;
 /**
+ * Free aim (2026-12-07): the water no longer snaps to an instrument's centre and is no longer
+ * clamped into the band; it goes where the pointer is. A pointer in an instrument's outer rim
+ * (between this share of its radius and its capture radius) is drawn in to this share, so water
+ * aimed at the very edge still lands on the body.
+ */
+export const AIM_BODY_EDGE = 0.85;
+/**
  * Mouse/trackpad reach assist: the aim point is the pointer pushed away from
  * a pivot at the wall's bottom-centre by this factor, so the top row is
  * reachable without the hand travelling the whole way. 1 turns it off. Touch

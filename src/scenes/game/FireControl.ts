@@ -11,7 +11,7 @@ import {
   AIM_BONUS_PAD,
   AIM_BONUS_REACH,
   AIM_BONUS_RING_STROKE,
-  AIM_BOX_GROW,
+  AIM_BODY_EDGE,
   AIM_CAPTURE_EXTRA,
   AIM_CAPTURE_SCALE,
   AIM_MAGNET_MARGIN,
@@ -37,7 +37,7 @@ import { COLOUR, COLOUR_HEX } from '../../utils/colour';
 import type { AimResult } from '../../types/input';
 import { clamp, distance, resolveMagneticAim } from '../../utils/math';
 import { pickAimLock } from '../../utils/shotLock';
-import { aimBox, clampToBox, resolveSoftAim } from '../../utils/softAim';
+import { resolveFreeAim } from '../../utils/softAim';
 import { FreeAimMarker } from './FreeAimMarker';
 import type { PowerUpEffects } from './PowerUpEffects';
 import { aimPivot } from './gigLayout';
@@ -96,11 +96,7 @@ export class FireControl {
   /** True for the frame the aim sits on a visitor. */
   private _visitorLock = false;
   private _cursorHidden: boolean | null = null;
-  /**
-   * Where the player's hand is: the pointer after the reach boost, NOT kept inside the band. The
-   * crosshair is drawn here, so it moves freely up and down (the owner, 2026-12-07: "you're kind of
-   * stuck on the same horizontal line where the spinners are"); only the water is clamped to the band.
-   */
+  /** Where the player's hand is: the pointer after the reach boost. The crosshair is drawn here and the water goes here. */
   private _hand = { x: 0, y: 0 };
 
   constructor(private _d: FireControlDeps) {
@@ -227,16 +223,9 @@ export class FireControl {
         y: s.y,
         r: s.def.r * s.scaleX,
       }));
-      // The aim cannot leave the band: an overshoot lands on the top row, not in the sky.
-      const inBand = clampToBox(point, aimBox(targets, AIM_BOX_GROW));
-      aim = resolveSoftAim(
-        inBand,
-        targets,
-        this._targetId,
-        AIM_CAPTURE_SCALE,
-        AIM_CAPTURE_EXTRA,
-        AIM_MAGNET_MARGIN,
-      );
+      // Free aim: the water goes where the pointer is, on an instrument too (no snap to its centre,
+      // no clamp into the band); the instrument under the pointer is still the target.
+      aim = resolveFreeAim(point, targets, AIM_CAPTURE_SCALE, AIM_CAPTURE_EXTRA, AIM_BODY_EDGE);
     }
     this._showRing(aim.target ? (spinners.find((s) => s.id === aim.target?.id) ?? null) : null);
     this._free = !aim.snapped;

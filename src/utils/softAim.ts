@@ -54,6 +54,41 @@ export function resolveSoftAim(
     : { x: pointer.x, y: pointer.y, target: null, snapped: false };
 }
 
+/**
+ * Free aim (2026-12-07; the owner: "the snapping to the spinners is feeling too awkward and
+ * restrictive"). The water goes where the pointer is, on an instrument too: nothing pulls it to
+ * the centre. A pointer on or just beside an instrument (its capture radius) still names that
+ * instrument as the target, so the ring shows and the shot counts; only a pointer in that outer
+ * rim is drawn in to `edge` x the body's radius, a few px, so water aimed at the rim lands on the
+ * body. Where captures overlap the nearer centre has it.
+ */
+export function resolveFreeAim(
+  pointer: { readonly x: number; readonly y: number },
+  targets: readonly SoftAimTarget[],
+  scale: number,
+  extra: number,
+  edge: number,
+): AimResult {
+  let nearest: SoftAimTarget | null = null;
+  let nearestDist = Infinity;
+  for (const t of targets) {
+    const d = distance(pointer.x, pointer.y, t.x, t.y);
+    if (d <= captureRadius(t.r, scale, extra) && d < nearestDist) {
+      nearest = t;
+      nearestDist = d;
+    }
+  }
+  if (!nearest) return { x: pointer.x, y: pointer.y, target: null, snapped: false };
+  const reach = nearest.r * edge;
+  const pull = nearestDist > reach ? reach / nearestDist : 1;
+  return {
+    x: nearest.x + (pointer.x - nearest.x) * pull,
+    y: nearest.y + (pointer.y - nearest.y) * pull,
+    target: nearest,
+    snapped: true,
+  };
+}
+
 /** The rectangle the aim may live in: the band's footprint, in logical px. */
 export interface AimBox {
   readonly left: number;
