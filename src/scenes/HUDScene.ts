@@ -22,7 +22,6 @@ import { UrgencyOverlay } from '../ui/UrgencyOverlay';
 import { WaterBar } from '../ui/WaterBar';
 import { waterBarRect } from './game/gigLayout';
 
-
 export class HUDScene extends Phaser.Scene {
   private _waterBar!: WaterBar;
   private _scoreBar!: ScoreBar;
