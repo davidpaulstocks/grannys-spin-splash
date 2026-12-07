@@ -21,7 +21,7 @@ import {
   tourAdvice,
   venueStarTotal,
 } from '../systems/Progress';
-import { shopHasNews } from '../systems/Rewards';
+import { nextReward, shopHasNews } from '../systems/Rewards';
 import { saveManager } from '../systems/SaveManager';
 import { startRoundAfterAdGate } from '../systems/startRound';
 import { UnlockManager } from '../systems/UnlockManager';
@@ -34,6 +34,10 @@ import { createStatPill, type StatPill } from '../ui/StatPill';
 import { view } from '../utils/view';
 import { buildGranny, buildTitle } from './home/homeDecor';
 import { homeLayout } from './home/homeLayout';
+
+/** The BLASTER card's bounce while a new blaster can be bought. */
+const NEW_BLASTER_BOUNCE = 1.06;
+const NEW_BLASTER_BOUNCE_MS = 520;
 
 export class HomeScene extends Phaser.Scene {
   private _unlocks = new UnlockManager(saveManager);
@@ -87,14 +91,27 @@ export class HomeScene extends Phaser.Scene {
       onClick: () => this._goToGrannies(),
     });
     addGrannyHead(this, grannyCard.slot, grannyId);
+    // A blaster that can be bought now is the best news Home has: the card says NEW and bounces, so a
+    // child who only ever presses PLAY is drawn to it (and to the stars a better blaster wins).
+    const newBlaster = nextReward(save)?.canAfford === true;
     const gunCard = createChoiceCard(this, {
       ...gunSpot,
       title: 'BLASTER',
       name: GUN_DEFS.find((g) => g.id === gunId)?.name ?? '',
-      badge: shopHasNews(save) ? 'dot' : undefined,
+      badge: newBlaster ? 'new' : shopHasNews(save) ? 'dot' : undefined,
       onClick: () => this._goTo('ShopScene'),
     });
     addGunPicture(this, gunCard.slot, gunId);
+    if (newBlaster) {
+      this.tweens.add({
+        targets: gunCard.container,
+        scale: NEW_BLASTER_BOUNCE,
+        duration: NEW_BLASTER_BOUNCE_MS,
+        ease: 'Sine.InOut',
+        yoyo: true,
+        repeat: -1,
+      });
+    }
     const worldCard = createChoiceCard(this, {
       ...worldSpot,
       title: 'WORLD',

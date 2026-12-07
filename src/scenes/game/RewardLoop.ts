@@ -16,6 +16,7 @@ import { SpinnerState } from '../../entities/spinner/spinner.types';
 import { THIEF } from '../../entities/visitor/visitorTuning.data';
 import type { GigDef } from '../../entities/world/gigs.data';
 import { starTargets } from '../../entities/world/starTargets';
+import { view } from '../../utils/view';
 import { Groove } from '../../systems/Groove';
 import { scoreCoinPoint } from '../../ui/ScoreBar';
 import { CoinFountain, COIN_TRAVEL_MS } from './CoinFountain';
@@ -53,7 +54,7 @@ export class RewardLoop {
   private _dropOuts = 0;
 
   constructor(private readonly _d: RewardLoopDeps) {
-    const targets: StarTargets = starTargets(_d.gig);
+    const targets: StarTargets = starTargets(_d.gig, view.portrait, _d.gun.coinBoost);
     this._score = new GigScore(
       // The star call-out is a stage message, so it never overprints Frenzy or the finish.
       (_x, _y, message, colourHex) =>

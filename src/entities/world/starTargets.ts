@@ -57,9 +57,12 @@ const STAR_TARGET_GIG_SCALE = [1.2, 1.05, 1.2, 1.2, 1.1, 1.1, 1.05, 1.0] as cons
 /**
  * Only the first star, by venue. The Garden's starter pistol leaves a slow
  * child with a bad run a fifth of a normal one, so its first star sits at
- * 0.7 of the share above; elsewhere it follows the other two.
+ * 0.55 of the share above (0.7 until 2026-12-07, when a child-speed bot on the
+ * pistol still failed the second, third and fourth gigs one run in eight to one in
+ * four: nobody should meet "Almost!" in their first two minutes); elsewhere it
+ * follows the other two.
  */
-const FIRST_STAR_EASE = [0.7, 1, 1, 1, 1, 0.85, 0.85, 0.85] as const;
+const FIRST_STAR_EASE = [0.55, 1, 1, 1, 1, 0.85, 0.85, 0.85] as const;
 const LATER_FIRST_STAR_EASE = 0.85;
 const STAR_TARGET_ROUND_TO = 10;
 /**
@@ -77,20 +80,33 @@ function firstPassBoost(venueId: string, index: number): number {
 }
 
 /** The coin totals for one, two and three stars at `gig`, for the way the screen is held (`upright` defaults to now). */
+/**
+ * `heldBoost` is the coin boost of the blaster in the player's hands. The targets are set for
+ * the blaster a first pass is expected to hold, and a player who has not bought it (a small
+ * child presses the big green button and never opens the Blasters screen) used to hit a wall:
+ * with the starter pistol a child-speed bot passed the Garden's fourth gig one run in eight.
+ * So the FIRST star, the one that passes the gig, follows the blaster actually held when that
+ * is weaker than the expected one; the second and third still take the expected blaster. A
+ * weaker blaster then means one star, not a failed gig, and the stars that open worlds are the
+ * reason to buy the next one.
+ */
 export function starTargets(
   gig: GigDef,
   upright: boolean = view.portrait,
+  heldBoost?: number,
 ): readonly [number, number, number] {
   const venueTier = Math.max(
     0,
     WORLD_DEFS.findIndex((world) => world.id === gig.venueId),
   );
+  const expectedBoost = firstPassBoost(gig.venueId, gig.index);
+  const held = heldBoost === undefined ? 1 : Math.min(1, heldBoost / expectedBoost);
   const par =
     gig.band *
     FULL_SPEED_PAY *
     gig.seconds *
     PAY_TICKS_PER_SECOND *
-    firstPassBoost(gig.venueId, gig.index) *
+    expectedBoost *
     (STAR_TARGET_VENUE_GAIN[venueTier] ?? LATER_VENUE_GAIN) *
     (STAR_TARGET_GIG_SCALE[gig.index] ?? 1) *
     (upright ? UPRIGHT_TARGET_SCALE : 1);
@@ -100,7 +116,7 @@ export function starTargets(
       Math.round((par * fraction * ease) / STAR_TARGET_ROUND_TO) * STAR_TARGET_ROUND_TO,
     );
   return [
-    target(STAR_TARGET_FRACTIONS[0], FIRST_STAR_EASE[venueTier] ?? LATER_FIRST_STAR_EASE),
+    target(STAR_TARGET_FRACTIONS[0], (FIRST_STAR_EASE[venueTier] ?? LATER_FIRST_STAR_EASE) * held),
     target(STAR_TARGET_FRACTIONS[1]),
     target(STAR_TARGET_FRACTIONS[2]),
   ];

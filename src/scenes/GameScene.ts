@@ -487,6 +487,7 @@ export class GameScene extends Phaser.Scene {
       peakFullSpinners: this._peakFullSpinners,
       totalSpinners: this._spinners.length,
       reachedFrenzy: this._frenzy.reached,
+      heldBoost: this._gun.coinBoost,
     });
     this.scene.stop('HUDScene');
     this.scene.start('ResultsScene', resultData);

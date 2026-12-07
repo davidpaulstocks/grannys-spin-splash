@@ -37,6 +37,9 @@ const BADGE_OUTLINE_PX = 4;
 const NEW_HEIGHT = 34;
 const NEW_PADDING = 24;
 const NEW_X_PULL = 14;
+/** The NEW sticker sits over the card's top corner, clear of the word on the ribbon, at a jaunty tilt. */
+const NEW_Y = -164;
+const NEW_TILT_DEG = 8;
 
 export type CardBadge = 'dot' | 'new';
 
@@ -147,5 +150,5 @@ function newBadge(scene: Phaser.Scene): Phaser.GameObjects.Container {
   bg.fillRoundedRect(-width / 2, -NEW_HEIGHT / 2, width, NEW_HEIGHT, radius);
   bg.lineStyle(BADGE_OUTLINE_PX, COLOUR.ink, 1);
   bg.strokeRoundedRect(-width / 2, -NEW_HEIGHT / 2, width, NEW_HEIGHT, radius);
-  return scene.add.container(BADGE_X - NEW_X_PULL, BADGE_Y, [bg, label]);
+  return scene.add.container(BADGE_X - NEW_X_PULL, NEW_Y, [bg, label]).setAngle(NEW_TILT_DEG);
 }

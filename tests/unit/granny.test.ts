@@ -143,6 +143,7 @@ describe('banking a gig', () => {
       peakFullSpinners: 3,
       totalSpinners: 3,
       reachedFrenzy: false,
+      heldBoost: 1,
     });
     expect(result.joinedGrannies).toEqual(['punk']);
     expect(saveManager.load().unlockedGrannies).toContain('punk');
@@ -154,6 +155,7 @@ describe('banking a gig', () => {
       peakFullSpinners: 3,
       totalSpinners: 3,
       reachedFrenzy: false,
+      heldBoost: 1,
     });
     expect(again.joinedGrannies).toEqual([]);
   });

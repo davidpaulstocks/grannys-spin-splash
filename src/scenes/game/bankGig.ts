@@ -10,6 +10,7 @@ import { joinGrannies } from '../../systems/GrannyJoining';
 import { recordGig } from '../../systems/Progress';
 import { saveManager } from '../../systems/SaveManager';
 import type { GigResultData } from '../../types/sceneData';
+import { view } from '../../utils/view';
 
 /** What a finished gig leaves behind, as the scene saw it. */
 export interface FinishedGig {
@@ -20,6 +21,8 @@ export interface FinishedGig {
   readonly peakFullSpinners: number;
   readonly totalSpinners: number;
   readonly reachedFrenzy: boolean;
+  /** The coin boost of the blaster the gig was played with: the first star's target follows it (starTargets.ts). */
+  readonly heldBoost: number;
 }
 
 /** Writes the gig to the save and returns the data ResultsScene is started with. */
@@ -43,7 +46,7 @@ export function bankGig(finished: FinishedGig): GigResultData {
     worldId: world.id,
     previousBest,
     isNewBest,
-    targets: starTargets(gig),
+    targets: starTargets(gig, view.portrait, finished.heldBoost),
     peakFullSpinners: finished.peakFullSpinners,
     totalSpinners: finished.totalSpinners,
     reachedFrenzy: finished.reachedFrenzy,
