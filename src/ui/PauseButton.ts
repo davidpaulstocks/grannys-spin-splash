@@ -39,16 +39,16 @@ const SPRITE_ART_BOX_PX = 244;
 const SPRITE_DISPLAY_SIZE = (BUTTON_SIZE * SPRITE_CANVAS_PX) / SPRITE_ART_BOX_PX;
 
 /**
- * Adds the touch-only pause button to the top-right corner, calling
- * `onPause` on release. No-op on non-touch devices.
+ * Adds the pause button to the top-right corner, calling `onPause` on
+ * release. It is always built and shows only while touch controls are wanted
+ * (`usesTouchControls`: a handheld device, an upright phone frame, or a finger
+ * in use right now), so it comes and goes with how the game is being played.
  */
 export function createPauseButton(
   scene: Phaser.Scene,
   input: InputManager,
   onPause: () => void,
 ): void {
-  if (!usesTouchControls(scene.sys.game)) return;
-
   const { x, y } = pausePoint();
 
   const image = scene.add
@@ -87,4 +87,19 @@ export function createPauseButton(
     onPause();
   });
   zone.on('pointerout', release);
+
+  let shown = true;
+  const follow = (): void => {
+    const wanted = usesTouchControls(scene.sys.game, input.isTouchAim());
+    if (wanted === shown) return;
+    shown = wanted;
+    image.setVisible(wanted);
+    if (wanted) zone.setInteractive({ useHandCursor: true });
+    else zone.disableInteractive();
+  };
+  follow();
+  scene.events.on(Phaser.Scenes.Events.UPDATE, follow);
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
+    scene.events.off(Phaser.Scenes.Events.UPDATE, follow),
+  );
 }

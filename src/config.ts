@@ -180,6 +180,19 @@ export const AIM_RETICLE_STROKE = 3;
 /** The Ink outline around the reticle's Cloud ring, and the centre dot's radius, px. */
 export const AIM_RETICLE_OUTLINE = 3;
 export const AIM_RETICLE_DOT_RADIUS = 3;
+/**
+ * The mouse crosshair (2026-12-07, the owner: "quite hard to see where your cursor is"). The OS
+ * cursor is hidden while a mouse steers, so this stands in for it the whole time, snapped or not:
+ * a ring with four ticks through it, Cloud on a thick Ink outline with a Heat Orange centre, big
+ * enough to find at Poki's smallest size (640x360, where 1 logical px is half a screen px).
+ */
+export const CROSSHAIR_RING_RADIUS = 20;
+export const CROSSHAIR_STROKE = 5;
+export const CROSSHAIR_OUTLINE = 4;
+/** Each tick runs from this far out to this far out from the centre, px. */
+export const CROSSHAIR_TICK_FROM = 12;
+export const CROSSHAIR_TICK_TO = 34;
+export const CROSSHAIR_DOT_RADIUS = 5;
 /** Where free-aimed water lands is splashed this often while it flows (ms), so a child sees where it is going. */
 export const AIM_LANDING_SPLASH_MS = 130;
 /** The landing pulse ring: start radius, how far it grows (x), its stroke and how long it lasts (ms). */

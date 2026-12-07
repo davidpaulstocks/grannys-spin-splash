@@ -96,6 +96,8 @@ export class FireControl {
   /** True for the frame the aim sits on a visitor. */
   private _visitorLock = false;
   private _cursorHidden: boolean | null = null;
+  /** Where the player's hand is: the pointer after the reach boost, kept inside the band once it has moved. */
+  private _hand = { x: 0, y: 0 };
 
   constructor(private _d: FireControlDeps) {
     this._ring = _d.scene.add
@@ -112,6 +114,7 @@ export class FireControl {
 
   /** Gives the OS cursor back — call on pause and when the scene shuts down. */
   showCursor(): void {
+    this._marker.hide();
     this._d.scene.input.setDefaultCursor('');
     this._cursorHidden = null;
   }
@@ -147,7 +150,8 @@ export class FireControl {
     this._onPumpEvent(d.cannon.updatePump(time));
     const flowing = firing && !d.cannon.isPumping && d.cannon.tank > 0;
     d.jet.update(time, d.gunSprite.getNozzleWorldPosition(), flowing, d.gun);
-    this._marker.update(time, aim, this._free && input.hasAimed(), flowing, d.gun);
+    const mouse = input.hasAimed() && !input.isTouchAim() ? this._hand : null;
+    this._marker.update(time, aim, this._free && input.hasAimed(), flowing, d.gun, mouse);
   }
 
   /**
@@ -175,6 +179,7 @@ export class FireControl {
           y: clamp(pivot.y + (raw.y - pivot.y) * AIM_REACH_GAIN, view.top, view.bottom),
         };
     this._setCursorHidden(!touch);
+    this._hand = point;
 
     const golden = d.bonusSpinner?.() ?? null;
     const spinners = d.activeSpinners().filter((s) => s !== golden);
@@ -220,6 +225,7 @@ export class FireControl {
       }));
       // The aim cannot leave the band: an overshoot lands on the top row, not in the sky.
       const inBand = clampToBox(point, aimBox(targets, AIM_BOX_GROW));
+      this._hand = inBand;
       aim = resolveSoftAim(
         inBand,
         targets,

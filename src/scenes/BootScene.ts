@@ -25,7 +25,6 @@ import * as poki from '../poki';
 import { saveManager } from '../systems/SaveManager';
 import { pageSearch } from '../systems/testSave';
 import type { GameSceneData, JamSceneData } from '../types/sceneData';
-import { usesTouchControls } from '../ui/touchControls';
 import { COLOUR } from '../utils/colour';
 import { view } from '../utils/view';
 
@@ -116,13 +115,9 @@ export class BootScene extends Phaser.Scene {
       this.load.image(SPRITE_KEYS.titleFlourish, SPRITE_KEYS.titleFlourishPath);
     }
 
-    // Touch-only art — skipped on desktop, where the pause button is never
-    // built, so mouse/keyboard players don't download it. Gated on the same
-    // predicate that decides whether the button exists at all, so the two
-    // can't disagree and leave a touch device with a missing texture.
-    if (usesTouchControls(this.sys.game)) {
-      this.load.image(SPRITE_KEYS.pauseButton, SPRITE_KEYS.pauseButtonPath);
-    }
+    // The pause button's art is loaded for everyone (16 KB): the button shows whenever a finger is
+    // in use, which a touchscreen laptop can decide halfway through a gig.
+    this.load.image(SPRITE_KEYS.pauseButton, SPRITE_KEYS.pauseButtonPath);
   }
 
   create(): void {
