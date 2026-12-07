@@ -16,6 +16,7 @@ import type Phaser from 'phaser';
 import { AD_MUTE_HOOKS } from '../audio/AudioBus';
 import { WORLD_DEFS } from '../entities/world/world.data';
 import { adManager } from '../systems/AdManager';
+import { blasterTried } from '../systems/funnel';
 import { frontier, isVenueOpen, playGig } from '../systems/Progress';
 import { saveManager } from '../systems/SaveManager';
 import { PLAYER_CLICKED } from '../systems/startRound';
@@ -46,6 +47,7 @@ export async function tryGunAfterAd(scene: Phaser.Scene, gunId: string): Promise
   try {
     const watched = await adManager.playRewarded(AD_MUTE_HOOKS);
     if (!watched || !scene.scene.isActive()) return;
+    blasterTried();
     scene.scene.start('GameScene', trialGig(saveManager.load(), gunId));
   } finally {
     asking = false;

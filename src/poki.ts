@@ -14,6 +14,7 @@ interface PokiSDKv2 {
   commercialBreak: (beforeAd?: () => void) => Promise<void>;
   rewardedBreak: (beforeAd?: () => void) => Promise<boolean>;
   movePill: (x: number, y: number) => void;
+  measure?: (category: string, what: string, action: string) => void;
 }
 
 declare global {
@@ -92,6 +93,15 @@ export async function rewardedBreak(beforeAd?: () => void): Promise<boolean> {
   const s = sdk();
   if (!s) return false;
   return s.rewardedBreak(beforeAd);
+}
+
+/** Reports a named moment to Poki's dashboard (its funnels are built from these). Names must come from a short fixed list: see systems/funnel.ts. */
+export function measure(category: string, what: string, action: string): void {
+  try {
+    sdk()?.measure?.(category, what, action);
+  } catch {
+    // A measurement must never get in the way of play.
+  }
 }
 
 /** Moves Poki's mobile branding pill so it doesn't overlap our UI (CLAUDE.md §12 must-fix 8). */

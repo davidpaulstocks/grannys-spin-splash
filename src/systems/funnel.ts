@@ -1,0 +1,49 @@
+/**
+ * The funnel: a handful of named moments reported to Poki (`PokiSDK.measure`),
+ * so its dashboard shows where players stop: which gig they start and do not
+ * pass, whether they buy a first blaster, whether they try one.
+ *
+ * Lesson from the owner's earlier game: Poki never forgets an event name and
+ * stops building funnels once there are too many, so every name here comes
+ * from a short fixed list. The Garden's eight gigs are named one by one (the
+ * first minutes are where players are lost); every later world is one bucket.
+ */
+
+import * as poki from '../poki';
+
+/** Worlds reported by name; everything after them is "later". */
+const NAMED_WORLDS = ['workshop', 'kitchen', 'funfair', 'disco'];
+const FIRST_WORLD = 'garden';
+/** Blaster purchases reported one by one; after these, "later". */
+const NAMED_PURCHASES = ['first', 'second', 'third'];
+
+/** The bucket a gig is reported under: "garden-3", "kitchen", "later". */
+export function gigBucket(worldId: string, gig: number): string {
+  if (worldId === FIRST_WORLD) return `${FIRST_WORLD}-${gig + 1}`;
+  return NAMED_WORLDS.includes(worldId) ? worldId : 'later';
+}
+
+/** The bucket a blaster purchase is reported under, by how many have now been bought. */
+export function purchaseBucket(bought: number): string {
+  return NAMED_PURCHASES[bought - 1] ?? 'later';
+}
+
+/** A gig began (GO). */
+export function gigStarted(worldId: string, gig: number): void {
+  poki.measure('gig', gigBucket(worldId, gig), 'start');
+}
+
+/** A gig ended: passed with at least one star, or not. */
+export function gigEnded(worldId: string, gig: number, passed: boolean): void {
+  poki.measure('gig', gigBucket(worldId, gig), passed ? 'pass' : 'fail');
+}
+
+/** A blaster was bought with coins; `bought` counts purchases so far, this one included. */
+export function blasterBought(bought: number): void {
+  poki.measure('blaster', purchaseBucket(bought), 'bought');
+}
+
+/** A rewarded video was watched to try a blaster. */
+export function blasterTried(): void {
+  poki.measure('blaster', 'trial', 'watched');
+}

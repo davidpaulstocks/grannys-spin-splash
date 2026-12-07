@@ -125,6 +125,12 @@ export function affordableBlaster(save: SaveData): NextReward | null {
   return next && next.kind === 'gun' && next.canAfford ? next : null;
 }
 
+/** The blaster a player who has just failed a gig may try for free (a rewarded video): the next one, while it cannot be bought. */
+export function trialBlaster(save: SaveData): string | null {
+  const next = nextReward(save);
+  return next && next.kind === 'gun' && !next.canAfford ? next.id : null;
+}
+
 /** The next venue still locked and how many more stars it needs, or null when all are open. */
 export function nextVenue(
   save: SaveData,

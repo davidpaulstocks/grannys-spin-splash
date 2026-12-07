@@ -25,7 +25,7 @@ describe('the goal is always the next thing not owned', () => {
     const reward = nextReward({ ...fresh(), vault: 23456 });
     expect(reward?.kind).toBe('gun');
     expect(reward?.id).toBe('hose');
-    expect(reward?.cost).toBe(6000);
+    expect(reward?.cost).toBe(2500);
     expect(reward?.canAfford).toBe(true);
   });
 
@@ -95,8 +95,8 @@ describe('affordable upgrade and the SHOP dot', () => {
     expect(shopHasNews({ ...fresh(), vault: 100 })).toBe(false);
     expect(shopHasNews({ ...fresh(), vault: 1500 })).toBe(true);
     const maxed = { ...fresh(), gunLevels: { pistol: 5 } };
-    expect(shopHasNews({ ...maxed, vault: 5999 })).toBe(false);
-    expect(shopHasNews({ ...maxed, vault: 6000 })).toBe(true);
+    expect(shopHasNews({ ...maxed, vault: 2499 })).toBe(false);
+    expect(shopHasNews({ ...maxed, vault: 2500 })).toBe(true);
   });
 });
 

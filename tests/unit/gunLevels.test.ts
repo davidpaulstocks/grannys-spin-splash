@@ -43,8 +43,8 @@ describe('upgradeCost', () => {
   it('is max(1500, 30% of the gun cost) doubling per level, to the nearest 100', () => {
     expect(upgradeCost(pistol, 1)).toBe(1500);
     expect(upgradeCost(pistol, 4)).toBe(12000);
-    expect(upgradeCost(hose, 1)).toBe(1800);
-    expect(upgradeCost(hose, 2)).toBe(3600);
+    expect(upgradeCost(hose, 1)).toBe(1500);
+    expect(upgradeCost(hose, 2)).toBe(3000);
   });
 
   it('has no price at the maximum level', () => {

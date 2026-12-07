@@ -31,7 +31,9 @@ export const GUN_LADDER_BASE: readonly GunLadderEntry[] = [
     id: 'hose',
     name: 'Garden Hose',
     rarity: 'common',
-    cost: 6000,
+    // 2,500 since 2026-12-07 (was 6,000): a child's first gig pays about 3,500, so the first new blaster
+    // and its reveal arrive inside the first minute. The owner's earlier game found the first purchase is the hook.
+    cost: 2500,
     coinBoost: 1.5,
     powerRating: 200,
   },

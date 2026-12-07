@@ -167,6 +167,12 @@ async function boot(): Promise<void> {
     settling = SETTLE_CHECKS_MS.map((ms) => window.setTimeout(applySize, ms));
   };
   window.addEventListener('resize', onResize);
+  // An iPhone only lets sound start from inside a finger's release (not its press, and not a timer
+  // such as the count-in): the owner's earlier game found this on a real phone. Asking on every
+  // release costs nothing once the sound is running.
+  for (const name of ['pointerup', 'touchend', 'click', 'keyup'] as const) {
+    window.addEventListener(name, () => audioBus.resume(), { passive: true });
+  }
   // The page's box can also change without the window saying so; watching it catches that.
   if (typeof ResizeObserver !== 'undefined') {
     new ResizeObserver(onResize).observe(document.documentElement);

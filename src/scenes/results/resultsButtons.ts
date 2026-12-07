@@ -44,6 +44,9 @@ export interface ResultsButtonsConfig {
   readonly blaster: () => NextReward | null;
   /** GET IT was pressed: buy it and show it off, then call `done` so the row is drawn again. */
   readonly onGet: (reward: NextReward, done: () => void) => void;
+  /** After a failed gig: the blaster that may be tried for a video, or null. */
+  readonly trial: () => string | null;
+  readonly onTry: (gunId: string) => void;
 }
 
 /** Builds the row and the line above it. */
@@ -53,6 +56,7 @@ export function buildResultsButtons(scene: Phaser.Scene, config: ResultsButtonsC
   const draw = (): void => {
     row.forEach((part) => part.destroy());
     const reward = config.blaster();
+    const trialId = reward ? null : config.trial();
     row = reward
       ? [
           createButton(scene, {
@@ -73,17 +77,40 @@ export function buildResultsButtons(scene: Phaser.Scene, config: ResultsButtonsC
             onClick: () => config.onPlay(plan.target),
           }),
         ]
-      : [
-          createButton(scene, {
-            x: CENTRE_X,
-            y: ACTIONS_Y,
-            label: plan.label,
-            variant: 'primary',
-            size: 'lg',
-            minWidth: MAIN_MIN_WIDTH,
-            onClick: () => config.onPlay(plan.target),
-          }),
-        ];
+      : trialId
+        ? [
+            // Help for a player who is stuck (Poki's own advice), on Poki's terms: the free way on is
+            // the bigger, green button beside it; the video button is gold with the clapperboard.
+            createButton(scene, {
+              x: GET_IT_X,
+              y: ACTIONS_Y,
+              label: plan.label,
+              variant: 'primary',
+              size: 'lg',
+              minWidth: GET_IT_MIN_WIDTH,
+              onClick: () => config.onPlay(plan.target),
+            }),
+            createButton(scene, {
+              x: ONWARD_X,
+              y: ACTIONS_Y,
+              label: 'TRY IT',
+              variant: 'reward',
+              size: 'md',
+              showClapperIcon: true,
+              onClick: () => config.onTry(trialId),
+            }),
+          ]
+        : [
+            createButton(scene, {
+              x: CENTRE_X,
+              y: ACTIONS_Y,
+              label: plan.label,
+              variant: 'primary',
+              size: 'lg',
+              minWidth: MAIN_MIN_WIDTH,
+              onClick: () => config.onPlay(plan.target),
+            }),
+          ];
   };
   draw();
   if (plan.showRetry) {

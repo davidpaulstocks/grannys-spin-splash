@@ -12,6 +12,10 @@ import { clampGunLevel, gunLevelIn, upgradeCost } from '../entities/gun/gunLevel
 import { WORLD_DEFS } from '../entities/world/world.data';
 import type { SaveManager } from './SaveManager';
 import { isVenueOpen } from './Progress';
+import { blasterBought } from './funnel';
+
+/** Blasters a new save already holds (the two that cost nothing), so purchases can be counted. */
+const FREE_STARTER_GUNS = GUN_DEFS.filter((g) => g.cost === 0).length;
 
 export class UnlockManager {
   constructor(private readonly _save: SaveManager) {}
@@ -91,6 +95,8 @@ export class UnlockManager {
     if (reward.kind === 'upgrade') return this.upgradeGun(reward.id);
     if (reward.kind !== 'gun' || !this.unlockGun(reward.id)) return false;
     this.selectGun(reward.id);
+    // Bought, not given: the blasters owned beyond the free ones a save starts with.
+    blasterBought(this._save.load().unlockedGuns.length - FREE_STARTER_GUNS);
     return true;
   }
 

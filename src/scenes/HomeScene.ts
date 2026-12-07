@@ -21,7 +21,7 @@ import {
   tourAdvice,
   venueStarTotal,
 } from '../systems/Progress';
-import { nextReward, shopHasNews } from '../systems/Rewards';
+import { nextReward, nextVenue, shopHasNews } from '../systems/Rewards';
 import { saveManager } from '../systems/SaveManager';
 import { startRoundAfterAdGate } from '../systems/startRound';
 import { UnlockManager } from '../systems/UnlockManager';
@@ -93,12 +93,15 @@ export class HomeScene extends Phaser.Scene {
     addGrannyHead(this, grannyCard.slot, grannyId);
     // A blaster that can be bought now is the best news Home has: the card says NEW and bounces, so a
     // child who only ever presses PLAY is drawn to it (and to the stars a better blaster wins).
-    const newBlaster = nextReward(save)?.canAfford === true;
+    const nextBlaster = nextReward(save);
+    const newBlaster = nextBlaster?.canAfford === true;
     const gunCard = createChoiceCard(this, {
       ...gunSpot,
       title: 'BLASTER',
       name: GUN_DEFS.find((g) => g.id === gunId)?.name ?? '',
+      second: { label: `${save.unlockedGuns.length} / ${GUN_DEFS.length}` },
       badge: newBlaster ? 'new' : shopHasNews(save) ? 'dot' : undefined,
+      progress: nextBlaster ? { share: nextBlaster.progress, icon: 'coin' } : undefined,
       onClick: () => this._goTo('ShopScene'),
     });
     addGunPicture(this, gunCard.slot, gunId);
@@ -112,11 +115,17 @@ export class HomeScene extends Phaser.Scene {
         repeat: -1,
       });
     }
+    // How close the next world is, in stars: a forward goal that is always in sight.
+    const lockedWorld = nextVenue(save);
+    const stars = totalStars(save);
     const worldCard = createChoiceCard(this, {
       ...worldSpot,
       title: 'WORLD',
       name: venue.name,
       second: { label: `Gig ${this._gig + 1}`, stars: venueStarTotal(save, this._venueId) },
+      progress: lockedWorld
+        ? { share: stars / (stars + lockedWorld.starsNeeded), icon: 'star' }
+        : undefined,
       onClick: () => this._goTo('TourScene'),
     });
     addWorldThumb(this, worldCard.slot, this._venueId);

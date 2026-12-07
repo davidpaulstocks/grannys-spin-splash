@@ -35,6 +35,7 @@ import { FrenzyMeter } from '../systems/FrenzyMeter';
 import { InputManager } from '../systems/InputManager';
 import { saveManager } from '../systems/SaveManager';
 import { adManager } from '../systems/AdManager';
+import { gigEnded, gigStarted } from '../systems/funnel';
 import { audioOrchestra } from '../audio/AudioOrchestra';
 import { audioBus } from '../audio/AudioBus';
 import { resolveScore } from '../audio/scores';
@@ -417,6 +418,7 @@ export class GameScene extends Phaser.Scene {
     const save = saveManager.load();
     if (!save.hasPlayed) saveManager.save({ ...save, hasPlayed: true });
     poki.gameplayStart();
+    gigStarted(this._world.id, this._gig.index);
   }
 
   /** Starts the gig at once with no count-in. Used by the dev balance bot (src/dev/botSim.ts); play goes through CountIn. */
@@ -479,6 +481,7 @@ export class GameScene extends Phaser.Scene {
 
   /** Banks the finished gig, bow coins included, and hands over to the results screen. */
   private _bankAndLeave(): void {
+    gigEnded(this._world.id, this._gig.index, this._reward.stars > 0);
     const resultData = bankGig({
       world: this._world,
       gig: this._gig,
