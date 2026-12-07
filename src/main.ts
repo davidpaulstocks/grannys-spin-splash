@@ -127,16 +127,22 @@ async function boot(): Promise<void> {
   /** A gig cannot be re-laid while it runs: when the screen is turned it starts again from the count-in. */
   const RESTARTED_ON_TURN = ['GameScene', 'JamScene'];
   /**
-   * Fits the canvas to the page as it is now. Phaser only measures the page from its own frame
-   * loop, so a resize that lands while the loop is not turning (or between its half-second checks)
-   * could leave the canvas at an old size: Poki's Inspector showed the game cropped after its
-   * frame was shrunk to 640x360. Measuring here, at once, does not depend on the loop.
+   * Fits the canvas to the page as it is now. Poki's Inspector showed the game cropped, or left
+   * small, after it changed the size of the frame the game sits in: the canvas kept the size from
+   * one change earlier. Two things are done about it. The game's box is given the window's size
+   * in plain pixels (it used to rely on `100vw` / `100dvh`, which a frame being resized can report
+   * late), and the canvas is measured and fitted here, at once, not at Phaser's next frame.
    */
+  const holder = document.getElementById('game');
   const fitCanvas = (): void => {
+    if (holder && window.innerWidth > 0 && window.innerHeight > 0) {
+      holder.style.width = `${window.innerWidth}px`;
+      holder.style.height = `${window.innerHeight}px`;
+    }
     game.scale.getParentBounds();
     game.scale.refresh();
   };
-  const onResize = (): void => {
+  const applySize = (): void => {
     const next = windowViewSize();
     const turned = next.portrait !== view.portrait;
     game.scale.setGameSize(next.width * RENDER_SCALE, next.height * RENDER_SCALE);
@@ -151,11 +157,21 @@ async function boot(): Promise<void> {
       }
     }
   };
+  // A frame that is animated to its new size can fire its last resize event before it has
+  // settled, so the size is read again a little later; reading it twice the same changes nothing.
+  const SETTLE_CHECKS_MS = [150, 500, 1200];
+  let settling: number[] = [];
+  const onResize = (): void => {
+    applySize();
+    settling.forEach((id) => window.clearTimeout(id));
+    settling = SETTLE_CHECKS_MS.map((ms) => window.setTimeout(applySize, ms));
+  };
   window.addEventListener('resize', onResize);
-  // A frame the game sits in can change size without the window saying so (a portal animating its
-  // frame); watching the page's own box catches every change, and its last step.
-  const holder = document.getElementById('game');
-  if (holder && typeof ResizeObserver !== 'undefined') new ResizeObserver(onResize).observe(holder);
+  // The page's box can also change without the window saying so; watching it catches that.
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(onResize).observe(document.documentElement);
+  }
+  fitCanvas();
   if (import.meta.env.DEV) {
     window.__gameForDebug = game;
     // Dev-only handles for measuring the orchestra (offline renders, level
