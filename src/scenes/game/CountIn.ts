@@ -23,7 +23,6 @@ import { COLOUR, COLOUR_HEX } from '../../utils/colour';
 import { DURATION, EASE } from '../../utils/tween';
 import { textStyle } from '../../utils/typography';
 import { stageFor, stageY, textBox, visualOf, type StageVisual } from './BigMessageStage';
-import { showStageBanner } from './stageMessages';
 import { STAGE_PRIORITY } from './stageRules';
 import { COUNT_IN_DELAY_MS, COUNT_LABELS, GO_INDEX, beatMs, countInOffsets } from './countInTiming';
 
@@ -75,17 +74,16 @@ export interface CountInDeps {
   readonly playerClicked: boolean;
   /** Start on the tap with no count (a first-ever launch: three seconds of waiting lost players). */
   readonly instant?: boolean;
-  /** A blaster handed over on the way in: its name is shouted on the wall at GO. */
-  readonly announce?: string | undefined;
+  /** How long a gig walked into waits before GO (longer when there is news to show), ms. */
+  readonly walkOnBeatMs?: number | undefined;
   /** The count has started ("3" is up): first-run hints begin. */
   readonly onBegin: () => void;
   /** GO: the gig starts. */
   readonly onGo: () => void;
 }
 
-/** The pause before GO in a gig walked into from the one before, and how long a new blaster's name stays up, ms. */
+/** The pause before GO in a gig walked into from the one before, ms. */
 const WALK_ON_BEAT_MS = 650;
-const ANNOUNCE_HOLD_MS = 1400;
 
 export class CountIn {
   private _state: CountInState = 'waiting';
@@ -108,7 +106,7 @@ export class CountIn {
       this._state = 'delay';
       // Walked on from a passed gig: a beat to see the new wall, then straight to GO.
       const begin = (): void => (this._d.instant ? this._instantGo() : this._begin());
-      const wait = this._d.instant ? WALK_ON_BEAT_MS : COUNT_IN_DELAY_MS;
+      const wait = this._d.instant ? (this._d.walkOnBeatMs ?? WALK_ON_BEAT_MS) : COUNT_IN_DELAY_MS;
       this._timers.push(this._d.scene.time.delayedCall(wait, begin));
       return;
     }
@@ -126,11 +124,6 @@ export class CountIn {
   private _instantGo(): void {
     this._d.onBegin();
     this.skipToGo();
-    if (this._d.announce) {
-      showStageBanner(this._d.scene, STAGE_PRIORITY.star, `NEW! ${this._d.announce}`, {
-        holdMs: ANNOUNCE_HOLD_MS,
-      });
-    }
   }
 
   /** Straight to GO with no count — the balance bot's way in. Safe from any state. */

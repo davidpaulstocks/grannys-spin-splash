@@ -26,6 +26,8 @@ const HUD_ROW_GAP = 16;
 /** The pause button is 96 square with a 16 margin (PauseButton.ts); the timer pill is 96 by 56. */
 const PAUSE_SIZE = 96;
 const EDGE_MARGIN = 16;
+/** The gap between the two goal plates. */
+const GOAL_PLATE_GAP = 8;
 const HUD_ROW_CENTRE_Y = PLATE_BOTTOM + HUD_ROW_GAP + PAUSE_SIZE / 2;
 const TIMER_HALF_WIDTH = 48;
 /** The wall starts under that row and stops this far above the bottom, clear of Granny's head. */
@@ -82,12 +84,20 @@ export function timerPoint(fromRight: number, landscapeY: number): Point {
 }
 
 /**
- * The next-blaster plate's centre: the top-left corner sideways (left of the score plate), in the
- * middle of the row under the plate upright (between the timer and the pause button).
+ * A goal plate's centre (`slot` 0 is the next blaster, 1 the next world): stacked in the top-left
+ * corner sideways (left of the score plate); side by side in the row under the plate upright
+ * (between the timer and the pause button).
  */
-export function goalBadgePoint(width: number, height: number): Point {
-  if (view.portrait) return { x: (view.left + view.right) / 2, y: fromTop(HUD_ROW_CENTRE_Y) };
-  return { x: view.left + EDGE_MARGIN + width / 2, y: fromTop(EDGE_MARGIN + height / 2) };
+export function goalBadgePoint(width: number, height: number, slot = 0): Point {
+  if (view.portrait) {
+    const centre = (view.left + view.right) / 2;
+    const side = slot === 0 ? -1 : 1;
+    return { x: centre + side * (width / 2 + GOAL_PLATE_GAP / 2), y: fromTop(HUD_ROW_CENTRE_Y) };
+  }
+  return {
+    x: view.left + EDGE_MARGIN + width / 2,
+    y: fromTop(EDGE_MARGIN + height / 2 + slot * (height + GOAL_PLATE_GAP)),
+  };
 }
 
 /** The pause button's centre: the top-right corner sideways, under the plate on the right upright. */

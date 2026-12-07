@@ -1,6 +1,8 @@
 /** Scene-to-scene transition payloads — shared between whichever scenes start/read them. CLAUDE.md §7.3 rule 12. */
 
 /** SplashScene → GameScene: which loadout to play with. */
+import type { GigNews } from '../scenes/game/NewsCard';
+
 export interface GameSceneData {
   readonly grannyId: string;
   readonly gunId: string;
@@ -18,8 +20,8 @@ export interface GameSceneData {
   readonly playerClicked?: boolean;
   /** This gig follows a passed one with no results screen between: it starts at once, with no count-in. */
   readonly walkedOn?: boolean;
-  /** The name of a blaster handed over on the way in, to announce on the wall. */
-  readonly newBlaster?: string | undefined;
+  /** What was won on the way in (a world, a granny, a blaster), to announce in pictures before GO. */
+  readonly news?: GigNews | undefined;
 }
 
 /** GameScene → ResultsScene: the just-finished run's result. */

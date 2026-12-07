@@ -41,6 +41,7 @@ import { FrenzyMeter } from '../systems/FrenzyMeter';
 import { InputManager } from '../systems/InputManager';
 import { sampleBank } from '../audio/orchestra/SampleBank';
 import { saveManager } from '../systems/SaveManager';
+import { UnlockManager } from '../systems/UnlockManager';
 import { adManager } from '../systems/AdManager';
 import { gigEnded, gigStarted } from '../systems/funnel';
 import { audioOrchestra } from '../audio/AudioOrchestra';
@@ -62,6 +63,7 @@ import { CountIn } from './game/CountIn';
 import { CountdownUrgency } from './game/CountdownUrgency';
 import { bindPauseHandlers } from './game/pauseHandlers';
 import { FireControl } from './game/FireControl';
+import { hasNews, NEWS_BEAT_MS, showNews, type GigNews } from './game/NewsCard';
 import { TapBlast } from './game/TapBlast';
 import { walkThroughStop } from './game/walkThrough';
 import { handOverNow } from './results/blasterHandover';
@@ -102,7 +104,7 @@ export class GameScene extends Phaser.Scene {
   private _started = false;
   private _tapBlast: TapBlast | null = null;
   private _walkedOn = false;
-  private _newBlaster: string | undefined;
+  private _news: GigNews | undefined;
   /** Whether a real click led here (see GameSceneData.playerClicked). */
   private _playerClicked = false;
   private _roundOver = false;
@@ -151,7 +153,7 @@ export class GameScene extends Phaser.Scene {
   init(data: Partial<GameSceneData>): void {
     this._playerClicked = data.playerClicked === true;
     this._walkedOn = data.walkedOn === true;
-    this._newBlaster = data.newBlaster;
+    this._news = data.news;
     const worldId = data.worldId ?? DEFAULT_WORLD_ID;
     this._world = WORLD_DEFS.find((w) => w.id === worldId) ?? WORLD_DEFS[0];
     this._grannyId = data.grannyId ?? DEFAULT_GRANNY_ID;
@@ -264,12 +266,13 @@ export class GameScene extends Phaser.Scene {
       spinners: () => this._spinners,
       playerClicked: this._playerClicked,
       instant: !saveManager.load().hasPlayed || this._walkedOn,
-      announce: this._newBlaster,
+      walkOnBeatMs: hasNews(this._news) ? NEWS_BEAT_MS : undefined,
       onBegin: () => {
         this._guide.maybeShowGhostFinger(this._spinners);
       },
       onGo: () => this._beginGig(),
     });
+    if (hasNews(this._news)) showNews(this, this._news);
     this._countIn.open();
 
     // A paused scene never sees fingers lift, so held pointer state is dropped both ways
@@ -533,6 +536,10 @@ export class GameScene extends Phaser.Scene {
     if (!onward) return false;
     sampleBank.hurryBands(); // the next worlds' bands: fetched now, so they are ready when one opens
     const handed = handOverNow();
+    // A granny who has just joined takes the stage at once: nobody was going to Home to find her.
+    const joined = resultData.joinedGrannies ?? [];
+    const granny = joined[joined.length - 1];
+    if (granny) new UnlockManager(saveManager).selectGranny(granny);
     const save = saveManager.load();
     this.scene.start('GameScene', {
       grannyId: save.selectedGrannyId,
@@ -541,7 +548,11 @@ export class GameScene extends Phaser.Scene {
       gig: onward.stop.gig,
       playerClicked: true,
       walkedOn: true,
-      newBlaster: onward.newWorld ?? handed?.name,
+      news: {
+        world: onward.newWorld ? onward.stop.venueId : undefined,
+        granny,
+        blaster: handed?.id,
+      },
     });
     return true;
   }
