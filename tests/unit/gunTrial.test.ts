@@ -24,7 +24,7 @@ describe('a blaster tried for one gig', () => {
 
   it('falls back to an open world when the saved one is still locked', () => {
     const save = new SaveManager().load();
-    const gig = trialGig({ ...save, selectedWorldId: 'mountains' }, 'hose');
+    const gig = trialGig({ ...save, selectedWorldId: 'mountains' }, 'shark_soaker');
     expect(gig.worldId).toBe('garden');
     expect(gig.gig).toBeLessThan(GIGS_PER_VENUE);
   });

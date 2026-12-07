@@ -70,7 +70,13 @@ export class SaveManager {
       if (!raw) return null;
       const parsed = JSON.parse(raw) as Partial<SaveData>;
       if (parsed.version !== SAVE_VERSION) return null; // no migrations exist yet at v1
-      return { ...this._defaultSave(), ...parsed };
+      const merged = { ...this._defaultSave(), ...parsed };
+      // Whatever costs nothing is owned: the free blasters changed on 2026-12-07 (the Garden Hose took
+      // The Squirter's place), and an older save should not be asked to buy a blaster that is free.
+      const free = GUN_DEFS.filter((g) => g.cost === 0 && !merged.unlockedGuns.includes(g.id));
+      return free.length === 0
+        ? merged
+        : { ...merged, unlockedGuns: [...merged.unlockedGuns, ...free.map((g) => g.id)] };
     } catch {
       return null;
     }
@@ -111,6 +117,7 @@ export class SaveManager {
         : {},
       gigBest: {},
       mission: { index: 0, progress: 0 },
+      triedGuns: [],
       daily: { lastDay: '', streak: 0 },
       // A test save lands on Home, where the Shop is, not in a first gig.
       hasPlayed: this._test !== null,

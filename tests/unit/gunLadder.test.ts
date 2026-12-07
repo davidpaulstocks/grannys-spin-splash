@@ -114,10 +114,10 @@ describe('the gun ladder', () => {
 
   it('keeps the old ids and the prices the owner decided', () => {
     const cost = (id: string): number | undefined => GUN_LADDER.find((g) => g.id === id)?.cost;
-    expect(cost('soaker3000')).toBe(80000);
+    expect(cost('hydro_blaster')).toBe(80000);
     expect(cost('inferno')).toBe(330000);
     expect(cost('mega_cannon')).toBe(2000000);
-    expect(GUN_LADDER.filter((g) => g.cost === 0).map((g) => g.id)).toEqual(['pistol', 'squirter']);
+    expect(GUN_LADDER.filter((g) => g.cost === 0).map((g) => g.id)).toEqual(['pistol', 'hose']);
   });
 
   it('gives every gun mechanics, a growing picture size and a rarity in ladder order', () => {

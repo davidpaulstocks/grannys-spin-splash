@@ -11,7 +11,6 @@ import { gunAtLevel, upgradeCost } from '../../entities/gun/gunLevels';
 import { gunHeadline } from '../../systems/Rewards';
 import type { UnlockManager } from '../../systems/UnlockManager';
 import type { GunCardRow, GunCardState } from '../../ui/gunCardState.types';
-import { isMysteryGun } from './mystery';
 import { formatMultiplier } from '../../utils/formatCount';
 
 const PERCENT = 100;
@@ -58,6 +57,6 @@ export function gunCardState(unlocks: UnlockManager, def: GunDef): GunCardState 
     rows: owned ? ownedRows(def, level) : [plain(gunHeadline(def))],
     price,
     canAfford: price !== null && unlocks.getVault() >= price,
-    canBlast: !owned && !isMysteryGun(unlocks, def.id),
+    canBlast: !owned,
   };
 }

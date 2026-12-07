@@ -14,7 +14,7 @@ function gun(id: string): GunDef {
   if (!def) throw new Error(`no gun ${id}`);
   return def;
 }
-const hose = gun('hose');
+const hose = gun('shark_soaker');
 const pistol = gun('pistol');
 
 describe('gunAtLevel', () => {

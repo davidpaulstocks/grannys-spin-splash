@@ -125,10 +125,20 @@ export function affordableBlaster(save: SaveData): NextReward | null {
   return next && next.kind === 'gun' && next.canAfford ? next : null;
 }
 
-/** The blaster a player who has just failed a gig may try for free (a rewarded video): the next one, while it cannot be bought. */
+/** The blaster that may be tried for a rewarded video: the next one up the ladder, while it cannot be bought and has not been tried. */
 export function trialBlaster(save: SaveData): string | null {
   const next = nextReward(save);
-  return next && next.kind === 'gun' && !next.canAfford ? next.id : null;
+  if (!next || next.kind !== 'gun' || next.canAfford) return null;
+  return save.triedGuns.includes(next.id) ? null : next.id;
+}
+
+/**
+ * Whether blaster `gunId` may be tried for a video. Only the next blaster up the ladder, and only
+ * once: a trial is a taste of the thing being saved for, not a way round saving. (A trial of a
+ * blaster far up the ladder would also pay its coin boost for a whole gig, and buy everything.)
+ */
+export function canTryBlaster(save: SaveData, gunId: string): boolean {
+  return trialBlaster(save) === gunId;
 }
 
 /** The next venue still locked and how many more stars it needs, or null when all are open. */

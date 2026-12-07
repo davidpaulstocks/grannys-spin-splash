@@ -24,14 +24,14 @@ describe('the goal is always the next thing not owned', () => {
   it('is never an upgrade, even when an upgrade is the cheapest thing to buy', () => {
     const reward = nextReward({ ...fresh(), vault: 23456 });
     expect(reward?.kind).toBe('gun');
-    expect(reward?.id).toBe('hose');
+    expect(reward?.id).toBe('shark_soaker');
     expect(reward?.cost).toBe(2500);
     expect(reward?.canAfford).toBe(true);
   });
 
   it('goes up the price ladder across guns as they are bought', () => {
     const base = fresh();
-    const afterHose = { ...base, unlockedGuns: [...base.unlockedGuns, 'hose'] };
+    const afterHose = { ...base, unlockedGuns: [...base.unlockedGuns, 'shark_soaker'] };
     const ladder = [
       ...GUN_DEFS.filter((g) => !afterHose.unlockedGuns.includes(g.id)).map((g) => ({
         id: g.id,
@@ -43,7 +43,7 @@ describe('the goal is always the next thing not owned', () => {
 
   it('ignores the equipped gun and its level entirely', () => {
     const a = nextReward({ ...fresh(), gunLevels: { pistol: 1 } });
-    const b = nextReward({ ...fresh(), gunLevels: { pistol: 4 }, selectedGunId: 'squirter' });
+    const b = nextReward({ ...fresh(), gunLevels: { pistol: 4 }, selectedGunId: 'hose' });
     expect(b?.id).toBe(a?.id);
     expect(b?.kind).not.toBe('upgrade');
   });
@@ -58,13 +58,13 @@ describe('the goal is always the next thing not owned', () => {
   });
 
   it('words a gun by level, with at most two decimals', () => {
-    const hose = GUN_DEFS.find((g) => g.id === 'hose');
+    const hose = GUN_DEFS.find((g) => g.id === 'shark_soaker');
     const jr = GUN_DEFS.find((g) => g.id === 'splashjr');
     if (!hose || !jr) throw new Error('missing gun');
     expect(gunPerk(hose, 1)).toBe('Coins ×1.5');
     expect(gunPerk(hose, 3)).toBe('Level 3 · Coins ×1.95');
     expect(gunPerk(hose, 5)).toBe('Level 5 · Coins ×2.4');
-    expect(gunPerk(jr, 2)).toBe('Level 2 · Coins ×2.3 · Two jets');
+    expect(gunPerk(jr, 2)).toBe('Level 2 · Coins ×3.22 · Two jets');
   });
 
   it('gives the goal card a headline in plain words', () => {
@@ -72,10 +72,10 @@ describe('the goal is always the next thing not owned', () => {
       const gun = GUN_DEFS.find((g) => g.id === id);
       return gun ? gunHeadline(gun) : undefined;
     };
-    expect(headline('hose')).toBe('Coins ×1.5 · Wider jet');
-    expect(headline('splashjr')).toBe('Coins ×2 · Two jets');
+    expect(headline('shark_soaker')).toBe('Coins ×1.5 · Wider jet');
+    expect(headline('splashjr')).toBe('Coins ×2.8 · Two jets');
     expect(headline('inferno')).toBe('Coins ×5.5 · Fire jet');
-    expect(headline('hydro_blaster')).toBe('Coins ×2.4 · 3 jets');
+    expect(headline('hydro_blaster')).toBe('Coins ×3.2 · 3 jets');
     expect(headline('pistol')).toBe('Starter blaster');
   });
 });
@@ -88,7 +88,9 @@ describe('affordable upgrade and the SHOP dot', () => {
 
   it('is null at the top level and for a gun not owned', () => {
     expect(affordableUpgrade({ ...fresh(), vault: 999999, gunLevels: { pistol: 5 } })).toBeNull();
-    expect(affordableUpgrade({ ...fresh(), vault: 999999, selectedGunId: 'hose' })).toBeNull();
+    expect(
+      affordableUpgrade({ ...fresh(), vault: 999999, selectedGunId: 'shark_soaker' }),
+    ).toBeNull();
   });
 
   it('lights the dot for a new gun or an upgrade, and not otherwise', () => {
@@ -132,8 +134,8 @@ describe('next reward', () => {
       const gun = GUN_DEFS.find((g) => g.id === id);
       return gun ? gunPerk(gun) : undefined;
     };
-    expect(perk('hose')).toBe('Coins ×1.5');
-    expect(perk('splashjr')).toBe('Coins ×2 · Two jets');
+    expect(perk('shark_soaker')).toBe('Coins ×1.5');
+    expect(perk('splashjr')).toBe('Coins ×2.8 · Two jets');
     expect(perk('pistol')).toBe('Starter blaster');
   });
 });

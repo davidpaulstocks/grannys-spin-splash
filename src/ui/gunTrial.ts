@@ -48,6 +48,10 @@ export async function tryGunAfterAd(scene: Phaser.Scene, gunId: string): Promise
     const watched = await adManager.playRewarded(AD_MUTE_HOOKS);
     if (!watched || !scene.scene.isActive()) return;
     blasterTried();
+    const save = saveManager.load();
+    if (!save.triedGuns.includes(gunId)) {
+      saveManager.save({ ...save, triedGuns: [...save.triedGuns, gunId] });
+    }
     scene.scene.start('GameScene', trialGig(saveManager.load(), gunId));
   } finally {
     asking = false;

@@ -52,6 +52,8 @@ export interface SaveData {
   gigBest: Record<string, readonly number[]>;
   /** The one mission on the go: its position in `MISSIONS` and progress toward it (systems/Missions.ts). */
   mission: { readonly index: number; readonly progress: number };
+  /** Blasters already tried for a rewarded video: each may be tried once (ui/gunTrial.ts). Absent from older saves; read as none. */
+  triedGuns: readonly string[];
   /** The last day a daily gift was taken (`YYYY-MM-DD`, '' if never) and the streak it set (systems/DailyGift.ts). */
   daily: { readonly lastDay: string; readonly streak: number };
   /**

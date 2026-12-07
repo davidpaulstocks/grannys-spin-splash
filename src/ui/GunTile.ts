@@ -30,8 +30,8 @@ export interface GunTileItem {
   readonly rarity: GunRarity;
   /** "POWER 550" at the gun's level. */
   readonly power: string;
-  /** A locked gun beyond the next one that cannot be afforded yet: drawn as a dark shape with only its price. */
-  readonly silhouette: boolean;
+  /** Not owned and not affordable yet: it wears a padlock. Every blaster is shown in full, so the whole gallery can be wanted. */
+  readonly locked: boolean;
 }
 
 const RADIUS = 24;
@@ -165,7 +165,6 @@ export function drawGunTile(
       (height * IMAGE_HEIGHT_FRACTION) / image.height,
     );
     image.setScale(Math.min(fit, MAX_UPSCALE));
-    if (item.silhouette) image.setTintFill(COLOUR.ink);
     parts.push(image);
   }
   addInfoLine(scene, parts, item, width, height);
@@ -175,7 +174,7 @@ export function drawGunTile(
     addCornerTag(scene, parts, width, height, `Lv ${item.level}`, COLOUR.cloud);
   }
   if (item.equipped) addTickBadge(scene, parts, width, height);
-  if (item.silhouette) {
+  if (item.locked) {
     const lock = scene.add.graphics({
       x: width / 2 - LOCK_INSET,
       y: -height / 2 + LOCK_INSET,

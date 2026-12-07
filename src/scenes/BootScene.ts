@@ -127,8 +127,9 @@ export class BootScene extends Phaser.Scene {
 
   create(): void {
     poki.gameLoadingFinished();
-    // Everyone lands on Home, a first-ever launch included (the owner, 2026-12-06: "I want to open
-    // on the home screen, not straight in the game"). Home is one tap from play: a giant PLAY.
+    // A first-ever launch goes straight into the first gig (the owner, 2026-12-07, reversing the day
+    // before: "for Poki to hook players from the beginning, maybe we need to get them blasting from
+    // the beginning"; Poki scores the share of visitors who reach play). Everyone else lands on Home.
     const save = saveManager.load();
     if (listenLink(pageSearch())) {
       this.scene.start('ListenScene');
@@ -151,7 +152,17 @@ export class BootScene extends Phaser.Scene {
       } satisfies GameSceneData);
       return;
     }
-    this.scene.start('HomeScene');
+    if (save.hasPlayed) {
+      this.scene.start('HomeScene');
+      return;
+    }
+    const firstGig: GameSceneData = {
+      grannyId: save.selectedGrannyId,
+      gunId: save.selectedGunId,
+      worldId: save.selectedWorldId,
+      gig: 0,
+    };
+    this.scene.start('GameScene', firstGig);
   }
 
   /** A minimal on-brand progress bar (CLAUDE.md §5) — the only thing visible while ~5MB of art streams in. */

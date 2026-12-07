@@ -21,8 +21,8 @@ describe('UnlockManager', () => {
     expect(unlocks.isGrannyUnlocked('squirt')).toBe(true); // also free
     expect(unlocks.isGrannyUnlocked('punk')).toBe(false); // joins at 20 stars
     expect(unlocks.isGunUnlocked('pistol')).toBe(true); // free
-    expect(unlocks.isGunUnlocked('squirter')).toBe(true); // also free
-    expect(unlocks.isGunUnlocked('hose')).toBe(false); // 6,000 coins
+    expect(unlocks.isGunUnlocked('hose')).toBe(true); // also free
+    expect(unlocks.isGunUnlocked('shark_soaker')).toBe(false); // 6,000 coins
     expect(unlocks.isWorldUnlocked('garden')).toBe(true); // open from the start
     expect(unlocks.isWorldUnlocked('workshop')).toBe(false); // needs stars
   });
@@ -67,24 +67,24 @@ describe('UnlockManager', () => {
 
   it('grantGun() unlocks for free, does not touch the vault, is idempotent', () => {
     unlocks.addStars(10);
-    unlocks.grantGun('hose');
-    expect(unlocks.isGunUnlocked('hose')).toBe(true);
+    unlocks.grantGun('shark_soaker');
+    expect(unlocks.isGunUnlocked('shark_soaker')).toBe(true);
     expect(unlocks.getVault()).toBe(10);
 
-    unlocks.grantGun('hose'); // granting again is a no-op, not an error
-    expect(unlocks.isGunUnlocked('hose')).toBe(true);
+    unlocks.grantGun('shark_soaker'); // granting again is a no-op, not an error
+    expect(unlocks.isGunUnlocked('shark_soaker')).toBe(true);
   });
 
   it('pickRandomLockedGun() only returns guns at or below maxTier that are still locked', () => {
     for (let i = 0; i < 20; i++) {
       const picked = unlocks.pickRandomLockedGun(2);
-      expect(picked === null || ['hose', 'bubble_blitz'].includes(picked)).toBe(true);
+      expect(picked === null || ['shark_soaker', 'bubble_blitz'].includes(picked)).toBe(true);
     }
   });
 
   it('pickRandomLockedGun() returns null once nothing eligible remains', () => {
+    unlocks.grantGun('shark_soaker');
     unlocks.grantGun('hose');
-    unlocks.grantGun('squirter');
     expect(unlocks.pickRandomLockedGun(1)).toBeNull(); // tier-1 guns (pistol/squirter) all unlocked
   });
 
@@ -125,23 +125,23 @@ describe('UnlockManager', () => {
   it('upgradeGun() refuses when short, unowned, unknown or at the top', () => {
     unlocks.addStars(1000);
     expect(unlocks.upgradeGun('pistol')).toBe(false); // short
-    expect(unlocks.upgradeGun('hose')).toBe(false); // not owned
+    expect(unlocks.upgradeGun('shark_soaker')).toBe(false); // not owned
     expect(unlocks.upgradeGun('nope')).toBe(false);
     expect(unlocks.getVault()).toBe(1000);
     unlocks.addStars(1_000_000);
-    for (let i = 0; i < 4; i++) expect(unlocks.upgradeGun('squirter')).toBe(true);
+    for (let i = 0; i < 4; i++) expect(unlocks.upgradeGun('hose')).toBe(true);
     const vault = unlocks.getVault();
-    expect(unlocks.getGunLevel('squirter')).toBe(5);
-    expect(unlocks.upgradeGun('squirter')).toBe(false);
+    expect(unlocks.getGunLevel('hose')).toBe(5);
+    expect(unlocks.upgradeGun('hose')).toBe(false);
     expect(unlocks.getVault()).toBe(vault);
   });
 
   it('buy() unlocks and equips a gun, or upgrades for an upgrade reward', () => {
     unlocks.addStars(10_000);
-    expect(unlocks.buy({ kind: 'gun', id: 'hose' })).toBe(true);
-    expect(unlocks.getSelectedGunId()).toBe('hose');
-    expect(unlocks.buy({ kind: 'upgrade', id: 'hose' })).toBe(true);
-    expect(unlocks.getGunLevel('hose')).toBe(2);
+    expect(unlocks.buy({ kind: 'gun', id: 'shark_soaker' })).toBe(true);
+    expect(unlocks.getSelectedGunId()).toBe('shark_soaker');
+    expect(unlocks.buy({ kind: 'upgrade', id: 'shark_soaker' })).toBe(true);
+    expect(unlocks.getGunLevel('shark_soaker')).toBe(2);
     expect(unlocks.buy({ kind: 'gun', id: 'inferno' })).toBe(false);
   });
 });

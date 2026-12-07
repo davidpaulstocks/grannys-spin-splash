@@ -20,19 +20,19 @@ const gun = (id: string) => {
 describe('gun stats', () => {
   it('reads coins, power (fill power x streams) and water (tank / drain)', () => {
     expect(gunStats(gun('pistol'))).toEqual({ coins: 1, power: 26, water: 150 });
-    expect(gunStats(gun('splashjr'))).toEqual({ coins: 2, power: 30, water: 210 });
+    expect(gunStats(gun('splashjr'))).toEqual({ coins: 2.8, power: 31.5, water: 242 });
   });
 
   it('grows coins and power with the level, and leaves water alone', () => {
-    const base = gunStats(gun('hose'), 1);
-    const top = gunStats(gun('hose'), 5);
+    const base = gunStats(gun('shark_soaker'), 1);
+    const top = gunStats(gun('shark_soaker'), 5);
     expect(top.coins).toBeCloseTo(base.coins * 1.6);
     expect(top.power).toBeCloseTo(base.power * 1.32);
     expect(top.water).toBe(base.water);
   });
 
   it('builds three rows from the old gun to the new, with the gain', () => {
-    const rows = statRows(gunStats(gun('pistol')), gunStats(gun('hose')));
+    const rows = statRows(gunStats(gun('pistol')), gunStats(gun('shark_soaker')));
     expect(rows.map((r) => r.key)).toEqual(['coins', 'power', 'water']);
     expect(rows[0]).toMatchObject({ from: 1, to: 1.5, gain: 0.5 });
     expect(rows[1]?.gain).toBe(2);

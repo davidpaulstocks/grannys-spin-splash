@@ -10,6 +10,7 @@ import type Phaser from 'phaser';
 import { GUN_LADDER_DEFS } from '../entities/gun/gun.data';
 import { fetchGunArt, startupGunIds } from '../entities/gun/gunArtLoader';
 import { gunLevelIn } from '../entities/gun/gunLevels';
+import { canTryBlaster } from '../systems/Rewards';
 import { saveManager } from '../systems/SaveManager';
 import { UnlockManager } from '../systems/UnlockManager';
 import { showGunPreview, showGunReveal, type GunRevealConfig } from './GunReveal';
@@ -92,7 +93,9 @@ export function previewGunReveal(
     gunId,
     have,
     price: def.cost,
-    onTry: () => void tryGunAfterAd(scene, gunId),
+    ...(canTryBlaster(saveManager.load(), gunId)
+      ? { onTry: (): void => void tryGunAfterAd(scene, gunId) }
+      : {}),
     ...(have >= def.cost
       ? {
           onBuy: (): GunRevealConfig | null => {

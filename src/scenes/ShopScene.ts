@@ -11,7 +11,6 @@ import { GUN_DEFS } from '../entities/gun/gun.data';
 import { fetchGunArt } from '../entities/gun/gunArtLoader';
 import { createGunShopping, type GunShopping } from './shop/GunShopping';
 import { GUNS_SPEC } from './shop/gunsSpec';
-import { isMysteryGun, MYSTERY_MESSAGE } from './shop/mystery';
 import { buildShopTitle } from './shop/shopTitle';
 import { saveManager } from '../systems/SaveManager';
 import { UnlockManager } from '../systems/UnlockManager';
@@ -26,7 +25,6 @@ import { drawBackIcon } from '../ui/icons';
 import { BACK_DIAMETER, pickerFrame } from '../ui/menu/menuFrame';
 import { createStatPill, type StatPill } from '../ui/StatPill';
 import { createSwipeGrid, type SwipeGrid } from '../ui/SwipeGrid';
-import { showToast } from '../ui/Toast';
 
 export class ShopScene extends Phaser.Scene {
   private _unlocks = new UnlockManager(saveManager);
@@ -97,7 +95,7 @@ export class ShopScene extends Phaser.Scene {
         const item = this._items[i];
         return drawGunTile(this, item as GunTileItem, at.tileWidth, at.tileHeight);
       },
-      onTap: (i) => this._onTapTile(i, at.toast),
+      onTap: (i) => this._onTapTile(i),
       onShown: (indices) => this._fetch(indices.map((i) => this._items[i]?.id ?? '')),
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this._grid.destroy());
@@ -112,14 +110,10 @@ export class ShopScene extends Phaser.Scene {
     );
   }
 
-  /** A tile was tapped: a mystery says so; any other gun is shown, and equipped if owned. */
-  private _onTapTile(index: number, toast: { x: number; y: number }): void {
+  /** A tile was tapped: the blaster is shown, and equipped if owned. */
+  private _onTapTile(index: number): void {
     const item = this._items[index];
     if (!item) return;
-    if (item.silhouette) {
-      showToast(this, toast.x, toast.y, MYSTERY_MESSAGE);
-      return;
-    }
     this._shownId = item.id;
     if (item.owned) this._unlocks.selectGun(item.id);
     this._rebuildItems();
@@ -157,7 +151,7 @@ export class ShopScene extends Phaser.Scene {
         isNext: g.id === next?.id,
         rarity: g.rarity,
         power: powerText(g.id, level),
-        silhouette: isMysteryGun(this._unlocks, g.id),
+        locked: !owned && g.cost > this._unlocks.getVault(),
       };
     });
   }

@@ -19,8 +19,8 @@ export const GUN_LADDER_BASE: readonly GunLadderEntry[] = [
   },
   {
     order: 2,
-    id: 'squirter',
-    name: 'The Squirter',
+    id: 'hose',
+    name: 'Garden Hose',
     rarity: 'common',
     cost: 0,
     coinBoost: 1,
@@ -28,11 +28,13 @@ export const GUN_LADDER_BASE: readonly GunLadderEntry[] = [
   },
   {
     order: 3,
-    id: 'hose',
-    name: 'Garden Hose',
+    id: 'shark_soaker',
+    name: 'Shark Soaker',
     rarity: 'common',
-    // 2,500 since 2026-12-07 (was 6,000): a child's first gig pays about 3,500, so the first new blaster
-    // and its reveal arrive inside the first minute. The owner's earlier game found the first purchase is the hook.
+    // The first blaster a player buys is the Shark Soaker, which fires sharks (the owner, 2026-12-07:
+    // "something exciting that hooks you into the blaster excitement from the beginning"; it was the
+    // Garden Hose, now the second free starter). 2,500 (was 6,000): a child's first gig pays about
+    // 3,500, so the first new blaster and its reveal arrive inside the first minute.
     cost: 2500,
     coinBoost: 1.5,
     powerRating: 200,
@@ -48,8 +50,8 @@ export const GUN_LADDER_BASE: readonly GunLadderEntry[] = [
   },
   {
     order: 5,
-    id: 'splashjr',
-    name: 'Splash Jr',
+    id: 'squirter',
+    name: 'The Squirter',
     rarity: 'rare',
     cost: 20000,
     coinBoost: 2,
@@ -57,8 +59,8 @@ export const GUN_LADDER_BASE: readonly GunLadderEntry[] = [
   },
   {
     order: 6,
-    id: 'hydro_blaster',
-    name: 'Hydro Blaster',
+    id: 'slime_slinger',
+    name: 'Slime Slinger',
     rarity: 'rare',
     cost: 35000,
     coinBoost: 2.4,
@@ -66,8 +68,8 @@ export const GUN_LADDER_BASE: readonly GunLadderEntry[] = [
   },
   {
     order: 7,
-    id: 'slime_slinger',
-    name: 'Slime Slinger',
+    id: 'splashjr',
+    name: 'Splash Jr',
     rarity: 'rare',
     cost: 55000,
     coinBoost: 2.8,
@@ -75,8 +77,8 @@ export const GUN_LADDER_BASE: readonly GunLadderEntry[] = [
   },
   {
     order: 8,
-    id: 'soaker3000',
-    name: 'Soaker 3000',
+    id: 'hydro_blaster',
+    name: 'Hydro Blaster',
     rarity: 'rare',
     cost: 80000,
     coinBoost: 3.2,
@@ -84,8 +86,8 @@ export const GUN_LADDER_BASE: readonly GunLadderEntry[] = [
   },
   {
     order: 9,
-    id: 'shark_soaker',
-    name: 'Shark Soaker',
+    id: 'soaker3000',
+    name: 'Soaker 3000',
     rarity: 'epic',
     cost: 120000,
     coinBoost: 3.7,

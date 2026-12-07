@@ -29,8 +29,7 @@ import type { GameSceneData, HomeSceneData, TourSceneData } from '../types/scene
 import { createButton } from '../ui/Button';
 import { createChoiceCard } from '../ui/ChoiceCard';
 import { addGrannyHead, addGunPicture, addWorldThumb } from '../ui/choiceCardPictures';
-import { createDailyGiftButton } from '../ui/DailyGiftButton';
-import { createStatPill, type StatPill } from '../ui/StatPill';
+import { createStatPill } from '../ui/StatPill';
 import { view } from '../utils/view';
 import { buildGranny, buildTitle } from './home/homeDecor';
 import { homeLayout } from './home/homeLayout';
@@ -43,7 +42,6 @@ export class HomeScene extends Phaser.Scene {
   private _unlocks = new UnlockManager(saveManager);
   /** Phaser reuses scene instances, so this is reset in create() rather than at construction. */
   private _isLeaving = false;
-  private _coinsPill!: StatPill;
   private _venueId = '';
   /** The gig PLAY will start. */
   private _gig = 0;
@@ -70,13 +68,8 @@ export class HomeScene extends Phaser.Scene {
     drawWorldBackground(this, this._venueId);
     const at = homeLayout(view);
     buildTitle(this, at.title, at.title.height);
-    this._coinsPill = createStatPill(this, at.coins.x, at.coins.y, 'coins', save.vault);
+    createStatPill(this, at.coins.x, at.coins.y, 'coins', save.vault);
     createStatPill(this, at.stars.x, at.stars.y, 'stars', totalStars(save));
-    createDailyGiftButton(this, {
-      x: at.gift.x,
-      y: at.gift.y,
-      onClaimed: (vault) => this._coinsPill.setValue(vault),
-    });
 
     const grannyId = this._unlocks.getSelectedGrannyId();
     const gunId = this._unlocks.getSelectedGunId();
