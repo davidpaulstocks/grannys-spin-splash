@@ -17,8 +17,6 @@ import type { NextReward } from '../../systems/Rewards';
 import { createButton } from '../../ui/Button';
 import { drawHomeIcon, drawRetryIcon } from '../../ui/icons';
 import { createIconButton } from '../../ui/IconButton';
-import { COLOUR_HEX } from '../../utils/colour';
-import { textStyle } from '../../utils/typography';
 import {
   ACTIONS_Y,
   CENTRE_X,
@@ -26,8 +24,6 @@ import {
   GET_IT_X,
   HOME_X,
   ICON_DIAMETER,
-  JOINS_CENTRE_Y,
-  JOINS_MAX_WIDTH,
   MAIN_MIN_WIDTH,
   ONWARD_X,
   RETRY_X,
@@ -122,7 +118,6 @@ export function buildResultsButtons(scene: Phaser.Scene, config: ResultsButtonsC
       onClick: () => config.onPlay(here),
     });
   }
-  addLine(scene, plan.line);
   createIconButton(scene, {
     x: HOME_X,
     y: ACTIONS_Y,
@@ -130,17 +125,4 @@ export function buildResultsButtons(scene: Phaser.Scene, config: ResultsButtonsC
     diameter: ICON_DIAMETER,
     onClick: config.onHome,
   });
-}
-
-function addLine(scene: Phaser.Scene, line: string | null): void {
-  if (!line) return;
-  const text = scene.add
-    .text(
-      CENTRE_X,
-      JOINS_CENTRE_Y,
-      line,
-      textStyle('bodyL', COLOUR_HEX.grannyPink, COLOUR_HEX.cloud),
-    )
-    .setOrigin(0.5);
-  if (text.width > JOINS_MAX_WIDTH) text.setScale(JOINS_MAX_WIDTH / text.width);
 }

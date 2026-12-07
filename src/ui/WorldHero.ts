@@ -44,7 +44,6 @@ const BAND_FALLBACK = 0x8a8a9a;
 const NO_STAR = 0xd8d4c6;
 const STAR_OUTLINE = 3;
 const JAM_MIN_WIDTH = 240;
-const HINT_TEXT = 'Pass gig 8 to open JAM';
 
 /** Builds the hero in one container, so the scene can drop and rebuild it when another world is chosen. */
 export function createWorldHero(
@@ -121,17 +120,6 @@ export function createWorldHero(
         onClick: config.onJam,
       }),
     );
-  } else {
-    const hint = scene.add
-      .text(
-        at.jam.x,
-        at.jam.y,
-        HINT_TEXT,
-        textStyle('menuBody', COLOUR_HEX.softSlate, COLOUR_HEX.cloud),
-      )
-      .setOrigin(0.5);
-    fitWidth(hint, rect.width - at.nameLeft * 2);
-    inner.add(hint);
   }
   return root;
 }

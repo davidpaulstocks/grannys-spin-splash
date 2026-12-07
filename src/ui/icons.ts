@@ -94,6 +94,30 @@ export function drawClapperIcon(
   }
 }
 
+/**
+ * A loudspeaker with sound coming out of it, centred on (0, 0): "turn the sound on", said without
+ * a word. The game is about music, and a player with the sound off is missing it.
+ */
+export function drawSpeakerIcon(
+  g: Phaser.GameObjects.Graphics,
+  size: number,
+  colour: number,
+): void {
+  const box = size * 0.34;
+  g.fillStyle(colour, 1);
+  // The box and the cone opening to the right of it.
+  g.fillRect(-size * 0.62, -box / 2, box, box);
+  g.fillTriangle(-size * 0.3, -box / 2, -size * 0.3, box / 2, size * 0.08, size * 0.44);
+  g.fillTriangle(-size * 0.3, -box / 2, size * 0.08, -size * 0.44, size * 0.08, size * 0.44);
+  // Two waves of sound.
+  g.lineStyle(size * 0.12, colour, 1);
+  for (const reach of [0.34, 0.6]) {
+    g.beginPath();
+    g.arc(size * 0.1, 0, size * reach, -Math.PI / 3.4, Math.PI / 3.4, false);
+    g.strokePath();
+  }
+}
+
 /** Draws a gold coin centred on (0, 0): rim, face and a highlight, so it reads as money at any size. */
 export function drawCoinIcon(
   g: Phaser.GameObjects.Graphics,

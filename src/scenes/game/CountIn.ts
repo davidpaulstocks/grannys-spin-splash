@@ -18,7 +18,8 @@ import { audioOrchestra } from '../../audio/AudioOrchestra';
 import { GAME_WIDTH } from '../../config';
 import type { Spinner } from '../../entities/spinner/Spinner';
 import { createButton } from '../../ui/Button';
-import { COLOUR_HEX } from '../../utils/colour';
+import { drawSpeakerIcon } from '../../ui/icons';
+import { COLOUR, COLOUR_HEX } from '../../utils/colour';
 import { DURATION, EASE } from '../../utils/tween';
 import { textStyle } from '../../utils/typography';
 import { stageFor, stageY, textBox, visualOf, type StageVisual } from './BigMessageStage';
@@ -49,7 +50,14 @@ const GO_PULSE = 1;
 
 const TAP_PULSE_SCALE = 1.06;
 const TAP_PULSE_MS = 520;
-const TAP_LABEL = 'TAP TO START';
+const TAP_LABEL = 'PLAY';
+/** A loudspeaker on a round plate above the button: turn the sound on. It swells like a speaker playing. */
+const SOUND_CUE_RISE = 118;
+const SOUND_CUE_RADIUS = 46;
+const SOUND_CUE_ICON = 30;
+const SOUND_CUE_OUTLINE_PX = 5;
+const SOUND_CUE_PULSE = 1.18;
+const SOUND_CUE_PULSE_MS = 380;
 const TAP_MIN_WIDTH = 440;
 
 type CountInState = 'waiting' | 'delay' | 'counting' | 'live';
@@ -76,6 +84,7 @@ export class CountIn {
   private _musicStarted = false;
   private readonly _timers: Phaser.Time.TimerEvent[] = [];
   private _tapButton: Phaser.GameObjects.Container | null = null;
+  private _soundCue: Phaser.GameObjects.Container | null = null;
   private _label: Phaser.GameObjects.Text | null = null;
 
   constructor(private readonly _d: CountInDeps) {}
@@ -212,6 +221,23 @@ export class CountIn {
       ease: EASE.standardOut,
     });
     this._tapButton = button;
+    const plate = scene.add.graphics();
+    plate.fillStyle(COLOUR.sunnyGold, 1);
+    plate.fillCircle(0, 0, SOUND_CUE_RADIUS);
+    plate.lineStyle(SOUND_CUE_OUTLINE_PX, COLOUR.ink, 1);
+    plate.strokeCircle(0, 0, SOUND_CUE_RADIUS);
+    drawSpeakerIcon(plate, SOUND_CUE_ICON, COLOUR.ink);
+    this._soundCue = scene.add
+      .container(CENTRE_X, stageY() - SOUND_CUE_RISE, [plate])
+      .setDepth(DEPTH);
+    scene.tweens.add({
+      targets: this._soundCue,
+      scale: SOUND_CUE_PULSE,
+      duration: SOUND_CUE_PULSE_MS,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.InOut',
+    });
   }
 
   /** Drops the tap button and any pending count timers. */
@@ -223,6 +249,11 @@ export class CountIn {
     if (button) {
       this._d.scene.tweens.killTweensOf(button);
       button.destroy();
+    }
+    if (this._soundCue) {
+      this._d.scene.tweens.killTweensOf(this._soundCue);
+      this._soundCue.destroy();
+      this._soundCue = null;
     }
     if (this._state !== 'counting') {
       this._label?.destroy();

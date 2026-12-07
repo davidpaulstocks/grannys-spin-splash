@@ -20,7 +20,6 @@ import { DURATION, EASE } from '../utils/tween';
 import { textStyle } from '../utils/typography';
 import { drawCoinIcon, drawStarIcon } from './icons';
 import { createPanel } from './Panel';
-import { nextStarLine } from './resultsLines';
 
 export interface ResultsScoreConfig {
   /** Centre of the panel. */
@@ -46,7 +45,6 @@ const COIN_GAP = 26;
 const STAR_SPACING = 72;
 const STAR_RADIUS = 22;
 const STAR_OUTLINE_PX = 4;
-const SLOT_X = 185;
 const SLOT_MAX_WIDTH = 340;
 const TAG_X = -250;
 const TAG_Y = -62;
@@ -68,7 +66,6 @@ export class ResultsScore {
   private readonly _x: number;
   private readonly _y: number;
   private readonly _missed: boolean;
-  private readonly _bestStars: number;
   private readonly _number: Phaser.GameObjects.Text;
   private readonly _coin: Phaser.GameObjects.Graphics;
   private readonly _slots: Phaser.GameObjects.Graphics[] = [];
@@ -79,7 +76,6 @@ export class ResultsScore {
     this._x = config.x;
     this._y = config.y;
     this._missed = config.data.stars <= 0;
-    this._bestStars = config.bestStars;
     createPanel(scene, {
       x: config.x,
       y: config.y,
@@ -201,32 +197,15 @@ export class ResultsScore {
     this._countTo(this._data.score, this._data.score + starCoins, BONUS_COUNT_MS, onDone);
   }
 
-  /** One line under the main row: what was earned or beaten on the left, what the next star needs on the right. */
+  /**
+   * Under the main row: only the coins the new stars paid, as a number. The sentences that stood
+   * here went on 2026-12-07 (many Poki players do not read English; the stars and the bar say it).
+   */
   private _showLine(): void {
-    const { previousBest, isNewBest, score, starCoins } = this._data;
+    const { previousBest, isNewBest, starCoins } = this._data;
     if (isNewBest && previousBest > 0) this._popTag();
-    const next = nextStarLine(this._data, formatCount);
-    // Only after a pass: after a miss the line says what the first star needs.
-    const done =
-      !this._missed && this._bestStars >= MAX_STARS_PER_GIG ? 'All three stars here!' : null;
-    const left = this._missed
-      ? { text: `You still earned ${formatCount(score)} coins`, hex: COLOUR_HEX.ink }
-      : starCoins > 0
-        ? { text: `+${formatCount(starCoins)} star bonus`, hex: COLOUR_HEX.sunnyGold }
-        : previousBest > 0 && !isNewBest
-          ? { text: `Best ${formatCount(previousBest)}`, hex: COLOUR_HEX.softSlate }
-          : null;
-    const right = done
-      ? { text: done, hex: COLOUR_HEX.ink }
-      : next
-        ? { text: next, hex: COLOUR_HEX.grannyPink }
-        : null;
-    if (left && right) {
-      this._line(left.text, left.hex, -SLOT_X);
-      this._line(right.text, right.hex, SLOT_X);
-    } else if (right ?? left) {
-      const only = right ?? left;
-      if (only) this._line(only.text, only.hex, 0);
+    if (!this._missed && starCoins > 0) {
+      this._line(`+${formatCount(starCoins)}`, COLOUR_HEX.sunnyGold, 0);
     }
   }
 

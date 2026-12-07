@@ -28,7 +28,7 @@ export function buildTitle(scene: Phaser.Scene, at: Spot, height: number): void 
       .text(
         at.x,
         at.y,
-        "GRANNY'S SPIN SPLASH",
+        'GRANNY SPIN SPLASH',
         textStyle('displayL', COLOUR_HEX.grannyPink, COLOUR_HEX.ink),
       )
       .setOrigin(0.5);

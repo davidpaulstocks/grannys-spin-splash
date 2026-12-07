@@ -237,9 +237,7 @@ export class GameScene extends Phaser.Scene {
       this._intro = null;
     });
 
-    this._music.showGigIntro(this._spinners);
     this._goalCard = new GoalCard(this);
-    this._goalCard.show();
     this._countIn = new CountIn({
       scene: this,
       worldId: this._world.id,
@@ -249,7 +247,6 @@ export class GameScene extends Phaser.Scene {
       playerClicked: this._playerClicked,
       onBegin: () => {
         this._guide.maybeShowGhostFinger(this._spinners);
-        this._guide.maybeStartTutorial();
       },
       onGo: () => this._beginGig(),
     });
@@ -389,7 +386,6 @@ export class GameScene extends Phaser.Scene {
     if (newState === SpinnerState.FULL) {
       this._lights.fullPop(spinner);
       this._flair.maybeEncourage();
-      this._guide.onSpinnerFull();
     }
   }
 

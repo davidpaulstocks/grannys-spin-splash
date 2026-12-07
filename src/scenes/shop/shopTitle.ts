@@ -43,7 +43,7 @@ export function buildShopTitle(
       .text(
         GAME_WIDTH / 2,
         titleY + FALLBACK_TITLE_DROP,
-        "GRANNY'S SPIN SPLASH",
+        'GRANNY SPIN SPLASH',
         textStyle('displayXL', COLOUR_HEX.grannyPink, COLOUR_HEX.ink),
       )
       .setOrigin(0.5);
