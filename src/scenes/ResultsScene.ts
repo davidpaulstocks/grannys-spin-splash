@@ -193,7 +193,8 @@ export class ResultsScene extends Phaser.Scene {
       advice: tourAdvice(save, WORLD_DEFS, data.worldId),
       joins: onward ? joinsLine(data.worldId, data.gig, onward) : null,
     });
-    if (passed && onward) armWalkOn(this, () => void this._play(plan.target, true));
+    // Untouched, the screen goes on by itself: to the next gig, or back into a failed one.
+    armWalkOn(this, () => void this._play(plan.target, true));
     buildResultsButtons(this, {
       plan,
       here,

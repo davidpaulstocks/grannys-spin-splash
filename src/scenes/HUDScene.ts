@@ -18,20 +18,12 @@ import type { HudRefreshData } from '../types/hud';
 import { FrenzyMeterUI } from '../ui/FrenzyMeterUI';
 import { GoalPlates } from '../ui/GoalPlates';
 import { ScoreBar } from '../ui/ScoreBar';
-import { TimerDial } from '../ui/TimerDial';
 import { UrgencyOverlay } from '../ui/UrgencyOverlay';
 import { WaterBar } from '../ui/WaterBar';
-import { timerPoint, waterBarRect } from './game/gigLayout';
+import { waterBarRect } from './game/gigLayout';
 
-/**
- * Top-right, left of the touch pause button's corner (96 px wide, 16 px
- * margin). The score bar owns the centre of the top strip.
- */
-const TIMER_FROM_RIGHT = 16 + 96 + 16 + 48;
-const TIMER_Y = 46;
 
 export class HUDScene extends Phaser.Scene {
-  private _timerDial!: TimerDial;
   private _waterBar!: WaterBar;
   private _scoreBar!: ScoreBar;
   private _frenzyMeterUI!: FrenzyMeterUI;
@@ -44,8 +36,7 @@ export class HUDScene extends Phaser.Scene {
   }
 
   create(): void {
-    const timer = timerPoint(TIMER_FROM_RIGHT, TIMER_Y);
-    this._timerDial = new TimerDial(this, timer.x, timer.y);
+    // No timer number: the water bar is the gig's clock, and one clock is enough (Poki: minimum UI).
     this._scoreBar = new ScoreBar(this);
     this._nextBlaster = new GoalPlates(this);
     const bar = waterBarRect(WATER_BAR_MARGIN_X, WATER_BAR_Y, WATER_BAR_HEIGHT);
@@ -61,7 +52,6 @@ export class HUDScene extends Phaser.Scene {
     const deltaMs = now - this._lastRefreshAt;
     this._lastRefreshAt = now;
 
-    this._timerDial.update(data.secondsRemaining);
     this._scoreBar.update(data, deltaMs);
     this._nextBlaster.update(data.coins);
     this._waterBar.update(data.waterPct, data.isPumping);

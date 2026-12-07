@@ -56,8 +56,6 @@ const BAR_FILL_INSET = 3;
 const BAR_CATCH_UP_RATE = 10;
 const BADGE_X = 352;
 const BADGE_Y = PLATE_TOP + PLATE_HEIGHT / 2;
-/** Each star's coin target, centred under the star. */
-const TARGET_OFFSET_Y = 24;
 /** The last-seconds chase, left-aligned just right of the bar's last star. */
 const TO_GO_X = BAR_LEFT + BAR_WIDTH + 36;
 
@@ -168,14 +166,8 @@ export class ScoreBar {
       const x = BAR_LEFT + (third > 0 ? (BAR_WIDTH * mark) / third : BAR_WIDTH);
       const star = this._scene.add.graphics({ x, y: this._top + BAR_Y });
       this._drawStar(star, false);
-      this._scene.add
-        .text(
-          x,
-          this._top + BAR_Y + TARGET_OFFSET_Y,
-          formatCount(mark),
-          textStyle('bodyM', COLOUR_HEX.ink, COLOUR_HEX.cloud),
-        )
-        .setOrigin(0.5);
+      // The coin figure under each star was removed (2026-12-07): Poki's advice on the owner's
+      // earlier game was to show "only the minimum necessary information", and the bar says it.
       return star;
     });
   }
