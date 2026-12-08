@@ -107,7 +107,7 @@ export class SaveManager {
       selectedWorldId: DEFAULT_WORLD_ID,
       highScore: 0,
       bestByWorld: {},
-      // Three stars on every gig opens every world, gig and Jam for the everything-open test save.
+      // Three stars on every gig opens every world and gig for the everything-open test save.
       gigStars: everything
         ? Object.fromEntries(
             WORLD_DEFS.map((w) => [

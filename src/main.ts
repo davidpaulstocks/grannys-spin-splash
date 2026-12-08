@@ -31,7 +31,6 @@ import { GranniesScene } from './scenes/GranniesScene';
 import { GameScene } from './scenes/GameScene';
 import { HomeScene } from './scenes/HomeScene';
 import { HUDScene } from './scenes/HUDScene';
-import { JamScene } from './scenes/JamScene';
 import { ShowScene } from './scenes/ShowScene';
 import { ListenScene } from './scenes/ListenScene';
 import { MapScene } from './scenes/MapScene';
@@ -115,7 +114,6 @@ async function boot(): Promise<void> {
       ShopScene,
       GranniesScene,
       GameScene,
-      JamScene,
       ShowScene,
       MapScene,
       ListenScene,
@@ -154,7 +152,7 @@ async function boot(): Promise<void> {
    * A gig cannot be re-laid while it runs: when the screen is turned it starts again from the
    * count-in. The results screen is built for one way up, so a turn shows the same result again.
    */
-  const RESTARTED_ON_TURN = ['GameScene', 'JamScene', 'ShowScene', 'ResultsScene'];
+  const RESTARTED_ON_TURN = ['GameScene', 'ShowScene', 'ResultsScene'];
   /**
    * Fits the canvas to the page as it is now. Poki's Inspector showed the game cropped, or left
    * small, after it changed the size of the frame the game sits in: the canvas kept the size from

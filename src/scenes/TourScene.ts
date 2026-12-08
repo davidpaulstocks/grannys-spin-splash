@@ -1,7 +1,7 @@
 /**
  * The Worlds picker: the shared menu shape (top bar, a big panel for the
  * selected world, a swipeable grid of every world). The panel shows the
- * world's eight gigs as big buttons and its Jam; tapping a gig plays it.
+ * world's eight gigs as big buttons; tapping a gig plays it.
  * Tapping an open world in the grid selects it; a locked one says how many
  * stars it needs.
  */
@@ -22,7 +22,7 @@ import { adManager } from '../systems/AdManager';
 import { saveManager } from '../systems/SaveManager';
 import { startRoundAfterAdGate } from '../systems/startRound';
 import { UnlockManager } from '../systems/UnlockManager';
-import type { GameSceneData, JamSceneData, TourSceneData } from '../types/sceneData';
+import type { GameSceneData, TourSceneData } from '../types/sceneData';
 import { createIconButton } from '../ui/IconButton';
 import { drawBackIcon } from '../ui/icons';
 import { BACK_DIAMETER, pickerFrame, type PickerFrame } from '../ui/menu/menuFrame';
@@ -109,7 +109,6 @@ export class TourScene extends Phaser.Scene {
       world,
       save: saveManager.load(),
       onPlayGig: (gig) => void this._play(world.id, gig),
-      onJam: () => void this._jam(world.id),
     });
   }
 
@@ -164,20 +163,6 @@ export class TourScene extends Phaser.Scene {
     };
     await startRoundAfterAdGate(adManager, AD_MUTE_HOOKS, (click) =>
       this.scene.start('GameScene', { ...next, ...click }),
-    );
-  }
-
-  /** Starts a world's Jam through the same between-runs ad gate. */
-  private async _jam(venueId: string): Promise<void> {
-    if (this._isLeaving) return;
-    this._isLeaving = true;
-    this._unlocks.selectWorld(venueId);
-    const next: JamSceneData = {
-      worldId: venueId,
-      grannyId: this._unlocks.getSelectedGrannyId(),
-    };
-    await startRoundAfterAdGate(adManager, AD_MUTE_HOOKS, (click) =>
-      this.scene.start('JamScene', { ...next, ...click }),
     );
   }
 

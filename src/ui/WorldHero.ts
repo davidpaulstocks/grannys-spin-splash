@@ -1,7 +1,7 @@
 /**
  * The big panel on the Worlds screen for the selected world: a header band
  * with the world's picture, name and star count, its eight gigs as big round
- * buttons with their stars, and a JAM button (or the line that says how to open it).
+ * buttons with their stars.
  */
 
 import Phaser from 'phaser';
@@ -11,7 +11,6 @@ import type { WorldDef } from '../entities/world/world.types';
 import { standInTileFill, worldThumbKey } from '../entities/world/worldBackgrounds';
 import {
   isGigOpen,
-  isJamUnlocked,
   MAX_STARS_PER_GIG,
   playGig,
   recommendedGig,
@@ -23,7 +22,6 @@ import { HERO_PILL_WIDTH, worldHeroLayout } from '../scenes/tour/worldHeroLayout
 import { COLOUR, COLOUR_HEX } from '../utils/colour';
 import { textStyle } from '../utils/typography';
 import { createBigGigButton } from './BigGigButton';
-import { createButton } from './Button';
 import { drawStarIcon } from './icons';
 import { PANEL_OUTLINE_PX, PANEL_RADIUS, createPanel } from './Panel';
 import { fitWidth } from './RewardParts';
@@ -36,14 +34,12 @@ export interface WorldHeroConfig {
   readonly save: SaveData;
   /** A gig was tapped that is open. */
   readonly onPlayGig: (gig: number) => void;
-  readonly onJam: () => void;
 }
 
 const BAND_LINE_PX = 4;
 const BAND_FALLBACK = 0x8a8a9a;
 const NO_STAR = 0xd8d4c6;
 const STAR_OUTLINE = 3;
-const JAM_MIN_WIDTH = 240;
 
 /** Builds the hero in one container, so the scene can drop and rebuild it when another world is chosen. */
 export function createWorldHero(
@@ -108,20 +104,6 @@ export function createWorldHero(
     }
   });
 
-  if (isJamUnlocked(save, world.id)) {
-    inner.add(
-      createButton(scene, {
-        x: at.jam.x,
-        y: at.jam.y,
-        label: '',
-        icon: 'note',
-        variant: 'secondary',
-        size: 'lg',
-        minWidth: JAM_MIN_WIDTH,
-        onClick: config.onJam,
-      }),
-    );
-  }
   return root;
 }
 

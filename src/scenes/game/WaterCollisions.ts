@@ -29,7 +29,7 @@ const HIT_PULSE = 0.3;
 const IMPACT_STRENGTH_BASE = 0.55;
 const IMPACT_STRENGTH_SPEED = 0.45;
 
-/** Whatever stops or takes water before it reaches the wall: the visitors in a gig; nothing in Jam. */
+/** Whatever stops or takes water before it reaches the wall: the visitors in a gig. */
 export interface WaterBlocker {
   /** True when the particle was blocked or taken and must not reach the wall. */
   tryBlock(particle: WaterParticle): boolean;
@@ -47,7 +47,7 @@ export interface WaterCollisionDeps {
   readonly activeSpinners: () => readonly Spinner[];
   readonly gun: GunDef;
   readonly frenzy: FrenzyController;
-  /** Golden Splash's pending boost. Absent where there are no pickups (Jam). */
+  /** Golden Splash's pending boost. Absent where there are no pickups (the Show). */
   readonly powerups?: PowerUpEffects;
   /** The granny's talents: how much each splash speeds an instrument up. */
   readonly talents?: GrannyTalents;
@@ -58,7 +58,7 @@ export interface WaterCollisionDeps {
 export class WaterCollisions {
   constructor(private _d: WaterCollisionDeps) {}
 
-  /** The gun the water now comes from (Jam's gun button), so a hit carries its power and splash. */
+  /** The gun the water now comes from (a different blaster mid-gig), so a hit carries its power and splash. */
   setGun(gun: GunDef): void {
     this._d = { ...this._d, gun };
   }

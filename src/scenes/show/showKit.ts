@@ -2,7 +2,7 @@
  * Everything the Show is made of, built once per scene run: the band on the wall, Granny and her
  * blaster, the water and what it hits, aim and tap-to-blast, the colour returning to the picture,
  * the HUD and the pay clock, and the light and music reactions. These are the same pieces a gig
- * and Jam compose; the scene wires them to the show's rules.
+ * composes; the scene wires them to the show's rules.
  */
 
 import type Phaser from 'phaser';

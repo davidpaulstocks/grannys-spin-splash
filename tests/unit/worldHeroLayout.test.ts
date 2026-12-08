@@ -13,14 +13,13 @@ describe.each([
     expect(at.diameter).toBeGreaterThanOrEqual(MIN_TAP);
   });
 
-  it('keeps every gig, its stars and the JAM button inside the panel', () => {
+  it('keeps every gig, its stars inside the panel', () => {
     for (const g of at.gigs) {
       expect(g.x - at.diameter / 2).toBeGreaterThanOrEqual(0);
       expect(g.x + at.diameter / 2).toBeLessThanOrEqual(width);
       expect(g.y - at.diameter / 2).toBeGreaterThanOrEqual(at.bandHeight);
     }
-    expect(at.gigsBottom).toBeLessThan(at.jam.y);
-    expect(at.jam.y + 42).toBeLessThanOrEqual(height);
+    expect(at.gigsBottom).toBeLessThanOrEqual(height);
   });
 
   it('never overlaps one gig with the next', () => {

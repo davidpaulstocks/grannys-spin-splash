@@ -61,7 +61,7 @@ export interface FireControlDeps {
   readonly cannon: WaterCannon;
   readonly jet: WaterJet;
   readonly gun: GunDef;
-  /** Power-up windows (the Soaker's wider fire). Absent where there are no pickups (Jam). */
+  /** Power-up windows (the Soaker's wider fire). Absent where there are no pickups (the Show). */
   readonly powerups?: PowerUpEffects;
   /** The fixed grid plus a live Golden Spinner, if any — for aim/fire only. */
   readonly activeSpinners: () => readonly Spinner[];
@@ -116,7 +116,7 @@ export class FireControl {
     this._marker = new FreeAimMarker(_d.scene);
   }
 
-  /** Puts a different gun in her hands (Jam's gun button): the sprite, the cannon behind it and the gun's numbers. */
+  /** Puts a different gun in her hands (a different blaster mid-gig): the sprite, the cannon behind it and the gun's numbers. */
   swapGun(next: Pick<FireControlDeps, 'gunSprite' | 'cannon' | 'gun'>): void {
     this._d = { ...this._d, ...next };
   }

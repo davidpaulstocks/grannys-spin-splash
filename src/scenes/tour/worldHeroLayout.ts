@@ -1,7 +1,7 @@
 /**
  * Where everything inside the Worlds hero panel stands (pure, unit-tested):
  * the header band, the eight big gig buttons in two rows of four with their
- * stars, and the JAM button (or its hint line) at the bottom. Positions are
+ * stars. Positions are
  * from the panel's top-left corner, so the same numbers fit the 500 x 556
  * sideways panel and the 672 x 640 upright one.
  */
@@ -27,8 +27,6 @@ export interface WorldHeroLayout {
   readonly starsDrop: number;
   readonly starRadius: number;
   readonly starSpacing: number;
-  /** Centre of the JAM button or the line that replaces it. */
-  readonly jam: HeroSpot;
   /** Bottom of the lowest gig star row, for tests. */
   readonly gigsBottom: number;
 }
@@ -44,8 +42,6 @@ const GIG_LIP = 14;
 const STAR_RADIUS = 11;
 const STAR_SPACING = 26;
 const STARS_GAP = 14;
-/** The JAM button is a large pill this tall; the hint line fits in the same room. */
-const JAM_HEIGHT = 84;
 const BLOCK_MARGIN = 16;
 const PILL_WIDTH = 190;
 const PILL_HALF_HEIGHT = 28;
@@ -57,9 +53,8 @@ export function worldHeroLayout(width: number, height: number): WorldHeroLayout 
   const diameter = Math.min(GIG_MAX_DIAMETER, pitch - GIG_GAP);
   const starsDrop = diameter / 2 + GIG_LIP + STARS_GAP;
   const block = diameter / 2 + starsDrop + STAR_RADIUS;
-  const jamY = height - HERO_PAD - JAM_HEIGHT / 2;
   const areaTop = HERO_BAND_HEIGHT + BLOCK_MARGIN;
-  const areaBottom = jamY - JAM_HEIGHT / 2 - BLOCK_MARGIN;
+  const areaBottom = height - HERO_PAD;
   const rows = GIGS_PER_VENUE / GIG_COLUMNS;
   const gap = (areaBottom - areaTop - block * rows) / (rows + 1);
   const gigs: HeroSpot[] = [];
@@ -82,7 +77,6 @@ export function worldHeroLayout(width: number, height: number): WorldHeroLayout 
     starsDrop,
     starRadius: STAR_RADIUS,
     starSpacing: STAR_SPACING,
-    jam: { x: width / 2, y: jamY },
     gigsBottom: (last?.y ?? 0) + starsDrop + STAR_RADIUS,
   };
 }

@@ -24,7 +24,7 @@ import { preloadWorldBackground, preloadWorldThumb } from '../entities/world/wor
 import * as poki from '../poki';
 import { saveManager } from '../systems/SaveManager';
 import { drySpellActive, mapLink, pageSearch } from '../systems/testSave';
-import type { GameSceneData, JamSceneData, ShowSceneData } from '../types/sceneData';
+import type { GameSceneData, ShowSceneData } from '../types/sceneData';
 import { COLOUR } from '../utils/colour';
 import { view } from '../utils/view';
 
@@ -50,16 +50,6 @@ export function reviewLink(search: string): { worldId: string; gig: number } | n
 }
 
 /**
- * A jam link: `?jam=garden` opens that venue's Jam directly, whether or not it
- * has been unlocked. Handled like the review link above, and removed with it
- * before submission.
- */
-export function jamLink(search: string): { worldId: string } | null {
-  const venue = WORLD_DEFS.find((w) => w.id === new URLSearchParams(search).get('jam'));
-  return venue ? { worldId: venue.id } : null;
-}
-
-/**
  * A show link: `?show=garden` opens that place's Show (docs/DRY_SPELL_PLAN.md) directly, open or
  * not. A test link like the ones above, to be removed with them; it combines with `?guns=all` and
  * `?unlock=all`.
@@ -82,10 +72,7 @@ export function listenLink(search: string): boolean {
 function firstWorldId(): string {
   const search = pageSearch();
   return (
-    showLink(search)?.worldId ??
-    jamLink(search)?.worldId ??
-    reviewLink(search)?.worldId ??
-    saveManager.load().selectedWorldId
+    showLink(search)?.worldId ?? reviewLink(search)?.worldId ?? saveManager.load().selectedWorldId
   );
 }
 
@@ -155,14 +142,6 @@ export class BootScene extends Phaser.Scene {
         grannyId: save.selectedGrannyId,
         gunId: save.selectedGunId,
       } satisfies ShowSceneData);
-      return;
-    }
-    const jam = jamLink(pageSearch());
-    if (jam) {
-      this.scene.start('JamScene', {
-        ...jam,
-        grannyId: save.selectedGrannyId,
-      } satisfies JamSceneData);
       return;
     }
     const review = reviewLink(pageSearch());

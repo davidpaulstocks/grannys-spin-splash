@@ -252,7 +252,7 @@ export function drawUpIcon(g: Phaser.GameObjects.Graphics, size: number, colour:
   g.fillRect(-half * 0.36, 0, half * 0.72, half);
 }
 
-/** A quaver: music, the Jam. */
+/** A quaver: music. */
 export function drawNoteIcon(g: Phaser.GameObjects.Graphics, size: number, colour: number): void {
   const half = size / 2;
   g.fillStyle(colour, 1);

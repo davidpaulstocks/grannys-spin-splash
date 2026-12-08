@@ -1,4 +1,4 @@
-/** The orchestra's answer to a spinner climbing a tier — shared by the gig and Jam. */
+/** The orchestra's answer to a spinner climbing a tier — shared by the gig and the Show. */
 
 import type { Accent } from '../../audio/orchestra/setPieces';
 import { SpinnerState } from '../../entities/spinner/spinner.types';

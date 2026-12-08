@@ -4,7 +4,7 @@ import { GRANNY_DEFS } from '../../src/entities/granny/granny.data';
 import { GUN_DEFS } from '../../src/entities/gun/gun.data';
 import { WORLD_DEFS } from '../../src/entities/world/world.data';
 import { isGrannyJoined } from '../../src/systems/GrannyJoining';
-import { isGigOpen, isJamUnlocked, isVenueOpen } from '../../src/systems/Progress';
+import { isGigOpen, isVenueOpen } from '../../src/systems/Progress';
 import { SaveManager } from '../../src/systems/SaveManager';
 import { drySpellOn, testSaveLink } from '../../src/systems/testSave';
 
@@ -41,7 +41,7 @@ describe('the all-guns test link', () => {
     expect(new SaveManager('guns').load().selectedGunId).toBe('omega_soaker');
   });
 
-  it('opens everything for ?unlock=all: every gun, world, gig, Jam and granny', () => {
+  it('opens everything for ?unlock=all: every gun, world, gig and granny', () => {
     expect(testSaveLink('?unlock=all')).toBe('everything');
     expect(testSaveLink('?unlock=all&guns=all')).toBe('everything');
     expect(testSaveLink('?unlock=some')).toBeNull();
@@ -52,7 +52,6 @@ describe('the all-guns test link', () => {
     for (const world of WORLD_DEFS) {
       expect(isVenueOpen(save, world)).toBe(true);
       expect(isGigOpen(save, world.id, 7)).toBe(true);
-      expect(isJamUnlocked(save, world.id)).toBe(true);
     }
     for (const granny of GRANNY_DEFS) expect(isGrannyJoined(save, granny)).toBe(true);
   });

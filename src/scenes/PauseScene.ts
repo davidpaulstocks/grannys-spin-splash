@@ -38,7 +38,7 @@ const BUTTON_MIN_WIDTH = 320;
 export class PauseScene extends Phaser.Scene {
   /** False when paused during the count-in, before gameplay has started: resuming must not announce it. */
   private _gameplayLive = true;
-  /** The scene this paused: GameScene for a gig, JamScene for a jam. */
+  /** The scene this paused: GameScene for a gig, ShowScene for a show. */
   private _resumeKey = 'GameScene';
 
   constructor() {
