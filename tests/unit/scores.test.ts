@@ -288,14 +288,15 @@ describe('rooms and palettes', () => {
     expect(ship.swing ?? 0).toBe(0);
   });
 
-  it('seats the Jungle as a percussion ensemble: bass, harmony and tune first, eighteen in all', () => {
+  it('seats the Jungle as an Afro-Cuban 12/8 band: bell, drum, kalimba and shaker first, eighteen in all', () => {
     const jungle = resolveScore('jungle');
     expect(jungle.id).toBe('jungle');
-    expect(jungle.lineup.slice(0, 3)).toEqual(['bass', 'marimba', 'flute']);
+    expect(jungle.lineup.slice(0, 4)).toEqual(['bell', 'drum', 'kalimba', 'shaker']);
+    expect(jungle.stepsPerBar).toBe(12);
+    expect(jungle.stepsPerBeat).toBe(3);
     expect(jungle.seats).toHaveLength(18);
     expect(new Set(jungle.lineup).size).toBe(18);
-    expect(jungle.bpm).toBeGreaterThanOrEqual(108);
-    expect(jungle.bpm).toBeLessThanOrEqual(116);
+    expect(jungle.bpm).toBe(120);
   });
 
   it('seats the Castle as a Renaissance dance: tabor, drone, recorder and lute first, eighteen in all', () => {
