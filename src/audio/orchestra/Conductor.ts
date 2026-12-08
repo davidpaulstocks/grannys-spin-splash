@@ -107,6 +107,11 @@ export class Conductor {
     return this._seats[seat % this._seats.length]?.part.name ?? '';
   }
 
+  /** The instrument seated at a spinner, or null when the band is empty. */
+  seatInstrument(seat: number): InstrumentId | null {
+    return this._seats[seat % this._seats.length]?.part.instrument ?? null;
+  }
+
   /**
    * Audio-clock time of a step, given when step 0 fell. Off-beat eighths are
    * delayed by the score's swing, on a sixteen-step grid only.

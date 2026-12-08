@@ -9,15 +9,25 @@
  *    different colour every time.
  *  - **Droplet**: the rising "plip" of a drop, every few splashes.
  *
+ * On top of these, `impact` gives a splash the sound of what it hits (a struck
+ * resonance tuned to the chord), and `asmr/SpinnerHum.ts` makes the spinners
+ * being hit sing.
+ *
  * Everything here sits well under the orchestra. It is texture to be felt,
  * not a layer to compete with the music.
  */
 
 import { audioBus } from './AudioBus';
+import { audioOrchestra } from './AudioOrchestra';
+import { MATERIAL_TUNING } from './asmr/asmr.data';
+import { fallbackPitches, nearestChordTone } from './asmr/chordTones';
+import { ImpactPlayer } from './asmr/ImpactPlayer';
+import type { Material } from './asmr/materials';
+import { spinnerHum } from './asmr/SpinnerHum';
 
 const NOISE_SECONDS = 2;
 
-const SPRAY_LEVEL = 0.05;
+const SPRAY_LEVEL = 0.065;
 const SPRAY_CENTRE_HZ = 3200;
 const SPRAY_Q = 0.6;
 const SPRAY_HIGHPASS_HZ = 900;
@@ -28,7 +38,7 @@ const SPRAY_ATTACK_SECONDS = 0.04;
 const SPRAY_RELEASE_SECONDS = 0.12;
 
 const SPLASH_MIN_INTERVAL_MS = 70;
-const SPLASH_LEVEL = 0.07;
+const SPLASH_LEVEL = 0.09;
 const SPLASH_SECONDS = 0.09;
 const SPLASH_MIN_HZ = 900;
 const SPLASH_RANGE_HZ = 1400;
@@ -48,9 +58,12 @@ export class WaterSound {
   private _firing = false;
   private _lastSplashAt = -Infinity;
   private _splashCount = 0;
+  private readonly _impacts = new ImpactPlayer();
 
   /** Turns the spray on or off. Safe to call every frame; only a change does any work. */
   setFiring(firing: boolean): void {
+    // Every caller that turns the water off (pause, the whistle, leaving) also silences the hums.
+    if (!firing) spinnerHum.releaseAll();
     if (firing === this._firing) return;
     this._firing = firing;
     const ctx = this._ensure();
@@ -106,6 +119,24 @@ export class WaterSound {
     dropEnvelope.connect(panner);
     drop.start(t);
     drop.stop(t + DROPLET_SECONDS + 0.02);
+  }
+
+  /**
+   * Water has landed on something made of `material`: a short struck
+   * resonance tuned to the nearest tone of the chord sounding now, at
+   * `strength` 0..1. Throttled per material and capped in voices; silent
+   * unless the audio context is running.
+   */
+  impact(material: Material, pan: number, strength: number): void {
+    const ctx = this._ensure();
+    const master = audioBus.master;
+    if (!ctx || !master || !audioBus.ready || ctx.state !== 'running') return;
+    const pitches = audioOrchestra.currentChordPitches();
+    const midi = nearestChordTone(
+      pitches.length > 0 ? pitches : fallbackPitches(),
+      MATERIAL_TUNING[material].homeMidi,
+    );
+    this._impacts.play(ctx, master, material, pan, strength, midi, performance.now());
   }
 
   /** Builds the always-running spray chain on first use (needs the AudioContext, so not at construction). */

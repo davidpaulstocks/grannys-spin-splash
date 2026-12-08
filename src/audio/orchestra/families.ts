@@ -55,6 +55,25 @@ const FAMILY_BY_INSTRUMENT: Readonly<Partial<Record<InstrumentId, InstrumentFami
   marimba: 'keys',
   xylo: 'keys',
   glock: 'keys',
+  // Synthesised: the section a listener would put each voice in.
+  syn_bass_saw: 'bass',
+  syn_bass_sub: 'bass',
+  syn_lead_square: 'woodwind',
+  syn_lead_saw: 'woodwind',
+  syn_pluck: 'plucked',
+  syn_pad: 'strings',
+  syn_keys_fm: 'keys',
+  syn_bell_fm: 'keys',
+  syn_musicbox: 'keys',
+  syn_calliope: 'keys',
+  syn_accordion: 'keys',
+  syn_theremin: 'strings',
+  syn_whistle: 'woodwind',
+  syn_vox_ooh: 'woodwind',
+  syn_vox_aah: 'woodwind',
+  syn_robot: 'woodwind',
+  syn_chip_square: 'plucked',
+  syn_chip_tri: 'keys',
 };
 
 /** An instrument's section. Anything not listed above is hit or shaken: percussion. */

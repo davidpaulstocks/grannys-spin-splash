@@ -15,6 +15,7 @@ import { Conductor, seatChannel } from '../audio/orchestra/Conductor';
 import { OrchestraGraph, resolveRoom } from '../audio/orchestra/OrchestraGraph';
 import { sampleBank } from '../audio/orchestra/SampleBank';
 import { BARS_PER_FORM } from '../audio/orchestra/score.types';
+import { createCompositePlayer } from '../audio/orchestra/synth/SynthPlayer';
 import { resolveScore, SCORES } from '../audio/scores';
 
 /** What one render of one band measured. */
@@ -49,7 +50,7 @@ function round(value: number): number {
 
 async function render(id: string, band: number, frenzy: boolean): Promise<BandReading> {
   const score = resolveScore(id);
-  const conductor = new Conductor(score, sampleBank, band);
+  const conductor = new Conductor(score, createCompositePlayer(), band);
   const steps = conductor.metre.stepsPerBar * BARS_PER_FORM;
   const seconds = steps * conductor.stepSeconds + TAIL_SECONDS;
   const ctx = new OfflineAudioContext(2, Math.ceil(seconds * SAMPLE_RATE), SAMPLE_RATE);
