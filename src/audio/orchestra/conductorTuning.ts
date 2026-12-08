@@ -6,6 +6,7 @@
  */
 
 import { MAX_SPINNER_SPEED, SPINNER_STATE_THRESHOLDS } from '../../entities/spinner/spinner.data';
+import type { InstrumentNote, InstrumentPlayer } from './instrumentPlayer';
 import type { OrchestraGraph } from './OrchestraGraph';
 import type { InstrumentId, Line, Part } from './score.types';
 import type { ChannelRoute } from './effects';
@@ -91,10 +92,37 @@ export function lineChannel(
   line: Line,
   route: ChannelRoute,
 ): AudioNode {
-  const name = route.bypassDuck || route.delaySend ? `${base}:${line.id ?? ''}` : base;
+  const routed = route.bypassDuck || route.delaySend ? `${base}:${line.id ?? ''}` : base;
+  const name = line.tremolo ? `${routed}:trem${line.tremolo.rateHz}:${line.tremolo.depth}` : routed;
   return line.drive
-    ? graph.channel(`${name}:amp${line.drive}`, 0, 1, line.drive, route)
-    : graph.channel(name, 0, 1, 0, route);
+    ? graph.channel(`${name}:amp${line.drive}`, 0, 1, line.drive, route, line.tremolo)
+    : graph.channel(name, 0, 1, 0, route, line.tremolo);
+}
+
+/** A detuned doubling plays at this share of the note's gain, so it thickens the note without a second voice of the same weight. */
+export const DOUBLING_GAIN = 0.55;
+
+/**
+ * Plays one note and, when `detuneCents` is set, a second, quieter copy that
+ * many cents sharp (a honky-tonk piano, a twelve-string guitar).
+ */
+export function playDoubled(
+  bank: InstrumentPlayer,
+  ctx: BaseAudioContext,
+  dest: AudioNode,
+  instrument: InstrumentId,
+  midi: number,
+  when: number,
+  options: InstrumentNote,
+  detuneCents: number | undefined,
+): void {
+  bank.play(ctx, dest, instrument, midi, when, options);
+  if (!detuneCents) return;
+  bank.play(ctx, dest, instrument, midi, when, {
+    ...options,
+    gain: options.gain * DOUBLING_GAIN,
+    detuneCents,
+  });
 }
 
 export function seatChannel(seat: number): string {

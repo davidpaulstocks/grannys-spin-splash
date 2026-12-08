@@ -6,6 +6,7 @@ export const MAX_SYNTH_VOICES = 40;
 export const A4_MIDI = 69;
 export const A4_HZ = 440;
 export const SEMITONES_PER_OCTAVE = 12;
+export const CENTS_PER_SEMITONE = 100;
 
 /** The floor an exponential ramp falls to (it cannot reach zero). */
 export const SILENCE = 0.0001;

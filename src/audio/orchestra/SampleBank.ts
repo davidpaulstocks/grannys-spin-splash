@@ -10,6 +10,7 @@
  */
 
 import type { InstrumentId } from './score.types';
+import { CENTS_PER_SEMITONE } from './synth/synthKit.data';
 import { playbackRateFor } from './theory';
 
 interface SampleEntry {
@@ -46,6 +47,8 @@ export interface NoteOptions {
   readonly gain: number;
   /** Bowed/blown notes: seconds until release. Omit to let the sample ring out. */
   readonly holdSeconds?: number;
+  /** Cents sharp of the written pitch: the playback rate is raised to match. */
+  readonly detuneCents?: number;
 }
 
 /** The orchestra: instruments every venue may use. Loaded first. */
@@ -107,7 +110,13 @@ export class SampleBank {
   ): void {
     const loaded = this._instruments.get(instrument);
     if (!loaded) {
-      this._playFallback(ctx, dest, midi, when, options.gain);
+      this._playFallback(
+        ctx,
+        dest,
+        midi + (options.detuneCents ?? 0) / CENTS_PER_SEMITONE,
+        when,
+        options.gain,
+      );
       return;
     }
     const sample = loaded.pitched ? nearestSample(loaded.samples, midi) : nextVariation(loaded);
@@ -116,7 +125,11 @@ export class SampleBank {
     const source = ctx.createBufferSource();
     source.buffer = sample.buffer;
     if (sample.midi !== null) {
-      source.playbackRate.value = playbackRateFor(midi, sample.midi, sample.cents);
+      source.playbackRate.value = playbackRateFor(
+        midi + (options.detuneCents ?? 0) / CENTS_PER_SEMITONE,
+        sample.midi,
+        sample.cents,
+      );
     }
     const envelope = ctx.createGain();
     source.connect(envelope);

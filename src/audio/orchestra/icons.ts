@@ -174,6 +174,20 @@ const ICON_BY_INSTRUMENT: Readonly<Record<InstrumentId, InstrumentIconId>> = {
   syn_cowbell: 'cowbell',
   syn_zap: 'turntable',
   syn_riser: 'turntable',
+  syn_steelpan: 'vibraphone',
+  syn_kalimba: 'vibraphone',
+  syn_banjo: 'banjo',
+  syn_harmonica: 'tin_whistle',
+  syn_strings: 'violin',
+  syn_brass: 'trumpet',
+  syn_organ: 'organ',
+  syn_glass: 'glockenspiel',
+  syn_bass_fm: 'keytar',
+  syn_wind: 'speaking_trumpet',
+  syn_crowd: 'speaking_trumpet',
+  syn_whip: 'clappers',
+  syn_tick: 'clappers',
+  syn_rattle: 'clappers',
 };
 
 /** A sensible picture for a section, for an instrument the map above has not met. */

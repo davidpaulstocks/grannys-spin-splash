@@ -60,7 +60,14 @@ async function render(id: string, band: number, frenzy: boolean): Promise<BandRe
   for (let seat = 0; seat < conductor.seatCount; seat++) {
     // Spread the band across the stage as the wall does, left to right.
     const pan = conductor.seatCount > 1 ? (seat / (conductor.seatCount - 1)) * 2 - 1 : 0;
-    graph.channel(seatChannel(seat), pan, 1, conductor.seatDrive(seat), conductor.seatRoute(seat));
+    graph.channel(
+      seatChannel(seat),
+      pan,
+      1,
+      conductor.seatDrive(seat),
+      conductor.seatRoute(seat),
+      conductor.seatTremolo(seat),
+    );
   }
   graph.setArc(frenzy ? 1 : 0.5);
   let notes = 0;

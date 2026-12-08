@@ -55,7 +55,21 @@ export type SynthInstrumentId =
   | 'syn_tom'
   | 'syn_cowbell'
   | 'syn_zap'
-  | 'syn_riser';
+  | 'syn_riser'
+  | 'syn_steelpan'
+  | 'syn_kalimba'
+  | 'syn_banjo'
+  | 'syn_harmonica'
+  | 'syn_strings'
+  | 'syn_brass'
+  | 'syn_organ'
+  | 'syn_glass'
+  | 'syn_bass_fm'
+  | 'syn_wind'
+  | 'syn_whip'
+  | 'syn_tick'
+  | 'syn_rattle'
+  | 'syn_crowd';
 
 /** The rhythm section shared by the rock and disco bands — tools/bands/kit.manifest.json. */
 export type KitInstrumentId =
@@ -154,6 +168,23 @@ export interface Line {
    * own `drive` applies); on bed, finale and frenzy lines it is honoured.
    */
   readonly drive?: number;
+  /**
+   * An amplitude wobble on this seat's channel only (a surf guitar, a
+   * vibraphone motor). On a seat's `with` and `ornament` lines it is ignored
+   * (the seat's own applies); on bed, finale and frenzy lines it is honoured.
+   */
+  readonly tremolo?: Tremolo;
+  /**
+   * Every note is doubled by a second, quieter copy this many cents sharp (a
+   * honky-tonk piano, a twelve-string guitar). Same seat-or-line rule as `tremolo`.
+   */
+  readonly detuneCents?: number;
+}
+
+/** A tremolo: `rateHz` wobbles a second, and `depth` (0-1) is how far the level dips at its lowest. */
+export interface Tremolo {
+  readonly rateHz: number;
+  readonly depth: number;
 }
 
 export interface Part extends Line {

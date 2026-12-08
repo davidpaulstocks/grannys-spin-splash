@@ -74,6 +74,17 @@ const FAMILY_BY_INSTRUMENT: Readonly<Partial<Record<InstrumentId, InstrumentFami
   syn_robot: 'woodwind',
   syn_chip_square: 'plucked',
   syn_chip_tri: 'keys',
+  syn_steelpan: 'keys',
+  syn_kalimba: 'keys',
+  syn_banjo: 'plucked',
+  syn_harmonica: 'woodwind',
+  syn_strings: 'strings',
+  syn_brass: 'brass',
+  syn_organ: 'keys',
+  syn_glass: 'keys',
+  syn_bass_fm: 'bass',
+  syn_wind: 'woodwind',
+  syn_crowd: 'woodwind',
 };
 
 /** An instrument's section. Anything not listed above is hit or shaken: percussion. */

@@ -37,6 +37,7 @@ const TOM_PITCHES = [55, 50, 45] as const;
 const SHOUT_STEP = 0.5;
 const SHOUT_COUNT = 4;
 const RISER_SECONDS = 1.5;
+const TEXTURE_SECONDS = 2.2;
 const ZAP_COUNT = 3;
 const ZAP_STEP = 0.4;
 const NOISE_HITS = 6;
@@ -105,6 +106,13 @@ export function synthPhrase(id: SynthInstrumentId): Phrase {
       return pattern(hits(id, ZAP_COUNT, ZAP_STEP));
     case 'syn_riser':
       return pattern([{ instrument: id, midi: 0, at: 0, hold: RISER_SECONDS }]);
+    case 'syn_wind':
+    case 'syn_crowd':
+      return pattern([{ instrument: id, midi: 0, at: 0, hold: TEXTURE_SECONDS }]);
+    case 'syn_whip':
+    case 'syn_tick':
+    case 'syn_rattle':
+      return pattern(hits(id, SHOUT_COUNT, PATTERN_STEP * 2));
     default:
       return arpeggio(id, 0);
   }

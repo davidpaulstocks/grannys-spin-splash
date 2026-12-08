@@ -8,13 +8,8 @@
  * `InstrumentPlayer`: the one place a written note becomes a sound.
  */
 
-import {
-  compileLine,
-  compileSeats,
-  routeFor,
-  type CompiledLine,
-  type CompiledSeat,
-} from './compiledScore';
+import { compileLine, compileSeats, routeFor } from './compiledScore';
+import type { CompiledLine, CompiledSeat } from './compiledScore';
 import {
   HUMANISE_SECONDS,
   HUMANISE_VELOCITY,
@@ -29,10 +24,8 @@ import {
   SUSTAIN_LEGATO,
   TIER_FULL_PART,
   TIER_ORNAMENT,
-  WAKE_CALL_GAIN,
-  WAKE_CALL_HELD,
-  WAKE_CALL_STRUCK_TONES,
   lineChannel,
+  playDoubled,
   seatChannel,
   sprayChannel,
   voiceFloor,
@@ -43,8 +36,9 @@ import { Harmony } from './Harmony';
 import type { InstrumentPlayer } from './instrumentPlayer';
 import { metreOf, type Metre } from './metre';
 import type { OrchestraGraph } from './OrchestraGraph';
-import type { InstrumentId, Score } from './score.types';
+import type { InstrumentId, Score, Tremolo } from './score.types';
 import { type Chord, stackedTone, tonicChord } from './theory';
+import { playWakeCall } from './wakeCall';
 
 export { seatChannel, sprayChannel };
 
@@ -99,6 +93,10 @@ export class Conductor {
     return this._seats[seat % this._seats.length]?.part.drive ?? 0;
   }
 
+  seatTremolo(seat: number): Tremolo | undefined {
+    return this._seats[seat % this._seats.length]?.part.tremolo;
+  }
+
   seatRoute(seat: number): ChannelRoute {
     return this._seats[seat % this._seats.length]?.route ?? routeFor(this.score, undefined);
   }
@@ -141,7 +139,7 @@ export class Conductor {
       for (const compiled of lines) {
         const route = routeFor(this.score, compiled.line.id);
         const dest = lineChannel(graph, base, compiled.line, route);
-        this._playLine(ctx, graph, dest, compiled, step, time, 1, route);
+        this._playLine(ctx, graph, dest, compiled, step, time, 1, route, compiled.line.detuneCents);
       }
     };
     play('bed', this._bed);
@@ -151,7 +149,7 @@ export class Conductor {
     this._seats.forEach((seat, index) => {
       const charge = state.frenzy ? 1 : (state.charges[index] ?? 0);
       if (charge <= 0) return;
-      const dest = graph.channel(seatChannel(index), 0, 0, 0, seat.route);
+      const dest = graph.channel(seatChannel(index), 0, 0, 0, seat.route, seat.part.tremolo);
       const awake = charge >= TIER_FULL_PART;
       this._playLine(
         ctx,
@@ -162,15 +160,26 @@ export class Conductor {
         time,
         awake ? 1 : LIGHT_VELOCITY,
         seat.route,
+        seat.part.detuneCents,
         onNote ? (when, velocity) => onNote(index, when, velocity) : undefined,
       );
       if (awake) {
         for (const extra of seat.extras) {
-          this._playLine(ctx, graph, dest, extra, step, time, 1, seat.route);
+          this._playLine(ctx, graph, dest, extra, step, time, 1, seat.route, seat.part.detuneCents);
         }
       }
       if (seat.ornament && charge >= TIER_ORNAMENT) {
-        this._playLine(ctx, graph, dest, seat.ornament, step, time, 1, seat.route);
+        this._playLine(
+          ctx,
+          graph,
+          dest,
+          seat.ornament,
+          step,
+          time,
+          1,
+          seat.route,
+          seat.part.detuneCents,
+        );
       }
     });
   }
@@ -195,11 +204,12 @@ export class Conductor {
     const midi = compiled.percussive
       ? 0
       : stackedTone(this.chordAt(step), contour, voiceFloor(part));
-    const dest = graph.channel(sprayChannel(seat), 0, 1, 0, compiled.route);
-    this._bank.play(ctx, dest, voiceOf(part), midi, time, {
+    const dest = graph.channel(sprayChannel(seat), 0, 1, 0, compiled.route, part.tremolo);
+    const options = {
       gain: SPRAY_GAIN * level * part.level * this._trim,
       ...(part.sustain ? { holdSeconds: SPRAY_HOLD_GESTURES * this.metre.gestureSeconds } : {}),
-    });
+    };
+    playDoubled(this._bank, ctx, dest, voiceOf(part), midi, time, options, part.detuneCents);
     if (compiled.route.bypassDuck) graph.duck(time);
   }
 
@@ -214,27 +224,13 @@ export class Conductor {
     const compiled = this._seats[seat];
     if (!compiled) return;
     const { part } = compiled;
-    const dest = graph.channel(sprayChannel(seat), 0, 1, 0, compiled.route);
-    const harmony = this.chordAt(step);
-    const gesture = this.metre.gestureSeconds;
-    const gain = WAKE_CALL_GAIN * part.level * this._trim;
-    if (part.sustain) {
-      for (const note of WAKE_CALL_HELD) {
-        const midi = stackedTone(harmony, note.tone, voiceFloor(part));
-        this._bank.play(ctx, dest, part.instrument, midi, time + note.atGesture * gesture, {
-          gain,
-          holdSeconds: note.holdGestures * gesture,
-        });
-      }
-      return;
-    }
-    WAKE_CALL_STRUCK_TONES.forEach((tone, i) => {
-      const midi = compiled.percussive ? 0 : stackedTone(harmony, tone, voiceFloor(part));
-      // The last note lands hardest, so the call reads as a little "ta-da".
-      const accent = i === WAKE_CALL_STRUCK_TONES.length - 1 ? 1 : 0.8;
-      this._bank.play(ctx, dest, voiceOf(part), midi, time + i * gesture, {
-        gain: gain * accent,
-      });
+    const dest = graph.channel(sprayChannel(seat), 0, 1, 0, compiled.route, part.tremolo);
+    playWakeCall(this._bank, ctx, compiled, {
+      dest,
+      harmony: this.chordAt(step),
+      gesture: this.metre.gestureSeconds,
+      trim: this._trim,
+      time,
     });
   }
 
@@ -270,6 +266,7 @@ export class Conductor {
     time: number,
     velocityScale: number,
     route: ChannelRoute,
+    detuneCents: number | undefined,
     onNote?: (when: number, velocity: number) => void,
   ): void {
     const { stepsPerBar } = this.metre;
@@ -284,19 +281,14 @@ export class Conductor {
       const when = time + Math.random() * HUMANISE_SECONDS;
       const velocity =
         event.velocity * velocityScale * (1 + (Math.random() - 0.5) * HUMANISE_VELOCITY);
-      this._bank.play(
-        ctx,
-        dest,
-        line.instrument,
-        this._harmony.pitchOf(event, line.floor, step),
-        when,
-        {
-          gain: NOTE_GAIN * line.level * velocity * this._trim,
-          ...(line.sustain
-            ? { holdSeconds: event.lengthSteps * this.stepSeconds * SUSTAIN_LEGATO }
-            : {}),
-        },
-      );
+      const midi = this._harmony.pitchOf(event, line.floor, step);
+      const options = {
+        gain: NOTE_GAIN * line.level * velocity * this._trim,
+        ...(line.sustain
+          ? { holdSeconds: event.lengthSteps * this.stepSeconds * SUSTAIN_LEGATO }
+          : {}),
+      };
+      playDoubled(this._bank, ctx, dest, line.instrument, midi, when, options, detuneCents);
       if (route.bypassDuck) graph.duck(when);
       onNote?.(when, velocity);
     }

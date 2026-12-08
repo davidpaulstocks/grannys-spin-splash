@@ -14,7 +14,8 @@ export function seatBand(
     const pan = pans[seat] ?? 0;
     const drive = conductor.seatDrive(seat);
     const route = conductor.seatRoute(seat);
-    graph.channel(seatChannel(seat), pan, 0, drive, route);
-    graph.channel(sprayChannel(seat), pan, 1, drive, route);
+    const tremolo = conductor.seatTremolo(seat);
+    graph.channel(seatChannel(seat), pan, 0, drive, route, tremolo);
+    graph.channel(sprayChannel(seat), pan, 1, drive, route, tremolo);
   }
 }
