@@ -1,7 +1,7 @@
 /**
  * The Guns screen's big panel for the shown gun: its name, a large picture, its rarity and POWER,
  * then for an owned gun five big level pips and one line of what the next level does and ONE big
- * UPGRADE button, for a gun not owned one line of what it does with BUY and SEE IT BLAST. After
+ * UPGRADE button, for a gun not owned one line of what it does with BUY (greyed over a bar of coins held until it can be paid for). After
  * an upgrade the new pip pops in with a sparkle and the coin line counts to its new value; the
  * button is locked for a moment so it cannot be hammered, and shakes when coins are short.
  */
@@ -14,7 +14,13 @@ import { COLOUR, COLOUR_HEX, shade } from '../utils/colour';
 import { textStyle } from '../utils/typography';
 import { addPowerPill, powerNumber } from './gunRarity';
 import { drawCoinIcon } from './icons';
-import { addHeroButtons, rowText, SIDE_BY_SIDE_WIDTH, type ButtonLock } from './gunHeroParts';
+import {
+  addHeroButtons,
+  PRICE_BAR_RESERVE,
+  rowText,
+  SIDE_BY_SIDE_WIDTH,
+  type ButtonLock,
+} from './gunHeroParts';
 import type { GunCardState } from './gunCardState.types';
 import { createPanel } from './Panel';
 import { fitWidth, wrapFit } from './RewardParts';
@@ -27,8 +33,6 @@ export interface GunHeroConfig {
   readonly height: number;
   /** The action button was pressed; true when it went through, false when coins were short. */
   readonly onAction: (gunId: string) => boolean;
-  /** SEE IT BLAST: open the preview of a gun not owned yet. */
-  readonly onBlast: (gunId: string) => void;
   /** GET IT NOW: a rewarded video for the next blaster. */
   readonly onAd: (gunId: string) => void;
 }
@@ -52,8 +56,8 @@ const WORDS_PADDING = 64;
 const WORDS_DROP = 36;
 const WORDS_GAP = 8;
 /** Room kept under the words for the buttons: two stacked, or one. */
-const BLAST_STACK_RESERVE = 234;
-const BUTTON_RESERVE = 110;
+const BLAST_STACK_RESERVE = 206;
+const BUTTON_RESERVE = 92;
 const MIN_WORDS_HEIGHT = 30;
 const COIN_RADIUS = 13;
 const COIN_SPACE = COIN_RADIUS * 2 + 12;
@@ -112,8 +116,9 @@ export function createGunHero(scene: Phaser.Scene, config: GunHeroConfig): GunHe
             align: 'center',
           })
           .setOrigin(0.5, 0);
-        const stacked = state.canBlast === true && config.width < SIDE_BY_SIDE_WIDTH;
-        const buttonsTop = bottom - (stacked ? BLAST_STACK_RESERVE : BUTTON_RESERVE);
+        const stacked = state.canGetByAd === true && config.width < SIDE_BY_SIDE_WIDTH;
+        const bar = !state.owned && !state.canAfford ? PRICE_BAR_RESERVE : 0;
+        const buttonsTop = bottom - (stacked ? BLAST_STACK_RESERVE : BUTTON_RESERVE) - bar;
         wrapFit(
           words,
           config.width - WORDS_PADDING,
@@ -138,7 +143,6 @@ export function createGunHero(scene: Phaser.Scene, config: GunHeroConfig): GunHe
         width: config.width,
         state,
         onAction: () => config.onAction(state.gunId),
-        onBlast: () => config.onBlast(state.gunId),
         onAd: () => config.onAd(state.gunId),
       },
       lock,

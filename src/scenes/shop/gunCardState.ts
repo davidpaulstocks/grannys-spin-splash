@@ -39,7 +39,7 @@ export function gunCardState(unlocks: UnlockManager, def: GunDef): GunCardState 
     rows: [plain(multiplier(gunAtLevel(def, owned ? level : 1).coinBoost))],
     price,
     canAfford: price !== null && unlocks.getVault() >= price,
-    canBlast: !owned,
+    progress: price === null || price <= 0 ? 1 : Math.min(1, unlocks.getVault() / price),
     canGetByAd: !owned && canGetByAd(def.id),
   };
 }

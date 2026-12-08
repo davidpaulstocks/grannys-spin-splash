@@ -31,16 +31,10 @@ export const RARITY_RINGS: Readonly<Record<GunRarity, number>> = {
 
 /** After the gun has shrunk to its place: how long the blasting runs before the numbers. */
 export const DEMO_BLAST_MS = 480;
-/** Owned reveal, beat 3. */
+/** Owned reveal, beat 3: the POWER number counts up this long. */
 export const POWER_COUNT_MS = 600;
-export const ROWS_OFFSET_MS = 300;
-export const ROW_STEP_MS = 300;
-export const ROW_COUNT_MS = 380;
-export const BUTTONS_AFTER_ROWS_MS = 150;
 /** A blaster just bought: after the numbers appear the reveal closes by itself this long after (ms), the POWER number in view. */
 export const CLOSE_AFTER_NUMBERS_MS = 1000;
-/** Preview, beat 3: how soon after the blast the price and the button appear. */
-export const PREVIEW_BUTTONS_AFTER_MS = 350;
 /** Extra shockwave and chime come this long after the first, for the rarest guns. */
 export const SECOND_WAVE_DELAY_MS = 180;
 /** The hero shot's name lands this long before the pull-back has quite settled. */
@@ -61,8 +55,6 @@ export interface RevealTimeline {
   readonly beat3At: number;
   /** When an owned gun's reveal closes by itself. */
   readonly ownedCloseAt: number;
-  /** When the price and OK / BUY appear for a preview. */
-  readonly previewButtonsAt: number;
 }
 
 /** When each beat starts, in ms from the moment the film starts. */
@@ -78,7 +70,6 @@ export function revealTimeline(rarity: GunRarity): RevealTimeline {
     beat2At,
     beat3At,
     ownedCloseAt: beat3At + CLOSE_AFTER_NUMBERS_MS,
-    previewButtonsAt: beat3At + PREVIEW_BUTTONS_AFTER_MS,
   };
 }
 

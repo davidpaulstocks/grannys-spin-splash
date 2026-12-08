@@ -76,25 +76,12 @@ export interface GunRevealConfig {
   readonly onClosed?: () => void;
 }
 
-/** A gun not owned yet, shown blasting with its price. */
-export interface GunPreviewConfig {
-  readonly gunId: string;
-  /** Coins held, and the gun's price. */
-  readonly have: number;
-  readonly price: number;
-  /** BUY (shown only when affordable): buys it and returns what the owned reveal needs, or null when it failed. */
-  readonly onBuy?: () => GunRevealConfig | null;
-  /** TRY IT (shown beside OK when it cannot be bought yet): the rewarded ad, then one gig with this gun. */
-  readonly onTry?: () => void;
-}
-
 export interface GunRevealHandle {
   close(): void;
 }
 
 const CENTRE_X = GAME_WIDTH / 2;
 const HEADLINE_NEW = 'NEW BLASTER!';
-const HEADLINE_PREVIEW = 'COMING UP';
 const FALLBACK_ANCHOR_X = 0.95;
 /** The opening slam: the flash clears in this long, and the camera shakes this hard for this long. */
 const SLAM_FLASH_MS = 160;
@@ -103,20 +90,10 @@ const SLAM_SHAKE = 0.008;
 
 /** Opens the reveal for a gun just bought over `scene` and returns a handle to close it early. */
 export function showGunReveal(scene: Phaser.Scene, config: GunRevealConfig): GunRevealHandle {
-  return openReveal(scene, config.gunId, config, null);
+  return openReveal(scene, config.gunId, config);
 }
 
-/** Opens the "see it blast" preview of a gun not owned yet. */
-export function showGunPreview(scene: Phaser.Scene, preview: GunPreviewConfig): GunRevealHandle {
-  return openReveal(scene, preview.gunId, null, preview);
-}
-
-function openReveal(
-  scene: Phaser.Scene,
-  gunId: string,
-  ownedConfig: GunRevealConfig | null,
-  previewConfig: GunPreviewConfig | null,
-): GunRevealHandle {
+function openReveal(scene: Phaser.Scene, gunId: string, owned: GunRevealConfig): GunRevealHandle {
   const found = GUN_LADDER_DEFS.find((g) => g.id === gunId);
   if (!found) return { close: () => undefined };
   const gun: GunDef = found;
@@ -126,8 +103,6 @@ function openReveal(
   const timeline = revealTimeline(gun.rarity);
   const { film } = timeline;
   const { gun: at, hero } = revealLayout();
-  let owned = ownedConfig;
-  let preview = previewConfig;
   let open = true;
   let started = false;
   let beat3Started = false;
@@ -143,7 +118,7 @@ function openReveal(
   /** Jumps to the numbers: a tap on the film once the pull-back has started, or the SKIP button at any time. */
   const skip = (always = false): void => {
     // A blaster just bought: any tap or SKIP closes the reveal at once with the blaster equipped.
-    if (open && owned && !preview) {
+    if (open) {
       ending.finish(owned);
       return;
     }
@@ -172,14 +147,14 @@ function openReveal(
     .text(
       CENTRE_X,
       revealLayout().headlineY,
-      preview ? HEADLINE_PREVIEW : HEADLINE_NEW,
+      HEADLINE_NEW,
       textStyle('displayM', COLOUR_HEX.sunnyGold, COLOUR_HEX.ink),
     )
     .setOrigin(0.5)
     .setAlpha(0);
   root.add(headline);
 
-  const powerTo = powerRatingAt(gun, owned?.level ?? 1);
+  const powerTo = powerRatingAt(gun, owned.level ?? 1);
   const heroShot = new HeroShot(ctx, gun);
   const tag = buildTagRow(ctx, gun, powerTo);
 
@@ -199,20 +174,14 @@ function openReveal(
     root.destroy();
     returnCamera();
     art.release();
-    if (notify) owned?.onClosed?.();
+    if (notify) owned.onClosed?.();
   };
   const onShutdown = (): void => close(false); // scene gone: tear down, no callbacks
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, onShutdown);
 
-  const ending = new RevealEnding(ctx, gun, tag, timeline, at, {
+  const ending = new RevealEnding(ctx, gun, tag, timeline, {
     isOpen: () => open,
     close: () => close(),
-    becameOwned: (cfg) => {
-      owned = cfg;
-      preview = null;
-      headline.setText(HEADLINE_NEW);
-      stamp();
-    },
   });
 
   const onUpdate = (): void => {
@@ -317,8 +286,7 @@ function openReveal(
       beat3Started = true;
       skipButton.destroy();
       range?.setMode('idle');
-      if (owned) ending.startOwned(owned, instant);
-      else if (preview) ending.startPreview(preview, instant);
+      ending.startOwned(owned, instant);
     });
     // The tag row's own pill pops with the numbers' layout, as it always did.
     schedule(timeline.beat2At + 1, (instant) => showPill(ctx, tag, instant));

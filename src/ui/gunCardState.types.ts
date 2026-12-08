@@ -19,8 +19,8 @@ export interface GunCardState {
   /** Coins the action costs; null at the maximum level. */
   readonly price: number | null;
   readonly canAfford: boolean;
-  /** A gun not owned that may be previewed (not a mystery far up the ladder): shows SEE IT BLAST. */
-  readonly canBlast?: boolean;
+  /** Coins held as a share of the price (0 to 1), for the bar under a blaster that cannot be afforded yet. */
+  readonly progress?: number;
   /** The next blaster, not yet affordable: it may be had now for a rewarded video. */
   readonly canGetByAd?: boolean;
 }

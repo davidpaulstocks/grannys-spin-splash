@@ -31,7 +31,6 @@ describe('revealTimeline', () => {
       expect(t.beat2At).toBe(t.film.shrinkEnd);
       expect(t.beat3At).toBeGreaterThan(t.beat2At);
       expect(t.ownedCloseAt).toBeGreaterThan(t.beat3At);
-      expect(t.previewButtonsAt).toBeGreaterThan(t.beat3At);
     }
   });
 

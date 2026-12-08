@@ -1,7 +1,6 @@
 /**
  * Dev-only: open the gun reveal for any gun without buying it, from the
- * console: `__revealGun('dragon_drencher')`, or a preview with
- * `__revealGun('mega_cannon', { preview: true, have: 12400 })`. Nothing is
+ * console: `__revealGun('dragon_drencher')`. Nothing is
  * saved. Loaded only when `import.meta.env.DEV`.
  */
 
@@ -11,13 +10,9 @@ import { SPRITE_KEYS } from '../assets/keys';
 import { GUN_LADDER_DEFS } from '../entities/gun/gun.data';
 import { fetchGunArt } from '../entities/gun/gunArtLoader';
 import { showGrannyEntrance } from '../ui/GrannyEntrance';
-import { showGunPreview, showGunReveal, type GunRevealConfig } from '../ui/GunReveal';
+import { showGunReveal, type GunRevealConfig } from '../ui/GunReveal';
 
 export interface RevealDebugOptions {
-  /** Open the "see it blast" preview instead of the new-gun reveal. */
-  readonly preview?: boolean;
-  /** Coins held, for the preview. */
-  readonly have?: number;
   /** The gun the rows compare against; defaults to the one before it on the ladder. */
   readonly previousId?: string;
 }
@@ -47,14 +42,7 @@ export function installRevealDebug(game: Phaser.Game): RevealDebug {
       onUse: () => undefined,
       onLater: () => undefined,
     };
-    if (!options.preview) return showGunReveal(scene, owned);
-    const have = options.have ?? 0;
-    return showGunPreview(scene, {
-      gunId,
-      have,
-      price: def.cost,
-      ...(have >= def.cost ? { onBuy: () => owned } : {}),
-    });
+    return showGunReveal(scene, owned);
   };
 }
 
