@@ -2,7 +2,7 @@
  * What the map does in answer to the player and to a show that has just ended: which place is
  * selected (the next place unless she has walked up to a restored one), what a tap means, the play
  * button, the way back to the next place, the caged bandleaders teased beyond it, the advance
- * after a show and the show that starts by itself when nobody touches anything, the coins in the
+ * after a show the coins in the
  * bank, and what the music is told about each place. The scene owns the pieces and
  * the frame loop; this is its brain.
  */
@@ -37,7 +37,6 @@ import type { MapSpace } from './MapSpace';
 import { captiveOffset } from './captiveRules';
 import { MapTease } from './MapTease';
 import { arrivedAt, nearestArrival, standSpot } from './walkRules';
-import { MAP_AUTO_START_MS } from '../../systems/autoAdvance';
 import { MAP_COIN_VALUE } from './walkExtras';
 
 /** What the controller works with. */
@@ -67,11 +66,9 @@ export class MapController {
     this._tease = new MapTease(_d.scene, _d.model, _d.built);
   }
 
-  /** The player has touched the screen or a key: control is theirs and nothing starts by itself. */
+  /** The player has touched the screen or a key: control is theirs and the advance stops waiting. */
   touch(): void {
     this.touched = true;
-    this._d.hud.pulsePlay(false);
-    this._d.hud.stopCountdown();
   }
 
   /** The first place still for later (the one the music treats as half heard), if any. */
@@ -223,7 +220,7 @@ export class MapController {
     if (this.leaving || this.busy) return;
     this.leaving = true;
     this._d.band.stop();
-    void startRoundAfterAdGate(adManager, AD_MUTE_HOOKS, () => this._startShow(FINALE_ID, true));
+    void startRoundAfterAdGate(adManager, AD_MUTE_HOOKS, () => this._startShow(FINALE_ID));
   }
 
   /** A play press: the music stops, then through the between-runs break to the show. */
@@ -231,7 +228,7 @@ export class MapController {
     if (this.leaving || this.busy || this._d.built.places.get(id)?.look === 'later') return;
     this.leaving = true;
     this._d.band.stop();
-    void startRoundAfterAdGate(adManager, AD_MUTE_HOOKS, () => this._startShow(id, true));
+    void startRoundAfterAdGate(adManager, AD_MUTE_HOOKS, () => this._startShow(id));
   }
 
   /** The advance is over: Granny goes on to the next place to play if she is not there, then waits for the player. */
@@ -249,14 +246,9 @@ export class MapController {
     } else this._arrived();
   }
 
-  /** Granny is at the place to play after a show: the play button pulses with a bar closing over it and, if nobody touches anything, the show starts by itself (never behind a commercial break). */
+  /** Granny is at the place to play after a show: the play button swells and settles, and nothing starts until the player presses it (or taps the place). */
   private _arrived(): void {
-    if (!this.next || this.touched) return;
-    this._d.hud.pulsePlay(true);
-    this._d.hud.startCountdown(MAP_AUTO_START_MS);
-    this._d.scene.time.delayedCall(MAP_AUTO_START_MS, () => {
-      if (!this.touched && !this.leaving && !this.busy && this.next) this._startShow(this.next);
-    });
+    if (this.next) this._d.hud.pulsePlay(true);
   }
 
   /** The plate names a place: a restored one with the stars it earned, the next one with none. */
@@ -272,9 +264,7 @@ export class MapController {
     );
   }
 
-  private _startShow(id: string, gated = false): void {
-    if (this.leaving && !gated) return;
-    this.leaving = true;
+  private _startShow(id: string): void {
     const save = saveManager.load();
     const data: ShowSceneData = {
       worldId: id,
