@@ -75,6 +75,9 @@ describe('the Dry Spell flag', () => {
 
   it('is off otherwise, and ignores ?dry=1 where test links are switched off', () => {
     expect(drySpellOn('', false, true)).toBe(false);
+    // `?dry=0` reaches the old game where test links work, and is ignored where they do not.
+    expect(drySpellOn('?dry=0', true, true)).toBe(false);
+    expect(drySpellOn('?dry=0', true, false)).toBe(true);
     expect(drySpellOn('?dry=0', false, true)).toBe(false);
     expect(drySpellOn('?dry=1', false, false)).toBe(false);
   });

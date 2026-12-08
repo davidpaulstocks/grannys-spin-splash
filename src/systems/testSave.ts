@@ -43,6 +43,8 @@ export function pageSearch(): string {
 const DRY_PARAM = 'dry';
 const MAP_PARAM = 'map';
 const ON = '1';
+/** `?dry=0`: the old gig game, where test links work. */
+const OFF = '0';
 
 /**
  * Whether the new game (the show and the map) is on: when the constant is true, or when the address
@@ -53,7 +55,9 @@ export function drySpellOn(
   enabled: boolean = DRY_SPELL_ENABLED,
   links: boolean = TEST_LINKS_ENABLED,
 ): boolean {
-  return enabled || (links && new URLSearchParams(search).get(DRY_PARAM) === ON);
+  const asked = links ? new URLSearchParams(search).get(DRY_PARAM) : null;
+  if (asked === OFF) return false;
+  return enabled || asked === ON;
 }
 
 /** True when the page is running the Dry Spell (the constant, or `?dry=1` where test links work). */
