@@ -2,15 +2,21 @@
 
 import { MAX_SPINNER_SPEED } from '../../entities/spinner/spinner.data';
 import { waterShare } from './showClock';
+import type { ClimaxBeat } from './climax/climaxRules';
 import type { ShowKit } from './showKit';
 import { meanCharge } from './showRules';
 import type { ShowDebugState, ShowState } from './showState';
 
 /** The show's state for the console. */
-export function showDebugState(kit: ShowKit, state: ShowState): ShowDebugState {
+export function showDebugState(
+  kit: ShowKit,
+  state: ShowState,
+  climax: ClimaxBeat = 'idle',
+): ShowDebugState {
   const charges = kit.wall.charges(MAX_SPINNER_SPEED);
   return {
     phase: state.phase,
+    climax,
     act: state.act,
     actsDone: state.actsDone,
     water: waterShare(state.timeLeftMs, state.limitMs),

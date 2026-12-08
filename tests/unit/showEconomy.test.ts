@@ -15,6 +15,7 @@ import {
   fullBand,
   visitorScale,
 } from '../../src/scenes/show/showRules';
+import { padlockBonus } from '../../src/scenes/show/climax/climaxRules';
 import { rampFor } from '../../src/scenes/show/journeyRamp';
 import { FIRST_SHOW_TIME_SCALE, showLimitMs, timeBonus } from '../../src/scenes/show/showClock';
 import { SpinnerState } from '../../src/entities/spinner/spinner.types';
@@ -43,12 +44,15 @@ const FREE_BLASTERS = 3;
  *  - the Frenzy lasts its 8 s, paying double, and the player taps four times a second in it,
  *    each tap paying two full ticks;
  *  - the Big Finish pays every bow doubled (full band);
- *  - three treats a show, each paying the treat share of the visitor scale.
+ *  - three treats a show, each paying the treat share of the visitor scale;
+ *  - three padlocks a show, each paying the same (even a replay, which is an over-count).
  */
 const ACT_SECONDS = 15;
 const FRENZY_TAPS_PER_SECOND = 4;
 const FRENZY_TAP_TICKS = 2;
 const TREATS_PER_SHOW = 3;
+/** The three padlocks of a first rescue each pay a treat's worth. */
+const PADLOCKS_PER_SHOW = 3;
 const MS_PER_SECOND = 1000;
 
 /** The coins one show pays at `band` musicians with the blaster's `boost`, by the assumptions above. */
@@ -70,6 +74,7 @@ function showCoins(band: number, boost: number, fill: number, timeScale = 1): nu
   coins += taps * FULL_TICK_PAY * FRENZY_TAP_TICKS * groove * boost;
   coins += band * bowBonus(SpinnerState.FULL, groove, boost, true);
   coins += TREATS_PER_SHOW * VISIT_PAY.treatFraction * visitorScale(band, boost);
+  coins += PADLOCKS_PER_SHOW * padlockBonus(band, boost);
   return coins;
 }
 

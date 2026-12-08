@@ -5,6 +5,7 @@
  */
 
 import * as poki from '../../poki';
+import type { ClimaxBeat } from './climax/climaxRules';
 
 /** Where the show is: playing an act, the splash wave between acts, the finale's Frenzy, the Big Finish, winding down after drying out, or the end card. */
 export type ShowPhase = 'play' | 'wave' | 'frenzy' | 'finish' | 'dried' | 'card';
@@ -105,6 +106,8 @@ export function stopPlay(state: ShowState): void {
 /** What `debugState` reports. */
 export interface ShowDebugState {
   readonly phase: ShowPhase;
+  /** Which beat of a padlock moment or the climax is playing. */
+  readonly climax: ClimaxBeat;
   readonly act: number;
   readonly actsDone: number;
   /** The water bar's share, 0 to 1 (the act's time left over its limit). */

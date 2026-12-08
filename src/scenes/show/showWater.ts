@@ -1,7 +1,7 @@
 /**
- * What happens to the water bar when the show is won (the third star) with water left: the water
- * pours out of the bar as coins (one pay tick of the band's full pay per whole second left, flying
- * to the coin counter) and the bar empties. It happens once; between acts the bar just holds still.
+ * What the water bar holds when the show is won (the third star): the water left and its worth
+ * (one pay tick of the band's full pay per whole second left), which the climax pours out as money
+ * once (`climax/ClimaxMoney`); between acts the bar just holds still.
  */
 
 import type Phaser from 'phaser';
@@ -9,35 +9,25 @@ import type Phaser from 'phaser';
 import { waterSound } from '../../audio/WaterSound';
 import type { GunDef } from '../../entities/gun/gun.types';
 import type { Spinner } from '../../entities/spinner/Spinner';
+import type { PourPlan } from './climax/ClimaxMoney';
 import { rampFor } from './journeyRamp';
 import { clockFloorMs, showLimitMs, timeBonus, waterShare } from './showClock';
 import type { ShowKit } from './showKit';
 import type { ShowState } from './showState';
 
-/** The water pours out of the bar when the show is won, ms. */
-const POUR_MS = 500;
-/** Where along the water the coins pour from, as shares of its length. */
-const POUR_POINTS: readonly number[] = [0.2, 0.4, 0.6, 0.8, 1];
-
-/** Pours the water left into coins and the bar out; `fullPay` is one full-speed instrument's pay on a tick. */
-export function pourWater(
-  kit: ShowKit,
+/** The water left in the bar and what it is worth as the time bonus (one pay tick of the band's full pay per second left); null when there is no clock or no water. `fullPay` is one full-speed instrument's pay on a tick. */
+export function pourPlan(
   state: ShowState,
   band: readonly Spinner[],
   gun: GunDef,
   fullPay: number,
-): void {
+): PourPlan | null {
   const left = state.timeLeftMs;
-  if (!Number.isFinite(left)) return;
-  const share = waterShare(left, state.limitMs);
-  const coins = timeBonus(left, band.length, fullPay, gun.coinBoost);
-  if (coins > 0) {
-    kit.pay.payBurst(
-      POUR_POINTS.map((f) => kit.hud.waterPoint(share * f)),
-      coins,
-    );
-  }
-  kit.hud.slideTo(share, 0, POUR_MS, true);
+  if (!Number.isFinite(left) || left <= 0) return null;
+  return {
+    share: waterShare(left, state.limitMs),
+    coins: timeBonus(left, band.length, fullPay, gun.coinBoost),
+  };
 }
 
 /** Nothing fires and no water keeps flying: the sound, Granny's arms, the cursor, the drops and the jet are put away. */

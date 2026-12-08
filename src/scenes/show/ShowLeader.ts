@@ -18,27 +18,20 @@ import { widthAtHeight } from '../../utils/onDemandArt';
 import {
   CAGE_JOY_HOP_MS,
   CAGE_JOY_HOP_PX,
-  LEAP_MS,
   creatureFeet,
   creatureFitHeight,
-  leapPoint,
   padlockForAct,
   type Pt,
 } from './cageRules';
 import { LEADER_FADE_MS, bobLift, colourShare, leaderSpot, wallBottomFor } from './leaderRules';
-import { ShowCage } from './ShowCage';
-import type { ShowFx } from './ShowFx';
+import { ShowCage, type CageShatterInfo, type PadlockPicture } from './ShowCage';
+import { BIG_RATTLE_DEG, LEADER_STAGE } from './climax/climax.data';
+import { bowBox, landBox, leapBox, runBox } from './leaderMoves';
 import { ACT_COUNT } from './showRules';
 import { addSketchTexture, type PictureSource } from './sketchTexture';
 
 const DEPTH = 20;
 const SKETCH_KEY_PREFIX = 'show-leader-sketch-';
-
-/** Where the leader lands after its leap: the feet's point and the height it has by then. */
-export interface LeapLanding {
-  readonly feet: Pt;
-  readonly height: number;
-}
 
 export class ShowLeader {
   private readonly _box: Phaser.GameObjects.Container;
@@ -54,7 +47,10 @@ export class ShowLeader {
   private readonly _fade = { v: 1 };
   private _bobbing: boolean;
   private _freed: boolean;
-  private _breaking = false;
+  private _staged = false;
+  private _dancing = false;
+  /** Where its feet are while it stands free (its place, or the stage spot after a leap). */
+  private _stand: Pt;
 
   private constructor(
     private readonly _scene: Phaser.Scene,
@@ -67,6 +63,7 @@ export class ShowLeader {
     this._x = spot.x;
     this._height = spot.height;
     this._home = { x: spot.x, y: spot.footY };
+    this._stand = this._home;
     const width = widthAtHeight(_scene, key, spot.height);
     const colour = _scene.add.image(0, 0, key).setOrigin(0.5, 1).setDisplaySize(width, spot.height);
     this._sketchKey = SKETCH_KEY_PREFIX + worldId;
@@ -145,46 +142,72 @@ export class ShowLeader {
   }
 
   /**
-   * Act `act` (0-based) is won: a spark flies from `from` (its star) to its padlock, which opens
-   * and falls; the cage shakes and the leader jumps for joy; a share of its colour returns.
+   * Act `act` (0-based) is won: a share of its colour returns and its padlock is taken off for the
+   * big moment to break (null when there is no cage or the lock is already open).
    */
-  actWon(act: number, from: Pt): void {
-    if (!this.caged || !this._cage) return;
+  takePadlock(act: number): PadlockPicture | null {
+    if (!this.caged || !this._cage) return null;
     this.setActs(act + 1);
-    this._cage.openPadlock(padlockForAct(act), from, () => this._joy());
+    return this._cage.takePadlock(padlockForAct(act));
+  }
+
+  /** A padlock has just broken: the cage rattles hard, the leader hops for joy and the locks left glint in turn. */
+  lockBroken(onEach: (i: number) => void): void {
+    this._cage?.rattle(4, BIG_RATTLE_DEG);
+    this._joy();
+    this._cage?.glintAll(onEach);
+  }
+
+  /** The cage shatters into pieces (`spawn` is told what to break); the leader is free from this moment. */
+  shatterCage(spawn: (info: CageShatterInfo) => void): void {
+    if (!this._cage || this._freed) return;
+    this._freed = true;
+    this._fadeTo(0);
+    this._cage.shatter(spawn);
   }
 
   /**
-   * The show was won: the cage bursts, the leader leaps in a big arc to `landing` (where the
-   * introduction takes over) and `onLanded` is called; then it stands free beside Granny. With no
-   * cage, `onLanded` is called at once.
+   * The leader leaps from where it is (its cage or its place) in a big arc to the stage spot beside
+   * Granny, lands with a bounce (`onLand` is called then) and stays, in full colour, bobbing on the
+   * beat. `grannyX` is Granny's middle; it lands on its own side of her.
    */
-  breakOut(fx: ShowFx, landing: LeapLanding, onLanded: () => void): void {
-    if (!this.caged || !this._cage || this._breaking) {
-      onLanded();
-      return;
-    }
-    this._breaking = true;
+  leapToStage(grannyX: number, onLand: (feet: Pt) => void): void {
+    if (this._staged) return;
+    this._staged = true;
+    this._freed = true;
     this._fadeTo(0);
-    this._cage.burst(fx);
-    const from = { ...this._caged };
-    const t = { v: 0 };
-    const toScale = landing.height / this._height;
-    this._scene.tweens.add({
-      targets: t,
-      v: 1,
-      duration: LEAP_MS,
-      ease: 'Sine.InOut',
-      onUpdate: () => {
-        const p = leapPoint(from, landing.feet, t.v);
-        this._box.setPosition(p.x, p.y);
-        this._box.setScale(this._cagedScale + (toScale - this._cagedScale) * t.v);
-      },
-      onComplete: () => {
-        this._land();
-        onLanded();
-      },
+    this._scene.tweens.killTweensOf(this._box);
+    const side = this._x < grannyX ? -1 : 1;
+    const feet = { x: grannyX + side * LEADER_STAGE.offsetX, y: this._footY };
+    leapBox(this._scene, this._box, feet, LEADER_STAGE.heightGain, () => this._land(feet, onLand));
+  }
+
+  /** Whether it has leapt to the stage. */
+  get staged(): boolean {
+    return this._staged;
+  }
+
+  /** Dances harder on the beat while the Frenzy lasts. */
+  setDancing(on: boolean): void {
+    this._dancing = on;
+  }
+
+  /** Runs along the ground to `feet`, shrinking to `heightPx` tall, then hides (it is a figure in the rescued row now); `onArrive` is called then. */
+  runTo(feet: Pt, heightPx: number, ms: number, onArrive: () => void): void {
+    if (!this._staged) return;
+    this._bobbing = false;
+    this._scene.tweens.killTweensOf(this._box);
+    runBox(this._scene, this._box, feet, heightPx / this._height, ms, () => {
+      this._box.setVisible(false);
+      onArrive();
     });
+  }
+
+  /** The final bow: dips forward and back up. */
+  bow(): void {
+    if (!this._staged) return;
+    this._scene.tweens.killTweensOf(this._box);
+    bowBox(this._scene, this._box, this._stand.y);
   }
 
   /** The place dried out: a leader that was never freed goes back to the sketch. */
@@ -193,14 +216,18 @@ export class ShowLeader {
     this._fadeTo(1);
   }
 
-  /** One frame: the bob on the beat (free), or the cage's shake on it once every padlock has gone. */
+  /** One frame: the bob on the beat (free; bigger while dancing), or the cage's shake on it once every padlock has gone. */
   update(beatPhase: number): void {
     if (this.caged) {
       this._cage?.beatShake(beatPhase);
       return;
     }
     if (!this._bobbing || this._scene.tweens.isTweening(this._box)) return;
-    this._box.setY(this._footY - bobLift(beatPhase));
+    const gain = this._dancing ? LEADER_STAGE.danceGain : 1;
+    this._box.setY(this._stand.y - bobLift(beatPhase) * gain);
+    this._box.setAngle(
+      this._dancing ? Math.sin(beatPhase * Math.PI * 2) * LEADER_STAGE.danceSwayDeg : 0,
+    );
   }
 
   destroy(): void {
@@ -211,14 +238,15 @@ export class ShowLeader {
     if (this._scene.textures.exists(this._sketchKey)) this._scene.textures.remove(this._sketchKey);
   }
 
-  /** Back beside Granny, free and full size (the leap ended under the introduction's dimming). */
-  private _land(): void {
-    this._freed = true;
+  /** The landing: a bounce and a ring, then it stands on the stage spot. */
+  private _land(feet: Pt, onLand: (feet: Pt) => void): void {
     this._bobbing = true;
-    this._box.setScale(1).setPosition(this._home.x, this._home.y);
+    this._stand = feet;
+    landBox(this._scene, this._box, feet);
+    onLand(feet);
   }
 
-  /** A hop for joy inside the cage. */
+  /** A hop for joy inside the cage, bigger than a plain one. */
   private _joy(): void {
     if (this._freed) return;
     this._scene.tweens.killTweensOf(this._box);
