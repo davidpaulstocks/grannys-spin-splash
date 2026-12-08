@@ -8,11 +8,14 @@
 import { ACT_COUNT, floorFor } from './showRules';
 
 /**
- * The limit of each act, seconds, before any easing: 1.6 times the typical time (rounded to 5, never
- * under 30) of a player who keeps two thirds of the band at full speed, driven with the debug hooks
- * on the Garden, the Pirate Ship and the Space Station: 20.7 / 14-18 / 22-36 s (CLAUDE.md, 2026-12-08).
+ * The limit of each act, seconds, before any easing. A player driven with the debug hooks, keeping
+ * two thirds of the band at full speed, takes 20.7 / 14-18 / 22-36 s on the Garden, the Pirate Ship
+ * and the Space Station (CLAUDE.md, 2026-12-08). That player is idealised: Poki's real newcomers
+ * earned a fifth to a half of what the balance bot's child did, and a weaker driven player timed
+ * out the Ship's second act at 55 s. So the limits are about two and a half times the driven times,
+ * to be retuned from recordings.
  */
-export const ACT_TIME_S: readonly number[] = [35, 30, 45];
+export const ACT_TIME_S: readonly number[] = [50, 55, 80];
 /** In a player's first-ever show the limits are this many times as long. */
 export const FIRST_SHOW_TIME_SCALE = 1.5;
 /** After two dry-outs or time-outs running in a place (the eased drain) the limits are this many times as long. */
@@ -20,7 +23,7 @@ export const EASED_TIME_SCALE = 1.25;
 /** An Encore after the clock ran out gives the act at least this many seconds. */
 export const ENCORE_TIME_S = 20;
 /** Each whole second left on a won act pays this many pay ticks of the act's full band at full speed and the blaster's boost (not the groove: a journey of x5 grooves would pass the bank's cap). */
-export const TIME_BONUS_TICKS_PER_S = 1;
+export const TIME_BONUS_TICKS_PER_S = 0.6;
 /** The last seconds: the dial turns Heat Orange, pulses once a second and ticks. */
 export const URGENT_SECONDS = 5;
 /** How much longer the limits are: the first show's, else the eased drain's, else 1. */

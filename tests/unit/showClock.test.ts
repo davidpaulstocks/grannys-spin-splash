@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   ACT_TIME_S,
+  TIME_BONUS_TICKS_PER_S,
   EASED_TIME_SCALE,
   ENCORE_TIME_S,
   FIRST_SHOW_TIME_SCALE,
@@ -94,9 +95,9 @@ describe('the clock running', () => {
     expect(waitingAtFloor(left, 0)).toBe(false);
   });
 
-  it('pays each whole second left, as one tick of the full band (no groove)', () => {
-    expect(timeBonus(10999, 5, 4, 1)).toBe(10 * 5 * 4);
-    expect(timeBonus(10999, 5, 4, 3)).toBe(10 * 5 * 4 * 3);
+  it('pays each whole second left, as a share of a tick of the full band (no groove)', () => {
+    expect(timeBonus(10999, 5, 4, 1)).toBe(Math.round(10 * TIME_BONUS_TICKS_PER_S * 5 * 4));
+    expect(timeBonus(10999, 5, 4, 3)).toBe(Math.round(10 * TIME_BONUS_TICKS_PER_S * 5 * 4 * 3));
     expect(timeBonus(900, 5, 4, 1)).toBe(0);
     expect(timeBonus(-5, 5, 4, 1)).toBe(0);
   });

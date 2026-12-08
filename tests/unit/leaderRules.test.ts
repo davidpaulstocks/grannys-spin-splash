@@ -7,6 +7,7 @@ import {
   LEADER_MIN_HEIGHT,
   LEADER_OFFSET_X,
   bobLift,
+  CAGED_COLOUR_SHARE,
   colourShare,
   leaderSpot,
   wallBottomFor,
@@ -86,9 +87,9 @@ describe('leaderSpot', () => {
 });
 
 describe('colourShare', () => {
-  it('returns a third of the colour per act in an unrestored place', () => {
-    expect(colourShare(0, false)).toBe(0);
-    expect(colourShare(1, false)).toBeCloseTo(1 / 3);
+  it('starts a caged leader half in colour and returns the rest a third per act', () => {
+    expect(colourShare(0, false)).toBe(CAGED_COLOUR_SHARE);
+    expect(colourShare(1, false)).toBeCloseTo(CAGED_COLOUR_SHARE + (1 - CAGED_COLOUR_SHARE) / 3);
     expect(colourShare(3, false)).toBe(1);
   });
   it('is all colour in a place already restored', () => {

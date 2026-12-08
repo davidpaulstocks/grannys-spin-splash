@@ -58,10 +58,18 @@ export function leaderSpot(wallBottom: number): LeaderSpot {
   };
 }
 
-/** The share of the leader's colour after `actsDone` acts: a third each, all of it when the place is restored. */
+/**
+ * How much colour a caged leader has before any act is won. A wholly pale sketch behind grey bars
+ * was hard to see at all (seen in the first check picture), and a child must spot who needs
+ * rescuing at a glance, so the captive starts half in colour.
+ */
+export const CAGED_COLOUR_SHARE = 0.5;
+
+/** The share of the leader's colour after `actsDone` acts: from the caged share up to all of it; all of it when the place is restored. */
 export function colourShare(actsDone: number, restoredBefore: boolean): number {
   if (restoredBefore) return 1;
-  return Math.min(1, Math.max(0, actsDone) / ACT_COUNT);
+  const won = Math.min(1, Math.max(0, actsDone) / ACT_COUNT);
+  return CAGED_COLOUR_SHARE + (1 - CAGED_COLOUR_SHARE) * won;
 }
 
 /** How high the leader is lifted at a point in the beat (0 to 1): a bounce that lands on the beat. */
