@@ -1,0 +1,70 @@
+/**
+ * Pieces of the orchestra's signal path that need no state: the guitar amp
+ * and the generated hall impulse. Split out of `OrchestraGraph.ts`.
+ */
+
+/** Hall reverb: generated, so it costs no download. Real instruments need far less of it than the old oscillators did. */
+const REVERB_SECONDS = 2.2;
+const REVERB_DECAY_POWER = 2.4;
+
+/** Guitar amp (see `buildAmp`). */
+const AMP_MAX_PRE_GAIN = 14;
+const AMP_CURVE_SAMPLES = 1024;
+const AMP_CURVE_STEEPNESS = 2.4;
+const AMP_CABINET_LOW_HZ = 90;
+const AMP_CABINET_HIGH_HZ = 4200;
+/** A saturated guitar is close to a square wave, so its level is set here, after the clipper, not by the part's own level. */
+const AMP_POST_GAIN = 0.25;
+
+/**
+ * A guitar amp in front of `dest`: the signal is pushed into a soft clipper
+ * and then through a speaker-cabinet filter. This is what turns a clean
+ * recorded guitar into a rock rhythm guitar — two notes a fifth apart through
+ * it are a power chord. Costs no download, and the same recordings serve the
+ * jazz band clean and the rock band dirty. Returns the amp's input.
+ */
+export function buildAmp(ctx: BaseAudioContext, drive: number, dest: AudioNode): AudioNode {
+  const pre = ctx.createGain();
+  pre.gain.value = 1 + drive * AMP_MAX_PRE_GAIN;
+  const shaper = ctx.createWaveShaper();
+  shaper.curve = softClipCurve();
+  shaper.oversample = '2x';
+  const cabinetLow = ctx.createBiquadFilter();
+  cabinetLow.type = 'highpass';
+  cabinetLow.frequency.value = AMP_CABINET_LOW_HZ;
+  const cabinetHigh = ctx.createBiquadFilter();
+  cabinetHigh.type = 'lowpass';
+  cabinetHigh.frequency.value = AMP_CABINET_HIGH_HZ;
+  // Clipping flattens peaks and raises the average; trim so "driven" is a colour, not a volume jump.
+  const post = ctx.createGain();
+  post.gain.value = AMP_POST_GAIN / (1 + drive);
+  pre.connect(shaper);
+  shaper.connect(cabinetLow);
+  cabinetLow.connect(cabinetHigh);
+  cabinetHigh.connect(post);
+  post.connect(dest);
+  return pre;
+}
+
+/** tanh soft clipping: gentle at low levels, flat at the top, like a valve stage. */
+function softClipCurve(): Float32Array<ArrayBuffer> {
+  const curve = new Float32Array(AMP_CURVE_SAMPLES);
+  for (let i = 0; i < AMP_CURVE_SAMPLES; i++) {
+    const x = (i / (AMP_CURVE_SAMPLES - 1)) * 2 - 1;
+    curve[i] = Math.tanh(x * AMP_CURVE_STEEPNESS);
+  }
+  return curve;
+}
+
+/** Exponentially decaying stereo noise: a believable hall for the price of a few lines. */
+export function createImpulse(ctx: BaseAudioContext): AudioBuffer {
+  const length = Math.floor(ctx.sampleRate * REVERB_SECONDS);
+  const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
+  for (let channel = 0; channel < 2; channel++) {
+    const data = impulse.getChannelData(channel);
+    for (let i = 0; i < length; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, REVERB_DECAY_POWER);
+    }
+  }
+  return impulse;
+}

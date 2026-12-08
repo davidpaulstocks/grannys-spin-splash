@@ -94,6 +94,11 @@ export type OrchestraInstrumentId =
 export type Bars = readonly string[];
 
 export interface Line {
+  /**
+   * Optional id for a bed, finale or frenzy line, so an effect can name it
+   * (`ScoreFx.duck.seats`). A seat's own `id` (see `Part`) is required.
+   */
+  readonly id?: string;
   readonly instrument: InstrumentId;
   /** Lowest MIDI note the line's chord tones and tonic are placed at or above. */
   readonly floor: number;
@@ -186,15 +191,67 @@ export interface PaletteOverrides {
   readonly leadDrive?: number;
 }
 
+/**
+ * Effects a score may ask for, all optional and all built on the audio
+ * context so an offline render hears them too. A score with no `fx` has no
+ * effect in its signal path.
+ */
+export interface ScoreFx {
+  /**
+   * The pumping of dance music: every note played by one of these seats (or
+   * bed, finale or frenzy line ids) dips everything else in the band.
+   */
+  readonly duck?: {
+    readonly seats: readonly string[];
+    /** 0-1: how far the rest of the band drops (0.6 leaves 40% of its level). */
+    readonly depth: number;
+    readonly attackMs: number;
+    readonly releaseMs: number;
+  };
+  /** A tempo-synced feedback delay: on the named seats only when `seats` is given, else on the whole band. */
+  readonly delay?: {
+    /** Delay time in steps of the score's grid. */
+    readonly steps: number;
+    /** 0-1, below 1: how much of each echo is fed back. */
+    readonly feedback: number;
+    /** 0-1: level of the echoes added to the band. */
+    readonly mix: number;
+    readonly seats?: readonly string[];
+  };
+  /** A chorus on the whole band: a short delay swept by a slow oscillator, mixed under the dry sound. */
+  readonly chorus?: { readonly depthMs: number; readonly rateHz: number; readonly mix: number };
+  /** Bit crushing of the whole band (a waveshaper staircase of 2^bits levels), for 8-bit worlds. */
+  readonly crush?: { readonly bits: number };
+  /** A slow pitch drift of the whole band (tape, underwater), a swept delay line. */
+  readonly wobble?: { readonly cents: number; readonly rateHz: number };
+  /** A low-pass over the whole band moved by `AudioOrchestra.setFullness`: closedHz at 0, openHz at 1. */
+  readonly fullness?: { readonly closedHz: number; readonly openHz: number };
+}
+
 export interface Score {
   readonly id: string;
+  /** Beats per minute; a beat is `stepsPerBeat` steps. */
   readonly bpm: number;
+  /**
+   * Steps in a bar, default 16. 12 gives 3/4 (with `stepsPerBeat` 4), 6/8
+   * (6) or 12/8 (3). A bar string's token count must divide it evenly.
+   */
+  readonly stepsPerBar?: number;
+  /** Steps in a beat, default 4. */
+  readonly stepsPerBeat?: number;
+  /**
+   * While `AudioOrchestra.setResolved(false)` is in force, every third in the
+   * harmony sounds as the perfect fourth above the chord's root.
+   */
+  readonly suspendUntilFull?: boolean;
+  /** Effects on the band. */
+  readonly fx?: ScoreFx;
   /** Tonic note name, e.g. `G` or `Bb`. */
   readonly tonic: string;
   readonly mode: Mode;
   /** Eight chord symbols, one per bar. Write `"C D"` to change chord on beat three. */
   readonly chords: readonly string[];
-  /** Fraction of a beat by which every off-beat eighth is delayed. 0 is straight, 1/6 is triplet swing. */
+  /** Fraction of a beat by which every off-beat eighth is delayed. 0 is straight, 1/6 is triplet swing. Applies only on a sixteen-step bar. */
   readonly swing: number;
   /** Always playing, very quietly: the harmonic floor that makes any one musician sound like music. */
   readonly bed: readonly Line[];

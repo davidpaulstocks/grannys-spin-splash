@@ -3,12 +3,14 @@ import { describe, expect, it } from 'vitest';
 import {
   bassTone,
   chord,
+  chordIntervals,
   isInScale,
   pitchAtOrAbove,
   pitchClass,
   playbackRateFor,
   scaleDegree,
   stackedTone,
+  suspendChord,
   tonicChord,
   windowVoicing,
 } from '../../src/audio/orchestra/theory';
@@ -100,5 +102,46 @@ describe('theory', () => {
     expect(tonicChord('G', 'hijaz').quality).toBe('maj');
     expect(tonicChord('A', 'lydian').quality).toBe('maj');
     expect(tonicChord('C', 'mixolydian').quality).toBe('maj');
+  });
+});
+
+describe('the suspended third', () => {
+  it('turns the third of a major, minor, seventh or sixth chord into the perfect fourth', () => {
+    for (const symbol of ['C', 'Cm', 'Cmaj7', 'Cm7', 'C7', 'C6', 'Cm6']) {
+      const plain = chordIntervals(chord(symbol));
+      const held = chordIntervals(suspendChord(chord(symbol)));
+      expect(plain[1] === 3 || plain[1] === 4).toBe(true);
+      expect(held[1]).toBe(5);
+      // Everything else is untouched.
+      expect(held.filter((_, i) => i !== 1)).toEqual(plain.filter((_, i) => i !== 1));
+    }
+  });
+
+  it('sounds the stacked third as a fourth above the root', () => {
+    expect(stackedTone(chord('G'), 1, 55)).toBe(59);
+    expect(stackedTone(suspendChord(chord('G')), 1, 55)).toBe(60);
+    expect(stackedTone(suspendChord(chord('Am')), 1, 57)).toBe(62);
+    // Fifth, seventh and octave are unchanged.
+    expect([2, 3, 4].map((i) => stackedTone(suspendChord(chord('A7')), i, 57))).toEqual([
+      64, 67, 69,
+    ]);
+  });
+
+  it('sounds the third inside a windowed voicing as a fourth, wherever the inversion puts it', () => {
+    expect(windowVoicing(suspendChord(chord('G')), 55)).toEqual([55, 60, 62]);
+    expect(windowVoicing(suspendChord(chord('D')), 55)).toEqual([55, 57, 62]);
+  });
+
+  it('leaves slash-chord basses and chords with no third alone', () => {
+    expect(bassTone(suspendChord(chord('D/F#')), 31)).toBe(42);
+    expect(chordIntervals(suspendChord(chord('Dsus4')))).toEqual(chordIntervals(chord('Dsus4')));
+    expect(chordIntervals(suspendChord(chord('Dsus2')))).toEqual(chordIntervals(chord('Dsus2')));
+  });
+
+  it('does not change the chord it is given', () => {
+    const plain = chord('C');
+    suspendChord(plain);
+    expect(plain.suspended).toBeUndefined();
+    expect(chordIntervals(plain)).toEqual([0, 4, 7]);
   });
 });

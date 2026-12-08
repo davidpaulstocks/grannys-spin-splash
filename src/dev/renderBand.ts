@@ -13,7 +13,6 @@
 
 import { Conductor, seatChannel } from '../audio/orchestra/Conductor';
 import { OrchestraGraph, resolveRoom } from '../audio/orchestra/OrchestraGraph';
-import { STEPS_PER_BAR } from '../audio/orchestra/pattern';
 import { sampleBank } from '../audio/orchestra/SampleBank';
 import { BARS_PER_FORM } from '../audio/orchestra/score.types';
 import { resolveScore, SCORES } from '../audio/scores';
@@ -51,15 +50,16 @@ function round(value: number): number {
 async function render(id: string, band: number, frenzy: boolean): Promise<BandReading> {
   const score = resolveScore(id);
   const conductor = new Conductor(score, sampleBank, band);
-  const steps = STEPS_PER_BAR * BARS_PER_FORM;
+  const steps = conductor.metre.stepsPerBar * BARS_PER_FORM;
   const seconds = steps * conductor.stepSeconds + TAIL_SECONDS;
   const ctx = new OfflineAudioContext(2, Math.ceil(seconds * SAMPLE_RATE), SAMPLE_RATE);
   const graph = new OrchestraGraph(ctx, ctx.destination, resolveRoom(score));
+  graph.setFx(score.fx, conductor.stepSeconds);
   const charges = new Array<number>(conductor.seatCount).fill(1);
   for (let seat = 0; seat < conductor.seatCount; seat++) {
     // Spread the band across the stage as the wall does, left to right.
     const pan = conductor.seatCount > 1 ? (seat / (conductor.seatCount - 1)) * 2 - 1 : 0;
-    graph.channel(seatChannel(seat), pan, 1, conductor.seatDrive(seat));
+    graph.channel(seatChannel(seat), pan, 1, conductor.seatDrive(seat), conductor.seatRoute(seat));
   }
   graph.setArc(frenzy ? 1 : 0.5);
   let notes = 0;

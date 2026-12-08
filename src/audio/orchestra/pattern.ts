@@ -1,8 +1,10 @@
 /**
  * The tiny notation every orchestral part is written in, and its compiler.
  *
- * A bar is a string of space-separated tokens, evenly dividing the bar:
- * 4 tokens are quarter notes, 8 are eighths, 16 are sixteenths. Parts never
+ * A bar is a string of space-separated tokens, evenly dividing the bar's steps:
+ * in a sixteen-step bar 4 tokens are quarter notes, 8 are eighths, 16 are
+ * sixteenths; in a twelve-step bar (3/4, 6/8, 12/8) 1, 2, 3, 4, 6 or 12 tokens
+ * are legal (see `metre.ts`). Parts never
  * name absolute pitches — they name a note's *role* in the harmony — so one
  * written part stays consonant across the whole chord progression, and no
  * combination of musicians can clash.
@@ -21,12 +23,15 @@
  * `?` ghost note. Join tones with `+` to sound them together: `a+c`.
  */
 
-export const STEPS_PER_BAR = 16;
+import { DEFAULT_STEPS_PER_BAR, DEFAULT_STEPS_PER_BEAT } from './metre';
+
+/** The default bar: sixteen steps. Scores in another metre pass their own `stepsPerBar`. */
+export const STEPS_PER_BAR = DEFAULT_STEPS_PER_BAR;
 
 export type ToneKind = 'stack' | 'window' | 'bass' | 'degree' | 'hit';
 
 export interface PatternEvent {
-  /** Sixteenth-note position within the bar, 0–15. */
+  /** Step position within the bar, 0 to stepsPerBar - 1 (a sixteenth in the default metre). */
   readonly step: number;
   readonly kind: ToneKind;
   /** Chord-tone index (stack/window), scale degree 1–7 (degree), or 0. */
@@ -35,7 +40,7 @@ export interface PatternEvent {
   readonly transpose: number;
   /** Relative loudness: 1 normal, accent louder, ghost softer. */
   readonly velocity: number;
-  /** Length in sixteenths, up to the next token that isn't a hold. */
+  /** Length in steps, up to the next token that isn't a hold. */
   readonly lengthSteps: number;
 }
 
@@ -58,13 +63,22 @@ function parseTone(letter: string): { kind: ToneKind; index: number } {
   return { kind: 'degree', index: Number(letter) };
 }
 
-/** Compiles one bar of notation into timed events. Throws on malformed input so a typo fails the test suite, not the mix. */
-export function compileBar(bar: string): readonly PatternEvent[] {
+/**
+ * Compiles one bar of notation into timed events. Throws on malformed input so
+ * a typo fails the test suite, not the mix. The token count must divide
+ * `stepsPerBar` evenly.
+ */
+export function compileBar(
+  bar: string,
+  stepsPerBar = DEFAULT_STEPS_PER_BAR,
+): readonly PatternEvent[] {
   const tokens = bar.trim().split(/\s+/);
-  if (STEPS_PER_BAR % tokens.length !== 0) {
-    throw new Error(`A bar needs 1, 2, 4, 8 or 16 tokens, got ${tokens.length}: "${bar}"`);
+  if (stepsPerBar % tokens.length !== 0) {
+    throw new Error(
+      `A bar of ${stepsPerBar} steps cannot be divided into ${tokens.length} tokens: "${bar}"`,
+    );
   }
-  const stepsPerToken = STEPS_PER_BAR / tokens.length;
+  const stepsPerToken = stepsPerBar / tokens.length;
   const events: PatternEvent[] = [];
 
   tokens.forEach((token, i) => {
@@ -95,19 +109,23 @@ export function compileBar(bar: string): readonly PatternEvent[] {
 }
 
 /** Compiles a whole part: one event list per written bar. */
-export function compileBars(bars: readonly string[]): readonly (readonly PatternEvent[])[] {
-  return bars.map(compileBar);
+export function compileBars(
+  bars: readonly string[],
+  stepsPerBar = DEFAULT_STEPS_PER_BAR,
+): readonly (readonly PatternEvent[])[] {
+  return bars.map((bar) => compileBar(bar, stepsPerBar));
 }
-
-const STEPS_PER_BEAT = 4;
 
 /**
  * The default "just waking up" version of a part: only the notes that fall on
  * a beat, each lengthened to fill the beat. A musician who has barely started
  * plays the outline of their line; the detail arrives as the spinner speeds up.
  */
-export function thinToBeats(events: readonly PatternEvent[]): readonly PatternEvent[] {
+export function thinToBeats(
+  events: readonly PatternEvent[],
+  stepsPerBeat = DEFAULT_STEPS_PER_BEAT,
+): readonly PatternEvent[] {
   return events
-    .filter((event) => event.step % STEPS_PER_BEAT === 0)
-    .map((event) => ({ ...event, lengthSteps: Math.max(event.lengthSteps, STEPS_PER_BEAT) }));
+    .filter((event) => event.step % stepsPerBeat === 0)
+    .map((event) => ({ ...event, lengthSteps: Math.max(event.lengthSteps, stepsPerBeat) }));
 }

@@ -48,3 +48,36 @@ describe('pattern notation', () => {
     expect(thinned.every((e) => e.lengthSteps >= 4)).toBe(true);
   });
 });
+
+describe('pattern notation in a twelve-step bar', () => {
+  it('accepts 1, 2, 3, 4, 6 and 12 tokens', () => {
+    const bars = ['r', 'r t', 'r t f', 'r t f o', 'r t f o r t', 'r t f o r t f o r t f o'];
+    for (const bar of bars) expect(() => compileBar(bar, 12)).not.toThrow();
+    expect(compileBar('r t f', 12).map((e) => e.step)).toEqual([0, 4, 8]);
+    expect(compileBar('r . . . . . t . . . . .', 12).map((e) => e.step)).toEqual([0, 6]);
+  });
+
+  it('rejects 5, 8, 9 and 16 tokens, which do not divide twelve', () => {
+    expect(() => compileBar('r t f o r', 12)).toThrow();
+    expect(() => compileBar('r t f o r t f o', 12)).toThrow();
+    expect(() => compileBar('r t f o r t f o r', 12)).toThrow();
+    expect(() => compileBar('r t f o r t f o r t f o r t f o', 12)).toThrow();
+  });
+
+  it('still rejects 3 tokens and unknown tokens in a sixteen-step bar, and malformed tokens in twelve', () => {
+    expect(() => compileBar('r t f')).toThrow();
+    expect(() => compileBar('r q f', 12)).toThrow();
+  });
+
+  it('holds length in steps of the bar it was written for', () => {
+    const [first] = compileBar('r - -', 12);
+    expect(first?.lengthSteps).toBe(12);
+  });
+
+  it('thins to the beat of the grid: every fourth step, or every sixth in 6/8', () => {
+    const bar = compileBar('r t f o r t f o r t f o', 12);
+    expect(thinToBeats(bar, 4).map((e) => e.step)).toEqual([0, 4, 8]);
+    expect(thinToBeats(bar, 6).map((e) => e.step)).toEqual([0, 6]);
+    expect(thinToBeats(bar, 6).every((e) => e.lengthSteps >= 6)).toBe(true);
+  });
+});
