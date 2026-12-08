@@ -15,8 +15,11 @@ import type { GunDef } from '../../entities/gun/gun.types';
 import { WORLD_DEFS } from '../../entities/world/world.data';
 import type { WorldDef } from '../../entities/world/world.types';
 import { adManager } from '../../systems/AdManager';
-import { actCompleted, showEnded } from '../../systems/funnel';
+import { actCompleted, placeRestored, showEnded } from '../../systems/funnel';
+import { recordShow } from '../../systems/Journey';
 import { saveManager } from '../../systems/SaveManager';
+import { drySpellActive } from '../../systems/testSave';
+import type { MapSceneData } from '../../types/sceneData';
 import { BigFinish } from '../game/BigFinish';
 import { stageFor } from '../game/BigMessageStage';
 import { showEndCard } from './ShowEndCard';
@@ -42,7 +45,7 @@ export interface ShowFlowDeps {
   /** The act sizes of this place's band. */
   readonly sizes: readonly number[];
   /** Leaves for another scene (the scene guards against leaving twice). */
-  readonly goTo: (key: string, worldId?: string) => void;
+  readonly goTo: (key: string, worldId?: string, data?: MapSceneData) => void;
 }
 
 export class ShowFlow {
@@ -157,23 +160,42 @@ export class ShowFlow {
     const { scene, kit, state, world } = this._d;
     if (state.phase === 'card') return;
     state.phase = 'card';
-    const save = saveManager.load();
-    saveManager.save({ ...save, vault: save.vault + kit.pay.coins });
+    const record = recordShow(
+      saveManager.load(),
+      world.id,
+      starsForActs(state.actsDone),
+      kit.pay.coins,
+    );
+    saveManager.save(record.save);
+    if (record.restored) placeRestored(world.id);
     const stars = starsForActs(state.actsDone);
+    const dry = drySpellActive();
     showEndCard({
       scene,
       stars,
       coins: kit.pay.coins,
-      onPlay: () =>
-        this._d.goTo(
-          'ShowScene',
-          nextPlaceId(
-            WORLD_DEFS.map((w) => w.id),
-            world.id,
-            stars,
-          ),
-        ),
-      onHome: () => this._d.goTo('HomeScene'),
+      onPlay: () => {
+        if (!dry) {
+          this._d.goTo(
+            'ShowScene',
+            nextPlaceId(
+              WORLD_DEFS.map((w) => w.id),
+              world.id,
+              stars,
+            ),
+          );
+        } else if (stars > 0) {
+          // The map shows what this show restored and opened, then sends the player on.
+          this._d.goTo('MapScene', undefined, {
+            fromShow: true,
+            ...(record.restored ? { restoredId: world.id } : {}),
+            ...(record.opened ? { openedId: record.opened } : {}),
+          });
+        } else {
+          this._d.goTo('ShowScene', world.id);
+        }
+      },
+      onHome: () => this._d.goTo(dry ? 'MapScene' : 'HomeScene'),
     });
   }
 }

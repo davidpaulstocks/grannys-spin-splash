@@ -52,6 +52,15 @@ export const SPRITE_KEYS = {
   /** public/sprites/ui/buttons/pause.webp — the touch-only pause control. */
   pauseButton: 'ui_pause',
   pauseButtonPath: 'sprites/ui/buttons/pause.webp',
+
+  /**
+   * public/sprites/map/: the painted world map in slices (tools/stitch-map.py). The tall map's
+   * slices (`map_<n>.webp`, top first) are for a phone held upright; the wide map's
+   * (`mapwide_<n>.webp`, left first) for a screen held sideways. Loaded by the map scene only.
+   */
+  mapSlice: (wide: boolean, index: number): string => `map_${wide ? 'wide' : 'tall'}_${index}`,
+  mapSlicePath: (wide: boolean, index: number): string =>
+    `sprites/map/${wide ? 'mapwide' : 'map'}_${index}.webp`,
 } as const;
 
 export const AUDIO_KEYS = {} as const;

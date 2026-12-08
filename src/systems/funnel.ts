@@ -74,3 +74,13 @@ export function showEnded(placeId: string, completed: boolean): void {
 export function actCompleted(placeId: string, act: number): void {
   poki.measure('act', `${placeId}-${act}`, 'complete');
 }
+
+/** A place on the map was restored for the first time: `place/<id>/restored`. */
+export function placeRestored(placeId: string): void {
+  poki.measure('place', placeId, 'restored');
+}
+
+/** The map was opened: `map/map/open`. */
+export function mapOpened(): void {
+  poki.measure('map', 'map', 'open');
+}

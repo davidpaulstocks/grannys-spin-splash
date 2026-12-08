@@ -19,11 +19,11 @@ import type { GrannyPose } from '../entities/granny/granny.types';
 import { INSTRUMENT_ART_READY } from '../entities/spinner/instrumentArt.data';
 import { queueVisitorArt } from '../entities/visitor/visitorArtLoader';
 import { queueGunArt, startupGunIds } from '../entities/gun/gunArtLoader';
-import { WORLD_DEFS } from '../entities/world/world.data';
+import { DEFAULT_WORLD_ID, WORLD_DEFS } from '../entities/world/world.data';
 import { preloadWorldBackground, preloadWorldThumb } from '../entities/world/worldBackgrounds';
 import * as poki from '../poki';
 import { saveManager } from '../systems/SaveManager';
-import { pageSearch } from '../systems/testSave';
+import { drySpellActive, mapLink, pageSearch } from '../systems/testSave';
 import type { GameSceneData, JamSceneData, ShowSceneData } from '../types/sceneData';
 import { COLOUR } from '../utils/colour';
 import { view } from '../utils/view';
@@ -144,6 +144,10 @@ export class BootScene extends Phaser.Scene {
       this.scene.start('ListenScene');
       return;
     }
+    if (mapLink(pageSearch())) {
+      this.scene.start('MapScene');
+      return;
+    }
     const show = showLink(pageSearch());
     if (show) {
       this.scene.start('ShowScene', {
@@ -168,6 +172,19 @@ export class BootScene extends Phaser.Scene {
         gunId: save.selectedGunId,
         ...review,
       } satisfies GameSceneData);
+      return;
+    }
+    if (drySpellActive()) {
+      // The Dry Spell: a first launch goes straight into the Garden's show, everyone else to the map.
+      if (save.hasPlayed) {
+        this.scene.start('MapScene');
+      } else {
+        this.scene.start('ShowScene', {
+          worldId: DEFAULT_WORLD_ID,
+          grannyId: save.selectedGrannyId,
+          gunId: save.selectedGunId,
+        } satisfies ShowSceneData);
+      }
       return;
     }
     if (save.hasPlayed) {

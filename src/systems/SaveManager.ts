@@ -17,6 +17,7 @@
 import { DEFAULT_GRANNY_ID, GRANNY_DEFS } from '../entities/granny/granny.data';
 import { DEFAULT_GUN_ID, GUN_DEFS } from '../entities/gun/gun.data';
 import { GIGS_PER_VENUE } from '../entities/world/gigs.data';
+import { MAP_PLACES } from '../entities/world/mapPlaces.data';
 import { DEFAULT_WORLD_ID, WORLD_DEFS } from '../entities/world/world.data';
 import { SAVE_VERSION, type SaveData } from '../types/save';
 
@@ -116,6 +117,10 @@ export class SaveManager {
           )
         : {},
       gigBest: {},
+      // The everything-open test save holds three stars on every place: the whole map is restored.
+      showStars: everything
+        ? Object.fromEntries(MAP_PLACES.map((p) => [p.id, TEST_STARS_PER_GIG]))
+        : {},
       mission: { index: 0, progress: 0 },
       triedGuns: [],
       daily: { lastDay: '', streak: 0 },

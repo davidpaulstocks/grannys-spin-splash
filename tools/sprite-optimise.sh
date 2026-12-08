@@ -145,6 +145,9 @@ with open(os.path.join("tools", "initial-art.json")) as f:  # the script runs fr
 
 def later_world_art(folder, name):
     part = os.path.basename(folder)
+    # The painted world map (tall and wide slices) is fetched when the map screen first opens.
+    if part == "map":
+        return True
     if part == "worlds" and name.endswith("_bg.webp"):
         return name[: -len("_bg.webp")] != initial_art["world"]
     if part == "visitors" and name.endswith(".webp"):

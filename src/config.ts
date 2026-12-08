@@ -73,6 +73,8 @@ export const RENDER_SCALE = ((): number => {
  */
 export const PORTRAIT_ENABLED = true;
 
+export { DRY_SPELL_ENABLED } from './dryFlag';
+
 /** The view this window should show (utils/view.ts): 1280x720 on 16:9, wider on a phone held sideways, taller on one held upright. */
 export function windowViewSize(): ViewSize {
   if (typeof window === 'undefined') return viewSizeFor(GAME_WIDTH, GAME_HEIGHT, false);
