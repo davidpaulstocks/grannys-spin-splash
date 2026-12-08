@@ -13,6 +13,7 @@ import { createGunShopping, type GunShopping } from './shop/GunShopping';
 import { GUNS_SPEC } from './shop/gunsSpec';
 import { buildShopTitle } from './shop/shopTitle';
 import { saveManager } from '../systems/SaveManager';
+import { drySpellActive } from '../systems/testSave';
 import { UnlockManager } from '../systems/UnlockManager';
 import { COLOUR_HEX } from '../utils/colour';
 import { textStyle } from '../utils/typography';
@@ -48,7 +49,7 @@ export class ShopScene extends Phaser.Scene {
       y: at.back.y,
       diameter: BACK_DIAMETER,
       icon: (g, size, colour) => drawBackIcon(g, size, colour),
-      onClick: () => this.scene.start('HomeScene'),
+      onClick: () => this.scene.start(drySpellActive() ? 'MapScene' : 'HomeScene'),
     });
     this.add
       .text(

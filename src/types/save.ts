@@ -50,6 +50,11 @@ export interface SaveData {
    * saves; the default-merge fills in `{}`, which reads as "never played".
    */
   gigBest: Record<string, readonly number[]>;
+  /**
+   * Best stars (0 to 3) on each place's show, by place id (the Dry Spell, docs/DRY_SPELL_PLAN.md).
+   * One star restores a place. Absent from older saves; the default-merge fills in `{}`.
+   */
+  showStars: Record<string, number>;
   /** The one mission on the go: its position in `MISSIONS` and progress toward it (systems/Missions.ts). */
   mission: { readonly index: number; readonly progress: number };
   /** Blasters already tried for a rewarded video: each may be tried once (ui/gunTrial.ts). Absent from older saves; read as none. */

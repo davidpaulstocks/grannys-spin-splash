@@ -81,3 +81,13 @@ export interface ShowSceneData {
   /** True when a real click led here (see GameSceneData.playerClicked). */
   readonly playerClicked?: boolean;
 }
+
+/** A finished show → MapScene: what the show just restored and opened, so the map can celebrate it. */
+export interface MapSceneData {
+  /** True when the player has just come from a show (the next one then follows by itself). */
+  readonly fromShow?: boolean;
+  /** The place whose first star this show won, if any. */
+  readonly restoredId?: string;
+  /** The place that opened because of it, if any. */
+  readonly openedId?: string;
+}

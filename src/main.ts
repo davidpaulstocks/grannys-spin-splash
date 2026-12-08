@@ -19,6 +19,7 @@ import {
 import type { BotSim } from './dev/botSim';
 import type { RenderBands } from './dev/renderBand';
 import type { EntranceDebug, RevealDebug } from './dev/revealDebug';
+import type { MapDebug } from './dev/mapDebug';
 import type { ShowDebug } from './dev/showDebug';
 import { setViewSize, view } from './utils/view';
 import * as poki from './poki';
@@ -31,6 +32,7 @@ import { HUDScene } from './scenes/HUDScene';
 import { JamScene } from './scenes/JamScene';
 import { ShowScene } from './scenes/ShowScene';
 import { ListenScene } from './scenes/ListenScene';
+import { MapScene } from './scenes/MapScene';
 import { PauseScene } from './scenes/PauseScene';
 import { ShopScene } from './scenes/ShopScene';
 import { TourScene } from './scenes/TourScene';
@@ -47,6 +49,8 @@ declare global {
     __revealGun?: RevealDebug;
     /** Dev-only: plays a granny's entrance without her joining (src/dev/revealDebug.ts). */
     __showGranny?: EntranceDebug;
+    /** Dev-only: inspects the map (src/dev/mapDebug.ts). */
+    __mapDebug?: MapDebug;
     /** Dev-only: drives and inspects the Show (src/dev/showDebug.ts). */
     __showDebug?: ShowDebug;
     /** Dev-only: renders each band offline and measures its loudness (src/dev/renderBand.ts). */
@@ -107,6 +111,7 @@ async function boot(): Promise<void> {
       GameScene,
       JamScene,
       ShowScene,
+      MapScene,
       ListenScene,
       HUDScene,
       ResultsScene,
@@ -131,7 +136,14 @@ async function boot(): Promise<void> {
   // The view's width follows the window's shape (a phone turned, a browser resized): the canvas is
   // resized, every camera re-centred, edge-pinned things re-place themselves (utils/view.ts), and
   // the menu screens, which lay themselves out once, are drawn again.
-  const RELAID_SCENES = ['HomeScene', 'TourScene', 'ShopScene', 'GranniesScene', 'ListenScene'];
+  const RELAID_SCENES = [
+    'HomeScene',
+    'TourScene',
+    'ShopScene',
+    'GranniesScene',
+    'ListenScene',
+    'MapScene',
+  ];
   /**
    * A gig cannot be re-laid while it runs: when the screen is turned it starts again from the
    * count-in. The results screen is built for one way up, so a turn shows the same result again.
@@ -222,6 +234,9 @@ async function boot(): Promise<void> {
     // is never in a production bundle.
     void import('./dev/botSim').then(({ installBotSim }) => {
       window.__bot = installBotSim(game);
+    });
+    void import('./dev/mapDebug').then(({ installMapDebug }) => {
+      window.__mapDebug = installMapDebug(game);
     });
     void import('./dev/showDebug').then(({ installShowDebug }) => {
       window.__showDebug = installShowDebug(game);

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""`npm run map`: joins the four painted map panels into one tall map and cuts it into slices.
+"""`npm run map`: joins the painted map panels into one tall map and one wide map and cuts each into slices.
 
 The panels are painted in the owner's Flow project (docs/DRY_SPELL_PLAN.md, section 4) and wait in
 `_art_inbox/map/` as `map-panel-1.jpg` (home and town, the bottom of the map) to `map-panel-4.jpg`
 (the sky, the top). Each fades to mist at the edges it shares with a neighbour, so they are joined
-with a cross-fade and a soft band of mist over each seam.
+with a cross-fade and a soft band of mist over each seam. Sideways screens get a second, wide map of
+the same journey running left to right (`mapwide-panel-1.jpg` to `mapwide-panel-4.jpg`, written as
+`mapwide_<n>.webp` and `mapwide.json`, slices being widths).
 
 A phone's graphics chip may refuse a texture taller than 4096 px (some, 2048), so the joined map is
 written as slices no taller than MAX_SLICE_HEIGHT, top slice first, to `public/sprites/map/`, with
@@ -23,8 +25,12 @@ INBOX = ROOT / "_art_inbox" / "map"
 OUT = ROOT / "public" / "sprites" / "map"
 
 PANELS_TOP_TO_BOTTOM = ["map-panel-4.jpg", "map-panel-3.jpg", "map-panel-2.jpg", "map-panel-1.jpg"]
+# The wide map for sideways screens: the same journey, left (home) to right (the sky).
+PANELS_LEFT_TO_RIGHT = ["mapwide-panel-1.jpg", "mapwide-panel-2.jpg", "mapwide-panel-3.jpg", "mapwide-panel-4.jpg"]
 # Width the map is shipped at: an upright phone's 720 logical px at the 1.5x handheld render cap.
 SHIP_WIDTH = 1080
+# Height the wide map is shipped at: a sideways screen's 720 logical px at the same 1.5x.
+SHIP_HEIGHT_WIDE = 1080
 # How far neighbouring panels overlap, as a share of a panel's height.
 OVERLAP_SHARE = 0.07
 # The band of mist laid over each seam: its height as a share of a panel's height and its strength.
@@ -72,48 +78,76 @@ def join(panels: list[Image.Image]) -> Image.Image:
     return whole
 
 
-def main() -> int:
-    missing = [name for name in PANELS_TOP_TO_BOTTOM if not (INBOX / name).exists()]
+def build(names: list[str], prefix: str, wide: bool) -> bool:
+    """Joins one set of panels and writes its slices, its json and its ruled previews. False if a panel is missing."""
+    missing = [name for name in names if not (INBOX / name).exists()]
     if missing:
-        print(f"Missing in {INBOX}: {', '.join(missing)}")
-        return 1
-    panels = [Image.open(INBOX / name).convert("RGB") for name in PANELS_TOP_TO_BOTTOM]
+        print(f"Skipping {prefix}: missing in {INBOX}: {', '.join(missing)}")
+        return False
+    panels = [Image.open(INBOX / name).convert("RGB") for name in names]
+    # The wide map is joined left to right: turn it on its side, join it like the tall one, turn it back.
+    if wide:
+        panels = [panel.transpose(Image.TRANSPOSE) for panel in panels]
     whole = join(panels)
-    scale = SHIP_WIDTH / whole.width
-    whole = whole.resize((SHIP_WIDTH, round(whole.height * scale)), Image.LANCZOS)
+    if wide:
+        whole = whole.transpose(Image.TRANSPOSE)
+        scale = SHIP_HEIGHT_WIDE / whole.height
+        whole = whole.resize((round(whole.width * scale), SHIP_HEIGHT_WIDE), Image.LANCZOS)
+    else:
+        scale = SHIP_WIDTH / whole.width
+        whole = whole.resize((SHIP_WIDTH, round(whole.height * scale)), Image.LANCZOS)
 
-    count = -(-whole.height // MAX_SLICE_HEIGHT)
-    slice_height = -(-whole.height // count)
+    long_side = whole.width if wide else whole.height
+    count = -(-long_side // MAX_SLICE_HEIGHT)
+    step = -(-long_side // count)
     OUT.mkdir(parents=True, exist_ok=True)
-    heights = []
+    lengths = []
+    lines = int(1 / GRID_STEP)
     for index in range(count):
-        top = index * slice_height
-        piece = whole.crop((0, top, SHIP_WIDTH, min(top + slice_height, whole.height)))
-        piece.save(OUT / f"map_{index}.webp", "WEBP", quality=WEBP_QUALITY, method=6)
-        heights.append(piece.height)
+        start = index * step
+        end = min(start + step, long_side)
+        box = (start, 0, end, whole.height) if wide else (0, start, whole.width, end)
+        piece = whole.crop(box)
+        piece.save(OUT / f"{prefix}_{index}.webp", "WEBP", quality=WEBP_QUALITY, method=6)
+        lengths.append(end - start)
 
+        # The preview: rules at tenths across the short side, and along the long side at shares of the WHOLE map.
         preview = piece.copy()
         draw = ImageDraw.Draw(preview)
-        lines = int(1 / GRID_STEP)
         for line in range(1, lines):
-            x = round(piece.width * line * GRID_STEP)
-            draw.line([(x, 0), (x, piece.height)], fill=(255, 0, 80), width=2)
-        # Horizontal rules are at tenths of the WHOLE map's height, labelled with that share.
+            if wide:
+                y = round(piece.height * line * GRID_STEP)
+                draw.line([(0, y), (piece.width, y)], fill=(255, 0, 80), width=2)
+            else:
+                x = round(piece.width * line * GRID_STEP)
+                draw.line([(x, 0), (x, piece.height)], fill=(255, 0, 80), width=2)
         for line in range(1, lines * count):
             share = line * GRID_STEP / count
-            y = round(whole.height * share) - top
-            if 0 <= y < piece.height:
-                draw.line([(0, y), (piece.width, y)], fill=(255, 0, 80), width=2)
-                draw.rectangle([(0, y - 22), (86, y)], fill=(255, 255, 255))
-                draw.text((4, y - 20), f"{share:.3f}", fill=(0, 0, 0))
-        preview.save(INBOX / f"preview-{index}.jpg", quality=80)
+            at = round(long_side * share) - start
+            if not 0 <= at < (end - start):
+                continue
+            if wide:
+                draw.line([(at, 0), (at, piece.height)], fill=(255, 0, 80), width=2)
+                draw.rectangle([(at, 0), (at + 86, 22)], fill=(255, 255, 255))
+                draw.text((at + 4, 2), f"{share:.3f}", fill=(0, 0, 0))
+            else:
+                draw.line([(0, at), (piece.width, at)], fill=(255, 0, 80), width=2)
+                draw.rectangle([(0, at - 22), (86, at)], fill=(255, 255, 255))
+                draw.text((4, at - 20), f"{share:.3f}", fill=(0, 0, 0))
+        preview.save(INBOX / f"preview-{prefix}-{index}.jpg", quality=80)
 
-    (OUT / "map.json").write_text(
-        json.dumps({"width": SHIP_WIDTH, "height": whole.height, "slices": heights}, indent=2) + "\n"
+    (OUT / f"{prefix}.json").write_text(
+        json.dumps({"width": whole.width, "height": whole.height, "slices": lengths}, indent=2) + "\n"
     )
-    sizes = ", ".join(f"{(OUT / f'map_{i}.webp').stat().st_size // 1024} KB" for i in range(count))
-    print(f"Map {SHIP_WIDTH} x {whole.height}, {count} slices ({sizes})")
-    return 0
+    sizes = ", ".join(f"{(OUT / f'{prefix}_{i}.webp').stat().st_size // 1024} KB" for i in range(count))
+    print(f"{prefix}: {whole.width} x {whole.height}, {count} slices ({sizes})")
+    return True
+
+
+def main() -> int:
+    tall = build(PANELS_TOP_TO_BOTTOM, "map", wide=False)
+    wide = build(PANELS_LEFT_TO_RIGHT, "mapwide", wide=True)
+    return 0 if tall and wide else 1
 
 
 if __name__ == "__main__":

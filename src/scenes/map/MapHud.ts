@@ -1,0 +1,196 @@
+/**
+ * What is laid over the map: the coin pill and the restored-count pill, the GRANNY and BLASTER
+ * cards (the same cards Home has, opening the same pickers), the selected place's name and three
+ * stars, the giant play button, and the soft fade that lets them read against the painting.
+ * Places are in `mapLayout.ts`; this builds the pieces and says what is shown.
+ */
+
+import type Phaser from 'phaser';
+
+import { GRANNY_LADDER_DEFS } from '../../entities/granny/granny.data';
+import { GUN_DEFS } from '../../entities/gun/gun.data';
+import { hasGrannyNews } from '../../systems/GrannyJoining';
+import { nextReward, shopHasNews } from '../../systems/Rewards';
+import type { SaveData } from '../../types/save';
+import { createButton } from '../../ui/Button';
+import { createChoiceCard } from '../../ui/ChoiceCard';
+import { addGrannyHead, addGunPicture } from '../../ui/choiceCardPictures';
+import { fitWidth } from '../../ui/RewardParts';
+import { createStatPill, type StatPill } from '../../ui/StatPill';
+import { BAKED_SCALE } from '../../utils/bake';
+import { COLOUR_HEX } from '../../utils/colour';
+import { textStyle } from '../../utils/typography';
+import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
+import { WORLD_DEFS } from '../../entities/world/world.data';
+import { ensurePlateTexture, ensureStarsTexture, FADE_KEY, PLATE_KEY } from './placeArt';
+import type { MapLayout } from './mapLayout';
+
+/** The name of each place: its world's name. */
+const PLACE_NAMES: ReadonlyMap<string, string> = new Map(WORLD_DEFS.map((w) => [w.id, w.name]));
+
+/** Above the map and everything on it. */
+const DEPTH = 20;
+/** The restored pill is a little wider, for "17 / 25". */
+const RESTORED_PILL_WIDTH = 170;
+const STARS_SCALE = 1.3;
+const DIM_ALPHA = 0.12;
+const DIM_IN_MS = 120;
+const DIM_OUT_MS = 260;
+const DIM_OUT_DELAY_MS = 350;
+/** The plate under the name is this much wider and taller than the name and stars it holds. */
+const PLATE_PAD = 24;
+const PLATE_HEIGHT_PAD = 56;
+
+export interface MapHudConfig {
+  readonly layout: MapLayout;
+  readonly save: SaveData;
+  readonly restored: number;
+  readonly onGranny: () => void;
+  readonly onBlaster: () => void;
+  readonly onPlay: () => void;
+}
+
+export class MapHud {
+  private readonly _restored: StatPill;
+  private readonly _name: Phaser.GameObjects.Text;
+  private readonly _stars: Phaser.GameObjects.Image;
+  private readonly _maxNameWidth: number;
+  private readonly _parts: Phaser.GameObjects.GameObject[] = [];
+  /** The controls along the bottom, which fade away while the map is dragged so the places under them show. */
+  private readonly _band: (Phaser.GameObjects.GameObject & { alpha: number })[] = [];
+
+  constructor(
+    private readonly _scene: Phaser.Scene,
+    config: MapHudConfig,
+  ) {
+    const { layout: at, save } = config;
+    const fade = _scene.add
+      .image(at.fade.x, at.fade.y, FADE_KEY)
+      .setOrigin(0, 0)
+      .setDisplaySize(at.fade.width, at.fade.height)
+      .setDepth(DEPTH);
+    // The name and the stars stand on a plate so they read over any painting.
+    const plateWidth = at.name.maxWidth + PLATE_PAD;
+    const plateHeight = at.stars.y - at.name.y + PLATE_HEIGHT_PAD;
+    ensurePlateTexture(_scene, plateWidth, plateHeight);
+    const plate = _scene.add
+      .image(at.name.x, (at.name.y + at.stars.y) / 2, PLATE_KEY)
+      .setScale(BAKED_SCALE)
+      .setDepth(DEPTH);
+    const coins = createStatPill(_scene, at.coins.x, at.coins.y, 'coins', save.vault);
+    this._restored = createStatPill(
+      _scene,
+      at.restored.x,
+      at.restored.y,
+      'stars',
+      this._count(config.restored),
+      RESTORED_PILL_WIDTH,
+    );
+    this._name = _scene.add
+      .text(at.name.x, at.name.y, '', textStyle('displayM', COLOUR_HEX.ink, COLOUR_HEX.cloud))
+      .setOrigin(0.5)
+      .setDepth(DEPTH);
+    this._stars = _scene.add
+      .image(at.stars.x, at.stars.y, ensureStarsTexture(_scene, 0))
+      .setScale(STARS_SCALE)
+      .setDepth(DEPTH);
+    this._parts.push(
+      fade,
+      plate,
+      coins.container,
+      this._restored.container,
+      this._name,
+      this._stars,
+    );
+    const cards = this._cards(config);
+    this._parts.push(...cards);
+    const play = createButton(_scene, {
+      x: at.play.x,
+      y: at.play.y,
+      label: '',
+      icon: 'play',
+      variant: 'primary',
+      size: 'xl',
+      minWidth: at.play.minWidth,
+      onClick: config.onPlay,
+    });
+    this._parts.push(play);
+    this._band.push(plate, this._name, this._stars, play, ...cards);
+    play.setDepth(DEPTH);
+    coins.container.setDepth(DEPTH);
+    this._restored.container.setDepth(DEPTH);
+    this._maxNameWidth = at.name.maxWidth;
+  }
+
+  /** Names the selected place and shows the stars it holds. */
+  showPlace(id: string, stars: number): void {
+    this._name.setScale(1).setText(PLACE_NAMES.get(id) ?? '');
+    fitWidth(this._name, this._maxNameWidth);
+    this._stars.setTexture(ensureStarsTexture(this._scene, stars));
+  }
+
+  /** Fades the bottom band out while the map is being dragged, and back in a moment after. */
+  setDimmed(dimmed: boolean): void {
+    this._scene.tweens.killTweensOf(this._band);
+    this._scene.tweens.add({
+      targets: this._band,
+      alpha: dimmed ? DIM_ALPHA : 1,
+      duration: dimmed ? DIM_IN_MS : DIM_OUT_MS,
+      delay: dimmed ? 0 : DIM_OUT_DELAY_MS,
+    });
+  }
+
+  /** The restored count in the top pill. */
+  setRestored(count: number): void {
+    this._restored.setValue(this._count(count));
+  }
+
+  /** Taken down with the scene: the parts are the scene's own, so this only lets go of them. */
+  destroy(): void {
+    for (const part of this._parts) part.destroy();
+    this._parts.length = 0;
+  }
+
+  private _count(restored: number): string {
+    return `${restored} / ${MAP_PLACES.length}`;
+  }
+
+  /** The two cards, each in a holder that carries the layout's scale (a card's own press resets its own scale). */
+  private _cards(config: MapHudConfig): Phaser.GameObjects.Container[] {
+    const { layout: at, save } = config;
+    const [grannySpot, blasterSpot] = at.cards;
+    const grannyHolder = this._scene.add
+      .container(grannySpot.x, grannySpot.y)
+      .setScale(at.cardScale)
+      .setDepth(DEPTH);
+    const grannyCard = createChoiceCard(this._scene, {
+      x: 0,
+      y: 0,
+      title: '',
+      name: GRANNY_LADDER_DEFS.find((g) => g.id === save.selectedGrannyId)?.name ?? '',
+      badge: hasGrannyNews(save) ? 'new' : undefined,
+      onClick: config.onGranny,
+    });
+    addGrannyHead(this._scene, grannyCard.slot, save.selectedGrannyId);
+    grannyHolder.add(grannyCard.container);
+
+    const next = nextReward(save);
+    const blasterHolder = this._scene.add
+      .container(blasterSpot.x, blasterSpot.y)
+      .setScale(at.cardScale)
+      .setDepth(DEPTH);
+    const blasterCard = createChoiceCard(this._scene, {
+      x: 0,
+      y: 0,
+      title: '',
+      name: GUN_DEFS.find((g) => g.id === save.selectedGunId)?.name ?? '',
+      second: { label: `${save.unlockedGuns.length} / ${GUN_DEFS.length}` },
+      badge: next?.canAfford === true ? 'new' : shopHasNews(save) ? 'dot' : undefined,
+      progress: next ? { share: next.progress, icon: 'coin' } : undefined,
+      onClick: config.onBlaster,
+    });
+    addGunPicture(this._scene, blasterCard.slot, save.selectedGunId);
+    blasterHolder.add(blasterCard.container);
+    return [grannyHolder, blasterHolder];
+  }
+}

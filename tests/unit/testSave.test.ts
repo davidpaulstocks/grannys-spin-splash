@@ -6,7 +6,7 @@ import { WORLD_DEFS } from '../../src/entities/world/world.data';
 import { isGrannyJoined } from '../../src/systems/GrannyJoining';
 import { isGigOpen, isJamUnlocked, isVenueOpen } from '../../src/systems/Progress';
 import { SaveManager } from '../../src/systems/SaveManager';
-import { testSaveLink } from '../../src/systems/testSave';
+import { drySpellOn, testSaveLink } from '../../src/systems/testSave';
 
 describe('the all-guns test link', () => {
   beforeEach(() => {
@@ -63,5 +63,19 @@ describe('the all-guns test link', () => {
     expect(new SaveManager('guns').load().vault).toBe(0);
     expect(new SaveManager().load().vault).toBe(0);
     expect(new SaveManager('everything').load().vault).toBe(77);
+  });
+});
+
+describe('the Dry Spell flag', () => {
+  it('is on when the constant is, or for ?dry=1 where test links work', () => {
+    expect(drySpellOn('', true, false)).toBe(true);
+    expect(drySpellOn('?dry=1', false, true)).toBe(true);
+    expect(drySpellOn('?show=garden&dry=1', false, true)).toBe(true);
+  });
+
+  it('is off otherwise, and ignores ?dry=1 where test links are switched off', () => {
+    expect(drySpellOn('', false, true)).toBe(false);
+    expect(drySpellOn('?dry=0', false, true)).toBe(false);
+    expect(drySpellOn('?dry=1', false, false)).toBe(false);
   });
 });

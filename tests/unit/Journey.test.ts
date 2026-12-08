@@ -1,0 +1,111 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+
+import { MAP_PLACES } from '../../src/entities/world/mapPlaces.data';
+import {
+  isFirstShowEver,
+  isPlaceOpen,
+  journeyStars,
+  nextPlace,
+  placeAfter,
+  placeStars,
+  recordShow,
+  restoredCount,
+} from '../../src/systems/Journey';
+import { SaveManager } from '../../src/systems/SaveManager';
+import type { SaveData } from '../../src/types/save';
+
+const first = MAP_PLACES[0]?.id ?? '';
+const second = MAP_PLACES[1]?.id ?? '';
+const third = MAP_PLACES[2]?.id ?? '';
+
+function fresh(): SaveData {
+  return new SaveManager().load();
+}
+
+function withStars(stars: Record<string, number>): SaveData {
+  return { ...fresh(), showStars: stars };
+}
+
+describe('the journey', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('starts with the first place open and nothing restored', () => {
+    const save = fresh();
+    expect(save.showStars).toEqual({});
+    expect(isPlaceOpen(save, first)).toBe(true);
+    expect(isPlaceOpen(save, second)).toBe(false);
+    expect(restoredCount(save)).toBe(0);
+    expect(journeyStars(save)).toBe(0);
+    expect(nextPlace(save)).toBe(first);
+  });
+
+  it('opens a place when the one before it has a star', () => {
+    const save = withStars({ [first]: 1 });
+    expect(isPlaceOpen(save, second)).toBe(true);
+    expect(isPlaceOpen(save, third)).toBe(false);
+    expect(isPlaceOpen(save, 'nowhere')).toBe(false);
+    expect(nextPlace(save)).toBe(second);
+  });
+
+  it('points at the open place with the fewest stars when every open one has some', () => {
+    const save = withStars({ [first]: 3, [second]: 1 });
+    expect(nextPlace(save)).toBe(third);
+    const all = withStars(Object.fromEntries(MAP_PLACES.map((p, i) => [p.id, i === 4 ? 1 : 3])));
+    expect(nextPlace(all)).toBe(MAP_PLACES[4]?.id);
+  });
+
+  it('is done when every place has three stars', () => {
+    const save = withStars(Object.fromEntries(MAP_PLACES.map((p) => [p.id, 3])));
+    expect(nextPlace(save)).toBeNull();
+    expect(restoredCount(save)).toBe(MAP_PLACES.length);
+    expect(journeyStars(save)).toBe(MAP_PLACES.length * 3);
+  });
+
+  it('records a first restoring show and says what it opened', () => {
+    const result = recordShow(fresh(), first, 2, 500);
+    expect(result.restored).toBe(true);
+    expect(result.newStars).toBe(2);
+    expect(result.opened).toBe(second);
+    expect(result.save.vault).toBe(500);
+    expect(placeStars(result.save, first)).toBe(2);
+  });
+
+  it('keeps the best, restores only once and opens nothing the second time', () => {
+    const once = recordShow(fresh(), first, 2, 100).save;
+    const again = recordShow(once, first, 1, 50);
+    expect(again.restored).toBe(false);
+    expect(again.newStars).toBe(0);
+    expect(again.opened).toBeNull();
+    expect(placeStars(again.save, first)).toBe(2);
+    expect(again.save.vault).toBe(150);
+    const better = recordShow(again.save, first, 3, 0);
+    expect(better.newStars).toBe(1);
+    expect(better.restored).toBe(false);
+  });
+
+  it('a dried-out show restores nothing but still banks its coins', () => {
+    const result = recordShow(fresh(), first, 0, 40);
+    expect(result.restored).toBe(false);
+    expect(result.opened).toBeNull();
+    expect(result.save.vault).toBe(40);
+    expect(placeStars(result.save, first)).toBe(0);
+  });
+
+  it('the last place opens nothing', () => {
+    const last = MAP_PLACES[MAP_PLACES.length - 1]?.id ?? '';
+    expect(placeAfter(last)).toBeNull();
+    expect(recordShow(fresh(), last, 1, 0).opened).toBeNull();
+  });
+
+  it('knows the first show ever', () => {
+    expect(isFirstShowEver(fresh())).toBe(true);
+    expect(isFirstShowEver(recordShow(fresh(), first, 1, 0).save)).toBe(false);
+    const played = { ...fresh(), gigBest: { garden: [120] } };
+    expect(isFirstShowEver(played)).toBe(false);
+  });
+
+  it('the everything-open test save holds three stars on every place', () => {
+    const save = new SaveManager('everything').load();
+    expect(restoredCount(save)).toBe(MAP_PLACES.length);
+  });
+});

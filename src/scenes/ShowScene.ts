@@ -30,7 +30,8 @@ import type { WorldDef } from '../entities/world/world.types';
 import { drawWorldBackground, preloadWorldBackground } from '../entities/world/worldBackgrounds';
 import { showStarted } from '../systems/funnel';
 import { saveManager } from '../systems/SaveManager';
-import type { ShowSceneData } from '../types/sceneData';
+import { isFirstShowEver } from '../systems/Journey';
+import type { MapSceneData, ShowSceneData } from '../types/sceneData';
 import { CountIn } from './game/CountIn';
 import { LEVEL_UP_ACCENT } from './game/levelUpAccent';
 import { bindPauseHandlers } from './game/pauseHandlers';
@@ -97,7 +98,7 @@ export class ShowScene extends Phaser.Scene {
 
   create(): void {
     const state = newShowState();
-    state.firstShow = showMemory.firstShow;
+    state.firstShow = isFirstShowEver(saveManager.load());
     this._state = state;
     const sizes = actSizes(fullBand(this._world));
     drawWorldBackground(this, this._world.id);
@@ -120,7 +121,7 @@ export class ShowScene extends Phaser.Scene {
       kit,
       state,
       sizes,
-      goTo: (key, worldId) => this._goTo(key, worldId),
+      goTo: (key, worldId, data) => this._goTo(key, worldId, data),
     });
 
     kit.input.on('first-input', () => this._countIn.tap());
@@ -231,7 +232,7 @@ export class ShowScene extends Phaser.Scene {
   }
 
   /** Leaves for another scene, once. Play goes to the next place (or the same one) with the saved Granny and blaster. */
-  private _goTo(key: string, worldId?: string): void {
+  private _goTo(key: string, worldId?: string, mapData?: MapSceneData): void {
     if (this._state.leaving) return;
     this._state.leaving = true;
     const save = saveManager.load();
@@ -241,7 +242,7 @@ export class ShowScene extends Phaser.Scene {
       gunId: save.selectedGunId,
       playerClicked: true,
     };
-    this.scene.start(key, key === 'ShowScene' ? data : undefined);
+    this.scene.start(key, key === 'ShowScene' ? data : mapData);
   }
 
   /** ESC or the pause button: a real scene pause. */

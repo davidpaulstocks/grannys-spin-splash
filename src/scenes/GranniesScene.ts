@@ -17,6 +17,7 @@ import {
   needsEntrance,
 } from '../systems/GrannyJoining';
 import { saveManager } from '../systems/SaveManager';
+import { drySpellActive } from '../systems/testSave';
 import { UnlockManager } from '../systems/UnlockManager';
 import type { GranniesSceneData, HomeSceneData } from '../types/sceneData';
 import type { SaveData } from '../types/save';
@@ -148,6 +149,10 @@ export class GranniesScene extends Phaser.Scene {
   private _leave(): void {
     if (this._isLeaving) return;
     this._isLeaving = true;
+    if (drySpellActive()) {
+      this.scene.start('MapScene');
+      return;
+    }
     const data: HomeSceneData = this._venueId === undefined ? {} : { venueId: this._venueId };
     this.scene.start('HomeScene', data);
   }

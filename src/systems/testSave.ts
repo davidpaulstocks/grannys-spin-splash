@@ -9,6 +9,8 @@
  * before submission (BACKLOG.md).
  */
 
+import { DRY_SPELL_ENABLED } from '../dryFlag';
+
 /** Which test save a link asks for: every gun owned, or everything open. */
 export type TestSaveKind = 'guns' | 'everything';
 
@@ -35,4 +37,31 @@ export const TEST_LINKS_ENABLED: boolean =
 export function pageSearch(): string {
   if (!TEST_LINKS_ENABLED || typeof window === 'undefined') return '';
   return window.location.search;
+}
+
+/** The address that turns the Dry Spell on in a build with test links, and the one that opens the map directly. */
+const DRY_PARAM = 'dry';
+const MAP_PARAM = 'map';
+const ON = '1';
+
+/**
+ * Whether the new game (the show and the map) is on: when the constant is true, or when the address
+ * says `?dry=1` and test links are enabled. Pure over its inputs so it is unit-tested.
+ */
+export function drySpellOn(
+  search: string,
+  enabled: boolean = DRY_SPELL_ENABLED,
+  links: boolean = TEST_LINKS_ENABLED,
+): boolean {
+  return enabled || (links && new URLSearchParams(search).get(DRY_PARAM) === ON);
+}
+
+/** True when the page is running the Dry Spell (the constant, or `?dry=1` where test links work). */
+export function drySpellActive(): boolean {
+  return drySpellOn(pageSearch());
+}
+
+/** `?map=1` (test links only) opens the map directly, whatever the flag says. */
+export function mapLink(search: string): boolean {
+  return TEST_LINKS_ENABLED && new URLSearchParams(search).get(MAP_PARAM) === ON;
 }
