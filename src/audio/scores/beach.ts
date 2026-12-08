@@ -61,7 +61,7 @@ export const BEACH_SCORE: Score = {
   mode: 'major',
   chords: ['Bb', 'Eb', 'Bb', 'F', 'Gm', 'Eb', 'F', 'Bb'],
   swing: 0,
-  trim: 1.3,
+  trim: 1.15,
   fx: { delay: DUB, fullness: WARM },
 
   bed: [

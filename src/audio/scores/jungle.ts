@@ -64,7 +64,7 @@ export const JUNGLE_SCORE: Score = {
   chords: ['A', 'D', 'A', 'E', 'F#m', 'Bm', 'E', 'A'],
   swing: 0,
   // Measured 2026-12-08: the full band peaked at 1.04, so the whole score sits a little lower.
-  trim: 0.94,
+  trim: 0.88,
   fx: { fullness: OPENING },
 
   bed: [
