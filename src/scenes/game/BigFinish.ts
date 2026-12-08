@@ -24,7 +24,6 @@ import { DURATION, EASE } from '../../utils/tween';
 import { textStyle } from '../../utils/typography';
 import { finishVerdict, planBows, type Bow, type FinishPlan } from './bigFinishRules';
 import { stageFor, STAGE_X, visualOf } from './BigMessageStage';
-import type { RewardLoop } from './RewardLoop';
 import { showStageBanner } from './stageMessages';
 import { STAGE_PRIORITY } from './stageRules';
 import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH } from '../../utils/view';
@@ -65,11 +64,19 @@ const SHADE_ALPHA = 0.4;
 /** Half the height of the verdict word, for the box it fills. */
 const VERDICT_WORD_HALF_HEIGHT = 48;
 
+/** The part of a scene's reward the finish uses: the groove level, the stars to show, and where bow coins go. */
+export interface BigFinishReward {
+  readonly groove: { readonly level: number };
+  readonly stars: number;
+  addCoins(amount: number): void;
+  payBurst(from: readonly { readonly x: number; readonly y: number }[], amount: number): void;
+}
+
 /** What the finish needs from the scene. */
 export interface BigFinishDeps {
   readonly scene: Phaser.Scene;
   readonly spinners: () => readonly Spinner[];
-  readonly reward: RewardLoop;
+  readonly reward: BigFinishReward;
   /** The gun's coin boost, a factor in every bow. */
   readonly coinBoost: number;
   /** The granny's Big Finish talent: a multiplier on every bow bonus (1 = none). */

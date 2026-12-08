@@ -72,3 +72,12 @@ export interface JamSceneData {
 export interface GranniesSceneData {
   readonly venueId?: string;
 }
+
+/** The `?show=` link and the end card's play button → ShowScene: which place, with which Granny and blaster. */
+export interface ShowSceneData {
+  readonly worldId: string;
+  readonly grannyId: string;
+  readonly gunId: string;
+  /** True when a real click led here (see GameSceneData.playerClicked). */
+  readonly playerClicked?: boolean;
+}

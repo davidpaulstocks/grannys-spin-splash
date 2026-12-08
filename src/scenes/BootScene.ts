@@ -24,7 +24,7 @@ import { preloadWorldBackground, preloadWorldThumb } from '../entities/world/wor
 import * as poki from '../poki';
 import { saveManager } from '../systems/SaveManager';
 import { pageSearch } from '../systems/testSave';
-import type { GameSceneData, JamSceneData } from '../types/sceneData';
+import type { GameSceneData, JamSceneData, ShowSceneData } from '../types/sceneData';
 import { COLOUR } from '../utils/colour';
 import { view } from '../utils/view';
 
@@ -60,6 +60,16 @@ export function jamLink(search: string): { worldId: string } | null {
 }
 
 /**
+ * A show link: `?show=garden` opens that place's Show (docs/DRY_SPELL_PLAN.md) directly, open or
+ * not. A test link like the ones above, to be removed with them; it combines with `?guns=all` and
+ * `?unlock=all`.
+ */
+export function showLink(search: string): { worldId: string } | null {
+  const venue = WORLD_DEFS.find((w) => w.id === new URLSearchParams(search).get('show'));
+  return venue ? { worldId: venue.id } : null;
+}
+
+/**
  * The listening link: `?listen` opens the page where each world's band can
  * be heard on its own (ListenScene). A test link like the two above, to be
  * removed with them before submission.
@@ -72,7 +82,10 @@ export function listenLink(search: string): boolean {
 function firstWorldId(): string {
   const search = pageSearch();
   return (
-    jamLink(search)?.worldId ?? reviewLink(search)?.worldId ?? saveManager.load().selectedWorldId
+    showLink(search)?.worldId ??
+    jamLink(search)?.worldId ??
+    reviewLink(search)?.worldId ??
+    saveManager.load().selectedWorldId
   );
 }
 
@@ -129,6 +142,15 @@ export class BootScene extends Phaser.Scene {
     const save = saveManager.load();
     if (listenLink(pageSearch())) {
       this.scene.start('ListenScene');
+      return;
+    }
+    const show = showLink(pageSearch());
+    if (show) {
+      this.scene.start('ShowScene', {
+        ...show,
+        grannyId: save.selectedGrannyId,
+        gunId: save.selectedGunId,
+      } satisfies ShowSceneData);
       return;
     }
     const jam = jamLink(pageSearch());

@@ -28,14 +28,30 @@ export function bakeGraphics(
   halfSize: number,
   draw: (g: Phaser.GameObjects.Graphics) => void,
 ): void {
+  bakeGraphicsRect(scene, key, halfSize, halfSize, draw);
+}
+
+/**
+ * As `bakeGraphics` for a shape wider than it is tall (a bar, a plate): the texture reaches
+ * `halfWidth` and `halfHeight` logical px each way from the centre, so a long thin shape does not
+ * cost a square of its length.
+ */
+export function bakeGraphicsRect(
+  scene: Phaser.Scene,
+  key: string,
+  halfWidth: number,
+  halfHeight: number,
+  draw: (g: Phaser.GameObjects.Graphics) => void,
+): void {
   if (scene.textures.exists(key)) return;
-  const size = Math.ceil(halfSize * 2 * RENDER_SCALE);
+  const width = Math.ceil(halfWidth * 2 * RENDER_SCALE);
+  const height = Math.ceil(halfHeight * 2 * RENDER_SCALE);
   const g = scene.make.graphics({ x: 0, y: 0 }, false);
   // The texture's corner is the drawing's (0, 0): move the centre to the middle and draw at the canvas's density.
-  g.translateCanvas(size / 2, size / 2);
+  g.translateCanvas(width / 2, height / 2);
   g.scaleCanvas(RENDER_SCALE, RENDER_SCALE);
   draw(g);
-  g.generateTexture(key, size, size);
+  g.generateTexture(key, width, height);
   g.destroy();
 }
 

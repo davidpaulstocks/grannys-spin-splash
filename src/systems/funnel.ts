@@ -59,3 +59,18 @@ export function blasterTaste(caught: boolean): void {
 export function fullBandWon(worldId: string, gig: number): void {
   poki.measure('band', gigBucket(worldId, gig), 'full');
 }
+
+/** A show began (GO): `show/<place>/start`. */
+export function showStarted(placeId: string): void {
+  poki.measure('show', placeId, 'start');
+}
+
+/** A show ended: all three acts played (`complete`) or the place dried out first (`fail`). */
+export function showEnded(placeId: string, completed: boolean): void {
+  poki.measure('show', placeId, completed ? 'complete' : 'fail');
+}
+
+/** Act `act` (1 to 3) of a show was completed: `act/<place>-<n>/complete`. */
+export function actCompleted(placeId: string, act: number): void {
+  poki.measure('act', `${placeId}-${act}`, 'complete');
+}

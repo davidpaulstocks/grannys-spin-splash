@@ -79,15 +79,18 @@ export class CoinFountain {
     return this._pool.filter((c) => c.busy).length;
   }
 
-  /** Throws a coin from each of `payers`, or from as many as the pool has room for, rotating who goes. */
-  throwCoins(payers: readonly Payer[]): void {
+  /**
+   * Throws a coin from each of `payers`, or from as many as the pool has room for, rotating who goes.
+   * They fly to `to` (the gig's score counter unless a scene with its own coin bank says where).
+   */
+  throwCoins(payers: readonly Payer[], to?: { readonly x: number; readonly y: number }): void {
     if (payers.length === 0) return;
     const free = this._pool.filter((c) => !c.busy);
     const count = Math.min(free.length, payers.length);
     for (let i = 0; i < count; i++) {
       const payer = payers[(this._cursor + i) % payers.length];
       const coin = free[i];
-      if (payer && coin) this._launch(coin, payer, (SPRAY_MS * i) / Math.max(1, count));
+      if (payer && coin) this._launch(coin, payer, (SPRAY_MS * i) / Math.max(1, count), to);
     }
     this._cursor = (this._cursor + count) % payers.length;
   }

@@ -1,0 +1,124 @@
+/**
+ * The maths of Colour returning (docs/DRY_SPELL_PLAN.md section 2), pure so it is unit-tested:
+ * how wide a musician's blot of colour is for its charge and the show's wetness, how a blot
+ * spreads and shrinks smoothly like wet paint, the ring of blots a splash wave sends across the
+ * picture, and how a baked blot picture is scaled to a wanted radius.
+ */
+
+/** A blot at full charge and full wetness reaches this many instrument radii. */
+export const REACH_IN_RADII = 2.6;
+/** Wetness is eased by this power, so a little water still shows, and scaled to this at the top. */
+export const WETNESS_REACH_EXPONENT = 0.6;
+export const WETNESS_REACH_MAX = 1.4;
+/** Time constants (ms) of a blot spreading and of it shrinking back: paint spreads fast and dries slowly. */
+export const SPREAD_TAU_MS = 170;
+export const SHRINK_TAU_MS = 560;
+/** A radius closer than this to its target counts as arrived. */
+export const SETTLED_PX = 0.4;
+
+/** The wave: a ring of blots from the middle that crosses the picture in WAVE_MS. */
+export const WAVE_THICKNESS_PX = 110;
+export const WAVE_SPACING_FACTOR = 0.75;
+export const WAVE_MAX_BLOTS = 36;
+export const WAVE_MIN_BLOTS = 6;
+/** The ring's blots shrink by this share by the end of their crossing. */
+export const WAVE_FADE_SHARE = 0.5;
+
+/** A point and the radius of colour around it. */
+export interface BlotSpec {
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+}
+
+/** A smooth 0 to 1 curve, flat at both ends. */
+export function smoothstep(t: number): number {
+  const c = Math.min(1, Math.max(0, t));
+  return c * c * (3 - 2 * c);
+}
+
+/** How far colour reaches for a show with this wetness: none when dry, up to WETNESS_REACH_MAX when full. */
+export function wetnessReach(wetness: number): number {
+  const w = Math.min(1, Math.max(0, wetness));
+  return Math.pow(w, WETNESS_REACH_EXPONENT) * WETNESS_REACH_MAX;
+}
+
+/** The radius a musician's blot is heading for: its charge (eased), the show's wetness and the instrument's size. */
+export function blotTarget(charge: number, wetness: number, instrumentRadius: number): number {
+  return instrumentRadius * REACH_IN_RADII * smoothstep(charge) * wetnessReach(wetness);
+}
+
+/** One step of a radius toward its target: fast outward, slow inward, never overshooting. */
+export function easeRadius(current: number, target: number, dtMs: number): number {
+  const tau = target > current ? SPREAD_TAU_MS : SHRINK_TAU_MS;
+  const k = 1 - Math.exp(-Math.max(0, dtMs) / tau);
+  const next = current + (target - current) * k;
+  return Math.abs(target - next) < SETTLED_PX ? target : next;
+}
+
+/** Blends a blot toward covering the whole picture as the finale's reveal (0 to 1) comes in. */
+export function revealRadius(radius: number, progress: number, coverRadius: number): number {
+  const t = smoothstep(progress);
+  return radius + (coverRadius - radius) * t;
+}
+
+/** The distance from (x, y) to the farthest corner of a rectangle: how big a wave must grow to cross it. */
+export function farthestCorner(
+  x: number,
+  y: number,
+  left: number,
+  top: number,
+  width: number,
+  height: number,
+): number {
+  const dx = Math.max(Math.abs(x - left), Math.abs(x - (left + width)));
+  const dy = Math.max(Math.abs(y - top), Math.abs(y - (top + height)));
+  return Math.hypot(dx, dy);
+}
+
+/**
+ * The blots of a splash wave `progress` (0 to 1) of the way across: a ring around (cx, cy) whose
+ * radius grows from nothing to `maxRadius`, made of overlapping blots as thick as the ring and
+ * shrinking a little as it goes. `maxBlots` caps the count (a slow phone asks for fewer).
+ */
+export function waveBlots(
+  progress: number,
+  cx: number,
+  cy: number,
+  maxRadius: number,
+  maxBlots = WAVE_MAX_BLOTS,
+): readonly BlotSpec[] {
+  if (progress <= 0 || progress >= 1) return [];
+  const ringRadius = smoothstep(progress) * (maxRadius + WAVE_THICKNESS_PX);
+  const thickness = WAVE_THICKNESS_PX * (1 - WAVE_FADE_SHARE * progress);
+  const circumference = 2 * Math.PI * ringRadius;
+  const count = Math.min(
+    maxBlots,
+    Math.max(WAVE_MIN_BLOTS, Math.ceil(circumference / (thickness * WAVE_SPACING_FACTOR))),
+  );
+  const blots: BlotSpec[] = [];
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * Math.PI * 2;
+    blots.push({
+      x: cx + Math.cos(angle) * ringRadius,
+      y: cy + Math.sin(angle) * ringRadius,
+      radius: thickness,
+    });
+  }
+  return blots;
+}
+
+/**
+ * The scale of a baked blot picture so its body measures `radius` logical px in the mask, which
+ * is itself drawn at `maskScale` of logical size. `bodyHalf` is the texture's body radius in
+ * logical px at its own density, and `bakedScale` the density factor (1 / RENDER_SCALE).
+ */
+export function blotScale(
+  radius: number,
+  bodyHalf: number,
+  maskScale: number,
+  bakedScale: number,
+): number {
+  if (bodyHalf <= 0) return 0;
+  return (radius * maskScale * bakedScale) / bodyHalf;
+}
