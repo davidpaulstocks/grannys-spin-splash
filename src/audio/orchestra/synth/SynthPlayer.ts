@@ -1,0 +1,65 @@
+/**
+ * Plays the synthesised instruments and, as the composite player, sends every
+ * other instrument to the recordings. A synth note builds a short-lived node
+ * graph on whatever context it is given (live or offline), starts at `when`
+ * and stops itself: no timers, nothing to clean up. A new voice over the cap
+ * (`MAX_SYNTH_VOICES`) is refused, never an old one cut.
+ */
+
+import type { InstrumentNote, InstrumentPlayer } from '../instrumentPlayer';
+import { sampleBank } from '../SampleBank';
+import type { InstrumentId } from '../score.types';
+import { isSynthInstrument, SYNTH_VOICES } from './registry';
+import { VoiceBudget } from './VoiceBudget';
+
+export class SynthPlayer implements InstrumentPlayer {
+  private readonly _budget: VoiceBudget;
+
+  constructor(budget: VoiceBudget = new VoiceBudget()) {
+    this._budget = budget;
+  }
+
+  /** Schedules one synthesised note; an id that is not a synth voice, or a voice over the cap, is ignored. */
+  play(
+    ctx: BaseAudioContext,
+    dest: AudioNode,
+    instrument: InstrumentId,
+    midi: number,
+    when: number,
+    options: InstrumentNote,
+  ): void {
+    if (!isSynthInstrument(instrument)) return;
+    const voice = SYNTH_VOICES[instrument];
+    const end = voice.endOf(when, options.holdSeconds);
+    if (!this._budget.tryAcquire(ctx.currentTime, when, end)) return;
+    voice.build({ ctx, dest, midi, when, gain: options.gain, hold: options.holdSeconds }, end);
+  }
+}
+
+/** Sends `syn_` ids to the synth and everything else to the recordings. */
+export class CompositePlayer implements InstrumentPlayer {
+  constructor(
+    private readonly _synth: InstrumentPlayer,
+    private readonly _samples: InstrumentPlayer,
+  ) {}
+
+  play(
+    ctx: BaseAudioContext,
+    dest: AudioNode,
+    instrument: InstrumentId,
+    midi: number,
+    when: number,
+    options: InstrumentNote,
+  ): void {
+    const player = isSynthInstrument(instrument) ? this._synth : this._samples;
+    player.play(ctx, dest, instrument, midi, when, options);
+  }
+}
+
+/** A fresh synth-and-recordings player with its own voice cap (one per offline render, so renders do not count against each other). */
+export function createCompositePlayer(): InstrumentPlayer {
+  return new CompositePlayer(new SynthPlayer(), sampleBank);
+}
+
+/** The game's player: synth voices and recordings behind one call. */
+export const compositePlayer: InstrumentPlayer = createCompositePlayer();

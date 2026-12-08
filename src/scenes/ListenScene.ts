@@ -23,7 +23,8 @@ import { createPanel } from '../ui/Panel';
 import { COLOUR, COLOUR_HEX } from '../utils/colour';
 import { textStyle } from '../utils/typography';
 import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH, view } from '../utils/view';
-import { gridCell, listenLayout } from './listen/listenLayout';
+import { AuditionRunner } from './listen/AuditionRunner';
+import { extraRowY, gridCell, listenLayout } from './listen/listenLayout';
 import { BAND_STYLE, MODE_NAME } from './listen/listenNotes.data';
 import { LISTEN_STAGE_LABEL, listenMoment, type ListenStage } from './listen/listenProgramme';
 
@@ -56,6 +57,7 @@ export class ListenScene extends Phaser.Scene {
   private _style!: Phaser.GameObjects.Text;
   private _stage!: Phaser.GameObjects.Text;
   private _audition: Audition | null = null;
+  private _runner!: AuditionRunner;
 
   constructor() {
     super('ListenScene');
@@ -112,7 +114,35 @@ export class ListenScene extends Phaser.Scene {
       });
     });
 
+    // The second row: every synthesised voice in turn, and the water on each material.
+    this._runner = new AuditionRunner(this, (text) => {
+      this._name.setText(text || IDLE_NAME);
+      this._style.setText(text ? '' : this._style.text);
+    });
+    const rowY = extraRowY(at, WORLD_DEFS.length);
+    const extras: (readonly [string, number, () => void])[] = [
+      ['Synths', -1, () => this._runner.synths()],
+      ['Water', 1, () => this._runner.water()],
+    ];
+    for (const [label, side, run] of extras) {
+      createButton(this, {
+        x: GAME_WIDTH / 2 + (side * at.spacingX) / 2,
+        y: rowY,
+        label,
+        size: 'sm',
+        variant: 'primary',
+        minWidth: at.buttonWidth,
+        expandHitArea: false,
+        onClick: () => {
+          audioOrchestra.stop();
+          this._audition = null;
+          run();
+        },
+      });
+    }
+
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this._runner.stop();
       audioOrchestra.stop();
       this._audition = null;
     });
@@ -125,6 +155,7 @@ export class ListenScene extends Phaser.Scene {
     audioBus.resume();
     audioBus.fadeIn(FADE_MS);
     audioOrchestra.stop();
+    this._runner.stop();
     const score = resolveScore(worldId);
     const bandSize = score.lineup.length;
     const pans = score.lineup.map((_, seat) =>

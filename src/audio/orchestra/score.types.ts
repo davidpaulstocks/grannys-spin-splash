@@ -14,7 +14,48 @@ import type { Mode } from './theory';
  * sprite (tools/bands/orchestra.manifest.json), which every venue may use;
  * each other band adds its own (tools/bands/<band>.manifest.json).
  */
-export type InstrumentId = OrchestraInstrumentId | KitchenInstrumentId | KitInstrumentId;
+export type InstrumentId =
+  | OrchestraInstrumentId
+  | KitchenInstrumentId
+  | KitInstrumentId
+  | SynthInstrumentId;
+
+/**
+ * The synthesised instruments (`orchestra/synth/`): built in Web Audio, so they cost no
+ * download. Every id starts `syn_`, which is how the composite player sends it to the synth.
+ */
+export type SynthInstrumentId =
+  | 'syn_bass_saw'
+  | 'syn_bass_sub'
+  | 'syn_lead_square'
+  | 'syn_lead_saw'
+  | 'syn_pluck'
+  | 'syn_pad'
+  | 'syn_keys_fm'
+  | 'syn_bell_fm'
+  | 'syn_musicbox'
+  | 'syn_calliope'
+  | 'syn_accordion'
+  | 'syn_theremin'
+  | 'syn_whistle'
+  | 'syn_vox_ooh'
+  | 'syn_vox_aah'
+  | 'syn_robot'
+  | 'syn_shout_hey'
+  | 'syn_shout_ho'
+  | 'syn_chip_square'
+  | 'syn_chip_tri'
+  | 'syn_chip_noise'
+  | 'syn_kick_808'
+  | 'syn_kick_909'
+  | 'syn_snare'
+  | 'syn_clap'
+  | 'syn_hat'
+  | 'syn_hat_open'
+  | 'syn_tom'
+  | 'syn_cowbell'
+  | 'syn_zap'
+  | 'syn_riser';
 
 /** The rhythm section shared by the rock and disco bands — tools/bands/kit.manifest.json. */
 export type KitInstrumentId =

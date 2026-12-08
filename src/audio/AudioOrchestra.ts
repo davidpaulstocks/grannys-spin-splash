@@ -14,6 +14,7 @@
  */
 
 import { audioBus } from './AudioBus';
+import { chordPitches } from './asmr/chordTones';
 import { Conductor } from './orchestra/Conductor';
 import type { InstrumentPlayer } from './orchestra/instrumentPlayer';
 import { NoteQueue } from './orchestra/NoteQueue';
@@ -24,7 +25,7 @@ import {
   type OrchestraSpinnerSnapshot,
 } from './orchestra/orchestraTypes';
 import { sampleBank } from './orchestra/SampleBank';
-import type { Score } from './orchestra/score.types';
+import type { InstrumentId, Score } from './orchestra/score.types';
 import { seatBand } from './orchestra/seating';
 import {
   playAccent,
@@ -36,6 +37,7 @@ import {
 } from './orchestra/setPieces';
 import { SquirtDirector } from './orchestra/SquirtDirector';
 import { StepClock } from './orchestra/StepClock';
+import { compositePlayer } from './orchestra/synth/SynthPlayer';
 import { resolveScore } from './scores';
 
 export type { OrchestraNote, OrchestraSpinnerSnapshot };
@@ -70,8 +72,8 @@ export class AudioOrchestra {
   private _progress = 0;
   private _frenzy = false;
 
-  /** `player` is where written notes become sound: the recorded instruments by default. */
-  constructor(player: InstrumentPlayer = sampleBank) {
+  /** `player` is where written notes become sound: the recordings and the synth, by default. */
+  constructor(player: InstrumentPlayer = compositePlayer) {
     this._player = player;
   }
 
@@ -260,6 +262,20 @@ export class AudioOrchestra {
   /** The musician seated at a spinner: "Flute", "Harp". */
   seatName(index: number): string {
     return this._conductor?.seatName(index) ?? '';
+  }
+
+  /** The instrument seated at a spinner, for the sound water makes on it; null before a round is seated. */
+  seatInstrument(index: number): InstrumentId | null {
+    return this._conductor?.seatInstrument(index) ?? null;
+  }
+
+  /**
+   * Every MIDI pitch of the chord sounding now (its tones across the
+   * keyboard, low to high), so a splash can be tuned to it. Empty when no
+   * round is seated.
+   */
+  currentChordPitches(): number[] {
+    return this._conductor ? chordPitches(this._conductor.chordAt(this._clock.step)) : [];
   }
 
   /** The running round's parts, or null when nothing is playing. */

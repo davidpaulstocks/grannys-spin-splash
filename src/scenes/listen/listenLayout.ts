@@ -32,7 +32,7 @@ const SIDEWAYS = {
   gridTop: 284,
   columns: 5,
   spacingX: 250,
-  spacingY: 80,
+  spacingY: 72,
   buttonWidth: 236,
 } as const;
 const UPRIGHT = {
@@ -42,7 +42,7 @@ const UPRIGHT = {
   gridTop: 334,
   columns: 2,
   spacingX: 340,
-  spacingY: 72,
+  spacingY: 68,
   buttonWidth: 320,
 } as const;
 const CARD_HEIGHT = 150;
@@ -60,6 +60,11 @@ export function listenLayout(view: ListenView): ListenLayout {
     spacingY: shape.spacingY,
     buttonWidth: shape.buttonWidth,
   };
+}
+
+/** The centre line of the row of extra buttons under a grid of `count` buttons. */
+export function extraRowY(layout: ListenLayout, count: number): number {
+  return layout.gridTop + Math.ceil(count / layout.columns) * layout.spacingY;
 }
 
 /** The centre of the button at `index` in a grid of `columns`, about the screen's centre line `centreX`. */

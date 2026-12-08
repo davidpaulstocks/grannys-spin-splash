@@ -8,6 +8,8 @@
 import type Phaser from 'phaser';
 
 import { audioOrchestra } from '../../audio/AudioOrchestra';
+import { materialOf } from '../../audio/asmr/materials';
+import { spinnerHum, type HumHit } from '../../audio/asmr/SpinnerHum';
 import * as SFX from '../../audio/SFX';
 import { waterSound } from '../../audio/WaterSound';
 import { GAME_WIDTH } from '../../config';
@@ -23,6 +25,9 @@ import type { PowerUpEffects } from './PowerUpEffects';
 
 /** How hard a spinner kicks when water lands on it. */
 const HIT_PULSE = 0.3;
+/** A hit's strength for the sound of the splash: a fast spinner is already loud, so a hit on a slow one is the soft one. */
+const IMPACT_STRENGTH_BASE = 0.55;
+const IMPACT_STRENGTH_SPEED = 0.45;
 
 /** Whatever stops or takes water before it reaches the wall: the visitors in a gig; nothing in Jam. */
 export interface WaterBlocker {
@@ -61,6 +66,7 @@ export class WaterCollisions {
     const d = this._d;
     const particles = d.pool.getChildren() as WaterParticle[];
     const activeSpinners = d.activeSpinners();
+    const hums: HumHit[] = [];
     for (const particle of particles) {
       if (!particle.active) continue;
       if (d.visitors.tryBlock(particle)) continue;
@@ -95,8 +101,24 @@ export class WaterCollisions {
       // at this spinner answers on the next sixteenth. A Golden Spinner has
       // no seat, so it is skipped.
       const seat = d.spinners.indexOf(hitSpinner);
-      if (seat >= 0) audioOrchestra.onSpinnerHit(seat);
+      if (seat >= 0) {
+        audioOrchestra.onSpinnerHit(seat);
+        // The splash sounds like what it hit, and the spinner starts to sing.
+        const charge = hitSpinner.playingSpeed / MAX_SPINNER_SPEED;
+        const pan = (hitX / GAME_WIDTH) * 2 - 1;
+        const instrument = audioOrchestra.seatInstrument(seat);
+        if (instrument) {
+          waterSound.impact(
+            materialOf(instrument),
+            pan,
+            IMPACT_STRENGTH_BASE + IMPACT_STRENGTH_SPEED * (1 - charge),
+          );
+        }
+        hums.push({ id: seat, pan, charge });
+      }
       if (d.frenzy.active) d.frenzy.celebrateHit(hitSpinner);
     }
+    // One call a frame: the spinners being hit sing, the rest fade out.
+    spinnerHum.update(hums);
   }
 }
