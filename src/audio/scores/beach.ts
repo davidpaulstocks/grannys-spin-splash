@@ -1,234 +1,219 @@
 /**
- * Beach: reggae in B flat major at 84 BPM, played "one drop": nothing lands
- * on beat one. The kick and the rim wait for beat three, the bass leaves the
- * downbeat empty and sings between the beats, the guitar chops the off-beats
- * (the skank), the organ bubbles in the gaps, and the vibraphone plays a
- * lazy tune that never starts on the beat. The space is the style: this is
- * the one band that plays less to say more.
+ * Beach: one-drop reggae in C major at 78 BPM.
  *
- * Written for instruments already recorded, so the band costs no download.
- * Line-up: bass, skank guitar and vibraphone first (a root, a harmony and a tune).
+ * Reggae is a music of space. The one-drop gives its name to the groove: the
+ * kick and the rim shot land together on beat THREE, and beat one, where almost
+ * every other music puts its weight, is left empty. A guitar chops on the
+ * off-beats (the skank) while an organ bubbles in pairs on the other off-beats,
+ * and a melodic bass walks around the chord, always a little behind, never on
+ * the one. Long gaps are the point; the tune has to breathe in them. A spring
+ * reverb splashes the rim, and a dub delay throws the skank and the siren back
+ * into the lagoon.
+ *
+ * ONE tune, eight bars, played right through on the steel pan. Its first bar
+ * is the first bar of Granny's theme (fifth, third, fifth, octave); a falling
+ * answer follows, the opening comes back on bar three, the second half climbs
+ * to the high E and then comes down by steps to the home note. The melodica
+ * (the little blown keyboard every reggae record has) and the flute sing it with
+ * the pan in the second half, a third under and an octave over; the horns play
+ * it an octave below. Everyone else keeps to the beat or the gaps.
+ *
+ * Line-up: bass, the one-drop, the skank and the steel pan first.
  */
 
 import type { Bars, Score } from '../orchestra/score.types';
+import { shiftDegrees } from './degreeShift';
 import { LAGOON_ROOM } from './rooms';
 import { held, line, struck } from './shared';
 
-/** The vibraphone's tune, in scale degrees of B flat major: every phrase starts off the beat. */
-const LAZY_TUNE: Bars = [
-  '. 3 . 5 . 6 5 .',
-  ". 4 . 6 . 1' 6 .",
-  '. 5 . 3 5 . 3 1',
-  '2 - - - . . . .',
-  ". 6 . 1' . 2' 1' .",
-  '. 6 . 4 6 . 4 3',
-  '. 2 . 5 . 7 5 .',
-  "1' . . 5 3 . 1 .",
+const TUNE: Bars = [
+  "5 - 3 5 1' - 5 -",
+  '6 - 5 3 2 - - -',
+  "5 - 3 5 1' - 5 -",
+  '6 - 5 4 3 - 2 -',
+  "3 - 5 1' 3' - 2' -",
+  "1' - 6 5 6 - 1' -",
+  "2' - 1' 7 6 - 5 -",
+  '1 - - - - - - -',
+];
+const OUTLINE: Bars = ["5 1'", '6 2', "5 1'", '6 3', "3 3'", "1' 6", "2' 6", '1 -'];
+/** The second half only, for a voice that joins the pan late. */
+function secondHalf(bars: Bars): Bars {
+  return ['.', '.', '.', '.', ...bars.slice(4)];
+}
+const SECOND_OUTLINE: Bars = ['.', '.', '.', '.', ...OUTLINE.slice(4)];
+
+/** The bass never plays the one: it comes in behind the beat and walks round the chord. */
+const BASS: Bars = [
+  '. . . . . . z . . . f . . . z .',
+  '. . . . . . z . . . o . . . f .',
+  '. . . . . . z . . . f . . . z .',
+  '. . . . . . z . . . f . . . o .',
 ];
 
-/** The melodica answers the two long notes that end each half of the tune. */
-const MELODICA_ANSWER: Bars = ['.', '.', '.', '. . 5 - 6 5 3 -', '.', '.', '.', ". . 3 - 5 - 1' -"];
+const DUB = { steps: 3, feedback: 0.45, mix: 0.3, seats: ['skank', 'drums', 'siren'] } as const;
+const WARM = { closedHz: 1000, openHz: 15000 } as const;
 
 export const BEACH_SCORE: Score = {
   id: 'beach',
-  bpm: 84,
-  tonic: 'Bb',
+  bpm: 78,
+  tonic: 'C',
   mode: 'major',
-  chords: ['Bb', 'Eb', 'Bb', 'F', 'Gm', 'Eb', 'F', 'Bb'],
+  chords: ['C', 'F', 'C', 'G', 'Am', 'F', 'G', 'C'],
   swing: 0,
+  fx: { delay: DUB, fullness: WARM },
 
   bed: [
-    line('organ', 58, 0.12, ['. a+c . .'], true),
-    line('ebass', 34, 0.3, ['. . r .']),
-    line('shaker', 0, 0.12, ['x? x x? x']),
+    line('syn_pad', 48, 0.12, ['a+c - - - - - - -'], true),
+    line('kick', 0, 0.2, ['. . . . . . . . x . . . . . . .']),
+    line('shaker', 0, 0.1, ['. x? . x?']),
   ],
 
   seats: [
-    struck('bass', 'Bass Guitar', 'ebass', 34, 0.95, ['. . r r . f . r', '. r . r f . t .'], {
-      light: ['. . r . . . r .'],
-      sprayFloor: 46,
+    struck('bass', 'Dub Bass', 'ebass', 31, 0.95, BASS, {
+      light: ['. . z .'],
+      sprayFloor: 43,
+    }),
+    struck('drums', 'One Drop', 'rimshot', 0, 0.9, ['. . . . . . . . x! . . . . . . .'], {
+      light: ['. . x .'],
+      with: [line('kick', 0, 0.8, ['. . . . . . . . x . . . . . . .'])],
+      spray: 'tom_hi',
     }),
     struck(
       'skank',
       'Skank Guitar',
       'jazz_guitar',
-      58,
-      0.6,
-      ['. a+b+c . a+b+c? . a+b+c . a+b+c', '. a+b+c . a+b+c . a+b+c a+b+c? a+b+c'],
+      55,
+      0.5,
+      ['. . . . . . a+b . . . . . . . a+b .'],
       {
         icon: 'electric_guitar',
-        light: ['. a+b+c . a+b+c'],
+        light: ['. . a+b .'],
+        with: [line('syn_organ', 55, 0.4, ['. . a+c a+c . . . . . . a+c a+c . . . .'])],
       },
     ),
-    struck('vibes', 'Vibraphone', 'vibes', 70, 0.8, LAZY_TUNE, {
-      light: [
-        '. 3 . 6',
-        ". 4 . 1'",
-        '. 5 5 .',
-        '2 . . .',
-        ". 6 . 2'",
-        '. 6 6 .',
-        '. 2 . 7',
-        "1' . 3 .",
-      ],
-      ornament: line('vibes', 82, 0.3, ['. . . . . . . c']),
+    struck('pan', 'Steel Pan', 'syn_steelpan', 60, 1.0, TUNE, {
+      light: OUTLINE,
+      ornament: line('syn_steelpan', 72, 0.3, TUNE),
     }),
-    struck('drop', 'One-Drop Drum', 'kick', 0, 1.1, ['. . . . x . . .'], {
-      icon: 'drum_kit',
+    held('melodica', 'Melodica', 'syn_accordion', 57, 0.5, secondHalf(shiftDegrees(TUNE, -2)), {
+      light: shiftDegrees(SECOND_OUTLINE, -2),
+    }),
+    struck('hats', 'Hi-hat', 'hat_closed', 0, 0.4, ['x? x? x? x? x? x? x? x?'], {
       light: ['. . x .'],
-      with: [line('rimshot', 0, 0.5, ['. . . . x . . x?'])],
     }),
-    struck('hats', 'Hi-Hats', 'hat_closed', 0, 0.45, ['x x! x x! x x! x x!'], {
-      light: ['. x . x'],
+    struck('conga', 'Congas', 'conga', 0, 0.5, ['. . . . . . . x . . x . . . . x'], {
+      light: ['. . . x'],
     }),
-    struck(
-      'bubble',
-      'Bubble Organ',
-      'organ',
-      58,
-      0.45,
-      ['. a+c a+c . . a+c a+c . . a+c a+c . . a+c a+c .'],
-      {
-        light: ['. a+c . a+c'],
-      },
-    ),
-    struck('congas', 'Hand Drums', 'conga', 0, 0.65, ['x . x? . x x . x?'], {
-      light: ['x . . x'],
+    held('pad', 'Organ Pad', 'syn_pad', 48, 0.35, ['a+c - - - - - - -'], {
+      light: ['a - - -'],
     }),
-    struck('pans', 'Steel Pan', 'marimba', 58, 0.55, ['a . c . b . c a . c . b . c . .'], {
-      light: ['a . b .'],
+    held('horns', 'Horn Section', 'tenor_sus', 48, 0.5, secondHalf(shiftDegrees(TUNE, -7)), {
+      light: shiftDegrees(SECOND_OUTLINE, -7),
     }),
-    held('melodica', 'Melodica', 'clarinet_sus', 70, 0.55, MELODICA_ANSWER, {
-      light: ['.', '.', '.', '. . 5 -', '.', '.', '.', '. . 3 -'],
-    }),
-    struck(
-      'trombone',
-      'Trombone',
-      'trombone_stac',
-      46,
-      0.55,
-      ['.', '. . . . . r+f . r+f', '.', '. . . . r+f . . .'],
-      {
-        light: ['.', '. . . r'],
-      },
-    ),
-    struck(
-      'trumpet',
-      'Muted Trumpet',
-      'trumpet_mute',
-      58,
-      0.5,
-      ['.', '. . . . . c . c', '.', '. . . . c . . .'],
-      {
-        light: ['.', '. . . c'],
-      },
-    ),
-    struck('shaker', 'Shaker', 'shaker', 0, 0.45, ['x x? x? x x x? x? x x x? x? x x x? x? x'], {
+    struck('shaker', 'Shaker', 'shaker', 0, 0.35, ['x? x x? x x? x x? x'], {
       light: ['x . x .'],
     }),
+    struck('claves', 'Woodblock', 'claves', 0, 0.35, ['. . . . . . . . . . . . x . . .'], {
+      light: ['.', '. . . x'],
+    }),
+    struck('tambourine', 'Tambourine', 'tambourine', 0, 0.35, ['. . x . . . x .'], {
+      light: ['. . x .'],
+    }),
+    struck('triangle', 'Triangle', 'triangle', 0, 0.3, ['x . . . . . . .', '.'], {
+      icon: 'tambourine',
+      light: ['x . . .', '.'],
+    }),
     struck(
-      'fills',
-      'Timbales',
-      'tom_hi',
+      'siren',
+      'Dub Siren',
+      'syn_zap',
       0,
-      0.6,
-      ['.', '.', '.', '. . . . . . x x', '.', '.', '.', '. . . . x . x x'],
-      {
-        icon: 'tom_toms',
-        light: ['.', '.', '.', '. . . x'],
-        with: [line('tom_lo', 0, 0.5, ['.', '.', '.', '.', '.', '.', '.', '. . . . . x . .'])],
-      },
-    ),
-    held(
-      'flute',
-      'Flute',
-      'flute_sus',
-      70,
-      0.45,
+      0.4,
       [
-        '5 - - - - - - -',
-        '6 - - - - - - -',
-        '5 - - - - - - -',
-        "7 - - - 2' - - -",
-        "1' - - - - - - -",
-        '6 - - - - - - -',
-        '7 - - - 5 - - -',
-        '5 - - - - - - -',
+        '.',
+        '.',
+        '.',
+        '. . . . . . . . . . . . x . . .',
+        '.',
+        '.',
+        '.',
+        '. . . . . . . . x . . . . . . .',
       ],
       {
-        light: ['5 -', '6 -', '5 -', '7 -', "1' -", '6 -', '7 -', '5 -'],
+        icon: 'turntable',
+        light: ['.', '.', '.', '. . . x'],
       },
     ),
-    struck('ukulele', 'Ukulele', 'harp', 58, 0.5, ['a . c a . c b .'], {
-      icon: 'acoustic_guitar',
-      light: ['a . c .'],
+    held('flute', 'Flute', 'flute_sus', 69, 0.45, secondHalf(TUNE), {
+      light: SECOND_OUTLINE,
     }),
-    struck('piano', 'Piano', 'piano', 70, 0.4, ['. a+c . . . a+c . a+c'], {
-      light: ['. a+c . .'],
+    held('cello', 'Cello', 'cello_sus', 36, 0.5, ['r - - - - - - -'], {
+      light: ['r -'],
     }),
-    struck('shells', 'Shell Chimes', 'sleighbells', 0, 0.35, ['. . . . . . x? .', '.'], {
-      icon: 'tambourine',
-      light: ['. . . x', '.'],
+    struck('vibes', 'Vibraphone', 'vibes', 55, 0.4, ['. . . . . . . . . . . . a+c . . .'], {
+      light: ['. . . a'],
     }),
-    struck('surf', 'Surf', 'cymbal_swell', 0, 0.45, ['.', '.', '.', 'x . . . . . . .'], {
-      icon: 'cymbal',
-      light: ['.', '.', '.', 'x . . .'],
+    struck('glock', 'Sea Glass', 'glock', 72, 0.3, ['c . . . . . . .', '.', '.', '.'], {
+      light: ['c . . .', '.', '.', '.'],
     }),
   ],
 
   lineup: [
     'bass',
+    'drums',
     'skank',
-    'vibes',
-    'drop',
-    'hats',
-    'bubble',
-    'congas',
-    'pans',
+    'pan',
     'melodica',
-    'trombone',
-    'trumpet',
+    'hats',
+    'conga',
+    'pad',
+    'horns',
     'shaker',
-    'fills',
+    'claves',
+    'tambourine',
+    'triangle',
+    'siren',
     'flute',
-    'ukulele',
-    'piano',
-    'shells',
-    'surf',
+    'cello',
+    'vibes',
+    'glock',
   ],
 
-  // The last third: the steel pan rolls and the hand drums double up.
+  // The last third: a sub-bass breathes under the chord and the rim answers on the fourth beat.
   finale: [
-    line('marimba', 70, 0.4, ['a a c c b b c c a a c c d d c c']),
-    line('conga', 0, 0.4, ['x x? x x x? x x x?']),
-    line('hat_open', 0, 0.2, ['. x . x . x . x']),
+    line('syn_bass_sub', 31, 0.5, ['z - - - - - - -'], true),
+    line('tom_hi', 0, 0.35, ['. . . . . . . . . . . . x . . .']),
   ],
-  // Carnival: the horns play the skank, the pans run and the kick finally lands on every beat.
+  // The big wave: the pan repeats the opening of the tune over the drop, the horns stab and the siren goes.
   frenzy: [
-    line('trumpet_stac', 58, 0.5, ['. a+c . a+c . a+c a+c .']),
-    line('marimba', 70, 0.4, ["1 3 5 1' 5 3 5 1' 2' 1' 6 5 6 5 3 1"]),
-    line('snare_kit', 0, 0.4, ['. . x . . x x . . . x . x x x x']),
-    line('kick', 0, 0.8, ['x . x . x . x .']),
-    line('conga', 0, 0.45, ['x x? x x x? x x x? x x? x x x? x x x']),
+    line('syn_steelpan', 60, 0.6, ["5 . 3 5 1' . . . 5 . 3 5 1' . . ."]),
+    line('rimshot', 0, 0.7, ['. . . . . . . . x! . . . . . . .']),
+    line('kick', 0, 0.8, ['. . . . . . . . x . . . . . . .']),
+    line('jazz_guitar', 55, 0.45, ['. . . . . . a+b . . . . . . . a+b .']),
+    line('syn_zap', 0, 0.4, ['x . . . . . . . . . . . . . . .']),
+    line('syn_brass', 55, 0.45, ['. . . . . . a+c . . . . . . . a+c .']),
+    line('crash', 0, 0.4, ['x . . . . . . . . . . . . . . .']),
   ],
 
-  // A lagoon under open sky: a little reverb off the water, bright from the start.
   room: LAGOON_ROOM,
   palette: {
     instruments: {
-      roll: 'tom_hi',
-      swell: 'ride',
-      shimmer: 'sleighbells',
+      roll: 'snare_roll',
+      swell: 'cymbal_swell',
+      crash: 'crash',
+      shimmer: 'shaker',
       ting: 'triangle',
-      boom: 'timpani',
-      thump: 'kick_soft',
+      boom: 'kick',
+      thump: 'kick',
       bass: 'ebass',
-      sustain: 'clarinet_sus',
-      pad: 'violin_sus',
-      lead: 'trumpet_stac',
+      sustain: 'syn_organ',
+      pad: 'syn_pad',
+      lead: 'syn_steelpan',
       pluck: 'harp',
-      chime: 'vibes',
+      chime: 'syn_bell_fm',
+      tap: 'syn_bell_fm',
+      knock: 'syn_steelpan',
     },
-    shifts: { chime: -12 },
   },
 };
