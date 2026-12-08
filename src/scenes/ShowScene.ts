@@ -184,7 +184,7 @@ export class ShowScene extends Phaser.Scene {
     kit.collisions.update();
     kit.frenzy.updateWindow(time);
     this._run(time, delta);
-    kit.bloom?.update(time, delta, state.wetness);
+    kit.bloom?.update(time, delta, state.wetness, state.actsDone);
     state.shownCoins = Math.max(state.shownCoins, state.bank + kit.pay.displayedCoins(time));
     kit.hud.update(time, state.wetness, state.shownCoins);
   }

@@ -6,7 +6,7 @@
  */
 
 /** A blot at full charge and full wetness reaches this many instrument radii. */
-export const REACH_IN_RADII = 2.6;
+export const REACH_IN_RADII = 4.2;
 /** Wetness is eased by this power, so a little water still shows, and scaled to this at the top. */
 export const WETNESS_REACH_EXPONENT = 0.6;
 export const WETNESS_REACH_MAX = 1.4;
@@ -23,6 +23,22 @@ export const WAVE_MAX_BLOTS = 36;
 export const WAVE_MIN_BLOTS = 6;
 /** The ring's blots shrink by this share by the end of their crossing. */
 export const WAVE_FADE_SHARE = 0.5;
+
+/**
+ * Colour that stays: each completed act leaves this share of the picture (measured from the middle
+ * of the stage toward its farthest corner) in colour for the rest of the show, so progress builds
+ * up on screen. It still breathes with wetness: at zero wetness it shrinks to GROUND_DRY_SHARE of itself.
+ */
+export const GROUND_SHARE_BY_ACTS: readonly number[] = [0, 0.34, 0.62];
+export const GROUND_DRY_SHARE = 0.6;
+
+/** The radius of the colour that stays, for the acts completed so far and the show's wetness. */
+export function groundTarget(actsDone: number, wetness: number, coverRadius: number): number {
+  const index = Math.min(GROUND_SHARE_BY_ACTS.length - 1, Math.max(0, Math.floor(actsDone)));
+  const share = GROUND_SHARE_BY_ACTS[index] ?? 0;
+  const w = Math.min(1, Math.max(0, wetness));
+  return coverRadius * share * (GROUND_DRY_SHARE + (1 - GROUND_DRY_SHARE) * w);
+}
 
 /** A point and the radius of colour around it. */
 export interface BlotSpec {

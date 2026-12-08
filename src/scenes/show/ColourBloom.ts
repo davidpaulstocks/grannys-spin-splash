@@ -26,6 +26,7 @@ import { view } from '../../utils/view';
 import {
   blotScale,
   blotTarget,
+  groundTarget,
   easeRadius,
   farthestCorner,
   revealRadius,
@@ -66,6 +67,8 @@ export class ColourBloom {
   private _waveStartedAt = -1;
   private _waveCentre = { x: 0, y: 0 };
   private _revealMs = -1;
+  /** The colour that stays from completed acts: its radius now, eased like a blot. */
+  private _ground = 0;
   private _done = false;
   private _enabled = true;
 
@@ -148,12 +151,13 @@ export class ColourBloom {
    * One frame: blots ease toward the radius each musician's charge and the show's wetness ask for,
    * and the mask is redrawn on every second frame if anything moved. `time` is the scene's clock.
    */
-  update(time: number, deltaMs: number, wetness: number): void {
+  update(time: number, deltaMs: number, wetness: number, actsDone = 0): void {
     if (this._done || !this._enabled) return;
     this._frame++;
     if (this._revealMs >= 0) this._revealMs += deltaMs;
     const progress = this._revealMs < 0 ? 0 : Math.min(1, this._revealMs / REVEAL_MS);
     this._followBand(deltaMs, wetness);
+    this._followGround(deltaMs, wetness, actsDone);
     const waving = this._waveStartedAt >= 0 && time - this._waveStartedAt < WAVE_MS;
     if (this._waveStartedAt >= 0 && !waving) {
       this._waveStartedAt = -1;
@@ -196,10 +200,24 @@ export class ColourBloom {
     }
   }
 
+  /** Eases the colour that stays toward what the completed acts and the wetness ask for. */
+  private _followGround(deltaMs: number, wetness: number, actsDone: number): void {
+    const cover = Math.hypot(view.width, view.height) / 2;
+    const next = easeRadius(this._ground, groundTarget(actsDone, wetness, cover), deltaMs);
+    if (next !== this._ground) this._dirty = true;
+    this._ground = next;
+  }
+
   private _redraw(time: number, revealProgress: number, waving: boolean): void {
     const band = this._spinners();
     const cover = Math.hypot(view.width, view.height);
     const specs: BlotSpec[] = [];
+    if (this._ground >= MIN_DRAWN_PX && band.length > 0) {
+      // Centred on the stage (the middle of the band), where the colour first came back.
+      const cx = band.reduce((sum, s) => sum + s.x, 0) / band.length;
+      const cy = band.reduce((sum, s) => sum + s.y, 0) / band.length;
+      specs.push({ x: cx, y: cy, radius: this._ground });
+    }
     band.forEach((spinner, seat) => {
       const base = this._radii[seat] ?? 0;
       const radius = revealProgress > 0 ? revealRadius(base, revealProgress, cover) : base;
