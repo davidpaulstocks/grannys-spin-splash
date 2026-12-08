@@ -299,7 +299,18 @@ def punch_holes(canvas, seeds, factor=1):
     return canvas
 
 
-def slice_sheet(path, icons, out_dir, wide=False, flip=(), nozzles=None, hero=False, hero_only=False, holes=None, dilate=None, tight=False):
+def clear_all_white(canvas):
+    """Makes EVERY near-white pixel see-through (not only white reachable from a seed): for an open lattice such
+    as a cage, where all the gaps between the bars are background. Only for a picture with no white paint."""
+    r, g, b, a = canvas.split()
+    floor = 255 - WHITE_TOLERANCE
+    whitish = ImageChops.darker(ImageChops.darker(r, g), b).point(lambda v: 255 if v >= floor else 0)
+    whitish = whitish.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
+    canvas.putalpha(ImageChops.subtract(a, whitish))
+    return canvas
+
+
+def slice_sheet(path, icons, out_dir, wide=False, flip=(), nozzles=None, hero=False, hero_only=False, holes=None, dilate=None, tight=False, clear_white=()):
     """Cuts one sheet into its icons. Returns the ids written.
 
     hero: write <id>/hero.webp (full-resolution sheet, HERO_CANVAS) instead of the small picture.
@@ -395,6 +406,8 @@ def slice_sheet(path, icons, out_dir, wide=False, flip=(), nozzles=None, hero=Fa
             scale = TIGHT_LONG_SIDE / max(tile.size)
             tile = tile.resize((max(1, round(tile.width * scale)), max(1, round(tile.height * scale))), Image.LANCZOS)
             tile = punch_holes(tile, (holes or {}).get(icon))
+            if icon in clear_white:
+                tile = clear_all_white(tile)
             target = os.path.join(out_dir, f"{icon}.png")
             os.makedirs(os.path.dirname(target), exist_ok=True)
             tile.save(target)
@@ -451,7 +464,8 @@ def main():
         wide = chosen.get("wide", False)
         written = []
         if not hero_only_entry and not args.hero_only:
-            written = slice_sheet(path, icons, args.out, wide, flip, nozzles, holes=holes, dilate=dilate, tight=chosen.get("tight", False))
+            written = slice_sheet(path, icons, args.out, wide, flip, nozzles, holes=holes, dilate=dilate, tight=chosen.get("tight", False),
+                                  clear_white=entry.get("clear_white", []) if isinstance(entry, dict) else [])
             print("  wrote " + ", ".join(written))
         if wide:
             heroes = slice_sheet(path, icons, args.out, wide, flip, nozzles, hero=True, hero_only=hero_only_entry, holes=holes, dilate=dilate)

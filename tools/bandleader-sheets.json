@@ -1,5 +1,5 @@
 {
-  "_comment": "Each sheet is a 3x2 grid, read left to right, top to bottom. An id carries its folder under public/sprites: bandleaders/<world id> (one cartoon animal band leader per world), drylings/<id> (the five Dry-lings, sheet 5 cells 2 to 6) and ui/<id> (map objects, sheet 6). Sheet 5 cell 1 is the Space bandleader. Pictures are cut tight and scaled to 360 px on the longer side. 'holes' and 'dilate' work as in visitor-sheets.json. The watering can's handle is a real hole, so it has a seed.",
+  "_comment": "Each sheet is a 3x2 grid, read left to right, top to bottom. An id carries its folder under public/sprites: bandleaders/<world id> (one cartoon animal band leader per world), drylings/<id> (the five Dry-lings, sheet 5 cells 2 to 6) and ui/<id> (map objects, sheet 6). Sheet 5 cell 1 is the Space bandleader. Pictures are cut tight and scaled to 360 px on the longer side. 'holes' and 'dilate' work as in visitor-sheets.json. The watering can's handle is a real hole, so it has a seed. 'clear_white' lists ids whose every near-white pixel is made see-through (the cage: all gaps between its bars).",
   "sheets": {
     "sheet-1": {
       "ids": [
@@ -67,6 +67,25 @@
           [
             202,
             78
+          ]
+        ]
+      }
+    },
+    "sheet-7": {
+      "ids": [
+        "ui/cage",
+        "ui/padlock",
+        "_",
+        "_"
+      ],
+      "clear_white": [
+        "ui/cage"
+      ],
+      "holes": {
+        "ui/padlock": [
+          [
+            136,
+            76
           ]
         ]
       }

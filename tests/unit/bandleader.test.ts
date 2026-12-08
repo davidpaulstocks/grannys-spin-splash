@@ -28,9 +28,9 @@ describe('bandleaders', () => {
     for (const name of names) expect(name).toMatch(/^\w+ the \w+/);
   });
 
-  it('have the five Dry-lings and six map objects on disk', () => {
+  it('have the five Dry-lings and eight map objects on disk', () => {
     expect(DRYLINGS).toHaveLength(5);
-    expect(MAP_OBJECTS).toHaveLength(6);
+    expect(MAP_OBJECTS).toHaveLength(8);
     for (const item of [...DRYLINGS, ...MAP_OBJECTS]) expect(onDisk(item.path), item.id).toBe(true);
   });
 });

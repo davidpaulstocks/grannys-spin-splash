@@ -1,6 +1,6 @@
 /**
  * The painted extras of 2026-12-08 (tools/bandleader-sheets.json, `npm run bandleaders`): one cartoon
- * animal who leads each world's band, the five Dry-lings and six objects for the world map. They are
+ * animal who leads each world's band, the five Dry-lings and eight objects for the world map and the show. They are
  * fetched by the screens that use them, never at start-up (tools/budget-check.ts leaves them out of
  * the first download). Nothing in a scene uses them yet.
  */
@@ -83,9 +83,11 @@ const MAP_OBJECT_ROWS: readonly (readonly [string, string])[] = [
   ['map_coin', 'Gold coin'],
   ['map_star', 'Gold star'],
   ['signpost', 'Signpost'],
+  ['cage', 'Cage for a captured bandleader'],
+  ['padlock', 'Golden padlock with the Dry Spell sun'],
 ];
 
-/** The six objects for the world map. */
+/** The eight objects for the world map and the show: the six map objects, the cage a captured bandleader sits in and its padlock. */
 export const MAP_OBJECTS: readonly ExtraPictureDef[] = MAP_OBJECT_ROWS.map(([id, name]) => ({
   id,
   name,
