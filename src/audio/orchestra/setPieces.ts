@@ -4,6 +4,11 @@
  * before Splash Frenzy, the fanfare when it lands, and the closing chord at
  * the final whistle. They are written in terms of palette roles
  * (`orchestra/palette.ts`), so each band plays them on its own instruments.
+ *
+ * Nothing here is tied to a sixteen-step bar: every spacing is a "gesture"
+ * (a quarter of a beat, `Metre.gestureSeconds`) or a fixed number of seconds,
+ * and each piece lands on the step the orchestra hands it, so they sound the
+ * same in 3/4, 6/8 and 12/8.
  */
 
 import type { Conductor } from './Conductor';
@@ -69,7 +74,7 @@ export function playFanfare(
     holdSeconds: 1.2,
   });
   RISING_TONES.forEach((tone, i) => {
-    play('lead', step, at + i * conductor.stepSeconds, {
+    play('lead', step, at + i * conductor.metre.gestureSeconds, {
       tone,
       floor: 60,
       gain: 0.5,
@@ -138,7 +143,8 @@ export function playAccent(
   at: number,
   level = 1,
 ): void {
-  const sixteenth = conductor.stepSeconds;
+  // A quarter of a beat in any metre: the old sixteenth, brisk in 6/8 and 12/8 as in 4/4.
+  const sixteenth = conductor.metre.gestureSeconds;
   const play = palettePlayer(conductor, ctx, graph);
   const run = (
     role: 'pluck' | 'chime' | 'knock' | 'tap',
@@ -190,4 +196,23 @@ export function playAccent(
       run('chime', [4], 72, 0.24);
       break;
   }
+}
+
+/** The final-countdown tick: claves, and on the last seconds a low boom under it. */
+export function playCountdownTick(
+  conductor: Conductor,
+  ctx: BaseAudioContext,
+  graph: OrchestraGraph,
+  step: number,
+  at: number,
+  final: boolean,
+): void {
+  conductor.stinger(ctx, graph, 'claves', step, at, { gain: final ? 0.5 : 0.34 });
+  if (!final) return;
+  const palette = resolvePalette(conductor.score);
+  conductor.stinger(ctx, graph, palette.instruments.boom, step, at, {
+    tone: 0,
+    floor: 36 + palette.shift('boom'),
+    gain: 0.4,
+  });
 }

@@ -43,6 +43,13 @@ describe('the listening page', () => {
     }
   });
 
+  it('times a bar by its beats: a 3/4 bar is three beats, a 6/8 bar two', () => {
+    expect(barSeconds(120)).toBeCloseTo(2);
+    expect(barSeconds(120, 3)).toBeCloseTo(1.5);
+    expect(barSeconds(60, 2)).toBeCloseTo(2);
+    expect(listenMoment(5 * barSeconds(120, 3), 120, 6, 3).stage).toBe('half');
+  });
+
   it('never seats more musicians than the band has', () => {
     expect(listenMoment(0, 100, 2).seats).toBe(2);
     expect(listenMoment(5 * barSeconds(100), 100, 2).seats).toBe(2);

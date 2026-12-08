@@ -12,6 +12,7 @@ import Phaser from 'phaser';
 
 import { audioBus } from '../audio/AudioBus';
 import { audioOrchestra } from '../audio/AudioOrchestra';
+import { metreOf } from '../audio/orchestra/metre';
 import { resolveScore } from '../audio/scores';
 import { GAME_WIDTH } from '../config';
 import { WORLD_DEFS } from '../entities/world/world.data';
@@ -43,6 +44,8 @@ interface Audition {
   /** Its key and tempo, as the card shows them. */
   readonly key: string;
   readonly bpm: number;
+  /** Beats in one of its bars: 4 in 4/4 and 12/8, 3 in 3/4, 2 in 6/8. */
+  readonly beatsPerBar: number;
   readonly bandSize: number;
   readonly startedAt: number;
   stage: ListenStage | null;
@@ -132,6 +135,7 @@ export class ListenScene extends Phaser.Scene {
       worldId,
       key: `${score.tonic} ${MODE_NAME[score.mode]}, ${score.bpm} BPM`,
       bpm: score.bpm,
+      beatsPerBar: metreOf(score, score.bpm).beatsPerBar,
       bandSize,
       startedAt: this.time.now,
       stage: null,
@@ -144,7 +148,7 @@ export class ListenScene extends Phaser.Scene {
     const audition = this._audition;
     if (!audition) return;
     const seconds = (this.time.now - audition.startedAt) / MS_PER_SECOND;
-    const moment = listenMoment(seconds, audition.bpm, audition.bandSize);
+    const moment = listenMoment(seconds, audition.bpm, audition.bandSize, audition.beatsPerBar);
     if (moment.stage !== audition.stage) this._enter(audition, moment.stage);
     if (moment.stage === 'done') return;
     audioOrchestra.updateMix(

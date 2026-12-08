@@ -48,14 +48,16 @@ export const LISTEN_STAGE_LABEL: Readonly<Record<ListenStage, string>> = {
   done: 'Tap a world to hear its band',
 };
 
-/** How long one bar lasts at this tempo. */
-export function barSeconds(bpm: number): number {
-  return (BEATS_PER_BAR * SECONDS_PER_MINUTE) / bpm;
+/** How long one bar lasts at this tempo (`beatsPerBar` is 4 unless the score is in 3/4, 6/8 or 12/8). */
+export function barSeconds(bpm: number, beatsPerBar = BEATS_PER_BAR): number {
+  return (beatsPerBar * SECONDS_PER_MINUTE) / bpm;
 }
 
 /** The whole programme's length at this tempo, in seconds. */
-export function programmeSeconds(bpm: number): number {
-  return LISTEN_STAGE_BARS.reduce((bars, [, length]) => bars + length, 0) * barSeconds(bpm);
+export function programmeSeconds(bpm: number, beatsPerBar = BEATS_PER_BAR): number {
+  return (
+    LISTEN_STAGE_BARS.reduce((bars, [, length]) => bars + length, 0) * barSeconds(bpm, beatsPerBar)
+  );
 }
 
 function seatsFor(stage: ListenStage, bandSize: number): number {
@@ -67,8 +69,13 @@ function seatsFor(stage: ListenStage, bandSize: number): number {
 }
 
 /** What a band of `bandSize` is doing `seconds` after its audition began, at this tempo. */
-export function listenMoment(seconds: number, bpm: number, bandSize: number): ListenMoment {
-  let bar = Math.max(0, seconds) / barSeconds(bpm);
+export function listenMoment(
+  seconds: number,
+  bpm: number,
+  bandSize: number,
+  beatsPerBar = BEATS_PER_BAR,
+): ListenMoment {
+  let bar = Math.max(0, seconds) / barSeconds(bpm, beatsPerBar);
   for (const [stage, length] of LISTEN_STAGE_BARS) {
     if (bar < length) {
       const late = stage === 'finale' || stage === 'leanIn' || stage === 'frenzy';

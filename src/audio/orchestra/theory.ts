@@ -41,6 +41,8 @@ export interface Chord {
   readonly quality: ChordQuality;
   /** Pitch class of the bass note for a slash chord (`D/F#`); the root when absent. */
   readonly bass: number;
+  /** True for a chord whose third is held back as the perfect fourth (see `suspendChord`). */
+  readonly suspended?: boolean;
 }
 
 const SEMITONES_PER_OCTAVE = 12;
@@ -57,6 +59,12 @@ const QUALITY_INTERVALS: Readonly<Record<ChordQuality, readonly number[]>> = {
   min7: [0, 3, 7, 10],
   dom7: [0, 4, 7, 10],
 };
+
+const MINOR_THIRD_SEMITONES = 3;
+const MAJOR_THIRD_SEMITONES = 4;
+const PERFECT_FOURTH_SEMITONES = 5;
+/** Index of the third among a chord's intervals. */
+const THIRD_INDEX = 1;
 
 const SCALE_INTERVALS: Readonly<Record<Mode, readonly number[]>> = {
   major: [0, 2, 4, 5, 7, 9, 11],
@@ -119,6 +127,27 @@ export function chord(symbol: string): Chord {
   return { root, quality, bass: bassName ? pitchClass(bassName) : root };
 }
 
+/**
+ * The same chord with its third held back: the third, wherever it is voiced,
+ * sounds as the perfect fourth above the root (a suspended chord, unresolved
+ * until the music lets the third in). Chords with no third (sus2, sus4) are
+ * unchanged. Pure; the chord is not modified.
+ */
+export function suspendChord(ch: Chord): Chord {
+  return { ...ch, suspended: true };
+}
+
+/** The chord's intervals above its root, with the third turned into a fourth when the chord is suspended. */
+export function chordIntervals(ch: Chord): readonly number[] {
+  const intervals = QUALITY_INTERVALS[ch.quality];
+  if (!ch.suspended) return intervals;
+  return intervals.map((interval, i) =>
+    i === THIRD_INDEX && (interval === MINOR_THIRD_SEMITONES || interval === MAJOR_THIRD_SEMITONES)
+      ? PERFECT_FOURTH_SEMITONES
+      : interval,
+  );
+}
+
 /** The lowest MIDI note of pitch class `pc` that is at or above `floor`. */
 export function pitchAtOrAbove(pc: number, floor: number): number {
   const offset =
@@ -133,7 +162,7 @@ export function pitchAtOrAbove(pc: number, floor: number): number {
  */
 export function stackedTone(ch: Chord, index: number, floor: number): number {
   const root = pitchAtOrAbove(ch.root, floor);
-  const intervals = QUALITY_INTERVALS[ch.quality];
+  const intervals = chordIntervals(ch);
   if (index >= 4) return root + SEMITONES_PER_OCTAVE;
   return root + (intervals[index] ?? SEMITONES_PER_OCTAVE);
 }
@@ -145,7 +174,7 @@ export function stackedTone(ch: Chord, index: number, floor: number): number {
  * instrument breathing rather than a block chord jumping around.
  */
 export function windowVoicing(ch: Chord, floor: number): readonly number[] {
-  const triad = QUALITY_INTERVALS[ch.quality].slice(0, 3);
+  const triad = chordIntervals(ch).slice(0, 3);
   return triad.map((interval) => pitchAtOrAbove(ch.root + interval, floor)).sort((a, b) => a - b);
 }
 

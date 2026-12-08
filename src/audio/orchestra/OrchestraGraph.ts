@@ -3,8 +3,11 @@
  * shared hall reverb, a tone control that opens across the round, and a
  * limiter guarding the output.
  *
- *   channel fader → pan ─┬─────────────→ tone ─→ limiter ─→ trim ─→ out
- *                        └→ reverb send → hall ─┘
+ *   channel fader → pan → duck bus ─┐
+ *   (a ducking seat skips the bus) ─┴→ mix ─┬→ tone ──────────┐
+ *                                           └→ reverb send → hall ─┤
+ *                     stage input ←──────────────────────────────┘
+ *   stage input → [score effects, fullness low-pass] → limiter → trim → out
  *
  * Built against BaseAudioContext so the identical graph can be rendered
  * offline for level checks (tools and tests) as well as played live.
@@ -13,11 +16,11 @@
  * hall below is Garden's, and the default.
  */
 
-import type { Room, Score } from './score.types';
+import { Ducker, FxChain, PLAIN_ROUTE, delayUnit, type ChannelRoute, type Stage } from './effects';
+import { buildAmp, createImpulse } from './graphParts';
+import type { Room, Score, ScoreFx } from './score.types';
 
-/** Hall reverb: generated, so it costs no download. Real instruments need far less of it than the old oscillators did. */
-const REVERB_SECONDS = 2.2;
-const REVERB_DECAY_POWER = 2.4;
+/** The hall's own tone, before the reverb. */
 const REVERB_TONE_HZ = 4200;
 const REVERB_SEND_MIN = 0.16;
 const REVERB_SEND_MAX = 0.3;
@@ -46,15 +49,6 @@ const LIMITER_ATTACK_SECONDS = 0.003;
 const LIMITER_RELEASE_SECONDS = 0.2;
 const OUTPUT_TRIM = 0.9;
 
-/** Guitar amp (see `_amp`). */
-const AMP_MAX_PRE_GAIN = 14;
-const AMP_CURVE_SAMPLES = 1024;
-const AMP_CURVE_STEEPNESS = 2.4;
-const AMP_CABINET_LOW_HZ = 90;
-const AMP_CABINET_HIGH_HZ = 4200;
-/** A saturated guitar is close to a square wave, so its level is set here, after the clipper, not by the part's own level. */
-const AMP_POST_GAIN = 0.25;
-
 /** Fader moves: quick to arrive so a squirt is answered at once, slow to leave so a decaying spinner fades like a held breath. */
 const FADER_RISE_SECONDS = 0.05;
 const FADER_FALL_SECONDS = 0.28;
@@ -63,6 +57,17 @@ export class OrchestraGraph {
   private readonly _ctx: BaseAudioContext;
   private readonly _tone: BiquadFilterNode;
   private readonly _reverbSend: GainNode;
+  /** Every channel's sound, summed: what the tone control and the reverb send listen to. */
+  private readonly _mix: GainNode;
+  /** The band as the duck sees it: ducking channels skip it, everyone else is dipped by it. */
+  private readonly _duckBus: GainNode;
+  /** Where the dry band and the reverb return meet before the score's effects. */
+  private readonly _stageIn: GainNode;
+  private readonly _limiter: DynamicsCompressorNode;
+  private _chain: FxChain;
+  private _delay: Stage | null = null;
+  private _delayOnMix = false;
+  private _ducker: Ducker | null = null;
   private readonly _faders = new Map<string, GainNode>();
   /** What notes connect to: the fader itself, or the amp in front of it for a driven channel. */
   private readonly _inputs = new Map<string, AudioNode>();
@@ -85,11 +90,20 @@ export class OrchestraGraph {
     limiter.release.value = LIMITER_RELEASE_SECONDS;
     limiter.connect(trim);
 
+    this._limiter = limiter;
+    this._stageIn = ctx.createGain();
+    this._chain = new FxChain(ctx, this._stageIn, limiter);
+
     this._tone = ctx.createBiquadFilter();
     this._tone.type = 'lowpass';
     this._tone.frequency.value = room.toneMinHz;
     this._tone.Q.value = 0.0001;
-    this._tone.connect(limiter);
+    this._tone.connect(this._stageIn);
+
+    this._mix = ctx.createGain();
+    this._duckBus = ctx.createGain();
+    this._duckBus.connect(this._mix);
+    this._mix.connect(this._tone);
 
     const hall = ctx.createConvolver();
     hall.buffer = createImpulse(ctx);
@@ -100,15 +114,60 @@ export class OrchestraGraph {
     this._reverbSend.gain.value = room.reverbSendMin;
     this._reverbSend.connect(damping);
     damping.connect(hall);
-    hall.connect(limiter);
+    hall.connect(this._stageIn);
+    this._mix.connect(this._reverbSend);
+  }
+
+  /**
+   * Builds the score's effects for the coming round (call before creating its
+   * channels; `AudioOrchestra.start` does). `stepSeconds` times the delay. No
+   * `fx` leaves the stage wired straight to the limiter, as before.
+   */
+  setFx(fx: ScoreFx | undefined, stepSeconds: number): void {
+    this._chain.dispose();
+    if (this._delay) {
+      if (this._delayOnMix) this._mix.disconnect(this._delay.input);
+      this._delay.dispose();
+    }
+    this._delay = null;
+    this._delayOnMix = false;
+    this._ducker = null;
+    const now = this._ctx.currentTime;
+    this._duckBus.gain.cancelScheduledValues(now);
+    this._duckBus.gain.value = 1;
+    this._chain = new FxChain(this._ctx, this._stageIn, this._limiter, fx);
+    if (fx?.delay) {
+      this._delay = delayUnit(this._ctx, fx.delay, stepSeconds);
+      this._delay.output.connect(this._stageIn);
+      this._delayOnMix = fx.delay.seats === undefined;
+      if (this._delayOnMix) this._mix.connect(this._delay.input);
+    }
+    if (fx?.duck) this._ducker = new Ducker(this._duckBus.gain, fx.duck);
+  }
+
+  /** The score's fullness filter, 0 closed to 1 open (a no-op without `fx.fullness`); see `FxChain.setFullness`. */
+  setFullness(value: number, snap = false): void {
+    this._chain.setFullness(value, snap);
+  }
+
+  /** A note by a ducking seat sounds at `time`: dips the rest of the band (a no-op without `fx.duck`). */
+  duck(time: number): void {
+    this._ducker?.trigger(time);
   }
 
   /**
    * Returns the input node for a named channel, creating it on first use.
    * `pan` is −1 (left) to 1 (right) and only applies at creation — a
-   * musician's seat doesn't move mid-round.
+   * musician's seat doesn't move mid-round. `route` says whether the channel
+   * is spared the score's duck and whether it feeds its per-seat delay.
    */
-  channel(id: string, pan = 0, initialGain = 0, drive = 0): AudioNode {
+  channel(
+    id: string,
+    pan = 0,
+    initialGain = 0,
+    drive = 0,
+    route: ChannelRoute = PLAIN_ROUTE,
+  ): AudioNode {
     const existing = this._inputs.get(id);
     if (existing) return existing;
 
@@ -118,43 +177,12 @@ export class OrchestraGraph {
     const panner = this._ctx.createStereoPanner();
     panner.pan.value = Math.max(-1, Math.min(1, pan));
     fader.connect(panner);
-    panner.connect(this._tone);
-    panner.connect(this._reverbSend);
+    panner.connect(route.bypassDuck ? this._mix : this._duckBus);
+    if (route.delaySend && this._delay) panner.connect(this._delay.input);
     this._faders.set(id, fader);
-    const input = drive > 0 ? this._amp(drive, fader) : fader;
+    const input = drive > 0 ? buildAmp(this._ctx, drive, fader) : fader;
     this._inputs.set(id, input);
     return input;
-  }
-
-  /**
-   * A guitar amp in front of a channel: the signal is pushed into a soft
-   * clipper and then through a speaker-cabinet filter. This is what turns a
-   * clean recorded guitar into a rock rhythm guitar — two notes a fifth apart
-   * through it are a power chord. Costs no download, and the same recordings
-   * serve the jazz band clean and the rock band dirty.
-   */
-  private _amp(drive: number, dest: AudioNode): AudioNode {
-    const ctx = this._ctx;
-    const pre = ctx.createGain();
-    pre.gain.value = 1 + drive * AMP_MAX_PRE_GAIN;
-    const shaper = ctx.createWaveShaper();
-    shaper.curve = softClipCurve();
-    shaper.oversample = '2x';
-    const cabinetLow = ctx.createBiquadFilter();
-    cabinetLow.type = 'highpass';
-    cabinetLow.frequency.value = AMP_CABINET_LOW_HZ;
-    const cabinetHigh = ctx.createBiquadFilter();
-    cabinetHigh.type = 'lowpass';
-    cabinetHigh.frequency.value = AMP_CABINET_HIGH_HZ;
-    // Clipping flattens peaks and raises the average; trim so "driven" is a colour, not a volume jump.
-    const post = ctx.createGain();
-    post.gain.value = AMP_POST_GAIN / (1 + drive);
-    pre.connect(shaper);
-    shaper.connect(cabinetLow);
-    cabinetLow.connect(cabinetHigh);
-    cabinetHigh.connect(post);
-    post.connect(dest);
-    return pre;
   }
 
   /** Moves a channel's fader. No-op if the level hasn't meaningfully changed, so it is safe to call every frame. */
@@ -214,27 +242,4 @@ export class OrchestraGraph {
     this._inputs.clear();
     this._faderTargets.clear();
   }
-}
-
-/** tanh soft clipping: gentle at low levels, flat at the top, like a valve stage. */
-function softClipCurve(): Float32Array<ArrayBuffer> {
-  const curve = new Float32Array(AMP_CURVE_SAMPLES);
-  for (let i = 0; i < AMP_CURVE_SAMPLES; i++) {
-    const x = (i / (AMP_CURVE_SAMPLES - 1)) * 2 - 1;
-    curve[i] = Math.tanh(x * AMP_CURVE_STEEPNESS);
-  }
-  return curve;
-}
-
-/** Exponentially decaying stereo noise: a believable hall for the price of a few lines. */
-function createImpulse(ctx: BaseAudioContext): AudioBuffer {
-  const length = Math.floor(ctx.sampleRate * REVERB_SECONDS);
-  const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
-  for (let channel = 0; channel < 2; channel++) {
-    const data = impulse.getChannelData(channel);
-    for (let i = 0; i < length; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, REVERB_DECAY_POWER);
-    }
-  }
-  return impulse;
 }
