@@ -23,7 +23,6 @@ import { EASE } from '../../utils/tween';
 import { ArrivalTracker } from './ArrivalTracker';
 import { ComboBadge } from './ComboBadge';
 import {
-  PERFECT_WETNESS,
   TAP_NEAR_MARGIN,
   TAUGHT_TAPS,
   blastFill,
@@ -60,8 +59,6 @@ export interface ShowGesturesDeps {
   /** Where the player's hand is, or null before the pointer has moved. */
   readonly hand: () => { readonly x: number; readonly y: number } | null;
   readonly pay: ShowPay;
-  /** Raises the wetness by this much. */
-  readonly nudgeWetness: (amount: number) => void;
   /** The act being played, 0-based. */
   readonly act: () => number;
   /** Strikes this instrument as a tap blast would (an arrival of the aim). */
@@ -160,7 +157,6 @@ export class ShowGestures {
     this._lastPerfectAt = time;
     this._badge.set(this._combo);
     this._d.pay.payBurst([spinner], perfectCoins(this._combo, this._d.pay.fullTick()));
-    this._d.nudgeWetness(PERFECT_WETNESS);
     this._star(spinner.x, spinner.y - spinner.def.r * spinner.scaleX);
   }
 

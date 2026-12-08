@@ -7,6 +7,7 @@
  *   __showDebug.blast(2)         // a tap blast on the musician at seat 2
  *   __showDebug.sweep(2)         // the aim crossing the musician at seat 2
  *   __showDebug.dryling('boss')  // Sir Blowdry arrives at once ('small' for act two's); __showDebug.soak() soaks them away
+ *   __showDebug.setTime(4)       // seconds left on the act clock
  *   __showDebug.fill()           // every musician on stage to full speed (completes the act)
  *   __showDebug.step(3000)       // advances the game 3 s by hand, drawing every frame
  *   __showDebug.cost(240)        // ms per frame over 240 frames with the colour layer on and off
@@ -28,6 +29,8 @@ export interface ShowDebug {
   state(): ShowDebugState | null;
   start(): void;
   fill(): void;
+  /** Sets the seconds left on the act clock. */
+  setTime(seconds: number): void;
   /** A tap blast lands on the musician at this seat, as a press on it would. */
   blast(seat: number): void;
   /** The aim crosses the musician at this seat, as a sweep over it would. */
@@ -69,6 +72,7 @@ export function installShowDebug(game: Phaser.Game): ShowDebug {
     state: () => scene()?.debugState() ?? null,
     start: () => scene()?.debugHooks().start(),
     fill: () => scene()?.debugHooks().fill(),
+    setTime: (seconds) => scene()?.debugHooks().setTime(seconds),
     blast: (seat) => scene()?.debugHooks().blast(seat),
     sweep: (seat) => scene()?.debugHooks().sweep(seat),
     dryling: (which) => scene()?.debugHooks().summon(which),

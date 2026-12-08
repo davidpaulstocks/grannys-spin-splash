@@ -9,10 +9,8 @@
 import type Phaser from 'phaser';
 
 import { audioOrchestra } from '../../audio/AudioOrchestra';
-import { waterSound } from '../../audio/WaterSound';
 import type { GrannyTalents } from '../../entities/granny/granny.types';
 import type { GunDef } from '../../entities/gun/gun.types';
-import { WORLD_DEFS } from '../../entities/world/world.data';
 import type { WorldDef } from '../../entities/world/world.types';
 import { adManager } from '../../systems/AdManager';
 import { actCompleted, placeRestored, showEnded } from '../../systems/funnel';
@@ -24,6 +22,7 @@ import { BigFinish } from '../game/BigFinish';
 import { stageFor } from '../game/BigMessageStage';
 import { chestPrize, grantChestPrize } from './chestRules';
 import { finaleEnd } from './FinaleEnd';
+import { endRoutes } from './showEndRoutes';
 import { showEndCard, type ShowEndCardHandle } from './ShowEndCard';
 import { encoreOffered, resumeFromEncore, watchEncoreVideo } from './ShowEncore';
 import type { ShowKit } from './showKit';
@@ -33,11 +32,12 @@ import {
   WAVE_MS,
   actBonus,
   completeAct,
-  nextPlaceId,
   starsForActs,
   withFullBandBonus,
 } from './showRules';
 import { stopPlay, type ShowState } from './showState';
+import { actLimitMs, clockFloorMs } from './showClock';
+import { pourWater, quietShowWater } from './showWater';
 
 /** How long the band winds down after the place dries out, ms, and how fast each instrument slows, speed per second. */
 const DRIED_BEAT_MS = 1800;
@@ -87,6 +87,16 @@ export class ShowFlow {
     if (state.progress >= 1) this.actFull();
   }
 
+  /** The act clock (the water bar) starts for the act being played: the bar is full, its limit running (none in the Grand Finale). */
+  startClock(): void {
+    const { state } = this._d;
+    if (state.celebration) return;
+    state.limitMs = actLimitMs(state.act, state.timeScale);
+    state.timeLeftMs = state.limitMs;
+    state.floorMs = clockFloorMs(state.firstShow, state.act, state.limitMs);
+    state.lastSecond = -1;
+  }
+
   /** The act's progress has reached 1: the act is done. */
   actFull(): void {
     const { scene, kit, state, gun } = this._d;
@@ -95,8 +105,7 @@ export class ShowFlow {
     kit.hud.setProgress(1);
     kit.visitors.dismissAll();
     kit.drylings.dismissAll();
-    const outcome = completeAct(state.act, state.wetness);
-    state.wetness = outcome.wetness;
+    const outcome = completeAct(state.act);
     state.actsDone = outcome.actsCompleted;
     kit.pay.stars = starsForActs(state.actsDone);
     if (outcome.finale) kit.leader?.free(kit.fx);
@@ -110,6 +119,8 @@ export class ShowFlow {
     kit.bloom?.wave(scene.time.now);
     audioOrchestra.accent('powerup');
     kit.pay.payBurst(band, actBonus(band.length, FULL_PAY, kit.pay.groove.level, gun.coinBoost));
+    // The water left in the bar pours out as coins and the bar refills for the next act.
+    pourWater(scene, kit, state, band, gun, FULL_PAY, outcome.finale);
     kit.hud.setAct(outcome.nextActIndex ?? state.act, state.actsDone);
     if (outcome.finale) {
       state.phase = 'frenzy';
@@ -134,6 +145,8 @@ export class ShowFlow {
     kit.meter.reset();
     state.actMs = 0;
     kit.pay.graceFrom(scene.time.now);
+    this.startClock();
+    kit.hud.release();
     state.phase = 'play';
   }
 
@@ -156,7 +169,7 @@ export class ShowFlow {
     }).run();
   }
 
-  /** Wetness reached nothing: the band winds down and the picture goes back to a sketch. */
+  /** The water bar reached empty: the band winds down and the picture goes back to a sketch. */
   dryOut(): void {
     const { kit, state } = this._d;
     state.phase = 'dried';
@@ -187,12 +200,7 @@ export class ShowFlow {
 
   /** Nothing fires and no water keeps flying once the show has ended. */
   quietWater(): void {
-    const { scene, kit, gun } = this._d;
-    waterSound.setFiring(false);
-    kit.granny.setFiring(false);
-    kit.fire.showCursor();
-    for (const drop of kit.pool.getChildren()) kit.pool.killAndHide(drop);
-    kit.jet.update(scene.time.now, kit.gunSprite.getNozzleWorldPosition(), false, gun);
+    quietShowWater(this._d.scene, this._d.kit, this._d.gun);
   }
 
   /** Common to both endings: Poki hears gameplay stop, the funnel and the memory are told. */
@@ -233,30 +241,15 @@ export class ShowFlow {
       ...(record.restored ? { introduceLeaderOf: world.id } : {}),
       grannyAt: () => ({ x: kit.granny.x, y: kit.granny.y }),
       ...(encoreOffered(state) ? { encore: () => this._encore() } : {}),
-      onPlay: () => {
-        if (!dry) {
-          this._d.goTo(
-            'ShowScene',
-            nextPlaceId(
-              WORLD_DEFS.map((w) => w.id),
-              world.id,
-              stars,
-            ),
-          );
-        } else if (stars > 0) {
-          // The map shows what this show restored and opened, then sends the player on.
-          this._d.goTo('MapScene', undefined, {
-            fromShow: true,
-            playedId: world.id,
-            newStars: record.newStars,
-            ...(record.restored ? { restoredId: world.id } : {}),
-            ...(record.opened ? { openedId: record.opened } : {}),
-          });
-        } else {
-          this._d.goTo('ShowScene', world.id);
-        }
-      },
-      onHome: () => this._d.goTo(dry ? 'MapScene' : 'HomeScene'),
+      ...endRoutes({
+        goTo: (key, id, data) => this._d.goTo(key, id, data),
+        worldId: world.id,
+        stars,
+        newStars: record.newStars,
+        restored: record.restored,
+        opened: record.opened,
+        dry,
+      }),
     });
   }
 

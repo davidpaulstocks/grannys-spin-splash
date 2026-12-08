@@ -2,6 +2,7 @@
 
 import { SWEEP_GAIN_BASE } from './gestures';
 import type { ShowKit } from './showKit';
+import type { ShowState } from './showState';
 
 /** The console's hands on the show. */
 export interface ShowDebugHooks {
@@ -17,10 +18,16 @@ export interface ShowDebugHooks {
   soak(): void;
   /** Every musician on stage to full speed, as a player filling the band would. */
   fill(): void;
+  /** Sets the seconds left on the act clock (nothing in the Grand Finale, which has none). */
+  setTime(seconds: number): void;
 }
 
 /** Builds the hooks over the show's kit; `skipToGo` is the count-in's. */
-export function makeShowDebugHooks(kit: ShowKit, skipToGo: () => void): ShowDebugHooks {
+export function makeShowDebugHooks(
+  kit: ShowKit,
+  state: ShowState,
+  skipToGo: () => void,
+): ShowDebugHooks {
   return {
     start: skipToGo,
     blast: (seat) => {
@@ -33,6 +40,10 @@ export function makeShowDebugHooks(kit: ShowKit, skipToGo: () => void): ShowDebu
     },
     summon: (which) => kit.drylings.summon(which),
     soak: () => kit.drylings.soak(),
+    setTime: (seconds) => {
+      if (!Number.isFinite(state.timeLeftMs)) return;
+      state.timeLeftMs = Math.max(0, seconds) * 1000;
+    },
     fill: () => {
       for (const spinner of kit.wall.spinners) spinner.maxOut();
     },

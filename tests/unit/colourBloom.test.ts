@@ -5,7 +5,7 @@ import {
   SETTLED_PX,
   WAVE_MAX_BLOTS,
   WAVE_MIN_BLOTS,
-  WETNESS_REACH_MAX,
+  BAND_REACH_MAX,
   blotScale,
   blotTarget,
   easeRadius,
@@ -13,7 +13,7 @@ import {
   revealRadius,
   smoothstep,
   waveBlots,
-  wetnessReach,
+  bandReach,
 } from '../../src/scenes/show/bloomRules';
 import {
   GRAPHITE_RGB,
@@ -25,18 +25,18 @@ import {
 } from '../../src/scenes/show/sketch';
 
 describe('blot radius', () => {
-  it('follows charge and wetness, and is nothing when dry or silent', () => {
+  it('follows charge and bandMean, and is nothing when dry or silent', () => {
     expect(blotTarget(0, 1, 60)).toBe(0);
     expect(blotTarget(1, 0, 60)).toBe(0);
-    expect(blotTarget(1, 1, 60)).toBeCloseTo(60 * REACH_IN_RADII * WETNESS_REACH_MAX);
+    expect(blotTarget(1, 1, 60)).toBeCloseTo(60 * REACH_IN_RADII * BAND_REACH_MAX);
     expect(blotTarget(0.5, 0.5, 60)).toBeLessThan(blotTarget(1, 0.5, 60));
     expect(blotTarget(1, 0.25, 60)).toBeLessThan(blotTarget(1, 0.75, 60));
   });
 
-  it('wetness reach rises smoothly from nothing', () => {
-    expect(wetnessReach(0)).toBe(0);
-    expect(wetnessReach(0.5)).toBeGreaterThan(0.5);
-    expect(wetnessReach(2)).toBe(WETNESS_REACH_MAX);
+  it('bandMean reach rises smoothly from nothing', () => {
+    expect(bandReach(0)).toBe(0);
+    expect(bandReach(0.5)).toBeGreaterThan(0.5);
+    expect(bandReach(2)).toBe(BAND_REACH_MAX);
   });
 
   it('smoothstep is flat at both ends', () => {

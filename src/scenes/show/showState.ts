@@ -1,11 +1,10 @@
 /**
  * What a running show is doing, in one plain object the scene and its helpers share: the phase,
- * the act, the wetness, and whether Poki has been told gameplay is live. Starting and stopping
+ * the act, the act clock (the water bar), and whether Poki has been told gameplay is live. Starting and stopping
  * Poki's gameplay goes through here so that two starts or two stops can never follow each other.
  */
 
 import * as poki from '../../poki';
-import { WETNESS_START } from './showRules';
 
 /** Where the show is: playing an act, the splash wave between acts, the finale's Frenzy, the Big Finish, winding down after drying out, or the end card. */
 export type ShowPhase = 'play' | 'wave' | 'frenzy' | 'finish' | 'dried' | 'card';
@@ -23,10 +22,8 @@ export interface ShowState {
   /** The act being played, 0-based, and how many are complete. */
   act: number;
   actsDone: number;
-  /** Milliseconds into the act being played (the sun gets hotter). */
+  /** Milliseconds into the act being played. */
   actMs: number;
-  wetness: number;
-  drainScale: number;
   firstShow: boolean;
   /** The Grand Finale: a celebration that cannot dry out, with no visitors and no Dry-lings. */
   celebration: boolean;
@@ -42,6 +39,14 @@ export interface ShowState {
   /** True once the show has dried out, and once its Encore has been used (one a show). */
   driedOut: boolean;
   encoreUsed: boolean;
+  /** The act clock, which the water bar shows: milliseconds left in the act being played, its limit, and the limits' scale (1.5 in a first show, 1.25 when eased). Infinity: no clock. */
+  timeLeftMs: number;
+  limitMs: number;
+  timeScale: number;
+  /** The time the clock waits at (the first show's floor), ms, or 0. */
+  floorMs: number;
+  /** The whole second last ticked in the act's last seconds. */
+  lastSecond: number;
   /** The coins of this show already put in the save (the end card banks them once; an Encore resumes the show). */
   bankedCoins: number;
 }
@@ -57,8 +62,6 @@ export function newShowState(): ShowState {
     act: 0,
     actsDone: 0,
     actMs: 0,
-    wetness: WETNESS_START,
-    drainScale: 1,
     firstShow: false,
     celebration: false,
     bank: 0,
@@ -69,6 +72,11 @@ export function newShowState(): ShowState {
     driedOut: false,
     encoreUsed: false,
     bankedCoins: 0,
+    timeLeftMs: Infinity,
+    limitMs: Infinity,
+    timeScale: 1,
+    floorMs: 0,
+    lastSecond: -1,
   };
 }
 
@@ -96,7 +104,8 @@ export interface ShowDebugState {
   readonly phase: ShowPhase;
   readonly act: number;
   readonly actsDone: number;
-  readonly wetness: number;
+  /** The water bar's share, 0 to 1 (the act's time left over its limit). */
+  readonly water: number;
   readonly mean: number;
   readonly onStage: number;
   readonly coins: number;
@@ -115,6 +124,9 @@ export interface ShowDebugState {
   /** The visitors on stage, by id. */
   readonly visitors: readonly string[];
   readonly encoreUsed: boolean;
+  /** Seconds left on the act clock (Infinity when there is no clock), and its limit. */
+  readonly timeLeft: number;
+  readonly timeLimit: number;
   /** The Dry-lings on stage, and whether Sir Blowdry has been soaked away. */
   readonly drylings: readonly {
     readonly kind: string;

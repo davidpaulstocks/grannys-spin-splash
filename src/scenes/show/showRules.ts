@@ -1,8 +1,8 @@
 /**
  * The rules of the Show (docs/DRY_SPELL_PLAN.md section 2), pure so they are unit-tested: how big
- * each act's band is, how the wetness (the life bar and the colour of the picture) moves, what
- * completing an act does, the gentle floor and the easing for a player who keeps drying out, and
- * how many stars a show earned. Every number is a named constant, taken from the plan.
+ * each act's band is, how an act's progress moves, what completing an act does, the gentle
+ * floor and the easing for a player who keeps running out of water, and how many stars a show
+ * earned. The act's clock (the water bar) is in `showClock.ts`. Every number is a named constant, taken from the plan.
  */
 
 import { GIGS_PER_VENUE, gigFor, type GigDef } from '../../entities/world/gigs.data';
@@ -15,28 +15,14 @@ export const FIRST_ACT_MAX = 4;
 /** The second act is this share of the full band, rounded. */
 export const SECOND_ACT_SHARE = 0.6;
 
-/** The wetness a show starts with, and its ceiling. */
-export const WETNESS_START = 0.5;
-export const WETNESS_MAX = 1;
-/** Wetness per second per unit of mean charge above one half. */
-export const GAIN = 0.22;
-/** Wetness lost per second per unit of mean charge below one half, before the heat. */
-export const DRAIN = 0.45;
-/** The sun gets hotter the longer an act takes: heat is 1 + actSeconds / this. */
-export const HEAT_RAMP_S = 30;
-/** The mean charge at which wetness neither rises nor falls. */
-export const NEUTRAL_CHARGE = 0.5;
-/** Completing an act adds this much wetness. */
-export const ACT_WETNESS_BONUS = 0.25;
-/** In a player's first show wetness cannot fall below this during the first FLOOR_ACTS acts. */
+/**
+ * The wetness life is gone (2026-12-08): the water bar is the act's clock (`showClock.ts`). In a
+ * player's first show, in acts 1 and 2, the bar stops at this share of the act's limit and waits.
+ */
 export const FIRST_SHOW_FLOOR = 0.15;
 export const FLOOR_ACTS = 2;
-/** Drying out this many times running in one place eases the next try... */
+/** Running out of water this many times running in one place eases the next try (limits get longer). */
 export const DRIED_OUT_STREAK_FOR_EASING = 2;
-/** ...by scaling the drain by this. */
-export const EASED_DRAIN_SCALE = 0.7;
-/** Wetness under this makes the meter pulse Heat Orange. */
-export const LOW_WETNESS = 0.25;
 
 /** The splash wave after an act: the picture pulses and coins are paid, then the next act walks on. */
 export const WAVE_MS = 1500;
@@ -96,8 +82,7 @@ export function withFullBandBonus(
   return { progress: Math.min(1, progress + FULL_BAND_BONUS), gained: true };
 }
 
-/** After an Encore the show resumes with this wetness and every musician on stage at this share of full speed. */
-export const ENCORE_WETNESS = 0.6;
+/** After an Encore every musician on stage is at this share of full speed (the clock gets ENCORE_TIME_S). */
 export const ENCORE_SPEED_SHARE = 0.5;
 
 /** A full-speed instrument's coins on one pay tick (GigScore's table), for sizing what visitors and the chest pay. */
@@ -158,56 +143,14 @@ export function gigForBand(world: WorldDef, count: number, act = 0): GigDef {
   };
 }
 
-/**
- * Each act opens cool: the sun takes this long to reach its ordinary heat, so a band that starts
- * silent is not dried out before the player has had a chance to play it (measured 2026-12-08:
- * without it an untouched show ended 2.6 s after GO).
- */
-export const COOL_START_S = 14;
-
-/** How hot the sun is `actSeconds` into an act: nothing at the start, 1 after COOL_START_S, 2 after a further HEAT_RAMP_S. */
-export function heat(actSeconds: number): number {
-  const t = Math.max(0, actSeconds);
-  return t < COOL_START_S ? t / COOL_START_S : 1 + (t - COOL_START_S) / HEAT_RAMP_S;
-}
-
-/**
- * How fast wetness changes, per second, with the band's mean charge `mean` (0 to 1): GAIN * (m - 0.5)
- * above one half, DRAIN * (m - 0.5) * heat below it, the drain scaled by `drainScale`.
- */
-export function wetnessRate(mean: number, actSeconds: number, drainScale = 1): number {
-  const m = Math.min(1, Math.max(0, mean)) - NEUTRAL_CHARGE;
-  if (m >= 0) return GAIN * m;
-  return DRAIN * drainScale * m * heat(actSeconds);
-}
-
-/** What one step of wetness needs to know. */
-export interface WetnessStep {
-  readonly wetness: number;
-  /** The mean charge of the musicians on stage, 0 to 1. */
-  readonly mean: number;
-  readonly actSeconds: number;
-  readonly dtSeconds: number;
-  readonly drainScale?: number;
-  /** The lowest wetness may fall to (the first-show floor), 0 for none. */
-  readonly floor?: number;
-}
-
-/** Wetness after `dtSeconds`, kept between the floor and WETNESS_MAX. */
-export function stepWetness(step: WetnessStep): number {
-  const next =
-    step.wetness + wetnessRate(step.mean, step.actSeconds, step.drainScale) * step.dtSeconds;
-  return Math.min(WETNESS_MAX, Math.max(step.floor ?? 0, next));
-}
-
-/** The wetness floor: FIRST_SHOW_FLOOR in a player's first show during acts 1 and 2 (`actIndex` 0 and 1), else none. */
+/** The share of the act's limit the bar stops at: FIRST_SHOW_FLOOR in a player's first show during acts 1 and 2 (`actIndex` 0 and 1), else none. */
 export function floorFor(firstShow: boolean, actIndex: number): number {
   return firstShow && actIndex < FLOOR_ACTS ? FIRST_SHOW_FLOOR : 0;
 }
 
-/** The drain scale for a player who has dried out `streak` times running in this place. */
-export function drainScaleFor(streak: number): number {
-  return streak >= DRIED_OUT_STREAK_FOR_EASING ? EASED_DRAIN_SCALE : 1;
+/** True for a player who has run out of water `streak` times running in this place: the limits are longer. */
+export function isEased(streak: number): boolean {
+  return streak >= DRIED_OUT_STREAK_FOR_EASING;
 }
 
 /** The dried-out streak after a show: one more when it dried out, back to none on a win. */
@@ -223,20 +166,17 @@ export function starsForActs(actsCompleted: number): number {
 /** What completing an act does. */
 export interface ActOutcome {
   readonly actsCompleted: number;
-  /** Wetness after the bonus. */
-  readonly wetness: number;
   /** True when this was the last act: Splash Frenzy and the finish follow. */
   readonly finale: boolean;
   /** The act that walks on next, or null after the last. */
   readonly nextActIndex: number | null;
 }
 
-/** Completing act `actIndex` (0-based) with `wetness`: +0.25, and the next act or the finale. */
-export function completeAct(actIndex: number, wetness: number): ActOutcome {
+/** Completing act `actIndex` (0-based): the next act or the finale. */
+export function completeAct(actIndex: number): ActOutcome {
   const finale = actIndex >= ACT_COUNT - 1;
   return {
     actsCompleted: Math.min(ACT_COUNT, actIndex + 1),
-    wetness: Math.min(WETNESS_MAX, wetness + ACT_WETNESS_BONUS),
     finale,
     nextActIndex: finale ? null : actIndex + 1,
   };

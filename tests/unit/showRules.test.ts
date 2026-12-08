@@ -4,32 +4,22 @@ import { WORLD_DEFS } from '../../src/entities/world/world.data';
 import { ShowMemory } from '../../src/scenes/show/showMemory';
 import {
   ACT_BONUS_TICKS,
-  ACT_WETNESS_BONUS,
-  DRAIN,
-  EASED_DRAIN_SCALE,
   FIRST_SHOW_FLOOR,
-  GAIN,
-  COOL_START_S,
-  HEAT_RAMP_S,
-  WETNESS_MAX,
   actBonus,
   actSizes,
   completeAct,
-  drainScaleFor,
   floorFor,
+  isEased,
   fullBand,
   ACT_DECAY_SCALE,
   ACT_HOLD_MS,
   CROWD_MIN_FACTOR,
   crowdFactor,
   gigForBand,
-  heat,
   meanCharge,
   nextDryStreak,
   nextPlaceId,
   starsForActs,
-  stepWetness,
-  wetnessRate,
 } from '../../src/scenes/show/showRules';
 
 describe('act sizes', () => {
@@ -70,61 +60,7 @@ describe('act sizes', () => {
   });
 });
 
-describe('wetness', () => {
-  it('rises above half charge and falls below it, as the plan gives', () => {
-    expect(wetnessRate(1, COOL_START_S)).toBeCloseTo(GAIN * 0.5);
-    expect(wetnessRate(0.5, COOL_START_S)).toBe(0);
-    expect(wetnessRate(0, COOL_START_S)).toBeCloseTo(-DRAIN * 0.5);
-  });
-
-  it('the sun is hotter the longer an act takes', () => {
-    expect(heat(0)).toBe(0);
-    expect(heat(COOL_START_S / 2)).toBeCloseTo(0.5);
-    expect(heat(COOL_START_S)).toBe(1);
-    expect(heat(COOL_START_S + HEAT_RAMP_S)).toBe(2);
-    expect(wetnessRate(0, COOL_START_S + HEAT_RAMP_S)).toBeCloseTo(-DRAIN * 0.5 * 2);
-  });
-
-  it('a gentler drain scales only the loss', () => {
-    expect(wetnessRate(0, COOL_START_S, EASED_DRAIN_SCALE)).toBeCloseTo(
-      -DRAIN * 0.5 * EASED_DRAIN_SCALE,
-    );
-    expect(wetnessRate(1, COOL_START_S, EASED_DRAIN_SCALE)).toBeCloseTo(GAIN * 0.5);
-  });
-
-  it('steps with time, capped at the top and held at the floor', () => {
-    expect(
-      stepWetness({ wetness: 0.5, mean: 1, actSeconds: COOL_START_S, dtSeconds: 1 }),
-    ).toBeCloseTo(0.5 + GAIN * 0.5);
-    expect(stepWetness({ wetness: 0.99, mean: 1, actSeconds: COOL_START_S, dtSeconds: 10 })).toBe(
-      WETNESS_MAX,
-    );
-    expect(stepWetness({ wetness: 0.05, mean: 0, actSeconds: COOL_START_S, dtSeconds: 10 })).toBe(
-      0,
-    );
-    expect(
-      stepWetness({
-        wetness: 0.05,
-        mean: 0,
-        actSeconds: COOL_START_S,
-        dtSeconds: 10,
-        floor: FIRST_SHOW_FLOOR,
-      }),
-    ).toBe(FIRST_SHOW_FLOOR);
-  });
-
-  it('a silent band dries out from a start of one half, but not before the player has had a chance', () => {
-    let wetness = 0.5;
-    let seconds = 0;
-    while (wetness > 0 && seconds < 60) {
-      wetness = stepWetness({ wetness, mean: 0, actSeconds: seconds, dtSeconds: 0.1 });
-      seconds += 0.1;
-    }
-    expect(wetness).toBe(0);
-    expect(seconds).toBeGreaterThan(6);
-    expect(seconds).toBeLessThan(12);
-  });
-
+describe('the band', () => {
   it('the mean charge is a plain average, clamped', () => {
     expect(meanCharge([])).toBe(0);
     expect(meanCharge([1, 0, 0.5, 2])).toBeCloseTo((1 + 0 + 0.5 + 1) / 4);
@@ -132,17 +68,17 @@ describe('wetness', () => {
 });
 
 describe('the gentle floor and the easing', () => {
-  it('a first show cannot dry below the floor during acts 1 and 2 only', () => {
+  it('a first show stops the bar at the floor during acts 1 and 2 only', () => {
     expect(floorFor(true, 0)).toBe(FIRST_SHOW_FLOOR);
     expect(floorFor(true, 1)).toBe(FIRST_SHOW_FLOOR);
     expect(floorFor(true, 2)).toBe(0);
     expect(floorFor(false, 0)).toBe(0);
   });
 
-  it('drying out twice running eases the drain; a finish resets it', () => {
-    expect(drainScaleFor(0)).toBe(1);
-    expect(drainScaleFor(1)).toBe(1);
-    expect(drainScaleFor(2)).toBe(EASED_DRAIN_SCALE);
+  it('running out of water twice running eases the limits; a finish resets it', () => {
+    expect(isEased(0)).toBe(false);
+    expect(isEased(1)).toBe(false);
+    expect(isEased(2)).toBe(true);
     expect(nextDryStreak(1, true)).toBe(2);
     expect(nextDryStreak(2, false)).toBe(0);
   });
@@ -163,20 +99,18 @@ describe('the gentle floor and the easing', () => {
 });
 
 describe('completing an act', () => {
-  it('adds a quarter and walks the next act on', () => {
-    const outcome = completeAct(0, 0.5);
-    expect(outcome.wetness).toBeCloseTo(0.5 + ACT_WETNESS_BONUS);
+  it('walks the next act on', () => {
+    const outcome = completeAct(0);
     expect(outcome.actsCompleted).toBe(1);
     expect(outcome.finale).toBe(false);
     expect(outcome.nextActIndex).toBe(1);
   });
 
-  it('the third act is the finale, and wetness never passes the top', () => {
-    const outcome = completeAct(2, 0.9);
+  it('the third act is the finale', () => {
+    const outcome = completeAct(2);
     expect(outcome.finale).toBe(true);
     expect(outcome.nextActIndex).toBeNull();
     expect(outcome.actsCompleted).toBe(3);
-    expect(outcome.wetness).toBe(WETNESS_MAX);
   });
 
   it('pays ticks of a full-speed band times groove and blaster', () => {

@@ -4,14 +4,24 @@
  * visitors and the musicians' own effects.
  */
 
+import { audioOrchestra } from '../../audio/AudioOrchestra';
 import { MAX_SPINNER_SPEED } from '../../entities/spinner/spinner.data';
 import { TAP_HINT_MARGIN } from './gestures';
 import type { ShowFlow } from './ShowFlow';
 import type { ShowKit } from './showKit';
-import { FIRST_SHOW_FLOOR, floorFor, meanCharge, stepProgress, stepWetness } from './showRules';
+import {
+  isUrgent,
+  secondsShown,
+  stepClock,
+  timedOut,
+  urgencyPhase,
+  waitingAtFloor,
+  waterShare,
+} from './showClock';
+import { meanCharge, stepProgress } from './showRules';
 import { isPlaying, type ShowState } from './showState';
 
-/** The phase's work: pays the band, and lets the wetness and the act's progress rise or fall. */
+/** The phase's work: pays the band, lets the act's progress rise or fall and runs the act clock. */
 export function runShow(
   kit: ShowKit,
   state: ShowState,
@@ -29,22 +39,20 @@ export function runShow(
   if (state.phase !== 'play') return;
   state.actMs += delta;
   const mean = meanCharge(kit.wall.charges(MAX_SPINNER_SPEED));
-  state.wetness = stepWetness({
-    wetness: state.wetness,
-    mean,
-    actSeconds: state.actMs / 1000,
-    dtSeconds: delta / 1000,
-    drainScale: state.drainScale,
-    // The Grand Finale cannot dry out: the gentle floor holds for all three acts.
-    floor: state.celebration ? FIRST_SHOW_FLOOR : floorFor(state.firstShow, state.act),
-  });
   state.progress = kit.drylings.capProgress(
     stepProgress(state.progress, mean, delta / 1000),
     state.act,
   );
   kit.hud.setProgress(state.progress);
   if (state.progress >= 1) flow.actFull();
-  if (state.wetness <= 0) flow.dryOut();
+  // The act clock runs only while the act is being played, and only where there is one. It is the
+  // water bar: it drains steadily, never rises, and the show ends if it reaches empty first.
+  if (state.phase !== 'play' || !Number.isFinite(state.timeLeftMs)) return;
+  state.timeLeftMs = stepClock(state.timeLeftMs, delta, state.floorMs);
+  const second = secondsShown(state.timeLeftMs);
+  if (isUrgent(state.timeLeftMs) && second !== state.lastSecond) audioOrchestra.tick(true);
+  state.lastSecond = second;
+  if (timedOut(state.timeLeftMs)) flow.dryOut();
 }
 
 /** The gestures, rings, hints, visitors and the musicians' own effects for this frame. */
@@ -74,4 +82,16 @@ export function runExtras(kit: ShowKit, state: ShowState, time: number, delta: n
   });
   // A visitor never shares the wall with a Dry-ling.
   kit.visitors.update(time, delta, visiting && !kit.drylings.out);
+}
+
+/** The HUD for this frame: the water bar at the act clock's share (orange and pulsing in its last seconds or waiting at the floor) and the coin bank. */
+export function feedHud(kit: ShowKit, state: ShowState, time: number): void {
+  const acting = state.phase === 'play' && state.started;
+  kit.hud.update(
+    time,
+    waterShare(state.timeLeftMs, state.limitMs),
+    state.shownCoins,
+    acting ? urgencyPhase(state.timeLeftMs) : -1,
+    acting && waitingAtFloor(state.timeLeftMs, state.floorMs),
+  );
 }

@@ -71,8 +71,6 @@ export interface ShowKitConfig {
   readonly firstShow: boolean;
   /** The Grand Finale: Splash Frenzy lasts longer. */
   readonly celebration?: boolean;
-  /** Raises the wetness (a PERFECT nudges it up). */
-  readonly nudgeWetness: (amount: number) => void;
 }
 
 /** The show's parts. */
@@ -177,7 +175,6 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     spinners: () => wall.spinners,
     hand: () => (input.hasAimed() ? fire.hand : null),
     pay,
-    nudgeWetness: c.nudgeWetness,
     act: c.act,
     strike: (spinner) => tapBlast.landOn(spinner),
     fx: strikes,

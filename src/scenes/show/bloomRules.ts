@@ -1,15 +1,15 @@
 /**
  * The maths of Colour returning (docs/DRY_SPELL_PLAN.md section 2), pure so it is unit-tested:
- * how wide a musician's blot of colour is for its charge and the show's wetness, how a blot
+ * how wide a musician's blot of colour is for its charge and the band's mean charge, how a blot
  * spreads and shrinks smoothly like wet paint, the ring of blots a splash wave sends across the
  * picture, and how a baked blot picture is scaled to a wanted radius.
  */
 
-/** A blot at full charge and full wetness reaches this many instrument radii. */
+/** A blot at full charge and a band at full speed reaches this many instrument radii. */
 export const REACH_IN_RADII = 4.2;
-/** Wetness is eased by this power, so a little water still shows, and scaled to this at the top. */
-export const WETNESS_REACH_EXPONENT = 0.6;
-export const WETNESS_REACH_MAX = 1.4;
+/** The band's mean charge is eased by this power, so a little water still shows, and scaled to this at the top. */
+export const BAND_REACH_EXPONENT = 0.6;
+export const BAND_REACH_MAX = 1.4;
 /** Time constants (ms) of a blot spreading and of it shrinking back: paint spreads fast and dries slowly. */
 export const SPREAD_TAU_MS = 170;
 export const SHRINK_TAU_MS = 560;
@@ -27,16 +27,16 @@ export const WAVE_FADE_SHARE = 0.5;
 /**
  * Colour that stays: each completed act leaves this share of the picture (measured from the middle
  * of the stage toward its farthest corner) in colour for the rest of the show, so progress builds
- * up on screen. It still breathes with wetness: at zero wetness it shrinks to GROUND_DRY_SHARE of itself.
+ * up on screen. It still breathes with the band's mean charge: at a silent band it shrinks to GROUND_DRY_SHARE of itself.
  */
 export const GROUND_SHARE_BY_ACTS: readonly number[] = [0, 0.34, 0.62];
 export const GROUND_DRY_SHARE = 0.6;
 
-/** The radius of the colour that stays, for the acts completed so far and the show's wetness. */
-export function groundTarget(actsDone: number, wetness: number, coverRadius: number): number {
+/** The radius of the colour that stays, for the acts completed so far and the band's mean charge. */
+export function groundTarget(actsDone: number, bandMean: number, coverRadius: number): number {
   const index = Math.min(GROUND_SHARE_BY_ACTS.length - 1, Math.max(0, Math.floor(actsDone)));
   const share = GROUND_SHARE_BY_ACTS[index] ?? 0;
-  const w = Math.min(1, Math.max(0, wetness));
+  const w = Math.min(1, Math.max(0, bandMean));
   return coverRadius * share * (GROUND_DRY_SHARE + (1 - GROUND_DRY_SHARE) * w);
 }
 
@@ -53,15 +53,15 @@ export function smoothstep(t: number): number {
   return c * c * (3 - 2 * c);
 }
 
-/** How far colour reaches for a show with this wetness: none when dry, up to WETNESS_REACH_MAX when full. */
-export function wetnessReach(wetness: number): number {
-  const w = Math.min(1, Math.max(0, wetness));
-  return Math.pow(w, WETNESS_REACH_EXPONENT) * WETNESS_REACH_MAX;
+/** How far colour reaches for a band with this mean charge: none when dry, up to BAND_REACH_MAX when full. */
+export function bandReach(bandMean: number): number {
+  const w = Math.min(1, Math.max(0, bandMean));
+  return Math.pow(w, BAND_REACH_EXPONENT) * BAND_REACH_MAX;
 }
 
-/** The radius a musician's blot is heading for: its charge (eased), the show's wetness and the instrument's size. */
-export function blotTarget(charge: number, wetness: number, instrumentRadius: number): number {
-  return instrumentRadius * REACH_IN_RADII * smoothstep(charge) * wetnessReach(wetness);
+/** The radius a musician's blot is heading for: its charge (eased), the band's mean charge and the instrument's size. */
+export function blotTarget(charge: number, bandMean: number, instrumentRadius: number): number {
+  return instrumentRadius * REACH_IN_RADII * smoothstep(charge) * bandReach(bandMean);
 }
 
 /** One step of a radius toward its target: fast outward, slow inward, never overshooting. */

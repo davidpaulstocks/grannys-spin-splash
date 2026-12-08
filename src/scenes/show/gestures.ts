@@ -34,8 +34,6 @@ export const PERFECT_WINDOW = 0.16;
 export const PERFECT_BOOST = 2;
 /** The combo ends after this many beats with no PERFECT. */
 export const COMBO_RESET_BEATS = 2;
-/** Each PERFECT nudges the wetness up by this much. */
-export const PERFECT_WETNESS = 0.01;
 
 /** A crossing must travel at least this many radii inside the instrument's disc. */
 export const SWEEP_MIN_RADII = 1;

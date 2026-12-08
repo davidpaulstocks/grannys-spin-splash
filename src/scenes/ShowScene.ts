@@ -24,6 +24,7 @@ import { queueGunArt } from '../entities/gun/gunArtLoader';
 import { DEFAULT_GUN_ID, GUN_DEFS } from '../entities/gun/gun.data';
 import type { GunDef } from '../entities/gun/gun.types';
 import { gunAtLevel, gunLevelIn } from '../entities/gun/gunLevels';
+import { MAX_SPINNER_SPEED } from '../entities/spinner/spinner.data';
 import { SpinnerState } from '../entities/spinner/spinner.types';
 import type { WorldDef } from '../entities/world/world.types';
 import { drawWorldBackground, preloadWorldBackground } from '../entities/world/worldBackgrounds';
@@ -39,9 +40,10 @@ import { queueFinalePictures, queueShowPictures } from './show/showPictures';
 import { FINALE_BACKDROP_ID, isFinale, showWorldFor } from '../entities/world/finale.data';
 import { buildShowKit, type ShowKit } from './show/showKit';
 import { showMemory } from './show/showMemory';
-import { actSizes, drainScaleFor, fullBand, WETNESS_MAX } from './show/showRules';
+import { actSizes, fullBand, isEased, meanCharge } from './show/showRules';
+import { timeScaleFor } from './show/showClock';
 import { feedOrchestra } from './show/showAudio';
-import { runExtras, runShow } from './show/showFrame';
+import { feedHud, runExtras, runShow } from './show/showFrame';
 import { showDebugState } from './show/showDebugState';
 import { makeShowDebugHooks, type ShowDebugHooks } from './show/showDebugHooks';
 import { ShowFlow } from './show/ShowFlow';
@@ -55,7 +57,7 @@ import {
 } from './show/showState';
 import { seatPans } from './show/ShowWall';
 
-/** The water is endless in a show (wetness is the bar): the tank is topped up when it falls under this share. */
+/** The water is endless in a show (the water bar is the clock): the tank is topped up when it falls under this share. */
 const TANK_REFILL_BELOW = 0.25;
 
 export class ShowScene extends Phaser.Scene {
@@ -105,6 +107,7 @@ export class ShowScene extends Phaser.Scene {
     state.firstShow = !this._finale && isFirstShowEver(saveManager.load());
     state.celebration = this._finale;
     this._state = state;
+    state.timeScale = timeScaleFor(state.firstShow, isEased(showMemory.dryStreak(this._world.id)));
     const sizes = actSizes(fullBand(this._world));
     drawWorldBackground(this, this._finale ? FINALE_BACKDROP_ID : this._world.id);
     this._stage = this._finale ? new FinaleStage(this) : null;
@@ -120,7 +123,6 @@ export class ShowScene extends Phaser.Scene {
       act: () => state.act,
       firstShow: state.firstShow,
       celebration: this._finale,
-      nudgeWetness: (n) => (state.wetness = Math.min(WETNESS_MAX, state.wetness + n)),
     });
     this._kit = kit;
     this._flow = new ShowFlow({
@@ -134,6 +136,7 @@ export class ShowScene extends Phaser.Scene {
       goTo: (key, worldId, data) => this._goTo(key, worldId, data),
     });
 
+    this._flow.startClock();
     kit.input.on('first-input', () => this._countIn.tap());
     kit.input.on('pause', () => this._pauseGame());
     kit.meter.on('full', () => this._flow.fullBand(this.time.now));
@@ -200,11 +203,12 @@ export class ShowScene extends Phaser.Scene {
     kit.frenzy.updateWindow(time);
     runShow(kit, state, this._flow, time, delta);
     runExtras(kit, state, time, delta);
-    kit.bloom?.update(time, delta, state.wetness, state.actsDone);
+    const mean = meanCharge(kit.wall.charges(MAX_SPINNER_SPEED));
+    kit.bloom?.update(time, delta, mean, state.actsDone);
     // A thief's take comes off the number the bank shows; otherwise it never falls.
     state.shownCoins = Math.max(0, state.shownCoins - kit.pay.consumeStolen());
     state.shownCoins = Math.max(state.shownCoins, state.bank + kit.pay.displayedCoins(time));
-    kit.hud.update(time, state.wetness, state.shownCoins);
+    feedHud(kit, state, time);
   }
 
   /** GO: the show begins and Poki is told gameplay has begun. */
@@ -214,7 +218,6 @@ export class ShowScene extends Phaser.Scene {
     state.started = true;
     this._intro?.skip();
     this._intro = null;
-    state.drainScale = drainScaleFor(showMemory.dryStreak(this._world.id));
     this._kit.gestures.begin(this.time.now);
     showMemory.markStarted();
     const save = saveManager.load();
@@ -222,6 +225,7 @@ export class ShowScene extends Phaser.Scene {
     state.shownCoins = state.bank;
     if (!save.hasPlayed) saveManager.save({ ...save, hasPlayed: true });
     this._kit.pay.graceFrom(this.time.now);
+    this._flow.startClock();
     startPlay(state);
     showStarted(this._world.id);
   }
@@ -278,6 +282,6 @@ export class ShowScene extends Phaser.Scene {
 
   /** Dev tools: start, blast, sweep, summon a Dry-ling, soak, fill (see show/showDebugHooks.ts). */
   debugHooks(): ShowDebugHooks {
-    return makeShowDebugHooks(this._kit, () => this._countIn.skipToGo());
+    return makeShowDebugHooks(this._kit, this._state, () => this._countIn.skipToGo());
   }
 }

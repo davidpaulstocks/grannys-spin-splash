@@ -15,6 +15,7 @@ import {
   fullBand,
   visitorScale,
 } from '../../src/scenes/show/showRules';
+import { ACT_TIME_S, FIRST_SHOW_TIME_SCALE, timeBonus } from '../../src/scenes/show/showClock';
 import { SpinnerState } from '../../src/entities/spinner/spinner.types';
 import { formatCount } from '../../src/utils/formatCount';
 
@@ -32,6 +33,8 @@ const FREE_BLASTERS = 3;
  *  - the player holds the blaster the previous chest gave (place k holds ladder order k + 2:
  *    the Shark Soaker at the Garden, then one rung up per place restored);
  *  - the groove sits at its top level (x5) for the whole show;
+ *  - each act is won in ACT_SECONDS and pays every whole second left on its clock (the Garden's
+ *    first show has the longer first-show limits);
  *  - each act lasts 15 s with every musician on stage at full speed (a full band wins an act in
  *    about nine seconds, DRY_SPELL_PLAN section 2), and pays a full-band bonus at a stroke
  *    besides the act's own bonus;
@@ -47,15 +50,17 @@ const TREATS_PER_SHOW = 3;
 const MS_PER_SECOND = 1000;
 
 /** The coins one show pays at `band` musicians with the blaster's `boost`, by the assumptions above. */
-function showCoins(band: number, boost: number): number {
+function showCoins(band: number, boost: number, timeScale = 1): number {
   const groove = MAX_GROOVE_LEVEL;
   const ticksPerAct = (ACT_SECONDS * MS_PER_SECOND) / PAY_TICK_MS;
   let coins = 0;
-  for (const size of actSizes(band)) {
+  actSizes(band).forEach((size, act) => {
+    const left = ((ACT_TIME_S[act] ?? 0) * timeScale - ACT_SECONDS) * MS_PER_SECOND;
+    coins += timeBonus(left, size, FULL_TICK_PAY, boost);
     coins += ticksPerAct * size * FULL_TICK_PAY * groove * boost;
     coins += actBonus(size, FULL_TICK_PAY, groove, boost);
     coins += actBonus(size, FULL_TICK_PAY, groove, boost) / 2;
-  }
+  });
   const frenzyTicks = FINALE_FRENZY_MS / PAY_TICK_MS;
   coins += frenzyTicks * band * FULL_TICK_PAY * groove * boost * 2;
   const taps = (FINALE_FRENZY_MS / MS_PER_SECOND) * FRENZY_TAPS_PER_SECOND;
@@ -71,7 +76,8 @@ function journeyCoins(): number {
     const world = WORLD_DEFS.find((w) => w.id === place.id);
     const gun = GUN_LADDER[FREE_BLASTERS - 1 + index];
     if (!world || !gun) throw new Error(`no world or blaster for ${place.id}`);
-    return sum + showCoins(fullBand(world), gun.coinBoost);
+    const scale = index === 0 ? FIRST_SHOW_TIME_SCALE : 1;
+    return sum + showCoins(fullBand(world), gun.coinBoost, scale);
   }, 0);
 }
 

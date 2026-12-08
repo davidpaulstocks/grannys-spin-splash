@@ -9,118 +9,33 @@
 import Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../../assets/keys';
-import { drawCoinIcon, drawStarIcon } from '../../ui/icons';
-import { addBaked, BAKED_SCALE, bakeGraphics, bakeGraphicsRect } from '../../utils/bake';
-import { COLOUR, COLOUR_HEX, shade } from '../../utils/colour';
+import { addBaked, BAKED_SCALE } from '../../utils/bake';
+import { COLOUR_HEX } from '../../utils/colour';
 import { formatCount } from '../../utils/formatCount';
-import { pillRadius } from '../../utils/math';
 import { EASE } from '../../utils/tween';
 import { textStyle } from '../../utils/typography';
-import { COIN_PLATE, PIP_RADIUS, type ShowLayout } from './showLayout';
-import { ACT_COUNT, LOW_WETNESS, WETNESS_MAX } from './showRules';
+import type { ShowLayout } from './showLayout';
+import { ACT_COUNT } from './showRules';
+import { BAR_INSET, COIN_RADIUS, HUD_KEY, bakeHudArt } from './showHudArt';
 
 const DEPTH = 200;
-const OUTLINE_PX = 4;
-const PLATE_ALPHA = 0.95;
-const COIN_RADIUS = 20;
-const COIN_RIM_SHADE = 0.72;
-const PIP_OUTLINE_PX = 4;
-/** The stars are a little bigger than the pips they replace, and empty ones are Cloud. */
-const STAR_SCALE = 1.1;
-const STAR_EMPTY = 0xf5f2e8;
 /** A full-band bonus makes the filling star swell like this, then settle. */
 const BONUS_PULSE = { scale: 1.28, ms: 160 } as const;
-const BAR_INSET = 5;
-const BAR_GLOSS_ALPHA = 0.3;
-/** The orange pulse when wetness is low: its rate, and how bright it gets. */
-const LOW_PULSE_HZ = 2.6;
-const LOW_PULSE_MAX_ALPHA = 0.9;
-const DROP_SIZE = 13;
+/** The orange pulse in the last seconds: how bright it gets at the start of each second. */
+const LOW_PULSE_MAX_ALPHA = 1;
+/** How orange the bar stays between pulses in the last seconds, and at the floor. */
+const URGENT_BASE_ALPHA = 0.7;
+const FLOOR_BASE_ALPHA = 0.3;
+/** A bar waiting at the first show's floor pulses once a second on its own clock. */
+const FLOOR_PULSE_HZ = 1;
+/** The bar's splash when it refills: how many drops fly, how high, and how long they take. */
+const SPLASH = { drops: 7, rise: 70, ms: 520, scale: 0.9 } as const;
 /** The painted watering can's height at the bar's end, px. */
 const CAN_HEIGHT = 52;
 const COIN_POP_SCALE = 1.1;
 const COIN_POP_MS = 110;
 /** A new number may pop the text at most this often, ms. */
 const COIN_POP_EVERY_MS = 140;
-
-const KEY = {
-  plate: 'show-hud-plate',
-  coin: 'show-hud-coin',
-  starOff: 'show-hud-star-off',
-  starGold: 'show-hud-star-gold',
-  track: 'show-hud-track',
-  fill: 'show-hud-fill',
-  fillLow: 'show-hud-fill-low',
-  drop: 'show-hud-drop',
-} as const;
-
-/** The pip and bar pictures are baked once per scene run and removed with the HUD. */
-function bakeAll(scene: Phaser.Scene, layout: ShowLayout): void {
-  const { width: plateW, height: plateH } = COIN_PLATE;
-  bakeGraphicsRect(scene, KEY.plate, plateW / 2 + OUTLINE_PX, plateH / 2 + OUTLINE_PX, (g) => {
-    g.fillStyle(COLOUR.cloud, PLATE_ALPHA);
-    g.fillRoundedRect(-plateW / 2, -plateH / 2, plateW, plateH, pillRadius(plateW, plateH));
-    g.lineStyle(OUTLINE_PX, COLOUR.ink, 1);
-    g.strokeRoundedRect(-plateW / 2, -plateH / 2, plateW, plateH, pillRadius(plateW, plateH));
-  });
-  bakeGraphics(scene, KEY.coin, COIN_RADIUS + OUTLINE_PX, (g) => {
-    drawCoinIcon(g, COIN_RADIUS + 2, COLOUR.ink, COLOUR.ink);
-    drawCoinIcon(g, COIN_RADIUS, COLOUR.sunnyGold, shade(COLOUR.sunnyGold, COIN_RIM_SHADE));
-  });
-  // The three act stars: an empty outlined one, and a solid gold one that is cropped from the bottom as the act fills.
-  const half = PIP_RADIUS * STAR_SCALE + PIP_OUTLINE_PX * 2;
-  bakeGraphics(scene, KEY.starOff, half, (g) => {
-    drawStarIcon(g, PIP_RADIUS * STAR_SCALE + PIP_OUTLINE_PX, COLOUR.ink);
-    drawStarIcon(g, PIP_RADIUS * STAR_SCALE - PIP_OUTLINE_PX / 2, STAR_EMPTY);
-  });
-  bakeGraphics(scene, KEY.starGold, half, (g) => {
-    drawStarIcon(g, PIP_RADIUS * STAR_SCALE + PIP_OUTLINE_PX, COLOUR.ink);
-    drawStarIcon(g, PIP_RADIUS * STAR_SCALE - PIP_OUTLINE_PX / 2, COLOUR.sunnyGold);
-  });
-
-  const { width: barW, height: barH } = layout.bar;
-  const radius = pillRadius(barW, barH);
-  bakeGraphicsRect(scene, KEY.track, barW / 2 + OUTLINE_PX, barH / 2 + OUTLINE_PX, (g) => {
-    g.fillStyle(COLOUR.cloud, PLATE_ALPHA);
-    g.fillRoundedRect(-barW / 2, -barH / 2, barW, barH, radius);
-    g.lineStyle(OUTLINE_PX, COLOUR.ink, 1);
-    g.strokeRoundedRect(-barW / 2, -barH / 2, barW, barH, radius);
-  });
-  const fillW = barW - BAR_INSET * 2;
-  const fillH = barH - BAR_INSET * 2;
-  const fill = (face: number): ((g: Phaser.GameObjects.Graphics) => void) => {
-    return (g) => {
-      g.fillStyle(face, 1);
-      g.fillRoundedRect(-fillW / 2, -fillH / 2, fillW, fillH, pillRadius(fillW, fillH));
-      g.fillStyle(0xffffff, BAR_GLOSS_ALPHA);
-      g.fillRoundedRect(-fillW / 2 + 8, -fillH / 2 + 4, fillW - 16, fillH * 0.32, fillH * 0.16);
-    };
-  };
-  bakeGraphicsRect(scene, KEY.fill, fillW / 2, fillH / 2, fill(COLOUR.waterBlue));
-  bakeGraphicsRect(scene, KEY.fillLow, fillW / 2, fillH / 2, fill(COLOUR.heatOrange));
-  bakeGraphics(scene, KEY.drop, DROP_SIZE * 1.6, (g) => {
-    g.fillStyle(COLOUR.ink, 1);
-    g.fillTriangle(
-      0,
-      -DROP_SIZE * 1.4,
-      -DROP_SIZE * 0.95,
-      DROP_SIZE * 0.1,
-      DROP_SIZE * 0.95,
-      DROP_SIZE * 0.1,
-    );
-    g.fillCircle(0, DROP_SIZE * 0.35, DROP_SIZE * 1.05);
-    g.fillStyle(COLOUR.cloud, 1);
-    g.fillTriangle(
-      0,
-      -DROP_SIZE * 1.05,
-      -DROP_SIZE * 0.7,
-      DROP_SIZE * 0.1,
-      DROP_SIZE * 0.7,
-      DROP_SIZE * 0.1,
-    );
-    g.fillCircle(0, DROP_SIZE * 0.35, DROP_SIZE * 0.78);
-  });
-}
 
 export class ShowHud {
   private readonly _stars: Phaser.GameObjects.Image[] = [];
@@ -133,21 +48,28 @@ export class ShowHud {
   private readonly _text: Phaser.GameObjects.Text;
   private readonly _fillTexW: number;
   private readonly _fillTexH: number;
+  private readonly _barBox: ShowLayout['bar'];
   private _act = 0;
   private _done = 0;
   private _shown = -1;
   private _lastPopAt = -Infinity;
+  /** While set, the bar shows this share instead of the clock's (the pour at a win, the refill, an Encore's water). */
+  private _held: number | null = null;
+  private readonly _slide = { v: 0 };
+  private readonly _drops: Phaser.GameObjects.Image[] = [];
 
   constructor(
     private readonly _scene: Phaser.Scene,
     layout: ShowLayout,
   ) {
-    bakeAll(_scene, layout);
+    bakeHudArt(_scene, layout);
     const plate = layout.coinPlate;
-    addBaked(_scene, KEY.plate)
+    addBaked(_scene, HUD_KEY.plate)
       .setPosition(plate.x + plate.width / 2, plate.y + plate.height / 2)
       .setDepth(DEPTH);
-    addBaked(_scene, KEY.coin).setPosition(layout.coinPoint.x, layout.coinPoint.y).setDepth(DEPTH);
+    addBaked(_scene, HUD_KEY.coin)
+      .setPosition(layout.coinPoint.x, layout.coinPoint.y)
+      .setDepth(DEPTH);
     this._text = _scene.add
       .text(
         plate.x + (plate.width + COIN_RADIUS * 2) / 2 + 8,
@@ -161,9 +83,11 @@ export class ShowHud {
     for (let i = 0; i < ACT_COUNT; i++) {
       const spot = layout.pips[i];
       if (!spot) continue;
-      this._stars.push(addBaked(_scene, KEY.starOff).setPosition(spot.x, spot.y).setDepth(DEPTH));
+      this._stars.push(
+        addBaked(_scene, HUD_KEY.starOff).setPosition(spot.x, spot.y).setDepth(DEPTH),
+      );
       this._golds.push(
-        addBaked(_scene, KEY.starGold)
+        addBaked(_scene, HUD_KEY.starGold)
           .setPosition(spot.x, spot.y)
           .setDepth(DEPTH + 1),
       );
@@ -175,15 +99,15 @@ export class ShowHud {
     const bar = layout.bar;
     const cx = bar.x + bar.width / 2;
     const cy = bar.y + bar.height / 2;
-    addBaked(_scene, KEY.track).setPosition(cx, cy).setDepth(DEPTH);
+    addBaked(_scene, HUD_KEY.track).setPosition(cx, cy).setDepth(DEPTH);
     const place = (key: string): Phaser.GameObjects.Image =>
       _scene.add
         .image(bar.x + BAR_INSET, cy, key)
         .setOrigin(0, 0.5)
         .setScale(BAKED_SCALE)
         .setDepth(DEPTH + 1);
-    this._fill = place(KEY.fill);
-    this._fillLow = place(KEY.fillLow).setAlpha(0);
+    this._fill = place(HUD_KEY.fill);
+    this._fillLow = place(HUD_KEY.fillLow).setAlpha(0);
     this._fillTexW = this._fill.width;
     this._fillTexH = this._fill.height;
     const canKey = SPRITE_KEYS.mapObject('watering_can');
@@ -192,12 +116,20 @@ export class ShowHud {
       const can = _scene.add.image(bar.x + bar.height / 2 + 6, cy, canKey).setDepth(DEPTH + 2);
       can.setScale(CAN_HEIGHT / can.height);
     } else {
-      addBaked(_scene, KEY.drop)
+      addBaked(_scene, HUD_KEY.drop)
         .setPosition(bar.x + bar.height / 2 + 6, cy)
         .setDepth(DEPTH + 2);
     }
+    for (let i = 0; i < SPLASH.drops; i++) {
+      this._drops.push(
+        addBaked(_scene, HUD_KEY.drop)
+          .setDepth(DEPTH + 3)
+          .setVisible(false),
+      );
+    }
+    this._barBox = bar;
     this.setAct(0, 0);
-    this.update(0, 0, 0);
+    this.update(0, 1, 0, -1);
   }
 
   /** The act now being played (0-based) and how many have been completed: finished acts are solid gold. */
@@ -245,15 +177,81 @@ export class ShowHud {
     return { act: this._act, completed: this._done };
   }
 
-  /** One frame: the wetness bar and the coin bank's number (`coins` is the bank plus this show's coins; it never drops). */
-  update(time: number, wetness: number, coins: number): void {
-    const share = Math.min(1, Math.max(0, wetness / WETNESS_MAX));
-    const cropW = Math.max(1, this._fillTexW * share);
+  /** The bar's end of the water at `share` (0 to 1): where coins pour from. */
+  waterPoint(share: number): { x: number; y: number } {
+    const bar = this._barBox;
+    return {
+      x: bar.x + BAR_INSET + (bar.width - BAR_INSET * 2) * Math.min(1, Math.max(0, share)),
+      y: bar.y + bar.height / 2,
+    };
+  }
+
+  /** The bar slides from `from` to `to` (shares) over `ms`, ignoring the clock while it does; `hold` keeps it at `to` until `release`. */
+  slideTo(from: number, to: number, ms: number, hold: boolean): void {
+    this._scene.tweens.killTweensOf(this._slide);
+    this._slide.v = from;
+    this._held = from;
+    this._scene.tweens.add({
+      targets: this._slide,
+      v: to,
+      duration: ms,
+      ease: EASE.standardOut,
+      onUpdate: () => (this._held = this._slide.v),
+      onComplete: () => {
+        if (!hold) this._held = null;
+      },
+    });
+  }
+
+  /** The bar goes back to showing the clock. */
+  release(): void {
+    this._scene.tweens.killTweensOf(this._slide);
+    this._held = null;
+  }
+
+  /** A splash of drops from the bar's full end, as the water comes back. */
+  splash(): void {
+    const from = this.waterPoint(1);
+    this._drops.forEach((drop, i) => {
+      const dx = (i / (SPLASH.drops - 1) - 0.5) * 2 * SPLASH.rise * 1.4;
+      this._scene.tweens.killTweensOf(drop);
+      drop.setPosition(from.x - SPLASH.rise * 1.6 + (i / SPLASH.drops) * SPLASH.rise * 3.2, from.y);
+      drop
+        .setVisible(true)
+        .setAlpha(1)
+        .setScale(BAKED_SCALE * SPLASH.scale);
+      this._scene.tweens.add({
+        targets: drop,
+        x: drop.x + dx * 0.3,
+        y: from.y - SPLASH.rise * (0.6 + ((i * 3) % 4) / 5),
+        alpha: 0,
+        duration: SPLASH.ms,
+        delay: i * 30,
+        ease: EASE.standardOut,
+        onComplete: () => drop.setVisible(false),
+      });
+    });
+  }
+
+  /**
+   * One frame: the water bar at `share` (the clock's) and the coin bank's number (`coins` is the
+   * bank plus this show's coins; it never drops). `pulse` is where the last-seconds pulse is in its
+   * second (0 to 1), or -1 for none; a bar waiting at the floor passes `waiting` to pulse on its own.
+   */
+  update(time: number, share: number, coins: number, pulse: number, waiting = false): void {
+    const shown = Math.min(1, Math.max(0, this._held ?? share));
+    const cropW = Math.max(1, this._fillTexW * shown);
     this._fill.setCrop(0, 0, cropW, this._fillTexH);
     this._fillLow.setCrop(0, 0, cropW, this._fillTexH);
-    const low = wetness < LOW_WETNESS;
-    const pulse = 0.5 + 0.5 * Math.sin((time / 1000) * LOW_PULSE_HZ * Math.PI * 2);
-    this._fillLow.setAlpha(low ? LOW_PULSE_MAX_ALPHA * pulse : 0);
+    // The last seconds: Heat Orange throughout, brightest as each second begins. At the floor: it breathes.
+    const beat = 0.5 + 0.5 * Math.sin((time / 1000) * FLOOR_PULSE_HZ * Math.PI * 2);
+    const alpha =
+      pulse >= 0
+        ? URGENT_BASE_ALPHA + (1 - URGENT_BASE_ALPHA) * (1 - pulse) * (1 - pulse)
+        : waiting
+          ? FLOOR_BASE_ALPHA + (1 - FLOOR_BASE_ALPHA) * beat
+          : 0;
+    this._fillLow.setAlpha(this._held === null ? LOW_PULSE_MAX_ALPHA * alpha : 0);
 
     const whole = Math.floor(coins);
     if (whole !== this._shown) {
@@ -277,7 +275,7 @@ export class ShowHud {
 
   /** Takes the baked pictures off the scene (the objects themselves go with it). */
   destroy(): void {
-    for (const key of Object.values(KEY)) {
+    for (const key of Object.values(HUD_KEY)) {
       if (this._scene.textures.exists(key)) this._scene.textures.remove(key);
     }
   }

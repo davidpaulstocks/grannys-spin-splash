@@ -141,16 +141,16 @@ export class ColourBloom {
   }
 
   /**
-   * One frame: blots ease toward the radius each musician's charge and the show's wetness ask for,
+   * One frame: blots ease toward the radius each musician's charge and the band's mean charge ask for,
    * and the mask is redrawn on every second frame if anything moved. `time` is the scene's clock.
    */
-  update(time: number, deltaMs: number, wetness: number, actsDone = 0): void {
+  update(time: number, deltaMs: number, bandMean: number, actsDone = 0): void {
     if (this._done || !this._enabled) return;
     this._frame++;
     if (this._revealMs >= 0) this._revealMs += deltaMs;
     const progress = this._revealMs < 0 ? 0 : Math.min(1, this._revealMs / REVEAL_MS);
-    this._followBand(deltaMs, wetness);
-    this._followGround(deltaMs, wetness, actsDone);
+    this._followBand(deltaMs, bandMean);
+    this._followGround(deltaMs, bandMean, actsDone);
     for (const [seat, began] of this._surges)
       if (time - began >= SURGE_MS) this._surges.delete(seat);
     const waving =
@@ -178,12 +178,12 @@ export class ColourBloom {
   }
 
   /** Eases each seat's radius toward its target; marks the mask dirty if any moved. */
-  private _followBand(deltaMs: number, wetness: number): void {
+  private _followBand(deltaMs: number, bandMean: number): void {
     const band = this._spinners();
     for (let seat = 0; seat < Math.max(band.length, this._radii.length); seat++) {
       const spinner = band[seat];
       const target = spinner
-        ? blotTarget(spinner.playingSpeed / MAX_SPINNER_SPEED, wetness, spinner.def.r)
+        ? blotTarget(spinner.playingSpeed / MAX_SPINNER_SPEED, bandMean, spinner.def.r)
         : 0;
       const current = this._radii[seat] ?? 0;
       const next = easeRadius(current, target, deltaMs);
@@ -192,10 +192,10 @@ export class ColourBloom {
     }
   }
 
-  /** Eases the colour that stays toward what the completed acts and the wetness ask for. */
-  private _followGround(deltaMs: number, wetness: number, actsDone: number): void {
+  /** Eases the colour that stays toward what the completed acts and the band's mean charge ask for. */
+  private _followGround(deltaMs: number, bandMean: number, actsDone: number): void {
     const cover = Math.hypot(view.width, view.height) / 2;
-    const next = easeRadius(this._ground, groundTarget(actsDone, wetness, cover), deltaMs);
+    const next = easeRadius(this._ground, groundTarget(actsDone, bandMean, cover), deltaMs);
     if (next !== this._ground) this._dirty = true;
     this._ground = next;
   }
