@@ -1,242 +1,248 @@
 /**
- * Cricket Pitch: a village brass band in A flat major at 112 BPM, the kind
- * that plays on the boundary on a Sunday. It is written like a brass band
- * piece: the bass line steps down under the first three chords the way a
- * hymn does, the cornet carries a tune that moves mostly by step, and the
- * euphonium plays the countermelody that is the heart of the style,
- * moving exactly where the cornet holds still. A second cornet shadows
- * the tune a third below for the first half; a glockenspiel doubles it for
- * the second. Somewhere a bat meets a ball, and people clap politely.
+ * Cricket Pitch: a calypso steel band in G major at 112 BPM, played at the
+ * village green on a sunny afternoon.
  *
- * Written only for instruments already recorded, so the band costs no download.
- * Line-up: tuba, clarinet and cornet first (a root, a harmony and a tune).
+ * Rewritten 2026-12-08. The sound of calypso is the pans: two steel drums
+ * playing the tune in a bright, rolling, slightly lazy ring, and a rhythm
+ * section that is all syncopation and no hurry.
+ *
+ *  - ONE tune, eight bars, played right through by the lead steel pan with no
+ *    bar of rest. It opens with the first bar of Granny's theme (fifth, third,
+ *    fifth, octave), answers it falling, comes back a step lower, climbs, and
+ *    ends on the home note. Its notes are placed the calypso way, anticipating
+ *    the beat (a note on the "and of two", another on the "and of four").
+ *  - The second pan doubles it an octave under for the first half and a third
+ *    under it for the second, the way pan sections play in thirds. A trumpet
+ *    and the vibraphone double it in the second half; nobody else has a tune.
+ *  - Everything else keeps out of the way: the bass on 1, the and-of-2 and 4 (the
+ *    calypso bass), the congas as the one busy part with the 3-3-2 accents, a
+ *    guitar strumming the off-beats, an organ holding the chord, a cowbell and
+ *    a rimshot marking beats. A bat on ball (claves) knocks twice before the
+ *    cadences, and a polite crowd claps at the very end of the form.
+ *
+ * The harmony is the old calypso round: G, E minor, C, D seventh and back,
+ * ending Am7 D7 G. Plain chords from the first note.
+ *
+ * Line-up: bass, congas, the steel pan and the shaker first.
  */
 
 import type { Bars, Score } from '../orchestra/score.types';
 import { PAVILION_ROOM } from './rooms';
 import { held, line, struck } from './shared';
 
-/** The cornet's tune, in scale degrees of A flat major. */
-const CORNET_TUNE: Bars = [
-  "3 . 3 4 5 . 1' .",
-  '7 . 6 5 2 . . .',
-  "6 . 6 7 1' . 6 .",
-  "4 . 6 . 1' . . .",
-  "5 . 1' 2' 3' . 2' 1'",
-  "6 . 4' . 3' 2' 1' .",
-  "7 . 2' . 4' . 2' 7",
-  "1' . . 5 3 . 1 .",
+/** The lead pan's tune, right through, anticipating the beat. */
+const PAN_TUNE: Bars = [
+  "5 . 5 . 3 . 5 5 1' . 1' . 5 . . .",
+  "1' . 1' 7 6 . 6 5 3 . 3 . 5 . . .",
+  '4 . 4 . 2 . 4 4 6 . 6 . 4 . . .',
+  '6 . 5 . 4 . 3 . 2 . 2 . . . . .',
+  "5 . 5 . 3 . 5 5 1' . 1' . 3' . . .",
+  "3' . 2' . 1' . 2' 3' 2' . 1' . 7 . . .",
+  "6 . 6 . 7 . 1' 1' 2' . 2' . 7 . . .",
+  "1' . 1' . . . 5 . 1' . . . . . . .",
+];
+/** What a barely-spinning pan plays of it. */
+const PAN_LIGHT: Bars = [
+  "5 . . . 1' . . .",
+  "1' . . . 3 . . .",
+  '4 . . . 6 . . .',
+  '6 . . . 2 . . .',
+  "5 . . . 3' . . .",
+  "3' . . . 7 . . .",
+  "6 . . . 2' . . .",
+  "1' . . . 1' . . .",
+];
+/** The second pan: the tune an octave under, then a third under it. */
+const PAN_SECOND: Bars = [
+  "5, . 5, . 3, . 5, 5, 1', . 1', . 5, . . .",
+  "1', . 1', 7, 6, . 6, 5, 3, . 3, . 5, . . .",
+  '4, . 4, . 2, . 4, 4, 6, . 6, . 4, . . .',
+  '6, . 5, . 4, . 3, . 2, . 2, . . . . .',
+  "3 . 3 . 1 . 3 3 6 . 6 . 1' . . .",
+  "1' . 7 . 6 . 7 1' 7 . 6 . 5 . . .",
+  '4 . 4 . 5 . 6 6 7 . 7 . 5 . . .',
+  '6 . 6 . . . 3 . 6 . . . . . . .',
+];
+/** The trumpet and the vibraphone join the tune for the second half. */
+const SECOND_HALF_ONLY: Bars = ['.', '.', '.', '.', ...PAN_TUNE.slice(4)];
+/** The flute fills only where the tune rests: the ends of bars four and eight. */
+const FLUTE_FILL: Bars = [
+  '.',
+  '.',
+  '.',
+  '. . . . . . . . . . . . . 4 5 6',
+  '.',
+  '.',
+  '.',
+  ". . . . . . . . . . . . 3' 2' 1' .",
 ];
 
-/** The euphonium's countermelody: it moves where the cornet rests. */
-const EUPHONIUM: Bars = [
-  '. . . . 3 - 2 1',
-  '2 - - - . . 5, -',
-  '. . . . 1 - 7, 6,',
-  '6, - - - 4 - - -',
-  '. . . . 3 - 5 -',
-  '4 - - - 6 - - -',
-  '5 - 4 - 2 - 7, -',
-  '1 - - - - - . .',
-];
+/** The congas, the one busy part: the 3-3-2 with its accents. */
+const CONGAS = 'x! . x? x . x? x! . x! . x? x . x? x! .';
+const BASS = ['z . . . . . z . . . . . z . . .', 'z . . . . . f . . . . . z . . .'];
+const STRUM = '. . a+b+c . . . a+b+c . . . a+b+c . . . a+b+c .';
 
-/** The second cornet: a third under the tune for the first half, then it rests while the bells take over. */
-const SECOND_CORNET: Bars = [
-  '1 . 1 2 3 . 5 .',
-  '5 . 4 3 7, . . .',
-  '4 . 4 5 6 . 4 .',
-  '2 . 4 . 6 . . .',
-  '.',
-  '.',
-  '.',
-  '.',
-];
+const SUNNY_FILTER = { closedHz: 1100, openHz: 17000 } as const;
 
 export const CRICKET_SCORE: Score = {
   id: 'cricket',
   bpm: 112,
-  tonic: 'Ab',
+  tonic: 'G',
   mode: 'major',
-  chords: ['Ab', 'Eb/G', 'Fm', 'Db', 'Ab/Eb', 'Db', 'Eb7', 'Ab'],
+  chords: ['G', 'Em7', 'C', 'D7', 'G', 'Em7', 'Am7 D7', 'G'],
   swing: 0,
-  // Levelled against the Garden's band by offline render (docs/BANDS.md).
   trim: 1.4,
+  fx: { fullness: SUNNY_FILTER },
 
   bed: [
-    line('horn_sus', 56, 0.12, ['a+c - - -'], true),
-    line('tuba_stac', 44, 0.28, ['z . . .']),
-    line('triangle', 0, 0.08, ['. . x? .']),
+    line('syn_organ', 43, 0.1, ['a+c - - - - - - -'], true),
+    line('shaker', 0, 0.08, ['x? . x? . x? . x? .']),
   ],
 
   seats: [
-    struck('tuba', 'Tuba', 'tuba_stac', 44, 1.1, ['z . . . f, . . .'], {
-      light: ['z . . .'],
-      sprayFloor: 56,
+    struck('bass', 'Steel Bass', 'ebass_stac', 31, 0.98, BASS, {
+      icon: 'bass_guitar',
+      light: ['z . . . . . . .'],
+      sprayFloor: 43,
     }),
-    struck('clarinet', 'Village Clarinet', 'clarinet_stac', 56, 0.75, ['. a c d . c b a'], {
-      light: ['. a . c'],
+    struck('congas', 'Congas', 'conga', 0, 0.96, [CONGAS], {
+      icon: 'congas',
+      light: ['x . . . x . . .'],
     }),
-    struck('cornet', 'Cornet', 'trumpet_stac', 68, 0.9, CORNET_TUNE, {
-      icon: 'trumpet',
-      light: [
-        "3 . 5 1'",
-        '7 . 2 .',
-        "6 . 1' 6",
-        "4 6 1' .",
-        "5 . 3' .",
-        "6 4' 3' 1'",
-        "7 2' 4' 2'",
-        "1' . 3 1",
-      ],
-      ornament: line('trumpet_stac', 80, 0.3, ['. . . . . . . c']),
+    struck('pan', 'Lead Steel Pan', 'syn_steelpan', 67, 1.0, PAN_TUNE, {
+      icon: 'vibraphone',
+      light: PAN_LIGHT,
+      ornament: line('syn_steelpan', 79, 0.3, PAN_TUNE),
+      tremolo: { rateHz: 9, depth: 0.25 },
     }),
-    struck('snare', 'Snare Drum', 'snare', 0, 0.7, ['x . x? x? x . x x', 'x . x? x? x x! . .'], {
+    struck('shaker', 'Shaker', 'shaker', 0, 0.68, ['x x? x x? x x? x x?'], {
       light: ['x . x .'],
     }),
-    held('euphonium', 'Euphonium', 'trombone_sus', 56, 0.85, EUPHONIUM, {
-      icon: 'euphonium',
-      light: [
-        '. . 3 1',
-        '2 - . .',
-        '. . 1 6,',
-        '6, - 4 -',
-        '. . 3 5',
-        '4 - 6 -',
-        '5 4 2 7,',
-        '1 - - -',
-      ],
+    struck('guitar', 'Strummed Guitar', 'jazz_guitar', 52, 0.52, [STRUM], {
+      icon: 'acoustic_guitar',
+      light: ['. . a+b+c . . . . .'],
     }),
-    struck('horns', 'Tenor Horns', 'trombone_stac', 56, 0.55, ['. . a+c . . . a+c .'], {
-      icon: 'french_horn',
-      light: ['. a+c . a+c'],
+    struck('pan2', 'Second Steel Pan', 'syn_steelpan', 67, 0.77, PAN_SECOND, {
+      icon: 'vibraphone',
+      light: ['.'],
+      tremolo: { rateHz: 8, depth: 0.25 },
+    }),
+    held('organ', 'Island Organ', 'syn_organ', 48, 0.4, ['a+b+c - - - - - - -'], {
+      light: ['a+c - - -'],
+    }),
+    struck('cowbell', 'Cowbell', 'cowbell', 0, 0.4, ['x . . . x . . . x . . . x . . .'], {
+      light: ['x . . . . . . .'],
+    }),
+    struck('rim', 'Rim Click', 'rimshot', 0, 0.4, ['. . . . x . . . . . . . x . . .'], {
+      icon: 'snare_drum',
+      light: ['. . . . x . . .'],
+    }),
+    struck('kick', 'Bass Drum', 'kick', 0, 0.57, ['x . . . . . x . . . . . . . . .'], {
+      icon: 'bass_drum',
+      light: ['x . . .'],
+    }),
+    struck('marimba', 'Marimba', 'marimba', 55, 0.4, ['a . . . c . . .'], {
+      light: ['a . . .'],
     }),
     struck(
-      'glock',
-      'Boundary Bells',
-      'glock',
-      80,
-      0.5,
+      'bat',
+      'Bat on Ball',
+      'claves',
+      0,
+      0.57,
       [
         '.',
         '.',
         '.',
+        '. . . . . . . . . . . . x . . .',
         '.',
-        "5 . 1' 2' 3' . 2' 1'",
-        "6 . 4' . 3' 2' 1' .",
-        "7 . 2' . 4' . 2' 7",
-        "1' . . 5 3 . 1 .",
+        '.',
+        '.',
+        '. . . . . . . . . . . . x . x .',
       ],
       {
-        light: ['.', '.', '.', '.', "5 . 3' .", "6 . 3' .", "7 . 4' .", "1' . 3 ."],
+        icon: 'anvil',
+        light: ['.'],
+        with: [line('syn_crowd', 0, 0.12, ['.', '.', '.', '.', '.', '.', '.', 'x - - - - - - -'])],
       },
     ),
-    struck('cornet2', 'Second Cornet', 'trumpet_stac', 68, 0.55, SECOND_CORNET, {
-      icon: 'trumpet',
-      light: ['1 . 3 5', '5 . 7, .', '4 . 6 4', '2 4 6 .', '.', '.', '.', '.'],
+    struck('trumpet', 'Trumpet', 'trumpet_stac', 62, 0.57, SECOND_HALF_ONLY, {
+      light: ['.'],
     }),
-    struck('baritone', 'Baritone Horn', 'trombone_stac', 44, 0.55, ['z . . t . . f .'], {
-      icon: 'euphonium',
-      light: ['z . . t'],
+    struck('vibes', 'Vibraphone', 'vibes', 67, 0.46, SECOND_HALF_ONLY, {
+      light: ['.'],
     }),
-    struck('bassdrum', 'Bass Drum', 'bass_drum', 0, 0.95, ['x . . . x? . . .'], {
-      light: ['x . . .'],
+    held('flute', 'Flute', 'flute_sus', 67, 0.46, FLUTE_FILL, {
+      light: ['.'],
     }),
-    struck('bird', 'Skylark Piccolo', 'flute_stac', 80, 0.45, ['.', '. . . . . c . c', '.', '.'], {
-      icon: 'flute',
-      light: ['.', '. . . c', '.', '.'],
-    }),
-    struck('thwack', 'Bat and Ball', 'claves', 0, 0.6, ['.', '.', '.', '. . . . x . . .'], {
-      icon: 'clappers',
-      light: ['.', '.', '.', '. . x .'],
-    }),
-    struck(
-      'applause',
-      'Polite Applause',
-      'shaker',
-      0,
-      0.4,
-      ['.', '.', '.', '.', '.', '.', '.', 'x x x x x x x x'],
-      {
-        icon: 'maracas',
-        light: ['.', '.', '.', '.', '.', '.', '.', 'x x x x'],
-      },
-    ),
-    struck('triangle', 'Triangle', 'triangle', 0, 0.4, ['. . . . . . x .'], {
-      light: ['. . . x'],
-    }),
-    struck('timpani', 'Kettle Drum', 'timpani', 44, 0.75, ['r . . . . . . .', '. . . . f, . r .'], {
-      icon: 'bass_drum',
-      light: ['r . . .', '. . f, .'],
-    }),
-    struck('clock', 'Pavilion Clock', 'cowbell', 0, 0.4, ['x . . . . . . .', '.', '.', '.'], {
-      light: ['x . . .', '.', '.', '.'],
-    }),
-    struck('roller', 'Pitch Roller', 'cello_pizz', 44, 0.5, ['z . . . . . z .'], {
-      icon: 'cello',
+    struck('bpan', 'Bass Pan', 'syn_steelpan', 43, 0.46, ['z . . . . . . . z . . . . . . .'], {
+      icon: 'vibraphone',
       light: ['z . . .'],
+      tremolo: { rateHz: 7, depth: 0.2 },
     }),
-    struck(
-      'cymbals',
-      'Cymbals',
-      'cymbal_crash',
-      0,
-      0.45,
-      ['.', '.', '.', '.', '.', '.', '.', '. . . . x . . .'],
-      {
-        light: ['.', '.', '.', '.', '.', '.', '.', '. . x .'],
-      },
-    ),
+    struck('glock', 'Glockenspiel', 'glock', 79, 0.34, ['c . . . . . . .', '.'], {
+      light: ['.'],
+    }),
+    struck('tambourine', 'Tambourine', 'tambourine', 0, 0.34, ['. . x . . . x . . . x . . . x .'], {
+      light: ['. . x .'],
+    }),
   ],
 
   lineup: [
-    'tuba',
-    'clarinet',
-    'cornet',
-    'snare',
-    'euphonium',
-    'horns',
+    'bass',
+    'congas',
+    'pan',
+    'shaker',
+    'guitar',
+    'pan2',
+    'organ',
+    'cowbell',
+    'rim',
+    'kick',
+    'marimba',
+    'bat',
+    'trumpet',
+    'vibes',
+    'flute',
+    'bpan',
     'glock',
-    'cornet2',
-    'baritone',
-    'bassdrum',
-    'bird',
-    'thwack',
-    'applause',
-    'triangle',
-    'timpani',
-    'clock',
-    'roller',
-    'cymbals',
+    'tambourine',
   ],
 
-  // The last third: the last over of the day.
+  // The last third: the second pan rolls on a repeated note and the tom sings along.
   finale: [
-    line('trumpet_stac', 68, 0.4, ['a . c a . c d c']),
-    line('snare', 0, 0.35, ['x x? x? x x x? x! x']),
-    line('timpani', 44, 0.45, ['r . f, . r . . r']),
+    line('syn_steelpan', 79, 0.3, ['c c c c c c c c b b b b b b b b']),
+    line('tom_lo', 0, 0.3, ['.', '. . . . . . . . . . . . x . x x']),
   ],
-  // Howzat: the whole band stands up.
+  // Jump-up: the pans roll the chord high over the congas and the whole crowd.
   frenzy: [
-    line('trumpet_stac', 68, 0.6, ['r . r . t . f .', 'o . . f o . . .']),
-    line('trombone_stac', 44, 0.5, ['z . f . z . f .']),
-    line('glock', 68, 0.34, ['d . c . a . c . d c a c d c a c']),
-    line('snare', 0, 0.4, ['x . x x! x . x x!']),
-    line('bass_drum', 0, 0.8, ['x . x? . x . x x']),
+    line('syn_steelpan', 79, 0.5, ['c c c c d d d d c c c c b b b b']),
+    line('syn_steelpan', 67, 0.4, ['a . c . a . c . b . d . b . d .']),
+    line('conga', 0, 0.45, [CONGAS]),
+    line('trumpet_stac', 62, 0.35, ['r . . r . . r . f . . f . . f .']),
+    line('syn_crowd', 0, 0.2, ['x - - - - - - -']),
+    line('tambourine', 0, 0.3, ['x . x . x . x . x . x . x . x .']),
   ],
 
-  // A village pavilion on the green: a little wooden echo, bright from the start; the band's own snare, brass and bells play the set pieces.
+  // A village pavilion on the green: a little wooden echo, bright from the start.
   room: PAVILION_ROOM,
   palette: {
     instruments: {
       roll: 'snare_roll',
-      ting: 'triangle',
+      swell: 'cymbal_swell',
+      crash: 'cymbal_crash',
+      shimmer: 'sleighbells',
+      ting: 'cowbell',
       boom: 'timpani',
-      thump: 'bass_drum',
-      bass: 'tuba_stac',
-      sustain: 'horn_sus',
-      lead: 'trumpet_stac',
-      chime: 'glock',
-      tap: 'xylo',
+      thump: 'kick',
+      bass: 'ebass_stac',
+      sustain: 'syn_organ',
+      pad: 'syn_organ',
+      lead: 'syn_steelpan',
+      pluck: 'harp',
+      chime: 'syn_steelpan',
+      tap: 'syn_steelpan',
+      knock: 'marimba',
     },
   },
 };

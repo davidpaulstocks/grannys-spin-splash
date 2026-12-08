@@ -1,242 +1,271 @@
 /**
- * Office: bossa nova in F sharp major at 104 BPM, the music a nice lift
- * would play. The harmony is the richest in the game (every chord a
- * seventh, moving ii-V-I the way jazz does), the bass rocks between root
- * and fifth just ahead of the beat, the guitar and a rim click play the
- * bossa pattern against each other, and the vibraphone plays a relaxed tune
- * that starts each phrase on the beat and finishes it off the beat. A
- * typewriter clatters along in the background and its bell rings at the
- * end of each line; a clarinet holds the notes that steer the chords.
+ * Office: a bossa nova lounge in F major at 108 BPM, the lifts' music after
+ * hours, with a typewriter somewhere in the next room.
  *
- * Written for instruments already recorded, so the band costs no download.
- * Line-up: bass, guitar and vibraphone first (a root, a harmony and a tune).
+ * Rewritten 2026-12-08. Bossa nova is a very quiet machine with a very exact
+ * rhythm: the nylon guitar plays a syncopated pattern with its thumb on the
+ * bass and its fingers on the chords, the bass lands on one and the "and" of
+ * two, and the rim clicks the bossa clave (x . . x . . x . . . x . . x . .)
+ * under all of it, never changing.
+ *
+ *  - ONE tune, eight bars, played right through by the vibraphone with its
+ *    motor tremolo on, late and lazy: every note a hair after where it is
+ *    expected (the notes sit on the anticipated sixteenths). It opens with the
+ *    first bar of Granny's theme, answers falling, comes back a third lower,
+ *    climbs, and ends on the home note, F.
+ *  - The tenor sax doubles it a third below for the second half, the flute an
+ *    octave above in the second half. A muted trumpet has the one counter-line,
+ *    in the last bar where the tune holds still.
+ *  - The electric piano holds the chord, the cello-like pad swells in the second
+ *    half, brushes and a chick mark beats softly, a wall clock ticks, and the
+ *    typewriter, in bursts of four, taps in the first beat of every other bar
+ *    with a glockenspiel ding when the carriage returns.
+ *
+ * Harmony: Fmaj7, Gm7, Am7, Dm7; Gm7, C7, Fmaj7, Gm7 to C7. Plain chords.
+ * Line-up: guitar, bass, the clave and the vibraphone first.
  */
 
 import type { Bars, Score } from '../orchestra/score.types';
 import { LOUNGE_ROOM } from './rooms';
 import { held, line, struck } from './shared';
 
-/** The vibraphone's tune, in scale degrees of F sharp major. */
-const LIFT_TUNE: Bars = [
-  '5 . 3 . . 5 6 5',
-  '4 . 2 . 7, . 2 4',
-  "3 . 5 . . 7 1' 7",
-  '6 . . . 3 . . .',
-  "2 . 4 . . 6 1' 6",
-  "5 . 7 . . 2' 4' 2'",
-  "3' . 2' 1' 6 . 3 .",
-  '2 . 4 6 5 . . .',
+/** The vibraphone's tune, right through, late and lazy. */
+const VIBES_TUNE: Bars = [
+  "5 - - 3 - - 5 - . . 1' - - - 5 .",
+  "1' - - 7 - - 6 - . . 5 - - - 3 .",
+  '3 - - 1 - - 3 - . . 6 - - - 3 .',
+  '2 - - 3 - - 2 - . . 1 - - - . .',
+  "5 - - 3 - - 5 - . . 1' - - - 3' .",
+  "3' - - 2' - - 1' - . . 2' - - - 3' .",
+  "2' - - 1' - - 7 - . . 6 - - - 5 .",
+  "1' - - - - - - - - - - - - - - -",
 ];
+/** What a barely-spinning vibraphone plays of it. */
+const VIBES_LIGHT: Bars = [
+  "5 - - - . . . . 1' - - - . . . .",
+  "1' - - - . . . . 5 - - - . . . .",
+  '3 - - - . . . . 6 - - - . . . .',
+  '2 - - - . . . . 1 - - - . . . .',
+  "5 - - - . . . . 3' - - - . . . .",
+  "3' - - - . . . . 2' - - - . . . .",
+  "2' - - - . . . . 5 - - - . . . .",
+  "1' - - - - - - -",
+];
+/** The tenor waits out the first half, then doubles the tune a third below. */
+const TENOR_THIRD: Bars = [
+  '.',
+  '.',
+  '.',
+  '.',
+  "3 - - 1 - - 3 - . . 6 - - - 1' .",
+  "1' - - 7 - - 6 - . . 7 - - - 1' .",
+  '7 - - 6 - - 5 - . . 4 - - - 3 .',
+  '6 - - - - - - - - - - - - - - -',
+];
+/** The flute doubles the tune in the second half. */
+const FLUTE_SECOND_HALF: Bars = ['.', '.', '.', '.', ...VIBES_TUNE.slice(4)];
+/** The typewriter: a burst of four in bars 1, 3, 5 and 7, the carriage returning in bars 4 and 8. */
+const TYPEWRITER: Bars = [
+  'x x x x . . . . . . . . . . . .',
+  '.',
+  'x x x x . . . . . . . . . . . .',
+  '.',
+  'x x x x . . . . . . . . . . . .',
+  '.',
+  'x x x x . . . . . . . . . . . .',
+  '.',
+];
+/** The ding of the carriage. */
+const DING: Bars = [
+  '.',
+  '.',
+  '.',
+  '. . . . . . . . c . . . . . . .',
+  '.',
+  '.',
+  '.',
+  '. . . . . . . . c . . . . . . .',
+];
+/** The muted trumpet's single counter-line: the last bar only, where the tune holds a note. */
+const COUNTER: Bars = ['.', '.', '.', '.', '.', '.', '.', '5 - - - 3 - - - 1 - - - . . . .'];
+/** The harp fills the rest at the end of bar four. */
+const HARP_FILL: Bars = ['.', '.', '.', '. . . . . . . . . . . . . . a b', '.', '.', '.', '.'];
 
-/** The clarinet's guide tones: the third or seventh of each chord, held, so the harmony is always spelled out. */
-const GUIDE_TONES: Bars = [
-  '7 - - - - - - -',
-  "1' - - - 7 - - -",
-  '7 - - - 5 - - -',
-  '5 - - - - - - -',
-  '4 - - - - - - -',
-  '4 - - - 7 - - -',
-  '5 - - - - - - -',
-  '4 - - - 7 - - -',
-];
+/** The bossa clave on the rim. */
+const CLAVE = 'x . . x . . x . . . x . . x . .';
+/** The nylon guitar: a bass note and chords on the syncopation. */
+const COMP = 'z . . . . . a+b+c . . . a+b+c . . . . .';
+const BASS = 'z . . . . . f . z . . . . . f .';
+
+const LOUNGE_FILTER = { closedHz: 900, openHz: 15000 } as const;
+const MOTOR = { rateHz: 5, depth: 0.4 } as const;
 
 export const OFFICE_SCORE: Score = {
   id: 'office',
-  bpm: 104,
-  tonic: 'F#',
+  bpm: 108,
+  tonic: 'F',
   mode: 'major',
-  chords: ['F#maj7', 'G#m7 C#7', 'F#maj7', 'D#m7', 'G#m7', 'C#7', 'A#m7 D#m7', 'G#m7 C#7'],
+  chords: ['Fmaj7', 'Gm7', 'Am7', 'Dm7', 'Gm7', 'C7', 'Fmaj7', 'Gm7 C7'],
   swing: 0,
+  fx: { fullness: LOUNGE_FILTER },
 
   bed: [
-    line('jazz_guitar', 54, 0.12, ['a+c . . a+c']),
-    line('jazz_bass', 30, 0.28, ['r . . .']),
-    line('shaker', 0, 0.1, ['x? x x? x']),
+    line('epiano', 48, 0.1, ['a+c - - - - - - -'], true),
+    line('hat_chick', 0, 0.08, ['. . . . x? . . . . . . . x? . . .']),
   ],
 
   seats: [
-    struck('bass', 'Upright Bass', 'jazz_bass', 30, 0.9, ['r . . f f . . r'], {
-      light: ['r . f .'],
-      sprayFloor: 42,
-    }),
-    struck('guitar', 'Bossa Guitar', 'jazz_guitar', 54, 0.65, ['a+b+c . . a+b+c . a+b+c . .'], {
+    struck('guitar', 'Nylon Guitar', 'jazz_guitar', 45, 0.7, [COMP], {
       icon: 'acoustic_guitar',
-      light: ['a+c . . a+c'],
+      light: ['z . . . . . . .'],
     }),
-    struck('vibes', 'Vibraphone', 'vibes', 66, 0.8, LIFT_TUNE, {
-      light: [
-        '5 3 . 6',
-        '4 2 7, 4',
-        "3 5 . 1'",
-        '6 . 3 .',
-        "2 4 . 1'",
-        "5 7 . 4'",
-        "3' 2' 6 3",
-        '2 4 5 .',
-      ],
-      ornament: line('vibes', 78, 0.25, ['. . . . . . . c']),
+    struck('bass', 'Soft Bass', 'jazz_bass', 31, 0.75, [BASS], {
+      light: ['z . . . . . . .'],
+      sprayFloor: 43,
     }),
-    struck('rim', 'Rim Click', 'sidestick', 0, 0.6, ['x . . x . . x . . . x . . x . .'], {
+    struck('clave', 'Rim Click', 'sidestick', 0, 0.55, [CLAVE], {
       icon: 'snare_drum',
-      light: ['x . . x'],
+      light: ['x . . x . . . .'],
     }),
-    struck(
-      'brushes',
-      'Brushes',
-      'brush_snare',
-      0,
-      0.5,
-      ['x? x? x x? x? x x? x? x? x? x x? x? x x? x?'],
-      {
-        icon: 'snare_drum',
-        light: ['x? x x? x'],
-      },
-    ),
-    held('clarinet', 'Clarinet', 'clarinet_sus', 54, 0.5, GUIDE_TONES, {
-      light: ['7 -', "1' 7", '7 5', '5 -', '4 -', '4 7', '5 -', '4 7'],
+    struck('vibes', 'Vibraphone', 'vibes', 60, 1.0, VIBES_TUNE, {
+      light: VIBES_LIGHT,
+      tremolo: MOTOR,
+      ornament: line('vibes', 72, 0.25, VIBES_TUNE),
     }),
-    struck(
-      'typewriter',
-      'Typewriter',
-      'claves',
-      0,
-      0.4,
-      ['x x . x x x . x . x x . x x . .', '. x x . x . x x x . x x . x . .'],
-      {
-        icon: 'clappers',
-        light: ['x x . x', '. x x .'],
-      },
-    ),
+    held('epiano', 'Electric Piano', 'epiano', 48, 0.35, ['a+b+c - - - - - - -'], {
+      icon: 'electric_piano',
+      light: ['a+c - - -'],
+    }),
+    held('tenor', 'Tenor Sax', 'tenor_sus', 60, 0.55, TENOR_THIRD, {
+      light: ['.'],
+    }),
+    struck('typewriter', 'Typewriter', 'syn_tick', 0, 0.4, TYPEWRITER, {
+      icon: 'clappers',
+      light: ['x x . .'],
+      with: [line('glock', 79, 0.3, DING)],
+    }),
+    held('flute', 'Flute', 'flute_sus', 65, 0.4, FLUTE_SECOND_HALF, {
+      light: ['.'],
+    }),
+    struck('shaker', 'Shaker', 'shaker', 0, 0.25, ['x x? x x? x x? x x?'], {
+      light: ['x . x .'],
+    }),
+    struck('chick', 'Hi-hat Chick', 'hat_chick', 0, 0.3, ['. . . . x . . . . . . . x . . .'], {
+      icon: 'cymbal',
+      light: ['. . x .'],
+    }),
+    struck('harp', 'Harp', 'harp', 53, 0.3, HARP_FILL, {
+      light: ['.'],
+    }),
+    held('trumpet', 'Muted Trumpet', 'trumpet_mute', 65, 0.4, COUNTER, {
+      icon: 'trumpet',
+      light: ['.'],
+    }),
     struck(
       'bell',
-      'Typewriter Bell',
-      'triangle',
+      'Ride Bell',
+      'ride_bell',
       0,
-      0.45,
-      ['.', '.', '.', '. . . . . . . x', '.', '.', '.', '. . . . . . x .'],
+      0.25,
+      ['x . . . . . . .', '.', '.', '.', 'x . . . . . . .', '.', '.', '.'],
       {
-        icon: 'glockenspiel',
-        light: ['.', '.', '.', '. . . x'],
+        icon: 'cymbal',
+        light: ['.'],
       },
     ),
-    struck('piano', 'Piano', 'piano', 66, 0.45, ['. . . . . . a+c .', '. . a+c . . . . .'], {
-      light: ['. . . a+c', '. a+c . .'],
+    struck('clock', 'Wall Clock', 'syn_tick', 0, 0.15, ['x . . . x . . . x . . . x . . .'], {
+      icon: 'clappers',
+      light: ['x . . .'],
     }),
-    struck('shaker', 'Shaker', 'shaker', 0, 0.4, ['x x? x x? x x? x x? x x? x x? x x? x x?'], {
-      light: ['x . x .'],
-    }),
-    struck('kick', 'Soft Kick', 'kick_soft', 0, 0.8, ['x . . x x . . x'], {
+    struck('kick', 'Soft Kick', 'kick_soft', 0, 0.35, ['x . . . . . . . x . . . . . . .'], {
       icon: 'bass_drum',
-      light: ['x . x .'],
+      light: ['x . . .'],
     }),
-    struck('flute', 'Flute', 'flute_stac', 78, 0.5, ['.', '.', '.', ". . . . 5 6 1' 3'"], {
-      light: ['.', '.', '.', '. . 5 .'],
-    }),
-    struck('cooler', 'Water Cooler', 'tom_lo', 0, 0.5, ['. . . . . . x? .', '.'], {
-      icon: 'tom_toms',
-      light: ['. . . x?', '.'],
-    }),
-    struck(
-      'phone',
-      'Ringing Phone',
-      'glock',
-      66,
-      0.4,
-      ['.', '.', '.', '.', '.', 'c d c d c d c d . . . . . . . .', '.', '.'],
-      {
-        icon: 'glockenspiel',
-        light: ['.', '.', '.', '.', '.', 'c d . .', '.', '.'],
-      },
-    ),
-    struck('stapler', 'Stapler', 'rimshot', 0, 0.45, ['. . . . . . . x', '.'], {
-      icon: 'snare_drum',
-      light: ['. . . x', '.'],
+    struck('ride', 'Ride', 'ride', 0, 0.18, ['x . . . x . . . x . . . x . . .'], {
+      icon: 'cymbal',
+      light: ['x . . .'],
     }),
     held(
-      'sax',
-      'Tenor Sax',
-      'tenor_sus',
-      54,
-      0.5,
-      ['.', '.', '.', '.', '.', '.', '.', 'c - - - b - - -'],
+      'pad',
+      'Office Pad',
+      'syn_pad',
+      53,
+      0.2,
+      [
+        '.',
+        '.',
+        '.',
+        '.',
+        'r+f - - - - - - -',
+        'r+f - - - - - - -',
+        'r+f - - - - - - -',
+        'r+f - - - - - - -',
+      ],
       {
-        icon: 'saxophone',
-        light: ['.', '.', '.', '.', '.', '.', '.', 'c - b -'],
+        icon: 'synthesiser',
+        light: ['.'],
       },
     ),
-    struck(
-      'trumpet',
-      'Muted Trumpet',
-      'trumpet_mute',
-      66,
-      0.45,
-      ['.', '. . . . . . c .', '.', '.'],
-      {
-        light: ['.', '. . . c', '.', '.'],
-      },
-    ),
-    held('cello', 'Cello', 'cello_sus', 42, 0.45, ['z - - - - - - -'], {
-      light: ['z -'],
+    struck('glock', 'Glockenspiel', 'glock', 79, 0.25, ['c . . . . . . .', '.'], {
+      light: ['.'],
     }),
   ],
 
   lineup: [
-    'bass',
     'guitar',
+    'bass',
+    'clave',
     'vibes',
-    'rim',
-    'brushes',
-    'clarinet',
+    'epiano',
+    'tenor',
     'typewriter',
-    'bell',
-    'piano',
-    'shaker',
-    'kick',
     'flute',
-    'cooler',
-    'phone',
-    'stapler',
-    'sax',
+    'shaker',
+    'chick',
+    'harp',
     'trumpet',
-    'cello',
+    'bell',
+    'clock',
+    'kick',
+    'ride',
+    'pad',
+    'glock',
   ],
 
-  // The last third: nearly five o'clock.
+  // The last third: the ride keeps time and the typewriter runs a whole line.
   finale: [
-    line('vibes', 66, 0.35, ['a . c a . c b .', 'd . c b . c a .']),
-    line('sidestick', 0, 0.35, ['x . . x . . x . . . x . x . x .']),
-    line('jazz_bass', 30, 0.45, ['r t f t r t f t']),
+    line('ride', 0, 0.25, ['x . x x . x x . x . x x . x x .']),
+    line('syn_tick', 0, 0.25, ['.', 'x x x x x x x x . . . . . . . .']),
   ],
-  // Home time: the bossa turns into a samba and the whole floor joins in.
+  // Home time: the whole lounge swings, the vibraphone doubled, the typewriter racing, the bell ringing.
   frenzy: [
-    line('trumpet_stac', 66, 0.5, ['. c . c c . c .', 'c . c . . c . c']),
-    line('piano', 66, 0.4, ['a+b+c . . a+b+c . . a+b+c . . . a+b+c . a+b+c . . .']),
-    line('tambourine', 0, 0.4, ['x x? x! x x x? x! x x x? x! x x x? x! x']),
-    line('kick', 0, 0.8, ['x . . x x . . x']),
-    line('flute_stac', 78, 0.36, ['c . c c . c c . c . c c . c . .']),
-    line('conga', 0, 0.45, ['x x x? x x x? x x']),
+    line('vibes', 60, 0.5, VIBES_TUNE),
+    line('syn_tick', 0, 0.3, ['x x x x x x x x x x x x x x x x']),
+    line('glock', 79, 0.3, ['c . . . . . . .', '.']),
+    line('sidestick', 0, 0.4, [CLAVE]),
+    line('jazz_bass', 31, 0.5, [BASS]),
+    line('hat_chick', 0, 0.3, ['. . . . x . . . . . . . x . . .']),
   ],
 
-  // A carpeted lounge: a small, soft room; the band's own brushes, vibes and clarinet play the set pieces.
+  // A carpeted lounge: small and soft.
   room: LOUNGE_ROOM,
   palette: {
     instruments: {
       roll: 'brush_swirl',
-      swell: 'ride',
-      crash: 'ride',
-      shimmer: 'ride_bell',
-      ting: 'triangle',
+      swell: 'cymbal_swell',
+      crash: 'ride_bell',
+      shimmer: 'sleighbells',
+      ting: 'ride_bell',
       boom: 'kick_soft',
       thump: 'kick_soft',
       bass: 'jazz_bass',
-      sustain: 'trombone_sus',
-      pad: 'tenor_sus',
-      lead: 'trumpet_mute',
-      pluck: 'piano',
-      chime: 'vibes',
-      tap: 'marimba',
+      sustain: 'tenor_sus',
+      pad: 'epiano',
+      lead: 'vibes',
+      pluck: 'harp',
+      chime: 'glock',
+      tap: 'glock',
       knock: 'marimba',
     },
-    shifts: { pad: -12, pluck: -12, chime: -12, tap: -12 },
   },
 };

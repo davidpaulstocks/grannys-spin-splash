@@ -1,253 +1,271 @@
 /**
- * In the Car: road-trip funk in G dorian at 104 BPM. Dorian is funk's home
- * key: minor, but with a bright sixth, so the vamp can rock between G minor
- * seventh and a major C7 for ever without settling. Everything is
- * sixteenth notes and gaps: the bass lands hard on the one and then dodges
- * the beat, the clavinet scratches a pattern that fits between the bass
- * notes, the kick and snare leave holes for each other, and the trumpets
- * play a riff that steps down bar by bar through the second half. Two
- * trombones go beep-beep at the end of every other bar.
+ * In the Car: eighties synth-pop in A major at 104 BPM, the radio up, the
+ * windows down.
  *
- * Written for instruments already recorded, so the band costs no download.
- * Line-up: bass, electric piano and trumpets first (a root, a harmony and a tune).
+ * Rewritten 2026-12-08. Synth-pop is a machine playing a song: everything on
+ * the grid, nothing out of place, the voice of the song a bright square-wave
+ * lead with a dotted-eighth echo behind it.
+ *
+ *  - ONE tune, eight bars, played right through by the square lead. Its first
+ *    bar is the first bar of Granny's theme; it answers falling, comes back a
+ *    step lower, climbs through 6 and 7 and lands on the home note. Straight
+ *    eighths, which is what the genre sings.
+ *  - The same tune is doubled, never split: a saw lead an octave under it, and
+ *    in the second half the FM bells a third above.
+ *  - The rest is the machine: the FM bass sequenced in eighths (root, root, octave),
+ *    a gated snare and clap on two and four with the kick on one and the and-of-three
+ *    (the one rhythm part that carries the genre), the indicator ticking every
+ *    beat, the brass stabbing on one and the and-of-two, string pad holding the chord,
+ *    an FM electric piano on the off-beats, and a two-note car horn (the root and
+ *    the fifth) honking once, at the end of the form.
+ *  - Production: the lead is echoed a dotted eighth later (`fx.delay`), the
+ *    whole band has a slow chorus, and the radio opens up as the band fills.
+ *
+ * Harmony: A, E, F sharp minor, D; A, E, D to E, and home. Plain chords.
+ * Line-up: bass, drums, the lead and the brass first.
  */
 
 import type { Bars, Score } from '../orchestra/score.types';
 import { CABIN_ROOM } from './rooms';
 import { held, line, struck } from './shared';
 
-/** The trumpet riff, in scale degrees of G dorian (G A Bb C D E F): bars five to seven are one shape stepping down. */
-const ROAD_RIFF: Bars = [
-  '5 . 7 5 . 4 5 .',
-  "6 . 1' 6 . 5 6 .",
-  "5 . 7 1' . 7 5 .",
-  "4 . . 4 6 . 1' .",
-  '7 . 5 3 . 5 7 .',
-  '6 . 4 2 . 4 6 .',
-  '5 . 3 1 . 3 5 7',
-  "1' . . . 6 . 4 .",
+/** The lead's tune, straight eighths, right through. */
+const LEAD_TUNE: Bars = [
+  "5 - 3 5 1' - 5 -",
+  "1' - 7 6 5 - 3 -",
+  '4 - 2 4 6 - 4 -',
+  '6 - 5 4 3 - 2 -',
+  "5 - 3 5 1' - 3' -",
+  "3' - 2' 1' 2' - 1' -",
+  "7 - 6 7 1' - 2' -",
+  "1' - - - - - - -",
 ];
+/** What a barely-spinning lead plays of it. */
+const LEAD_LIGHT: Bars = [
+  "5 - - 1'",
+  "1' - - 3",
+  '4 - - 6',
+  '6 - - 2',
+  "5 - - 3'",
+  "3' - - 1'",
+  "7 - - 2'",
+  "1' - - -",
+];
+/** The bells wait out the first half, then double the tune a third above. */
+const BELLS_THIRD: Bars = [
+  '.',
+  '.',
+  '.',
+  '.',
+  "7 - 5 7 3' - 5' -",
+  "5' - 4' 3' 4' - 3' -",
+  "2' - 1' 2' 3' - 4' -",
+  "3' - - - - - - -",
+];
+/** The car horn: two notes together, once, at the end of the form. */
+const HORN: Bars = ['.', '.', '.', '.', '.', '.', '.', '. . . . . . . . r+f - - - - - - -'];
+/** The tom fill at the end of bar four, where the tune holds still. */
+const TOM_FILL: Bars = ['.', '.', '.', '. . . . . . . . . . . . x x x x', '.', '.', '.', '.'];
+/** The riser sweeps up into the second half and the last bar. */
+const RISER: Bars = [
+  '.',
+  '.',
+  '.',
+  '. . . . . . . . x - - - - - - -',
+  '.',
+  '.',
+  '.',
+  '. . . . . . . . x - - - - - - -',
+];
+/** The indicator: a tick on every beat. */
+const INDICATOR = 'x . . . x . . . x . . . x . . .';
+/** The wipers, once every four bars. */
+const WIPERS: Bars = ['x . . . . . . . . . . . . . . .', '.', '.', '.'];
+
+/** Dotted-eighth echo on the lead; a slow chorus on the band; the radio opens as the band fills. */
+const ECHO = { steps: 3, feedback: 0.35, mix: 0.25, seats: ['lead'] } as const;
+const CHORUS = { depthMs: 4, rateHz: 0.5, mix: 0.25 } as const;
+const RADIO = { closedHz: 1000, openHz: 18000 } as const;
 
 export const CAR_SCORE: Score = {
   id: 'car',
   bpm: 104,
-  tonic: 'G',
-  mode: 'dorian',
-  chords: ['Gm7', 'C7', 'Gm7', 'C7', 'Bbmaj7', 'Am7', 'Gm7', 'C7'],
+  tonic: 'A',
+  mode: 'major',
+  chords: ['A', 'E', 'F#m', 'D', 'A', 'E', 'D E', 'A'],
   swing: 0,
-  // Levelled against the Garden's band by offline render (docs/BANDS.md).
-  trim: 1.1,
+  trim: 1.4,
+  fx: { delay: ECHO, chorus: CHORUS, fullness: RADIO },
 
   bed: [
-    line('ebass', 31, 0.28, ['r . . .']),
-    line('epiano', 55, 0.1, ['. a+c . .']),
-    line('hat_closed', 0, 0.12, ['x? x x? x']),
+    line('syn_pad', 45, 0.1, ['a+c - - - - - - -'], true),
+    line('syn_kick_909', 0, 0.12, ['x . . . x . . .']),
   ],
 
   seats: [
-    struck('bass', 'Slap Bass', 'ebass', 31, 0.95, ['r . . r . . o . . r . o . . r t'], {
-      icon: 'bass_guitar',
-      light: ['r . . . . . o .'],
-      sprayFloor: 43,
-    }),
     struck(
-      'rhodes',
-      'Electric Piano',
-      'epiano',
-      55,
-      0.6,
-      ['a+b+c . . . . . a+b+c . . a+b+c . . . . . .'],
+      'bass',
+      'FM Bass',
+      'syn_bass_fm',
+      33,
+      0.84,
+      ["z z z' z z z' z z", "z z z' z z z' z z'"],
       {
-        light: ['a+b+c . . a+b+c'],
+        icon: 'keytar',
+        light: ['z . . .'],
+        sprayFloor: 45,
       },
     ),
-    struck('trumpet', 'Trumpets', 'trumpet_stac', 67, 0.85, ROAD_RIFF, {
-      light: [
-        '5 . 5 .',
-        '6 . 6 .',
-        "5 . 1' .",
-        '4 . 6 .',
-        '7 . 3 .',
-        '6 . 2 .',
-        '5 . 1 .',
-        "1' . 6 .",
-      ],
-      ornament: line('trumpet_stac', 79, 0.3, ['. . . . . . . a']),
+    struck('drums', 'Gated Snare', 'syn_snare', 0, 0.96, ['. . . . x! . . . . . . . x! . . .'], {
+      icon: 'drum_machine',
+      light: ['. . x .'],
+      with: [line('syn_kick_909', 0, 0.6, ['x . . . . . . . x . . . . . x .'])],
     }),
-    struck('kick', 'Kick Drum', 'kick', 0, 1.05, ['x . . . . . x . . x . . . . . .'], {
-      icon: 'bass_drum',
+    held('lead', 'Square Lead', 'syn_lead_square', 57, 1.0, LEAD_TUNE, {
+      icon: 'keytar',
+      light: LEAD_LIGHT,
+      ornament: line('syn_chip_square', 69, 0.25, LEAD_TUNE, true),
+    }),
+    struck(
+      'brass',
+      'Brass Stabs',
+      'syn_brass',
+      57,
+      0.6,
+      ['a!+b+c . . . . . a!+b+c . . . . . . . . .'],
+      {
+        icon: 'trumpet',
+        light: ['a+b+c . . .'],
+      },
+    ),
+    struck('tick', 'Indicator', 'syn_tick', 0, 0.42, [INDICATOR], {
+      icon: 'clappers',
       light: ['x . . .'],
     }),
-    struck('snare', 'Snare Drum', 'snare_kit', 0, 0.85, ['. . . . x . . x? . x? . . x . . x?'], {
-      icon: 'snare_drum',
-      light: ['. x . x'],
+    held('pad', 'String Pad', 'syn_strings', 57, 0.42, ['a+b+c - - - - - - -'], {
+      icon: 'synthesiser',
+      light: ['a+c - - -'],
     }),
-    struck('hats', 'Hi-Hats', 'hat_closed', 0, 0.45, ['x x? x x? x x? x x? x x? x x? x x? x! x?'], {
-      light: ['x . x .'],
-      with: [line('hat_open', 0, 0.3, ['. . . . . . . . . . . . . . x .'])],
+    struck('keys', 'FM Piano', 'syn_keys_fm', 57, 0.48, ['. a+b+c . a+b+c . a+b+c . a+b+c'], {
+      icon: 'electric_piano',
+      light: ['. a+c . .'],
     }),
-    struck('clav', 'Clavinet', 'clav', 55, 0.6, ['a . a a . a . a a . a . a a . a'], {
-      light: ['a . a .'],
+    held('lead2', 'Saw Lead', 'syn_lead_saw', 45, 0.6, LEAD_TUNE, {
+      icon: 'synthesiser',
+      light: ['.'],
     }),
-    struck('wah', 'Wah Guitar', 'jazz_guitar', 55, 0.5, ['. a+c . . a+c? . a+c .'], {
-      icon: 'electric_guitar',
-      drive: 0.15,
-      light: ['. a+c . a+c'],
+    struck('bells', 'FM Bells', 'syn_bell_fm', 69, 0.48, BELLS_THIRD, {
+      icon: 'glockenspiel',
+      light: ['.'],
     }),
-    struck('congas', 'Congas', 'conga', 0, 0.55, ['x? . x x? . x . x'], {
-      light: ['. x . x'],
+    struck('clap', 'Handclap', 'syn_clap', 0, 0.6, ['. . . . x . . . . . . . x . . .'], {
+      icon: 'clappers',
+      light: ['. . . . x . . .'],
     }),
-    struck('horns', 'Car Horns', 'trombone_stac', 43, 0.6, ['. . . . . . r+f r+f', '.'], {
-      icon: 'trombone',
-      light: ['. . . r+f', '.'],
+    struck('hat', 'Hi-hat', 'syn_hat', 0, 0.36, ['x? . x? . x? . x? . x? . x? . x? . x? .'], {
+      icon: 'drum_machine',
+      light: ['x . . .'],
     }),
-    struck(
-      'sax',
-      'Tenor Sax',
-      'tenor_stac',
-      55,
-      0.55,
-      ['.', '.', '.', '. . . . . c b a', '.', '.', '.', '. . . . a . c .'],
-      {
-        icon: 'saxophone',
-        light: ['.', '.', '.', '. . . c'],
-      },
-    ),
-    struck('cowbell', 'Cowbell', 'cowbell', 0, 0.45, ['x . . x . x . .'], {
-      light: ['x . . x'],
+    struck('tom', 'Electric Toms', 'syn_tom', 45, 0.6, TOM_FILL, {
+      icon: 'tom_toms',
+      light: ['.'],
     }),
-    struck(
-      'flute',
-      'Whistling Flute',
-      'flute_stac',
-      79,
-      0.5,
+    struck('wipers', 'Wipers', 'syn_whip', 0, 0.36, WIPERS, {
+      icon: 'turntable',
+      light: ['.'],
+    }),
+    struck('sub', 'Sub Bass', 'syn_bass_sub', 33, 0.54, ['z - - - - - - -'], {
+      icon: 'keytar',
+      light: ['z - - -'],
+    }),
+    held(
+      'choir',
+      'Radio Choir',
+      'syn_vox_aah',
+      57,
+      0.36,
       [
         '.',
         '.',
         '.',
         '.',
-        '7 . 5 3 . 5 7 .',
-        '6 . 4 2 . 4 6 .',
-        '5 . 3 1 . 3 5 7',
-        "1' . . . 6 . 4 .",
+        'r - - - - - - -',
+        'r - - - - - - -',
+        'r - - - - - - -',
+        'r - - - - - - -',
       ],
       {
-        icon: 'flute',
-        light: ['.', '.', '.', '.', '7 . 3 .', '6 . 2 .', '5 . 1 .', "1' . 6 ."],
+        icon: 'robot_singer',
+        light: ['.'],
       },
     ),
-    struck('radio', 'Car Radio', 'vibes', 67, 0.45, ['.', '. . . . . c d c', '.', '.'], {
-      icon: 'vibraphone',
-      light: ['.', '. . . c', '.', '.'],
+    struck('glock', 'Glockenspiel', 'glock', 81, 0.36, ['c . . . . . . .', '.'], {
+      light: ['.'],
     }),
-    held(
-      'trombone',
-      'Slide Trombone',
-      'trombone_sus',
-      43,
-      0.45,
-      ['. . . . . . r -', 'f - - - . . . .'],
-      {
-        light: ['. . . r', 'f - . .'],
-      },
-    ),
-    struck('engine', 'Engine Bassoon', 'bassoon_stac', 43, 0.5, ['r . r . r . r r'], {
-      icon: 'bassoon',
-      light: ['r . r .'],
+    struck('riser', 'Sweep', 'syn_riser', 0, 0.36, RISER, {
+      icon: 'turntable',
+      light: ['.'],
     }),
-    struck(
-      'toms',
-      'Tom-Toms',
-      'tom_hi',
-      0,
-      0.55,
-      ['.', '.', '.', '.', '.', '.', '.', '. . . . . . . . x x . x x . . .'],
-      {
-        icon: 'tom_toms',
-        light: ['.', '.', '.', '.', '.', '.', '.', '. . x .'],
-        with: [
-          line('tom_lo', 0, 0.5, [
-            '.',
-            '.',
-            '.',
-            '.',
-            '.',
-            '.',
-            '.',
-            '. . . . . . . . . . . . . . x x',
-          ]),
-        ],
-      },
-    ),
-    struck(
-      'crash',
-      'Crash Cymbal',
-      'crash',
-      0,
-      0.45,
-      ['x . . . . . . .', '.', '.', '.', '.', '.', '.', '.'],
-      {
-        icon: 'cymbal',
-        light: ['x . . .', '.', '.', '.', '.', '.', '.', '.'],
-      },
-    ),
+    held('horn', 'Car Horn', 'syn_organ', 57, 0.72, HORN, {
+      icon: 'speaking_trumpet',
+      light: ['.'],
+    }),
   ],
 
   lineup: [
     'bass',
-    'rhodes',
-    'trumpet',
-    'kick',
-    'snare',
-    'hats',
-    'clav',
-    'wah',
-    'congas',
-    'horns',
-    'sax',
-    'cowbell',
-    'flute',
-    'radio',
-    'trombone',
-    'engine',
-    'toms',
-    'crash',
+    'drums',
+    'lead',
+    'brass',
+    'tick',
+    'pad',
+    'keys',
+    'lead2',
+    'bells',
+    'clap',
+    'hat',
+    'tom',
+    'wipers',
+    'sub',
+    'choir',
+    'glock',
+    'riser',
+    'horn',
   ],
 
-  // The last third: nearly there.
+  // The last third: the sequencer climbs the chord in sixteenth pluck and the kick drives every beat.
   finale: [
-    line('clav', 55, 0.4, ['a a . a a . a a a . a a . a a .']),
-    line('ebass', 31, 0.5, ['r . o . r o . o']),
-    line('hat_open', 0, 0.25, ['. x . . . x . x']),
+    line('syn_pluck', 69, 0.3, ['a c b c a c b c a c b c a c b c']),
+    line('syn_kick_909', 0, 0.4, ['x . . . x . . . x . . . x . . .']),
   ],
-  // The open road: windows down, every horn in the band.
+  // The chorus: the square lead shouts the hook an octave up over a four-on-the-floor kick, snare and brass.
   frenzy: [
-    line('trumpet_stac', 67, 0.55, ['o . . o . o . .', 'o . o . o o . .']),
-    line('trombone_stac', 43, 0.5, ['r+f r+f . . r+f r+f . .']),
-    line('clav', 55, 0.4, ['a+c . a+c a+c . a+c . a+c a+c . a+c . a+c a+c . a+c']),
-    line('snare_kit', 0, 0.4, ['. . x . . x . x . . x . x . x x']),
-    line('kick', 0, 0.8, ['x . . x . . x . x . . x . . x .']),
-    line('ebass', 31, 0.5, ['r . r o . r o .']),
+    line('syn_lead_square', 69, 0.45, LEAD_TUNE, true),
+    line('syn_kick_909', 0, 0.7, ['x . . . x . . . x . . . x . . .']),
+    line('syn_snare', 0, 0.5, ['. . . . x! . . . . . . . x! . x x']),
+    line('syn_brass', 57, 0.5, ['a!+b+c . . . a!+b+c . . . a!+b+c . . . a!+b+c . . .']),
+    line('syn_hat_open', 0, 0.3, ['. . x . . . x . . . x . . . x .']),
   ],
 
-  // The inside of a car: tiny, nearly dry and bright from the first second; the band's own kit and keys play the set pieces.
+  // Inside a car: tiny, nearly dry, bright from the first second.
   room: CABIN_ROOM,
   palette: {
     instruments: {
-      roll: 'tom_hi',
-      swell: 'hat_open',
+      roll: 'syn_tom',
+      swell: 'syn_riser',
       crash: 'crash',
-      ting: 'hat_closed',
-      boom: 'tom_lo',
-      thump: 'kick',
-      bass: 'ebass',
-      sustain: 'trombone_sus',
-      pluck: 'epiano',
-      chime: 'vibes',
-      tap: 'epiano',
-      knock: 'clav',
+      shimmer: 'syn_hat_open',
+      ting: 'syn_tick',
+      boom: 'syn_kick_808',
+      thump: 'syn_kick_909',
+      bass: 'syn_bass_fm',
+      sustain: 'syn_strings',
+      pad: 'syn_pad',
+      lead: 'syn_lead_square',
+      pluck: 'syn_pluck',
+      chime: 'syn_bell_fm',
+      tap: 'syn_keys_fm',
+      knock: 'syn_chip_square',
     },
-    shifts: { chime: -12, pluck: -12, tap: -24 },
   },
 };

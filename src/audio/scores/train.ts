@@ -1,218 +1,248 @@
 /**
- * On the Train: boom-chicka-boom in D mixolydian at 128 BPM. The snare
- * plays the train beat (every sixteenth brushed, with a push on two and
- * four, so it sounds like wheels), the guitar goes bass note, strum-strum,
- * bass note, strum-strum, and the bass rocks between root and fifth. The
- * tune is a clarinet playing like a harmonica, leaning on mixolydian's
- * flattened seventh (C natural), the note that makes a major key sound
- * like the open road, and the whole harmony drops to a C chord in bar five
- * to prove it. At the end of every fourth bar the whistle blows two notes
- * at once.
+ * On the Train: train-beat bluegrass in G major at 126 BPM, in two, on the
+ * rails through the hills.
  *
- * Written for instruments already recorded, so the band costs no download.
- * Line-up: bass, guitar and clarinet first (a root, a harmony and a tune).
+ * Rewritten 2026-12-08. Bluegrass has a handful of sounds and each of them
+ * is doing one job:
+ *
+ *  - The brush snare plays the TRAIN BEAT: sixteenths all bar long, ghosted,
+ *    with the accent on the "and" of each beat, so the band rocks like a
+ *    carriage on the rails. It is the one busy rhythm part.
+ *  - The bass walks root and fifth on the beats, the guitar chops the chord
+ *    on two and four (the boom-chick), the banjo rolls the chord forward in
+ *    eighths, the cello holds the harmony, and the claves click on the beats
+ *    like wheels on the joins.
+ *  - ONE tune, eight bars, fiddled right through with no bar of rest by the
+ *    fiddle. It opens with the first bar of Granny's theme, rises, comes back
+ *    a third lower over C, climbs on the E minor and C, and ends on the home
+ *    note. The second fiddle plays the double-stop under it (an octave under
+ *    for the first half, a third under for the second), the harmonica and the
+ *    mandolin double it, and nobody plays a tune of their own.
+ *  - At the end of the form, in the last bar, a three-note calliope whistle
+ *    chord blows as the train pulls in.
+ *
+ * Harmony: G, C, G, E minor; G, C, D seventh, G. Plain chords.
+ * Line-up: the brush snare, bass, banjo and fiddle first.
  */
 
 import type { Bars, Score } from '../orchestra/score.types';
 import { CARRIAGE_ROOM } from './rooms';
 import { held, line, struck } from './shared';
 
-/** The clarinet's tune, in scale degrees of D mixolydian (D E F# G A B C). */
-const RAILROAD: Bars = [
-  '5 . 5 6 7 . 6 5',
-  '3 . 1 . 3 5 . .',
-  "4 . 4 6 1' . 6 4",
-  '5 . 3 . 1 . . .',
-  "7 . 7 2' 4' . 2' 7",
-  "6 . 4 . 6 1' . .",
-  "5 . 6 7 1' . 7 5",
-  '3 . 1 . 1 . . .',
+/** The fiddle's tune, right through, bowed. */
+const FIDDLE_TUNE: Bars = [
+  "5 - 3 5 1' - 5 -",
+  "1' - 7 6 5 - 3 5",
+  '3 - 1 3 6 - 3 -',
+  '2 - 3 2 1 - - -',
+  "5 - 3 5 1' - 3' -",
+  "3' - 2' 1' 7 - 5 -",
+  "6 - 7 1' 2' - 7 -",
+  "1' - - - - - - -",
 ];
+/** What a barely-spinning fiddle plays of it. */
+const FIDDLE_LIGHT: Bars = [
+  "5 - - 1'",
+  "1' - - 5",
+  '3 - - 6',
+  '2 - - 1',
+  "5 - - 3'",
+  "3' - - 5",
+  "6 - - 2'",
+  "1' - - -",
+];
+/** The second fiddle: an octave under, then a third under for the double-stops. */
+const FIDDLE_STOP: Bars = [
+  "5, - 3, 5, 1', - 5, -",
+  "1', - 7, 6, 5, - 3, 5,",
+  '3, - 1, 3, 6, - 3, -',
+  '2, - 3, 2, 1, - - -',
+  "3 - 1 3 6 - 1' -",
+  "1' - 7 6 5 - 3 -",
+  '4 - 5 6 7 - 5 -',
+  '6 - - - - - - -',
+];
+/** The harmonica and the mandolin join the tune in the second half. */
+const SECOND_HALF_ONLY: Bars = ['.', '.', '.', '.', ...FIDDLE_TUNE.slice(4)];
+/** The three-note calliope whistle, once, at the end of the form. */
+const WHISTLE: Bars = ['.', '.', '.', '.', '.', '.', '.', 'a+b+c - - - - - - -'];
+/** The train beat on the brush: ghosted sixteenths, accented on the "and" of each beat. */
+const TRAIN_BEAT = 'x? x? x! x? x? x? x! x? x? x? x! x? x? x? x! x?';
+/** The banjo's forward roll in eighths. */
+const ROLL = 'a b c a b c a b';
+/** The boom of the bass: root and fifth on the beats. */
+const BOOM = 'z . . . f . . . z . . . f . . .';
+/** The chick of the guitar: the chord on two and four. */
+const CHICK = '. . . . a+b+c . . . . . . . a+b+c . . .';
+
+const HILLSIDE = { closedHz: 1000, openHz: 17000 } as const;
 
 export const TRAIN_SCORE: Score = {
   id: 'train',
-  bpm: 128,
-  tonic: 'D',
-  mode: 'mixolydian',
-  chords: ['D', 'D', 'G', 'D', 'C', 'G', 'D', 'D'],
+  bpm: 126,
+  tonic: 'G',
+  mode: 'major',
+  chords: ['G', 'C', 'G', 'Em', 'G', 'C', 'D7', 'G'],
   swing: 0,
+  trim: 1.25,
+  fx: { fullness: HILLSIDE },
 
   bed: [
-    line('jazz_bass', 38, 0.28, ['r . f, .']),
-    line('jazz_guitar', 50, 0.1, ['. a+c . a+c']),
-    line('brush_snare', 0, 0.12, ['x? x? x x?']),
+    line('cello_sus', 43, 0.1, ['a+c - - - - - - -'], true),
+    line('claves', 0, 0.06, ['x? . . . x? . . .']),
   ],
 
   seats: [
-    struck('bass', 'Upright Bass', 'jazz_bass', 38, 0.9, ['r . . . f, . . .', 'r . . . f, . r t'], {
-      light: ['r . f, .'],
-      sprayFloor: 50,
-    }),
-    struck(
-      'guitar',
-      'Boom-Chicka Guitar',
-      'jazz_guitar',
-      50,
-      0.65,
-      ['r . a+b+c a+b+c f . a+b+c a+b+c'],
-      {
-        icon: 'acoustic_guitar',
-        light: ['r . a+b+c .'],
-      },
-    ),
-    struck('clarinet', 'Clarinet', 'clarinet_stac', 62, 0.85, RAILROAD, {
-      light: [
-        '5 . 7 .',
-        '3 . 3 .',
-        "4 . 1' .",
-        '5 . 1 .',
-        "7 . 4' .",
-        '6 . 6 .',
-        "5 . 1' .",
-        '3 . 1 .',
-      ],
-      ornament: line('clarinet_stac', 74, 0.3, ['. . . . . . . c']),
-    }),
-    struck(
-      'brushes',
-      'Train Snare',
-      'brush_snare',
-      0,
-      0.7,
-      ['x x? x? x? x! x? x? x? x x? x? x? x! x? x x?'],
-      {
-        icon: 'snare_drum',
-        light: ['x? x! x? x!'],
-      },
-    ),
-    held(
-      'whistle',
-      'Train Whistle',
-      'flute_sus',
-      74,
-      0.6,
-      ['.', '.', '.', "3'+5' - - . 3'+5' - - -"],
-      {
-        icon: 'flute',
-        light: ['.', '.', '.', "3'+5' - - -"],
-      },
-    ),
-    struck('banjo', 'Banjo', 'harp', 50, 0.55, ['a c d a c d a c a c d a c d a c'], {
-      icon: 'acoustic_guitar',
-      light: ['a c d a'],
-    }),
-    struck('piano', 'Saloon-Car Piano', 'piano', 74, 0.45, ['. . d . . d . .', '. d . . d . . .'], {
-      light: ['. d . .', '. . d .'],
-    }),
-    struck('piston', 'Piston Bassoon', 'bassoon_stac', 38, 0.55, ['r r? r r? r r? r r?'], {
-      icon: 'bassoon',
-      light: ['r . r .'],
-    }),
-    struck('clacks', 'Clickety-Clack', 'claves', 0, 0.5, ['x x . x x . . .'], {
-      icon: 'clappers',
-      light: ['x x . .'],
-    }),
-    struck('bell', 'Crossing Bell', 'glock', 74, 0.45, ['c . b . c . b .', '.'], {
-      icon: 'glockenspiel',
-      light: ['c . b .', '.'],
-    }),
-    struck('steam', 'Steam', 'cymbal_swell', 0, 0.45, ['x . . . . . . .', '.', '.', '.'], {
-      icon: 'cymbal',
-      light: ['x . . .', '.', '.', '.'],
-    }),
-    held('fiddle', 'Fiddle', 'violin_sus', 62, 0.5, ['a+c - - - - - b+c -'], {
-      icon: 'violin',
-      light: ['a+c -'],
-    }),
-    held(
-      'horn',
-      'Diesel Horn',
-      'horn_sus',
-      50,
-      0.45,
-      ['.', '.', '.', '.', '.', '.', 'r+f - - - . . . .', '.'],
-      {
-        icon: 'french_horn',
-        light: ['.', '.', '.', '.', '.', '.', 'r - . .', '.'],
-      },
-    ),
-    held('harmonium', 'Harmonium', 'organ', 50, 0.4, ['a - - - - - - -'], {
-      icon: 'organ',
-      light: ['a -'],
-    }),
-    struck('punch', 'Ticket Punch', 'rimshot', 0, 0.45, ['. . . . . . x .', '.'], {
+    struck('brush', 'Brush Snare', 'brush_snare', 0, 0.5, [TRAIN_BEAT], {
       icon: 'snare_drum',
-      light: ['. . . x', '.'],
+      light: ['x . . . x . . .'],
+    }),
+    struck('bass', 'Upright Bass', 'bass_pizz', 31, 0.8, [BOOM], {
+      light: ['z . . . . . . .'],
+      sprayFloor: 43,
+    }),
+    struck('banjo', 'Banjo', 'syn_banjo', 55, 0.5, [ROLL], {
+      icon: 'banjo',
+      light: ['a . . . b . . .'],
+    }),
+    held('fiddle', 'Fiddle', 'violin_sus', 55, 1.0, FIDDLE_TUNE, {
+      light: FIDDLE_LIGHT,
+      ornament: line('violin_sus', 67, 0.25, FIDDLE_TUNE, true),
+    }),
+    struck('guitar', 'Rhythm Guitar', 'jazz_guitar', 50, 0.45, [CHICK], {
+      icon: 'acoustic_guitar',
+      light: ['. . . . a+b+c . . .'],
+    }),
+    held('cello', 'Cello', 'cello_sus', 43, 0.35, ['a+c - - - - - - -'], {
+      light: ['a - - -'],
+    }),
+    held('fiddle2', 'Second Fiddle', 'violin_sus', 55, 0.6, FIDDLE_STOP, {
+      icon: 'violin',
+      light: ['.'],
+    }),
+    held('harmonica', 'Harmonica', 'syn_harmonica', 67, 0.5, SECOND_HALF_ONLY, {
+      icon: 'tin_whistle',
+      light: ['.'],
+    }),
+    struck('mandolin', 'Mandolin', 'syn_pluck', 67, 0.35, FIDDLE_TUNE, {
+      icon: 'banjo',
+      light: ['.'],
+      tremolo: { rateHz: 10, depth: 0.3 },
+    }),
+    struck('wheels', 'Wheel Clicks', 'claves', 0, 0.3, ['x . . . x . . . x . . . x . . .'], {
+      icon: 'anvil',
+      light: ['x . . .'],
+    }),
+    struck('kick', 'Kick', 'kick_soft', 0, 0.4, ['x . . . . . . . x . . . . . . .'], {
+      icon: 'bass_drum',
+      light: ['x . . .'],
+    }),
+    struck('stick', 'Sidestick', 'sidestick', 0, 0.3, ['. . . . x . . . . . . . x . . .'], {
+      icon: 'snare_drum',
+      light: ['. . . . x . . .'],
+    }),
+    held('whistle', 'Train Whistle', 'syn_calliope', 55, 0.6, WHISTLE, {
+      icon: 'organ',
+      light: ['.'],
     }),
     struck(
-      'thump',
-      'Suitcase Thump',
-      'kick_soft',
+      'bell',
+      'Engine Bell',
+      'triangle',
       0,
-      0.85,
-      ['x . . . . . . .', 'x . . . . x . .'],
+      0.3,
+      ['.', '.', '.', 'x . . . . . . .', '.', '.', '.', 'x . . .'],
       {
-        icon: 'bass_drum',
-        light: ['x . . .'],
+        icon: 'cowbell',
+        light: ['.'],
       },
     ),
-    struck('spoons', 'Spoons', 'sidestick', 0, 0.45, ['x . x x . x x . x . x x . x x .'], {
-      icon: 'clappers',
-      light: ['x . x x'],
+    struck(
+      'rattle',
+      'Rails',
+      'syn_rattle',
+      0,
+      0.2,
+      ['.', '.', '.', '.', '.', '.', 'x - - -', 'x - - -'],
+      {
+        icon: 'clappers',
+        light: ['.'],
+      },
+    ),
+    struck(
+      'steam',
+      'Steam',
+      'syn_wind',
+      0,
+      0.2,
+      ['x - - - - - - -', '.', '.', '.', 'x - - - - - - -', '.', '.', '.'],
+      {
+        icon: 'speaking_trumpet',
+        light: ['.'],
+      },
+    ),
+    struck('glock', 'Glockenspiel', 'glock', 79, 0.3, ['c . . . . . . .', '.'], {
+      light: ['.'],
     }),
-    struck('tuba', 'Tuba', 'tuba_stac', 38, 0.85, ['z . . . . . . .', '. . . . z . . .'], {
-      light: ['z . . .', '. . z .'],
+    struck('harp', 'Harp', 'harp', 43, 0.3, ['a . . . . . . .'], {
+      light: ['.'],
     }),
   ],
 
   lineup: [
+    'brush',
     'bass',
-    'guitar',
-    'clarinet',
-    'brushes',
-    'whistle',
     'banjo',
-    'piano',
-    'piston',
-    'clacks',
-    'bell',
-    'steam',
     'fiddle',
-    'horn',
-    'harmonium',
-    'punch',
-    'thump',
-    'spoons',
-    'tuba',
+    'guitar',
+    'cello',
+    'fiddle2',
+    'harmonica',
+    'mandolin',
+    'wheels',
+    'kick',
+    'stick',
+    'whistle',
+    'bell',
+    'rattle',
+    'steam',
+    'glock',
+    'harp',
   ],
 
-  // The last third: full steam.
+  // The last third: the mandolin tremolos on the beat and the fiddle saws an open fifth under the tune.
   finale: [
-    line('snare', 0, 0.35, ['x! x x x x! x x x x! x x x x! x x x']),
-    line('clarinet_stac', 62, 0.4, ['a c d c a c d c']),
-    line('bassoon_stac', 38, 0.4, ['r r r r r r r r']),
+    line('syn_pluck', 67, 0.25, ['a c a c a c a c']),
+    line('violin_sus', 43, 0.25, ['r - - - - - - -'], true),
   ],
-  // The express: the whistle held right through, the wheels speeding up under it.
+  // The breakdown: banjo and fiddle at full tilt, the train beat dug in with a kick on every beat.
   frenzy: [
-    line('flute_sus', 74, 0.4, ["3'+5' - - - - - - -"], true),
-    line('clarinet_stac', 62, 0.4, ["1 2 3 4 5 6 7 1' 7 6 5 4 3 2 1 ."]),
-    line('trumpet_stac', 62, 0.5, ['r . r . f . f .']),
-    line('snare', 0, 0.4, ['x! x x? x x! x x? x x! x x? x x! x x! x!']),
-    line('kick', 0, 0.8, ['x . . x . . x . . x . . x . x .']),
-    line('harp', 50, 0.35, ['a c d a c d a c a c d a c d a c']),
+    line('syn_banjo', 55, 0.5, ['a b c a b c a b a b c a b c a c']),
+    line('violin_sus', 55, 0.45, FIDDLE_TUNE, true),
+    line('kick_soft', 0, 0.45, ['x . . . x . . . x . . . x . . .']),
+    line('brush_snare', 0, 0.4, [TRAIN_BEAT]),
+    line('syn_calliope', 55, 0.3, ['a+b+c - - - - - - -'], true),
   ],
 
-  // A narrow wooden carriage: a little reverb, a touch dark until the round opens it up; the band's own snare, bells and flute play the set pieces.
+  // A narrow wooden carriage: a little reverb, a touch dark until the round opens it up.
   room: CARRIAGE_ROOM,
   palette: {
     instruments: {
-      roll: 'snare_roll',
+      roll: 'brush_swirl',
+      swell: 'cymbal_swell',
+      crash: 'cymbal_crash',
       shimmer: 'sleighbells',
       ting: 'triangle',
       boom: 'timpani',
-      thump: 'bass_drum',
-      bass: 'jazz_bass',
-      lead: 'flute_stac',
+      thump: 'kick_soft',
+      bass: 'bass_pizz',
+      sustain: 'cello_sus',
+      pad: 'violin_sus',
+      lead: 'violin_sus',
+      pluck: 'syn_banjo',
+      chime: 'glock',
+      tap: 'syn_harmonica',
+      knock: 'syn_pluck',
     },
   },
 };
