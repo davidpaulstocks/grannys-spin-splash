@@ -146,7 +146,7 @@ export class MapScene extends Phaser.Scene {
   override update(time: number, delta: number): void {
     const ctl = this._ctl;
     const { walker, camera, input, coins, arrow } = ctl.rig;
-    this._built.colour?.update(time);
+    this._built.colour?.update(time, this._inView());
     input.update(time);
     if (walker.update(delta, time)) ctl.nudgeLocked(time);
     camera.follow(delta, walker.walk);
@@ -164,6 +164,14 @@ export class MapScene extends Phaser.Scene {
       });
     }
     this._band.update(delta, walker.position, ctl.musicPlaces(), !ctl.busy && !ctl.leaving);
+  }
+
+  /** The stretch of the scroll axis on screen now, in map space. */
+  private _inView(): { from: number; to: number } {
+    const c = this._built.container;
+    return this._model.wide
+      ? { from: view.left - c.x, to: view.right - c.x }
+      : { from: view.top - c.y, to: view.bottom - c.y };
   }
 
   /** A point on the map as a point on the screen. */

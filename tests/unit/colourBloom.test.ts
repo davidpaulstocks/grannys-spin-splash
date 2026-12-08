@@ -15,7 +15,14 @@ import {
   waveBlots,
   wetnessReach,
 } from '../../src/scenes/show/bloomRules';
-import { GRAPHITE_RGB, PAPER_RGB, sketchPixel, toSketch } from '../../src/scenes/show/sketch';
+import {
+  GRAPHITE_RGB,
+  MAP_LOOK,
+  PAPER_RGB,
+  SHOW_LOOK,
+  sketchPixel,
+  toSketch,
+} from '../../src/scenes/show/sketch';
 
 describe('blot radius', () => {
   it('follows charge and wetness, and is nothing when dry or silent', () => {
@@ -127,5 +134,29 @@ describe('the pencil sketch', () => {
     expect(data[7]).toBe(128);
     expect(data[4]).toBe(PAPER_RGB[0]);
     expect(data[0]).toBeLessThan(PAPER_RGB[0]);
+  });
+});
+
+describe('the map sketch look', () => {
+  it('the default look is the Show look, unchanged', () => {
+    expect(sketchPixel(60, 90, 120)).toEqual([...sketchPixel(60, 90, 120, SHOW_LOOK)]);
+  });
+
+  it('the map look draws darker lines than the Show look and keeps paper white', () => {
+    expect(sketchPixel(255, 255, 255, MAP_LOOK)).toEqual([...PAPER_RGB]);
+    expect(sketchPixel(0, 0, 0, MAP_LOOK)[0]).toBeLessThan(sketchPixel(0, 0, 0)[0]);
+    expect(sketchPixel(110, 110, 110, MAP_LOOK)[0]).toBeLessThan(sketchPixel(110, 110, 110)[0]);
+  });
+
+  it('the map look reaches graphite at black', () => {
+    expect([...sketchPixel(0, 0, 0, MAP_LOOK)]).toEqual([...MAP_LOOK.graphite]);
+  });
+
+  it('toSketch takes a look', () => {
+    const a = new Uint8ClampedArray([0, 0, 0, 255]);
+    const b = new Uint8ClampedArray([0, 0, 0, 255]);
+    toSketch(a);
+    toSketch(b, MAP_LOOK);
+    expect(b[0]).toBeLessThan(a[0] as number);
   });
 });

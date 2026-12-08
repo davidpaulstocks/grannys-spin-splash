@@ -13,9 +13,10 @@ import type Phaser from 'phaser';
 import { waveBlots, type BlotSpec } from '../show/bloomRules';
 import { bakeBlots } from '../show/blotArt';
 import { BlotPool, redrawDryMask, removeBlotTextures } from '../show/BlotPool';
+import { MAP_LOOK } from '../show/sketch';
 import { addSketchTexture, type PictureSource } from '../show/sketchTexture';
 import type { MapModel, MapSlice } from './mapModel';
-import { restoredRadius } from './mapRules';
+import { PROMISE_REDRAWS_PER_S, promiseRadius, restoredRadius } from './mapRules';
 
 /** Each slice's dry layer is drawn at this share of its logical size. */
 export const MAP_DRY_SCALE = 0.3;
@@ -24,6 +25,9 @@ const MAX_BLOTS = 64;
 /** A ring of colour around a place reaches this many times its blot's radius. */
 const RING_REACH = 1.5;
 const RING_BLOTS = 16;
+
+/** The shortest time between two redraws for the promise's breathing. */
+const PROMISE_REDRAW_MS = 1000 / PROMISE_REDRAWS_PER_S;
 
 const dryKey = (index: number): string => `map-dry-${index}`;
 
@@ -40,6 +44,8 @@ export class MapColour {
   private _restored: readonly RestoredPlace[] = [];
   private _ring: { id: string; progress: number } | null = null;
   private _dirty = true;
+  private _promise: string | null = null;
+  private _lastBreath = -Infinity;
 
   /**
    * Builds the layers for the slices whose textures (`sliceKeys`, by slice index) are loaded, adding
@@ -64,6 +70,7 @@ export class MapColour {
         width,
         height,
         'stretch',
+        MAP_LOOK,
       );
       if (!made) continue;
       const layer = _scene.add
@@ -93,11 +100,22 @@ export class MapColour {
     this._dirty = true;
   }
 
-  /** Redraws the layers if anything has changed since the last call. */
-  update(time: number): void {
+  /** The next place to play shows a promise of colour: a small blot that breathes (null for none). */
+  setPromise(id: string | null): void {
+    this._promise = id;
+    this._dirty = true;
+  }
+
+  /**
+   * Redraws the layers if anything has changed since the last call, or if the promise is on screen
+   * (`visible`: the stretch of the scroll axis in view, in map space) and is due its next breath.
+   */
+  update(time: number, visible?: { from: number; to: number }): void {
+    if (!this._dirty && this._promiseDue(time, visible)) this._dirty = true;
     if (!this._dirty) return;
     this._dirty = false;
-    const specs = this._specs();
+    this._lastBreath = time;
+    const specs = this._specs(time);
     for (const slice of this._model.slices) {
       const layer = this._layers[slice.index];
       if (!layer) continue;
@@ -114,9 +132,29 @@ export class MapColour {
     }
   }
 
+  /** Whether the promise's blot is in view and is due a redraw. */
+  private _promiseDue(time: number, visible?: { from: number; to: number }): boolean {
+    const point = this._promisePoint();
+    if (!point || time - this._lastBreath < PROMISE_REDRAW_MS) return false;
+    if (!visible) return true;
+    const at = this._model.wide ? point.x : point.y;
+    const reach = promiseRadius(this._model.scale, 0) * 2;
+    return at + reach >= visible.from && at - reach <= visible.to;
+  }
+
+  /** The promised place's point, unless it is already restored (a bigger blot is there). */
+  private _promisePoint(): { x: number; y: number } | null {
+    if (!this._promise || this._restored.some((p) => p.id === this._promise)) return null;
+    return this._model.places.find((p) => p.id === this._promise) ?? null;
+  }
+
   /** The blots now wanted, in map space. */
-  private _specs(): BlotSpec[] {
+  private _specs(time: number): BlotSpec[] {
     const specs: BlotSpec[] = [];
+    const promised = this._promisePoint();
+    if (promised) {
+      specs.push({ x: promised.x, y: promised.y, radius: promiseRadius(this._model.scale, time) });
+    }
     for (const place of this._restored) {
       const point = this._model.places.find((p) => p.id === place.id);
       if (!point) continue;

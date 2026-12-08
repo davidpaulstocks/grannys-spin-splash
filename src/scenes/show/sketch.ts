@@ -14,6 +14,23 @@ export const SKETCH_INK = 0.62;
 /** Darkness is raised to this power: below 1 lifts the paler tones so the sketch is lightened. */
 export const SKETCH_GAMMA = 0.85;
 
+/** How a sketch is drawn: how much darkness is kept, the tone curve and the graphite the lines are in. */
+export interface SketchLook {
+  readonly ink: number;
+  readonly gamma: number;
+  readonly graphite: readonly [number, number, number];
+}
+
+/** The Show's pale sketch (the default). */
+export const SHOW_LOOK: SketchLook = {
+  ink: SKETCH_INK,
+  gamma: SKETCH_GAMMA,
+  graphite: GRAPHITE_RGB,
+};
+
+/** The map's sketch: full-strength, darker graphite and a steeper curve, so landmarks read as a clear pencil drawing on the faded map. */
+export const MAP_LOOK: SketchLook = { ink: 1, gamma: 1.2, graphite: [44, 44, 58] };
+
 const LUMA_RED = 0.299;
 const LUMA_GREEN = 0.587;
 const LUMA_BLUE = 0.114;
@@ -26,21 +43,26 @@ export interface PixelBytes {
 }
 
 /** The sketch colour of one pixel with the given red, green and blue (0 to 255 each). */
-export function sketchPixel(r: number, g: number, b: number): readonly [number, number, number] {
+export function sketchPixel(
+  r: number,
+  g: number,
+  b: number,
+  look: SketchLook = SHOW_LOOK,
+): readonly [number, number, number] {
   const luma = LUMA_RED * r + LUMA_GREEN * g + LUMA_BLUE * b;
-  const darkness = Math.pow(Math.min(1, Math.max(0, (BYTE_MAX - luma) / BYTE_MAX)), SKETCH_GAMMA);
-  const ink = darkness * SKETCH_INK;
+  const darkness = Math.pow(Math.min(1, Math.max(0, (BYTE_MAX - luma) / BYTE_MAX)), look.gamma);
+  const ink = darkness * look.ink;
   return [
-    Math.round(PAPER_RGB[0] * (1 - ink) + GRAPHITE_RGB[0] * ink),
-    Math.round(PAPER_RGB[1] * (1 - ink) + GRAPHITE_RGB[1] * ink),
-    Math.round(PAPER_RGB[2] * (1 - ink) + GRAPHITE_RGB[2] * ink),
+    Math.round(PAPER_RGB[0] * (1 - ink) + look.graphite[0] * ink),
+    Math.round(PAPER_RGB[1] * (1 - ink) + look.graphite[1] * ink),
+    Math.round(PAPER_RGB[2] * (1 - ink) + look.graphite[2] * ink),
   ];
 }
 
 /** Turns every pixel of `data` (RGBA, in place) into its sketch; alpha is left as it was. */
-export function toSketch(data: PixelBytes): void {
+export function toSketch(data: PixelBytes, look: SketchLook = SHOW_LOOK): void {
   for (let i = 0; i + 3 < data.length; i += 4) {
-    const [r, g, b] = sketchPixel(data[i] ?? 0, data[i + 1] ?? 0, data[i + 2] ?? 0);
+    const [r, g, b] = sketchPixel(data[i] ?? 0, data[i + 1] ?? 0, data[i + 2] ?? 0, look);
     data[i] = r;
     data[i + 1] = g;
     data[i + 2] = b;

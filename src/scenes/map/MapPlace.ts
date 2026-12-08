@@ -28,8 +28,8 @@ const BREATHE_MS = 640;
 const RING_POP_FROM = 1.25;
 const RING_POP_MS = 260;
 const POP_MS = 420;
-const FOG_THIN = 0.38;
-const FOG_DEEP = 0.82;
+const FOG_THIN = 0.2;
+const FOG_DEEP = 0.3;
 const SHAKE_DEG = 9;
 const SHAKE_MS = 60;
 

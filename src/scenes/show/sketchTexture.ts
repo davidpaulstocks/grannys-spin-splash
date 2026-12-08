@@ -6,7 +6,7 @@
 
 import type Phaser from 'phaser';
 
-import { toSketch } from './sketch';
+import { SHOW_LOOK, toSketch, type SketchLook } from './sketch';
 
 /** A loaded picture's source image: anything canvas can draw, with its own size. */
 export type PictureSource = CanvasImageSource & { width: number; height: number };
@@ -25,6 +25,7 @@ export function addSketchTexture(
   width: number,
   height: number,
   fit: SketchFit,
+  look: SketchLook = SHOW_LOOK,
 ): boolean {
   if (typeof document === 'undefined' || !source.width || !source.height) return false;
   const canvas = document.createElement('canvas');
@@ -41,7 +42,7 @@ export function addSketchTexture(
     ctx.drawImage(source, 0, 0, width, height);
   }
   const pixels = ctx.getImageData(0, 0, width, height);
-  toSketch(pixels.data);
+  toSketch(pixels.data, look);
   ctx.putImageData(pixels, 0, 0);
   if (scene.textures.exists(key)) scene.textures.remove(key);
   scene.textures.addCanvas(key, canvas);

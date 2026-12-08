@@ -116,6 +116,8 @@ export class MapController {
       place.setNext(!advancing && id === this.next);
       place.setSelected(!advancing && id === this.selected);
     }
+    const promised = !advancing && built.places.get(this.next ?? '')?.look === 'open';
+    built.colour?.setPromise(promised ? this.next : null);
     if (this.selected) hud.showPlace(this.selected, placeStars(saveManager.load(), this.selected));
     const next = space.point(this.next);
     if (!next || advancing) return;

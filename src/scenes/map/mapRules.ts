@@ -15,6 +15,19 @@ export function restoredRadius(stars: number, scale: number): number {
   return MAP_RESTORED_RADIUS * (RADIUS_BY_STARS[index] ?? 0) * scale;
 }
 
+/** The promise of colour around the next place to play: a blot this share of a one-star restored blot, breathing by this much over this long. */
+export const PROMISE_SHARE = 0.45;
+export const PROMISE_BREATH = 0.08;
+export const PROMISE_BREATH_MS = 2000;
+/** The promise is redrawn at most this many times a second. */
+export const PROMISE_REDRAWS_PER_S = 15;
+
+/** The radius of the promise blot at `timeMs`, in logical px, for a map drawn at `scale`. */
+export function promiseRadius(scale: number, timeMs: number): number {
+  const breath = Math.sin((timeMs / PROMISE_BREATH_MS) * Math.PI * 2) * PROMISE_BREATH;
+  return restoredRadius(1, scale) * PROMISE_SHARE * (1 + breath);
+}
+
 /** A point on the map. */
 export interface Point {
   readonly x: number;
