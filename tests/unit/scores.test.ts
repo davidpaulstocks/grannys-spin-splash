@@ -298,14 +298,15 @@ describe('rooms and palettes', () => {
     expect(jungle.bpm).toBeLessThanOrEqual(116);
   });
 
-  it('seats the Castle as a court band: tuba, harp and the trumpet fanfare first, eighteen in all', () => {
+  it('seats the Castle as a Renaissance dance: tabor, drone, recorder and lute first, eighteen in all', () => {
     const castle = resolveScore('castle');
     expect(castle.id).toBe('castle');
-    expect(castle.lineup.slice(0, 3)).toEqual(['tuba', 'harp', 'trumpet']);
+    expect(castle.lineup.slice(0, 4)).toEqual(['tabor', 'drone', 'recorder', 'lute']);
     expect(castle.seats).toHaveLength(18);
     expect(new Set(castle.lineup)).toEqual(new Set(castle.seats.map((seat) => seat.id)));
-    expect(castle.bpm).toBeGreaterThanOrEqual(96);
-    expect(castle.bpm).toBeLessThanOrEqual(104);
+    expect(castle.mode).toBe('mixolydian');
+    expect(castle.bpm).toBe(108);
+    expect(castle.suspendUntilFull).toBeUndefined();
     expect(resolveRoom(castle).reverbSendMin).toBeGreaterThan(HALL_ROOM.reverbSendMin);
   });
 
