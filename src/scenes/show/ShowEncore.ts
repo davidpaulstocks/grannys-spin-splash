@@ -32,13 +32,13 @@ export function encoreOffered(state: ShowState): boolean {
 }
 
 /** Shows the rewarded video. Resolves true only when it was shown (and the funnel is told), false when it was not. */
-export async function watchEncoreVideo(scene: Phaser.Scene, placeId: string): Promise<boolean> {
+export async function watchEncoreVideo(scene: Phaser.Scene): Promise<boolean> {
   if (asking) return false;
   asking = true;
   try {
     const watched = await adManager.playRewarded(AD_MUTE_HOOKS);
     if (!watched || !scene.sys.isActive()) return false;
-    encoreWatched(placeId);
+    encoreWatched();
     return true;
   } finally {
     asking = false;

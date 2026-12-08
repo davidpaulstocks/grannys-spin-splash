@@ -13,7 +13,14 @@ import type { GrannyTalents } from '../../entities/granny/granny.types';
 import type { GunDef } from '../../entities/gun/gun.types';
 import type { WorldDef } from '../../entities/world/world.types';
 import { adManager } from '../../systems/AdManager';
-import { actCompleted, placeRestored, showEnded } from '../../systems/funnel';
+import {
+  actCompleted,
+  actFailed,
+  actStarted,
+  leaderRescued,
+  placeRestored,
+  showEnded,
+} from '../../systems/funnel';
 import { placeStars, recordShow } from '../../systems/Journey';
 import { saveManager } from '../../systems/SaveManager';
 import { drySpellActive } from '../../systems/testSave';
@@ -89,6 +96,11 @@ export class ShowFlow {
     if (state.progress >= 1) this.actFull();
   }
 
+  /** The play of the act now beginning is reported to Poki's funnel. */
+  beginAct(): void {
+    actStarted(this._d.world.id, this._d.state.act + 1);
+  }
+
   /** The act clock (the water bar) starts for the act being played: the bar is full, its limit running (none in the Grand Finale). */
   startClock(): void {
     const { state } = this._d;
@@ -147,6 +159,7 @@ export class ShowFlow {
     state.actMs = 0;
     kit.pay.graceFrom(scene.time.now);
     this.startClock();
+    this.beginAct();
     kit.hud.release();
     state.phase = 'play';
   }
@@ -174,6 +187,7 @@ export class ShowFlow {
   dryOut(): void {
     const { kit, state } = this._d;
     state.phase = 'dried';
+    actFailed(this._d.world.id, state.act + 1);
     state.driedOut = true;
     state.dryMs = 0;
     kit.leader?.dryOut();
@@ -236,6 +250,7 @@ export class ShowFlow {
     const stars = starsForActs(state.actsDone);
     // The bandleader is out of its cage the first time all three acts are won in this place.
     const freedNow = before < ACT_COUNT && stars >= ACT_COUNT;
+    if (freedNow) leaderRescued();
     const dry = drySpellActive();
     const openCard = (): void => {
       this._card = showEndCard({
@@ -274,7 +289,7 @@ export class ShowFlow {
   /** The Encore button: a video, and if one was shown the show goes on where it dried out. */
   private async _encore(): Promise<boolean> {
     const { scene, kit, state, world } = this._d;
-    const shown = await watchEncoreVideo(scene, world.id);
+    const shown = await watchEncoreVideo(scene);
     if (!shown || state.leaving) return false;
     this._card?.destroy();
     this._card = null;

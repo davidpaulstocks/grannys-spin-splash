@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { WORLD_DEFS } from '../../src/entities/world/world.data';
 import { GIGS_PER_VENUE } from '../../src/entities/world/gigs.data';
-import { gigBucket, purchaseBucket } from '../../src/systems/funnel';
+import { MAP_PLACES } from '../../src/entities/world/mapPlaces.data';
+import { actBucket, gigBucket, placeBucket, purchaseBucket } from '../../src/systems/funnel';
 
 describe('the funnel reported to Poki', () => {
   it('names the Garden gig by gig and every other world as one bucket', () => {
@@ -29,5 +30,40 @@ describe('the funnel reported to Poki', () => {
       'later',
       'later',
     ]);
+  });
+});
+
+describe('the show funnel', () => {
+  it('names the first four places of the journey, the finale, and lumps the rest', () => {
+    expect(MAP_PLACES.slice(0, 4).map((p) => placeBucket(p.id))).toEqual([
+      'garden',
+      'kitchen',
+      'workshop',
+      'toyshop',
+    ]);
+    expect(placeBucket('funfair')).toBe('later');
+    expect(placeBucket('mountains')).toBe('later');
+    expect(placeBucket('finale')).toBe('finale');
+  });
+
+  it('names an act by its place bucket and number, from 1 to 3', () => {
+    expect(actBucket('garden', 1)).toBe('garden-1');
+    expect(actBucket('toyshop', 3)).toBe('toyshop-3');
+    expect(actBucket('space', 2)).toBe('later-2');
+    expect(actBucket('finale', 3)).toBe('finale-3');
+    expect(actBucket('garden', 0)).toBe('garden-1');
+    expect(actBucket('garden', 9)).toBe('garden-3');
+  });
+
+  it('keeps the names to a short fixed list however many places there are', () => {
+    const names = new Set<string>();
+    for (const place of MAP_PLACES) {
+      names.add(placeBucket(place.id));
+      for (const act of [1, 2, 3]) names.add(actBucket(place.id, act));
+    }
+    for (const act of [1, 2, 3]) names.add(actBucket('finale', act));
+    names.add('finale');
+    // Six place buckets and their three acts each: it never grows with the number of places.
+    expect(names.size).toBeLessThanOrEqual(6 * 4);
   });
 });

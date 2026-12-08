@@ -234,6 +234,7 @@ export class ShowScene extends Phaser.Scene {
     if (!save.hasPlayed) saveManager.save({ ...save, hasPlayed: true });
     this._kit.pay.graceFrom(this.time.now);
     this._flow.startClock();
+    this._flow.beginAct();
     startPlay(state);
     showStarted(this._world.id);
   }

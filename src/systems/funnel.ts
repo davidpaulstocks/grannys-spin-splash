@@ -60,19 +60,60 @@ export function fullBandWon(worldId: string, gig: number): void {
   poki.measure('band', gigBucket(worldId, gig), 'full');
 }
 
-/** A show began (GO): `show/<place>/start`. */
+/** The first four places of the journey are reported by name; every other place is one bucket. */
+const NAMED_PLACES = ['garden', 'kitchen', 'workshop', 'toyshop'];
+/** The Grand Finale has its own bucket. */
+const FINALE_PLACE = 'finale';
+
+/** The bucket a place is reported under: its own name for the first four, "finale", else "later". */
+export function placeBucket(placeId: string): string {
+  if (placeId === FINALE_PLACE) return FINALE_PLACE;
+  return NAMED_PLACES.includes(placeId) ? placeId : 'later';
+}
+
+/** The bucket an act is reported under: "garden-1", "later-3" (acts count from 1). */
+export function actBucket(placeId: string, act: number): string {
+  return `${placeBucket(placeId)}-${Math.min(3, Math.max(1, Math.floor(act)))}`;
+}
+
+/** A show began (GO): `show/<place bucket>/start`. */
 export function showStarted(placeId: string): void {
-  poki.measure('show', placeId, 'start');
+  poki.measure('show', placeBucket(placeId), 'start');
 }
 
-/** A show ended: all three acts played (`complete`) or the place dried out first (`fail`). */
+/** A show ended: all three acts played (`complete`) or the water ran out first (`fail`). */
 export function showEnded(placeId: string, completed: boolean): void {
-  poki.measure('show', placeId, completed ? 'complete' : 'fail');
+  poki.measure('show', placeBucket(placeId), completed ? 'complete' : 'fail');
 }
 
-/** Act `act` (1 to 3) of a show was completed: `act/<place>-<n>/complete`. */
+/** The play of act `act` (1 to 3) began: `act/<place bucket>-<n>/start`. */
+export function actStarted(placeId: string, act: number): void {
+  poki.measure('act', actBucket(placeId, act), 'start');
+}
+
+/** Act `act` (1 to 3) of a show was completed: its star filled. */
 export function actCompleted(placeId: string, act: number): void {
-  poki.measure('act', `${placeId}-${act}`, 'complete');
+  poki.measure('act', actBucket(placeId, act), 'complete');
+}
+
+/** The water ran out in act `act` (1 to 3). */
+export function actFailed(placeId: string, act: number): void {
+  poki.measure('act', actBucket(placeId, act), 'fail');
+}
+
+/** A bandleader was rescued: the place was restored with all three acts, for the first time. */
+export function leaderRescued(): void {
+  poki.measure('leader', 'rescued', 'complete');
+}
+
+/** A Dry-ling (`small` or `boss`) arrived on stage. */
+export function drylingArrived(kind: 'small' | 'boss'): void {
+  poki.measure('dryling', kind, 'start');
+}
+
+/** A Dry-ling (`small` or `boss`) was soaked away. */
+export function drylingSoaked(kind: 'small' | 'boss'): void {
+  poki.measure('dryling', kind, 'complete');
 }
 
 /** A place on the map was restored for the first time: `place/<id>/restored`. */
@@ -91,6 +132,6 @@ export function chestOpened(placeId: string, kind: 'blaster' | 'coins'): void {
 }
 
 /** The rewarded video for a show's Encore was watched. */
-export function encoreWatched(placeId: string): void {
-  poki.measure('encore', placeId, 'watched');
+export function encoreWatched(): void {
+  poki.measure('encore', 'watched', 'complete');
 }

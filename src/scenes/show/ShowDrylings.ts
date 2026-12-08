@@ -38,6 +38,7 @@ import type { DrylingFrame, ShowDrylingsDeps, ShowDryling } from './drylingTypes
 import { bossSpot, dryTheBand, resetBand, smallSpot } from './drylingPlacement';
 import { bakeDrylingArt, removeDrylingArt } from './drylingArt';
 import { fullBand, visitorScale } from './showRules';
+import { drylingArrived, drylingSoaked } from '../../systems/funnel';
 
 /** A press this far outside a Dry-ling's body still counts as on it, px (a finger is not exact). */
 const TAP_REACH_PX = 34;
@@ -199,6 +200,7 @@ export class ShowDrylings {
     const picture = drylingPicture(this._kind);
     if (!target || !this._d.scene.textures.exists(picture.key)) return;
     this._smallCame = true;
+    drylingArrived('small');
     this._target = target;
     const spec = {
       pictureKey: picture.key,
@@ -218,6 +220,7 @@ export class ShowDrylings {
     const first = band[fastestIndex(band.map((s) => s.playingSpeed))] ?? band[0];
     if (!first || !this._d.scene.textures.exists(picture.key)) return;
     this._bossCame = true;
+    drylingArrived('boss');
     const spacing = spinnerSpacing(band);
     const spec = {
       pictureKey: picture.key,
@@ -256,6 +259,7 @@ export class ShowDrylings {
 
   private _soaked(dryling: Dryling): void {
     const boss = dryling === this._boss;
+    drylingSoaked(boss ? 'boss' : 'small');
     const at = { x: dryling.x, y: dryling.y };
     if (boss) {
       this._boss = null;
