@@ -3,9 +3,8 @@
  * about clocks or game objects: hand it a step index, the audio time that
  * step falls on, and how awake each musician is, and it schedules what the
  * orchestra plays at that instant. `AudioOrchestra` drives it in real time;
- * tests and offline renders drive it step by step. A step is a sixteenth in
- * the default grid (other metres: `metre.ts`). Every note goes through the
- * `InstrumentPlayer`: the one place a written note becomes a sound.
+ * tests and offline renders step it. A step is a sixteenth in the default
+ * grid (other metres: `metre.ts`). Notes go through the `InstrumentPlayer`.
  */
 
 import { compileLine, compileSeats, routeFor } from './compiledScore';
@@ -15,9 +14,6 @@ import {
   HUMANISE_VELOCITY,
   LIGHT_VELOCITY,
   NOTE_GAIN,
-  SPRAY_CONTOUR,
-  SPRAY_GAIN,
-  SPRAY_HOLD_GESTURES,
   STINGER_AMP_CHANNEL,
   STINGER_CHANNEL,
   type StingerOptions,
@@ -28,8 +24,6 @@ import {
   playDoubled,
   seatChannel,
   sprayChannel,
-  voiceFloor,
-  voiceOf,
 } from './conductorTuning';
 import type { ChannelRoute } from './effects';
 import { Harmony } from './Harmony';
@@ -38,7 +32,8 @@ import { metreOf, type Metre } from './metre';
 import type { OrchestraGraph } from './OrchestraGraph';
 import type { InstrumentId, Score, Tremolo } from './score.types';
 import { type Chord, stackedTone, tonicChord } from './theory';
-import { playWakeCall } from './wakeCall';
+import type { EntranceKind } from './entrance';
+import { playFlourish, playSpray, playWakeCall, type SeatSound } from './seatSounds';
 
 export { seatChannel, sprayChannel };
 
@@ -186,7 +181,8 @@ export class Conductor {
 
   /**
    * The answer to a squirt: one note from the seat's instrument, on the
-   * given step, walking up and down the chord as `counter` advances.
+   * given step, walking up and down the chord as `counter` advances. On a
+   * busy band (`busy`, 0..1) it sits an octave up where the instrument reaches.
    */
   spray(
     ctx: BaseAudioContext,
@@ -194,44 +190,52 @@ export class Conductor {
     seat: number,
     step: number,
     time: number,
-    counter: number,
-    level: number,
+    args: { counter: number; level: number; busy?: number },
   ): void {
-    const compiled = this._seats[seat];
-    if (!compiled) return;
-    const { part } = compiled;
-    const contour = SPRAY_CONTOUR[counter % SPRAY_CONTOUR.length] ?? 0;
-    const midi = compiled.percussive
-      ? 0
-      : stackedTone(this.chordAt(step), contour, voiceFloor(part));
-    const dest = graph.channel(sprayChannel(seat), 0, 1, 0, compiled.route, part.tremolo);
-    const options = {
-      gain: SPRAY_GAIN * level * part.level * this._trim,
-      ...(part.sustain ? { holdSeconds: SPRAY_HOLD_GESTURES * this.metre.gestureSeconds } : {}),
-    };
-    playDoubled(this._bank, ctx, dest, voiceOf(part), midi, time, options, part.detuneCents);
-    if (compiled.route.bypassDuck) graph.duck(time);
+    const sound = this._seatSound(ctx, graph, seat, step, time);
+    if (!sound) return;
+    playSpray(sound, args.counter, args.level, args.busy ?? 0);
+    if (sound.seat.route.bypassDuck) graph.duck(time);
   }
 
-  /** Plays the seat's wake-up call starting on `step`: see WAKE_CALL_HELD and WAKE_CALL_STRUCK_TONES. */
-  wakeCall(
+  /**
+   * A musician's entrance call on `step`: the wake-up call (`'in'`) or the
+   * flourish at full speed (`'full'`), `gainMultiple` times its usual gain.
+   */
+  entranceCall(
+    ctx: BaseAudioContext,
+    graph: OrchestraGraph,
+    seat: number,
+    step: number,
+    args: { time: number; kind: EntranceKind; gainMultiple?: number },
+  ): void {
+    const sound = this._seatSound(ctx, graph, seat, step, args.time);
+    if (!sound) return;
+    const play = args.kind === 'in' ? playWakeCall : playFlourish;
+    play(sound, args.gainMultiple ?? 1);
+  }
+
+  private _seatSound(
     ctx: BaseAudioContext,
     graph: OrchestraGraph,
     seat: number,
     step: number,
     time: number,
-  ): void {
+  ): SeatSound | null {
     const compiled = this._seats[seat];
-    if (!compiled) return;
-    const { part } = compiled;
-    const dest = graph.channel(sprayChannel(seat), 0, 1, 0, compiled.route, part.tremolo);
-    playWakeCall(this._bank, ctx, compiled, {
-      dest,
+    if (!compiled) return null;
+    return {
+      bank: this._bank,
+      ctx,
+      seat: compiled,
+      dest: graph.channel(sprayChannel(seat), 0, 1, 0, compiled.route, compiled.part.tremolo),
       harmony: this.chordAt(step),
       gesture: this.metre.gestureSeconds,
+      stepSeconds: this.stepSeconds,
       trim: this._trim,
       time,
-    });
+      pitchOf: (event, floor) => this._harmony.pitchOf(event, floor, step),
+    };
   }
 
   /** One-off notes outside the written parts — fanfares, the final chord. `tone` is a stacked chord-tone index. */

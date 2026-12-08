@@ -10,7 +10,9 @@
  */
 
 import type { Conductor } from './Conductor';
-import { seatChannel } from './conductorTuning';
+import { seatChannel, TIER_ORNAMENT } from './conductorTuning';
+import { busyScale, playingShare, spotlightDuckLevel, sprayLift } from './entrance';
+import type { EntranceDirector } from './EntranceDirector';
 import { gestureSteps } from './metre';
 import type { PendingNote } from './orchestraTypes';
 import type { OrchestraGraph } from './OrchestraGraph';
@@ -48,6 +50,11 @@ export class SquirtDirector {
   /** Seats whose musician is asleep, so the next splash is a wake-up call. */
   private _asleep: boolean[] = [];
   private _sprayCounter: number[] = [];
+  /** Seats that have reached full speed since last being silent, not yet handed on. */
+  private _newlyFull: number[] = [];
+  private _wasFull: boolean[] = [];
+  /** How busy the band is, 0..1 (`busyScale` of the share playing), as of the last `mix`. */
+  private _busy = 0;
   private _spraysOnStep = { step: -1, count: 0 };
 
   /** Forgets every seat: a new round. */
@@ -56,16 +63,37 @@ export class SquirtDirector {
     this._sprayCounter = [];
     this._spotlightUntil = [];
     this._asleep = [];
+    this._newlyFull = [];
+    this._wasFull = [];
+    this._busy = 0;
+  }
+
+  /** How busy the band is, 0..1, as of the last `mix`. */
+  get busy(): number {
+    return this._busy;
+  }
+
+  /** The seats that first reached full speed since the last call (each once per time it was silent). */
+  takeNewlyFull(): number[] {
+    return this._newlyFull.splice(0);
   }
 
   /** Moves each musician's fader from its charge and the spotlight; call once per frame. */
   mix(graph: OrchestraGraph, charges: readonly number[], now: number): void {
+    this._busy = busyScale(playingShare(charges));
+    const duck = spotlightDuckLevel(SPOTLIGHT_DUCK, this._busy);
     const anySpotlit = this._spotlightUntil.some((until) => until > now);
     charges.forEach((charge, seat) => {
-      if (charge <= 0) this._asleep[seat] = true;
+      if (charge <= 0) {
+        this._asleep[seat] = true;
+        this._wasFull[seat] = false;
+      } else if (charge >= TIER_ORNAMENT && !this._wasFull[seat]) {
+        this._wasFull[seat] = true;
+        this._newlyFull.push(seat);
+      }
       const level = charge > 0 ? SEAT_LEVEL_FLOOR + (1 - SEAT_LEVEL_FLOOR) * charge : 0;
       const spotlit = (this._spotlightUntil[seat] ?? 0) > now;
-      const focus = spotlit ? SPOTLIGHT_BOOST : anySpotlit ? SPOTLIGHT_DUCK : 1;
+      const focus = spotlit ? SPOTLIGHT_BOOST : anySpotlit ? duck : 1;
       const heard = spotlit ? Math.max(level, SPOTLIGHT_MIN_LEVEL) : level;
       graph.setLevel(seatChannel(seat), heard * focus);
     });
@@ -87,9 +115,16 @@ export class SquirtDirector {
     ctx: BaseAudioContext,
     graph: OrchestraGraph,
     conductor: Conductor,
-    args: { spinner: number; seat: number; step: number; origin: number; charge: number },
+    args: {
+      spinner: number;
+      seat: number;
+      step: number;
+      origin: number;
+      charge: number;
+      entrances: EntranceDirector;
+    },
   ): PendingNote | null {
-    const { spinner, seat, step, origin, charge } = args;
+    const { spinner, seat, step, origin, charge, entrances } = args;
     // Every landed hit holds the spotlight, including the ones too close
     // together to each get a note of their own.
     this._spotlightUntil[seat] = ctx.currentTime + SPOTLIGHT_HOLD_SECONDS;
@@ -99,7 +134,8 @@ export class SquirtDirector {
       // instrument, ahead of everything else. It takes the place of the
       // ordinary spray notes for its length.
       this._asleep[seat] = false;
-      conductor.wakeCall(ctx, graph, seat, step, time);
+      const busy = this._busy;
+      entrances.arrive(ctx, graph, conductor, { seat, kind: 'in', step, time, busy });
       this._lastSprayStep[seat] = step + gestureSteps(conductor.metre, WAKE_CALL_GESTURES);
       return { spinner, time, velocity: 1, spray: true };
     }
@@ -113,13 +149,21 @@ export class SquirtDirector {
     const counter = this._sprayCounter[seat] ?? 0;
     this._sprayCounter[seat] = counter + 1;
 
-    const level =
+    // A musician already playing steps back to keep the part the hero, unless the band is
+    // busy: then the squirt is lifted (and sits an octave up) so it is heard above the mix.
+    const base =
       charge >= SPRAY_FULL_CHARGE
         ? SPRAY_LEVEL_FULL
         : charge >= SPRAY_AWAKE_CHARGE
           ? SPRAY_LEVEL_AWAKE
           : 1;
-    conductor.spray(ctx, graph, seat, step, time, counter, level);
+    const playing = charge >= SPRAY_AWAKE_CHARGE;
+    const level = playing ? base * sprayLift(this._busy) : base;
+    conductor.spray(ctx, graph, seat, step, time, {
+      counter,
+      level,
+      busy: playing ? this._busy : 0,
+    });
     return { spinner, time, velocity: level, spray: true };
   }
 }
