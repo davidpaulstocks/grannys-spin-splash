@@ -18,6 +18,9 @@ import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH, view } from '../../ut
 
 /** The picture's height, the intro's length and its fade out, ms and px. */
 const PICTURE_HEIGHT = 320;
+/** The picture starts this share of its size and swells to full. */
+const START_SCALE = 0.4;
+const CENTRE_RISE = 20;
 export const LEADER_INTRO_MS = 1500;
 const FADE_IN_MS = 280;
 const FADE_OUT_MS = 220;
@@ -59,7 +62,7 @@ export function introduceLeader(c: LeaderIntroConfig): Phaser.GameObjects.GameOb
   // The Big Finish's verdict is cleared from the stage: the bandleader is the moment now.
   stageFor(scene).reset();
   const cx = view.centreX;
-  const cy = view.centreY - 20;
+  const cy = view.centreY - CENTRE_RISE;
   const dim = scene.add
     .rectangle(COVER_LEFT, COVER_TOP, COVER_WIDTH, COVER_HEIGHT, COLOUR.ink, DIM_ALPHA)
     .setOrigin(0)
@@ -92,7 +95,7 @@ export function introduceLeader(c: LeaderIntroConfig): Phaser.GameObjects.GameOb
   dim.setAlpha(0);
   for (const part of swell) part.setAlpha(0);
   scene.tweens.add({ targets: dim, alpha: DIM_ALPHA, duration: FADE_IN_MS });
-  picture.setScale(picture.scaleX * 0.4, picture.scaleY * 0.4);
+  picture.setScale(picture.scaleX * START_SCALE, picture.scaleY * START_SCALE);
   scene.tweens.add({
     targets: picture,
     scaleX: width / picture.width,
@@ -110,4 +113,13 @@ export function introduceLeader(c: LeaderIntroConfig): Phaser.GameObjects.GameOb
     c.onDone();
   });
   return parts;
+}
+
+/** Where the bandleader's leap ends: the introduction's picture as it begins (feet on its bottom edge, its starting height). */
+export function introLanding(): {
+  readonly feet: { x: number; y: number };
+  readonly height: number;
+} {
+  const height = PICTURE_HEIGHT * START_SCALE;
+  return { feet: { x: view.centreX, y: view.centreY - CENTRE_RISE + height / 2 }, height };
 }

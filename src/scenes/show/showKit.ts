@@ -46,7 +46,7 @@ import { ShowRings } from './ShowRings';
 import { StrikeFx } from './StrikeFx';
 import { TapHint } from './TapHint';
 import { ShowVisitors } from './ShowVisitors';
-import { isRestored, restoredCount } from '../../systems/Journey';
+import { isFreed, restoredCount } from '../../systems/Journey';
 import { saveManager } from '../../systems/SaveManager';
 import { showLayout } from './showLayout';
 import { CELEBRATION_FRENZY_MS, FINALE_FRENZY_MS } from './showRules';
@@ -259,7 +259,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
       gestureOf: (spinner) => gestures.gestureOf(spinner),
     }),
     fx,
-    leader: ShowLeader.create(scene, world.id, isRestored(saveManager.load(), world.id)),
+    leader: ShowLeader.create(scene, world.id, isFreed(saveManager.load(), world.id)),
     hints: new GestureHints({
       scene,
       spinners: () => wall.spinners,

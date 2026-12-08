@@ -69,6 +69,7 @@ export function resumeFromEncore(
     spinner.locked = false;
     spinner.currentSpeed = MAX_SPINNER_SPEED * ENCORE_SPEED_SHARE;
   }
+  kit.leader?.setActs(state.actsDone);
   kit.meter.reset();
   kit.pay.graceFrom(now);
   kit.hud.setProgress(0);

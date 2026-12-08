@@ -18,6 +18,7 @@ import {
   type PlaceLook,
 } from './placeArt';
 import { FOG_KEY, FOG_SIZE } from './placeArtGradients';
+import { MapCaptive } from './MapCaptive';
 
 /** A tap on a place counts within its round tap area. */
 const TAP_REACH = PLACE_SIZE / 2;
@@ -42,6 +43,7 @@ export class MapPlace {
   private readonly _ringHolder: Phaser.GameObjects.Container;
   private _breathing: Phaser.Tweens.Tween | null = null;
   private _look: PlaceLook;
+  private _captive: MapCaptive | null = null;
   private _next = false;
   private _selected = false;
 
@@ -101,6 +103,17 @@ export class MapPlace {
     this._lock.setVisible(this._look === 'locked' && level === 1);
   }
 
+  /** The place's bandleader, locked in its cage and sketched, stands beside the landmark (or is taken away). */
+  setCaptive(on: boolean): void {
+    if (on === (this._captive !== null)) return;
+    if (!on) {
+      this._captive?.destroy();
+      this._captive = null;
+      return;
+    }
+    this._captive = new MapCaptive(this._scene, this.container, this.id);
+  }
+
   /** The next place to play wears the gold ring, which breathes. */
   setNext(next: boolean): void {
     this._next = next;
@@ -149,6 +162,8 @@ export class MapPlace {
 
   destroy(): void {
     this._breathing?.stop();
+    this._captive?.destroy();
+    this._captive = null;
     this._scene.tweens.killTweensOf([this._ringHolder, this.container]);
     this.container.destroy();
   }

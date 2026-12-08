@@ -18,6 +18,7 @@ import {
   allRestored,
   finaleFanfareDue,
   firstUnrestored,
+  MAX_SHOW_STARS,
   nextPlace,
   placeStars,
 } from '../../systems/Journey';
@@ -121,6 +122,10 @@ export class MapController {
     const { built, hud, space, model } = this._d;
     for (const [id, place] of built.places) {
       place.setNext(!advancing && id === this.next);
+      // The next place's bandleader is still locked in its cage until the place has its three stars.
+      place.setCaptive(
+        !advancing && id === this.next && placeStars(saveManager.load(), id) < MAX_SHOW_STARS,
+      );
       place.setSelected(!advancing && id === this.selected);
     }
     const promised = !advancing && built.places.get(this.next ?? '')?.look === 'open';

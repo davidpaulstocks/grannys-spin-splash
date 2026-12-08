@@ -139,6 +139,9 @@ export interface ShowDebugState {
   readonly leader: {
     readonly freed: boolean;
     readonly sketchAlpha: number;
+    /** Whether it is still locked in its cage, and how many padlocks are still on. */
+    readonly caged: boolean;
+    readonly padlocks: number;
     readonly x: number;
     readonly footY: number;
     readonly height: number;

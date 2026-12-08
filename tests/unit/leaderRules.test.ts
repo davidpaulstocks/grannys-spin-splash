@@ -11,6 +11,7 @@ import {
   leaderSpot,
   wallBottomFor,
 } from '../../src/scenes/show/leaderRules';
+import { CAGE_HEIGHT, creatureFitHeight } from '../../src/scenes/show/cageRules';
 import { showLayout } from '../../src/scenes/show/showLayout';
 import { DESIGN_WIDTH, setViewSize, setViewWidth, view } from '../../src/utils/view';
 
@@ -45,6 +46,29 @@ describe('leaderSpot', () => {
         // Inside the screen, and left of Granny's body.
         expect(spot.x - half).toBeGreaterThanOrEqual(view.left);
         expect(spot.x + half).toBeLessThan(view.centreX - GRANNY_HALF_WIDTH);
+      }
+    });
+  }
+
+  for (const size of SIZES) {
+    it(`fits the cage in the same strip at ${size.width}x${size.height}`, () => {
+      setViewSize(size);
+      const bar = showLayout().bar;
+      for (const world of WORLD_DEFS) {
+        const wall = wallBottomFor(world.id);
+        const spot = leaderSpot(wall);
+        const cageLeft = spot.x - spot.cageWidth / 2;
+        const cageRight = spot.x + spot.cageWidth / 2;
+        // Above the bar, below the wall, inside the screen, left of Granny's body.
+        expect(spot.cageHeight).toBeGreaterThanOrEqual(LEADER_MIN_HEIGHT);
+        expect(spot.cageHeight).toBeLessThanOrEqual(CAGE_HEIGHT);
+        expect(spot.footY).toBeLessThanOrEqual(bar.y);
+        expect(spot.footY - spot.cageHeight).toBeGreaterThanOrEqual(wall - 1);
+        expect(cageLeft).toBeGreaterThanOrEqual(view.left);
+        expect(cageRight).toBeLessThan(view.centreX - GRANNY_HALF_WIDTH);
+        // The creature fits inside it.
+        const inside = creatureFitHeight(spot.cageWidth, spot.cageHeight, 0.8);
+        expect(inside).toBeLessThan(spot.cageHeight);
       }
     });
   }

@@ -1,0 +1,101 @@
+/**
+ * A bandleader still locked in its cage, small, beside the landmark of the place the player is
+ * steered to next: a pale sketch of the creature standing on the cage's floor, the cage's front
+ * over it with its three padlocks, rattling now and then, so the map also says "rescue me". The
+ * same cage pictures as the Show's (`show/cageArt`); one small picture pair, nothing for other places.
+ */
+
+import Phaser from 'phaser';
+
+import { bandleaderFor } from '../../entities/bandleader/bandleader.data';
+import { widthAtHeight } from '../../utils/onDemandArt';
+import { cageKeys } from '../show/cageArt';
+import {
+  CAGE_ASPECT,
+  PADLOCK_ASPECT,
+  PADLOCK_HEIGHT_SHARE,
+  RATTLE_DEG,
+  creatureFeet,
+  creatureFitHeight,
+  padlockSpot,
+} from '../show/cageRules';
+import { addSketchTexture, type PictureSource } from '../show/sketchTexture';
+
+/** The cage's height beside a landmark, px, and where its bottom centre stands from the place's point. */
+export const MAP_CAGE_HEIGHT = 150;
+export const MAP_CAGE_OFFSET = { x: -112, y: 78 } as const;
+/** It rattles for this long every this often, ms. */
+const RATTLE_EVERY_MS = 3200;
+const RATTLE_MS = 80;
+const RATTLE_TIMES = 3;
+const SKETCH_KEY = 'map-captive-sketch-';
+
+export class MapCaptive {
+  private readonly _box: Phaser.GameObjects.Container;
+  private readonly _sketchKey: string;
+  private readonly _timer: Phaser.Time.TimerEvent;
+
+  constructor(
+    private readonly _scene: Phaser.Scene,
+    parent: Phaser.GameObjects.Container,
+    placeId: string,
+  ) {
+    const keys = cageKeys(_scene);
+    const width = MAP_CAGE_HEIGHT * CAGE_ASPECT;
+    const parts: Phaser.GameObjects.GameObject[] = [];
+    const cage = (key: string): Phaser.GameObjects.Image =>
+      _scene.add.image(0, 0, key).setOrigin(0.5, 1).setDisplaySize(width, MAP_CAGE_HEIGHT);
+    parts.push(cage(keys.back));
+    const def = bandleaderFor(placeId);
+    this._sketchKey = SKETCH_KEY + placeId;
+    if (def && _scene.textures.exists(def.spriteKey)) {
+      const source = _scene.textures.get(def.spriteKey).getSourceImage() as PictureSource;
+      if (
+        addSketchTexture(_scene, this._sketchKey, source, source.width, source.height, 'stretch')
+      ) {
+        const aspect = widthAtHeight(_scene, def.spriteKey, 1);
+        const height = creatureFitHeight(width, MAP_CAGE_HEIGHT, aspect);
+        const feet = creatureFeet(0, 0, width, MAP_CAGE_HEIGHT);
+        parts.push(
+          _scene.add
+            .image(feet.x, feet.y, this._sketchKey)
+            .setOrigin(0.5, 1)
+            .setDisplaySize(height * aspect, height),
+        );
+      }
+    }
+    parts.push(cage(keys.front));
+    const lockH = MAP_CAGE_HEIGHT * PADLOCK_HEIGHT_SHARE;
+    for (let i = 0; i < 3; i += 1) {
+      const at = padlockSpot(i, width, MAP_CAGE_HEIGHT);
+      parts.push(
+        _scene.add.image(at.x, at.y, keys.padlock).setDisplaySize(lockH * PADLOCK_ASPECT, lockH),
+      );
+    }
+    this._box = _scene.add.container(MAP_CAGE_OFFSET.x, MAP_CAGE_OFFSET.y, parts);
+    parent.add(this._box);
+    this._timer = _scene.time.addEvent({
+      delay: RATTLE_EVERY_MS,
+      loop: true,
+      callback: () => this._rattle(),
+    });
+  }
+
+  destroy(): void {
+    this._timer.remove();
+    this._scene.tweens.killTweensOf(this._box);
+    this._box.destroy();
+    if (this._scene.textures.exists(this._sketchKey)) this._scene.textures.remove(this._sketchKey);
+  }
+
+  private _rattle(): void {
+    this._scene.tweens.add({
+      targets: this._box,
+      angle: RATTLE_DEG,
+      duration: RATTLE_MS,
+      yoyo: true,
+      repeat: RATTLE_TIMES * 2 - 1,
+      onComplete: () => this._box.setAngle(0),
+    });
+  }
+}

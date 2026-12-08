@@ -8,6 +8,7 @@ import { view } from '../../utils/view';
 import { WORLD_DEFS } from '../../entities/world/world.data';
 import { LATER_WALL_AREA } from '../../entities/world/laterWorlds.data';
 import { gigWallArea } from '../game/gigLayout';
+import { cageSize } from './cageRules';
 import { showLayout } from './showLayout';
 import { ACT_COUNT } from './showRules';
 
@@ -19,12 +20,8 @@ export const LEADER_MIN_HEIGHT = 100;
 export const LEADER_OFFSET_X = 250;
 /** The gap kept above the wetness bar and below the wall, px. */
 const LEADER_GAP = 4;
-/** The most a leader hops up on a beat, px, and how long its hop on being freed lasts and how high it goes. */
+/** The most a leader hops up on a beat, px. */
 export const LEADER_BOB_PX = 7;
-export const LEADER_FREED_HOP_PX = 70;
-export const LEADER_FREED_HOP_MS = 520;
-/** The colour copy swells by this much as it is freed (x). */
-export const LEADER_FREED_POP = 1.18;
 /** How long a colour change between acts takes, ms. */
 export const LEADER_FADE_MS = 700;
 
@@ -33,6 +30,9 @@ export interface LeaderSpot {
   readonly x: number;
   readonly footY: number;
   readonly height: number;
+  /** The cage it is locked in stands on the same feet line, this wide and tall. */
+  readonly cageWidth: number;
+  readonly cageHeight: number;
 }
 
 /** The bottom edge of the wall in the show of `worldId`, as it is laid out on this screen. */
@@ -48,7 +48,14 @@ export function leaderSpot(wallBottom: number): LeaderSpot {
   const footY = showLayout().bar.y - LEADER_GAP;
   const room = footY - wallBottom - LEADER_GAP;
   const height = Math.max(LEADER_MIN_HEIGHT, Math.min(LEADER_HEIGHT, room));
-  return { x: view.centreX - LEADER_OFFSET_X, footY, height };
+  const cage = cageSize(room, LEADER_MIN_HEIGHT);
+  return {
+    x: view.centreX - LEADER_OFFSET_X,
+    footY,
+    height,
+    cageWidth: cage.width,
+    cageHeight: cage.height,
+  };
 }
 
 /** The share of the leader's colour after `actsDone` acts: a third each, all of it when the place is restored. */

@@ -17,6 +17,7 @@ import { mapOpened } from '../systems/funnel';
 import {
   firstUnrestored,
   isPlaceOpen,
+  MAX_SHOW_STARS,
   nextPlace,
   placeStars,
   restoredCount,
@@ -29,6 +30,7 @@ import { buildMap, destroyMap, type BuiltMap } from './map/buildMap';
 import { buildWalk } from './map/buildWalk';
 import { MapBand } from './map/MapBand';
 import { bandleaderFor } from '../entities/bandleader/bandleader.data';
+import { queueCagePictures } from './show/cageArt';
 import { queuePicture } from '../utils/onDemandArt';
 import { MapController } from './map/MapController';
 import { PARADE_MAX, paradeOrder, rescuedIds } from './map/paradeRules';
@@ -78,6 +80,13 @@ export class MapScene extends Phaser.Scene {
     for (const id of wanted) {
       const leader = bandleaderFor(id);
       if (leader) queuePicture(this, leader.spriteKey, leader.path);
+    }
+    // The next place's bandleader, still in its cage until the place has three stars.
+    const nextId = nextPlace(save);
+    if (nextId && placeStars(save, nextId) < MAX_SHOW_STARS) {
+      const captive = bandleaderFor(nextId);
+      if (captive) queuePicture(this, captive.spriteKey, captive.path);
+      queueCagePictures(this);
     }
     queuePicture(this, SPRITE_KEYS.mapObject('map_coin'), SPRITE_KEYS.mapObjectPath('map_coin'));
     if (this.load.list.size > 0) showLoadingBar(this);

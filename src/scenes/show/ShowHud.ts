@@ -147,6 +147,21 @@ export class ShowHud {
     this._cropStars();
   }
 
+  /** Star `i` (0-based) swells and settles once (the cage's padlocks glint in the same order as the stars pulse). */
+  pulseStar(i: number): void {
+    const star = this._stars[i];
+    if (!star) return;
+    this._scene.tweens.killTweensOf(star);
+    star.setScale(BAKED_SCALE);
+    this._scene.tweens.add({
+      targets: star,
+      scale: BAKED_SCALE * BONUS_PULSE.scale,
+      duration: BONUS_PULSE.ms,
+      yoyo: true,
+      ease: EASE.standardOut,
+    });
+  }
+
   /** The filling star swells and settles: the whole band was at full speed at once. */
   bonusPulse(): void {
     const star = this._golds[this._act];

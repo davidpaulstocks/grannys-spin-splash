@@ -34,7 +34,13 @@ export function showDebugState(kit: ShowKit, state: ShowState): ShowDebugState {
     drylings: kit.drylings.live,
     bossDefeated: kit.drylings.bossDefeated,
     leader: kit.leader
-      ? { freed: kit.leader.freed, sketchAlpha: kit.leader.sketchAlpha, ...kit.leader.spot }
+      ? {
+          freed: kit.leader.freed,
+          sketchAlpha: kit.leader.sketchAlpha,
+          padlocks: kit.leader.padlocksOn,
+          caged: kit.leader.caged,
+          ...kit.leader.spot,
+        }
       : null,
   };
 }

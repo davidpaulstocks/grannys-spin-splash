@@ -14,7 +14,7 @@ import type { GunDef } from '../../entities/gun/gun.types';
 import type { WorldDef } from '../../entities/world/world.types';
 import { adManager } from '../../systems/AdManager';
 import { actCompleted, placeRestored, showEnded } from '../../systems/funnel';
-import { recordShow } from '../../systems/Journey';
+import { placeStars, recordShow } from '../../systems/Journey';
 import { saveManager } from '../../systems/SaveManager';
 import { drySpellActive } from '../../systems/testSave';
 import type { MapSceneData } from '../../types/sceneData';
@@ -26,6 +26,8 @@ import { endRoutes } from './showEndRoutes';
 import { showEndCard, type ShowEndCardHandle } from './ShowEndCard';
 import { encoreOffered, resumeFromEncore, watchEncoreVideo } from './ShowEncore';
 import type { ShowKit } from './showKit';
+import { introLanding } from './ShowLeaderIntro';
+import { showLayout } from './showLayout';
 import { showMemory } from './showMemory';
 import {
   ACT_COUNT,
@@ -108,8 +110,7 @@ export class ShowFlow {
     const outcome = completeAct(state.act);
     state.actsDone = outcome.actsCompleted;
     kit.pay.stars = starsForActs(state.actsDone);
-    if (outcome.finale) kit.leader?.free(kit.fx);
-    else kit.leader?.setActs(state.actsDone);
+    kit.leader?.actWon(state.act, showLayout().pips[state.act] ?? { x: 0, y: 0 });
     actCompleted(this._d.world.id, state.actsDone);
     const band = kit.wall.spinners;
     for (const spinner of band) {
@@ -217,6 +218,7 @@ export class ShowFlow {
     if (state.phase === 'card') return;
     state.phase = 'card';
     if (state.celebration) return this._celebrationEnd();
+    const before = placeStars(saveManager.load(), world.id);
     const record = recordShow(
       saveManager.load(),
       world.id,
@@ -232,25 +234,32 @@ export class ShowFlow {
       if (prize.kind === 'coins') state.bank += prize.amount;
     }
     const stars = starsForActs(state.actsDone);
+    // The bandleader is out of its cage the first time all three acts are won in this place.
+    const freedNow = before < ACT_COUNT && stars >= ACT_COUNT;
     const dry = drySpellActive();
-    this._card = showEndCard({
-      scene,
-      stars,
-      coins: kit.pay.coins,
-      ...(prize ? { chest: prize } : {}),
-      ...(record.restored ? { introduceLeaderOf: world.id } : {}),
-      grannyAt: () => ({ x: kit.granny.x, y: kit.granny.y }),
-      ...(encoreOffered(state) ? { encore: () => this._encore() } : {}),
-      ...endRoutes({
-        goTo: (key, id, data) => this._d.goTo(key, id, data),
-        worldId: world.id,
+    const openCard = (): void => {
+      this._card = showEndCard({
+        scene,
         stars,
-        newStars: record.newStars,
-        restored: record.restored,
-        opened: record.opened,
-        dry,
-      }),
-    });
+        coins: kit.pay.coins,
+        ...(prize ? { chest: prize } : {}),
+        ...(freedNow ? { introduceLeaderOf: world.id } : {}),
+        grannyAt: () => ({ x: kit.granny.x, y: kit.granny.y }),
+        ...(encoreOffered(state) ? { encore: () => this._encore() } : {}),
+        ...endRoutes({
+          goTo: (key, id, data) => this._d.goTo(key, id, data),
+          worldId: world.id,
+          stars,
+          newStars: record.newStars,
+          restored: record.restored,
+          opened: record.opened,
+          dry,
+        }),
+      });
+    };
+    // The cage bursts and the bandleader leaps to the middle of the stage, where the introduction takes over.
+    if (freedNow && kit.leader?.caged) kit.leader.breakOut(kit.fx, introLanding(), openCard);
+    else openCard();
   }
 
   /** The Grand Finale pays its coins and goes back to the map: no stars, no chest, no end card. */

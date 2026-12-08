@@ -30,7 +30,7 @@ import type { WorldDef } from '../entities/world/world.types';
 import { drawWorldBackground, preloadWorldBackground } from '../entities/world/worldBackgrounds';
 import { showStarted } from '../systems/funnel';
 import { saveManager } from '../systems/SaveManager';
-import { isFirstShowEver, isRestored } from '../systems/Journey';
+import { isFirstShowEver, isFreed, isRestored } from '../systems/Journey';
 import type { MapSceneData, ShowSceneData } from '../types/sceneData';
 import { CountIn } from './game/CountIn';
 import { LEVEL_UP_ACCENT } from './game/levelUpAccent';
@@ -97,7 +97,13 @@ export class ShowScene extends Phaser.Scene {
     queueGunArt(this, [this._gun.id]);
     if (this._finale) queueFinalePictures(this);
     else {
-      queueShowPictures(this, this._world.id, isRestored(saveManager.load(), this._world.id));
+      const save = saveManager.load();
+      queueShowPictures(
+        this,
+        this._world.id,
+        isRestored(save, this._world.id),
+        isFreed(save, this._world.id),
+      );
     }
     preloadWorldBackground(this, this._finale ? FINALE_BACKDROP_ID : this._world.id);
   }
@@ -137,6 +143,8 @@ export class ShowScene extends Phaser.Scene {
     });
 
     this._flow.startClock();
+    // Three stars, three locks: the cage rattles and each padlock glints as its star pulses.
+    kit.leader?.opening((i) => kit.hud.pulseStar(i));
     kit.input.on('first-input', () => this._countIn.tap());
     kit.input.on('pause', () => this._pauseGame());
     kit.meter.on('full', () => this._flow.fullBand(this.time.now));

@@ -11,6 +11,7 @@ import { BANDLEADERS, bandleaderFor } from '../../entities/bandleader/bandleader
 import { drylingPicture } from '../../entities/dryling/dryling.data';
 import { smallDrylingFor } from '../../entities/dryling/drylingRules';
 import { queuePicture } from '../../utils/onDemandArt';
+import { queueCagePictures } from './cageArt';
 import { CHEST_PICTURES } from './ShowChest';
 
 /** The Grand Finale's pictures: all twenty-five bandleaders (the hubs wear them). */
@@ -18,10 +19,17 @@ export function queueFinalePictures(scene: Phaser.Scene): void {
   for (const leader of BANDLEADERS) queuePicture(scene, leader.spriteKey, leader.path);
 }
 
-/** Queues the show's pictures on the scene's loader (call from `preload`). `restored`: the place has been restored before. */
-export function queueShowPictures(scene: Phaser.Scene, worldId: string, restored: boolean): void {
+/** Queues the show's pictures on the scene's loader (call from `preload`). `restored`: the place has been restored before; `freed`: its bandleader is out of its cage. */
+export function queueShowPictures(
+  scene: Phaser.Scene,
+  worldId: string,
+  restored: boolean,
+  freed: boolean,
+): void {
   const leader = bandleaderFor(worldId);
   if (leader) queuePicture(scene, leader.spriteKey, leader.path);
+  // The cage the leader is locked in, until the place has been restored.
+  if (!freed) queueCagePictures(scene);
   for (const picture of [drylingPicture(smallDrylingFor(worldId)), drylingPicture('boss')]) {
     queuePicture(scene, picture.key, picture.path);
   }

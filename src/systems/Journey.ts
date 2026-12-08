@@ -33,6 +33,11 @@ export function isRestored(save: SaveData, id: string): boolean {
   return placeStars(save, id) > 0;
 }
 
+/** True when a place has all three stars: its bandleader is out of its cage for good. */
+export function isFreed(save: SaveData, id: string): boolean {
+  return placeStars(save, id) >= MAX_SHOW_STARS;
+}
+
 /** True when every place on the map has been restored: the Grand Finale is open. */
 export function allRestored(save: SaveData): boolean {
   return restoredCount(save) >= MAP_PLACES.length;
