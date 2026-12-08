@@ -87,47 +87,47 @@ const SUNNY_FILTER = { closedHz: 1100, openHz: 17000 } as const;
 export const CRICKET_SCORE: Score = {
   id: 'cricket',
   bpm: 112,
-  tonic: 'G',
+  tonic: 'Ab',
   mode: 'major',
-  chords: ['G', 'Em7', 'C', 'D7', 'G', 'Em7', 'Am7 D7', 'G'],
+  chords: ['Ab', 'Fm7', 'Db', 'Eb7', 'Ab', 'Fm7', 'Bbm7 Eb7', 'Ab'],
   swing: 0,
   trim: 1.4,
   fx: { fullness: SUNNY_FILTER },
 
   bed: [
-    line('syn_organ', 43, 0.1, ['a+c - - - - - - -'], true),
+    line('syn_organ', 44, 0.1, ['a+c - - - - - - -'], true),
     line('shaker', 0, 0.08, ['x? . x? . x? . x? .']),
   ],
 
   seats: [
-    struck('bass', 'Steel Bass', 'ebass_stac', 31, 0.98, BASS, {
+    struck('bass', 'Steel Bass', 'ebass_stac', 32, 0.98, BASS, {
       icon: 'bass_guitar',
       light: ['z . . . . . . .'],
-      sprayFloor: 43,
+      sprayFloor: 44,
     }),
     struck('congas', 'Congas', 'conga', 0, 0.96, [CONGAS], {
       icon: 'congas',
       light: ['x . . . x . . .'],
     }),
-    struck('pan', 'Lead Steel Pan', 'syn_steelpan', 67, 1.0, PAN_TUNE, {
+    struck('pan', 'Lead Steel Pan', 'syn_steelpan', 68, 1.0, PAN_TUNE, {
       icon: 'vibraphone',
       light: PAN_LIGHT,
-      ornament: line('syn_steelpan', 79, 0.3, PAN_TUNE),
+      ornament: line('syn_steelpan', 80, 0.3, PAN_TUNE),
       tremolo: { rateHz: 9, depth: 0.25 },
     }),
     struck('shaker', 'Shaker', 'shaker', 0, 0.68, ['x x? x x? x x? x x?'], {
       light: ['x . x .'],
     }),
-    struck('guitar', 'Strummed Guitar', 'jazz_guitar', 52, 0.52, [STRUM], {
+    struck('guitar', 'Strummed Guitar', 'jazz_guitar', 53, 0.52, [STRUM], {
       icon: 'acoustic_guitar',
       light: ['. . a+b+c . . . . .'],
     }),
-    struck('pan2', 'Second Steel Pan', 'syn_steelpan', 67, 0.77, PAN_SECOND, {
+    struck('pan2', 'Second Steel Pan', 'syn_steelpan', 68, 0.77, PAN_SECOND, {
       icon: 'vibraphone',
       light: ['.'],
       tremolo: { rateHz: 8, depth: 0.25 },
     }),
-    held('organ', 'Island Organ', 'syn_organ', 48, 0.4, ['a+b+c - - - - - - -'], {
+    held('organ', 'Island Organ', 'syn_organ', 49, 0.4, ['a+b+c - - - - - - -'], {
       light: ['a+c - - -'],
     }),
     struck('cowbell', 'Cowbell', 'cowbell', 0, 0.4, ['x . . . x . . . x . . . x . . .'], {
@@ -141,7 +141,7 @@ export const CRICKET_SCORE: Score = {
       icon: 'bass_drum',
       light: ['x . . .'],
     }),
-    struck('marimba', 'Marimba', 'marimba', 55, 0.4, ['a . . . c . . .'], {
+    struck('marimba', 'Marimba', 'marimba', 56, 0.4, ['a . . . c . . .'], {
       light: ['a . . .'],
     }),
     struck(
@@ -166,21 +166,21 @@ export const CRICKET_SCORE: Score = {
         with: [line('syn_crowd', 0, 0.12, ['.', '.', '.', '.', '.', '.', '.', 'x - - - - - - -'])],
       },
     ),
-    struck('trumpet', 'Trumpet', 'trumpet_stac', 62, 0.57, SECOND_HALF_ONLY, {
+    struck('trumpet', 'Trumpet', 'trumpet_stac', 63, 0.57, SECOND_HALF_ONLY, {
       light: ['.'],
     }),
-    struck('vibes', 'Vibraphone', 'vibes', 67, 0.46, SECOND_HALF_ONLY, {
+    struck('vibes', 'Vibraphone', 'vibes', 68, 0.46, SECOND_HALF_ONLY, {
       light: ['.'],
     }),
-    held('flute', 'Flute', 'flute_sus', 67, 0.46, FLUTE_FILL, {
+    held('flute', 'Flute', 'flute_sus', 68, 0.46, FLUTE_FILL, {
       light: ['.'],
     }),
-    struck('bpan', 'Bass Pan', 'syn_steelpan', 43, 0.46, ['z . . . . . . . z . . . . . . .'], {
+    struck('bpan', 'Bass Pan', 'syn_steelpan', 44, 0.46, ['z . . . . . . . z . . . . . . .'], {
       icon: 'vibraphone',
       light: ['z . . .'],
       tremolo: { rateHz: 7, depth: 0.2 },
     }),
-    struck('glock', 'Glockenspiel', 'glock', 79, 0.34, ['c . . . . . . .', '.'], {
+    struck('glock', 'Glockenspiel', 'glock', 80, 0.34, ['c . . . . . . .', '.'], {
       light: ['.'],
     }),
     struck('tambourine', 'Tambourine', 'tambourine', 0, 0.34, ['. . x . . . x . . . x . . . x .'], {
@@ -211,15 +211,15 @@ export const CRICKET_SCORE: Score = {
 
   // The last third: the second pan rolls on a repeated note and the tom sings along.
   finale: [
-    line('syn_steelpan', 79, 0.3, ['c c c c c c c c b b b b b b b b']),
+    line('syn_steelpan', 80, 0.3, ['c c c c c c c c b b b b b b b b']),
     line('tom_lo', 0, 0.3, ['.', '. . . . . . . . . . . . x . x x']),
   ],
   // Jump-up: the pans roll the chord high over the congas and the whole crowd.
   frenzy: [
-    line('syn_steelpan', 79, 0.5, ['c c c c d d d d c c c c b b b b']),
-    line('syn_steelpan', 67, 0.4, ['a . c . a . c . b . d . b . d .']),
+    line('syn_steelpan', 80, 0.5, ['c c c c d d d d c c c c b b b b']),
+    line('syn_steelpan', 68, 0.4, ['a . c . a . c . b . d . b . d .']),
     line('conga', 0, 0.45, [CONGAS]),
-    line('trumpet_stac', 62, 0.35, ['r . . r . . r . f . . f . . f .']),
+    line('trumpet_stac', 63, 0.35, ['r . . r . . r . f . . f . . f .']),
     line('syn_crowd', 0, 0.2, ['x - - - - - - -']),
     line('tambourine', 0, 0.3, ['x . x . x . x . x . x . x . x .']),
   ],
