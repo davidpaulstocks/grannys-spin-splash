@@ -19,6 +19,7 @@ import { view } from '../../utils/view';
 const { Back } = Phaser.Math.Easing;
 const NO_SPINNERS: readonly Spinner[] = [];
 const NO_AIM = null as VisitorAimPoint | null;
+const NO_LANDING = null as { readonly x: number; readonly y: number } | null;
 
 /** What every visitor is sent out with. */
 export interface VisitorSpec {
@@ -80,6 +81,16 @@ export abstract class Visitor extends Phaser.GameObjects.Container {
   /** The instruments this visitor sits on or covers, so the director never sends two to one. */
   get occupied(): readonly Spinner[] {
     return NO_SPINNERS;
+  }
+
+  /** True while it sits or parks and does what it came to do (not arriving, leaving or gone). */
+  get isActive(): boolean {
+    return this._phase === 'active';
+  }
+
+  /** Where it lands or parks, for the arrival flash; null for a mover. */
+  get landing(): { readonly x: number; readonly y: number } | null {
+    return NO_LANDING;
   }
 
   /** Where the player can aim at it, or null (a sitter is aimed at through its instrument). */

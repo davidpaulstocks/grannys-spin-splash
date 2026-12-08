@@ -79,6 +79,11 @@ export class ShowPay {
     return taken;
   }
 
+  /** Where the coin counter's coin is. */
+  coinSpot(): { readonly x: number; readonly y: number } {
+    return this._d.coinPoint();
+  }
+
   /** The coins stolen since the last call, so the shown bank can fall by them. */
   consumeStolen(): number {
     const stolen = this._stolen;

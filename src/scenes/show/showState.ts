@@ -138,6 +138,9 @@ export interface ShowDebugState {
     readonly health: number;
   }[];
   readonly bossDefeated: boolean;
+  /** What each harmful creature on stage holds of the show's coins, and what has been lost for good. */
+  readonly menaces: readonly { readonly kind: string; readonly held: number }[];
+  readonly menaceLost: number;
   /** The bandleader beside the stage: whether its colour is all back, how much of the sketch still shows, and where it stands. */
   readonly leader: {
     readonly freed: boolean;

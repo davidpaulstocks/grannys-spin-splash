@@ -62,6 +62,10 @@ export class ThiefVisitor extends Visitor {
     return [this._host];
   }
 
+  override get landing(): { readonly x: number; readonly y: number } {
+    return { x: this._host.x, y: this._host.y };
+  }
+
   /** The coins it holds right now. */
   get loot(): number {
     return this._loot;

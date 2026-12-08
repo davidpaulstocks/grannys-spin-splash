@@ -9,9 +9,7 @@
  */
 
 import { audioOrchestra } from '../../audio/AudioOrchestra';
-import { waterSound } from '../../audio/WaterSound';
 import {
-  DRYLING_MATERIAL,
   SIR_BLOWDRY,
   SMALL_DRYLING,
   TAP_WATER_SECONDS,
@@ -32,9 +30,17 @@ import {
 import type { Spinner } from '../../entities/spinner/Spinner';
 import type { VisitorAimPoint } from '../../entities/visitor/Visitor';
 import type { WaterParticle } from '../../entities/waterParticle/WaterParticle';
-import { spawnImpact } from '../../entities/waterParticle/projectiles/impacts';
 import { view } from '../../utils/view';
 import { Dryling } from './Dryling';
+import { DrylingHitFx } from './DrylingHitFx';
+import {
+  aimPointsOf,
+  hintTargetsOf,
+  liveList,
+  menaceSourcesOf,
+  type LiveDrylings,
+} from './drylingViews';
+import type { MenaceSource } from './menace/menaceRules';
 import type {
   DrylingFrame,
   DrylingHintTarget,
@@ -48,11 +54,6 @@ import { drylingArrived, drylingSoaked } from '../../systems/funnel';
 
 /** A press this far outside a Dry-ling's body still counts as on it, px (a finger is not exact). */
 const TAP_REACH_PX = 34;
-/** A hit's sound is made at most this often, ms. */
-const SOUND_GAP_MS = 120;
-/** The aim takes a Dry-ling out to this many times its body's radius where no instrument is under the pointer. */
-const AIM_REACH_SCALE = 1.7;
-const BASE_STRENGTH = 0.6;
 
 export class ShowDrylings {
   private _small: Dryling | null = null;
@@ -62,12 +63,13 @@ export class ShowDrylings {
   private _bossDone = false;
   private _target: Spinner | null = null;
   private _movedAt = 0;
-  private _soundAt = -Infinity;
+  private readonly _hits: DrylingHitFx;
   private readonly _kind: SmallDrylingKind;
 
   constructor(private readonly _d: ShowDrylingsDeps) {
     this._kind = smallDrylingFor(_d.world.id);
     bakeDrylingArt(_d.scene);
+    this._hits = new DrylingHitFx(_d.scene, _d.gun);
   }
 
   /** True while any Dry-ling is on stage: no visitor starts then. */
@@ -75,7 +77,7 @@ export class ShowDrylings {
     return this._small !== null || this._boss !== null;
   }
 
-  /** True while Sir Blowdry is on stage (or about to land): the act's star is held at 90%. */
+  /** True while Sir Blowdry is on stage: the act's star is held at 90%. */
   get bossOut(): boolean {
     return this._boss !== null;
   }
@@ -85,56 +87,33 @@ export class ShowDrylings {
    * until he has come (he comes at 90% at the latest, so the star never waits for ever).
    */
   capProgress(progress: number, act: number): number {
-    const pending =
-      act === 2 && !this._bossCame && bossComesTo(this._d.world.id) && this._bossPictureReady();
+    const ready = this._d.scene.textures.exists(drylingPicture('boss').key);
+    const pending = act === 2 && !this._bossCame && bossComesTo(this._d.world.id) && ready;
     return capProgress(progress, this.bossOut || pending);
   }
 
-  private _bossPictureReady(): boolean {
-    return this._d.scene.textures.exists(drylingPicture('boss').key);
+  private get _views(): LiveDrylings {
+    return { small: this._small, boss: this._boss, kind: this._kind };
   }
 
   /** The Dry-lings on stage, for the console. */
   get live(): readonly ShowDryling[] {
-    const out: ShowDryling[] = [];
-    if (this._small) {
-      out.push({
-        kind: this._kind,
-        x: this._small.x,
-        y: this._small.y,
-        health: this._small.health,
-      });
-    }
-    if (this._boss) {
-      out.push({ kind: 'boss', x: this._boss.x, y: this._boss.y, health: this._boss.health });
-    }
-    return out;
+    return liveList(this._views);
   }
 
-  /** The Dry-lings on stage that a hint hand may come to: where each is, how long out, whether it has had water. */
+  /** The Dry-lings on stage that a hint hand may come to. */
   get hintTargets(): readonly DrylingHintTarget[] {
-    const out: DrylingHintTarget[] = [];
-    for (const [key, d] of [
-      ['small', this._small],
-      ['boss', this._boss],
-    ] as const) {
-      if (d && !d.gone) {
-        out.push({ key, x: d.x, y: d.y, radius: d.hitRadius, ageMs: d.ageMs, touched: d.touched });
-      }
-    }
-    return out;
+    return hintTargetsOf(this._views);
+  }
+
+  /** What the menace treatment looks after. */
+  get menaceSources(): readonly MenaceSource[] {
+    return menaceSourcesOf(this._views);
   }
 
   /** Where the aim may lock onto a Dry-ling (a shot flies over the instruments to it). */
   get aimPoints(): readonly VisitorAimPoint[] {
-    return [this._small, this._boss]
-      .filter((x): x is Dryling => x !== null && !x.gone)
-      .map((x) => ({
-        x: x.x,
-        y: x.y,
-        aimRadius: x.hitRadius,
-        reach: x.hitRadius * AIM_REACH_SCALE,
-      }));
+    return aimPointsOf(this._views);
   }
 
   /** Water against the Dry-lings; true when one took the drop. */
@@ -174,8 +153,9 @@ export class ShowDrylings {
     }
   }
 
-  /** Sends everyone away (an act is won, the show has ended) and lets the band wind down as usual again. */
-  dismissAll(): void {
+  /** Sends everyone away (an act is won: what they hold comes back; the show has ended: it is lost) and lets the band wind down as usual again. */
+  dismissAll(refund = false): void {
+    this._d.menace.settle(refund);
     this._small?.destroy();
     this._boss?.destroy();
     this._small = null;
@@ -291,6 +271,11 @@ export class ShowDrylings {
       this._target = null;
     }
     const d = this._d;
+    d.menace.soaked(
+      dryling,
+      at,
+      d.spinners().filter((s) => s.dried || s.decayScale > 1),
+    );
     const yardstick = visitorScale(fullBand(d.world), d.gun.coinBoost);
     const fraction = boss ? SIR_BLOWDRY.payFraction : SMALL_DRYLING.payFraction;
     d.pay.payBurst([at], drylingPay(yardstick, fraction));
@@ -300,14 +285,7 @@ export class ShowDrylings {
   }
 
   private _hitEffects(dryling: Dryling, x: number, y: number): void {
-    const d = this._d;
-    spawnImpact(d.scene, x, y, d.gun);
-    const now = d.scene.time.now;
-    if (now - this._soundAt < SOUND_GAP_MS) return;
-    this._soundAt = now;
-    const pan = ((x - view.left) / (view.right - view.left)) * 2 - 1;
-    const kind = dryling === this._boss ? 'boss' : this._kind;
-    waterSound.impact(DRYLING_MATERIAL[kind], pan, BASE_STRENGTH);
+    this._hits.at(dryling === this._boss ? 'boss' : this._kind, x, y);
   }
 
   /** Dev tools: whether Sir Blowdry has come and been soaked. */

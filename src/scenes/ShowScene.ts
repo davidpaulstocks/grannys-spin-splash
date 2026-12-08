@@ -58,7 +58,7 @@ import {
 } from './show/showState';
 import { seatPans } from './show/ShowWall';
 
-/** The water is endless in a show (the water bar is the clock): the tank is topped up when it falls under this share. */
+/** The water is endless in a show (the water bar is the clock): the tank is refilled under this share. */
 const TANK_REFILL_BELOW = 0.25;
 
 export class ShowScene extends Phaser.Scene {
@@ -146,7 +146,6 @@ export class ShowScene extends Phaser.Scene {
     });
 
     this._flow.startClock();
-    // Three stars, three locks: the cage rattles and each padlock glints as its star pulses.
     kit.leader?.opening((i) => kit.hud.pulseStar(i));
     kit.input.on('first-input', () => this._countIn.tap());
     kit.input.on('pause', () => this._pauseGame());
@@ -278,6 +277,7 @@ export class ShowScene extends Phaser.Scene {
     this._kit.bloom?.destroy();
     this._kit.leader?.destroy();
     this._kit.drylings.destroy();
+    this._kit.menace.destroy();
     this._stage?.destroy();
     this._kit.rings.destroy();
     this._kit.tapHint.dismiss();

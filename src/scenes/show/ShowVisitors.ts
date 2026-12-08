@@ -16,8 +16,12 @@ import { SpinnerState } from '../../entities/spinner/spinner.types';
 import { GIGS_PER_VENUE, gigFor } from '../../entities/world/gigs.data';
 import type { WorldDef } from '../../entities/world/world.types';
 import type { WaterParticle } from '../../entities/waterParticle/WaterParticle';
+import { BlockerVisitor } from '../../entities/visitor/BlockerVisitor';
+import { ThiefVisitor } from '../../entities/visitor/ThiefVisitor';
 import { VisitorDirector } from '../game/VisitorDirector';
 import type { ShowPay } from './ShowPay';
+import type { ShowMenace } from './menace/ShowMenace';
+import type { MenaceSource } from './menace/menaceRules';
 import { ShowVisitorSchedule, showCast } from './ShowVisitorSchedule';
 import { fullBand, visitorScale } from './showRules';
 
@@ -35,7 +39,13 @@ export interface ShowVisitorsDeps {
   /** The act being played, 0-based. */
   readonly act: () => number;
   readonly firstShow: boolean;
+  /** Told when a blocker or thief is soaked away, so what it hurt springs back and what it held returns. */
+  readonly menace: ShowMenace;
 }
+
+/** A badge hangs this far above a thief's middle, and above the top of a blocker's cluster, px. */
+const THIEF_BADGE_LIFT_PX = 96;
+const BLOCKER_BADGE_GAP_PX = 36;
 
 export class ShowVisitors {
   private readonly _director: VisitorDirector;
@@ -55,6 +65,7 @@ export class ShowVisitors {
       talents: _d.talents,
       schedule: new ShowVisitorSchedule(cast, _d.act),
       thirdStar: visitorScale(fullBand(_d.world), _d.gun.coinBoost),
+      onSoaked: (visitor, at) => _d.menace.soaked(visitor, at, visitor.occupied),
       reward: {
         steal: (amount, to) => pay.steal(amount, to),
         payBurst: (from, amount) => pay.payBurst(from, amount),
@@ -72,6 +83,22 @@ export class ShowVisitors {
   /** The visitors on stage, by id. */
   get liveIds(): readonly string[] {
     return this._director.liveIds;
+  }
+
+  /** The blockers and thieves doing harm now, for the menace treatment. */
+  get menaceSources(): readonly MenaceSource[] {
+    const out: MenaceSource[] = [];
+    for (const v of this._director.live) {
+      if (!v.isActive || v.occupied.length === 0) continue;
+      const landing = v.landing ?? { x: v.x, y: v.y };
+      if (v instanceof ThiefVisitor) {
+        out.push({ ref: v, kind: 'thief', x: v.x, y: v.y, lift: THIEF_BADGE_LIFT_PX, landing });
+      } else if (v instanceof BlockerVisitor) {
+        const lift = v.parkRadius + BLOCKER_BADGE_GAP_PX;
+        out.push({ ref: v, kind: 'blocker', x: v.x, y: v.y, lift, landing });
+      }
+    }
+    return out;
   }
 
   /** Water against the visitors; true when one took the particle. */

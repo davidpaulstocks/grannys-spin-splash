@@ -33,6 +33,8 @@ export function showDebugState(kit: ShowKit, state: ShowState): ShowDebugState {
     timeLimit: state.limitMs / 1000,
     drylings: kit.drylings.live,
     bossDefeated: kit.drylings.bossDefeated,
+    menaces: kit.menace.holdings.menaces,
+    menaceLost: kit.menace.holdings.lost,
     leader: kit.leader
       ? {
           freed: kit.leader.freed,

@@ -5,6 +5,7 @@ import type { GunDef } from '../../entities/gun/gun.types';
 import type { Spinner } from '../../entities/spinner/Spinner';
 import type { WorldDef } from '../../entities/world/world.types';
 import type { ShowFx } from './ShowFx';
+import type { ShowMenace } from './menace/ShowMenace';
 import type { ShowPay } from './ShowPay';
 
 export interface ShowDryling {
@@ -36,6 +37,8 @@ export interface ShowDrylingsDeps {
   readonly spinners: () => readonly Spinner[];
   /** A player's first-ever show: Sir Blowdry has half the health. */
   readonly firstShow: boolean;
+  /** Told when one is soaked away, so what it took comes back and the band springs back. */
+  readonly menace: ShowMenace;
 }
 
 /** What each frame tells the manager about the show. */

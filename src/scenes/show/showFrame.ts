@@ -89,6 +89,12 @@ export function runExtras(kit: ShowKit, state: ShowState, time: number, delta: n
     progress: state.progress,
     acting: visiting,
   });
+  kit.menace.update(
+    time,
+    delta,
+    [...kit.drylings.menaceSources, ...kit.visitors.menaceSources],
+    acting,
+  );
   // A visitor never shares the wall with a Dry-ling.
   kit.visitors.update(time, delta, visiting && !kit.drylings.out);
 }

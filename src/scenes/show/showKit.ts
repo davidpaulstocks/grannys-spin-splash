@@ -47,12 +47,13 @@ import { StrikeFx } from './StrikeFx';
 import { TapHint } from './TapHint';
 import type { Spinner } from '../../entities/spinner/Spinner';
 import { DrylingHint } from './DrylingHint';
+import { ShowMenace } from './menace/ShowMenace';
 import { ProgressWatch, gestureHintDue } from './hintRules';
 import { ShowVisitors } from './ShowVisitors';
 import { isFreed, restoredCount } from '../../systems/Journey';
 import { saveManager } from '../../systems/SaveManager';
 import { showLayout } from './showLayout';
-import { CELEBRATION_FRENZY_MS, FINALE_FRENZY_MS } from './showRules';
+import { CELEBRATION_FRENZY_MS, FINALE_FRENZY_MS, fullBand, visitorScale } from './showRules';
 import { ShowPay } from './ShowPay';
 import { ShowWall } from './ShowWall';
 
@@ -105,6 +106,8 @@ export interface ShowKit {
   /** How long no instrument has risen: when a hint hand is due. */
   readonly progress: ProgressWatch<Spinner>;
   readonly drylingHint: DrylingHint;
+  /** The red-flag treatment of whatever harms the band. */
+  readonly menace: ShowMenace;
   readonly tapHint: TapHint;
   readonly strikes: StrikeFx;
   /** The place's bandleader beside the stage (null when its picture is not loaded). */
@@ -153,6 +156,13 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
         ((c.celebration ? CELEBRATION_FRENZY_MS : FINALE_FRENZY_MS) / FRENZY_DURATION_MS),
     }),
   );
+  const menace = new ShowMenace({
+    scene,
+    pay,
+    spinners: () => wall.spinners,
+    third: visitorScale(fullBand(world), gun.coinBoost),
+    counter: () => hud.coinText,
+  });
   const visitors = new ShowVisitors({
     scene,
     world,
@@ -163,6 +173,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     frenzyActive: () => frenzy.active,
     act: c.act,
     firstShow: c.firstShow,
+    menace,
   });
   const fx = new ShowFx({ scene, spinners: () => wall.spinners, bloom: () => bloom });
   const drylings = new ShowDrylings({
@@ -173,6 +184,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     fx,
     spinners: () => wall.spinners,
     firstShow: c.firstShow,
+    menace,
   });
   const strikes = new StrikeFx(scene);
   const gestures = new ShowGestures({
@@ -282,5 +294,6 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     }),
     progress,
     drylingHint: new DrylingHint(scene),
+    menace,
   };
 }

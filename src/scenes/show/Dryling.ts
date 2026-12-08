@@ -38,6 +38,8 @@ export class Dryling {
   readonly container: Phaser.GameObjects.Container;
   /** Seconds of water left. */
   health: number;
+  /** Where it settles (the arrival flash goes here, not at the point it drops in from). */
+  readonly landing: { readonly x: number; readonly y: number };
   private readonly _image: Phaser.GameObjects.Image;
   private readonly _pieces: Phaser.GameObjects.Image[] = [];
   private readonly _fixed: Phaser.GameObjects.Image[] = [];
@@ -56,6 +58,7 @@ export class Dryling {
     y: number,
   ) {
     this.health = spec.health;
+    this.landing = { x, y };
     const width = widthAtHeight(_scene, spec.pictureKey, spec.heightPx);
     this._image = _scene.add.image(0, 0, spec.pictureKey).setDisplaySize(width, spec.heightPx);
     this._baseScale = this._image.scaleX;

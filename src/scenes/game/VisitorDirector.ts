@@ -63,6 +63,8 @@ export interface VisitorDirectorDeps {
   readonly talents?: GrannyTalents;
   /** The timetable to follow instead of the gig's (the Show's). */
   readonly schedule?: VisitorScheduler;
+  /** A visitor has been shooed or cleared (water did it): what it hurt may spring back (the Show's). */
+  readonly onSoaked?: (visitor: Visitor, at: { readonly x: number; readonly y: number }) => void;
   /** What a three-star gig's coins would be, for sizing thefts and payouts, where there are no star targets (the Show). */
   readonly thirdStar?: number;
 }
@@ -115,6 +117,11 @@ export class VisitorDirector {
       visitor.destroy();
     }
     this._live = [];
+  }
+
+  /** The visitors on stage now. */
+  get live(): readonly Visitor[] {
+    return this._live;
   }
 
   /** The visitors on stage now, by id, for the dev tools. */
@@ -208,6 +215,7 @@ export class VisitorDirector {
       }
       return;
     }
+    if (hit === 'shoo') d.onSoaked?.(visitor, { x: visitor.x, y: visitor.y });
     if (hit === 'shoo' && visitor instanceof ThiefVisitor) {
       return this._returnLoot(visitor, { x: visitor.x, y: visitor.y });
     }

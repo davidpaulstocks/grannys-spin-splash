@@ -14,6 +14,8 @@ export const COLOUR = {
   ink: 0x1f2138,
   softSlate: 0x6b6f8c,
   cloud: 0xf5f2e8,
+  /** Danger red: used only for what harms the band (the Dry-lings, blockers and thieves), nowhere else. */
+  danger: 0xe5383b,
 } as const;
 
 /** Same palette as CSS-style `#RRGGBB` strings, for contexts that want hex text. */
@@ -26,6 +28,7 @@ export const COLOUR_HEX = {
   ink: '#1F2138',
   softSlate: '#6B6F8C',
   cloud: '#F5F2E8',
+  danger: '#E5383B',
 } as const;
 
 /**

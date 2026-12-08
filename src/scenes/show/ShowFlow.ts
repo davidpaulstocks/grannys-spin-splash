@@ -118,7 +118,7 @@ export class ShowFlow {
     state.progress = 1;
     kit.hud.setProgress(1);
     kit.visitors.dismissAll();
-    kit.drylings.dismissAll();
+    kit.drylings.dismissAll(true);
     const outcome = completeAct(state.act);
     state.actsDone = outcome.actsCompleted;
     kit.pay.stars = starsForActs(state.actsDone);

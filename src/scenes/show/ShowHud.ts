@@ -2,8 +2,7 @@
  * The Show's HUD, inside the scene: three act pips (the act being played is ringed in Water Blue
  * and breathes, a completed act is gold), the coin bank, and the wetness meter, a wide water bar
  * whose fill is Water Blue and which pulses Heat Orange when wetness is low. Everything on screen
- * is a baked picture (the bar's fill is cropped, not redrawn); only the number is text. Places
- * come from `showLayout`.
+ * is baked (the bar's fill is cropped, not redrawn); only the number is text. Places: `showLayout`.
  */
 
 import Phaser from 'phaser';
@@ -112,7 +111,6 @@ export class ShowHud {
     this._fillTexH = this._fill.height;
     const canKey = SPRITE_KEYS.mapObject('watering_can');
     if (_scene.textures.exists(canKey)) {
-      // The painted watering can stands on the bar's left end, a little taller than the bar.
       const can = _scene.add.image(bar.x + bar.height / 2 + 6, cy, canKey).setDepth(DEPTH + 2);
       can.setScale(CAN_HEIGHT / can.height);
     } else {
@@ -281,6 +279,11 @@ export class ShowHud {
         });
       }
     }
+  }
+
+  /** The coin counter's number, so a flash can be put on it. */
+  get coinText(): Phaser.GameObjects.Text {
+    return this._text;
   }
 
   /** The number the bank shows now. */

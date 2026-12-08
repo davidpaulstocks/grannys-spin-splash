@@ -73,6 +73,15 @@ export class BlockerVisitor extends Visitor {
     return due;
   }
 
+  override get landing(): { readonly x: number; readonly y: number } {
+    return { x: this._park.x, y: this._park.y };
+  }
+
+  /** How far the cluster it covers reaches from its middle, px. */
+  get parkRadius(): number {
+    return this._park.radius;
+  }
+
   override get aimPoint(): VisitorAimPoint | null {
     if (this._phase !== 'active') return null;
     return { x: this._park.x, y: this._park.y, aimRadius: this._park.radius + BLOCKER.aimPadPx };
