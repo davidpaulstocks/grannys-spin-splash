@@ -42,6 +42,18 @@ Each instrument family is played the way the instrument is played:
 - **Sweep** (strummed or run: harp, chimes, guitar): it fills by the jet crossing it; moving back and forth across it plays a glissando.
 The ring on each instrument shows which: a steady ring, a pulsing ring, a streak. The hint hand demonstrates each the first time it appears.
 
+### Changed after the owner first played it (2026-12-08)
+
+He played the Space Station and the Pirate Ship as shows on his phone: "it was great", and five things to change. These replace what is written above where they differ.
+
+1. **A scramble.** "It kind of feels like when you get an instrument going, it stays going fairly indefinitely... you've got to scramble to keep all the instruments wet." A musician at full speed holds it for 1.6, 1.3 and 1.0 seconds in acts one, two and three and then winds down at 1.0, 1.25 and 1.5 times the venue's base rate; wetness drains faster (`DRAIN` 0.45, `GAIN` 0.22, `HEAT_RAMP_S` 30); a drying musician fades toward the sketch's grey and gives off a puff of steam.
+2. **An act is won by keeping the band playing, and the star fills to show it.** "Ones that are being filled or being achieved are just blue, and it's unclear what that means... show that star filling up." Each act has a progress from 0 to 1 that rises with the band's mean charge above 0.55 (a full band wins an act in about nine seconds) and falls slowly below it; the whole band at full speed at once adds 0.35 at a stroke. The current act's star fills with gold from the bottom. This replaces "every musician at full speed at the same moment".
+3. **A musician joining must be unmissable**, to the eye (it pops, a ring bursts, its colour surges, notes fly) and to the ear (the rest of the band dips for a beat while the newcomer plays a short call, louder, and a squirt on a full band is heard above it).
+4. **The enemies stay.** "I did like it when we used to have the little enemies that get in the way and block your progress." Thieves and blockers come from act two of every show (treats only in a player's first show).
+5. **The Pirate Ship must sound like a shanty.** Rewritten the same day as a sung call and response in 4/4 with a stomp and clap (`src/audio/scores/ship.ts`); the 6/8 version is gone.
+
+And the map: **the player walks Granny around it.** "It would be nice if, as the granny, you are free to kind of wander around the map... that should be a really key part of the game, the kind of map exploration and having some control over that." Tap or hold anywhere and she walks there; the camera follows; she faces the viewer coming toward them and shows her back going away, waddling by tween (there are only three painted poses); a band of mist a little past the next unrestored place is as far as she can go; walking up to an open place selects it; coins lie about the map to be walked over. Section 4 below describes the map before this.
+
 ## 3. The music
 
 Why the worlds sounded alike (checked 2026-12-08): all 25 scores are written for three sets of recordings (`orchestra.mp3`, `kit.mp3`, `kitchen.mp3`), all in 4/4 on a sixteenth-note grid, with no synthesisers, no voices and one reverb as the only effect.
