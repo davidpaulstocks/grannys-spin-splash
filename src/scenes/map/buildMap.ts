@@ -14,6 +14,7 @@ import type { MapSceneData } from '../../types/sceneData';
 import { MapColour, type RestoredPlace } from './MapColour';
 import type { MapModel } from './mapModel';
 import { addEdges } from './mapEdges';
+import { MapMist } from './MapMist';
 import { MapPlace } from './MapPlace';
 import { MapRoad } from './MapRoad';
 import { removePlaceArt, type PlaceLook } from './placeArt';
@@ -23,6 +24,7 @@ export interface BuiltMap {
   /** Null when the slices are not loaded: the map then has no colour layer. */
   readonly colour: MapColour | null;
   readonly road: MapRoad;
+  readonly mist: MapMist;
   readonly places: ReadonlyMap<string, MapPlace>;
 }
 
@@ -61,7 +63,8 @@ export function buildMap(
     colour.setRestored(restored);
   }
   addEdges(scene, container, model, keys[0]);
-  const road = new MapRoad(scene, container, save.selectedGrannyId);
+  const mist = new MapMist(scene, container, model);
+  const road = new MapRoad(scene, container);
   const places = new Map<string, MapPlace>();
   for (const point of model.places) {
     const id = point.id;
@@ -70,13 +73,14 @@ export function buildMap(
       new MapPlace(scene, container, id, point.x, point.y, lookOf(id), starsShown(id)),
     );
   }
-  return { container, colour, road, places };
+  return { container, colour, road, mist, places };
 }
 
 /** Takes everything `buildMap` made off the scene: the pictures, the colour layer, the baked textures and the loaded slices. */
 export function destroyMap(scene: Phaser.Scene, model: MapModel, built: BuiltMap): void {
   built.colour?.destroy();
   built.road.destroy();
+  built.mist.destroy();
   for (const place of built.places.values()) place.destroy();
   built.container.destroy();
   removePlaceArt(scene);

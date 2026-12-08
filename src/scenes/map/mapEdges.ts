@@ -9,7 +9,7 @@ import type Phaser from 'phaser';
 
 import { COLOUR } from '../../utils/colour';
 import type { MapModel } from './mapModel';
-import { EDGE_ALONG_KEY, EDGE_DOWN_KEY } from './placeArt';
+import { EDGE_ALONG_KEY, EDGE_DOWN_KEY } from './placeArtGradients';
 
 /** Each end of the map melts into the page over this many logical px. */
 const EDGE_LENGTH = 140;

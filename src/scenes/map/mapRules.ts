@@ -15,42 +15,6 @@ export function restoredRadius(stars: number, scale: number): number {
   return MAP_RESTORED_RADIUS * (RADIUS_BY_STARS[index] ?? 0) * scale;
 }
 
-/** A finger past an end of the map moves it this share as far: the map gives, but does not run away. */
-export const ELASTIC_RESIST = 0.35;
-/** The most the map may be pulled past an end, logical px. */
-export const ELASTIC_LIMIT = 120;
-/** The time constant of the spring that brings an over-scrolled map home, ms. */
-const SPRING_TAU_MS = 120;
-/** Within this many px of home the spring has arrived. */
-const SPRING_SETTLED_PX = 0.5;
-
-/** An overshoot of `finger` px of finger travel past an end, as the map shows it: resisted and capped. */
-function resisted(finger: number): number {
-  return Math.sign(finger) * Math.min(ELASTIC_LIMIT, Math.abs(finger) * ELASTIC_RESIST);
-}
-
-/** Where a drag of `delta` leaves the scroll: at full speed inside the map, resisted outside it and never past the limit. */
-export function dragScroll(offset: number, delta: number, max: number): number {
-  const over = offset < 0 ? offset : offset > max ? offset - max : 0;
-  if (over === 0) {
-    const next = offset + delta;
-    if (next >= 0 && next <= max) return next;
-    return next < 0 ? resisted(next) : max + resisted(next - max);
-  }
-  const bound = over < 0 ? 0 : max;
-  const finger = over / ELASTIC_RESIST + delta;
-  // Still past the end: the map gives a little. Back across it: the rest of the move is free.
-  return Math.sign(finger) === Math.sign(over) ? bound + resisted(finger) : bound + finger;
-}
-
-/** One step of the spring that returns an over-scrolled map to its end. */
-export function springBack(offset: number, max: number, dtMs: number): number {
-  const home = Math.min(max, Math.max(0, offset));
-  if (home === offset) return offset;
-  const next = home + (offset - home) * Math.exp(-Math.max(0, dtMs) / SPRING_TAU_MS);
-  return Math.abs(next - home) < SPRING_SETTLED_PX ? home : next;
-}
-
 /** A point on the map. */
 export interface Point {
   readonly x: number;

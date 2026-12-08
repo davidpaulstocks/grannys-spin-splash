@@ -1,54 +1,48 @@
 /**
- * The map (docs/DRY_SPELL_PLAN.md, section 4): the world as one painted picture faded to a pencil
- * sketch, read from Granny's garden to the Space Station. Every restored place colours the land
- * around it. A phone held upright shows the tall map and scrolls it up and down; a screen held
- * sideways shows the wide map and scrolls it left and right. Tapping an open place selects it,
- * tapping it again (or the big play button) starts its show. After a show that restored a place,
- * the colour spreads, the road to the next place lights, the next place opens, Granny hops to it
- * and the next show starts by itself unless the player touches the screen. The pieces are in
- * `map/`; this scene wires them together.
+ * The map (docs/DRY_SPELL_PLAN.md, section 4), the way through the game: the world as one painted
+ * picture faded to a pencil sketch, read from Granny's garden to the Space Station, with Granny on
+ * it. The player walks her (tap, hold, drag or arrow keys) anywhere up to the mist line just past
+ * the next place not yet restored; the camera follows her; coins lie about to find; each place's
+ * band is heard as she nears it. Walking up to an open place selects it and the play button starts
+ * its show; a locked one opens a peek at its world. After a show she is seen to advance and the
+ * next show starts by itself unless the player takes control. The pieces are in `map/` and the
+ * decisions in `MapController`; this builds them and runs the frame.
  */
 
 import Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../assets/keys';
-import { AD_MUTE_HOOKS } from '../audio/AudioBus';
 import { MAP_ART, MAP_ART_WIDE, MAP_PLACES } from '../entities/world/mapPlaces.data';
-import { adManager } from '../systems/AdManager';
-import { mapOpened, placeRestored } from '../systems/funnel';
-import { isPlaceOpen, nextPlace, placeStars, restoredCount } from '../systems/Journey';
+import { mapOpened } from '../systems/funnel';
+import { firstUnrestored, isPlaceOpen, nextPlace, restoredCount } from '../systems/Journey';
 import { saveManager } from '../systems/SaveManager';
-import { startRoundAfterAdGate } from '../systems/startRound';
-import type { MapSceneData, ShowSceneData } from '../types/sceneData';
+import type { MapSceneData } from '../types/sceneData';
 import { COLOUR } from '../utils/colour';
 import { view } from '../utils/view';
 import { buildMap, destroyMap, type BuiltMap } from './map/buildMap';
-import { playReveal } from './map/MapReveal';
-import type { MapDebugState } from './map/mapDebugState';
+import { buildWalk } from './map/buildWalk';
+import { MapBand } from './map/MapBand';
+import { MapController } from './map/MapController';
+import { fromShares, type MapDebugParts } from './map/mapDebugState';
 import { MapHud } from './map/MapHud';
-import { mapLayout, type MapLayout } from './map/mapLayout';
-import { along, buildMapModel, maxScroll, scrollToPlace, type MapModel } from './map/mapModel';
-import { MapRoad } from './map/MapRoad';
-import { MapScroll } from './map/MapScroll';
+import { mapLayout } from './map/mapLayout';
 import { showLoadingBar } from './map/mapLoading';
+import { recallWalk, rememberWalk } from './map/mapMemory';
+import { buildMapModel, type MapModel } from './map/mapModel';
+import { MapPeek } from './map/MapPeek';
+import { MapSpace } from './map/MapSpace';
 import { ensureMapProps } from './map/placeArt';
-
-/** After the reveal (or on opening from a show with nothing new), the next show follows after this long, ms. */
-const AUTO_AFTER_REVEAL_MS = 900;
-const AUTO_WITHOUT_REVEAL_MS = 3000;
+import { standSpot, walkBounds } from './map/walkRules';
 
 export class MapScene extends Phaser.Scene {
   private _data: MapSceneData = {};
   private _model!: MapModel;
-  private _layout!: MapLayout;
-  private _hud!: MapHud;
-  private _scroll!: MapScroll;
   private _built!: BuiltMap;
-  private _selected: string | null = null;
-  private _next: string | null = null;
-  private _leaving = false;
-  private _touched = false;
-  private _busy = false;
+  private _hud!: MapHud;
+  private _peek!: MapPeek;
+  private _band!: MapBand;
+  private _ctl!: MapController;
+  private _bounds: { left: number; right: number; top: number; bottom: number } | null = null;
 
   constructor() {
     super('MapScene');
@@ -71,229 +65,150 @@ export class MapScene extends Phaser.Scene {
   }
 
   create(): void {
-    this._leaving = false;
-    this._touched = false;
-    this._busy = false;
     this.cameras.main.setBackgroundColor(COLOUR.cloud);
     const save = saveManager.load();
-    const { restoredId, openedId } = this._data;
-    const wide = !view.portrait;
-    this._model = buildMapModel(wide, { width: view.width, height: view.height });
-    this._layout = mapLayout(view);
+    const { restoredId, playedId } = this._data;
+    const advancing = restoredId !== undefined || playedId !== undefined;
+    const m = buildMapModel(!view.portrait, { width: view.width, height: view.height });
+    const layout = mapLayout(view);
+    this._model = m;
     ensureMapProps(this);
     mapOpened();
-
-    const built = buildMap(this, this._model, save, this._data);
-    this._built = built;
-
-    this._next = restoredId ?? nextPlace(save);
-    this._selected = this._next ?? MAP_PLACES[0]?.id ?? null;
+    this._built = buildMap(this, m, save, this._data);
+    const space = new MapSpace(m, this._built.container);
+    this._peek = new MapPeek(this, this._built.container, m);
+    this._band = new MapBand();
     this._hud = new MapHud(this, {
-      layout: this._layout,
+      layout,
       save,
       restored: restoredCount(save) - (restoredId ? 1 : 0),
       onGranny: () => this._goTo('GranniesScene'),
       onBlaster: () => this._goTo('ShopScene'),
-      onPlay: () => this._selected && this._play(this._selected),
+      onPlay: () => this._ctl.selected && this._ctl.play(this._ctl.selected),
     });
-    this._scroll = new MapScroll(this, {
-      wide,
-      max: () => maxScroll(this._model, this._windowLength(), this._layout.pad),
-      lead: this._layout.pad.start,
-      onScroll: (offset) => this._place(offset),
-      onTap: (x, y) => this._onTap(x, y),
-      onDrag: (dragging) => this._hud.setDimmed(dragging),
-    });
-    const focus = this._model.places.find((p) => p.id === (this._next ?? this._selected));
-    this._scroll.scrollTo(
-      focus
-        ? scrollToPlace(
-            this._model,
-            along(this._model, focus),
-            this._windowLength(),
-            this._layout.focus,
-            this._layout.pad,
-          )
-        : 0,
-    );
-    this._showNext(restoredId !== undefined);
-    this.input.once('pointerdown', () => (this._touched = true));
-    this.input.once('wheel', () => (this._touched = true));
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this._shutdown());
-
-    if (restoredId) this._reveal(restoredId, openedId ?? null);
-    else if (this._data.fromShow && this._next) this._autoStart(AUTO_WITHOUT_REVEAL_MS);
-  }
-
-  override update(time: number): void {
-    this._built.colour?.update(time);
-  }
-
-  private _windowLength(): number {
-    return this._model.wide ? view.width : view.height;
-  }
-
-  /** Puts the map at this scroll: the container moves, the screen's own edge staying where it is. */
-  private _place(offset: number): void {
-    if (this._model.wide) this._built.container.setPosition(view.left - offset, view.top);
-    else this._built.container.setPosition(view.left, view.top - offset);
-  }
-
-  /** The pointer, Granny and the selected ring stand at the place to play next; the road leads to it. */
-  private _showNext(revealing: boolean): void {
-    const save = saveManager.load();
-    for (const [id, place] of this._built.places) {
-      place.setNext(!revealing && id === this._next);
-      place.setSelected(!revealing && id === this._selected);
-    }
-    const next = this._next ? this._point(this._next) : null;
-    if (this._selected) this._hud.showPlace(this._selected, placeStars(save, this._selected));
-    if (!next || !this._next) return;
-    this._built.road.standBeside(
-      next,
-      MapRoad.sideFor(this._model.wide, next, this._model.thickness),
-    );
-    if (revealing) return;
-    this._built.road.pointAt(next);
-    const before = this._model.places[MAP_PLACES.findIndex((p) => p.id === this._next) - 1];
-    if (before) this._built.road.show(before, next, 1);
-    else this._built.road.hide();
-  }
-
-  private _point(id: string): { x: number; y: number } | null {
-    return this._model.places.find((p) => p.id === id) ?? null;
-  }
-
-  /** The reveal after a first restoring show (map/MapReveal.ts). */
-  private _reveal(restoredId: string, openedId: string | null): void {
-    this._busy = true;
-    placeRestored(restoredId);
-    playReveal({
+    this._ctl = new MapController({
       scene: this,
-      model: this._model,
-      save: saveManager.load(),
-      colour: this._built.colour,
-      road: this._built.road,
-      places: this._built.places,
-      restoredId,
-      openedId,
-      onCounted: (count) => this._hud.setRestored(count),
-      onOpened: (id) => {
-        this._next = id;
-        this._selected = id;
+      model: m,
+      space,
+      built: this._built,
+      hud: this._hud,
+      peek: this._peek,
+      band: this._band,
+      data: this._data,
+      leaveTo: (key, data) => this.scene.start(key, data),
+    });
+    const ctl = this._ctl;
+    ctl.applyFog();
+
+    // The mist lies past the first place not restored; while an advance is to play, that is the one just restored.
+    const mistPlace = restoredId ?? firstUnrestored(save);
+    this._built.mist.setLine(space.mistAlong(mistPlace));
+    const lastPlayed = MAP_PLACES.some(
+      (p) => p.id === save.selectedWorldId && isPlaceOpen(save, p.id),
+    )
+      ? save.selectedWorldId
+      : (MAP_PLACES[0]?.id ?? '');
+    const startId = restoredId ?? playedId ?? lastPlayed;
+    ctl.next = restoredId ?? nextPlace(save);
+    ctl.selected = startId;
+    const recalled = advancing ? null : recallWalk();
+    const mistIndex = MAP_PLACES.findIndex((p) => p.id === mistPlace);
+    ctl.rig = buildWalk(this, {
+      model: m,
+      layout,
+      built: this._built,
+      save,
+      start: recalled
+        ? fromShares(m, recalled.x, recalled.y)
+        : standSpot(m, space.point(startId) ?? { x: 0, y: 0 }),
+      bounds: walkBounds(m, this._built.mist.line),
+      placesReached: mistIndex < 0 ? MAP_PLACES.length : mistIndex + 1,
+      windowLength: m.wide ? view.width : view.height,
+      onScroll: (offset) => space.place(offset),
+      toMap: (x, y) => space.toMap(x, y),
+      toScreen: (p) => space.toScreen(p),
+      enabled: () => !ctl.busy && !ctl.leaving,
+      onTap: (map) => ctl.tap(map),
+      onHold: (map) => {
+        ctl.rig.walker.hold(map);
+        this._hud.setDimmed(map !== null);
       },
-      onDone: () => this._finishReveal(),
+      onTouch: () => ctl.touch(),
+      onCollect: () => ctl.collectCoin(),
+      onArrive: () => this._hud.setCoins(saveManager.load().vault),
     });
+    this._bounds = { left: view.left, right: view.right, top: view.top, bottom: layout.fade.y };
+    ctl.showNext(advancing);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this._shutdown());
+    if (advancing) ctl.advance();
   }
 
-  private _finishReveal(): void {
-    this._busy = false;
-    const save = saveManager.load();
-    this._next = nextPlace(save) ?? this._next;
-    if (this._next) this._selected = this._next;
-    this._showNext(false);
-    this._autoStart(AUTO_AFTER_REVEAL_MS);
-  }
-
-  /** The next show follows by itself after `ms`, unless the player has touched the screen by then. */
-  private _autoStart(ms: number): void {
-    this.time.delayedCall(ms, () => {
-      if (!this._touched && !this._leaving && !this._busy && this._next) {
-        this._startShow(this._next);
-      }
-    });
-  }
-
-  private _onTap(worldX: number, worldY: number): void {
-    if (this._busy || this._leaving) return;
-    const offset = this._scroll.offset;
-    const x = worldX - view.left + (this._model.wide ? offset : 0);
-    const y = worldY - view.top + (this._model.wide ? 0 : offset);
-    for (const place of this._built.places.values()) {
-      if (!place.contains(x, y)) continue;
-      this.choosePlace(place.id);
-      return;
+  override update(time: number, delta: number): void {
+    const ctl = this._ctl;
+    const { walker, camera, input, coins, arrow } = ctl.rig;
+    this._built.colour?.update(time);
+    input.update(time);
+    if (walker.update(delta, time)) ctl.nudgeLocked(time);
+    camera.follow(delta, walker.walk);
+    coins.update(walker.position);
+    ctl.arrive();
+    const next = this._built.places.get(ctl.next ?? '');
+    const point = this._model.places.find((p) => p.id === ctl.next);
+    const screen = next && point && !ctl.busy ? this._ctlScreen(point) : null;
+    if (this._bounds) {
+      arrow.update(time, screen, this._bounds, {
+        left: view.left,
+        right: view.right,
+        top: view.top,
+        bottom: view.bottom,
+      });
     }
+    this._band.update(delta, walker.position, ctl.musicPlaces(), !ctl.busy && !ctl.leaving);
   }
 
-  /** A tap on a place: locked shakes, open selects, the selected one plays. */
-  choosePlace(id: string): void {
-    const place = this._built.places.get(id);
-    if (!place) return;
-    if (place.look === 'locked') {
-      place.shake();
-      return;
-    }
-    if (id === this._selected) {
-      this._play(id);
-      return;
-    }
-    if (this._selected) this._built.places.get(this._selected)?.setSelected(false);
-    this._selected = id;
-    place.setSelected(true);
-    this._hud.showPlace(id, placeStars(saveManager.load(), id));
-  }
-
-  /** A play press: through the between-runs break, then the show. */
-  private _play(id: string): void {
-    if (this._leaving || this._busy || this._built.places.get(id)?.look === 'locked') return;
-    this._leaving = true;
-    void startRoundAfterAdGate(adManager, AD_MUTE_HOOKS, () => this._startShow(id, true));
-  }
-
-  private _startShow(id: string, gated = false): void {
-    if (this._leaving && !gated) return;
-    this._leaving = true;
-    const save = saveManager.load();
-    const data: ShowSceneData = {
-      worldId: id,
-      grannyId: save.selectedGrannyId,
-      gunId: save.selectedGunId,
-      playerClicked: true,
-    };
-    this.scene.start('ShowScene', data);
+  /** A point on the map as a point on the screen. */
+  private _ctlScreen(map: { x: number; y: number }): { x: number; y: number } {
+    const c = this._built.container;
+    return { x: map.x + c.x, y: map.y + c.y };
   }
 
   private _goTo(key: 'GranniesScene' | 'ShopScene'): void {
-    if (this._leaving) return;
-    this._leaving = true;
+    if (this._ctl.leaving) return;
+    this._ctl.leaving = true;
     this.scene.start(key);
   }
 
   private _shutdown(): void {
-    this._scroll.destroy();
+    const at = this._ctl.rig.walker.position;
+    const m = this._model;
+    rememberWalk({
+      x: at.x / (m.wide ? m.length : m.thickness),
+      y: at.y / (m.wide ? m.thickness : m.length),
+    });
+    this._band.stop();
+    this._peek.destroy();
+    this._ctl.rig.destroy();
     this._hud.destroy();
-    destroyMap(this, this._model, this._built);
+    destroyMap(this, m, this._built);
   }
 
-  /** Dev tools (src/dev/mapDebug.ts): where the map is. */
-  debugState(): MapDebugState {
-    const save = saveManager.load();
+  /** Dev tools (src/dev/mapDebug.ts): the scene's parts, for the report. */
+  debugParts(): MapDebugParts {
     return {
-      scroll: this._scroll.offset,
-      maxScroll: maxScroll(this._model, this._windowLength(), this._layout.pad),
-      wide: this._model.wide,
-      selected: this._selected,
-      next: this._next,
-      open: MAP_PLACES.filter((p) => isPlaceOpen(save, p.id)).map((p) => p.id),
-      restored: MAP_PLACES.filter((p) => placeStars(save, p.id) > 0).map((p) => p.id),
-      busy: this._busy,
+      model: this._model,
+      built: this._built,
+      rig: this._ctl.rig,
+      save: saveManager.load(),
+      selected: this._ctl.selected,
+      next: this._ctl.next,
+      busy: this._ctl.busy,
+      singing: this._band.playing,
+      peeking: this._peek.isOpen,
     };
   }
 
-  /** Dev tools: scrolls so a place sits in the middle of the window. */
-  debugScrollTo(id: string): void {
-    const point = this._point(id);
-    if (point) {
-      this._scroll.scrollTo(
-        scrollToPlace(
-          this._model,
-          along(this._model, point),
-          this._windowLength(),
-          0.5,
-          this._layout.pad,
-        ),
-      );
-    }
+  /** Dev tools: asks Granny to walk to a point given as shares of the map's size. */
+  debugWalkTo(sx: number, sy: number): void {
+    this._ctl.rig.walker.walkTo(fromShares(this._model, sx, sy));
   }
 }

@@ -62,6 +62,11 @@ export function nextPlace(save: SaveData): string | null {
   return best;
 }
 
+/** The first place on the journey with no stars, or null when every place has been restored: the mist lies just past it. */
+export function firstUnrestored(save: SaveData): string | null {
+  return MAP_PLACES.find((place) => placeStars(save, place.id) === 0)?.id ?? null;
+}
+
 /** The place after `id` on the journey, or null at the end. */
 export function placeAfter(id: string): string | null {
   const index = MAP_PLACES.findIndex((place) => place.id === id);
@@ -95,6 +100,8 @@ export function recordShow(save: SaveData, id: string, stars: number, coins: num
     ...save,
     vault: save.vault + Math.max(0, coins),
     hasPlayed: true,
+    // The map opens with Granny standing where she last played.
+    selectedWorldId: id,
     showStars: { ...save.showStars, [id]: best },
   };
   return {

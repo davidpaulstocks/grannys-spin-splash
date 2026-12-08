@@ -14,6 +14,7 @@ import { audioBus } from '../audio/AudioBus';
 import { audioOrchestra } from '../audio/AudioOrchestra';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import * as poki from '../poki';
+import { drySpellActive } from '../systems/testSave';
 import { createButton } from '../ui/Button';
 import { createPanel } from '../ui/Panel';
 import { COLOUR } from '../utils/colour';
@@ -100,6 +101,6 @@ export class PauseScene extends Phaser.Scene {
   private _quit(): void {
     this.scene.stop(this._resumeKey);
     this.scene.stop('HUDScene');
-    this.scene.start('HomeScene');
+    this.scene.start(drySpellActive() ? 'MapScene' : 'HomeScene');
   }
 }

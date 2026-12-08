@@ -2,16 +2,21 @@
  * Dev-only handle on the map, from the browser console (`window.__mapDebug`), so it can be
  * inspected and driven without a person at the controls. Loaded only when `import.meta.env.DEV`.
  *
- *   __mapDebug.state()            // scroll, max scroll, which axis, selected, next, open and restored places
- *   __mapDebug.scrollTo('space')  // scrolls so that place is in the middle of the window
- *   __mapDebug.choose('kitchen')  // taps a place as a finger would
+ *   __mapDebug.state()            // scroll range, which axis, selected, next, open and restored places, the mist line
+ *   __mapDebug.walkTo(0.5, 0.5)   // Granny walks to the middle of the map
+ *   __mapDebug.granny()           // her position (map shares), pose, facing, moving, selected place
  *   __mapDebug.step(2000)         // advances the game 2 s by hand, drawing every frame
  */
 
 import type Phaser from 'phaser';
 
 import type { MapScene } from '../scenes/MapScene';
-import type { MapDebugState } from '../scenes/map/mapDebugState';
+import {
+  describeGranny,
+  describeMap,
+  type MapDebugGranny,
+  type MapDebugState,
+} from '../scenes/map/mapDebugState';
 
 const FRAME_MS = 1000 / 60;
 const SCENE_KEY = 'MapScene';
@@ -20,8 +25,10 @@ const SCENE_KEY = 'MapScene';
 export interface MapDebug {
   scene(): MapScene | null;
   state(): MapDebugState | null;
-  scrollTo(id: string): void;
-  choose(id: string): void;
+  /** Asks Granny to walk to a point given as shares (0 to 1) of the map's width and height. */
+  walkTo(sx: number, sy: number): void;
+  /** Where Granny is (shares of the map), which way she faces, whether she moves and the place selected. */
+  granny(): MapDebugGranny | null;
   step(ms: number): void;
 }
 
@@ -33,9 +40,15 @@ export function installMapDebug(game: Phaser.Game): MapDebug {
     game.scene.isActive(SCENE_KEY) ? (game.scene.getScene(SCENE_KEY) as MapScene) : null;
   return {
     scene,
-    state: () => scene()?.debugState() ?? null,
-    scrollTo: (id) => scene()?.debugScrollTo(id),
-    choose: (id) => scene()?.choosePlace(id),
+    state: () => {
+      const parts = scene()?.debugParts();
+      return parts ? describeMap(parts) : null;
+    },
+    walkTo: (sx, sy) => scene()?.debugWalkTo(sx, sy),
+    granny: () => {
+      const parts = scene()?.debugParts();
+      return parts ? describeGranny(parts) : null;
+    },
     step: (ms) => {
       if (!stopped) {
         game.loop.sleep();
