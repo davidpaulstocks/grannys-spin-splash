@@ -112,3 +112,13 @@ B. **Synthesised instruments and the water**
 ## 7. Rules for everyone building this
 
 `CLAUDE.md` §7.3 holds: no file over 300 lines, no `any`, no magic numbers (constants in a `*.data.ts`, `config.ts` or a rules module), named exports, pure logic in its own module with unit tests, no emoji in the interface, the on-screen word is "blaster". Anything that sits on screen during play is baked, not a live Graphics object. Before handing work back: `npx tsc --noEmit`, `npx vitest run`, `npx eslint src tests`, `npx prettier --check src tests`, `npm run build && npm run budget` all pass. Never stage `src/ui/FrenzyProgress.ts`.
+
+## 8. Remaining work, as handed out on the afternoon of 2026-12-08
+
+The owner, after the new game became the default: "We don't need jam mode. Unnecessary and too complicated and not fun." "I didn't realise I was supposed to repeatedly tap, as was just dragging finger around. Need to make that clear for touch and click." "Can you implement the rest on cheap models? Will you need to create new painted assets, if so do it. Try to use maximum 55-60% of my total usage for the week" (it stood at 44% for all models when he said it). So: Sonnet helpers do all of it, each in a worktree made by hand (`git worktree add .claude/worktrees/<name> -b <name> main`), and the lead only merges and checks.
+
+1. **`tap-jam`**: Jam mode removed from the game; tapping made obvious for a finger and a mouse (arriving on a struck instrument strikes it once, so a dragged finger plays the drums; the painted hand taps where a player has not tapped; a tap mark on struck instruments' rings); the rings made less cluttered.
+2. **`art`**: painted in the owner's Flow project and cut into sprites: a bandleader for each of the 25 places, five Dry-lings (sponge, hairdryer, sun lamp, towel and the boss, Sir Blowdry), and a chest closed and open.
+3. **`blaster-econ`**: every blaster with its own sound; prices and payouts rescaled so no number a player sees passes the low millions.
+4. **After the art lands, `leaders`**: each place's bandleader, a pale sketch beside the stage, is freed when the place is first restored and joins Granny on the map; a Dry-ling boss comes in act three; the Grand Finale opens when all 25 places are restored, with every bandleader on one stage playing Granny's theme.
+5. Not planned: Jam mode's "your own band" (dropped with Jam mode).
