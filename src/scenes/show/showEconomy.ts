@@ -57,9 +57,14 @@ export interface AttemptPay {
 /**
  * One attempt at the place at `placeIndex` by a player whose best blaster is rung `ownedIndex`
  * (its coin boost pays). The acts take a third of the time each, scaled by the blaster; if their
- * total is over SHOW_TIME_S the clock cuts the last act short and nothing is won.
+ * total is over SHOW_TIME_S the clock cuts the last act short and nothing is won. `scaleOverride`
+ * plays the attempt at another fill scale (a strong player who wins at 0.85 is paid as a win at 1).
  */
-export function attemptPay(placeIndex: number, ownedIndex: number): AttemptPay {
+export function attemptPay(
+  placeIndex: number,
+  ownedIndex: number,
+  scaleOverride?: number,
+): AttemptPay {
   const place = MAP_PLACES[placeIndex];
   const world = WORLD_DEFS.find((w) => w.id === place?.id);
   const boost = GUN_LADDER[ownedIndex]?.coinBoost ?? 1;
@@ -67,7 +72,7 @@ export function attemptPay(placeIndex: number, ownedIndex: number): AttemptPay {
   const ramp = rampAt(placeIndex, MAP_PLACES.length);
   const band = Math.min(fullBand(world), ramp.bandCap);
   const sizes = actSizes(band);
-  const scale = blasterFill(ownedIndex, placeIndex);
+  const scale = scaleOverride ?? blasterFill(ownedIndex, placeIndex);
   const need = usedSeconds(placeIndex, scale);
   const per = need / ACT_COUNT;
   let clock = SHOW_TIME_S;

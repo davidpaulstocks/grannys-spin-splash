@@ -5,6 +5,8 @@ import { LADDER_PRICES } from '../../src/entities/gun/gunPrices.data';
 import {
   LADDER_LENGTH,
   LADDER_TOP,
+  LATER_PRICE_FROM,
+  LATER_PRICE_SHARE,
   MAX_STEP,
   ladderPrices,
 } from '../../src/scenes/show/ladderPricing';
@@ -35,12 +37,12 @@ describe('what the blasters cost', () => {
     }
   });
 
-  it('costs of the order of one attempt at its place with the blaster before (85% at most, held up a little where the price may not fall), for the first rung of each climb', () => {
+  it('prices the first rungs of a climb of the order of the pay of an attempt at their place, scaled by the share', () => {
     for (const place of [3, 8, 17, 24]) {
-      const rung = expectedIndex(place - 1) + 1;
+      const rung = Math.max(LATER_PRICE_FROM, expectedIndex(place - 1) + 1);
       const pay = attemptTotal(place, rung - 1);
-      expect(LADDER_PRICES[rung] ?? 0).toBeLessThanOrEqual(pay * 1.6);
-      expect(LADDER_PRICES[rung] ?? 0).toBeGreaterThan(pay * 0.3);
+      expect(LADDER_PRICES[rung] ?? 0).toBeLessThanOrEqual(pay * LATER_PRICE_SHARE * 1.8);
+      expect(LADDER_PRICES[rung] ?? 0).toBeGreaterThan(pay * LATER_PRICE_SHARE * 0.2);
     }
   });
 });

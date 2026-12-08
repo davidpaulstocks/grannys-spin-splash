@@ -4,7 +4,12 @@ import { GUN_LADDER } from '../../src/entities/gun/gun.data';
 import { LADDER_PRICES } from '../../src/entities/gun/gunPrices.data';
 import { MAP_PLACES } from '../../src/entities/world/mapPlaces.data';
 import { chestCoinsFor } from '../../src/scenes/show/chestRules';
-import { placeOfRung } from '../../src/scenes/show/ladderPricing';
+import {
+  LATER_PRICE_FROM,
+  LATER_PRICE_SHARE,
+  PRICE_SHARE,
+  placeOfRung,
+} from '../../src/scenes/show/ladderPricing';
 import { attemptPay, attemptTotal } from '../../src/scenes/show/showEconomy';
 import { expectedIndex } from '../../src/systems/blasterNeed';
 import { formatCount } from '../../src/utils/formatCount';
@@ -57,13 +62,13 @@ describe('what a first journey pays a middling player', () => {
     }
   });
 
-  it('lets one attempt at a place pay for about one of its blasters (within a factor of three), every place from the fourth', () => {
+  it('prices every rung from the fourth at the share of one attempt the pricing rule says (the first two a little under one attempt, the rest about twice), within the smoothing', () => {
     for (let rung = 3; rung <= LAST_JOURNEY_RUNG; rung++) {
-      const place = placeOfRung(rung);
-      const pay = attemptTotal(place, rung - 1);
+      const pay = attemptTotal(placeOfRung(rung), rung - 1);
+      const share = rung >= LATER_PRICE_FROM ? LATER_PRICE_SHARE : PRICE_SHARE;
       const price = LADDER_PRICES[rung] ?? 0;
-      expect(price, `rung ${rung}`).toBeLessThanOrEqual(pay * 1.6);
-      expect(price, `rung ${rung}`).toBeGreaterThan(pay / 3);
+      expect(price, `rung ${rung}`).toBeLessThanOrEqual(pay * share * 1.8);
+      expect(price, `rung ${rung}`).toBeGreaterThan(pay * share * 0.3);
     }
   });
 

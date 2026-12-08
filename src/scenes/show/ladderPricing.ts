@@ -11,8 +11,11 @@ import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { expectedIndex } from '../../systems/blasterNeed';
 import { attemptTotal } from './showEconomy';
 
-/** A rung costs this share of an attempt's pay with the rung before. */
+/** The first rungs cost this share of an attempt's pay with the rung before, so the first purchase is within reach after the Garden. */
 export const PRICE_SHARE = 0.85;
+/** The rungs from `LATER_PRICE_FROM` on cost this many times that attempt's pay: a rung is more than one attempt's income, so a place's climb takes a few attempts (owner, 2026-12-08: "I can afford nearly the best gun"). */
+export const LATER_PRICE_SHARE = 2;
+export const LATER_PRICE_FROM = 5;
 /** No rung costs more than this many times the one before. */
 export const MAX_STEP = 1.6;
 /** The rungs that cost nothing: the three starters. */
@@ -37,7 +40,7 @@ export function placeOfRung(rung: number): number {
 }
 
 /** Every rung's price, 0-based. */
-export function ladderPrices(): number[] {
+export function ladderPrices(laterShare: number = LATER_PRICE_SHARE): number[] {
   const prices: number[] = [];
   const last = expectedIndex(MAP_PLACES.length - 1);
   for (let r = 0; r <= last; r++) {
@@ -45,7 +48,8 @@ export function ladderPrices(): number[] {
       prices.push(0);
       continue;
     }
-    const raw = PRICE_SHARE * attemptTotal(placeOfRung(r), r - 1);
+    const share = r >= LATER_PRICE_FROM ? laterShare : PRICE_SHARE;
+    const raw = share * attemptTotal(placeOfRung(r), r - 1);
     const before = prices[r - 1] ?? 0;
     const capped = before > 0 ? Math.min(raw, before * MAX_STEP) : raw;
     prices.push(Math.max(before, roundSignificant(capped)));

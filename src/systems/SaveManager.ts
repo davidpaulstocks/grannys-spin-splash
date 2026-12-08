@@ -17,6 +17,7 @@
 import { DEFAULT_GRANNY_ID, GRANNY_DEFS } from '../entities/granny/granny.data';
 import { DEFAULT_GUN_ID, GUN_DEFS } from '../entities/gun/gun.data';
 import { GIGS_PER_VENUE } from '../entities/world/gigs.data';
+import { ECONOMY_VERSION, migrateEconomy } from './economyMigration';
 import { MAP_PLACES } from '../entities/world/mapPlaces.data';
 import { DEFAULT_WORLD_ID, WORLD_DEFS } from '../entities/world/world.data';
 import { SAVE_VERSION, type SaveData } from '../types/save';
@@ -71,16 +72,32 @@ export class SaveManager {
       if (!raw) return null;
       const parsed = JSON.parse(raw) as Partial<SaveData>;
       if (parsed.version !== SAVE_VERSION) return null; // no migrations exist yet at v1
-      const merged = { ...this._defaultSave(), ...parsed };
+      // A save with no economy version was written before the new economy: it reads as 0, not as the default.
+      const merged = {
+        ...this._defaultSave(),
+        ...parsed,
+        economyVersion: parsed.economyVersion ?? 0,
+      };
       if (parsed.openedPlaces === undefined) {
         merged.openedPlaces = legacyOpenedPlaces(merged.showStars);
       }
       // Whatever costs nothing is owned: the free blasters changed on 2026-12-07 (the Garden Hose took
       // The Squirter's place), and an older save should not be asked to buy a blaster that is free.
       const free = GUN_DEFS.filter((g) => g.cost === 0 && !merged.unlockedGuns.includes(g.id));
-      return free.length === 0
-        ? merged
-        : { ...merged, unlockedGuns: [...merged.unlockedGuns, ...free.map((g) => g.id)] };
+      const owned =
+        free.length === 0
+          ? merged
+          : { ...merged, unlockedGuns: [...merged.unlockedGuns, ...free.map((g) => g.id)] };
+      // A save from before the new economy has its bank cut once (and is written back stamped).
+      const migrated = this._test === null ? migrateEconomy(owned) : owned;
+      if (migrated !== owned) {
+        try {
+          localStorage.setItem(this._key, JSON.stringify(migrated));
+        } catch {
+          // Storage blocked: the cut is made again on the next read, which changes nothing.
+        }
+      }
+      return migrated;
     } catch {
       return null;
     }
@@ -125,6 +142,7 @@ export class SaveManager {
         ? Object.fromEntries(MAP_PLACES.map((p) => [p.id, TEST_STARS_PER_GIG]))
         : {},
       openedPlaces: everything ? MAP_PLACES.map((p) => p.id) : [],
+      economyVersion: ECONOMY_VERSION,
       finaleSeen: false,
       gesturesDone: [],
       tapsMade: 0,

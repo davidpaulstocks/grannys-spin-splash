@@ -61,6 +61,8 @@ export interface SaveData {
    * is read, so the rule of 2026-12-08 (three stars to pass from the third place) takes nothing away.
    */
   openedPlaces: string[];
+  /** The economy the save's coins were earned under (systems/economyMigration.ts). Absent from older saves, which read as 0 and have their bank cut once. */
+  economyVersion: number;
   /** The Grand Finale's button has appeared on the map with its fanfare (once, when the last place is restored). Absent from older saves; the default-merge fills in false. */
   finaleSeen: boolean;
   /** The gestures (hold, tap, sweep) the player has performed in a show, so the hint hand stops teaching them. Absent from older saves; the default-merge fills in `[]`. */

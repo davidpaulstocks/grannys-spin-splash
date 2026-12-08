@@ -61,10 +61,16 @@ export class UnlockManager {
     this._save.save({ ...save, vault: save.vault + amount });
   }
 
-  /** Spends coins to unlock a gun. Returns false if already unlocked or vault is short. */
+  /** The next blaster up the ladder: the lowest one not owned, or null when every blaster is. The only one that can be bought or got (the prices assume the ladder is climbed a rung at a time). */
+  nextGunId(): string | null {
+    const owned = this._save.load().unlockedGuns;
+    return GUN_DEFS.find((g) => !owned.includes(g.id))?.id ?? null;
+  }
+
+  /** Spends coins to unlock a gun. Returns false if already unlocked, if it is not the next rung up the ladder, or if the vault is short. */
   unlockGun(id: string): boolean {
     const def = GUN_DEFS.find((g) => g.id === id);
-    if (!def) return false;
+    if (!def || this.nextGunId() !== id) return false;
     return this._unlock(id, def.cost);
   }
 
@@ -100,10 +106,10 @@ export class UnlockManager {
     return true;
   }
 
-  /** Grants a gun for free — a successful rewarded-ad watch (CLAUDE.md §11.1/§11.4), never a purchase. */
+  /** Grants a gun for free — a successful rewarded-ad watch (CLAUDE.md §11.1/§11.4), never a purchase. Only the next rung up the ladder: anything else is ignored. */
   grantGun(id: string): void {
     const save = this._save.load();
-    if (save.unlockedGuns.includes(id)) return;
+    if (save.unlockedGuns.includes(id) || this.nextGunId() !== id) return;
     this._save.save({ ...save, unlockedGuns: [...save.unlockedGuns, id] });
   }
 
