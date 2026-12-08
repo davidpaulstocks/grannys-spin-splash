@@ -61,6 +61,7 @@ export const BEACH_SCORE: Score = {
   mode: 'major',
   chords: ['C', 'F', 'C', 'G', 'Am', 'F', 'G', 'C'],
   swing: 0,
+  trim: 1.4,
   fx: { delay: DUB, fullness: WARM },
 
   bed: [
@@ -70,13 +71,13 @@ export const BEACH_SCORE: Score = {
   ],
 
   seats: [
-    struck('bass', 'Dub Bass', 'ebass', 31, 0.95, BASS, {
+    struck('bass', 'Dub Bass', 'ebass', 31, 1.9, BASS, {
       light: ['. . z .'],
       sprayFloor: 43,
     }),
-    struck('drums', 'One Drop', 'rimshot', 0, 0.9, ['. . . . . . . . x! . . . . . . .'], {
+    struck('drums', 'One Drop', 'rimshot', 0, 1.8, ['. . . . . . . . x! . . . . . . .'], {
       light: ['. . x .'],
-      with: [line('kick', 0, 0.8, ['. . . . . . . . x . . . . . . .'])],
+      with: [line('kick', 0, 1.3, ['. . . . . . . . x . . . . . . .'])],
       spray: 'tom_hi',
     }),
     struck(
@@ -84,7 +85,7 @@ export const BEACH_SCORE: Score = {
       'Skank Guitar',
       'jazz_guitar',
       55,
-      0.5,
+      1.1,
       ['. . . . . . a+b . . . . . . . a+b .'],
       {
         icon: 'electric_guitar',
@@ -92,7 +93,7 @@ export const BEACH_SCORE: Score = {
         with: [line('syn_organ', 55, 0.4, ['. . a+c a+c . . . . . . a+c a+c . . . .'])],
       },
     ),
-    struck('pan', 'Steel Pan', 'syn_steelpan', 60, 1.0, TUNE, {
+    struck('pan', 'Steel Pan', 'syn_steelpan', 60, 1.9, TUNE, {
       light: OUTLINE,
       ornament: line('syn_steelpan', 72, 0.3, TUNE),
     }),

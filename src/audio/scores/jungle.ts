@@ -72,19 +72,19 @@ export const JUNGLE_SCORE: Score = {
   ],
 
   seats: [
-    struck('bell', 'Bembe Bell', 'cowbell', 0, 0.9, [BELL], {
+    struck('bell', 'Bembe Bell', 'cowbell', 0, 1.7, [BELL], {
       light: ['x . . x . . x . . x . .'],
       spray: 'claves',
     }),
-    struck('drum', 'Low Drum', 'tom_lo', 0, 0.95, ['x! . . x . . x . . x . .'], {
+    struck('drum', 'Low Drum', 'tom_lo', 0, 1.8, ['x! . . x . . x . . x . .'], {
       light: ['x . . . . . x . . . . .'],
       spray: 'conga',
     }),
-    struck('kalimba', 'Kalimba', 'syn_kalimba', 57, 1.0, TUNE, {
+    struck('kalimba', 'Kalimba', 'syn_kalimba', 57, 2.2, TUNE, {
       light: OUTLINE,
       ornament: line('syn_kalimba', 69, 0.3, TUNE),
     }),
-    struck('shaker', 'Shaker', 'shaker', 0, 0.4, ['x? . x? x . x? x? . x? x . x?'], {
+    struck('shaker', 'Shaker', 'shaker', 0, 0.8, ['x? . x? x . x? x? . x? x . x?'], {
       light: ['x . . x . . x . . x . .'],
     }),
     struck(

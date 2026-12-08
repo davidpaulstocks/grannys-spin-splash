@@ -84,6 +84,7 @@ export const SALOON_SCORE: Score = {
   mode: 'minor',
   chords: ['Dm', 'Dm', 'Bb', 'C', 'Dm', 'Gm', 'Bb C', 'Dm'],
   swing: 0,
+  trim: 1.1,
   fx: { delay: CANYON_ECHO, fullness: OPENING },
 
   bed: [

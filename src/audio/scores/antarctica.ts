@@ -14,7 +14,8 @@
  * fifth, octave); the second falls to the long note; the opening returns on bar
  * three; the second half climbs to the high third, walks down through the raised
  * fourth (the A sharp, the one note that says "lydian") and comes to rest on E.
- * The vibraphone doubles it an octave below the whole way, the music box in unison (so the notes ring doubled) and the violins a third under it in the second half.
+ * The vibraphone doubles it an octave below the whole way, the music box in unison
+ * (so each note rings doubled) and the violins a third under it in the second half.
  *
  * The one thing that moves against it is the second set of chimes: a pattern
  * three steps long over a bar of sixteen, so it lands in a different place against the
@@ -63,6 +64,7 @@ export const ANTARCTICA_SCORE: Score = {
   mode: 'lydian',
   chords: ['E', 'F#', 'E', 'B', 'C#m', 'F#', 'B', 'E'],
   swing: 0,
+  trim: 1.15,
   fx: { delay: ICE_ECHO, chorus: SHIMMER, wobble: CREAK, fullness: COLD },
 
   bed: [
@@ -72,11 +74,11 @@ export const ANTARCTICA_SCORE: Score = {
   ],
 
   seats: [
-    struck('glock', 'Glockenspiel', 'glock', 72, 1.0, TUNE, {
+    struck('glock', 'Glockenspiel', 'glock', 72, 1.3, TUNE, {
       light: OUTLINE,
       ornament: line('glock', 72, 0.25, shiftDegrees(TUNE, -2)),
     }),
-    held('glass', 'Glass Pad', 'syn_glass', 52, 0.5, ['a+c - - - - - - -'], {
+    held('glass', 'Glass Pad', 'syn_glass', 52, 0.7, ['a+c - - - - - - -'], {
       icon: 'glockenspiel',
       light: ['a - - -'],
     }),
@@ -85,7 +87,7 @@ export const ANTARCTICA_SCORE: Score = {
       'Waddling Bassoon',
       'bassoon_stac',
       38,
-      0.8,
+      1.1,
       ['z . . . . . z . . . z . . . . .'],
       {
         light: ['z . . .'],
@@ -93,7 +95,7 @@ export const ANTARCTICA_SCORE: Score = {
         sprayFloor: 50,
       },
     ),
-    struck('chimes', 'Ice Chimes', 'syn_bell_fm', 76, 0.4, [DRIFT], {
+    struck('chimes', 'Ice Chimes', 'syn_bell_fm', 76, 0.6, [DRIFT], {
       icon: 'glockenspiel',
       light: ['a . . .'],
     }),
