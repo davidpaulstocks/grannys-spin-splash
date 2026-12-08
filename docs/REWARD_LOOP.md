@@ -301,3 +301,33 @@ Originally tuned (Garden only, before 2026-11-27) with the bots in `src/dev/`: a
 every gig with one or two stars; a sharp bot should three-star most gigs but
 not without the groove at ×4 or ×5 for much of the round. Retuned on 2026-11-27 for the five original venues (the Pirate Ship, added later that day, was measured once), aiming at (a child passes nine runs in ten at the start of each venue and three in four elsewhere; a keen player averages about two and a quarter stars; an expert three-stars the last gig in at most seven runs in ten). Prices are set
 from the measured totals so the first gun arrives after about four gigs.
+
+
+## Jeopardy and a real shop (2026-12-08)
+
+The owner, after playing the Dry Spell build: nothing could be failed, the worlds did not get harder, and blasters were never bought. What replaced it:
+
+**One 30-second run per show.** `SHOW_TIME_S` is 30 for every place. A place is harder because the star fills more slowly (`journeyRamp.ts`) and because the blaster held may be weaker than the one the place expects (`systems/blasterNeed.ts`). Fill by journey position: 2.5, 2.2, 1.57, then `LATER_FILL_KNOTS` (1.47 to 1.37). The star's fill is also scaled by the blaster: `WEAK_FILL` 0.55 with the previous place's expected blaster or weaker, 1.0 with this place's, linear between by rungs bought (`deficit / stride`), +0.08 per rung above, at most `STRONG_FILL` 1.3.
+
+**Strides and expected rungs.** Strides by journey position: places 0 to 2 one rung, 3 to 7 two, 8 to 16 three, 17 to 24 four. Expected ladder index (0-based): place 0 is 0, 1 is 1, 2 is 2, 3 is 4, 7 is 12, 8 is 15, 16 is 39, 17 is 43, 24 is 71; rungs 72 to 79 are prizes beyond the journey.
+
+**Timing table** (seconds of the 30 used by a driven player who keeps two thirds of the band at full speed, `window.__showDebug`, one run per cell; the expected blaster unless stated):
+
+| Place (position) | Expected blaster | One behind | Two behind (or the weakest) |
+| --- | --- | --- | --- |
+| Garden (1st) | 14.9 | n/a | n/a |
+| Kitchen (2nd) | 17.9 | n/a | n/a |
+| Workshop (3rd) | 23.0 | 0.55: dried out in act 3 (acts at 14.7 and 27.7) | same |
+| Toy Shop (4th) | 25.4 | 0.775: dried out in act 3 (acts at 11.2 and 22.0) | 0.55: act 1 only (15.7) |
+| Funfair (5th) | 25.6 | | |
+| Cricket (10th) | 26.4 | 0.85: dried out in act 3 (acts at 10.6 and 20.3) | 0.70: acts at 12.9 and 24.6, dried out; 0.55: act 1 only (16.4) |
+| Beach (17th) | 26.8 | | |
+| Space Station (25th) | 26.7 | | |
+
+At a place with stride 1 one rung behind is already the weakest scale; the intermediate scales above are 1 minus 0.45 times the rungs behind over the stride.
+
+**Economy.** `showEconomy.ts` models a middling attempt (groove x2, two thirds of the band at full, the acts' pay, bonuses and padlocks; a win adds the time bonus, the Frenzy and the bows). Rung `r` of the ladder costs 85% of what one attempt at its place pays with the rung before, to two significant figures, never lower than the rung before and at most 1.6 times it (`ladderPricing.ts`, stored in `gunPrices.data.ts` and checked by `tests/unit/ladderPrices.test.ts`). The three starters are free. The first sixteen rungs: 0, 0, 0, 4,200, 6,700, 6,700, 9,400, 9,400, 15,000, 15,000, 18,000, 18,000, 24,000, 24,000, 27,000, 36,000; rung 39 is 73,000, rung 43 78,000 and rung 71 120,000; rungs 72 to 79 rise to 5,000,000 (190,000, 300,000, 490,000, 770,000, 1.2M, 2M, 3.1M, 5M). The chest on first passing a place is a third of a win at the expected blaster (1,400 at the Garden to 85,000 at the last place). A whole first journey, every win and chest with nothing spent, pays about 3.3 million, under 9,999,999, so no pay scaling was needed and the top stays 5,000,000. The model is a model: real newcomers earned a fifth to a half of what the balance bot's child earns, so the first prices may feel dear to them.
+
+**A winning run never waits.** The BUY offer on a passed place's end card, the chest and the bank's count-up play beside the countdown; only an Almost! card holds its replay (6 s for a BUY). Third star to the next show's first playable frame, first Garden show from a fresh save: 18.9 s before, 15.8 to 15.9 s after.
+
+Not measured: a human player, a touch device, the balance bot after these changes.
