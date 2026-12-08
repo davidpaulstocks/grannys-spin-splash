@@ -26,6 +26,7 @@ import Phaser from 'phaser';
 
 import { usesTouchControls } from '../ui/touchControls';
 import { EventEmitter } from '../utils/EventEmitter';
+import { isTapPress } from '../utils/tapPress';
 
 interface TrackedKeys {
   readonly left: Phaser.Input.Keyboard.Key;
@@ -58,6 +59,8 @@ export class InputManager extends EventEmitter {
    * id in this set is excluded from both.
    */
   private readonly _excludedPointerIds = new Set<number>();
+  /** Where and when each pointer went down, to tell a tap (quick, in place) from the press that begins a drag. */
+  private readonly _downs = new Map<number, { x: number; y: number; at: number }>();
 
   constructor(scene: Phaser.Scene) {
     super();
@@ -119,10 +122,24 @@ export class InputManager extends EventEmitter {
       this._hasAimed = true;
       this._pointerX = pointer.worldX;
       this._pointerY = pointer.worldY;
+      this._downs.set(pointer.id, { x: pointer.worldX, y: pointer.worldY, at: scene.time.now });
+      this.emit('press');
       // Every press is a blast at the aim (scenes/game/TapBlast.ts); read the point with getPointer().
       this.emit('blast');
     });
     scene.input.on('pointerup', (pointer: Phaser.Input.Pointer) => {
+      const down = this._downs.get(pointer.id);
+      this._downs.delete(pointer.id);
+      if (
+        down &&
+        !this._excludedPointerIds.has(pointer.id) &&
+        isTapPress(
+          scene.time.now - down.at,
+          Math.hypot(pointer.worldX - down.x, pointer.worldY - down.y),
+        )
+      ) {
+        this.emit('tap');
+      }
       // The scene-wide listener, not the button's own zone handler, clears a
       // claimed finger: the zone's handler fires first for the same native
       // event, so releasing there would make the id look un-excluded here.
@@ -144,6 +161,7 @@ export class InputManager extends EventEmitter {
    */
   resetPointerState(): void {
     this._excludedPointerIds.clear();
+    this._downs.clear();
   }
 
   /**

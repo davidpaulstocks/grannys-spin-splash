@@ -248,6 +248,8 @@ export class ShowScene extends Phaser.Scene {
     this._kit.fire.showCursor();
     this._kit.bloom?.destroy();
     this._kit.rings.destroy();
+    this._kit.tapHint.dismiss();
+    this._kit.strikes.destroy();
     this._kit.hud.destroy();
     audioOrchestra.stop();
     waterSound.setFiring(false);

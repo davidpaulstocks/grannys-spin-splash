@@ -46,6 +46,20 @@ export const SWEEP_GAIN_MAX = 45;
 export const SWEEP_SLOW_PX_S = 250;
 export const SWEEP_FAST_PX_S = 1200;
 
+/** An instrument takes at most one arrival (the aim entering its disc) in this many ms. */
+export const ARRIVE_COOLDOWN_MS = 180;
+/** The aim is only counted as having left an instrument once it is this many radii out (the disc breathes when struck). */
+export const ARRIVE_LEAVE_RADII = 1.2;
+
+/** The tap teaching: it runs until this many taps have been made in all, and after that only if a whole act passes with none. */
+export const TAUGHT_TAPS = 12;
+/** The aim must rest on or near a struck instrument this long, ms, without a tap, before the hand shows how. */
+export const TAP_IDLE_MS = 2500;
+/** A tap counts as on a struck instrument within its radius plus this many px (the ring and a little more). */
+export const TAP_NEAR_MARGIN = 28;
+/** The aim counts as resting near a struck instrument within its radius plus this many px (for the hint). */
+export const TAP_HINT_MARGIN = 40;
+
 /** How many notes a bar of notation plays: its tokens that are not rests or holds, tones joined by + counting once. */
 export function notesInBar(bar: string): number {
   return bar.split(/\s+/).filter((token) => token.length > 0 && token !== '.' && token !== '-')

@@ -1,7 +1,8 @@
 /**
  * The ring each musician on stage wears, which shows its gesture and its progress. Held: a plain
  * ring that fills clockwise with the charge and turns thick gold at full speed. Tapped: the same
- * with four notches at the quarter points, and on the instrument being aimed at a thin second
+ * with four notches at the quarter points and two curved impact strokes above it that flash on
+ * every beat, and on the instrument being aimed at a thin second
  * ring that closes onto it once a beat, so the moment to tap can be seen. Swept: two arcs with
  * gaps at left and right, like quotation marks, and a chevron either side pointing in until it is
  * at full speed. Once more than half the band is at full speed the ones still missing pulse in
@@ -20,13 +21,22 @@ import { BAKED_SCALE, bakeGraphics } from '../../utils/bake';
 import { COLOUR } from '../../utils/colour';
 import { hintsMissing } from '../game/lightShowRules';
 import type { Gesture } from './gestures';
-import { NOTCH_ANGLES, arcsFor, fillPieces } from './ringShape';
+import {
+  MARK_REST_ALPHA,
+  MARK_SWELL,
+  NOTCH_ANGLES,
+  arcsFor,
+  fillPieces,
+  markFlash,
+} from './ringShape';
+import { IMPACT_MARK_KEY, MARK_RISE, ensureStrikeTextures } from './StrikeFx';
 
 const DEPTH = 6;
 /** The ring sits this far outside the instrument; the texture reaches this far beyond that for chevrons and notches. */
 const PAD = 8;
 const REACH = 40;
-const STROKE = { empty: 5, filling: 6, full: 9, outline: 4 } as const;
+/** A neat outline round the instrument: about 6 px at full speed, thinner while it fills. */
+const STROKE = { empty: 4, filling: 5, full: 6, outline: 4 } as const;
 const EMPTY_ALPHA = 0.3;
 const FILL_STEPS = 16;
 const NOTCH = { half: 9, width: 4 } as const;
@@ -54,6 +64,8 @@ const AIM_MARGIN = 30;
 interface Entry {
   readonly texture: Phaser.GameObjects.RenderTexture;
   readonly hint: Phaser.GameObjects.Image;
+  /** The tap mark over a struck instrument's ring, flashing on the beat. */
+  readonly mark: Phaser.GameObjects.Image;
   look: string;
 }
 
@@ -70,6 +82,7 @@ export class ShowRings {
 
   constructor(private readonly _d: ShowRingsDeps) {
     const scene = _d.scene;
+    ensureStrikeTextures(scene);
     this._pen = scene.make.graphics({ x: 0, y: 0 }, false);
     bakeGraphics(scene, BEAT.key, BEAT.unit + 4, (g) => {
       g.lineStyle(BEAT.stroke + 3, COLOUR.ink, 1);
@@ -94,6 +107,7 @@ export class ShowRings {
       if (spinner.active && band.includes(spinner)) continue;
       entry.texture.destroy();
       entry.hint.destroy();
+      entry.mark.destroy();
       this._entries.delete(spinner);
     }
     const full = band.filter((s) => s.playingState === SpinnerState.FULL).length;
@@ -112,6 +126,13 @@ export class ShowRings {
         .setPosition(spinner.x, spinner.y)
         .setAlpha(HINT.alpha)
         .setScale((r + PAD + HINT.gap + breath * HINT.breathe) / HINT.unit);
+      const tapped = gesture === 'tap';
+      const flash = markFlash(beatPhase);
+      entry.mark
+        .setVisible(tapped)
+        .setPosition(spinner.x, spinner.y - r - PAD - MARK_RISE)
+        .setAlpha(MARK_REST_ALPHA + (1 - MARK_REST_ALPHA) * flash)
+        .setScale(BAKED_SCALE * (1 + MARK_SWELL * flash));
       const near = hand ? Math.hypot(hand.x - spinner.x, hand.y - spinner.y) : Infinity;
       if (gesture === 'tap' && near < r * AIM_RADII + AIM_MARGIN) aimedTap = spinner;
     }
@@ -128,6 +149,7 @@ export class ShowRings {
     for (const entry of this._entries.values()) {
       entry.texture.destroy();
       entry.hint.destroy();
+      entry.mark.destroy();
     }
     this._entries.clear();
     this._beat.destroy();
@@ -144,7 +166,12 @@ export class ShowRings {
       .setScale(BAKED_SCALE)
       .setDepth(DEPTH);
     const hint = this._d.scene.add.image(0, 0, HINT.key).setDepth(DEPTH).setVisible(false);
-    const entry: Entry = { texture, hint, look: '' };
+    const mark = this._d.scene.add
+      .image(0, 0, IMPACT_MARK_KEY)
+      .setScale(BAKED_SCALE)
+      .setDepth(DEPTH + 1)
+      .setVisible(false);
+    const entry: Entry = { texture, hint, mark, look: '' };
     this._entries.set(spinner, entry);
     return entry;
   }

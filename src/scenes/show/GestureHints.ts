@@ -2,7 +2,8 @@
  * Teaches the three gestures with the painted hint hand. The first time a gesture is on stage in
  * a player's first three shows (while fewer than three places are restored) and until the player
  * has performed it once, the hand shows it on one such musician: resting still on a held one,
- * tapping on a tapped one (the existing ghost finger), sliding side to side across a swept one.
+ * sliding side to side across a swept one. Tapping is taught by TapHint, which watches the
+ * player's own taps instead.
  * One hand at a time, a gesture after a gesture; a hand that has had its turn gives the next
  * gesture its go, and comes back round if the player still has not done it.
  */
@@ -10,9 +11,12 @@
 import type Phaser from 'phaser';
 
 import type { Spinner } from '../../entities/spinner/Spinner';
-import { showGhostFinger, handPicture } from '../../ui/GhostFinger';
+import { handPicture } from '../../ui/GhostFinger';
 import { EASE } from '../../utils/tween';
 import { GESTURES, type Gesture } from './gestures';
+
+/** The gestures this hand teaches: tapping has its own teacher (TapHint). */
+const TAUGHT: readonly Gesture[] = GESTURES.filter((g) => g !== 'tap');
 
 /** The hand's scale and depth, and how long one gesture is shown before the next gets its turn, ms. */
 const HAND_SCALE = 1.35;
@@ -67,12 +71,12 @@ export class GestureHints {
     }
     if (time < this._nextAt) return;
     const band = this._d.spinners();
-    for (let i = 0; i < GESTURES.length; i++) {
-      const gesture = GESTURES[(this._turn + i) % GESTURES.length] as Gesture;
+    for (let i = 0; i < TAUGHT.length; i++) {
+      const gesture = TAUGHT[(this._turn + i) % TAUGHT.length] as Gesture;
       if (this._d.isDone(gesture)) continue;
       const target = band.find((s) => !s.silenced && this._d.gestureOf(s) === gesture);
       if (!target) continue;
-      this._turn = (this._turn + i + 1) % GESTURES.length;
+      this._turn = (this._turn + i + 1) % TAUGHT.length;
       this._show(gesture, target, time);
       return;
     }
@@ -89,38 +93,33 @@ export class GestureHints {
     const { x, y } = target;
     const r = target.def.r * target.scaleX;
     const scene = this._d.scene;
-    let stop: () => void;
-    if (gesture === 'tap') {
-      stop = showGhostFinger(scene, x, y);
-    } else {
-      const hand = scene.add
-        .container(x, y - LIFT_PX, [handPicture(scene)])
-        .setScale(HAND_SCALE)
-        .setDepth(HAND_DEPTH);
-      scene.tweens.add(
-        gesture === 'sweep'
-          ? {
-              targets: hand,
-              x: { from: x - r * SWEEP.radii, to: x + r * SWEEP.radii },
-              duration: SWEEP.ms,
-              yoyo: true,
-              repeat: -1,
-              ease: 'Sine.easeInOut',
-            }
-          : {
-              targets: hand,
-              scale: HAND_SCALE * HOLD_BREATH.scale,
-              duration: HOLD_BREATH.ms,
-              yoyo: true,
-              repeat: -1,
-              ease: EASE.standardOut,
-            },
-      );
-      stop = () => {
-        scene.tweens.killTweensOf(hand);
-        hand.destroy();
-      };
-    }
+    const hand = scene.add
+      .container(x, y - LIFT_PX, [handPicture(scene)])
+      .setScale(HAND_SCALE)
+      .setDepth(HAND_DEPTH);
+    scene.tweens.add(
+      gesture === 'sweep'
+        ? {
+            targets: hand,
+            x: { from: x - r * SWEEP.radii, to: x + r * SWEEP.radii },
+            duration: SWEEP.ms,
+            yoyo: true,
+            repeat: -1,
+            ease: 'Sine.easeInOut',
+          }
+        : {
+            targets: hand,
+            scale: HAND_SCALE * HOLD_BREATH.scale,
+            duration: HOLD_BREATH.ms,
+            yoyo: true,
+            repeat: -1,
+            ease: EASE.standardOut,
+          },
+    );
+    const stop = (): void => {
+      scene.tweens.killTweensOf(hand);
+      hand.destroy();
+    };
     this._shown = { gesture, target, x, y, until: time + SHOW_MS, stop };
   }
 }

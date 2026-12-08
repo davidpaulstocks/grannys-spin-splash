@@ -41,6 +41,8 @@ import { ShowFx } from './ShowFx';
 import { ShowGestures } from './ShowGestures';
 import { ShowHud } from './ShowHud';
 import { ShowRings } from './ShowRings';
+import { StrikeFx } from './StrikeFx';
+import { TapHint } from './TapHint';
 import { ShowVisitors } from './ShowVisitors';
 import { restoredCount } from '../../systems/Journey';
 import { saveManager } from '../../systems/SaveManager';
@@ -94,6 +96,8 @@ export interface ShowKit {
   readonly fx: ShowFx;
   readonly visitors: ShowVisitors;
   readonly hints: GestureHints;
+  readonly tapHint: TapHint;
+  readonly strikes: StrikeFx;
 }
 
 /** Builds the show's parts, the first act already on the wall. */
@@ -147,6 +151,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     act: c.act,
     firstShow: c.firstShow,
   });
+  const strikes = new StrikeFx(scene);
   const gestures = new ShowGestures({
     scene,
     world,
@@ -154,6 +159,9 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     hand: () => (input.hasAimed() ? fire.hand : null),
     pay,
     nudgeWetness: c.nudgeWetness,
+    act: c.act,
+    strike: (spinner) => tapBlast.landOn(spinner),
+    fx: strikes,
   });
   const collisions = new WaterCollisions({
     scene,
@@ -180,6 +188,10 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     },
   });
   input.on('blast', () => tapBlast.blast());
+  // A new touch lands somewhere new: the aim's path is not carried over to it.
+  input.on('press', () => input.isTouchAim() && gestures.reset());
+  // A real tap (a press and release in place, or a click) counts toward teaching tapping.
+  input.on('tap', () => gestures.registerTap(fire.hand));
   const fire = new FireControl({
     scene,
     input,
@@ -213,6 +225,14 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     gestures,
     tapBlast,
     visitors,
+    strikes,
+    tapHint: new TapHint({
+      scene,
+      teaching: gestures.teaching,
+      fx: strikes,
+      nearestTap: (hand, margin) => gestures.nearestTap(hand, margin),
+      spinners: () => wall.spinners,
+    }),
     rings: new ShowRings({
       scene,
       spinners: () => wall.spinners,

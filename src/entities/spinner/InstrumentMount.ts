@@ -26,6 +26,8 @@ export class InstrumentMount extends Phaser.GameObjects.Container {
   private _dry = 0;
   /** A one-off swell of the picture (a musician joining the band): the Show tweens this from 1.45 back to 1. */
   popScale = 1;
+  /** A quick squash (the Show's strike): the picture is this much wider and this much shorter. 0 is none. */
+  squash = 0;
 
   /** True if the art for `icon` has been loaded, so a mount can be drawn for it. */
   static canMount(scene: Phaser.Scene, icon: InstrumentIconId | undefined): boolean {
@@ -82,7 +84,8 @@ export class InstrumentMount extends Phaser.GameObjects.Container {
       }
     }
     const bounce = mountBounce(pulse, this._radius);
-    this._image.setScale(this._baseScale * bounce.scale * this.popScale);
+    const scale = this._baseScale * bounce.scale * this.popScale;
+    this._image.setScale(scale * (1 + this.squash), scale * (1 - this.squash));
     this._image.y = -bounce.lift;
   }
 

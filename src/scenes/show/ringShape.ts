@@ -51,5 +51,18 @@ export function fillPieces(arcs: readonly Arc[], share: number): Arc[] {
   return pieces;
 }
 
+/** The beat flash of a struck instrument's tap mark lasts while the beat is within this share of a beat. */
+export const MARK_FLASH_SPAN = 0.2;
+/** The mark's alpha at rest and the scale it swells by at the beat. */
+export const MARK_REST_ALPHA = 0.3;
+export const MARK_SWELL = 0.25;
+
+/** How strongly the tap mark flashes at beat phase `phase` (0 to 1): 1 on the beat, falling to 0 at MARK_FLASH_SPAN either side. */
+export function markFlash(phase: number): number {
+  const p = phase - Math.floor(phase);
+  const off = Math.min(p, 1 - p);
+  return Math.max(0, 1 - off / MARK_FLASH_SPAN);
+}
+
 /** The four quarter points of a tapped musician's ring, as angles. */
 export const NOTCH_ANGLES: readonly number[] = [0, Math.PI / 2, Math.PI, (Math.PI * 3) / 2];

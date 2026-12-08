@@ -57,6 +57,8 @@ export interface SaveData {
   showStars: Record<string, number>;
   /** The gestures (hold, tap, sweep) the player has performed in a show, so the hint hand stops teaching them. Absent from older saves; the default-merge fills in `[]`. */
   gesturesDone: string[];
+  /** How many real taps (a press and release in place) the player has made on a struck instrument, counted up to the teaching's cap (scenes/show/tapTeaching.ts). Absent from older saves; the default-merge fills in 0. */
+  tapsMade: number;
   /** The one mission on the go: its position in `MISSIONS` and progress toward it (systems/Missions.ts). */
   mission: { readonly index: number; readonly progress: number };
   /** Blasters already tried for a rewarded video: each may be tried once (ui/gunTrial.ts). Absent from older saves; read as none. */

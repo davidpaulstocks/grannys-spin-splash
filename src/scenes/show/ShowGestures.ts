@@ -20,9 +20,12 @@ import { drawStarIcon } from '../../ui/icons';
 import { BAKED_SCALE, bakeGraphics } from '../../utils/bake';
 import { COLOUR } from '../../utils/colour';
 import { EASE } from '../../utils/tween';
+import { ArrivalTracker } from './ArrivalTracker';
 import { ComboBadge } from './ComboBadge';
 import {
   PERFECT_WETNESS,
+  TAP_NEAR_MARGIN,
+  TAUGHT_TAPS,
   blastFill,
   comboExpired,
   gesturesFor,
@@ -32,7 +35,9 @@ import {
   type Gesture,
 } from './gestures';
 import type { ShowPay } from './ShowPay';
+import type { StrikeFx } from './StrikeFx';
 import { SweepTracker } from './SweepTracker';
+import { TapTeaching } from './tapTeaching';
 import { showLayout } from './showLayout';
 import { fullBand } from './showRules';
 
@@ -57,6 +62,12 @@ export interface ShowGesturesDeps {
   readonly pay: ShowPay;
   /** Raises the wetness by this much. */
   readonly nudgeWetness: (amount: number) => void;
+  /** The act being played, 0-based. */
+  readonly act: () => number;
+  /** Strikes this instrument as a tap blast would (an arrival of the aim). */
+  readonly strike: (spinner: Spinner) => void;
+  /** The jump and burst a strike makes. */
+  readonly fx: StrikeFx;
 }
 
 export class ShowGestures {
@@ -66,6 +77,10 @@ export class ShowGestures {
   readonly instruments: readonly string[];
   private readonly _bpm: number;
   private readonly _tracker = new SweepTracker();
+  private readonly _arrivals = new ArrivalTracker();
+  /** When the tap hint is due: counts the player's real taps. */
+  readonly teaching: TapTeaching;
+  private _lastAct: number;
   private readonly _badge: ComboBadge;
   private readonly _done: Set<string>;
   private _combo = 0;
@@ -80,7 +95,10 @@ export class ShowGestures {
     this.instruments = score.lineup.map(
       (id) => score.seats.find((p) => p.id === id)?.instrument ?? '',
     );
-    this._done = new Set(saveManager.load().gesturesDone);
+    const save = saveManager.load();
+    this._done = new Set(save.gesturesDone);
+    this.teaching = new TapTeaching(save.tapsMade);
+    this._lastAct = _d.act();
     this._badge = new ComboBadge(_d.scene, showLayout().bar);
     bakeGraphics(_d.scene, STAR.key, STAR.radius + STAR_OUTLINE, (g) => {
       drawStarIcon(g, STAR.radius + STAR_OUTLINE, COLOUR.ink);
@@ -136,6 +154,7 @@ export class ShowGestures {
   /** A blast has landed on `spinner` (just after `blastScale`): a PERFECT counts, pays and sparks. */
   onBlast(spinner: Spinner, time: number): void {
     const gesture = this.gestureOf(spinner);
+    this._d.fx.strike(spinner, this._lastBlastPerfect);
     if (!this._lastBlastPerfect || gesture === 'sweep') return;
     this._combo += 1;
     this._lastPerfectAt = time;
@@ -143,7 +162,6 @@ export class ShowGestures {
     this._d.pay.payBurst([spinner], perfectCoins(this._combo, this._d.pay.fullTick()));
     this._d.nudgeWetness(PERFECT_WETNESS);
     this._star(spinner.x, spinner.y - spinner.def.r * spinner.scaleX);
-    if (gesture === 'tap') this.markDone('tap');
   }
 
   /** One frame of play: ends a stale combo, finds the aim crossing swept instruments, and notes a hold done. */
@@ -153,9 +171,21 @@ export class ShowGestures {
       this._combo = 0;
       this._badge.set(0);
     }
+    const act = this._d.act();
+    if (act !== this._lastAct) {
+      this._lastAct = act;
+      this.teaching.actChanged();
+    }
+    const hand = this._d.hand();
+    const strikers = band.filter((s) => this.gestureOf(s) === 'tap' && !s.silenced);
+    const discs = strikers.map((s) => ({ id: s.id, x: s.x, y: s.y, r: s.def.r * s.scaleX }));
+    for (const id of this._arrivals.update(hand, discs, time)) {
+      const arrived = strikers.find((s) => s.id === id);
+      if (arrived) this._d.strike(arrived);
+    }
     const sweepers = band.filter((s) => this.gestureOf(s) === 'sweep' && !s.silenced);
     const bodies = sweepers.map((s) => ({ id: s.id, x: s.x, y: s.y, r: s.def.r * s.scaleX }));
-    for (const crossing of this._tracker.update(this._d.hand(), bodies, deltaMs)) {
+    for (const crossing of this._tracker.update(hand, bodies, deltaMs)) {
       const spinner = sweepers.find((s) => s.id === crossing.id);
       if (spinner) this._sweep(spinner, crossing.gain);
     }
@@ -167,6 +197,38 @@ export class ShowGestures {
           s.playingState !== SpinnerState.SLOW,
       );
       if (held) this.markDone('hold');
+    }
+  }
+
+  /** A new touch began: the aim jumped to it, so the paths of the aim are forgotten. */
+  reset(): void {
+    this._tracker.reset();
+    this._arrivals.reset();
+  }
+
+  /** The struck instrument whose disc, grown by `margin` px, holds `point` (the nearest one), or null. */
+  nearestTap(point: { readonly x: number; readonly y: number }, margin: number): Spinner | null {
+    let best: Spinner | null = null;
+    let bestGap = Infinity;
+    for (const s of this._d.spinners()) {
+      if (s.silenced || this.gestureOf(s) !== 'tap') continue;
+      const r = s.def.r * s.scaleX;
+      const gap = Math.hypot(point.x - s.x, point.y - s.y) - r;
+      if (gap <= margin && gap < bestGap) {
+        best = s;
+        bestGap = gap;
+      }
+    }
+    return best;
+  }
+
+  /** A real tap (press and release in place, or a click) at `point`: counts toward the teaching when it lands on or near a struck instrument. */
+  registerTap(point: { readonly x: number; readonly y: number }): void {
+    if (!this.nearestTap(point, TAP_NEAR_MARGIN)) return;
+    const before = this.teaching.total;
+    this.teaching.tap();
+    if (before < TAUGHT_TAPS) {
+      saveManager.save({ ...saveManager.load(), tapsMade: this.teaching.total });
     }
   }
 

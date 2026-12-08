@@ -5,6 +5,7 @@
  */
 
 import { MAX_SPINNER_SPEED } from '../../entities/spinner/spinner.data';
+import { TAP_HINT_MARGIN } from './gestures';
 import type { ShowFlow } from './ShowFlow';
 import type { ShowKit } from './showKit';
 import { floorFor, meanCharge, stepProgress, stepWetness } from './showRules';
@@ -46,11 +47,15 @@ export function runShow(
 export function runExtras(kit: ShowKit, state: ShowState, time: number, delta: number): void {
   const playing = isPlaying(state);
   if (playing) kit.gestures.update(time, delta);
+  else kit.gestures.reset();
   const hand = kit.input.hasAimed() ? kit.fire.hand : null;
   kit.rings.update(time, kit.gestures.beatPhase(time), hand);
   kit.fx.update(time, playing);
   const acting = playing && state.phase === 'play';
-  if (acting) kit.hints.update(time);
+  if (acting) kit.tapHint.update(delta, hand, TAP_HINT_MARGIN);
+  else kit.tapHint.dismiss();
+  // One hand at a time: the tap hand comes first.
+  if (acting && !kit.tapHint.showing) kit.hints.update(time);
   else kit.hints.dismiss(time);
   kit.visitors.update(time, delta, acting);
 }

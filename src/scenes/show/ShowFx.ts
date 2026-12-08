@@ -3,7 +3,7 @@
  * picture and disc fade toward the sketch's grey as its charge falls, a puff of steam rises when
  * it drops out of full speed, and when it reaches full speed for the first time since it fell
  * silent it joins the band with a burst: the picture pops to 1.45 times its size and settles, a
- * gold ring bursts outward to about three radii, its patch of colour surges, and five notes fly
+ * thin gold ring bursts out to 1.8 radii at most (never past halfway to a neighbour), its patch of colour surges, and five notes fly
  * up. Joins that come together are staggered (`fxRules.joinTime`) so each reads as its own burst.
  */
 
@@ -16,18 +16,19 @@ import { BAKED_SCALE, bakeGraphics } from '../../utils/bake';
 import { COLOUR } from '../../utils/colour';
 import { EASE } from '../../utils/tween';
 import type { ColourBloom } from './ColourBloom';
-import { drynessFor, JoinWatch, joinTime } from './fxRules';
+import { burstReach, drynessFor, JoinWatch, joinTime } from './fxRules';
 import { SpinnerState } from '../../entities/spinner/spinner.types';
 import { MAX_SPINNER_SPEED } from '../../entities/spinner/spinner.data';
 
 const KEY = { ring: 'show-fx-ring', steam: 'show-fx-steam' } as const;
 /** The ring texture's radius, px; the burst grows it to this many instrument radii. */
 const RING_RADIUS = 40;
-const RING_OUTLINE = 4;
-const RING_STROKE = 7;
-const RING_REACH_RADII = 3;
-const RING_MS = 520;
+const RING_OUTLINE = 3;
+const RING_STROKE = 4;
+const RING_MS = 320;
 const RING_POOL = 12;
+/** The ring starts just outside the instrument. */
+const RING_START_RADII = 1.05;
 /** The pop: how big the picture swells and how long it takes to settle. */
 const POP = { from: 1.45, ms: 350 } as const;
 const NOTES = { count: 5, rise: 130, spread: 70, ms: 900, pool: 20, scale: 0.55 } as const;
@@ -154,11 +155,16 @@ export class ShowFx {
       }
     }
     const radius = spinner.def.r * spinner.scaleX;
+    const neighbours = this._d
+      .spinners()
+      .filter((s) => s !== spinner && s.active)
+      .map((s) => ({ dx: s.x - spinner.x, dy: s.y - spinner.y, r: s.def.r * s.scaleX }));
+    const reach = burstReach(radius, neighbours);
     const ring = this._rings.take().setPosition(spinner.x, spinner.y).setAlpha(1);
-    ring.setScale(BAKED_SCALE);
+    ring.setScale(BAKED_SCALE * ((radius * RING_START_RADII) / RING_RADIUS));
     scene.tweens.add({
       targets: ring,
-      scale: BAKED_SCALE * ((radius * RING_REACH_RADII) / RING_RADIUS),
+      scale: BAKED_SCALE * (reach / RING_RADIUS),
       alpha: 0,
       duration: RING_MS,
       ease: EASE.standardOut,

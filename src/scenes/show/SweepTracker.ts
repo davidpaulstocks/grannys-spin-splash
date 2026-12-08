@@ -33,8 +33,8 @@ const MS_PER_SECOND = 1000;
 /** A crossing is never timed as faster than this (a pointer that jumped across in one frame). */
 const MIN_MS = 4;
 
-/** Where the segment p0 to p1 is inside a disc: the parameters (0 to 1) it enters and leaves at, or null. */
-function chord(
+/** Where the segment p0 to p1 is inside a disc (shared with the arrival detection): the parameters (0 to 1) it enters and leaves at, or null. */
+export function chordOf(
   p0: { x: number; y: number },
   p1: { x: number; y: number },
   body: SweepBody,
@@ -84,7 +84,7 @@ export class SweepTracker {
     const live = new Set(bodies.map((b) => b.id));
     for (const id of [...this._inside.keys()]) if (!live.has(id)) this._inside.delete(id);
     for (const body of bodies) {
-      const span = chord(from, point, body);
+      const span = chordOf(from, point, body);
       let entry = this._inside.get(body.id);
       if (!span) {
         this._inside.delete(body.id);

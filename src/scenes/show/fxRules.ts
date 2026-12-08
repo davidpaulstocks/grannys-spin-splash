@@ -15,6 +15,32 @@ export function drynessFor(charge: number): number {
   return Math.round(raw * DRY_STEPS) / DRY_STEPS;
 }
 
+/** A join burst's ring reaches at most this many instrument radii out. */
+export const BURST_REACH_RADII = 1.8;
+/** Never less than this many radii, so the ring is always seen beyond the disc. */
+export const BURST_MIN_RADII = 1.15;
+
+/** A neighbouring instrument: its offset from this one and its radius. */
+export interface Neighbour {
+  readonly dx: number;
+  readonly dy: number;
+  readonly r: number;
+}
+
+/**
+ * How far out a join burst's ring may reach for an instrument of radius `r`: BURST_REACH_RADII
+ * radii, but never past halfway across the gap to the nearest neighbour, so the ring is not drawn
+ * over a neighbour's picture.
+ */
+export function burstReach(r: number, neighbours: readonly Neighbour[]): number {
+  let reach = r * BURST_REACH_RADII;
+  for (const n of neighbours) {
+    const gap = Math.hypot(n.dx, n.dy) - r - n.r;
+    reach = Math.min(reach, r + gap / 2);
+  }
+  return Math.max(r * BURST_MIN_RADII, reach);
+}
+
 /** Joins closer together than this are staggered, ms: three in a quarter second read as three bursts. */
 export const JOIN_GAP_MS = 90;
 
