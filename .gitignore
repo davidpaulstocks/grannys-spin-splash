@@ -55,3 +55,6 @@ tmp/
 .claude/settings.local.json
 _mockups/
 _poki/
+
+# Helper agents' git worktrees
+.claude/worktrees/

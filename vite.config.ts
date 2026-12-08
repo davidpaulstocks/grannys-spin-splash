@@ -22,6 +22,8 @@ export default defineConfig({
   test: {
     // jsdom gives Systems/ tests (e.g. SaveManager) a real `localStorage` global.
     environment: 'jsdom',
+    // Helper agents build in git worktrees under .claude/worktrees/; their copies of the tests are not this checkout's.
+    exclude: ['**/node_modules/**', '**/dist/**', '.claude/**'],
   },
   build: {
     target: 'es2022',
