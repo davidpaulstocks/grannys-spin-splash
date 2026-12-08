@@ -91,6 +91,7 @@ export const CRICKET_SCORE: Score = {
   mode: 'major',
   chords: ['G', 'Em7', 'C', 'D7', 'G', 'Em7', 'Am7 D7', 'G'],
   swing: 0,
+  trim: 1.4,
   fx: { fullness: SUNNY_FILTER },
 
   bed: [
@@ -99,12 +100,12 @@ export const CRICKET_SCORE: Score = {
   ],
 
   seats: [
-    struck('bass', 'Steel Bass', 'ebass_stac', 31, 0.7, BASS, {
+    struck('bass', 'Steel Bass', 'ebass_stac', 31, 0.98, BASS, {
       icon: 'bass_guitar',
       light: ['z . . . . . . .'],
       sprayFloor: 43,
     }),
-    struck('congas', 'Congas', 'conga', 0, 0.6, [CONGAS], {
+    struck('congas', 'Congas', 'conga', 0, 0.96, [CONGAS], {
       icon: 'congas',
       light: ['x . . . x . . .'],
     }),
@@ -114,33 +115,33 @@ export const CRICKET_SCORE: Score = {
       ornament: line('syn_steelpan', 79, 0.3, PAN_TUNE),
       tremolo: { rateHz: 9, depth: 0.25 },
     }),
-    struck('shaker', 'Shaker', 'shaker', 0, 0.4, ['x x? x x? x x? x x?'], {
+    struck('shaker', 'Shaker', 'shaker', 0, 0.68, ['x x? x x? x x? x x?'], {
       light: ['x . x .'],
     }),
-    struck('guitar', 'Strummed Guitar', 'jazz_guitar', 52, 0.45, [STRUM], {
+    struck('guitar', 'Strummed Guitar', 'jazz_guitar', 52, 0.52, [STRUM], {
       icon: 'acoustic_guitar',
       light: ['. . a+b+c . . . . .'],
     }),
-    struck('pan2', 'Second Steel Pan', 'syn_steelpan', 67, 0.7, PAN_SECOND, {
+    struck('pan2', 'Second Steel Pan', 'syn_steelpan', 67, 0.77, PAN_SECOND, {
       icon: 'vibraphone',
       light: ['.'],
       tremolo: { rateHz: 8, depth: 0.25 },
     }),
-    held('organ', 'Island Organ', 'syn_organ', 48, 0.35, ['a+b+c - - - - - - -'], {
+    held('organ', 'Island Organ', 'syn_organ', 48, 0.4, ['a+b+c - - - - - - -'], {
       light: ['a+c - - -'],
     }),
-    struck('cowbell', 'Cowbell', 'cowbell', 0, 0.35, ['x . . . x . . . x . . . x . . .'], {
+    struck('cowbell', 'Cowbell', 'cowbell', 0, 0.4, ['x . . . x . . . x . . . x . . .'], {
       light: ['x . . . . . . .'],
     }),
-    struck('rim', 'Rim Click', 'rimshot', 0, 0.35, ['. . . . x . . . . . . . x . . .'], {
+    struck('rim', 'Rim Click', 'rimshot', 0, 0.4, ['. . . . x . . . . . . . x . . .'], {
       icon: 'snare_drum',
       light: ['. . . . x . . .'],
     }),
-    struck('kick', 'Bass Drum', 'kick', 0, 0.5, ['x . . . . . x . . . . . . . . .'], {
+    struck('kick', 'Bass Drum', 'kick', 0, 0.57, ['x . . . . . x . . . . . . . . .'], {
       icon: 'bass_drum',
       light: ['x . . .'],
     }),
-    struck('marimba', 'Marimba', 'marimba', 55, 0.35, ['a . . . c . . .'], {
+    struck('marimba', 'Marimba', 'marimba', 55, 0.4, ['a . . . c . . .'], {
       light: ['a . . .'],
     }),
     struck(
@@ -148,7 +149,7 @@ export const CRICKET_SCORE: Score = {
       'Bat on Ball',
       'claves',
       0,
-      0.5,
+      0.57,
       [
         '.',
         '.',
@@ -165,24 +166,24 @@ export const CRICKET_SCORE: Score = {
         with: [line('syn_crowd', 0, 0.12, ['.', '.', '.', '.', '.', '.', '.', 'x - - - - - - -'])],
       },
     ),
-    struck('trumpet', 'Trumpet', 'trumpet_stac', 62, 0.5, SECOND_HALF_ONLY, {
+    struck('trumpet', 'Trumpet', 'trumpet_stac', 62, 0.57, SECOND_HALF_ONLY, {
       light: ['.'],
     }),
-    struck('vibes', 'Vibraphone', 'vibes', 67, 0.4, SECOND_HALF_ONLY, {
+    struck('vibes', 'Vibraphone', 'vibes', 67, 0.46, SECOND_HALF_ONLY, {
       light: ['.'],
     }),
-    held('flute', 'Flute', 'flute_sus', 67, 0.4, FLUTE_FILL, {
+    held('flute', 'Flute', 'flute_sus', 67, 0.46, FLUTE_FILL, {
       light: ['.'],
     }),
-    struck('bpan', 'Bass Pan', 'syn_steelpan', 43, 0.4, ['z . . . . . . . z . . . . . . .'], {
+    struck('bpan', 'Bass Pan', 'syn_steelpan', 43, 0.46, ['z . . . . . . . z . . . . . . .'], {
       icon: 'vibraphone',
       light: ['z . . .'],
       tremolo: { rateHz: 7, depth: 0.2 },
     }),
-    struck('glock', 'Glockenspiel', 'glock', 79, 0.3, ['c . . . . . . .', '.'], {
+    struck('glock', 'Glockenspiel', 'glock', 79, 0.34, ['c . . . . . . .', '.'], {
       light: ['.'],
     }),
-    struck('tambourine', 'Tambourine', 'tambourine', 0, 0.3, ['. . x . . . x . . . x . . . x .'], {
+    struck('tambourine', 'Tambourine', 'tambourine', 0, 0.34, ['. . x . . . x . . . x . . . x .'], {
       light: ['. . x .'],
     }),
   ],

@@ -25,7 +25,7 @@
  * The chords are the bossa-samba turnaround: A, F sharp minor seventh, B minor
  * seventh, E seventh, A sixth, D, B minor seventh into E seventh, and home.
  *  *
- * Line-up: surdo, caixa, agogo and the whistle first, so four players are
+ * Line-up: surdo, caixa, the whistle and the agogo first, so four players are
  * already a street band tuning up, the whistle already blowing the tune.
  */
 
@@ -104,8 +104,8 @@ export const STADIUM_SCORE: Score = {
   mode: 'major',
   chords: ['A', 'F#m7', 'Bm7', 'E7', 'A6', 'D', 'Bm7 E7', 'A'],
   swing: 0,
+  trim: 1.4,
   fx: { fullness: STADIUM_WIDE_FILTER },
-  trim: 1,
 
   bed: [
     line('syn_kick_808', 0, 0.25, ['x? . . . x . . . x? . . . x . . .']),
@@ -120,20 +120,20 @@ export const STADIUM_SCORE: Score = {
       spray: 'timpani',
       ornament: line('syn_tom', 0, 0.45, ['.', '.', '.', '. . . . . . . . . . . . x x x x']),
     }),
-    struck('caixa', 'Caixa', 'snare_kit', 0, 0.55, [CAIXA, CAIXA, CAIXA, CAIXA_FILL], {
+    struck('caixa', 'Caixa', 'snare_kit', 0, 0.8, [CAIXA, CAIXA, CAIXA, CAIXA_FILL], {
       icon: 'snare_drum',
       light: ['x . . . x . . .'],
     }),
-    struck('agogo', 'Agogo Bells', 'cowbell', 0, 0.65, ['x . . x . . x . x . . x . . x .'], {
+    struck('agogo', 'Agogo Bells', 'cowbell', 0, 0.85, ['x . . x . . x . x . . x . . x .'], {
       icon: 'cowbell',
       light: ['x . . . x . . .'],
       with: [line('syn_cowbell', 0, 0.5, ['. . x . . x . . . . x . . x . .'])],
     }),
-    held('whistle', 'Referee Whistle', 'syn_whistle', 69, 0.55, APITO, {
+    held('whistle', 'Referee Whistle', 'syn_whistle', 69, 0.8, APITO, {
       icon: 'tin_whistle',
       light: CROWD_LIGHT,
     }),
-    struck('bass', 'Bass Guitar', 'ebass_stac', 33, 0.7, [BASS], {
+    struck('bass', 'Bass Guitar', 'ebass_stac', 33, 0.8, [BASS], {
       icon: 'bass_guitar',
       light: ['z . . . . . . .'],
       sprayFloor: 45,
@@ -148,33 +148,33 @@ export const STADIUM_SCORE: Score = {
       'Seven-String Guitar',
       'jazz_guitar',
       45,
-      0.4,
+      0.46,
       [VIOLAO, VIOLAO, VIOLAO, VIOLAO_TURN],
       {
         icon: 'acoustic_guitar',
         light: ['z . . . a+b+c . . .'],
       },
     ),
-    struck('tamborim', 'Tamborim', 'claves', 0, 0.35, ['x . . x . . x . x . . x . . x .'], {
+    struck('tamborim', 'Tamborim', 'claves', 0, 0.4, ['x . . x . . x . x . . x . . x .'], {
       icon: 'anvil',
       light: ['x . . x . . x .'],
     }),
-    struck('brass', 'Brass Stabs', 'syn_brass', 57, 0.5, STABS, {
+    struck('brass', 'Brass Stabs', 'syn_brass', 57, 0.57, STABS, {
       icon: 'trumpet',
       light: ['.', '.', '.', 'a+c . . .', '.', '.', '.', 'a+c . . .'],
     }),
-    struck('pandeiro', 'Pandeiro', 'tambourine', 0, 0.3, ['x . . . x . . . x . . . x . . .'], {
+    struck('pandeiro', 'Pandeiro', 'tambourine', 0, 0.34, ['x . . . x . . . x . . . x . . .'], {
       light: ['x . . . x . . .'],
     }),
-    struck('cavaco', 'Cavaquinho', 'syn_banjo', 57, 0.4, [CAVACO], {
+    struck('cavaco', 'Cavaquinho', 'syn_banjo', 57, 0.46, [CAVACO], {
       icon: 'banjo',
       light: ['a+c . . . a+c . . .'],
     }),
-    held('cuica', 'Cuica', 'syn_theremin', 69, 0.35, CUICA, {
+    held('cuica', 'Cuica', 'syn_theremin', 69, 0.4, CUICA, {
       icon: 'theremin',
       light: ['.'],
     }),
-    held('crowd2', 'The Terraces', 'syn_vox_ooh', 57, 0.5, CROWD_ABOVE, {
+    held('crowd2', 'The Terraces', 'syn_vox_ooh', 57, 0.57, CROWD_ABOVE, {
       icon: 'robot_singer',
       light: [
         '.',
@@ -192,7 +192,7 @@ export const STADIUM_SCORE: Score = {
       'Roaring Stand',
       'syn_crowd',
       0,
-      0.5,
+      0.57,
       ['.', '.', '.', 'x - - - - - - -', '.', '.', '.', 'x - - - - - - -'],
       {
         icon: 'speaking_trumpet',
@@ -204,7 +204,7 @@ export const STADIUM_SCORE: Score = {
       'Trombone',
       'trombone_stac',
       45,
-      0.6,
+      0.69,
       [
         'r . . . . . . . f . . . . . r .',
         'r . . . . . . . f . . . . . r .',
@@ -220,7 +220,7 @@ export const STADIUM_SCORE: Score = {
       'Repique',
       'tom_hi',
       0,
-      0.55,
+      0.63,
       ['.', '.', '.', '. . . . . . . . x x x . x x . x'],
       {
         icon: 'tom_toms',
@@ -228,10 +228,10 @@ export const STADIUM_SCORE: Score = {
         with: [line('tom_lo', 0, 0.45, ['x . . . . . . .', '.', 'x . . . . . . .', '.'])],
       },
     ),
-    held('flute', 'Piccolo', 'flute_stac', 69, 0.4, PICCOLO, {
+    held('flute', 'Piccolo', 'flute_stac', 69, 0.46, PICCOLO, {
       light: ['.'],
     }),
-    struck('ganza', 'Reco-reco', 'shaker', 0, 0.4, ['x x? x x? x x? x x? x x? x x? x x? x x?'], {
+    struck('ganza', 'Reco-reco', 'shaker', 0, 0.46, ['x x? x x? x x? x x? x x? x x? x x? x x?'], {
       light: ['x . x .'],
     }),
   ],
@@ -239,8 +239,8 @@ export const STADIUM_SCORE: Score = {
   lineup: [
     'surdo',
     'caixa',
-    'agogo',
     'whistle',
+    'agogo',
     'bass',
     'crowd',
     'violao',

@@ -94,6 +94,7 @@ export const CAR_SCORE: Score = {
   mode: 'major',
   chords: ['A', 'E', 'F#m', 'D', 'A', 'E', 'D E', 'A'],
   swing: 0,
+  trim: 1.4,
   fx: { delay: ECHO, chorus: CHORUS, fullness: RADIO },
 
   bed: [
@@ -102,12 +103,20 @@ export const CAR_SCORE: Score = {
   ],
 
   seats: [
-    struck('bass', 'FM Bass', 'syn_bass_fm', 33, 0.7, ["z z z' z z z' z z", "z z z' z z z' z z'"], {
-      icon: 'keytar',
-      light: ['z . . .'],
-      sprayFloor: 45,
-    }),
-    struck('drums', 'Gated Snare', 'syn_snare', 0, 0.8, ['. . . . x! . . . . . . . x! . . .'], {
+    struck(
+      'bass',
+      'FM Bass',
+      'syn_bass_fm',
+      33,
+      0.84,
+      ["z z z' z z z' z z", "z z z' z z z' z z'"],
+      {
+        icon: 'keytar',
+        light: ['z . . .'],
+        sprayFloor: 45,
+      },
+    ),
+    struck('drums', 'Gated Snare', 'syn_snare', 0, 0.96, ['. . . . x! . . . . . . . x! . . .'], {
       icon: 'drum_machine',
       light: ['. . x .'],
       with: [line('syn_kick_909', 0, 0.6, ['x . . . . . . . x . . . . . x .'])],
@@ -122,50 +131,50 @@ export const CAR_SCORE: Score = {
       'Brass Stabs',
       'syn_brass',
       57,
-      0.5,
+      0.6,
       ['a!+b+c . . . . . a!+b+c . . . . . . . . .'],
       {
         icon: 'trumpet',
         light: ['a+b+c . . .'],
       },
     ),
-    struck('tick', 'Indicator', 'syn_tick', 0, 0.35, [INDICATOR], {
+    struck('tick', 'Indicator', 'syn_tick', 0, 0.42, [INDICATOR], {
       icon: 'clappers',
       light: ['x . . .'],
     }),
-    held('pad', 'String Pad', 'syn_strings', 57, 0.35, ['a+b+c - - - - - - -'], {
+    held('pad', 'String Pad', 'syn_strings', 57, 0.42, ['a+b+c - - - - - - -'], {
       icon: 'synthesiser',
       light: ['a+c - - -'],
     }),
-    struck('keys', 'FM Piano', 'syn_keys_fm', 57, 0.4, ['. a+b+c . a+b+c . a+b+c . a+b+c'], {
+    struck('keys', 'FM Piano', 'syn_keys_fm', 57, 0.48, ['. a+b+c . a+b+c . a+b+c . a+b+c'], {
       icon: 'electric_piano',
       light: ['. a+c . .'],
     }),
-    held('lead2', 'Saw Lead', 'syn_lead_saw', 45, 0.5, LEAD_TUNE, {
+    held('lead2', 'Saw Lead', 'syn_lead_saw', 45, 0.6, LEAD_TUNE, {
       icon: 'synthesiser',
       light: ['.'],
     }),
-    struck('bells', 'FM Bells', 'syn_bell_fm', 69, 0.4, BELLS_THIRD, {
+    struck('bells', 'FM Bells', 'syn_bell_fm', 69, 0.48, BELLS_THIRD, {
       icon: 'glockenspiel',
       light: ['.'],
     }),
-    struck('clap', 'Handclap', 'syn_clap', 0, 0.5, ['. . . . x . . . . . . . x . . .'], {
+    struck('clap', 'Handclap', 'syn_clap', 0, 0.6, ['. . . . x . . . . . . . x . . .'], {
       icon: 'clappers',
       light: ['. . . . x . . .'],
     }),
-    struck('hat', 'Hi-hat', 'syn_hat', 0, 0.3, ['x? . x? . x? . x? . x? . x? . x? . x? .'], {
+    struck('hat', 'Hi-hat', 'syn_hat', 0, 0.36, ['x? . x? . x? . x? . x? . x? . x? . x? .'], {
       icon: 'drum_machine',
       light: ['x . . .'],
     }),
-    struck('tom', 'Electric Toms', 'syn_tom', 45, 0.5, TOM_FILL, {
+    struck('tom', 'Electric Toms', 'syn_tom', 45, 0.6, TOM_FILL, {
       icon: 'tom_toms',
       light: ['.'],
     }),
-    struck('wipers', 'Wipers', 'syn_whip', 0, 0.3, WIPERS, {
+    struck('wipers', 'Wipers', 'syn_whip', 0, 0.36, WIPERS, {
       icon: 'turntable',
       light: ['.'],
     }),
-    struck('sub', 'Sub Bass', 'syn_bass_sub', 33, 0.45, ['z - - - - - - -'], {
+    struck('sub', 'Sub Bass', 'syn_bass_sub', 33, 0.54, ['z - - - - - - -'], {
       icon: 'keytar',
       light: ['z - - -'],
     }),
@@ -174,7 +183,7 @@ export const CAR_SCORE: Score = {
       'Radio Choir',
       'syn_vox_aah',
       57,
-      0.3,
+      0.36,
       [
         '.',
         '.',
@@ -190,14 +199,14 @@ export const CAR_SCORE: Score = {
         light: ['.'],
       },
     ),
-    struck('glock', 'Glockenspiel', 'glock', 81, 0.3, ['c . . . . . . .', '.'], {
+    struck('glock', 'Glockenspiel', 'glock', 81, 0.36, ['c . . . . . . .', '.'], {
       light: ['.'],
     }),
-    struck('riser', 'Sweep', 'syn_riser', 0, 0.3, RISER, {
+    struck('riser', 'Sweep', 'syn_riser', 0, 0.36, RISER, {
       icon: 'turntable',
       light: ['.'],
     }),
-    held('horn', 'Car Horn', 'syn_organ', 57, 0.6, HORN, {
+    held('horn', 'Car Horn', 'syn_organ', 57, 0.72, HORN, {
       icon: 'speaking_trumpet',
       light: ['.'],
     }),

@@ -84,6 +84,7 @@ export const TRAIN_SCORE: Score = {
   mode: 'major',
   chords: ['G', 'C', 'G', 'Em', 'G', 'C', 'D7', 'G'],
   swing: 0,
+  trim: 1.25,
   fx: { fullness: HILLSIDE },
 
   bed: [
