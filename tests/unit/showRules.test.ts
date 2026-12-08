@@ -9,6 +9,7 @@ import {
   EASED_DRAIN_SCALE,
   FIRST_SHOW_FLOOR,
   GAIN,
+  COOL_START_S,
   HEAT_RAMP_S,
   WETNESS_MAX,
   actBonus,
@@ -71,40 +72,48 @@ describe('act sizes', () => {
 
 describe('wetness', () => {
   it('rises above half charge and falls below it, as the plan gives', () => {
-    expect(wetnessRate(1, 0)).toBeCloseTo(GAIN * 0.5);
-    expect(wetnessRate(0.5, 0)).toBe(0);
-    expect(wetnessRate(0, 0)).toBeCloseTo(-DRAIN * 0.5);
+    expect(wetnessRate(1, COOL_START_S)).toBeCloseTo(GAIN * 0.5);
+    expect(wetnessRate(0.5, COOL_START_S)).toBe(0);
+    expect(wetnessRate(0, COOL_START_S)).toBeCloseTo(-DRAIN * 0.5);
   });
 
   it('the sun is hotter the longer an act takes', () => {
-    expect(heat(0)).toBe(1);
-    expect(heat(HEAT_RAMP_S)).toBe(2);
-    expect(wetnessRate(0, HEAT_RAMP_S)).toBeCloseTo(-DRAIN * 0.5 * 2);
+    expect(heat(0)).toBe(0);
+    expect(heat(COOL_START_S / 2)).toBeCloseTo(0.5);
+    expect(heat(COOL_START_S)).toBe(1);
+    expect(heat(COOL_START_S + HEAT_RAMP_S)).toBe(2);
+    expect(wetnessRate(0, COOL_START_S + HEAT_RAMP_S)).toBeCloseTo(-DRAIN * 0.5 * 2);
   });
 
   it('a gentler drain scales only the loss', () => {
-    expect(wetnessRate(0, 0, EASED_DRAIN_SCALE)).toBeCloseTo(-DRAIN * 0.5 * EASED_DRAIN_SCALE);
-    expect(wetnessRate(1, 0, EASED_DRAIN_SCALE)).toBeCloseTo(GAIN * 0.5);
+    expect(wetnessRate(0, COOL_START_S, EASED_DRAIN_SCALE)).toBeCloseTo(
+      -DRAIN * 0.5 * EASED_DRAIN_SCALE,
+    );
+    expect(wetnessRate(1, COOL_START_S, EASED_DRAIN_SCALE)).toBeCloseTo(GAIN * 0.5);
   });
 
   it('steps with time, capped at the top and held at the floor', () => {
-    expect(stepWetness({ wetness: 0.5, mean: 1, actSeconds: 0, dtSeconds: 1 })).toBeCloseTo(
-      0.5 + GAIN * 0.5,
+    expect(
+      stepWetness({ wetness: 0.5, mean: 1, actSeconds: COOL_START_S, dtSeconds: 1 }),
+    ).toBeCloseTo(0.5 + GAIN * 0.5);
+    expect(stepWetness({ wetness: 0.99, mean: 1, actSeconds: COOL_START_S, dtSeconds: 10 })).toBe(
+      WETNESS_MAX,
     );
-    expect(stepWetness({ wetness: 0.99, mean: 1, actSeconds: 0, dtSeconds: 10 })).toBe(WETNESS_MAX);
-    expect(stepWetness({ wetness: 0.05, mean: 0, actSeconds: 0, dtSeconds: 10 })).toBe(0);
+    expect(stepWetness({ wetness: 0.05, mean: 0, actSeconds: COOL_START_S, dtSeconds: 10 })).toBe(
+      0,
+    );
     expect(
       stepWetness({
         wetness: 0.05,
         mean: 0,
-        actSeconds: 0,
+        actSeconds: COOL_START_S,
         dtSeconds: 10,
         floor: FIRST_SHOW_FLOOR,
       }),
     ).toBe(FIRST_SHOW_FLOOR);
   });
 
-  it('a silent band dries out from a start of one half in a few seconds', () => {
+  it('a silent band dries out from a start of one half, but not before the player has had a chance', () => {
     let wetness = 0.5;
     let seconds = 0;
     while (wetness > 0 && seconds < 60) {
@@ -112,7 +121,8 @@ describe('wetness', () => {
       seconds += 0.1;
     }
     expect(wetness).toBe(0);
-    expect(seconds).toBeLessThan(5);
+    expect(seconds).toBeGreaterThan(6);
+    expect(seconds).toBeLessThan(12);
   });
 
   it('the mean charge is a plain average, clamped', () => {

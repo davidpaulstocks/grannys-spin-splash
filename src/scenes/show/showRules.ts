@@ -156,9 +156,17 @@ export function gigForBand(world: WorldDef, count: number, act = 0): GigDef {
   };
 }
 
-/** How hot the sun is `actSeconds` into an act: 1 at the start, 2 after HEAT_RAMP_S seconds. */
+/**
+ * Each act opens cool: the sun takes this long to reach its ordinary heat, so a band that starts
+ * silent is not dried out before the player has had a chance to play it (measured 2026-12-08:
+ * without it an untouched show ended 2.6 s after GO).
+ */
+export const COOL_START_S = 14;
+
+/** How hot the sun is `actSeconds` into an act: nothing at the start, 1 after COOL_START_S, 2 after a further HEAT_RAMP_S. */
 export function heat(actSeconds: number): number {
-  return 1 + Math.max(0, actSeconds) / HEAT_RAMP_S;
+  const t = Math.max(0, actSeconds);
+  return t < COOL_START_S ? t / COOL_START_S : 1 + (t - COOL_START_S) / HEAT_RAMP_S;
 }
 
 /**
