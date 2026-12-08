@@ -25,16 +25,16 @@ const DECK_WETNESS = 0.3;
 const CLEARING_WETNESS = 0.45;
 const GREAT_HALL_WETNESS = 1.35;
 const LAGOON_WETNESS = 0.4;
-const SALOON_WETNESS = 0.3;
+const SALOON_WETNESS = 1.6;
 const MANSION_WETNESS = 1.5;
 const TOY_SHOP_WETNESS = 0.55;
 const REEF_WETNESS = 1.1;
 const VALLEY_WETNESS = 0.9;
 const STATION_WETNESS = 0.8;
 const STADIUM_WETNESS = 1.0;
-const GLACIER_WETNESS = 0.9;
+const GLACIER_WETNESS = 1.4;
 const DUNES_WETNESS = 0.2;
-const OPEN_WATER_WETNESS = 0.25;
+const OPEN_WATER_WETNESS = 2.2;
 const LOUNGE_WETNESS = 0.4;
 const PAVILION_WETNESS = 0.6;
 const ALLEY_WETNESS = 0.8;
@@ -76,7 +76,7 @@ export const CLEARING_ROOM: Room = roomLike(CLEARING_WETNESS, CLEARING_TONE_MIN_
 export const GREAT_HALL_ROOM: Room = roomLike(GREAT_HALL_WETNESS);
 /** Beach: a lagoon under open sky, a little reverb off the water, bright from the start. */
 export const LAGOON_ROOM: Room = roomLike(LAGOON_WETNESS, LAGOON_TONE_MIN_HZ);
-/** Wild West: a wooden barroom, dry and close, bright from the start. */
+/** Wild West: a huge, empty canyon under a noon sky, a long reverb and bright from the start. */
 export const SALOON_ROOM: Room = roomLike(SALOON_WETNESS, SALOON_TONE_MIN_HZ);
 /** Haunted House: a big empty mansion, with a long echo. */
 export const MANSION_ROOM: Room = roomLike(MANSION_WETNESS);
@@ -90,11 +90,11 @@ export const VALLEY_ROOM: Room = roomLike(VALLEY_WETNESS);
 export const STATION_ROOM: Room = roomLike(STATION_WETNESS, STATION_TONE_MIN_HZ);
 /** Football Stadium: a huge open bowl, which swallows the sound and gives it back. */
 export const STADIUM_ROOM: Room = roomLike(STADIUM_WETNESS);
-/** Antarctica: an ice shelf, crisp and ringing, bright from the first second. */
+/** Antarctica: an ice shelf, crisp and ringing for a long time, bright from the first second. */
 export const GLACIER_ROOM: Room = roomLike(GLACIER_WETNESS, GLACIER_TONE_MIN_HZ);
 /** Desert: open sand under a big sky, nearly dry, a little dark until the round opens it up. */
 export const DUNES_ROOM: Room = roomLike(DUNES_WETNESS, DUNES_TONE_MIN_HZ);
-/** Speedboat: open water, wind and spray, very dry and bright from the first second. */
+/** Speedboat: spray and a spring reverb on everything, the wettest room in the game, bright from the first second. */
 export const OPEN_WATER_ROOM: Room = roomLike(OPEN_WATER_WETNESS, OPEN_WATER_TONE_MIN_HZ);
 /** Office: a carpeted lounge, small and soft. */
 export const LOUNGE_ROOM: Room = roomLike(LOUNGE_WETNESS);
