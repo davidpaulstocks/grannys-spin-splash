@@ -151,9 +151,6 @@ describe('the conductor in other metres', () => {
         expect([3, 4, 6], score.id).toContain(metre.stepsPerBeat);
       }
     }
-    const ship = new Conductor(resolveScore('ship'), { play: () => undefined }).metre;
-    expect(ship.stepsPerBar).toBe(12);
-    expect(ship.stepsPerBeat).toBe(6);
     expect(resolveScore('garden').stepsPerBar).toBeUndefined();
   });
 });

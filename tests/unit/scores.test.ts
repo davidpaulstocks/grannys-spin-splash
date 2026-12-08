@@ -25,7 +25,7 @@ import {
 import { isInScale, pitchClass } from '../../src/audio/orchestra/theory';
 import { isSynthInstrument, isUnpitchedSynth } from '../../src/audio/orchestra/synth/registry';
 import { resolveScore, SCORES } from '../../src/audio/scores';
-import { GRANNY_THEME_COMPOUND } from '../../src/audio/scores/theme';
+import { SHANTY_CALL } from '../../src/audio/scores/ship';
 
 interface Played {
   readonly instrument: string;
@@ -252,19 +252,29 @@ describe('rooms and palettes', () => {
     expect(driven.length).toBeGreaterThanOrEqual(2);
   });
 
-  it('seats the Pirate Ship as a sea-shanty band: bass, harmony and tune first, eighteen in all', () => {
+  it('seats the Pirate Ship as a shanty crew: bass, stomp, the shantyman and the crew first, eighteen in all', () => {
     const ship = resolveScore('ship');
-    expect(ship.lineup.slice(0, 3)).toEqual(['bass', 'squeezebox', 'fiddle']);
+    expect(ship.lineup.slice(0, 4)).toEqual(['bass', 'stomp', 'shantyman', 'crew']);
     expect(ship.seats).toHaveLength(18);
     const seat = (id: string) => ship.seats.find((s) => s.id === id);
     expect(seat('bass')?.instrument).toBe('bass_pizz');
-    expect(seat('squeezebox')?.instrument).toBe('syn_accordion');
-    expect(seat('fiddle')?.instrument).toBe('violin_sus');
-    expect(seat('fiddle')?.bars).toEqual(GRANNY_THEME_COMPOUND);
-    expect(ship.bpm).toBeGreaterThanOrEqual(100);
+    // The shantyman is a fiddle with a voice singing the same line; the crew are voices who answer and shout.
+    expect(seat('shantyman')?.instrument).toBe('violin_sus');
+    expect(seat('shantyman')?.bars).toEqual(SHANTY_CALL);
+    expect(seat('shantyman')?.with?.map((l) => l.instrument)).toContain('syn_vox_aah');
+    expect(seat('crew')?.instrument).toBe('syn_vox_ooh');
+    expect(seat('crew')?.with?.map((l) => l.instrument)).toEqual(
+      expect.arrayContaining(['syn_shout_hey', 'syn_shout_ho']),
+    );
+    // Call and answer: wherever the shantyman rests for a bar the crew sing, and the other way round.
+    const calls = SHANTY_CALL.map((bar) => bar !== '.');
+    const answers = (seat('crew')?.bars ?? []).map((bar) => bar !== '.');
+    calls.forEach((call, bar) => expect(call || answers[bar], `bar ${bar + 1}`).toBe(true));
+    expect(calls.slice(0, 6)).toEqual([true, false, true, false, true, false]);
+    expect(answers.slice(0, 6)).toEqual([false, true, false, true, false, true]);
+    expect(ship.bpm).toBeGreaterThanOrEqual(96);
     expect(ship.bpm).toBeLessThanOrEqual(108);
-    // The lilt is written into the twelve-step grid, which never swings.
-    expect(ship.stepsPerBar).toBe(12);
+    expect(ship.stepsPerBar ?? 16).toBe(16);
     expect(ship.swing ?? 0).toBe(0);
   });
 
