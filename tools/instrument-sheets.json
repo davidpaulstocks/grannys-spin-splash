@@ -27,6 +27,18 @@
       "tambourine",
       "cowbell"
     ],
-    "sheet-6-shakers-kitchen-odd": ["maracas", "clappers", "whisk", "pots", "anvil", "mirror_ball"]
+    "sheet-6-shakers-kitchen-odd": ["maracas", "clappers", "whisk", "pots", "anvil", "mirror_ball"],
+    "sheet-7-electronic": {
+      "ids": ["synthesiser", "drum_machine", "keytar", "robot_singer", "theremin", "turntable"],
+      "dilate": 3
+    },
+    "sheet-8-shanty": [
+      "accordion",
+      "tin_whistle",
+      "banjo",
+      "ships_bell",
+      "spoons",
+      "speaking_trumpet"
+    ]
   }
 }
