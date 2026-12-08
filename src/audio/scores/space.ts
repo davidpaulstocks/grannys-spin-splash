@@ -214,7 +214,7 @@ export const SPACE_SCORE: Score = {
       pluck: 'syn_pluck',
       chime: 'syn_bell_fm',
       tap: 'syn_keys_fm',
-      knock: 'syn_cowbell',
+      knock: 'clav',
     },
   },
 };

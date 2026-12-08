@@ -213,7 +213,7 @@ export const SHIP_SCORE: Score = {
       pluck: 'harp',
       chime: 'glock',
       tap: 'xylo',
-      knock: 'claves',
+      knock: 'marimba',
     },
   },
 };
