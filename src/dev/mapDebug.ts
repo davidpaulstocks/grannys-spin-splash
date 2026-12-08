@@ -2,7 +2,7 @@
  * Dev-only handle on the map, from the browser console (`window.__mapDebug`), so it can be
  * inspected and driven without a person at the controls. Loaded only when `import.meta.env.DEV`.
  *
- *   __mapDebug.state()            // scroll range, which axis, selected, next, open and restored places, the mist line
+ *   __mapDebug.state()            // scroll range, which axis, selected, next, open and restored places, each place's state
  *   __mapDebug.walkTo(0.5, 0.5)   // Granny walks to the middle of the map
  *   __mapDebug.granny()           // her position (map shares), pose, facing, moving, selected place
  *   __mapDebug.step(2000)         // advances the game 2 s by hand, drawing every frame

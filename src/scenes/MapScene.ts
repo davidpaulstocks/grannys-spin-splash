@@ -1,27 +1,21 @@
 /**
  * The map (docs/DRY_SPELL_PLAN.md, section 4), the way through the game: the world as one painted
  * picture faded to a pencil sketch, read from Granny's garden to the Space Station, with Granny on
- * it. The player walks her (tap, hold, drag or arrow keys) anywhere up to the mist line just past
- * the next place not yet restored; the camera follows her; coins lie about to find; each place's
- * band is heard as she nears it. Walking up to an open place selects it and the play button starts
- * its show; a locked one opens a peek at its world. After a show she is seen to advance and the
- * next show starts by itself unless the player takes control. The pieces are in `map/` and the
+ * it. The player walks her (tap, hold, drag or arrow keys) anywhere on the whole map; the camera
+ * follows her; coins lie about to find; each place's band is heard as she nears it. Every place is
+ * done (colour, a tick, its stars), next (the one gold ring, the big arrow and a dotted trail; the
+ * play button starts it wherever she stands) or later (a pencil sketch with a padlock; its caged
+ * bandleader fades in as she passes). After a show she is seen to advance and the next show
+ * starts by itself unless the player takes control. The painted panels load as she nears them. The pieces are in `map/` and the
  * decisions in `MapController`; this builds them and runs the frame.
  */
 
 import Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../assets/keys';
-import { MAP_ART, MAP_ART_WIDE, MAP_PLACES } from '../entities/world/mapPlaces.data';
+import { MAP_PLACES } from '../entities/world/mapPlaces.data';
 import { mapOpened } from '../systems/funnel';
-import {
-  firstUnrestored,
-  isPlaceOpen,
-  MAX_SHOW_STARS,
-  nextPlace,
-  placeStars,
-  restoredCount,
-} from '../systems/Journey';
+import { MAX_SHOW_STARS, nextPlace, placeStars, restoredCount } from '../systems/Journey';
 import { saveManager } from '../systems/SaveManager';
 import type { MapSceneData } from '../types/sceneData';
 import { COLOUR } from '../utils/colour';
@@ -37,20 +31,21 @@ import { PARADE_MAX, paradeOrder, rescuedIds } from './map/paradeRules';
 import { fromShares, type MapDebugParts } from './map/mapDebugState';
 import { MapHud } from './map/MapHud';
 import { mapLayout } from './map/mapLayout';
-import { showLoadingBar } from './map/mapLoading';
+import { initialPanels, showLoadingBar } from './map/mapLoading';
+import { startPlaceId } from './map/mapStart';
 import { recallWalk, rememberWalk } from './map/mapMemory';
-import { buildMapModel, type MapModel } from './map/mapModel';
-import { MapPeek } from './map/MapPeek';
+import { along, buildMapModel, type MapModel } from './map/mapModel';
+import { MapPanels } from './map/MapPanels';
 import { MapSpace } from './map/MapSpace';
 import { ensureMapProps } from './map/placeArt';
-import { standSpot, walkBounds } from './map/walkRules';
+import { arrivedAt, standSpot, walkBounds } from './map/walkRules';
 
 export class MapScene extends Phaser.Scene {
   private _data: MapSceneData = {};
   private _model!: MapModel;
   private _built!: BuiltMap;
   private _hud!: MapHud;
-  private _peek!: MapPeek;
+  private _panels!: MapPanels;
   private _band!: MapBand;
   private _ctl!: MapController;
   private _bounds: { left: number; right: number; top: number; bottom: number } | null = null;
@@ -64,14 +59,22 @@ export class MapScene extends Phaser.Scene {
     this._data = data ?? {};
   }
 
-  /** Loads the slices for the way the screen is held, the first time the map opens. */
+  /** Loads the panels around where Granny starts, the first time the map opens (the rest are fetched as she walks). */
   preload(): void {
     const wide = !view.portrait;
-    const slices = (wide ? MAP_ART_WIDE : MAP_ART).slices;
-    slices.forEach((_, i) => {
-      const key = SPRITE_KEYS.mapSlice(wide, i);
-      if (!this.textures.exists(key)) this.load.image(key, SPRITE_KEYS.mapSlicePath(wide, i));
-    });
+    const save0 = saveManager.load();
+    const m0 = buildMapModel(wide, { width: view.width, height: view.height });
+    const startPoint = m0.places.find((p) => p.id === startPlaceId(save0, this._data));
+    const arrivedFromShow =
+      this._data.restoredId !== undefined || this._data.playedId !== undefined;
+    const recalled = arrivedFromShow ? null : recallWalk();
+    const shares = recalled ? (wide ? recalled.x : recalled.y) : null;
+    const startAlong =
+      shares !== null ? shares * m0.length : startPoint ? along(m0, startPoint) : 0;
+    for (const index of initialPanels(m0, startAlong, wide ? view.width : view.height)) {
+      const key = SPRITE_KEYS.mapSlice(wide, index);
+      if (!this.textures.exists(key)) this.load.image(key, SPRITE_KEYS.mapSlicePath(wide, index));
+    }
     // The rescued bandleaders who walk behind her (and the one that hops out of a place just restored).
     const save = saveManager.load();
     const rescued = rescuedIds((id) => placeStars(save, id));
@@ -104,7 +107,6 @@ export class MapScene extends Phaser.Scene {
     mapOpened();
     this._built = buildMap(this, m, save, this._data);
     const space = new MapSpace(m, this._built.container);
-    this._peek = new MapPeek(this, this._built.container, m);
     this._band = new MapBand();
     const rescued = rescuedIds((id) => placeStars(save, id)).filter((id) => id !== restoredId);
     this._hud = new MapHud(this, {
@@ -116,6 +118,7 @@ export class MapScene extends Phaser.Scene {
       onBlaster: () => this._goTo('ShopScene'),
       onPlay: () => this._ctl.selected && this._ctl.play(this._ctl.selected),
       onFinale: () => this._ctl.playFinale(),
+      onBack: () => this._ctl.goBack(),
     });
     this._ctl = new MapController({
       scene: this,
@@ -123,27 +126,15 @@ export class MapScene extends Phaser.Scene {
       space,
       built: this._built,
       hud: this._hud,
-      peek: this._peek,
       band: this._band,
       data: this._data,
       leaveTo: (key, data) => this.scene.start(key, data),
     });
     const ctl = this._ctl;
-    ctl.applyFog();
-
-    // The mist lies past the first place not restored; while an advance is to play, that is the one just restored.
-    const mistPlace = restoredId ?? firstUnrestored(save);
-    this._built.mist.setLine(space.mistAlong(mistPlace));
-    const lastPlayed = MAP_PLACES.some(
-      (p) => p.id === save.selectedWorldId && isPlaceOpen(save, p.id),
-    )
-      ? save.selectedWorldId
-      : (MAP_PLACES[0]?.id ?? '');
-    const startId = restoredId ?? playedId ?? lastPlayed;
+    const startId = startPlaceId(save, this._data);
     ctl.next = restoredId ?? nextPlace(save);
-    ctl.selected = startId;
+    ctl.selected = restoredId ?? playedId ?? ctl.next ?? startId;
     const recalled = advancing ? null : recallWalk();
-    const mistIndex = MAP_PLACES.findIndex((p) => p.id === mistPlace);
     ctl.rig = buildWalk(this, {
       model: m,
       layout,
@@ -152,8 +143,8 @@ export class MapScene extends Phaser.Scene {
       start: recalled
         ? fromShares(m, recalled.x, recalled.y)
         : standSpot(m, space.point(startId) ?? { x: 0, y: 0 }),
-      bounds: walkBounds(m, this._built.mist.line),
-      placesReached: mistIndex < 0 ? MAP_PLACES.length : mistIndex + 1,
+      bounds: walkBounds(m),
+      placesReached: MAP_PLACES.length,
       windowLength: m.wide ? view.width : view.height,
       onScroll: (offset) => space.place(offset),
       toMap: (x, y) => space.toMap(x, y),
@@ -170,6 +161,7 @@ export class MapScene extends Phaser.Scene {
       rescued,
     });
     this._bounds = { left: view.left, right: view.right, top: view.top, bottom: layout.fade.y };
+    this._panels = new MapPanels(this, m, this._built, m.wide ? view.width : view.height);
     ctl.showNext(advancing);
     // Every place restored: the Grand Finale's button (with its fanfare the first time).
     if (!advancing) ctl.showFinaleButton();
@@ -182,11 +174,13 @@ export class MapScene extends Phaser.Scene {
     const { walker, camera, input, coins, arrow, parade } = ctl.rig;
     this._built.colour?.update(time, this._inView());
     input.update(time);
-    if (walker.update(delta, time)) ctl.nudgeLocked(time);
+    walker.update(delta, time);
     camera.follow(delta, walker.walk);
+    this._panels.update(time, camera.offset);
     coins.update(walker.position);
     parade.update(walker.position, delta, time, walker.moving);
     ctl.arrive();
+    ctl.tease(time);
     const next = this._built.places.get(ctl.next ?? '');
     const point = this._model.places.find((p) => p.id === ctl.next);
     const screen = next && point && !ctl.busy ? this._ctlScreen(point) : null;
@@ -198,7 +192,17 @@ export class MapScene extends Phaser.Scene {
         bottom: view.bottom,
       });
     }
-    this._band.update(delta, walker.position, ctl.musicPlaces(), !ctl.busy && !ctl.leaving);
+    const calm = !ctl.busy && !ctl.leaving;
+    const atNext = point !== undefined && arrivedAt(walker.position, point);
+    this._built.trail.update(time, walker.position, ctl.nextIndex, this._inView(), !calm || atNext);
+    this._hud.setBack(calm && arrow.visible, this._backAngle(screen));
+    this._band.update(delta, walker.position, ctl.musicPlaces(), calm);
+  }
+
+  /** The direction from the middle of the screen to the next place, for the back button's needle. */
+  private _backAngle(screen: { x: number; y: number } | null): number {
+    if (!screen) return 0;
+    return Math.atan2(screen.y - view.centreY, screen.x - view.centreX);
   }
 
   /** The stretch of the scroll axis on screen now, in map space. */
@@ -229,7 +233,7 @@ export class MapScene extends Phaser.Scene {
       y: at.y / (m.wide ? m.thickness : m.length),
     });
     this._band.stop();
-    this._peek.destroy();
+    this._panels.destroy();
     this._ctl.rig.destroy();
     this._hud.destroy();
     destroyMap(this, m, this._built);
@@ -246,7 +250,6 @@ export class MapScene extends Phaser.Scene {
       next: this._ctl.next,
       busy: this._ctl.busy,
       singing: this._band.playing,
-      peeking: this._peek.isOpen,
     };
   }
 

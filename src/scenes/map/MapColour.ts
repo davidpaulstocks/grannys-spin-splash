@@ -4,7 +4,8 @@
  * LOW-resolution render texture, and the soft baked blots (`show/BlotPool.ts`) are erased from it
  * around every restored place, so colour shows through. It is a faded wash, so low resolution is
  * right: each slice's layer is drawn at MAP_DRY_SCALE of its size and redrawn only when something
- * changed. A blot that straddles two slices is erased from both. The slices may run left to right
+ * changed. A blot that straddles two slices is erased from both. A panel's layer is made when its
+ * picture has loaded (`addPanel`). The slices may run left to right
  * or top to bottom: the layer reads the map model and does not care.
  */
 
@@ -47,39 +48,38 @@ export class MapColour {
   private _promise: string | null = null;
   private _lastBreath = -Infinity;
 
-  /**
-   * Builds the layers for the slices whose textures (`sliceKeys`, by slice index) are loaded, adding
-   * them to `parent` in order after the slice pictures.
-   */
   constructor(
     private readonly _scene: Phaser.Scene,
-    parent: Phaser.GameObjects.Container,
+    private readonly _parent: Phaser.GameObjects.Container,
     private readonly _model: MapModel,
-    sliceKeys: readonly string[],
   ) {
     bakeBlots(_scene);
     this._pool = new BlotPool(_scene, MAX_BLOTS);
-    for (const slice of _model.slices) {
-      const source = _scene.textures.get(sliceKeys[slice.index] ?? '').getSourceImage();
-      const width = Math.max(1, Math.round(slice.width * MAP_DRY_SCALE));
-      const height = Math.max(1, Math.round(slice.height * MAP_DRY_SCALE));
-      const made = addSketchTexture(
-        _scene,
-        dryKey(slice.index),
-        source as PictureSource,
-        width,
-        height,
-        'stretch',
-        MAP_LOOK,
-      );
-      if (!made) continue;
-      const layer = _scene.add
-        .renderTexture(this._sliceX(slice), this._sliceY(slice), width, height)
-        .setOrigin(0, 0)
-        .setDisplaySize(slice.width, slice.height);
-      this._layers[slice.index] = layer;
-      parent.add(layer);
-    }
+  }
+
+  /** Adds the dry layer for a panel whose picture (`key`) has loaded; it is drawn at the next update. */
+  addPanel(slice: MapSlice, key: string): void {
+    if (this._layers[slice.index]) return;
+    const source = this._scene.textures.get(key).getSourceImage();
+    const width = Math.max(1, Math.round(slice.width * MAP_DRY_SCALE));
+    const height = Math.max(1, Math.round(slice.height * MAP_DRY_SCALE));
+    const made = addSketchTexture(
+      this._scene,
+      dryKey(slice.index),
+      source as PictureSource,
+      width,
+      height,
+      'stretch',
+      MAP_LOOK,
+    );
+    if (!made) return;
+    const layer = this._scene.add
+      .renderTexture(this._sliceX(slice), this._sliceY(slice), width, height)
+      .setOrigin(0, 0)
+      .setDisplaySize(slice.width, slice.height);
+    this._layers[slice.index] = layer;
+    this._parent.add(layer);
+    this._dirty = true;
   }
 
   /** Which places are restored, and with how many stars. */

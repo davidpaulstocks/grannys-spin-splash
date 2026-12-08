@@ -41,6 +41,8 @@ export interface MapLayout {
   readonly name: Spot & { readonly maxWidth: number };
   readonly stars: Spot;
   readonly play: Spot & { readonly minWidth: number };
+  /** The "take me back" button's middle, at the right edge just above the controls. */
+  readonly back: Spot;
   /** The soft fade under the controls. */
   readonly fade: Box;
   /** Where on the screen, as a share of the view along the scroll axis, the next place sits when the map opens. */
@@ -76,6 +78,9 @@ export const PLATE_HEIGHT_PAD = 56;
 /** Past the top of the tall map (under the pills), and past its bottom (under the cards, less a margin). */
 const UP_PAD_START = 120;
 const UP_PAD_END_TRIM = 40;
+
+/** The back button's middle sits this far above the fade's top edge. */
+const BACK_RISE = 40;
 
 const SIDE_PILL_Y = 40;
 /** Compact, so the band along the bottom starts low (the wide map's lower row of places reaches y 563). */
@@ -121,6 +126,7 @@ function upright(v: MapView): MapLayout {
     name: { x: CENTRE_X, y: nameY, maxWidth: v.right - v.left - MENU_EDGE * 2 },
     stars: { x: CENTRE_X, y: cardTop - STARS_RISE },
     play: { x: CENTRE_X, y: rowY, minWidth: PLAY_MIN_WIDTH_UPRIGHT },
+    back: { x: v.right - MENU_EDGE - FINALE_BUTTON_SIZE / 2, y: fadeTop - BACK_RISE },
     fade: { x: v.left, y: fadeTop, width: v.right - v.left, height: v.bottom - fadeTop },
     focus: Math.min(UP_FOCUS, (plateTop - PILL_BOTTOM - PILL_MARGIN - v.top) / (v.bottom - v.top)),
     pad: { start: UP_PAD_START, end: v.bottom - fadeTop - UP_PAD_END_TRIM },
@@ -151,6 +157,7 @@ function sideways(v: MapView): MapLayout {
     name: { x: plateX, y: playY - SIDE_NAME_LIFT, maxWidth: SIDE_NAME_WIDTH },
     stars: { x: plateX, y: playY + SIDE_STARS_DROP },
     play: { x: playX, y: playY, minWidth: PLAY_MIN_WIDTH_SIDEWAYS },
+    back: { x: v.right - MENU_EDGE - FINALE_BUTTON_SIZE / 2, y: fadeTop - BACK_RISE },
     fade: { x: v.left, y: fadeTop, width: v.right - v.left, height: v.bottom - fadeTop },
     focus: Math.min(
       Math.max(SIDE_FOCUS, (minX - v.left) / (v.right - v.left)),

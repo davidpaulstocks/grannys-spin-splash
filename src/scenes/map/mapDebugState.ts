@@ -17,11 +17,10 @@ export interface MapDebugState {
   readonly open: readonly string[];
   readonly restored: readonly string[];
   readonly busy: boolean;
-  /** The mist line along the scroll axis, or null when every place is restored. */
-  readonly mist: number | null;
-  /** The place whose band is playing, and whether a peek is open. */
+  /** The place whose band is playing. */
   readonly singing: string | null;
-  readonly peeking: boolean;
+  /** The state of each place, in journey order: done, next or later. */
+  readonly looks: readonly string[];
 }
 
 /** Where Granny is (map shares), how she looks and whether she moves. */
@@ -45,7 +44,6 @@ export interface MapDebugParts {
   readonly next: string | null;
   readonly busy: boolean;
   readonly singing: string | null;
-  readonly peeking: boolean;
 }
 
 /** The whole report. */
@@ -61,9 +59,8 @@ export function describeMap(p: MapDebugParts): MapDebugState {
     open: MAP_PLACES.filter((m) => isPlaceOpen(p.save, m.id)).map((m) => m.id),
     restored: MAP_PLACES.filter((m) => placeStars(p.save, m.id) > 0).map((m) => m.id),
     busy: p.busy,
-    mist: p.built.mist.line,
     singing: p.singing,
-    peeking: p.peeking,
+    looks: MAP_PLACES.map((m) => p.built.places.get(m.id)?.look ?? 'later'),
   };
 }
 

@@ -1,6 +1,6 @@
 /**
  * The pictures the map draws once and reuses (nothing here is a live Graphics object): the small
- * pill of three stars under an open place, the padlock badge on a locked one, the gold and Cloud
+ * pill of three stars and the tick badge on a restored place, the padlock badge on one for later, the gold and Cloud
  * rings that mark the next and the selected place, the stars on the name plate, a road dot, the
  * pointer, the fade under the controls, the plate under the name, and the gradient strips that
  * melt the map's ends into the page. The painted landmarks themselves are the map's own: a place
@@ -15,9 +15,6 @@ import { COLOUR } from '../../utils/colour';
 import { ensureGradients, GRADIENT_KEYS } from './placeArtGradients';
 import { LOCK_SIZE, PILL_HEIGHT, PILL_WIDTH, RING_SIZE } from './mapMarks';
 
-/** The look of a place: not yet open, open and waiting for stars, or restored. */
-export type PlaceLook = 'locked' | 'open' | 'done';
-
 const RING_STROKE_PX = 8;
 const RING_EDGE_PX = 3;
 export const RING_GOLD_KEY = 'map-ring-gold';
@@ -29,6 +26,14 @@ const PILL_OUTLINE_PX = 3;
 const PILL_KEY_PREFIX = 'map-pill-';
 export const MAP_STARS = 3;
 const STAR_UNLIT = 0xd8d4c6;
+/** A star not yet earned is a small pale one, so "come back for more" reads without shouting. */
+const UNLIT_SHRINK = 0.62;
+
+/** The tick badge on a restored place. */
+export const TICK_KEY = 'map-tick';
+const TICK_RADIUS = 24;
+const TICK_RING_PX = 4;
+const TICK_GREEN = 0x4fbf86;
 
 /** The padlock badge on a locked place. */
 export const LOCK_KEY = 'map-lock';
@@ -74,8 +79,10 @@ function drawStarRow(
   for (let i = 0; i < MAP_STARS; i++) {
     const x = (i - 1) * gap;
     g.translateCanvas(x, 0);
-    drawStarIcon(g, radius + outline, COLOUR.ink);
-    drawStarIcon(g, radius, i < lit ? COLOUR.sunnyGold : STAR_UNLIT);
+    if (i < lit) {
+      drawStarIcon(g, radius + outline, COLOUR.ink);
+      drawStarIcon(g, radius, COLOUR.sunnyGold);
+    } else drawStarIcon(g, radius * UNLIT_SHRINK, STAR_UNLIT);
     g.translateCanvas(-x, 0);
   }
 }
@@ -140,6 +147,18 @@ export function ensureMapProps(scene: Phaser.Scene): void {
     g.fillRoundedRect(-12, -5, 24, 18, 4);
     g.fillStyle(COLOUR.cloud, 1);
     g.fillCircle(0, 4, 2.5);
+  });
+  bakeGraphics(scene, TICK_KEY, TICK_RADIUS + TICK_RING_PX, (g) => {
+    g.fillStyle(TICK_GREEN, 1);
+    g.fillCircle(0, 0, TICK_RADIUS);
+    g.lineStyle(TICK_RING_PX, COLOUR.ink, 1);
+    g.strokeCircle(0, 0, TICK_RADIUS);
+    g.lineStyle(7, COLOUR.cloud, 1);
+    g.beginPath();
+    g.moveTo(-9, 1);
+    g.lineTo(-2, 8);
+    g.lineTo(10, -7);
+    g.strokePath();
   });
   for (const [key, colour] of [
     [RING_GOLD_KEY, COLOUR.sunnyGold],
@@ -210,6 +229,7 @@ export function ensurePlateTexture(scene: Phaser.Scene, width: number, height: n
 export function removePlaceArt(scene: Phaser.Scene): void {
   const keys: string[] = [
     LOCK_KEY,
+    TICK_KEY,
     RING_GOLD_KEY,
     RING_CLOUD_KEY,
     DOT_KEY,

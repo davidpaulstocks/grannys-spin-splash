@@ -2,8 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { MapBand, type BandPlayer, type MusicPlace } from '../../src/scenes/map/MapBand';
 import { BAND_FADE_MS } from '../../src/scenes/map/mapMusic';
-import { PEEK_SIZE, peekSpot } from '../../src/scenes/map/mapMarks';
-import { buildMapModel } from '../../src/scenes/map/mapModel';
 
 /** A band player that only writes down what it is asked. */
 function fakePlayer(): BandPlayer & { log: string[]; levels: number[] } {
@@ -78,18 +76,5 @@ describe('the map band', () => {
     const band = new MapBand(player);
     band.update(16, { x: 1000, y: 0 }, [place('garden', 0, 3)], true);
     expect(band.playing).toBeNull();
-  });
-});
-
-describe('the peek window', () => {
-  it('opens above a landmark and below one near the top of the map, kept inside it', () => {
-    const wide = buildMapModel(true, { width: 1280, height: 720 });
-    const low = peekSpot(wide, { x: 900, y: 470 });
-    expect(low.y).toBeLessThan(470);
-    const high = peekSpot(wide, { x: 900, y: 170 });
-    expect(high.y).toBeGreaterThan(170);
-    expect(peekSpot(wide, { x: 20, y: 470 }).x).toBe(PEEK_SIZE / 2);
-    const tall = buildMapModel(false, { width: 720, height: 1558 });
-    expect(peekSpot(tall, { x: 700, y: 3000 }).x).toBe(tall.thickness - PEEK_SIZE / 2);
   });
 });
