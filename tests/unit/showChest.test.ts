@@ -1,36 +1,33 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { GUN_DEFS } from '../../src/entities/gun/gun.data';
-import { WORLD_DEFS } from '../../src/entities/world/world.data';
 import { SaveManager } from '../../src/systems/SaveManager';
-import { chestPrize, grantChestPrize } from '../../src/scenes/show/chestRules';
-import { chestCoins, fullBand } from '../../src/scenes/show/showRules';
+import { CHEST_SHARE, chestCoinsFor, grantChestCoins } from '../../src/scenes/show/chestRules';
+import { attemptTotal } from '../../src/scenes/show/showEconomy';
+import { expectedIndex } from '../../src/systems/blasterNeed';
 
-const garden = WORLD_DEFS[0];
-if (!garden) throw new Error('no worlds');
+/** config.ts pulls in Phaser (which needs a canvas); the pay rules only want the two canvas sizes. */
+vi.mock('../../src/config', () => ({ GAME_WIDTH: 1280, GAME_HEIGHT: 720 }));
 
 describe('the chest', () => {
-  it('holds the next blaster the player does not own, and grants it free and equipped', () => {
+  it('holds about a third of what a middling show at the place pays', () => {
+    for (const place of [0, 3, 10, 24]) {
+      const full = attemptTotal(place, expectedIndex(place));
+      expect(chestCoinsFor(place)).toBeGreaterThan(full * CHEST_SHARE * 0.97);
+      expect(chestCoinsFor(place)).toBeLessThan(full * CHEST_SHARE * 1.03);
+    }
+  });
+
+  it('holds nothing for a place that is not on the map', () => {
+    expect(chestCoinsFor(-1)).toBe(0);
+  });
+
+  it('puts its coins in the bank and gives no blaster', () => {
     const saves = new SaveManager();
     const before = saves.load();
-    const prize = chestPrize(before, garden, 1);
-    expect(prize.kind).toBe('blaster');
-    if (prize.kind !== 'blaster') return;
-    expect(before.unlockedGuns).not.toContain(prize.gun.id);
-    const vault = before.vault;
-    grantChestPrize(saves, garden.id, prize);
+    grantChestCoins(saves, 'garden', 1234);
     const after = saves.load();
-    expect(after.unlockedGuns).toContain(prize.gun.id);
-    expect(after.selectedGunId).toBe(prize.gun.id);
-    expect(after.vault).toBe(vault);
-  });
-  it('holds ten full-band pay ticks of coins when every blaster is owned', () => {
-    const saves = new SaveManager();
-    const owned = { ...saves.load(), unlockedGuns: GUN_DEFS.map((g) => g.id) };
-    const prize = chestPrize(owned, garden, 2);
-    expect(prize).toEqual({ kind: 'coins', amount: chestCoins(fullBand(garden), 2) });
-    saves.save(owned);
-    grantChestPrize(saves, garden.id, prize);
-    expect(saves.load().vault).toBe(owned.vault + chestCoins(fullBand(garden), 2));
+    expect(after.vault).toBe(before.vault + 1234);
+    expect(after.unlockedGuns).toEqual(before.unlockedGuns);
+    expect(after.selectedGunId).toBe(before.selectedGunId);
   });
 });

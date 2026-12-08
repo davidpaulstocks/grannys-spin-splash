@@ -216,7 +216,6 @@ export class ShowScene extends Phaser.Scene {
     this._kit.gestures.begin(this.time.now);
     showMemory.markStarted();
     const save = saveManager.load();
-    state.bank = save.vault;
     // The counter is this show's haul: it starts at 0, the bank is shown on the end card.
     state.shownCoins = 0;
     if (!save.hasPlayed) saveManager.save({ ...save, hasPlayed: true });

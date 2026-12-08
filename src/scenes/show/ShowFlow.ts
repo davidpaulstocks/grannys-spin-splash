@@ -22,14 +22,13 @@ import {
   placeRestored,
   showEnded,
 } from '../../systems/funnel';
-import { isPassed, placeStars, recordShow } from '../../systems/Journey';
 import { saveManager } from '../../systems/SaveManager';
 import { drySpellActive } from '../../systems/testSave';
 import type { MapSceneData } from '../../types/sceneData';
 import { BigFinish } from '../game/BigFinish';
 import { stageFor } from '../game/BigMessageStage';
-import { chestPrize, grantChestPrize } from './chestRules';
 import { finaleEnd } from './FinaleEnd';
+import { bankShow } from './showBanking';
 import { endRoutes } from './showEndRoutes';
 import { showEndCard, type ShowEndCardHandle } from './ShowEndCard';
 import { encoreOffered, resumeFromEncore, watchEncoreVideo } from './ShowEncore';
@@ -226,43 +225,34 @@ export class ShowFlow {
 
   /** Banks the coins (the part not banked yet: an Encore resumes the show) and shows the end card, with a chest on a first restoring. */
   private _showCard(): void {
-    const { scene, kit, state, world, gun } = this._d;
+    const { scene, kit, state, world } = this._d;
     if (state.phase === 'card') return;
     state.phase = 'card';
     if (state.celebration) return this._celebrationEnd();
-    const before = placeStars(saveManager.load(), world.id);
-    const record = recordShow(
-      saveManager.load(),
-      world.id,
-      starsForActs(state.actsDone),
-      kit.pay.coins - state.bankedCoins,
-    );
+    const banked = bankShow(saveManager, {
+      worldId: world.id,
+      stars: starsForActs(state.actsDone),
+      coins: kit.pay.coins - state.bankedCoins,
+    });
     state.bankedCoins = kit.pay.coins;
-    saveManager.save(record.save);
+    const { record, stars, passed, almost, chest, freedNow, offer } = banked;
     if (record.restored) placeRestored(world.id);
-    const prize = record.passed ? chestPrize(record.save, world, gun.coinBoost) : undefined;
-    if (prize) {
-      grantChestPrize(saveManager, world.id, prize);
-      if (prize.kind === 'coins') state.bank += prize.amount;
-    }
-    const stars = starsForActs(state.actsDone);
-    // The bandleader is out of its cage the first time all three acts are won in this place.
-    const freedNow = before < ACT_COUNT && stars >= ACT_COUNT;
     if (freedNow) leaderRescued();
+    if (almost) almostShown(world.id);
     const dry = drySpellActive();
-    // Not passed (one star in the first two places, all three after): "Almost!" and the same place again.
-    const passed = isPassed(record.save, world.id);
-    const almost = !passed;
-    if (almost && !state.celebration) almostShown(world.id);
+    const bank = saveManager.load();
     const openCard = (): void => {
       this._card = showEndCard({
         scene,
         stars,
         almost,
         coins: kit.pay.coins,
-        ...(prize ? { chest: prize } : {}),
+        bankBefore: banked.bankBefore,
+        bankAfter: bank.vault,
+        worldId: world.id,
+        ...(offer ? { offer } : {}),
+        ...(chest > 0 ? { chestCoins: chest } : {}),
         ...(freedNow ? { introduceLeaderOf: world.id } : {}),
-        grannyAt: () => ({ x: kit.granny.x, y: kit.granny.y }),
         ...(encoreOffered(state) ? { encore: () => this._encore() } : {}),
         ...endRoutes({
           goTo: (key, id, data) => this._d.goTo(key, id, data),

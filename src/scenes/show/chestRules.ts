@@ -1,42 +1,36 @@
 /**
- * What a show's chest holds and how it is given (no Phaser, so it is unit-tested): the next
- * blaster up the ladder that the player does not own, or, when they own every blaster, ten
- * full-band pay ticks of coins. Granting goes through UnlockManager and tells the funnel.
+ * What a show's chest holds and how it is given (no Phaser, so it is unit-tested): a pile of coins,
+ * about a third of what a middling show at the place pays (`chestCoinsFor`). A chest no longer
+ * gives a blaster (owner, 2026-12-08): blasters are bought, so the chest is what makes the
+ * first passing of a place a spend moment. Granting goes through the save and tells the funnel.
  */
 
-import { GUN_DEFS } from '../../entities/gun/gun.data';
-import type { GunDef } from '../../entities/gun/gun.types';
-import type { WorldDef } from '../../entities/world/world.types';
 import { chestOpened } from '../../systems/funnel';
-import { nextReward } from '../../systems/Rewards';
+import { expectedIndex } from '../../systems/blasterNeed';
 import type { SaveManager } from '../../systems/SaveManager';
-import { UnlockManager } from '../../systems/UnlockManager';
-import type { SaveData } from '../../types/save';
-import { chestCoins, fullBand } from './showRules';
+import { attemptTotal } from './showEconomy';
 
-/** What a chest holds. */
-export type ChestPrize =
-  | { readonly kind: 'blaster'; readonly gun: GunDef }
-  | { readonly kind: 'coins'; readonly amount: number };
+/** The chest holds this share of what a middling show at the place pays with the blaster it expects. */
+export const CHEST_SHARE = 1 / 3;
+/** Chests are rounded to this many significant figures. */
+const CHEST_FIGURES = 2;
 
-/** What a restored `world`'s chest holds, for a save: the next blaster the player lacks, else coins. */
-export function chestPrize(save: SaveData, world: WorldDef, coinBoost: number): ChestPrize {
-  const next = nextReward(save);
-  const gun = next ? GUN_DEFS.find((g) => g.id === next.id) : undefined;
-  return gun
-    ? { kind: 'blaster', gun }
-    : { kind: 'coins', amount: chestCoins(fullBand(world), coinBoost) };
+/** `value` to `CHEST_FIGURES` significant digits. */
+function tidy(value: number): number {
+  if (value <= 0) return 0;
+  const magnitude = 10 ** (Math.floor(Math.log10(value)) - CHEST_FIGURES + 1);
+  return Math.round(value / magnitude) * magnitude;
 }
 
-/** Puts the prize in the save: a blaster is added for free and equipped, coins go in the bank. The funnel is told. */
-export function grantChestPrize(saves: SaveManager, placeId: string, prize: ChestPrize): void {
-  if (prize.kind === 'blaster') {
-    const unlocks = new UnlockManager(saves);
-    unlocks.grantGun(prize.gun.id);
-    unlocks.selectGun(prize.gun.id);
-  } else {
-    const save = saves.load();
-    saves.save({ ...save, vault: save.vault + prize.amount });
-  }
-  chestOpened(placeId, prize.kind);
+/** The coins the chest of the place at journey position `placeIndex` holds. */
+export function chestCoinsFor(placeIndex: number): number {
+  if (placeIndex < 0) return 0;
+  return tidy(attemptTotal(placeIndex, expectedIndex(placeIndex)) * CHEST_SHARE);
+}
+
+/** Puts the chest's coins in the bank. The funnel is told. */
+export function grantChestCoins(saves: SaveManager, placeId: string, amount: number): void {
+  const save = saves.load();
+  saves.save({ ...save, vault: save.vault + amount });
+  chestOpened(placeId, 'coins');
 }

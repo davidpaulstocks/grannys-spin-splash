@@ -8,6 +8,7 @@ import {
   NO_STAR_AUTO_MS,
   breakAllowed,
   endCountdown,
+  OFFER_VISIBLE_MS,
 } from '../../src/systems/autoAdvance';
 
 describe('the end card countdown', () => {
@@ -33,5 +34,17 @@ describe('when a pressed start may ask for a commercial break', () => {
 
   it('never before gameplay has started', () => {
     expect(breakAllowed(10, null)).toBe(false);
+  });
+});
+
+describe('a BUY offer on the end card', () => {
+  it('holds the move-on for six seconds, then the card goes on as usual', () => {
+    expect(OFFER_VISIBLE_MS).toBe(6000);
+    expect(endCountdown(false, false, true)).toEqual({
+      delayMs: OFFER_VISIBLE_MS,
+      runMs: END_CARD_AUTO_MS,
+    });
+    expect(endCountdown(true, true, true).delayMs).toBe(OFFER_VISIBLE_MS);
+    expect(endCountdown(false, false, false).delayMs).toBe(0);
   });
 });

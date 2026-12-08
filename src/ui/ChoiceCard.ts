@@ -72,7 +72,7 @@ export interface ChoiceCardConfig {
   /** The ribbon's word. */
   readonly title: string;
   readonly name: string;
-  readonly second?: CardSecondLine;
+  readonly second?: CardSecondLine | undefined;
   readonly badge?: CardBadge | undefined;
   readonly progress?: CardProgress | undefined;
   readonly onClick: () => void;

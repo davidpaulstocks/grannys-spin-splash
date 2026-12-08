@@ -79,6 +79,11 @@ export class ShopScene extends Phaser.Scene {
       unlocks: this._unlocks,
       card: this._hero,
       toastY: at.toast.y,
+      pour: {
+        from: { x: at.pill.x, y: at.pill.y },
+        to: { x: at.hero.x + at.hero.width / 2, y: at.hero.y + at.hero.height / 2 },
+        setCounter: (value) => this._pill.setValue(value),
+      },
       onChanged: () => {
         this._pill.setValue(this._unlocks.getVault());
         this._rebuildItems();

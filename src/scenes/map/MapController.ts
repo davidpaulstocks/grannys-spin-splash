@@ -15,6 +15,7 @@ import { FINALE_ID } from '../../entities/world/finale.data';
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { adManager } from '../../systems/AdManager';
 import { placeRestored } from '../../systems/funnel';
+import { bestOwnedIndex, placeIndexOf, powerNeed } from '../../systems/blasterNeed';
 import {
   allRestored,
   finaleFanfareDue,
@@ -261,10 +262,13 @@ export class MapController {
   /** The plate names a place: a restored one with the stars it earned, the next one with none. */
   private _showPlate(id: string): void {
     const place = this._d.built.places.get(id);
+    const save = saveManager.load();
+    const index = placeIndexOf(id);
     this._d.hud.showPlace(
       id,
-      placeStars(saveManager.load(), id),
-      place?.look === 'done' || (place?.look === 'next' && placeStars(saveManager.load(), id) > 0),
+      placeStars(save, id),
+      place?.look === 'done' || (place?.look === 'next' && placeStars(save, id) > 0),
+      index < 0 ? null : powerNeed(bestOwnedIndex(save), index),
     );
   }
 

@@ -116,6 +116,7 @@ export class MapScene extends Phaser.Scene {
       newestLeader: rescued[rescued.length - 1] ?? null,
       onGranny: () => this._goTo('GranniesScene'),
       onBlaster: () => this._goTo('ShopScene'),
+      onBought: () => this.scene.restart({}),
       onPlay: () => this._ctl.selected && this._ctl.play(this._ctl.selected),
       onFinale: () => this._ctl.playFinale(),
       onBack: () => this._ctl.goBack(),

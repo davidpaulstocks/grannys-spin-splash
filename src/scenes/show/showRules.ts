@@ -99,17 +99,9 @@ export const ENCORE_SPEED_SHARE = 0.5;
 export const FULL_TICK_PAY = 4;
 /** What a visitor's thefts and payouts are sized from: this many pay ticks of the full band, as a gig's third star target stands for. */
 export const VISITOR_SCALE_TICKS = 25;
-/** The chest's coins when every blaster is owned: this many full-band pay ticks of the place. */
-export const CHEST_COIN_TICKS = 10;
-
 /** The coins a visitor's payouts are sized from: `VISITOR_SCALE_TICKS` ticks of the full band at the blaster's boost. */
 export function visitorScale(band: number, coinBoost: number): number {
   return Math.round(band * FULL_TICK_PAY * VISITOR_SCALE_TICKS * coinBoost);
-}
-
-/** The coins the chest holds when there is no blaster left to give: ten full-band pay ticks. */
-export function chestCoins(band: number, coinBoost: number): number {
-  return Math.round(band * FULL_TICK_PAY * CHEST_COIN_TICKS * coinBoost);
 }
 
 /** The sizes of the three acts for a full band of `n`: [min(4, n), round(n * 0.6), n], never shrinking. */

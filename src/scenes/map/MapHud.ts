@@ -7,14 +7,9 @@
 
 import type Phaser from 'phaser';
 
-import { GRANNY_LADDER_DEFS } from '../../entities/granny/granny.data';
-import { GUN_DEFS } from '../../entities/gun/gun.data';
-import { hasGrannyNews } from '../../systems/GrannyJoining';
-import { nextReward, shopHasNews } from '../../systems/Rewards';
 import type { SaveData } from '../../types/save';
 import { createButton } from '../../ui/Button';
-import { createChoiceCard } from '../../ui/ChoiceCard';
-import { addGrannyHead, addGunPicture } from '../../ui/choiceCardPictures';
+import type { PowerNeed } from '../../systems/blasterNeed';
 import { fitWidth } from '../../ui/RewardParts';
 import { createStatPill, type StatPill } from '../../ui/StatPill';
 import { BAKED_SCALE } from '../../utils/bake';
@@ -24,6 +19,8 @@ import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { WORLD_DEFS } from '../../entities/world/world.data';
 import { ensurePlateTexture, ensureStarsTexture, PLATE_KEY } from './placeArt';
 import { BackButton } from './BackButton';
+import { buildMapCards } from './mapCards';
+import { POWER_ROW_HEIGHT, PowerPlate, powerRowY } from './PowerReadout';
 import { FinaleButton } from './FinaleButton';
 import { CountdownBar } from '../../ui/CountdownBar';
 import { MapBandCounter } from './MapBandCounter';
@@ -33,7 +30,6 @@ import { FADE_KEY } from './placeArtGradients';
 /** The name of each place: its world's name. */
 const PLACE_NAMES: ReadonlyMap<string, string> = new Map(WORLD_DEFS.map((w) => [w.id, w.name]));
 
-/** Above the map and everything on it. */
 const DEPTH = 20;
 const STARS_SCALE = 1.3;
 const PULSE_SCALE = 1.07;
@@ -49,14 +45,13 @@ export interface MapHudConfig {
   readonly layout: MapLayout;
   readonly save: SaveData;
   readonly restored: number;
-  /** The id of the newest rescued bandleader, or null when none is. */
   readonly newestLeader: string | null;
   readonly onGranny: () => void;
   readonly onBlaster: () => void;
+  /** A blaster was bought from the BLASTER card's BUY button and its reveal has closed. */
+  readonly onBought: () => void;
   readonly onPlay: () => void;
-  /** The Grand Finale's button was pressed. */
   readonly onFinale: () => void;
-  /** The "take me back" button was pressed. */
   readonly onBack: () => void;
 }
 
@@ -74,6 +69,7 @@ export class MapHud {
   private _pulse: Phaser.Tweens.Tween | null = null;
   private readonly _name: Phaser.GameObjects.Text;
   private readonly _stars: Phaser.GameObjects.Image;
+  private readonly _power: PowerPlate;
   private readonly _maxNameWidth: number;
   private readonly _nameY: number;
   private readonly _plateMidY: number;
@@ -91,12 +87,11 @@ export class MapHud {
       .setOrigin(0, 0)
       .setDisplaySize(at.fade.width, at.fade.height)
       .setDepth(DEPTH);
-    // The name and the stars stand on a plate so they read over any painting.
     const plateWidth = at.name.maxWidth + PLATE_PAD;
-    const plateHeight = at.stars.y - at.name.y + PLATE_HEIGHT_PAD;
+    const plateHeight = at.stars.y - at.name.y + PLATE_HEIGHT_PAD + POWER_ROW_HEIGHT;
     ensurePlateTexture(_scene, plateWidth, plateHeight);
     const plate = _scene.add
-      .image(at.name.x, (at.name.y + at.stars.y) / 2, PLATE_KEY)
+      .image(at.name.x, (at.name.y + at.stars.y) / 2 - POWER_ROW_HEIGHT / 2, PLATE_KEY)
       .setScale(BAKED_SCALE)
       .setDepth(DEPTH);
     this._coins = createStatPill(_scene, at.coins.x, at.coins.y, 'coins', save.vault);
@@ -125,9 +120,11 @@ export class MapHud {
       .image(at.stars.x, at.stars.y, ensureStarsTexture(_scene, 0))
       .setScale(BAKED_SCALE * STARS_SCALE)
       .setDepth(DEPTH);
+    this._power = new PowerPlate(_scene, at.name.x, powerRowY(at.name.y, PLATE_HEIGHT_PAD), DEPTH);
     this._parts.push(
       fade,
       plate,
+      this._power.image,
       this._coins.container,
       this._restored.container,
       this._bandCounter.container,
@@ -135,7 +132,14 @@ export class MapHud {
       this._name,
       this._stars,
     );
-    const cards = this._cards(config);
+    const cards = buildMapCards(_scene, config, DEPTH, {
+      coins: this._coins,
+      power: this._power,
+      onOffer: (offer) => {
+        this._parts.push(offer);
+        this._band.push(offer);
+      },
+    });
     this._parts.push(...cards);
     this._playButton = createButton(_scene, {
       x: at.play.x,
@@ -156,7 +160,7 @@ export class MapHud {
       DEPTH,
     );
     this._parts.push(play, ...this._countdown.parts);
-    this._band.push(plate, this._name, this._stars, play, ...cards);
+    this._band.push(plate, this._power.image, this._name, this._stars, play, ...cards);
     play.setDepth(DEPTH);
     this._coins.container.setDepth(DEPTH);
     this._restored.container.setDepth(DEPTH);
@@ -169,7 +173,8 @@ export class MapHud {
    * Names the selected place. A restored place shows the stars it earned (the missing ones small and
    * pale); the next place and the ones for later show none, and the name stands in the plate's middle.
    */
-  showPlace(id: string, stars: number, showStars: boolean): void {
+  showPlace(id: string, stars: number, showStars: boolean, need: PowerNeed | null = null): void {
+    this._power.show(need);
     this._name.setScale(1).setText(PLACE_NAMES.get(id) ?? '');
     fitWidth(this._name, this._maxNameWidth);
     this._name.setY(showStars ? this._nameY : this._plateMidY);
@@ -199,7 +204,6 @@ export class MapHud {
     this._countdown.start(ms);
   }
 
-  /** The bar goes (the player took control, or the show is starting). */
   stopCountdown(): void {
     this._countdown.stop();
   }
@@ -245,49 +249,11 @@ export class MapHud {
     for (const part of this._parts) part.destroy();
     this._back.destroy();
     this._pulse?.stop();
+    this._power.destroy();
     this._parts.length = 0;
   }
 
   private _count(restored: number): string {
     return `${restored} / ${MAP_PLACES.length}`;
-  }
-
-  /** The two cards, each in a holder that carries the layout's scale (a card's own press resets its own scale). */
-  private _cards(config: MapHudConfig): Phaser.GameObjects.Container[] {
-    const { layout: at, save } = config;
-    const [grannySpot, blasterSpot] = at.cards;
-    const grannyHolder = this._scene.add
-      .container(grannySpot.x, grannySpot.y)
-      .setScale(at.cardScale)
-      .setDepth(DEPTH);
-    const grannyCard = createChoiceCard(this._scene, {
-      x: 0,
-      y: 0,
-      title: '',
-      name: GRANNY_LADDER_DEFS.find((g) => g.id === save.selectedGrannyId)?.name ?? '',
-      badge: hasGrannyNews(save) ? 'new' : undefined,
-      onClick: config.onGranny,
-    });
-    addGrannyHead(this._scene, grannyCard.slot, save.selectedGrannyId);
-    grannyHolder.add(grannyCard.container);
-
-    const next = nextReward(save);
-    const blasterHolder = this._scene.add
-      .container(blasterSpot.x, blasterSpot.y)
-      .setScale(at.cardScale)
-      .setDepth(DEPTH);
-    const blasterCard = createChoiceCard(this._scene, {
-      x: 0,
-      y: 0,
-      title: '',
-      name: GUN_DEFS.find((g) => g.id === save.selectedGunId)?.name ?? '',
-      second: { label: `${save.unlockedGuns.length} / ${GUN_DEFS.length}` },
-      badge: next?.canAfford === true ? 'new' : shopHasNews(save) ? 'dot' : undefined,
-      progress: next ? { share: next.progress, icon: 'coin' } : undefined,
-      onClick: config.onBlaster,
-    });
-    addGunPicture(this._scene, blasterCard.slot, save.selectedGunId);
-    blasterHolder.add(blasterCard.container);
-    return [grannyHolder, blasterHolder];
   }
 }

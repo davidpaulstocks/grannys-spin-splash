@@ -15,9 +15,13 @@ import { GUN_DEFS } from '../../entities/gun/gun.data';
 import { formatCount } from '../../systems/Rewards';
 import type { UnlockManager } from '../../systems/UnlockManager';
 import type { GunCardState } from '../../ui/gunCardState.types';
+import { pourCoins } from '../../ui/CoinPour';
 import { buyGunWithReveal, previewGunReveal } from '../../ui/gunPurchase';
 import { showToast } from '../../ui/Toast';
 import { gunCardState } from './gunCardState';
+
+/** The pour's coins fly above the screen's pieces. */
+const POUR_DEPTH = 600;
 
 export interface GunShoppingConfig {
   readonly scene: Phaser.Scene;
@@ -26,12 +30,19 @@ export interface GunShoppingConfig {
   readonly card: { show(state: GunCardState): void };
   /** Where feedback toasts appear. */
   readonly toastY: number;
+  /** Where the coin counter is, where the blaster's picture is, and how to set the counter's number: the pour of coins plays between them. */
+  readonly pour?: {
+    readonly from: { readonly x: number; readonly y: number };
+    readonly to: { readonly x: number; readonly y: number };
+    readonly setCounter: (value: number) => void;
+  };
   /** Called after a purchase so the scene can refresh what it draws from the save (tiles, panel, coin pill). */
   readonly onChanged: () => void;
 }
 
 export class GunShopping {
   private _shownId = '';
+  private _pouring = false;
 
   constructor(private readonly _config: GunShoppingConfig) {}
 
@@ -84,13 +95,34 @@ export class GunShopping {
       showToast(scene, GAME_WIDTH / 2, toastY, `${short} more coins needed`);
       return false;
     }
-    const bought = buyGunWithReveal(scene, id, () => {
+    const buy = (): boolean => {
+      const bought = buyGunWithReveal(scene, id, () => {
+        this._config.onChanged();
+        this.show(id);
+      });
       this._config.onChanged();
       this.show(id);
+      return bought;
+    };
+    const pour = this._config.pour;
+    if (!pour) return buy();
+    // The spend moment: coins pour from the counter into the blaster, then the reveal film.
+    if (this._pouring) return false;
+    this._pouring = true;
+    pourCoins({
+      scene,
+      from: pour.from,
+      to: pour.to,
+      have: unlocks.getVault(),
+      price: def.cost,
+      setCounter: pour.setCounter,
+      depth: POUR_DEPTH,
+      onDone: () => {
+        this._pouring = false;
+        buy();
+      },
     });
-    this._config.onChanged();
-    this.show(id);
-    return bought;
+    return true;
   }
 }
 
