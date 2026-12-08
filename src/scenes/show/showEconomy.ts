@@ -30,8 +30,8 @@ export const MIDDLING_GROOVE = 2;
 export const MIDDLING_FULL_SHARE = 2 / 3;
 /** A musician that is playing but not at full speed pays this much on a tick (a medium one). */
 const HALF_TICK_PAY = 2;
-/** Measured: the seconds a middling player needs, times the star's fill, to win all three acts (the Garden: 14.9 s at fill 2.5). */
-export const NEED_SECONDS_TIMES_FILL = 37.5;
+/** Measured: the seconds a middling player needs, times the star's fill, to win all three acts (measured across seven places: 36 to 39.5, the Garden 14.9 s at fill 2.5). */
+export const NEED_SECONDS_TIMES_FILL = 38.3;
 /** In the Frenzy a tap pays this many full ticks, four taps a second. */
 const FRENZY_TAPS_PER_S = 4;
 const FRENZY_TAP_TICKS = 2;

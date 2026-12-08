@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { GUN_DEFS } from '../../src/entities/gun/gun.data';
+import { LADDER_PRICES } from '../../src/entities/gun/gunPrices.data';
 import { WORLD_DEFS } from '../../src/entities/world/world.data';
 import { recordGig, venueBests, venueJustOpened } from '../../src/systems/Progress';
 import {
@@ -15,6 +16,9 @@ import {
 import { SaveManager } from '../../src/systems/SaveManager';
 import type { SaveData } from '../../src/types/save';
 
+/** What the first blaster to buy (the Bubble Blitz, fourth on the ladder) costs. */
+const FIRST_PRICE = LADDER_PRICES[3] ?? 0;
+
 function fresh(): SaveData {
   localStorage.clear();
   return new SaveManager().load();
@@ -25,7 +29,7 @@ describe('the goal is always the next thing not owned', () => {
     const reward = nextReward({ ...fresh(), vault: 23456 });
     expect(reward?.kind).toBe('gun');
     expect(reward?.id).toBe('bubble_blitz');
-    expect(reward?.cost).toBe(600);
+    expect(reward?.cost).toBe(FIRST_PRICE);
     expect(reward?.canAfford).toBe(true);
   });
 
@@ -83,10 +87,10 @@ describe('the goal is always the next thing not owned', () => {
 describe('the SHOP dot', () => {
   it('lights the dot for a new blaster, and not for an upgrade (upgrades are gone)', () => {
     expect(shopHasNews({ ...fresh(), vault: 100 })).toBe(false);
-    expect(shopHasNews({ ...fresh(), vault: 599 })).toBe(false);
+    expect(shopHasNews({ ...fresh(), vault: FIRST_PRICE - 1 })).toBe(false);
     const maxed = { ...fresh(), gunLevels: { pistol: 5 } };
-    expect(shopHasNews({ ...maxed, vault: 599 })).toBe(false);
-    expect(shopHasNews({ ...maxed, vault: 600 })).toBe(true);
+    expect(shopHasNews({ ...maxed, vault: FIRST_PRICE - 1 })).toBe(false);
+    expect(shopHasNews({ ...maxed, vault: FIRST_PRICE })).toBe(true);
   });
 });
 
@@ -212,7 +216,7 @@ describe('the blaster the results screen hands over', () => {
   });
 
   it('is the next blaster on the ladder, bought, once the coins are there', () => {
-    expect(blasterToHandOver({ ...fresh(), vault: 600 })).toEqual({
+    expect(blasterToHandOver({ ...fresh(), vault: FIRST_PRICE })).toEqual({
       id: 'bubble_blitz',
       buy: true,
     });

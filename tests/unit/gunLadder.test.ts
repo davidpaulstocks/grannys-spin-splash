@@ -51,7 +51,7 @@ describe('the gun ladder', () => {
     }
   });
 
-  it('grows the guns past MEGA CANNON by the price, boost and rating rule', () => {
+  it('grows the guns past MEGA CANNON by the boost and rating rule (prices come from the economy model, gunPrices.data.ts)', () => {
     const mega = GUN_LADDER.find((g) => g.id === 'mega_cannon');
     if (!mega) throw new Error('no mega cannon');
     const mythic = GUN_LADDER.filter((g) => g.order > mega.order);
@@ -72,25 +72,19 @@ describe('the gun ladder', () => {
     ]);
     expect(mythic.slice(13, -1).map((g) => g.id)).toEqual(THEMED_GUNS.map((g) => g.id));
     expect(mythic).toHaveLength(62);
-    let price = mega.cost;
     let boost = mega.coinBoost;
     let previous = mega;
     mythic.forEach((g) => {
-      price *= LADDER_PRICE_STEP;
       boost *= LADDER_BOOST_STEP;
-      // Prices are rounded to two figures, so a step of about 1.5% can sit up to 5% off the chain.
-      expect(g.cost / price, g.id).toBeGreaterThan(0.95);
-      expect(g.cost / price, g.id).toBeLessThan(1.05);
       expect(g.coinBoost / boost, g.id).toBeGreaterThan(0.99);
       expect(g.coinBoost / boost, g.id).toBeLessThan(1.01);
       expect(g.powerRating / previous.powerRating, g.id).toBeGreaterThan(1.1);
       expect(g.powerRating / previous.powerRating, g.id).toBeLessThan(1.3);
       previous = g;
     });
-    expect(GUN_LADDER.find((g) => g.id === 'volcano_blaster')?.cost).toBe(2000000);
   });
 
-  it('takes the last blaster to exactly the top price, with price and boost on the same step', () => {
+  it('takes the last blaster to exactly the top price, with the boost on the old price step', () => {
     const mega = GUN_LADDER.find((g) => g.id === 'mega_cannon');
     const last = GUN_LADDER[GUN_LADDER.length - 1];
     expect(LADDER_BOOST_STEP).toBe(LADDER_PRICE_STEP);
@@ -98,14 +92,7 @@ describe('the gun ladder', () => {
     expect(LADDER_PRICE_STEP).toBeLessThan(1.05);
     expect(last?.cost).toBe(LADDER_TOP_COST);
     expect(last?.cost).toBe(5_000_000);
-    expect(last?.coinBoost).toBeCloseTo(
-      (mega?.coinBoost ?? 0) * (LADDER_TOP_COST / (mega?.cost ?? 1)),
-      0,
-    );
-    // Two significant figures, except the round numbers below a million.
-    for (const g of GUN_LADDER.filter((x) => x.order > (mega?.order ?? 0))) {
-      expect(Number(g.cost.toPrecision(2)), g.id).toBe(g.cost);
-    }
+    expect(last?.coinBoost).toBeCloseTo((mega?.coinBoost ?? 0) * (LADDER_TOP_COST / 2_000_000), 0);
   });
 
   it('keeps the Macaron Blaster last, alone in its rarity, with the highest price, boost and power', () => {
@@ -130,11 +117,7 @@ describe('the gun ladder', () => {
     for (const g of GUN_LADDER) expect(g.cost, g.id).toBeLessThanOrEqual(5_000_000);
   });
 
-  it('keeps the old ids and the prices the owner decided', () => {
-    const cost = (id: string): number | undefined => GUN_LADDER.find((g) => g.id === id)?.cost;
-    expect(cost('hydro_blaster')).toBe(80000);
-    expect(cost('inferno')).toBe(330000);
-    expect(cost('mega_cannon')).toBe(2000000);
+  it('keeps the three free starters', () => {
     expect(GUN_LADDER.filter((g) => g.cost === 0).map((g) => g.id)).toEqual([
       'pistol',
       'hose',

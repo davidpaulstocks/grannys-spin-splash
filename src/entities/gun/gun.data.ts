@@ -17,6 +17,7 @@
 import type { GunDef, GunLadderEntry, GunRarity } from './gun.types';
 import { GUN_LADDER_BASE } from './gunLadderBase.data';
 import { GUN_MECHANICS } from './gunMechanics.data';
+import { LADDER_PRICES } from './gunPrices.data';
 import { THEMED_GUNS } from './gunThemed.data';
 
 /** Upgrade levels (see `gunLevels.ts`): every owned gun runs from level 1 to this. */
@@ -127,11 +128,11 @@ function extendLadder(base: readonly GunLadderEntry[]): GunLadderEntry[] {
   });
 }
 
-/** The whole ladder, cheapest first: the hand-set eighteen, then the rest by the rule above, the Macaron Blaster last. */
+/** The whole ladder, cheapest first: the hand-set eighteen, then the rest by the rule above, the Macaron Blaster last. Every price comes from `LADDER_PRICES` (2026-12-08); the hand-set and rule-made prices only fix the boost and rating steps. */
 export const GUN_LADDER: readonly GunLadderEntry[] = [
   ...GUN_LADDER_BASE,
   ...extendLadder(GUN_LADDER_BASE),
-];
+].map((gun, index) => ({ ...gun, cost: LADDER_PRICES[index] ?? gun.cost }));
 
 /**
  * Which gun pictures have been painted and shipped (public/sprites/guns/<id>/0.webp + anchor.json).
