@@ -4,8 +4,10 @@
  * has performed it once, the hand shows it on one such musician: resting still on a held one,
  * sliding side to side across a swept one. Tapping is taught by TapHint, which watches the
  * player's own taps instead.
- * One hand at a time, a gesture after a gesture; a hand that has had its turn gives the next
- * gesture its go, and comes back round if the player still has not done it.
+ * The hand teaches, it does not nag: it shows only while `due` says so (no instrument's speed has
+ * risen for a moment, or a newcomer's first seconds) and goes the moment the player makes progress
+ * or does what it shows. One hand at a time, a gesture after a gesture; a hand that has had its
+ * turn gives the next gesture its go, and comes back round if the player is still stuck.
  */
 
 import type Phaser from 'phaser';
@@ -41,6 +43,8 @@ export interface GestureHintsDeps {
   readonly isDone: (gesture: Gesture) => boolean;
   /** False once the player is past their first shows. */
   readonly enabled: boolean;
+  /** Whether a hand is due now: the player is stuck, or a newcomer has not yet started (hintRules.ts). */
+  readonly due: () => boolean;
 }
 
 interface Shown {
@@ -66,10 +70,12 @@ export class GestureHints {
     if (shown) {
       const gone = !shown.target.active || !this._d.spinners().includes(shown.target);
       const moved = Math.hypot(shown.target.x - shown.x, shown.target.y - shown.y) > MOVED_PX;
-      if (this._d.isDone(shown.gesture) || gone || moved || time > shown.until) this.dismiss(time);
+      if (this._d.isDone(shown.gesture) || gone || moved || time > shown.until || !this._d.due()) {
+        this.dismiss(time);
+      }
       return;
     }
-    if (time < this._nextAt) return;
+    if (time < this._nextAt || !this._d.due()) return;
     const band = this._d.spinners();
     for (let i = 0; i < TAUGHT.length; i++) {
       const gesture = TAUGHT[(this._turn + i) % TAUGHT.length] as Gesture;

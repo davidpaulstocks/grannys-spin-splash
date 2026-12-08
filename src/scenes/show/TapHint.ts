@@ -9,6 +9,7 @@
 import type Phaser from 'phaser';
 
 import type { Spinner } from '../../entities/spinner/Spinner';
+import { SpinnerState } from '../../entities/spinner/spinner.types';
 import { handPicture } from '../../ui/GhostFinger';
 import { EASE } from '../../utils/tween';
 import type { StrikeFx } from './StrikeFx';
@@ -53,13 +54,18 @@ export class TapHint {
   /** One frame of an act at `delta` ms: counts the time the aim rests on a struck instrument, and shows or takes away the hand. */
   update(delta: number, hand: { x: number; y: number } | null, margin: number): void {
     const d = this._d;
-    const near = hand ? d.nearestTap(hand, margin) : null;
+    const found = hand ? d.nearestTap(hand, margin) : null;
+    // Nothing to teach on an instrument already at full speed.
+    const near = found && found.playingState !== SpinnerState.FULL ? found : null;
     d.teaching.watch(near !== null, delta);
     const shown = this._shown;
     if (shown) {
       const gone = !shown.target.active || !d.spinners().includes(shown.target);
       const moved = Math.hypot(shown.target.x - shown.x, shown.target.y - shown.y) > MOVED_PX;
-      if (!d.teaching.due() || gone || moved) this.dismiss();
+      if (!near) {
+        d.teaching.leave();
+        this.dismiss();
+      } else if (!d.teaching.due() || gone || moved) this.dismiss();
       else if (near && near !== shown.target && hand && d.nearestTap(hand, 0) === near) {
         this.dismiss();
         this._show(near);

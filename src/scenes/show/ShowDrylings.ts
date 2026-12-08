@@ -35,7 +35,12 @@ import type { WaterParticle } from '../../entities/waterParticle/WaterParticle';
 import { spawnImpact } from '../../entities/waterParticle/projectiles/impacts';
 import { view } from '../../utils/view';
 import { Dryling } from './Dryling';
-import type { DrylingFrame, ShowDrylingsDeps, ShowDryling } from './drylingTypes';
+import type {
+  DrylingFrame,
+  DrylingHintTarget,
+  ShowDrylingsDeps,
+  ShowDryling,
+} from './drylingTypes';
 import { bossSpot, dryTheBand, resetBand, smallSpot } from './drylingPlacement';
 import { bakeDrylingArt, removeDrylingArt } from './drylingArt';
 import { fullBand, visitorScale } from './showRules';
@@ -102,6 +107,20 @@ export class ShowDrylings {
     }
     if (this._boss) {
       out.push({ kind: 'boss', x: this._boss.x, y: this._boss.y, health: this._boss.health });
+    }
+    return out;
+  }
+
+  /** The Dry-lings on stage that a hint hand may come to: where each is, how long out, whether it has had water. */
+  get hintTargets(): readonly DrylingHintTarget[] {
+    const out: DrylingHintTarget[] = [];
+    for (const [key, d] of [
+      ['small', this._small],
+      ['boss', this._boss],
+    ] as const) {
+      if (d && !d.gone) {
+        out.push({ key, x: d.x, y: d.y, radius: d.hitRadius, ageMs: d.ageMs, touched: d.touched });
+      }
     }
     return out;
   }

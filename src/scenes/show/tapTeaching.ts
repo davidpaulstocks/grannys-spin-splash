@@ -48,6 +48,11 @@ export class TapTeaching {
     if (near && this.active) this._nearMs += deltaMs;
   }
 
+  /** The aim has gone away from the instrument the hand was shown on: the rest starts over. */
+  leave(): void {
+    this._nearMs = 0;
+  }
+
   /** True when the hand should be showing. */
   due(): boolean {
     return this.active && this._nearMs >= TAP_IDLE_MS;

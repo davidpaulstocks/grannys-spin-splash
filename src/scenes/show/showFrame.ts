@@ -67,10 +67,19 @@ export function runExtras(kit: ShowKit, state: ShowState, time: number, delta: n
   const acting = playing && state.phase === 'play';
   // No visitors and no Dry-lings in the Grand Finale.
   const visiting = acting && !state.celebration;
-  if (acting) kit.tapHint.update(delta, hand, TAP_HINT_MARGIN);
+  // The hands teach, they do not nag: they show only when the band has made no progress for a moment.
+  if (acting)
+    kit.progress.update(
+      kit.wall.spinners.map((s) => [s, s.playingSpeed]),
+      delta,
+    );
+  else kit.progress.rest();
+  // One hand at a time: the Dry-ling's hand first, then the tap hand, then the gesture hand.
+  kit.drylingHint.update(kit.drylings.hintTargets, visiting);
+  const drylingHand = kit.drylingHint.showing;
+  if (acting && !drylingHand) kit.tapHint.update(delta, hand, TAP_HINT_MARGIN);
   else kit.tapHint.dismiss();
-  // One hand at a time: the tap hand comes first.
-  if (acting && !kit.tapHint.showing) kit.hints.update(time);
+  if (acting && !drylingHand && !kit.tapHint.showing) kit.hints.update(time);
   else kit.hints.dismiss(time);
   kit.drylings.update({
     time,

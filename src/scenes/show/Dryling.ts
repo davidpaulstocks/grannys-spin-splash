@@ -42,6 +42,8 @@ export class Dryling {
   private readonly _pieces: Phaser.GameObjects.Image[] = [];
   private readonly _fixed: Phaser.GameObjects.Image[] = [];
   private _wet = false;
+  private _touched = false;
+  private _ageMs = 0;
   private _tapSeconds = 0;
   private _gone = false;
   private _baseScale = 1;
@@ -107,6 +109,16 @@ export class Dryling {
     return this.spec.heightPx * HIT_RADIUS_SCALE;
   }
 
+  /** How long it has been on stage, ms. */
+  get ageMs(): number {
+    return this._ageMs;
+  }
+
+  /** True once any water (a drop or a tap) has landed on it. */
+  get touched(): boolean {
+    return this._touched;
+  }
+
   /** True once it has been soaked away (or taken off). */
   get gone(): boolean {
     return this._gone;
@@ -120,12 +132,14 @@ export class Dryling {
   /** A stream drop landed this frame. */
   wet(): void {
     this._wet = true;
+    this._touched = true;
     this._flinch();
   }
 
   /** A tap landed: part of a second of water at once. */
   tap(seconds: number): void {
     this._tapSeconds += seconds;
+    this._touched = true;
     this._flinch();
   }
 
@@ -151,6 +165,7 @@ export class Dryling {
   /** One frame: takes its water off its health, bobs, and shows the ring. Returns true the frame it is soaked. */
   update(dtMs: number): boolean {
     if (this._gone) return false;
+    this._ageMs += dtMs;
     this.health = soakAfter(this.health, dtMs / 1000, this._wet, this._tapSeconds);
     this._wet = false;
     this._tapSeconds = 0;

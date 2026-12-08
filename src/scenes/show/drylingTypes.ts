@@ -14,6 +14,19 @@ export interface ShowDryling {
   readonly health: number;
 }
 
+/** A Dry-ling a hint hand may come to. */
+export interface DrylingHintTarget {
+  readonly key: 'small' | 'boss';
+  readonly x: number;
+  readonly y: number;
+  /** Its body's radius, px. */
+  readonly radius: number;
+  /** How long it has been on stage, ms. */
+  readonly ageMs: number;
+  /** True once any water has landed on it. */
+  readonly touched: boolean;
+}
+
 export interface ShowDrylingsDeps {
   readonly scene: Phaser.Scene;
   readonly world: WorldDef;

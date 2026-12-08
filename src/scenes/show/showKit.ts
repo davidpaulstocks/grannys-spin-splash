@@ -45,6 +45,9 @@ import { ShowHud } from './ShowHud';
 import { ShowRings } from './ShowRings';
 import { StrikeFx } from './StrikeFx';
 import { TapHint } from './TapHint';
+import type { Spinner } from '../../entities/spinner/Spinner';
+import { DrylingHint } from './DrylingHint';
+import { ProgressWatch, gestureHintDue } from './hintRules';
 import { ShowVisitors } from './ShowVisitors';
 import { isFreed, restoredCount } from '../../systems/Journey';
 import { saveManager } from '../../systems/SaveManager';
@@ -99,6 +102,9 @@ export interface ShowKit {
   readonly visitors: ShowVisitors;
   readonly drylings: ShowDrylings;
   readonly hints: GestureHints;
+  /** How long no instrument has risen: when a hint hand is due. */
+  readonly progress: ProgressWatch<Spinner>;
+  readonly drylingHint: DrylingHint;
   readonly tapHint: TapHint;
   readonly strikes: StrikeFx;
   /** The place's bandleader beside the stage (null when its picture is not loaded). */
@@ -223,6 +229,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     visitorPoints: () => [...visitors.aimPoints, ...drylings.aimPoints],
   });
   createPauseButton(scene, input, c.onPause);
+  const progress = new ProgressWatch<Spinner>();
   return {
     wall,
     granny,
@@ -266,6 +273,14 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
       gestureOf: (spinner) => gestures.gestureOf(spinner),
       isDone: (gesture) => gestures.isDone(gesture),
       enabled: restoredCount(saveManager.load()) < TEACH_UNTIL_RESTORED,
+      due: () =>
+        gestureHintDue({
+          idleMs: progress.idleMs,
+          firstShow: c.firstShow,
+          risen: progress.risen,
+        }),
     }),
+    progress,
+    drylingHint: new DrylingHint(scene),
   };
 }
