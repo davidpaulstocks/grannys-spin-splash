@@ -15,7 +15,7 @@ import { COLOUR, COLOUR_HEX, shade } from '../../utils/colour';
 import { formatCount } from '../../utils/formatCount';
 import { EASE } from '../../utils/tween';
 import { textStyle } from '../../utils/typography';
-import { celebrateBlaster } from '../game/BlasterPrize';
+import { celebrateBlaster, type BlasterSlot } from '../game/BlasterPrize';
 import type { ChestPrize } from './chestRules';
 
 /** The chest's size and look. */
@@ -108,6 +108,9 @@ export interface ChestConfig {
   readonly prize: ChestPrize;
   /** Where Granny is, for the blaster to fly to. */
   readonly grannyAt: () => { x: number; y: number };
+  /** The room the end card gives the prize (its height) and the picture height inside it, for a blaster. */
+  readonly slotHeight?: number;
+  readonly pictureHeight?: number;
   /** The prize has landed: the card may go on. */
   readonly onDone: () => void;
 }
@@ -150,13 +153,29 @@ export function showChest(c: ChestConfig): Phaser.GameObjects.GameObject[] {
     scene.tweens.add({ targets: glow, alpha: GLOW.alpha, duration: TIMING.lidMs });
     const origin = { x: c.x, y: c.y - CHEST.bodyHeight / 2 };
     if (c.prize.kind === 'blaster') {
-      celebrateBlaster(scene, c.prize.gun, c.grannyAt, () => c.onDone(), origin);
+      scene.tweens.add({
+        targets: [body, lid, glow],
+        alpha: 0,
+        duration: CHEST_FADE_MS,
+        delay: TIMING.lidMs,
+      });
+      celebrateBlaster(scene, c.prize.gun, c.grannyAt, () => c.onDone(), origin, slotOf(c));
     } else {
       all.push(...riseCoins(scene, origin, c.prize.amount, c.depth + 3, c.onDone));
     }
   });
   return all;
 }
+
+/** The blaster's slot on the card, when the card has given one: where the chest stood. */
+function slotOf(c: ChestConfig): BlasterSlot | undefined {
+  return c.pictureHeight === undefined
+    ? undefined
+    : { x: c.x, y: c.y, pictureHeight: c.pictureHeight };
+}
+
+/** The chest and its glow fade out as a blaster takes their place on the card. */
+const CHEST_FADE_MS = 240;
 
 /** The painted chest's pictures (public/sprites/ui, fetched by the show when the place is not restored yet). */
 export const CHEST_PICTURES = [
@@ -177,15 +196,15 @@ function paintedChestReady(scene: Phaser.Scene): boolean {
 /** The painted chest: it bounces, swaps to its open picture with a pop, and gives up its prize. */
 function showPaintedChest(c: ChestConfig): Phaser.GameObjects.GameObject[] {
   const { scene } = c;
+  const height = Math.min(PAINTED_HEIGHT, c.slotHeight ?? PAINTED_HEIGHT);
   const [closedKey, openKey] = [CHEST_PICTURES[0].key, CHEST_PICTURES[1].key];
   bakeChest(scene);
   const glow = addBaked(scene, KEY.glow)
-    .setPosition(c.x, c.y - PAINTED_HEIGHT * PAINTED_MOUTH)
+    .setPosition(c.x, c.y - height * PAINTED_MOUTH)
     .setDepth(c.depth)
     .setAlpha(0);
   const chest = scene.add.image(c.x, c.y, closedKey).setDepth(c.depth + 1);
-  const fit = (key: string): number =>
-    PAINTED_HEIGHT / scene.textures.get(key).getSourceImage().height;
+  const fit = (key: string): number => height / scene.textures.get(key).getSourceImage().height;
   const base = fit(closedKey);
   chest.setScale(base);
   const all: Phaser.GameObjects.GameObject[] = [glow, chest];
@@ -208,9 +227,15 @@ function showPaintedChest(c: ChestConfig): Phaser.GameObjects.GameObject[] {
       ease: EASE.bouncy,
     });
     scene.tweens.add({ targets: glow, alpha: GLOW.alpha, duration: TIMING.lidMs });
-    const origin = { x: c.x, y: c.y - PAINTED_HEIGHT * PAINTED_MOUTH };
+    const origin = { x: c.x, y: c.y - height * PAINTED_MOUTH };
     if (c.prize.kind === 'blaster') {
-      celebrateBlaster(scene, c.prize.gun, c.grannyAt, () => c.onDone(), origin);
+      scene.tweens.add({
+        targets: [chest, glow],
+        alpha: 0,
+        duration: CHEST_FADE_MS,
+        delay: TIMING.lidMs,
+      });
+      celebrateBlaster(scene, c.prize.gun, c.grannyAt, () => c.onDone(), origin, slotOf(c));
     } else {
       all.push(...riseCoins(scene, origin, c.prize.amount, c.depth + 3, c.onDone));
     }

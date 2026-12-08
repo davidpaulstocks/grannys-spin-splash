@@ -29,6 +29,12 @@ import { COLOUR, COLOUR_HEX } from '../../utils/colour';
 import { EASE } from '../../utils/tween';
 import { textStyle } from '../../utils/typography';
 import { view } from '../../utils/view';
+import {
+  BLASTER_FLAG_HEIGHT,
+  BLASTER_NAME_ROW,
+  BLASTER_PART_GAP,
+  blasterBlockHeight,
+} from '../show/endCardLayout';
 import { blasterNeed, savedShare } from './prizeRules';
 
 const RAYS = {
@@ -48,6 +54,13 @@ const TIMING = { inMs: 340, holdMs: 950, outMs: 300, from: 0.15, to: 0.2 } as co
 const FLASH = { ms: 180, red: 255, green: 244, blue: 200 } as const;
 const CONFETTI = [COLOUR.grannyPink, COLOUR.sunnyGold, COLOUR.waterBlue, COLOUR.mintGreen] as const;
 const DEPTH = 520;
+
+/** A place the celebration settles in: the block's centre and how tall its picture is. */
+export interface BlasterSlot {
+  readonly x: number;
+  readonly y: number;
+  readonly pictureHeight: number;
+}
 
 export interface BlasterPrizeDeps {
   readonly scene: Phaser.Scene;
@@ -81,6 +94,11 @@ export function celebrateBlaster(
   onLanded: () => void,
   /** Where it bursts from: the score bar's blaster badge by default (the Show's chest passes its own). */
   origin?: { readonly x: number; readonly y: number },
+  /**
+   * Where it settles instead of the middle of the screen, as a block of its own (no rays): the
+   * Show's end card gives it a slot between the stars and the coin line.
+   */
+  slot?: BlasterSlot,
 ): void {
   fetchGunArt(scene, [gun.id]);
   bakeGraphics(scene, RAYS.key, RAYS.radius + 1, (g) => {
@@ -101,8 +119,15 @@ export function celebrateBlaster(
   const from = origin ?? blasterBadgePoint();
   const card = scene.add.container(from.x, from.y).setDepth(DEPTH).setScale(TIMING.from);
   const rays = addBaked(scene, RAYS.key).setScale(BAKED_SCALE);
-  scene.tweens.add({ targets: rays, angle: 360, duration: RAYS.turnMs, repeat: -1 });
-  const flag = scene.add.graphics();
+  if (slot) rays.setVisible(false);
+  else scene.tweens.add({ targets: rays, angle: 360, duration: RAYS.turnMs, repeat: -1 });
+  // In a slot the block is stacked flag, picture, name from its top; otherwise it hangs about the middle.
+  const block = slot ? blasterBlockHeight(slot.pictureHeight) : 0;
+  const top = -block / 2;
+  const flagY = slot ? top + BLASTER_FLAG_HEIGHT / 2 : FLAG.y;
+  const pictureY = slot ? top + BLASTER_FLAG_HEIGHT + BLASTER_PART_GAP + slot.pictureHeight / 2 : 0;
+  const nameY = slot ? top + block - BLASTER_NAME_ROW / 2 : NAME_Y;
+  const flag = scene.add.graphics().setY(flagY - FLAG.y);
   flag.fillStyle(COLOUR.ink, 1);
   flag.fillRoundedRect(
     -FLAG.width / 2 - 4,
@@ -120,23 +145,30 @@ export function celebrateBlaster(
     FLAG.radius,
   );
   const flagText = scene.add
-    .text(0, FLAG.y, 'NEW', textStyle('displayM', COLOUR_HEX.ink, COLOUR_HEX.sunnyGold))
+    .text(0, flagY, 'NEW', textStyle('displayM', COLOUR_HEX.ink, COLOUR_HEX.sunnyGold))
     .setOrigin(0.5);
   const name = scene.add
-    .text(0, NAME_Y, gun.name, textStyle('displayM', COLOUR_HEX.cloud, COLOUR_HEX.ink))
+    .text(0, nameY, gun.name, textStyle('displayM', COLOUR_HEX.cloud, COLOUR_HEX.ink))
     .setOrigin(0.5);
   if (name.width > NAME_MAX_WIDTH) name.setScale(NAME_MAX_WIDTH / name.width);
   card.add([rays, flag, flagText, name]);
-  const picture = addRewardPicture(scene, 0, 0, PICTURE.width, PICTURE.height, {
-    kind: 'gun',
-    id: gun.id,
-  });
+  const pictureHeight = slot ? slot.pictureHeight : PICTURE.height;
+  const picture = addRewardPicture(
+    scene,
+    0,
+    pictureY,
+    (pictureHeight * PICTURE.width) / PICTURE.height,
+    pictureHeight,
+    {
+      kind: 'gun',
+      id: gun.id,
+    },
+  );
   if (picture) card.add(picture);
 
-  const centre = {
-    x: (view.left + view.right) / 2,
-    y: view.top + (view.bottom - view.top) * SHOWN_AT,
-  };
+  const centre = slot
+    ? { x: slot.x, y: slot.y }
+    : { x: (view.left + view.right) / 2, y: view.top + (view.bottom - view.top) * SHOWN_AT };
   audioOrchestra.accent('golden');
   audioOrchestra.accent('cheer');
   if (!LOW_POWER) {

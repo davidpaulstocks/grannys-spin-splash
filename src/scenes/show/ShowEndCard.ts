@@ -9,6 +9,7 @@ import type Phaser from 'phaser';
 
 import { createButton } from '../../ui/Button';
 import type { ChestPrize } from './chestRules';
+import { STAR_OUTLINE, endCardLayout } from './endCardLayout';
 import { showChest, CHEST_SETTLE_MS } from './ShowChest';
 import { introduceLeader } from './ShowLeaderIntro';
 import { drawCoinIcon, drawStarIcon } from '../../ui/icons';
@@ -28,9 +29,7 @@ const DEPTH = 500;
 const DIM_ALPHA = 0.55;
 const FADE_MS = 260;
 const ARM_AFTER_MS = 500;
-const STAR_RADIUS = 56;
-const STAR_OUTLINE_PX = 6;
-const STAR_SPACING = 150;
+const STAR_SPACING_SHARE = 2.7;
 const STAR_UNLIT = 0xd8d4c6;
 const STAR_UNLIT_ALPHA = 0.6;
 const ALMOST_ROW_Y = -52;
@@ -41,18 +40,6 @@ const BUTTON_GAP = 28;
 const PLAY_MIN_WIDTH = 280;
 const HOME_MIN_WIDTH = 200;
 const ENCORE_MIN_WIDTH = 200;
-
-/** Where the card's rows stand (from its middle) and how big it is, with and without a chest and an Encore button. */
-function layoutFor(chest: boolean, encore: boolean) {
-  return {
-    width: encore ? 820 : 620,
-    height: chest ? 660 : 500,
-    starY: chest ? -250 : -150,
-    chestY: -50,
-    coinsY: chest ? 84 : 14,
-    buttonY: chest ? 240 : 150,
-  };
-}
 
 /** What the card is shown for. */
 export interface ShowEndCardConfig {
@@ -110,7 +97,11 @@ export function showEndCard(config: ShowEndCardConfig): ShowEndCardHandle {
 /** The card itself. */
 function buildCard(config: ShowEndCardConfig): ShowEndCardHandle {
   const { scene, stars, coins } = config;
-  const lay = layoutFor(config.chest !== undefined, config.encore !== undefined);
+  const lay = endCardLayout(
+    config.chest !== undefined,
+    config.encore !== undefined,
+    view.bottom - view.top,
+  );
   const cx = view.centreX;
   const cy = view.centreY;
   const parts: Phaser.GameObjects.GameObject[] = [];
@@ -122,9 +113,12 @@ function buildCard(config: ShowEndCardConfig): ShowEndCardHandle {
 
   for (let i = 0; i < ACT_COUNT; i++) {
     const lit = i < stars;
-    const star = scene.add.graphics({ x: cx + (i - 1) * STAR_SPACING, y: cy + lay.starY });
-    drawStarIcon(star, STAR_RADIUS + STAR_OUTLINE_PX, COLOUR.ink);
-    drawStarIcon(star, STAR_RADIUS, lit ? COLOUR.sunnyGold : STAR_UNLIT);
+    const star = scene.add.graphics({
+      x: cx + (i - 1) * lay.starRadius * STAR_SPACING_SHARE,
+      y: cy + lay.starY,
+    });
+    drawStarIcon(star, lay.starRadius + STAR_OUTLINE, COLOUR.ink);
+    drawStarIcon(star, lay.starRadius, lit ? COLOUR.sunnyGold : STAR_UNLIT);
     if (!lit) star.setAlpha(STAR_UNLIT_ALPHA);
     parts.push(star);
   }
@@ -245,7 +239,9 @@ function buildCard(config: ShowEndCardConfig): ShowEndCardHandle {
       ...showChest({
         scene,
         x: cx,
-        y: cy + lay.chestY,
+        y: cy + lay.blasterY,
+        slotHeight: lay.blockHeight,
+        pictureHeight: lay.pictureHeight,
         depth: DEPTH + 2,
         prize: config.chest,
         grannyAt: config.grannyAt ?? (() => ({ x: cx, y: cy })),
