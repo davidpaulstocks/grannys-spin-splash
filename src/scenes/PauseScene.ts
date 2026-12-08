@@ -18,6 +18,7 @@ import { drySpellActive } from '../systems/testSave';
 import { createButton } from '../ui/Button';
 import { createPanel } from '../ui/Panel';
 import { COLOUR } from '../utils/colour';
+import { menuMusic, MENU_LEVELS } from '../audio/MenuMusic';
 import { DURATION } from '../utils/tween';
 import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH } from '../utils/view';
 
@@ -51,6 +52,9 @@ export class PauseScene extends Phaser.Scene {
   }
 
   create(): void {
+    // The show's band is stopped and the master faded; the travelling theme plays quietly under the pause screen.
+    audioBus.fadeIn(DURATION.stateChange);
+    menuMusic.ensure(MENU_LEVELS.pause);
     this._listenForEscape();
     this.add
       .rectangle(COVER_LEFT, COVER_TOP, COVER_WIDTH, COVER_HEIGHT, COLOUR.ink, DIM_ALPHA)
@@ -92,6 +96,7 @@ export class PauseScene extends Phaser.Scene {
 
   private _resume(): void {
     this.scene.resume(this._resumeKey);
+    menuMusic.release(DURATION.stateChange);
     audioBus.fadeIn(DURATION.stateChange);
     audioOrchestra.start();
     if (this._gameplayLive) poki.gameplayStart();

@@ -27,6 +27,7 @@ import { SPEEDBOAT_SCORE } from './speedboat';
 import { STADIUM_SCORE } from './stadium';
 import { TOYSHOP_SCORE } from './toyshop';
 import { TRAIN_SCORE } from './train';
+import { TRAVELLING_SCORE } from './travelling';
 import { WORKSHOP_SCORE } from './workshop';
 
 export const SCORES: readonly Score[] = [
@@ -57,11 +58,11 @@ export const SCORES: readonly Score[] = [
   MOUNTAINS_SCORE,
 ];
 
-/** The Grand Finale's score is not any place's: it is kept out of `SCORES` (which is one per world) and joins it here. */
-export { FINALE_SCORE };
+/** The Grand Finale's score and Granny's travelling theme (the map and menu music) are not any place's: they are kept out of `SCORES` (which is one per world) and join it here. */
+export { FINALE_SCORE, TRAVELLING_SCORE };
 
-/** Every score there is: one per world and the Grand Finale's. */
-export const ALL_SCORES: readonly Score[] = [...SCORES, FINALE_SCORE];
+/** Every score there is: one per world, the Grand Finale's and the travelling theme. */
+export const ALL_SCORES: readonly Score[] = [...SCORES, FINALE_SCORE, TRAVELLING_SCORE];
 
 const BY_ID: ReadonlyMap<string, Score> = new Map(ALL_SCORES.map((score) => [score.id, score]));
 

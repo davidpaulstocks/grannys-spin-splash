@@ -26,6 +26,7 @@ import { drawGrannyTile } from '../ui/GrannyTile';
 import { drawBackIcon } from '../ui/icons';
 import { createIconButton } from '../ui/IconButton';
 import { BACK_DIAMETER, pickerFrame } from '../ui/menu/menuFrame';
+import { menuMusic, MENU_LEVELS } from '../audio/MenuMusic';
 import { showGrannyEntrance } from '../ui/GrannyEntrance';
 import { createStatPill } from '../ui/StatPill';
 import { createSwipeGrid, type SwipeGrid } from '../ui/SwipeGrid';
@@ -56,6 +57,7 @@ export class GranniesScene extends Phaser.Scene {
   }
 
   create(): void {
+    menuMusic.ensure(MENU_LEVELS.picker); // the travelling theme plays on under the picker
     this._isLeaving = false;
     const before = saveManager.load();
     this._opened = before;
