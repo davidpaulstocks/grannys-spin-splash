@@ -1,177 +1,231 @@
 /**
- * Funfair — a fairground brass band in F major at 120 BPM. The organ grinds
- * out the carousel tune, tuba goes "oom", clarinets go "pah", a snare keeps
- * the parade moving, and the band behind them is all wind and brass:
- * trumpet, trombone, horn, euphonium, saxophone, piccolo, bassoon. No strings
- * anywhere. Sixteen musicians for the sixteen spinners drifting across the
- * tent.
+ * Funfair: a carousel waltz on a steam organ, in F major at 168 beats a minute
+ * in three-four, and a chord for each of the roundabout's horses.
+ *
+ * A fairground organ plays one thing: a waltz. So the whole band is built to
+ * keep that one thing simple and unmistakable.
+ *
+ *  - The tune is sung right through, eight bars, by the steam organ (the
+ *    calliope), a little out of tune with itself the way a real one is
+ *    (`detuneCents`) and wobbling gently as its bellows breathe (`fx.wobble`).
+ *    It opens with the first bar of Granny's theme (fifth, third, fifth, home
+ *    octave), comes back to that bar in the fifth bar, climbs to the top note
+ *    over D minor, and settles on F.
+ *  - Everybody who plays a tune plays THAT tune: the glockenspiel an octave
+ *    above, the xylophone with it in the second half, the clarinet a third
+ *    under it in the second half, the piccolo with the one counter-melody, a
+ *    flourish in the last bar where the tune holds still.
+ *  - Everybody else is oom-pah-pah. The tuba and the bass drum play beat one;
+ *    the trombone and the snare (with a cymbal clash) play beats two and
+ *    three; the organ holds the chord underneath.
+ *
+ * The harmony is F, F, B flat, C seventh, F, D minor, G minor to C, F: plain
+ * and bright, with no suspended chords, so a waltz is a waltz from its first
+ * bar.
+ *
+ * Line-up: the tuba, the snare and cymbal, the calliope and the glockenspiel,
+ * so four musicians are already the roundabout.
  */
 
 import type { Bars, Score } from '../orchestra/score.types';
 import { BANDSTAND_ROOM } from './rooms';
 import { held, line, struck } from './shared';
 
-const CAROUSEL_TUNE: Bars = [
-  "5 3 1 3 5 3 1' .",
-  '6 5 3 5 6 5 3 .',
-  '5 4 2 4 5 4 7 .',
-  "2' 7 5 7 2' - - .",
-  "1' 5 3 5 1' 5 3' .",
-  "1' 6 4 6 1' 6 4' .",
-  "2' 7 5 7 4' 2' 7 .",
-  "1' - 5 - 1' - . .",
+/** The tune, six eighth-notes to a bar, in scale degrees of F major. */
+const WALTZ_TUNE: Bars = [
+  "5 - 3 5 1' -",
+  "1' - 7 6 5 -",
+  '4 - 6 5 4 -',
+  "2' - 1' 7 5 -",
+  "5 - 3 5 1' -",
+  "3' - 2' 1' 7 6",
+  '4 - 2 5 - 7',
+  "1' - - - - -",
 ];
+/** What a barely-spinning organ plays of it: a note a beat. */
+const WALTZ_OUTLINE: Bars = [
+  "5 3 1'",
+  "1' 6 5",
+  '4 5 4',
+  "2' 7 5",
+  "5 3 1'",
+  "3' 1' 6",
+  '4 2 5',
+  "1' - -",
+];
+/** The clarinet's third below the tune, from the fifth bar. */
+const CLARINET_THIRD: Bars = [
+  '.',
+  '.',
+  '.',
+  '.',
+  '3 - 1 3 6 -',
+  "1' - 7 6 5 4",
+  '2 - 7, 3 - 5',
+  '6 - - - - -',
+];
+/** The piccolo has the one counter-melody, in the last bar where the tune holds still. */
+const PICCOLO_FLOURISH: Bars = ['.', '.', '.', '.', '.', '.', '.', "5 3 5 1' 3' 1'"];
 
-/**
- * Added 2026-12-05, on top of the parts the owner heard and liked. A brass band's tune is never
- * alone: the euphonium sings a slower tune of its own underneath, falling where the carousel tune
- * rises, and the solo clarinet runs up the chord in the two bars where the tune holds its breath.
- */
-const EUPHONIUM_COUNTER: Bars = [
-  '1 - - - 3 - 1 -',
-  '3 - - - 1 - 6 -',
-  '7 - - - 5 - 7 -',
-  '2 - 7 - 6 - 5 -',
-  '1 - - - 3 - 1 -',
-  '4 - - - 6 - 4 -',
-  '5 - 7 - 2 - 7 -',
-  '1 - - - - - . .',
-];
-const CLARINET_OBBLIGATO: Bars = [
-  '.',
-  ". . . . . . 1' 2'",
-  '.',
-  ". . 5 7 2' 4' 2' 7",
-  '.',
-  ". . . . . . 1' 6",
-  '.',
-  ". . 3' 1' 5 3' 1' .",
-];
+/** The calliope's bellows breathe. */
+const BELLOWS = { cents: 9, rateHz: 0.6 } as const;
+/** Shut a little with a few musicians playing, open with the whole fair. */
+const FAIRGROUND = { closedHz: 1500, openHz: 16000 } as const;
+/** How far out of tune the steam organ's second pipe is. */
+const PIPE_CENTS = 14;
 
 export const FUNFAIR_SCORE: Score = {
   id: 'funfair',
-  bpm: 120,
+  bpm: 168,
+  stepsPerBar: 12,
+  stepsPerBeat: 4,
   tonic: 'F',
   mode: 'major',
-  chords: ['F', 'F/A', 'C7/G', 'C7', 'F', 'Bb', 'C7', 'F'],
+  chords: ['F', 'F', 'Bb', 'C7', 'F', 'Dm', 'Gm C', 'F'],
   swing: 0,
+  fx: { wobble: BELLOWS, fullness: FAIRGROUND },
 
   bed: [
-    line('horn_sus', 53, 0.16, ['a+c - a+c -'], true),
-    line('tuba_stac', 34, 0.32, ['z . . .']),
-    line('tambourine', 0, 0.14, ['. x? . x?']),
+    line('tuba_stac', 29, 0.18, ['z . .']),
+    line('syn_organ', 53, 0.1, ['a+c'], true),
+    line('triangle', 0, 0.12, ['x . .']),
   ],
 
   seats: [
-    // ── The oom-pah and the tune: enough for a parade ────────────────────
-    struck('tuba', 'Tuba', 'tuba_stac', 34, 1.61, ['z . f .'], {
-      light: ['z . . .'],
-      sprayFloor: 41,
+    // ── Act one: the roundabout ─────────────────────────────────────────
+    struck(
+      'tuba',
+      'Tuba',
+      'tuba_stac',
+      29,
+      1.0,
+      ['z . .', 'z . .', 'z . .', 'z . .', 'z . .', 'z . .', 'z . z', 'z . .'],
+      {
+        light: ['z . .'],
+        sprayFloor: 41,
+      },
+    ),
+    struck('snare', 'Snare & Cymbal', 'snare', 0, 0.45, ['. x x'], {
+      light: ['. . x'],
+      with: [line('cymbal_crash', 0, 0.22, ['. x? .'])],
+      spray: 'tambourine',
     }),
-    struck('clarinets', 'Clarinets', 'clarinet_stac', 58, 0.63, ['. b+c . b+c . b+c . b+c'], {
-      light: ['. . . b+c . . . b+c'],
+    held('calliope', 'Steam Organ', 'syn_calliope', 65, 1.3, WALTZ_TUNE, {
+      icon: 'organ',
+      light: WALTZ_OUTLINE,
+      detuneCents: PIPE_CENTS,
+      ornament: line('syn_calliope', 53, 0.45, WALTZ_TUNE, true),
     }),
-    held('organ', 'Fairground Organ', 'organ', 53, 0.99, CAROUSEL_TUNE, {
-      light: ["5 1'", '6 3', '5 7', "2' -", "1' 3'", "1' 4'", "2' 7", "1' -"],
-      ornament: line('flute_stac', 65, 0.4, CAROUSEL_TUNE),
-    }),
-    struck('snare', 'Snare Drum', 'snare', 0, 0.9, ['x? . x . x? x? x .'], {
-      light: ['. x . x'],
+    struck('glock', 'Glockenspiel', 'glock', 77, 0.4, WALTZ_TUNE, {
+      light: WALTZ_OUTLINE,
     }),
 
-    // ── The rest of the bandstand ────────────────────────────────────────
-    struck('bassdrum', 'Bass Drum & Cymbal', 'bass_drum', 0, 0.8, ['x . x .'], {
-      light: ['x . . .'],
-      ornament: line('cymbal_crash', 0, 0.2, ['x . . .', '. . . .', '. . . .', '. . . .']),
+    // ── The fair fills up ───────────────────────────────────────────────
+    struck('pah', 'Trombone', 'trombone_stac', 50, 0.7, ['. a+c a+c'], {
+      light: ['. . a+c'],
     }),
-    struck('trumpet', 'Trumpet', 'trumpet_stac', 60, 0.9, ['r . . r f . . .', 'o . . f r . . .'], {
-      light: ['r . . . . . . .'],
-    }),
-    struck('glock', 'Glockenspiel', 'glock', 77, 0.55, ['a . c . d . c .'], {
-      light: ['a . . . d . . .'],
-    }),
-    struck('piccolo', 'Piccolo', 'flute_stac', 72, 0.56, ['. d . c . d . c'], {
-      light: ['. . . d . . . d'],
-    }),
-    struck('trombone', 'Trombone', 'trombone_stac', 48, 0.73, ['r . f . o . f .'], {
-      light: ['r . . . f . . .'],
-    }),
-    struck('xylophone', 'Xylophone', 'xylo', 65, 0.5, ["r t f o t' o f t"], {
-      light: ['r . f . o . f .'],
-    }),
-    struck('sax', 'Saxophone', 'tenor_stac', 53, 0.8, ['r . . t f . . .', '. . f . t . r .'], {
-      light: ['r . . . f . . .', '. . . .'],
-    }),
-    held('horn', 'French Horn', 'horn_sus', 50, 0.45, ['b - c -'], {
+    held('organ', 'Fairground Organ', 'organ', 53, 0.5, ['a+b+c a+b+c'], {
       light: ['b -'],
     }),
-    struck('bassoon', 'Bassoon', 'bassoon_stac', 41, 0.65, ['. f . f . f . f'], {
-      light: ['. . . f . . . f'],
+    held('clarinet', 'Clarinet', 'clarinet_sus', 65, 0.6, CLARINET_THIRD, {
+      light: ['.', '.', '.', '.', '3 1 3', "1' 7 6", '2 3 5', '6 - -'],
     }),
-    held('euphonium', 'Euphonium', 'trombone_sus', 46, 0.46, EUPHONIUM_COUNTER, {
-      icon: 'euphonium',
-      light: ['z -'],
+    struck('bassoon', 'Bassoon', 'bassoon_stac', 38, 0.55, ['r . f'], {
+      light: ['r . .'],
     }),
-    held('clarinet', 'Solo Clarinet', 'clarinet_sus', 60, 0.5, CLARINET_OBBLIGATO, {
-      light: ['.', '.', '.', ". . 5 . 2' . . .", '.', '.', '.', ". . 3' . 5 . . ."],
+    struck('xylo', 'Xylophone', 'xylo', 65, 0.5, ['.', '.', '.', '.', ...WALTZ_TUNE.slice(4)], {
+      light: ['.', '.', '.', '.', "5 3 1'", "3' 1' 6", '4 2 5', "1' - -"],
     }),
-    struck('guitar', 'Guitar', 'jazz_guitar', 53, 0.42, ['r f o f r f o f'], {
-      icon: 'acoustic_guitar',
-      light: ['r . o . r . o .'],
+    held('piccolo', 'Piccolo', 'flute_stac', 77, 0.6, PICCOLO_FLOURISH, {
+      light: ['.', '.', '.', '.', '.', '.', '.', "5 - 1'"],
+    }),
+    struck('bassdrum', 'Bass Drum', 'bass_drum', 0, 0.8, ['x . .'], {
+      light: ['x . .'],
+    }),
+    struck(
+      'trumpet',
+      'Trumpet',
+      'trumpet_stac',
+      62,
+      0.5,
+      ['.', '.', '.', 'r . .', '.', '.', '.', 'r . .'],
+      {
+        light: ['.', '.', '.', 'r . .', '.', '.', '.', 'r . .'],
+      },
+    ),
+    held(
+      'horn',
+      'French Horn',
+      'horn_sus',
+      50,
+      0.45,
+      ['b - -', 'b - -', 'c - -', 'c - -', 'b - -', 'b - -', 'b - c', 'b - -'],
+      {
+        light: ['b - -'],
+      },
+    ),
+    struck('triangle', 'Triangle', 'triangle', 0, 0.4, ['x . .'], {
+      light: ['x . .'],
+    }),
+    struck('harp', 'Harp', 'harp', 53, 0.4, ['r f o'], {
+      light: ['r . .'],
+    }),
+    struck('tambourine', 'Tambourine', 'tambourine', 0, 0.35, ['. . x?', 'x? . x?'], {
+      light: ['. . x'],
     }),
   ],
 
   lineup: [
     'tuba',
-    'clarinets',
-    'organ',
     'snare',
+    'calliope',
+    'glock',
+    'pah',
+    'organ',
+    'clarinet',
+    'bassoon',
+    'xylo',
+    'piccolo',
     'bassdrum',
     'trumpet',
-    'glock',
-    'piccolo',
-    'trombone',
-    'xylophone',
-    'sax',
     'horn',
-    'bassoon',
-    'euphonium',
-    'clarinet',
-    'guitar',
+    'triangle',
+    'harp',
+    'tambourine',
   ],
 
-  // The last third: the snare rolls into every bar and the brass doubles the off-beats.
+  // The last third: the strings of the roundabout break into a skipping waltz figure and the timpani beats the first count.
   finale: [
-    line('snare', 0, 0.36, ['x x? x x? x x x? x']),
-    line('trombone_stac', 48, 0.4, ['. a+c . a+c . a+c . a+c']),
-    line('tambourine', 0, 0.3, ['x x? x x? x x? x x?']),
+    line('violin_spic', 65, 0.4, ['a c b c a c']),
+    line('timpani', 41, 0.5, ['r . .']),
+    line('sleighbells', 0, 0.3, ['. x x']),
   ],
-  // Splash Frenzy is a circus gallop: the trumpets' "da-da-da DAA", the piccolo trilling, the tuba at the double.
+  // The ride at full speed: the organ spins the opening of the tune twice a bar over the whole fair.
   frenzy: [
-    line('trumpet_stac', 60, 0.6, [
-      "5 5 5 . 1' . 3' . 5' . 3' . 1' . . .",
-      "5 5 5 . 2' . 4' . 5' . 4' . 2' . . .",
-    ]),
-    line('flute_stac', 77, 0.34, ['a c d c a c d c a c d c a c d c']),
-    line('tuba_stac', 34, 0.7, ['z . f . z . f .']),
-    line('trombone_stac', 48, 0.4, ['. a+c . a+c . a+c . a+c']),
-    line('snare', 0, 0.4, ['x x? x? x x x? x? x x x? x? x x x! x! x!']),
-    line('bass_drum', 0, 0.8, ['x . x . x . x .']),
-    line('cymbal_crash', 0, 0.3, ['x . . . . . . .', '.']),
+    line('syn_calliope', 65, 0.7, ["5 3 5 1' 5 3 5 1' 3' 1' 5 3"], true),
+    line('glock', 77, 0.34, ['a b c d c b']),
+    line('snare', 0, 0.4, ['x! x x x! x x']),
+    line('bass_drum', 0, 0.8, ['x . x']),
+    line('cymbal_crash', 0, 0.3, ['x . .']),
+    line('timpani', 41, 0.55, ['r . f']),
   ],
 
-  // An open bandstand; the brass band's own voices for the fanfare, the closing chord and the chimes.
+  // An open bandstand; the fair's own band plays the set pieces.
   room: BANDSTAND_ROOM,
   palette: {
     instruments: {
       roll: 'snare_roll',
       shimmer: 'tambourine',
-      ting: 'tambourine',
+      ting: 'triangle',
       boom: 'tuba_stac',
       bass: 'tuba_stac',
       sustain: 'trombone_sus',
       pad: 'horn_sus',
+      lead: 'syn_calliope',
       pluck: 'marimba',
+      chime: 'glock',
+      tap: 'xylo',
+      knock: 'marimba',
     },
     shifts: { pad: -12 },
   },
