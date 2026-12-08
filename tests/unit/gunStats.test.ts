@@ -73,7 +73,7 @@ describe('big multipliers', () => {
     expect(formatMultiplier(45.8)).toBe('45.8');
     expect(formatMultiplier(154.1)).toBe('154');
     expect(formatMultiplier(8505.6)).toBe('8,506');
-    expect(formatMultiplier(973685)).toBe('974K');
+    expect(formatMultiplier(973685)).toBe('973,685');
     expect(formatStat('coins', 10206.7)).toBe('×10,207');
     expect(formatGain('coins', 1701.1)).toBe('+1,701');
   });
@@ -86,6 +86,7 @@ describe('big multipliers', () => {
 
   it('counts into the trillions', () => {
     expect(formatCount(160_000_000_000)).toBe('160B');
+    expect(formatCount(9_999_999)).toBe('9,999,999');
     expect(formatCount(2_300_000_000_000)).toBe('2.3T');
   });
 });

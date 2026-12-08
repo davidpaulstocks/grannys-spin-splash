@@ -9,6 +9,7 @@ import {
   GUN_LADDER_DEFS,
   LADDER_BOOST_STEP,
   LADDER_PRICE_STEP,
+  LADDER_TOP_COST,
   MAX_GUN_LEVEL,
 } from '../../src/entities/gun/gun.data';
 import { RARITY_ORDER } from '../../src/entities/gun/gun.types';
@@ -77,6 +78,7 @@ describe('the gun ladder', () => {
     mythic.forEach((g) => {
       price *= LADDER_PRICE_STEP;
       boost *= LADDER_BOOST_STEP;
+      // Prices are rounded to two figures, so a step of about 1.5% can sit up to 5% off the chain.
       expect(g.cost / price, g.id).toBeGreaterThan(0.95);
       expect(g.cost / price, g.id).toBeLessThan(1.05);
       expect(g.coinBoost / boost, g.id).toBeGreaterThan(0.99);
@@ -85,7 +87,25 @@ describe('the gun ladder', () => {
       expect(g.powerRating / previous.powerRating, g.id).toBeLessThan(1.3);
       previous = g;
     });
-    expect(GUN_LADDER.find((g) => g.id === 'volcano_blaster')?.cost).toBe(2400000);
+    expect(GUN_LADDER.find((g) => g.id === 'volcano_blaster')?.cost).toBe(2000000);
+  });
+
+  it('takes the last blaster to exactly the top price, with price and boost on the same step', () => {
+    const mega = GUN_LADDER.find((g) => g.id === 'mega_cannon');
+    const last = GUN_LADDER[GUN_LADDER.length - 1];
+    expect(LADDER_BOOST_STEP).toBe(LADDER_PRICE_STEP);
+    expect(LADDER_PRICE_STEP).toBeGreaterThan(1);
+    expect(LADDER_PRICE_STEP).toBeLessThan(1.05);
+    expect(last?.cost).toBe(LADDER_TOP_COST);
+    expect(last?.cost).toBe(5_000_000);
+    expect(last?.coinBoost).toBeCloseTo(
+      (mega?.coinBoost ?? 0) * (LADDER_TOP_COST / (mega?.cost ?? 1)),
+      0,
+    );
+    // Two significant figures, except the round numbers below a million.
+    for (const g of GUN_LADDER.filter((x) => x.order > (mega?.order ?? 0))) {
+      expect(Number(g.cost.toPrecision(2)), g.id).toBe(g.cost);
+    }
   });
 
   it('keeps the Macaron Blaster last, alone in its rarity, with the highest price, boost and power', () => {
@@ -101,15 +121,13 @@ describe('the gun ladder', () => {
     }
   });
 
-  it('tops each of the three new rarities with its prize gun, and prices the last gun in billions', () => {
+  it('tops each of the three new rarities with its prize gun, and prices no blaster past five million', () => {
     const top = (rarity: string): string | undefined =>
       GUN_LADDER.filter((g) => g.rarity === rarity).pop()?.id;
     expect(top('cosmic')).toBe('supernova');
     expect(top('titan')).toBe('omega_soaker');
     expect(GUN_LADDER.filter((g) => g.rarity === 'fabled')).toHaveLength(12);
-    const last = GUN_LADDER[GUN_LADDER.length - 1];
-    expect(last?.cost).toBeGreaterThan(1e11);
-    expect(last?.cost).toBeLessThan(1e12);
+    for (const g of GUN_LADDER) expect(g.cost, g.id).toBeLessThanOrEqual(5_000_000);
   });
 
   it('keeps the old ids and the prices the owner decided', () => {
