@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { MAP_CAGE_WIDTH, captiveOffset } from '../../src/scenes/map/captiveRules';
+import { PILL_DROP, PILL_HEIGHT, PILL_WIDTH } from '../../src/scenes/map/mapMarks';
 import { buildMapModel } from '../../src/scenes/map/mapModel';
 import {
   ARRIVE_PX,
@@ -295,5 +297,38 @@ describe('the waddle', () => {
     expect(waddlePose(Math.PI / 2).squash).toBeCloseTo(0);
     expect(waddlePose(Math.PI / 2).rockDeg).toBeCloseTo(6);
     expect(waddlePose((3 * Math.PI) / 2).rockDeg).toBeCloseTo(-6);
+  });
+});
+
+describe('the caged bandleader beside a landmark', () => {
+  const models = [
+    sideways,
+    wideSideways,
+    upright,
+    buildMapModel(false, { width: 1040, height: 1280 }),
+  ];
+
+  it('stands on the other side of every landmark from Granny, never under her', () => {
+    for (const model of models) {
+      for (const place of model.places) {
+        const cage = captiveOffset(model, place);
+        const granny = standSpot(model, place);
+        expect(Math.sign(cage.x)).toBe(-Math.sign(granny.x - place.x));
+        expect(Math.abs(place.x + cage.x - granny.x)).toBeGreaterThan(MAP_CAGE_WIDTH);
+      }
+    }
+  });
+
+  it('clears the star pill under every landmark, and stays inside the map', () => {
+    for (const model of models) {
+      const across = model.wide ? model.length : model.thickness;
+      for (const place of model.places) {
+        const cage = captiveOffset(model, place);
+        const apart = Math.abs(cage.x) >= PILL_WIDTH / 2 + MAP_CAGE_WIDTH / 2;
+        expect(apart || cage.y <= PILL_DROP - PILL_HEIGHT / 2).toBe(true);
+        expect(place.x + cage.x - MAP_CAGE_WIDTH / 2).toBeGreaterThanOrEqual(0);
+        expect(place.x + cage.x + MAP_CAGE_WIDTH / 2).toBeLessThanOrEqual(across);
+      }
+    }
   });
 });

@@ -19,11 +19,10 @@ import {
   creatureFitHeight,
   padlockSpot,
 } from '../show/cageRules';
+import { MAP_CAGE_HEIGHT } from './captiveRules';
+import type { Point } from './mapRules';
 import { addSketchTexture, type PictureSource } from '../show/sketchTexture';
 
-/** The cage's height beside a landmark, px, and where its bottom centre stands from the place's point. */
-export const MAP_CAGE_HEIGHT = 150;
-export const MAP_CAGE_OFFSET = { x: -112, y: 78 } as const;
 /** It rattles for this long every this often, ms. */
 const RATTLE_EVERY_MS = 3200;
 const RATTLE_MS = 80;
@@ -39,6 +38,7 @@ export class MapCaptive {
     private readonly _scene: Phaser.Scene,
     parent: Phaser.GameObjects.Container,
     placeId: string,
+    offset: Point,
   ) {
     const keys = cageKeys(_scene);
     const width = MAP_CAGE_HEIGHT * CAGE_ASPECT;
@@ -72,7 +72,7 @@ export class MapCaptive {
         _scene.add.image(at.x, at.y, keys.padlock).setDisplaySize(lockH * PADLOCK_ASPECT, lockH),
       );
     }
-    this._box = _scene.add.container(MAP_CAGE_OFFSET.x, MAP_CAGE_OFFSET.y, parts);
+    this._box = _scene.add.container(offset.x, offset.y, parts);
     parent.add(this._box);
     this._timer = _scene.time.addEvent({
       delay: RATTLE_EVERY_MS,

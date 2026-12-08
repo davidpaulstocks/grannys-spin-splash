@@ -19,6 +19,7 @@ import {
 } from './placeArt';
 import { FOG_KEY, FOG_SIZE } from './placeArtGradients';
 import { MapCaptive } from './MapCaptive';
+import type { Point } from './mapRules';
 
 /** A tap on a place counts within its round tap area. */
 const TAP_REACH = PLACE_SIZE / 2;
@@ -103,15 +104,15 @@ export class MapPlace {
     this._lock.setVisible(this._look === 'locked' && level === 1);
   }
 
-  /** The place's bandleader, locked in its cage and sketched, stands beside the landmark (or is taken away). */
-  setCaptive(on: boolean): void {
+  /** The place's bandleader, locked in its cage and sketched, stands beside the landmark at `offset` from its point (or is taken away). */
+  setCaptive(on: boolean, offset: Point): void {
     if (on === (this._captive !== null)) return;
     if (!on) {
       this._captive?.destroy();
       this._captive = null;
       return;
     }
-    this._captive = new MapCaptive(this._scene, this.container, this.id);
+    this._captive = new MapCaptive(this._scene, this.container, this.id, offset);
   }
 
   /** The next place to play wears the gold ring, which breathes. */

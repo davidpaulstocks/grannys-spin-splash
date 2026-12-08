@@ -34,6 +34,7 @@ import type { MapPeek } from './MapPeek';
 import { playAdvance } from './MapReveal';
 import type { Point } from './mapRules';
 import type { MapSpace } from './MapSpace';
+import { captiveOffset } from './captiveRules';
 import { arrivedAt, nearestArrival, standSpot, walkBounds } from './walkRules';
 import { MAP_COIN_VALUE } from './walkExtras';
 
@@ -123,8 +124,10 @@ export class MapController {
     for (const [id, place] of built.places) {
       place.setNext(!advancing && id === this.next);
       // The next place's bandleader is still locked in its cage until the place has its three stars.
+      const spot = model.places.find((p) => p.id === id);
       place.setCaptive(
         !advancing && id === this.next && placeStars(saveManager.load(), id) < MAX_SHOW_STARS,
+        spot ? captiveOffset(model, spot) : { x: 0, y: 0 },
       );
       place.setSelected(!advancing && id === this.selected);
     }

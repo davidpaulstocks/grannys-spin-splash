@@ -156,16 +156,15 @@ export function walkBounds(model: MapModel, mist: number | null): Bounds {
     : { minX: m, maxX: model.thickness - m, minY: from, maxY: to };
 }
 
+/** Which side of a landmark Granny stands on: -1 to the left of it, 1 to the right (the side with room). */
+export function standSide(model: MapModel, place: Point): 1 | -1 {
+  if (model.wide) return place.x > STAND_SIDE_PX * 2 ? -1 : 1;
+  return place.x < model.thickness / 2 ? 1 : -1;
+}
+
 /** The spot Granny walks to for a landmark: beside it, on the side with room, a little below it. */
 export function standSpot(model: MapModel, place: Point): Point {
-  const side = model.wide
-    ? place.x > STAND_SIDE_PX * 2
-      ? -1
-      : 1
-    : place.x < model.thickness / 2
-      ? 1
-      : -1;
-  return { x: place.x + side * STAND_SIDE_PX, y: place.y + STAND_BELOW_PX };
+  return { x: place.x + standSide(model, place) * STAND_SIDE_PX, y: place.y + STAND_BELOW_PX };
 }
 
 /** True when Granny's feet are within ARRIVE_PX of a place's point. */
