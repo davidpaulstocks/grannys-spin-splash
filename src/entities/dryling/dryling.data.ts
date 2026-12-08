@@ -22,6 +22,8 @@ export const DRYLING_MATERIAL: Readonly<Record<SmallDrylingKind | 'boss', Materi
 
 /** The small Dry-ling of act two. */
 export const SMALL_DRYLING = {
+  /** The first place of the journey (0 is the Garden) whose show has one: the first two shows are left clear (in the first playtest three of the four players who met one never squirted it). */
+  fromPlace: 2,
   /** It arrives this far into the act, ms of act time. */
   arriveActMs: 8000,
   /** Seconds of water (or tap seconds) that soak it away. */
@@ -37,6 +39,8 @@ export const SMALL_DRYLING = {
 
 /** Sir Blowdry, the boss of act three. */
 export const SIR_BLOWDRY = {
+  /** The first place of the journey (0 is the Garden) whose show he comes to: never a player's first show. */
+  fromPlace: 1,
   /** He arrives this far into the act, ms, or as soon as the act's star is 90% full, whichever is first (so he always comes). */
   arriveActMs: 16000,
   /** He moves to the fastest-spinning instrument this often, ms, and the move takes this long. */

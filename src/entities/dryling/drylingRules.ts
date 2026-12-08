@@ -40,6 +40,16 @@ export function blowdryHealthSeconds(worldId: string, firstShow: boolean): numbe
   return firstShow ? seconds * SIR_BLOWDRY.firstShowHealthScale : seconds;
 }
 
+/** Whether a place's show has a small Dry-ling at all: from the third place of the journey on. */
+export function smallComesTo(worldId: string): boolean {
+  return placeIndexOf(worldId) >= SMALL_DRYLING.fromPlace;
+}
+
+/** Whether Sir Blowdry comes to a place's show at all: from the second place of the journey on. */
+export function bossComesTo(worldId: string): boolean {
+  return placeIndexOf(worldId) >= SIR_BLOWDRY.fromPlace;
+}
+
 /** Whether the small Dry-ling should arrive now: in act two, 8 s in, never twice. */
 export function smallArrives(act: number, actMs: number, alreadyCame: boolean): boolean {
   return act === 1 && !alreadyCame && actMs >= SMALL_DRYLING.arriveActMs;
@@ -57,6 +67,22 @@ export function bossArrives(
 ): boolean {
   if (act !== 2 || alreadyCame) return false;
   return actMs >= SIR_BLOWDRY.arriveActMs || progress >= SIR_BLOWDRY.fillCap;
+}
+
+/** Whether the small Dry-ling is due at this place's show now (`smallComesTo` and `smallArrives`). */
+export function smallDue(worldId: string, act: number, actMs: number, came: boolean): boolean {
+  return smallComesTo(worldId) && smallArrives(act, actMs, came);
+}
+
+/** Whether Sir Blowdry is due at this place's show now (`bossComesTo` and `bossArrives`). */
+export function bossDue(
+  worldId: string,
+  act: number,
+  actMs: number,
+  progress: number,
+  came: boolean,
+): boolean {
+  return bossComesTo(worldId) && bossArrives(act, actMs, progress, came);
 }
 
 /** The act's star fill with Sir Blowdry in the way: held at 90%. */

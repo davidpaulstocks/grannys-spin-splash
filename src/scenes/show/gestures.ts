@@ -23,8 +23,13 @@ export const SWEEP_INSTRUMENTS: readonly InstrumentId[] = [
 /** The glockenspiel is swept only when its part runs: this many notes in a bar or more. */
 export const GLOCK_SWEEP_MIN_NOTES = 8;
 
-/** How much of the usual water-stream fill each gesture gets. */
-export const STREAM_FILL: Readonly<Record<Gesture, number>> = { hold: 1, tap: 0.35, sweep: 0.25 };
+/**
+ * How much of the usual water-stream fill each gesture gets. A struck or swept instrument took 0.35
+ * and 0.25 until Poki's first playtest of the show (2026-12-08): newcomers only point, three of the
+ * Garden's first four instruments are struck or swept, and they could not get the band going. The
+ * stream now works on everything; the right gesture is quicker, not required.
+ */
+export const STREAM_FILL: Readonly<Record<Gesture, number>> = { hold: 1, tap: 0.7, sweep: 0.7 };
 /** How much of the usual tap-blast boost each gesture gets (a sweep is not meant to be tapped, but a tap is never wasted). */
 export const BLAST_FILL: Readonly<Record<Gesture, number>> = { hold: 0.25, tap: 1.25, sweep: 0.35 };
 

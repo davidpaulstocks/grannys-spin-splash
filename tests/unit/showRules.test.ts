@@ -49,7 +49,7 @@ describe('act sizes', () => {
     expect(gig.moving).toBe(0);
     expect(gig.roll).toBe(false);
     expect(gig.holdMs).toBe(ACT_HOLD_MS[0]);
-    expect(gigForBand(garden, 12, 2).holdMs).toBe(1000);
+    expect(gigForBand(garden, 12, 2).holdMs).toBe(ACT_HOLD_MS[2]);
     expect(gigForBand(garden, 7, 1).decayScale).toBe(ACT_DECAY_SCALE[1]);
     expect(gigForBand(garden, 12, 2).decayScale).toBeCloseTo(
       (ACT_DECAY_SCALE[2] ?? 1) * crowdFactor(12),

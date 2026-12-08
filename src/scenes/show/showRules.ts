@@ -36,9 +36,10 @@ export const CELEBRATION_FRENZY_MS = 12000;
 export const ACT_BONUS_TICKS = 6;
 
 /** How long a musician holds full speed before it starts to wind down, by act, ms (a scramble: it does not stay going). */
-export const ACT_HOLD_MS: readonly number[] = [1600, 1300, 1000];
+export const ACT_HOLD_MS: readonly number[] = [2000, 1600, 1300];
 /** How much faster than the venue's base wind-down a musician slows, by act (before the crowd's easing). */
-export const ACT_DECAY_SCALE: readonly number[] = [1.7, 2.7, 1.8];
+/* Eased after the same playtest (they were 1.7 / 2.7 / 1.8 with holds of 1.6 / 1.3 / 1.0 s): real newcomers kept one or two instruments going where a driven player kept the band. */
+export const ACT_DECAY_SCALE: readonly number[] = [1.2, 1.8, 1.5];
 /**
  * One stream can only keep so many musicians going, so a crowd winds down more gently: bands up to
  * this many are at the act's full wind-down, bigger ones are eased by this over their size, never
@@ -53,23 +54,26 @@ export function crowdFactor(count: number): number {
   return Math.max(CROWD_MIN_FACTOR, Math.min(1, CROWD_REF / Math.max(1, count)));
 }
 
-/** An act's progress (0 to 1) rises while the mean charge is above this... */
-export const STAR_MIN_MEAN = 0.55;
-/** ...at up to this much a second (a full band wins an act in about nine seconds)... */
+/**
+ * An act's progress (0 to 1) rises while the mean charge is above this. It was 0.55, with the star
+ * draining below it; in Poki's first playtest of the show (2026-12-08, build 08c) nobody finished
+ * act two, and two phone players spent 50 and 110 seconds in act one, keeping one or two of four
+ * instruments going the whole time, without the star ever filling. So any music now fills the star,
+ * in proportion to how much of the band is playing, and the star never drains: the clock is the
+ * only thing a player can lose to.
+ */
+export const STAR_MIN_MEAN = 0.1;
+/** ...at up to this much a second (a full band wins an act in about nine seconds). */
 export const STAR_FILL_PER_S = 0.11;
-/** ...and falls by this much a second when the mean charge is below it. */
-export const STAR_DRAIN_PER_S = 0.03;
 /** The whole band at full speed at once adds this at a stroke, at most once in this many ms. */
 export const FULL_BAND_BONUS = 0.35;
 export const FULL_BAND_BONUS_GAP_MS = 4000;
 
-/** An act's progress after `dtSeconds` with the band's mean charge `mean`: filling above STAR_MIN_MEAN, draining below. */
+/** An act's progress after `dtSeconds` with the band's mean charge `mean`: filling above STAR_MIN_MEAN, holding below. */
 export function stepProgress(progress: number, mean: number, dtSeconds: number): number {
   const m = Math.min(1, Math.max(0, mean));
   const rate =
-    m > STAR_MIN_MEAN
-      ? (STAR_FILL_PER_S * (m - STAR_MIN_MEAN)) / (1 - STAR_MIN_MEAN)
-      : -STAR_DRAIN_PER_S;
+    m > STAR_MIN_MEAN ? (STAR_FILL_PER_S * (m - STAR_MIN_MEAN)) / (1 - STAR_MIN_MEAN) : 0;
   return Math.min(1, Math.max(0, progress + rate * dtSeconds));
 }
 

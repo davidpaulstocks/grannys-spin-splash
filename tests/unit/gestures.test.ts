@@ -151,9 +151,12 @@ describe('drying and joining', () => {
 describe('act progress', () => {
   it('fills at the full rate for a full band, slower for a weaker one, and drains below the minimum', () => {
     expect(stepProgress(0, 1, 1)).toBeCloseTo(STAR_FILL_PER_S);
-    expect(stepProgress(0, 0.775, 1)).toBeLessThan(STAR_FILL_PER_S / 2 + 0.001);
-    expect(stepProgress(0.5, 0.2, 1)).toBeLessThan(0.5);
-    expect(stepProgress(0, 0.2, 1)).toBe(0);
+    // Any music fills it, in proportion: one instrument of four is slow, not nothing.
+    expect(stepProgress(0, 0.25, 1)).toBeGreaterThan(0);
+    expect(stepProgress(0, 0.25, 1)).toBeLessThan(stepProgress(0, 0.5, 1));
+    // It never drains: a silent band holds what was earned.
+    expect(stepProgress(0.5, 0, 10)).toBe(0.5);
+    expect(stepProgress(0, 0.05, 1)).toBe(0);
     expect(stepProgress(0.99, 1, 5)).toBe(1);
   });
   it('gives the full-band bonus at most once every few seconds', () => {

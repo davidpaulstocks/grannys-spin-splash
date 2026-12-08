@@ -4,12 +4,16 @@ import { SIR_BLOWDRY, SMALL_DRYLING, SMALL_KINDS } from '../../src/entities/dryl
 import {
   blowdryHealthSeconds,
   bossArrives,
+  bossComesTo,
+  bossDue,
   capProgress,
   drylingPay,
   fastestIndex,
   placeIndexOf,
   settleSide,
   smallArrives,
+  smallComesTo,
+  smallDue,
   smallDrylingFor,
   soakAfter,
   spinnerSpacing,
@@ -67,6 +71,22 @@ describe('when they arrive', () => {
     expect(bossArrives(2, 4000, 0.9, false)).toBe(true);
     expect(bossArrives(2, 20000, 1, true)).toBe(false);
     expect(bossArrives(1, 20000, 1, false)).toBe(false);
+  });
+});
+
+describe('which shows they come to', () => {
+  it('leaves the first two shows clear of the small one and the first show clear of Sir Blowdry', () => {
+    const second = MAP_PLACES[1]?.id ?? '';
+    const third = MAP_PLACES[2]?.id ?? '';
+    expect(smallComesTo(FIRST)).toBe(false);
+    expect(smallComesTo(second)).toBe(false);
+    expect(smallComesTo(third)).toBe(true);
+    expect(bossComesTo(FIRST)).toBe(false);
+    expect(bossComesTo(second)).toBe(true);
+    expect(smallDue(FIRST, 1, SMALL_DRYLING.arriveActMs, false)).toBe(false);
+    expect(smallDue(third, 1, SMALL_DRYLING.arriveActMs, false)).toBe(true);
+    expect(bossDue(FIRST, 2, SIR_BLOWDRY.arriveActMs, 0.3, false)).toBe(false);
+    expect(bossDue(LAST, 2, SIR_BLOWDRY.arriveActMs, 0.3, false)).toBe(true);
   });
 });
 

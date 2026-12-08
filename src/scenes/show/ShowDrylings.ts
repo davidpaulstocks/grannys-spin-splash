@@ -20,11 +20,12 @@ import {
 } from '../../entities/dryling/dryling.data';
 import {
   blowdryHealthSeconds,
-  bossArrives,
+  bossComesTo,
+  bossDue,
   capProgress,
   drylingPay,
   fastestIndex,
-  smallArrives,
+  smallDue,
   smallDrylingFor,
   spinnerSpacing,
 } from '../../entities/dryling/drylingRules';
@@ -79,7 +80,8 @@ export class ShowDrylings {
    * until he has come (he comes at 90% at the latest, so the star never waits for ever).
    */
   capProgress(progress: number, act: number): number {
-    const pending = act === 2 && !this._bossCame && this._bossPictureReady();
+    const pending =
+      act === 2 && !this._bossCame && bossComesTo(this._d.world.id) && this._bossPictureReady();
     return capProgress(progress, this.bossOut || pending);
   }
 
@@ -186,10 +188,11 @@ export class ShowDrylings {
   }
 
   private _arrivals(f: DrylingFrame, band: readonly Spinner[]): void {
-    if (this._small === null && smallArrives(f.act, f.actMs, this._smallCame)) {
+    const here = this._d.world.id;
+    if (this._small === null && smallDue(here, f.act, f.actMs, this._smallCame)) {
       this._sendSmall(band);
     }
-    if (this._boss === null && bossArrives(f.act, f.actMs, f.progress, this._bossCame)) {
+    if (this._boss === null && bossDue(here, f.act, f.actMs, f.progress, this._bossCame)) {
       this._sendBoss(band);
     }
   }
