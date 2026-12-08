@@ -196,6 +196,24 @@ export class Spinner extends Phaser.GameObjects.Container {
     return true;
   }
 
+  /**
+   * Takes over another spinner's motion: its speed, the hold it still has at the top, its turn and
+   * its pulse. The Show lays its wall out again for a bigger band by building the new wall and
+   * handing each musician already playing to the spinner that takes their seat, so they keep their
+   * speed. The state picture is set at once, so no level-up is reported for the hand-over. A
+   * spinner that was held at the top by a lock (an act's splash wave) arrives unlocked with a
+   * fresh hold, so the band does not start winding down the instant the next act walks on.
+   */
+  adoptMotion(from: Spinner): void {
+    this.currentSpeed = from.currentSpeed;
+    this._holdUntilMs = from.locked ? this.holdMs : from._holdUntilMs;
+    this._pulse = from._pulse;
+    this._bladeGfx.rotation = from._bladeGfx.rotation;
+    this._picture?.setRotation(this._bladeGfx.rotation);
+    this.currentState = resolveState(this.currentSpeed);
+    applySpinnerArt(this.scene, this._bladeGfx, this._glowGfx, this.def, this.currentState);
+  }
+
   /** Instantly maxes this spinner out (Golden Splash power-up). */
   maxOut(): void {
     if (this.silenced) return;

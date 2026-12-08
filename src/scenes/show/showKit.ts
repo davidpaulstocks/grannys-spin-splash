@@ -1,0 +1,172 @@
+/**
+ * Everything the Show is made of, built once per scene run: the band on the wall, Granny and her
+ * blaster, the water and what it hits, aim and tap-to-blast, the colour returning to the picture,
+ * the HUD and the pay clock, and the light and music reactions. These are the same pieces a gig
+ * and Jam compose; the scene wires them to the show's rules.
+ */
+
+import type Phaser from 'phaser';
+
+import {
+  GAME_HEIGHT,
+  GAME_WIDTH,
+  GRANNY_Y_FROM_BOTTOM,
+  LOW_POWER,
+  WATER_PARTICLE_MAX_POOL,
+} from '../../config';
+import { FRENZY_DURATION_MS } from '../../config';
+import { Granny } from '../../entities/granny/Granny';
+import type { GrannyTalents } from '../../entities/granny/granny.types';
+import { Gun } from '../../entities/gun/Gun';
+import type { GunDef } from '../../entities/gun/gun.types';
+import { WaterCannon } from '../../entities/waterParticle/WaterCannon';
+import { WaterJet } from '../../entities/waterParticle/WaterJet';
+import { WaterParticle } from '../../entities/waterParticle/WaterParticle';
+import { GIGS_PER_VENUE, gigFor } from '../../entities/world/gigs.data';
+import type { WorldDef } from '../../entities/world/world.types';
+import { FrenzyMeter } from '../../systems/FrenzyMeter';
+import { InputManager } from '../../systems/InputManager';
+import { createPauseButton } from '../../ui/PauseButton';
+import { fromBottom } from '../../utils/view';
+import { FireControl } from '../game/FireControl';
+import { FrenzyController } from '../game/FrenzyController';
+import { LevelUpFlair } from '../game/LevelUpFlair';
+import { lightShowFor, NO_LIGHT_SHOW, type LightShow } from '../game/LightShow';
+import { MusicReactions } from '../game/MusicReactions';
+import { TapBlast } from '../game/TapBlast';
+import { WaterCollisions } from '../game/WaterCollisions';
+import { ColourBloom } from './ColourBloom';
+import { ShowHud } from './ShowHud';
+import { showLayout } from './showLayout';
+import { FINALE_FRENZY_MS } from './showRules';
+import { ShowPay } from './ShowPay';
+import { ShowWall } from './ShowWall';
+
+/** What building the show needs to know. */
+export interface ShowKitConfig {
+  readonly scene: Phaser.Scene;
+  readonly world: WorldDef;
+  readonly grannyId: string;
+  readonly talents: GrannyTalents;
+  readonly gun: GunDef;
+  /** The musicians on stage in the first act. */
+  readonly firstAct: number;
+  /** True while the water is live and blasts count. */
+  readonly playing: () => boolean;
+  readonly onPause: () => void;
+}
+
+/** The show's parts. */
+export interface ShowKit {
+  readonly wall: ShowWall;
+  readonly granny: Granny;
+  readonly gunSprite: Gun;
+  readonly input: InputManager;
+  readonly pool: Phaser.GameObjects.Group;
+  readonly cannon: WaterCannon;
+  readonly jet: WaterJet;
+  readonly fire: FireControl;
+  readonly collisions: WaterCollisions;
+  readonly bloom: ColourBloom | null;
+  readonly hud: ShowHud;
+  readonly pay: ShowPay;
+  readonly music: MusicReactions;
+  readonly lights: Pick<LightShow, 'update' | 'hintMissing' | 'fullPop' | 'rest'>;
+  readonly flair: LevelUpFlair;
+  readonly frenzy: FrenzyController;
+  readonly meter: FrenzyMeter;
+}
+
+/** Builds the show's parts, the first act already on the wall. */
+export function buildShowKit(c: ShowKitConfig): ShowKit {
+  const { scene, world, talents, gun } = c;
+  const wall = new ShowWall(scene, world, talents);
+  wall.layOut(c.firstAct);
+  const granny = new Granny(
+    scene,
+    GAME_WIDTH / 2,
+    fromBottom(GAME_HEIGHT - GRANNY_Y_FROM_BOTTOM),
+    c.grannyId,
+  );
+  const gunSprite = new Gun(scene, gun.id, gun.handScale);
+  const input = new InputManager(scene);
+  const pool = scene.add.group({
+    classType: WaterParticle,
+    maxSize: WATER_PARTICLE_MAX_POOL,
+    runChildUpdate: true,
+  });
+  const cannon = new WaterCannon(scene, gun, pool);
+  const jet = new WaterJet(scene, pool);
+  jet.drawBehind(gunSprite);
+  const bloom = ColourBloom.create(scene, world.id, () => wall.spinners);
+  const hud = new ShowHud(scene, showLayout());
+  const pay = new ShowPay({
+    scene,
+    gun,
+    spinners: () => wall.spinners,
+    frenzyActive: () => frenzy.active,
+    coinPoint: () => showLayout().coinPoint,
+  });
+  // The finale's Splash Frenzy is eight seconds, not the gig's five.
+  const frenzy = new FrenzyController(
+    scene,
+    () => wall.spinners,
+    () => pay.jackpotStarted(),
+    () => ({
+      ...talents,
+      frenzyLength: talents.frenzyLength * (FINALE_FRENZY_MS / FRENZY_DURATION_MS),
+    }),
+  );
+  const collisions = new WaterCollisions({
+    scene,
+    pool,
+    visitors: { tryBlock: () => false },
+    spinners: wall.spinners,
+    activeSpinners: () => wall.spinners,
+    gun,
+    frenzy,
+    talents,
+  });
+  const tapBlast = new TapBlast({
+    scene,
+    input,
+    spinners: () => wall.spinners,
+    seatOf: (spinner) => wall.spinners.indexOf(spinner),
+    gun: () => gun,
+    live: c.playing,
+    onHit: (spinner) => {
+      if (frenzy.active) pay.frenzyTap(spinner);
+    },
+  });
+  input.on('blast', () => tapBlast.blast());
+  const fire = new FireControl({
+    scene,
+    input,
+    granny,
+    gunSprite,
+    cannon,
+    jet,
+    gun,
+    activeSpinners: () => wall.spinners,
+  });
+  createPauseButton(scene, input, c.onPause);
+  return {
+    wall,
+    granny,
+    gunSprite,
+    input,
+    pool,
+    cannon,
+    jet,
+    fire,
+    collisions,
+    bloom,
+    hud,
+    pay,
+    music: new MusicReactions(scene, world, gigFor(world, GIGS_PER_VENUE - 1)),
+    lights: LOW_POWER ? NO_LIGHT_SHOW : lightShowFor(scene, world.id, () => wall.spinners, granny),
+    flair: new LevelUpFlair(scene, world),
+    frenzy,
+    meter: new FrenzyMeter(),
+  };
+}

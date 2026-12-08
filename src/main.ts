@@ -19,6 +19,7 @@ import {
 import type { BotSim } from './dev/botSim';
 import type { RenderBands } from './dev/renderBand';
 import type { EntranceDebug, RevealDebug } from './dev/revealDebug';
+import type { ShowDebug } from './dev/showDebug';
 import { setViewSize, view } from './utils/view';
 import * as poki from './poki';
 import { BootScene } from './scenes/BootScene';
@@ -28,6 +29,7 @@ import { GameScene } from './scenes/GameScene';
 import { HomeScene } from './scenes/HomeScene';
 import { HUDScene } from './scenes/HUDScene';
 import { JamScene } from './scenes/JamScene';
+import { ShowScene } from './scenes/ShowScene';
 import { ListenScene } from './scenes/ListenScene';
 import { PauseScene } from './scenes/PauseScene';
 import { ShopScene } from './scenes/ShopScene';
@@ -45,6 +47,8 @@ declare global {
     __revealGun?: RevealDebug;
     /** Dev-only: plays a granny's entrance without her joining (src/dev/revealDebug.ts). */
     __showGranny?: EntranceDebug;
+    /** Dev-only: drives and inspects the Show (src/dev/showDebug.ts). */
+    __showDebug?: ShowDebug;
     /** Dev-only: renders each band offline and measures its loudness (src/dev/renderBand.ts). */
     __renderBands?: RenderBands;
   }
@@ -102,6 +106,7 @@ async function boot(): Promise<void> {
       GranniesScene,
       GameScene,
       JamScene,
+      ShowScene,
       ListenScene,
       HUDScene,
       ResultsScene,
@@ -131,7 +136,7 @@ async function boot(): Promise<void> {
    * A gig cannot be re-laid while it runs: when the screen is turned it starts again from the
    * count-in. The results screen is built for one way up, so a turn shows the same result again.
    */
-  const RESTARTED_ON_TURN = ['GameScene', 'JamScene', 'ResultsScene'];
+  const RESTARTED_ON_TURN = ['GameScene', 'JamScene', 'ShowScene', 'ResultsScene'];
   /**
    * Fits the canvas to the page as it is now. Poki's Inspector showed the game cropped, or left
    * small, after it changed the size of the frame the game sits in: the canvas kept the size from
@@ -217,6 +222,9 @@ async function boot(): Promise<void> {
     // is never in a production bundle.
     void import('./dev/botSim').then(({ installBotSim }) => {
       window.__bot = installBotSim(game);
+    });
+    void import('./dev/showDebug').then(({ installShowDebug }) => {
+      window.__showDebug = installShowDebug(game);
     });
     void import('./dev/renderBand').then(({ renderBands }) => {
       window.__renderBands = renderBands;
