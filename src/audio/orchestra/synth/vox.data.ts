@@ -58,7 +58,8 @@ export const VOX = {
 
 /** The robot: a narrow pulse whose formants slide between two vowels, with a little ring modulation. */
 export const ROBOT = {
-  level: 0.3,
+  // Measured with __renderSynths: 0.3 peaked at 0.10, a third of the other leads.
+  level: 1.0,
   shape: { attack: 0.02, decay: 0.55, release: 0.1 } satisfies EnvelopeShape,
   duty: 0.2,
   sweepSeconds: 0.22,
@@ -69,7 +70,8 @@ export const ROBOT = {
 
 /** A crew shout: three voices a little apart, pitch falling fast, a burst of breath. */
 export const SHOUT = {
-  level: 0.32,
+  // Measured with __renderSynths: 0.32 peaked at 0.20.
+  level: 0.7,
   shape: { attack: 0.008, decay: 0.24, release: 0.05 } satisfies EnvelopeShape,
   baseHz: 170,
   detune: [0.965, 1, 1.045],

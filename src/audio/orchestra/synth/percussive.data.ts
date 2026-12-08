@@ -61,7 +61,8 @@ export const SNARE = {
 
 /** Clap: three quick bursts, then a tail. */
 export const CLAP = {
-  level: 0.6,
+  // Measured with __renderSynths: 0.6 peaked at 0.23.
+  level: 1.1,
   hz: 1250,
   q: 0.9,
   burstOffsets: [0, 0.012, 0.026],
