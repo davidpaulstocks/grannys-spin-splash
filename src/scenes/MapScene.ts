@@ -162,7 +162,6 @@ export class MapScene extends Phaser.Scene {
         ? fromShares(m, recalled.x, recalled.y)
         : standSpot(m, space.point(startId) ?? { x: 0, y: 0 }),
       bounds: walkBounds(m),
-      placesReached: MAP_PLACES.length,
       windowLength: m.wide ? view.width : view.height,
       onScroll: (offset) => space.place(offset),
       toMap: (x, y) => space.toMap(x, y),
@@ -174,8 +173,12 @@ export class MapScene extends Phaser.Scene {
         this._hud.setDimmed(map !== null);
       },
       onTouch: () => ctl.touch(),
-      onCollect: () => ctl.collectCoin(),
-      onArrive: () => this._hud.setCoins(saveManager.load().vault),
+      onCollect: (spot) => ctl.collectCoin(spot),
+      onArrive: () => {
+        this._hud.setCoins(saveManager.load().vault);
+        // The coins just gathered may have made the next blaster affordable: its offer rises at once.
+        this._offers.ensure();
+      },
       rescued,
     });
     this._bounds = { left: view.left, right: view.right, top: view.top, bottom: layout.fade.y };

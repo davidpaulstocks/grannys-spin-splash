@@ -125,6 +125,7 @@ export class SaveManager {
         ? Object.fromEntries(MAP_PLACES.map((p) => [p.id, TEST_STARS_PER_GIG]))
         : {},
       openedPlaces: everything ? MAP_PLACES.map((p) => p.id) : [],
+      mapCoins: { serial: 0, count: 0, value: 0, taken: [] },
       finaleSeen: false,
       gesturesDone: [],
       tapsMade: 0,

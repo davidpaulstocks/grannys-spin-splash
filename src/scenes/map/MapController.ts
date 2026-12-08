@@ -37,7 +37,8 @@ import type { MapSpace } from './MapSpace';
 import { captiveOffset } from './captiveRules';
 import { MapTease } from './MapTease';
 import { arrivedAt, nearestArrival, standSpot } from './walkRules';
-import { MAP_COIN_VALUE } from './walkExtras';
+import { takeCoin } from './mapCoinRules';
+import type { CoinSpot } from './walkExtras';
 
 /** What the controller works with. */
 export interface MapControllerDeps {
@@ -202,10 +203,14 @@ export class MapController {
     this._tease.update(time, this.rig.walker.position);
   }
 
-  /** A coin picked up: a few coins into the bank (the pill follows when the coin reaches it). */
-  collectCoin(): void {
+  /** A coin picked up: its worth into the bank and the coin marked taken in the save (the pill follows when the coin reaches it). */
+  collectCoin(spot: CoinSpot): void {
     const save = saveManager.load();
-    saveManager.save({ ...save, vault: save.vault + MAP_COIN_VALUE });
+    saveManager.save({
+      ...save,
+      vault: save.vault + spot.value,
+      mapCoins: takeCoin(save.mapCoins, spot.index),
+    });
   }
 
   /** The Grand Finale's button, when every place is restored: it pops in with a fanfare the first time, and stays. */

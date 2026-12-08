@@ -25,9 +25,8 @@ import {
   type WalkState,
 } from '../../src/scenes/map/walkRules';
 import {
-  COINS_PER_PLACE,
   COIN_REACH_PX,
-  coinScatter,
+  coinSpots,
   coinsInReach,
   edgeArrow,
   waddlePose,
@@ -198,22 +197,25 @@ describe('the camera', () => {
 
 describe('coins to find', () => {
   const places = Array.from({ length: 8 }, (_, i) => ({
+    id: `p${i}`,
     x: 400 + (i % 2) * 400,
     y: 4000 - i * 380,
   }));
   const bounds = walkBounds(upright);
+  const ids = places.map((p) => p.id);
 
-  it('scatters up to three around each place reached, the same every time', () => {
-    const a = coinScatter(places, 4, bounds);
-    const b = coinScatter(places, 4, bounds);
+  it('lies by the anchors only, the same every time, with their number and worth', () => {
+    const a = coinSpots(places, ids.slice(2, 5), 2, 3, 450, [], bounds);
+    const b = coinSpots(places, ids.slice(2, 5), 2, 3, 450, [], bounds);
     expect(a).toEqual(b);
-    expect(a.length).toBeLessThanOrEqual(4 * COINS_PER_PLACE);
-    expect(a.length).toBeGreaterThan(4 * COINS_PER_PLACE - 4);
+    expect(a.length).toBeGreaterThan(3);
+    expect(a.length).toBeLessThanOrEqual(6);
     expect(new Set(a.map((c) => c.id)).size).toBe(a.length);
+    for (const coin of a) expect(coin.value).toBe(450);
   });
 
   it('puts none on a landmark, outside the bounds or under the controls', () => {
-    const coins = coinScatter(places, 8, bounds, 3000);
+    const coins = coinSpots(places, ids, 2, 1, 5, [], bounds, 3000);
     for (const coin of coins) {
       expect(coin.x).toBeGreaterThanOrEqual(bounds.minX);
       expect(coin.x).toBeLessThanOrEqual(bounds.maxX);
@@ -224,24 +226,37 @@ describe('coins to find', () => {
     }
   });
 
-  it('adds coins as more places are reached, keeping the earlier ones where they were', () => {
-    const few = coinScatter(places, 2, bounds);
-    const more = coinScatter(places, 5, bounds);
-    expect(more.length).toBeGreaterThan(few.length);
-    expect(more.slice(0, few.length)).toEqual(few);
+  it('leaves out the coins already taken and moves with a new set', () => {
+    const all = coinSpots(places, ids.slice(0, 2), 2, 1, 5, [], bounds);
+    const some = coinSpots(places, ids.slice(0, 2), 2, 1, 5, [0], bounds);
+    expect(some.length).toBe(all.length - 1);
+    expect(some.some((c) => c.index === 0)).toBe(false);
+    const next = coinSpots(places, ids.slice(0, 2), 2, 2, 5, [], bounds);
+    expect(next[0]).not.toEqual(all[0]);
   });
 
   it('collects a coin within reach', () => {
-    const coins = [
-      { id: 'near', x: 100, y: 100 },
-      { id: 'far', x: 100 + COIN_REACH_PX + 5, y: 100 },
-    ];
+    const coin = (id: string, x: number) => ({ id, index: 0, value: 5, x, y: 100 });
+    const coins = [coin('near', 100), coin('far', 100 + COIN_REACH_PX + 5)];
     expect(coinsInReach({ x: 100, y: 100 }, coins)).toEqual(['near']);
   });
 
-  it('scatters on the wide map too, above its control band', () => {
-    const wide = Array.from({ length: 6 }, (_, i) => ({ x: 300 + i * 500, y: i % 2 ? 450 : 250 }));
-    const coins = coinScatter(wide, 6, walkBounds(sideways), 500);
+  it('lies on the wide map too, above its control band', () => {
+    const wide = Array.from({ length: 6 }, (_, i) => ({
+      id: `w${i}`,
+      x: 300 + i * 500,
+      y: i % 2 ? 450 : 250,
+    }));
+    const coins = coinSpots(
+      wide,
+      wide.map((w) => w.id),
+      2,
+      1,
+      5,
+      [],
+      walkBounds(sideways),
+      500,
+    );
     expect(coins.length).toBeGreaterThan(0);
     for (const coin of coins) expect(coin.y).toBeLessThanOrEqual(500);
   });

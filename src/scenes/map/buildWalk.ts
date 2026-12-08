@@ -19,7 +19,8 @@ import type { Point } from './mapRules';
 import { MapParade } from './MapParade';
 import { MapWalker } from './MapWalker';
 import { type Bounds } from './walkRules';
-import { coinScatter, type CoinSpot } from './walkExtras';
+import { coinAnchors, MAP_COINS_PER_PLACE, passedIds } from './mapCoinRules';
+import { coinSpots, type CoinSpot } from './walkExtras';
 
 export interface WalkRig {
   readonly walker: MapWalker;
@@ -39,8 +40,6 @@ export interface WalkRigConfig {
   /** Where Granny starts, and the bounds she may walk in. */
   readonly start: Point;
   readonly bounds: Bounds;
-  /** How many places (from the first) have coins around them. */
-  readonly placesReached: number;
   readonly windowLength: number;
   readonly onScroll: (offset: number) => void;
   readonly toMap: (worldX: number, worldY: number) => Point;
@@ -73,7 +72,19 @@ export function buildWalk(scene: Phaser.Scene, c: WalkRigConfig): WalkRig {
     onTouch: c.onTouch,
   });
   const band = c.model.wide ? c.toMap(0, c.layout.fade.y).y - COIN_BAND_MARGIN : null;
-  const spots = coinScatter(c.model.places, c.placesReached, c.bounds, band);
+  // Coins lie only by the last places passed: none in the pencil-sketch world ahead, none before a place is passed.
+  const set = c.save.mapCoins;
+  const anchors = set.count > 0 ? coinAnchors(passedIds(c.save)) : [];
+  const spots = coinSpots(
+    c.model.places,
+    anchors,
+    MAP_COINS_PER_PLACE,
+    set.serial,
+    set.value,
+    set.taken,
+    c.bounds,
+    band,
+  );
   const coins = new MapCoins(scene, c.built.container, spots, {
     toScreen: c.toScreen,
     pill: c.layout.coins,

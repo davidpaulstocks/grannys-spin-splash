@@ -8,7 +8,11 @@ import { placeIndexOf } from '../../systems/blasterNeed';
 import { isPassed, placeStars, recordShow, type ShowRecord } from '../../systems/Journey';
 import { nextReward, type NextReward } from '../../systems/Rewards';
 import type { SaveManager } from '../../systems/SaveManager';
+import { mintCoinSet } from '../map/mapCoinRules';
+import { expectedIndex } from '../../systems/blasterNeed';
+import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { chestCoinsFor, grantChestCoins } from './chestRules';
+import { attemptTotal } from './showEconomy';
 import { ACT_COUNT } from './showRules';
 
 /** What a finished show is banked from. */
@@ -46,6 +50,13 @@ export function bankShow(saves: SaveManager, input: BankInput): BankedShow {
   const placeIndex = placeIndexOf(input.worldId);
   const chest = record.passed && placeIndex >= 0 ? chestCoinsFor(placeIndex) : 0;
   if (chest > 0) grantChestCoins(saves, input.worldId, chest);
+  // A fresh set of coins for the map after every show, win or lose: what was left is replaced, never added to.
+  const lastIndex = MAP_PLACES.length - 1;
+  const afterChest = saves.load();
+  saves.save({
+    ...afterChest,
+    mapCoins: mintCoinSet(afterChest, attemptTotal(lastIndex, expectedIndex(lastIndex))),
+  });
   const passed = isPassed(record.save, input.worldId);
   const almost = !passed;
   const next = nextReward(saves.load());

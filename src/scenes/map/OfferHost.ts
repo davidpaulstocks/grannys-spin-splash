@@ -39,6 +39,11 @@ export class OfferHost {
     return nextReward(saveManager.load())?.canAfford === true;
   }
 
+  /** Puts an offer up only if none stands and one is due (a coin just gathered may have made the next blaster affordable). */
+  ensure(): void {
+    if (!this._offer) this.refresh();
+  }
+
   /** Puts an offer up (after `delayMs`) if one is due, or takes a stale one down. */
   refresh(delayMs = 0): void {
     const { scene } = this._d;
