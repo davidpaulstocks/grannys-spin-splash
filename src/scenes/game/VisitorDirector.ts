@@ -8,34 +8,20 @@
 
 import type Phaser from 'phaser';
 
-import { GAME_WIDTH } from '../../config';
-
 import { audioOrchestra } from '../../audio/AudioOrchestra';
 import type { Accent } from '../../audio/orchestra/setPieces';
 import * as SFX from '../../audio/SFX';
 import type { GrannyTalents } from '../../entities/granny/granny.types';
-import { NO_TALENTS, shooHits } from '../../entities/granny/talents';
+import { NO_TALENTS } from '../../entities/granny/talents';
 import type { GunDef } from '../../entities/gun/gun.types';
 import type { Spinner } from '../../entities/spinner/Spinner';
 import { SpinnerState } from '../../entities/spinner/spinner.types';
 import { VISITOR_DEFS } from '../../entities/visitor/visitor.data';
-import {
-  BLOCKER,
-  SITTER_HITS,
-  THIEF,
-  VISIT_MOTION as M,
-  VISIT_PAY,
-} from '../../entities/visitor/visitorTuning.data';
-import type {
-  VisitorDef,
-  VisitorHit,
-  VisitorId,
-  VisitorKind,
-} from '../../entities/visitor/visitor.types';
+import { THIEF, VISIT_MOTION as M, VISIT_PAY } from '../../entities/visitor/visitorTuning.data';
+import type { VisitorHit, VisitorId, VisitorKind } from '../../entities/visitor/visitor.types';
 import type { Visitor, VisitorAimPoint } from '../../entities/visitor/Visitor';
 import { BlockerVisitor } from '../../entities/visitor/BlockerVisitor';
-import { pickCluster, type ClusterCandidate } from '../../entities/visitor/blockerCluster';
-import { createVisitor, type PlacedSpec } from '../../entities/visitor/createVisitor';
+import { createVisitor } from '../../entities/visitor/createVisitor';
 import { stealPerTick } from '../../entities/visitor/theft';
 import { ThiefVisitor } from '../../entities/visitor/ThiefVisitor';
 import { fetchVisitorArt } from '../../entities/visitor/visitorArtLoader';
@@ -45,11 +31,11 @@ import { spawnSparks } from '../../entities/waterParticle/splashVFX';
 import type { WaterParticle } from '../../entities/waterParticle/WaterParticle';
 import type { GigDef } from '../../entities/world/gigs.data';
 import { starTargets } from '../../entities/world/starTargets';
-import { wallAreaFor } from '../../entities/world/wallBuilder';
 import type { WorldDef } from '../../entities/world/world.types';
 import { spawnFloatingText } from '../../ui/FloatingText';
 import { COLOUR, COLOUR_HEX } from '../../utils/colour';
-import type { RewardLoop } from './RewardLoop';
+import { placeVisitor } from './visitorPlacement';
+import type { VisitorRewards, VisitorScheduler } from './visitorDirector.types';
 
 /** The warning sound for each kind, from the orchestra's own accents. */
 const TELEGRAPH_ACCENT: Readonly<Record<VisitorKind, Accent>> = {
@@ -59,8 +45,6 @@ const TELEGRAPH_ACCENT: Readonly<Record<VisitorKind, Accent>> = {
 };
 /** Where the words float: above the place it happened. */
 const WORD_LIFT_PX = 44;
-/** Treats fly in the top part of the wall only. */
-const TREAT_HEIGHT_SHARE = 0.7;
 /** Coins thrown from where a payout happens spread this wide. */
 const COIN_SPREAD_PX = 24;
 
@@ -72,22 +56,26 @@ export interface VisitorDirectorDeps {
   readonly gun: GunDef;
   /** The fixed grid of instruments — never the Golden Spinner. */
   readonly spinners: () => readonly Spinner[];
-  readonly reward: RewardLoop;
+  readonly reward: VisitorRewards;
   readonly frenzyActive: () => boolean;
   readonly random?: RandomFn;
   /** The granny's talents: fewer hits to shoo, bigger treat pay. */
   readonly talents?: GrannyTalents;
+  /** The timetable to follow instead of the gig's (the Show's). */
+  readonly schedule?: VisitorScheduler;
+  /** What a three-star gig's coins would be, for sizing thefts and payouts, where there are no star targets (the Show). */
+  readonly thirdStar?: number;
 }
 
 export class VisitorDirector {
-  private readonly _schedule: ReturnType<typeof scheduleFor>;
+  private readonly _schedule: VisitorScheduler;
   private readonly _random: RandomFn;
   private _live: Visitor[] = [];
   private _lastDeflectAt = -Infinity;
 
   constructor(private readonly _d: VisitorDirectorDeps) {
     this._random = _d.random ?? Math.random;
-    this._schedule = scheduleFor(_d.world.id, _d.gig.index, this._random);
+    this._schedule = _d.schedule ?? scheduleFor(_d.world.id, _d.gig.index, this._random);
     fetchVisitorArt(_d.scene, _d.world.id);
   }
 
@@ -117,6 +105,23 @@ export class VisitorDirector {
     });
   }
 
+  /** Sends every visitor away at once (an act is over): a thief gives back what it took. */
+  dismissAll(): void {
+    for (const visitor of this._live) {
+      if (visitor instanceof ThiefVisitor && visitor.loot > 0) {
+        this._d.reward.payBurst([{ x: visitor.x, y: visitor.y }], visitor.loot);
+        visitor.clearLoot();
+      }
+      visitor.destroy();
+    }
+    this._live = [];
+  }
+
+  /** The visitors on stage now, by id, for the dev tools. */
+  get liveIds(): readonly VisitorId[] {
+    return this._live.map((v) => v.def.id);
+  }
+
   /** Tests one water particle against every live visitor; true if one took it. */
   tryBlock(particle: WaterParticle): boolean {
     for (const visitor of this._live) {
@@ -130,7 +135,7 @@ export class VisitorDirector {
 
   private _send(id: VisitorId): void {
     const def = VISITOR_DEFS[id];
-    const placed = this._place(def);
+    const placed = placeVisitor(this._d, def, this._random, this._live);
     if (!placed) return this._schedule.retrySoon();
     const visitor = createVisitor(this._d.scene, placed);
     this._live.push(visitor);
@@ -141,78 +146,20 @@ export class VisitorDirector {
     }
   }
 
-  /** Decides where a visitor goes: a cluster for a blocker, one instrument for a thief, a height for a treat. */
-  private _place(def: VisitorDef): PlacedSpec | null {
-    const d = this._d;
-    const area = wallAreaFor(d.world);
-    if (def.kind === 'sitter') {
-      const host = this._pickHost();
-      if (!host) return null;
-      const tiers = Math.max(0, d.gun.tier - 1);
-      const standard = Math.round(SITTER_HITS.base / (1 + SITTER_HITS.speedupPerTier * tiers));
-      const hitsNeeded = shooHits(Math.max(SITTER_HITS.min, standard), d.talents);
-      return { kind: 'sitter', spec: { def, dir: this._side(), host, hitsNeeded } };
-    }
-    if (def.kind === 'blocker') {
-      const cluster = pickCluster(this._freeCandidates(), this._random);
-      if (!cluster) return null;
-      return {
-        kind: 'blocker',
-        spec: {
-          def,
-          dir: cluster.x < GAME_WIDTH / 2 ? 1 : -1,
-          park: { x: cluster.x, y: cluster.y, radius: cluster.radius },
-          covered: cluster.members.map((m) => m.spinner),
-          hitsNeeded: shooHits(BLOCKER.baseHits + BLOCKER.hitsPerGigIndex * d.gig.index, d.talents),
-          fitToCluster: true,
-        },
-      };
-    }
-    const top = area.y + M.treatArcPx;
-    const bottom = area.y + area.height * TREAT_HEIGHT_SHARE;
-    const y = top + this._random() * Math.max(0, bottom - top);
-    return { kind: 'treat', spec: { def, dir: this._side(), y } };
-  }
-
-  private _side(): 1 | -1 {
-    return this._random() < 0.5 ? 1 : -1;
-  }
-
-  /** Instruments nothing is sitting on or covering. */
-  private _free(): Spinner[] {
-    const taken = new Set(this._live.flatMap((v) => v.occupied));
-    return this._d.spinners().filter((s) => !s.silenced && !taken.has(s));
-  }
-
-  private _freeCandidates(): (ClusterCandidate & { spinner: Spinner })[] {
-    return this._free().map((s) => ({
-      x: s.x,
-      y: s.y,
-      r: s.def.r * s.scaleX,
-      spinning: s.currentState !== SpinnerState.STOPPED,
-      spinner: s,
-    }));
-  }
-
-  /** A spinning instrument for a thief: one at full speed if there is one, never one already taken. */
-  private _pickHost(): Spinner | null {
-    const free = this._free();
-    const full = free.filter((s) => s.currentState === SpinnerState.FULL);
-    const spinning = free.filter((s) => s.currentState !== SpinnerState.STOPPED);
-    const pool = full.length > 0 ? full : spinning;
-    return pool[Math.min(pool.length - 1, Math.floor(this._random() * pool.length))] ?? null;
+  /** The coins a three-star gig here would pay: the Show's own figure, or the gig's third star target. */
+  private _third(): number {
+    return this._d.thirdStar ?? starTargets(this._d.gig)[2];
   }
 
   /** Coins for an outcome: a share of the gig's third star target, never less than a couple. */
   private _coins(fraction: number): number {
-    const third = starTargets(this._d.gig)[2];
-    return Math.max(VISIT_PAY.minCoins, Math.round(third * fraction));
+    return Math.max(VISIT_PAY.minCoins, Math.round(this._third() * fraction));
   }
 
   /** A thief's half-second: take its coins (counter to thief), and say so if it just flew off with them. */
   private _thiefActs(thief: ThiefVisitor): void {
     const at = { x: thief.x, y: thief.y };
-    const per = stealPerTick(starTargets(this._d.gig)[2]);
+    const per = stealPerTick(this._third());
     for (let i = thief.consumeSteals(); i > 0; i--) {
       const taken = this._d.reward.steal(per, at);
       if (taken <= 0) continue;

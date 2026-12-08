@@ -24,7 +24,7 @@ import { queueGunArt } from '../entities/gun/gunArtLoader';
 import { DEFAULT_GUN_ID, GUN_DEFS } from '../entities/gun/gun.data';
 import type { GunDef } from '../entities/gun/gun.types';
 import { gunAtLevel, gunLevelIn } from '../entities/gun/gunLevels';
-import { MAX_SPINNER_SPEED } from '../entities/spinner/spinner.data';
+import { SpinnerState } from '../entities/spinner/spinner.types';
 import { WORLD_DEFS } from '../entities/world/world.data';
 import type { WorldDef } from '../entities/world/world.types';
 import { drawWorldBackground, preloadWorldBackground } from '../entities/world/worldBackgrounds';
@@ -37,15 +37,11 @@ import { LEVEL_UP_ACCENT } from './game/levelUpAccent';
 import { bindPauseHandlers } from './game/pauseHandlers';
 import { buildShowKit, type ShowKit } from './show/showKit';
 import { showMemory } from './show/showMemory';
-import {
-  ACT_COUNT,
-  actSizes,
-  drainScaleFor,
-  floorFor,
-  fullBand,
-  meanCharge,
-  stepWetness,
-} from './show/showRules';
+import { actSizes, drainScaleFor, fullBand, WETNESS_MAX } from './show/showRules';
+import { SWEEP_GAIN_BASE } from './show/gestures';
+import { feedOrchestra } from './show/showAudio';
+import { runExtras, runShow } from './show/showFrame';
+import { showDebugState } from './show/showDebugState';
 import { ShowFlow } from './show/ShowFlow';
 import {
   isPlaying,
@@ -59,8 +55,6 @@ import { seatPans } from './show/ShowWall';
 
 /** The water is endless in a show (wetness is the bar): the tank is topped up when it falls under this share. */
 const TANK_REFILL_BELOW = 0.25;
-/** The score's arc (how big the room sounds) at the start of each act: the last act reaches the finale's strings. */
-const ARC_BY_ACT = [0.1, 0.43, 0.78] as const;
 
 export class ShowScene extends Phaser.Scene {
   private _world!: WorldDef;
@@ -111,6 +105,9 @@ export class ShowScene extends Phaser.Scene {
       firstAct: sizes[0],
       playing: () => isPlaying(state),
       onPause: () => this._pauseGame(),
+      act: () => state.act,
+      firstShow: state.firstShow,
+      nudgeWetness: (n) => (state.wetness = Math.min(WETNESS_MAX, state.wetness + n)),
     });
     this._kit = kit;
     this._flow = new ShowFlow({
@@ -126,7 +123,7 @@ export class ShowScene extends Phaser.Scene {
 
     kit.input.on('first-input', () => this._countIn.tap());
     kit.input.on('pause', () => this._pauseGame());
-    kit.meter.on('full', () => this._flow.actFull());
+    kit.meter.on('full', () => this._flow.fullBand(this.time.now));
     kit.meter.on('miniHigh', () => {
       audioOrchestra.onFrenzyNear();
       kit.lights.hintMissing();
@@ -171,46 +168,30 @@ export class ShowScene extends Phaser.Scene {
         audioOrchestra.accent(LEVEL_UP_ACCENT[result.state]);
         kit.flair.sparkBurst(spinner, result.state);
       }
+      if (
+        result.previous === SpinnerState.FULL &&
+        result.state !== SpinnerState.FULL &&
+        !spinner.locked &&
+        state.phase === 'play'
+      ) {
+        kit.fx.steam(spinner);
+      }
     }
     kit.meter.update(band.map((s) => ({ state: s.playingState })));
-    // The orchestra seats the full band from the start; a musician not yet on stage has no charge.
-    const charges = new Array<number>(fullBand(this._world)).fill(0);
-    kit.wall.charges(MAX_SPINNER_SPEED).forEach((c, i) => (charges[i] = c));
-    audioOrchestra.updateMix(charges.map((charge) => ({ charge })));
-    audioOrchestra.setRoundProgress(ARC_BY_ACT[Math.min(state.act, ACT_COUNT - 1)] ?? 0);
+    feedOrchestra(this._world, kit.wall, state.act);
     if (kit.cannon.tank < this._gun.tank * TANK_REFILL_BELOW) kit.cannon.refillInstantly();
     kit.fire.update(time, isPlaying(state), this._intro?.isPlaying() === true);
     kit.music.react(time, band, kit.frenzy.active);
     kit.lights.update(time, kit.frenzy.active);
     kit.collisions.update();
     kit.frenzy.updateWindow(time);
-    this._run(time, delta);
+    runShow(kit, state, this._flow, time, delta);
+    runExtras(kit, state, time, delta);
     kit.bloom?.update(time, delta, state.wetness, state.actsDone);
+    // A thief's take comes off the number the bank shows; otherwise it never falls.
+    state.shownCoins = Math.max(0, state.shownCoins - kit.pay.consumeStolen());
     state.shownCoins = Math.max(state.shownCoins, state.bank + kit.pay.displayedCoins(time));
     kit.hud.update(time, state.wetness, state.shownCoins);
-  }
-
-  /** What the show does each frame in its current phase: pays the band, and lets the wetness rise or fall. */
-  private _run(time: number, delta: number): void {
-    const { _kit: kit, _state: state } = this;
-    if (state.phase === 'dried') {
-      this._flow.windDown(delta);
-      return;
-    }
-    if (!state.started) return;
-    if (isPlaying(state)) kit.pay.update(time, delta);
-    if (state.phase === 'frenzy' && !kit.frenzy.active) this._flow.finish();
-    if (state.phase !== 'play') return;
-    state.actMs += delta;
-    state.wetness = stepWetness({
-      wetness: state.wetness,
-      mean: meanCharge(kit.wall.charges(MAX_SPINNER_SPEED)),
-      actSeconds: state.actMs / 1000,
-      dtSeconds: delta / 1000,
-      drainScale: state.drainScale,
-      floor: floorFor(state.firstShow, state.act),
-    });
-    if (state.wetness <= 0) this._flow.dryOut();
   }
 
   /** GO: the show begins and Poki is told gameplay has begun. */
@@ -221,6 +202,7 @@ export class ShowScene extends Phaser.Scene {
     this._intro?.skip();
     this._intro = null;
     state.drainScale = drainScaleFor(showMemory.dryStreak(this._world.id));
+    this._kit.gestures.begin(this.time.now);
     showMemory.markStarted();
     const save = saveManager.load();
     state.bank = save.vault;
@@ -265,6 +247,7 @@ export class ShowScene extends Phaser.Scene {
     this._kit.input.destroy();
     this._kit.fire.showCursor();
     this._kit.bloom?.destroy();
+    this._kit.rings.destroy();
     this._kit.hud.destroy();
     audioOrchestra.stop();
     waterSound.setFiring(false);
@@ -272,23 +255,24 @@ export class ShowScene extends Phaser.Scene {
 
   /** Dev tools (src/dev/showDebug.ts): where the show is, for the console. */
   debugState(): ShowDebugState {
-    const { _kit: kit, _state: state } = this;
-    return {
-      phase: state.phase,
-      act: state.act,
-      actsDone: state.actsDone,
-      wetness: state.wetness,
-      mean: meanCharge(kit.wall.charges(MAX_SPINNER_SPEED)),
-      onStage: kit.wall.spinners.length,
-      coins: kit.pay.coins,
-      started: state.started,
-      bloom: kit.bloom !== null,
-    };
+    return showDebugState(this._kit, this._state);
   }
 
   /** Starts the show at once with no count-in: for the dev tools, like GameScene's. */
   _onFirstInput(): void {
     this._countIn.skipToGo();
+  }
+
+  /** Dev tools: a tap blast lands on musician `seat`, as a press on it would. */
+  _blast(seat: number): void {
+    const spinner = this._kit.wall.spinners[seat];
+    if (spinner) this._kit.tapBlast.landOn(spinner);
+  }
+
+  /** Dev tools: the aim crosses musician `seat`, as a sweep over it would (the base gain). */
+  _sweep(seat: number): void {
+    const spinner = this._kit.wall.spinners[seat];
+    if (spinner) this._kit.gestures.crossNow(spinner, SWEEP_GAIN_BASE);
   }
 
   /** Dev tools: every musician on stage to full speed, as a player filling the band would. */

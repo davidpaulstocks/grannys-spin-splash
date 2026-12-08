@@ -21,8 +21,12 @@ export function mountBounce(pulse: number, r: number): { scale: number; lift: nu
   return { scale: 1 + p * INSTRUMENT_MOUNT.pulseScale, lift: p * r * INSTRUMENT_MOUNT.pulseLift };
 }
 
-/** Tint colour (0xRRGGBB, grey) that dims a picture: full white while playing. */
-export function mountTint(asleep: boolean): number {
-  const level = Math.round(255 * (asleep ? INSTRUMENT_MOUNT.sleepBrightness : 1));
+/** How much a fully dry picture is dimmed toward the sketch's grey (the Show fades a musician as its charge falls). */
+export const DRY_DIM = 0.38;
+
+/** Tint colour (0xRRGGBB, grey) that dims a picture: full white while playing; `dry` (0 to 1) dims it further. */
+export function mountTint(asleep: boolean, dry = 0): number {
+  const dim = 1 - DRY_DIM * Math.min(1, Math.max(0, dry));
+  const level = Math.round(255 * (asleep ? INSTRUMENT_MOUNT.sleepBrightness : 1) * dim);
   return (level << 16) | (level << 8) | level;
 }

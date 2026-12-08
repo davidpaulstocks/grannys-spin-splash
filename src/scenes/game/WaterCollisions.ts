@@ -51,6 +51,8 @@ export interface WaterCollisionDeps {
   readonly powerups?: PowerUpEffects;
   /** The granny's talents: how much each splash speeds an instrument up. */
   readonly talents?: GrannyTalents;
+  /** How much of the usual fill a stream hit gives this instrument (the Show's gestures). Absent: all of it. */
+  readonly fillScale?: (spinner: Spinner) => number;
 }
 
 export class WaterCollisions {
@@ -86,7 +88,9 @@ export class WaterCollisions {
       // total the tuned balance expects — see the constant's doc comment.
       const power = usingGoldenSplash
         ? MAX_SPINNER_SPEED
-        : (d.gun.power / FIRE_DENSITY_SCALE) * (d.talents?.fillPower ?? 1);
+        : (d.gun.power / FIRE_DENSITY_SCALE) *
+          (d.talents?.fillPower ?? 1) *
+          (d.fillScale?.(hitSpinner) ?? 1);
       const landed = hitSpinner.hit(power);
       hitSpinner.pulse(HIT_PULSE);
       spawnImpact(d.scene, hitX, hitY, d.gun);

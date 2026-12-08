@@ -19,11 +19,11 @@ export const SECOND_ACT_SHARE = 0.6;
 export const WETNESS_START = 0.5;
 export const WETNESS_MAX = 1;
 /** Wetness per second per unit of mean charge above one half. */
-export const GAIN = 0.25;
+export const GAIN = 0.22;
 /** Wetness lost per second per unit of mean charge below one half, before the heat. */
-export const DRAIN = 0.3;
+export const DRAIN = 0.45;
 /** The sun gets hotter the longer an act takes: heat is 1 + actSeconds / this. */
-export const HEAT_RAMP_S = 40;
+export const HEAT_RAMP_S = 30;
 /** The mean charge at which wetness neither rises nor falls. */
 export const NEUTRAL_CHARGE = 0.5;
 /** Completing an act adds this much wetness. */
@@ -47,6 +47,74 @@ export const FINALE_FRENZY_MS = 8000;
 /** An act's bonus is this many pay ticks of a full-speed band, times the groove and the blaster. */
 export const ACT_BONUS_TICKS = 6;
 
+/** How long a musician holds full speed before it starts to wind down, by act, ms (a scramble: it does not stay going). */
+export const ACT_HOLD_MS: readonly number[] = [1600, 1300, 1000];
+/** How much faster than the venue's base wind-down a musician slows, by act (before the crowd's easing). */
+export const ACT_DECAY_SCALE: readonly number[] = [1.7, 2.7, 1.8];
+/**
+ * One stream can only keep so many musicians going, so a crowd winds down more gently: bands up to
+ * this many are at the act's full wind-down, bigger ones are eased by this over their size, never
+ * below CROWD_MIN_FACTOR. (Measured with the dev bot: without it the Pirate Ship's second act, 11
+ * musicians, and every third act were beyond a steady player.)
+ */
+export const CROWD_REF = 7;
+export const CROWD_MIN_FACTOR = 0.3;
+
+/** The share of an act's wind-down that a band of `count` takes: 1 up to CROWD_REF, then CROWD_REF / count. */
+export function crowdFactor(count: number): number {
+  return Math.max(CROWD_MIN_FACTOR, Math.min(1, CROWD_REF / Math.max(1, count)));
+}
+
+/** An act's progress (0 to 1) rises while the mean charge is above this... */
+export const STAR_MIN_MEAN = 0.55;
+/** ...at up to this much a second (a full band wins an act in about nine seconds)... */
+export const STAR_FILL_PER_S = 0.11;
+/** ...and falls by this much a second when the mean charge is below it. */
+export const STAR_DRAIN_PER_S = 0.03;
+/** The whole band at full speed at once adds this at a stroke, at most once in this many ms. */
+export const FULL_BAND_BONUS = 0.35;
+export const FULL_BAND_BONUS_GAP_MS = 4000;
+
+/** An act's progress after `dtSeconds` with the band's mean charge `mean`: filling above STAR_MIN_MEAN, draining below. */
+export function stepProgress(progress: number, mean: number, dtSeconds: number): number {
+  const m = Math.min(1, Math.max(0, mean));
+  const rate =
+    m > STAR_MIN_MEAN
+      ? (STAR_FILL_PER_S * (m - STAR_MIN_MEAN)) / (1 - STAR_MIN_MEAN)
+      : -STAR_DRAIN_PER_S;
+  return Math.min(1, Math.max(0, progress + rate * dtSeconds));
+}
+
+/** Progress after a full band at full speed: the bonus, only when the last one was FULL_BAND_BONUS_GAP_MS or more ago. */
+export function withFullBandBonus(
+  progress: number,
+  msSinceLastBonus: number,
+): { readonly progress: number; readonly gained: boolean } {
+  if (msSinceLastBonus < FULL_BAND_BONUS_GAP_MS) return { progress, gained: false };
+  return { progress: Math.min(1, progress + FULL_BAND_BONUS), gained: true };
+}
+
+/** After an Encore the show resumes with this wetness and every musician on stage at this share of full speed. */
+export const ENCORE_WETNESS = 0.6;
+export const ENCORE_SPEED_SHARE = 0.5;
+
+/** A full-speed instrument's coins on one pay tick (GigScore's table), for sizing what visitors and the chest pay. */
+export const FULL_TICK_PAY = 4;
+/** What a visitor's thefts and payouts are sized from: this many pay ticks of the full band, as a gig's third star target stands for. */
+export const VISITOR_SCALE_TICKS = 25;
+/** The chest's coins when every blaster is owned: this many full-band pay ticks of the place. */
+export const CHEST_COIN_TICKS = 10;
+
+/** The coins a visitor's payouts are sized from: `VISITOR_SCALE_TICKS` ticks of the full band at the blaster's boost. */
+export function visitorScale(band: number, coinBoost: number): number {
+  return Math.round(band * FULL_TICK_PAY * VISITOR_SCALE_TICKS * coinBoost);
+}
+
+/** The coins the chest holds when there is no blaster left to give: ten full-band pay ticks. */
+export function chestCoins(band: number, coinBoost: number): number {
+  return Math.round(band * FULL_TICK_PAY * CHEST_COIN_TICKS * coinBoost);
+}
+
 /** The sizes of the three acts for a full band of `n`: [min(4, n), round(n * 0.6), n], never shrinking. */
 export function actSizes(n: number): readonly [number, number, number] {
   const full = Math.max(1, Math.floor(n));
@@ -61,11 +129,12 @@ export function fullBand(world: WorldDef): number {
 }
 
 /**
- * The ladder gig whose wind-down and hold an act of `count` musicians borrows: the first gig that
- * seats at least that many (the last when none does). Returned with no feature spinner, moving
+ * The wall an act of `count` musicians is laid out as: the first ladder gig that seats at least
+ * that many (the last when none does), but with the act's own hold and wind-down (ACT_HOLD_MS,
+ * ACT_DECAY_SCALE). Returned with no feature spinner, moving
  * targets or deck roll: the show keeps its wall plain.
  */
-export function gigForBand(world: WorldDef, count: number): GigDef {
+export function gigForBand(world: WorldDef, count: number, act = 0): GigDef {
   let chosen = gigFor(world, GIGS_PER_VENUE - 1);
   for (let index = 0; index < GIGS_PER_VENUE; index++) {
     const gig = gigFor(world, index);
@@ -74,7 +143,17 @@ export function gigForBand(world: WorldDef, count: number): GigDef {
       break;
     }
   }
-  return { ...chosen, band: count, feature: false, moving: 0, roll: false, fill: 1 };
+  const at = Math.min(ACT_HOLD_MS.length - 1, Math.max(0, act));
+  return {
+    ...chosen,
+    band: count,
+    feature: false,
+    moving: 0,
+    roll: false,
+    fill: 1,
+    holdMs: ACT_HOLD_MS[at] ?? chosen.holdMs,
+    decayScale: (ACT_DECAY_SCALE[at] ?? 1) * crowdFactor(count),
+  };
 }
 
 /** How hot the sun is `actSeconds` into an act: 1 at the start, 2 after HEAT_RAMP_S seconds. */

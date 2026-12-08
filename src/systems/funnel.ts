@@ -84,3 +84,13 @@ export function placeRestored(placeId: string): void {
 export function mapOpened(): void {
   poki.measure('map', 'map', 'open');
 }
+
+/** A restored place's chest was opened: it held a blaster or, when every blaster is owned, coins. */
+export function chestOpened(placeId: string, kind: 'blaster' | 'coins'): void {
+  poki.measure('chest', placeId, kind);
+}
+
+/** The rewarded video for a show's Encore was watched. */
+export function encoreWatched(placeId: string): void {
+  poki.measure('encore', placeId, 'watched');
+}

@@ -21,7 +21,11 @@ export class InstrumentMount extends Phaser.GameObjects.Container {
   private readonly _radius: number;
   private readonly _baseScale: number;
   private readonly _side: 1 | -1;
+  private readonly _disc: Phaser.GameObjects.Image;
   private _asleep = true;
+  private _dry = 0;
+  /** A one-off swell of the picture (a musician joining the band): the Show tweens this from 1.45 back to 1. */
+  popScale = 1;
 
   /** True if the art for `icon` has been loaded, so a mount can be drawn for it. */
   static canMount(scene: Phaser.Scene, icon: InstrumentIconId | undefined): boolean {
@@ -47,6 +51,7 @@ export class InstrumentMount extends Phaser.GameObjects.Container {
       g.strokeCircle(0, 0, sizes.disc);
     });
     const disc = addBaked(scene, discKey);
+    this._disc = disc;
 
     this._image = scene.add.image(0, 0, SPRITE_KEYS.instrumentIcon(icon));
     this._baseScale = sizes.picture / Math.max(this._image.width, this._image.height);
@@ -66,7 +71,7 @@ export class InstrumentMount extends Phaser.GameObjects.Container {
       if (asleep) {
         this._applyPose(true);
       } else {
-        this._image.setTint(mountTint(false));
+        this._image.setTint(mountTint(false, this._dry));
         this.scene.tweens.add({
           targets: this._image,
           angle: mountTilt(false, this._side),
@@ -77,12 +82,19 @@ export class InstrumentMount extends Phaser.GameObjects.Container {
       }
     }
     const bounce = mountBounce(pulse, this._radius);
-    this._image.setScale(this._baseScale * bounce.scale);
+    this._image.setScale(this._baseScale * bounce.scale * this.popScale);
     this._image.y = -bounce.lift;
+  }
+
+  /** Fades the picture and its disc toward the sketch's grey: 0 is full colour, 1 fully dry. */
+  setDryness(dry: number): void {
+    this._dry = dry;
+    this._image.setTint(mountTint(this._asleep, dry));
+    this._disc.setTint(mountTint(false, dry));
   }
 
   private _applyPose(asleep: boolean): void {
     this._image.setAngle(mountTilt(asleep, this._side));
-    this._image.setTint(mountTint(asleep));
+    this._image.setTint(mountTint(asleep, this._dry));
   }
 }

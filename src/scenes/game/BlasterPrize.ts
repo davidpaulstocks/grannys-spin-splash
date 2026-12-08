@@ -79,6 +79,8 @@ export function celebrateBlaster(
   gun: GunDef,
   grannyAt: () => { x: number; y: number },
   onLanded: () => void,
+  /** Where it bursts from: the score bar's blaster badge by default (the Show's chest passes its own). */
+  origin?: { readonly x: number; readonly y: number },
 ): void {
   fetchGunArt(scene, [gun.id]);
   bakeGraphics(scene, RAYS.key, RAYS.radius + 1, (g) => {
@@ -96,7 +98,7 @@ export function celebrateBlaster(
       );
     }
   });
-  const from = blasterBadgePoint();
+  const from = origin ?? blasterBadgePoint();
   const card = scene.add.container(from.x, from.y).setDepth(DEPTH).setScale(TIMING.from);
   const rays = addBaked(scene, RAYS.key).setScale(BAKED_SCALE);
   scene.tweens.add({ targets: rays, angle: 360, duration: RAYS.turnMs, repeat: -1 });

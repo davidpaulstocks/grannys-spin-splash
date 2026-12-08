@@ -42,6 +42,9 @@ const DRY_KEY = 'show-dry-sketch';
 const MASK_SCALE = 1;
 /** Above the backdrop (-100), under the light show's halos (-1) and the wall. */
 const DEPTH = -99;
+/** A joining musician's patch of colour swells by this much (x) and settles over this long, ms. */
+const SURGE_GAIN = 0.8;
+const SURGE_MS = 700;
 /** A blot smaller than this is not drawn. */
 const MIN_DRAWN_PX = 3;
 /** The most blots at once: the band, plus a wave. */
@@ -68,6 +71,8 @@ export class ColourBloom {
   private _ground = 0;
   private _done = false;
   private _enabled = true;
+  /** Seat to the scene time its surge began. */
+  private readonly _surges = new Map<number, number>();
 
   private constructor(
     private readonly _scene: Phaser.Scene,
@@ -123,6 +128,12 @@ export class ColourBloom {
     this._dirty = true;
   }
 
+  /** A musician has just joined the band: its patch of colour surges for a moment. */
+  surge(seat: number, time: number): void {
+    this._surges.set(seat, time);
+    this._dirty = true;
+  }
+
   /** The finale: colour spreads until the dry layer is gone. */
   reveal(): void {
     if (this._revealMs < 0) this._revealMs = 0;
@@ -140,14 +151,17 @@ export class ColourBloom {
     const progress = this._revealMs < 0 ? 0 : Math.min(1, this._revealMs / REVEAL_MS);
     this._followBand(deltaMs, wetness);
     this._followGround(deltaMs, wetness, actsDone);
-    const waving = this._waveStartedAt >= 0 && time - this._waveStartedAt < WAVE_MS;
-    if (this._waveStartedAt >= 0 && !waving) {
+    for (const [seat, began] of this._surges)
+      if (time - began >= SURGE_MS) this._surges.delete(seat);
+    const waving =
+      (this._waveStartedAt >= 0 && time - this._waveStartedAt < WAVE_MS) || this._surges.size > 0;
+    if (this._waveStartedAt >= 0 && time - this._waveStartedAt >= WAVE_MS) {
       this._waveStartedAt = -1;
       this._dirty = true;
     }
     if (this._frame % REDRAW_EVERY_FRAMES !== 0 || !(this._dirty || waving || progress > 0)) return;
     this._dirty = false;
-    this._redraw(time, progress, waving);
+    this._redraw(time, progress);
     if (progress >= 1) {
       this._done = true;
       this._mask.setVisible(false);
@@ -186,7 +200,7 @@ export class ColourBloom {
     this._ground = next;
   }
 
-  private _redraw(time: number, revealProgress: number, waving: boolean): void {
+  private _redraw(time: number, revealProgress: number): void {
     const band = this._spinners();
     const cover = Math.hypot(view.width, view.height);
     const specs: BlotSpec[] = [];
@@ -197,11 +211,13 @@ export class ColourBloom {
       specs.push({ x: cx, y: cy, radius: this._ground });
     }
     band.forEach((spinner, seat) => {
-      const base = this._radii[seat] ?? 0;
+      const began = this._surges.get(seat);
+      const surge = began === undefined ? 1 : 1 + SURGE_GAIN * (1 - (time - began) / SURGE_MS) ** 2;
+      const base = (this._radii[seat] ?? 0) * surge;
       const radius = revealProgress > 0 ? revealRadius(base, revealProgress, cover) : base;
       if (radius >= MIN_DRAWN_PX) specs.push({ x: spinner.x, y: spinner.y, radius });
     });
-    if (waving) {
+    if (this._waveStartedAt >= 0 && time - this._waveStartedAt < WAVE_MS) {
       const reach = farthestCorner(
         this._waveCentre.x,
         this._waveCentre.y,

@@ -3,7 +3,9 @@
  * driven and inspected without a person at the controls. Loaded only when `import.meta.env.DEV`.
  *
  *   __showDebug.start()          // GO at once, no count-in
- *   __showDebug.state()          // phase, act, wetness, mean charge, musicians on stage, coins
+ *   __showDebug.state()          // phase, act, act progress, wetness, mean charge, each musician's gesture, combo, visitors, coins
+ *   __showDebug.blast(2)         // a tap blast on the musician at seat 2
+ *   __showDebug.sweep(2)         // the aim crossing the musician at seat 2
  *   __showDebug.fill()           // every musician on stage to full speed (completes the act)
  *   __showDebug.step(3000)       // advances the game 3 s by hand, drawing every frame
  *   __showDebug.cost(240)        // ms per frame over 240 frames with the colour layer on and off
@@ -25,6 +27,10 @@ export interface ShowDebug {
   state(): ShowDebugState | null;
   start(): void;
   fill(): void;
+  /** A tap blast lands on the musician at this seat, as a press on it would. */
+  blast(seat: number): void;
+  /** The aim crosses the musician at this seat, as a sweep over it would. */
+  sweep(seat: number): void;
   step(ms: number): void;
   /** Mean milliseconds a frame takes (update and draw) with the colour layer on, then off. */
   cost(frames: number): { readonly bloomOn: number; readonly bloomOff: number } | null;
@@ -58,6 +64,8 @@ export function installShowDebug(game: Phaser.Game): ShowDebug {
     state: () => scene()?.debugState() ?? null,
     start: () => scene()?._onFirstInput(),
     fill: () => scene()?._fillBand(),
+    blast: (seat) => scene()?._blast(seat),
+    sweep: (seat) => scene()?._sweep(seat),
     step,
     cost: (frames) => {
       const show = scene();

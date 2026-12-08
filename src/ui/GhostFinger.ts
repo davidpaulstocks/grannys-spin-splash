@@ -65,7 +65,7 @@ function drawHand(g: Phaser.GameObjects.Graphics): void {
  * owner found the drawn one "really weird... make something that looks more like an actual
  * finger"), its fingertip on the origin. The drawn hand is the fallback if the picture is missing.
  */
-function handPicture(scene: Phaser.Scene): Phaser.GameObjects.GameObject {
+export function handPicture(scene: Phaser.Scene): Phaser.GameObjects.GameObject {
   if (!scene.textures.exists(SPRITE_KEYS.hintHand)) {
     const gfx = scene.add.graphics();
     drawHand(gfx);

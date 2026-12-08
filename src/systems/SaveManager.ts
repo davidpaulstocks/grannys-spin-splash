@@ -121,6 +121,7 @@ export class SaveManager {
       showStars: everything
         ? Object.fromEntries(MAP_PLACES.map((p) => [p.id, TEST_STARS_PER_GIG]))
         : {},
+      gesturesDone: [],
       mission: { index: 0, progress: 0 },
       triedGuns: [],
       daily: { lastDay: '', streak: 0 },

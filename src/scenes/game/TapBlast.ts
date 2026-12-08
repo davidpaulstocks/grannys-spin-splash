@@ -49,8 +49,10 @@ export interface TapBlastDeps {
   readonly gun: () => GunDef;
   /** True while a gig is being played (after GO, before the whistle). */
   readonly live: () => boolean;
-  /** A blast has landed on this instrument. */
-  readonly onHit?: (spinner: Spinner) => void;
+  /** A blast has landed on this instrument, at scene time `time`. */
+  readonly onHit?: (spinner: Spinner, time: number) => void;
+  /** How much of the usual blast this instrument takes (the Show's gestures). Absent: all of it. */
+  readonly blastScale?: (spinner: Spinner, time: number) => number;
 }
 
 export class TapBlast {
@@ -84,13 +86,23 @@ export class TapBlast {
       this._ring(point.x, point.y, gun.particleColour, MISS_RING);
       return;
     }
-    spinner.hit(BLAST_POWER);
+    this.landOn(spinner, gun, now);
+  }
+
+  /** A blast lands on `spinner` at scene time `now`: the hit, the splash, the sparks, the note. Also the dev tools' way to blast a given instrument. */
+  landOn(
+    spinner: Spinner,
+    gun: GunDef = this._d.gun(),
+    now: number = this._d.scene.time.now,
+  ): void {
+    const d = this._d;
+    spinner.hit(BLAST_POWER * (d.blastScale?.(spinner, now) ?? 1));
     spinner.pulse(1);
     spawnImpact(d.scene, spinner.x, spinner.y, gun);
     spawnSparks(d.scene, spinner.x, spinner.y, COLOUR.sunnyGold);
     this._ring(spinner.x, spinner.y, COLOUR.sunnyGold, RING);
     d.scene.cameras.main.shake(KICK.ms, KICK.intensity);
-    d.onHit?.(spinner);
+    d.onHit?.(spinner, now);
     const seat = d.seatOf(spinner);
     if (seat >= 0) audioOrchestra.onSpinnerHit(seat);
   }

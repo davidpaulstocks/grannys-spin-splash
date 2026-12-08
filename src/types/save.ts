@@ -55,6 +55,8 @@ export interface SaveData {
    * One star restores a place. Absent from older saves; the default-merge fills in `{}`.
    */
   showStars: Record<string, number>;
+  /** The gestures (hold, tap, sweep) the player has performed in a show, so the hint hand stops teaching them. Absent from older saves; the default-merge fills in `[]`. */
+  gesturesDone: string[];
   /** The one mission on the go: its position in `MISSIONS` and progress toward it (systems/Missions.ts). */
   mission: { readonly index: number; readonly progress: number };
   /** Blasters already tried for a rewarded video: each may be tried once (ui/gunTrial.ts). Absent from older saves; read as none. */
