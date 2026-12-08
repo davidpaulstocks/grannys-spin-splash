@@ -1,193 +1,221 @@
 /**
- * Antarctica: sparse and glittering, in B major at 80 BPM. The chords are
- * left open on purpose (suspended seconds and fourths, major sevenths), so
- * the harmony never quite closes: cold air and a long way to the horizon.
- * A bassoon waddles underneath like a penguin (root, fifth, root, fifth,
- * and a little hop), a vibraphone lets single chords ring, and a piccolo
- * tune falls in short phrases with silence between them, like snow. One
- * flute note is held through every chord: the wind.
+ * Antarctica: glass and ice in E lydian at 80 BPM.
  *
- * Written for instruments already recorded, so the band costs no download.
- * Line-up: bassoon, vibraphone and piccolo first (a root, a harmony and a tune).
+ * The music is made to be cold and bright and very still. Lydian is the major
+ * scale with its fourth raised (A sharp over an E tonic), the sound of a pane
+ * of ice catching the light, and the harmony just moves from one clean chord to
+ * the next (E, F sharp, E, B, C sharp minor, F sharp, B, E) without a dominant
+ * seventh anywhere. A glass pad holds each chord. A bassoon waddles on the low
+ * notes like a penguin, with a pizzicato bass under it.
+ *
+ * ONE tune, eight bars, struck on the glockenspiel at half the speed of Granny's
+ * theme, so each of its four quarter-notes a bar rings out into the long reverb
+ * of a glacier. The first bar is the first bar of the theme (fifth, third,
+ * fifth, octave); the second falls to the long note; the opening returns on bar
+ * three; the second half climbs to the high third, walks down through the raised
+ * fourth (the A sharp, the one note that says "lydian") and comes to rest on E.
+ * The vibraphone doubles it an octave below the whole way, the music box in unison (so the notes ring doubled) and the violins a third under it in the second half.
+ *
+ * The one thing that moves against it is the second set of chimes: a pattern
+ * three steps long over a bar of sixteen, so it lands in a different place against the
+ * pulse every bar (it takes sixteen bars to come back round), and the sleigh
+ * bells, a pattern of five. They are quiet. They do not carry the tune; they are the
+ * shimmer of ice shifting.
+ *
+ * Line-up: the glockenspiel, the glass pad, the waddling bassoon and the
+ * drifting chimes first.
  */
 
 import type { Bars, Score } from '../orchestra/score.types';
+import { shiftDegrees } from './degreeShift';
 import { GLACIER_ROOM } from './rooms';
 import { held, line, struck } from './shared';
 
-/** The piccolo's tune, in scale degrees of B major: short falls with space after each. */
-const SNOWFALL: Bars = [
-  "5 . . 2' 1' . . .",
-  "3' . . 1' 6 . . .",
-  "3' . 1' 6 4 . . .",
-  "5 . . . 1' 2' . .",
-  "5 . . 2' 3' . 5' .",
-  "4' . 3' 1' 6 . . .",
-  "5 . 1' . 2' . 5 .",
-  "3' . . . 1' . . .",
+const TUNE: Bars = [
+  "5 3 5 1'",
+  '7 6 5 -',
+  "5 3 5 1'",
+  "2' 1' 7 -",
+  "3' - 2' 1'",
+  '7 6 5 4',
+  '5 - 4 3',
+  '1 - - -',
 ];
+const OUTLINE: Bars = ["5 1'", '7 5', "5 1'", "2' 7", "3' 1'", '7 4', '5 3', '1 -'];
+function secondHalf(bars: Bars): Bars {
+  return ['.', '.', '.', '.', ...bars.slice(4)];
+}
+
+/** Three steps apart in a bar of sixteen: the pattern lands somewhere new every bar. */
+const DRIFT = 'a . . b . . c . . d . . c . . b';
+/** Five steps apart. */
+const SLEIGH = 'x . . . . x? . . . . x . . . . x?';
+
+const ICE_ECHO = { steps: 6, feedback: 0.4, mix: 0.25, seats: ['glock', 'chimes'] } as const;
+const SHIMMER = { depthMs: 4, rateHz: 0.4, mix: 0.3 } as const;
+const CREAK = { cents: 7, rateHz: 0.25 } as const;
+const COLD = { closedHz: 1200, openHz: 18000 } as const;
 
 export const ANTARCTICA_SCORE: Score = {
   id: 'antarctica',
   bpm: 80,
-  tonic: 'B',
-  mode: 'major',
-  chords: ['Bsus2', 'G#m7', 'Emaj7', 'F#sus4', 'Bsus2', 'Emaj7', 'F#sus4', 'B'],
+  tonic: 'E',
+  mode: 'lydian',
+  chords: ['E', 'F#', 'E', 'B', 'C#m', 'F#', 'B', 'E'],
   swing: 0,
-  // Levelled against the Garden's band by offline render (docs/BANDS.md).
-  trim: 1.1,
+  fx: { delay: ICE_ECHO, chorus: SHIMMER, wobble: CREAK, fullness: COLD },
 
   bed: [
-    line('flute_sus', 71, 0.1, ['5 - - -'], true),
-    line('bassoon_stac', 47, 0.24, ['z . . .']),
-    line('triangle', 0, 0.08, ['. . . x?']),
+    line('syn_glass', 52, 0.12, ['a+c - - - - - - -'], true),
+    line('bass_drum', 0, 0.12, ['x . . . . . . .']),
+    line('syn_tick', 0, 0.06, ['. x . x']),
   ],
 
   seats: [
+    struck('glock', 'Glockenspiel', 'glock', 72, 1.0, TUNE, {
+      light: OUTLINE,
+      ornament: line('glock', 72, 0.25, shiftDegrees(TUNE, -2)),
+    }),
+    held('glass', 'Glass Pad', 'syn_glass', 52, 0.5, ['a+c - - - - - - -'], {
+      icon: 'glockenspiel',
+      light: ['a - - -'],
+    }),
     struck(
       'bassoon',
       'Waddling Bassoon',
       'bassoon_stac',
-      35,
-      0.9,
-      ['z . f . z . f f', 'z . f . z f . .'],
+      38,
+      0.8,
+      ['z . . . . . z . . . z . . . . .'],
       {
-        light: ['z . f .'],
-        sprayFloor: 47,
+        light: ['z . . .'],
+        with: [line('bass_pizz', 38, 0.5, ['z . . . . . . . z . . . . . . .'])],
+        sprayFloor: 50,
       },
     ),
-    struck('vibes', 'Vibraphone', 'vibes', 59, 0.75, ['a+c . . . . . . .', '. . . . b+c . . .'], {
-      light: ['a+c . . .', '. . b+c .'],
+    struck('chimes', 'Ice Chimes', 'syn_bell_fm', 76, 0.4, [DRIFT], {
+      icon: 'glockenspiel',
+      light: ['a . . .'],
     }),
-    struck('piccolo', 'Piccolo', 'flute_stac', 71, 0.8, SNOWFALL, {
-      icon: 'flute',
-      light: [
-        "5 . 1' .",
-        "3' . 6 .",
-        "3' . 4 .",
-        "5 . 1' .",
-        "5 . 3' .",
-        "4' . 6 .",
-        "5 . 2' .",
-        "3' . 1' .",
-      ],
-      ornament: line('glock', 83, 0.22, ['. . . . . . . a']),
+    struck('vibes', 'Vibraphone', 'vibes', 60, 0.5, shiftDegrees(TUNE, -7), {
+      light: shiftDegrees(OUTLINE, -7),
     }),
-    struck('timpani', 'Distant Drum', 'timpani', 35, 0.7, ['r . . . . . . .', '. . . . . . r? .'], {
-      icon: 'bass_drum',
-      light: ['r . . .', '.'],
+    struck('sleigh', 'Sleigh Bells', 'sleighbells', 0, 0.3, [SLEIGH], {
+      light: ['x . . .'],
     }),
-    struck(
-      'glock',
-      'Ice Crystals',
-      'glock',
-      76,
-      0.5,
-      ['. . . . . . c . . . . . . . d .', '. . a . . . . . . . . . c . . .'],
-      {
-        icon: 'glockenspiel',
-        light: ['. . c .', '. a . .'],
-      },
-    ),
-    held('strings', 'Frozen Strings', 'violin_sus', 59, 0.45, ['a+c - - - - - - -'], {
-      icon: 'violin',
-      light: ['a -'],
+    struck('harp', 'Harp', 'harp', 52, 0.35, ['a . . . . . . . c . . . . . . .'], {
+      light: ['a . . .'],
     }),
-    struck('harp', 'Harp', 'harp', 47, 0.55, ["r . f . t' . o ."], {
-      light: ['r . o .'],
+    held('violins', 'Violins', 'violin_sus', 64, 0.5, secondHalf(shiftDegrees(TUNE, -2)), {
+      light: ['.', '.', '.', '.', '3 1', '5 2', '3 1', '1, -'],
     }),
-    held('wind', 'Wind Flute', 'flute_sus', 71, 0.4, ['5 - - - - - - -'], {
-      icon: 'flute',
-      light: ['5 -'],
+    struck('musicbox', 'Music Box', 'syn_musicbox', 72, 0.4, secondHalf(TUNE), {
+      light: ['.', '.', '.', '.', "3' 1'", '7 4', '5 3', '1 -'],
     }),
-    held('cello', 'Cello', 'cello_sus', 35, 0.55, ['r - - - f - - -'], {
+    held('cello', 'Cello', 'cello_sus', 40, 0.5, ['r - - - - - - -'], {
       light: ['r -'],
     }),
-    held('horn', 'Far-Off Horn', 'horn_sus', 59, 0.45, ['.', '.', '.', '5, - - - 1 - - -'], {
-      light: ['.', '.', '.', '5, - 1 -'],
+    held('wind', 'Polar Wind', 'syn_wind', 0, 0.3, ['x - - - - - - -', '.'], {
+      icon: 'speaking_trumpet',
+      light: ['x -', '.'],
     }),
-    struck('sleigh', 'Sleigh Bells', 'sleighbells', 0, 0.35, ['. . x? . . . x? .'], {
+    struck('ticks', 'Cracking Ice', 'syn_tick', 0, 0.35, ['x . . . x . . .'], {
+      icon: 'clappers',
+      light: ['x . . .'],
+    }),
+    struck('triangle', 'Triangle', 'triangle', 0, 0.3, ['x . . . . . . .', '.'], {
       icon: 'tambourine',
-      light: ['. x? . x?'],
+      light: ['x . . .', '.'],
     }),
-    struck('iceblocks', 'Ice Blocks', 'marimba', 59, 0.5, ['a . . . c . b .', '.'], {
-      icon: 'marimba',
-      light: ['a . c .', '.'],
+    held('horn', 'French Horn', 'horn_sus', 40, 0.4, ['a - - - - - - -'], {
+      light: ['a - - -'],
     }),
-    struck('piano', 'Piano', 'piano', 71, 0.4, ['. . . . . . d .', '.'], {
-      light: ['. . . d', '.'],
+    held('choir', 'Frozen Choir', 'syn_vox_aah', 64, 0.35, ['c - - - - - - -', '.'], {
+      icon: 'robot_singer',
+      light: ['c - - -', '.'],
     }),
-    struck('seal', 'Seal Clarinet', 'clarinet_stac', 47, 0.5, ['. . . . . . r r', '.'], {
-      icon: 'clarinet',
-      light: ['. . . r', '.'],
+    struck('heart', 'Soft Drum', 'bass_drum', 0, 0.45, ['x . . . . . . .', '.'], {
+      light: ['x . . .', '.'],
     }),
-    struck('triangle', 'Triangle', 'triangle', 0, 0.35, ['. . . x'], {
-      light: ['. . . x'],
-    }),
-    held('aurora', 'Aurora Organ', 'organ', 59, 0.35, ['b - - - - - - -', 'c - - - - - - -'], {
-      icon: 'organ',
-      light: ['b -', 'c -'],
-    }),
-    struck('steps', 'Snow Steps', 'brush_snare', 0, 0.45, ['x? . x? . x? . x? .'], {
-      icon: 'snare_drum',
-      light: ['x? . x? .'],
-    }),
-    struck('walrus', 'Walrus Tuba', 'tuba_stac', 35, 0.8, ['z . . . . . z? .'], {
-      icon: 'tuba',
-      light: ['z . . .'],
-    }),
+    struck(
+      'swell',
+      'Cymbal Swell',
+      'cymbal_swell',
+      0,
+      0.35,
+      ['.', '.', '.', 'x - - -', '.', '.', '.', 'x - - -'],
+      {
+        icon: 'cymbal',
+        light: ['.', '.', '.', 'x -'],
+      },
+    ),
+    held(
+      'theremin',
+      'Aurora',
+      'syn_theremin',
+      76,
+      0.3,
+      ['3 - - - - - - -', '.', '5 - - - - - - -', '.'],
+      {
+        light: ['3 -', '.', '5 -', '.'],
+      },
+    ),
   ],
 
   lineup: [
-    'bassoon',
-    'vibes',
-    'piccolo',
-    'timpani',
     'glock',
-    'strings',
-    'harp',
-    'wind',
-    'cello',
-    'horn',
+    'glass',
+    'bassoon',
+    'chimes',
+    'vibes',
     'sleigh',
-    'iceblocks',
-    'piano',
-    'seal',
+    'harp',
+    'violins',
+    'musicbox',
+    'cello',
+    'wind',
+    'ticks',
     'triangle',
-    'aurora',
-    'steps',
-    'walrus',
+    'horn',
+    'choir',
+    'heart',
+    'swell',
+    'theremin',
   ],
 
-  // The last third: the light starts to shimmer.
+  // The last third: the sleigh bells and the bassoon pick up and a deeper chord holds under the glass.
   finale: [
-    line('glock', 76, 0.3, ['a . c . b . c .', 'd . c . b . a .']),
-    line('vibes', 59, 0.35, ['a+c . a+c . a+c . a+c .']),
-    line('timpani', 35, 0.4, ['r . . . r . r .']),
+    line('bass_pizz', 40, 0.4, ['z . . . z . . . z . . . z . . .']),
+    line('syn_vox_aah', 52, 0.25, ['a+c - - - - - - -'], true),
   ],
-  // The aurora: the strings open the whole chord and the piccolo runs up the sky.
+  // The aurora: the bells ring the opening of the tune over a held chord, bright and wide.
   frenzy: [
-    line('violin_sus', 71, 0.4, ['a+b+c - - - - - - -'], true),
-    line('glock', 76, 0.34, ['c d c a c d c a c d c b c d c b']),
-    line('horn_sus', 59, 0.4, ['c - - - d - - -'], true),
-    line('flute_stac', 71, 0.36, ["5 6 7 1' 2' 3' 2' 1' 7 6 5 6 7 1' 2' 3'"]),
-    line('bass_drum', 0, 0.6, ['x . . . x . . x?']),
-    line('timpani', 35, 0.5, ['r . . r . r r .']),
+    line('glock', 72, 0.5, ["5 3 5 1'", "5 3 5 1'"]),
+    line('syn_bell_fm', 72, 0.35, ["5 . 3 . 5 . 1' .", "5 . 3 . 5 . 1' ."]),
+    line('syn_glass', 52, 0.45, ['a+c+d - - - - - - -'], true),
+    line('cymbal_crash', 0, 0.4, ['x . . . . . . .', '.']),
+    line('timpani', 40, 0.5, ['r . . . . . . .', '.']),
+    line('syn_vox_aah', 64, 0.4, ['c - - - - - - -'], true),
   ],
 
-  // An ice shelf, crisp and ringing, bright from the first second; its own bells and soft drum play the set pieces.
   room: GLACIER_ROOM,
   palette: {
     instruments: {
+      roll: 'timpani_roll',
+      swell: 'cymbal_swell',
+      crash: 'cymbal_crash',
       shimmer: 'bell_tree',
       ting: 'triangle',
       boom: 'timpani',
-      thump: 'kick_soft',
+      thump: 'bass_drum',
+      bass: 'bass_pizz',
       sustain: 'horn_sus',
-      lead: 'flute_stac',
+      pad: 'syn_glass',
+      lead: 'syn_bell_fm',
       pluck: 'harp',
       chime: 'glock',
-      tap: 'xylo',
+      tap: 'syn_musicbox',
+      knock: 'marimba',
     },
   },
 };
