@@ -22,8 +22,9 @@ import { COLOUR_HEX } from '../../utils/colour';
 import { textStyle } from '../../utils/typography';
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { WORLD_DEFS } from '../../entities/world/world.data';
-import { ensurePlateTexture, ensureStarsTexture, FADE_KEY, PLATE_KEY } from './placeArt';
+import { ensurePlateTexture, ensureStarsTexture, PLATE_KEY } from './placeArt';
 import { PLATE_HEIGHT_PAD, type MapLayout } from './mapLayout';
+import { FADE_KEY } from './placeArtGradients';
 
 /** The name of each place: its world's name. */
 const PLACE_NAMES: ReadonlyMap<string, string> = new Map(WORLD_DEFS.map((w) => [w.id, w.name]));
@@ -33,6 +34,8 @@ const DEPTH = 20;
 /** The restored pill is a little wider, for "17 / 25". */
 const RESTORED_PILL_WIDTH = 170;
 const STARS_SCALE = 1.3;
+const PULSE_SCALE = 1.07;
+const PULSE_MS = 420;
 const DIM_ALPHA = 0.12;
 const DIM_IN_MS = 120;
 const DIM_OUT_MS = 260;
@@ -51,6 +54,9 @@ export interface MapHudConfig {
 
 export class MapHud {
   private readonly _restored: StatPill;
+  private readonly _coins: StatPill;
+  private readonly _playButton: Phaser.GameObjects.Container;
+  private _pulse: Phaser.Tweens.Tween | null = null;
   private readonly _name: Phaser.GameObjects.Text;
   private readonly _stars: Phaser.GameObjects.Image;
   private readonly _maxNameWidth: number;
@@ -76,7 +82,7 @@ export class MapHud {
       .image(at.name.x, (at.name.y + at.stars.y) / 2, PLATE_KEY)
       .setScale(BAKED_SCALE)
       .setDepth(DEPTH);
-    const coins = createStatPill(_scene, at.coins.x, at.coins.y, 'coins', save.vault);
+    this._coins = createStatPill(_scene, at.coins.x, at.coins.y, 'coins', save.vault);
     this._restored = createStatPill(
       _scene,
       at.restored.x,
@@ -96,14 +102,14 @@ export class MapHud {
     this._parts.push(
       fade,
       plate,
-      coins.container,
+      this._coins.container,
       this._restored.container,
       this._name,
       this._stars,
     );
     const cards = this._cards(config);
     this._parts.push(...cards);
-    const play = createButton(_scene, {
+    this._playButton = createButton(_scene, {
       x: at.play.x,
       y: at.play.y,
       label: '',
@@ -113,10 +119,11 @@ export class MapHud {
       minWidth: at.play.minWidth,
       onClick: config.onPlay,
     });
+    const play = this._playButton;
     this._parts.push(play);
     this._band.push(plate, this._name, this._stars, play, ...cards);
     play.setDepth(DEPTH);
-    coins.container.setDepth(DEPTH);
+    this._coins.container.setDepth(DEPTH);
     this._restored.container.setDepth(DEPTH);
     this._maxNameWidth = at.name.maxWidth;
   }
@@ -139,6 +146,27 @@ export class MapHud {
     });
   }
 
+  /** The play button pulses while Granny has arrived and a show is about to start (on) or stands still (off). */
+  pulsePlay(on: boolean): void {
+    this._pulse?.stop();
+    this._pulse = null;
+    this._playButton.setScale(1);
+    if (!on) return;
+    this._pulse = this._scene.tweens.add({
+      targets: this._playButton,
+      scale: PULSE_SCALE,
+      duration: PULSE_MS,
+      ease: 'Sine.InOut',
+      yoyo: true,
+      repeat: -1,
+    });
+  }
+
+  /** The coins in the top-left pill. */
+  setCoins(value: number): void {
+    this._coins.setValue(value);
+  }
+
   /** The restored count in the top pill. */
   setRestored(count: number): void {
     this._restored.setValue(this._count(count));
@@ -147,6 +175,7 @@ export class MapHud {
   /** Taken down with the scene: the parts are the scene's own, so this only lets go of them. */
   destroy(): void {
     for (const part of this._parts) part.destroy();
+    this._pulse?.stop();
     this._parts.length = 0;
   }
 

@@ -90,4 +90,7 @@ export interface MapSceneData {
   readonly restoredId?: string;
   /** The place that opened because of it, if any. */
   readonly openedId?: string;
+  /** The place just played and the stars that show added to its best (a replay that restored nothing new). */
+  readonly playedId?: string;
+  readonly newStars?: number;
 }

@@ -17,6 +17,7 @@ import {
   ensurePillTexture,
   type PlaceLook,
 } from './placeArt';
+import { FOG_KEY, FOG_SIZE } from './placeArtGradients';
 
 /** A tap on a place counts within its round tap area. */
 const TAP_REACH = PLACE_SIZE / 2;
@@ -27,6 +28,8 @@ const BREATHE_MS = 640;
 const RING_POP_FROM = 1.25;
 const RING_POP_MS = 260;
 const POP_MS = 420;
+const FOG_THIN = 0.38;
+const FOG_DEEP = 0.82;
 const SHAKE_DEG = 9;
 const SHAKE_MS = 60;
 
@@ -34,6 +37,7 @@ export class MapPlace {
   readonly container: Phaser.GameObjects.Container;
   private readonly _pill: Phaser.GameObjects.Image;
   private readonly _lock: Phaser.GameObjects.Image;
+  private readonly _fog: Phaser.GameObjects.Image;
   private readonly _ring: Phaser.GameObjects.Image;
   private readonly _ringHolder: Phaser.GameObjects.Container;
   private _breathing: Phaser.Tweens.Tween | null = null;
@@ -56,8 +60,17 @@ export class MapPlace {
     this._pill = _scene.add
       .image(0, PILL_DROP, ensurePillTexture(_scene, stars))
       .setScale(BAKED_SCALE);
+    this._fog = _scene.add
+      .image(0, 0, FOG_KEY)
+      .setDisplaySize(FOG_SIZE, FOG_SIZE)
+      .setVisible(false);
     this._lock = _scene.add.image(0, 0, LOCK_KEY).setScale(BAKED_SCALE);
-    this.container = _scene.add.container(x, y, [this._ringHolder, this._pill, this._lock]);
+    this.container = _scene.add.container(x, y, [
+      this._fog,
+      this._ringHolder,
+      this._pill,
+      this._lock,
+    ]);
     parent.add(this.container);
     this._apply(look);
   }
@@ -77,6 +90,15 @@ export class MapPlace {
     this._look = look;
     this._pill.setTexture(ensurePillTexture(this._scene, stars));
     this._apply(look);
+  }
+
+  /**
+   * How deep in the mist a locked place lies: 0 none (an open place), 1 thin mist with the padlock (the
+   * first locked place, the next to be won), 2 deep mist and no padlock (the places beyond: half seen).
+   */
+  setFog(level: 0 | 1 | 2): void {
+    this._fog.setVisible(level > 0).setAlpha(level === 1 ? FOG_THIN : FOG_DEEP);
+    this._lock.setVisible(this._look === 'locked' && level === 1);
   }
 
   /** The next place to play wears the gold ring, which breathes. */
@@ -111,28 +133,30 @@ export class MapPlace {
     });
   }
 
-  /** A locked place wobbles its padlock to say not yet. */
+  /** A locked place shakes its head (and its padlock, if it shows one) to say not yet. */
   shake(): void {
-    this._lock.setAngle(0);
+    this._scene.tweens.killTweensOf(this.container);
+    this.container.setAngle(0);
     this._scene.tweens.add({
-      targets: this._lock,
+      targets: this.container,
       angle: SHAKE_DEG,
       duration: SHAKE_MS,
       yoyo: true,
       repeat: 2,
-      onComplete: () => this._lock.setAngle(0),
+      onComplete: () => this.container.setAngle(0),
     });
   }
 
   destroy(): void {
     this._breathing?.stop();
-    this._scene.tweens.killTweensOf([this._ringHolder, this._lock, this.container]);
+    this._scene.tweens.killTweensOf([this._ringHolder, this.container]);
     this.container.destroy();
   }
 
   private _apply(look: PlaceLook): void {
     this._lock.setVisible(look === 'locked');
     this._pill.setVisible(look !== 'locked');
+    if (look !== 'locked') this._fog.setVisible(false);
   }
 
   private _showRing(): void {

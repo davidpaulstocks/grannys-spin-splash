@@ -3,16 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { MAP_PLACES } from '../../src/entities/world/mapPlaces.data';
 import { along, buildMapModel, maxScroll, scrollToPlace } from '../../src/scenes/map/mapModel';
 import {
-  ELASTIC_LIMIT,
-  ELASTIC_RESIST,
   dotLight,
-  dragScroll,
   hopHeight,
   restoredRadius,
   roadDotCount,
   roadDots,
   roadPoint,
-  springBack,
 } from '../../src/scenes/map/mapRules';
 
 describe('the map model', () => {
@@ -66,31 +62,6 @@ describe('the map rules', () => {
     expect(restoredRadius(2, 1)).toBeCloseTo(340 * 0.85);
     expect(restoredRadius(3, 0.5)).toBeCloseTo(170);
     expect(restoredRadius(9, 1)).toBe(340);
-  });
-
-  it('drags at full speed inside the map and gives softly past an end', () => {
-    expect(dragScroll(100, 50, 1000)).toBe(150);
-    expect(dragScroll(10, -30, 1000)).toBeCloseTo(-20 * ELASTIC_RESIST);
-    expect(dragScroll(1000, 100, 1000)).toBeCloseTo(1000 + 100 * ELASTIC_RESIST);
-    expect(dragScroll(0, -10000, 1000)).toBe(-ELASTIC_LIMIT);
-  });
-
-  it('comes back across an end at full speed once the finger reverses', () => {
-    const over = dragScroll(0, -100, 1000);
-    expect(over).toBeLessThan(0);
-    const back = dragScroll(over, 100 + 40, 1000);
-    expect(back).toBeCloseTo(40);
-  });
-
-  it('springs an over-scrolled map home without overshooting', () => {
-    let offset = -80;
-    for (let i = 0; i < 60; i++) {
-      offset = springBack(offset, 1000, 16);
-      expect(offset).toBeLessThanOrEqual(0);
-    }
-    expect(offset).toBe(0);
-    expect(springBack(500, 1000, 16)).toBe(500);
-    expect(springBack(1090, 1000, 16)).toBeLessThan(1090);
   });
 
   it('draws the road as a curve from one place to the next with dots between them', () => {

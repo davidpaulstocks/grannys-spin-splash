@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { MAP_PLACES } from '../../src/entities/world/mapPlaces.data';
 import {
+  firstUnrestored,
   isFirstShowEver,
   isPlaceOpen,
   journeyStars,
@@ -89,6 +90,18 @@ describe('the journey', () => {
     expect(result.opened).toBeNull();
     expect(result.save.vault).toBe(40);
     expect(placeStars(result.save, first)).toBe(0);
+  });
+
+  it('finds the first place with no stars, where the mist lies just past', () => {
+    expect(firstUnrestored(fresh())).toBe(first);
+    expect(firstUnrestored(withStars({ [first]: 1, [second]: 2 }))).toBe(third);
+    // A place left unrestored holds the mist back even if a later one somehow has stars.
+    expect(firstUnrestored(withStars({ [first]: 1, [third]: 3 }))).toBe(second);
+    expect(firstUnrestored(new SaveManager('everything').load())).toBeNull();
+  });
+
+  it('remembers where Granny last played', () => {
+    expect(recordShow(fresh(), second, 0, 0).save.selectedWorldId).toBe(second);
   });
 
   it('the last place opens nothing', () => {

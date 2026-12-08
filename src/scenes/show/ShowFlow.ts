@@ -188,6 +188,8 @@ export class ShowFlow {
           // The map shows what this show restored and opened, then sends the player on.
           this._d.goTo('MapScene', undefined, {
             fromShow: true,
+            playedId: world.id,
+            newStars: record.newStars,
             ...(record.restored ? { restoredId: world.id } : {}),
             ...(record.opened ? { openedId: record.opened } : {}),
           });

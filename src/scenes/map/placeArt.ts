@@ -12,6 +12,7 @@ import Phaser from 'phaser';
 import { drawStarIcon } from '../../ui/icons';
 import { bakeGraphics, bakeGraphicsRect } from '../../utils/bake';
 import { COLOUR } from '../../utils/colour';
+import { ensureGradients, GRADIENT_KEYS } from './placeArtGradients';
 import { LOCK_SIZE, PILL_HEIGHT, PILL_WIDTH, RING_SIZE } from './mapMarks';
 
 /** The look of a place: not yet open, open and waiting for stars, or restored. */
@@ -47,18 +48,21 @@ const DOT_OUTLINE_PX = 3;
 export const POINTER_KEY = 'map-pointer';
 const POINTER_HALF_WIDTH = 24;
 const POINTER_HEIGHT = 44;
+/** Under Granny's feet: a soft round shadow, a puff of dust and a coin to find. */
+export const SHADOW_KEY = 'map-shadow';
+export const SHADOW_WIDTH = 64;
+export const SHADOW_HEIGHT = 22;
+const SHADOW_ALPHA = 0.28;
+export const DUST_KEY = 'map-dust';
+export const DUST_RADIUS = 14;
+const DUST_ALPHA = 0.85;
+export const COIN_KEY = 'map-coin';
+export const COIN_RADIUS = 17;
+const COIN_OUTLINE_PX = 3;
 export const PLATE_KEY = 'map-plate';
 const PLATE_RADIUS = 28;
 const PLATE_OUTLINE_PX = 4;
 const PLATE_ALPHA = 0.92;
-export const FADE_KEY = 'map-fade';
-const FADE_PIXELS = 256;
-const FADE_ALPHA = 0.94;
-/** The gradient strips at the map's ends: white, opaque at one edge and clear at the other, tinted when used. */
-export const EDGE_ALONG_KEY = 'map-edge-x';
-export const EDGE_DOWN_KEY = 'map-edge-y';
-const EDGE_PIXELS = 128;
-
 /** Draws a row of three stars (`lit` gold) at spacing `gap` and radius `radius`, centred on (0, 0). */
 function drawStarRow(
   g: Phaser.GameObjects.Graphics,
@@ -122,6 +126,7 @@ export function ensurePillTexture(scene: Phaser.Scene, lit: number): string {
 
 /** Bakes the padlock badge, the two rings, the road dot, the pointer, the fade and the edge strips. */
 export function ensureMapProps(scene: Phaser.Scene): void {
+  ensureGradients(scene);
   bakeGraphics(scene, LOCK_KEY, LOCK_SIZE / 2 + LOCK_RING_PX, (g) => {
     g.fillStyle(COLOUR.cloud, 1);
     g.fillCircle(0, 0, LOCK_SIZE / 2);
@@ -154,6 +159,24 @@ export function ensureMapProps(scene: Phaser.Scene): void {
     g.fillStyle(COLOUR.sunnyGold, 1);
     g.fillCircle(0, 0, DOT_RADIUS);
   });
+  bakeGraphicsRect(scene, SHADOW_KEY, SHADOW_WIDTH / 2, SHADOW_HEIGHT / 2, (g) => {
+    g.fillStyle(COLOUR.ink, SHADOW_ALPHA);
+    g.fillEllipse(0, 0, SHADOW_WIDTH, SHADOW_HEIGHT);
+  });
+  bakeGraphics(scene, DUST_KEY, DUST_RADIUS, (g) => {
+    g.fillStyle(COLOUR.cloud, DUST_ALPHA);
+    g.fillCircle(-5, 2, DUST_RADIUS * 0.6);
+    g.fillCircle(6, 3, DUST_RADIUS * 0.55);
+    g.fillCircle(0, -3, DUST_RADIUS * 0.7);
+  });
+  bakeGraphics(scene, COIN_KEY, COIN_RADIUS + COIN_OUTLINE_PX, (g) => {
+    g.fillStyle(COLOUR.ink, 1);
+    g.fillCircle(0, 0, COIN_RADIUS + COIN_OUTLINE_PX);
+    g.fillStyle(COLOUR.sunnyGold, 1);
+    g.fillCircle(0, 0, COIN_RADIUS);
+    g.lineStyle(2, COLOUR.heatOrange, 1);
+    g.strokeCircle(0, 0, COIN_RADIUS * 0.6);
+  });
   bakeGraphics(scene, POINTER_KEY, POINTER_HEIGHT, (g) => {
     const points = [
       new Phaser.Math.Vector2(-POINTER_HALF_WIDTH, -POINTER_HEIGHT / 2),
@@ -165,36 +188,6 @@ export function ensureMapProps(scene: Phaser.Scene): void {
     g.fillPoints(points, true);
     g.strokePoints(points, true);
   });
-  gradientTexture(scene, FADE_KEY, 2, FADE_PIXELS, false, 'rgba(245, 242, 232, 0)', FADE_ALPHA);
-  // White strips, tinted to Cloud or the sky where they are used: opaque at their start, clear at their end.
-  gradientTexture(scene, EDGE_ALONG_KEY, EDGE_PIXELS, 2, true, 'rgba(255, 255, 255, 1)', 0);
-  gradientTexture(scene, EDGE_DOWN_KEY, 2, EDGE_PIXELS, false, 'rgba(255, 255, 255, 1)', 0);
-}
-
-/**
- * A canvas texture holding a linear gradient: from `from` to white-or-Cloud at `endAlpha` the other
- * way. For the fade (clear to Cloud) `from` is the clear end; for the edge strips (opaque white
- * to clear) `endAlpha` is 0 and `along` says which way the gradient runs.
- */
-function gradientTexture(
-  scene: Phaser.Scene,
-  key: string,
-  width: number,
-  height: number,
-  along: boolean,
-  from: string,
-  endAlpha: number,
-): void {
-  if (scene.textures.exists(key) || typeof document === 'undefined') return;
-  const texture = scene.textures.createCanvas(key, width, height);
-  const ctx = texture?.getContext();
-  if (!texture || !ctx) return;
-  const gradient = ctx.createLinearGradient(0, 0, along ? width : 0, along ? 0 : height);
-  gradient.addColorStop(0, from);
-  gradient.addColorStop(1, from.replace(/[\d.]+\)$/, `${endAlpha})`));
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, width, height);
-  texture.refresh();
 }
 
 /** Bakes the plate the selected place's name and stars stand on: a Cloud rounded box with an Ink outline. */
@@ -221,11 +214,12 @@ export function removePlaceArt(scene: Phaser.Scene): void {
     RING_CLOUD_KEY,
     DOT_KEY,
     POINTER_KEY,
-    FADE_KEY,
     PLATE_KEY,
-    EDGE_ALONG_KEY,
-    EDGE_DOWN_KEY,
+    SHADOW_KEY,
+    DUST_KEY,
+    COIN_KEY,
   ];
+  keys.push(...GRADIENT_KEYS);
   for (let n = 0; n <= MAP_STARS; n++)
     keys.push(`${STAR_KEY_PREFIX}${n}`, `${PILL_KEY_PREFIX}${n}`);
   for (const key of keys) if (scene.textures.exists(key)) scene.textures.remove(key);

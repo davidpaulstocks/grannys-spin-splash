@@ -1,0 +1,93 @@
+/**
+ * Builds what walking Granny about the map needs: Granny herself, the camera that follows her, the
+ * input that moves her, the coins to find and the arrow at the screen's edge. The scene gives it
+ * the few things only the scene knows (what a tap means, where the map is on the screen) and gets
+ * the pieces back in one bundle that it updates each frame and takes down at shutdown.
+ */
+
+import type Phaser from 'phaser';
+
+import type { SaveData } from '../../types/save';
+import type { BuiltMap } from './buildMap';
+import { MapArrow } from './MapArrow';
+import { MapCamera } from './MapCamera';
+import { MapCoins } from './MapCoins';
+import { MapInput } from './MapInput';
+import type { MapLayout } from './mapLayout';
+import type { MapModel } from './mapModel';
+import type { Point } from './mapRules';
+import { MapWalker } from './MapWalker';
+import { type Bounds } from './walkRules';
+import { coinScatter, type CoinSpot } from './walkExtras';
+
+export interface WalkRig {
+  readonly walker: MapWalker;
+  readonly camera: MapCamera;
+  readonly input: MapInput;
+  readonly coins: MapCoins;
+  readonly arrow: MapArrow;
+  destroy(): void;
+}
+
+export interface WalkRigConfig {
+  readonly model: MapModel;
+  readonly layout: MapLayout;
+  readonly built: BuiltMap;
+  readonly save: SaveData;
+  /** Where Granny starts, and the bounds she may walk in. */
+  readonly start: Point;
+  readonly bounds: Bounds;
+  /** How many places (from the first) have coins around them. */
+  readonly placesReached: number;
+  readonly windowLength: number;
+  readonly onScroll: (offset: number) => void;
+  readonly toMap: (worldX: number, worldY: number) => Point;
+  readonly toScreen: (map: Point) => Point;
+  readonly enabled: () => boolean;
+  readonly onTap: (map: Point) => void;
+  readonly onHold: (map: Point | null) => void;
+  readonly onTouch: () => void;
+  readonly onCollect: (spot: CoinSpot) => void;
+  readonly onArrive: () => void;
+}
+
+/** The coins are kept this far above the controls' band on the wide map, where it is a fixed part of the map's height. */
+const COIN_BAND_MARGIN = 40;
+
+/** Makes the walking pieces. */
+export function buildWalk(scene: Phaser.Scene, c: WalkRigConfig): WalkRig {
+  const walker = new MapWalker(scene, c.built.container, c.save.selectedGrannyId, c.start);
+  walker.setBounds(c.bounds);
+  const camera = new MapCamera(c.model, c.windowLength, c.layout.pad, c.onScroll);
+  camera.snapTo(c.start);
+  const input = new MapInput(scene, {
+    toMap: c.toMap,
+    enabled: c.enabled,
+    onTap: c.onTap,
+    onHold: c.onHold,
+    onKeys: (dir) => walker.setKeys(dir),
+    onTouch: c.onTouch,
+  });
+  const band = c.model.wide ? c.toMap(0, c.layout.fade.y).y - COIN_BAND_MARGIN : null;
+  const spots = coinScatter(c.model.places, c.placesReached, c.bounds, band);
+  const coins = new MapCoins(scene, c.built.container, spots, {
+    toScreen: c.toScreen,
+    pill: c.layout.coins,
+    onCollect: c.onCollect,
+    onArrive: c.onArrive,
+  });
+  const arrow = new MapArrow(scene);
+  return {
+    walker,
+    camera,
+    input,
+    coins,
+    arrow,
+    destroy: () => {
+      input.destroy();
+      walker.destroy();
+      coins.destroy();
+      arrow.destroy();
+    },
+  };
+}
