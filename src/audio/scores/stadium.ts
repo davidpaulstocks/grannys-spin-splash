@@ -18,8 +18,8 @@
  * The tune opens with the first bar of Granny's theme, then answers it falling, comes back a step lower and goes home to A. It sits on the
  * samba's 3-3-2 (steps 0, 3, 6, 8, 11) instead of the Garden's even eighths, so
  * it syncs against the surdo the way a terrace song does. The crowd sing it in
- * "aah"; a second crowd comes in under them a third above for the last four
- * bars; brass stabs answer in the gaps; and `syn_crowd` swells into bars 4 and
+ * "aah"; a second crowd comes in above them in thirds for the last four
+ * bars; a brass stab only in the rests; and `syn_crowd` swells into bars 4 and
  * 8, the end of each chorus.
  *
  * The chords are the bossa-samba turnaround: A, F sharp minor seventh, B minor
@@ -37,8 +37,8 @@ import { held, line, struck } from './shared';
 const CROWD_TUNE: Bars = [
   "5 - - 3 - - 5 - 1' - - 5 - - . .",
   "1' - - 7 - - 6 - 5 - - 3 - - . .",
-  "4 - - 2 - - 4 - 6 - - 4 - - . .",
-  "6 - - 5 - - 4 - 3 - - 2 - - . .",
+  '4 - - 2 - - 4 - 6 - - 4 - - . .',
+  '6 - - 5 - - 4 - 3 - - 2 - - . .',
   "5 - - 3 - - 5 - 1' - - 3' - - . .",
   "3' - - 2' - - 1' - 2' - - 3' - - . .",
   "2' - - 1' - - 7 - 6 - - 5 - - . .",
@@ -48,8 +48,8 @@ const CROWD_TUNE: Bars = [
 const CROWD_LIGHT: Bars = [
   "5 - - - 1' - - -",
   "1' - - - 5 - - -",
-  "4 - - - 6 - - -",
-  "6 - - - 2 - - -",
+  '4 - - - 6 - - -',
+  '6 - - - 2 - - -',
   "5 - - - 3' - - -",
   "3' - - - 1' - - -",
   "2' - - - 5 - - -",
@@ -57,10 +57,10 @@ const CROWD_LIGHT: Bars = [
 ];
 /** The second crowd waits out the first half, then sings the theme a third above on the downbeats. */
 const CROWD_ABOVE: Bars = [
-  ".",
-  ".",
-  ".",
-  ".",
+  '.',
+  '.',
+  '.',
+  '.',
   "7 - - 5 - - 7 - 3' - - 5' - - . .",
   "5' - - 4' - - 3' - 4' - - 5' - - . .",
   "4' - - 3' - - 2' - 1' - - 7 - - . .",
@@ -72,14 +72,14 @@ const APITO: Bars = CROWD_TUNE;
 const PICCOLO: Bars = ['.', '.', '.', '.', ...CROWD_TUNE.slice(4)];
 /** The brass answer the crowd in the gaps: a chord stab on the last beat of the first three bars of each half. */
 const STABS: Bars = [
-  ". . . . . . . . . . . . . . a!+b!+c! .",
-  ". . . . . . . . . . . . . . a!+b!+c! .",
-  ". . . . . . . . . . . . . . a!+b!+c! .",
-  ". . . . . . . . . . . . . . a!+b!+c! .",
-  ". . . . . . . . . . . . . . a!+b!+c! .",
-  ". . . . . . . . . . . . . . a!+b!+c! .",
-  ". . . . . . . . . . . . . . a!+b!+c! .",
-  ". . . . . . . . . . . . a!+b!+c! - - -",
+  '. . . . . . . . . . . . . . a!+b!+c! .',
+  '. . . . . . . . . . . . . . a!+b!+c! .',
+  '. . . . . . . . . . . . . . a!+b!+c! .',
+  '. . . . . . . . . . . . . . a!+b!+c! .',
+  '. . . . . . . . . . . . . . a!+b!+c! .',
+  '. . . . . . . . . . . . . . a!+b!+c! .',
+  '. . . . . . . . . . . . . . a!+b!+c! .',
+  '. . . . . . . . . . . . a!+b!+c! - - -',
 ];
 
 /** The caixa: running sixteenths, accents falling off the beat. */
@@ -93,16 +93,7 @@ const VIOLAO_TURN = 'z . . . . . . . a+b+c . . . . . a+b+c .';
 /** The cavaquinho strums the chord on the off-beats only. */
 const CAVACO = '. . a+c . . . a+c . . . a+c . . . a+c .';
 /** The cuica's squeak: a rising slide on the last beat of every second bar. */
-const CUICA: Bars = [
-  ".",
-  ".",
-  ".",
-  ".",
-  ".",
-  ".",
-  ".",
-  ". . . . . . . . . . . . 5 6 7 1'",
-];
+const CUICA: Bars = ['.', '.', '.', '.', '.', '.', '.', ". . . . . . . . . . . . 5 6 7 1'"];
 
 const STADIUM_WIDE_FILTER = { closedHz: 800, openHz: 17000 } as const;
 
