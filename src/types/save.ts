@@ -55,6 +55,8 @@ export interface SaveData {
    * One star restores a place. Absent from older saves; the default-merge fills in `{}`.
    */
   showStars: Record<string, number>;
+  /** The Grand Finale's button has appeared on the map with its fanfare (once, when the last place is restored). Absent from older saves; the default-merge fills in false. */
+  finaleSeen: boolean;
   /** The gestures (hold, tap, sweep) the player has performed in a show, so the hint hand stops teaching them. Absent from older saves; the default-merge fills in `[]`. */
   gesturesDone: string[];
   /** How many real taps (a press and release in place) the player has made on a struck instrument, counted up to the teaching's cap (scenes/show/tapTeaching.ts). Absent from older saves; the default-merge fills in 0. */

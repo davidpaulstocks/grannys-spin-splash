@@ -8,6 +8,7 @@
 import type Phaser from 'phaser';
 
 import { audioOrchestra } from '../../audio/AudioOrchestra';
+import { SPRITE_KEYS } from '../../assets/keys';
 import { drawCoinIcon } from '../../ui/icons';
 import { addBaked, bakeGraphics, bakeGraphicsRect } from '../../utils/bake';
 import { COLOUR, COLOUR_HEX, shade } from '../../utils/colour';
@@ -114,6 +115,7 @@ export interface ChestConfig {
 /** Builds the chest: it bounces, opens, and gives up its prize. Returns what to destroy. */
 export function showChest(c: ChestConfig): Phaser.GameObjects.GameObject[] {
   const { scene } = c;
+  if (paintedChestReady(scene)) return showPaintedChest(c);
   bakeChest(scene);
   const body = addBaked(scene, KEY.body).setPosition(c.x, c.y).setDepth(c.depth);
   const glow = addBaked(scene, KEY.glow)
@@ -147,6 +149,66 @@ export function showChest(c: ChestConfig): Phaser.GameObjects.GameObject[] {
     });
     scene.tweens.add({ targets: glow, alpha: GLOW.alpha, duration: TIMING.lidMs });
     const origin = { x: c.x, y: c.y - CHEST.bodyHeight / 2 };
+    if (c.prize.kind === 'blaster') {
+      celebrateBlaster(scene, c.prize.gun, c.grannyAt, () => c.onDone(), origin);
+    } else {
+      all.push(...riseCoins(scene, origin, c.prize.amount, c.depth + 3, c.onDone));
+    }
+  });
+  return all;
+}
+
+/** The painted chest's pictures (public/sprites/ui, fetched by the show when the place is not restored yet). */
+export const CHEST_PICTURES = [
+  { key: SPRITE_KEYS.mapObject('chest_closed'), path: SPRITE_KEYS.mapObjectPath('chest_closed') },
+  { key: SPRITE_KEYS.mapObject('chest_open'), path: SPRITE_KEYS.mapObjectPath('chest_open') },
+] as const;
+/** How tall the painted chest is on the card, px. */
+const PAINTED_HEIGHT = 210;
+/** The swell as the lid opens (x) and the prize's rise point, as a share of the chest's height above its middle. */
+const PAINTED_OPEN_POP = 1.12;
+const PAINTED_MOUTH = 0.32;
+
+/** True when both painted pictures are loaded. */
+function paintedChestReady(scene: Phaser.Scene): boolean {
+  return CHEST_PICTURES.every((p) => scene.textures.exists(p.key));
+}
+
+/** The painted chest: it bounces, swaps to its open picture with a pop, and gives up its prize. */
+function showPaintedChest(c: ChestConfig): Phaser.GameObjects.GameObject[] {
+  const { scene } = c;
+  const [closedKey, openKey] = [CHEST_PICTURES[0].key, CHEST_PICTURES[1].key];
+  bakeChest(scene);
+  const glow = addBaked(scene, KEY.glow)
+    .setPosition(c.x, c.y - PAINTED_HEIGHT * PAINTED_MOUTH)
+    .setDepth(c.depth)
+    .setAlpha(0);
+  const chest = scene.add.image(c.x, c.y, closedKey).setDepth(c.depth + 1);
+  const fit = (key: string): number =>
+    PAINTED_HEIGHT / scene.textures.get(key).getSourceImage().height;
+  const base = fit(closedKey);
+  chest.setScale(base);
+  const all: Phaser.GameObjects.GameObject[] = [glow, chest];
+  scene.tweens.add({
+    targets: chest,
+    scaleY: base * 0.9,
+    duration: TIMING.bounceMs,
+    yoyo: true,
+    repeat: TIMING.bounces,
+    ease: EASE.standardOut,
+  });
+  scene.time.delayedCall(TIMING.openAfterMs, () => {
+    if (!chest.active) return;
+    audioOrchestra.accent('golden');
+    chest.setTexture(openKey).setScale(fit(openKey) * PAINTED_OPEN_POP);
+    scene.tweens.add({
+      targets: chest,
+      scale: fit(openKey),
+      duration: TIMING.lidMs,
+      ease: EASE.bouncy,
+    });
+    scene.tweens.add({ targets: glow, alpha: GLOW.alpha, duration: TIMING.lidMs });
+    const origin = { x: c.x, y: c.y - PAINTED_HEIGHT * PAINTED_MOUTH };
     if (c.prize.kind === 'blaster') {
       celebrateBlaster(scene, c.prize.gun, c.grannyAt, () => c.onDone(), origin);
     } else {

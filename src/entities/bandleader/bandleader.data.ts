@@ -65,7 +65,7 @@ const DRYLING_ROWS: readonly (readonly [string, string])[] = [
   ['hairdryer', 'Cheeky Hairdryer'],
   ['sunlamp', 'Smug Sun Lamp'],
   ['towel', 'Sly Towel'],
-  ['boss', 'The Golden Hairdryer'],
+  ['boss', 'Sir Blowdry'],
 ];
 
 /** The five Dry-lings; the last is their boss. */

@@ -16,6 +16,7 @@ import { MapInput } from './MapInput';
 import type { MapLayout } from './mapLayout';
 import type { MapModel } from './mapModel';
 import type { Point } from './mapRules';
+import { MapParade } from './MapParade';
 import { MapWalker } from './MapWalker';
 import { type Bounds } from './walkRules';
 import { coinScatter, type CoinSpot } from './walkExtras';
@@ -26,6 +27,7 @@ export interface WalkRig {
   readonly input: MapInput;
   readonly coins: MapCoins;
   readonly arrow: MapArrow;
+  readonly parade: MapParade;
   destroy(): void;
 }
 
@@ -49,6 +51,8 @@ export interface WalkRigConfig {
   readonly onTouch: () => void;
   readonly onCollect: (spot: CoinSpot) => void;
   readonly onArrive: () => void;
+  /** The places whose bandleaders are rescued (not counting one about to hop out), in journey order. */
+  readonly rescued: readonly string[];
 }
 
 /** The coins are kept this far above the controls' band on the wide map, where it is a fixed part of the map's height. */
@@ -77,13 +81,25 @@ export function buildWalk(scene: Phaser.Scene, c: WalkRigConfig): WalkRig {
     onArrive: c.onArrive,
   });
   const arrow = new MapArrow(scene);
+  // They stand in a line behind her: down the tall map, to the left on the wide one.
+  const behind = c.model.wide ? { x: -1, y: 0 } : { x: 0, y: 1 };
+  const parade = new MapParade(
+    scene,
+    c.built.container,
+    walker.display,
+    c.start,
+    behind,
+    c.rescued,
+  );
   return {
     walker,
     camera,
     input,
     coins,
     arrow,
+    parade,
     destroy: () => {
+      parade.destroy();
       input.destroy();
       walker.destroy();
       coins.destroy();

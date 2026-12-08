@@ -33,6 +33,16 @@ export function isRestored(save: SaveData, id: string): boolean {
   return placeStars(save, id) > 0;
 }
 
+/** True when every place on the map has been restored: the Grand Finale is open. */
+export function allRestored(save: SaveData): boolean {
+  return restoredCount(save) >= MAP_PLACES.length;
+}
+
+/** True when the Grand Finale's button should appear with its fanfare now: every place restored and the fanfare not yet played. */
+export function finaleFanfareDue(save: SaveData): boolean {
+  return allRestored(save) && !save.finaleSeen;
+}
+
 /** A place is open when it is the first, or the place before it has been restored. */
 export function isPlaceOpen(save: SaveData, id: string): boolean {
   const index = MAP_PLACES.findIndex((place) => place.id === id);

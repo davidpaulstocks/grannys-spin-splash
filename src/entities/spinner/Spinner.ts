@@ -6,6 +6,7 @@
 
 import Phaser from 'phaser';
 
+import { SPRITE_KEYS } from '../../assets/keys';
 import { MAX_SPEED_HOLD_MS, MAX_SPINNER_SPEED, SPINNER_STATE_THRESHOLDS } from './spinner.data';
 import { SpinnerState, type SpinnerDef } from './spinner.types';
 import { drawInstrumentBadge } from './instrumentBadge';
@@ -34,7 +35,6 @@ const PULSE_FLASH_ALPHA = 0.5;
 /** Seconds for a pulse to fall to about a third — short enough to read as a beat, not a throb. */
 const PULSE_DECAY_SECONDS = 0.11;
 
-/** An instrument about to drop out of full speed rocks slowly side to side, so the player sees which needs them next. */
 /** Below this speed a spinner at full is on its way out, and nods. */
 const DROWSY_SPEED = 90;
 const DROWSY_ROCK_DEGREES = 7;
@@ -92,6 +92,8 @@ export class Spinner extends Phaser.GameObjects.Container {
   locked = false;
   /** A sitter is on it (entities/visitor): frozen as it was, not playing, cannot charge. Not a drop-out. */
   silenced = false;
+  decayScale = 1; // wind-down multiplier (a Dry-ling's warm air)
+  dried = false; // a Dry-ling sits beside it: no hold at full speed
   /** How long this spinner holds at top speed before winding down — set per gig, see gigs.data.ts. */
   holdMs = MAX_SPEED_HOLD_MS;
   /** Remaining decay-free grace after being topped right up, ms — see MAX_SPEED_HOLD_MS. */
@@ -126,8 +128,9 @@ export class Spinner extends Phaser.GameObjects.Container {
     // turn under it, so what the spinner *is* can always be read. Painted art
     // when it exists; otherwise the drawn badge for the musician's section.
     const badge = scene.add.graphics();
-    if (InstrumentMount.canMount(scene, def.icon) && def.icon) {
-      this._instrument = new InstrumentMount(scene, def.icon, def.r, this.id % 2 === 0 ? 1 : -1);
+    const pictureKey = def.pictureKey ?? (def.icon && SPRITE_KEYS.instrumentIcon(def.icon));
+    if (pictureKey && scene.textures.exists(pictureKey)) {
+      this._instrument = new InstrumentMount(scene, pictureKey, def.r, this.id % 2 === 0 ? 1 : -1);
       scene.add.existing(this._instrument);
     } else if (def.family) {
       drawInstrumentBadge(badge, def.family, def.r);
@@ -153,10 +156,11 @@ export class Spinner extends Phaser.GameObjects.Container {
       this._frozenUpdate(time, dt);
       return null;
     }
+    if (this.dried) this._holdUntilMs = 0;
     if (this._holdUntilMs > 0) {
       this._holdUntilMs = Math.max(0, this._holdUntilMs - deltaMs);
     } else if (!this.locked) {
-      this.currentSpeed = Math.max(0, this.currentSpeed - this.def.decay * dt);
+      this.currentSpeed = Math.max(0, this.currentSpeed - this.def.decay * this.decayScale * dt);
     }
     this._bladeGfx.rotation += this.currentSpeed * SPIN_ROTATION_FACTOR * dt;
     this._picture?.setRotation(this._bladeGfx.rotation);

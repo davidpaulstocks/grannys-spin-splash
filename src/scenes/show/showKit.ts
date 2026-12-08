@@ -37,17 +37,19 @@ import { TapBlast } from '../game/TapBlast';
 import { WaterCollisions } from '../game/WaterCollisions';
 import { ColourBloom } from './ColourBloom';
 import { GestureHints, TEACH_UNTIL_RESTORED } from './GestureHints';
+import { ShowDrylings } from './ShowDrylings';
 import { ShowFx } from './ShowFx';
+import { ShowLeader } from './ShowLeader';
 import { ShowGestures } from './ShowGestures';
 import { ShowHud } from './ShowHud';
 import { ShowRings } from './ShowRings';
 import { StrikeFx } from './StrikeFx';
 import { TapHint } from './TapHint';
 import { ShowVisitors } from './ShowVisitors';
-import { restoredCount } from '../../systems/Journey';
+import { isRestored, restoredCount } from '../../systems/Journey';
 import { saveManager } from '../../systems/SaveManager';
 import { showLayout } from './showLayout';
-import { FINALE_FRENZY_MS } from './showRules';
+import { CELEBRATION_FRENZY_MS, FINALE_FRENZY_MS } from './showRules';
 import { ShowPay } from './ShowPay';
 import { ShowWall } from './ShowWall';
 
@@ -67,6 +69,8 @@ export interface ShowKitConfig {
   readonly act: () => number;
   /** A player's first show: only treats visit. */
   readonly firstShow: boolean;
+  /** The Grand Finale: Splash Frenzy lasts longer. */
+  readonly celebration?: boolean;
   /** Raises the wetness (a PERFECT nudges it up). */
   readonly nudgeWetness: (amount: number) => void;
 }
@@ -95,9 +99,12 @@ export interface ShowKit {
   readonly rings: ShowRings;
   readonly fx: ShowFx;
   readonly visitors: ShowVisitors;
+  readonly drylings: ShowDrylings;
   readonly hints: GestureHints;
   readonly tapHint: TapHint;
   readonly strikes: StrikeFx;
+  /** The place's bandleader beside the stage (null when its picture is not loaded). */
+  readonly leader: ShowLeader | null;
 }
 
 /** Builds the show's parts, the first act already on the wall. */
@@ -130,14 +137,16 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     frenzyActive: () => frenzy.active,
     coinPoint: () => showLayout().coinPoint,
   });
-  // The finale's Splash Frenzy is eight seconds, not the gig's five.
+  // The finale's Splash Frenzy is eight seconds (twelve in the Grand Finale), not the gig's five.
   const frenzy = new FrenzyController(
     scene,
     () => wall.spinners,
     () => pay.jackpotStarted(),
     () => ({
       ...talents,
-      frenzyLength: talents.frenzyLength * (FINALE_FRENZY_MS / FRENZY_DURATION_MS),
+      frenzyLength:
+        talents.frenzyLength *
+        ((c.celebration ? CELEBRATION_FRENZY_MS : FINALE_FRENZY_MS) / FRENZY_DURATION_MS),
     }),
   );
   const visitors = new ShowVisitors({
@@ -149,6 +158,16 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     spinners: () => wall.spinners,
     frenzyActive: () => frenzy.active,
     act: c.act,
+    firstShow: c.firstShow,
+  });
+  const fx = new ShowFx({ scene, spinners: () => wall.spinners, bloom: () => bloom });
+  const drylings = new ShowDrylings({
+    scene,
+    world,
+    gun,
+    pay,
+    fx,
+    spinners: () => wall.spinners,
     firstShow: c.firstShow,
   });
   const strikes = new StrikeFx(scene);
@@ -166,7 +185,9 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
   const collisions = new WaterCollisions({
     scene,
     pool,
-    visitors,
+    visitors: {
+      tryBlock: (particle) => drylings.tryBlock(particle) || visitors.tryBlock(particle),
+    },
     fillScale: (spinner) => gestures.fillScale(spinner),
     spinners: wall.spinners,
     activeSpinners: () => wall.spinners,
@@ -182,6 +203,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     gun: () => gun,
     live: c.playing,
     blastScale: (spinner, time) => gestures.blastScale(spinner, time),
+    takeTap: (point) => drylings.tapAt(point),
     onHit: (spinner, time) => {
       if (frenzy.active) pay.frenzyTap(spinner);
       gestures.onBlast(spinner, time);
@@ -201,7 +223,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     jet,
     gun,
     activeSpinners: () => wall.spinners,
-    visitorPoints: () => visitors.aimPoints,
+    visitorPoints: () => [...visitors.aimPoints, ...drylings.aimPoints],
   });
   createPauseButton(scene, input, c.onPause);
   return {
@@ -225,6 +247,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     gestures,
     tapBlast,
     visitors,
+    drylings,
     strikes,
     tapHint: new TapHint({
       scene,
@@ -238,7 +261,8 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
       spinners: () => wall.spinners,
       gestureOf: (spinner) => gestures.gestureOf(spinner),
     }),
-    fx: new ShowFx({ scene, spinners: () => wall.spinners, bloom: () => bloom }),
+    fx,
+    leader: ShowLeader.create(scene, world.id, isRestored(saveManager.load(), world.id)),
     hints: new GestureHints({
       scene,
       spinners: () => wall.spinners,

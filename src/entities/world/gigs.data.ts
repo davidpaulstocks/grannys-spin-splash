@@ -58,6 +58,8 @@ const BAND_LADDER: Readonly<Record<string, readonly number[]>> = {
   ship: [5, 6, 8, 10, 12, 14, 16, 18],
   jungle: [5, 6, 8, 10, 12, 14, 16, 18],
   castle: [5, 6, 8, 10, 12, 14, 16, 18],
+  // The Grand Finale (finale.data.ts): all twenty-five bandleaders on one stage.
+  finale: [4, 7, 10, 13, 16, 19, 22, 25],
   ...Object.fromEntries(LATER_WORLDS.map((row) => [row.id, LATER_WORLD_LADDER])),
 };
 

@@ -4,7 +4,7 @@ import { Conductor } from '../../src/audio/orchestra/Conductor';
 import { gestureSteps, metreOf } from '../../src/audio/orchestra/metre';
 import type { OrchestraGraph } from '../../src/audio/orchestra/OrchestraGraph';
 import type { Score } from '../../src/audio/orchestra/score.types';
-import { resolveScore, SCORES } from '../../src/audio/scores';
+import { ALL_SCORES, resolveScore } from '../../src/audio/scores';
 import { BARS_PER_FORM } from '../../src/audio/orchestra/score.types';
 import { JIG_SCORE, SLOW_TWELVE_EIGHT_SCORE, WALTZ_SCORE } from '../fixtures/metreScores';
 
@@ -143,7 +143,7 @@ describe('the conductor in other metres', () => {
   });
 
   it('gives every shipped score a legal metre: sixteen steps by default, or twelve in 3, 4 or 6', () => {
-    for (const score of SCORES) {
+    for (const score of ALL_SCORES) {
       const metre = new Conductor(score, { play: () => undefined }).metre;
       if (metre.stepsPerBar === 16) expect(metre.stepsPerBeat, score.id).toBe(4);
       else {

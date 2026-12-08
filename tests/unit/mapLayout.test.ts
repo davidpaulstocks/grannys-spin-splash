@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { CARD_HEIGHT, CARD_WIDTH } from '../../src/scenes/home/homeLayout';
-import { PLATE_HEIGHT_PAD, mapLayout, type MapView } from '../../src/scenes/map/mapLayout';
+import {
+  BAND_PILL_WIDTH,
+  FINALE_BUTTON_SIZE,
+  PLATE_HEIGHT_PAD,
+  RESTORED_PILL_WIDTH,
+  mapLayout,
+  type MapView,
+} from '../../src/scenes/map/mapLayout';
 import { PILL_BOTTOM, PLACE_SIZE } from '../../src/scenes/map/mapMarks';
 import { MIN_TAP, menuBottom, menuTop } from '../../src/ui/menu/menuFrame';
 import { viewSizeFor } from '../../src/utils/view';
@@ -17,6 +24,10 @@ function viewOf(windowWidth: number, windowHeight: number): MapView {
     portrait: size.portrait,
   };
 }
+
+/** The coin pill is 150 wide (StatPill). */
+const COIN_PILL_HALF_WIDTH = 75;
+const COIN_PILL_HALF_HEIGHT = 26;
 
 const VIEWS: readonly (readonly [string, MapView])[] = [
   ['an upright phone (414 x 896)', viewOf(414, 896)],
@@ -47,6 +58,24 @@ describe('the map screen layout', () => {
         expect(at.coins.y).toBeGreaterThanOrEqual(top);
         expect(at.restored.y).toBeGreaterThanOrEqual(top);
         expect(at.coins.x).toBeLessThan(at.restored.x);
+      });
+
+      it('puts the band counter between the coin pill and the restored pill, clear of both', () => {
+        expect(at.band.y).toBe(at.restored.y);
+        expect(at.band.x + BAND_PILL_WIDTH / 2).toBeLessThan(
+          at.restored.x - RESTORED_PILL_WIDTH / 2,
+        );
+        expect(at.band.x - BAND_PILL_WIDTH / 2).toBeGreaterThan(at.coins.x + COIN_PILL_HALF_WIDTH);
+        expect(at.restored.x + RESTORED_PILL_WIDTH / 2).toBeLessThanOrEqual(v.right);
+      });
+
+      it('puts the Grand Finale button under the coin pill, big enough to tap and clear of the cards', () => {
+        const half = FINALE_BUTTON_SIZE / 2;
+        expect(FINALE_BUTTON_SIZE).toBeGreaterThanOrEqual(MIN_TAP);
+        expect(at.finale.x - half).toBeGreaterThanOrEqual(v.left);
+        expect(at.finale.y - half).toBeGreaterThan(at.coins.y + COIN_PILL_HALF_HEIGHT);
+        const cardTop = Math.min(...at.cards.map((c) => c.y)) - (CARD_HEIGHT * at.cardScale) / 2;
+        expect(at.finale.y + half).toBeLessThan(cardTop);
       });
 
       it('makes nothing a finger must hit smaller than MIN_TAP', () => {

@@ -10,10 +10,17 @@ import type Phaser from 'phaser';
 
 import { AD_MUTE_HOOKS } from '../../audio/AudioBus';
 import { resolveScore } from '../../audio/scores';
+import { FINALE_ID } from '../../entities/world/finale.data';
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { adManager } from '../../systems/AdManager';
 import { placeRestored } from '../../systems/funnel';
-import { firstUnrestored, nextPlace, placeStars } from '../../systems/Journey';
+import {
+  allRestored,
+  finaleFanfareDue,
+  firstUnrestored,
+  nextPlace,
+  placeStars,
+} from '../../systems/Journey';
 import { saveManager } from '../../systems/SaveManager';
 import { startRoundAfterAdGate } from '../../systems/startRound';
 import type { MapSceneData, ShowSceneData } from '../../types/sceneData';
@@ -150,7 +157,9 @@ export class MapController {
       newStars: newStars ?? 0,
       touched: () => this.touched,
       refreshFog: () => this.applyFog(),
+      parade: this.rig.parade,
       onCounted: (count) => d.hud.setRestored(count),
+      onBand: (count, newest) => d.hud.setBand(count, newest, true),
       onOpened: (id) => {
         this.next = id;
         this.selected = id;
@@ -193,6 +202,23 @@ export class MapController {
     saveManager.save({ ...save, vault: save.vault + MAP_COIN_VALUE });
   }
 
+  /** The Grand Finale's button, when every place is restored: it pops in with a fanfare the first time, and stays. */
+  showFinaleButton(): void {
+    const save = saveManager.load();
+    if (!allRestored(save)) return;
+    const fanfare = finaleFanfareDue(save);
+    this._d.hud.showFinale(fanfare);
+    if (fanfare) saveManager.save({ ...save, finaleSeen: true });
+  }
+
+  /** The Grand Finale's button pressed: the music stops, then through the between-runs break to the finale's show. */
+  playFinale(): void {
+    if (this.leaving || this.busy) return;
+    this.leaving = true;
+    this._d.band.stop();
+    void startRoundAfterAdGate(adManager, AD_MUTE_HOOKS, () => this._startShow(FINALE_ID, true));
+  }
+
   /** A play press: the music stops, then through the between-runs break to the show. */
   play(id: string): void {
     if (this.leaving || this.busy || this._d.built.places.get(id)?.look === 'locked') return;
@@ -206,6 +232,7 @@ export class MapController {
     const { model, space, built } = this._d;
     const save = saveManager.load();
     this.busy = false;
+    this.showFinaleButton();
     this.next = nextPlace(save) ?? this.next;
     const mist = space.mistAlong(firstUnrestored(save));
     this.rig.walker.setBounds(walkBounds(model, mist));

@@ -47,6 +47,11 @@ export interface WorldDef {
    * depicts rather than near it. It is a normal wall spinner in every other
    * respect — it decays, scores, and counts toward Splash Frenzy.
    */
+  /**
+   * The picture each seat's hub wears in place of an instrument picture, seat by seat (texture
+   * keys): the Grand Finale's wall wears its bandleaders.
+   */
+  readonly seatPictures?: readonly string[];
   readonly featureSpinner?: {
     readonly type: SpinnerKind;
     readonly x: number;

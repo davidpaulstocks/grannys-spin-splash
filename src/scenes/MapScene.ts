@@ -14,7 +14,13 @@ import Phaser from 'phaser';
 import { SPRITE_KEYS } from '../assets/keys';
 import { MAP_ART, MAP_ART_WIDE, MAP_PLACES } from '../entities/world/mapPlaces.data';
 import { mapOpened } from '../systems/funnel';
-import { firstUnrestored, isPlaceOpen, nextPlace, restoredCount } from '../systems/Journey';
+import {
+  firstUnrestored,
+  isPlaceOpen,
+  nextPlace,
+  placeStars,
+  restoredCount,
+} from '../systems/Journey';
 import { saveManager } from '../systems/SaveManager';
 import type { MapSceneData } from '../types/sceneData';
 import { COLOUR } from '../utils/colour';
@@ -22,7 +28,10 @@ import { view } from '../utils/view';
 import { buildMap, destroyMap, type BuiltMap } from './map/buildMap';
 import { buildWalk } from './map/buildWalk';
 import { MapBand } from './map/MapBand';
+import { bandleaderFor } from '../entities/bandleader/bandleader.data';
+import { queuePicture } from '../utils/onDemandArt';
 import { MapController } from './map/MapController';
+import { PARADE_MAX, paradeOrder, rescuedIds } from './map/paradeRules';
 import { fromShares, type MapDebugParts } from './map/mapDebugState';
 import { MapHud } from './map/MapHud';
 import { mapLayout } from './map/mapLayout';
@@ -61,6 +70,16 @@ export class MapScene extends Phaser.Scene {
       const key = SPRITE_KEYS.mapSlice(wide, i);
       if (!this.textures.exists(key)) this.load.image(key, SPRITE_KEYS.mapSlicePath(wide, i));
     });
+    // The rescued bandleaders who walk behind her (and the one that hops out of a place just restored).
+    const save = saveManager.load();
+    const rescued = rescuedIds((id) => placeStars(save, id));
+    const wanted = paradeOrder(rescued, PARADE_MAX);
+    if (wanted.length === 0) wanted.push(MAP_PLACES[0]?.id ?? '');
+    for (const id of wanted) {
+      const leader = bandleaderFor(id);
+      if (leader) queuePicture(this, leader.spriteKey, leader.path);
+    }
+    queuePicture(this, SPRITE_KEYS.mapObject('map_coin'), SPRITE_KEYS.mapObjectPath('map_coin'));
     if (this.load.list.size > 0) showLoadingBar(this);
   }
 
@@ -78,13 +97,16 @@ export class MapScene extends Phaser.Scene {
     const space = new MapSpace(m, this._built.container);
     this._peek = new MapPeek(this, this._built.container, m);
     this._band = new MapBand();
+    const rescued = rescuedIds((id) => placeStars(save, id)).filter((id) => id !== restoredId);
     this._hud = new MapHud(this, {
       layout,
       save,
       restored: restoredCount(save) - (restoredId ? 1 : 0),
+      newestLeader: rescued[rescued.length - 1] ?? null,
       onGranny: () => this._goTo('GranniesScene'),
       onBlaster: () => this._goTo('ShopScene'),
       onPlay: () => this._ctl.selected && this._ctl.play(this._ctl.selected),
+      onFinale: () => this._ctl.playFinale(),
     });
     this._ctl = new MapController({
       scene: this,
@@ -136,21 +158,25 @@ export class MapScene extends Phaser.Scene {
       onTouch: () => ctl.touch(),
       onCollect: () => ctl.collectCoin(),
       onArrive: () => this._hud.setCoins(saveManager.load().vault),
+      rescued,
     });
     this._bounds = { left: view.left, right: view.right, top: view.top, bottom: layout.fade.y };
     ctl.showNext(advancing);
+    // Every place restored: the Grand Finale's button (with its fanfare the first time).
+    if (!advancing) ctl.showFinaleButton();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this._shutdown());
     if (advancing) ctl.advance();
   }
 
   override update(time: number, delta: number): void {
     const ctl = this._ctl;
-    const { walker, camera, input, coins, arrow } = ctl.rig;
+    const { walker, camera, input, coins, arrow, parade } = ctl.rig;
     this._built.colour?.update(time, this._inView());
     input.update(time);
     if (walker.update(delta, time)) ctl.nudgeLocked(time);
     camera.follow(delta, walker.walk);
     coins.update(walker.position);
+    parade.update(walker.position, delta, time, walker.moving);
     ctl.arrive();
     const next = this._built.places.get(ctl.next ?? '');
     const point = this._model.places.find((p) => p.id === ctl.next);

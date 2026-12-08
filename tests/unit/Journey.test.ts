@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { MAP_PLACES } from '../../src/entities/world/mapPlaces.data';
 import {
+  allRestored,
+  finaleFanfareDue,
   firstUnrestored,
   isFirstShowEver,
   isPlaceOpen,
@@ -120,5 +122,36 @@ describe('the journey', () => {
   it('the everything-open test save holds three stars on every place', () => {
     const save = new SaveManager('everything').load();
     expect(restoredCount(save)).toBe(MAP_PLACES.length);
+  });
+});
+
+describe('the Grand Finale opens', () => {
+  beforeEach(() => localStorage.clear());
+
+  const all = Object.fromEntries(MAP_PLACES.map((p) => [p.id, 1]));
+
+  it('only when every place has been restored', () => {
+    expect(allRestored(fresh())).toBe(false);
+    const missingOne = { ...all, [MAP_PLACES[24]?.id ?? '']: 0 };
+    expect(allRestored(withStars(missingOne))).toBe(false);
+    expect(allRestored(withStars(all))).toBe(true);
+  });
+
+  it('asks for its fanfare once: not before, and not again after finaleSeen', () => {
+    expect(finaleFanfareDue(fresh())).toBe(false);
+    const done = withStars(all);
+    expect(done.finaleSeen).toBe(false);
+    expect(finaleFanfareDue(done)).toBe(true);
+    expect(finaleFanfareDue({ ...done, finaleSeen: true })).toBe(false);
+  });
+
+  it('defaults an older save, which has no flag, to not seen', () => {
+    localStorage.setItem(
+      'grannySpinSplash.save.v1',
+      JSON.stringify({ version: 1, vault: 7, showStars: all }),
+    );
+    const loaded = new SaveManager().load();
+    expect(loaded.vault).toBe(7);
+    expect(loaded.finaleSeen).toBe(false);
   });
 });

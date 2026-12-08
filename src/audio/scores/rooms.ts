@@ -41,6 +41,7 @@ const ALLEY_WETNESS = 0.8;
 const CABIN_WETNESS = 0.12;
 const CARRIAGE_WETNESS = 0.35;
 const MEADOW_WETNESS = 0.7;
+const CURTAIN_WETNESS = 1.15;
 
 /** Opening low-pass cutoffs for the bands that are bright from the first second. */
 const GARAGE_TONE_MIN_HZ = 7000;
@@ -59,6 +60,7 @@ const ALLEY_TONE_MIN_HZ = 6500;
 const CABIN_TONE_MIN_HZ = 6000;
 const CARRIAGE_TONE_MIN_HZ = 5000;
 const MEADOW_TONE_MIN_HZ = 7000;
+const CURTAIN_TONE_MIN_HZ = 6500;
 
 /** Kitchen: a small jazz club — about half the hall's reverb. */
 export const CLUB_ROOM: Room = roomLike(CLUB_WETNESS);
@@ -108,3 +110,6 @@ export const CABIN_ROOM: Room = roomLike(CABIN_WETNESS, CABIN_TONE_MIN_HZ);
 export const CARRIAGE_ROOM: Room = roomLike(CARRIAGE_WETNESS, CARRIAGE_TONE_MIN_HZ);
 /** Mountains: a mountain meadow, wide open, with a clean echo off the peaks. */
 export const MEADOW_ROOM: Room = roomLike(MEADOW_WETNESS, MEADOW_TONE_MIN_HZ);
+
+/** Grand Finale: the stage in front of the curtain, a touch more reverb than the hall and bright from the first bar. */
+export const CURTAIN_ROOM: Room = roomLike(CURTAIN_WETNESS, CURTAIN_TONE_MIN_HZ);

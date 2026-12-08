@@ -48,6 +48,8 @@ const NOTE_TINTS = [
 /** The steam puff: its size, how far it rises, its life, and the pool. */
 const STEAM = { radius: 14, rise: 60, ms: 700, pool: 10, scaleTo: 1.9, alpha: 0.85 } as const;
 const DEPTH = 40;
+/** A burst at a free point swells its ring to this many times the body's radius. */
+const BURST_AT_REACH = 1.6;
 
 /** What the effects need from the scene. */
 export interface ShowFxDeps {
@@ -160,7 +162,18 @@ export class ShowFx {
       .filter((s) => s !== spinner && s.active)
       .map((s) => ({ dx: s.x - spinner.x, dy: s.y - spinner.y, r: s.def.r * s.scaleX }));
     const reach = burstReach(radius, neighbours);
-    const ring = this._rings.take().setPosition(spinner.x, spinner.y).setAlpha(1);
+    this._d.bloom()?.surge(seat, scene.time.now);
+    this._burst(spinner.x, spinner.y, radius, reach);
+  }
+
+  /** A ring and five notes at any point (the bandleader's pop, a Dry-ling's goodbye): `radius` is the body's, `reach` how far the ring swells. */
+  burstAt(x: number, y: number, radius: number): void {
+    this._burst(x, y, radius, radius * BURST_AT_REACH);
+  }
+
+  private _burst(x: number, y: number, radius: number, reach: number): void {
+    const scene = this._d.scene;
+    const ring = this._rings.take().setPosition(x, y).setAlpha(1);
     ring.setScale(BAKED_SCALE * ((radius * RING_START_RADII) / RING_RADIUS));
     scene.tweens.add({
       targets: ring,
@@ -170,20 +183,19 @@ export class ShowFx {
       ease: EASE.standardOut,
       onComplete: () => ring.setVisible(false),
     });
-    this._d.bloom()?.surge(seat, scene.time.now);
     for (let i = 0; i < NOTES.count; i++) {
       const dx = ((i + 0.5) / NOTES.count - 0.5) * 2 * NOTES.spread;
       const note = this._notes
         .take()
         .setTexture(NOTE_SHAPES[i % NOTE_SHAPES.length] ?? NOTE_TEXTURE.crotchet)
         .setTint(NOTE_TINTS[i % NOTE_TINTS.length] ?? COLOUR.sunnyGold)
-        .setPosition(spinner.x, spinner.y - radius * 0.4)
+        .setPosition(x, y - radius * 0.4)
         .setAlpha(1)
         .setScale(NOTES.scale);
       scene.tweens.add({
         targets: note,
-        x: spinner.x + dx,
-        y: spinner.y - radius - NOTES.rise * (0.7 + (0.3 * ((i * 7) % 5)) / 4),
+        x: x + dx,
+        y: y - radius - NOTES.rise * (0.7 + (0.3 * ((i * 7) % 5)) / 4),
         alpha: 0,
         duration: NOTES.ms,
         delay: i * 40,

@@ -23,7 +23,9 @@ import { textStyle } from '../../utils/typography';
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { WORLD_DEFS } from '../../entities/world/world.data';
 import { ensurePlateTexture, ensureStarsTexture, PLATE_KEY } from './placeArt';
-import { PLATE_HEIGHT_PAD, type MapLayout } from './mapLayout';
+import { FinaleButton } from './FinaleButton';
+import { MapBandCounter } from './MapBandCounter';
+import { PLATE_HEIGHT_PAD, RESTORED_PILL_WIDTH, type MapLayout } from './mapLayout';
 import { FADE_KEY } from './placeArtGradients';
 
 /** The name of each place: its world's name. */
@@ -31,8 +33,6 @@ const PLACE_NAMES: ReadonlyMap<string, string> = new Map(WORLD_DEFS.map((w) => [
 
 /** Above the map and everything on it. */
 const DEPTH = 20;
-/** The restored pill is a little wider, for "17 / 25". */
-const RESTORED_PILL_WIDTH = 170;
 const STARS_SCALE = 1.3;
 const PULSE_SCALE = 1.07;
 const PULSE_MS = 420;
@@ -47,14 +47,20 @@ export interface MapHudConfig {
   readonly layout: MapLayout;
   readonly save: SaveData;
   readonly restored: number;
+  /** The id of the newest rescued bandleader, or null when none is. */
+  readonly newestLeader: string | null;
   readonly onGranny: () => void;
   readonly onBlaster: () => void;
   readonly onPlay: () => void;
+  /** The Grand Finale's button was pressed. */
+  readonly onFinale: () => void;
 }
 
 export class MapHud {
   private readonly _restored: StatPill;
   private readonly _coins: StatPill;
+  private readonly _bandCounter: MapBandCounter;
+  private readonly _finale: FinaleButton;
   private readonly _playButton: Phaser.GameObjects.Container;
   private _pulse: Phaser.Tweens.Tween | null = null;
   private readonly _name: Phaser.GameObjects.Text;
@@ -91,6 +97,14 @@ export class MapHud {
       this._count(config.restored),
       RESTORED_PILL_WIDTH,
     );
+    this._bandCounter = new MapBandCounter(
+      _scene,
+      at.band.x,
+      at.band.y,
+      config.restored,
+      config.newestLeader,
+    );
+    this._finale = new FinaleButton(_scene, at.finale.x, at.finale.y, config.onFinale);
     this._name = _scene.add
       .text(at.name.x, at.name.y, '', textStyle('displayM', COLOUR_HEX.ink, COLOUR_HEX.cloud))
       .setOrigin(0.5)
@@ -104,6 +118,8 @@ export class MapHud {
       plate,
       this._coins.container,
       this._restored.container,
+      this._bandCounter.container,
+      this._finale.display,
       this._name,
       this._stars,
     );
@@ -170,6 +186,16 @@ export class MapHud {
   /** The restored count in the top pill. */
   setRestored(count: number): void {
     this._restored.setValue(this._count(count));
+  }
+
+  /** Shows the Grand Finale's button (all places restored); `fanfare` pops it in with the chimes. */
+  showFinale(fanfare: boolean): void {
+    this._finale.show(fanfare);
+  }
+
+  /** The band counter: `count` bandleaders rescued, the newest's face, popping when one has just joined. */
+  setBand(count: number, newest: string | null, pop = false): void {
+    this._bandCounter.set(count, newest, pop);
   }
 
   /** Taken down with the scene: the parts are the scene's own, so this only lets go of them. */

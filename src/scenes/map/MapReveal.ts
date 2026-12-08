@@ -19,6 +19,7 @@ import type { MapColour } from './MapColour';
 import type { MapMist } from './MapMist';
 import { along, type MapModel, type MapPoint } from './mapModel';
 import type { MapPeek } from './MapPeek';
+import type { MapParade } from './MapParade';
 import type { MapPlace } from './MapPlace';
 import { roadPoint } from './mapRules';
 import type { MapRoad } from './MapRoad';
@@ -58,6 +59,9 @@ export interface MapAdvanceDeps {
   readonly touched: () => boolean;
   /** The mist over the locked places has changed (one has opened). */
   readonly refreshFog: () => void;
+  readonly parade: MapParade;
+  /** The band counter in the HUD: how many are rescued and the newest, once the bandleader has joined. */
+  readonly onBand: (count: number, newest: string) => void;
   /** The restored count in the HUD, once the colour has spread. */
   readonly onCounted: (restored: number) => void;
   /** The next place is now this one (Granny has reached it). */
@@ -126,10 +130,21 @@ function restore(d: MapAdvanceDeps, restoredId: string): void {
     },
     onComplete: () => {
       colour?.setRing(null);
-      d.onCounted(MAP_PLACES.filter((p) => placeStars(save, p.id) > 0).length);
+      const count = MAP_PLACES.filter((p) => placeStars(save, p.id) > 0).length;
+      d.onCounted(count);
       const next = d.model.places.find((p) => p.id === d.openedId);
-      if (!here || !next || !d.openedId) d.onDone();
-      else openRoad(d, here, next, d.openedId);
+      const onward = (): void => {
+        if (!here || !next || !d.openedId) d.onDone();
+        else openRoad(d, here, next, d.openedId);
+      };
+      // The place's bandleader hops out and takes its spot behind Granny before she walks on.
+      if (!here) onward();
+      else {
+        d.parade.hopOut(restoredId, { x: here.x, y: here.y }, d.walker.position, () => {
+          d.onBand(count, restoredId);
+          onward();
+        });
+      }
     },
   });
 }

@@ -24,8 +24,9 @@ import {
 } from '../../src/audio/orchestra/score.types';
 import { isInScale, pitchClass } from '../../src/audio/orchestra/theory';
 import { isSynthInstrument, isUnpitchedSynth } from '../../src/audio/orchestra/synth/registry';
-import { resolveScore, SCORES } from '../../src/audio/scores';
+import { ALL_SCORES, FINALE_SCORE, resolveScore, SCORES } from '../../src/audio/scores';
 import { SHANTY_TUNE } from '../../src/audio/scores/ship';
+import { GRANNY_THEME } from '../../src/audio/scores/theme';
 
 interface Played {
   readonly instrument: string;
@@ -77,7 +78,8 @@ function perform(
   return played;
 }
 
-describe.each(SCORES.map((score) => [score.id, score] as const))('score: %s', (id, score) => {
+// Every score, the Grand Finale's included, passes the general checks.
+describe.each(ALL_SCORES.map((score) => [score.id, score] as const))('score: %s', (id, score) => {
   it('compiles', () => {
     expect(() => perform(id, 1)).not.toThrow();
   });
@@ -195,46 +197,49 @@ describe('rooms and palettes', () => {
     }
   });
 
-  describe.each(SCORES.map((score) => [score.id, score] as const))('palette: %s', (id, score) => {
-    const palette = resolvePalette(score);
-    const roles = Object.keys(ORCHESTRAL_PALETTE) as PaletteRole[];
+  describe.each(ALL_SCORES.map((score) => [score.id, score] as const))(
+    'palette: %s',
+    (id, score) => {
+      const palette = resolvePalette(score);
+      const roles = Object.keys(ORCHESTRAL_PALETTE) as PaletteRole[];
 
-    it('names an instrument the venue can load for every role', () => {
-      for (const role of roles) {
-        expect(
-          recorded(id, palette.instruments[role]),
-          `${role}: ${palette.instruments[role]}`,
-        ).toBeDefined();
-      }
-    });
+      it('names an instrument the venue can load for every role', () => {
+        for (const role of roles) {
+          expect(
+            recorded(id, palette.instruments[role]),
+            `${role}: ${palette.instruments[role]}`,
+          ).toBeDefined();
+        }
+      });
 
-    it('puts unpitched roles on unpitched instruments and pitched roles on pitched ones', () => {
-      for (const role of UNPITCHED_ROLES) {
-        expect(recorded(id, palette.instruments[role])?.pitched, role).toBe(false);
-      }
-      for (const role of PITCHED_ROLES) {
-        expect(recorded(id, palette.instruments[role])?.pitched, role).toBe(true);
-      }
-    });
+      it('puts unpitched roles on unpitched instruments and pitched roles on pitched ones', () => {
+        for (const role of UNPITCHED_ROLES) {
+          expect(recorded(id, palette.instruments[role])?.pitched, role).toBe(false);
+        }
+        for (const role of PITCHED_ROLES) {
+          expect(recorded(id, palette.instruments[role])?.pitched, role).toBe(true);
+        }
+      });
 
-    it('keeps every pitched role within retuning distance of what the instrument recorded', () => {
-      const pitchedRoles: PaletteRole[] = [...PITCHED_ROLES];
-      if (recorded(id, palette.instruments.boom)?.pitched) pitchedRoles.push('boom');
-      for (const role of pitchedRoles) {
-        const range = ROLE_RANGES[role];
-        const instrument = recorded(id, palette.instruments[role]);
-        if (!range || !instrument) throw new Error(`no range for ${role}`);
-        const shift = palette.shift(role);
-        expect(Math.abs(shift % 12), `${role} shift stays in key`).toBe(0);
-        expect(range.low + shift, `${role} low`).toBeGreaterThanOrEqual(
-          instrument.low - MAX_RETUNE_SEMITONES,
-        );
-        expect(range.high + shift, `${role} high`).toBeLessThanOrEqual(
-          instrument.high + MAX_RETUNE_SEMITONES,
-        );
-      }
-    });
-  });
+      it('keeps every pitched role within retuning distance of what the instrument recorded', () => {
+        const pitchedRoles: PaletteRole[] = [...PITCHED_ROLES];
+        if (recorded(id, palette.instruments.boom)?.pitched) pitchedRoles.push('boom');
+        for (const role of pitchedRoles) {
+          const range = ROLE_RANGES[role];
+          const instrument = recorded(id, palette.instruments[role]);
+          if (!range || !instrument) throw new Error(`no range for ${role}`);
+          const shift = palette.shift(role);
+          expect(Math.abs(shift % 12), `${role} shift stays in key`).toBe(0);
+          expect(range.low + shift, `${role} low`).toBeGreaterThanOrEqual(
+            instrument.low - MAX_RETUNE_SEMITONES,
+          );
+          expect(range.high + shift, `${role} high`).toBeLessThanOrEqual(
+            instrument.high + MAX_RETUNE_SEMITONES,
+          );
+        }
+      });
+    },
+  );
 
   it('seats the Workshop as a rock band: drums, bass, rhythm guitar, lead guitar first', () => {
     const workshop = resolveScore('workshop');
@@ -342,9 +347,70 @@ describe('rooms and palettes', () => {
   });
 
   it('trims no band by more than a modest step either way', () => {
-    for (const score of SCORES) {
+    for (const score of ALL_SCORES) {
       expect(score.trim ?? 1, score.id).toBeGreaterThanOrEqual(0.8);
       expect(score.trim ?? 1, score.id).toBeLessThanOrEqual(1.4);
     }
+  });
+});
+
+describe('the Grand Finale', () => {
+  it('is not any world, and resolves by its own id', () => {
+    expect(SCORES.map((s) => s.id)).not.toContain('finale');
+    expect(resolveScore('finale')).toBe(FINALE_SCORE);
+  });
+
+  it('has twenty-five seats, one per bandleader, named by their world ids, in journey order', async () => {
+    const { MAP_PLACES } = await import('../../src/entities/world/mapPlaces.data');
+    expect(FINALE_SCORE.seats).toHaveLength(25);
+    expect(FINALE_SCORE.lineup).toEqual(MAP_PLACES.map((p) => p.id));
+    expect([...FINALE_SCORE.lineup].sort()).toEqual(FINALE_SCORE.seats.map((s) => s.id).sort());
+  });
+
+  it("is G major at 112 in four, on the Garden's chords", () => {
+    const garden = resolveScore('garden');
+    expect(FINALE_SCORE.tonic).toBe('G');
+    expect(FINALE_SCORE.mode).toBe('major');
+    expect(FINALE_SCORE.bpm).toBe(112);
+    expect(FINALE_SCORE.stepsPerBar).toBeUndefined();
+    expect(FINALE_SCORE.chords).toEqual(garden.chords);
+    expect(FINALE_SCORE.suspendUntilFull).toBeUndefined();
+  });
+
+  it("has the frog sing Granny's theme whole, and the loudest pitched seat is the frog", () => {
+    const lead = FINALE_SCORE.seats.find((s) => s.id === 'garden');
+    expect(lead?.instrument).toBe('flute_sus');
+    expect(lead?.bars).toEqual(GRANNY_THEME);
+    const loudest = Math.max(...FINALE_SCORE.seats.filter((s) => s.floor > 0).map((s) => s.level));
+    expect(lead?.level).toBe(loudest);
+  });
+
+  it('gives the first four a tune, a chord with a beat, a bass and the tune an octave up', () => {
+    const first = FINALE_SCORE.lineup
+      .slice(0, 4)
+      .map((id) => FINALE_SCORE.seats.find((s) => s.id === id));
+    expect(first.map((s) => s?.instrument)).toEqual([
+      'flute_sus',
+      'tenor_sus',
+      'jazz_guitar',
+      'syn_musicbox',
+    ]);
+    expect(first[1]?.with?.length).toBeGreaterThan(0);
+    expect(first[3]?.bars).toEqual(GRANNY_THEME);
+  });
+
+  it('has a Splash Frenzy and a finale no world plays', () => {
+    const sig = (lines: readonly { instrument: string; bars: readonly string[] }[]): string =>
+      lines.map((l) => `${l.instrument}:${l.bars.join('|')}`).join(' / ');
+    for (const score of SCORES) {
+      expect(sig(FINALE_SCORE.frenzy)).not.toBe(sig(score.frenzy));
+      expect(sig(FINALE_SCORE.finale)).not.toBe(sig(score.finale));
+    }
+  });
+
+  it('opens its filter as the band fills and has a room and a palette of its own', () => {
+    expect(FINALE_SCORE.fx?.fullness).toBeDefined();
+    expect(FINALE_SCORE.room).toBeDefined();
+    expect(FINALE_SCORE.palette).toBeDefined();
   });
 });

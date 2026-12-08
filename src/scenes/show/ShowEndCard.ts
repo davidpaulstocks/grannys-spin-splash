@@ -10,6 +10,7 @@ import type Phaser from 'phaser';
 import { createButton } from '../../ui/Button';
 import type { ChestPrize } from './chestRules';
 import { showChest, CHEST_SETTLE_MS } from './ShowChest';
+import { introduceLeader } from './ShowLeaderIntro';
 import { drawCoinIcon, drawStarIcon } from '../../ui/icons';
 import { createPanel } from '../../ui/Panel';
 import { COLOUR, COLOUR_HEX, shade } from '../../utils/colour';
@@ -72,6 +73,8 @@ export interface ShowEndCardConfig {
    * video was shown and the show goes on, false when it was not (nothing at all happens then).
    */
   readonly encore?: () => Promise<boolean>;
+  /** The place's bandleader, introduced before the card when this show has just restored the place for the first time. */
+  readonly introduceLeaderOf?: string;
 }
 
 /** The card on screen. */
@@ -80,8 +83,32 @@ export interface ShowEndCardHandle {
   destroy(): void;
 }
 
-/** Builds the card over the show. The countdown starts at once (after the chest has opened, if there is one). */
+/**
+ * Builds the card over the show. A first restoring first introduces the bandleader (about a second
+ * and a half, no tap); the countdown starts once the card is up (after the chest has opened, if there is one).
+ */
 export function showEndCard(config: ShowEndCardConfig): ShowEndCardHandle {
+  if (!config.introduceLeaderOf) return buildCard(config);
+  let inner: ShowEndCardHandle | null = null;
+  let gone = false;
+  const intro = introduceLeader({
+    scene: config.scene,
+    worldId: config.introduceLeaderOf,
+    onDone: () => {
+      if (!gone) inner = buildCard(config);
+    },
+  });
+  return {
+    destroy: () => {
+      gone = true;
+      for (const part of intro) if (part.active) part.destroy();
+      inner?.destroy();
+    },
+  };
+}
+
+/** The card itself. */
+function buildCard(config: ShowEndCardConfig): ShowEndCardHandle {
   const { scene, stars, coins } = config;
   const lay = layoutFor(config.chest !== undefined, config.encore !== undefined);
   const cx = view.centreX;

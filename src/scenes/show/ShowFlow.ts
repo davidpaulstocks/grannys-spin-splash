@@ -23,6 +23,7 @@ import type { MapSceneData } from '../../types/sceneData';
 import { BigFinish } from '../game/BigFinish';
 import { stageFor } from '../game/BigMessageStage';
 import { chestPrize, grantChestPrize } from './chestRules';
+import { finaleEnd } from './FinaleEnd';
 import { showEndCard, type ShowEndCardHandle } from './ShowEndCard';
 import { encoreOffered, resumeFromEncore, watchEncoreVideo } from './ShowEncore';
 import type { ShowKit } from './showKit';
@@ -73,7 +74,7 @@ export class ShowFlow {
     const bonus = withFullBandBonus(state.progress, time - state.lastBonusAt);
     if (!bonus.gained) return;
     state.lastBonusAt = time;
-    state.progress = bonus.progress;
+    state.progress = kit.drylings.capProgress(bonus.progress, state.act);
     kit.hud.setProgress(state.progress);
     kit.hud.bonusPulse();
     kit.bloom?.wave(time);
@@ -93,10 +94,13 @@ export class ShowFlow {
     state.progress = 1;
     kit.hud.setProgress(1);
     kit.visitors.dismissAll();
+    kit.drylings.dismissAll();
     const outcome = completeAct(state.act, state.wetness);
     state.wetness = outcome.wetness;
     state.actsDone = outcome.actsCompleted;
     kit.pay.stars = starsForActs(state.actsDone);
+    if (outcome.finale) kit.leader?.free(kit.fx);
+    else kit.leader?.setActs(state.actsDone);
     actCompleted(this._d.world.id, state.actsDone);
     const band = kit.wall.spinners;
     for (const spinner of band) {
@@ -158,7 +162,9 @@ export class ShowFlow {
     state.phase = 'dried';
     state.driedOut = true;
     state.dryMs = 0;
+    kit.leader?.dryOut();
     kit.visitors.dismissAll();
+    kit.drylings.dismissAll();
     this._end(false);
     kit.lights.rest();
     kit.frenzy.cutShort();
@@ -202,6 +208,7 @@ export class ShowFlow {
     const { scene, kit, state, world, gun } = this._d;
     if (state.phase === 'card') return;
     state.phase = 'card';
+    if (state.celebration) return this._celebrationEnd();
     const record = recordShow(
       saveManager.load(),
       world.id,
@@ -223,6 +230,7 @@ export class ShowFlow {
       stars,
       coins: kit.pay.coins,
       ...(prize ? { chest: prize } : {}),
+      ...(record.restored ? { introduceLeaderOf: world.id } : {}),
       grannyAt: () => ({ x: kit.granny.x, y: kit.granny.y }),
       ...(encoreOffered(state) ? { encore: () => this._encore() } : {}),
       onPlay: () => {
@@ -250,6 +258,15 @@ export class ShowFlow {
       },
       onHome: () => this._d.goTo(dry ? 'MapScene' : 'HomeScene'),
     });
+  }
+
+  /** The Grand Finale pays its coins and goes back to the map: no stars, no chest, no end card. */
+  private _celebrationEnd(): void {
+    const { scene, kit, state } = this._d;
+    const save = saveManager.load();
+    saveManager.save({ ...save, vault: save.vault + (kit.pay.coins - state.bankedCoins) });
+    state.bankedCoins = kit.pay.coins;
+    finaleEnd({ scene, coins: kit.pay.coins, onDone: () => this._d.goTo('MapScene') });
   }
 
   /** The Encore button: a video, and if one was shown the show goes on where it dried out. */

@@ -132,6 +132,7 @@ export function buildWall(
       ...(mount ? { mount } : {}),
       ...(musician ? { family: musician.family } : {}),
       ...(icon ? { icon } : {}),
+      ...(world.seatPictures?.[i] ? { pictureKey: world.seatPictures[i] } : {}),
     };
     return new Spinner(scene, pos.x, pos.y, themedDef);
   });

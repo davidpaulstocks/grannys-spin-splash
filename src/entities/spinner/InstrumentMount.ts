@@ -35,10 +35,11 @@ export class InstrumentMount extends Phaser.GameObjects.Container {
   }
 
   /**
+   * @param pictureKey the texture to mount: an instrument's (`SPRITE_KEYS.instrumentIcon(icon)`) or any other picture
    * @param radius the spinner's radius in px
    * @param side which way the instrument slumps when asleep
    */
-  constructor(scene: Phaser.Scene, icon: InstrumentIconId, radius: number, side: 1 | -1) {
+  constructor(scene: Phaser.Scene, pictureKey: string, radius: number, side: 1 | -1) {
     super(scene, 0, 0);
     this._radius = radius;
     this._side = side;
@@ -55,7 +56,7 @@ export class InstrumentMount extends Phaser.GameObjects.Container {
     const disc = addBaked(scene, discKey);
     this._disc = disc;
 
-    this._image = scene.add.image(0, 0, SPRITE_KEYS.instrumentIcon(icon));
+    this._image = scene.add.image(0, 0, pictureKey);
     this._baseScale = sizes.picture / Math.max(this._image.width, this._image.height);
     this._image.setScale(this._baseScale);
     this.add([disc, this._image]);

@@ -8,7 +8,7 @@ import { MAX_SPINNER_SPEED } from '../../entities/spinner/spinner.data';
 import { TAP_HINT_MARGIN } from './gestures';
 import type { ShowFlow } from './ShowFlow';
 import type { ShowKit } from './showKit';
-import { floorFor, meanCharge, stepProgress, stepWetness } from './showRules';
+import { FIRST_SHOW_FLOOR, floorFor, meanCharge, stepProgress, stepWetness } from './showRules';
 import { isPlaying, type ShowState } from './showState';
 
 /** The phase's work: pays the band, and lets the wetness and the act's progress rise or fall. */
@@ -35,9 +35,13 @@ export function runShow(
     actSeconds: state.actMs / 1000,
     dtSeconds: delta / 1000,
     drainScale: state.drainScale,
-    floor: floorFor(state.firstShow, state.act),
+    // The Grand Finale cannot dry out: the gentle floor holds for all three acts.
+    floor: state.celebration ? FIRST_SHOW_FLOOR : floorFor(state.firstShow, state.act),
   });
-  state.progress = stepProgress(state.progress, mean, delta / 1000);
+  state.progress = kit.drylings.capProgress(
+    stepProgress(state.progress, mean, delta / 1000),
+    state.act,
+  );
   kit.hud.setProgress(state.progress);
   if (state.progress >= 1) flow.actFull();
   if (state.wetness <= 0) flow.dryOut();
@@ -51,11 +55,23 @@ export function runExtras(kit: ShowKit, state: ShowState, time: number, delta: n
   const hand = kit.input.hasAimed() ? kit.fire.hand : null;
   kit.rings.update(time, kit.gestures.beatPhase(time), hand);
   kit.fx.update(time, playing);
+  kit.leader?.update(kit.gestures.beatPhase(time));
   const acting = playing && state.phase === 'play';
+  // No visitors and no Dry-lings in the Grand Finale.
+  const visiting = acting && !state.celebration;
   if (acting) kit.tapHint.update(delta, hand, TAP_HINT_MARGIN);
   else kit.tapHint.dismiss();
   // One hand at a time: the tap hand comes first.
   if (acting && !kit.tapHint.showing) kit.hints.update(time);
   else kit.hints.dismiss(time);
-  kit.visitors.update(time, delta, acting);
+  kit.drylings.update({
+    time,
+    delta,
+    act: state.act,
+    actMs: state.actMs,
+    progress: state.progress,
+    acting: visiting,
+  });
+  // A visitor never shares the wall with a Dry-ling.
+  kit.visitors.update(time, delta, visiting && !kit.drylings.out);
 }

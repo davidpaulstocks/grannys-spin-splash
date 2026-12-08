@@ -84,6 +84,11 @@ export class MapWalker {
     return { x: this._state.x, y: this._state.y };
   }
 
+  /** Her picture and shadow as one object (the parade is drawn under it). */
+  get display(): Phaser.GameObjects.Container {
+    return this._container;
+  }
+
   /** The state of her walk (for the camera and the dev tools). */
   get walk(): WalkState {
     return this._state;
