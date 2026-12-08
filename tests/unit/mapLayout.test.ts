@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { CARD_HEIGHT, CARD_WIDTH } from '../../src/scenes/home/homeLayout';
-import { mapLayout, type MapView } from '../../src/scenes/map/mapLayout';
+import { PLATE_HEIGHT_PAD, mapLayout, type MapView } from '../../src/scenes/map/mapLayout';
+import { PILL_BOTTOM, PLACE_SIZE } from '../../src/scenes/map/mapMarks';
 import { MIN_TAP, menuBottom, menuTop } from '../../src/ui/menu/menuFrame';
 import { viewSizeFor } from '../../src/utils/view';
 
@@ -66,6 +67,21 @@ describe('the map screen layout', () => {
           expect(overlapsX && overlapsY).toBe(false);
         }
         expect(at.stars.y).toBeGreaterThan(at.name.y);
+      });
+
+      it('opens with the next place, its ring and its pill clear of the controls', () => {
+        const at2 = mapLayout(v);
+        if (v.portrait) {
+          const placeY = v.top + at2.focus * (v.bottom - v.top);
+          const plateTop = at2.name.y - PLATE_HEIGHT_PAD / 2;
+          expect(placeY + PILL_BOTTOM).toBeLessThanOrEqual(plateTop);
+          expect(placeY).toBeGreaterThan(menuTop(v) + PLACE_SIZE / 2);
+        } else {
+          const placeX = v.left + at2.focus * (v.right - v.left);
+          const cardsRight = at2.cards[1].x + (CARD_WIDTH * at2.cardScale) / 2;
+          expect(placeX - PLACE_SIZE / 2).toBeGreaterThanOrEqual(cardsRight);
+          expect(placeX + PLACE_SIZE / 2).toBeLessThanOrEqual(at2.name.x - at2.name.maxWidth / 2);
+        }
       });
 
       it('has a fade that covers the controls down to the screen edge', () => {

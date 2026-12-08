@@ -8,6 +8,7 @@
  */
 
 import { CARD_HEIGHT, CARD_WIDTH } from '../home/homeLayout';
+import { PILL_BOTTOM, PLACE_SIZE } from './mapMarks';
 import { MENU_EDGE, menuBottom, menuTop, type MenuView } from '../../ui/menu/menuFrame';
 
 export type MapView = MenuView;
@@ -56,6 +57,10 @@ const STARS_RISE = 28;
 const FADE_RISE = 70;
 const UP_PILL_Y = 44;
 const UP_FOCUS = 0.56;
+/** A place and its pill are kept this far clear of the controls when the map opens. */
+const PILL_MARGIN = 14;
+/** The plate under the name and stars is this much taller than the two rows it holds. */
+export const PLATE_HEIGHT_PAD = 56;
 /** Past the top of the tall map (under the pills), and past its bottom (under the cards, less a margin). */
 const UP_PAD_START = 120;
 const UP_PAD_END_TRIM = 40;
@@ -71,7 +76,7 @@ const SIDE_STARS_DROP = 26;
 const SIDE_FADE_RISE = 52;
 const SIDE_FOCUS = 0.42;
 const SIDE_PAD_START_TRIM = 60;
-const SIDE_PAD_END = 60;
+const SIDE_PAD_END = 400;
 
 function pills(v: MapView, y: number): Pick<MapLayout, 'coins' | 'restored'> {
   return {
@@ -87,6 +92,7 @@ function upright(v: MapView): MapLayout {
   const reach = PLAY_MIN_WIDTH_UPRIGHT / 2 + PILL_GAP / 2 + CARD_WIDTH / 2;
   const nameY = cardTop - NAME_RISE;
   const fadeTop = nameY - FADE_RISE;
+  const plateTop = nameY - PLATE_HEIGHT_PAD / 2;
   return {
     ...pills(v, menuTop(v) + UP_PILL_Y),
     cards: [
@@ -98,7 +104,7 @@ function upright(v: MapView): MapLayout {
     stars: { x: CENTRE_X, y: cardTop - STARS_RISE },
     play: { x: CENTRE_X, y: rowY, minWidth: PLAY_MIN_WIDTH_UPRIGHT },
     fade: { x: v.left, y: fadeTop, width: v.right - v.left, height: v.bottom - fadeTop },
-    focus: UP_FOCUS,
+    focus: Math.min(UP_FOCUS, (plateTop - PILL_BOTTOM - PILL_MARGIN - v.top) / (v.bottom - v.top)),
     pad: { start: UP_PAD_START, end: v.bottom - fadeTop - UP_PAD_END_TRIM },
   };
 }
@@ -113,6 +119,10 @@ function sideways(v: MapView): MapLayout {
   const playY = bottom - PLAY_HEIGHT / 2;
   const plateX = playX - PLAY_MIN_WIDTH_SIDEWAYS / 2 - SIDE_PLATE_GAP - SIDE_NAME_WIDTH / 2;
   const fadeTop = Math.min(rowY - cardH / 2, playY - PLAY_HEIGHT / 2) - SIDE_FADE_RISE;
+  // The next place sits where the cards and the plate leave room for its tap area and ring.
+  const clearReach = PLACE_SIZE / 2 + PILL_MARGIN;
+  const minX = firstX + cardW + PILL_GAP + cardW / 2 + clearReach;
+  const maxX = plateX - SIDE_NAME_WIDTH / 2 - clearReach;
   return {
     ...pills(v, menuTop(v) + SIDE_PILL_Y),
     cards: [
@@ -124,7 +134,10 @@ function sideways(v: MapView): MapLayout {
     stars: { x: plateX, y: playY + SIDE_STARS_DROP },
     play: { x: playX, y: playY, minWidth: PLAY_MIN_WIDTH_SIDEWAYS },
     fade: { x: v.left, y: fadeTop, width: v.right - v.left, height: v.bottom - fadeTop },
-    focus: SIDE_FOCUS,
+    focus: Math.min(
+      Math.max(SIDE_FOCUS, (minX - v.left) / (v.right - v.left)),
+      (maxX - v.left) / (v.right - v.left),
+    ),
     pad: { start: cardW * 2 + MENU_EDGE + PILL_GAP - SIDE_PAD_START_TRIM, end: SIDE_PAD_END },
   };
 }

@@ -1,45 +1,45 @@
 /**
- * One place on the map: its round picture in a ring (baked, `placeArt.ts`), its three small stars,
- * and the motions a place has: it swells when selected, breathes when it is the next to play, pops
- * when it opens and shakes its head when it is locked. A pure picture: the scene decides what is
- * tapped.
+ * One place on the map. The painted landmark is the place, so nothing covers it: a place is an
+ * invisible round tap area plus small markers. An open place wears a pill of three stars under its
+ * landmark; a locked one wears a padlock badge over it; the next place to play has a gold ring
+ * around the landmark that breathes, and the selected place a Cloud ring that pops once. A pure
+ * picture: the scene decides what is tapped.
  */
 
 import type Phaser from 'phaser';
 
+import { BAKED_SCALE } from '../../utils/bake';
+import { PILL_DROP, PLACE_SIZE } from './mapMarks';
 import {
-  MAP_STARS,
-  PLACE_SIZE,
-  PLACE_SIZE_LOCKED,
-  STAR_ROW_HALF_HEIGHT,
-  ensurePlaceTexture,
-  ensureStarsTexture,
+  LOCK_KEY,
+  RING_CLOUD_KEY,
+  RING_GOLD_KEY,
+  ensurePillTexture,
   type PlaceLook,
 } from './placeArt';
 
-/** How far under a place's centre its stars sit, and how big the stars are drawn. */
-const STARS_DROP = 12;
-const STARS_SCALE = 1.1;
-/** A selected place swells to this scale. */
-const SELECTED_SCALE = 1.18;
-const SWELL_MS = 160;
-/** The next place breathes between 1 and this scale. */
-const BREATHE_SCALE = 1.07;
+/** A tap on a place counts within its round tap area. */
+const TAP_REACH = PLACE_SIZE / 2;
+/** The next place's ring breathes between 1 and this scale. */
+const BREATHE_SCALE = 1.06;
 const BREATHE_MS = 640;
-/** A tap on a place counts a little beyond its ring. */
-const TAP_REACH = PLACE_SIZE / 2 + 8;
+/** The selected ring pops from this scale to 1. */
+const RING_POP_FROM = 1.25;
+const RING_POP_MS = 260;
 const POP_MS = 420;
-const SHAKE_DEG = 7;
+const SHAKE_DEG = 9;
 const SHAKE_MS = 60;
 
 export class MapPlace {
   readonly container: Phaser.GameObjects.Container;
-  private readonly _picture: Phaser.GameObjects.Image;
-  private readonly _stars: Phaser.GameObjects.Image;
-  private readonly _swell: Phaser.GameObjects.Container;
-  private readonly _breath: Phaser.GameObjects.Container;
+  private readonly _pill: Phaser.GameObjects.Image;
+  private readonly _lock: Phaser.GameObjects.Image;
+  private readonly _ring: Phaser.GameObjects.Image;
+  private readonly _ringHolder: Phaser.GameObjects.Container;
   private _breathing: Phaser.Tweens.Tween | null = null;
   private _look: PlaceLook;
+  private _next = false;
+  private _selected = false;
 
   constructor(
     private readonly _scene: Phaser.Scene,
@@ -51,13 +51,15 @@ export class MapPlace {
     stars: number,
   ) {
     this._look = look;
-    this._picture = _scene.add.image(0, 0, ensurePlaceTexture(_scene, id, look));
-    this._stars = _scene.add.image(0, 0, ensureStarsTexture(_scene, stars)).setScale(STARS_SCALE);
-    this._swell = _scene.add.container(0, 0, [this._picture]);
-    this._breath = _scene.add.container(0, 0, [this._swell]);
-    this.container = _scene.add.container(x, y, [this._breath, this._stars]);
+    this._ring = _scene.add.image(0, 0, RING_CLOUD_KEY).setScale(BAKED_SCALE);
+    this._ringHolder = _scene.add.container(0, 0, [this._ring]).setVisible(false);
+    this._pill = _scene.add
+      .image(0, PILL_DROP, ensurePillTexture(_scene, stars))
+      .setScale(BAKED_SCALE);
+    this._lock = _scene.add.image(0, 0, LOCK_KEY).setScale(BAKED_SCALE);
+    this.container = _scene.add.container(x, y, [this._ringHolder, this._pill, this._lock]);
     parent.add(this.container);
-    this._apply(look, stars);
+    this._apply(look);
   }
 
   /** What the place looks like now. */
@@ -65,49 +67,40 @@ export class MapPlace {
     return this._look;
   }
 
-  /** True when a point in map space is on this place (a little beyond its ring). */
+  /** True when a point in map space is on this place's tap area. */
   contains(px: number, py: number): boolean {
     return Math.hypot(px - this.x, py - this.y) <= TAP_REACH;
   }
 
-  /** Changes the look and the stars shown: a restored place takes its gold ring, an opened one its colour. */
+  /** Changes the look and the stars shown: an opened place loses its padlock and gains its pill. */
   setLook(look: PlaceLook, stars: number): void {
     this._look = look;
-    this._picture.setTexture(ensurePlaceTexture(this._scene, this.id, look));
-    this._stars.setTexture(ensureStarsTexture(this._scene, stars));
-    this._apply(look, stars);
+    this._pill.setTexture(ensurePillTexture(this._scene, stars));
+    this._apply(look);
   }
 
-  /** The place swells (selected) or settles. */
+  /** The next place to play wears the gold ring, which breathes. */
+  setNext(next: boolean): void {
+    this._next = next;
+    this._showRing();
+  }
+
+  /** The selected place wears a Cloud ring (unless it is the next place), which pops once as it appears. */
   setSelected(selected: boolean): void {
+    const pops = selected && !this._selected;
+    this._selected = selected;
+    this._showRing();
+    if (!pops) return;
+    this._ringHolder.setScale(RING_POP_FROM);
     this._scene.tweens.add({
-      targets: this._swell,
-      scale: selected ? SELECTED_SCALE : 1,
-      duration: SWELL_MS,
+      targets: this._ringHolder,
+      scale: 1,
+      duration: RING_POP_MS,
       ease: 'Back.Out',
     });
   }
 
-  /** The next place to play breathes gently; any other stands still. */
-  setBreathing(on: boolean): void {
-    if (on === (this._breathing !== null)) return;
-    if (!on) {
-      this._breathing?.stop();
-      this._breathing = null;
-      this._breath.setScale(1);
-      return;
-    }
-    this._breathing = this._scene.tweens.add({
-      targets: this._breath,
-      scale: BREATHE_SCALE,
-      duration: BREATHE_MS,
-      ease: 'Sine.InOut',
-      yoyo: true,
-      repeat: -1,
-    });
-  }
-
-  /** A pop: the place springs in from nothing. */
+  /** A pop: the place's markers spring in from nothing. */
   pop(): void {
     this.container.setScale(0);
     this._scene.tweens.add({
@@ -118,34 +111,49 @@ export class MapPlace {
     });
   }
 
-  /** A locked place wobbles to say not yet. */
+  /** A locked place wobbles its padlock to say not yet. */
   shake(): void {
-    this.container.setAngle(0);
+    this._lock.setAngle(0);
     this._scene.tweens.add({
-      targets: this.container,
+      targets: this._lock,
       angle: SHAKE_DEG,
       duration: SHAKE_MS,
       yoyo: true,
       repeat: 2,
-      onComplete: () => this.container.setAngle(0),
+      onComplete: () => this._lock.setAngle(0),
     });
-  }
-
-  /** Where the pointer over the next place hangs, a little above the place. */
-  get top(): number {
-    return this.y - PLACE_SIZE / 2;
   }
 
   destroy(): void {
     this._breathing?.stop();
-    this._scene.tweens.killTweensOf([this._swell, this._breath, this.container]);
+    this._scene.tweens.killTweensOf([this._ringHolder, this._lock, this.container]);
     this.container.destroy();
   }
 
-  private _apply(look: PlaceLook, stars: number): void {
-    const size = look === 'locked' ? PLACE_SIZE_LOCKED : PLACE_SIZE;
-    this._picture.setDisplaySize(size, size);
-    this._stars.setY(size / 2 + STARS_DROP + STAR_ROW_HALF_HEIGHT * STARS_SCALE);
-    this._stars.setVisible(look !== 'locked' || stars > MAP_STARS);
+  private _apply(look: PlaceLook): void {
+    this._lock.setVisible(look === 'locked');
+    this._pill.setVisible(look !== 'locked');
+  }
+
+  private _showRing(): void {
+    const shown = this._next || this._selected;
+    this._ringHolder.setVisible(shown);
+    this._ring.setTexture(this._next ? RING_GOLD_KEY : RING_CLOUD_KEY);
+    const breathe = this._next;
+    if (breathe === (this._breathing !== null)) return;
+    if (!breathe) {
+      this._breathing?.stop();
+      this._breathing = null;
+      this._ring.setScale(BAKED_SCALE);
+      return;
+    }
+    this._breathing = this._scene.tweens.add({
+      targets: this._ring,
+      scale: BAKED_SCALE * BREATHE_SCALE,
+      duration: BREATHE_MS,
+      ease: 'Sine.InOut',
+      yoyo: true,
+      repeat: -1,
+    });
   }
 }

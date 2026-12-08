@@ -30,6 +30,7 @@ import { mapLayout, type MapLayout } from './map/mapLayout';
 import { along, buildMapModel, maxScroll, scrollToPlace, type MapModel } from './map/mapModel';
 import { MapRoad } from './map/MapRoad';
 import { MapScroll } from './map/MapScroll';
+import { showLoadingBar } from './map/mapLoading';
 import { ensureMapProps } from './map/placeArt';
 
 /** After the reveal (or on opening from a show with nothing new), the next show follows after this long, ms. */
@@ -66,6 +67,7 @@ export class MapScene extends Phaser.Scene {
       const key = SPRITE_KEYS.mapSlice(wide, i);
       if (!this.textures.exists(key)) this.load.image(key, SPRITE_KEYS.mapSlicePath(wide, i));
     });
+    if (this.load.list.size > 0) showLoadingBar(this);
   }
 
   create(): void {
@@ -141,8 +143,8 @@ export class MapScene extends Phaser.Scene {
   private _showNext(revealing: boolean): void {
     const save = saveManager.load();
     for (const [id, place] of this._built.places) {
-      place.setBreathing(!revealing && id === this._next);
-      place.setSelected(id === this._selected);
+      place.setNext(!revealing && id === this._next);
+      place.setSelected(!revealing && id === this._selected);
     }
     const next = this._next ? this._point(this._next) : null;
     if (this._selected) this._hud.showPlace(this._selected, placeStars(save, this._selected));

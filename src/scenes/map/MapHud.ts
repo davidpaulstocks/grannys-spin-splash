@@ -23,7 +23,7 @@ import { textStyle } from '../../utils/typography';
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { WORLD_DEFS } from '../../entities/world/world.data';
 import { ensurePlateTexture, ensureStarsTexture, FADE_KEY, PLATE_KEY } from './placeArt';
-import type { MapLayout } from './mapLayout';
+import { PLATE_HEIGHT_PAD, type MapLayout } from './mapLayout';
 
 /** The name of each place: its world's name. */
 const PLACE_NAMES: ReadonlyMap<string, string> = new Map(WORLD_DEFS.map((w) => [w.id, w.name]));
@@ -39,7 +39,6 @@ const DIM_OUT_MS = 260;
 const DIM_OUT_DELAY_MS = 350;
 /** The plate under the name is this much wider and taller than the name and stars it holds. */
 const PLATE_PAD = 24;
-const PLATE_HEIGHT_PAD = 56;
 
 export interface MapHudConfig {
   readonly layout: MapLayout;
@@ -92,7 +91,7 @@ export class MapHud {
       .setDepth(DEPTH);
     this._stars = _scene.add
       .image(at.stars.x, at.stars.y, ensureStarsTexture(_scene, 0))
-      .setScale(STARS_SCALE)
+      .setScale(BAKED_SCALE * STARS_SCALE)
       .setDepth(DEPTH);
     this._parts.push(
       fade,

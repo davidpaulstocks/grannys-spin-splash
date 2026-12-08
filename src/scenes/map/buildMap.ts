@@ -13,6 +13,7 @@ import type { SaveData } from '../../types/save';
 import type { MapSceneData } from '../../types/sceneData';
 import { MapColour, type RestoredPlace } from './MapColour';
 import type { MapModel } from './mapModel';
+import { addEdges } from './mapEdges';
 import { MapPlace } from './MapPlace';
 import { MapRoad } from './MapRoad';
 import { removePlaceArt, type PlaceLook } from './placeArt';
@@ -59,6 +60,7 @@ export function buildMap(
     colour = new MapColour(scene, container, model, keys);
     colour.setRestored(restored);
   }
+  addEdges(scene, container, model, keys[0]);
   const road = new MapRoad(scene, container, save.selectedGrannyId);
   const places = new Map<string, MapPlace>();
   for (const point of model.places) {
@@ -77,10 +79,7 @@ export function destroyMap(scene: Phaser.Scene, model: MapModel, built: BuiltMap
   built.road.destroy();
   for (const place of built.places.values()) place.destroy();
   built.container.destroy();
-  removePlaceArt(
-    scene,
-    MAP_PLACES.map((p) => p.id),
-  );
+  removePlaceArt(scene);
   for (const slice of model.slices) {
     const key = SPRITE_KEYS.mapSlice(model.wide, slice.index);
     if (scene.textures.exists(key)) scene.textures.remove(key);

@@ -69,7 +69,7 @@ export class MapColour {
       const layer = _scene.add
         .renderTexture(this._sliceX(slice), this._sliceY(slice), width, height)
         .setOrigin(0, 0)
-        .setScale(1 / MAP_DRY_SCALE);
+        .setDisplaySize(slice.width, slice.height);
       this._layers[slice.index] = layer;
       parent.add(layer);
     }

@@ -7,13 +7,15 @@
 import type Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../../assets/keys';
-import { DOT_KEY, PLACE_SIZE, POINTER_KEY } from './placeArt';
+import { BAKED_SCALE } from '../../utils/bake';
+import { RING_SIZE } from './mapMarks';
+import { DOT_KEY, POINTER_KEY } from './placeArt';
 import { ROAD_MAX_DOTS, dotLight, hopHeight, roadDots, roadPoint, type Point } from './mapRules';
 
 /** Granny's height on the map, logical px. */
 const GRANNY_HEIGHT = 110;
 /** How far from a place's centre she stands, sideways. */
-const GRANNY_BESIDE = PLACE_SIZE / 2 + 36;
+const GRANNY_BESIDE = RING_SIZE / 2 + 40;
 /** Her feet stand this share of a place's size below its centre. */
 const GRANNY_DROP = 0.3;
 /** The hop along a road: how many, how high, and how long the whole walk takes, ms. */
@@ -40,7 +42,10 @@ export class MapRoad {
     grannyId: string,
   ) {
     for (let i = 0; i < ROAD_MAX_DOTS; i++) {
-      const dot = _scene.add.image(0, 0, DOT_KEY).setVisible(false).setScale(DOT_SCALE);
+      const dot = _scene.add
+        .image(0, 0, DOT_KEY)
+        .setVisible(false)
+        .setScale(BAKED_SCALE * DOT_SCALE);
       this._dots.push(dot);
       parent.add(dot);
     }
@@ -52,7 +57,7 @@ export class MapRoad {
       this._granny.setScale(GRANNY_HEIGHT / this._granny.height).setVisible(false);
       parent.add(this._granny);
     }
-    this._pointer = _scene.add.image(0, 0, POINTER_KEY).setVisible(false);
+    this._pointer = _scene.add.image(0, 0, POINTER_KEY).setScale(BAKED_SCALE).setVisible(false);
     parent.add(this._pointer);
   }
 
@@ -74,7 +79,7 @@ export class MapRoad {
       const lit = dotLight(i, this._count, progress);
       this._dots[i]
         ?.setAlpha(lit * 0.95 + (1 - lit) * 0.18)
-        .setScale(DOT_SCALE * (0.6 + 0.4 * lit));
+        .setScale(BAKED_SCALE * DOT_SCALE * (0.6 + 0.4 * lit));
     }
   }
 
@@ -87,7 +92,7 @@ export class MapRoad {
   /** Granny stands beside a place: on the side with more room (`towards` is the map's middle across the axis). */
   standBeside(place: Point, side: 1 | -1): void {
     this._granny
-      ?.setPosition(place.x + side * GRANNY_BESIDE, place.y + PLACE_SIZE * GRANNY_DROP)
+      ?.setPosition(place.x + side * GRANNY_BESIDE, place.y + RING_SIZE * GRANNY_DROP)
       .setVisible(true);
   }
 
@@ -107,7 +112,7 @@ export class MapRoad {
       onDone();
       return;
     }
-    const to = { x: b.x + sideB * GRANNY_BESIDE, y: b.y + PLACE_SIZE * GRANNY_DROP };
+    const to = { x: b.x + sideB * GRANNY_BESIDE, y: b.y + RING_SIZE * GRANNY_DROP };
     const t = { v: 0 };
     this._walk?.stop();
     this._walk = this._scene.tweens.add({
@@ -120,7 +125,7 @@ export class MapRoad {
         const side = sideA + (sideB - sideA) * t.v;
         granny.setPosition(
           at.x + side * GRANNY_BESIDE,
-          at.y + PLACE_SIZE * GRANNY_DROP - hopHeight(t.v, HOPS, HOP_HEIGHT),
+          at.y + RING_SIZE * GRANNY_DROP - hopHeight(t.v, HOPS, HOP_HEIGHT),
         );
       },
       onComplete: () => {
@@ -138,7 +143,7 @@ export class MapRoad {
       this._pointer.setVisible(false);
       return;
     }
-    const y = place.y - PLACE_SIZE / 2 - POINTER_GAP;
+    const y = place.y - RING_SIZE / 2 - POINTER_GAP;
     this._pointer.setPosition(place.x, y).setVisible(true);
     this._pointerTween = this._scene.tweens.add({
       targets: this._pointer,
