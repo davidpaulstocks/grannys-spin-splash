@@ -11,8 +11,10 @@ import { DOT_KEY, POINTER_KEY } from './placeArt';
 import { ROAD_MAX_DOTS, dotLight, roadDots, type Point } from './mapRules';
 
 /** The pointer over the next place bounces this far, and sits this far above the ring. */
-const POINTER_BOUNCE = 14;
-const POINTER_GAP = 40;
+const POINTER_BOUNCE = 26;
+const POINTER_GAP = 34;
+/** The pointer is drawn this many times its baked size: big enough to be seen across the screen. */
+const POINTER_SCALE = 1.7;
 const POINTER_MS = 480;
 const DOT_SCALE = 0.9;
 
@@ -34,7 +36,10 @@ export class MapRoad {
       this._dots.push(dot);
       parent.add(dot);
     }
-    this._pointer = _scene.add.image(0, 0, POINTER_KEY).setScale(BAKED_SCALE).setVisible(false);
+    this._pointer = _scene.add
+      .image(0, 0, POINTER_KEY)
+      .setScale(BAKED_SCALE * POINTER_SCALE)
+      .setVisible(false);
     parent.add(this._pointer);
   }
 
@@ -74,7 +79,7 @@ export class MapRoad {
       this._pointer.setVisible(false);
       return;
     }
-    const y = place.y - RING_SIZE / 2 - POINTER_GAP;
+    const y = place.y - RING_SIZE / 2 - POINTER_GAP - POINTER_BOUNCE;
     this._pointer.setPosition(place.x, y).setVisible(true);
     this._pointerTween = this._scene.tweens.add({
       targets: this._pointer,

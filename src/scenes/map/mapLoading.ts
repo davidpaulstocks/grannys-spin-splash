@@ -1,13 +1,16 @@
 /**
- * The small rounded loading bar (the one BootScene uses), centred, shown while the map's slices
- * load: on a slow link the screen would otherwise be blank until they arrive. It takes itself away
- * when loading is complete or the scene shuts down.
+ * The small rounded loading bar (the one BootScene uses), centred, shown while the map's opening
+ * panels load: on a slow link the screen would otherwise be blank until they arrive. It takes
+ * itself away when loading is complete. `initialPanels` says which panels those are: only the ones
+ * around where Granny starts (the rest are fetched as she walks, `MapPanels.ts`).
  */
 
 import Phaser from 'phaser';
 
 import { COLOUR } from '../../utils/colour';
 import { view } from '../../utils/view';
+import type { MapModel } from './mapModel';
+import { panelsWanted } from './panelRules';
 
 const BAR_WIDTH = 480;
 const BAR_HEIGHT = 20;
@@ -38,4 +41,23 @@ export function showLoadingBar(scene: Phaser.Scene): void {
     track.destroy();
     fill.destroy();
   });
+}
+
+/** The opening view's lookahead is shorter than the walking one: only the panels she can reach in the first moments. */
+const OPENING_LOOKAHEAD = 0.4;
+/** Where in the window the opening view puts Granny (the camera's own share). */
+const OPENING_FRACTION = 0.45;
+
+/**
+ * The panels to load with the scene: those around Granny's start (`startAlong`, along the scroll axis).
+ * The tall map also loads its first panel, whose top rows give the sky its colour.
+ */
+export function initialPanels(
+  model: MapModel,
+  startAlong: number,
+  windowLength: number,
+): readonly number[] {
+  const scroll = startAlong - windowLength * OPENING_FRACTION;
+  const wanted = panelsWanted(model.slices, scroll, windowLength, OPENING_LOOKAHEAD);
+  return model.wide || wanted.includes(0) ? wanted : [0, ...wanted];
 }

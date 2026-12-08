@@ -23,6 +23,7 @@ import { textStyle } from '../../utils/typography';
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { WORLD_DEFS } from '../../entities/world/world.data';
 import { ensurePlateTexture, ensureStarsTexture, PLATE_KEY } from './placeArt';
+import { BackButton } from './BackButton';
 import { FinaleButton } from './FinaleButton';
 import { CountdownBar } from '../../ui/CountdownBar';
 import { MapBandCounter } from './MapBandCounter';
@@ -55,6 +56,8 @@ export interface MapHudConfig {
   readonly onPlay: () => void;
   /** The Grand Finale's button was pressed. */
   readonly onFinale: () => void;
+  /** The "take me back" button was pressed. */
+  readonly onBack: () => void;
 }
 
 /** The countdown bar rides this far above the play button's middle, px. */
@@ -65,12 +68,15 @@ export class MapHud {
   private readonly _coins: StatPill;
   private readonly _bandCounter: MapBandCounter;
   private readonly _finale: FinaleButton;
+  private readonly _back: BackButton;
   private readonly _playButton: Phaser.GameObjects.Container;
   private readonly _countdown: CountdownBar;
   private _pulse: Phaser.Tweens.Tween | null = null;
   private readonly _name: Phaser.GameObjects.Text;
   private readonly _stars: Phaser.GameObjects.Image;
   private readonly _maxNameWidth: number;
+  private readonly _nameY: number;
+  private readonly _plateMidY: number;
   private readonly _parts: Phaser.GameObjects.GameObject[] = [];
   /** The controls along the bottom, which fade away while the map is dragged so the places under them show. */
   private readonly _band: (Phaser.GameObjects.GameObject & { alpha: number })[] = [];
@@ -110,6 +116,7 @@ export class MapHud {
       config.newestLeader,
     );
     this._finale = new FinaleButton(_scene, at.finale.x, at.finale.y, config.onFinale);
+    this._back = new BackButton(_scene, at.back.x, at.back.y, config.onBack);
     this._name = _scene.add
       .text(at.name.x, at.name.y, '', textStyle('displayM', COLOUR_HEX.ink, COLOUR_HEX.cloud))
       .setOrigin(0.5)
@@ -154,13 +161,26 @@ export class MapHud {
     this._coins.container.setDepth(DEPTH);
     this._restored.container.setDepth(DEPTH);
     this._maxNameWidth = at.name.maxWidth;
+    this._nameY = at.name.y;
+    this._plateMidY = (at.name.y + at.stars.y) / 2;
   }
 
-  /** Names the selected place and shows the stars it holds. */
-  showPlace(id: string, stars: number): void {
+  /**
+   * Names the selected place. A restored place shows the stars it earned (the missing ones small and
+   * pale); the next place and the ones for later show none, and the name stands in the plate's middle.
+   */
+  showPlace(id: string, stars: number, showStars: boolean): void {
     this._name.setScale(1).setText(PLACE_NAMES.get(id) ?? '');
     fitWidth(this._name, this._maxNameWidth);
-    this._stars.setTexture(ensureStarsTexture(this._scene, stars));
+    this._name.setY(showStars ? this._nameY : this._plateMidY);
+    this._stars.setVisible(showStars);
+    if (showStars) this._stars.setTexture(ensureStarsTexture(this._scene, stars));
+  }
+
+  /** Shows the "take me back" button (the next place is off screen) with its needle toward it, or hides it. */
+  setBack(shown: boolean, angle = 0): void {
+    this._back.setShown(shown);
+    this._back.point(angle);
   }
 
   /** Fades the bottom band out while the map is being dragged, and back in a moment after. */
@@ -223,6 +243,7 @@ export class MapHud {
   /** Taken down with the scene: the parts are the scene's own, so this only lets go of them. */
   destroy(): void {
     for (const part of this._parts) part.destroy();
+    this._back.destroy();
     this._pulse?.stop();
     this._parts.length = 0;
   }

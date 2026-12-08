@@ -9,7 +9,6 @@ import {
   CAMERA_LEAD_PX,
   EASE_MS,
   EDGE_MARGIN_PX,
-  MIST_BEYOND_PX,
   WALK_SPEED,
   arrivedAt,
   cameraStep,
@@ -18,7 +17,6 @@ import {
   directionTo,
   journeyDirection,
   keyDirection,
-  mistLine,
   nearestArrival,
   poseFor,
   standSpot,
@@ -116,34 +114,15 @@ describe('where she may go', () => {
     expect(journeyDirection(sideways)).toBe(1);
   });
 
-  it('puts the mist line past the next place in the journey direction', () => {
-    expect(mistLine(upright, 3000)).toBe(3000 - MIST_BEYOND_PX);
-    expect(mistLine(sideways, 700)).toBe(700 + MIST_BEYOND_PX);
-  });
-
-  it('bounds the tall map by the mist line at the top and an edge margin elsewhere', () => {
-    const bounds = walkBounds(upright, 3000 - MIST_BEYOND_PX);
-    expect(bounds.minY).toBe(3000 - MIST_BEYOND_PX);
-    expect(bounds.maxY).toBe(upright.length - EDGE_MARGIN_PX);
-    expect(bounds.minX).toBe(EDGE_MARGIN_PX);
-    expect(bounds.maxX).toBe(upright.thickness - EDGE_MARGIN_PX);
-  });
-
-  it('bounds the wide map by the mist line at the right', () => {
-    const bounds = walkBounds(sideways, 900);
-    expect(bounds.minX).toBe(EDGE_MARGIN_PX);
-    expect(bounds.maxX).toBe(900);
-    expect(bounds.minY).toBe(EDGE_MARGIN_PX);
-    expect(bounds.maxY).toBe(sideways.thickness - EDGE_MARGIN_PX);
-  });
-
-  it('has no mist line once every place is restored', () => {
-    expect(walkBounds(sideways, null).maxX).toBe(sideways.length - EDGE_MARGIN_PX);
-    expect(walkBounds(upright, null).minY).toBe(EDGE_MARGIN_PX);
-  });
-
-  it('never lets a mist line past the map put the bounds outside it', () => {
-    expect(walkBounds(sideways, sideways.length + 500).maxX).toBe(sideways.length - EDGE_MARGIN_PX);
+  it('lets her walk the whole map, less an edge margin', () => {
+    const tall = walkBounds(upright);
+    expect(tall.minY).toBe(EDGE_MARGIN_PX);
+    expect(tall.maxY).toBe(upright.length - EDGE_MARGIN_PX);
+    expect(tall.minX).toBe(EDGE_MARGIN_PX);
+    expect(tall.maxX).toBe(upright.thickness - EDGE_MARGIN_PX);
+    const wide = walkBounds(sideways);
+    expect(wide.maxX).toBe(sideways.length - EDGE_MARGIN_PX);
+    expect(wide.maxY).toBe(sideways.thickness - EDGE_MARGIN_PX);
   });
 
   it('stands beside a landmark, on the side with room, a little below it', () => {
@@ -222,7 +201,7 @@ describe('coins to find', () => {
     x: 400 + (i % 2) * 400,
     y: 4000 - i * 380,
   }));
-  const bounds = walkBounds(upright, null);
+  const bounds = walkBounds(upright);
 
   it('scatters up to three around each place reached, the same every time', () => {
     const a = coinScatter(places, 4, bounds);
@@ -262,7 +241,7 @@ describe('coins to find', () => {
 
   it('scatters on the wide map too, above its control band', () => {
     const wide = Array.from({ length: 6 }, (_, i) => ({ x: 300 + i * 500, y: i % 2 ? 450 : 250 }));
-    const coins = coinScatter(wide, 6, walkBounds(sideways, null), 500);
+    const coins = coinScatter(wide, 6, walkBounds(sideways), 500);
     expect(coins.length).toBeGreaterThan(0);
     for (const coin of coins) expect(coin.y).toBeLessThanOrEqual(500);
   });

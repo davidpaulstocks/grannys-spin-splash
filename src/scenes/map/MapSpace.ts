@@ -6,9 +6,8 @@
 import type Phaser from 'phaser';
 
 import { view } from '../../utils/view';
-import { along, type MapModel } from './mapModel';
+import type { MapModel } from './mapModel';
 import type { Point } from './mapRules';
-import { mistLine } from './walkRules';
 
 export class MapSpace {
   constructor(
@@ -35,11 +34,5 @@ export class MapSpace {
   /** A place's point on the map. */
   point(id: string | null): Point | null {
     return this._model.places.find((p) => p.id === id) ?? null;
-  }
-
-  /** The mist line along the scroll axis for the place it lies past (null: none). */
-  mistAlong(placeId: string | null): number | null {
-    const point = this.point(placeId);
-    return point ? mistLine(this._model, along(this._model, point)) : null;
   }
 }

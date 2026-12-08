@@ -15,6 +15,7 @@ import type { Point } from './mapRules';
 import { DUST_KEY, DUST_RADIUS, SHADOW_KEY } from './placeArt';
 import {
   HOLD_STOP_PX,
+  HURRY_SCALE,
   REACH_PX,
   directionTo,
   poseFor,
@@ -49,6 +50,7 @@ export class MapWalker {
   private _state: WalkState;
   private _bounds: Bounds | null = null;
   private _target: Point | null = null;
+  private _hurry = false;
   private _held: Point | null = null;
   private _keys: { dirX: number; dirY: number } | null = null;
   private _path: Point[] = [];
@@ -117,6 +119,13 @@ export class MapWalker {
   /** Walk in a straight line to this spot (null stops). */
   walkTo(target: Point | null): void {
     this._target = target;
+    this._hurry = false;
+  }
+
+  /** Walk in a straight line to this spot, several times faster (the way back to the next place). */
+  hurryTo(target: Point): void {
+    this._target = target;
+    this._hurry = true;
   }
 
   /** Keep walking toward a held finger or pointer (null lets go). */
@@ -148,7 +157,14 @@ export class MapWalker {
   /** One frame: moves her as asked and animates her. Returns true if the bounds stopped a walk she was making. */
   update(dtMs: number, timeMs: number): boolean {
     const intent = this._intent();
-    const result = stepWalk(this._state, intent, dtMs, this.led ? null : this._bounds);
+    if (!this._target || this._held || this._keys || this.led) this._hurry = false;
+    const result = stepWalk(
+      this._state,
+      intent,
+      dtMs,
+      this.led ? null : this._bounds,
+      this._hurry ? HURRY_SCALE : 1,
+    );
     this._state = result.state;
     if (result.arrived) this._target = null;
     if (result.blocked) this._target = null;

@@ -1,7 +1,6 @@
 /**
  * The rules of walking Granny about the map (pure, so they are unit-tested): how fast she goes and
- * how she eases, where she may go (the painted map up to the "mist line" a little past the next
- * place she has not restored), which way she faces, how the camera follows and leads her, when she
+ * how she eases, where she may go (the whole painted map, less an edge margin), which way she faces, how the camera follows and leads her, when she
  * has arrived at a place, where the coins to find are scattered, where the arrow at the screen's
  * edge points, and the shape of her waddle.
  */
@@ -16,8 +15,6 @@ export const EASE_MS = 120;
 const BRAKE_PX = 28;
 const MIN_BRAKE = 0.18;
 
-/** A point beyond the mist line is out of reach: the line is this many px past the next unrestored place. */
-export const MIST_BEYOND_PX = 160;
 /** Granny stays this far inside the map's edges. */
 export const EDGE_MARGIN_PX = 60;
 /** A place is arrived at within this many px. */
@@ -29,6 +26,9 @@ export const REACH_PX = 3;
 /** She stands this far to the side of, and below, a landmark she walks to. */
 const STAND_SIDE_PX = 90;
 const STAND_BELOW_PX = 40;
+
+/** Walking back to the next place goes this many times faster, so a long way is not a long wait. */
+export const HURRY_SCALE = 3.2;
 
 /** The camera keeps her this share of the way along the scroll axis, leading up to this many px. */
 export const CAMERA_FRACTION = 0.45;
@@ -106,13 +106,14 @@ export function clampToBounds(point: Point, bounds: Bounds): Point {
 /**
  * One step of walking. With an intent she speeds up to WALK_SPEED over EASE_MS and slows over the last
  * BRAKE_PX of a finite walk; with none she eases to a stop (a short glide on the way she was going).
- * Bounds, when given, stop her at their edge and say so.
+ * Bounds, when given, stop her at their edge and say so. `speedScale` hurries her (the way back).
  */
 export function stepWalk(
   state: WalkState,
   intent: WalkIntent | null,
   dtMs: number,
   bounds: Bounds | null,
+  speedScale = 1,
 ): WalkResult {
   const dt = Math.max(0, dtMs);
   const ramp = clamp(state.ramp + (intent ? dt : -dt) / EASE_MS, 0, 1);
@@ -120,7 +121,7 @@ export function stepWalk(
   const dirY = intent && (intent.dirX !== 0 || intent.dirY !== 0) ? intent.dirY : state.dirY;
   const remaining = intent ? intent.remaining : Infinity;
   const brake = Math.min(1, Math.max(MIN_BRAKE, remaining / BRAKE_PX));
-  const reach = (WALK_SPEED * ramp * brake * dt) / 1000;
+  const reach = (WALK_SPEED * speedScale * ramp * brake * dt) / 1000;
   const arrived = intent !== null && Number.isFinite(remaining) && reach >= remaining;
   const travel = arrived ? remaining : reach;
   const moved = { x: state.x + dirX * travel, y: state.y + dirY * travel };
@@ -138,22 +139,13 @@ export function journeyDirection(model: MapModel): 1 | -1 {
   return model.wide ? 1 : -1;
 }
 
-/** The mist line, along the scroll axis: MIST_BEYOND_PX past a place in the journey's direction. */
-export function mistLine(model: MapModel, placeAlong: number): number {
-  return placeAlong + journeyDirection(model) * MIST_BEYOND_PX;
-}
-
-/** Where Granny may go: the whole map less a margin, up to the mist line (null for no mist line). */
-export function walkBounds(model: MapModel, mist: number | null): Bounds {
+/** Where Granny may go: the whole map, less a margin at each edge (the pencil sketch is the only lock). */
+export function walkBounds(model: MapModel): Bounds {
   const m = EDGE_MARGIN_PX;
-  const alongLow = m;
-  const alongHigh = model.length - m;
-  const reach = mist === null ? null : clamp(mist, alongLow, alongHigh);
-  const from = journeyDirection(model) === 1 ? alongLow : (reach ?? alongLow);
-  const to = journeyDirection(model) === 1 ? (reach ?? alongHigh) : alongHigh;
+  const high = model.length - m;
   return model.wide
-    ? { minX: from, maxX: to, minY: m, maxY: model.thickness - m }
-    : { minX: m, maxX: model.thickness - m, minY: from, maxY: to };
+    ? { minX: m, maxX: high, minY: m, maxY: model.thickness - m }
+    : { minX: m, maxX: model.thickness - m, minY: m, maxY: high };
 }
 
 /** Which side of a landmark Granny stands on: -1 to the left of it, 1 to the right (the side with room). */

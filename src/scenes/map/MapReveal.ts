@@ -1,36 +1,30 @@
 /**
  * The advance after a show: the player sees themselves move on, the same way every time and
  * quickly. For a place restored for the first time (about four seconds): the colour spreads from it
- * with a ring, the road to the next place lights dot by dot, the next place unlocks with a pop, the
- * camera glides ahead to look at the world beyond (its peek opens for a moment), then glides back
- * and Granny walks along the road to the new place, the mist rolling back ahead of her. For a place
- * played again (about one and a half seconds): the stars land in its pill, then she walks on to the
- * next place to play. Touching the screen skips the look ahead. The scene hands over what it has;
- * this plays the beats and says when it is done.
+ * with a ring, the road to the next place lights dot by dot, the next place wakes with a pop (its
+ * padlock gone, the gold ring on) and Granny walks along the road to it. For a place played again
+ * (about one and a half seconds): the stars land in its pill, then she walks on to the next place to
+ * play. Touching the screen skips the waits. The scene hands over what it has; this plays the beats
+ * and says when it is done.
  */
 
 import type Phaser from 'phaser';
 
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
-import { placeAfter, placeStars } from '../../systems/Journey';
+import { placeStars } from '../../systems/Journey';
 import type { SaveData } from '../../types/save';
-import type { MapCamera } from './MapCamera';
 import type { MapColour } from './MapColour';
-import type { MapMist } from './MapMist';
-import { along, type MapModel, type MapPoint } from './mapModel';
-import type { MapPeek } from './MapPeek';
+import type { MapModel, MapPoint } from './mapModel';
 import type { MapParade } from './MapParade';
 import type { MapPlace } from './MapPlace';
 import { roadPoint } from './mapRules';
 import type { MapRoad } from './MapRoad';
 import type { MapWalker } from './MapWalker';
-import { mistLine, standSpot } from './walkRules';
+import { standSpot } from './walkRules';
 
-/** The beats, ms: the colour spreads, the road lights, the camera glides ahead, the peek stays open, the stars land, and the pause after. */
+/** The beats, ms: the colour spreads, the road lights, the stars land, and the pause after. */
 const GROW_MS = 700;
 const LIGHT_MS = 500;
-const GLIDE_MS = 350;
-const PEEK_AHEAD_MS = 700;
 const STARS_LAND_MS = 500;
 const STARS_HOLD_MS = 400;
 /** Granny follows the road through this many points between the two places. */
@@ -44,10 +38,7 @@ export interface MapAdvanceDeps {
   readonly save: SaveData;
   readonly colour: MapColour | null;
   readonly road: MapRoad;
-  readonly mist: MapMist;
   readonly walker: MapWalker;
-  readonly camera: MapCamera;
-  readonly peek: MapPeek;
   readonly places: ReadonlyMap<string, MapPlace>;
   /** The place just restored for the first time and the one it opened (null at the end of the journey). */
   readonly restoredId: string | null;
@@ -57,8 +48,6 @@ export interface MapAdvanceDeps {
   readonly newStars: number;
   /** True once the player has touched the screen. */
   readonly touched: () => boolean;
-  /** The mist over the locked places has changed (one has opened). */
-  readonly refreshFog: () => void;
   readonly parade: MapParade;
   /** The band counter in the HUD: how many are rescued and the newest, once the bandleader has joined. */
   readonly onBand: (count: number, newest: string) => void;
@@ -160,36 +149,15 @@ function openRoad(d: MapAdvanceDeps, here: MapPoint, next: MapPoint, openedId: s
     onUpdate: () => d.road.light(light.v),
     onComplete: () => {
       const opened = d.places.get(openedId);
-      opened?.setLook('open', 0);
+      opened?.setLook('next', 0);
       opened?.pop();
-      d.refreshFog();
-      lookAhead(d, openedId, () => walkOn(d, here, next, openedId));
+      walkOn(d, here, next, openedId);
     },
   });
 }
 
-/** The camera glides ahead to the world beyond the one just unlocked and its peek opens; skipped on a touch. */
-function lookAhead(d: MapAdvanceDeps, openedId: string, then: () => void): void {
-  const beyondId = placeAfter(openedId);
-  const beyond = beyondId ? d.model.places.find((p) => p.id === beyondId) : null;
-  if (!beyondId || !beyond || d.touched()) {
-    then();
-    return;
-  }
-  d.camera.glideTo(d.camera.centreOn(beyond));
-  d.scene.time.delayedCall(GLIDE_MS, () => {
-    d.peek.open(beyondId, beyond, PEEK_AHEAD_MS);
-    wait(d, PEEK_AHEAD_MS, () => {
-      d.peek.close();
-      d.camera.glideTo(null);
-      then();
-    });
-  });
-}
-
-/** Granny walks the road to the new place, the mist line moving on ahead of her. */
+/** Granny walks the road to the new place. */
 function walkOn(d: MapAdvanceDeps, here: MapPoint, next: MapPoint, openedId: string): void {
-  d.mist.setLine(mistLine(d.model, along(d.model, next)), true);
   const path = Array.from({ length: PATH_STEPS }, (_, i) =>
     roadPoint(here, next, (i + 1) / (PATH_STEPS + 1)),
   );
