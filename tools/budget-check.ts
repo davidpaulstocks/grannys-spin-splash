@@ -70,8 +70,11 @@ const WORLD_BACKDROP = /\/sprites\/worlds\/([a-z_]+)_bg\.webp$/;
 const VISITOR_PICTURE = /\/sprites\/visitors\/([a-z_]+)\.webp$/;
 /** The painted world map (tools/stitch-map.py) is fetched when the map screen first opens, never before a first launch's first show. */
 const MAP_ART = /\/sprites\/map\//;
+/** The bandleaders, the Dry-lings and the six map objects (tools/bandleader-sheets.json) are fetched by the screens that use them (since 2026-12-08). */
+const CHARACTER_ART = /\/sprites\/(?:bandleaders|drylings)\//;
+const MAP_OBJECT_ART = /\/sprites\/ui\/(?:chest_closed|chest_open|watering_can|map_coin|map_star|signpost)\.webp$/;
 function isLaterWorldArt(path: string): boolean {
-  if (MAP_ART.test(path)) return true;
+  if (MAP_ART.test(path) || CHARACTER_ART.test(path) || MAP_OBJECT_ART.test(path)) return true;
   const backdrop = WORLD_BACKDROP.exec(path);
   if (backdrop) return backdrop[1] !== initialArt.world;
   const gun = GUN_PICTURE.exec(path);

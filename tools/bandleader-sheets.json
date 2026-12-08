@@ -1,0 +1,75 @@
+{
+  "_comment": "Each sheet is a 3x2 grid, read left to right, top to bottom. An id carries its folder under public/sprites: bandleaders/<world id> (one cartoon animal band leader per world), drylings/<id> (the five Dry-lings, sheet 5 cells 2 to 6) and ui/<id> (map objects, sheet 6). Sheet 5 cell 1 is the Space bandleader. Pictures are cut tight and scaled to 360 px on the longer side. 'holes' and 'dilate' work as in visitor-sheets.json. The watering can's handle is a real hole, so it has a seed.",
+  "sheets": {
+    "sheet-1": {
+      "ids": [
+        "bandleaders/garden",
+        "bandleaders/kitchen",
+        "bandleaders/workshop",
+        "bandleaders/toyshop",
+        "bandleaders/funfair",
+        "bandleaders/disco"
+      ]
+    },
+    "sheet-2": {
+      "ids": [
+        "bandleaders/bowling",
+        "bandleaders/office",
+        "bandleaders/stadium",
+        "bandleaders/cricket",
+        "bandleaders/car",
+        "bandleaders/train"
+      ],
+      "dilate": 3
+    },
+    "sheet-3": {
+      "ids": [
+        "bandleaders/saloon",
+        "bandleaders/desert",
+        "bandleaders/jungle",
+        "bandleaders/dino",
+        "bandleaders/beach",
+        "bandleaders/speedboat"
+      ]
+    },
+    "sheet-4": {
+      "ids": [
+        "bandleaders/ship",
+        "bandleaders/sea",
+        "bandleaders/castle",
+        "bandleaders/haunted",
+        "bandleaders/mountains",
+        "bandleaders/antarctica"
+      ],
+      "dilate": 3
+    },
+    "sheet-5": {
+      "ids": [
+        "bandleaders/space",
+        "drylings/sponge",
+        "drylings/hairdryer",
+        "drylings/sunlamp",
+        "drylings/towel",
+        "drylings/boss"
+      ]
+    },
+    "sheet-6": {
+      "ids": [
+        "ui/chest_closed",
+        "ui/chest_open",
+        "ui/watering_can",
+        "ui/map_coin",
+        "ui/map_star",
+        "ui/signpost"
+      ],
+      "holes": {
+        "ui/watering_can": [
+          [
+            202,
+            78
+          ]
+        ]
+      }
+    }
+  }
+}
