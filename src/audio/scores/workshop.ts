@@ -1,23 +1,42 @@
 /**
- * Workshop — a garage rock band in A minor at 136 BPM, straight eighths,
- * over the four chords every garage band starts with (Am–F–C–G). The drums
- * carry it: kick on one and three with a pickup, the snare hard on two and
- * four, hats driving in eighths, a crash at the top of the form. The bass
- * locks to the kick, the rhythm guitar chugs palm-muted power chords on the
- * same accents, and the lead guitar plays a short pentatonic hook with gaps
- * for the rhythm section. Those four are the opening band; then organ,
- * tambourine, handclaps, cowbell, toms, cymbals and the anvil, and the soft
- * colours (piano, sax, horns, a clean guitar) last. Fifteen musicians for
- * the fifteen spinners.
+ * Workshop: a garage rock band in A minor at 136 BPM, straight eighths, over
+ * the four chords every garage band starts with (Am, F, C, G; the second time
+ * round G and Em). The drums carry it: kick on one and three with a pickup,
+ * the snare hard on two and four, hats driving in eighths, a crash at the top
+ * of the form. The bass locks to the kick and the rhythm guitar chugs
+ * palm-muted power chords on the same accents. Those two and the lead guitar
+ * are act one with the drums; then organ, tambourine, handclaps, cowbell, toms,
+ * cymbals and the anvil, and the soft colours (piano, sax, horns, a clean
+ * guitar) last. Fifteen musicians for the fifteen spinners.
+ *
+ * The lead guitar plays Granny's theme as a riff. Each note of the tune is
+ * struck hard on the beat and repeated as a muted ghost note, the way a
+ * garage guitarist digs into a note while the amp holds it, and the long notes
+ * of the tune are approached from the step below as a stand-in for the bend
+ * (G into A, F into G). The first four bars state it, the rhythm section
+ * leaves a gap at the end of bar four, and in the second half, at full speed,
+ * a second guitar harmonises a third above it: the twin lead of every
+ * stadium band.
  *
  * The guitars are the jazz band's guitar recordings played through the
  * engine's amp (`drive`): root and fifth together through it are a power
- * chord.
+ * chord. A filter (`fx.fullness`) opens the band's tone as it fills.
+ *
+ * One tune: the lead plays it from the first bar to the last, the sax doubles
+ * it an octave down and, in the second half, the clean guitar doubles it
+ * (clean, in unison) and the second guitar a third above. Everything else keeps time.
  */
 
 import type { Bars, Score } from '../orchestra/score.types';
 import { GARAGE_ROOM } from './rooms';
 import { held, line, struck } from './shared';
+import { GRANNY_THEME, GRANNY_THEME_THIRD_ABOVE } from './theme';
+
+/** Bars in half the form: where the second guitar comes in. */
+const HALF_FORM = 4;
+
+/** The band's tone: a little dull with a few players, wide open with all fifteen. */
+const GARAGE_AIR = { closedHz: 1400, openHz: 16000 } as const;
 
 /** How hard the rhythm and lead guitars hit the amp. */
 const RHYTHM_DRIVE = 0.85;
@@ -43,29 +62,33 @@ const BASS_EIGHTHS: Bars = [
   'r! r r o r! r o f',
 ];
 
-/** The lead guitar's hook: A minor pentatonic, a few notes and then air. Repeats every four bars, with a turnaround at the end. */
-const HOOK: Bars = [
-  '1 . 1 3 5 . . .',
-  '5 . 5 4 3 . . .',
-  '1 . 1 3 5 . 7 .',
-  '5 . 3 . 1 . . .',
-  '1 . 1 3 5 . . .',
-  '5 . 5 4 3 . . .',
-  '1 . 1 3 5 . 7 .',
-  "5 . 7 . 1' . . .",
+/**
+ * Granny's theme as a riff: every note struck on the beat and repeated as a
+ * muted ghost, the long ones approached from the step below. Sixteen tokens a
+ * bar (A minor: 5 is E, 1' is A, 3' is C).
+ */
+const RIFF: Bars = [
+  "5! 5? . . 3 . 5 . 7 1'! . 1'? 5! . 5? .",
+  "7! 7? . . 6 . 5 . 1' 2'! . 2'? 5! . 5? .",
+  "3'! 3'? . . 2' . 1' . 6 7! . 7? 6! . 6? .",
+  "6! 6? . . 1' . 6 . 5! . 5? . . . . .",
+  "5! 5? . . 3 . 5 . 7 1'! . 1'? 3'! . 3'? .",
+  "3'! 3'? . . 1' . 7 . 6! . 6? . 5! . 5? .",
+  "6! 6? . . 5 . 6 . 7 1'! . 1'? 3'! . 3'? .",
+  "2'! 2'? . . 1' . 7 . 1'! . 1'? . . . . .",
 ];
 
-/** Added 2026-12-05: the hook a third higher, for the second guitar that joins at full speed. */
-const HOOK_HARMONY: Bars = [
-  '3 . 3 5 7 . . .',
-  '7 . 7 6 5 . . .',
-  "3 . 3 5 7 . 2' .",
-  '7 . 5 . 3 . . .',
-  '3 . 3 5 7 . . .',
-  '7 . 7 6 5 . . .',
-  "3 . 3 5 7 . 2' .",
-  "7 . 2' . 3' . . .",
-];
+/** The tune, plain, as the sax and the second guitar double it: Granny's theme with its last bar brought home to A. */
+const TUNE: Bars = [...GRANNY_THEME.slice(0, 7), "2' - 1' 7 1' - - -"];
+
+/** What a barely-spinning lead plays of it: two notes a bar, ending on home. */
+const TUNE_LIGHT: Bars = ["5 1'", "7 2'", "3' 7", '6 5', "5 1'", "3' 6", "6 1'", "2' 1'"];
+
+/** The clean guitar doubles the tune, in unison and without the amp, through the second half. */
+const DOUBLE_UP: Bars = ['.', '.', '.', '.', ...TUNE.slice(HALF_FORM)];
+
+/** The second guitar waits out the first half, then sings the theme a third above the riff. */
+const TWIN_HARMONY: Bars = ['.', '.', '.', '.', ...GRANNY_THEME_THIRD_ABOVE.slice(HALF_FORM)];
 
 export const WORKSHOP_SCORE: Score = {
   id: 'workshop',
@@ -74,6 +97,8 @@ export const WORKSHOP_SCORE: Score = {
   mode: 'minor',
   chords: ['Am', 'F', 'C', 'G', 'Am', 'F', 'G', 'Em'],
   swing: 0,
+  trim: 1.05,
+  fx: { fullness: GARAGE_AIR },
 
   bed: [
     line('ebass', 28, 0.3, ['r . . .']),
@@ -118,21 +143,21 @@ export const WORKSHOP_SCORE: Score = {
         spray: 'snare_kit',
       },
     ),
-    struck('bass', 'Bass Guitar', 'ebass', 28, 1.06, BASS_EIGHTHS, {
+    struck('bass', 'Bass Guitar', 'ebass', 28, 0.9, BASS_EIGHTHS, {
       light: ['r . r . r . r .'],
       sprayFloor: 40,
     }),
-    struck('rhythm', 'Rhythm Guitar', 'jazz_guitar', 40, 0.55, CHUG, {
+    struck('rhythm', 'Rhythm Guitar', 'jazz_guitar', 40, 0.45, CHUG, {
       light: ['r+f . . . r+f . . .'],
       drive: RHYTHM_DRIVE,
       ornament: line('jazz_guitar', 52, 0.3, ['o . . o o . . .']),
       sprayFloor: 40,
     }),
-    struck('lead', 'Lead Guitar', 'jazz_guitar', 57, 0.55, HOOK, {
-      light: ["1' . . . 5 . . .", '6 . . . 3 . . .', "1' . . . 5 . . .", '5 . . . 1 . . .'],
+    struck('lead', 'Lead Guitar', 'jazz_guitar', 57, 1.1, RIFF, {
+      light: TUNE_LIGHT,
       drive: LEAD_DRIVE,
-      // At full speed a second guitar joins a third above: the twin-lead harmony of every stadium band.
-      ornament: line('jazz_guitar', 57, 0.32, HOOK_HARMONY, false, LEAD_DRIVE),
+      // At full speed a second guitar joins a third above through the second half.
+      ornament: line('jazz_guitar', 57, 0.5, TWIN_HARMONY, false, LEAD_DRIVE),
       sprayFloor: 57,
     }),
 
@@ -166,27 +191,26 @@ export const WORKSHOP_SCORE: Score = {
     }),
 
     // ── The soft colours, last ───────────────────────────────────────────
-    struck('piano', 'Piano', 'piano', 60, 0.38, ['a+c a+c a+c a+c a+c a+c a+c a+c'], {
-      light: ['a+c . a+c . a+c . a+c .'],
-      ornament: line('piano', 72, 0.26, ['. . c . . . c .']),
+    struck('piano', 'Piano', 'piano', 60, 0.3, ['. a+c . a+c . a+c . a+c'], {
+      light: ['. a+c . a+c'],
     }),
-    struck('sax', 'Saxophone', 'tenor_stac', 48, 0.9, ['. . . . r . r t', 'f . . . . . . .'], {
-      light: ['. . . . r . . .', '. . . .'],
+    struck('sax', 'Saxophone', 'tenor_stac', 45, 0.6, TUNE, {
+      light: TUNE_LIGHT,
     }),
     struck(
       'horns',
       'Horns',
       'trumpet_stac',
       57,
-      0.77,
+      0.5,
       ['a+c . . a+c . . . .', '. . . . a+c . a+c .'],
       {
         light: ['a+c . . . . . . .', '. . . .'],
         with: [line('trombone_stac', 45, 0.4, ['r . . r . . . .', '. . . . r . r .'])],
       },
     ),
-    struck('clean', 'Second Guitar', 'jazz_guitar', 52, 0.45, ["r f o t' f o t' f"], {
-      light: ["r . o . t' . o ."],
+    struck('clean', 'Second Guitar', 'jazz_guitar', 57, 0.35, DOUBLE_UP, {
+      light: ['.', '.', '.', '.', "5 1'", "3' 6", "6 1'", "2' 1'"],
     }),
   ],
 
@@ -239,8 +263,8 @@ export const WORKSHOP_SCORE: Score = {
     line('snare_kit', 0, SNARE_LEVEL, ['. x! . x!']),
     line('hat_open', 0, 0.45, ['. x . x']),
     line('tom_lo', 0, 0.6, ['. . . . . . x x']),
-    line('jazz_guitar', 40, 0.55, CHUG, false, RHYTHM_DRIVE),
-    line('jazz_guitar', 52, 0.4, CHUG, false, LEAD_DRIVE),
+    line('jazz_guitar', 40, 0.45, CHUG, false, RHYTHM_DRIVE),
+    line('jazz_guitar', 57, 0.6, RIFF, false, LEAD_DRIVE),
     line('ebass', 28, 1.0, BASS_EIGHTHS),
   ],
 
