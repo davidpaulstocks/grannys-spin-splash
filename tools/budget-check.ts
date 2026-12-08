@@ -68,7 +68,10 @@ const initialArt = JSON.parse(readFileSync('tools/initial-art.json', 'utf8')) as
 const GUN_PICTURE = /\/sprites\/guns\/([a-z0-9_]+)\/(?:0\.webp|anchor\.json)$/;
 const WORLD_BACKDROP = /\/sprites\/worlds\/([a-z_]+)_bg\.webp$/;
 const VISITOR_PICTURE = /\/sprites\/visitors\/([a-z_]+)\.webp$/;
+/** The painted world map (tools/stitch-map.py) is fetched when the map screen first opens, never before a first launch's first show. */
+const MAP_ART = /\/sprites\/map\//;
 function isLaterWorldArt(path: string): boolean {
+  if (MAP_ART.test(path)) return true;
   const backdrop = WORLD_BACKDROP.exec(path);
   if (backdrop) return backdrop[1] !== initialArt.world;
   const gun = GUN_PICTURE.exec(path);
