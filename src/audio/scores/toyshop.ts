@@ -1,220 +1,241 @@
 /**
- * Toy Shop: a toy-soldier march in E flat major at 126 BPM, led by a music
- * box. The glockenspiel plays the tune the way a music box does: little
- * turns around each note, mechanical and bright. Under it a toy piano
- * rocks between two notes, a tin drum plays a proper marching rudiment, a
- * clock goes tick-tock, a ratchet winds up at the start of every other bar
- * and a jack-in-the-box springs at the end of each line.
+ * Toy Shop: a music box and an 8-bit console, in C major at 132 BPM.
  *
- * Written for instruments already recorded, so the band costs no download.
- * Line-up: bass, toy piano and music box first (a root, a harmony and a tune).
+ * The band is built the way a cartridge soundtrack is built, from four voices
+ * on four channels: a triangle-wave bass that bounces from a note to its octave
+ * in eighths, a noise channel for the drums, a square-wave channel that runs
+ * every chord as a three-note arpeggio (sixteen notes to the bar, which is how
+ * a console with no chords fakes them), and a music box carrying the tune. A
+ * wind-up key ratchets at the top of every fourth bar, as if the whole shop
+ * had just been wound. The whole band goes through a six-bit crusher
+ * (`fx.crush`), which is what turns the clean synthesisers into hardware.
+ *
+ * Granny's theme belongs to the music box, which plays it the way a music box
+ * does: each note is plucked from a comb, so every long note is re-struck with
+ * a little turn (the written grace notes, in ghost velocity). A square-wave
+ * lead doubles the box an octave above once the musician is at full speed, and
+ * a second square voice sings the theme a third higher in the second half.
+ *
+ * The harmony is the one every cartridge uses: C, G, A minor, E minor, F, C,
+ * then F and D minor seventh in one bar, and G.
+ *
+ * One tune, always there (the owner heard an earlier score of this kind and
+ * called it chaos): the music box plays all eight bars and is the loudest
+ * pitched voice; the square lead, the xylophone and the pulse voice only double
+ * it, and the whistle has the one counter-melody, in the bar where the tune
+ * holds still. Bass on the beats, one chord held, one off-beat piano.
+ *
+ * Line-up: bass, noise drums, music box and the arpeggio first, so four
+ * musicians are already a game title screen.
  */
 
-import type { Bars, Score } from '../orchestra/score.types';
+import type { Score } from '../orchestra/score.types';
 import { TOY_SHOP_ROOM } from './rooms';
 import { held, line, struck } from './shared';
+import { GRANNY_THEME_LIGHT } from './theme';
+import { ARPEGGIOS, HOME_THEME, MUSIC_BOX, SQUARE_HARMONY, WIND_UP } from './toyshop.parts';
 
-/** The music box, in scale degrees of E flat major. */
-const MUSIC_BOX: Bars = [
-  "5 . 3 5 1' . 7 1'",
-  '6 . 5 3 1 . . .',
-  "4 . 6 1' 3' . 2' 1'",
-  "7 . 2' 4' 2' . . .",
-  "5 . 3 5 1' . 7 1'",
-  "3' . 1' 6 5 . 3 .",
-  "4 . 6 1' 7 . 2' 4'",
-  "3' . 1' 5 1' . . .",
-];
-
-/** The clarinet fills the gaps the music box leaves at the end of each line. */
-const CLARINET_FILLS: Bars = [
-  '.',
-  '. . . . . 3 5 3',
-  '.',
-  '. . . . . 2 4 2',
-  '.',
-  '. . . . . 1 3 1',
-  '.',
-  '. . . . 5 3 1 .',
-];
+/** Crushed to six bits: a clean synth becomes a chip. */
+const CHIP_CRUSH = { bits: 6 } as const;
+/** Muffled with a few toys awake, the whole shelf with all of them. */
+const SHELF = { closedHz: 1400, openHz: 16000 } as const;
 
 export const TOYSHOP_SCORE: Score = {
   id: 'toyshop',
-  bpm: 126,
-  tonic: 'Eb',
+  bpm: 132,
+  tonic: 'C',
   mode: 'major',
-  chords: ['Eb', 'Cm', 'Ab', 'Bb7', 'Eb', 'Cm', 'Fm Bb7', 'Eb'],
+  chords: ['C', 'G', 'Am', 'Em', 'F', 'C', 'F Dm7', 'G'],
   swing: 0,
+  trim: 1.4,
+  fx: { crush: CHIP_CRUSH, fullness: SHELF },
 
   bed: [
-    line('piano', 63, 0.12, ['a . c .']),
-    line('bass_pizz', 39, 0.28, ['z . . .']),
-    line('claves', 0, 0.1, ['x . x? .']),
+    line('syn_chip_tri', 36, 0.14, ['r . . . . . . .']),
+    line('syn_glass', 60, 0.1, ['a+c - - - - - - -'], true),
+    line('syn_tick', 0, 0.14, ['x . . . x . . .']),
   ],
 
   seats: [
+    // ── Act one: the four channels of the console ────────────────────────
     struck(
       'bass',
-      'Wind-Up Bass',
-      'bass_pizz',
-      39,
-      0.9,
-      ['z . . z f, . . .', 'z . f, . z t f, .'],
+      'Triangle Bass',
+      'syn_chip_tri',
+      36,
+      1.33,
+      ['r o r o r o r o', 'r o r o r o r o', 'r o r o r o r o', 'r o r o f o t f'],
+      { icon: 'keytar', light: ['r . o .'], sprayFloor: 48 },
+    ),
+    struck(
+      'drums',
+      'Noise Drums',
+      'syn_chip_noise',
+      0,
+      1.16,
+      ['x! . x? . x . x? . x! . x? . x . x? x'],
       {
-        light: ['z . f, .'],
-        sprayFloor: 51,
+        icon: 'drum_machine',
+        light: ['x . x? .'],
+        spray: 'syn_tick',
       },
     ),
-    struck('toypiano', 'Toy Piano', 'piano', 63, 0.7, ['a c a c b c b c'], {
-      light: ['a . b .'],
-    }),
-    struck('musicbox', 'Music Box', 'glock', 75, 0.8, MUSIC_BOX, {
+    struck('musicbox', 'Music Box', 'syn_musicbox', 60, 2.0, MUSIC_BOX, {
       icon: 'glockenspiel',
-      light: [
-        "5 3 1' .",
-        '6 3 1 .',
-        "4 1' 3' .",
-        "7 4' 2' .",
-        "5 3 1' .",
-        "3' 6 5 .",
-        "4 1' 7 .",
-        "3' 5 1' .",
-      ],
-      ornament: line('glock', 87, 0.25, ['. . . . . . . c']),
+      light: GRANNY_THEME_LIGHT,
+      ornament: line('syn_chip_square', 72, 0.5, HOME_THEME),
     }),
-    struck('drum', 'Tin Drum', 'snare', 0, 0.75, ['x . x x x . x x', 'x . x x x x x! .'], {
-      light: ['x . x .'],
+    struck('arp', 'Square Arpeggio', 'syn_chip_square', 60, 0.7, ARPEGGIOS, {
+      icon: 'synthesiser',
+      light: ['a b c b'],
     }),
-    struck('ticktock', 'Tick-Tock Clock', 'claves', 0, 0.5, ['x . x? . x . x? .'], {
+
+    // ── The shop fills out: everyone keeps out of the tune's way ──────────
+    struck('windup', 'Wind-up Key', 'syn_rattle', 0, 1.0, WIND_UP, {
       icon: 'clappers',
-      light: ['x . x? .'],
+      light: ['.', '.', '.', 'x . . .', '.', '.', '.', 'x . . .'],
     }),
-    struck('clarinet', 'Clarinet', 'clarinet_stac', 63, 0.6, CLARINET_FILLS, {
-      light: ['.', '. . . 3', '.', '. . . 2', '.', '. . . 1', '.', '. . 5 .'],
+    held('harmony', 'Pulse Voice', 'syn_lead_square', 60, 0.83, SQUARE_HARMONY, {
+      icon: 'keytar',
+      light: ['.', '.', '.', '.', '7 -', "5' -", "1' -", "3' -"],
     }),
-    struck('pizz', 'Plucked Strings', 'violin_pizz', 63, 0.5, ['. a+c . a+c . a+c . a+c'], {
-      icon: 'violin',
-      light: ['. a+c . a+c'],
+    struck('xylo', 'Toy Xylophone', 'xylo', 60, 0.75, HOME_THEME, {
+      icon: 'marimba',
+      light: GRANNY_THEME_LIGHT,
     }),
     struck(
-      'xylo',
-      'Xylophone',
-      'xylo',
-      63,
-      0.55,
+      'glock',
+      'Glockenspiel',
+      'glock',
+      79,
+      0.59,
+      ['c . . . . . . .', '.', 'd . . . . . . .', '.'],
+      {
+        light: ['c . . .'],
+      },
+    ),
+    struck('piano', 'Toy Piano', 'syn_pluck', 60, 0.67, ['. a+c . a+c . a+c . a+c'], {
+      icon: 'piano',
+      light: ['. a+c . .'],
+    }),
+    held(
+      'whistle',
+      'Toy Whistle',
+      'syn_whistle',
+      72,
+      0.67,
+      ['.', '.', '.', '. . . . 3 . 5 .', '.', '.', '.', '.'],
+      { icon: 'tin_whistle', light: ['.', '.', '.', '. . 3 .', '.', '.', '.', '.'] },
+    ),
+    struck('tin', 'Tin Drum', 'snare', 0, 0.59, ['. . x . . . x .'], {
+      light: ['. . x .'],
+    }),
+    struck('jingle', 'Jingle Bells', 'sleighbells', 0, 0.49, ['x . x . x . x .'], {
+      light: ['x . . .'],
+    }),
+    held('dolls', 'Choir of Dolls', 'syn_vox_ooh', 55, 0.67, ['a+b+c - - - - - - -'], {
+      icon: 'speaking_trumpet',
+      light: ['b -'],
+    }),
+    struck(
+      'laser',
+      'Ray Gun',
+      'syn_zap',
+      0,
+      0.49,
+      ['.', 'x . . . . . . .', '.', '. . . . . . x .'],
+      {
+        icon: 'turntable',
+        light: ['.', 'x . . .', '.', '.'],
+      },
+    ),
+    struck('triangle', 'Triangle', 'triangle', 0, 0.49, ['x . x .'], {
+      light: ['x . . .'],
+    }),
+    struck('popgun', 'Pop Gun', 'syn_whip', 0, 0.59, ['.', '.', '.', '. . . . . . x .'], {
+      icon: 'clappers',
+      light: ['.', '.', '.', '. . . x'],
+    }),
+    struck('rubber', 'Rubber Band', 'syn_bass_fm', 48, 0.59, ['r . . . f . . .'], {
+      icon: 'keytar',
+      light: ['r . . .'],
+    }),
+    struck(
+      'trumpet',
+      'Toy Trumpet',
+      'syn_lead_saw',
+      60,
+      0.49,
       [
         '.',
         '.',
         '.',
         '.',
-        "5 . 3 5 1' . 7 1'",
-        "3' . 1' 6 5 . 3 .",
-        "4 . 6 1' 7 . 2' 4'",
-        "3' . 1' 5 1' . . .",
+        'r . . . r . . .',
+        'f . . . r . . .',
+        'r . . . f . . .',
+        'r . . . . . . .',
       ],
-      {
-        icon: 'marimba',
-        light: ['.', '.', '.', '.', "5 . 1' .", "3' . 5 .", '4 . 7 .', "3' . 1' ."],
-      },
+      { icon: 'trumpet', light: ['.', '.', '.', '.', 'r . . .', 'f . . .', 'r . . .', 'r . . .'] },
     ),
-    struck('trumpet', 'Toy Trumpet', 'trumpet_stac', 63, 0.6, ['. . . . r . r r', '.'], {
-      light: ['. . r .', '.'],
-    }),
-    struck('ratchet', 'Wind-Up Key', 'shaker', 0, 0.5, ['x x x x . . . . . . . . . . . .', '.'], {
-      icon: 'maracas',
-      light: ['x x . .', '.'],
-    }),
-    struck('horse', 'Rocking Horse', 'cello_pizz', 39, 0.6, ['r . f . . r . f'], {
-      icon: 'cello',
-      light: ['r . . r'],
-    }),
-    held('kazoo', 'Kazoo', 'oboe_sus', 63, 0.4, ['c - - - - - - -', 'b - - - - - - -'], {
-      icon: 'clarinet',
-      light: ['c -', 'b -'],
-    }),
-    struck(
-      'top',
-      'Spinning Top',
-      'flute_stac',
-      75,
-      0.5,
-      ['.', '.', '.', '5 6 5 6 5 6 5 6 7 . . . . . . .'],
-      {
-        icon: 'flute',
-        light: ['.', '.', '.', '5 6 5 .'],
-      },
-    ),
-    struck('teddy', 'Teddy Bassoon', 'bassoon_stac', 39, 0.55, ['. . z . . . z .'], {
-      light: ['. z . z'],
-    }),
-    struck('triangle', 'Triangle', 'triangle', 0, 0.4, ['. . . x . . . x'], {
-      light: ['. . . x'],
-    }),
-    struck('blocks', 'Tumbling Blocks', 'tom_hi', 0, 0.55, ['.', '.', '.', '. . . . x x . .'], {
-      icon: 'tom_toms',
-      light: ['.', '.', '.', '. . x .'],
-      with: [line('tom_lo', 0, 0.5, ['.', '.', '.', '. . . . . . x x'])],
-    }),
-    struck('bassdrum', 'Bass Drum', 'bass_drum', 0, 1, ['x . . . x . x .'], {
-      light: ['x . x .'],
-    }),
-    struck('cymbal', 'Toy Cymbals', 'cymbal_crash', 0, 0.45, ['.', '.', '.', '. . . . x . . .'], {
-      light: ['.', '.', '.', '. . x .'],
-    }),
   ],
 
   lineup: [
     'bass',
-    'toypiano',
+    'drums',
     'musicbox',
-    'drum',
-    'ticktock',
-    'clarinet',
-    'pizz',
+    'arp',
+    'windup',
+    'harmony',
     'xylo',
-    'trumpet',
-    'ratchet',
-    'horse',
-    'kazoo',
-    'top',
-    'teddy',
+    'glock',
+    'piano',
+    'whistle',
+    'tin',
+    'jingle',
+    'dolls',
+    'laser',
     'triangle',
-    'blocks',
-    'bassdrum',
-    'cymbal',
+    'popgun',
+    'rubber',
+    'trumpet',
   ],
 
-  // The last third: someone has wound the music box right up.
+  // The last third: the console runs the arpeggios an octave up and the bass bounces on every eighth.
   finale: [
-    line('glock', 75, 0.35, ['d c a c d c a c d c b c d c b c']),
-    line('snare', 0, 0.35, ['x x x x! x x x x! x x x x! x x x! x!']),
-    line('bass_drum', 0, 0.45, ['x . x . x . x x']),
+    line('syn_chip_square', 72, 0.28, ['a c b c a c b c a c b c a c b c']),
+    line('syn_chip_noise', 0, 0.3, ['x? x x? x x? x x? x']),
+    line('syn_chip_tri', 36, 0.5, ['r r o r r r o f']),
   ],
-  // The toy parade: every toy in the shop marching at once.
+  // The high score: the music box and the square lead shout the theme's opening together over the full machine.
   frenzy: [
-    line('trumpet_stac', 63, 0.55, ['r . r r o . f .']),
-    line('glock', 75, 0.35, ['a b c d c b a b c d c b a b c d']),
-    line('snare', 0, 0.4, ['x! x x x! x x x! x x! x x x! x x x! x']),
-    line('bass_drum', 0, 0.8, ['x . . x x . . x']),
-    line('piano', 63, 0.35, ['a+b+c . . a+b+c . . a+b+c .']),
+    line('syn_musicbox', 60, 0.8, ["5 . 3 5 1' . 5 . 3 5 1' 3' 5' . . ."]),
+    line('syn_chip_square', 72, 0.4, ["5 . 3 5 1' . 5 . 3 5 1' 3' 5' . . ."]),
+    line('syn_chip_noise', 0, 0.45, ['x! . x x x! . x x']),
+    line('syn_chip_tri', 36, 0.55, ['r o r o r o r o']),
+    line('syn_zap', 0, 0.3, ['x . . . . . . . x . . . . . . .']),
+    line('syn_rattle', 0, 0.4, ['x . . . . . . .']),
   ],
 
-  // A cosy shop of wood and shelves, soft and a little dark until the round opens it up; the toys' own drum and bells play the set pieces.
+  // A cosy shop of wood and shelves: a little reverb, a touch dark until the round opens it up.
   room: TOY_SHOP_ROOM,
   palette: {
     instruments: {
-      roll: 'snare_roll',
-      shimmer: 'bell_tree',
-      ting: 'triangle',
-      boom: 'timpani',
-      thump: 'bass_drum',
-      bass: 'cello_pizz',
-      sustain: 'clarinet_sus',
-      pad: 'violin_sus',
-      lead: 'trumpet_stac',
-      pluck: 'harp',
-      chime: 'glock',
-      tap: 'xylo',
+      roll: 'syn_chip_noise',
+      swell: 'syn_riser',
+      crash: 'syn_hat_open',
+      shimmer: 'syn_rattle',
+      ting: 'syn_tick',
+      boom: 'syn_tom',
+      thump: 'syn_kick_808',
+      bass: 'syn_chip_tri',
+      sustain: 'syn_glass',
+      pad: 'syn_glass',
+      lead: 'syn_musicbox',
+      pluck: 'syn_chip_square',
+      chime: 'syn_musicbox',
+      tap: 'syn_bell_fm',
+      knock: 'syn_keys_fm',
     },
   },
 };
