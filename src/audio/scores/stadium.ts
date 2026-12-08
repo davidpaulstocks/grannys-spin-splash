@@ -15,7 +15,7 @@
  *    one filling in under it. The bass plays that 3-3-2 too (root, root, fifth).
  *  - The apito, the whistle, doubles the tune an octave above the crowd.
  *
- * The tune keeps its notes and each bar's first note and drops them onto the
+ * The tune opens with the first bar of Granny's theme, then answers it falling, comes back a step lower and goes home to A. It sits on the
  * samba's 3-3-2 (steps 0, 3, 6, 8, 11) instead of the Garden's even eighths, so
  * it syncs against the surdo the way a terrace song does. The crowd sing it in
  * "aah"; a second crowd comes in under them a third above for the last four
@@ -36,35 +36,35 @@ import { held, line, struck } from './shared';
 /** The crowd's chorus: the theme on the samba's 3-3-2. Bar 4 holds its last note for the brass to answer round. */
 const CROWD_TUNE: Bars = [
   "5 - - 3 - - 5 - 1' - - 5 - - . .",
-  "7 - - 6 - - 5 - 2' - - 5 - - . .",
-  "3' - - 2' - - 1' - 7 - - 6 - - . .",
-  "6 - - 1' - - 6 - 5 - - - - - - -",
+  "1' - - 7 - - 6 - 5 - - 3 - - . .",
+  "4 - - 2 - - 4 - 6 - - 4 - - . .",
+  "6 - - 5 - - 4 - 3 - - 2 - - . .",
   "5 - - 3 - - 5 - 1' - - 3' - - . .",
-  "3' - - 1' - - 7 - 6 - - 5 - - . .",
-  "6 - - 5 - - 6 - 1' - - 3' - - . .",
-  "2' - - - - - 1' - 7 - - 2' - - - -",
+  "3' - - 2' - - 1' - 2' - - 3' - - . .",
+  "2' - - 1' - - 7 - 6 - - 5 - - . .",
+  "1' - - - - - - - - - - - - - - -",
 ];
 /** What the crowd sings when it is only just waking up: the bar's first note held, then the one on beat three. */
 const CROWD_LIGHT: Bars = [
   "5 - - - 1' - - -",
-  "7 - - - 2' - - -",
-  "3' - - - 7 - - -",
-  '6 - - - 5 - - -',
+  "1' - - - 5 - - -",
+  "4 - - - 6 - - -",
+  "6 - - - 2 - - -",
   "5 - - - 3' - - -",
-  "3' - - - 6 - - -",
-  "6 - - - 3' - - -",
-  "2' - - - 2' - - -",
+  "3' - - - 1' - - -",
+  "2' - - - 5 - - -",
+  "1' - - - - - - -",
 ];
 /** The second crowd waits out the first half, then sings the theme a third above on the downbeats. */
 const CROWD_ABOVE: Bars = [
-  '.',
-  '.',
-  '.',
-  '.',
-  "7 - - 5 - - 7 - 3' - - 3' - - . .",
-  "5' - - 3' - - 2' - 1' - - 7 - - . .",
-  "1' - - 7 - - 1' - 3' - - 5' - - . .",
-  "4' - - - - - 3' - 2' - - 4' - - - -",
+  ".",
+  ".",
+  ".",
+  ".",
+  "7 - - 5 - - 7 - 3' - - 5' - - . .",
+  "5' - - 4' - - 3' - 4' - - 5' - - . .",
+  "4' - - 3' - - 2' - 1' - - 7 - - . .",
+  "3' - - - - - - - - - - - - - - -",
 ];
 /** The whistle doubles the crowd's tune an octave above, every bar, so the tune is always there. */
 const APITO: Bars = CROWD_TUNE;
@@ -72,14 +72,14 @@ const APITO: Bars = CROWD_TUNE;
 const PICCOLO: Bars = ['.', '.', '.', '.', ...CROWD_TUNE.slice(4)];
 /** The brass answer the crowd in the gaps: a chord stab on the last beat of the first three bars of each half. */
 const STABS: Bars = [
-  '. . . . . . . . . . . . . . a!+b!+c! .',
-  '. . . . . . . . . . . . . . a!+b!+c! .',
-  '. . . . . . . . . . . . . . a!+b!+c! .',
-  '. . . . . . . . . . . . a!+b!+c! . . .',
-  '. . . . . . . . . . . . . . a!+b!+c! .',
-  '. . . . . . . . . . . . . . a!+b!+c! .',
-  '. . . . . . . . . . . . . . a!+b!+c! .',
-  '. . . . . . . . . . . . a!+b!+c! - - -',
+  ". . . . . . . . . . . . . . a!+b!+c! .",
+  ". . . . . . . . . . . . . . a!+b!+c! .",
+  ". . . . . . . . . . . . . . a!+b!+c! .",
+  ". . . . . . . . . . . . . . a!+b!+c! .",
+  ". . . . . . . . . . . . . . a!+b!+c! .",
+  ". . . . . . . . . . . . . . a!+b!+c! .",
+  ". . . . . . . . . . . . . . a!+b!+c! .",
+  ". . . . . . . . . . . . a!+b!+c! - - -",
 ];
 
 /** The caixa: running sixteenths, accents falling off the beat. */
@@ -94,13 +94,13 @@ const VIOLAO_TURN = 'z . . . . . . . a+b+c . . . . . a+b+c .';
 const CAVACO = '. . a+c . . . a+c . . . a+c . . . a+c .';
 /** The cuica's squeak: a rising slide on the last beat of every second bar. */
 const CUICA: Bars = [
-  '.',
-  '. . . . . . . . . . . . 3 4 5 6',
-  '.',
-  ". . . . . . . . . . . . 5 6 7 1'",
-  '.',
-  '. . . . . . . . . . . . 3 4 5 6',
-  '.',
+  ".",
+  ".",
+  ".",
+  ".",
+  ".",
+  ".",
+  ".",
   ". . . . . . . . . . . . 5 6 7 1'",
 ];
 
@@ -183,7 +183,7 @@ export const STADIUM_SCORE: Score = {
       icon: 'theremin',
       light: ['.'],
     }),
-    held('crowd2', 'The Terraces', 'syn_vox_ooh', 60, 0.5, CROWD_ABOVE, {
+    held('crowd2', 'The Terraces', 'syn_vox_ooh', 57, 0.5, CROWD_ABOVE, {
       icon: 'robot_singer',
       light: [
         '.',
