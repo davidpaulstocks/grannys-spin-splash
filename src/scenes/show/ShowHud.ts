@@ -199,7 +199,7 @@ export class ShowHud {
     };
   }
 
-  /** The bar slides from `from` to `to` (shares) over `ms`, ignoring the clock while it does; `hold` keeps it at `to` until `release`. */
+  /** The bar slides from `from` to `to` (shares) over `ms`, ignoring the clock while it does; `hold` keeps it at `to` for good (the show is won), else it goes back to showing the clock. */
   slideTo(from: number, to: number, ms: number, hold: boolean): void {
     this._scene.tweens.killTweensOf(this._slide);
     this._slide.v = from;
@@ -216,13 +216,7 @@ export class ShowHud {
     });
   }
 
-  /** The bar goes back to showing the clock. */
-  release(): void {
-    this._scene.tweens.killTweensOf(this._slide);
-    this._held = null;
-  }
-
-  /** A splash of drops from the bar's full end, as the water comes back. */
+  /** A splash of drops from the bar's full end, as an Encore's water pours in. */
   splash(): void {
     const from = this.waterPoint(1);
     this._drops.forEach((drop, i) => {

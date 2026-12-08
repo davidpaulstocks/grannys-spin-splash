@@ -21,7 +21,7 @@ import {
 import { meanCharge, stepProgress } from './showRules';
 import { isPlaying, type ShowState } from './showState';
 
-/** The phase's work: pays the band, lets the act's progress rise or fall and runs the act clock. */
+/** The phase's work: pays the band, lets the act's progress rise or fall and runs the show clock. */
 export function runShow(
   kit: ShowKit,
   state: ShowState,
@@ -45,7 +45,7 @@ export function runShow(
   );
   kit.hud.setProgress(state.progress);
   if (state.progress >= 1) flow.actFull();
-  // The act clock runs only while the act is being played, and only where there is one. It is the
+  // The show clock runs only while an act is being played, and only where there is one. It is the
   // water bar: it drains steadily, never rises, and the show ends if it reaches empty first.
   if (state.phase !== 'play' || !Number.isFinite(state.timeLeftMs)) return;
   state.timeLeftMs = stepClock(state.timeLeftMs, delta, state.floorMs);
@@ -99,7 +99,7 @@ export function runExtras(kit: ShowKit, state: ShowState, time: number, delta: n
   kit.visitors.update(time, delta, visiting && !kit.drylings.out);
 }
 
-/** The HUD for this frame: the water bar at the act clock's share (orange and pulsing in its last seconds or waiting at the floor) and the coin bank. */
+/** The HUD for this frame: the water bar at the show clock's share (orange and pulsing in its last seconds or waiting at the floor) and the coin bank. */
 export function feedHud(kit: ShowKit, state: ShowState, time: number): void {
   const acting = state.phase === 'play' && state.started;
   kit.hud.update(

@@ -1,41 +1,49 @@
 /**
- * The act clock (pure, so it is unit-tested): each act has a time limit, and the water bar along the
- * bottom is that clock: full as the act begins, draining steadily to empty at the limit. Win the act in time and each whole second left pays coins; run
- * out and the show ends the way a dry-out does. A player's first show and a player who keeps
- * failing get longer limits; the Grand Finale, a celebration, has no clock at all.
+ * The show clock (pure, so it is unit-tested): one clock for the whole show, and the water bar along
+ * the bottom is that clock: full at GO, draining steadily and never rising (bar one Encore) through
+ * all three acts, and it holds still between acts. Win the third star with water left and each whole
+ * second left pays coins as the water pours out; run out first and the show ends the way a dry-out
+ * does. A player's first show and a player who keeps failing get longer clocks; the Grand Finale, a
+ * celebration, has no clock at all.
  */
 
-import { ACT_COUNT, floorFor } from './showRules';
+import { floorFor } from './showRules';
 
 /**
- * The limit of each act, seconds, before any easing. A player driven with the debug hooks, keeping
- * two thirds of the band at full speed, takes 20.7 / 14-18 / 22-36 s on the Garden, the Pirate Ship
- * and the Space Station (CLAUDE.md, 2026-12-08). That player is idealised: Poki's real newcomers
- * earned a fifth to a half of what the balance bot's child did, and a weaker driven player timed
- * out the Ship's second act at 55 s. So the limits are about two and a half times the driven times,
- * to be retuned from recordings.
+ * The show's time, seconds, at the plain pace of the star's fill (a place whose `fill` is 1). It is
+ * divided by the square root of the place's fill (`journeyRamp`): the early places fill fast and get
+ * a shorter clock, the last place fills slowly and gets a longer one. A driven player wins all
+ * three acts in about 45 s; real newcomers are far slower, so this is generous, to be retuned from
+ * recordings.
  */
-export const ACT_TIME_S: readonly number[] = [50, 55, 80];
-/** In a player's first-ever show the limits are this many times as long. */
+export const SHOW_TIME_S = 110;
+/** A show's time is rounded to the nearest multiple of this many seconds. */
+const SHOW_TIME_ROUND_S = 5;
+/** In a player's first-ever show the clock is this many times as long. */
 export const FIRST_SHOW_TIME_SCALE = 1.5;
-/** After two dry-outs or time-outs running in a place (the eased drain) the limits are this many times as long. */
+/** After two dry-outs or time-outs running in a place (the eased drain) the clock is this many times as long. */
 export const EASED_TIME_SCALE = 1.25;
-/** An Encore after the clock ran out gives the act at least this many seconds. */
+/** An Encore after the clock ran out gives the show at least this many seconds. */
 export const ENCORE_TIME_S = 20;
-/** Each whole second left on a won act pays this many pay ticks of the act's full band at full speed and the blaster's boost (not the groove: a journey of x5 grooves would pass the bank's cap). */
+/** Each whole second left when the show is won pays this many pay ticks of the last act's full band at full speed and the blaster's boost (not the groove: a journey of x5 grooves would pass the bank's cap). */
 export const TIME_BONUS_TICKS_PER_S = 0.6;
-/** The last seconds: the dial turns Heat Orange, pulses once a second and ticks. */
-export const URGENT_SECONDS = 5;
-/** How much longer the limits are: the first show's, else the eased drain's, else 1. */
+/** The last seconds: the bar turns Heat Orange, pulses once a second and ticks. */
+export const URGENT_SECONDS = 10;
+/** How much longer the clock is: the first show's, else the eased drain's, else 1. */
 export function timeScaleFor(firstShow: boolean, eased: boolean): number {
   if (firstShow) return FIRST_SHOW_TIME_SCALE;
   return eased ? EASED_TIME_SCALE : 1;
 }
 
-/** The limit of act `act` (0-based) in milliseconds at `scale`. */
-export function actLimitMs(act: number, scale: number): number {
-  const at = Math.min(ACT_COUNT - 1, Math.max(0, Math.floor(act)));
-  return Math.round((ACT_TIME_S[at] ?? ACT_TIME_S[ACT_COUNT - 1] ?? 0) * scale * 1000);
+/** The plain time of a show in seconds for a place whose star fills `fill` times the plain rate, to the nearest 5 s. */
+export function showSeconds(fill: number): number {
+  const rate = Number.isFinite(fill) && fill > 0 ? fill : 1;
+  return Math.round(SHOW_TIME_S / Math.sqrt(rate) / SHOW_TIME_ROUND_S) * SHOW_TIME_ROUND_S;
+}
+
+/** The show's whole clock in milliseconds: its plain time at `scale` (the first-show and eased scales). */
+export function showLimitMs(fill: number, scale: number): number {
+  return Math.round(showSeconds(fill) * scale * 1000);
 }
 
 /** The whole seconds the dial shows for `leftMs` (rounded up, so it reads 1 until the very end, then 0). */
@@ -48,7 +56,7 @@ export function isUrgent(leftMs: number): boolean {
   return leftMs > 0 && secondsShown(leftMs) <= URGENT_SECONDS;
 }
 
-/** The time the clock stops at and waits: the first show's floor share of the limit in acts 1 and 2, else 0. */
+/** The time the clock stops at and waits: the first show's floor share of the whole show's time in acts 1 and 2, else 0. */
 export function clockFloorMs(firstShow: boolean, act: number, limitMs: number): number {
   return Math.round(floorFor(firstShow, act) * limitMs);
 }
@@ -79,7 +87,7 @@ export function timedOut(leftMs: number): boolean {
   return leftMs <= 0;
 }
 
-/** The coins a won act pays for the whole seconds left: `count` musicians' full pay, times the blaster's boost. */
+/** The coins a won show pays for the whole seconds left: `count` musicians' full pay, times the blaster's boost. */
 export function timeBonus(
   leftMs: number,
   count: number,

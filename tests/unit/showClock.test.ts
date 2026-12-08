@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
+import { MAP_PLACES } from '../../src/entities/world/mapPlaces.data';
+import { rampFor } from '../../src/scenes/show/journeyRamp';
 import {
-  ACT_TIME_S,
+  SHOW_TIME_S,
+  showSeconds,
+  showLimitMs,
+  URGENT_SECONDS,
   TIME_BONUS_TICKS_PER_S,
   EASED_TIME_SCALE,
   ENCORE_TIME_S,
   FIRST_SHOW_TIME_SCALE,
-  actLimitMs,
   encoreTimeMs,
   isUrgent,
   clockFloorMs,
@@ -20,11 +24,18 @@ import {
   timedOut,
 } from '../../src/scenes/show/showClock';
 
-describe('the act clock limits', () => {
-  it('gives each act its own limit, at least 30 seconds', () => {
-    for (const s of ACT_TIME_S) expect(s).toBeGreaterThanOrEqual(30);
-    expect(actLimitMs(0, 1)).toBe(ACT_TIME_S[0] * 1000);
-    expect(actLimitMs(2, 1)).toBe(ACT_TIME_S[2] * 1000);
+describe('the show clock limit', () => {
+  it('is 110 s at the plain pace, shorter where the star fills fast and longer where it fills slowly', () => {
+    expect(showSeconds(1)).toBe(SHOW_TIME_S);
+    expect(showSeconds(rampFor(MAP_PLACES[0]?.id ?? '').fill)).toBe(85);
+    expect(showSeconds(rampFor(MAP_PLACES[3]?.id ?? '').fill)).toBe(105);
+    expect(showSeconds(rampFor(MAP_PLACES[MAP_PLACES.length - 1]?.id ?? '').fill)).toBe(135);
+  });
+
+  it('is rounded to the nearest 5 seconds and falls back to plain for a bad fill', () => {
+    for (const place of MAP_PLACES) expect(showSeconds(rampFor(place.id).fill) % 5).toBe(0);
+    expect(showSeconds(0)).toBe(SHOW_TIME_S);
+    expect(showSeconds(Number.NaN)).toBe(SHOW_TIME_S);
   });
 
   it('is longer in a first show and after drying out twice, and the first show wins', () => {
@@ -32,13 +43,12 @@ describe('the act clock limits', () => {
     expect(timeScaleFor(true, false)).toBe(FIRST_SHOW_TIME_SCALE);
     expect(timeScaleFor(false, true)).toBe(EASED_TIME_SCALE);
     expect(timeScaleFor(true, true)).toBe(FIRST_SHOW_TIME_SCALE);
-    expect(actLimitMs(0, FIRST_SHOW_TIME_SCALE)).toBe((ACT_TIME_S[0] ?? 0) * 1.5 * 1000);
-    expect(actLimitMs(1, EASED_TIME_SCALE)).toBe(Math.round((ACT_TIME_S[1] ?? 0) * 1.25 * 1000));
+    expect(showLimitMs(1.7, FIRST_SHOW_TIME_SCALE)).toBe(85 * 1.5 * 1000);
+    expect(showLimitMs(1.7, EASED_TIME_SCALE)).toBe(Math.round(85 * 1.25 * 1000));
   });
 
-  it('clamps an act outside the three', () => {
-    expect(actLimitMs(9, 1)).toBe(actLimitMs(2, 1));
-    expect(actLimitMs(-1, 1)).toBe(actLimitMs(0, 1));
+  it('gives the last ten seconds as urgent', () => {
+    expect(URGENT_SECONDS).toBe(10);
   });
 });
 
@@ -50,9 +60,9 @@ describe('the dial', () => {
     expect(secondsShown(0)).toBe(0);
   });
 
-  it('turns urgent in the last 5 seconds only', () => {
-    expect(isUrgent(5000)).toBe(true);
-    expect(isUrgent(5001)).toBe(false);
+  it('turns urgent in the last 10 seconds only', () => {
+    expect(isUrgent(10000)).toBe(true);
+    expect(isUrgent(10001)).toBe(false);
     expect(isUrgent(0)).toBe(false);
   });
 
@@ -62,12 +72,12 @@ describe('the dial', () => {
     expect(waterShare(Infinity, Infinity)).toBe(1);
   });
 
-  it('pulses once a second in the last five, from the start of each second', () => {
-    expect(urgencyPhase(6000)).toBe(-1);
-    expect(urgencyPhase(5000)).toBeCloseTo(0);
-    expect(urgencyPhase(4500)).toBeCloseTo(0.5);
-    expect(urgencyPhase(4001)).toBeCloseTo(0.999, 2);
-    expect(urgencyPhase(3999)).toBeCloseTo(0.001, 2);
+  it('pulses once a second in the last ten, from the start of each second', () => {
+    expect(urgencyPhase(11000)).toBe(-1);
+    expect(urgencyPhase(10000)).toBeCloseTo(0);
+    expect(urgencyPhase(9500)).toBeCloseTo(0.5);
+    expect(urgencyPhase(9001)).toBeCloseTo(0.999, 2);
+    expect(urgencyPhase(8999)).toBeCloseTo(0.001, 2);
     expect(urgencyPhase(0)).toBe(-1);
   });
 });
@@ -82,7 +92,7 @@ describe('the clock running', () => {
   });
 
   it("waits at the first show's floor in acts 1 and 2 instead of running out", () => {
-    const limit = actLimitMs(0, FIRST_SHOW_TIME_SCALE);
+    const limit = showLimitMs(1.7, FIRST_SHOW_TIME_SCALE);
     const floor = clockFloorMs(true, 0, limit);
     expect(floor).toBe(Math.round(0.15 * limit));
     expect(clockFloorMs(true, 2, limit)).toBe(0);

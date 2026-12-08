@@ -45,8 +45,7 @@ import {
   withFullBandBonus,
 } from './showRules';
 import { stopPlay, type ShowState } from './showState';
-import { actLimitMs, clockFloorMs } from './showClock';
-import { pourWater, quietShowWater } from './showWater';
+import { pourWater, quietShowWater, setActFloor, startShowClock } from './showWater';
 
 /** How long the band winds down after the place dries out, ms, and how fast each instrument slows, speed per second. */
 const DRIED_BEAT_MS = 1800;
@@ -101,14 +100,9 @@ export class ShowFlow {
     actStarted(this._d.world.id, this._d.state.act + 1);
   }
 
-  /** The act clock (the water bar) starts for the act being played: the bar is full, its limit running (none in the Grand Finale). */
+  /** The show clock (the water bar) is set for the whole show (see `startShowClock`). */
   startClock(): void {
-    const { state } = this._d;
-    if (state.celebration) return;
-    state.limitMs = actLimitMs(state.act, state.timeScale);
-    state.timeLeftMs = state.limitMs;
-    state.floorMs = clockFloorMs(state.firstShow, state.act, state.limitMs);
-    state.lastSecond = -1;
+    startShowClock(this._d.state, this._d.world.id);
   }
 
   /** The act's progress has reached 1: the act is done. */
@@ -132,8 +126,8 @@ export class ShowFlow {
     kit.bloom?.wave(scene.time.now);
     audioOrchestra.accent('powerup');
     kit.pay.payBurst(band, actBonus(band.length, FULL_PAY, kit.pay.groove.level, gun.coinBoost));
-    // The water left in the bar pours out as coins and the bar refills for the next act.
-    pourWater(scene, kit, state, band, gun, FULL_PAY, outcome.finale);
+    // The water left in the bar pours out as coins once, when the show is won; between acts it holds still.
+    if (outcome.finale) pourWater(kit, state, band, gun, FULL_PAY);
     kit.hud.setAct(outcome.nextActIndex ?? state.act, state.actsDone);
     if (outcome.finale) {
       state.phase = 'frenzy';
@@ -158,9 +152,8 @@ export class ShowFlow {
     kit.meter.reset();
     state.actMs = 0;
     kit.pay.graceFrom(scene.time.now);
-    this.startClock();
+    setActFloor(state);
     this.beginAct();
-    kit.hud.release();
     state.phase = 'play';
   }
 
