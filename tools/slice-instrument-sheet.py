@@ -4,6 +4,7 @@
 Usage:  npm run instruments           (reads _art_inbox/instruments/<sheet name>.png, .jpg, .jpeg or .webp)
         npm run visitors              (the same for the visitors: --set visitors)
         npm run guns                  (the same for the guns: --set guns)
+        npm run bandleaders           (the bandleaders, Dry-lings and map objects: --set bandleaders; ids carry their folder)
         npm run guns -- --only <sheet>  (any set: cut just that sheet, e.g. one that has just arrived)
 
 --set instruments (the default) cuts the instrument sheets named in tools/instrument-sheets.json
@@ -76,6 +77,13 @@ SETS = {
         "ready_list": "GUN_ART_READY in src/entities/gun/gun.data.ts",
         "wide": True,
     },
+    "bandleaders": {
+        "sheets_json": os.path.join(ROOT, "tools", "bandleader-sheets.json"),
+        "inbox": os.path.join(ROOT, "_art_inbox", "bandleaders"),
+        "out": os.path.join(ROOT, "public", "sprites"),
+        "ready_list": "src/entities/bandleader/bandleader.data.ts",
+        "tight": True,
+    },
 }
 
 CELLS_PER_SHEET = 6
@@ -97,6 +105,7 @@ CHECKER_DARK_BELOW = 75  # darker than every light grey square, so it can be out
 CHECKER_WHITE_FROM = 200  # lighter than every chequerboard square, so it is a highlight on the gun
 WHITE_TOLERANCE = 20  # a pixel is background-white if every channel >= 255 - this
 OUTPUT_SIZE = 256
+TIGHT_LONG_SIDE = 360  # --set bandleaders: each picture is cropped tight and scaled so its longer side is this (not squared)
 CROP_MARGIN = 0.04
 GROUP_SCALE = 8  # blobs are found at 1/8 size...
 GROUP_DILATE = 7  # ...after growing by this many low-res px, so a bow joins its violin
@@ -290,7 +299,7 @@ def punch_holes(canvas, seeds, factor=1):
     return canvas
 
 
-def slice_sheet(path, icons, out_dir, wide=False, flip=(), nozzles=None, hero=False, hero_only=False, holes=None, dilate=None):
+def slice_sheet(path, icons, out_dir, wide=False, flip=(), nozzles=None, hero=False, hero_only=False, holes=None, dilate=None, tight=False):
     """Cuts one sheet into its icons. Returns the ids written.
 
     hero: write <id>/hero.webp (full-resolution sheet, HERO_CANVAS) instead of the small picture.
@@ -382,6 +391,15 @@ def slice_sheet(path, icons, out_dir, wide=False, flip=(), nozzles=None, hero=Fa
                 f.write("\n")
             written.append(icon)
             continue
+        if tight:  # an id may carry a folder ("bandleaders/garden"), relative to --out
+            scale = TIGHT_LONG_SIDE / max(tile.size)
+            tile = tile.resize((max(1, round(tile.width * scale)), max(1, round(tile.height * scale))), Image.LANCZOS)
+            tile = punch_holes(tile, (holes or {}).get(icon))
+            target = os.path.join(out_dir, f"{icon}.png")
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            tile.save(target)
+            written.append(icon)
+            continue
         side = max(tile.size)
         square = Image.new("RGBA", (side, side), (0, 0, 0, 0))
         square.paste(tile, ((side - tile.width) // 2, (side - tile.height) // 2))
@@ -433,7 +451,7 @@ def main():
         wide = chosen.get("wide", False)
         written = []
         if not hero_only_entry and not args.hero_only:
-            written = slice_sheet(path, icons, args.out, wide, flip, nozzles, holes=holes, dilate=dilate)
+            written = slice_sheet(path, icons, args.out, wide, flip, nozzles, holes=holes, dilate=dilate, tight=chosen.get("tight", False))
             print("  wrote " + ", ".join(written))
         if wide:
             heroes = slice_sheet(path, icons, args.out, wide, flip, nozzles, hero=True, hero_only=hero_only_entry, holes=holes, dilate=dilate)
@@ -447,6 +465,9 @@ def main():
         print("optimising ...")
         subprocess.run(["bash", "tools/sprite-optimise.sh"], cwd=ROOT, check=True)
 
+    if chosen.get("tight"):
+        print("\nPictures written this run (see " + chosen["ready_list"] + "): " + ", ".join(done))
+        return
     if chosen.get("wide"):
         ready = sorted(
             d for d in os.listdir(args.out)

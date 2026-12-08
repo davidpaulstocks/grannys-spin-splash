@@ -143,10 +143,19 @@ with open(os.path.join("tools", "initial-art.json")) as f:  # the script runs fr
     initial_art = json.load(f)
 
 
+MAP_OBJECTS = {"chest_closed.webp", "chest_open.webp", "watering_can.webp", "map_coin.webp", "map_star.webp", "signpost.webp"}
+
+
 def later_world_art(folder, name):
     part = os.path.basename(folder)
     # The painted world map (tall and wide slices) is fetched when the map screen first opens.
     if part == "map":
+        return True
+    # The bandleaders, the Dry-lings and the six map objects (tools/bandleader-sheets.json) are
+    # fetched by the screens that use them, never at start-up.
+    if part in ("bandleaders", "drylings"):
+        return True
+    if part == "ui" and name in MAP_OBJECTS:
         return True
     if part == "worlds" and name.endswith("_bg.webp"):
         return name[: -len("_bg.webp")] != initial_art["world"]

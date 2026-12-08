@@ -61,6 +61,16 @@ export const SPRITE_KEYS = {
   mapSlice: (wide: boolean, index: number): string => `map_${wide ? 'wide' : 'tall'}_${index}`,
   mapSlicePath: (wide: boolean, index: number): string =>
     `sprites/map/${wide ? 'mapwide' : 'map'}_${index}.webp`,
+
+  /** public/sprites/bandleaders/<world id>.webp: the cartoon animal who leads a world's band (entities/bandleader). Fetched on demand. */
+  bandleader: (worldId: string): string => `bandleader_${worldId}`,
+  bandleaderPath: (worldId: string): string => `sprites/bandleaders/${worldId}.webp`,
+  /** public/sprites/drylings/<id>.webp: the five Dry-lings. Fetched on demand. */
+  dryling: (id: string): string => `dryling_${id}`,
+  drylingPath: (id: string): string => `sprites/drylings/${id}.webp`,
+  /** public/sprites/ui/<id>.webp: the six map objects (chests, watering can, map coin and star, signpost). Fetched on demand. */
+  mapObject: (id: string): string => `map_object_${id}`,
+  mapObjectPath: (id: string): string => `sprites/ui/${id}.webp`,
 } as const;
 
 export const AUDIO_KEYS = {} as const;
