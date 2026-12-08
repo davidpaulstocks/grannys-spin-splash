@@ -19,6 +19,7 @@ import type { GrannyPose } from '../entities/granny/granny.types';
 import { INSTRUMENT_ART_READY } from '../entities/spinner/instrumentArt.data';
 import { queueVisitorArt } from '../entities/visitor/visitorArtLoader';
 import { queueGunArt, startupGunIds } from '../entities/gun/gunArtLoader';
+import { FINALE_BACKDROP_ID, FINALE_ID } from '../entities/world/finale.data';
 import { DEFAULT_WORLD_ID, WORLD_DEFS } from '../entities/world/world.data';
 import { preloadWorldBackground, preloadWorldThumb } from '../entities/world/worldBackgrounds';
 import * as poki from '../poki';
@@ -51,11 +52,13 @@ export function reviewLink(search: string): { worldId: string; gig: number } | n
 
 /**
  * A show link: `?show=garden` opens that place's Show (docs/DRY_SPELL_PLAN.md) directly, open or
- * not. A test link like the ones above, to be removed with them; it combines with `?guns=all` and
- * `?unlock=all`.
+ * not (`?show=finale` opens the Grand Finale). A test link like the ones above, to be removed with them;
+ * it combines with `?guns=all` and `?unlock=all`.
  */
 export function showLink(search: string): { worldId: string } | null {
-  const venue = WORLD_DEFS.find((w) => w.id === new URLSearchParams(search).get('show'));
+  const id = new URLSearchParams(search).get('show');
+  if (id === FINALE_ID) return { worldId: FINALE_ID };
+  const venue = WORLD_DEFS.find((w) => w.id === id);
   return venue ? { worldId: venue.id } : null;
 }
 
@@ -71,9 +74,10 @@ export function listenLink(search: string): boolean {
 /** The world whose art is loaded at start-up: the one a test link names, else the one the player was last in. */
 function firstWorldId(): string {
   const search = pageSearch();
-  return (
-    showLink(search)?.worldId ?? reviewLink(search)?.worldId ?? saveManager.load().selectedWorldId
-  );
+  const linked = showLink(search)?.worldId;
+  // The Grand Finale is not a world: it plays in front of the Garden's painting.
+  if (linked === FINALE_ID) return FINALE_BACKDROP_ID;
+  return linked ?? reviewLink(search)?.worldId ?? saveManager.load().selectedWorldId;
 }
 
 export class BootScene extends Phaser.Scene {

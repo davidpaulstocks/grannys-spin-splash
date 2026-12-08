@@ -49,7 +49,7 @@ import { ShowVisitors } from './ShowVisitors';
 import { isRestored, restoredCount } from '../../systems/Journey';
 import { saveManager } from '../../systems/SaveManager';
 import { showLayout } from './showLayout';
-import { FINALE_FRENZY_MS } from './showRules';
+import { CELEBRATION_FRENZY_MS, FINALE_FRENZY_MS } from './showRules';
 import { ShowPay } from './ShowPay';
 import { ShowWall } from './ShowWall';
 
@@ -69,6 +69,8 @@ export interface ShowKitConfig {
   readonly act: () => number;
   /** A player's first show: only treats visit. */
   readonly firstShow: boolean;
+  /** The Grand Finale: Splash Frenzy lasts longer. */
+  readonly celebration?: boolean;
   /** Raises the wetness (a PERFECT nudges it up). */
   readonly nudgeWetness: (amount: number) => void;
 }
@@ -135,14 +137,16 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     frenzyActive: () => frenzy.active,
     coinPoint: () => showLayout().coinPoint,
   });
-  // The finale's Splash Frenzy is eight seconds, not the gig's five.
+  // The finale's Splash Frenzy is eight seconds (twelve in the Grand Finale), not the gig's five.
   const frenzy = new FrenzyController(
     scene,
     () => wall.spinners,
     () => pay.jackpotStarted(),
     () => ({
       ...talents,
-      frenzyLength: talents.frenzyLength * (FINALE_FRENZY_MS / FRENZY_DURATION_MS),
+      frenzyLength:
+        talents.frenzyLength *
+        ((c.celebration ? CELEBRATION_FRENZY_MS : FINALE_FRENZY_MS) / FRENZY_DURATION_MS),
     }),
   );
   const visitors = new ShowVisitors({

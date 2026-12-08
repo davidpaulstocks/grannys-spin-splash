@@ -25,7 +25,6 @@ import { DEFAULT_GUN_ID, GUN_DEFS } from '../entities/gun/gun.data';
 import type { GunDef } from '../entities/gun/gun.types';
 import { gunAtLevel, gunLevelIn } from '../entities/gun/gunLevels';
 import { SpinnerState } from '../entities/spinner/spinner.types';
-import { WORLD_DEFS } from '../entities/world/world.data';
 import type { WorldDef } from '../entities/world/world.types';
 import { drawWorldBackground, preloadWorldBackground } from '../entities/world/worldBackgrounds';
 import { showStarted } from '../systems/funnel';
@@ -35,14 +34,16 @@ import type { MapSceneData, ShowSceneData } from '../types/sceneData';
 import { CountIn } from './game/CountIn';
 import { LEVEL_UP_ACCENT } from './game/levelUpAccent';
 import { bindPauseHandlers } from './game/pauseHandlers';
-import { queueShowPictures } from './show/showPictures';
+import { FinaleStage } from './show/FinaleStage';
+import { queueFinalePictures, queueShowPictures } from './show/showPictures';
+import { FINALE_BACKDROP_ID, isFinale, showWorldFor } from '../entities/world/finale.data';
 import { buildShowKit, type ShowKit } from './show/showKit';
 import { showMemory } from './show/showMemory';
 import { actSizes, drainScaleFor, fullBand, WETNESS_MAX } from './show/showRules';
-import { SWEEP_GAIN_BASE } from './show/gestures';
 import { feedOrchestra } from './show/showAudio';
 import { runExtras, runShow } from './show/showFrame';
 import { showDebugState } from './show/showDebugState';
+import { makeShowDebugHooks, type ShowDebugHooks } from './show/showDebugHooks';
 import { ShowFlow } from './show/ShowFlow';
 import {
   isPlaying,
@@ -63,6 +64,9 @@ export class ShowScene extends Phaser.Scene {
   private _talents: GrannyTalents = NO_TALENTS;
   private _gun!: GunDef;
   private _playerClicked = false;
+  /** The Grand Finale: all the bandleaders on one stage. */
+  private _finale = false;
+  private _stage: FinaleStage | null = null;
   private _kit!: ShowKit;
   private _flow!: ShowFlow;
   private _countIn!: CountIn;
@@ -76,7 +80,8 @@ export class ShowScene extends Phaser.Scene {
   /** Resolves the place, Granny and blaster. */
   init(data: Partial<ShowSceneData>): void {
     this._playerClicked = data.playerClicked === true;
-    this._world = WORLD_DEFS.find((w) => w.id === data.worldId) ?? WORLD_DEFS[0] ?? this._world;
+    this._finale = isFinale(data.worldId);
+    this._world = showWorldFor(data.worldId);
     this._grannyId = data.grannyId ?? DEFAULT_GRANNY_ID;
     this._talents = talentsFor(this._grannyId);
     const save = saveManager.load();
@@ -88,16 +93,21 @@ export class ShowScene extends Phaser.Scene {
   /** The blaster's picture and the place's painting (the dry layer is made from it) must be in before create(). */
   preload(): void {
     queueGunArt(this, [this._gun.id]);
-    queueShowPictures(this, this._world.id, isRestored(saveManager.load(), this._world.id));
-    preloadWorldBackground(this, this._world.id);
+    if (this._finale) queueFinalePictures(this);
+    else {
+      queueShowPictures(this, this._world.id, isRestored(saveManager.load(), this._world.id));
+    }
+    preloadWorldBackground(this, this._finale ? FINALE_BACKDROP_ID : this._world.id);
   }
 
   create(): void {
     const state = newShowState();
-    state.firstShow = isFirstShowEver(saveManager.load());
+    state.firstShow = !this._finale && isFirstShowEver(saveManager.load());
+    state.celebration = this._finale;
     this._state = state;
     const sizes = actSizes(fullBand(this._world));
-    drawWorldBackground(this, this._world.id);
+    drawWorldBackground(this, this._finale ? FINALE_BACKDROP_ID : this._world.id);
+    this._stage = this._finale ? new FinaleStage(this) : null;
     const kit = buildShowKit({
       scene: this,
       world: this._world,
@@ -109,6 +119,7 @@ export class ShowScene extends Phaser.Scene {
       onPause: () => this._pauseGame(),
       act: () => state.act,
       firstShow: state.firstShow,
+      celebration: this._finale,
       nudgeWetness: (n) => (state.wetness = Math.min(WETNESS_MAX, state.wetness + n)),
     });
     this._kit = kit;
@@ -251,6 +262,7 @@ export class ShowScene extends Phaser.Scene {
     this._kit.bloom?.destroy();
     this._kit.leader?.destroy();
     this._kit.drylings.destroy();
+    this._stage?.destroy();
     this._kit.rings.destroy();
     this._kit.tapHint.dismiss();
     this._kit.strikes.destroy();
@@ -264,35 +276,8 @@ export class ShowScene extends Phaser.Scene {
     return showDebugState(this._kit, this._state);
   }
 
-  /** Starts the show at once with no count-in: for the dev tools, like GameScene's. */
-  _onFirstInput(): void {
-    this._countIn.skipToGo();
-  }
-
-  /** Dev tools: a tap blast lands on musician `seat`, as a press on it would. */
-  _blast(seat: number): void {
-    const spinner = this._kit.wall.spinners[seat];
-    if (spinner) this._kit.tapBlast.landOn(spinner);
-  }
-
-  /** Dev tools: the aim crosses musician `seat`, as a sweep over it would (the base gain). */
-  _sweep(seat: number): void {
-    const spinner = this._kit.wall.spinners[seat];
-    if (spinner) this._kit.gestures.crossNow(spinner, SWEEP_GAIN_BASE);
-  }
-
-  /** Dev tools: a Dry-ling arrives at once. */
-  _summon(which: 'small' | 'boss'): void {
-    this._kit.drylings.summon(which);
-  }
-
-  /** Dev tools: the Dry-lings on stage are soaked away at once. */
-  _soak(): void {
-    this._kit.drylings.soak();
-  }
-
-  /** Dev tools: every musician on stage to full speed, as a player filling the band would. */
-  _fillBand(): void {
-    for (const spinner of this._kit.wall.spinners) spinner.maxOut();
+  /** Dev tools: start, blast, sweep, summon a Dry-ling, soak, fill (see show/showDebugHooks.ts). */
+  debugHooks(): ShowDebugHooks {
+    return makeShowDebugHooks(this._kit, () => this._countIn.skipToGo());
   }
 }

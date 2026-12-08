@@ -106,6 +106,7 @@ export class MapScene extends Phaser.Scene {
       onGranny: () => this._goTo('GranniesScene'),
       onBlaster: () => this._goTo('ShopScene'),
       onPlay: () => this._ctl.selected && this._ctl.play(this._ctl.selected),
+      onFinale: () => this._ctl.playFinale(),
     });
     this._ctl = new MapController({
       scene: this,
@@ -161,6 +162,8 @@ export class MapScene extends Phaser.Scene {
     });
     this._bounds = { left: view.left, right: view.right, top: view.top, bottom: layout.fade.y };
     ctl.showNext(advancing);
+    // Every place restored: the Grand Finale's button (with its fanfare the first time).
+    if (!advancing) ctl.showFinaleButton();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this._shutdown());
     if (advancing) ctl.advance();
   }

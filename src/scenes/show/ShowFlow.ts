@@ -23,6 +23,7 @@ import type { MapSceneData } from '../../types/sceneData';
 import { BigFinish } from '../game/BigFinish';
 import { stageFor } from '../game/BigMessageStage';
 import { chestPrize, grantChestPrize } from './chestRules';
+import { finaleEnd } from './FinaleEnd';
 import { showEndCard, type ShowEndCardHandle } from './ShowEndCard';
 import { encoreOffered, resumeFromEncore, watchEncoreVideo } from './ShowEncore';
 import type { ShowKit } from './showKit';
@@ -207,6 +208,7 @@ export class ShowFlow {
     const { scene, kit, state, world, gun } = this._d;
     if (state.phase === 'card') return;
     state.phase = 'card';
+    if (state.celebration) return this._celebrationEnd();
     const record = recordShow(
       saveManager.load(),
       world.id,
@@ -256,6 +258,15 @@ export class ShowFlow {
       },
       onHome: () => this._d.goTo(dry ? 'MapScene' : 'HomeScene'),
     });
+  }
+
+  /** The Grand Finale pays its coins and goes back to the map: no stars, no chest, no end card. */
+  private _celebrationEnd(): void {
+    const { scene, kit, state } = this._d;
+    const save = saveManager.load();
+    saveManager.save({ ...save, vault: save.vault + (kit.pay.coins - state.bankedCoins) });
+    state.bankedCoins = kit.pay.coins;
+    finaleEnd({ scene, coins: kit.pay.coins, onDone: () => this._d.goTo('MapScene') });
   }
 
   /** The Encore button: a video, and if one was shown the show goes on where it dried out. */

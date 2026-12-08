@@ -28,6 +28,8 @@ export interface ShowState {
   wetness: number;
   drainScale: number;
   firstShow: boolean;
+  /** The Grand Finale: a celebration that cannot dry out, with no visitors and no Dry-lings. */
+  celebration: boolean;
   /** The saved coins when the show began, and the number the bank shows (it never drops). */
   bank: number;
   shownCoins: number;
@@ -58,6 +60,7 @@ export function newShowState(): ShowState {
     wetness: WETNESS_START,
     drainScale: 1,
     firstShow: false,
+    celebration: false,
     bank: 0,
     shownCoins: 0,
     dryMs: 0,

@@ -88,4 +88,6 @@ export interface SpinnerDef {
    * see InstrumentMount.ts. Without the art the drawn badge is used instead.
    */
   readonly icon?: InstrumentIconId;
+  /** A texture key for the hub's picture when it is not an instrument (the Grand Finale's bandleaders). Wins over `icon`. */
+  readonly pictureKey?: string;
 }

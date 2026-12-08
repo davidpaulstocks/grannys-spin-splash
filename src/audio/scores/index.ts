@@ -11,6 +11,7 @@ import { CRICKET_SCORE } from './cricket';
 import { DESERT_SCORE } from './desert';
 import { DINO_SCORE } from './dino';
 import { DISCO_SCORE } from './disco';
+import { FINALE_SCORE } from './finale';
 import { FUNFAIR_SCORE } from './funfair';
 import { GARDEN_SCORE } from './garden';
 import { HAUNTED_SCORE } from './haunted';
@@ -56,7 +57,13 @@ export const SCORES: readonly Score[] = [
   MOUNTAINS_SCORE,
 ];
 
-const BY_ID: ReadonlyMap<string, Score> = new Map(SCORES.map((score) => [score.id, score]));
+/** The Grand Finale's score is not any place's: it is kept out of `SCORES` (which is one per world) and joins it here. */
+export { FINALE_SCORE };
+
+/** Every score there is: one per world and the Grand Finale's. */
+export const ALL_SCORES: readonly Score[] = [...SCORES, FINALE_SCORE];
+
+const BY_ID: ReadonlyMap<string, Score> = new Map(ALL_SCORES.map((score) => [score.id, score]));
 
 export function resolveScore(worldId: string): Score {
   return BY_ID.get(worldId) ?? GARDEN_SCORE;

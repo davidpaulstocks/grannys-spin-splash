@@ -23,6 +23,7 @@ import { textStyle } from '../../utils/typography';
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { WORLD_DEFS } from '../../entities/world/world.data';
 import { ensurePlateTexture, ensureStarsTexture, PLATE_KEY } from './placeArt';
+import { FinaleButton } from './FinaleButton';
 import { MapBandCounter } from './MapBandCounter';
 import { PLATE_HEIGHT_PAD, RESTORED_PILL_WIDTH, type MapLayout } from './mapLayout';
 import { FADE_KEY } from './placeArtGradients';
@@ -51,12 +52,15 @@ export interface MapHudConfig {
   readonly onGranny: () => void;
   readonly onBlaster: () => void;
   readonly onPlay: () => void;
+  /** The Grand Finale's button was pressed. */
+  readonly onFinale: () => void;
 }
 
 export class MapHud {
   private readonly _restored: StatPill;
   private readonly _coins: StatPill;
   private readonly _bandCounter: MapBandCounter;
+  private readonly _finale: FinaleButton;
   private readonly _playButton: Phaser.GameObjects.Container;
   private _pulse: Phaser.Tweens.Tween | null = null;
   private readonly _name: Phaser.GameObjects.Text;
@@ -100,6 +104,7 @@ export class MapHud {
       config.restored,
       config.newestLeader,
     );
+    this._finale = new FinaleButton(_scene, at.finale.x, at.finale.y, config.onFinale);
     this._name = _scene.add
       .text(at.name.x, at.name.y, '', textStyle('displayM', COLOUR_HEX.ink, COLOUR_HEX.cloud))
       .setOrigin(0.5)
@@ -114,6 +119,7 @@ export class MapHud {
       this._coins.container,
       this._restored.container,
       this._bandCounter.container,
+      this._finale.display,
       this._name,
       this._stars,
     );
@@ -180,6 +186,11 @@ export class MapHud {
   /** The restored count in the top pill. */
   setRestored(count: number): void {
     this._restored.setValue(this._count(count));
+  }
+
+  /** Shows the Grand Finale's button (all places restored); `fanfare` pops it in with the chimes. */
+  showFinale(fanfare: boolean): void {
+    this._finale.show(fanfare);
   }
 
   /** The band counter: `count` bandleaders rescued, the newest's face, popping when one has just joined. */

@@ -30,6 +30,8 @@ export interface MapLayout {
   /** The coin pill and the restored-count pill. */
   readonly coins: Spot;
   readonly restored: Spot;
+  /** The Grand Finale's button: its middle (it is `FINALE_BUTTON_SIZE` square), under the coin pill. */
+  readonly finale: Spot;
   /** The band counter's pill (a bandleader's face and "N / 25"), just left of the restored pill. */
   readonly band: Spot;
   /** Centres of the GRANNY and BLASTER cards, and the scale they are drawn at. */
@@ -52,6 +54,11 @@ const PILL_HALF_WIDTH = 75;
 /** The restored pill is wider than the coin pill, for "17 / 25"; the band counter a little wider for its face. */
 export const RESTORED_PILL_WIDTH = 170;
 export const BAND_PILL_WIDTH = 176;
+/** The Grand Finale's button is this many px square: over the 96 a finger needs. */
+export const FINALE_BUTTON_SIZE = 112;
+/** The coin pill is this high; the finale button hangs this far under it. */
+const COIN_PILL_HEIGHT = 52;
+const FINALE_GAP = 16;
 const PILL_GAP = 12;
 const PLAY_MIN_WIDTH_UPRIGHT = 224;
 const PLAY_MIN_WIDTH_SIDEWAYS = 240;
@@ -83,12 +90,16 @@ const SIDE_FOCUS = 0.42;
 const SIDE_PAD_START_TRIM = 60;
 const SIDE_PAD_END = 400;
 
-function pills(v: MapView, y: number): Pick<MapLayout, 'coins' | 'restored' | 'band'> {
+function pills(v: MapView, y: number): Pick<MapLayout, 'coins' | 'restored' | 'band' | 'finale'> {
   const restoredX = v.right - MENU_EDGE - RESTORED_PILL_WIDTH / 2;
   return {
     coins: { x: v.left + MENU_EDGE + PILL_HALF_WIDTH, y },
     restored: { x: restoredX, y },
     band: { x: restoredX - RESTORED_PILL_WIDTH / 2 - PILL_GAP - BAND_PILL_WIDTH / 2, y },
+    finale: {
+      x: v.left + MENU_EDGE + FINALE_BUTTON_SIZE / 2,
+      y: y + COIN_PILL_HEIGHT / 2 + FINALE_GAP + FINALE_BUTTON_SIZE / 2,
+    },
   };
 }
 

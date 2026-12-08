@@ -67,12 +67,12 @@ export function installShowDebug(game: Phaser.Game): ShowDebug {
   return {
     scene,
     state: () => scene()?.debugState() ?? null,
-    start: () => scene()?._onFirstInput(),
-    fill: () => scene()?._fillBand(),
-    blast: (seat) => scene()?._blast(seat),
-    sweep: (seat) => scene()?._sweep(seat),
-    dryling: (which) => scene()?._summon(which),
-    soak: () => scene()?._soak(),
+    start: () => scene()?.debugHooks().start(),
+    fill: () => scene()?.debugHooks().fill(),
+    blast: (seat) => scene()?.debugHooks().blast(seat),
+    sweep: (seat) => scene()?.debugHooks().sweep(seat),
+    dryling: (which) => scene()?.debugHooks().summon(which),
+    soak: () => scene()?.debugHooks().soak(),
     step,
     cost: (frames) => {
       const show = scene();

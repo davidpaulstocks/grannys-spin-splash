@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { INSTRUMENT_ICON_IDS, iconFor } from '../../src/audio/orchestra/icons';
-import { SCORES } from '../../src/audio/scores';
+import { ALL_SCORES, SCORES } from '../../src/audio/scores';
 import {
   mountBounce,
   mountSizes,
@@ -12,7 +12,7 @@ import { INSTRUMENT_MOUNT } from '../../src/entities/spinner/spinner.data';
 
 describe('instrument icons', () => {
   it('resolves every seat of every score to a known icon', () => {
-    for (const score of SCORES) {
+    for (const score of ALL_SCORES) {
       for (const seat of score.seats) {
         expect(INSTRUMENT_ICON_IDS, `${score.id}/${seat.id}`).toContain(iconFor(seat));
       }

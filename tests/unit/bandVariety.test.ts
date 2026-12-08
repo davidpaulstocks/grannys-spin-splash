@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Line, Score } from '../../src/audio/orchestra/score.types';
-import { SCORES } from '../../src/audio/scores';
+import { FINALE_SCORE, SCORES } from '../../src/audio/scores';
 
 /** The most pitched parts one band may have note for note in common with any other single band. */
 const MOST_SHARED_PARTS = 3;
@@ -55,5 +55,22 @@ describe('every band is its own piece of music', () => {
       TONICS_AT_LEAST,
     );
     expect(Math.max(...tempos) - Math.min(...tempos)).toBeGreaterThanOrEqual(TEMPO_SPREAD_AT_LEAST);
+  });
+
+  // The Grand Finale is a named exception to "no two bands share a chord progression or a part": it is
+  // deliberately the Garden's progression and Granny's theme, played by everyone (docs/BANDS.md, rule 7).
+  it("lets the Grand Finale share the Garden's chords and tune on purpose, and nothing else", () => {
+    const garden = SCORES.find((score) => score.id === 'garden');
+    expect(FINALE_SCORE.chords).toEqual(garden?.chords);
+    const progressions = [FINALE_SCORE, ...SCORES].map(
+      (score) => `${score.tonic} ${score.mode}: ${score.chords.join(' ')}`,
+    );
+    const shared = progressions.filter((p, i) => progressions.indexOf(p) !== i);
+    expect(shared).toEqual([progressions[0]]);
+    for (const other of SCORES.filter((score) => score.id !== 'garden')) {
+      const mine = pitchedParts(FINALE_SCORE);
+      const common = [...pitchedParts(other)].filter((part) => mine.has(part));
+      expect(common.length, `finale and ${other.id}`).toBeLessThanOrEqual(MOST_SHARED_PARTS + 5);
+    }
   });
 });

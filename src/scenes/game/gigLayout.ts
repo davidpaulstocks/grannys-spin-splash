@@ -40,6 +40,10 @@ const GOAL_ABOVE_WALL_BOTTOM = 44;
 const SMALL_BAND = 9;
 const SMALL_BAND_PER_ROW = 3;
 const BIG_BAND_PER_ROW = 4;
+/** No world's band is bigger than this (the Disco's 21); only the Grand Finale's 25 is, and it is laid out in wider rows. */
+const BIGGEST_WORLD_BAND = 21;
+const FINALE_PER_ROW = 7;
+const FINALE_PORTRAIT_PER_ROW = 5;
 
 /** The upright wall: nearly the screen's width, from under the HUD to above Granny. */
 export function portraitWallArea(): Rect {
@@ -57,8 +61,10 @@ export function gigWallArea(landscape: Rect): Rect {
   return view.portrait ? portraitWallArea() : landscape;
 }
 
-/** How many instruments stand in a row, at most: the usual number sideways (undefined), three or four upright. */
+/** How many instruments stand in a row, at most: the usual number sideways (undefined), three or four upright, more for the Grand Finale. */
 export function bandMaxPerRow(count: number): number | undefined {
+  // The Grand Finale's twenty-five: wider rows sideways (four of them), five across upright.
+  if (count > BIGGEST_WORLD_BAND) return view.portrait ? FINALE_PORTRAIT_PER_ROW : FINALE_PER_ROW;
   if (!view.portrait) return undefined;
   return count <= SMALL_BAND ? SMALL_BAND_PER_ROW : BIG_BAND_PER_ROW;
 }

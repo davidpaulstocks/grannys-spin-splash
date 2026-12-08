@@ -44,6 +44,8 @@ export const WAVE_MS = 1500;
 export const SLIDE_MS = 500;
 /** Splash Frenzy at the end of the third act. */
 export const FINALE_FRENZY_MS = 8000;
+/** Splash Frenzy at the end of the Grand Finale, a celebration: longer. */
+export const CELEBRATION_FRENZY_MS = 12000;
 /** An act's bonus is this many pay ticks of a full-speed band, times the groove and the blaster. */
 export const ACT_BONUS_TICKS = 6;
 

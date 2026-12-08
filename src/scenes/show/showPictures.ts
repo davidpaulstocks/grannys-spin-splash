@@ -7,11 +7,16 @@
 import type Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../../assets/keys';
-import { bandleaderFor } from '../../entities/bandleader/bandleader.data';
+import { BANDLEADERS, bandleaderFor } from '../../entities/bandleader/bandleader.data';
 import { drylingPicture } from '../../entities/dryling/dryling.data';
 import { smallDrylingFor } from '../../entities/dryling/drylingRules';
 import { queuePicture } from '../../utils/onDemandArt';
 import { CHEST_PICTURES } from './ShowChest';
+
+/** The Grand Finale's pictures: all twenty-five bandleaders (the hubs wear them). */
+export function queueFinalePictures(scene: Phaser.Scene): void {
+  for (const leader of BANDLEADERS) queuePicture(scene, leader.spriteKey, leader.path);
+}
 
 /** Queues the show's pictures on the scene's loader (call from `preload`). `restored`: the place has been restored before. */
 export function queueShowPictures(scene: Phaser.Scene, worldId: string, restored: boolean): void {

@@ -7,6 +7,7 @@
 import type Phaser from 'phaser';
 
 import { audioOrchestra } from '../../audio/AudioOrchestra';
+import { stageFor } from '../game/BigMessageStage';
 import { bandleaderFor } from '../../entities/bandleader/bandleader.data';
 import { addBaked, bakeGraphicsRect } from '../../utils/bake';
 import { COLOUR, COLOUR_HEX } from '../../utils/colour';
@@ -20,7 +21,7 @@ const PICTURE_HEIGHT = 320;
 export const LEADER_INTRO_MS = 1500;
 const FADE_IN_MS = 280;
 const FADE_OUT_MS = 220;
-const DIM_ALPHA = 0.55;
+const DIM_ALPHA = 0.72;
 const DEPTH = 520;
 const FLAG = { width: 120, height: 48, outline: 4 } as const;
 const FLAG_KEY = 'show-leader-new-flag';
@@ -55,6 +56,8 @@ export function introduceLeader(c: LeaderIntroConfig): Phaser.GameObjects.GameOb
       11,
     );
   });
+  // The Big Finish's verdict is cleared from the stage: the bandleader is the moment now.
+  stageFor(scene).reset();
   const cx = view.centreX;
   const cy = view.centreY - 20;
   const dim = scene.add
