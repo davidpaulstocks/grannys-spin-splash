@@ -46,6 +46,8 @@ export interface ShowEndCardConfig {
   readonly scene: Phaser.Scene;
   /** Acts completed, 0 to 3. */
   readonly stars: number;
+  /** The show did not pass the place (one star in the first two places, all three after): "Almost!" and a replay by itself. */
+  readonly almost: boolean;
   /** Coins this show earned. */
   readonly coins: number;
   /** Play, whether pressed or by itself. */
@@ -96,7 +98,7 @@ export function showEndCard(config: ShowEndCardConfig): ShowEndCardHandle {
 
 /** The card itself. */
 function buildCard(config: ShowEndCardConfig): ShowEndCardHandle {
-  const { scene, stars, coins } = config;
+  const { scene, stars, coins, almost } = config;
   const lay = endCardLayout(
     config.chest !== undefined,
     config.encore !== undefined,
@@ -123,8 +125,8 @@ function buildCard(config: ShowEndCardConfig): ShowEndCardHandle {
     parts.push(star);
   }
 
-  if (stars === 0) {
-    const almost = scene.add
+  if (almost) {
+    const almostText = scene.add
       .text(
         cx,
         cy + ALMOST_ROW_Y,
@@ -132,7 +134,7 @@ function buildCard(config: ShowEndCardConfig): ShowEndCardHandle {
         textStyle('displayM', COLOUR_HEX.softSlate, COLOUR_HEX.cloud),
       )
       .setOrigin(0.5);
-    parts.push(almost);
+    parts.push(almostText);
   }
 
   const label = scene.add
@@ -165,7 +167,7 @@ function buildCard(config: ShowEndCardConfig): ShowEndCardHandle {
   const countdown = new EndCountdown(
     scene,
     bar,
-    endCountdown(stars, config.encore !== undefined),
+    endCountdown(almost, config.encore !== undefined),
     go,
   );
   const home = (): void => {

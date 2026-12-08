@@ -7,9 +7,9 @@
  * has had enough play.
  */
 
-/** The end card of a show that earned a star goes on this long after its last element lands, ms. */
+/** The end card of a show that passed the place goes on this long after its last element lands, ms. */
 export const END_CARD_AUTO_MS = 1500;
-/** The end card of a show with no star replays the place after this long, ms. */
+/** The end card of a show that did not pass the place ("Almost!") replays it after this long, ms. */
 export const NO_STAR_AUTO_MS = 3000;
 /** Where an Encore offer is shown, its button is on screen this long before the countdown begins, ms. */
 export const ENCORE_VISIBLE_MS = 3000;
@@ -27,11 +27,11 @@ export interface EndCountdown {
   readonly runMs: number;
 }
 
-/** The countdown of an end card with `stars` stars, with or without an Encore offer. */
-export function endCountdown(stars: number, encore: boolean): EndCountdown {
+/** The countdown of an end card, with or without an Encore offer: a passed place goes on quickly, an "Almost!" replays after a longer beat. */
+export function endCountdown(almost: boolean, encore: boolean): EndCountdown {
   return {
     delayMs: encore ? ENCORE_VISIBLE_MS : 0,
-    runMs: stars > 0 ? END_CARD_AUTO_MS : NO_STAR_AUTO_MS,
+    runMs: almost ? NO_STAR_AUTO_MS : END_CARD_AUTO_MS,
   };
 }
 

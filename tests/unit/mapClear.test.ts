@@ -51,7 +51,7 @@ describe('the three states of a place', () => {
   it('never has more than one next place, and every restored place is done', () => {
     for (let k = 0; k <= ids.length; k++) {
       const stars: Record<string, number> = {};
-      ids.slice(0, k).forEach((id) => (stars[id] = 1));
+      ids.slice(0, k).forEach((id) => (stars[id] = 3));
       const l = looks(save(stars));
       expect(l.filter((x) => x === 'next').length).toBe(k < ids.length ? 1 : 0);
       expect(l.filter((x) => x === 'done').length).toBe(k);

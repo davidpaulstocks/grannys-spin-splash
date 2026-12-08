@@ -1,7 +1,7 @@
 /**
  * Where the end card's buttons lead after a show: on the map flow, play goes to the map (which
- * shows what the show restored and opened) when the show earned a star and straight back into the
- * same place when it earned none; home is the map. Without the map flow (`?dry=0`), play goes to
+ * shows what the show passed and opened) when the place is passed and straight back into the
+ * same place when it is not (an "Almost!"); home is the map. Without the map flow (`?dry=0`), play goes to
  * the next place's show and home to the old Home screen.
  */
 
@@ -16,6 +16,8 @@ export interface EndRouteConfig {
   readonly worldId: string;
   /** The acts completed, 0 to 3. */
   readonly stars: number;
+  /** The place is passed (by this show or before): the map moves on. Otherwise play replays the place. */
+  readonly passed: boolean;
   /** What this show added to the place's stars, whether it restored the place and which place it opened. */
   readonly newStars: number;
   readonly restored: boolean;
@@ -37,13 +39,13 @@ export function endRoutes(c: EndRouteConfig): { onPlay: () => void; onHome: () =
             c.stars,
           ),
         );
-      } else if (c.stars > 0) {
+      } else if (c.passed) {
         // The map shows what this show restored and opened, then sends the player on.
         c.goTo('MapScene', undefined, {
           fromShow: true,
           playedId: c.worldId,
           newStars: c.newStars,
-          ...(c.restored ? { restoredId: c.worldId } : {}),
+          ...((c.restored && c.passed) || c.opened ? { restoredId: c.worldId } : {}),
           ...(c.opened ? { openedId: c.opened } : {}),
         });
       } else {

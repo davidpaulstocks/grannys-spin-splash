@@ -72,6 +72,9 @@ export class SaveManager {
       const parsed = JSON.parse(raw) as Partial<SaveData>;
       if (parsed.version !== SAVE_VERSION) return null; // no migrations exist yet at v1
       const merged = { ...this._defaultSave(), ...parsed };
+      if (parsed.openedPlaces === undefined) {
+        merged.openedPlaces = legacyOpenedPlaces(merged.showStars);
+      }
       // Whatever costs nothing is owned: the free blasters changed on 2026-12-07 (the Garden Hose took
       // The Squirter's place), and an older save should not be asked to buy a blaster that is free.
       const free = GUN_DEFS.filter((g) => g.cost === 0 && !merged.unlockedGuns.includes(g.id));
@@ -121,6 +124,7 @@ export class SaveManager {
       showStars: everything
         ? Object.fromEntries(MAP_PLACES.map((p) => [p.id, TEST_STARS_PER_GIG]))
         : {},
+      openedPlaces: everything ? MAP_PLACES.map((p) => p.id) : [],
       finaleSeen: false,
       gesturesDone: [],
       tapsMade: 0,
@@ -131,6 +135,16 @@ export class SaveManager {
       hasPlayed: this._test !== null,
     };
   }
+}
+
+/** The places an older save had opened under the earlier rule: one star on a place opened the next. */
+export function legacyOpenedPlaces(showStars: Record<string, number>): string[] {
+  const opened: string[] = [];
+  MAP_PLACES.forEach((place, index) => {
+    const next = MAP_PLACES[index + 1];
+    if (next && (showStars[place.id] ?? 0) > 0) opened.push(next.id);
+  });
+  return opened;
 }
 
 /** The one shared instance every scene/system should use — see the class-level doc comment for why. */

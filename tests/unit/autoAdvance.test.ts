@@ -12,12 +12,15 @@ import {
 
 describe('the end card countdown', () => {
   it('goes on soon after a star, and replays after a show with none', () => {
-    expect(endCountdown(2, false)).toEqual({ delayMs: 0, runMs: END_CARD_AUTO_MS });
-    expect(endCountdown(0, false)).toEqual({ delayMs: 0, runMs: NO_STAR_AUTO_MS });
+    expect(endCountdown(false, false)).toEqual({ delayMs: 0, runMs: END_CARD_AUTO_MS });
+    expect(endCountdown(true, false)).toEqual({ delayMs: 0, runMs: NO_STAR_AUTO_MS });
   });
 
   it('waits for an Encore offer to have been on screen for a while first', () => {
-    expect(endCountdown(0, true)).toEqual({ delayMs: ENCORE_VISIBLE_MS, runMs: NO_STAR_AUTO_MS });
+    expect(endCountdown(true, true)).toEqual({
+      delayMs: ENCORE_VISIBLE_MS,
+      runMs: NO_STAR_AUTO_MS,
+    });
   });
 });
 

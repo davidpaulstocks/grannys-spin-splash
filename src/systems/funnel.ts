@@ -86,6 +86,11 @@ export function showEnded(placeId: string, completed: boolean): void {
   poki.measure('show', placeBucket(placeId), completed ? 'complete' : 'fail');
 }
 
+/** The end card said "Almost!": the show ended without passing the place (it was also reported as a `fail`). */
+export function almostShown(placeId: string): void {
+  poki.measure('almost', placeBucket(placeId), 'complete');
+}
+
 /** The play of act `act` (1 to 3) began: `act/<place bucket>-<n>/start`. */
 export function actStarted(placeId: string, act: number): void {
   poki.measure('act', actBucket(placeId, act), 'start');

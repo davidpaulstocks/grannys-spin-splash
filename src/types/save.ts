@@ -55,6 +55,12 @@ export interface SaveData {
    * One star restores a place. Absent from older saves; the default-merge fills in `{}`.
    */
   showStars: Record<string, number>;
+  /**
+   * Places that have been opened for good (the place after one that was passed). An older save has
+   * every place it had opened under the earlier rule (one star opened the next) written in when it
+   * is read, so the rule of 2026-12-08 (three stars to pass from the third place) takes nothing away.
+   */
+  openedPlaces: string[];
   /** The Grand Finale's button has appeared on the map with its fanfare (once, when the last place is restored). Absent from older saves; the default-merge fills in false. */
   finaleSeen: boolean;
   /** The gestures (hold, tap, sweep) the player has performed in a show, so the hint hand stops teaching them. Absent from older saves; the default-merge fills in `[]`. */

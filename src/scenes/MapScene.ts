@@ -15,7 +15,7 @@ import Phaser from 'phaser';
 import { SPRITE_KEYS } from '../assets/keys';
 import { MAP_PLACES } from '../entities/world/mapPlaces.data';
 import { mapOpened } from '../systems/funnel';
-import { MAX_SHOW_STARS, nextPlace, placeStars, restoredCount } from '../systems/Journey';
+import { MAX_SHOW_STARS, nextPlace, passedCount, placeStars } from '../systems/Journey';
 import { saveManager } from '../systems/SaveManager';
 import type { MapSceneData } from '../types/sceneData';
 import { COLOUR } from '../utils/colour';
@@ -112,7 +112,7 @@ export class MapScene extends Phaser.Scene {
     this._hud = new MapHud(this, {
       layout,
       save,
-      restored: restoredCount(save) - (restoredId ? 1 : 0),
+      restored: passedCount(save) - (restoredId ? 1 : 0),
       newestLeader: rescued[rescued.length - 1] ?? null,
       onGranny: () => this._goTo('GranniesScene'),
       onBlaster: () => this._goTo('ShopScene'),

@@ -1,11 +1,13 @@
 /**
  * Which of three states a place on the map is in (pure, unit-tested), so nothing can be confused:
  * DONE (restored: in colour, a tick and the stars it earned), NEXT (the one place the player is
- * steered to: the gold ring, the arrow, the trail, no stars at all) and LATER (everything beyond:
- * a pencil sketch with a padlock and no stars). A place is open once the one before it has stars.
+ * steered to: the gold ring, the arrow, the trail) and LATER (everything beyond:
+ * a pencil sketch with a padlock and no stars). A place is open once the one before it has been
+ * passed (`isPassed`: one star in the first two places, all three after). The next place shows the
+ * stars its tries have earned so far.
  */
 
-import { isPlaceOpen, placeStars } from '../../systems/Journey';
+import { isPassed, isPlaceOpen, placeStars } from '../../systems/Journey';
 import type { SaveData } from '../../types/save';
 
 /** The state of a place: restored, the next to play, or a sketch for later. */
@@ -25,12 +27,12 @@ export function starsShown(save: SaveData, id: string, o: PlaceOverrides = {}): 
 /** The state of one place. */
 export function placeLookFor(save: SaveData, id: string, o: PlaceOverrides = {}): PlaceLook {
   if (!isPlaceOpen(save, id) || id === o.openedId) return 'later';
-  return starsShown(save, id, o) > 0 ? 'done' : 'next';
+  return isPassed(save, id) && id !== o.restoredId ? 'done' : 'next';
 }
 
-/** Whether a place in this state wears a star pill (only a restored place does). */
-export function wearsStars(look: PlaceLook): boolean {
-  return look === 'done';
+/** Whether a place in this state wears a star pill: a passed place, and the next place when a try there has already earned stars. */
+export function wearsStars(look: PlaceLook, stars = 0): boolean {
+  return look === 'done' || (look === 'next' && stars > 0);
 }
 
 /** Whether a place in this state wears a padlock. */

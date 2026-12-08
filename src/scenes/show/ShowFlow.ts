@@ -17,11 +17,12 @@ import {
   actCompleted,
   actFailed,
   actStarted,
+  almostShown,
   leaderRescued,
   placeRestored,
   showEnded,
 } from '../../systems/funnel';
-import { placeStars, recordShow } from '../../systems/Journey';
+import { isPassed, placeStars, recordShow } from '../../systems/Journey';
 import { saveManager } from '../../systems/SaveManager';
 import { drySpellActive } from '../../systems/testSave';
 import type { MapSceneData } from '../../types/sceneData';
@@ -239,7 +240,7 @@ export class ShowFlow {
     state.bankedCoins = kit.pay.coins;
     saveManager.save(record.save);
     if (record.restored) placeRestored(world.id);
-    const prize = record.restored ? chestPrize(record.save, world, gun.coinBoost) : undefined;
+    const prize = record.passed ? chestPrize(record.save, world, gun.coinBoost) : undefined;
     if (prize) {
       grantChestPrize(saveManager, world.id, prize);
       if (prize.kind === 'coins') state.bank += prize.amount;
@@ -249,10 +250,15 @@ export class ShowFlow {
     const freedNow = before < ACT_COUNT && stars >= ACT_COUNT;
     if (freedNow) leaderRescued();
     const dry = drySpellActive();
+    // Not passed (one star in the first two places, all three after): "Almost!" and the same place again.
+    const passed = isPassed(record.save, world.id);
+    const almost = !passed;
+    if (almost && !state.celebration) almostShown(world.id);
     const openCard = (): void => {
       this._card = showEndCard({
         scene,
         stars,
+        almost,
         coins: kit.pay.coins,
         ...(prize ? { chest: prize } : {}),
         ...(freedNow ? { introduceLeaderOf: world.id } : {}),
@@ -262,6 +268,7 @@ export class ShowFlow {
           goTo: (key, id, data) => this._d.goTo(key, id, data),
           worldId: world.id,
           stars,
+          passed,
           newStars: record.newStars,
           restored: record.restored,
           opened: record.opened,

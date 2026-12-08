@@ -68,7 +68,7 @@ export class MapPlace {
       this._lock,
     ]);
     parent.add(this.container);
-    this._apply(look);
+    this._apply(look, stars);
   }
 
   /** What the place looks like now. */
@@ -85,7 +85,7 @@ export class MapPlace {
   setLook(look: PlaceLook, stars: number): void {
     this._look = look;
     this._pill.setTexture(ensurePillTexture(this._scene, stars));
-    this._apply(look);
+    this._apply(look, stars);
   }
 
   /** Whether a bandleader stands in a cage beside the place now. */
@@ -164,10 +164,10 @@ export class MapPlace {
     this.container.destroy();
   }
 
-  private _apply(look: PlaceLook): void {
+  private _apply(look: PlaceLook, stars: number): void {
     this._lock.setVisible(wearsPadlock(look));
-    this._pill.setVisible(wearsStars(look));
-    this._tick.setVisible(wearsStars(look));
+    this._pill.setVisible(wearsStars(look, stars));
+    this._tick.setVisible(look === 'done');
   }
 
   private _showRing(): void {

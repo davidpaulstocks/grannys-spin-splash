@@ -261,7 +261,11 @@ export class MapController {
   /** The plate names a place: a restored one with the stars it earned, the next one with none. */
   private _showPlate(id: string): void {
     const place = this._d.built.places.get(id);
-    this._d.hud.showPlace(id, placeStars(saveManager.load(), id), place?.look === 'done');
+    this._d.hud.showPlace(
+      id,
+      placeStars(saveManager.load(), id),
+      place?.look === 'done' || (place?.look === 'next' && placeStars(saveManager.load(), id) > 0),
+    );
   }
 
   private _startShow(id: string, gated = false): void {

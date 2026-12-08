@@ -6,7 +6,10 @@ import {
   finaleFanfareDue,
   firstUnrestored,
   isFirstShowEver,
+  isPassed,
   isPlaceOpen,
+  passesPlace,
+  starsToPass,
   journeyStars,
   nextPlace,
   placeAfter,
@@ -128,9 +131,9 @@ describe('the journey', () => {
 describe('the Grand Finale opens', () => {
   beforeEach(() => localStorage.clear());
 
-  const all = Object.fromEntries(MAP_PLACES.map((p) => [p.id, 1]));
+  const all = Object.fromEntries(MAP_PLACES.map((p) => [p.id, 3]));
 
-  it('only when every place has been restored', () => {
+  it('only when every place has been passed', () => {
     expect(allRestored(fresh())).toBe(false);
     const missingOne = { ...all, [MAP_PLACES[24]?.id ?? '']: 0 };
     expect(allRestored(withStars(missingOne))).toBe(false);
@@ -153,5 +156,55 @@ describe('the Grand Finale opens', () => {
     const loaded = new SaveManager().load();
     expect(loaded.vault).toBe(7);
     expect(loaded.finaleSeen).toBe(false);
+  });
+});
+
+describe('passing a place', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('takes any star in the first two places and all three from the third on', () => {
+    expect(starsToPass(0)).toBe(1);
+    expect(starsToPass(1)).toBe(1);
+    expect(starsToPass(2)).toBe(3);
+    expect(starsToPass(24)).toBe(3);
+    expect(passesPlace(1, 1)).toBe(true);
+    expect(passesPlace(1, 0)).toBe(false);
+    expect(passesPlace(2, 2)).toBe(false);
+    expect(passesPlace(2, 3)).toBe(true);
+  });
+
+  it('keeps the next place shut after one or two stars at the third place, and opens it on three', () => {
+    const base = withStars({ [first]: 1, [second]: 1 });
+    const two = recordShow(base, third, 2, 100);
+    expect(two.passed).toBe(false);
+    expect(two.opened).toBeNull();
+    expect(isPassed(two.save, third)).toBe(false);
+    expect(isPlaceOpen(two.save, MAP_PLACES[3]?.id ?? '')).toBe(false);
+    expect(nextPlace(two.save)).toBe(third);
+    expect(placeStars(two.save, third)).toBe(2);
+    const three = recordShow(two.save, third, 3, 100);
+    expect(three.passed).toBe(true);
+    expect(three.opened).toBe(MAP_PLACES[3]?.id);
+    expect(isPlaceOpen(three.save, MAP_PLACES[3]?.id ?? '')).toBe(true);
+    expect(nextPlace(three.save)).toBe(MAP_PLACES[3]?.id);
+  });
+
+  it('passes the first two places with a single star', () => {
+    const r = recordShow(fresh(), first, 1, 10);
+    expect(r.passed).toBe(true);
+    expect(r.opened).toBe(second);
+  });
+
+  it('does not take away a place an older save had opened with one star', () => {
+    localStorage.clear();
+    const old = {
+      ...fresh(),
+      showStars: { [first]: 1, [second]: 1, [third]: 1 },
+    } as Partial<SaveData>;
+    delete old.openedPlaces;
+    localStorage.setItem('grannySpinSplash.save.v1', JSON.stringify(old));
+    const loaded = new SaveManager().load();
+    expect(isPlaceOpen(loaded, MAP_PLACES[3]?.id ?? '')).toBe(true);
+    expect(isPassed(loaded, third)).toBe(true);
   });
 });
