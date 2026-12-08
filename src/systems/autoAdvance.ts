@@ -1,8 +1,9 @@
 /**
  * How the journey flows on by itself (pure, unit-tested). Poki's recordings of real newcomers
- * showed that players leave at any pause that waits for a press, so the end-of-show card, the map
- * and the next show follow one another on their own, with a closing bar showing what is about to
- * happen; a press goes at once, and on the map any touch takes control. A commercial break is
+ * showed that players leave at any pause that waits for a press, so the end-of-show card goes on to the map
+ * on its own, with a closing bar showing what is about to happen; a press goes at once. The map
+ * then waits: the owner found that no one ever chose a blaster or a place, so the next show starts
+ * only when the player presses play or taps the place. A commercial break is
  * never asked for on an automatic start, and on a start the player presses only once the session
  * has had enough play.
  */
@@ -15,8 +16,6 @@ export const NO_STAR_AUTO_MS = 3000;
 export const ENCORE_VISIBLE_MS = 3000;
 /** A BUY offer on an "Almost!" card holds the replay this long (ms) before the countdown begins, so a child can see it and press it; on a passed place's card it holds nothing. */
 export const OFFER_VISIBLE_MS = 6000;
-/** On the map, after Granny has arrived at the next place, its show starts after this long, ms. */
-export const MAP_AUTO_START_MS = 700;
 
 /** A commercial break is asked for (on a start the player pressed) only after this many shows have finished in a session... */
 export const MIN_SHOWS_BEFORE_BREAK = 3;

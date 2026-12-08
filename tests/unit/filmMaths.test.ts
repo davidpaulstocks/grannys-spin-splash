@@ -47,19 +47,19 @@ describe('filmCues', () => {
     }
   });
 
-  it('pans about 1.6 s for a common gun and up to about 2.4 s for a legendary one, rarer means slower', () => {
-    expect(FILM_TIMING.common.panMs).toBe(1600);
-    expect(FILM_TIMING.legendary.panMs).toBe(2400);
+  it('pans in well under half a second (a slam), the rarer the slightly slower', () => {
+    expect(FILM_TIMING.common.panMs).toBeLessThan(500);
+    expect(FILM_TIMING.legendary.panMs).toBeLessThan(600);
     expect(FILM_TIMING.rare.panMs).toBeGreaterThan(FILM_TIMING.common.panMs);
     expect(FILM_TIMING.epic.panMs).toBeGreaterThan(FILM_TIMING.rare.panMs);
     expect(FILM_TIMING.legendary.panMs).toBeGreaterThan(FILM_TIMING.epic.panMs);
     expect(FILM_TIMING.mythic.panMs).toBeGreaterThan(FILM_TIMING.legendary.panMs);
   });
 
-  it('holds a third of a second at the nozzle before firing', () => {
+  it('holds a tenth of a second at the nozzle before firing', () => {
     const c = filmCues('common');
-    expect(c.fireAt - c.panEnd).toBeGreaterThanOrEqual(300);
-    expect(c.fireAt - c.panEnd).toBeLessThanOrEqual(400);
+    expect(c.fireAt - c.panEnd).toBeGreaterThanOrEqual(90);
+    expect(c.fireAt - c.panEnd).toBeLessThanOrEqual(150);
   });
 });
 
@@ -93,7 +93,7 @@ describe('filmPose', () => {
   it('starts dark and fades the gun up', () => {
     const g = geometry();
     expect(filmPose('common', 0, g).imageAlpha).toBe(0);
-    expect(filmPose('common', 100, g).imageAlpha).toBe(0);
+    expect(filmPose('common', 70, g).imageAlpha).toBeGreaterThan(0);
     expect(filmPose('common', 800, g).imageAlpha).toBe(1);
   });
 

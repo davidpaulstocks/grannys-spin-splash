@@ -16,7 +16,7 @@ import { formatCount } from '../../systems/Rewards';
 import type { UnlockManager } from '../../systems/UnlockManager';
 import type { GunCardState } from '../../ui/gunCardState.types';
 import { pourCoins } from '../../ui/CoinPour';
-import { buyGunWithReveal, previewGunReveal } from '../../ui/gunPurchase';
+import { buyGunWithReveal } from '../../ui/gunPurchase';
 import { showToast } from '../../ui/Toast';
 import { gunCardState } from './gunCardState';
 
@@ -57,17 +57,6 @@ export class GunShopping {
     if (!def) return;
     this._shownId = id;
     this._config.card.show(gunCardState(this._config.unlocks, def));
-  }
-
-  /** SEE IT BLAST: previews gun `id`; a purchase made from the preview refreshes the screen like any other. */
-  blast(id: string): void {
-    const { scene, onChanged } = this._config;
-    previewGunReveal(scene, id, {
-      onClosed: () => {
-        onChanged();
-        this.show(id);
-      },
-    });
   }
 
   /** GET IT NOW: a rewarded video; if it is watched the blaster is the player's, and its reveal plays. */

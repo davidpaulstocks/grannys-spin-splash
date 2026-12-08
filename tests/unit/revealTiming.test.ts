@@ -7,6 +7,7 @@ import {
   IDLE_PERIOD_MS,
   REVEAL_LAYOUT,
   canSkip,
+  CLOSE_AFTER_NUMBERS_MS,
   demoPhase,
   easeAngle,
   nozzlePoint,
@@ -29,8 +30,7 @@ describe('revealTimeline', () => {
       expect(t.film.shrinkAt).toBeGreaterThan(t.tagAt);
       expect(t.beat2At).toBe(t.film.shrinkEnd);
       expect(t.beat3At).toBeGreaterThan(t.beat2At);
-      expect(t.ownedButtonsAt).toBeGreaterThan(t.beat3At);
-      expect(t.previewButtonsAt).toBeGreaterThan(t.beat3At);
+      expect(t.ownedCloseAt).toBeGreaterThan(t.beat3At);
     }
   });
 
@@ -43,13 +43,14 @@ describe('revealTimeline', () => {
     );
   });
 
-  it('reaches the buttons in about 6 to 7 seconds for a common gun and about 8 for a legendary one', () => {
-    const common = revealTimeline('common').ownedButtonsAt;
-    const legendary = revealTimeline('legendary').ownedButtonsAt;
-    expect(common).toBeGreaterThan(6000);
-    expect(common).toBeLessThan(7200);
-    expect(legendary).toBeGreaterThan(7500);
-    expect(legendary).toBeLessThan(8500);
+  it('is a slam: the film reaches the numbers in about 2.5 s, and an owned reveal closes a second later', () => {
+    for (const rarity of ['common', 'legendary', 'ultimate'] as const) {
+      const t = revealTimeline(rarity);
+      expect(t.beat3At).toBeLessThan(2800);
+      expect(t.ownedCloseAt - t.beat3At).toBe(CLOSE_AFTER_NUMBERS_MS);
+    }
+    expect(revealTimeline('common').beat3At).toBeGreaterThan(1500);
+    expect(revealTimeline('common').ownedCloseAt).toBeLessThan(3300);
   });
 
   it('allows a skip only once the pull-back has started', () => {

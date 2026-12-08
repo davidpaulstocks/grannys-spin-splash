@@ -11,15 +11,13 @@ import { drawBoltIcon } from '../../ui/icons';
 import { BAKED_SCALE, bakeGraphicsRect } from '../../utils/bake';
 import { COLOUR } from '../../utils/colour';
 import type { PowerNeed } from '../../systems/blasterNeed';
+import { BOLT_PX, OUTLINE_PX, POWER_ROW_HEIGHT } from './powerRowSize';
 
 /** One bolt's size, the gap between bolts, and its outline, px. */
-const BOLT_PX = 34;
 const BOLT_GAP_PX = 6;
-const OUTLINE_PX = 3;
 const GREEN = 0x4fbf86;
 const RED = 0xe03c3c;
-/** The row's height, so a plate can leave room for it. */
-export const POWER_ROW_HEIGHT = BOLT_PX + OUTLINE_PX * 2 + 6;
+export { POWER_ROW_HEIGHT };
 /** The pulse of the missing bolts: alpha low to high, ms a breath. */
 export const POWER_PULSE = { low: 0.35, ms: 520 } as const;
 

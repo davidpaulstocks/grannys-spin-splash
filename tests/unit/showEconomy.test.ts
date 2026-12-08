@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { GUN_LADDER } from '../../src/entities/gun/gun.data';
 import { LADDER_PRICES } from '../../src/entities/gun/gunPrices.data';
 import { MAP_PLACES } from '../../src/entities/world/mapPlaces.data';
+import { MAP_COINS_SHARE_OF_NEXT } from '../../src/scenes/map/mapCoinRules';
 import { chestCoinsFor } from '../../src/scenes/show/chestRules';
 import {
   LATER_PRICE_FROM,
@@ -78,5 +79,25 @@ describe('what a first journey pays a middling player', () => {
       expect(chestCoinsFor(index) / win).toBeGreaterThan(0.31);
       expect(chestCoinsFor(index) / win).toBeLessThan(0.36);
     }
+  });
+});
+
+describe('what the coins on the map add', () => {
+  /** What one set is worth at a place: 30% of the next blaster the player does not own (the one after the place's expected rung). */
+  function setWorth(place: number): number {
+    return (LADDER_PRICES[expectedIndex(place) + 1] ?? 0) * MAP_COINS_SHARE_OF_NEXT;
+  }
+
+  it('is a third of a blaster a show, about a third of what one attempt pays from the fourth place on', () => {
+    for (let place = 3; place < MAP_PLACES.length - 1; place++) {
+      const attempt = attemptTotal(place, expectedIndex(place));
+      expect(setWorth(place) / attempt, `place ${place}`).toBeLessThan(0.6);
+    }
+  });
+
+  it('keeps a first journey under the cap even with three shows at every place, each followed by a full set', () => {
+    let sets = 0;
+    MAP_PLACES.forEach((_place, index) => (sets += 3 * setWorth(index)));
+    expect(journeyCoins() + sets).toBeLessThan(BANK_CAP);
   });
 });

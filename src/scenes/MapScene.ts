@@ -5,8 +5,9 @@
  * follows her; coins lie about to find; each place's band is heard as she nears it. Every place is
  * done (colour, a tick, its stars), next (the one gold ring, the big arrow and a dotted trail; the
  * play button starts it wherever she stands) or later (a pencil sketch with a padlock; its caged
- * bandleader fades in as she passes). After a show she is seen to advance and the next show
- * starts by itself unless the player takes control. The painted panels load as she nears them. The pieces are in `map/` and the
+ * bandleader fades in as she passes). After a show she is seen to advance and then the map waits
+ * for the player: play (which pulses) or a tap on the place starts the next show, and a BUY offer
+ * rises over the BLASTER card when the next blaster can be afforded. The painted panels load as she nears them. The pieces are in `map/` and the
  * decisions in `MapController`; this builds them and runs the frame.
  */
 
@@ -29,6 +30,8 @@ import { bandleaderFor } from '../entities/bandleader/bandleader.data';
 import { queueCagePictures } from './show/cageArt';
 import { queuePicture } from '../utils/onDemandArt';
 import { MapController } from './map/MapController';
+import { OfferHost } from './map/OfferHost';
+import { offerLayout } from './map/offerLayout';
 import { PARADE_MAX, paradeOrder, rescuedIds } from './map/paradeRules';
 import { fromShares, type MapDebugParts } from './map/mapDebugState';
 import { MapHud } from './map/MapHud';
@@ -50,6 +53,7 @@ export class MapScene extends Phaser.Scene {
   private _panels!: MapPanels;
   private _band!: MapBand;
   private _ctl!: MapController;
+  private _offers!: OfferHost;
   private _bounds: { left: number; right: number; top: number; bottom: number } | null = null;
 
   constructor() {
@@ -110,7 +114,11 @@ export class MapScene extends Phaser.Scene {
     const { restoredId, playedId } = this._data;
     const advancing = restoredId !== undefined || playedId !== undefined;
     const m = buildMapModel(!view.portrait, { width: view.width, height: view.height });
-    const layout = mapLayout(view);
+    const base = mapLayout(view);
+    // Upright, a BUY offer stands above the plate: the next place opens above it.
+    const offerFocus = OfferHost.affordable() ? offerLayout(view, base).focus : null;
+    const layout =
+      offerFocus === null ? base : { ...base, focus: Math.min(base.focus, offerFocus) };
     this._model = m;
     ensureMapProps(this);
     mapOpened();
@@ -137,11 +145,21 @@ export class MapScene extends Phaser.Scene {
       hud: this._hud,
       band: this._band,
       data: this._data,
+      onSettled: () => this._offers.refresh(),
       leaveTo: (key, data) => {
         // Hold on the map until the show's pictures are in (or 8 s have passed): see utils/artGate.ts.
         const worldId = (data as Partial<ShowSceneData> | undefined)?.worldId;
         const pictures = key === 'ShowScene' && worldId ? showArtFor(worldId) : [];
         holdForPictures(this, pictures, () => this.scene.start(key, data));
+      },
+    });
+    this._offers = new OfferHost({
+      scene: this,
+      selected: () => this._ctl.selected,
+      calm: () => !this._ctl.busy && !this._ctl.leaving,
+      bank: { at: layout.coins, set: (v) => this._hud.setCoins(v) },
+      hold: () => {
+        this._ctl.busy = true;
       },
     });
     const ctl = this._ctl;
@@ -158,7 +176,6 @@ export class MapScene extends Phaser.Scene {
         ? fromShares(m, recalled.x, recalled.y)
         : standSpot(m, space.point(startId) ?? { x: 0, y: 0 }),
       bounds: walkBounds(m),
-      placesReached: MAP_PLACES.length,
       windowLength: m.wide ? view.width : view.height,
       onScroll: (offset) => space.place(offset),
       toMap: (x, y) => space.toMap(x, y),
@@ -170,8 +187,12 @@ export class MapScene extends Phaser.Scene {
         this._hud.setDimmed(map !== null);
       },
       onTouch: () => ctl.touch(),
-      onCollect: () => ctl.collectCoin(),
-      onArrive: () => this._hud.setCoins(saveManager.load().vault),
+      onCollect: (spot) => ctl.collectCoin(spot),
+      onArrive: () => {
+        this._hud.setCoins(saveManager.load().vault);
+        // The coins just gathered may have made the next blaster affordable: its offer rises at once.
+        this._offers.ensure();
+      },
       rescued,
     });
     this._bounds = { left: view.left, right: view.right, top: view.top, bottom: layout.fade.y };
@@ -181,6 +202,7 @@ export class MapScene extends Phaser.Scene {
     if (!advancing) ctl.showFinaleButton();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this._shutdown());
     if (advancing) ctl.advance();
+    else this._offers.refresh(this._data.afterPurchase ? OfferHost.BEAT_MS : 0);
   }
 
   override update(time: number, delta: number): void {

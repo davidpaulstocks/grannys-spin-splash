@@ -2,6 +2,17 @@
 
 export const SAVE_VERSION = 1 as const;
 
+/** The coins lying on the map (scenes/map/mapCoinRules.ts): a set is minted after every show and replaces the last. */
+export interface MapCoinSet {
+  /** Counts the sets minted, so a coin's place is the same on every reload and a new set puts them somewhere new. */
+  serial: number;
+  /** How many coins the set was minted with, and what each is worth. */
+  count: number;
+  value: number;
+  /** The numbers (0 to count - 1) of the coins already collected. */
+  taken: number[];
+}
+
 export interface SaveData {
   /** Bump when introducing breaking schema changes; SaveManager migrates older payloads. */
   readonly version: typeof SAVE_VERSION;
@@ -63,6 +74,8 @@ export interface SaveData {
   openedPlaces: string[];
   /** The economy the save's coins were earned under (systems/economyMigration.ts). Absent from older saves, which read as 0 and have their bank cut once. */
   economyVersion: number;
+  /** The coins on the map and which have been collected. Absent from older saves; the default-merge fills in none. */
+  mapCoins: MapCoinSet;
   /** The Grand Finale's button has appeared on the map with its fanfare (once, when the last place is restored). Absent from older saves; the default-merge fills in false. */
   finaleSeen: boolean;
   /** The gestures (hold, tap, sweep) the player has performed in a show, so the hint hand stops teaching them. Absent from older saves; the default-merge fills in `[]`. */

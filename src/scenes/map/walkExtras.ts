@@ -1,22 +1,19 @@
 /**
- * The things around Granny's walking (pure, so they are unit-tested): the coins scattered on the
- * map to find, the arrow at the screen's edge that points toward the next place, and the shape of
+ * The things around Granny's walking (pure, so they are unit-tested): where the map's coins lie, the arrow at the screen's edge that points toward the next place, and the shape of
  * her waddle.
  */
 
 import type { Bounds } from './walkRules';
 import type { Point } from './mapRules';
 
-/** A coin on the map is collected within this many px of Granny, and is worth this many coins. */
+/** A coin on the map is collected within this many px of Granny. */
 export const COIN_REACH_PX = 56;
-export const MAP_COIN_VALUE = 5;
-/** Coins are scattered per place reached, kept this far from any landmark, and this far from the map's edges. */
-export const COINS_PER_PLACE = 3;
+/** Coins stand this far from the place they belong to (and from every landmark), and this far from the map's edges. */
 const COIN_CLEAR_PX = 150;
-const COIN_RING_MIN_PX = 210;
-const COIN_RING_SPAN_PX = 150;
+const COIN_RING_MIN_PX = 190;
+const COIN_RING_SPAN_PX = 130;
 const GOLDEN_ANGLE = 2.399963;
-const COIN_TRIES = 5;
+const COIN_TRIES = 6;
 const COIN_RETRY_TURN = 0.9;
 
 /** An arrow at the screen's edge keeps this far inside it. */
@@ -28,30 +25,45 @@ export const BOB_PX = 6;
 export const STEPS_PER_SECOND = 3.2;
 export const SQUASH = 0.07;
 
-/** A coin to find: a stable id and where it lies on the map. */
+/** A coin to find: a stable id, its number in the set (what is saved when it is taken), what it is worth and where it lies on the map. */
 export interface CoinSpot {
   readonly id: string;
+  readonly index: number;
+  readonly value: number;
   readonly x: number;
   readonly y: number;
 }
 
+/** A landmark on the map: its place id and where it stands. */
+export interface Landmark extends Point {
+  readonly id: string;
+}
+
 /**
- * The coins scattered around the first `reached` places: COINS_PER_PLACE around each, at fixed
- * points worked out from the place's index (so they are the same every time the map opens), inside
- * `bounds`, clear of every landmark and, where given, above `maxY` (the controls' band).
+ * Where a set of map coins lies: `perPlace` by each of the `anchors` (the last places passed), a
+ * ring's distance from the landmark, at points worked out from the set's serial (so a reload shows
+ * the same coins and the next set puts them elsewhere), inside `bounds`, clear of every landmark
+ * (the later places, caged leaders and the pills are kept clear by the ring and the control band)
+ * and, where given, above `maxY` (the controls' band). Coins already `taken` are left out.
  */
-export function coinScatter(
-  places: readonly Point[],
-  reached: number,
+export function coinSpots(
+  landmarks: readonly Landmark[],
+  anchors: readonly string[],
+  perPlace: number,
+  serial: number,
+  value: number,
+  taken: readonly number[],
   bounds: Bounds,
   maxY: number | null = null,
 ): readonly CoinSpot[] {
   const coins: CoinSpot[] = [];
   const limitY = maxY === null ? bounds.maxY : Math.min(bounds.maxY, maxY);
-  for (let i = 0; i < Math.min(reached, places.length); i++) {
-    const place = places[i] as Point;
-    for (let k = 0; k < COINS_PER_PLACE; k++) {
-      const seed = i * COINS_PER_PLACE + k + 1;
+  anchors.forEach((anchor, j) => {
+    const place = landmarks.find((l) => l.id === anchor);
+    if (!place) return;
+    for (let k = 0; k < perPlace; k++) {
+      const index = j * perPlace + k;
+      const seed = serial * 7 + index + 1;
       const radius = COIN_RING_MIN_PX + ((seed * 47) % COIN_RING_SPAN_PX);
       for (let attempt = 0; attempt < COIN_TRIES; attempt++) {
         const angle = seed * GOLDEN_ANGLE + attempt * COIN_RETRY_TURN;
@@ -64,14 +76,17 @@ export function coinScatter(
           spot.x <= bounds.maxX &&
           spot.y >= bounds.minY &&
           spot.y <= limitY;
-        const clear = places.every((p) => Math.hypot(p.x - spot.x, p.y - spot.y) >= COIN_CLEAR_PX);
+        const clear = landmarks.every(
+          (p) => Math.hypot(p.x - spot.x, p.y - spot.y) >= COIN_CLEAR_PX,
+        );
         if (inside && clear) {
-          coins.push({ id: `${i}-${k}`, x: spot.x, y: spot.y });
+          if (!taken.includes(index))
+            coins.push({ id: `${serial}-${index}`, index, value, ...spot });
           break;
         }
       }
     }
-  }
+  });
   return coins;
 }
 

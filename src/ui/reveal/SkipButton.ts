@@ -1,35 +1,44 @@
 /**
- * The SKIP button of the gun reveal: there from the film's first frame, so
- * nobody has to sit through it (the owner: "it's a bit boring to have to
- * wait"). Pressing it jumps straight to the numbers and the USE IT / Later
- * buttons. It sits above the film (which fills the screen in its close-up)
- * rather than inside it, and goes once the numbers are up.
+ * The SKIP button of the gun reveal: there from the film's first frame, so nobody has to sit
+ * through it (the owner: "it's a bit boring to have to wait"; and, seeing it upright, cut off at
+ * the screen's edge). It stands at the bottom centre of what the screen shows, always fully on
+ * screen, at least `MIN_TAP` tall in screen pixels at any zoom the reveal's camera uses, above the
+ * film rather than inside it. Pressing it ends the reveal (a blaster just bought is equipped) or
+ * jumps a preview to its numbers.
  */
 
 import type Phaser from 'phaser';
 
-import { GAME_HEIGHT, GAME_WIDTH } from '../../config';
 import { createButton } from '../Button';
+import { MIN_TAP } from '../menu/menuFrame';
+import { view } from '../../utils/view';
+import { revealFrame } from './revealTiming';
 import { REVEAL_DEPTH } from './revealTiming';
+import { skipButtonSpot } from './skipRules';
 
-/** The button's centre: the bottom-right corner of the 1280x720 box the reveal is drawn in. */
-const SKIP_FROM_RIGHT = 140;
-const SKIP_FROM_BOTTOM = 76;
 const SKIP_MIN_WIDTH = 200;
+/** The `lg` button's own height, px. */
+const LG_HEIGHT = 84;
 
 /** Adds the button over the reveal and returns it; destroy it when there is nothing left to skip. */
 export function addSkipButton(
   scene: Phaser.Scene,
   onSkip: () => void,
 ): Phaser.GameObjects.Container {
+  const frame = revealFrame();
+  // What the screen shows ends at the view's bottom edge, scaled about its middle by the camera's zoom.
+  const bottom = view.centreY + view.height / 2 / frame.zoom;
+  const spot = skipButtonSpot(frame.zoom, bottom, view.centreX, LG_HEIGHT, MIN_TAP);
   return createButton(scene, {
-    x: GAME_WIDTH - SKIP_FROM_RIGHT,
-    y: GAME_HEIGHT - SKIP_FROM_BOTTOM,
+    x: spot.x,
+    y: spot.y,
     label: '',
     icon: 'skip',
     variant: 'secondary',
     size: 'lg',
     minWidth: SKIP_MIN_WIDTH,
     onClick: onSkip,
-  }).setDepth(REVEAL_DEPTH + 1);
+  })
+    .setScale(spot.scale)
+    .setDepth(REVEAL_DEPTH + 1);
 }
