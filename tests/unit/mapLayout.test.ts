@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { CARD_HEIGHT, CARD_WIDTH } from '../../src/scenes/home/homeLayout';
-import { PLATE_HEIGHT_PAD, mapLayout, type MapView } from '../../src/scenes/map/mapLayout';
+import {
+  BAND_PILL_WIDTH,
+  PLATE_HEIGHT_PAD,
+  RESTORED_PILL_WIDTH,
+  mapLayout,
+  type MapView,
+} from '../../src/scenes/map/mapLayout';
 import { PILL_BOTTOM, PLACE_SIZE } from '../../src/scenes/map/mapMarks';
 import { MIN_TAP, menuBottom, menuTop } from '../../src/ui/menu/menuFrame';
 import { viewSizeFor } from '../../src/utils/view';
@@ -17,6 +23,9 @@ function viewOf(windowWidth: number, windowHeight: number): MapView {
     portrait: size.portrait,
   };
 }
+
+/** The coin pill is 150 wide (StatPill). */
+const COIN_PILL_HALF_WIDTH = 75;
 
 const VIEWS: readonly (readonly [string, MapView])[] = [
   ['an upright phone (414 x 896)', viewOf(414, 896)],
@@ -47,6 +56,15 @@ describe('the map screen layout', () => {
         expect(at.coins.y).toBeGreaterThanOrEqual(top);
         expect(at.restored.y).toBeGreaterThanOrEqual(top);
         expect(at.coins.x).toBeLessThan(at.restored.x);
+      });
+
+      it('puts the band counter between the coin pill and the restored pill, clear of both', () => {
+        expect(at.band.y).toBe(at.restored.y);
+        expect(at.band.x + BAND_PILL_WIDTH / 2).toBeLessThan(
+          at.restored.x - RESTORED_PILL_WIDTH / 2,
+        );
+        expect(at.band.x - BAND_PILL_WIDTH / 2).toBeGreaterThan(at.coins.x + COIN_PILL_HALF_WIDTH);
+        expect(at.restored.x + RESTORED_PILL_WIDTH / 2).toBeLessThanOrEqual(v.right);
       });
 
       it('makes nothing a finger must hit smaller than MIN_TAP', () => {

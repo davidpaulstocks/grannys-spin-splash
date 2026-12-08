@@ -38,13 +38,14 @@ import { WaterCollisions } from '../game/WaterCollisions';
 import { ColourBloom } from './ColourBloom';
 import { GestureHints, TEACH_UNTIL_RESTORED } from './GestureHints';
 import { ShowFx } from './ShowFx';
+import { ShowLeader } from './ShowLeader';
 import { ShowGestures } from './ShowGestures';
 import { ShowHud } from './ShowHud';
 import { ShowRings } from './ShowRings';
 import { StrikeFx } from './StrikeFx';
 import { TapHint } from './TapHint';
 import { ShowVisitors } from './ShowVisitors';
-import { restoredCount } from '../../systems/Journey';
+import { isRestored, restoredCount } from '../../systems/Journey';
 import { saveManager } from '../../systems/SaveManager';
 import { showLayout } from './showLayout';
 import { FINALE_FRENZY_MS } from './showRules';
@@ -98,6 +99,8 @@ export interface ShowKit {
   readonly hints: GestureHints;
   readonly tapHint: TapHint;
   readonly strikes: StrikeFx;
+  /** The place's bandleader beside the stage (null when its picture is not loaded). */
+  readonly leader: ShowLeader | null;
 }
 
 /** Builds the show's parts, the first act already on the wall. */
@@ -239,6 +242,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
       gestureOf: (spinner) => gestures.gestureOf(spinner),
     }),
     fx: new ShowFx({ scene, spinners: () => wall.spinners, bloom: () => bloom }),
+    leader: ShowLeader.create(scene, world.id, isRestored(saveManager.load(), world.id)),
     hints: new GestureHints({
       scene,
       spinners: () => wall.spinners,

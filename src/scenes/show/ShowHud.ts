@@ -8,6 +8,7 @@
 
 import Phaser from 'phaser';
 
+import { SPRITE_KEYS } from '../../assets/keys';
 import { drawCoinIcon, drawStarIcon } from '../../ui/icons';
 import { addBaked, BAKED_SCALE, bakeGraphics, bakeGraphicsRect } from '../../utils/bake';
 import { COLOUR, COLOUR_HEX, shade } from '../../utils/colour';
@@ -35,6 +36,8 @@ const BAR_GLOSS_ALPHA = 0.3;
 const LOW_PULSE_HZ = 2.6;
 const LOW_PULSE_MAX_ALPHA = 0.9;
 const DROP_SIZE = 13;
+/** The painted watering can's height at the bar's end, px. */
+const CAN_HEIGHT = 52;
 const COIN_POP_SCALE = 1.1;
 const COIN_POP_MS = 110;
 /** A new number may pop the text at most this often, ms. */
@@ -183,9 +186,16 @@ export class ShowHud {
     this._fillLow = place(KEY.fillLow).setAlpha(0);
     this._fillTexW = this._fill.width;
     this._fillTexH = this._fill.height;
-    addBaked(_scene, KEY.drop)
-      .setPosition(bar.x + bar.height / 2 + 6, cy)
-      .setDepth(DEPTH + 2);
+    const canKey = SPRITE_KEYS.mapObject('watering_can');
+    if (_scene.textures.exists(canKey)) {
+      // The painted watering can stands on the bar's left end, a little taller than the bar.
+      const can = _scene.add.image(bar.x + bar.height / 2 + 6, cy, canKey).setDepth(DEPTH + 2);
+      can.setScale(CAN_HEIGHT / can.height);
+    } else {
+      addBaked(_scene, KEY.drop)
+        .setPosition(bar.x + bar.height / 2 + 6, cy)
+        .setDepth(DEPTH + 2);
+    }
     this.setAct(0, 0);
     this.update(0, 0, 0);
   }

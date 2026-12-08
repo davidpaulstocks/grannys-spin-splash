@@ -112,4 +112,12 @@ export interface ShowDebugState {
   /** The visitors on stage, by id. */
   readonly visitors: readonly string[];
   readonly encoreUsed: boolean;
+  /** The bandleader beside the stage: whether its colour is all back, how much of the sketch still shows, and where it stands. */
+  readonly leader: {
+    readonly freed: boolean;
+    readonly sketchAlpha: number;
+    readonly x: number;
+    readonly footY: number;
+    readonly height: number;
+  } | null;
 }

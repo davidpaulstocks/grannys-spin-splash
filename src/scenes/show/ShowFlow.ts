@@ -97,6 +97,8 @@ export class ShowFlow {
     state.wetness = outcome.wetness;
     state.actsDone = outcome.actsCompleted;
     kit.pay.stars = starsForActs(state.actsDone);
+    if (outcome.finale) kit.leader?.free(kit.fx);
+    else kit.leader?.setActs(state.actsDone);
     actCompleted(this._d.world.id, state.actsDone);
     const band = kit.wall.spinners;
     for (const spinner of band) {
@@ -158,6 +160,7 @@ export class ShowFlow {
     state.phase = 'dried';
     state.driedOut = true;
     state.dryMs = 0;
+    kit.leader?.dryOut();
     kit.visitors.dismissAll();
     this._end(false);
     kit.lights.rest();
@@ -223,6 +226,7 @@ export class ShowFlow {
       stars,
       coins: kit.pay.coins,
       ...(prize ? { chest: prize } : {}),
+      ...(record.restored ? { introduceLeaderOf: world.id } : {}),
       grannyAt: () => ({ x: kit.granny.x, y: kit.granny.y }),
       ...(encoreOffered(state) ? { encore: () => this._encore() } : {}),
       onPlay: () => {

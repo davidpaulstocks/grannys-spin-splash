@@ -20,6 +20,8 @@ import { DEFAULT_GRANNY_ID } from '../entities/granny/granny.data';
 import type { GrannyTalents } from '../entities/granny/granny.types';
 import { playRoundIntro, type RoundIntro } from '../entities/granny/roundIntro';
 import { NO_TALENTS, talentsFor } from '../entities/granny/talents';
+import { bandleaderFor } from '../entities/bandleader/bandleader.data';
+import { queuePicture } from '../utils/onDemandArt';
 import { queueGunArt } from '../entities/gun/gunArtLoader';
 import { DEFAULT_GUN_ID, GUN_DEFS } from '../entities/gun/gun.data';
 import type { GunDef } from '../entities/gun/gun.types';
@@ -30,7 +32,9 @@ import type { WorldDef } from '../entities/world/world.types';
 import { drawWorldBackground, preloadWorldBackground } from '../entities/world/worldBackgrounds';
 import { showStarted } from '../systems/funnel';
 import { saveManager } from '../systems/SaveManager';
-import { isFirstShowEver } from '../systems/Journey';
+import { isFirstShowEver, isRestored } from '../systems/Journey';
+import { SPRITE_KEYS } from '../assets/keys';
+import { CHEST_PICTURES } from './show/ShowChest';
 import type { MapSceneData, ShowSceneData } from '../types/sceneData';
 import { CountIn } from './game/CountIn';
 import { LEVEL_UP_ACCENT } from './game/levelUpAccent';
@@ -87,6 +91,14 @@ export class ShowScene extends Phaser.Scene {
   /** The blaster's picture and the place's painting (the dry layer is made from it) must be in before create(). */
   preload(): void {
     queueGunArt(this, [this._gun.id]);
+    const leader = bandleaderFor(this._world.id);
+    if (leader) queuePicture(this, leader.spriteKey, leader.path);
+    const can = SPRITE_KEYS.mapObject('watering_can');
+    queuePicture(this, can, SPRITE_KEYS.mapObjectPath('watering_can'));
+    // The chest opens only when a place is restored for the first time.
+    if (!isRestored(saveManager.load(), this._world.id)) {
+      for (const picture of CHEST_PICTURES) queuePicture(this, picture.key, picture.path);
+    }
     preloadWorldBackground(this, this._world.id);
   }
 
@@ -247,6 +259,7 @@ export class ShowScene extends Phaser.Scene {
     this._kit.input.destroy();
     this._kit.fire.showCursor();
     this._kit.bloom?.destroy();
+    this._kit.leader?.destroy();
     this._kit.rings.destroy();
     this._kit.tapHint.dismiss();
     this._kit.strikes.destroy();

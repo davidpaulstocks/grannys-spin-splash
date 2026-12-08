@@ -8,9 +8,12 @@ import type Phaser from 'phaser';
 
 import { BAKED_SCALE } from '../../utils/bake';
 import type { Point } from './mapRules';
-import { COIN_KEY } from './placeArt';
+import { SPRITE_KEYS } from '../../assets/keys';
+import { COIN_KEY, COIN_RADIUS } from './placeArt';
 import { coinsInReach, type CoinSpot } from './walkExtras';
 
+/** The painted coin is drawn this many px across (the baked one's width, a little bigger for the picture's margin). */
+const PAINTED_COIN_PX = (COIN_RADIUS + 4) * 2 * 1.3;
 const POP_SCALE = 1.7;
 const POP_MS = 180;
 const FLY_MS = 480;
@@ -31,6 +34,9 @@ export interface MapCoinsConfig {
 export class MapCoins {
   private readonly _images = new Map<string, Phaser.GameObjects.Image>();
   private readonly _flying: Phaser.GameObjects.Image[] = [];
+  /** The picture every coin wears (the painted one when it has loaded) and the scale that gives it its size. */
+  private readonly _key: string;
+  private readonly _base: number;
 
   constructor(
     private readonly _scene: Phaser.Scene,
@@ -38,8 +44,14 @@ export class MapCoins {
     private readonly _spots: readonly CoinSpot[],
     private readonly _config: MapCoinsConfig,
   ) {
+    const painted = SPRITE_KEYS.mapObject('map_coin');
+    const usePainted = _scene.textures.exists(painted);
+    this._key = usePainted ? painted : COIN_KEY;
+    this._base = usePainted
+      ? PAINTED_COIN_PX / Math.max(1, _scene.textures.get(painted).getSourceImage().width)
+      : BAKED_SCALE;
     for (const spot of _spots) {
-      const image = _scene.add.image(spot.x, spot.y, COIN_KEY).setScale(BAKED_SCALE);
+      const image = _scene.add.image(spot.x, spot.y, this._key).setScale(this._base);
       this._images.set(spot.id, image);
       parent.add(image);
     }
@@ -77,21 +89,21 @@ export class MapCoins {
     this._config.onCollect(spot);
     this._scene.tweens.add({
       targets: image,
-      scale: BAKED_SCALE * POP_SCALE,
+      scale: this._base * POP_SCALE,
       alpha: 0,
       duration: POP_MS,
       onComplete: () => image.destroy(),
     });
     const flier = this._scene.add
-      .image(from.x, from.y, COIN_KEY)
-      .setScale(BAKED_SCALE)
+      .image(from.x, from.y, this._key)
+      .setScale(this._base)
       .setDepth(FLY_DEPTH);
     this._flying.push(flier);
     this._scene.tweens.add({
       targets: flier,
       x: this._config.pill.x,
       y: this._config.pill.y,
-      scale: BAKED_SCALE * 0.6,
+      scale: this._base * 0.6,
       duration: FLY_MS,
       ease: 'Quad.In',
       onComplete: () => {

@@ -51,6 +51,7 @@ export function runExtras(kit: ShowKit, state: ShowState, time: number, delta: n
   const hand = kit.input.hasAimed() ? kit.fire.hand : null;
   kit.rings.update(time, kit.gestures.beatPhase(time), hand);
   kit.fx.update(time, playing);
+  kit.leader?.update(kit.gestures.beatPhase(time));
   const acting = playing && state.phase === 'play';
   if (acting) kit.tapHint.update(delta, hand, TAP_HINT_MARGIN);
   else kit.tapHint.dismiss();

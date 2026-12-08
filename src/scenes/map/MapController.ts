@@ -150,7 +150,9 @@ export class MapController {
       newStars: newStars ?? 0,
       touched: () => this.touched,
       refreshFog: () => this.applyFog(),
+      parade: this.rig.parade,
       onCounted: (count) => d.hud.setRestored(count),
+      onBand: (count, newest) => d.hud.setBand(count, newest, true),
       onOpened: (id) => {
         this.next = id;
         this.selected = id;
