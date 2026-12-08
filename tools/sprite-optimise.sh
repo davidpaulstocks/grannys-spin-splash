@@ -143,7 +143,7 @@ with open(os.path.join("tools", "initial-art.json")) as f:  # the script runs fr
     initial_art = json.load(f)
 
 
-MAP_OBJECTS = {"chest_closed.webp", "chest_open.webp", "watering_can.webp", "map_coin.webp", "map_star.webp", "signpost.webp", "cage.webp", "padlock.webp"}
+MAP_OBJECTS = {"chest_closed.webp", "chest_open.webp", "watering_can.webp", "map_coin.webp", "map_star.webp", "signpost.webp", "cage.webp", "cage_back.webp", "cage_front.webp", "padlock.webp"}
 
 
 def later_world_art(folder, name):

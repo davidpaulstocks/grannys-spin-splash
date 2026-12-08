@@ -1,6 +1,6 @@
 /**
  * The painted extras of 2026-12-08 (tools/bandleader-sheets.json, `npm run bandleaders`): one cartoon
- * animal who leads each world's band, the five Dry-lings and eight objects for the world map and the show. They are
+ * animal who leads each world's band, the five Dry-lings and ten objects for the world map and the show. They are
  * fetched by the screens that use them, never at start-up (tools/budget-check.ts leaves them out of
  * the first download). Nothing in a scene uses them yet.
  */
@@ -84,10 +84,12 @@ const MAP_OBJECT_ROWS: readonly (readonly [string, string])[] = [
   ['map_star', 'Gold star'],
   ['signpost', 'Signpost'],
   ['cage', 'Cage for a captured bandleader'],
+  ['cage_back', 'Cage, the layer behind the bandleader'],
+  ['cage_front', 'Cage, the layer in front of the bandleader'],
   ['padlock', 'Golden padlock with the Dry Spell sun'],
 ];
 
-/** The eight objects for the world map and the show: the six map objects, the cage a captured bandleader sits in and its padlock. */
+/** The ten objects for the world map and the show: the six map objects, the cage a captured bandleader sits in (`cage` whole, and its two layers) and its padlock. */
 export const MAP_OBJECTS: readonly ExtraPictureDef[] = MAP_OBJECT_ROWS.map(([id, name]) => ({
   id,
   name,
@@ -99,3 +101,18 @@ export const MAP_OBJECTS: readonly ExtraPictureDef[] = MAP_OBJECT_ROWS.map(([id,
 export function bandleaderFor(worldId: string): BandleaderDef | undefined {
   return BANDLEADERS.find((leader) => leader.worldId === worldId);
 }
+
+/**
+ * Where a bandleader stands in the two-layer cage, as fractions of the cage picture (`cage_back` and
+ * `cage_front` are the same size and are placed at the same point, so one box places both). Draw order:
+ * `cage_back`, then the bandleader, then `cage_front`. The bandleader's feet go at (feetX, feetY), on the
+ * floor ellipse between the far rim and the near rim, and it is scaled to fit inside an
+ * innerWidth x innerHeight box standing on that point (bottom centre at the feet), so the near bars cross it.
+ * Derived from tools/cage-layers.json (floor at y 294 of 360).
+ */
+export const CAGE_FIT = {
+  feetX: 0.5,
+  feetY: 0.81,
+  innerWidth: 0.66,
+  innerHeight: 0.58,
+} as const;

@@ -1,0 +1,13 @@
+{
+  "_comment": "How tools/split-cage.py cuts public/sprites/ui/cage.webp into two aligned layers drawn around a bandleader: cage_back (the whole cage, a little darker and cooler, so the creature stands in front of it) and cage_front (only what is in front of the creature: the dome and ring, the near rim, and the near bars named in frontBarsX). All numbers are pixels of the 286 x 360 cage picture. A bar is kept where it lies within barHalfWidth of its lane; a lane's x narrows towards the dome by the same curve as the cage (domeTopY to domeFullY).",
+  "source": "public/sprites/ui/cage.webp",
+  "centreX": 143,
+  "floorY": 294,
+  "domeTopY": 70,
+  "domeFullY": 190,
+  "domeTopSpread": 0.12,
+  "frontBarsX": [26, 66, 110, 186, 217, 258],
+  "barHalfWidth": 13,
+  "domeKeepAboveY": 96,
+  "backTint": [0.78, 0.84, 0.95]
+}
