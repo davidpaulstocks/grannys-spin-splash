@@ -123,3 +123,10 @@ export const WATER_STRENGTHS = [0.25, 0.6, 1] as const;
 /** Seconds between the strikes of one material, and after its last. */
 export const WATER_STEP = 0.45;
 export const WATER_GAP = 0.5;
+
+/** A blaster voice's audition: two seconds of spray, then this many blasts, the first this long in and each this far apart, then a tail (all seconds). */
+export const BLASTER_SPRAY_SECONDS = 2;
+export const BLASTER_BLAST_COUNT = 3;
+export const BLASTER_BLAST_AT = 2.4;
+export const BLASTER_BLAST_STEP = 0.6;
+export const BLASTER_TAIL = 0.6;

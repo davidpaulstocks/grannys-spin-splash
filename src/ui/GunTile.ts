@@ -106,6 +106,8 @@ function addTickBadge(
   parts.push(badge);
 }
 
+/** A tile's price is printed compactly past this many characters ("2.1M" rather than "2,100,000"), so it stays big enough to read. */
+const TILE_PRICE_CHARS = 7;
 /** The bolt's Ink outline is this much bigger than its gold. */
 const BOLT_GROW = 5;
 
@@ -120,7 +122,7 @@ function addInfoLine(
   const y = height * LINE_Y_FRACTION;
   const maxWidth = width - LINE_PADDING * 2;
   // A picture, then a number: a lightning bolt and its power when owned, a coin and its price when not.
-  const words = item.owned ? item.power : formatCount(item.price);
+  const words = item.owned ? item.power : formatCount(item.price, TILE_PRICE_CHARS);
   const price = scene.add
     .text(0, y, words, textStyle('buttonM', COLOUR_HEX.ink, COLOUR_HEX.cloud))
     .setOrigin(0, 0.5);

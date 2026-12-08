@@ -142,20 +142,30 @@ describe('formatCount', () => {
     expect(formatCount(2000)).toBe('2,000');
   });
 
-  it('prints big numbers compactly from 100,000', () => {
+  it('prints whole digits with separators up to 9,999,999', () => {
     expect(formatCount(99999)).toBe('99,999');
-    expect(formatCount(100000)).toBe('100K');
-    expect(formatCount(125000)).toBe('125K');
-    expect(formatCount(999499)).toBe('999K');
-    expect(formatCount(999500)).toBe('1M');
-    expect(formatCount(2000000)).toBe('2M');
-    expect(formatCount(2500000)).toBe('2.5M');
-    expect(formatCount(7_630_000)).toBe('7.6M');
+    expect(formatCount(100000)).toBe('100,000');
+    expect(formatCount(2000000)).toBe('2,000,000');
+    expect(formatCount(5_000_000)).toBe('5,000,000');
+    expect(formatCount(9_999_999)).toBe('9,999,999');
+    expect(formatCount(0)).toBe('0');
+  });
+
+  it('prints compactly from ten million', () => {
+    expect(formatCount(9_999_999.6)).toBe('10M');
+    expect(formatCount(10_000_000)).toBe('10M');
     expect(formatCount(99_940_000)).toBe('99.9M');
     expect(formatCount(99_960_000)).toBe('100M');
     expect(formatCount(125_000_000)).toBe('125M');
     expect(formatCount(1_230_000_000)).toBe('1.2B');
-    expect(formatCount(0)).toBe('0');
+  });
+
+  it('prints compactly where a caller has little room', () => {
+    expect(formatCount(330_000, 7)).toBe('330,000');
+    expect(formatCount(2_100_000, 7)).toBe('2.1M');
+    expect(formatCount(999_500, 6)).toBe('1M');
+    expect(formatCount(125_000, 5)).toBe('125K');
+    expect(formatCount(950, 1)).toBe('950');
   });
 });
 

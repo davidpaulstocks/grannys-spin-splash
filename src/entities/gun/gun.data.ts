@@ -37,6 +37,9 @@ export const GUN_UPGRADE_ROUNDING = 100;
 export const GUN_SHOW_SCALE_MAX = 1.5;
 export const GUN_HAND_SCALE_MAX = 1.25;
 
+/** What MEGA CANNON, the top of the hand-set ladder, costs. */
+const MEGA_CANNON_COST = GUN_LADDER_BASE[GUN_LADDER_BASE.length - 1]?.cost ?? 0;
+
 /** A gun beyond MEGA CANNON: priced and boosted by the rule below, in the order listed. */
 interface LadderGun {
   readonly id: string;
@@ -72,15 +75,22 @@ const LAST_GUN: LadderGun = {
   rarity: 'ultimate',
 };
 /**
- * Price and power rise together past MEGA CANNON: each new gun costs this many times the last and
- * pays this many times the coins, so a new gun keeps arriving at the same pace however long the
- * ladder gets. The displayed POWER grows by `LADDER_RATING_STEP`. The step was 1.25 while the
- * ladder had thirty-two guns; with eighty it is 1.2, which keeps exactly the same pace (the price
- * of the next gun over the coins this one pays is unchanged) and keeps the last gun's price in
- * billions instead of trillions.
+ * The most a blaster costs: the last on the ladder (the Macaron Blaster) is priced at exactly this.
+ * It was 160 billion with a fixed 1.2 step (2026-12-05); a child cannot read that, and the Dry
+ * Spell plan (docs/DRY_SPELL_PLAN.md section 5) asks that the largest number a player sees is in
+ * the low millions, so the step is now worked out to land here (2026-12-08).
  */
-export const LADDER_PRICE_STEP = 1.2;
-export const LADDER_BOOST_STEP = 1.2;
+export const LADDER_TOP_COST = 5_000_000;
+/** How many blasters stand above MEGA CANNON: the extended ones and the Macaron Blaster. */
+const BLASTERS_PAST_TOP = EXTENDED_GUNS.length + 1;
+/**
+ * Price and power rise together past MEGA CANNON: each new gun costs this many times the last and
+ * pays this many times the coins, so a new gun keeps arriving at the same pace. The step is the
+ * one that takes the last gun to `LADDER_TOP_COST` (about 1.015). The displayed POWER keeps its
+ * own, steeper step (`LADDER_RATING_STEP`, 1.2) so later blasters still look stronger.
+ */
+export const LADDER_PRICE_STEP = (LADDER_TOP_COST / MEGA_CANNON_COST) ** (1 / BLASTERS_PAST_TOP);
+export const LADDER_BOOST_STEP = LADDER_PRICE_STEP;
 export const LADDER_RATING_STEP = 1.2;
 /** Prices and ratings are rounded to this many significant digits (tidy figures); boosts to one decimal. */
 const LADDER_SIGNIFICANT_DIGITS = 2;
@@ -98,16 +108,19 @@ function extendLadder(base: readonly GunLadderEntry[]): GunLadderEntry[] {
   let cost = top.cost;
   let boost = top.coinBoost;
   let rating = top.powerRating;
+  let priced = top.cost;
   return [...EXTENDED_GUNS, LAST_GUN].map((gun, i) => {
     cost *= LADDER_PRICE_STEP;
     boost *= LADDER_BOOST_STEP;
     rating *= LADDER_RATING_STEP;
+    // Rounded to two figures but never below the blaster before (rounding must not reorder prices).
+    priced = Math.max(priced, roundSignificant(cost, LADDER_SIGNIFICANT_DIGITS));
     return {
       order: top.order + i + 1,
       id: gun.id,
       name: gun.name,
       rarity: gun.rarity ?? 'mythic',
-      cost: roundSignificant(cost, LADDER_SIGNIFICANT_DIGITS),
+      cost: priced,
       coinBoost: Number(boost.toFixed(LADDER_BOOST_DECIMALS)),
       powerRating: roundSignificant(rating, LADDER_SIGNIFICANT_DIGITS),
     };
