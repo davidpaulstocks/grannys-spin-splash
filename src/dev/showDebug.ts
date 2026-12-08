@@ -6,6 +6,7 @@
  *   __showDebug.state()          // phase, act, act progress, wetness, mean charge, each musician's gesture, combo, visitors, coins
  *   __showDebug.blast(2)         // a tap blast on the musician at seat 2
  *   __showDebug.sweep(2)         // the aim crossing the musician at seat 2
+ *   __showDebug.dryling('boss')  // Sir Blowdry arrives at once ('small' for act two's); __showDebug.soak() soaks them away
  *   __showDebug.fill()           // every musician on stage to full speed (completes the act)
  *   __showDebug.step(3000)       // advances the game 3 s by hand, drawing every frame
  *   __showDebug.cost(240)        // ms per frame over 240 frames with the colour layer on and off
@@ -31,6 +32,10 @@ export interface ShowDebug {
   blast(seat: number): void;
   /** The aim crosses the musician at this seat, as a sweep over it would. */
   sweep(seat: number): void;
+  /** A Dry-ling arrives at once: `small` (act two's) or `boss` (Sir Blowdry). */
+  dryling(which: 'small' | 'boss'): void;
+  /** The Dry-lings on stage are soaked away at once. */
+  soak(): void;
   step(ms: number): void;
   /** Mean milliseconds a frame takes (update and draw) with the colour layer on, then off. */
   cost(frames: number): { readonly bloomOn: number; readonly bloomOff: number } | null;
@@ -66,6 +71,8 @@ export function installShowDebug(game: Phaser.Game): ShowDebug {
     fill: () => scene()?._fillBand(),
     blast: (seat) => scene()?._blast(seat),
     sweep: (seat) => scene()?._sweep(seat),
+    dryling: (which) => scene()?._summon(which),
+    soak: () => scene()?._soak(),
     step,
     cost: (frames) => {
       const show = scene();

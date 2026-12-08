@@ -92,6 +92,10 @@ export class Spinner extends Phaser.GameObjects.Container {
   locked = false;
   /** A sitter is on it (entities/visitor): frozen as it was, not playing, cannot charge. Not a drop-out. */
   silenced = false;
+  /** How many times as fast it winds down as usual (a Dry-ling's warm air): 1 when nothing dries it. */
+  decayScale = 1;
+  /** A Dry-ling sits beside it: it cannot hold full speed, so it winds down the moment it is not being fed. */
+  dried = false;
   /** How long this spinner holds at top speed before winding down — set per gig, see gigs.data.ts. */
   holdMs = MAX_SPEED_HOLD_MS;
   /** Remaining decay-free grace after being topped right up, ms — see MAX_SPEED_HOLD_MS. */
@@ -153,10 +157,11 @@ export class Spinner extends Phaser.GameObjects.Container {
       this._frozenUpdate(time, dt);
       return null;
     }
+    if (this.dried) this._holdUntilMs = 0;
     if (this._holdUntilMs > 0) {
       this._holdUntilMs = Math.max(0, this._holdUntilMs - deltaMs);
     } else if (!this.locked) {
-      this.currentSpeed = Math.max(0, this.currentSpeed - this.def.decay * dt);
+      this.currentSpeed = Math.max(0, this.currentSpeed - this.def.decay * this.decayScale * dt);
     }
     this._bladeGfx.rotation += this.currentSpeed * SPIN_ROTATION_FACTOR * dt;
     this._picture?.setRotation(this._bladeGfx.rotation);

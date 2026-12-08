@@ -37,6 +37,7 @@ import { TapBlast } from '../game/TapBlast';
 import { WaterCollisions } from '../game/WaterCollisions';
 import { ColourBloom } from './ColourBloom';
 import { GestureHints, TEACH_UNTIL_RESTORED } from './GestureHints';
+import { ShowDrylings } from './ShowDrylings';
 import { ShowFx } from './ShowFx';
 import { ShowLeader } from './ShowLeader';
 import { ShowGestures } from './ShowGestures';
@@ -96,6 +97,7 @@ export interface ShowKit {
   readonly rings: ShowRings;
   readonly fx: ShowFx;
   readonly visitors: ShowVisitors;
+  readonly drylings: ShowDrylings;
   readonly hints: GestureHints;
   readonly tapHint: TapHint;
   readonly strikes: StrikeFx;
@@ -154,6 +156,16 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     act: c.act,
     firstShow: c.firstShow,
   });
+  const fx = new ShowFx({ scene, spinners: () => wall.spinners, bloom: () => bloom });
+  const drylings = new ShowDrylings({
+    scene,
+    world,
+    gun,
+    pay,
+    fx,
+    spinners: () => wall.spinners,
+    firstShow: c.firstShow,
+  });
   const strikes = new StrikeFx(scene);
   const gestures = new ShowGestures({
     scene,
@@ -169,7 +181,9 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
   const collisions = new WaterCollisions({
     scene,
     pool,
-    visitors,
+    visitors: {
+      tryBlock: (particle) => drylings.tryBlock(particle) || visitors.tryBlock(particle),
+    },
     fillScale: (spinner) => gestures.fillScale(spinner),
     spinners: wall.spinners,
     activeSpinners: () => wall.spinners,
@@ -185,6 +199,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     gun: () => gun,
     live: c.playing,
     blastScale: (spinner, time) => gestures.blastScale(spinner, time),
+    takeTap: (point) => drylings.tapAt(point),
     onHit: (spinner, time) => {
       if (frenzy.active) pay.frenzyTap(spinner);
       gestures.onBlast(spinner, time);
@@ -204,7 +219,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     jet,
     gun,
     activeSpinners: () => wall.spinners,
-    visitorPoints: () => visitors.aimPoints,
+    visitorPoints: () => [...visitors.aimPoints, ...drylings.aimPoints],
   });
   createPauseButton(scene, input, c.onPause);
   return {
@@ -228,6 +243,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     gestures,
     tapBlast,
     visitors,
+    drylings,
     strikes,
     tapHint: new TapHint({
       scene,
@@ -241,7 +257,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
       spinners: () => wall.spinners,
       gestureOf: (spinner) => gestures.gestureOf(spinner),
     }),
-    fx: new ShowFx({ scene, spinners: () => wall.spinners, bloom: () => bloom }),
+    fx,
     leader: ShowLeader.create(scene, world.id, isRestored(saveManager.load(), world.id)),
     hints: new GestureHints({
       scene,

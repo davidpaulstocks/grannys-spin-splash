@@ -1,0 +1,27 @@
+/**
+ * The painted pictures a show fetches when it starts (never at start-up): the place's bandleader,
+ * its small Dry-ling, Sir Blowdry, the watering can on the wetness bar and, until the place has
+ * been restored once, the chest.
+ */
+
+import type Phaser from 'phaser';
+
+import { SPRITE_KEYS } from '../../assets/keys';
+import { bandleaderFor } from '../../entities/bandleader/bandleader.data';
+import { drylingPicture } from '../../entities/dryling/dryling.data';
+import { smallDrylingFor } from '../../entities/dryling/drylingRules';
+import { queuePicture } from '../../utils/onDemandArt';
+import { CHEST_PICTURES } from './ShowChest';
+
+/** Queues the show's pictures on the scene's loader (call from `preload`). `restored`: the place has been restored before. */
+export function queueShowPictures(scene: Phaser.Scene, worldId: string, restored: boolean): void {
+  const leader = bandleaderFor(worldId);
+  if (leader) queuePicture(scene, leader.spriteKey, leader.path);
+  for (const picture of [drylingPicture(smallDrylingFor(worldId)), drylingPicture('boss')]) {
+    queuePicture(scene, picture.key, picture.path);
+  }
+  const can = SPRITE_KEYS.mapObject('watering_can');
+  queuePicture(scene, can, SPRITE_KEYS.mapObjectPath('watering_can'));
+  // The chest opens only when a place is restored for the first time.
+  if (!restored) for (const p of CHEST_PICTURES) queuePicture(scene, p.key, p.path);
+}

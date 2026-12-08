@@ -37,7 +37,10 @@ export function runShow(
     drainScale: state.drainScale,
     floor: floorFor(state.firstShow, state.act),
   });
-  state.progress = stepProgress(state.progress, mean, delta / 1000);
+  state.progress = kit.drylings.capProgress(
+    stepProgress(state.progress, mean, delta / 1000),
+    state.act,
+  );
   kit.hud.setProgress(state.progress);
   if (state.progress >= 1) flow.actFull();
   if (state.wetness <= 0) flow.dryOut();
@@ -58,5 +61,14 @@ export function runExtras(kit: ShowKit, state: ShowState, time: number, delta: n
   // One hand at a time: the tap hand comes first.
   if (acting && !kit.tapHint.showing) kit.hints.update(time);
   else kit.hints.dismiss(time);
-  kit.visitors.update(time, delta, acting);
+  kit.drylings.update({
+    time,
+    delta,
+    act: state.act,
+    actMs: state.actMs,
+    progress: state.progress,
+    acting,
+  });
+  // A visitor never shares the wall with a Dry-ling.
+  kit.visitors.update(time, delta, acting && !kit.drylings.out);
 }

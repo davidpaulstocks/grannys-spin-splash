@@ -73,7 +73,7 @@ export class ShowFlow {
     const bonus = withFullBandBonus(state.progress, time - state.lastBonusAt);
     if (!bonus.gained) return;
     state.lastBonusAt = time;
-    state.progress = bonus.progress;
+    state.progress = kit.drylings.capProgress(bonus.progress, state.act);
     kit.hud.setProgress(state.progress);
     kit.hud.bonusPulse();
     kit.bloom?.wave(time);
@@ -93,6 +93,7 @@ export class ShowFlow {
     state.progress = 1;
     kit.hud.setProgress(1);
     kit.visitors.dismissAll();
+    kit.drylings.dismissAll();
     const outcome = completeAct(state.act, state.wetness);
     state.wetness = outcome.wetness;
     state.actsDone = outcome.actsCompleted;
@@ -162,6 +163,7 @@ export class ShowFlow {
     state.dryMs = 0;
     kit.leader?.dryOut();
     kit.visitors.dismissAll();
+    kit.drylings.dismissAll();
     this._end(false);
     kit.lights.rest();
     kit.frenzy.cutShort();

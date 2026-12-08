@@ -28,6 +28,8 @@ export function showDebugState(kit: ShowKit, state: ShowState): ShowDebugState {
     combo: kit.gestures.combo,
     visitors: kit.visitors.liveIds,
     encoreUsed: state.encoreUsed,
+    drylings: kit.drylings.live,
+    bossDefeated: kit.drylings.bossDefeated,
     leader: kit.leader
       ? { freed: kit.leader.freed, sketchAlpha: kit.leader.sketchAlpha, ...kit.leader.spot }
       : null,

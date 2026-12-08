@@ -20,8 +20,6 @@ import { DEFAULT_GRANNY_ID } from '../entities/granny/granny.data';
 import type { GrannyTalents } from '../entities/granny/granny.types';
 import { playRoundIntro, type RoundIntro } from '../entities/granny/roundIntro';
 import { NO_TALENTS, talentsFor } from '../entities/granny/talents';
-import { bandleaderFor } from '../entities/bandleader/bandleader.data';
-import { queuePicture } from '../utils/onDemandArt';
 import { queueGunArt } from '../entities/gun/gunArtLoader';
 import { DEFAULT_GUN_ID, GUN_DEFS } from '../entities/gun/gun.data';
 import type { GunDef } from '../entities/gun/gun.types';
@@ -33,12 +31,11 @@ import { drawWorldBackground, preloadWorldBackground } from '../entities/world/w
 import { showStarted } from '../systems/funnel';
 import { saveManager } from '../systems/SaveManager';
 import { isFirstShowEver, isRestored } from '../systems/Journey';
-import { SPRITE_KEYS } from '../assets/keys';
-import { CHEST_PICTURES } from './show/ShowChest';
 import type { MapSceneData, ShowSceneData } from '../types/sceneData';
 import { CountIn } from './game/CountIn';
 import { LEVEL_UP_ACCENT } from './game/levelUpAccent';
 import { bindPauseHandlers } from './game/pauseHandlers';
+import { queueShowPictures } from './show/showPictures';
 import { buildShowKit, type ShowKit } from './show/showKit';
 import { showMemory } from './show/showMemory';
 import { actSizes, drainScaleFor, fullBand, WETNESS_MAX } from './show/showRules';
@@ -91,14 +88,7 @@ export class ShowScene extends Phaser.Scene {
   /** The blaster's picture and the place's painting (the dry layer is made from it) must be in before create(). */
   preload(): void {
     queueGunArt(this, [this._gun.id]);
-    const leader = bandleaderFor(this._world.id);
-    if (leader) queuePicture(this, leader.spriteKey, leader.path);
-    const can = SPRITE_KEYS.mapObject('watering_can');
-    queuePicture(this, can, SPRITE_KEYS.mapObjectPath('watering_can'));
-    // The chest opens only when a place is restored for the first time.
-    if (!isRestored(saveManager.load(), this._world.id)) {
-      for (const picture of CHEST_PICTURES) queuePicture(this, picture.key, picture.path);
-    }
+    queueShowPictures(this, this._world.id, isRestored(saveManager.load(), this._world.id));
     preloadWorldBackground(this, this._world.id);
   }
 
@@ -260,6 +250,7 @@ export class ShowScene extends Phaser.Scene {
     this._kit.fire.showCursor();
     this._kit.bloom?.destroy();
     this._kit.leader?.destroy();
+    this._kit.drylings.destroy();
     this._kit.rings.destroy();
     this._kit.tapHint.dismiss();
     this._kit.strikes.destroy();
@@ -288,6 +279,16 @@ export class ShowScene extends Phaser.Scene {
   _sweep(seat: number): void {
     const spinner = this._kit.wall.spinners[seat];
     if (spinner) this._kit.gestures.crossNow(spinner, SWEEP_GAIN_BASE);
+  }
+
+  /** Dev tools: a Dry-ling arrives at once. */
+  _summon(which: 'small' | 'boss'): void {
+    this._kit.drylings.summon(which);
+  }
+
+  /** Dev tools: the Dry-lings on stage are soaked away at once. */
+  _soak(): void {
+    this._kit.drylings.soak();
   }
 
   /** Dev tools: every musician on stage to full speed, as a player filling the band would. */

@@ -52,6 +52,8 @@ export interface TapBlastDeps {
   readonly live: () => boolean;
   /** A blast has landed on this instrument, at scene time `time`. */
   readonly onHit?: (spinner: Spinner, time: number) => void;
+  /** A press at this point: true when something other than an instrument took it (the Show's Dry-lings), which ends the blast. */
+  readonly takeTap?: (point: { readonly x: number; readonly y: number }) => boolean;
   /** How much of the usual blast this instrument takes (the Show's gestures). Absent: all of it. */
   readonly blastScale?: (spinner: Spinner, time: number) => number;
 }
@@ -77,6 +79,12 @@ export class TapBlast {
           x: clamp(pivot.x + (raw.x - pivot.x) * AIM_REACH_GAIN, view.left, view.right),
           y: clamp(pivot.y + (raw.y - pivot.y) * AIM_REACH_GAIN, view.top, view.bottom),
         };
+    if (d.takeTap?.(point)) {
+      waterSound.setBlaster(d.gun().projectile);
+      waterSound.blast(((point.x - view.left) / (view.right - view.left)) * 2 - 1);
+      this._ring(point.x, point.y, COLOUR.sunnyGold, RING);
+      return;
+    }
     const spinners = d.spinners();
     const bodies = spinners.map((s) => ({ id: s.id, x: s.x, y: s.y, r: s.def.r * s.scaleX }));
     const hit = resolveFreeAim(point, bodies, BLAST_REACH_SCALE, BLAST_REACH_EXTRA, AIM_BODY_EDGE);

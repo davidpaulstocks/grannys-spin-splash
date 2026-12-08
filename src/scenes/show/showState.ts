@@ -112,6 +112,14 @@ export interface ShowDebugState {
   /** The visitors on stage, by id. */
   readonly visitors: readonly string[];
   readonly encoreUsed: boolean;
+  /** The Dry-lings on stage, and whether Sir Blowdry has been soaked away. */
+  readonly drylings: readonly {
+    readonly kind: string;
+    readonly x: number;
+    readonly y: number;
+    readonly health: number;
+  }[];
+  readonly bossDefeated: boolean;
   /** The bandleader beside the stage: whether its colour is all back, how much of the sketch still shows, and where it stands. */
   readonly leader: {
     readonly freed: boolean;
