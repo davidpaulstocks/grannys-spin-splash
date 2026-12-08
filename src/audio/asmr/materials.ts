@@ -64,6 +64,12 @@ const MATERIAL_BY_INSTRUMENT: Readonly<Partial<Record<InstrumentId, Material>>> 
   clap: 'wood',
   syn_chip_noise: 'wood',
   syn_pad: 'string',
+  syn_steelpan: 'metal',
+  syn_kalimba: 'wood',
+  syn_glass: 'glass',
+  syn_whip: 'wood',
+  syn_tick: 'wood',
+  syn_rattle: 'wood',
 };
 
 function isFamily(subject: string): subject is InstrumentFamily {

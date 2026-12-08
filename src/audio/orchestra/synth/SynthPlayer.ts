@@ -9,7 +9,8 @@
 import type { InstrumentNote, InstrumentPlayer } from '../instrumentPlayer';
 import { sampleBank } from '../SampleBank';
 import type { InstrumentId } from '../score.types';
-import { isSynthInstrument, SYNTH_VOICES } from './registry';
+import { isSynthInstrument, isUnpitchedSynth, SYNTH_VOICES } from './registry';
+import { CENTS_PER_SEMITONE } from './synthKit.data';
 import { VoiceBudget } from './VoiceBudget';
 
 export class SynthPlayer implements InstrumentPlayer {
@@ -32,7 +33,14 @@ export class SynthPlayer implements InstrumentPlayer {
     const voice = SYNTH_VOICES[instrument];
     const end = voice.endOf(when, options.holdSeconds);
     if (!this._budget.tryAcquire(ctx.currentTime, when, end)) return;
-    voice.build({ ctx, dest, midi, when, gain: options.gain, hold: options.holdSeconds }, end);
+    // A doubling's second copy is a fraction of a semitone sharp; unpitched voices have no pitch to move.
+    const pitch = isUnpitchedSynth(instrument)
+      ? midi
+      : midi + (options.detuneCents ?? 0) / CENTS_PER_SEMITONE;
+    voice.build(
+      { ctx, dest, midi: pitch, when, gain: options.gain, hold: options.holdSeconds },
+      end,
+    );
   }
 }
 

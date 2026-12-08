@@ -17,8 +17,8 @@
  */
 
 import { Ducker, FxChain, PLAIN_ROUTE, delayUnit, type ChannelRoute, type Stage } from './effects';
-import { buildAmp, createImpulse } from './graphParts';
-import type { Room, Score, ScoreFx } from './score.types';
+import { buildAmp, buildTremolo, createImpulse } from './graphParts';
+import type { Room, Score, ScoreFx, Tremolo } from './score.types';
 
 /** The hall's own tone, before the reverb. */
 const REVERB_TONE_HZ = 4200;
@@ -72,6 +72,8 @@ export class OrchestraGraph {
   /** What notes connect to: the fader itself, or the amp in front of it for a driven channel. */
   private readonly _inputs = new Map<string, AudioNode>();
   private readonly _faderTargets = new Map<string, number>();
+  /** The oscillators moving tremolo channels' levels, stopped when the channels are dropped. */
+  private readonly _wobblers: OscillatorNode[] = [];
   private _room: Room = HALL_ROOM;
 
   constructor(ctx: BaseAudioContext, destination: AudioNode, room: Room = HALL_ROOM) {
@@ -160,6 +162,7 @@ export class OrchestraGraph {
    * `pan` is −1 (left) to 1 (right) and only applies at creation — a
    * musician's seat doesn't move mid-round. `route` says whether the channel
    * is spared the score's duck and whether it feeds its per-seat delay.
+   * `tremolo` puts an amplitude wobble on this channel alone (after the amp, before the fader).
    */
   channel(
     id: string,
@@ -167,6 +170,7 @@ export class OrchestraGraph {
     initialGain = 0,
     drive = 0,
     route: ChannelRoute = PLAIN_ROUTE,
+    tremolo?: Tremolo,
   ): AudioNode {
     const existing = this._inputs.get(id);
     if (existing) return existing;
@@ -180,7 +184,13 @@ export class OrchestraGraph {
     panner.connect(route.bypassDuck ? this._mix : this._duckBus);
     if (route.delaySend && this._delay) panner.connect(this._delay.input);
     this._faders.set(id, fader);
-    const input = drive > 0 ? buildAmp(this._ctx, drive, fader) : fader;
+    let head: AudioNode = fader;
+    if (tremolo) {
+      const stage = buildTremolo(this._ctx, tremolo, fader);
+      this._wobblers.push(stage.lfo);
+      head = stage.input;
+    }
+    const input = drive > 0 ? buildAmp(this._ctx, drive, head) : head;
     this._inputs.set(id, input);
     return input;
   }
@@ -238,6 +248,7 @@ export class OrchestraGraph {
   /** Drops every channel so the next round seats its musicians afresh (a new world has a different wall). */
   resetChannels(): void {
     for (const fader of this._faders.values()) fader.disconnect();
+    for (const wobbler of this._wobblers.splice(0)) wobbler.stop();
     this._faders.clear();
     this._inputs.clear();
     this._faderTargets.clear();

@@ -13,6 +13,8 @@ export interface InstrumentNote {
   readonly gain: number;
   /** Bowed or blown notes: seconds until release. Omit to let the note ring out. */
   readonly holdSeconds?: number;
+  /** Cents sharp of the written pitch (a doubling's second copy); ignored by unpitched instruments. */
+  readonly detuneCents?: number;
 }
 
 export interface InstrumentPlayer {

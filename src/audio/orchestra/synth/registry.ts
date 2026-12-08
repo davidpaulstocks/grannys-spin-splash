@@ -15,6 +15,9 @@ import {
   pad,
   pluck,
 } from './pitchedVoices';
+import { banjo, bassFm, kalimba, steelpan } from './pluckedTwoVoices';
+import { brass, glass, harmonica, organ, strings } from './sustainedVoices';
+import { crowd, rattle, tick, whip, wind } from './textureVoices';
 import type { VoiceDef } from './VoiceDef';
 import { robot, shoutHey, shoutHo, voxAah, voxOoh } from './voxVoices';
 
@@ -53,6 +56,20 @@ export const SYNTH_VOICES: Readonly<Record<SynthInstrumentId, VoiceDef>> = {
   syn_cowbell: cowbell,
   syn_zap: zap,
   syn_riser: riser,
+  syn_steelpan: steelpan,
+  syn_kalimba: kalimba,
+  syn_banjo: banjo,
+  syn_harmonica: harmonica,
+  syn_strings: strings,
+  syn_brass: brass,
+  syn_organ: organ,
+  syn_glass: glass,
+  syn_bass_fm: bassFm,
+  syn_wind: wind,
+  syn_whip: whip,
+  syn_tick: tick,
+  syn_rattle: rattle,
+  syn_crowd: crowd,
 };
 
 /** Every synthesised instrument id, in the order above. */
@@ -78,6 +95,11 @@ const UNPITCHED_SYNTHS: ReadonlySet<SynthInstrumentId> = new Set<SynthInstrument
   'syn_cowbell',
   'syn_zap',
   'syn_riser',
+  'syn_wind',
+  'syn_whip',
+  'syn_tick',
+  'syn_rattle',
+  'syn_crowd',
 ]);
 
 /** True for a synthesised instrument that takes midi 0 because it has no pitch. */

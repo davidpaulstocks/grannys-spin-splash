@@ -48,6 +48,7 @@ function fakeContext() {
     createOscillator: () =>
       source({ frequency: param(), detune: param(), type: 'sine', setPeriodicWave: vi.fn() }),
     createBiquadFilter: () => node({ frequency: param(), Q: param(), type: 'lowpass' }),
+    createDelay: () => node({ delayTime: param() }),
     createBufferSource: () => source({ playbackRate: param(), buffer: null, loop: false }),
     createBuffer: (_channels: number, length: number) => ({
       getChannelData: () => new Float32Array(length),
@@ -64,7 +65,7 @@ const WHEN = 1;
 
 describe('synthesised instruments', () => {
   it('has a voice, a family and a picture for every id', () => {
-    expect(SYNTH_INSTRUMENT_IDS.length).toBeGreaterThanOrEqual(31);
+    expect(SYNTH_INSTRUMENT_IDS.length).toBeGreaterThanOrEqual(45);
     for (const id of SYNTH_INSTRUMENT_IDS) {
       expect(SYNTH_VOICES[id], id).toBeDefined();
       expect(isSynthInstrument(id)).toBe(true);
@@ -126,6 +127,64 @@ describe('synthesised instruments', () => {
   });
 });
 
+describe('the second set of voices', () => {
+  const NEW_IDS = [
+    'syn_steelpan',
+    'syn_kalimba',
+    'syn_banjo',
+    'syn_harmonica',
+    'syn_strings',
+    'syn_brass',
+    'syn_organ',
+    'syn_glass',
+    'syn_bass_fm',
+    'syn_wind',
+    'syn_whip',
+    'syn_tick',
+    'syn_rattle',
+    'syn_crowd',
+  ] as const satisfies readonly SynthInstrumentId[];
+
+  it('registers every one of them', () => {
+    for (const id of NEW_IDS) expect(SYNTH_INSTRUMENT_IDS, id).toContain(id);
+  });
+
+  it('bends the steel pan up into pitch, and the harmonica into each note', () => {
+    for (const id of ['syn_steelpan', 'syn_harmonica'] as const) {
+      const { ctx, sources } = fakeContext();
+      new SynthPlayer().play(ctx, {} as AudioNode, id, MIDI, WHEN, NOTE);
+      const bent = sources.filter(
+        (source) =>
+          (source as unknown as { detune: ReturnType<typeof param> }).detune.linearRampToValueAtTime
+            .mock.calls.length > 0,
+      );
+      expect(bent.length, id).toBeGreaterThan(0);
+    }
+  });
+
+  it('gives the string machine two chorus delays', () => {
+    const { ctx } = fakeContext();
+    const delays = vi.spyOn(ctx as unknown as { createDelay: () => unknown }, 'createDelay');
+    new SynthPlayer().play(ctx, {} as AudioNode, 'syn_strings', MIDI, WHEN, NOTE);
+    expect(delays).toHaveBeenCalledTimes(2);
+  });
+
+  it('builds the rattle from eight clicks', () => {
+    const gains: ReturnType<typeof param>[] = [];
+    const { ctx } = fakeContext();
+    const make = (ctx as unknown as { createGain: () => { gain: ReturnType<typeof param> } })
+      .createGain;
+    (ctx as unknown as { createGain: unknown }).createGain = () => {
+      const node = make();
+      gains.push(node.gain);
+      return node;
+    };
+    new SynthPlayer().play(ctx, {} as AudioNode, 'syn_rattle', 0, WHEN, { gain: 1 });
+    const clicks = gains.find((gain) => gain.exponentialRampToValueAtTime.mock.calls.length >= 8);
+    expect(clicks).toBeDefined();
+  });
+});
+
 describe('the voice cap', () => {
   it('refuses the voice over the cap and never cuts one off', () => {
     const { ctx, sources } = fakeContext();
@@ -178,6 +237,11 @@ describe('isUnpitchedSynth', () => {
       'syn_zap',
       'syn_riser',
       'syn_tom',
+      'syn_wind',
+      'syn_whip',
+      'syn_tick',
+      'syn_rattle',
+      'syn_crowd',
     ] as const)
       expect(isUnpitchedSynth(id), id).toBe(true);
     for (const id of [
@@ -186,6 +250,9 @@ describe('isUnpitchedSynth', () => {
       'syn_vox_ooh',
       'syn_pad',
       'syn_whistle',
+      'syn_steelpan',
+      'syn_harmonica',
+      'syn_bass_fm',
     ] as const)
       expect(isUnpitchedSynth(id), id).toBe(false);
     expect(isUnpitchedSynth('flute_sus')).toBe(false);

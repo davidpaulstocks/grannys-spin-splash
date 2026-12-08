@@ -3,6 +3,8 @@
  * and the generated hall impulse. Split out of `OrchestraGraph.ts`.
  */
 
+import type { Tremolo } from './score.types';
+
 /** Hall reverb: generated, so it costs no download. Real instruments need far less of it than the old oscillators did. */
 const REVERB_SECONDS = 2.2;
 const REVERB_DECAY_POWER = 2.4;
@@ -44,6 +46,38 @@ export function buildAmp(ctx: BaseAudioContext, drive: number, dest: AudioNode):
   cabinetHigh.connect(post);
   post.connect(dest);
   return pre;
+}
+
+/** What a tremolo channel needs to be torn down: the oscillator that moves its level. */
+export interface TremoloStage {
+  /** Where notes connect: the wobbling gain, in front of `dest`. */
+  readonly input: AudioNode;
+  readonly lfo: OscillatorNode;
+}
+
+/**
+ * An amplitude wobble in front of `dest`: a gain held at `1 - depth / 2`
+ * that a sine oscillator swings by `depth / 2` either way, so the level
+ * dips by `depth` at its lowest and never rises above 1. The caller stops
+ * `lfo` when the channel is dropped.
+ */
+export function buildTremolo(
+  ctx: BaseAudioContext,
+  tremolo: Tremolo,
+  dest: AudioNode,
+): TremoloStage {
+  const wobble = ctx.createGain();
+  wobble.gain.value = 1 - tremolo.depth / 2;
+  wobble.connect(dest);
+  const lfo = ctx.createOscillator();
+  lfo.type = 'sine';
+  lfo.frequency.value = tremolo.rateHz;
+  const swing = ctx.createGain();
+  swing.gain.value = tremolo.depth / 2;
+  lfo.connect(swing);
+  swing.connect(wobble.gain);
+  lfo.start();
+  return { input: wobble, lfo };
 }
 
 /** tanh soft clipping: gentle at low levels, flat at the top, like a valve stage. */
