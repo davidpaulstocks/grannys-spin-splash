@@ -25,7 +25,7 @@ import {
 import { isInScale, pitchClass } from '../../src/audio/orchestra/theory';
 import { isSynthInstrument, isUnpitchedSynth } from '../../src/audio/orchestra/synth/registry';
 import { resolveScore, SCORES } from '../../src/audio/scores';
-import { SHANTY_CALL } from '../../src/audio/scores/ship';
+import { SHANTY_TUNE } from '../../src/audio/scores/ship';
 
 interface Played {
   readonly instrument: string;
@@ -252,26 +252,36 @@ describe('rooms and palettes', () => {
     expect(driven.length).toBeGreaterThanOrEqual(2);
   });
 
-  it('seats the Pirate Ship as a shanty crew: bass, stomp, the shantyman and the crew first, eighteen in all', () => {
+  it('seats the Pirate Ship as a shanty crew with one tune that everyone carries', () => {
     const ship = resolveScore('ship');
     expect(ship.lineup.slice(0, 4)).toEqual(['bass', 'stomp', 'shantyman', 'crew']);
     expect(ship.seats).toHaveLength(18);
     const seat = (id: string) => ship.seats.find((s) => s.id === id);
     expect(seat('bass')?.instrument).toBe('bass_pizz');
-    // The shantyman is a fiddle with a voice singing the same line; the crew are voices who answer and shout.
+    // The shantyman (a fiddle with a voice on the same notes) sings the whole tune, with no bar's rest.
     expect(seat('shantyman')?.instrument).toBe('violin_sus');
-    expect(seat('shantyman')?.bars).toEqual(SHANTY_CALL);
+    expect(seat('shantyman')?.bars).toEqual(SHANTY_TUNE);
+    expect(SHANTY_TUNE.every((bar) => bar !== '.')).toBe(true);
     expect(seat('shantyman')?.with?.map((l) => l.instrument)).toContain('syn_vox_aah');
-    expect(seat('crew')?.instrument).toBe('syn_vox_ooh');
-    expect(seat('crew')?.with?.map((l) => l.instrument)).toEqual(
+    // The tune is a sequence: bars 3 and 4 are bars 1 and 2 a step lower, and it ends on the home note.
+    expect(
+      SHANTY_TUNE[7]
+        ?.split(' ')
+        .filter((token) => /\d/.test(token))
+        .pop(),
+    ).toBe('1');
+    // The crew and the whistle sing that same tune, not lines of their own.
+    const crew = seat('crew');
+    expect(crew?.instrument).toBe('syn_vox_ooh');
+    crew?.bars.forEach((bar, i) => {
+      if (bar !== '.') expect(bar, `crew bar ${i + 1}`).toBe(SHANTY_TUNE[i]);
+    });
+    expect(crew?.with?.map((l) => l.instrument)).toEqual(
       expect.arrayContaining(['syn_shout_hey', 'syn_shout_ho']),
     );
-    // Call and answer: wherever the shantyman rests for a bar the crew sing, and the other way round.
-    const calls = SHANTY_CALL.map((bar) => bar !== '.');
-    const answers = (seat('crew')?.bars ?? []).map((bar) => bar !== '.');
-    calls.forEach((call, bar) => expect(call || answers[bar], `bar ${bar + 1}`).toBe(true));
-    expect(calls.slice(0, 6)).toEqual([true, false, true, false, true, false]);
-    expect(answers.slice(0, 6)).toEqual([false, true, false, true, false, true]);
+    expect(seat('whistle')?.bars).toEqual(SHANTY_TUNE);
+    // Plain chords from the first note: a shanty is not suspended.
+    expect(ship.suspendUntilFull ?? false).toBe(false);
     expect(ship.bpm).toBeGreaterThanOrEqual(96);
     expect(ship.bpm).toBeLessThanOrEqual(108);
     expect(ship.stepsPerBar ?? 16).toBe(16);

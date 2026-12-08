@@ -2,99 +2,91 @@
  * Pirate Ship: a sea shanty in D dorian at 104, stomp on one and three, clap
  * on two and four.
  *
- * Rewritten 2026-12-08 after the owner played the 6/8 version: "I didn't
- * actually hear much of a sea shanty". A jig on fiddle and squeezebox is not a
- * shanty; a shanty is a working song, and what makes one is how it is SUNG:
+ * Third version, 2026-12-08. The 6/8 jig "didn't sound much like a sea shanty";
+ * the call-and-response version that replaced it had, in the owner's words,
+ * "zero tune, it just sounds like chaos". What went wrong there, as far as it
+ * can be told without ears: the tune was split between two musicians who each
+ * sang only every other bar, so it vanished whenever either was not spinning;
+ * a dozen instruments each played a busy figure of their own; and the chords
+ * were held suspended against a tune that sings the third.
  *
- *  - Call and response. The shantyman (a voice, doubled by the fiddle) sings a
- *    line; the crew answer it, every time, in stamping unison. Bars 1, 3 and 5
- *    are the call, bars 2, 4 and 6 the answer, and everyone sings the last two.
- *  - The shanty rhythm: long, short-short, long, short-short ("dum da-da dum
- *    da-da") in the call, four square stamps in the answer. The guitar, the
- *    squeezebox and the hand drum all play that same rhythm, like a crew
- *    hauling on one rope.
- *  - Two chords, a tone apart: D minor, then the same thing on C. Dorian is
- *    the shanty mode, a minor key whose sixth is bright.
- *  - Every verse lands on the home note. No clever turnaround.
+ * So this one is built the way a shanty band plays:
+ *  - ONE tune, eight bars, sung right through by the shantyman (a fiddle with
+ *    a voice on the same notes). It never stops while he is playing.
+ *  - The tune is a shanty tune: a bar on D minor in the shanty rhythm (long,
+ *    short-short, long, long) and a falling answer, then the very same two
+ *    bars a tone lower on C, then up to the top note and home to D. Its first
+ *    bar is the first bar of Granny's theme (fifth, third, fifth, octave).
+ *  - Everyone who can carry a tune carries THAT tune: the tin whistle an
+ *    octave above, the crew an octave below on the answers and the last line,
+ *    the clarinet a third under it in the second half.
+ *  - Everyone else keeps out of its way: bass and tuba on the beats, the
+ *    squeezebox holding the chord, the guitar on the off-beats, one hand drum
+ *    with the shanty rhythm. Plain chords from the first note (no suspension).
  *
- * The call is Granny's theme, hammered into that rhythm: its first bar (the
- * fifth, the third, the fifth, the octave) sits on D minor, its second on C,
- * its third runs down through B natural, and its last comes home.
- *
- * Until the whole band is playing the chords are suspended (`suspendUntilFull`).
- * Line-up: bass, the stomp and clap, the shantyman and the crew first, so four
- * musicians are already a shanty.
+ * Line-up: bass, the stomp and clap, the shantyman and the crew first.
  */
 
 import type { Bars, Score } from '../orchestra/score.types';
 import { DECK_ROOM } from './rooms';
 import { held, line, struck } from './shared';
 
-/** The shantyman's line: Granny's theme in the shanty rhythm. He sings bars 1, 3, 5 and the last two. */
-export const SHANTY_CALL: Bars = [
-  "5 - 5 3 5 - 5 1'",
-  '.',
-  "7 - 7 6 5 - 7 2'",
-  '.',
-  "3' - 3' 2' 1' - 7 6",
-  '.',
-  "2' - 2' 1' 7 - 7 2'",
-  "1' - - - 1' - . .",
+/** The shanty: sung right through by the shantyman. Bars 3 and 4 are bars 1 and 2 a tone lower. */
+export const SHANTY_TUNE: Bars = [
+  "5 - 5 3 5 - 1' -",
+  "1' - 7 6 5 - 3 -",
+  '4 - 4 2 4 - 7 -',
+  '7 - 6 5 4 - 2 -',
+  "5 - 5 3 5 - 1' -",
+  "1' - 2' 3' 2' - 1' -",
+  '7 - 7 6 5 - 4 5',
+  '5 - 3 - 1 - - -',
 ];
-/** The crew's answer: four stamps up the chord, then the last line with the shantyman, an octave under him. */
-const CREW_ANSWER: Bars = [
-  '.',
-  "1 - 3 - 5 - 1' -",
-  '.',
-  '7, - 2 - 4 - 7 -',
-  '.',
-  '4 - 6 - 5 - 7 -',
-  '2 - 2 1 7, - 7, 2',
-  '1 - - - 1 - . .',
+/** What a barely-spinning shantyman sings of it. */
+const SHANTY_OUTLINE: Bars = [
+  "5 - 5 1'",
+  "1' - 5 3",
+  '4 - 4 7',
+  '7 - 4 2',
+  "5 - 5 1'",
+  "1' 3' 2' 1'",
+  '7 - 5 4',
+  '5 3 1 -',
 ];
-/** "Hey!" on the last off-beat of every answer, and "ho! ho!" on the two home notes. */
-const CREW_HEY: Bars = [
+/** The crew join in on the answers (bars 2 and 4) and the last two bars: the same tune, an octave under him. */
+const CREW_LINES: Bars = [
   '.',
-  '. . . . . . . x',
+  SHANTY_TUNE[1] as string,
   '.',
-  '. . . . . . . x',
-  '.',
-  '. . . . . . . x',
+  SHANTY_TUNE[3] as string,
   '.',
   '.',
+  SHANTY_TUNE[6] as string,
+  SHANTY_TUNE[7] as string,
 ];
-const CREW_HO: Bars = ['.', '.', '.', '.', '.', '.', '.', 'x . . . x . . .'];
+/** "Hey!" after each answer, and "ho!" on the home note. */
+const CREW_HEY: Bars = ['.', '. . . . . . . x', '.', '. . . . . . . x', '.', '.', '.', '.'];
+const CREW_HO: Bars = ['.', '.', '.', '.', '.', '.', '.', '. . . . x . . .'];
 
-/** The tin whistle: a run up into each call, then a third above the last line. */
-const WHISTLE: Bars = [
-  '.',
-  ". . . . 5 6 7 1'",
-  '.',
-  '. . . . 4 5 6 7',
-  '.',
-  ". . . . 6 7 1' 2'",
-  '4 - 4 3 2 - 2 4',
-  '3 - - - 5 - . .',
-];
-/** The clarinet shadows the shantyman a third below, in the second half only. */
+/** The clarinet waits out the first half, then sings a third under the tune. */
 const CLARINET_SHADOW: Bars = [
   '.',
   '.',
   '.',
   '.',
-  "1' - 1' 7 6 - 5 4",
-  '.',
-  '7 - 7 6 5 - 5 7',
-  '5 - - - 5 - . .',
+  '3 - 3 1 3 - 6 -',
+  "6 - 7 1' 7 - 6 -",
+  '5 - 5 4 3 - 2 3',
+  '3 - 1 - 5, - - -',
 ];
-/** The trombone answers with the crew. */
+/** The trombone marks the ends of the answers and the last line. */
 const TROMBONE_ANSWER: Bars = [
   '.',
-  '. . r . f . r .',
+  '. . . . r . f .',
   '.',
-  '. . r . f . r .',
+  '. . . . r . f .',
   '.',
-  '. . r . f . . .',
+  '.',
   'r . . . r . . .',
   'r . . . . . . .',
 ];
@@ -109,7 +101,6 @@ export const SHIP_SCORE: Score = {
   mode: 'dorian',
   chords: ['Dm', 'Dm', 'C', 'C', 'Dm G', 'G Am', 'C', 'Dm'],
   swing: 0,
-  suspendUntilFull: true,
   fx: { fullness: SEA_AIR },
 
   bed: [
@@ -129,46 +120,37 @@ export const SHIP_SCORE: Score = {
       with: [line('syn_clap', 0, 0.6, ['. . x . . . x .'])],
       spray: 'syn_clap',
     }),
-    held('shantyman', 'The Shantyman', 'violin_sus', 62, 1.0, SHANTY_CALL, {
-      light: ['5 - 5 -', '.', '7 - 5 -', '.', "3' - 1' -", '.', "2' - 7 -", "1' - - -"],
-      with: [line('syn_vox_aah', 50, 0.75, SHANTY_CALL, true)],
+    held('shantyman', 'The Shantyman', 'violin_sus', 62, 1.0, SHANTY_TUNE, {
+      light: SHANTY_OUTLINE,
+      with: [line('syn_vox_aah', 50, 0.7, SHANTY_TUNE, true)],
     }),
-    held('crew', 'The Crew', 'syn_vox_ooh', 50, 0.9, CREW_ANSWER, {
+    held('crew', 'The Crew', 'syn_vox_ooh', 50, 0.85, CREW_LINES, {
       icon: 'speaking_trumpet',
-      light: ['.', '1 - 5 -', '.', '7, - 4 -', '.', '4 - 5 -', '2 - 7, -', '1 - - -'],
-      with: [
-        line('syn_vox_ooh', 38, 0.4, CREW_ANSWER, true),
-        line('syn_shout_hey', 0, 0.8, CREW_HEY),
-        line('syn_shout_ho', 0, 0.8, CREW_HO),
-      ],
+      light: ['.', "1' - 5 3", '.', '7 - 4 2', '.', '.', '7 - 5 4', '5 3 1 -'],
+      with: [line('syn_shout_hey', 0, 0.7, CREW_HEY), line('syn_shout_ho', 0, 0.7, CREW_HO)],
     }),
-    held('squeezebox', 'Squeezebox', 'syn_accordion', 53, 0.65, ['a+c - a+c a+c a+c - a+c a+c'], {
+    held('squeezebox', 'Squeezebox', 'syn_accordion', 53, 0.55, ['a+c - - - a+c - - -'], {
       icon: 'accordion',
       light: ['a+c - - -'],
     }),
-    struck(
-      'guitar',
-      'Guitar',
-      'jazz_guitar',
-      50,
-      0.55,
-      ['a+b+c . a+b+c a+b+c a+b+c . a+b+c a+b+c'],
-      { icon: 'banjo', light: ['a+b+c . . .'] },
-    ),
+    struck('guitar', 'Guitar', 'jazz_guitar', 50, 0.4, ['. a+b+c . a+b+c . a+b+c . a+b+c'], {
+      icon: 'banjo',
+      light: ['. a+b+c . a+b+c'],
+    }),
     struck('snare', 'Hand Drum', 'snare', 0, 0.7, ['x! . x? x x! . x? x'], {
       light: ['x . x .'],
       with: [line('tambourine', 0, 0.38, ['. . x . . . x .'])],
       spray: 'tambourine',
     }),
-    held('whistle', 'Tin Whistle', 'syn_whistle', 74, 0.6, WHISTLE, {
+    held('whistle', 'Tin Whistle', 'syn_whistle', 74, 0.45, SHANTY_TUNE, {
       icon: 'tin_whistle',
-      light: ['.', '. . 5 7', '.', '. . 4 6', '.', ". . 6 1'", '4 - 2 -', '3 - - -'],
+      light: SHANTY_OUTLINE,
     }),
     struck('tuba', 'Tuba', 'tuba_stac', 38, 1.0, ['z . . . . . f .', 'z . . . f . . .'], {
       light: ['z . . .'],
       sprayFloor: 50,
     }),
-    struck('spoons', 'Spoons', 'claves', 0, 0.5, ['x? x x? x x? x x? x'], {
+    struck('spoons', 'Spoons', 'claves', 0, 0.35, ['. x . x . x . x'], {
       icon: 'spoons',
       light: ['. x . x'],
     }),
@@ -180,12 +162,12 @@ export const SHIP_SCORE: Score = {
       light: ['r - - -'],
     }),
     held('clarinet', 'Clarinet', 'clarinet_sus', 62, 0.5, CLARINET_SHADOW, {
-      light: ['.', '.', '.', '.', "1' - 6 -", '.', '7 - 5 -', '5 - - -'],
+      light: ['.', '.', '.', '.', '3 - 3 6', '6 - 7 6', '5 - 3 2', '3 1 5, -'],
     }),
-    struck('trombone', 'Trombone', 'trombone_stac', 50, 0.6, TROMBONE_ANSWER, {
-      light: ['.', '. . r .', '.', '. . r .', '.', '. . r .', 'r . r .', 'r . . .'],
+    struck('trombone', 'Trombone', 'trombone_stac', 50, 0.45, TROMBONE_ANSWER, {
+      light: ['.', '. . r .', '.', '. . r .', '.', '.', 'r . r .', 'r . . .'],
     }),
-    struck('harp', 'Harp', 'harp', 62, 0.5, ["r f o t' o f r f o t' o f r f o f"], {
+    struck('harp', 'Harp', 'harp', 62, 0.35, ['r . f . o . f .'], {
       light: ['r . o .'],
     }),
     held('horn', 'French Horn', 'horn_sus', 50, 0.5, ['b - - - - - - -', 'b - - - c - - -'], {
@@ -200,7 +182,7 @@ export const SHIP_SCORE: Score = {
       ['.', '.', '.', '.', '.', '.', '. . . . . . r r', 'r . . . . . . .'],
       { icon: 'bass_drum', light: ['.', '.', '.', '.', '.', '.', '.', 'r . . .'] },
     ),
-    struck('shaker', 'Shaker', 'shaker', 0, 0.45, ['x x? x x? x x? x x?'], {
+    struck('shaker', 'Shaker', 'shaker', 0, 0.3, ['x x? x x? x x? x x?'], {
       light: ['x . x .'],
     }),
   ],
