@@ -8,6 +8,8 @@
 import { GIGS_PER_VENUE, gigFor, type GigDef } from '../../entities/world/gigs.data';
 import type { WorldDef } from '../../entities/world/world.types';
 
+import { rampFor } from './journeyRamp';
+
 /** A show is three acts, and its stars are the acts completed. */
 export const ACT_COUNT = 3;
 /** The first act never has more than this many musicians. */
@@ -143,7 +145,7 @@ export function gigForBand(world: WorldDef, count: number, act = 0): GigDef {
     roll: false,
     fill: 1,
     holdMs: ACT_HOLD_MS[at] ?? chosen.holdMs,
-    decayScale: (ACT_DECAY_SCALE[at] ?? 1) * crowdFactor(count),
+    decayScale: (ACT_DECAY_SCALE[at] ?? 1) * crowdFactor(count) * rampFor(world.id).decay,
   };
 }
 

@@ -43,6 +43,7 @@ import { showMemory } from './show/showMemory';
 import { actSizes, fullBand, isEased, meanCharge } from './show/showRules';
 import { timeScaleFor } from './show/showClock';
 import { feedOrchestra } from './show/showAudio';
+import { rampFor } from './show/journeyRamp';
 import { feedHud, runExtras, runShow } from './show/showFrame';
 import { showDebugState } from './show/showDebugState';
 import { makeShowDebugHooks, type ShowDebugHooks } from './show/showDebugHooks';
@@ -114,7 +115,9 @@ export class ShowScene extends Phaser.Scene {
     state.celebration = this._finale;
     this._state = state;
     state.timeScale = timeScaleFor(state.firstShow, isEased(showMemory.dryStreak(this._world.id)));
-    const sizes = actSizes(fullBand(this._world));
+    const ramp = rampFor(this._world.id);
+    state.fillScale = ramp.fill;
+    const sizes = actSizes(Math.min(fullBand(this._world), ramp.bandCap));
     drawWorldBackground(this, this._finale ? FINALE_BACKDROP_ID : this._world.id);
     this._stage = this._finale ? new FinaleStage(this) : null;
     const kit = buildShowKit({

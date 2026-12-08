@@ -40,7 +40,7 @@ export function runShow(
   state.actMs += delta;
   const mean = meanCharge(kit.wall.charges(MAX_SPINNER_SPEED));
   state.progress = kit.drylings.capProgress(
-    stepProgress(state.progress, mean, delta / 1000),
+    stepProgress(state.progress, mean, (delta / 1000) * state.fillScale),
     state.act,
   );
   kit.hud.setProgress(state.progress);

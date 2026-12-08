@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { WORLD_DEFS } from '../../src/entities/world/world.data';
+import { rampFor } from '../../src/scenes/show/journeyRamp';
 import { ShowMemory } from '../../src/scenes/show/showMemory';
 import {
   ACT_BONUS_TICKS,
@@ -50,9 +51,10 @@ describe('act sizes', () => {
     expect(gig.roll).toBe(false);
     expect(gig.holdMs).toBe(ACT_HOLD_MS[0]);
     expect(gigForBand(garden, 12, 2).holdMs).toBe(ACT_HOLD_MS[2]);
-    expect(gigForBand(garden, 7, 1).decayScale).toBe(ACT_DECAY_SCALE[1]);
+    const ramp = rampFor(garden.id).decay;
+    expect(gigForBand(garden, 7, 1).decayScale).toBeCloseTo((ACT_DECAY_SCALE[1] ?? 1) * ramp);
     expect(gigForBand(garden, 12, 2).decayScale).toBeCloseTo(
-      (ACT_DECAY_SCALE[2] ?? 1) * crowdFactor(12),
+      (ACT_DECAY_SCALE[2] ?? 1) * crowdFactor(12) * ramp,
     );
     expect(crowdFactor(4)).toBe(1);
     expect(crowdFactor(14)).toBe(0.5);
