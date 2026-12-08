@@ -57,23 +57,23 @@ const WARM = { closedHz: 1000, openHz: 15000 } as const;
 export const BEACH_SCORE: Score = {
   id: 'beach',
   bpm: 78,
-  tonic: 'C',
+  tonic: 'Bb',
   mode: 'major',
-  chords: ['C', 'F', 'C', 'G', 'Am', 'F', 'G', 'C'],
+  chords: ['Bb', 'Eb', 'Bb', 'F', 'Gm', 'Eb', 'F', 'Bb'],
   swing: 0,
-  trim: 1.4,
+  trim: 1.3,
   fx: { delay: DUB, fullness: WARM },
 
   bed: [
-    line('syn_pad', 48, 0.12, ['a+c - - - - - - -'], true),
+    line('syn_pad', 46, 0.12, ['a+c - - - - - - -'], true),
     line('kick', 0, 0.2, ['. . . . . . . . x . . . . . . .']),
     line('shaker', 0, 0.1, ['. x? . x?']),
   ],
 
   seats: [
-    struck('bass', 'Dub Bass', 'ebass', 31, 1.9, BASS, {
+    struck('bass', 'Dub Bass', 'ebass', 29, 1.9, BASS, {
       light: ['. . z .'],
-      sprayFloor: 43,
+      sprayFloor: 41,
     }),
     struck('drums', 'One Drop', 'rimshot', 0, 1.8, ['. . . . . . . . x! . . . . . . .'], {
       light: ['. . x .'],
@@ -84,20 +84,20 @@ export const BEACH_SCORE: Score = {
       'skank',
       'Skank Guitar',
       'jazz_guitar',
-      55,
+      53,
       1.1,
       ['. . . . . . a+b . . . . . . . a+b .'],
       {
         icon: 'electric_guitar',
         light: ['. . a+b .'],
-        with: [line('syn_organ', 55, 0.4, ['. . a+c a+c . . . . . . a+c a+c . . . .'])],
+        with: [line('syn_organ', 53, 0.4, ['. . a+c a+c . . . . . . a+c a+c . . . .'])],
       },
     ),
-    struck('pan', 'Steel Pan', 'syn_steelpan', 60, 1.9, TUNE, {
+    struck('pan', 'Steel Pan', 'syn_steelpan', 58, 1.9, TUNE, {
       light: OUTLINE,
-      ornament: line('syn_steelpan', 72, 0.3, TUNE),
+      ornament: line('syn_steelpan', 70, 0.3, TUNE),
     }),
-    held('melodica', 'Melodica', 'syn_accordion', 57, 0.5, secondHalf(shiftDegrees(TUNE, -2)), {
+    held('melodica', 'Melodica', 'syn_accordion', 55, 0.5, secondHalf(shiftDegrees(TUNE, -2)), {
       light: shiftDegrees(SECOND_OUTLINE, -2),
     }),
     struck('hats', 'Hi-hat', 'hat_closed', 0, 0.4, ['x? x? x? x? x? x? x? x?'], {
@@ -106,10 +106,10 @@ export const BEACH_SCORE: Score = {
     struck('conga', 'Congas', 'conga', 0, 0.5, ['. . . . . . . x . . x . . . . x'], {
       light: ['. . . x'],
     }),
-    held('pad', 'Organ Pad', 'syn_pad', 48, 0.35, ['a+c - - - - - - -'], {
+    held('pad', 'Organ Pad', 'syn_pad', 46, 0.35, ['a+c - - - - - - -'], {
       light: ['a - - -'],
     }),
-    held('horns', 'Horn Section', 'tenor_sus', 48, 0.5, secondHalf(shiftDegrees(TUNE, -7)), {
+    held('horns', 'Horn Section', 'tenor_sus', 46, 0.5, secondHalf(shiftDegrees(TUNE, -7)), {
       light: shiftDegrees(SECOND_OUTLINE, -7),
     }),
     struck('shaker', 'Shaker', 'shaker', 0, 0.35, ['x? x x? x x? x x? x'], {
@@ -146,16 +146,16 @@ export const BEACH_SCORE: Score = {
         light: ['.', '.', '.', '. . . x'],
       },
     ),
-    held('flute', 'Flute', 'flute_sus', 69, 0.45, secondHalf(TUNE), {
+    held('flute', 'Flute', 'flute_sus', 67, 0.45, secondHalf(TUNE), {
       light: SECOND_OUTLINE,
     }),
-    held('cello', 'Cello', 'cello_sus', 36, 0.5, ['r - - - - - - -'], {
+    held('cello', 'Cello', 'cello_sus', 34, 0.5, ['r - - - - - - -'], {
       light: ['r -'],
     }),
-    struck('vibes', 'Vibraphone', 'vibes', 55, 0.4, ['. . . . . . . . . . . . a+c . . .'], {
+    struck('vibes', 'Vibraphone', 'vibes', 53, 0.4, ['. . . . . . . . . . . . a+c . . .'], {
       light: ['. . . a'],
     }),
-    struck('glock', 'Sea Glass', 'glock', 72, 0.3, ['c . . . . . . .', '.', '.', '.'], {
+    struck('glock', 'Sea Glass', 'glock', 70, 0.3, ['c . . . . . . .', '.', '.', '.'], {
       light: ['c . . .', '.', '.', '.'],
     }),
   ],
@@ -183,17 +183,17 @@ export const BEACH_SCORE: Score = {
 
   // The last third: a sub-bass breathes under the chord and the rim answers on the fourth beat.
   finale: [
-    line('syn_bass_sub', 31, 0.5, ['z - - - - - - -'], true),
+    line('syn_bass_sub', 29, 0.5, ['z - - - - - - -'], true),
     line('tom_hi', 0, 0.35, ['. . . . . . . . . . . . x . . .']),
   ],
   // The big wave: the pan repeats the opening of the tune over the drop, the horns stab and the siren goes.
   frenzy: [
-    line('syn_steelpan', 60, 0.6, ["5 . 3 5 1' . . . 5 . 3 5 1' . . ."]),
+    line('syn_steelpan', 58, 0.6, ["5 . 3 5 1' . . . 5 . 3 5 1' . . ."]),
     line('rimshot', 0, 0.7, ['. . . . . . . . x! . . . . . . .']),
     line('kick', 0, 0.8, ['. . . . . . . . x . . . . . . .']),
-    line('jazz_guitar', 55, 0.45, ['. . . . . . a+b . . . . . . . a+b .']),
+    line('jazz_guitar', 53, 0.45, ['. . . . . . a+b . . . . . . . a+b .']),
     line('syn_zap', 0, 0.4, ['x . . . . . . . . . . . . . . .']),
-    line('syn_brass', 55, 0.45, ['. . . . . . a+c . . . . . . . a+c .']),
+    line('syn_brass', 53, 0.45, ['. . . . . . a+c . . . . . . . a+c .']),
     line('crash', 0, 0.4, ['x . . . . . . . . . . . . . . .']),
   ],
 

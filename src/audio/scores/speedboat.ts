@@ -80,14 +80,14 @@ const LEAD_DRIVE = 0.6;
 export const SPEEDBOAT_SCORE: Score = {
   id: 'speedboat',
   bpm: 172,
-  tonic: 'E',
+  tonic: 'F#',
   mode: 'minor',
-  chords: ['Em', 'C', 'D', 'Em', 'Em', 'Am', 'D', 'Em'],
+  chords: ['F#m', 'D', 'E', 'F#m', 'F#m', 'Bm', 'E', 'F#m'],
   swing: 0,
   fx: { delay: SPRING, fullness: OPENING },
 
   bed: [
-    line('syn_strings', 52, 0.1, ['a+c - - - - - - -'], true),
+    line('syn_strings', 54, 0.1, ['a+c - - - - - - -'], true),
     line('kick', 0, 0.2, ['x . . . . . . . x . . . . . . .']),
     line('shaker', 0, 0.1, ['. x? . x?']),
   ],
@@ -106,22 +106,22 @@ export const SPEEDBOAT_SCORE: Score = {
         spray: 'tom_hi',
       },
     ),
-    struck('bass', 'Electric Bass', 'ebass', 28, 0.9, ['z! z? z z? z! z? z z?'], {
+    struck('bass', 'Electric Bass', 'ebass', 30, 0.9, ['z! z? z z? z! z? z z?'], {
       light: ['z . . .'],
-      sprayFloor: 40,
+      sprayFloor: 42,
     }),
-    struck('guitar', 'Surf Guitar', 'jazz_guitar', 59, 1.0, PICKED, {
+    struck('guitar', 'Surf Guitar', 'jazz_guitar', 61, 1.0, PICKED, {
       icon: 'electric_guitar',
       drive: LEAD_DRIVE,
       tremolo: PICKING,
       light: OUTLINE,
-      ornament: line('jazz_guitar', 71, 0.3, PICKED),
+      ornament: line('jazz_guitar', 73, 0.3, PICKED),
     }),
     struck(
       'organ',
       'Farfisa Organ',
       'syn_organ',
-      55,
+      57,
       0.5,
       ['. . a+c . . . . . . . a+c . . . . .'],
       {
@@ -129,7 +129,7 @@ export const SPEEDBOAT_SCORE: Score = {
         light: ['. . a+c .'],
       },
     ),
-    struck('twang', 'Baritone Guitar', 'jazz_guitar', 40, 0.55, PICKED_DOWN, {
+    struck('twang', 'Baritone Guitar', 'jazz_guitar', 42, 0.55, PICKED_DOWN, {
       icon: 'acoustic_guitar',
       drive: LEAD_DRIVE,
       tremolo: PICKING,
@@ -138,14 +138,14 @@ export const SPEEDBOAT_SCORE: Score = {
     struck('hats', 'Hi-hat', 'hat_closed', 0, 0.45, ['x? x? x? x? x? x? x? x?'], {
       light: ['x . x .'],
     }),
-    held('strings', 'Pad Strings', 'syn_strings', 55, 0.4, ['a+c - - - - - - -'], {
+    held('strings', 'Pad Strings', 'syn_strings', 57, 0.4, ['a+c - - - - - - -'], {
       light: ['a - - -'],
     }),
     held(
       'sax',
       'Tenor Sax',
       'tenor_sus',
-      55,
+      57,
       0.55,
       [...Array<string>(4).fill('.'), ...shiftDegrees(TUNE, -2).slice(4)],
       {
@@ -190,14 +190,14 @@ export const SPEEDBOAT_SCORE: Score = {
     struck('tambourine', 'Tambourine', 'tambourine', 0, 0.35, ['. . x . . . x .'], {
       light: ['. . x .'],
     }),
-    struck('vibes', 'Vibraphone', 'vibes', 59, 0.5, shiftDegrees(TUNE, 7), {
+    struck('vibes', 'Vibraphone', 'vibes', 61, 0.5, shiftDegrees(TUNE, 7), {
       light: ['5 .', "3' .", '5 .', '6 .', '3 .', '7 .', "1' .", '1 .'],
     }),
     struck(
       'trumpet',
       'Muted Trumpet',
       'trumpet_mute',
-      59,
+      61,
       0.4,
       ['a+c . . . . . . . . . . . . . . .', '.'],
       {
@@ -256,10 +256,10 @@ export const SPEEDBOAT_SCORE: Score = {
   ],
   // Full throttle: the guitar tremolo-picks the opening of the tune over a four-on-the-snare drum roll.
   frenzy: [
-    line('jazz_guitar', 59, 0.55, tremoloPicked(["5 - 3 5 1' - 5 -"]), false, LEAD_DRIVE),
+    line('jazz_guitar', 61, 0.55, tremoloPicked(["5 - 3 5 1' - 5 -"]), false, LEAD_DRIVE),
     line('snare_kit', 0, 0.6, ['x! x? x x? x! x? x x? x! x? x x? x! x? x x?']),
     line('kick', 0, 0.8, ['x . . . x . . . x . . . x . . .']),
-    line('syn_organ', 55, 0.4, ['a+c - - - a+c - - - a+c - - - a+c - - -'], true),
+    line('syn_organ', 57, 0.4, ['a+c - - - a+c - - - a+c - - - a+c - - -'], true),
     line('syn_zap', 0, 0.4, ['x . . . . . . . . . . . x . . .']),
     line('crash', 0, 0.45, ['x . . . . . . . x . . . . . . .']),
   ],

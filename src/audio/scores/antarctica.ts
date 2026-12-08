@@ -60,25 +60,25 @@ const COLD = { closedHz: 1200, openHz: 18000 } as const;
 export const ANTARCTICA_SCORE: Score = {
   id: 'antarctica',
   bpm: 80,
-  tonic: 'E',
+  tonic: 'B',
   mode: 'lydian',
-  chords: ['E', 'F#', 'E', 'B', 'C#m', 'F#', 'B', 'E'],
+  chords: ['B', 'C#', 'B', 'F#', 'G#m', 'C#', 'F#', 'B'],
   swing: 0,
   trim: 1.15,
   fx: { delay: ICE_ECHO, chorus: SHIMMER, wobble: CREAK, fullness: COLD },
 
   bed: [
-    line('syn_glass', 52, 0.12, ['a+c - - - - - - -'], true),
+    line('syn_glass', 47, 0.12, ['a+c - - - - - - -'], true),
     line('bass_drum', 0, 0.12, ['x . . . . . . .']),
     line('syn_tick', 0, 0.06, ['. x . x']),
   ],
 
   seats: [
-    struck('glock', 'Glockenspiel', 'glock', 72, 1.3, TUNE, {
+    struck('glock', 'Glockenspiel', 'glock', 67, 1.3, TUNE, {
       light: OUTLINE,
-      ornament: line('glock', 72, 0.25, shiftDegrees(TUNE, -2)),
+      ornament: line('glock', 67, 0.25, shiftDegrees(TUNE, -2)),
     }),
-    held('glass', 'Glass Pad', 'syn_glass', 52, 0.7, ['a+c - - - - - - -'], {
+    held('glass', 'Glass Pad', 'syn_glass', 47, 0.7, ['a+c - - - - - - -'], {
       icon: 'glockenspiel',
       light: ['a - - -'],
     }),
@@ -86,35 +86,35 @@ export const ANTARCTICA_SCORE: Score = {
       'bassoon',
       'Waddling Bassoon',
       'bassoon_stac',
-      38,
+      33,
       1.1,
       ['z . . . . . z . . . z . . . . .'],
       {
         light: ['z . . .'],
-        with: [line('bass_pizz', 38, 0.5, ['z . . . . . . . z . . . . . . .'])],
-        sprayFloor: 50,
+        with: [line('bass_pizz', 33, 0.5, ['z . . . . . . . z . . . . . . .'])],
+        sprayFloor: 45,
       },
     ),
-    struck('chimes', 'Ice Chimes', 'syn_bell_fm', 76, 0.6, [DRIFT], {
+    struck('chimes', 'Ice Chimes', 'syn_bell_fm', 71, 0.6, [DRIFT], {
       icon: 'glockenspiel',
       light: ['a . . .'],
     }),
-    struck('vibes', 'Vibraphone', 'vibes', 60, 0.5, shiftDegrees(TUNE, -7), {
+    struck('vibes', 'Vibraphone', 'vibes', 55, 0.5, shiftDegrees(TUNE, -7), {
       light: shiftDegrees(OUTLINE, -7),
     }),
     struck('sleigh', 'Sleigh Bells', 'sleighbells', 0, 0.3, [SLEIGH], {
       light: ['x . . .'],
     }),
-    struck('harp', 'Harp', 'harp', 52, 0.35, ['a . . . . . . . c . . . . . . .'], {
+    struck('harp', 'Harp', 'harp', 47, 0.35, ['a . . . . . . . c . . . . . . .'], {
       light: ['a . . .'],
     }),
-    held('violins', 'Violins', 'violin_sus', 64, 0.5, secondHalf(shiftDegrees(TUNE, -2)), {
+    held('violins', 'Violins', 'violin_sus', 59, 0.5, secondHalf(shiftDegrees(TUNE, -2)), {
       light: ['.', '.', '.', '.', '3 1', '5 2', '3 1', '1, -'],
     }),
-    struck('musicbox', 'Music Box', 'syn_musicbox', 72, 0.4, secondHalf(TUNE), {
+    struck('musicbox', 'Music Box', 'syn_musicbox', 67, 0.4, secondHalf(TUNE), {
       light: ['.', '.', '.', '.', "3' 1'", '7 4', '5 3', '1 -'],
     }),
-    held('cello', 'Cello', 'cello_sus', 40, 0.5, ['r - - - - - - -'], {
+    held('cello', 'Cello', 'cello_sus', 35, 0.5, ['r - - - - - - -'], {
       light: ['r -'],
     }),
     held('wind', 'Polar Wind', 'syn_wind', 0, 0.3, ['x - - - - - - -', '.'], {
@@ -129,10 +129,10 @@ export const ANTARCTICA_SCORE: Score = {
       icon: 'tambourine',
       light: ['x . . .', '.'],
     }),
-    held('horn', 'French Horn', 'horn_sus', 40, 0.4, ['a - - - - - - -'], {
+    held('horn', 'French Horn', 'horn_sus', 35, 0.4, ['a - - - - - - -'], {
       light: ['a - - -'],
     }),
-    held('choir', 'Frozen Choir', 'syn_vox_aah', 64, 0.35, ['c - - - - - - -', '.'], {
+    held('choir', 'Frozen Choir', 'syn_vox_aah', 59, 0.35, ['c - - - - - - -', '.'], {
       icon: 'robot_singer',
       light: ['c - - -', '.'],
     }),
@@ -155,7 +155,7 @@ export const ANTARCTICA_SCORE: Score = {
       'theremin',
       'Aurora',
       'syn_theremin',
-      76,
+      71,
       0.3,
       ['3 - - - - - - -', '.', '5 - - - - - - -', '.'],
       {
@@ -187,17 +187,17 @@ export const ANTARCTICA_SCORE: Score = {
 
   // The last third: the sleigh bells and the bassoon pick up and a deeper chord holds under the glass.
   finale: [
-    line('bass_pizz', 40, 0.4, ['z . . . z . . . z . . . z . . .']),
-    line('syn_vox_aah', 52, 0.25, ['a+c - - - - - - -'], true),
+    line('bass_pizz', 35, 0.4, ['z . . . z . . . z . . . z . . .']),
+    line('syn_vox_aah', 47, 0.25, ['a+c - - - - - - -'], true),
   ],
   // The aurora: the bells ring the opening of the tune over a held chord, bright and wide.
   frenzy: [
-    line('glock', 72, 0.5, ["5 3 5 1'", "5 3 5 1'"]),
-    line('syn_bell_fm', 72, 0.35, ["5 . 3 . 5 . 1' .", "5 . 3 . 5 . 1' ."]),
-    line('syn_glass', 52, 0.45, ['a+c+d - - - - - - -'], true),
+    line('glock', 67, 0.5, ["5 3 5 1'", "5 3 5 1'"]),
+    line('syn_bell_fm', 67, 0.35, ["5 . 3 . 5 . 1' .", "5 . 3 . 5 . 1' ."]),
+    line('syn_glass', 47, 0.45, ['a+c+d - - - - - - -'], true),
     line('cymbal_crash', 0, 0.4, ['x . . . . . . .', '.']),
-    line('timpani', 40, 0.5, ['r . . . . . . .', '.']),
-    line('syn_vox_aah', 64, 0.4, ['c - - - - - - -'], true),
+    line('timpani', 35, 0.5, ['r . . . . . . .', '.']),
+    line('syn_vox_aah', 59, 0.4, ['c - - - - - - -'], true),
   ],
 
   room: GLACIER_ROOM,
