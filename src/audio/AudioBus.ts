@@ -22,6 +22,7 @@ export class AudioBus {
   private _ctx: AudioContext | null = null;
   private _master: GainNode | null = null;
   private _muted = false;
+  private readonly _buses = new Map<string, GainNode>();
 
   /** Creates the AudioContext + master gain. Safe to call more than once — only the first call does anything. */
   init(): void {
@@ -54,6 +55,30 @@ export class AudioBus {
   /** Browsers start a fresh AudioContext 'suspended' — resume it on the same user gesture that unlocks audio. */
   resume(): void {
     if (this._ctx?.state === 'suspended') void this._ctx.resume();
+  }
+
+  /**
+   * A named sub-bus: a gain node in front of the master gain, so a source can be raised and lowered on
+   * its own while the master's mute and ad fades still cover it. Null until `init()` has run.
+   */
+  bus(name: string): GainNode | null {
+    if (!this._ctx || !this._master) return null;
+    let node = this._buses.get(name);
+    if (!node) {
+      node = this._ctx.createGain();
+      node.connect(this._master);
+      this._buses.set(name, node);
+    }
+    return node;
+  }
+
+  /** Moves a sub-bus to `level` (0 silent, 1 normal) with a time constant of a third of `ms`; at once when `ms` is 0. */
+  setBusLevel(name: string, level: number, ms: number): void {
+    const node = this.bus(name);
+    if (!node || !this._ctx) return;
+    node.gain.cancelScheduledValues(this._ctx.currentTime);
+    if (ms <= 0) node.gain.value = level;
+    else node.gain.setTargetAtTime(level, this._ctx.currentTime, ms / 1000 / 3);
   }
 
   mute(): void {

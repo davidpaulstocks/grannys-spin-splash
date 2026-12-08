@@ -4,8 +4,10 @@
  * (is a round running, which step is next, when does it fall).
  */
 
+import { resolveScore } from '../scores';
 import type { Conductor } from './Conductor';
 import type { OrchestraGraph } from './OrchestraGraph';
+import type { InstrumentId, Score } from './score.types';
 import { StepClock } from './StepClock';
 
 /** The running round's parts. */
@@ -24,6 +26,12 @@ export class OrchestraCore {
   protected _graph: OrchestraGraph | null = null;
   protected _conductor: Conductor | null = null;
 
+  /** Whether the clock is running, and, given a score id, whether it is that score that is playing. */
+  isPlaying(scoreId?: string): boolean {
+    if (!this._clock.running) return false;
+    return scoreId === undefined || this._conductor?.score.id === scoreId;
+  }
+
   /** The running round's parts, or null when nothing is playing. */
   protected _live(): Live | null {
     const { _ctx: ctx, _graph: graph, _conductor: conductor } = this;
@@ -40,5 +48,20 @@ export class OrchestraCore {
   protected _nextStep(time: number, grid: number): number {
     const conductor = this._conductor;
     return conductor ? this._clock.nextStep(time, grid, conductor.stepSeconds) : 0;
+  }
+
+  /** The score most recently seated (Garden's before any round has started). */
+  activeScore(): Score {
+    return this._conductor?.score ?? resolveScore('');
+  }
+
+  /** The musician seated at a spinner: "Flute", "Harp". */
+  seatName(index: number): string {
+    return this._conductor?.seatName(index) ?? '';
+  }
+
+  /** The instrument seated at a spinner, for the sound water makes on it; null before a round is seated. */
+  seatInstrument(index: number): InstrumentId | null {
+    return this._conductor?.seatInstrument(index) ?? null;
   }
 }

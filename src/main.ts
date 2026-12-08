@@ -5,6 +5,7 @@ import Phaser from 'phaser';
 
 import { audioBus } from './audio/AudioBus';
 import { audioOrchestra } from './audio/AudioOrchestra';
+import { menuMusic } from './audio/MenuMusic';
 import { Conductor } from './audio/orchestra/Conductor';
 import { OrchestraGraph } from './audio/orchestra/OrchestraGraph';
 import { sampleBank } from './audio/orchestra/SampleBank';
@@ -18,6 +19,7 @@ import {
 } from './config';
 import type { BotSim } from './dev/botSim';
 import type { RenderBands } from './dev/renderBand';
+import type { RenderHum } from './dev/renderHum';
 import type { RenderEntrance } from './dev/renderEntrance';
 import type { RenderBlasterVoices } from './dev/renderBlasterVoices';
 import type { RenderSynths } from './dev/renderSynths';
@@ -59,6 +61,8 @@ declare global {
     __renderBands?: RenderBands;
     /** Dev-only: brings one musician into a full band offline and reads the levels (src/dev/renderEntrance.ts). */
     __renderEntrance?: RenderEntrance;
+    /** Dev-only: renders a show's pale opening (the bed and the hum) offline and reads its level (src/dev/renderHum.ts). */
+    __renderHum?: RenderHum;
     /** Dev-only: renders each synthesised voice offline and reads its level (src/dev/renderSynths.ts). */
     __renderSynths?: RenderSynths;
     /** Dev-only: renders each blaster sound family offline and reads its level (src/dev/renderBlasterVoices.ts). */
@@ -201,7 +205,14 @@ async function boot(): Promise<void> {
   // such as the count-in): the owner's earlier game found this on a real phone. Asking on every
   // release costs nothing once the sound is running.
   for (const name of ['pointerup', 'touchend', 'click', 'keyup'] as const) {
-    window.addEventListener(name, () => audioBus.resume(), { passive: true });
+    window.addEventListener(
+      name,
+      () => {
+        audioBus.init();
+        audioBus.resume();
+      },
+      { passive: true },
+    );
   }
   // The page's box can also change without the window saying so; watching it catches that.
   if (typeof ResizeObserver !== 'undefined') {
@@ -216,6 +227,7 @@ async function boot(): Promise<void> {
     window.__audioForDebug = {
       audioBus,
       audioOrchestra,
+      menuMusic,
       sampleBank,
       Conductor,
       OrchestraGraph,
@@ -250,6 +262,9 @@ async function boot(): Promise<void> {
     });
     void import('./dev/renderBand').then(({ renderBands }) => {
       window.__renderBands = renderBands;
+    });
+    void import('./dev/renderHum').then(({ renderHum }) => {
+      window.__renderHum = renderHum;
     });
     void import('./dev/renderEntrance').then(({ renderEntrance }) => {
       window.__renderEntrance = renderEntrance;

@@ -10,13 +10,18 @@
  */
 
 import { audioBus } from '../../audio/AudioBus';
-import { audioOrchestra } from '../../audio/AudioOrchestra';
+import { audioOrchestra, BAND_BUS } from '../../audio/AudioOrchestra';
+import { menuMusic, MENU_LEVELS } from '../../audio/MenuMusic';
 import { resolveScore } from '../../audio/scores';
 import {
   BAND_FADE_MS,
   bandPlan,
   chooseBand,
+  placeIsHeard,
   seatCharges,
+  travellingChanged,
+  travellingLevel,
+  TRAVEL_FADE_MS,
   type Audible,
   type BandPlan,
   type PlaceMusicState,
@@ -34,14 +39,17 @@ export interface BandPlayer {
   setLevel(level: number, ms: number): void;
   /** Gives the volume back to the bus as it was. */
   restoreLevel(): void;
+  /**
+   * How loud Granny's travelling theme is, 0 to 1 of its map level, reached over `ms` (it starts if it
+   * is not playing, and is left playing when the map goes). Optional: a player with none has no theme.
+   */
+  setTravelling?(level: number, ms: number): void;
 }
 
 /** How far apart the seats are panned. */
 const PAN_SPREAD = 0.7;
-/** The bus's normal master volume (AudioBus keeps its own copy private), and the time constant of a level change. */
-const NORMAL_VOLUME = 0.65;
-const LEVEL_TAU_SECONDS = 0.12;
-const MS_PER_SECOND = 1000;
+/** The shortest time constant of a level change, ms. */
+const MIN_LEVEL_MS = 360;
 
 /** The orchestra as a band player. */
 export const orchestraPlayer: BandPlayer = {
@@ -55,18 +63,9 @@ export const orchestraPlayer: BandPlayer = {
   mix: (charges) => audioOrchestra.updateMix(charges.map((charge) => ({ charge }))),
   setFullness: (value, snap) => audioOrchestra.setFullness(value, snap),
   setResolved: (resolved) => audioOrchestra.setResolved(resolved),
-  setLevel: (level, ms) => {
-    const ctx = audioBus.context;
-    const gain = audioBus.master?.gain;
-    if (!ctx || !gain || !audioBus.ready) return;
-    gain.cancelScheduledValues(ctx.currentTime);
-    const tau = Math.max(LEVEL_TAU_SECONDS, ms / MS_PER_SECOND / 3);
-    gain.setTargetAtTime(NORMAL_VOLUME * level, ctx.currentTime, tau);
-  },
-  restoreLevel: () => {
-    audioBus.master?.gain.cancelScheduledValues(audioBus.context?.currentTime ?? 0);
-    audioBus.fadeIn(1);
-  },
+  setLevel: (level, ms) => audioBus.setBusLevel(BAND_BUS, level, Math.max(MIN_LEVEL_MS, ms)),
+  restoreLevel: () => audioBus.setBusLevel(BAND_BUS, 1, 0),
+  setTravelling: (level, ms) => menuMusic.ensure(level * MENU_LEVELS.map, ms),
 };
 
 /** What the scene tells the music each frame about each place. */
@@ -81,6 +80,8 @@ export class MapBand {
   private _pending: string | null = null;
   private _fadeLeft = 0;
   private _lineup = 0;
+  private _travelling: number | null = null;
+  private _placeHeard = false;
 
   constructor(private readonly _player: BandPlayer = orchestraPlayer) {}
 
@@ -101,6 +102,12 @@ export class MapBand {
     }
     const chosen = chooseBand(feet, audible);
     const wanted = chosen?.id ?? null;
+    this._placeHeard = placeIsHeard(this._placeHeard, chosen);
+    const travel = travellingLevel(this._placeHeard, enabled);
+    if (travellingChanged(this._travelling, travel)) {
+      this._travelling = travel;
+      this._player.setTravelling?.(travel, TRAVEL_FADE_MS);
+    }
     if (wanted !== this._pending) {
       this._pending = wanted;
       this._fadeLeft = BAND_FADE_MS;
@@ -116,7 +123,7 @@ export class MapBand {
     this._player.setLevel(chosen?.level ?? 0, BAND_FADE_MS / 2);
   }
 
-  /** Stops every band and gives the volume back (leaving the scene, or a break for an ad). */
+  /** Stops every place band and gives the volume back (leaving the scene, or a break for an ad). The travelling theme plays on: the pickers and the next scene carry it. */
   stop(): void {
     if (this._current !== null || this._pending !== null) this._player.stop();
     this._player.restoreLevel();

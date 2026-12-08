@@ -26,6 +26,7 @@ import type { GameSceneData, TourSceneData } from '../types/sceneData';
 import { createIconButton } from '../ui/IconButton';
 import { drawBackIcon } from '../ui/icons';
 import { BACK_DIAMETER, pickerFrame, type PickerFrame } from '../ui/menu/menuFrame';
+import { menuMusic, MENU_LEVELS } from '../audio/MenuMusic';
 import { createStatPill } from '../ui/StatPill';
 import { createSwipeGrid, type SwipeGrid } from '../ui/SwipeGrid';
 import { showToast } from '../ui/Toast';
@@ -58,6 +59,7 @@ export class TourScene extends Phaser.Scene {
   }
 
   create(): void {
+    menuMusic.ensure(MENU_LEVELS.picker); // the travelling theme plays on under the picker
     this._isLeaving = false;
     this._hero = null;
     this._frame = pickerFrame(view, WORLDS_SPEC);

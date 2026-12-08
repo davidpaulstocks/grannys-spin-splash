@@ -98,3 +98,38 @@ export function chooseBand(
 export function seatCharges(plan: BandPlan, lineup: number): readonly number[] {
   return Array.from({ length: lineup }, (_, seat) => (seat < plan.seats ? plan.charge : 0));
 }
+
+/** The travelling theme cross-fades over this long, ms, in each direction. */
+export const TRAVEL_FADE_MS = 600;
+/** How far the travelling theme is hushed while the scene is busy with its own sequence (the advance after a show). */
+export const TRAVEL_HUSHED = 0.3;
+/** The travelling theme is only re-sent when its level has moved this much. */
+const TRAVEL_STEP = 0.02;
+
+/** A place's band takes over from the travelling theme once it is heard at this level (distance gain times quietness), and gives back below the lower one (so walking along the edge of earshot does not flicker). The places are close together on the painted map (neighbours are 200 to 350 px apart, and a band is faintly heard from 420 px), so a place takes over only when Granny is within about 200 px of it and leaves when she is some 250 px away. On a map with every place restored the theme is the music mostly off the path and in the corners; for a new player (places beyond the next have no band) it is the music for most of the walk. */
+export const PLACE_TAKES_OVER_AT = 0.8;
+export const PLACE_GIVES_BACK_BELOW = 0.55;
+
+/** Whether a place's band is the music now: it takes over at one level and keeps it down to a lower one. */
+export function placeIsHeard(
+  wasHeard: boolean,
+  chosen: { readonly level: number } | null,
+): boolean {
+  if (!chosen) return false;
+  return chosen.level >= (wasHeard ? PLACE_GIVES_BACK_BELOW : PLACE_TAKES_OVER_AT);
+}
+
+/**
+ * How loud the travelling theme is on the map, 0 to 1: full wherever no place's band is the music,
+ * gone while one is (a place's band is in another key, so the two are not left to overlap for long: the
+ * theme fades over `TRAVEL_FADE_MS` each way). Hushed (not silent) while `enabled` is false.
+ */
+export function travellingLevel(placeHeard: boolean, enabled: boolean): number {
+  if (!enabled) return TRAVEL_HUSHED;
+  return placeHeard ? 0 : 1;
+}
+
+/** Whether a new travelling level is far enough from the last one sent to be worth sending (the first always is). */
+export function travellingChanged(last: number | null, next: number): boolean {
+  return last === null || Math.abs(next - last) >= TRAVEL_STEP;
+}

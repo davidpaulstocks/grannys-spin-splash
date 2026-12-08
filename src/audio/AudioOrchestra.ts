@@ -12,6 +12,7 @@ import { chordPitches } from './asmr/chordTones';
 import { Conductor } from './orchestra/Conductor';
 import type { EntranceEvent } from './orchestra/entrance';
 import { EntranceDirector } from './orchestra/EntranceDirector';
+import { HumDirector } from './orchestra/HumDirector';
 import type { InstrumentPlayer } from './orchestra/instrumentPlayer';
 import { CUE_MIN_LEAD_SECONDS, OrchestraCore, type Live } from './orchestra/OrchestraCore';
 import { NoteQueue } from './orchestra/NoteQueue';
@@ -22,7 +23,6 @@ import {
   type OrchestraSpinnerSnapshot,
 } from './orchestra/orchestraTypes';
 import { sampleBank } from './orchestra/SampleBank';
-import type { InstrumentId, Score } from './orchestra/score.types';
 import { seatNewRound } from './orchestra/seating';
 import {
   playAccent,
@@ -38,14 +38,17 @@ import { resolveScore } from './scores';
 
 export type { OrchestraNote, OrchestraSpinnerSnapshot };
 
+/** The sub-bus the game's one band plays on (the map fades a place's band on it, leaving the master to the ad fades). */
+export const BAND_BUS = 'band';
+
 /** Queued entrances are scheduled this far ahead of the audio clock, as the notes are. */
 const ENTRANCE_RELEASE_LOOKAHEAD_SECONDS = 0.12;
 
 /** The final third of the round gets the finale lines. */
 const FINALE_FROM_PROGRESS = 2 / 3;
 
-/** The one world whose band needs only the core sprite: the others ask for the band sprites. */
-const ORCHESTRA_ONLY_WORLD = 'garden';
+/** The worlds whose band needs only the core sprite (and the synth): the others ask for the band sprites. */
+const ORCHESTRA_ONLY_WORLDS: readonly string[] = ['garden', 'travelling'];
 
 export class AudioOrchestra extends OrchestraCore {
   private readonly _player: InstrumentPlayer;
@@ -59,11 +62,17 @@ export class AudioOrchestra extends OrchestraCore {
   private _spinnerCount = 0;
   private _progress = 0;
   private _frenzy = false;
+  /** The faint tune a show hums before its band plays: `hum.enabled` is off unless a show turns it on. */
+  readonly hum: HumDirector;
 
-  /** `player` is where written notes become sound: the recordings and the synth, by default. */
-  constructor(player: InstrumentPlayer = compositePlayer) {
+  /** `player` makes the sound (recordings and synth); `output` is where the band connects (the master gain, or a bus). */
+  constructor(
+    player: InstrumentPlayer = compositePlayer,
+    private readonly _output: () => AudioNode | null = () => audioBus.bus(BAND_BUS),
+  ) {
     super();
     this._player = player;
+    this.hum = new HumDirector(player);
   }
 
   /** Fetches and decodes the instruments, once at boot; never blocks play. */
@@ -78,10 +87,10 @@ export class AudioOrchestra extends OrchestraCore {
    */
   start(worldId?: string, pans: readonly number[] = []): void {
     const band = pans.length > 0 ? pans.length : undefined;
-    if (worldId !== undefined && worldId !== ORCHESTRA_ONLY_WORLD) sampleBank.hurryBands();
+    if (worldId !== undefined && !ORCHESTRA_ONLY_WORLDS.includes(worldId)) sampleBank.hurryBands();
     audioBus.resume();
     const ctx = audioBus.context;
-    const master = audioBus.master;
+    const master = this._output();
     if (!ctx || !master) return;
     if (ctx !== this._ctx) {
       this._ctx = ctx;
@@ -94,6 +103,7 @@ export class AudioOrchestra extends OrchestraCore {
       const conductor = new Conductor(resolveScore(worldId ?? ''), this._player, band);
       this._conductor = conductor;
       seatNewRound(graph, conductor, pans);
+      this.hum.reset(graph, conductor, ctx);
       this._clock.rewind();
       this._charges = [];
       this._progress = 0;
@@ -150,6 +160,7 @@ export class AudioOrchestra extends OrchestraCore {
     this._charges = seatCharges(spinners, live.conductor.seatCount);
     this._spinnerCount = spinners.length;
     this._squirts.mix(live.graph, this._charges, live.ctx.currentTime);
+    this.hum.mix(live.graph, this._charges, live.ctx.currentTime);
     this._enterFull(live);
   }
 
@@ -238,21 +249,6 @@ export class AudioOrchestra extends OrchestraCore {
     return beats - Math.floor(beats);
   }
 
-  /** The score most recently seated (Garden's before any round has started). */
-  activeScore(): Score {
-    return this._conductor?.score ?? resolveScore('');
-  }
-
-  /** The musician seated at a spinner: "Flute", "Harp". */
-  seatName(index: number): string {
-    return this._conductor?.seatName(index) ?? '';
-  }
-
-  /** The instrument seated at a spinner, for the sound water makes on it; null before a round is seated. */
-  seatInstrument(index: number): InstrumentId | null {
-    return this._conductor?.seatInstrument(index) ?? null;
-  }
-
   /** Every MIDI pitch of the chord sounding now, low to high, so a splash can be tuned to it; empty before a round. */
   currentChordPitches(): number[] {
     return this._conductor ? chordPitches(this._conductor.chordAt(this._clock.step)) : [];
@@ -284,10 +280,12 @@ export class AudioOrchestra extends OrchestraCore {
     this._clock.advance(
       now,
       (step, origin) => conductor.timeOfStep(step, origin),
-      (step, time) =>
+      (step, time) => {
         conductor.scheduleStep(ctx, graph, step, time, state, (seat, when, velocity) =>
           this._queue.fanOut(seat, when, velocity, conductor.seatCount, this._spinnerCount),
-        ),
+        );
+        this.hum.schedule(ctx, conductor, step, time);
+      },
     );
   }
 }

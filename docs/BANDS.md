@@ -164,6 +164,15 @@ Every one of the twenty-five bands now has a Splash Frenzy no other band plays (
 
 **Nothing clips in any band.** `Score.trim` (a volume trim on every note a band plays) was reset for the new arrangements: Cricket Pitch 1.4, Football Stadium 1.3, Dinosaur Valley and Haunted House 1.15, Antarctica and In the Car 1.1, Speedboat 0.95; the earlier trims went with the old arrangements. After it **every whole band reads 0.147 to 0.192 RMS** against the Garden's 0.189 (quietest Cricket Pitch 0.147, Kitchen 0.149, Stadium 0.151; loudest Under the Sea 0.192, Speedboat 0.191), whole-band peaks 0.78 to 0.93, Splash Frenzy peaks up to 0.98. Opening fours run from 0.09 (Disco, as before) to 0.20 (Under the Sea). This measures loudness only. It says nothing about whether the music is any good: **nobody has heard any band from the Pirate Ship on, and Claude cannot hear at all.**
 
+### Holding music: the travelling theme and the show's hum (2026-12-08, not heard)
+
+The owner: "There is also no audio upon game start, only after 3, 2, 1. This is an audio and music rich game so need a nice soundtrack for menu and holding music in worlds before you start blasting?" Two additions, neither a world's band:
+
+- **`travelling`** (`src/audio/scores/travelling.ts`, in `ALL_SCORES` but not `SCORES`, like `finale`): the music of the map, the pickers and the pause screen. G major, 90 BPM, four to the bar, the Garden's chords, eight bars that loop without a seam. Rule 7: a **music box** (`syn_musicbox`) sings Granny's theme whole; under it a harp rocks through the chord in eighths, a viola holds it, a plucked bass lands on one and three, a shaker breathes on the off-beats, a kalimba drops one bright note every other bar and a flute shadows the tune's outline two octaves down. Seven seats, all driven at full charge, no `suspendUntilFull`, no fullness filter, empty `finale` and `frenzy` lines, the meadow room, `trim` 0.93 (offline: 0.086 to 0.088 RMS, 60 to 62% of the Garden's opening four of 0.143, peak 0.52, nothing clipped). Written only for instruments already loaded: no download.
+- **The show's hum** (`HumDirector.ts`, rules in `humRules.ts`): from the moment a show's scene opens its bed plays and over it the place's tune (the first seat of the line-up whose part is written in scale degrees, whole, an octave inside 67 to 74) on one pale voice, a music box through a 2.6 kHz low-pass, in step with the band's clock. It is gone below a mean charge of 0.3 of the whole band and returns, slowly, after the whole band has been quiet for 1.8 s. Offline (`__renderHum`): Garden 0.045 RMS (31% of the opening four), Pirate Ship 0.036 (25%), Space Station 0.039 (27%), Finale 0.046 (32%); peaks 0.27 to 0.32.
+
+Where they play is in `CLAUDE.md` (2026-12-08, holding music). The map's place bands now fade on their own sub-bus (`audioBus.bus('band')`), the travelling theme plays through a second `AudioOrchestra` on `bus('menu')`.
+
 ### Planned, not built
 
 Every planned world has its band. If a world is added, a band is a new score plus, where its instruments are not already

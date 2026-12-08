@@ -24,6 +24,7 @@ import { powerNumber } from '../ui/gunRarity';
 import { createIconButton } from '../ui/IconButton';
 import { drawBackIcon } from '../ui/icons';
 import { BACK_DIAMETER, pickerFrame } from '../ui/menu/menuFrame';
+import { menuMusic, MENU_LEVELS } from '../audio/MenuMusic';
 import { createStatPill, type StatPill } from '../ui/StatPill';
 import { createSwipeGrid, type SwipeGrid } from '../ui/SwipeGrid';
 
@@ -41,6 +42,7 @@ export class ShopScene extends Phaser.Scene {
   }
 
   create(): void {
+    menuMusic.ensure(MENU_LEVELS.picker); // the travelling theme plays on under the picker
     // Phaser REUSES the scene instance, so create() is the per-visit reset.
     const at = pickerFrame(view, GUNS_SPEC);
     buildShopTitle(this, at.title.y, { wordmark: false });

@@ -43,6 +43,7 @@ import { showMemory } from './show/showMemory';
 import { actSizes, fullBand, isEased, meanCharge } from './show/showRules';
 import { timeScaleFor } from './show/showClock';
 import { feedOrchestra } from './show/showAudio';
+import { closeShowMusic, openShowMusic } from './show/showMusic';
 import { rampFor } from './show/journeyRamp';
 import { feedHud, runExtras, runShow } from './show/showFrame';
 import { showDebugState } from './show/showDebugState';
@@ -167,6 +168,7 @@ export class ShowScene extends Phaser.Scene {
       onGo: () => this._begin(),
     });
     this._countIn.open();
+    openShowMusic(this._world.id, seatPans(this._world, fullBand(this._world), GAME_WIDTH));
     bindPauseHandlers(
       this,
       () => {
@@ -285,6 +287,7 @@ export class ShowScene extends Phaser.Scene {
     this._kit.strikes.destroy();
     this._kit.hud.destroy();
     audioOrchestra.stop();
+    closeShowMusic();
     waterSound.setFiring(false);
   }
 
