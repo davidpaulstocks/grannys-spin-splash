@@ -48,6 +48,8 @@ export interface MapControllerDeps {
   readonly hud: MapHud;
   readonly band: MapBand;
   readonly data: MapSceneData;
+  /** The advance after a show is over and Granny waits for the player: the BUY offer may rise. */
+  readonly onSettled?: () => void;
   /** Leaves the map for another scene. */
   readonly leaveTo: (key: string, data?: object) => void;
 }
@@ -244,6 +246,7 @@ export class MapController {
     if (next && !arrivedAt(this.rig.walker.position, next)) {
       this.rig.walker.followPath([standSpot(model, next)], () => this._arrived());
     } else this._arrived();
+    this._d.onSettled?.();
   }
 
   /** Granny is at the place to play after a show: the play button swells and settles, and nothing starts until the player presses it (or taps the place). */

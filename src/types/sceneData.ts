@@ -76,7 +76,7 @@ export interface ShowSceneData {
 
 /** A finished show → MapScene: what the show just restored and opened, so the map can celebrate it. */
 export interface MapSceneData {
-  /** True when the player has just come from a show (the next one then follows by itself). */
+  /** True when the player has just come from a show (the map then waits for the player to choose). */
   readonly fromShow?: boolean;
   /** The place whose first star this show won, if any. */
   readonly restoredId?: string;
@@ -85,4 +85,6 @@ export interface MapSceneData {
   /** The place just played and the stars that show added to its best (a replay that restored nothing new). */
   readonly playedId?: string;
   readonly newStars?: number;
+  /** True when the map has started again after a blaster was bought on it: the next offer, if any, rises after a beat. */
+  readonly afterPurchase?: boolean;
 }
