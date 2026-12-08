@@ -2,7 +2,7 @@
 
 import type { Conductor } from './Conductor';
 import { seatChannel, sprayChannel } from './conductorTuning';
-import type { OrchestraGraph } from './OrchestraGraph';
+import { resolveRoom, type OrchestraGraph } from './OrchestraGraph';
 
 /** Creates every seat's channels, panned to where its spinner is (`pans`, -1..1, one per spinner). */
 export function seatBand(
@@ -18,4 +18,18 @@ export function seatBand(
     graph.channel(seatChannel(seat), pan, 0, drive, route, tremolo);
     graph.channel(sprayChannel(seat), pan, 1, drive, route, tremolo);
   }
+}
+
+/** Readies the signal path for a new round: fresh channels, the score's effects, its room (a venue change is a room change), the band seated, the tone opening from closed. */
+export function seatNewRound(
+  graph: OrchestraGraph,
+  conductor: Conductor,
+  pans: readonly number[],
+): void {
+  graph.resetChannels();
+  graph.setFx(conductor.score.fx, conductor.stepSeconds);
+  graph.setRoom(resolveRoom(conductor.score));
+  seatBand(graph, conductor, pans);
+  graph.setArc(0);
+  graph.setFullness(1, true);
 }

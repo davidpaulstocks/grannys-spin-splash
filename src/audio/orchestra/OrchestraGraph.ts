@@ -17,6 +17,7 @@
  */
 
 import { Ducker, FxChain, PLAIN_ROUTE, delayUnit, type ChannelRoute, type Stage } from './effects';
+import type { EntrancePlan } from './entrance';
 import { buildAmp, buildTremolo, createImpulse } from './graphParts';
 import type { Room, Score, ScoreFx, Tremolo } from './score.types';
 
@@ -41,6 +42,8 @@ export function resolveRoom(score: Score): Room {
   return score.room ?? HALL_ROOM;
 }
 const ARC_SMOOTHING_SECONDS = 0.2;
+/** `setTargetAtTime` has settled to about 95% after three time constants. */
+const TIME_CONSTANTS_TO_SETTLE = 3;
 
 /** Safety net for the Frenzy tutti. Gentle ratio: a brick wall here pumps on every bass-drum hit. */
 const LIMITER_THRESHOLD_DB = -8;
@@ -71,6 +74,8 @@ export class OrchestraGraph {
   private readonly _faders = new Map<string, GainNode>();
   /** What notes connect to: the fader itself, or the amp in front of it for a driven channel. */
   private readonly _inputs = new Map<string, AudioNode>();
+  /** One gain per channel after its pan, which an entrance dips (the band) or lifts (the newcomer). */
+  private readonly _dips = new Map<string, GainNode>();
   private readonly _faderTargets = new Map<string, number>();
   /** The oscillators moving tremolo channels' levels, stopped when the channels are dropped. */
   private readonly _wobblers: OscillatorNode[] = [];
@@ -158,6 +163,30 @@ export class OrchestraGraph {
   }
 
   /**
+   * An entrance at audio time `time`: every channel but `exempt` dips to
+   * `level` over the attack, holds, and returns over the release; the exempt
+   * channels (the newcomer's) are lifted to `lift` and ease back over
+   * `liftSeconds`. Separate from the score's duck, so the two do not fight.
+   */
+  entrance(plan: EntrancePlan): void {
+    const { time, level, lift, exempt } = plan;
+    const settle = TIME_CONSTANTS_TO_SETTLE;
+    for (const [id, dip] of this._dips) {
+      const gain = dip.gain;
+      if (exempt.includes(id)) {
+        gain.cancelScheduledValues(time);
+        gain.setValueAtTime(lift, time);
+        gain.setTargetAtTime(1, time, plan.liftSeconds / settle);
+      } else if (level < 1) {
+        gain.cancelScheduledValues(time);
+        gain.setTargetAtTime(level, time, plan.attackSeconds / settle);
+        const back = time + plan.attackSeconds + plan.holdSeconds;
+        gain.setTargetAtTime(1, back, plan.releaseSeconds / settle);
+      }
+    }
+  }
+
+  /**
    * Returns the input node for a named channel, creating it on first use.
    * `pan` is −1 (left) to 1 (right) and only applies at creation — a
    * musician's seat doesn't move mid-round. `route` says whether the channel
@@ -181,7 +210,10 @@ export class OrchestraGraph {
     const panner = this._ctx.createStereoPanner();
     panner.pan.value = Math.max(-1, Math.min(1, pan));
     fader.connect(panner);
-    panner.connect(route.bypassDuck ? this._mix : this._duckBus);
+    const dip = this._ctx.createGain();
+    this._dips.set(id, dip);
+    panner.connect(dip);
+    dip.connect(route.bypassDuck ? this._mix : this._duckBus);
     if (route.delaySend && this._delay) panner.connect(this._delay.input);
     this._faders.set(id, fader);
     let head: AudioNode = fader;
@@ -251,6 +283,7 @@ export class OrchestraGraph {
     for (const wobbler of this._wobblers.splice(0)) wobbler.stop();
     this._faders.clear();
     this._inputs.clear();
+    this._dips.clear();
     this._faderTargets.clear();
   }
 }

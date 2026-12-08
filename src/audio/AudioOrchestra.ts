@@ -1,24 +1,21 @@
 /**
- * The spinner orchestra — CLAUDE.md §9, the game's headline feature.
- *
- * Every spinner on the wall is a musician with a written part in the world's
- * score: waking it brings the musician in, squirting plays the instrument on
- * the next step, and the round has a shape (finale, Frenzy, closing chord).
- * A score may also ask for another metre, a harmony held unresolved until the
- * band is full (`setResolved`), a low-pass that opens as it fills
- * (`setFullness`) and effects (`Score.fx`).
- *
- * This class owns only the game-facing API: the clock is `StepClock`'s, the
- * notes the `Conductor`'s, the signal path `OrchestraGraph`'s, the answers to
- * water `SquirtDirector`'s and the instruments the `InstrumentPlayer`'s.
+ * The spinner orchestra (CLAUDE.md section 9): every spinner is a musician
+ * with a written part; waking one brings it in, squirting plays its
+ * instrument, and the round has a shape (finale, Frenzy, closing chord).
+ * This class is the game-facing API: the clock is `StepClock`'s, the notes
+ * the `Conductor`'s, the signal path `OrchestraGraph`'s, the answers to water
+ * `SquirtDirector`'s, the entrances `EntranceDirector`'s.
  */
 
 import { audioBus } from './AudioBus';
 import { chordPitches } from './asmr/chordTones';
 import { Conductor } from './orchestra/Conductor';
+import type { EntranceEvent } from './orchestra/entrance';
+import { EntranceDirector } from './orchestra/EntranceDirector';
 import type { InstrumentPlayer } from './orchestra/instrumentPlayer';
+import { CUE_MIN_LEAD_SECONDS, OrchestraCore, type Live } from './orchestra/OrchestraCore';
 import { NoteQueue } from './orchestra/NoteQueue';
-import { OrchestraGraph, resolveRoom } from './orchestra/OrchestraGraph';
+import { OrchestraGraph } from './orchestra/OrchestraGraph';
 import {
   seatCharges,
   type OrchestraNote,
@@ -26,7 +23,7 @@ import {
 } from './orchestra/orchestraTypes';
 import { sampleBank } from './orchestra/SampleBank';
 import type { InstrumentId, Score } from './orchestra/score.types';
-import { seatBand } from './orchestra/seating';
+import { seatNewRound } from './orchestra/seating';
 import {
   playAccent,
   playAnticipation,
@@ -36,13 +33,13 @@ import {
   type Accent,
 } from './orchestra/setPieces';
 import { SquirtDirector } from './orchestra/SquirtDirector';
-import { StepClock } from './orchestra/StepClock';
 import { compositePlayer } from './orchestra/synth/SynthPlayer';
 import { resolveScore } from './scores';
 
 export type { OrchestraNote, OrchestraSpinnerSnapshot };
 
-const SPRAY_MIN_LEAD_SECONDS = 0.012;
+/** Queued entrances are scheduled this far ahead of the audio clock, as the notes are. */
+const ENTRANCE_RELEASE_LOOKAHEAD_SECONDS = 0.12;
 
 /** The final third of the round gets the finale lines. */
 const FINALE_FROM_PROGRESS = 2 / 3;
@@ -50,20 +47,11 @@ const FINALE_FROM_PROGRESS = 2 / 3;
 /** The one world whose band needs only the core sprite: the others ask for the band sprites. */
 const ORCHESTRA_ONLY_WORLD = 'garden';
 
-interface Live {
-  readonly ctx: AudioContext;
-  readonly graph: OrchestraGraph;
-  readonly conductor: Conductor;
-}
-
-export class AudioOrchestra {
+export class AudioOrchestra extends OrchestraCore {
   private readonly _player: InstrumentPlayer;
-  private readonly _clock = new StepClock();
   private readonly _squirts = new SquirtDirector();
   private readonly _queue = new NoteQueue();
-  private _ctx: AudioContext | null = null;
-  private _graph: OrchestraGraph | null = null;
-  private _conductor: Conductor | null = null;
+  private readonly _entrances = new EntranceDirector();
   /** Set by finish(): the closing chord rings on, so a following stop() must not cut it off. */
   private _finishing = false;
   private _charges: number[] = [];
@@ -74,6 +62,7 @@ export class AudioOrchestra {
 
   /** `player` is where written notes become sound: the recordings and the synth, by default. */
   constructor(player: InstrumentPlayer = compositePlayer) {
+    super();
     this._player = player;
   }
 
@@ -83,11 +72,9 @@ export class AudioOrchestra {
   }
 
   /**
-   * Starts the music. With a `worldId` this is a new round, seated across the
-   * wall by `pans` (each spinner's left-right position, -1..1; their number
-   * is the band's size), resolved and fully open. Without one it resumes
-   * where `stop()` left off. A no-op until `audioBus.init()` has run on a
-   * user gesture.
+   * Starts the music: with a `worldId` a new round seated by `pans` (each
+   * spinner's left-right position, -1..1; their number is the band's size),
+   * without one a resume. A no-op until `audioBus.init()` has run on a gesture.
    */
   start(worldId?: string, pans: readonly number[] = []): void {
     const band = pans.length > 0 ? pans.length : undefined;
@@ -106,18 +93,13 @@ export class AudioOrchestra {
     if (worldId || !this._conductor) {
       const conductor = new Conductor(resolveScore(worldId ?? ''), this._player, band);
       this._conductor = conductor;
-      graph.resetChannels();
-      graph.setFx(conductor.score.fx, conductor.stepSeconds);
-      // A venue change is a room change: the hall, the club, the bandstand.
-      graph.setRoom(resolveRoom(conductor.score));
-      seatBand(graph, conductor, pans);
+      seatNewRound(graph, conductor, pans);
       this._clock.rewind();
       this._charges = [];
       this._progress = 0;
       this._frenzy = false;
       this._squirts.reset();
-      graph.setArc(0);
-      graph.setFullness(1, true);
+      this._entrances.reset(0, conductor.metre.beatSeconds);
     }
     if (this._clock.running || !this._conductor) return;
 
@@ -137,18 +119,13 @@ export class AudioOrchestra {
     const live = this._live();
     if (!live) return;
     const { ctx, graph, conductor } = live;
-    const grid = conductor.metre.stepsPerBeat;
-    const step = this._nextStep(ctx.currentTime + SPRAY_MIN_LEAD_SECONDS, grid);
-    playClosingChord(conductor, ctx, graph, step, conductor.timeOfStep(step, this._clock.origin));
+    const { step, time } = this._at(live, conductor.metre.stepsPerBeat);
+    playClosingChord(conductor, ctx, graph, step, time);
     this._finishing = true;
     this._clock.halt();
   }
 
-  /**
-   * Whether the harmony is resolved (default true; a new round starts so).
-   * Unresolved, a score with `suspendUntilFull` sounds every third as the
-   * perfect fourth above the root.
-   */
+  /** Whether the harmony is resolved (a new round starts so); unresolved, a `suspendUntilFull` score sounds every third as a fourth. */
   setResolved(resolved: boolean): void {
     this._conductor?.setResolved(resolved);
   }
@@ -173,6 +150,12 @@ export class AudioOrchestra {
     this._charges = seatCharges(spinners, live.conductor.seatCount);
     this._spinnerCount = spinners.length;
     this._squirts.mix(live.graph, this._charges, live.ctx.currentTime);
+    this._enterFull(live);
+  }
+
+  /** Entrances as they are scheduled (seat, audio time, `'in'` or `'full'`) once their sound begins; call once per frame, like `pollNotes`, to time a picture to the sound. */
+  pollEntrances(): readonly EntranceEvent[] {
+    return this._ctx ? this._entrances.poll(this._ctx.currentTime) : [];
   }
 
   /** How far through the round we are, 0..1, once per frame: opens the mix and cues the finale. */
@@ -189,7 +172,7 @@ export class AudioOrchestra {
     if (!live) return;
     const { ctx, graph, conductor } = live;
     const seat = index % conductor.seatCount;
-    const step = this._nextStep(ctx.currentTime + SPRAY_MIN_LEAD_SECONDS, 1);
+    const { step } = this._at(live);
     this._queue.push(
       this._squirts.hit(ctx, graph, conductor, {
         spinner: index,
@@ -197,6 +180,7 @@ export class AudioOrchestra {
         step,
         origin: this._clock.origin,
         charge: this._charges[seat] ?? 0,
+        entrances: this._entrances,
       }),
     );
   }
@@ -205,7 +189,7 @@ export class AudioOrchestra {
   onFrenzyNear(): void {
     const live = this._live();
     if (!live) return;
-    const at = live.ctx.currentTime + SPRAY_MIN_LEAD_SECONDS;
+    const at = live.ctx.currentTime + CUE_MIN_LEAD_SECONDS;
     playAnticipation(live.conductor, live.ctx, live.graph, this._clock.step, at);
   }
 
@@ -214,9 +198,10 @@ export class AudioOrchestra {
     const live = this._live();
     if (!live) return;
     this._frenzy = true;
+    this._entrances.cancelQueued();
     const { ctx, graph, conductor } = live;
-    const step = this._nextStep(ctx.currentTime + SPRAY_MIN_LEAD_SECONDS, 1);
-    playFanfare(conductor, ctx, graph, step, conductor.timeOfStep(step, this._clock.origin));
+    const { step, time } = this._at(live);
+    playFanfare(conductor, ctx, graph, step, time);
   }
 
   onFrenzyEnd(): void {
@@ -228,16 +213,15 @@ export class AudioOrchestra {
     const live = this._live();
     if (!live) return;
     const { ctx, graph, conductor } = live;
-    const step = this._nextStep(ctx.currentTime + SPRAY_MIN_LEAD_SECONDS, 1);
-    const at = conductor.timeOfStep(step, this._clock.origin);
-    playAccent(conductor, ctx, graph, accent, step, at, level);
+    const { step, time } = this._at(live);
+    playAccent(conductor, ctx, graph, accent, step, time, level);
   }
 
   /** The final-countdown tick. Unquantised: it has to agree with the clock on screen, not the bar line. */
   tick(final: boolean): void {
     const live = this._live();
     if (!live) return;
-    const at = live.ctx.currentTime + SPRAY_MIN_LEAD_SECONDS;
+    const at = live.ctx.currentTime + CUE_MIN_LEAD_SECONDS;
     playCountdownTick(live.conductor, live.ctx, live.graph, this._clock.step, at, final);
   }
 
@@ -269,25 +253,20 @@ export class AudioOrchestra {
     return this._conductor?.seatInstrument(index) ?? null;
   }
 
-  /**
-   * Every MIDI pitch of the chord sounding now (its tones across the
-   * keyboard, low to high), so a splash can be tuned to it. Empty when no
-   * round is seated.
-   */
+  /** Every MIDI pitch of the chord sounding now, low to high, so a splash can be tuned to it; empty before a round. */
   currentChordPitches(): number[] {
     return this._conductor ? chordPitches(this._conductor.chordAt(this._clock.step)) : [];
   }
 
-  /** The running round's parts, or null when nothing is playing. */
-  private _live(): Live | null {
-    const { _ctx: ctx, _graph: graph, _conductor: conductor } = this;
-    return this._clock.running && ctx && graph && conductor ? { ctx, graph, conductor } : null;
-  }
-
-  /** The first step at or after `time` that falls on a multiple of `grid` steps. */
-  private _nextStep(time: number, grid: number): number {
-    const conductor = this._conductor;
-    return conductor ? this._clock.nextStep(time, grid, conductor.stepSeconds) : 0;
+  /** Musicians that have just reached full speed get their flourish (not during a Splash Frenzy, when everyone does). */
+  private _enterFull(live: Live): void {
+    const { ctx, graph, conductor } = live;
+    for (const seat of this._squirts.takeNewlyFull()) {
+      if (this._frenzy) continue;
+      const { step, time } = this._at(live);
+      const busy = this._squirts.busy;
+      this._entrances.arrive(ctx, graph, conductor, { seat, kind: 'full', step, time, busy });
+    }
   }
 
   private _tick(): void {
@@ -295,6 +274,8 @@ export class AudioOrchestra {
     if (!live) return;
     const { ctx, graph, conductor } = live;
     const now = ctx.currentTime;
+    this._entrances.setGrid(this._clock.origin, conductor.metre.beatSeconds);
+    this._entrances.release(ctx, graph, conductor, now + ENTRANCE_RELEASE_LOOKAHEAD_SECONDS);
     const state = {
       charges: this._squirts.playingCharges(this._charges, now),
       frenzy: this._frenzy,

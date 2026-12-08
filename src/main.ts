@@ -18,6 +18,7 @@ import {
 } from './config';
 import type { BotSim } from './dev/botSim';
 import type { RenderBands } from './dev/renderBand';
+import type { RenderEntrance } from './dev/renderEntrance';
 import type { RenderSynths } from './dev/renderSynths';
 import type { EntranceDebug, RevealDebug } from './dev/revealDebug';
 import type { MapDebug } from './dev/mapDebug';
@@ -56,6 +57,8 @@ declare global {
     __showDebug?: ShowDebug;
     /** Dev-only: renders each band offline and measures its loudness (src/dev/renderBand.ts). */
     __renderBands?: RenderBands;
+    /** Dev-only: brings one musician into a full band offline and reads the levels (src/dev/renderEntrance.ts). */
+    __renderEntrance?: RenderEntrance;
     /** Dev-only: renders each synthesised voice offline and reads its level (src/dev/renderSynths.ts). */
     __renderSynths?: RenderSynths;
   }
@@ -246,6 +249,9 @@ async function boot(): Promise<void> {
     });
     void import('./dev/renderBand').then(({ renderBands }) => {
       window.__renderBands = renderBands;
+    });
+    void import('./dev/renderEntrance').then(({ renderEntrance }) => {
+      window.__renderEntrance = renderEntrance;
     });
     void import('./dev/renderSynths').then(({ renderSynths }) => {
       window.__renderSynths = renderSynths;

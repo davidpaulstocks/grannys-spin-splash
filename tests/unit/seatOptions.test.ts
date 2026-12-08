@@ -70,6 +70,45 @@ function graphContext() {
 
 afterEach(() => vi.restoreAllMocks());
 
+describe('an entrance on the signal path', () => {
+  const plan = {
+    time: 1,
+    level: 0.5,
+    attackSeconds: 0.03,
+    holdSeconds: 0.5,
+    releaseSeconds: 0.25,
+    lift: 1.5,
+    liftSeconds: 2,
+  };
+
+  it('dips every channel but the newcomer and lifts the newcomer', () => {
+    const { ctx, gains } = graphContext();
+    const graph = new OrchestraGraph(ctx, {} as AudioNode);
+    graph.channel('seat:0', 0, 1);
+    graph.channel('seat:1', 0, 1);
+    const touched = () => gains.filter((g) => g.gain.setTargetAtTime.mock.calls.length > 0);
+    const before = touched().length;
+    graph.entrance({ ...plan, exempt: ['seat:0'] });
+    const moved = touched().slice(before);
+    // One dip (seat:1: down, then back up) and one lift (seat:0: eased down from the lift).
+    const dips = moved.filter((g) => g.gain.setTargetAtTime.mock.calls.length === 2);
+    const lifts = moved.filter((g) => g.gain.setValueAtTime.mock.calls.some((c) => c[0] === 1.5));
+    expect(dips).toHaveLength(1);
+    expect(lifts).toHaveLength(1);
+    expect(dips[0]).not.toBe(lifts[0]);
+  });
+
+  it('leaves the rest of the band alone when the entrance does not duck', () => {
+    const { ctx, gains } = graphContext();
+    const graph = new OrchestraGraph(ctx, {} as AudioNode);
+    graph.channel('seat:0', 0, 1);
+    graph.channel('seat:1', 0, 1);
+    graph.entrance({ ...plan, level: 1, exempt: ['seat:0'] });
+    const dipped = gains.filter((g) => g.gain.setTargetAtTime.mock.calls.length === 2);
+    expect(dipped).toHaveLength(0);
+  });
+});
+
 describe('tremolo on a channel', () => {
   it('builds a modulator for a channel that asks for one, and not for one that does not', () => {
     const { ctx, oscillators } = graphContext();
