@@ -236,7 +236,7 @@ export const TRAIN_SCORE: Score = {
       thump: 'kick_soft',
       bass: 'bass_pizz',
       sustain: 'cello_sus',
-      pad: 'viola_sus',
+      pad: 'violin_sus',
       lead: 'violin_sus',
       pluck: 'syn_banjo',
       chime: 'glock',
