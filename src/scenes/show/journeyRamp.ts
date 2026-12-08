@@ -38,8 +38,34 @@ export const OPENING_RAMPS: readonly JourneyRamp[] = [
   { fill: 1.47, decay: 1, bandCap: Number.POSITIVE_INFINITY },
 ];
 /** By the last place the star fills this slowly and the instruments wind down this fast. */
-export const LAST_PLACE_FILL = 1.4;
+export const LAST_PLACE_FILL = 1.37;
 export const LAST_PLACE_DECAY = 1.5;
+
+/**
+ * From the fourth place the star's fill follows these knots (journey position, fill), straight
+ * lines between them: about 25 s for the fourth to eighth place (a stride of two rungs), 26.5 to
+ * 27 s for the ninth to seventeenth (three) and about 27.7 s from the eighteenth (four), so one
+ * rung short of the expected blaster is too slow to win in 30 s and a middling player with the
+ * expected one wins with seconds to spare.
+ */
+export const LATER_FILL_KNOTS: readonly (readonly [number, number])[] = [
+  [3, 1.47],
+  [7, 1.45],
+  [8, 1.42],
+  [16, 1.4],
+  [17, 1.38],
+  [24, LAST_PLACE_FILL],
+];
+
+/** The fill at journey position `index` along `LATER_FILL_KNOTS`. */
+export function laterFill(index: number): number {
+  for (let i = 1; i < LATER_FILL_KNOTS.length; i++) {
+    const [x0, y0] = LATER_FILL_KNOTS[i - 1] as readonly [number, number];
+    const [x1, y1] = LATER_FILL_KNOTS[i] as readonly [number, number];
+    if (index <= x1) return along(y0, y1, index - x0, x1 - x0);
+  }
+  return LAST_PLACE_FILL;
+}
 
 /** A straight line from `from` at step 0 to `to` at the last step. */
 function along(from: number, to: number, step: number, steps: number): number {
@@ -54,7 +80,7 @@ export function rampAt(index: number, places: number): JourneyRamp {
   const step = index - (OPENING_RAMPS.length - 1);
   const steps = places - OPENING_RAMPS.length;
   return {
-    fill: along(last.fill, LAST_PLACE_FILL, step, steps),
+    fill: laterFill(index),
     decay: along(last.decay, LAST_PLACE_DECAY, step, steps),
     bandCap: PLAIN_RAMP.bandCap,
   };

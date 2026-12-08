@@ -80,6 +80,8 @@ export class PowerPlate {
   private _bounce: Phaser.Tweens.Tween | null = null;
   private _card: Phaser.GameObjects.Container | null = null;
   private _cardY = 0;
+  private _short = false;
+  private _affordable = false;
 
   constructor(
     private readonly _scene: Phaser.Scene,
@@ -105,7 +107,8 @@ export class PowerPlate {
     this._pulse?.stop();
     this._pulse = null;
     this.image.setAlpha(1).setVisible(need !== null);
-    this._setAlert(need !== null && !need.enough);
+    this._short = need !== null && !need.enough;
+    this._setAlert();
     if (!need) return;
     this.image.setTexture(ensurePowerTexture(this._scene, need));
     if (!pulses(need)) return;
@@ -119,7 +122,14 @@ export class PowerPlate {
     });
   }
 
-  private _setAlert(on: boolean): void {
+  /** The next blaster can be bought: the card bounces for that too. */
+  setAffordable(affordable: boolean): void {
+    this._affordable = affordable;
+    this._setAlert();
+  }
+
+  private _setAlert(): void {
+    const on = this._short || this._affordable;
     const card = this._card;
     if (!card) return;
     this._bounce?.stop();

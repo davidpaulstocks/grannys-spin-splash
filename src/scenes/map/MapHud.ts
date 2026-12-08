@@ -48,8 +48,6 @@ export interface MapHudConfig {
   readonly newestLeader: string | null;
   readonly onGranny: () => void;
   readonly onBlaster: () => void;
-  /** A blaster was bought from the BLASTER card's BUY button and its reveal has closed. */
-  readonly onBought: () => void;
   readonly onPlay: () => void;
   readonly onFinale: () => void;
   readonly onBack: () => void;
@@ -132,14 +130,7 @@ export class MapHud {
       this._name,
       this._stars,
     );
-    const cards = buildMapCards(_scene, config, DEPTH, {
-      coins: this._coins,
-      power: this._power,
-      onOffer: (offer) => {
-        this._parts.push(offer);
-        this._band.push(offer);
-      },
-    });
+    const cards = buildMapCards(_scene, config, DEPTH, { power: this._power });
     this._parts.push(...cards);
     this._playButton = createButton(_scene, {
       x: at.play.x,

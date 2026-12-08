@@ -13,7 +13,7 @@ export const END_CARD_AUTO_MS = 1500;
 export const NO_STAR_AUTO_MS = 3000;
 /** Where an Encore offer is shown, its button is on screen this long before the countdown begins, ms. */
 export const ENCORE_VISIBLE_MS = 3000;
-/** A BUY offer on the card holds the move-on this long (ms) before the countdown begins, so a child can see it and press it. */
+/** A BUY offer on an "Almost!" card holds the replay this long (ms) before the countdown begins, so a child can see it and press it; on a passed place's card it holds nothing. */
 export const OFFER_VISIBLE_MS = 6000;
 /** On the map, after Granny has arrived at the next place, its show starts after this long, ms. */
 export const MAP_AUTO_START_MS = 700;
@@ -31,8 +31,10 @@ export interface EndCountdown {
 
 /** The countdown of an end card, with or without an Encore or a BUY offer: a passed place goes on quickly, an "Almost!" replays after a longer beat. */
 export function endCountdown(almost: boolean, encore: boolean, offer = false): EndCountdown {
+  // A winning run never waits (Poki's fit test: 44% of players who won the first show left before
+  // the second began), so a BUY offer holds only the "Almost!" card, where the player has stopped.
   return {
-    delayMs: Math.max(encore ? ENCORE_VISIBLE_MS : 0, offer ? OFFER_VISIBLE_MS : 0),
+    delayMs: Math.max(encore ? ENCORE_VISIBLE_MS : 0, almost && offer ? OFFER_VISIBLE_MS : 0),
     runMs: almost ? NO_STAR_AUTO_MS : END_CARD_AUTO_MS,
   };
 }

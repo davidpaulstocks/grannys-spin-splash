@@ -2,11 +2,11 @@
  * The end card of a show: "Almost!" with the bandleader's cage still padlocked when the place was
  * not passed, the stars for the acts completed, the coins this show earned and the bank they were
  * added to (counted up), the next blaster offered when it can be bought (a gold BUY button) or,
- * after an "Almost!", always (with its bar of coins when it cannot), a chest of coins on a first
+ * after an "Almost!" always (with its bar of coins when it cannot), a chest of coins on a first
  * passing, and two picture buttons (a play triangle to go on, a home icon). It goes on by itself,
  * with a bar closing under the buttons to show it (systems/autoAdvance.ts): after a pass to the
  * map, after an "Almost!" back into the place. A BUY on the card holds the move-on for a few
- * seconds; pressing it pours the bank into the blaster, then the reveal film plays. Pressing play
+ * seconds on an "Almost!" card only (a winning run never waits); pressing it pours the bank into the blaster, then the reveal film plays. Pressing play
  * goes at once; touching an Encore button stops the countdown for good.
  */
 
@@ -35,6 +35,9 @@ import { ACT_COUNT } from './showRules';
 const BAR_DROP_PX = 92;
 
 const DEPTH = 500;
+/** The card stays this far from the screen's sides, and its buttons this far inside the card. */
+const CARD_SIDE_MARGIN = 16;
+const CARD_SIDE_PAD = 32;
 const DIM_ALPHA = 0.55;
 const FADE_MS = 260;
 const STAR_SPACING_SHARE = 2.7;
@@ -82,7 +85,7 @@ export interface ShowEndCardHandle {
 
 /**
  * Builds the card over the show. A first freeing first introduces the bandleader (about a second
- * and a half, no tap); the countdown starts once the card is up (after the chest has opened, if there is one).
+ * and a half, no tap); the countdown starts as soon as the card is up (the chest plays beside it).
  */
 export function showEndCard(config: ShowEndCardConfig): ShowEndCardHandle {
   if (!config.introduceLeaderOf) return buildCard(config);
@@ -116,6 +119,8 @@ function buildCard(config: ShowEndCardConfig): ShowEndCardHandle {
     },
     view.bottom - view.top,
   );
+  // An upright phone is narrower than the card with an Encore beside the others: the card never passes the screen's sides.
+  const cardWidth = Math.min(lay.width, view.width - 2 * CARD_SIDE_MARGIN);
   const cx = view.centreX;
   const cy = view.centreY;
   const parts: Phaser.GameObjects.GameObject[] = [];
@@ -123,7 +128,7 @@ function buildCard(config: ShowEndCardConfig): ShowEndCardHandle {
     .rectangle(COVER_LEFT, COVER_TOP, COVER_WIDTH, COVER_HEIGHT, COLOUR.ink, DIM_ALPHA)
     .setOrigin(0)
     .setDepth(DEPTH);
-  parts.push(dim, ...createPanel(scene, { x: cx, y: cy, width: lay.width, height: lay.height }));
+  parts.push(dim, ...createPanel(scene, { x: cx, y: cy, width: cardWidth, height: lay.height }));
 
   if (almost) {
     parts.push(
@@ -215,8 +220,12 @@ function buildCard(config: ShowEndCardConfig): ShowEndCardHandle {
         },
         onClosed: () => {
           if (leaving) return;
-          countdown = makeCountdown(false);
-          countdown.arm();
+          // After a purchase the next try starts straight after the reveal, with the new blaster in Granny's hands; on a passed card the move-on resumes.
+          if (almost) go();
+          else {
+            countdown = makeCountdown(false);
+            countdown.arm();
+          }
         },
       })
     : [];
@@ -226,6 +235,7 @@ function buildCard(config: ShowEndCardConfig): ShowEndCardHandle {
     ...buildEndButtons(scene, {
       x: cx,
       y: cy + lay.buttonY,
+      maxWidth: cardWidth - 2 * CARD_SIDE_PAD,
       ...(config.encore ? { encore: config.encore } : {}),
       busy: () => leaving || buying,
       leaving: () => leaving,
@@ -258,13 +268,12 @@ function buildCard(config: ShowEndCardConfig): ShowEndCardHandle {
             (o as Phaser.GameObjects.GameObject & { setVisible(v: boolean): unknown }).setVisible(
               true,
             );
-          countdown.arm();
         }),
     });
     parts.push(...chest);
-  } else {
-    countdown.arm();
   }
+  // The chest, the bank's count-up and the offer play while the countdown runs: a winning run never waits for them.
+  countdown.arm();
   return {
     destroy: () => {
       leaving = true;

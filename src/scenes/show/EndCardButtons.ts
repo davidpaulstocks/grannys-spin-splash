@@ -15,8 +15,9 @@ const ENCORE_MIN_WIDTH = 200;
 
 /** What the row needs from the card. */
 export interface EndButtonsConfig {
-  /** The row's centre. */
+  /** The row's centre, and the most width it may take (an upright phone is narrower than the card with an Encore). */
   readonly x: number;
+  readonly maxWidth: number;
   readonly y: number;
   /** The Encore's action, when one is offered: resolves true when a video was shown. */
   readonly encore?: () => Promise<boolean>;
@@ -34,13 +35,16 @@ export function buildEndButtons(
   scene: Phaser.Scene,
   c: EndButtonsConfig,
 ): Phaser.GameObjects.GameObject[] {
-  const buttons: { make: (x: number) => Phaser.GameObjects.GameObject; width: number }[] = [];
+  const buttons: {
+    make: (x: number, width: number) => Phaser.GameObjects.GameObject;
+    width: number;
+  }[] = [];
   const { encore } = c;
   if (encore) {
     let asking = false;
     buttons.push({
       width: ENCORE_MIN_WIDTH,
-      make: (x) =>
+      make: (x, width) =>
         createButton(scene, {
           x,
           y: c.y,
@@ -48,7 +52,7 @@ export function buildEndButtons(
           showClapperIcon: true,
           variant: 'reward',
           size: 'xl',
-          minWidth: ENCORE_MIN_WIDTH,
+          minWidth: width,
           onClick: () => {
             if (asking || c.leaving()) return;
             asking = true;
@@ -62,7 +66,7 @@ export function buildEndButtons(
   }
   buttons.push({
     width: PLAY_MIN_WIDTH,
-    make: (x) =>
+    make: (x, width) =>
       createButton(scene, {
         x,
         y: c.y,
@@ -70,7 +74,7 @@ export function buildEndButtons(
         icon: 'play',
         variant: 'primary',
         size: 'xl',
-        minWidth: PLAY_MIN_WIDTH,
+        minWidth: width,
         onClick: () => {
           if (c.busy()) return;
           c.onPlay();
@@ -79,7 +83,7 @@ export function buildEndButtons(
   });
   buttons.push({
     width: HOME_MIN_WIDTH,
-    make: (x) =>
+    make: (x, width) =>
       createButton(scene, {
         x,
         y: c.y,
@@ -87,16 +91,20 @@ export function buildEndButtons(
         icon: 'home',
         variant: 'secondary',
         size: 'lg',
-        minWidth: HOME_MIN_WIDTH,
+        minWidth: width,
         onClick: c.onHome,
       }),
   });
-  const total = buttons.reduce((sum, b) => sum + b.width, 0) + BUTTON_GAP * (buttons.length - 1);
+  const natural = buttons.reduce((sum, b) => sum + b.width, 0) + BUTTON_GAP * (buttons.length - 1);
+  const fit = Math.min(1, c.maxWidth / natural);
+  const gap = BUTTON_GAP * fit;
+  const total = natural * fit;
   let left = c.x - total / 2;
   const made: Phaser.GameObjects.GameObject[] = [];
   for (const b of buttons) {
-    made.push(b.make(left + b.width / 2));
-    left += b.width + BUTTON_GAP;
+    const width = b.width * fit;
+    made.push(b.make(left + width / 2, width));
+    left += width + gap;
   }
   return made;
 }

@@ -80,7 +80,9 @@ export function endCardLayout(parts: EndCardParts, viewHeight: number): EndCardL
     };
   }
   const tall = viewHeight > TALL_VIEW_PX;
-  const starRadius = tall || !parts.offer ? STAR_RADIUS_FULL : STAR_RADIUS_COMPACT;
+  // The stars sit beside the cage on an "Almost!" card, so they are small there; elsewhere small only beside an offer on a short screen.
+  const starRadius =
+    !parts.almost && (tall || !parts.offer) ? STAR_RADIUS_FULL : STAR_RADIUS_COMPACT;
   const cageHeight = parts.almost ? (tall ? CAGE_HEIGHT_TALL : CAGE_HEIGHT_WIDE) : 0;
   const starsHeight = Math.max((starRadius + STAR_OUTLINE) * 2, cageHeight);
   const rows: number[] = [];

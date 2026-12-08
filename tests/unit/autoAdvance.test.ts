@@ -38,13 +38,18 @@ describe('when a pressed start may ask for a commercial break', () => {
 });
 
 describe('a BUY offer on the end card', () => {
-  it('holds the move-on for six seconds, then the card goes on as usual', () => {
+  it('holds the replay of an "Almost!" card for six seconds, then the card goes on as usual', () => {
     expect(OFFER_VISIBLE_MS).toBe(6000);
-    expect(endCountdown(false, false, true)).toEqual({
+    expect(endCountdown(true, false, true)).toEqual({
       delayMs: OFFER_VISIBLE_MS,
-      runMs: END_CARD_AUTO_MS,
+      runMs: NO_STAR_AUTO_MS,
     });
     expect(endCountdown(true, true, true).delayMs).toBe(OFFER_VISIBLE_MS);
-    expect(endCountdown(false, false, false).delayMs).toBe(0);
+    expect(endCountdown(true, false, false).delayMs).toBe(0);
+  });
+
+  it('never holds or lengthens a winning run: the card goes on as fast as with no offer', () => {
+    expect(endCountdown(false, false, true)).toEqual(endCountdown(false, false, false));
+    expect(endCountdown(false, false, true)).toEqual({ delayMs: 0, runMs: END_CARD_AUTO_MS });
   });
 });
