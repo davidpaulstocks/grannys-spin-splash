@@ -15,6 +15,7 @@ import type { Spinner } from '../../entities/spinner/Spinner';
 import { SpinnerState } from '../../entities/spinner/spinner.types';
 import { Groove } from '../../systems/Groove';
 import { COIN_TRAVEL_MS, CoinFountain } from '../game/CoinFountain';
+import { THIEF } from '../../entities/visitor/visitorTuning.data';
 import { GigScore, payFor } from '../game/GigScore';
 
 /** A spinner falling out of full speed this soon after the act began is not the player's doing, ms. */
@@ -45,6 +46,7 @@ export class ShowPay {
   private readonly _fountain: CoinFountain;
   private _flying: { at: number; amount: number }[] = [];
   private _dropOutsAllowedAt = 0;
+  private _stolen = 0;
 
   constructor(private readonly _d: ShowPayDeps) {
     this._fountain = new CoinFountain(_d.scene);
@@ -55,6 +57,33 @@ export class ShowPay {
   /** Coins earned this show. */
   get coins(): number {
     return this._score.coins;
+  }
+
+  /** One pay tick of a full-speed instrument now: the groove, the blaster's boost and Frenzy included. */
+  fullTick(): number {
+    return (
+      payFor(SpinnerState.FULL) *
+      this.groove.level *
+      this._d.gun.coinBoost *
+      (this._d.frenzyActive() ? 2 : 1)
+    );
+  }
+
+  /** A thief's take: removes up to `amount` coins from the total and flies them from the bank to `to`. Returns what was taken. */
+  steal(amount: number, to: { readonly x: number; readonly y: number }): number {
+    const taken = this._score.steal(amount);
+    if (taken > 0) {
+      this._stolen += taken;
+      this._fountain.flyCoins(this._d.coinPoint(), to, THIEF.stealFlyCoins);
+    }
+    return taken;
+  }
+
+  /** The coins stolen since the last call, so the shown bank can fall by them. */
+  consumeStolen(): number {
+    const stolen = this._stolen;
+    this._stolen = 0;
+    return stolen;
   }
 
   /** From `time` on, drop-outs cost nothing for a moment (an act has just begun). */

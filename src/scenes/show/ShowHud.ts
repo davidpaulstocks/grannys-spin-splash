@@ -24,11 +24,11 @@ const PLATE_ALPHA = 0.95;
 const COIN_RADIUS = 20;
 const COIN_RIM_SHADE = 0.72;
 const PIP_OUTLINE_PX = 4;
-const PIP_STAR_SHARE = 0.62;
-/** The act being played is a little larger and breathes. */
-const NOW_SCALE = 1.14;
-const NOW_BREATH = 1.08;
-const NOW_BREATH_MS = 520;
+/** The stars are a little bigger than the pips they replace, and empty ones are Cloud. */
+const STAR_SCALE = 1.1;
+const STAR_EMPTY = 0xf5f2e8;
+/** A full-band bonus makes the filling star swell like this, then settle. */
+const BONUS_PULSE = { scale: 1.28, ms: 160 } as const;
 const BAR_INSET = 5;
 const BAR_GLOSS_ALPHA = 0.3;
 /** The orange pulse when wetness is low: its rate, and how bright it gets. */
@@ -43,9 +43,8 @@ const COIN_POP_EVERY_MS = 140;
 const KEY = {
   plate: 'show-hud-plate',
   coin: 'show-hud-coin',
-  pipOff: 'show-hud-pip-off',
-  pipNow: 'show-hud-pip-now',
-  pipDone: 'show-hud-pip-done',
+  starOff: 'show-hud-star-off',
+  starGold: 'show-hud-star-gold',
   track: 'show-hud-track',
   fill: 'show-hud-fill',
   fillLow: 'show-hud-fill-low',
@@ -65,30 +64,15 @@ function bakeAll(scene: Phaser.Scene, layout: ShowLayout): void {
     drawCoinIcon(g, COIN_RADIUS + 2, COLOUR.ink, COLOUR.ink);
     drawCoinIcon(g, COIN_RADIUS, COLOUR.sunnyGold, shade(COLOUR.sunnyGold, COIN_RIM_SHADE));
   });
-  const half = PIP_RADIUS * NOW_SCALE + PIP_OUTLINE_PX * 2;
-  const disc = (
-    face: number,
-    ring: number,
-    ringPx: number,
-  ): ((g: Phaser.GameObjects.Graphics) => void) => {
-    return (g) => {
-      g.fillStyle(ring, 1);
-      g.fillCircle(0, 0, PIP_RADIUS + ringPx);
-      g.fillStyle(face, 1);
-      g.fillCircle(0, 0, PIP_RADIUS - PIP_OUTLINE_PX / 2);
-    };
-  };
-  bakeGraphics(scene, KEY.pipOff, half, (g) => {
-    disc(COLOUR.cloud, COLOUR.ink, PIP_OUTLINE_PX / 2)(g);
-    drawStarIcon(g, PIP_RADIUS * PIP_STAR_SHARE, 0xd8d4c6);
+  // The three act stars: an empty outlined one, and a solid gold one that is cropped from the bottom as the act fills.
+  const half = PIP_RADIUS * STAR_SCALE + PIP_OUTLINE_PX * 2;
+  bakeGraphics(scene, KEY.starOff, half, (g) => {
+    drawStarIcon(g, PIP_RADIUS * STAR_SCALE + PIP_OUTLINE_PX, COLOUR.ink);
+    drawStarIcon(g, PIP_RADIUS * STAR_SCALE - PIP_OUTLINE_PX / 2, STAR_EMPTY);
   });
-  bakeGraphics(scene, KEY.pipNow, half, (g) => {
-    disc(COLOUR.cloud, COLOUR.waterBlue, PIP_OUTLINE_PX)(g);
-    drawStarIcon(g, PIP_RADIUS * PIP_STAR_SHARE, COLOUR.waterBlue);
-  });
-  bakeGraphics(scene, KEY.pipDone, half, (g) => {
-    disc(COLOUR.sunnyGold, COLOUR.ink, PIP_OUTLINE_PX / 2)(g);
-    drawStarIcon(g, PIP_RADIUS * PIP_STAR_SHARE, COLOUR.ink);
+  bakeGraphics(scene, KEY.starGold, half, (g) => {
+    drawStarIcon(g, PIP_RADIUS * STAR_SCALE + PIP_OUTLINE_PX, COLOUR.ink);
+    drawStarIcon(g, PIP_RADIUS * STAR_SCALE - PIP_OUTLINE_PX / 2, COLOUR.sunnyGold);
   });
 
   const { width: barW, height: barH } = layout.bar;
@@ -136,7 +120,11 @@ function bakeAll(scene: Phaser.Scene, layout: ShowLayout): void {
 }
 
 export class ShowHud {
-  private readonly _pips: Phaser.GameObjects.Image[] = [];
+  private readonly _stars: Phaser.GameObjects.Image[] = [];
+  private readonly _golds: Phaser.GameObjects.Image[] = [];
+  private readonly _goldW: number;
+  private readonly _goldH: number;
+  private _progress = 0;
   private readonly _fill: Phaser.GameObjects.Image;
   private readonly _fillLow: Phaser.GameObjects.Image;
   private readonly _text: Phaser.GameObjects.Text;
@@ -146,7 +134,6 @@ export class ShowHud {
   private _done = 0;
   private _shown = -1;
   private _lastPopAt = -Infinity;
-  private _breath: Phaser.Tweens.Tween | null = null;
 
   constructor(
     private readonly _scene: Phaser.Scene,
@@ -171,8 +158,16 @@ export class ShowHud {
     for (let i = 0; i < ACT_COUNT; i++) {
       const spot = layout.pips[i];
       if (!spot) continue;
-      this._pips.push(addBaked(_scene, KEY.pipOff).setPosition(spot.x, spot.y).setDepth(DEPTH));
+      this._stars.push(addBaked(_scene, KEY.starOff).setPosition(spot.x, spot.y).setDepth(DEPTH));
+      this._golds.push(
+        addBaked(_scene, KEY.starGold)
+          .setPosition(spot.x, spot.y)
+          .setDepth(DEPTH + 1),
+      );
     }
+    const gold = this._golds[0];
+    this._goldW = gold?.width ?? 1;
+    this._goldH = gold?.height ?? 1;
 
     const bar = layout.bar;
     const cx = bar.x + bar.width / 2;
@@ -195,27 +190,43 @@ export class ShowHud {
     this.update(0, 0, 0);
   }
 
-  /** The act now being played (0-based) and how many have been completed. */
+  /** The act now being played (0-based) and how many have been completed: finished acts are solid gold. */
   setAct(act: number, completed: number): void {
     this._act = act;
     this._done = completed;
-    this._breath?.stop();
-    this._breath = null;
-    this._pips.forEach((pip, i) => {
-      const done = i < completed;
-      const now = i === act && !done;
-      pip.setTexture(done ? KEY.pipDone : now ? KEY.pipNow : KEY.pipOff);
-      pip.setScale(BAKED_SCALE * (now ? NOW_SCALE : 1));
-      if (now) {
-        this._breath = this._scene.tweens.add({
-          targets: pip,
-          scale: BAKED_SCALE * NOW_SCALE * NOW_BREATH,
-          duration: NOW_BREATH_MS,
-          yoyo: true,
-          repeat: -1,
-          ease: EASE.standardOut,
-        });
-      }
+    this._cropStars();
+  }
+
+  /** How far the act being played is from won, 0 to 1: its star fills with gold from the bottom. */
+  setProgress(progress: number): void {
+    const next = Math.min(1, Math.max(0, progress));
+    if (next === this._progress) return;
+    this._progress = next;
+    this._cropStars();
+  }
+
+  /** The filling star swells and settles: the whole band was at full speed at once. */
+  bonusPulse(): void {
+    const star = this._golds[this._act];
+    const base = BAKED_SCALE;
+    if (!star) return;
+    this._scene.tweens.killTweensOf(star);
+    star.setScale(base);
+    this._scene.tweens.add({
+      targets: star,
+      scale: base * BONUS_PULSE.scale,
+      duration: BONUS_PULSE.ms,
+      yoyo: true,
+      ease: EASE.standardOut,
+    });
+  }
+
+  private _cropStars(): void {
+    this._golds.forEach((gold, i) => {
+      const share = i < this._done ? 1 : i === this._act ? this._progress : 0;
+      const height = this._goldH * share;
+      gold.setVisible(share > 0);
+      gold.setCrop(0, this._goldH - height, this._goldW, height);
     });
   }
 
@@ -256,7 +267,6 @@ export class ShowHud {
 
   /** Takes the baked pictures off the scene (the objects themselves go with it). */
   destroy(): void {
-    this._breath?.stop();
     for (const key of Object.values(KEY)) {
       if (this._scene.textures.exists(key)) this._scene.textures.remove(key);
     }

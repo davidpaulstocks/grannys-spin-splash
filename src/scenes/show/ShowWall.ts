@@ -44,13 +44,13 @@ export class ShowWall {
     private readonly _talents: GrannyTalents,
   ) {}
 
-  /** Lays the wall out for `count` musicians: the first time, or again for a bigger act. */
-  layOut(count: number): void {
+  /** Lays the wall out for `count` musicians of act `act`: the first time, or again for a bigger act. */
+  layOut(count: number, act = 0): void {
     const old = [...this.spinners];
     const fresh = buildWall(
       this._scene,
       this._world,
-      gigForBand(this._world, count),
+      gigForBand(this._world, count, act),
       this._talents,
     );
     fresh.forEach((spinner, seat) => {

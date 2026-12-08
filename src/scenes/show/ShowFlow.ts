@@ -22,10 +22,20 @@ import { drySpellActive } from '../../systems/testSave';
 import type { MapSceneData } from '../../types/sceneData';
 import { BigFinish } from '../game/BigFinish';
 import { stageFor } from '../game/BigMessageStage';
-import { showEndCard } from './ShowEndCard';
+import { chestPrize, grantChestPrize } from './chestRules';
+import { showEndCard, type ShowEndCardHandle } from './ShowEndCard';
+import { encoreOffered, resumeFromEncore, watchEncoreVideo } from './ShowEncore';
 import type { ShowKit } from './showKit';
 import { showMemory } from './showMemory';
-import { ACT_COUNT, WAVE_MS, actBonus, completeAct, nextPlaceId, starsForActs } from './showRules';
+import {
+  ACT_COUNT,
+  WAVE_MS,
+  actBonus,
+  completeAct,
+  nextPlaceId,
+  starsForActs,
+  withFullBandBonus,
+} from './showRules';
 import { stopPlay, type ShowState } from './showState';
 
 /** How long the band winds down after the place dries out, ms, and how fast each instrument slows, speed per second. */
@@ -49,12 +59,40 @@ export interface ShowFlowDeps {
 }
 
 export class ShowFlow {
+  private _card: ShowEndCardHandle | null = null;
+
   constructor(private readonly _d: ShowFlowDeps) {}
 
-  /** Every musician on stage is at full speed at once: the act is done. */
+  /**
+   * The whole band is at full speed at once: a bonus, not the requirement. It adds to the act's
+   * progress at a stroke, with the splash burst, at most once every few seconds; at 1 the act is won.
+   */
+  fullBand(time: number): void {
+    const { kit, state, gun } = this._d;
+    if (!state.started || state.phase !== 'play') return;
+    const bonus = withFullBandBonus(state.progress, time - state.lastBonusAt);
+    if (!bonus.gained) return;
+    state.lastBonusAt = time;
+    state.progress = bonus.progress;
+    kit.hud.setProgress(state.progress);
+    kit.hud.bonusPulse();
+    kit.bloom?.wave(time);
+    audioOrchestra.accent('powerup');
+    const band = kit.wall.spinners;
+    kit.pay.payBurst(
+      band,
+      Math.round(actBonus(band.length, FULL_PAY, kit.pay.groove.level, gun.coinBoost) / 2),
+    );
+    if (state.progress >= 1) this.actFull();
+  }
+
+  /** The act's progress has reached 1: the act is done. */
   actFull(): void {
     const { scene, kit, state, gun } = this._d;
     if (!state.started || state.phase !== 'play') return;
+    state.progress = 1;
+    kit.hud.setProgress(1);
+    kit.visitors.dismissAll();
     const outcome = completeAct(state.act, state.wetness);
     state.wetness = outcome.wetness;
     state.actsDone = outcome.actsCompleted;
@@ -86,7 +124,9 @@ export class ShowFlow {
     if (state.leaving || state.phase !== 'wave') return;
     for (const spinner of kit.wall.spinners) spinner.locked = false;
     state.act = act;
-    kit.wall.layOut(sizes[Math.min(act, ACT_COUNT - 1)] ?? 1);
+    kit.wall.layOut(sizes[Math.min(act, ACT_COUNT - 1)] ?? 1, act);
+    state.progress = 0;
+    kit.hud.setProgress(0);
     kit.meter.reset();
     state.actMs = 0;
     kit.pay.graceFrom(scene.time.now);
@@ -116,7 +156,9 @@ export class ShowFlow {
   dryOut(): void {
     const { kit, state } = this._d;
     state.phase = 'dried';
+    state.driedOut = true;
     state.dryMs = 0;
+    kit.visitors.dismissAll();
     this._end(false);
     kit.lights.rest();
     kit.frenzy.cutShort();
@@ -155,25 +197,34 @@ export class ShowFlow {
     adManager.recordRunCompleted();
   }
 
-  /** Banks the coins and shows the end card. */
+  /** Banks the coins (the part not banked yet: an Encore resumes the show) and shows the end card, with a chest on a first restoring. */
   private _showCard(): void {
-    const { scene, kit, state, world } = this._d;
+    const { scene, kit, state, world, gun } = this._d;
     if (state.phase === 'card') return;
     state.phase = 'card';
     const record = recordShow(
       saveManager.load(),
       world.id,
       starsForActs(state.actsDone),
-      kit.pay.coins,
+      kit.pay.coins - state.bankedCoins,
     );
+    state.bankedCoins = kit.pay.coins;
     saveManager.save(record.save);
     if (record.restored) placeRestored(world.id);
+    const prize = record.restored ? chestPrize(record.save, world, gun.coinBoost) : undefined;
+    if (prize) {
+      grantChestPrize(saveManager, world.id, prize);
+      if (prize.kind === 'coins') state.bank += prize.amount;
+    }
     const stars = starsForActs(state.actsDone);
     const dry = drySpellActive();
-    showEndCard({
+    this._card = showEndCard({
       scene,
       stars,
       coins: kit.pay.coins,
+      ...(prize ? { chest: prize } : {}),
+      grannyAt: () => ({ x: kit.granny.x, y: kit.granny.y }),
+      ...(encoreOffered(state) ? { encore: () => this._encore() } : {}),
       onPlay: () => {
         if (!dry) {
           this._d.goTo(
@@ -199,5 +250,16 @@ export class ShowFlow {
       },
       onHome: () => this._d.goTo(dry ? 'MapScene' : 'HomeScene'),
     });
+  }
+
+  /** The Encore button: a video, and if one was shown the show goes on where it dried out. */
+  private async _encore(): Promise<boolean> {
+    const { scene, kit, state, world } = this._d;
+    const shown = await watchEncoreVideo(scene, world.id);
+    if (!shown || state.leaving) return false;
+    this._card?.destroy();
+    this._card = null;
+    resumeFromEncore(world, kit, state, scene.time.now);
+    return true;
   }
 }

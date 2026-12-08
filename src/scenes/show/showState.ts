@@ -33,6 +33,15 @@ export interface ShowState {
   shownCoins: number;
   /** Milliseconds since the place dried out. */
   dryMs: number;
+  /** How far the act being played is from won, 0 to 1 (rises while the band plays, falls slowly when it does not). */
+  progress: number;
+  /** The scene time of the last full-band bonus, or -Infinity. */
+  lastBonusAt: number;
+  /** True once the show has dried out, and once its Encore has been used (one a show). */
+  driedOut: boolean;
+  encoreUsed: boolean;
+  /** The coins of this show already put in the save (the end card banks them once; an Encore resumes the show). */
+  bankedCoins: number;
 }
 
 /** A show about to begin. */
@@ -52,6 +61,11 @@ export function newShowState(): ShowState {
     bank: 0,
     shownCoins: 0,
     dryMs: 0,
+    progress: 0,
+    lastBonusAt: -Infinity,
+    driedOut: false,
+    encoreUsed: false,
+    bankedCoins: 0,
   };
 }
 
@@ -85,4 +99,17 @@ export interface ShowDebugState {
   readonly coins: number;
   readonly started: boolean;
   readonly bloom: boolean;
+  /** The act's progress toward a win, 0 to 1. */
+  readonly progress: number;
+  /** Each musician on stage: seat, instrument, gesture, charge (0 to 1). */
+  readonly musicians: readonly {
+    readonly seat: number;
+    readonly instrument: string;
+    readonly gesture: string;
+    readonly charge: number;
+  }[];
+  readonly combo: number;
+  /** The visitors on stage, by id. */
+  readonly visitors: readonly string[];
+  readonly encoreUsed: boolean;
 }

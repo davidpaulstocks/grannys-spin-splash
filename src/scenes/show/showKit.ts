@@ -36,7 +36,14 @@ import { MusicReactions } from '../game/MusicReactions';
 import { TapBlast } from '../game/TapBlast';
 import { WaterCollisions } from '../game/WaterCollisions';
 import { ColourBloom } from './ColourBloom';
+import { GestureHints, TEACH_UNTIL_RESTORED } from './GestureHints';
+import { ShowFx } from './ShowFx';
+import { ShowGestures } from './ShowGestures';
 import { ShowHud } from './ShowHud';
+import { ShowRings } from './ShowRings';
+import { ShowVisitors } from './ShowVisitors';
+import { restoredCount } from '../../systems/Journey';
+import { saveManager } from '../../systems/SaveManager';
 import { showLayout } from './showLayout';
 import { FINALE_FRENZY_MS } from './showRules';
 import { ShowPay } from './ShowPay';
@@ -54,6 +61,12 @@ export interface ShowKitConfig {
   /** True while the water is live and blasts count. */
   readonly playing: () => boolean;
   readonly onPause: () => void;
+  /** The act being played, 0-based. */
+  readonly act: () => number;
+  /** A player's first show: only treats visit. */
+  readonly firstShow: boolean;
+  /** Raises the wetness (a PERFECT nudges it up). */
+  readonly nudgeWetness: (amount: number) => void;
 }
 
 /** The show's parts. */
@@ -75,13 +88,19 @@ export interface ShowKit {
   readonly flair: LevelUpFlair;
   readonly frenzy: FrenzyController;
   readonly meter: FrenzyMeter;
+  readonly gestures: ShowGestures;
+  readonly tapBlast: TapBlast;
+  readonly rings: ShowRings;
+  readonly fx: ShowFx;
+  readonly visitors: ShowVisitors;
+  readonly hints: GestureHints;
 }
 
 /** Builds the show's parts, the first act already on the wall. */
 export function buildShowKit(c: ShowKitConfig): ShowKit {
   const { scene, world, talents, gun } = c;
   const wall = new ShowWall(scene, world, talents);
-  wall.layOut(c.firstAct);
+  wall.layOut(c.firstAct, 0);
   const granny = new Granny(
     scene,
     GAME_WIDTH / 2,
@@ -117,10 +136,30 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
       frenzyLength: talents.frenzyLength * (FINALE_FRENZY_MS / FRENZY_DURATION_MS),
     }),
   );
+  const visitors = new ShowVisitors({
+    scene,
+    world,
+    gun,
+    talents,
+    pay,
+    spinners: () => wall.spinners,
+    frenzyActive: () => frenzy.active,
+    act: c.act,
+    firstShow: c.firstShow,
+  });
+  const gestures = new ShowGestures({
+    scene,
+    world,
+    spinners: () => wall.spinners,
+    hand: () => (input.hasAimed() ? fire.hand : null),
+    pay,
+    nudgeWetness: c.nudgeWetness,
+  });
   const collisions = new WaterCollisions({
     scene,
     pool,
-    visitors: { tryBlock: () => false },
+    visitors,
+    fillScale: (spinner) => gestures.fillScale(spinner),
     spinners: wall.spinners,
     activeSpinners: () => wall.spinners,
     gun,
@@ -134,8 +173,10 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     seatOf: (spinner) => wall.spinners.indexOf(spinner),
     gun: () => gun,
     live: c.playing,
-    onHit: (spinner) => {
+    blastScale: (spinner, time) => gestures.blastScale(spinner, time),
+    onHit: (spinner, time) => {
       if (frenzy.active) pay.frenzyTap(spinner);
+      gestures.onBlast(spinner, time);
     },
   });
   input.on('blast', () => tapBlast.blast());
@@ -148,6 +189,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     jet,
     gun,
     activeSpinners: () => wall.spinners,
+    visitorPoints: () => visitors.aimPoints,
   });
   createPauseButton(scene, input, c.onPause);
   return {
@@ -168,5 +210,21 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     flair: new LevelUpFlair(scene, world),
     frenzy,
     meter: new FrenzyMeter(),
+    gestures,
+    tapBlast,
+    visitors,
+    rings: new ShowRings({
+      scene,
+      spinners: () => wall.spinners,
+      gestureOf: (spinner) => gestures.gestureOf(spinner),
+    }),
+    fx: new ShowFx({ scene, spinners: () => wall.spinners, bloom: () => bloom }),
+    hints: new GestureHints({
+      scene,
+      spinners: () => wall.spinners,
+      gestureOf: (spinner) => gestures.gestureOf(spinner),
+      isDone: (gesture) => gestures.isDone(gesture),
+      enabled: restoredCount(saveManager.load()) < TEACH_UNTIL_RESTORED,
+    }),
   };
 }

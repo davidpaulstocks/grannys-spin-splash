@@ -17,6 +17,10 @@ import {
   drainScaleFor,
   floorFor,
   fullBand,
+  ACT_DECAY_SCALE,
+  ACT_HOLD_MS,
+  CROWD_MIN_FACTOR,
+  crowdFactor,
   gigForBand,
   heat,
   meanCharge,
@@ -45,7 +49,7 @@ describe('act sizes', () => {
     for (const world of WORLD_DEFS) expect(fullBand(world)).toBeGreaterThanOrEqual(12);
   });
 
-  it('an act borrows the wind-down of a ladder gig that seats it, with a plain wall', () => {
+  it('an act has its own hold and wind-down, harder act by act, on a plain wall', () => {
     const garden = WORLD_DEFS[0];
     if (!garden) throw new Error('no worlds');
     const gig = gigForBand(garden, 7);
@@ -53,7 +57,15 @@ describe('act sizes', () => {
     expect(gig.feature).toBe(false);
     expect(gig.moving).toBe(0);
     expect(gig.roll).toBe(false);
-    expect(gig.decayScale).toBeGreaterThan(0);
+    expect(gig.holdMs).toBe(ACT_HOLD_MS[0]);
+    expect(gigForBand(garden, 12, 2).holdMs).toBe(1000);
+    expect(gigForBand(garden, 7, 1).decayScale).toBe(ACT_DECAY_SCALE[1]);
+    expect(gigForBand(garden, 12, 2).decayScale).toBeCloseTo(
+      (ACT_DECAY_SCALE[2] ?? 1) * crowdFactor(12),
+    );
+    expect(crowdFactor(4)).toBe(1);
+    expect(crowdFactor(14)).toBe(0.5);
+    expect(crowdFactor(100)).toBe(CROWD_MIN_FACTOR);
   });
 });
 
@@ -76,7 +88,9 @@ describe('wetness', () => {
   });
 
   it('steps with time, capped at the top and held at the floor', () => {
-    expect(stepWetness({ wetness: 0.5, mean: 1, actSeconds: 0, dtSeconds: 1 })).toBeCloseTo(0.625);
+    expect(stepWetness({ wetness: 0.5, mean: 1, actSeconds: 0, dtSeconds: 1 })).toBeCloseTo(
+      0.5 + GAIN * 0.5,
+    );
     expect(stepWetness({ wetness: 0.99, mean: 1, actSeconds: 0, dtSeconds: 10 })).toBe(WETNESS_MAX);
     expect(stepWetness({ wetness: 0.05, mean: 0, actSeconds: 0, dtSeconds: 10 })).toBe(0);
     expect(

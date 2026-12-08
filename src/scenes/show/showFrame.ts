@@ -1,0 +1,56 @@
+/**
+ * What the Show does each frame in its current phase, outside the scene's own wiring: pays the
+ * band and moves the wetness and the act's progress, and runs the gestures, rings, hints,
+ * visitors and the musicians' own effects.
+ */
+
+import { MAX_SPINNER_SPEED } from '../../entities/spinner/spinner.data';
+import type { ShowFlow } from './ShowFlow';
+import type { ShowKit } from './showKit';
+import { floorFor, meanCharge, stepProgress, stepWetness } from './showRules';
+import { isPlaying, type ShowState } from './showState';
+
+/** The phase's work: pays the band, and lets the wetness and the act's progress rise or fall. */
+export function runShow(
+  kit: ShowKit,
+  state: ShowState,
+  flow: ShowFlow,
+  time: number,
+  delta: number,
+): void {
+  if (state.phase === 'dried') {
+    flow.windDown(delta);
+    return;
+  }
+  if (!state.started) return;
+  if (isPlaying(state)) kit.pay.update(time, delta);
+  if (state.phase === 'frenzy' && !kit.frenzy.active) flow.finish();
+  if (state.phase !== 'play') return;
+  state.actMs += delta;
+  const mean = meanCharge(kit.wall.charges(MAX_SPINNER_SPEED));
+  state.wetness = stepWetness({
+    wetness: state.wetness,
+    mean,
+    actSeconds: state.actMs / 1000,
+    dtSeconds: delta / 1000,
+    drainScale: state.drainScale,
+    floor: floorFor(state.firstShow, state.act),
+  });
+  state.progress = stepProgress(state.progress, mean, delta / 1000);
+  kit.hud.setProgress(state.progress);
+  if (state.progress >= 1) flow.actFull();
+  if (state.wetness <= 0) flow.dryOut();
+}
+
+/** The gestures, rings, hints, visitors and the musicians' own effects for this frame. */
+export function runExtras(kit: ShowKit, state: ShowState, time: number, delta: number): void {
+  const playing = isPlaying(state);
+  if (playing) kit.gestures.update(time, delta);
+  const hand = kit.input.hasAimed() ? kit.fire.hand : null;
+  kit.rings.update(time, kit.gestures.beatPhase(time), hand);
+  kit.fx.update(time, playing);
+  const acting = playing && state.phase === 'play';
+  if (acting) kit.hints.update(time);
+  else kit.hints.dismiss(time);
+  kit.visitors.update(time, delta, acting);
+}
