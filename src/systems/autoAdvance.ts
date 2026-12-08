@@ -8,13 +8,13 @@
  */
 
 /** The end card of a show that earned a star goes on this long after its last element lands, ms. */
-export const END_CARD_AUTO_MS = 2500;
+export const END_CARD_AUTO_MS = 1500;
 /** The end card of a show with no star replays the place after this long, ms. */
 export const NO_STAR_AUTO_MS = 3000;
 /** Where an Encore offer is shown, its button is on screen this long before the countdown begins, ms. */
 export const ENCORE_VISIBLE_MS = 3000;
 /** On the map, after Granny has arrived at the next place, its show starts after this long, ms. */
-export const MAP_AUTO_START_MS = 1500;
+export const MAP_AUTO_START_MS = 700;
 
 /** A commercial break is asked for (on a start the player pressed) only after this many shows have finished in a session... */
 export const MIN_SHOWS_BEFORE_BREAK = 3;

@@ -27,12 +27,12 @@ import type { MapWalker } from './MapWalker';
 import { mistLine, standSpot } from './walkRules';
 
 /** The beats, ms: the colour spreads, the road lights, the camera glides ahead, the peek stays open, the stars land, and the pause after. */
-const GROW_MS = 900;
+const GROW_MS = 700;
 const LIGHT_MS = 500;
 const GLIDE_MS = 350;
-const PEEK_AHEAD_MS = 1200;
+const PEEK_AHEAD_MS = 700;
 const STARS_LAND_MS = 500;
-const STARS_HOLD_MS = 700;
+const STARS_HOLD_MS = 400;
 /** Granny follows the road through this many points between the two places. */
 const PATH_STEPS = 8;
 /** The touch check while waiting, ms. */

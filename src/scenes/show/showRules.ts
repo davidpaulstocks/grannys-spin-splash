@@ -30,8 +30,12 @@ export const DRIED_OUT_STREAK_FOR_EASING = 2;
 export const WAVE_MS = 1500;
 /** Musicians already on stage slide to their new places within this long. */
 export const SLIDE_MS = 500;
-/** Splash Frenzy at the end of the third act. */
-export const FINALE_FRENZY_MS = 8000;
+/**
+ * Splash Frenzy at the end of the third act. It was 8 s; in Poki's third playtest of the show
+ * (2026-12-08, build 08e) four of the seven players who won the first show left in the 23 to 27
+ * seconds between winning act three and the next show starting, two of them during the Frenzy.
+ */
+export const FINALE_FRENZY_MS = 4000;
 /** Splash Frenzy at the end of the Grand Finale, a celebration: longer. */
 export const CELEBRATION_FRENZY_MS = 12000;
 /** An act's bonus is this many pay ticks of a full-speed band, times the groove and the blaster. */
