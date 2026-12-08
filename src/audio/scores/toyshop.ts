@@ -43,16 +43,16 @@ const SHELF = { closedHz: 1400, openHz: 16000 } as const;
 export const TOYSHOP_SCORE: Score = {
   id: 'toyshop',
   bpm: 132,
-  tonic: 'C',
+  tonic: 'Eb',
   mode: 'major',
-  chords: ['C', 'G', 'Am', 'Em', 'F', 'C', 'F Dm7', 'G'],
+  chords: ['Eb', 'Bb', 'Cm', 'Gm', 'Ab', 'Eb', 'Ab Fm7', 'Bb'],
   swing: 0,
   trim: 1.4,
   fx: { crush: CHIP_CRUSH, fullness: SHELF },
 
   bed: [
-    line('syn_chip_tri', 36, 0.14, ['r . . . . . . .']),
-    line('syn_glass', 60, 0.1, ['a+c - - - - - - -'], true),
+    line('syn_chip_tri', 39, 0.14, ['r . . . . . . .']),
+    line('syn_glass', 63, 0.1, ['a+c - - - - - - -'], true),
     line('syn_tick', 0, 0.14, ['x . . . x . . .']),
   ],
 
@@ -62,10 +62,10 @@ export const TOYSHOP_SCORE: Score = {
       'bass',
       'Triangle Bass',
       'syn_chip_tri',
-      36,
+      39,
       1.33,
       ['r o r o r o r o', 'r o r o r o r o', 'r o r o r o r o', 'r o r o f o t f'],
-      { icon: 'keytar', light: ['r . o .'], sprayFloor: 48 },
+      { icon: 'keytar', light: ['r . o .'], sprayFloor: 51 },
     ),
     struck(
       'drums',
@@ -80,12 +80,12 @@ export const TOYSHOP_SCORE: Score = {
         spray: 'syn_tick',
       },
     ),
-    struck('musicbox', 'Music Box', 'syn_musicbox', 60, 2.0, MUSIC_BOX, {
+    struck('musicbox', 'Music Box', 'syn_musicbox', 63, 2.0, MUSIC_BOX, {
       icon: 'glockenspiel',
       light: GRANNY_THEME_LIGHT,
-      ornament: line('syn_chip_square', 72, 0.5, HOME_THEME),
+      ornament: line('syn_chip_square', 75, 0.5, HOME_THEME),
     }),
-    struck('arp', 'Square Arpeggio', 'syn_chip_square', 60, 0.7, ARPEGGIOS, {
+    struck('arp', 'Square Arpeggio', 'syn_chip_square', 63, 0.7, ARPEGGIOS, {
       icon: 'synthesiser',
       light: ['a b c b'],
     }),
@@ -95,11 +95,11 @@ export const TOYSHOP_SCORE: Score = {
       icon: 'clappers',
       light: ['.', '.', '.', 'x . . .', '.', '.', '.', 'x . . .'],
     }),
-    held('harmony', 'Pulse Voice', 'syn_lead_square', 60, 0.83, SQUARE_HARMONY, {
+    held('harmony', 'Pulse Voice', 'syn_lead_square', 63, 0.83, SQUARE_HARMONY, {
       icon: 'keytar',
       light: ['.', '.', '.', '.', '7 -', "5' -", "1' -", "3' -"],
     }),
-    struck('xylo', 'Toy Xylophone', 'xylo', 60, 0.75, HOME_THEME, {
+    struck('xylo', 'Toy Xylophone', 'xylo', 63, 0.75, HOME_THEME, {
       icon: 'marimba',
       light: GRANNY_THEME_LIGHT,
     }),
@@ -107,14 +107,14 @@ export const TOYSHOP_SCORE: Score = {
       'glock',
       'Glockenspiel',
       'glock',
-      79,
+      82,
       0.59,
       ['c . . . . . . .', '.', 'd . . . . . . .', '.'],
       {
         light: ['c . . .'],
       },
     ),
-    struck('piano', 'Toy Piano', 'syn_pluck', 60, 0.67, ['. a+c . a+c . a+c . a+c'], {
+    struck('piano', 'Toy Piano', 'syn_pluck', 63, 0.67, ['. a+c . a+c . a+c . a+c'], {
       icon: 'piano',
       light: ['. a+c . .'],
     }),
@@ -122,7 +122,7 @@ export const TOYSHOP_SCORE: Score = {
       'whistle',
       'Toy Whistle',
       'syn_whistle',
-      72,
+      75,
       0.67,
       ['.', '.', '.', '. . . . 3 . 5 .', '.', '.', '.', '.'],
       { icon: 'tin_whistle', light: ['.', '.', '.', '. . 3 .', '.', '.', '.', '.'] },
@@ -133,7 +133,7 @@ export const TOYSHOP_SCORE: Score = {
     struck('jingle', 'Jingle Bells', 'sleighbells', 0, 0.49, ['x . x . x . x .'], {
       light: ['x . . .'],
     }),
-    held('dolls', 'Choir of Dolls', 'syn_vox_ooh', 55, 0.67, ['a+b+c - - - - - - -'], {
+    held('dolls', 'Choir of Dolls', 'syn_vox_ooh', 58, 0.67, ['a+b+c - - - - - - -'], {
       icon: 'speaking_trumpet',
       light: ['b -'],
     }),
@@ -156,7 +156,7 @@ export const TOYSHOP_SCORE: Score = {
       icon: 'clappers',
       light: ['.', '.', '.', '. . . x'],
     }),
-    struck('rubber', 'Rubber Band', 'syn_bass_fm', 48, 0.59, ['r . . . f . . .'], {
+    struck('rubber', 'Rubber Band', 'syn_bass_fm', 51, 0.59, ['r . . . f . . .'], {
       icon: 'keytar',
       light: ['r . . .'],
     }),
@@ -164,7 +164,7 @@ export const TOYSHOP_SCORE: Score = {
       'trumpet',
       'Toy Trumpet',
       'syn_lead_saw',
-      60,
+      63,
       0.49,
       [
         '.',
@@ -203,16 +203,16 @@ export const TOYSHOP_SCORE: Score = {
 
   // The last third: the console runs the arpeggios an octave up and the bass bounces on every eighth.
   finale: [
-    line('syn_chip_square', 72, 0.28, ['a c b c a c b c a c b c a c b c']),
+    line('syn_chip_square', 75, 0.28, ['a c b c a c b c a c b c a c b c']),
     line('syn_chip_noise', 0, 0.3, ['x? x x? x x? x x? x']),
-    line('syn_chip_tri', 36, 0.5, ['r r o r r r o f']),
+    line('syn_chip_tri', 39, 0.5, ['r r o r r r o f']),
   ],
   // The high score: the music box and the square lead shout the theme's opening together over the full machine.
   frenzy: [
-    line('syn_musicbox', 60, 0.8, ["5 . 3 5 1' . 5 . 3 5 1' 3' 5' . . ."]),
-    line('syn_chip_square', 72, 0.4, ["5 . 3 5 1' . 5 . 3 5 1' 3' 5' . . ."]),
+    line('syn_musicbox', 63, 0.8, ["5 . 3 5 1' . 5 . 3 5 1' 3' 5' . . ."]),
+    line('syn_chip_square', 75, 0.4, ["5 . 3 5 1' . 5 . 3 5 1' 3' 5' . . ."]),
     line('syn_chip_noise', 0, 0.45, ['x! . x x x! . x x']),
-    line('syn_chip_tri', 36, 0.55, ['r o r o r o r o']),
+    line('syn_chip_tri', 39, 0.55, ['r o r o r o r o']),
     line('syn_zap', 0, 0.3, ['x . . . . . . . x . . . . . . .']),
     line('syn_rattle', 0, 0.4, ['x . . . . . . .']),
   ],

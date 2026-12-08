@@ -121,7 +121,8 @@ export const FUNFAIR_SCORE: Score = {
     }),
 
     // ── The fair fills up ───────────────────────────────────────────────
-    struck('pah', 'Trombone', 'trombone_stac', 50, 0.7, ['. a+c a+c'], {
+    struck('pah', 'Euphonium', 'trombone_stac', 50, 0.7, ['. a+c a+c'], {
+      icon: 'euphonium',
       light: ['. . a+c'],
     }),
     held('organ', 'Fairground Organ', 'organ', 53, 0.5, ['a+b+c a+b+c'], {
