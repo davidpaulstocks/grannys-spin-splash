@@ -17,7 +17,9 @@ import { MAP_PLACES } from '../entities/world/mapPlaces.data';
 import { mapOpened } from '../systems/funnel';
 import { MAX_SHOW_STARS, nextPlace, passedCount, placeStars } from '../systems/Journey';
 import { saveManager } from '../systems/SaveManager';
-import type { MapSceneData } from '../types/sceneData';
+import type { MapSceneData, ShowSceneData } from '../types/sceneData';
+import { holdForPictures } from '../utils/artGate';
+import { showArtFor } from './show/placeArtFor';
 import { COLOUR } from '../utils/colour';
 import { view } from '../utils/view';
 import { buildMap, destroyMap, type BuiltMap } from './map/buildMap';
@@ -71,7 +73,14 @@ export class MapScene extends Phaser.Scene {
     const shares = recalled ? (wide ? recalled.x : recalled.y) : null;
     const startAlong =
       shares !== null ? shares * m0.length : startPoint ? along(m0, startPoint) : 0;
-    for (const index of initialPanels(m0, startAlong, wide ? view.width : view.height)) {
+    const windowLength = wide ? view.width : view.height;
+    // After a show Granny walks on to the next place: the panels there are in before the reveal begins, so no bare paper shows under the camera.
+    const goal = arrivedFromShow ? m0.places.find((p) => p.id === nextPlace(save0)) : undefined;
+    const wantedPanels = new Set([
+      ...initialPanels(m0, startAlong, windowLength),
+      ...(goal ? initialPanels(m0, along(m0, goal), windowLength) : []),
+    ]);
+    for (const index of wantedPanels) {
       const key = SPRITE_KEYS.mapSlice(wide, index);
       if (!this.textures.exists(key)) this.load.image(key, SPRITE_KEYS.mapSlicePath(wide, index));
     }
@@ -128,7 +137,12 @@ export class MapScene extends Phaser.Scene {
       hud: this._hud,
       band: this._band,
       data: this._data,
-      leaveTo: (key, data) => this.scene.start(key, data),
+      leaveTo: (key, data) => {
+        // Hold on the map until the show's pictures are in (or 8 s have passed): see utils/artGate.ts.
+        const worldId = (data as Partial<ShowSceneData> | undefined)?.worldId;
+        const pictures = key === 'ShowScene' && worldId ? showArtFor(worldId) : [];
+        holdForPictures(this, pictures, () => this.scene.start(key, data));
+      },
     });
     const ctl = this._ctl;
     const startId = startPlaceId(save, this._data);

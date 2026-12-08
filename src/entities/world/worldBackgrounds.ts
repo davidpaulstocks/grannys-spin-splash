@@ -10,7 +10,7 @@
  * it is drawn, with the small picture standing in, soft, until it arrives.
  */
 
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 
 import { GAME_HEIGHT, GAME_WIDTH } from '../../config';
 import { keepPlaced, view } from '../../utils/view';
@@ -105,6 +105,13 @@ function assetsInOrder(worldId: string): PictureAsset[] {
   const tall = tallAsset(worldId);
   const order = view.portrait ? [tall, wide] : [wide, tall];
   return order.filter((a): a is PictureAsset => a !== undefined);
+}
+
+/** The painting a world's show needs first for the way the screen is held (`portrait`): its tall one upright, its wide one sideways; undefined for a world drawn in code. For prefetching. */
+export function backdropPicture(worldId: string, portrait: boolean): PictureAsset | undefined {
+  const wide = readyAsset(worldId);
+  const tall = tallAsset(worldId);
+  return portrait ? (tall ?? wide) : (wide ?? tall);
 }
 
 /** The small picture of a world (320x180, `npm run thumbs`), which every painted world ships. */

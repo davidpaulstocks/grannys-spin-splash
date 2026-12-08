@@ -1,12 +1,7 @@
 /**
- * The Show (docs/DRY_SPELL_PLAN.md section 2, first cut): one place, three acts, the band growing
- * from a handful of musicians to the full Grand Concert. Wherever the water lands, colour bleeds
- * back into the faded picture (ColourBloom) and the band plays; keep it playing and the place
- * stays wet, let it fall quiet and the place dries out. Every musician on stage at full speed at
- * once completes an act; completing the third starts an eight-second Splash Frenzy, the Big
- * Finish, and the place is restored. Stars are the acts completed. This scene owns the frame loop
- * and the wiring; the pieces are in `show/` (kit, flow, rules) and the shared gameplay modules.
- * It wears Poki's rules: gameplayStart on GO, gameplayStop when the show ends or pauses.
+ * The Show (docs/DRY_SPELL_PLAN.md section 2): one place, three acts, the band growing to the full
+ * Grand Concert, colour bleeding back wherever the water lands. This scene owns the frame loop and
+ * the wiring; the pieces are in `show/`. Poki: gameplayStart on GO, gameplayStop at the end or a pause.
  */
 
 import Phaser from 'phaser';
@@ -28,6 +23,10 @@ import { MAX_SPINNER_SPEED } from '../entities/spinner/spinner.data';
 import type { WorldDef } from '../entities/world/world.types';
 import { drawWorldBackground, preloadWorldBackground } from '../entities/world/worldBackgrounds';
 import { showStarted } from '../systems/funnel';
+import { holdForPictures } from '../utils/artGate';
+import { COLOUR } from '../utils/colour';
+import { showLoadingBar } from './map/mapLoading';
+import { PREFETCH_AHEAD_MS, leaveArt, prefetchAhead } from './show/placeArtFor';
 import { saveManager } from '../systems/SaveManager';
 import { isFirstShowEver, isFreed, isRestored } from '../systems/Journey';
 import type { MapSceneData, ShowSceneData } from '../types/sceneData';
@@ -93,7 +92,7 @@ export class ShowScene extends Phaser.Scene {
     if (base) this._gun = gunAtLevel(base, gunLevelIn(save.gunLevels, base.id));
   }
 
-  /** The blaster's picture and the place's painting (the dry layer is made from it) must be in before create(). */
+  /** The blaster's picture and the place's painting must be in before create(); a loading bar shows meanwhile. */
   preload(): void {
     queueGunArt(this, [this._gun.id]);
     if (this._finale) queueFinalePictures(this);
@@ -107,6 +106,10 @@ export class ShowScene extends Phaser.Scene {
       );
     }
     preloadWorldBackground(this, this._finale ? FINALE_BACKDROP_ID : this._world.id);
+    if (this.load.list.size > 0) {
+      this.cameras.main.setBackgroundColor(COLOUR.cloud);
+      showLoadingBar(this);
+    }
   }
 
   create(): void {
@@ -224,9 +227,12 @@ export class ShowScene extends Phaser.Scene {
     this._flow.beginAct();
     startPlay(state);
     showStarted(this._world.id);
+    this.time.delayedCall(PREFETCH_AHEAD_MS, () =>
+      prefetchAhead(this, this._world.id, this._finale),
+    );
   }
 
-  /** Leaves for another scene, once. Play goes to the next place (or the same one) with the saved Granny and blaster. */
+  /** Leaves for another scene, once, with the saved Granny and blaster. */
   private _goTo(key: string, worldId?: string, mapData?: MapSceneData): void {
     if (this._state.leaving) return;
     this._state.leaving = true;
@@ -237,7 +243,10 @@ export class ShowScene extends Phaser.Scene {
       gunId: save.selectedGunId,
       playerClicked: true,
     };
-    this.scene.start(key, key === 'ShowScene' ? data : mapData);
+    // Holds on this frame until the next screen's pictures are in (utils/artGate.ts).
+    holdForPictures(this, leaveArt(key, data.worldId, this._world.id), () =>
+      this.scene.start(key, key === 'ShowScene' ? data : mapData),
+    );
   }
 
   /** ESC or the pause button: a real scene pause. */
@@ -275,12 +284,12 @@ export class ShowScene extends Phaser.Scene {
     waterSound.setFiring(false);
   }
 
-  /** Dev tools (src/dev/showDebug.ts): where the show is, for the console. */
+  /** Dev tools: where the show is. */
   debugState(): ShowDebugState {
     return showDebugState(this._kit, this._state, this._flow.climax.beat);
   }
 
-  /** Dev tools: start, blast, sweep, summon a Dry-ling, soak, fill (see show/showDebugHooks.ts). */
+  /** Dev tools: the console's hands (show/showDebugHooks.ts). */
   debugHooks(): ShowDebugHooks {
     return makeShowDebugHooks(this._kit, this._state, () => this._countIn.skipToGo());
   }

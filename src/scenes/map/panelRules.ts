@@ -5,7 +5,7 @@
  * the panels she is heading for a window before she can see them.
  */
 
-import type { MapSlice } from './mapModel';
+import type { MapModel, MapSlice } from './mapModel';
 
 /** How many window-lengths of lookahead are kept loaded either side of the view. */
 export const PANEL_LOOKAHEAD = 0.75;
@@ -30,4 +30,23 @@ export function panelsToFetch(
   pending: ReadonlySet<number>,
 ): readonly number[] {
   return wanted.filter((i) => !loaded.has(i) && !pending.has(i));
+}
+
+/** The opening view's lookahead is shorter than the walking one: only the panels she can reach in the first moments. */
+const OPENING_LOOKAHEAD = 0.4;
+/** Where in the window the opening view puts Granny (the camera's own share). */
+const OPENING_FRACTION = 0.45;
+
+/**
+ * The panels to load with the scene: those around Granny's start (`startAlong`, along the scroll axis).
+ * The tall map also loads its first panel, whose top rows give the sky its colour.
+ */
+export function initialPanels(
+  model: MapModel,
+  startAlong: number,
+  windowLength: number,
+): readonly number[] {
+  const scroll = startAlong - windowLength * OPENING_FRACTION;
+  const wanted = panelsWanted(model.slices, scroll, windowLength, OPENING_LOOKAHEAD);
+  return model.wide || wanted.includes(0) ? wanted : [0, ...wanted];
 }
