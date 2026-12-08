@@ -14,6 +14,7 @@
  */
 
 import * as poki from '../poki';
+import { breakAllowed } from './autoAdvance';
 
 /**
  * A break is offered before every gig after the first: Poki's guide says to call `commercialBreak()`
@@ -54,7 +55,10 @@ export interface AdHooks {
 
 export class AdManager {
   private _runsSinceLastCommercialBreak = 0;
+  /** Runs (shows) finished in this session, for the pacing of the first break. */
+  private _runsInSession = 0;
   private readonly _enabled: boolean;
+  private readonly _sinceFirstStartMs: () => number | null;
 
   /**
    * `enabled` defaults to ADS_ENABLED. It exists so the unit and ad-flow
@@ -62,19 +66,34 @@ export class AdManager {
    * switched off for playtesting — the tests assert the behaviour we have to
    * ship, so they must not silently pass because of a temporary flag.
    */
-  constructor(options: { readonly enabled?: boolean } = {}) {
+  constructor(
+    options: {
+      readonly enabled?: boolean;
+      /** Milliseconds since the session's first gameplayStart (the SDK wrapper's by default). */
+      readonly sinceFirstStartMs?: () => number | null;
+    } = {},
+  ) {
     this._enabled = options.enabled ?? ADS_ENABLED;
+    this._sinceFirstStartMs = options.sinceFirstStartMs ?? (() => poki.msSinceFirstGameplayStart());
   }
 
   /** Call once each time a run ends (GameScene → ResultsScene), regardless of whether an ad is about to show. */
   recordRunCompleted(): void {
     this._runsSinceLastCommercialBreak++;
+    this._runsInSession++;
   }
 
-  /** Whether the next "Play Again" tap should show a commercial break (CLAUDE.md §11.1). */
+  /**
+   * Whether the next start the player pressed should show a commercial break (CLAUDE.md §11.1): only
+   * once the session has finished a few shows and has been playing a while (`breakAllowed`), so a new
+   * player is not stopped early. A start the game makes by itself never asks (it does not come here).
+   */
   shouldShowCommercialBreak(): boolean {
     if (!this._enabled) return false;
-    return this._runsSinceLastCommercialBreak >= RUNS_BETWEEN_COMMERCIAL_BREAKS;
+    return (
+      this._runsSinceLastCommercialBreak >= RUNS_BETWEEN_COMMERCIAL_BREAKS &&
+      breakAllowed(this._runsInSession, this._sinceFirstStartMs())
+    );
   }
 
   /**

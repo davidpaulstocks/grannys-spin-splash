@@ -73,7 +73,16 @@ export function gameLoadingFinished(): void {
 
 /** MUST fire on first player input, never on scene load (CLAUDE.md §3, §11.2). */
 export function gameplayStart(): void {
+  firstStartAt ??= Date.now();
   sdk()?.gameplayStart();
+}
+
+/** When the session's first `gameplayStart` fired, ms since the epoch (null until it has). */
+let firstStartAt: number | null = null;
+
+/** Milliseconds since the session's first `gameplayStart`, or null if none has fired (the pacing of commercial breaks reads it). */
+export function msSinceFirstGameplayStart(now: number = Date.now()): number | null {
+  return firstStartAt === null ? null : now - firstStartAt;
 }
 
 /** Fires on game over, pause, or menu navigation. */

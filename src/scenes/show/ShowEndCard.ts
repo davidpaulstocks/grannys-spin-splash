@@ -1,8 +1,8 @@
 /**
  * The end card of a show: the stars for the acts completed, the coins this show earned, and two
- * picture buttons (a play triangle to go on, a home icon). Untouched, it goes on by itself, as the
- * results screen does: after SHOW_END_AUTO_MS, or after ALMOST_AUTO_MS when no act was completed
- * ("Almost!" goes straight back in). A touch anywhere stops the countdown.
+ * picture buttons (a play triangle to go on, a home icon). It goes on by itself, with a bar closing
+ * under the buttons to show it (systems/autoAdvance.ts): after a star to the map, with none back into
+ * the place. Pressing play goes at once; touching an Encore button stops the countdown for good.
  */
 
 import type Phaser from 'phaser';
@@ -11,6 +11,9 @@ import { createButton } from '../../ui/Button';
 import type { ChestPrize } from './chestRules';
 import { STAR_OUTLINE, endCardLayout } from './endCardLayout';
 import { showChest, CHEST_SETTLE_MS } from './ShowChest';
+import { endCountdown } from '../../systems/autoAdvance';
+import { CountdownBar } from '../../ui/CountdownBar';
+import { EndCountdown } from './EndCountdown';
 import { introduceLeader } from './ShowLeaderIntro';
 import { drawCoinIcon, drawStarIcon } from '../../ui/icons';
 import { createPanel } from '../../ui/Panel';
@@ -20,15 +23,12 @@ import { textStyle } from '../../utils/typography';
 import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH, view } from '../../utils/view';
 import { ACT_COUNT } from './showRules';
 
-/** The end card goes on by itself after this long, ms. */
-export const SHOW_END_AUTO_MS = 5000;
-/** A show with no stars goes straight back in after this long, ms. */
-export const ALMOST_AUTO_MS = 1800;
+/** The countdown bar sits this far below the buttons' row centre, px, and is as wide as the play button. */
+const BAR_DROP_PX = 92;
 
 const DEPTH = 500;
 const DIM_ALPHA = 0.55;
 const FADE_MS = 260;
-const ARM_AFTER_MS = 500;
 const STAR_SPACING_SHARE = 2.7;
 const STAR_UNLIT = 0xd8d4c6;
 const STAR_UNLIT_ALPHA = 0.6;
@@ -148,22 +148,30 @@ function buildCard(config: ShowEndCardConfig): ShowEndCardHandle {
   label.setPosition(cx - rowWidth / 2 + COIN_RADIUS * 2 + COIN_TEXT_GAP, cy + lay.coinsY);
   parts.push(coin, label);
 
-  const countdown: { timer: Phaser.Time.TimerEvent | null } = { timer: null };
-  const arm = (): void => {
-    countdown.timer?.remove();
-    const ms = stars > 0 || config.encore ? SHOW_END_AUTO_MS : ALMOST_AUTO_MS;
-    countdown.timer = scene.time.delayedCall(ms, () => go());
-  };
+  const bar = new CountdownBar(
+    scene,
+    cx,
+    cy + lay.buttonY + BAR_DROP_PX,
+    PLAY_MIN_WIDTH,
+    DEPTH + 2,
+  );
+  parts.push(...bar.parts);
   let leaving = false;
   const go = (): void => {
     if (leaving) return;
     leaving = true;
     config.onPlay();
   };
+  const countdown = new EndCountdown(
+    scene,
+    bar,
+    endCountdown(stars, config.encore !== undefined),
+    go,
+  );
   const home = (): void => {
     if (leaving) return;
     leaving = true;
-    countdown.timer?.remove();
+    countdown.stop();
     config.onHome();
   };
   const buttons: { make: (x: number) => Phaser.GameObjects.GameObject; width: number }[] = [];
@@ -184,10 +192,9 @@ function buildCard(config: ShowEndCardConfig): ShowEndCardHandle {
           onClick: () => {
             if (asking || leaving) return;
             asking = true;
-            if (countdown.timer) countdown.timer.paused = true;
-            void encore().then((shown) => {
+            countdown.stop();
+            void encore().then(() => {
               asking = false;
-              if (!shown && countdown.timer) countdown.timer.paused = false;
             });
           },
         }),
@@ -205,7 +212,7 @@ function buildCard(config: ShowEndCardConfig): ShowEndCardHandle {
         size: 'xl',
         minWidth: PLAY_MIN_WIDTH,
         onClick: () => {
-          countdown.timer?.remove();
+          countdown.stop();
           go();
         },
       }),
@@ -245,21 +252,16 @@ function buildCard(config: ShowEndCardConfig): ShowEndCardHandle {
         depth: DEPTH + 2,
         prize: config.chest,
         grannyAt: config.grannyAt ?? (() => ({ x: cx, y: cy })),
-        onDone: () => scene.time.delayedCall(CHEST_SETTLE_MS, arm),
+        onDone: () => scene.time.delayedCall(CHEST_SETTLE_MS, () => countdown.arm()),
       }),
     );
   } else {
-    arm();
+    countdown.arm();
   }
-  // Touching anywhere stops the countdown: the player is reading it. Armed a moment late, so the
-  // taps of a player still mashing through the finish do not stop it.
-  scene.time.delayedCall(ARM_AFTER_MS, () => {
-    scene.input.once('pointerdown', () => countdown.timer?.remove());
-  });
   return {
     destroy: () => {
       leaving = true;
-      countdown.timer?.remove();
+      countdown.stop();
       for (const part of parts) part.destroy();
     },
   };

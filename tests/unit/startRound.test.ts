@@ -3,6 +3,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { AdManager } from '../../src/systems/AdManager';
+import { MIN_MS_BEFORE_BREAK, MIN_SHOWS_BEFORE_BREAK } from '../../src/systems/autoAdvance';
 import { startRoundAfterAdGate } from '../../src/systems/startRound';
 
 describe('startRoundAfterAdGate', () => {
@@ -18,9 +19,8 @@ describe('startRoundAfterAdGate', () => {
   });
 
   it('mutes, shows the break, unmutes, THEN starts when a break is due', async () => {
-    const ads = new AdManager({ enabled: true });
-    ads.recordRunCompleted();
-    ads.recordRunCompleted();
+    const ads = new AdManager({ enabled: true, sinceFirstStartMs: () => MIN_MS_BEFORE_BREAK });
+    for (let i = 0; i < MIN_SHOWS_BEFORE_BREAK; i++) ads.recordRunCompleted();
     const calls: string[] = [];
     await startRoundAfterAdGate(
       ads,

@@ -24,6 +24,7 @@ import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { WORLD_DEFS } from '../../entities/world/world.data';
 import { ensurePlateTexture, ensureStarsTexture, PLATE_KEY } from './placeArt';
 import { FinaleButton } from './FinaleButton';
+import { CountdownBar } from '../../ui/CountdownBar';
 import { MapBandCounter } from './MapBandCounter';
 import { PLATE_HEIGHT_PAD, RESTORED_PILL_WIDTH, type MapLayout } from './mapLayout';
 import { FADE_KEY } from './placeArtGradients';
@@ -56,12 +57,16 @@ export interface MapHudConfig {
   readonly onFinale: () => void;
 }
 
+/** The countdown bar rides this far above the play button's middle, px. */
+const COUNTDOWN_RISE_PX = 88;
+
 export class MapHud {
   private readonly _restored: StatPill;
   private readonly _coins: StatPill;
   private readonly _bandCounter: MapBandCounter;
   private readonly _finale: FinaleButton;
   private readonly _playButton: Phaser.GameObjects.Container;
+  private readonly _countdown: CountdownBar;
   private _pulse: Phaser.Tweens.Tween | null = null;
   private readonly _name: Phaser.GameObjects.Text;
   private readonly _stars: Phaser.GameObjects.Image;
@@ -136,7 +141,14 @@ export class MapHud {
       onClick: config.onPlay,
     });
     const play = this._playButton;
-    this._parts.push(play);
+    this._countdown = new CountdownBar(
+      _scene,
+      at.play.x,
+      at.play.y - COUNTDOWN_RISE_PX,
+      at.play.minWidth,
+      DEPTH,
+    );
+    this._parts.push(play, ...this._countdown.parts);
     this._band.push(plate, this._name, this._stars, play, ...cards);
     play.setDepth(DEPTH);
     this._coins.container.setDepth(DEPTH);
@@ -160,6 +172,16 @@ export class MapHud {
       duration: dimmed ? DIM_IN_MS : DIM_OUT_MS,
       delay: dimmed ? 0 : DIM_OUT_DELAY_MS,
     });
+  }
+
+  /** A bar closes over `ms` above the play button: the show is about to start by itself. */
+  startCountdown(ms: number): void {
+    this._countdown.start(ms);
+  }
+
+  /** The bar goes (the player took control, or the show is starting). */
+  stopCountdown(): void {
+    this._countdown.stop();
   }
 
   /** The play button pulses while Granny has arrived and a show is about to start (on) or stands still (off). */

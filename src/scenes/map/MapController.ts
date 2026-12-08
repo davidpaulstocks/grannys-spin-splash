@@ -36,10 +36,9 @@ import type { Point } from './mapRules';
 import type { MapSpace } from './MapSpace';
 import { captiveOffset } from './captiveRules';
 import { arrivedAt, nearestArrival, standSpot, walkBounds } from './walkRules';
+import { MAP_AUTO_START_MS } from '../../systems/autoAdvance';
 import { MAP_COIN_VALUE } from './walkExtras';
 
-/** When Granny has arrived and nothing is touched, the show starts after this long, ms. */
-const IDLE_START_MS = 4000;
 /** The first locked place shakes its head and opens a peek at most this often when Granny walks into the mist, ms. */
 const MIST_NUDGE_EVERY_MS = 2500;
 
@@ -73,6 +72,7 @@ export class MapController {
   touch(): void {
     this.touched = true;
     this._d.hud.pulsePlay(false);
+    this._d.hud.stopCountdown();
   }
 
   /** The first place still locked (the world half seen through thin mist), if any. */
@@ -253,11 +253,12 @@ export class MapController {
     } else this._arrived();
   }
 
-  /** Granny is at the place to play: the play button pulses and, if nobody touches anything, the show starts. */
+  /** Granny is at the place to play after a show: the play button pulses with a bar closing over it and, if nobody touches anything, the show starts by itself (never behind a commercial break). */
   private _arrived(): void {
     if (!this.next || this.touched) return;
     this._d.hud.pulsePlay(true);
-    this._d.scene.time.delayedCall(IDLE_START_MS, () => {
+    this._d.hud.startCountdown(MAP_AUTO_START_MS);
+    this._d.scene.time.delayedCall(MAP_AUTO_START_MS, () => {
       if (!this.touched && !this.leaving && !this.busy && this.next) this._startShow(this.next);
     });
   }
