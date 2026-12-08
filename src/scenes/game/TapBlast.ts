@@ -13,6 +13,7 @@
 import type Phaser from 'phaser';
 
 import { audioOrchestra } from '../../audio/AudioOrchestra';
+import { waterSound } from '../../audio/WaterSound';
 import { AIM_BODY_EDGE, AIM_REACH_GAIN, AIM_REACH_PIVOT, AIM_RETICLE_DEPTH } from '../../config';
 import type { GunDef } from '../../entities/gun/gun.types';
 import type { Spinner } from '../../entities/spinner/Spinner';
@@ -81,6 +82,8 @@ export class TapBlast {
     const hit = resolveFreeAim(point, bodies, BLAST_REACH_SCALE, BLAST_REACH_EXTRA, AIM_BODY_EDGE);
     const spinner = hit.target ? spinners.find((s) => s.id === hit.target?.id) : undefined;
     const gun = d.gun();
+    waterSound.setBlaster(gun.projectile);
+    waterSound.blast(((point.x - view.left) / (view.right - view.left)) * 2 - 1);
     if (!spinner) {
       spawnImpact(d.scene, point.x, point.y, gun);
       this._ring(point.x, point.y, gun.particleColour, MISS_RING);

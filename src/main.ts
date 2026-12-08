@@ -19,6 +19,7 @@ import {
 import type { BotSim } from './dev/botSim';
 import type { RenderBands } from './dev/renderBand';
 import type { RenderEntrance } from './dev/renderEntrance';
+import type { RenderBlasterVoices } from './dev/renderBlasterVoices';
 import type { RenderSynths } from './dev/renderSynths';
 import type { EntranceDebug, RevealDebug } from './dev/revealDebug';
 import type { MapDebug } from './dev/mapDebug';
@@ -61,6 +62,8 @@ declare global {
     __renderEntrance?: RenderEntrance;
     /** Dev-only: renders each synthesised voice offline and reads its level (src/dev/renderSynths.ts). */
     __renderSynths?: RenderSynths;
+    /** Dev-only: renders each blaster sound family offline and reads its level (src/dev/renderBlasterVoices.ts). */
+    __renderBlasterVoices?: RenderBlasterVoices;
   }
 }
 
@@ -255,6 +258,9 @@ async function boot(): Promise<void> {
     });
     void import('./dev/renderSynths').then(({ renderSynths }) => {
       window.__renderSynths = renderSynths;
+    });
+    void import('./dev/renderBlasterVoices').then(({ renderBlasterVoices }) => {
+      window.__renderBlasterVoices = renderBlasterVoices;
     });
     void import('./dev/revealDebug').then(({ installRevealDebug, installEntranceDebug }) => {
       window.__revealGun = installRevealDebug(game);

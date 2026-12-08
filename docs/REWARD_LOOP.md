@@ -160,6 +160,25 @@ The table above stops at the thirty-two guns of 2026-11-30 and prints the old 25
 - **Expected guns:** each later world expects three guns (gigs 1 to 3, 4 to 6, 7 and 8), carrying on up the ladder from the Unicorn Sparkler at the Beach (`FIRST_LATER_GUN`, `GIGS_ON_EACH_EXPECTED_GUN` in `laterWorlds.data.ts`), which is the three guns a world the owner's son climbed. The Mountains end on gun 70 (Cricket Bat Blaster); guns 71 to 80 are prizes beyond a first pass. The Jungle and the Castle keep their two.
 - **Bot, 2026-12-05** (8 runs a case, expected gun at level 1, sideways): Beach gig 4 child 2.0 stars, keen 2.0; Beach gig 8 child 1.5, keen 2.4; Under the Sea gig 1 child 2.1, keen 2.9; gig 8 child 2.0, keen 2.4; Space Station gig 1 child 2.1, keen 2.9; gig 8 child 1.9, keen 2.3; Cricket Pitch gig 1 child 2.3, keen 2.9; gig 8 child 1.6, keen 2.6; Mountains gig 1 child 2.4, keen 2.9; gig 8 child 1.6, keen 2.1. Every run passed. A measurement, not a play-test.
 
+### Smaller numbers: the ladder tops out at 5,000,000 (2026-12-08)
+
+The Dry Spell plan (`docs/DRY_SPELL_PLAN.md`, section 5) asks that the largest number a player sees is in the low millions; a ladder that ended at 160 billion is not readable by a child. **The first eighteen blasters (to MEGA CANNON at 2,000,000) are unchanged.** Past MEGA CANNON the fixed 1.2 step is replaced by one that is worked out to take the last blaster, the Macaron Blaster, to **exactly 5,000,000** (`LADDER_TOP_COST` in `gun.data.ts`): `(5,000,000 / 2,000,000) ^ (1 / 62)`, about 1.0149 a blaster, over the 62 blasters past MEGA CANNON. The same step is applied to the coin boost, so price and boost still rise together and the pace of buying is as before (the next blaster's price over what the current one pays). Prices are still rounded to two significant figures and never fall (a running maximum), so several neighbouring blasters share a price. The POWER rating keeps its own step of 1.2 (`LADDER_RATING_STEP`), so later blasters still look stronger.
+
+| Blaster                 |     Price | Coin boost |
+| ----------------------- | --------: | ---------: |
+| MEGA CANNON (18)        | 2,000,000 |        x12 |
+| Steam Train Soaker (76) | 4,700,000 |      x28.3 |
+| Alphorn Avalanche (77)  | 4,800,000 |      x28.7 |
+| Summit Storm (78)       | 4,900,000 |      x29.1 |
+| Omega Soaker (79)       | 4,900,000 |      x29.6 |
+| Macaron Blaster (80)    | 5,000,000 |        x30 |
+
+The boost used to reach x974,000 at the top; it now reaches x30, which also keeps the Show's pay small (below). **Known and left, on the owner's instruction to keep the POWER curve:** the POWER number printed under the last blasters is still large (Omega Soaker 680M, Macaron Blaster 810M); it is a rating, not coins, but it is a big figure on the Blasters screen.
+
+**Showing numbers.** `formatCount` prints whole digits with thousands separators up to 9,999,999 ("4,900,000") and compactly from 10,000,000 ("12M", "1.2B"). A caller with little room passes `maxChars`: a blaster tile on the Blasters screen uses 7, so its price reads "4.9M" at a size a child can read, while the hero panel's buy button and the coin pills show it in full. A bank at the cap fits the Show's coin pill at 1280x720 and 414x896 (seen).
+
+**What the Show pays on a first journey.** A pure sum in `tests/unit/showEconomy.test.ts`, built from the Show's own pay rules (`showRules.ts`, `GigScore`, `bigFinishRules`, the ladder) with deliberately generous assumptions, so it is an upper bound: 25 places once each in map order at three stars; nothing ever bought with coins; the blaster held at place k is the one the previous chest gave (ladder order k + 2: the Shark Soaker at the Garden); the groove at its top level (x5) for the whole show; every act 15 s with every musician on stage at full speed, paying its act bonus and a full-band half bonus besides; the 8 s Frenzy paying double with four paying taps a second; every Big Finish bow doubled; three treats a show. **Total 8,642,777, under the 9,999,999 cap**, and the last place pays about 540,000 a show against a 2,100,000 to 4,900,000 price for the blaster the chest then gives. So **no pay scaling was added** (`ShowPay`, `ShowChest` and `chestRules` are unchanged); the test fails if the pay rules or the ladder ever push a journey past the cap, and the way to scale is then one named constant in `ShowPay`, not a change to the gig game's pay. The gig game's pay is untouched.
+
 ### Grannies: talents and star milestones (`src/entities/granny/`, `src/systems/GrannyJoining.ts`)
 
 A granny is never bought. She **joins the band when the player's total stars reach her milestone** (stars are a rating and are never spent), and each has one **talent**, a named multiplier on one mechanic that is read once by the module that owns the mechanic (`talents.ts`). Balance in this document was measured **without any talent**; the starting granny's Steady hands makes every gig slightly easier. A granny with no painting is left out of the game (`GRANNY_ART_READY`): Nani Priya's pictures arrived after `150dccd` ((`8f9b8bd`)) and Grandma Mei is not yet painted.

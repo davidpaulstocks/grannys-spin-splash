@@ -154,7 +154,8 @@ export class FireControl {
       soakerActive: d.powerups?.soakerActive(time) ?? false,
       visitorLock: this._visitorLock,
     });
-    // The hiss of the jet: on only while water is actually leaving the gun.
+    // The hiss of the jet, in the voice of the blaster in her hands: on only while water is actually leaving the gun.
+    waterSound.setBlaster(d.gun.projectile);
     waterSound.setFiring(firing && !d.cannon.isPumping && d.cannon.tank > 0);
     this._onPumpEvent(d.cannon.updatePump(time));
     const flowing = firing && !d.cannon.isPumping && d.cannon.tank > 0;
