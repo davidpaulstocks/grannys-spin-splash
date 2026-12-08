@@ -33,19 +33,21 @@ import { endRoutes } from './showEndRoutes';
 import { showEndCard, type ShowEndCardHandle } from './ShowEndCard';
 import { encoreOffered, resumeFromEncore, watchEncoreVideo } from './ShowEncore';
 import type { ShowKit } from './showKit';
-import { introLanding } from './ShowLeaderIntro';
 import { showLayout } from './showLayout';
 import { showMemory } from './showMemory';
 import {
   ACT_COUNT,
+  CELEBRATION_FRENZY_MS,
+  FINALE_FRENZY_MS,
   WAVE_MS,
   actBonus,
   completeAct,
   starsForActs,
-  withFullBandBonus,
 } from './showRules';
 import { stopPlay, type ShowState } from './showState';
-import { pourWater, quietShowWater, setActFloor, startShowClock } from './showWater';
+import { fullBandBonus } from './showFullBand';
+import { pourPlan, quietShowWater, setActFloor, startShowClock } from './showWater';
+import { ShowClimax } from './climax/ShowClimax';
 
 /** How long the band winds down after the place dries out, ms, and how fast each instrument slows, speed per second. */
 const DRIED_BEAT_MS = 1800;
@@ -69,30 +71,25 @@ export interface ShowFlowDeps {
 
 export class ShowFlow {
   private _card: ShowEndCardHandle | null = null;
+  /** The padlock moments and the climax (see `climax/ShowClimax`). */
+  readonly climax: ShowClimax;
 
-  constructor(private readonly _d: ShowFlowDeps) {}
+  constructor(private readonly _d: ShowFlowDeps) {
+    this.climax = new ShowClimax({
+      scene: _d.scene,
+      kit: _d.kit,
+      world: _d.world,
+      gun: _d.gun,
+      celebration: _d.state.celebration,
+    });
+  }
 
   /**
    * The whole band is at full speed at once: a bonus, not the requirement. It adds to the act's
    * progress at a stroke, with the splash burst, at most once every few seconds; at 1 the act is won.
    */
   fullBand(time: number): void {
-    const { kit, state, gun } = this._d;
-    if (!state.started || state.phase !== 'play') return;
-    const bonus = withFullBandBonus(state.progress, time - state.lastBonusAt);
-    if (!bonus.gained) return;
-    state.lastBonusAt = time;
-    state.progress = kit.drylings.capProgress(bonus.progress, state.act);
-    kit.hud.setProgress(state.progress);
-    kit.hud.bonusPulse();
-    kit.bloom?.wave(time);
-    audioOrchestra.accent('powerup');
-    const band = kit.wall.spinners;
-    kit.pay.payBurst(
-      band,
-      Math.round(actBonus(band.length, FULL_PAY, kit.pay.groove.level, gun.coinBoost) / 2),
-    );
-    if (state.progress >= 1) this.actFull();
+    if (fullBandBonus(this._d, time)) this.actFull();
   }
 
   /** The play of the act now beginning is reported to Poki's funnel. */
@@ -116,7 +113,8 @@ export class ShowFlow {
     const outcome = completeAct(state.act);
     state.actsDone = outcome.actsCompleted;
     kit.pay.stars = starsForActs(state.actsDone);
-    kit.leader?.actWon(state.act, showLayout().pips[state.act] ?? { x: 0, y: 0 });
+    const star = showLayout().pips[state.act] ?? { x: 0, y: 0 };
+    if (!outcome.finale) this.climax.actWon(state.act, star);
     actCompleted(this._d.world.id, state.actsDone);
     const band = kit.wall.spinners;
     for (const spinner of band) {
@@ -126,13 +124,18 @@ export class ShowFlow {
     kit.bloom?.wave(scene.time.now);
     audioOrchestra.accent('powerup');
     kit.pay.payBurst(band, actBonus(band.length, FULL_PAY, kit.pay.groove.level, gun.coinBoost));
-    // The water left in the bar pours out as coins once, when the show is won; between acts it holds still.
-    if (outcome.finale) pourWater(kit, state, band, gun, FULL_PAY);
     kit.hud.setAct(outcome.nextActIndex ?? state.act, state.actsDone);
     if (outcome.finale) {
       state.phase = 'frenzy';
       kit.frenzy.start();
       kit.bloom?.reveal();
+      // The third star is the climax; the water left in the bar turns to money in it.
+      this.climax.third({
+        from: star,
+        finale: state.celebration,
+        frenzyMs: state.celebration ? CELEBRATION_FRENZY_MS : FINALE_FRENZY_MS,
+        pour: pourPlan(state, band, gun, FULL_PAY),
+      });
       return;
     }
     state.phase = 'wave';
@@ -161,6 +164,7 @@ export class ShowFlow {
   finish(): void {
     const { scene, kit, state, gun, talents } = this._d;
     state.phase = 'finish';
+    this.climax.bow();
     this._end(true);
     kit.lights.rest();
     stageFor(scene).closeForFinish();
@@ -265,9 +269,8 @@ export class ShowFlow {
         }),
       });
     };
-    // The cage bursts and the bandleader leaps to the middle of the stage, where the introduction takes over.
-    if (freedNow && kit.leader?.caged) kit.leader.breakOut(kit.fx, introLanding(), openCard);
-    else openCard();
+    this.climax.finish();
+    openCard();
   }
 
   /** The Grand Finale pays its coins and goes back to the map: no stars, no chest, no end card. */

@@ -29,8 +29,9 @@ const FLOOR_BASE_ALPHA = 0.3;
 const FLOOR_PULSE_HZ = 1;
 /** The bar's splash when it refills: how many drops fly, how high, and how long they take. */
 const SPLASH = { drops: 7, rise: 70, ms: 520, scale: 0.9 } as const;
-/** The painted watering can's height at the bar's end, px. */
+/** The painted watering can's height at the bar's end, px; the water's colour as it pours out as money. */
 const CAN_HEIGHT = 52;
+const GOLD_WATER = 0xffd23c;
 const COIN_POP_SCALE = 1.1;
 const COIN_POP_MS = 110;
 /** A new number may pop the text at most this often, ms. */
@@ -145,19 +146,24 @@ export class ShowHud {
     this._cropStars();
   }
 
-  /** Star `i` (0-based) swells and settles once (the cage's padlocks glint in the same order as the stars pulse). */
-  pulseStar(i: number): void {
+  /** Star `i` (0-based) swells (by `scale`) and settles once (the cage's padlocks glint in the same order as the stars pulse). */
+  pulseStar(i: number, scale: number = BONUS_PULSE.scale): void {
     const star = this._stars[i];
     if (!star) return;
     this._scene.tweens.killTweensOf(star);
     star.setScale(BAKED_SCALE);
     this._scene.tweens.add({
       targets: star,
-      scale: BAKED_SCALE * BONUS_PULSE.scale,
+      scale: BAKED_SCALE * scale,
       duration: BONUS_PULSE.ms,
       yoyo: true,
       ease: EASE.standardOut,
     });
+  }
+
+  /** The water turns to gold for the pour at a win (the show is over by then, so it stays gold). */
+  goldWater(): void {
+    this._fill.setTintFill(GOLD_WATER);
   }
 
   /** The filling star swells and settles: the whole band was at full speed at once. */

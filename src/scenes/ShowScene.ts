@@ -145,7 +145,6 @@ export class ShowScene extends Phaser.Scene {
       sizes,
       goTo: (key, worldId, data) => this._goTo(key, worldId, data),
     });
-
     this._flow.startClock();
     kit.leader?.opening((i) => kit.hud.pulseStar(i));
     kit.input.on('first-input', () => this._countIn.tap());
@@ -186,7 +185,7 @@ export class ShowScene extends Phaser.Scene {
   override update(time: number, delta: number): void {
     const kit = this._kit;
     const state = this._state;
-    if (state.leaving) return;
+    if (state.leaving || this._flow.climax.frozen) return;
     const band = kit.wall.spinners;
     for (const spinner of band) {
       const result = spinner.update(time, delta);
@@ -278,6 +277,7 @@ export class ShowScene extends Phaser.Scene {
     this._kit.fire.showCursor();
     this._kit.bloom?.destroy();
     this._kit.leader?.destroy();
+    this._flow.climax.destroy();
     this._kit.drylings.destroy();
     this._kit.menace.destroy();
     this._stage?.destroy();
@@ -293,7 +293,7 @@ export class ShowScene extends Phaser.Scene {
 
   /** Dev tools (src/dev/showDebug.ts): where the show is, for the console. */
   debugState(): ShowDebugState {
-    return showDebugState(this._kit, this._state);
+    return showDebugState(this._kit, this._state, this._flow.climax.beat);
   }
 
   /** Dev tools: start, blast, sweep, summon a Dry-ling, soak, fill (see show/showDebugHooks.ts). */

@@ -29,6 +29,7 @@ export function runShow(
   time: number,
   delta: number,
 ): void {
+  flow.climax.update(time, delta);
   if (state.phase === 'dried') {
     flow.windDown(delta);
     return;

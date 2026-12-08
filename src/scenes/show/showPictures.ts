@@ -13,6 +13,7 @@ import { smallDrylingFor } from '../../entities/dryling/drylingRules';
 import { queuePicture } from '../../utils/onDemandArt';
 import { queueCagePictures } from './cageArt';
 import { CHEST_PICTURES } from './ShowChest';
+import { queueRescuedPictures } from './row/buildRow';
 
 /** The Grand Finale's pictures: all twenty-five bandleaders (the hubs wear them). */
 export function queueFinalePictures(scene: Phaser.Scene): void {
@@ -26,6 +27,7 @@ export function queueShowPictures(
   restored: boolean,
   freed: boolean,
 ): void {
+  queueRescuedPictures(scene, worldId);
   const leader = bandleaderFor(worldId);
   if (leader) queuePicture(scene, leader.spriteKey, leader.path);
   // The cage the leader is locked in, until the place has been restored.
