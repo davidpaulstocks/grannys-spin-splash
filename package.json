@@ -16,6 +16,7 @@
     "instruments": "python3 tools/slice-instrument-sheet.py",
     "visitors": "python3 tools/slice-instrument-sheet.py --set visitors",
     "guns": "python3 tools/slice-instrument-sheet.py --set guns",
+    "loading": "python3 tools/make-loading.py",
     "bandleaders": "python3 tools/slice-instrument-sheet.py --set bandleaders && python3 tools/split-cage.py",
     "grannies": "python3 tools/cut-granny.py",
     "frame": "python3 tools/cut-frame.py",

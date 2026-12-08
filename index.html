@@ -46,10 +46,66 @@
       canvas {
         display: block;
       }
+
+      /*
+        The loading screen (2026-12-08): plain HTML and CSS so it shows before any script has loaded.
+        Backdrop: the wide picture, or the tall one when the window is taller than wide (only the one
+        that matches is ever fetched). Colours are CLAUDE.md section 5.1: Cloud track, Water Blue fill,
+        Ink outline. src/systems/loadingScreen.ts fills the bar and fades the screen away.
+      */
+      #loading {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        background: #1f2138 url('loading/loading_wide.webp') center / cover no-repeat;
+        transition: opacity 0.6s ease;
+      }
+      @media (max-aspect-ratio: 1/1) {
+        #loading {
+          background-image: url('loading/loading_tall.webp');
+        }
+      }
+      #loading.gone {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #loading img {
+        position: absolute;
+        top: 2.5vh;
+        left: 50%;
+        transform: translateX(-50%);
+        height: min(17vh, 30vw);
+        width: auto;
+      }
+      #loading-track {
+        position: absolute;
+        left: 50%;
+        bottom: 2.4vh;
+        transform: translateX(-50%);
+        width: min(60vw, 560px);
+        height: clamp(12px, 3vh, 26px);
+        box-sizing: border-box;
+        border: 3px solid #1f2138;
+        border-radius: 999px;
+        background: #f5f2e8;
+        overflow: hidden;
+      }
+      #loading-fill {
+        width: 0;
+        min-width: 16px;
+        height: 100%;
+        border-radius: 999px;
+        background: #4db3e5;
+        transition: width 0.25s ease-out;
+      }
     </style>
   </head>
   <body>
     <div id="game"></div>
+    <div id="loading">
+      <img src="sprites/ui/wordmark.webp" alt="" />
+      <div id="loading-track"><div id="loading-fill"></div></div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -11,7 +11,6 @@
 
 import Phaser from 'phaser';
 
-import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { SPRITE_KEYS } from '../assets/keys';
 import { audioOrchestra } from '../audio/AudioOrchestra';
 import { GRANNY_DEFS } from '../entities/granny/granny.data';
@@ -23,16 +22,13 @@ import { FINALE_BACKDROP_ID, FINALE_ID } from '../entities/world/finale.data';
 import { DEFAULT_WORLD_ID, WORLD_DEFS } from '../entities/world/world.data';
 import { preloadWorldBackground, preloadWorldThumb } from '../entities/world/worldBackgrounds';
 import * as poki from '../poki';
+import { hideLoadingScreen, setLoadingProgress } from '../systems/loadingScreen';
 import { saveManager } from '../systems/SaveManager';
 import { drySpellActive, mapLink, pageSearch } from '../systems/testSave';
 import type { GameSceneData, ShowSceneData } from '../types/sceneData';
-import { COLOUR } from '../utils/colour';
 import { view } from '../utils/view';
 
 const GRANNY_POSES: readonly GrannyPose[] = ['front', 'back', 'back_firing'];
-
-const BAR_WIDTH = 480;
-const BAR_HEIGHT = 20;
 
 /**
  * A review link: `?venue=kitchen&gig=2` opens that gig directly, whatever the
@@ -127,6 +123,7 @@ export class BootScene extends Phaser.Scene {
 
   create(): void {
     poki.gameLoadingFinished();
+    hideLoadingScreen();
     // A first-ever launch goes straight into the first gig (the owner, 2026-12-07, reversing the day
     // before: "for Poki to hook players from the beginning, maybe we need to get them blasting from
     // the beginning"; Poki scores the share of visitors who reach play). Everyone else lands on Home.
@@ -183,27 +180,8 @@ export class BootScene extends Phaser.Scene {
     this.scene.start('GameScene', firstGig);
   }
 
-  /** A minimal on-brand progress bar (CLAUDE.md §5) — the only thing visible while ~5MB of art streams in. */
+  /** Feeds the real loading progress to the bar on the page (index.html), which stands over the canvas. */
   private _buildLoadingBar(): void {
-    const x = (GAME_WIDTH - BAR_WIDTH) / 2;
-    const y = GAME_HEIGHT / 2 - BAR_HEIGHT / 2;
-
-    this.cameras.main.setBackgroundColor(COLOUR.cloud);
-    const track = this.add.graphics();
-    track.fillStyle(COLOUR.softSlate, 0.25);
-    track.fillRoundedRect(x, y, BAR_WIDTH, BAR_HEIGHT, BAR_HEIGHT / 2);
-
-    const fill = this.add.graphics();
-    this.load.on('progress', (fraction: number) => {
-      fill.clear();
-      fill.fillStyle(COLOUR.waterBlue, 1);
-      fill.fillRoundedRect(
-        x,
-        y,
-        Math.max(BAR_HEIGHT, BAR_WIDTH * fraction),
-        BAR_HEIGHT,
-        BAR_HEIGHT / 2,
-      );
-    });
+    this.load.on('progress', (fraction: number) => setLoadingProgress(fraction));
   }
 }
