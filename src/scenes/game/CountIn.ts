@@ -164,6 +164,11 @@ export class CountIn {
   private _startMusic(): void {
     if (this._musicStarted) return;
     this._musicStarted = true;
+    // A show opened its music when its scene opened (the bed and the hum): carry on, never restart.
+    if (audioOrchestra.isPlaying(this._d.worldId)) {
+      audioBus.fadeIn(0);
+      return;
+    }
     audioBus.init();
     audioBus.resume();
     audioBus.fadeIn(0);
