@@ -46,6 +46,8 @@ export interface ShowState {
   timeScale: number;
   /** The star fills this many times as fast as the plain rate: quick in the first places of the journey, slow in the last (`journeyRamp`). */
   fillScale: number;
+  /** The journey ramp's share of `fillScale`, before the blaster's (so the dev tools can try other blasters). */
+  rampFill: number;
   /** The time the clock waits at (the first show's floor), ms, or 0. */
   floorMs: number;
   /** The whole second last ticked in the act's last seconds. */
@@ -78,6 +80,7 @@ export function newShowState(): ShowState {
     timeLeftMs: Infinity,
     limitMs: Infinity,
     timeScale: 1,
+    rampFill: 1,
     fillScale: 1,
     floorMs: 0,
     lastSecond: -1,

@@ -18,6 +18,8 @@ export interface ShowDebugHooks {
   soak(): void;
   /** Every musician on stage to full speed, as a player filling the band would. */
   fill(): void;
+  /** Sets the blaster's share of the star's fill (1 is the place's expected blaster), as a weaker or stronger one would. */
+  setBlasterScale(scale: number): void;
   /** Sets the seconds left on the act clock (nothing in the Grand Finale, which has none). */
   setTime(seconds: number): void;
 }
@@ -43,6 +45,9 @@ export function makeShowDebugHooks(
     setTime: (seconds) => {
       if (!Number.isFinite(state.timeLeftMs)) return;
       state.timeLeftMs = Math.max(0, seconds) * 1000;
+    },
+    setBlasterScale: (scale) => {
+      state.fillScale = state.rampFill * scale;
     },
     fill: () => {
       for (const spinner of kit.wall.spinners) spinner.maxOut();

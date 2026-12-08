@@ -31,6 +31,8 @@ export interface ShowDebug {
   fill(): void;
   /** Sets the seconds left on the act clock. */
   setTime(seconds: number): void;
+  /** The blaster's share of the star's fill: 1 is the place's expected blaster, 0.55 the weakest. */
+  setBlasterScale(scale: number): void;
   /** A tap blast lands on the musician at this seat, as a press on it would. */
   blast(seat: number): void;
   /** The aim crosses the musician at this seat, as a sweep over it would. */
@@ -73,6 +75,7 @@ export function installShowDebug(game: Phaser.Game): ShowDebug {
     start: () => scene()?.debugHooks().start(),
     fill: () => scene()?.debugHooks().fill(),
     setTime: (seconds) => scene()?.debugHooks().setTime(seconds),
+    setBlasterScale: (scale) => scene()?.debugHooks().setBlasterScale(scale),
     blast: (seat) => scene()?.debugHooks().blast(seat),
     sweep: (seat) => scene()?.debugHooks().sweep(seat),
     dryling: (which) => scene()?.debugHooks().summon(which),

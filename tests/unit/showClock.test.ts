@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { MAP_PLACES } from '../../src/entities/world/mapPlaces.data';
-import { rampFor } from '../../src/scenes/show/journeyRamp';
 import {
   SHOW_TIME_S,
-  showSeconds,
   showLimitMs,
   URGENT_SECONDS,
   TIME_BONUS_TICKS_PER_S,
@@ -25,17 +22,9 @@ import {
 } from '../../src/scenes/show/showClock';
 
 describe('the show clock limit', () => {
-  it('is 110 s at the plain pace, shorter where the star fills fast and longer where it fills slowly', () => {
-    expect(showSeconds(1)).toBe(SHOW_TIME_S);
-    expect(showSeconds(rampFor(MAP_PLACES[0]?.id ?? '').fill)).toBe(85);
-    expect(showSeconds(rampFor(MAP_PLACES[3]?.id ?? '').fill)).toBe(105);
-    expect(showSeconds(rampFor(MAP_PLACES[MAP_PLACES.length - 1]?.id ?? '').fill)).toBe(135);
-  });
-
-  it('is rounded to the nearest 5 seconds and falls back to plain for a bad fill', () => {
-    for (const place of MAP_PLACES) expect(showSeconds(rampFor(place.id).fill) % 5).toBe(0);
-    expect(showSeconds(0)).toBe(SHOW_TIME_S);
-    expect(showSeconds(Number.NaN)).toBe(SHOW_TIME_S);
+  it('is 30 seconds for every place', () => {
+    expect(SHOW_TIME_S).toBe(30);
+    expect(showLimitMs(1)).toBe(30000);
   });
 
   it('is longer in a first show and after drying out twice, and the first show wins', () => {
@@ -43,8 +32,8 @@ describe('the show clock limit', () => {
     expect(timeScaleFor(true, false)).toBe(FIRST_SHOW_TIME_SCALE);
     expect(timeScaleFor(false, true)).toBe(EASED_TIME_SCALE);
     expect(timeScaleFor(true, true)).toBe(FIRST_SHOW_TIME_SCALE);
-    expect(showLimitMs(1.7, FIRST_SHOW_TIME_SCALE)).toBe(85 * 1.5 * 1000);
-    expect(showLimitMs(1.7, EASED_TIME_SCALE)).toBe(Math.round(85 * 1.25 * 1000));
+    expect(showLimitMs(FIRST_SHOW_TIME_SCALE)).toBe(45000);
+    expect(showLimitMs(EASED_TIME_SCALE)).toBe(37500);
   });
 
   it('gives the last ten seconds as urgent', () => {
@@ -92,7 +81,7 @@ describe('the clock running', () => {
   });
 
   it("waits at the first show's floor in acts 1 and 2 instead of running out", () => {
-    const limit = showLimitMs(1.7, FIRST_SHOW_TIME_SCALE);
+    const limit = showLimitMs(FIRST_SHOW_TIME_SCALE);
     const floor = clockFloorMs(true, 0, limit);
     expect(floor).toBe(Math.round(0.15 * limit));
     expect(clockFloorMs(true, 2, limit)).toBe(0);

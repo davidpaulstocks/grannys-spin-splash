@@ -16,7 +16,6 @@ import {
   visitorScale,
 } from '../../src/scenes/show/showRules';
 import { padlockBonus } from '../../src/scenes/show/climax/climaxRules';
-import { rampFor } from '../../src/scenes/show/journeyRamp';
 import { FIRST_SHOW_TIME_SCALE, showLimitMs, timeBonus } from '../../src/scenes/show/showClock';
 import { SpinnerState } from '../../src/entities/spinner/spinner.types';
 import { formatCount } from '../../src/utils/formatCount';
@@ -56,12 +55,12 @@ const PADLOCKS_PER_SHOW = 3;
 const MS_PER_SECOND = 1000;
 
 /** The coins one show pays at `band` musicians with the blaster's `boost`, by the assumptions above. */
-function showCoins(band: number, boost: number, fill: number, timeScale = 1): number {
+function showCoins(band: number, boost: number, timeScale = 1): number {
   const groove = MAX_GROOVE_LEVEL;
   const ticksPerAct = (ACT_SECONDS * MS_PER_SECOND) / PAY_TICK_MS;
   let coins = 0;
   const sizes = actSizes(band);
-  const left = showLimitMs(fill, timeScale) - sizes.length * ACT_SECONDS * MS_PER_SECOND;
+  const left = showLimitMs(timeScale) - sizes.length * ACT_SECONDS * MS_PER_SECOND;
   coins += timeBonus(left, sizes[sizes.length - 1] ?? band, FULL_TICK_PAY, boost);
   sizes.forEach((size) => {
     coins += ticksPerAct * size * FULL_TICK_PAY * groove * boost;
@@ -85,7 +84,7 @@ function journeyCoins(): number {
     const gun = GUN_LADDER[FREE_BLASTERS - 1 + index];
     if (!world || !gun) throw new Error(`no world or blaster for ${place.id}`);
     const scale = index === 0 ? FIRST_SHOW_TIME_SCALE : 1;
-    return sum + showCoins(fullBand(world), gun.coinBoost, rampFor(place.id).fill, scale);
+    return sum + showCoins(fullBand(world), gun.coinBoost, scale);
   }, 0);
 }
 
@@ -110,8 +109,6 @@ describe('what a first journey pays', () => {
     const held = GUN_LADDER[FREE_BLASTERS - 1 + lastIndex];
     const next = GUN_LADDER[FREE_BLASTERS + lastIndex];
     if (!world || !held || !next) throw new Error('missing');
-    expect(showCoins(fullBand(world), held.coinBoost, rampFor(world.id).fill)).toBeLessThan(
-      next.cost,
-    );
+    expect(showCoins(fullBand(world), held.coinBoost)).toBeLessThan(next.cost);
   });
 });

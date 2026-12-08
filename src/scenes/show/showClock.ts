@@ -10,15 +10,11 @@
 import { floorFor } from './showRules';
 
 /**
- * The show's time, seconds, at the plain pace of the star's fill (a place whose `fill` is 1). It is
- * divided by the square root of the place's fill (`journeyRamp`): the early places fill fast and get
- * a shorter clock, the last place fills slowly and gets a longer one. A driven player wins all
- * three acts in about 45 s; real newcomers are far slower, so this is generous, to be retuned from
- * recordings.
+ * Every show is one run of this many seconds (the owner, 2026-12-08, after playing: "30 seconds
+ * felt like a good duration to try to get three stars then either try again or proceed"). How hard
+ * a place is comes from how much must be done in it (`journeyRamp`), not from a longer clock.
  */
-export const SHOW_TIME_S = 110;
-/** A show's time is rounded to the nearest multiple of this many seconds. */
-const SHOW_TIME_ROUND_S = 5;
+export const SHOW_TIME_S = 30;
 /** In a player's first-ever show the clock is this many times as long. */
 export const FIRST_SHOW_TIME_SCALE = 1.5;
 /** After two dry-outs or time-outs running in a place (the eased drain) the clock is this many times as long. */
@@ -29,21 +25,17 @@ export const ENCORE_TIME_S = 20;
 export const TIME_BONUS_TICKS_PER_S = 0.6;
 /** The last seconds: the bar turns Heat Orange, pulses once a second and ticks. */
 export const URGENT_SECONDS = 10;
+/** The last seconds that are counted down in big numbers on the wall. */
+export const COUNTDOWN_SECONDS = 5;
 /** How much longer the clock is: the first show's, else the eased drain's, else 1. */
 export function timeScaleFor(firstShow: boolean, eased: boolean): number {
   if (firstShow) return FIRST_SHOW_TIME_SCALE;
   return eased ? EASED_TIME_SCALE : 1;
 }
 
-/** The plain time of a show in seconds for a place whose star fills `fill` times the plain rate, to the nearest 5 s. */
-export function showSeconds(fill: number): number {
-  const rate = Number.isFinite(fill) && fill > 0 ? fill : 1;
-  return Math.round(SHOW_TIME_S / Math.sqrt(rate) / SHOW_TIME_ROUND_S) * SHOW_TIME_ROUND_S;
-}
-
-/** The show's whole clock in milliseconds: its plain time at `scale` (the first-show and eased scales). */
-export function showLimitMs(fill: number, scale: number): number {
-  return Math.round(showSeconds(fill) * scale * 1000);
+/** The show's whole clock in milliseconds: SHOW_TIME_S at `scale` (the first-show and eased scales). */
+export function showLimitMs(scale: number): number {
+  return Math.round(SHOW_TIME_S * scale * 1000);
 }
 
 /** The whole seconds the dial shows for `leftMs` (rounded up, so it reads 1 until the very end, then 0). */

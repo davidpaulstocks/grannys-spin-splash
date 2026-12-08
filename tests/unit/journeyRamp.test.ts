@@ -13,7 +13,7 @@ import {
 describe('the journey ramp', () => {
   it('starts quick and forgiving, with a smaller band', () => {
     const garden = rampFor(MAP_PLACES[0]?.id ?? '');
-    expect(garden.fill).toBeGreaterThan(1.5);
+    expect(garden.fill).toBeGreaterThan(2);
     expect(garden.decay).toBeLessThan(1);
     expect(garden.bandCap).toBeLessThan(12);
   });
@@ -28,7 +28,7 @@ describe('the journey ramp', () => {
     }
   });
 
-  it('ends long and a scramble, with the whole band from the fourth place on', () => {
+  it('ends slow to fill and a scramble, with the whole band from the fourth place on', () => {
     const last = rampFor(MAP_PLACES[MAP_PLACES.length - 1]?.id ?? '');
     expect(last.fill).toBeCloseTo(LAST_PLACE_FILL);
     expect(last.decay).toBeCloseTo(LAST_PLACE_DECAY);

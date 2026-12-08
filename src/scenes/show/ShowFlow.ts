@@ -99,7 +99,7 @@ export class ShowFlow {
 
   /** The show clock (the water bar) is set for the whole show (see `startShowClock`). */
   startClock(): void {
-    startShowClock(this._d.state, this._d.world.id);
+    startShowClock(this._d.state);
   }
 
   /** The act's progress has reached 1: the act is done. */

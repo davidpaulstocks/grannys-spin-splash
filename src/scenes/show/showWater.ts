@@ -10,7 +10,6 @@ import { waterSound } from '../../audio/WaterSound';
 import type { GunDef } from '../../entities/gun/gun.types';
 import type { Spinner } from '../../entities/spinner/Spinner';
 import type { PourPlan } from './climax/ClimaxMoney';
-import { rampFor } from './journeyRamp';
 import { clockFloorMs, showLimitMs, timeBonus, waterShare } from './showClock';
 import type { ShowKit } from './showKit';
 import type { ShowState } from './showState';
@@ -40,9 +39,9 @@ export function quietShowWater(scene: Phaser.Scene, kit: ShowKit, gun: GunDef): 
 }
 
 /** The show clock is set for the whole show: the bar full, the place's time on it, running only while an act is played (none in the Grand Finale). */
-export function startShowClock(state: ShowState, worldId: string): void {
+export function startShowClock(state: ShowState): void {
   if (state.celebration) return;
-  state.limitMs = showLimitMs(rampFor(worldId).fill, state.timeScale);
+  state.limitMs = showLimitMs(state.timeScale);
   state.timeLeftMs = state.limitMs;
   state.lastSecond = -1;
   setActFloor(state);

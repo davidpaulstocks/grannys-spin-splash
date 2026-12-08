@@ -25,7 +25,6 @@ import { DEFAULT_GUN_ID, GUN_DEFS } from '../entities/gun/gun.data';
 import type { GunDef } from '../entities/gun/gun.types';
 import { gunAtLevel, gunLevelIn } from '../entities/gun/gunLevels';
 import { MAX_SPINNER_SPEED } from '../entities/spinner/spinner.data';
-import { SpinnerState } from '../entities/spinner/spinner.types';
 import type { WorldDef } from '../entities/world/world.types';
 import { drawWorldBackground, preloadWorldBackground } from '../entities/world/worldBackgrounds';
 import { showStarted } from '../systems/funnel';
@@ -33,7 +32,6 @@ import { saveManager } from '../systems/SaveManager';
 import { isFirstShowEver, isFreed, isRestored } from '../systems/Journey';
 import type { MapSceneData, ShowSceneData } from '../types/sceneData';
 import { CountIn } from './game/CountIn';
-import { LEVEL_UP_ACCENT } from './game/levelUpAccent';
 import { bindPauseHandlers } from './game/pauseHandlers';
 import { FinaleStage } from './show/FinaleStage';
 import { queueFinalePictures, queueShowPictures } from './show/showPictures';
@@ -45,7 +43,8 @@ import { timeScaleFor } from './show/showClock';
 import { feedOrchestra } from './show/showAudio';
 import { closeShowMusic, openShowMusic } from './show/showMusic';
 import { rampFor } from './show/journeyRamp';
-import { feedHud, runExtras, runShow } from './show/showFrame';
+import { blasterFillFor } from '../systems/blasterNeed';
+import { feedHud, runExtras, runShow, updateBand } from './show/showFrame';
 import { showDebugState } from './show/showDebugState';
 import { makeShowDebugHooks, type ShowDebugHooks } from './show/showDebugHooks';
 import { ShowFlow } from './show/ShowFlow';
@@ -117,7 +116,8 @@ export class ShowScene extends Phaser.Scene {
     this._state = state;
     state.timeScale = timeScaleFor(state.firstShow, isEased(showMemory.dryStreak(this._world.id)));
     const ramp = rampFor(this._world.id);
-    state.fillScale = ramp.fill;
+    state.rampFill = ramp.fill;
+    state.fillScale = ramp.fill * blasterFillFor(saveManager.load(), this._world.id);
     const sizes = actSizes(Math.min(fullBand(this._world), ramp.bandCap));
     drawWorldBackground(this, this._finale ? FINALE_BACKDROP_ID : this._world.id);
     this._stage = this._finale ? new FinaleStage(this) : null;
@@ -187,23 +187,7 @@ export class ShowScene extends Phaser.Scene {
     const state = this._state;
     if (state.leaving || this._flow.climax.frozen) return;
     const band = kit.wall.spinners;
-    for (const spinner of band) {
-      const result = spinner.update(time, delta);
-      if (!result) continue;
-      kit.pay.onSpinnerStateChange(result.previous, result.state, time);
-      if (result.leveledUp) {
-        audioOrchestra.accent(LEVEL_UP_ACCENT[result.state]);
-        kit.flair.sparkBurst(spinner, result.state);
-      }
-      if (
-        result.previous === SpinnerState.FULL &&
-        result.state !== SpinnerState.FULL &&
-        !spinner.locked &&
-        state.phase === 'play'
-      ) {
-        kit.fx.steam(spinner);
-      }
-    }
+    updateBand(kit, state, time, delta);
     kit.meter.update(band.map((s) => ({ state: s.playingState })));
     feedOrchestra(this._world, kit.wall, state.act);
     if (kit.cannon.tank < this._gun.tank * TANK_REFILL_BELOW) kit.cannon.refillInstantly();

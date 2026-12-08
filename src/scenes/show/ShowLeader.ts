@@ -203,6 +203,11 @@ export class ShowLeader {
     });
   }
 
+  /** The last seconds: a caged leader shakes its cage in panic (a free one does nothing). */
+  panic(times: number, degrees: number): void {
+    if (this.caged) this._cage?.rattle(times, degrees);
+  }
+
   /** The final bow: dips forward and back up. */
   bow(): void {
     if (!this._staged) return;

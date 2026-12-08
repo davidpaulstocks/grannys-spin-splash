@@ -6,7 +6,10 @@
 
 import { audioOrchestra } from '../../audio/AudioOrchestra';
 import { MAX_SPINNER_SPEED } from '../../entities/spinner/spinner.data';
+import { SpinnerState } from '../../entities/spinner/spinner.types';
+import { LEVEL_UP_ACCENT } from '../game/levelUpAccent';
 import { TAP_HINT_MARGIN } from './gestures';
+import { countdownBeat } from './ShowCountdown';
 import type { ShowFlow } from './ShowFlow';
 import type { ShowKit } from './showKit';
 import {
@@ -20,6 +23,27 @@ import {
 } from './showClock';
 import { meanCharge, stepProgress } from './showRules';
 import { isPlaying, type ShowState } from './showState';
+
+/** Each musician's frame: its speed, what a change of state pays and sounds like, and the steam when one drops out of full. */
+export function updateBand(kit: ShowKit, state: ShowState, time: number, delta: number): void {
+  for (const spinner of kit.wall.spinners) {
+    const result = spinner.update(time, delta);
+    if (!result) continue;
+    kit.pay.onSpinnerStateChange(result.previous, result.state, time);
+    if (result.leveledUp) {
+      audioOrchestra.accent(LEVEL_UP_ACCENT[result.state]);
+      kit.flair.sparkBurst(spinner, result.state);
+    }
+    if (
+      result.previous === SpinnerState.FULL &&
+      result.state !== SpinnerState.FULL &&
+      !spinner.locked &&
+      state.phase === 'play'
+    ) {
+      kit.fx.steam(spinner);
+    }
+  }
+}
 
 /** The phase's work: pays the band, lets the act's progress rise or fall and runs the show clock. */
 export function runShow(
@@ -51,7 +75,10 @@ export function runShow(
   if (state.phase !== 'play' || !Number.isFinite(state.timeLeftMs)) return;
   state.timeLeftMs = stepClock(state.timeLeftMs, delta, state.floorMs);
   const second = secondsShown(state.timeLeftMs);
-  if (isUrgent(state.timeLeftMs) && second !== state.lastSecond) audioOrchestra.tick(true);
+  if (isUrgent(state.timeLeftMs) && second !== state.lastSecond) {
+    audioOrchestra.tick(true);
+    countdownBeat(kit.granny.scene, kit.leader, second);
+  }
   state.lastSecond = second;
   if (timedOut(state.timeLeftMs)) flow.dryOut();
 }
