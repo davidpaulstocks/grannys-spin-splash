@@ -218,7 +218,7 @@ export class ShowScene extends Phaser.Scene {
     kit.bloom?.update(time, delta, mean, state.actsDone);
     // A thief's take comes off the number the bank shows; otherwise it never falls.
     state.shownCoins = Math.max(0, state.shownCoins - kit.pay.consumeStolen());
-    state.shownCoins = Math.max(state.shownCoins, state.bank + kit.pay.displayedCoins(time));
+    state.shownCoins = Math.max(state.shownCoins, kit.pay.displayedCoins(time));
     feedHud(kit, state, time);
   }
 
@@ -233,7 +233,8 @@ export class ShowScene extends Phaser.Scene {
     showMemory.markStarted();
     const save = saveManager.load();
     state.bank = save.vault;
-    state.shownCoins = state.bank;
+    // The counter is this show's haul: it starts at 0, the bank is shown on the end card.
+    state.shownCoins = 0;
     if (!save.hasPlayed) saveManager.save({ ...save, hasPlayed: true });
     this._kit.pay.graceFrom(this.time.now);
     this._flow.startClock();

@@ -28,7 +28,7 @@ export interface ShowState {
   firstShow: boolean;
   /** The Grand Finale: a celebration that cannot dry out, with no visitors and no Dry-lings. */
   celebration: boolean;
-  /** The saved coins when the show began, and the number the bank shows (it never drops). */
+  /** The saved coins when the show began (the end card counts the haul into them), and the HUD counter's number: this show's haul only, from 0. */
   bank: number;
   shownCoins: number;
   /** Milliseconds since the place dried out. */

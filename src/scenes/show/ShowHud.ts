@@ -15,6 +15,7 @@ import { EASE } from '../../utils/tween';
 import { textStyle } from '../../utils/typography';
 import type { ShowLayout } from './showLayout';
 import { ACT_COUNT } from './showRules';
+import { starShare } from './showHudRules';
 import { BAR_INSET, COIN_RADIUS, HUD_KEY, bakeHudArt } from './showHudArt';
 
 const DEPTH = 200;
@@ -133,6 +134,8 @@ export class ShowHud {
 
   /** The act now being played (0-based) and how many have been completed: finished acts are solid gold. */
   setAct(act: number, completed: number): void {
+    // The next act's star starts empty: the progress of the act just won must not carry over.
+    if (completed !== this._done) this._progress = 0;
     this._act = act;
     this._done = completed;
     this._cropStars();
@@ -184,7 +187,7 @@ export class ShowHud {
 
   private _cropStars(): void {
     this._golds.forEach((gold, i) => {
-      const share = i < this._done ? 1 : i === this._act ? this._progress : 0;
+      const share = starShare(i, this._done, this._progress);
       const height = this._goldH * share;
       gold.setVisible(share > 0);
       gold.setCrop(0, this._goldH - height, this._goldW, height);
@@ -247,8 +250,8 @@ export class ShowHud {
   }
 
   /**
-   * One frame: the water bar at `share` (the clock's) and the coin bank's number (`coins` is the
-   * bank plus this show's coins; it never drops). `pulse` is where the last-seconds pulse is in its
+   * One frame: the water bar at `share` (the clock's) and the coin counter's number (`coins` is this
+   * show's haul, from 0; it falls only when a thief takes some). `pulse` is where the last-seconds pulse is in its
    * second (0 to 1), or -1 for none; a bar waiting at the floor passes `waiting` to pulse on its own.
    */
   update(time: number, share: number, coins: number, pulse: number, waiting = false): void {
