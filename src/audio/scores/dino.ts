@@ -50,7 +50,7 @@ export const DINO_SCORE: Score = {
   chords: ['Em', 'Em', 'F', 'Em', 'Em', 'F', 'Dm', 'F Em'],
   swing: 0,
   // Levelled against the Garden's band by offline render.
-  trim: 1.4,
+  trim: 1.25,
   fx: { delay: CLIFF_ECHO, fullness: VALLEY_AIR },
 
   bed: [
