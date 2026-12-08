@@ -331,3 +331,26 @@ At a place with stride 1 one rung behind is already the weakest scale; the inter
 **A winning run never waits.** The BUY offer on a passed place's end card, the chest and the bank's count-up play beside the countdown; only an Almost! card holds its replay (6 s for a BUY). Third star to the next show's first playable frame, first Garden show from a fresh save: 18.9 s before, 15.8 to 15.9 s after.
 
 Not measured: a human player, a touch device, the balance bot after these changes.
+
+### Retuned later the same day: a bank cannot buy the ladder (owner, on his phone in the Bowling Alley: "I can afford nearly the best gun")
+
+The prices above assumed the ladder is climbed one rung at a time, and a simulated journey (`tests/unit/journeySim.test.ts`) showed they were far too cheap besides: a middling player who wins a place when the blaster's fill scale reaches 1, buys the next rung whenever it can be afforded and walks over map coins worth 30% of the next rung after each show was **always ahead of the expected blaster** (best rung 23 at the ninth place, which expects 15; 72 at the last; 1.05 attempts a place from the fourth; 4.5 million earned over the journey; the bank at most 1.0 times the next rung because everything was spent at once). Three changes:
+
+1. **Buying is strictly the next rung** (`UnlockManager.nextGunId`, enforced in `unlockGun`, so `buy`, the reveal's BUY and the Blasters screen are all refused out of order, and in `grantGun`, so a rewarded "get it now" can only give the next rung). Unit-tested.
+2. **An economy version on the save** (`economyVersion`, `src/systems/economyMigration.ts`): a save with none (written before today's economy, when the game paid about five times as much and gave blasters away) has its bank cut once, on its first read, to at most `MIGRATED_BANK_RUNGS` (1.5) times the price of the next rung it does not own, never raised; the blasters owned are kept; the cut save is written back stamped. Test and fresh saves are not migrated.
+3. **Prices retuned** (`LATER_PRICE_SHARE` 2 from rung 5 in `ladderPricing.ts`): the first purchase (rung 3, 4,200) and rung 4 (6,700) are unchanged and within reach after the Garden alone (a win pays 4,100, its chest 1,400 and the map coins 1,300); from rung 5 a rung costs twice the pay of an attempt at its place with the rung before, smoothed at 1.6 times the rung before. Rungs 0 to 15: 0, 0, 0, 4,200, 6,700, 11,000, 18,000, 20,000, 32,000, 32,000, 42,000, 42,000, 55,000, 55,000, 65,000, 84,000; rung 39 is 170,000, 43 is 180,000 and 71 is 280,000; the prizes 72 to 79 are 400,000 and up to 5,000,000. The earlier first-twelve and later prices above are out of date.
+
+**Simulated trajectories** (place: attempts, bank after, best rung, rung the place expects):
+
+| | before: middling | after: middling | after: strong (wins at 0.85) |
+| --- | --- | --- | --- |
+| Place 3 | 1, 13,605, 9, exp 4 | 1, 11,763, 7, exp 4 | 1, 11,763, 7 |
+| Place 8 | 1, 25,915, 23, exp 15 | 3, 22,594, 17, exp 15 | 1, 54,727, 15 |
+| Place 12 | 1, 54,277, 35, exp 27 | 3, 99,064, 28, exp 27 | 3, 15,297, 28 |
+| Place 16 | 1, 82,843, 47, exp 39 | 3, 162,761, 40, exp 39 | 3, 18,368, 40 |
+| Place 20 | 1, 41,885, 60, exp 55 | 4, 34,672, 57, exp 55 | 4, 161,650, 55 |
+| Place 24 | 1, 269,916, 72, exp 71 | 5, 273,002, 72, exp 71 | 4, 245,243, 71 |
+| Attempts a place from the 4th | 1.05 | 3.00 | 3.06 (strong before: 1.00) |
+| Earned over the journey | 4.5M | 8.0M | 7.6M |
+
+The bank never passes 1.0 times the next rung (limit 3), a player short of a rung they need is never more than three attempts from it, and a first journey stays under 9,999,999. The model is still a model: a human is not these two players, and real newcomers earned a fifth to a half of what the model says for the Garden.
