@@ -62,3 +62,25 @@ export const SYNTH_INSTRUMENT_IDS = Object.keys(SYNTH_VOICES) as SynthInstrument
 export function isSynthInstrument(id: InstrumentId): id is SynthInstrumentId {
   return id.startsWith(SYNTH_PREFIX);
 }
+
+/** Synthesised voices played at midi 0: drums, noise, shouts and effects have no pitch of their own (the tom is struck at a fallback pitch). */
+const UNPITCHED_SYNTHS: ReadonlySet<SynthInstrumentId> = new Set<SynthInstrumentId>([
+  'syn_shout_hey',
+  'syn_shout_ho',
+  'syn_chip_noise',
+  'syn_kick_808',
+  'syn_kick_909',
+  'syn_snare',
+  'syn_clap',
+  'syn_hat',
+  'syn_hat_open',
+  'syn_tom',
+  'syn_cowbell',
+  'syn_zap',
+  'syn_riser',
+]);
+
+/** True for a synthesised instrument that takes midi 0 because it has no pitch. */
+export function isUnpitchedSynth(id: InstrumentId): boolean {
+  return isSynthInstrument(id) && UNPITCHED_SYNTHS.has(id);
+}

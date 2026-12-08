@@ -17,9 +17,15 @@ import {
 } from '../../src/audio/orchestra/palette';
 import { STEPS_PER_BAR } from '../../src/audio/orchestra/pattern';
 import type { SampleBank } from '../../src/audio/orchestra/SampleBank';
-import { BARS_PER_FORM, type PaletteRole } from '../../src/audio/orchestra/score.types';
+import {
+  BARS_PER_FORM,
+  type InstrumentId,
+  type PaletteRole,
+} from '../../src/audio/orchestra/score.types';
 import { isInScale, pitchClass } from '../../src/audio/orchestra/theory';
+import { isSynthInstrument, isUnpitchedSynth } from '../../src/audio/orchestra/synth/registry';
 import { resolveScore, SCORES } from '../../src/audio/scores';
+import { GRANNY_THEME_COMPOUND } from '../../src/audio/scores/theme';
 
 interface Played {
   readonly instrument: string;
@@ -27,11 +33,28 @@ interface Played {
   readonly gain: number;
 }
 
+/** A stand-in for the graph with all of `OrchestraGraph`'s public surface the Conductor may call; `duck` records its times. */
+function fakeGraph(duckTimes: number[]): OrchestraGraph {
+  const graph = {
+    channel: () => ({}),
+    duck: (time: number) => void duckTimes.push(time),
+    setFx: () => undefined,
+    setFullness: () => undefined,
+    setLevel: () => undefined,
+    setRoom: () => undefined,
+    setArc: () => undefined,
+    silence: () => undefined,
+    resetChannels: () => undefined,
+  };
+  return graph as unknown as OrchestraGraph;
+}
+
 /** Runs a score through its whole form with every musician at the given charge and records each note. */
 function perform(
   scoreId: string,
   charge: number,
   flags = { frenzy: false, finale: false },
+  duckTimes: number[] = [],
 ): Played[] {
   const played: Played[] = [];
   const bank = {
@@ -44,7 +67,7 @@ function perform(
       o: { gain: number },
     ) => played.push({ instrument, midi, gain: o.gain }),
   } as unknown as SampleBank;
-  const graph = { channel: () => ({}) } as unknown as OrchestraGraph;
+  const graph = fakeGraph(duckTimes);
   const score = resolveScore(scoreId);
   const conductor = new Conductor(score, bank);
   const charges = new Array<number>(conductor.seatCount).fill(charge);
@@ -57,6 +80,13 @@ function perform(
 describe.each(SCORES.map((score) => [score.id, score] as const))('score: %s', (id, score) => {
   it('compiles', () => {
     expect(() => perform(id, 1)).not.toThrow();
+  });
+
+  it('ducks the band when a ducking seat plays, if the score has fx.duck', () => {
+    if (!score.fx?.duck) return;
+    const duckTimes: number[] = [];
+    perform(id, 1, { frenzy: false, finale: false }, duckTimes);
+    expect(duckTimes.length).toBeGreaterThan(0);
   });
 
   it('stays in its key in every tier, the finale and the frenzy', () => {
@@ -123,7 +153,11 @@ const ALL_BANKS = [ORCHESTRA, KITCHEN, KIT];
 /** How far beyond its recorded notes an instrument may be retuned before it stops sounding like itself. */
 const MAX_RETUNE_SEMITONES = 12;
 
-function recorded(_venue: string, instrument: string): RecordedInstrument | undefined {
+function recorded(_venue: string, instrument: InstrumentId): RecordedInstrument | undefined {
+  // A synthesised instrument is always loadable and has no recorded range to retune from.
+  if (isSynthInstrument(instrument)) {
+    return { pitched: !isUnpitchedSynth(instrument), low: -Infinity, high: Infinity };
+  }
   for (const bank of ALL_BANKS) {
     const found = bank.get(instrument);
     if (found) return found;
@@ -222,9 +256,16 @@ describe('rooms and palettes', () => {
     const ship = resolveScore('ship');
     expect(ship.lineup.slice(0, 3)).toEqual(['bass', 'squeezebox', 'fiddle']);
     expect(ship.seats).toHaveLength(18);
+    const seat = (id: string) => ship.seats.find((s) => s.id === id);
+    expect(seat('bass')?.instrument).toBe('bass_pizz');
+    expect(seat('squeezebox')?.instrument).toBe('syn_accordion');
+    expect(seat('fiddle')?.instrument).toBe('violin_sus');
+    expect(seat('fiddle')?.bars).toEqual(GRANNY_THEME_COMPOUND);
     expect(ship.bpm).toBeGreaterThanOrEqual(100);
     expect(ship.bpm).toBeLessThanOrEqual(108);
-    expect(ship.swing).toBeGreaterThan(0);
+    // The lilt is written into the twelve-step grid, which never swings.
+    expect(ship.stepsPerBar).toBe(12);
+    expect(ship.swing ?? 0).toBe(0);
   });
 
   it('seats the Jungle as a percussion ensemble: bass, harmony and tune first, eighteen in all', () => {

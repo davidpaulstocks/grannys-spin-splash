@@ -1,208 +1,220 @@
 /**
- * Space Station: electronic pop in A lydian at 124 BPM. No synthesiser is
- * recorded, so this is built the way early synth records were: a bass that
- * pulses on every eighth note like a sequencer, an electric piano playing a
- * broken chord over and over in sixteenths, a soft four-on-the-floor kick,
- * and over it all a vibraphone tune of long notes and wide leaps that leans
- * on lydian's raised fourth (D sharp), the note that makes a major key feel
- * like it has left the ground. Glockenspiel blips tap out a signal.
+ * Space Station: French house in A minor at 124 BPM, all of it synthesised.
  *
- * Written for instruments already recorded, so the band costs no download.
- * Line-up: bass, electric piano and vibraphone first (a root, a harmony and a tune).
+ * The recipe is the one the genre is built on. A kick drum on every beat, and
+ * everything else in the band dips each time it lands, so the whole track
+ * pumps. An open hi-hat on every off-beat and a clap on two and four. A bass
+ * that bounces between a note and its octave. A filter over the whole band that
+ * is nearly shut when a couple of musicians are playing and opens as the band
+ * fills, so the music surfaces from underwater (`fx.fullness`). And a robot
+ * voice singing Granny's theme, which in A minor over F major seventh turns
+ * wistful: its first long note is the major seventh of the chord.
+ *
+ * The harmony goes F major seventh, G, A minor seventh, D minor seventh, and
+ * the second time round ends on G to E minor so it falls back to F. Until the
+ * whole band is playing every chord is suspended (`suspendUntilFull`), so the
+ * last musician to join is the one who lets it resolve.
+ *
+ * Line-up: bass, kick and the robot first (a root, a pulse and the tune), then
+ * the hats, so the first act already sounds like a record starting.
  */
 
-import type { Bars, Score } from '../orchestra/score.types';
+import type { Score } from '../orchestra/score.types';
 import { STATION_ROOM } from './rooms';
 import { held, line, struck } from './shared';
+import { GRANNY_THEME, GRANNY_THEME_LIGHT, GRANNY_THEME_THIRD_ABOVE } from './theme';
 
-/** The vibraphone's tune, in scale degrees of A lydian (A B C# D# E F# G#). */
-const ORBIT: Bars = [
-  "5 - - - 7 - 3' -",
-  "2' - - - 4 - - -",
-  "3' - 2' - 7 - 5 -",
-  '6 - - - 4 - 2 -',
-  "1' - - - 3' - 5' -",
-  "6' - - - 5' - 3' -",
-  "4' - 2' - 7 - 6 -",
-  '5 - - - - - . .',
-];
+/** The second voice waits out the first half, then sings a third above the robot. */
+const LEAD_HARMONY = ['.', '.', '.', '.', ...GRANNY_THEME_THIRD_ABOVE.slice(4)];
+
+/** How far the band dips under each kick, and how fast it comes back: the pump. */
+const PUMP = { seats: ['kick', 'floor'], depth: 0.45, attackMs: 4, releaseMs: 170 } as const;
+/** A dotted-eighth echo on the voice and the sparkle. */
+const ECHO = { steps: 3, feedback: 0.35, mix: 0.22, seats: ['robot', 'bells', 'zaps'] } as const;
+const SHIMMER = { depthMs: 3, rateHz: 0.6, mix: 0.25 } as const;
+/** Nearly shut with two musicians playing, wide open with the whole band. */
+const SURFACING = { closedHz: 420, openHz: 18000 } as const;
 
 export const SPACE_SCORE: Score = {
   id: 'space',
   bpm: 124,
   tonic: 'A',
-  mode: 'lydian',
-  chords: ['Amaj7', 'B', 'C#m7', 'B', 'Amaj7', 'F#m7', 'B', 'Amaj7'],
+  mode: 'minor',
+  chords: ['Fmaj7', 'G', 'Am7', 'Dm7', 'Fmaj7', 'Am7', 'Dm7', 'G Em7'],
   swing: 0,
+  suspendUntilFull: true,
+  fx: { duck: PUMP, delay: ECHO, chorus: SHIMMER, fullness: SURFACING },
 
   bed: [
-    line('epiano', 57, 0.12, ['a . c .']),
-    line('ebass', 33, 0.28, ['r . r .']),
-    line('hat_closed', 0, 0.1, ['. x? . x?']),
+    line('syn_pad', 57, 0.14, ['a+c - - - - - - -'], true),
+    { ...line('syn_kick_909', 0, 0.3, ['x . . . x . . .']), id: 'floor' },
+    line('shaker', 0, 0.12, ['. x? . x?']),
   ],
 
   seats: [
-    struck('bass', 'Pulse Bass', 'ebass', 33, 0.9, ['r r r o r r o r'], {
-      light: ['r . r .'],
+    struck('bass', 'Synth Bass', 'syn_bass_saw', 33, 0.9, ["z . z' . z . z' z"], {
+      icon: 'keytar',
+      light: ['z . . .'],
+      ornament: line('syn_bass_sub', 33, 0.4, ['z - - - - - - -'], true),
       sprayFloor: 45,
     }),
-    struck('arp', 'Electric Piano', 'epiano', 57, 0.7, ['a c b d a c b d a c b d c b a .'], {
-      light: ['a c b d'],
+    struck('kick', 'Drum Machine', 'syn_kick_909', 0, 1.0, ['x x x x'], {
+      icon: 'drum_machine',
+      light: ['x x x x'],
+      spray: 'syn_tom',
     }),
-    struck('vibes', 'Vibraphone', 'vibes', 69, 0.8, ORBIT, {
-      light: [
-        '5 - 7 -',
-        "2' - 4 -",
-        "3' - 7 -",
-        '6 - 4 -',
-        "1' - 3' -",
-        "6' - 5' -",
-        "4' - 7 -",
-        '5 - - -',
-      ],
-      ornament: line('glock', 81, 0.25, ['. . . . . . c .']),
+    held('robot', 'Robot Singer', 'syn_robot', 57, 0.85, GRANNY_THEME, {
+      icon: 'robot_singer',
+      light: GRANNY_THEME_LIGHT,
     }),
-    struck('kick', 'Kick Drum', 'kick', 0, 1, ['x . x . x . x .'], {
-      icon: 'bass_drum',
-      light: ['x . x .'],
+    struck('hats', 'Hi-hats', 'syn_hat', 0, 0.55, ['x? x? x x? x? x? x x? x? x? x x? x? x? x x?'], {
+      icon: 'cymbal',
+      light: ['. x . x . x . x'],
+      with: [line('syn_hat_open', 0, 0.5, ['. . x . . . x . . . x . . . x .'])],
+    }),
+    held('pad', 'Synthesiser', 'syn_pad', 57, 0.55, ['a+b+c - - - - - - -'], {
+      icon: 'synthesiser',
+      light: ['a+c - - -'],
+    }),
+    struck('clap', 'Handclaps', 'syn_clap', 0, 0.8, ['. x . x'], {
+      icon: 'clappers',
+      light: ['. x . x'],
+      with: [line('syn_snare', 0, 0.35, ['. x . x'])],
+    }),
+    struck('arp', 'Sequencer', 'syn_pluck', 69, 0.55, ['a c b d c b a c b d c b a c b d'], {
+      icon: 'synthesiser',
+      light: ['a . c . b . d .'],
     }),
     struck(
-      'hats',
-      'Hi-Hats',
-      'hat_closed',
-      0,
-      0.45,
-      ['x? x? x x? x? x? x x? x? x? x x? x? x? x x?'],
+      'stabs',
+      'Electric Piano',
+      'syn_keys_fm',
+      57,
+      0.6,
+      ['. . a+b+c . . a+b+c . . . . a+b+c . . a+b+c . .'],
+      { icon: 'electric_piano', light: ['. a+b+c . a+b+c'] },
+    ),
+    held(
+      'strings',
+      'Disco Strings',
+      'violin_sus',
+      69,
+      0.5,
+      ['c - - - d - c -', 'c - - - - - b -'],
       {
-        light: ['. x . x'],
+        light: ['c -'],
       },
     ),
-    struck('clap', 'Claps', 'clap', 0, 0.7, ['. . x . . . x x?'], {
+    struck('cowbell', 'Cowbell', 'syn_cowbell', 0, 0.45, ['. x . . . x . x'], {
       light: ['. x . x'],
     }),
+    held('lead', 'Keytar', 'syn_lead_saw', 69, 0.6, LEAD_HARMONY, {
+      icon: 'keytar',
+      light: ['.', '.', '.', '.', '7 -', "5' -", "1' -", "4' -"],
+    }),
+    struck('bells', 'Star Bells', 'syn_bell_fm', 81, 0.45, ['c . . . . . a .', '. . d . . . . .'], {
+      icon: 'glockenspiel',
+      light: ['c . . .', '.'],
+    }),
+    struck('clav', 'Clavinet', 'clav', 57, 0.5, ['r . r? . . r . r? r . . r? . r . .'], {
+      light: ['r . . .'],
+    }),
+    held('choir', 'Space Choir', 'syn_vox_aah', 60, 0.45, ['c - - - - - - -', 'b - - - - - - -'], {
+      icon: 'robot_singer',
+      light: ['c -'],
+    }),
     struck(
-      'blips',
-      'Signal Blips',
-      'glock',
-      81,
-      0.45,
-      ['c . . c . . . . . . c . . . . .', '. . . . . . c . c . . . . . . .'],
-      {
-        icon: 'glockenspiel',
-        light: ['c . . .', '. . c .'],
-      },
+      'toms',
+      'Electric Toms',
+      'syn_tom',
+      45,
+      0.6,
+      ['.', '.', '.', ". . . . . . . . . . r' r' f f r r"],
+      { icon: 'tom_toms', light: ['.', '.', '.', '. . . r'] },
     ),
-    struck('clav', 'Clavinet', 'clav', 57, 0.5, ['. . a+c . . a+c . . . . a+c . . a+c a+c .'], {
-      light: ['. a+c . a+c'],
+    struck('zaps', 'Lasers', 'syn_zap', 0, 0.4, ['.', 'x . . . . . . .', '.', '. . . . x . . .'], {
+      icon: 'turntable',
+      light: ['.', 'x . . .', '.', '.'],
     }),
-    held('strings', 'Star Strings', 'violin_sus', 69, 0.45, ['a+c - - - - - - -'], {
-      light: ['a -'],
-    }),
-    struck('marimba', 'Moon Marimba', 'marimba', 57, 0.5, ['a . . b . . c .', 'd . . c . . b .'], {
-      light: ['a . . b', 'd . . c'],
-    }),
-    struck('robot', 'Robot Bassoon', 'bassoon_stac', 45, 0.55, ['r . r r . r . .'], {
-      icon: 'bassoon',
-      light: ['r . r .'],
-    }),
-    struck('satellite', 'Satellite Ping', 'flute_stac', 81, 0.45, ['. . . . c . c? .', '.'], {
-      icon: 'flute',
-      light: ['. . c .', '.'],
+    struck('shaker', 'Shaker', 'shaker', 0, 0.45, ['x? x x? x x? x x? x'], {
+      light: ['. x . x'],
     }),
     held(
       'theremin',
       'Theremin',
-      'oboe_sus',
+      'syn_theremin',
       69,
-      0.45,
-      ['.', '.', '.', '4 - - - 6 - - -', '.', '.', '.', "3' - - - 1' - - -"],
-      {
-        icon: 'clarinet',
-        light: ['.', '.', '.', '4 - 6 -', '.', '.', '.', "3' - 1' -"],
-      },
+      0.5,
+      [
+        "5 - - - - - 1' -",
+        '7 - - - - - - -',
+        "3' - - - - - 2' -",
+        "1' - - - - - - -",
+        "3' - - - - - 5' -",
+        "3' - - - - - - -",
+        "4' - - - 3' - - -",
+        "2' - - - - - - -",
+      ],
+      { icon: 'theremin', light: ['5 -', '7 -', "3' -", "1' -", "3' -", "3' -", "4' -", "2' -"] },
     ),
-    struck('shaker', 'Stardust Shaker', 'shaker', 0, 0.4, ['x x? x x? x x? x! x?'], {
-      light: ['x . x .'],
-    }),
-    struck(
-      'toms',
-      'Asteroid Toms',
-      'tom_hi',
-      0,
-      0.55,
-      ['.', '.', '.', '.', '.', '.', '.', '. . . . x x . .'],
-      {
-        icon: 'tom_toms',
-        light: ['.', '.', '.', '.', '.', '.', '.', '. . x .'],
-        with: [line('tom_lo', 0, 0.5, ['.', '.', '.', '.', '.', '.', '.', '. . . . . . x x'])],
-      },
-    ),
-    held('horn', 'Comet Horn', 'horn_sus', 57, 0.45, ['. . . . . . b -', 'c - - - . . . .'], {
-      light: ['. . . b', 'c - . .'],
-    }),
-    struck('boom', 'Rocket Boom', 'timpani', 33, 0.8, ['r . . . . . . .', '.', '.', '.'], {
-      icon: 'bass_drum',
-      light: ['r . . .', '.', '.', '.'],
-    }),
-    struck('crash', 'Crash Cymbal', 'crash', 0, 0.45, ['x . . . . . . .', '.', '.', '.'], {
-      light: ['x . . .', '.', '.', '.'],
-    }),
   ],
 
   lineup: [
     'bass',
-    'arp',
-    'vibes',
     'kick',
-    'hats',
-    'clap',
-    'blips',
-    'clav',
-    'strings',
-    'marimba',
     'robot',
-    'satellite',
-    'theremin',
-    'shaker',
+    'hats',
+    'pad',
+    'clap',
+    'arp',
+    'stabs',
+    'strings',
+    'cowbell',
+    'lead',
+    'bells',
+    'clav',
+    'choir',
     'toms',
-    'horn',
-    'boom',
-    'crash',
+    'zaps',
+    'shaker',
+    'theremin',
   ],
 
-  // The last third: the sequence doubles and the bass jumps octaves.
+  // The last third: the sequencer doubles, the bass never stops, and a riser sweeps into every fourth bar.
   finale: [
-    line('epiano', 69, 0.4, ['d c a c d c a c d b a b d b a b']),
-    line('ebass', 33, 0.5, ['r o r o r o r o']),
-    line('hat_open', 0, 0.25, ['. x . x . x x x']),
+    line('syn_pluck', 81, 0.35, ['d c a c d c a c d b a b d b a b']),
+    line('syn_bass_saw', 33, 0.5, ["z z' z z' z z' z z'"]),
+    line('syn_riser', 0, 0.3, ['.', '.', '.', 'x - - - - - - -'], true),
   ],
-  // Lift-off: a call that climbs a step every beat, a countdown that speeds up, full chord.
+  // The drop: the keytar shouts the first notes of the theme in octaves over the full machine.
   frenzy: [
-    line('trumpet_stac', 57, 0.5, ["r . . . f . . . o . . . f' . . ."]),
-    line('glock', 81, 0.35, ['c . c . c . c . c c c c c c c c']),
-    line('snare_kit', 0, 0.4, ['. . x . . . x . . . x . x x x x']),
-    line('kick', 0, 0.8, ['x . x . x . x x']),
-    line('ebass', 33, 0.5, ['r r o o r r o o']),
-    line('epiano', 57, 0.3, ['a+b+c+d - - - - - - -'], true),
+    line('syn_lead_saw', 69, 0.5, ["5 . 5 3 . 3 5 . 5 1' . 1' 5 . 5 ."]),
+    line('syn_snare', 0, 0.4, ['. . . . x . . . . . . . x . x x']),
+    { ...line('syn_kick_909', 0, 0.85, ['x x x x']), id: 'floor' },
+    line('syn_bass_saw', 33, 0.55, ["z z' z z' z z' z z'"]),
+    line('syn_pad', 57, 0.3, ['a+b+c+d - - - - - - -'], true),
+    line('syn_hat_open', 0, 0.3, ['. x . x . x . x']),
+    line('syn_zap', 0, 0.25, ['x . . . . . . .']),
   ],
 
-  // A metal station, crisp and a little ringing, bright from the first second; its own kit and keys play the set pieces.
+  // A metal station, crisp and a little ringing; its own machines play the set pieces.
   room: STATION_ROOM,
   palette: {
     instruments: {
-      roll: 'tom_hi',
-      swell: 'hat_open',
+      roll: 'syn_tom',
+      swell: 'syn_riser',
       crash: 'crash',
-      ting: 'hat_closed',
-      boom: 'tom_lo',
-      thump: 'kick',
-      bass: 'ebass',
-      sustain: 'cello_sus',
-      pluck: 'epiano',
-      chime: 'vibes',
-      tap: 'epiano',
-      knock: 'clav',
+      ting: 'syn_hat',
+      boom: 'syn_kick_808',
+      thump: 'syn_kick_909',
+      bass: 'syn_bass_saw',
+      sustain: 'syn_pad',
+      pad: 'syn_pad',
+      lead: 'syn_lead_saw',
+      pluck: 'syn_pluck',
+      chime: 'syn_bell_fm',
+      tap: 'syn_keys_fm',
+      knock: 'syn_cowbell',
     },
-    shifts: { chime: -12, pluck: -12, tap: -24 },
   },
 };

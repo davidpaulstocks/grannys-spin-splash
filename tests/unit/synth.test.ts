@@ -6,6 +6,7 @@ import type { InstrumentPlayer } from '../../src/audio/orchestra/instrumentPlaye
 import type { InstrumentId, SynthInstrumentId } from '../../src/audio/orchestra/score.types';
 import {
   isSynthInstrument,
+  isUnpitchedSynth,
   SYNTH_INSTRUMENT_IDS,
   SYNTH_VOICES,
 } from '../../src/audio/orchestra/synth/registry';
@@ -164,5 +165,29 @@ describe('the composite player', () => {
     expect(synth.play).toHaveBeenCalledTimes(1);
     expect(samples.play).toHaveBeenCalledTimes(2);
     expect(synth.play.mock.calls[0]?.[2]).toBe('syn_kick_808');
+  });
+});
+
+describe('isUnpitchedSynth', () => {
+  it('marks drums, shouts, zap and riser as unpitched and tuned voices as pitched', () => {
+    for (const id of [
+      'syn_kick_808',
+      'syn_snare',
+      'syn_hat',
+      'syn_shout_hey',
+      'syn_zap',
+      'syn_riser',
+      'syn_tom',
+    ] as const)
+      expect(isUnpitchedSynth(id), id).toBe(true);
+    for (const id of [
+      'syn_bass_saw',
+      'syn_accordion',
+      'syn_vox_ooh',
+      'syn_pad',
+      'syn_whistle',
+    ] as const)
+      expect(isUnpitchedSynth(id), id).toBe(false);
+    expect(isUnpitchedSynth('flute_sus')).toBe(false);
   });
 });

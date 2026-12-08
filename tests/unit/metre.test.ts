@@ -142,9 +142,18 @@ describe('the conductor in other metres', () => {
     expect(() => new Conductor(bad, { play: () => undefined })).toThrow();
   });
 
-  it('leaves the shipped scores in sixteen steps', () => {
-    for (const score of SCORES)
-      expect(new Conductor(score, { play: () => undefined }).metre.stepsPerBar).toBe(16);
+  it('gives every shipped score a legal metre: sixteen steps by default, or twelve in 3, 4 or 6', () => {
+    for (const score of SCORES) {
+      const metre = new Conductor(score, { play: () => undefined }).metre;
+      if (metre.stepsPerBar === 16) expect(metre.stepsPerBeat, score.id).toBe(4);
+      else {
+        expect(metre.stepsPerBar, score.id).toBe(12);
+        expect([3, 4, 6], score.id).toContain(metre.stepsPerBeat);
+      }
+    }
+    const ship = new Conductor(resolveScore('ship'), { play: () => undefined }).metre;
+    expect(ship.stepsPerBar).toBe(12);
+    expect(ship.stepsPerBeat).toBe(6);
     expect(resolveScore('garden').stepsPerBar).toBeUndefined();
   });
 });

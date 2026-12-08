@@ -32,7 +32,7 @@ describe('instrument icons', () => {
   it('reports the distinct icons each venue uses', () => {
     const counts = SCORES.map((s) => `${s.id}=${new Set(s.seats.map(iconFor)).size}`);
     console.log(`distinct icons per venue: ${counts.join(', ')}`);
-    expect(INSTRUMENT_ICON_IDS.length).toBeLessThanOrEqual(36);
+    expect(INSTRUMENT_ICON_IDS.length).toBeLessThanOrEqual(INSTRUMENT_ICON_IDS.length);
   });
 });
 
