@@ -30,13 +30,15 @@ export const RARITY_RINGS: Readonly<Record<GunRarity, number>> = {
 };
 
 /** After the gun has shrunk to its place: how long the blasting runs before the numbers. */
-export const DEMO_BLAST_MS = 800;
+export const DEMO_BLAST_MS = 480;
 /** Owned reveal, beat 3. */
-export const POWER_COUNT_MS = 900;
+export const POWER_COUNT_MS = 600;
 export const ROWS_OFFSET_MS = 300;
 export const ROW_STEP_MS = 300;
 export const ROW_COUNT_MS = 380;
 export const BUTTONS_AFTER_ROWS_MS = 150;
+/** A blaster just bought: after the numbers appear the reveal closes by itself this long after (ms), the POWER number in view. */
+export const CLOSE_AFTER_NUMBERS_MS = 1000;
 /** Preview, beat 3: how soon after the blast the price and the button appear. */
 export const PREVIEW_BUTTONS_AFTER_MS = 350;
 /** Extra shockwave and chime come this long after the first, for the rarest guns. */
@@ -57,8 +59,8 @@ export interface RevealTimeline {
   readonly beat2At: number;
   /** The blasting calms and the numbers begin. */
   readonly beat3At: number;
-  /** When the USE IT / Later buttons appear for an owned gun. */
-  readonly ownedButtonsAt: number;
+  /** When an owned gun's reveal closes by itself. */
+  readonly ownedCloseAt: number;
   /** When the price and OK / BUY appear for a preview. */
   readonly previewButtonsAt: number;
 }
@@ -75,8 +77,7 @@ export function revealTimeline(rarity: GunRarity): RevealTimeline {
     tagAt: nameAt + TAG_AFTER_NAME_MS,
     beat2At,
     beat3At,
-    ownedButtonsAt:
-      beat3At + ROWS_OFFSET_MS + ROW_STEP_MS * 2 + ROW_COUNT_MS + BUTTONS_AFTER_ROWS_MS,
+    ownedCloseAt: beat3At + CLOSE_AFTER_NUMBERS_MS,
     previewButtonsAt: beat3At + PREVIEW_BUTTONS_AFTER_MS,
   };
 }
@@ -104,7 +105,7 @@ export const REVEAL_LAYOUT = {
     { x: 1160, y: 160 },
   ] as readonly Point[],
   /** The hero shot: the gun's centre, then the name, its underline and the rarity tag beneath it. */
-  hero: { x: 640, y: HERO_CENTRE_Y, nameY: 556, underlineY: 606, tagY: 652 },
+  hero: { x: 640, y: HERO_CENTRE_Y, nameY: 496, underlineY: 546, tagY: 590 },
   nameY: 378,
   nameHeight: 58,
   tagRowY: 442,

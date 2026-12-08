@@ -1,6 +1,6 @@
 /**
  * Beat 3 of the gun reveal and what follows it. For a gun just bought:
- * POWER counting up, the three rows, USE IT and Later. For a preview: the
+ * POWER counting up, then the reveal closes by itself with the blaster equipped. For a preview: the
  * price and the player's progress, then OK, or BUY, which carries the same
  * overlay on into the owned gun's numbers.
  */
@@ -11,16 +11,13 @@ import { playStarChime } from '../../audio/ResultsMusic';
 import { GUN_LADDER_DEFS } from '../../entities/gun/gun.data';
 import type { GunDef } from '../../entities/gun/gun.types';
 import { powerRatingAt } from '../../entities/gun/gunLevels';
-import { gunStats, statRows } from '../../systems/gunStats';
 import { spawnSparkles } from '../sparkle';
 import type { GunPreviewConfig, GunRevealConfig } from '../GunReveal';
 import {
-  buildOwnedButtons,
   buildPreviewButtons,
   buildPreviewPrice,
   fadeIn,
   showPower,
-  startOwnedRows,
   type TagRow,
 } from './RevealPanels';
 import type { RevealCtx } from './RevealTracker';
@@ -51,32 +48,25 @@ export class RevealEnding {
     private readonly _hooks: EndingHooks,
   ) {}
 
-  /** The owned gun's beat 3: POWER counting up, the three rows, then USE IT and Later. */
+  /** The owned gun's beat 3: POWER counting up, then (a second on) the reveal closes by itself with the blaster equipped. */
   startOwned(cfg: GunRevealConfig, instant: boolean): void {
-    const { _ctx: ctx, _gun: gun, _hooks: hooks } = this;
+    const { _ctx: ctx, _gun: gun } = this;
     const before = GUN_LADDER_DEFS.find((g) => g.id === cfg.previousGunId) ?? gun;
-    const prevLevel = cfg.previousLevel ?? 1;
-    const level = cfg.level ?? 1;
-    showPower(ctx, this._tag, powerRatingAt(before, prevLevel), powerRatingAt(gun, level), instant);
-    startOwnedRows(ctx, statRows(gunStats(before, prevLevel), gunStats(gun, level)), instant);
-    const buttons = buildOwnedButtons(
+    showPower(
       ctx,
-      () => {
-        if (!hooks.isOpen()) return;
-        cfg.onUse();
-        hooks.close();
-      },
-      () => {
-        if (!hooks.isOpen()) return;
-        cfg.onLater();
-        hooks.close();
-      },
+      this._tag,
+      powerRatingAt(before, cfg.previousLevel ?? 1),
+      powerRatingAt(gun, cfg.level ?? 1),
+      instant,
     );
-    if (instant) fadeIn(ctx, buttons, true);
-    else
-      ctx.tracker.delay(this._timeline.ownedButtonsAt - this._timeline.beat3At, () =>
-        fadeIn(ctx, buttons, false),
-      );
+    ctx.tracker.delay(this._timeline.ownedCloseAt - this._timeline.beat3At, () => this.finish(cfg));
+  }
+
+  /** The blaster is the player's: equip it and close (a tap on SKIP does the same at once). */
+  finish(cfg: GunRevealConfig): void {
+    if (!this._hooks.isOpen()) return;
+    cfg.onUse();
+    this._hooks.close();
   }
 
   /** The preview's beat 3: the price, then OK or BUY. */

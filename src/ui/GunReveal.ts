@@ -2,7 +2,12 @@
  * The gun reveal: a full-screen product film any scene can open after a gun is
  * bought, or open as a preview of a gun not owned yet.
  *
- * 1. From black, an extreme close-up: the gun fades up so large only part fits,
+ * (2026-12-08: the whole film is about two seconds, a slam rather than a tour, with a flash and a
+ * camera punch at the first frame; a blaster just bought closes itself a second after the numbers
+ * show, equipped, and a tap or SKIP closes it at once. The timings below are the old, slow ones'
+ * shape; the numbers are in `reveal/filmMaths.ts` and `revealTiming.ts`.)
+ *
+ * 1. From black, a close-up: the gun fades up so large only part fits,
  *    and the camera glides from the handle to the nozzle while a band of light
  *    sweeps the paintwork (`reveal/filmMaths.ts` is the camera, `FilmRig.ts`
  *    the picture, `Sheen.ts` the light). The rarest guns pan more slowly.
@@ -91,6 +96,10 @@ const CENTRE_X = GAME_WIDTH / 2;
 const HEADLINE_NEW = 'NEW BLASTER!';
 const HEADLINE_PREVIEW = 'COMING UP';
 const FALLBACK_ANCHOR_X = 0.95;
+/** The opening slam: the flash clears in this long, and the camera shakes this hard for this long. */
+const SLAM_FLASH_MS = 160;
+const SLAM_SHAKE_MS = 180;
+const SLAM_SHAKE = 0.008;
 
 /** Opens the reveal for a gun just bought over `scene` and returns a handle to close it early. */
 export function showGunReveal(scene: Phaser.Scene, config: GunRevealConfig): GunRevealHandle {
@@ -133,6 +142,11 @@ function openReveal(
   };
   /** Jumps to the numbers: a tap on the film once the pull-back has started, or the SKIP button at any time. */
   const skip = (always = false): void => {
+    // A blaster just bought: any tap or SKIP closes the reveal at once with the blaster equipped.
+    if (open && owned && !preview) {
+      ending.finish(owned);
+      return;
+    }
     if (!open || !started || beat3Started) return;
     if (!always && !canSkip(scene.time.now - startMs, timeline)) return;
     steps
@@ -149,7 +163,7 @@ function openReveal(
   const backdrop = scene.add
     .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, cover.width, cover.height, COLOUR.ink, 1)
     .setInteractive();
-  backdrop.on('pointerup', () => skip());
+  backdrop.on('pointerup', () => skip(true));
   const skipButton = addSkipButton(scene, () => skip(true));
   root.add(backdrop);
   const rays = addRays(ctx, hero, rarityColour(gun.rarity));
@@ -234,8 +248,26 @@ function openReveal(
     }
     started = true;
     startMs = scene.time.now;
+    slamIn();
     scene.events.on(Phaser.Scenes.Events.UPDATE, onUpdate);
     scheduleFilm();
+  }
+
+  /** The first frame is a slam: a white flash that clears at once and a punch of the camera. */
+  function slamIn(): void {
+    const flash = scene.add
+      .rectangle(
+        cover.x + cover.width / 2,
+        cover.y + cover.height / 2,
+        cover.width,
+        cover.height,
+        COLOUR.cloud,
+        0.85,
+      )
+      .setDepth(REVEAL_DEPTH + 2);
+    root.add(flash);
+    tracker.tween({ targets: flash, alpha: 0, duration: SLAM_FLASH_MS });
+    scene.cameras.main.shake(SLAM_SHAKE_MS, SLAM_SHAKE);
   }
 
   function scheduleFilm(): void {

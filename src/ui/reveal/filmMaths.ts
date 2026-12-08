@@ -35,14 +35,14 @@ export const HERO_CENTRE_Y = 262;
 export const HERO_DRIFT = 0.025;
 
 /** Dark before the gun fades up, the fade, and when the light starts to sweep the paintwork (until the pan ends). */
-export const FADE_START_MS = 150;
-export const FADE_MS = 450;
+export const FADE_START_MS = 0;
+export const FADE_MS = 140;
 export const SHEEN_START_MS = 300;
-export const NOZZLE_HOLD_MS = 330;
+export const NOZZLE_HOLD_MS = 110;
 export const FIRE_MS = 800;
-export const PULL_AFTER_FIRE_MS = 600; // the pull-back starts this long after the shot
-export const PULL_MS = 700;
-export const SHRINK_MS = 550;
+export const PULL_AFTER_FIRE_MS = 220; // the pull-back starts this long after the shot
+export const PULL_MS = 320;
+export const SHRINK_MS = 280;
 export const SHAKE_MS = 240;
 export const SHAKE_PX = 9;
 export const SHAKE_X_RATE = 0.09;
@@ -65,15 +65,17 @@ export interface FilmTiming {
 }
 
 export const FILM_TIMING: Readonly<Record<GunRarity, FilmTiming>> = {
-  common: { panMs: 1600, heroHoldMs: 850 },
-  rare: { panMs: 1900, heroHoldMs: 900 },
-  epic: { panMs: 2100, heroHoldMs: 950 },
-  legendary: { panMs: 2400, heroHoldMs: 1100 },
-  mythic: { panMs: 2700, heroHoldMs: 1200 },
-  fabled: { panMs: 2700, heroHoldMs: 1200 },
-  cosmic: { panMs: 2800, heroHoldMs: 1250 },
-  titan: { panMs: 2900, heroHoldMs: 1300 },
-  ultimate: { panMs: 3300, heroHoldMs: 1600 }, // the Macaron Blaster: the longest reveal
+  // The film is a slam, not a tour (owner, 2026-12-08: "a bit slow and a bit boring"): about 1.5 s to
+  // the targets for the commonest blaster, the rarest a quarter of a second longer.
+  common: { panMs: 360, heroHoldMs: 220 },
+  rare: { panMs: 380, heroHoldMs: 240 },
+  epic: { panMs: 400, heroHoldMs: 260 },
+  legendary: { panMs: 420, heroHoldMs: 280 },
+  mythic: { panMs: 440, heroHoldMs: 300 },
+  fabled: { panMs: 440, heroHoldMs: 300 },
+  cosmic: { panMs: 460, heroHoldMs: 320 },
+  titan: { panMs: 480, heroHoldMs: 340 },
+  ultimate: { panMs: 560, heroHoldMs: 420 }, // the Macaron Blaster: the longest reveal
 };
 
 /** When each shot of the film starts, in ms from the moment it starts. */
