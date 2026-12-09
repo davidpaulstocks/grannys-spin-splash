@@ -5,6 +5,7 @@
  */
 
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
+import { MAX_SHOW_STARS } from '../../systems/Journey';
 
 /** The most bandleaders drawn behind Granny. */
 export const PARADE_MAX = 6;
@@ -22,9 +23,9 @@ export const PARADE_FOLLOW_MS = 90;
 export const PARADE_HOP_MS = 650;
 export const PARADE_HOP_PX = 70;
 
-/** The ids of the places whose bandleaders are rescued, in journey order. */
+/** The ids of the places whose bandleaders are freed (all three stars; a passed place with fewer is still caged), in journey order. */
 export function rescuedIds(starsOf: (id: string) => number): string[] {
-  return MAP_PLACES.filter((p) => starsOf(p.id) > 0).map((p) => p.id);
+  return MAP_PLACES.filter((p) => starsOf(p.id) >= MAX_SHOW_STARS).map((p) => p.id);
 }
 
 /**

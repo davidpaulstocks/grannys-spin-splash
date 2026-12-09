@@ -8,6 +8,8 @@
 import Phaser from 'phaser';
 
 import { bandleaderFor, leaderPictureKey } from '../../entities/bandleader/bandleader.data';
+import { COLOUR, COLOUR_HEX } from '../../utils/colour';
+import { textStyle } from '../../utils/typography';
 import { widthAtHeight } from '../../utils/onDemandArt';
 import { cageKeys } from '../show/cageArt';
 import {
@@ -30,6 +32,13 @@ const RATTLE_TIMES = 3;
 const SKETCH_KEY = 'map-captive-sketch-';
 /** A bandleader teased beyond the next place fades in and out over this long, ms, and rattles once on arriving. */
 const FADE_MS = 360;
+/** The Heat Orange highlight on a passed place's still-caged leader: ring padding, line, corner, pulse ms, and the badge size. */
+const HALO_PAD = 24;
+const HALO_LINE = 6;
+const HALO_RADIUS = 20;
+const HALO_MS = 650;
+const BADGE_W = 92;
+const BADGE_H = 40;
 
 /** Which cage: the next place's (rattles now and then) or one teased as Granny walks by (fades, rattles once). */
 export type CaptiveKind = 'cage' | 'tease';
@@ -47,6 +56,7 @@ export class MapCaptive {
     placeId: string,
     offset: Point,
     readonly kind: CaptiveKind = 'cage',
+    stars: number | null = null,
   ) {
     const keys = cageKeys(_scene);
     const width = MAP_CAGE_HEIGHT * CAGE_ASPECT;
@@ -81,6 +91,7 @@ export class MapCaptive {
         _scene.add.image(at.x, at.y, keys.padlock).setDisplaySize(lockH * PADLOCK_ASPECT, lockH),
       );
     }
+    if (stars !== null) parts.unshift(...this._highlight(_scene, width, stars));
     this._box = _scene.add.container(offset.x, offset.y, parts);
     parent.add(this._box);
     if (kind === 'tease') {
@@ -100,6 +111,36 @@ export class MapCaptive {
             callback: () => this._rattle(),
           })
         : null;
+  }
+
+  /** A pulsing Heat Orange ring round the cage and a small badge "n / 3": a creature still to free here. */
+  private _highlight(
+    scene: Phaser.Scene,
+    width: number,
+    stars: number,
+  ): Phaser.GameObjects.GameObject[] {
+    const ring = scene.add.graphics();
+    const w = width + HALO_PAD;
+    const h = MAP_CAGE_HEIGHT + HALO_PAD;
+    ring.lineStyle(HALO_LINE, COLOUR.heatOrange, 1);
+    ring.strokeRoundedRect(-w / 2, -h + HALO_PAD / 2, w, h, HALO_RADIUS);
+    scene.tweens.add({
+      targets: ring,
+      alpha: { from: 1, to: 0.3 },
+      duration: HALO_MS,
+      yoyo: true,
+      repeat: -1,
+    });
+    const badge = scene.add.graphics();
+    badge.fillStyle(COLOUR.heatOrange, 1);
+    badge.fillRoundedRect(-BADGE_W / 2, -BADGE_H / 2, BADGE_W, BADGE_H, BADGE_H / 2);
+    badge.lineStyle(3, COLOUR.ink, 1);
+    badge.strokeRoundedRect(-BADGE_W / 2, -BADGE_H / 2, BADGE_W, BADGE_H, BADGE_H / 2);
+    badge.setPosition(0, -MAP_CAGE_HEIGHT - HALO_PAD / 2);
+    const text = scene.add
+      .text(0, badge.y, `${stars} / 3`, textStyle('menuBody', COLOUR_HEX.ink, COLOUR_HEX.cloud))
+      .setOrigin(0.5);
+    return [ring, badge, text];
   }
 
   /** Fades away and then destroys itself (a teased cage when Granny walks off). */

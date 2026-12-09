@@ -7,7 +7,7 @@
  * stars its tries have earned so far.
  */
 
-import { isPassed, isPlaceOpen, placeStars } from '../../systems/Journey';
+import { isFreed, isPassed, isPlaceOpen, placeStars } from '../../systems/Journey';
 import type { SaveData } from '../../types/save';
 
 /** The state of a place: restored, the next to play, or a sketch for later. */
@@ -28,6 +28,15 @@ export function starsShown(save: SaveData, id: string, o: PlaceOverrides = {}): 
 export function placeLookFor(save: SaveData, id: string, o: PlaceOverrides = {}): PlaceLook {
   if (!isPlaceOpen(save, id) || id === o.openedId) return 'later';
   return isPassed(save, id) && id !== o.restoredId ? 'done' : 'next';
+}
+
+/** The mark on a done place: 'caged-open' when it is passed but its bandleader is still in the cage (fewer than three stars). */
+export type PlaceMark = 'caged-open' | null;
+
+/** Whether a passed place still holds a caged bandleader: it is marked so the map can say "one left to free here". */
+export function placeMarkFor(save: SaveData, id: string, o: PlaceOverrides = {}): PlaceMark {
+  if (placeLookFor(save, id, o) !== 'done' || id === o.restoredId) return null;
+  return isFreed(save, id) ? null : 'caged-open';
 }
 
 /** Whether a place in this state wears a star pill: a passed place, and the next place when a try there has already earned stars. */

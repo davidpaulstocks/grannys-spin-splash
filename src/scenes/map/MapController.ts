@@ -36,6 +36,7 @@ import type { Point } from './mapRules';
 import type { MapSpace } from './MapSpace';
 import { captiveOffset } from './captiveRules';
 import { MapTease } from './MapTease';
+import { placeMarkFor } from './placeStates';
 import { arrivedAt, nearestArrival, standSpot } from './walkRules';
 import { takeCoin } from './mapCoinRules';
 import type { CoinSpot } from './walkExtras';
@@ -121,10 +122,17 @@ export class MapController {
       place.setNext(!advancing && id === this.next);
       // The next place's bandleader is still locked in its cage until the place has its three stars.
       const spot = model.places.find((p) => p.id === id);
+      const save = saveManager.load();
+      const open = !advancing && placeMarkFor(save, id) === 'caged-open';
       const caged =
-        !advancing && id === this.next && placeStars(saveManager.load(), id) < MAX_SHOW_STARS;
+        open || (!advancing && id === this.next && placeStars(save, id) < MAX_SHOW_STARS);
       if (caged || place.hasCaptive) {
-        place.setCaptive(caged, spot ? captiveOffset(model, spot) : { x: 0, y: 0 });
+        place.setCaptive(
+          caged,
+          spot ? captiveOffset(model, spot) : { x: 0, y: 0 },
+          'cage',
+          open ? placeStars(save, id) : null,
+        );
         this._tease.forget(id);
       }
       place.setSelected(!advancing && id === this.selected);

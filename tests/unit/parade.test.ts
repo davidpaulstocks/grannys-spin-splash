@@ -62,8 +62,12 @@ describe('Breadcrumbs', () => {
 describe('the parade', () => {
   const ids = MAP_PLACES.map((p) => p.id);
 
-  it('rescued places are those with stars, in journey order', () => {
-    const stars: Record<string, number> = { [ids[0] as string]: 1, [ids[2] as string]: 3 };
+  it('rescued places are those with three stars, in journey order', () => {
+    const stars: Record<string, number> = {
+      [ids[0] as string]: 3,
+      [ids[1] as string]: 2,
+      [ids[2] as string]: 3,
+    };
     expect(rescuedIds((id) => stars[id] ?? 0)).toEqual([ids[0], ids[2]]);
   });
 
@@ -90,5 +94,15 @@ describe('the parade', () => {
       expect(paradeBob(t, 3)).toBeGreaterThanOrEqual(0);
     }
     expect(paradeBob(100, 0)).not.toBeCloseTo(paradeBob(100, 1));
+  });
+});
+
+describe('freed versus passed', () => {
+  it('only three-star places are in the parade and counter', () => {
+    const stars: Record<string, number> = {};
+    stars[ids[0] as string] = 3;
+    stars[ids[1] as string] = 1;
+    stars[ids[2] as string] = 2;
+    expect(rescuedIds((id) => stars[id] ?? 0)).toEqual([ids[0] as string]);
   });
 });

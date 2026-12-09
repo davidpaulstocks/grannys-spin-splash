@@ -44,6 +44,8 @@ export interface MapHudConfig {
   readonly layout: MapLayout;
   readonly save: SaveData;
   readonly restored: number;
+  /** Bandleaders freed (three stars), the band counter's number. */
+  readonly freed: number;
   readonly newestLeader: string | null;
   readonly onGranny: () => void;
   readonly onBlaster: () => void;
@@ -100,7 +102,7 @@ export class MapHud {
       _scene,
       at.band.x,
       at.band.y,
-      config.restored,
+      config.freed,
       config.newestLeader,
     );
     this._finale = new FinaleButton(_scene, at.finale.x, at.finale.y, config.onFinale);

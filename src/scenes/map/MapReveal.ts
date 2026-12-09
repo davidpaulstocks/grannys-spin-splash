@@ -11,7 +11,7 @@
 import type Phaser from 'phaser';
 
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
-import { placeStars } from '../../systems/Journey';
+import { MAX_SHOW_STARS, isFreed, placeStars } from '../../systems/Journey';
 import type { SaveData } from '../../types/save';
 import type { MapColour } from './MapColour';
 import type { MapModel, MapPoint } from './mapModel';
@@ -88,6 +88,9 @@ function replay(d: MapAdvanceDeps, id: string): void {
   d.scene.time.delayedCall(STARS_LAND_MS, () => {
     place?.setLook('done', stars);
     place?.pop();
+    if (stars >= MAX_SHOW_STARS && d.newStars > 0) {
+      d.onBand(MAP_PLACES.filter((p) => isFreed(d.save, p.id)).length, id);
+    }
     wait(d, STARS_HOLD_MS, () => d.onDone());
   });
 }
@@ -121,16 +124,17 @@ function restore(d: MapAdvanceDeps, restoredId: string): void {
       colour?.setRing(null);
       const count = MAP_PLACES.filter((p) => placeStars(save, p.id) > 0).length;
       d.onCounted(count);
+      const freed = stars >= MAX_SHOW_STARS;
       const next = d.model.places.find((p) => p.id === d.openedId);
       const onward = (): void => {
         if (!here || !next || !d.openedId) d.onDone();
         else openRoad(d, here, next, d.openedId);
       };
       // The place's bandleader hops out and takes its spot behind Granny before she walks on.
-      if (!here) onward();
+      if (!here || !freed) onward();
       else {
         d.parade.hopOut(restoredId, { x: here.x, y: here.y }, d.walker.position, () => {
-          d.onBand(count, restoredId);
+          d.onBand(MAP_PLACES.filter((p) => isFreed(save, p.id)).length, restoredId);
           onward();
         });
       }

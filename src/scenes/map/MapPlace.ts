@@ -96,9 +96,15 @@ export class MapPlace {
   /**
    * The place's bandleader, locked in its cage and sketched, stands beside the landmark at `offset`
    * from its point (or is taken away: a teased one fades out). A `cage` rattles now and then; a
-   * `tease` fades in, rattles once and fades away again.
+   * `tease` fades in, rattles once and fades away again. `stars` (a passed place whose leader is
+   * still caged) adds the Heat Orange pulse and the stars-so-far badge.
    */
-  setCaptive(on: boolean, offset: Point, kind: CaptiveKind = 'cage'): void {
+  setCaptive(
+    on: boolean,
+    offset: Point,
+    kind: CaptiveKind = 'cage',
+    stars: number | null = null,
+  ): void {
     if (on && this._captive && this._kind === kind) return;
     if (this._captive) {
       if (this._kind === 'tease') this._captive.fadeOut();
@@ -107,7 +113,7 @@ export class MapPlace {
     }
     if (!on) return;
     this._kind = kind;
-    this._captive = new MapCaptive(this._scene, this.container, this.id, offset, kind);
+    this._captive = new MapCaptive(this._scene, this.container, this.id, offset, kind, stars);
   }
 
   /** The next place to play wears the gold ring, which breathes (the only place that does). */

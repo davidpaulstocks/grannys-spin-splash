@@ -32,6 +32,7 @@ import { queuePicture } from '../utils/onDemandArt';
 import { MapController } from './map/MapController';
 import { OfferHost } from './map/OfferHost';
 import { offerLayout } from './map/offerLayout';
+import { placeMarkFor } from './map/placeStates';
 import { PARADE_MAX, paradeOrder, rescuedIds } from './map/paradeRules';
 import { fromShares, type MapDebugParts } from './map/mapDebugState';
 import { MapHud } from './map/MapHud';
@@ -88,7 +89,6 @@ export class MapScene extends Phaser.Scene {
       const key = SPRITE_KEYS.mapSlice(wide, index);
       if (!this.textures.exists(key)) this.load.image(key, SPRITE_KEYS.mapSlicePath(wide, index));
     }
-    // The rescued bandleaders who walk behind her (and the one that hops out of a place just restored).
     const save = saveManager.load();
     const rescued = rescuedIds((id) => placeStars(save, id));
     const wanted = paradeOrder(rescued, PARADE_MAX);
@@ -97,15 +97,16 @@ export class MapScene extends Phaser.Scene {
       const leader = bandleaderFor(id);
       if (leader) queuePicture(this, leader.spriteKey, leader.path);
     }
-    // The next place's bandleader, still in its cage until the place has three stars.
     const nextId = nextPlace(save);
-    if (nextId && placeStars(save, nextId) < MAX_SHOW_STARS) {
-      const captive = bandleaderFor(nextId);
-      if (captive) {
-        for (const pic of leaderPictures(captive, true)) queuePicture(this, pic.key, pic.path);
-      }
-      queueCagePictures(this);
+    const caged = MAP_PLACES.map((p) => p.id).filter(
+      (id) =>
+        (id === nextId && placeStars(save, id) < MAX_SHOW_STARS) ||
+        placeMarkFor(save, id) === 'caged-open',
+    );
+    for (const def of caged.map((id) => bandleaderFor(id))) {
+      for (const pic of def ? leaderPictures(def, true) : []) queuePicture(this, pic.key, pic.path);
     }
+    if (caged.length > 0) queueCagePictures(this);
     queuePicture(this, SPRITE_KEYS.mapObject('map_coin'), SPRITE_KEYS.mapObjectPath('map_coin'));
     if (this.load.list.size > 0) showLoadingBar(this);
   }
@@ -132,6 +133,7 @@ export class MapScene extends Phaser.Scene {
       layout,
       save,
       restored: passedCount(save) - (restoredId ? 1 : 0),
+      freed: rescued.length,
       newestLeader: rescued[rescued.length - 1] ?? null,
       onGranny: () => this._goTo('GranniesScene'),
       onBlaster: () => this._goTo('ShopScene'),
