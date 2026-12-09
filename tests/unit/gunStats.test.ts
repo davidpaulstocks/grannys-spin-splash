@@ -19,7 +19,7 @@ const gun = (id: string) => {
 
 describe('gun stats', () => {
   it('reads coins, power (fill power x streams) and water (tank / drain)', () => {
-    expect(gunStats(gun('pistol'))).toEqual({ coins: 1, power: 26, water: 150 });
+    expect(gunStats(gun('shark_soaker'))).toEqual({ coins: 1.5, power: 28, water: 197.5 });
     expect(gunStats(gun('splashjr'))).toEqual({ coins: 2.8, power: 31.5, water: 242 });
   });
 
@@ -32,11 +32,12 @@ describe('gun stats', () => {
   });
 
   it('builds three rows from the old gun to the new, with the gain', () => {
-    const rows = statRows(gunStats(gun('pistol')), gunStats(gun('shark_soaker')));
+    const rows = statRows(gunStats(gun('shark_soaker')), gunStats(gun('splashjr')));
     expect(rows.map((r) => r.key)).toEqual(['coins', 'power', 'water']);
-    expect(rows[0]).toMatchObject({ from: 1, to: 1.5, gain: 0.5 });
-    expect(rows[1]?.gain).toBe(2);
-    expect(rows[2]?.gain).toBeCloseTo(395 / 2 - 150);
+    expect(rows[0]).toMatchObject({ from: 1.5, to: 2.8 });
+    expect(rows[0]?.gain).toBeCloseTo(1.3);
+    expect(rows[1]?.gain).toBe(3.5);
+    expect(rows[2]?.gain).toBeCloseTo(242 - 197.5);
     for (const r of rows) {
       expect(r.toFill).toBeGreaterThan(r.fromFill);
       expect(r.toFill).toBeLessThanOrEqual(1);
@@ -44,7 +45,7 @@ describe('gun stats', () => {
   });
 
   it('shows no gain when the new gun is weaker at something', () => {
-    const rows = statRows(gunStats(gun('inferno')), gunStats(gun('pistol')));
+    const rows = statRows(gunStats(gun('inferno')), gunStats(gun('shark_soaker')));
     expect(rows.every((r) => r.gain === 0)).toBe(true);
   });
 

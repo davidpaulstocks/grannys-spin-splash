@@ -103,7 +103,8 @@ export class UnlockManager {
     if (reward.kind !== 'gun' || !this.unlockGun(reward.id)) return false;
     this.selectGun(reward.id);
     // Bought, not given: the blasters owned beyond the free ones a save starts with.
-    blasterBought(this._save.load().unlockedGuns.length - FREE_STARTER_GUNS);
+    const owned = this._save.load().unlockedGuns;
+    blasterBought(GUN_DEFS.filter((g) => owned.includes(g.id)).length - FREE_STARTER_GUNS);
     return true;
   }
 

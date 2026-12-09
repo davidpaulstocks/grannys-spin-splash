@@ -1,27 +1,38 @@
 /**
  * How the blasters' coin prices are worked out (pure; `gunPrices.data.ts` holds the result and a
- * test checks they agree). Rung `r` of the ladder (0-based) belongs to the first place whose
- * expected rung is at least `r`; it costs PRICE_SHARE of what one middling attempt at that place
- * pays with the rung before it (`showEconomy`), rounded to two significant figures, never lower
- * than the rung before and never more than MAX_STEP times it. The rungs past the journey (the
- * prizes) rise by an even ratio to the ladder's top.
+ * test checks they agree). Rung `r` of the ladder (0-based) belongs to the place of that number
+ * (a place asks for one new blaster); it costs a share of what one show at the place BEFORE it
+ * pays with the rung before (`showEconomy`: the show a player replays while saving up), rounded
+ * to two significant figures, never lower than the rung before and never more than MAX_STEP times
+ * it. The rungs past the journey (the prizes) rise by an even ratio to the ladder's top.
  */
 
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { expectedIndex } from '../../systems/blasterNeed';
 import { attemptTotal } from './showEconomy';
 
-/** The first rungs cost this share of an attempt's pay with the rung before, so the first purchase is within reach after the Garden. */
-export const PRICE_SHARE = 1.9;
-/** The rungs from `LATER_PRICE_FROM` on cost this many times that attempt's pay: a rung is more than one attempt's income, so a place's climb takes a few attempts (owner, 2026-12-08: "I can afford nearly the best gun"). */
-export const LATER_PRICE_SHARE = 3.6;
-export const LATER_PRICE_FROM = 5;
+/**
+ * A rung costs this many times what one middling show at the place before it pays with the rung
+ * before it (the show a player replays while saving up), for the first rungs by rung number, then
+ * `LATER_PRICE_SHARE`. The first new blasters are cheap and quick (the owner's son loved saving for
+ * them: the first is affordable after the Garden alone); from the fourth a rung is about three
+ * middling shows of income at its place, counting the map coins that come with each show and the
+ * replays of passed places (owner, 2026-12-09: "the old grind of saving for a blaster is gone").
+ */
+export const EARLY_PRICE_SHARES: readonly number[] = [0, 1.0, 2.0, 4.0];
+export const LATER_PRICE_SHARE = 10;
+export const LATER_PRICE_FROM = EARLY_PRICE_SHARES.length;
+/** The share of a show's pay that rung `rung` costs. */
+export function priceShare(rung: number, laterShare: number = LATER_PRICE_SHARE): number {
+  return EARLY_PRICE_SHARES[rung] ?? laterShare;
+}
+
 /** No rung costs more than this many times the one before. */
 export const MAX_STEP = 2;
-/** The rungs that cost nothing: the three starters. */
-export const FREE_RUNGS = 3;
+/** The rungs that cost nothing: the starter. */
+export const FREE_RUNGS = 1;
 /** The ladder's length and the last rung of the journey (the rest are prizes). */
-export const LADDER_LENGTH = 80;
+export const LADDER_LENGTH = 78;
 /** The most the last blaster costs, unless the journey's own curve passes it. */
 export const LADDER_TOP = 5_000_000;
 const SIGNIFICANT = 2;
@@ -48,8 +59,8 @@ export function ladderPrices(laterShare: number = LATER_PRICE_SHARE): number[] {
       prices.push(0);
       continue;
     }
-    const share = r >= LATER_PRICE_FROM ? laterShare : PRICE_SHARE;
-    const raw = share * attemptTotal(placeOfRung(r), r - 1);
+    const share = priceShare(r, laterShare);
+    const raw = share * attemptTotal(placeOfRung(r) - 1, r - 1);
     const before = prices[r - 1] ?? 0;
     const capped = before > 0 ? Math.min(raw, before * MAX_STEP) : raw;
     prices.push(Math.max(before, roundSignificant(capped)));

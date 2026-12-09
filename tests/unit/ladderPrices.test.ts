@@ -21,10 +21,10 @@ describe('what the blasters cost', () => {
     expect(LADDER_PRICES).toEqual(ladderPrices());
   });
 
-  it('puts every price on the ladder, never decreasing, the three starters free and the last at the top', () => {
+  it('puts every price on the ladder, never decreasing, the starter free and the last at the top', () => {
     expect(GUN_LADDER.map((g) => g.cost)).toEqual([...LADDER_PRICES]);
     expect(LADDER_PRICES).toHaveLength(LADDER_LENGTH);
-    expect(LADDER_PRICES.slice(0, 3)).toEqual([0, 0, 0]);
+    expect(LADDER_PRICES.slice(0, 1)).toEqual([0]);
     for (let i = 1; i < LADDER_PRICES.length; i++) {
       expect(LADDER_PRICES[i]).toBeGreaterThanOrEqual(LADDER_PRICES[i - 1] ?? 0);
     }
@@ -32,7 +32,7 @@ describe('what the blasters cost', () => {
   });
 
   it('never steps up by much more than 1.6 times (after rounding) from one blaster to the next', () => {
-    for (let i = 4; i < LADDER_PRICES.length; i++) {
+    for (let i = 2; i < LADDER_PRICES.length; i++) {
       expect((LADDER_PRICES[i] ?? 0) / (LADDER_PRICES[i - 1] ?? 1)).toBeLessThan(MAX_STEP * 1.05);
     }
   });
@@ -40,7 +40,7 @@ describe('what the blasters cost', () => {
   it('prices the first rungs of a climb of the order of the pay of an attempt at their place, scaled by the share', () => {
     for (const place of [3, 8, 17, 24]) {
       const rung = Math.max(LATER_PRICE_FROM, expectedIndex(place - 1) + 1);
-      const pay = attemptTotal(place, rung - 1);
+      const pay = attemptTotal(place - 1, rung - 1);
       expect(LADDER_PRICES[rung] ?? 0).toBeLessThanOrEqual(pay * LATER_PRICE_SHARE * 1.8);
       expect(LADDER_PRICES[rung] ?? 0).toBeGreaterThan(pay * LATER_PRICE_SHARE * 0.2);
     }

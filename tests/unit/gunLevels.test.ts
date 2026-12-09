@@ -15,7 +15,7 @@ function gun(id: string): GunDef {
   return def;
 }
 const hose = gun('shark_soaker');
-const pistol = gun('pistol');
+const pistol = gun('bubble_blitz');
 
 describe('gunAtLevel', () => {
   it('is the base gun at level 1', () => {

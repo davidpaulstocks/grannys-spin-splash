@@ -21,7 +21,7 @@ describe('blaster voices', () => {
   });
 
   it('gives every blaster on the ladder a voice, by id', () => {
-    expect(GUN_LADDER_DEFS).toHaveLength(80);
+    expect(GUN_LADDER_DEFS).toHaveLength(78);
     for (const gun of GUN_LADDER_DEFS) {
       const voice = voiceFor(gun.projectile);
       expect(voice.spray.centreHz, gun.id).toBeGreaterThan(0);

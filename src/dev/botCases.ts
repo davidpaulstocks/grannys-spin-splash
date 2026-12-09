@@ -16,7 +16,7 @@ export function betterGun(gunId: string): string {
 /** Child, keen and expert with the expected gun, then keen with the better one, for each gig asked for. */
 export function casesFor(venue: string, gigs: readonly number[]): BatchCase[] {
   return gigs.flatMap((gig) => {
-    const gun = FIRST_PASS_GUNS[venue]?.[gig] ?? 'pistol';
+    const gun = FIRST_PASS_GUNS[venue]?.[gig] ?? 'shark_soaker';
     return [
       { venue, gig, gun, profile: 'child' as const },
       { venue, gig, gun, profile: 'keen' as const },

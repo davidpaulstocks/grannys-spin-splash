@@ -8,7 +8,7 @@ import {
   nextRungPrice,
 } from '../../src/systems/economyMigration';
 import { SaveManager } from '../../src/systems/SaveManager';
-import { unlockAfterShow } from '../../src/systems/purchaseLock';
+import { armPurchaseLock, unlockAfterShow } from '../../src/systems/purchaseLock';
 import { UnlockManager } from '../../src/systems/UnlockManager';
 import type { SaveData } from '../../src/types/save';
 
@@ -92,7 +92,7 @@ describe('buying is strictly the next rung', () => {
     expect(second).not.toBe(first);
     // One blaster a show: buying is locked until a show is finished.
     expect(unlocks.buy({ kind: 'gun', id: second })).toBe(false);
-    saves.save(unlockAfterShow(saves.load()));
+    saves.save(unlockAfterShow(armPurchaseLock(saves.load())));
     expect(unlocks.buy({ kind: 'gun', id: second })).toBe(true);
   });
 
@@ -112,5 +112,24 @@ describe('economy version 2', () => {
     const migrated = migrateEconomy({ ...base, vault: 53_223, economyVersion: 1 });
     expect(migrated.vault).toBe(Math.min(53_223, Math.floor(price * 1.5)));
     expect(migrated.economyVersion).toBe(ECONOMY_VERSION);
+  });
+});
+
+describe('economy version 3 (2026-12-09: one blaster a place, the Drip Pistol and Garden Hose gone)', () => {
+  it('cuts a version-2 save with a big bank to 1.5 times the new next rung, and keeps old owned ids', () => {
+    localStorage.clear();
+    const base = new SaveManager().load();
+    const price = nextRungPrice(base) ?? 0;
+    const old = {
+      ...base,
+      vault: 9_000_000,
+      economyVersion: 2,
+      unlockedGuns: ['pistol', 'hose', ...base.unlockedGuns],
+    };
+    const migrated = migrateEconomy(old);
+    expect(migrated.vault).toBe(Math.floor(price * MIGRATED_BANK_RUNGS));
+    expect(migrated.economyVersion).toBe(ECONOMY_VERSION);
+    expect(migrated.unlockedGuns).toContain('pistol');
+    expect(ECONOMY_VERSION).toBe(3);
   });
 });

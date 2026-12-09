@@ -16,8 +16,8 @@ import {
 import { SaveManager } from '../../src/systems/SaveManager';
 import type { SaveData } from '../../src/types/save';
 
-/** What the first blaster to buy (the Bubble Blitz, fourth on the ladder) costs. */
-const FIRST_PRICE = LADDER_PRICES[3] ?? 0;
+/** What the first blaster to buy (the Bubble Blitz, second on the ladder after the Shark Soaker) costs. */
+const FIRST_PRICE = LADDER_PRICES[1] ?? 0;
 
 function fresh(): SaveData {
   localStorage.clear();
@@ -46,8 +46,12 @@ describe('the goal is always the next thing not owned', () => {
   });
 
   it('ignores the equipped gun and its level entirely', () => {
-    const a = nextReward({ ...fresh(), gunLevels: { pistol: 1 } });
-    const b = nextReward({ ...fresh(), gunLevels: { pistol: 4 }, selectedGunId: 'hose' });
+    const a = nextReward({ ...fresh(), gunLevels: { shark_soaker: 1 } });
+    const b = nextReward({
+      ...fresh(),
+      gunLevels: { shark_soaker: 4 },
+      selectedGunId: 'bubble_blitz',
+    });
     expect(b?.id).toBe(a?.id);
     expect(b?.kind).not.toBe('upgrade');
   });
@@ -80,7 +84,6 @@ describe('the goal is always the next thing not owned', () => {
     expect(headline('splashjr')).toBe('Coins ×2.8 · Two jets');
     expect(headline('inferno')).toBe('Coins ×5.5 · Fire jet');
     expect(headline('hydro_blaster')).toBe('Coins ×3.2 · 3 jets');
-    expect(headline('pistol')).toBe('Starter blaster');
   });
 });
 
@@ -88,7 +91,7 @@ describe('the SHOP dot', () => {
   it('lights the dot for a new blaster, and not for an upgrade (upgrades are gone)', () => {
     expect(shopHasNews({ ...fresh(), vault: 100 })).toBe(false);
     expect(shopHasNews({ ...fresh(), vault: FIRST_PRICE - 1 })).toBe(false);
-    const maxed = { ...fresh(), gunLevels: { pistol: 5 } };
+    const maxed = { ...fresh(), gunLevels: { shark_soaker: 5 } };
     expect(shopHasNews({ ...maxed, vault: FIRST_PRICE - 1 })).toBe(false);
     expect(shopHasNews({ ...maxed, vault: FIRST_PRICE })).toBe(true);
   });
@@ -128,7 +131,6 @@ describe('next reward', () => {
     };
     expect(perk('shark_soaker')).toBe('Coins ×1.5');
     expect(perk('splashjr')).toBe('Coins ×2.8 · Two jets');
-    expect(perk('pistol')).toBe('Starter blaster');
   });
 });
 
@@ -222,10 +224,13 @@ describe('the blaster the results screen hands over', () => {
     });
   });
 
-  it('is the best blaster already owned while Granny still holds the first pistol', () => {
-    expect(blasterToHandOver({ ...fresh(), vault: 100, selectedGunId: 'pistol' })).toEqual({
-      id: 'shark_soaker',
+  it('is the best blaster already owned while Granny still holds the starter', () => {
+    const base = fresh();
+    const owned = { ...base, vault: 100, unlockedGuns: [...base.unlockedGuns, 'bubble_blitz'] };
+    expect(blasterToHandOver({ ...owned, selectedGunId: 'shark_soaker' })).toEqual({
+      id: 'bubble_blitz',
       buy: false,
     });
+    expect(blasterToHandOver({ ...base, vault: 100 })).toBeNull();
   });
 });

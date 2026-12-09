@@ -38,6 +38,19 @@ export const GUN_UPGRADE_ROUNDING = 100;
 export const GUN_SHOW_SCALE_MAX = 1.5;
 export const GUN_HAND_SCALE_MAX = 1.25;
 
+/**
+ * Blasters taken off the ladder (the owner, 2026-12-09: new players start on the Shark Soaker; the
+ * Drip Pistol and the Garden Hose go). They are not in `GUN_LADDER` or `GUN_DEFS`, so nothing shows,
+ * offers or prices them; their pictures and `GUN_MECHANICS` stay, and a save that owns them keeps
+ * the ids (they are simply never looked up; a selected one is swapped for the default on load).
+ */
+export const RETIRED_GUN_IDS: readonly string[] = ['pistol', 'hose'];
+
+/** The hand-set part of the ladder as players see it: the retired blasters left out and the order numbered again from 1. */
+const LIVE_BASE: readonly GunLadderEntry[] = GUN_LADDER_BASE.filter(
+  (gun) => !RETIRED_GUN_IDS.includes(gun.id),
+).map((gun, index) => ({ ...gun, order: index + 1 }));
+
 /** What MEGA CANNON, the top of the hand-set ladder, costs. */
 const MEGA_CANNON_COST = GUN_LADDER_BASE[GUN_LADDER_BASE.length - 1]?.cost ?? 0;
 
@@ -128,11 +141,10 @@ function extendLadder(base: readonly GunLadderEntry[]): GunLadderEntry[] {
   });
 }
 
-/** The whole ladder, cheapest first: the hand-set eighteen, then the rest by the rule above, the Macaron Blaster last. Every price comes from `LADDER_PRICES` (2026-12-08); the hand-set and rule-made prices only fix the boost and rating steps. */
-export const GUN_LADDER: readonly GunLadderEntry[] = [
-  ...GUN_LADDER_BASE,
-  ...extendLadder(GUN_LADDER_BASE),
-].map((gun, index) => ({ ...gun, cost: LADDER_PRICES[index] ?? gun.cost }));
+/** The whole ladder, cheapest first: the hand-set sixteen (two retired), then the rest by the rule above, the Macaron Blaster last. Every price comes from `LADDER_PRICES` (2026-12-08); the hand-set and rule-made prices only fix the boost and rating steps. */
+export const GUN_LADDER: readonly GunLadderEntry[] = [...LIVE_BASE, ...extendLadder(LIVE_BASE)].map(
+  (gun, index) => ({ ...gun, cost: LADDER_PRICES[index] ?? gun.cost }),
+);
 
 /**
  * Which gun pictures have been painted and shipped (public/sprites/guns/<id>/0.webp + anchor.json).

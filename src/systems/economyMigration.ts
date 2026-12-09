@@ -4,14 +4,16 @@
  * ladder in a few steps (the owner, on his phone in the bowling alley: "I can afford nearly the
  * best gun"). The first time such a save is read under the new economy its bank is cut to at most
  * MIGRATED_BANK_RUNGS times the price of the next blaster it does not own (never raised), once;
- * the blasters it owns are kept.
+ * the blasters it owns are kept. Version 3 (2026-12-09) came with the ladder's re-pricing at about
+ * one blaster a place and the Drip Pistol and Garden Hose leaving it: an owner with a big bank
+ * under version 2 is cut again to 1.5 times the new next rung.
  */
 
 import { GUN_DEFS } from '../entities/gun/gun.data';
 import type { SaveData } from '../types/save';
 
 /** The economy a save is written under now. */
-export const ECONOMY_VERSION = 2;
+export const ECONOMY_VERSION = 3;
 /** An older save's bank is cut to this many times the price of its next rung. */
 export const MIGRATED_BANK_RUNGS = 1.5;
 

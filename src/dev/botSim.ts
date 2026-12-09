@@ -6,8 +6,8 @@
  * seconds. Loaded only in development builds (see main.ts). From the browser console:
  *
  *   await __bot.ladder('garden')                    // all eight gigs, child and keen
- *   await __bot.ready(); __bot.play('garden', 7, __bot.KEEN, 'pistol')   // one gig, one bot
- *   await __bot.batch([{ venue: 'garden', gig: 0, gun: 'pistol', profile: 'child' }], 8, 1)
+ *   await __bot.ready(); __bot.play('garden', 7, __bot.KEEN, 'shark_soaker')   // one gig, one bot
+ *   await __bot.batch([{ venue: 'garden', gig: 0, gun: 'shark_soaker', profile: 'child' }], 8, 1)
  *
  * The result of a run is the banked one: the Big Finish bonus is worked out with the same pure
  * rules the finish itself uses (bigFinishRules.planBows) and added to the total, so stars include
@@ -90,7 +90,7 @@ export function installBotSim(game: Phaser.Game): BotSim {
     worldId: string,
     gig: number,
     bot: BotProfile,
-    gunId = 'pistol',
+    gunId = 'shark_soaker',
     gunLevel = 1,
   ): RunResult | string => {
     // Starting before the first screen is up would stop BootScene mid-load: await `ready()` first.
@@ -212,7 +212,7 @@ export function installBotSim(game: Phaser.Game): BotSim {
     worldId: string,
     gig: number,
     bot: BotProfile,
-    gunId = 'pistol',
+    gunId = 'shark_soaker',
     gunLevel = 1,
   ): string => {
     const run = playRun(worldId, gig, bot, gunId, gunLevel);
@@ -223,7 +223,7 @@ export function installBotSim(game: Phaser.Game): BotSim {
 
   const ladder = async (
     worldId: string,
-    gunId = 'pistol',
+    gunId = 'shark_soaker',
     gigs: readonly number[] = [0, 1, 2, 3, 4, 5, 6, 7],
   ): Promise<string[]> => {
     await ready();

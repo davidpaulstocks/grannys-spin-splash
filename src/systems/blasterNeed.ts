@@ -11,12 +11,13 @@ import { GUN_LADDER } from '../entities/gun/gun.data';
 import { MAP_PLACES } from '../entities/world/mapPlaces.data';
 import type { SaveData } from '../types/save';
 
-/** How many new rungs a place asks for, by position on the journey: places 0 to 2 one each, 3 to 7 two, 8 to 16 three, 17 to 24 four. */
+/**
+ * How many new rungs a place asks for, by position on the journey. The owner, 2026-12-09: with a
+ * place now ONE show, 80 blasters over 25 places felt abundant, so a place asks for one new
+ * blaster (a first pass climbs the ladder's first 25 rungs and the other 53 are prizes beyond it).
+ */
 export const STRIDE_BANDS: readonly { readonly through: number; readonly stride: number }[] = [
-  { through: 2, stride: 1 },
-  { through: 7, stride: 2 },
-  { through: 16, stride: 3 },
-  { through: 24, stride: 4 },
+  { through: 24, stride: 1 },
 ];
 
 /** The star's fill with the previous place's blaster or weaker, with a place's own expected one, and its ceiling. */

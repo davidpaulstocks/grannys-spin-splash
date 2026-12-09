@@ -5,7 +5,7 @@ import { stealPerTick } from '../../src/entities/visitor/theft';
 import { BLOCKER, THIEF } from '../../src/entities/visitor/visitorTuning.data';
 import type { WorldDef } from '../../src/entities/world/world.types';
 import { WORLD_DEFS } from '../../src/entities/world/world.data';
-import { GUN_LADDER } from '../../src/entities/gun/gun.data';
+import { GUN_LADDER, RETIRED_GUN_IDS } from '../../src/entities/gun/gun.data';
 import { FIRST_PASS_GUNS, GIGS_PER_VENUE, gigFor } from '../../src/entities/world/gigs.data';
 import { UPRIGHT_TARGET_SCALE, starTargets } from '../../src/entities/world/starTargets';
 
@@ -135,7 +135,9 @@ describe('star targets', () => {
       const guns = FIRST_PASS_GUNS[world.id] ?? [];
       expect(guns).toHaveLength(GIGS_PER_VENUE);
       const order = guns.map((id) => GUN_LADDER.findIndex((g) => g.id === id));
-      expect(order.every((at) => at >= 0)).toBe(true);
+      // The Drip Pistol left the ladder (2026-12-09) but the old gig game still names it: it reads as x1.
+      const known = guns.every((id, at) => (order[at] ?? -1) >= 0 || RETIRED_GUN_IDS.includes(id));
+      expect(known).toBe(true);
       expect(order).toEqual([...order].sort((a, b) => a - b));
     }
   });

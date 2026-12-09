@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { GUN_DEFS } from '../../src/entities/gun/gun.data';
 import {
+  armPurchaseLock,
+  isFreshPurchase,
   isPurchaseLocked,
   lockAfterPurchase,
   unlockAfterShow,
@@ -17,8 +19,9 @@ describe('one blaster a show', () => {
     expect(isPurchaseLocked(save)).toBe(false);
     const locked = lockAfterPurchase(save);
     expect(isPurchaseLocked(locked)).toBe(true);
-    expect(isPurchaseLocked(unlockAfterShow(locked))).toBe(false);
-    expect(unlockAfterShow(unlockAfterShow(locked)).purchaseLockShows).toBe(0);
+    const played = armPurchaseLock(locked);
+    expect(isPurchaseLocked(unlockAfterShow(played))).toBe(false);
+    expect(unlockAfterShow(unlockAfterShow(played)).purchaseLockShows).toBe(0);
   });
 
   it('reads an older save with no field as unlocked', () => {
@@ -37,7 +40,7 @@ describe('one blaster a show', () => {
     expect(unlocks.unlockGun(second)).toBe(false);
     unlocks.grantGun(second);
     expect(unlocks.isGunUnlocked(second)).toBe(false);
-    saves.save(unlockAfterShow(saves.load()));
+    saves.save(unlockAfterShow(armPurchaseLock(saves.load())));
     expect(unlocks.unlockGun(second)).toBe(true);
   });
 
@@ -49,5 +52,38 @@ describe('one blaster a show', () => {
     expect(locked?.canAfford).toBe(false);
     expect(locked?.locked).toBe(true);
     expect(GUN_DEFS.length).toBeGreaterThan(3);
+  });
+
+  it('holds through the show that just ended: buy at its end, arrive, play the next, then unlock', () => {
+    localStorage.clear();
+    const saves = new SaveManager();
+    saves.save({ ...saves.load(), vault: 100_000_000 });
+    const unlocks = new UnlockManager(saves);
+    // Show N ends (bankShow), the player buys on its end card.
+    saves.save(unlockAfterShow(saves.load()));
+    expect(unlocks.unlockGun(unlocks.nextGunId() ?? '')).toBe(true);
+    expect(isFreshPurchase(saves.load())).toBe(true);
+    // Arrival on the map: the offer must not rise (locked), and no stray bank lifts it.
+    expect(nextReward(saves.load())?.canAfford).toBe(false);
+    saves.save(unlockAfterShow(saves.load()));
+    expect(isPurchaseLocked(saves.load())).toBe(true);
+    // Show N+1 starts with the new blaster, then finishes: unlocked.
+    saves.save(armPurchaseLock(saves.load()));
+    expect(isFreshPurchase(saves.load())).toBe(false);
+    expect(isPurchaseLocked(saves.load())).toBe(true);
+    saves.save(unlockAfterShow(saves.load()));
+    expect(isPurchaseLocked(saves.load())).toBe(false);
+    expect(nextReward(saves.load())?.canAfford).toBe(true);
+  });
+
+  it('a blaster bought before a show is started lifts when that show ends', () => {
+    localStorage.clear();
+    const saves = new SaveManager();
+    saves.save({ ...saves.load(), vault: 100_000_000 });
+    const unlocks = new UnlockManager(saves);
+    unlocks.unlockGun(unlocks.nextGunId() ?? '');
+    saves.save(armPurchaseLock(saves.load()));
+    saves.save(unlockAfterShow(saves.load()));
+    expect(isPurchaseLocked(saves.load())).toBe(false);
   });
 });

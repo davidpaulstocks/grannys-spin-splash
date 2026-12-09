@@ -29,6 +29,7 @@ import { COLOUR } from '../utils/colour';
 import { showLoadingBar } from './map/mapLoading';
 import { PREFETCH_AHEAD_MS, leaveArt, prefetchAhead } from './show/placeArtFor';
 import { saveManager } from '../systems/SaveManager';
+import { armAndCelebrate } from './show/NewBlasterFlourish';
 import { isFirstShowEver, isFreed, isRestored } from '../systems/Journey';
 import type { MapSceneData, ShowSceneData } from '../types/sceneData';
 import { CountIn } from './game/CountIn';
@@ -150,6 +151,7 @@ export class ShowScene extends Phaser.Scene {
       goTo: (key, worldId, data) => this._goTo(key, worldId, data),
     });
     this._flow.startClock();
+    armAndCelebrate(this, this._gun.name);
     kit.leader?.opening((i) => kit.hud.pulseStar(i));
     kit.input.on('first-input', () => this._countIn.tap());
     kit.input.on('pause', () => this._pauseGame());

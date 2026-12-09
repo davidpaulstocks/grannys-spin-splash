@@ -46,15 +46,14 @@ describe('the forty-eight themed blasters', () => {
 
 describe('the gun pictures a launch loads', () => {
   it('loads every gun owned and the next three to save for, in ladder order', () => {
-    expect(startupGunIds(['pistol', 'hose'])).toEqual([
-      'pistol',
-      'hose',
+    expect(startupGunIds(['shark_soaker'])).toEqual([
       'shark_soaker',
       'bubble_blitz',
       'squirter',
+      'slime_slinger',
     ]);
     const all = GUN_LADDER_DEFS.map((gun) => gun.id);
     expect(startupGunIds(all)).toEqual(all);
-    expect(startupGunIds(['squirter', 'pistol', 'unknown'])).toHaveLength(5);
+    expect(startupGunIds(['squirter', 'shark_soaker', 'unknown'])).toHaveLength(5);
   });
 });

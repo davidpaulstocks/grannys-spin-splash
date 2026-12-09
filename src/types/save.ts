@@ -76,6 +76,8 @@ export interface SaveData {
   economyVersion: number;
   /** Shows still to be finished before another blaster may be bought: set to 1 by a purchase, counted down by each finished show (systems/purchaseLock.ts). Absent from older saves; the default-merge fills in 0. */
   purchaseLockShows: number;
+  /** True once a show has been started since the last purchase; only then does a finished show lift the lock. Absent from older saves; read as false. */
+  purchaseLockArmed: boolean;
   /** The coins on the map and which have been collected. Absent from older saves; the default-merge fills in none. */
   mapCoins: MapCoinSet;
   /** The Grand Finale's button has appeared on the map with its fanfare (once, when the last place is restored). Absent from older saves; the default-merge fills in false. */

@@ -15,7 +15,7 @@
  */
 
 import { DEFAULT_GRANNY_ID, GRANNY_DEFS } from '../entities/granny/granny.data';
-import { DEFAULT_GUN_ID, GUN_DEFS } from '../entities/gun/gun.data';
+import { DEFAULT_GUN_ID, GUN_DEFS, RETIRED_GUN_IDS } from '../entities/gun/gun.data';
 import { GIGS_PER_VENUE } from '../entities/world/gigs.data';
 import { ECONOMY_VERSION, migrateEconomy } from './economyMigration';
 import { MAP_PLACES } from '../entities/world/mapPlaces.data';
@@ -88,6 +88,8 @@ export class SaveManager {
         free.length === 0
           ? merged
           : { ...merged, unlockedGuns: [...merged.unlockedGuns, ...free.map((g) => g.id)] };
+      // A retired blaster (the Drip Pistol, the Garden Hose) can no longer be the one in hand.
+      if (RETIRED_GUN_IDS.includes(merged.selectedGunId)) merged.selectedGunId = DEFAULT_GUN_ID;
       // A save from before the new economy has its bank cut once (and is written back stamped).
       const migrated = this._test === null ? migrateEconomy(owned) : owned;
       if (migrated !== owned) {
@@ -144,6 +146,7 @@ export class SaveManager {
       openedPlaces: everything ? MAP_PLACES.map((p) => p.id) : [],
       economyVersion: ECONOMY_VERSION,
       purchaseLockShows: 0,
+      purchaseLockArmed: false,
       mapCoins: { serial: 0, count: 0, value: 0, taken: [] },
       finaleSeen: false,
       gesturesDone: [],

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   GUN_ART_READY,
   GUN_DEFS,
+  RETIRED_GUN_IDS,
   GUN_LADDER,
   GUN_LADDER_DEFS,
   LADDER_BOOST_STEP,
@@ -17,11 +18,11 @@ import { GUN_MECHANICS } from '../../src/entities/gun/gunMechanics.data';
 import { THEMED_GUNS } from '../../src/entities/gun/gunThemed.data';
 import { powerRatingAt } from '../../src/entities/gun/gunLevels';
 
-const GUNS = 80;
+const GUNS = 78;
 const pairs = GUN_LADDER_DEFS.slice(1).map((g, i) => [GUN_LADDER_DEFS[i] ?? g, g] as const);
 
 describe('the gun ladder', () => {
-  it('has eighty guns, in order, with unique ids', () => {
+  it('has seventy-eight guns, in order, with unique ids', () => {
     expect(GUN_LADDER).toHaveLength(GUNS);
     expect(GUN_LADDER.map((g) => g.order)).toEqual(Array.from({ length: GUNS }, (_, i) => i + 1));
     expect(new Set(GUN_LADDER.map((g) => g.id)).size).toBe(GUNS);
@@ -117,12 +118,12 @@ describe('the gun ladder', () => {
     for (const g of GUN_LADDER) expect(g.cost, g.id).toBeLessThanOrEqual(5_000_000);
   });
 
-  it('keeps the three free starters', () => {
-    expect(GUN_LADDER.filter((g) => g.cost === 0).map((g) => g.id)).toEqual([
-      'pistol',
-      'hose',
-      'shark_soaker',
-    ]);
+  it('keeps one free starter, the Shark Soaker; the Drip Pistol and Garden Hose are off the ladder', () => {
+    expect(GUN_LADDER.filter((g) => g.cost === 0).map((g) => g.id)).toEqual(['shark_soaker']);
+    for (const id of RETIRED_GUN_IDS) {
+      expect(GUN_LADDER.some((g) => g.id === id)).toBe(false);
+      expect(GUN_DEFS.some((g) => g.id === id)).toBe(false);
+    }
   });
 
   it('gives every gun mechanics, a growing picture size and a rarity in ladder order', () => {
@@ -138,11 +139,11 @@ describe('the gun ladder', () => {
   });
 
   it('grows the displayed power rating 8% per upgrade level', () => {
-    const pistol = GUN_LADDER_DEFS.find((g) => g.id === 'pistol');
-    if (!pistol) throw new Error('no pistol');
-    expect(powerRatingAt(pistol, 1)).toBe(100);
-    expect(powerRatingAt(pistol, 2)).toBe(108);
-    expect(powerRatingAt(pistol, MAX_GUN_LEVEL)).toBe(132);
+    const first = GUN_LADDER_DEFS.find((g) => g.id === 'shark_soaker');
+    if (!first) throw new Error('no shark soaker');
+    expect(powerRatingAt(first, 1)).toBe(200);
+    expect(powerRatingAt(first, 2)).toBe(216);
+    expect(powerRatingAt(first, MAX_GUN_LEVEL)).toBe(264);
   });
 
   it('only includes painted guns in the game, and each has its picture and nozzle', () => {
