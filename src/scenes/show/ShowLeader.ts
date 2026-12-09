@@ -17,6 +17,7 @@ import {
   leaderPictureKey,
   type BandleaderDef,
 } from '../../entities/bandleader/bandleader.data';
+import { headOf, slumpBox } from './leaderSlump';
 import { EASE } from '../../utils/tween';
 import { widthAtHeight } from '../../utils/onDemandArt';
 import {
@@ -124,7 +125,7 @@ export class ShowLeader {
     return this._freed;
   }
 
-  /** True while it is locked in the cage. */
+  /** Locked in the cage. */
   get caged(): boolean {
     return this._cage !== null && !this._freed;
   }
@@ -152,10 +153,7 @@ export class ShowLeader {
     this._fadeTo(1 - colourShare(Math.min(done, ACT_COUNT), false));
   }
 
-  /**
-   * Act `act` (0-based) is won: a share of its colour returns and its padlock is taken off for the
-   * big moment to break (null when there is no cage or the lock is already open).
-   */
+  /** Act `act` is won: some colour returns and its padlock comes off to break (null if none). */
   takePadlock(act: number): PadlockPicture | null {
     if (!this.caged || !this._cage) return null;
     this.setActs(act + 1);
@@ -178,11 +176,7 @@ export class ShowLeader {
     this._cage.shatter(spawn);
   }
 
-  /**
-   * The leader leaps from where it is (its cage or its place) in a big arc to the stage spot beside
-   * Granny, lands with a bounce (`onLand` is called then) and stays, in full colour, bobbing on the
-   * beat. `grannyX` is Granny's middle; it lands on its own side of her.
-   */
+  /** Leaps in a big arc to the stage spot beside Granny (`grannyX`), lands (`onLand`) and bobs on the beat. */
   leapToStage(grannyX: number, onLand: (feet: Pt) => void): void {
     if (this._staged) return;
     this._staged = true;
@@ -195,17 +189,16 @@ export class ShowLeader {
     leapBox(this._scene, this._box, feet, LEADER_STAGE.heightGain, () => this._land(feet, onLand));
   }
 
-  /** Whether it has leapt to the stage. */
   get staged(): boolean {
     return this._staged;
   }
 
-  /** Dances harder on the beat while the Frenzy lasts. */
+  /** Dances harder in the Frenzy. */
   setDancing(on: boolean): void {
     this._dancing = on;
   }
 
-  /** Runs along the ground to `feet`, shrinking to `heightPx` tall, then hides (it is a figure in the rescued row now); `onArrive` is called then. */
+  /** Runs to `feet`, shrinks to `heightPx`, hides (now a figure in the rescued row), then `onArrive`. */
   runTo(feet: Pt, heightPx: number, ms: number, onArrive: () => void): void {
     if (!this._staged) return;
     this._bobbing = false;
@@ -216,12 +209,19 @@ export class ShowLeader {
     });
   }
 
-  /** The last seconds: a caged leader shakes its cage in panic (a free one does nothing). */
+  /** Last seconds: a caged leader shakes its cage in panic. */
   panic(times: number, degrees: number): void {
     if (this.caged) this._cage?.rattle(times, degrees);
   }
 
-  /** The final bow: dips forward and back up. */
+  /** Show lost: the cage clangs, the creature slumps; returns the point over its head. */
+  slump(): Pt {
+    this._cage?.rattle(1, 9);
+    slumpBox(this._scene, this._box);
+    return headOf(this._box, this._height);
+  }
+
+  /** The final bow. */
   bow(): void {
     if (!this._staged) return;
     this._scene.tweens.killTweensOf(this._box);
