@@ -73,11 +73,11 @@ describe('what a first journey pays a middling player', () => {
     }
   });
 
-  it('sizes the chest at about a third of a win at the expected blaster', () => {
+  it('sizes the chest at about a tenth of a win at the expected blaster', () => {
     for (let index = 0; index < MAP_PLACES.length; index++) {
       const win = attemptTotal(index, expectedIndex(index));
-      expect(chestCoinsFor(index) / win).toBeGreaterThan(0.31);
-      expect(chestCoinsFor(index) / win).toBeLessThan(0.36);
+      expect(chestCoinsFor(index) / win).toBeGreaterThan(0.09);
+      expect(chestCoinsFor(index) / win).toBeLessThan(0.115);
     }
   });
 });

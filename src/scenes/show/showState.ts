@@ -53,6 +53,8 @@ export interface ShowState {
   lastSecond: number;
   /** The coins of this show already put in the save (the end card banks them once; an Encore resumes the show). */
   bankedCoins: number;
+  /** The in-play "next blaster affordable" cue has played this show (once a show). */
+  affordCued: boolean;
 }
 
 /** A show about to begin. */
@@ -75,6 +77,7 @@ export function newShowState(): ShowState {
     driedOut: false,
     encoreUsed: false,
     bankedCoins: 0,
+    affordCued: false,
     timeLeftMs: Infinity,
     limitMs: Infinity,
     timeScale: 1,

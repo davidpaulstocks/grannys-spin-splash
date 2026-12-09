@@ -3,6 +3,7 @@
  * price (on the button). An owned blaster has nothing to buy. Pure over the save.
  */
 
+import { isPurchaseLocked } from '../../systems/purchaseLock';
 import { canTryBlaster } from '../../systems/Rewards';
 import { saveManager } from '../../systems/SaveManager';
 import { adBlasterReady } from '../../ui/gunTrial';
@@ -31,6 +32,7 @@ export function gunCardState(unlocks: UnlockManager, def: GunDef): GunCardState 
   // Upgrades were removed (the owner, 2026-12-07: "very confusing... given we have so many guns"):
   // an owned blaster has nothing to buy. A level bought in an older save still counts.
   const price = owned ? null : def.cost;
+  const purchaseLocked = isPurchaseLocked(saveManager.load());
   return {
     gunId: def.id,
     owned,
@@ -38,7 +40,8 @@ export function gunCardState(unlocks: UnlockManager, def: GunDef): GunCardState 
     // Not owned: the coin multiplier alone (a coin is drawn beside it); the sentence about its jet went.
     rows: [plain(multiplier(gunAtLevel(def, owned ? level : 1).coinBoost))],
     price,
-    canAfford: price !== null && unlocks.getVault() >= price,
+    canAfford: price !== null && unlocks.getVault() >= price && !purchaseLocked,
+    purchaseLocked: !owned && purchaseLocked && price !== null && unlocks.getVault() >= price,
     progress: price === null || price <= 0 ? 1 : Math.min(1, unlocks.getVault() / price),
     canGetByAd: !owned && canGetByAd(def.id),
   };

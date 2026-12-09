@@ -1,8 +1,7 @@
 /**
- * Everything the Show is made of, built once per scene run: the band on the wall, Granny and her
- * blaster, the water and what it hits, aim and tap-to-blast, the colour returning to the picture,
- * the HUD and the pay clock, and the light and music reactions. These are the same pieces a gig
- * composes; the scene wires them to the show's rules.
+ * Everything the Show is made of, built once per scene run: the band, Granny and her blaster, the
+ * water and what it hits, aim and tap-to-blast, the returning colour, the HUD and pay clock, and
+ * the light and music reactions; the scene wires them to the show's rules.
  */
 
 import type Phaser from 'phaser';
@@ -91,6 +90,7 @@ export interface ShowKit {
   readonly bloom: ColourBloom | null;
   readonly hud: ShowHud;
   readonly pay: ShowPay;
+  readonly scene: Phaser.Scene;
   readonly music: MusicReactions;
   readonly lights: Pick<LightShow, 'update' | 'hintMissing' | 'fullPop' | 'rest'>;
   readonly flair: LevelUpFlair;
@@ -243,6 +243,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
   createPauseButton(scene, input, c.onPause);
   const progress = new ProgressWatch<Spinner>();
   return {
+    scene,
     wall,
     granny,
     gunSprite,

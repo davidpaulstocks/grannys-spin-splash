@@ -9,6 +9,7 @@ import { MAX_SPINNER_SPEED } from '../../entities/spinner/spinner.data';
 import { SpinnerState } from '../../entities/spinner/spinner.types';
 import { LEVEL_UP_ACCENT } from '../game/levelUpAccent';
 import { TAP_HINT_MARGIN } from './gestures';
+import { maybeAffordCue } from './AffordCue';
 import { countdownBeat } from './ShowCountdown';
 import type { ShowFlow } from './ShowFlow';
 import type { ShowKit } from './showKit';
@@ -93,6 +94,7 @@ export function runExtras(kit: ShowKit, state: ShowState, time: number, delta: n
   kit.fx.update(time, playing);
   kit.leader?.update(kit.gestures.beatPhase(time));
   const acting = playing && state.phase === 'play';
+  if (acting) maybeAffordCue(kit, state);
   // No visitors and no Dry-lings in the Grand Finale.
   const visiting = acting && !state.celebration;
   // The hands teach, they do not nag: they show only when the band has made no progress for a moment.

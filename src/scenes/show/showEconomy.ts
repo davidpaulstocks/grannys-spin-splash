@@ -13,6 +13,7 @@ import { GUN_LADDER } from '../../entities/gun/gun.data';
 import { blasterFill } from '../../systems/blasterNeed';
 import { bowBonus } from '../game/bigFinishRules';
 import { PAY_TICK_MS } from '../game/GigScore';
+import { PAY_SCALE } from './payScale';
 import { padlockBonus } from './climax/climaxRules';
 import { rampAt } from './journeyRamp';
 import { SHOW_TIME_S, timeBonus } from './showClock';
@@ -67,7 +68,7 @@ export function attemptPay(
 ): AttemptPay {
   const place = MAP_PLACES[placeIndex];
   const world = WORLD_DEFS.find((w) => w.id === place?.id);
-  const boost = GUN_LADDER[ownedIndex]?.coinBoost ?? 1;
+  const boost = (GUN_LADDER[ownedIndex]?.coinBoost ?? 1) * PAY_SCALE;
   if (!world) return { played: 0, winOnly: 0, won: false };
   const ramp = rampAt(placeIndex, MAP_PLACES.length);
   const band = Math.min(fullBand(world), ramp.bandCap);

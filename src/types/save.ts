@@ -74,6 +74,8 @@ export interface SaveData {
   openedPlaces: string[];
   /** The economy the save's coins were earned under (systems/economyMigration.ts). Absent from older saves, which read as 0 and have their bank cut once. */
   economyVersion: number;
+  /** Shows still to be finished before another blaster may be bought: set to 1 by a purchase, counted down by each finished show (systems/purchaseLock.ts). Absent from older saves; the default-merge fills in 0. */
+  purchaseLockShows: number;
   /** The coins on the map and which have been collected. Absent from older saves; the default-merge fills in none. */
   mapCoins: MapCoinSet;
   /** The Grand Finale's button has appeared on the map with its fanfare (once, when the last place is restored). Absent from older saves; the default-merge fills in false. */

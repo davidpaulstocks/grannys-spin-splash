@@ -4,6 +4,7 @@
 
 import type Phaser from 'phaser';
 
+import { COLOUR } from '../utils/colour';
 import { formatCount } from '../systems/Rewards';
 import { createButton } from './Button';
 import { shake } from './gunCardParts';
@@ -24,6 +25,24 @@ const PRICE_BAR_HEIGHT = 20;
 export const PRICE_BAR_RESERVE = 34;
 /** Half the `lg` button's height. */
 const LG_HALF = 42;
+/** The padlock on a BUY that waits: its size, stroke, how far in from the button's right edge it sits, and its shackle's proportions. */
+const PADLOCK_SIZE = 28;
+const PADLOCK_STROKE = 3;
+const LOCK_INSET = 40;
+const PADLOCK_ARC_Y = 0.35;
+const PADLOCK_ARC_R = 0.28;
+
+/** A small padlock for a BUY that waits for the next show (one blaster a show). */
+function drawPadlock(scene: Phaser.Scene, x: number, y: number): Phaser.GameObjects.Graphics {
+  const g = scene.add.graphics({ x, y });
+  g.lineStyle(PADLOCK_STROKE, COLOUR.ink, 1);
+  g.strokeCircle(0, -PADLOCK_SIZE * PADLOCK_ARC_Y, PADLOCK_SIZE * PADLOCK_ARC_R);
+  g.fillStyle(COLOUR.sunnyGold, 1);
+  g.fillRoundedRect(-PADLOCK_SIZE / 2, -PADLOCK_SIZE / 4, PADLOCK_SIZE, PADLOCK_SIZE * 0.8, 4);
+  g.lineStyle(PADLOCK_STROKE, COLOUR.ink, 1);
+  g.strokeRoundedRect(-PADLOCK_SIZE / 2, -PADLOCK_SIZE / 4, PADLOCK_SIZE, PADLOCK_SIZE * 0.8, 4);
+  return g;
+}
 
 /** The row as text, for the current counted values `a` and `b`. */
 export function rowText(row: GunCardRow, a: number, b: number): string {
@@ -109,6 +128,8 @@ export function addHeroButtons(
     });
   }
   parent.add(button);
+  if (state.purchaseLocked === true)
+    parent.add(drawPadlock(scene, buyX + minWidth / 2 - LOCK_INSET, buyY));
   if (!owned && !state.canAfford && state.progress !== undefined) {
     addPriceBar(
       scene,

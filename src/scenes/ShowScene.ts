@@ -19,6 +19,7 @@ import { queueGunArt } from '../entities/gun/gunArtLoader';
 import { DEFAULT_GUN_ID, GUN_DEFS } from '../entities/gun/gun.data';
 import type { GunDef } from '../entities/gun/gun.types';
 import { gunAtLevel, gunLevelIn } from '../entities/gun/gunLevels';
+import { payScaledGun } from './show/payScale';
 import { MAX_SPINNER_SPEED } from '../entities/spinner/spinner.data';
 import type { WorldDef } from '../entities/world/world.types';
 import { drawWorldBackground, preloadWorldBackground } from '../entities/world/worldBackgrounds';
@@ -89,7 +90,7 @@ export class ShowScene extends Phaser.Scene {
     const save = saveManager.load();
     const id = data.gunId ?? save.selectedGunId ?? DEFAULT_GUN_ID;
     const base = GUN_DEFS.find((g) => g.id === id) ?? GUN_DEFS[0];
-    if (base) this._gun = gunAtLevel(base, gunLevelIn(save.gunLevels, base.id));
+    if (base) this._gun = payScaledGun(gunAtLevel(base, gunLevelIn(save.gunLevels, base.id)));
   }
 
   /** The blaster's picture and the place's painting must be in before create(); a loading bar shows meanwhile. */

@@ -57,6 +57,15 @@ export const LATER_FILL_KNOTS: readonly (readonly [number, number])[] = [
   [24, LAST_PLACE_FILL],
 ];
 
+/**
+ * From the second place on the star fills this much slower than the table above (the owner,
+ * 2026-12-09: "you underestimated how many stars earn each place"), but never below
+ * `HARDEST_FILL`: at 1.3 the economy model's middling player still wins in the 30 seconds with the
+ * expected blaster, only just, and a rung short is too slow. The Garden stays gentle.
+ */
+export const HARDER_FILL_FACTOR = 0.8;
+export const HARDEST_FILL = 1.3;
+
 /** The fill at journey position `index` along `LATER_FILL_KNOTS`. */
 export function laterFill(index: number): number {
   for (let i = 1; i < LATER_FILL_KNOTS.length; i++) {
@@ -72,15 +81,21 @@ function along(from: number, to: number, step: number, steps: number): number {
   return steps <= 0 ? to : from + ((to - from) * Math.min(steps, Math.max(0, step))) / steps;
 }
 
+/** A plain fill made harder for the second place on. */
+function harder(fill: number): number {
+  return Math.max(HARDEST_FILL, fill * HARDER_FILL_FACTOR);
+}
+
 /** The ramp of the place at `index` on a journey of `places` places. */
 export function rampAt(index: number, places: number): JourneyRamp {
   const opening = OPENING_RAMPS[index];
-  if (opening !== undefined) return opening;
+  if (opening !== undefined)
+    return index === 0 ? opening : { ...opening, fill: harder(opening.fill) };
   const last = OPENING_RAMPS[OPENING_RAMPS.length - 1] ?? PLAIN_RAMP;
   const step = index - (OPENING_RAMPS.length - 1);
   const steps = places - OPENING_RAMPS.length;
   return {
-    fill: laterFill(index),
+    fill: harder(laterFill(index)),
     decay: along(last.decay, LAST_PLACE_DECAY, step, steps),
     bandCap: PLAIN_RAMP.bandCap,
   };

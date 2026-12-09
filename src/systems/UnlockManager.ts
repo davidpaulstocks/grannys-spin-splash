@@ -13,6 +13,7 @@ import { WORLD_DEFS } from '../entities/world/world.data';
 import type { SaveManager } from './SaveManager';
 import { isVenueOpen } from './Progress';
 import { blasterBought } from './funnel';
+import { isPurchaseLocked, lockAfterPurchase } from './purchaseLock';
 
 /** Blasters a new save already holds (the two that cost nothing), so purchases can be counted. */
 const FREE_STARTER_GUNS = GUN_DEFS.filter((g) => g.cost === 0).length;
@@ -67,10 +68,10 @@ export class UnlockManager {
     return GUN_DEFS.find((g) => !owned.includes(g.id))?.id ?? null;
   }
 
-  /** Spends coins to unlock a gun. Returns false if already unlocked, if it is not the next rung up the ladder, or if the vault is short. */
+  /** Spends coins to unlock a gun. Returns false if already unlocked, if buying is locked (one blaster a show), if it is not the next rung up the ladder, or if the vault is short. */
   unlockGun(id: string): boolean {
     const def = GUN_DEFS.find((g) => g.id === id);
-    if (!def || this.nextGunId() !== id) return false;
+    if (!def || this.nextGunId() !== id || isPurchaseLocked(this._save.load())) return false;
     return this._unlock(id, def.cost);
   }
 
@@ -109,8 +110,8 @@ export class UnlockManager {
   /** Grants a gun for free — a successful rewarded-ad watch (CLAUDE.md §11.1/§11.4), never a purchase. Only the next rung up the ladder: anything else is ignored. */
   grantGun(id: string): void {
     const save = this._save.load();
-    if (save.unlockedGuns.includes(id) || this.nextGunId() !== id) return;
-    this._save.save({ ...save, unlockedGuns: [...save.unlockedGuns, id] });
+    if (save.unlockedGuns.includes(id) || this.nextGunId() !== id || isPurchaseLocked(save)) return;
+    this._save.save(lockAfterPurchase({ ...save, unlockedGuns: [...save.unlockedGuns, id] }));
   }
 
   /**
@@ -149,11 +150,13 @@ export class UnlockManager {
     const save = this._save.load();
     if (save.unlockedGuns.includes(id)) return false;
     if (save.vault < cost) return false;
-    this._save.save({
-      ...save,
-      vault: save.vault - cost,
-      unlockedGuns: [...save.unlockedGuns, id],
-    });
+    this._save.save(
+      lockAfterPurchase({
+        ...save,
+        vault: save.vault - cost,
+        unlockedGuns: [...save.unlockedGuns, id],
+      }),
+    );
     return true;
   }
 }

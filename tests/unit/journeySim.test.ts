@@ -16,10 +16,10 @@ const MAP_COINS_SHARE = 0.3;
 /** The bank may never pass this many times the price of the next rung not owned. */
 const MAX_BANK_RUNGS = 3;
 /** A player short of the rung they need is never more than about this many attempts from affording it. */
-const MAX_ATTEMPTS_TO_AFFORD = 3;
+const MAX_ATTEMPTS_TO_AFFORD = 4;
 /** The middling player's average attempts a place from the fourth place on. */
 const ATTEMPTS_MIN = 1.5;
-const ATTEMPTS_MAX = 3.5;
+const ATTEMPTS_MAX = 3.8;
 /** A runaway guard: no place takes more attempts than this. */
 const ATTEMPT_CAP = 40;
 
@@ -40,6 +40,8 @@ interface Journey {
   readonly attemptsByPlace: readonly number[];
   readonly peak: number;
   readonly total: number;
+  /** The shows after which the bank could have bought two rungs (there should be none). */
+  readonly twoAfforded: readonly string[];
 }
 
 /** The bank over the price of the next rung not owned (the rung after `best`), or 0 when every rung is owned. */
@@ -56,6 +58,7 @@ function bankOverNext(bank: number, best: number): number {
  * starters (best rung 2).
  */
 function play(winScale: number): Journey {
+  const twoAfforded: string[] = [];
   let bank = 0;
   let best = 2;
   let peak = 0;
@@ -71,7 +74,10 @@ function play(winScale: number): Journey {
       const nextPrice = LADDER_PRICES[best + 1] ?? 0;
       bank += earned + Math.round(nextPrice * MAP_COINS_SHARE);
       total += earned;
-      while ((LADDER_PRICES[best + 1] ?? Infinity) <= bank) {
+      // One blaster a show (`systems/purchaseLock`): the bank never lets two rungs be afforded after a show.
+      const second = (LADDER_PRICES[best + 1] ?? Infinity) + (LADDER_PRICES[best + 2] ?? Infinity);
+      if (bank >= second) twoAfforded.push(`place ${index} attempt ${attempt}`);
+      if ((LADDER_PRICES[best + 1] ?? Infinity) <= bank) {
         bank -= LADDER_PRICES[best + 1] ?? 0;
         best += 1;
       }
@@ -94,7 +100,7 @@ function play(winScale: number): Journey {
     }
     attemptsByPlace.push(ATTEMPT_CAP);
   });
-  return { steps, attemptsByPlace, peak, total };
+  return { steps, attemptsByPlace, peak, total, twoAfforded };
 }
 
 const middling = play(1);
@@ -126,13 +132,17 @@ describe('a simulated journey', () => {
       }
     });
 
+    it(`never lets the ${name} player afford two new rungs after one show`, () => {
+      expect(journey.twoAfforded).toEqual([]);
+    });
+
     it(`finishes the ${name} player's journey under 9,999,999 in earnings a place and never sticks`, () => {
       expect(Math.max(...journey.attemptsByPlace)).toBeLessThan(ATTEMPT_CAP);
       for (const s of journey.steps) expect(s.pay).toBeLessThan(9_999_999);
     });
   }
 
-  it('takes the middling player 1.5 to 3.5 attempts a place on average from the fourth place', () => {
+  it('takes the middling player 1.5 to 3.8 attempts a place on average from the fourth place', () => {
     const later = middling.attemptsByPlace.slice(3);
     const mean = later.reduce((a, b) => a + b, 0) / later.length;
     expect(mean).toBeGreaterThanOrEqual(ATTEMPTS_MIN);

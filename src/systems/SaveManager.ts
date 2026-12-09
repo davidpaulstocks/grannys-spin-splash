@@ -143,6 +143,7 @@ export class SaveManager {
         : {},
       openedPlaces: everything ? MAP_PLACES.map((p) => p.id) : [],
       economyVersion: ECONOMY_VERSION,
+      purchaseLockShows: 0,
       mapCoins: { serial: 0, count: 0, value: 0, taken: [] },
       finaleSeen: false,
       gesturesDone: [],

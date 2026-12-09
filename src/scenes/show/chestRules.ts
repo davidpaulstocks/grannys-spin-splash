@@ -11,7 +11,7 @@ import type { SaveManager } from '../../systems/SaveManager';
 import { attemptTotal } from './showEconomy';
 
 /** The chest holds this share of what a middling show at the place pays with the blaster it expects. */
-export const CHEST_SHARE = 1 / 3;
+export const CHEST_SHARE = 0.1;
 /** Chests are rounded to this many significant figures. */
 const CHEST_FIGURES = 2;
 

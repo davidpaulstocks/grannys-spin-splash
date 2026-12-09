@@ -8,6 +8,7 @@ import {
   nextRungPrice,
 } from '../../src/systems/economyMigration';
 import { SaveManager } from '../../src/systems/SaveManager';
+import { unlockAfterShow } from '../../src/systems/purchaseLock';
 import { UnlockManager } from '../../src/systems/UnlockManager';
 import type { SaveData } from '../../src/types/save';
 
@@ -81,7 +82,7 @@ describe('buying is strictly the next rung', () => {
     expect(unlocks.isGunUnlocked(later?.id ?? '')).toBe(false);
   });
 
-  it('buys the next rung, then the one after it', () => {
+  it('buys the next rung, then the one after it once a show has been finished', () => {
     const saves = new SaveManager();
     saves.save({ ...saves.load(), vault: 100_000_000 });
     const unlocks = new UnlockManager(saves);
@@ -89,6 +90,9 @@ describe('buying is strictly the next rung', () => {
     expect(unlocks.buy({ kind: 'gun', id: first })).toBe(true);
     const second = unlocks.nextGunId() ?? '';
     expect(second).not.toBe(first);
+    // One blaster a show: buying is locked until a show is finished.
+    expect(unlocks.buy({ kind: 'gun', id: second })).toBe(false);
+    saves.save(unlockAfterShow(saves.load()));
     expect(unlocks.buy({ kind: 'gun', id: second })).toBe(true);
   });
 

@@ -19,6 +19,8 @@ export interface GunCardState {
   /** Coins the action costs; null at the maximum level. */
   readonly price: number | null;
   readonly canAfford: boolean;
+  /** The coins are there but buying is locked until the next show is finished (one blaster a show): a greyed BUY with a padlock. */
+  readonly purchaseLocked?: boolean;
   /** Coins held as a share of the price (0 to 1), for the bar under a blaster that cannot be afforded yet. */
   readonly progress?: number;
   /** The next blaster, not yet affordable: it may be had now for a rewarded video. */

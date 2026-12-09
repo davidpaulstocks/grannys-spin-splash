@@ -14,6 +14,7 @@ import type { WorldDef } from '../entities/world/world.types';
 import type { SaveData } from '../types/save';
 import { formatCount, formatMultiplier } from '../utils/formatCount';
 import { nextLockedVenue } from './Progress';
+import { isPurchaseLocked } from './purchaseLock';
 
 export type RewardKind = 'gun' | 'granny' | 'upgrade';
 
@@ -27,6 +28,8 @@ export interface NextReward {
   /** Coins held. */
   readonly have: number;
   readonly canAfford: boolean;
+  /** Buying is locked until the next show is finished (one blaster a show); `canAfford` is false meanwhile. */
+  readonly locked: boolean;
   /** `have / cost`, 0 to 1. */
   readonly progress: number;
   /** One short line a child reads at a glance: what owning it does. */
@@ -72,7 +75,7 @@ export function gunPerk(gun: GunDef, level = 1): string {
   return level > 1 ? `Level ${level} · ${effect}` : effect;
 }
 
-type Candidate = Omit<NextReward, 'have' | 'canAfford' | 'progress'>;
+type Candidate = Omit<NextReward, 'have' | 'canAfford' | 'locked' | 'progress'>;
 
 /**
  * The next thing the player does not own, in price order across guns and
@@ -100,14 +103,18 @@ export function nextReward(save: SaveData): NextReward | null {
   return {
     ...cheapest,
     have: save.vault,
-    canAfford: save.vault >= cheapest.cost,
+    canAfford: save.vault >= cheapest.cost && !isPurchaseLocked(save),
+    locked: isPurchaseLocked(save),
     progress: cheapest.cost <= 0 ? 1 : Math.min(1, Math.max(0, save.vault / cheapest.cost)),
   };
 }
 
 /** True when the Shop has something the player can buy now: a blaster they do not own. Drives the dot on Home's SHOP button. */
 export function shopHasNews(save: SaveData): boolean {
-  return GUN_DEFS.some((g) => !save.unlockedGuns.includes(g.id) && save.vault >= g.cost);
+  return (
+    GUN_DEFS.some((g) => !save.unlockedGuns.includes(g.id) && save.vault >= g.cost) &&
+    !isPurchaseLocked(save)
+  );
 }
 
 /** A blaster the results screen hands over by itself: which one, and whether it has to be bought first. */
@@ -138,7 +145,7 @@ export function affordableBlaster(save: SaveData): NextReward | null {
 /** The blaster that may be tried for a rewarded video: the next one up the ladder, while it cannot be bought and has not been tried. */
 export function trialBlaster(save: SaveData): string | null {
   const next = nextReward(save);
-  if (!next || next.kind !== 'gun' || next.canAfford) return null;
+  if (!next || next.kind !== 'gun' || next.canAfford || next.locked) return null;
   return save.triedGuns.includes(next.id) ? null : next.id;
 }
 

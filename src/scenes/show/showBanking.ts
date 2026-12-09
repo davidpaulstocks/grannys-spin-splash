@@ -6,6 +6,7 @@
 
 import { placeIndexOf } from '../../systems/blasterNeed';
 import { isPassed, placeStars, recordShow, type ShowRecord } from '../../systems/Journey';
+import { unlockAfterShow } from '../../systems/purchaseLock';
 import { nextReward, type NextReward } from '../../systems/Rewards';
 import type { SaveManager } from '../../systems/SaveManager';
 import { mintCoinSet } from '../map/mapCoinRules';
@@ -43,6 +44,8 @@ export interface BankedShow {
 
 /** Banks the show and returns what the end card needs. */
 export function bankShow(saves: SaveManager, input: BankInput): BankedShow {
+  // A show finished (win or Almost!) lifts the one-blaster-a-show lock.
+  saves.save(unlockAfterShow(saves.load()));
   const before = placeStars(saves.load(), input.worldId);
   const bankBefore = saves.load().vault;
   const record = recordShow(saves.load(), input.worldId, input.stars, input.coins);
