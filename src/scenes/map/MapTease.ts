@@ -7,7 +7,7 @@
 
 import type Phaser from 'phaser';
 
-import { bandleaderFor } from '../../entities/bandleader/bandleader.data';
+import { bandleaderFor, leaderPictures } from '../../entities/bandleader/bandleader.data';
 import { loadPictures } from '../../utils/onDemandArt';
 import { CAGE_PICTURES } from '../show/cageArt';
 import type { BuiltMap } from './buildMap';
@@ -52,8 +52,11 @@ export class MapTease {
       if (this._showing.has(id)) continue;
       const leader = bandleaderFor(id);
       if (!leader) continue;
-      if (!this._scene.textures.exists(leader.spriteKey)) {
-        this._fetch(id, leader.spriteKey, leader.path);
+      if (
+        !this._scene.textures.exists(leader.sadKey) &&
+        !this._scene.textures.exists(leader.spriteKey)
+      ) {
+        this._fetch(id, leaderPictures(leader, true));
         continue;
       }
       const spot = this._model.places.find((p) => p.id === id);
@@ -64,11 +67,11 @@ export class MapTease {
   }
 
   /** Fetches a bandleader's picture and the cage once; the next tick shows it if it is still wanted. */
-  private _fetch(id: string, key: string, path: string): void {
+  private _fetch(id: string, pictures: readonly { key: string; path: string }[]): void {
     if (this._fetching.has(id)) return;
     this._fetching.add(id);
-    loadPictures(this._scene, [...CAGE_PICTURES, { key, path }], () => {
-      if (this._scene.textures.exists(key)) this._fetching.delete(id);
+    loadPictures(this._scene, [...CAGE_PICTURES, ...pictures], () => {
+      this._fetching.delete(id);
     });
   }
 }

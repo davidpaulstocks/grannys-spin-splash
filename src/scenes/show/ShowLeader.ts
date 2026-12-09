@@ -12,7 +12,11 @@
 
 import Phaser from 'phaser';
 
-import { bandleaderFor } from '../../entities/bandleader/bandleader.data';
+import {
+  bandleaderFor,
+  leaderPictureKey,
+  type BandleaderDef,
+} from '../../entities/bandleader/bandleader.data';
 import { EASE } from '../../utils/tween';
 import { widthAtHeight } from '../../utils/onDemandArt';
 import {
@@ -36,6 +40,7 @@ const SKETCH_KEY_PREFIX = 'show-leader-sketch-';
 export class ShowLeader {
   private readonly _box: Phaser.GameObjects.Container;
   private readonly _sketch: Phaser.GameObjects.Image;
+  private readonly _colour: Phaser.GameObjects.Image;
   private readonly _sketchKey: string;
   private readonly _cage: ShowCage | null;
   private readonly _home: Pt;
@@ -56,7 +61,7 @@ export class ShowLeader {
     private readonly _scene: Phaser.Scene,
     worldId: string,
     private readonly _restoredBefore: boolean,
-    key: string,
+    private readonly _def: BandleaderDef,
   ) {
     const spot = leaderSpot(wallBottomFor(worldId));
     this._footY = spot.footY;
@@ -64,8 +69,12 @@ export class ShowLeader {
     this._height = spot.height;
     this._home = { x: spot.x, y: spot.footY };
     this._stand = this._home;
+    const caged = !_restoredBefore;
+    const loaded = (k: string): boolean => _scene.textures.exists(k);
+    const key = leaderPictureKey(_def, caged, loaded) ?? _def.spriteKey;
     const width = widthAtHeight(_scene, key, spot.height);
-    const colour = _scene.add.image(0, 0, key).setOrigin(0.5, 1).setDisplaySize(width, spot.height);
+    this._colour = _scene.add.image(0, 0, key).setOrigin(0.5, 1).setDisplaySize(width, spot.height);
+    const colour = this._colour;
     this._sketchKey = SKETCH_KEY_PREFIX + worldId;
     const source = _scene.textures.get(key).getSourceImage() as PictureSource;
     addSketchTexture(_scene, this._sketchKey, source, source.width, source.height, 'stretch');
@@ -99,8 +108,10 @@ export class ShowLeader {
   /** Builds the leader of `worldId`'s place, or null when its picture has not been loaded. */
   static create(scene: Phaser.Scene, worldId: string, restoredBefore: boolean): ShowLeader | null {
     const def = bandleaderFor(worldId);
-    if (!def || !scene.textures.exists(def.spriteKey)) return null;
-    return new ShowLeader(scene, worldId, restoredBefore, def.spriteKey);
+    if (!def || leaderPictureKey(def, !restoredBefore, (k) => scene.textures.exists(k)) === null) {
+      return null;
+    }
+    return new ShowLeader(scene, worldId, restoredBefore, def);
   }
 
   /** Where it stands when free and how big (for the dev tools and the screenshots). */
@@ -162,6 +173,7 @@ export class ShowLeader {
   shatterCage(spawn: (info: CageShatterInfo) => void): void {
     if (!this._cage || this._freed) return;
     this._freed = true;
+    this._wearHappy();
     this._fadeTo(0);
     this._cage.shatter(spawn);
   }
@@ -175,6 +187,7 @@ export class ShowLeader {
     if (this._staged) return;
     this._staged = true;
     this._freed = true;
+    this._wearHappy();
     this._fadeTo(0);
     this._scene.tweens.killTweensOf(this._box);
     const side = this._x < grannyX ? -1 : 1;
@@ -263,6 +276,15 @@ export class ShowLeader {
       yoyo: true,
       ease: EASE.standardOut,
     });
+  }
+
+  /** Freed: the sad picture gives way to the happy one (the same one when no sad picture was loaded). */
+  private _wearHappy(): void {
+    const key = this._def.spriteKey;
+    if (!this._scene.textures.exists(key)) return;
+    this._colour
+      .setTexture(key)
+      .setDisplaySize(widthAtHeight(this._scene, key, this._height), this._height);
   }
 
   private _fadeTo(target: number): void {

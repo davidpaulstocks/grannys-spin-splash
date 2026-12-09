@@ -7,7 +7,7 @@
  */
 
 import { SPRITE_KEYS } from '../../assets/keys';
-import { bandleaderFor } from '../../entities/bandleader/bandleader.data';
+import { bandleaderFor, leaderPictures } from '../../entities/bandleader/bandleader.data';
 import { drylingPicture } from '../../entities/dryling/dryling.data';
 import { smallDrylingFor } from '../../entities/dryling/drylingRules';
 import { VISITOR_ART_READY } from '../../entities/visitor/visitorArt.data';
@@ -41,7 +41,7 @@ export function placePictures(worldId: string, o: PlaceArtOptions): readonly Art
   const backdrop = backdropPicture(worldId, o.portrait);
   if (backdrop) list.push(backdrop);
   const leader = bandleaderFor(worldId);
-  if (leader) list.push({ key: leader.spriteKey, path: leader.path });
+  if (leader) list.push(...leaderPictures(leader, !o.freed));
   if (!o.freed) list.push(...CAGE_PICTURES);
   for (const d of [drylingPicture(smallDrylingFor(worldId)), drylingPicture('boss')]) {
     list.push({ key: d.key, path: d.path });

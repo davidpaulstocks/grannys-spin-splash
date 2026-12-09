@@ -26,7 +26,7 @@ import { view } from '../utils/view';
 import { buildMap, destroyMap, type BuiltMap } from './map/buildMap';
 import { buildWalk } from './map/buildWalk';
 import { MapBand } from './map/MapBand';
-import { bandleaderFor } from '../entities/bandleader/bandleader.data';
+import { bandleaderFor, leaderPictures } from '../entities/bandleader/bandleader.data';
 import { queueCagePictures } from './show/cageArt';
 import { queuePicture } from '../utils/onDemandArt';
 import { MapController } from './map/MapController';
@@ -101,7 +101,9 @@ export class MapScene extends Phaser.Scene {
     const nextId = nextPlace(save);
     if (nextId && placeStars(save, nextId) < MAX_SHOW_STARS) {
       const captive = bandleaderFor(nextId);
-      if (captive) queuePicture(this, captive.spriteKey, captive.path);
+      if (captive) {
+        for (const pic of leaderPictures(captive, true)) queuePicture(this, pic.key, pic.path);
+      }
       queueCagePictures(this);
     }
     queuePicture(this, SPRITE_KEYS.mapObject('map_coin'), SPRITE_KEYS.mapObjectPath('map_coin'));

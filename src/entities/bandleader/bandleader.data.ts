@@ -14,6 +14,9 @@ export interface BandleaderDef {
   readonly name: string;
   readonly spriteKey: string;
   readonly path: string;
+  /** The sad picture, shown while the leader is locked in its cage. */
+  readonly sadKey: string;
+  readonly sadPath: string;
 }
 
 const BANDLEADER_ROWS: readonly (readonly [worldId: string, name: string])[] = [
@@ -50,6 +53,8 @@ export const BANDLEADERS: readonly BandleaderDef[] = BANDLEADER_ROWS.map(([world
   name,
   spriteKey: SPRITE_KEYS.bandleader(worldId),
   path: SPRITE_KEYS.bandleaderPath(worldId),
+  sadKey: SPRITE_KEYS.bandleaderSad(worldId),
+  sadPath: SPRITE_KEYS.bandleaderSadPath(worldId),
 }));
 
 /** A picture with a name and a path, for the Dry-lings and the map objects. */
@@ -116,3 +121,25 @@ export const CAGE_FIT = {
   innerWidth: 0.66,
   innerHeight: 0.58,
 } as const;
+
+/**
+ * Which picture a leader wears: the sad one while caged, the happy one once free. A sad picture
+ * that is not loaded falls back to the happy one; null when neither is loaded.
+ */
+export function leaderPictureKey(
+  def: BandleaderDef,
+  caged: boolean,
+  loaded: (key: string) => boolean,
+): string | null {
+  if (caged && loaded(def.sadKey)) return def.sadKey;
+  return loaded(def.spriteKey) ? def.spriteKey : null;
+}
+
+/** The pictures to fetch for a leader: the happy one always, the sad one while it may be caged. */
+export function leaderPictures(
+  def: BandleaderDef,
+  caged: boolean,
+): readonly { readonly key: string; readonly path: string }[] {
+  const happy = { key: def.spriteKey, path: def.path };
+  return caged ? [{ key: def.sadKey, path: def.sadPath }, happy] : [happy];
+}

@@ -64,6 +64,8 @@ export const SPRITE_KEYS = {
 
   /** public/sprites/bandleaders/<world id>.webp: the cartoon animal who leads a world's band (entities/bandleader). Fetched on demand. */
   bandleader: (worldId: string): string => `bandleader_${worldId}`,
+  bandleaderSad: (worldId: string): string => `bandleader_${worldId}_sad`,
+  bandleaderSadPath: (worldId: string): string => `sprites/bandleaders/${worldId}_sad.webp`,
   bandleaderPath: (worldId: string): string => `sprites/bandleaders/${worldId}.webp`,
   /** public/sprites/drylings/<id>.webp: the five Dry-lings. Fetched on demand. */
   dryling: (id: string): string => `dryling_${id}`,

@@ -8,6 +8,8 @@ import {
   MAP_OBJECTS,
   CAGE_FIT,
   bandleaderFor,
+  leaderPictureKey,
+  leaderPictures,
 } from '../../src/entities/bandleader/bandleader.data';
 import { WORLD_DEFS } from '../../src/entities/world/world.data';
 
@@ -43,5 +45,29 @@ describe('bandleaders', () => {
     expect(CAGE_FIT.feetY - CAGE_FIT.innerHeight).toBeGreaterThan(0);
     expect(CAGE_FIT.feetX - CAGE_FIT.innerWidth / 2).toBeGreaterThan(0);
     expect(CAGE_FIT.feetX + CAGE_FIT.innerWidth / 2).toBeLessThan(1);
+  });
+});
+
+describe('leader pictures (sad while caged)', () => {
+  const def = bandleaderFor('garden');
+  it('has a sad key and path', () => {
+    expect(def?.sadKey).toBe('bandleader_garden_sad');
+    expect(def?.sadPath).toBe('sprites/bandleaders/garden_sad.webp');
+  });
+  it('wears sad when caged and loaded, happy when freed', () => {
+    if (!def) throw new Error('no def');
+    const all = (): boolean => true;
+    expect(leaderPictureKey(def, true, all)).toBe(def.sadKey);
+    expect(leaderPictureKey(def, false, all)).toBe(def.spriteKey);
+  });
+  it('falls back to happy, or null', () => {
+    if (!def) throw new Error('no def');
+    expect(leaderPictureKey(def, true, (k) => k === def.spriteKey)).toBe(def.spriteKey);
+    expect(leaderPictureKey(def, true, () => false)).toBeNull();
+  });
+  it('fetches sad only while caged', () => {
+    if (!def) throw new Error('no def');
+    expect(leaderPictures(def, true)).toHaveLength(2);
+    expect(leaderPictures(def, false)).toHaveLength(1);
   });
 });

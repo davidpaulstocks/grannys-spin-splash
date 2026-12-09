@@ -6,7 +6,7 @@
 
 import type Phaser from 'phaser';
 
-import { bandleaderFor } from '../../entities/bandleader/bandleader.data';
+import { bandleaderFor, leaderPictureKey } from '../../entities/bandleader/bandleader.data';
 import { cageKeys } from './cageArt';
 import {
   CAGE_ASPECT,
@@ -36,9 +36,10 @@ export function buildAlmostCage(
   const box = scene.add.container(x, footY).setDepth(depth);
   box.add(scene.add.image(0, 0, keys.back).setOrigin(0.5, 1).setDisplaySize(width, height));
   const def = bandleaderFor(worldId);
-  if (def && scene.textures.exists(def.spriteKey)) {
+  const pic = def ? leaderPictureKey(def, true, (k) => scene.textures.exists(k)) : null;
+  if (pic) {
     const feet = creatureFeet(0, 0, width, height);
-    const creature = scene.add.image(feet.x, feet.y, def.spriteKey).setOrigin(0.5, 1);
+    const creature = scene.add.image(feet.x, feet.y, pic).setOrigin(0.5, 1);
     const aspect = creature.width / creature.height;
     creature.setDisplaySize(
       creatureFitHeight(width, height, aspect) * aspect,

@@ -7,7 +7,11 @@
 import type Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../../assets/keys';
-import { BANDLEADERS, bandleaderFor } from '../../entities/bandleader/bandleader.data';
+import {
+  BANDLEADERS,
+  bandleaderFor,
+  leaderPictures,
+} from '../../entities/bandleader/bandleader.data';
 import { drylingPicture } from '../../entities/dryling/dryling.data';
 import { smallDrylingFor } from '../../entities/dryling/drylingRules';
 import { queuePicture } from '../../utils/onDemandArt';
@@ -29,7 +33,9 @@ export function queueShowPictures(
 ): void {
   queueRescuedPictures(scene, worldId);
   const leader = bandleaderFor(worldId);
-  if (leader) queuePicture(scene, leader.spriteKey, leader.path);
+  if (leader) {
+    for (const pic of leaderPictures(leader, !freed)) queuePicture(scene, pic.key, pic.path);
+  }
   // The cage the leader is locked in, until the place has been restored.
   if (!freed) queueCagePictures(scene);
   for (const picture of [drylingPicture(smallDrylingFor(worldId)), drylingPicture('boss')]) {

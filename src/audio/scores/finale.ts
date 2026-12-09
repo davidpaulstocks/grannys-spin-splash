@@ -53,12 +53,12 @@ export const FINALE_SCORE: Score = {
 
   seats: [
     // ── Act one: the tune, a chord with a soft kick, a bass, the tune an octave up ──
-    held('garden', 'Fern the Frog', 'flute_sus', 67, 0.85, GRANNY_THEME, {
+    held('garden', 'Frogzilla Fern', 'flute_sus', 67, 0.85, GRANNY_THEME, {
       light: GRANNY_THEME_LIGHT,
       // At full speed the frog is joined by itself an octave up, on the outline of the tune.
       ornament: line('flute_sus', 79, 0.3, GRANNY_THEME_LIGHT, true),
     }),
-    held('kitchen', 'Chester the Cat', 'tenor_sus', 55, 0.5, ['a+b - - -'], {
+    held('kitchen', 'Chester Chops', 'tenor_sus', 55, 0.5, ['a+b - - -'], {
       light: ['b -'],
       with: [line('kick_soft', 0, 0.5, ['x . . . x . . .'])],
     }),

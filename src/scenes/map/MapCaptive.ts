@@ -7,7 +7,7 @@
 
 import Phaser from 'phaser';
 
-import { bandleaderFor } from '../../entities/bandleader/bandleader.data';
+import { bandleaderFor, leaderPictureKey } from '../../entities/bandleader/bandleader.data';
 import { widthAtHeight } from '../../utils/onDemandArt';
 import { cageKeys } from '../show/cageArt';
 import {
@@ -56,12 +56,13 @@ export class MapCaptive {
     parts.push(cage(keys.back));
     const def = bandleaderFor(placeId);
     this._sketchKey = `${SKETCH_KEY}${placeId}-${made++}`;
-    if (def && _scene.textures.exists(def.spriteKey)) {
-      const source = _scene.textures.get(def.spriteKey).getSourceImage() as PictureSource;
+    const pic = def ? leaderPictureKey(def, true, (k) => _scene.textures.exists(k)) : null;
+    if (pic) {
+      const source = _scene.textures.get(pic).getSourceImage() as PictureSource;
       if (
         addSketchTexture(_scene, this._sketchKey, source, source.width, source.height, 'stretch')
       ) {
-        const aspect = widthAtHeight(_scene, def.spriteKey, 1);
+        const aspect = widthAtHeight(_scene, pic, 1);
         const height = creatureFitHeight(width, MAP_CAGE_HEIGHT, aspect);
         const feet = creatureFeet(0, 0, width, MAP_CAGE_HEIGHT);
         parts.push(
