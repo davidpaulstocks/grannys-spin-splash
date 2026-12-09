@@ -32,7 +32,7 @@ export function gunCardState(unlocks: UnlockManager, def: GunDef): GunCardState 
   // Upgrades were removed (the owner, 2026-12-07: "very confusing... given we have so many guns"):
   // an owned blaster has nothing to buy. A level bought in an older save still counts.
   const price = owned ? null : def.cost;
-  const purchaseLocked = isPurchaseLocked(saveManager.load());
+  const purchaseLocked = isPurchaseLocked(saveManager.load()) || unlocks.nextGunId() !== def.id;
   return {
     gunId: def.id,
     owned,

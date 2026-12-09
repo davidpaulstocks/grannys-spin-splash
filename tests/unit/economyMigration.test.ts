@@ -104,3 +104,13 @@ describe('buying is strictly the next rung', () => {
     expect(unlocks.isGunUnlocked(next)).toBe(true);
   });
 });
+
+describe('economy version 2', () => {
+  it('cuts a version-1 save with a huge bank once more, to 1.5 times its next rung', () => {
+    const base = fresh();
+    const price = nextRungPrice(base) ?? 0;
+    const migrated = migrateEconomy({ ...base, vault: 53_223, economyVersion: 1 });
+    expect(migrated.vault).toBe(Math.min(53_223, Math.floor(price * 1.5)));
+    expect(migrated.economyVersion).toBe(ECONOMY_VERSION);
+  });
+});

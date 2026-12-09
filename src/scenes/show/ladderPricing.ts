@@ -12,12 +12,12 @@ import { expectedIndex } from '../../systems/blasterNeed';
 import { attemptTotal } from './showEconomy';
 
 /** The first rungs cost this share of an attempt's pay with the rung before, so the first purchase is within reach after the Garden. */
-export const PRICE_SHARE = 1.3;
+export const PRICE_SHARE = 1.9;
 /** The rungs from `LATER_PRICE_FROM` on cost this many times that attempt's pay: a rung is more than one attempt's income, so a place's climb takes a few attempts (owner, 2026-12-08: "I can afford nearly the best gun"). */
-export const LATER_PRICE_SHARE = 2.4;
+export const LATER_PRICE_SHARE = 3.6;
 export const LATER_PRICE_FROM = 5;
 /** No rung costs more than this many times the one before. */
-export const MAX_STEP = 1.6;
+export const MAX_STEP = 2;
 /** The rungs that cost nothing: the three starters. */
 export const FREE_RUNGS = 3;
 /** The ladder's length and the last rung of the journey (the rest are prizes). */

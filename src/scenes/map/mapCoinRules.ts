@@ -19,7 +19,7 @@ export const MAP_COINS_MAX = 8;
 export const MAP_COIN_PLACES = 4;
 export const MAP_COINS_PER_PLACE = 2;
 /** A full set's combined worth, as a share of the next blaster's price (or, with every blaster owned, of the last place's show pay). */
-export const MAP_COINS_SHARE_OF_NEXT = 0.3;
+export const MAP_COINS_SHARE_OF_NEXT = 0.2;
 /** A coin's value is rounded to this many significant figures, so "+450" and "+1,200", never "+437". */
 const TIDY_FIGURES = 2;
 

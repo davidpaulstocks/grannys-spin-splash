@@ -11,7 +11,7 @@ import { GUN_DEFS } from '../entities/gun/gun.data';
 import type { SaveData } from '../types/save';
 
 /** The economy a save is written under now. */
-export const ECONOMY_VERSION = 1;
+export const ECONOMY_VERSION = 2;
 /** An older save's bank is cut to this many times the price of its next rung. */
 export const MIGRATED_BANK_RUNGS = 1.5;
 

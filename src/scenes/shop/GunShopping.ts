@@ -19,6 +19,10 @@ import { pourCoins } from '../../ui/CoinPour';
 import { buyGunWithReveal } from '../../ui/gunPurchase';
 import { showToast } from '../../ui/Toast';
 import { gunCardState } from './gunCardState';
+import { decideBuy } from '../../systems/buyDecision';
+import { isPurchaseLocked } from '../../systems/purchaseLock';
+import { saveManager } from '../../systems/SaveManager';
+import { showLockedReason } from '../../ui/LockedReason';
 
 /** The pour's coins fly above the screen's pieces. */
 const POUR_DEPTH = 600;
@@ -78,10 +82,22 @@ export class GunShopping {
     if (!def) return false;
     const { scene, unlocks, toastY } = this._config;
     // An owned blaster has no action: upgrades were removed (2026-12-07).
-    if (unlocks.isGunUnlocked(id)) return false;
-    if (unlocks.getVault() < def.cost) {
+    const decision = decideBuy({
+      owned: unlocks.isGunUnlocked(id),
+      isNext: unlocks.nextGunId() === id,
+      locked: isPurchaseLocked(saveManager.load()),
+      vault: unlocks.getVault(),
+      price: def.cost,
+    });
+    if (decision === 'owned') return false;
+    if (decision === 'short') {
       const short = formatCount(def.cost - unlocks.getVault());
       showToast(scene, GAME_WIDTH / 2, toastY, `${short} more coins needed`);
+      return false;
+    }
+    if (decision === 'waits') {
+      // No pour, no balance change: only a padlock and a play mark ("after the next show").
+      showLockedReason(scene, GAME_WIDTH / 2, toastY);
       return false;
     }
     const buy = (): boolean => {

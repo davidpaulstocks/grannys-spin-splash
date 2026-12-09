@@ -14,12 +14,12 @@ vi.mock('../../src/config', () => ({ GAME_WIDTH: 1280, GAME_HEIGHT: 720 }));
 /** After each show the player walks over a set of map coins worth this share of the next rung's price. */
 const MAP_COINS_SHARE = 0.3;
 /** The bank may never pass this many times the price of the next rung not owned. */
-const MAX_BANK_RUNGS = 3;
+const MAX_BANK_RUNGS = 2.3;
 /** A player short of the rung they need is never more than about this many attempts from affording it. */
-const MAX_ATTEMPTS_TO_AFFORD = 4;
+const MAX_ATTEMPTS_TO_AFFORD = 6;
 /** The middling player's average attempts a place from the fourth place on. */
 const ATTEMPTS_MIN = 1.5;
-const ATTEMPTS_MAX = 3.8;
+const ATTEMPTS_MAX = 5.6;
 /** A runaway guard: no place takes more attempts than this. */
 const ATTEMPT_CAP = 40;
 
@@ -142,7 +142,7 @@ describe('a simulated journey', () => {
     });
   }
 
-  it('takes the middling player 1.5 to 3.8 attempts a place on average from the fourth place', () => {
+  it('takes the middling player 1.5 to 5.6 attempts a place on average from the fourth place', () => {
     const later = middling.attemptsByPlace.slice(3);
     const mean = later.reduce((a, b) => a + b, 0) / later.length;
     expect(mean).toBeGreaterThanOrEqual(ATTEMPTS_MIN);
