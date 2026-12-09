@@ -12,6 +12,7 @@ import { COLOUR } from '../../utils/colour';
 import { view } from '../../utils/view';
 import { showCountdownNumber } from '../game/stageMessages';
 import { COUNTDOWN_SECONDS } from './showClock';
+import { panicDegrees, tension } from './climax/failRules';
 import type { ShowLeader } from './ShowLeader';
 
 /** The edge pulse: how thick the red bands are, how bright they start, and how long they last. */
@@ -36,13 +37,14 @@ export function countdownBeat(
 ): void {
   if (!isCountedSecond(second)) return;
   showCountdownNumber(scene, String(second), second);
-  leader?.panic(PANIC_SHAKES, PANIC_DEG);
+  const level = tension(second, COUNTDOWN_SECONDS);
+  leader?.panic(PANIC_SHAKES + Math.round(level * 2), panicDegrees(PANIC_DEG, level));
   if (LOW_POWER) return;
-  edgePulse(scene);
+  edgePulse(scene, level);
 }
 
 /** A red wash round the four edges that fades, over everything but the stage's message. */
-function edgePulse(scene: Phaser.Scene): void {
+function edgePulse(scene: Phaser.Scene, level: number): void {
   const g = scene.add.graphics().setDepth(EDGE_DEPTH);
   const { left, top, width, height } = view;
   g.fillStyle(COLOUR.heatOrange, 1);
@@ -50,7 +52,7 @@ function edgePulse(scene: Phaser.Scene): void {
   g.fillRect(left, view.bottom - EDGE_PX, width, EDGE_PX);
   g.fillRect(left, top, EDGE_PX, height);
   g.fillRect(view.right - EDGE_PX, top, EDGE_PX, height);
-  g.setAlpha(EDGE_ALPHA);
+  g.setAlpha(EDGE_ALPHA * (0.7 + 0.5 * level));
   scene.tweens.add({
     targets: g,
     alpha: 0,

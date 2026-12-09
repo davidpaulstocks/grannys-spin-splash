@@ -6,6 +6,8 @@
  * in when the rules say something has happened.
  */
 
+import { FAIL_BEATS, FAIL_HIT_STOP_MS } from './climax/failRules';
+import { playFailSequence } from './climax/FailSequence';
 import type Phaser from 'phaser';
 
 import { audioOrchestra } from '../../audio/AudioOrchestra';
@@ -50,7 +52,7 @@ import { pourPlan, quietShowWater, setActFloor, startShowClock } from './showWat
 import { ShowClimax } from './climax/ShowClimax';
 
 /** How long the band winds down after the place dries out, ms, and how fast each instrument slows, speed per second. */
-const DRIED_BEAT_MS = 1800;
+const DRIED_BEAT_MS = FAIL_BEATS.card;
 const DRIED_WIND_DOWN = 140;
 /** A full pay of one instrument on one tick (GigScore's pay table), for the act bonus. */
 const FULL_PAY = 4;
@@ -186,8 +188,9 @@ export class ShowFlow {
     state.phase = 'dried';
     actFailed(this._d.world.id, state.act + 1);
     state.driedOut = true;
-    state.dryMs = 0;
+    state.dryMs = -FAIL_HIT_STOP_MS;
     kit.leader?.dryOut();
+    playFailSequence(this._d.scene, kit, state.act);
     kit.visitors.dismissAll();
     kit.drylings.dismissAll();
     this._end(false);
@@ -202,6 +205,7 @@ export class ShowFlow {
   windDown(delta: number): void {
     const { kit, state } = this._d;
     state.dryMs += delta;
+    if (state.dryMs < 0) return;
     for (const spinner of kit.wall.spinners) {
       spinner.currentSpeed = Math.max(0, spinner.currentSpeed - (DRIED_WIND_DOWN * delta) / 1000);
     }
