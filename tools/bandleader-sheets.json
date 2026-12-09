@@ -1,51 +1,109 @@
 {
-  "_comment": "Each sheet is a 3x2 grid, read left to right, top to bottom. An id carries its folder under public/sprites: bandleaders/<world id> (one cartoon animal band leader per world), drylings/<id> (the five Dry-lings, sheet 5 cells 2 to 6) and ui/<id> (map objects, sheet 6). Sheet 5 cell 1 is the Space bandleader. Pictures are cut tight and scaled to 360 px on the longer side. 'holes' and 'dilate' work as in visitor-sheets.json. The watering can's handle is a real hole, so it has a seed. 'clear_white' lists ids whose every near-white pixel is made see-through (the cage: all gaps between its bars).",
+  "_comment": "Each sheet is a 3x2 grid, read left to right, top to bottom. An id carries its folder under public/sprites: bandleaders/<world id> (one cartoon animal band leader per world), drylings/<id> (the five Dry-lings, sheet 5 cells 2 to 6) and ui/<id> (map objects, sheet 6). Sheet 5 cell 1 is the Space bandleader. Pictures are cut tight and scaled to 360 px on the longer side. 'holes' and 'dilate' work as in visitor-sheets.json. The watering can's handle is a real hole, so it has a seed. 'clear_white' lists ids whose every near-white pixel is made see-through (the cage: all gaps between its bars). 2026-12-09: bandleaders were repainted as badass collectible characters, two versions each: happy-N (released) and sad-N (caged), five per sheet in a 3x2 grid with the sixth cell empty.",
   "sheets": {
-    "sheet-1": {
+    "happy-1": {
       "ids": [
         "bandleaders/garden",
         "bandleaders/kitchen",
         "bandleaders/workshop",
         "bandleaders/toyshop",
-        "bandleaders/funfair",
-        "bandleaders/disco"
-      ]
-    },
-    "sheet-2": {
-      "ids": [
-        "bandleaders/bowling",
-        "bandleaders/office",
-        "bandleaders/stadium",
-        "bandleaders/cricket",
-        "bandleaders/car",
-        "bandleaders/train"
+        "bandleaders/funfair"
       ],
       "dilate": 3
     },
-    "sheet-3": {
+    "sad-1": {
       "ids": [
+        "bandleaders/garden_sad",
+        "bandleaders/kitchen_sad",
+        "bandleaders/workshop_sad",
+        "bandleaders/toyshop_sad",
+        "bandleaders/funfair_sad"
+      ],
+      "dilate": 3
+    },
+    "happy-2": {
+      "ids": [
+        "bandleaders/disco",
+        "bandleaders/bowling",
+        "bandleaders/office",
+        "bandleaders/stadium",
+        "bandleaders/cricket"
+      ],
+      "dilate": 3
+    },
+    "sad-2": {
+      "ids": [
+        "bandleaders/disco_sad",
+        "bandleaders/bowling_sad",
+        "bandleaders/office_sad",
+        "bandleaders/stadium_sad",
+        "bandleaders/cricket_sad"
+      ],
+      "dilate": 3
+    },
+    "happy-3": {
+      "ids": [
+        "bandleaders/car",
+        "bandleaders/train",
         "bandleaders/saloon",
         "bandleaders/desert",
-        "bandleaders/jungle",
+        "bandleaders/jungle"
+      ],
+      "dilate": 3
+    },
+    "sad-3": {
+      "ids": [
+        "bandleaders/car_sad",
+        "bandleaders/train_sad",
+        "bandleaders/saloon_sad",
+        "bandleaders/desert_sad",
+        "bandleaders/jungle_sad"
+      ],
+      "dilate": 3
+    },
+    "happy-4": {
+      "ids": [
         "bandleaders/dino",
         "bandleaders/beach",
-        "bandleaders/speedboat"
-      ]
-    },
-    "sheet-4": {
-      "ids": [
+        "bandleaders/speedboat",
         "bandleaders/ship",
-        "bandleaders/sea",
+        "bandleaders/sea"
+      ],
+      "dilate": 3
+    },
+    "sad-4": {
+      "ids": [
+        "bandleaders/dino_sad",
+        "bandleaders/beach_sad",
+        "bandleaders/speedboat_sad",
+        "bandleaders/ship_sad",
+        "bandleaders/sea_sad"
+      ],
+      "dilate": 3
+    },
+    "happy-5": {
+      "ids": [
         "bandleaders/castle",
         "bandleaders/haunted",
         "bandleaders/mountains",
-        "bandleaders/antarctica"
+        "bandleaders/antarctica",
+        "bandleaders/space"
+      ],
+      "dilate": 3
+    },
+    "sad-5": {
+      "ids": [
+        "bandleaders/castle_sad",
+        "bandleaders/haunted_sad",
+        "bandleaders/mountains_sad",
+        "bandleaders/antarctica_sad",
+        "bandleaders/space_sad"
       ],
       "dilate": 3
     },
     "sheet-5": {
       "ids": [
-        "bandleaders/space",
+        "_",
         "drylings/sponge",
         "drylings/hairdryer",
         "drylings/sunlamp",

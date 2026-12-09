@@ -19,14 +19,17 @@ describe('bandleaders', () => {
       const leader = bandleaderFor(world.id);
       expect(leader, world.id).toBeDefined();
       expect(onDisk(leader?.path ?? ''), world.id).toBe(true);
+      expect(onDisk((leader?.path ?? '').replace('.webp', '_sad.webp')), `${world.id} sad`).toBe(
+        true,
+      );
     }
     expect(BANDLEADERS).toHaveLength(WORLD_DEFS.length);
   });
 
-  it('are named once each, with a first name and an animal', () => {
+  it('are named once each, with a name of their own', () => {
     const names = BANDLEADERS.map((leader) => leader.name);
     expect(new Set(names).size).toBe(names.length);
-    for (const name of names) expect(name).toMatch(/^\w+ the \w+/);
+    for (const name of names) expect(name).toMatch(/^[\w'-]+( [\w'-]+)+$/);
   });
 
   it('have the five Dry-lings and ten map objects on disk', () => {
