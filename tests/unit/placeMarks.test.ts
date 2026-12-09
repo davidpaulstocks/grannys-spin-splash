@@ -11,7 +11,7 @@ function id(i: number): string {
 function saveWith(stars: number[]): SaveData {
   const save = { showStars: {}, openedPlaces: [] } as unknown as SaveData;
   stars.forEach((s, i) => {
-    save.showStars[MAP_PLACES[i]!.id] = s;
+    save.showStars[id(i)] = s;
   });
   return save;
 }

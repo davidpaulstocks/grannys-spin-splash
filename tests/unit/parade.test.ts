@@ -98,6 +98,7 @@ describe('the parade', () => {
 });
 
 describe('freed versus passed', () => {
+  const ids = MAP_PLACES.map((p) => p.id);
   it('only three-star places are in the parade and counter', () => {
     const stars: Record<string, number> = {};
     stars[ids[0] as string] = 3;
