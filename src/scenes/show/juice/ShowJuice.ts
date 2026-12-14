@@ -98,7 +98,7 @@ export class ShowJuice {
       this._d.scene,
       spinner.x,
       spinner.y - spinner.def.r,
-      `+${this._d.pay.fullTick()}`,
+      `+${Math.max(1, Math.round(this._d.pay.fullTick()))}`,
       COLOUR_HEX.sunnyGold,
     );
   }
