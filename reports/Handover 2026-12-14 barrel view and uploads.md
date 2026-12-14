@@ -7,3 +7,5 @@
 **Read at 3pm:** the playtest recordings' data files (`poki-playtest-recordings/<id>.json`), the fit test's average and chart, Game Events for `control/<wall|button>/fire`, `pressure/max/start`, `helpers/<n>/start`, `show/...`, `act/...`. Look for: do players find the FIRE button/Space, does the barrel view confuse upright phones, where they leave.
 **Not seen:** the barrel view upright, on a phone, by touch; sound; the MAX surge; per-blaster pictures other than the Shark Soaker in play.
 **Left from the plan:** bigger impact splash; sweep across a visitor as a chain link and `sweep/...` event; "N helpers" on the map; freed helper hopping to the end card; touch aim does not yet get the mouse's vertical freedom.
+
+**Update (later):** all 80 rear views are painted and cut (sheets A to N); the build is `14c` (`_poki/granny-spin-splash-poki-2026-12-14c.zip`). `14b` was uploaded (version e0bfb328-de3b-407b-a54a-7578a27682c4) but no playtest was started on it. A helper was sent to upload `14c`, tick its Inspector checks, start one playtest and one Player Fit Test; read its report.
