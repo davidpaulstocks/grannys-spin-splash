@@ -160,5 +160,10 @@ export function runControls(kit: ShowKit, state: ShowState, time: number, delta:
   kit.aimLine.update(kit.gunSprite.getNozzleWorldPosition(), hand, landing, dip);
   kit.juice.update(time);
   kit.shadows.update();
+  kit.fireHint.update(
+    delta,
+    isPlaying(state) && state.phase === 'play',
+    kit.fireButton.everPressed,
+  );
   kit.helpers.update(delta, isPlaying(state) && state.phase === 'play');
 }

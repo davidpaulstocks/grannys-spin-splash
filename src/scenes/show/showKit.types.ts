@@ -37,6 +37,7 @@ import type { StrikeFx } from './StrikeFx';
 import type { TapHint } from './TapHint';
 import type { ShowHelpers } from './helpers/ShowHelpers';
 import type { DepthShadows } from './skill/DepthShadows';
+import type { FireHint } from './pressure/FireHint';
 import type { AimLine } from './pressure/AimLine';
 import type { FireButton } from './pressure/FireButton';
 import type { Pressure } from './pressure/Pressure';
@@ -102,6 +103,8 @@ export interface ShowKit {
   readonly pressure: Pressure;
   readonly fireButton: FireButton;
   readonly aimLine: AimLine;
+  /** The painted hand that shows the FIRE button in a first show. */
+  readonly fireHint: FireHint;
   /** Ground shadows and the lead markers of moving instruments. */
   readonly shadows: DepthShadows;
   /** How far free shots droop at idle strength, as a share of their distance (skill/skillRules.ts). */

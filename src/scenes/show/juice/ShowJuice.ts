@@ -26,6 +26,10 @@ import {
 /** The hit-stop: how long the show holds still when an instrument reaches full speed, ms. */
 const HIT_STOP_MS = 60;
 const DEPTH = 215;
+/** A hit this close to the centre (in radii) is a bullseye; at most this many a show; each pays this share of the third-star figure. */
+const BULLSEYE_RADII = 0.3;
+const BULLSEYE_MAX = 20;
+const BULLSEYE_PAY_SHARE = 0.003;
 /** The chain number sits this far up and right of the crosshair. */
 const BESIDE = { x: 44, y: -44 } as const;
 
@@ -45,6 +49,7 @@ export class ShowJuice {
   private _stopUntil = 0;
   private _best = 0;
   private _paid = 0;
+  private _stars = 0;
   private readonly _glow: EdgeGlow;
 
   constructor(private readonly _d: ShowJuiceDeps) {
@@ -67,7 +72,12 @@ export class ShowJuice {
   }
 
   /** Water or a blast landed on `spinner` (-1 for a blast that missed everything). */
-  hit(spinner: Spinner | null, time: number): void {
+  hit(
+    spinner: Spinner | null,
+    time: number,
+    at?: { readonly x: number; readonly y: number },
+  ): void {
+    if (spinner && at) this._bullseye(spinner, at);
     const id = spinner ? this._d.seatOf(spinner) : -1;
     if (!link(this._chain, time, spinner ? id : -1)) return;
     const n = this._chain.count;
@@ -106,6 +116,23 @@ export class ShowJuice {
 
   destroy(): void {
     this._text.destroy();
+  }
+
+  /** A hit near an instrument's centre is a bullseye: a gold star pops and a little extra pays. */
+  private _bullseye(spinner: Spinner, at: { readonly x: number; readonly y: number }): void {
+    const d = this._d;
+    if (Math.hypot(at.x - spinner.x, at.y - spinner.y) > spinner.def.r * BULLSEYE_RADII) return;
+    if (this._stars >= BULLSEYE_MAX) return;
+    this._stars += 1;
+    spawnSparks(d.scene, spinner.x, spinner.y, COLOUR.sunnyGold);
+    spawnFloatingText(
+      d.scene,
+      spinner.x,
+      spinner.y - spinner.def.r * 0.4,
+      'BULLSEYE!',
+      COLOUR_HEX.sunnyGold,
+    );
+    d.pay.payBurst([spinner], Math.max(1, Math.round(d.third * BULLSEYE_PAY_SHARE)));
   }
 
   private _show(count: number): void {

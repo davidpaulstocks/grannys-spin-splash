@@ -62,6 +62,7 @@ export class FireButton {
   private readonly _max: Phaser.GameObjects.Text;
   private readonly _painted: boolean;
   private _held = false;
+  private _pressed = false;
   private _surging = false;
   private _x = 0;
   private _y = 0;
@@ -88,6 +89,7 @@ export class FireButton {
     this._zone.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       // The button's own press is the blast; the scene-wide listener must not fire a second one.
       _d.input.claimPointer(pointer.id);
+      this._pressed = true;
       this._set(true);
       _d.pressure.press();
       _d.onPress();
@@ -100,6 +102,16 @@ export class FireButton {
     this._zone.on('pointerout', release);
     keepPlaced(scene, () => this._place());
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.destroy());
+  }
+
+  /** Where the button is. */
+  get centre(): { readonly x: number; readonly y: number } {
+    return { x: this._x, y: this._y };
+  }
+
+  /** True once the button has been pressed this show. */
+  get everPressed(): boolean {
+    return this._pressed;
   }
 
   /** True while a finger is on the button. */

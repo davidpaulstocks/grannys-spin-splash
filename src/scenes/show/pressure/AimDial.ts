@@ -36,7 +36,8 @@ export class AimDial {
   private readonly _zone: Phaser.GameObjects.Zone;
   private _x = 0;
   private _y = 0;
-  private _shown = false;
+  /** Starts true (the pictures are visible when built), so the first `_follow` hides them where touch is not wanted. */
+  private _shown = true;
 
   constructor(private readonly _d: AimDialDeps) {
     const scene = _d.scene;

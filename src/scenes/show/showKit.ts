@@ -150,7 +150,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     },
     fillScale: (spinner) =>
       gestures.fillScale(spinner) * pressure.strength * (spinner.def.depthFill ?? 1),
-    onHit: (spinner) => juice.hit(spinner, scene.time.now),
+    onHit: (spinner, x, y) => juice.hit(spinner, scene.time.now, { x, y }),
     spinners: wall.spinners,
     activeSpinners: () => wall.spinners,
     gun,
@@ -173,7 +173,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     },
   });
   const shadows = new DepthShadows(scene, () => wall.spinners);
-  const { pressure, juice, fireButton, aimLine } = buildControls({
+  const { pressure, juice, fireButton, aimLine, fireHint } = buildControls({
     scene,
     input,
     pay,
@@ -181,6 +181,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     gun,
     spinners: () => wall.spinners,
     hand: () => (input.hasAimed() ? fire.hand : null),
+    firstShow: c.firstShow,
     nozzle: () => gunSprite.getNozzleWorldPosition(),
     blast: () => tapBlast.blast(),
   });
@@ -258,6 +259,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     pressure,
     fireButton,
     aimLine,
+    fireHint,
     dip: dipFor(MAP_PLACES.findIndex((p) => p.id === world.id)),
     juice,
     shadows,

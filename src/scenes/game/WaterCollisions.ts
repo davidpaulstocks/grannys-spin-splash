@@ -54,7 +54,7 @@ export interface WaterCollisionDeps {
   /** How much of the usual fill a stream hit gives this instrument (the Show's gestures). Absent: all of it. */
   readonly fillScale?: (spinner: Spinner) => number;
   /** Water has landed on this instrument (the Show's hit chain). */
-  readonly onHit?: (spinner: Spinner) => void;
+  readonly onHit?: (spinner: Spinner, x: number, y: number) => void;
 }
 
 export class WaterCollisions {
@@ -101,7 +101,7 @@ export class WaterCollisions {
         continue;
       }
       if (usingGoldenSplash) d.powerups?.consumeGoldenSplash();
-      d.onHit?.(hitSpinner);
+      d.onHit?.(hitSpinner, hitX, hitY);
 
       waterSound.splash((hitX / GAME_WIDTH) * 2 - 1);
       // The squirt plays the instrument (CLAUDE.md §9): the musician seated

@@ -5,12 +5,15 @@ import type Phaser from 'phaser';
 import type { GunDef } from '../../../entities/gun/gun.types';
 import type { Spinner } from '../../../entities/spinner/Spinner';
 import type { WorldDef } from '../../../entities/world/world.types';
+import { spawnSparks } from '../../../entities/waterParticle/splashVFX';
+import { COLOUR } from '../../../utils/colour';
 import { controlUsed, surgeStarted } from '../../../systems/funnel';
 import type { InputManager } from '../../../systems/InputManager';
 import { ShowJuice } from '../juice/ShowJuice';
 import type { ShowPay } from '../ShowPay';
 import { fullBand, visitorScale } from '../showRules';
 import { AimDial } from './AimDial';
+import { FireHint } from './FireHint';
 import { AimLine } from './AimLine';
 import { FireButton } from './FireButton';
 import { Pressure } from './Pressure';
@@ -26,6 +29,8 @@ export interface ControlsConfig {
   readonly hand: () => { readonly x: number; readonly y: number } | null;
   /** Where the water leaves the blaster (for the aim dial). */
   readonly nozzle: () => { readonly x: number; readonly y: number };
+  /** A player's first show: the hand teaches the button. */
+  readonly firstShow: boolean;
   /** A press: blast at the aim. */
   readonly blast: () => void;
 }
@@ -35,6 +40,7 @@ export interface Controls {
   readonly juice: ShowJuice;
   readonly fireButton: FireButton;
   readonly aimLine: AimLine;
+  readonly fireHint: FireHint;
 }
 
 /** Builds the controls and wires a press anywhere (click, finger, Space or the button) to pressure and a blast. */
@@ -51,6 +57,11 @@ export function buildControls(c: ControlsConfig): Controls {
     seatOf: (spinner) => c.spinners().indexOf(spinner),
     hand: c.hand,
   });
+  // The nozzle flashes on every press.
+  const flash = (): void => {
+    const n = c.nozzle();
+    spawnSparks(scene, n.x, n.y, COLOUR.sunnyGold);
+  };
   let reported = false;
   const report = (how: 'wall' | 'button'): void => {
     if (reported) return;
@@ -60,6 +71,7 @@ export function buildControls(c: ControlsConfig): Controls {
   input.on('blast', () => {
     report('wall');
     pressure.press();
+    flash();
     c.blast();
   });
   const fireButton = new FireButton({
@@ -68,6 +80,7 @@ export function buildControls(c: ControlsConfig): Controls {
     pressure,
     onPress: () => {
       report('button');
+      flash();
       c.blast();
     },
   });
@@ -77,5 +90,6 @@ export function buildControls(c: ControlsConfig): Controls {
     aimLine.destroy();
     juice.destroy();
   });
-  return { pressure, juice, fireButton, aimLine };
+  const fireHint = new FireHint(scene, fireButton, c.firstShow);
+  return { pressure, juice, fireButton, aimLine, fireHint };
 }
