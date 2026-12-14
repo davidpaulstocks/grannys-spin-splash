@@ -34,7 +34,7 @@ import type { ShowState } from './showState';
 /** How long the "power up" words stay up, ms. */
 const WORDS_MS = 1300;
 const FLASH_MS = 140;
-const POWER = { w: 560, h: 110, barW: 290, lift: 150 } as const;
+const POWER = { w: 660, h: 120, barW: 250, lift: 150 } as const;
 const BAR_H = 36;
 
 /** Buys the next blaster now and puts it in hand. Returns false (and does nothing) if it cannot be bought. */
@@ -126,11 +126,13 @@ function celebrate(scene: Phaser.Scene, gun: GunDef, oldPower: number, next: Gun
   panel
     .lineStyle(6, COLOUR.ink, 1)
     .strokeRoundedRect(-POWER.w / 2, -POWER.h / 2, POWER.w, POWER.h, 28);
-  const bolt = scene.add.graphics({ x: -POWER.w / 2 + 52, y: 0 });
+  // The new blaster itself stands at the bar's start, so it is plain what the bar is for.
+  const mine = addRewardPicture(scene, -POWER.w / 2 + 80, 0, 130, 84, { kind: 'gun', id: gun.id });
+  const bolt = scene.add.graphics({ x: -POWER.w / 2 + 178, y: 0 });
   drawBoltIcon(bolt, 56, COLOUR.ink);
-  const bolt2 = scene.add.graphics({ x: -POWER.w / 2 + 52, y: 0 });
+  const bolt2 = scene.add.graphics({ x: -POWER.w / 2 + 178, y: 0 });
   drawBoltIcon(bolt2, 48, COLOUR.sunnyGold);
-  const barX = -POWER.w / 2 + 100;
+  const barX = -POWER.w / 2 + 215;
   const track = scene.add.graphics();
   track
     .fillStyle(COLOUR.softSlate, 0.35)
@@ -146,13 +148,14 @@ function celebrate(scene: Phaser.Scene, gun: GunDef, oldPower: number, next: Gun
   };
   const number = scene.add
     .text(
-      POWER.w / 2 - 70,
+      POWER.w / 2 - 64,
       0,
       formatCount(Math.round(oldPower)),
       textStyle('displayL', COLOUR_HEX.ink, COLOUR_HEX.cloud),
     )
     .setOrigin(0.5);
   box.add([panel, track, fill, bolt, bolt2, number]);
+  if (mine) box.add(mine);
   if (next) {
     const goal = addRewardPicture(scene, barX + POWER.barW - 10, -POWER.h / 2 - 34, 96, 62, {
       kind: 'gun',

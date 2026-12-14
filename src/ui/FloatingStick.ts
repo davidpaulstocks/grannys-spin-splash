@@ -47,6 +47,8 @@ export interface FloatingStickDeps {
   readonly key: string;
   /** Pixels at the bottom kept clear (the map's cards stand there). */
   readonly clear?: number;
+  /** Draw the faint resting stick (default true); the map leaves it off so it does not mix with its own pictures. */
+  readonly rest?: boolean;
 }
 
 export class FloatingStick {
@@ -156,7 +158,8 @@ export class FloatingStick {
         ? view.bottom - (this._d.clear ?? 0) - SIZE / 2 - 16
         : fromBottom(720 - 104 - SIZE / 2);
     if (this._id >= 0) return;
-    this._ring.setPosition(this._restX, this._restY).setAlpha(HINT_ALPHA);
-    this._knob.setPosition(this._restX, this._restY).setAlpha(HINT_ALPHA);
+    const alpha = this._d.rest === false ? 0 : HINT_ALPHA;
+    this._ring.setPosition(this._restX, this._restY).setAlpha(alpha);
+    this._knob.setPosition(this._restX, this._restY).setAlpha(alpha);
   }
 }

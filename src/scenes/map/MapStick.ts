@@ -22,6 +22,7 @@ export function addMapStick(
     input: host,
     key: 'map-stick',
     clear: MAP_CARDS_CLEAR,
+    rest: false,
     onPush: (push) => {
       const m = push ? Math.hypot(push.x, push.y) : 0;
       onDir(push && m > DEAD_ZONE ? { dirX: push.x / m, dirY: push.y / m } : null);

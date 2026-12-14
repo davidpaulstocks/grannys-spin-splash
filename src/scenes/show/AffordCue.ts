@@ -5,6 +5,7 @@
  * Nothing is bought and play never stops; the BUY waits for the end card or the map. Once a show.
  */
 
+import { view } from '../../utils/view';
 import { GUN_DEFS } from '../../entities/gun/gun.data';
 import { createButton } from '../../ui/Button';
 import { formatCount } from '../../utils/formatCount';
@@ -28,6 +29,7 @@ const OFFER = {
   flagY: -52,
   buyY: 74,
   buyWidth: 150,
+  aboveFire: 190,
 } as const;
 
 /** Plays the cue the first time the show's bank reaches the next blaster. Call every frame while the show plays. */
@@ -56,8 +58,11 @@ function addBadge(
 ): void {
   const scene = kit.scene;
   const price = GUN_DEFS.find((g) => g.id === id)?.cost ?? 0;
-  const x = at.x + OFFER.dx;
-  const box = scene.add.container(x, at.y + OFFER.dy).setDepth(OFFER.depth);
+  // The offer stands over the FIRE button, where the thumb already is, not up by the coin counter.
+  const fire = kit.fireButton.centre;
+  const x = Math.min(view.right - OFFER.width, Math.max(view.left + OFFER.width, fire.x));
+  const box = scene.add.container(x, fire.y - OFFER.aboveFire).setDepth(OFFER.depth);
+  void at;
   const picture = addRewardPicture(scene, 0, 0, OFFER.width, OFFER.height, { kind: 'gun', id });
   const flag = scene.add
     .text(0, OFFER.flagY, 'NEW', textStyle('menuBody', COLOUR_HEX.ink, COLOUR_HEX.sunnyGold))

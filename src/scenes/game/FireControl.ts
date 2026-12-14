@@ -96,6 +96,10 @@ export interface FireControlDeps {
   }[];
 }
 
+/** A stick-steered aim leans this far toward the instrument it is near, and the crosshair is drawn this far along it. */
+const STICK_MAGNET = 0.6;
+const STICK_SNAP_DRAW = 0.55;
+
 export class FireControl {
   /** One ring, moved between targets. */
   private readonly _ring: Phaser.GameObjects.Arc;
@@ -261,11 +265,18 @@ export class FireControl {
         : resolveFreeAim(
             kept,
             targets,
-            1 + (AIM_CAPTURE_SCALE - 1) * this.assist,
-            AIM_CAPTURE_EXTRA * this.assist,
+            1 + ((touch ? TOUCH_SCALE : AIM_CAPTURE_SCALE) - 1) * this.assist,
+            (touch ? TOUCH_EXTRA : AIM_CAPTURE_EXTRA) * this.assist,
             AIM_BODY_EDGE,
-            AIM_MOUSE_MAGNET * this.assist,
+            (touch ? STICK_MAGNET : AIM_MOUSE_MAGNET) * this.assist,
           );
+      // A stick-steered crosshair is drawn partway toward the instrument it is near: a visible snap.
+      if (touch && aim.snapped) {
+        this.hand = {
+          x: kept.x + (aim.x - kept.x) * STICK_SNAP_DRAW,
+          y: kept.y + (aim.y - kept.y) * STICK_SNAP_DRAW,
+        };
+      }
     }
     this._showRing(aim.target ? (spinners.find((s) => s.id === aim.target?.id) ?? null) : null);
     this._free = !aim.snapped;
