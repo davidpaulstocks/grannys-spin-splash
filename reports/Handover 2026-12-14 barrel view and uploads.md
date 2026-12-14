@@ -9,3 +9,5 @@
 **Left from the plan:** bigger impact splash; sweep across a visitor as a chain link and `sweep/...` event; "N helpers" on the map; freed helper hopping to the end card; touch aim does not yet get the mouse's vertical freedom.
 
 **Update (later):** all 80 rear views are painted and cut (sheets A to N); the build is `14c` (`_poki/granny-spin-splash-poki-2026-12-14c.zip`). `14b` was uploaded (version e0bfb328-de3b-407b-a54a-7578a27682c4) but no playtest was started on it. A helper was sent to upload `14c`, tick its Inspector checks, start one playtest and one Player Fit Test; read its report.
+
+**14c is live on Poki:** version id 3bf64cdc-ac6e-480d-b4a2-68e561fd0401; Inspector SDK Basics 6 of 6 ticked; **playtest of ten started about 12:55 and Player Fit Test (500 plays, Any device, Both orientations) started about 12:57 on 2026-12-14**. Read both at 3pm. The `14a` and `14b` versions have no data worth reading.
