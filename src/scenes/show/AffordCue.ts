@@ -13,11 +13,21 @@ import { COLOUR_HEX } from '../../utils/colour';
 import { textStyle } from '../../utils/typography';
 import { celebrateBlaster } from '../game/BlasterPrize';
 import { affordCueDue } from './affordRules';
+import { equipNow } from './PlayEquip';
 import type { ShowKit } from './showKit';
 import type { ShowState } from './showState';
 
 /** The badge that stays by the counter: where it sits from the coin, its picture size and depth. */
-const BADGE = { dx: 0, dy: 74, width: 84, height: 52, depth: 400, flagY: -36 } as const;
+const BADGE = {
+  dx: 0,
+  dy: 74,
+  width: 84,
+  height: 52,
+  depth: 400,
+  flagY: -36,
+  hitWidth: 150,
+  hitHeight: 110,
+} as const;
 
 /** Plays the cue the first time the show's bank reaches the next blaster. Call every frame while the show plays. */
 export function maybeAffordCue(kit: ShowKit, state: ShowState): void {
@@ -31,23 +41,46 @@ export function maybeAffordCue(kit: ShowKit, state: ShowState): void {
     kit.scene,
     gun,
     () => at,
-    () => addBadge(kit.scene, gun.id, at),
+    () => addBadge(kit, state, gun.id, at),
     at,
   );
 }
 
-/** A small picture of the blaster with a NEW tag, left by the counter for the rest of the show. */
+/** The badge the cue leaves by the counter: tap it to buy the blaster and take it in hand now. */
 function addBadge(
-  scene: Phaser.Scene,
+  kit: ShowKit,
+  state: ShowState,
   id: string,
   at: { readonly x: number; readonly y: number },
 ): void {
+  const scene = kit.scene;
   const x = at.x + BADGE.dx;
   const y = at.y + BADGE.dy;
   const picture = addRewardPicture(scene, x, y, BADGE.width, BADGE.height, { kind: 'gun', id });
   picture?.setDepth(BADGE.depth);
-  scene.add
+  const flag = scene.add
     .text(x, y + BADGE.flagY, 'NEW', textStyle('menuBody', COLOUR_HEX.ink, COLOUR_HEX.sunnyGold))
     .setOrigin(0.5)
     .setDepth(BADGE.depth + 1);
+  const hit = scene.add
+    .zone(x, y, BADGE.hitWidth, BADGE.hitHeight)
+    .setDepth(BADGE.depth + 2)
+    .setInteractive({ useHandCursor: true });
+  const pulse = scene.tweens.add({
+    targets: [picture, flag].filter(
+      (o): o is Phaser.GameObjects.Image | Phaser.GameObjects.Text => !!o,
+    ),
+    scale: { from: 1, to: 1.14 },
+    duration: 420,
+    yoyo: true,
+    repeat: -1,
+  });
+  hit.on('pointerdown', () => {
+    equipNow(kit, state, id, () => {
+      pulse.stop();
+      picture?.destroy();
+      flag.destroy();
+      hit.destroy();
+    });
+  });
 }

@@ -29,6 +29,7 @@ export class Gun extends Phaser.GameObjects.Container {
     update(x: number, y: number): void;
     kick(): void;
     muzzle(): { x: number; y: number };
+    destroy?(): void;
   } | null = null;
   private _flipped = false;
 
@@ -45,6 +46,17 @@ export class Gun extends Phaser.GameObjects.Container {
   }
 
   /** Repositions to `originX,Y` and turns to point toward `targetX,Y`. */
+  /** True while a barrel-view rig stands in for the side-on picture. */
+  hasRig(): boolean {
+    return this._rig !== null;
+  }
+
+  /** Takes the barrel-view rig away (a different blaster is coming) and gets rid of its picture. */
+  dropRig(): void {
+    this._rig?.destroy?.();
+    this._rig = null;
+  }
+
   /** Hands the gun over to a barrel-view rig (or back with null). */
   useRig(rig: Gun['_rig']): void {
     this._rig = rig;

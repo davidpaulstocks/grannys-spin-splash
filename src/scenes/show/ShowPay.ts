@@ -48,10 +48,23 @@ export class ShowPay {
   private _dropOutsAllowedAt = 0;
   private _stolen = 0;
 
+  private _gun: GunDef;
+
   constructor(private readonly _d: ShowPayDeps) {
+    this._gun = _d.gun;
     this._fountain = new CoinFountain(_d.scene);
     this.groove.on('levelUp', () => audioOrchestra.accent('combo', this.groove.level));
     this.groove.on('levelDown', () => audioOrchestra.accent('goldenMissed'));
+  }
+
+  /** The blaster in hand changed mid-show (bought on the spot): its coin boost pays from now on. */
+  setGun(gun: GunDef): void {
+    this._gun = gun;
+  }
+
+  /** The coin boost of the blaster in hand. */
+  get coinBoost(): number {
+    return this._gun.coinBoost;
   }
 
   /** Coins earned this show. */
@@ -64,7 +77,7 @@ export class ShowPay {
     return (
       payFor(SpinnerState.FULL) *
       this.groove.level *
-      this._d.gun.coinBoost *
+      this._gun.coinBoost *
       (this._d.frenzyActive() ? 2 : 1)
     );
   }
@@ -110,7 +123,7 @@ export class ShowPay {
     }
     const full = spinners.filter((s) => s.playingState === SpinnerState.FULL).length;
     this.groove.update(deltaMs, full, spinners.length);
-    const multiplier = this.groove.level * this._d.gun.coinBoost * (frenzy ? 2 : 1);
+    const multiplier = this.groove.level * this._gun.coinBoost * (frenzy ? 2 : 1);
     const paid = this._score.tick(
       deltaMs,
       spinners.map((s) => payFor(s.playingState)),
@@ -146,7 +159,7 @@ export class ShowPay {
   /** A blast that lands during Splash Frenzy pays on the spot. */
   frenzyTap(at: { readonly x: number; readonly y: number }): void {
     const amount = Math.round(
-      payFor(SpinnerState.FULL) * FRENZY_TAP_TICKS * this.groove.level * this._d.gun.coinBoost,
+      payFor(SpinnerState.FULL) * FRENZY_TAP_TICKS * this.groove.level * this._gun.coinBoost,
     );
     this.payBurst([at], amount);
   }
