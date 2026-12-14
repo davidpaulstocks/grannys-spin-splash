@@ -69,9 +69,19 @@ function resolveFireAimPoint(
 
 let _nextSeq = 0;
 
+/** How far free shots droop below the aim, as a share of their distance (the Show's skill; 0 elsewhere). */
+let _dip = 0;
+
+/** Sets the dip of the shots fired from now on. */
+export function setShotDip(share: number): void {
+  _dip = share;
+}
+
 export class WaterParticle extends Phaser.GameObjects.Arc {
   private _vx = 0;
   private _vy = 0;
+  /** This shot's own gravity, px/s^2. */
+  private _gravity = WATER_PARTICLE_GRAVITY;
   private _lifeSeconds = 0;
   private _target: Spinner | null = null;
   /** Set at launch when the aim was on a visitor: this shot flies over the instruments and only visitors can take it. */
@@ -140,6 +150,10 @@ export class WaterParticle extends Phaser.GameObjects.Arc {
       ? flightSeconds
       : flightSeconds * LIFE_PADDING_FACTOR + LIFE_PADDING_SECONDS;
     this._target = target;
+    // A free shot droops below its aim by the dip: the skill is to lift the aim for a far target.
+    this._gravity =
+      WATER_PARTICLE_GRAVITY +
+      (free && _dip > 0 ? (2 * dist * _dip) / (flightSeconds * flightSeconds) : 0);
     this.setActive(true);
     // A stream's shots are drawn as one ribbon by WaterJet; only loose water shows as droplets.
     this.setVisible(stream < 0);
@@ -188,7 +202,7 @@ export class WaterParticle extends Phaser.GameObjects.Arc {
     const dt = deltaMs / 1000;
     this.x += this._vx * dt;
     this.y += this._vy * dt;
-    this._vy += WATER_PARTICLE_GRAVITY * dt;
+    this._vy += this._gravity * dt;
     this._lifeSeconds -= dt;
 
     const outOfBounds =

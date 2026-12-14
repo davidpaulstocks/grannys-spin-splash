@@ -4,6 +4,8 @@
  * visitors and the musicians' own effects.
  */
 
+import { setShotDip } from '../../entities/waterParticle/WaterParticle';
+import { dipAtStrength } from './skill/skillRules';
 import { audioOrchestra } from '../../audio/AudioOrchestra';
 import { MAX_SPINNER_SPEED } from '../../entities/spinner/spinner.data';
 import { SpinnerState } from '../../entities/spinner/spinner.types';
@@ -147,13 +149,15 @@ export function runControls(kit: ShowKit, state: ShowState, time: number, delta:
   const held = kit.input.isFireHeld() || kit.fireButton.held;
   kit.pressure.update(delta, held);
   kit.cannon.setJetScale(kit.pressure.strength);
+  const dip = dipAtStrength(kit.dip, kit.pressure.strength);
+  setShotDip(dip);
   kit.jet.setWidthScale(kit.pressure.strength);
   kit.fireButton.update();
   const hand = kit.input.hasAimed() ? kit.fire.hand : null;
   const landing =
     hand !== null &&
     kit.wall.spinners.some((s) => Math.hypot(s.x - hand.x, s.y - hand.y) < s.def.r * s.scaleX + 20);
-  kit.aimLine.update(kit.gunSprite.getNozzleWorldPosition(), hand, landing);
+  kit.aimLine.update(kit.gunSprite.getNozzleWorldPosition(), hand, landing, dip);
   kit.juice.update(time);
   kit.helpers.update(delta, isPlaying(state) && state.phase === 'play');
 }

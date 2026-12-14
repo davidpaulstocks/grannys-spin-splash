@@ -38,6 +38,10 @@ export interface GigDef {
   readonly holdMs: number;
   /** How many spinners drift side to side. */
   readonly moving: number;
+  /** How far a moving instrument slides each way, px (absent: the usual). */
+  readonly movingRange?: number;
+  /** How much smaller the far row is than the near one, 0 to 1 (absent: all rows alike). The Show's depth. */
+  readonly depth?: number;
   /** Whether the deck rolls and the whole wall sways together (Pirate Ship, from its fourth gig). */
   readonly roll: boolean;
   /** Whether the venue's painted centrepiece (Disco's mirror ball) is in play. */

@@ -1,0 +1,40 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  DIP_GARDEN,
+  DIP_LATER,
+  depthFor,
+  dipAtStrength,
+  dipFor,
+  movingFor,
+  rowScale,
+} from '../../src/scenes/show/skill/skillRules';
+
+describe('skill by place', () => {
+  it('the Garden has a taste, later places more', () => {
+    expect(dipFor(0)).toBe(DIP_GARDEN);
+    expect(dipFor(2)).toBe(DIP_LATER);
+    expect(DIP_GARDEN).toBeLessThan(DIP_LATER / 2);
+    expect(depthFor(0)).toBeLessThan(depthFor(1));
+  });
+
+  it('pressure flattens the dip but never reverses it', () => {
+    expect(dipAtStrength(0.1, 1)).toBe(0.1);
+    expect(dipAtStrength(0.1, 2.2)).toBeLessThan(0.1);
+    expect(dipAtStrength(0.1, 0.5)).toBe(0.1);
+  });
+
+  it('far rows are smaller, near rows full size', () => {
+    expect(rowScale(0, 3, 0.25)).toBeCloseTo(0.75);
+    expect(rowScale(2, 3, 0.25)).toBe(1);
+    expect(rowScale(0, 1, 0.25)).toBe(1);
+  });
+
+  it('moving targets: the Garden only in its last act, none before the Toy Shop, a share after', () => {
+    expect(movingFor(0, 0, 4).n).toBe(0);
+    expect(movingFor(0, 2, 8).n).toBe(2);
+    expect(movingFor(1, 2, 16).n).toBe(0);
+    expect(movingFor(3, 0, 16).n).toBe(0);
+    expect(movingFor(3, 2, 16).n).toBe(4);
+  });
+});

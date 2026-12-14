@@ -37,6 +37,7 @@ export class AimLine {
     from: { readonly x: number; readonly y: number },
     to: { readonly x: number; readonly y: number } | null,
     landing: boolean,
+    dip = 0,
   ): void {
     if (!to) {
       for (const d of this._dots) d.setVisible(false);
@@ -51,7 +52,7 @@ export class AimLine {
       const t = ((i + 1) / DOTS) * (reach / Math.max(1, len));
       dot
         .setVisible(reach > 30)
-        .setPosition(from.x + dx * t, from.y + dy * t)
+        .setPosition(from.x + dx * t, from.y + dy * t + len * dip * t * t)
         .setScale(BAKED_SCALE * look.scale)
         .setAlpha(look.alpha)
         .setTint(landing ? COLOUR.sunnyGold : COLOUR.cloud);

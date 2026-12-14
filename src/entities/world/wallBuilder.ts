@@ -13,6 +13,8 @@
 
 import Phaser from 'phaser';
 
+import { rowScale } from './depth';
+
 import { WALL_AREA } from '../../config';
 import { iconFor, type InstrumentIconId } from '../../audio/orchestra/icons';
 import { musicianAt, resolveScore } from '../../audio/scores';
@@ -74,6 +76,12 @@ export function wallAreaFor(world: WorldDef): WallArea {
  * difficulty (wind-down, hold) and its drifting targets are applied here
  * too, since they are part of what the wall *is* for that gig.
  */
+/** The size of the row at `y` among `rowYs` (the far, top row first) for a depth of `depth`; 1 with none. */
+function depthScale(rowYs: readonly number[], y: number, depth: number | undefined): number {
+  if (!depth) return 1;
+  return rowScale(rowYs.indexOf(Math.round(y)), rowYs.length, depth);
+}
+
 export function buildWall(
   scene: Phaser.Scene,
   world: WorldDef,
@@ -109,6 +117,8 @@ export function buildWall(
   const maxRadius =
     Math.max(...kinds.map((k) => SPINNER_DEFS.find((d) => d.type === k)?.r ?? 0)) *
     (mount ? MOUNT_RADIUS_SCALE : 1);
+  // Depth (the Show): the far rows are smaller and take less of a hit.
+  const rowYs = [...new Set(positions.map((p) => Math.round(p.y)))].sort((a, b) => a - b);
   const fit = fitScaleForBand(cols, rows, area.width, area.height, maxRadius);
 
   const spinners = positions.map((pos, i) => {
@@ -124,8 +134,9 @@ export function buildWall(
     const colours = musician ? FAMILY_PALETTE[musician.family] : (typePalettes?.[kind] ?? palette);
     const themedDef: SpinnerDef = {
       ...def,
-      r: def.r * fit,
+      r: def.r * fit * depthScale(rowYs, pos.y, gig.depth),
       decay: def.decay * gig.decayScale,
+      ...(gig.depth ? { depthFill: 1 - (1 - depthScale(rowYs, pos.y, gig.depth)) / 2 } : {}),
       ...(colours ? { colors: colours } : {}),
       ...(bespokeStyle ? { style: bespokeStyle } : {}),
       ...(sparkle ? { sparkle: true } : {}),
@@ -165,7 +176,7 @@ export function buildWall(
 
   for (const spinner of spinners) spinner.holdMs = gig.holdMs * talents.holdFullSpeed;
   for (const spinner of Phaser.Utils.Array.Shuffle([...spinners]).slice(0, gig.moving)) {
-    spinner.setDrift(MOVING_TARGET_DRIFT_RANGE, 0.4 + Math.random() * 0.4);
+    spinner.setDrift(gig.movingRange ?? MOVING_TARGET_DRIFT_RANGE, 0.4 + Math.random() * 0.4);
   }
   if (gig.roll) startDeckRoll(scene, spinners);
   return spinners;

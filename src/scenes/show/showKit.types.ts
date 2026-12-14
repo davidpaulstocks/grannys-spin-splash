@@ -101,6 +101,8 @@ export interface ShowKit {
   readonly pressure: Pressure;
   readonly fireButton: FireButton;
   readonly aimLine: AimLine;
+  /** How far free shots droop at idle strength, as a share of their distance (skill/skillRules.ts). */
+  readonly dip: number;
   /** The rescued bandleaders, throwing water at the quietest instrument (report A). */
   readonly helpers: ShowHelpers;
   readonly juice: ShowJuice;

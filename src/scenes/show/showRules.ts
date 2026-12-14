@@ -8,7 +8,9 @@
 import { GIGS_PER_VENUE, gigFor, type GigDef } from '../../entities/world/gigs.data';
 import type { WorldDef } from '../../entities/world/world.types';
 
+import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { rampFor } from './journeyRamp';
+import { depthFor, movingFor } from './skill/skillRules';
 
 /** A show is three acts, and its stars are the acts completed. */
 export const ACT_COUNT = 3;
@@ -137,7 +139,7 @@ export function gigForBand(world: WorldDef, count: number, act = 0): GigDef {
     ...chosen,
     band: count,
     feature: false,
-    moving: 0,
+    ...movingGig(world, count, act),
     roll: false,
     fill: 1,
     holdMs: ACT_HOLD_MS[at] ?? chosen.holdMs,
@@ -208,4 +210,15 @@ export function meanCharge(charges: readonly number[]): number {
   let sum = 0;
   for (const c of charges) sum += Math.min(1, Math.max(0, c));
   return sum / charges.length;
+}
+
+/** The moving targets and depth of an act's wall (skill/skillRules.ts): a taste in the Garden, more from the Kitchen on. */
+function movingGig(
+  world: WorldDef,
+  count: number,
+  act: number,
+): Pick<GigDef, 'moving' | 'movingRange' | 'depth'> {
+  const index = MAP_PLACES.findIndex((p) => p.id === world.id);
+  const m = movingFor(index, act, count);
+  return { moving: m.n, movingRange: m.range, depth: depthFor(index) };
 }

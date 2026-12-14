@@ -51,6 +51,8 @@ import { CELEBRATION_FRENZY_MS, FINALE_FRENZY_MS, fullBand, visitorScale } from 
 import { ShowPay } from './ShowPay';
 import { ShowWall } from './ShowWall';
 import type { ShowKit, ShowKitConfig } from './showKit.types';
+import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
+import { dipFor } from './skill/skillRules';
 import { buildHelpers } from './helpers/buildHelpers';
 import { buildControls } from './pressure/buildControls';
 
@@ -145,7 +147,8 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     visitors: {
       tryBlock: (particle) => drylings.tryBlock(particle) || visitors.tryBlock(particle),
     },
-    fillScale: (spinner) => gestures.fillScale(spinner) * pressure.strength,
+    fillScale: (spinner) =>
+      gestures.fillScale(spinner) * pressure.strength * (spinner.def.depthFill ?? 1),
     onHit: (spinner) => juice.hit(spinner, scene.time.now),
     spinners: wall.spinners,
     activeSpinners: () => wall.spinners,
@@ -252,6 +255,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     pressure,
     fireButton,
     aimLine,
+    dip: dipFor(MAP_PLACES.findIndex((p) => p.id === world.id)),
     juice,
     helpers: buildHelpers(scene, world.id, c.celebration === true, () => wall.spinners),
   };

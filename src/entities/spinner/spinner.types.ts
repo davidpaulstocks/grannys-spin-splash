@@ -44,6 +44,8 @@ export type SpinnerStyle =
   | 'citrus';
 
 export interface SpinnerDef {
+  /** How much of a hit a far-row instrument takes (1 near; less far away). Set by the wall for the Show's depth. */
+  readonly depthFill?: number;
   readonly type: SpinnerKind;
   /** Speed dropped per second when not being hit. */
   readonly decay: number;
