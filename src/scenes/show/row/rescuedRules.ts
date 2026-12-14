@@ -11,8 +11,8 @@ export const ROW = {
   spacing: 48,
   clearanceSideways: 130,
   clearanceUpright: 100,
-  /** The row stops this far short of the view's right edge (the painted frame's posts sideways). */
-  edgeSideways: 100,
+  /** The row stops this far short of the view's right edge (the painted frame's posts and the FIRE button sideways). */
+  edgeSideways: 190,
   edgeUpright: 30,
   capSideways: 8,
   capUpright: 5,

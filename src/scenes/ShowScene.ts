@@ -204,7 +204,7 @@ export class ShowScene extends Phaser.Scene {
     kit.frenzy.updateWindow(time);
     runShow(kit, state, this._flow, time, delta);
     runExtras(kit, state, time, delta);
-    runControls(kit, time, delta);
+    runControls(kit, state, time, delta);
     const mean = meanCharge(kit.wall.charges(MAX_SPINNER_SPEED));
     kit.bloom?.update(time, delta, mean, state.actsDone);
     // A thief's take comes off the number the bank shows; otherwise it never falls.

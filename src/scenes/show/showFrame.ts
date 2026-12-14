@@ -143,7 +143,7 @@ export function feedHud(kit: ShowKit, state: ShowState, time: number): void {
 }
 
 /** Pressure, the FIRE button, the aim line and the hit chain for this frame (report D1 and D3). */
-export function runControls(kit: ShowKit, time: number, delta: number): void {
+export function runControls(kit: ShowKit, state: ShowState, time: number, delta: number): void {
   const held = kit.input.isFireHeld() || kit.fireButton.held;
   kit.pressure.update(delta, held);
   kit.cannon.setJetScale(kit.pressure.strength);
@@ -155,4 +155,5 @@ export function runControls(kit: ShowKit, time: number, delta: number): void {
     kit.wall.spinners.some((s) => Math.hypot(s.x - hand.x, s.y - hand.y) < s.def.r * s.scaleX + 20);
   kit.aimLine.update(kit.gunSprite.getNozzleWorldPosition(), hand, landing);
   kit.juice.update(time);
+  kit.helpers.update(delta, isPlaying(state) && state.phase === 'play');
 }

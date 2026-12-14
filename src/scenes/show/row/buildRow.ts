@@ -19,7 +19,7 @@ import { ShowRescuedRow } from './ShowRescuedRow';
 const JOURNEY = MAP_PLACES.map((p) => p.id);
 
 /** The freed leaders of other places, newest first, from the player's save. */
-function freedOthers(worldId: string): readonly string[] {
+export function freedOthers(worldId: string): readonly string[] {
   const save = saveManager.load();
   return rescuedOrder(JOURNEY, worldId, (id) => isFreed(save, id));
 }

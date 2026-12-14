@@ -150,3 +150,8 @@ export function surgeStarted(): void {
 export function controlUsed(how: 'wall' | 'button', fired: boolean): void {
   poki.measure('control', how, fired ? 'fire' : 'nofire');
 }
+
+/** A show began with this many helpers (rescued bandleaders throwing water): `helpers/<0..6>/start`. */
+export function helpersStarted(count: number): void {
+  poki.measure('helpers', String(Math.min(6, Math.max(0, count))), 'start');
+}

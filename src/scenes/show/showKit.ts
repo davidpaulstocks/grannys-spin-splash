@@ -51,6 +51,7 @@ import { CELEBRATION_FRENZY_MS, FINALE_FRENZY_MS, fullBand, visitorScale } from 
 import { ShowPay } from './ShowPay';
 import { ShowWall } from './ShowWall';
 import type { ShowKit, ShowKitConfig } from './showKit.types';
+import { buildHelpers } from './helpers/buildHelpers';
 import { buildControls } from './pressure/buildControls';
 
 export type { ShowKit, ShowKitConfig } from './showKit.types';
@@ -252,5 +253,6 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     fireButton,
     aimLine,
     juice,
+    helpers: buildHelpers(scene, world.id, c.celebration === true, () => wall.spinners),
   };
 }

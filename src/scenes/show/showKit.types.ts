@@ -35,6 +35,7 @@ import type { ShowVisitors } from './ShowVisitors';
 import type { ShowWall } from './ShowWall';
 import type { StrikeFx } from './StrikeFx';
 import type { TapHint } from './TapHint';
+import type { ShowHelpers } from './helpers/ShowHelpers';
 import type { AimLine } from './pressure/AimLine';
 import type { FireButton } from './pressure/FireButton';
 import type { Pressure } from './pressure/Pressure';
@@ -100,5 +101,7 @@ export interface ShowKit {
   readonly pressure: Pressure;
   readonly fireButton: FireButton;
   readonly aimLine: AimLine;
+  /** The rescued bandleaders, throwing water at the quietest instrument (report A). */
+  readonly helpers: ShowHelpers;
   readonly juice: ShowJuice;
 }

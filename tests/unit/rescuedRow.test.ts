@@ -33,7 +33,7 @@ describe('who stands in the row', () => {
 describe('how many fit', () => {
   it('is about eight sideways and five upright', () => {
     expect(rowCap(FRAMES.sideways as RowFrame)).toBe(ROW.capSideways);
-    expect(slotsThatFit(FRAMES.sideways as RowFrame)).toBeGreaterThanOrEqual(8);
+    expect(slotsThatFit(FRAMES.sideways as RowFrame)).toBeGreaterThanOrEqual(7);
     expect(rowCap(FRAMES.upright as RowFrame)).toBe(ROW.capUpright);
     expect(slotsThatFit(FRAMES.upright as RowFrame)).toBeGreaterThanOrEqual(5);
   });
@@ -72,8 +72,8 @@ describe('the row layout', () => {
     expect(layout.shown + 1).toBe(ROW.capUpright);
     expect(layout.more).toBe(12 - layout.shown);
     expect(layout.pill).toBe(firstSlotX(FRAMES.upright as RowFrame) + layout.shown * ROW.spacing);
-    expect(rowLayout(FRAMES.sideways as RowFrame, 8).pill).toBeNull();
-    expect(rowLayout(FRAMES.sideways as RowFrame, 9).more).toBe(2);
+    expect(rowLayout(FRAMES.sideways as RowFrame, 7).pill).toBeNull();
+    expect(rowLayout(FRAMES.sideways as RowFrame, 9).more).toBe(3);
   });
   it('shows at most four on a phone', () => {
     const layout = rowLayout(FRAMES.phone as RowFrame, 10);
