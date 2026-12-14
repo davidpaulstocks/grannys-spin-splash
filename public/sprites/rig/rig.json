@@ -1,0 +1,20 @@
+{
+ "pistol": {
+  "width": 463,
+  "height": 760,
+  "muzzleX": 0.514,
+  "muzzleY": 0.02
+ },
+ "soaker": {
+  "width": 370,
+  "height": 760,
+  "muzzleX": 0.509,
+  "muzzleY": 0.02
+ },
+ "cannon": {
+  "width": 331,
+  "height": 760,
+  "muzzleX": 0.523,
+  "muzzleY": 0.02
+ }
+}

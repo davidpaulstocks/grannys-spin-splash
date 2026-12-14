@@ -1,0 +1,95 @@
+/**
+ * The barrel view (owner, 2026-12-14: "looking down the barrel... over the shoulder"): a large picture
+ * of Granny's two hands on the blaster from behind, standing at the bottom centre with the barrel
+ * pointing up the wall. It turns toward the aim, kicks back on every blast, and its muzzle is where
+ * the water leaves. Used in place of Granny and the side-on blaster where the place asks for it.
+ */
+
+import type Phaser from 'phaser';
+
+import { view } from '../../../utils/view';
+import {
+  RIG_HEIGHT_SHARE,
+  RIG_HEIGHT_SHARE_UPRIGHT,
+  RIG_KICK_PX,
+  RIG_KICK_SETTLE,
+  muzzlePoint,
+  rigTurn,
+  type RigKind,
+} from './rigRules';
+
+export const RIG_ART: Readonly<Record<RigKind, { key: string; path: string; muzzleX: number }>> = {
+  pistol: { key: 'rig_pistol', path: 'sprites/rig/pistol.webp', muzzleX: 0.514 },
+  soaker: { key: 'rig_soaker', path: 'sprites/rig/soaker.webp', muzzleX: 0.509 },
+  cannon: { key: 'rig_cannon', path: 'sprites/rig/cannon.webp', muzzleX: 0.523 },
+};
+/** The muzzle is at the very top of each picture. */
+const MUZZLE_Y = 0.02;
+const DEPTH = 40;
+
+export class BarrelRig {
+  private readonly _image: Phaser.GameObjects.Image;
+  private readonly _kind: RigKind;
+  private _turn = 0;
+  private _kick = 0;
+
+  constructor(scene: Phaser.Scene, kind: RigKind) {
+    this._kind = kind;
+    this._image = scene.add.image(0, 0, RIG_ART[kind].key).setOrigin(0.5, 1).setDepth(DEPTH);
+    this._place();
+  }
+
+  /** True when the pictures are loaded, so the rig can be used. */
+  static ready(scene: Phaser.Scene, kind: RigKind): boolean {
+    return scene.textures.exists(RIG_ART[kind].key);
+  }
+
+  destroy(): void {
+    this._image.destroy();
+  }
+
+  /** The rig's bottom-centre: just off the bottom edge so the sleeves run out of the screen. */
+  private get _pivot(): { x: number; y: number } {
+    return { x: view.centreX, y: view.bottom + 6 };
+  }
+
+  private _place(): void {
+    const share = view.portrait ? RIG_HEIGHT_SHARE_UPRIGHT : RIG_HEIGHT_SHARE;
+    const height = view.height * share;
+    this._image.setDisplaySize((this._image.width / this._image.height) * height, height);
+    const p = this._pivot;
+    this._image.setPosition(p.x, p.y);
+  }
+
+  /** One frame: turn toward the aim and let the kick settle. */
+  update(aimX: number, aimY: number): void {
+    this._place();
+    const p = this._pivot;
+    this._turn = rigTurn(aimX - p.x, p.y - aimY);
+    this._kick *= RIG_KICK_SETTLE;
+    this._image.setRotation(this._turn);
+    // The kick pushes the picture back along its own barrel (down the screen as it turns).
+    this._image.setPosition(
+      p.x - Math.sin(this._turn) * this._kick,
+      p.y + Math.cos(this._turn) * this._kick,
+    );
+  }
+
+  /** A blast: the rig kicks back. */
+  kick(): void {
+    this._kick = RIG_KICK_PX;
+  }
+
+  /** Where the water leaves: the muzzle at the barrel's far end. */
+  muzzle(): { x: number; y: number } {
+    const p = this._pivot;
+    return muzzlePoint(
+      p,
+      this._image.displayWidth,
+      this._image.displayHeight,
+      { x: RIG_ART[this._kind].muzzleX, y: MUZZLE_Y },
+      this._turn,
+      this._kick,
+    );
+  }
+}

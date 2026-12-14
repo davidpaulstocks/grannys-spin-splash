@@ -16,6 +16,7 @@ import { drylingPicture } from '../../entities/dryling/dryling.data';
 import { smallDrylingFor } from '../../entities/dryling/drylingRules';
 import { FIRE_ART } from './pressure/FireButton';
 import { queuePicture } from '../../utils/onDemandArt';
+import { RIG_ART } from './rig/BarrelRig';
 import { queueCagePictures } from './cageArt';
 import { CHEST_PICTURES } from './ShowChest';
 import { queueRescuedPictures } from './row/buildRow';
@@ -23,6 +24,11 @@ import { queueRescuedPictures } from './row/buildRow';
 /** The Grand Finale's pictures: all twenty-five bandleaders (the hubs wear them). */
 export function queueFinalePictures(scene: Phaser.Scene): void {
   for (const leader of BANDLEADERS) queuePicture(scene, leader.spriteKey, leader.path);
+}
+
+/** Queues the barrel-view pictures (the hands and blaster from behind). */
+function queueRigPictures(scene: Phaser.Scene): void {
+  for (const a of Object.values(RIG_ART)) queuePicture(scene, a.key, a.path);
 }
 
 /** Queues the show's pictures on the scene's loader (call from `preload`). `restored`: the place has been restored before; `freed`: its bandleader is out of its cage. */
@@ -33,6 +39,7 @@ export function queueShowPictures(
   freed: boolean,
 ): void {
   queueRescuedPictures(scene, worldId);
+  if (worldId === 'garden') queueRigPictures(scene);
   const leader = bandleaderFor(worldId);
   if (leader) {
     for (const pic of leaderPictures(leader, !freed)) queuePicture(scene, pic.key, pic.path);

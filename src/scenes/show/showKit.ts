@@ -52,7 +52,9 @@ import { ShowPay } from './ShowPay';
 import { ShowWall } from './ShowWall';
 import type { ShowKit, ShowKitConfig } from './showKit.types';
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
-import { assistFor, dipFor } from './skill/skillRules';
+import { BarrelRig } from './rig/BarrelRig';
+import { rigKindFor } from './rig/rigRules';
+import { assistFor, barrelViewFor, dipFor } from './skill/skillRules';
 import { DepthShadows } from './skill/DepthShadows';
 import { buildHelpers } from './helpers/buildHelpers';
 import { buildControls } from './pressure/buildControls';
@@ -203,6 +205,11 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     visitorPoints: () => [...visitors.aimPoints, ...drylings.aimPoints],
   });
   fire.assist = assistFor(placeIndex);
+  const kind = rigKindFor(gun.rarity);
+  if (barrelViewFor(placeIndex) && BarrelRig.ready(scene, kind)) {
+    gunSprite.useRig(new BarrelRig(scene, kind));
+    granny.setVisible(false);
+  }
   createPauseButton(scene, input, c.onPause);
   const progress = new ProgressWatch<Spinner>();
   return {

@@ -24,6 +24,12 @@ export class Gun extends Phaser.GameObjects.Container {
   private _angle = 0;
   /** How far the picture is kicked back along the aim, px; it settles by itself. */
   private _recoil = 0;
+  /** In the barrel view the water leaves from this rig's muzzle and the side-on picture is hidden. */
+  private _rig: {
+    update(x: number, y: number): void;
+    kick(): void;
+    muzzle(): { x: number; y: number };
+  } | null = null;
   private _flipped = false;
 
   /** `handScale` makes bigger guns bigger in her hands (1 for the pistol, about 1.4 at the top of the ladder). */
@@ -39,7 +45,14 @@ export class Gun extends Phaser.GameObjects.Container {
   }
 
   /** Repositions to `originX,Y` and turns to point toward `targetX,Y`. */
+  /** Hands the gun over to a barrel-view rig (or back with null). */
+  useRig(rig: Gun['_rig']): void {
+    this._rig = rig;
+    this.setVisible(rig === null);
+  }
+
   updateAim(originX: number, originY: number, targetX: number, targetY: number): void {
+    this._rig?.update(targetX, targetY);
     this.setPosition(originX, originY);
     const dx = targetX - originX;
     const dy = targetY - originY;
@@ -58,11 +71,13 @@ export class Gun extends Phaser.GameObjects.Container {
 
   /** A blast: kicks the blaster back a little (the nozzle, where water leaves, stays put). */
   kick(px = RECOIL_PX): void {
+    this._rig?.kick();
     this._recoil = Math.max(this._recoil, px);
   }
 
   /** World-space nozzle position at the current turn: where GameScene should spawn water. */
   getNozzleWorldPosition(): { x: number; y: number } {
+    if (this._rig) return this._rig.muzzle();
     const { width, height } = this._sprite.frame;
     const localX = (this._anchor.x - width / 2) * this._scale;
     const localY = (this._anchor.y - height / 2) * this._scale * (this._flipped ? -1 : 1);

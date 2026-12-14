@@ -55,3 +55,8 @@ export function movingFor(
 export function assistFor(placeIndex: number): number {
   return Math.max(0.5, 1 - 0.04 * Math.max(0, placeIndex));
 }
+
+/** The barrel view is tried in the Garden first; other places keep the side-on Granny until it has won. */
+export function barrelViewFor(placeIndex: number): boolean {
+  return placeIndex === 0;
+}
