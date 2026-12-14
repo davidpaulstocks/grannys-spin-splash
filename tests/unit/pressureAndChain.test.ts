@@ -70,3 +70,10 @@ describe('hit chain', () => {
     expect(c.count).toBe(0);
   });
 });
+
+describe('chain economy', () => {
+  it('the most a show can pay in chains stays well under a third-star figure', async () => {
+    const { CHAIN_PAY_MAX_LINKS, linkPay } = await import('../../src/scenes/show/juice/chainRules');
+    expect(CHAIN_PAY_MAX_LINKS * linkPay(8, 1000)).toBeLessThan(400);
+  });
+});

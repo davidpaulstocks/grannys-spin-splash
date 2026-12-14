@@ -17,6 +17,8 @@ export const CHAIN_WORDS: readonly { readonly at: number; readonly word: string 
 ];
 /** Each link above the second pays this share of the show's third-star figure, times the chain (capped). */
 export const CHAIN_PAY_SHARE = 0.002;
+/** At most this many links pay in one show, so a first journey stays under the coin cap. */
+export const CHAIN_PAY_MAX_LINKS = 24;
 
 export interface ChainState {
   count: number;

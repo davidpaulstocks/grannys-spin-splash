@@ -36,6 +36,7 @@ import type { ShowWall } from './ShowWall';
 import type { StrikeFx } from './StrikeFx';
 import type { TapHint } from './TapHint';
 import type { ShowHelpers } from './helpers/ShowHelpers';
+import type { DepthShadows } from './skill/DepthShadows';
 import type { AimLine } from './pressure/AimLine';
 import type { FireButton } from './pressure/FireButton';
 import type { Pressure } from './pressure/Pressure';
@@ -101,6 +102,8 @@ export interface ShowKit {
   readonly pressure: Pressure;
   readonly fireButton: FireButton;
   readonly aimLine: AimLine;
+  /** Ground shadows and the lead markers of moving instruments. */
+  readonly shadows: DepthShadows;
   /** How far free shots droop at idle strength, as a share of their distance (skill/skillRules.ts). */
   readonly dip: number;
   /** The rescued bandleaders, throwing water at the quietest instrument (report A). */

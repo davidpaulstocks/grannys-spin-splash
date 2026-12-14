@@ -159,5 +159,6 @@ export function runControls(kit: ShowKit, state: ShowState, time: number, delta:
     kit.wall.spinners.some((s) => Math.hypot(s.x - hand.x, s.y - hand.y) < s.def.r * s.scaleX + 20);
   kit.aimLine.update(kit.gunSprite.getNozzleWorldPosition(), hand, landing, dip);
   kit.juice.update(time);
+  kit.shadows.update();
   kit.helpers.update(delta, isPlaying(state) && state.phase === 'play');
 }

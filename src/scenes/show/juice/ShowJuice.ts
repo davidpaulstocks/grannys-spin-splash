@@ -12,7 +12,16 @@ import { spawnFloatingText } from '../../../ui/FloatingText';
 import { COLOUR, COLOUR_HEX } from '../../../utils/colour';
 import { textStyle } from '../../../utils/typography';
 import type { ShowPay } from '../ShowPay';
-import { fizzled, link, linkPay, newChain, wordFor, type ChainState } from './chainRules';
+import { EdgeGlow } from './EdgeGlow';
+import {
+  CHAIN_PAY_MAX_LINKS,
+  fizzled,
+  link,
+  linkPay,
+  newChain,
+  wordFor,
+  type ChainState,
+} from './chainRules';
 
 /** The hit-stop: how long the show holds still when an instrument reaches full speed, ms. */
 const HIT_STOP_MS = 60;
@@ -35,8 +44,11 @@ export class ShowJuice {
   private readonly _text: Phaser.GameObjects.Text;
   private _stopUntil = 0;
   private _best = 0;
+  private _paid = 0;
+  private readonly _glow: EdgeGlow;
 
   constructor(private readonly _d: ShowJuiceDeps) {
+    this._glow = new EdgeGlow(_d.scene);
     this._text = _d.scene.add
       .text(0, 0, '', textStyle('displayM', COLOUR_HEX.sunnyGold, COLOUR_HEX.ink))
       .setOrigin(0, 0.5)
@@ -61,7 +73,10 @@ export class ShowJuice {
     const n = this._chain.count;
     this._best = Math.max(this._best, n);
     const pay = linkPay(n, this._d.third);
-    if (spinner && pay > 0) this._d.pay.payBurst([spinner], pay);
+    if (spinner && pay > 0 && this._paid < CHAIN_PAY_MAX_LINKS) {
+      this._paid += 1;
+      this._d.pay.payBurst([spinner], pay);
+    }
     this._show(n);
   }
 
@@ -106,6 +121,6 @@ export class ShowJuice {
     if (hand) {
       spawnFloatingText(this._d.scene, hand.x, hand.y - 90, word, COLOUR_HEX.sunnyGold);
     }
-    this._d.scene.cameras.main.flash(120, 255, 201, 60, false);
+    this._glow.pulse(count >= 8 ? COLOUR.heatOrange : COLOUR.sunnyGold);
   }
 }

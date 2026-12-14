@@ -252,6 +252,14 @@ export class Spinner extends Phaser.GameObjects.Container {
     this._driftPhase = Math.random() * Math.PI * 2;
   }
 
+  /** Where a drifting instrument will be `seconds` from now (its own place if it does not drift): for the lead marker. */
+  leadX(seconds: number): number | null {
+    if (this._driftBaseX === null) return null;
+    return (
+      this._driftBaseX + Math.sin(this._driftPhase + this._driftSpeed * seconds) * this._driftRange
+    );
+  }
+
   private _updateDrift(dt: number): void {
     if (this._driftBaseX === null) return;
     this._driftPhase += dt * this._driftSpeed;

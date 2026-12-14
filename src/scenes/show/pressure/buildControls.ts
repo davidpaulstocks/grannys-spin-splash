@@ -10,6 +10,7 @@ import type { InputManager } from '../../../systems/InputManager';
 import { ShowJuice } from '../juice/ShowJuice';
 import type { ShowPay } from '../ShowPay';
 import { fullBand, visitorScale } from '../showRules';
+import { AimDial } from './AimDial';
 import { AimLine } from './AimLine';
 import { FireButton } from './FireButton';
 import { Pressure } from './Pressure';
@@ -23,6 +24,8 @@ export interface ControlsConfig {
   readonly spinners: () => readonly Spinner[];
   /** Where the hand (crosshair) is, or null before it has moved. */
   readonly hand: () => { readonly x: number; readonly y: number } | null;
+  /** Where the water leaves the blaster (for the aim dial). */
+  readonly nozzle: () => { readonly x: number; readonly y: number };
   /** A press: blast at the aim. */
   readonly blast: () => void;
 }
@@ -69,6 +72,7 @@ export function buildControls(c: ControlsConfig): Controls {
     },
   });
   const aimLine = new AimLine(scene);
+  new AimDial({ scene, input, nozzle: c.nozzle });
   scene.events.once('shutdown', () => {
     aimLine.destroy();
     juice.destroy();

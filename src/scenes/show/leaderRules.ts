@@ -18,6 +18,8 @@ export const LEADER_HEIGHT = 150;
 export const LEADER_MIN_HEIGHT = 100;
 /** How far left of Granny's middle the leader stands, px. */
 export const LEADER_OFFSET_X = 250;
+/** Upright it stands nearer Granny, clear of the aim dial under the left thumb. */
+export const LEADER_OFFSET_X_UPRIGHT = 140;
 /** The gap kept above the wetness bar and below the wall, px. */
 const LEADER_GAP = 4;
 /** The most a leader hops up on a beat, px. */
@@ -50,7 +52,7 @@ export function leaderSpot(wallBottom: number): LeaderSpot {
   const height = Math.max(LEADER_MIN_HEIGHT, Math.min(LEADER_HEIGHT, room));
   const cage = cageSize(room, LEADER_MIN_HEIGHT);
   return {
-    x: view.centreX - LEADER_OFFSET_X,
+    x: view.centreX - (view.portrait ? LEADER_OFFSET_X_UPRIGHT : LEADER_OFFSET_X),
     footY,
     height,
     cageWidth: cage.width,

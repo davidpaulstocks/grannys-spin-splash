@@ -53,6 +53,7 @@ import { ShowWall } from './ShowWall';
 import type { ShowKit, ShowKitConfig } from './showKit.types';
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { dipFor } from './skill/skillRules';
+import { DepthShadows } from './skill/DepthShadows';
 import { buildHelpers } from './helpers/buildHelpers';
 import { buildControls } from './pressure/buildControls';
 
@@ -171,6 +172,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
       juice.hit(spinner, time);
     },
   });
+  const shadows = new DepthShadows(scene, () => wall.spinners);
   const { pressure, juice, fireButton, aimLine } = buildControls({
     scene,
     input,
@@ -179,6 +181,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     gun,
     spinners: () => wall.spinners,
     hand: () => (input.hasAimed() ? fire.hand : null),
+    nozzle: () => gunSprite.getNozzleWorldPosition(),
     blast: () => tapBlast.blast(),
   });
   // A new touch lands somewhere new: the aim's path is not carried over to it.
@@ -257,6 +260,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     aimLine,
     dip: dipFor(MAP_PLACES.findIndex((p) => p.id === world.id)),
     juice,
+    shadows,
     helpers: buildHelpers(scene, world.id, c.celebration === true, () => wall.spinners),
   };
 }

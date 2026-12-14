@@ -48,6 +48,8 @@ export class InputManager extends EventEmitter {
   private _pointerY = 0;
   /** False until a pointer or finger has moved or touched down — until then the aim is the scene's default. */
   private _hasAimed = false;
+  /** Where the on-screen aim dial points while a finger is on it; replaces the pointer. */
+  private _override: { x: number; y: number } | null = null;
   /** Whether the latest aim input was a finger — decides if the mouse reach assist applies. */
   private _lastWasTouch: boolean;
   private _hasFiredFirstInput = false;
@@ -193,12 +195,28 @@ export class InputManager extends EventEmitter {
 
   /** Raw pointer/touch position, pre-snap — pass through resolveAim() before using. */
   getPointer(): { x: number; y: number } {
+    if (this._override) return { x: this._override.x, y: this._override.y };
     return { x: this._pointerX, y: this._pointerY };
   }
 
   /** True while a finger or button is down on the wall, or Space is held: the trigger is held. */
   isFireHeld(): boolean {
     return this._downs.size > 0 || this._keys.space.isDown;
+  }
+
+  /** The aim dial's point (null when it lets go: the pointer then stays where the dial left it). */
+  setAimOverride(point: { x: number; y: number } | null): void {
+    if (point) {
+      this._override = { x: point.x, y: point.y };
+      this._hasAimed = true;
+      this._lastWasTouch = true;
+      return;
+    }
+    if (this._override) {
+      this._pointerX = this._override.x;
+      this._pointerY = this._override.y;
+    }
+    this._override = null;
   }
 
   /** True when the latest aim input was a finger (1:1 aim, no reticle); false for mouse/trackpad. */
