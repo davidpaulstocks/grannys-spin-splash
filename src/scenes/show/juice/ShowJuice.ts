@@ -94,6 +94,7 @@ export class ShowJuice {
   /** An instrument has reached full speed: a beat of stillness, droplets and its "+N". */
   arrived(spinner: Spinner, time: number): void {
     this._stopUntil = time + HIT_STOP_MS;
+    spinner.pulse(1);
     if (!LOW_POWER) this._d.scene.cameras.main.shake(70, 0.0025);
     spawnSparks(this._d.scene, spinner.x, spinner.y, COLOUR.waterBlue);
     spawnFloatingText(
