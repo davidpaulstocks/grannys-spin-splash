@@ -19,6 +19,8 @@ const SIZE = 112;
 const DEPTH = 390;
 const PIPS = 12;
 const PIP_RING = SIZE / 2 + 16;
+/** The painted button (public/sprites/ui/buttons/fire.webp), queued by the show; the baked one is the fallback. */
+export const FIRE_ART = { key: 'ui_fire', path: 'sprites/ui/buttons/fire.webp' } as const;
 const KEY = { button: 'fire-button', pressed: 'fire-button-down', pip: 'fire-pip' } as const;
 /** Sideways: how far the button sits above the bottom edge and in from the right edge; upright it clears the bars. */
 const EDGE = 24;
@@ -58,6 +60,7 @@ export class FireButton {
   private readonly _zone: Phaser.GameObjects.Zone;
   private readonly _pips: Phaser.GameObjects.Image[] = [];
   private readonly _max: Phaser.GameObjects.Text;
+  private readonly _painted: boolean;
   private _held = false;
   private _surging = false;
   private _x = 0;
@@ -66,7 +69,9 @@ export class FireButton {
   constructor(private readonly _d: FireButtonDeps) {
     const scene = _d.scene;
     bake(scene);
-    this._image = scene.add.image(0, 0, KEY.button).setScale(BAKED_SCALE).setDepth(DEPTH);
+    this._painted = scene.textures.exists(FIRE_ART.key);
+    this._image = scene.add.image(0, 0, this._painted ? FIRE_ART.key : KEY.button).setDepth(DEPTH);
+    this._fit();
     for (let i = 0; i < PIPS; i++) {
       this._pips.push(scene.add.image(0, 0, KEY.pip).setScale(BAKED_SCALE).setDepth(DEPTH));
     }
@@ -129,7 +134,15 @@ export class FireButton {
 
   private _set(down: boolean): void {
     this._held = down;
-    this._image.setTexture(down ? KEY.pressed : KEY.button);
+    if (this._painted) this._image.setTint(down ? 0xbbbbbb : 0xffffff);
+    else this._image.setTexture(down ? KEY.pressed : KEY.button);
+    this._fit(down ? 0.92 : 1);
+  }
+
+  /** Sizes the picture: the painted one is shown at the button's side, the baked one at its own. */
+  private _fit(scale = 1): void {
+    if (this._painted) this._image.setDisplaySize(SIZE * 1.1 * scale, SIZE * 1.1 * scale);
+    else this._image.setScale(BAKED_SCALE * scale);
   }
 
   private _place(): void {

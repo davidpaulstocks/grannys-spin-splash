@@ -14,6 +14,7 @@ import {
 } from '../../entities/bandleader/bandleader.data';
 import { drylingPicture } from '../../entities/dryling/dryling.data';
 import { smallDrylingFor } from '../../entities/dryling/drylingRules';
+import { FIRE_ART } from './pressure/FireButton';
 import { queuePicture } from '../../utils/onDemandArt';
 import { queueCagePictures } from './cageArt';
 import { CHEST_PICTURES } from './ShowChest';
@@ -41,6 +42,7 @@ export function queueShowPictures(
   for (const picture of [drylingPicture(smallDrylingFor(worldId)), drylingPicture('boss')]) {
     queuePicture(scene, picture.key, picture.path);
   }
+  queuePicture(scene, FIRE_ART.key, FIRE_ART.path);
   const can = SPRITE_KEYS.mapObject('watering_can');
   queuePicture(scene, can, SPRITE_KEYS.mapObjectPath('watering_can'));
   // The chest opens only when a place is restored for the first time.
