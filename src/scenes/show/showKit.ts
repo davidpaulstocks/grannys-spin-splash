@@ -210,7 +210,6 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
   const kind = rigKindFor(gun.rarity);
   if (barrelViewFor(placeIndex) && BarrelRig.ready(scene, kind, gun.id)) {
     const rig = new BarrelRig(scene, kind, gun.id);
-    rig.watch(() => wall.spinners.map((sp) => ({ x: sp.x, y: sp.y, r: sp.def.r * sp.scaleX })));
     gunSprite.useRig(rig);
     fire.aimFloor = () => rig.floor();
     granny.setVisible(false);

@@ -91,7 +91,6 @@ function swapIn(kit: ShowKit, gun: GunDef): void {
   const kind = rigKindFor(gun.rarity);
   if (kit.gunSprite.hasRig() && BarrelRig.ready(scene, kind, gun.id)) {
     const rig = new BarrelRig(scene, kind, gun.id);
-    rig.watch(() => kit.wall.spinners.map((sp) => ({ x: sp.x, y: sp.y, r: sp.def.r * sp.scaleX })));
     fresh.useRig(rig);
     kit.fire.aimFloor = () => rig.floor();
   }

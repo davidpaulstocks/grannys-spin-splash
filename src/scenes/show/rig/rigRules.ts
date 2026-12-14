@@ -12,7 +12,7 @@ export function rigKindFor(rarity: GunRarity): RigKind {
 }
 
 /** The rig stands this share of the view's height (sideways) and of a shorter share upright. */
-export const RIG_HEIGHT_SHARE = 0.5;
+export const RIG_HEIGHT_SHARE = 0.42;
 export const RIG_HEIGHT_SHARE_UPRIGHT = 0.32;
 /** The barrel turns this share of the way toward the aim, and never past this many radians. */
 export const RIG_TURN_SHARE = 1;

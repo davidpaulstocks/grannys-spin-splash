@@ -42,9 +42,11 @@ export const RIG_ART: Readonly<Record<RigKind, { key: string; path: string; muzz
 const MUZZLE_Y = 0.02;
 const DEPTH = 40;
 /** Stands this far up from the bottom edge so the water bar clears the sleeves. */
-const RIG_LIFT_PX = 28;
+const RIG_LIFT_PX = -36;
 /** How see-through the rig goes over an instrument. */
-const RIG_FADED_ALPHA = 0.3;
+const RIG_FADED_ALPHA = 0.55;
+/** The aim counts as over the rig this near its sides, px. */
+const FADE_MARGIN_PX = 20;
 /** A barrel aimed at something near is drawn shorter (perspective), to this share of its height at the least. */
 const RIG_MIN_FORESHORTEN = 0.55;
 /** Full length when the aim is this many rig-heights away. */
@@ -56,8 +58,6 @@ export class BarrelRig {
   private _turn = 0;
   private _slide = 0;
   private _kick = 0;
-  /** Where the instruments are, so the rig can fade when it hides one (owner: the bottom row is obscured by the gun). */
-  private _behind: () => readonly { x: number; y: number; r: number }[] = () => [];
   private _alpha = 1;
   private _foreshorten = 1;
 
@@ -117,21 +117,18 @@ export class BarrelRig {
       p.x - Math.sin(this._turn) * this._kick,
       p.y + Math.cos(this._turn) * this._kick,
     );
-    this._fade();
+    this._fade(aimX, aimY);
   }
 
-  /** Tells the rig where the instruments are. */
-  watch(behind: () => readonly { x: number; y: number; r: number }[]): void {
-    this._behind = behind;
-  }
-
-  /** Fades toward see-through while an instrument stands behind the picture, so it can still be aimed at. */
-  private _fade(): void {
+  /** Fades a little while the aim is over the picture itself, so the instrument under it can be seen. */
+  private _fade(aimX: number, aimY: number): void {
     const b = this._image.getBounds();
-    const hides = this._behind().some(
-      (t) => t.x + t.r > b.left && t.x - t.r < b.right && t.y + t.r > b.top && t.y - t.r < b.bottom,
-    );
-    this._alpha += ((hides ? RIG_FADED_ALPHA : 1) - this._alpha) * 0.25;
+    const over =
+      aimX > b.left - FADE_MARGIN_PX &&
+      aimX < b.right + FADE_MARGIN_PX &&
+      aimY > b.top &&
+      aimY < b.bottom;
+    this._alpha += ((over ? RIG_FADED_ALPHA : 1) - this._alpha) * 0.25;
     this._image.setAlpha(this._alpha);
   }
 

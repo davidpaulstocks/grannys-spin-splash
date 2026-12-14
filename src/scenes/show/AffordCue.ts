@@ -5,8 +5,9 @@
  * Nothing is bought and play never stops; the BUY waits for the end card or the map. Once a show.
  */
 
-import type Phaser from 'phaser';
-
+import { GUN_DEFS } from '../../entities/gun/gun.data';
+import { createButton } from '../../ui/Button';
+import { formatCount } from '../../utils/formatCount';
 import { saveManager } from '../../systems/SaveManager';
 import { addRewardPicture } from '../../ui/RewardParts';
 import { COLOUR_HEX } from '../../utils/colour';
@@ -18,15 +19,15 @@ import type { ShowKit } from './showKit';
 import type { ShowState } from './showState';
 
 /** The badge that stays by the counter: where it sits from the coin, its picture size and depth. */
-const BADGE = {
+const OFFER = {
   dx: 0,
-  dy: 74,
-  width: 84,
-  height: 52,
+  dy: 96,
+  width: 130,
+  height: 80,
   depth: 400,
-  flagY: -36,
-  hitWidth: 150,
-  hitHeight: 110,
+  flagY: -52,
+  buyY: 74,
+  buyWidth: 150,
 } as const;
 
 /** Plays the cue the first time the show's bank reaches the next blaster. Call every frame while the show plays. */
@@ -46,7 +47,7 @@ export function maybeAffordCue(kit: ShowKit, state: ShowState): void {
   );
 }
 
-/** The badge the cue leaves by the counter: tap it to buy the blaster and take it in hand now. */
+/** The offer the cue leaves by the counter: the blaster's picture over a coin-and-price button. Tap it to buy and take the blaster in hand now. */
 function addBadge(
   kit: ShowKit,
   state: ShowState,
@@ -54,33 +55,33 @@ function addBadge(
   at: { readonly x: number; readonly y: number },
 ): void {
   const scene = kit.scene;
-  const x = at.x + BADGE.dx;
-  const y = at.y + BADGE.dy;
-  const picture = addRewardPicture(scene, x, y, BADGE.width, BADGE.height, { kind: 'gun', id });
-  picture?.setDepth(BADGE.depth);
+  const price = GUN_DEFS.find((g) => g.id === id)?.cost ?? 0;
+  const x = at.x + OFFER.dx;
+  const box = scene.add.container(x, at.y + OFFER.dy).setDepth(OFFER.depth);
+  const picture = addRewardPicture(scene, 0, 0, OFFER.width, OFFER.height, { kind: 'gun', id });
   const flag = scene.add
-    .text(x, y + BADGE.flagY, 'NEW', textStyle('menuBody', COLOUR_HEX.ink, COLOUR_HEX.sunnyGold))
-    .setOrigin(0.5)
-    .setDepth(BADGE.depth + 1);
-  const hit = scene.add
-    .zone(x, y, BADGE.hitWidth, BADGE.hitHeight)
-    .setDepth(BADGE.depth + 2)
-    .setInteractive({ useHandCursor: true });
+    .text(0, OFFER.flagY, 'NEW', textStyle('menuBody', COLOUR_HEX.ink, COLOUR_HEX.sunnyGold))
+    .setOrigin(0.5);
+  const buy = createButton(scene, {
+    x: 0,
+    y: OFFER.buyY,
+    label: formatCount(price),
+    icon: 'coin',
+    variant: 'secondary',
+    size: 'md',
+    minWidth: OFFER.buyWidth,
+    onClick: () =>
+      equipNow(kit, state, id, () => {
+        pulse.stop();
+        box.destroy();
+      }),
+  });
+  box.add([...(picture ? [picture] : []), flag, buy]);
   const pulse = scene.tweens.add({
-    targets: [picture, flag].filter(
-      (o): o is Phaser.GameObjects.Image | Phaser.GameObjects.Text => !!o,
-    ),
-    scale: { from: 1, to: 1.14 },
+    targets: box,
+    scale: { from: 1, to: 1.1 },
     duration: 420,
     yoyo: true,
     repeat: -1,
-  });
-  hit.on('pointerdown', () => {
-    equipNow(kit, state, id, () => {
-      pulse.stop();
-      picture?.destroy();
-      flag.destroy();
-      hit.destroy();
-    });
   });
 }
