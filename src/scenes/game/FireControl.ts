@@ -166,7 +166,7 @@ export class FireControl {
     this._onPumpEvent(d.cannon.updatePump(time));
     const flowing = firing && !d.cannon.isPumping && d.cannon.tank > 0;
     d.jet.update(time, d.gunSprite.getNozzleWorldPosition(), flowing, d.gun);
-    const mouse = input.hasAimed() && !input.isTouchAim() ? this.hand : null;
+    const mouse = input.hasAimed() ? this.hand : null;
     this._marker.update(time, aim, this._free && input.hasAimed(), flowing, d.gun, mouse);
   }
 

@@ -80,5 +80,18 @@ export class PowerBolt {
       if (!LOW_POWER) spawnSparks(scene, to.x, to.y, COLOUR.cloud);
     });
     spawnSparks(scene, from.x, from.y, COLOUR.cloud);
+    // A ring opens where the water lands, so a press is seen even on a small screen.
+    const ring = scene.add
+      .circle(to.x, to.y, 16)
+      .setStrokeStyle(6, COLOUR.cloud, 1)
+      .setDepth(DEPTH);
+    scene.tweens.add({
+      targets: ring,
+      scale: 3.2,
+      alpha: 0,
+      delay: LIFE_MS * HEAD_SHARE * 0.6,
+      duration: 320,
+      onComplete: () => ring.destroy(),
+    });
   }
 }

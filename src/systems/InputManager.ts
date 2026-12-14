@@ -56,6 +56,8 @@ export class InputManager extends EventEmitter {
   /** Whether the latest aim input was a finger — decides if the mouse reach assist applies. */
   private _lastWasTouch: boolean;
   private _hasFiredFirstInput = false;
+  /** True while an on-screen stick steers the aim: a finger on the wall then blasts but does not move it. */
+  touchSteers = false;
   /**
    * Pointer ids held down on an on-screen control (the pause button). The
    * scene-wide listeners below treat EVERY touch as aim/fire input regardless
@@ -127,6 +129,7 @@ export class InputManager extends EventEmitter {
       // start button for 34 seconds and one on a phone for 28; nothing should wait for a press).
       this._registerFirstInput();
       this._lastWasTouch = pointer.wasTouch;
+      if (pointer.wasTouch && this.touchSteers) return;
       this._hasAimed = true;
       this._pointerX = pointer.worldX;
       this._pointerY = pointer.worldY;
@@ -138,9 +141,11 @@ export class InputManager extends EventEmitter {
       // register as aim/fire or count toward the two-finger pause gesture.
       if (this._excludedPointerIds.has(pointer.id)) return;
       this._lastWasTouch = pointer.wasTouch;
-      this._hasAimed = true;
-      this._pointerX = pointer.worldX;
-      this._pointerY = pointer.worldY;
+      if (!(pointer.wasTouch && this.touchSteers)) {
+        this._hasAimed = true;
+        this._pointerX = pointer.worldX;
+        this._pointerY = pointer.worldY;
+      }
       this._downs.set(pointer.id, { x: pointer.worldX, y: pointer.worldY, at: scene.time.now });
       this.emit('press');
       // Every press is a blast at the aim (scenes/game/TapBlast.ts); read the point with getPointer().

@@ -20,10 +20,11 @@ const KEY = { ring: 'aim-dial-ring', knob: 'aim-dial-knob' } as const;
 const EDGE = 16;
 const LIFT_SIDEWAYS = 104;
 const LIFT_UPRIGHT = 116;
-/** Thumb-stick reach: a light touch aims near, full deflection aims far (px from the nozzle). Inside the dead zone the reach stays as it was. */
-const NEAR_REACH = 180;
-const FAR_REACH = 640;
-const DEAD_ZONE = 0.18;
+/** The stick moves a crosshair: how fast at full deflection (px a second), and the dead zone in the middle. Easing the deflection (squared) makes small nudges fine and a full push quick. */
+const MAX_SPEED = 560;
+const DEAD_ZONE = 0.15;
+/** The crosshair starts here: across the middle of the wall. */
+const START_Y_SHARE = 0.36;
 const ARROW = 'aim-dial-arrow';
 
 export interface AimDialDeps {
@@ -38,6 +39,10 @@ export class AimDial {
   private readonly _knob: Phaser.GameObjects.Image;
   private readonly _arrow: Phaser.GameObjects.Image;
   private _active = false;
+  /** The stick's deflection, -1 to 1 on each axis, while a thumb is on it. */
+  private _stick = { x: 0, y: 0 };
+  /** The crosshair the stick moves; it stays where it was left. */
+  private _cursor = { x: 0, y: 0 };
   private readonly _zone: Phaser.GameObjects.Zone;
   private _x = 0;
   private _y = 0;
@@ -91,7 +96,7 @@ export class AimDial {
     this._zone.on('pointermove', (p: Phaser.Input.Pointer) => p.isDown && this._drag(p));
     const release = (p: Phaser.Input.Pointer): void => {
       _d.input.releasePointer(p.id);
-      _d.input.setAimOverride(null);
+      this._stick = { x: 0, y: 0 };
       this._active = false;
       this._ring.setScale(BAKED_SCALE).clearTint();
     };
@@ -111,24 +116,18 @@ export class AimDial {
     this._zone.destroy();
   }
 
-  /** A thumb-stick: the knob follows the finger inside the ring; its direction is the aim's, its deflection the reach. */
+  /** A thumb-stick: the knob follows the finger inside the ring and sets how the crosshair moves; letting go leaves the crosshair where it is. */
   private _drag(p: Phaser.Input.Pointer): void {
-    const d = this._d;
     this._active = true;
     this._ring.setScale(BAKED_SCALE * 1.08).setTint(COLOUR.sunnyGold);
     const dx = p.worldX - this._x;
     const dy = p.worldY - this._y;
-    const a = Math.atan2(dy, dx);
     const travel = SIZE / 2 - KNOB / 2;
-    const deflect = Math.min(1, Math.hypot(dx, dy) / (SIZE * 0.9));
-    const nozzle = d.nozzle();
-    const current = d.input.getPointer();
-    const kept = Math.hypot(current.x - nozzle.x, current.y - nozzle.y);
-    const reach = deflect < DEAD_ZONE ? kept : NEAR_REACH + (FAR_REACH - NEAR_REACH) * deflect;
-    d.input.setAimOverride({
-      x: nozzle.x + Math.cos(a) * reach,
-      y: nozzle.y + Math.sin(a) * reach,
-    });
+    const len = Math.hypot(dx, dy);
+    const deflect = Math.min(1, len / (SIZE * 0.5));
+    const a = Math.atan2(dy, dx);
+    this._stick =
+      deflect < DEAD_ZONE ? { x: 0, y: 0 } : { x: Math.cos(a) * deflect, y: Math.sin(a) * deflect };
     this._knob.setPosition(
       this._x + Math.cos(a) * travel * deflect,
       this._y + Math.sin(a) * travel * deflect,
@@ -147,10 +146,29 @@ export class AimDial {
     }
   }
 
+  /** Moves the crosshair by the stick (squared, so small nudges are fine) and hands it to the aim. */
+  private _steer(delta: number): void {
+    if (this._cursor.x === 0 && this._cursor.y === 0) {
+      this._cursor = { x: view.centreX, y: view.top + (view.bottom - view.top) * START_Y_SHARE };
+    }
+    const s = this._stick;
+    const m = Math.hypot(s.x, s.y);
+    if (m > 0) {
+      const speed = (MAX_SPEED * m * m * delta) / 1000 / m;
+      this._cursor.x = Math.min(view.right, Math.max(view.left, this._cursor.x + s.x * speed));
+      this._cursor.y = Math.min(view.bottom, Math.max(view.top, this._cursor.y + s.y * speed));
+    }
+    this._d.input.setAimOverride(this._cursor);
+  }
+
   /** Shown only where touch controls are wanted. */
-  private _follow(): void {
+  private _follow(_time?: number, delta = 16): void {
     const wanted = usesTouchControls(this._d.scene.sys.game, this._d.input.isTouchAim());
-    if (wanted) this._showAim();
+    this._d.input.touchSteers = wanted;
+    if (wanted) {
+      this._steer(delta);
+      this._showAim();
+    } else if (this._shown) this._d.input.setAimOverride(null);
     if (wanted === this._shown) return;
     this._shown = wanted;
     this._ring.setVisible(wanted);

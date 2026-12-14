@@ -41,6 +41,8 @@ interface Press {
 
 export class MapInput {
   private _press: Press | null = null;
+  /** The on-screen stick's direction while it is pushed (it walks Granny like the keys do). */
+  stick: { dirX: number; dirY: number } | null = null;
   private readonly _keys: Record<string, Phaser.Input.Keyboard.Key> = {};
 
   constructor(
@@ -80,12 +82,12 @@ export class MapInput {
     const down = (key: string): boolean => k[key]?.isDown === true;
     this._config.onKeys(
       this._config.enabled()
-        ? keyDirection(
+        ? (keyDirection(
             down('LEFT') || down('A'),
             down('RIGHT') || down('D'),
             down('UP') || down('W'),
             down('DOWN') || down('S'),
-          )
+          ) ?? this.stick)
         : null,
     );
   }

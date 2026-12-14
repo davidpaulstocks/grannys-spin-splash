@@ -38,6 +38,7 @@ import { fromShares, type MapDebugParts } from './map/mapDebugState';
 import { MapHud } from './map/MapHud';
 import { mapLayout } from './map/mapLayout';
 import { initialPanels, showLoadingBar } from './map/mapLoading';
+import { MapStick, stickWanted } from './map/MapStick';
 import { startPlaceId } from './map/mapStart';
 import { recallWalk, rememberWalk } from './map/mapMemory';
 import { along, buildMapModel, type MapModel } from './map/mapModel';
@@ -199,6 +200,14 @@ export class MapScene extends Phaser.Scene {
       },
       rescued,
     });
+    new MapStick(
+      this,
+      (dir) => {
+        ctl.rig.input.stick = dir;
+        if (dir) ctl.touch();
+      },
+      () => stickWanted(this),
+    );
     this._bounds = { left: view.left, right: view.right, top: view.top, bottom: layout.fade.y };
     this._panels = new MapPanels(this, m, this._built, m.wide ? view.width : view.height);
     ctl.showNext(advancing);
