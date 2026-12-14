@@ -38,9 +38,10 @@ interface TrackedKeys {
   /** Unused by gameplay — captured only so an accidental press can't scroll the page (CLAUDE.md §3 rule 10). */
   readonly up: Phaser.Input.Keyboard.Key;
   readonly down: Phaser.Input.Keyboard.Key;
-  readonly w: Phaser.Input.Keyboard.Key;
-  readonly s: Phaser.Input.Keyboard.Key;
 }
+
+/** While Space is held, a blast this often (ms), as if it were tapped over and over. */
+const SPACE_REPEAT_MS = 130;
 
 export class InputManager extends EventEmitter {
   private readonly _scene: Phaser.Scene;
@@ -89,12 +90,19 @@ export class InputManager extends EventEmitter {
       esc: kb.addKey(Keys.ESC),
       up: kb.addKey(Keys.UP),
       down: kb.addKey(Keys.DOWN),
-      w: kb.addKey(Keys.W),
-      s: kb.addKey(Keys.S),
     };
 
     // Space is "any key" for TAP TO START and nothing else: the on/off toggle was removed
     // (2026-11-27, children pressed it by accident and the water stopped).
+    // Holding Space is the same as tapping it again and again: a blast every SPACE_REPEAT_MS.
+    let lastRepeat = 0;
+    this._scene.events.on(Phaser.Scenes.Events.UPDATE, (time: number) => {
+      if (!this._keys.space.isDown) return;
+      if (time - lastRepeat < SPACE_REPEAT_MS) return;
+      lastRepeat = time;
+      this.emit('press');
+      this.emit('blast');
+    });
     this._keys.space.on('down', () => {
       this._registerFirstInput();
       // Space is the trigger while held (never an on/off switch): each press is a blast.
@@ -211,17 +219,6 @@ export class InputManager extends EventEmitter {
   /** True while a finger or button is down on the wall, or Space is held: the trigger is held. */
   isFireHeld(): boolean {
     return this._downs.size > 0 || this._keys.space.isDown;
-  }
-
-  /** Which aim keys are held (arrows or WASD): left and right swing the aim, up and down push it far or near. */
-  aimKeys(): { left: boolean; right: boolean; up: boolean; down: boolean } {
-    const k = this._keys;
-    return {
-      left: k.left.isDown || k.a.isDown,
-      right: k.right.isDown || k.d.isDown,
-      up: k.up.isDown || k.w.isDown,
-      down: k.down.isDown || k.s.isDown,
-    };
   }
 
   /** The aim dial's point (null when it lets go: the pointer then stays where the dial left it). */
