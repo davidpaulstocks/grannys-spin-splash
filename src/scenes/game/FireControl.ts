@@ -107,6 +107,8 @@ export class FireControl {
   private _cursorHidden: boolean | null = null;
   /** Where the player's hand is: the pointer after the reach boost. The crosshair is drawn here and the water goes here. */
   hand = { x: 0, y: 0 };
+  /** How much of the aim-capture help applies, 1 down to about a half (the Show shrinks it by place). */
+  assist = 1;
 
   constructor(private _d: FireControlDeps) {
     this._ring = _d.scene.add
@@ -240,8 +242,21 @@ export class FireControl {
       const kept = touch ? clampToBox(point, box) : keepOffGround(point, box);
       this.hand = kept;
       aim = touch
-        ? resolveSoftAim(kept, targets, this._targetId, TOUCH_SCALE, TOUCH_EXTRA, AIM_MAGNET_MARGIN)
-        : resolveFreeAim(kept, targets, AIM_CAPTURE_SCALE, AIM_CAPTURE_EXTRA, AIM_BODY_EDGE);
+        ? resolveSoftAim(
+            kept,
+            targets,
+            this._targetId,
+            1 + (TOUCH_SCALE - 1) * this.assist,
+            TOUCH_EXTRA * this.assist,
+            AIM_MAGNET_MARGIN,
+          )
+        : resolveFreeAim(
+            kept,
+            targets,
+            1 + (AIM_CAPTURE_SCALE - 1) * this.assist,
+            AIM_CAPTURE_EXTRA * this.assist,
+            AIM_BODY_EDGE,
+          );
     }
     this._showRing(aim.target ? (spinners.find((s) => s.id === aim.target?.id) ?? null) : null);
     this._free = !aim.snapped;

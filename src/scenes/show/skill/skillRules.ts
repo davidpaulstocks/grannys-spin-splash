@@ -50,3 +50,8 @@ export function movingFor(
   if (placeIndex < MOVING_FROM_PLACE || act < 1) return { n: 0, range: 0 };
   return { n: Math.floor(count * MOVING_SHARE), range: MOVING_RANGE_LATER };
 }
+
+/** How much of the aim-capture help a place gives: all of it in the Garden, a little less each place, never under half. */
+export function assistFor(placeIndex: number): number {
+  return Math.max(0.5, 1 - 0.04 * Math.max(0, placeIndex));
+}

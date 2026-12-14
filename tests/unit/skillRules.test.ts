@@ -38,3 +38,12 @@ describe('skill by place', () => {
     expect(movingFor(3, 2, 16).n).toBe(4);
   });
 });
+
+describe('aim assist by place', () => {
+  it('is whole in the Garden, shrinks by place and never drops under half', async () => {
+    const { assistFor } = await import('../../src/scenes/show/skill/skillRules');
+    expect(assistFor(0)).toBe(1);
+    expect(assistFor(5)).toBeLessThan(assistFor(1));
+    expect(assistFor(24)).toBe(0.5);
+  });
+});

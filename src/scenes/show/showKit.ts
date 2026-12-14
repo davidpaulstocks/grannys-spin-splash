@@ -52,7 +52,7 @@ import { ShowPay } from './ShowPay';
 import { ShowWall } from './ShowWall';
 import type { ShowKit, ShowKitConfig } from './showKit.types';
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
-import { dipFor } from './skill/skillRules';
+import { assistFor, dipFor } from './skill/skillRules';
 import { DepthShadows } from './skill/DepthShadows';
 import { buildHelpers } from './helpers/buildHelpers';
 import { buildControls } from './pressure/buildControls';
@@ -190,6 +190,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
   input.on('press', () => input.isTouchAim() && gestures.reset());
   // A real tap (a press and release in place, or a click) counts toward teaching tapping.
   input.on('tap', () => gestures.registerTap(fire.hand));
+  const placeIndex = MAP_PLACES.findIndex((p) => p.id === world.id);
   const fire = new FireControl({
     scene,
     input,
@@ -201,6 +202,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     activeSpinners: () => wall.spinners,
     visitorPoints: () => [...visitors.aimPoints, ...drylings.aimPoints],
   });
+  fire.assist = assistFor(placeIndex);
   createPauseButton(scene, input, c.onPause);
   const progress = new ProgressWatch<Spinner>();
   return {
