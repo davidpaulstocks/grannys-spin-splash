@@ -97,8 +97,8 @@ export interface FireControlDeps {
 }
 
 /** A stick-steered aim leans this far toward the instrument it is near, and the crosshair is drawn this far along it. */
-const STICK_MAGNET = 0.6;
-const STICK_SNAP_DRAW = 0.55;
+const STICK_MAGNET = 0.75;
+const STICK_SNAP_DRAW = 0.7;
 
 /** A tap on FIRE keeps the water going this long, so a tap is a squirt. */
 const FIRE_TAP_MS = 320;
