@@ -203,6 +203,11 @@ export class InputManager extends EventEmitter {
     return { x: this._pointerX, y: this._pointerY };
   }
 
+  /** True while Space is held. */
+  isSpaceDown(): boolean {
+    return this._keys.space.isDown;
+  }
+
   /** True while a finger or button is down on the wall, or Space is held: the trigger is held. */
   isFireHeld(): boolean {
     return this._downs.size > 0 || this._keys.space.isDown;

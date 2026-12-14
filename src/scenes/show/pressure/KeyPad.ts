@@ -8,6 +8,8 @@
 
 import Phaser from 'phaser';
 
+import { textStyle } from '../../../utils/typography';
+import { COLOUR_HEX } from '../../../utils/colour';
 import { usesTouchControls } from '../../../ui/touchControls';
 import { BAKED_SCALE, bakeGraphics } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
@@ -30,11 +32,15 @@ export interface KeyPadDeps {
   readonly scene: Phaser.Scene;
   readonly input: InputManager;
   readonly nozzle: () => { readonly x: number; readonly y: number };
+  /** Where the FIRE button is, for the SPACE keycap under it. */
+  readonly fireAt: () => { readonly x: number; readonly y: number };
 }
 
 export class KeyPad {
   private readonly _caps = new Map<Dir, Phaser.GameObjects.Image>();
   private readonly _glyphs = new Map<Dir, Phaser.GameObjects.Image>();
+  private _space: Phaser.GameObjects.Image | null = null;
+  private _spaceLabel: Phaser.GameObjects.Text | null = null;
   private _shown = true;
   private _holding = false;
 
@@ -59,6 +65,16 @@ export class KeyPad {
           .setDepth(DEPTH + 1),
       );
     }
+    bakeGraphics(scene, 'keycap-space', 56, (g) => {
+      g.fillStyle(COLOUR.ink, 0.3).fillRoundedRect(-52, -14 + 4, 104, 28, 10);
+      g.fillStyle(0xffffff, 1).fillRoundedRect(-52, -14, 104, 28, 10);
+      g.lineStyle(3, COLOUR.ink, 1).strokeRoundedRect(-52, -14, 104, 28, 10);
+    });
+    this._space = scene.add.image(0, 0, 'keycap-space').setScale(BAKED_SCALE).setDepth(DEPTH);
+    this._spaceLabel = scene.add
+      .text(0, 0, 'SPACE', textStyle('caption', COLOUR_HEX.ink, COLOUR_HEX.cloud))
+      .setOrigin(0.5)
+      .setDepth(DEPTH + 1);
     scene.events.on(Phaser.Scenes.Events.UPDATE, this._update, this);
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.destroy());
     this._place();
@@ -67,6 +83,8 @@ export class KeyPad {
   destroy(): void {
     this._d.scene.events.off(Phaser.Scenes.Events.UPDATE, this._update, this);
     for (const i of [...this._caps.values(), ...this._glyphs.values()]) i.destroy();
+    this._space?.destroy();
+    this._spaceLabel?.destroy();
   }
 
   /** Cross layout at the bottom-left: up above, left/down/right in a row. */
@@ -92,8 +110,15 @@ export class KeyPad {
     if (wanted !== this._shown) {
       this._shown = wanted;
       for (const i of [...this._caps.values(), ...this._glyphs.values()]) i.setVisible(wanted);
+      this._space?.setVisible(wanted);
+      this._spaceLabel?.setVisible(wanted);
     }
     if (!wanted) return;
+    const fire = d.fireAt();
+    this._space?.setPosition(fire.x, fire.y + 80);
+    this._spaceLabel?.setPosition(fire.x, fire.y + 80);
+    if (d.input.isSpaceDown()) this._space?.setTint(COLOUR.sunnyGold);
+    else this._space?.clearTint();
     const keys = d.input.aimKeys();
     for (const k of KEYS) {
       if (keys[k]) this._caps.get(k)?.setTint(COLOUR.sunnyGold);
