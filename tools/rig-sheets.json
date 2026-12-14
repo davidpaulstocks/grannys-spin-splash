@@ -1,5 +1,114 @@
 {
-  "_art_inbox/rig/sheet-rig-A.png": ["pistol", "hose", "shark_soaker", "bubble_blitz", "squirter", "slime_slinger"],
-  "_art_inbox/rig/sheet-rig-B.png": ["splashjr", "hydro_blaster", "soaker3000", "blizzard_blaster", "thunder_soaker", "inferno"],
-  "_art_inbox/rig/sheet-rig-C.png": ["rainbow_rocket", "turbo_tornado", "dragon_drencher", "neptunes_trident", "galaxy_blaster", "mega_cannon"]
+ "_art_inbox/rig/sheet-rig-A.png": [
+  "pistol",
+  "hose",
+  "shark_soaker",
+  "bubble_blitz",
+  "squirter",
+  "slime_slinger"
+ ],
+ "_art_inbox/rig/sheet-rig-B.png": [
+  "splashjr",
+  "hydro_blaster",
+  "soaker3000",
+  "blizzard_blaster",
+  "thunder_soaker",
+  "inferno"
+ ],
+ "_art_inbox/rig/sheet-rig-C.png": [
+  "rainbow_rocket",
+  "turbo_tornado",
+  "dragon_drencher",
+  "neptunes_trident",
+  "galaxy_blaster",
+  "mega_cannon"
+ ],
+ "_art_inbox/rig/sheet-rig-D.png": [
+  "volcano_blaster",
+  "kraken_cannon",
+  "unicorn_sparkler",
+  "star_pony",
+  "robo_rex",
+  "phoenix_fury"
+ ],
+ "_art_inbox/rig/sheet-rig-E.png": [
+  "snake_blaster",
+  "chicken_egg_blaster",
+  "pineapple_blaster",
+  "peacock_blaster",
+  "hover_suck_blaster",
+  "crystal_blaster"
+ ],
+ "_art_inbox/rig/sheet-rig-F.png": [
+  "stretch_blue_blaster",
+  "macaron_blaster",
+  "banana_blaster",
+  "tiki_torrent",
+  "vine_whipper",
+  "castle_cannon"
+ ],
+ "_art_inbox/rig/sheet-rig-G.png": [
+  "knights_lance",
+  "crown_jewel",
+  "surf_soaker",
+  "coconut_cannon",
+  "snowball_slinger",
+  "penguin_popper"
+ ],
+ "_art_inbox/rig/sheet-rig-H.png": [
+  "cactus_cannon",
+  "lasso_looper",
+  "ghost_gusher",
+  "pumpkin_pumper",
+  "teddy_blaster",
+  "windup_zapper"
+ ],
+ "_art_inbox/rig/sheet-rig-I.png": [
+  "jellyfish_jet",
+  "submarine_soaker",
+  "triceratops_tank",
+  "meteor_blaster",
+  "rocket_ship_soaker",
+  "saucer_spinner"
+ ],
+ "_art_inbox/rig/sheet-rig-J.png": [
+  "black_hole_blaster",
+  "supernova",
+  "goal_getter",
+  "whistle_blaster",
+  "iceberg_cannon",
+  "seal_splasher"
+ ],
+ "_art_inbox/rig/sheet-rig-K.png": [
+  "aurora_blaster",
+  "oasis_soaker",
+  "scarab_spinner",
+  "sandstorm_blower",
+  "jetski_jetter",
+  "anchor_launcher"
+ ],
+ "_art_inbox/rig/sheet-rig-L.png": [
+  "speedboat_spray",
+  "stapler_squirter",
+  "coffee_cannon",
+  "paper_plane_launcher",
+  "cricket_bat_blaster",
+  "tea_kettle_torrent"
+ ],
+ "_art_inbox/rig/sheet-rig-M.png": [
+  "bowling_ball_blaster",
+  "strike_popper",
+  "hot_rod_hose",
+  "traffic_light_blaster",
+  "steam_train_soaker",
+  "alphorn_avalanche"
+ ],
+ "_art_inbox/rig/sheet-rig-N.png": [
+  "summit_storm",
+  "omega_soaker",
+  "_",
+  "_",
+  "_",
+  "_"
+ ]
 }
