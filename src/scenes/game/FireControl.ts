@@ -11,7 +11,9 @@ import {
   AIM_BONUS_PAD,
   AIM_BONUS_REACH,
   AIM_BONUS_RING_STROKE,
+  AIM_BELOW_BAND_PX,
   AIM_BODY_EDGE,
+  AIM_MOUSE_MAGNET,
   AIM_BOX_GROW,
   AIM_CAPTURE_EXTRA,
   AIM_CAPTURE_SCALE,
@@ -239,7 +241,7 @@ export class FireControl {
       // A finger hides what it points at (Poki's first phone players sprayed past the instruments),
       // so it keeps the help: held inside the band and snapped to an instrument it is near.
       const box = aimBox(targets, AIM_BOX_GROW);
-      const kept = touch ? clampToBox(point, box) : keepOffGround(point, box);
+      const kept = touch ? clampToBox(point, box) : keepOffGround(point, box, AIM_BELOW_BAND_PX);
       this.hand = kept;
       aim = touch
         ? resolveSoftAim(
@@ -256,6 +258,7 @@ export class FireControl {
             1 + (AIM_CAPTURE_SCALE - 1) * this.assist,
             AIM_CAPTURE_EXTRA * this.assist,
             AIM_BODY_EDGE,
+            AIM_MOUSE_MAGNET * this.assist,
           );
     }
     this._showRing(aim.target ? (spinners.find((s) => s.id === aim.target?.id) ?? null) : null);

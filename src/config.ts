@@ -403,3 +403,8 @@ export const AIM_REACH_PIVOT = {
   x: WALL_AREA.x + WALL_AREA.width / 2,
   y: WALL_AREA.y + WALL_AREA.height,
 } as const;
+
+/** A mouse may aim this far below the band (a single row used to pin it to one line); past it the crosshair stops, so it never rests on the grass. */
+export const AIM_BELOW_BAND_PX = 300;
+/** Inside an instrument's capture, the water leans this share of the way to its centre (the soft help that keeps the aim free). */
+export const AIM_MOUSE_MAGNET = 0.35;

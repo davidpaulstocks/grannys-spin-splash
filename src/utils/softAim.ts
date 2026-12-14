@@ -68,6 +68,7 @@ export function resolveFreeAim(
   scale: number,
   extra: number,
   edge: number,
+  magnet = 0,
 ): AimResult {
   let nearest: SoftAimTarget | null = null;
   let nearestDist = Infinity;
@@ -81,9 +82,11 @@ export function resolveFreeAim(
   if (!nearest) return { x: pointer.x, y: pointer.y, target: null, snapped: false };
   const reach = nearest.r * edge;
   const pull = nearestDist > reach ? reach / nearestDist : 1;
+  // A gentle magnet: the water leans toward the centre by `magnet` of the way, so a near miss lands.
+  const k = pull * (1 - magnet);
   return {
-    x: nearest.x + (pointer.x - nearest.x) * pull,
-    y: nearest.y + (pointer.y - nearest.y) * pull,
+    x: nearest.x + (pointer.x - nearest.x) * k,
+    y: nearest.y + (pointer.y - nearest.y) * k,
     target: nearest,
     snapped: true,
   };
@@ -138,6 +141,7 @@ export function clampToBox(
 export function keepOffGround(
   point: { readonly x: number; readonly y: number },
   box: AimBox | null,
+  slack = 0,
 ): { x: number; y: number } {
-  return { x: point.x, y: box ? Math.min(box.bottom, point.y) : point.y };
+  return { x: point.x, y: box ? Math.min(box.bottom + slack, point.y) : point.y };
 }
