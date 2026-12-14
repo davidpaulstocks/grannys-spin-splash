@@ -84,7 +84,7 @@ export class ShowMenace {
         this._tracked.set(s.ref, t);
         this._fx.alarm(s.landing.x, s.landing.y);
       }
-      t.tag.follow(s.x, s.y - s.lift);
+      t.tag.follow(s.x, s.y - s.lift, s.y);
       if (!acting || takePerTick(s.kind, this._d.third) <= 0) continue;
       t.tickMs += delta;
       while (t.tickMs >= MENACE_TICK_MS) {

@@ -13,7 +13,11 @@ import { textStyle } from '../../../utils/typography';
 import { view } from '../../../utils/view';
 
 const BADGE_KEY = 'menace-badge';
-const BADGE = { half: 34, outline: 5 } as const;
+const BADGE = { half: 44, outline: 6 } as const;
+const AURA_KEY = 'menace-aura';
+const RING_KEY = 'menace-ring';
+/** The red glow behind a creature and the target ring round it (owner, 2026-12-14: make them obviously enemies to get rid of). */
+const AURA = { radius: 128, alphaLow: 0.3, alphaHigh: 0.62, ms: 380, depth: 119 } as const;
 /** Above the visitors (depth 120), so a blocker's big picture never hides it. */
 const BADGE_DEPTH = 130;
 /** The badge pulses between 1 and this scale, ms a beat. */
@@ -45,7 +49,25 @@ function bakeBadge(scene: Phaser.Scene): void {
   });
 }
 
+/** Bakes a soft red glow (stacked discs) and a thick red target ring. */
+function bakeAura(scene: Phaser.Scene): void {
+  bakeGraphics(scene, AURA_KEY, AURA.radius, (g) => {
+    for (let i = 0; i < 8; i++) {
+      g.fillStyle(COLOUR.danger, 0.1);
+      g.fillCircle(0, 0, AURA.radius * (1 - i / 8));
+    }
+  });
+  bakeGraphics(scene, RING_KEY, AURA.radius, (g) => {
+    g.lineStyle(10, COLOUR.ink, 1);
+    g.strokeCircle(0, 0, AURA.radius - 8);
+    g.lineStyle(6, COLOUR.danger, 1);
+    g.strokeCircle(0, 0, AURA.radius - 8);
+  });
+}
+
 export class MenaceTag {
+  private readonly _aura: Phaser.GameObjects.Image;
+  private readonly _ring: Phaser.GameObjects.Image;
   private readonly _badge: Phaser.GameObjects.Image;
   private readonly _pile: Phaser.GameObjects.Text;
 
@@ -55,6 +77,26 @@ export class MenaceTag {
     y: number,
   ) {
     bakeBadge(_scene);
+    bakeAura(_scene);
+    this._aura = _scene.add.image(x, y, AURA_KEY).setScale(BAKED_SCALE).setDepth(AURA.depth);
+    this._ring = _scene.add
+      .image(x, y, RING_KEY)
+      .setScale(BAKED_SCALE * 0.8)
+      .setDepth(AURA.depth);
+    _scene.tweens.add({
+      targets: this._aura,
+      alpha: { from: AURA.alphaLow, to: AURA.alphaHigh },
+      duration: AURA.ms,
+      yoyo: true,
+      repeat: -1,
+    });
+    _scene.tweens.add({
+      targets: this._ring,
+      scale: { from: BAKED_SCALE * 0.7, to: BAKED_SCALE * 0.88 },
+      duration: AURA.ms,
+      yoyo: true,
+      repeat: -1,
+    });
     this._badge = _scene.add.image(x, y, BADGE_KEY).setScale(BAKED_SCALE).setDepth(BADGE_DEPTH);
     this._pile = _scene.add
       .text(x, y - PILE.lift, '', textStyle('displayM', COLOUR_HEX.danger, COLOUR_HEX.ink))
@@ -71,9 +113,11 @@ export class MenaceTag {
   }
 
   /** Moves the tag to stand over (x, y). */
-  follow(x: number, y: number): void {
+  follow(x: number, y: number, centreY: number): void {
     const top = view.top + PILE.lift + TOP_ROOM_PX;
     const at = Math.max(y, top);
+    this._aura.setPosition(x, centreY);
+    this._ring.setPosition(x, centreY);
     this._badge.setPosition(x, at);
     this._pile.setPosition(x, at - PILE.lift);
   }
@@ -89,7 +133,9 @@ export class MenaceTag {
   }
 
   destroy(): void {
-    this._scene.tweens.killTweensOf([this._badge, this._pile]);
+    this._scene.tweens.killTweensOf([this._badge, this._pile, this._aura, this._ring]);
+    this._aura.destroy();
+    this._ring.destroy();
     this._badge.destroy();
     this._pile.destroy();
   }
