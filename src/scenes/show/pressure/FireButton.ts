@@ -15,7 +15,7 @@ import { fromBottom, keepPlaced, view } from '../../../utils/view';
 import type { InputManager } from '../../../systems/InputManager';
 import type { Pressure } from './Pressure';
 
-const SIZE = 112;
+const SIZE = 160;
 const DEPTH = 390;
 const PIPS = 12;
 const PIP_RING = SIZE / 2 + 16;
@@ -132,7 +132,8 @@ export class FireButton {
       pip.setAlpha(i < lit || surging ? 1 : 0.45);
     }
     if (surging && !this._surging) {
-      this._max.setVisible(true).setScale(1.6);
+      // No "MAX!" pop-up (owner, 2026-12-14: too confusing); the surge is felt in the water.
+      this._max.setVisible(false).setScale(1.6);
       this._d.scene.tweens.add({ targets: this._max, scale: 1, duration: 220, ease: 'Back.Out' });
     }
     if (!surging && this._surging) this._max.setVisible(false);
