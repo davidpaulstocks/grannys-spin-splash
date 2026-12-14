@@ -112,8 +112,9 @@
         }
       }
       /* Granny rides the end of the bar, bobbing, so it never looks stuck. */
-      #loading-granny {
+      #loading #loading-granny {
         position: absolute;
+        top: auto;
         bottom: 100%;
         left: 0;
         height: clamp(60px, 14vh, 130px);
@@ -132,7 +133,7 @@
           margin-bottom: 4px;
         }
       }
-      #loading > img:first-child {
+      #loading > img {
         animation: loading-pulse 1.6s ease-in-out infinite alternate;
       }
       @keyframes loading-pulse {

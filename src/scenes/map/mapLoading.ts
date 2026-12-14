@@ -7,6 +7,7 @@
 
 import Phaser from 'phaser';
 
+import { SPRITE_KEYS } from '../../assets/keys';
 import { COLOUR } from '../../utils/colour';
 import { coverFit } from '../../utils/coverFit';
 import { view } from '../../utils/view';
@@ -22,6 +23,9 @@ const PICTURE_PATH = { wide: 'loading/loading_wide.webp', tall: 'loading/loading
 const BAR_BOTTOM_GAP = 96;
 const PICTURE_DEPTH = -10;
 const BAR_DEPTH = 10;
+/** Granny riding the bar's end: her height, and how the bar keeps creeping so it never looks stuck (the share it creeps toward, and how long that takes, ms). */
+const RIDER_HEIGHT = 120;
+const CREEP = { to: 0.9, ms: 4000 } as const;
 
 /**
  * Puts the loading painting full-bleed behind the bar (cover fit), once it has been read from the
@@ -68,22 +72,38 @@ export function showLoadingBar(scene: Phaser.Scene): void {
   let y = view.centreY - BAR_HEIGHT / 2;
   const track = scene.add.graphics().setDepth(BAR_DEPTH);
   const fill = scene.add.graphics().setDepth(BAR_DEPTH);
-  let fraction = 0;
+  let real = 0;
+  let shown = 0;
+  const born = scene.time.now;
+  const rider = scene.textures.exists(SPRITE_KEYS.grannyPose('classic', 'front'))
+    ? scene.add
+        .image(x, y, SPRITE_KEYS.grannyPose('classic', 'front'))
+        .setOrigin(0.5, 1)
+        .setDepth(BAR_DEPTH + 1)
+    : null;
+  if (rider) rider.setScale(RIDER_HEIGHT / rider.height);
   const draw = (): void => {
+    const creep = CREEP.to * (1 - Math.exp(-(scene.time.now - born) / (CREEP.ms / 2)));
+    shown = Math.max(shown, real, creep);
+    const fraction = shown;
     track.clear();
     track.fillStyle(COLOUR.cloud, 1);
     track.fillRoundedRect(x, y, BAR_WIDTH, BAR_HEIGHT, BAR_HEIGHT / 2);
     track.lineStyle(3, COLOUR.ink, 1);
     track.strokeRoundedRect(x, y, BAR_WIDTH, BAR_HEIGHT, BAR_HEIGHT / 2);
     fill.clear();
+    const w = Math.max(BAR_HEIGHT, BAR_WIDTH * fraction);
     fill.fillStyle(COLOUR.waterBlue, 1);
-    fill.fillRoundedRect(
-      x,
-      y,
-      Math.max(BAR_HEIGHT, BAR_WIDTH * fraction),
-      BAR_HEIGHT,
-      BAR_HEIGHT / 2,
-    );
+    fill.fillRoundedRect(x, y, w, BAR_HEIGHT, BAR_HEIGHT / 2);
+    // Light stripes slide along the fill so it is always visibly moving.
+    fill.fillStyle(0xffffff, 0.35);
+    const phase = (scene.time.now / 20) % 36;
+    for (let sx = x + phase - 36; sx < x + w - 10; sx += 36) {
+      const left = Math.max(sx, x + 6);
+      const right = Math.min(sx + 14, x + w - 6);
+      if (right > left) fill.fillRect(left, y + 4, right - left, BAR_HEIGHT - 8);
+    }
+    rider?.setPosition(x + w, y + 4 - Math.abs(Math.sin(scene.time.now / 160)) * 8);
   };
   draw();
   let painting: Phaser.GameObjects.Image | undefined;
@@ -98,14 +118,16 @@ export function showLoadingBar(scene: Phaser.Scene): void {
     draw();
   });
   const onProgress = (value: number): void => {
-    fraction = value;
-    draw();
+    real = value;
   };
   scene.load.on(Phaser.Loader.Events.PROGRESS, onProgress);
+  const tick = scene.time.addEvent({ delay: 33, loop: true, callback: draw });
   scene.load.once(Phaser.Loader.Events.COMPLETE, () => {
     scene.load.off(Phaser.Loader.Events.PROGRESS, onProgress);
+    tick.remove();
     track.destroy();
     fill.destroy();
+    rider?.destroy();
     finished = true;
     painting?.destroy();
   });
