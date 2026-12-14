@@ -89,7 +89,12 @@ export class InputManager extends EventEmitter {
 
     // Space is "any key" for TAP TO START and nothing else: the on/off toggle was removed
     // (2026-11-27, children pressed it by accident and the water stopped).
-    this._keys.space.on('down', () => this._registerFirstInput());
+    this._keys.space.on('down', () => {
+      this._registerFirstInput();
+      // Space is the trigger while held (never an on/off switch): each press is a blast.
+      this.emit('press');
+      this.emit('blast');
+    });
     // On release, not press: a held key repeats, and Poki's reviewers flag SDK events fired by a held key.
     this._keys.esc.on('up', () => this.emit('pause'));
     for (const key of [this._keys.left, this._keys.right, this._keys.a, this._keys.d]) {
@@ -189,6 +194,11 @@ export class InputManager extends EventEmitter {
   /** Raw pointer/touch position, pre-snap — pass through resolveAim() before using. */
   getPointer(): { x: number; y: number } {
     return { x: this._pointerX, y: this._pointerY };
+  }
+
+  /** True while a finger or button is down on the wall, or Space is held: the trigger is held. */
+  isFireHeld(): boolean {
+    return this._downs.size > 0 || this._keys.space.isDown;
   }
 
   /** True when the latest aim input was a finger (1:1 aim, no reticle); false for mouse/trackpad. */

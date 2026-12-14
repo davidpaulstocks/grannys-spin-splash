@@ -45,7 +45,7 @@ import { feedOrchestra } from './show/showAudio';
 import { closeShowMusic, openShowMusic } from './show/showMusic';
 import { rampFor } from './show/journeyRamp';
 import { blasterFillFor } from '../systems/blasterNeed';
-import { feedHud, runExtras, runShow, updateBand } from './show/showFrame';
+import { feedHud, runControls, runExtras, runShow, updateBand } from './show/showFrame';
 import { showDebugState } from './show/showDebugState';
 import { makeShowDebugHooks, type ShowDebugHooks } from './show/showDebugHooks';
 import { ShowFlow } from './show/ShowFlow';
@@ -191,7 +191,7 @@ export class ShowScene extends Phaser.Scene {
   override update(time: number, delta: number): void {
     const kit = this._kit;
     const state = this._state;
-    if (state.leaving || this._flow.climax.frozen) return;
+    if (state.leaving || this._flow.climax.frozen || kit.juice.frozen(time)) return;
     const band = kit.wall.spinners;
     updateBand(kit, state, time, delta);
     kit.meter.update(band.map((s) => ({ state: s.playingState })));
@@ -204,6 +204,7 @@ export class ShowScene extends Phaser.Scene {
     kit.frenzy.updateWindow(time);
     runShow(kit, state, this._flow, time, delta);
     runExtras(kit, state, time, delta);
+    runControls(kit, time, delta);
     const mean = meanCharge(kit.wall.charges(MAX_SPINNER_SPEED));
     kit.bloom?.update(time, delta, mean, state.actsDone);
     // A thief's take comes off the number the bank shows; otherwise it never falls.

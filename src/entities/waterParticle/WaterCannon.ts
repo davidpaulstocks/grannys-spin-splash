@@ -73,6 +73,8 @@ export class WaterCannon {
   /** Rising-edge detector for the opening-shot blast surge — true only the instant firing starts, not while held. */
   private _wasFiring = false;
   private _lastOrigin = { x: 0, y: 0 };
+  /** How fat each drop is, as a multiple of the gun's own (the Show's pressure). */
+  private _jet = 1;
 
   constructor(
     private readonly _scene: Phaser.Scene,
@@ -100,6 +102,11 @@ export class WaterCannon {
   refillInstantly(): void {
     this._isPumping = false;
     this._tank = this._capacity;
+  }
+
+  /** Sets how fat the drops fired from now on are. */
+  setJetScale(scale: number): void {
+    this._jet = scale;
   }
 
   /** Fires this frame's shot if the player is holding fire and there's water to spend. */
@@ -182,7 +189,7 @@ export class WaterCannon {
   ): void {
     const particle = this._pool.get() as WaterParticle | null;
     if (!particle) return;
-    particle.setAppearance(this._gun.particleColour, this._gun.sz);
+    particle.setAppearance(this._gun.particleColour, this._gun.sz * this._jet);
     particle.fire(originX, originY, aimX, aimY, target, extraWobble, stream, visitorLock);
   }
 

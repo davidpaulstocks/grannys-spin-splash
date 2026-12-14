@@ -31,6 +31,7 @@ export function updateBand(kit: ShowKit, state: ShowState, time: number, delta: 
     const result = spinner.update(time, delta);
     if (!result) continue;
     kit.pay.onSpinnerStateChange(result.previous, result.state, time);
+    if (result.leveledUp && result.state === SpinnerState.FULL) kit.juice.arrived(spinner, time);
     if (result.leveledUp) {
       audioOrchestra.accent(LEVEL_UP_ACCENT[result.state]);
       kit.flair.sparkBurst(spinner, result.state);
@@ -139,4 +140,19 @@ export function feedHud(kit: ShowKit, state: ShowState, time: number): void {
     acting ? urgencyPhase(state.timeLeftMs) : -1,
     acting && waitingAtFloor(state.timeLeftMs, state.floorMs),
   );
+}
+
+/** Pressure, the FIRE button, the aim line and the hit chain for this frame (report D1 and D3). */
+export function runControls(kit: ShowKit, time: number, delta: number): void {
+  const held = kit.input.isFireHeld() || kit.fireButton.held;
+  kit.pressure.update(delta, held);
+  kit.cannon.setJetScale(kit.pressure.strength);
+  kit.jet.setWidthScale(kit.pressure.strength);
+  kit.fireButton.update();
+  const hand = kit.input.hasAimed() ? kit.fire.hand : null;
+  const landing =
+    hand !== null &&
+    kit.wall.spinners.some((s) => Math.hypot(s.x - hand.x, s.y - hand.y) < s.def.r * s.scaleX + 20);
+  kit.aimLine.update(kit.gunSprite.getNozzleWorldPosition(), hand, landing);
+  kit.juice.update(time);
 }

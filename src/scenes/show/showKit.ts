@@ -4,8 +4,6 @@
  * the light and music reactions; the scene wires them to the show's rules.
  */
 
-import type Phaser from 'phaser';
-
 import {
   GAME_HEIGHT,
   GAME_WIDTH,
@@ -15,14 +13,11 @@ import {
 } from '../../config';
 import { FRENZY_DURATION_MS } from '../../config';
 import { Granny } from '../../entities/granny/Granny';
-import type { GrannyTalents } from '../../entities/granny/granny.types';
 import { Gun } from '../../entities/gun/Gun';
-import type { GunDef } from '../../entities/gun/gun.types';
 import { WaterCannon } from '../../entities/waterParticle/WaterCannon';
 import { WaterJet } from '../../entities/waterParticle/WaterJet';
 import { WaterParticle } from '../../entities/waterParticle/WaterParticle';
 import { GIGS_PER_VENUE, gigFor } from '../../entities/world/gigs.data';
-import type { WorldDef } from '../../entities/world/world.types';
 import { FrenzyMeter } from '../../systems/FrenzyMeter';
 import { InputManager } from '../../systems/InputManager';
 import { createPauseButton } from '../../ui/PauseButton';
@@ -30,7 +25,7 @@ import { fromBottom } from '../../utils/view';
 import { FireControl } from '../game/FireControl';
 import { FrenzyController } from '../game/FrenzyController';
 import { LevelUpFlair } from '../game/LevelUpFlair';
-import { lightShowFor, NO_LIGHT_SHOW, type LightShow } from '../game/LightShow';
+import { lightShowFor, NO_LIGHT_SHOW } from '../game/LightShow';
 import { MusicReactions } from '../game/MusicReactions';
 import { TapBlast } from '../game/TapBlast';
 import { WaterCollisions } from '../game/WaterCollisions';
@@ -55,64 +50,10 @@ import { showLayout } from './showLayout';
 import { CELEBRATION_FRENZY_MS, FINALE_FRENZY_MS, fullBand, visitorScale } from './showRules';
 import { ShowPay } from './ShowPay';
 import { ShowWall } from './ShowWall';
+import type { ShowKit, ShowKitConfig } from './showKit.types';
+import { buildControls } from './pressure/buildControls';
 
-/** What building the show needs to know. */
-export interface ShowKitConfig {
-  readonly scene: Phaser.Scene;
-  readonly world: WorldDef;
-  readonly grannyId: string;
-  readonly talents: GrannyTalents;
-  readonly gun: GunDef;
-  /** The musicians on stage in the first act. */
-  readonly firstAct: number;
-  /** True while the water is live and blasts count. */
-  readonly playing: () => boolean;
-  readonly onPause: () => void;
-  /** The act being played, 0-based. */
-  readonly act: () => number;
-  /** A player's first show: only treats visit. */
-  readonly firstShow: boolean;
-  /** The Grand Finale: Splash Frenzy lasts longer. */
-  readonly celebration?: boolean;
-}
-
-/** The show's parts. */
-export interface ShowKit {
-  readonly wall: ShowWall;
-  readonly granny: Granny;
-  readonly gunSprite: Gun;
-  readonly input: InputManager;
-  readonly pool: Phaser.GameObjects.Group;
-  readonly cannon: WaterCannon;
-  readonly jet: WaterJet;
-  readonly fire: FireControl;
-  readonly collisions: WaterCollisions;
-  readonly bloom: ColourBloom | null;
-  readonly hud: ShowHud;
-  readonly pay: ShowPay;
-  readonly scene: Phaser.Scene;
-  readonly music: MusicReactions;
-  readonly lights: Pick<LightShow, 'update' | 'hintMissing' | 'fullPop' | 'rest'>;
-  readonly flair: LevelUpFlair;
-  readonly frenzy: FrenzyController;
-  readonly meter: FrenzyMeter;
-  readonly gestures: ShowGestures;
-  readonly tapBlast: TapBlast;
-  readonly rings: ShowRings;
-  readonly fx: ShowFx;
-  readonly visitors: ShowVisitors;
-  readonly drylings: ShowDrylings;
-  readonly hints: GestureHints;
-  /** How long no instrument has risen: when a hint hand is due. */
-  readonly progress: ProgressWatch<Spinner>;
-  readonly drylingHint: DrylingHint;
-  /** The red-flag treatment of whatever harms the band. */
-  readonly menace: ShowMenace;
-  readonly tapHint: TapHint;
-  readonly strikes: StrikeFx;
-  /** The place's bandleader beside the stage (null when its picture is not loaded). */
-  readonly leader: ShowLeader | null;
-}
+export type { ShowKit, ShowKitConfig } from './showKit.types';
 
 /** Builds the show's parts, the first act already on the wall. */
 export function buildShowKit(c: ShowKitConfig): ShowKit {
@@ -203,7 +144,8 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     visitors: {
       tryBlock: (particle) => drylings.tryBlock(particle) || visitors.tryBlock(particle),
     },
-    fillScale: (spinner) => gestures.fillScale(spinner),
+    fillScale: (spinner) => gestures.fillScale(spinner) * pressure.strength,
+    onHit: (spinner) => juice.hit(spinner, scene.time.now),
     spinners: wall.spinners,
     activeSpinners: () => wall.spinners,
     gun,
@@ -217,14 +159,24 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     seatOf: (spinner) => wall.spinners.indexOf(spinner),
     gun: () => gun,
     live: c.playing,
-    blastScale: (spinner, time) => gestures.blastScale(spinner, time),
+    blastScale: (spinner, time) => gestures.blastScale(spinner, time) * pressure.strength,
     takeTap: (point) => drylings.tapAt(point),
     onHit: (spinner, time) => {
       if (frenzy.active) pay.frenzyTap(spinner);
       gestures.onBlast(spinner, time);
+      juice.hit(spinner, time);
     },
   });
-  input.on('blast', () => tapBlast.blast());
+  const { pressure, juice, fireButton, aimLine } = buildControls({
+    scene,
+    input,
+    pay,
+    world,
+    gun,
+    spinners: () => wall.spinners,
+    hand: () => (input.hasAimed() ? fire.hand : null),
+    blast: () => tapBlast.blast(),
+  });
   // A new touch lands somewhere new: the aim's path is not carried over to it.
   input.on('press', () => input.isTouchAim() && gestures.reset());
   // A real tap (a press and release in place, or a click) counts toward teaching tapping.
@@ -296,5 +248,9 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     progress,
     drylingHint: new DrylingHint(scene),
     menace,
+    pressure,
+    fireButton,
+    aimLine,
+    juice,
   };
 }

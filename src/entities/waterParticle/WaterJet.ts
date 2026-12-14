@@ -24,10 +24,16 @@ interface Point {
 export class WaterJet {
   private readonly _gfx: Phaser.GameObjects.Graphics;
   private readonly _pool: Phaser.GameObjects.Group;
+  private _widthScale = 1;
 
   constructor(scene: Phaser.Scene, pool: Phaser.GameObjects.Group) {
     this._pool = pool;
     this._gfx = scene.add.graphics();
+  }
+
+  /** How fat the jet is drawn, as a multiple of the blaster's own (the Show's pressure). */
+  setWidthScale(scale: number): void {
+    this._widthScale = scale;
   }
 
   setDepth(depth: number): void {
@@ -76,7 +82,7 @@ export class WaterJet {
       streams: drawn,
       colour: gun.particleColour,
       accent: gun.accentColour,
-      size: gun.sz,
+      size: gun.sz * this._widthScale,
     });
   }
 

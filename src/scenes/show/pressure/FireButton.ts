@@ -1,0 +1,148 @@
+/**
+ * The big FIRE button (report D1): a baked 112 px Heat Orange round button at the right-hand
+ * edge, a ring of pressure pips around it, and "MAX!" when the surge starts. A press is a blast
+ * at the aim and adds pressure; holding it keeps the pressure up. It is never green and stays
+ * clear of the notch and the browser's bars. Everything on it is baked: no Graphics on screen.
+ */
+
+import Phaser from 'phaser';
+
+import { MIN_TAP } from '../../../ui/menu/menuFrame';
+import { BAKED_SCALE, bakeGraphics } from '../../../utils/bake';
+import { COLOUR, COLOUR_HEX } from '../../../utils/colour';
+import { textStyle } from '../../../utils/typography';
+import { fromBottom, keepPlaced, view } from '../../../utils/view';
+import type { InputManager } from '../../../systems/InputManager';
+import type { Pressure } from './Pressure';
+
+const SIZE = 112;
+const DEPTH = 390;
+const PIPS = 12;
+const PIP_RING = SIZE / 2 + 16;
+const KEY = { button: 'fire-button', pressed: 'fire-button-down', pip: 'fire-pip' } as const;
+/** Sideways: how far the button sits above the bottom edge and in from the right edge; upright it clears the bars. */
+const EDGE = 24;
+const LIFT_SIDEWAYS = 88;
+const LIFT_UPRIGHT = 96;
+
+export interface FireButtonDeps {
+  readonly scene: Phaser.Scene;
+  readonly input: InputManager;
+  readonly pressure: Pressure;
+  /** A press on the button: the scene blasts at the aim. */
+  readonly onPress: () => void;
+}
+
+function bake(scene: Phaser.Scene): void {
+  const half = SIZE / 2 + 6;
+  const draw = (down: boolean) => (g: Phaser.GameObjects.Graphics) => {
+    g.fillStyle(COLOUR.ink, 0.35).fillCircle(0, 6, half - 6);
+    g.fillStyle(down ? 0xd9701f : COLOUR.heatOrange, 1).fillCircle(0, down ? 3 : 0, half - 6);
+    g.lineStyle(5, COLOUR.ink, 1).strokeCircle(0, down ? 3 : 0, half - 6);
+    g.fillStyle(0xffffff, 0.3).fillEllipse(-10, -22, 46, 22);
+    // A drop of water: the button says "squirt" with no words.
+    g.fillStyle(COLOUR.cloud, 1);
+    g.fillCircle(0, 10, 17).fillTriangle(-15, 5, 15, 5, 0, -26);
+    g.lineStyle(3, COLOUR.ink, 1).strokeCircle(0, 10, 17);
+  };
+  bakeGraphics(scene, KEY.button, half, draw(false));
+  bakeGraphics(scene, KEY.pressed, half, draw(true));
+  bakeGraphics(scene, KEY.pip, 8, (g) => {
+    g.fillStyle(0xffffff, 1).fillCircle(0, 0, 6);
+    g.lineStyle(2, COLOUR.ink, 1).strokeCircle(0, 0, 6);
+  });
+}
+
+export class FireButton {
+  private readonly _image: Phaser.GameObjects.Image;
+  private readonly _zone: Phaser.GameObjects.Zone;
+  private readonly _pips: Phaser.GameObjects.Image[] = [];
+  private readonly _max: Phaser.GameObjects.Text;
+  private _held = false;
+  private _surging = false;
+  private _x = 0;
+  private _y = 0;
+
+  constructor(private readonly _d: FireButtonDeps) {
+    const scene = _d.scene;
+    bake(scene);
+    this._image = scene.add.image(0, 0, KEY.button).setScale(BAKED_SCALE).setDepth(DEPTH);
+    for (let i = 0; i < PIPS; i++) {
+      this._pips.push(scene.add.image(0, 0, KEY.pip).setScale(BAKED_SCALE).setDepth(DEPTH));
+    }
+    this._max = scene.add
+      .text(0, 0, 'MAX!', textStyle('displayM', COLOUR_HEX.sunnyGold, COLOUR_HEX.ink))
+      .setOrigin(0.5)
+      .setDepth(DEPTH + 1)
+      .setVisible(false);
+    const side = Math.max(SIZE, MIN_TAP);
+    this._zone = scene.add
+      .zone(0, 0, side, side)
+      .setDepth(DEPTH)
+      .setInteractive({ useHandCursor: true });
+    this._zone.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      // The button's own press is the blast; the scene-wide listener must not fire a second one.
+      _d.input.claimPointer(pointer.id);
+      this._set(true);
+      _d.pressure.press();
+      _d.onPress();
+    });
+    const release = (pointer: Phaser.Input.Pointer): void => {
+      _d.input.releasePointer(pointer.id);
+      this._set(false);
+    };
+    this._zone.on('pointerup', release);
+    this._zone.on('pointerout', release);
+    keepPlaced(scene, () => this._place());
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.destroy());
+  }
+
+  /** True while a finger is on the button. */
+  get held(): boolean {
+    return this._held;
+  }
+
+  /** Lights the pips for the pressure and flashes MAX! when a surge begins. Call each frame. */
+  update(): void {
+    const lit = Math.round(this._d.pressure.level * PIPS);
+    const surging = this._d.pressure.surging;
+    for (let i = 0; i < PIPS; i++) {
+      const pip = this._pips[i];
+      if (!pip) continue;
+      pip.setTint(surging ? COLOUR.sunnyGold : i < lit ? COLOUR.heatOrange : COLOUR.cloud);
+      pip.setAlpha(i < lit || surging ? 1 : 0.45);
+    }
+    if (surging && !this._surging) {
+      this._max.setVisible(true).setScale(1.6);
+      this._d.scene.tweens.add({ targets: this._max, scale: 1, duration: 220, ease: 'Back.Out' });
+    }
+    if (!surging && this._surging) this._max.setVisible(false);
+    this._surging = surging;
+  }
+
+  destroy(): void {
+    this._image.destroy();
+    this._zone.destroy();
+    this._max.destroy();
+    for (const p of this._pips) p.destroy();
+  }
+
+  private _set(down: boolean): void {
+    this._held = down;
+    this._image.setTexture(down ? KEY.pressed : KEY.button);
+  }
+
+  private _place(): void {
+    this._x = view.right - EDGE - SIZE / 2 - 16;
+    this._y = fromBottom(720 - LIFT_SIDEWAYS - SIZE / 2);
+    if (view.portrait) this._y = fromBottom(720 - LIFT_UPRIGHT - SIZE / 2);
+    this._image.setPosition(this._x, this._y);
+    this._zone.setPosition(this._x, this._y);
+    this._max.setPosition(this._x, this._y - PIP_RING - 26);
+    this._pips.forEach((pip, i) => {
+      // An arc over the top of the button, left to right.
+      const a = Math.PI + (Math.PI * (i + 0.5)) / PIPS;
+      pip.setPosition(this._x + Math.cos(a) * PIP_RING, this._y + Math.sin(a) * PIP_RING);
+    });
+  }
+}

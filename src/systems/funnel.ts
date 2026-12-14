@@ -140,3 +140,13 @@ export function chestOpened(placeId: string, kind: 'blaster' | 'coins'): void {
 export function encoreWatched(): void {
   poki.measure('encore', 'watched', 'complete');
 }
+
+/** A MAX pressure surge began: `pressure/max/start`. */
+export function surgeStarted(): void {
+  poki.measure('pressure', 'max', 'start');
+}
+
+/** Which control a show was played with, once: `control/<dial|wall|button>/<fire|nofire>`. */
+export function controlUsed(how: 'wall' | 'button', fired: boolean): void {
+  poki.measure('control', how, fired ? 'fire' : 'nofire');
+}
