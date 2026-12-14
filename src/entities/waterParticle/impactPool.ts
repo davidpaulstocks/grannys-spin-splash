@@ -11,6 +11,9 @@
 import type Phaser from 'phaser';
 
 /** Most impact pieces alive at once, all effects together. Also the most the pool ever holds. */
+/** Splashes are drawn over the instruments (the water's jet is at 20) so the landing is always seen. */
+const IMPACT_DEPTH = 21;
+
 export const IMPACT_MAX_LIVE = 120;
 /** Of those, the most that celebrations (sparks, confetti) may hold, so they never crowd out hit feedback. */
 export const IMPACT_CELEBRATION_MAX_LIVE = 60;
@@ -139,7 +142,7 @@ export class ImpactPool {
       .setPosition(spec.x, spec.y)
       .setScale(spec.startScale ?? 1)
       .setRotation(spec.rotation ?? 0)
-      .setDepth(spec.depth ?? 0)
+      .setDepth(spec.depth ?? IMPACT_DEPTH)
       .setActive(true)
       .setVisible(true)
       .setAlpha(1);

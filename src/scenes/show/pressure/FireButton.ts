@@ -126,6 +126,8 @@ export class FireButton {
     for (let i = 0; i < PIPS; i++) {
       const pip = this._pips[i];
       if (!pip) continue;
+      // The ring of pips is not shown (owner, 2026-12-14); the pressure still works.
+      pip.setVisible(false);
       pip.setTint(surging ? COLOUR.sunnyGold : i < lit ? COLOUR.heatOrange : COLOUR.cloud);
       pip.setAlpha(i < lit || surging ? 1 : 0.45);
     }
