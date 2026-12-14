@@ -4,12 +4,13 @@
  * time it appears it pops in with a short fanfare. Tapping it starts the finale show.
  */
 
-import type Phaser from 'phaser';
+import Phaser from 'phaser';
 
 import * as SFX from '../../audio/SFX';
 import { drawStarIcon } from '../../ui/icons';
 import { addBaked, bakeGraphicsRect } from '../../utils/bake';
-import { COLOUR, shade } from '../../utils/colour';
+import { COLOUR, COLOUR_HEX, shade } from '../../utils/colour';
+import { textStyle } from '../../utils/typography';
 import { EASE } from '../../utils/tween';
 import { FINALE_BUTTON_SIZE } from './mapLayout';
 
@@ -27,6 +28,8 @@ const POP_FROM = 0.2;
 const POP_MS = 520;
 /** The fanfare: three chimes this far apart, ms. */
 const FANFARE_GAP_MS = 170;
+/** The label sits this far under the button, px. */
+const LABEL_GAP = 4;
 const FANFARE_NOTES = [1, 2, 3] as const;
 
 function bake(scene: Phaser.Scene): void {
@@ -72,6 +75,8 @@ function bake(scene: Phaser.Scene): void {
 export class FinaleButton {
   private readonly _image: Phaser.GameObjects.Image;
   private _breath: Phaser.Tweens.Tween | null = null;
+  /** The word under the picture, so a child knows what the button is. */
+  private readonly _label: Phaser.GameObjects.Text;
 
   constructor(
     private readonly _scene: Phaser.Scene,
@@ -85,6 +90,21 @@ export class FinaleButton {
     this._image.setInteractive({ useHandCursor: true });
     this._image.on('pointerup', onClick);
     this._image.setVisible(false);
+    this._label = _scene.add
+      .text(
+        x,
+        y + FINALE_BUTTON_SIZE / 2 + LABEL_GAP,
+        'FINALE',
+        textStyle('menuBody', COLOUR_HEX.ink, COLOUR_HEX.cloud),
+      )
+      .setOrigin(0.5, 0)
+      .setDepth(DEPTH);
+    _scene.events.on(Phaser.Scenes.Events.UPDATE, this._syncLabel, this);
+  }
+
+  /** The label follows the picture: shown, hidden and faded with it. */
+  private _syncLabel(): void {
+    this._label.setVisible(this._image.visible).setAlpha(this._image.alpha);
   }
 
   /** The object (for the HUD to fade with the rest and to destroy). */
@@ -125,6 +145,8 @@ export class FinaleButton {
   }
 
   destroy(): void {
+    this._scene.events.off(Phaser.Scenes.Events.UPDATE, this._syncLabel, this);
+    this._label.destroy();
     this._breath?.stop();
     this._scene.tweens.killTweensOf(this._image);
     this._image.destroy();
