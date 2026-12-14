@@ -10,12 +10,28 @@ const GONE_CLASS = 'gone';
 /** How long the CSS fade takes (index.html), after which the element is removed. */
 const FADE_MS = 600;
 
-/** Fills the loading bar to `fraction` (0 to 1) of its track. */
+/** The bar starts creeping on its own in index.html; real progress fills the rest, from here. */
+const CREEP_SHARE = 0.35;
+let shown = 0;
+
+/** Fills the loading bar to `fraction` (0 to 1) of the real loading; it never goes backwards, and Granny rides its end. */
 export function setLoadingProgress(fraction: number): void {
   const fill = document.getElementById(FILL_ID);
   if (!fill) return;
+  const w = window as unknown as { __loadingCreep?: number | undefined };
+  if (w.__loadingCreep !== undefined) {
+    window.clearInterval(w.__loadingCreep);
+    w.__loadingCreep = undefined;
+  }
   const clamped = Math.max(0, Math.min(1, fraction));
-  fill.style.width = `${Math.round(clamped * 100)}%`;
+  shown = Math.max(
+    shown,
+    CREEP_SHARE + (1 - CREEP_SHARE) * clamped,
+    parseFloat(fill.style.width) / 100 || 0,
+  );
+  fill.style.width = `${(shown * 100).toFixed(1)}%`;
+  const granny = document.getElementById('loading-granny');
+  if (granny) granny.style.left = `${(shown * 100).toFixed(1)}%`;
 }
 
 /** Fades the loading screen away and removes it. Safe to call twice, or when the page has none. */

@@ -77,13 +77,15 @@
         height: min(17vh, 30vw);
         width: auto;
       }
-      #loading-track {
+      #loading-bar {
         position: absolute;
         left: 50%;
         bottom: 2.4vh;
         transform: translateX(-50%);
         width: min(60vw, 560px);
-        height: clamp(12px, 3vh, 26px);
+      }
+      #loading-track {
+        height: clamp(14px, 3.4vh, 28px);
         box-sizing: border-box;
         border: 3px solid #1f2138;
         border-radius: 999px;
@@ -95,8 +97,51 @@
         min-width: 16px;
         height: 100%;
         border-radius: 999px;
-        background: #4db3e5;
-        transition: width 0.25s ease-out;
+        background: repeating-linear-gradient(
+          115deg,
+          #4db3e5 0 14px,
+          #7ccbf0 14px 28px
+        );
+        background-size: 40px 100%;
+        animation: loading-flow 0.7s linear infinite;
+        transition: width 0.4s ease-out;
+      }
+      @keyframes loading-flow {
+        to {
+          background-position: 40px 0;
+        }
+      }
+      /* Granny rides the end of the bar, bobbing, so it never looks stuck. */
+      #loading-granny {
+        position: absolute;
+        bottom: 100%;
+        left: 0;
+        height: clamp(60px, 14vh, 130px);
+        width: auto;
+        margin-bottom: -6px;
+        transform: translateX(-50%);
+        transition: left 0.4s ease-out;
+        animation: loading-bob 0.5s ease-in-out infinite alternate;
+        filter: drop-shadow(0 3px 0 rgba(31, 33, 56, 0.35));
+      }
+      @keyframes loading-bob {
+        from {
+          margin-bottom: -6px;
+        }
+        to {
+          margin-bottom: 4px;
+        }
+      }
+      #loading > img:first-child {
+        animation: loading-pulse 1.6s ease-in-out infinite alternate;
+      }
+      @keyframes loading-pulse {
+        from {
+          transform: translateX(-50%) scale(1);
+        }
+        to {
+          transform: translateX(-50%) scale(1.04);
+        }
       }
     </style>
   </head>
@@ -104,8 +149,25 @@
     <div id="game"></div>
     <div id="loading">
       <img src="sprites/ui/wordmark.webp" alt="" />
-      <div id="loading-track"><div id="loading-fill"></div></div>
+      <div id="loading-bar">
+        <img id="loading-granny" src="sprites/grannies/classic/front.webp" alt="" />
+        <div id="loading-track"><div id="loading-fill"></div></div>
+      </div>
     </div>
+    <script>
+      /* Until the game's script has arrived nothing can report progress, so the bar creeps on its own
+         (slowing as it nears 35%) and the real loading takes over from there (src/systems/loadingScreen.ts). */
+      (function () {
+        var t0 = Date.now();
+        window.__loadingCreep = setInterval(function () {
+          var f = 0.35 * (1 - Math.exp(-(Date.now() - t0) / 5000));
+          var fill = document.getElementById('loading-fill');
+          var g = document.getElementById('loading-granny');
+          if (fill) fill.style.width = f * 100 + '%';
+          if (g) g.style.left = f * 100 + '%';
+        }, 200);
+      })();
+    </script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
