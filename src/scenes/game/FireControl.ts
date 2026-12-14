@@ -111,6 +111,8 @@ export class FireControl {
   hand = { x: 0, y: 0 };
   /** How much of the aim-capture help applies, 1 down to about a half (the Show shrinks it by place). */
   assist = 1;
+  /** A circle the free water may not land inside (the barrel view's rig: water never comes back along the barrel). */
+  aimFloor: (() => { x: number; y: number; r: number }) | null = null;
 
   constructor(private _d: FireControlDeps) {
     this._ring = _d.scene.add
@@ -263,6 +265,20 @@ export class FireControl {
     }
     this._showRing(aim.target ? (spinners.find((s) => s.id === aim.target?.id) ?? null) : null);
     this._free = !aim.snapped;
+    const floor = this.aimFloor?.();
+    if (floor && !aim.snapped && !aim.target) {
+      const dx = aim.x - floor.x;
+      const dy = aim.y - floor.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < floor.r) {
+        const k = dist > 1 ? floor.r / dist : 0;
+        return {
+          ...aim,
+          x: floor.x + (dist > 1 ? dx * k : 0),
+          y: floor.y + (dist > 1 ? dy * k : -floor.r),
+        };
+      }
+    }
     return aim;
   }
 

@@ -45,6 +45,10 @@ const DEPTH = 40;
 const RIG_LIFT_PX = 28;
 /** How see-through the rig goes over an instrument. */
 const RIG_FADED_ALPHA = 0.3;
+/** A barrel aimed at something near is drawn shorter (perspective), to this share of its height at the least. */
+const RIG_MIN_FORESHORTEN = 0.55;
+/** Full length when the aim is this many rig-heights away. */
+const RIG_FORESHORTEN_REACH = 1.15;
 
 export class BarrelRig {
   private readonly _image: Phaser.GameObjects.Image;
@@ -55,6 +59,7 @@ export class BarrelRig {
   /** Where the instruments are, so the rig can fade when it hides one (owner: the bottom row is obscured by the gun). */
   private _behind: () => readonly { x: number; y: number; r: number }[] = () => [];
   private _alpha = 1;
+  private _foreshorten = 1;
 
   constructor(scene: Phaser.Scene, kind: RigKind, gunId: string = kind) {
     this._art = rigArtFor(gunId, kind);
@@ -76,9 +81,18 @@ export class BarrelRig {
     return { x: view.centreX + this._slide, y: view.bottom - RIG_LIFT_PX };
   }
 
+  private _fullHeight(): number {
+    return view.height * (view.portrait ? RIG_HEIGHT_SHARE_UPRIGHT : RIG_HEIGHT_SHARE);
+  }
+
+  /** The nearest the water may land to the rig: a barrel pointing at something closer is drawn shorter, down to this share of its height, and never aims back along itself. */
+  floor(): { x: number; y: number; r: number } {
+    const p = this._pivot;
+    return { x: p.x, y: p.y, r: this._fullHeight() * RIG_MIN_FORESHORTEN * RIG_FORESHORTEN_REACH };
+  }
+
   private _place(): void {
-    const share = view.portrait ? RIG_HEIGHT_SHARE_UPRIGHT : RIG_HEIGHT_SHARE;
-    const height = view.height * share;
+    const height = this._fullHeight() * this._foreshorten;
     this._image.setDisplaySize((this._image.width / this._image.height) * height, height);
     const p = this._pivot;
     this._image.setPosition(p.x, p.y);
@@ -87,6 +101,12 @@ export class BarrelRig {
   /** One frame: turn toward the aim and let the kick settle. */
   update(aimX: number, aimY: number): void {
     this._slide = rigSlide(aimX - view.centreX);
+    const q = this._pivot;
+    const dist = Math.hypot(aimX - q.x, q.y - aimY);
+    this._foreshorten = Math.max(
+      RIG_MIN_FORESHORTEN,
+      Math.min(1, dist / (this._fullHeight() * RIG_FORESHORTEN_REACH)),
+    );
     this._place();
     const p = this._pivot;
     this._turn = rigTurn(aimX - p.x, p.y - aimY);
