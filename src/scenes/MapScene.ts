@@ -166,6 +166,9 @@ export class MapScene extends Phaser.Scene {
       hold: () => {
         this._ctl.busy = true;
       },
+      release: () => {
+        this._ctl.busy = false;
+      },
     });
     const ctl = this._ctl;
     const startId = startPlaceId(save, this._data);

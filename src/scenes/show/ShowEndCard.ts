@@ -21,7 +21,6 @@ import { COLOUR, COLOUR_HEX } from '../../utils/colour';
 import { formatCount } from '../../utils/formatCount';
 import { textStyle } from '../../utils/typography';
 import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH, view } from '../../utils/view';
-import { showBlasterPopup } from './BlasterPopup';
 import { buildAlmostCage } from './AlmostCage';
 import { buildEndButtons, PLAY_MIN_WIDTH } from './EndCardButtons';
 import { buildCoinsRow } from './EndCardCoins';
@@ -89,35 +88,7 @@ export interface ShowEndCardHandle {
  * and a half, no tap); the countdown starts as soon as the card is up (the chest plays beside it).
  */
 export function showEndCard(config: ShowEndCardConfig): ShowEndCardHandle {
-  const offer = config.offer;
-  if (offer?.canAfford && !config.almost) return withPopup(config, offer);
   return plainCard(config);
-}
-
-/** The big blaster popup first, then the card (without the offer once the blaster is bought). */
-function withPopup(config: ShowEndCardConfig, offer: NextReward): ShowEndCardHandle {
-  let inner: ShowEndCardHandle | null = null;
-  let gone = false;
-  const popup = showBlasterPopup(config.scene, offer, (bought) => {
-    if (gone) return;
-    if (!bought) {
-      inner = plainCard(config);
-      return;
-    }
-    const { offer: _spent, ...rest } = config;
-    inner = plainCard({
-      ...rest,
-      bankBefore: Math.max(0, config.bankBefore - offer.cost),
-      bankAfter: Math.max(0, config.bankAfter - offer.cost),
-    });
-  });
-  return {
-    destroy: () => {
-      gone = true;
-      for (const part of popup) if (part.active) part.destroy();
-      inner?.destroy();
-    },
-  };
 }
 
 function plainCard(config: ShowEndCardConfig): ShowEndCardHandle {

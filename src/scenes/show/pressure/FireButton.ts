@@ -62,6 +62,7 @@ export class FireButton {
   private readonly _max: Phaser.GameObjects.Text;
   private readonly _painted: boolean;
   private _held = false;
+  private _pointerId: number | null = null;
   private _pressed = false;
   private _surging = false;
   private _x = 0;
@@ -90,16 +91,21 @@ export class FireButton {
       // The button's own press is the blast; the scene-wide listener must not fire a second one.
       _d.input.claimPointer(pointer.id);
       this._pressed = true;
+      this._pointerId = pointer.id;
       this._set(true);
       _d.pressure.press();
       _d.onPress();
     });
+    // The trigger stays held until this finger lifts, wherever it has slid to (owner, 2026-12-14:
+    // "my thumb slips off the fire button and it stops squirting").
     const release = (pointer: Phaser.Input.Pointer): void => {
+      if (this._pointerId !== pointer.id) return;
+      this._pointerId = null;
       _d.input.releasePointer(pointer.id);
       this._set(false);
     };
-    this._zone.on('pointerup', release);
-    this._zone.on('pointerout', release);
+    scene.input.on('pointerup', release);
+    scene.input.on('pointerupoutside', release);
     keepPlaced(scene, () => this._place());
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.destroy());
   }

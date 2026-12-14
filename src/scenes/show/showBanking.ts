@@ -71,6 +71,7 @@ export function bankShow(saves: SaveManager, input: BankInput): BankedShow {
     chest,
     freedNow: before < ACT_COUNT && input.stars >= ACT_COUNT,
     bankBefore,
-    offer: next && (almost || next.canAfford) ? next : undefined,
+    // A win never offers BUY on the card: the blaster is offered on the map, after the climax.
+    offer: next && almost ? next : undefined,
   };
 }
