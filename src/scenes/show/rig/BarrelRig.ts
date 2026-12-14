@@ -43,6 +43,8 @@ const MUZZLE_Y = 0.02;
 const DEPTH = 40;
 /** Stands this far up from the bottom edge so the water bar clears the sleeves. */
 const RIG_LIFT_PX = 28;
+/** How see-through the rig goes over an instrument. */
+const RIG_FADED_ALPHA = 0.3;
 
 export class BarrelRig {
   private readonly _image: Phaser.GameObjects.Image;
@@ -50,6 +52,9 @@ export class BarrelRig {
   private _turn = 0;
   private _slide = 0;
   private _kick = 0;
+  /** Where the instruments are, so the rig can fade when it hides one (owner: the bottom row is obscured by the gun). */
+  private _behind: () => readonly { x: number; y: number; r: number }[] = () => [];
+  private _alpha = 1;
 
   constructor(scene: Phaser.Scene, kind: RigKind, gunId: string = kind) {
     this._art = rigArtFor(gunId, kind);
@@ -92,6 +97,22 @@ export class BarrelRig {
       p.x - Math.sin(this._turn) * this._kick,
       p.y + Math.cos(this._turn) * this._kick,
     );
+    this._fade();
+  }
+
+  /** Tells the rig where the instruments are. */
+  watch(behind: () => readonly { x: number; y: number; r: number }[]): void {
+    this._behind = behind;
+  }
+
+  /** Fades toward see-through while an instrument stands behind the picture, so it can still be aimed at. */
+  private _fade(): void {
+    const b = this._image.getBounds();
+    const hides = this._behind().some(
+      (t) => t.x + t.r > b.left && t.x - t.r < b.right && t.y + t.r > b.top && t.y - t.r < b.bottom,
+    );
+    this._alpha += ((hides ? RIG_FADED_ALPHA : 1) - this._alpha) * 0.25;
+    this._image.setAlpha(this._alpha);
   }
 
   /** A blast: the rig kicks back. */

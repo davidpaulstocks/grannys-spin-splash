@@ -207,7 +207,9 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
   fire.assist = assistFor(placeIndex);
   const kind = rigKindFor(gun.rarity);
   if (barrelViewFor(placeIndex) && BarrelRig.ready(scene, kind, gun.id)) {
-    gunSprite.useRig(new BarrelRig(scene, kind, gun.id));
+    const rig = new BarrelRig(scene, kind, gun.id);
+    rig.watch(() => wall.spinners.map((sp) => ({ x: sp.x, y: sp.y, r: sp.def.r * sp.scaleX })));
+    gunSprite.useRig(rig);
     granny.setVisible(false);
   }
   createPauseButton(scene, input, c.onPause);
