@@ -93,7 +93,7 @@ export function buildControls(c: ControlsConfig): Controls {
     },
   });
   const aimLine = new AimLine(scene);
-  new AimDial({ scene, input, nozzle: c.nozzle });
+  new AimDial({ scene, input, spinners: c.spinners, nozzle: c.nozzle });
   new KeyPad({ scene, input, fireAt: () => fireButton.centre });
   scene.events.once('shutdown', () => {
     aimLine.destroy();
