@@ -14,6 +14,7 @@ import {
   RIG_KICK_PX,
   RIG_KICK_SETTLE,
   muzzlePoint,
+  rigSlide,
   rigTurn,
   type RigKind,
 } from './rigRules';
@@ -31,6 +32,7 @@ export class BarrelRig {
   private readonly _image: Phaser.GameObjects.Image;
   private readonly _kind: RigKind;
   private _turn = 0;
+  private _slide = 0;
   private _kick = 0;
 
   constructor(scene: Phaser.Scene, kind: RigKind) {
@@ -50,7 +52,7 @@ export class BarrelRig {
 
   /** The rig's bottom-centre: just off the bottom edge so the sleeves run out of the screen. */
   private get _pivot(): { x: number; y: number } {
-    return { x: view.centreX, y: view.bottom + 6 };
+    return { x: view.centreX + this._slide, y: view.bottom + 6 };
   }
 
   private _place(): void {
@@ -63,6 +65,7 @@ export class BarrelRig {
 
   /** One frame: turn toward the aim and let the kick settle. */
   update(aimX: number, aimY: number): void {
+    this._slide = rigSlide(aimX - view.centreX);
     this._place();
     const p = this._pivot;
     this._turn = rigTurn(aimX - p.x, p.y - aimY);

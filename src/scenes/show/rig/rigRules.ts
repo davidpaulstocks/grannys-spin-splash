@@ -15,8 +15,16 @@ export function rigKindFor(rarity: GunRarity): RigKind {
 export const RIG_HEIGHT_SHARE = 0.46;
 export const RIG_HEIGHT_SHARE_UPRIGHT = 0.3;
 /** The barrel turns this share of the way toward the aim, and never past this many radians. */
-export const RIG_TURN_SHARE = 0.55;
-export const RIG_MAX_TURN = 0.45;
+export const RIG_TURN_SHARE = 1;
+export const RIG_MAX_TURN = 1.05;
+/** The rig slides sideways this share of the aim's offset (up to this many px) so it can reach round to the sides. */
+export const RIG_SLIDE_SHARE = 0.35;
+export const RIG_SLIDE_MAX_PX = 260;
+
+/** Where the rig's pivot stands for an aim `dx` right of the screen's centre. */
+export function rigSlide(dx: number): number {
+  return Math.max(-RIG_SLIDE_MAX_PX, Math.min(RIG_SLIDE_MAX_PX, dx * RIG_SLIDE_SHARE));
+}
 /** A blast kicks the rig back this many px along the barrel; it settles by this much each frame. */
 export const RIG_KICK_PX = 22;
 export const RIG_KICK_SETTLE = 0.8;
