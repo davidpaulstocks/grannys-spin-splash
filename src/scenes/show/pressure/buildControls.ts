@@ -13,6 +13,7 @@ import { ShowJuice } from '../juice/ShowJuice';
 import type { ShowPay } from '../ShowPay';
 import { fullBand, visitorScale } from '../showRules';
 import { KeyPad } from './KeyPad';
+import { PowerBolt } from './PowerBolt';
 import { AimDial } from './AimDial';
 import { FireHint } from './FireHint';
 import { AimLine } from './AimLine';
@@ -61,10 +62,13 @@ export function buildControls(c: ControlsConfig): Controls {
     hand: c.hand,
   });
   // The nozzle flashes on every press.
+  const bolt = new PowerBolt(scene);
   const flash = (): void => {
     c.kick();
     const n = c.nozzle();
     spawnSparks(scene, n.x, n.y, COLOUR.sunnyGold);
+    const to = c.hand();
+    if (to) bolt.fire(n, to, pressure.level);
   };
   let reported = false;
   const report = (how: 'wall' | 'button'): void => {
