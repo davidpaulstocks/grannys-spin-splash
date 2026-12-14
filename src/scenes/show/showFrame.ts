@@ -171,6 +171,7 @@ const VISITOR_JET_BOOST = 1.3;
 /** Pressure, the FIRE button, the aim line and the hit chain for this frame (report D1 and D3). */
 export function runControls(kit: ShowKit, state: ShowState, time: number, delta: number): void {
   const held = kit.input.isFireHeld() || kit.fireButton.held;
+  kit.fire.fireHeld = held;
   kit.pressure.update(delta, held);
   kit.cannon.setJetScale(lookWidth(kit.pressure.level, kit.pressure.surging));
   waterSound.setPressure(kit.pressure.level);

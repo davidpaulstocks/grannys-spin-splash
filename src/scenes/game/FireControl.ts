@@ -100,7 +100,13 @@ export interface FireControlDeps {
 const STICK_MAGNET = 0.6;
 const STICK_SNAP_DRAW = 0.55;
 
+/** A tap on FIRE keeps the water going this long, so a tap is a squirt. */
+const FIRE_TAP_MS = 320;
+
 export class FireControl {
+  /** True while the FIRE button or Space is held (set each frame by the show). */
+  fireHeld = false;
+  private _fireUntil = 0;
   /** One ring, moved between targets. */
   private readonly _ring: Phaser.GameObjects.Arc;
   /** Reticle and landing splash where free-aimed water ends; hidden while snapped or on a visitor. */
@@ -151,7 +157,11 @@ export class FireControl {
     // The player only steers: the water is always on from GO of the count-in
     // (CountIn.ts), wherever it is aimed, and there is no off switch (Space
     // used to toggle it and children pressed it by accident, 2026-11-27).
-    const firing = !introPlaying && started;
+    // On a thumb stick the water flows only while FIRE is held or just tapped (owner, 2026-12-14:
+    // "if you have a fire button, then it should only happen when you press it").
+    if (this.fireHeld) this._fireUntil = time + FIRE_TAP_MS;
+    const gated = d.input.touchSteers && !this.fireHeld && time > this._fireUntil;
+    const firing = !introPlaying && started && !gated;
     d.granny.setFiring(firing);
     d.cannon.update(time, {
       firing,
@@ -249,9 +259,12 @@ export class FireControl {
       // A finger hides what it points at (Poki's first phone players sprayed past the instruments),
       // so it keeps the help: held inside the band and snapped to an instrument it is near.
       const box = aimBox(targets, AIM_BOX_GROW);
-      const kept = fingerHelp
-        ? clampToBox(point, box)
-        : keepOffGround(point, box, AIM_BELOW_BAND_PX);
+      // A thumb stick is kept inside the band (just outside the outer instruments), so it cannot
+      // overshoot into the corners.
+      const kept =
+        fingerHelp || d.input.touchSteers
+          ? clampToBox(point, box)
+          : keepOffGround(point, box, AIM_BELOW_BAND_PX);
       this.hand = kept;
       aim = fingerHelp
         ? resolveSoftAim(
