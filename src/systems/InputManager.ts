@@ -38,6 +38,8 @@ interface TrackedKeys {
   /** Unused by gameplay — captured only so an accidental press can't scroll the page (CLAUDE.md §3 rule 10). */
   readonly up: Phaser.Input.Keyboard.Key;
   readonly down: Phaser.Input.Keyboard.Key;
+  readonly w: Phaser.Input.Keyboard.Key;
+  readonly s: Phaser.Input.Keyboard.Key;
 }
 
 export class InputManager extends EventEmitter {
@@ -87,6 +89,8 @@ export class InputManager extends EventEmitter {
       esc: kb.addKey(Keys.ESC),
       up: kb.addKey(Keys.UP),
       down: kb.addKey(Keys.DOWN),
+      w: kb.addKey(Keys.W),
+      s: kb.addKey(Keys.S),
     };
 
     // Space is "any key" for TAP TO START and nothing else: the on/off toggle was removed
@@ -204,12 +208,23 @@ export class InputManager extends EventEmitter {
     return this._downs.size > 0 || this._keys.space.isDown;
   }
 
+  /** Which aim keys are held (arrows or WASD): left and right swing the aim, up and down push it far or near. */
+  aimKeys(): { left: boolean; right: boolean; up: boolean; down: boolean } {
+    const k = this._keys;
+    return {
+      left: k.left.isDown || k.a.isDown,
+      right: k.right.isDown || k.d.isDown,
+      up: k.up.isDown || k.w.isDown,
+      down: k.down.isDown || k.s.isDown,
+    };
+  }
+
   /** The aim dial's point (null when it lets go: the pointer then stays where the dial left it). */
-  setAimOverride(point: { x: number; y: number } | null): void {
+  setAimOverride(point: { x: number; y: number } | null, touch = true): void {
     if (point) {
       this._override = { x: point.x, y: point.y };
       this._hasAimed = true;
-      this._lastWasTouch = true;
+      if (touch) this._lastWasTouch = true;
       return;
     }
     if (this._override) {

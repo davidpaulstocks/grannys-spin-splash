@@ -12,6 +12,7 @@ import type { InputManager } from '../../../systems/InputManager';
 import { ShowJuice } from '../juice/ShowJuice';
 import type { ShowPay } from '../ShowPay';
 import { fullBand, visitorScale } from '../showRules';
+import { KeyPad } from './KeyPad';
 import { AimDial } from './AimDial';
 import { FireHint } from './FireHint';
 import { AimLine } from './AimLine';
@@ -89,6 +90,7 @@ export function buildControls(c: ControlsConfig): Controls {
   });
   const aimLine = new AimLine(scene);
   new AimDial({ scene, input, nozzle: c.nozzle });
+  new KeyPad({ scene, input, nozzle: c.nozzle });
   scene.events.once('shutdown', () => {
     aimLine.destroy();
     juice.destroy();
