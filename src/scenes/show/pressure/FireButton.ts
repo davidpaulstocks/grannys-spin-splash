@@ -23,9 +23,9 @@ const PIP_RING = SIZE / 2 + 16;
 export const FIRE_ART = { key: 'ui_fire', path: 'sprites/ui/buttons/fire.webp' } as const;
 const KEY = { button: 'fire-button', pressed: 'fire-button-down', pip: 'fire-pip' } as const;
 /** Sideways: how far the button sits above the bottom edge and in from the right edge; upright it clears the bars. */
-const EDGE = 24;
-const LIFT_SIDEWAYS = 88;
-const LIFT_UPRIGHT = 96;
+const EDGE = 16;
+const LIFT_SIDEWAYS = 104;
+const LIFT_UPRIGHT = 116;
 
 export interface FireButtonDeps {
   readonly scene: Phaser.Scene;

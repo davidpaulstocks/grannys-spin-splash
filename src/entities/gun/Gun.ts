@@ -13,11 +13,17 @@ import { GUN_LENGTH_PX } from '../../config';
 import { SPRITE_KEYS } from '../../assets/keys';
 import type { AnchorJSON } from './gun.types';
 
+/** How far a blast kicks the blaster back, px, and how much of it is left each frame. */
+const RECOIL_PX = 14;
+const RECOIL_SETTLE = 0.78;
+
 export class Gun extends Phaser.GameObjects.Container {
   private readonly _sprite: Phaser.GameObjects.Image;
   private readonly _anchor: AnchorJSON;
   private readonly _scale: number;
   private _angle = 0;
+  /** How far the picture is kicked back along the aim, px; it settles by itself. */
+  private _recoil = 0;
   private _flipped = false;
 
   /** `handScale` makes bigger guns bigger in her hands (1 for the pistol, about 1.4 at the top of the ladder). */
@@ -43,6 +49,16 @@ export class Gun extends Phaser.GameObjects.Container {
     this._flipped = dx < 0;
     this._sprite.setFlipY(this._flipped);
     this._sprite.setRotation(this._angle);
+    this._recoil *= RECOIL_SETTLE;
+    this._sprite.setPosition(
+      -Math.cos(this._angle) * this._recoil,
+      -Math.sin(this._angle) * this._recoil,
+    );
+  }
+
+  /** A blast: kicks the blaster back a little (the nozzle, where water leaves, stays put). */
+  kick(px = RECOIL_PX): void {
+    this._recoil = Math.max(this._recoil, px);
   }
 
   /** World-space nozzle position at the current turn: where GameScene should spawn water. */

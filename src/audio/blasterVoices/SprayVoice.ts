@@ -18,11 +18,15 @@ export interface BeatClock {
 /** Without a band playing, a `beat` pulse ticks at this tempo. */
 const DEFAULT_BPM = 120;
 const SECONDS_PER_MINUTE = 60;
+/** How far the hiss rises at full pressure, cents (a fifth). */
+const TONE_RISE_CENTS = 700;
 
 /** A running spray chain. */
 export interface SprayChain {
   /** Its loudness: 0 while the water is off. */
   readonly output: GainNode;
+  /** Pitches the hiss up with the jet's pressure: 0 (idle) to 1 (full), up to a fifth higher. */
+  setTone(pressure: number): void;
   /** Stops every source; the chain is spent. */
   stop(): void;
 }
@@ -140,6 +144,11 @@ export function buildSpray(
 
   return {
     output,
+    setTone: (pressure) => {
+      const cents = Math.max(0, Math.min(1, pressure)) * TONE_RISE_CENTS;
+      colour.detune.setTargetAtTime(cents, ctx.currentTime, 0.05);
+      highpass.detune.setTargetAtTime(cents, ctx.currentTime, 0.05);
+    },
     stop: () => {
       for (const s of sources) {
         try {

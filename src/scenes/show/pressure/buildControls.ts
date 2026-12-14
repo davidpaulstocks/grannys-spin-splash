@@ -28,6 +28,8 @@ export interface ControlsConfig {
   /** Where the hand (crosshair) is, or null before it has moved. */
   readonly hand: () => { readonly x: number; readonly y: number } | null;
   /** Where the water leaves the blaster (for the aim dial). */
+  /** Kicks the blaster back. */
+  readonly kick: () => void;
   readonly nozzle: () => { readonly x: number; readonly y: number };
   /** A player's first show: the hand teaches the button. */
   readonly firstShow: boolean;
@@ -59,6 +61,7 @@ export function buildControls(c: ControlsConfig): Controls {
   });
   // The nozzle flashes on every press.
   const flash = (): void => {
+    c.kick();
     const n = c.nozzle();
     spawnSparks(scene, n.x, n.y, COLOUR.sunnyGold);
   };

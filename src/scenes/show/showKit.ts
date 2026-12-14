@@ -182,6 +182,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     spinners: () => wall.spinners,
     hand: () => (input.hasAimed() ? fire.hand : null),
     firstShow: c.firstShow,
+    kick: () => gunSprite.kick(),
     nozzle: () => gunSprite.getNozzleWorldPosition(),
     blast: () => tapBlast.blast(),
   });

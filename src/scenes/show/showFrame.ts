@@ -4,6 +4,7 @@
  * visitors and the musicians' own effects.
  */
 
+import { waterSound } from '../../audio/WaterSound';
 import { setShotDip } from '../../entities/waterParticle/WaterParticle';
 import { dipAtStrength } from './skill/skillRules';
 import { audioOrchestra } from '../../audio/AudioOrchestra';
@@ -149,6 +150,7 @@ export function runControls(kit: ShowKit, state: ShowState, time: number, delta:
   const held = kit.input.isFireHeld() || kit.fireButton.held;
   kit.pressure.update(delta, held);
   kit.cannon.setJetScale(kit.pressure.strength);
+  waterSound.setPressure(kit.pressure.level);
   const dip = dipAtStrength(kit.dip, kit.pressure.strength);
   setShotDip(dip);
   kit.jet.setWidthScale(kit.pressure.strength);

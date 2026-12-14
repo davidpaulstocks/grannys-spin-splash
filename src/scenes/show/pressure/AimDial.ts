@@ -13,13 +13,13 @@ import { COLOUR } from '../../../utils/colour';
 import { fromBottom, keepPlaced, view } from '../../../utils/view';
 import type { InputManager } from '../../../systems/InputManager';
 
-const SIZE = 120;
-const KNOB = 44;
+const SIZE = 104;
+const KNOB = 40;
 const DEPTH = 390;
 const KEY = { ring: 'aim-dial-ring', knob: 'aim-dial-knob' } as const;
-const EDGE = 24;
-const LIFT_SIDEWAYS = 88;
-const LIFT_UPRIGHT = 96;
+const EDGE = 16;
+const LIFT_SIDEWAYS = 104;
+const LIFT_UPRIGHT = 116;
 /** The aim never swings closer to the nozzle than this, px. */
 const MIN_REACH = 160;
 

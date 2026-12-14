@@ -65,6 +65,7 @@ export class WaterSound {
   /** The family the equipped blaster sounds like (the plain jet until a blaster is named). */
   private _family: VoiceFamilyId = 'water';
   private _firing = false;
+  private _pressure = 0;
   private _lastSplashAt = -Infinity;
   private _splashCount = 0;
   private readonly _impacts = new ImpactPlayer();
@@ -75,6 +76,14 @@ export class WaterSound {
     if (family === this._family) return;
     this._family = family;
     if (this._ctx) this._swapSpray(this._ctx);
+  }
+
+  /** The jet's pressure, 0 to 1: the hiss rises in pitch and the level swells a little. Safe to call every frame. */
+  setPressure(pressure: number): void {
+    const p = Math.round(Math.max(0, Math.min(1, pressure)) * 20) / 20;
+    if (p === this._pressure) return;
+    this._pressure = p;
+    this._spray?.setTone(p);
   }
 
   /** Turns the spray on or off. Safe to call every frame; only a change does any work. */
@@ -200,6 +209,7 @@ export class WaterSound {
     const beat = this._beat(ctx);
     this._spray = buildSpray(ctx, master, this._noises, VOICES[this._family].spray, beat);
     this._sprayFamily = this._family;
+    this._spray.setTone(this._pressure);
     if (this._firing) this._rampSpray(this._spray, ctx, true);
   }
 
