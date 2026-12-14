@@ -184,6 +184,8 @@ export class FireControl {
   private _updateAim(): AimResult {
     const d = this._d;
     const touch = d.input.isTouchAim();
+    // A stick-steered crosshair is seen, so it aims like a mouse: free, with only a light pull.
+    const fingerHelp = touch && !d.input.touchSteers;
     const aimed = d.input.hasAimed();
     const pivot = aimPivot(AIM_REACH_PIVOT);
     const raw = aimed ? d.input.getPointer() : pivot;
@@ -243,9 +245,11 @@ export class FireControl {
       // A finger hides what it points at (Poki's first phone players sprayed past the instruments),
       // so it keeps the help: held inside the band and snapped to an instrument it is near.
       const box = aimBox(targets, AIM_BOX_GROW);
-      const kept = touch ? clampToBox(point, box) : keepOffGround(point, box, AIM_BELOW_BAND_PX);
+      const kept = fingerHelp
+        ? clampToBox(point, box)
+        : keepOffGround(point, box, AIM_BELOW_BAND_PX);
       this.hand = kept;
-      aim = touch
+      aim = fingerHelp
         ? resolveSoftAim(
             kept,
             targets,

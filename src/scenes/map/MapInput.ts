@@ -43,6 +43,8 @@ export class MapInput {
   private _press: Press | null = null;
   /** The on-screen stick's direction while it is pushed (it walks Granny like the keys do). */
   stick: { dirX: number; dirY: number } | null = null;
+  /** Where a thumb plants the floating stick: touches there belong to the stick, not the map. */
+  stickRegion: ((x: number, y: number) => boolean) | null = null;
   private readonly _keys: Record<string, Phaser.Input.Keyboard.Key> = {};
 
   constructor(
@@ -112,6 +114,7 @@ export class MapInput {
   private _onDown(pointer: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]): void {
     this._config.onTouch();
     if (over.length > 0 || !this._config.enabled()) return;
+    if (pointer.wasTouch && this.stickRegion?.(pointer.worldX, pointer.worldY)) return;
     this._press = {
       id: pointer.id,
       startX: pointer.worldX,

@@ -58,6 +58,8 @@ export class InputManager extends EventEmitter {
   private _hasFiredFirstInput = false;
   /** True while an on-screen stick steers the aim: a finger on the wall then blasts but does not move it. */
   touchSteers = false;
+  /** Where a thumb plants the floating stick: a touch there is the stick's, never a blast or an aim. */
+  stickRegion: ((x: number, y: number) => boolean) | null = null;
   /**
    * Pointer ids held down on an on-screen control (the pause button). The
    * scene-wide listeners below treat EVERY touch as aim/fire input regardless
@@ -140,6 +142,10 @@ export class InputManager extends EventEmitter {
       // real gameplay input for "has the player started," but must never
       // register as aim/fire or count toward the two-finger pause gesture.
       if (this._excludedPointerIds.has(pointer.id)) return;
+      if (pointer.wasTouch && this.stickRegion?.(pointer.worldX, pointer.worldY)) {
+        this._excludedPointerIds.add(pointer.id);
+        return;
+      }
       this._lastWasTouch = pointer.wasTouch;
       if (!(pointer.wasTouch && this.touchSteers)) {
         this._hasAimed = true;
