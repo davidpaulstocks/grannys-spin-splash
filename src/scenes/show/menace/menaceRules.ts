@@ -35,6 +35,8 @@ export interface MenaceSource {
   readonly lift: number;
   /** Where it landed (the arrival flash). */
   readonly landing: { readonly x: number; readonly y: number };
+  /** How much of its health is left, 0 to 1, when it has a health to wear down (a Dry-ling); a health bar shows it. */
+  readonly health?: number;
 }
 
 /** The coins one tick takes for a creature of `kind` in a show whose three-star yardstick is `third`. */

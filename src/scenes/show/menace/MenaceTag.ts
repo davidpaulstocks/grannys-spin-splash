@@ -65,7 +65,13 @@ function bakeAura(scene: Phaser.Scene): void {
   });
 }
 
+/** The health bar over a creature: its size, and the gap above the badge. */
+const BAR = { w: 150, h: 20, gap: 24, outline: 5, depth: 131 } as const;
+
 export class MenaceTag {
+  private readonly _bar: Phaser.GameObjects.Graphics;
+  private _share = -1;
+  private _at = { x: 0, y: 0 };
   private readonly _aura: Phaser.GameObjects.Image;
   private readonly _ring: Phaser.GameObjects.Image;
   private readonly _badge: Phaser.GameObjects.Image;
@@ -76,6 +82,7 @@ export class MenaceTag {
     x: number,
     y: number,
   ) {
+    this._bar = _scene.add.graphics().setDepth(BAR.depth).setVisible(false);
     bakeBadge(_scene);
     bakeAura(_scene);
     this._aura = _scene.add.image(x, y, AURA_KEY).setScale(BAKED_SCALE).setDepth(AURA.depth);
@@ -119,7 +126,37 @@ export class MenaceTag {
     this._aura.setPosition(x, centreY);
     this._ring.setPosition(x, centreY);
     this._badge.setPosition(x, at);
+    this._at = { x, y: at + BAR.gap + BADGE.half + BAR.h / 2 };
+    this._drawBar();
     this._pile.setPosition(x, at - PILE.lift);
+  }
+
+  /** Sets the health bar's fill, 0 to 1: a red bar that empties as the creature is soaked. */
+  setHealth(share: number): void {
+    this._share = share;
+    this._bar.setVisible(true);
+    this._drawBar();
+  }
+
+  private _drawBar(): void {
+    if (this._share < 0) return;
+    const g = this._bar;
+    const { x, y } = this._at;
+    g.clear();
+    g.fillStyle(COLOUR.ink, 1);
+    g.fillRoundedRect(
+      x - BAR.w / 2 - BAR.outline,
+      y - BAR.h / 2 - BAR.outline,
+      BAR.w + BAR.outline * 2,
+      BAR.h + BAR.outline * 2,
+      10,
+    );
+    g.fillStyle(COLOUR.cloud, 1);
+    g.fillRoundedRect(x - BAR.w / 2, y - BAR.h / 2, BAR.w, BAR.h, 6);
+    if (this._share > 0) {
+      g.fillStyle(COLOUR.danger, 1);
+      g.fillRoundedRect(x - BAR.w / 2, y - BAR.h / 2, Math.max(8, BAR.w * this._share), BAR.h, 6);
+    }
   }
 
   /** Shows what the creature holds now, with a pop. */
@@ -134,6 +171,7 @@ export class MenaceTag {
 
   destroy(): void {
     this._scene.tweens.killTweensOf([this._badge, this._pile, this._aura, this._ring]);
+    this._bar.destroy();
     this._aura.destroy();
     this._ring.destroy();
     this._badge.destroy();

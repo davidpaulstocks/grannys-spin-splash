@@ -56,6 +56,7 @@ export function menaceSourcesOf(l: LiveDrylings): MenaceSource[] {
         y: d.y,
         lift: d.hitRadius + BADGE_GAP_PX,
         landing: d.landing,
+        health: Math.max(0, Math.min(1, d.health / d.spec.health)),
       });
     }
   }
