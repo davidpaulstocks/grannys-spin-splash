@@ -16,7 +16,7 @@ import { drylingPicture } from '../../entities/dryling/dryling.data';
 import { smallDrylingFor } from '../../entities/dryling/drylingRules';
 import { FIRE_ART } from './pressure/FireButton';
 import { queuePicture } from '../../utils/onDemandArt';
-import { RIG_ART } from './rig/BarrelRig';
+import { RIG_ART, rigArtFor } from './rig/BarrelRig';
 import { queueCagePictures } from './cageArt';
 import { CHEST_PICTURES } from './ShowChest';
 import { queueRescuedPictures } from './row/buildRow';
@@ -27,8 +27,10 @@ export function queueFinalePictures(scene: Phaser.Scene): void {
 }
 
 /** Queues the barrel-view pictures (the hands and blaster from behind). */
-function queueRigPictures(scene: Phaser.Scene): void {
+function queueRigPictures(scene: Phaser.Scene, gunId: string): void {
   for (const a of Object.values(RIG_ART)) queuePicture(scene, a.key, a.path);
+  const own = rigArtFor(gunId, 'pistol');
+  if (own.key !== RIG_ART.pistol.key) queuePicture(scene, own.key, own.path);
 }
 
 /** Queues the show's pictures on the scene's loader (call from `preload`). `restored`: the place has been restored before; `freed`: its bandleader is out of its cage. */
@@ -37,9 +39,10 @@ export function queueShowPictures(
   worldId: string,
   restored: boolean,
   freed: boolean,
+  gunId: string,
 ): void {
   queueRescuedPictures(scene, worldId);
-  if (worldId === 'garden') queueRigPictures(scene);
+  if (worldId === 'garden') queueRigPictures(scene, gunId);
   const leader = bandleaderFor(worldId);
   if (leader) {
     for (const pic of leaderPictures(leader, !freed)) queuePicture(scene, pic.key, pic.path);

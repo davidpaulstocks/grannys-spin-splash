@@ -1,8 +1,8 @@
 {
  "pistol": {
-  "width": 463,
+  "width": 665,
   "height": 760,
-  "muzzleX": 0.514,
+  "muzzleX": 0.508,
   "muzzleY": 0.02
  },
  "soaker": {
@@ -15,6 +15,108 @@
   "width": 331,
   "height": 760,
   "muzzleX": 0.523,
+  "muzzleY": 0.02
+ },
+ "hose": {
+  "width": 635,
+  "height": 760,
+  "muzzleX": 0.506,
+  "muzzleY": 0.02
+ },
+ "shark_soaker": {
+  "width": 640,
+  "height": 760,
+  "muzzleX": 0.506,
+  "muzzleY": 0.02
+ },
+ "bubble_blitz": {
+  "width": 650,
+  "height": 760,
+  "muzzleX": 0.505,
+  "muzzleY": 0.02
+ },
+ "squirter": {
+  "width": 655,
+  "height": 760,
+  "muzzleX": 0.51,
+  "muzzleY": 0.02
+ },
+ "slime_slinger": {
+  "width": 665,
+  "height": 760,
+  "muzzleX": 0.52,
+  "muzzleY": 0.02
+ },
+ "splashjr": {
+  "width": 527,
+  "height": 760,
+  "muzzleX": 0.496,
+  "muzzleY": 0.02
+ },
+ "hydro_blaster": {
+  "width": 577,
+  "height": 760,
+  "muzzleX": 0.491,
+  "muzzleY": 0.02
+ },
+ "soaker3000": {
+  "width": 584,
+  "height": 760,
+  "muzzleX": 0.493,
+  "muzzleY": 0.02
+ },
+ "blizzard_blaster": {
+  "width": 572,
+  "height": 760,
+  "muzzleX": 0.49,
+  "muzzleY": 0.02
+ },
+ "thunder_soaker": {
+  "width": 568,
+  "height": 760,
+  "muzzleX": 0.502,
+  "muzzleY": 0.02
+ },
+ "inferno": {
+  "width": 568,
+  "height": 760,
+  "muzzleX": 0.5,
+  "muzzleY": 0.02
+ },
+ "rainbow_rocket": {
+  "width": 567,
+  "height": 760,
+  "muzzleX": 0.511,
+  "muzzleY": 0.02
+ },
+ "turbo_tornado": {
+  "width": 561,
+  "height": 760,
+  "muzzleX": 0.509,
+  "muzzleY": 0.02
+ },
+ "dragon_drencher": {
+  "width": 616,
+  "height": 760,
+  "muzzleX": 0.5,
+  "muzzleY": 0.02
+ },
+ "neptunes_trident": {
+  "width": 521,
+  "height": 760,
+  "muzzleX": 0.5,
+  "muzzleY": 0.02
+ },
+ "galaxy_blaster": {
+  "width": 521,
+  "height": 760,
+  "muzzleX": 0.5,
+  "muzzleY": 0.02
+ },
+ "mega_cannon": {
+  "width": 541,
+  "height": 760,
+  "muzzleX": 0.5,
   "muzzleY": 0.02
  }
 }

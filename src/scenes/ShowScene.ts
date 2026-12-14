@@ -105,6 +105,7 @@ export class ShowScene extends Phaser.Scene {
         this._world.id,
         isRestored(save, this._world.id),
         isFreed(save, this._world.id),
+        this._gun.id,
       );
     }
     preloadWorldBackground(this, this._finale ? FINALE_BACKDROP_ID : this._world.id);

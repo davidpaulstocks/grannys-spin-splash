@@ -19,6 +19,20 @@ import {
   type RigKind,
 } from './rigRules';
 
+import { RIG_MUZZLE_X } from './rigMuzzles.data';
+
+/** The picture for a blaster: its own if painted, else the generic one for its rarity. */
+export function rigArtFor(
+  gunId: string,
+  kind: RigKind,
+): { key: string; path: string; muzzleX: number } {
+  const own = RIG_MUZZLE_X[gunId];
+  if (own !== undefined && gunId !== kind) {
+    return { key: `rig_${gunId}`, path: `sprites/rig/${gunId}.webp`, muzzleX: own };
+  }
+  return RIG_ART[kind];
+}
+
 export const RIG_ART: Readonly<Record<RigKind, { key: string; path: string; muzzleX: number }>> = {
   pistol: { key: 'rig_pistol', path: 'sprites/rig/pistol.webp', muzzleX: 0.514 },
   soaker: { key: 'rig_soaker', path: 'sprites/rig/soaker.webp', muzzleX: 0.509 },
@@ -32,20 +46,20 @@ const RIG_LIFT_PX = 28;
 
 export class BarrelRig {
   private readonly _image: Phaser.GameObjects.Image;
-  private readonly _kind: RigKind;
+  private readonly _art: { key: string; path: string; muzzleX: number };
   private _turn = 0;
   private _slide = 0;
   private _kick = 0;
 
-  constructor(scene: Phaser.Scene, kind: RigKind) {
-    this._kind = kind;
-    this._image = scene.add.image(0, 0, RIG_ART[kind].key).setOrigin(0.5, 1).setDepth(DEPTH);
+  constructor(scene: Phaser.Scene, kind: RigKind, gunId: string = kind) {
+    this._art = rigArtFor(gunId, kind);
+    this._image = scene.add.image(0, 0, this._art.key).setOrigin(0.5, 1).setDepth(DEPTH);
     this._place();
   }
 
   /** True when the pictures are loaded, so the rig can be used. */
-  static ready(scene: Phaser.Scene, kind: RigKind): boolean {
-    return scene.textures.exists(RIG_ART[kind].key);
+  static ready(scene: Phaser.Scene, kind: RigKind, gunId: string = kind): boolean {
+    return scene.textures.exists(rigArtFor(gunId, kind).key);
   }
 
   destroy(): void {
@@ -92,7 +106,7 @@ export class BarrelRig {
       p,
       this._image.displayWidth,
       this._image.displayHeight,
-      { x: RIG_ART[this._kind].muzzleX, y: MUZZLE_Y },
+      { x: this._art.muzzleX, y: MUZZLE_Y },
       this._turn,
       this._kick,
     );
