@@ -70,7 +70,7 @@ export function runShow(
   state.actMs += delta;
   const mean = meanCharge(kit.wall.charges(MAX_SPINNER_SPEED));
   state.progress = kit.drylings.capProgress(
-    stepProgress(state.progress, mean, (delta / 1000) * state.fillScale),
+    stepProgress(state.progress, mean, (delta / 1000) * state.fillScale * PLAY_EASE),
     state.act,
   );
   kit.hud.setProgress(state.progress);
@@ -95,7 +95,9 @@ export function runShow(
 }
 
 /** An act whose star is this full when the clock runs out still counts as won. */
-const MERCY_PROGRESS = 0.95;
+const MERCY_PROGRESS = 0.9;
+/** Every star fills this much faster than the economy model says (owner, 2026-12-14: three stars took too much skill once the water was on a trigger). The model itself is unchanged. */
+const PLAY_EASE = 1.4;
 
 /** The gestures, rings, hints, visitors and the musicians' own effects for this frame. */
 export function runExtras(kit: ShowKit, state: ShowState, time: number, delta: number): void {

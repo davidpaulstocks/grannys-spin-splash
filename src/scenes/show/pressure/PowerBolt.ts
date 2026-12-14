@@ -25,7 +25,12 @@ export class PowerBolt {
   constructor(private readonly _scene: Phaser.Scene) {}
 
   /** Fires one slug from `from` to `to`; `level` is the pressure, 0 to 1. */
-  fire(from: { x: number; y: number }, to: { x: number; y: number }, level: number): void {
+  fire(
+    from: { x: number; y: number },
+    to: { x: number; y: number },
+    level: number,
+    colour: number = COLOUR.waterBlue,
+  ): void {
     const scene = this._scene;
     const g = scene.add.graphics().setDepth(DEPTH);
     const width = BASE_WIDTH + PRESSURE_WIDTH * Math.max(0, Math.min(1, level));
@@ -55,9 +60,9 @@ export class PowerBolt {
       };
       g.clear();
       poly(0.5, COLOUR.ink, 0.35);
-      poly(0.42, COLOUR.waterBlue, 0.95);
+      poly(0.42, colour, 0.95);
       poly(0.2, COLOUR.cloud, 0.95);
-      g.fillStyle(COLOUR.waterBlue, 1);
+      g.fillStyle(colour, 1);
       g.fillCircle(bx, by, wb * 0.5);
     };
     const state = { p: 0 };
@@ -76,7 +81,7 @@ export class PowerBolt {
     });
     // The landing: a splash of water where it arrives, after the head has got there.
     scene.time.delayedCall(LIFE_MS * HEAD_SHARE * 0.6, () => {
-      spawnSparks(scene, to.x, to.y, COLOUR.waterBlue);
+      spawnSparks(scene, to.x, to.y, colour);
       if (!LOW_POWER) spawnSparks(scene, to.x, to.y, COLOUR.cloud);
     });
     spawnSparks(scene, from.x, from.y, COLOUR.cloud);

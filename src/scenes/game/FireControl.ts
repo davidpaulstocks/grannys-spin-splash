@@ -106,6 +106,8 @@ const FIRE_TAP_MS = 320;
 export class FireControl {
   /** True while the FIRE button or Space is held (set each frame by the show). */
   fireHeld = false;
+  /** When true the water flows only while FIRE, the mouse button or Space is held, or just after a tap (the show sets it). */
+  holdToFire = false;
   private _fireUntil = 0;
   /** One ring, moved between targets. */
   private readonly _ring: Phaser.GameObjects.Arc;
@@ -157,10 +159,10 @@ export class FireControl {
     // The player only steers: the water is always on from GO of the count-in
     // (CountIn.ts), wherever it is aimed, and there is no off switch (Space
     // used to toggle it and children pressed it by accident, 2026-11-27).
-    // On a thumb stick the water flows only while FIRE is held or just tapped (owner, 2026-12-14:
+    // In the show the water flows only while the trigger is held or just tapped (owner, 2026-12-14:
     // "if you have a fire button, then it should only happen when you press it").
     if (this.fireHeld) this._fireUntil = time + FIRE_TAP_MS;
-    const gated = d.input.touchSteers && !this.fireHeld && time > this._fireUntil;
+    const gated = this.holdToFire && !this.fireHeld && time > this._fireUntil;
     const firing = !introPlaying && started && !gated;
     d.granny.setFiring(firing);
     d.cannon.update(time, {

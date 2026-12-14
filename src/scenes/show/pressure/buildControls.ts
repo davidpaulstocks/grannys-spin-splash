@@ -68,7 +68,7 @@ export function buildControls(c: ControlsConfig): Controls {
     const n = c.nozzle();
     spawnSparks(scene, n.x, n.y, COLOUR.sunnyGold);
     const to = c.hand();
-    if (to) bolt.fire(n, to, pressure.level);
+    if (to) bolt.fire(n, to, pressure.level, c.gun.particleColour);
   };
   let reported = false;
   const report = (how: 'wall' | 'button'): void => {

@@ -207,6 +207,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     visitorPoints: () => [...visitors.aimPoints, ...drylings.aimPoints],
   });
   fire.assist = assistFor(placeIndex);
+  fire.holdToFire = true;
   const kind = rigKindFor(gun.rarity);
   if (barrelViewFor(placeIndex) && BarrelRig.ready(scene, kind, gun.id)) {
     const rig = new BarrelRig(scene, kind, gun.id);
