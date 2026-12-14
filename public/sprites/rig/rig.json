@@ -118,5 +118,221 @@
   "height": 760,
   "muzzleX": 0.5,
   "muzzleY": 0.02
+ },
+ "volcano_blaster": {
+  "width": 604,
+  "height": 760,
+  "muzzleX": 0.502,
+  "muzzleY": 0.02
+ },
+ "kraken_cannon": {
+  "width": 604,
+  "height": 760,
+  "muzzleX": 0.505,
+  "muzzleY": 0.02
+ },
+ "unicorn_sparkler": {
+  "width": 578,
+  "height": 760,
+  "muzzleX": 0.504,
+  "muzzleY": 0.02
+ },
+ "star_pony": {
+  "width": 633,
+  "height": 760,
+  "muzzleX": 0.506,
+  "muzzleY": 0.02
+ },
+ "robo_rex": {
+  "width": 647,
+  "height": 760,
+  "muzzleX": 0.51,
+  "muzzleY": 0.02
+ },
+ "phoenix_fury": {
+  "width": 658,
+  "height": 760,
+  "muzzleX": 0.513,
+  "muzzleY": 0.02
+ },
+ "snake_blaster": {
+  "width": 573,
+  "height": 760,
+  "muzzleX": 0.503,
+  "muzzleY": 0.02
+ },
+ "chicken_egg_blaster": {
+  "width": 578,
+  "height": 760,
+  "muzzleX": 0.503,
+  "muzzleY": 0.02
+ },
+ "pineapple_blaster": {
+  "width": 572,
+  "height": 760,
+  "muzzleX": 0.502,
+  "muzzleY": 0.02
+ },
+ "peacock_blaster": {
+  "width": 551,
+  "height": 760,
+  "muzzleX": 0.51,
+  "muzzleY": 0.02
+ },
+ "hover_suck_blaster": {
+  "width": 543,
+  "height": 760,
+  "muzzleX": 0.5,
+  "muzzleY": 0.02
+ },
+ "crystal_blaster": {
+  "width": 558,
+  "height": 760,
+  "muzzleX": 0.513,
+  "muzzleY": 0.02
+ },
+ "stretch_blue_blaster": {
+  "width": 556,
+  "height": 760,
+  "muzzleX": 0.507,
+  "muzzleY": 0.02
+ },
+ "macaron_blaster": {
+  "width": 567,
+  "height": 760,
+  "muzzleX": 0.508,
+  "muzzleY": 0.02
+ },
+ "banana_blaster": {
+  "width": 562,
+  "height": 760,
+  "muzzleX": 0.507,
+  "muzzleY": 0.02
+ },
+ "tiki_torrent": {
+  "width": 572,
+  "height": 760,
+  "muzzleX": 0.511,
+  "muzzleY": 0.02
+ },
+ "vine_whipper": {
+  "width": 566,
+  "height": 760,
+  "muzzleX": 0.516,
+  "muzzleY": 0.02
+ },
+ "castle_cannon": {
+  "width": 569,
+  "height": 760,
+  "muzzleX": 0.515,
+  "muzzleY": 0.02
+ },
+ "knights_lance": {
+  "width": 580,
+  "height": 760,
+  "muzzleX": 0.509,
+  "muzzleY": 0.02
+ },
+ "crown_jewel": {
+  "width": 581,
+  "height": 760,
+  "muzzleX": 0.509,
+  "muzzleY": 0.02
+ },
+ "surf_soaker": {
+  "width": 584,
+  "height": 760,
+  "muzzleX": 0.553,
+  "muzzleY": 0.02
+ },
+ "coconut_cannon": {
+  "width": 592,
+  "height": 760,
+  "muzzleX": 0.5,
+  "muzzleY": 0.02
+ },
+ "snowball_slinger": {
+  "width": 594,
+  "height": 760,
+  "muzzleX": 0.5,
+  "muzzleY": 0.02
+ },
+ "penguin_popper": {
+  "width": 596,
+  "height": 760,
+  "muzzleX": 0.5,
+  "muzzleY": 0.02
+ },
+ "cactus_cannon": {
+  "width": 561,
+  "height": 760,
+  "muzzleX": 0.51,
+  "muzzleY": 0.02
+ },
+ "lasso_looper": {
+  "width": 560,
+  "height": 760,
+  "muzzleX": 0.504,
+  "muzzleY": 0.02
+ },
+ "ghost_gusher": {
+  "width": 561,
+  "height": 760,
+  "muzzleX": 0.507,
+  "muzzleY": 0.02
+ },
+ "pumpkin_pumper": {
+  "width": 555,
+  "height": 760,
+  "muzzleX": 0.501,
+  "muzzleY": 0.02
+ },
+ "teddy_blaster": {
+  "width": 564,
+  "height": 760,
+  "muzzleX": 0.444,
+  "muzzleY": 0.02
+ },
+ "windup_zapper": {
+  "width": 554,
+  "height": 760,
+  "muzzleX": 0.506,
+  "muzzleY": 0.02
+ },
+ "jellyfish_jet": {
+  "width": 612,
+  "height": 760,
+  "muzzleX": 0.507,
+  "muzzleY": 0.02
+ },
+ "submarine_soaker": {
+  "width": 612,
+  "height": 760,
+  "muzzleX": 0.507,
+  "muzzleY": 0.02
+ },
+ "triceratops_tank": {
+  "width": 609,
+  "height": 760,
+  "muzzleX": 0.507,
+  "muzzleY": 0.02
+ },
+ "meteor_blaster": {
+  "width": 618,
+  "height": 760,
+  "muzzleX": 0.507,
+  "muzzleY": 0.02
+ },
+ "rocket_ship_soaker": {
+  "width": 611,
+  "height": 760,
+  "muzzleX": 0.505,
+  "muzzleY": 0.02
+ },
+ "saucer_spinner": {
+  "width": 607,
+  "height": 760,
+  "muzzleX": 0.504,
+  "muzzleY": 0.02
  }
 }
