@@ -239,7 +239,7 @@ export class ShowFlow {
       coins: kit.pay.coins - state.bankedCoins,
     });
     state.bankedCoins = kit.pay.coins;
-    const { record, stars, passed, almost, chest, freedNow, offer } = banked;
+    const { record, stars, passed, almost, freedNow, offer } = banked;
     if (record.restored) placeRestored(world.id);
     if (freedNow) leaderRescued();
     if (almost) almostShown(world.id);
@@ -255,7 +255,8 @@ export class ShowFlow {
         bankAfter: bank.vault,
         worldId: world.id,
         ...(offer ? { offer } : {}),
-        ...(chest > 0 ? { chestCoins: chest } : {}),
+        // No separate chest scene (owner, 2026-12-14: release, chest, gun was too much): the chest's coins
+        // are banked with the show and counted up with the rest; the cage's gold is the one reward moment.
         ...(freedNow ? { introduceLeaderOf: world.id } : {}),
         ...(encoreOffered(state) ? { encore: () => this._encore() } : {}),
         ...endRoutes({
