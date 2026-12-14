@@ -13,8 +13,8 @@ import { MAX_JOIN_PX, polyline, ripple, sampleAlong, shifted, smooth } from './d
 import type { JetPoint, JetRenderer } from './projectile.types';
 
 /** Ribbon width at the nozzle and at the tip, as multiples of the gun's own particle size. */
-const WIDTH_AT_NOZZLE = 2.6;
-const WIDTH_AT_TIP = 1.5;
+const WIDTH_AT_NOZZLE = 2.4;
+const WIDTH_AT_TIP = 0.7;
 const RIM_EXTRA_PX = 4;
 const RIM_SHADE = 0.62;
 const CORE_WIDTH_FRACTION = 0.36;
