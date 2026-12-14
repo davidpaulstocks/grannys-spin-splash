@@ -145,6 +145,12 @@ export function feedHud(kit: ShowKit, state: ShowState, time: number): void {
   );
 }
 
+/** How much of pressure's strength shows as a fatter jet: it hits harder without turning into a fire hose. */
+const WIDTH_SHARE = 0.3;
+function lookWidth(strength: number): number {
+  return 1 + (strength - 1) * WIDTH_SHARE;
+}
+
 /** Aiming within this many px of a visitor widens the jet by this much. */
 const VISITOR_FOCUS_PX = 70;
 const VISITOR_JET_BOOST = 1.3;
@@ -153,7 +159,7 @@ const VISITOR_JET_BOOST = 1.3;
 export function runControls(kit: ShowKit, state: ShowState, time: number, delta: number): void {
   const held = kit.input.isFireHeld() || kit.fireButton.held;
   kit.pressure.update(delta, held);
-  kit.cannon.setJetScale(kit.pressure.strength);
+  kit.cannon.setJetScale(lookWidth(kit.pressure.strength));
   waterSound.setPressure(kit.pressure.level);
   const dip = dipAtStrength(kit.dip, kit.pressure.strength);
   setShotDip(dip);
@@ -163,7 +169,7 @@ export function runControls(kit: ShowKit, state: ShowState, time: number, delta:
   const onVisitor =
     hand !== null &&
     kit.visitors.aimPoints.some((v) => Math.hypot(v.x - hand.x, v.y - hand.y) < VISITOR_FOCUS_PX);
-  kit.jet.setWidthScale(kit.pressure.strength * (onVisitor ? VISITOR_JET_BOOST : 1));
+  kit.jet.setWidthScale(lookWidth(kit.pressure.strength) * (onVisitor ? VISITOR_JET_BOOST : 1));
   const landing =
     hand !== null &&
     kit.wall.spinners.some((s) => Math.hypot(s.x - hand.x, s.y - hand.y) < s.def.r * s.scaleX + 20);
