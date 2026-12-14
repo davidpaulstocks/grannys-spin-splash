@@ -27,6 +27,8 @@ export const RIG_ART: Readonly<Record<RigKind, { key: string; path: string; muzz
 /** The muzzle is at the very top of each picture. */
 const MUZZLE_Y = 0.02;
 const DEPTH = 40;
+/** Stands this far up from the bottom edge so the water bar clears the sleeves. */
+const RIG_LIFT_PX = 28;
 
 export class BarrelRig {
   private readonly _image: Phaser.GameObjects.Image;
@@ -52,7 +54,7 @@ export class BarrelRig {
 
   /** The rig's bottom-centre: just off the bottom edge so the sleeves run out of the screen. */
   private get _pivot(): { x: number; y: number } {
-    return { x: view.centreX + this._slide, y: view.bottom + 6 };
+    return { x: view.centreX + this._slide, y: view.bottom - RIG_LIFT_PX };
   }
 
   private _place(): void {

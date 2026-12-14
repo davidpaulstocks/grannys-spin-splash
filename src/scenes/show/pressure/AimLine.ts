@@ -12,8 +12,8 @@ import { COLOUR } from '../../../utils/colour';
 const KEY = 'aim-dot';
 const DOTS = 14;
 const DEPTH = 60;
-const IDLE = { scale: 0.7, alpha: 0.4 } as const;
-const LANDING = { scale: 1.25, alpha: 0.85 } as const;
+const IDLE = { scale: 0.4, alpha: 0.16 } as const;
+const LANDING = { scale: 0.55, alpha: 0.3 } as const;
 /** The line stops this far short of the crosshair so the two do not blur. */
 const STOP_SHORT = 26;
 

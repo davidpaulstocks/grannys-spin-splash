@@ -47,7 +47,7 @@ const COLOUR_BY_STATE: Readonly<Partial<Record<SpinnerState, number>>> = {
   [SpinnerState.FULL]: COLOUR.sunnyGold,
 };
 /** The second ring that closes on the aimed tap instrument: how far out it starts (x the ring), and the pulsing hint ring. */
-const BEAT = { key: 'show-ring-beat', unit: 64, startGrowth: 0.9, stroke: 3 } as const;
+const BEAT = { key: 'show-ring-beat', unit: 64, startGrowth: 0.35, stroke: 3 } as const;
 const HINT = {
   key: 'show-ring-hint',
   unit: 64,
