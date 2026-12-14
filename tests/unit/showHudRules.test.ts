@@ -10,9 +10,9 @@ describe('starShare', () => {
   });
 
   it('fills only the star being worked on', () => {
-    expect(starShare(1, 1, 0.5)).toBe(0.5);
+    expect(starShare(1, 1, 0.5)).toBeCloseTo(0.425);
     expect(starShare(2, 1, 0.5)).toBe(0);
-    expect(starShare(0, 0, 0.25)).toBe(0.25);
+    expect(starShare(0, 0, 0.25)).toBeCloseTo(0.2125);
   });
 
   it('never counts ahead: the act just won leaves the next star empty', () => {
@@ -23,7 +23,7 @@ describe('starShare', () => {
   });
 
   it('clamps progress', () => {
-    expect(starShare(0, 0, 2)).toBe(1);
+    expect(starShare(0, 0, 2)).toBeCloseTo(0.85);
     expect(starShare(0, 0, -1)).toBe(0);
   });
 });

@@ -7,9 +7,13 @@
  * next act's musicians arrived. The fill is read from the acts done, never from the act index.
  */
 
+/** The star being worked on fills to this share and no further until its act is won. */
+const IN_HAND_MAX = 0.85;
+
 /** How much of star `index` (0-based) is gold, 0 to 1: 1 once earned, `progress` while it is the one being worked on, else 0. */
 export function starShare(index: number, actsDone: number, progress: number): number {
   if (index < actsDone) return 1;
-  if (index === actsDone) return Math.min(1, Math.max(0, progress));
+  // Never quite full until the act is won, so a near miss cannot read as a star already earned.
+  if (index === actsDone) return Math.min(1, Math.max(0, progress)) * IN_HAND_MAX;
   return 0;
 }

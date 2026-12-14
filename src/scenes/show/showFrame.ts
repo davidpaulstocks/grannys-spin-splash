@@ -85,8 +85,17 @@ export function runShow(
     countdownBeat(kit.granny.scene, kit.leader, second);
   }
   state.lastSecond = second;
-  if (timedOut(state.timeLeftMs)) flow.dryOut();
+  if (timedOut(state.timeLeftMs)) {
+    // So close that the act is given: the band was all but full when the water ran out.
+    if (state.progress >= MERCY_PROGRESS) {
+      state.progress = 1;
+      flow.actFull();
+    } else flow.dryOut();
+  }
 }
+
+/** An act whose star is this full when the clock runs out still counts as won. */
+const MERCY_PROGRESS = 0.95;
 
 /** The gestures, rings, hints, visitors and the musicians' own effects for this frame. */
 export function runExtras(kit: ShowKit, state: ShowState, time: number, delta: number): void {

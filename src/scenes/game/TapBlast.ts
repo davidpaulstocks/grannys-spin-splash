@@ -39,7 +39,7 @@ const BLAST_REACH_EXTRA = 30;
 const RING = { radius: 26, growth: 3.2, stroke: 7, ms: 380 } as const;
 const MISS_RING = { radius: 14, growth: 2.4, stroke: 4, ms: 260 } as const;
 /** The camera's kick on a blast that lands: how long (ms) and how hard. */
-const KICK = { ms: 70, intensity: 0.004 } as const;
+const KICK = { ms: 50, intensity: 0.0015 } as const;
 
 export interface TapBlastDeps {
   readonly scene: Phaser.Scene;

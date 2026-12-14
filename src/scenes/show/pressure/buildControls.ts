@@ -52,7 +52,7 @@ export function buildControls(c: ControlsConfig): Controls {
   const { scene, input } = c;
   const pressure = new Pressure(() => {
     surgeStarted();
-    scene.cameras.main.shake(120, 0.005);
+    scene.cameras.main.shake(100, 0.003);
   });
   const juice = new ShowJuice({
     scene,
