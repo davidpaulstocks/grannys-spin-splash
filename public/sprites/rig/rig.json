@@ -334,5 +334,161 @@
   "height": 760,
   "muzzleX": 0.504,
   "muzzleY": 0.02
+ },
+ "black_hole_blaster": {
+  "width": 612,
+  "height": 760,
+  "muzzleX": 0.492,
+  "muzzleY": 0.02
+ },
+ "supernova": {
+  "width": 611,
+  "height": 760,
+  "muzzleX": 0.508,
+  "muzzleY": 0.02
+ },
+ "goal_getter": {
+  "width": 608,
+  "height": 760,
+  "muzzleX": 0.507,
+  "muzzleY": 0.02
+ },
+ "whistle_blaster": {
+  "width": 639,
+  "height": 760,
+  "muzzleX": 0.504,
+  "muzzleY": 0.02
+ },
+ "iceberg_cannon": {
+  "width": 612,
+  "height": 760,
+  "muzzleX": 0.507,
+  "muzzleY": 0.02
+ },
+ "seal_splasher": {
+  "width": 609,
+  "height": 760,
+  "muzzleX": 0.507,
+  "muzzleY": 0.02
+ },
+ "aurora_blaster": {
+  "width": 651,
+  "height": 760,
+  "muzzleX": 0.512,
+  "muzzleY": 0.02
+ },
+ "oasis_soaker": {
+  "width": 655,
+  "height": 760,
+  "muzzleX": 0.511,
+  "muzzleY": 0.02
+ },
+ "scarab_spinner": {
+  "width": 674,
+  "height": 760,
+  "muzzleX": 0.52,
+  "muzzleY": 0.02
+ },
+ "sandstorm_blower": {
+  "width": 639,
+  "height": 760,
+  "muzzleX": 0.511,
+  "muzzleY": 0.02
+ },
+ "jetski_jetter": {
+  "width": 663,
+  "height": 760,
+  "muzzleX": 0.511,
+  "muzzleY": 0.02
+ },
+ "anchor_launcher": {
+  "width": 638,
+  "height": 760,
+  "muzzleX": 0.512,
+  "muzzleY": 0.02
+ },
+ "speedboat_spray": {
+  "width": 575,
+  "height": 760,
+  "muzzleX": 0.509,
+  "muzzleY": 0.02
+ },
+ "stapler_squirter": {
+  "width": 574,
+  "height": 760,
+  "muzzleX": 0.505,
+  "muzzleY": 0.02
+ },
+ "coffee_cannon": {
+  "width": 569,
+  "height": 760,
+  "muzzleX": 0.541,
+  "muzzleY": 0.02
+ },
+ "paper_plane_launcher": {
+  "width": 580,
+  "height": 760,
+  "muzzleX": 0.51,
+  "muzzleY": 0.02
+ },
+ "cricket_bat_blaster": {
+  "width": 573,
+  "height": 760,
+  "muzzleX": 0.504,
+  "muzzleY": 0.02
+ },
+ "tea_kettle_torrent": {
+  "width": 554,
+  "height": 760,
+  "muzzleX": 0.487,
+  "muzzleY": 0.02
+ },
+ "bowling_ball_blaster": {
+  "width": 620,
+  "height": 760,
+  "muzzleX": 0.509,
+  "muzzleY": 0.02
+ },
+ "strike_popper": {
+  "width": 625,
+  "height": 760,
+  "muzzleX": 0.507,
+  "muzzleY": 0.02
+ },
+ "hot_rod_hose": {
+  "width": 634,
+  "height": 760,
+  "muzzleX": 0.509,
+  "muzzleY": 0.02
+ },
+ "traffic_light_blaster": {
+  "width": 623,
+  "height": 760,
+  "muzzleX": 0.51,
+  "muzzleY": 0.02
+ },
+ "steam_train_soaker": {
+  "width": 636,
+  "height": 760,
+  "muzzleX": 0.513,
+  "muzzleY": 0.02
+ },
+ "alphorn_avalanche": {
+  "width": 626,
+  "height": 760,
+  "muzzleX": 0.515,
+  "muzzleY": 0.02
+ },
+ "summit_storm": {
+  "width": 577,
+  "height": 760,
+  "muzzleX": 0.508,
+  "muzzleY": 0.02
+ },
+ "omega_soaker": {
+  "width": 659,
+  "height": 760,
+  "muzzleX": 0.499,
+  "muzzleY": 0.02
  }
 }
