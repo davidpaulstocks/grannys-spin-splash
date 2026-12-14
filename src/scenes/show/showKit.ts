@@ -59,6 +59,9 @@ import { DepthShadows } from './skill/DepthShadows';
 import { buildHelpers } from './helpers/buildHelpers';
 import { buildControls } from './pressure/buildControls';
 
+/** Above the spinners (depth 0) and their shadows, below the rig and the HUD. */
+const JET_DEPTH = 20;
+
 export type { ShowKit, ShowKitConfig } from './showKit.types';
 
 /** Builds the show's parts, the first act already on the wall. */
@@ -81,6 +84,8 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
   });
   const cannon = new WaterCannon(scene, gun, pool);
   const jet = new WaterJet(scene, pool);
+  // The jet is drawn over the instruments so the player always sees where the water lands.
+  jet.setDepth(JET_DEPTH);
   jet.drawBehind(gunSprite);
   const bloom = ColourBloom.create(scene, world.id, () => wall.spinners);
   const hud = new ShowHud(scene, showLayout());
