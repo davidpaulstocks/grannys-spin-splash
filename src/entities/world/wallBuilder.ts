@@ -176,7 +176,10 @@ export function buildWall(
 
   for (const spinner of spinners) spinner.holdMs = gig.holdMs * talents.holdFullSpeed;
   for (const spinner of Phaser.Utils.Array.Shuffle([...spinners]).slice(0, gig.moving)) {
-    spinner.setDrift(gig.movingRange ?? MOVING_TARGET_DRIFT_RANGE, 0.4 + Math.random() * 0.4);
+    spinner.setDrift(
+      gig.movingRange ?? MOVING_TARGET_DRIFT_RANGE,
+      (0.4 + Math.random() * 0.4) * (spinner.def.depthFill ?? 1),
+    );
   }
   if (gig.roll) startDeckRoll(scene, spinners);
   return spinners;
