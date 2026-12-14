@@ -22,6 +22,9 @@ import { type Bounds } from './walkRules';
 import { coinAnchors, MAP_COINS_PER_PLACE, passedIds } from './mapCoinRules';
 import { coinSpots, type CoinSpot } from './walkExtras';
 
+/** Map coins are switched off; the code stays in case they come back with a clear reason. */
+const MAP_COINS_ON = false;
+
 export interface WalkRig {
   readonly walker: MapWalker;
   readonly camera: MapCamera;
@@ -74,7 +77,8 @@ export function buildWalk(scene: Phaser.Scene, c: WalkRigConfig): WalkRig {
   const band = c.model.wide ? c.toMap(0, c.layout.fade.y).y - COIN_BAND_MARGIN : null;
   // Coins lie only by the last places passed: none in the pencil-sketch world ahead, none before a place is passed.
   const set = c.save.mapCoins;
-  const anchors = set.count > 0 ? coinAnchors(passedIds(c.save)) : [];
+  // No scattered coins on the map (owner, 2026-12-14: "pointless... unclear why they're there").
+  const anchors = MAP_COINS_ON && set.count > 0 ? coinAnchors(passedIds(c.save)) : [];
   const spots = coinSpots(
     c.model.places,
     anchors,

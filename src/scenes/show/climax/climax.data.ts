@@ -75,9 +75,9 @@ export const MONEY = {
   pourMs: 1500,
   /** The pour pays the time bonus in this many chunks. */
   chunks: 8,
-  fountainPerChunk: 5,
+  fountainPerChunk: 12,
   fountainSpeed: 520,
-  rainPerSecond: 34,
+  rainPerSecond: 95,
   rainFallMs: 1250,
   rainSpin: 360,
 } as const;
@@ -85,7 +85,7 @@ export const MONEY = {
 /** What may be on screen at once (and on a phone). */
 export const CAPS = {
   /** Coins, shards, trail dots and sparks share one pool. */
-  particles: 120,
+  particles: 240,
   /** Cage fragments (both layers). */
   fragments: SHATTER.cols * SHATTER.rows * 2,
   /** Rings at a time. */

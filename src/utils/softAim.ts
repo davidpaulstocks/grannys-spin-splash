@@ -18,6 +18,26 @@ export function captureRadius(r: number, scale: number, extra: number): number {
 }
 
 /**
+ * How far past its body each instrument's capture must reach so that no point between two rows of a
+ * crowded wall is left uncaptured: half the closest centre-to-centre spacing, less the body's radius
+ * (owner, 2026-12-14: "hard to target the in-between rows, especially when they're small"). Zero for a
+ * sparse wall.
+ */
+export function denseReach(targets: readonly SoftAimTarget[]): number {
+  let spacing = Infinity;
+  let radius = 0;
+  for (let i = 0; i < targets.length; i++) {
+    const a = targets[i] as SoftAimTarget;
+    radius = Math.max(radius, a.r);
+    for (let j = i + 1; j < targets.length; j++) {
+      const b = targets[j] as SoftAimTarget;
+      spacing = Math.min(spacing, distance(a.x, a.y, b.x, b.y));
+    }
+  }
+  return Number.isFinite(spacing) ? Math.max(0, spacing / 2 - radius) : 0;
+}
+
+/**
  * Resolves pointer + instruments to a snapped instrument or the free point.
  * `currentId` is the previous snap: it is kept until the pointer is `margin`
  * beyond its capture radius, and when two captures overlap the nearer centre

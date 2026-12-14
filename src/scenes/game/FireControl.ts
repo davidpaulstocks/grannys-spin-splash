@@ -44,6 +44,7 @@ import { clamp, distance, resolveMagneticAim } from '../../utils/math';
 import { pickAimLock } from '../../utils/shotLock';
 import {
   aimBox,
+  denseReach,
   clampToBox,
   keepOffGround,
   resolveFreeAim,
@@ -261,6 +262,7 @@ export class FireControl {
       // A finger hides what it points at (Poki's first phone players sprayed past the instruments),
       // so it keeps the help: held inside the band and snapped to an instrument it is near.
       const box = aimBox(targets, AIM_BOX_GROW);
+      const dense = denseReach(targets);
       // A thumb stick is kept inside the band (just outside the outer instruments), so it cannot
       // overshoot into the corners.
       const kept =
@@ -281,7 +283,7 @@ export class FireControl {
             kept,
             targets,
             1 + ((touch ? TOUCH_SCALE : AIM_CAPTURE_SCALE) - 1) * this.assist,
-            (touch ? TOUCH_EXTRA : AIM_CAPTURE_EXTRA) * this.assist,
+            Math.max((touch ? TOUCH_EXTRA : AIM_CAPTURE_EXTRA) * this.assist, dense),
             AIM_BODY_EDGE,
             (touch ? STICK_MAGNET : AIM_MOUSE_MAGNET) * this.assist,
           );
