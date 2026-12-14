@@ -175,7 +175,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     },
   });
   /** Closures that must follow a blaster swapped mid-show read the kit through this. */
-  const live = {} as { kit: ShowKit };
+  const live: { kit?: ShowKit } = {};
   const shadows = new DepthShadows(scene, () => wall.spinners);
   const { pressure, juice, fireButton, aimLine, fireHint } = buildControls({
     scene,
@@ -186,8 +186,8 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     spinners: () => wall.spinners,
     hand: () => (input.hasAimed() ? fire.hand : null),
     firstShow: c.firstShow,
-    kick: () => live.kit.gunSprite.kick(),
-    nozzle: () => live.kit.gunSprite.getNozzleWorldPosition(),
+    kick: () => (live.kit?.gunSprite ?? gunSprite).kick(),
+    nozzle: () => (live.kit?.gunSprite ?? gunSprite).getNozzleWorldPosition(),
     blast: () => tapBlast.blast(),
   });
   // A new touch lands somewhere new: the aim's path is not carried over to it.
