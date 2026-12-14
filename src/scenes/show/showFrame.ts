@@ -145,6 +145,10 @@ export function feedHud(kit: ShowKit, state: ShowState, time: number): void {
   );
 }
 
+/** Aiming within this many px of a visitor widens the jet by this much. */
+const VISITOR_FOCUS_PX = 70;
+const VISITOR_JET_BOOST = 1.3;
+
 /** Pressure, the FIRE button, the aim line and the hit chain for this frame (report D1 and D3). */
 export function runControls(kit: ShowKit, state: ShowState, time: number, delta: number): void {
   const held = kit.input.isFireHeld() || kit.fireButton.held;
@@ -153,9 +157,13 @@ export function runControls(kit: ShowKit, state: ShowState, time: number, delta:
   waterSound.setPressure(kit.pressure.level);
   const dip = dipAtStrength(kit.dip, kit.pressure.strength);
   setShotDip(dip);
-  kit.jet.setWidthScale(kit.pressure.strength);
   kit.fireButton.update();
   const hand = kit.input.hasAimed() ? kit.fire.hand : null;
+  // Aiming at a visitor (a treat to pop, a thief or blocker to clear) widens the jet a little.
+  const onVisitor =
+    hand !== null &&
+    kit.visitors.aimPoints.some((v) => Math.hypot(v.x - hand.x, v.y - hand.y) < VISITOR_FOCUS_PX);
+  kit.jet.setWidthScale(kit.pressure.strength * (onVisitor ? VISITOR_JET_BOOST : 1));
   const landing =
     hand !== null &&
     kit.wall.spinners.some((s) => Math.hypot(s.x - hand.x, s.y - hand.y) < s.def.r * s.scaleX + 20);
