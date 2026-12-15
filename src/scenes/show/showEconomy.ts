@@ -19,7 +19,7 @@ import { rampAt } from './journeyRamp';
 import { SHOW_TIME_S, timeBonus } from './showClock';
 import {
   ACT_COUNT,
-  FINALE_FRENZY_MS,
+  FRENZY_PAY_MODEL_MS,
   FULL_TICK_PAY,
   actBonus,
   actSizes,
@@ -95,9 +95,9 @@ export function attemptPay(
   if (won) {
     winOnly += timeBonus(clock * MS, band, FULL_TICK_PAY, boost);
     winOnly +=
-      (FINALE_FRENZY_MS / PAY_TICK_MS) * band * FULL_TICK_PAY * MIDDLING_GROOVE * boost * 2;
+      (FRENZY_PAY_MODEL_MS / PAY_TICK_MS) * band * FULL_TICK_PAY * MIDDLING_GROOVE * boost * 2;
     winOnly +=
-      (FINALE_FRENZY_MS / MS) *
+      (FRENZY_PAY_MODEL_MS / MS) *
       FRENZY_TAPS_PER_S *
       FULL_TICK_PAY *
       FRENZY_TAP_TICKS *

@@ -210,3 +210,19 @@ export function beatAt(timeline: readonly TimedBeat[], ms: number): ClimaxBeat {
   for (const b of timeline) if (b.at <= ms) found = b.beat;
   return found;
 }
+
+/** The time bonus split into `chunks` payments that add up to exactly `coins` (the last takes the remainder). */
+export function pourAmounts(coins: number, chunks: number): readonly number[] {
+  const each = Math.floor(coins / chunks);
+  return Array.from({ length: chunks }, (_, i) => (i === chunks - 1 ? coins - each * i : each));
+}
+
+/** What a skipped pour still owes: the chunks not paid yet, summed (so a skip pays the same total as watching it). */
+export function pourOwed(amounts: readonly number[], paid: number): number {
+  return amounts.slice(Math.max(0, paid)).reduce((a, b) => a + b, 0);
+}
+
+/** Whether a press fast-forwards the climax: the payoff has been seen (`unlockMs` after the third star) and it has not been skipped. */
+export function canSkipClimax(sinceThirdMs: number, unlockMs: number, skipped: boolean): boolean {
+  return !skipped && sinceThirdMs >= unlockMs;
+}

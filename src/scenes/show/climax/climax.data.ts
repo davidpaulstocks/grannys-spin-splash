@@ -112,3 +112,6 @@ export const BIG_RATTLE_DEG = 6;
 /** How much a star swells in the HUD as its comet leaves (a padlock's, then the third's), as a multiple of its size. */
 export const PADLOCK_STAR_SWELL = 2;
 export const THIRD_STAR_SWELL = 2.6;
+
+/** A press fast-forwards the climax only this long after the third star, so the shattering and the leap (done by about 1.9 s) are always seen first, ms. */
+export const SKIP_UNLOCK_MS = 2000;

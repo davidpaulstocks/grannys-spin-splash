@@ -37,7 +37,13 @@ export const SLIDE_MS = 500;
  * (2026-12-08, build 08e) four of the seven players who won the first show left in the 23 to 27
  * seconds between winning act three and the next show starting, two of them during the Frenzy.
  */
-export const FINALE_FRENZY_MS = 4000;
+export const FINALE_FRENZY_MS = 3000;
+/**
+ * The Frenzy length the economy model (prices, the journey simulation) was derived with. The real
+ * Frenzy was shortened by a quarter on 2026-12-15 (players left in the climax); the model keeps its
+ * number so no price moves, which leaves the model about a second of double pay generous.
+ */
+export const FRENZY_PAY_MODEL_MS = 4000;
 /** Splash Frenzy at the end of the Grand Finale, a celebration: longer. */
 export const CELEBRATION_FRENZY_MS = 12000;
 /** An act's bonus is this many pay ticks of a full-speed band, times the groove and the blaster. */

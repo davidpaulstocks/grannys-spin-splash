@@ -28,14 +28,17 @@ import {
   LOCK_BREAK,
   PADLOCK_STAR_SWELL,
   SHATTER,
+  SKIP_UNLOCK_MS,
   THIRD_STAR_SWELL,
 } from './climax.data';
 import { CLIMAX_ART } from './climaxArt';
 import { ClimaxFx } from './ClimaxFx';
 import { ClimaxGold } from './ClimaxGold';
+import { SkipTrigger } from './SkipTrigger';
 import { ClimaxMoney, type PourPlan } from './ClimaxMoney';
 import {
   LEAP_GAP_MS,
+  canSkipClimax,
   PADLOCK_COMET_AT_MS,
   SHATTER_GAP_MS,
   climaxTimeline,
@@ -86,8 +89,12 @@ export class ShowClimax {
   private readonly _row: ShowRescuedRow | null;
   /** This show frees its bandleader: it joins the rescued row after the bow. */
   private _joinsRow = false;
+  private _thirdAt = Infinity;
+  private _skipped = false;
+  private readonly _trigger: SkipTrigger;
 
   constructor(private readonly _d: ClimaxDeps) {
+    this._trigger = new SkipTrigger(_d.scene, () => this.skip());
     this._fx = new ClimaxFx(_d.scene);
     this._money = new ClimaxMoney(_d.scene, this._fx, _d.kit, _d.gun);
     this._gold = new ClimaxGold(_d.scene, () => _d.kit.wall.spinners, !this._fx.lowPower);
@@ -149,6 +156,8 @@ export class ShowClimax {
       });
     };
     this._beat = 'star';
+    this._thirdAt = scene.time.now;
+    this._trigger.arm();
     this._freeze();
     this._fx.flash();
     this._gold.on();
@@ -176,13 +185,16 @@ export class ShowClimax {
   /** The Frenzy is over: the bow, and the gold goes. */
   bow(): void {
     this._beat = 'bow';
+    this._trigger.disarm();
     this._d.kit.leader?.setDancing(false);
-    this._d.kit.leader?.bow();
+    if (!this._skipped) this._d.kit.leader?.bow();
     this._row?.setDancing(false);
     this._gold.off();
     this._money.stop();
     if (this._joinsRow)
-      this._d.scene.time.delayedCall(LEADER_STAGE.bowMs + 80, () => this._joinRow());
+      this._d.scene.time.delayedCall(this._skipped ? 80 : LEADER_STAGE.bowMs + 80, () =>
+        this._joinRow(),
+      );
   }
 
   /** The freed leader runs to the rescued row and takes the spot nearest Granny (under the band's bow and the introduction). */
@@ -198,7 +210,29 @@ export class ShowClimax {
     this._beat = 'done';
   }
 
+  /** True once a press has fast-forwarded the climax. */
+  get skipped(): boolean {
+    return this._skipped;
+  }
+
+  /**
+   * A press during the climax (after the payoff has been seen) goes to the end card: the pour is paid
+   * in full at once, the rest of the Frenzy's pay is paid as if it had run, and the Frenzy ends, so
+   * the same coins are banked. The bow is skipped.
+   */
+  skip(): void {
+    const { scene, kit } = this._d;
+    if (!canSkipClimax(scene.time.now - this._thirdAt, SKIP_UNLOCK_MS, this._skipped)) return;
+    this._skipped = true;
+    this._trigger.disarm();
+    this._money.finishNow();
+    const left = kit.frenzy.remainingMs(scene.time.now);
+    if (left > 0) kit.pay.update(scene.time.now, left);
+    kit.frenzy.cutShort();
+  }
+
   destroy(): void {
+    this._trigger.disarm();
     this._gold.off();
     this._money.stop();
     this._row?.destroy();

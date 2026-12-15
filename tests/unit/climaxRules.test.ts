@@ -1,10 +1,20 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { VISIT_PAY } from '../../src/entities/visitor/visitorTuning.data';
-import { CAPS, COMET, LOW_POWER_SHARE, SHATTER } from '../../src/scenes/show/climax/climax.data';
+import { GigScore } from '../../src/scenes/game/GigScore';
+import {
+  CAPS,
+  COMET,
+  LOW_POWER_SHARE,
+  SHATTER,
+  SKIP_UNLOCK_MS,
+} from '../../src/scenes/show/climax/climax.data';
 import {
   PADLOCK_TIMELINE,
   beatAt,
+  canSkipClimax,
+  pourAmounts,
+  pourOwed,
   climaxTimeline,
   cometPoint,
   fragmentFlights,
@@ -138,5 +148,36 @@ describe('the timeline', () => {
   it('fits a padlock moment inside the wave between acts', () => {
     const last = PADLOCK_TIMELINE[PADLOCK_TIMELINE.length - 1];
     expect((last?.at ?? 0) + lockBreakMs(false)).toBeLessThan(1500);
+  });
+});
+
+describe('skipping the climax', () => {
+  it('splits the pour into chunks that add up to the whole', () => {
+    for (const coins of [0, 7, 1234, 99999]) {
+      expect(pourAmounts(coins, 8).reduce((a, b) => a + b, 0)).toBe(coins);
+    }
+  });
+
+  it('pays the same total whenever the skip comes', () => {
+    const amounts = pourAmounts(5003, 8);
+    for (let paid = 0; paid <= 8; paid++) {
+      const before = amounts.slice(0, paid).reduce((a, b) => a + b, 0);
+      expect(before + pourOwed(amounts, paid)).toBe(5003);
+    }
+  });
+
+  it('pays the rest of the Frenzy in one step exactly as the frames would', () => {
+    const pays = [4, 4, 2, 0, 4];
+    const frames = new GigScore(() => undefined, [1e9, 1e9, 1e9]);
+    const jump = new GigScore(() => undefined, [1e9, 1e9, 1e9]);
+    for (let i = 0; i < 100; i++) frames.tick(30, pays, 2.5);
+    jump.tick(3000, pays, 2.5);
+    expect(jump.coins).toBe(frames.coins);
+  });
+
+  it('opens only after the payoff, and only once', () => {
+    expect(canSkipClimax(1000, SKIP_UNLOCK_MS, false)).toBe(false);
+    expect(canSkipClimax(SKIP_UNLOCK_MS, SKIP_UNLOCK_MS, false)).toBe(true);
+    expect(canSkipClimax(5000, SKIP_UNLOCK_MS, true)).toBe(false);
   });
 });

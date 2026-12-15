@@ -14,7 +14,7 @@ import { view } from '../../../utils/view';
 import type { ShowKit } from '../showKit';
 import { GOLD, GOLD_PALE, MONEY } from './climax.data';
 import type { ClimaxFx } from './ClimaxFx';
-import { particleCount, rainSchedule, type RainDrop } from './climaxRules';
+import { particleCount, pourAmounts, pourOwed, rainSchedule, type RainDrop } from './climaxRules';
 
 /** The water left and what it is worth: the bar's share of water and the time bonus in coins. */
 export interface PourPlan {
@@ -34,6 +34,9 @@ export class ClimaxMoney {
   private _raining = false;
   private _gold = false;
   private _original: GunDef | null = null;
+  private _amounts: readonly number[] = [];
+  private _paidChunks = 0;
+  private readonly _timers: Phaser.Time.TimerEvent[] = [];
 
   constructor(
     private readonly _scene: Phaser.Scene,
@@ -103,12 +106,14 @@ export class ClimaxMoney {
   /** The time bonus paid in chunks along the bar's water, each with a fountain of coins. */
   private _pour(pour: PourPlan): void {
     const { hud, pay } = this._kit;
-    const each = Math.floor(pour.coins / MONEY.chunks);
+    this._amounts = pourAmounts(pour.coins, MONEY.chunks);
+    this._paidChunks = 0;
     for (let i = 0; i < MONEY.chunks; i++) {
-      this._scene.time.delayedCall((i / MONEY.chunks) * MONEY.pourMs, () => {
+      const timer = this._scene.time.delayedCall((i / MONEY.chunks) * MONEY.pourMs, () => {
         const front = pour.share * (1 - i / MONEY.chunks);
         const at = hud.waterPoint(front);
-        const amount = i === MONEY.chunks - 1 ? pour.coins - each * i : each;
+        const amount = this._amounts[i] ?? 0;
+        this._paidChunks = i + 1;
         const spread = hud.waterPoint(
           Math.max(0, front - pour.share / MONEY.chunks / CHUNK_SPREAD),
         );
@@ -125,7 +130,19 @@ export class ClimaxMoney {
           );
         }
       });
+      this._timers.push(timer);
     }
+  }
+
+  /** A skip: every chunk not yet paid is paid at once (the same total), the bar is empty and the rain stops. */
+  finishNow(): void {
+    for (const timer of this._timers) timer.remove(false);
+    this._timers.length = 0;
+    const owed = pourOwed(this._amounts, this._paidChunks);
+    this._paidChunks = this._amounts.length;
+    if (owed > 0) this._kit.pay.payBurst([this._kit.hud.waterPoint(0)], owed);
+    this._kit.hud.slideTo(0, 0, 1, true);
+    this._raining = false;
   }
 
   /** Granny's stream fires gold (the colour of her blaster in the jet and of each drop), or back. */

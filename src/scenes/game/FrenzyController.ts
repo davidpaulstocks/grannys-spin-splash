@@ -80,6 +80,11 @@ export class FrenzyController {
     return this._active;
   }
 
+  /** Milliseconds of the window left at `time` (0 when it is closed). */
+  remainingMs(time: number): number {
+    return this._active ? Math.max(0, this._endAt - time) : 0;
+  }
+
   /** Whether Frenzy ever fired this round — the end screen's "how close were you". */
   get reached(): boolean {
     return this._reached;
