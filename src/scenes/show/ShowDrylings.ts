@@ -31,6 +31,8 @@ import type { Spinner } from '../../entities/spinner/Spinner';
 import type { VisitorAimPoint } from '../../entities/visitor/Visitor';
 import type { WaterParticle } from '../../entities/waterParticle/WaterParticle';
 import { view } from '../../utils/view';
+import { LOW_POWER } from '../../config';
+import { touchEaseFor } from './touchEase';
 import { Dryling } from './Dryling';
 import { DrylingHitFx } from './DrylingHitFx';
 import {
@@ -207,7 +209,7 @@ export class ShowDrylings {
     const spec = {
       pictureKey: picture.key,
       heightPx: SMALL_DRYLING.heightPx,
-      health: SMALL_DRYLING.soakSeconds,
+      health: SMALL_DRYLING.soakSeconds * touchEaseFor(this._d.world.id, LOW_POWER).health,
       warm: false,
       spacing: 0,
     };
@@ -227,7 +229,9 @@ export class ShowDrylings {
     const spec = {
       pictureKey: picture.key,
       heightPx: SIR_BLOWDRY.heightPx,
-      health: blowdryHealthSeconds(this._d.world.id, this._d.firstShow),
+      health:
+        blowdryHealthSeconds(this._d.world.id, this._d.firstShow) *
+        touchEaseFor(this._d.world.id, LOW_POWER).health,
       warm: true,
       spacing,
     };
