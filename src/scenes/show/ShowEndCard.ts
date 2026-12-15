@@ -5,9 +5,8 @@
  * after an "Almost!" always (with its bar of coins when it cannot), a chest of coins on a first
  * passing, and two picture buttons (a play triangle to go on, a home icon). It goes on by itself,
  * with a bar closing under the buttons to show it (systems/autoAdvance.ts): after a pass to the
- * map, after an "Almost!" back into the place. A BUY on the card holds the move-on for a few
- * seconds on an "Almost!" card only (a winning run never waits); pressing it pours the bank into the blaster, then the reveal film plays. Pressing play
- * goes at once; touching an Encore button stops the countdown for good.
+ * map, after an "Almost!" back into the place. A BUY on the card holds the move-on for a few * seconds on an "Almost!" card only (a winning run never waits); pressing it pours the bank into the blaster,
+ * then the reveal plays. Pressing play goes at once; touching an Encore button stops the countdown.
  */
 
 import type Phaser from 'phaser';
@@ -21,6 +20,7 @@ import { COLOUR, COLOUR_HEX } from '../../utils/colour';
 import { formatCount } from '../../utils/formatCount';
 import { textStyle } from '../../utils/typography';
 import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH, view } from '../../utils/view';
+import { cardHelper } from './EndCardHelper';
 import { buildAlmostCage } from './AlmostCage';
 import { buildEndButtons, PLAY_MIN_WIDTH } from './EndCardButtons';
 import { buildCoinsRow } from './EndCardCoins';
@@ -252,6 +252,12 @@ function buildCard(config: ShowEndCardConfig): ShowEndCardHandle {
     }),
   );
 
+  // A bandleader freed in this show hops in from the stage as a helper for the shows to come.
+  if (config.introduceLeaderOf) {
+    parts.push(
+      ...cardHelper(scene, config.introduceLeaderOf, cx - cardWidth / 2, cy + lay.height / 2),
+    );
+  }
   for (const part of parts) if (hasDepth(part) && part !== dim) part.setDepth(DEPTH + 1);
   dim.setAlpha(0).setDepth(DEPTH);
   scene.tweens.add({ targets: dim, alpha: DIM_ALPHA, duration: FADE_MS });
@@ -289,7 +295,6 @@ function buildCard(config: ShowEndCardConfig): ShowEndCardHandle {
 
 type Depthed = Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Depth;
 
-/** Whether a game object can be given a depth (every visible kind can). */
 function hasDepth(object: Phaser.GameObjects.GameObject): object is Depthed {
   return 'setDepth' in object;
 }

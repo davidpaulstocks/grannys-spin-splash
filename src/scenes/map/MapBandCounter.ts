@@ -7,6 +7,7 @@ import Phaser from 'phaser';
 
 import { bandleaderFor } from '../../entities/bandleader/bandleader.data';
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
+import { helperCount } from '../show/helpers/helperRules';
 import { COLOUR, COLOUR_HEX } from '../../utils/colour';
 import { pillRadius } from '../../utils/math';
 import { widthAtHeight } from '../../utils/onDemandArt';
@@ -22,10 +23,13 @@ const SILHOUETTE_ALPHA = 0.55;
 const POP_SCALE = 1.25;
 const POP_MS = 160;
 const DEPTH = 20;
+/** The helpers line sits this far under the pill's middle. */
+const HELPERS_DROP = HEIGHT / 2 + 16;
 
 export class MapBandCounter {
   readonly container: Phaser.GameObjects.Container;
   private readonly _text: Phaser.GameObjects.Text;
+  private readonly _helpers: Phaser.GameObjects.Text;
   private _face: Phaser.GameObjects.Image | null = null;
 
   constructor(
@@ -49,13 +53,18 @@ export class MapBandCounter {
         textStyle('menuBody', COLOUR_HEX.ink, COLOUR_HEX.cloud),
       )
       .setOrigin(0.5);
-    this.container = _scene.add.container(x, y, [bg, this._text]).setDepth(DEPTH);
+    this._helpers = _scene.add
+      .text(0, HELPERS_DROP, '', textStyle('menuBody', COLOUR_HEX.ink, COLOUR_HEX.cloud))
+      .setOrigin(0.5);
+    this.container = _scene.add.container(x, y, [bg, this._text, this._helpers]).setDepth(DEPTH);
     this.set(count, newestId);
   }
 
   /** Shows `count` rescued and the face of `newestId` (the first place's silhouette when none is rescued). */
   set(count: number, newestId: string | null, pop = false): void {
     this._text.setText(this._label(count));
+    const helpers = helperCount(1, count);
+    this._helpers.setText(helpers > 0 ? `${helpers} ${helpers === 1 ? 'helper' : 'helpers'}` : '');
     const id = newestId ?? MAP_PLACES[0]?.id ?? '';
     const def = bandleaderFor(id);
     this._face?.destroy();
