@@ -5,6 +5,7 @@
  */
 
 import Phaser from 'phaser';
+import { queueGrannyPoses } from '../entities/granny/grannyArtLoader';
 
 import { audioBus } from '../audio/AudioBus';
 import { audioOrchestra } from '../audio/AudioOrchestra';
@@ -97,6 +98,7 @@ export class ShowScene extends Phaser.Scene {
   /** The blaster's picture and the place's painting must be in before create(); a loading bar shows meanwhile. */
   preload(): void {
     queueGunArt(this, [this._gun.id]);
+    queueGrannyPoses(this, this._grannyId);
     if (this._finale) queueFinalePictures(this);
     else {
       const save = saveManager.load();

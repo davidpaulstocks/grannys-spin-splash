@@ -7,6 +7,7 @@
  */
 
 import Phaser from 'phaser';
+import { queueGrannyPoses } from '../entities/granny/grannyArtLoader';
 
 import {
   GAME_HEIGHT,
@@ -179,6 +180,7 @@ export class GameScene extends Phaser.Scene {
   /** The gun's picture is normally in already (start-up loads every gun owned); a test link or the balance bot may ask for one that is not. */
   preload(): void {
     queueGunArt(this, [this._gun.id]);
+    queueGrannyPoses(this, this._grannyId);
   }
 
   create(): void {

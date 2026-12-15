@@ -14,7 +14,7 @@ import Phaser from 'phaser';
 import { SPRITE_KEYS } from '../assets/keys';
 import { audioOrchestra } from '../audio/AudioOrchestra';
 import { GRANNY_DEFS } from '../entities/granny/granny.data';
-import type { GrannyPose } from '../entities/granny/granny.types';
+import { queueGrannyPoses } from '../entities/granny/grannyArtLoader';
 import { INSTRUMENT_ART_READY } from '../entities/spinner/instrumentArt.data';
 import { queueVisitorArt } from '../entities/visitor/visitorArtLoader';
 import { queueGunArt, startupGunIds } from '../entities/gun/gunArtLoader';
@@ -27,8 +27,6 @@ import { saveManager } from '../systems/SaveManager';
 import { drySpellActive, mapLink, pageSearch } from '../systems/testSave';
 import type { GameSceneData, ShowSceneData } from '../types/sceneData';
 import { view } from '../utils/view';
-
-const GRANNY_POSES: readonly GrannyPose[] = ['front', 'back', 'back_firing'];
 
 /**
  * A review link: `?venue=kitchen&gig=2` opens that gig directly, whatever the
@@ -87,11 +85,9 @@ export class BootScene extends Phaser.Scene {
     // the loading bar — play starts as soon as the art is in.
     audioOrchestra.preload();
 
-    for (const g of GRANNY_DEFS) {
-      for (const pose of GRANNY_POSES) {
-        this.load.image(SPRITE_KEYS.grannyPose(g.id, pose), SPRITE_KEYS.grannyPath(g.id, pose));
-      }
-    }
+    // Every granny's portrait (the pickers show them all); the playing poses only for the one in use.
+    for (const g of GRANNY_DEFS) queueGrannyPoses(this, g.id, ['front']);
+    queueGrannyPoses(this, saveManager.load().selectedGrannyId);
     // Only the guns the player owns and the next few to save for: the rest of the eighty are
     // fetched when the Shop shows them (gunArtLoader.ts).
     queueGunArt(this, startupGunIds(saveManager.load().unlockedGuns));

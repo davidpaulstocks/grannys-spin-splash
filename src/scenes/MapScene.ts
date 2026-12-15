@@ -12,6 +12,7 @@
  */
 
 import Phaser from 'phaser';
+import { queueGrannyPoses } from '../entities/granny/grannyArtLoader';
 
 import { SPRITE_KEYS } from '../assets/keys';
 import { MAP_PLACES } from '../entities/world/mapPlaces.data';
@@ -69,6 +70,7 @@ export class MapScene extends Phaser.Scene {
 
   /** Loads the panels around where Granny starts, the first time the map opens (the rest are fetched as she walks). */
   preload(): void {
+    queueGrannyPoses(this, saveManager.load().selectedGrannyId);
     const wide = !view.portrait;
     const save0 = saveManager.load();
     const m0 = buildMapModel(wide, { width: view.width, height: view.height });
