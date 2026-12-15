@@ -190,6 +190,8 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     gun,
     spinners: () => wall.spinners,
     hand: () => (input.hasAimed() ? fire.hand : null),
+    visitorPoints: () => [...visitors.aimPoints, ...drylings.aimPoints],
+    firing: () => fire.fireHeld,
     firstShow: c.firstShow,
     kick: () => (live.kit?.gunSprite ?? gunSprite).kick(),
     nozzle: () => (live.kit?.gunSprite ?? gunSprite).getNozzleWorldPosition(),

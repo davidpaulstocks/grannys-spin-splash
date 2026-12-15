@@ -59,3 +59,25 @@ export function linkPay(count: number, third: number): number {
   if (count < 3) return 0;
   return Math.round(third * CHAIN_PAY_SHARE * Math.min(count, CHAIN_CAP));
 }
+
+/** The aim sweeping across a visitor links when it comes this close to its centre, px. */
+export const SWEEP_PX = 70;
+/** Visitor links use ids from here, so they never clash with an instrument's seat. */
+export const SWEEP_ID_BASE = 1000;
+
+/** The link id of the nearest visitor point within `SWEEP_PX` of `hand`, or -1. */
+export function sweepId(
+  points: readonly { readonly x: number; readonly y: number }[],
+  hand: { readonly x: number; readonly y: number },
+): number {
+  let best = -1;
+  let bestD = SWEEP_PX;
+  points.forEach((p, i) => {
+    const d = Math.hypot(p.x - hand.x, p.y - hand.y);
+    if (d < bestD) {
+      bestD = d;
+      best = i;
+    }
+  });
+  return best < 0 ? -1 : SWEEP_ID_BASE + best;
+}

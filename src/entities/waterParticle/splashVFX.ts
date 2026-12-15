@@ -12,23 +12,25 @@
 
 import Phaser from 'phaser';
 
+import { LOW_POWER } from '../../config';
 import { COLOUR } from '../../utils/colour';
 import { DURATION, EASE } from '../../utils/tween';
 import { impactPoolFor } from './impactPool';
 
-const DROPLET_COUNT = 6;
+/** A bigger landing (2026-12-15): more droplets, a wider ring; phones keep the lighter one. */
+const DROPLET_COUNT = LOW_POWER ? 6 : 9;
 /**
  * A fast gun lands sixty hits a second; six short-lived objects for each is
  * hundreds of allocations a second for bursts nobody can tell apart. One
  * splash per this many milliseconds reads identically and costs a fraction.
  */
 const SPLASH_MIN_INTERVAL_MS = 55;
-const RING_START_RADIUS = 7;
-const RING_GROWTH = 3.2;
+const RING_START_RADIUS = 9;
+const RING_GROWTH = 4.4;
 const RING_WIDTH = 3;
 let _lastSplashAt = -Infinity;
-const DROPLET_RADIUS = 4;
-const BURST_DISTANCE = 18;
+const DROPLET_RADIUS = 5;
+const BURST_DISTANCE = 28;
 
 const SPARK_COUNT = 10;
 const SPARK_LENGTH = 10;

@@ -12,14 +12,17 @@ import { spawnSparks } from '../../../entities/waterParticle/splashVFX';
 import { spawnFloatingText } from '../../../ui/FloatingText';
 import { COLOUR, COLOUR_HEX } from '../../../utils/colour';
 import { textStyle } from '../../../utils/typography';
+import { sweepStarted } from '../../../systems/funnel';
 import type { ShowPay } from '../ShowPay';
 import { EdgeGlow } from './EdgeGlow';
+import { hitSquash } from './HitSquash';
 import {
   CHAIN_PAY_MAX_LINKS,
   fizzled,
   link,
   linkPay,
   newChain,
+  sweepId,
   wordFor,
   type ChainState,
 } from './chainRules';
@@ -42,6 +45,10 @@ export interface ShowJuiceDeps {
   readonly seatOf: (s: Spinner) => number;
   /** Where the hand (the crosshair) is, or null before it has moved. */
   readonly hand: () => { readonly x: number; readonly y: number } | null;
+  /** Where the visitors and treats are, so sweeping the aim across one links the chain. */
+  readonly visitorPoints?: () => readonly { readonly x: number; readonly y: number }[];
+  /** True while the trigger is held. */
+  readonly firing?: () => boolean;
 }
 
 export class ShowJuice {
@@ -51,6 +58,7 @@ export class ShowJuice {
   private _best = 0;
   private _paid = 0;
   private _stars = 0;
+  private _swept = false;
   private readonly _glow: EdgeGlow;
 
   constructor(private readonly _d: ShowJuiceDeps) {
@@ -78,6 +86,7 @@ export class ShowJuice {
     time: number,
     at?: { readonly x: number; readonly y: number },
   ): void {
+    if (spinner) hitSquash(this._d.scene, spinner);
     if (spinner && at) this._bullseye(spinner, at);
     const id = spinner ? this._d.seatOf(spinner) : -1;
     if (!link(this._chain, time, spinner ? id : -1)) return;
@@ -110,11 +119,27 @@ export class ShowJuice {
   update(time: number): void {
     const hand = this._d.hand();
     if (fizzled(this._chain, time)) this._text.setVisible(false);
+    this._sweep(time, hand);
     if (this._chain.count < 2 || !hand) {
       this._text.setVisible(false);
       return;
     }
     this._text.setPosition(hand.x + BESIDE.x, hand.y + BESIDE.y).setVisible(true);
+  }
+
+  /** The held aim crossing a visitor or treat is a link (a different "instrument" to the last). */
+  private _sweep(time: number, hand: { readonly x: number; readonly y: number } | null): void {
+    const d = this._d;
+    if (!hand || !d.visitorPoints || !d.firing?.()) return;
+    const id = sweepId(d.visitorPoints(), hand);
+    if (id < 0 || !link(this._chain, time, id)) return;
+    const n = this._chain.count;
+    this._best = Math.max(this._best, n);
+    if (!this._swept) {
+      this._swept = true;
+      sweepStarted(n);
+    }
+    this._show(n);
   }
 
   destroy(): void {

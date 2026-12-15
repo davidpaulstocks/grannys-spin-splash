@@ -29,6 +29,10 @@ export interface ControlsConfig {
   readonly spinners: () => readonly Spinner[];
   /** Where the hand (crosshair) is, or null before it has moved. */
   readonly hand: () => { readonly x: number; readonly y: number } | null;
+  /** Where visitors and treats are (sweeping across one links the chain). */
+  readonly visitorPoints: () => readonly { readonly x: number; readonly y: number }[];
+  /** True while the trigger is held. */
+  readonly firing: () => boolean;
   /** Where the water leaves the blaster (for the aim dial). */
   /** Kicks the blaster back. */
   readonly kick: () => void;
@@ -60,6 +64,8 @@ export function buildControls(c: ControlsConfig): Controls {
     third: visitorScale(fullBand(c.world), c.gun.coinBoost),
     seatOf: (spinner) => c.spinners().indexOf(spinner),
     hand: c.hand,
+    visitorPoints: c.visitorPoints,
+    firing: c.firing,
   });
   // The nozzle flashes on every press.
   const bolt = new PowerBolt(scene);

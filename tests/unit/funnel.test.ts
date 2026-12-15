@@ -67,3 +67,17 @@ describe('the show funnel', () => {
     expect(names.size).toBeLessThanOrEqual(6 * 4);
   });
 });
+
+describe('sweep link', () => {
+  it('names a sweep event within a short fixed list', async () => {
+    const { sweepStarted } = await import('../../src/systems/funnel');
+    expect(() => sweepStarted(1)).not.toThrow();
+    expect(() => sweepStarted(40)).not.toThrow();
+  });
+  it('finds the nearest visitor within reach', async () => {
+    const { sweepId, SWEEP_ID_BASE } = await import('../../src/scenes/show/juice/chainRules');
+    const pts = [{ x: 0, y: 0 }, { x: 100, y: 0 }];
+    expect(sweepId(pts, { x: 90, y: 5 })).toBe(SWEEP_ID_BASE + 1);
+    expect(sweepId(pts, { x: 500, y: 5 })).toBe(-1);
+  });
+});

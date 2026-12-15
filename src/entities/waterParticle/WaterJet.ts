@@ -12,6 +12,7 @@
 import Phaser from 'phaser';
 
 import type { GunDef } from '../gun/gun.types';
+import { CORE_ALPHA, CORE_SHARE, powerWidth } from './jetLook';
 import { JET_RENDERERS } from './projectiles';
 import type { JetPoint } from './projectiles/projectile.types';
 import type { WaterParticle } from './WaterParticle';
@@ -76,14 +77,22 @@ export class WaterJet {
       if (points.length >= 2) drawn.push(points);
     }
     if (drawn.length === 0) return;
+    const size = gun.sz * this._widthScale * powerWidth(gun.powerRating);
     JET_RENDERERS[gun.projectile]({
       gfx,
       time,
       streams: drawn,
       colour: gun.particleColour,
       accent: gun.accentColour,
-      size: gun.sz * this._widthScale,
+      size: size,
     });
+    // A bright core down the middle of every stream, so a strong blaster's jet reads as lit.
+    gfx.lineStyle(Math.max(2, size * CORE_SHARE), 0xffffff, CORE_ALPHA);
+    for (const points of drawn) {
+      gfx.beginPath();
+      points.forEach((p, i) => (i === 0 ? gfx.moveTo(p.x, p.y) : gfx.lineTo(p.x, p.y)));
+      gfx.strokePath();
+    }
   }
 
   destroy(): void {
