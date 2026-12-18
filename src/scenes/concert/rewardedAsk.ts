@@ -9,10 +9,12 @@ import type Phaser from 'phaser';
 import { AD_MUTE_HOOKS } from '../../audio/AudioBus';
 import { adManager } from '../../systems/AdManager';
 import { rewardedWatched } from '../../systems/funnel';
-import { ItemAdCooldown } from './gramophoneRules';
 
-/** The chip's rest between videos, kept for the whole session (a new place does not reset it). */
-export const itemCooldown = new ItemAdCooldown();
+/** Items whose "next one now" video was watched (`chipKey`), kept for the whole session: one offer per item, no timer. */
+export const itemOffers = new Set<string>();
+
+/** Places whose golden gramophone has had its visit this session: at most one per place. */
+export const gramophonePlaces = new Set<string>();
 
 let asking = false;
 

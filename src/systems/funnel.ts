@@ -213,6 +213,11 @@ export function prizeOpened(step: number): void {
   poki.measure('prize', String(step), 'complete');
 }
 
+/** A rewarded offer was seen (`visible`) or tapped (`interact`): `rewarded/<gramophone|item>/<visible|interact>`. */
+export function rewardedOffered(what: 'gramophone' | 'item', step: 'visible' | 'interact'): void {
+  poki.measure('rewarded', what, step);
+}
+
 /** A rewarded video was watched in the Concert: `rewarded/<gramophone|item>/complete`. */
 export function rewardedWatched(what: 'gramophone' | 'item'): void {
   poki.measure('rewarded', what, 'complete');

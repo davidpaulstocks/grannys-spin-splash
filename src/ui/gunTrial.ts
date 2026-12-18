@@ -42,17 +42,17 @@ export function trialGig(save: SaveData, gunId: string): GameSceneData {
 }
 
 /** Shows the rewarded ad and, only if it was shown, starts one gig with blaster `gunId`. */
-/** After a blaster has been had for a video, the offer rests this long, ms (in memory: a session's limit). */
-const AD_BLASTER_COOLDOWN_MS = 150000;
-let lastGrantAt = -Infinity;
+/** The finished-run count when a blaster was last had for a video (in memory: a session's limit). */
+let lastGrantRun = -1;
 
 /**
  * Whether the "get it now" video may be offered. The owner (2026-12-07): players must not be able
  * to "watch ads over and over again to unlock all the guns"; the offer is only ever for the next
- * blaster up the ladder (`canTryBlaster`), and after one has been taken it rests for a while.
+ * blaster up the ladder (`canTryBlaster`), and after one has been taken the next waits for a
+ * finished run: an event limit, not a clock (Poki lists internal ad timers as an anti-pattern).
  */
-export function adBlasterReady(now: number = Date.now()): boolean {
-  return now - lastGrantAt >= AD_BLASTER_COOLDOWN_MS;
+export function adBlasterReady(): boolean {
+  return adManager.runsCompleted > lastGrantRun;
 }
 
 /**
@@ -71,7 +71,7 @@ export async function getGunAfterAd(scene: Phaser.Scene, gunId: string): Promise
     const unlocks = new UnlockManager(saveManager);
     unlocks.grantGun(gunId);
     unlocks.selectGun(gunId);
-    lastGrantAt = Date.now();
+    lastGrantRun = adManager.runsCompleted;
     return true;
   } finally {
     asking = false;

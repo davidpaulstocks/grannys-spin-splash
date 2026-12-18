@@ -1,7 +1,9 @@
 /**
- * The Concert's rewarded placements, kept out of the scene: the golden gramophone's visits, the
- * doubling of coins after its video (extra coins banked in lumps, a gold ring round the counter)
- * and the rest of the "next one now" chip's cooldown. All of it advances only while play is live.
+ * The Concert's rewarded placements, kept out of the scene: the golden gramophone, called by
+ * EVENTS (a padlock about to break, a weather front starting; never a clock) and at most once per
+ * place, and the doubling of coins after its video (extra coins banked in lumps, a gold ring round
+ * the counter). Poki lists internal ad timers as an anti-pattern, so none decides an offer.
+ * Floating and doubling advance only while play is live.
  */
 
 import Phaser from 'phaser';
@@ -10,11 +12,13 @@ import type { ConcertBank } from './ConcertBank';
 import type { ConcertKit } from './concertKit.types';
 import type { ConcertRun } from './concertFrame';
 import { DOUBLE_PAY_EVERY_MS, RING_PULSE_MS, GRAMOPHONE_DEPTH } from './gramophone.data';
+import { PADLOCKS } from './concert.data';
+import { padlockWaiting } from './padlockRules';
 import { BAKED_SCALE } from '../../utils/bake';
 import { Gramophone } from './Gramophone';
 import { ensureRing } from './gramophoneArt';
-import { DoubleCoins, GramophoneClock } from './gramophoneRules';
-import { askRewarded, itemCooldown } from './rewardedAsk';
+import { DoubleCoins, GramophoneVisit, type OfferEvent } from './gramophoneRules';
+import { askRewarded, gramophonePlaces } from './rewardedAsk';
 
 const RING_FALLBACK_W = 260;
 const RING_H = 56;
@@ -24,7 +28,8 @@ const RING_DROP = 14;
 const RING_ALPHA_LOW = 0.55;
 
 export class ConcertAds {
-  private readonly _clock = new GramophoneClock();
+  private readonly _visit = new GramophoneVisit(gramophonePlaces);
+  private _wasWaiting = false;
   private readonly _double = new DoubleCoins();
   private readonly _gramophone: Gramophone;
   private _ring: Phaser.GameObjects.Image | null = null;
@@ -44,7 +49,7 @@ export class ConcertAds {
       scene,
       _kit.input,
       () => void this._accept(),
-      () => this._clock.dismiss(),
+      () => this._visit.dismiss(),
     );
     scene.events.once('shutdown', () => this._gramophone.destroy());
   }
@@ -59,21 +64,42 @@ export class ConcertAds {
     return this._double.remainingMs;
   }
 
-  /** Dev tools: the gramophone appears now. */
+  /** Dev tools: the gramophone appears now (as if a padlock were about to break). */
   summon(): void {
-    this._clock.advance(this._clock.nextAtMs - this._clock.playMs, true);
+    this.onEvent('padlock', true);
+  }
+
+  /**
+   * A moment that may call the gramophone: a padlock about to break, or a weather front starting
+   * (the scheduler calls this with 'weather'). Once per place; skipped while coins are doubled.
+   * `force` (dev tools) ignores the once-per-place rule.
+   */
+  onEvent(event: OfferEvent, force = false): boolean {
+    if (!this._run.started || !this._run.live) return false;
+    if (force) gramophonePlaces.delete(this._run.placeId);
+    return this._visit.offer(this._run.placeId, event, this._double.active);
   }
 
   /** One frame. */
   update(deltaMs: number): void {
     const playing = this._run.started && this._run.live;
-    itemCooldown.advance(deltaMs, playing);
     this._double.advance(deltaMs, playing);
-    this._clock.advance(deltaMs, playing, this._double.active);
-    this._gramophone.float(this._clock.floatMs, this._kit.scene.time.now);
+    this._watchPadlock();
+    this._visit.advance(deltaMs, playing);
+    this._gramophone.float(this._visit.floatMs, this._kit.scene.time.now);
     this._gramophone.update(deltaMs);
     this._doubleCoins(deltaMs);
     this._updateRing();
+  }
+
+  /** The moment a padlock (not the last: that is the climax) starts waiting for the full band. */
+  private _watchPadlock(): void {
+    const run = this._run;
+    const waiting =
+      run.padlocks < PADLOCKS - 1 &&
+      padlockWaiting(run.totalSeats, this._kit.wall.spinners.length, run.padlocks);
+    if (waiting && !this._wasWaiting) this.onEvent('padlock');
+    this._wasWaiting = waiting;
   }
 
   private async _accept(): Promise<void> {

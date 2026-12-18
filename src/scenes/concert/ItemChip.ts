@@ -2,8 +2,8 @@
  * The "next one now" chip: a small gold clapperboard plate in the buy bar's reserved slot, shown
  * when the next musician, blaster or helper costs more than the bank but at least half of it is
  * held, with the item's own picture on its corner so it is plain what the video buys. Tapping it
- * asks for the rewarded video; only a video that was shown calls `onWatched`. It rests for
- * `AD_ITEM_COOLDOWN_MS` of play after a video. Baked pictures only.
+ * asks for the rewarded video; only a video that was shown calls `onWatched`. Each item is offered
+ * once (its key goes into `itemOffers` when its video was watched): no timer. Baked pictures only.
  */
 
 import type Phaser from 'phaser';
@@ -15,7 +15,8 @@ import type { BuyRect } from './buyBarLayout';
 import type { BuyKind } from './buyOffers';
 import { CHIP_ICON_RADIUS, CHIP_PICTURE_BOX } from './gramophone.data';
 import { CHIP_KEY, CLAPPER_KEY, ensureChip } from './gramophoneArt';
-import { askRewarded, itemCooldown } from './rewardedAsk';
+import { rewardedOffered } from '../../systems/funnel';
+import { askRewarded, itemOffers } from './rewardedAsk';
 
 const PICTURE_INSET = 26;
 const POP_MS = 260;
@@ -27,6 +28,8 @@ export class ItemChip {
   private _picture: Phaser.GameObjects.Image | null = null;
   private _pictureKey: string | null = null;
   private _kind: BuyKind | null = null;
+  private _key: string | null = null;
+  private _announced: string | null = null;
   private _size: number;
 
   constructor(
@@ -77,13 +80,18 @@ export class ItemChip {
   }
 
   /** Shows the chip for `kind` (with its picture's texture key), or hides it when null. */
-  show(kind: BuyKind | null, pictureKey: string | null): void {
+  show(kind: BuyKind | null, pictureKey: string | null, key: string | null = null): void {
     this._kind = kind;
+    this._key = key;
     if (kind === null) {
       if (this._box.visible) this._box.setVisible(false);
       return;
     }
     this._setPicture(pictureKey);
+    if (key !== null && key !== this._announced) {
+      this._announced = key;
+      rewardedOffered('item', 'visible');
+    }
     if (this._box.visible) return;
     this._box.setVisible(true).setScale(0);
     this._scene.tweens.add({
@@ -118,9 +126,11 @@ export class ItemChip {
 
   private async _ask(): Promise<void> {
     const kind = this._kind;
-    if (kind === null || !itemCooldown.ready) return;
+    const key = this._key;
+    if (kind === null || key === null || itemOffers.has(key)) return;
+    rewardedOffered('item', 'interact');
     if (!(await askRewarded(this._scene, 'item'))) return;
-    itemCooldown.mark();
+    itemOffers.add(key);
     this._onWatched(kind);
   }
 }
