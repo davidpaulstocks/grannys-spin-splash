@@ -14,14 +14,6 @@
  */
 
 import * as poki from '../poki';
-import { breakAllowed } from './autoAdvance';
-
-/**
- * A break is offered before every gig after the first: Poki's guide says to call `commercialBreak()`
- * "before every `gameplayStart()`" and that "Poki's system decides when a player is ready for
- * another ad", so the game does no pacing of its own.
- */
-const RUNS_BETWEEN_COMMERCIAL_BREAKS = 1;
 
 /**
  * Ads are on: Poki's review checks that the SDK events really fire. (They were off for play-testing
@@ -54,11 +46,9 @@ export interface AdHooks {
 }
 
 export class AdManager {
-  private _runsSinceLastCommercialBreak = 0;
-  /** Runs (shows) finished in this session, for the pacing of the first break. */
+  /** Runs (shows) finished in this session: the first entry (none yet) never asks for a break. */
   private _runsInSession = 0;
   private readonly _enabled: boolean;
-  private readonly _sinceFirstStartMs: () => number | null;
 
   /**
    * `enabled` defaults to ADS_ENABLED. It exists so the unit and ad-flow
@@ -66,39 +56,32 @@ export class AdManager {
    * switched off for playtesting — the tests assert the behaviour we have to
    * ship, so they must not silently pass because of a temporary flag.
    */
-  constructor(
-    options: {
-      readonly enabled?: boolean;
-      /** Milliseconds since the session's first gameplayStart (the SDK wrapper's by default). */
-      readonly sinceFirstStartMs?: () => number | null;
-    } = {},
-  ) {
+  constructor(options: { readonly enabled?: boolean } = {}) {
     this._enabled = options.enabled ?? ADS_ENABLED;
-    this._sinceFirstStartMs = options.sinceFirstStartMs ?? (() => poki.msSinceFirstGameplayStart());
   }
 
   /** Call once each time a run ends (GameScene → ResultsScene), regardless of whether an ad is about to show. */
   recordRunCompleted(): void {
-    this._runsSinceLastCommercialBreak++;
     this._runsInSession++;
   }
 
-  /**
-   * Whether the next start the player pressed should show a commercial break (CLAUDE.md §11.1): only
-   * once the session has finished a few shows and has been playing a while (`breakAllowed`), so a new
-   * player is not stopped early. A start the game makes by itself never asks (it does not come here).
-   */
-  shouldShowCommercialBreak(): boolean {
-    if (!this._enabled) return false;
-    return (
-      this._runsSinceLastCommercialBreak >= RUNS_BETWEEN_COMMERCIAL_BREAKS &&
-      breakAllowed(this._runsInSession, this._sinceFirstStartMs())
-    );
+  /** Runs finished this session (event-based limits, such as one rewarded offer per run, read it). */
+  get runsCompleted(): number {
+    return this._runsInSession;
   }
 
   /**
-   * Shows the commercial break and resets the run counter. No-ops the mute
-   * hooks if the caller doesn't supply them.
+   * Whether the next start the player pressed should signal a commercial break (CLAUDE.md §11.1).
+   * No timers, cooldowns or counters: Poki's guide lists internal ad pacing as an anti-pattern and
+   * decides itself whether an ad shows. The only exception is the player's very first entry (no
+   * run finished yet). A start the game makes by itself never asks (it does not come here).
+   */
+  shouldShowCommercialBreak(): boolean {
+    return this._enabled && this._runsInSession >= 1;
+  }
+
+  /**
+   * Shows the commercial break. No-ops the mute hooks if the caller doesn't supply them.
    *
    * The underlying SDK call is wrapped in try/catch (2026-09-12, found by
    * spec audit): an ad blocker or a rejected SDK promise must never gate
@@ -111,7 +94,6 @@ export class AdManager {
    * already muted audio would leave it muted forever.
    */
   async playCommercialBreak(hooks: AdHooks = {}): Promise<void> {
-    this._runsSinceLastCommercialBreak = 0;
     if (!this._enabled) return;
     hooks.onAdStart?.();
     blockKeys();

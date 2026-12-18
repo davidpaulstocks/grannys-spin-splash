@@ -1,63 +1,61 @@
 /**
- * The timing of the rewarded placements (pure, unit-tested): when the golden gramophone floats
- * past, how long coins stay doubled after a video, and when the "next one now" chip may show.
- * Play time is what counts, so a paused or not-yet-started Concert never advances any of it.
+ * The rewarded placements' rules (pure, unit-tested). Nothing here runs on a clock that decides
+ * when to ask: Poki lists internal ad timers as an anti-pattern, so the golden gramophone floats
+ * past only when an EVENT calls it (a padlock about to break, a weather front starting), at most
+ * once per place, and the "next one now" chip shows only for the item being saved for, once per
+ * item. Play time counts only for how long things stay on screen and how long coins stay doubled.
  */
 
 import {
-  AD_ITEM_COOLDOWN_MS,
   CHIP_MIN_SHARE,
   DOUBLE_COINS_FACTOR,
   DOUBLE_COINS_MS,
-  GRAMOPHONE_EVERY_MS,
-  GRAMOPHONE_FIRST_MS,
   GRAMOPHONE_FLOAT_MS,
 } from './gramophone.data';
 
 /** What `advance` reports. */
-export type GramophoneEvent = 'appeared' | 'left' | null;
+export type GramophoneEvent = 'left' | null;
 
-/** The gramophone's visits: first at 120 s of play, then every 150 s, each floating for 10 s. */
-export class GramophoneClock {
-  private _playMs = 0;
-  private _visit = 0;
+/** The moments that may call the gramophone. */
+export type OfferEvent = 'padlock' | 'weather';
+
+/** The gramophone's visits: an event calls it, it floats for 10 s, once per place. */
+export class GramophoneVisit {
   private _floatMs: number | null = null;
+  private _reason: OfferEvent | null = null;
+
+  /** `seen` is the set of places that already had their visit (kept by the caller for the session). */
+  constructor(private readonly _seen: Set<string>) {}
 
   /** Ms into the current float, or null while it is away. */
   get floatMs(): number | null {
     return this._floatMs;
   }
 
-  /** Ms of play so far. */
-  get playMs(): number {
-    return this._playMs;
-  }
-
-  /** Where the next visit starts, in ms of play. */
-  get nextAtMs(): number {
-    return GRAMOPHONE_FIRST_MS + this._visit * GRAMOPHONE_EVERY_MS;
+  /** The event that called the current (or last) visit. */
+  get reason(): OfferEvent | null {
+    return this._reason;
   }
 
   /**
-   * One frame. `playing` is false while paused or before the first input (nothing advances).
-   * `boosted` is true while coins are already doubled: a visit that falls then is skipped.
+   * An event asks for the gramophone. It floats only when it is away, this place has not had its
+   * visit, and coins are not already doubled. True when it started.
    */
-  advance(deltaMs: number, playing: boolean, boosted = false): GramophoneEvent {
-    if (!playing) return null;
-    this._playMs += deltaMs;
-    if (this._floatMs !== null) {
-      this._floatMs += deltaMs;
-      if (this._floatMs >= GRAMOPHONE_FLOAT_MS) {
-        this._floatMs = null;
-        return 'left';
-      }
-      return null;
-    }
-    if (this._playMs < this.nextAtMs) return null;
-    this._visit++;
-    if (boosted) return null;
+  offer(placeId: string, reason: OfferEvent, boosted = false): boolean {
+    if (this._floatMs !== null || boosted || this._seen.has(placeId)) return false;
+    this._seen.add(placeId);
+    this._reason = reason;
     this._floatMs = 0;
-    return 'appeared';
+    return true;
+  }
+
+  /** One frame. `playing` is false while paused or before the first input (nothing advances). */
+  advance(deltaMs: number, playing: boolean): GramophoneEvent {
+    if (!playing || this._floatMs === null) return null;
+    this._floatMs += deltaMs;
+    if (this._floatMs < GRAMOPHONE_FLOAT_MS) return null;
+    this._floatMs = null;
+    return 'left';
   }
 
   /** It was tapped (or caught): it goes away. */
@@ -100,41 +98,30 @@ export class DoubleCoins {
   }
 }
 
-/** The "next one now" offer rests after one video, in ms of play. */
-export class ItemAdCooldown {
-  private _sinceMs = Infinity;
-
-  /** One frame of play. */
-  advance(deltaMs: number, playing: boolean): void {
-    if (playing && this._sinceMs < Infinity) this._sinceMs += deltaMs;
-  }
-
-  /** True when a video may be offered for an item. */
-  get ready(): boolean {
-    return this._sinceMs >= AD_ITEM_COOLDOWN_MS;
-  }
-
-  /** A video bought an item: the offer rests. */
-  mark(): void {
-    this._sinceMs = 0;
-  }
-}
-
 /** One thing on the buy bar that is for sale. */
 export interface ChipCandidate {
   readonly kind: 'seat' | 'blaster' | 'helper';
   readonly price: number;
 }
 
-/** The chip's item: held at least half of the price and short of all of it; the one nearest to afforded wins. Null when none, or on cooldown. */
+/** What names one item for the once-per-item rule. */
+export function chipKey(item: ChipCandidate): string {
+  return `${item.kind}:${item.price}`;
+}
+
+/**
+ * The chip's item: held at least half of the price and short of all of it; the one nearest to
+ * afforded wins. Null when none, or when every such item already had its video (`offered` holds
+ * their keys: one rewarded offer per item, no timer).
+ */
 export function chipItem(
   items: readonly ChipCandidate[],
   coins: number,
-  cooldownReady: boolean,
+  offered: ReadonlySet<string>,
 ): ChipCandidate | null {
-  if (!cooldownReady) return null;
   let best: ChipCandidate | null = null;
   for (const item of items) {
+    if (offered.has(chipKey(item))) continue;
     if (item.price <= 0 || coins >= item.price || coins < item.price * CHIP_MIN_SHARE) continue;
     if (!best || coins / item.price > coins / best.price) best = item;
   }

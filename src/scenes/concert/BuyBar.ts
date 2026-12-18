@@ -27,9 +27,9 @@ import type { ConcertBank } from './ConcertBank';
 import type { ConcertEconomy } from './concertEconomy.types';
 import type { ConcertRun } from './concertFrame';
 import { GhostSeat } from './GhostSeat';
-import { chipItem, type ChipCandidate } from './gramophoneRules';
+import { chipItem, chipKey, type ChipCandidate } from './gramophoneRules';
 import { ItemChip } from './ItemChip';
-import { itemCooldown } from './rewardedAsk';
+import { itemOffers } from './rewardedAsk';
 import { freedCount, isComplete } from './concertState';
 
 const KINDS: readonly BuyKind[] = ['seat', 'blaster', 'helper'];
@@ -191,8 +191,12 @@ export class BuyBar {
       items.push({ kind: 'blaster', price: offers.blaster.price });
     if (shown.helper && offers.helper !== null)
       items.push({ kind: 'helper', price: offers.helper });
-    const pick = this._busy ? null : chipItem(items, coins, itemCooldown.ready);
-    this._chip.show(pick?.kind ?? null, pick ? (this._pictures.get(pick.kind) ?? null) : null);
+    const pick = this._busy ? null : chipItem(items, coins, itemOffers);
+    this._chip.show(
+      pick?.kind ?? null,
+      pick ? (this._pictures.get(pick.kind) ?? null) : null,
+      pick ? chipKey(pick) : null,
+    );
     this._ghost.refresh({
       seated,
       open: offers.seat !== null && !isComplete(save, c.run.placeId),

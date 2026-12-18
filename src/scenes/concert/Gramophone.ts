@@ -1,5 +1,5 @@
 /**
- * The golden gramophone: it floats across the top of the Concert for ten seconds. A tap opens a
+ * The golden gramophone: an event calls it (never a clock) and it floats across the top of the Concert for ten seconds. A tap opens a
  * small card with two buttons of the same size: a gold clapperboard "x2" (the video) and a white
  * close. Ignored, it floats away and the card never appears. The picture is baked; only its
  * position moves. Poki's rules: the rewarded button is gold with the clapper, never green, the
@@ -8,6 +8,7 @@
 
 import Phaser from 'phaser';
 
+import { rewardedOffered } from '../../systems/funnel';
 import type { InputManager } from '../../systems/InputManager';
 import { createButton } from '../../ui/Button';
 import { addBaked } from '../../utils/bake';
@@ -93,6 +94,7 @@ export class Gramophone {
       this._image.setVisible(false);
       return;
     }
+    if (!this._image.visible) rewardedOffered('gramophone', 'visible');
     const bank = concertHudLayout(view).bank;
     const x = floatX(floatMs / GRAMOPHONE_FLOAT_MS, view.left, view.right, GRAMOPHONE_SIZE);
     const bob = Math.sin((time / GRAMOPHONE_BOB_MS) * Math.PI * 2) * GRAMOPHONE_BOB_PX;
@@ -124,6 +126,7 @@ export class Gramophone {
 
   private _open(): void {
     if (this._card) return;
+    rewardedOffered('gramophone', 'interact');
     this._image.setVisible(false);
     this._onOpen();
     ensureCard(this._scene);

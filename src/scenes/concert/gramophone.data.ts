@@ -1,9 +1,6 @@
 /** The Concert's rewarded placements: the golden gramophone and the "next one now" chip. */
 
-/** The gramophone's first visit, in ms of play, and the gap from one visit's start to the next. */
-export const GRAMOPHONE_FIRST_MS = 120_000;
-export const GRAMOPHONE_EVERY_MS = 150_000;
-/** How long it floats across the top, ms. */
+/** How long it floats across the top once an event has called it, ms (a display length, not an ad pacer: no clock ever calls it). */
 export const GRAMOPHONE_FLOAT_MS = 10_000;
 /** How long the doubling lasts after a video, ms, and its multiplier. */
 export const DOUBLE_COINS_MS = 60_000;
@@ -12,8 +9,7 @@ export const DOUBLE_COINS_FACTOR = 2;
 export const CARD_WAIT_MS = 15_000;
 /** The extra coins from doubling are banked in lumps this often, ms (each lump is a save). */
 export const DOUBLE_PAY_EVERY_MS = 250;
-/** The "next one now" chip: after one video the offer rests this long, ms (session play), and needs this share of the price held. */
-export const AD_ITEM_COOLDOWN_MS = 180_000;
+/** The "next one now" chip needs this share of the item's price held (it shows once per item, never on a clock). */
 export const CHIP_MIN_SHARE = 0.5;
 
 /** Look and feel. */

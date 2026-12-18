@@ -1,64 +1,50 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  AD_ITEM_COOLDOWN_MS,
-  DOUBLE_COINS_MS,
-  GRAMOPHONE_EVERY_MS,
-  GRAMOPHONE_FIRST_MS,
-  GRAMOPHONE_FLOAT_MS,
-} from '../../src/scenes/concert/gramophone.data';
+import { DOUBLE_COINS_MS, GRAMOPHONE_FLOAT_MS } from '../../src/scenes/concert/gramophone.data';
 import {
   chipItem,
+  chipKey,
   DoubleCoins,
   floatX,
-  GramophoneClock,
-  ItemAdCooldown,
+  GramophoneVisit,
 } from '../../src/scenes/concert/gramophoneRules';
 
-function run(clock: GramophoneClock, totalMs: number, step = 100): string[] {
-  const events: string[] = [];
-  for (let t = 0; t < totalMs; t += step) {
-    const e = clock.advance(step, true);
-    if (e) events.push(`${e}@${clock.playMs}`);
-  }
-  return events;
-}
-
-describe('GramophoneClock', () => {
-  it('first appears at 120 s of play, leaves after 10 s, comes again 150 s after the first start', () => {
-    const events = run(new GramophoneClock(), 300_000);
-    expect(events).toEqual([
-      `appeared@${GRAMOPHONE_FIRST_MS}`,
-      `left@${GRAMOPHONE_FIRST_MS + GRAMOPHONE_FLOAT_MS}`,
-      `appeared@${GRAMOPHONE_FIRST_MS + GRAMOPHONE_EVERY_MS}`,
-      `left@${GRAMOPHONE_FIRST_MS + GRAMOPHONE_EVERY_MS + GRAMOPHONE_FLOAT_MS}`,
-    ]);
+describe('GramophoneVisit', () => {
+  it('never appears by itself: no amount of play calls it', () => {
+    const v = new GramophoneVisit(new Set());
+    for (let t = 0; t < 1_000_000; t += 100) v.advance(100, true);
+    expect(v.floatMs).toBeNull();
   });
 
-  it('does not advance while not playing', () => {
-    const c = new GramophoneClock();
-    for (let i = 0; i < 5000; i++) c.advance(100, false);
-    expect(c.playMs).toBe(0);
-    expect(c.floatMs).toBeNull();
-  });
-
-  it('a tap dismisses it and the next visit still keeps its time', () => {
-    const c = new GramophoneClock();
-    run(c, GRAMOPHONE_FIRST_MS + 2000);
-    expect(c.floatMs).not.toBeNull();
-    c.dismiss();
-    expect(c.floatMs).toBeNull();
-    expect(c.nextAtMs).toBe(GRAMOPHONE_FIRST_MS + GRAMOPHONE_EVERY_MS);
-  });
-
-  it('a visit that falls while coins are doubled is skipped', () => {
-    const c = new GramophoneClock();
-    let appeared = false;
-    for (let t = 0; t < GRAMOPHONE_FIRST_MS + 1000; t += 100) {
-      if (c.advance(100, true, true) === 'appeared') appeared = true;
+  it('an event calls it, it floats 10 s and leaves', () => {
+    const v = new GramophoneVisit(new Set());
+    expect(v.offer('garden', 'padlock')).toBe(true);
+    expect(v.reason).toBe('padlock');
+    let left = 0;
+    for (let t = 0; t < GRAMOPHONE_FLOAT_MS + 200; t += 100) {
+      if (v.advance(100, true) === 'left') left = t + 100;
     }
-    expect(appeared).toBe(false);
-    expect(c.nextAtMs).toBe(GRAMOPHONE_FIRST_MS + GRAMOPHONE_EVERY_MS);
+    expect(left).toBe(GRAMOPHONE_FLOAT_MS);
+    expect(v.floatMs).toBeNull();
+  });
+
+  it('comes at most once per place, however many events fire', () => {
+    const seen = new Set<string>();
+    const v = new GramophoneVisit(seen);
+    expect(v.offer('garden', 'padlock')).toBe(true);
+    v.dismiss();
+    expect(v.offer('garden', 'weather')).toBe(false);
+    expect(v.offer('kitchen', 'weather')).toBe(true);
+  });
+
+  it('does not advance while not playing, and is not called while coins are doubled or it is already out', () => {
+    const v = new GramophoneVisit(new Set());
+    v.offer('garden', 'padlock');
+    v.advance(GRAMOPHONE_FLOAT_MS * 2, false);
+    expect(v.floatMs).toBe(0);
+    expect(v.offer('kitchen', 'weather')).toBe(false);
+    v.dismiss();
+    expect(v.offer('kitchen', 'weather', true)).toBe(false);
   });
 
   it('floats from the right edge to the left', () => {
@@ -95,30 +81,27 @@ describe('DoubleCoins', () => {
   });
 });
 
-describe('ItemAdCooldown and chipItem', () => {
-  it('is ready at first, rests 180 s after a video, counting play time only', () => {
-    const c = new ItemAdCooldown();
-    expect(c.ready).toBe(true);
-    c.mark();
-    expect(c.ready).toBe(false);
-    c.advance(AD_ITEM_COOLDOWN_MS, false);
-    expect(c.ready).toBe(false);
-    c.advance(AD_ITEM_COOLDOWN_MS - 1, true);
-    expect(c.ready).toBe(false);
-    c.advance(1, true);
-    expect(c.ready).toBe(true);
-  });
+describe('chipItem', () => {
+  const none = new Set<string>();
 
   it('offers the chip only for a short item with at least half held', () => {
     const items = [
       { kind: 'seat', price: 100 },
       { kind: 'blaster', price: 1000 },
     ] as const;
-    expect(chipItem(items, 60, true)?.kind).toBe('seat');
-    expect(chipItem(items, 49, true)).toBeNull();
-    expect(chipItem(items, 100, true)?.kind).not.toBe('seat');
-    expect(chipItem(items, 600, true)?.kind).toBe('blaster');
-    expect(chipItem(items, 60, false)).toBeNull();
+    expect(chipItem(items, 60, none)?.kind).toBe('seat');
+    expect(chipItem(items, 49, none)).toBeNull();
+    expect(chipItem(items, 100, none)?.kind).not.toBe('seat');
+    expect(chipItem(items, 600, none)?.kind).toBe('blaster');
+  });
+
+  it('offers each item once: after its video it is never offered again, with no timer', () => {
+    const items = [{ kind: 'seat', price: 100 }] as const;
+    const offered = new Set<string>();
+    expect(chipItem(items, 60, offered)?.kind).toBe('seat');
+    offered.add(chipKey(items[0]));
+    expect(chipItem(items, 60, offered)).toBeNull();
+    expect(chipItem([{ kind: 'seat', price: 250 }], 200, offered)?.kind).toBe('seat');
   });
 
   it('picks the item nearest to afforded when two qualify', () => {
@@ -126,6 +109,6 @@ describe('ItemAdCooldown and chipItem', () => {
       { kind: 'seat', price: 100 },
       { kind: 'helper', price: 80 },
     ] as const;
-    expect(chipItem(items, 60, true)?.kind).toBe('helper');
+    expect(chipItem(items, 60, none)?.kind).toBe('helper');
   });
 });
