@@ -44,15 +44,20 @@ export class ShowWall {
     private readonly _talents: GrannyTalents,
   ) {}
 
-  /** Lays the wall out for `count` musicians of act `act`: the first time, or again for a bigger act. */
-  layOut(count: number, act = 0): void {
+  /**
+   * Lays the wall out for `count` musicians of act `act`: the first time, or again for a bigger act.
+   * `reserve` leaves that many empty places at the end of the layout (the Concert's ghost seat
+   * stands in the next one), so the musicians sit where a band of `count + reserve` would put them.
+   */
+  layOut(count: number, act = 0, reserve = 0): void {
     const old = [...this.spinners];
     const fresh = buildWall(
       this._scene,
       this._world,
-      gigForBand(this._world, count, act),
+      gigForBand(this._world, count + reserve, act),
       this._talents,
     );
+    for (const spare of fresh.splice(count)) spare.destroy();
     fresh.forEach((spinner, seat) => {
       const before = old[seat];
       if (before) {

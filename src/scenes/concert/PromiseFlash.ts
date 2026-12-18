@@ -12,6 +12,7 @@ import { addBaked, bakeGraphicsRect } from '../../utils/bake';
 import { COLOUR } from '../../utils/colour';
 import { view } from '../../utils/view';
 import { OPENING_HOLD_MS, OPENING_SPEED } from './concertPlay.data';
+import { ghostReserve } from './concertBand';
 import { PROMISE_FLASH_MS, PROMISE_GUST_STREAKS } from './concertOpening.data';
 import type { ConcertKit } from './concertKit.types';
 import { gustProgress, promisePhase } from './promiseFlashRules';
@@ -32,14 +33,14 @@ export class PromiseFlash {
   constructor(
     private readonly _kit: ConcertKit,
     private readonly _openSeats: number,
-    totalSeats: number,
+    private readonly _totalSeats: number,
     run: { lastFrenzyAt: number },
   ) {
     // The preview is a promise, not a payout: no Splash Frenzy, and its coins are taken back at the end.
     run.lastFrenzyAt = _kit.scene.time.now + PROMISE_FLASH_MS;
     this._coinsAtStart = _kit.pay.coins;
     const { scene, wall, bloom } = _kit;
-    wall.layOut(Math.max(totalSeats, _openSeats));
+    wall.layOut(Math.max(_totalSeats, _openSeats));
     for (const spinner of wall.spinners) {
       spinner.warmTo(MAX_SPINNER_SPEED, PROMISE_FLASH_MS);
       bloom?.preOpen(spinner);
@@ -99,7 +100,7 @@ export class PromiseFlash {
     for (const streak of this._streaks) streak.destroy();
     if (!restore || !scene.sys.isActive()) return;
     pay.addCoins(this._coinsAtStart - pay.coins);
-    wall.layOut(this._openSeats);
+    wall.layOut(this._openSeats, 0, ghostReserve(this._openSeats, this._totalSeats));
     meter.reset();
     pay.graceFrom(scene.time.now);
     wall.spinners.forEach((spinner, seat) => {

@@ -143,6 +143,8 @@ export class MenaceFx {
   /** The coin counter flashes: red when coins are taken, gold when they come back. */
   flashCounter(text: Phaser.GameObjects.Text, gain: boolean): void {
     const scene = this._scene;
+    // The counter may already be gone when a place is left with a creature still on stage.
+    if (!text.active) return;
     text.setColor(gain ? COLOUR_HEX.sunnyGold : COLOUR_HEX.danger);
     scene.tweens.killTweensOf(text);
     scene.tweens.add({

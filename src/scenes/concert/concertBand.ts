@@ -17,6 +17,11 @@ import {
 } from './concertPlay.data';
 import { addSeat } from './concertState';
 
+/** Empty places kept at the end of the layout: one while a seat is still to buy (the ghost seat stands in it). */
+export function ghostReserve(seated: number, total: number): number {
+  return seated < total ? 1 : 0;
+}
+
 /** The place opens with its musicians already playing and in colour, so coins fly from the first frame. */
 export function warmOpening(kit: ConcertKit): void {
   for (const spinner of kit.wall.spinners) {
@@ -29,7 +34,7 @@ export function warmOpening(kit: ConcertKit): void {
 export function growBand(kit: ConcertKit, total: number): boolean {
   const seat = kit.wall.spinners.length;
   if (seat >= total) return false;
-  kit.wall.layOut(seat + 1, CONCERT_WALL_ACT);
+  kit.wall.layOut(seat + 1, CONCERT_WALL_ACT, ghostReserve(seat + 1, total));
   kit.meter.reset();
   // The others slowing as they slide is not the player's doing: no groove is lost for a moment.
   kit.pay.graceFrom(kit.scene.time.now);
