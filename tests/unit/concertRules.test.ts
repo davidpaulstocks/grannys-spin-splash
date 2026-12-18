@@ -63,11 +63,12 @@ describe('the buy bar', () => {
   it('shows only MUSICIAN at first', () => {
     expect(buyBarShown(base)).toEqual({ musician: true, blaster: false });
   });
-  it('shows BLASTER at half its price, after a padlock, or once seen', () => {
-    expect(buyBarShown({ ...base, coins: 500 }).blaster).toBe(true);
-    expect(buyBarShown({ ...base, coins: 499 }).blaster).toBe(false);
-    expect(buyBarShown({ ...base, padlocks: 1 }).blaster).toBe(true);
-    expect(buyBarShown({ ...base, blasterSeen: true }).blaster).toBe(true);
+  it('shows the crate at 85% of its price, keeps it at 60% once seen, ignores padlocks', () => {
+    expect(buyBarShown({ ...base, coins: 850 }).blaster).toBe(true);
+    expect(buyBarShown({ ...base, coins: 849 }).blaster).toBe(false);
+    expect(buyBarShown({ ...base, padlocks: 1 }).blaster).toBe(false);
+    expect(buyBarShown({ ...base, coins: 600, blasterSeen: true }).blaster).toBe(true);
+    expect(buyBarShown({ ...base, coins: 599, blasterSeen: true }).blaster).toBe(false);
   });
   it('never shows BLASTER when every blaster is owned', () => {
     expect(buyBarShown({ ...base, nextBlasterPrice: null, padlocks: 2 }).blaster).toBe(false);

@@ -17,8 +17,10 @@ export const SEATS_FIRST_PLACES: readonly number[] = [8, 9, 10, 11];
 /** From the fifth place on, one more seat every this many places. */
 export const SEATS_STEP_EVERY = 2;
 
-/** The BLASTER button appears once this share of the next blaster's price is held. */
-export const BLASTER_SHOW_SHARE = 0.5;
+/** The blaster crate appears once this share of the next blaster's price is held. */
+export const BLASTER_SHOW_SHARE = 0.85;
+/** Once shown, the crate stays while this share of its price is still held. */
+export const BLASTER_KEEP_SHARE = 0.6;
 /** The highest helper level: each freed place steps it up by one, up to this. */
 export const HELPER_LEVEL_MAX = 10;
 

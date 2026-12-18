@@ -107,7 +107,7 @@ describe('the buy bar offers and disclosure', () => {
     expect(o.seat).toBeNull();
   });
 
-  it('shows only MUSICIAN at first, BLASTER at half its price', () => {
+  it('shows only MUSICIAN at first, the blaster crate at 85% of its price (stays at 60% once seen)', () => {
     const save = fresh();
     const o = buyOffers(save, 'garden', 1, 8, CONCERT_ECONOMY);
     const price = o.blaster?.price ?? 0;
@@ -115,8 +115,10 @@ describe('the buy bar offers and disclosure', () => {
       musician: true,
       blaster: false,
     });
-    expect(shownFor(save, 'garden', price / 2, o, false).blaster).toBe(true);
-    expect(shownFor(save, 'garden', 0, o, true).blaster).toBe(true);
+    expect(shownFor(save, 'garden', price * 0.85, o, false).blaster).toBe(true);
+    expect(shownFor(save, 'garden', price * 0.5, o, false).blaster).toBe(false);
+    expect(shownFor(save, 'garden', price * 0.6, o, true).blaster).toBe(true);
+    expect(shownFor(save, 'garden', 0, o, true).blaster).toBe(false);
   });
 
   it('hides MUSICIAN once the band is full', () => {

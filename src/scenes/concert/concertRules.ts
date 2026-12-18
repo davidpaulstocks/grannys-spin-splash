@@ -7,6 +7,7 @@ import { WORLD_DEFS } from '../../entities/world/world.data';
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { fullBand } from '../show/showRules';
 import {
+  BLASTER_KEEP_SHARE,
   BLASTER_SHOW_SHARE,
   FIRST_PLACE_PADLOCK_SHARES,
   FORGIVEN_MUSICIANS,
@@ -99,11 +100,14 @@ export interface BuyBarShown {
   readonly blaster: boolean;
 }
 
-/** Which buy buttons show: MUSICIAN always; BLASTER once half its price is held, a padlock has broken or it was seen. */
+/**
+ * Which buy buttons show: MUSICIAN always; the blaster crate only once most of its price is held
+ * (a crate far out of reach is frustrating, 2026-12-18), and then it stays unless the bank falls well short again.
+ */
 export function buyBarShown(i: BuyBarInputs): BuyBarShown {
   const blaster =
     i.nextBlasterPrice !== null &&
-    (i.blasterSeen || i.padlocks >= 1 || i.coins >= i.nextBlasterPrice * BLASTER_SHOW_SHARE);
+    i.coins >= i.nextBlasterPrice * (i.blasterSeen ? BLASTER_KEEP_SHARE : BLASTER_SHOW_SHARE);
   return { musician: true, blaster };
 }
 

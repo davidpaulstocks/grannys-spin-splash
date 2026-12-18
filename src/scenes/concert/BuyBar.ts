@@ -70,6 +70,7 @@ export class BuyBar {
   private readonly _chip: ItemChip;
   private readonly _pictures = new Map<BuyKind, string | null>();
   private _blasterSeen = false;
+  private _seenPrice: number | undefined;
   private _busy = false;
   private _forceChip = false;
   private _sinceRefresh = BAR_REFRESH_MS;
@@ -216,6 +217,10 @@ export class BuyBar {
       shownFor(save, c.run.placeId, coins, offers, this._blasterSeen),
       pacingAllows,
     );
+    if (offers.blaster?.price !== this._seenPrice) {
+      this._seenPrice = offers.blaster?.price;
+      this._blasterSeen = false;
+    }
     if (shown.blaster) this._blasterSeen = true;
     this._pictures.set('seat', seatPicture(c.world.id, seated));
     this._pictures.set('blaster', offers.blaster ? SPRITE_KEYS.gun(offers.blaster.gunId) : null);
