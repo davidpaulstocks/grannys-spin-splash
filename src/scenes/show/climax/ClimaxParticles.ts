@@ -7,6 +7,7 @@
 
 import Phaser from 'phaser';
 
+import { spinIndex } from '../../../ui/coinSpinRules';
 import { BAKED_SCALE } from '../../../utils/bake';
 
 /** What to launch. Speeds are px a second, gravity px a second squared, spin degrees a second. */
@@ -25,6 +26,8 @@ export interface ParticleSpec {
   readonly scale1?: number;
   readonly alpha0?: number;
   readonly alpha1?: number;
+  /** Spin frames (a painted coin's): the picture changes with its age instead of turning. */
+  readonly frames?: readonly string[] | undefined;
   readonly tint?: number;
   readonly add?: boolean;
   /** A picture of its own (not from the pool); destroyed when it dies. */
@@ -38,6 +41,7 @@ interface Live {
   vy: number;
   age: number;
   own: boolean;
+  frame: number;
 }
 
 export class ClimaxParticles {
@@ -77,7 +81,7 @@ export class ClimaxParticles {
         if (!image) return;
       }
     }
-    if (!own) image.setTexture(spec.texture);
+    if (!own) image.setTexture(spec.frames?.[0] ?? spec.texture);
     image
       .setVisible(true)
       .setActive(true)
@@ -89,7 +93,7 @@ export class ClimaxParticles {
     if (spec.tint !== undefined) image.setTint(spec.tint);
     else image.clearTint();
     if (!own) image.setScale(BAKED_SCALE * (spec.scale0 ?? 1));
-    this._live.push({ image, spec, vx: spec.vx, vy: spec.vy, age: 0, own });
+    this._live.push({ image, spec, vx: spec.vx, vy: spec.vy, age: 0, own, frame: 0 });
   }
 
   /** Moves everything on by `deltaMs`; a particle past its life goes back to the pool (or is destroyed). */
@@ -111,6 +115,15 @@ export class ClimaxParticles {
       image.y += p.vy * dt;
       image.angle += (p.spec.spin ?? 0) * dt;
       image.setAlpha((p.spec.alpha0 ?? 1) + ((p.spec.alpha1 ?? 0) - (p.spec.alpha0 ?? 1)) * k * k);
+      const frames = p.spec.frames;
+      if (frames) {
+        const at = spinIndex(p.age);
+        const key = frames[at];
+        if (key && at !== p.frame) {
+          p.frame = at;
+          image.setTexture(key);
+        }
+      }
       if (!p.own) {
         const s0 = p.spec.scale0 ?? 1;
         image.setScale(BAKED_SCALE * (s0 + ((p.spec.scale1 ?? s0) - s0) * k));

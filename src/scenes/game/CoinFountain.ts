@@ -12,8 +12,10 @@
 
 import type Phaser from 'phaser';
 
+import { bakeCoinOr, bakeSpinFrames } from '../../ui/coinArt';
+import { spinIndex } from '../../ui/coinSpinRules';
 import { drawCoinIcon } from '../../ui/icons';
-import { addBaked, BAKED_SCALE, bakeGraphics } from '../../utils/bake';
+import { addBaked, BAKED_SCALE } from '../../utils/bake';
 import { scoreCoinPoint } from '../../ui/ScoreBar';
 import { COLOUR, shade } from '../../utils/colour';
 import { EASE } from '../../utils/tween';
@@ -37,6 +39,7 @@ const SPRAY_MS = 120;
 /** Depth: above the wall and its effects, below the HUD scene's own layer. */
 const DEPTH = 160;
 const COIN_TEXTURE = 'baked-flying-coin';
+const SPIN_TEXTURE = 'baked-flying-coin-spin';
 const COIN_TEXTURE_MARGIN = 6;
 
 /** How long a coin is in the air from throw to arrival, ms (the HUD number waits this long to show it). */
@@ -53,23 +56,35 @@ export interface Payer {
 interface PooledCoin {
   readonly gfx: Phaser.GameObjects.Image;
   busy: boolean;
+  /** When it was thrown, and the spin frames and frame it shows (a big painted coin only). */
+  born: number;
+  frames: readonly string[] | null;
+  frame: number;
 }
 
 export class CoinFountain {
   private readonly _pool: PooledCoin[] = [];
   /** Where in the payer list the last throw stopped, so a crowded tick carries on from there. */
   private _cursor = 0;
+  /** The painted full coin's spin frames, when loaded: a FULL instrument's coin turns through them. */
+  private readonly _spin: readonly string[] | null;
 
   constructor(private readonly _scene: Phaser.Scene) {
     // One coin, drawn once: thirty coins traced every frame were a quarter of a busy gig's drawing.
-    bakeGraphics(_scene, COIN_TEXTURE, COIN_RADIUS + COIN_TEXTURE_MARGIN, (g) => {
+    // The small painted coin when it is loaded (the many small payers), else the drawn one.
+    const half = COIN_RADIUS + COIN_TEXTURE_MARGIN;
+    bakeCoinOr(_scene, COIN_TEXTURE, 'coin_mini', half, (g) => {
       drawCoinIcon(g, COIN_RADIUS + 2, COLOUR.ink, COLOUR.ink);
       drawCoinIcon(g, COIN_RADIUS, COLOUR.sunnyGold, shade(COLOUR.sunnyGold, COIN_RIM_SHADE));
     });
+    this._spin = bakeSpinFrames(_scene, SPIN_TEXTURE, half);
     for (let i = 0; i < POOL_SIZE; i++) {
       this._pool.push({
         gfx: addBaked(_scene, COIN_TEXTURE).setDepth(DEPTH).setVisible(false),
         busy: false,
+        born: 0,
+        frames: null,
+        frame: 0,
       });
     }
   }
@@ -116,6 +131,11 @@ export class CoinFountain {
     const scene = this._scene;
     const scale = SCALE_BY_PAY[payer.pay] ?? DEFAULT_SCALE;
     coin.busy = true;
+    // A FULL instrument's coin is the big painted one and spins; the small ones are the mini coin.
+    coin.frames = payer.pay >= FULL_PAY ? this._spin : null;
+    coin.frame = 0;
+    coin.born = scene.time.now + delayMs;
+    coin.gfx.setTexture(coin.frames?.[0] ?? COIN_TEXTURE);
     coin.gfx
       .setPosition(payer.x, payer.y)
       .setScale(scale * 0.4 * BAKED_SCALE)
@@ -129,6 +149,7 @@ export class CoinFountain {
       delay: delayMs,
       duration: POP_MS,
       ease: EASE.standardOut,
+      onUpdate: () => this._turn(coin),
       onComplete: () => {
         scene.tweens.add({
           targets: coin.gfx,
@@ -137,6 +158,7 @@ export class CoinFountain {
           scale: scale * 0.7 * BAKED_SCALE,
           duration: FLIGHT_MS,
           ease: EASE.standardIn,
+          onUpdate: () => this._turn(coin),
           onComplete: () => {
             coin.gfx.setVisible(false);
             coin.busy = false;
@@ -144,5 +166,16 @@ export class CoinFountain {
         });
       },
     });
+  }
+
+  /** Swaps a spinning coin to the frame for its age: a texture swap, no tween of its own. */
+  private _turn(coin: PooledCoin): void {
+    if (!coin.frames) return;
+    const at = spinIndex(this._scene.time.now - coin.born);
+    const key = coin.frames[at];
+    if (key && at !== coin.frame) {
+      coin.frame = at;
+      coin.gfx.setTexture(key);
+    }
   }
 }

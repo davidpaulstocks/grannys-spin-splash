@@ -127,6 +127,8 @@ export class ClimaxMoney {
             k * MONEY.fountainSpeed * 0.9,
             -MONEY.fountainSpeed * (0.8 + Math.abs(k)),
             900,
+            undefined,
+            true,
           );
         }
       });

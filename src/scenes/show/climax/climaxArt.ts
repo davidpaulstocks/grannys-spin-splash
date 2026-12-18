@@ -6,13 +6,16 @@
 
 import type Phaser from 'phaser';
 
-import { bakeGraphics } from '../../../utils/bake';
+import { bakeCoinOr, bakeSpinFrames } from '../../../ui/coinArt';
+import { bakeGraphics, textureIsLive } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
 import { GOLD, GOLD_DEEP, GOLD_PALE } from './climax.data';
 
 /** The textures' keys. */
 export const CLIMAX_ART = {
   coin: 'climax-coin',
+  /** The painted full coin's spin frames (baked only when the painted coin is loaded). */
+  coinSpin: 'climax-coin-spin',
   shard: 'climax-shard',
   iron: 'climax-iron',
   star: 'climax-star',
@@ -22,6 +25,8 @@ export const CLIMAX_ART = {
 } as const;
 
 const COIN_R = 16;
+/** The big painted coin (a chest's or the water's pour) is drawn this much bigger than the rain's small one. */
+const BIG_COIN_R = 24;
 const SHARD_R = 12;
 const STAR_R = 26;
 const GLOW_R = 64;
@@ -32,7 +37,8 @@ const GLOW_STEPS = 10;
 
 /** Bakes every picture (once; asking again does nothing). */
 export function bakeClimaxArt(scene: Phaser.Scene): void {
-  bakeGraphics(scene, CLIMAX_ART.coin, COIN_R + 3, (g) => {
+  // The small painted coin when it is loaded, else the drawn one.
+  bakeCoinOr(scene, CLIMAX_ART.coin, 'coin_mini', COIN_R + 3, (g) => {
     g.fillStyle(COLOUR.ink, 1);
     g.fillCircle(0, 0, COIN_R + 3);
     g.fillStyle(GOLD_DEEP, 1);
@@ -42,6 +48,7 @@ export function bakeClimaxArt(scene: Phaser.Scene): void {
     g.fillStyle(GOLD_PALE, 1);
     g.fillCircle(-COIN_R * 0.3, -COIN_R * 0.32, COIN_R * 0.26);
   });
+  bakeSpinFrames(scene, CLIMAX_ART.coinSpin, BIG_COIN_R + 3);
   const shard = (key: string, fill: number, edge: number): void =>
     bakeGraphics(scene, key, SHARD_R + 3, (g) => {
       const pts = [
@@ -104,9 +111,22 @@ export const CLIMAX_RING_RADIUS = RING_R;
 /** The glow texture's radius, px. */
 export const CLIMAX_GLOW_RADIUS = GLOW_R;
 
+/**
+ * The four spin frames of the big painted coin (coin, turn, edge, turn), or undefined when the
+ * painted coin is not loaded (a big payout then uses the small coin and its rotation).
+ */
+export function climaxCoinFrames(scene: Phaser.Scene): readonly string[] | undefined {
+  const keys = [0, 1, 2, 1].map((i) => `${CLIMAX_ART.coinSpin}-${i}`);
+  return keys.every((k) => textureIsLive(scene, k)) ? keys : undefined;
+}
+
 /** Takes the pictures out of the texture cache. */
 export function removeClimaxArt(scene: Phaser.Scene): void {
   for (const key of Object.values(CLIMAX_ART)) {
+    if (scene.textures.exists(key)) scene.textures.remove(key);
+  }
+  for (let i = 0; i < 3; i++) {
+    const key = `${CLIMAX_ART.coinSpin}-${i}`;
     if (scene.textures.exists(key)) scene.textures.remove(key);
   }
 }

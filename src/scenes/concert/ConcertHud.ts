@@ -19,6 +19,7 @@ import { COLOUR, COLOUR_HEX, shade } from '../../utils/colour';
 import { textStyle } from '../../utils/typography';
 import { view } from '../../utils/view';
 import { cageKeys } from '../show/cageArt';
+import { CounterCoin } from './CounterCoin';
 import { paintedFit, uiKey } from './uiArt';
 import { HUD_CHEST_SIZE, HUD_DEPTH, PRIZE_REFRESH_MS, RATE_TEXT_EVERY_MS } from './concertHud.data';
 import { concertHudLayout, type ConcertHudLayout } from './concertHudLayout';
@@ -47,6 +48,7 @@ export class ConcertHud {
   private readonly _rate: Phaser.GameObjects.Text;
   private readonly _prize: Phaser.GameObjects.Text;
   private readonly _meter = new IncomeMeter();
+  private readonly _bankCoin: CounterCoin;
   private _shown = -1;
   private _sinceRate = 0;
   private _sincePrize = 0;
@@ -56,6 +58,7 @@ export class ConcertHud {
     this.layout = concertHudLayout(view);
     const l = this.layout;
     _c.counter.setPosition(l.bank.x, l.bank.y).setDepth(HUD_DEPTH);
+    this._bankCoin = new CounterCoin(scene, _c.counter, HUD_DEPTH);
     const keys = cageKeys(scene);
     const { cage } = l;
     const mid = cage.x + cage.width / 2;
@@ -93,6 +96,7 @@ export class ConcertHud {
   /** One frame: `coins` is the bank now, `padlocks` those broken so far. */
   update(deltaMs: number, coins: number, padlocks: number): void {
     this._meter.feed(coins, deltaMs);
+    this._bankCoin.update(deltaMs, coins);
     this._sinceRate += deltaMs;
     if (this._sinceRate >= RATE_TEXT_EVERY_MS) {
       this._sinceRate = 0;

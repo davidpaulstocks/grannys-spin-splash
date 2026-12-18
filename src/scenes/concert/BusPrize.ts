@@ -11,6 +11,7 @@ import { GUN_LADDER } from '../../entities/gun/gun.data';
 import { fetchGunArt } from '../../entities/gun/gunArtLoader';
 import { prizeOpened } from '../../systems/funnel';
 import { saveManager } from '../../systems/SaveManager';
+import { paintedCoin } from '../../ui/coinArt';
 import { showGunReveal } from '../../ui/GunReveal';
 import { SPRITE_KEYS } from '../../assets/keys';
 import { COLOUR_HEX } from '../../utils/colour';
@@ -25,6 +26,12 @@ import type { PrizeHaul } from './busRules';
 /** How long the coins fly, ms, and how far the amount rises, px. */
 const COIN_LIFE_MS = 900;
 const AMOUNT_RISE_PX = 90;
+/** The painted heap of coins that lands under the amount: its height, how far under, and its pop-in. */
+const HEAP_HEIGHT_PX = 110;
+const HEAP_DROP_PX = 40;
+const HEAP_POP_MS = 320;
+/** A prize this big is a heap; a smaller one a stack. */
+const HEAP_FROM_COINS = 1000;
 
 /** What opening the chest needs. */
 export interface BusPrizeConfig {
@@ -121,6 +128,8 @@ function burst(
       spread * CHEST.coinSpeed * 0.5,
       -CHEST.coinSpeed * (0.7 + 0.3 * Math.abs(Math.sin(i * 1.7))),
       COIN_LIFE_MS,
+      undefined,
+      true,
     );
   }
   if (coins <= 0) return;
@@ -133,6 +142,27 @@ function burst(
     )
     .setOrigin(0.5)
     .setDepth(BUS_DEPTH.fx);
+  // The painted heap of coins (a stack for a small prize) pops in under the number and fades with it.
+  const heap = paintedCoin(
+    scene,
+    coins >= HEAP_FROM_COINS ? 'coin_heap' : 'coin_stack',
+    HEAP_HEIGHT_PX,
+  );
+  if (heap) {
+    const rest = heap.scale;
+    heap
+      .setPosition(x, y + HEAP_DROP_PX)
+      .setDepth(BUS_DEPTH.fx - 1)
+      .setScale(rest * 0.2);
+    scene.tweens.add({ targets: heap, scale: rest, duration: HEAP_POP_MS, ease: EASE.bouncy });
+    scene.tweens.add({
+      targets: heap,
+      alpha: 0,
+      delay: COIN_LIFE_MS,
+      duration: 200,
+      onComplete: () => heap.destroy(),
+    });
+  }
   scene.tweens.add({
     targets: amount,
     y: y - AMOUNT_RISE_PX,

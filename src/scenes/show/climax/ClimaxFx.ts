@@ -22,7 +22,13 @@ import {
   LOCK_BREAK,
   LOW_POWER_SHARE,
 } from './climax.data';
-import { bakeClimaxArt, CLIMAX_ART, CLIMAX_GLOW_RADIUS, CLIMAX_RING_RADIUS } from './climaxArt';
+import {
+  bakeClimaxArt,
+  CLIMAX_ART,
+  climaxCoinFrames,
+  CLIMAX_GLOW_RADIUS,
+  CLIMAX_RING_RADIUS,
+} from './climaxArt';
 import { ClimaxParticles } from './ClimaxParticles';
 import { cometPoint, particleCount, shardFlights } from './climaxRules';
 
@@ -147,16 +153,29 @@ export class ClimaxFx {
     }
   }
 
-  /** A gold coin flying (a fountain's or a burst's): visual only. */
-  coin(x: number, y: number, vx: number, vy: number, lifeMs: number, gravity = GRAVITY): void {
+  /**
+   * A gold coin flying (a fountain's or a burst's): visual only. A `big` one (a payout) is the
+   * full painted coin turning through its frames, when loaded; a small one is the mini coin.
+   */
+  coin(
+    x: number,
+    y: number,
+    vx: number,
+    vy: number,
+    lifeMs: number,
+    gravity = GRAVITY,
+    big = false,
+  ): void {
+    const frames = big ? climaxCoinFrames(this._scene) : undefined;
     this.particles.emit({
       texture: CLIMAX_ART.coin,
+      frames,
       x,
       y,
       vx,
       vy,
       gravity,
-      spin: (vx > 0 ? 1 : -1) * 420,
+      spin: frames ? 0 : (vx > 0 ? 1 : -1) * 420,
       lifeMs,
       scale0: 1,
       scale1: 0.9,
