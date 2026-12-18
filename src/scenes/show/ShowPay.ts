@@ -49,6 +49,13 @@ export class ShowPay {
   private _stolen = 0;
   /** Every coin pays this many times as much (a golden hour's 2x); 1 is the usual. */
   coinScale = 1;
+  /** The most the groove may multiply the pay (the Concert's economy is set against a middling groove; the Show leaves it open). */
+  grooveCap = Number.POSITIVE_INFINITY;
+
+  /** The groove's multiplier on the pay, capped by `grooveCap`. */
+  get grooveFactor(): number {
+    return Math.min(this.groove.level, this.grooveCap);
+  }
   /** What each musician pays as a multiple of an ordinary one (the Concert's variants); 1 for all by default. */
   payWeight: (spinner: Spinner) => number = () => 1;
 
@@ -80,7 +87,7 @@ export class ShowPay {
   fullTick(): number {
     return (
       payFor(SpinnerState.FULL) *
-      this.groove.level *
+      this.grooveFactor *
       this._gun.coinBoost *
       this.coinScale *
       (this._d.frenzyActive() ? 2 : 1)
@@ -128,7 +135,7 @@ export class ShowPay {
     }
     const full = spinners.filter((s) => s.playingState === SpinnerState.FULL).length;
     this.groove.update(deltaMs, full, spinners.length);
-    const multiplier = this.groove.level * this._gun.coinBoost * this.coinScale * (frenzy ? 2 : 1);
+    const multiplier = this.grooveFactor * this._gun.coinBoost * this.coinScale * (frenzy ? 2 : 1);
     const paid = this._score.tick(
       deltaMs,
       spinners.map((s) => payFor(s.playingState) * this.payWeight(s)),
@@ -164,7 +171,7 @@ export class ShowPay {
   /** A blast that lands during Splash Frenzy pays on the spot. */
   frenzyTap(at: { readonly x: number; readonly y: number }): void {
     const amount = Math.round(
-      payFor(SpinnerState.FULL) * FRENZY_TAP_TICKS * this.groove.level * this._gun.coinBoost,
+      payFor(SpinnerState.FULL) * FRENZY_TAP_TICKS * this.grooveFactor * this._gun.coinBoost,
     );
     this.payBurst([at], amount);
   }

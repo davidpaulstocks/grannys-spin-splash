@@ -9,12 +9,13 @@ import type Phaser from 'phaser';
 import { prizeRarity } from '../../../systems/funnel';
 import { saveManager } from '../../../systems/SaveManager';
 import { view } from '../../../utils/view';
+import { markBlasterBought, prizeBlasterWaitMs, sinceBlasterBought } from '../blasterPause';
 import { openBusPrize } from '../BusPrize';
 import { collectPrizes } from '../busRules';
 import { prizeCard } from '../path/applyPrize';
 import { playGoldRecord } from '../path/GoldRecordReveal';
 import { coinMultiplier, RECORD_RARITIES, rollRecord } from '../path/recordRarity';
-import { prizeAt } from '../prizePath';
+import { claimablePrizes, prizeAt } from '../prizePath';
 import type { BusMapStage } from './BusMapStage';
 
 /** What the reveal asks of the ride around it. */
@@ -32,6 +33,11 @@ export async function openRecordPrize(
   const save = saveManager.load();
   const first = (save.prizesClaimed ?? []).length === 0;
   const roll = rollRecord(first);
+  const nextStep = claimablePrizes(save)[0];
+  const holdsBlaster = nextStep !== undefined && prizeAt(nextStep)?.kind === 'blaster';
+  const wait = prizeBlasterWaitMs(holdsBlaster, sinceBlasterBought(Date.now()));
+  // Two blasters never land inside one pause: a prize blaster is queued until the pause is over.
+  if (wait > 0) await new Promise<void>((resolve) => scene.time.delayedCall(wait, () => resolve()));
   const haul = collectPrizes(save, coinMultiplier(roll.rarity));
   const step = haul.steps[0];
   const prize = step === undefined ? null : prizeAt(step);
@@ -39,6 +45,7 @@ export async function openRecordPrize(
     saveManager.save(haul.save);
     return;
   }
+  if (haul.blasterIds.length > 0) markBlasterBought(Date.now());
   const from = stage.chestImage() ? stage.chestFeet() : { x: view.centreX, y: view.centreY };
   prizeRarity(RECORD_RARITIES[roll.rarity] ?? 'common');
   await stage.clearChest();

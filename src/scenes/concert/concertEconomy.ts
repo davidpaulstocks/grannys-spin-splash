@@ -120,6 +120,14 @@ export function cappedStack(...factors: number[]): number {
   );
 }
 
+/**
+ * The live pay weight of one musician: its variant's multiplier, lowered so that with the front's
+ * or guest's coin scale their product never passes `STACK_CAP` (groove, blaster and Frenzy are not in it).
+ */
+export function liveWeight(variantWeight: number, coinScale: number): number {
+  return Math.min(variantWeight, STACK_CAP / Math.max(1, coinScale));
+}
+
 /** Price of seat number `seat` (2 and up) in `place`: seconds of the nominal band's income, with the blaster expected by then. */
 export function seatPrice(place: number, seat: number): number {
   const table = SEAT_WAIT_S[seat - 2];

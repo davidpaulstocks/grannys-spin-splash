@@ -4,6 +4,7 @@
  * colour and its entrance call) and how a seat is bought from the bank.
  */
 
+import { wallAreaFor } from '../../entities/world/wallBuilder';
 import { audioOrchestra } from '../../audio/AudioOrchestra';
 import type { BankStore, ConcertBank } from './ConcertBank';
 import type { ConcertEconomy } from './concertEconomy.types';
@@ -16,11 +17,11 @@ import {
   OPENING_SPEED,
 } from './concertPlay.data';
 import { addSeat } from './concertState';
+import { ghostReserve } from './ghostReserve';
+import { planNextGhost } from './ghostSlot';
+import { celebrateSeat } from './SeatCelebration';
 
-/** Empty places kept at the end of the layout: one while a seat is still to buy (the ghost seat stands in it). */
-export function ghostReserve(seated: number, total: number): number {
-  return seated < total ? 1 : 0;
-}
+export { ghostReserve };
 
 /** The place opens with its musicians already playing and in colour, so coins fly from the first frame. */
 export function warmOpening(kit: ConcertKit): void {
@@ -34,6 +35,8 @@ export function warmOpening(kit: ConcertKit): void {
 export function growBand(kit: ConcertKit, total: number): boolean {
   const seat = kit.wall.spinners.length;
   if (seat >= total) return false;
+  // The next empty chair will stand elsewhere than the one just filled (ghostSlot.ts).
+  if (seat + 1 < total) planNextGhost(kit.wall.world.id, wallAreaFor(kit.wall.world), seat + 1);
   kit.wall.layOut(seat + 1, CONCERT_WALL_ACT, ghostReserve(seat + 1, total));
   kit.meter.reset();
   // The others slowing as they slide is not the player's doing: no groove is lost for a moment.
@@ -42,7 +45,7 @@ export function growBand(kit: ConcertKit, total: number): boolean {
   if (!newcomer) return false;
   newcomer.warmTo(NEWCOMER_SPEED, NEWCOMER_HOLD_MS);
   kit.bloom?.surge(seat, kit.scene.time.now);
-  kit.fx.burstAt(newcomer.x, newcomer.y, newcomer.def.r * newcomer.scaleX);
+  celebrateSeat(kit, newcomer, seat);
   // A first splash on a musician not yet heard is its wake-up call (the orchestra's EntranceDirector).
   audioOrchestra.onSpinnerHit(seat);
   return true;

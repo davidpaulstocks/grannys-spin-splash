@@ -114,3 +114,9 @@ export const STACK_CAP = 6;
 export const SAVING_WINDOW_S = 12;
 /** No blaster arrives sooner than this after the one before (a prize blaster is held until it has passed); the model's stand-in for the game's pause. */
 export const BLASTER_PAUSE_S = 60;
+/**
+ * The most the groove (live range x1 to x5) multiplies the Concert's pay. The model assumes a
+ * middling groove of `MIDDLING_GROOVE` (1.5); a driven player held x5 and earned about 4 times the
+ * model's income. Capped here so skill still pays (twice the model) without emptying the ladder.
+ */
+export const CONCERT_GROOVE_CAP = 3;

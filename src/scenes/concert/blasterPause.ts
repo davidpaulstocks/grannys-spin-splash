@@ -23,6 +23,11 @@ export function isPaused(sinceMs: number | null, pauseMs: number = BLASTER_PAUSE
   return pauseLeftMs(sinceMs, pauseMs) > 0;
 }
 
+/** Ms a blaster prize must wait before it may land: what is left of the pause since the last blaster (0 when none, or when the prize holds no blaster). */
+export function prizeBlasterWaitMs(holdsBlaster: boolean, sinceMs: number | null): number {
+  return holdsBlaster ? pauseLeftMs(sinceMs) : 0;
+}
+
 let lastBoughtAt: number | null = null;
 
 /** Notes that a blaster was bought at wall-clock time `now` (ms). */

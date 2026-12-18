@@ -25,6 +25,7 @@ import type { ConcertBank } from './ConcertBank';
 import type { ConcertEconomy } from './concertEconomy.types';
 import type { ConcertRun } from './concertFrame';
 import { GhostSeat } from './GhostSeat';
+import { ghostSlotFor } from './ghostSlot';
 import { chipCandidates, chipKey, rewardedOffersOpen } from './gramophoneRules';
 import { ItemChip } from './ItemChip';
 import { chipPick } from './rewardedPacer';
@@ -118,7 +119,7 @@ export class BuyBar {
    */
   press(kind: BuyKind): void {
     const offers = this._offers;
-    if (this._busy || !offers) return;
+    if (this._busy || !offers || (kind === 'seat' && this._ghost.waiting)) return;
     const price = priceOf(offers, kind);
     const have = this._c.bank.coins;
     if (price === null || price === undefined || have < price) return;
@@ -182,7 +183,12 @@ export class BuyBar {
 
   private _newGhost(): GhostSeat {
     const c = this._c;
-    const ghost = new GhostSeat(c.scene, wallAreaFor(c.world), () => this._gb.tapped());
+    const ghost = new GhostSeat(
+      c.scene,
+      wallAreaFor(c.world),
+      () => this._gb.tapped(),
+      (seated) => ghostSlotFor(c.world.id, seated),
+    );
     this._gb.attach(ghost);
     return ghost;
   }
@@ -223,7 +229,8 @@ export class BuyBar {
       pick ? chipKey(pick) : null,
     );
     const open = shown.musician && !isComplete(save, c.run.placeId);
-    const canSeat = offers.seat !== null && coins >= offers.seat && !this._busy;
+    const canSeat =
+      offers.seat !== null && coins >= offers.seat && !this._busy && !this._ghost.waiting;
     this._ghost.setButtonLook(mouse, canSeat);
     this._ghost.refresh({
       seated,
@@ -237,7 +244,7 @@ export class BuyBar {
       offers,
       shown,
       coins,
-      busy: this._busy,
+      busy: this._busy || this._ghost.waiting,
       seated,
       blocked: c.run.leaving || (c.blocked?.() ?? false),
       pointOf: (kind) => (kind === 'seat' ? this._ghost.point : this._crate.point),

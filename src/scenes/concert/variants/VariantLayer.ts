@@ -12,6 +12,7 @@ import { SpinnerState } from '../../../entities/spinner/spinner.types';
 import type { Spinner } from '../../../entities/spinner/Spinner';
 import { saveManager } from '../../../systems/SaveManager';
 import { variantFirst, weatherStarted } from '../../../systems/funnel';
+import { liveWeight } from '../concertEconomy';
 import type { ConcertKit } from '../concertKit.types';
 import type { WeatherKind } from '../events/weather.data';
 import { addBaked } from '../../../utils/bake';
@@ -59,7 +60,10 @@ export class VariantLayer {
   ) {
     this._variants = variantsOf(saveManager.load(), _placeId);
     this._kit.pay.payWeight = (s) =>
-      multiplierOf(this._variants[this._kit.wall.spinners.indexOf(s)]);
+      liveWeight(
+        multiplierOf(this._variants[this._kit.wall.spinners.indexOf(s)]),
+        this._kit.pay.coinScale,
+      );
   }
 
   /** The variants now held, by seat. */

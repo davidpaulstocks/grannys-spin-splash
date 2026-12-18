@@ -54,6 +54,8 @@ import { ShowVisitors } from '../show/ShowVisitors';
 import { ShowWall } from '../show/ShowWall';
 import { assistFor, barrelViewFor } from '../show/skill/skillRules';
 import { ghostReserve } from './concertBand';
+import { CONCERT_GROOVE_CAP } from './concertEconomy.data';
+import { ghostSlotFor } from './ghostSlot';
 import { depthProfileFor } from './depthProfile';
 import { helperIntervalFor, helperSpots, helpersNow } from './concertHelpers';
 import type { ConcertKit, ConcertKitConfig } from './concertKit.types';
@@ -71,6 +73,7 @@ export type { ConcertKit, ConcertKitConfig } from './concertKit.types';
 export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
   const { scene, world, talents, gun } = c;
   const wall = new ShowWall(scene, world, talents);
+  wall.ghostSlotOf = (count) => ghostSlotFor(world.id, count);
   wall.layOut(c.seats, CONCERT_WALL_ACT, ghostReserve(c.seats, c.totalSeats));
   const band = (): typeof wall.spinners => wall.spinners;
   // The same distance feel on every screen shape: the water's flight time follows the wall's depth.
@@ -120,6 +123,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
     }),
   );
   const third = visitorScale(c.totalSeats, gun.coinBoost);
+  pay.grooveCap = CONCERT_GROOVE_CAP;
   const menace = new ShowMenace({ scene, pay, spinners: band, third, counter: () => counter });
   const visitors = new ShowVisitors({
     scene,

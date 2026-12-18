@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ghostReserve } from '../../src/scenes/concert/concertBand';
+import { ghostReserve } from '../../src/scenes/concert/ghostReserve';
 import { ghostSpot } from '../../src/scenes/concert/ghostSeatRules';
 import { layoutBand } from '../../src/utils/grid';
 import { bandMaxPerRow } from '../../src/scenes/game/gigLayout';

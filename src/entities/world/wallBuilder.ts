@@ -87,6 +87,7 @@ export function buildWall(
   world: WorldDef,
   gig: GigDef,
   talents: GrannyTalents = NO_TALENTS,
+  skipSlot?: number,
 ): Spinner[] {
   // The last wall's baked spinner pictures are not needed again (each wall has its own sizes and colours).
   resetSpinnerArt(scene);
@@ -121,7 +122,12 @@ export function buildWall(
   const rowYs = [...new Set(positions.map((p) => Math.round(p.y)))].sort((a, b) => a - b);
   const fit = fitScaleForBand(cols, rows, area.width, area.height, maxRadius);
 
-  const spinners = positions.map((pos, i) => {
+  // A slot left empty (the Concert's ghost seat stands in it): the musicians take the other places in order.
+  const placed =
+    skipSlot === undefined || skipSlot >= positions.length
+      ? positions
+      : positions.filter((_, slot) => slot !== skipSlot);
+  const spinners = placed.map((pos, i) => {
     const kind = kinds[i % kinds.length];
     const def = SPINNER_DEFS.find((d) => d.type === kind);
     if (!def) throw new Error(`No SPINNER_DEFS entry for kind "${kind}"`);

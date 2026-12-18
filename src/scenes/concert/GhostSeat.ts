@@ -1,12 +1,8 @@
 /**
- * The ghost seat: the next musician's empty chair on the wall. It is drawn as a soft translucent
- * disc holding a faded picture of the next instrument, a dashed cream rim, a bold plus badge and
- * the price in a pill below. It is a real water target once the seat can be bought (wallBuy/GhostPort:
- * water or blasts on it fill a gold ring and buy the musician; short of coins it only wobbles). While the bank is short it is calm and faded; once the
- * seat can be bought it glows warm gold, breathes and bounces. A gold arc over the rim fills as the
- * bank nears the price. Tapping it buys the seat. It stands where the newcomer will appear (the
- * last place of the next band layout) and moves there after each purchase. Everything is baked
- * textures swapped as the bank grows; nothing is drawn by a live Graphics object.
+ * The ghost seat: the next musician's empty chair on the wall (a dimmed disc with the next
+ * instrument, a dashed rim, a plus badge, the price below, a gold arc filling as the bank nears the
+ * price). A real water target (wallBuy/GhostPort). After a purchase it hides for a moment and
+ * reappears in a different free place (ghostSlot.ts). All baked textures.
  */
 
 import Phaser from 'phaser';
@@ -29,7 +25,8 @@ import {
   GHOST_DASHES,
   GHOST_DASH_SHARE,
   GHOST_DEPTH,
-  GHOST_MOVE_MS,
+  GHOST_FADE_IN_MS,
+  GHOST_REAPPEAR_MS,
   GHOST_PICTURE_SHARE,
   GHOST_PRICE_GAP,
   GHOST_RING_PX,
@@ -42,11 +39,13 @@ import { warmGlow } from './teach/teachArt';
 
 const TWO_PI = Math.PI * 2;
 const TOP = -Math.PI / 2;
-const BAKE_PAD = 4;
-const RIM_SHADOW_EXTRA = 3;
-const PLUS_ANGLE = -Math.PI / 4;
-const PLUS_STROKE = 0.26;
-const PLUS_OUTLINE = 4;
+const [BAKE_PAD, RIM_SHADOW_EXTRA, PLUS_ANGLE, PLUS_STROKE, PLUS_OUTLINE] = [
+  4,
+  3,
+  -Math.PI / 4,
+  0.26,
+  4,
+];
 
 /** What the ghost needs to show once per refresh. */
 export interface GhostState {
@@ -70,6 +69,8 @@ export class GhostSeat extends Phaser.GameObjects.Container {
   private _overlay: Phaser.GameObjects.GameObject | null = null;
   private _spot: GhostSpot | null = null;
   private _seated = -1;
+  private _waiting = false;
+  private _open = false;
   private _step = -1;
   private _pictureKey = '';
   private _priceShown = -1;
@@ -85,6 +86,7 @@ export class GhostSeat extends Phaser.GameObjects.Container {
     scene: Phaser.Scene,
     private readonly _area: { x: number; y: number; width: number; height: number },
     onTap: () => void,
+    private readonly _slotOf: (seated: number) => number | undefined = () => undefined,
   ) {
     super(scene, 0, 0);
     this.setDepth(GHOST_DEPTH).setVisible(false);
@@ -109,6 +111,11 @@ export class GhostSeat extends Phaser.GameObjects.Container {
     return this._spot;
   }
 
+  /** True for a moment after a purchase: the next ghost seat is hidden and cannot be touched or bought. */
+  get waiting(): boolean {
+    return this._waiting;
+  }
+
   /** The price pill's text (the water target flashes it when the seat cannot be bought). */
   get priceLabel(): Phaser.GameObjects.Text {
     return this._price;
@@ -128,9 +135,12 @@ export class GhostSeat extends Phaser.GameObjects.Container {
 
   /** One refresh: where it stands, its picture, the arc's fill and the price. */
   refresh(s: GhostState): void {
-    this.setVisible(s.open);
+    this._open = s.open;
+    this.setVisible(s.open && !this._waiting);
     if (!s.open) return;
-    if (s.seated !== this._seated) this._moveTo(ghostSpot(this._area, s.seated), s.seated);
+    if (s.seated !== this._seated) {
+      this._moveTo(ghostSpot(this._area, s.seated, this._slotOf(s.seated)), s.seated);
+    }
     const spot = this._spot;
     if (!spot) return;
     this._setPicture(s.icon, spot.radius);
@@ -175,17 +185,21 @@ export class GhostSeat extends Phaser.GameObjects.Container {
     this._look.reset();
     this._zone.setSize(zone * 2, zone * 2);
     this.scene.tweens.killTweensOf(this);
-    this.setScale(1);
-    if (first) {
-      this.setPosition(spot.x, spot.y);
-      return;
-    }
-    this.scene.tweens.add({
-      targets: this,
-      x: spot.x,
-      y: spot.y,
-      duration: GHOST_MOVE_MS,
-      ease: 'Quad.easeOut',
+    this.setScale(1).setPosition(spot.x, spot.y);
+    if (first) return;
+    // After a purchase the next chair waits out the celebration, then appears in its own place.
+    this._waiting = true;
+    this.setVisible(false);
+    this.scene.time.delayedCall(GHOST_REAPPEAR_MS, () => {
+      this._waiting = false;
+      if (!this.scene || !this.active) return;
+      this.setVisible(this._open).setScale(0.6);
+      this.scene.tweens.add({
+        targets: this,
+        scale: 1,
+        duration: GHOST_FADE_IN_MS,
+        ease: 'Back.easeOut',
+      });
     });
   }
 

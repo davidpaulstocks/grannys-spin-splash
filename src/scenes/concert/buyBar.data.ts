@@ -60,3 +60,9 @@ export const PRESS_SCALE = 0.94;
 export const PURCHASE_POP_SCALE = 1.18;
 export const PURCHASE_POP_MS = 110;
 export const PURCHASE_LOCK_MS = 450;
+
+/** The next ghost seat stands at least this share of a wall cell away from where the last one stood. */
+export const GHOST_MIN_MOVE_SHARE = 0.8;
+/** After a seat is bought the next ghost seat stays hidden this long, ms, then fades in elsewhere. */
+export const GHOST_REAPPEAR_MS = 1500;
+export const GHOST_FADE_IN_MS = 350;

@@ -38,6 +38,9 @@ export class ShowWall {
   /** The musicians on stage, seat by seat. Changed in place by `layOut`. */
   readonly spinners: Spinner[] = [];
 
+  /** The Concert sets this: which place of the `count + 1` the ghost seat stands in (undefined: the last). */
+  ghostSlotOf: (count: number) => number | undefined = () => undefined;
+
   constructor(
     private readonly _scene: Phaser.Scene,
     private readonly _world: WorldDef,
@@ -51,11 +54,13 @@ export class ShowWall {
    */
   layOut(count: number, act = 0, reserve = 0): void {
     const old = [...this.spinners];
+    const skip = reserve > 0 ? this.ghostSlotOf(count) : undefined;
     const fresh = buildWall(
       this._scene,
       this._world,
       gigForBand(this._world, count + reserve, act),
       this._talents,
+      skip,
     );
     for (const spare of fresh.splice(count)) spare.destroy();
     fresh.forEach((spinner, seat) => {
@@ -78,6 +83,11 @@ export class ShowWall {
     });
     for (const spinner of old) spinner.destroy();
     this.spinners.splice(0, this.spinners.length, ...fresh);
+  }
+
+  /** The world this wall belongs to. */
+  get world(): WorldDef {
+    return this._world;
   }
 
   /** The mean of the musicians' speeds as fractions of full, for the wetness. */

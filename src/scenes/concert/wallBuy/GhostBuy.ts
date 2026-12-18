@@ -38,12 +38,14 @@ export class GhostBuy {
 
   /** The seat's state a few times a second: on the wall or not, and whether it can be bought now. */
   refresh(open: boolean, affordable: boolean): void {
-    this._affordable = open && affordable;
-    this._port.set(open ? (this._seat?.home ?? null) : null, affordable);
+    const waiting = this._seat?.waiting ?? false;
+    this._affordable = open && affordable && !waiting;
+    this._port.set(open && !waiting ? (this._seat?.home ?? null) : null, this._affordable);
   }
 
   /** A tap or click on the ghost: buys at once when the seat can be bought, otherwise it only wobbles. */
   tapped(): void {
+    if (this._seat?.waiting) return;
     if (this._affordable) this._onBuy();
     else this._view?.wobble();
   }

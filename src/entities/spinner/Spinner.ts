@@ -72,6 +72,8 @@ export class Spinner extends Phaser.GameObjects.Container {
   private readonly _warnGfx: Phaser.GameObjects.Image;
   private readonly _instrument: InstrumentMount | null = null;
   private readonly _picture: Phaser.GameObjects.Image | null;
+  /** A newcomer's pop-in: its size is multiplied by this while it tweens up to 1 (nothing else touches it). */
+  popScale = 1;
   private _pulse = 0;
 
   // Funfair-only: side-to-side drift (§1, world.data.ts's `movingTargets`).
@@ -223,7 +225,7 @@ export class Spinner extends Phaser.GameObjects.Container {
     this._flashGfx.setAlpha(this._pulse * PULSE_FLASH_ALPHA);
     this._instrument?.sync(this._pulse, true);
     this._updateDrowsiness(time);
-    this.setScale(1 + this._pulse * PULSE_SCALE);
+    this.setScale((1 + this._pulse * PULSE_SCALE) * this.popScale);
     this._updateDrift(dt);
   }
 
@@ -271,7 +273,7 @@ export class Spinner extends Phaser.GameObjects.Container {
 
   /** Near-max speed gets a subtle scale wobble (CLAUDE.md §5.6) — settles flat again below the threshold. */
   private _updateWobble(time: number): void {
-    const swell = 1 + this._pulse * PULSE_SCALE;
+    const swell = (1 + this._pulse * PULSE_SCALE) * this.popScale;
     if (this.currentSpeed <= WOBBLE_SPEED_THRESHOLD) {
       this.setScale(swell);
       return;
