@@ -5,8 +5,12 @@ import {
   CLIMAX_S,
   HELPER_MAX_LEVEL,
   PADLOCK_ACHIEVE_S,
+  FRONT_FULL_SHARE,
+  MULT_SAMPLE_S,
   PADLOCK_SHARES,
   PLACE_COUNT,
+  RAIN_REACH_SHARE,
+  SIM_SEED,
   PLAYER_SKILL,
   REACTION_S,
   SIM_STEP_S,
@@ -19,6 +23,11 @@ import {
   RECORD_AVG_MULT,
 } from './prizePath.data';
 import { isPrizeStep, prizeAt } from './prizePath';
+import { FRONT_LENGTH_MS } from './events/weather.data';
+import { firstFrontMs, nextFrontGapMs, pickFront } from './events/weatherRules';
+import { multiplierOf, rollShiny, rollWet } from './variants/variantRules';
+import { averageMultiplier } from './variants/variantRules';
+import type { VariantKind } from './variants/variant.data';
 import {
   blasterPrice,
   helperPrice,
@@ -54,6 +63,8 @@ export interface SimResult {
   maxBankRatio: number;
   /** Seconds at which that peak happened. */
   maxBankRatioAt: number;
+  /** The band's mean variant multiplier, sampled through play (seconds of play, multiplier). */
+  readonly multSamples: { readonly at: number; readonly mult: number }[];
   /** The biggest number seen: a price, a bonus, an income or the bank. */
   maxNumber: number;
 }
@@ -87,6 +98,7 @@ export function simulateConcert(
     rungAtRestore: [],
     maxBankRatio: 0,
     maxBankRatioAt: 0,
+    multSamples: [],
     maxNumber: 0,
   };
   let bank = 0;
@@ -107,6 +119,21 @@ export function simulateConcert(
   /** The blaster button is introduced once (half its price held, or the first padlock) and then stays. */
   let blasterShown = false;
   const lastRung = GUN_LADDER.length - 1;
+  const rng = seededRandom(SIM_SEED);
+  /** Variants by seat in the current place, and whether any shiny has ever been seen. */
+  let variants: Record<number, VariantKind> = {};
+  let shinySeen = false;
+  let purchases = 0;
+  /** The next front's start and end, in play seconds, and the one on. */
+  let frontAt = firstFrontMs() / 1000;
+  let frontEnd = -1;
+  let frontKind: string | null = null;
+  let firstFront = true;
+  let nextSample = 0;
+  const give = (seat: number, kind: VariantKind): void => {
+    if (multiplierOf(kind) > multiplierOf(variants[seat])) variants[seat] = kind;
+    if (kind === 'shiny') shinySeen = true;
+  };
 
   const offers = (): Offer[] => {
     const list: Offer[] = [];
@@ -129,8 +156,30 @@ export function simulateConcert(
       continue;
     }
     playClock += SIM_STEP_S;
+    if (playClock >= frontAt) {
+      const kindNow = pickFront(
+        { placeIndex: place, playMs: playClock * 1000, first: firstFront, menaceOut: false },
+        rng,
+      );
+      firstFront = false;
+      frontKind = kindNow;
+      frontEnd = playClock + FRONT_LENGTH_MS[kindNow] / 1000;
+      frontAt = playClock + nextFrontGapMs(rng) / 1000;
+      for (let seat = 0; seat < seats; seat++) {
+        if (kindNow === 'rain' && rng() < RAIN_REACH_SHARE[kind] && rollWet(rng)) give(seat, 'wet');
+        if (kindNow === 'rainbow' && rng() < FRONT_FULL_SHARE[kind]) give(seat, 'rainbow');
+      }
+      if (kindNow === 'goldenHour') give(Math.floor(rng() * seats), 'gold');
+    }
+    if (playClock >= frontEnd) frontKind = null;
+    const bandMult = averageMultiplier(variants, seats) * (frontKind === 'goldenHour' ? 2 : 1);
+    if (playClock >= nextSample) {
+      result.multSamples.push({ at: playClock, mult: averageMultiplier(variants, seats) });
+      nextSample += MULT_SAMPLE_S;
+    }
     bank +=
-      (incomePerSecond(seats, rung, place, helperLevel, skill) + passiveTotal(place)) * SIM_STEP_S;
+      (incomePerSecond(seats, rung, place, helperLevel, skill, bandMult) + passiveTotal(place)) *
+      SIM_STEP_S;
 
     for (let i = 0; i < PADLOCK_SHARES.length; i++) {
       const size = Math.ceil((PADLOCK_SHARES[i] ?? 1) * seatsForPlace(place));
@@ -161,6 +210,7 @@ export function simulateConcert(
       result.rungAtRestore.push(rung);
       place++;
       seats = 1;
+      variants = {};
       padlocks = 0;
       reachedAt = [];
       continue;
@@ -186,8 +236,11 @@ export function simulateConcert(
       list.find((o) => o.kind === 'helper' && bank >= o.price);
     if (!pick) continue;
     bank -= pick.price;
-    if (pick.kind === 'seat') seats++;
-    else if (pick.kind === 'blaster') {
+    if (pick.kind === 'seat') {
+      seats++;
+      purchases++;
+      if (rollShiny(purchases, shinySeen, rng)) give(seats - 1, 'shiny');
+    } else if (pick.kind === 'blaster') {
       rung++;
       if (result.firstBlasterAt === Infinity) result.firstBlasterAt = t;
     } else helperLevel++;
@@ -205,4 +258,16 @@ export function simulateConcert(
     for (let p = 0; p < restored; p++) sum += passiveIncome(p);
     return sum;
   }
+}
+
+/** A small seeded random source (mulberry32), so the simulation is the same every run. */
+export function seededRandom(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }

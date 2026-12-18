@@ -31,7 +31,9 @@ export function currentPlaceId(save: SaveData): string | null {
 }
 
 function withPlace(save: SaveData, id: string, seats: number, padlocks: number): SaveData {
-  return { ...save, concert: { ...(save.concert ?? {}), [id]: { seats, padlocks } } };
+  const variants = save.concert?.[id]?.variants;
+  const place = variants ? { seats, padlocks, variants } : { seats, padlocks };
+  return { ...save, concert: { ...(save.concert ?? {}), [id]: place } };
 }
 
 /** One more musician on the place's stage (never past its seats). */
