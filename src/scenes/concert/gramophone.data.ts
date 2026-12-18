@@ -19,7 +19,7 @@ export const CHIP_MIN_SHARE = 0.5;
 /** Look and feel. */
 export const GRAMOPHONE_DEPTH = 235;
 export const GRAMOPHONE_SIZE = 120;
-export const GRAMOPHONE_TAP_RADIUS = 72;
+export const GRAMOPHONE_TAP_RADIUS = 100;
 export const GRAMOPHONE_BOB_PX = 14;
 export const GRAMOPHONE_BOB_MS = 1400;
 /** How far below the bank number it floats. */

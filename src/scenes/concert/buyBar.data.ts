@@ -31,7 +31,7 @@ export const GHOST_ARC_PX = 8;
 export const GHOST_MOVE_MS = 320;
 export const GHOST_PICTURE_SHARE = 1.5;
 export const GHOST_PRICE_GAP = 10;
-/** A ghost seat's tap zone is never smaller than this radius (a 96 px finger target). */
-export const GHOST_MIN_ZONE_RADIUS = 48;
+/** A ghost seat's tap zone is never smaller than this radius (a 200 px finger target, about 2 cm on a phone). */
+export const GHOST_MIN_ZONE_RADIUS = 100;
 /** The blaster's slam reveal is closed by itself; the game under it keeps playing. */
 export const PRESS_SCALE = 0.94;

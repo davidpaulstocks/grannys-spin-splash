@@ -20,7 +20,7 @@ import Phaser from 'phaser';
 import { SPRITE_KEYS } from '../assets/keys';
 import type { InputManager } from '../systems/InputManager';
 import { usesTouchControls } from './touchControls';
-import { pausePoint } from '../scenes/game/gigLayout';
+import { PAUSE_HIT_SIZE, pausePoint } from '../scenes/game/gigLayout';
 
 /**
  * 96 logical px keeps the touch target at or above the 44pt/48dp minimum
@@ -60,7 +60,7 @@ export function createPauseButton(
   const baseScale = image.scaleX;
 
   const zone = scene.add
-    .zone(x, y, BUTTON_SIZE, BUTTON_SIZE)
+    .zone(x, y, PAUSE_HIT_SIZE, PAUSE_HIT_SIZE)
     .setDepth(DEPTH)
     .setInteractive({ useHandCursor: true });
 

@@ -2,7 +2,12 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { GUN_DEFS } from '../../src/entities/gun/gun.data';
 import { WORLD_DEFS } from '../../src/entities/world/world.data';
-import { BUTTON_HEIGHT, buyBarLayout, type BuyRect } from '../../src/scenes/concert/buyBarLayout';
+import {
+  BUTTON_HEIGHT,
+  BUTTON_HEIGHT_UPRIGHT,
+  buyBarLayout,
+  type BuyRect,
+} from '../../src/scenes/concert/buyBarLayout';
 import { buyOffers, nextBlasterOf, shownFor } from '../../src/scenes/concert/buyOffers';
 import type { ConcertEconomy } from '../../src/scenes/concert/concertEconomy.types';
 import { fillStep, ghostSpot } from '../../src/scenes/concert/ghostSeatRules';
@@ -54,7 +59,9 @@ describe('the buy bar layout', () => {
           expect(r.height).toBeGreaterThanOrEqual(112);
           expect(r.width).toBeGreaterThanOrEqual(MIN_TAP);
         }
-        expect(l.buttons.seat.height).toBe(BUTTON_HEIGHT);
+        expect(l.buttons.seat.height).toBe(view.portrait ? BUTTON_HEIGHT_UPRIGHT : BUTTON_HEIGHT);
+        expect(l.buttons.seat.height).toBeGreaterThanOrEqual(view.portrait ? 140 : 156);
+        expect(l.chip.width).toBeGreaterThanOrEqual(view.portrait ? 112 : 128);
       });
 
       it('keeps everything inside the view and above the clear strip upright', () => {

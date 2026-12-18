@@ -19,17 +19,24 @@ export interface BuyRect {
   readonly height: number;
 }
 
-/** A button's height, and its widest and narrowest. Never under 112 px (`MIN_TAP` is 96). */
-export const BUTTON_HEIGHT = 120;
-export const BUTTON_MAX_WIDTH = 200;
-export const BUTTON_MIN_WIDTH = 112;
+/** A button's height, and its widest and narrowest. Sideways 156 is the most the rows under the wall allow. */
+export const BUTTON_HEIGHT = 156;
+/**
+ * Upright the wall's lanes leave 264 px above the clear strip for two stacked rows: the two main
+ * buttons (MUSICIAN, BLASTER) take the lower row at 140, the later ones (HELPER and the chip) the
+ * upper row at 112 (a phone held upright scales 720 logical px to about 414 CSS px).
+ */
+export const BUTTON_HEIGHT_UPRIGHT = 140;
+export const UPPER_ROW_HEIGHT_UPRIGHT = 112;
+export const BUTTON_MAX_WIDTH = 232;
+export const BUTTON_MIN_WIDTH = 128;
 /** The gap between buttons, and the clear gap kept from the rig. */
 export const BUTTON_GAP = 12;
 const RIG_GAP = 16;
 /** The widest the rig's picture is, as a share of its height (the pistol's 665 by 760). */
 const RIG_ASPECT = 665 / 760;
 /** The reserved chip's side. */
-export const CHIP_SIZE = 112;
+export const CHIP_SIZE = 128;
 /** Upright the stack has room for two buttons a lane; sideways one row at the bottom. */
 const BOTTOM_EDGE_SIDEWAYS = MENU_EDGE;
 
@@ -56,8 +63,9 @@ export function buyBarLayout(): BuyBarLayout {
   const bottom = view.portrait
     ? view.bottom - BOTTOM_CLEAR_UPRIGHT
     : view.bottom - BOTTOM_EDGE_SIDEWAYS;
-  const rowY = bottom - BUTTON_HEIGHT;
-  const rowAbove = rowY - BUTTON_GAP - BUTTON_HEIGHT;
+  const height = view.portrait ? BUTTON_HEIGHT_UPRIGHT : BUTTON_HEIGHT;
+  const rowY = bottom - height;
+  const rowAbove = rowY - BUTTON_GAP - UPPER_ROW_HEIGHT_UPRIGHT;
   const width = (lane: { from: number; to: number }, across: number): number =>
     Math.max(
       BUTTON_MIN_WIDTH,
@@ -67,7 +75,7 @@ export function buyBarLayout(): BuyBarLayout {
     x,
     y,
     width: w,
-    height: BUTTON_HEIGHT,
+    height,
   });
   if (view.portrait) {
     const wl = width(laneLeft, 1);
@@ -77,9 +85,14 @@ export function buyBarLayout(): BuyBarLayout {
       buttons: {
         seat: rect(laneLeft.to - wl, rowY, wl),
         blaster: rect(laneRight.from, rowY, wr),
-        helper: rect(laneLeft.to - wl, rowAbove, wl),
+        helper: { ...rect(laneLeft.to - wl, rowAbove, wl), height: UPPER_ROW_HEIGHT_UPRIGHT },
       },
-      chip: { x: laneRight.from, y: rowAbove, width: CHIP_SIZE, height: CHIP_SIZE },
+      chip: {
+        x: laneRight.from,
+        y: rowAbove,
+        width: UPPER_ROW_HEIGHT_UPRIGHT,
+        height: UPPER_ROW_HEIGHT_UPRIGHT,
+      },
     };
   }
   const wl = width(laneLeft, 2);
