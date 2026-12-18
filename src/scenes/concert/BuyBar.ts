@@ -31,6 +31,7 @@ import { ItemChip } from './ItemChip';
 import { itemOffers } from './rewardedAsk';
 import { isComplete } from './concertState';
 import { helperFaceKey } from './helperFace';
+import { BuyTeaching } from './teach/BuyTeaching';
 import { WallBuy } from './wallBuy/WallBuy';
 import { mouseBuying } from './wallBuy/wallBuyRules';
 
@@ -50,6 +51,8 @@ export interface BuyBarConfig {
   readonly counter: () => { x: number; y: number };
   /** Makes the purchase (charges, saves, shows); true when bought. */
   readonly buy: (kind: BuyKind) => boolean;
+  /** A climax or a ride is under way: the teaching hand keeps away. */
+  readonly blocked?: () => boolean;
 }
 
 export class BuyBar {
@@ -64,6 +67,7 @@ export class BuyBar {
   private _offers: BuyOffers | null = null;
   private _mouse: boolean | null = null;
   private readonly _wall: WallBuy;
+  private readonly _teach: BuyTeaching;
   private _stopView: () => void;
 
   constructor(private readonly _c: BuyBarConfig) {
@@ -71,6 +75,7 @@ export class BuyBar {
     for (const kind of KINDS) this._addButton(kind, rects[kind]);
     this._ghost = this._newGhost();
     this._wall = new WallBuy(_c.scene, _c.input, (kind) => this.press(kind));
+    this._teach = new BuyTeaching(_c.scene);
     this._chip = new ItemChip(_c.scene, buyBarLayout().chip, _c.input, (kind) =>
       this._chipBought(kind),
     );
@@ -109,6 +114,8 @@ export class BuyBar {
     else this._buttons.get(kind)?.pop();
     const bought = this._c.buy(kind);
     if (bought) {
+      const origin = this._mouse ? this._ghost.point : (this._buttons.get('seat')?.point ?? null);
+      this._teach.bought(kind, origin, this._ghost.home, this._pictures.get('seat') ?? null);
       pourCoins({
         scene: this._c.scene,
         from,
@@ -139,6 +146,7 @@ export class BuyBar {
     this._stopView = () => undefined;
     this._chip.destroy();
     this._wall.destroy();
+    this._teach.destroy();
   }
 
   /** The "next one now" video was watched: the bank is topped up to the price and the purchase runs as any other. */
@@ -230,6 +238,19 @@ export class BuyBar {
       coins,
       icon: this._seatIcon(seated),
     });
+    this._teach.refresh({
+      offers,
+      shown,
+      coins,
+      busy: this._busy,
+      seated,
+      helperLevel: save.concertHelperLevel ?? 0,
+      blocked: c.run.leaving || (c.blocked?.() ?? false),
+      mouse,
+      pointOf: (kind) => this._teachPoint(kind, mouse),
+      ghost: this._ghost.point,
+      seatButton: this._buttons.get('seat')?.point ?? null,
+    });
     const priceOf = (price: number | null, on: boolean): number | null => (on ? price : null);
     this._wall.refresh({
       items: {
@@ -257,6 +278,12 @@ export class BuyBar {
     this._mouse = mouse;
     this._wall.setActive(mouse);
     this._chip.place(mouse ? this._wall.chipRect : buyBarLayout().chip);
+  }
+
+  /** Where a press for `kind` lands: its corner button for a finger, the ghost, rig or bubble for a mouse. */
+  private _teachPoint(kind: BuyKind, mouse: boolean): { x: number; y: number } | null {
+    if (!mouse) return this._buttons.get(kind)?.point ?? null;
+    return kind === 'seat' ? this._ghost.point : this._wall.point(kind);
   }
 
   private _seatIcon(seated: number): ReturnType<typeof iconFor> | undefined {

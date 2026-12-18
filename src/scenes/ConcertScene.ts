@@ -141,6 +141,7 @@ export class ConcertScene extends Phaser.Scene {
       seated: () => kit.wall.spinners.length,
       counter: () => ({ x: kit.counter.x, y: kit.counter.y }),
       buy: (kind) => this.buy(kind),
+      blocked: () => this._padlocks?.frozen === true || this._padlocks?.inClimax === true,
     });
     warmOpening(kit);
     this._hud = new ConcertHud({

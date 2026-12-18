@@ -96,6 +96,8 @@ export interface SaveData {
   finaleSeen: boolean;
   /** The gestures (hold, tap, sweep) the player has performed in a show, so the hint hand stops teaching them. Absent from older saves; the default-merge fills in `[]`. */
   gesturesDone: string[];
+  /** The Concert's first purchases already taught with the hand ('seat', 'blaster', 'helper'), or bought before it came. Absent from older saves; the default-merge fills in `[]`. */
+  teachDone: string[];
   /** How many real taps (a press and release in place) the player has made on a struck instrument, counted up to the teaching's cap (scenes/show/tapTeaching.ts). Absent from older saves; the default-merge fills in 0. */
   tapsMade: number;
   /** Random seed that deals this player's experiment arms (0 until dealt). Absent from older saves; read as 0. */

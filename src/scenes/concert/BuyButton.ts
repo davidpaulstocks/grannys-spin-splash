@@ -8,9 +8,9 @@
 import Phaser from 'phaser';
 
 import type { InputManager } from '../../systems/InputManager';
-import { drawCoinIcon, drawNoteIcon } from '../../ui/icons';
-import { addBaked, bakeGraphics, bakeGraphicsRect, textureIsLive } from '../../utils/bake';
+import { addBaked, bakeGraphicsRect } from '../../utils/bake';
 import { COLOUR, COLOUR_HEX, shade } from '../../utils/colour';
+import { COIN_KEY, ensureBits, NOTE_KEY, PIXEL_KEY } from './buyButtonArt';
 import { paintedFace, type UiName } from './uiArt';
 import { formatCount } from '../../utils/formatCount';
 import { textStyle } from '../../utils/typography';
@@ -18,6 +18,9 @@ import {
   BAR_DEPTH,
   BOUNCE_MS,
   BOUNCE_SCALE,
+  READY_GAP_MS,
+  READY_GLOW_ALPHA,
+  SHORT_TINT,
   COIN_RADIUS,
   FILL_BAR_HEIGHT,
   FILL_BAR_INSET,
@@ -32,12 +35,9 @@ import {
   SHORT_ALPHA,
 } from './buyBar.data';
 import type { BuyRect } from './buyBarLayout';
+import { glow } from './wallBuy/wallBuyArt';
 
-const PIXEL_KEY = 'buybar-pixel';
-const COIN_KEY = 'buybar-coin';
-const NOTE_KEY = 'buybar-note';
-const NOTE_SIZE = 44;
-const PIXEL_HALF = 2;
+const GLOW_SPAN_SHARE = 0.62;
 const TRACK_ALPHA = 0.3;
 const PICTURE_TOP = 20;
 const PRICE_ROW_FROM_TOP = 80;
@@ -64,6 +64,9 @@ export class BuyButton extends Phaser.GameObjects.Container {
   private readonly _fill: Phaser.GameObjects.Image;
   private readonly _price: Phaser.GameObjects.Text;
   private readonly _coin: Phaser.GameObjects.Image;
+  private readonly _glow: Phaser.GameObjects.Image;
+  private _glowTween: Phaser.Tweens.Tween | null = null;
+  private _grey = false;
   private _picture: Phaser.GameObjects.Image | null = null;
   private _pictureKey: string | null = null;
   private _ready = false;
@@ -93,6 +96,9 @@ export class BuyButton extends Phaser.GameObjects.Container {
       ready: this._plate(COLOUR.mintGreen, 'buy_ready'),
       locked: this._plate(COLOUR.softSlate, 'buy_locked'),
     };
+    this._glow = glow(scene, Math.max(this._w, this._h) * GLOW_SPAN_SHARE)
+      .setVisible(false)
+      .setAlpha(0);
     this._plates.ready.setVisible(false);
     this._plates.locked.setVisible(false);
     ensureBits(scene);
@@ -113,6 +119,7 @@ export class BuyButton extends Phaser.GameObjects.Container {
       .text(0, 0, '', textStyle('bodyL', COLOUR_HEX.ink, COLOUR_HEX.cloud))
       .setOrigin(0, 0.5);
     this.add([
+      this._glow,
       this._plates.short,
       this._plates.ready,
       this._plates.locked,
@@ -147,6 +154,8 @@ export class BuyButton extends Phaser.GameObjects.Container {
   pop(): void {
     this._bounce?.stop();
     this._bounce = null;
+    this._glowTween?.stop();
+    this._glow.setVisible(false);
     this._ready = false;
     this._setLocked(true);
     this.scene.tweens.add({
@@ -167,6 +176,7 @@ export class BuyButton extends Phaser.GameObjects.Container {
     this._picture?.destroy();
     const image = this.scene.add.image(0, -this._h / 2 + PICTURE_TOP + PICTURE_BOX / 2, key);
     image.setScale(Math.min(PICTURE_BOX / image.width, PICTURE_BOX / image.height));
+    if (this._grey) image.setTint(SHORT_TINT);
     this._picture = image;
     this.add(image);
   }
@@ -189,6 +199,7 @@ export class BuyButton extends Phaser.GameObjects.Container {
     const ready = share >= 1 && !s.busy;
     this._setLocked(s.busy);
     if (!this._popping && ready !== this._ready) this._setReady(ready);
+    this._setGrey(share < 1);
     this.setAlpha(share >= 1 ? 1 : SHORT_ALPHA);
   }
 
@@ -215,6 +226,16 @@ export class BuyButton extends Phaser.GameObjects.Container {
     this._showFace();
   }
 
+  /** A button the bank cannot pay for yet: its face and picture are tinted grey. */
+  private _setGrey(grey: boolean): void {
+    if (grey === this._grey) return;
+    this._grey = grey;
+    for (const part of [this._plates.short, this._plates.locked, this._picture]) {
+      if (grey) part?.setTint(SHORT_TINT);
+      else part?.clearTint();
+    }
+  }
+
   private _showFace(): void {
     this._plates.locked.setVisible(this._locked);
     this._plates.ready.setVisible(!this._locked && this._ready);
@@ -226,6 +247,9 @@ export class BuyButton extends Phaser.GameObjects.Container {
     this._showFace();
     this._bounce?.stop();
     this._bounce = null;
+    this._glowTween?.stop();
+    this._glowTween = null;
+    this._glow.setVisible(false);
     this.setScale(1);
     if (!ready) return;
     this._bounce = this.scene.tweens.add({
@@ -234,6 +258,17 @@ export class BuyButton extends Phaser.GameObjects.Container {
       duration: BOUNCE_MS,
       yoyo: true,
       repeat: -1,
+      repeatDelay: READY_GAP_MS,
+      ease: 'Sine.easeInOut',
+    });
+    this._glow.setVisible(true).setAlpha(0);
+    this._glowTween = this.scene.tweens.add({
+      targets: this._glow,
+      alpha: READY_GLOW_ALPHA,
+      duration: BOUNCE_MS,
+      yoyo: true,
+      repeat: -1,
+      repeatDelay: READY_GAP_MS,
       ease: 'Sine.easeInOut',
     });
   }
@@ -244,6 +279,8 @@ export class BuyButton extends Phaser.GameObjects.Container {
     this.setVisible(on);
     this.scene.tweens.killTweensOf(this);
     this._bounce = null;
+    this._glowTween?.stop();
+    this._glow.setVisible(false);
     this._ready = false;
     if (!on) return;
     this.setScale(0);
@@ -258,17 +295,4 @@ export class BuyButton extends Phaser.GameObjects.Container {
       },
     });
   }
-}
-
-/** Bakes the coin, the pixel the bars are made of and the note a picture-less button shows. */
-function ensureBits(scene: Phaser.Scene): void {
-  if (!textureIsLive(scene, COIN_KEY)) {
-    bakeGraphics(scene, COIN_KEY, COIN_RADIUS + 2, (g) => {
-      drawCoinIcon(g, COIN_RADIUS, COLOUR.sunnyGold, shade(COLOUR.sunnyGold, LIP_SHADE));
-    });
-  }
-  bakeGraphics(scene, PIXEL_KEY, PIXEL_HALF, (g) => {
-    g.fillStyle(0xffffff, 1).fillRect(-PIXEL_HALF, -PIXEL_HALF, PIXEL_HALF * 2, PIXEL_HALF * 2);
-  });
-  bakeGraphics(scene, NOTE_KEY, NOTE_SIZE, (g) => drawNoteIcon(g, NOTE_SIZE, COLOUR.ink));
 }

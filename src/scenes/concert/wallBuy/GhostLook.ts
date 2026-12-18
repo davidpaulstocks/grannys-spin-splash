@@ -1,14 +1,17 @@
 /**
- * Makes the ghost seat read as a button for a mouse: a price pill behind its number, a lift under
- * the pointer, a pulse while the seat can be afforded, and a hit area just over the ring (a finger
- * keeps the generous one). A finger's ghost is exactly as it was.
+ * Gives the ghost seat its states. Short of coins it is calm and faded; once the seat can be
+ * afforded it is fully opaque, a warm glow comes up behind it and it breathes (a finger or a mouse
+ * alike). A mouse also gets a lift under the pointer and a snug hit area (a finger keeps the
+ * generous one). The price pill under the seat shows in both modes: cream while short, mint when ready.
  */
 
 import type Phaser from 'phaser';
 
 import { addBaked, bakeGraphicsRect } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
+import { GHOST_GLOW_ALPHA, GHOST_UNREADY_ALPHA } from '../buyBar.data';
 import {
+  GHOST_GLOW_LOW,
   GHOST_HOVER_SCALE,
   GHOST_PULSE_MS,
   GHOST_PULSE_SCALE,
@@ -29,6 +32,8 @@ export class GhostLook {
   private _radius = 0;
   private _tween: Phaser.Tweens.Tween | null = null;
   private _pill: Phaser.GameObjects.Image | null = null;
+  private _glow: Phaser.GameObjects.Image | null = null;
+  private _glowTween: Phaser.Tweens.Tween | null = null;
 
   constructor(
     private readonly _scene: Phaser.Scene,
@@ -49,6 +54,15 @@ export class GhostLook {
       this._size();
       this.pill();
     }
+    this._apply();
+  }
+
+  /** The glow image behind the ring (rebuilt with the ring); it shows only while the seat is ready. */
+  attachGlow(image: Phaser.GameObjects.Image): void {
+    this._glowTween?.stop();
+    this._glowTween = null;
+    this._glow = image;
+    this._key = '';
     this._apply();
   }
 
@@ -75,7 +89,6 @@ export class GhostLook {
   pill(): void {
     this._pill?.destroy();
     this._pill = null;
-    if (!this._mouse) return;
     const w = Math.ceil((this._price.width + PILL_PAD_X * 2) / PILL_STEP) * PILL_STEP;
     const h = Math.round(this._price.height + PILL_PAD_Y * 2);
     const key = `ghost-pill|${w}x${h}`;
@@ -114,10 +127,10 @@ export class GhostLook {
     this._key = key;
     this._tween?.stop();
     this._tween = null;
-    if (!this._mouse) {
-      this._host.setScale(1);
-      return;
-    }
+    this._glowTween?.stop();
+    this._glowTween = null;
+    this._host.setAlpha(this._ready ? 1 : GHOST_UNREADY_ALPHA);
+    this._glow?.setVisible(this._ready).setAlpha(GHOST_GLOW_ALPHA);
     if (this._hover) {
       this._tween = this._scene.tweens.add({
         targets: this._host,
@@ -133,6 +146,16 @@ export class GhostLook {
         repeat: -1,
         ease: 'Sine.easeInOut',
       });
+      if (this._glow) {
+        this._glowTween = this._scene.tweens.add({
+          targets: this._glow,
+          alpha: GHOST_GLOW_ALPHA * GHOST_GLOW_LOW,
+          duration: GHOST_PULSE_MS,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+        });
+      }
     } else {
       this._tween = this._scene.tweens.add({ targets: this._host, scale: 1, duration: HOVER_MS });
     }

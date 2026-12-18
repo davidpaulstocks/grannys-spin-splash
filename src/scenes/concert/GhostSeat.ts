@@ -1,9 +1,12 @@
 /**
- * The ghost seat: the next musician's place on the wall, drawn as a dashed ring holding the next
- * instrument's picture faintly, with an arc that fills as the bank nears the seat's price and the
- * price under it. Tapping it buys the seat. It stands where the newcomer will appear (the last
- * place of the next band layout) and moves there after each purchase. The ring and each arc step
- * are baked textures, swapped as the bank grows; nothing is drawn by a live Graphics object.
+ * The ghost seat: the next musician's empty chair on the wall. It is drawn as a soft translucent
+ * disc holding a faded picture of the next instrument, a dashed cream rim, a bold plus badge and
+ * the price in a pill below (it is deliberately not a target: no studs, no bullseye, and water
+ * passes through it without reacting). While the bank is short it is calm and faded; once the
+ * seat can be bought it glows warm gold, breathes and bounces. A gold arc over the rim fills as the
+ * bank nears the price. Tapping it buys the seat. It stands where the newcomer will appear (the
+ * last place of the next band layout) and moves there after each purchase. Everything is baked
+ * textures swapped as the bank grows; nothing is drawn by a live Graphics object.
  */
 
 import Phaser from 'phaser';
@@ -17,8 +20,11 @@ import { formatCount } from '../../utils/formatCount';
 import { textStyle } from '../../utils/typography';
 import {
   GHOST_ALPHA,
-  GHOST_BACKING_ALPHA,
-  GHOST_BACKING_OUTLINE,
+  GHOST_FILL_ALPHA,
+  GHOST_GLOW_SPAN,
+  GHOST_PLUS_REACH,
+  GHOST_PLUS_SHARE,
+  GHOST_RIM_ALPHA,
   GHOST_ARC_PX,
   GHOST_ARC_STEPS,
   GHOST_DASHES,
@@ -31,16 +37,17 @@ import {
   PURCHASE_POP_MS,
   PURCHASE_POP_SCALE,
 } from './buyBar.data';
-import { uiKey } from './uiArt';
 import { fillStep, ghostSpot, type GhostSpot } from './ghostSeatRules';
 import { GhostLook } from './wallBuy/GhostLook';
+import { warmGlow } from './teach/teachArt';
 
 const TWO_PI = Math.PI * 2;
 const TOP = -Math.PI / 2;
 const BAKE_PAD = 4;
-/** The painted ring's picture is this many radii across (its studs lie just outside the radius) and this opaque. */
-const GHOST_PAINTED_SPAN = 2.25;
-const GHOST_PAINTED_ALPHA = 1;
+const RIM_SHADOW_EXTRA = 3;
+const PLUS_ANGLE = -Math.PI / 4;
+const PLUS_STROKE = 0.26;
+const PLUS_OUTLINE = 4;
 
 /** What the ghost needs to show once per refresh. */
 export interface GhostState {
@@ -55,6 +62,8 @@ export interface GhostState {
 }
 
 export class GhostSeat extends Phaser.GameObjects.Container {
+  private _glow: Phaser.GameObjects.Image | null = null;
+  private _plus: Phaser.GameObjects.Image | null = null;
   private _backing: Phaser.GameObjects.Image | null = null;
   private _ring: Phaser.GameObjects.Image | null = null;
   private _arc: Phaser.GameObjects.Image | null = null;
@@ -173,51 +182,75 @@ export class GhostSeat extends Phaser.GameObjects.Container {
   }
 
   private _buildRing(radius: number): void {
+    this._glow?.destroy();
     this._backing?.destroy();
-    const backKey = `ghost-back|${Math.round(radius)}`;
+    this._ring?.destroy();
+    this._plus?.destroy();
+    this._glow = warmGlow(this.scene, radius * GHOST_GLOW_SPAN, radius).setVisible(false);
+    this._look.attachGlow(this._glow);
+    const backKey = `ghost-chair|${Math.round(radius)}`;
     bakeGraphics(this.scene, backKey, radius + BAKE_PAD, (g) => {
-      g.fillStyle(COLOUR.cloud, GHOST_BACKING_ALPHA).fillCircle(0, 0, radius);
-      g.lineStyle(GHOST_BACKING_OUTLINE, COLOUR.ink, 0.85).strokeCircle(0, 0, radius);
+      g.fillStyle(COLOUR.cloud, GHOST_FILL_ALPHA).fillCircle(0, 0, radius);
     });
     this._backing = addBaked(this.scene, backKey);
-    this.add(this._backing);
-    this._stack();
-    const painted = uiKey(this.scene, 'ghost_ring');
-    if (painted) {
-      this._ring?.destroy();
-      const ring = this.scene.add.image(0, 0, painted).setAlpha(GHOST_PAINTED_ALPHA);
-      this._ring = ring.setScale((radius * GHOST_PAINTED_SPAN) / ring.width);
-      this.add(this._ring);
-      this._stack();
-      return;
-    }
-    const key = `ghost-ring|${Math.round(radius)}`;
-    const half = radius + GHOST_RING_PX + BAKE_PAD;
-    bakeGraphics(this.scene, key, half, (g) => {
+    const rimKey = `ghost-rim|${Math.round(radius)}`;
+    bakeGraphics(this.scene, rimKey, radius + GHOST_RING_PX + BAKE_PAD, (g) => {
       const step = TWO_PI / GHOST_DASHES;
-      g.lineStyle(GHOST_RING_PX, COLOUR.ink, 0.95);
-      for (let i = 0; i < GHOST_DASHES; i++) {
-        g.beginPath();
-        g.arc(0, 0, radius, i * step, i * step + step * GHOST_DASH_SHARE);
-        g.strokePath();
+      for (const [width, colour, alpha] of [
+        [GHOST_RING_PX + RIM_SHADOW_EXTRA, COLOUR.ink, 0.35],
+        [GHOST_RING_PX, COLOUR.cloud, GHOST_RIM_ALPHA],
+      ] as const) {
+        g.lineStyle(width, colour, alpha);
+        for (let i = 0; i < GHOST_DASHES; i++) {
+          g.beginPath();
+          g.arc(0, 0, radius, i * step, i * step + step * GHOST_DASH_SHARE);
+          g.strokePath();
+        }
       }
     });
-    this._ring?.destroy();
-    this._ring = addBaked(this.scene, key);
-    this.add(this._ring);
+    this._ring = addBaked(this.scene, rimKey);
+    this._plus = this._buildPlus(radius);
+    this.add([this._glow, this._backing, this._ring, this._plus]);
     this._stack();
+  }
+
+  /** The bold plus badge on the rim's upper right: a gold disc with an ink outline and a thick ink plus. */
+  private _buildPlus(radius: number): Phaser.GameObjects.Image {
+    const r = Math.round(radius * GHOST_PLUS_SHARE);
+    const key = `ghost-plus|${r}`;
+    bakeGraphics(this.scene, key, r + BAKE_PAD, (g) => {
+      g.fillStyle(COLOUR.sunnyGold, 1).fillCircle(0, 0, r);
+      g.lineStyle(PLUS_OUTLINE, COLOUR.ink, 1).strokeCircle(0, 0, r);
+      g.lineStyle(r * PLUS_STROKE, COLOUR.ink, 1);
+      g.lineBetween(-r * 0.5, 0, r * 0.5, 0).lineBetween(0, -r * 0.5, 0, r * 0.5);
+    });
+    const reach = radius * GHOST_PLUS_REACH;
+    return addBaked(this.scene, key).setPosition(
+      Math.cos(PLUS_ANGLE) * reach,
+      Math.sin(PLUS_ANGLE) * reach,
+    );
   }
 
   /** Puts the parts in drawing order: backing, ring, arc, picture, then the price and the tap zone. */
   private _stack(): void {
-    const order = [this._backing, this._ring, this._arc, this._picture, this._price, this._zone];
+    const order = [
+      this._glow,
+      this._backing,
+      this._ring,
+      this._arc,
+      this._picture,
+      this._plus,
+      this._price,
+      this._zone,
+    ];
     for (const part of order) if (part) this.bringToTop(part);
   }
 
   private _setArc(radius: number, step: number): void {
     this._arc?.destroy();
     this._arc = null;
-    if (step <= 0) return;
+    // A full arc would hide the dashed rim: once the seat can be bought the glow says so instead.
+    if (step <= 0 || step >= GHOST_ARC_STEPS) return;
     const key = `ghost-arc|${Math.round(radius)}|${step}`;
     bakeGraphics(this.scene, key, radius + GHOST_ARC_PX + BAKE_PAD, (g) => {
       g.lineStyle(GHOST_ARC_PX, step >= GHOST_ARC_STEPS ? COLOUR.mintGreen : COLOUR.sunnyGold, 1);

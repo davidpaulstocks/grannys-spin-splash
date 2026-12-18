@@ -29,7 +29,6 @@ const NAMES: readonly UiName[] = [
   'buy_ready',
   'buy_saving',
   'buy_locked',
-  'ghost_ring',
   'clapper',
   'gramophone',
   'offer_card',

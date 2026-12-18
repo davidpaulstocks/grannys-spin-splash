@@ -157,6 +157,7 @@ export class SaveManager {
       paint: DEFAULT_PAINT,
       finaleSeen: false,
       gesturesDone: [],
+      teachDone: [],
       tapsMade: 0,
       experimentSeed: 0,
       experimentArms: {},
