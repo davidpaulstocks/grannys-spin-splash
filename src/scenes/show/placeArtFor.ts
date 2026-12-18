@@ -7,19 +7,27 @@
 import type Phaser from 'phaser';
 
 import { prefetchPictures, type ArtPicture } from '../../utils/artGate';
+import { GUN_DEFS } from '../../entities/gun/gun.data';
 import { view } from '../../utils/view';
 import { isFreed, isRestored, nextPlace } from '../../systems/Journey';
 import { saveManager } from '../../systems/SaveManager';
+import { rigArtFor } from './rig/BarrelRig';
+import { rigKindFor } from './rig/rigRules';
 import { mapPanelPictures, nextPlaceAfter, placePictures } from './placeArt';
 
 /** The pictures of `worldId`'s show for the screen as it is held now. */
 export function showArtFor(worldId: string): readonly ArtPicture[] {
   const save = saveManager.load();
-  return placePictures(worldId, {
+  const pictures = placePictures(worldId, {
     portrait: view.portrait,
     restored: isRestored(save, worldId),
     freed: isFreed(save, worldId),
   });
+  // The blaster's rear view is fetched by the show's own preload: it was still missing at the seam after a purchase.
+  const gun = GUN_DEFS.find((g) => g.id === save.selectedGunId);
+  if (!gun) return pictures;
+  const rig = rigArtFor(gun.id, rigKindFor(gun.rarity));
+  return pictures.some((p) => p.key === rig.key) ? pictures : [...pictures, rig];
 }
 
 /** The map panels the map will need after a show of `placeId`: around it and around where Granny goes next. */

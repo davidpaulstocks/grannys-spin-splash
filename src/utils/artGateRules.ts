@@ -29,3 +29,29 @@ export function gateStep(
   if (loading) return 'wait';
   return retried ? 'timeout' : 'retry';
 }
+
+/** A wait shorter than this, ms, is not worth a loading screen (it would only flash). */
+export const GATE_SCREEN_AFTER_MS = 250;
+
+/** True once a gate has waited long enough to show the loading screen. */
+export function gateScreenDue(elapsedMs: number): boolean {
+  return elapsedMs >= GATE_SCREEN_AFTER_MS;
+}
+
+/** How far through the wait is, 0 to 1: the share of `total` pictures that have arrived. */
+export function gateProgress(total: number, missing: number): number {
+  if (total <= 0) return 1;
+  return Math.min(1, Math.max(0, (total - missing) / total));
+}
+
+/** The test link that delays one picture (`?slowart=<ms>`), so the loading screen can be seen. */
+const SLOW_ART_PARAM = 'slowart';
+/** The longest delay honoured, ms (a little under the gate's timeout, so the screen can still be left by the picture arriving). */
+const SLOW_ART_MAX_MS = 7000;
+
+/** The delay, ms, that `?slowart=` asks for, or 0 when it is absent or not a positive number. */
+export function slowArtDelay(search: string): number {
+  const raw = Number(new URLSearchParams(search).get(SLOW_ART_PARAM));
+  if (!Number.isFinite(raw) || raw <= 0) return 0;
+  return Math.min(raw, SLOW_ART_MAX_MS);
+}
