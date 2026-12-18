@@ -49,6 +49,8 @@ export class ShowPay {
   private _stolen = 0;
   /** Every coin pays this many times as much (a golden hour's 2x); 1 is the usual. */
   coinScale = 1;
+  /** What each musician pays as a multiple of an ordinary one (the Concert's variants); 1 for all by default. */
+  payWeight: (spinner: Spinner) => number = () => 1;
 
   private _gun: GunDef;
 
@@ -129,7 +131,7 @@ export class ShowPay {
     const multiplier = this.groove.level * this._gun.coinBoost * this.coinScale * (frenzy ? 2 : 1);
     const paid = this._score.tick(
       deltaMs,
-      spinners.map((s) => payFor(s.playingState)),
+      spinners.map((s) => payFor(s.playingState) * this.payWeight(s)),
       multiplier,
     );
     if (paid <= 0) return;
@@ -137,7 +139,7 @@ export class ShowPay {
     this._fountain.throwCoins(
       spinners
         .filter((s) => payFor(s.playingState) > 0)
-        .map((s) => ({ x: s.x, y: s.y, pay: payFor(s.playingState) })),
+        .map((s) => ({ x: s.x, y: s.y, pay: payFor(s.playingState) * this.payWeight(s) })),
       this._d.coinPoint(),
     );
   }

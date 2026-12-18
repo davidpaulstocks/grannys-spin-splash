@@ -16,6 +16,7 @@ import type Phaser from 'phaser';
 import type { ConcertScene } from '../scenes/ConcertScene';
 import type { ConcertBuyKind, ConcertDebugState } from '../scenes/concert/concertDebugHooks';
 import type { WeatherKind } from '../scenes/concert/events/weather.data';
+import type { VariantKind } from '../scenes/concert/variants/variant.data';
 import { CONCERT_SCENE } from '../scenes/concert/concertRouting';
 import { stepGame } from './stepper';
 
@@ -33,6 +34,8 @@ export interface ConcertDebug {
   soak(): void;
   /** Starts a weather front now: 'rain', 'rainbow', 'heatwave' or 'goldenHour'. */
   weather(kind: WeatherKind): boolean;
+  /** Gives musician `seat` (0 first) a variant: 'shiny', 'wet', 'rainbow' or 'gold'. */
+  variant(seat: number, kind: VariantKind): boolean;
   step(ms: number): void;
 }
 
@@ -51,6 +54,7 @@ export function installConcertDebug(game: Phaser.Game): ConcertDebug {
     send: (kind) => scene()?.debugHooks().send(kind),
     soak: () => scene()?.debugHooks().soak(),
     weather: (kind) => scene()?.debugHooks().weather(kind) ?? false,
+    variant: (seat, kind) => scene()?.debugHooks().variant(seat, kind) ?? false,
     step: (ms) => stepGame(game, ms),
   };
 }

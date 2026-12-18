@@ -79,3 +79,21 @@ export const SIM_STEP_S = 0.25;
 export const MAX_NUMBER = 10_000_000;
 /** Prices are rounded to this many significant figures. */
 export const PRICE_DIGITS = 2;
+
+/** Share of the band a model player has at full speed when a front is on (rainbow turns those Rainbow). */
+export const FRONT_FULL_SHARE = { slow: 0.4, middling: 0.65, fast: 0.85 } as const;
+/** Share of the band that newly reaches full speed during a rain front (each may then turn Wet). */
+export const RAIN_REACH_SHARE = { slow: 0.25, middling: 0.35, fast: 0.5 } as const;
+/** The seed of the simulation's random source, so every run plays the same fronts. */
+export const SIM_SEED = 20261218;
+/** How often the simulation samples the band's mean variant multiplier, in seconds. */
+export const MULT_SAMPLE_S = 10;
+
+/**
+ * Prices are set against the nominal band's income times this: musician variants, fronts and
+ * golden hours make a real band earn more than the nominal one, so every seat, blaster and helper
+ * price waits this much longer (one constant, never a hand-picked price). Fitted to the simulation.
+ */
+export const VARIANT_PRICE_BASIS = 1.2;
+/** The Garden is a player's first minutes, before any front: it is priced as it was; later places use the basis. */
+export const VARIANT_PRICE_FROM_PLACE = 1;

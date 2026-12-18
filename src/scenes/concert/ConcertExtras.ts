@@ -11,6 +11,7 @@ import type { ConcertBank } from './ConcertBank';
 import { ConcertAds } from './ConcertAds';
 import { ConcertEventDriver } from './ConcertEventDriver';
 import { WeatherFront } from './events/WeatherFront';
+import { VariantLayer } from './variants/VariantLayer';
 import type { WeatherKind } from './events/weather.data';
 import type { ConcertKit } from './concertKit.types';
 import type { ConcertRun } from './concertFrame';
@@ -24,6 +25,7 @@ export class ConcertExtras {
   private readonly _passive: PassiveIncome;
   private readonly _ads: ConcertAds;
   private readonly _weather: WeatherFront;
+  private readonly _variants: VariantLayer;
 
   constructor(
     kit: ConcertKit,
@@ -33,6 +35,7 @@ export class ConcertExtras {
   ) {
     this._events = new ConcertEventDriver(kit, _run.placeId);
     this._weather = new WeatherFront(kit, _run.placeId);
+    this._variants = new VariantLayer(kit, _run.placeId, () => this._weather.running);
     this._passive = new PassiveIncome(passiveRate(save, _run.placeId));
     this._ads = new ConcertAds(kit, _run, _bank);
     concertStarted(_run.placeId);
@@ -63,10 +66,16 @@ export class ConcertExtras {
     const run = this._run;
     this._events.update(delta, run.started, run.padlocks);
     this._weather.update(delta, run.started);
+    this._variants.update();
     const coins = this._passive.tick(run.started ? delta : 0);
     if (coins > 0) this._bank.give(coins);
     this._ads.update(delta);
     for (const minute of sessionClock.advance(delta, run.live)) minuteReached(minute);
+  }
+
+  /** The musician variants (dev tools). */
+  get variants(): VariantLayer {
+    return this._variants;
   }
 
   /** Dev tools: a weather front starts at once. */
@@ -77,6 +86,7 @@ export class ConcertExtras {
   /** A purchase of `kind` went through. */
   bought(kind: 'seat' | 'blaster' | 'helper'): void {
     boughtThisSession[kind]++;
+    if (kind === 'seat') this._variants.seatBought();
     concertBought(kind, boughtThisSession[kind]);
   }
 

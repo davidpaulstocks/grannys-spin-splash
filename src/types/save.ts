@@ -121,6 +121,8 @@ export interface SaveData {
 export interface ConcertPlace {
   seats: number;
   padlocks: number;
+  /** Musician variants by seat index (scenes/concert/variants): 'shiny' | 'wet' | 'rainbow' | 'gold'. */
+  variants?: Record<number, string>;
 }
 
 export interface SaveMigration<From, To> {

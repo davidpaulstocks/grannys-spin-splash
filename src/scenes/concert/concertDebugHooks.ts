@@ -9,6 +9,7 @@ import type { ConcertKit } from './concertKit.types';
 import type { ConcertExtras } from './ConcertExtras';
 import type { ConcertRun } from './concertFrame';
 import type { WeatherKind } from './events/weather.data';
+import type { VariantKind } from './variants/variant.data';
 
 /** What can be bought. The buy bar buys all three. */
 export type ConcertBuyKind = 'seat' | 'blaster' | 'helper';
@@ -32,6 +33,7 @@ export interface ConcertDebugState {
   /** Each musician on stage: where it is, how visible and its charge (0 to 1). */
   readonly musicians: readonly {
     readonly seat: number;
+    readonly variant: string | null;
     readonly x: number;
     readonly y: number;
     readonly alpha: number;
@@ -63,6 +65,8 @@ export interface ConcertDebugHooks {
   soak(): void;
   /** Starts a weather front at once (rain, rainbow, heatwave, goldenHour); false if one is on. */
   weather(kind: WeatherKind): boolean;
+  /** Gives musician `seat` (0 first) a variant now; true when it changed. */
+  variant(seat: number, kind: VariantKind): boolean;
 }
 
 /** Builds the hooks over the Concert's kit; `buy` is the scene's own purchase. */
@@ -87,6 +91,7 @@ export function makeConcertDebugHooks(
       groove: kit.pay.groove.level,
       musicians: kit.wall.spinners.map((s, seat) => ({
         seat,
+        variant: extras.variants.variants[seat] ?? null,
         x: Math.round(s.x),
         y: Math.round(s.y),
         alpha: s.alpha,
@@ -111,5 +116,6 @@ export function makeConcertDebugHooks(
     },
     soak: () => kit.drylings.soak(),
     weather: (kind) => extras.forceWeather(kind),
+    variant: (seat, kind) => extras.variants.give(seat, kind),
   };
 }

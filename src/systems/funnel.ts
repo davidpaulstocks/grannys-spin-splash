@@ -227,3 +227,21 @@ export function rewardedOffered(what: 'gramophone' | 'item', step: 'visible' | '
 export function rewardedWatched(what: 'gramophone' | 'item'): void {
   poki.measure('rewarded', what, 'complete');
 }
+
+/** The Concert's weather front names in the funnel. */
+export type WeatherFunnelKind = 'rain' | 'rainbow' | 'heatwave' | 'goldenHour';
+
+/** A weather front began: `weather/<rain|rainbow|heat|gold>/start`. */
+export function weatherStarted(kind: WeatherFunnelKind): void {
+  const name = kind === 'heatwave' ? 'heat' : kind === 'goldenHour' ? 'gold' : kind;
+  poki.measure('weather', name, 'start');
+}
+
+const variantsSeen = new Set<string>();
+
+/** A musician became `kind` for the first time this session: `variant/<shiny|wet|rainbow|gold>/first`. */
+export function variantFirst(kind: string): void {
+  if (variantsSeen.has(kind)) return;
+  variantsSeen.add(kind);
+  poki.measure('variant', kind, 'first');
+}
