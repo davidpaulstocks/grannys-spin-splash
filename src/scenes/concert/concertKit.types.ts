@@ -72,6 +72,8 @@ export interface ConcertKit {
   readonly ghost: GhostPort;
   /** Where water, presses and the aim meet the blaster crate. */
   readonly crate: GhostPort;
+  /** The golden gramophone's target port: water and presses that reach it pop it. */
+  readonly gramophone: GhostPort;
   readonly bloom: ColourBloom | null;
   readonly pay: ShowPay;
   readonly music: MusicReactions;

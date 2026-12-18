@@ -1,3 +1,5 @@
+import type { PortCharge } from './wallBuy/GhostPort';
+
 /** The Concert's rewarded placements: the golden gramophone and the "next one now" chip. */
 
 /** How long it floats across the top once an event has called it, ms (a display length, not an ad pacer: no clock ever calls it). */
@@ -15,7 +17,21 @@ export const DOUBLE_PAY_EVERY_MS = 250;
 export const CHIP_MIN_SHARE = 0.5;
 
 /** Look and feel. */
-export const GRAMOPHONE_DEPTH = 235;
+/** Behind the water jet (depth 20) and the splashes (21), so it is a target on the wall, not a layer over it. */
+export const GRAMOPHONE_DEPTH = 19;
+/** The offer bubble and the pop's burst sit over everything. */
+export const BUBBLE_DEPTH = 240;
+/** The pop's burst: coins thrown out, their reach (times the gramophone's size) and how long it takes, ms. */
+export const POP_COINS = 8;
+export const POP_REACH = 1.1;
+export const POP_MS = 520;
+export const POP_FLASH_GROW = 2.6;
+/** A shot that reaches the gramophone pops it at once: one hit is enough. */
+export const GRAMOPHONE_CHARGE: PortCharge = { buyMs: 1, particleMs: 1, tapMs: 1 };
+/** The "2x" badge on its horn: its size share of the picture and its offset, px. */
+export const BADGE_SHARE = 0.42;
+export const BADGE_DX = 0.34;
+export const BADGE_DY = 0.3;
 export const GRAMOPHONE_SIZE = 120;
 export const GRAMOPHONE_TAP_RADIUS = 60;
 export const GRAMOPHONE_BOB_PX = 14;

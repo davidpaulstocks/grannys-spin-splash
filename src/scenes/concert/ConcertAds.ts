@@ -58,6 +58,7 @@ export class ConcertAds {
       _kit.input,
       () => void this._accept(),
       () => this._visit.dismiss(),
+      _kit.gramophone,
     );
     scene.events.once('shutdown', () => {
       this._gramophone.destroy();

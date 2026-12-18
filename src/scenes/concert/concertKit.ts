@@ -63,6 +63,7 @@ import type { ConcertKit, ConcertKitConfig } from './concertKit.types';
 import { EnemyPort } from './enemy/EnemyPort';
 import { GuestPort } from './guests/GuestPort';
 import { CRATE_CHARGE } from './wallBuy/crate.data';
+import { GRAMOPHONE_CHARGE } from './gramophone.data';
 import { GhostPort } from './wallBuy/GhostPort';
 import { CONCERT_FRENZY_MS, CONCERT_WALL_ACT, COUNTER_DEPTH } from './concertPlay.data';
 
@@ -158,6 +159,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
   const enemies = new EnemyPort();
   const ghost = new GhostPort();
   const crate = new GhostPort(CRATE_CHARGE);
+  const gramophone = new GhostPort(GRAMOPHONE_CHARGE);
   const aimPoints = (): typeof visitors.aimPoints => [
     ...visitors.aimPoints,
     ...drylings.aimPoints,
@@ -165,6 +167,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
     ...enemies.aimPoints,
     ...ghost.aimPoints,
     ...crate.aimPoints,
+    ...gramophone.aimPoints,
   ];
   const juice = new ShowJuice({
     scene,
@@ -187,6 +190,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
         guests.tryBlock(particle) ||
         ghost.tryBlock(particle) ||
         crate.tryBlock(particle) ||
+        gramophone.tryBlock(particle) ||
         visitors.tryBlock(particle),
     },
     onHit: (spinner, x, y) => juice.hit(spinner, scene.time.now, { x, y }),
@@ -208,7 +212,8 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
       enemies.tapAt(point) ||
       guests.tapAt(point) ||
       ghost.tapAt(point) ||
-      crate.tapAt(point),
+      crate.tapAt(point) ||
+      gramophone.tapAt(point),
     onHit: (spinner, time) => {
       if (frenzy.active) pay.frenzyTap(spinner);
       juice.hit(spinner, time);
@@ -234,6 +239,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
   fire.assist = assistFor(placeIndex);
   ghost.hand = () => fire.hand;
   crate.hand = () => fire.hand;
+  gramophone.hand = () => fire.hand;
   const kind = rigKindFor(gun.rarity);
   if (barrelViewFor(placeIndex) && BarrelRig.ready(scene, kind, gun.id)) {
     const rig = new BarrelRig(scene, kind, gun.id);
@@ -257,6 +263,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
     enemies,
     ghost,
     crate,
+    gramophone,
     bloom,
     pay,
     music: new MusicReactions(scene, world, gigFor(world, GIGS_PER_VENUE - 1)),
