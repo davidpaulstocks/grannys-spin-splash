@@ -59,16 +59,16 @@ describe('the Concert economy simulation (strategy report section 7.2)', () => {
     expect(longestWait(middling, 6 * MINUTE, 15 * MINUTE)).toBeLessThanOrEqual(35);
   });
 
-  it('buys the first new blaster between 40 and 70 s', () => {
-    expect(middling.firstBlasterAt).toBeGreaterThanOrEqual(40);
+  it('buys the first new blaster between 35 and 70 s (40 before the Garden asked for 3 and 4 of its 8 seats)', () => {
+    expect(middling.firstBlasterAt).toBeGreaterThanOrEqual(35);
     expect(middling.firstBlasterAt).toBeLessThanOrEqual(70);
   });
 
-  it('restores the Garden in 100 to 150 s (slow at most 220 s, fast at least 75 s)', () => {
+  it('restores the Garden in 100 to 150 s (slow at most 220 s, fast at least 70 s; 75 before the first two Garden padlocks came at 3 and 4 of its 8 seats)', () => {
     expect(middling.restoredAt[0]).toBeGreaterThanOrEqual(100);
     expect(middling.restoredAt[0]).toBeLessThanOrEqual(150);
     expect(slow.restoredAt[0]).toBeLessThanOrEqual(220);
-    expect(fast.restoredAt[0]).toBeGreaterThanOrEqual(75);
+    expect(fast.restoredAt[0]).toBeGreaterThanOrEqual(70);
   });
 
   it('restores the Kitchen, Workshop and Toy Shop at 170-330 / 340-520 / 530-740 s (cumulative; the lower bounds were 240 / 400 / 580 before the prizes were paid, and the Toy Shop bound fell from 540 when helpers stopped being a purchase: it is 539 s now, 544 s before)', () => {

@@ -1,7 +1,8 @@
 /**
  * The Concert's buy bar: the wall is the only place to buy, on every device. The ghost seat buys
- * the next musician (water on it, or a tap) and the blaster in Granny's hands buys the next blaster
- * (a tap or click on the rig), each disclosed one at a time by `buyBarShown`. A purchase pours coins
+ * the next musician and the blaster crate, a glowing prize hovering in a free spot of the wall, buys
+ * the next blaster (each by water held on it, blasts, or a tap), each disclosed one at a time by
+ * `buyBarShown`. After a blaster the crate charges for a while. A purchase pours coins
  * from the bank's counter to the target, then the scene's own purchase runs. State is read a few
  * times a second, not every frame. A slot is kept for the "next one now" chip.
  */
@@ -16,7 +17,9 @@ import { saveManager } from '../../systems/SaveManager';
 import { pourCoins } from '../../ui/CoinPour';
 import { readDeviceFacts } from '../../ui/touchControls';
 import { onViewChange } from '../../utils/view';
+import { isPaused, markBlasterBought, pauseShare, sinceBlasterBought } from './blasterPause';
 import { BAR_DEPTH, BAR_REFRESH_MS, PURCHASE_LOCK_MS } from './buyBar.data';
+import { rigFootprint } from './buyBarLayout';
 import { buyOffers, priceOf, shownFor, type BuyKind, type BuyOffers } from './buyOffers';
 import type { ConcertBank } from './ConcertBank';
 import type { ConcertEconomy } from './concertEconomy.types';
@@ -30,6 +33,9 @@ import { pacedShown } from './surprise/pacedShown';
 import { pacingAllows } from './surprise/pacing';
 import { BuyTeaching } from './teach/BuyTeaching';
 import { seatIcon, seatPicture } from './seatPicture';
+import { crateSearchFor } from './wallBuy/crateLayout';
+import { crateSpot } from './wallBuy/crateRules';
+import { CrateBuy } from './wallBuy/CrateBuy';
 import { GhostBuy } from './wallBuy/GhostBuy';
 import type { GhostPort } from './wallBuy/GhostPort';
 import { WallBuy } from './wallBuy/WallBuy';
@@ -42,6 +48,8 @@ export interface BuyBarConfig {
   readonly input: InputManager;
   /** Where water and presses meet the ghost seat. */
   readonly ghost: GhostPort;
+  /** Where water and presses meet the blaster crate. */
+  readonly crate: GhostPort;
   readonly bank: ConcertBank;
   readonly economy: ConcertEconomy;
   readonly run: ConcertRun;
@@ -66,13 +74,24 @@ export class BuyBar {
   private _sinceRefresh = BAR_REFRESH_MS;
   private _offers: BuyOffers | null = null;
   private readonly _wall: WallBuy;
+  private readonly _crate: CrateBuy;
+  private _crateKey = '';
   private readonly _teach: BuyTeaching;
   private _stopView: () => void;
 
   constructor(private readonly _c: BuyBarConfig) {
     this._gb = new GhostBuy(_c.scene, _c.ghost, () => this.press('seat'));
     this._ghost = this._newGhost();
-    this._wall = new WallBuy(_c.scene, _c.input, (kind) => this.press(kind));
+    this._wall = new WallBuy(_c.scene);
+    this._crate = new CrateBuy(
+      _c.scene,
+      _c.crate,
+      () => this.press('blaster'),
+      () => {
+        const r = rigFootprint();
+        return { x: r.x + r.width / 2, y: r.y + r.height * 0.35 };
+      },
+    );
     this._teach = new BuyTeaching(_c.scene);
     this._chip = new ItemChip(_c.scene, this._wall.chipRect, _c.input, (kind) =>
       this._chipBought(kind),
@@ -86,6 +105,7 @@ export class BuyBar {
   /** One frame: reads the state a few times a second. */
   update(deltaMs: number): void {
     this._gb.update(deltaMs);
+    this._crate.update(deltaMs);
     this._sinceRefresh += deltaMs;
     if (this._sinceRefresh < BAR_REFRESH_MS) return;
     this._sinceRefresh = 0;
@@ -93,7 +113,7 @@ export class BuyBar {
   }
 
   /**
-   * A press on the rig or on the ghost seat (or the water filling its ring). The purchase is made at
+   * A press on the crate or on the ghost seat (or the water filling its ring). The purchase is made at
    * once; the target pops and locks for a moment, and the pour of coins is only the flourish after it.
    */
   press(kind: BuyKind): void {
@@ -103,14 +123,15 @@ export class BuyBar {
     const have = this._c.bank.coins;
     if (price === null || price === undefined || have < price) return;
     this._busy = true;
-    const to = (kind === 'seat' ? this._ghost.point : this._wall.point(kind)) ?? this._c.counter();
+    const to = (kind === 'seat' ? this._ghost.point : this._crate.point) ?? this._c.counter();
     const from = this._c.counter();
     if (kind === 'seat') {
       this._ghost.pop();
       this._gb.reset();
-    } else this._wall.pop(kind);
+    } else this._crate.burst();
     const bought = this._c.buy(kind);
     if (bought) {
+      if (kind === 'blaster') markBlasterBought(Date.now());
       this._teach.bought(kind, from, this._ghost.home, this._pictures.get('seat') ?? null);
       pourCoins({
         scene: this._c.scene,
@@ -142,6 +163,7 @@ export class BuyBar {
     this._stopView = () => undefined;
     this._chip.destroy();
     this._wall.destroy();
+    this._crate.destroy();
     this._gb.destroy();
     this._teach.destroy();
   }
@@ -169,6 +191,7 @@ export class BuyBar {
     this._ghost.destroy();
     this._ghost = this._newGhost();
     this._wall.relayout();
+    this._crateKey = '';
     this._chip.place(this._wall.chipRect);
     this._refresh();
   }
@@ -217,21 +240,49 @@ export class BuyBar {
       busy: this._busy,
       seated,
       blocked: c.run.leaving || (c.blocked?.() ?? false),
-      pointOf: (kind) => (kind === 'seat' ? this._ghost.point : this._wall.point(kind)),
+      pointOf: (kind) => (kind === 'seat' ? this._ghost.point : this._crate.point),
     });
+    this._refreshCrate(seated, open, shown.blaster, offers, coins);
     this._wall.refresh({
       items: {
         seat: {
           picture: this._pictures.get('seat') ?? null,
           price: shown.musician ? offers.seat : null,
         },
-        blaster: {
-          picture: this._pictures.get('blaster') ?? null,
-          price: shown.blaster ? (offers.blaster?.price ?? null) : null,
-        },
+        blaster: { picture: null, price: null },
       },
       coins,
-      busy: this._busy,
+    });
+  }
+
+  /** The blaster crate: where it hovers (searched again when the band or the window changes) and what it says. */
+  private _refreshCrate(
+    seated: number,
+    ghostOpen: boolean,
+    shown: boolean,
+    offers: BuyOffers,
+    coins: number,
+  ): void {
+    const c = this._c;
+    const finger = c.input.isTouchAim();
+    const key = `${seated}|${ghostOpen}|${finger}`;
+    if (key !== this._crateKey) {
+      this._crateKey = key;
+      this._crate.place(crateSpot(crateSearchFor(wallAreaFor(c.world), seated, ghostOpen, finger)));
+    }
+    const blaster = offers.blaster;
+    const since = sinceBlasterBought(Date.now());
+    const paused = isPaused(since);
+    const price = blaster?.price ?? 0;
+    this._crate.refresh({
+      open: shown && blaster !== null,
+      ready: blaster !== null && coins >= price && !this._busy,
+      paused,
+      pauseShare: pauseShare(since),
+      gunId: blaster?.gunId ?? null,
+      price,
+      held: price > 0 ? coins / price : 0,
+      mouse: usingMouse(readDeviceFacts(c.scene.game), finger),
     });
   }
 }

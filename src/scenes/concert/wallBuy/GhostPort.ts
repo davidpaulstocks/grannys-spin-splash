@@ -19,7 +19,21 @@ import {
   type GhostCharge,
   type GhostTarget,
 } from './ghostCharge';
-import { GHOST_PARTICLE_MS, GHOST_REACH_PAD, GHOST_TAP_MS } from './ghostCharge.data';
+import { GHOST_BUY_MS, GHOST_PARTICLE_MS, GHOST_REACH_PAD, GHOST_TAP_MS } from './ghostCharge.data';
+
+/** How much water buys the target, and what one landed shot and one press count for. */
+export interface PortCharge {
+  readonly buyMs: number;
+  readonly particleMs: number;
+  readonly tapMs: number;
+}
+
+/** The ghost seat's own amounts. */
+export const GHOST_PORT_CHARGE: PortCharge = {
+  buyMs: GHOST_BUY_MS,
+  particleMs: GHOST_PARTICLE_MS,
+  tapMs: GHOST_TAP_MS,
+};
 
 export class GhostPort {
   /** Where the player's hand is (the crosshair); set once the fire control exists. */
@@ -32,6 +46,9 @@ export class GhostPort {
   private _affordable = false;
   private _charge: GhostCharge = EMPTY_CHARGE;
 
+  /** @param _amounts how much water buys this target (the blaster crate takes a little more than the ghost seat) */
+  constructor(private readonly _amounts: PortCharge = GHOST_PORT_CHARGE) {}
+
   /** Sets where the ghost stands (null when it is not on the wall) and whether the seat can be bought right now. */
   public set(target: GhostTarget | null, affordable: boolean): void {
     this._target = target;
@@ -41,7 +58,7 @@ export class GhostPort {
 
   /** How full the ring is, 0 to 1. */
   public get share(): number {
-    return chargeShare(this._charge);
+    return chargeShare(this._charge, this._amounts.buyMs);
   }
 
   /** True while the seat can be bought and the aim is on it. */
@@ -67,7 +84,7 @@ export class GhostPort {
   /** One frame: the ring drains when the water stops, and fills the purchase when it is full. */
   public update(dtMs: number): void {
     this._charge = stepCharge(this._charge, dtMs);
-    if (!this._affordable || !isCharged(this._charge)) return;
+    if (!this._affordable || !isCharged(this._charge, this._amounts.buyMs)) return;
     this._charge = EMPTY_CHARGE;
     this.onFull();
   }
@@ -81,7 +98,7 @@ export class GhostPort {
       return false;
     }
     particle.blockAndRecycle();
-    this._charge = addWater(this._charge, GHOST_PARTICLE_MS);
+    this._charge = addWater(this._charge, this._amounts.particleMs, this._amounts.buyMs);
     this.onSplash(particle.x, particle.y);
     return true;
   }
@@ -94,7 +111,7 @@ export class GhostPort {
       this.onShort();
       return false;
     }
-    this._charge = addWater(this._charge, GHOST_TAP_MS);
+    this._charge = addWater(this._charge, this._amounts.tapMs, this._amounts.buyMs);
     this.onSplash(at.x, at.y);
     return true;
   }

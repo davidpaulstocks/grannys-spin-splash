@@ -67,6 +67,8 @@ export interface ConcertKit {
   readonly guests: GuestPort;
   /** Where water, presses and the aim meet the ghost seat (scenes/concert/wallBuy). */
   readonly ghost: GhostPort;
+  /** Where water, presses and the aim meet the blaster crate. */
+  readonly crate: GhostPort;
   readonly bloom: ColourBloom | null;
   readonly pay: ShowPay;
   readonly music: MusicReactions;

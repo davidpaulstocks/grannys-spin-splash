@@ -5,6 +5,13 @@ export const PADLOCKS = 3;
 /** The first two padlocks break when the whole band at this share of the place's seats is at full speed; the third at all of them. */
 export const PADLOCK_SHARES: readonly [number, number] = [0.5, 0.75];
 
+/** The Garden, the first place: its first two padlocks come at these shares of its seats (3 and 4 of 8), a newcomer's reachable early goal. */
+export const FIRST_PLACE_PADLOCK_SHARES: readonly [number, number] = [0.375, 0.5];
+/** A padlock is due when all but this many of the seated musicians play at full speed, until the player has earned one themselves. */
+export const FORGIVEN_MUSICIANS = 1;
+/** A first launch's promise flash breaks the first padlock as a gift: forgiveness lasts while the tour holds no more than this many broken padlocks, so it covers the first one the player earns. */
+export const FORGIVEN_WHILE_BROKEN_AT_MOST = 1;
+
 /** Seats for the first four places of the journey (Garden, Kitchen, Workshop, Toy Shop). */
 export const SEATS_FIRST_PLACES: readonly number[] = [8, 9, 10, 11];
 /** From the fifth place on, one more seat every this many places. */

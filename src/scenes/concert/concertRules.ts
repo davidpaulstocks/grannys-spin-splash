@@ -8,6 +8,9 @@ import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { fullBand } from '../show/showRules';
 import {
   BLASTER_SHOW_SHARE,
+  FIRST_PLACE_PADLOCK_SHARES,
+  FORGIVEN_MUSICIANS,
+  FORGIVEN_WHILE_BROKEN_AT_MOST,
   OPENING_SEATS,
   PADLOCK_SHARES,
   PADLOCKS,
@@ -29,27 +32,53 @@ export function seatsFor(placeId: string): number {
   return world ? Math.min(table, fullBand(world)) : table;
 }
 
-/** The band sizes at which the three padlocks come due: ceil(0.5 n), ceil(0.75 n), n. */
-export function padlockMilestones(seats: number): readonly [number, number, number] {
+/** The shares of a place's seats at which its first two padlocks come due: lower in the first place, the newcomer's first. */
+function padlockShares(placeId?: string): readonly [number, number] {
+  return placeId !== undefined && placeId === MAP_PLACES[0]?.id
+    ? FIRST_PLACE_PADLOCK_SHARES
+    : PADLOCK_SHARES;
+}
+
+/** The band sizes at which the three padlocks come due: a share of the seats for the first two (the first place asks less), then all of them. */
+export function padlockMilestones(
+  seats: number,
+  placeId?: string,
+): readonly [number, number, number] {
   const n = Math.max(1, Math.floor(seats));
-  return [Math.ceil(n * PADLOCK_SHARES[0]), Math.ceil(n * PADLOCK_SHARES[1]), n];
+  const [a, b] = padlockShares(placeId);
+  return [Math.ceil(n * a), Math.ceil(n * b), n];
 }
 
 /** The band size the next padlock waits for, or null when every padlock is broken. */
-export function nextMilestone(seats: number, padlocksBroken: number): number | null {
-  const marks = padlockMilestones(seats);
+export function nextMilestone(
+  seats: number,
+  padlocksBroken: number,
+  placeId?: string,
+): number | null {
+  const marks = padlockMilestones(seats, placeId);
   return padlocksBroken >= PADLOCKS ? null : marks[Math.max(0, padlocksBroken)];
 }
 
-/** True when a full band of `playing` musicians out of `seated` should break the next padlock. */
+/**
+ * True when a band of `playing` musicians (at full speed) out of `seated` should break the next
+ * padlock. `forgive` lets that many musicians be missing (one, until the player has broken a
+ * padlock themselves).
+ */
 export function padlockDue(
   fullBandSize: number,
   seated: number,
   playing: number,
   padlocksBroken: number,
+  placeId?: string,
+  forgive = 0,
 ): boolean {
-  const mark = nextMilestone(fullBandSize, padlocksBroken);
-  return mark !== null && seated >= mark && playing >= seated;
+  const mark = nextMilestone(fullBandSize, padlocksBroken, placeId);
+  return mark !== null && seated >= mark && playing >= Math.max(1, seated - forgive);
+}
+
+/** Musicians a padlock forgives: `FORGIVEN_MUSICIANS` until the player has earned a padlock (the promise flash's gift is the first), then none. */
+export function forgivenFor(padlocksBrokenEver: number): number {
+  return padlocksBrokenEver > FORGIVEN_WHILE_BROKEN_AT_MOST ? 0 : FORGIVEN_MUSICIANS;
 }
 
 export interface BuyBarInputs {

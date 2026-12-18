@@ -11,6 +11,7 @@ import Phaser from 'phaser';
 
 import { audioOrchestra } from '../../audio/AudioOrchestra';
 import { waterSound } from '../../audio/WaterSound';
+import { SpinnerState } from '../../entities/spinner/spinner.types';
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import type { WorldDef } from '../../entities/world/world.types';
 import { leaderRescued, padlockBroken } from '../../systems/funnel';
@@ -28,13 +29,19 @@ import { concertLeaderSpotFor } from './concertLeaderSpot';
 import { padlockBonus } from './concertEconomy';
 import { onFullBand, type ConcertRun } from './concertFrame';
 import type { ConcertKit } from './concertKit.types';
-import { nextPlaceId } from './concertRules';
-import { breakPadlock } from './concertState';
+import { forgivenFor, nextPlaceId } from './concertRules';
+import { breakPadlock, padlocksBroken } from './concertState';
 import { busPictures } from './busArt';
 import { prefetchBusMap } from './bus/busMapLoad';
 import { HintRings } from './HintRings';
 import { PREFETCH_FROM_PADLOCKS, WAITING_GLOW_REACH, WAITING_PULSE_MS } from './padlock.data';
-import { bandCentre, fullBandMoment, padlockPoint, padlockWaiting } from './padlockRules';
+import {
+  bandCentre,
+  forgivenFull,
+  fullBandMoment,
+  padlockPoint,
+  padlockWaiting,
+} from './padlockRules';
 
 /** The combo accent's top level, sounded when a padlock breaks. */
 const PADLOCK_COMBO_LEVEL = 5;
@@ -62,9 +69,14 @@ export class ConcertPadlocks {
   private _prefetched = false;
   /** A padlock bonus the comet has not delivered yet (paid at once if the climax is skipped first). */
   private _owed = 0;
+  /** Musicians the next padlock forgives (one until the player has broken a padlock themselves). */
+  private _forgive: number;
+  /** The band was one short of full last frame (a rising edge sets off the padlock). */
+  private _nearly = false;
 
   constructor(private readonly _d: PadlocksDeps) {
     const { scene, kit, run } = _d;
+    this._forgive = forgivenFor(padlocksBroken(_d.store.load()));
     this._fx = new ClimaxFx(scene);
     this._hints = new HintRings(scene);
     this._place = Math.max(
@@ -103,14 +115,25 @@ export class ConcertPadlocks {
   fullBand(time: number): void {
     const { kit, run, store, world } = this._d;
     if (this._busy || run.leaving) return;
-    const moment = fullBandMoment(run.totalSeats, kit.wall.spinners.length, run.padlocks);
+    const seated = kit.wall.spinners.length;
+    const full = this._fullCount();
+    const moment = fullBandMoment(
+      run.totalSeats,
+      seated,
+      run.padlocks,
+      world.id,
+      full,
+      this._forgive,
+    );
     if (moment === 'frenzy') {
-      onFullBand(kit, run, time);
+      // A band already in a Frenzy (a forgiven padlock set it off) is not given a second one.
+      if (!kit.frenzy.active) onFullBand(kit, run, time);
       return;
     }
     const n = run.padlocks;
     run.padlocks = n + 1;
     store.save(breakPadlock(store.load(), world.id));
+    this._forgive = forgivenFor(padlocksBroken(store.load()));
     padlockBroken(world.id, n + 1);
     if (run.padlocks >= PREFETCH_FROM_PADLOCKS) this._prefetch();
     run.lastFrenzyAt = time;
@@ -134,14 +157,36 @@ export class ConcertPadlocks {
     this._fx.destroy();
   }
 
+  /** Musicians at full speed now. */
+  private _fullCount(): number {
+    return this._d.kit.wall.spinners.filter((s) => s.playingState === SpinnerState.FULL).length;
+  }
+
+  /** A newcomer's padlock is set off when the band is one short of whole and the padlock is due (a rising edge). */
+  private _checkForgiven(time: number): void {
+    const { kit, run, world } = this._d;
+    const seated = kit.wall.spinners.length;
+    const waiting = padlockWaiting(run.totalSeats, seated, run.padlocks, world.id);
+    // Not during the first launch's promise flash (the run has not started): it is a preview, not play.
+    const nearly =
+      waiting && run.started && !this._busy && !run.leaving && !kit.frenzy.active
+        ? forgivenFull(seated, this._fullCount(), this._forgive)
+        : false;
+    const rose = nearly && !this._nearly;
+    this._nearly = nearly;
+    if (rose) this.fullBand(time);
+  }
+
   /** Every frame, even while the Concert itself holds still or is leaving, so the effects play out. */
   private _update(time: number, delta: number): void {
     if (this.frozen) return;
     this._fx.update(delta);
     this._climax.update(time, delta);
     const { kit, run } = this._d;
+    this._checkForgiven(time);
     if (this._busy || run.leaving || kit.frenzy.active || time < this._nextPulseAt) return;
-    if (!padlockWaiting(run.totalSeats, kit.wall.spinners.length, run.padlocks)) return;
+    if (!padlockWaiting(run.totalSeats, kit.wall.spinners.length, run.padlocks, this._d.world.id))
+      return;
     this._nextPulseAt = time + WAITING_PULSE_MS;
     this._hints.pulse(kit.wall.spinners);
     if (!kit.leader?.caged) return;

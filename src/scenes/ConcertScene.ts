@@ -31,6 +31,7 @@ import { saveManager } from '../systems/SaveManager';
 import type { ShowSceneData } from '../types/sceneData';
 import { COLOUR } from '../utils/colour';
 import { takeSeat, warmOpening } from './concert/concertBand';
+import { loadCappedSave } from './concert/bankCap';
 import { BuyBar } from './concert/BuyBar';
 import { PaintPicker } from './concert/PaintPicker';
 import { leaveByBus } from './concert/busDeparture';
@@ -85,7 +86,7 @@ export class ConcertScene extends Phaser.Scene {
 
   /** Resolves the place (the one asked for, else the player's current one), Granny and the blaster. */
   init(data: Partial<ShowSceneData>): void {
-    const save = saveManager.load();
+    const save = loadCappedSave(saveManager, ECONOMY);
     this._world = showWorldFor(data.worldId ?? currentPlaceId(save) ?? DEFAULT_WORLD_ID);
     this._grannyId = data.grannyId ?? save.selectedGrannyId ?? DEFAULT_GRANNY_ID;
     const id = data.gunId ?? save.selectedGunId ?? DEFAULT_GUN_ID;
@@ -140,6 +141,7 @@ export class ConcertScene extends Phaser.Scene {
       world: this._world,
       input: kit.input,
       ghost: kit.ghost,
+      crate: kit.crate,
       bank: this._bank,
       economy: ECONOMY,
       run,

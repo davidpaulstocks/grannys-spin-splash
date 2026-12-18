@@ -17,8 +17,8 @@ export interface GhostCharge {
 export const EMPTY_CHARGE: GhostCharge = { ms: 0, idleMs: 0 };
 
 /** The charge after `ms` more water lands (capped at the buying amount). */
-export function addWater(c: GhostCharge, ms: number): GhostCharge {
-  return { ms: Math.min(GHOST_BUY_MS, c.ms + ms), idleMs: 0 };
+export function addWater(c: GhostCharge, ms: number, buyMs: number = GHOST_BUY_MS): GhostCharge {
+  return { ms: Math.min(buyMs, c.ms + ms), idleMs: 0 };
 }
 
 /** The charge after `dtMs` of time: it holds for a moment, then drains. */
@@ -31,13 +31,13 @@ export function stepCharge(c: GhostCharge, dtMs: number): GhostCharge {
 }
 
 /** How full the ring is, 0 to 1. */
-export function chargeShare(c: GhostCharge): number {
-  return Math.min(1, c.ms / GHOST_BUY_MS);
+export function chargeShare(c: GhostCharge, buyMs: number = GHOST_BUY_MS): number {
+  return Math.min(1, c.ms / buyMs);
 }
 
 /** True once enough water has landed to buy the seat. */
-export function isCharged(c: GhostCharge): boolean {
-  return c.ms >= GHOST_BUY_MS;
+export function isCharged(c: GhostCharge, buyMs: number = GHOST_BUY_MS): boolean {
+  return c.ms >= buyMs;
 }
 
 /** The ring's step (0 to `steps`) for a charge share. */
