@@ -27,6 +27,7 @@ import type { EntranceDebug, RevealDebug } from './dev/revealDebug';
 import type { MapDebug } from './dev/mapDebug';
 import type { ConcertDebug } from './dev/concertDebug';
 import type { ShowDebug } from './dev/showDebug';
+import { restartWhenSettled } from './utils/settledRestart';
 import { setViewSize, view } from './utils/view';
 import * as poki from './poki';
 import { BootScene } from './scenes/BootScene';
@@ -195,7 +196,7 @@ async function boot(): Promise<void> {
       if (RELAID_SCENES.includes(key)) scene.scene.restart();
       else if (turned && RESTARTED_ON_TURN.includes(key)) {
         scene.scene.restart(scene.scene.settings.data);
-      }
+      } else if (key === 'ConcertScene') restartWhenSettled(scene);
     }
   };
   // A frame that is animated to its new size can fire its last resize event before it has

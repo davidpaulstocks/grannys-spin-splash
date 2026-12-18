@@ -52,6 +52,7 @@ import { visitorScale } from '../show/showRules';
 import { ShowVisitors } from '../show/ShowVisitors';
 import { ShowWall } from '../show/ShowWall';
 import { assistFor, barrelViewFor } from '../show/skill/skillRules';
+import { ghostReserve } from './concertBand';
 import { helperIntervalFor, helperSpots, helpersNow } from './concertHelpers';
 import type { ConcertKit, ConcertKitConfig } from './concertKit.types';
 import { CONCERT_FRENZY_MS, CONCERT_WALL_ACT, COUNTER_DEPTH } from './concertPlay.data';
@@ -65,7 +66,7 @@ export type { ConcertKit, ConcertKitConfig } from './concertKit.types';
 export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
   const { scene, world, talents, gun } = c;
   const wall = new ShowWall(scene, world, talents);
-  wall.layOut(c.seats, CONCERT_WALL_ACT);
+  wall.layOut(c.seats, CONCERT_WALL_ACT, ghostReserve(c.seats, c.totalSeats));
   const band = (): typeof wall.spinners => wall.spinners;
   const granny = new Granny(
     scene,
