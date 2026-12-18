@@ -1,6 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { ART_GATE_TIMEOUT_MS, gateStep } from '../../src/utils/artGateRules';
+import {
+  ART_GATE_TIMEOUT_MS,
+  GATE_SCREEN_AFTER_MS,
+  gateProgress,
+  gateScreenDue,
+  gateStep,
+  slowArtDelay,
+} from '../../src/utils/artGateRules';
 
 /** config.ts pulls in Phaser (which needs a canvas); the art lists only want the canvas sizes. */
 vi.mock('../../src/config', () => ({ GAME_WIDTH: 1280, GAME_HEIGHT: 720 }));
@@ -55,5 +62,27 @@ describe('what to prefetch for a place', () => {
     expect(mapPanelPictures('nowhere', true, size)).toEqual([]);
     expect(nextPlaceAfter('garden')).toBe('kitchen');
     expect(nextPlaceAfter('space')).toBe('space');
+  });
+});
+
+describe('the loading screen at the gate', () => {
+  it('stays away for a short wait and comes after a quarter of a second', () => {
+    expect(gateScreenDue(GATE_SCREEN_AFTER_MS - 1)).toBe(false);
+    expect(gateScreenDue(GATE_SCREEN_AFTER_MS)).toBe(true);
+  });
+
+  it('reports the share of pictures that have arrived', () => {
+    expect(gateProgress(4, 4)).toBe(0);
+    expect(gateProgress(4, 1)).toBe(0.75);
+    expect(gateProgress(0, 0)).toBe(1);
+    expect(gateProgress(2, 5)).toBe(0);
+  });
+
+  it('reads the slow picture test link, ignoring nonsense and capping it', () => {
+    expect(slowArtDelay('?slowart=3000')).toBe(3000);
+    expect(slowArtDelay('?slowart=999999')).toBe(7000);
+    expect(slowArtDelay('?slowart=abc')).toBe(0);
+    expect(slowArtDelay('?slowart=-5')).toBe(0);
+    expect(slowArtDelay('')).toBe(0);
   });
 });
