@@ -11,9 +11,17 @@ import { RENDER_SCALE, sceneCameraFit, setSceneCameraFit } from '../../config';
 import { view } from '../../utils/view';
 import { revealFrame } from './revealTiming';
 
-/** Frames `scene`'s camera for the reveal and returns the call that hands it back. */
+type Fit = ((camera: Phaser.Cameras.Scene2D.Camera) => void) | null;
+
+/** The fit a scene had before its first open reveal, and how many reveals are open (they can overlap). */
+const BORROWED = new WeakMap<Phaser.Scene, { before: Fit; open: number }>();
+
+/** Frames `scene`'s camera for the reveal and returns the call that hands it back (once the last open reveal has). */
 export function borrowCameraForReveal(scene: Phaser.Scene): () => void {
-  const before = sceneCameraFit(scene);
+  const held = BORROWED.get(scene) ?? { before: sceneCameraFit(scene), open: 0 };
+  held.open += 1;
+  BORROWED.set(scene, held);
+  const before = held.before;
   setSceneCameraFit(scene, (camera) => {
     const frame = revealFrame();
     if (frame.zoom === 1) {
@@ -23,5 +31,13 @@ export function borrowCameraForReveal(scene: Phaser.Scene): () => void {
     camera.setZoom(RENDER_SCALE * frame.zoom);
     camera.centerOn(view.centreX, view.centreY);
   });
-  return () => setSceneCameraFit(scene, before);
+  let handedBack = false;
+  return () => {
+    if (handedBack) return;
+    handedBack = true;
+    held.open -= 1;
+    if (held.open > 0) return;
+    BORROWED.delete(scene);
+    setSceneCameraFit(scene, before);
+  };
 }
