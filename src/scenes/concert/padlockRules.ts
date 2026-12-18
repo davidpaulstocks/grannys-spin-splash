@@ -13,14 +13,22 @@ export function fullBandMoment(
   totalSeats: number,
   seated: number,
   padlocks: number,
+  placeId?: string,
+  playing: number = seated,
+  forgive = 0,
 ): FullBandMoment {
-  if (!padlockDue(totalSeats, seated, seated, padlocks)) return 'frenzy';
+  if (!padlockDue(totalSeats, seated, playing, padlocks, placeId, forgive)) return 'frenzy';
   return padlocks >= PADLOCKS - 1 ? 'climax' : 'padlock';
 }
 
 /** True while the next padlock only waits for the whole band to play at once (the band is big enough). */
-export function padlockWaiting(totalSeats: number, seated: number, padlocks: number): boolean {
-  const mark = nextMilestone(totalSeats, padlocks);
+export function padlockWaiting(
+  totalSeats: number,
+  seated: number,
+  padlocks: number,
+  placeId?: string,
+): boolean {
+  const mark = nextMilestone(totalSeats, padlocks, placeId);
   return mark !== null && seated >= mark;
 }
 
@@ -48,4 +56,12 @@ export function bandCentre(points: readonly Pt[], fallback: Pt): Pt {
 /** Whether a press now skips the climax: a second after it began, once. */
 export function climaxSkippable(sinceMs: number, skipped: boolean): boolean {
   return !skipped && sinceMs >= CLIMAX_SKIP_MS;
+}
+
+/**
+ * True while the band is one short of the whole (or whatever `forgive` allows) with a padlock due:
+ * the moment that counts as the full band for a newcomer who has not broken a padlock yet.
+ */
+export function forgivenFull(seated: number, full: number, forgive: number): boolean {
+  return forgive > 0 && seated >= 2 && full >= seated - forgive;
 }

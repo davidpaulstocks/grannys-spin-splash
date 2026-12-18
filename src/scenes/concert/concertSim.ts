@@ -22,6 +22,8 @@ import {
   PRIZE_CHEST_S,
   RECORD_AVG_MULT,
 } from './prizePath.data';
+import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
+import { padlockMilestones } from './concertRules';
 import { isPrizeStep, prizeAt } from './prizePath';
 import { FRONT_LENGTH_MS } from './events/weather.data';
 import { firstFrontMs, nextFrontGapMs, pickFront } from './events/weatherRules';
@@ -178,7 +180,8 @@ export function simulateConcert(
       SIM_STEP_S;
 
     for (let i = 0; i < PADLOCK_SHARES.length; i++) {
-      const size = Math.ceil((PADLOCK_SHARES[i] ?? 1) * seatsForPlace(place));
+      const size =
+        padlockMilestones(seatsForPlace(place), MAP_PLACES[place]?.id)[i] ?? seatsForPlace(place);
       if (seats >= size && reachedAt[i] === undefined) reachedAt[i] = t;
       if (
         padlocks === i &&
