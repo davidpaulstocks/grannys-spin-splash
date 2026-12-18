@@ -245,3 +245,8 @@ export function variantFirst(kind: string): void {
   variantsSeen.add(kind);
   poki.measure('variant', kind, 'first');
 }
+
+/** A water paint was picked from the picker: `paint/<id>/select`. */
+export function paintSelected(id: string): void {
+  poki.measure('paint', id, 'select');
+}

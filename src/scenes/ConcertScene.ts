@@ -32,6 +32,7 @@ import type { ShowSceneData } from '../types/sceneData';
 import { COLOUR } from '../utils/colour';
 import { takeSeat, warmOpening } from './concert/concertBand';
 import { BuyBar } from './concert/BuyBar';
+import { PaintPicker } from './concert/PaintPicker';
 import { leaveByBus } from './concert/busDeparture';
 import { ConcertBank } from './concert/ConcertBank';
 import { buyBlaster, buyHelper } from './concert/concertPurchase';
@@ -74,6 +75,7 @@ export class ConcertScene extends Phaser.Scene {
   private _extras!: ConcertExtras;
   private _bar!: BuyBar;
   private _padlocks!: ConcertPadlocks;
+  private _paints!: PaintPicker;
 
   constructor() {
     super(CONCERT_SCENE);
@@ -153,6 +155,8 @@ export class ConcertScene extends Phaser.Scene {
     if (promiseDue(PROMISE_FLASH, !save.hasPlayed))
       new PromiseFlash(kit, opening.seats, total, run);
     this._extras = new ConcertExtras(kit, run, this._bank, save);
+    PaintPicker.apply();
+    this._paints = new PaintPicker(this, kit.input);
     kit.leader?.setActs(opening.padlocks);
     kit.input.on('first-input', () => this._begin());
     kit.input.on('pause', () => this._pauseGame());
@@ -283,6 +287,7 @@ export class ConcertScene extends Phaser.Scene {
       (kind) => this.buy(kind),
       this._extras,
       this._bar,
+      (id) => this._paints.grant(id),
     );
   }
 }

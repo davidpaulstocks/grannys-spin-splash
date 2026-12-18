@@ -13,6 +13,9 @@ import Phaser from 'phaser';
 
 import type { GunDef } from '../gun/gun.types';
 import { CORE_ALPHA, CORE_SHARE, powerWidth } from './jetLook';
+import { paintById, isBanded, paintColour, paintPhase, paintedGun, sparkleAt } from './paintLook';
+import { activePaint } from './paintState';
+import { SPARKLE_COLOUR } from './paints.data';
 import { JET_RENDERERS } from './projectiles';
 import type { JetPoint } from './projectiles/projectile.types';
 import type { WaterParticle } from './WaterParticle';
@@ -56,8 +59,10 @@ export class WaterJet {
    * `nozzle` anchors it to the gun while `firing`; without it the last of the
    * shots simply fly on and thin out.
    */
-  update(time: number, nozzle: Point, firing: boolean, gun: GunDef): void {
+  update(time: number, nozzle: Point, firing: boolean, ownGun: GunDef): void {
     const gfx = this._gfx;
+    const paintId = activePaint();
+    const gun = paintedGun(ownGun, paintId, time);
     gfx.clear();
 
     const streams = new Map<number, WaterParticle[]>();
@@ -86,12 +91,33 @@ export class WaterJet {
       accent: gun.accentColour,
       size: size,
     });
+    this._paintBands(paintId, time, drawn, size);
     // A bright core down the middle of every stream, so a strong blaster's jet reads as lit.
     gfx.lineStyle(Math.max(2, size * CORE_SHARE), 0xffffff, CORE_ALPHA);
     for (const points of drawn) {
       gfx.beginPath();
       points.forEach((p, i) => (i === 0 ? gfx.moveTo(p.x, p.y) : gfx.lineTo(p.x, p.y)));
       gfx.strokePath();
+    }
+  }
+
+  /** A paint of several colours bands the jet along its length; some paints glint star sparkles. */
+  private _paintBands(paintId: string, time: number, streams: JetPoint[][], size: number): void {
+    const paint = paintById(paintId);
+    const banded = isBanded(paint);
+    if (!banded && paint.sparkle <= 0) return;
+    const gfx = this._gfx;
+    for (const points of streams) {
+      for (const p of points) {
+        const seq = p.seq ?? 0;
+        if (banded) {
+          const colour = paintColour(paint, paintPhase(paint, time, seq));
+          if (colour !== null) gfx.fillStyle(colour, 0.9).fillCircle(p.x, p.y, size * 0.5);
+        }
+        if (sparkleAt(paint, seq, time)) {
+          gfx.fillStyle(SPARKLE_COLOUR, 1).fillCircle(p.x, p.y, Math.max(2, size * 0.28));
+        }
+      }
     }
   }
 

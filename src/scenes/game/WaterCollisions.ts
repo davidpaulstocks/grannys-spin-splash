@@ -19,6 +19,8 @@ import { MAX_SPINNER_SPEED } from '../../entities/spinner/spinner.data';
 import type { Spinner } from '../../entities/spinner/Spinner';
 import { FIRE_DENSITY_SCALE } from '../../entities/waterParticle/fireDensity';
 import type { WaterParticle } from '../../entities/waterParticle/WaterParticle';
+import { paintedGun } from '../../entities/waterParticle/paintLook';
+import { activePaint } from '../../entities/waterParticle/paintState';
 import { spawnImpact } from '../../entities/waterParticle/projectiles/impacts';
 import type { FrenzyController } from './FrenzyController';
 import type { PowerUpEffects } from './PowerUpEffects';
@@ -95,7 +97,7 @@ export class WaterCollisions {
           (d.fillScale?.(hitSpinner) ?? 1);
       const landed = hitSpinner.hit(power);
       hitSpinner.pulse(HIT_PULSE);
-      spawnImpact(d.scene, hitX, hitY, d.gun);
+      spawnImpact(d.scene, hitX, hitY, paintedGun(d.gun, activePaint(), d.scene.time.now));
       if (!landed) {
         SFX.playDeflect(); // whirligig
         continue;
