@@ -22,9 +22,9 @@ import type { ConcertBank } from './ConcertBank';
 import type { ConcertEconomy } from './concertEconomy.types';
 import type { ConcertRun } from './concertFrame';
 import { GhostSeat } from './GhostSeat';
-import { chipCandidates, chipItem, chipKey, rewardedOffersOpen } from './gramophoneRules';
+import { chipCandidates, chipKey, rewardedOffersOpen } from './gramophoneRules';
 import { ItemChip } from './ItemChip';
-import { itemOffers } from './rewardedAsk';
+import { chipPick } from './rewardedPacer';
 import { isComplete, padlocksBroken } from './concertState';
 import { pacedShown } from './surprise/pacedShown';
 import { pacingAllows } from './surprise/pacing';
@@ -192,8 +192,8 @@ export class BuyBar {
     this._pictures.set('blaster', offers.blaster ? SPRITE_KEYS.gun(offers.blaster.gunId) : null);
     const items = chipCandidates(shown, offers);
     const forced = this._forceChip ? (items[0] ?? { kind: 'seat' as const, price: 1 }) : null;
-    const offersOpen = rewardedOffersOpen(padlocksBroken(save));
-    const pick = this._busy || !offersOpen ? null : (forced ?? chipItem(items, coins, itemOffers));
+    const hold = this._busy || !rewardedOffersOpen(padlocksBroken(save));
+    const pick = chipPick(forced, items, coins, hold);
     this._chip.show(
       pick?.kind ?? null,
       pick ? (this._pictures.get(pick.kind) ?? null) : null,

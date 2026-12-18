@@ -14,6 +14,7 @@ import { guestEncoreWatched, guestEvent } from '../../../systems/funnel';
 import { saveManager } from '../../../systems/SaveManager';
 import { loadPictures } from '../../../utils/onDemandArt';
 import { askRewarded } from '../rewardedAsk';
+import { rewardedPacer } from '../rewardedPacer';
 import { rewardedOffersOpen } from '../gramophoneRules';
 import { padlocksBroken } from '../concertState';
 import type { ConcertKit } from '../concertKit.types';
@@ -94,7 +95,14 @@ export class GuestDirector {
     const current = this._live;
     for (const event of current.visit.advance(deltaMs)) this._on(event, current);
     if (!this._live) return;
-    current.star.showEncore(current.visit.encoreOffer && !this._asking);
+    const wantEncore = current.visit.encoreOffer;
+    if (!wantEncore && !this._asking) rewardedPacer.release('guest');
+    current.star.showEncore(
+      wantEncore &&
+        !this._asking &&
+        rewardedOffersOpen(padlocksBroken(saveManager.load())) &&
+        rewardedPacer.tryClaim('guest'),
+    );
     const beat = audioOrchestra.beatPhase();
     current.star.update(beat > 0 ? beat : clockBeatPhase(playMs, this._bpm));
   }
@@ -166,23 +174,27 @@ export class GuestDirector {
     const live = this._live;
     if (!live || this._asking || !live.visit.encoreOffer) return;
     if (!rewardedOffersOpen(padlocksBroken(saveManager.load()))) return;
+    if (!rewardedPacer.holds('guest')) return;
     this._asking = true;
     live.star.showEncore(false);
     const left = live.visit.soloLeftMs;
     const watched = await askRewarded(this._kit.scene, 'guestEncore');
     this._asking = false;
+    rewardedPacer.release('guest');
     if (!watched || this._live !== live || !live.visit.encore()) return;
     guestEncoreWatched();
     audioOrchestra.guestSolo(live.def.id, this._soloSteps(GUEST_ENCORE_MS), left);
   }
 
   private _clear(): void {
+    rewardedPacer.release('guest');
     this._live?.star.destroy();
     this._live = null;
     this._conductor.end('guestStar');
   }
 
   private _destroy(): void {
+    rewardedPacer.release('guest');
     if (this._live) this._endSolo();
     this._live?.star.destroy();
     this._live = null;

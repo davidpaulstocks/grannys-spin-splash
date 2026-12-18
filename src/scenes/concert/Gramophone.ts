@@ -1,6 +1,6 @@
 /**
  * The golden gramophone: an event calls it (never a clock) and it floats across the top of the Concert for ten seconds. A tap opens a
- * small card with two buttons of the same size: a gold clapperboard "x2" (the video) and a white
+ * small bubble beside it (play goes on under it; it closes itself) with two buttons of the same size: a gold clapperboard "x2" (the video) and a white
  * close. Ignored, it floats away and the card never appears. The picture is baked; only its
  * position moves. Poki's rules: the rewarded button is gold with the clapper, never green, the
  * standard (close) button is beside it and as large, and nothing is granted without a video.
@@ -12,16 +12,15 @@ import { rewardedOffered } from '../../systems/funnel';
 import type { InputManager } from '../../systems/InputManager';
 import { createButton } from '../../ui/Button';
 import { addBaked } from '../../utils/bake';
-import { COLOUR_HEX } from '../../utils/colour';
-import { textStyle } from '../../utils/typography';
 import { onViewChange, view } from '../../utils/view';
 import {
+  BUBBLE_BUTTON_GAP,
+  BUBBLE_GAP,
+  BUBBLE_MARGIN,
   CARD_BUTTON_WIDTH,
-  CARD_HEIGHT,
   CARD_WIDTH,
   CARD_WAIT_MS,
   DOUBLE_COINS_FACTOR,
-  DOUBLE_COINS_MS,
   GRAMOPHONE_BAND_GAP,
   GRAMOPHONE_BOB_MS,
   GRAMOPHONE_BOB_PX,
@@ -31,15 +30,9 @@ import {
   GRAMOPHONE_TAP_RADIUS,
 } from './gramophone.data';
 import { CARD_KEY, ensureCard, ensureGramophone, GRAMOPHONE_KEY } from './gramophoneArt';
-import { paintedFit, uiKey } from './uiArt';
-import { floatX, floatY } from './gramophoneRules';
+import { paintedFit } from './uiArt';
+import { bubbleCentre, floatX, floatY } from './gramophoneRules';
 import { concertHudLayout } from './concertHudLayout';
-
-const CARD_BUTTON_Y = CARD_HEIGHT / 2 - 78;
-const CARD_BUTTON_GAP = 24;
-const CARD_TITLE_Y = -CARD_HEIGHT / 2 + 64;
-const CARD_SUB_Y = -CARD_HEIGHT / 2 + 128;
-const SECONDS = 1000;
 
 /** The painted gramophone (halo and sparkles included) is this many times the drawn one's size. */
 const PAINTED_GRAMOPHONE_SHARE = 1.5;
@@ -98,6 +91,8 @@ export class Gramophone {
 
   /** Floats it at `floatMs` into its ten seconds, or takes it away when null. */
   float(floatMs: number | null, time: number): void {
+    // While the bubble is open the gramophone stays where it was tapped.
+    if (this._card) return;
     if (floatMs === null) {
       this._image.setVisible(false);
       return;
@@ -124,8 +119,10 @@ export class Gramophone {
 
   /** Puts the card away. */
   closeCard(): void {
-    this._card?.destroy();
+    if (!this._card) return;
+    this._card.destroy();
     this._card = null;
+    this._image.setVisible(false);
   }
 
   /** The scene is going: nothing is left behind. */
@@ -138,36 +135,29 @@ export class Gramophone {
   private _open(): void {
     if (this._card) return;
     rewardedOffered('gramophone', 'interact');
-    this._image.setVisible(false);
     this._onOpen();
     ensureCard(this._scene);
     this._cardMs = 0;
     const s = this._scene;
-    const card = s.add.container(view.centreX, view.centreY - 40).setDepth(GRAMOPHONE_DEPTH + 5);
-    const title = s.add
-      .text(
-        0,
-        CARD_TITLE_Y,
-        `x${DOUBLE_COINS_FACTOR}`,
-        textStyle('displayL', COLOUR_HEX.ink, COLOUR_HEX.cloud),
-      )
-      .setOrigin(0.5);
-    const sub = s.add
-      .text(
-        0,
-        CARD_SUB_Y,
-        `${DOUBLE_COINS_MS / SECONDS} s`,
-        textStyle('menuBody', COLOUR_HEX.ink, COLOUR_HEX.cloud),
-      )
-      .setOrigin(0.5);
-    const offset = CARD_BUTTON_WIDTH / 2 + CARD_BUTTON_GAP / 2;
+    const at = bubbleCentre(
+      this._image.x,
+      this._image.y,
+      this._image.displayWidth,
+      CARD_WIDTH,
+      BUBBLE_GAP,
+      view.left,
+      view.right,
+      BUBBLE_MARGIN,
+    );
+    const card = s.add.container(at.x, at.y).setDepth(GRAMOPHONE_DEPTH + 5);
+    const offset = CARD_BUTTON_WIDTH / 2 + BUBBLE_BUTTON_GAP / 2;
     const gold = createButton(s, {
       x: -offset,
-      y: CARD_BUTTON_Y,
+      y: 0,
       label: `x${DOUBLE_COINS_FACTOR}`,
       showClapperIcon: true,
       variant: 'reward',
-      size: 'lg',
+      size: 'sm',
       minWidth: CARD_BUTTON_WIDTH,
       pointerGuard: this._input,
       onClick: () => {
@@ -177,25 +167,18 @@ export class Gramophone {
     });
     const close = createButton(s, {
       x: offset,
-      y: CARD_BUTTON_Y,
+      y: 0,
       label: '',
       icon: 'cross',
       variant: 'secondary',
-      size: 'lg',
+      size: 'sm',
       minWidth: CARD_BUTTON_WIDTH,
       pointerGuard: this._input,
       onClick: () => this.closeCard(),
     });
-    card.add([this._cardFrame(), title, sub, gold, close]);
+    card.add([addBaked(s, CARD_KEY), gold, close]);
     this._card = card;
     card.setScale(0.6).setAlpha(0);
-    s.tweens.add({ targets: card, scale: 1, alpha: 1, duration: 220, ease: 'Back.easeOut' });
-  }
-
-  /** The offer card's frame: the painted parchment, or the baked stand-in. */
-  private _cardFrame(): Phaser.GameObjects.Image {
-    const painted = uiKey(this._scene, 'offer_card');
-    if (!painted) return addBaked(this._scene, CARD_KEY);
-    return this._scene.add.image(0, 0, painted).setDisplaySize(CARD_WIDTH, CARD_HEIGHT);
+    s.tweens.add({ targets: card, scale: 1, alpha: 1, duration: 180, ease: 'Back.easeOut' });
   }
 }
