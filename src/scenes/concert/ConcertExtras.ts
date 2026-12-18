@@ -4,7 +4,14 @@
  * and minute markers. The scene calls `update` each frame and `bought` after a purchase.
  */
 
-import { busCompleted, concertBought, concertStarted, minuteReached } from '../../systems/funnel';
+import { audioBus } from '../../audio/AudioBus';
+import {
+  busCompleted,
+  concertBought,
+  concertStarted,
+  minuteReached,
+  soundMeasured,
+} from '../../systems/funnel';
 import { sessionClock } from '../../systems/sessionClock';
 import type { SaveData } from '../../types/save';
 import type { ConcertBank } from './ConcertBank';
@@ -16,9 +23,13 @@ import type { WeatherKind } from './events/weather.data';
 import type { ConcertKit } from './concertKit.types';
 import type { ConcertRun } from './concertFrame';
 import { PassiveIncome, passiveLabel, passiveRate } from './passiveIncome';
+import { SoundProbe } from './surprise/soundProbe';
+import { SurpriseLadder } from './surprise/SurpriseLadder';
 
 /** Purchases made this session, by kind (the funnel names the first three). */
 const boughtThisSession = { seat: 0, blaster: 0, helper: 0 };
+/** Whether sound is on is asked once a session. */
+const soundProbe = new SoundProbe();
 
 export class ConcertExtras {
   private readonly _events: ConcertEventDriver;
@@ -26,6 +37,7 @@ export class ConcertExtras {
   private readonly _ads: ConcertAds;
   private readonly _weather: WeatherFront;
   private readonly _variants: VariantLayer;
+  private readonly _ladder: SurpriseLadder;
 
   constructor(
     kit: ConcertKit,
@@ -38,6 +50,15 @@ export class ConcertExtras {
     this._variants = new VariantLayer(kit, _run.placeId, () => this._weather.running);
     this._passive = new PassiveIncome(passiveRate(save, _run.placeId));
     this._ads = new ConcertAds(kit, _run, _bank);
+    this._ladder = new SurpriseLadder({
+      kit,
+      run: _run,
+      bank: _bank,
+      variants: this._variants,
+      ads: this._ads,
+      weather: (kind) => this._weather.force(kind),
+      weatherRunning: () => this._weather.running !== null,
+    });
     concertStarted(_run.placeId);
   }
 
@@ -64,6 +85,11 @@ export class ConcertExtras {
   /** One frame while the scene runs. */
   update(delta: number): void {
     const run = this._run;
+    // A new player's first minutes belong to the surprise ladder: the random events wait.
+    const ladder = this._ladder.active;
+    this._events.hold = ladder;
+    this._weather.holdNatural = ladder;
+    this._ladder.update();
     this._events.update(delta, run.started, run.padlocks);
     this._weather.update(delta, run.started);
     this._variants.update();
@@ -71,6 +97,11 @@ export class ConcertExtras {
     if (coins > 0) this._bank.give(coins);
     this._ads.update(delta);
     for (const minute of sessionClock.advance(delta, run.live)) minuteReached(minute);
+    const sound = soundProbe.check(
+      sessionClock.liveMs,
+      () => audioBus.ready && audioBus.context?.state === 'running',
+    );
+    if (sound !== null) soundMeasured(sound);
   }
 
   /** The musician variants (dev tools). */

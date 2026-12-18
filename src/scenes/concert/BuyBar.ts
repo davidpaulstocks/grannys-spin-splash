@@ -31,6 +31,8 @@ import { ItemChip } from './ItemChip';
 import { itemOffers } from './rewardedAsk';
 import { isComplete, padlocksBroken } from './concertState';
 import { helperFaceKey } from './helperFace';
+import { pacedShown } from './surprise/pacedShown';
+import { pacingAllows } from './surprise/pacing';
 import { BuyTeaching } from './teach/BuyTeaching';
 import { WallBuy } from './wallBuy/WallBuy';
 import { mouseBuying } from './wallBuy/wallBuyRules';
@@ -195,7 +197,11 @@ export class BuyBar {
     this._offers = offers;
     const mouse = mouseBuying(readDeviceFacts(c.scene.game), c.input.isTouchAim());
     if (mouse !== this._mouse) this._setMouse(mouse);
-    const shown = shownFor(save, c.run.placeId, coins, offers, this._blasterSeen);
+    // New things appear one at a time in a session's first minutes (the disclosure gate).
+    const shown = pacedShown(
+      shownFor(save, c.run.placeId, coins, offers, this._blasterSeen),
+      pacingAllows,
+    );
     if (shown.blaster) this._blasterSeen = true;
     const state = (
       price: number | null,
@@ -234,7 +240,7 @@ export class BuyBar {
     this._ghost.setButtonLook(mouse, offers.seat !== null && coins >= offers.seat && !this._busy);
     this._ghost.refresh({
       seated,
-      open: offers.seat !== null && !isComplete(save, c.run.placeId),
+      open: shown.musician && !isComplete(save, c.run.placeId),
       price: offers.seat ?? 0,
       coins,
       icon: this._seatIcon(seated),
@@ -270,7 +276,7 @@ export class BuyBar {
       },
       coins,
       busy: this._busy,
-      ghost: offers.seat !== null && !isComplete(save, c.run.placeId) ? this._ghost.home : null,
+      ghost: shown.musician && !isComplete(save, c.run.placeId) ? this._ghost.home : null,
     });
   }
 

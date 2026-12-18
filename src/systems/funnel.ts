@@ -250,3 +250,13 @@ export function variantFirst(kind: string): void {
 export function paintSelected(id: string): void {
   poki.measure('paint', id, 'select');
 }
+
+/** A rung of the new player's surprise ladder arrived: `surprise/<n>/start`. */
+export function surpriseStarted(rung: number): void {
+  poki.measure('surprise', String(rung), 'start');
+}
+
+/** Whether sound is on ten seconds into live play, once a session: `exp/sound/<on|off>`. */
+export function soundMeasured(on: boolean): void {
+  poki.measure('exp', 'sound', on ? 'on' : 'off');
+}

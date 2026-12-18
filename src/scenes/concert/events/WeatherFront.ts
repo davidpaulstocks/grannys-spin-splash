@@ -70,6 +70,8 @@ export class WeatherFront {
   private readonly _conductor: EventConductor;
   private readonly _rng = Math.random;
   private _playMs = 0;
+  /** While true no front is scheduled (the surprise ladder owns the first minutes); a forced one still runs. */
+  holdNatural = false;
   private _kind: WeatherKind | null = null;
   private _elapsed = 0;
   private _length = 0;
@@ -106,7 +108,7 @@ export class WeatherFront {
   update(delta: number, live: boolean): void {
     if (live) this._playMs += delta;
     if (!this._kind) {
-      if (!live) return;
+      if (!live || this.holdNatural) return;
       const kit = this._kit;
       const start = this._conductor.update(this._playMs, {
         placeIndex: this._placeIndex,
