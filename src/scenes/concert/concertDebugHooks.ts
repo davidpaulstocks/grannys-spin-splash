@@ -14,6 +14,7 @@ import type { ConcertExtras } from './ConcertExtras';
 import type { EnemyReport } from './enemy/EnemyDirector';
 import type { EnemyEvent } from './enemy/enemySchedule';
 import type { ConcertRun } from './concertFrame';
+import type { SeatMotion } from './motion/motion.types';
 import type { WeatherKind } from './events/weather.data';
 import type { VariantKind } from './variants/variant.data';
 
@@ -92,6 +93,12 @@ export interface ConcertDebugHooks {
   offer(kind: 'gramophone' | 'item'): void;
   /** Owns water paint `id` and uses it (the paint prize's effect); false for an unknown id. */
   paint(id: string): boolean;
+  /** Sends a wave of thrown musicians now, or a single 'whizzer' or 'faller'; false when one is out. */
+  wave(kind?: 'wave' | 'whizzer' | 'faller'): boolean;
+  /** Gives musician `seat` (0 first) the motion `kind` now, whatever the plan says (a rail is found for it); returns the plan entry's kind, or null. */
+  motion(seat: number, kind: SeatMotion['kind']): string | null;
+  /** What a wave and the flyers are doing now. */
+  flyers(): ReturnType<() => ConcertExtras['flyers']['report']>;
   /** A guest star arrives now (`id` of one of the twelve, else the first); false while one is out. */
   guest(id?: string): boolean;
 }
@@ -168,6 +175,10 @@ export function makeConcertDebugHooks(
     weather: (kind) => extras.forceWeather(kind),
     variant: (seat, kind) => extras.variants.give(seat, kind),
     guest: (id) => extras.forceGuest(id),
+    wave: (kind = 'wave') =>
+      kind === 'wave' ? extras.flyers.sendWave() : extras.flyers.sendSingle(kind),
+    motion: (seat, kind) => extras.motion.force(seat, kind),
+    flyers: () => extras.flyers.report,
     offer: (kind) => (kind === 'gramophone' ? extras.ads.summon() : bar.forceChip()),
     paint,
   };

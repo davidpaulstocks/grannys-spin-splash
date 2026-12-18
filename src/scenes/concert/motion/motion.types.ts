@@ -1,7 +1,16 @@
 /** The shapes of the Concert's fairground motion. */
 
-/** How an instrument moves: slides along a rail, bobs up and down, circles, rides a belt, or ducks and pops up. */
-export type MotionKind = 'sway' | 'bob' | 'orbit' | 'conveyor' | 'pop';
+/** How an instrument moves: slides along a rail, bobs, circles, rides a belt, ducks and pops up, is tossed and hangs, ricochets in a box, swings on a rope or draws a figure-8. */
+export type MotionKind =
+  | 'sway'
+  | 'bob'
+  | 'orbit'
+  | 'conveyor'
+  | 'pop'
+  | 'toss'
+  | 'ricochet'
+  | 'pendulum'
+  | 'zigzag';
 
 /** A musician's place on the wall (its home, not where the motion has taken it) and its body's radius, px. */
 export interface Body {
@@ -27,6 +36,8 @@ export interface SeatMotion {
   /** +1 or -1: which way a belt runs. */
   readonly dir: 1 | -1;
   readonly belt: Belt | null;
+  /** A quicker (or slower) pace than the base, 1 when absent. */
+  readonly pace?: number;
 }
 
 /** Where the motion has put a musician, relative to its home. */
@@ -55,4 +66,6 @@ export interface PlanInput {
   };
   /** Things that stand still and must be kept clear of (the ghost seat's ring). */
   readonly obstacles: readonly Body[];
+  /** Each seat's size (1 standard): a big one (over 1) never moves, a small one (under 1) moves quicker. */
+  readonly sizes?: readonly number[];
 }

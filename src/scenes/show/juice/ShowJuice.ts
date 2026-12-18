@@ -60,6 +60,8 @@ export class ShowJuice {
   private _stars = 0;
   private _swept = false;
   private readonly _glow: EdgeGlow;
+  /** Told of every hit on an instrument (null for a blast that missed): the Concert's tosses score a hit at the peak. */
+  hitListener: ((spinner: Spinner | null, time: number) => void) | null = null;
 
   constructor(private readonly _d: ShowJuiceDeps) {
     this._glow = new EdgeGlow(_d.scene);
@@ -86,6 +88,7 @@ export class ShowJuice {
     time: number,
     at?: { readonly x: number; readonly y: number },
   ): void {
+    this.hitListener?.(spinner, time);
     if (spinner) hitSquash(this._d.scene, spinner);
     if (spinner && at) this._bullseye(spinner, at);
     const id = spinner ? this._d.seatOf(spinner) : -1;

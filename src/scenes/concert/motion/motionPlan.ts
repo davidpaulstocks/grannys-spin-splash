@@ -11,18 +11,31 @@ import {
   MAX_MOVING_SHARE,
   MIN_BELT_SEATS,
   MIN_RANGE_PX,
+  RAIL_MARGIN_PX,
   PLACE_RULES,
   POP_FROM_PLACE,
   SECOND_POP_FROM_PLACE,
   type MotionRule,
 } from './motion.data';
 import type { Body, PlanInput, SeatMotion } from './motion.types';
-import { bobRange, orbitRange, swayRange, type Swept } from './railRules';
+import { SMALL_PACE } from './kinds.data';
+import {
+  bobRange,
+  flatRange,
+  orbitRange,
+  pendulumRange,
+  swayRange,
+  tossRange,
+  type Swept,
+} from './railRules';
 
 const TURN = Math.PI * 2;
 const HASH_A = 2654435761;
 const HASH_B = 40503;
 const HASH_RANGE = 1000;
+const SALT_MIX = 99;
+const BELT_RESERVE_FROM_PLACE = 4;
+const BELT_RESERVE = 3;
 /** What a rule falls back to, in order, when no seat has room for its kind. */
 const FALLBACK: Record<MotionRule['kind'], readonly MotionRule['kind'][]> = {
   sway: ['sway'],
@@ -30,6 +43,10 @@ const FALLBACK: Record<MotionRule['kind'], readonly MotionRule['kind'][]> = {
   orbit: ['orbit', 'bob', 'sway'],
   conveyor: [],
   pop: ['pop'],
+  toss: ['toss', 'bob', 'sway'],
+  pendulum: ['pendulum', 'sway'],
+  zigzag: ['zigzag', 'orbit', 'bob', 'sway'],
+  ricochet: ['ricochet', 'orbit', 'bob', 'sway'],
 };
 
 /** A stable pseudo-random share (0 to 1) for a seat and a salt. */
@@ -42,18 +59,28 @@ export function seatHash(seat: number, salt: number): number {
 export function rulesFor(placeIndex: number): readonly MotionRule[] {
   const own = PLACE_RULES[placeIndex];
   if (own) return own;
+  // A slide first, then a pop-up from the eighth place (its special), then the rest in an order of the place's own, so no two places feel alike.
   const rules: MotionRule[] = [{ kind: 'sway', fromSeated: 3 }];
-  // A pop-up is a place's special: from the eighth it comes right after the first slider, before the rest.
   if (placeIndex >= POP_FROM_PLACE) rules.push({ kind: 'pop', fromSeated: 5 });
-  rules.push(
+  const mix: MotionRule[] = [
     { kind: 'bob', fromSeated: 4 },
     { kind: 'orbit', fromSeated: 4 },
     { kind: 'conveyor', fromSeated: 5 },
+    { kind: 'pendulum', fromSeated: 6 },
+    { kind: 'toss', fromSeated: 6 },
+    { kind: 'zigzag', fromSeated: 7 },
+    { kind: 'ricochet', fromSeated: 8 },
+    { kind: 'sway', fromSeated: 6 },
+  ];
+  if (placeIndex >= POP_FROM_PLACE + 2) mix.push({ kind: 'orbit', fromSeated: 8 });
+  if (placeIndex >= 10) mix.push({ kind: 'toss', fromSeated: 9 });
+  if (placeIndex >= SECOND_POP_FROM_PLACE) mix.push({ kind: 'pop', fromSeated: 8 });
+  mix.sort(
+    (a, b) =>
+      seatHash(mix.indexOf(a), placeIndex + SALT_MIX) -
+      seatHash(mix.indexOf(b), placeIndex + SALT_MIX),
   );
-  if (placeIndex >= 6) rules.push({ kind: 'sway', fromSeated: 6 });
-  if (placeIndex >= POP_FROM_PLACE + 2) rules.push({ kind: 'orbit', fromSeated: 8 });
-  if (placeIndex >= SECOND_POP_FROM_PLACE) rules.push({ kind: 'pop', fromSeated: 8 });
-  return rules;
+  return [...rules, ...mix];
 }
 
 /** Rows of seats: those whose homes sit at one height, left to right. */
@@ -90,12 +117,22 @@ export function planMotion(input: PlanInput): readonly (SeatMotion | null)[] {
   const swept: Swept[] = homes.map((h) => ({ ...h, rx: 0, ry: 0 }));
   const fixed: Swept[] = input.obstacles.map((o) => ({ ...o, rx: 0, ry: 0 }));
   const cap = Math.floor(n * MAX_MOVING_SHARE);
+  // From the fifth place a belt must leave room for a few single movers: variety beats a whole row on a belt.
+  const beltReserve = placeIndex >= BELT_RESERVE_FROM_PLACE ? BELT_RESERVE : 0;
   const newest = n - 1;
   let moving = 0;
   const others = (self: number): Swept[] => [...fixed, ...swept.filter((_, j) => j !== self)];
   const rules = rulesFor(placeIndex).filter((r) => r.fromSeated <= n);
   const rowsAll = rowsOf(homes);
 
+  // A belt row keeps clear of a big instrument in the next row (the big one is as tall as it is drawn).
+  const clearOfBigs = (row: readonly number[], rowY: number, rowR: number): boolean =>
+    homes.every(
+      (h, j) =>
+        row.includes(j) ||
+        (input.sizes?.[j] ?? 1) <= 1 ||
+        Math.abs(h.y - rowY) >= h.r + rowR + RAIL_MARGIN_PX,
+    );
   // Belts first: a whole row, never the row of the newest seat or of the ghost seat.
   rules.forEach((rule, k) => {
     if (rule.kind !== 'conveyor') return;
@@ -104,9 +141,10 @@ export function planMotion(input: PlanInput): readonly (SeatMotion | null)[] {
       const rowR = homes[row[0] ?? 0]?.r ?? 0;
       return (
         row.length >= MIN_BELT_SEATS &&
-        moving + row.length <= cap &&
+        moving + row.length + beltReserve <= cap &&
         !row.includes(newest) &&
-        row.every((i) => plan[i] === null) &&
+        row.every((i) => plan[i] === null && (input.sizes?.[i] ?? 1) <= 1) &&
+        clearOfBigs(row, rowY, rowR) &&
         fixed.every((o) => Math.abs(o.y - rowY) >= o.r + rowR)
       );
     });
@@ -133,15 +171,17 @@ export function planMotion(input: PlanInput): readonly (SeatMotion | null)[] {
     if (rule.kind === 'conveyor' || moving >= cap) return;
     const seats = rule.seat !== undefined ? [rule.seat] : homes.map((_, i) => i);
     const order = seats
-      .filter((i) => i < newest && plan[i] === null)
+      .filter((i) => i < newest && plan[i] === null && (input.sizes?.[i] ?? 1) <= 1)
       .sort((a, b) => seatHash(a, k + placeIndex) - seatHash(b, k + placeIndex));
     // A kind the wall has no room for gives way to a slide (a bob to a slide, an orbit to a bob, then a slide).
     for (const kind of FALLBACK[rule.kind]) {
       for (const i of order) {
         const home = homes[i];
         if (!home) continue;
-        const m = singleFor(kind, i, k + placeIndex, home, others(i), bounds);
-        if (!m) continue;
+        const found = singleFor(kind, i, k + placeIndex, home, others(i), bounds);
+        if (!found) continue;
+        // A small instrument is quicker on its feet.
+        const m = (input.sizes?.[i] ?? 1) < 1 ? { ...found, pace: SMALL_PACE } : found;
         plan[i] = m;
         swept[i] = { ...home, rx: m.rx, ry: m.ry };
         moving++;
@@ -153,7 +193,7 @@ export function planMotion(input: PlanInput): readonly (SeatMotion | null)[] {
 }
 
 /** A slide, bob, orbit or pop-up for `home`, or null when its neighbours leave it too little room. */
-function singleFor(
+export function singleFor(
   kind: MotionRule['kind'],
   seat: number,
   salt: number,
@@ -171,9 +211,22 @@ function singleFor(
     const ry = bobRange(home, others, bounds);
     return ry >= MIN_RANGE_PX ? { ...base, kind, rx: 0, ry } : null;
   }
-  if (kind === 'orbit') {
-    const ellipse = orbitRange(home, others, bounds);
+  if (kind === 'orbit' || kind === 'zigzag' || kind === 'ricochet') {
+    const ellipse =
+      kind === 'orbit'
+        ? orbitRange(home, others, bounds)
+        : (orbitRange(home, others, bounds) ?? flatRange(home, others, bounds));
     return ellipse ? { ...base, kind, ...ellipse } : null;
+  }
+  if (kind === 'toss') {
+    const ry = tossRange(home, others, bounds);
+    return ry >= MIN_RANGE_PX
+      ? { ...base, kind, rx: 0, ry, start: seatHash(seat, salt + 7) }
+      : null;
+  }
+  if (kind === 'pendulum') {
+    const swing = pendulumRange(home, others, bounds);
+    return swing ? { ...base, kind, ...swing } : null;
   }
   return { ...base, kind: 'pop', rx: 0, ry: 0, start: seatHash(seat, salt + 7) };
 }
@@ -202,6 +255,13 @@ export function sweptCircles(
       doneBelts.add(m.belt.left);
       for (let x = m.belt.left + h.r; x <= m.belt.right - h.r + 0.1; x += step) {
         out.push({ x, y: h.y, r: h.r });
+      }
+      return;
+    }
+    if (m.kind === 'ricochet' || m.kind === 'zigzag' || m.kind === 'pendulum') {
+      for (let dx = -m.rx; dx <= m.rx + 0.1; dx += step) {
+        for (let dy = -m.ry; dy <= m.ry + 0.1; dy += step)
+          out.push({ x: h.x + dx, y: h.y + dy, r: h.r });
       }
       return;
     }

@@ -62,6 +62,7 @@ import { helperIntervalFor, helperSpots, helpersNow } from './concertHelpers';
 import type { ConcertKit, ConcertKitConfig } from './concertKit.types';
 import { EnemyPort } from './enemy/EnemyPort';
 import { GuestPort } from './guests/GuestPort';
+import { FlyerPort } from './motion/wave/FlyerPort';
 import { CRATE_CHARGE } from './wallBuy/crate.data';
 import { GRAMOPHONE_CHARGE } from './gramophone.data';
 import { GhostPort } from './wallBuy/GhostPort';
@@ -156,6 +157,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
     menace,
   });
   const guests = new GuestPort();
+  const flyers = new FlyerPort();
   const enemies = new EnemyPort();
   const ghost = new GhostPort();
   const crate = new GhostPort(CRATE_CHARGE);
@@ -164,6 +166,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
     ...visitors.aimPoints,
     ...drylings.aimPoints,
     ...guests.aimPoints,
+    ...flyers.aimPoints,
     ...enemies.aimPoints,
     ...ghost.aimPoints,
     ...crate.aimPoints,
@@ -188,6 +191,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
         drylings.tryBlock(particle) ||
         enemies.tryBlock(particle) ||
         guests.tryBlock(particle) ||
+        flyers.tryBlock(particle) ||
         ghost.tryBlock(particle) ||
         crate.tryBlock(particle) ||
         gramophone.tryBlock(particle) ||
@@ -211,6 +215,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
       drylings.tapAt(point) ||
       enemies.tapAt(point) ||
       guests.tapAt(point) ||
+      flyers.tapAt(point) ||
       ghost.tapAt(point) ||
       crate.tapAt(point) ||
       gramophone.tapAt(point),
@@ -260,6 +265,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
     fire,
     collisions,
     guests,
+    flyers,
     enemies,
     ghost,
     crate,

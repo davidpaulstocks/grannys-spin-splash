@@ -4,6 +4,7 @@
  * it has reached, a place's prediction of where it will be, and what a mover pays.
  */
 
+import { BIG_PAY, SMALL_PAY } from './kinds.data';
 import {
   BELT_DUCK_ALPHA,
   BELT_FADE_CELLS,
@@ -23,6 +24,7 @@ import {
   POP_HITTABLE,
   POP_UP_MS,
 } from './motion.data';
+import { loopOffset, loopPeriodS, tossAt, tossTimes, type LoopKind } from './kindRules';
 import type { Body, Offset, SeatMotion } from './motion.types';
 
 const FULL_TURN = Math.PI * 2;
@@ -42,11 +44,25 @@ export function popCycleMs(finger: boolean): number {
   return POP_DOWN_MS + (finger ? FINGER_POP_UP_MS : POP_UP_MS);
 }
 
+/** True for the kinds that turn through radians at a steady rate. */
+function isLoop(kind: SeatMotion['kind']): kind is 'sway' | 'bob' | 'orbit' | LoopKind {
+  return kind !== 'conveyor' && kind !== 'pop' && kind !== 'toss';
+}
+
 /** Radians a second a slide, bob or orbit turns at: its own pace, never so fast that the path outruns `speedFor`. */
 export function omegaFor(m: SeatMotion, finger: boolean): number {
-  if (m.kind !== 'sway' && m.kind !== 'bob' && m.kind !== 'orbit') return 0;
-  const base = (FULL_TURN / PERIOD_S[m.kind]) * (finger ? FINGER_PACE : 1);
-  const reach = m.kind === 'sway' ? m.rx : m.kind === 'bob' ? m.ry : Math.max(m.rx, m.ry);
+  if (!isLoop(m.kind)) return 0;
+  const period =
+    m.kind === 'sway' || m.kind === 'bob' || m.kind === 'orbit'
+      ? PERIOD_S[m.kind]
+      : loopPeriodS(m.kind);
+  const base = (FULL_TURN / period) * (finger ? FINGER_PACE : 1) * (m.pace ?? 1);
+  const reach =
+    m.kind === 'sway'
+      ? m.rx
+      : m.kind === 'bob'
+        ? m.ry
+        : Math.max(m.rx, m.kind === 'zigzag' ? m.ry * 2 : m.ry);
   return Math.min(base, speedFor(finger) / Math.max(1, reach));
 }
 
@@ -56,6 +72,7 @@ export function advance(m: SeatMotion, phase: number, dtS: number, finger: boole
     case 'conveyor':
       return phase + dtS * beltSpeed(finger) * m.dir;
     case 'pop':
+    case 'toss':
       return phase + dtS * 1000;
     default:
       return phase + dtS * omegaFor(m, finger);
@@ -66,6 +83,7 @@ export function advance(m: SeatMotion, phase: number, dtS: number, finger: boole
 export function startPhase(m: SeatMotion, finger: boolean): number {
   if (m.kind === 'conveyor') return 0;
   if (m.kind === 'pop') return m.start * popCycleMs(finger);
+  if (m.kind === 'toss') return m.start * tossTimes(m, finger, speedFor(finger)).cycle;
   return m.start;
 }
 
@@ -108,6 +126,14 @@ export function offsetOf(m: SeatMotion, phase: number, home: Body, finger: boole
         alpha: 1,
         ducked: false,
       };
+    case 'toss': {
+      const { up } = tossAt(m, phase, finger, speedFor(finger));
+      return { dx: 0, dy: -up, scale: 1, alpha: 1, ducked: false };
+    }
+    case 'ricochet':
+    case 'zigzag':
+    case 'pendulum':
+      return { ...loopOffset(m, phase), scale: 1, alpha: 1, ducked: false };
     case 'conveyor': {
       const belt = m.belt;
       if (!belt) return { dx: 0, dy: 0, scale: 1, alpha: 1, ducked: false };
@@ -147,7 +173,8 @@ export function isMoving(m: SeatMotion | null): boolean {
   return m !== null;
 }
 
-/** What a musician pays against an ordinary one: movers pay `MOVER_PAY` times. */
-export function moverWeight(m: SeatMotion | null, ramp: number): number {
-  return m !== null && ramp >= 1 ? MOVER_PAY : 1;
+/** What a musician pays against an ordinary one: movers pay `MOVER_PAY` times, a big instrument less and a small one more. */
+export function moverWeight(m: SeatMotion | null, ramp: number, size = 1): number {
+  const sized = size > 1 ? BIG_PAY : size < 1 ? SMALL_PAY : 1;
+  return (m !== null && ramp >= 1 ? MOVER_PAY : 1) * sized;
 }

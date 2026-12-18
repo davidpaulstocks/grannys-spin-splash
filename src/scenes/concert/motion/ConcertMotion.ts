@@ -16,11 +16,14 @@ import { ghostSpot } from '../ghostSeatRules';
 import { ghostSlotFor } from '../ghostSlot';
 import type { ConcertKit } from '../concertKit.types';
 import { setFootprint } from './footprint';
+import { KindMarks } from './KindMarks';
 import { MotionMarks } from './MotionMarks';
+import { TossJuice } from './TossJuice';
+import { chooseSizes } from './sizeRules';
 import { RAMP_IN_MS } from './motion.data';
 import type { Body, SeatMotion } from './motion.types';
 import { advance, eased, moverWeight, offsetOf, startPhase } from './motionRules';
-import { planMotion, sweptCircles } from './motionPlan';
+import { planMotion, singleFor, sweptCircles } from './motionPlan';
 
 /** Slack after the slide before the movers start to ease in, ms. */
 const SETTLE_MS = 60;
@@ -33,7 +36,10 @@ export class ConcertMotion {
   private _rampFrom = 0;
   private _ramp = 1;
   private _finger = false;
+  private _sizes: number[] = [];
   private readonly _marks: MotionMarks;
+  private readonly _kindMarks: KindMarks;
+  private readonly _toss: TossJuice;
   private readonly _reported = new Set<string>();
 
   constructor(
@@ -42,6 +48,14 @@ export class ConcertMotion {
     private readonly _totalSeats: number,
   ) {
     this._marks = new MotionMarks(_kit.scene);
+    this._kindMarks = new KindMarks(_kit.scene);
+    this._toss = new TossJuice(
+      _kit,
+      _totalSeats,
+      () => this._plan,
+      () => this._phase,
+      () => this._finger,
+    );
     // A purchase lays the wall out again: the plan (and the footprint the crate keeps out of) follows at once.
     _kit.wall.onLaidOut = () => this._replan(_kit.scene.time.now);
     this._replan(_kit.scene.time.now);
@@ -55,6 +69,11 @@ export class ConcertMotion {
   /** Who moves, and how (dev tools and tests). */
   get plan(): readonly (SeatMotion | null)[] {
     return this._plan;
+  }
+
+  /** Every seat's size (1 standard), for the dev tools and tests. */
+  get sizes(): readonly number[] {
+    return this._sizes;
   }
 
   /** The easing in of the movers, 0 to 1 (dev tools). */
@@ -76,6 +95,7 @@ export class ConcertMotion {
     wall.spinners.forEach((spinner, i) => {
       const m = this._plan[i];
       const home = this._homes[i];
+      spinner.sizeScale = this._sizes[i] ?? 1;
       if (!m || !home) {
         leads.push(null);
         return;
@@ -93,12 +113,14 @@ export class ConcertMotion {
       leads.push(m.kind === 'pop' || this._ramp < 1 ? null : { from: spinner, to: ahead });
     });
     this._marks.update(shifts, leads);
+    this._kindMarks.update(wall.spinners);
+    this._toss.update(now);
   }
 
   /** What `spinner` pays against an ordinary musician. */
   private _weightOf(spinner: Spinner): number {
     const i = this._kit.wall.spinners.indexOf(spinner);
-    return moverWeight(this._plan[i] ?? null, this._ramp);
+    return moverWeight(this._plan[i] ?? null, this._ramp, this._sizes[i] ?? 1);
   }
 
   /** Where seat `i` will be in `seconds`. */
@@ -114,6 +136,30 @@ export class ConcertMotion {
     );
     const o = eased(offsetOf(m, phase, home, this._finger), m.kind, this._ramp);
     return { x: home.x + o.dx, y: home.y + o.dy };
+  }
+
+  /** Dev tools: gives `seat` the motion `kind` now (a rail is found for it); the kind it got, or null when there is no room. */
+  force(seat: number, kind: SeatMotion['kind']): string | null {
+    const home = this._homes[seat];
+    if (!home || kind === 'conveyor') return null;
+    const area = wallAreaFor(this._kit.wall.world);
+    const others = this._homes
+      .map((h, i) => {
+        const m = i === seat ? null : this._plan[i];
+        return { ...h, rx: m?.rx ?? 0, ry: m?.ry ?? 0 };
+      })
+      .filter((_, i) => i !== seat);
+    const found = singleFor(kind, seat, 1, home, others, area);
+    if (!found) return null;
+    const plan = [...this._plan];
+    plan[seat] = found;
+    this._plan = plan;
+    this._phase[seat] = startPhase(found, this._finger);
+    const spinner = this._kit.wall.spinners[seat];
+    if (spinner) setLead(spinner, (seconds) => this._pointAt(seat, seconds));
+    this._marks.build(this._plan, this._homes);
+    this._kindMarks.build(this._plan, this._homes);
+    return found.kind;
   }
 
   /** The wall was laid out again: plan it, hold the movers while the musicians slide, then ease them in. */
@@ -135,7 +181,17 @@ export class ConcertMotion {
       0,
       MAP_PLACES.findIndex((p) => p.id === this._placeId),
     );
-    this._plan = planMotion({ placeIndex, homes: this._homes, bounds: area, obstacles });
+    // Sizes first (a big instrument is as big as its neighbours allow), then the rails round the bodies as they are drawn.
+    this._sizes = chooseSizes(placeIndex, this._homes, area, obstacles);
+    this._homes = this._homes.map((h, i) => ({ ...h, r: h.r * (this._sizes[i] ?? 1) }));
+    spinners.forEach((s, i) => (s.sizeScale = this._sizes[i] ?? 1));
+    this._plan = planMotion({
+      placeIndex,
+      homes: this._homes,
+      bounds: area,
+      obstacles,
+      sizes: this._sizes,
+    });
     this._phase = this._plan.map((m) => (m ? startPhase(m, this._finger) : 0));
     this._rampFrom = now + (first ? 0 : SLIDE_MS + SETTLE_MS);
     spinners.forEach((spinner, i) => {
@@ -152,6 +208,7 @@ export class ConcertMotion {
       }
     });
     this._marks.build(this._plan, this._homes);
+    this._kindMarks.build(this._plan, this._homes);
     setFootprint(this._placeId, sweptCircles(this._plan, this._homes));
   }
 
@@ -163,6 +220,7 @@ export class ConcertMotion {
     }
     this._kit.wall.onLaidOut = null;
     this._marks.clear();
+    this._kindMarks.clear();
     setFootprint(this._placeId, []);
   }
 }
