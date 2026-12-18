@@ -63,15 +63,13 @@ describe('the bank cap at load', () => {
 });
 
 describe('the crate as a water target', () => {
-  it('opens on about 0.8 s of water or three blasts, and no sooner', () => {
+  it('opens on a single blast or about 0.3 s of water (an emphatic win, not a long grind)', () => {
     let c = EMPTY_CHARGE;
-    c = addWater(c, CRATE_CHARGE.tapMs, CRATE_CHARGE.buyMs);
-    c = addWater(c, CRATE_CHARGE.tapMs, CRATE_CHARGE.buyMs);
+    c = addWater(c, CRATE_CHARGE.tapMs - 1, CRATE_CHARGE.buyMs);
     expect(isCharged(c, CRATE_CHARGE.buyMs)).toBe(false);
-    c = addWater(c, CRATE_CHARGE.tapMs, CRATE_CHARGE.buyMs);
+    c = addWater(EMPTY_CHARGE, CRATE_CHARGE.tapMs, CRATE_CHARGE.buyMs);
     expect(isCharged(c, CRATE_CHARGE.buyMs)).toBe(true);
-    expect(CRATE_CHARGE.buyMs).toBeGreaterThanOrEqual(700);
-    expect(CRATE_CHARGE.buyMs).toBeLessThanOrEqual(900);
+    expect(CRATE_CHARGE.buyMs).toBeLessThanOrEqual(400);
   });
 
   it('is no aim target short of coins or when not on the wall, and a blast on it buys only when affordable', () => {

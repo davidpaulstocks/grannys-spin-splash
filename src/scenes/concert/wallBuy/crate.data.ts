@@ -2,8 +2,8 @@
 
 import type { PortCharge } from './GhostPort';
 
-/** Water on the crate (ms of stream) that opens it, and what one landed shot and one blast count for: about 0.8 s of water or three blasts. */
-export const CRATE_CHARGE: PortCharge = { buyMs: 800, particleMs: 60, tapMs: 270 };
+/** Water on the crate (ms of stream) that opens it, and what one landed shot and one blast count for: about 0.3 s of water or one blast (an emphatic win once you can afford it). */
+export const CRATE_CHARGE: PortCharge = { buyMs: 300, particleMs: 100, tapMs: 300 };
 
 /** Radii to try, biggest first, for the crate's ring on the wall; a gap kept between it and everything else. */
 export const CRATE_RADII: readonly number[] = [70, 58, 48];
