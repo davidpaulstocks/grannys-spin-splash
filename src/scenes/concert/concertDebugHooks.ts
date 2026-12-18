@@ -9,7 +9,7 @@ import type { ConcertKit } from './concertKit.types';
 import type { ConcertExtras } from './ConcertExtras';
 import type { ConcertRun } from './concertFrame';
 
-/** What can be bought. Only `seat` exists in the skeleton; the buy bar (B4) adds the others. */
+/** What can be bought. The buy bar buys all three. */
 export type ConcertBuyKind = 'seat' | 'blaster' | 'helper';
 
 /** What `state()` reports. */

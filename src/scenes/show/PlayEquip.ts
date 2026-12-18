@@ -83,7 +83,14 @@ function nextGun(): GunDef | null {
   return GUN_DEFS.find((g) => !owned.includes(g.id)) ?? null;
 }
 
-function swapIn(kit: ShowKit, gun: GunDef): void {
+/** The parts of a kit a blaster swap touches (the Show's and the Concert's both have them). */
+export type EquipKit = Pick<
+  ShowKit,
+  'scene' | 'pool' | 'jet' | 'gunSprite' | 'fire' | 'cannon' | 'pay'
+>;
+
+/** Puts `gun` in Granny's hands: its picture, rear view, shots and coin boost, from this moment. */
+export function swapIn(kit: EquipKit, gun: GunDef): void {
   const scene = kit.scene;
   const fresh = new Gun(scene, gun.id, gun.handScale);
   const cannon = new WaterCannon(scene, gun, kit.pool);

@@ -1,7 +1,9 @@
 import { GUN_LADDER } from '../../entities/gun/gun.data';
+import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { SpinnerState } from '../../entities/spinner/spinner.types';
 import { PAY_TICK_MS, payFor } from '../game/GigScore';
 import { PAY_SCALE } from '../show/payScale';
+import type { ConcertEconomy } from './concertEconomy.types';
 import {
   BLASTER_PLACE_STEP,
   BLASTER_REF_SHARE,
@@ -138,3 +140,20 @@ export function padlockBonus(place: number, padlock: number): number {
   const seconds = PADLOCK_BONUS_S[padlock] ?? 0;
   return roundPrice(seconds * seatsForPlace(place) * incomePerMusician(expectedRung(place)));
 }
+
+/** The index of `placeId` on the journey (the first place for an unknown id). */
+function placeIndex(placeId: string): number {
+  return Math.max(
+    0,
+    MAP_PLACES.findIndex((p) => p.id === placeId),
+  );
+}
+
+/** The economy as the Concert's scene and buy bar read it. */
+export const CONCERT_ECONOMY: ConcertEconomy = {
+  seatPrice: (placeId, seat) => seatPrice(placeIndex(placeId), seat),
+  // The blaster's own coin boost is applied by the pay clock; the per-place scale is the show's pay scale.
+  incomeScale: () => PAY_SCALE,
+  blasterPrice,
+  helperPrice: (placeId, level) => helperPrice(placeIndex(placeId), level),
+};

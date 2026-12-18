@@ -24,6 +24,8 @@ export interface ConcertRun {
   live: boolean;
   wasLive: boolean;
   leaving: boolean;
+  /** While a purchase pours, the number the counter shows (null: the bank's own). */
+  counterOverride: number | null;
   /** The scene time the last Splash Frenzy began, or -Infinity. */
   lastFrenzyAt: number;
 }
@@ -44,6 +46,7 @@ export function newConcertRun(
     live: false,
     wasLive: false,
     leaving: false,
+    counterOverride: null,
     lastFrenzyAt: -Infinity,
   };
 }
@@ -103,6 +106,8 @@ export function runConcertFrame(
   kit.helpers.update(delta, true);
   kit.bloom?.update(time, delta, meanCharge(charges), run.padlocks);
   bank.tick(delta);
-  const shown = formatCount(Math.floor(bank.shown(kit.pay.displayedCoins(time))));
+  const shown = formatCount(
+    run.counterOverride ?? Math.floor(bank.shown(kit.pay.displayedCoins(time))),
+  );
   if (kit.counter.text !== shown) kit.counter.setText(shown);
 }
