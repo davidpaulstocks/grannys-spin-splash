@@ -98,6 +98,10 @@ export interface SaveData {
   gesturesDone: string[];
   /** How many real taps (a press and release in place) the player has made on a struck instrument, counted up to the teaching's cap (scenes/show/tapTeaching.ts). Absent from older saves; the default-merge fills in 0. */
   tapsMade: number;
+  /** Random seed that deals this player's experiment arms (0 until dealt). Absent from older saves; read as 0. */
+  experimentSeed: number;
+  /** The arm dealt for each experiment, kept for good (systems/experiments.ts). Absent from older saves; the default-merge fills in `{}`. */
+  experimentArms: Record<string, string>;
   /** The one mission on the go: its position in `MISSIONS` and progress toward it (systems/Missions.ts). */
   mission: { readonly index: number; readonly progress: number };
   /** Blasters already tried for a rewarded video: each may be tried once (ui/gunTrial.ts). Absent from older saves; read as none. */

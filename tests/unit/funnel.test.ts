@@ -106,7 +106,7 @@ describe('the Concert funnel', () => {
     f.concertBought('helper', 3);
     f.busCompleted('mountains');
     spy.mockRestore();
-    expect(calls).toEqual([
+    expect(calls.filter((c) => c[0] !== 'exp')).toEqual([
       ['concert', 'kitchen', 'start'],
       ['buy', 'seat', 'first'],
       ['buy', 'blaster', 'later'],

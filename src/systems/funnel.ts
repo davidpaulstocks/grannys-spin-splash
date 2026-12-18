@@ -10,6 +10,7 @@
  */
 
 import * as poki from '../poki';
+import { measureTagged, reportExperiments } from './experiments';
 
 /** Worlds reported by name; everything after them is "later". */
 const NAMED_WORLDS = ['workshop', 'kitchen', 'funfair', 'disco'];
@@ -164,16 +165,19 @@ export function sweepStarted(chain: number): void {
 /** The session's first press, by seconds since the scene's first frame: `first/press/<lt2|lt5|lt10|gt10>`. */
 export function firstPressed(bucket: string): void {
   poki.measure('first', 'press', bucket);
+  measureTagged('first-press', bucket);
 }
 
 /** The session's first coin: `first/coin/<lt3|lt6|lt10|gt10>`. */
 export function firstCoined(bucket: string): void {
   poki.measure('first', 'coin', bucket);
+  measureTagged('first-coin', bucket);
 }
 
 /** Live play time reached a minute mark (1, 2, 3, 5 or 10): `minute/<n>/complete`. */
 export function minuteReached(minute: number): void {
   poki.measure('minute', String(minute), 'complete');
+  measureTagged('minute', String(minute));
 }
 
 /** What can be bought in the Concert, reported by kind. */
@@ -186,6 +190,7 @@ export function buyBucket(nth: number): string {
 
 /** A Concert opened: `concert/<place bucket>/start`. */
 export function concertStarted(placeId: string): void {
+  reportExperiments();
   poki.measure('concert', placeBucket(placeId), 'start');
 }
 
