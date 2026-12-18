@@ -1,9 +1,8 @@
 /**
- * The Concert's buy bar and ghost seat: one to three big buttons (a musician, the next blaster,
- * the next helper level), disclosed one at a time by `buyBarShown`, and the ghost seat on the
+ * The Concert's buy bar and ghost seat: buttons (the next blaster, the next helper level), disclosed one at a time by `buyBarShown`, and the ghost seat on the
  * wall, which buys the same musician. A purchase pours coins from the bank's counter into the
  * button (or the ghost) while the number drains, then the scene's own purchase runs. State is read
- * a few times a second, not every frame. There is a reserved slot for the "next one now" chip.
+ * a few times a second, not every frame. A slot is kept for the "next one now" chip.
  */
 
 import type Phaser from 'phaser';
@@ -222,7 +221,8 @@ export class BuyBar {
     const seat = this._buttons.get('seat');
     this._pictures.set('seat', seatPicture(c.world.id, seated));
     seat?.setPicture(this._pictures.get('seat') ?? null);
-    seat?.refresh(state(offers.seat, shown.musician));
+    // The wall's empty seat buys a musician for a finger too.
+    seat?.refresh(state(null, false));
     const blaster = this._buttons.get('blaster');
     this._pictures.set('blaster', offers.blaster ? SPRITE_KEYS.gun(offers.blaster.gunId) : null);
     blaster?.setPicture(this._pictures.get('blaster') ?? null);
@@ -292,9 +292,9 @@ export class BuyBar {
     this._chip.place(mouse ? this._wall.chipRect : buyBarLayout().chip);
   }
 
-  /** Where a press for `kind` lands: its corner button for a finger, the ghost, rig or bubble for a mouse. */
+  /** Where a press for `kind` lands: the ghost for a musician; for a blaster or helper its corner button (finger) or the rig or bubble (mouse). */
   private _teachPoint(kind: BuyKind, mouse: boolean): { x: number; y: number } | null {
-    if (!mouse) return this._buttons.get(kind)?.point ?? null;
-    return kind === 'seat' ? this._ghost.point : this._wall.point(kind);
+    if (kind === 'seat') return this._ghost.point;
+    return mouse ? this._wall.point(kind) : (this._buttons.get(kind)?.point ?? null);
   }
 }

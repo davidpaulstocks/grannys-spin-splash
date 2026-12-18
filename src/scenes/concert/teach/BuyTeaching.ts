@@ -53,7 +53,7 @@ export class BuyTeaching {
     this._at = now;
     const ready = readyKinds(c);
     this._teacher.refresh({ ready, blocked: c.blocked, pointOf: c.pointOf }, delta);
-    const invite = ready.seat && !c.mouse;
+    const invite = false;
     this._line.set(invite ? c.ghost : null, invite ? c.seatButton : null);
   }
 
