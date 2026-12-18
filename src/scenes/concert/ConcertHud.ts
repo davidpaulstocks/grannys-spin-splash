@@ -51,7 +51,6 @@ export class ConcertHud {
   private _shown = -1;
   private _sinceRate = 0;
   private _sincePrize = 0;
-  private _started = false;
 
   constructor(private readonly _c: ConcertHudConfig) {
     const { scene } = _c;
@@ -67,15 +66,20 @@ export class ConcertHud {
         .image(mid, cage.y + cage.height / 2, key)
         .setDisplaySize(cage.width, cage.height)
         .setDepth(HUD_DEPTH);
-    at(keys.back);
-    this._addFace();
-    at(keys.front).setDepth(HUD_DEPTH + 2);
+    // The stage's own cage (bottom left) is the one friend to free; a second cage up here only
+    // confused players (owner, 2026-12-18), so this one is built but never shown.
+    at(keys.back).setVisible(false);
+    this._addFace()?.setVisible(false);
+    at(keys.front)
+      .setDepth(HUD_DEPTH + 2)
+      .setVisible(false);
     for (const p of l.padlocks) {
       this._padlocks.push(
         scene.add
           .image(p.x, p.y, keys.padlock)
           .setDisplaySize(l.padlockSize.width, l.padlockSize.height)
-          .setDepth(HUD_DEPTH),
+          .setDepth(HUD_DEPTH)
+          .setVisible(false),
       );
     }
     this._rate = scene.add
@@ -127,8 +131,7 @@ export class ConcertHud {
       else image.clearTint();
     });
     // The first read (the scene opening) sets the strip as it stands; later ones fly a spark from the padlock just broken.
-    const spark = this._started ? (this.layout.padlocks[padlocks - 1] ?? null) : null;
-    this._started = true;
+    const spark = null;
     this._refreshPrize(spark);
   }
 
