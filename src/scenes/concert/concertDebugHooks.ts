@@ -70,6 +70,8 @@ export interface ConcertDebugHooks {
   variant(seat: number, kind: VariantKind): boolean;
   /** Shows a rewarded offer at once: the golden gramophone, or the "next one now" chip. */
   offer(kind: 'gramophone' | 'item'): void;
+  /** Owns water paint `id` and uses it (the paint prize's effect); false for an unknown id. */
+  paint(id: string): boolean;
 }
 
 /** Builds the hooks over the Concert's kit; `buy` is the scene's own purchase. */
@@ -80,6 +82,7 @@ export function makeConcertDebugHooks(
   buy: (kind: ConcertBuyKind) => boolean,
   extras: ConcertExtras,
   bar: BuyBar,
+  paint: (id: string) => boolean = () => false,
 ): ConcertDebugHooks {
   return {
     state: () => ({
@@ -122,5 +125,6 @@ export function makeConcertDebugHooks(
     weather: (kind) => extras.forceWeather(kind),
     variant: (seat, kind) => extras.variants.give(seat, kind),
     offer: (kind) => (kind === 'gramophone' ? extras.ads.summon() : bar.forceChip()),
+    paint,
   };
 }

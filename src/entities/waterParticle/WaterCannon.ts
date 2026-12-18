@@ -17,6 +17,8 @@ import * as SFX from '../../audio/SFX';
 import type { GunDef } from '../gun/gun.types';
 import type { Spinner } from '../spinner/Spinner';
 import { BARREL_SPACING_PX, FIRE_DENSITY_SCALE } from './fireDensity';
+import { paintedGun } from './paintLook';
+import { activePaint } from './paintState';
 import { WaterParticle } from './WaterParticle';
 
 /** Stream ids for Super Soaker's two side jets — clear of any gun's own barrel indices. */
@@ -189,7 +191,10 @@ export class WaterCannon {
   ): void {
     const particle = this._pool.get() as WaterParticle | null;
     if (!particle) return;
-    particle.setAppearance(this._gun.particleColour, this._gun.sz * this._jet);
+    particle.setAppearance(
+      paintedGun(this._gun, activePaint(), this._scene.time.now).particleColour,
+      this._gun.sz * this._jet,
+    );
     particle.fire(originX, originY, aimX, aimY, target, extraWobble, stream, visitorLock);
   }
 
@@ -225,7 +230,10 @@ export class WaterCannon {
     for (let i = 0; i < SPLUTTER_COUNT; i++) {
       const particle = this._pool.get() as WaterParticle | null;
       if (!particle) break;
-      particle.setAppearance(this._gun.particleColour, this._gun.sz * 0.7);
+      particle.setAppearance(
+        paintedGun(this._gun, activePaint(), this._scene.time.now).particleColour,
+        this._gun.sz * 0.7,
+      );
       const spreadX = (Math.random() - 0.5) * SPLUTTER_SPREAD_PX;
       const dropY = SPLUTTER_DROP_PX + Math.random() * 30;
       particle.fire(

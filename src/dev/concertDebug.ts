@@ -9,6 +9,7 @@
  *   __concertDebug.send('thief') // also 'treat', 'small', 'boss'; soak() clears Dry-lings
  *   __concertDebug.weather('rain') // also 'rainbow', 'heatwave', 'goldenHour'
  *   __concertDebug.offer('gramophone') // also 'item': shows a rewarded offer at once
+ *   __concertDebug.paint('galaxy') // owns and uses a water paint
  *   __concertDebug.step(3000)    // advances the game 3 s by hand, drawing every frame
  */
 
@@ -39,6 +40,8 @@ export interface ConcertDebug {
   variant(seat: number, kind: VariantKind): boolean;
   /** Shows a rewarded offer now: the golden gramophone, or the "next one now" chip. */
   offer(kind: 'gramophone' | 'item'): void;
+  /** Owns and uses water paint `id` ('rainbow', 'gold', 'bubblegum', 'galaxy', 'lava', 'own'). */
+  paint(id: string): boolean;
   step(ms: number): void;
 }
 
@@ -59,6 +62,7 @@ export function installConcertDebug(game: Phaser.Game): ConcertDebug {
     weather: (kind) => scene()?.debugHooks().weather(kind) ?? false,
     variant: (seat, kind) => scene()?.debugHooks().variant(seat, kind) ?? false,
     offer: (kind) => scene()?.debugHooks().offer(kind),
+    paint: (id) => scene()?.debugHooks().paint(id) ?? false,
     step: (ms) => stepGame(game, ms),
   };
 }
