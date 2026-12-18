@@ -212,3 +212,8 @@ export function busRode(fromPlaceId: string): void {
 export function prizeOpened(step: number): void {
   poki.measure('prize', String(step), 'complete');
 }
+
+/** A rewarded video was watched in the Concert: `rewarded/<gramophone|item>/complete`. */
+export function rewardedWatched(what: 'gramophone' | 'item'): void {
+  poki.measure('rewarded', what, 'complete');
+}
