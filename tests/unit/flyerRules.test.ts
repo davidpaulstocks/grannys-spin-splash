@@ -22,15 +22,14 @@ import {
   comboStep,
   dudCost,
   notePay,
-  openingFlyers,
   pointAt,
   seeded,
-  stepFlyers,
   waveDuds,
   waveMaxShare,
   waveNotes,
   waveOutcome,
 } from '../../src/scenes/concert/motion/wave/flyerRules';
+import { openingFlyers, stepFlyers } from '../../src/scenes/concert/motion/wave/flyerSchedule';
 
 const AREA = { x: 140, y: 150, width: 1000, height: 360 };
 const BEAT = 60000 / 96;

@@ -16,42 +16,30 @@ import { singleStarted, waveFinished, waveStarted } from '../../../../systems/wa
 import { addBaked } from '../../../../utils/bake';
 import type { ConcertKit } from '../../concertKit.types';
 import {
-  COMBO_CAP,
-  FALLER_PAY_SHARE,
-  FLYER_FILL,
   MAX_FLYERS_ALIVE,
   MAX_FLYERS_LOW_POWER,
   WAVE_LEAD_IN_MS,
-  WHIZZER_PAY_SHARE,
   type FlyerKind,
 } from './flyer.data';
 import { bakeFlyerArt, FLYER_KEY } from './flyerArt';
 import {
-  atPeak,
   buildFaller,
   buildWave,
   buildWhizzer,
-  comboAfterDud,
-  comboStep,
-  dudCost,
-  notePay,
-  openingFlyers,
   pointAt,
   seeded,
-  stepFlyers,
   waveOutcome,
-  type FlyerClock,
   type Launch,
 } from './flyerRules';
+import { openingFlyers, stepFlyers, type FlyerClock } from './flyerSchedule';
 import { Flyer } from './Flyer';
 import type { FlyerTarget } from './FlyerPort';
-import { bonk, hitBurst, waveEnd } from './waveFx';
+import { payHit } from './flyerHit';
+import { waveEnd } from './waveFx';
 
 const GHOST_DOTS = 5;
 const GHOST_DOTS_LOW = 2;
 const GHOST_DEPTH = 40;
-const PEAK_HALF_MS = 260;
-const PEAK_BONUS = 1.5;
 const FINISH_COINS = 6;
 
 interface Wave {
@@ -134,7 +122,7 @@ export class FlyerDirector {
       if (f.done) this._drop(f);
     }
     this._publish(now);
-    this._finishWave(now);
+    this._finishWave();
   }
 
   /** Starts a wave now (the schedule's or the dev tools'); false when one is out. */
@@ -242,7 +230,7 @@ export class FlyerDirector {
     this._kit.flyers.set(targets);
   }
 
-  private _finishWave(now: number): void {
+  private _finishWave(): void {
     const w = this._wave;
     if (!w || w.spawned < w.launches.length) return;
     if (this._flyers.some((f) => f.launch.kind === 'lob' || f.launch.kind === 'dud')) return;
@@ -250,17 +238,19 @@ export class FlyerDirector {
     const outcome = waveOutcome(w.notes, w.hit, w.dudHits, this._third());
     const a = this._area;
     if (outcome.bonus > 0) {
-      const spots = Array.from({ length: FINISH_COINS }, (_, k) => ({
+      const row = (k: number): { x: number; y: number } => ({
         x: a.x + (a.width * (k + 0.5)) / FINISH_COINS,
         y: a.y + a.height / 2,
-      }));
-      this._kit.pay.payBurst(spots, outcome.bonus);
+      });
+      this._kit.pay.payBurst(
+        Array.from({ length: FINISH_COINS }, (_, k) => row(k)),
+        outcome.bonus,
+      );
     }
     if (outcome.result === 'perfect' || outcome.result === 'cleared')
       audioOrchestra.accent('cheer');
     waveEnd(this._kit.scene, a.x + a.width / 2, a.y + a.height * 0.4, outcome.result);
     waveFinished(outcome.result);
-    void now;
   }
 
   private _drop(f: Flyer): void {
@@ -280,33 +270,7 @@ export class FlyerDirector {
     const third = this._third();
     const kind = f.launch.kind;
     const w = this._wave;
-    if (kind === 'dud') {
-      const cost = dudCost(third);
-      kit.pay.steal(cost, p);
-      bonk(kit.scene, p.x, p.y, cost);
-      audioOrchestra.accent('goldenMissed');
-      if (w) {
-        w.dudHits++;
-        w.combo = comboAfterDud(w.combo, now);
-      }
-    } else {
-      let pay: number;
-      let combo = 0;
-      if (kind === 'lob' && w) {
-        w.combo = comboStep(w.combo, now);
-        w.hit++;
-        combo = w.combo.count;
-        pay = notePay(combo, third);
-        if (atPeak(f.launch, f.age(now), PEAK_HALF_MS)) pay = Math.round(pay * PEAK_BONUS);
-      } else {
-        pay = Math.round(third * (kind === 'whizzer' ? WHIZZER_PAY_SHARE : FALLER_PAY_SHARE));
-      }
-      kit.pay.payBurst([p], pay);
-      hitBurst(kit.scene, p.x, p.y, pay, Math.min(combo, COMBO_CAP));
-      audioOrchestra.onSpinnerHit(f.seat);
-      audioOrchestra.coinLanded(now);
-      kit.wall.spinners[f.seat]?.hit(FLYER_FILL);
-    }
+    payHit({ kit, flyer: f, wave: w, point: p, now, third });
     kit.scene.tweens.add({
       targets: f.view,
       scale: kind === 'dud' ? 0.6 : 1.6,
