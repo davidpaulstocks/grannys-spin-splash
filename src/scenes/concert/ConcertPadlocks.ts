@@ -21,10 +21,10 @@ import { HIT_STOP_MS, LOCK_BREAK } from '../show/climax/climax.data';
 import { ClimaxFx } from '../show/climax/ClimaxFx';
 import { particleCount } from '../show/climax/climaxRules';
 import { panOf, swellPadlock } from '../show/climax/padlockBreak';
-import { leaderSpot, wallBottomFor } from '../show/leaderRules';
 import { placePictures } from '../show/placeArt';
 import type { BankStore, ConcertBank } from './ConcertBank';
 import { ConcertClimax } from './ConcertClimax';
+import { concertLeaderSpotFor } from './concertLeaderSpot';
 import { padlockBonus } from './concertEconomy';
 import { onFullBand, type ConcertRun } from './concertFrame';
 import type { ConcertKit } from './concertKit.types';
@@ -145,7 +145,7 @@ export class ConcertPadlocks {
     this._nextPulseAt = time + WAITING_PULSE_MS;
     this._hints.pulse(kit.wall.spinners);
     if (!kit.leader?.caged) return;
-    const at = padlockPoint(leaderSpot(wallBottomFor(this._d.world.id)), run.padlocks);
+    const at = padlockPoint(concertLeaderSpotFor(this._d.world.id), run.padlocks);
     this._fx.glowAt(at.x, at.y, WAITING_GLOW_REACH);
   }
 

@@ -133,3 +133,16 @@ export function floatX(t: number, left: number, right: number, size: number): nu
   const clamped = Math.min(1, Math.max(0, t));
   return right + size - (right - left + size * 2) * clamped;
 }
+
+/**
+ * The height the gramophone floats at: its whole picture (and its bob) below the HUD band, so its
+ * path never crosses the bank counter, the "+N/s" line, the cage or the pause button.
+ */
+export function floatY(
+  bandBottom: number,
+  pictureHeight: number,
+  bob: number,
+  gap: number,
+): number {
+  return bandBottom + gap + bob + pictureHeight / 2;
+}

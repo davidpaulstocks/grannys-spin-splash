@@ -22,7 +22,7 @@ import {
   CARD_WAIT_MS,
   DOUBLE_COINS_FACTOR,
   DOUBLE_COINS_MS,
-  GRAMOPHONE_BELOW_BANK,
+  GRAMOPHONE_BAND_GAP,
   GRAMOPHONE_BOB_MS,
   GRAMOPHONE_BOB_PX,
   GRAMOPHONE_DEPTH,
@@ -32,7 +32,7 @@ import {
 } from './gramophone.data';
 import { CARD_KEY, ensureCard, ensureGramophone, GRAMOPHONE_KEY } from './gramophoneArt';
 import { paintedFit, uiKey } from './uiArt';
-import { floatX } from './gramophoneRules';
+import { floatX, floatY } from './gramophoneRules';
 import { concertHudLayout } from './concertHudLayout';
 
 const CARD_BUTTON_Y = CARD_HEIGHT / 2 - 78;
@@ -103,12 +103,15 @@ export class Gramophone {
       return;
     }
     if (!this._image.visible) rewardedOffered('gramophone', 'visible');
-    const bank = concertHudLayout(view).bank;
+    const band = concertHudLayout(view).bandBottom;
     const x = floatX(floatMs / GRAMOPHONE_FLOAT_MS, view.left, view.right, GRAMOPHONE_SIZE);
     const bob = Math.sin((time / GRAMOPHONE_BOB_MS) * Math.PI * 2) * GRAMOPHONE_BOB_PX;
     this._image
       .setVisible(true)
-      .setPosition(x, bank.y + GRAMOPHONE_BELOW_BANK + bob)
+      .setPosition(
+        x,
+        floatY(band, this._image.displayHeight, GRAMOPHONE_BOB_PX, GRAMOPHONE_BAND_GAP) + bob,
+      )
       .setRotation(Math.sin(time / (GRAMOPHONE_BOB_MS * 0.7)) * 0.08);
   }
 

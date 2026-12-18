@@ -27,7 +27,7 @@ import { stepsToNextPrize } from './prizePath';
 
 const CHEST_KEY = 'concert-hud-chest';
 /** The painted prize chest is drawn this many times the drawn one's size (its lid and ribbon read small). */
-const PAINTED_CHEST_SHARE = 1.25;
+const PAINTED_CHEST_SHARE = 1;
 /** A broken padlock stays as a faint grey ghost. */
 const BROKEN_ALPHA = 0.3;
 

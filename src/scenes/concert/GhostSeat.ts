@@ -17,6 +17,8 @@ import { formatCount } from '../../utils/formatCount';
 import { textStyle } from '../../utils/typography';
 import {
   GHOST_ALPHA,
+  GHOST_BACKING_ALPHA,
+  GHOST_BACKING_OUTLINE,
   GHOST_ARC_PX,
   GHOST_ARC_STEPS,
   GHOST_DASHES,
@@ -27,6 +29,8 @@ import {
   GHOST_PICTURE_SHARE,
   GHOST_PRICE_GAP,
   GHOST_RING_PX,
+  PURCHASE_POP_MS,
+  PURCHASE_POP_SCALE,
 } from './buyBar.data';
 import { uiKey } from './uiArt';
 import { fillStep, ghostSpot, type GhostSpot } from './ghostSeatRules';
@@ -36,7 +40,7 @@ const TOP = -Math.PI / 2;
 const BAKE_PAD = 4;
 /** The painted ring's picture is this many radii across (its studs lie just outside the radius) and this opaque. */
 const GHOST_PAINTED_SPAN = 2.25;
-const GHOST_PAINTED_ALPHA = 0.75;
+const GHOST_PAINTED_ALPHA = 1;
 
 /** What the ghost needs to show once per refresh. */
 export interface GhostState {
@@ -51,6 +55,7 @@ export interface GhostState {
 }
 
 export class GhostSeat extends Phaser.GameObjects.Container {
+  private _backing: Phaser.GameObjects.Image | null = null;
   private _ring: Phaser.GameObjects.Image | null = null;
   private _arc: Phaser.GameObjects.Image | null = null;
   private _picture: Phaser.GameObjects.Image | null = null;
@@ -111,6 +116,17 @@ export class GhostSeat extends Phaser.GameObjects.Container {
     }
   }
 
+  /** The seat was bought: a quick pop (the newcomer appears in its place at the same moment). */
+  pop(): void {
+    this.scene.tweens.add({
+      targets: this,
+      scale: PURCHASE_POP_SCALE,
+      duration: PURCHASE_POP_MS,
+      yoyo: true,
+      ease: 'Quad.easeOut',
+    });
+  }
+
   private _moveTo(spot: GhostSpot, seated: number): void {
     const first = this._spot === null;
     const rebuilt = !this._spot || this._spot.radius !== spot.radius;
@@ -125,6 +141,7 @@ export class GhostSeat extends Phaser.GameObjects.Container {
     const zone = Math.max(spot.radius, GHOST_MIN_ZONE_RADIUS);
     this._zone.setSize(zone * 2, zone * 2);
     this.scene.tweens.killTweensOf(this);
+    this.setScale(1);
     if (first) {
       this.setPosition(spot.x, spot.y);
       return;
@@ -139,19 +156,29 @@ export class GhostSeat extends Phaser.GameObjects.Container {
   }
 
   private _buildRing(radius: number): void {
+    this._backing?.destroy();
+    const backKey = `ghost-back|${Math.round(radius)}`;
+    bakeGraphics(this.scene, backKey, radius + BAKE_PAD, (g) => {
+      g.fillStyle(COLOUR.cloud, GHOST_BACKING_ALPHA).fillCircle(0, 0, radius);
+      g.lineStyle(GHOST_BACKING_OUTLINE, COLOUR.ink, 0.85).strokeCircle(0, 0, radius);
+    });
+    this._backing = addBaked(this.scene, backKey);
+    this.add(this._backing);
+    this._stack();
     const painted = uiKey(this.scene, 'ghost_ring');
     if (painted) {
       this._ring?.destroy();
       const ring = this.scene.add.image(0, 0, painted).setAlpha(GHOST_PAINTED_ALPHA);
       this._ring = ring.setScale((radius * GHOST_PAINTED_SPAN) / ring.width);
-      this.addAt(this._ring, 0);
+      this.add(this._ring);
+      this._stack();
       return;
     }
     const key = `ghost-ring|${Math.round(radius)}`;
     const half = radius + GHOST_RING_PX + BAKE_PAD;
     bakeGraphics(this.scene, key, half, (g) => {
       const step = TWO_PI / GHOST_DASHES;
-      g.lineStyle(GHOST_RING_PX, COLOUR.ink, 0.55);
+      g.lineStyle(GHOST_RING_PX, COLOUR.ink, 0.95);
       for (let i = 0; i < GHOST_DASHES; i++) {
         g.beginPath();
         g.arc(0, 0, radius, i * step, i * step + step * GHOST_DASH_SHARE);
@@ -160,7 +187,14 @@ export class GhostSeat extends Phaser.GameObjects.Container {
     });
     this._ring?.destroy();
     this._ring = addBaked(this.scene, key);
-    this.addAt(this._ring, 0);
+    this.add(this._ring);
+    this._stack();
+  }
+
+  /** Puts the parts in drawing order: backing, ring, arc, picture, then the price and the tap zone. */
+  private _stack(): void {
+    const order = [this._backing, this._ring, this._arc, this._picture, this._price, this._zone];
+    for (const part of order) if (part) this.bringToTop(part);
   }
 
   private _setArc(radius: number, step: number): void {
@@ -175,7 +209,8 @@ export class GhostSeat extends Phaser.GameObjects.Container {
       g.strokePath();
     });
     this._arc = addBaked(this.scene, key);
-    this.addAt(this._arc, 1);
+    this.add(this._arc);
+    this._stack();
   }
 
   private _setPicture(icon: InstrumentIconId | undefined, radius: number): void {
@@ -188,6 +223,7 @@ export class GhostSeat extends Phaser.GameObjects.Container {
     const size = radius * GHOST_PICTURE_SHARE;
     image.setScale(Math.min(size / image.width, size / image.height));
     this._picture = image;
-    this.addAt(image, 2);
+    this.add(image);
+    this._stack();
   }
 }

@@ -18,8 +18,8 @@ export const GRAMOPHONE_SIZE = 120;
 export const GRAMOPHONE_TAP_RADIUS = 100;
 export const GRAMOPHONE_BOB_PX = 14;
 export const GRAMOPHONE_BOB_MS = 1400;
-/** How far below the bank number it floats. */
-export const GRAMOPHONE_BELOW_BANK = 120;
+/** The gap kept between the HUD band's bottom edge and the gramophone's top (its bob and halo come on top of it), px. */
+export const GRAMOPHONE_BAND_GAP = 8;
 export const CARD_WIDTH = 520;
 export const CARD_HEIGHT = 330;
 export const CARD_BUTTON_WIDTH = 220;

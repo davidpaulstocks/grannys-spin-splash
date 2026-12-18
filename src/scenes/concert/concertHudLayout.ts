@@ -16,6 +16,7 @@ import {
   HUD_PADLOCK_GAP,
   HUD_PADLOCK_H,
   HUD_PRIZE_WIDTH,
+  HUD_STACK_GAP,
   HUD_BANK_Y_SHARE,
   HUD_RATE_Y_SHARE,
   HUD_TOP_CLEAR_UPRIGHT,
@@ -83,14 +84,22 @@ export function concertHudLayout(v: HudView): ConcertHudLayout {
   };
   const stripX = cage.x + cage.width + HUD_GAP;
   const padW = HUD_PADLOCK_H * PADLOCK_ASPECT;
-  const padY = cage.y + HUD_PADLOCK_H / 2;
+  // Upright the padlocks stand over the prize strip; sideways (a low band) the strip follows them in one row.
+  const stacked = v.portrait;
+  const padY = stacked ? cage.y + HUD_PADLOCK_H / 2 : cage.y + cage.height / 2;
   const padlocks = [0, 1, 2].map((i) => ({
     x: stripX + padW / 2 + i * (padW + HUD_PADLOCK_GAP),
     y: padY,
   })) as unknown as [HudPoint, HudPoint, HudPoint];
-  const prizeY = cage.y + cage.height - HUD_CHEST_SIZE / 2;
+  const prizeX = stacked ? stripX : stripX + 3 * padW + 2 * HUD_PADLOCK_GAP + HUD_GAP;
+  const prizeY = stacked
+    ? Math.max(
+        cage.y + cage.height - HUD_CHEST_SIZE / 2,
+        padY + HUD_PADLOCK_H / 2 + HUD_STACK_GAP + HUD_CHEST_SIZE / 2,
+      )
+    : cage.y + cage.height / 2;
   const prizeBox: HudBox = {
-    x: stripX,
+    x: prizeX,
     y: prizeY - HUD_CHEST_SIZE / 2,
     width: HUD_PRIZE_WIDTH,
     height: HUD_CHEST_SIZE,
@@ -111,7 +120,7 @@ export function concertHudLayout(v: HudView): ConcertHudLayout {
     padlocks,
     padlockSize: { width: padW, height: HUD_PADLOCK_H },
     prizeBox,
-    chest: { x: stripX + HUD_CHEST_SIZE / 2, y: prizeY },
-    prizeText: { x: stripX + HUD_CHEST_SIZE + HUD_GAP + 20, y: prizeY },
+    chest: { x: prizeX + HUD_CHEST_SIZE / 2, y: prizeY },
+    prizeText: { x: prizeX + HUD_CHEST_SIZE + HUD_GAP + 8, y: prizeY },
   };
 }

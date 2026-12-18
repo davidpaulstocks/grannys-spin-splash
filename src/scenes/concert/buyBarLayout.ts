@@ -8,7 +8,7 @@
  */
 
 import { RIG_HEIGHT_SHARE, RIG_HEIGHT_SHARE_UPRIGHT } from '../show/rig/rigRules';
-import { BOTTOM_CLEAR_UPRIGHT, MENU_EDGE, MIN_TAP } from '../../ui/menu/menuFrame';
+import { BOTTOM_CLEAR_UPRIGHT, MIN_TAP } from '../../ui/menu/menuFrame';
 import { view } from '../../utils/view';
 import type { BuyKind } from './buyOffers';
 
@@ -38,7 +38,14 @@ const RIG_ASPECT = 665 / 760;
 /** The reserved chip's side. */
 export const CHIP_SIZE = 128;
 /** Upright the stack has room for two buttons a lane; sideways one row at the bottom. */
-const BOTTOM_EDGE_SIDEWAYS = MENU_EDGE;
+/**
+ * The least a button keeps from every screen edge, logical px: 32 is 18 CSS px on a phone held
+ * upright (720 logical across about 414 CSS px), so a
+ * thumb never has to reach into a corner or the browser's rounded edge.
+ */
+export const BUY_SAFE_MARGIN = 32;
+/** Sideways the wall's rows leave no more than this under the buttons (24 logical is 16 CSS px on a phone held sideways). */
+export const BUY_BOTTOM_SIDEWAYS = 24;
 
 /** What the layout gives: a slot per kind and the reserved chip slot. */
 export interface BuyBarLayout {
@@ -58,11 +65,11 @@ export function rigFootprint(): BuyRect {
 /** The buy bar's slots for the view as it is now. */
 export function buyBarLayout(): BuyBarLayout {
   const rig = rigFootprint();
-  const laneLeft = { from: view.left + MENU_EDGE, to: rig.x - RIG_GAP };
-  const laneRight = { from: rig.x + rig.width + RIG_GAP, to: view.right - MENU_EDGE };
+  const laneLeft = { from: view.left + BUY_SAFE_MARGIN, to: rig.x - RIG_GAP };
+  const laneRight = { from: rig.x + rig.width + RIG_GAP, to: view.right - BUY_SAFE_MARGIN };
   const bottom = view.portrait
-    ? view.bottom - BOTTOM_CLEAR_UPRIGHT
-    : view.bottom - BOTTOM_EDGE_SIDEWAYS;
+    ? view.bottom - Math.max(BOTTOM_CLEAR_UPRIGHT, BUY_SAFE_MARGIN)
+    : view.bottom - BUY_BOTTOM_SIDEWAYS;
   const height = view.portrait ? BUTTON_HEIGHT_UPRIGHT : BUTTON_HEIGHT;
   const rowY = bottom - height;
   const rowAbove = rowY - BUTTON_GAP - UPPER_ROW_HEIGHT_UPRIGHT;

@@ -12,9 +12,9 @@ export interface GhostSpot {
 
 /** A seat's picture fills this share of its cell's shorter side (as in `fitScaleForBand`), and the ring is a little inside it. */
 const CELL_SHARE = 0.42;
-const RING_SHARE = 0.85;
-const MIN_RADIUS = 26;
-const MAX_RADIUS = 80;
+const RING_SHARE = 1.05;
+const MIN_RADIUS = 40;
+const MAX_RADIUS = 96;
 
 /** Where seat number `seated + 1` stands once it is bought: the last place in the layout of `seated + 1` musicians in `area`. */
 export function ghostSpot(

@@ -46,6 +46,7 @@ import { ShowDrylings } from '../show/ShowDrylings';
 import { ShowFx } from '../show/ShowFx';
 import { showLayout } from '../show/showLayout';
 import { ShowLeader } from '../show/ShowLeader';
+import { concertLeaderSpotFor } from './concertLeaderSpot';
 import { ShowPay } from '../show/ShowPay';
 import { visitorScale } from '../show/showRules';
 import { ShowVisitors } from '../show/ShowVisitors';
@@ -222,7 +223,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
     drylings,
     menace,
     fx,
-    leader: ShowLeader.create(scene, world.id, c.complete),
+    leader: ShowLeader.create(scene, world.id, c.complete, concertLeaderSpotFor(world.id)),
     helpers: buildHelpers(scene, world.id, false, band, {
       count: helperSpots(saveManager.load(), world.id),
       active: () => helpersNow(saveManager.load()),

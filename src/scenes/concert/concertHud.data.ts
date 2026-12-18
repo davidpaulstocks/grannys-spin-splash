@@ -9,14 +9,16 @@ export const HUD_TOP_GAP_SIDEWAYS = 8;
 export const HUD_EDGE = 16;
 export const HUD_GAP = 10;
 /** The cage's tallest and shortest height, px. */
-export const HUD_CAGE_MAX_H = 84;
+export const HUD_CAGE_MAX_H = 96;
 export const HUD_CAGE_MIN_H = 48;
 /** A padlock's height and the gap between padlocks. */
-export const HUD_PADLOCK_H = 22;
+export const HUD_PADLOCK_H = 36;
 export const HUD_PADLOCK_GAP = 6;
 /** The prize strip: a chest icon and the number of bandleaders to free before the prize. */
-export const HUD_CHEST_SIZE = 26;
-export const HUD_PRIZE_WIDTH = 96;
+export const HUD_CHEST_SIZE = 52;
+export const HUD_PRIZE_WIDTH = 110;
+/** The gap between the padlock row and the prize strip when they stack (upright). */
+export const HUD_STACK_GAP = 4;
 /** The bank number's row, as a share of the row's height from its top, and the rate under it. */
 export const HUD_BANK_Y_SHARE = 0.3;
 export const HUD_RATE_Y_SHARE = 0.74;
