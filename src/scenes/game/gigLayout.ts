@@ -106,6 +106,9 @@ export function goalBadgePoint(width: number, height: number, slot = 0): Point {
   };
 }
 
+/** The pause button's tap zone: 144 logical px, about 2 cm on a phone held upright (F2); the drawn button stays 96. */
+export const PAUSE_HIT_SIZE = 144;
+
 /** The pause button's centre: the top-right corner sideways, under the plate on the right upright. */
 export function pausePoint(): Point {
   const x = view.right - EDGE_MARGIN - PAUSE_SIZE / 2;
