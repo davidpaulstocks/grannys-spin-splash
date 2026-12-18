@@ -146,3 +146,11 @@ export function floatY(
 ): number {
   return bandBottom + gap + bob + pictureHeight / 2;
 }
+
+/** Padlocks a player must have broken before any rewarded offer is made: earn first, be asked after. */
+export const OFFERS_AFTER_PADLOCKS = 1;
+
+/** True once a player has broken enough padlocks for a rewarded offer (the gramophone or the chip) to appear. */
+export function rewardedOffersOpen(padlocksBroken: number): boolean {
+  return padlocksBroken >= OFFERS_AFTER_PADLOCKS;
+}

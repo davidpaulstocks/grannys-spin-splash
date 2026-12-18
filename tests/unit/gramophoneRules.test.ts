@@ -123,3 +123,11 @@ describe('floatY', () => {
     }
   });
 });
+
+describe('rewarded offers wait until something has been earned', () => {
+  it('stay closed until the first padlock is broken', async () => {
+    const { rewardedOffersOpen } = await import('../../src/scenes/concert/gramophoneRules');
+    expect(rewardedOffersOpen(0)).toBe(false);
+    expect(rewardedOffersOpen(1)).toBe(true);
+  });
+});

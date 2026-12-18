@@ -17,7 +17,14 @@ import { padlockWaiting } from './padlockRules';
 import { BAKED_SCALE } from '../../utils/bake';
 import { Gramophone } from './Gramophone';
 import { ensureRing } from './gramophoneArt';
-import { DoubleCoins, GramophoneVisit, type OfferEvent } from './gramophoneRules';
+import {
+  DoubleCoins,
+  GramophoneVisit,
+  rewardedOffersOpen,
+  type OfferEvent,
+} from './gramophoneRules';
+import { padlocksBroken } from './concertState';
+import { saveManager } from '../../systems/SaveManager';
 import { askRewarded, gramophonePlaces } from './rewardedAsk';
 
 const RING_FALLBACK_W = 260;
@@ -76,6 +83,7 @@ export class ConcertAds {
    */
   onEvent(event: OfferEvent, force = false): boolean {
     if (!this._run.started || !this._run.live) return false;
+    if (!force && !rewardedOffersOpen(padlocksBroken(saveManager.load()))) return false;
     if (force) gramophonePlaces.delete(this._run.placeId);
     return this._visit.offer(this._run.placeId, event, this._double.active);
   }

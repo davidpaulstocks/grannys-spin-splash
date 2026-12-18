@@ -26,10 +26,10 @@ import type { ConcertBank } from './ConcertBank';
 import type { ConcertEconomy } from './concertEconomy.types';
 import type { ConcertRun } from './concertFrame';
 import { GhostSeat } from './GhostSeat';
-import { chipItem, chipKey, type ChipCandidate } from './gramophoneRules';
+import { chipItem, chipKey, rewardedOffersOpen, type ChipCandidate } from './gramophoneRules';
 import { ItemChip } from './ItemChip';
 import { itemOffers } from './rewardedAsk';
-import { isComplete } from './concertState';
+import { isComplete, padlocksBroken } from './concertState';
 import { helperFaceKey } from './helperFace';
 import { BuyTeaching } from './teach/BuyTeaching';
 import { WallBuy } from './wallBuy/WallBuy';
@@ -224,7 +224,8 @@ export class BuyBar {
     if (shown.helper && offers.helper !== null)
       items.push({ kind: 'helper', price: offers.helper });
     const forced = this._forceChip ? (items[0] ?? { kind: 'seat' as const, price: 1 }) : null;
-    const pick = this._busy ? null : (forced ?? chipItem(items, coins, itemOffers));
+    const offersOpen = rewardedOffersOpen(padlocksBroken(save));
+    const pick = this._busy || !offersOpen ? null : (forced ?? chipItem(items, coins, itemOffers));
     this._chip.show(
       pick?.kind ?? null,
       pick ? (this._pictures.get(pick.kind) ?? null) : null,
