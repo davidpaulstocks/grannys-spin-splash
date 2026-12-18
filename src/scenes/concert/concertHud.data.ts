@@ -32,3 +32,19 @@ export const RATE_TEXT_EVERY_MS = 400;
 export const RATE_HIDE_BELOW = 0.05;
 /** How often the prize strip re-reads the save, ms. */
 export const PRIZE_REFRESH_MS = 2000;
+
+/**
+ * Poki's mobile page puts a white pill over the game's top-left corner (about 130 x 95 CSS px). A
+ * sideways screen keeps this box clear; an upright one scales it with the view's width and height
+ * (the 720-wide upright view is about 1.74 logical px to a CSS px). The caged bandleader and
+ * everything a finger must see stand outside it, and outside the pause button's corner.
+ */
+export const PILL_SIDEWAYS = { width: 150, height: 110 } as const;
+export const PILL_UPRIGHT_WIDTH_SHARE = 0.36;
+export const PILL_UPRIGHT_HEIGHT_SHARE = 0.125;
+/** The caged bandleader's height (a third bigger than the first HUD cage, so the goal reads) and its gap below the pill. */
+export const LEADER_CAGE_H = 125;
+export const LEADER_CAGE_GAP = 8;
+export const LEADER_CAGE_EDGE = 16;
+/** The freed creature lands this many cage-widths to the right of the cage's middle, beside the broken cage. */
+export const FRIEND_LAND_SHARE = 0.95;

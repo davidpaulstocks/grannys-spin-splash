@@ -1,24 +1,29 @@
 /**
- * The paint pot: a small round pot near the rig's corner that shows only once a second water paint
- * is owned. Tapping it opens a row of owned paints as swatches (each at least 96 px); tapping a
- * swatch uses that paint for the jet and the splashes and puts the row away. Baked pictures only.
+ * The paint button: a small droplet filled with the colour of the water now in use. It shows only
+ * once a second water paint is owned (a paint is a prize, won on the Gold Record path), and the
+ * first time one is won the moment plays (`PaintMoment.ts`: the water changes colour with a burst
+ * and the droplet flies to this button), so the player knows what the button is. Tapping it opens a
+ * row of owned paints as droplets (each at least 96 px); tapping one uses that paint for the jet and
+ * the splashes and puts the row away. Baked pictures only.
  */
 
 import type Phaser from 'phaser';
 
 import { setActivePaint } from '../../entities/waterParticle/paintState';
-import { paintById, paintColour } from '../../entities/waterParticle/paintLook';
-import { PAINTS, type PaintDef } from '../../entities/waterParticle/paints.data';
+import { PAINTS } from '../../entities/waterParticle/paints.data';
 import { paintSelected } from '../../systems/funnel';
 import type { InputManager } from '../../systems/InputManager';
 import { saveManager } from '../../systems/SaveManager';
-import { addBaked, bakeGraphics } from '../../utils/bake';
+import { addBaked } from '../../utils/bake';
 import { COLOUR } from '../../utils/colour';
 import { view } from '../../utils/view';
+import { dropKey } from './paintDrop';
+import { playPaintMoment } from './PaintMoment';
 import {
+  DROP_RADIUS,
+  MOMENT,
   PICKED_RING,
   PICKER_DEPTH,
-  PICKER_OUTLINE,
   POT_INSET,
   POT_LIFT_SIDEWAYS,
   POT_LIFT_UPRIGHT,
@@ -28,58 +33,70 @@ import {
 } from './paint.data';
 import { grantPaint, ownedPaintIds, paintInUse, pickerVisible, selectPaint } from './paintRules';
 
-const STRIPES = 6;
-const KEY = 'paint-swatch|';
+/** How many paints were owned when the last Concert scene opened this session (-1 before the first): a rise is a paint just won. */
+let ownedBefore = -1;
 
-/** Bakes a round swatch of `paint` (its colours as stripes) at `size`; returns the texture key. */
-function swatchKey(scene: Phaser.Scene, paint: PaintDef, size: number): string {
-  const key = `${KEY}${paint.id}|${size}`;
-  bakeGraphics(scene, key, size / 2 + PICKED_RING, (g) => {
-    const r = size / 2;
-    g.fillStyle(COLOUR.ink, 1).fillCircle(0, 0, r);
-    g.fillStyle(COLOUR.cloud, 1).fillCircle(0, 0, r - PICKER_OUTLINE);
-    for (let i = 0; i < STRIPES; i++) {
-      const colour = paintColour(paint, i / STRIPES) ?? COLOUR.waterBlue;
-      const a0 = (i / STRIPES) * Math.PI * 2;
-      const a1 = ((i + 1) / STRIPES) * Math.PI * 2;
-      g.fillStyle(colour, 1)
-        .slice(0, 0, r - PICKER_OUTLINE * 2, a0, a1, false)
-        .fillPath();
-    }
-    if (paint.sparkle > 0) g.fillStyle(0xffffff, 1).fillCircle(-r * 0.3, -r * 0.3, r * 0.1);
-  });
-  return key;
-}
+/** The droplet radius that makes a drop stand `size` px tall. */
+const radiusFor = (size: number): number => Math.round((size / POT_SIZE) * DROP_RADIUS);
 
 export class PaintPicker {
   private readonly _pot: Phaser.GameObjects.Image;
   private readonly _row: Phaser.GameObjects.Container;
   private _open = false;
+  /** The paint whose moment has not played yet: the button stays hidden until it has. */
+  private _pending: string | null = null;
 
   constructor(
     private readonly _scene: Phaser.Scene,
     private readonly _input: InputManager,
   ) {
-    this._pot = addBaked(_scene, swatchKey(_scene, paintById('rainbow'), POT_SIZE));
+    this._pot = addBaked(
+      _scene,
+      dropKey(_scene, paintInUse(saveManager.load()), radiusFor(POT_SIZE)),
+    );
     this._pot.setDepth(PICKER_DEPTH);
     this._pot.setInteractive({ useHandCursor: true });
     this._pot.on('pointerdown', (p: Phaser.Input.Pointer) => this._tapPot(p));
     this._row = _scene.add.container(0, 0).setDepth(PICKER_DEPTH).setVisible(false);
+    const save = saveManager.load();
+    const count = ownedPaintIds(save).length;
+    if (ownedBefore >= 0 && count > ownedBefore) this._announce(paintInUse(save));
+    ownedBefore = count;
     this.refresh();
   }
 
-  /** Where the pot stands now (the view can change on a turn). */
+  /** Where the button stands now (the view can change on a turn). */
   private _potSpot(): { x: number; y: number } {
     const lift = view.portrait ? POT_LIFT_UPRIGHT : POT_LIFT_SIDEWAYS;
     return { x: view.left + POT_INSET + POT_SIZE / 2, y: view.bottom - lift };
   }
 
-  /** Shows or hides the pot by whether a second paint is owned, and re-lays the open row. */
+  /** Plays the won-a-paint moment a beat after the scene opens, then lets the button appear. */
+  private _announce(id: string): void {
+    this._pending = id;
+    this._scene.time.delayedCall(MOMENT.delayMs, () => {
+      playPaintMoment(this._scene, id, this._potSpot(), () => {
+        this._pending = null;
+        this.refresh();
+        this._scene.tweens.add({
+          targets: this._pot,
+          scale: { from: 1.5, to: 1 },
+          duration: 300,
+          ease: 'Back.Out',
+        });
+      });
+    });
+  }
+
+  /** Shows or hides the button by whether a second paint is owned, shows the colour in use, and re-lays the open row. */
   refresh(): void {
     const save = saveManager.load();
-    const visible = pickerVisible(save);
+    const visible = pickerVisible(save) && this._pending === null;
     const spot = this._potSpot();
-    this._pot.setPosition(spot.x, spot.y).setVisible(visible);
+    this._pot
+      .setTexture(dropKey(this._scene, paintInUse(save), radiusFor(POT_SIZE)))
+      .setPosition(spot.x, spot.y)
+      .setVisible(visible);
     if (!visible) this._close();
     else if (this._open) this._layoutRow();
   }
@@ -89,10 +106,15 @@ export class PaintPicker {
     setActivePaint(paintInUse(saveManager.load()));
   }
 
-  /** Owns and uses paint `id` (a paint prize's effect, the dev tools); false for an unknown id. */
+  /** Owns and uses paint `id` (the dev tools); plays the moment when it is new; false for an unknown id. */
   grant(id: string): boolean {
+    const before = ownedPaintIds(saveManager.load()).length;
     saveManager.save(grantPaint(saveManager.load(), id));
     const ok = this.choose(id);
+    if (ok && ownedPaintIds(saveManager.load()).length > before) {
+      ownedBefore = ownedPaintIds(saveManager.load()).length;
+      this._announce(id);
+    }
     this.refresh();
     return ok;
   }
@@ -106,6 +128,7 @@ export class PaintPicker {
     setActivePaint(id);
     paintSelected(id);
     this._close();
+    this.refresh();
     return true;
   }
 
@@ -137,9 +160,8 @@ export class PaintPicker {
     const step = SWATCH_SIZE + SWATCH_GAP;
     const owned = ownedPaintIds(save).filter((id) => PAINTS.some((p) => p.id === id));
     owned.forEach((id, i) => {
-      const paint = paintById(id);
       const x = spot.x + POT_SIZE / 2 + SWATCH_GAP + SWATCH_SIZE / 2 + i * step;
-      const img = addBaked(this._scene, swatchKey(this._scene, paint, SWATCH_SIZE));
+      const img = addBaked(this._scene, dropKey(this._scene, id, radiusFor(SWATCH_SIZE)));
       img.setPosition(x, spot.y).setInteractive({ useHandCursor: true });
       img.on('pointerdown', (p: Phaser.Input.Pointer) => {
         this._claim(p);

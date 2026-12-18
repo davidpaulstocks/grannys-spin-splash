@@ -173,8 +173,8 @@ export class ShowLeader {
     this._cage.shatter(spawn);
   }
 
-  /** Leaps in a big arc to the stage spot beside Granny (`grannyX`), lands (`onLand`) and bobs on the beat. */
-  leapToStage(grannyX: number, onLand: (feet: Pt) => void): void {
+  /** Leaps in a big arc to the stage spot beside Granny (`grannyX`; or `landAt` when given), lands (`onLand`) and bobs on the beat. */
+  leapToStage(grannyX: number, onLand: (feet: Pt) => void, landAt?: Pt): void {
     if (this._staged) return;
     this._staged = true;
     this._freed = true;
@@ -182,7 +182,7 @@ export class ShowLeader {
     this._fadeTo(0);
     this._scene.tweens.killTweensOf(this._box);
     const side = this._x < grannyX ? -1 : 1;
-    const feet = { x: grannyX + side * LEADER_STAGE.offsetX, y: this._footY };
+    const feet = landAt ?? { x: grannyX + side * LEADER_STAGE.offsetX, y: this._footY };
     leapBox(this._scene, this._box, feet, LEADER_STAGE.heightGain, () => this._land(feet, onLand));
   }
 

@@ -26,6 +26,8 @@ import {
 import { panOf } from '../show/climax/padlockBreak';
 import { SkipTrigger } from '../show/climax/SkipTrigger';
 import type { ConcertKit } from './concertKit.types';
+import { FRIEND_LAND_SHARE } from './concertHud.data';
+import { concertLeaderSpot } from './concertLeaderSpot';
 import { CLIMAX_BOW_MS, CLIMAX_RAIN_AT_MS } from './padlock.data';
 import { climaxSkippable } from './padlockRules';
 
@@ -160,12 +162,19 @@ export class ConcertClimax {
   private _leap(): void {
     const { kit, fx } = this._d;
     if (this._ended) return;
-    kit.leader?.leapToStage(kit.granny.x, (feet) => {
-      fx.ringAt(feet.x, feet.y, SHATTER.ringReach * 0.6);
-      fx.shardsAt(feet.x, feet.y - 20, LOCK_BREAK.shards / 2, LOCK_BREAK.shardSpeed * 0.6);
-      fx.shake(SHATTER.shakeMs / 2, SHATTER.shakeIntensity / 2);
-      waterSound.impact('skin', panOf(feet.x), 0.8);
-    });
+    const spot = concertLeaderSpot(0);
+    // The freed creature lands just beside its broken cage, where the player has been looking.
+    const landAt = { x: spot.x + spot.cageWidth * FRIEND_LAND_SHARE, y: spot.footY };
+    kit.leader?.leapToStage(
+      kit.granny.x,
+      (feet) => {
+        fx.ringAt(feet.x, feet.y, SHATTER.ringReach * 0.6);
+        fx.shardsAt(feet.x, feet.y - 20, LOCK_BREAK.shards / 2, LOCK_BREAK.shardSpeed * 0.6);
+        fx.shake(SHATTER.shakeMs / 2, SHATTER.shakeIntensity / 2);
+        waterSound.impact('skin', panOf(feet.x), 0.8);
+      },
+      landAt,
+    );
   }
 
   /** Gold coins fall across the stage as scheduled (pictures only: the Frenzy's double pay is the money). */
