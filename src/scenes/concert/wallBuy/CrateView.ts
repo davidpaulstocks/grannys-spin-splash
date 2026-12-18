@@ -1,10 +1,4 @@
-/**
- * What the blaster crate looks like on the wall: a glowing gold crate (the painted chest, or a
- * baked stand-in) that slowly bobs, with a rim of light, sparkles, the next blaster's own picture
- * rising out of it and a price pill hung on its edge. While its ring charges it fills with gold, a
- * mint ring shows the aim is on it, short of coins it wobbles and flashes its price red, and in the
- * pause after a purchase it is dimmed with a small ring filling. Everything is a baked picture.
- */
+/** What the blaster crate looks like on the wall: a bobbing gold crate with the blaster's picture, a price pill, a charge ring and a mint lock ring; dimmed in the pause after a purchase. */
 
 import Phaser from 'phaser';
 
