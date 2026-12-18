@@ -1,6 +1,6 @@
 /**
  * The tour bus's rules (pure, unit-tested): which ride asks for a commercial break, the strip of
- * place nodes the bus drives along (one node a place, a chest after every fifth), where the bus
+ * place nodes the bus drives along (one node a place, a chest where a prize step falls), where the bus
  * starts and stops, and the prizes a ride collects.
  */
 
@@ -12,8 +12,7 @@ import {
   claimablePrizes,
   claimPrize,
   isClaimed,
-  pathNodes,
-  prizeAt,
+  prizeStepsOfPlace,
   stepsToNextPrize,
   type PathNodeState,
 } from './prizePath';
@@ -63,21 +62,24 @@ export function busStrip(
 ): BusStrip {
   const spacing = portrait ? STRIP.spacingUpright : STRIP.spacing;
   const radius = portrait ? STRIP.radiusUpright : STRIP.radius;
-  const freed = Math.max(1, freedCount(save));
-  const steps = pathNodes(save)
-    .filter((n) => n.step >= freed && n.step <= MAP_PLACES.length)
-    .slice(0, stripCount(viewWidth, spacing));
+  const freedPlaces = freedCount(save);
+  const freed = Math.max(1, freedPlaces);
+  const steps = Array.from({ length: MAP_PLACES.length - freed + 1 }, (_, i) => freed + i).slice(
+    0,
+    stripCount(viewWidth, spacing),
+  );
   const span = (Math.max(steps.length, STRIP.minNodes) - 1) * spacing;
   const x0 = viewLeft + (viewWidth - span) / 2;
-  const nodes = steps.map((n, i): StripNode => {
+  const nodes = steps.map((place, i): StripNode => {
     const x = x0 + i * spacing;
+    const prizeSteps = prizeStepsOfPlace(place);
     return {
-      step: n.step,
-      placeId: MAP_PLACES[n.step - 1]?.id ?? '',
-      state: n.state,
+      step: place,
+      placeId: MAP_PLACES[place - 1]?.id ?? '',
+      state: place <= freedPlaces ? 'done' : place === freedPlaces + 1 ? 'current' : 'future',
       x,
-      chestX: n.kind === 'prize' ? x + spacing / 2 : null,
-      chestOpen: isClaimed(save, n.step),
+      chestX: prizeSteps.length > 0 ? x + spacing / 2 : null,
+      chestOpen: prizeSteps.length > 0 && prizeSteps.every((st) => isClaimed(save, st)),
     };
   });
   const first = nodes[0];
@@ -110,14 +112,13 @@ export function collectPrizes(save: SaveData): PrizeHaul {
   let coins = 0;
   const blasterIds: string[] = [];
   const steps = claimablePrizes(save);
-  for (const step of steps) {
-    const prize = prizeAt(step);
-    if (!prize) continue;
-    coins += prize.coins;
-    if (prize.blasterId !== null && !next.unlockedGuns.includes(prize.blasterId)) {
-      blasterIds.push(prize.blasterId);
+  for (const _step of steps) {
+    const claimed = claimPrize(next);
+    coins += claimed.vault - next.vault;
+    for (const id of claimed.unlockedGuns) {
+      if (!next.unlockedGuns.includes(id)) blasterIds.push(id);
     }
-    next = claimPrize(next);
+    next = claimed;
   }
   return { save: next, coins, blasterIds, steps };
 }

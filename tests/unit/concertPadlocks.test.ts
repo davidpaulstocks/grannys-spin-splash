@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { BUS_BREAK_FROM_RIDE, STRIP } from '../../src/scenes/concert/bus.data';
 import {
@@ -17,11 +17,12 @@ import {
   padlockPoint,
   padlockWaiting,
 } from '../../src/scenes/concert/padlockRules';
-import { PRIZES } from '../../src/scenes/concert/prizePath.data';
 import { MAP_PLACES } from '../../src/entities/world/mapPlaces.data';
 import { actBucket } from '../../src/systems/funnel';
 import { SaveManager } from '../../src/systems/SaveManager';
 import type { SaveData } from '../../src/types/save';
+
+vi.mock('../../src/config', () => ({ GAME_WIDTH: 1280, GAME_HEIGHT: 720 }));
 
 /** A save with the first `n` places of the journey complete. */
 function freed(n: number): SaveData {
@@ -125,11 +126,11 @@ describe('the tour bus', () => {
     expect(strip.fromX).toBe(strip.nodes[0]?.x);
     expect(strip.toX).toBe(strip.nodes[1]?.x);
     expect(strip.prizeX).toBeNull();
-    expect(strip.toGo).toBe(4);
+    expect(strip.toGo).toBe(1);
     const later = busStrip(freed(3), 0, 1280, false);
     expect(later.nodes[0]?.placeId).toBe('workshop');
     expect(later.nodes[1]?.placeId).toBe('toyshop');
-    expect(later.toGo).toBe(2);
+    expect(later.toGo).toBe(5);
   });
 
   it('keeps every node on the screen, sideways and upright', () => {
@@ -147,22 +148,19 @@ describe('the tour bus', () => {
     }
   });
 
-  it('puts a chest after every fifth place and stops there when its prize is waiting', () => {
-    const before = busStrip(freed(4), 0, 1280, false);
-    const fifth = before.nodes.find((n) => n.step === 5);
-    expect(fifth?.chestX).toBeGreaterThan(fifth?.x ?? Infinity);
-    const chests = before.nodes.filter((n) => n.chestX !== null).map((n) => n.step);
-    expect(chests).toContain(5);
-    expect(chests.every((step) => step % 5 === 0)).toBe(true);
+  it('puts a chest in the town whose padlock reaches a prize step and stops there when it is waiting', () => {
+    const before = busStrip(freed(1), 0, 1280, false);
+    const second = before.nodes.find((n) => n.step === 2);
+    expect(second?.chestX).toBeGreaterThan(second?.x ?? Infinity);
+    expect(before.nodes.find((n) => n.step === 1)?.chestX).toBeNull();
     expect(before.prizeX).toBeNull();
-    expect(before.toGo).toBe(1);
-    const at = busStrip(freed(5), 0, 1280, false);
-    expect(at.nodes[0]?.step).toBe(5);
+    const at = busStrip(freed(2), 0, 1280, false);
+    expect(at.nodes[0]?.step).toBe(2);
     expect(at.prizeX).toBe(at.nodes[0]?.chestX);
     expect(at.prizeX).toBeGreaterThan(at.fromX);
     expect(at.prizeX).toBeLessThan(at.toX);
-    // Once this ride's chest is open, the next is five places on.
-    expect(at.toGo).toBe(5);
+    // Once this ride's record is open, the next is five padlocks on.
+    expect(at.toGo).toBe(3);
   });
 
   it('drives off the edge after the last place', () => {
@@ -172,26 +170,26 @@ describe('the tour bus', () => {
   });
 
   it('collects every waiting prize once: coins banked, blasters owned, steps claimed', () => {
-    const save = freed(5);
+    const save = freed(2);
     const haul = collectPrizes(save);
     expect(haul.steps).toEqual([5]);
-    expect(haul.coins).toBe(PRIZES[0]?.coins);
-    expect(haul.save.vault).toBe(save.vault + (PRIZES[0]?.coins ?? 0));
-    expect(haul.blasterIds).toEqual([PRIZES[0]?.blasterId]);
+    expect(haul.coins).toBeGreaterThan(0);
+    expect(haul.save.vault).toBe(save.vault + haul.coins);
+    expect(haul.blasterIds).toHaveLength(2);
     expect(haul.save.prizesClaimed).toEqual([5]);
     const again = collectPrizes(haul.save);
     expect(again.steps).toEqual([]);
     expect(again.coins).toBe(0);
     expect(again.save).toBe(haul.save);
-    // An older save ten places in claims both chests together.
-    const both = collectPrizes(freed(10));
-    expect(both.steps).toEqual([5, 10]);
-    expect(both.coins).toBe((PRIZES[0]?.coins ?? 0) + (PRIZES[1]?.coins ?? 0));
+    // An older save four towns in claims both records together.
+    expect(collectPrizes(freed(4)).steps).toEqual([5, 10]);
   });
 
   it('does not count a blaster already owned as new', () => {
-    const save = freed(5);
-    const owned = { ...save, unlockedGuns: [...save.unlockedGuns, PRIZES[0]?.blasterId ?? ''] };
-    expect(collectPrizes(owned).blasterIds).toEqual([]);
+    const save = freed(2);
+    const first = collectPrizes(save).blasterIds;
+    const owned = { ...save, unlockedGuns: [...save.unlockedGuns, ...first] };
+    expect(collectPrizes(owned).blasterIds).toHaveLength(2);
+    expect(collectPrizes(owned).blasterIds).not.toEqual(first);
   });
 });

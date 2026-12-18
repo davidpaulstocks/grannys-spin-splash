@@ -16,6 +16,7 @@
 
 import { DEFAULT_GRANNY_ID, GRANNY_DEFS } from '../entities/granny/granny.data';
 import { DEFAULT_GUN_ID, GUN_DEFS, RETIRED_GUN_IDS } from '../entities/gun/gun.data';
+import { DEFAULT_PAINT } from '../entities/waterParticle/paints.data';
 import { GIGS_PER_VENUE } from '../entities/world/gigs.data';
 import { ECONOMY_VERSION, migrateEconomy } from './economyMigration';
 import { MAP_PLACES } from '../entities/world/mapPlaces.data';
@@ -152,6 +153,8 @@ export class SaveManager {
       concertHelperLevel: 0,
       concertMigrated: false,
       prizesClaimed: [],
+      ownedPaints: [DEFAULT_PAINT],
+      paint: DEFAULT_PAINT,
       finaleSeen: false,
       gesturesDone: [],
       tapsMade: 0,

@@ -20,6 +20,11 @@ export function freedCount(save: SaveData): number {
   return MAP_PLACES.filter((p) => isComplete(save, p.id)).length;
 }
 
+/** Padlocks broken across the whole tour: the prize path counts these (each town holds three). */
+export function padlocksBroken(save: SaveData): number {
+  return MAP_PLACES.reduce((sum, p) => sum + placeState(save, p.id).padlocks, 0);
+}
+
 /** The place the player is in: the first not yet complete, or null once all twenty-five are. */
 export function currentPlaceId(save: SaveData): string | null {
   return MAP_PLACES.find((p) => !isComplete(save, p.id))?.id ?? null;

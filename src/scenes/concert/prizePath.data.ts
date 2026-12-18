@@ -1,21 +1,46 @@
-/** The prize path's numbers: every this-many steps is a big prize (a chest, maybe a blaster). */
+/** The prize path's numbers: a step is a padlock broken, and every fifth step is a Gold Record. */
 export const PRIZE_EVERY = 5;
+/** Steps already given on a fresh save (the endowed-progress head start). */
+export const PATH_HEAD_START = 1;
 /** Steps drawn on the path at once: the current one with this many behind it and ahead of it. */
 export const PATH_STEPS_BEHIND = 2;
 export const PATH_STEPS_AHEAD = 7;
+/** Seconds of the band's income every prize pays on top of what it is, times the record's rarity. */
+export const PRIZE_BONUS_S = 15;
+/** Seconds of income a coin chest (and, until gold seats exist, a golden musician) pays. */
+export const PRIZE_CHEST_S = 60;
+/** Blaster rungs a blaster prize gives at once. */
+export const PRIZE_BLASTER_RUNGS = 2;
+/** The Gold Record's coin multipliers by rarity (common, rare, epic, legendary). */
+export const RECORD_COIN_MULT = [1, 2, 4, 8] as const;
+/** The calculated final odds of each rarity after the three climbs (sums to 1). */
+export const RECORD_FINAL_ODDS = [0.091, 0.458, 0.385, 0.066] as const;
+/** The average coin multiplier a record pays: the sum of each rarity's odds times its multiplier. */
+export const RECORD_AVG_MULT = RECORD_COIN_MULT.reduce(
+  (s, m, i) => s + m * RECORD_FINAL_ODDS[i],
+  0,
+);
+
+export type PrizeKind = 'blaster' | 'paint' | 'granny' | 'golden' | 'coins';
 
 export interface PrizeContents {
-  /** Coins in the chest. */
-  readonly coins: number;
-  /** A blaster from the ladder given with it, or null for coins alone. */
-  readonly blasterId: string | null;
+  readonly kind: PrizeKind;
+  /** The water paint a `paint` prize gives. */
+  readonly paintId?: string;
+  /** The granny a `granny` prize gives. */
+  readonly grannyId?: string;
 }
 
-/** The big prizes in order: the first is paid at step 5, the second at step 10, and so on. Past the last, the last repeats. */
-export const PRIZES: readonly PrizeContents[] = [
-  { coins: 2_000, blasterId: 'slime_slinger' },
-  { coins: 15_000, blasterId: null },
-  { coins: 120_000, blasterId: 'thunder_soaker' },
-  { coins: 900_000, blasterId: null },
-  { coins: 6_000_000, blasterId: 'dragon_drencher' },
+/** The first ten prizes in order (step 5, 10, ...). From the eleventh, two blasters and a coin chest take turns. */
+export const PRIZE_TABLE: readonly PrizeContents[] = [
+  { kind: 'blaster' },
+  { kind: 'paint', paintId: 'rainbow' },
+  { kind: 'granny', grannyId: 'punk' },
+  { kind: 'golden' },
+  { kind: 'granny', grannyId: 'joy' },
+  { kind: 'blaster' },
+  { kind: 'paint', paintId: 'gold' },
+  { kind: 'granny', grannyId: 'priya' },
+  { kind: 'blaster' },
+  { kind: 'granny', grannyId: 'mei' },
 ];

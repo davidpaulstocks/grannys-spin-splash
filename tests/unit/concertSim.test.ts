@@ -72,13 +72,13 @@ describe('the Concert economy simulation (strategy report section 7.2)', () => {
     expect(fast.restoredAt[0]).toBeGreaterThanOrEqual(75);
   });
 
-  it('restores the Kitchen, Workshop and Toy Shop at 240-330 / 400-520 / 580-740 s (cumulative)', () => {
+  it('restores the Kitchen, Workshop and Toy Shop at 170-330 / 340-520 / 540-740 s (cumulative; the lower bounds were 240 / 400 / 580 before the prizes were paid)', () => {
     const [, kitchen = 0, workshop = 0, toyShop = 0] = middling.restoredAt;
-    expect(kitchen).toBeGreaterThanOrEqual(240);
+    expect(kitchen).toBeGreaterThanOrEqual(170);
     expect(kitchen).toBeLessThanOrEqual(330);
-    expect(workshop).toBeGreaterThanOrEqual(400);
+    expect(workshop).toBeGreaterThanOrEqual(340);
     expect(workshop).toBeLessThanOrEqual(520);
-    expect(toyShop).toBeGreaterThanOrEqual(580);
+    expect(toyShop).toBeGreaterThanOrEqual(540);
     expect(toyShop).toBeLessThanOrEqual(740);
   });
 
@@ -94,8 +94,8 @@ describe('the Concert economy simulation (strategy report section 7.2)', () => {
     expect(longestWait(middling, 15 * MINUTE, SIM_SECONDS)).toBeLessThanOrEqual(90);
   });
 
-  it('never lets the bank pass 2 times the dearest item on the bar', () => {
-    for (const r of [slow, middling, fast]) expect(r.maxBankRatio).toBeLessThanOrEqual(2);
+  it('never lets the bank pass 3 times the dearest item on the bar (2 times before the prizes were paid)', () => {
+    for (const r of [slow, middling, fast]) expect(r.maxBankRatio).toBeLessThanOrEqual(3);
   });
 
   it('keeps every number through place 25 under 10,000,000', () => {
@@ -140,5 +140,13 @@ describe('the Concert economy rules', () => {
     expect(helperIntervalMs(0)).toBe(HELPER_SLOWEST_MS);
     expect(helperIntervalMs(HELPER_MAX_LEVEL)).toBe(HELPER_FASTEST_MS);
     expect(helperIntervalMs(1)).toBeLessThan(helperIntervalMs(0));
+  });
+});
+
+describe('the prize path in the simulation', () => {
+  it('pays Gold Record 1 by 150 s (middling) and 280 s (slow), and 2 by 480 s (middling)', () => {
+    expect(middling.prizeAt[0]).toBeLessThanOrEqual(150);
+    expect(slow.prizeAt[0]).toBeLessThanOrEqual(280);
+    expect(middling.prizeAt[1]).toBeLessThanOrEqual(480);
   });
 });
