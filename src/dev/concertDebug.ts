@@ -4,7 +4,7 @@
  *
  *   __concertDebug.state()       // place, seats, padlocks, bank, each musician's place and charge
  *   __concertDebug.give(500)     // coins straight into the bank
- *   __concertDebug.buy('seat')   // buys the next musician from the bank, as the buy bar will
+ *   __concertDebug.buy('seat')   // buys 'seat', 'blaster' or 'helper' from the bank, as the buy bar does
  *   __concertDebug.fullBand()    // every musician on stage to full speed
  *   __concertDebug.step(3000)    // advances the game 3 s by hand, drawing every frame
  */

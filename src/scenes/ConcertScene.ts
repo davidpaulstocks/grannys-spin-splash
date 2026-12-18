@@ -29,13 +29,16 @@ import { saveManager } from '../systems/SaveManager';
 import type { ShowSceneData } from '../types/sceneData';
 import { COLOUR } from '../utils/colour';
 import { takeSeat, warmOpening } from './concert/concertBand';
+import { BuyBar } from './concert/BuyBar';
 import { ConcertBank } from './concert/ConcertBank';
+import { buyBlaster, buyHelper } from './concert/concertPurchase';
 import {
   makeConcertDebugHooks,
   type ConcertBuyKind,
   type ConcertDebugHooks,
 } from './concert/concertDebugHooks';
-import { TEMP_CONCERT_ECONOMY, type ConcertEconomy } from './concert/concertEconomy.types';
+import { CONCERT_ECONOMY } from './concert/concertEconomy';
+import type { ConcertEconomy } from './concert/concertEconomy.types';
 import {
   newConcertRun,
   onFullBand,
@@ -54,8 +57,7 @@ import { queueShowPictures } from './show/showPictures';
 import { startPlay, stopPlay } from './show/showState';
 import { seatPans } from './show/ShowWall';
 
-/** TEMPORARY: B1's economy replaces this stub by one import (see concertEconomy.types.ts). */
-const ECONOMY: ConcertEconomy = TEMP_CONCERT_ECONOMY;
+const ECONOMY: ConcertEconomy = CONCERT_ECONOMY;
 
 export class ConcertScene extends Phaser.Scene {
   private _world!: WorldDef;
@@ -64,6 +66,7 @@ export class ConcertScene extends Phaser.Scene {
   private _kit!: ConcertKit;
   private _run!: ConcertRun;
   private _bank!: ConcertBank;
+  private _bar!: BuyBar;
 
   constructor() {
     super(CONCERT_SCENE);
@@ -119,6 +122,17 @@ export class ConcertScene extends Phaser.Scene {
     });
     this._kit = kit;
     this._bank = new ConcertBank(saveManager, () => kit.pay.coins);
+    this._bar = new BuyBar({
+      scene: this,
+      world: this._world,
+      input: kit.input,
+      bank: this._bank,
+      economy: ECONOMY,
+      run,
+      seated: () => kit.wall.spinners.length,
+      counter: () => ({ x: kit.counter.x, y: kit.counter.y }),
+      buy: (kind) => this.buy(kind),
+    });
     warmOpening(kit);
     kit.leader?.setActs(opening.padlocks);
     kit.input.on('first-input', () => this._begin());
@@ -147,6 +161,7 @@ export class ConcertScene extends Phaser.Scene {
   override update(time: number, delta: number): void {
     if (this._run.leaving || this._kit.juice.frozen(time)) return;
     runConcertFrame(this._kit, this._run, this._bank, time, delta);
+    this._bar.update(delta);
   }
 
   /** One more musician on stage, for nothing (a prize, the dev tools): saved; true when one was added. */
@@ -154,9 +169,17 @@ export class ConcertScene extends Phaser.Scene {
     return this._takeSeat(false);
   }
 
-  /** Buys from the bank. Only a seat can be bought until the buy bar (B4) is built; true when bought. */
+  /** Buys from the bank, as the buy bar does (without the pour); true when bought. */
   buy(kind: ConcertBuyKind): boolean {
-    return kind === 'seat' && this._takeSeat(true);
+    if (kind === 'seat') return this._takeSeat(true);
+    const c = {
+      kit: this._kit,
+      bank: this._bank,
+      store: saveManager,
+      economy: ECONOMY,
+      placeId: this._run.placeId,
+    };
+    return kind === 'blaster' ? buyBlaster(c) : buyHelper(c);
   }
 
   private _takeSeat(charge: boolean): boolean {

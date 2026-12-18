@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { MAP_PLACES } from '../../src/entities/world/mapPlaces.data';
 import { ConcertBank, type BankStore } from '../../src/scenes/concert/ConcertBank';
-import { TEMP_CONCERT_ECONOMY } from '../../src/scenes/concert/concertEconomy.types';
 import {
   ARC_EMPTY,
   ARC_FULL,
@@ -170,11 +169,5 @@ describe('the scene rules', () => {
 
   it('gives the orchestra a charge for every seat, silent for those not yet bought', () => {
     expect(seatCharges([0.6, 1], 4)).toEqual([0.6, 1, 0, 0]);
-  });
-
-  it('prices the stand-in economy from the report table and keeps rising past it', () => {
-    const price = (seat: number): number => TEMP_CONCERT_ECONOMY.seatPrice('garden', seat);
-    expect([2, 3, 8].map(price)).toEqual([25, 65, 550]);
-    expect(price(9)).toBeGreaterThan(price(8));
   });
 });
