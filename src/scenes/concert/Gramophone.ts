@@ -17,6 +17,7 @@ import { onViewChange, view } from '../../utils/view';
 import {
   CARD_BUTTON_WIDTH,
   CARD_HEIGHT,
+  CARD_WIDTH,
   CARD_WAIT_MS,
   DOUBLE_COINS_FACTOR,
   DOUBLE_COINS_MS,
@@ -29,6 +30,7 @@ import {
   GRAMOPHONE_TAP_RADIUS,
 } from './gramophone.data';
 import { CARD_KEY, ensureCard, ensureGramophone, GRAMOPHONE_KEY } from './gramophoneArt';
+import { paintedFit, uiKey } from './uiArt';
 import { floatX } from './gramophoneRules';
 import { concertHudLayout } from './concertHudLayout';
 
@@ -37,6 +39,9 @@ const CARD_BUTTON_GAP = 24;
 const CARD_TITLE_Y = -CARD_HEIGHT / 2 + 64;
 const CARD_SUB_Y = -CARD_HEIGHT / 2 + 128;
 const SECONDS = 1000;
+
+/** The painted gramophone (halo and sparkles included) is this many times the drawn one's size. */
+const PAINTED_GRAMOPHONE_SHARE = 1.5;
 
 export class Gramophone {
   private readonly _image: Phaser.GameObjects.Image;
@@ -54,8 +59,11 @@ export class Gramophone {
     private readonly _onAccept: () => void,
     private readonly _onOpen: () => void,
   ) {
-    ensureGramophone(_scene);
-    this._image = addBaked(_scene, GRAMOPHONE_KEY).setDepth(GRAMOPHONE_DEPTH).setVisible(false);
+    const painted = paintedFit(_scene, 'gramophone', GRAMOPHONE_SIZE * PAINTED_GRAMOPHONE_SHARE);
+    if (!painted) ensureGramophone(_scene);
+    this._image = (painted ?? addBaked(_scene, GRAMOPHONE_KEY))
+      .setDepth(GRAMOPHONE_DEPTH)
+      .setVisible(false);
     // A hit circle is measured from the picture's top-left corner, in texture pixels.
     const grow = 1 / this._image.scaleX;
     this._image.setInteractive({
@@ -172,9 +180,16 @@ export class Gramophone {
       pointerGuard: this._input,
       onClick: () => this.closeCard(),
     });
-    card.add([addBaked(s, CARD_KEY), title, sub, gold, close]);
+    card.add([this._cardFrame(), title, sub, gold, close]);
     this._card = card;
     card.setScale(0.6).setAlpha(0);
     s.tweens.add({ targets: card, scale: 1, alpha: 1, duration: 220, ease: 'Back.easeOut' });
+  }
+
+  /** The offer card's frame: the painted parchment, or the baked stand-in. */
+  private _cardFrame(): Phaser.GameObjects.Image {
+    const painted = uiKey(this._scene, 'offer_card');
+    if (!painted) return addBaked(this._scene, CARD_KEY);
+    return this._scene.add.image(0, 0, painted).setDisplaySize(CARD_WIDTH, CARD_HEIGHT);
   }
 }

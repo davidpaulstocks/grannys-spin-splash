@@ -28,11 +28,15 @@ import {
   GHOST_PRICE_GAP,
   GHOST_RING_PX,
 } from './buyBar.data';
+import { uiKey } from './uiArt';
 import { fillStep, ghostSpot, type GhostSpot } from './ghostSeatRules';
 
 const TWO_PI = Math.PI * 2;
 const TOP = -Math.PI / 2;
 const BAKE_PAD = 4;
+/** The painted ring's picture is this many radii across (its studs lie just outside the radius) and this opaque. */
+const GHOST_PAINTED_SPAN = 2.25;
+const GHOST_PAINTED_ALPHA = 0.75;
 
 /** What the ghost needs to show once per refresh. */
 export interface GhostState {
@@ -135,6 +139,14 @@ export class GhostSeat extends Phaser.GameObjects.Container {
   }
 
   private _buildRing(radius: number): void {
+    const painted = uiKey(this.scene, 'ghost_ring');
+    if (painted) {
+      this._ring?.destroy();
+      const ring = this.scene.add.image(0, 0, painted).setAlpha(GHOST_PAINTED_ALPHA);
+      this._ring = ring.setScale((radius * GHOST_PAINTED_SPAN) / ring.width);
+      this.addAt(this._ring, 0);
+      return;
+    }
     const key = `ghost-ring|${Math.round(radius)}`;
     const half = radius + GHOST_RING_PX + BAKE_PAD;
     bakeGraphics(this.scene, key, half, (g) => {

@@ -19,12 +19,15 @@ import { COLOUR, COLOUR_HEX, shade } from '../../utils/colour';
 import { textStyle } from '../../utils/typography';
 import { view } from '../../utils/view';
 import { cageKeys } from '../show/cageArt';
+import { paintedFit, uiKey } from './uiArt';
 import { HUD_CHEST_SIZE, HUD_DEPTH, PRIZE_REFRESH_MS, RATE_TEXT_EVERY_MS } from './concertHud.data';
 import { concertHudLayout, type ConcertHudLayout } from './concertHudLayout';
 import { IncomeMeter, prizeText, rateText } from './concertHudRules';
 import { stepsToNextPrize } from './prizePath';
 
 const CHEST_KEY = 'concert-hud-chest';
+/** The painted prize chest is drawn this many times the drawn one's size (its lid and ribbon read small). */
+const PAINTED_CHEST_SHARE = 1.25;
 /** A broken padlock stays as a faint grey ghost. */
 const BROKEN_ALPHA = 0.3;
 
@@ -76,8 +79,9 @@ export class ConcertHud {
       .text(l.rate.x, l.rate.y, '', textStyle('bodyL', COLOUR_HEX.sunnyGold, COLOUR_HEX.ink))
       .setOrigin(0.5)
       .setDepth(HUD_DEPTH);
-    bakeChest(scene);
-    addBaked(scene, CHEST_KEY).setPosition(l.chest.x, l.chest.y).setDepth(HUD_DEPTH);
+    const chest = paintedFit(scene, 'chest_prize', HUD_CHEST_SIZE * PAINTED_CHEST_SHARE);
+    if (!chest) bakeChest(scene);
+    (chest ?? addBaked(scene, CHEST_KEY)).setPosition(l.chest.x, l.chest.y).setDepth(HUD_DEPTH);
     this._prize = scene.add
       .text(l.prizeText.x, l.prizeText.y, '', textStyle('bodyL', COLOUR_HEX.cloud, COLOUR_HEX.ink))
       .setOrigin(0, 0.5)
@@ -105,6 +109,13 @@ export class ConcertHud {
     this._shown = padlocks;
     this._padlocks.forEach((image, i) => {
       const broken = i < padlocks;
+      const open = broken ? uiKey(this._c.scene, 'lock_open') : null;
+      if (open) {
+        // A broken padlock is the painted open one (still faint and slate-tinted, as before).
+        image
+          .setTexture(open)
+          .setDisplaySize(this.layout.padlockSize.width, this.layout.padlockSize.height);
+      }
       image.setAlpha(broken ? BROKEN_ALPHA : 1);
       if (broken) image.setTint(COLOUR.softSlate);
       else image.clearTint();
