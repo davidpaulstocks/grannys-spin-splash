@@ -185,8 +185,8 @@ export class MapColour {
     return this._model.wide ? 0 : slice.offset;
   }
 
-  /** Takes the layers, the blots and the baked pictures off the scene. */
-  destroy(): void {
+  /** Takes the layers, the blots and the baked pictures off the scene (`removeBlots` false leaves the shared blot textures for another scene that is using them). */
+  destroy(removeBlots = true): void {
     for (const layer of this._layers) layer?.destroy();
     this._layers.length = 0;
     this._pool.destroy();
@@ -195,6 +195,6 @@ export class MapColour {
         this._scene.textures.remove(dryKey(slice.index));
       }
     }
-    removeBlotTextures(this._scene);
+    if (removeBlots) removeBlotTextures(this._scene);
   }
 }

@@ -1,67 +1,61 @@
 /**
- * The tour bus (reports/Breakthrough strategy.md, B7, and the owner's prize path): a quick overlay
- * between two places. A strip of round place pictures stands along a dotted road, one node a
- * place, with a chest after every fifth; a bus carrying Granny and the newest freed bandleaders
- * drives from the place just restored to the next, one node further each ride. When the place just
- * left earns a big prize the bus stops at the chest, which bursts open, before driving on. The
- * next place's Concert starts under the overlay (its pictures fetched since the first padlock), so
- * no blank frame is seen; if it is not ready when the bus arrives, the loading screen stands in.
- * Poki: gameplay was stopped as the bus was called; a commercial break is asked for from a
- * session's second ride; gameplay starts again as the overlay clears.
+ * The tour bus (reports/Breakthrough strategy.md, B7, and the owner's prize path): a short overlay
+ * between two places that shows the bus travelling on the real painted adventure map. It fades in
+ * on the place just restored (in colour, its freed bandleader popping up and waving, then hopping
+ * aboard), the camera glides along the road with the bus (Granny and the freed helpers on its open
+ * deck, wheels turning, exhaust puffing, a dotted road lighting behind it) past the places in
+ * between, and on arrival the next place colours in under its name with a ding. When a big prize
+ * waits, the bus stops at a chest on the road, which bursts open, before driving on. The ride is
+ * about three seconds and a tap speeds it up. The next place's Concert starts under the overlay
+ * (its pictures fetched since the first padlock), so no blank frame is seen; if it is not ready
+ * when the ride ends, the loading screen stands in. Poki: gameplay was stopped as the bus was
+ * called; a commercial break is asked for from a session's second ride; gameplay starts again as
+ * the overlay clears. (The bus pieces are in `bus/`.)
  */
 
 import Phaser from 'phaser';
 
+import { SPRITE_KEYS } from '../../assets/keys';
 import { AD_MUTE_HOOKS } from '../../audio/AudioBus';
+import { bandleaderFor } from '../../entities/bandleader/bandleader.data';
+import { queueGrannyPoses } from '../../entities/granny/grannyArtLoader';
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { adManager } from '../../systems/AdManager';
 import { saveManager } from '../../systems/SaveManager';
-import type { SaveData } from '../../types/save';
+import { COLOUR } from '../../utils/colour';
+import { queuePicture } from '../../utils/onDemandArt';
+import { ensureMapProps } from '../map/placeArt';
 import { LoadingScreen } from '../../ui/LoadingScreen';
-import { addBaked, BAKED_SCALE } from '../../utils/bake';
-import { COLOUR_HEX } from '../../utils/colour';
-import { EASE } from '../../utils/tween';
-import { textStyle } from '../../utils/typography';
-import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH, view } from '../../utils/view';
-import { ClimaxFx } from '../show/climax/ClimaxFx';
-import {
-  BUS,
-  BUS_CHEST_MS,
-  BUS_DEPTH,
-  BUS_DRIVE_MS,
-  BUS_FADE_IN_MS,
-  BUS_FADE_OUT_MS,
-  BUS_FROM_CHEST_MS,
-  BUS_GRASS,
-  BUS_SKY,
-  BUS_TO_CHEST_MS,
-  BUS_WAIT_MAX_MS,
-  CHEST,
-  STRIP,
-  TO_GO_PILL,
-  TOUR_BUS_SCENE,
-} from './bus.data';
-import { BUS_ART, bakeBusArt, chestKey, roundThumbKey } from './busArt';
+import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH } from '../../utils/view';
+import { BUS_WAIT_MAX_MS, TOUR_BUS_SCENE } from './bus.data';
+import { BusMapStage } from './bus/BusMapStage';
+import { BusToGo } from './bus/BusToGo';
+import { BUS_TOP_ART, BUS_TOP_READY, MAP_DEPTH, SKIP_SPEED } from './bus/busMap.data';
+import { routeFor, routePictures } from './bus/busMapLoad';
+import type { BusRoute } from './bus/busMapRoute';
+import { ridePhases } from './bus/busTimeline';
+import { bakeBusArt, busPictures } from './busArt';
 import type { TourBusData } from './busDeparture';
-import { buildBus } from './busBody';
 import { openBusPrize } from './BusPrize';
-import { busBreakDue, busStrip, collectPrizes, type BusStrip } from './busRules';
+import { busBreakDue, busPlan, collectPrizes, type BusPlan } from './busRules';
 import { CONCERT_SCENE } from './concertRouting';
 import { nextPlaceId } from './concertRules';
 
 /** Rides taken in this session (the page's life): the first never asks for a commercial break. */
 let ridesThisSession = 0;
 
-/** The loading screen, if needed, stands over the whole overlay. */
-const LOADING_DEPTH = 2000;
 const READY_POLL_MS = 60;
+/** The loading screen only shows if the next place is still not ready after this long. */
+const LOADING_AFTER_MS = 250;
 
 export class TourBus extends Phaser.Scene {
   private _fromId = '';
-  private _bus!: Phaser.GameObjects.Container;
-  private _pill: Phaser.GameObjects.GameObject[] = [];
-  private _chests = new Map<number, Phaser.GameObjects.Image>();
+  private _plan: BusPlan = { chest: false, toGo: 0 };
+  private _route: BusRoute | null = null;
+  private _stage: BusMapStage | null = null;
+  private _pill!: BusToGo;
   private _nextReady = false;
+  private _dt = 0;
 
   constructor() {
     super(TOUR_BUS_SCENE);
@@ -70,46 +64,108 @@ export class TourBus extends Phaser.Scene {
   init(data: Partial<TourBusData>): void {
     this._fromId = data.fromId ?? MAP_PLACES[0]?.id ?? '';
     this._nextReady = false;
-    this._pill = [];
-    this._chests = new Map();
+    this._stage = null;
+    this._plan = busPlan(saveManager.load());
+    this._route = routeFor(this._fromId, this._plan.chest);
+  }
+
+  /** Fetches whatever the ride needs that is not here yet: the map panels along the road, the bus and chest, the riders. */
+  preload(): void {
+    const save = saveManager.load();
+    queueGrannyPoses(this, save.selectedGrannyId);
+    for (const p of this._route ? routePictures(this._route) : [])
+      queuePicture(this, p.key, p.path);
+    for (const p of busPictures()) queuePicture(this, p.key, p.path);
+    if (BUS_TOP_READY) queuePicture(this, BUS_TOP_ART.key, BUS_TOP_ART.path);
+    const leader = bandleaderFor(this._fromId);
+    if (leader) queuePicture(this, leader.spriteKey, leader.path);
+    queuePicture(
+      this,
+      SPRITE_KEYS.mapObject('chest_closed'),
+      SPRITE_KEYS.mapObjectPath('chest_closed'),
+    );
   }
 
   create(): void {
     this.scene.bringToTop();
-    const save = saveManager.load();
-    const strip = busStrip(save, view.left, view.width, view.portrait);
-    const roadY = view.centreY + STRIP.roadBelowCentre;
-    bakeBusArt(this, strip.radius);
-    this._drawGround(roadY);
-    this._drawStrip(strip, roadY);
-    const groundY = roadY - strip.radius + BUS.overNode;
-    this._bus = buildBus(this, save, strip.fromX, groundY);
-    if (strip.prizeX === null) this._showToGo(strip.toGo);
+    this.add
+      .rectangle(COVER_LEFT, COVER_TOP, COVER_WIDTH, COVER_HEIGHT, COLOUR.cloud)
+      .setOrigin(0)
+      .setDepth(MAP_DEPTH.sky);
     this.cameras.main.setAlpha(0);
-    void this._ride(strip, save);
+    this._pill = new BusToGo(this);
+    this.input.once('pointerdown', () => this._speedUp());
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this._stage?.destroy(true));
+    void this._ride().catch(() => this._finish());
+  }
+
+  override update(_time: number, delta: number): void {
+    this._dt = delta;
+    this._stage?.update(this.time.now, delta);
+  }
+
+  /** A tap makes the rest of the ride run fast. */
+  private _speedUp(): void {
+    this.tweens.timeScale = SKIP_SPEED;
+    this.time.timeScale = SKIP_SPEED;
   }
 
   /** The whole ride, start to finish. */
-  private async _ride(strip: BusStrip, save: SaveData): Promise<void> {
-    await this._fade(1, BUS_FADE_IN_MS);
+  private async _ride(): Promise<void> {
+    const route = this._route;
+    const save = saveManager.load();
+    if (!route) return this._finish();
+    const phases = ridePhases(this._plan.chest);
+    bakeBusArt(this);
+    ensureMapProps(this);
+    const stage = new BusMapStage(this, save, route, this._fromId, nextPlaceId(this._fromId));
+    this._stage = stage;
+    if (this._plan.chest) stage.addChest();
+    await this._fade(1, phases.fadeIn);
+    // The Concert underneath need not be drawn while the overlay stands over it.
+    this.scene.get(CONCERT_SCENE).sys.setVisible(false);
     ridesThisSession += 1;
     if (busBreakDue(ridesThisSession)) await adManager.playCommercialBreak(AD_MUTE_HOOKS);
-    if (strip.prizeX !== null) {
-      await this._drive(strip.prizeX, BUS_TO_CHEST_MS);
-      await this._openPrize(strip, save);
-      this._showToGo(strip.toGo);
-      this._startNext();
-      await this._drive(strip.toX, BUS_FROM_CHEST_MS);
+    stage.begin();
+    if (!this._plan.chest) this._pill.show(this._plan.toGo);
+    await this._wait(phases.linger);
+    stage.hopAboard();
+    if (route.stopAt !== null) {
+      await this._drive(0, route.stopAt, phases.toChest);
+      await this._openPrize(stage);
+      await stage.clearChest();
+      this._pill.show(this._plan.toGo);
+      await this._drive(route.stopAt, 1, phases.drive);
     } else {
+      await this._drive(0, 1, phases.drive);
+    }
+    if (route.toIsPlace) {
+      await stage.arrive();
       this._startNext();
-      await this._drive(strip.toX, BUS_DRIVE_MS);
+      await this._wait(Math.max(0, phases.arrive - 520));
+    } else {
+      stage.destroy(false);
+      this._stage = null;
+      this._startNext();
     }
     await this._waitForNext();
     // The player never stopped playing: Poki is told gameplay is on again as the overlay clears.
     if (nextPlaceId(this._fromId) !== null) {
       (this.scene.get(CONCERT_SCENE) as { begin?: () => void }).begin?.();
     }
-    await this._fade(0, BUS_FADE_OUT_MS);
+    await this._fade(0, phases.fadeOut);
+    this.scene.stop();
+  }
+
+  /** The ride could not be shown: the next place starts at once under a plain screen. */
+  private async _finish(): Promise<void> {
+    this._startNext();
+    await this._waitForNext();
+    if (nextPlaceId(this._fromId) !== null) {
+      (this.scene.get(CONCERT_SCENE) as { begin?: () => void }).begin?.();
+    }
+    this.cameras.main.setAlpha(1);
+    await this._fade(0, ridePhases(false).fadeOut);
     this.scene.stop();
   }
 
@@ -121,48 +177,64 @@ export class TourBus extends Phaser.Scene {
     this.scene.get(key).events.once(Phaser.Scenes.Events.CREATE, () => {
       this._nextReady = true;
     });
+    concert.sys.setVisible(true);
     if (next === null) concert.scene.start('MapScene');
     else concert.scene.restart({ worldId: next });
     this.scene.bringToTop();
   }
 
-  /** Resolves when the next scene has been built; the loading screen shows meanwhile. */
+  /** Resolves when the next scene has been built; the loading screen shows if that takes a moment. */
   private _waitForNext(): Promise<void> {
-    if (this._nextReady) return Promise.resolve();
-    const screen = new LoadingScreen(this, LOADING_DEPTH);
     const started = this.time.now;
+    let screen: LoadingScreen | null = null;
     return new Promise((resolve) => {
       const poll = this.time.addEvent({
         delay: READY_POLL_MS,
         loop: true,
         callback: () => {
-          if (!this._nextReady && this.time.now - started < BUS_WAIT_MAX_MS) return;
-          poll.remove();
-          screen.destroy();
-          resolve();
+          const waited = this.time.now - started;
+          if (this._nextReady || waited >= BUS_WAIT_MAX_MS) {
+            poll.remove();
+            screen?.destroy();
+            resolve();
+          } else if (!screen && waited >= LOADING_AFTER_MS) {
+            screen = new LoadingScreen(this, MAP_DEPTH.loading);
+          }
         },
       });
     });
   }
 
   /** The bus has stopped at the chest: it bursts open, and its blaster (if any) is revealed. */
-  private _openPrize(strip: BusStrip, save: SaveData): Promise<void> {
-    const chest = this._chests.get(strip.nodes[0]?.step ?? -1);
+  private _openPrize(stage: BusMapStage): Promise<void> {
+    const save = saveManager.load();
+    const chest = this._chestOf(stage);
     const haul = collectPrizes(save);
     if (!chest) {
       saveManager.save(haul.save);
-      return this._wait(BUS_CHEST_MS / 2);
+      return this._wait(ridePhases(true).chest / 2);
     }
-    const fx = new ClimaxFx(this);
-    const tick = (_time: number, delta: number): void => fx.update(delta);
-    this.events.on(Phaser.Scenes.Events.UPDATE, tick);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.events.off(Phaser.Scenes.Events.UPDATE, tick);
-      fx.destroy();
-    });
     return new Promise((resolve) =>
-      openBusPrize({ scene: this, fx, chest, haul, onDone: resolve }),
+      openBusPrize({
+        scene: this,
+        fx: stage.fx,
+        chest,
+        haul,
+        screenAt: () => stage.chestFeet(),
+        onReveal: () => {
+          this.tweens.timeScale = 1;
+          this.time.timeScale = 1;
+        },
+        onDone: resolve,
+      }),
     );
+  }
+
+  /** The chest image on the road, with its bobbing stopped so the burst can swell it. */
+  private _chestOf(stage: BusMapStage): Phaser.GameObjects.Image | null {
+    const chest = stage.chestImage();
+    if (chest) this.tweens.killTweensOf(chest);
+    return chest;
   }
 
   private _wait(ms: number): Promise<void> {
@@ -180,89 +252,23 @@ export class TourBus extends Phaser.Scene {
     );
   }
 
-  private _drive(x: number, ms: number): Promise<void> {
+  /** The bus drives from progress `from` to `to` along the road in `ms`; the camera follows. */
+  private _drive(from: number, to: number, ms: number): Promise<void> {
+    const stage = this._stage;
+    if (!stage) return Promise.resolve();
+    const run = { p: from };
     return new Promise((resolve) =>
       this.tweens.add({
-        targets: this._bus,
-        x,
+        targets: run,
+        p: to,
         duration: ms,
         ease: 'Sine.InOut',
+        onUpdate: () => {
+          stage.bus.setProgress(run.p, this._dt);
+          stage.follow(run.p);
+        },
         onComplete: () => resolve(),
       }),
     );
-  }
-
-  /** A soft sky over grass. */
-  private _drawGround(roadY: number): void {
-    this.add
-      .rectangle(COVER_LEFT, COVER_TOP, COVER_WIDTH, COVER_HEIGHT, BUS_SKY)
-      .setOrigin(0)
-      .setDepth(BUS_DEPTH.back);
-    this.add
-      .rectangle(COVER_LEFT, roadY - STRIP.radius, COVER_WIDTH, COVER_HEIGHT, BUS_GRASS)
-      .setOrigin(0)
-      .setDepth(BUS_DEPTH.back);
-  }
-
-  /** The dotted road, the places' round pictures and the chests. */
-  private _drawStrip(strip: BusStrip, roadY: number): void {
-    for (let x = view.left + STRIP.dotGap / 2; x < view.right; x += STRIP.dotGap) {
-      addBaked(this, BUS_ART.dot).setPosition(x, roadY).setDepth(BUS_DEPTH.road);
-    }
-    for (const node of strip.nodes) {
-      const key = roundThumbKey(this, node.placeId, strip.radius);
-      const picture = this.add
-        .image(node.x, roadY, key)
-        .setScale(BAKED_SCALE)
-        .setDepth(BUS_DEPTH.node);
-      if (node.state === 'future') picture.setAlpha(STRIP.futureAlpha);
-      if (node.state === 'current') {
-        addBaked(this, `${BUS_ART.ringGold}-${strip.radius}`)
-          .setPosition(node.x, roadY)
-          .setDepth(BUS_DEPTH.badge);
-      }
-      if (node.state === 'done') {
-        addBaked(this, BUS_ART.tick)
-          .setPosition(node.x + strip.radius * 0.7, roadY - strip.radius * 0.7)
-          .setDepth(BUS_DEPTH.badge);
-      }
-      if (node.chestX === null) continue;
-      const chest = this.add
-        .image(node.chestX, roadY + CHEST.drop + CHEST.height, chestKey(this, node.chestOpen))
-        .setOrigin(0.5, 1)
-        .setDepth(BUS_DEPTH.chest);
-      chest.setScale(CHEST.height / chest.height);
-      this._chests.set(node.step, chest);
-    }
-  }
-
-  /** The "N more" pill at the top: a chest and the places still to free before the next big prize. */
-  private _showToGo(toGo: number): void {
-    for (const part of this._pill) part.destroy();
-    this._pill = [];
-    if (toGo <= 0) return;
-    const x = view.centreX;
-    const y = view.top + TO_GO_PILL.fromTop;
-    const plate = addBaked(this, BUS_ART.pill).setPosition(x, y).setDepth(BUS_DEPTH.pill);
-    const chest = this.add
-      .image(x - TO_GO_PILL.width / 4, y, chestKey(this, false))
-      .setDepth(BUS_DEPTH.pill);
-    chest.setScale(TO_GO_PILL.chestHeight / chest.height);
-    const count = this.add
-      .text(
-        x + TO_GO_PILL.width / 5,
-        y,
-        String(toGo),
-        textStyle('displayL', COLOUR_HEX.ink, COLOUR_HEX.ink),
-      )
-      .setOrigin(0.5)
-      .setDepth(BUS_DEPTH.pill);
-    this._pill = [plate, chest, count];
-    this.tweens.add({
-      targets: chest,
-      scale: { from: chest.scaleX * TO_GO_PILL.pop, to: chest.scaleX },
-      duration: 260,
-      ease: EASE.bouncy,
-    });
   }
 }

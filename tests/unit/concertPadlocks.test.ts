@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { BUS_BREAK_FROM_RIDE, STRIP } from '../../src/scenes/concert/bus.data';
-import {
-  busBreakDue,
-  busStrip,
-  collectPrizes,
-  stripCount,
-} from '../../src/scenes/concert/busRules';
+import { BUS_BREAK_FROM_RIDE } from '../../src/scenes/concert/bus.data';
+import { busBreakDue, busPlan, collectPrizes } from '../../src/scenes/concert/busRules';
 import { seatsFor } from '../../src/scenes/concert/concertRules';
 import { breakPadlock } from '../../src/scenes/concert/concertState';
 import { CLIMAX_SKIP_MS } from '../../src/scenes/concert/padlock.data';
@@ -110,65 +105,19 @@ describe('the tour bus', () => {
     expect(busBreakDue(5)).toBe(true);
   });
 
-  it('fits fewer nodes on a narrow screen, never under three or over seven', () => {
-    expect(stripCount(1280, STRIP.spacing)).toBe(6);
-    expect(stripCount(1560, STRIP.spacing)).toBe(STRIP.maxNodes);
-    expect(stripCount(720, STRIP.spacingUpright)).toBe(4);
-    expect(stripCount(200, STRIP.spacingUpright)).toBe(STRIP.minNodes);
+  it('counts the places to free before the next chest, with none on the road before the fifth', () => {
+    expect(busPlan(freed(1))).toEqual({ chest: false, toGo: 4 });
+    expect(busPlan(freed(3))).toEqual({ chest: false, toGo: 2 });
+    expect(busPlan(freed(4))).toEqual({ chest: false, toGo: 1 });
   });
 
-  it('drives from the place just restored to the next, one node on', () => {
-    const strip = busStrip(freed(1), 0, 1280, false);
-    expect(strip.nodes[0]).toMatchObject({ step: 1, placeId: 'garden', state: 'done' });
-    expect(strip.nodes[1]).toMatchObject({ step: 2, placeId: 'kitchen', state: 'current' });
-    expect(strip.nodes[2]?.state).toBe('future');
-    expect(strip.fromX).toBe(strip.nodes[0]?.x);
-    expect(strip.toX).toBe(strip.nodes[1]?.x);
-    expect(strip.prizeX).toBeNull();
-    expect(strip.toGo).toBe(4);
-    const later = busStrip(freed(3), 0, 1280, false);
-    expect(later.nodes[0]?.placeId).toBe('workshop');
-    expect(later.nodes[1]?.placeId).toBe('toyshop');
-    expect(later.toGo).toBe(2);
-  });
-
-  it('keeps every node on the screen, sideways and upright', () => {
-    for (const [left, width, portrait] of [
-      [0, 1280, false],
-      [-140, 1560, false],
-      [280, 720, true],
-      [120, 1040, true],
-    ] as const) {
-      const strip = busStrip(freed(2), left, width, portrait);
-      for (const node of strip.nodes) {
-        expect(node.x - strip.radius).toBeGreaterThanOrEqual(left);
-        expect(node.x + strip.radius).toBeLessThanOrEqual(left + width);
-      }
-    }
-  });
-
-  it('puts a chest after every fifth place and stops there when its prize is waiting', () => {
-    const before = busStrip(freed(4), 0, 1280, false);
-    const fifth = before.nodes.find((n) => n.step === 5);
-    expect(fifth?.chestX).toBeGreaterThan(fifth?.x ?? Infinity);
-    const chests = before.nodes.filter((n) => n.chestX !== null).map((n) => n.step);
-    expect(chests).toContain(5);
-    expect(chests.every((step) => step % 5 === 0)).toBe(true);
-    expect(before.prizeX).toBeNull();
-    expect(before.toGo).toBe(1);
-    const at = busStrip(freed(5), 0, 1280, false);
-    expect(at.nodes[0]?.step).toBe(5);
-    expect(at.prizeX).toBe(at.nodes[0]?.chestX);
-    expect(at.prizeX).toBeGreaterThan(at.fromX);
-    expect(at.prizeX).toBeLessThan(at.toX);
+  it('puts a chest on the road after every fifth place while its prize is waiting', () => {
+    const at = busPlan(freed(5));
+    expect(at.chest).toBe(true);
     // Once this ride's chest is open, the next is five places on.
     expect(at.toGo).toBe(5);
-  });
-
-  it('drives off the edge after the last place', () => {
-    const strip = busStrip(freed(MAP_PLACES.length), 0, 1280, false);
-    expect(strip.nodes).toHaveLength(1);
-    expect(strip.toX).toBeGreaterThan(1280);
+    expect(busPlan(collectPrizes(freed(5)).save).chest).toBe(false);
+    expect(busPlan(freed(10)).chest).toBe(true);
   });
 
   it('collects every waiting prize once: coins banked, blasters owned, steps claimed', () => {
