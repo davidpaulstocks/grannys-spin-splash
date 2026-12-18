@@ -12,6 +12,14 @@ import {
   SIM_STEP_S,
 } from './concertEconomy.data';
 import {
+  PATH_HEAD_START,
+  PRIZE_BLASTER_RUNGS,
+  PRIZE_BONUS_S,
+  PRIZE_CHEST_S,
+  RECORD_AVG_MULT,
+} from './prizePath.data';
+import { isPrizeStep, prizeAt } from './prizePath';
+import {
   blasterPrice,
   helperPrice,
   incomePerSecond,
@@ -36,6 +44,8 @@ export interface SimResult {
   firstAffordableAt: number;
   /** Seconds at which the first new blaster was bought (Infinity if never). */
   firstBlasterAt: number;
+  /** Seconds at which each Gold Record was won (prize 1 first). */
+  readonly prizeAt: number[];
   /** Seconds at which each place was restored. */
   readonly restoredAt: number[];
   /** The blaster rung held as each place was restored. */
@@ -72,6 +82,7 @@ export function simulateConcert(
     waits: [],
     firstAffordableAt: Infinity,
     firstBlasterAt: Infinity,
+    prizeAt: [],
     restoredAt: [],
     rungAtRestore: [],
     maxBankRatio: 0,
@@ -84,6 +95,8 @@ export function simulateConcert(
   let rung = 0;
   let helperLevel = 0;
   let padlocks = 0;
+  /** Padlocks broken across the tour (each is a step on the prize path). */
+  let totalPadlocks = 0;
   let reachedAt: number[] = [];
   let busUntil = 0;
   /** Seconds in which the player could buy (the climax and the bus do not count). */
@@ -128,7 +141,17 @@ export function simulateConcert(
         t - (reachedAt[i] ?? 0) >= PADLOCK_ACHIEVE_S
       ) {
         padlocks++;
+        totalPadlocks++;
         bank += padlockBonus(place, i);
+        const step = totalPadlocks + PATH_HEAD_START;
+        const prize = isPrizeStep(step) ? prizeAt(step) : null;
+        if (prize) {
+          const income = incomePerSecond(seats, rung, place, helperLevel, 1);
+          const chest = prize.kind === 'coins' || prize.kind === 'golden' ? PRIZE_CHEST_S : 0;
+          bank += income * (PRIZE_BONUS_S * RECORD_AVG_MULT + chest);
+          if (prize.kind === 'blaster') rung = Math.min(lastRung, rung + PRIZE_BLASTER_RUNGS);
+          result.prizeAt.push(t);
+        }
         if (i === 0) blasterShown = true;
       }
     }

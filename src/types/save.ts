@@ -88,6 +88,10 @@ export interface SaveData {
   concertMigrated: boolean;
   /** Big-prize steps already claimed on the prize path (scenes/concert/prizePath.ts). Absent from older saves; the default-merge fills in `[]`. */
   prizesClaimed: number[];
+  /** Water paints owned (entities/waterParticle/paints.data.ts). Absent from older saves; the default-merge fills in `['own']`. */
+  ownedPaints: string[];
+  /** The water paint in use. Absent from older saves; the default-merge fills in `'own'`. */
+  paint: string;
   /** The Grand Finale's button has appeared on the map with its fanfare (once, when the last place is restored). Absent from older saves; the default-merge fills in false. */
   finaleSeen: boolean;
   /** The gestures (hold, tap, sweep) the player has performed in a show, so the hint hand stops teaching them. Absent from older saves; the default-merge fills in `[]`. */

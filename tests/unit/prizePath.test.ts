@@ -1,8 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { GUN_DEFS } from '../../src/entities/gun/gun.data';
+import { GUN_LADDER } from '../../src/entities/gun/gun.data';
+import { PAINTS } from '../../src/entities/waterParticle/paints.data';
 import { MAP_PLACES } from '../../src/entities/world/mapPlaces.data';
-import { PRIZE_EVERY, PRIZES } from '../../src/scenes/concert/prizePath.data';
+import { padlocksBroken } from '../../src/scenes/concert/concertState';
+import {
+  PATH_HEAD_START,
+  PRIZE_EVERY,
+  PRIZE_TABLE,
+  RECORD_AVG_MULT,
+} from '../../src/scenes/concert/prizePath.data';
 import {
   claimablePrizes,
   claimPrize,
@@ -11,17 +18,24 @@ import {
   nextPrizeStep,
   pathNodes,
   prizeAt,
+  prizeStepsOfPlace,
+  stepsReached,
   stepsToNextPrize,
 } from '../../src/scenes/concert/prizePath';
 import { SaveManager } from '../../src/systems/SaveManager';
 import type { SaveData } from '../../src/types/save';
 
-function freed(n: number, over: Partial<SaveData> = {}): SaveData {
+vi.mock('../../src/config', () => ({ GAME_WIDTH: 1280, GAME_HEIGHT: 720 }));
+
+/** A save with `n` padlocks broken in order (three a town), the last town part-way. */
+function broken(n: number, over: Partial<SaveData> = {}): SaveData {
   localStorage.clear();
   const base = new SaveManager().load();
-  const concert = Object.fromEntries(
-    MAP_PLACES.slice(0, n).map((p) => [p.id, { seats: 8, padlocks: 3 }]),
-  );
+  const concert: SaveData['concert'] = {};
+  MAP_PLACES.forEach((p, i) => {
+    const count = Math.max(0, Math.min(3, n - i * 3));
+    if (count > 0) concert[p.id] = { seats: 8, padlocks: count };
+  });
   return { ...base, concert, ...over };
 }
 
@@ -30,53 +44,80 @@ describe('the prize path', () => {
     expect([1, 4, 5, 6, 10, 15].map(isPrizeStep)).toEqual([false, false, true, false, true, true]);
     expect(isPrizeStep(0)).toBe(false);
   });
-  it('the current step is one past the bandleaders freed', () => {
-    expect(currentStep(freed(0))).toBe(1);
-    expect(currentStep(freed(7))).toBe(8);
+  it('counts padlocks across the tour, plus the free first step', () => {
+    expect(padlocksBroken(broken(0))).toBe(0);
+    expect(padlocksBroken(broken(7))).toBe(7);
+    expect(PATH_HEAD_START).toBe(1);
+    expect(stepsReached(broken(0))).toBe(1);
+    expect(currentStep(broken(0))).toBe(2);
+    expect(stepsReached(broken(7))).toBe(8);
   });
-  it('counts the steps to the next prize', () => {
-    expect(stepsToNextPrize(freed(0))).toBe(5);
-    expect(stepsToNextPrize(freed(2))).toBe(3);
-    expect(stepsToNextPrize(freed(4))).toBe(1);
-    expect(stepsToNextPrize(freed(5))).toBe(0);
-    expect(stepsToNextPrize(freed(5, { prizesClaimed: [5] }))).toBe(5);
+  it('makes the fourth padlock claim prize 1', () => {
+    expect(claimablePrizes(broken(3))).toEqual([]);
+    expect(claimablePrizes(broken(4))).toEqual([5]);
+    expect(claimablePrizes(broken(9))).toEqual([5, 10]);
   });
-  it('names the next unclaimed prize step', () => {
-    expect(nextPrizeStep(freed(6))).toBe(5);
-    expect(nextPrizeStep(freed(6, { prizesClaimed: [5] }))).toBe(10);
+  it('counts the padlocks to the next prize', () => {
+    expect(stepsToNextPrize(broken(0))).toBe(4);
+    expect(stepsToNextPrize(broken(3))).toBe(1);
+    expect(stepsToNextPrize(broken(4))).toBe(0);
+    expect(stepsToNextPrize(broken(4, { prizesClaimed: [5] }))).toBe(5);
+    expect(nextPrizeStep(broken(6, { prizesClaimed: [5] }))).toBe(10);
   });
-  it('has contents only on prize steps, growing, with real blasters', () => {
+  it('places each prize step inside the town whose padlock reaches it', () => {
+    expect(prizeStepsOfPlace(1)).toEqual([]);
+    expect(prizeStepsOfPlace(2)).toEqual([5]);
+    expect(prizeStepsOfPlace(3)).toEqual([10]);
+  });
+  it('follows the table, then blasters and coin chests take turns', () => {
     expect(prizeAt(3)).toBeNull();
-    expect(prizeAt(5)?.coins).toBe(PRIZES[0].coins);
-    expect(prizeAt(25)).toBe(PRIZES[4]);
-    expect(prizeAt(50)).toBe(PRIZES[PRIZES.length - 1]);
-    for (let i = 1; i < PRIZES.length; i += 1)
-      expect(PRIZES[i].coins).toBeGreaterThan(PRIZES[i - 1].coins);
-    for (const p of PRIZES)
-      if (p.blasterId) expect(GUN_DEFS.some((g) => g.id === p.blasterId)).toBe(true);
+    expect(prizeAt(5)?.kind).toBe('blaster');
+    expect(prizeAt(10)).toMatchObject({ kind: 'paint', paintId: 'rainbow' });
+    expect(prizeAt(15)).toMatchObject({ kind: 'granny', grannyId: 'punk' });
+    expect(prizeAt(50)).toBe(PRIZE_TABLE[9]);
+    expect(prizeAt(55)?.kind).toBe('blaster');
+    expect(prizeAt(60)?.kind).toBe('coins');
+    expect(prizeAt(65)?.kind).toBe('blaster');
+    for (const p of PRIZE_TABLE)
+      if (p.paintId) expect(PAINTS.some((x) => x.id === p.paintId)).toBe(true);
     expect(PRIZE_EVERY).toBe(5);
+    expect(RECORD_AVG_MULT).toBeGreaterThan(2.9);
   });
-  it('lists claimable prizes and claims them one at a time, paying coins and a blaster', () => {
-    let save = freed(10, { vault: 100 });
-    expect(claimablePrizes(save)).toEqual([5, 10]);
-    save = claimPrize(save);
-    expect(save.prizesClaimed).toEqual([5]);
-    expect(save.vault).toBe(100 + PRIZES[0].coins);
-    expect(save.unlockedGuns).toContain(PRIZES[0].blasterId);
-    save = claimPrize(save);
-    expect(save.prizesClaimed).toEqual([5, 10]);
-    expect(claimPrize(save)).toBe(save);
+  it('gives two blasters, equips the higher, and pays bonus coins', () => {
+    const save = broken(4, { vault: 100 });
+    const after = claimPrize(save);
+    expect(after.prizesClaimed).toEqual([5]);
+    expect(after.vault).toBeGreaterThan(100);
+    const top = GUN_LADDER.findIndex((g) => g.id === after.selectedGunId);
+    const was = GUN_LADDER.findIndex((g) => g.id === save.selectedGunId);
+    expect(top).toBeGreaterThan(was);
+    expect(after.unlockedGuns).toContain(GUN_LADDER[top]?.id);
+    expect(after.unlockedGuns).toContain(GUN_LADDER[top - 1]?.id);
+    expect(claimPrize(after)).toBe(after);
+  });
+  it('applies a paint, a granny and a coin chest to exactly the right fields', () => {
+    const paint = claimPrize(broken(9, { prizesClaimed: [5] }));
+    expect(paint.ownedPaints).toEqual(['own', 'rainbow']);
+    expect(paint.paint).toBe('rainbow');
+    expect(paint.unlockedGuns).toEqual(broken(9).unlockedGuns);
+    const granny = claimPrize(broken(14, { prizesClaimed: [5, 10] }));
+    expect(granny.unlockedGrannies).toContain('punk');
+    expect(granny.paint).toBe('own');
+    const claimed = Array.from({ length: 11 }, (_, i) => (i + 1) * 5);
+    const chest = claimPrize(broken(59, { prizesClaimed: claimed }));
+    expect(chest.prizesClaimed).toContain(60);
+    expect(chest.vault).toBeGreaterThan(broken(59).vault);
+    expect(chest.unlockedGuns).toEqual(broken(59).unlockedGuns);
   });
   it('does not claim a prize not yet reached', () => {
-    const save = freed(4);
+    const save = broken(3);
     expect(claimPrize(save)).toBe(save);
   });
   it('draws a window of nodes with done, current and future states', () => {
-    const nodes = pathNodes(freed(4));
-    expect(nodes[0].step).toBe(3);
-    expect(nodes.find((n) => n.state === 'current')?.step).toBe(5);
+    const nodes = pathNodes(broken(4));
+    expect(nodes[0]?.step).toBe(4);
+    expect(nodes.find((n) => n.state === 'current')?.step).toBe(6);
     expect(nodes.find((n) => n.step === 5)?.kind).toBe('prize');
-    expect(nodes.filter((n) => n.state === 'done').map((n) => n.step)).toEqual([3, 4]);
-    expect(pathNodes(freed(0))[0].step).toBe(1);
+    expect(pathNodes(broken(0))[0]?.step).toBe(1);
   });
 });
