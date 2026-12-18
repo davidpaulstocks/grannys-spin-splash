@@ -74,6 +74,8 @@ export class Spinner extends Phaser.GameObjects.Container {
   private readonly _picture: Phaser.GameObjects.Image | null;
   /** A newcomer's pop-in: its size is multiplied by this while it tweens up to 1 (nothing else touches it). */
   popScale = 1;
+  /** A big (over 1) or small (under 1) instrument: drawn and hit at this size (the Concert's size variety). */
+  sizeScale = 1;
   private _pulse = 0;
 
   // Funfair-only: side-to-side drift (§1, world.data.ts's `movingTargets`).
@@ -171,6 +173,11 @@ export class Spinner extends Phaser.GameObjects.Container {
     return true;
   }
 
+  /** How far water reaches from the centre: the radius at the size it is drawn. */
+  get hitRadius(): number {
+    return this.def.r * this.sizeScale;
+  }
+
   /**
    * Takes over another spinner's motion: its speed, the hold it still has at the top, its turn and
    * its pulse. The Show lays its wall out again for a bigger band by building the new wall and
@@ -225,7 +232,7 @@ export class Spinner extends Phaser.GameObjects.Container {
     this._flashGfx.setAlpha(this._pulse * PULSE_FLASH_ALPHA);
     this._instrument?.sync(this._pulse, true);
     this._updateDrowsiness(time);
-    this.setScale((1 + this._pulse * PULSE_SCALE) * this.popScale);
+    this.setScale((1 + this._pulse * PULSE_SCALE) * this.popScale * this.sizeScale);
     this._updateDrift(dt);
   }
 
@@ -273,7 +280,7 @@ export class Spinner extends Phaser.GameObjects.Container {
 
   /** Near-max speed gets a subtle scale wobble (CLAUDE.md §5.6) — settles flat again below the threshold. */
   private _updateWobble(time: number): void {
-    const swell = (1 + this._pulse * PULSE_SCALE) * this.popScale;
+    const swell = (1 + this._pulse * PULSE_SCALE) * this.popScale * this.sizeScale;
     if (this.currentSpeed <= WOBBLE_SPEED_THRESHOLD) {
       this.setScale(swell);
       return;

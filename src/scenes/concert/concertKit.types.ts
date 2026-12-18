@@ -20,6 +20,7 @@ import type { TapBlast } from '../game/TapBlast';
 import type { WaterCollisions } from '../game/WaterCollisions';
 import type { EnemyPort } from './enemy/EnemyPort';
 import type { GuestPort } from './guests/GuestPort';
+import type { FlyerPort } from './motion/wave/FlyerPort';
 import type { GhostPort } from './wallBuy/GhostPort';
 import type { ColourBloom } from '../show/ColourBloom';
 import type { ShowHelpers } from '../show/helpers/ShowHelpers';
@@ -68,6 +69,8 @@ export interface ConcertKit {
   readonly guests: GuestPort;
   /** Where water, presses and the aim meet a dirt splat or bloomers on the wall. */
   readonly enemies: EnemyPort;
+  /** Where water, presses and the aim meet the musicians thrown across the wall (scenes/concert/motion/wave). */
+  readonly flyers: FlyerPort;
   /** Where water, presses and the aim meet the ghost seat (scenes/concert/wallBuy). */
   readonly ghost: GhostPort;
   /** Where water, presses and the aim meet the blaster crate. */

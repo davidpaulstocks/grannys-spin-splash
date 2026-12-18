@@ -66,22 +66,27 @@ export const PLACE_RULES: readonly (readonly MotionRule[])[] = [
   [
     { kind: 'sway', fromSeated: 6, seat: 4 },
     { kind: 'bob', fromSeated: 10 },
+    { kind: 'pendulum', fromSeated: 12 },
   ],
   // Kitchen: two, a slide and a bob.
   [
     { kind: 'sway', fromSeated: 4 },
     { kind: 'bob', fromSeated: 6 },
+    { kind: 'pendulum', fromSeated: 8 },
   ],
   // Workshop: a belt, and a slider.
   [
     { kind: 'conveyor', fromSeated: 5 },
     { kind: 'sway', fromSeated: 4 },
+    { kind: 'toss', fromSeated: 7 },
   ],
   // Toy Shop: an orbit and a belt.
   [
     { kind: 'orbit', fromSeated: 4 },
     { kind: 'conveyor', fromSeated: 5 },
     { kind: 'sway', fromSeated: 8 },
+    { kind: 'zigzag', fromSeated: 8 },
+    { kind: 'ricochet', fromSeated: 10 },
   ],
 ];
 

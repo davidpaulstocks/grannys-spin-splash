@@ -176,6 +176,7 @@ export class ConcertScene extends Phaser.Scene {
       world,
       onFreed,
     });
+    this._extras.busy = () => this._padlocks.inClimax || this._padlocks.frozen;
     kit.meter.on('full', () => this._padlocks.fullBand(this.time.now));
     kit.meter.on('miniHigh', () => {
       audioOrchestra.onFrenzyNear();

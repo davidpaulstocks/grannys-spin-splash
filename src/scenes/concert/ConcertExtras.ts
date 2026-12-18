@@ -22,6 +22,9 @@ import type { EnemyEvent } from './enemy/enemySchedule';
 import { WeatherFront } from './events/WeatherFront';
 import { GuestDirector } from './guests/GuestDirector';
 import { ConcertMotion } from './motion/ConcertMotion';
+import { FlyerDirector } from './motion/wave/FlyerDirector';
+import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
+import { visitorScale } from '../show/showRules';
 import { VariantLayer } from './variants/VariantLayer';
 import type { WeatherKind } from './events/weather.data';
 import type { ConcertKit } from './concertKit.types';
@@ -45,6 +48,9 @@ export class ConcertExtras {
   private readonly _guests: GuestDirector;
   private readonly _enemies: EnemyDirector;
   private readonly _motion: ConcertMotion;
+  private readonly _flyers: FlyerDirector;
+  /** True while the padlocks' climax (or its freeze) owns the stage; set by the scene. */
+  busy: () => boolean = () => false;
 
   constructor(
     _kit: ConcertKit,
@@ -62,6 +68,15 @@ export class ConcertExtras {
       () => this._weather.running !== null || this._guests.liveId !== null || this._ads.offerOut,
     );
     this._motion = new ConcertMotion(_kit, _run.placeId, _run.totalSeats);
+    this._flyers = new FlyerDirector(
+      _kit,
+      Math.max(
+        0,
+        MAP_PLACES.findIndex((p) => p.id === _run.placeId),
+      ),
+      _run.bpm,
+      () => visitorScale(_run.totalSeats, _kit.pay.coinBoost),
+    );
     this._passive = new PassiveIncome(passiveRate(save, _run.placeId));
     this._ads = new ConcertAds(_kit, _run, _bank);
     this._ladder = new SurpriseLadder({
@@ -110,6 +125,17 @@ export class ConcertExtras {
     this._weather.update(delta, run.started);
     this._variants.update();
     this._motion.update(delta);
+    this._flyers.update(
+      this._weather.playMs,
+      run.started && run.live,
+      ladder ||
+        run.leaving ||
+        this.busy() ||
+        this._weather.running !== null ||
+        this._guests.liveId !== null ||
+        this._ads.offerOut ||
+        this._enemies.out,
+    );
     this._guests.update(
       delta,
       this._weather.playMs,
@@ -144,6 +170,11 @@ export class ConcertExtras {
   /** The wall's fairground motion (dev tools). */
   get motion(): ConcertMotion {
     return this._motion;
+  }
+
+  /** The thrown musicians: waves, whizzers and fallers (dev tools). */
+  get flyers(): FlyerDirector {
+    return this._flyers;
   }
 
   /** The musician variants (dev tools). */

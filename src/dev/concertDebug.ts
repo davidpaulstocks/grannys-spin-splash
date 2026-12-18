@@ -12,6 +12,8 @@
  *   __concertDebug.paint('galaxy') // owns and uses a water paint
  *   __concertDebug.guest('yeti') // a guest star arrives now (water or three taps to book)
  *   __concertDebug.prize('granny', 2) // plays the Gold Record reveal (also 'blaster', 'paint', 'golden', 'coins'; rarity 0 to 3)
+ *   __concertDebug.wave()        // a wave of thrown musicians now (also 'whizzer', 'faller')
+ *   __concertDebug.motion(2, 'toss') // seat 2 moves like that now (also 'pendulum', 'ricochet', 'zigzag', 'sway', 'bob', 'orbit')
  *   __concertDebug.step(3000)    // advances the game 3 s by hand, drawing every frame
  */
 
@@ -19,6 +21,7 @@ import type Phaser from 'phaser';
 
 import type { ConcertScene } from '../scenes/ConcertScene';
 import type { ConcertBuyKind, ConcertDebugState } from '../scenes/concert/concertDebugHooks';
+import type { SeatMotion } from '../scenes/concert/motion/motion.types';
 import type { WeatherKind } from '../scenes/concert/events/weather.data';
 import type { VariantKind } from '../scenes/concert/variants/variant.data';
 import { CONCERT_SCENE } from '../scenes/concert/concertRouting';
@@ -50,6 +53,10 @@ export interface ConcertDebug {
   paint(id: string): boolean;
   /** A guest star arrives now: 'yeti', 'elephant', 'sloth', 'whale', 'hippo', 'giraffe', 'capybara', 'snail', 'kangaroo', 'moose', 'walrus' or 'alien'. */
   guest(id?: string): boolean;
+  /** Sends a wave of thrown musicians now, or one 'whizzer' or 'faller'. */
+  wave(kind?: 'wave' | 'whizzer' | 'faller'): boolean;
+  /** Gives musician `seat` the motion `kind` now; the kind it got, or null. */
+  motion(seat: number, kind: SeatMotion['kind']): string | null;
   /** Plays the Gold Record reveal for a prize kind ('blaster', 'paint', 'granny', 'golden', 'coins') ending on rarity 0 to 3, without saving anything. */
   prize(kind: PrizeKind, rarity?: number): void;
   step(ms: number): void;
@@ -75,6 +82,8 @@ export function installConcertDebug(game: Phaser.Game): ConcertDebug {
     offer: (kind) => scene()?.debugHooks().offer(kind),
     paint: (id) => scene()?.debugHooks().paint(id) ?? false,
     guest: (id) => scene()?.debugHooks().guest(id) ?? false,
+    wave: (kind) => scene()?.debugHooks().wave(kind) ?? false,
+    motion: (seat, kind) => scene()?.debugHooks().motion(seat, kind) ?? null,
     prize: (kind, rarity) => {
       const sc = scene();
       if (sc) playPrizeDemo(sc, kind, rarity);

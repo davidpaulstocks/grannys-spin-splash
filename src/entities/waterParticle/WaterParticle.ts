@@ -197,7 +197,7 @@ export class WaterParticle extends Phaser.GameObjects.Arc {
       this._target,
       allSpinners,
       { x: this._aimX, y: this._aimY },
-      (s) => s.def.r,
+      (s) => s.hitRadius,
     ).filter((s) => !isDucked(s));
   }
 
@@ -215,8 +215,8 @@ export class WaterParticle extends Phaser.GameObjects.Arc {
   checkCollision(candidates: readonly Spinner[]): Spinner | null {
     if (!this.active) return null;
     for (const spinner of candidates) {
-      const outerRadius = spinner.def.r + SPINNER_HIT_RING_PADDING;
-      const deadZone = spinner.def.style === 'cog' ? spinner.def.r * COG_DEAD_ZONE_RATIO : 0;
+      const outerRadius = spinner.hitRadius + SPINNER_HIT_RING_PADDING;
+      const deadZone = spinner.def.style === 'cog' ? spinner.hitRadius * COG_DEAD_ZONE_RATIO : 0;
       const d = distance(this.x, this.y, spinner.x, spinner.y);
       if (d < outerRadius && d > deadZone) {
         this._deactivate();
