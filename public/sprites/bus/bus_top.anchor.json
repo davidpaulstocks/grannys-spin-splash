@@ -1,0 +1,24 @@
+{
+ "size": [
+  104,
+  220
+ ],
+ "nose": "up",
+ "noseAngleDeg": -90,
+ "note": "Nose points to the top of the picture. bus_top_left / bus_top_right are the same picture turned 12 degrees (expand=True, so their size is larger); centre of rotation is the picture centre.",
+ "bankDeg": 12,
+ "bankSizes": {
+  "left": [
+   148,
+   238
+  ],
+  "right": [
+   148,
+   238
+  ]
+ },
+ "exhaust": {
+  "x": 73,
+  "y": 205
+ }
+}
