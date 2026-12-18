@@ -2,6 +2,7 @@
 
 import type Phaser from 'phaser';
 
+import { bakeCoinOr } from '../../../ui/coinArt';
 import { drawCoinIcon } from '../../../ui/icons';
 import { addBaked, bakeGraphics, bakeGraphicsRect, textureIsLive } from '../../../utils/bake';
 import { COLOUR, shade } from '../../../utils/colour';
@@ -26,11 +27,9 @@ export function pixel(scene: Phaser.Scene): Phaser.GameObjects.Image {
 
 /** A gold coin of the tag's size. */
 export function coin(scene: Phaser.Scene): Phaser.GameObjects.Image {
-  if (!textureIsLive(scene, COIN_KEY)) {
-    bakeGraphics(scene, COIN_KEY, TAG_COIN_RADIUS + 2, (g) => {
-      drawCoinIcon(g, TAG_COIN_RADIUS, COLOUR.sunnyGold, shade(COLOUR.sunnyGold, LIP_SHADE));
-    });
-  }
+  bakeCoinOr(scene, COIN_KEY, 'coin_mini', TAG_COIN_RADIUS + 2, (g) => {
+    drawCoinIcon(g, TAG_COIN_RADIUS, COLOUR.sunnyGold, shade(COLOUR.sunnyGold, LIP_SHADE));
+  });
   return addBaked(scene, COIN_KEY);
 }
 

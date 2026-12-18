@@ -7,6 +7,8 @@
 
 import Phaser from 'phaser';
 
+import { queueCoinArt } from '../../ui/coinArt';
+
 /** The picture names, as cut. */
 export type UiName =
   | 'buy_ready'
@@ -47,6 +49,7 @@ export function uiTextureKey(name: UiName): string {
 
 /** Queues every picture not yet loaded; call from a scene's preload. */
 export function queueUiArt(scene: Phaser.Scene): void {
+  queueCoinArt(scene);
   for (const name of NAMES) {
     const key = uiTextureKey(name);
     if (!scene.textures.exists(key)) scene.load.image(key, `sprites/ui/concert/${name}.webp`);

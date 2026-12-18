@@ -20,6 +20,7 @@
 import Phaser from 'phaser';
 
 import { COLOUR, COLOUR_HEX, shade } from '../utils/colour';
+import { paintedCoin } from './coinArt';
 import { pillRadius } from '../utils/math';
 import { DURATION, EASE } from '../utils/tween';
 import { textStyle, type TYPE_SCALE } from '../utils/typography';
@@ -205,12 +206,15 @@ export function createButton(
 
   const faceParts: Phaser.GameObjects.GameObject[] = [faceGfx, label];
   if (iconName) {
-    const icon = scene.add.graphics({
-      x: hasWords ? label.x - label.width / 2 - ICON_GAP - iconRadius : 0,
-      y: 0,
-    });
-    ICON_PAINTERS[iconName](icon, iconRadius, COLOUR.ink);
-    faceParts.push(icon);
+    const iconX = hasWords ? label.x - label.width / 2 - ICON_GAP - iconRadius : 0;
+    // The painted coin when it is loaded, else the drawn icon.
+    const icon = iconName === 'coin' ? paintedCoin(scene, 'coin_mini', iconRadius * 2) : null;
+    if (icon) faceParts.push(icon.setPosition(iconX, 0));
+    else {
+      const drawn = scene.add.graphics({ x: iconX, y: 0 });
+      ICON_PAINTERS[iconName](drawn, iconRadius, COLOUR.ink);
+      faceParts.push(drawn);
+    }
   }
   const face = scene.add.container(0, 0, faceParts);
 
