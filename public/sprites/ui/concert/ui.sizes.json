@@ -1,0 +1,62 @@
+{
+ "buy_ready": [
+  640,
+  282
+ ],
+ "buy_saving": [
+  640,
+  282
+ ],
+ "buy_locked": [
+  640,
+  281
+ ],
+ "price_plate": [
+  360,
+  124
+ ],
+ "close": [
+  198,
+  200
+ ],
+ "pause_round": [
+  200,
+  198
+ ],
+ "ghost_ring": [
+  280,
+  280
+ ],
+ "clapper": [
+  197,
+  200
+ ],
+ "gramophone": [
+  259,
+  300
+ ],
+ "offer_card": [
+  640,
+  349
+ ],
+ "record": [
+  280,
+  256
+ ],
+ "chest_prize": [
+  320,
+  236
+ ],
+ "lock_closed": [
+  141,
+  200
+ ],
+ "lock_cracked": [
+  143,
+  200
+ ],
+ "lock_open": [
+  165,
+  200
+ ]
+}

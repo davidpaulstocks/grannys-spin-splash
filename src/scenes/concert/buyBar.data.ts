@@ -12,9 +12,9 @@ export const BOUNCE_MS = 380;
 /** A button not yet affordable shows at this opacity. */
 export const SHORT_ALPHA = 0.6;
 /** Inside a button: the picture's box, the fill bar's height, the corner radius, the outline. */
-export const PICTURE_BOX = 56;
-export const FILL_BAR_HEIGHT = 12;
-export const FILL_BAR_INSET = 14;
+export const PICTURE_BOX = 46;
+export const FILL_BAR_HEIGHT = 10;
+export const FILL_BAR_INSET = 30;
 export const PLATE_RADIUS = 22;
 export const PLATE_OUTLINE = 4;
 export const PLATE_LIP = 6;

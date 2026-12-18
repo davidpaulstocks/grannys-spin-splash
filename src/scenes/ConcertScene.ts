@@ -24,6 +24,7 @@ import { gunAtLevel, gunLevelIn } from '../entities/gun/gunLevels';
 import { showWorldFor } from '../entities/world/finale.data';
 import { DEFAULT_WORLD_ID } from '../entities/world/world.data';
 import type { WorldDef } from '../entities/world/world.types';
+import { queueUiArt } from './concert/uiArt';
 import { drawWorldBackground, preloadWorldBackground } from '../entities/world/worldBackgrounds';
 import { saveManager } from '../systems/SaveManager';
 import type { ShowSceneData } from '../types/sceneData';
@@ -98,6 +99,7 @@ export class ConcertScene extends Phaser.Scene {
     queueGrannyPoses(this, this._grannyId);
     queueShowPictures(this, this._world.id, complete, complete, this._gun.id, this._gun.rarity);
     preloadWorldBackground(this, this._world.id);
+    queueUiArt(this);
     if (this.load.list.size > 0) {
       this.cameras.main.setBackgroundColor(COLOUR.cloud);
       showLoadingBar(this);

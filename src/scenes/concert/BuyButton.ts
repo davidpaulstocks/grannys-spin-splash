@@ -11,6 +11,7 @@ import type { InputManager } from '../../systems/InputManager';
 import { drawCoinIcon, drawNoteIcon } from '../../ui/icons';
 import { addBaked, bakeGraphics, bakeGraphicsRect, textureIsLive } from '../../utils/bake';
 import { COLOUR, COLOUR_HEX, shade } from '../../utils/colour';
+import { paintedFace, type UiName } from './uiArt';
 import { formatCount } from '../../utils/formatCount';
 import { textStyle } from '../../utils/typography';
 import {
@@ -36,9 +37,9 @@ const NOTE_KEY = 'buybar-note';
 const NOTE_SIZE = 44;
 const PIXEL_HALF = 2;
 const TRACK_ALPHA = 0.3;
-const PICTURE_TOP = 12;
-const PRICE_ROW_FROM_TOP = 84;
-const BAR_FROM_BOTTOM = 14;
+const PICTURE_TOP = 20;
+const PRICE_ROW_FROM_TOP = 80;
+const BAR_FROM_BOTTOM = 18;
 const COIN_GAP = 6;
 const LIP_SHADE = 0.72;
 
@@ -51,16 +52,20 @@ export interface BuyButtonState {
   readonly busy: boolean;
 }
 
+/** A face: the painted one (a nine-slice) or the baked stand-in. */
+type Plate = Phaser.GameObjects.Image | Phaser.GameObjects.NineSlice;
+
 export class BuyButton extends Phaser.GameObjects.Container {
   private readonly _w: number;
   private readonly _h: number;
-  private readonly _plates: { short: Phaser.GameObjects.Image; ready: Phaser.GameObjects.Image };
+  private readonly _plates: { short: Plate; ready: Plate; locked: Plate };
   private readonly _fill: Phaser.GameObjects.Image;
   private readonly _price: Phaser.GameObjects.Text;
   private readonly _coin: Phaser.GameObjects.Image;
   private _picture: Phaser.GameObjects.Image | null = null;
   private _pictureKey: string | null = null;
   private _ready = false;
+  private _locked = false;
   private _bounce: Phaser.Tweens.Tween | null = null;
   private _shown = false;
   private _popping = false;
@@ -82,10 +87,12 @@ export class BuyButton extends Phaser.GameObjects.Container {
     this._h = rect.height;
     this.setDepth(BAR_DEPTH).setVisible(false).setScale(0);
     this._plates = {
-      short: this._plate(COLOUR.cloud),
-      ready: this._plate(COLOUR.mintGreen),
+      short: this._plate(COLOUR.cloud, 'buy_saving'),
+      ready: this._plate(COLOUR.mintGreen, 'buy_ready'),
+      locked: this._plate(COLOUR.softSlate, 'buy_locked'),
     };
     this._plates.ready.setVisible(false);
+    this._plates.locked.setVisible(false);
     ensureBits(scene);
     const barW = this._w - FILL_BAR_INSET * 2;
     const barY = this._h / 2 - BAR_FROM_BOTTOM;
@@ -103,7 +110,15 @@ export class BuyButton extends Phaser.GameObjects.Container {
     this._price = scene.add
       .text(0, 0, '', textStyle('bodyL', COLOUR_HEX.ink, COLOUR_HEX.cloud))
       .setOrigin(0, 0.5);
-    this.add([...Object.values(this._plates), track, this._fill, this._coin, this._price]);
+    this.add([
+      this._plates.short,
+      this._plates.ready,
+      this._plates.locked,
+      track,
+      this._fill,
+      this._coin,
+      this._price,
+    ]);
     const zone = scene.add.zone(0, 0, this._w, this._h).setInteractive({ useHandCursor: true });
     this.add(zone);
     zone.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
@@ -154,13 +169,16 @@ export class BuyButton extends Phaser.GameObjects.Container {
       this._price.setPosition(-total / 2 + COIN_RADIUS * 2 + COIN_GAP, this._coin.y);
     }
     const ready = share >= 1 && !s.busy;
+    this._setLocked(s.busy);
     if (!this._popping && ready !== this._ready) this._setReady(ready);
     this.setAlpha(share >= 1 ? 1 : SHORT_ALPHA);
   }
 
-  private _plate(face: number): Phaser.GameObjects.Image {
+  private _plate(face: number, painted: UiName): Plate {
     const w = this._w;
     const h = this._h;
+    const art = paintedFace(this.scene, painted, w, h);
+    if (art) return art;
     const key = `buybar-plate|${Math.round(w)}x${Math.round(h)}|${face}`;
     bakeGraphicsRect(this.scene, key, w / 2 + 2, h / 2 + PLATE_LIP, (g) => {
       const x = -w / 2;
@@ -172,10 +190,22 @@ export class BuyButton extends Phaser.GameObjects.Container {
     return addBaked(this.scene, key);
   }
 
+  /** The greyed face shows while a pour or a reveal is under way (no purchase possible). */
+  private _setLocked(locked: boolean): void {
+    if (locked === this._locked) return;
+    this._locked = locked;
+    this._showFace();
+  }
+
+  private _showFace(): void {
+    this._plates.locked.setVisible(this._locked);
+    this._plates.ready.setVisible(!this._locked && this._ready);
+    this._plates.short.setVisible(!this._locked && !this._ready);
+  }
+
   private _setReady(ready: boolean): void {
     this._ready = ready;
-    this._plates.ready.setVisible(ready);
-    this._plates.short.setVisible(!ready);
+    this._showFace();
     this._bounce?.stop();
     this._bounce = null;
     this.setScale(1);

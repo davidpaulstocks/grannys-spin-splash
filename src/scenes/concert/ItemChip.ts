@@ -17,6 +17,7 @@ import { CHIP_ICON_RADIUS, CHIP_PICTURE_BOX } from './gramophone.data';
 import { CHIP_KEY, CLAPPER_KEY, ensureChip } from './gramophoneArt';
 import { rewardedOffered } from '../../systems/funnel';
 import { askRewarded, itemOffers } from './rewardedAsk';
+import { uiKey } from './uiArt';
 
 const PICTURE_INSET = 26;
 const POP_MS = 260;
@@ -39,11 +40,20 @@ export class ItemChip {
     private readonly _onWatched: (kind: BuyKind) => void,
   ) {
     this._size = rect.width;
-    ensureChip(_scene, this._size, CHIP_ICON_RADIUS);
-    this._plate = addBaked(_scene, `${CHIP_KEY}|${Math.round(this._size)}`);
-    const clapper = addBaked(_scene, CLAPPER_KEY);
+    const painted = uiKey(_scene, 'clapper');
+    let parts: Phaser.GameObjects.Image[];
+    if (painted) {
+      // The painted gold clapperboard coin is the whole chip.
+      const coin = _scene.add.image(0, 0, painted);
+      this._plate = coin.setScale(this._size / Math.max(coin.width, coin.height));
+      parts = [this._plate];
+    } else {
+      ensureChip(_scene, this._size, CHIP_ICON_RADIUS);
+      this._plate = addBaked(_scene, `${CHIP_KEY}|${Math.round(this._size)}`);
+      parts = [this._plate, addBaked(_scene, CLAPPER_KEY)];
+    }
     this._box = _scene.add
-      .container(rect.x + rect.width / 2, rect.y + rect.height / 2, [this._plate, clapper])
+      .container(rect.x + rect.width / 2, rect.y + rect.height / 2, parts)
       .setDepth(BAR_DEPTH)
       .setVisible(false);
     const zone = _scene.add
