@@ -16,6 +16,7 @@ import type { WorldDef } from '../../entities/world/world.types';
 import type { InputManager } from '../../systems/InputManager';
 import { saveManager } from '../../systems/SaveManager';
 import { pourCoins } from '../../ui/CoinPour';
+import { readDeviceFacts } from '../../ui/touchControls';
 import { onViewChange } from '../../utils/view';
 import { BAR_DEPTH, BAR_REFRESH_MS, PURCHASE_LOCK_MS } from './buyBar.data';
 import { buyBarLayout, type BuyRect } from './buyBarLayout';
@@ -30,6 +31,8 @@ import { ItemChip } from './ItemChip';
 import { itemOffers } from './rewardedAsk';
 import { isComplete } from './concertState';
 import { helperFaceKey } from './helperFace';
+import { WallBuy } from './wallBuy/WallBuy';
+import { mouseBuying } from './wallBuy/wallBuyRules';
 
 const KINDS: readonly BuyKind[] = ['seat', 'blaster', 'helper'];
 
@@ -59,12 +62,15 @@ export class BuyBar {
   private _forceChip = false;
   private _sinceRefresh = BAR_REFRESH_MS;
   private _offers: BuyOffers | null = null;
+  private _mouse: boolean | null = null;
+  private readonly _wall: WallBuy;
   private _stopView: () => void;
 
   constructor(private readonly _c: BuyBarConfig) {
     const rects = buyBarLayout().buttons;
     for (const kind of KINDS) this._addButton(kind, rects[kind]);
     this._ghost = this._newGhost();
+    this._wall = new WallBuy(_c.scene, _c.input, (kind) => this.press(kind));
     this._chip = new ItemChip(_c.scene, buyBarLayout().chip, _c.input, (kind) =>
       this._chipBought(kind),
     );
@@ -96,9 +102,10 @@ export class BuyBar {
     if (price === null || price === undefined || have < price) return;
     this._busy = true;
     const target = kind === 'seat' ? this._ghost : this._buttons.get(kind);
-    const to = target?.point ?? this._c.counter();
+    const to = (this._mouse ? this._wall.point(kind) : null) ?? target?.point ?? this._c.counter();
     const from = this._c.counter();
     if (kind === 'seat') this._ghost.pop();
+    else if (this._mouse) this._wall.pop(kind);
     else this._buttons.get(kind)?.pop();
     const bought = this._c.buy(kind);
     if (bought) {
@@ -131,6 +138,7 @@ export class BuyBar {
     this._stopView();
     this._stopView = () => undefined;
     this._chip.destroy();
+    this._wall.destroy();
   }
 
   /** The "next one now" video was watched: the bank is topped up to the price and the purchase runs as any other. */
@@ -164,7 +172,8 @@ export class BuyBar {
     for (const kind of KINDS) this._addButton(kind, rects[kind]);
     this._ghost.destroy();
     this._ghost = this._newGhost();
-    this._chip.place(buyBarLayout().chip);
+    this._chip.place(this._mouse ? this._wall.chipRect : buyBarLayout().chip);
+    this._wall.relayout();
     this._refresh();
   }
 
@@ -176,13 +185,15 @@ export class BuyBar {
     const coins = c.bank.coins;
     const offers = buyOffers(save, c.run.placeId, seated, total, c.economy);
     this._offers = offers;
+    const mouse = mouseBuying(readDeviceFacts(c.scene.game), c.input.isTouchAim());
+    if (mouse !== this._mouse) this._setMouse(mouse);
     const shown = shownFor(save, c.run.placeId, coins, offers, this._blasterSeen);
     if (shown.blaster) this._blasterSeen = true;
     const state = (
       price: number | null,
       on: boolean,
     ): { price: number | null; coins: number; busy: boolean } => ({
-      price: on ? price : null,
+      price: on && !mouse ? price : null,
       coins,
       busy: this._busy,
     });
@@ -211,6 +222,7 @@ export class BuyBar {
       pick ? (this._pictures.get(pick.kind) ?? null) : null,
       pick ? chipKey(pick) : null,
     );
+    this._ghost.setButtonLook(mouse, offers.seat !== null && coins >= offers.seat && !this._busy);
     this._ghost.refresh({
       seated,
       open: offers.seat !== null && !isComplete(save, c.run.placeId),
@@ -218,6 +230,33 @@ export class BuyBar {
       coins,
       icon: this._seatIcon(seated),
     });
+    const priceOf = (price: number | null, on: boolean): number | null => (on ? price : null);
+    this._wall.refresh({
+      items: {
+        seat: {
+          picture: this._pictures.get('seat') ?? null,
+          price: priceOf(offers.seat, shown.musician),
+        },
+        blaster: {
+          picture: this._pictures.get('blaster') ?? null,
+          price: priceOf(offers.blaster?.price ?? null, shown.blaster),
+        },
+        helper: {
+          picture: this._pictures.get('helper') ?? null,
+          price: priceOf(offers.helper, shown.helper),
+        },
+      },
+      coins,
+      busy: this._busy,
+      ghost: offers.seat !== null && !isComplete(save, c.run.placeId) ? this._ghost.home : null,
+    });
+  }
+
+  /** Mouse or finger took over: the corner buttons or the wall's targets show, and the chip moves to its home. */
+  private _setMouse(mouse: boolean): void {
+    this._mouse = mouse;
+    this._wall.setActive(mouse);
+    this._chip.place(mouse ? this._wall.chipRect : buyBarLayout().chip);
   }
 
   private _seatIcon(seated: number): ReturnType<typeof iconFor> | undefined {

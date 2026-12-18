@@ -24,7 +24,6 @@ import {
   GHOST_DASHES,
   GHOST_DASH_SHARE,
   GHOST_DEPTH,
-  GHOST_MIN_ZONE_RADIUS,
   GHOST_MOVE_MS,
   GHOST_PICTURE_SHARE,
   GHOST_PRICE_GAP,
@@ -34,6 +33,7 @@ import {
 } from './buyBar.data';
 import { uiKey } from './uiArt';
 import { fillStep, ghostSpot, type GhostSpot } from './ghostSeatRules';
+import { GhostLook } from './wallBuy/GhostLook';
 
 const TWO_PI = Math.PI * 2;
 const TOP = -Math.PI / 2;
@@ -66,6 +66,7 @@ export class GhostSeat extends Phaser.GameObjects.Container {
   private _priceShown = -1;
   private readonly _price: Phaser.GameObjects.Text;
   private readonly _zone: Phaser.GameObjects.Zone;
+  private readonly _look: GhostLook;
 
   /**
    * @param area the wall's rectangle the band is laid out in
@@ -89,12 +90,23 @@ export class GhostSeat extends Phaser.GameObjects.Container {
       input.releasePointer(pointer.id),
     );
     this.add([this._price, this._zone]);
+    this._look = new GhostLook(scene, this, this._zone, this._price);
     scene.add.existing(this);
   }
 
   /** The ghost's place on screen (a pour flies its coins here). */
   get point(): { x: number; y: number } {
     return { x: this.x, y: this.y };
+  }
+
+  /** The ghost's centre and ring radius as it will stand (null before the first refresh). */
+  get home(): { x: number; y: number; radius: number } | null {
+    return this._spot;
+  }
+
+  /** Mouse mode: the ghost reads as a button (price pill, hover lift, pulse when affordable, a snug hit area). */
+  setButtonLook(mouse: boolean, ready: boolean): void {
+    this._look.setMode(mouse, ready);
   }
 
   /** One refresh: where it stands, its picture, the arc's fill and the price. */
@@ -113,17 +125,21 @@ export class GhostSeat extends Phaser.GameObjects.Container {
     if (s.price !== this._priceShown) {
       this._priceShown = s.price;
       this._price.setText(formatCount(s.price, 7));
+      this._look.pill();
     }
   }
 
   /** The seat was bought: a quick pop (the newcomer appears in its place at the same moment). */
   pop(): void {
+    this.scene.tweens.killTweensOf(this);
+    this._look.reset();
     this.scene.tweens.add({
       targets: this,
       scale: PURCHASE_POP_SCALE,
       duration: PURCHASE_POP_MS,
       yoyo: true,
       ease: 'Quad.easeOut',
+      onComplete: () => this._look.settle(),
     });
   }
 
@@ -138,7 +154,8 @@ export class GhostSeat extends Phaser.GameObjects.Container {
       this._pictureKey = '';
     }
     this._price.setPosition(0, spot.radius + GHOST_PRICE_GAP);
-    const zone = Math.max(spot.radius, GHOST_MIN_ZONE_RADIUS);
+    const zone = this._look.zoneRadius(spot.radius);
+    this._look.reset();
     this._zone.setSize(zone * 2, zone * 2);
     this.scene.tweens.killTweensOf(this);
     this.setScale(1);

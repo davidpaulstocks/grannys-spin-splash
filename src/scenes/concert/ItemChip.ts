@@ -32,6 +32,8 @@ export class ItemChip {
   private _key: string | null = null;
   private _announced: string | null = null;
   private _size: number;
+  /** The chip's scale in its slot: 1 in the 128 px corner slot, less in the mouse-mode row. */
+  private _unit = 1;
 
   constructor(
     private readonly _scene: Phaser.Scene,
@@ -62,15 +64,15 @@ export class ItemChip {
     this._box.add(zone);
     zone.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       _input.claimPointer(pointer.id);
-      this._box.setScale(PRESS_SCALE);
+      this._box.setScale(PRESS_SCALE * this._unit);
     });
     zone.on('pointerup', () => {
-      this._box.setScale(1);
+      this._box.setScale(this._unit);
       void this._ask();
     });
     zone.on('pointerout', (pointer: Phaser.Input.Pointer) => {
       _input.releasePointer(pointer.id);
-      this._box.setScale(1);
+      this._box.setScale(this._unit);
     });
   }
 
@@ -87,6 +89,8 @@ export class ItemChip {
   /** Moves the chip to a new slot (the window changed shape). */
   place(rect: BuyRect): void {
     this._box.setPosition(rect.x + rect.width / 2, rect.y + rect.height / 2);
+    this._unit = rect.width / this._size;
+    if (this._box.visible) this._box.setScale(this._unit);
   }
 
   /** Shows the chip for `kind` (with its picture's texture key), or hides it when null. */
@@ -106,7 +110,7 @@ export class ItemChip {
     this._box.setVisible(true).setScale(0);
     this._scene.tweens.add({
       targets: this._box,
-      scale: 1,
+      scale: this._unit,
       duration: POP_MS,
       ease: 'Back.easeOut',
     });
