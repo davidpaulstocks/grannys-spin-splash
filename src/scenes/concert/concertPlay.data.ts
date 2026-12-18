@@ -12,8 +12,8 @@ export const NEWCOMER_HOLD_MS = 1500;
 export const CONCERT_FRENZY_MS = 2500;
 export const CONCERT_FRENZY_GAP_MS = 10_000;
 export const CONCERT_FRENZY_MIN_BAND = 3;
-/** The wall is laid out with the show's gentlest act (hold and wind-down); per-place numbers come with the economy. */
-export const CONCERT_WALL_ACT = 0;
+/** The wall winds down at the show's middle act (hold 1.6 s, wind-down 1.8x): instruments slow when left alone, so there is always one to keep going (2026-12-18, the wheels never slowed). */
+export const CONCERT_WALL_ACT = 1;
 /** The water is endless: the tank is refilled under this share. */
 export const TANK_REFILL_BELOW = 0.25;
 /** How big the room sounds (the score's arc) with one musician and with the whole band. */
