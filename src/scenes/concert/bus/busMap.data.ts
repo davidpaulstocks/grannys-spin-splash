@@ -42,7 +42,7 @@ export const BUS_MAP = {
 } as const;
 
 /** True once public/sprites/bus/bus_top.webp (the bus seen from above, nose up, about 160 px) exists; until then it is never fetched and a baked stand-in is drawn. */
-export const BUS_TOP_READY = false;
+export const BUS_TOP_READY = true;
 export const BUS_TOP_ART = { key: 'bus_top', path: 'sprites/bus/bus_top.webp' } as const;
 
 /** Exhaust puffs behind the bus: how often, how many at once, how long they last, how far they rise and grow. */
