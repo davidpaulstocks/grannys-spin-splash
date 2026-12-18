@@ -18,8 +18,8 @@ export const LEADER_HEIGHT = 150;
 export const LEADER_MIN_HEIGHT = 100;
 /** How far left of Granny's middle the leader stands, px. */
 export const LEADER_OFFSET_X = 250;
-/** Upright it stands nearer Granny, clear of the aim dial under the left thumb. */
-export const LEADER_OFFSET_X_UPRIGHT = 140;
+/** Upright it stands out beyond the barrel rig's wrists (the rig hid the cage at 140), clear of the buy buttons. */
+export const LEADER_OFFSET_X_UPRIGHT = 215;
 /** The gap kept above the wetness bar and below the wall, px. */
 const LEADER_GAP = 4;
 /** The most a leader hops up on a beat, px. */

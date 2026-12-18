@@ -19,7 +19,11 @@ export function buildHelpers(
   worldId: string,
   celebration: boolean,
   spinners: () => readonly Spinner[],
-  concert?: { readonly count: number; readonly intervalMs: () => number },
+  concert?: {
+    readonly count: number;
+    readonly intervalMs: () => number;
+    readonly active?: () => number;
+  },
 ): ShowHelpers {
   const index = MAP_PLACES.findIndex((p) => p.id === worldId);
   const n = celebration ? 0 : (concert?.count ?? helperCount(index, freedOthers(worldId).length));
@@ -40,6 +44,7 @@ export function buildHelpers(
     spots,
     held: (s) => s.silenced || s.dried,
     ...(concert ? { intervalMs: concert.intervalMs } : {}),
+    ...(concert?.active ? { active: concert.active } : {}),
   });
   if (!celebration) helpersStarted(helpers.count);
   scene.events.once('shutdown', () => helpers.destroy());

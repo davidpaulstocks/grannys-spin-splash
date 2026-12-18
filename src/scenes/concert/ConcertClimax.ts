@@ -2,7 +2,7 @@
  * The Concert's climax, the third padlock: a flash and a hit-stop with every instrument turning
  * gold, the comet smashing the last padlock, the cage shattering, the bandleader leaping to the
  * stage and dancing under a rain of coins through the Splash Frenzy, then a bow, and the tour bus.
- * A press from a second in skips the rest: the Frenzy's remaining pay is paid as if it had run.
+ * A press from a second in, once the cage has shattered, skips the rest: the Frenzy's remaining pay is paid as if it had run.
  */
 
 import type Phaser from 'phaser';
@@ -50,6 +50,8 @@ export class ConcertClimax {
   private readonly _skip: SkipTrigger;
   private _playing = false;
   private _ended = false;
+  /** The cage has burst: only then may a press skip the rest (every press is also a blast). */
+  private _shattered = false;
   private _startedAt = 0;
   private _rain: readonly RainDrop[] = [];
   private _rainIndex = 0;
@@ -104,7 +106,12 @@ export class ConcertClimax {
   /** A press: from a second in, the rest is skipped and paid. */
   private _pressed(): void {
     const { scene, kit } = this._d;
-    if (!this._playing || !climaxSkippable(scene.time.now - this._startedAt, this._ended)) return;
+    if (
+      !this._playing ||
+      !this._shattered ||
+      !climaxSkippable(scene.time.now - this._startedAt, this._ended)
+    )
+      return;
     const left = kit.frenzy.remainingMs(scene.time.now);
     if (left > 0) kit.pay.update(scene.time.now, left);
     kit.frenzy.cutShort();
@@ -133,6 +140,7 @@ export class ConcertClimax {
 
   /** The cage shatters: pieces fly, a shockwave rings out, the camera shakes, and the leader leaps. */
   private _shatter(): void {
+    this._shattered = true;
     const { scene, kit, fx } = this._d;
     if (this._ended) return;
     kit.leader?.shatterCage((info) => {

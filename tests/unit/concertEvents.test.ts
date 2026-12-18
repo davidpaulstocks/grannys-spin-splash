@@ -9,7 +9,8 @@ import {
 import { MENACE_GAP_MS, TREAT_FIRST_MS } from '../../src/scenes/concert/concertEvents.data';
 import {
   helperIntervalFor,
-  helpersIn,
+  helperSpots,
+  helpersNow,
   rescuedElsewhere,
 } from '../../src/scenes/concert/concertHelpers';
 import { PassiveIncome, passiveLabel, passiveRate } from '../../src/scenes/concert/passiveIncome';
@@ -160,12 +161,13 @@ function saveWith(done: string[], level = 0): SaveData {
 describe('helpers and passive income', () => {
   const ids = MAP_PLACES.map((p) => p.id);
 
-  it('helps in the Garden on a return, counting only other places, capped', () => {
-    expect(helpersIn(saveWith([]), ids[0] ?? '')).toBe(0);
-    expect(helpersIn(saveWith([ids[0] ?? '']), ids[0] ?? '')).toBe(0);
-    expect(helpersIn(saveWith([ids[1] ?? '']), ids[0] ?? '')).toBe(1);
+  it('helps from the moment a leader is freed, in every place, capped', () => {
+    expect(helpersNow(saveWith([]))).toBe(0);
+    expect(helpersNow(saveWith([ids[0] ?? '']))).toBe(1);
+    expect(helpersNow(saveWith([ids[1] ?? '']))).toBe(1);
+    expect(helperSpots(saveWith([]), ids[0] ?? '')).toBe(1);
     expect(rescuedElsewhere(saveWith(ids.slice(0, 3)), ids[2] ?? '')).toBe(2);
-    expect(helpersIn(saveWith(ids.slice(0, 20)), ids[20] ?? '')).toBe(HELPER_CAP);
+    expect(helpersNow(saveWith(ids.slice(0, 20)))).toBe(HELPER_CAP);
   });
 
   it('shortens the throw from 1,200 ms toward 400 ms by level', () => {

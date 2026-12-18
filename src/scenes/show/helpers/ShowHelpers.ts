@@ -34,6 +34,8 @@ export interface ShowHelpersDeps {
   readonly held: (spinner: Spinner) => boolean;
   /** The throw interval now, ms; the show's fixed one when absent (the Concert reads the saved helper level). */
   readonly intervalMs?: () => number;
+  /** How many of the spots throw now (the Concert's grows when a bandleader is freed); all of them when absent. */
+  readonly active?: () => number;
 }
 
 export class ShowHelpers {
@@ -57,16 +59,19 @@ export class ShowHelpers {
 
   /** How many helpers throw this show. */
   get count(): number {
-    return this._d.spots.length;
+    return Math.min(this._d.spots.length, this._d.active?.() ?? this._d.spots.length);
   }
 
   /** Call each frame while the band is being played (`acting`); `elapsed` is the time since the act began, ms. */
   update(delta: number, acting: boolean): void {
     if (!acting) return;
-    for (let i = 0; i < this._next.length; i++) {
-      this._next[i] = (this._next[i] ?? 0) - delta;
+    const every = this._d.intervalMs?.() ?? HELPER_EVERY_MS;
+    const live = this.count;
+    for (let i = 0; i < live; i++) {
+      // A shorter interval (the helper level bought) takes hold at once, not after the pending wait.
+      this._next[i] = Math.min((this._next[i] ?? 0) - delta, every);
       if ((this._next[i] ?? 0) > 0) continue;
-      this._next[i] = this._d.intervalMs?.() ?? HELPER_EVERY_MS;
+      this._next[i] = every;
       this._throw(i);
     }
   }

@@ -47,6 +47,12 @@ function equipWhenReady(c: PurchaseContext, gun: GunDef): void {
   if (scene.textures.exists(SPRITE_KEYS.gun(gun.id))) go();
 }
 
+/** A window turned restarts the scene with its launch data: the launch's blaster must not outrank the one bought since. */
+function forgetLaunchBlaster(scene: Phaser.Scene): void {
+  const data = scene.scene.settings.data as Record<string, unknown> | undefined;
+  if (data && 'gunId' in data) scene.scene.settings.data = { ...data, gunId: undefined };
+}
+
 /** Buys the next blaster up the ladder: paid, saved, shown and equipped. True when bought. */
 export function buyBlaster(c: PurchaseContext): boolean {
   const save = c.store.load();
@@ -61,6 +67,7 @@ export function buyBlaster(c: PurchaseContext): boolean {
     selectedGunId: def.id,
   });
   c.bank.refresh();
+  forgetLaunchBlaster(c.kit.scene);
   const gun = scaledFor(c, def, c.store.load());
   let equipped = false;
   const equip = (): void => {

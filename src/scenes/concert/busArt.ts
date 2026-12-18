@@ -13,7 +13,7 @@ import { standInTileFill, worldThumbKey } from '../../entities/world/worldBackgr
 import { drawTickIcon } from '../../ui/icons';
 import { bakeGraphics, bakeGraphicsRect } from '../../utils/bake';
 import { COLOUR, COLOUR_HEX, shade } from '../../utils/colour';
-import { BUS, CHEST, STRIP, TO_GO_PILL as PILL } from './bus.data';
+import { BUS, BUS_ART_READY, CHEST, STRIP, TO_GO_PILL as PILL } from './bus.data';
 
 /** The painted bus, if the owner's picture has been dropped in. */
 export const PAINTED_BUS = {
@@ -46,7 +46,7 @@ const WHEEL_RADIUS = 15;
 
 /** The texture key of the bus to show: the painted one when it is loaded, else the drawn stand-in. */
 export function busKey(scene: Phaser.Scene): string {
-  return scene.textures.exists(PAINTED_BUS.key) ? PAINTED_BUS.key : BUS_ART.bus;
+  return BUS_ART_READY && scene.textures.exists(PAINTED_BUS.key) ? PAINTED_BUS.key : BUS_ART.bus;
 }
 
 /** True when the bus shown is the drawn stand-in (riders are then stood on its roof). */
@@ -70,7 +70,8 @@ export function busPictures(scene: Phaser.Scene): readonly { key: string; path: 
     { key: PAINTED_CHEST.closed, path: PAINTED_CHEST.closedPath },
     { key: PAINTED_CHEST.open, path: PAINTED_CHEST.openPath },
   ];
-  if (!paintedBusAsked && !scene.textures.exists(PAINTED_BUS.key)) list.push({ ...PAINTED_BUS });
+  if (BUS_ART_READY && !paintedBusAsked && !scene.textures.exists(PAINTED_BUS.key))
+    list.push({ ...PAINTED_BUS });
   paintedBusAsked = true;
   return list;
 }

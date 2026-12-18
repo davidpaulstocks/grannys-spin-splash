@@ -2,6 +2,9 @@
 
 export const TOUR_BUS_SCENE = 'TourBus';
 
+/** True once public/sprites/ui/tour_bus.webp exists; until then it is never fetched (the drawn bus shows). */
+export const BUS_ART_READY = false;
+
 /** A commercial break is asked for before a ride from this ride of a session on (the first is never interrupted). */
 export const BUS_BREAK_FROM_RIDE = 2;
 

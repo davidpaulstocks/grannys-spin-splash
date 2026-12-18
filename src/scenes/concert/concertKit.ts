@@ -50,7 +50,7 @@ import { visitorScale } from '../show/showRules';
 import { ShowVisitors } from '../show/ShowVisitors';
 import { ShowWall } from '../show/ShowWall';
 import { assistFor, barrelViewFor } from '../show/skill/skillRules';
-import { helperIntervalFor, helpersIn } from './concertHelpers';
+import { helperIntervalFor, helperSpots, helpersNow } from './concertHelpers';
 import type { ConcertKit, ConcertKitConfig } from './concertKit.types';
 import { CONCERT_FRENZY_MS, CONCERT_WALL_ACT, COUNTER_DEPTH } from './concertPlay.data';
 
@@ -223,7 +223,8 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
     fx,
     leader: ShowLeader.create(scene, world.id, c.complete),
     helpers: buildHelpers(scene, world.id, false, band, {
-      count: helpersIn(saveManager.load(), world.id),
+      count: helperSpots(saveManager.load(), world.id),
+      active: () => helpersNow(saveManager.load()),
       intervalMs: () => helperIntervalFor(saveManager.load()),
     }),
     juice,
