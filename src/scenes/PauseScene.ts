@@ -32,6 +32,8 @@ const CENTRE_X = GAME_WIDTH / 2;
 const CENTRE_Y = GAME_HEIGHT / 2;
 const PANEL_WIDTH = 460;
 const PANEL_HEIGHT = 330;
+/** The card when resume is the only button. */
+const PANEL_HEIGHT_ALONE = 220;
 const RESUME_Y = CENTRE_Y - 44;
 const QUIT_Y = CENTRE_Y + 66;
 const BUTTON_MIN_WIDTH = 320;
@@ -41,12 +43,15 @@ export class PauseScene extends Phaser.Scene {
   private _gameplayLive = true;
   /** The scene this paused: GameScene for a gig, ShowScene for a show. */
   private _resumeKey = 'GameScene';
+  /** False for a new player in the Concert: no way out to the menus until a first place is restored (Poki research S4). */
+  private _menus = true;
 
   constructor() {
     super('PauseScene');
   }
 
-  init(data: { gameplayLive?: boolean; sceneKey?: string }): void {
+  init(data: { gameplayLive?: boolean; sceneKey?: string; menus?: boolean }): void {
+    this._menus = data.menus ?? true;
     this._gameplayLive = data.gameplayLive ?? true;
     this._resumeKey = data.sceneKey ?? 'GameScene';
   }
@@ -63,12 +68,12 @@ export class PauseScene extends Phaser.Scene {
       x: CENTRE_X,
       y: CENTRE_Y,
       width: PANEL_WIDTH,
-      height: PANEL_HEIGHT,
+      height: this._menus ? PANEL_HEIGHT : PANEL_HEIGHT_ALONE,
     });
 
     createButton(this, {
       x: CENTRE_X,
-      y: RESUME_Y,
+      y: this._menus ? RESUME_Y : CENTRE_Y,
       label: '',
       icon: 'play',
       variant: 'primary',
@@ -77,6 +82,7 @@ export class PauseScene extends Phaser.Scene {
       onClick: () => this._resume(),
     });
 
+    if (!this._menus) return;
     createButton(this, {
       x: CENTRE_X,
       y: QUIT_Y,

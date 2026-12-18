@@ -22,6 +22,8 @@ export class ConcertEventDriver {
   private readonly _placeIndex: number;
   /** What has come, in order, for the dev tools and the tests. */
   readonly log: ConcertEventKind[] = [];
+  /** While true the schedule waits (the surprise ladder is being climbed): its clock does not run. */
+  hold = false;
 
   constructor(
     private readonly _kit: ConcertKit,
@@ -36,7 +38,7 @@ export class ConcertEventDriver {
 
   /** One frame. `live` is true once the player has begun; `padlocks` is how many are broken. */
   update(delta: number, live: boolean, padlocks: number): void {
-    if (!live) return;
+    if (!live || this.hold) return;
     this._timeMs += delta;
     const kit = this._kit;
     const inputs: EventInputs = {

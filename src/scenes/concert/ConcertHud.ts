@@ -23,6 +23,7 @@ import { paintedFit, uiKey } from './uiArt';
 import { HUD_CHEST_SIZE, HUD_DEPTH, PRIZE_REFRESH_MS, RATE_TEXT_EVERY_MS } from './concertHud.data';
 import { concertHudLayout, type ConcertHudLayout } from './concertHudLayout';
 import { IncomeMeter, prizeText, rateText } from './concertHudRules';
+import { pacingAllows } from './surprise/pacing';
 import { stepsToNextPrize } from './prizePath';
 
 const CHEST_KEY = 'concert-hud-chest';
@@ -48,6 +49,9 @@ export class ConcertHud {
   private readonly _prize: Phaser.GameObjects.Text;
   private readonly _meter = new IncomeMeter();
   private _shown = -1;
+  private _chest!: Phaser.GameObjects.Image;
+  private _rateOn = false;
+  private _prizeOn = false;
   private _sinceRate = 0;
   private _sincePrize = 0;
 
@@ -81,11 +85,15 @@ export class ConcertHud {
       .setDepth(HUD_DEPTH);
     const chest = paintedFit(scene, 'chest_prize', HUD_CHEST_SIZE * PAINTED_CHEST_SHARE);
     if (!chest) bakeChest(scene);
-    (chest ?? addBaked(scene, CHEST_KEY)).setPosition(l.chest.x, l.chest.y).setDepth(HUD_DEPTH);
+    this._chest = (chest ?? addBaked(scene, CHEST_KEY))
+      .setPosition(l.chest.x, l.chest.y)
+      .setDepth(HUD_DEPTH);
     this._prize = scene.add
       .text(l.prizeText.x, l.prizeText.y, '', textStyle('bodyL', COLOUR_HEX.cloud, COLOUR_HEX.ink))
       .setOrigin(0, 0.5)
       .setDepth(HUD_DEPTH);
+    this._chest.setVisible(false);
+    this._prize.setVisible(false);
     this.refresh(_c.padlocks);
     this._refreshPrize();
   }
@@ -97,7 +105,15 @@ export class ConcertHud {
     if (this._sinceRate >= RATE_TEXT_EVERY_MS) {
       this._sinceRate = 0;
       const text = rateText(this._meter.rate);
-      if (this._rate.text !== text) this._rate.setText(text);
+      // The rate and the prize strip each come in on their own turn (the disclosure gate).
+      if (text && !this._rateOn) this._rateOn = pacingAllows('rate');
+      const shown = this._rateOn ? text : '';
+      if (this._rate.text !== shown) this._rate.setText(shown);
+    }
+    if (!this._prizeOn && pacingAllows('prize')) {
+      this._prizeOn = true;
+      this._chest.setVisible(true);
+      this._prize.setVisible(true);
     }
     this._sincePrize += deltaMs;
     if (padlocks !== this._shown) this.refresh(padlocks);

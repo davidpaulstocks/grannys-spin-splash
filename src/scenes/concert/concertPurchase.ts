@@ -1,7 +1,6 @@
 /**
  * Buying a blaster or a helper level in the Concert, from the bank. A blaster is bought, equipped
- * and shown with the short slam reveal (the reveal closes by itself with the blaster in hand, or
- * at a tap or SKIP) while the band plays on underneath; a helper level is saved and the throw
+ * and shown with the slam flourish (under a second, taking no input) while the band plays on; a helper level is saved and the throw
  * speed follows. Seats are bought in `concertBand.ts`.
  */
 
@@ -14,11 +13,11 @@ import { fetchGunArt } from '../../entities/gun/gunArtLoader';
 import { gunAtLevel, gunLevelIn } from '../../entities/gun/gunLevels';
 import { loadPictures } from '../../utils/onDemandArt';
 import type { SaveData } from '../../types/save';
-import { showGunReveal } from '../../ui/GunReveal';
 import { rigArtFor } from '../show/rig/BarrelRig';
 import { rigKindFor } from '../show/rig/rigRules';
 import { swapIn, type EquipKit } from '../show/PlayEquip';
 import type { BankStore, ConcertBank } from './ConcertBank';
+import { slamBlaster } from './BlasterSlam';
 import { nextBlasterOf } from './buyOffers';
 import type { ConcertEconomy } from './concertEconomy.types';
 import { levelUpHelpers } from './concertState';
@@ -60,7 +59,6 @@ export function buyBlaster(c: PurchaseContext): boolean {
   const def = next ? GUN_DEFS.find((g) => g.id === next.gunId) : undefined;
   if (!next || !def || !c.bank.spend(c.economy.blasterPrice(next.rung))) return false;
   const bought = c.store.load();
-  const previous = bought.selectedGunId;
   c.store.save({
     ...bought,
     unlockedGuns: [...bought.unlockedGuns, def.id],
@@ -69,19 +67,9 @@ export function buyBlaster(c: PurchaseContext): boolean {
   c.bank.refresh();
   forgetLaunchBlaster(c.kit.scene);
   const gun = scaledFor(c, def, c.store.load());
-  let equipped = false;
-  const equip = (): void => {
-    if (equipped) return;
-    equipped = true;
-    equipWhenReady(c, gun);
-  };
-  showGunReveal(c.kit.scene, {
-    gunId: def.id,
-    previousGunId: previous,
-    onUse: equip,
-    onLater: equip,
-    onClosed: equip,
-  });
+  // In Granny's hands at once; the slam is only a flourish on top, and play never stops.
+  equipWhenReady(c, gun);
+  slamBlaster(c.kit.scene, def);
   return true;
 }
 

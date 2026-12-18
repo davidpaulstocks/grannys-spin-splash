@@ -54,6 +54,7 @@ import { PAUSE_FADE_MS } from './concert/concertPlay.data';
 import { CONCERT_SCENE } from './concert/concertRouting';
 import { seatsFor } from './concert/concertRules';
 import { currentPlaceId, isComplete, placeState } from './concert/concertState';
+import { menusOpen } from './concert/surprise/menuRules';
 import { bindPauseHandlers } from './game/pauseHandlers';
 import { showLoadingBar } from './map/mapLoading';
 import { closeShowMusic, openShowMusic } from './show/showMusic';
@@ -257,7 +258,8 @@ export class ConcertScene extends Phaser.Scene {
     audioOrchestra.stop();
     waterSound.setFiring(false);
     this.scene.pause();
-    this.scene.launch('PauseScene', { gameplayLive: run.wasLive, sceneKey: CONCERT_SCENE });
+    const menus = menusOpen(saveManager.load());
+    this.scene.launch('PauseScene', { gameplayLive: run.wasLive, sceneKey: CONCERT_SCENE, menus });
   }
 
   private _shutdown(): void {
