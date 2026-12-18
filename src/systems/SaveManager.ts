@@ -18,18 +18,25 @@ import { DEFAULT_GRANNY_ID, GRANNY_DEFS } from '../entities/granny/granny.data';
 import { DEFAULT_GUN_ID, GUN_DEFS, RETIRED_GUN_IDS } from '../entities/gun/gun.data';
 import { DEFAULT_PAINT } from '../entities/waterParticle/paints.data';
 import { GIGS_PER_VENUE } from '../entities/world/gigs.data';
-import { ECONOMY_VERSION, migrateEconomy } from './economyMigration';
+import {
+  ECONOMY_VERSION,
+  migrateConcert,
+  migrateEconomy,
+  nextConcertPrice,
+} from './economyMigration';
 import { MAP_PLACES } from '../entities/world/mapPlaces.data';
 import { DEFAULT_WORLD_ID, WORLD_DEFS } from '../entities/world/world.data';
 import { SAVE_VERSION, type SaveData } from '../types/save';
 
-import { pageSearch, testSaveLink, type TestSaveKind } from './testSave';
+import { concertPlaceLink, pageSearch, testSaveLink, type TestSaveKind } from './testSave';
+import { CONCERT_TEST_COINS, concertTestState } from './concertTestSave';
 
 const STORAGE_KEY = 'grannySpinSplash.save.v1';
 /** Where each test link keeps its own save, apart from the player's (testSave.ts). */
 const TEST_STORAGE_KEYS: Record<TestSaveKind, string> = {
   guns: 'grannySpinSplash.testSave.v1',
   everything: 'grannySpinSplash.testSaveAll.v1',
+  place: 'grannySpinSplash.testSavePlace.v1',
 };
 /** The stars the everything-open test save holds on every gig: the most a gig gives. */
 const TEST_STARS_PER_GIG = 3;
@@ -45,7 +52,10 @@ export class SaveManager {
   private readonly _key: string;
 
   /** A test kind plays from that link's separate, already-unlocked save (testSave.ts). */
-  constructor(private readonly _test: TestSaveKind | null = null) {
+  constructor(
+    private readonly _test: TestSaveKind | null = null,
+    private readonly _concertPlace: string | null = null,
+  ) {
     this._key = _test ? TEST_STORAGE_KEYS[_test] : STORAGE_KEY;
   }
 
@@ -78,6 +88,8 @@ export class SaveManager {
         ...this._defaultSave(),
         ...parsed,
         economyVersion: parsed.economyVersion ?? 0,
+        // A save with no Concert stamp predates the Concert: it is migrated once, not read as already done.
+        concertMigrated: parsed.concertMigrated ?? false,
       };
       if (parsed.openedPlaces === undefined) {
         merged.openedPlaces = legacyOpenedPlaces(merged.showStars);
@@ -92,7 +104,10 @@ export class SaveManager {
       // A retired blaster (the Drip Pistol, the Garden Hose) can no longer be the one in hand.
       if (RETIRED_GUN_IDS.includes(merged.selectedGunId)) merged.selectedGunId = DEFAULT_GUN_ID;
       // A save from before the new economy has its bank cut once (and is written back stamped).
-      const migrated = this._test === null ? migrateEconomy(owned) : owned;
+      const priced = this._test === null ? migrateEconomy(owned) : owned;
+      // Places an older save restored in the Show count as complete in the Concert (once).
+      const migrated =
+        this._test === null ? migrateConcert(priced, nextConcertPrice(priced)) : priced;
       if (migrated !== owned) {
         try {
           localStorage.setItem(this._key, JSON.stringify(migrated));
@@ -117,7 +132,7 @@ export class SaveManager {
     const grannies = everything ? GRANNY_DEFS.map((g) => g.id) : [];
     return {
       version: SAVE_VERSION,
-      vault: 0,
+      vault: this._test === 'place' ? CONCERT_TEST_COINS : 0,
       unlockedGrannies: GRANNY_DEFS.filter((g) => everything || g.starsToJoin === 0).map(
         (g) => g.id,
       ),
@@ -149,9 +164,10 @@ export class SaveManager {
       purchaseLockShows: 0,
       purchaseLockArmed: false,
       mapCoins: { serial: 0, count: 0, value: 0, taken: [] },
-      concert: {},
+      concert: concertTestState(this._test, this._concertPlace),
       concertHelperLevel: 0,
-      concertMigrated: false,
+      // A fresh save has nothing to migrate: only an older save read from storage starts false.
+      concertMigrated: true,
       prizesClaimed: [],
       guestsMet: [],
       ownedPaints: [DEFAULT_PAINT],
@@ -182,4 +198,7 @@ export function legacyOpenedPlaces(showStars: Record<string, number>): string[] 
 }
 
 /** The one shared instance every scene/system should use — see the class-level doc comment for why. */
-export const saveManager = new SaveManager(testSaveLink(pageSearch()));
+export const saveManager = new SaveManager(
+  testSaveLink(pageSearch()),
+  concertPlaceLink(pageSearch()),
+);

@@ -7,7 +7,6 @@
 import Phaser from 'phaser';
 import { queueGrannyPoses } from '../entities/granny/grannyArtLoader';
 
-import { audioBus } from '../audio/AudioBus';
 import { audioOrchestra } from '../audio/AudioOrchestra';
 import { resolveScore } from '../audio/scores';
 import { waterSound } from '../audio/WaterSound';
@@ -50,6 +49,7 @@ import { blasterFillFor } from '../systems/blasterNeed';
 import { feedHud, runControls, runExtras, runShow, updateBand } from './show/showFrame';
 import { showDebugState } from './show/showDebugState';
 import { makeShowDebugHooks, type ShowDebugHooks } from './show/showDebugHooks';
+import { pauseShow } from './show/showPause';
 import { ShowFlow } from './show/ShowFlow';
 import {
   isPlaying,
@@ -262,17 +262,7 @@ export class ShowScene extends Phaser.Scene {
 
   /** ESC or the pause button: a real scene pause. */
   private _pauseGame(): void {
-    const state = this._state;
-    const pausable = ['play', 'wave', 'frenzy'].includes(state.phase);
-    if ((!state.started && !this._countIn.counting) || !pausable) return;
-    if (state.leaving || this.scene.isPaused()) return;
-    state.wasLive = state.live;
-    stopPlay(state);
-    audioBus.fadeOut(100);
-    audioOrchestra.stop();
-    waterSound.setFiring(false);
-    this.scene.pause();
-    this.scene.launch('PauseScene', { gameplayLive: state.wasLive, sceneKey: 'ShowScene' });
+    pauseShow(this, this._state, this._countIn.counting);
   }
 
   private _shutdown(): void {

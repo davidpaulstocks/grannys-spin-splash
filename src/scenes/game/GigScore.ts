@@ -9,7 +9,6 @@
  */
 
 import { GAME_HEIGHT, GAME_WIDTH } from '../../config';
-import { SpinnerState } from '../../entities/spinner/spinner.types';
 import { COLOUR_HEX } from '../../utils/colour';
 
 /** Draws a transient "+N" style label at a world position — GameScene binds this to `spawnFloatingText`. */
@@ -18,21 +17,9 @@ export type FloatTextFn = (x: number, y: number, message: string, colourHex: str
 /** The coin totals that earn one, two and three stars (`starTargets` in gigs.data.ts). */
 export type StarTargets = readonly [number, number, number];
 
-/** How often every instrument pays. */
-export const PAY_TICK_MS = 500;
+import { PAY_TICK_MS } from './gigPay';
 
-/** Coins per pay tick for one instrument, by how fast it is spinning. */
-export const PAY_BY_STATE: Readonly<Record<SpinnerState, number>> = {
-  [SpinnerState.STOPPED]: 0,
-  [SpinnerState.SLOW]: 1,
-  [SpinnerState.MEDIUM]: 2,
-  [SpinnerState.FULL]: 4,
-};
-
-/** Coins one instrument pays on a tick while in `state`. */
-export function payFor(state: SpinnerState): number {
-  return PAY_BY_STATE[state];
-}
+export { PAY_BY_STATE, PAY_TICK_MS, payFor } from './gigPay';
 
 /** Where the "one star!" call-outs appear. */
 const STAR_TEXT_Y = GAME_HEIGHT * 0.2;

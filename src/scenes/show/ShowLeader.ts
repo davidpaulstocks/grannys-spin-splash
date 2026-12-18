@@ -18,21 +18,13 @@ import {
   type BandleaderDef,
 } from '../../entities/bandleader/bandleader.data';
 import { headOf, slumpBox } from './leaderSlump';
-import { EASE } from '../../utils/tween';
 import { widthAtHeight } from '../../utils/onDemandArt';
-import {
-  CAGE_JOY_HOP_MS,
-  CAGE_JOY_HOP_PX,
-  creatureFeet,
-  creatureFitHeight,
-  padlockForAct,
-  type Pt,
-} from './cageRules';
+import { creatureFeet, creatureFitHeight, padlockForAct, type Pt } from './cageRules';
 import { LEADER_FADE_MS, bobLift, colourShare, leaderSpot, wallBottomFor } from './leaderRules';
 import type { LeaderSpot } from './leaderRules';
 import { ShowCage, type CageShatterInfo, type PadlockPicture } from './ShowCage';
 import { BIG_RATTLE_DEG, LEADER_STAGE } from './climax/climax.data';
-import { bowBox, landBox, leapBox, runBox } from './leaderMoves';
+import { bowBox, joyHop, landBox, leapBox, runBox } from './leaderMoves';
 import { ACT_COUNT } from './showRules';
 import { addSketchTexture, type PictureSource } from './sketchTexture';
 
@@ -272,15 +264,7 @@ export class ShowLeader {
   /** A hop for joy inside the cage, bigger than a plain one. */
   private _joy(): void {
     if (this._freed) return;
-    this._scene.tweens.killTweensOf(this._box);
-    this._box.setY(this._caged.y);
-    this._scene.tweens.add({
-      targets: this._box,
-      y: this._caged.y - CAGE_JOY_HOP_PX,
-      duration: CAGE_JOY_HOP_MS,
-      yoyo: true,
-      ease: EASE.standardOut,
-    });
+    joyHop(this._scene, this._box, this._caged.y);
   }
 
   /** Freed: the sad picture gives way to the happy one (the same one when no sad picture was loaded). */

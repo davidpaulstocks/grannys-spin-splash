@@ -12,6 +12,9 @@
  */
 
 import type { GunRarity } from '../../entities/gun/gun.types';
+import { clamp01, cubicInOut, cubicOut, lerp, lerpZoom, sineInOut } from './filmEase';
+
+export { clamp01, cubicInOut, cubicOut, lerp, lerpZoom, sineInOut };
 
 export interface Point {
   readonly x: number;
@@ -169,21 +172,6 @@ export interface FilmPose {
   /** The shot the film is in. */
   readonly shot: 'pan' | 'fire' | 'pull' | 'hero' | 'shrink' | 'done';
 }
-
-export const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
-export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
-/** Sine.InOut: slow, smooth, slow. */
-export const sineInOut = (t: number): number => 0.5 - Math.cos(Math.PI * clamp01(t)) / 2;
-/** Cubic.Out. */
-export const cubicOut = (t: number): number => 1 - Math.pow(1 - clamp01(t), 3);
-/** Cubic.InOut. */
-export const cubicInOut = (t: number): number => {
-  const c = clamp01(t);
-  return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
-};
-/** Interpolates a zoom so it feels even to the eye (equal ratios in equal times). */
-export const lerpZoom = (a: number, b: number, t: number): number =>
-  Math.exp(lerp(Math.log(a), Math.log(b), t));
 
 /** Where the gun's left end is shown at the start, and where the nozzle is shown at the end, of the pan. */
 export function panViews(g: FilmGeometry): { from: Point; to: Point } {

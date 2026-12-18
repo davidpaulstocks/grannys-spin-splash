@@ -43,6 +43,7 @@ import { addMapStick } from './map/MapStick';
 import { startPlaceId } from './map/mapStart';
 import { recallWalk, rememberWalk } from './map/mapMemory';
 import { along, buildMapModel, type MapModel } from './map/mapModel';
+import { backAngle, mapInView, mapToScreen } from './map/mapViewMaths';
 import { MapPanels } from './map/MapPanels';
 import { MapSpace } from './map/MapSpace';
 import { ensureMapProps } from './map/placeArt';
@@ -222,7 +223,7 @@ export class MapScene extends Phaser.Scene {
   override update(time: number, delta: number): void {
     const ctl = this._ctl;
     const { walker, camera, input, coins, arrow, parade } = ctl.rig;
-    this._built.colour?.update(time, this._inView());
+    this._built.colour?.update(time, mapInView(this._model.wide, this._built.container));
     input.update(time);
     walker.update(delta, time);
     camera.follow(delta, walker.walk);
@@ -233,7 +234,7 @@ export class MapScene extends Phaser.Scene {
     ctl.tease(time);
     const next = this._built.places.get(ctl.next ?? '');
     const point = this._model.places.find((p) => p.id === ctl.next);
-    const screen = next && point && !ctl.busy ? this._ctlScreen(point) : null;
+    const screen = next && point && !ctl.busy ? mapToScreen(this._built.container, point) : null;
     if (this._bounds) {
       arrow.update(time, screen, this._bounds, {
         left: view.left,
@@ -244,29 +245,15 @@ export class MapScene extends Phaser.Scene {
     }
     const calm = !ctl.busy && !ctl.leaving;
     const atNext = point !== undefined && arrivedAt(walker.position, point);
-    this._built.trail.update(time, walker.position, ctl.nextIndex, this._inView(), !calm || atNext);
-    this._hud.setBack(calm && arrow.visible, this._backAngle(screen));
+    this._built.trail.update(
+      time,
+      walker.position,
+      ctl.nextIndex,
+      mapInView(this._model.wide, this._built.container),
+      !calm || atNext,
+    );
+    this._hud.setBack(calm && arrow.visible, backAngle(screen));
     this._band.update(delta, walker.position, ctl.musicPlaces(), calm);
-  }
-
-  /** The direction from the middle of the screen to the next place, for the back button's needle. */
-  private _backAngle(screen: { x: number; y: number } | null): number {
-    if (!screen) return 0;
-    return Math.atan2(screen.y - view.centreY, screen.x - view.centreX);
-  }
-
-  /** The stretch of the scroll axis on screen now, in map space. */
-  private _inView(): { from: number; to: number } {
-    const c = this._built.container;
-    return this._model.wide
-      ? { from: view.left - c.x, to: view.right - c.x }
-      : { from: view.top - c.y, to: view.bottom - c.y };
-  }
-
-  /** A point on the map as a point on the screen. */
-  private _ctlScreen(map: { x: number; y: number }): { x: number; y: number } {
-    const c = this._built.container;
-    return { x: map.x + c.x, y: map.y + c.y };
   }
 
   private _goTo(key: 'GranniesScene' | 'ShopScene'): void {
