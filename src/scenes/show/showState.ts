@@ -94,14 +94,14 @@ export function isPlaying(state: ShowState): boolean {
 }
 
 /** Tells Poki gameplay has begun, once. */
-export function startPlay(state: ShowState): void {
+export function startPlay(state: { live: boolean }): void {
   if (state.live) return;
   state.live = true;
   poki.gameplayStart();
 }
 
 /** Tells Poki gameplay has stopped, once, and only if it had begun. */
-export function stopPlay(state: ShowState): void {
+export function stopPlay(state: { live: boolean }): void {
   if (!state.live) return;
   state.live = false;
   poki.gameplayStop();

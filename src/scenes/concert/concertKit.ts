@@ -1,0 +1,227 @@
+/**
+ * Everything the Concert is made of, built once per scene run from the Show's own building blocks:
+ * the band, Granny and her blaster (the barrel view), the water and what it hits, tap-to-blast, the
+ * returning colour, the pay clock, Splash Frenzy, visitors, Dry-lings and their menace, the
+ * bandleader, the helpers and the light and music reactions. There is no clock, no acts, no
+ * gestures, no pressure and no FIRE button here: the water simply flows to the pointer.
+ */
+
+import {
+  FRENZY_DURATION_MS,
+  GAME_HEIGHT,
+  GAME_WIDTH,
+  GRANNY_Y_FROM_BOTTOM,
+  LOW_POWER,
+  WATER_PARTICLE_MAX_POOL,
+} from '../../config';
+import { Granny } from '../../entities/granny/Granny';
+import { Gun } from '../../entities/gun/Gun';
+import { WaterCannon } from '../../entities/waterParticle/WaterCannon';
+import { WaterJet } from '../../entities/waterParticle/WaterJet';
+import { WaterParticle } from '../../entities/waterParticle/WaterParticle';
+import { GIGS_PER_VENUE, gigFor } from '../../entities/world/gigs.data';
+import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
+import { FrenzyMeter } from '../../systems/FrenzyMeter';
+import { InputManager } from '../../systems/InputManager';
+import { createPauseButton } from '../../ui/PauseButton';
+import { COLOUR_HEX } from '../../utils/colour';
+import { textStyle } from '../../utils/typography';
+import { fromBottom } from '../../utils/view';
+import { FireControl } from '../game/FireControl';
+import { FrenzyController } from '../game/FrenzyController';
+import { LevelUpFlair } from '../game/LevelUpFlair';
+import { lightShowFor, NO_LIGHT_SHOW } from '../game/LightShow';
+import { MusicReactions } from '../game/MusicReactions';
+import { TapBlast } from '../game/TapBlast';
+import { WaterCollisions } from '../game/WaterCollisions';
+import { ColourBloom } from '../show/ColourBloom';
+import { buildHelpers } from '../show/helpers/buildHelpers';
+import { ShowJuice } from '../show/juice/ShowJuice';
+import { ShowMenace } from '../show/menace/ShowMenace';
+import { BarrelRig } from '../show/rig/BarrelRig';
+import { rigKindFor } from '../show/rig/rigRules';
+import { ShowDrylings } from '../show/ShowDrylings';
+import { ShowFx } from '../show/ShowFx';
+import { showLayout } from '../show/showLayout';
+import { ShowLeader } from '../show/ShowLeader';
+import { ShowPay } from '../show/ShowPay';
+import { visitorScale } from '../show/showRules';
+import { ShowVisitors } from '../show/ShowVisitors';
+import { ShowWall } from '../show/ShowWall';
+import { assistFor, barrelViewFor } from '../show/skill/skillRules';
+import type { ConcertKit, ConcertKitConfig } from './concertKit.types';
+import { CONCERT_FRENZY_MS, CONCERT_WALL_ACT, COUNTER_DEPTH } from './concertPlay.data';
+
+/** Above the spinners (depth 0) and their shadows, below the rig and the readout. */
+const JET_DEPTH = 20;
+
+export type { ConcertKit, ConcertKitConfig } from './concertKit.types';
+
+/** Builds the Concert's parts, the opening band already on the wall. */
+export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
+  const { scene, world, talents, gun } = c;
+  const wall = new ShowWall(scene, world, talents);
+  wall.layOut(c.seats, CONCERT_WALL_ACT);
+  const band = (): typeof wall.spinners => wall.spinners;
+  const granny = new Granny(
+    scene,
+    GAME_WIDTH / 2,
+    fromBottom(GAME_HEIGHT - GRANNY_Y_FROM_BOTTOM),
+    c.grannyId,
+  );
+  const gunSprite = new Gun(scene, gun.id, gun.handScale);
+  const input = new InputManager(scene);
+  const pool = scene.add.group({
+    classType: WaterParticle,
+    maxSize: WATER_PARTICLE_MAX_POOL,
+    runChildUpdate: true,
+  });
+  const cannon = new WaterCannon(scene, gun, pool);
+  const jet = new WaterJet(scene, pool);
+  jet.setDepth(JET_DEPTH);
+  jet.drawBehind(gunSprite);
+  const bloom = ColourBloom.create(scene, world.id, band);
+  const layout = showLayout();
+  const counter = scene.add
+    .text(
+      layout.coinPlate.x + layout.coinPlate.width / 2,
+      layout.coinPlate.y + layout.coinPlate.height / 2,
+      '0',
+      textStyle('displayM', COLOUR_HEX.sunnyGold, COLOUR_HEX.ink),
+    )
+    .setOrigin(0.5)
+    .setDepth(COUNTER_DEPTH);
+  const pay = new ShowPay({
+    scene,
+    gun,
+    spinners: band,
+    frenzyActive: () => frenzy.active,
+    coinPoint: () => ({ x: counter.x, y: counter.y }),
+  });
+  const frenzy = new FrenzyController(
+    scene,
+    band,
+    () => pay.jackpotStarted(),
+    () => ({
+      ...talents,
+      frenzyLength: talents.frenzyLength * (CONCERT_FRENZY_MS / FRENZY_DURATION_MS),
+    }),
+  );
+  const third = visitorScale(c.totalSeats, gun.coinBoost);
+  const menace = new ShowMenace({ scene, pay, spinners: band, third, counter: () => counter });
+  const visitors = new ShowVisitors({
+    scene,
+    world,
+    gun,
+    talents,
+    pay,
+    spinners: band,
+    frenzyActive: () => frenzy.active,
+    act: c.padlocks,
+    firstShow: c.firstEver,
+    menace,
+  });
+  const fx = new ShowFx({ scene, spinners: band, bloom: () => bloom });
+  const drylings = new ShowDrylings({
+    scene,
+    world,
+    gun,
+    pay,
+    fx,
+    spinners: band,
+    firstShow: c.firstEver,
+    menace,
+  });
+  const aimPoints = (): typeof visitors.aimPoints => [...visitors.aimPoints, ...drylings.aimPoints];
+  const juice = new ShowJuice({
+    scene,
+    pay,
+    third,
+    seatOf: (spinner) => wall.spinners.indexOf(spinner),
+    hand: () => (input.hasAimed() ? fire.hand : null),
+    visitorPoints: aimPoints,
+    firing: () => true,
+  });
+  scene.events.once('shutdown', () => juice.destroy());
+  // One fill for every instrument: the Concert has no gestures and no pressure.
+  const collisions = new WaterCollisions({
+    scene,
+    pool,
+    visitors: {
+      tryBlock: (particle) => drylings.tryBlock(particle) || visitors.tryBlock(particle),
+    },
+    onHit: (spinner, x, y) => juice.hit(spinner, scene.time.now, { x, y }),
+    spinners: wall.spinners,
+    activeSpinners: band,
+    gun,
+    frenzy,
+    talents,
+  });
+  const tapBlast = new TapBlast({
+    scene,
+    input,
+    spinners: band,
+    seatOf: (spinner) => wall.spinners.indexOf(spinner),
+    gun: () => gun,
+    live: () => true,
+    takeTap: (point) => drylings.tapAt(point),
+    onHit: (spinner, time) => {
+      if (frenzy.active) pay.frenzyTap(spinner);
+      juice.hit(spinner, time);
+    },
+  });
+  // Every press (click, finger, Space) is a blast at the aim, with a kick of the blaster.
+  input.on('blast', () => {
+    gunSprite.kick();
+    tapBlast.blast();
+  });
+  const fire = new FireControl({
+    scene,
+    input,
+    granny,
+    gunSprite,
+    cannon,
+    jet,
+    gun,
+    activeSpinners: band,
+    visitorPoints: aimPoints,
+  });
+  const placeIndex = MAP_PLACES.findIndex((p) => p.id === world.id);
+  fire.assist = assistFor(placeIndex);
+  const kind = rigKindFor(gun.rarity);
+  if (barrelViewFor(placeIndex) && BarrelRig.ready(scene, kind, gun.id)) {
+    const rig = new BarrelRig(scene, kind, gun.id);
+    gunSprite.useRig(rig);
+    fire.aimFloor = () => rig.floor();
+    granny.setVisible(false);
+  }
+  createPauseButton(scene, input, c.onPause);
+  return {
+    scene,
+    wall,
+    granny,
+    gunSprite,
+    input,
+    pool,
+    cannon,
+    jet,
+    fire,
+    collisions,
+    bloom,
+    pay,
+    music: new MusicReactions(scene, world, gigFor(world, GIGS_PER_VENUE - 1)),
+    lights: LOW_POWER ? NO_LIGHT_SHOW : lightShowFor(scene, world.id, band, granny),
+    flair: new LevelUpFlair(scene, world),
+    frenzy,
+    meter: new FrenzyMeter(),
+    tapBlast,
+    visitors,
+    drylings,
+    menace,
+    fx,
+    leader: ShowLeader.create(scene, world.id, c.complete),
+    helpers: buildHelpers(scene, world.id, false, band),
+    juice,
+    counter,
+  };
+}

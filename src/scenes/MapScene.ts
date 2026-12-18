@@ -156,7 +156,7 @@ export class MapScene extends Phaser.Scene {
       leaveTo: (key, data) => {
         // Hold on the map until the show's pictures are in (or 8 s have passed): see utils/artGate.ts.
         const worldId = (data as Partial<ShowSceneData> | undefined)?.worldId;
-        const pictures = key === 'ShowScene' && worldId ? showArtFor(worldId) : [];
+        const pictures = key !== 'MapScene' && worldId ? showArtFor(worldId) : [];
         holdForPictures(this, pictures, () => this.scene.start(key, data));
       },
     });

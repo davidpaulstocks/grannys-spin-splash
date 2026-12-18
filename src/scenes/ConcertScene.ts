@@ -1,0 +1,216 @@
+/**
+ * The Never-Ending Concert (reports/Breakthrough strategy.md, section 7.2): one place played with
+ * no clock, no acts and no count-in. The water flows to the pointer from the first frame, a press
+ * blasts, the band opens at the place's saved seats and grows a musician at a time, and every
+ * instrument pays into a bank that is saved every two seconds. This scene owns the frame loop and
+ * the wiring; the pieces are in `concert/` and `show/`. Poki: gameplayStart on the first input,
+ * gameplayStop on a pause or on leaving.
+ */
+
+import Phaser from 'phaser';
+
+import { audioBus } from '../audio/AudioBus';
+import { audioOrchestra } from '../audio/AudioOrchestra';
+import { resolveScore } from '../audio/scores';
+import { waterSound } from '../audio/WaterSound';
+import { GAME_WIDTH } from '../config';
+import { DEFAULT_GRANNY_ID } from '../entities/granny/granny.data';
+import { queueGrannyPoses } from '../entities/granny/grannyArtLoader';
+import { talentsFor } from '../entities/granny/talents';
+import { DEFAULT_GUN_ID, GUN_DEFS } from '../entities/gun/gun.data';
+import type { GunDef } from '../entities/gun/gun.types';
+import { queueGunArt } from '../entities/gun/gunArtLoader';
+import { gunAtLevel, gunLevelIn } from '../entities/gun/gunLevels';
+import { showWorldFor } from '../entities/world/finale.data';
+import { DEFAULT_WORLD_ID } from '../entities/world/world.data';
+import type { WorldDef } from '../entities/world/world.types';
+import { drawWorldBackground, preloadWorldBackground } from '../entities/world/worldBackgrounds';
+import { saveManager } from '../systems/SaveManager';
+import type { ShowSceneData } from '../types/sceneData';
+import { COLOUR } from '../utils/colour';
+import { takeSeat, warmOpening } from './concert/concertBand';
+import { ConcertBank } from './concert/ConcertBank';
+import {
+  makeConcertDebugHooks,
+  type ConcertBuyKind,
+  type ConcertDebugHooks,
+} from './concert/concertDebugHooks';
+import { TEMP_CONCERT_ECONOMY, type ConcertEconomy } from './concert/concertEconomy.types';
+import {
+  newConcertRun,
+  onFullBand,
+  runConcertFrame,
+  type ConcertRun,
+} from './concert/concertFrame';
+import { buildConcertKit, type ConcertKit } from './concert/concertKit';
+import { PAUSE_FADE_MS } from './concert/concertPlay.data';
+import { CONCERT_SCENE } from './concert/concertRouting';
+import { seatsFor } from './concert/concertRules';
+import { currentPlaceId, isComplete, placeState } from './concert/concertState';
+import { bindPauseHandlers } from './game/pauseHandlers';
+import { showLoadingBar } from './map/mapLoading';
+import { closeShowMusic, openShowMusic } from './show/showMusic';
+import { queueShowPictures } from './show/showPictures';
+import { startPlay, stopPlay } from './show/showState';
+import { seatPans } from './show/ShowWall';
+
+/** TEMPORARY: B1's economy replaces this stub by one import (see concertEconomy.types.ts). */
+const ECONOMY: ConcertEconomy = TEMP_CONCERT_ECONOMY;
+
+export class ConcertScene extends Phaser.Scene {
+  private _world!: WorldDef;
+  private _grannyId = DEFAULT_GRANNY_ID;
+  private _gun!: GunDef;
+  private _kit!: ConcertKit;
+  private _run!: ConcertRun;
+  private _bank!: ConcertBank;
+
+  constructor() {
+    super(CONCERT_SCENE);
+  }
+
+  /** Resolves the place (the one asked for, else the player's current one), Granny and the blaster. */
+  init(data: Partial<ShowSceneData>): void {
+    const save = saveManager.load();
+    this._world = showWorldFor(data.worldId ?? currentPlaceId(save) ?? DEFAULT_WORLD_ID);
+    this._grannyId = data.grannyId ?? save.selectedGrannyId ?? DEFAULT_GRANNY_ID;
+    const id = data.gunId ?? save.selectedGunId ?? DEFAULT_GUN_ID;
+    const base = GUN_DEFS.find((g) => g.id === id) ?? GUN_DEFS[0];
+    if (!base) return;
+    // Every coin the band pays is scaled for the place through the blaster's coin boost, as the show's is.
+    const gun = gunAtLevel(base, gunLevelIn(save.gunLevels, base.id));
+    this._gun = { ...gun, coinBoost: gun.coinBoost * ECONOMY.incomeScale(this._world.id) };
+  }
+
+  /** The blaster's picture, the bandleader's and the place's painting must be in before create(); a loading bar shows meanwhile. */
+  preload(): void {
+    const save = saveManager.load();
+    const complete = isComplete(save, this._world.id);
+    queueGunArt(this, [this._gun.id]);
+    queueGrannyPoses(this, this._grannyId);
+    queueShowPictures(this, this._world.id, complete, complete, this._gun.id, this._gun.rarity);
+    preloadWorldBackground(this, this._world.id);
+    if (this.load.list.size > 0) {
+      this.cameras.main.setBackgroundColor(COLOUR.cloud);
+      showLoadingBar(this);
+    }
+  }
+
+  create(): void {
+    const save = saveManager.load();
+    const placeId = this._world.id;
+    const opening = placeState(save, placeId);
+    const total = seatsFor(placeId);
+    const run = newConcertRun(placeId, total, resolveScore(placeId).bpm, opening.padlocks);
+    this._run = run;
+    drawWorldBackground(this, placeId);
+    const kit = buildConcertKit({
+      scene: this,
+      world: this._world,
+      grannyId: this._grannyId,
+      talents: talentsFor(this._grannyId),
+      gun: this._gun,
+      seats: opening.seats,
+      totalSeats: total,
+      padlocks: () => run.padlocks,
+      complete: isComplete(save, placeId),
+      firstEver: !save.hasPlayed,
+      onPause: () => this._pauseGame(),
+    });
+    this._kit = kit;
+    this._bank = new ConcertBank(saveManager, () => kit.pay.coins);
+    warmOpening(kit);
+    kit.leader?.setActs(opening.padlocks);
+    kit.input.on('first-input', () => this._begin());
+    kit.input.on('pause', () => this._pauseGame());
+    kit.meter.on('full', () => onFullBand(kit, run, this.time.now));
+    kit.meter.on('miniHigh', () => {
+      audioOrchestra.onFrenzyNear();
+      kit.lights.hintMissing();
+    });
+    // The band's bed and hum are ready from the first frame; the browser lets them sound on the first press.
+    openShowMusic(placeId, seatPans(this._world, total, GAME_WIDTH));
+    bindPauseHandlers(
+      this,
+      () => {
+        kit.input.resetPointerState();
+        kit.fire.showCursor();
+      },
+      () => {
+        kit.input.resetPointerState();
+        run.live = run.wasLive;
+      },
+    );
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this._shutdown());
+  }
+
+  override update(time: number, delta: number): void {
+    if (this._run.leaving || this._kit.juice.frozen(time)) return;
+    runConcertFrame(this._kit, this._run, this._bank, time, delta);
+  }
+
+  /** One more musician on stage, for nothing (a prize, the dev tools): saved; true when one was added. */
+  addSeat(): boolean {
+    return this._takeSeat(false);
+  }
+
+  /** Buys from the bank. Only a seat can be bought until the buy bar (B4) is built; true when bought. */
+  buy(kind: ConcertBuyKind): boolean {
+    return kind === 'seat' && this._takeSeat(true);
+  }
+
+  private _takeSeat(charge: boolean): boolean {
+    return takeSeat({
+      kit: this._kit,
+      bank: this._bank,
+      store: saveManager,
+      economy: ECONOMY,
+      placeId: this._run.placeId,
+      totalSeats: this._run.totalSeats,
+      charge,
+    });
+  }
+
+  /** The first input anywhere: Poki is told gameplay has begun, and the save that this player has played. */
+  private _begin(): void {
+    const run = this._run;
+    if (run.started) return;
+    run.started = true;
+    const save = saveManager.load();
+    if (!save.hasPlayed) saveManager.save({ ...save, hasPlayed: true });
+    startPlay(run);
+  }
+
+  /** ESC or the pause button: a real scene pause, the bank saved first. */
+  private _pauseGame(): void {
+    const run = this._run;
+    if (run.leaving || this.scene.isPaused()) return;
+    this._bank.flush();
+    run.wasLive = run.live;
+    stopPlay(run);
+    audioBus.fadeOut(PAUSE_FADE_MS);
+    audioOrchestra.stop();
+    waterSound.setFiring(false);
+    this.scene.pause();
+    this.scene.launch('PauseScene', { gameplayLive: run.wasLive, sceneKey: CONCERT_SCENE });
+  }
+
+  private _shutdown(): void {
+    this._bank.flush();
+    stopPlay(this._run);
+    this._kit.input.destroy();
+    this._kit.fire.showCursor();
+    this._kit.bloom?.destroy();
+    this._kit.leader?.destroy();
+    this._kit.drylings.destroy();
+    this._kit.menace.destroy();
+    audioOrchestra.stop();
+    closeShowMusic();
+    waterSound.setFiring(false);
+  }
+
+  /** Dev tools: the console's hands (concert/concertDebugHooks.ts). */
+  debugHooks(): ConcertDebugHooks {
+    return makeConcertDebugHooks(this._kit, this._run, this._bank, (kind) => this.buy(kind));
+  }
+}

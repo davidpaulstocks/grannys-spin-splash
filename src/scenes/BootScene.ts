@@ -24,9 +24,10 @@ import { preloadWorldBackground, preloadWorldThumb } from '../entities/world/wor
 import * as poki from '../poki';
 import { hideLoadingScreen, setLoadingProgress } from '../systems/loadingScreen';
 import { saveManager } from '../systems/SaveManager';
-import { drySpellActive, mapLink, pageSearch } from '../systems/testSave';
+import { concertActive, drySpellActive, mapLink, pageSearch } from '../systems/testSave';
 import type { GameSceneData, ShowSceneData } from '../types/sceneData';
 import { view } from '../utils/view';
+import { concertBootScene, concertPlaceFor } from './concert/concertRouting';
 
 /**
  * A review link: `?venue=kitchen&gig=2` opens that gig directly, whatever the
@@ -71,7 +72,10 @@ function firstWorldId(): string {
   const linked = showLink(search)?.worldId;
   // The Grand Finale is not a world: it plays in front of the Garden's painting.
   if (linked === FINALE_ID) return FINALE_BACKDROP_ID;
-  return linked ?? reviewLink(search)?.worldId ?? saveManager.load().selectedWorldId;
+  const save = saveManager.load();
+  // The Concert opens on the player's current place, whichever world was last chosen.
+  const landing = (concertActive() ? concertPlaceFor(save) : null) ?? save.selectedWorldId;
+  return linked ?? reviewLink(search)?.worldId ?? landing;
 }
 
 export class BootScene extends Phaser.Scene {
@@ -148,6 +152,17 @@ export class BootScene extends Phaser.Scene {
         gunId: save.selectedGunId,
         ...review,
       } satisfies GameSceneData);
+      return;
+    }
+    if (concertActive()) {
+      // The Concert: straight into the current place (the Garden on a first launch), never a menu.
+      const to = concertBootScene(save);
+      const data = {
+        worldId: to.worldId ?? '',
+        grannyId: save.selectedGrannyId,
+        gunId: save.selectedGunId,
+      };
+      this.scene.start(to.key, to.worldId === null ? undefined : (data satisfies ShowSceneData));
       return;
     }
     if (drySpellActive()) {
