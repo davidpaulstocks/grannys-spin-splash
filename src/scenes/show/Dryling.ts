@@ -13,7 +13,13 @@ import { soakAfter } from '../../entities/dryling/drylingRules';
 import { addBaked, BAKED_SCALE } from '../../utils/bake';
 import { widthAtHeight } from '../../utils/onDemandArt';
 import { EASE } from '../../utils/tween';
-import { CONE_BASE, DRYLING_ART, HEAT_BASE_RADIUS, RING_BASE_RADIUS } from './drylingArt';
+import {
+  CONE_BASE,
+  DRYLING_ART,
+  bakeDrylingArt,
+  HEAT_BASE_RADIUS,
+  RING_BASE_RADIUS,
+} from './drylingArt';
 
 /** What a Dry-ling is made from. */
 export interface DrylingSpec {
@@ -57,6 +63,8 @@ export class Dryling {
     x: number,
     y: number,
   ) {
+    // The baked parts are shared and global: make sure they are alive when this one arrives.
+    bakeDrylingArt(_scene);
     this.health = spec.health;
     this.landing = { x, y };
     const width = widthAtHeight(_scene, spec.pictureKey, spec.heightPx);

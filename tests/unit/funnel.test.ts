@@ -76,7 +76,10 @@ describe('sweep link', () => {
   });
   it('finds the nearest visitor within reach', async () => {
     const { sweepId, SWEEP_ID_BASE } = await import('../../src/scenes/show/juice/chainRules');
-    const pts = [{ x: 0, y: 0 }, { x: 100, y: 0 }];
+    const pts = [
+      { x: 0, y: 0 },
+      { x: 100, y: 0 },
+    ];
     expect(sweepId(pts, { x: 90, y: 5 })).toBe(SWEEP_ID_BASE + 1);
     expect(sweepId(pts, { x: 500, y: 5 })).toBe(-1);
   });

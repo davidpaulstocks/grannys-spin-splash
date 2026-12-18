@@ -160,3 +160,18 @@ export function helpersStarted(count: number): void {
 export function sweepStarted(chain: number): void {
   poki.measure('sweep', String(Math.min(8, Math.max(2, chain))), 'start');
 }
+
+/** The session's first press, by seconds since the scene's first frame: `first/press/<lt2|lt5|lt10|gt10>`. */
+export function firstPressed(bucket: string): void {
+  poki.measure('first', 'press', bucket);
+}
+
+/** The session's first coin: `first/coin/<lt3|lt6|lt10|gt10>`. */
+export function firstCoined(bucket: string): void {
+  poki.measure('first', 'coin', bucket);
+}
+
+/** Live play time reached a minute mark (1, 2, 3, 5 or 10): `minute/<n>/complete`. */
+export function minuteReached(minute: number): void {
+  poki.measure('minute', String(minute), 'complete');
+}

@@ -14,6 +14,8 @@ import { LEVEL_UP_ACCENT } from '../game/levelUpAccent';
 import { TAP_HINT_MARGIN } from './gestures';
 import { maybeAffordCue } from './AffordCue';
 import { countdownBeat } from './ShowCountdown';
+import { applyFirstShowWarmup } from './firstShowWarmup';
+import { trackFirstMinute } from './firstMinute';
 import type { ShowFlow } from './ShowFlow';
 import type { ShowKit } from './showKit';
 import {
@@ -30,6 +32,8 @@ import { isPlaying, type ShowState } from './showState';
 
 /** Each musician's frame: its speed, what a change of state pays and sounds like, and the steam when one drops out of full. */
 export function updateBand(kit: ShowKit, state: ShowState, time: number, delta: number): void {
+  // Behind the first-launch PLAY gate the first show's warm seat keeps spinning until GO.
+  if (!state.started) applyFirstShowWarmup(kit.wall.spinners, state.firstShow, null);
   for (const spinner of kit.wall.spinners) {
     const result = spinner.update(time, delta);
     if (!result) continue;
@@ -101,6 +105,7 @@ const PLAY_EASE = 1.4;
 
 /** The gestures, rings, hints, visitors and the musicians' own effects for this frame. */
 export function runExtras(kit: ShowKit, state: ShowState, time: number, delta: number): void {
+  trackFirstMinute(kit.scene, state, delta);
   const playing = isPlaying(state);
   if (playing) kit.gestures.update(time, delta);
   else kit.gestures.reset();

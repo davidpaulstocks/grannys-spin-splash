@@ -18,6 +18,17 @@ import { RENDER_SCALE } from '../config';
 export const BAKED_SCALE = 1 / RENDER_SCALE;
 
 /**
+ * True when texture `key` exists and its frame is still alive. A removed texture's frame is
+ * destroyed (its `data` is null), and drawing it throws `null is not an object (evaluating
+ * 'this.data.drawImage')` on WebKit, so every draw of a shared baked texture asks first.
+ */
+export function textureIsLive(scene: Phaser.Scene, key: string): boolean {
+  if (!scene.textures.exists(key)) return false;
+  const frame = scene.textures.getFrame(key) as unknown as { data: unknown } | undefined;
+  return !!frame && frame.data !== null && frame.data !== undefined;
+}
+
+/**
  * Bakes what `draw` draws around (0, 0) into texture `key`, a square reaching
  * `halfSize` logical px each way from the centre. Does nothing if the texture
  * already exists, so callers can ask for it every time.
@@ -43,7 +54,9 @@ export function bakeGraphicsRect(
   halfHeight: number,
   draw: (g: Phaser.GameObjects.Graphics) => void,
 ): void {
-  if (scene.textures.exists(key)) return;
+  if (textureIsLive(scene, key)) return;
+  // A texture whose frame was destroyed by another scene's clean-up is rebuilt, not trusted.
+  if (scene.textures.exists(key)) scene.textures.remove(key);
   const width = Math.ceil(halfWidth * 2 * RENDER_SCALE);
   const height = Math.ceil(halfHeight * 2 * RENDER_SCALE);
   const g = scene.make.graphics({ x: 0, y: 0 }, false);
@@ -57,5 +70,7 @@ export function bakeGraphicsRect(
 
 /** A picture of baked texture `key`, centred on (0, 0) and measuring what was drawn. */
 export function addBaked(scene: Phaser.Scene, key: string): Phaser.GameObjects.Image {
+  // A dead texture would throw inside Phaser; drop it so the picture shows Phaser's missing-texture box instead.
+  if (!textureIsLive(scene, key) && scene.textures.exists(key)) scene.textures.remove(key);
   return scene.add.image(0, 0, key).setScale(BAKED_SCALE);
 }

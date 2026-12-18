@@ -30,6 +30,7 @@ import { MusicReactions } from '../game/MusicReactions';
 import { TapBlast } from '../game/TapBlast';
 import { WaterCollisions } from '../game/WaterCollisions';
 import { ColourBloom } from './ColourBloom';
+import { applyFirstShowWarmup } from './firstShowWarmup';
 import { GestureHints, TEACH_UNTIL_RESTORED } from './GestureHints';
 import { ShowDrylings } from './ShowDrylings';
 import { ShowFx } from './ShowFx';
@@ -89,6 +90,7 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
   jet.setDepth(JET_DEPTH);
   jet.drawBehind(gunSprite);
   const bloom = ColourBloom.create(scene, world.id, () => wall.spinners);
+  applyFirstShowWarmup(wall.spinners, c.firstShow === true, bloom);
   const hud = new ShowHud(scene, showLayout());
   const pay = new ShowPay({
     scene,
