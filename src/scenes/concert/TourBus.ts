@@ -25,6 +25,7 @@ import { saveManager } from '../../systems/SaveManager';
 import { COLOUR } from '../../utils/colour';
 import { queuePicture } from '../../utils/onDemandArt';
 import { ensureMapProps } from '../map/placeArt';
+import { queueCagePictures } from '../show/cageArt';
 import { LoadingScreen } from '../../ui/LoadingScreen';
 import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH } from '../../utils/view';
 import { BUS_WAIT_MAX_MS, TOUR_BUS_SCENE } from './bus.data';
@@ -36,8 +37,9 @@ import type { BusRoute } from './bus/busMapRoute';
 import { ridePhases } from './bus/busTimeline';
 import { bakeBusArt, busPictures } from './busArt';
 import type { TourBusData } from './busDeparture';
-import { openBusPrize } from './BusPrize';
-import { busBreakDue, busPlan, collectPrizes, type BusPlan } from './busRules';
+import { busBreakDue, busPlan, type BusPlan } from './busRules';
+import { openRecordPrize } from './bus/busOpenPrize';
+import { aheadPlan } from './path/anticipationRules';
 import { CONCERT_SCENE } from './concertRouting';
 import { nextPlaceId } from './concertRules';
 
@@ -56,6 +58,8 @@ export class TourBus extends Phaser.Scene {
   private _pill!: BusToGo;
   private _nextReady = false;
   private _dt = 0;
+  /** A tap speeds the ride up, except while the Gold Record plays (its own taps are for it). */
+  private _holdSpeed = false;
 
   constructor() {
     super(TOUR_BUS_SCENE);
@@ -64,6 +68,7 @@ export class TourBus extends Phaser.Scene {
   init(data: Partial<TourBusData>): void {
     this._fromId = data.fromId ?? MAP_PLACES[0]?.id ?? '';
     this._nextReady = false;
+    this._holdSpeed = false;
     this._stage = null;
     this._plan = busPlan(saveManager.load());
     this._route = routeFor(this._fromId, this._plan.chest);
@@ -79,6 +84,11 @@ export class TourBus extends Phaser.Scene {
     if (BUS_TOP_READY) queuePicture(this, BUS_TOP_ART.key, BUS_TOP_ART.path);
     const leader = bandleaderFor(this._fromId);
     if (leader) queuePicture(this, leader.spriteKey, leader.path);
+    // The next place's caged bandleader is the ride's cliffhanger.
+    const nextId = nextPlaceId(this._fromId);
+    const captive = nextId === null ? undefined : bandleaderFor(nextId);
+    if (captive) queuePicture(this, captive.sadKey, captive.sadPath);
+    queueCagePictures(this);
     queuePicture(
       this,
       SPRITE_KEYS.mapObject('chest_closed'),
@@ -94,7 +104,9 @@ export class TourBus extends Phaser.Scene {
       .setDepth(MAP_DEPTH.sky);
     this.cameras.main.setAlpha(0);
     this._pill = new BusToGo(this);
-    this.input.once('pointerdown', () => this._speedUp());
+    this.input.on('pointerdown', () => {
+      if (!this._holdSpeed) this._speedUp();
+    });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this._stage?.destroy(true));
     void this._ride().catch(() => this._finish());
   }
@@ -121,6 +133,9 @@ export class TourBus extends Phaser.Scene {
     const stage = new BusMapStage(this, save, route, this._fromId, nextPlaceId(this._fromId));
     this._stage = stage;
     if (this._plan.chest) stage.addChest();
+    const ahead = aheadPlan(this._plan);
+    if (ahead.mystery) stage.addMystery(ahead.oneMore);
+    if (route.toIsPlace) stage.teaseNext();
     await this._fade(1, phases.fadeIn);
     // The Concert underneath need not be drawn while the overlay stands over it.
     this.scene.get(CONCERT_SCENE).sys.setVisible(false);
@@ -205,36 +220,17 @@ export class TourBus extends Phaser.Scene {
     });
   }
 
-  /** The bus has stopped at the chest: it bursts open, and its blaster (if any) is revealed. */
+  /** The bus has stopped at the chest: it turns into a Gold Record that bursts open, and its prize is shown (a blaster gets its reveal). */
   private _openPrize(stage: BusMapStage): Promise<void> {
-    const save = saveManager.load();
-    const chest = this._chestOf(stage);
-    const haul = collectPrizes(save);
-    if (!chest) {
-      saveManager.save(haul.save);
-      return this._wait(ridePhases(true).chest / 2);
-    }
-    return new Promise((resolve) =>
-      openBusPrize({
-        scene: this,
-        fx: stage.fx,
-        chest,
-        haul,
-        screenAt: () => stage.chestFeet(),
-        onReveal: () => {
+    return openRecordPrize(this, stage, {
+      hold: (on) => {
+        this._holdSpeed = on;
+        if (on) {
           this.tweens.timeScale = 1;
           this.time.timeScale = 1;
-        },
-        onDone: resolve,
-      }),
-    );
-  }
-
-  /** The chest image on the road, with its bobbing stopped so the burst can swell it. */
-  private _chestOf(stage: BusMapStage): Phaser.GameObjects.Image | null {
-    const chest = stage.chestImage();
-    if (chest) this.tweens.killTweensOf(chest);
-    return chest;
+        }
+      },
+    });
   }
 
   private _wait(ms: number): Promise<void> {

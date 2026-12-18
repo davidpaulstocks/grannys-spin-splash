@@ -218,6 +218,21 @@ export function prizeOpened(step: number): void {
   poki.measure('prize', String(step), 'complete');
 }
 
+/** The nth prize (5 steps each) bucket for the dashboard: "1" to "10", then "later". */
+const PRIZE_BUCKETS = 10;
+const PRIZE_EVERY_STEPS = 5;
+
+/** A prize was claimed from its Gold Record: `prize/<1..10|later>/claimed`. */
+export function prizeClaimed(step: number): void {
+  const nth = Math.round(step / PRIZE_EVERY_STEPS);
+  poki.measure('prize', nth <= PRIZE_BUCKETS ? String(nth) : 'later', 'claimed');
+}
+
+/** The rarity a Gold Record ended on: `prize/rarity/<common|rare|epic|legendary>`. */
+export function prizeRarity(rarity: string): void {
+  poki.measure('prize', 'rarity', rarity);
+}
+
 /** A rewarded offer was seen (`visible`) or tapped (`interact`): `rewarded/<gramophone|item>/<visible|interact>`. */
 export function rewardedOffered(what: 'gramophone' | 'item', step: 'visible' | 'interact'): void {
   poki.measure('rewarded', what, step);

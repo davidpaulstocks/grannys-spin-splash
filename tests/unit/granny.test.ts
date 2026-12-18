@@ -16,6 +16,8 @@ import {
   isGrannyJoined,
   joinGrannies,
   joinLine,
+  nextGrannyLine,
+  setGrannyJoinByPath,
   starsUntilJoin,
 } from '../../src/systems/GrannyJoining';
 import type { SaveData } from '../../src/types/save';
@@ -158,5 +160,42 @@ describe('banking a gig', () => {
       heldBoost: 1,
     });
     expect(again.joinedGrannies).toEqual([]);
+  });
+});
+
+function starters(stars: number): SaveData {
+  return { ...saveWithStars(stars), unlockedGrannies: ['classic', 'squirt'] };
+}
+
+describe('joining by the prize path (the Concert)', () => {
+  const punk = GRANNY_DEFS.find((g) => g.id === 'punk');
+  if (!punk) throw new Error('no punk');
+
+  it('ignores star milestones and names no next granny', () => {
+    setGrannyJoinByPath(true);
+    try {
+      expect(isGrannyJoined(starters(24), punk)).toBe(false);
+      expect(joinGrannies(starters(24)).joined).toHaveLength(0);
+      expect(nextGrannyLine(starters(24))).toBeNull();
+    } finally {
+      setGrannyJoinByPath(false);
+    }
+  });
+
+  it('keeps the starters free and a granny a prize unlocked', () => {
+    setGrannyJoinByPath(true);
+    try {
+      const classic = GRANNY_DEFS.find((g) => g.id === 'classic');
+      if (!classic) throw new Error('no classic');
+      expect(isGrannyJoined(starters(0), classic)).toBe(true);
+      const won = { ...starters(0), unlockedGrannies: ['classic', 'squirt', 'punk'] };
+      expect(isGrannyJoined(won, punk)).toBe(true);
+    } finally {
+      setGrannyJoinByPath(false);
+    }
+  });
+
+  it('is off by default, so star milestones still work elsewhere', () => {
+    expect(isGrannyJoined(saveWithStars(20), punk)).toBe(true);
   });
 });

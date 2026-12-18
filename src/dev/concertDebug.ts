@@ -9,6 +9,7 @@
  *   __concertDebug.send('thief') // also 'treat', 'small', 'boss'; soak() clears Dry-lings
  *   __concertDebug.weather('rain') // also 'rainbow', 'heatwave', 'goldenHour'
  *   __concertDebug.offer('gramophone') // also 'item': shows a rewarded offer at once
+ *   __concertDebug.prize('granny', 2) // plays the Gold Record reveal (also 'blaster', 'paint', 'golden', 'coins'; rarity 0 to 3)
  *   __concertDebug.step(3000)    // advances the game 3 s by hand, drawing every frame
  */
 
@@ -19,6 +20,8 @@ import type { ConcertBuyKind, ConcertDebugState } from '../scenes/concert/concer
 import type { WeatherKind } from '../scenes/concert/events/weather.data';
 import type { VariantKind } from '../scenes/concert/variants/variant.data';
 import { CONCERT_SCENE } from '../scenes/concert/concertRouting';
+import type { PrizeKind } from '../scenes/concert/prizePath.data';
+import { playPrizeDemo } from './prizeDebug';
 import { stepGame } from './stepper';
 
 /** What the console gets. */
@@ -39,6 +42,8 @@ export interface ConcertDebug {
   variant(seat: number, kind: VariantKind): boolean;
   /** Shows a rewarded offer now: the golden gramophone, or the "next one now" chip. */
   offer(kind: 'gramophone' | 'item'): void;
+  /** Plays the Gold Record reveal for a prize kind ('blaster', 'paint', 'granny', 'golden', 'coins') ending on rarity 0 to 3, without saving anything. */
+  prize(kind: PrizeKind, rarity?: number): void;
   step(ms: number): void;
 }
 
@@ -59,6 +64,10 @@ export function installConcertDebug(game: Phaser.Game): ConcertDebug {
     weather: (kind) => scene()?.debugHooks().weather(kind) ?? false,
     variant: (seat, kind) => scene()?.debugHooks().variant(seat, kind) ?? false,
     offer: (kind) => scene()?.debugHooks().offer(kind),
+    prize: (kind, rarity) => {
+      const sc = scene();
+      if (sc) playPrizeDemo(sc, kind, rarity);
+    },
     step: (ms) => stepGame(game, ms),
   };
 }

@@ -12,9 +12,25 @@ import type { GrannyDef } from '../entities/granny/granny.types';
 import type { SaveData } from '../types/save';
 import { totalStars } from './Progress';
 
-/** True once she is owned or the player's stars have reached her milestone. */
+let byPrizePath = false;
+
+/**
+ * In the Concert a granny joins only through her prize on the prize path (`prizePath.ts`): star
+ * milestones are ignored there. Set once at boot from whether the Concert is the game.
+ */
+export function setGrannyJoinByPath(on: boolean): void {
+  byPrizePath = on;
+}
+
+/** True in the Concert, where a granny joins only through her prize (no star counts are shown). */
+export function grannyJoinsByPath(): boolean {
+  return byPrizePath;
+}
+
+/** True once she is owned or the player's stars have reached her milestone (in the Concert: owned, or a starter). */
 export function isGrannyJoined(save: SaveData, granny: GrannyDef): boolean {
-  return save.unlockedGrannies.includes(granny.id) || totalStars(save) >= granny.starsToJoin;
+  if (save.unlockedGrannies.includes(granny.id)) return true;
+  return byPrizePath ? granny.starsToJoin === 0 : totalStars(save) >= granny.starsToJoin;
 }
 
 /** How many more stars before she joins; 0 once she has. */
@@ -29,6 +45,7 @@ export function joinLine(granny: GrannyDef): string {
 
 /** The save with every granny whose milestone has been reached recorded as owned, and the ones who are new. */
 export function joinGrannies(save: SaveData): { save: SaveData; joined: readonly GrannyDef[] } {
+  if (byPrizePath) return { save, joined: [] };
   const stars = totalStars(save);
   const joined = GRANNY_DEFS.filter(
     (g) => g.starsToJoin > 0 && stars >= g.starsToJoin && !save.unlockedGrannies.includes(g.id),
@@ -47,6 +64,7 @@ export function nextGrannyToJoin(save: SaveData): GrannyDef | null {
 
 /** "Nana Joy joins at 40 stars (you have 31)", the line under Granny on Home; null once every granny has joined. */
 export function nextGrannyLine(save: SaveData): string | null {
+  if (byPrizePath) return null;
   const next = nextGrannyToJoin(save);
   return next
     ? `${next.name} joins at ${next.starsToJoin} stars (you have ${totalStars(save)})`

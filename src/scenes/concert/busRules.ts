@@ -40,14 +40,14 @@ export interface PrizeHaul {
   readonly steps: readonly number[];
 }
 
-/** Claims every prize waiting in `save` (normally one; an older save may have several). */
-export function collectPrizes(save: SaveData): PrizeHaul {
+/** Claims every prize waiting in `save` (normally one; an older save may have several); `rarity` multiplies the bonus coins (the Gold Record's). */
+export function collectPrizes(save: SaveData, rarity = 1): PrizeHaul {
   let next = save;
   let coins = 0;
   const blasterIds: string[] = [];
   const steps = claimablePrizes(save);
   for (const _step of steps) {
-    const claimed = claimPrize(next);
+    const claimed = claimPrize(next, rarity);
     coins += claimed.vault - next.vault;
     for (const id of claimed.unlockedGuns) {
       if (!next.unlockedGuns.includes(id)) blasterIds.push(id);

@@ -44,3 +44,16 @@ export const PRIZE_TABLE: readonly PrizeContents[] = [
   { kind: 'blaster' },
   { kind: 'granny', grannyId: 'mei' },
 ];
+
+/** Taps the Gold Record reveal gives to climb a rarity, and the chance each tap climbs from common, rare and epic. */
+export const RECORD_TAPS = 3;
+export const RECORD_UP_CHANCE = [0.55, 0.4, 0.3] as const;
+/** A tap that does not come by itself arrives this often, ms. */
+export const RECORD_AUTO_TAP_MS = 350;
+/** The first record a player ever opens climbs twice and then stays (true is a climb), so everyone sees how it works. */
+export const FIRST_RECORD_SCRIPT = [true, true, false] as const;
+
+/** The record's shake in px by pips filled (0 to 4), how often it shakes, ms, and the pips from which it glows. */
+export const SHAKE_PX = [0, 1.5, 3, 5, 8] as const;
+export const SHAKE_EVERY_MS = 2200;
+export const GLOW_AT_PIPS = 4;
