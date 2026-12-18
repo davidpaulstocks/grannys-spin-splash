@@ -170,3 +170,30 @@ export function chipCandidates(
   if (shown.helper && offers.helper !== null) items.push({ kind: 'helper', price: offers.helper });
   return items;
 }
+
+/** A box by its centre. */
+export interface BubbleBox {
+  readonly x: number;
+  readonly y: number;
+}
+
+/**
+ * Where the offer bubble sits: beside the gramophone (on the side with more room), at the
+ * gramophone's own height in the top strip, clamped inside the screen's safe margins. Never
+ * below it, so it stays off the middle of the wall.
+ */
+export function bubbleCentre(
+  gramophoneX: number,
+  gramophoneY: number,
+  size: number,
+  bubbleW: number,
+  gap: number,
+  left: number,
+  right: number,
+  margin: number,
+): BubbleBox {
+  const toRight = right - gramophoneX >= gramophoneX - left;
+  const raw = gramophoneX + (toRight ? 1 : -1) * (size / 2 + gap + bubbleW / 2);
+  const x = Math.min(right - margin - bubbleW / 2, Math.max(left + margin + bubbleW / 2, raw));
+  return { x, y: gramophoneY };
+}

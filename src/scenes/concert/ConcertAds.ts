@@ -26,6 +26,7 @@ import {
 import { padlocksBroken } from './concertState';
 import { saveManager } from '../../systems/SaveManager';
 import { askRewarded, gramophonePlaces } from './rewardedAsk';
+import { rewardedPacer } from './rewardedPacer';
 
 const RING_FALLBACK_W = 260;
 const RING_H = 56;
@@ -58,7 +59,10 @@ export class ConcertAds {
       () => void this._accept(),
       () => this._visit.dismiss(),
     );
-    scene.events.once('shutdown', () => this._gramophone.destroy());
+    scene.events.once('shutdown', () => {
+      this._gramophone.destroy();
+      rewardedPacer.release('gramophone');
+    });
   }
 
   /** True while coins are doubled. */
@@ -84,8 +88,15 @@ export class ConcertAds {
   onEvent(event: OfferEvent, force = false): boolean {
     if (!this._run.started || !this._run.live) return false;
     if (!force && !rewardedOffersOpen(padlocksBroken(saveManager.load()))) return false;
-    if (force) gramophonePlaces.delete(this._run.placeId);
-    return this._visit.offer(this._run.placeId, event, this._double.active);
+    if (force) {
+      gramophonePlaces.delete(this._run.placeId);
+      rewardedPacer.reset();
+    }
+    if (this._visit.floatMs !== null || this._gramophone.cardOpen) return false;
+    if (!rewardedPacer.tryClaim('gramophone')) return false;
+    const started = this._visit.offer(this._run.placeId, event, this._double.active);
+    if (!started) rewardedPacer.release('gramophone');
+    return started;
   }
 
   /** One frame. */
@@ -94,6 +105,10 @@ export class ConcertAds {
     this._double.advance(deltaMs, playing);
     this._watchPadlock();
     this._visit.advance(deltaMs, playing);
+    rewardedPacer.advance(deltaMs, playing);
+    if (this._visit.floatMs === null && !this._gramophone.cardOpen) {
+      rewardedPacer.release('gramophone');
+    }
     this._gramophone.float(this._visit.floatMs, this._kit.scene.time.now);
     this._gramophone.update(deltaMs);
     this._doubleCoins(deltaMs);

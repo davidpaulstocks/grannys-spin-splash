@@ -133,3 +133,40 @@ describe('rewarded offers wait until something has been earned', () => {
     expect(rewardedOffersOpen(2)).toBe(true);
   });
 });
+
+describe('the rewarded pacer', () => {
+  it('lets the first surface in, blocks every other until four minutes of play after it left', async () => {
+    const { RewardedPacer } = await import('../../src/scenes/concert/rewardedPacer');
+    const { REWARDED_COOLDOWN_MS } = await import('../../src/scenes/concert/gramophone.data');
+    const p = new RewardedPacer();
+    expect(p.tryClaim('gramophone')).toBe(true);
+    expect(p.tryClaim('chip')).toBe(false);
+    expect(p.tryClaim('gramophone')).toBe(true);
+    p.advance(REWARDED_COOLDOWN_MS * 2, true);
+    expect(p.tryClaim('guest')).toBe(false);
+    p.release('chip');
+    expect(p.holds('gramophone')).toBe(true);
+    p.release('gramophone');
+    expect(p.tryClaim('chip')).toBe(false);
+    p.advance(REWARDED_COOLDOWN_MS - 1000, true);
+    p.advance(60_000, false);
+    expect(p.tryClaim('chip')).toBe(false);
+    p.advance(1000, true);
+    expect(p.tryClaim('guest')).toBe(true);
+    expect(p.tryClaim('chip')).toBe(false);
+  });
+});
+
+describe('bubbleCentre', () => {
+  it('sits beside the gramophone at its height and inside the margins', async () => {
+    const { bubbleCentre } = await import('../../src/scenes/concert/gramophoneRules');
+    const a = bubbleCentre(200, 150, 120, 236, 8, 0, 1280, 32);
+    expect(a.y).toBe(150);
+    expect(a.x).toBeGreaterThan(200);
+    const b = bubbleCentre(1250, 150, 120, 236, 8, 0, 1280, 32);
+    expect(b.x).toBeLessThan(1250);
+    const c = bubbleCentre(10, 150, 120, 236, 8, 0, 300, 32);
+    expect(c.x - 118).toBeGreaterThanOrEqual(32);
+    expect(c.x + 118).toBeLessThanOrEqual(300 - 32);
+  });
+});

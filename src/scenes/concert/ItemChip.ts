@@ -17,6 +17,7 @@ import { CHIP_ICON_RADIUS, CHIP_PICTURE_BOX } from './gramophone.data';
 import { CHIP_KEY, CLAPPER_KEY, ensureChip } from './gramophoneArt';
 import { rewardedOffered } from '../../systems/funnel';
 import { askRewarded, itemOffers } from './rewardedAsk';
+import { rewardedPacer } from './rewardedPacer';
 import { uiKey } from './uiArt';
 
 const PICTURE_INSET = 26;
@@ -118,6 +119,7 @@ export class ItemChip {
 
   /** Takes the chip away. */
   destroy(): void {
+    rewardedPacer.release('chip');
     this._box.destroy();
   }
 
