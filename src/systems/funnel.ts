@@ -288,3 +288,8 @@ export function guestEvent(id: string, step: 'start' | 'booked'): void {
 export function guestEncoreWatched(): void {
   poki.measure('guest', 'encore', 'watched');
 }
+
+/** A wall enemy (a dirt splat, bloomers, or a place's own thief or blocker): `enemy/<kind>/start` when it arrives, `enemy/<kind>/complete` when water clears it. */
+export function enemyEvent(kind: string, step: 'start' | 'complete'): void {
+  poki.measure('enemy', kind, step);
+}

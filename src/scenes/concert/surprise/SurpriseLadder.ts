@@ -1,7 +1,7 @@
 /**
  * Plays the surprise ladder (Poki research F3) for a new player: each rung is something the Concert
  * already has (a treat, a rain front, a shiny musician, a chest of coins, the golden gramophone, a
- * rainbow, a small Dry-ling), one at a time, never closer than the disclosure gate allows. While
+ * rainbow), one at a time, never closer than the disclosure gate allows. While
  * the ladder is being climbed the usual random events wait. Each rung is reported to Poki as
  * `surprise/<n>/start`. The session's place on the ladder survives a move to the next place.
  */
@@ -49,6 +49,8 @@ export interface LadderParts {
   readonly weather: (kind: WeatherKind) => boolean;
   /** A weather front is running. */
   readonly weatherRunning: () => boolean;
+  /** A wall enemy (a splat, bloomers, a thief or blocker) is out. */
+  readonly enemyOut: () => boolean;
 }
 
 export class SurpriseLadder {
@@ -80,7 +82,7 @@ export class SurpriseLadder {
     const { kit } = this._p;
     return (
       this._p.weatherRunning() ||
-      kit.drylings.out ||
+      this._p.enemyOut() ||
       kit.visitors.hasLive('treat') ||
       kit.visitors.hasLive('sitter') ||
       kit.visitors.hasLive('blocker') ||
@@ -102,11 +104,6 @@ export class SurpriseLadder {
         return this._coins();
       case 'gramophone':
         return p.ads.onEvent('padlock');
-      case 'small': {
-        const before = p.kit.drylings.live.length;
-        p.kit.drylings.summon('small');
-        return p.kit.drylings.live.length > before;
-      }
     }
   }
 

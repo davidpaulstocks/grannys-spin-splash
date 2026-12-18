@@ -36,6 +36,8 @@ export interface ConcertDebug {
   fullBand(): void;
   /** Sends a treat, thief, small Dry-ling or Sir Blowdry at once. */
   send(kind: 'treat' | 'thief' | 'small' | 'boss'): void;
+  /** Sends a wall enemy at once: 'splat', 'bloomers', 'thief' or 'blocker'. */
+  enemy(kind: 'splat' | 'bloomers' | 'thief' | 'blocker'): boolean;
   /** Soaks the Dry-lings on stage away. */
   soak(): void;
   /** Starts a weather front now: 'rain', 'rainbow', 'heatwave' or 'goldenHour'. */
@@ -66,6 +68,7 @@ export function installConcertDebug(game: Phaser.Game): ConcertDebug {
     buy: (kind) => scene()?.debugHooks().buy(kind) ?? false,
     fullBand: () => scene()?.debugHooks().fullBand(),
     send: (kind) => scene()?.debugHooks().send(kind),
+    enemy: (kind) => scene()?.debugHooks().enemy(kind) ?? false,
     soak: () => scene()?.debugHooks().soak(),
     weather: (kind) => scene()?.debugHooks().weather(kind) ?? false,
     variant: (seat, kind) => scene()?.debugHooks().variant(seat, kind) ?? false,

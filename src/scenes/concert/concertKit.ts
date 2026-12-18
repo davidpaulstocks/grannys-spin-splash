@@ -59,6 +59,7 @@ import { ghostSlotFor } from './ghostSlot';
 import { depthProfileFor } from './depthProfile';
 import { helperIntervalFor, helperSpots, helpersNow } from './concertHelpers';
 import type { ConcertKit, ConcertKitConfig } from './concertKit.types';
+import { EnemyPort } from './enemy/EnemyPort';
 import { GuestPort } from './guests/GuestPort';
 import { CRATE_CHARGE } from './wallBuy/crate.data';
 import { GhostPort } from './wallBuy/GhostPort';
@@ -149,12 +150,14 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
     menace,
   });
   const guests = new GuestPort();
+  const enemies = new EnemyPort();
   const ghost = new GhostPort();
   const crate = new GhostPort(CRATE_CHARGE);
   const aimPoints = (): typeof visitors.aimPoints => [
     ...visitors.aimPoints,
     ...drylings.aimPoints,
     ...guests.aimPoints,
+    ...enemies.aimPoints,
     ...ghost.aimPoints,
     ...crate.aimPoints,
   ];
@@ -175,6 +178,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
     visitors: {
       tryBlock: (particle) =>
         drylings.tryBlock(particle) ||
+        enemies.tryBlock(particle) ||
         guests.tryBlock(particle) ||
         ghost.tryBlock(particle) ||
         crate.tryBlock(particle) ||
@@ -195,7 +199,11 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
     gun: () => gun,
     live: () => true,
     takeTap: (point) =>
-      drylings.tapAt(point) || guests.tapAt(point) || ghost.tapAt(point) || crate.tapAt(point),
+      drylings.tapAt(point) ||
+      enemies.tapAt(point) ||
+      guests.tapAt(point) ||
+      ghost.tapAt(point) ||
+      crate.tapAt(point),
     onHit: (spinner, time) => {
       if (frenzy.active) pay.frenzyTap(spinner);
       juice.hit(spinner, time);
@@ -241,6 +249,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
     fire,
     collisions,
     guests,
+    enemies,
     ghost,
     crate,
     bloom,
