@@ -37,8 +37,7 @@ import { fillStep, ghostSpot, type GhostSpot } from './ghostSeatRules';
 import { GhostLook } from './wallBuy/GhostLook';
 import { warmGlow } from './teach/teachArt';
 
-const TWO_PI = Math.PI * 2;
-const TOP = -Math.PI / 2;
+const [TWO_PI, TOP] = [Math.PI * 2, -Math.PI / 2];
 const [BAKE_PAD, RIM_SHADOW_EXTRA, PLUS_ANGLE, PLUS_STROKE, PLUS_OUTLINE] = [
   4,
   3,
