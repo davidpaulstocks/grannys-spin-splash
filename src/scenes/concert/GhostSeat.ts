@@ -111,7 +111,7 @@ export class GhostSeat extends Phaser.GameObjects.Container {
     return this._spot;
   }
 
-  /** True for a moment after a purchase: the next ghost seat is hidden and cannot be touched or bought. */
+  /** True just after a purchase: hidden, not touchable. */
   get waiting(): boolean {
     return this._waiting;
   }
@@ -128,7 +128,7 @@ export class GhostSeat extends Phaser.GameObjects.Container {
     this._stack();
   }
 
-  /** Mouse mode: the ghost reads as a button (price pill, hover lift, pulse when affordable, a snug hit area). */
+  /** Mouse mode: the ghost reads as a button. */
   setButtonLook(mouse: boolean, ready: boolean): void {
     this._look.setMode(mouse, ready);
   }
@@ -187,7 +187,6 @@ export class GhostSeat extends Phaser.GameObjects.Container {
     this.scene.tweens.killTweensOf(this);
     this.setScale(1).setPosition(spot.x, spot.y);
     if (first) return;
-    // After a purchase the next chair waits out the celebration, then appears in its own place.
     this._waiting = true;
     this.setVisible(false);
     this.scene.time.delayedCall(GHOST_REAPPEAR_MS, () => {
