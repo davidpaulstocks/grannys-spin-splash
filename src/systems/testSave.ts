@@ -9,6 +9,7 @@
  * before submission (BACKLOG.md).
  */
 
+import { CONCERT_ENABLED } from '../concertFlag';
 import { DRY_SPELL_ENABLED } from '../dryFlag';
 
 /** Which test save a link asks for: every gun owned, or everything open. */
@@ -63,6 +64,30 @@ export function drySpellOn(
 /** True when the page is running the Dry Spell (the constant, or `?dry=1` where test links work). */
 export function drySpellActive(): boolean {
   return drySpellOn(pageSearch());
+}
+
+/** `?concert=1` plays the Never-Ending Concert and `?concert=0` the Show and Map flow, where test links work. */
+const CONCERT_PARAM = 'concert';
+
+/**
+ * Whether the Concert is the game: the constant, or what `?concert=1|0` says where test links work;
+ * never when the Dry Spell itself is off (`?dry=0` still plays the old gig game). Pure, unit-tested.
+ */
+export function concertOn(
+  search: string,
+  enabled: boolean = CONCERT_ENABLED,
+  links: boolean = TEST_LINKS_ENABLED,
+  dry: boolean = DRY_SPELL_ENABLED,
+): boolean {
+  if (!drySpellOn(search, dry, links)) return false;
+  const asked = links ? new URLSearchParams(search).get(CONCERT_PARAM) : null;
+  if (asked === OFF) return false;
+  return enabled || asked === ON;
+}
+
+/** True when the page is running the Concert. */
+export function concertActive(): boolean {
+  return concertOn(pageSearch());
 }
 
 /** `?map=1` (test links only) opens the map directly, whatever the flag says. */

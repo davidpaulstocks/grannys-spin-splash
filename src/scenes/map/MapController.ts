@@ -24,6 +24,7 @@ import {
   placeStars,
 } from '../../systems/Journey';
 import { saveManager } from '../../systems/SaveManager';
+import { concertActive } from '../../systems/testSave';
 import { startRoundAfterAdGate } from '../../systems/startRound';
 import type { MapSceneData, ShowSceneData } from '../../types/sceneData';
 import type { BuiltMap } from './buildMap';
@@ -34,6 +35,7 @@ import type { MapModel } from './mapModel';
 import { playAdvance } from './MapReveal';
 import type { Point } from './mapRules';
 import type { MapSpace } from './MapSpace';
+import { playSceneKey } from '../concert/concertRouting';
 import { captiveOffset } from './captiveRules';
 import { MapTease } from './MapTease';
 import { placeMarkFor } from './placeStates';
@@ -288,6 +290,6 @@ export class MapController {
       gunId: save.selectedGunId,
       playerClicked: true,
     };
-    this._d.leaveTo('ShowScene', data);
+    this._d.leaveTo(playSceneKey(concertActive() && id !== FINALE_ID), data);
   }
 }

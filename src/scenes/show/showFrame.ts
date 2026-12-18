@@ -31,7 +31,12 @@ import { meanCharge, stepProgress } from './showRules';
 import { isPlaying, type ShowState } from './showState';
 
 /** Each musician's frame: its speed, what a change of state pays and sounds like, and the steam when one drops out of full. */
-export function updateBand(kit: ShowKit, state: ShowState, time: number, delta: number): void {
+export function updateBand(
+  kit: Pick<ShowKit, 'wall' | 'pay' | 'juice' | 'flair' | 'fx'>,
+  state: Pick<ShowState, 'started' | 'firstShow' | 'phase'>,
+  time: number,
+  delta: number,
+): void {
   // Behind the first-launch PLAY gate the first show's warm seat keeps spinning until GO.
   if (!state.started) applyFirstShowWarmup(kit.wall.spinners, state.firstShow, null);
   for (const spinner of kit.wall.spinners) {

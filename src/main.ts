@@ -25,10 +25,12 @@ import type { RenderBlasterVoices } from './dev/renderBlasterVoices';
 import type { RenderSynths } from './dev/renderSynths';
 import type { EntranceDebug, RevealDebug } from './dev/revealDebug';
 import type { MapDebug } from './dev/mapDebug';
+import type { ConcertDebug } from './dev/concertDebug';
 import type { ShowDebug } from './dev/showDebug';
 import { setViewSize, view } from './utils/view';
 import * as poki from './poki';
 import { BootScene } from './scenes/BootScene';
+import { ConcertScene } from './scenes/ConcertScene';
 import { ResultsScene } from './scenes/ResultsScene';
 import { GranniesScene } from './scenes/GranniesScene';
 import { GameScene } from './scenes/GameScene';
@@ -57,6 +59,8 @@ declare global {
     __mapDebug?: MapDebug;
     /** Dev-only: drives and inspects the Show (src/dev/showDebug.ts). */
     __showDebug?: ShowDebug;
+    /** Dev-only: drives and inspects the Concert (src/dev/concertDebug.ts). */
+    __concertDebug?: ConcertDebug;
     /** Dev-only: renders each band offline and measures its loudness (src/dev/renderBand.ts). */
     __renderBands?: RenderBands;
     /** Dev-only: brings one musician into a full band offline and reads the levels (src/dev/renderEntrance.ts). */
@@ -122,6 +126,7 @@ async function boot(): Promise<void> {
       GranniesScene,
       GameScene,
       ShowScene,
+      ConcertScene,
       MapScene,
       ListenScene,
       HUDScene,
@@ -159,7 +164,7 @@ async function boot(): Promise<void> {
    * A gig cannot be re-laid while it runs: when the screen is turned it starts again from the
    * count-in. The results screen is built for one way up, so a turn shows the same result again.
    */
-  const RESTARTED_ON_TURN = ['GameScene', 'ShowScene', 'ResultsScene'];
+  const RESTARTED_ON_TURN = ['GameScene', 'ShowScene', 'ConcertScene', 'ResultsScene'];
   /**
    * Fits the canvas to the page as it is now. Poki's Inspector showed the game cropped, or left
    * small, after it changed the size of the frame the game sits in: the canvas kept the size from
@@ -259,6 +264,9 @@ async function boot(): Promise<void> {
     });
     void import('./dev/showDebug').then(({ installShowDebug }) => {
       window.__showDebug = installShowDebug(game);
+    });
+    void import('./dev/concertDebug').then(({ installConcertDebug }) => {
+      window.__concertDebug = installConcertDebug(game);
     });
     void import('./dev/renderBand').then(({ renderBands }) => {
       window.__renderBands = renderBands;

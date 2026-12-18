@@ -16,10 +16,11 @@
 import type Phaser from 'phaser';
 
 import type { ShowScene } from '../scenes/ShowScene';
+import { STEP_FRAME_MS, stepGame } from './stepper';
 import type { ShowKit } from '../scenes/show/showKit';
 import type { ShowDebugState } from '../scenes/show/showState';
 
-const FRAME_MS = 1000 / 60;
+const FRAME_MS = STEP_FRAME_MS;
 const SCENE_KEY = 'ShowScene';
 
 /** What the console gets. */
@@ -48,22 +49,9 @@ export interface ShowDebug {
 
 /** Builds the console helper over the running game. */
 export function installShowDebug(game: Phaser.Game): ShowDebug {
-  let clock = 0;
-  let stopped = false;
   const scene = (): ShowScene | null =>
     game.scene.isActive(SCENE_KEY) ? (game.scene.getScene(SCENE_KEY) as ShowScene) : null;
-  const step = (ms: number): void => {
-    if (!stopped) {
-      // Phaser's own loop is put to sleep and stepped by hand, so a throttled tab cannot skew a reading.
-      game.loop.sleep();
-      clock = game.loop.time + 100;
-      stopped = true;
-    }
-    for (let elapsed = 0; elapsed < ms; elapsed += FRAME_MS) {
-      clock += FRAME_MS;
-      game.loop.step(clock);
-    }
-  };
+  const step = (ms: number): void => stepGame(game, ms);
   const timed = (frames: number): number => {
     const began = performance.now();
     step(frames * FRAME_MS);
