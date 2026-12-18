@@ -5,9 +5,12 @@ import { WORLD_DEFS } from '../../src/entities/world/world.data';
 import {
   BUTTON_HEIGHT,
   BUTTON_HEIGHT_UPRIGHT,
+  BUY_SAFE_MARGIN,
   buyBarLayout,
   type BuyRect,
 } from '../../src/scenes/concert/buyBarLayout';
+import { concertLeaderSpot } from '../../src/scenes/concert/concertLeaderSpot';
+import { wallBottomFor } from '../../src/scenes/show/leaderRules';
 import { buyOffers, nextBlasterOf, shownFor } from '../../src/scenes/concert/buyOffers';
 import type { ConcertEconomy } from '../../src/scenes/concert/concertEconomy.types';
 import { fillStep, ghostSpot } from '../../src/scenes/concert/ghostSeatRules';
@@ -158,8 +161,8 @@ describe('the ghost seat', () => {
     setViewSize({ width: 1280, height: 720, portrait: false });
     for (let seated = 1; seated < 12; seated++) {
       const s = ghostSpot(AREA, seated);
-      expect(s.radius).toBeGreaterThanOrEqual(26);
-      expect(s.radius).toBeLessThanOrEqual(80);
+      expect(s.radius).toBeGreaterThanOrEqual(40);
+      expect(s.radius).toBeLessThanOrEqual(96);
       expect(s.x).toBeGreaterThan(AREA.x);
       expect(s.x).toBeLessThan(AREA.x + AREA.width);
       expect(s.y).toBeGreaterThan(AREA.y);
@@ -173,4 +176,31 @@ describe('the ghost seat', () => {
     expect(fillStep(250, 100, 36)).toBe(36);
     expect(fillStep(5, 0, 36)).toBe(36);
   });
+});
+
+describe('the safe margin and the caged bandleader', () => {
+  for (const size of SIZES) {
+    it(`keeps every button 32 px from the screen's sides and the cage clear of them: ${size.name}`, () => {
+      setViewSize(size);
+      const l = buyBarLayout();
+      for (const r of [...Object.values(l.buttons), l.chip]) {
+        expect(r.x).toBeGreaterThanOrEqual(view.left + BUY_SAFE_MARGIN - 0.001);
+        expect(r.x + r.width).toBeLessThanOrEqual(view.right - BUY_SAFE_MARGIN + 0.001);
+        expect(view.bottom - (r.y + r.height)).toBeGreaterThanOrEqual(24 - 0.001);
+      }
+      for (const world of WORLD_DEFS) {
+        const spot = concertLeaderSpot(wallBottomFor(world.id));
+        const cage = {
+          x: spot.x - spot.cageWidth / 2,
+          y: spot.footY - spot.cageHeight,
+          width: spot.cageWidth,
+          height: spot.cageHeight,
+        };
+        expect(cage.x).toBeGreaterThanOrEqual(view.left + 16);
+        expect(cage.y).toBeGreaterThanOrEqual(view.top);
+        expect(overlap(cage, l.rig)).toBe(false);
+        for (const r of [...Object.values(l.buttons), l.chip]) expect(overlap(cage, r)).toBe(false);
+      }
+    });
+  }
 });

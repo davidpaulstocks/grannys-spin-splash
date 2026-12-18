@@ -27,6 +27,8 @@ import {
   PLATE_RADIUS,
   POP_IN_MS,
   PRESS_SCALE,
+  PURCHASE_POP_MS,
+  PURCHASE_POP_SCALE,
   SHORT_ALPHA,
 } from './buyBar.data';
 import type { BuyRect } from './buyBarLayout';
@@ -139,6 +141,22 @@ export class BuyButton extends Phaser.GameObjects.Container {
   /** The button's centre, in the scene (a pour flies its coins here). */
   get point(): { x: number; y: number } {
     return { x: this.x, y: this.y - this._h / 2 + PICTURE_TOP + PICTURE_BOX / 2 };
+  }
+
+  /** The button was pressed and the purchase made: it shows its pressed face and pops (taps are ignored by the bar meanwhile). */
+  pop(): void {
+    this._bounce?.stop();
+    this._bounce = null;
+    this._ready = false;
+    this._setLocked(true);
+    this.scene.tweens.add({
+      targets: this,
+      scale: PURCHASE_POP_SCALE,
+      duration: PURCHASE_POP_MS,
+      yoyo: true,
+      ease: 'Quad.easeOut',
+      onComplete: () => this.setScale(1),
+    });
   }
 
   /** Shows `textureKey` as the button's picture (an instrument, a blaster, a face); null shows a note. */

@@ -11,15 +11,13 @@ import type Phaser from 'phaser';
 import { SPRITE_KEYS } from '../../assets/keys';
 import { musicianAt, resolveScore } from '../../audio/scores';
 import { iconFor } from '../../audio/orchestra/icons';
-import { BANDLEADERS } from '../../entities/bandleader/bandleader.data';
 import { wallAreaFor } from '../../entities/world/wallBuilder';
 import type { WorldDef } from '../../entities/world/world.types';
-import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import type { InputManager } from '../../systems/InputManager';
 import { saveManager } from '../../systems/SaveManager';
 import { pourCoins } from '../../ui/CoinPour';
 import { onViewChange } from '../../utils/view';
-import { BAR_DEPTH, BAR_REFRESH_MS } from './buyBar.data';
+import { BAR_DEPTH, BAR_REFRESH_MS, PURCHASE_LOCK_MS } from './buyBar.data';
 import { buyBarLayout, type BuyRect } from './buyBarLayout';
 import { BuyButton } from './BuyButton';
 import { buyOffers, shownFor, type BuyKind, type BuyOffers } from './buyOffers';
@@ -30,7 +28,8 @@ import { GhostSeat } from './GhostSeat';
 import { chipItem, chipKey, type ChipCandidate } from './gramophoneRules';
 import { ItemChip } from './ItemChip';
 import { itemOffers } from './rewardedAsk';
-import { freedCount, isComplete } from './concertState';
+import { isComplete } from './concertState';
+import { helperFaceKey } from './helperFace';
 
 const KINDS: readonly BuyKind[] = ['seat', 'blaster', 'helper'];
 
@@ -57,6 +56,7 @@ export class BuyBar {
   private readonly _pictures = new Map<BuyKind, string | null>();
   private _blasterSeen = false;
   private _busy = false;
+  private _forceChip = false;
   private _sinceRefresh = BAR_REFRESH_MS;
   private _offers: BuyOffers | null = null;
   private _stopView: () => void;
@@ -82,7 +82,11 @@ export class BuyBar {
     this._refresh();
   }
 
-  /** A press on a button or on the ghost seat: pours the coins, then buys. */
+  /**
+   * A press on a button or on the ghost seat. The purchase is made at once (the bank is debited,
+   * the musician or blaster appears within the frame); the button pops and locks for a moment, and
+   * the pour of coins is only the flourish that flies on afterwards. A tap during the lock is ignored.
+   */
   press(kind: BuyKind): void {
     const offers = this._offers;
     if (this._busy || !offers) return;
@@ -92,26 +96,34 @@ export class BuyBar {
     if (price === null || price === undefined || have < price) return;
     this._busy = true;
     const target = kind === 'seat' ? this._ghost : this._buttons.get(kind);
-    this._c.run.counterOverride = have;
-    let poured = false;
-    pourCoins({
-      scene: this._c.scene,
-      from: this._c.counter(),
-      to: target?.point ?? this._c.counter(),
-      have,
-      price,
-      setCounter: (value) => {
-        if (!poured) this._c.run.counterOverride = value;
-      },
-      depth: BAR_DEPTH + 1,
-      onDone: () => {
-        poured = true;
-        this._c.run.counterOverride = null;
-        this._busy = false;
-        this._c.buy(kind);
-        this._refresh();
-      },
+    const to = target?.point ?? this._c.counter();
+    const from = this._c.counter();
+    if (kind === 'seat') this._ghost.pop();
+    else this._buttons.get(kind)?.pop();
+    const bought = this._c.buy(kind);
+    if (bought) {
+      pourCoins({
+        scene: this._c.scene,
+        from,
+        to,
+        have,
+        price,
+        setCounter: () => undefined,
+        depth: BAR_DEPTH + 1,
+        onDone: () => undefined,
+      });
+    }
+    this._c.scene.time.delayedCall(bought ? PURCHASE_LOCK_MS : 0, () => {
+      this._busy = false;
+      this._refresh();
     });
+    this._refresh();
+  }
+
+  /** Dev tools: the "next one now" chip shows at once, for the first button that is up, as if half its price were held. */
+  forceChip(): void {
+    this._forceChip = true;
+    this._refresh();
   }
 
   /** Takes the bar away (the scene is shutting down). */
@@ -129,6 +141,7 @@ export class BuyBar {
       kind === 'seat' ? offers.seat : kind === 'helper' ? offers.helper : offers.blaster?.price;
     const have = this._c.bank.coins;
     if (price === null || price === undefined) return;
+    this._forceChip = false;
     if (have < price) this._c.bank.give(price - have);
     this.press(kind);
   }
@@ -182,7 +195,7 @@ export class BuyBar {
     blaster?.setPicture(this._pictures.get('blaster') ?? null);
     blaster?.refresh(state(offers.blaster?.price ?? null, shown.blaster));
     const helper = this._buttons.get('helper');
-    this._pictures.set('helper', this._helperPicture(save));
+    this._pictures.set('helper', helperFaceKey(save));
     helper?.setPicture(this._pictures.get('helper') ?? null);
     helper?.refresh(state(offers.helper, shown.helper));
     const items: ChipCandidate[] = [];
@@ -191,7 +204,8 @@ export class BuyBar {
       items.push({ kind: 'blaster', price: offers.blaster.price });
     if (shown.helper && offers.helper !== null)
       items.push({ kind: 'helper', price: offers.helper });
-    const pick = this._busy ? null : chipItem(items, coins, itemOffers);
+    const forced = this._forceChip ? (items[0] ?? { kind: 'seat' as const, price: 1 }) : null;
+    const pick = this._busy ? null : (forced ?? chipItem(items, coins, itemOffers));
     this._chip.show(
       pick?.kind ?? null,
       pick ? (this._pictures.get(pick.kind) ?? null) : null,
@@ -215,12 +229,5 @@ export class BuyBar {
   private _seatPicture(seated: number): string | null {
     const icon = this._seatIcon(seated);
     return icon && musicianAt(this._c.world.id, seated) ? SPRITE_KEYS.instrumentIcon(icon) : null;
-  }
-
-  /** The newest freed bandleader's face; null (a note) before any is free. */
-  private _helperPicture(save: ReturnType<typeof saveManager.load>): string | null {
-    if (freedCount(save) < 1) return null;
-    const newest = [...MAP_PLACES].reverse().find((p) => isComplete(save, p.id));
-    return BANDLEADERS.find((l) => l.worldId === newest?.id)?.spriteKey ?? null;
   }
 }

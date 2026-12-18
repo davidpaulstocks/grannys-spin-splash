@@ -29,6 +29,7 @@ import {
   type Pt,
 } from './cageRules';
 import { LEADER_FADE_MS, bobLift, colourShare, leaderSpot, wallBottomFor } from './leaderRules';
+import type { LeaderSpot } from './leaderRules';
 import { ShowCage, type CageShatterInfo, type PadlockPicture } from './ShowCage';
 import { BIG_RATTLE_DEG, LEADER_STAGE } from './climax/climax.data';
 import { bowBox, landBox, leapBox, runBox } from './leaderMoves';
@@ -63,8 +64,9 @@ export class ShowLeader {
     worldId: string,
     private readonly _restoredBefore: boolean,
     private readonly _def: BandleaderDef,
+    where?: LeaderSpot,
   ) {
-    const spot = leaderSpot(wallBottomFor(worldId));
+    const spot = where ?? leaderSpot(wallBottomFor(worldId));
     this._footY = spot.footY;
     this._x = spot.x;
     this._height = spot.height;
@@ -106,13 +108,16 @@ export class ShowLeader {
     this._sketch.setAlpha(this._fade.v);
   }
 
-  /** Builds the leader of `worldId`'s place, or null when its picture has not been loaded. */
-  static create(scene: Phaser.Scene, worldId: string, restoredBefore: boolean): ShowLeader | null {
-    const def = bandleaderFor(worldId);
-    if (!def || leaderPictureKey(def, !restoredBefore, (k) => scene.textures.exists(k)) === null) {
-      return null;
-    }
-    return new ShowLeader(scene, worldId, restoredBefore, def);
+  /** Builds the leader of `worldId`'s place (null if its picture is not loaded); `where` replaces the show's spot. */
+  static create(
+    scene: Phaser.Scene,
+    id: string,
+    restoredBefore: boolean,
+    where?: LeaderSpot,
+  ): ShowLeader | null {
+    const def = bandleaderFor(id);
+    const key = def && leaderPictureKey(def, !restoredBefore, (k) => scene.textures.exists(k));
+    return def && key ? new ShowLeader(scene, id, restoredBefore, def, where) : null;
   }
 
   /** Where it stands when free and how big (for the dev tools and the screenshots). */

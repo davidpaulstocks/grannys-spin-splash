@@ -6,6 +6,7 @@ import {
   chipKey,
   DoubleCoins,
   floatX,
+  floatY,
   GramophoneVisit,
 } from '../../src/scenes/concert/gramophoneRules';
 
@@ -110,5 +111,15 @@ describe('chipItem', () => {
       { kind: 'helper', price: 80 },
     ] as const;
     expect(chipItem(items, 60, none)?.kind).toBe('helper');
+  });
+});
+
+describe('floatY', () => {
+  it('keeps the whole picture, bob and halo included, under the HUD band', () => {
+    const band = 150;
+    for (const bob of [-14, 0, 14]) {
+      const centre = floatY(band, 180, 14, 8) + bob;
+      expect(centre - 90).toBeGreaterThanOrEqual(band + 8);
+    }
   });
 });

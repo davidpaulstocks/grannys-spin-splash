@@ -43,8 +43,13 @@ describe('concertHudLayout', () => {
       const [a, , c] = l.padlocks;
       expect(a.x).toBeGreaterThan(l.cage.x + l.cage.width);
       expect(c.x).toBeLessThan(l.bankBox.x);
-      // The padlock row sits above the prize strip.
-      expect(a.y + l.padlockSize.height / 2).toBeLessThanOrEqual(l.prizeBox.y + 0.001);
+      if (v.portrait) {
+        // Upright the padlock row sits above the prize strip.
+        expect(a.y + l.padlockSize.height / 2).toBeLessThanOrEqual(l.prizeBox.y + 0.001);
+      } else {
+        // Sideways (a low band) the prize strip follows the padlocks in one row.
+        expect(c.x + l.padlockSize.width / 2).toBeLessThanOrEqual(l.prizeBox.x + 0.001);
+      }
     });
   }
 
@@ -96,5 +101,16 @@ describe('promise flash timeline', () => {
     expect(promiseDue(true, true)).toBe(true);
     expect(promiseDue(true, false)).toBe(false);
     expect(promiseDue(false, true)).toBe(false);
+  });
+});
+
+describe('the HUD icons are big enough to read', () => {
+  it('has a chest of at least 52, padlocks of at least 36 and a cage of at least 48 px in every view', () => {
+    for (const v of Object.values(VIEWS)) {
+      const l = concertHudLayout(v);
+      expect(l.prizeBox.height).toBeGreaterThanOrEqual(52);
+      expect(l.padlockSize.height).toBeGreaterThanOrEqual(36);
+      expect(l.cage.height).toBeGreaterThanOrEqual(48);
+    }
   });
 });

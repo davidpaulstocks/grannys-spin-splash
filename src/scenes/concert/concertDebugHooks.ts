@@ -6,6 +6,7 @@
 import { MAX_SPINNER_SPEED } from '../../entities/spinner/spinner.data';
 import type { ConcertBank } from './ConcertBank';
 import type { ConcertKit } from './concertKit.types';
+import type { BuyBar } from './BuyBar';
 import type { ConcertExtras } from './ConcertExtras';
 import type { ConcertRun } from './concertFrame';
 import type { WeatherKind } from './events/weather.data';
@@ -63,6 +64,8 @@ export interface ConcertDebugHooks {
   soak(): void;
   /** Starts a weather front at once (rain, rainbow, heatwave, goldenHour); false if one is on. */
   weather(kind: WeatherKind): boolean;
+  /** Shows a rewarded offer at once: the golden gramophone, or the "next one now" chip. */
+  offer(kind: 'gramophone' | 'item'): void;
 }
 
 /** Builds the hooks over the Concert's kit; `buy` is the scene's own purchase. */
@@ -72,6 +75,7 @@ export function makeConcertDebugHooks(
   bank: ConcertBank,
   buy: (kind: ConcertBuyKind) => boolean,
   extras: ConcertExtras,
+  bar: BuyBar,
 ): ConcertDebugHooks {
   return {
     state: () => ({
@@ -111,5 +115,6 @@ export function makeConcertDebugHooks(
     },
     soak: () => kit.drylings.soak(),
     weather: (kind) => extras.forceWeather(kind),
+    offer: (kind) => (kind === 'gramophone' ? extras.ads.summon() : bar.forceChip()),
   };
 }
