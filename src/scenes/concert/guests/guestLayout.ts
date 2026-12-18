@@ -1,7 +1,8 @@
-/** Where a guest star stands (pure, unit-tested): the side of the stage away from the cage, above the buy buttons. */
+/** Where a guest star stands (pure, unit-tested): the side of the stage away from the cage, above the bottom edge. */
 
 import { view } from '../../../utils/view';
-import { BUY_SAFE_MARGIN, buyBarLayout } from '../buyBarLayout';
+import { BOTTOM_CLEAR_UPRIGHT } from '../../../ui/menu/menuFrame';
+import { BUY_BOTTOM_SIDEWAYS, BUY_SAFE_MARGIN } from '../buyBarLayout';
 import { GUEST_HEIGHT } from './guest.data';
 
 /** The gap kept between a guest's feet and the top of the buttons under it, px. */
@@ -47,10 +48,13 @@ export function guestSpotAt(
 
 /** The spot on this screen. */
 export function guestSpot(): GuestSpot {
-  const rects = Object.values(buyBarLayout().buttons);
+  // Nothing stands on the wall's right side now: a guest keeps clear of the bottom edge only.
+  const clear = view.portrait
+    ? Math.max(BOTTOM_CLEAR_UPRIGHT, BUY_SAFE_MARGIN)
+    : BUY_BOTTOM_SIDEWAYS;
   return guestSpotAt(
     view.right,
-    rightStackTop(rects, view.centreX, view.bottom),
+    rightStackTop([], view.centreX, view.bottom - clear),
     view.top,
     view.height,
     view.width,

@@ -1,6 +1,6 @@
 /**
- * The quiet readout row of mouse-mode buying: three small non-interactive icons (the next
- * musician, blaster and helper) each with a bar of how much of its price the bank holds, so the
+ * The quiet readout row of mouse-mode buying: two small non-interactive icons (the next
+ * musician and blaster) each with a bar of how much of its price the bank holds, so the
  * player always sees the next goals. Greener and full when affordable.
  */
 
@@ -17,7 +17,7 @@ import {
   SLOT_SHORT_ALPHA,
 } from './wallBuy.data';
 
-const KINDS: readonly BuyKind[] = ['seat', 'blaster', 'helper'];
+const KINDS: readonly BuyKind[] = ['seat', 'blaster'];
 const BAR_INSET = 10;
 const BAR_FROM_BOTTOM = 10;
 const TRACK_ALPHA = 0.3;
@@ -40,7 +40,6 @@ export interface ReadoutItem {
 
 export class WallBuyReadout {
   private readonly _slots = new Map<BuyKind, Slot>();
-  private _active = false;
 
   constructor(
     private readonly _scene: Phaser.Scene,
@@ -79,19 +78,13 @@ export class WallBuyReadout {
     }
   }
 
-  /** The row is shown (mouse mode) or put away (a finger is in use). */
-  setActive(on: boolean): void {
-    this._active = on;
-    if (!on) for (const slot of this._slots.values()) slot.box.setVisible(false);
-  }
-
   /** One refresh: each slot's picture and how much of its price `coins` covers. */
   refresh(items: Readonly<Record<BuyKind, ReadoutItem>>, coins: number): void {
     for (const kind of KINDS) {
       const slot = this._slots.get(kind);
       if (!slot) continue;
       const item = items[kind];
-      slot.box.setVisible(this._active && item.price !== null);
+      slot.box.setVisible(item.price !== null);
       if (item.price === null) continue;
       this._setPicture(slot, item.picture);
       const share = Math.min(1, coins / Math.max(1, item.price));

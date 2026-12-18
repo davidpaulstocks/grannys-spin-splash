@@ -7,6 +7,4 @@ export interface ConcertEconomy {
   incomeScale(placeId: string): number;
   /** The price of blaster rung `rung` (1 and up; the rung is its index on the ladder). */
   blasterPrice(rung: number): number;
-  /** The price of the helper upgrade from `level` to `level + 1` while in the place `placeId`. */
-  helperPrice(placeId: string, level: number): number;
 }

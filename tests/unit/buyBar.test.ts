@@ -2,13 +2,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { GUN_DEFS } from '../../src/entities/gun/gun.data';
 import { WORLD_DEFS } from '../../src/entities/world/world.data';
-import {
-  BUTTON_HEIGHT,
-  BUTTON_HEIGHT_UPRIGHT,
-  BUY_SAFE_MARGIN,
-  buyBarLayout,
-  type BuyRect,
-} from '../../src/scenes/concert/buyBarLayout';
+import { BUY_SAFE_MARGIN, type BuyRect } from '../../src/scenes/concert/buyBarLayout';
+import { wallBuyLayout } from '../../src/scenes/concert/wallBuy/wallBuyRules';
 import { concertLeaderSpot } from '../../src/scenes/concert/concertLeaderSpot';
 import { wallBottomFor } from '../../src/scenes/show/leaderRules';
 import { buyOffers, nextBlasterOf, shownFor } from '../../src/scenes/concert/buyOffers';
@@ -28,7 +23,6 @@ const CONCERT_ECONOMY: ConcertEconomy = {
   seatPrice: (_place, seat) => seat * 10,
   incomeScale: () => 1,
   blasterPrice: (rung) => rung * 1000,
-  helperPrice: (_place, level) => 500 + level * 100,
 };
 
 const SIZES = [
@@ -47,29 +41,23 @@ function fresh(): SaveData {
   return new SaveManager().load();
 }
 
-describe('the buy bar layout', () => {
+describe('the wall buy layout', () => {
   for (const size of SIZES) {
     describe(size.name, () => {
-      const layout = (): ReturnType<typeof buyBarLayout> => {
+      const layout = (): ReturnType<typeof wallBuyLayout> => {
         setViewSize(size);
-        return buyBarLayout();
+        return wallBuyLayout();
       };
 
-      it('makes every button and the chip at least 112 px and a finger target', () => {
+      it('makes the rig a finger target', () => {
         const l = layout();
-        for (const r of [...Object.values(l.buttons), l.chip]) {
-          expect(r.width).toBeGreaterThanOrEqual(112);
-          expect(r.height).toBeGreaterThanOrEqual(112);
-          expect(r.width).toBeGreaterThanOrEqual(MIN_TAP);
-        }
-        expect(l.buttons.seat.height).toBe(view.portrait ? BUTTON_HEIGHT_UPRIGHT : BUTTON_HEIGHT);
-        expect(l.buttons.seat.height).toBeGreaterThanOrEqual(view.portrait ? 140 : 156);
-        expect(l.chip.width).toBeGreaterThanOrEqual(view.portrait ? 112 : 128);
+        expect(l.rig.width).toBeGreaterThanOrEqual(MIN_TAP);
+        expect(l.rig.height).toBeGreaterThanOrEqual(MIN_TAP);
       });
 
       it('keeps everything inside the view and above the clear strip upright', () => {
         const l = layout();
-        for (const r of [...Object.values(l.buttons), l.chip]) {
+        for (const r of [...Object.values(l.slots), l.chip]) {
           expect(r.x).toBeGreaterThanOrEqual(view.left);
           expect(r.x + r.width).toBeLessThanOrEqual(view.right);
           expect(r.y).toBeGreaterThanOrEqual(view.top);
@@ -79,10 +67,9 @@ describe('the buy bar layout', () => {
         }
       });
 
-      it('never overlaps another button, the chip, the rig, the counter, the pause button or any wall', () => {
+      it('never overlaps the rig, the counter, the pause button or any wall', () => {
         const l = layout();
-        const all = [...Object.values(l.buttons), l.chip];
-        all.forEach((a, i) => all.slice(i + 1).forEach((b) => expect(overlap(a, b)).toBe(false)));
+        const all = [...Object.values(l.slots), l.chip];
         const hud = showLayout();
         const pause = {
           x: hud.pause.x - hud.pauseSize / 2,
@@ -104,37 +91,32 @@ describe('the buy bar layout', () => {
 });
 
 describe('the buy bar offers and disclosure', () => {
-  it('offers the next seat, the next blaster up the ladder and the first helper level', () => {
+  it('offers the next seat and the next blaster up the ladder', () => {
     const save = fresh();
     const o = buyOffers(save, 'garden', 1, 8, CONCERT_ECONOMY);
     expect(o.seat).toBe(CONCERT_ECONOMY.seatPrice('garden', 2));
     const first = GUN_DEFS.find((g) => !save.unlockedGuns.includes(g.id));
     expect(o.blaster?.gunId).toBe(first?.id);
     expect(o.blaster?.price).toBeGreaterThan(0);
-    expect(o.helper).toBe(CONCERT_ECONOMY.helperPrice('garden', 0));
     expect(nextBlasterOf(save)?.rung).toBeGreaterThanOrEqual(1);
   });
 
   it('has nothing to buy of a kind that is finished', () => {
-    const save = { ...fresh(), concertHelperLevel: 10 };
+    const save = fresh();
     const o = buyOffers(save, 'garden', 8, 8, CONCERT_ECONOMY);
     expect(o.seat).toBeNull();
-    expect(o.helper).toBeNull();
   });
 
-  it('shows only MUSICIAN at first, BLASTER at half its price, HELPER once a leader is free', () => {
+  it('shows only MUSICIAN at first, BLASTER at half its price', () => {
     const save = fresh();
     const o = buyOffers(save, 'garden', 1, 8, CONCERT_ECONOMY);
     const price = o.blaster?.price ?? 0;
     expect(shownFor(save, 'garden', 0, o, false)).toEqual({
       musician: true,
       blaster: false,
-      helper: false,
     });
     expect(shownFor(save, 'garden', price / 2, o, false).blaster).toBe(true);
     expect(shownFor(save, 'garden', 0, o, true).blaster).toBe(true);
-    const freed = { ...save, concert: { garden: { seats: 8, padlocks: 3 } } };
-    expect(shownFor(freed, 'kitchen', 0, o, false).helper).toBe(true);
   });
 
   it('hides MUSICIAN once the band is full', () => {
@@ -180,10 +162,10 @@ describe('the ghost seat', () => {
 
 describe('the safe margin and the caged bandleader', () => {
   for (const size of SIZES) {
-    it(`keeps every button 32 px from the screen's sides and the cage clear of them: ${size.name}`, () => {
+    it(`keeps every wall target 32 px from the screen's sides and the cage clear of them: ${size.name}`, () => {
       setViewSize(size);
-      const l = buyBarLayout();
-      for (const r of [...Object.values(l.buttons), l.chip]) {
+      const l = wallBuyLayout();
+      for (const r of [...Object.values(l.slots), l.chip]) {
         expect(r.x).toBeGreaterThanOrEqual(view.left + BUY_SAFE_MARGIN - 0.001);
         expect(r.x + r.width).toBeLessThanOrEqual(view.right - BUY_SAFE_MARGIN + 0.001);
         expect(view.bottom - (r.y + r.height)).toBeGreaterThanOrEqual(24 - 0.001);
@@ -199,7 +181,7 @@ describe('the safe margin and the caged bandleader', () => {
         expect(cage.x).toBeGreaterThanOrEqual(view.left + 16 - 0.001);
         expect(cage.y).toBeGreaterThanOrEqual(view.top);
         expect(overlap(cage, l.rig)).toBe(false);
-        for (const r of [...Object.values(l.buttons), l.chip]) expect(overlap(cage, r)).toBe(false);
+        for (const r of [...Object.values(l.slots), l.chip]) expect(overlap(cage, r)).toBe(false);
       }
     });
   }

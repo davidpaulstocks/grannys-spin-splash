@@ -2,12 +2,11 @@
 
 import { GUN_DEFS, GUN_LADDER } from '../../entities/gun/gun.data';
 import type { SaveData } from '../../types/save';
-import { HELPER_LEVEL_MAX } from './concert.data';
 import type { ConcertEconomy } from './concertEconomy.types';
 import { buyBarShown, type BuyBarShown } from './concertRules';
 import { freedCount, placeState } from './concertState';
 
-export type BuyKind = 'seat' | 'blaster' | 'helper';
+export type BuyKind = 'seat' | 'blaster';
 
 /** The next blaster up the ladder: its id, its rung and its price. */
 export interface BlasterOffer {
@@ -21,8 +20,6 @@ export interface BuyOffers {
   /** The next musician's price, null once the band is full. */
   readonly seat: number | null;
   readonly blaster: BlasterOffer | null;
-  /** The next helper level's price, null at the top level. */
-  readonly helper: number | null;
 }
 
 /** The first blaster on the ladder the player does not own, with its rung (index on the ladder, at least 1). */
@@ -47,15 +44,13 @@ export function buyOffers(
   economy: ConcertEconomy,
 ): BuyOffers {
   const next = nextBlasterOf(save);
-  const level = save.concertHelperLevel ?? 0;
   return {
     seat: seated < total ? economy.seatPrice(placeId, seated + 1) : null,
     blaster: next ? { ...next, price: economy.blasterPrice(next.rung) } : null,
-    helper: level < HELPER_LEVEL_MAX ? economy.helperPrice(placeId, level) : null,
   };
 }
 
-/** Which buttons show: the rules of `buyBarShown`, less any kind with nothing to buy. */
+/** Which goals show: the rules of `buyBarShown`, less any kind with nothing to buy. */
 export function shownFor(
   save: SaveData,
   placeId: string,
@@ -73,11 +68,10 @@ export function shownFor(
   return {
     musician: shown.musician && offers.seat !== null,
     blaster: shown.blaster && offers.blaster !== null,
-    helper: shown.helper && offers.helper !== null,
   };
 }
 
 /** What `kind` costs now, or null when it is not on offer. */
 export function priceOf(offers: BuyOffers, kind: BuyKind): number | null | undefined {
-  return kind === 'seat' ? offers.seat : kind === 'helper' ? offers.helper : offers.blaster?.price;
+  return kind === 'seat' ? offers.seat : offers.blaster?.price;
 }

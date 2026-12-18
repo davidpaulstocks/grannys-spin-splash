@@ -7,7 +7,7 @@ export const DISCLOSURE_GAP_MS = 8_000;
 
 /**
  * What can be disclosed, in the order it should be: the musician (its button and the ghost seat),
- * the blaster's button, the "+N/s" rate, the helper button, the prize strip, and then the
+ * the blaster's button, the "+N/s" rate, the prize strip, and then the
  * surprises (the ladder's events), which repeat and so are never remembered as seen.
  */
-export const DISCLOSURE_ORDER = ['seat', 'blaster', 'rate', 'helper', 'prize', 'event'] as const;
+export const DISCLOSURE_ORDER = ['seat', 'blaster', 'rate', 'prize', 'event'] as const;

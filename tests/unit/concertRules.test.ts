@@ -61,7 +61,7 @@ describe('seats and padlocks', () => {
 describe('the buy bar', () => {
   const base = { coins: 0, nextBlasterPrice: 1000, padlocks: 0, freed: 0, blasterSeen: false };
   it('shows only MUSICIAN at first', () => {
-    expect(buyBarShown(base)).toEqual({ musician: true, blaster: false, helper: false });
+    expect(buyBarShown(base)).toEqual({ musician: true, blaster: false });
   });
   it('shows BLASTER at half its price, after a padlock, or once seen', () => {
     expect(buyBarShown({ ...base, coins: 500 }).blaster).toBe(true);
@@ -71,9 +71,6 @@ describe('the buy bar', () => {
   });
   it('never shows BLASTER when every blaster is owned', () => {
     expect(buyBarShown({ ...base, nextBlasterPrice: null, padlocks: 2 }).blaster).toBe(false);
-  });
-  it('shows HELPER after the first bandleader is freed', () => {
-    expect(buyBarShown({ ...base, freed: 1 }).helper).toBe(true);
   });
 });
 
@@ -145,6 +142,16 @@ describe('concert state in the save', () => {
     expect(isComplete(save, 'garden')).toBe(true);
     expect(freedCount(save)).toBe(1);
     expect(currentPlaceId(save)).toBe('kitchen');
+  });
+  it('steps the helper level up once for each place freed, and not for a lock before the last', () => {
+    save = breakPadlock(breakPadlock(save, 'garden'), 'garden');
+    expect(save.concertHelperLevel).toBe(0);
+    save = breakPadlock(save, 'garden');
+    expect(save.concertHelperLevel).toBe(1);
+    save = breakPadlock(save, 'garden');
+    expect(save.concertHelperLevel).toBe(1);
+    for (let i = 0; i < 3; i += 1) save = breakPadlock(save, 'kitchen');
+    expect(save.concertHelperLevel).toBe(2);
   });
   it('caps helper levels', () => {
     for (let i = 0; i < HELPER_LEVEL_MAX + 3; i += 1) save = levelUpHelpers(save);

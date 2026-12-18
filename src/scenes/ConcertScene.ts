@@ -35,7 +35,7 @@ import { BuyBar } from './concert/BuyBar';
 import { PaintPicker } from './concert/PaintPicker';
 import { leaveByBus } from './concert/busDeparture';
 import { ConcertBank } from './concert/ConcertBank';
-import { buyBlaster, buyHelper } from './concert/concertPurchase';
+import { buyBlaster } from './concert/concertPurchase';
 import {
   makeConcertDebugHooks,
   type ConcertBuyKind,
@@ -213,20 +213,18 @@ export class ConcertScene extends Phaser.Scene {
     return this._takeSeat(false);
   }
 
-  /** Buys from the bank, as the buy bar does (without the pour); true when bought. */
+  /** Buys from the bank, as the buy bar does (without the pour); 'seat' or 'blaster'; true when bought. */
   buy(kind: ConcertBuyKind): boolean {
-    let bought: boolean;
-    if (kind === 'seat') bought = this._takeSeat(true);
-    else {
-      const c = {
-        kit: this._kit,
-        bank: this._bank,
-        store: saveManager,
-        economy: ECONOMY,
-        placeId: this._run.placeId,
-      };
-      bought = kind === 'blaster' ? buyBlaster(c) : buyHelper(c);
-    }
+    const bought =
+      kind === 'seat'
+        ? this._takeSeat(true)
+        : buyBlaster({
+            kit: this._kit,
+            bank: this._bank,
+            store: saveManager,
+            economy: ECONOMY,
+            placeId: this._run.placeId,
+          });
     if (bought) this._extras.bought(kind);
     return bought;
   }

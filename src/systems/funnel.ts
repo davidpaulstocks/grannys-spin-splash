@@ -181,7 +181,7 @@ export function minuteReached(minute: number): void {
 }
 
 /** What can be bought in the Concert, reported by kind. */
-export type ConcertBuyKind = 'seat' | 'blaster' | 'helper';
+export type ConcertBuyKind = 'seat' | 'blaster';
 
 /** The bucket of the nth purchase of one kind in a session (1 is the first): first, second, third, later. */
 export function buyBucket(nth: number): string {
@@ -194,7 +194,7 @@ export function concertStarted(placeId: string): void {
   poki.measure('concert', placeBucket(placeId), 'start');
 }
 
-/** The nth purchase of `kind` this session: `buy/<seat|blaster|helper>/<first|second|third|later>`. */
+/** The nth purchase of `kind` this session: `buy/<seat|blaster>/<first|second|third|later>`. */
 export function concertBought(kind: ConcertBuyKind, nth: number): void {
   poki.measure('buy', kind, buyBucket(nth));
 }

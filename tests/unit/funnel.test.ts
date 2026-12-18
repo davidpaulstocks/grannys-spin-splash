@@ -103,14 +103,14 @@ describe('the Concert funnel', () => {
     f.concertStarted('kitchen');
     f.concertBought('seat', 1);
     f.concertBought('blaster', 5);
-    f.concertBought('helper', 3);
+    f.concertBought('seat', 3);
     f.busCompleted('mountains');
     spy.mockRestore();
     expect(calls.filter((c) => c[0] !== 'exp')).toEqual([
       ['concert', 'kitchen', 'start'],
       ['buy', 'seat', 'first'],
       ['buy', 'blaster', 'later'],
-      ['buy', 'helper', 'third'],
+      ['buy', 'seat', 'third'],
       ['bus', 'later', 'complete'],
     ]);
   });

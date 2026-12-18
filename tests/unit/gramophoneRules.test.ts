@@ -108,9 +108,9 @@ describe('chipItem', () => {
   it('picks the item nearest to afforded when two qualify', () => {
     const items = [
       { kind: 'seat', price: 100 },
-      { kind: 'helper', price: 80 },
+      { kind: 'blaster', price: 80 },
     ] as const;
-    expect(chipItem(items, 60, none)?.kind).toBe('helper');
+    expect(chipItem(items, 60, none)?.kind).toBe('blaster');
   });
 });
 

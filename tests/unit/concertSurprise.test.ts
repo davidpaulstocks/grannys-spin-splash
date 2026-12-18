@@ -110,7 +110,7 @@ describe('the disclosure gate', () => {
   it('never shows two new things within a gap of each other in the first window', () => {
     const g = new DisclosureGate();
     const appeared: number[] = [];
-    const kinds = ['seat', 'blaster', 'rate', 'helper', 'prize'] as const;
+    const kinds = ['seat', 'blaster', 'rate', 'prize'] as const;
     const seen = new Set<string>();
     for (let t = 0; t < DISCLOSURE_WINDOW_MS; t += 100) {
       for (const k of kinds) {
@@ -153,11 +153,11 @@ describe('the disclosure gate', () => {
 
   it('holds the buy bar back through pacedShown', () => {
     const g = new DisclosureGate();
-    const shown = { musician: true, blaster: true, helper: false };
+    const shown = { musician: true, blaster: true };
     const first = pacedShown(shown, (k) => g.allow(k, 0));
-    expect(first).toEqual({ musician: true, blaster: false, helper: false });
+    expect(first).toEqual({ musician: true, blaster: false });
     const later = pacedShown(shown, (k) => g.allow(k, DISCLOSURE_GAP_MS));
-    expect(later).toEqual({ musician: true, blaster: true, helper: false });
+    expect(later).toEqual({ musician: true, blaster: true });
   });
 });
 

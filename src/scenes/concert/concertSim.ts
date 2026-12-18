@@ -30,7 +30,6 @@ import { averageMultiplier } from './variants/variantRules';
 import type { VariantKind } from './variants/variant.data';
 import {
   blasterPrice,
-  helperPrice,
   incomePerSecond,
   padlockBonus,
   passiveIncome,
@@ -69,7 +68,7 @@ export interface SimResult {
   maxNumber: number;
 }
 
-export type Item = 'seat' | 'blaster' | 'helper';
+export type Item = 'seat' | 'blaster';
 interface Offer {
   readonly kind: Item;
   readonly price: number;
@@ -77,7 +76,7 @@ interface Offer {
 
 /**
  * Plays a whole concert journey as a model player: buys the visible item it can afford (blaster
- * first, then a seat, then a helper upgrade), breaks each padlock `PADLOCK_ACHIEVE_S` after the
+ * first, then a seat; helpers level up by themselves, one per place freed), breaks each padlock `PADLOCK_ACHIEVE_S` after the
  * band reaches its size, then rides the bus on. Runs until `places` are restored or `maxSeconds`.
  */
 export function simulateConcert(
@@ -105,7 +104,6 @@ export function simulateConcert(
   let place = 0;
   let seats = 1;
   let rung = 0;
-  let helperLevel = 0;
   let padlocks = 0;
   /** Padlocks broken across the tour (each is a step on the prize path). */
   let totalPadlocks = 0;
@@ -144,9 +142,6 @@ export function simulateConcert(
       if (bank >= price * BLASTER_DISCLOSE_SHARE) blasterShown = true;
       if (blasterShown) list.push({ kind: 'blaster', price });
     }
-    if (place >= 1 && helperLevel < HELPER_MAX_LEVEL) {
-      list.push({ kind: 'helper', price: helperPrice(place, helperLevel) });
-    }
     return list;
   };
 
@@ -178,7 +173,8 @@ export function simulateConcert(
       nextSample += MULT_SAMPLE_S;
     }
     bank +=
-      (incomePerSecond(seats, rung, place, helperLevel, skill, bandMult) + passiveTotal(place)) *
+      (incomePerSecond(seats, rung, place, helperLevel(place), skill, bandMult) +
+        passiveTotal(place)) *
       SIM_STEP_S;
 
     for (let i = 0; i < PADLOCK_SHARES.length; i++) {
@@ -195,7 +191,7 @@ export function simulateConcert(
         const step = totalPadlocks + PATH_HEAD_START;
         const prize = isPrizeStep(step) ? prizeAt(step) : null;
         if (prize) {
-          const income = incomePerSecond(seats, rung, place, helperLevel, 1);
+          const income = incomePerSecond(seats, rung, place, helperLevel(place), 1);
           const chest = prize.kind === 'coins' || prize.kind === 'golden' ? PRIZE_CHEST_S : 0;
           bank += income * (PRIZE_BONUS_S * RECORD_AVG_MULT + chest);
           if (prize.kind === 'blaster') rung = Math.min(lastRung, rung + PRIZE_BLASTER_RUNGS);
@@ -232,8 +228,7 @@ export function simulateConcert(
     if (affordableSince === null || t < nextActionAt) continue;
     const pick =
       list.find((o) => o.kind === 'blaster' && bank >= o.price) ??
-      list.find((o) => o.kind === 'seat' && bank >= o.price) ??
-      list.find((o) => o.kind === 'helper' && bank >= o.price);
+      list.find((o) => o.kind === 'seat' && bank >= o.price);
     if (!pick) continue;
     bank -= pick.price;
     if (pick.kind === 'seat') {
@@ -243,7 +238,7 @@ export function simulateConcert(
     } else if (pick.kind === 'blaster') {
       rung++;
       if (result.firstBlasterAt === Infinity) result.firstBlasterAt = t;
-    } else helperLevel++;
+    }
     result.purchaseAt.push(t);
     result.purchaseKind.push(pick.kind);
     lastPurchasePlay = playClock;
@@ -258,6 +253,11 @@ export function simulateConcert(
     for (let p = 0; p < restored; p++) sum += passiveIncome(p);
     return sum;
   }
+}
+
+/** The helper level in the place with index `place`: one step per place freed, up to the cap (no purchase). */
+export function helperLevel(place: number): number {
+  return Math.min(HELPER_MAX_LEVEL, place);
 }
 
 /** A small seeded random source (mulberry32), so the simulation is the same every run. */

@@ -1,8 +1,8 @@
 /**
  * The Concert's first-purchase teacher. Each refresh the buy bar tells it which kinds are ready
  * (on offer, affordable, early enough to teach); after a moment of readiness the painted hand taps
- * that kind's button, again and again (a rest between) until the player has bought that kind once. Buying the kind (before or after the hand came)
- * counts it as done and stops the hand; the first musician then flies from the button into the
+ * that kind's wall target, again and again (a rest between) until the player has bought that kind once. Buying the kind (before or after the hand came)
+ * counts it as done and stops the hand; the first musician then flies into the
  * ghost ring. The hand never takes a press; it gives up on its own and comes again until the kind has been bought.
  */
 
@@ -28,7 +28,7 @@ export interface TeachFrame {
 }
 
 export class Teacher {
-  private _readyFor: ReadyFor = { seat: 0, blaster: 0, helper: 0 };
+  private _readyFor: ReadyFor = { seat: 0, blaster: 0 };
   private _done: readonly string[];
   private _hand: TeachHand | null = null;
   private _kind: BuyKind | null = null;
@@ -84,7 +84,7 @@ export class Teacher {
     this._hand?.stop();
     this._hand = null;
     this._kind = null;
-    this._readyFor = { seat: 0, blaster: 0, helper: 0 };
+    this._readyFor = { seat: 0, blaster: 0 };
   }
 
   private _mark(kind: BuyKind): void {

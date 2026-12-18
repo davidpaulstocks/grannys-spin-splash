@@ -48,12 +48,10 @@ export const BLASTER_PLACE_STEP = 0.4;
 /** A blaster appears on the buy bar once this share of its price is held. */
 export const BLASTER_DISCLOSE_SHARE = 0.5;
 
-/** Helpers: levels, the throw interval's ends (ms), and what the first level costs. */
+/** Helpers: levels (one a freed place), and the throw interval's ends (ms). */
 export const HELPER_MAX_LEVEL = 10;
 export const HELPER_SLOWEST_MS = 1200;
 export const HELPER_FASTEST_MS = 400;
-export const HELPER_WAIT_S = 30;
-export const HELPER_PRICE_GROWTH = 0.5;
 /** Each freed bandleader (up to `HELPER_FREED_CAP`) adds this share of income at the slowest throw. */
 export const HELPER_INCOME_SHARE = 0.03;
 export const HELPER_FREED_CAP = 6;

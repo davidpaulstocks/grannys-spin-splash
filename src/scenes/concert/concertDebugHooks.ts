@@ -13,7 +13,7 @@ import type { WeatherKind } from './events/weather.data';
 import type { VariantKind } from './variants/variant.data';
 
 /** What can be bought. The buy bar buys all three. */
-export type ConcertBuyKind = 'seat' | 'blaster' | 'helper';
+export type ConcertBuyKind = 'seat' | 'blaster';
 
 /** What `state()` reports. */
 export interface ConcertDebugState {

@@ -28,7 +28,7 @@ import { SoundProbe } from './surprise/soundProbe';
 import { SurpriseLadder } from './surprise/SurpriseLadder';
 
 /** Purchases made this session, by kind (the funnel names the first three). */
-const boughtThisSession = { seat: 0, blaster: 0, helper: 0 };
+const boughtThisSession = { seat: 0, blaster: 0 };
 /** Whether sound is on is asked once a session. */
 const soundProbe = new SoundProbe();
 
@@ -139,7 +139,7 @@ export class ConcertExtras {
   }
 
   /** A purchase of `kind` went through. */
-  bought(kind: 'seat' | 'blaster' | 'helper'): void {
+  bought(kind: 'seat' | 'blaster'): void {
     boughtThisSession[kind]++;
     if (kind === 'seat') this._variants.seatBought();
     concertBought(kind, boughtThisSession[kind]);

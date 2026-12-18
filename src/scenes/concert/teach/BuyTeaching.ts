@@ -1,14 +1,12 @@
 /**
- * What the buy bar uses to teach and to invite: the first-purchase hand and the faint sparkle line
- * between an affordable ghost seat and its corner button (finger mode). One call a refresh, one
- * after a purchase; everything else is in this folder.
+ * What the buy bar uses to teach: the first-purchase hand, which presses the ghost seat or the
+ * blaster in Granny's hands. One call a refresh, one after a purchase; everything else is in this folder.
  */
 
 import type Phaser from 'phaser';
 
 import type { BuyKind, BuyOffers } from '../buyOffers';
 import type { BuyBarShown } from '../concertRules';
-import { SparkleLine } from './SparkleLine';
 import { Teacher } from './Teacher';
 import { readyKinds } from './teachRules';
 
@@ -24,25 +22,18 @@ export interface TeachContext {
   readonly coins: number;
   readonly busy: boolean;
   readonly seated: number;
-  readonly helperLevel: number;
   /** A climax or a ride is under way: no hand. */
   readonly blocked: boolean;
-  readonly mouse: boolean;
-  /** Where a press for a kind lands now (its button, the ghost, the rig or the bubble); null when it is not there. */
+  /** Where a press for a kind lands now (the ghost seat or the rig); null when it is not there. */
   readonly pointOf: (kind: BuyKind) => Point | null;
-  /** The ghost seat's place and, in finger mode, the corner button that buys the same musician. */
-  readonly ghost: Point | null;
-  readonly seatButton: Point | null;
 }
 
 export class BuyTeaching {
   private readonly _teacher: Teacher;
-  private readonly _line: SparkleLine;
   private _at: number;
 
   constructor(private readonly _scene: Phaser.Scene) {
     this._teacher = new Teacher(_scene);
-    this._line = new SparkleLine(_scene);
     this._at = _scene.time.now;
   }
 
@@ -53,8 +44,6 @@ export class BuyTeaching {
     this._at = now;
     const ready = readyKinds(c);
     this._teacher.refresh({ ready, blocked: c.blocked, pointOf: c.pointOf }, delta);
-    const invite = false;
-    this._line.set(invite ? c.ghost : null, invite ? c.seatButton : null);
   }
 
   /** A purchase was made; a first musician flies from `from` into the ghost's ring at `to`. */
@@ -66,6 +55,5 @@ export class BuyTeaching {
   /** Takes it all away. */
   destroy(): void {
     this._teacher.destroy();
-    this._line.destroy();
   }
 }

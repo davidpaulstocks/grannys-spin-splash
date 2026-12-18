@@ -1,22 +1,11 @@
 /**
  * Where the Concert's caged bandleader stands (pure, so it is unit-tested). The show keeps it on the
- * strip beside Granny, which in the Concert is exactly where the left buy buttons are (the Kitchen
- * stacks two there), so the cage sat behind them. Here it stands at the left edge of the screen,
- * its feet just above the top of the left buttons, clear of the rig, the buttons and the HUD.
+ * strip beside Granny; in the Concert it stands in the HUD's cage slot at the top left.
  */
 
 import { view } from '../../utils/view';
 import { LEADER_HEIGHT, wallBottomFor, type LeaderSpot } from '../show/leaderRules';
-import { buyBarLayout } from './buyBarLayout';
 import { concertHudLayout } from './concertHudLayout';
-
-/** The top of the left lane's highest button: the cage must stand above this. */
-export function leftStackTop(): number {
-  const rects = Object.values(buyBarLayout().buttons).filter(
-    (r) => r.x + r.width / 2 < view.centreX,
-  );
-  return rects.length > 0 ? Math.min(...rects.map((r) => r.y)) : view.bottom;
-}
 
 /**
  * The leader's spot: in the HUD's cage slot at the top left, where the eye goes for the goal and

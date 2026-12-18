@@ -100,7 +100,7 @@ export class DoubleCoins {
 
 /** One thing on the buy bar that is for sale. */
 export interface ChipCandidate {
-  readonly kind: 'seat' | 'blaster' | 'helper';
+  readonly kind: 'seat' | 'blaster';
   readonly price: number;
 }
 
@@ -157,16 +157,11 @@ export function rewardedOffersOpen(padlocksBroken: number): boolean {
 
 /** The items for sale that the chip may offer: those the bar shows, with a price. */
 export function chipCandidates(
-  shown: { readonly musician: boolean; readonly blaster: boolean; readonly helper: boolean },
-  offers: {
-    readonly seat: number | null;
-    readonly blaster: { readonly price: number } | null;
-    readonly helper: number | null;
-  },
+  shown: { readonly musician: boolean; readonly blaster: boolean },
+  offers: { readonly seat: number | null; readonly blaster: { readonly price: number } | null },
 ): ChipCandidate[] {
   const items: ChipCandidate[] = [];
   if (shown.musician && offers.seat !== null) items.push({ kind: 'seat', price: offers.seat });
   if (shown.blaster && offers.blaster) items.push({ kind: 'blaster', price: offers.blaster.price });
-  if (shown.helper && offers.helper !== null) items.push({ kind: 'helper', price: offers.helper });
   return items;
 }

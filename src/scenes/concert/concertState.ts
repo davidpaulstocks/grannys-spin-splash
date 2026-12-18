@@ -46,7 +46,9 @@ export function addSeat(save: SaveData, id: string): SaveData {
 export function breakPadlock(save: SaveData, id: string): SaveData {
   const s = placeState(save, id);
   const padlocks = Math.min(PADLOCKS, s.padlocks + 1);
-  return withPlace(save, id, padlocks >= PADLOCKS ? seatsFor(id) : s.seats, padlocks);
+  const next = withPlace(save, id, padlocks >= PADLOCKS ? seatsFor(id) : s.seats, padlocks);
+  // Freeing a place makes every freed bandleader throw faster, for nothing: no purchase.
+  return s.padlocks < PADLOCKS && padlocks >= PADLOCKS ? levelUpHelpers(next) : next;
 }
 
 /** One more helper level, up to the cap. */

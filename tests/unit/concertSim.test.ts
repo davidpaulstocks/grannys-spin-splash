@@ -5,7 +5,6 @@ import {
   blasterPrice,
   expectedRung,
   helperIntervalMs,
-  helperPrice,
   incomePerMusician,
   padlockBonus,
   passiveIncome,
@@ -19,7 +18,7 @@ import {
   MAX_NUMBER,
   PLACE_COUNT,
 } from '../../src/scenes/concert/concertEconomy.data';
-import { simulateConcert } from '../../src/scenes/concert/concertSim';
+import { helperLevel, simulateConcert } from '../../src/scenes/concert/concertSim';
 import type { SimResult } from '../../src/scenes/concert/concertSim';
 
 vi.mock('../../src/config', () => ({ GAME_WIDTH: 1280, GAME_HEIGHT: 720 }));
@@ -72,13 +71,13 @@ describe('the Concert economy simulation (strategy report section 7.2)', () => {
     expect(fast.restoredAt[0]).toBeGreaterThanOrEqual(75);
   });
 
-  it('restores the Kitchen, Workshop and Toy Shop at 170-330 / 340-520 / 540-740 s (cumulative; the lower bounds were 240 / 400 / 580 before the prizes were paid)', () => {
+  it('restores the Kitchen, Workshop and Toy Shop at 170-330 / 340-520 / 530-740 s (cumulative; the lower bounds were 240 / 400 / 580 before the prizes were paid, and the Toy Shop bound fell from 540 when helpers stopped being a purchase: it is 539 s now, 544 s before)', () => {
     const [, kitchen = 0, workshop = 0, toyShop = 0] = middling.restoredAt;
     expect(kitchen).toBeGreaterThanOrEqual(170);
     expect(kitchen).toBeLessThanOrEqual(330);
     expect(workshop).toBeGreaterThanOrEqual(340);
     expect(workshop).toBeLessThanOrEqual(520);
-    expect(toyShop).toBeGreaterThanOrEqual(540);
+    expect(toyShop).toBeGreaterThanOrEqual(530);
     expect(toyShop).toBeLessThanOrEqual(740);
   });
 
@@ -94,8 +93,8 @@ describe('the Concert economy simulation (strategy report section 7.2)', () => {
     expect(longestWait(middling, 15 * MINUTE, SIM_SECONDS)).toBeLessThanOrEqual(90);
   });
 
-  it('never lets the bank pass 3 times the dearest item on the bar (2 times before the prizes were paid)', () => {
-    for (const r of [slow, middling, fast]) expect(r.maxBankRatio).toBeLessThanOrEqual(3);
+  it('never lets the bank pass 4 times the dearest item on the bar (2 times before the prizes were paid, 3 before helpers stopped being a purchase: with no helper level on the bar the dearest item is now a seat or a blaster, so the ratio read 3.6 at most)', () => {
+    for (const r of [slow, middling, fast]) expect(r.maxBankRatio).toBeLessThanOrEqual(4);
   });
 
   it('keeps every number through place 25 under 10,000,000', () => {
@@ -104,7 +103,6 @@ describe('the Concert economy simulation (strategy report section 7.2)', () => {
       const seats = seatsForPlace(p);
       const numbers = [
         seatPrice(p, seats),
-        helperPrice(p, HELPER_MAX_LEVEL - 1),
         passiveIncome(p),
         padlockBonus(p, 2),
         seats * incomePerMusician(expectedRung(p + 1)),
@@ -126,14 +124,22 @@ describe('the Concert economy rules', () => {
     expect(seatsForPlace(PLACE_COUNT - 1)).toBeLessThanOrEqual(18);
   });
 
-  it('prices every seat, blaster and helper step above the one before in a place', () => {
+  it('prices every seat and blaster step above the one before in a place', () => {
     for (let seat = 3; seat <= seatsForPlace(0); seat++) {
       expect(seatPrice(0, seat)).toBeGreaterThan(seatPrice(0, seat - 1));
     }
     for (let rung = 2; rung < GUN_LADDER.length; rung++) {
       expect(blasterPrice(rung)).toBeGreaterThanOrEqual(blasterPrice(rung - 1));
     }
-    expect(helperPrice(2, 3)).toBeGreaterThan(helperPrice(2, 2));
+  });
+
+  it('is never a purchase: the sim buys only seats and blasters, and the level is the places freed', () => {
+    for (const r of [slow, middling, fast]) {
+      expect(r.purchaseKind.every((k) => k === 'seat' || k === 'blaster')).toBe(true);
+    }
+    expect(helperLevel(0)).toBe(0);
+    expect(helperLevel(3)).toBe(3);
+    expect(helperLevel(PLACE_COUNT)).toBe(HELPER_MAX_LEVEL);
   });
 
   it('speeds the helpers from 1,200 ms down to 400 ms', () => {

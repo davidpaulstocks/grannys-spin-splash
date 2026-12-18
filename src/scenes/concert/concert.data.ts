@@ -12,9 +12,7 @@ export const SEATS_STEP_EVERY = 2;
 
 /** The BLASTER button appears once this share of the next blaster's price is held. */
 export const BLASTER_SHOW_SHARE = 0.5;
-/** Bandleaders to free before the HELPER button appears. */
-export const HELPER_SHOW_AFTER_FREED = 1;
-/** The highest HELPER level that can be bought. */
+/** The highest helper level: each freed place steps it up by one, up to this. */
 export const HELPER_LEVEL_MAX = 10;
 
 /** A place opens with this many musicians already playing. */

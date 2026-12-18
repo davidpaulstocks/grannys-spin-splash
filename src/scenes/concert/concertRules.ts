@@ -8,7 +8,6 @@ import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { fullBand } from '../show/showRules';
 import {
   BLASTER_SHOW_SHARE,
-  HELPER_SHOW_AFTER_FREED,
   OPENING_SEATS,
   PADLOCK_SHARES,
   PADLOCKS,
@@ -69,15 +68,14 @@ export interface BuyBarInputs {
 export interface BuyBarShown {
   readonly musician: boolean;
   readonly blaster: boolean;
-  readonly helper: boolean;
 }
 
-/** Which buy buttons show: MUSICIAN always; BLASTER once half its price is held, a padlock has broken or it was seen; HELPER once a bandleader is free. */
+/** Which buy buttons show: MUSICIAN always; BLASTER once half its price is held, a padlock has broken or it was seen. */
 export function buyBarShown(i: BuyBarInputs): BuyBarShown {
   const blaster =
     i.nextBlasterPrice !== null &&
     (i.blasterSeen || i.padlocks >= 1 || i.coins >= i.nextBlasterPrice * BLASTER_SHOW_SHARE);
-  return { musician: true, blaster, helper: i.freed >= HELPER_SHOW_AFTER_FREED };
+  return { musician: true, blaster };
 }
 
 /** The state a place's Concert opens in: one musician playing on a fresh place, or what was saved. */

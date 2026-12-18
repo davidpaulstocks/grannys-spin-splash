@@ -10,6 +10,5 @@ export function pacedShown(
 ): BuyBarShown {
   const musician = shown.musician && allow('seat');
   const blaster = shown.blaster && allow('blaster');
-  const helper = shown.helper && allow('helper');
-  return { musician, blaster, helper };
+  return { musician, blaster };
 }

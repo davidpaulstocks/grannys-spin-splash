@@ -1,7 +1,7 @@
 /**
- * Buying a blaster or a helper level in the Concert, from the bank. A blaster is bought, equipped
- * and shown with the slam flourish (under a second, taking no input) while the band plays on; a helper level is saved and the throw
- * speed follows. Seats are bought in `concertBand.ts`.
+ * Buying a blaster in the Concert, from the bank. A blaster is bought, equipped
+ * and shown with the slam flourish (under a second, taking no input) while the band plays on. Helper levels are not bought: they step up when a place is freed
+ * (`breakPadlock`). Seats are bought in `concertBand.ts`.
  */
 
 import type Phaser from 'phaser';
@@ -20,7 +20,6 @@ import type { BankStore, ConcertBank } from './ConcertBank';
 import { slamBlaster } from './BlasterSlam';
 import { nextBlasterOf } from './buyOffers';
 import type { ConcertEconomy } from './concertEconomy.types';
-import { levelUpHelpers } from './concertState';
 
 /** What a purchase needs. */
 export interface PurchaseContext {
@@ -70,14 +69,5 @@ export function buyBlaster(c: PurchaseContext): boolean {
   // In Granny's hands at once; the slam is only a flourish on top, and play never stops.
   equipWhenReady(c, gun);
   slamBlaster(c.kit.scene, def);
-  return true;
-}
-
-/** Buys the next helper level: paid and saved (the helpers' throw speed reads the saved level). True when bought. */
-export function buyHelper(c: PurchaseContext): boolean {
-  const level = c.store.load().concertHelperLevel ?? 0;
-  if (!c.bank.spend(c.economy.helperPrice(c.placeId, level))) return false;
-  c.store.save(levelUpHelpers(c.store.load()));
-  c.bank.refresh();
   return true;
 }

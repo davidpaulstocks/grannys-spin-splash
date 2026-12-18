@@ -14,9 +14,7 @@ import {
   HELPER_FREED_CAP,
   HELPER_INCOME_SHARE,
   HELPER_MAX_LEVEL,
-  HELPER_PRICE_GROWTH,
   HELPER_SLOWEST_MS,
-  HELPER_WAIT_S,
   MAX_SEATS,
   MIDDLING_FULL_SHARE,
   MIDDLING_GROOVE,
@@ -137,13 +135,6 @@ export function blasterPrice(rung: number): number {
   );
 }
 
-/** Price of the helper upgrade that takes the helpers from `level` to `level + 1` while in `place`. */
-export function helperPrice(place: number, level: number): number {
-  const growth = 1 + HELPER_PRICE_GROWTH * level;
-  const rate = seatsForPlace(place) * priceBasis(expectedRung(place), place);
-  return roundPrice(HELPER_WAIT_S * growth * rate);
-}
-
 /** Coins a second a restored `place` pays while the player is elsewhere. */
 export function passiveIncome(place: number): number {
   return PASSIVE_SHARE * seatsForPlace(place) * incomePerMusician(expectedRung(place + 1));
@@ -169,5 +160,4 @@ export const CONCERT_ECONOMY: ConcertEconomy = {
   // The blaster's own coin boost is applied by the pay clock; the per-place scale is the show's pay scale.
   incomeScale: () => PAY_SCALE,
   blasterPrice,
-  helperPrice: (placeId, level) => helperPrice(placeIndex(placeId), level),
 };

@@ -1,8 +1,8 @@
 /**
  * When to teach a first purchase (pure, unit-tested). The teaching is one painted hand pressing the
- * button of what the player can buy, once per kind per save. It waits until the thing has been on
+ * what the player can buy (the ghost seat, or the blaster in Granny's hands), once per kind per save. It waits until the thing has been on
  * offer and affordable for a moment (a player who buys at once is never taught), shows one at a
- * time in the order musician, blaster, helper, never while play is not free, and a player who
+ * time in the order musician, blaster, never while play is not free, and a player who
  * buys the kind while it waits has it counted as done.
  */
 
@@ -10,7 +10,7 @@ import type { BuyKind, BuyOffers } from '../buyOffers';
 import type { BuyBarShown } from '../concertRules';
 import { TEACH_BLASTER_MAX_RUNG, TEACH_DELAY_MS, TEACH_SEAT_BELOW } from './teach.data';
 
-export const TEACH_ORDER: readonly BuyKind[] = ['seat', 'blaster', 'helper'];
+export const TEACH_ORDER: readonly BuyKind[] = ['seat', 'blaster'];
 
 /** What the teacher reads each refresh. */
 export interface TeachInput {
@@ -40,19 +40,16 @@ export function teachNow(input: TeachInput, readyFor: ReadyFor): BuyKind | null 
 export function advanceReady(prev: ReadyFor, input: TeachInput, deltaMs: number): ReadyFor {
   const next = (kind: BuyKind): number =>
     input.ready[kind] && !input.done.includes(kind) ? prev[kind] + deltaMs : 0;
-  return { seat: next('seat'), blaster: next('blaster'), helper: next('helper') };
+  return { seat: next('seat'), blaster: next('blaster') };
 }
 
 /** Whether a purchase of this kind is early enough to be worth teaching. */
 export function earlyEnough(
   kind: BuyKind,
-  facts: { seated: number; blasterRung: number | null; helperLevel: number },
+  facts: { seated: number; blasterRung: number | null },
 ): boolean {
   if (kind === 'seat') return facts.seated < TEACH_SEAT_BELOW;
-  if (kind === 'blaster') {
-    return facts.blasterRung !== null && facts.blasterRung <= TEACH_BLASTER_MAX_RUNG;
-  }
-  return facts.helperLevel === 0;
+  return facts.blasterRung !== null && facts.blasterRung <= TEACH_BLASTER_MAX_RUNG;
 }
 
 /** The list of done kinds with `kind` added once. */
@@ -73,25 +70,19 @@ export function flightPoint(
   };
 }
 
-/** Per kind: its button shows, the bank holds its price, nothing is under way and it is an early purchase. */
+/** Per kind: it shows, the bank holds its price, nothing is under way and it is an early purchase. */
 export function readyKinds(f: {
   offers: BuyOffers;
   shown: BuyBarShown;
   coins: number;
   busy: boolean;
   seated: number;
-  helperLevel: number;
 }): Readonly<Record<BuyKind, boolean>> {
   const can = (price: number | null | undefined, on: boolean): boolean =>
     on && !f.busy && price !== null && price !== undefined && f.coins >= price;
-  const facts = {
-    seated: f.seated,
-    blasterRung: f.offers.blaster?.rung ?? null,
-    helperLevel: f.helperLevel,
-  };
+  const facts = { seated: f.seated, blasterRung: f.offers.blaster?.rung ?? null };
   return {
     seat: can(f.offers.seat, f.shown.musician) && earlyEnough('seat', facts),
     blaster: can(f.offers.blaster?.price, f.shown.blaster) && earlyEnough('blaster', facts),
-    helper: can(f.offers.helper, f.shown.helper) && earlyEnough('helper', facts),
   };
 }
