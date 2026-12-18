@@ -6,17 +6,9 @@
  */
 
 import { view } from '../../utils/view';
-import { cageSize } from '../show/cageRules';
-import {
-  LEADER_HEIGHT,
-  LEADER_MIN_HEIGHT,
-  wallBottomFor,
-  type LeaderSpot,
-} from '../show/leaderRules';
-import { BUY_SAFE_MARGIN, buyBarLayout } from './buyBarLayout';
-
-/** The gap kept between the cage's feet and the top of the buttons under it, px. */
-export const LEADER_BUTTON_GAP = 10;
+import { LEADER_HEIGHT, wallBottomFor, type LeaderSpot } from '../show/leaderRules';
+import { buyBarLayout } from './buyBarLayout';
+import { concertHudLayout } from './concertHudLayout';
 
 /** The top of the left lane's highest button: the cage must stand above this. */
 export function leftStackTop(): number {
@@ -26,13 +18,15 @@ export function leftStackTop(): number {
   return rects.length > 0 ? Math.min(...rects.map((r) => r.y)) : view.bottom;
 }
 
-/** The leader's spot for a place whose wall ends at `wallBottom` on this screen. */
-export function concertLeaderSpot(wallBottom: number): LeaderSpot {
-  const footY = leftStackTop() - LEADER_BUTTON_GAP;
-  const cage = cageSize(footY - wallBottom, LEADER_MIN_HEIGHT);
+/**
+ * The leader's spot: in the HUD's cage slot at the top left, where the eye goes for the goal and
+ * well away from the buttons (a cage among the buttons read as one, 2026-12-18).
+ */
+export function concertLeaderSpot(_wallBottom: number): LeaderSpot {
+  const { cage } = concertHudLayout(view);
   return {
-    x: view.left + BUY_SAFE_MARGIN + cage.width / 2,
-    footY,
+    x: cage.x + cage.width / 2,
+    footY: cage.y + cage.height,
     height: Math.min(LEADER_HEIGHT, cage.height),
     cageWidth: cage.width,
     cageHeight: cage.height,

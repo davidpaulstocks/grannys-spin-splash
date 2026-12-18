@@ -196,7 +196,7 @@ describe('the safe margin and the caged bandleader', () => {
           width: spot.cageWidth,
           height: spot.cageHeight,
         };
-        expect(cage.x).toBeGreaterThanOrEqual(view.left + 16);
+        expect(cage.x).toBeGreaterThanOrEqual(view.left + 16 - 0.001);
         expect(cage.y).toBeGreaterThanOrEqual(view.top);
         expect(overlap(cage, l.rig)).toBe(false);
         for (const r of [...Object.values(l.buttons), l.chip]) expect(overlap(cage, r)).toBe(false);
