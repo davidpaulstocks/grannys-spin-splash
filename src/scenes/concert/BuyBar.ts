@@ -27,6 +27,9 @@ import type { ConcertBank } from './ConcertBank';
 import type { ConcertEconomy } from './concertEconomy.types';
 import type { ConcertRun } from './concertFrame';
 import { GhostSeat } from './GhostSeat';
+import { chipItem, type ChipCandidate } from './gramophoneRules';
+import { ItemChip } from './ItemChip';
+import { itemCooldown } from './rewardedAsk';
 import { freedCount, isComplete } from './concertState';
 
 const KINDS: readonly BuyKind[] = ['seat', 'blaster', 'helper'];
@@ -50,6 +53,8 @@ export interface BuyBarConfig {
 export class BuyBar {
   private readonly _buttons = new Map<BuyKind, BuyButton>();
   private _ghost: GhostSeat;
+  private readonly _chip: ItemChip;
+  private readonly _pictures = new Map<BuyKind, string | null>();
   private _blasterSeen = false;
   private _busy = false;
   private _sinceRefresh = BAR_REFRESH_MS;
@@ -60,6 +65,9 @@ export class BuyBar {
     const rects = buyBarLayout().buttons;
     for (const kind of KINDS) this._addButton(kind, rects[kind]);
     this._ghost = this._newGhost();
+    this._chip = new ItemChip(_c.scene, buyBarLayout().chip, _c.input, (kind) =>
+      this._chipBought(kind),
+    );
     // A window turned or resized: the buttons stand in their new slots.
     this._stopView = onViewChange(() => this._relayout());
     _c.scene.events.once('shutdown', () => this.destroy());
@@ -110,6 +118,19 @@ export class BuyBar {
   destroy(): void {
     this._stopView();
     this._stopView = () => undefined;
+    this._chip.destroy();
+  }
+
+  /** The "next one now" video was watched: the bank is topped up to the price and the purchase runs as any other. */
+  private _chipBought(kind: BuyKind): void {
+    const offers = this._offers;
+    if (!offers || this._busy) return;
+    const price =
+      kind === 'seat' ? offers.seat : kind === 'helper' ? offers.helper : offers.blaster?.price;
+    const have = this._c.bank.coins;
+    if (price === null || price === undefined) return;
+    if (have < price) this._c.bank.give(price - have);
+    this.press(kind);
   }
 
   private _newGhost(): GhostSeat {
@@ -130,6 +151,7 @@ export class BuyBar {
     for (const kind of KINDS) this._addButton(kind, rects[kind]);
     this._ghost.destroy();
     this._ghost = this._newGhost();
+    this._chip.place(buyBarLayout().chip);
     this._refresh();
   }
 
@@ -152,14 +174,25 @@ export class BuyBar {
       busy: this._busy,
     });
     const seat = this._buttons.get('seat');
-    seat?.setPicture(this._seatPicture(seated));
+    this._pictures.set('seat', this._seatPicture(seated));
+    seat?.setPicture(this._pictures.get('seat') ?? null);
     seat?.refresh(state(offers.seat, shown.musician));
     const blaster = this._buttons.get('blaster');
-    blaster?.setPicture(offers.blaster ? SPRITE_KEYS.gun(offers.blaster.gunId) : null);
+    this._pictures.set('blaster', offers.blaster ? SPRITE_KEYS.gun(offers.blaster.gunId) : null);
+    blaster?.setPicture(this._pictures.get('blaster') ?? null);
     blaster?.refresh(state(offers.blaster?.price ?? null, shown.blaster));
     const helper = this._buttons.get('helper');
-    helper?.setPicture(this._helperPicture(save));
+    this._pictures.set('helper', this._helperPicture(save));
+    helper?.setPicture(this._pictures.get('helper') ?? null);
     helper?.refresh(state(offers.helper, shown.helper));
+    const items: ChipCandidate[] = [];
+    if (shown.musician && offers.seat !== null) items.push({ kind: 'seat', price: offers.seat });
+    if (shown.blaster && offers.blaster)
+      items.push({ kind: 'blaster', price: offers.blaster.price });
+    if (shown.helper && offers.helper !== null)
+      items.push({ kind: 'helper', price: offers.helper });
+    const pick = this._busy ? null : chipItem(items, coins, itemCooldown.ready);
+    this._chip.show(pick?.kind ?? null, pick ? (this._pictures.get(pick.kind) ?? null) : null);
     this._ghost.refresh({
       seated,
       open: offers.seat !== null && !isComplete(save, c.run.placeId),

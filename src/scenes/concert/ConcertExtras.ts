@@ -8,6 +8,7 @@ import { busCompleted, concertBought, concertStarted, minuteReached } from '../.
 import { sessionClock } from '../../systems/sessionClock';
 import type { SaveData } from '../../types/save';
 import type { ConcertBank } from './ConcertBank';
+import { ConcertAds } from './ConcertAds';
 import { ConcertEventDriver } from './ConcertEventDriver';
 import type { ConcertKit } from './concertKit.types';
 import type { ConcertRun } from './concertFrame';
@@ -19,6 +20,7 @@ const boughtThisSession = { seat: 0, blaster: 0, helper: 0 };
 export class ConcertExtras {
   private readonly _events: ConcertEventDriver;
   private readonly _passive: PassiveIncome;
+  private readonly _ads: ConcertAds;
 
   constructor(
     kit: ConcertKit,
@@ -28,6 +30,7 @@ export class ConcertExtras {
   ) {
     this._events = new ConcertEventDriver(kit, _run.placeId);
     this._passive = new PassiveIncome(passiveRate(save, _run.placeId));
+    this._ads = new ConcertAds(kit, _run, _bank);
     concertStarted(_run.placeId);
   }
 
@@ -41,6 +44,11 @@ export class ConcertExtras {
     return this._passive.rate;
   }
 
+  /** The rewarded placements (dev tools). */
+  get ads(): ConcertAds {
+    return this._ads;
+  }
+
   /** What has come so far, for the dev tools. */
   get eventLog(): readonly string[] {
     return this._events.log;
@@ -52,6 +60,7 @@ export class ConcertExtras {
     this._events.update(delta, run.started, run.padlocks);
     const coins = this._passive.tick(run.started ? delta : 0);
     if (coins > 0) this._bank.give(coins);
+    this._ads.update(delta);
     for (const minute of sessionClock.advance(delta, run.live)) minuteReached(minute);
   }
 
