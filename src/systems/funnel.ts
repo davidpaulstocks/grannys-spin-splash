@@ -175,3 +175,26 @@ export function firstCoined(bucket: string): void {
 export function minuteReached(minute: number): void {
   poki.measure('minute', String(minute), 'complete');
 }
+
+/** What can be bought in the Concert, reported by kind. */
+export type ConcertBuyKind = 'seat' | 'blaster' | 'helper';
+
+/** The bucket of the nth purchase of one kind in a session (1 is the first): first, second, third, later. */
+export function buyBucket(nth: number): string {
+  return purchaseBucket(nth);
+}
+
+/** A Concert opened: `concert/<place bucket>/start`. */
+export function concertStarted(placeId: string): void {
+  poki.measure('concert', placeBucket(placeId), 'start');
+}
+
+/** The nth purchase of `kind` this session: `buy/<seat|blaster|helper>/<first|second|third|later>`. */
+export function concertBought(kind: ConcertBuyKind, nth: number): void {
+  poki.measure('buy', kind, buyBucket(nth));
+}
+
+/** The tour bus left `placeId` for the next place: `bus/<from bucket>/complete`. */
+export function busCompleted(fromPlaceId: string): void {
+  poki.measure('bus', placeBucket(fromPlaceId), 'complete');
+}

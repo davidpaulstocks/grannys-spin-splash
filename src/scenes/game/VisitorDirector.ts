@@ -140,6 +140,13 @@ export class VisitorDirector {
     return false;
   }
 
+  /** Sends a visitor now, whatever the timetable says (the Concert's own schedule); true when one arrived. */
+  summon(id: VisitorId): boolean {
+    const before = this._live.length;
+    this._send(id);
+    return this._live.length > before;
+  }
+
   private _send(id: VisitorId): void {
     const def = VISITOR_DEFS[id];
     const placed = placeVisitor(this._d, def, this._random, this._live);

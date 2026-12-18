@@ -32,6 +32,8 @@ export interface ShowHelpersDeps {
   readonly spots: readonly { readonly x: number; readonly y: number }[];
   /** True while an instrument is held by a Dry-ling or a visitor and should be left alone. */
   readonly held: (spinner: Spinner) => boolean;
+  /** The throw interval now, ms; the show's fixed one when absent (the Concert reads the saved helper level). */
+  readonly intervalMs?: () => number;
 }
 
 export class ShowHelpers {
@@ -64,7 +66,7 @@ export class ShowHelpers {
     for (let i = 0; i < this._next.length; i++) {
       this._next[i] = (this._next[i] ?? 0) - delta;
       if ((this._next[i] ?? 0) > 0) continue;
-      this._next[i] = HELPER_EVERY_MS;
+      this._next[i] = this._d.intervalMs?.() ?? HELPER_EVERY_MS;
       this._throw(i);
     }
   }

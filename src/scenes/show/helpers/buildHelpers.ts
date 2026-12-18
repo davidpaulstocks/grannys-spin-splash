@@ -19,9 +19,10 @@ export function buildHelpers(
   worldId: string,
   celebration: boolean,
   spinners: () => readonly Spinner[],
+  concert?: { readonly count: number; readonly intervalMs: () => number },
 ): ShowHelpers {
   const index = MAP_PLACES.findIndex((p) => p.id === worldId);
-  const n = celebration ? 0 : helperCount(index, freedOthers(worldId).length);
+  const n = celebration ? 0 : (concert?.count ?? helperCount(index, freedOthers(worldId).length));
   const layout = rowLayout(
     {
       grannyX: GAME_WIDTH / 2,
@@ -38,6 +39,7 @@ export function buildHelpers(
     spinners,
     spots,
     held: (s) => s.silenced || s.dried,
+    ...(concert ? { intervalMs: concert.intervalMs } : {}),
   });
   if (!celebration) helpersStarted(helpers.count);
   scene.events.once('shutdown', () => helpers.destroy());

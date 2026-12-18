@@ -43,6 +43,7 @@ import {
   type ConcertRun,
 } from './concert/concertFrame';
 import { buildConcertKit, type ConcertKit } from './concert/concertKit';
+import { ConcertExtras } from './concert/ConcertExtras';
 import { PAUSE_FADE_MS } from './concert/concertPlay.data';
 import { CONCERT_SCENE } from './concert/concertRouting';
 import { seatsFor } from './concert/concertRules';
@@ -64,6 +65,7 @@ export class ConcertScene extends Phaser.Scene {
   private _kit!: ConcertKit;
   private _run!: ConcertRun;
   private _bank!: ConcertBank;
+  private _extras!: ConcertExtras;
 
   constructor() {
     super(CONCERT_SCENE);
@@ -120,6 +122,7 @@ export class ConcertScene extends Phaser.Scene {
     this._kit = kit;
     this._bank = new ConcertBank(saveManager, () => kit.pay.coins);
     warmOpening(kit);
+    this._extras = new ConcertExtras(kit, run, this._bank, save);
     kit.leader?.setActs(opening.padlocks);
     kit.input.on('first-input', () => this._begin());
     kit.input.on('pause', () => this._pauseGame());
@@ -147,6 +150,7 @@ export class ConcertScene extends Phaser.Scene {
   override update(time: number, delta: number): void {
     if (this._run.leaving || this._kit.juice.frozen(time)) return;
     runConcertFrame(this._kit, this._run, this._bank, time, delta);
+    this._extras.update(delta);
   }
 
   /** One more musician on stage, for nothing (a prize, the dev tools): saved; true when one was added. */
@@ -156,7 +160,9 @@ export class ConcertScene extends Phaser.Scene {
 
   /** Buys from the bank. Only a seat can be bought until the buy bar (B4) is built; true when bought. */
   buy(kind: ConcertBuyKind): boolean {
-    return kind === 'seat' && this._takeSeat(true);
+    const bought = kind === 'seat' && this._takeSeat(true);
+    if (bought) this._extras.bought(kind);
+    return bought;
   }
 
   private _takeSeat(charge: boolean): boolean {
@@ -211,6 +217,12 @@ export class ConcertScene extends Phaser.Scene {
 
   /** Dev tools: the console's hands (concert/concertDebugHooks.ts). */
   debugHooks(): ConcertDebugHooks {
-    return makeConcertDebugHooks(this._kit, this._run, this._bank, (kind) => this.buy(kind));
+    return makeConcertDebugHooks(
+      this._kit,
+      this._run,
+      this._bank,
+      (kind) => this.buy(kind),
+      this._extras,
+    );
   }
 }

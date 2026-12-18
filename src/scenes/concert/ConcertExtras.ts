@@ -1,0 +1,68 @@
+/**
+ * The Concert's slow-moving extras, kept out of the scene: the continuous events (treats, thieves,
+ * Dry-lings, Sir Blowdry), passive income from restored places, and the funnel's start, purchase
+ * and minute markers. The scene calls `update` each frame and `bought` after a purchase.
+ */
+
+import { busCompleted, concertBought, concertStarted, minuteReached } from '../../systems/funnel';
+import { sessionClock } from '../../systems/sessionClock';
+import type { SaveData } from '../../types/save';
+import type { ConcertBank } from './ConcertBank';
+import { ConcertEventDriver } from './ConcertEventDriver';
+import type { ConcertKit } from './concertKit.types';
+import type { ConcertRun } from './concertFrame';
+import { PassiveIncome, passiveLabel, passiveRate } from './passiveIncome';
+
+/** Purchases made this session, by kind (the funnel names the first three). */
+const boughtThisSession = { seat: 0, blaster: 0, helper: 0 };
+
+export class ConcertExtras {
+  private readonly _events: ConcertEventDriver;
+  private readonly _passive: PassiveIncome;
+
+  constructor(
+    kit: ConcertKit,
+    private readonly _run: ConcertRun,
+    private readonly _bank: ConcertBank,
+    save: SaveData,
+  ) {
+    this._events = new ConcertEventDriver(kit, _run.placeId);
+    this._passive = new PassiveIncome(passiveRate(save, _run.placeId));
+    concertStarted(_run.placeId);
+  }
+
+  /** The "+N/s" the HUD shows under the bank (empty until a place is restored). */
+  get passiveLabel(): string {
+    return passiveLabel(this._passive.rate);
+  }
+
+  /** Coins a second the restored places pay. */
+  get passiveRate(): number {
+    return this._passive.rate;
+  }
+
+  /** What has come so far, for the dev tools. */
+  get eventLog(): readonly string[] {
+    return this._events.log;
+  }
+
+  /** One frame while the scene runs. */
+  update(delta: number): void {
+    const run = this._run;
+    this._events.update(delta, run.started, run.padlocks);
+    const coins = this._passive.tick(run.started ? delta : 0);
+    if (coins > 0) this._bank.give(coins);
+    for (const minute of sessionClock.advance(delta, run.live)) minuteReached(minute);
+  }
+
+  /** A purchase of `kind` went through. */
+  bought(kind: 'seat' | 'blaster' | 'helper'): void {
+    boughtThisSession[kind]++;
+    concertBought(kind, boughtThisSession[kind]);
+  }
+
+  /** The tour bus has left this place for the next. */
+  busLeft(): void {
+    busCompleted(this._run.placeId);
+  }
+}

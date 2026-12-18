@@ -7,7 +7,9 @@
 
 import type Phaser from 'phaser';
 
-import { castForGig } from '../../entities/visitor/visitorSchedule';
+import { castFor, castForGig } from '../../entities/visitor/visitorSchedule';
+import { VISITOR_DEFS } from '../../entities/visitor/visitor.data';
+import type { VisitorKind } from '../../entities/visitor/visitor.types';
 import type { VisitorAimPoint } from '../../entities/visitor/Visitor';
 import type { GrannyTalents } from '../../entities/granny/granny.types';
 import type { GunDef } from '../../entities/gun/gun.types';
@@ -109,6 +111,18 @@ export class ShowVisitors {
   /** One frame. `allowed` is true while a visitor may start (an act in play, not nearly won). */
   update(time: number, deltaMs: number, allowed: boolean): void {
     this._director.update(time, deltaMs, allowed && !this._nearlyWon(), Infinity);
+  }
+
+  /** Sends a visitor of `kind` from the place's cast now (the Concert's schedule); true when one arrived. */
+  summonKind(kind: VisitorKind, random: () => number = Math.random): boolean {
+    const cast = castFor(this._d.world.id).filter((id) => VISITOR_DEFS[id].kind === kind);
+    const id = cast[Math.min(cast.length - 1, Math.floor(random() * cast.length))];
+    return id !== undefined && this._director.summon(id);
+  }
+
+  /** True while a visitor of `kind` is on stage. */
+  hasLive(kind: VisitorKind): boolean {
+    return this._director.live.some((v) => VISITOR_DEFS[v.def.id].kind === kind && !v.done);
   }
 
   /** Sends everyone away (an act is won, the show has ended). */

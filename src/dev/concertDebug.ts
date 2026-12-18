@@ -6,6 +6,7 @@
  *   __concertDebug.give(500)     // coins straight into the bank
  *   __concertDebug.buy('seat')   // buys the next musician from the bank, as the buy bar will
  *   __concertDebug.fullBand()    // every musician on stage to full speed
+ *   __concertDebug.send('thief') // also 'treat', 'small', 'boss'; soak() clears Dry-lings
  *   __concertDebug.step(3000)    // advances the game 3 s by hand, drawing every frame
  */
 
@@ -24,6 +25,10 @@ export interface ConcertDebug {
   give(coins: number): void;
   buy(kind: ConcertBuyKind): boolean;
   fullBand(): void;
+  /** Sends a treat, thief, small Dry-ling or Sir Blowdry at once. */
+  send(kind: 'treat' | 'thief' | 'small' | 'boss'): void;
+  /** Soaks the Dry-lings on stage away. */
+  soak(): void;
   step(ms: number): void;
 }
 
@@ -39,6 +44,8 @@ export function installConcertDebug(game: Phaser.Game): ConcertDebug {
     give: (coins) => scene()?.debugHooks().give(coins),
     buy: (kind) => scene()?.debugHooks().buy(kind) ?? false,
     fullBand: () => scene()?.debugHooks().fullBand(),
+    send: (kind) => scene()?.debugHooks().send(kind),
+    soak: () => scene()?.debugHooks().soak(),
     step: (ms) => stepGame(game, ms),
   };
 }

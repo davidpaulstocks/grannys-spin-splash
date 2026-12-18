@@ -35,6 +35,7 @@ import { MusicReactions } from '../game/MusicReactions';
 import { TapBlast } from '../game/TapBlast';
 import { WaterCollisions } from '../game/WaterCollisions';
 import { ColourBloom } from '../show/ColourBloom';
+import { saveManager } from '../../systems/SaveManager';
 import { buildHelpers } from '../show/helpers/buildHelpers';
 import { ShowJuice } from '../show/juice/ShowJuice';
 import { ShowMenace } from '../show/menace/ShowMenace';
@@ -49,6 +50,7 @@ import { visitorScale } from '../show/showRules';
 import { ShowVisitors } from '../show/ShowVisitors';
 import { ShowWall } from '../show/ShowWall';
 import { assistFor, barrelViewFor } from '../show/skill/skillRules';
+import { helperIntervalFor, helpersIn } from './concertHelpers';
 import type { ConcertKit, ConcertKitConfig } from './concertKit.types';
 import { CONCERT_FRENZY_MS, CONCERT_WALL_ACT, COUNTER_DEPTH } from './concertPlay.data';
 
@@ -220,7 +222,10 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
     menace,
     fx,
     leader: ShowLeader.create(scene, world.id, c.complete),
-    helpers: buildHelpers(scene, world.id, false, band),
+    helpers: buildHelpers(scene, world.id, false, band, {
+      count: helpersIn(saveManager.load(), world.id),
+      intervalMs: () => helperIntervalFor(saveManager.load()),
+    }),
     juice,
     counter,
   };

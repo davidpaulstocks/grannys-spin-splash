@@ -6,6 +6,7 @@
 import { MAX_SPINNER_SPEED } from '../../entities/spinner/spinner.data';
 import type { ConcertBank } from './ConcertBank';
 import type { ConcertKit } from './concertKit.types';
+import type { ConcertExtras } from './ConcertExtras';
 import type { ConcertRun } from './concertFrame';
 
 /** What can be bought. Only `seat` exists in the skeleton; the buy bar (B4) adds the others. */
@@ -37,6 +38,13 @@ export interface ConcertDebugState {
   }[];
   /** Water particles in flight. */
   readonly water: number;
+  /** The restored places' income, "+N/s" (empty when none), and the helpers on stage. */
+  readonly passive: string;
+  readonly helpers: number;
+  /** Visitors and Dry-lings on stage, and what the schedule has sent so far. */
+  readonly visitors: readonly string[];
+  readonly drylings: readonly string[];
+  readonly events: readonly string[];
 }
 
 /** The console's hands on the Concert. */
@@ -48,6 +56,10 @@ export interface ConcertDebugHooks {
   buy(kind: ConcertBuyKind): boolean;
   /** Every musician on stage to full speed. */
   fullBand(): void;
+  /** Sends an event at once (a treat, a thief, a small Dry-ling or Sir Blowdry). */
+  send(kind: 'treat' | 'thief' | 'small' | 'boss'): void;
+  /** Soaks the Dry-lings on stage away. */
+  soak(): void;
 }
 
 /** Builds the hooks over the Concert's kit; `buy` is the scene's own purchase. */
@@ -56,6 +68,7 @@ export function makeConcertDebugHooks(
   run: ConcertRun,
   bank: ConcertBank,
   buy: (kind: ConcertBuyKind) => boolean,
+  extras: ConcertExtras,
 ): ConcertDebugHooks {
   return {
     state: () => ({
@@ -77,11 +90,22 @@ export function makeConcertDebugHooks(
         charge: s.playingSpeed / MAX_SPINNER_SPEED,
       })),
       water: kit.pool.countActive(true),
+      passive: extras.passiveLabel,
+      helpers: kit.helpers.count,
+      visitors: kit.visitors.liveIds,
+      drylings: kit.drylings.live.map((d) => d.kind),
+      events: extras.eventLog,
     }),
     give: (coins) => bank.give(coins),
     buy,
     fullBand: () => {
       for (const spinner of kit.wall.spinners) spinner.maxOut();
     },
+    send: (kind) => {
+      if (kind === 'treat') kit.visitors.summonKind('treat');
+      else if (kind === 'thief') kit.visitors.summonKind('sitter');
+      else kit.drylings.summon(kind);
+    },
+    soak: () => kit.drylings.soak(),
   };
 }
