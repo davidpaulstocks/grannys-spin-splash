@@ -82,8 +82,8 @@ export class TourBus extends Phaser.Scene {
     bakeBusArt(this, strip.radius);
     this._drawGround(roadY);
     this._drawStrip(strip, roadY);
-    const busY = roadY - strip.radius - BUS.height / 2 + BUS.overNode;
-    this._bus = buildBus(this, save, strip.fromX, busY);
+    const groundY = roadY - strip.radius + BUS.overNode;
+    this._bus = buildBus(this, save, strip.fromX, groundY);
     if (strip.prizeX === null) this._showToGo(strip.toGo);
     this.cameras.main.setAlpha(0);
     void this._ride(strip, save);

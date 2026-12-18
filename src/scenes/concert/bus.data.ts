@@ -2,8 +2,8 @@
 
 export const TOUR_BUS_SCENE = 'TourBus';
 
-/** True once public/sprites/ui/tour_bus.webp exists; until then it is never fetched (the drawn bus shows). */
-export const BUS_ART_READY = false;
+/** True once public/sprites/bus/bus_body.webp and bus_wheel.webp exist (cut by tools/cut-bus.py); until then they are never fetched (the drawn bus shows). */
+export const BUS_ART_READY = true;
 
 /** A commercial break is asked for before a ride from this ride of a session on (the first is never interrupted). */
 export const BUS_BREAK_FROM_RIDE = 2;
@@ -96,3 +96,36 @@ export const BUS_DEPTH = {
 /** The overlay's soft sky and grass (muted, so the bus and the places are the picture). */
 export const BUS_SKY = 0xdcecf2;
 export const BUS_GRASS = 0xd3e6cd;
+
+/**
+ * The painted bus (public/sprites/bus/, tools/cut-bus.py). Anchors are in the body picture's own pixels
+ * (a copy of bus.anchor.json, which the picture's size and these numbers must agree with).
+ */
+export const PAINTED_BUS_ANCHORS = {
+  width: 1000,
+  height: 746,
+  wheels: [
+    { x: 258, y: 630, r: 76 },
+    { x: 760, y: 630, r: 76 },
+  ],
+  /** The top deck's rail: helpers stand behind the picture with their feet this far below it, so the deck hides their legs. */
+  deckRimY: 207,
+  deckSpan: { x0: 350, x1: 830 },
+} as const;
+
+/** The painted bus's size on the overlay (its picture is 1,000 px wide; this is its width on screen), and its riders. */
+export const PAINTED_BUS = {
+  width: 300,
+  widthUpright: 250,
+  /** The wheel picture has this much margin round the tyre (cut with 4% each side). */
+  wheelMargin: 1.08,
+  /** A rider is this fraction of the body's height; its feet sit this fraction of its own height below the rim. */
+  riderHeight: 0.5,
+  riderFeetBelowRim: 0.25,
+  /** The newest freed bandleaders stand on the deck: how many at most (Granny stands at the front besides). */
+  helpersMax: 4,
+  /** Riders bob on the beat by this much, each out of step with the last. */
+  riderBobPx: 4,
+  riderBobMs: 280,
+  riderBobGapMs: 70,
+} as const;
