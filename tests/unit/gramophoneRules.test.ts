@@ -135,10 +135,16 @@ describe('rewarded offers wait until something has been earned', () => {
 });
 
 describe('the rewarded pacer', () => {
-  it('lets the first surface in, blocks every other until four minutes of play after it left', async () => {
+  it('offers nothing in the first 150 s of play, then lets one surface in and blocks every other until four minutes after it left', async () => {
     const { RewardedPacer } = await import('../../src/scenes/concert/rewardedPacer');
-    const { REWARDED_COOLDOWN_MS } = await import('../../src/scenes/concert/gramophone.data');
+    const { FIRST_OFFER_AFTER_MS, REWARDED_COOLDOWN_MS } =
+      await import('../../src/scenes/concert/gramophone.data');
     const p = new RewardedPacer();
+    expect(p.tryClaim('gramophone')).toBe(false);
+    p.advance(FIRST_OFFER_AFTER_MS - 1000, true);
+    p.advance(60_000, false);
+    expect(p.tryClaim('gramophone')).toBe(false);
+    p.advance(1000, true);
     expect(p.tryClaim('gramophone')).toBe(true);
     expect(p.tryClaim('chip')).toBe(false);
     expect(p.tryClaim('gramophone')).toBe(true);

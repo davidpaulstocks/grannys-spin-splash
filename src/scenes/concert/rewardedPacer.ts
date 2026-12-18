@@ -1,12 +1,12 @@
 /**
  * One shared pace for every rewarded-offer surface (the golden gramophone, the "next one now"
- * chip, the guest's Encore): at most one surface is offered per `REWARDED_COOLDOWN_MS` of play
- * across the session. A surface claims the pace when it appears and holds it while it is on
+ * chip, the guest's Encore): none in the session's first `FIRST_OFFER_AFTER_MS` of play (a player
+ * is asked only after they have been rewarded for a while), then at most one per `REWARDED_COOLDOWN_MS`. A surface claims the pace when it appears and holds it while it is on
  * screen; when it goes away the cooldown starts. Pure, no Phaser; the clock is play time that a
  * caller advances, never a timer that asks for an ad.
  */
 
-import { REWARDED_COOLDOWN_MS } from './gramophone.data';
+import { FIRST_OFFER_AFTER_MS, REWARDED_COOLDOWN_MS } from './gramophone.data';
 import { chipItem, type ChipCandidate } from './gramophoneRules';
 import { itemOffers } from './rewardedAsk';
 
@@ -15,7 +15,9 @@ export type OfferSurface = 'gramophone' | 'chip' | 'guest';
 
 export class RewardedPacer {
   private _held: OfferSurface | null = null;
-  private _sinceMs = Number.POSITIVE_INFINITY;
+  /** Play time since the session began (before the first offer) or since the last one left. */
+  private _sinceMs = 0;
+  private _offered = false;
 
   /** Play time passes (only while play is live). */
   advance(deltaMs: number, playing: boolean): void {
@@ -33,8 +35,10 @@ export class RewardedPacer {
    */
   tryClaim(surface: OfferSurface): boolean {
     if (this._held === surface) return true;
-    if (this._held !== null || this._sinceMs < REWARDED_COOLDOWN_MS) return false;
+    const wait = this._offered ? REWARDED_COOLDOWN_MS : FIRST_OFFER_AFTER_MS;
+    if (this._held !== null || this._sinceMs < wait) return false;
     this._held = surface;
+    this._offered = true;
     return true;
   }
 
@@ -48,6 +52,7 @@ export class RewardedPacer {
   /** Dev tools: the next offer may show at once. */
   reset(): void {
     this._held = null;
+    this._offered = true;
     this._sinceMs = Number.POSITIVE_INFINITY;
   }
 }

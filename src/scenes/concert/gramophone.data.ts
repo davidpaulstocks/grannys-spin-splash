@@ -51,3 +51,6 @@ export const RING_PULSE_MS = 700;
 export const RING_PAD = 22;
 export const CHIP_ICON_RADIUS = 30;
 export const CHIP_PICTURE_BOX = 40;
+
+/** No rewarded offer of any kind until this much play, ms: a new player is never asked in their first minutes (owner, 2026-12-18). */
+export const FIRST_OFFER_AFTER_MS = 150_000;
