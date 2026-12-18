@@ -1,96 +1,30 @@
 /**
- * The tour bus's rules (pure, unit-tested): which ride asks for a commercial break, the strip of
- * place nodes the bus drives along (one node a place, a chest where a prize step falls), where the bus
- * starts and stops, and the prizes a ride collects.
+ * The tour bus's rules (pure, unit-tested): which ride asks for a commercial break, whether a
+ * prize chest stands on the road, and the prizes a ride collects. (The road itself is
+ * `bus/busMapRoute.ts`.)
  */
 
-import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import type { SaveData } from '../../types/save';
-import { BUS_BREAK_FROM_RIDE, BUS_EXIT_PX, STRIP } from './bus.data';
-import { freedCount } from './concertState';
-import {
-  claimablePrizes,
-  claimPrize,
-  isClaimed,
-  prizeStepsOfPlace,
-  stepsToNextPrize,
-  type PathNodeState,
-} from './prizePath';
+import { BUS_BREAK_FROM_RIDE } from './bus.data';
+import { claimablePrizes, claimPrize, stepsToNextPrize } from './prizePath';
 
 /** True when ride number `ride` of a session (1 is the first) asks for a commercial break first. */
 export function busBreakDue(ride: number): boolean {
   return ride >= BUS_BREAK_FROM_RIDE;
 }
 
-/** One node of the strip: a place, where it stands, and the chest that follows it (if its step is a big prize). */
-export interface StripNode {
-  readonly step: number;
-  readonly placeId: string;
-  readonly state: PathNodeState;
-  readonly x: number;
-  /** Where the chest after this place stands, or null when its step is no prize. */
-  readonly chestX: number | null;
-  /** The chest has been opened. */
-  readonly chestOpen: boolean;
-}
-
-/** The strip and the bus's ride along it. */
-export interface BusStrip {
-  readonly nodes: readonly StripNode[];
-  readonly radius: number;
-  /** Where the bus starts (the place just left) and ends (the next place, or off the edge after the last). */
-  readonly fromX: number;
-  readonly toX: number;
-  /** Where the bus stops for a prize on the way, or null. */
-  readonly prizeX: number | null;
+/** What a ride shows apart from the road: whether a prize chest is on the way, and how many places remain before the next one. */
+export interface BusPlan {
+  /** A big prize is waiting: the bus stops at a chest on the road. */
+  readonly chest: boolean;
   /** Places still to free before the next big prize, once this ride's prize (if any) is taken. */
   readonly toGo: number;
 }
 
-/** How many nodes fit a screen `viewWidth` wide. */
-export function stripCount(viewWidth: number, spacing: number): number {
-  const fit = Math.floor((viewWidth - STRIP.margin * 2) / spacing) + 1;
-  return Math.min(STRIP.maxNodes, Math.max(STRIP.minNodes, fit));
-}
-
-/** The strip for `save` (the place just left already complete) on a screen from `viewLeft`, `viewWidth` wide. */
-export function busStrip(
-  save: SaveData,
-  viewLeft: number,
-  viewWidth: number,
-  portrait: boolean,
-): BusStrip {
-  const spacing = portrait ? STRIP.spacingUpright : STRIP.spacing;
-  const radius = portrait ? STRIP.radiusUpright : STRIP.radius;
-  const freedPlaces = freedCount(save);
-  const freed = Math.max(1, freedPlaces);
-  const steps = Array.from({ length: MAP_PLACES.length - freed + 1 }, (_, i) => freed + i).slice(
-    0,
-    stripCount(viewWidth, spacing),
-  );
-  const span = (Math.max(steps.length, STRIP.minNodes) - 1) * spacing;
-  const x0 = viewLeft + (viewWidth - span) / 2;
-  const nodes = steps.map((place, i): StripNode => {
-    const x = x0 + i * spacing;
-    const prizeSteps = prizeStepsOfPlace(place);
-    return {
-      step: place,
-      placeId: MAP_PLACES[place - 1]?.id ?? '',
-      state: place <= freedPlaces ? 'done' : place === freedPlaces + 1 ? 'current' : 'future',
-      x,
-      chestX: prizeSteps.length > 0 ? x + spacing / 2 : null,
-      chestOpen: prizeSteps.length > 0 && prizeSteps.every((st) => isClaimed(save, st)),
-    };
-  });
-  const first = nodes[0];
-  const fromX = first?.x ?? x0;
-  const waiting = claimablePrizes(save).length > 0;
+/** The plan for the ride after `save` (the place just left already complete). */
+export function busPlan(save: SaveData): BusPlan {
   return {
-    nodes,
-    radius,
-    fromX,
-    toX: nodes[1]?.x ?? viewLeft + viewWidth + BUS_EXIT_PX,
-    prizeX: waiting ? (first?.chestX ?? fromX + spacing / 2) : null,
+    chest: claimablePrizes(save).length > 0,
     toGo: stepsToNextPrize(collectPrizes(save).save),
   };
 }

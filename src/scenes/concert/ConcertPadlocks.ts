@@ -31,6 +31,7 @@ import type { ConcertKit } from './concertKit.types';
 import { nextPlaceId } from './concertRules';
 import { breakPadlock } from './concertState';
 import { busPictures } from './busArt';
+import { prefetchBusMap } from './bus/busMapLoad';
 import { HintRings } from './HintRings';
 import { PREFETCH_FROM_PADLOCKS, WAITING_GLOW_REACH, WAITING_PULSE_MS } from './padlock.data';
 import { bandCentre, fullBandMoment, padlockPoint, padlockWaiting } from './padlockRules';
@@ -212,7 +213,8 @@ export class ConcertPadlocks {
     if (this._prefetched) return;
     this._prefetched = true;
     // Asked for once and never again: the painted bus may not exist yet.
-    fetchPictures(this._d.scene, busPictures(this._d.scene));
+    fetchPictures(this._d.scene, busPictures());
+    prefetchBusMap(this._d.scene, this._d.world.id);
     const next = nextPlaceId(this._d.world.id);
     if (next === null) return;
     prefetchPictures(

@@ -33,6 +33,10 @@ export interface BusPrizeConfig {
   /** The chest's picture on the path (closed). */
   readonly chest: Phaser.GameObjects.Image;
   readonly haul: PrizeHaul;
+  /** Where the chest's feet (its bottom middle) are on the screen now, when the chest is inside a scrolling container (else its own x and y). */
+  readonly screenAt?: () => { readonly x: number; readonly y: number };
+  /** The blaster's reveal is about to open (the ride's fast-forward ends). */
+  readonly onReveal?: () => void;
   /** The chest is open, the reveal (if any) has closed: the bus may drive on. */
   readonly onDone: () => void;
 }
@@ -60,7 +64,13 @@ export function openBusPrize(c: BusPrizeConfig): void {
     onComplete: () => {
       chest.setTexture(chestKey(scene, true));
       chest.setScale((height * CHEST.punch) / chest.height);
-      burst(scene, fx, chest, haul.coins);
+      burst(
+        scene,
+        fx,
+        c.screenAt?.() ?? { x: chest.x, y: chest.y },
+        chest.displayHeight,
+        haul.coins,
+      );
       scene.tweens.add({
         targets: chest,
         scale: chest.scaleX / CHEST.punch,
@@ -74,6 +84,7 @@ export function openBusPrize(c: BusPrizeConfig): void {
       c.onDone();
       return;
     }
+    c.onReveal?.();
     showGunReveal(scene, {
       gunId: blasterId,
       previousGunId: before,
@@ -92,11 +103,12 @@ export function openBusPrize(c: BusPrizeConfig): void {
 function burst(
   scene: Phaser.Scene,
   fx: ClimaxFx,
-  chest: Phaser.GameObjects.Image,
+  bottom: { readonly x: number; readonly y: number },
+  height: number,
   coins: number,
 ): void {
-  const x = chest.x;
-  const y = chest.y - chest.displayHeight / 2;
+  const x = bottom.x;
+  const y = bottom.y - height / 2;
   audioOrchestra.accent('golden');
   fx.ringAt(x, y, CHEST.ringReach);
   fx.glowAt(x, y, CHEST.ringReach);
