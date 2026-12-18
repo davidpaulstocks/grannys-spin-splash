@@ -1,0 +1,113 @@
+/**
+ * The Concert's rules (pure, unit-tested): how many seats a place has, where its padlocks sit,
+ * which buy buttons show, how a place opens and which place comes next.
+ */
+
+import { WORLD_DEFS } from '../../entities/world/world.data';
+import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
+import { fullBand } from '../show/showRules';
+import {
+  BLASTER_SHOW_SHARE,
+  HELPER_SHOW_AFTER_FREED,
+  OPENING_SEATS,
+  PADLOCK_SHARES,
+  PADLOCKS,
+  SEATS_FIRST_PLACES,
+  SEATS_STEP_EVERY,
+} from './concert.data';
+
+/** The musicians a place's Concert seats in all: its table size, never above its world's full band. */
+export function seatsFor(placeId: string): number {
+  const index = MAP_PLACES.findIndex((p) => p.id === placeId);
+  if (index < 0) return SEATS_FIRST_PLACES[0];
+  const table =
+    index < SEATS_FIRST_PLACES.length
+      ? SEATS_FIRST_PLACES[index]
+      : SEATS_FIRST_PLACES[SEATS_FIRST_PLACES.length - 1] +
+        Math.floor((index - SEATS_FIRST_PLACES.length) / SEATS_STEP_EVERY) +
+        1;
+  const world = WORLD_DEFS.find((w) => w.id === placeId);
+  return world ? Math.min(table, fullBand(world)) : table;
+}
+
+/** The band sizes at which the three padlocks come due: ceil(0.5 n), ceil(0.75 n), n. */
+export function padlockMilestones(seats: number): readonly [number, number, number] {
+  const n = Math.max(1, Math.floor(seats));
+  return [Math.ceil(n * PADLOCK_SHARES[0]), Math.ceil(n * PADLOCK_SHARES[1]), n];
+}
+
+/** The band size the next padlock waits for, or null when every padlock is broken. */
+export function nextMilestone(seats: number, padlocksBroken: number): number | null {
+  const marks = padlockMilestones(seats);
+  return padlocksBroken >= PADLOCKS ? null : marks[Math.max(0, padlocksBroken)];
+}
+
+/** True when a full band of `playing` musicians out of `seated` should break the next padlock. */
+export function padlockDue(
+  fullBandSize: number,
+  seated: number,
+  playing: number,
+  padlocksBroken: number,
+): boolean {
+  const mark = nextMilestone(fullBandSize, padlocksBroken);
+  return mark !== null && seated >= mark && playing >= seated;
+}
+
+export interface BuyBarInputs {
+  /** Coins in the bank. */
+  readonly coins: number;
+  /** The price of the next blaster, or null when every blaster is owned. */
+  readonly nextBlasterPrice: number | null;
+  /** Padlocks broken in this place. */
+  readonly padlocks: number;
+  /** Bandleaders freed so far across the journey. */
+  readonly freed: number;
+  /** True once the BLASTER button has been shown to this player, so it never goes away again. */
+  readonly blasterSeen: boolean;
+}
+
+export interface BuyBarShown {
+  readonly musician: boolean;
+  readonly blaster: boolean;
+  readonly helper: boolean;
+}
+
+/** Which buy buttons show: MUSICIAN always; BLASTER once half its price is held, a padlock has broken or it was seen; HELPER once a bandleader is free. */
+export function buyBarShown(i: BuyBarInputs): BuyBarShown {
+  const blaster =
+    i.nextBlasterPrice !== null &&
+    (i.blasterSeen || i.padlocks >= 1 || i.coins >= i.nextBlasterPrice * BLASTER_SHOW_SHARE);
+  return { musician: true, blaster, helper: i.freed >= HELPER_SHOW_AFTER_FREED };
+}
+
+/** The state a place's Concert opens in: one musician playing on a fresh place, or what was saved. */
+export function openingState(
+  placeId: string,
+  saved: { readonly seats: number; readonly padlocks: number } | undefined,
+): { seats: number; padlocks: number } {
+  const total = seatsFor(placeId);
+  if (!saved) return { seats: Math.min(OPENING_SEATS, total), padlocks: 0 };
+  const padlocks = Math.min(PADLOCKS, Math.max(0, Math.floor(saved.padlocks)));
+  const seats =
+    padlocks >= PADLOCKS ? total : Math.min(total, Math.max(OPENING_SEATS, saved.seats));
+  return { seats, padlocks };
+}
+
+/** The place after `placeId` on the journey, or null after the last (the Grand Finale follows). */
+export function nextPlaceId(placeId: string): string | null {
+  const index = MAP_PLACES.findIndex((p) => p.id === placeId);
+  return index < 0 ? null : (MAP_PLACES[index + 1]?.id ?? null);
+}
+
+/** What the visitor schedule needs from a place: its position, its band and whether its last padlock is next. */
+export function scheduleInputs(
+  placeId: string,
+  seated: number,
+  padlocks: number,
+): { placeIndex: number; seated: number; lastPadlockDue: boolean } {
+  const placeIndex = Math.max(
+    0,
+    MAP_PLACES.findIndex((p) => p.id === placeId),
+  );
+  return { placeIndex, seated, lastPadlockDue: padlocks === PADLOCKS - 1 };
+}
