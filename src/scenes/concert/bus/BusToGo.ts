@@ -10,6 +10,9 @@ import { view } from '../../../utils/view';
 import { BUS_DEPTH, TO_GO_PILL } from '../bus.data';
 import { BUS_ART, chestKey } from '../busArt';
 
+/** The chest's pulse when one padlock is left, as a multiple of its size. */
+const ONE_MORE_PULSE = 1.18;
+
 export class BusToGo {
   private _parts: Phaser.GameObjects.GameObject[] = [];
 
@@ -42,6 +45,18 @@ export class BusToGo {
       scale: { from: chest.scaleX * TO_GO_PILL.pop, to: chest.scaleX },
       duration: 260,
       ease: EASE.bouncy,
+      onComplete: () => {
+        // One more to go: the chest keeps pulsing, so the pill reads as "nearly there".
+        if (toGo !== 1) return;
+        scene.tweens.add({
+          targets: chest,
+          scale: chest.scaleX * ONE_MORE_PULSE,
+          duration: 320,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.InOut',
+        });
+      },
     });
   }
 

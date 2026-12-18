@@ -30,6 +30,8 @@ import { routeScroll, type BusRoute } from './busMapRoute';
 import { mapSaveFor } from './busMapSave';
 import { MapBus } from './MapBus';
 import { hopLeaderAboard, popLeader } from './busLeader';
+import { BusAhead } from './BusAhead';
+import { captiveOffset } from '../../map/captiveRules';
 
 /** The pieces of a map a ride needs, and the effects drawn over it. */
 export class BusMapStage {
@@ -40,6 +42,7 @@ export class BusMapStage {
   private readonly _mapSave: SaveData;
   private _leader: Phaser.GameObjects.Image | null = null;
   private _chest: Phaser.GameObjects.Image | null = null;
+  private _ahead: BusAhead | null = null;
 
   constructor(
     private readonly _scene: Phaser.Scene,
@@ -119,6 +122,19 @@ export class BusMapStage {
     return chest;
   }
 
+  /** A "?" chest with sparkles stands on the road ahead (the next prize is near but not yet earned). */
+  addMystery(oneMore: boolean): void {
+    this._ahead ??= new BusAhead(this._scene, this._built.container, this._route, oneMore);
+  }
+
+  /** The next place's bandleader stands caged beside its landmark, rattling, so the ride ends on a cliffhanger. */
+  teaseNext(): void {
+    const id = this._toId;
+    const place = id === null ? undefined : this._route.model.places.find((p) => p.id === id);
+    if (id === null || !place) return;
+    this._built.places.get(id)?.setCaptive(true, captiveOffset(this._route.model, place), 'cage');
+  }
+
   /** The chest image on the road, if one is still there. */
   chestImage(): Phaser.GameObjects.Image | null {
     return this._chest;
@@ -182,6 +198,7 @@ export class BusMapStage {
 
   /** Takes everything off the scene (`keepBlots` leaves the blot textures a Concert that is starting may be using). */
   destroy(keepBlots: boolean): void {
+    this._ahead?.destroy();
     this.bus.destroy();
     this.fx.destroy();
     this._built.colour?.destroy(!keepBlots);

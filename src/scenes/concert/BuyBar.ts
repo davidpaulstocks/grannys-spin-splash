@@ -26,7 +26,7 @@ import type { ConcertBank } from './ConcertBank';
 import type { ConcertEconomy } from './concertEconomy.types';
 import type { ConcertRun } from './concertFrame';
 import { GhostSeat } from './GhostSeat';
-import { chipItem, chipKey, rewardedOffersOpen, type ChipCandidate } from './gramophoneRules';
+import { chipCandidates, chipItem, chipKey, rewardedOffersOpen } from './gramophoneRules';
 import { ItemChip } from './ItemChip';
 import { itemOffers } from './rewardedAsk';
 import { isComplete, padlocksBroken } from './concertState';
@@ -223,12 +223,7 @@ export class BuyBar {
     this._pictures.set('helper', helperFaceKey(save));
     helper?.setPicture(this._pictures.get('helper') ?? null);
     helper?.refresh(state(offers.helper, shown.helper));
-    const items: ChipCandidate[] = [];
-    if (shown.musician && offers.seat !== null) items.push({ kind: 'seat', price: offers.seat });
-    if (shown.blaster && offers.blaster)
-      items.push({ kind: 'blaster', price: offers.blaster.price });
-    if (shown.helper && offers.helper !== null)
-      items.push({ kind: 'helper', price: offers.helper });
+    const items = chipCandidates(shown, offers);
     const forced = this._forceChip ? (items[0] ?? { kind: 'seat' as const, price: 1 }) : null;
     const offersOpen = rewardedOffersOpen(padlocksBroken(save));
     const pick = this._busy || !offersOpen ? null : (forced ?? chipItem(items, coins, itemOffers));
@@ -258,20 +253,19 @@ export class BuyBar {
       ghost: this._ghost.point,
       seatButton: this._buttons.get('seat')?.point ?? null,
     });
-    const priceOf = (price: number | null, on: boolean): number | null => (on ? price : null);
     this._wall.refresh({
       items: {
         seat: {
           picture: this._pictures.get('seat') ?? null,
-          price: priceOf(offers.seat, shown.musician),
+          price: shown.musician ? offers.seat : null,
         },
         blaster: {
           picture: this._pictures.get('blaster') ?? null,
-          price: priceOf(offers.blaster?.price ?? null, shown.blaster),
+          price: shown.blaster ? (offers.blaster?.price ?? null) : null,
         },
         helper: {
           picture: this._pictures.get('helper') ?? null,
-          price: priceOf(offers.helper, shown.helper),
+          price: shown.helper ? offers.helper : null,
         },
       },
       coins,

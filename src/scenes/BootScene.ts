@@ -23,6 +23,7 @@ import { DEFAULT_WORLD_ID, WORLD_DEFS } from '../entities/world/world.data';
 import { preloadWorldBackground, preloadWorldThumb } from '../entities/world/worldBackgrounds';
 import * as poki from '../poki';
 import { hideLoadingScreen, setLoadingProgress } from '../systems/loadingScreen';
+import { setGrannyJoinByPath } from '../systems/GrannyJoining';
 import { saveManager } from '../systems/SaveManager';
 import { concertActive, drySpellActive, mapLink, pageSearch } from '../systems/testSave';
 import type { GameSceneData, ShowSceneData } from '../types/sceneData';
@@ -122,6 +123,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
+    setGrannyJoinByPath(concertActive());
     poki.gameLoadingFinished();
     hideLoadingScreen();
     // A first-ever launch goes straight into the first gig (the owner, 2026-12-07, reversing the day

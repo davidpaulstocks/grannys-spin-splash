@@ -10,7 +10,7 @@ import type Phaser from 'phaser';
 import { SPRITE_KEYS } from '../assets/keys';
 import type { GrannyDef } from '../entities/granny/granny.types';
 import { grannyHeroLayout } from '../scenes/grannies/grannyHeroLayout';
-import { isGrannyJoined } from '../systems/GrannyJoining';
+import { grannyJoinsByPath, isGrannyJoined } from '../systems/GrannyJoining';
 import type { SaveData } from '../types/save';
 import { COLOUR_HEX } from '../utils/colour';
 import { textStyle } from '../utils/typography';
@@ -93,8 +93,11 @@ export function createGrannyHero(scene: Phaser.Scene, rect: Rect): GrannyHero {
         }
         return;
       }
-      addStatus(at.statusY, `${granny.starsToJoin}`, COLOUR_HEX.ink, (x) =>
-        addLockBadge(scene, content, x, at.statusY, BADGE_DIAMETER),
+      addStatus(
+        at.statusY,
+        grannyJoinsByPath() ? '' : `${granny.starsToJoin}`,
+        COLOUR_HEX.ink,
+        (x) => addLockBadge(scene, content, x, at.statusY, BADGE_DIAMETER),
       );
     },
   };

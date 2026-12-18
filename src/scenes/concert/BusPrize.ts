@@ -9,7 +9,7 @@ import type Phaser from 'phaser';
 import { audioOrchestra } from '../../audio/AudioOrchestra';
 import { GUN_LADDER } from '../../entities/gun/gun.data';
 import { fetchGunArt } from '../../entities/gun/gunArtLoader';
-import { prizeOpened } from '../../systems/funnel';
+import { prizeClaimed } from '../../systems/funnel';
 import { saveManager } from '../../systems/SaveManager';
 import { paintedCoin } from '../../ui/coinArt';
 import { showGunReveal } from '../../ui/GunReveal';
@@ -37,8 +37,8 @@ const HEAP_FROM_COINS = 1000;
 export interface BusPrizeConfig {
   readonly scene: Phaser.Scene;
   readonly fx: ClimaxFx;
-  /** The chest's picture on the path (closed). */
-  readonly chest: Phaser.GameObjects.Image;
+  /** The chest's picture on the path (closed); null when the Gold Record's reveal has already shown the prize (no chest burst, only a blaster's reveal follows). */
+  readonly chest: Phaser.GameObjects.Image | null;
   readonly haul: PrizeHaul;
   /** Where the chest's feet (its bottom middle) are on the screen now, when the chest is inside a scrolling container (else its own x and y). */
   readonly screenAt?: () => { readonly x: number; readonly y: number };
@@ -58,9 +58,13 @@ export function openBusPrize(c: BusPrizeConfig): void {
   const { scene, fx, chest, haul } = c;
   const before = saveManager.load().selectedGunId;
   saveManager.save(haul.save);
-  for (const step of haul.steps) prizeOpened(step);
+  for (const step of haul.steps) prizeClaimed(step);
   const blasterId = haul.blasterIds[haul.blasterIds.length - 1] ?? null;
   if (blasterId !== null) fetchGunArt(scene, [blasterId]);
+  if (chest === null) {
+    showBlaster(c, blasterId, before);
+    return;
+  }
   const rest = chest.scaleX;
   const height = chest.displayHeight;
   scene.tweens.add({
@@ -86,23 +90,27 @@ export function openBusPrize(c: BusPrizeConfig): void {
       });
     },
   });
-  scene.time.delayedCall(BUS_CHEST_MS, () => {
-    if (blasterId === null || !scene.textures.exists(SPRITE_KEYS.gun(blasterId))) {
-      c.onDone();
-      return;
-    }
-    c.onReveal?.();
-    showGunReveal(scene, {
-      gunId: blasterId,
-      previousGunId: before,
-      // The prize is put in Granny's hands only when it is stronger than what she holds.
-      onUse: () => {
-        if (rung(blasterId) <= rung(before)) return;
-        saveManager.save({ ...saveManager.load(), selectedGunId: blasterId });
-      },
-      onLater: () => undefined,
-      onClosed: c.onDone,
-    });
+  scene.time.delayedCall(BUS_CHEST_MS, () => showBlaster(c, blasterId, before));
+}
+
+/** The blaster's slam reveal, if the prize gave one and its picture is loaded; then the bus may drive on. */
+function showBlaster(c: BusPrizeConfig, blasterId: string | null, before: string): void {
+  const { scene } = c;
+  if (blasterId === null || !scene.textures.exists(SPRITE_KEYS.gun(blasterId))) {
+    c.onDone();
+    return;
+  }
+  c.onReveal?.();
+  showGunReveal(scene, {
+    gunId: blasterId,
+    previousGunId: before,
+    // The prize is put in Granny's hands only when it is stronger than what she holds.
+    onUse: () => {
+      if (rung(blasterId) <= rung(before)) return;
+      saveManager.save({ ...saveManager.load(), selectedGunId: blasterId });
+    },
+    onLater: () => undefined,
+    onClosed: c.onDone,
   });
 }
 
