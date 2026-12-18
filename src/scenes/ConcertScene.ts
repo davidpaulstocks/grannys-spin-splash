@@ -60,6 +60,7 @@ import { bindPauseHandlers } from './game/pauseHandlers';
 import { showLoadingBar } from './map/mapLoading';
 import { closeShowMusic, openShowMusic } from './show/showMusic';
 import { queueShowPictures } from './show/showPictures';
+import { armPlayStart } from './concert/gestureStart';
 import { startPlay, stopPlay } from './show/showState';
 import { seatPans } from './show/ShowWall';
 
@@ -249,7 +250,9 @@ export class ConcertScene extends Phaser.Scene {
     run.started = true;
     const save = saveManager.load();
     if (!save.hasPlayed) saveManager.save({ ...save, hasPlayed: true });
-    startPlay(run);
+    armPlayStart(this, () => {
+      if (!this.scene.isPaused() && !run.leaving) startPlay(run);
+    });
   }
 
   /** ESC or the pause button: a real scene pause, the bank saved first. */
