@@ -3,6 +3,9 @@
  * running Concert, kept out of the scene itself.
  */
 
+import { WATER_PARTICLE_SPEED } from '../../config';
+import { flightSeconds } from '../../entities/waterParticle/flightRules';
+import { shotFlight } from '../../entities/waterParticle/WaterParticle';
 import { MAX_SPINNER_SPEED } from '../../entities/spinner/spinner.data';
 import type { ConcertBank } from './ConcertBank';
 import type { ConcertKit } from './concertKit.types';
@@ -51,6 +54,15 @@ export interface ConcertDebugState {
   readonly events: readonly string[];
   /** The guest star on stage, or null. */
   readonly guest: string | null;
+  /** The water's depth profile on this screen: the far row's distance, and flight times with and without it. */
+  readonly flight: {
+    readonly farPx: number;
+    readonly halfPx: number;
+    readonly farSeconds: number;
+    readonly halfSeconds: number;
+    readonly naturalFarSeconds: number;
+    readonly naturalHalfSeconds: number;
+  } | null;
 }
 
 /** The console's hands on the Concert. */
@@ -76,6 +88,23 @@ export interface ConcertDebugHooks {
   paint(id: string): boolean;
   /** A guest star arrives now (`id` of one of the twelve, else the first); false while one is out. */
   guest(id?: string): boolean;
+}
+
+/** The depth profile in force, with each row's flight time and what it would be at the natural speed. */
+function flightReport(): ConcertDebugState['flight'] {
+  const p = shotFlight();
+  if (!p) return null;
+  const r = (n: number): number => Math.round(n * 1000) / 1000;
+  const half = p.farPx / 2;
+  const seconds = (d: number): number => r(flightSeconds(p, d, d / WATER_PARTICLE_SPEED));
+  return {
+    farPx: Math.round(p.farPx),
+    halfPx: Math.round(half),
+    farSeconds: seconds(p.farPx),
+    halfSeconds: seconds(half),
+    naturalFarSeconds: r(p.farPx / WATER_PARTICLE_SPEED),
+    naturalHalfSeconds: r(half / WATER_PARTICLE_SPEED),
+  };
 }
 
 /** Builds the hooks over the Concert's kit; `buy` is the scene's own purchase. */
@@ -115,6 +144,7 @@ export function makeConcertDebugHooks(
       drylings: kit.drylings.live.map((d) => d.kind),
       events: extras.eventLog,
       guest: extras.guestId,
+      flight: flightReport(),
     }),
     give: (coins) => bank.give(coins),
     buy,
