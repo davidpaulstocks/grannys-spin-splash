@@ -1,14 +1,7 @@
 /** The surprise ladder (Poki research F3): something new every 45 to 90 s for a new player's first five minutes. */
 
 /** What a surprise can be, each one an existing piece of the Concert. */
-export type SurpriseKind =
-  | 'treat'
-  | 'rain'
-  | 'shiny'
-  | 'gramophone'
-  | 'coins'
-  | 'rainbow'
-  | 'small';
+export type SurpriseKind = 'treat' | 'rain' | 'shiny' | 'gramophone' | 'coins' | 'rainbow';
 
 /** One rung: the kind, and the live session time it is due from (ms). */
 export interface SurpriseStep {
@@ -24,7 +17,6 @@ export const SURPRISE_LADDER: readonly SurpriseStep[] = [
   { kind: 'coins', atMs: 185_000 },
   { kind: 'gramophone', atMs: 235_000 },
   { kind: 'rainbow', atMs: 285_000 },
-  { kind: 'small', atMs: 340_000 },
 ];
 
 /** A rung never fires less than this after the one before it, ms. */

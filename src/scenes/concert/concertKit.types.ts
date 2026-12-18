@@ -18,6 +18,7 @@ import type { LightShow } from '../game/LightShow';
 import type { MusicReactions } from '../game/MusicReactions';
 import type { TapBlast } from '../game/TapBlast';
 import type { WaterCollisions } from '../game/WaterCollisions';
+import type { EnemyPort } from './enemy/EnemyPort';
 import type { GuestPort } from './guests/GuestPort';
 import type { GhostPort } from './wallBuy/GhostPort';
 import type { ColourBloom } from '../show/ColourBloom';
@@ -65,6 +66,8 @@ export interface ConcertKit {
   readonly collisions: WaterCollisions;
   /** Where water, presses and the aim meet a guest star (scenes/concert/guests). */
   readonly guests: GuestPort;
+  /** Where water, presses and the aim meet a dirt splat or bloomers on the wall. */
+  readonly enemies: EnemyPort;
   /** Where water, presses and the aim meet the ghost seat (scenes/concert/wallBuy). */
   readonly ghost: GhostPort;
   /** Where water, presses and the aim meet the blaster crate. */

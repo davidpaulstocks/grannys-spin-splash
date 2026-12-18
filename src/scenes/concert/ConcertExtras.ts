@@ -17,6 +17,8 @@ import type { SaveData } from '../../types/save';
 import type { ConcertBank } from './ConcertBank';
 import { ConcertAds } from './ConcertAds';
 import { ConcertEventDriver } from './ConcertEventDriver';
+import { EnemyDirector, type EnemyReport } from './enemy/EnemyDirector';
+import type { EnemyEvent } from './enemy/enemySchedule';
 import { WeatherFront } from './events/WeatherFront';
 import { GuestDirector } from './guests/GuestDirector';
 import { VariantLayer } from './variants/VariantLayer';
@@ -40,9 +42,10 @@ export class ConcertExtras {
   private readonly _variants: VariantLayer;
   private readonly _ladder: SurpriseLadder;
   private readonly _guests: GuestDirector;
+  private readonly _enemies: EnemyDirector;
 
   constructor(
-    private readonly _kit: ConcertKit,
+    _kit: ConcertKit,
     private readonly _run: ConcertRun,
     private readonly _bank: ConcertBank,
     save: SaveData,
@@ -51,6 +54,11 @@ export class ConcertExtras {
     this._weather = new WeatherFront(_kit, _run.placeId);
     this._variants = new VariantLayer(_kit, _run.placeId, () => this._weather.running);
     this._guests = new GuestDirector(_kit, _run.placeId, this._weather.conductor, _run.bpm);
+    this._enemies = new EnemyDirector(
+      _kit,
+      _run.placeId,
+      () => this._weather.running !== null || this._guests.liveId !== null || this._ads.offerOut,
+    );
     this._passive = new PassiveIncome(passiveRate(save, _run.placeId));
     this._ads = new ConcertAds(_kit, _run, _bank);
     this._ladder = new SurpriseLadder({
@@ -61,6 +69,7 @@ export class ConcertExtras {
       ads: this._ads,
       weather: (kind) => this._weather.force(kind),
       weatherRunning: () => this._weather.running !== null,
+      enemyOut: () => this._enemies.out,
     });
     concertStarted(_run.placeId);
   }
@@ -93,7 +102,8 @@ export class ConcertExtras {
     this._events.hold = ladder;
     this._weather.holdNatural = ladder;
     this._ladder.update();
-    this._events.update(delta, run.started, run.padlocks);
+    this._events.update(delta, run.started);
+    this._enemies.update(delta, run.started && run.live);
     this._weather.update(delta, run.started);
     this._variants.update();
     this._guests.update(
@@ -124,13 +134,22 @@ export class ConcertExtras {
   }
 
   private _menaceOut(): boolean {
-    const kit = this._kit;
-    return kit.drylings.out || kit.visitors.hasLive('sitter') || kit.visitors.hasLive('blocker');
+    return this._enemies.out;
   }
 
   /** The musician variants (dev tools). */
   get variants(): VariantLayer {
     return this._variants;
+  }
+
+  /** Dev tools: an enemy (splat, bloomers, thief, blocker) arrives now. */
+  forceEnemy(kind: EnemyEvent): boolean {
+    return this._enemies.force(kind);
+  }
+
+  /** The drawn enemy on the wall now (dev tools). */
+  get enemyReport(): EnemyReport | null {
+    return this._enemies.report;
   }
 
   /** Dev tools: a weather front starts at once. */

@@ -11,6 +11,8 @@ import type { ConcertBank } from './ConcertBank';
 import type { ConcertKit } from './concertKit.types';
 import type { BuyBar } from './BuyBar';
 import type { ConcertExtras } from './ConcertExtras';
+import type { EnemyReport } from './enemy/EnemyDirector';
+import type { EnemyEvent } from './enemy/enemySchedule';
 import type { ConcertRun } from './concertFrame';
 import type { WeatherKind } from './events/weather.data';
 import type { VariantKind } from './variants/variant.data';
@@ -51,6 +53,8 @@ export interface ConcertDebugState {
   /** Visitors and Dry-lings on stage, and what the schedule has sent so far. */
   readonly visitors: readonly string[];
   readonly drylings: readonly string[];
+  /** The splat or bloomers on the wall, if any. */
+  readonly enemy: EnemyReport | null;
   readonly events: readonly string[];
   /** The guest star on stage, or null. */
   readonly guest: string | null;
@@ -76,6 +80,8 @@ export interface ConcertDebugHooks {
   fullBand(): void;
   /** Sends an event at once (a treat, a thief, a small Dry-ling or Sir Blowdry). */
   send(kind: 'treat' | 'thief' | 'small' | 'boss'): void;
+  /** Sends a wall enemy at once (a dirt splat, bloomers, thief or blocker); false when one is out. */
+  enemy(kind: EnemyEvent): boolean;
   /** Soaks the Dry-lings on stage away. */
   soak(): void;
   /** Starts a weather front at once (rain, rainbow, heatwave, goldenHour); false if one is on. */
@@ -142,6 +148,7 @@ export function makeConcertDebugHooks(
       helpers: kit.helpers.count,
       visitors: kit.visitors.liveIds,
       drylings: kit.drylings.live.map((d) => d.kind),
+      enemy: extras.enemyReport,
       events: extras.eventLog,
       guest: extras.guestId,
       flight: flightReport(),
@@ -156,6 +163,7 @@ export function makeConcertDebugHooks(
       else if (kind === 'thief') kit.visitors.summonKind('sitter');
       else kit.drylings.summon(kind);
     },
+    enemy: (kind) => extras.forceEnemy(kind),
     soak: () => kit.drylings.soak(),
     weather: (kind) => extras.forceWeather(kind),
     variant: (seat, kind) => extras.variants.give(seat, kind),

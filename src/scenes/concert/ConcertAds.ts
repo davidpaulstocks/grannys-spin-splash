@@ -70,6 +70,11 @@ export class ConcertAds {
     return this._double.active;
   }
 
+  /** The gramophone is floating or its card is open (another thing waits for it). */
+  get offerOut(): boolean {
+    return this._visit.floatMs !== null || this._gramophone.cardOpen;
+  }
+
   /** Ms of doubling left. */
   get doubledLeftMs(): number {
     return this._double.remainingMs;
