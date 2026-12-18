@@ -293,3 +293,8 @@ export function guestEncoreWatched(): void {
 export function enemyEvent(kind: string, step: 'start' | 'complete'): void {
   poki.measure('enemy', kind, step);
 }
+
+/** A kind of fairground motion (sway, bob, orbit, conveyor, pop) was on a Concert wall, once a show: `motion/<kind>/start`. */
+export function motionStarted(kind: string): void {
+  poki.measure('motion', kind, 'start');
+}

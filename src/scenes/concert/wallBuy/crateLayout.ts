@@ -1,6 +1,7 @@
 /** Reads the view and the buy layout to say what the crate's spot search may use (the pure search is in crateRules.ts). */
 
 import { view } from '../../../utils/view';
+import { footprintNow } from '../motion/footprint';
 import { rigFootprint, type BuyRect } from '../buyBarLayout';
 import {
   CRATE_EDGE_MARGIN,
@@ -43,7 +44,7 @@ export function crateSearchFor(
     );
   }
   return {
-    circles: wallCircles(area, seated, ghostOpen),
+    circles: [...wallCircles(area, seated, ghostOpen), ...footprintNow()],
     keepOut,
     bounds,
     anchor: { x: area.x + area.width / 2, y: area.y + area.height / 2 },

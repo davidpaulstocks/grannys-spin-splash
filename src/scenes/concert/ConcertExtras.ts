@@ -21,6 +21,7 @@ import { EnemyDirector, type EnemyReport } from './enemy/EnemyDirector';
 import type { EnemyEvent } from './enemy/enemySchedule';
 import { WeatherFront } from './events/WeatherFront';
 import { GuestDirector } from './guests/GuestDirector';
+import { ConcertMotion } from './motion/ConcertMotion';
 import { VariantLayer } from './variants/VariantLayer';
 import type { WeatherKind } from './events/weather.data';
 import type { ConcertKit } from './concertKit.types';
@@ -43,6 +44,7 @@ export class ConcertExtras {
   private readonly _ladder: SurpriseLadder;
   private readonly _guests: GuestDirector;
   private readonly _enemies: EnemyDirector;
+  private readonly _motion: ConcertMotion;
 
   constructor(
     _kit: ConcertKit,
@@ -59,6 +61,7 @@ export class ConcertExtras {
       _run.placeId,
       () => this._weather.running !== null || this._guests.liveId !== null || this._ads.offerOut,
     );
+    this._motion = new ConcertMotion(_kit, _run.placeId, _run.totalSeats);
     this._passive = new PassiveIncome(passiveRate(save, _run.placeId));
     this._ads = new ConcertAds(_kit, _run, _bank);
     this._ladder = new SurpriseLadder({
@@ -106,6 +109,7 @@ export class ConcertExtras {
     this._enemies.update(delta, run.started && run.live);
     this._weather.update(delta, run.started);
     this._variants.update();
+    this._motion.update(delta);
     this._guests.update(
       delta,
       this._weather.playMs,
@@ -135,6 +139,11 @@ export class ConcertExtras {
 
   private _menaceOut(): boolean {
     return this._enemies.out;
+  }
+
+  /** The wall's fairground motion (dev tools). */
+  get motion(): ConcertMotion {
+    return this._motion;
   }
 
   /** The musician variants (dev tools). */

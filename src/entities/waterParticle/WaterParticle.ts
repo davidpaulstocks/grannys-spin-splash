@@ -22,6 +22,8 @@ import { COLOUR } from '../../utils/colour';
 import { distance } from '../../utils/math';
 import { SPINNER_HIT_RING_PADDING, resolveShotLock, spinnersForShot } from '../../utils/shotLock';
 import type { Spinner } from '../spinner/Spinner';
+import { isDucked, leadPoint } from '../spinner/spinnerLead';
+import { leadAimPoint } from './leadAim';
 import { view } from '../../utils/view';
 import { arcGravity, flightSeconds, isSlowed, type FlightProfile } from './flightRules';
 
@@ -147,7 +149,18 @@ export class WaterParticle extends Phaser.GameObjects.Arc {
     this._aimX = aimX;
     this._aimY = aimY;
     this.seq = _nextSeq++;
-    const aimPoint = resolveFireAimPoint(aimX, aimY, target);
+    const resolved = resolveFireAimPoint(aimX, aimY, target);
+    // A moving instrument is led: the water is aimed where it will be when the shot arrives.
+    const aimPoint =
+      target && leadPoint(target, 0)
+        ? leadAimPoint(
+            { x: originX, y: originY },
+            resolved,
+            target,
+            (seconds) => leadPoint(target, seconds),
+            (d) => flightSeconds(_flight, d, d / WATER_PARTICLE_SPEED),
+          )
+        : resolved;
     const dist = Math.max(10, distance(originX, originY, aimPoint.x, aimPoint.y));
     const wobble = (Math.random() - 0.5) * WATER_PARTICLE_WOBBLE + extraWobble;
     const dirX = (aimPoint.x - originX) / dist + wobble;
@@ -178,13 +191,14 @@ export class WaterParticle extends Phaser.GameObjects.Arc {
   /** The locked-on target only, none if aimed at a visitor, or, for a free shot, only an instrument whose body holds the aim point (usually none). */
   getCandidates(allSpinners: readonly Spinner[]): readonly Spinner[] {
     const lock = resolveShotLock(this._visitorLock, this._target !== null);
+    // An instrument ducked out of reach (a pop-up that is down) takes no water.
     return spinnersForShot(
       lock,
       this._target,
       allSpinners,
       { x: this._aimX, y: this._aimY },
       (s) => s.def.r,
-    );
+    ).filter((s) => !isDucked(s));
   }
 
   /** Recycles this particle from outside — a visitor's `tryBlock()` calls this when a blocker or sitter intercepts it. */

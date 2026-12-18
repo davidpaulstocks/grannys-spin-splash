@@ -19,6 +19,7 @@ import { Gun } from '../../entities/gun/Gun';
 import { WaterCannon } from '../../entities/waterParticle/WaterCannon';
 import { WaterJet } from '../../entities/waterParticle/WaterJet';
 import { WaterParticle, setShotFlight } from '../../entities/waterParticle/WaterParticle';
+import { isDucked } from '../../entities/spinner/spinnerLead';
 import { GIGS_PER_VENUE, gigFor } from '../../entities/world/gigs.data';
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { wallAreaFor } from '../../entities/world/wallBuilder';
@@ -74,9 +75,13 @@ export type { ConcertKit, ConcertKitConfig } from './concertKit.types';
 export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
   const { scene, world, talents, gun } = c;
   const wall = new ShowWall(scene, world, talents);
+  // The Concert moves its own musicians (concert/motion): the wall adds no random drift.
+  wall.ownMotion = true;
   wall.ghostSlotOf = (count) => ghostSlotFor(world.id, count);
   wall.layOut(c.seats, CONCERT_WALL_ACT, ghostReserve(c.seats, c.totalSeats));
   const band = (): typeof wall.spinners => wall.spinners;
+  // What the water, the aim and a press can reach: not a pop-up that is down or a belt seat at its wrap.
+  const targets = (): typeof wall.spinners => wall.spinners.filter((s) => !isDucked(s));
   // The same distance feel on every screen shape: the water's flight time follows the wall's depth.
   setShotFlight(depthProfileFor(view, wallAreaFor(world)));
   const granny = new Granny(
@@ -186,7 +191,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
     },
     onHit: (spinner, x, y) => juice.hit(spinner, scene.time.now, { x, y }),
     spinners: wall.spinners,
-    activeSpinners: band,
+    activeSpinners: targets,
     gun,
     frenzy,
     talents,
@@ -194,7 +199,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
   const tapBlast = new TapBlast({
     scene,
     input,
-    spinners: band,
+    spinners: targets,
     seatOf: (spinner) => wall.spinners.indexOf(spinner),
     gun: () => gun,
     live: () => true,
@@ -222,7 +227,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
     cannon,
     jet,
     gun,
-    activeSpinners: band,
+    activeSpinners: targets,
     visitorPoints: aimPoints,
   });
   const placeIndex = MAP_PLACES.findIndex((p) => p.id === world.id);
