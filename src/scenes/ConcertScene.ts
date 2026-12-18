@@ -29,6 +29,7 @@ import { saveManager } from '../systems/SaveManager';
 import type { ShowSceneData } from '../types/sceneData';
 import { COLOUR } from '../utils/colour';
 import { takeSeat, warmOpening } from './concert/concertBand';
+import { leaveByBus } from './concert/busDeparture';
 import { ConcertBank } from './concert/ConcertBank';
 import {
   makeConcertDebugHooks,
@@ -36,13 +37,9 @@ import {
   type ConcertDebugHooks,
 } from './concert/concertDebugHooks';
 import { TEMP_CONCERT_ECONOMY, type ConcertEconomy } from './concert/concertEconomy.types';
-import {
-  newConcertRun,
-  onFullBand,
-  runConcertFrame,
-  type ConcertRun,
-} from './concert/concertFrame';
+import { newConcertRun, runConcertFrame, type ConcertRun } from './concert/concertFrame';
 import { buildConcertKit, type ConcertKit } from './concert/concertKit';
+import { ConcertPadlocks } from './concert/ConcertPadlocks';
 import { PAUSE_FADE_MS } from './concert/concertPlay.data';
 import { CONCERT_SCENE } from './concert/concertRouting';
 import { seatsFor } from './concert/concertRules';
@@ -64,6 +61,7 @@ export class ConcertScene extends Phaser.Scene {
   private _kit!: ConcertKit;
   private _run!: ConcertRun;
   private _bank!: ConcertBank;
+  private _padlocks!: ConcertPadlocks;
 
   constructor() {
     super(CONCERT_SCENE);
@@ -123,7 +121,18 @@ export class ConcertScene extends Phaser.Scene {
     kit.leader?.setActs(opening.padlocks);
     kit.input.on('first-input', () => this._begin());
     kit.input.on('pause', () => this._pauseGame());
-    kit.meter.on('full', () => onFullBand(kit, run, this.time.now));
+    const [scene, bank, world] = [this, this._bank, this._world];
+    const onFreed = (): void => leaveByBus(this, run, bank);
+    this._padlocks = new ConcertPadlocks({
+      scene,
+      kit,
+      run,
+      bank,
+      store: saveManager,
+      world,
+      onFreed,
+    });
+    kit.meter.on('full', () => this._padlocks.fullBand(this.time.now));
     kit.meter.on('miniHigh', () => {
       audioOrchestra.onFrenzyNear();
       kit.lights.hintMissing();
@@ -145,8 +154,13 @@ export class ConcertScene extends Phaser.Scene {
   }
 
   override update(time: number, delta: number): void {
-    if (this._run.leaving || this._kit.juice.frozen(time)) return;
+    if (this._run.leaving || this._kit.juice.frozen(time) || this._padlocks.frozen) return;
     runConcertFrame(this._kit, this._run, this._bank, time, delta);
+  }
+
+  /** The tour bus has arrived from the last place: play carries on (Poki is told) without waiting for a press. */
+  begin(): void {
+    this._begin();
   }
 
   /** One more musician on stage, for nothing (a prize, the dev tools): saved; true when one was added. */

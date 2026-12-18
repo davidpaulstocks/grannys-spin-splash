@@ -175,3 +175,18 @@ export function firstCoined(bucket: string): void {
 export function minuteReached(minute: number): void {
   poki.measure('minute', String(minute), 'complete');
 }
+
+/** A padlock (1 to 3) of a place's Concert was broken: `padlock/<place bucket>-<n>/complete`. */
+export function padlockBroken(placeId: string, padlock: number): void {
+  poki.measure('padlock', actBucket(placeId, padlock), 'complete');
+}
+
+/** The tour bus left a place for the next: `bus/<from bucket>/complete`. */
+export function busRode(fromPlaceId: string): void {
+  poki.measure('bus', placeBucket(fromPlaceId), 'complete');
+}
+
+/** A big prize on the prize path was opened: `prize/<step>/complete`. */
+export function prizeOpened(step: number): void {
+  poki.measure('prize', String(step), 'complete');
+}

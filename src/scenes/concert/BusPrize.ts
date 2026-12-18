@@ -1,0 +1,137 @@
+/**
+ * The big prize on the prize path: the bus has stopped at the chest, which swells, bursts open in
+ * a ring of light and a fountain of coins, and shows what it held; a blaster it gave gets its
+ * reveal. The prizes are saved the moment the chest opens.
+ */
+
+import type Phaser from 'phaser';
+
+import { audioOrchestra } from '../../audio/AudioOrchestra';
+import { GUN_LADDER } from '../../entities/gun/gun.data';
+import { fetchGunArt } from '../../entities/gun/gunArtLoader';
+import { prizeOpened } from '../../systems/funnel';
+import { saveManager } from '../../systems/SaveManager';
+import { showGunReveal } from '../../ui/GunReveal';
+import { SPRITE_KEYS } from '../../assets/keys';
+import { COLOUR_HEX } from '../../utils/colour';
+import { formatCount } from '../../utils/formatCount';
+import { EASE } from '../../utils/tween';
+import { textStyle } from '../../utils/typography';
+import type { ClimaxFx } from '../show/climax/ClimaxFx';
+import { BUS_CHEST_MS, BUS_DEPTH, CHEST } from './bus.data';
+import { chestKey } from './busArt';
+import type { PrizeHaul } from './busRules';
+
+/** How long the coins fly, ms, and how far the amount rises, px. */
+const COIN_LIFE_MS = 900;
+const AMOUNT_RISE_PX = 90;
+
+/** What opening the chest needs. */
+export interface BusPrizeConfig {
+  readonly scene: Phaser.Scene;
+  readonly fx: ClimaxFx;
+  /** The chest's picture on the path (closed). */
+  readonly chest: Phaser.GameObjects.Image;
+  readonly haul: PrizeHaul;
+  /** The chest is open, the reveal (if any) has closed: the bus may drive on. */
+  readonly onDone: () => void;
+}
+
+/** The ladder place of blaster `id` (higher is stronger), or -1. */
+function rung(id: string): number {
+  return GUN_LADDER.findIndex((g) => g.id === id);
+}
+
+/** Opens the chest: saves the prizes, plays the burst, then the blaster's reveal when it gave one. */
+export function openBusPrize(c: BusPrizeConfig): void {
+  const { scene, fx, chest, haul } = c;
+  const before = saveManager.load().selectedGunId;
+  saveManager.save(haul.save);
+  for (const step of haul.steps) prizeOpened(step);
+  const blasterId = haul.blasterIds[haul.blasterIds.length - 1] ?? null;
+  if (blasterId !== null) fetchGunArt(scene, [blasterId]);
+  const rest = chest.scaleX;
+  const height = chest.displayHeight;
+  scene.tweens.add({
+    targets: chest,
+    scale: rest * CHEST.punch,
+    duration: CHEST.punchMs,
+    ease: EASE.bouncy,
+    onComplete: () => {
+      chest.setTexture(chestKey(scene, true));
+      chest.setScale((height * CHEST.punch) / chest.height);
+      burst(scene, fx, chest, haul.coins);
+      scene.tweens.add({
+        targets: chest,
+        scale: chest.scaleX / CHEST.punch,
+        duration: CHEST.punchMs,
+        ease: EASE.standardOut,
+      });
+    },
+  });
+  scene.time.delayedCall(BUS_CHEST_MS, () => {
+    if (blasterId === null || !scene.textures.exists(SPRITE_KEYS.gun(blasterId))) {
+      c.onDone();
+      return;
+    }
+    showGunReveal(scene, {
+      gunId: blasterId,
+      previousGunId: before,
+      // The prize is put in Granny's hands only when it is stronger than what she holds.
+      onUse: () => {
+        if (rung(blasterId) <= rung(before)) return;
+        saveManager.save({ ...saveManager.load(), selectedGunId: blasterId });
+      },
+      onLater: () => undefined,
+      onClosed: c.onDone,
+    });
+  });
+}
+
+/** The burst: a ring and a glow, a fountain of coins and the amount rising out of the chest. */
+function burst(
+  scene: Phaser.Scene,
+  fx: ClimaxFx,
+  chest: Phaser.GameObjects.Image,
+  coins: number,
+): void {
+  const x = chest.x;
+  const y = chest.y - chest.displayHeight / 2;
+  audioOrchestra.accent('golden');
+  fx.ringAt(x, y, CHEST.ringReach);
+  fx.glowAt(x, y, CHEST.ringReach);
+  const count = fx.lowPower ? Math.round(CHEST.coins / 2) : CHEST.coins;
+  for (let i = 0; i < count; i++) {
+    const spread = (i / (count - 1) - 0.5) * 2;
+    fx.coin(
+      x,
+      y,
+      spread * CHEST.coinSpeed * 0.5,
+      -CHEST.coinSpeed * (0.7 + 0.3 * Math.abs(Math.sin(i * 1.7))),
+      COIN_LIFE_MS,
+    );
+  }
+  if (coins <= 0) return;
+  const amount = scene.add
+    .text(
+      x,
+      y,
+      `+${formatCount(coins)}`,
+      textStyle('displayL', COLOUR_HEX.sunnyGold, COLOUR_HEX.ink),
+    )
+    .setOrigin(0.5)
+    .setDepth(BUS_DEPTH.fx);
+  scene.tweens.add({
+    targets: amount,
+    y: y - AMOUNT_RISE_PX,
+    duration: COIN_LIFE_MS,
+    ease: EASE.standardOut,
+    onComplete: () =>
+      scene.tweens.add({
+        targets: amount,
+        alpha: 0,
+        duration: 200,
+        onComplete: () => amount.destroy(),
+      }),
+  });
+}
