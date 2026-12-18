@@ -101,12 +101,12 @@ export class GhostSeat extends Phaser.GameObjects.Container {
     scene.add.existing(this);
   }
 
-  /** The ghost's place on screen (a pour flies its coins here). */
+  /** Where it is (coins fly here). */
   get point(): { x: number; y: number } {
     return { x: this.x, y: this.y };
   }
 
-  /** The ghost's centre and ring radius as it will stand (null before the first refresh). */
+  /** Its centre and ring radius (null before the first refresh). */
   get home(): { x: number; y: number; radius: number } | null {
     return this._spot;
   }
