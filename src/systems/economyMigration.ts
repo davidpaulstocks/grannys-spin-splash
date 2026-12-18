@@ -10,6 +10,9 @@
  */
 
 import { GUN_DEFS } from '../entities/gun/gun.data';
+import { MAP_PLACES } from '../entities/world/mapPlaces.data';
+import { CONCERT_BANK_CAP_RUNGS, PADLOCKS } from '../scenes/concert/concert.data';
+import { seatsFor } from '../scenes/concert/concertRules';
 import type { SaveData } from '../types/save';
 
 /** The economy a save is written under now. */
@@ -28,4 +31,23 @@ export function migrateEconomy(save: SaveData): SaveData {
   const price = nextRungPrice(save);
   const cap = price === null ? save.vault : Math.floor(price * MIGRATED_BANK_RUNGS);
   return { ...save, vault: Math.min(save.vault, cap), economyVersion: ECONOMY_VERSION };
+}
+
+/**
+ * The Concert's one-time migration (pure): every place an older save had restored counts as
+ * complete (its bandleader freed, its whole band seated), and the bank is cut, once, to
+ * CONCERT_BANK_CAP_RUNGS times `nextConcertPrice` (never raised; no cut when the price is null).
+ * A save already migrated is returned as it is.
+ */
+export function migrateConcert(save: SaveData, nextConcertPrice: number | null): SaveData {
+  if (save.concertMigrated) return save;
+  const concert = { ...(save.concert ?? {}) };
+  for (const place of MAP_PLACES) {
+    if ((save.showStars?.[place.id] ?? 0) > 0) {
+      concert[place.id] = { seats: seatsFor(place.id), padlocks: PADLOCKS };
+    }
+  }
+  const cap =
+    nextConcertPrice === null ? save.vault : Math.floor(nextConcertPrice * CONCERT_BANK_CAP_RUNGS);
+  return { ...save, concert, vault: Math.min(save.vault, cap), concertMigrated: true };
 }

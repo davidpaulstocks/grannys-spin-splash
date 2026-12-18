@@ -80,6 +80,14 @@ export interface SaveData {
   purchaseLockArmed: boolean;
   /** The coins on the map and which have been collected. Absent from older saves; the default-merge fills in none. */
   mapCoins: MapCoinSet;
+  /** The Never-Ending Concert, per place id: musicians seated and padlocks broken (scenes/concert/concertState.ts). Absent from older saves; the default-merge fills in `{}`. */
+  concert: Record<string, ConcertPlace>;
+  /** How well the freed bandleaders throw water (0 = none bought). Absent from older saves; the default-merge fills in 0. */
+  concertHelperLevel: number;
+  /** True once the Concert's one-time migration (restored places complete, bank capped) has run (systems/economyMigration.ts). Absent from older saves; read as false. */
+  concertMigrated: boolean;
+  /** Big-prize steps already claimed on the prize path (scenes/concert/prizePath.ts). Absent from older saves; the default-merge fills in `[]`. */
+  prizesClaimed: number[];
   /** The Grand Finale's button has appeared on the map with its fanfare (once, when the last place is restored). Absent from older saves; the default-merge fills in false. */
   finaleSeen: boolean;
   /** The gestures (hold, tap, sweep) the player has performed in a show, so the hint hand stops teaching them. Absent from older saves; the default-merge fills in `[]`. */
@@ -99,6 +107,12 @@ export interface SaveData {
    * "has this person ever played".
    */
   hasPlayed: boolean;
+}
+
+/** One place's Concert: the musicians on its stage and the padlocks of its cage already broken (0 to 3). */
+export interface ConcertPlace {
+  seats: number;
+  padlocks: number;
 }
 
 export interface SaveMigration<From, To> {

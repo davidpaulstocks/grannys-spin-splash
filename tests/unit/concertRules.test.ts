@@ -1,0 +1,158 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+
+import { MAP_PLACES } from '../../src/entities/world/mapPlaces.data';
+import {
+  buyBarShown,
+  nextMilestone,
+  nextPlaceId,
+  openingState,
+  padlockDue,
+  padlockMilestones,
+  scheduleInputs,
+  seatsFor,
+} from '../../src/scenes/concert/concertRules';
+import {
+  addSeat,
+  breakPadlock,
+  currentPlaceId,
+  freedCount,
+  isComplete,
+  levelUpHelpers,
+  placeState,
+} from '../../src/scenes/concert/concertState';
+import { HELPER_LEVEL_MAX } from '../../src/scenes/concert/concert.data';
+import { SaveManager } from '../../src/systems/SaveManager';
+import { migrateConcert } from '../../src/systems/economyMigration';
+import type { SaveData } from '../../src/types/save';
+
+function fresh(): SaveData {
+  localStorage.clear();
+  return new SaveManager().load();
+}
+
+describe('seats and padlocks', () => {
+  it('seats the first four places 8, 9, 10, 11', () => {
+    expect(['garden', 'kitchen', 'workshop', 'toyshop'].map(seatsFor)).toEqual([8, 9, 10, 11]);
+  });
+  it('adds one seat every two places after that, never below the one before', () => {
+    for (const p of MAP_PLACES) expect(seatsFor(p.id)).toBeGreaterThanOrEqual(1);
+    expect(seatsFor(MAP_PLACES[4].id)).toBe(12);
+    expect(seatsFor(MAP_PLACES[5].id)).toBe(12);
+    expect(seatsFor(MAP_PLACES[6].id)).toBe(13);
+  });
+  it('puts the padlocks at ceil 0.5n, ceil 0.75n, n', () => {
+    expect(padlockMilestones(8)).toEqual([4, 6, 8]);
+    expect(padlockMilestones(9)).toEqual([5, 7, 9]);
+    expect(padlockMilestones(11)).toEqual([6, 9, 11]);
+  });
+  it('names the next milestone and ends after three', () => {
+    expect(nextMilestone(8, 0)).toBe(4);
+    expect(nextMilestone(8, 2)).toBe(8);
+    expect(nextMilestone(8, 3)).toBeNull();
+  });
+  it('breaks a padlock only when the band is seated to the mark and all playing', () => {
+    expect(padlockDue(8, 4, 4, 0)).toBe(true);
+    expect(padlockDue(8, 3, 3, 0)).toBe(false);
+    expect(padlockDue(8, 5, 4, 0)).toBe(false);
+    expect(padlockDue(8, 8, 8, 3)).toBe(false);
+  });
+});
+
+describe('the buy bar', () => {
+  const base = { coins: 0, nextBlasterPrice: 1000, padlocks: 0, freed: 0, blasterSeen: false };
+  it('shows only MUSICIAN at first', () => {
+    expect(buyBarShown(base)).toEqual({ musician: true, blaster: false, helper: false });
+  });
+  it('shows BLASTER at half its price, after a padlock, or once seen', () => {
+    expect(buyBarShown({ ...base, coins: 500 }).blaster).toBe(true);
+    expect(buyBarShown({ ...base, coins: 499 }).blaster).toBe(false);
+    expect(buyBarShown({ ...base, padlocks: 1 }).blaster).toBe(true);
+    expect(buyBarShown({ ...base, blasterSeen: true }).blaster).toBe(true);
+  });
+  it('never shows BLASTER when every blaster is owned', () => {
+    expect(buyBarShown({ ...base, nextBlasterPrice: null, padlocks: 2 }).blaster).toBe(false);
+  });
+  it('shows HELPER after the first bandleader is freed', () => {
+    expect(buyBarShown({ ...base, freed: 1 }).helper).toBe(true);
+  });
+});
+
+describe('opening, next place and schedule inputs', () => {
+  it('opens a fresh place with one musician and no padlocks', () => {
+    expect(openingState('garden', undefined)).toEqual({ seats: 1, padlocks: 0 });
+  });
+  it('resumes saved seats, clamped to the place', () => {
+    expect(openingState('garden', { seats: 5, padlocks: 1 })).toEqual({ seats: 5, padlocks: 1 });
+    expect(openingState('garden', { seats: 99, padlocks: 1 }).seats).toBe(8);
+  });
+  it('opens a complete place with every seat', () => {
+    expect(openingState('garden', { seats: 2, padlocks: 3 })).toEqual({ seats: 8, padlocks: 3 });
+  });
+  it('follows MAP_PLACES for the next place', () => {
+    expect(nextPlaceId('garden')).toBe('kitchen');
+    expect(nextPlaceId(MAP_PLACES[MAP_PLACES.length - 1].id)).toBeNull();
+    expect(nextPlaceId('nowhere')).toBeNull();
+  });
+  it('reports the place index and whether the last padlock is next', () => {
+    expect(scheduleInputs('kitchen', 6, 2)).toEqual({
+      placeIndex: 1,
+      seated: 6,
+      lastPadlockDue: true,
+    });
+    expect(scheduleInputs('kitchen', 6, 1).lastPadlockDue).toBe(false);
+  });
+});
+
+describe('concert state in the save', () => {
+  let save: SaveData;
+  beforeEach(() => {
+    save = fresh();
+  });
+  it('a fresh save has empty concert fields', () => {
+    expect(save.concert).toEqual({});
+    expect(save.concertHelperLevel).toBe(0);
+    expect(currentPlaceId(save)).toBe('garden');
+  });
+  it('an old save with no concert fields reads through the default-merge', () => {
+    const { concert: _c, concertHelperLevel: _h, prizesClaimed: _p, ...rest } = save;
+    void _c;
+    void _h;
+    void _p;
+    localStorage.setItem('grannySpinSplash.save.v1', JSON.stringify(rest));
+    const loaded = new SaveManager().load();
+    expect(loaded.concert).toEqual({});
+    expect(loaded.concertHelperLevel).toBe(0);
+    expect(loaded.prizesClaimed).toEqual([]);
+  });
+  it('adds seats up to the place total and breaks three padlocks', () => {
+    for (let i = 0; i < 20; i += 1) save = addSeat(save, 'garden');
+    expect(placeState(save, 'garden').seats).toBe(8);
+    save = breakPadlock(breakPadlock(save, 'garden'), 'garden');
+    expect(isComplete(save, 'garden')).toBe(false);
+    save = breakPadlock(save, 'garden');
+    expect(isComplete(save, 'garden')).toBe(true);
+    expect(freedCount(save)).toBe(1);
+    expect(currentPlaceId(save)).toBe('kitchen');
+  });
+  it('caps helper levels', () => {
+    for (let i = 0; i < HELPER_LEVEL_MAX + 3; i += 1) save = levelUpHelpers(save);
+    expect(save.concertHelperLevel).toBe(HELPER_LEVEL_MAX);
+  });
+});
+
+describe('the concert migration', () => {
+  it('counts restored places as complete and caps the bank once', () => {
+    const save: SaveData = { ...fresh(), vault: 1_000_000, showStars: { garden: 3, kitchen: 1 } };
+    const out = migrateConcert(save, 1000);
+    expect(isComplete(out, 'garden')).toBe(true);
+    expect(isComplete(out, 'kitchen')).toBe(true);
+    expect(isComplete(out, 'workshop')).toBe(false);
+    expect(out.vault).toBe(1500);
+    expect(out.concertMigrated).toBe(true);
+    expect(migrateConcert({ ...out, vault: 999_999 }, 1000).vault).toBe(999_999);
+  });
+  it('never raises a small bank and leaves the bank when no price is known', () => {
+    expect(migrateConcert({ ...fresh(), vault: 10 }, 1000).vault).toBe(10);
+    expect(migrateConcert({ ...fresh(), vault: 5000 }, null).vault).toBe(5000);
+  });
+});
