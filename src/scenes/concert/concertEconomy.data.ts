@@ -23,7 +23,7 @@ export const SEATS_EVERY_PLACES = 2;
 export const PLACE_COUNT = 25;
 
 /** Blaster ladder rungs a player is expected to climb in each place (rung 0 is the starter). */
-export const RUNGS_PER_PLACE = 3;
+export const RUNGS_PER_PLACE = 1;
 
 /** Seat and blaster waits stop growing with the place after these, so a late place is never a wall. */
 export const SEAT_GROWTH_PLACE_CAP = 5;
@@ -33,18 +33,23 @@ export const SEAT_RUNG_PROGRESS_PLACES = 1;
 /** Past those places, the share of that speed-up seats are priced for. */
 export const SEAT_RUNG_PROGRESS_LATER = 1;
 /** Seconds of the nominal band's income a seat costs, by the seat's number (seat 2 first). */
-export const SEAT_WAIT_S: readonly number[] = [3.8, 8.8, 10, 10.5, 10.5, 10, 10];
+export const SEAT_WAIT_S: readonly number[] = [3.8, 9, 10.5, 11.5, 12, 12, 12];
 /** Each seat past the table costs this many seconds more than the one before. */
 export const SEAT_WAIT_EXTRA_STEP_S = 0.2;
 /** Every place costs this much more (a share of the Garden's) in seconds, so later places run longer. */
-export const SEAT_WAIT_PLACE_STEP = 0.4;
+export const SEAT_WAIT_PLACE_STEP = 0.3;
 
-/** Seconds of the nominal band's income a blaster costs. */
-export const BLASTER_WAIT_S = 14.4;
+/** Seconds of the nominal band's income a blaster costs (from the rung after the table below). */
+export const BLASTER_WAIT_S = 38;
+/**
+ * The first blasters' waits (rung 1 first), in the same unit: a small first win, then a long wait
+ * for the second so a blaster is an event, never a stream.
+ */
+export const BLASTER_WAIT_TABLE_S: readonly number[] = [28, 100];
 /** A blaster is priced against this share of the full band (about the first padlock's size). */
 export const BLASTER_REF_SHARE = 0.5;
 /** Each place makes a blaster this much dearer (a share of the Garden's), so about `RUNGS_PER_PLACE` are bought per place. */
-export const BLASTER_PLACE_STEP = 0.4;
+export const BLASTER_PLACE_STEP = 0.15;
 /** A blaster appears on the buy bar once this share of its price is held. */
 export const BLASTER_DISCLOSE_SHARE = 0.5;
 
@@ -95,3 +100,17 @@ export const MULT_SAMPLE_S = 10;
 export const VARIANT_PRICE_BASIS = 1.2;
 /** The Garden is a player's first minutes, before any front: it is priced as it was; later places use the basis. */
 export const VARIANT_PRICE_FROM_PLACE = 1;
+
+/** The first this-many seconds of play are what the income ledger totals (the owner's first ten minutes). */
+export const INCOME_WINDOW_S = 600;
+
+/**
+ * The most the stacked income multipliers (musician variants, a golden hour or a guest's solo,
+ * helpers) may lift a band over its nominal income. Without it a gold-and-rainbow band in a golden
+ * hour with six helpers paid 15 times as much; groove, blaster and Splash Frenzy are not in it.
+ */
+export const STACK_CAP = 6;
+/** A model player holds off buying a seat when the shown blaster is this many seconds of income away (they save for it). */
+export const SAVING_WINDOW_S = 12;
+/** No blaster arrives sooner than this after the one before (a prize blaster is held until it has passed); the model's stand-in for the game's pause. */
+export const BLASTER_PAUSE_S = 60;

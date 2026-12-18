@@ -125,7 +125,7 @@ describe('the tour bus', () => {
     expect(haul.steps).toEqual([5]);
     expect(haul.coins).toBeGreaterThan(0);
     expect(haul.save.vault).toBe(save.vault + haul.coins);
-    expect(haul.blasterIds).toHaveLength(2);
+    expect(haul.blasterIds).toHaveLength(1);
     expect(haul.save.prizesClaimed).toEqual([5]);
     const again = collectPrizes(haul.save);
     expect(again.steps).toEqual([]);
@@ -139,7 +139,7 @@ describe('the tour bus', () => {
     const save = freed(2);
     const first = collectPrizes(save).blasterIds;
     const owned = { ...save, unlockedGuns: [...save.unlockedGuns, ...first] };
-    expect(collectPrizes(owned).blasterIds).toHaveLength(2);
+    expect(collectPrizes(owned).blasterIds).toHaveLength(1);
     expect(collectPrizes(owned).blasterIds).not.toEqual(first);
   });
 });

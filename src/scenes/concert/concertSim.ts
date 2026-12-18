@@ -1,9 +1,9 @@
 import { GUN_LADDER } from '../../entities/gun/gun.data';
 import {
   BLASTER_DISCLOSE_SHARE,
+  BLASTER_PAUSE_S,
   BUS_S,
   CLIMAX_S,
-  HELPER_MAX_LEVEL,
   PADLOCK_ACHIEVE_S,
   FRONT_FULL_SHARE,
   MULT_SAMPLE_S,
@@ -11,6 +11,8 @@ import {
   PLACE_COUNT,
   RAIN_REACH_SHARE,
   SIM_SEED,
+  INCOME_WINDOW_S,
+  SAVING_WINDOW_S,
   PLAYER_SKILL,
   REACTION_S,
   SIM_STEP_S,
@@ -30,51 +32,19 @@ import { firstFrontMs, nextFrontGapMs, pickFront } from './events/weatherRules';
 import { multiplierOf, rollShiny, rollWet } from './variants/variantRules';
 import { averageMultiplier } from './variants/variantRules';
 import type { VariantKind } from './variants/variant.data';
+import { helperLevel, seededRandom } from './concertSimUtil';
+import { emptyIncome, splitBandIncome } from './concertSimLedger';
+import type { Item, Offer, PlayerKind, SimResult } from './concertSim.types';
 import {
   blasterPrice,
+  helperMultiplier,
+  incomePerMusician,
   incomePerSecond,
   padlockBonus,
   passiveIncome,
   seatPrice,
   seatsForPlace,
 } from './concertEconomy';
-
-/** Which model player to simulate. */
-export type PlayerKind = keyof typeof PLAYER_SKILL;
-
-/** What a simulated session produced. */
-export interface SimResult {
-  /** Seconds at which each purchase was made. */
-  readonly purchaseAt: number[];
-  /** What each purchase was, in step with `purchaseAt`. */
-  readonly purchaseKind: Item[];
-  /** Seconds from each purchase (or the start) until the next item was affordable, with the moment it became so. */
-  readonly waits: { readonly at: number; readonly wait: number }[];
-  /** Seconds at which the first seat became affordable. */
-  firstAffordableAt: number;
-  /** Seconds at which the first new blaster was bought (Infinity if never). */
-  firstBlasterAt: number;
-  /** Seconds at which each Gold Record was won (prize 1 first). */
-  readonly prizeAt: number[];
-  /** Seconds at which each place was restored. */
-  readonly restoredAt: number[];
-  /** The blaster rung held as each place was restored. */
-  readonly rungAtRestore: number[];
-  /** The most the bank ever held, as a multiple of the dearest item on the bar. */
-  maxBankRatio: number;
-  /** Seconds at which that peak happened. */
-  maxBankRatioAt: number;
-  /** The band's mean variant multiplier, sampled through play (seconds of play, multiplier). */
-  readonly multSamples: { readonly at: number; readonly mult: number }[];
-  /** The biggest number seen: a price, a bonus, an income or the bank. */
-  maxNumber: number;
-}
-
-export type Item = 'seat' | 'blaster';
-interface Offer {
-  readonly kind: Item;
-  readonly price: number;
-}
 
 /**
  * Plays a whole concert journey as a model player: buys the visible item it can afford (blaster
@@ -100,8 +70,12 @@ export function simulateConcert(
     maxBankRatio: 0,
     maxBankRatioAt: 0,
     multSamples: [],
+    blasterAt: [],
+    income: emptyIncome(),
+    maxStack: 0,
     maxNumber: 0,
   };
+  const ledger = emptyIncome();
   let bank = 0;
   let place = 0;
   let seats = 1;
@@ -114,10 +88,14 @@ export function simulateConcert(
   /** Seconds in which the player could buy (the climax and the bus do not count). */
   let playClock = 0;
   let lastPurchasePlay = 0;
+  let lastKind: Item | 'start' = 'start';
   let affordableSince: number | null = null;
   let nextActionAt = 0;
   /** The blaster button is introduced once (half its price held, or the first padlock) and then stays. */
   let blasterShown = false;
+  /** No blaster arrives before this play second (the pause after each one); a prize blaster waits for it. */
+  let pauseUntil = 0;
+  let pendingPrizeRungs = 0;
   const lastRung = GUN_LADDER.length - 1;
   const rng = seededRandom(SIM_SEED);
   /** Variants by seat in the current place, and whether any shiny has ever been seen. */
@@ -139,7 +117,7 @@ export function simulateConcert(
     const list: Offer[] = [];
     if (seats < seatsForPlace(place))
       list.push({ kind: 'seat', price: seatPrice(place, seats + 1) });
-    if (rung < lastRung) {
+    if (rung < lastRung && playClock >= pauseUntil) {
       const price = blasterPrice(rung + 1);
       if (bank >= price * BLASTER_DISCLOSE_SHARE) blasterShown = true;
       if (blasterShown) list.push({ kind: 'blaster', price });
@@ -174,11 +152,31 @@ export function simulateConcert(
       result.multSamples.push({ at: playClock, mult: averageMultiplier(variants, seats) });
       nextSample += MULT_SAMPLE_S;
     }
-    bank +=
-      (incomePerSecond(seats, rung, place, helperLevel(place), skill, bandMult) +
-        passiveTotal(place)) *
-      SIM_STEP_S;
+    const bandIncome = incomePerSecond(seats, rung, place, helperLevel(place), skill, bandMult);
+    const nominal = seats * incomePerMusician(rung) * skill;
+    const helperMult = helperMultiplier(place, helperLevel(place));
+    result.maxStack = Math.max(result.maxStack, bandIncome / Math.max(1e-9, nominal));
+    if (playClock <= INCOME_WINDOW_S) {
+      splitBandIncome(
+        ledger,
+        nominal,
+        helperMult,
+        bandIncome,
+        variants,
+        seats,
+        frontKind === 'goldenHour',
+        SIM_STEP_S,
+      );
+      ledger.passive += passiveTotal(place) * SIM_STEP_S;
+    }
+    bank += (bandIncome + passiveTotal(place)) * SIM_STEP_S;
 
+    if (pendingPrizeRungs > 0 && playClock >= pauseUntil && rung < lastRung) {
+      rung++;
+      pendingPrizeRungs--;
+      result.blasterAt.push(t);
+      pauseUntil = playClock + BLASTER_PAUSE_S;
+    }
     for (let i = 0; i < PADLOCK_SHARES.length; i++) {
       const size =
         padlockMilestones(seatsForPlace(place), MAP_PLACES[place]?.id)[i] ?? seatsForPlace(place);
@@ -190,14 +188,18 @@ export function simulateConcert(
       ) {
         padlocks++;
         totalPadlocks++;
-        bank += padlockBonus(place, i);
+        const bonus = padlockBonus(place, i);
+        bank += bonus;
+        if (playClock <= INCOME_WINDOW_S) ledger.padlock += bonus;
         const step = totalPadlocks + PATH_HEAD_START;
         const prize = isPrizeStep(step) ? prizeAt(step) : null;
         if (prize) {
           const income = incomePerSecond(seats, rung, place, helperLevel(place), 1);
           const chest = prize.kind === 'coins' || prize.kind === 'golden' ? PRIZE_CHEST_S : 0;
-          bank += income * (PRIZE_BONUS_S * RECORD_AVG_MULT + chest);
-          if (prize.kind === 'blaster') rung = Math.min(lastRung, rung + PRIZE_BLASTER_RUNGS);
+          const prizeCoins = income * (PRIZE_BONUS_S * RECORD_AVG_MULT + chest);
+          bank += prizeCoins;
+          if (playClock <= INCOME_WINDOW_S) ledger.prize += prizeCoins;
+          if (prize.kind === 'blaster') pendingPrizeRungs += PRIZE_BLASTER_RUNGS;
           result.prizeAt.push(t);
         }
         if (i === 0) blasterShown = true;
@@ -217,7 +219,11 @@ export function simulateConcert(
 
     const list = offers();
     const cheapest = list.reduce((m, o) => Math.min(m, o.price), Infinity);
-    const dearest = list.reduce((m, o) => Math.max(m, o.price), 0);
+    const waiting = rung < lastRung && blasterShown && playClock < pauseUntil;
+    const dearest = Math.max(
+      list.reduce((m, o) => Math.max(m, o.price), 0),
+      waiting ? blasterPrice(rung + 1) : 0,
+    );
     if (list.length > 0 && bank / dearest > result.maxBankRatio) {
       result.maxBankRatio = bank / dearest;
       result.maxBankRatioAt = t;
@@ -225,13 +231,18 @@ export function simulateConcert(
     result.maxNumber = Math.max(result.maxNumber, bank, dearest);
     if (affordableSince === null && bank >= cheapest) {
       affordableSince = t;
-      result.waits.push({ at: t, wait: playClock - lastPurchasePlay });
+      result.waits.push({ at: t, wait: playClock - lastPurchasePlay, after: lastKind });
       if (result.firstAffordableAt === Infinity) result.firstAffordableAt = t;
     }
     if (affordableSince === null || t < nextActionAt) continue;
+    const blaster = list.find((o) => o.kind === 'blaster');
+    const saving =
+      blaster !== undefined &&
+      bank < blaster.price &&
+      blaster.price - bank <= SAVING_WINDOW_S * (bandIncome + passiveTotal(place));
     const pick =
       list.find((o) => o.kind === 'blaster' && bank >= o.price) ??
-      list.find((o) => o.kind === 'seat' && bank >= o.price);
+      (saving ? undefined : list.find((o) => o.kind === 'seat' && bank >= o.price));
     if (!pick) continue;
     bank -= pick.price;
     if (pick.kind === 'seat') {
@@ -240,14 +251,18 @@ export function simulateConcert(
       if (rollShiny(purchases, shinySeen, rng)) give(seats - 1, 'shiny');
     } else if (pick.kind === 'blaster') {
       rung++;
+      pauseUntil = playClock + BLASTER_PAUSE_S;
+      result.blasterAt.push(t);
       if (result.firstBlasterAt === Infinity) result.firstBlasterAt = t;
     }
     result.purchaseAt.push(t);
     result.purchaseKind.push(pick.kind);
     lastPurchasePlay = playClock;
+    lastKind = pick.kind;
     affordableSince = null;
     nextActionAt = t + reaction;
   }
+  result.income = ledger;
   return result;
 
   /** Passive coins a second from the first `restored` places. */
@@ -258,19 +273,5 @@ export function simulateConcert(
   }
 }
 
-/** The helper level in the place with index `place`: one step per place freed, up to the cap (no purchase). */
-export function helperLevel(place: number): number {
-  return Math.min(HELPER_MAX_LEVEL, place);
-}
-
-/** A small seeded random source (mulberry32), so the simulation is the same every run. */
-export function seededRandom(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+export type { Item, PlayerKind, SimResult } from './concertSim.types';
+export { helperLevel, seededRandom } from './concertSimUtil';

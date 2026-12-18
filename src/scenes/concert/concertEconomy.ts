@@ -8,6 +8,7 @@ import {
   BLASTER_PLACE_STEP,
   BLASTER_REF_SHARE,
   BLASTER_WAIT_S,
+  BLASTER_WAIT_TABLE_S,
   BLASTER_GROWTH_PLACE_CAP,
   SEAT_GROWTH_PLACE_CAP,
   HELPER_FASTEST_MS,
@@ -28,6 +29,7 @@ import {
   SEAT_RUNG_PROGRESS_PLACES,
   SEAT_WAIT_EXTRA_STEP_S,
   SEAT_WAIT_PLACE_STEP,
+  STACK_CAP,
   SEAT_WAIT_S,
   VARIANT_PRICE_BASIS,
   VARIANT_PRICE_FROM_PLACE,
@@ -106,8 +108,15 @@ export function incomePerSecond(
   skill: number,
   bandMultiplier = 1,
 ): number {
-  return (
-    seats * incomePerMusician(rung) * helperMultiplier(freed, helperLevel) * skill * bandMultiplier
+  const stack = Math.min(STACK_CAP, helperMultiplier(freed, helperLevel) * bandMultiplier);
+  return seats * incomePerMusician(rung) * stack * skill;
+}
+
+/** What variants, fronts and guests may add to one musician's pay: their product, never more than `STACK_CAP`. */
+export function cappedStack(...factors: number[]): number {
+  return Math.min(
+    STACK_CAP,
+    factors.reduce((a, b) => a * b, 1),
   );
 }
 
@@ -123,16 +132,26 @@ export function seatPrice(place: number, seat: number): number {
   return roundPrice(scaled * (seat - 1) * priceBasis(rung, place));
 }
 
-/** Price of blaster rung `rung` (1 and up): seconds of half the full band's income with the blaster before it. */
-export function blasterPrice(rung: number): number {
+/** The formula's price of blaster rung `rung` before the "never cheaper than the one before" floor. */
+function rawBlasterPrice(rung: number): number {
   const place = rungPlace(rung);
   return roundPrice(
-    BLASTER_WAIT_S *
+    (BLASTER_WAIT_TABLE_S[rung - 1] ?? BLASTER_WAIT_S) *
       (1 + BLASTER_PLACE_STEP * Math.min(place, BLASTER_GROWTH_PLACE_CAP)) *
       BLASTER_REF_SHARE *
       seatsForPlace(place) *
       priceBasis(rung - 1, place),
   );
+}
+
+const blasterPrices: number[] = [0];
+
+/** Price of blaster rung `rung` (1 and up): seconds of half the full band's income with the blaster before it, never below the rung before's price. */
+export function blasterPrice(rung: number): number {
+  for (let r = blasterPrices.length; r <= rung; r++) {
+    blasterPrices[r] = Math.max(rawBlasterPrice(r), blasterPrices[r - 1] ?? 0);
+  }
+  return blasterPrices[rung] ?? 0;
 }
 
 /** Coins a second a restored `place` pays while the player is elsewhere. */

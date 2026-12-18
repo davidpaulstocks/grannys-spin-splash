@@ -10,7 +10,7 @@ export const PRIZE_BONUS_S = 15;
 /** Seconds of income a coin chest (and, until gold seats exist, a golden musician) pays. */
 export const PRIZE_CHEST_S = 60;
 /** Blaster rungs a blaster prize gives at once. */
-export const PRIZE_BLASTER_RUNGS = 2;
+export const PRIZE_BLASTER_RUNGS = 1;
 /** The Gold Record's coin multipliers by rarity (common, rare, epic, legendary). */
 export const RECORD_COIN_MULT = [1, 2, 4, 8] as const;
 /** The calculated final odds of each rarity after the three climbs (sums to 1). */

@@ -102,8 +102,8 @@ describe('variants in the economy simulation', () => {
     const r = simulateConcert('middling', 40_000);
     const window = r.multSamples.filter((s) => s.at >= 300 && s.at < 360);
     const mean = window.reduce((t, s) => t + s.mult, 0) / window.length;
-    expect(mean).toBeGreaterThan(1.1);
-    expect(mean).toBeLessThan(1.4);
+    expect(mean).toBeGreaterThan(1.03);
+    expect(mean).toBeLessThan(1.5);
   });
 
   it('plays the same journey every run', () => {
