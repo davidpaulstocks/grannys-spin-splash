@@ -9,6 +9,7 @@
 
 import { audioBus } from './AudioBus';
 import { chordPitches } from './asmr/chordTones';
+import { coinSong } from './orchestra/CoinSong';
 import { Conductor } from './orchestra/Conductor';
 import type { EntranceEvent } from './orchestra/entrance';
 import { EntranceDirector } from './orchestra/EntranceDirector';
@@ -37,7 +38,6 @@ import { compositePlayer } from './orchestra/synth/SynthPlayer';
 import { resolveScore } from './scores';
 
 export type { OrchestraNote, OrchestraSpinnerSnapshot };
-
 /** The sub-bus the game's one band plays on (the map fades a place's band on it, leaving the master to the ad fades). */
 export const BAND_BUS = 'band';
 
@@ -226,6 +226,12 @@ export class AudioOrchestra extends OrchestraCore {
     const { ctx, graph, conductor } = live;
     const { step, time } = this._at(live);
     playAccent(conductor, ctx, graph, accent, step, time, level);
+  }
+
+  /** A coin landed at `nowMs`: sings the next note up the band's scale. */
+  coinLanded(nowMs: number): void {
+    const live = this._live();
+    if (live) coinSong.land(live, nowMs, this._at(live));
   }
 
   /** The final-countdown tick. Unquantised: it has to agree with the clock on screen, not the bar line. */

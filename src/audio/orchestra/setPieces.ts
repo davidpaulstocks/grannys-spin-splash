@@ -198,6 +198,19 @@ export function playAccent(
   }
 }
 
+/** One coin's note on the palette's chime: an absolute scale note, moved by the palette's octave shift. */
+export function playCoinNote(
+  conductor: Conductor,
+  ctx: BaseAudioContext,
+  graph: OrchestraGraph,
+  midi: number,
+  step: number,
+  at: number,
+): void {
+  const shift = resolvePalette(conductor.score).shift('chime');
+  palettePlayer(conductor, ctx, graph)('chime', step, at, { midi: midi + shift, gain: 0.22 });
+}
+
 /** The final-countdown tick: claves, and on the last seconds a low boom under it. */
 export function playCountdownTick(
   conductor: Conductor,
