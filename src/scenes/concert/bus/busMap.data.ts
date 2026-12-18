@@ -1,21 +1,57 @@
 /** Every number of the tour bus's ride over the painted adventure map (bus/, TourBus). Times are ms, sizes logical px of the map. */
 
-/** The ride's phases, by length, with and without a chest on the way. The whole ride stays under `RIDE_MAX_MS` (a prize's blaster reveal, which closes by itself, is extra). */
+/**
+ * The ride's phases, by length, with and without a chest on the way, for a player's first ride of a
+ * session and for later ones (owner, 2026-12-18: the first ride "was too fast. I barely saw what
+ * happened"). `linger` is the beat on the place just freed (in colour, its creature waving), `drive`
+ * the bus along the painted road, `arrive` the slow reveal of the next place's name and landmark.
+ * No ride is longer than its `RIDE_MAX_MS` (a prize's blaster reveal, which closes by itself, is extra).
+ */
 export const RIDE_PHASES = {
-  plain: { fadeIn: 200, linger: 450, toChest: 0, chest: 0, drive: 1500, arrive: 600, fadeOut: 240 },
+  plain: {
+    fadeIn: 250,
+    linger: 1000,
+    toChest: 0,
+    chest: 0,
+    drive: 1900,
+    arrive: 1100,
+    fadeOut: 250,
+  },
   chest: {
-    fadeIn: 200,
-    linger: 350,
-    toChest: 600,
+    fadeIn: 250,
+    linger: 800,
+    toChest: 1000,
     chest: 950,
-    drive: 700,
-    arrive: 420,
-    fadeOut: 220,
+    drive: 900,
+    arrive: 900,
+    fadeOut: 250,
+  },
+  firstPlain: {
+    fadeIn: 300,
+    linger: 1700,
+    toChest: 0,
+    chest: 0,
+    drive: 2700,
+    arrive: 1500,
+    fadeOut: 300,
+  },
+  firstChest: {
+    fadeIn: 300,
+    linger: 1400,
+    toChest: 1400,
+    chest: 950,
+    drive: 1200,
+    arrive: 1200,
+    fadeOut: 300,
   },
 } as const;
 
-/** No ride may be longer than this (not counting a blaster reveal). */
-export const RIDE_MAX_MS = 3500;
+/** No ride may be longer than this (not counting a blaster reveal): the first of a session, and later ones. */
+export const RIDE_MAX_MS = 5600;
+export const FIRST_RIDE_MAX_MS = 7000;
+/** A tap may skip the rest of a ride from this long after it began; the first ride of a session cannot be skipped for its first 3 seconds. */
+export const SKIP_FROM_MS = 1000;
+export const FIRST_SKIP_FROM_MS = 3000;
 /** A tap makes everything in the overlay run this many times faster. */
 export const SKIP_SPEED = 8;
 
@@ -73,16 +109,16 @@ export const FLAG = {
   height: 54,
   pad: 28,
   rise: 150,
-  popMs: 320,
-  /** The colour grows over the next place for this long, ms. */
-  growMs: 520,
+  popMs: 650,
+  /** The colour grows over the next place for this long, ms (a slow reveal). */
+  growMs: 900,
   ringReach: 190,
   coins: 14,
   coinSpeed: 380,
 } as const;
 
 /** The "from the first padlock" pill: the colour grow at the place just left at the start. */
-export const FROM_GROW_MS = 420;
+export const FROM_GROW_MS = 800;
 
 /** Depths inside the overlay scene. */
 export const MAP_DEPTH = { sky: -20, map: 0, pill: 30, loading: 2000 } as const;

@@ -10,3 +10,19 @@ export const POT_LIFT_SIDEWAYS = 190;
 export const PICKER_DEPTH = 60;
 export const PICKER_OUTLINE = 4;
 export const PICKED_RING = 6;
+
+/** A droplet's round part is this many px across for a pot or swatch of `POT_SIZE` (the whole drop, tip included, stands that tall). */
+export const DROP_RADIUS = 36;
+/** The paint moment: when it starts after the scene opens (the bus overlay is still clearing), and its parts, ms. */
+export const MOMENT = {
+  delayMs: 1700,
+  swellMs: 520,
+  holdMs: 650,
+  flyMs: 520,
+  burstMs: 760,
+  drops: 10,
+  lowPowerDrops: 5,
+  burstReach: 190,
+  bigScale: 1.9,
+  nameGap: 18,
+} as const;

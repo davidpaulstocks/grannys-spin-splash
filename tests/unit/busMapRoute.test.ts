@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { MAP_PLACES } from '../../src/entities/world/mapPlaces.data';
-import { BUS_MAP, RIDE_MAX_MS } from '../../src/scenes/concert/bus/busMap.data';
+import { BUS_MAP, FIRST_RIDE_MAX_MS, RIDE_MAX_MS } from '../../src/scenes/concert/bus/busMap.data';
 import {
   buildBusRoute,
   busMapModel,
@@ -11,7 +11,7 @@ import {
   routeScroll,
 } from '../../src/scenes/concert/bus/busMapRoute';
 import { mapSaveFor } from '../../src/scenes/concert/bus/busMapSave';
-import { rideLength } from '../../src/scenes/concert/bus/busTimeline';
+import { rideLength, skipAllowed } from '../../src/scenes/concert/bus/busTimeline';
 import { breakPadlock } from '../../src/scenes/concert/concertState';
 import { placeLookFor } from '../../src/scenes/map/placeStates';
 import { SaveManager } from '../../src/systems/SaveManager';
@@ -127,7 +127,21 @@ describe('the ride timeline', () => {
   it('is no longer than the limit, with or without a chest', () => {
     expect(rideLength(false)).toBeLessThanOrEqual(RIDE_MAX_MS);
     expect(rideLength(true)).toBeLessThanOrEqual(RIDE_MAX_MS);
-    expect(rideLength(false)).toBeGreaterThanOrEqual(2500);
+    expect(rideLength(false)).toBeGreaterThanOrEqual(4000);
+  });
+
+  it('is about 6 to 7 seconds the first time and 4 to 5 after', () => {
+    expect(rideLength(false, true)).toBeGreaterThanOrEqual(6000);
+    expect(rideLength(false, true)).toBeLessThanOrEqual(FIRST_RIDE_MAX_MS);
+    expect(rideLength(true, true)).toBeLessThanOrEqual(FIRST_RIDE_MAX_MS);
+    expect(rideLength(false)).toBeLessThanOrEqual(5000);
+  });
+
+  it('never skips the first ride in its first 3 seconds, and later ones after 1', () => {
+    expect(skipAllowed(2999, true)).toBe(false);
+    expect(skipAllowed(3000, true)).toBe(true);
+    expect(skipAllowed(999, false)).toBe(false);
+    expect(skipAllowed(1000, false)).toBe(true);
   });
 });
 

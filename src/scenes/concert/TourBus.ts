@@ -6,7 +6,8 @@
  * deck, wheels turning, exhaust puffing, a dotted road lighting behind it) past the places in
  * between, and on arrival the next place colours in under its name with a ding. When a big prize
  * waits, the bus stops at a chest on the road, which bursts open, before driving on. The ride is
- * about three seconds and a tap speeds it up. The next place's Concert starts under the overlay
+ * about six and a half seconds the first time (four and a half after) and a tap speeds it up
+ * once the first second (the first ride's first three) has passed. The next place's Concert starts under the overlay
  * (its pictures fetched since the first padlock), so no blank frame is seen; if it is not ready
  * when the ride ends, the loading screen stands in. Poki: gameplay was stopped as the bus was
  * called; a commercial break is asked for from a session's second ride; gameplay starts again as
@@ -31,10 +32,10 @@ import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH } from '../../utils/vi
 import { BUS_WAIT_MAX_MS, TOUR_BUS_SCENE } from './bus.data';
 import { BusMapStage } from './bus/BusMapStage';
 import { BusToGo } from './bus/BusToGo';
-import { BUS_TOP_ART, BUS_TOP_READY, MAP_DEPTH, SKIP_SPEED } from './bus/busMap.data';
+import { BUS_TOP_ART, BUS_TOP_READY, FLAG, MAP_DEPTH, SKIP_SPEED } from './bus/busMap.data';
 import { routeFor, routePictures } from './bus/busMapLoad';
 import type { BusRoute } from './bus/busMapRoute';
-import { ridePhases } from './bus/busTimeline';
+import { ridePhases, skipAllowed } from './bus/busTimeline';
 import { bakeBusArt, busPictures } from './busArt';
 import type { TourBusData } from './busDeparture';
 import { busBreakDue, busPlan, type BusPlan } from './busRules';
@@ -60,6 +61,9 @@ export class TourBus extends Phaser.Scene {
   private _dt = 0;
   /** A tap speeds the ride up, except while the Gold Record plays (its own taps are for it). */
   private _holdSpeed = false;
+  /** The first ride of a session is slower and cannot be skipped in its first seconds. */
+  private _first = false;
+  private _startedAt = 0;
 
   constructor() {
     super(TOUR_BUS_SCENE);
@@ -69,6 +73,8 @@ export class TourBus extends Phaser.Scene {
     this._fromId = data.fromId ?? MAP_PLACES[0]?.id ?? '';
     this._nextReady = false;
     this._holdSpeed = false;
+    this._first = ridesThisSession === 0;
+    this._startedAt = 0;
     this._stage = null;
     this._plan = busPlan(saveManager.load());
     this._route = routeFor(this._fromId, this._plan.chest);
@@ -105,7 +111,8 @@ export class TourBus extends Phaser.Scene {
     this.cameras.main.setAlpha(0);
     this._pill = new BusToGo(this);
     this.input.on('pointerdown', () => {
-      if (!this._holdSpeed) this._speedUp();
+      if (!this._holdSpeed && skipAllowed(this.time.now - this._startedAt, this._first))
+        this._speedUp();
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this._stage?.destroy(true));
     void this._ride().catch(() => this._finish());
@@ -127,7 +134,8 @@ export class TourBus extends Phaser.Scene {
     const route = this._route;
     const save = saveManager.load();
     if (!route) return this._finish();
-    const phases = ridePhases(this._plan.chest);
+    const phases = ridePhases(this._plan.chest, this._first);
+    this._startedAt = this.time.now;
     bakeBusArt(this);
     ensureMapProps(this);
     const stage = new BusMapStage(this, save, route, this._fromId, nextPlaceId(this._fromId));
@@ -157,7 +165,7 @@ export class TourBus extends Phaser.Scene {
     if (route.toIsPlace) {
       await stage.arrive();
       this._startNext();
-      await this._wait(Math.max(0, phases.arrive - 520));
+      await this._wait(Math.max(0, phases.arrive - FLAG.growMs));
     } else {
       stage.destroy(false);
       this._stage = null;
@@ -180,7 +188,7 @@ export class TourBus extends Phaser.Scene {
       (this.scene.get(CONCERT_SCENE) as { begin?: () => void }).begin?.();
     }
     this.cameras.main.setAlpha(1);
-    await this._fade(0, ridePhases(false).fadeOut);
+    await this._fade(0, ridePhases(false, this._first).fadeOut);
     this.scene.stop();
   }
 
