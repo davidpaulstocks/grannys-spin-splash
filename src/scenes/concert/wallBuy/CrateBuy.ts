@@ -13,6 +13,7 @@ import { SPRITE_KEYS } from '../../../assets/keys';
 import { fetchGunArt } from '../../../entities/gun/gunArtLoader';
 import { burstCrate } from './crateBurst';
 import { CRATE_DEPTH, CRATE_MIN_TOUCH_RADIUS, CRATE_MOUSE_ZONE_SHARE } from './crate.data';
+import { crateOffset } from '../motion/crateDrift';
 import type { CrateSpot } from './crateRules';
 import { CrateView } from './CrateView';
 import type { GhostPort } from './GhostPort';
@@ -40,6 +41,9 @@ export class CrateBuy {
   private _fetched = '';
   private _state: CrateState | null = null;
   private _hasSpot = false;
+  /** Where the layout put the crate, and the seconds it has drifted about it in a figure-8 (a fairground prize). */
+  private _home: { x: number; y: number; room: number } | null = null;
+  private _driftS = 0;
 
   /**
    * @param port where the kit's water, presses and aim meet the crate
@@ -67,6 +71,7 @@ export class CrateBuy {
   /** Stands the crate in `spot` (and its tap zone over it). */
   place(spot: CrateSpot): void {
     this._view.place(spot);
+    this._home = { x: spot.x, y: spot.y, room: spot.room ?? 0 };
     this._zone?.destroy();
     this._zone = this._scene.add
       .zone(spot.x, spot.y, spot.radius * 2, spot.radius * 2)
@@ -112,6 +117,7 @@ export class CrateBuy {
   /** One frame. */
   update(deltaMs: number): void {
     this._port.update(deltaMs);
+    this._drift(deltaMs);
     this._view.update(this._port.share, this._port.locked);
   }
 
@@ -129,6 +135,16 @@ export class CrateBuy {
     this._view.destroy();
     this._zone?.destroy();
     this._zone = null;
+  }
+
+  /** The crate drifts slowly about its spot, inside the room the spot has. */
+  private _drift(deltaMs: number): void {
+    const home = this._home;
+    if (!home || home.room <= 0) return;
+    this._driftS += deltaMs / 1000;
+    const o = crateOffset(this._driftS, home.room);
+    this._view.moveTo(home.x + o.dx, home.y + o.dy);
+    this._zone?.setPosition(home.x + o.dx, home.y + o.dy);
   }
 
   private _tapped(): void {

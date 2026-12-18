@@ -19,6 +19,7 @@ import { ConcertAds } from './ConcertAds';
 import { ConcertEventDriver } from './ConcertEventDriver';
 import { WeatherFront } from './events/WeatherFront';
 import { GuestDirector } from './guests/GuestDirector';
+import { ConcertMotion } from './motion/ConcertMotion';
 import { VariantLayer } from './variants/VariantLayer';
 import type { WeatherKind } from './events/weather.data';
 import type { ConcertKit } from './concertKit.types';
@@ -40,6 +41,7 @@ export class ConcertExtras {
   private readonly _variants: VariantLayer;
   private readonly _ladder: SurpriseLadder;
   private readonly _guests: GuestDirector;
+  private readonly _motion: ConcertMotion;
 
   constructor(
     private readonly _kit: ConcertKit,
@@ -51,6 +53,7 @@ export class ConcertExtras {
     this._weather = new WeatherFront(_kit, _run.placeId);
     this._variants = new VariantLayer(_kit, _run.placeId, () => this._weather.running);
     this._guests = new GuestDirector(_kit, _run.placeId, this._weather.conductor, _run.bpm);
+    this._motion = new ConcertMotion(_kit, _run.placeId, _run.totalSeats);
     this._passive = new PassiveIncome(passiveRate(save, _run.placeId));
     this._ads = new ConcertAds(_kit, _run, _bank);
     this._ladder = new SurpriseLadder({
@@ -96,6 +99,7 @@ export class ConcertExtras {
     this._events.update(delta, run.started, run.padlocks);
     this._weather.update(delta, run.started);
     this._variants.update();
+    this._motion.update(delta);
     this._guests.update(
       delta,
       this._weather.playMs,
@@ -126,6 +130,11 @@ export class ConcertExtras {
   private _menaceOut(): boolean {
     const kit = this._kit;
     return kit.drylings.out || kit.visitors.hasLive('sitter') || kit.visitors.hasLive('blocker');
+  }
+
+  /** The wall's fairground motion (dev tools). */
+  get motion(): ConcertMotion {
+    return this._motion;
   }
 
   /** The musician variants (dev tools). */

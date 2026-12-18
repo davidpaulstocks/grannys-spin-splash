@@ -38,6 +38,14 @@ export class ShowWall {
   /** The musicians on stage, seat by seat. Changed in place by `layOut`. */
   readonly spinners: Spinner[] = [];
 
+  /** How many times the wall has been laid out (whoever moves the musicians draws its plan again when it changes). */
+  layouts = 0;
+  /** The Concert sets this: it moves the musicians itself, so the wall adds no random drift of its own. */
+  ownMotion = false;
+  /** Called at the end of every layout (the Concert's motion plans the new wall at once). */
+  onLaidOut: (() => void) | null = null;
+  private readonly _homes = new WeakMap<Spinner, { x: number; y: number }>();
+
   /** The Concert sets this: which place of the `count + 1` the ghost seat stands in (undefined: the last). */
   ghostSlotOf: (count: number) => number | undefined = () => undefined;
 
@@ -55,14 +63,17 @@ export class ShowWall {
   layOut(count: number, act = 0, reserve = 0): void {
     const old = [...this.spinners];
     const skip = reserve > 0 ? this.ghostSlotOf(count) : undefined;
+    const gig = gigForBand(this._world, count + reserve, act);
     const fresh = buildWall(
       this._scene,
       this._world,
-      gigForBand(this._world, count + reserve, act),
+      this.ownMotion ? { ...gig, moving: 0 } : gig,
       this._talents,
       skip,
     );
     for (const spare of fresh.splice(count)) spare.destroy();
+    for (const spinner of fresh) this._homes.set(spinner, { x: spinner.x, y: spinner.y });
+    this.layouts++;
     fresh.forEach((spinner, seat) => {
       const before = old[seat];
       if (before) {
@@ -83,6 +94,12 @@ export class ShowWall {
     });
     for (const spinner of old) spinner.destroy();
     this.spinners.splice(0, this.spinners.length, ...fresh);
+    this.onLaidOut?.();
+  }
+
+  /** Where a musician sits in the layout, wherever it has slid or been moved to. */
+  homeOf(spinner: Spinner): { readonly x: number; readonly y: number } {
+    return this._homes.get(spinner) ?? { x: spinner.x, y: spinner.y };
   }
 
   /** The world this wall belongs to. */

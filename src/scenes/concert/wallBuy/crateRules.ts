@@ -8,12 +8,21 @@ import { layoutBand } from '../../../utils/grid';
 import { bandMaxPerRow } from '../../game/gigLayout';
 import type { BuyRect } from '../buyBarLayout';
 import { ghostSpot } from '../ghostSeatRules';
-import { CRATE_PAD, CRATE_RADII, CRATE_SEARCH_STEP } from './crate.data';
+import {
+  CRATE_PAD,
+  CRATE_RADII,
+  CRATE_ROOM_NUDGE_PX,
+  CRATE_ROOM_NUDGE_STEP,
+  CRATE_ROOM_TARGET_PX,
+  CRATE_SEARCH_STEP,
+} from './crate.data';
 
 export interface CrateSpot {
   readonly x: number;
   readonly y: number;
   readonly radius: number;
+  /** How much free room the spot has beyond the ring, px: how far the crate may drift (absent: none). */
+  readonly room?: number;
 }
 
 interface Circle {
@@ -47,6 +56,29 @@ export function slackAt(x: number, y: number, r: number, s: CrateSearch): number
   return slack;
 }
 
+/**
+ * The feasible spot nudged a little (within CRATE_ROOM_NUDGE_PX) toward more free room, up to
+ * CRATE_ROOM_TARGET_PX of it, so the crate has space to drift in; the nudge never leaves the bounds or breaks a clearance.
+ */
+function roomier(x: number, y: number, radius: number, s: CrateSearch): CrateSpot {
+  let best = { x, y, room: Math.max(0, slackAt(x, y, radius, s)) };
+  const reach = CRATE_ROOM_NUDGE_PX;
+  for (let dy = -reach; dy <= reach; dy += CRATE_ROOM_NUDGE_STEP) {
+    for (let dx = -reach; dx <= reach; dx += CRATE_ROOM_NUDGE_STEP) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (nx < s.bounds.x + radius || nx > s.bounds.x + s.bounds.width - radius) continue;
+      if (ny < s.bounds.y + radius || ny > s.bounds.y + s.bounds.height - radius) continue;
+      const room = slackAt(nx, ny, radius, s);
+      if (room < 0) continue;
+      if (Math.min(room, CRATE_ROOM_TARGET_PX) > Math.min(best.room, CRATE_ROOM_TARGET_PX) + 0.5) {
+        best = { x: nx, y: ny, room };
+      }
+    }
+  }
+  return { x: best.x, y: best.y, radius, room: best.room };
+}
+
 /** The crate's spot: the biggest ring with room, nearest the anchor; in a crowded wall, the spot with the most room. */
 export function crateSpot(s: CrateSearch): CrateSpot {
   let best: (CrateSpot & { score: number }) | null = null;
@@ -63,7 +95,7 @@ export function crateSpot(s: CrateSearch): CrateSpot {
         if (!nearest || d < nearest.d) nearest = { x, y, d };
       }
     }
-    if (nearest) return { x: nearest.x, y: nearest.y, radius };
+    if (nearest) return roomier(nearest.x, nearest.y, radius, s);
   }
   // Nothing fits: the smallest ring where the most room is left.
   const radius = CRATE_RADII[CRATE_RADII.length - 1] ?? 48;

@@ -10,6 +10,10 @@ export const CRATE_RADII: readonly number[] = [70, 58, 48];
 export const CRATE_PAD = 10;
 /** The grid the free spot is searched on, px, and how far from a screen edge it keeps (the pill hangs below, so more underneath). */
 export const CRATE_SEARCH_STEP = 20;
+/** The crate drifts in a figure-8, so its spot is nudged (within this reach, in steps) toward more free room, up to this much. */
+export const CRATE_ROOM_TARGET_PX = 44;
+export const CRATE_ROOM_NUDGE_PX = 40;
+export const CRATE_ROOM_NUDGE_STEP = 10;
 export const CRATE_EDGE_MARGIN = 24;
 export const CRATE_TOP_CLEAR = 170;
 /** A finger's keep-out corners (the aim stick and the FIRE button live there): width and height, px. */

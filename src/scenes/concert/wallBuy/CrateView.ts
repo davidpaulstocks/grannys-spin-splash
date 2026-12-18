@@ -53,7 +53,7 @@ export class CrateView {
   /** The rings stand over the crate at full strength (the crate itself is dimmed in the pause). */
   private _rings: Phaser.GameObjects.Container | null = null;
   private _bob: Phaser.GameObjects.Container | null = null;
-  private _spot: CrateSpot | null = null;
+  private _spot: { x: number; y: number; radius: number; room?: number } | null = null;
   private _picture: Phaser.GameObjects.Image | null = null;
   private _pictureKey = '';
   private _pill: CratePill | null = null;
@@ -75,10 +75,18 @@ export class CrateView {
     return this._spot;
   }
 
+  /** Moves the crate and its rings to (x, y); the spot the water and the aim read is the same object, so it follows. */
+  moveTo(x: number, y: number): void {
+    if (!this._spot) return;
+    Object.assign(this._spot, { x, y });
+    this._root?.setPosition(x, y);
+    this._rings?.setPosition(x, y);
+  }
+
   /** Stands the crate in its spot (rebuilt: every piece is sized to the ring). */
   place(spot: CrateSpot): void {
     this._clear();
-    this._spot = spot;
+    this._spot = { ...spot };
     const scene = this._scene;
     const r = spot.radius;
     const root = scene.add.container(spot.x, spot.y).setDepth(CRATE_DEPTH).setVisible(false);
@@ -90,7 +98,7 @@ export class CrateView {
       ? scene.add.image(0, r * 0.1, key)
       : crateBody(scene, r * CRATE_BODY_SHARE * 2);
     if (key) body.setScale((r * CRATE_BODY_SHARE * 2) / body.width);
-    this._lock = this._lockRing(r);
+    this._lock = lockRing(scene, r + 12).setVisible(false);
     bob.add([this._glow, this._rim, body]);
     root.add([bob]);
     const rings = scene.add
@@ -183,10 +191,6 @@ export class CrateView {
     this._look = null;
   }
 
-  private _lockRing(r: number): Phaser.GameObjects.Image {
-    return lockRing(this._scene, r + 12).setVisible(false);
-  }
-
   private _bobTween(bob: Phaser.GameObjects.Container): void {
     this._scene.tweens.add({
       targets: bob,
@@ -196,16 +200,10 @@ export class CrateView {
       repeat: -1,
       ease: 'Sine.easeInOut',
     });
-    if (this._glow) {
-      this._scene.tweens.add({
-        targets: this._glow,
-        scale: this._glow.scale * 1.12,
-        duration: CRATE_BOB_MS * 0.8,
-        yoyo: true,
-        repeat: -1,
-        ease: 'Sine.easeInOut',
-      });
-    }
+    const glow = this._glow;
+    if (!glow) return;
+    const to = { targets: glow, scale: glow.scale * 1.12, duration: CRATE_BOB_MS * 0.8 };
+    this._scene.tweens.add({ ...to, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   }
 
   private _addSparkles(root: Phaser.GameObjects.Container, r: number): Phaser.GameObjects.Image[] {
