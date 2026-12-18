@@ -11,6 +11,7 @@ import type { ConcertBank } from './ConcertBank';
 import { ConcertAds } from './ConcertAds';
 import { ConcertEventDriver } from './ConcertEventDriver';
 import { WeatherFront } from './events/WeatherFront';
+import { GuestDirector } from './guests/GuestDirector';
 import { VariantLayer } from './variants/VariantLayer';
 import type { WeatherKind } from './events/weather.data';
 import type { ConcertKit } from './concertKit.types';
@@ -26,18 +27,20 @@ export class ConcertExtras {
   private readonly _ads: ConcertAds;
   private readonly _weather: WeatherFront;
   private readonly _variants: VariantLayer;
+  private readonly _guests: GuestDirector;
 
   constructor(
-    kit: ConcertKit,
+    private readonly _kit: ConcertKit,
     private readonly _run: ConcertRun,
     private readonly _bank: ConcertBank,
     save: SaveData,
   ) {
-    this._events = new ConcertEventDriver(kit, _run.placeId);
-    this._weather = new WeatherFront(kit, _run.placeId);
-    this._variants = new VariantLayer(kit, _run.placeId, () => this._weather.running);
+    this._events = new ConcertEventDriver(_kit, _run.placeId);
+    this._weather = new WeatherFront(_kit, _run.placeId);
+    this._variants = new VariantLayer(_kit, _run.placeId, () => this._weather.running);
+    this._guests = new GuestDirector(_kit, _run.placeId, this._weather.conductor, _run.bpm);
     this._passive = new PassiveIncome(passiveRate(save, _run.placeId));
-    this._ads = new ConcertAds(kit, _run, _bank);
+    this._ads = new ConcertAds(_kit, _run, _bank);
     concertStarted(_run.placeId);
   }
 
@@ -67,10 +70,26 @@ export class ConcertExtras {
     this._events.update(delta, run.started, run.padlocks);
     this._weather.update(delta, run.started);
     this._variants.update();
+    this._guests.update(delta, this._weather.playMs, run.started && run.live, this._menaceOut());
     const coins = this._passive.tick(run.started ? delta : 0);
     if (coins > 0) this._bank.give(coins);
     this._ads.update(delta);
     for (const minute of sessionClock.advance(delta, run.live)) minuteReached(minute);
+  }
+
+  /** Dev tools: a guest star arrives now. */
+  forceGuest(id?: string): boolean {
+    return this._guests.force(id);
+  }
+
+  /** The guest on stage, if any (dev tools). */
+  get guestId(): string | null {
+    return this._guests.liveId;
+  }
+
+  private _menaceOut(): boolean {
+    const kit = this._kit;
+    return kit.drylings.out || kit.visitors.hasLive('sitter') || kit.visitors.hasLive('blocker');
   }
 
   /** The musician variants (dev tools). */

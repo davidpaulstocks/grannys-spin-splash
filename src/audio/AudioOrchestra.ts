@@ -1,10 +1,8 @@
 /**
- * The spinner orchestra (CLAUDE.md section 9): every spinner is a musician
- * with a written part; waking one brings it in, squirting plays its
- * instrument, and the round has a shape (finale, Frenzy, closing chord).
- * This class is the game-facing API: the clock is `StepClock`'s, the notes
- * the `Conductor`'s, the signal path `OrchestraGraph`'s, the answers to water
- * `SquirtDirector`'s, the entrances `EntranceDirector`'s.
+ * The spinner orchestra (CLAUDE.md section 9): every spinner is a musician with a written part.
+ * This class is the game-facing API: the clock is `StepClock`'s, the notes the `Conductor`'s,
+ * the signal path `OrchestraGraph`'s, the answers to water `SquirtDirector`'s, the entrances
+ * `EntranceDirector`'s.
  */
 
 import { audioBus } from './AudioBus';
@@ -14,6 +12,7 @@ import { Conductor } from './orchestra/Conductor';
 import type { EntranceEvent } from './orchestra/entrance';
 import { EntranceDirector } from './orchestra/EntranceDirector';
 import { HumDirector } from './orchestra/HumDirector';
+import { scheduleGuestSolo } from './orchestra/guestSoloPlayer';
 import type { InstrumentPlayer } from './orchestra/instrumentPlayer';
 import { CUE_MIN_LEAD_SECONDS, OrchestraCore, type Live } from './orchestra/OrchestraCore';
 import { NoteQueue } from './orchestra/NoteQueue';
@@ -38,15 +37,13 @@ import { compositePlayer } from './orchestra/synth/SynthPlayer';
 import { resolveScore } from './scores';
 
 export type { OrchestraNote, OrchestraSpinnerSnapshot };
-/** The sub-bus the game's one band plays on (the map fades a place's band on it, leaving the master to the ad fades). */
+/** The sub-bus the game's one band plays on (the map fades it, leaving the master to the ad fades). */
 export const BAND_BUS = 'band';
 
 /** Queued entrances are scheduled this far ahead of the audio clock, as the notes are. */
 const ENTRANCE_RELEASE_LOOKAHEAD_SECONDS = 0.12;
-
 /** The final third of the round gets the finale lines. */
 const FINALE_FROM_PROGRESS = 2 / 3;
-
 /** The worlds whose band needs only the core sprite (and the synth): the others ask for the band sprites. */
 const ORCHESTRA_ONLY_WORLDS: readonly string[] = ['garden', 'travelling'];
 
@@ -58,7 +55,7 @@ export class AudioOrchestra extends OrchestraCore {
   /** Set by finish(): the closing chord rings on, so a following stop() must not cut it off. */
   private _finishing = false;
   private _charges: number[] = [];
-  /** How many spinners are on the wall — may exceed the score's seats, in which case seats are shared. */
+  /** Spinners on the wall; may exceed the score's seats, which are then shared. */
   private _spinnerCount = 0;
   private _progress = 0;
   private _frenzy = false;
@@ -80,11 +77,7 @@ export class AudioOrchestra extends OrchestraCore {
     void sampleBank.load();
   }
 
-  /**
-   * Starts the music: with a `worldId` a new round seated by `pans` (each
-   * spinner's left-right position, -1..1; their number is the band's size),
-   * without one a resume. A no-op until `audioBus.init()` has run on a gesture.
-   */
+  /** Starts a new round seated by `pans` (each spinner's pan, -1..1) when given a `worldId`, else resumes; a no-op until `audioBus.init()` has run. */
   start(worldId?: string, pans: readonly number[] = []): void {
     const band = pans.length > 0 ? pans.length : undefined;
     if (worldId !== undefined && !ORCHESTRA_ONLY_WORLDS.includes(worldId)) sampleBank.hurryBands();
@@ -98,7 +91,6 @@ export class AudioOrchestra extends OrchestraCore {
     }
     const graph = this._graph;
     if (!graph) return;
-
     if (worldId || !this._conductor) {
       const conductor = new Conductor(resolveScore(worldId ?? ''), this._player, band);
       this._conductor = conductor;
@@ -112,7 +104,6 @@ export class AudioOrchestra extends OrchestraCore {
       this._entrances.reset(0, conductor.metre.beatSeconds);
     }
     if (this._clock.running || !this._conductor) return;
-
     this._finishing = false;
     this._queue.clear();
     this._clock.start(ctx, this._conductor.stepSeconds, () => this._tick());
@@ -226,6 +217,14 @@ export class AudioOrchestra extends OrchestraCore {
     const { ctx, graph, conductor } = live;
     const { step, time } = this._at(live);
     playAccent(conductor, ctx, graph, accent, step, time, level);
+  }
+
+  /** A guest star's solo (Granny's theme in the band's key) for `lengthSteps` steps, starting `delayMs` from now. */
+  guestSolo(guestId: string, lengthSteps: number, delayMs = 0): void {
+    const live = this._live();
+    if (!live) return;
+    const step = this._nextStep(live.ctx.currentTime + delayMs / 1000, 4);
+    scheduleGuestSolo(live, step, this._clock.origin, guestId, lengthSteps);
   }
 
   /** A coin landed at `nowMs`: sings the next note up the band's scale. */

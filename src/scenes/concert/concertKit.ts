@@ -55,6 +55,7 @@ import { assistFor, barrelViewFor } from '../show/skill/skillRules';
 import { ghostReserve } from './concertBand';
 import { helperIntervalFor, helperSpots, helpersNow } from './concertHelpers';
 import type { ConcertKit, ConcertKitConfig } from './concertKit.types';
+import { GuestPort } from './guests/GuestPort';
 import { CONCERT_FRENZY_MS, CONCERT_WALL_ACT, COUNTER_DEPTH } from './concertPlay.data';
 
 /** Above the spinners (depth 0) and their shadows, below the rig and the readout. */
@@ -137,7 +138,12 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
     firstShow: c.firstEver,
     menace,
   });
-  const aimPoints = (): typeof visitors.aimPoints => [...visitors.aimPoints, ...drylings.aimPoints];
+  const guests = new GuestPort();
+  const aimPoints = (): typeof visitors.aimPoints => [
+    ...visitors.aimPoints,
+    ...drylings.aimPoints,
+    ...guests.aimPoints,
+  ];
   const juice = new ShowJuice({
     scene,
     pay,
@@ -153,7 +159,8 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
     scene,
     pool,
     visitors: {
-      tryBlock: (particle) => drylings.tryBlock(particle) || visitors.tryBlock(particle),
+      tryBlock: (particle) =>
+        drylings.tryBlock(particle) || guests.tryBlock(particle) || visitors.tryBlock(particle),
     },
     onHit: (spinner, x, y) => juice.hit(spinner, scene.time.now, { x, y }),
     spinners: wall.spinners,
@@ -169,7 +176,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
     seatOf: (spinner) => wall.spinners.indexOf(spinner),
     gun: () => gun,
     live: () => true,
-    takeTap: (point) => drylings.tapAt(point),
+    takeTap: (point) => drylings.tapAt(point) || guests.tapAt(point),
     onHit: (spinner, time) => {
       if (frenzy.active) pay.frenzyTap(spinner);
       juice.hit(spinner, time);
@@ -212,6 +219,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
     jet,
     fire,
     collisions,
+    guests,
     bloom,
     pay,
     music: new MusicReactions(scene, world, gigFor(world, GIGS_PER_VENUE - 1)),

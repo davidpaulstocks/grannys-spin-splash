@@ -18,6 +18,7 @@ import type { LightShow } from '../game/LightShow';
 import type { MusicReactions } from '../game/MusicReactions';
 import type { TapBlast } from '../game/TapBlast';
 import type { WaterCollisions } from '../game/WaterCollisions';
+import type { GuestPort } from './guests/GuestPort';
 import type { ColourBloom } from '../show/ColourBloom';
 import type { ShowHelpers } from '../show/helpers/ShowHelpers';
 import type { ShowJuice } from '../show/juice/ShowJuice';
@@ -61,6 +62,8 @@ export interface ConcertKit {
   readonly jet: WaterJet;
   readonly fire: FireControl;
   readonly collisions: WaterCollisions;
+  /** Where water, presses and the aim meet a guest star (scenes/concert/guests). */
+  readonly guests: GuestPort;
   readonly bloom: ColourBloom | null;
   readonly pay: ShowPay;
   readonly music: MusicReactions;

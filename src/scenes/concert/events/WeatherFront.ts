@@ -97,6 +97,11 @@ export class WeatherFront {
     return this._conductor;
   }
 
+  /** Seconds of play so far, in ms: the clock every big event is scheduled on. */
+  get playMs(): number {
+    return this._playMs;
+  }
+
   /** The front now on, or null. */
   get running(): WeatherKind | null {
     return this._kind;

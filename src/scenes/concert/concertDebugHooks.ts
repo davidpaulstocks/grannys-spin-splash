@@ -49,6 +49,8 @@ export interface ConcertDebugState {
   readonly visitors: readonly string[];
   readonly drylings: readonly string[];
   readonly events: readonly string[];
+  /** The guest star on stage, or null. */
+  readonly guest: string | null;
 }
 
 /** The console's hands on the Concert. */
@@ -70,6 +72,8 @@ export interface ConcertDebugHooks {
   variant(seat: number, kind: VariantKind): boolean;
   /** Shows a rewarded offer at once: the golden gramophone, or the "next one now" chip. */
   offer(kind: 'gramophone' | 'item'): void;
+  /** A guest star arrives now (`id` of one of the twelve, else the first); false while one is out. */
+  guest(id?: string): boolean;
 }
 
 /** Builds the hooks over the Concert's kit; `buy` is the scene's own purchase. */
@@ -107,6 +111,7 @@ export function makeConcertDebugHooks(
       visitors: kit.visitors.liveIds,
       drylings: kit.drylings.live.map((d) => d.kind),
       events: extras.eventLog,
+      guest: extras.guestId,
     }),
     give: (coins) => bank.give(coins),
     buy,
@@ -121,6 +126,7 @@ export function makeConcertDebugHooks(
     soak: () => kit.drylings.soak(),
     weather: (kind) => extras.forceWeather(kind),
     variant: (seat, kind) => extras.variants.give(seat, kind),
+    guest: (id) => extras.forceGuest(id),
     offer: (kind) => (kind === 'gramophone' ? extras.ads.summon() : bar.forceChip()),
   };
 }

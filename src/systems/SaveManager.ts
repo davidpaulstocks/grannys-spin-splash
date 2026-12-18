@@ -153,6 +153,7 @@ export class SaveManager {
       concertHelperLevel: 0,
       concertMigrated: false,
       prizesClaimed: [],
+      guestsMet: [],
       ownedPaints: [DEFAULT_PAINT],
       paint: DEFAULT_PAINT,
       finaleSeen: false,
