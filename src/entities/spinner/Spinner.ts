@@ -94,6 +94,9 @@ export class Spinner extends Phaser.GameObjects.Container {
   silenced = false;
   decayScale = 1; // wind-down multiplier (a Dry-ling's warm air)
   dried = false; // a Dry-ling sits beside it: no hold at full speed
+  /** Weather's multipliers (the Concert's fronts): water fills this much more, it winds down this much faster. */
+  weatherFill = 1;
+  weatherWind = 1;
   /** How long this spinner holds at top speed before winding down — set per gig, see gigs.data.ts. */
   holdMs = MAX_SPEED_HOLD_MS;
   /** Remaining decay-free grace after being topped right up, ms — see MAX_SPEED_HOLD_MS. */
@@ -160,7 +163,10 @@ export class Spinner extends Phaser.GameObjects.Container {
     if (this._holdUntilMs > 0) {
       this._holdUntilMs = Math.max(0, this._holdUntilMs - deltaMs);
     } else if (!this.locked) {
-      this.currentSpeed = Math.max(0, this.currentSpeed - this.def.decay * this.decayScale * dt);
+      this.currentSpeed = Math.max(
+        0,
+        this.currentSpeed - this.def.decay * this.decayScale * this.weatherWind * dt,
+      );
     }
     this._bladeGfx.rotation += this.currentSpeed * SPIN_ROTATION_FACTOR * dt;
     this._picture?.setRotation(this._bladeGfx.rotation);
@@ -193,7 +199,7 @@ export class Spinner extends Phaser.GameObjects.Container {
     if (this.def.deflects && Math.random() < WHIRLIGIG_DEFLECT_CHANCE) {
       return false;
     }
-    this.currentSpeed = Math.min(MAX_SPINNER_SPEED, this.currentSpeed + power);
+    this.currentSpeed = Math.min(MAX_SPINNER_SPEED, this.currentSpeed + power * this.weatherFill);
     // Reaching the very top buys a decay-free grace period — see
     // MAX_SPEED_HOLD_MS for why the wall was otherwise un-completable by hand.
     if (this.currentSpeed >= MAX_SPINNER_SPEED) this._holdUntilMs = this.holdMs;

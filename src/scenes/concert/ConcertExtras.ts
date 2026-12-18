@@ -9,6 +9,8 @@ import { sessionClock } from '../../systems/sessionClock';
 import type { SaveData } from '../../types/save';
 import type { ConcertBank } from './ConcertBank';
 import { ConcertEventDriver } from './ConcertEventDriver';
+import { WeatherFront } from './events/WeatherFront';
+import type { WeatherKind } from './events/weather.data';
 import type { ConcertKit } from './concertKit.types';
 import type { ConcertRun } from './concertFrame';
 import { PassiveIncome, passiveLabel, passiveRate } from './passiveIncome';
@@ -19,6 +21,7 @@ const boughtThisSession = { seat: 0, blaster: 0, helper: 0 };
 export class ConcertExtras {
   private readonly _events: ConcertEventDriver;
   private readonly _passive: PassiveIncome;
+  private readonly _weather: WeatherFront;
 
   constructor(
     kit: ConcertKit,
@@ -27,6 +30,7 @@ export class ConcertExtras {
     save: SaveData,
   ) {
     this._events = new ConcertEventDriver(kit, _run.placeId);
+    this._weather = new WeatherFront(kit, _run.placeId);
     this._passive = new PassiveIncome(passiveRate(save, _run.placeId));
     concertStarted(_run.placeId);
   }
@@ -50,9 +54,15 @@ export class ConcertExtras {
   update(delta: number): void {
     const run = this._run;
     this._events.update(delta, run.started, run.padlocks);
+    this._weather.update(delta, run.started);
     const coins = this._passive.tick(run.started ? delta : 0);
     if (coins > 0) this._bank.give(coins);
     for (const minute of sessionClock.advance(delta, run.live)) minuteReached(minute);
+  }
+
+  /** Dev tools: a weather front starts at once. */
+  forceWeather(kind: WeatherKind): boolean {
+    return this._weather.force(kind);
   }
 
   /** A purchase of `kind` went through. */

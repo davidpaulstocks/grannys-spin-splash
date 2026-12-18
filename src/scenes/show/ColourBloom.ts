@@ -69,6 +69,8 @@ export class ColourBloom {
   private _revealMs = -1;
   /** The colour that stays from completed acts: its radius now, eased like a blot. */
   private _ground = 0;
+  /** 0 to 1: colour opened across the whole backdrop on top of what the band earns (a rain front). */
+  openUp = 0;
   private _done = false;
   private _enabled = true;
   /** Seat to the scene time its surge began. */
@@ -207,7 +209,11 @@ export class ColourBloom {
   /** Eases the colour that stays toward what the completed acts and the band's mean charge ask for. */
   private _followGround(deltaMs: number, bandMean: number, actsDone: number): void {
     const cover = Math.hypot(view.width, view.height) / 2;
-    const next = easeRadius(this._ground, groundTarget(actsDone, bandMean, cover), deltaMs);
+    const next = easeRadius(
+      this._ground,
+      Math.max(groundTarget(actsDone, bandMean, cover), cover * this.openUp),
+      deltaMs,
+    );
     if (next !== this._ground) this._dirty = true;
     this._ground = next;
   }
