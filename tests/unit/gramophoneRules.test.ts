@@ -125,9 +125,11 @@ describe('floatY', () => {
 });
 
 describe('rewarded offers wait until something has been earned', () => {
-  it('stay closed until the first padlock is broken', async () => {
+  it('stay closed until the player has broken a padlock of their own', async () => {
     const { rewardedOffersOpen } = await import('../../src/scenes/concert/gramophoneRules');
     expect(rewardedOffersOpen(0)).toBe(false);
-    expect(rewardedOffersOpen(1)).toBe(true);
+    // A fresh place opens with one padlock already open: that must not open the offers.
+    expect(rewardedOffersOpen(1)).toBe(false);
+    expect(rewardedOffersOpen(2)).toBe(true);
   });
 });

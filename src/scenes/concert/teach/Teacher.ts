@@ -1,9 +1,9 @@
 /**
  * The Concert's first-purchase teacher. Each refresh the buy bar tells it which kinds are ready
  * (on offer, affordable, early enough to teach); after a moment of readiness the painted hand taps
- * that kind's button, once per kind per save. Buying the kind (before or after the hand came)
+ * that kind's button, again and again (a rest between) until the player has bought that kind once. Buying the kind (before or after the hand came)
  * counts it as done and stops the hand; the first musician then flies from the button into the
- * ghost ring. The hand never takes a press and gives up on its own.
+ * ghost ring. The hand never takes a press; it gives up on its own and comes again until the kind has been bought.
  */
 
 import type Phaser from 'phaser';
@@ -57,7 +57,6 @@ export class Teacher {
     if (!kind) return;
     this._kind = kind;
     this._since = 0;
-    this._mark(kind);
     this._hand = new TeachHand(this._scene, () => frame.pointOf(kind), kind === 'blaster');
   }
 
@@ -69,8 +68,9 @@ export class Teacher {
     kind: BuyKind,
     flight: { from: Point; to: Point; pictureKey: string | null } | null,
   ): void {
-    const taught = this._kind === kind;
-    if (taught) this._stop();
+    // The first purchase of a kind counts as taught whether or not the hand was up at that moment.
+    const taught = !this._done.includes(kind);
+    if (this._kind === kind) this._stop();
     this._mark(kind);
     if (taught && flight) playFlight(this._scene, flight.from, flight.to, flight.pictureKey);
   }

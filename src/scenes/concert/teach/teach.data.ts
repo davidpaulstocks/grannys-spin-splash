@@ -2,7 +2,7 @@
 
 /** A kind is on offer, affordable and quiet for this long before the hand comes, ms (a player who buys at once is never taught). */
 export const TEACH_DELAY_MS = 1200;
-/** The hand gives up this long after it came, ms (the teaching is still counted as done). */
+/** The hand gives up this long after it came, ms (it comes again, while the kind is still unbought). */
 export const TEACH_GIVE_UP_MS = 12000;
 /** Only an early purchase is taught: fewer musicians than this, a blaster at most this rung, and the first helper level. */
 export const TEACH_SEAT_BELOW = 4;
