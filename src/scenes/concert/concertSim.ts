@@ -1,0 +1,185 @@
+import { GUN_LADDER } from '../../entities/gun/gun.data';
+import {
+  BLASTER_DISCLOSE_SHARE,
+  BUS_S,
+  CLIMAX_S,
+  HELPER_MAX_LEVEL,
+  PADLOCK_ACHIEVE_S,
+  PADLOCK_SHARES,
+  PLACE_COUNT,
+  PLAYER_SKILL,
+  REACTION_S,
+  SIM_STEP_S,
+} from './concertEconomy.data';
+import {
+  blasterPrice,
+  helperPrice,
+  incomePerSecond,
+  padlockBonus,
+  passiveIncome,
+  seatPrice,
+  seatsForPlace,
+} from './concertEconomy';
+
+/** Which model player to simulate. */
+export type PlayerKind = keyof typeof PLAYER_SKILL;
+
+/** What a simulated session produced. */
+export interface SimResult {
+  /** Seconds at which each purchase was made. */
+  readonly purchaseAt: number[];
+  /** What each purchase was, in step with `purchaseAt`. */
+  readonly purchaseKind: Item[];
+  /** Seconds from each purchase (or the start) until the next item was affordable, with the moment it became so. */
+  readonly waits: { readonly at: number; readonly wait: number }[];
+  /** Seconds at which the first seat became affordable. */
+  firstAffordableAt: number;
+  /** Seconds at which the first new blaster was bought (Infinity if never). */
+  firstBlasterAt: number;
+  /** Seconds at which each place was restored. */
+  readonly restoredAt: number[];
+  /** The blaster rung held as each place was restored. */
+  readonly rungAtRestore: number[];
+  /** The most the bank ever held, as a multiple of the dearest item on the bar. */
+  maxBankRatio: number;
+  /** Seconds at which that peak happened. */
+  maxBankRatioAt: number;
+  /** The biggest number seen: a price, a bonus, an income or the bank. */
+  maxNumber: number;
+}
+
+export type Item = 'seat' | 'blaster' | 'helper';
+interface Offer {
+  readonly kind: Item;
+  readonly price: number;
+}
+
+/**
+ * Plays a whole concert journey as a model player: buys the visible item it can afford (blaster
+ * first, then a seat, then a helper upgrade), breaks each padlock `PADLOCK_ACHIEVE_S` after the
+ * band reaches its size, then rides the bus on. Runs until `places` are restored or `maxSeconds`.
+ */
+export function simulateConcert(
+  kind: PlayerKind,
+  maxSeconds: number,
+  places = PLACE_COUNT,
+): SimResult {
+  const skill = PLAYER_SKILL[kind];
+  const reaction = REACTION_S[kind];
+  const result: SimResult = {
+    purchaseAt: [],
+    purchaseKind: [],
+    waits: [],
+    firstAffordableAt: Infinity,
+    firstBlasterAt: Infinity,
+    restoredAt: [],
+    rungAtRestore: [],
+    maxBankRatio: 0,
+    maxBankRatioAt: 0,
+    maxNumber: 0,
+  };
+  let bank = 0;
+  let place = 0;
+  let seats = 1;
+  let rung = 0;
+  let helperLevel = 0;
+  let padlocks = 0;
+  let reachedAt: number[] = [];
+  let busUntil = 0;
+  /** Seconds in which the player could buy (the climax and the bus do not count). */
+  let playClock = 0;
+  let lastPurchasePlay = 0;
+  let affordableSince: number | null = null;
+  let nextActionAt = 0;
+  /** The blaster button is introduced once (half its price held, or the first padlock) and then stays. */
+  let blasterShown = false;
+  const lastRung = GUN_LADDER.length - 1;
+
+  const offers = (): Offer[] => {
+    const list: Offer[] = [];
+    if (seats < seatsForPlace(place))
+      list.push({ kind: 'seat', price: seatPrice(place, seats + 1) });
+    if (rung < lastRung) {
+      const price = blasterPrice(rung + 1);
+      if (bank >= price * BLASTER_DISCLOSE_SHARE) blasterShown = true;
+      if (blasterShown) list.push({ kind: 'blaster', price });
+    }
+    if (place >= 1 && helperLevel < HELPER_MAX_LEVEL) {
+      list.push({ kind: 'helper', price: helperPrice(place, helperLevel) });
+    }
+    return list;
+  };
+
+  for (let t = 0; t < maxSeconds && result.restoredAt.length < places; t += SIM_STEP_S) {
+    if (t < busUntil) {
+      bank += passiveTotal(result.restoredAt.length) * SIM_STEP_S;
+      continue;
+    }
+    playClock += SIM_STEP_S;
+    bank +=
+      (incomePerSecond(seats, rung, place, helperLevel, skill) + passiveTotal(place)) * SIM_STEP_S;
+
+    for (let i = 0; i < PADLOCK_SHARES.length; i++) {
+      const size = Math.ceil((PADLOCK_SHARES[i] ?? 1) * seatsForPlace(place));
+      if (seats >= size && reachedAt[i] === undefined) reachedAt[i] = t;
+      if (
+        padlocks === i &&
+        reachedAt[i] !== undefined &&
+        t - (reachedAt[i] ?? 0) >= PADLOCK_ACHIEVE_S
+      ) {
+        padlocks++;
+        bank += padlockBonus(place, i);
+        if (i === 0) blasterShown = true;
+      }
+    }
+    if (padlocks >= PADLOCK_SHARES.length) {
+      busUntil = t + CLIMAX_S + BUS_S;
+      result.restoredAt.push(busUntil);
+      result.rungAtRestore.push(rung);
+      place++;
+      seats = 1;
+      padlocks = 0;
+      reachedAt = [];
+      continue;
+    }
+
+    const list = offers();
+    const cheapest = list.reduce((m, o) => Math.min(m, o.price), Infinity);
+    const dearest = list.reduce((m, o) => Math.max(m, o.price), 0);
+    if (list.length > 0 && bank / dearest > result.maxBankRatio) {
+      result.maxBankRatio = bank / dearest;
+      result.maxBankRatioAt = t;
+    }
+    result.maxNumber = Math.max(result.maxNumber, bank, dearest);
+    if (affordableSince === null && bank >= cheapest) {
+      affordableSince = t;
+      result.waits.push({ at: t, wait: playClock - lastPurchasePlay });
+      if (result.firstAffordableAt === Infinity) result.firstAffordableAt = t;
+    }
+    if (affordableSince === null || t < nextActionAt) continue;
+    const pick =
+      list.find((o) => o.kind === 'blaster' && bank >= o.price) ??
+      list.find((o) => o.kind === 'seat' && bank >= o.price) ??
+      list.find((o) => o.kind === 'helper' && bank >= o.price);
+    if (!pick) continue;
+    bank -= pick.price;
+    if (pick.kind === 'seat') seats++;
+    else if (pick.kind === 'blaster') {
+      rung++;
+      if (result.firstBlasterAt === Infinity) result.firstBlasterAt = t;
+    } else helperLevel++;
+    result.purchaseAt.push(t);
+    result.purchaseKind.push(pick.kind);
+    lastPurchasePlay = playClock;
+    affordableSince = null;
+    nextActionAt = t + reaction;
+  }
+  return result;
+
+  /** Passive coins a second from the first `restored` places. */
+  function passiveTotal(restored: number): number {
+    let sum = 0;
+    for (let p = 0; p < restored; p++) sum += passiveIncome(p);
+    return sum;
+  }
+}

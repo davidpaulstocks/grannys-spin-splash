@@ -1,0 +1,140 @@
+import { GUN_LADDER } from '../../entities/gun/gun.data';
+import { SpinnerState } from '../../entities/spinner/spinner.types';
+import { PAY_TICK_MS, payFor } from '../game/GigScore';
+import { PAY_SCALE } from '../show/payScale';
+import {
+  BLASTER_PLACE_STEP,
+  BLASTER_REF_SHARE,
+  BLASTER_WAIT_S,
+  BLASTER_GROWTH_PLACE_CAP,
+  SEAT_GROWTH_PLACE_CAP,
+  HELPER_FASTEST_MS,
+  HELPER_FREED_CAP,
+  HELPER_INCOME_SHARE,
+  HELPER_MAX_LEVEL,
+  HELPER_PRICE_GROWTH,
+  HELPER_SLOWEST_MS,
+  HELPER_WAIT_S,
+  MAX_SEATS,
+  MIDDLING_FULL_SHARE,
+  MIDDLING_GROOVE,
+  OPENING_SEATS,
+  PADLOCK_BONUS_S,
+  PASSIVE_SHARE,
+  PRICE_DIGITS,
+  RUNGS_PER_PLACE,
+  SEATS_EVERY_PLACES,
+  SEAT_RUNG_PROGRESS_LATER,
+  SEAT_RUNG_PROGRESS_PLACES,
+  SEAT_WAIT_EXTRA_STEP_S,
+  SEAT_WAIT_PLACE_STEP,
+  SEAT_WAIT_S,
+} from './concertEconomy.data';
+
+const MS_PER_SECOND = 1000;
+
+/** `value` rounded to `digits` significant figures (never below 1). */
+function roundPrice(value: number): number {
+  if (value < 1) return 1;
+  const unit = 10 ** (Math.floor(Math.log10(value)) - PRICE_DIGITS + 1);
+  return Math.max(1, Math.round(value / unit) * unit);
+}
+
+/** The coin boost of blaster rung `rung` (0 is the starter), clamped to the ladder. */
+export function rungBoost(rung: number): number {
+  const index = Math.min(GUN_LADDER.length - 1, Math.max(0, Math.floor(rung)));
+  return GUN_LADDER[index]?.coinBoost ?? 1;
+}
+
+/** The rung a player is expected to hold when a place opens. */
+export function expectedRung(place: number): number {
+  return place * RUNGS_PER_PLACE;
+}
+
+/** The place a blaster rung (1 and up) belongs to. */
+export function rungPlace(rung: number): number {
+  return Math.floor((Math.max(1, rung) - 1) / RUNGS_PER_PLACE);
+}
+
+/** Seats a place holds when full: 8, 9, 10, 11, then one more every two places up to `MAX_SEATS`. */
+export function seatsForPlace(place: number): number {
+  const opening = OPENING_SEATS[place];
+  if (opening !== undefined) return opening;
+  const last = OPENING_SEATS[OPENING_SEATS.length - 1] ?? MAX_SEATS;
+  const extra = Math.floor((place - OPENING_SEATS.length) / SEATS_EVERY_PLACES) + 1;
+  return Math.min(MAX_SEATS, last + extra);
+}
+
+/** Coins one musician earns a second for a middling player holding blaster `rung`. */
+export function incomePerMusician(rung: number): number {
+  const ticks = MS_PER_SECOND / PAY_TICK_MS;
+  const average =
+    MIDDLING_FULL_SHARE * payFor(SpinnerState.FULL) +
+    (1 - MIDDLING_FULL_SHARE) * payFor(SpinnerState.SLOW);
+  return average * ticks * MIDDLING_GROOVE * rungBoost(rung) * PAY_SCALE;
+}
+
+/** The helpers' income multiplier: freed bandleaders at the throw speed of `level`. */
+export function helperMultiplier(freed: number, level: number): number {
+  const speed = HELPER_SLOWEST_MS / helperIntervalMs(level);
+  return 1 + Math.min(HELPER_FREED_CAP, Math.max(0, freed)) * HELPER_INCOME_SHARE * speed;
+}
+
+/** The helpers' throw interval, ms: 1,200 at level 0 down to 400 at the top level. */
+export function helperIntervalMs(level: number): number {
+  const t = Math.min(1, Math.max(0, level / HELPER_MAX_LEVEL));
+  return HELPER_SLOWEST_MS + (HELPER_FASTEST_MS - HELPER_SLOWEST_MS) * t;
+}
+
+/** Coins a second the band earns: `seats` musicians, blaster `rung`, helpers, for a player of `skill`. */
+export function incomePerSecond(
+  seats: number,
+  rung: number,
+  freed: number,
+  helperLevel: number,
+  skill: number,
+): number {
+  return seats * incomePerMusician(rung) * helperMultiplier(freed, helperLevel) * skill;
+}
+
+/** Price of seat number `seat` (2 and up) in `place`: seconds of the nominal band's income, with the blaster expected by then. */
+export function seatPrice(place: number, seat: number): number {
+  const table = SEAT_WAIT_S[seat - 2];
+  const last = SEAT_WAIT_S[SEAT_WAIT_S.length - 1] ?? 0;
+  const wait = table ?? last + (seat - 1 - SEAT_WAIT_S.length) * SEAT_WAIT_EXTRA_STEP_S;
+  const scaled = wait * (1 + SEAT_WAIT_PLACE_STEP * Math.min(place, SEAT_GROWTH_PLACE_CAP));
+  const share = place < SEAT_RUNG_PROGRESS_PLACES ? 1 : SEAT_RUNG_PROGRESS_LATER;
+  const progress = (share * (seat - 1)) / seatsForPlace(place);
+  const rung = expectedRung(place) + Math.round(RUNGS_PER_PLACE * progress);
+  return roundPrice(scaled * (seat - 1) * incomePerMusician(rung));
+}
+
+/** Price of blaster rung `rung` (1 and up): seconds of half the full band's income with the blaster before it. */
+export function blasterPrice(rung: number): number {
+  const place = rungPlace(rung);
+  return roundPrice(
+    BLASTER_WAIT_S *
+      (1 + BLASTER_PLACE_STEP * Math.min(place, BLASTER_GROWTH_PLACE_CAP)) *
+      BLASTER_REF_SHARE *
+      seatsForPlace(place) *
+      incomePerMusician(rung - 1),
+  );
+}
+
+/** Price of the helper upgrade that takes the helpers from `level` to `level + 1` while in `place`. */
+export function helperPrice(place: number, level: number): number {
+  const growth = 1 + HELPER_PRICE_GROWTH * level;
+  const rate = seatsForPlace(place) * incomePerMusician(expectedRung(place));
+  return roundPrice(HELPER_WAIT_S * growth * rate);
+}
+
+/** Coins a second a restored `place` pays while the player is elsewhere. */
+export function passiveIncome(place: number): number {
+  return PASSIVE_SHARE * seatsForPlace(place) * incomePerMusician(expectedRung(place + 1));
+}
+
+/** Bonus a padlock pays (`padlock` 0 to 2) in `place`: seconds of the full band's income. */
+export function padlockBonus(place: number, padlock: number): number {
+  const seconds = PADLOCK_BONUS_S[padlock] ?? 0;
+  return roundPrice(seconds * seatsForPlace(place) * incomePerMusician(expectedRung(place)));
+}
