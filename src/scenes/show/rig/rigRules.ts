@@ -50,3 +50,25 @@ export function muzzlePoint(
   const sin = Math.sin(turn);
   return { x: pivot.x + lx * cos - ly * sin, y: pivot.y + lx * sin + ly * cos };
 }
+
+/** The rig stands this far up from the bottom edge (negative: its sleeves run off the screen). Upright is the reference feel. */
+export const RIG_LIFT_PX = -36;
+/**
+ * On a wide, short screen the rig sinks lower, so its barrel tip stays well below the wall's bottom
+ * row and the floor between shooter and target reads as distance (owner, 2026-12-18: the targets
+ * "feel really close" on desktop).
+ */
+export const RIG_LIFT_PX_WIDE = -96;
+/** The muzzle is at the very top of each picture (a share of its height from the top). */
+export const RIG_MUZZLE_Y = 0.02;
+
+/** How far the rig's pivot stands below the view's bottom edge, px (negative lift), for the view's shape. */
+export function rigLift(portrait: boolean): number {
+  return portrait ? RIG_LIFT_PX : RIG_LIFT_PX_WIDE;
+}
+
+/** Where the muzzle is, screen y, with the barrel straight up and at full length, for a view `viewHeight` tall ending at `viewBottom`. */
+export function restMuzzleY(viewBottom: number, viewHeight: number, portrait: boolean): number {
+  const height = viewHeight * (portrait ? RIG_HEIGHT_SHARE_UPRIGHT : RIG_HEIGHT_SHARE);
+  return viewBottom - rigLift(portrait) - height * (1 - RIG_MUZZLE_Y);
+}

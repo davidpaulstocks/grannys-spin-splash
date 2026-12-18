@@ -23,6 +23,7 @@ import { distance } from '../../utils/math';
 import { SPINNER_HIT_RING_PADDING, resolveShotLock, spinnersForShot } from '../../utils/shotLock';
 import type { Spinner } from '../spinner/Spinner';
 import { view } from '../../utils/view';
+import { arcGravity, flightSeconds, isSlowed, type FlightProfile } from './flightRules';
 
 /** How far out of bounds (px) a particle may drift before being recycled. */
 const OUT_OF_BOUNDS_MARGIN = 20;
@@ -75,6 +76,19 @@ let _dip = 0;
 /** Sets the dip of the shots fired from now on. */
 export function setShotDip(share: number): void {
   _dip = share;
+}
+
+/** The depth profile of the shots fired from now on (null: every shot flies at its natural speed). */
+let _flight: FlightProfile | null = null;
+
+/** Sets how long shots take to cross the distance to the wall (the Concert sets it for the screen's shape). */
+export function setShotFlight(profile: FlightProfile | null): void {
+  _flight = profile;
+}
+
+/** The depth profile in force (for the dev tools' measurements). */
+export function shotFlight(): FlightProfile | null {
+  return _flight;
 }
 
 export class WaterParticle extends Phaser.GameObjects.Arc {
@@ -140,20 +154,22 @@ export class WaterParticle extends Phaser.GameObjects.Arc {
     const dirY = (aimPoint.y - originY) / dist;
 
     this.setPosition(originX, originY);
-    this._vx = dirX * WATER_PARTICLE_SPEED;
-    this._vy = dirY * WATER_PARTICLE_SPEED;
+    // A short throw is slowed so the water visibly travels (the same depth feel on every screen).
+    const naturalSeconds = dist / WATER_PARTICLE_SPEED;
+    const flightTime = flightSeconds(_flight, dist, naturalSeconds);
+    const slowed = isSlowed(flightTime, naturalSeconds);
+    const speed = slowed ? dist / flightTime : WATER_PARTICLE_SPEED;
+    this._vx = dirX * speed;
+    this._vy = dirY * speed;
     // A free shot (aimed into a gap, at nothing) lands where it was aimed and stops there;
     // a shot at an instrument or a visitor gets the padding, since its target may be a little further.
-    const flightSeconds = dist / WATER_PARTICLE_SPEED;
     const free = target === null && !visitorLock;
-    this._lifeSeconds = free
-      ? flightSeconds
-      : flightSeconds * LIFE_PADDING_FACTOR + LIFE_PADDING_SECONDS;
+    this._lifeSeconds = free ? flightTime : flightTime * LIFE_PADDING_FACTOR + LIFE_PADDING_SECONDS;
     this._target = target;
     // A free shot droops below its aim by the dip: the skill is to lift the aim for a far target.
     this._gravity =
-      WATER_PARTICLE_GRAVITY +
-      (free && _dip > 0 ? (2 * dist * _dip) / (flightSeconds * flightSeconds) : 0);
+      (slowed ? arcGravity(dist, flightTime) : WATER_PARTICLE_GRAVITY) +
+      (free && _dip > 0 ? (2 * dist * _dip) / (flightTime * flightTime) : 0);
     this.setActive(true);
     // A stream's shots are drawn as one ribbon by WaterJet; only loose water shows as droplets.
     this.setVisible(stream < 0);

@@ -18,15 +18,16 @@ import { Granny } from '../../entities/granny/Granny';
 import { Gun } from '../../entities/gun/Gun';
 import { WaterCannon } from '../../entities/waterParticle/WaterCannon';
 import { WaterJet } from '../../entities/waterParticle/WaterJet';
-import { WaterParticle } from '../../entities/waterParticle/WaterParticle';
+import { WaterParticle, setShotFlight } from '../../entities/waterParticle/WaterParticle';
 import { GIGS_PER_VENUE, gigFor } from '../../entities/world/gigs.data';
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
+import { wallAreaFor } from '../../entities/world/wallBuilder';
 import { FrenzyMeter } from '../../systems/FrenzyMeter';
 import { InputManager } from '../../systems/InputManager';
 import { createPauseButton } from '../../ui/PauseButton';
 import { COLOUR_HEX } from '../../utils/colour';
 import { textStyle } from '../../utils/typography';
-import { fromBottom } from '../../utils/view';
+import { fromBottom, view } from '../../utils/view';
 import { FireControl } from '../game/FireControl';
 import { FrenzyController } from '../game/FrenzyController';
 import { LevelUpFlair } from '../game/LevelUpFlair';
@@ -53,6 +54,7 @@ import { ShowVisitors } from '../show/ShowVisitors';
 import { ShowWall } from '../show/ShowWall';
 import { assistFor, barrelViewFor } from '../show/skill/skillRules';
 import { ghostReserve } from './concertBand';
+import { depthProfileFor } from './depthProfile';
 import { helperIntervalFor, helperSpots, helpersNow } from './concertHelpers';
 import type { ConcertKit, ConcertKitConfig } from './concertKit.types';
 import { GuestPort } from './guests/GuestPort';
@@ -70,6 +72,8 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
   const wall = new ShowWall(scene, world, talents);
   wall.layOut(c.seats, CONCERT_WALL_ACT, ghostReserve(c.seats, c.totalSeats));
   const band = (): typeof wall.spinners => wall.spinners;
+  // The same distance feel on every screen shape: the water's flight time follows the wall's depth.
+  setShotFlight(depthProfileFor(view, wallAreaFor(world)));
   const granny = new Granny(
     scene,
     GAME_WIDTH / 2,

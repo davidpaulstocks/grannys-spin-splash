@@ -13,6 +13,8 @@ import {
   RIG_HEIGHT_SHARE_UPRIGHT,
   RIG_KICK_PX,
   RIG_KICK_SETTLE,
+  rigLift,
+  RIG_MUZZLE_Y,
   muzzlePoint,
   rigSlide,
   rigTurn,
@@ -39,10 +41,8 @@ export const RIG_ART: Readonly<Record<RigKind, { key: string; path: string; muzz
   cannon: { key: 'rig_cannon', path: 'sprites/rig/cannon.webp', muzzleX: 0.523 },
 };
 /** The muzzle is at the very top of each picture. */
-const MUZZLE_Y = 0.02;
+const MUZZLE_Y = RIG_MUZZLE_Y;
 const DEPTH = 40;
-/** Stands this far up from the bottom edge so the water bar clears the sleeves. */
-const RIG_LIFT_PX = -36;
 /** How see-through the rig goes over an instrument. */
 const RIG_FADED_ALPHA = 0.55;
 /** The aim counts as over the rig this near its sides, px. */
@@ -78,7 +78,7 @@ export class BarrelRig {
 
   /** The rig's bottom-centre: just off the bottom edge so the sleeves run out of the screen. */
   private get _pivot(): { x: number; y: number } {
-    return { x: view.centreX + this._slide, y: view.bottom - RIG_LIFT_PX };
+    return { x: view.centreX + this._slide, y: view.bottom - rigLift(view.portrait) };
   }
 
   private _fullHeight(): number {
