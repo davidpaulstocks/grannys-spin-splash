@@ -47,6 +47,8 @@ export class ShowPay {
   private _flying: { at: number; amount: number }[] = [];
   private _dropOutsAllowedAt = 0;
   private _stolen = 0;
+  /** Every coin pays this many times as much (a golden hour's 2x); 1 is the usual. */
+  coinScale = 1;
 
   private _gun: GunDef;
 
@@ -78,6 +80,7 @@ export class ShowPay {
       payFor(SpinnerState.FULL) *
       this.groove.level *
       this._gun.coinBoost *
+      this.coinScale *
       (this._d.frenzyActive() ? 2 : 1)
     );
   }
@@ -123,7 +126,7 @@ export class ShowPay {
     }
     const full = spinners.filter((s) => s.playingState === SpinnerState.FULL).length;
     this.groove.update(deltaMs, full, spinners.length);
-    const multiplier = this.groove.level * this._gun.coinBoost * (frenzy ? 2 : 1);
+    const multiplier = this.groove.level * this._gun.coinBoost * this.coinScale * (frenzy ? 2 : 1);
     const paid = this._score.tick(
       deltaMs,
       spinners.map((s) => payFor(s.playingState)),

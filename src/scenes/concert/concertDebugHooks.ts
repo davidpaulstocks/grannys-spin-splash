@@ -8,6 +8,7 @@ import type { ConcertBank } from './ConcertBank';
 import type { ConcertKit } from './concertKit.types';
 import type { ConcertExtras } from './ConcertExtras';
 import type { ConcertRun } from './concertFrame';
+import type { WeatherKind } from './events/weather.data';
 
 /** What can be bought. The buy bar buys all three. */
 export type ConcertBuyKind = 'seat' | 'blaster' | 'helper';
@@ -60,6 +61,8 @@ export interface ConcertDebugHooks {
   send(kind: 'treat' | 'thief' | 'small' | 'boss'): void;
   /** Soaks the Dry-lings on stage away. */
   soak(): void;
+  /** Starts a weather front at once (rain, rainbow, heatwave, goldenHour); false if one is on. */
+  weather(kind: WeatherKind): boolean;
 }
 
 /** Builds the hooks over the Concert's kit; `buy` is the scene's own purchase. */
@@ -107,5 +110,6 @@ export function makeConcertDebugHooks(
       else kit.drylings.summon(kind);
     },
     soak: () => kit.drylings.soak(),
+    weather: (kind) => extras.forceWeather(kind),
   };
 }

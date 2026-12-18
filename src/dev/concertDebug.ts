@@ -7,6 +7,7 @@
  *   __concertDebug.buy('seat')   // buys 'seat', 'blaster' or 'helper' from the bank, as the buy bar does
  *   __concertDebug.fullBand()    // every musician on stage to full speed
  *   __concertDebug.send('thief') // also 'treat', 'small', 'boss'; soak() clears Dry-lings
+ *   __concertDebug.weather('rain') // also 'rainbow', 'heatwave', 'goldenHour'
  *   __concertDebug.step(3000)    // advances the game 3 s by hand, drawing every frame
  */
 
@@ -14,6 +15,7 @@ import type Phaser from 'phaser';
 
 import type { ConcertScene } from '../scenes/ConcertScene';
 import type { ConcertBuyKind, ConcertDebugState } from '../scenes/concert/concertDebugHooks';
+import type { WeatherKind } from '../scenes/concert/events/weather.data';
 import { CONCERT_SCENE } from '../scenes/concert/concertRouting';
 import { stepGame } from './stepper';
 
@@ -29,6 +31,8 @@ export interface ConcertDebug {
   send(kind: 'treat' | 'thief' | 'small' | 'boss'): void;
   /** Soaks the Dry-lings on stage away. */
   soak(): void;
+  /** Starts a weather front now: 'rain', 'rainbow', 'heatwave' or 'goldenHour'. */
+  weather(kind: WeatherKind): boolean;
   step(ms: number): void;
 }
 
@@ -46,6 +50,7 @@ export function installConcertDebug(game: Phaser.Game): ConcertDebug {
     fullBand: () => scene()?.debugHooks().fullBand(),
     send: (kind) => scene()?.debugHooks().send(kind),
     soak: () => scene()?.debugHooks().soak(),
+    weather: (kind) => scene()?.debugHooks().weather(kind) ?? false,
     step: (ms) => stepGame(game, ms),
   };
 }
