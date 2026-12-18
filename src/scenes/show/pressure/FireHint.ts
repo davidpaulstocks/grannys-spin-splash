@@ -1,5 +1,5 @@
 /**
- * The painted hand shows the FIRE button once, in a player's first show (report section 9): it
+ * The painted hand shows the FIRE button (or, in the first two places, an instrument to tap) once, in a player's first show (report section 9): it
  * presses the button a few times, then goes. It appears after a few seconds of play if the button
  * has not been pressed, and stops the moment it is. Nothing is said in words.
  */
@@ -7,7 +7,6 @@
 import type Phaser from 'phaser';
 
 import { handPicture } from '../../../ui/GhostFinger';
-import type { FireButton } from './FireButton';
 
 /** Seconds of play before the hand comes, and how long it stays, ms. */
 const AFTER_MS = 5000;
@@ -21,14 +20,15 @@ export class FireHint {
 
   constructor(
     private readonly _scene: Phaser.Scene,
-    private readonly _button: FireButton,
+    private readonly _target: () => { readonly x: number; readonly y: number },
     private readonly _enabled: boolean,
+    private readonly _pressed: () => boolean,
   ) {}
 
-  /** `playing`: an act is being played. `pressed`: the button has been pressed this show. */
-  update(delta: number, playing: boolean, pressed: boolean): void {
+  /** `playing`: an act is being played. Stops once the player has pressed (the button, or the wall before the button exists). */
+  update(delta: number, playing: boolean): void {
     if (!this._enabled || this._done) return;
-    if (pressed) return this._stop();
+    if (this._pressed()) return this._stop();
     if (!playing) return;
     this._waited += delta;
     if (!this._hand && this._waited >= AFTER_MS) this._show();
@@ -36,7 +36,7 @@ export class FireHint {
   }
 
   private _show(): void {
-    const at = this._button.centre;
+    const at = this._target();
     const hand = this._scene.add
       .container(at.x, at.y + 40, [handPicture(this._scene)])
       .setScale(1.3)

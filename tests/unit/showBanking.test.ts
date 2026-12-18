@@ -20,18 +20,18 @@ describe('banking a finished show', () => {
     expect(again.chest).toBe(0);
   });
 
-  it('says Almost! and gives no chest for fewer than three stars at the third place, and offers the next blaster', () => {
+  it('says Almost! and gives no chest for one star at the third place, and offers the next blaster', () => {
     const saves = new SaveManager();
     saves.save({
       ...saves.load(),
       showStars: { [first ?? '']: 1, [second ?? '']: 1 },
       openedPlaces: [second ?? '', third ?? ''],
     });
-    const banked = bankShow(saves, { worldId: third ?? '', stars: 2, coins: 800 });
+    const banked = bankShow(saves, { worldId: third ?? '', stars: 1, coins: 800 });
     expect(banked.almost).toBe(true);
     expect(banked.chest).toBe(0);
     expect(banked.offer).toBeDefined();
-    expect(banked.record.newStars).toBe(2);
+    expect(banked.record.newStars).toBe(1);
   });
 
   it('marks the first time all three acts are won as the bandleader freed', () => {

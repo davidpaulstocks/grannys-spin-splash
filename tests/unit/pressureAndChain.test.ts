@@ -9,10 +9,14 @@ import {
   wordFor,
 } from '../../src/scenes/show/juice/chainRules';
 import {
+  FINGER_LINGER_MS,
   HOLD_FLOOR,
   JET_IDLE,
   JET_SURGE,
   SURGE_MS,
+  fingerGated,
+  fireButtonShown,
+  stickShown,
   jetStrength,
   newPressure,
   press,
@@ -75,5 +79,23 @@ describe('chain economy', () => {
   it('the most a show can pay in chains stays well under a third-star figure', async () => {
     const { CHAIN_PAY_MAX_LINKS, linkPay } = await import('../../src/scenes/show/juice/chainRules');
     expect(CHAIN_PAY_MAX_LINKS * linkPay(8, 1000)).toBeLessThan(400);
+  });
+});
+
+describe('the first places have one control', () => {
+  it('builds the button and the stick from the third place', () => {
+    expect(fireButtonShown(0)).toBe(false);
+    expect(fireButtonShown(1)).toBe(false);
+    expect(fireButtonShown(2)).toBe(true);
+    expect(stickShown(1)).toBe(false);
+    expect(stickShown(2)).toBe(true);
+  });
+
+  it("holds a finger's water back only once it has lifted and lingered", () => {
+    expect(fingerGated(true, true, true, 5000, 0)).toBe(false);
+    expect(fingerGated(true, true, false, 1000, 1000 + FINGER_LINGER_MS)).toBe(false);
+    expect(fingerGated(true, true, false, 9000, 1000 + FINGER_LINGER_MS)).toBe(true);
+    expect(fingerGated(false, true, false, 9000, 0)).toBe(false);
+    expect(fingerGated(true, false, false, 9000, 0)).toBe(false);
   });
 });

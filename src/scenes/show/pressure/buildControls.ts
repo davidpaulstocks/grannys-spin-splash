@@ -19,8 +19,11 @@ import { FireHint } from './FireHint';
 import { AimLine } from './AimLine';
 import { FireButton } from './FireButton';
 import { Pressure } from './Pressure';
+import { fireButtonShown, stickShown } from './pressureRules';
 
 export interface ControlsConfig {
+  /** The place's position on the journey: the first two have no FIRE button and no stick. */
+  readonly placeIndex: number;
   readonly scene: Phaser.Scene;
   readonly input: InputManager;
   readonly pay: ShowPay;
@@ -46,7 +49,8 @@ export interface ControlsConfig {
 export interface Controls {
   readonly pressure: Pressure;
   readonly juice: ShowJuice;
-  readonly fireButton: FireButton;
+  /** Null in the first places, where a press on the wall is the whole control. */
+  readonly fireButton: FireButton | null;
   readonly aimLine: AimLine;
   readonly fireHint: FireHint;
 }
@@ -76,6 +80,7 @@ export function buildControls(c: ControlsConfig): Controls {
     const to = c.hand();
     if (to) bolt.fire(n, to, pressure.level, c.gun.particleColour);
   };
+  let blasted = false;
   let reported = false;
   const report = (how: 'wall' | 'button'): void => {
     if (reported) return;
@@ -84,27 +89,38 @@ export function buildControls(c: ControlsConfig): Controls {
   };
   input.on('blast', () => {
     report('wall');
+    blasted = true;
     pressure.press();
     flash();
     c.blast();
   });
-  const fireButton = new FireButton({
-    scene,
-    input,
-    pressure,
-    onPress: () => {
-      report('button');
-      flash();
-      c.blast();
-    },
-  });
+  const fireButton = fireButtonShown(c.placeIndex)
+    ? new FireButton({
+        scene,
+        input,
+        pressure,
+        onPress: () => {
+          report('button');
+          flash();
+          c.blast();
+        },
+      })
+    : null;
   const aimLine = new AimLine(scene);
-  new AimDial({ scene, input, spinners: c.spinners, nozzle: c.nozzle });
-  new KeyPad({ scene, input, fireAt: () => fireButton.centre });
+  if (stickShown(c.placeIndex)) {
+    new AimDial({ scene, input, spinners: c.spinners, nozzle: c.nozzle });
+  }
+  if (fireButton) new KeyPad({ scene, input, fireAt: () => fireButton.centre });
   scene.events.once('shutdown', () => {
     aimLine.destroy();
     juice.destroy();
   });
-  const fireHint = new FireHint(scene, fireButton, c.firstShow);
+  // Before the button exists the hand teaches tapping an instrument; after, pressing FIRE.
+  const fireHint = new FireHint(
+    scene,
+    fireButton ? () => fireButton.centre : () => c.spinners()[0] ?? c.nozzle(),
+    c.firstShow,
+    () => (fireButton ? fireButton.everPressed : blasted),
+  );
   return { pressure, juice, fireButton, aimLine, fireHint };
 }

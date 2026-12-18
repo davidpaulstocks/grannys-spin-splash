@@ -4,8 +4,8 @@
  * opening the road to the next can be unit-tested without a scene or storage.
  *
  * A show earns 0 to 3 stars (the acts completed). One star restores the place (colours it in).
- * A place is PASSED, and opens the place after it, by one star in the first two places and by
- * all three (the bandleader freed) from the third on (owner, 2026-12-08: "It feels like you can't
+ * A place is PASSED, and opens the place after it, by one star in the first two places, by two in
+ * the next three and by all three (the bandleader freed) from the sixth on (owner, 2026-12-08: "It feels like you can't
  * fail"). The first place is always open.
  */
 
@@ -14,12 +14,14 @@ import type { SaveData } from '../types/save';
 import { totalStars } from './Progress';
 
 export const MAX_SHOW_STARS = 3;
-/** The first this many places of the journey are passed by any star; after them only all three stars pass a place. */
+/** The first this many places of the journey are passed by one star; the next ones by two; after them only all three stars pass a place. */
 export const GENTLE_PLACES = 2;
+export const TWO_STAR_PLACES = 5;
 
 /** The stars a show must earn to pass the place at journey position `index`. */
 export function starsToPass(index: number): number {
-  return index < GENTLE_PLACES ? 1 : MAX_SHOW_STARS;
+  if (index < GENTLE_PLACES) return 1;
+  return index < TWO_STAR_PLACES ? 2 : MAX_SHOW_STARS;
 }
 
 /** True when a show's best of `stars` passes the place at `index` (the next place opens, the map moves on). */

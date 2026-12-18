@@ -65,3 +65,29 @@ export function jetStrength(s: PressureState): number {
   if (s.surgeMs > 0) return JET_SURGE;
   return JET_IDLE + (JET_FULL - JET_IDLE) * s.level;
 }
+
+/** The first this many places of the journey have no thumb stick and no FIRE button (A1, A2): the finger or mouse just aims. */
+export const SIMPLE_PLACES = 2;
+/** A finger's water keeps flowing this long after it lifts (no FIRE button to hold), ms. */
+export const FINGER_LINGER_MS = 1500;
+
+/** True when the FIRE button, the SPACE keycap and the hand that teaches the button are built (from the third place). */
+export function fireButtonShown(placeIndex: number): boolean {
+  return placeIndex >= SIMPLE_PLACES;
+}
+
+/** True when the touch thumb stick is built (from the third place; before it the finger aims directly). */
+export function stickShown(placeIndex: number): boolean {
+  return placeIndex >= SIMPLE_PLACES;
+}
+
+/** True when a finger's water is held back: no stick, the finger is up and its linger has run out. */
+export function fingerGated(
+  noStick: boolean,
+  touchAim: boolean,
+  fingerDown: boolean,
+  now: number,
+  lingerUntil: number,
+): boolean {
+  return noStick && touchAim && !fingerDown && now > lingerUntil;
+}

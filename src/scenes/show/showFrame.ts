@@ -172,14 +172,14 @@ const VISITOR_JET_BOOST = 1.3;
 
 /** Pressure, the FIRE button, the aim line and the hit chain for this frame (report D1 and D3). */
 export function runControls(kit: ShowKit, state: ShowState, time: number, delta: number): void {
-  const held = kit.input.isFireHeld() || kit.fireButton.held;
+  const held = kit.input.isFireHeld() || (kit.fireButton?.held ?? false);
   kit.fire.fireHeld = held;
   kit.pressure.update(delta, held);
   kit.cannon.setJetScale(lookWidth(kit.pressure.level, kit.pressure.surging));
   waterSound.setPressure(kit.pressure.level);
   const dip = dipAtStrength(kit.dip, kit.pressure.strength);
   setShotDip(dip);
-  kit.fireButton.update();
+  kit.fireButton?.update();
   const hand = kit.input.hasAimed() ? kit.fire.hand : null;
   // Aiming at a visitor (a treat to pop, a thief or blocker to clear) widens the jet a little.
   const onVisitor =
@@ -194,10 +194,6 @@ export function runControls(kit: ShowKit, state: ShowState, time: number, delta:
   kit.aimLine.update(kit.gunSprite.getNozzleWorldPosition(), hand, landing, dip);
   kit.juice.update(time);
   kit.shadows.update();
-  kit.fireHint.update(
-    delta,
-    isPlaying(state) && state.phase === 'play',
-    kit.fireButton.everPressed,
-  );
+  kit.fireHint.update(delta, isPlaying(state) && state.phase === 'play');
   kit.helpers.update(delta, isPlaying(state) && state.phase === 'play');
 }

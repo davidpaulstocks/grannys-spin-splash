@@ -162,27 +162,31 @@ describe('the Grand Finale opens', () => {
 describe('passing a place', () => {
   beforeEach(() => localStorage.clear());
 
-  it('takes any star in the first two places and all three from the third on', () => {
+  it('takes one star in the first two places, two in the next three and three after', () => {
     expect(starsToPass(0)).toBe(1);
     expect(starsToPass(1)).toBe(1);
-    expect(starsToPass(2)).toBe(3);
+    expect(starsToPass(2)).toBe(2);
+    expect(starsToPass(4)).toBe(2);
+    expect(starsToPass(5)).toBe(3);
     expect(starsToPass(24)).toBe(3);
     expect(passesPlace(1, 1)).toBe(true);
     expect(passesPlace(1, 0)).toBe(false);
-    expect(passesPlace(2, 2)).toBe(false);
-    expect(passesPlace(2, 3)).toBe(true);
+    expect(passesPlace(2, 1)).toBe(false);
+    expect(passesPlace(2, 2)).toBe(true);
+    expect(passesPlace(5, 2)).toBe(false);
+    expect(passesPlace(5, 3)).toBe(true);
   });
 
-  it('keeps the next place shut after one or two stars at the third place, and opens it on three', () => {
+  it('keeps the next place shut after one star at the third place, and opens it on two', () => {
     const base = withStars({ [first]: 1, [second]: 1 });
-    const two = recordShow(base, third, 2, 100);
+    const two = recordShow(base, third, 1, 100);
     expect(two.passed).toBe(false);
     expect(two.opened).toBeNull();
     expect(isPassed(two.save, third)).toBe(false);
     expect(isPlaceOpen(two.save, MAP_PLACES[3]?.id ?? '')).toBe(false);
     expect(nextPlace(two.save)).toBe(third);
-    expect(placeStars(two.save, third)).toBe(2);
-    const three = recordShow(two.save, third, 3, 100);
+    expect(placeStars(two.save, third)).toBe(1);
+    const three = recordShow(two.save, third, 2, 100);
     expect(three.passed).toBe(true);
     expect(three.opened).toBe(MAP_PLACES[3]?.id);
     expect(isPlaceOpen(three.save, MAP_PLACES[3]?.id ?? '')).toBe(true);

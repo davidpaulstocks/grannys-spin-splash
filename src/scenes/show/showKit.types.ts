@@ -101,7 +101,7 @@ export interface ShowKit {
   readonly leader: ShowLeader | null;
   /** Pressure, the FIRE button, the aim line and the hit chain (report D1 and D3). */
   readonly pressure: Pressure;
-  readonly fireButton: FireButton;
+  readonly fireButton: FireButton | null;
   readonly aimLine: AimLine;
   /** The painted hand that shows the FIRE button in a first show. */
   readonly fireHint: FireHint;

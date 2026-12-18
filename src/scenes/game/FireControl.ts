@@ -54,6 +54,7 @@ import { FreeAimMarker } from './FreeAimMarker';
 import type { PowerUpEffects } from './PowerUpEffects';
 import { aimPivot } from './gigLayout';
 import { view } from '../../utils/view';
+import { FINGER_LINGER_MS, fingerGated } from '../show/pressure/pressureRules';
 
 /** What the firing line reads from the rest of the scene. */
 export interface FireControlDeps {
@@ -109,7 +110,10 @@ export class FireControl {
   fireHeld = false;
   /** When true the water flows only while FIRE, the mouse button or Space is held, or just after a tap (the show sets it). */
   holdToFire = false;
+  /** True in the first places (no stick, no FIRE): a finger's water flows while it is down and for a moment after. */
+  noStick = false;
   private _fireUntil = 0;
+  private _fingerUntil = 0;
   /** One ring, moved between targets. */
   private readonly _ring: Phaser.GameObjects.Arc;
   /** Reticle and landing splash where free-aimed water ends; hidden while snapped or on a visitor. */
@@ -163,7 +167,11 @@ export class FireControl {
     // In the show the water flows only while the trigger is held or just tapped (owner, 2026-12-14:
     // "if you have a fire button, then it should only happen when you press it").
     if (this.fireHeld) this._fireUntil = time + FIRE_TAP_MS;
-    const gated = this.holdToFire && !this.fireHeld && time > this._fireUntil;
+    const down = this._d.scene.input.manager.pointers.some((p) => p.isDown);
+    if (down) this._fingerUntil = time + FINGER_LINGER_MS;
+    const gated =
+      (this.holdToFire && !this.fireHeld && time > this._fireUntil) ||
+      fingerGated(this.noStick, input.isTouchAim(), down, time, this._fingerUntil);
     const firing = !introPlaying && started && !gated;
     d.granny.setFiring(firing);
     d.cannon.update(time, {

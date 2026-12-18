@@ -58,6 +58,7 @@ import { assistFor, barrelViewFor, dipFor } from './skill/skillRules';
 import { DepthShadows } from './skill/DepthShadows';
 import { buildHelpers } from './helpers/buildHelpers';
 import { buildControls } from './pressure/buildControls';
+import { stickShown } from './pressure/pressureRules';
 
 /** Above the spinners (depth 0) and their shadows, below the rig and the HUD. */
 const JET_DEPTH = 20;
@@ -182,7 +183,9 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
   /** Closures that must follow a blaster swapped mid-show read the kit through this. */
   const live: { kit?: ShowKit } = {};
   const shadows = new DepthShadows(scene, () => wall.spinners);
+  const placeIndex = MAP_PLACES.findIndex((p) => p.id === world.id);
   const { pressure, juice, fireButton, aimLine, fireHint } = buildControls({
+    placeIndex,
     scene,
     input,
     pay,
@@ -201,7 +204,6 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
   input.on('press', () => input.isTouchAim() && gestures.reset());
   // A real tap (a press and release in place, or a click) counts toward teaching tapping.
   input.on('tap', () => gestures.registerTap(fire.hand));
-  const placeIndex = MAP_PLACES.findIndex((p) => p.id === world.id);
   const fire = new FireControl({
     scene,
     input,
@@ -214,7 +216,8 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     visitorPoints: () => [...visitors.aimPoints, ...drylings.aimPoints],
   });
   fire.assist = assistFor(placeIndex);
-  fire.holdToFire = true;
+  fire.holdToFire = false;
+  fire.noStick = !stickShown(placeIndex);
   const kind = rigKindFor(gun.rarity);
   if (barrelViewFor(placeIndex) && BarrelRig.ready(scene, kind, gun.id)) {
     const rig = new BarrelRig(scene, kind, gun.id);
