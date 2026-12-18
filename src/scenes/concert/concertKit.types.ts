@@ -19,6 +19,7 @@ import type { MusicReactions } from '../game/MusicReactions';
 import type { TapBlast } from '../game/TapBlast';
 import type { WaterCollisions } from '../game/WaterCollisions';
 import type { GuestPort } from './guests/GuestPort';
+import type { GhostPort } from './wallBuy/GhostPort';
 import type { ColourBloom } from '../show/ColourBloom';
 import type { ShowHelpers } from '../show/helpers/ShowHelpers';
 import type { ShowJuice } from '../show/juice/ShowJuice';
@@ -64,6 +65,8 @@ export interface ConcertKit {
   readonly collisions: WaterCollisions;
   /** Where water, presses and the aim meet a guest star (scenes/concert/guests). */
   readonly guests: GuestPort;
+  /** Where water, presses and the aim meet the ghost seat (scenes/concert/wallBuy). */
+  readonly ghost: GhostPort;
   readonly bloom: ColourBloom | null;
   readonly pay: ShowPay;
   readonly music: MusicReactions;

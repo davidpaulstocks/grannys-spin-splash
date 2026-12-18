@@ -56,6 +56,7 @@ import { ghostReserve } from './concertBand';
 import { helperIntervalFor, helperSpots, helpersNow } from './concertHelpers';
 import type { ConcertKit, ConcertKitConfig } from './concertKit.types';
 import { GuestPort } from './guests/GuestPort';
+import { GhostPort } from './wallBuy/GhostPort';
 import { CONCERT_FRENZY_MS, CONCERT_WALL_ACT, COUNTER_DEPTH } from './concertPlay.data';
 
 /** Above the spinners (depth 0) and their shadows, below the rig and the readout. */
@@ -139,10 +140,12 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
     menace,
   });
   const guests = new GuestPort();
+  const ghost = new GhostPort();
   const aimPoints = (): typeof visitors.aimPoints => [
     ...visitors.aimPoints,
     ...drylings.aimPoints,
     ...guests.aimPoints,
+    ...ghost.aimPoints,
   ];
   const juice = new ShowJuice({
     scene,
@@ -160,7 +163,10 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
     pool,
     visitors: {
       tryBlock: (particle) =>
-        drylings.tryBlock(particle) || guests.tryBlock(particle) || visitors.tryBlock(particle),
+        drylings.tryBlock(particle) ||
+        guests.tryBlock(particle) ||
+        ghost.tryBlock(particle) ||
+        visitors.tryBlock(particle),
     },
     onHit: (spinner, x, y) => juice.hit(spinner, scene.time.now, { x, y }),
     spinners: wall.spinners,
@@ -176,7 +182,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
     seatOf: (spinner) => wall.spinners.indexOf(spinner),
     gun: () => gun,
     live: () => true,
-    takeTap: (point) => drylings.tapAt(point) || guests.tapAt(point),
+    takeTap: (point) => drylings.tapAt(point) || guests.tapAt(point) || ghost.tapAt(point),
     onHit: (spinner, time) => {
       if (frenzy.active) pay.frenzyTap(spinner);
       juice.hit(spinner, time);
@@ -200,6 +206,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
   });
   const placeIndex = MAP_PLACES.findIndex((p) => p.id === world.id);
   fire.assist = assistFor(placeIndex);
+  ghost.hand = () => fire.hand;
   const kind = rigKindFor(gun.rarity);
   if (barrelViewFor(placeIndex) && BarrelRig.ready(scene, kind, gun.id)) {
     const rig = new BarrelRig(scene, kind, gun.id);
@@ -220,6 +227,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
     fire,
     collisions,
     guests,
+    ghost,
     bloom,
     pay,
     music: new MusicReactions(scene, world, gigFor(world, GIGS_PER_VENUE - 1)),

@@ -138,6 +138,7 @@ export class ConcertScene extends Phaser.Scene {
       scene: this,
       world: this._world,
       input: kit.input,
+      ghost: kit.ghost,
       bank: this._bank,
       economy: ECONOMY,
       run,

@@ -9,8 +9,6 @@
 import type Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../../assets/keys';
-import { musicianAt, resolveScore } from '../../audio/scores';
-import { iconFor } from '../../audio/orchestra/icons';
 import { wallAreaFor } from '../../entities/world/wallBuilder';
 import type { WorldDef } from '../../entities/world/world.types';
 import type { InputManager } from '../../systems/InputManager';
@@ -21,7 +19,7 @@ import { onViewChange } from '../../utils/view';
 import { BAR_DEPTH, BAR_REFRESH_MS, PURCHASE_LOCK_MS } from './buyBar.data';
 import { buyBarLayout, type BuyRect } from './buyBarLayout';
 import { BuyButton } from './BuyButton';
-import { buyOffers, shownFor, type BuyKind, type BuyOffers } from './buyOffers';
+import { buyOffers, priceOf, shownFor, type BuyKind, type BuyOffers } from './buyOffers';
 import type { ConcertBank } from './ConcertBank';
 import type { ConcertEconomy } from './concertEconomy.types';
 import type { ConcertRun } from './concertFrame';
@@ -34,6 +32,9 @@ import { helperFaceKey } from './helperFace';
 import { pacedShown } from './surprise/pacedShown';
 import { pacingAllows } from './surprise/pacing';
 import { BuyTeaching } from './teach/BuyTeaching';
+import { seatIcon, seatPicture } from './seatPicture';
+import { GhostBuy } from './wallBuy/GhostBuy';
+import type { GhostPort } from './wallBuy/GhostPort';
 import { WallBuy } from './wallBuy/WallBuy';
 import { mouseBuying } from './wallBuy/wallBuyRules';
 
@@ -44,6 +45,8 @@ export interface BuyBarConfig {
   readonly scene: Phaser.Scene;
   readonly world: WorldDef;
   readonly input: InputManager;
+  /** Where water and presses meet the ghost seat. */
+  readonly ghost: GhostPort;
   readonly bank: ConcertBank;
   readonly economy: ConcertEconomy;
   readonly run: ConcertRun;
@@ -60,6 +63,7 @@ export interface BuyBarConfig {
 export class BuyBar {
   private readonly _buttons = new Map<BuyKind, BuyButton>();
   private _ghost: GhostSeat;
+  private readonly _gb: GhostBuy;
   private readonly _chip: ItemChip;
   private readonly _pictures = new Map<BuyKind, string | null>();
   private _blasterSeen = false;
@@ -75,6 +79,7 @@ export class BuyBar {
   constructor(private readonly _c: BuyBarConfig) {
     const rects = buyBarLayout().buttons;
     for (const kind of KINDS) this._addButton(kind, rects[kind]);
+    this._gb = new GhostBuy(_c.scene, _c.ghost, () => this.press('seat'));
     this._ghost = this._newGhost();
     this._wall = new WallBuy(_c.scene, _c.input, (kind) => this.press(kind));
     this._teach = new BuyTeaching(_c.scene);
@@ -89,6 +94,7 @@ export class BuyBar {
 
   /** One frame: reads the state a few times a second. */
   update(deltaMs: number): void {
+    this._gb.update(deltaMs);
     this._sinceRefresh += deltaMs;
     if (this._sinceRefresh < BAR_REFRESH_MS) return;
     this._sinceRefresh = 0;
@@ -96,23 +102,23 @@ export class BuyBar {
   }
 
   /**
-   * A press on a button or on the ghost seat. The purchase is made at once (the bank is debited,
-   * the musician or blaster appears within the frame); the button pops and locks for a moment, and
-   * the pour of coins is only the flourish that flies on afterwards. A tap during the lock is ignored.
+   * A press on a button or on the ghost seat (or the water filling its ring). The purchase is made at
+   * once; the button pops and locks for a moment, and the pour of coins is only the flourish after it.
    */
   press(kind: BuyKind): void {
     const offers = this._offers;
     if (this._busy || !offers) return;
-    const price =
-      kind === 'seat' ? offers.seat : kind === 'helper' ? offers.helper : offers.blaster?.price;
+    const price = priceOf(offers, kind);
     const have = this._c.bank.coins;
     if (price === null || price === undefined || have < price) return;
     this._busy = true;
     const target = kind === 'seat' ? this._ghost : this._buttons.get(kind);
     const to = (this._mouse ? this._wall.point(kind) : null) ?? target?.point ?? this._c.counter();
     const from = this._c.counter();
-    if (kind === 'seat') this._ghost.pop();
-    else if (this._mouse) this._wall.pop(kind);
+    if (kind === 'seat') {
+      this._ghost.pop();
+      this._gb.reset();
+    } else if (this._mouse) this._wall.pop(kind);
     else this._buttons.get(kind)?.pop();
     const bought = this._c.buy(kind);
     if (bought) {
@@ -148,6 +154,7 @@ export class BuyBar {
     this._stopView = () => undefined;
     this._chip.destroy();
     this._wall.destroy();
+    this._gb.destroy();
     this._teach.destroy();
   }
 
@@ -155,8 +162,7 @@ export class BuyBar {
   private _chipBought(kind: BuyKind): void {
     const offers = this._offers;
     if (!offers || this._busy) return;
-    const price =
-      kind === 'seat' ? offers.seat : kind === 'helper' ? offers.helper : offers.blaster?.price;
+    const price = priceOf(offers, kind);
     const have = this._c.bank.coins;
     if (price === null || price === undefined) return;
     this._forceChip = false;
@@ -166,7 +172,9 @@ export class BuyBar {
 
   private _newGhost(): GhostSeat {
     const c = this._c;
-    return new GhostSeat(c.scene, wallAreaFor(c.world), c.input, () => this.press('seat'));
+    const ghost = new GhostSeat(c.scene, wallAreaFor(c.world), () => this._gb.tapped());
+    this._gb.attach(ghost);
+    return ghost;
   }
 
   private _addButton(kind: BuyKind, rect: BuyRect): void {
@@ -212,7 +220,7 @@ export class BuyBar {
       busy: this._busy,
     });
     const seat = this._buttons.get('seat');
-    this._pictures.set('seat', this._seatPicture(seated));
+    this._pictures.set('seat', seatPicture(c.world.id, seated));
     seat?.setPicture(this._pictures.get('seat') ?? null);
     seat?.refresh(state(offers.seat, shown.musician));
     const blaster = this._buttons.get('blaster');
@@ -232,14 +240,17 @@ export class BuyBar {
       pick ? (this._pictures.get(pick.kind) ?? null) : null,
       pick ? chipKey(pick) : null,
     );
-    this._ghost.setButtonLook(mouse, offers.seat !== null && coins >= offers.seat && !this._busy);
+    const open = shown.musician && !isComplete(save, c.run.placeId);
+    const canSeat = offers.seat !== null && coins >= offers.seat && !this._busy;
+    this._ghost.setButtonLook(mouse, canSeat);
     this._ghost.refresh({
       seated,
-      open: shown.musician && !isComplete(save, c.run.placeId),
+      open,
       price: offers.seat ?? 0,
       coins,
-      icon: this._seatIcon(seated),
+      icon: seatIcon(c.world.id, seated),
     });
+    this._gb.refresh(open, canSeat);
     this._teach.refresh({
       offers,
       shown,
@@ -270,7 +281,7 @@ export class BuyBar {
       },
       coins,
       busy: this._busy,
-      ghost: shown.musician && !isComplete(save, c.run.placeId) ? this._ghost.home : null,
+      ghost: open ? this._ghost.home : null,
     });
   }
 
@@ -285,16 +296,5 @@ export class BuyBar {
   private _teachPoint(kind: BuyKind, mouse: boolean): { x: number; y: number } | null {
     if (!mouse) return this._buttons.get(kind)?.point ?? null;
     return kind === 'seat' ? this._ghost.point : this._wall.point(kind);
-  }
-
-  private _seatIcon(seated: number): ReturnType<typeof iconFor> | undefined {
-    const score = resolveScore(this._c.world.id);
-    const part = score.seats.find((p) => p.id === score.lineup[seated]);
-    return part ? iconFor(part) : undefined;
-  }
-
-  private _seatPicture(seated: number): string | null {
-    const icon = this._seatIcon(seated);
-    return icon && musicianAt(this._c.world.id, seated) ? SPRITE_KEYS.instrumentIcon(icon) : null;
   }
 }

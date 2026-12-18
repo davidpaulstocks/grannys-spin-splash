@@ -76,3 +76,8 @@ export function shownFor(
     helper: shown.helper && offers.helper !== null,
   };
 }
+
+/** What `kind` costs now, or null when it is not on offer. */
+export function priceOf(offers: BuyOffers, kind: BuyKind): number | null | undefined {
+  return kind === 'seat' ? offers.seat : kind === 'helper' ? offers.helper : offers.blaster?.price;
+}

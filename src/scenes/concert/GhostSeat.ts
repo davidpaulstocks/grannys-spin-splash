@@ -1,8 +1,8 @@
 /**
  * The ghost seat: the next musician's empty chair on the wall. It is drawn as a soft translucent
  * disc holding a faded picture of the next instrument, a dashed cream rim, a bold plus badge and
- * the price in a pill below (it is deliberately not a target: no studs, no bullseye, and water
- * passes through it without reacting). While the bank is short it is calm and faded; once the
+ * the price in a pill below. It is a real water target once the seat can be bought (wallBuy/GhostPort:
+ * water or blasts on it fill a gold ring and buy the musician; short of coins it only wobbles). While the bank is short it is calm and faded; once the
  * seat can be bought it glows warm gold, breathes and bounces. A gold arc over the rim fills as the
  * bank nears the price. Tapping it buys the seat. It stands where the newcomer will appear (the
  * last place of the next band layout) and moves there after each purchase. Everything is baked
@@ -13,7 +13,6 @@ import Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../../assets/keys';
 import type { InstrumentIconId } from '../../audio/orchestra/icons';
-import type { InputManager } from '../../systems/InputManager';
 import { addBaked, bakeGraphics } from '../../utils/bake';
 import { COLOUR, COLOUR_HEX } from '../../utils/colour';
 import { formatCount } from '../../utils/formatCount';
@@ -68,6 +67,7 @@ export class GhostSeat extends Phaser.GameObjects.Container {
   private _ring: Phaser.GameObjects.Image | null = null;
   private _arc: Phaser.GameObjects.Image | null = null;
   private _picture: Phaser.GameObjects.Image | null = null;
+  private _overlay: Phaser.GameObjects.GameObject | null = null;
   private _spot: GhostSpot | null = null;
   private _seated = -1;
   private _step = -1;
@@ -84,7 +84,6 @@ export class GhostSeat extends Phaser.GameObjects.Container {
   constructor(
     scene: Phaser.Scene,
     private readonly _area: { x: number; y: number; width: number; height: number },
-    input: InputManager,
     onTap: () => void,
   ) {
     super(scene, 0, 0);
@@ -93,11 +92,8 @@ export class GhostSeat extends Phaser.GameObjects.Container {
       .text(0, 0, '', textStyle('bodyL', COLOUR_HEX.ink, COLOUR_HEX.cloud))
       .setOrigin(0.5, 0);
     this._zone = scene.add.zone(0, 0, 10, 10).setInteractive({ useHandCursor: true });
-    this._zone.on('pointerdown', (pointer: Phaser.Input.Pointer) => input.claimPointer(pointer.id));
+    // The press is not claimed: the aim follows the finger onto the ghost, and the press is also a blast on it.
     this._zone.on('pointerup', onTap);
-    this._zone.on('pointerout', (pointer: Phaser.Input.Pointer) =>
-      input.releasePointer(pointer.id),
-    );
     this.add([this._price, this._zone]);
     this._look = new GhostLook(scene, this, this._zone, this._price);
     scene.add.existing(this);
@@ -111,6 +107,18 @@ export class GhostSeat extends Phaser.GameObjects.Container {
   /** The ghost's centre and ring radius as it will stand (null before the first refresh). */
   get home(): { x: number; y: number; radius: number } | null {
     return this._spot;
+  }
+
+  /** The price pill's text (the water target flashes it when the seat cannot be bought). */
+  get priceLabel(): Phaser.GameObjects.Text {
+    return this._price;
+  }
+
+  /** Puts a layer on top of the ring and picture (and under the price), kept there as the ring is rebuilt. */
+  setOverlay(layer: Phaser.GameObjects.GameObject): void {
+    this._overlay = layer;
+    this.add(layer);
+    this._stack();
   }
 
   /** Mouse mode: the ghost reads as a button (price pill, hover lift, pulse when affordable, a snug hit area). */
@@ -240,6 +248,7 @@ export class GhostSeat extends Phaser.GameObjects.Container {
       this._arc,
       this._picture,
       this._plus,
+      this._overlay,
       this._price,
       this._zone,
     ];
