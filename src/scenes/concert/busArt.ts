@@ -1,6 +1,6 @@
 /**
- * The tour bus overlay's pictures, each made once: the drawn stand-in bus (a painted one at
- * public/sprites/ui/tour_bus.webp is used in its place when it is there), a road dot, a round
+ * The tour bus overlay's pictures, each made once: the drawn stand-in bus (the painted one, public/sprites/bus/,
+ * is used in its place when it is loaded), a road dot, a round
  * thumbnail for each place, the rings and tick a node wears, and a drawn chest (closed and open)
  * for when the painted chest is not loaded.
  */
@@ -15,10 +15,10 @@ import { bakeGraphics, bakeGraphicsRect } from '../../utils/bake';
 import { COLOUR, COLOUR_HEX, shade } from '../../utils/colour';
 import { BUS, BUS_ART_READY, CHEST, STRIP, TO_GO_PILL as PILL } from './bus.data';
 
-/** The painted bus, if the owner's picture has been dropped in. */
-export const PAINTED_BUS = {
-  key: SPRITE_KEYS.mapObject('tour_bus'),
-  path: SPRITE_KEYS.mapObjectPath('tour_bus'),
+/** The painted bus: its body and its one wheel picture (tools/cut-bus.py). */
+export const PAINTED_BUS_ART = {
+  body: { key: 'bus_body', path: 'sprites/bus/bus_body.webp' },
+  wheel: { key: 'bus_wheel', path: 'sprites/bus/bus_wheel.webp' },
 } as const;
 
 /** The painted chest's two pictures (the same files the show's chest uses). */
@@ -46,7 +46,16 @@ const WHEEL_RADIUS = 15;
 
 /** The texture key of the bus to show: the painted one when it is loaded, else the drawn stand-in. */
 export function busKey(scene: Phaser.Scene): string {
-  return BUS_ART_READY && scene.textures.exists(PAINTED_BUS.key) ? PAINTED_BUS.key : BUS_ART.bus;
+  return paintedBusLoaded(scene) ? PAINTED_BUS_ART.body.key : BUS_ART.bus;
+}
+
+/** True when both painted bus pictures are loaded and the painted bus is switched on. */
+export function paintedBusLoaded(scene: Phaser.Scene): boolean {
+  return (
+    BUS_ART_READY &&
+    scene.textures.exists(PAINTED_BUS_ART.body.key) &&
+    scene.textures.exists(PAINTED_BUS_ART.wheel.key)
+  );
 }
 
 /** True when the bus shown is the drawn stand-in (riders are then stood on its roof). */
@@ -70,8 +79,8 @@ export function busPictures(scene: Phaser.Scene): readonly { key: string; path: 
     { key: PAINTED_CHEST.closed, path: PAINTED_CHEST.closedPath },
     { key: PAINTED_CHEST.open, path: PAINTED_CHEST.openPath },
   ];
-  if (BUS_ART_READY && !paintedBusAsked && !scene.textures.exists(PAINTED_BUS.key))
-    list.push({ ...PAINTED_BUS });
+  if (BUS_ART_READY && !paintedBusAsked && !paintedBusLoaded(scene))
+    list.push({ ...PAINTED_BUS_ART.body }, { ...PAINTED_BUS_ART.wheel });
   paintedBusAsked = true;
   return list;
 }
