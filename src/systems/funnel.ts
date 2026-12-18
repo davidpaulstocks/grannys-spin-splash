@@ -219,12 +219,15 @@ export function prizeOpened(step: number): void {
 }
 
 /** A rewarded offer was seen (`visible`) or tapped (`interact`): `rewarded/<gramophone|item>/<visible|interact>`. */
-export function rewardedOffered(what: 'gramophone' | 'item', step: 'visible' | 'interact'): void {
+export function rewardedOffered(
+  what: 'gramophone' | 'item' | 'guestEncore',
+  step: 'visible' | 'interact',
+): void {
   poki.measure('rewarded', what, step);
 }
 
 /** A rewarded video was watched in the Concert: `rewarded/<gramophone|item>/complete`. */
-export function rewardedWatched(what: 'gramophone' | 'item'): void {
+export function rewardedWatched(what: 'gramophone' | 'item' | 'guestEncore'): void {
   poki.measure('rewarded', what, 'complete');
 }
 
@@ -259,4 +262,14 @@ export function surpriseStarted(rung: number): void {
 /** Whether sound is on ten seconds into live play, once a session: `exp/sound/<on|off>`. */
 export function soundMeasured(on: boolean): void {
   poki.measure('exp', 'sound', on ? 'on' : 'off');
+}
+
+/** A guest star: it arrived (`start`), was booked and played its solo (`booked`), or its Encore video was watched (`guest/encore/watched`). */
+export function guestEvent(id: string, step: 'start' | 'booked'): void {
+  poki.measure('guest', id, step);
+}
+
+/** A guest's Encore video was watched. */
+export function guestEncoreWatched(): void {
+  poki.measure('guest', 'encore', 'watched');
 }

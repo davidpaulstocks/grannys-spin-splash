@@ -10,6 +10,7 @@
  *   __concertDebug.weather('rain') // also 'rainbow', 'heatwave', 'goldenHour'
  *   __concertDebug.offer('gramophone') // also 'item': shows a rewarded offer at once
  *   __concertDebug.paint('galaxy') // owns and uses a water paint
+ *   __concertDebug.guest('yeti') // a guest star arrives now (water or three taps to book)
  *   __concertDebug.step(3000)    // advances the game 3 s by hand, drawing every frame
  */
 
@@ -42,6 +43,8 @@ export interface ConcertDebug {
   offer(kind: 'gramophone' | 'item'): void;
   /** Owns and uses water paint `id` ('rainbow', 'gold', 'bubblegum', 'galaxy', 'lava', 'own'). */
   paint(id: string): boolean;
+  /** A guest star arrives now: 'yeti', 'elephant', 'sloth', 'whale', 'hippo', 'giraffe', 'capybara', 'snail', 'kangaroo', 'moose', 'walrus' or 'alien'. */
+  guest(id?: string): boolean;
   step(ms: number): void;
 }
 
@@ -63,6 +66,7 @@ export function installConcertDebug(game: Phaser.Game): ConcertDebug {
     variant: (seat, kind) => scene()?.debugHooks().variant(seat, kind) ?? false,
     offer: (kind) => scene()?.debugHooks().offer(kind),
     paint: (id) => scene()?.debugHooks().paint(id) ?? false,
+    guest: (id) => scene()?.debugHooks().guest(id) ?? false,
     step: (ms) => stepGame(game, ms),
   };
 }

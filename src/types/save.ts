@@ -88,6 +88,8 @@ export interface SaveData {
   concertMigrated: boolean;
   /** Big-prize steps already claimed on the prize path (scenes/concert/prizePath.ts). Absent from older saves; the default-merge fills in `[]`. */
   prizesClaimed: number[];
+  /** Guest stars whose signed photo has been won (scenes/concert/guests). Absent from older saves; the default-merge fills in `[]`. */
+  guestsMet: string[];
   /** Water paints owned (entities/waterParticle/paints.data.ts). Absent from older saves; the default-merge fills in `['own']`. */
   ownedPaints: string[];
   /** The water paint in use. Absent from older saves; the default-merge fills in `'own'`. */

@@ -26,7 +26,7 @@ export function adInProgress(): boolean {
 /** Shows the rewarded video; resolves true only when it was shown and the scene is still running. */
 export async function askRewarded(
   scene: Phaser.Scene,
-  what: 'gramophone' | 'item',
+  what: 'gramophone' | 'item' | 'guestEncore',
 ): Promise<boolean> {
   if (asking) return false;
   asking = true;
