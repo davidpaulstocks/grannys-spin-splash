@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { WORLD_DEFS } from '../../src/entities/world/world.data';
 import { GIGS_PER_VENUE } from '../../src/entities/world/gigs.data';
@@ -82,5 +82,36 @@ describe('sweep link', () => {
     ];
     expect(sweepId(pts, { x: 90, y: 5 })).toBe(SWEEP_ID_BASE + 1);
     expect(sweepId(pts, { x: 500, y: 5 })).toBe(-1);
+  });
+});
+
+describe('the Concert funnel', () => {
+  it('names purchases first, second, third, later, and places by bucket', async () => {
+    const { buyBucket } = await import('../../src/systems/funnel');
+    expect([1, 2, 3, 4, 40].map(buyBucket)).toEqual(['first', 'second', 'third', 'later', 'later']);
+    expect(placeBucket('garden')).toBe('garden');
+    expect(placeBucket('mountains')).toBe('later');
+  });
+
+  it('sends concert/<place>/start, buy/<kind>/<nth> and bus/<place>/complete', async () => {
+    const poki = await import('../../src/poki');
+    const calls: string[][] = [];
+    const spy = vi.spyOn(poki, 'measure').mockImplementation((...a: string[]) => {
+      calls.push(a);
+    });
+    const f = await import('../../src/systems/funnel');
+    f.concertStarted('kitchen');
+    f.concertBought('seat', 1);
+    f.concertBought('blaster', 5);
+    f.concertBought('helper', 3);
+    f.busCompleted('mountains');
+    spy.mockRestore();
+    expect(calls).toEqual([
+      ['concert', 'kitchen', 'start'],
+      ['buy', 'seat', 'first'],
+      ['buy', 'blaster', 'later'],
+      ['buy', 'helper', 'third'],
+      ['bus', 'later', 'complete'],
+    ]);
   });
 });

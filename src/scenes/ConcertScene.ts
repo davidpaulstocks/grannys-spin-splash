@@ -47,6 +47,7 @@ import { ConcertHud } from './concert/ConcertHud';
 import { PROMISE_FLASH } from './concert/concertOpening.data';
 import { PromiseFlash } from './concert/PromiseFlash';
 import { promiseDue } from './concert/promiseFlashRules';
+import { ConcertExtras } from './concert/ConcertExtras';
 import { PAUSE_FADE_MS } from './concert/concertPlay.data';
 import { CONCERT_SCENE } from './concert/concertRouting';
 import { seatsFor } from './concert/concertRules';
@@ -69,6 +70,7 @@ export class ConcertScene extends Phaser.Scene {
   private _run!: ConcertRun;
   private _bank!: ConcertBank;
   private _hud!: ConcertHud;
+  private _extras!: ConcertExtras;
 
   constructor() {
     super(CONCERT_SCENE);
@@ -133,6 +135,7 @@ export class ConcertScene extends Phaser.Scene {
     });
     if (promiseDue(PROMISE_FLASH, !save.hasPlayed))
       new PromiseFlash(kit, opening.seats, total, run);
+    this._extras = new ConcertExtras(kit, run, this._bank, save);
     kit.leader?.setActs(opening.padlocks);
     kit.input.on('first-input', () => this._begin());
     kit.input.on('pause', () => this._pauseGame());
@@ -161,6 +164,7 @@ export class ConcertScene extends Phaser.Scene {
     if (this._run.leaving || this._kit.juice.frozen(time)) return;
     runConcertFrame(this._kit, this._run, this._bank, time, delta);
     this._hud.update(delta, this._bank.coins, this._run.padlocks);
+    this._extras.update(delta);
   }
 
   /** One more musician on stage, for nothing (a prize, the dev tools): saved; true when one was added. */
@@ -170,7 +174,9 @@ export class ConcertScene extends Phaser.Scene {
 
   /** Buys from the bank. Only a seat can be bought until the buy bar (B4) is built; true when bought. */
   buy(kind: ConcertBuyKind): boolean {
-    return kind === 'seat' && this._takeSeat(true);
+    const bought = kind === 'seat' && this._takeSeat(true);
+    if (bought) this._extras.bought(kind);
+    return bought;
   }
 
   private _takeSeat(charge: boolean): boolean {
@@ -225,6 +231,12 @@ export class ConcertScene extends Phaser.Scene {
 
   /** Dev tools: the console's hands (concert/concertDebugHooks.ts). */
   debugHooks(): ConcertDebugHooks {
-    return makeConcertDebugHooks(this._kit, this._run, this._bank, (kind) => this.buy(kind));
+    return makeConcertDebugHooks(
+      this._kit,
+      this._run,
+      this._bank,
+      (kind) => this.buy(kind),
+      this._extras,
+    );
   }
 }

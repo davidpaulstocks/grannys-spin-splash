@@ -20,6 +20,11 @@ export function helperCount(placeIndex: number, rescued: number): number {
   return Math.min(HELPER_CAP, Math.max(0, rescued));
 }
 
+/** The Concert's helpers: every freed bandleader of another place helps, in the Garden too on a return, up to the cap. */
+export function concertHelperCount(rescuedElsewhere: number): number {
+  return Math.min(HELPER_CAP, Math.max(0, Math.floor(rescuedElsewhere)));
+}
+
 /** The quietest instrument that can take water: not held by a Dry-ling or a visitor, and not already at full. */
 export function quietest<T extends { readonly speed: number; readonly blocked: boolean }>(
   items: readonly T[],
