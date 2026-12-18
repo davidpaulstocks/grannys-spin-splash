@@ -155,6 +155,8 @@ export class SaveManager {
       finaleSeen: false,
       gesturesDone: [],
       tapsMade: 0,
+      experimentSeed: 0,
+      experimentArms: {},
       mission: { index: 0, progress: 0 },
       triedGuns: [],
       daily: { lastDay: '', streak: 0 },
