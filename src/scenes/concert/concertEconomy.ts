@@ -1,7 +1,7 @@
 import { GUN_LADDER } from '../../entities/gun/gun.data';
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { SpinnerState } from '../../entities/spinner/spinner.types';
-import { PAY_TICK_MS, payFor } from '../game/GigScore';
+import { PAY_TICK_MS, payFor } from '../game/gigPay';
 import { PAY_SCALE } from '../show/payScale';
 import type { ConcertEconomy } from './concertEconomy.types';
 import {

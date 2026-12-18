@@ -7,73 +7,36 @@
 import Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../../assets/keys';
-import { MAX_SPEED_HOLD_MS, MAX_SPINNER_SPEED, SPINNER_STATE_THRESHOLDS } from './spinner.data';
+import { MAX_SPEED_HOLD_MS, MAX_SPINNER_SPEED } from './spinner.data';
 import { SpinnerState, type SpinnerDef } from './spinner.types';
 import { drawInstrumentBadge } from './instrumentBadge';
 import { InstrumentMount } from './InstrumentMount';
 import { mountSpinnerPicture } from './spinnerPicture';
 import { BAKED_SCALE } from '../../utils/bake';
 import { applySpinnerArt, spinnerExtras } from './spinnerArt';
-
-/** Degrees-per-second-per-speed-unit for the visible spin (prototype: `angle += speed * 0.065 * dt`). */
-const SPIN_ROTATION_FACTOR = 0.065;
-/** Whirligig-only: chance an incoming hit is deflected instead of landing (prototype `Math.random()<0.38`). */
-const WHIRLIGIG_DEFLECT_CHANCE = 0.38;
-
-/** Wobble near max speed (CLAUDE.md §5.6): "6% scale oscillation at 8Hz when speed > 75". */
-const WOBBLE_SPEED_THRESHOLD = 75;
-const WOBBLE_AMPLITUDE = 0.06;
-const WOBBLE_FREQUENCY_HZ = 8;
-
-/**
- * The spinner's reaction to being hit and to its own musician's notes: a
- * quick swell and a flash of light that die away. Both ride one value so a
- * squirt and a note can never fight over the scale.
- */
-const PULSE_SCALE = 0.2;
-const PULSE_FLASH_ALPHA = 0.5;
-/** Seconds for a pulse to fall to about a third — short enough to read as a beat, not a throb. */
-const PULSE_DECAY_SECONDS = 0.11;
-
-/** Below this speed a spinner at full is on its way out, and nods. */
-const DROWSY_SPEED = 90;
-const DROWSY_ROCK_DEGREES = 7;
-const DROWSY_ROCK_HZ = 2.2;
-/** The Heat Orange ring that pulses around it as well, so the danger shows at a glance. */
-const WARN_PULSE_HZ = 4;
-const WARN_ALPHA_MIN = 0.45;
-const WARN_SCALE_DEPTH = 0.06;
+import {
+  DROWSY_ROCK_DEGREES,
+  DROWSY_ROCK_HZ,
+  DROWSY_SPEED,
+  PULSE_DECAY_SECONDS,
+  PULSE_FLASH_ALPHA,
+  PULSE_SCALE,
+  SPIN_ROTATION_FACTOR,
+  WARN_ALPHA_MIN,
+  WARN_PULSE_HZ,
+  WARN_SCALE_DEPTH,
+  WHIRLIGIG_DEFLECT_CHANCE,
+  WOBBLE_AMPLITUDE,
+  WOBBLE_FREQUENCY_HZ,
+  WOBBLE_SPEED_THRESHOLD,
+  resolveState,
+  STATE_ORDINAL,
+  type SpinnerUpdateResult,
+} from './spinnerRules';
 
 let _nextId = 1;
 
-/** STOPPED < SLOW < MEDIUM < FULL — lets callers tell an upward transition from a downward (decay) one. */
-export const STATE_ORDINAL: Readonly<Record<SpinnerState, number>> = {
-  [SpinnerState.STOPPED]: 0,
-  [SpinnerState.SLOW]: 1,
-  [SpinnerState.MEDIUM]: 2,
-  [SpinnerState.FULL]: 3,
-};
-
-function resolveState(speed: number): SpinnerState {
-  if (speed <= 0) return SpinnerState.STOPPED;
-  if (speed < SPINNER_STATE_THRESHOLDS.medium) return SpinnerState.SLOW;
-  if (speed < SPINNER_STATE_THRESHOLDS.full) return SpinnerState.MEDIUM;
-  return SpinnerState.FULL;
-}
-
-/**
- * Result of a per-frame update — only non-null when the state actually
- * changed this frame. `leveledUp` is what GameScene checks before awarding
- * stars: the prototype only pays out on an *upward* transition (levelling
- * up), never on a hit that doesn't change state and never on decay
- * dropping a spinner back down a tier.
- */
-export interface SpinnerUpdateResult {
-  readonly state: SpinnerState;
-  /** The state it was in before this change. */
-  readonly previous: SpinnerState;
-  readonly leveledUp: boolean;
-}
+export { STATE_ORDINAL, type SpinnerUpdateResult };
 
 export class Spinner extends Phaser.GameObjects.Container {
   /** Stable identity for ComboTracker's "same spinner vs different spinner" check. */

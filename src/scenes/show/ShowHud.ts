@@ -16,27 +16,21 @@ import { textStyle } from '../../utils/typography';
 import type { ShowLayout } from './showLayout';
 import { ACT_COUNT } from './showRules';
 import { starShare } from './showHudRules';
+import {
+  DEPTH,
+  BONUS_PULSE,
+  LOW_PULSE_MAX_ALPHA,
+  URGENT_BASE_ALPHA,
+  FLOOR_BASE_ALPHA,
+  FLOOR_PULSE_HZ,
+  SPLASH,
+  CAN_HEIGHT,
+  GOLD_WATER,
+  COIN_POP_SCALE,
+  COIN_POP_MS,
+  COIN_POP_EVERY_MS,
+} from './showHud.data';
 import { BAR_INSET, COIN_RADIUS, HUD_KEY, bakeHudArt } from './showHudArt';
-
-const DEPTH = 200;
-/** A full-band bonus makes the filling star swell like this, then settle. */
-const BONUS_PULSE = { scale: 1.28, ms: 160 } as const;
-/** The orange pulse in the last seconds: how bright it gets at the start of each second. */
-const LOW_PULSE_MAX_ALPHA = 1;
-/** How orange the bar stays between pulses in the last seconds, and at the floor. */
-const URGENT_BASE_ALPHA = 0.7;
-const FLOOR_BASE_ALPHA = 0.3;
-/** A bar waiting at the first show's floor pulses once a second on its own clock. */
-const FLOOR_PULSE_HZ = 1;
-/** The bar's splash when it refills: how many drops fly, how high, and how long they take. */
-const SPLASH = { drops: 7, rise: 70, ms: 520, scale: 0.9 } as const;
-/** The painted watering can's height at the bar's end, px; the water's colour as it pours out as money. */
-const CAN_HEIGHT = 52;
-const GOLD_WATER = 0xffd23c;
-const COIN_POP_SCALE = 1.1;
-const COIN_POP_MS = 110;
-/** A new number may pop the text at most this often, ms. */
-const COIN_POP_EVERY_MS = 140;
 
 export class ShowHud {
   private readonly _stars: Phaser.GameObjects.Image[] = [];

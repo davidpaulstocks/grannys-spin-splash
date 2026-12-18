@@ -6,7 +6,7 @@
 import type Phaser from 'phaser';
 
 import { EASE } from '../../utils/tween';
-import { leapPoint, type Pt } from './cageRules';
+import { CAGE_JOY_HOP_MS, CAGE_JOY_HOP_PX, leapPoint, type Pt } from './cageRules';
 import { LEADER_STAGE } from './climax/climax.data';
 
 /** Leaps `box` from where it is to `feet`, growing to `toScale`; `onDone` is called as it lands. */
@@ -83,5 +83,22 @@ export function bowBox(
     yoyo: true,
     ease: EASE.standardOut,
     onComplete: () => box.setAngle(0),
+  });
+}
+
+/** A hop for joy inside the cage: up from `groundY` and back. */
+export function joyHop(
+  scene: Phaser.Scene,
+  box: Phaser.GameObjects.Container,
+  groundY: number,
+): void {
+  scene.tweens.killTweensOf(box);
+  box.setY(groundY);
+  scene.tweens.add({
+    targets: box,
+    y: groundY - CAGE_JOY_HOP_PX,
+    duration: CAGE_JOY_HOP_MS,
+    yoyo: true,
+    ease: EASE.standardOut,
   });
 }

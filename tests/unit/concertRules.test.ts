@@ -124,6 +124,18 @@ describe('concert state in the save', () => {
     expect(loaded.concertHelperLevel).toBe(0);
     expect(loaded.prizesClaimed).toEqual([]);
   });
+  it('migrates an older save read from storage once, and never a fresh one', () => {
+    const { concertMigrated: _m, concert: _c, ...older } = { ...fresh(), showStars: { garden: 3 } };
+    void _m;
+    void _c;
+    localStorage.setItem('grannySpinSplash.save.v1', JSON.stringify({ ...older, vault: 5 }));
+    const loaded = new SaveManager().load();
+    expect(isComplete(loaded, 'garden')).toBe(true);
+    expect(loaded.vault).toBe(5);
+    expect(loaded.concertMigrated).toBe(true);
+    localStorage.clear();
+    expect(new SaveManager().load().concertMigrated).toBe(true);
+  });
   it('adds seats up to the place total and breaks three padlocks', () => {
     for (let i = 0; i < 20; i += 1) save = addSeat(save, 'garden');
     expect(placeState(save, 'garden').seats).toBe(8);
@@ -142,7 +154,12 @@ describe('concert state in the save', () => {
 
 describe('the concert migration', () => {
   it('counts restored places as complete and caps the bank once', () => {
-    const save: SaveData = { ...fresh(), vault: 1_000_000, showStars: { garden: 3, kitchen: 1 } };
+    const save: SaveData = {
+      ...fresh(),
+      concertMigrated: false,
+      vault: 1_000_000,
+      showStars: { garden: 3, kitchen: 1 },
+    };
     const out = migrateConcert(save, 1000);
     expect(isComplete(out, 'garden')).toBe(true);
     expect(isComplete(out, 'kitchen')).toBe(true);
@@ -152,7 +169,9 @@ describe('the concert migration', () => {
     expect(migrateConcert({ ...out, vault: 999_999 }, 1000).vault).toBe(999_999);
   });
   it('never raises a small bank and leaves the bank when no price is known', () => {
-    expect(migrateConcert({ ...fresh(), vault: 10 }, 1000).vault).toBe(10);
-    expect(migrateConcert({ ...fresh(), vault: 5000 }, null).vault).toBe(5000);
+    expect(migrateConcert({ ...fresh(), concertMigrated: false, vault: 10 }, 1000).vault).toBe(10);
+    expect(migrateConcert({ ...fresh(), concertMigrated: false, vault: 5000 }, null).vault).toBe(
+      5000,
+    );
   });
 });

@@ -10,18 +10,28 @@
  */
 
 import { CONCERT_ENABLED } from '../concertFlag';
+import { MAP_PLACES } from '../entities/world/mapPlaces.data';
 import { DRY_SPELL_ENABLED } from '../dryFlag';
 
-/** Which test save a link asks for: every gun owned, or everything open. */
-export type TestSaveKind = 'guns' | 'everything';
+/** Which test save a link asks for: every gun owned, everything open, or the Concert at a chosen place. */
+export type TestSaveKind = 'guns' | 'everything' | 'place';
 
 const GUNS_PARAM = 'guns';
 const UNLOCK_PARAM = 'unlock';
 const ALL = 'all';
 
+const PLACE_PARAM = 'concertplace';
+
+/** The place `?concertplace=<placeId>` names (a real place on the map), or null. */
+export function concertPlaceLink(search: string): string | null {
+  const id = new URLSearchParams(search).get(PLACE_PARAM);
+  return id !== null && MAP_PLACES.some((p) => p.id === id) ? id : null;
+}
+
 /** The test save the address asks for, or null for the player's own save. */
 export function testSaveLink(search: string): TestSaveKind | null {
   const params = new URLSearchParams(search);
+  if (concertPlaceLink(search) !== null) return 'place';
   if (params.get(UNLOCK_PARAM) === ALL) return 'everything';
   return params.get(GUNS_PARAM) === ALL ? 'guns' : null;
 }

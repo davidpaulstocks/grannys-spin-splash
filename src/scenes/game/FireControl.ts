@@ -4,13 +4,10 @@
  * the cannon, its pump cycle and the hiss of the jet each frame.
  */
 
-import type Phaser from 'phaser';
-
 import { waterSound } from '../../audio/WaterSound';
 import {
   AIM_BONUS_PAD,
   AIM_BONUS_REACH,
-  AIM_BONUS_RING_STROKE,
   AIM_BELOW_BAND_PX,
   AIM_BODY_EDGE,
   AIM_MOUSE_MAGNET,
@@ -24,21 +21,12 @@ import {
   AIM_PICKUP_RADIUS,
   AIM_REACH_GAIN,
   AIM_REACH_PIVOT,
-  AIM_RING_PADDING,
-  AIM_RING_POP_FROM,
-  AIM_RING_POP_MS,
-  AIM_RING_STROKE,
   GRANNY_Y_FROM_BOTTOM,
 } from '../../config';
-import type { Granny } from '../../entities/granny/Granny';
-import type { Gun } from '../../entities/gun/Gun';
-import type { GunDef } from '../../entities/gun/gun.types';
 import type { Spinner } from '../../entities/spinner/Spinner';
-import type { PumpEvent, WaterCannon } from '../../entities/waterParticle/WaterCannon';
-import type { WaterJet } from '../../entities/waterParticle/WaterJet';
-import type { InputManager } from '../../systems/InputManager';
+import type { PumpEvent } from '../../entities/waterParticle/WaterCannon';
 import { spawnFloatingText } from '../../ui/FloatingText';
-import { COLOUR, COLOUR_HEX } from '../../utils/colour';
+import { COLOUR_HEX } from '../../utils/colour';
 import type { AimResult } from '../../types/input';
 import { clamp, distance, resolveMagneticAim } from '../../utils/math';
 import { pickAimLock } from '../../utils/shotLock';
@@ -50,53 +38,15 @@ import {
   resolveFreeAim,
   resolveSoftAim,
 } from '../../utils/softAim';
+import { pushOutOfFloor } from './fireFloor';
+import { AimRing } from './AimRing';
+import type { FireControlDeps } from './fireControlDeps';
 import { FreeAimMarker } from './FreeAimMarker';
-import type { PowerUpEffects } from './PowerUpEffects';
 import { aimPivot } from './gigLayout';
 import { view } from '../../utils/view';
 import { FINGER_LINGER_MS, fingerGated } from '../show/pressure/pressureRules';
 
-/** What the firing line reads from the rest of the scene. */
-export interface FireControlDeps {
-  readonly scene: Phaser.Scene;
-  readonly input: InputManager;
-  readonly granny: Granny;
-  readonly gunSprite: Gun;
-  readonly cannon: WaterCannon;
-  readonly jet: WaterJet;
-  readonly gun: GunDef;
-  /** Power-up windows (the Soaker's wider fire). Absent where there are no pickups (the Show). */
-  readonly powerups?: PowerUpEffects;
-  /** The fixed grid plus a live Golden Spinner, if any — for aim/fire only. */
-  readonly activeSpinners: () => readonly Spinner[];
-  /**
-   * The live Golden Spinner, if one is out. It takes the aim the way a visitor
-   * does (before any instrument, with a gold ring), and shots locked onto it
-   * are tested against it alone, so they fly over the instruments in the way.
-   */
-  readonly bonusSpinner?: () => Spinner | null;
-  /**
-   * Live power-up pickups, so aim can go to one the pointer is on instead of
-   * the magnet pulling to the nearest spinner — power-ups and visitors alike
-   * (a visitor brings its own `aimRadius`). Optional: without it pickups are
-   * only collected by shots passing through them.
-   */
-  readonly pickupPoints?: () => readonly {
-    readonly x: number;
-    readonly y: number;
-    readonly aimRadius?: number;
-  }[];
-  /**
-   * Visitors the player can aim at (a blocker, a treat, balloons). Aim on one
-   * locks the shots onto it: they fly over the instruments in the way.
-   */
-  readonly visitorPoints?: () => readonly {
-    readonly x: number;
-    readonly y: number;
-    readonly aimRadius: number;
-    readonly reach?: number;
-  }[];
-}
+export type { FireControlDeps } from './fireControlDeps';
 
 /** A stick-steered aim leans this far toward the instrument it is near, and the crosshair is drawn this far along it. */
 const STICK_MAGNET = 0.75;
@@ -115,12 +65,11 @@ export class FireControl {
   private _fireUntil = 0;
   private _fingerUntil = 0;
   /** One ring, moved between targets. */
-  private readonly _ring: Phaser.GameObjects.Arc;
+  private readonly _ring: AimRing;
   /** Reticle and landing splash where free-aimed water ends; hidden while snapped or on a visitor. */
   private readonly _marker: FreeAimMarker;
   /** True for the frame the aim is on bare wall: not snapped to an instrument and not on a visitor. */
   private _free = false;
-  private _targetId: number | null = null;
   /** True for the frame the aim sits on a visitor. */
   private _visitorLock = false;
   private _cursorHidden: boolean | null = null;
@@ -132,10 +81,7 @@ export class FireControl {
   aimFloor: (() => { x: number; y: number; r: number }) | null = null;
 
   constructor(private _d: FireControlDeps) {
-    this._ring = _d.scene.add
-      .circle(0, 0, 1, COLOUR.mintGreen, 0)
-      .setStrokeStyle(AIM_RING_STROKE, COLOUR.mintGreen)
-      .setVisible(false);
+    this._ring = new AimRing(_d.scene);
     this._marker = new FreeAimMarker(_d.scene);
   }
 
@@ -258,7 +204,7 @@ export class FireControl {
       aim = { x: point.x, y: point.y, target: null, snapped: false };
     } else if (!aimed) {
       const targets = spinners.map((s) => ({ id: s.id, x: s.x, y: s.y }));
-      aim = resolveMagneticAim(point, targets, this._targetId, AIM_MAGNET_MARGIN);
+      aim = resolveMagneticAim(point, targets, this._ring.targetId, AIM_MAGNET_MARGIN);
     } else {
       const targets = spinners.map((s) => ({
         id: s.id,
@@ -282,7 +228,7 @@ export class FireControl {
         ? resolveSoftAim(
             kept,
             targets,
-            this._targetId,
+            this._ring.targetId,
             1 + (TOUCH_SCALE - 1) * this.assist,
             TOUCH_EXTRA * this.assist,
             AIM_MAGNET_MARGIN,
@@ -305,51 +251,12 @@ export class FireControl {
     }
     this._showRing(aim.target ? (spinners.find((s) => s.id === aim.target?.id) ?? null) : null);
     this._free = !aim.snapped;
-    const floor = this.aimFloor?.();
-    if (floor && !aim.snapped && !aim.target) {
-      const dx = aim.x - floor.x;
-      const dy = aim.y - floor.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist < floor.r) {
-        const k = dist > 1 ? floor.r / dist : 0;
-        return {
-          ...aim,
-          x: floor.x + (dist > 1 ? dx * k : 0),
-          y: floor.y + (dist > 1 ? dy * k : -floor.r),
-        };
-      }
-    }
-    return aim;
+    return pushOutOfFloor(aim, this.aimFloor?.() ?? null);
   }
 
   /** Keeps the ring on the targeted spinner, popping it in when the target changes. */
   private _showRing(spinner: Spinner | null): void {
-    const ring = this._ring;
-    if (!spinner) {
-      this._targetId = null;
-      ring.setVisible(false);
-      return;
-    }
-    if (spinner.id !== this._targetId) {
-      this._targetId = spinner.id;
-      this._d.scene.tweens.killTweensOf(ring);
-      ring.setScale(AIM_RING_POP_FROM);
-      this._d.scene.tweens.add({
-        targets: ring,
-        scale: 1,
-        duration: AIM_RING_POP_MS,
-        ease: 'Quad.easeOut',
-      });
-    }
-    const bonus = spinner.def.isGolden === true;
-    ring
-      .setStrokeStyle(
-        bonus ? AIM_BONUS_RING_STROKE : AIM_RING_STROKE,
-        bonus ? COLOUR.sunnyGold : COLOUR.mintGreen,
-      )
-      .setVisible(true)
-      .setPosition(spinner.x, spinner.y)
-      .setRadius(spinner.def.r * spinner.scaleX + AIM_RING_PADDING);
+    this._ring.show(spinner);
   }
 
   /** Hides the OS cursor while a mouse is steering (the reticle replaces it); only touches the DOM on a change. */

@@ -12,6 +12,8 @@
 import { GUN_DEFS } from '../entities/gun/gun.data';
 import { MAP_PLACES } from '../entities/world/mapPlaces.data';
 import { CONCERT_BANK_CAP_RUNGS, PADLOCKS } from '../scenes/concert/concert.data';
+import { nextBlasterOf } from '../scenes/concert/buyOffers';
+import { blasterPrice } from '../scenes/concert/concertEconomy';
 import { seatsFor } from '../scenes/concert/concertRules';
 import type { SaveData } from '../types/save';
 
@@ -50,4 +52,10 @@ export function migrateConcert(save: SaveData, nextConcertPrice: number | null):
   const cap =
     nextConcertPrice === null ? save.vault : Math.floor(nextConcertPrice * CONCERT_BANK_CAP_RUNGS);
   return { ...save, concert, vault: Math.min(save.vault, cap), concertMigrated: true };
+}
+
+/** The Concert's price for the next blaster the save does not own, or null when it owns them all. */
+export function nextConcertPrice(save: SaveData): number | null {
+  const next = nextBlasterOf(save);
+  return next ? blasterPrice(next.rung) : null;
 }
