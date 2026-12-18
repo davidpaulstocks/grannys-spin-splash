@@ -56,6 +56,8 @@ export const WAKE_CALL_GAIN = 0.9;
 /** A one-off note outside the written parts; `tone` is a stacked chord-tone index. */
 export interface StingerOptions {
   readonly tone?: number;
+  /** An absolute MIDI note: played as it is, in place of a chord tone. */
+  readonly midi?: number;
   readonly floor?: number;
   readonly gain: number;
   readonly holdSeconds?: number;

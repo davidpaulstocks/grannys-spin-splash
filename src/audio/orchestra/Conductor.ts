@@ -251,7 +251,8 @@ export class Conductor {
       ? tonicChord(this.score.tonic, this.score.mode)
       : this.chordAt(step);
     const midi =
-      options.tone === undefined ? 0 : stackedTone(harmony, options.tone, options.floor ?? 60);
+      options.midi ??
+      (options.tone === undefined ? 0 : stackedTone(harmony, options.tone, options.floor ?? 60));
     const dest = options.drive
       ? graph.channel(STINGER_AMP_CHANNEL, 0, 1, options.drive)
       : graph.channel(STINGER_CHANNEL, 0, 1);

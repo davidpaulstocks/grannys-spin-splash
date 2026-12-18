@@ -35,6 +35,9 @@ import { HintRings } from './HintRings';
 import { PREFETCH_FROM_PADLOCKS, WAITING_GLOW_REACH, WAITING_PULSE_MS } from './padlock.data';
 import { bandCentre, fullBandMoment, padlockPoint, padlockWaiting } from './padlockRules';
 
+/** The combo accent's top level, sounded when a padlock breaks. */
+const PADLOCK_COMBO_LEVEL = 5;
+
 /** What the padlocks need from the Concert. */
 export interface PadlocksDeps {
   readonly scene: Phaser.Scene;
@@ -185,6 +188,7 @@ export class ConcertPadlocks {
     kit.pay.payBurst(around, this._settled());
     waterSound.impact('metal', panOf(pic.x), 0.95);
     audioOrchestra.accent('cheer');
+    audioOrchestra.accent('combo', PADLOCK_COMBO_LEVEL);
     kit.leader?.lockBroken(() => undefined);
     const leader = kit.leader?.spot;
     if (leader) kit.fx.burstAt(leader.x, leader.footY - leader.height / 2, leader.height * 0.35);

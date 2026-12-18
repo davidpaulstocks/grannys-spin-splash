@@ -4,6 +4,7 @@
  * to the save every two seconds, so leaving never loses anything and the number never resets.
  */
 
+import { audioOrchestra } from '../../audio/AudioOrchestra';
 import type { SaveData } from '../../types/save';
 import { SAVE_EVERY_MS } from './concertPlay.data';
 
@@ -19,6 +20,8 @@ export class ConcertBank {
   /** How much of `earned()` the save already holds. */
   private _banked = 0;
   private _sinceSave = 0;
+  /** The landed total last frame, so a rise (a coin arriving) can be heard. */
+  private _landed: number | null = null;
 
   /** `earned` is the pay clock's running total for this visit (it falls when a thief steals). */
   constructor(
@@ -35,6 +38,9 @@ export class ConcertBank {
 
   /** The number to show while coins are still flying: `landed` is the earned total less those in the air. */
   shown(landed: number): number {
+    if (this._landed !== null && landed > this._landed)
+      audioOrchestra.coinLanded(performance.now());
+    this._landed = landed;
     return Math.max(0, this._vault + landed - this._banked);
   }
 
@@ -65,6 +71,7 @@ export class ConcertBank {
     this.flush();
     if (price < 0 || this._vault < price) return false;
     this._write(-price);
+    audioOrchestra.accent('full');
     return true;
   }
 

@@ -11,10 +11,12 @@
  * music is any good.
  */
 
+import { CoinLadder, COIN_MIN_GAP_MS, coinScale } from '../audio/orchestra/coinLadder';
 import { Conductor, seatChannel } from '../audio/orchestra/Conductor';
 import { OrchestraGraph, resolveRoom } from '../audio/orchestra/OrchestraGraph';
 import { sampleBank } from '../audio/orchestra/SampleBank';
 import { BARS_PER_FORM } from '../audio/orchestra/score.types';
+import { playCoinNote } from '../audio/orchestra/setPieces';
 import { createCompositePlayer } from '../audio/orchestra/synth/SynthPlayer';
 import { resolveScore, SCORES } from '../audio/scores';
 
@@ -34,7 +36,8 @@ export interface BandReading {
   readonly notes: number;
 }
 
-export type RenderBands = (ids?: readonly string[]) => Promise<BandReading[]>;
+/** `coins` lays a rising run of coin notes (one every quarter second, restarting as in play) over the band. */
+export type RenderBands = (ids?: readonly string[], coins?: boolean) => Promise<BandReading[]>;
 
 const SAMPLE_RATE = 44100;
 /** Time left after the last bar for the last notes and the room to ring out. */
@@ -48,7 +51,12 @@ function round(value: number): number {
   return Math.round(value * DECIMALS) / DECIMALS;
 }
 
-async function render(id: string, band: number, frenzy: boolean): Promise<BandReading> {
+async function render(
+  id: string,
+  band: number,
+  frenzy: boolean,
+  coins: boolean,
+): Promise<BandReading> {
   const score = resolveScore(id);
   const conductor = new Conductor(score, createCompositePlayer(), band);
   const steps = conductor.metre.stepsPerBar * BARS_PER_FORM;
@@ -81,6 +89,14 @@ async function render(id: string, band: number, frenzy: boolean): Promise<BandRe
       () => notes++,
     );
   }
+  if (coins) {
+    const ladder = new CoinLadder(coinScale(score.tonic, score.mode));
+    for (let ms = 0; ms < seconds * 1000 - TAIL_SECONDS * 1000; ms += COIN_MIN_GAP_MS) {
+      const midi = ladder.next(ms);
+      const step = Math.floor(ms / 1000 / conductor.stepSeconds);
+      if (midi !== null) playCoinNote(conductor, ctx, graph, midi, step, ms / 1000);
+    }
+  }
   const buffer = await ctx.startRendering();
   let peak = 0;
   let sum = 0;
@@ -108,14 +124,14 @@ async function render(id: string, band: number, frenzy: boolean): Promise<BandRe
 }
 
 /** Renders each venue's opening four, its whole band and its whole band in Splash Frenzy. Every venue unless ids are given. */
-export const renderBands: RenderBands = async (ids) => {
+export const renderBands: RenderBands = async (ids, coins = false) => {
   await sampleBank.load();
   const readings: BandReading[] = [];
   for (const id of ids ?? SCORES.map((score) => score.id)) {
     const whole = resolveScore(id).lineup.length;
-    readings.push(await render(id, OPENING_BAND, false));
-    readings.push(await render(id, whole, false));
-    readings.push(await render(id, whole, true));
+    readings.push(await render(id, OPENING_BAND, false, coins));
+    readings.push(await render(id, whole, false, coins));
+    readings.push(await render(id, whole, true, coins));
   }
   return readings;
 };
