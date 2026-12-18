@@ -66,7 +66,7 @@ save(right, "bus_top_right")
 json.dump({"size": list(bus.size), "nose": "up", "noseAngleDeg": -90,
            "note": "Nose points to the top of the picture. bus_top_left / bus_top_right are the same picture turned 12 degrees (expand=True, so their size is larger); centre of rotation is the picture centre.",
            "bankDeg": BANK_DEG, "bankSizes": {"left": list(left.size), "right": list(right.size)},
-           "exhaust": {"x": round(bus.size[0] * 0.62), "y": round(bus.size[1] * 0.93)}},
+           "exhaust": {"x": round(bus.size[0] * 0.7), "y": round(bus.size[1] * 0.93)}},
           open(f"{OUT}/bus_top.anchor.json", "w"), indent=1)
 os.makedirs("reports", exist_ok=True)
 sheet_img = Image.new("RGB", (3 * 260, 300), (150, 190, 120))
