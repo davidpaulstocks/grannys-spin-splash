@@ -5,6 +5,8 @@
  * clangs; the cage, its leader and the rescued row react.
  */
 
+import type Phaser from 'phaser';
+
 import { audioOrchestra } from '../../../audio/AudioOrchestra';
 import { waterSound } from '../../../audio/WaterSound';
 import { EASE } from '../../../utils/tween';
@@ -35,7 +37,20 @@ export function breakPadlock(
   big: boolean,
   onBurst: () => void,
 ): void {
-  const { scene, fx } = d;
+  swellPadlock(d.scene, d.fx, pic, big, () => {
+    burst(d, pic, big);
+    onBurst();
+  });
+}
+
+/** The padlock `pic` swells, shakes and cracks white; `onCrack` is called when it is ready to burst (shared with the Concert). */
+export function swellPadlock(
+  scene: Phaser.Scene,
+  fx: ClimaxFx,
+  pic: PadlockPicture,
+  big: boolean,
+  onCrack: () => void,
+): void {
   fx.glowAt(pic.x, pic.y, big ? LOCK_BREAK.bigRingReach : LOCK_BREAK.ringReach);
   const copy = scene.add
     .image(pic.x, pic.y, pic.key)
@@ -53,8 +68,7 @@ export function breakPadlock(
       copy.setTintFill(0xffffff).setScale(swell * 1.12);
       scene.time.delayedCall(LOCK_BREAK.crackMs, () => {
         copy.destroy();
-        burst(d, pic, big);
-        onBurst();
+        onCrack();
       });
     },
   });

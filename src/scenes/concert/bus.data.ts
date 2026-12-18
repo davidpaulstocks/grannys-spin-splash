@@ -1,0 +1,95 @@
+/** Every number of the tour bus overlay (TourBus, busRules, busArt, BusPrize). Times are ms, sizes logical px. */
+
+export const TOUR_BUS_SCENE = 'TourBus';
+
+/** A commercial break is asked for before a ride from this ride of a session on (the first is never interrupted). */
+export const BUS_BREAK_FROM_RIDE = 2;
+
+/** The overlay fades in over the place being left and out over the next. */
+export const BUS_FADE_IN_MS = 150;
+export const BUS_FADE_OUT_MS = 220;
+/** A ride with no prize: the bus drives from one place's node to the next. */
+export const BUS_DRIVE_MS = 1500;
+/** A ride with a prize: to the chest, the chest bursting open, then on to the next place. */
+export const BUS_TO_CHEST_MS = 650;
+export const BUS_CHEST_MS = 1100;
+export const BUS_FROM_CHEST_MS = 850;
+/** Past the last place the bus drives off the right edge by this much. */
+export const BUS_EXIT_PX = 240;
+/** If the next place is not ready when the bus arrives, the loading screen shows; after this long the ride ends anyway. */
+export const BUS_WAIT_MAX_MS = 9000;
+
+/** The strip of places: node radius and spacing, sideways and upright, and how many nodes at most and at least. */
+export const STRIP = {
+  radius: 54,
+  radiusUpright: 44,
+  spacing: 180,
+  spacingUpright: 150,
+  margin: 110,
+  maxNodes: 7,
+  minNodes: 3,
+  /** The road runs this far below the middle of the screen. */
+  roadBelowCentre: 60,
+  /** Dots of the road: their radius and the gap between their centres. */
+  dotRadius: 5,
+  dotGap: 22,
+  /** A place still to come is shown this faint. */
+  futureAlpha: 0.55,
+  ringStroke: 6,
+} as const;
+
+/** The bus (the drawn stand-in's size; a painted one is fitted to the same width). */
+export const BUS = {
+  width: 200,
+  height: 108,
+  /** Its wheels sink this far into the top of the node it stands over. */
+  overNode: 10,
+  grannyHeight: 96,
+  helperHeight: 64,
+  helpersMax: 3,
+  /** Riders stand this far below the roof line; Granny at the front, the helpers behind her, this far apart. */
+  roofInset: 14,
+  grannyX: 50,
+  helperX: -22,
+  helperGap: 40,
+  bobPx: 4,
+  bobMs: 160,
+} as const;
+
+/** The chest on the path and the "N more" pill. */
+export const CHEST = {
+  height: 74,
+  /** A chest stands below the road, its top this far under the dotted line, so the bus never hides it. */
+  drop: 14,
+  punch: 1.5,
+  punchMs: 260,
+  coins: 26,
+  coinSpeed: 520,
+  ringReach: 240,
+} as const;
+
+export const TO_GO_PILL = {
+  width: 190,
+  height: 84,
+  /** Below the top of the screen (clear of a phone's notch). */
+  fromTop: 96,
+  chestHeight: 54,
+  /** The chest pops in this much bigger. */
+  pop: 1.25,
+} as const;
+
+/** The overlay's depths inside its own scene. */
+export const BUS_DEPTH = {
+  back: 0,
+  road: 2,
+  node: 4,
+  badge: 5,
+  chest: 6,
+  bus: 8,
+  pill: 9,
+  fx: 10,
+} as const;
+
+/** The overlay's soft sky and grass (muted, so the bus and the places are the picture). */
+export const BUS_SKY = 0xdcecf2;
+export const BUS_GRASS = 0xd3e6cd;
