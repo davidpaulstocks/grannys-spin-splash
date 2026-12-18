@@ -228,3 +228,8 @@ function movingGig(
   const m = movingFor(index, act, count);
   return { moving: m.n, movingRange: m.range, depth: depthFor(index) };
 }
+
+/** In a player's first show, seat 1 is already spinning at this speed (medium) before GO, so the first coin lands at once. */
+export const FIRST_SHOW_WARM_SPEED = 60;
+/** How long that warm spin holds without decaying once GO has come, ms: past the first pay tick. */
+export const FIRST_SHOW_WARM_HOLD_MS = 1500;

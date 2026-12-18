@@ -6,8 +6,9 @@
 
 import type Phaser from 'phaser';
 
-import { BAKED_SCALE } from '../../utils/bake';
+import { BAKED_SCALE, textureIsLive } from '../../utils/bake';
 import { blotScale, type BlotSpec } from './bloomRules';
+import { bakeBlots } from './blotArt';
 import { BLOT_BODY_PX, BLOT_KEY_PREFIX, BLOT_VARIANTS, SEED_STEP } from './blotArt';
 
 /** Blots turn slowly, so their outlines never freeze. */
@@ -32,14 +33,19 @@ export class BlotPool {
   /** Sets up one picture for each spec (up to the pool's size) and returns the ones in use. */
   place(specs: readonly BlotSpec[], frame: BlotFrame): Phaser.GameObjects.Image[] {
     const used: Phaser.GameObjects.Image[] = [];
+    // Another scene's clean-up may have removed the shared blot textures: bake them again first.
+    if (!textureIsLive(this._scene, `${BLOT_KEY_PREFIX}0`)) bakeBlots(this._scene);
     const count = Math.min(specs.length, this._max);
     for (let i = 0; i < count; i++) {
       const spec = specs[i] as BlotSpec;
-      let image = this._images[i];
+      let image: Phaser.GameObjects.Image | undefined = this._images[i];
+      const key = `${BLOT_KEY_PREFIX}${i % BLOT_VARIANTS}`;
+      if (image && !textureIsLive(this._scene, key)) {
+        image.destroy();
+        image = undefined;
+      }
       if (!image) {
-        image = this._scene.make
-          .image({ key: `${BLOT_KEY_PREFIX}${i % BLOT_VARIANTS}` }, false)
-          .setOrigin(0.5);
+        image = this._scene.make.image({ key }, false).setOrigin(0.5);
         this._images[i] = image;
       }
       const turn = (i % 2 === 0 ? 1 : -1) * frame.time * TURN_RATE;
@@ -69,6 +75,8 @@ export function redrawDryMask(
   blots: readonly Phaser.GameObjects.Image[],
 ): void {
   mask.clear();
+  // A removed dry picture (its scene is gone) leaves the layer empty rather than throwing.
+  if (!textureIsLive(mask.scene, dryKey)) return;
   mask.drawFrame(dryKey, undefined, 0, 0);
   if (blots.length > 0) mask.erase([...blots]);
 }

@@ -218,6 +218,20 @@ export class Spinner extends Phaser.GameObjects.Container {
     applySpinnerArt(this.scene, this._bladeGfx, this._glowGfx, this.def, this.currentState);
   }
 
+  /**
+   * Sets it spinning at `speed` with `holdMs` of decay-free grace and its state picture at once (no
+   * level-up is reported). The first show warms its first musician this way, before GO.
+   */
+  warmTo(speed: number, holdMs: number): void {
+    if (this.silenced) return;
+    this.currentSpeed = Math.max(this.currentSpeed, Math.min(MAX_SPINNER_SPEED, speed));
+    this._holdUntilMs = Math.max(this._holdUntilMs, holdMs);
+    const state = resolveState(this.currentSpeed);
+    if (state === this.currentState) return;
+    this.currentState = state;
+    applySpinnerArt(this.scene, this._bladeGfx, this._glowGfx, this.def, this.currentState);
+  }
+
   /** Instantly maxes this spinner out (Golden Splash power-up). */
   maxOut(): void {
     if (this.silenced) return;

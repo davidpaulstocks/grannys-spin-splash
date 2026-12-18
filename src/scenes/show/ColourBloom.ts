@@ -116,6 +116,18 @@ export class ColourBloom {
     return this._done;
   }
 
+  /**
+   * Opens `spinner`'s patch of colour at once, at the size its speed asks for, and draws the layer
+   * now, so the very first frame already shows colour round it (the first show's warm seat).
+   */
+  preOpen(spinner: Spinner): void {
+    const seat = this._spinners().indexOf(spinner);
+    if (seat < 0) return;
+    this._radii[seat] = blotTarget(spinner.playingSpeed / MAX_SPINNER_SPEED, 0, spinner.def.r);
+    this._dirty = false;
+    this._redraw(this._scene.time.now, 0);
+  }
+
   /** A splash wave: a ring of colour crosses the picture from its middle. */
   wave(time: number): void {
     const band = this._spinners();
