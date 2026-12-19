@@ -13,13 +13,26 @@ import type { ConcertKit } from '../concertKit.types';
 import { padlockWaiting } from '../padlockRules';
 import { noteMercyClock, resumedMercyMs } from '../resume/concertResume';
 import { ChairBeacon } from './ChairBeacon';
-import { mercyMultiplier, nearlyAffordable, nudgedFor, padlockForgive } from './mercyRules';
+import { SpinnerState } from '../../../entities/spinner/spinner.types';
+import {
+  mercyMultiplier,
+  nearlyAffordable,
+  nudgedFor,
+  padlockForgive,
+  sustainDone,
+  sustainTick,
+} from './mercyRules';
+import { THIRD_PADLOCK } from './mercy.data';
 import { PadlockCharge } from './PadlockCharge';
+import { PadlockFeedback } from './PadlockFeedback';
 
 export class ConcertMercy {
   private readonly _place: number;
   private readonly _beacon: ChairBeacon;
   private readonly _charge: PadlockCharge;
+  private readonly _feedback: PadlockFeedback;
+  /** How long enough musicians have been playing for the waiting third padlock, ms. */
+  private _sustainMs = 0;
   /** Play time since the last purchase, ms (carried across a turn of the phone). */
   private _sinceMs = resumedMercyMs();
   /** How long the padlock has waited for the band, and how long the chair has been nearly affordable, ms. */
@@ -37,6 +50,7 @@ export class ConcertMercy {
     );
     this._beacon = new ChairBeacon(_kit.scene);
     this._charge = new PadlockCharge(_kit, _run);
+    this._feedback = new PadlockFeedback(_kit, _run);
   }
 
   /** Milliseconds the chair has been nudged for, or null (the chair guide's hand and ring read it). */
@@ -49,6 +63,7 @@ export class ConcertMercy {
     this._sinceMs = 0;
     this._heldMs = 0;
     this._waitingMs = 0;
+    this._sustainMs = 0;
   }
 
   /** One frame. */
@@ -65,12 +80,32 @@ export class ConcertMercy {
     }
     noteMercyClock(this._sinceMs);
     kit.pay.mercy = mercyMultiplier(this._sinceMs, this._place);
-    run.mercyForgive = padlockForgive(this._place, seated, this._waitingMs);
+    const forgive = padlockForgive(this._place, seated, this._waitingMs, run.padlocks);
+    run.mercyForgive = forgive;
+    this._sustain(deltaMs, seated, forgive);
+    this._feedback.update(kit.scene.time.now, Math.max(1, seated - forgive));
     this._beacon.show(this.nudgedForMs !== null && !run.leaving ? kit.ghost.spot : null);
     this._charge.update(deltaMs);
   }
 
+  /** The Garden's third padlock also breaks once the band has played for a few seconds (mercyRules.sustainTick). */
+  private _sustain(deltaMs: number, seated: number, forgive: number): void {
+    const { _kit: kit, _run: run } = this;
+    const third =
+      this._place === 0 &&
+      run.padlocks === THIRD_PADLOCK &&
+      run.started &&
+      !run.leaving &&
+      padlockWaiting(run.totalSeats, seated, run.padlocks, run.placeId);
+    const playing = kit.wall.spinners.filter(
+      (s) => s.playingState === SpinnerState.MEDIUM || s.playingState === SpinnerState.FULL,
+    ).length;
+    this._sustainMs = third ? sustainTick(this._sustainMs, playing, seated - forgive, deltaMs) : 0;
+    run.mercyPlayingOk = third && sustainDone(this._sustainMs);
+  }
+
   destroy(): void {
+    this._feedback.destroy();
     this._beacon.destroy();
     this._charge.destroy();
   }

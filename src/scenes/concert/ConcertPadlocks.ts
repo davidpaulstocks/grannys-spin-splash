@@ -164,7 +164,10 @@ export class ConcertPadlocks {
 
   /** Musicians at full speed now. */
   private _fullCount(): number {
-    return this._d.kit.wall.spinners.filter((s) => s.playingState === SpinnerState.FULL).length;
+    const spinners = this._d.kit.wall.spinners;
+    // The Garden's third padlock counts a band that has played steadily for a few seconds as full (mercy/).
+    if (this._d.run.mercyPlayingOk) return spinners.length;
+    return spinners.filter((s) => s.playingState === SpinnerState.FULL).length;
   }
 
   /** A newcomer's padlock is set off when the band is one short of whole and the padlock is due (a rising edge). */

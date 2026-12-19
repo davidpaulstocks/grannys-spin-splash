@@ -165,6 +165,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
   const flyers = new FlyerPort();
   const enemies = new EnemyPort();
   const ghost = new GhostPort();
+  ghost.visitorAt = () => enemies.at;
   const crate = new GhostPort(CRATE_CHARGE);
   const gramophone = new GhostPort(GRAMOPHONE_CHARGE);
   const paint = new GhostPort(PAINT_CHARGE);

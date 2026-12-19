@@ -7,7 +7,9 @@
 
 import type { WallArea } from '../../entities/world/wallBuilder';
 import { GHOST_MIN_MOVE_SHARE } from './buyBar.data';
+import { view } from '../../utils/view';
 import { ghostSpot, pickGhostSlot, slotsOf } from './ghostSeatRules';
+import { clearanceOf, keepOutBoxes, KEEP_OUT_PX } from './keepOut';
 
 interface Plan {
   readonly key: string;
@@ -28,7 +30,13 @@ export function planNextGhost(key: string, area: WallArea, seated: number): numb
   const slots = slotsOf(area, seated + 1);
   const before = plan && plan.key === key ? ghostSpot(area, plan.seated, plan.slot) : null;
   const cell = Math.min(area.width, area.height) / Math.max(1, Math.ceil(Math.sqrt(slots.length)));
-  const slot = pickGhostSlot(slots, before, cell * GHOST_MIN_MOVE_SHARE);
+  const boxes = keepOutBoxes(view);
+  // The ring in place `g` (its real radius and in-view clamp) keeps 90 px from the pause button and the pill.
+  const clearance = (g: number): number => {
+    const spot = ghostSpot(area, seated, g);
+    return clearanceOf(spot, spot.radius, boxes);
+  };
+  const slot = pickGhostSlot(slots, before, cell * GHOST_MIN_MOVE_SHARE, clearance, KEEP_OUT_PX);
   plan = { key, seated, slot };
   return slot;
 }

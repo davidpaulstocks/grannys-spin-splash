@@ -102,6 +102,8 @@ export const PADLOCK_ACHIEVE_S = 4;
 export const NEWCOMER_PADLOCK_ACHIEVE_S: readonly number[] = [8, 15, 75];
 /** With mercy a waiting padlock forgives its first extra musician after the first wait; the newcomer then needs about this long more. */
 export const NEWCOMER_CATCH_S = 35;
+/** The Garden's third padlock forgives two musicians at once and breaks after 3 s of play (mercy/): the slow newcomer needs about this long to get 3 of 5 playing and hold them. */
+export const NEWCOMER_FIRST_THIRD_S = 18;
 /** The third padlock's climax (comet, cage, leap), during which nothing is bought, then the bus. */
 export const CLIMAX_S = 3.2;
 export const BUS_S = 3.4;

@@ -42,6 +42,8 @@ export class GhostPort {
   public onSplash: (x: number, y: number) => void = () => undefined;
   public onFull: () => void = () => undefined;
   public onShort: () => void = () => undefined;
+  /** Where a visitor stands now, or null: the empty target steps one radius aside from it (keepOut.ts). */
+  public visitorAt: () => { x: number; y: number; radius: number } | null = () => null;
   /** While the ghost drifts for a catch, one landed shot or press is enough (a catch, not a charge). */
   public catching = false;
   /** Where the aim looks ahead of a drifting ghost, as an offset from where it is. */

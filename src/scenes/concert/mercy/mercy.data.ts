@@ -47,3 +47,28 @@ export const HIT_RISE_SHARE = 0.015;
 export const SPARK_EVERY_MS = 180;
 export const SPARK_FLY_MS = 480;
 export const SPARK_POOL = 6;
+
+/**
+ * The Garden's THIRD padlock (Poki mobile playtest, 2026-12-19: six of ten phones never broke it):
+ * it forgives this many missing musicians from the first moment it waits (3 of 5 must play), and
+ * it also breaks once at least `seated - forgive` musicians have been playing (medium speed or
+ * better) without a break for this long, ms.
+ */
+export const FIRST_PLACE_THIRD_FORGIVE = 2;
+export const SUSTAIN_MS = 3_000;
+/** The padlock the rules above are about (0 is the first). */
+export const THIRD_PADLOCK = 2;
+/** The waiting padlock's charge ring: radius, stroke, fill steps, and the gold halo round a playing instrument. */
+export const CHARGE_RING = { radius: 58, stroke: 9, steps: 24, depth: 207 } as const;
+export const CHARGE_LOCK_DEPTH = 206;
+export const HALO = {
+  pad: 10,
+  stroke: 6,
+  depth: 11,
+  goldAlpha: 0.9,
+  fullAlpha: 1,
+  quietAlpha: 0.95,
+  pulseMs: 800,
+} as const;
+/** The charge ding: the combo accent climbs to this level at most. */
+export const DING_MAX_LEVEL = 5;

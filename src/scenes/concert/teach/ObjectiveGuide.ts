@@ -83,14 +83,19 @@ export class ObjectiveGuide {
     return settled(this._dwell);
   }
 
-  /** Chooses the objective for this frame (scene clock `now` and play time `playMs`, ms). Call before anything reads it. */
-  choose(now: number, playMs: number): void {
+  /** Chooses the objective for this frame (scene clock `now` and play time `playMs`, ms; `quietToo`: slow instruments count as stopped). Call before anything reads it. */
+  choose(now: number, playMs: number, quietToo = false): void {
     const kit = this._kit;
     const dt = Math.min(100, Math.max(0, now - this._last));
     this._last = now;
     const hand = kit.input.hasAimed() ? kit.fire.hand : null;
     const stopped = kit.wall.spinners
-      .filter((s) => s.playingState === SpinnerState.STOPPED)
+      .filter(
+        (s) =>
+          s.playingState === SpinnerState.STOPPED ||
+          // A padlock waits for the band: a slow one is as much in need of water as a stopped one.
+          (quietToo && s.playingState === SpinnerState.SLOW),
+      )
       .map((s) => ({
         id: String(kit.wall.spinners.indexOf(s)),
         x: s.x,

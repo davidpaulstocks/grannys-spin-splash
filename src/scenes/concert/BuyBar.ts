@@ -197,6 +197,7 @@ export class BuyBar {
       () => this._gb.tapped(),
       (seated) => ghostSlotFor(c.world.id, seated),
     );
+    ghost.visitorProbe = () => c.ghost.visitorAt();
     this._gb.attach(ghost);
     return ghost;
   }

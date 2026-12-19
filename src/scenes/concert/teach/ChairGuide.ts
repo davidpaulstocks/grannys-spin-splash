@@ -14,6 +14,7 @@ import type { ConcertKit } from '../concertKit.types';
 import { resumed } from '../resume/concertResume';
 import { TeachHand } from './TeachHand';
 import { ObjectiveGuide } from './ObjectiveGuide';
+import { nagKey, nagShows, tickNag, type NagClock } from './targetNag';
 import type { Objective } from './objective';
 import {
   aimedAtChair,
@@ -28,6 +29,8 @@ import {
 export interface TouchGuide {
   /** True when the phone's controls are the player's (so the hand is the coach's drag). */
   readonly handled: boolean;
+  /** True while the phone's own demo (tutorial or glove) is on screen: no other hand may show then. */
+  readonly demoShowing?: boolean;
   /** Tells the coach where the chair is and whether the demo should show now (null target: not guiding). */
   guide(target: { x: number; y: number } | null, wanted: boolean, reachable?: boolean): void;
 }
@@ -41,12 +44,18 @@ export class ChairGuide {
   private _hand: TeachHand | null = null;
   private _chair: Objective | null = null;
   private _demoShown = false;
+  /** How long the current objective has waited unhit, and the hand that taps it once it has waited long enough. */
+  private _nag: NagClock = { key: null, ms: 0 };
+  private _nagHand: TeachHand | null = null;
+  private _lastNow = 0;
 
   constructor(
     private readonly _kit: ConcertKit,
     private readonly _touch: TouchGuide,
     /** How long the chair has been nearly affordable and unbought (mercy/), or null: re-points the hand and ring at it. */
     private readonly _nudged: () => number | null = () => null,
+    /** A padlock waits for the band: a quiet (not only a stopped) instrument may be the objective. */
+    private readonly _waitingPadlock: () => boolean = () => false,
   ) {
     const scene = _kit.scene;
     this._openedAt = scene.time.now;
@@ -64,6 +73,8 @@ export class ChairGuide {
       scene.input.off('pointerdown', touch);
       scene.input.keyboard?.off('keydown', touch);
       this._putHand();
+      this._nagHand?.stop();
+      this._nagHand = null;
     });
   }
 
@@ -75,8 +86,15 @@ export class ChairGuide {
   /** One frame (scene clock `now`, ms). */
   update(now: number, playMs: number): void {
     const kit = this._kit;
-    this._marks.choose(now, playMs);
+    this._marks.choose(now, playMs, this._waitingPadlock());
     this._chair = this._marks.objective;
+    const dt = Math.min(100, Math.max(0, now - this._lastNow));
+    this._lastNow = now;
+    this._nag = tickNag(
+      this._nag,
+      nagKey(this._chair?.kind ?? null, this._chair?.id ?? null, kit.wall.spinners.length),
+      dt,
+    );
     const handPt = kit.input.hasAimed() ? kit.fire.hand : null;
     const onChair =
       handPt !== null &&
@@ -96,7 +114,15 @@ export class ChairGuide {
       touchActive: this._touch.handled && now - this._lastInput < TOUCH_ACTIVE_MS,
       nudgedForMs: this._nudged(),
     };
-    this._drawMarks(now, input);
+    const scheduled = handClock(input) !== null || this._touch.demoShowing === true;
+    const nagOn = nagShows({
+      clock: this._nag,
+      settled: this._marks.settled,
+      otherHand: scheduled,
+      steering: kit.input.hasAimed(),
+    });
+    this._drawMarks(now, input, nagOn);
+    this._tapHand(nagOn);
     const wanted = handShows(handClock(input));
     this._demoShown = wanted;
     if (this._touch.handled) {
@@ -112,8 +138,22 @@ export class ChairGuide {
     }
   }
 
-  private _drawMarks(now: number, input: GuideInput): void {
-    this._marks.mark(now, ringShows(input));
+  private _drawMarks(now: number, input: GuideInput, nagOn: boolean): void {
+    this._marks.mark(now, ringShows(input) || nagOn);
+  }
+
+  /** The hand that taps ON a target the player has left unhit (targetNag.ts): fingertip on its centre. */
+  private _tapHand(on: boolean): void {
+    if (on && !this._nagHand && this._chair) {
+      this._nagHand = new TeachHand(
+        this._kit.scene,
+        () => this._marks.point,
+        this._chair.kind === 'prize' || this._chair.kind === 'chair',
+      );
+    } else if (!on && this._nagHand) {
+      this._nagHand.stop();
+      this._nagHand = null;
+    }
   }
 
   private _deskHand(wanted: boolean): void {
