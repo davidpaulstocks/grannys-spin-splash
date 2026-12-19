@@ -7,6 +7,8 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
     <title>Granny Spin Splash</title>
+    <!-- Poki SDK v2 — the only allowed external request (CLAUDE.md §3 SDK integration); Poki asks for it in the head. -->
+    <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>
     <!-- The loading screen's backdrop is fetched first, for whichever way up the window is. -->
     <link rel="preload" as="image" href="loading/loading_tall.webp" media="(max-aspect-ratio: 1/1)" />
     <link rel="preload" as="image" href="loading/loading_wide.webp" media="(min-aspect-ratio: 1/1)" />
@@ -170,10 +172,6 @@
         }, 200);
       })();
     </script>
-    <!-- Poki SDK v2 — the only allowed external request (CLAUDE.md §3 SDK integration). It sits here, after
-         the loading screen, not in the head: a blocking script in the head kept the page blank until a slow
-         connection had fetched it (a 44 s blank screen in a phone playtest). It still runs before the game. -->
-    <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
