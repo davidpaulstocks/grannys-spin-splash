@@ -33,6 +33,8 @@ export const SPRING_MAX_STEP_MS = 50;
 export const ASSIST_REACH_PX = 150;
 export const ASSIST_PULL = 0.45;
 export const ASSIST_STICKY_MS = 250;
+/** Within this many radii of an instrument the pull settles the crosshair onto it from any direction (an overshoot is brought back). */
+export const ASSIST_SETTLE_SCALE = 2.4;
 /** The instrument must lie within this cosine of the direction of travel (0.35 is about 70 degrees). */
 export const ASSIST_CONE_COS = 0.35;
 /** The thumb's speed (px per ms) at which the pull has faded to nothing. */

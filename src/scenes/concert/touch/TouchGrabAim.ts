@@ -9,6 +9,7 @@
 
 import Phaser from 'phaser';
 
+import type { VisitorAimPoint } from '../../../entities/visitor/Visitor';
 import { addBaked, bakeGraphics } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
 import { isTapPress } from '../../../utils/tapPress';
@@ -38,6 +39,8 @@ import { boxOf, grabStep, inGrabZone, type Box, type Disc, type Pt } from './tou
 const GLOW_KEY = 'concert-grip-glow';
 /** The chair's id among the assist's discs (instruments have ids from 0). */
 const CHAIR_ASSIST_ID = -1;
+/** The other ports' id among the assist's discs. */
+const PORT_ASSIST_ID = -2;
 
 export class TouchGrabAim {
   private readonly _glow: Phaser.GameObjects.Image;
@@ -82,6 +85,12 @@ export class TouchGrabAim {
     return this._used;
   }
 
+  /** The hittable targets other than instruments: the chair, the blaster crate, the gramophone and the paint droplet. */
+  private _ports(): readonly { readonly aimPoints: readonly VisitorAimPoint[] }[] {
+    const kit = this._kit;
+    return [kit.ghost, kit.crate, kit.gramophone, kit.paint];
+  }
+
   /** The instruments and the empty chair the pull can settle onto. */
   private _discs(): AssistDisc[] {
     const found: AssistDisc[] = this._kit.wall.spinners.map((s) => ({
@@ -90,6 +99,12 @@ export class TouchGrabAim {
       y: s.y,
       r: s.hitRadius,
     }));
+    let n = 0;
+    for (const port of this._ports()) {
+      for (const p of port.aimPoints) {
+        found.push({ id: PORT_ASSIST_ID - n++, x: p.x, y: p.y, r: p.aimRadius });
+      }
+    }
     const chair = this._kit.ghost.spot;
     if (chair) found.push({ id: CHAIR_ASSIST_ID, x: chair.x, y: chair.y, r: chair.radius });
     return found;
@@ -120,7 +135,7 @@ export class TouchGrabAim {
   private _box(): Box {
     const kit = this._kit;
     const discs: Disc[] = kit.wall.spinners.map((s) => ({ x: s.x, y: s.y, r: s.def.r * s.scaleX }));
-    for (const port of [kit.ghost, kit.crate, kit.gramophone]) {
+    for (const port of this._ports()) {
       for (const p of port.aimPoints) discs.push({ x: p.x, y: p.y, r: p.aimRadius });
     }
     // The empty chair is a place to aim whether or not it can be bought yet (aimPoints lists it only when it can).
@@ -145,6 +160,7 @@ export class TouchGrabAim {
     this._downAt = this._kit.scene.time.now;
     this._lastMoveAt = performance.now();
     this._speed = 0;
+    this._travel = null;
     this._dragged = 0;
     const kit = this._kit;
     const box = this._box();
@@ -172,10 +188,10 @@ export class TouchGrabAim {
     const next = grabStep(this._target, move, since, this._box(), gainForSpeed(instant));
     if (next !== this._target) {
       this._speed = instant;
-      this._travel = travelDirection(
-        { x: next.x - this._target.x, y: next.y - this._target.y },
-        instant,
-      );
+      // A slow last move keeps the direction the thumb was heading, so the landing is still helped.
+      this._travel =
+        travelDirection({ x: next.x - this._target.x, y: next.y - this._target.y }, instant) ??
+        this._travel;
     }
     // A move ignored at pickup is not lost track of: only a taken move advances the thumb's place.
     if (next !== this._target) {

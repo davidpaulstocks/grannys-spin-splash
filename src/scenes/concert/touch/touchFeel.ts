@@ -5,6 +5,7 @@ import {
   ASSIST_FADE_SPEED,
   ASSIST_PULL,
   ASSIST_REACH_PX,
+  ASSIST_SETTLE_SCALE,
   ASSIST_STICKY_MS,
   GRAB_GAIN_FAST,
   GRAB_GAIN_SLOW,
@@ -72,8 +73,17 @@ export function assistGoal(
   lock: AssistLock | null,
   now: number,
 ): { goal: Pt; lock: AssistLock | null } {
-  const kept = lock && now < lock.until ? discs.find((d) => d.id === lock.id) : undefined;
-  let pick: AssistDisc | undefined = kept;
+  const wanted = (d: AssistDisc): boolean => {
+    const dx = d.x - target.x;
+    const dy = d.y - target.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist <= d.r * ASSIST_SETTLE_SCALE) return true;
+    if (dist > ASSIST_REACH_PX + d.r || travel === null) return false;
+    return (dx * travel.x + dy * travel.y) / Math.max(1, dist) >= ASSIST_CONE_COS;
+  };
+  const held = lock && now < lock.until ? discs.find((d) => d.id === lock.id) : undefined;
+  // A held instrument is let go as soon as the thumb is heading away from it.
+  let pick: AssistDisc | undefined = held && wanted(held) ? held : undefined;
   if (!pick) {
     let best = Infinity;
     for (const d of discs) {

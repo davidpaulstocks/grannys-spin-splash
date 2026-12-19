@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  ASSIST_STICKY_MS,
   GRAB_GAIN_FAST,
   GRAB_GAIN_SLOW,
   GRAB_SPEED_FAST,
@@ -75,18 +74,14 @@ describe('assistGoal', () => {
     const r = assistGoal({ x: 600, y: 600 }, { x: 1, y: 0 }, 0.1, discs, null, 0);
     expect(r.lock).toBeNull();
   });
-  it('holds the chosen instrument for a moment, then lets go', () => {
+  it('holds the chosen instrument for a moment while the thumb still heads for it', () => {
     const first = assistGoal({ x: 200, y: 100 }, { x: 1, y: 0 }, 0.1, discs, null, 0);
-    const kept = assistGoal({ x: 200, y: 100 }, { x: -1, y: 0 }, 0.1, discs, first.lock, 100);
+    const kept = assistGoal({ x: 205, y: 100 }, { x: 1, y: 0 }, 0.1, discs, first.lock, 100);
     expect(kept.lock?.id).toBe(1);
-    const later = assistGoal(
-      { x: 200, y: 100 },
-      { x: -1, y: 0 },
-      0.1,
-      discs,
-      first.lock,
-      ASSIST_STICKY_MS + 10,
-    );
-    expect(later.lock?.id).toBe(2);
+  });
+  it('lets go of it when the thumb turns away', () => {
+    const first = assistGoal({ x: 200, y: 100 }, { x: 1, y: 0 }, 0.1, discs, null, 0);
+    const turned = assistGoal({ x: 200, y: 100 }, { x: -1, y: 0 }, 0.1, discs, first.lock, 100);
+    expect(turned.lock?.id).toBe(2);
   });
 });

@@ -60,6 +60,7 @@ export class FlightRead {
       kit.ghost,
       kit.crate,
       kit.gramophone,
+      kit.paint,
     ];
     for (const port of ports) {
       for (const p of port.aimPoints) out.push({ x: p.x, y: p.y, r: p.aimRadius });
