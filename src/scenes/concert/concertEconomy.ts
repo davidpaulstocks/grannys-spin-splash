@@ -3,13 +3,20 @@ import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { SpinnerState } from '../../entities/spinner/spinner.types';
 import { PAY_TICK_MS, payFor } from '../game/gigPay';
 import { PAY_SCALE } from '../show/payScale';
-import { SEATS_FIRST_PLACES, SEATS_STEP_EVERY } from './concert.data';
+import {
+  FIRST_PLACE_PADLOCK_SHARES,
+  PADLOCK_SHARES,
+  SEATS_FIRST_PLACES,
+  SEATS_STEP_EVERY,
+} from './concert.data';
 import type { ConcertEconomy } from './concertEconomy.types';
 import {
   BLASTER_PLACE_STEP,
   BLASTER_REF_SHARE,
   BLASTER_WAIT_S,
   BLASTER_WAIT_TABLE_S,
+  GAP_DISCOUNT_PLACES,
+  THIRD_PADLOCK_GAP_DISCOUNT,
   BLASTER_GROWTH_PLACE_CAP,
   FIRST_PLACE_SEAT_WAIT_S,
   LATE_RUNG_DEFICIT,
@@ -149,7 +156,15 @@ export function seatPrice(place: number, seat: number): number {
   const share = place < SEAT_RUNG_PROGRESS_PLACES ? 1 : SEAT_RUNG_PROGRESS_LATER;
   const progress = (share * (seat - 1)) / seatsForPlace(place);
   const rung = expectedRung(place) + Math.round(RUNGS_PER_PLACE * progress);
-  return roundPrice(scaled * (seat - 1) * priceBasis(rung, place));
+  const gap = place < GAP_DISCOUNT_PLACES && seat > secondPadlockSeats(place);
+  const ease = gap ? 1 - THIRD_PADLOCK_GAP_DISCOUNT : 1;
+  return roundPrice(scaled * (seat - 1) * priceBasis(rung, place) * ease);
+}
+
+/** The band size at which a place's second padlock comes due (the seats after it are the third padlock's gap). */
+function secondPadlockSeats(place: number): number {
+  const shares = place === 0 ? FIRST_PLACE_PADLOCK_SHARES : PADLOCK_SHARES;
+  return Math.ceil(seatsForPlace(place) * shares[1]);
 }
 
 /** The formula's price of blaster rung `rung` before the "never cheaper than the one before" floor. */

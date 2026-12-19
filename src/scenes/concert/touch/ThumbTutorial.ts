@@ -15,6 +15,7 @@ import { handPicture } from '../../../ui/GhostFinger';
 import { addBaked, BAKED_SCALE } from '../../../utils/bake';
 import { view } from '../../../utils/view';
 import { bakeTutorialArt, TUT_ARROW_KEY, TUT_CROSS_KEY, TUT_RING_KEY } from './tutorialArt';
+import { resumed } from '../resume/concertResume';
 import { DragTracker } from './DragTracker';
 import { RING_GROW, RING_MS } from '../teach/teach.data';
 import { pulseRing } from '../teach/teachArt';
@@ -94,7 +95,7 @@ export class ThumbTutorial {
     this._drag = new DragTracker(scene, () => {
       this._run = null;
     });
-    this._savedLearned = saveManager.load().teachDone.includes(SAVED);
+    this._savedLearned = saveManager.load().teachDone.includes(SAVED) || resumed();
     if (this._savedLearned) {
       this._drag.dragsDone = 2;
       this._drag.pressed = true;

@@ -19,6 +19,7 @@ import {
 import { addSeat } from './concertState';
 import { ghostReserve } from './ghostReserve';
 import { planNextGhost } from './ghostSlot';
+import { restoreBand } from './resume/concertResume';
 import { celebrateSeat } from './SeatCelebration';
 
 export { ghostReserve };
@@ -29,6 +30,8 @@ export function warmOpening(kit: ConcertKit): void {
     spinner.warmTo(OPENING_SPEED, OPENING_HOLD_MS);
     kit.bloom?.preOpen(spinner);
   }
+  // After a turn of the phone the band picks up at the speeds it had, so the colour stays.
+  restoreBand(kit.wall.spinners);
 }
 
 /** One more musician on stage, up to `total`: true when one was added. */

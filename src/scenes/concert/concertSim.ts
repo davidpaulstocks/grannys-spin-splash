@@ -4,6 +4,8 @@ import {
   BLASTER_PAUSE_S,
   BUS_S,
   CLIMAX_S,
+  NEWCOMER_CATCH_S,
+  NEWCOMER_PADLOCK_ACHIEVE_S,
   PADLOCK_ACHIEVE_S,
   FRONT_FULL_SHARE,
   MULT_SAMPLE_S,
@@ -17,6 +19,7 @@ import {
   REACTION_S,
   SIM_STEP_S,
 } from './concertEconomy.data';
+import { achieveWithMercy, mercyMultiplier } from './mercy/mercyRules';
 import { chestCoins } from './chest/placeChest';
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { padlockMilestones } from './concertRules';
@@ -145,7 +148,10 @@ export function simulateConcert(
       result.multSamples.push({ at: playClock, mult: averageMultiplier(variants, seats) });
       nextSample += MULT_SAMPLE_S;
     }
-    const bandIncome = incomePerSecond(seats, rung, place, helperLevel(place), skill, bandMult);
+    // Mercy (mercy/): the pay swells the longer nothing is bought, in the first places.
+    const mercy = mercyMultiplier((playClock - lastPurchasePlay) * 1000, place);
+    const bandIncome =
+      incomePerSecond(seats, rung, place, helperLevel(place), skill, bandMult) * mercy;
     const nominal = seats * incomePerMusician(rung) * skill;
     const helperMult = helperMultiplier(place, helperLevel(place));
     result.maxStack = Math.max(result.maxStack, bandIncome / Math.max(1e-9, nominal));
@@ -168,11 +174,9 @@ export function simulateConcert(
       const size =
         padlockMilestones(seatsForPlace(place), MAP_PLACES[place]?.id)[i] ?? seatsForPlace(place);
       if (seats >= size && reachedAt[i] === undefined) reachedAt[i] = t;
-      if (
-        padlocks === i &&
-        reachedAt[i] !== undefined &&
-        t - (reachedAt[i] ?? 0) >= PADLOCK_ACHIEVE_S
-      ) {
+      const base = kind === 'newcomer' ? (NEWCOMER_PADLOCK_ACHIEVE_S[i] ?? 30) : PADLOCK_ACHIEVE_S;
+      const achieve = kind === 'newcomer' ? achieveWithMercy(base, place, NEWCOMER_CATCH_S) : base;
+      if (padlocks === i && reachedAt[i] !== undefined && t - (reachedAt[i] ?? 0) >= achieve) {
         padlocks++;
         result.padlockAt.push(t);
         const bonus = padlockBonus(place, i);
@@ -197,6 +201,7 @@ export function simulateConcert(
       result.restoredAt.push(busUntil);
       result.rungAtRestore.push(rung);
       place++;
+      lastPurchasePlay = playClock; // a new place opens: the mercy clock starts over
       seats = 1;
       variants = {};
       padlocks = 0;

@@ -29,6 +29,8 @@ export interface ConcertRun {
   counterOverride: number | null;
   /** The scene time the last Splash Frenzy began, or -Infinity. */
   lastFrenzyAt: number;
+  /** Musicians the waiting padlock forgives on top of the newcomer's own (set by mercy/ConcertMercy each frame). */
+  mercyForgive: number;
 }
 
 /** A Concert about to open. */
@@ -49,6 +51,7 @@ export function newConcertRun(
     leaving: false,
     counterOverride: null,
     lastFrenzyAt: -Infinity,
+    mercyForgive: 0,
   };
 }
 

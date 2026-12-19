@@ -1,10 +1,9 @@
 /**
- * The Never-Ending Concert (reports/Breakthrough strategy.md, section 7.2): one place played with
- * no clock, no acts and no count-in. The water flows to the pointer from the first frame, a press
- * blasts, the band opens at the place's saved seats and grows a musician at a time, and every
- * instrument pays into a bank that is saved every two seconds. This scene owns the frame loop and
- * the wiring; the pieces are in `concert/` and `show/`. Poki: gameplayStart on the first input,
- * gameplayStop on a pause or on leaving.
+ * The Never-Ending Concert (reports/Breakthrough strategy.md, section 7.2): one place, no clock,
+ * acts or count-in. The water flows from the first frame, a press blasts, the band opens at the
+ * place's saved seats and grows a musician at a time, and every instrument pays into a bank saved
+ * every two seconds. This scene owns the frame loop and the wiring; the pieces are in `concert/`
+ * and `show/`. Poki: gameplayStart on the first input, gameplayStop on a pause or on leaving.
  */
 
 import Phaser from 'phaser';
@@ -42,7 +41,6 @@ import {
   type ConcertDebugHooks,
 } from './concert/concertDebugHooks';
 import { CONCERT_ECONOMY } from './concert/concertEconomy';
-import type { ConcertEconomy } from './concert/concertEconomy.types';
 import { newConcertRun, runConcertFrame, type ConcertRun } from './concert/concertFrame';
 import { buildConcertKit, type ConcertKit } from './concert/concertKit';
 import { ConcertHud } from './concert/ConcertHud';
@@ -54,6 +52,7 @@ import { ConcertPadlocks } from './concert/ConcertPadlocks';
 import { PAUSE_FADE_MS } from './concert/concertPlay.data';
 import { CONCERT_SCENE } from './concert/concertRouting';
 import { seatsFor } from './concert/concertRules';
+import { beginVisit, freshLaunch, snapshotOnTurn } from './concert/resume/concertResume';
 import { currentPlaceId, isComplete, placeState } from './concert/concertState';
 import { menusOpen } from './concert/surprise/menuRules';
 import { bindPauseHandlers } from './game/pauseHandlers';
@@ -63,8 +62,6 @@ import { queueShowPictures } from './show/showPictures';
 import { armPlayStart } from './concert/gestureStart';
 import { startPlay, stopPlay } from './show/showState';
 import { seatPans } from './show/ShowWall';
-
-const ECONOMY: ConcertEconomy = CONCERT_ECONOMY;
 
 export class ConcertScene extends Phaser.Scene {
   private _world!: WorldDef;
@@ -85,15 +82,16 @@ export class ConcertScene extends Phaser.Scene {
 
   /** Resolves the place (the one asked for, else the player's current one), Granny and the blaster. */
   init(data: Partial<ShowSceneData>): void {
-    const save = loadCappedSave(saveManager, ECONOMY);
+    const save = loadCappedSave(saveManager, CONCERT_ECONOMY);
     this._world = showWorldFor(data.worldId ?? currentPlaceId(save) ?? DEFAULT_WORLD_ID);
+    beginVisit(this._world.id); // a turn of the phone carries the band across (concert/resume)
     this._grannyId = data.grannyId ?? save.selectedGrannyId ?? DEFAULT_GRANNY_ID;
     const id = data.gunId ?? save.selectedGunId ?? DEFAULT_GUN_ID;
     const base = GUN_DEFS.find((g) => g.id === id) ?? GUN_DEFS[0];
     if (!base) return;
     // Every coin the band pays is scaled for the place through the blaster's coin boost, as the show's is.
     const gun = gunAtLevel(base, gunLevelIn(save.gunLevels, base.id));
-    this._gun = { ...gun, coinBoost: gun.coinBoost * ECONOMY.incomeScale(this._world.id) };
+    this._gun = { ...gun, coinBoost: gun.coinBoost * CONCERT_ECONOMY.incomeScale(this._world.id) };
   }
 
   /** The blaster's picture, the bandleader's and the place's painting must be in before create(); a loading bar shows meanwhile. */
@@ -128,7 +126,7 @@ export class ConcertScene extends Phaser.Scene {
       totalSeats: total,
       padlocks: () => run.padlocks,
       complete: isComplete(save, placeId),
-      firstEver: !save.hasPlayed,
+      firstEver: freshLaunch(save),
       onPause: () => this._pauseGame(),
     });
     this._kit = kit;
@@ -140,7 +138,7 @@ export class ConcertScene extends Phaser.Scene {
       ghost: kit.ghost,
       crate: kit.crate,
       bank: this._bank,
-      economy: ECONOMY,
+      economy: CONCERT_ECONOMY,
       run,
       seated: () => kit.wall.spinners.length,
       counter: () => ({ x: kit.counter.x, y: kit.counter.y }),
@@ -154,7 +152,7 @@ export class ConcertScene extends Phaser.Scene {
       counter: kit.counter,
       padlocks: run.padlocks,
     });
-    if (promiseDue(PROMISE_FLASH, !save.hasPlayed))
+    if (promiseDue(PROMISE_FLASH, freshLaunch(save)))
       new PromiseFlash(kit, opening.seats, total, run);
     this._extras = new ConcertExtras(kit, run, this._bank, save, this._gun);
     PaintPicker.apply();
@@ -225,7 +223,7 @@ export class ConcertScene extends Phaser.Scene {
             kit: this._kit,
             bank: this._bank,
             store: saveManager,
-            economy: ECONOMY,
+            economy: CONCERT_ECONOMY,
             placeId: this._run.placeId,
           });
     if (bought) this._extras.bought(kind);
@@ -237,7 +235,7 @@ export class ConcertScene extends Phaser.Scene {
       kit: this._kit,
       bank: this._bank,
       store: saveManager,
-      economy: ECONOMY,
+      economy: CONCERT_ECONOMY,
       placeId: this._run.placeId,
       totalSeats: this._run.totalSeats,
       charge,
@@ -273,6 +271,7 @@ export class ConcertScene extends Phaser.Scene {
 
   private _shutdown(): void {
     this._bank.flush();
+    snapshotOnTurn(this._run.placeId, this._kit.wall.spinners);
     stopPlay(this._run);
     this._kit.input.destroy();
     this._kit.fire.showCursor();

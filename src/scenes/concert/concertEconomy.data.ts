@@ -12,7 +12,14 @@ export const MIDDLING_GROOVE = 1.5;
 /** A pay tick is every 500 ms, so this many a second. */
 export const TICKS_PER_SECOND = 2;
 /** Income multipliers of the three model players. */
-export const PLAYER_SKILL = { slow: 0.5, middling: 1, fast: 1.6 } as const;
+export const PLAYER_SKILL = { slow: 0.5, middling: 1, fast: 1.6, newcomer: 0.35 } as const;
+/**
+ * The seats between a place's second padlock and its third cost this much less (the third padlock's
+ * gap, which only 1 of 10 real phones crossed, Poki mobile playtest 2026-12-19), in the first
+ * `GAP_DISCOUNT_PLACES` places.
+ */
+export const THIRD_PADLOCK_GAP_DISCOUNT = 0.35;
+export const GAP_DISCOUNT_PLACES = 2;
 
 /** Most musicians a place seats, however far down the journey. */
 export const MAX_SEATS = 18;
@@ -87,10 +94,18 @@ export const PADLOCK_SHARES: readonly number[] = [0.5, 0.75, 1];
 
 /** Model-player timings, seconds. */
 export const PADLOCK_ACHIEVE_S = 4;
+/**
+ * The slow newcomer (a real first-timer on a phone: hits land at 35% of the model's rate, one chain
+ * link where the model has eight, every wave missed) needs this long to hold the whole band at
+ * full speed once it is seated, per padlock, before the mercy rules (mercy/mercyRules.ts) widen it.
+ */
+export const NEWCOMER_PADLOCK_ACHIEVE_S: readonly number[] = [8, 15, 75];
+/** With mercy a waiting padlock forgives its first extra musician after the first wait; the newcomer then needs about this long more. */
+export const NEWCOMER_CATCH_S = 35;
 /** The third padlock's climax (comet, cage, leap), during which nothing is bought, then the bus. */
 export const CLIMAX_S = 3.2;
 export const BUS_S = 3.4;
-export const REACTION_S = { slow: 1, middling: 1, fast: 1 } as const;
+export const REACTION_S = { slow: 1, middling: 1, fast: 1, newcomer: 3 } as const;
 /** The simulation's step, seconds. */
 export const SIM_STEP_S = 0.25;
 
@@ -100,9 +115,9 @@ export const MAX_NUMBER = 10_000_000;
 export const PRICE_DIGITS = 2;
 
 /** Share of the band a model player has at full speed when a front is on (rainbow turns those Rainbow). */
-export const FRONT_FULL_SHARE = { slow: 0.4, middling: 0.65, fast: 0.85 } as const;
+export const FRONT_FULL_SHARE = { slow: 0.4, middling: 0.65, fast: 0.85, newcomer: 0.25 } as const;
 /** Share of the band that newly reaches full speed during a rain front (each may then turn Wet). */
-export const RAIN_REACH_SHARE = { slow: 0.25, middling: 0.35, fast: 0.5 } as const;
+export const RAIN_REACH_SHARE = { slow: 0.25, middling: 0.35, fast: 0.5, newcomer: 0.12 } as const;
 /** The seed of the simulation's random source, so every run plays the same fronts. */
 export const SIM_SEED = 20261218;
 /** How often the simulation samples the band's mean variant multiplier, in seconds. */

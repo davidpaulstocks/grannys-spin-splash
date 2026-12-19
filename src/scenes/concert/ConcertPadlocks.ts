@@ -123,7 +123,7 @@ export class ConcertPadlocks {
       run.padlocks,
       world.id,
       full,
-      this._forgive,
+      this._forgiven(),
     );
     if (moment === 'frenzy') {
       // A band already in a Frenzy (a forgiven padlock set it off) is not given a second one.
@@ -157,6 +157,11 @@ export class ConcertPadlocks {
     this._fx.destroy();
   }
 
+  /** Musicians the next padlock forgives now: the newcomer's one, or what the wait and the early places add (mercy/). */
+  private _forgiven(): number {
+    return Math.max(this._forgive, this._d.run.mercyForgive);
+  }
+
   /** Musicians at full speed now. */
   private _fullCount(): number {
     return this._d.kit.wall.spinners.filter((s) => s.playingState === SpinnerState.FULL).length;
@@ -170,7 +175,7 @@ export class ConcertPadlocks {
     // Not during the first launch's promise flash (the run has not started): it is a preview, not play.
     const nearly =
       waiting && run.started && !this._busy && !run.leaving && !kit.frenzy.active
-        ? forgivenFull(seated, this._fullCount(), this._forgive)
+        ? forgivenFull(seated, this._fullCount(), this._forgiven())
         : false;
     const rose = nearly && !this._nearly;
     this._nearly = nearly;

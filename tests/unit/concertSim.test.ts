@@ -21,7 +21,9 @@ import {
   MAX_NUMBER,
   PLACE_COUNT,
   STACK_CAP,
+  THIRD_PADLOCK_GAP_DISCOUNT,
 } from '../../src/scenes/concert/concertEconomy.data';
+import { FIRST_PLACE_PADLOCK_SHARES } from '../../src/scenes/concert/concert.data';
 import { helperLevel, simulateConcert } from '../../src/scenes/concert/concertSim';
 import type { SimResult } from '../../src/scenes/concert/concertSim';
 
@@ -206,8 +208,17 @@ describe('the Concert economy rules', () => {
   });
 
   it('prices every seat and blaster step above the one before in a place', () => {
+    // The Garden's seats after its second padlock (seats 4 and 5) are eased by a third (the third
+    // padlock's gap, mercy for slow newcomers, 2026-12-19): there a seat only never falls below
+    // the one before by more than the discount's share.
+    const secondPadlock = Math.ceil(seatsForPlace(0) * FIRST_PLACE_PADLOCK_SHARES[1]);
     for (let seat = 3; seat <= seatsForPlace(0); seat++) {
-      expect(seatPrice(0, seat)).toBeGreaterThan(seatPrice(0, seat - 1));
+      const before = seatPrice(0, seat - 1);
+      if (seat <= secondPadlock) expect(seatPrice(0, seat)).toBeGreaterThan(before);
+      else
+        expect(seatPrice(0, seat)).toBeGreaterThanOrEqual(
+          before * (1 - THIRD_PADLOCK_GAP_DISCOUNT),
+        );
     }
     for (let rung = 2; rung < GUN_LADDER.length; rung++) {
       expect(blasterPrice(rung)).toBeGreaterThanOrEqual(blasterPrice(rung - 1));

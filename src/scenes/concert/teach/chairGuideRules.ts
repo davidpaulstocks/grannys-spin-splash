@@ -37,16 +37,19 @@ export interface GuideInput {
   readonly aimingNow: boolean;
   /** A finger has been on the screen this moment: a phone player who is steering is never run over by the demo. */
   readonly touchActive: boolean;
+  /** The chair has been nearly affordable and unbought for a while (mercy/): how long it has been pointed at again, ms; null for not. */
+  readonly nudgedForMs?: number | null;
 }
 
 /** True when the ring and arrow show: an empty chair, early in the place. */
 export function ringShows(i: GuideInput): boolean {
-  return i.chair && i.boughtHere < RING_UNTIL_PURCHASES;
+  return i.chair && (i.boughtHere < RING_UNTIL_PURCHASES || (i.nudgedForMs ?? null) !== null);
 }
 
 /** The hand's clock, ms since it was allowed (null: not allowed now). */
 export function handClock(i: GuideInput): number | null {
   if (!i.chair || i.aimingNow || i.touchActive) return null;
+  if ((i.nudgedForMs ?? null) !== null) return i.nudgedForMs ?? null;
   const idle = i.now - Math.max(i.lastInputAt, i.openedAt);
   const idleClock = idle >= HAND_IDLE_MS ? idle - HAND_IDLE_MS : null;
   if (i.boughtHere > 0 || i.aimedEver) return idleClock;

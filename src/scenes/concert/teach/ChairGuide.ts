@@ -11,6 +11,7 @@
 import Phaser from 'phaser';
 
 import type { ConcertKit } from '../concertKit.types';
+import { resumed } from '../resume/concertResume';
 import { TeachHand } from './TeachHand';
 import { ObjectiveGuide } from './ObjectiveGuide';
 import type { Objective } from './objective';
@@ -36,7 +37,7 @@ export class ChairGuide {
   private readonly _openedAt: number;
   private readonly _seatsAtOpen: number;
   private _lastInput: number;
-  private _aimedEver = false;
+  private _aimedEver = resumed(); // a turn of the phone is not a new player
   private _hand: TeachHand | null = null;
   private _chair: Objective | null = null;
   private _demoShown = false;
@@ -44,6 +45,8 @@ export class ChairGuide {
   constructor(
     private readonly _kit: ConcertKit,
     private readonly _touch: TouchGuide,
+    /** How long the chair has been nearly affordable and unbought (mercy/), or null: re-points the hand and ring at it. */
+    private readonly _nudged: () => number | null = () => null,
   ) {
     const scene = _kit.scene;
     this._openedAt = scene.time.now;
@@ -91,6 +94,7 @@ export class ChairGuide {
       aimedEver: this._aimedEver,
       aimingNow: own && this._marks.settled,
       touchActive: this._touch.handled && now - this._lastInput < TOUCH_ACTIVE_MS,
+      nudgedForMs: this._nudged(),
     };
     this._drawMarks(now, input);
     const wanted = handShows(handClock(input));

@@ -43,6 +43,11 @@ export function takeSizeRestart(): boolean {
   return was;
 }
 
+/** True while a size restart is under way (not consumed): the Concert's shutdown reads it to carry the band across. */
+export function peekSizeRestart(): boolean {
+  return restartedBySize;
+}
+
 /** The part of a scene this needs to be restarted. */
 interface RestartableScene {
   readonly scene: { restart(data?: object): unknown; readonly settings: { readonly data: object } };

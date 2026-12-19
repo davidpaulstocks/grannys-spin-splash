@@ -38,6 +38,8 @@ import { takeSizeRestart } from '../../utils/concertResize';
 import { SoundProbe } from './surprise/soundProbe';
 import { SurpriseLadder } from './surprise/SurpriseLadder';
 import { ConcertVerb } from './verb/ConcertVerb';
+import { ConcertMercy } from './mercy/ConcertMercy';
+import { freshLaunch } from './resume/concertResume';
 import { ConcertTouch } from './touch/ConcertTouch';
 
 /** Purchases made this session, by kind (the funnel names the first three). */
@@ -60,6 +62,7 @@ export class ConcertExtras {
   private readonly _mouseCoach: MouseCoach;
   private readonly _verb: ConcertVerb;
   private readonly _touch: ConcertTouch;
+  private readonly _mercy: ConcertMercy;
   /** True while the padlocks' climax (or its freeze) owns the stage; set by the scene. */
   busy: () => boolean = () => false;
 
@@ -70,7 +73,7 @@ export class ConcertExtras {
     save: SaveData,
     gun: GunDef,
   ) {
-    this._verb = new ConcertVerb(_kit, _run, gun, !save.hasPlayed);
+    this._verb = new ConcertVerb(_kit, _run, gun, freshLaunch(save));
     this._touch = new ConcertTouch(_kit, gun.particleColour);
     this._events = new ConcertEventDriver(_kit, _run.placeId);
     this._weather = new WeatherFront(_kit, _run.placeId);
@@ -117,8 +120,9 @@ export class ConcertExtras {
     });
     // A restart for a change of screen size is the same visit: the funnel counts it once.
     if (!takeSizeRestart()) concertStarted(_run.placeId);
-    this._chairGuide = new ChairGuide(_kit, this._touch);
-    this._mouseCoach = new MouseCoach(_kit, !save.hasPlayed, this._chairGuide.objective);
+    this._mercy = new ConcertMercy(_kit, _run, _bank);
+    this._chairGuide = new ChairGuide(_kit, this._touch, () => this._mercy.nudgedForMs);
+    this._mouseCoach = new MouseCoach(_kit, freshLaunch(save), this._chairGuide.objective);
   }
 
   /** The "+N/s" the HUD shows under the bank (empty until a place is restored). */
@@ -153,6 +157,7 @@ export class ConcertExtras {
     this._chairGuide.update(this._kit.scene.time.now, this._weather.playMs);
     this._mouseCoach.update(this._kit.scene.time.now);
     this._touch.update(this._kit.scene.time.now, delta);
+    this._mercy.update(delta);
     this._verb.update(delta, run.started ? this._kit.scene.time.now : 0);
     this._events.update(delta, run.started);
     this._enemies.update(delta, run.started && run.live);
@@ -234,6 +239,7 @@ export class ConcertExtras {
   /** A purchase of `kind` went through. */
   bought(kind: 'seat' | 'blaster'): void {
     boughtThisSession[kind]++;
+    this._mercy.purchased();
     if (kind === 'seat') this._variants.seatBought();
     concertBought(kind, boughtThisSession[kind]);
   }

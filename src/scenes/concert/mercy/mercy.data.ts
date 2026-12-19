@@ -1,0 +1,49 @@
+/**
+ * Mercy for slow newcomers (Poki mobile playtest, 2026-12-19: 1 of 10 phones broke the Garden's
+ * third padlock, four spent 40 to 130 s in the same wall). The economy was set against a simulated
+ * player several times faster than a real first-timer, so the first places lean toward the player
+ * who is stuck: income swells the longer nothing is bought, a padlock forgives more missing
+ * musicians the longer it waits, and a chair that can nearly be bought is pointed at again.
+ */
+
+/** The first this-many places (Garden = place 1) are covered by every rule below. */
+export const MERCY_PLACES = 5;
+
+/** No bonus for this long after a purchase (the sim's middling player buys inside it), ms. */
+export const MERCY_GRACE_MS = 10_000;
+/** The bonus then rises smoothly to `MERCY_MAX` over this long, ms. */
+export const MERCY_RAMP_MS = 40_000;
+/** The most the pay is multiplied by while nothing is bought. */
+export const MERCY_MAX = 2;
+
+/** A waiting padlock forgives one more missing musician after each of these waits, ms. */
+export const FORGIVE_AFTER_MS: readonly number[] = [10_000, 22_000];
+/** The Garden's padlocks always forgive this many musicians (a newcomer cannot hold a whole band at full speed). */
+export const FIRST_PLACE_FORGIVE = 1;
+/** Forgiveness never passes this share of the seated band (5 seats forgive 2, so 3 must play). */
+export const FORGIVE_MAX_SHARE = 0.4;
+
+/** The chair is pointed at again once this share of its price has been held for `NUDGE_AFTER_MS` unbought. */
+export const NUDGE_PRICE_SHARE = 0.8;
+export const NUDGE_AFTER_MS = 8_000;
+/** The nudge's beacon: its ring grows to this share over its pulse, ms. */
+export const BEACON_SCALE = 1.45;
+export const BEACON_PULSE_MS = 420;
+export const BEACON_DEPTH = 205;
+export const BEACON_ALPHA = 0.9;
+/** The chair's tap area on a finger, px (at least; the buy bar's own minimum is this). */
+export const CHAIR_TOUCH_RADIUS = 112;
+
+/** The padlock's charge: one pip per seated musician on an arc above the padlock. */
+export const PIP_RADIUS_PX = 7;
+export const PIP_ARC_RADIUS_PX = 54;
+export const PIP_ARC_SPAN_RAD = 2.2;
+export const PIP_MAX = 12;
+export const PIP_DEPTH = 206;
+export const PIP_DIM_ALPHA = 0.28;
+/** A rise in an instrument's speed share bigger than this counts as a hit for the spark. */
+export const HIT_RISE_SHARE = 0.015;
+/** Sparks fly at most this often, ms, and take this long to reach the padlock. */
+export const SPARK_EVERY_MS = 180;
+export const SPARK_FLY_MS = 480;
+export const SPARK_POOL = 6;

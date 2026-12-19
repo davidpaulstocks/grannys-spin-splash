@@ -9,7 +9,7 @@ export const GHOST_HOLD_MS = 350;
 export const GHOST_DECAY_RATE = 1.5;
 /** A shot within the ring's radius plus this lands on the ghost; the aim and a press reach this much further. */
 export const GHOST_HIT_PAD = 24;
-export const GHOST_REACH_PAD = 44;
+export const GHOST_REACH_PAD = 56;
 /** The charge ring is drawn in this many steps (one baked picture each). */
 export const GHOST_CHARGE_STEPS = 24;
 export const GHOST_CHARGE_PX = 12;
