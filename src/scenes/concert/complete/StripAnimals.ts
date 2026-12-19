@@ -1,18 +1,16 @@
 /**
- * The pictures of the ride strip's animals (see RideStrip): a rescued animal in colour, a caged one
- * as a flat grey silhouette cut from its own picture with a tiny padlock and a gentle wobble, a
- * generic baked silhouette when its picture is not loaded, and the hop and sparkle of a newly
- * rescued one. Nothing here runs per frame; the wobble is one tween.
+ * The pictures of the ride strip's animals (see RideStrip): a rescued animal in colour, the
+ * next place as a plain empty pulsing ring, later places as small dim dots (never a silhouette or a
+ * padlock), and the hop and sparkle of a newly rescued animal. Nothing here runs per frame.
  */
 
 import Phaser from 'phaser';
 
 import { BANDLEADERS } from '../../../entities/bandleader/bandleader.data';
-import { MAP_PLACES } from '../../../entities/world/mapPlaces.data';
 import { BAKED_SCALE, addBaked } from '../../../utils/bake';
 import { loadPictures } from '../../../utils/onDemandArt';
 import { EASE } from '../../../utils/tween';
-import { COMPLETE_ART, SILHOUETTES } from './completeArt';
+import { COMPLETE_ART } from './completeArt';
 import { COMPLETE_DEPTH, STRIP } from './complete.data';
 import { animalsWanted, type StripSlot } from './completeRules';
 
@@ -38,59 +36,49 @@ export class StripAnimals {
     return (this._slot * share) / drawn;
   }
 
-  /** A generic grey silhouette for a place whose animal is not shown (or not yet fetched). */
-  generic(slot: StripSlot, x: number): Phaser.GameObjects.Image {
-    const kind = MAP_PLACES.findIndex((p) => p.id === slot.placeId) % SILHOUETTES;
-    return addBaked(this._scene, COMPLETE_ART.silhouette(kind))
+  /** A plain gold dot for a rescued place whose animal picture has not arrived yet. */
+  generic(x: number): Phaser.GameObjects.Image {
+    return addBaked(this._scene, COMPLETE_ART.filledDot)
       .setPosition(x, this._y)
-      .setAlpha(slot.alpha)
-      .setScale(BAKED_SCALE * this.scaled(STRIP.silhouetteShare, 56))
+      .setScale(BAKED_SCALE * this.scaled(STRIP.ringShare, 68))
       .setDepth(COMPLETE_DEPTH.strip + 1);
   }
 
-  /**
-   * The animal of a place, in full colour or (`caged`) a flat grey silhouette tinted from its own
-   * picture; a generic silhouette while the picture has not arrived.
-   */
-  animal(
-    placeId: string,
-    x: number,
-    share: number,
-    caged: boolean,
-    knownSlot?: StripSlot,
-  ): Phaser.GameObjects.Image {
+  /** The animal of a place in full colour (a plain dot while its picture has not arrived). */
+  animal(placeId: string, x: number, share: number): Phaser.GameObjects.Image {
     const def = BANDLEADERS.find((b) => b.worldId === placeId);
-    const depth = COMPLETE_DEPTH.strip + 1;
-    if (!def || !this._scene.textures.exists(def.spriteKey)) {
-      const slot = knownSlot;
-      return this.generic(
-        slot ?? { number: 0, placeId, state: 'sketch', alpha: 1, milestone: false },
-        x,
-      );
-    }
-    const image = this._scene.add.image(x, this._y, def.spriteKey).setDepth(depth);
-    const size = this._slot * share;
-    image.setScale(size / Math.max(image.width, image.height));
-    if (caged) image.setTintFill(STRIP.silhouetteTint).setAlpha(0.9);
+    if (!def || !this._scene.textures.exists(def.spriteKey)) return this.generic(x);
+    const image = this._scene.add
+      .image(x, this._y, def.spriteKey)
+      .setDepth(COMPLETE_DEPTH.strip + 1);
+    image.setScale((this._slot * share) / Math.max(image.width, image.height));
     return image;
   }
 
-  lock(x: number): Phaser.GameObjects.Image {
-    return addBaked(this._scene, COMPLETE_ART.padlock)
-      .setPosition(x + this._slot * 0.24, this._y + this._slot * 0.26)
-      .setScale(BAKED_SCALE * this.scaled(STRIP.lockShare, 32))
-      .setDepth(COMPLETE_DEPTH.strip + 2);
-  }
-
-  wobble(image: Phaser.GameObjects.Image): void {
+  /** The next place: a plain empty ring (thin gold outline at a milestone) that pulses gently, with no picture in it. */
+  emptyRing(slot: StripSlot, x: number): Phaser.GameObjects.Image {
+    const ring = addBaked(this._scene, COMPLETE_ART.emptyRing(slot.milestone))
+      .setPosition(x, this._y)
+      .setScale(BAKED_SCALE * this.scaled(STRIP.ringShare, 68))
+      .setDepth(COMPLETE_DEPTH.strip + 1);
     this._scene.tweens.add({
-      targets: image,
-      angle: { from: -STRIP.wobbleDeg, to: STRIP.wobbleDeg },
-      duration: STRIP.wobbleMs,
+      targets: ring,
+      scale: ring.scaleX * STRIP.pulseScale,
+      duration: STRIP.pulseMs,
       ease: 'Sine.InOut',
       yoyo: true,
       repeat: -1,
     });
+    return ring;
+  }
+
+  /** A later place: a small plain dim dot (a thin gold outline at a milestone). */
+  dot(slot: StripSlot, x: number): Phaser.GameObjects.Image {
+    return addBaked(this._scene, COMPLETE_ART.dot(slot.milestone))
+      .setPosition(x, this._y)
+      .setAlpha(slot.alpha)
+      .setScale(BAKED_SCALE * this.scaled(STRIP.dotShare * 2, 34))
+      .setDepth(COMPLETE_DEPTH.strip + 1);
   }
 
   hop(image: Phaser.GameObjects.Image): void {

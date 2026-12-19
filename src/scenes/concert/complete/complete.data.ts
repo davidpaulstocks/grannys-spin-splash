@@ -3,7 +3,7 @@
 /** Places whose completion gets the bigger milestone fanfare. */
 export const MILESTONES: readonly number[] = [5, 10, 15, 20, 25];
 
-/** How long the beat on the place just restored lasts (it fills the ride's first phase, over the map), by the place's number. */
+/** How long the beat on the place just completed lasts (it fills the ride's first phase, over the map), by the place's number. */
 export const LINGER = {
   /** The first place: the player's first achievement, so the longest. */
   first: 2000,
@@ -59,7 +59,7 @@ export const SIZE = {
 export const STRIP = {
   /** Slots shown at once. */
   slots: 9,
-  /** Slots of places already behind the one just restored. */
+  /** Slots of places already behind the one just completed. */
   behind: 3,
   maxSlot: 72,
   /** An animal is never drawn in a slot narrower than this, px. */
@@ -77,8 +77,13 @@ export const STRIP = {
   fadeStep: 0.12,
   minFade: 0.3,
   medalShare: 0.7,
-  silhouetteShare: 0.78,
   popScale: 1.4,
+  /** The waiting ring's gentle pulse: scale and ms. */
+  pulseScale: 1.12,
+  pulseMs: 800,
+  /** A later place's dot, as a share of the slot, and its dimness. */
+  dotShare: 0.34,
+  ringShare: 0.78,
   popMs: 260,
   /** The "N / 25" badge stands this far above the strip's middle. */
   badgeRise: 78,
@@ -87,12 +92,8 @@ export const STRIP = {
   plusMs: 700,
   /** Far-horizon dots after the last slot, when more places lie beyond it. */
   moreDots: 3,
-  /** A rescued animal fills this share of its slot; a caged or far one a little less. */
+  /** A rescued animal fills this share of its slot. */
   animalShare: 0.86,
-  cagedShare: 0.74,
-  /** The caged animal's wobble, degrees and ms. */
-  wobbleDeg: 5,
-  wobbleMs: 700,
   /** A newly rescued animal hops this share of a slot, and sparkles this many stars. */
   hopShare: 0.3,
   sparkles: 6,
@@ -100,10 +101,6 @@ export const STRIP = {
   sparkleMs: 520,
   /** The medal ring around a newly rescued animal starts this much bigger and settles. */
   ringFrom: 1.7,
-  /** The padlock on a caged animal, as a share of its slot. */
-  lockShare: 0.38,
-  /** The tint of a caged or far silhouette. */
-  silhouetteTint: 0x6b6f8c,
 } as const;
 
 /** The next place's number pin and the coins strewn along the road. */

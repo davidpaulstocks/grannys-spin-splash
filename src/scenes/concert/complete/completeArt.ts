@@ -15,33 +15,37 @@ import { MEDAL_PALETTE, SIZE } from './complete.data';
 export const COMPLETE_ART = {
   medal: (name: (typeof MEDAL_PALETTE)[number]): string => `complete-medal-${name}`,
   confetti: (name: (typeof MEDAL_PALETTE)[number]): string => `complete-confetti-${name}`,
-  silhouette: (kind: number): string => `complete-sil-${kind % SILHOUETTES}`,
   star: 'complete-star',
   pin: 'complete-pin',
   nowRing: 'complete-now-ring',
   goldRing: 'complete-gold-ring',
-  padlock: 'complete-padlock',
+  /** The strip's plain pictures: the next place's empty ring and a later place's dot, each with a gold-outlined milestone twin. */
+  emptyRing: (gold: boolean): string => `complete-empty-ring${gold ? '-gold' : ''}`,
+  dot: (gold: boolean): string => `complete-dot${gold ? '-gold' : ''}`,
+  /** A rescued place whose animal picture has not arrived: a plain gold dot. */
+  filledDot: 'complete-filled-dot',
   bus: 'complete-bus',
   badge: 'complete-badge',
   chip: 'complete-chip',
 } as const;
 
-/** How many different sketched silhouettes there are. */
-export const SILHOUETTES = 4;
-
 const OUTLINE = 4;
 const STAR_POINTS = 5;
 const STAR_INNER = 0.45;
-const SIL_HALF = 28;
+const DOT_RADIUS = 9;
+const RING_FILL_ALPHA = 0.28;
+const TICK_POINTS: readonly (readonly [number, number])[] = [
+  [-18, -4],
+  [-6, 10],
+  [20, -20],
+];
+const TICK_WIDTH = 11;
 const PIN_HALF = 34;
 const RING_HALF = 34;
 const BUS_HALF = 20;
-const LOCK_HALF = 16;
 const CONFETTI_HALF = 9;
 const RIBBON_SHADE = 0.78;
 const INNER_SHADE = 1.18;
-const SKETCH_LINE = 3;
-const SKETCH_FILL_ALPHA = 0.35;
 
 /** The points of a star centred on (0, 0) with outer radius `r`. */
 function starPoints(r: number): { x: number; y: number }[] {
@@ -52,58 +56,6 @@ function starPoints(r: number): { x: number; y: number }[] {
     pts.push({ x: Math.cos(a) * rad, y: Math.sin(a) * rad });
   }
   return pts;
-}
-
-/** One sketched silhouette: a tower, a tent, a dome or a peak, in a pencil line. */
-function drawSilhouette(g: Phaser.GameObjects.Graphics, kind: number): void {
-  g.lineStyle(SKETCH_LINE, COLOUR.softSlate, 1);
-  g.fillStyle(COLOUR.softSlate, SKETCH_FILL_ALPHA);
-  const h = SIL_HALF - 4;
-  const path = (pts: readonly (readonly [number, number])[]): void => {
-    g.beginPath();
-    pts.forEach(([x, y], i) => (i === 0 ? g.moveTo(x, y) : g.lineTo(x, y)));
-    g.closePath();
-    g.fillPath();
-    g.strokePath();
-  };
-  switch (kind % SILHOUETTES) {
-    case 0:
-      path([
-        [-h * 0.5, h],
-        [-h * 0.5, -h * 0.4],
-        [-h * 0.8, -h * 0.4],
-        [0, -h],
-        [h * 0.8, -h * 0.4],
-        [h * 0.5, -h * 0.4],
-        [h * 0.5, h],
-      ]);
-      break;
-    case 1:
-      path([
-        [-h, h],
-        [0, -h],
-        [h, h],
-      ]);
-      break;
-    case 2:
-      g.fillCircle(0, h * 0.2, h * 0.8);
-      g.strokeCircle(0, h * 0.2, h * 0.8);
-      path([
-        [-h, h],
-        [-h, h * 0.2],
-        [h, h * 0.2],
-        [h, h],
-      ]);
-      break;
-    default:
-      path([
-        [-h, h],
-        [-h * 0.3, -h * 0.5],
-        [0, -h * 0.1],
-        [h * 0.4, -h],
-        [h, h],
-      ]);
-  }
 }
 
 /** Bakes everything (does nothing for what already exists). */
@@ -129,29 +81,45 @@ export function bakeCompleteArt(scene: Phaser.Scene): void {
       g.fillCircle(0, -6, 50);
       g.fillStyle(COLOUR.sunnyGold, 1);
       g.fillCircle(0, -6, 45);
-      g.fillStyle(colour, 1);
-      g.fillCircle(0, -6, 35);
-      g.fillStyle(shade(colour, INNER_SHADE), 1);
-      g.fillCircle(0, -6, 28);
-      g.fillStyle(COLOUR.cloud, 1);
-      g.lineStyle(3, COLOUR.ink, 1);
-      g.fillPoints(
-        starPoints(24).map((p) => ({ x: p.x, y: p.y - 6 })),
-        true,
-      );
-      g.strokePoints(
-        starPoints(24).map((p) => ({ x: p.x, y: p.y - 6 })),
-        true,
-      );
+      // A big green tick on a mint disc in the gold ring: "done", with no words.
+      g.fillStyle(COLOUR.mintGreen, 1);
+      g.fillCircle(0, -6, 38);
+      g.fillStyle(shade(COLOUR.mintGreen, INNER_SHADE), 1);
+      g.fillCircle(0, -6, 30);
+      const tick = TICK_POINTS.map(([x, y]) => ({ x, y: y - 6 }));
+      g.lineStyle(TICK_WIDTH + 6, COLOUR.ink, 1);
+      g.strokePoints(tick, false);
+      g.lineStyle(TICK_WIDTH, COLOUR.cloud, 1);
+      g.strokePoints(tick, false);
     });
     bakeGraphics(scene, COMPLETE_ART.confetti(name), CONFETTI_HALF, (g) => {
       g.fillStyle(colour, 1);
       g.fillRect(-CONFETTI_HALF, -CONFETTI_HALF / 2, CONFETTI_HALF * 2, CONFETTI_HALF);
     });
   }
-  for (let kind = 0; kind < SILHOUETTES; kind++) {
-    bakeGraphics(scene, COMPLETE_ART.silhouette(kind), SIL_HALF, (g) => drawSilhouette(g, kind));
+  for (const gold of [false, true]) {
+    const line = gold ? COLOUR.sunnyGold : COLOUR.cloud;
+    bakeGraphics(scene, COMPLETE_ART.emptyRing(gold), RING_HALF, (g) => {
+      g.fillStyle(COLOUR.cloud, RING_FILL_ALPHA);
+      g.fillCircle(0, 0, RING_HALF - 8);
+      g.lineStyle(OUTLINE, line, 1);
+      g.strokeCircle(0, 0, RING_HALF - 8);
+    });
+    bakeGraphics(scene, COMPLETE_ART.dot(gold), RING_HALF, (g) => {
+      g.fillStyle(COLOUR.softSlate, 1);
+      g.fillCircle(0, 0, DOT_RADIUS);
+      if (gold) {
+        g.lineStyle(2, COLOUR.sunnyGold, 1);
+        g.strokeCircle(0, 0, DOT_RADIUS + 4);
+      }
+    });
   }
+  bakeGraphics(scene, COMPLETE_ART.filledDot, RING_HALF, (g) => {
+    g.fillStyle(COLOUR.ink, 1);
+    g.fillCircle(0, 0, DOT_RADIUS + 5);
+    g.fillStyle(COLOUR.sunnyGold, 1);
+    g.fillCircle(0, 0, DOT_RADIUS + 2);
+  });
   bakeGraphics(scene, COMPLETE_ART.star, 30, (g) => {
     g.fillStyle(COLOUR.ink, 1);
     g.fillPoints(starPoints(30), true);
@@ -177,16 +145,6 @@ export function bakeCompleteArt(scene: Phaser.Scene): void {
     g.strokeCircle(0, 0, RING_HALF - 4);
     g.lineStyle(OUTLINE, COLOUR.sunnyGold, 1);
     g.strokeCircle(0, 0, RING_HALF - 4);
-  });
-  bakeGraphics(scene, COMPLETE_ART.padlock, LOCK_HALF, (g) => {
-    g.lineStyle(OUTLINE + 2, COLOUR.ink, 1);
-    g.strokeCircle(0, -4, 7);
-    g.lineStyle(3, COLOUR.sunnyGold, 1);
-    g.strokeCircle(0, -4, 7);
-    g.fillStyle(COLOUR.ink, 1);
-    g.fillRoundedRect(-11, -1, 22, 17, 4);
-    g.fillStyle(COLOUR.sunnyGold, 1);
-    g.fillRoundedRect(-8, 2, 16, 11, 3);
   });
   bakeGraphics(scene, COMPLETE_ART.bus, BUS_HALF, (g) => {
     g.fillStyle(COLOUR.ink, 1);

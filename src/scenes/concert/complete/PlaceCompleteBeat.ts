@@ -1,6 +1,6 @@
 /**
- * The place-complete beat: as the ride opens over the map, "GARDEN RESTORED!" slams in with a medal
- * in the place's colour, three gold stars, the "1 / 25" badge, confetti and fireworks, a ring and a
+ * The place-complete beat: as the ride opens over the map, "GARDEN COMPLETE!" slams in with a big green
+ * tick in a gold medal ring, three gold stars, the "1 / 25" badge, confetti and fireworks, a ring and a
  * cheer, and the player's coins fly into a tally. Then the medal flies down to its slot in the ride's
  * strip and stamps it, and everything else clears as the bus sets off. Bigger for the first place,
  * crisper for the rest, a larger fanfare at places 5, 10, 15, 20 and 25. Words are paired with the
@@ -133,8 +133,8 @@ export class PlaceCompleteBeat {
   private _banner(layout: ReturnType<typeof beatLayout>): void {
     const name = WORLD_DEFS.find((w) => w.id === this._info.placeId)?.name ?? '';
     const words = this._plan.final
-      ? `ALL ${PLACE_TOTAL} RESTORED!`
-      : `${name.toUpperCase()} RESTORED!`;
+      ? `ALL ${PLACE_TOTAL} COMPLETE!`
+      : `${name.toUpperCase()} COMPLETE!`;
     const text = this._scene.add
       .text(
         layout.banner.x,

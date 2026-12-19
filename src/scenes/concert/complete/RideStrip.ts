@@ -1,13 +1,12 @@
 /**
- * The progress strip along the bottom of the ride: a window onto the journey's twenty-five places,
- * one bandleader animal per place. Rescued places show their animal in full colour, the place just
- * restored is a gold ring waiting for its animal to pop in (`stamp`, with a hop, a sparkle and a
- * medal ring), the place the bus is driving to is its animal caged (a grey silhouette with a tiny
- * padlock, wobbling gently), and places further on are small grey silhouettes, the strip ending in
- * dots when more lie beyond. Milestone places (5, 10, 15, 20, 25) keep a gold ring. Only the
- * pictures of the rescued places and the next one are fetched; a slot whose picture has not
- * arrived shows a generic silhouette until it does. A little bus slides along as the real one
- * drives; on arrival the badge ticks up with a pop and a floating "+1".
+ * The progress strip along the bottom of the ride: a window onto the journey's twenty-five places.
+ * Rescued places show their bandleader animal in full colour; the place just completed is a gold
+ * ring waiting for its animal to pop in (`stamp`, with a hop, a sparkle and a medal ring); the place
+ * the bus is driving to is a plain empty ring that pulses gently (no picture in it); places further
+ * on are small plain dim dots, the strip ending in dots when more lie beyond. Milestone places
+ * (5, 10, 15, 20, 25) keep a thin gold outline on their ring or dot. Only the pictures of rescued
+ * places are fetched. A little bus slides along as the real one drives; on arrival the badge ticks
+ * up with a pop and a floating "+1".
  */
 
 import Phaser from 'phaser';
@@ -22,6 +21,7 @@ import { StripAnimals } from './StripAnimals';
 import {
   badgeText,
   slotCountFor,
+  slotLook,
   slotWidth,
   stripHasMore,
   stripSlots,
@@ -36,8 +36,6 @@ interface Placed {
   readonly x: number;
   image: Phaser.GameObjects.Image;
   ring: Phaser.GameObjects.Image | null;
-  /** The tiny padlock on a caged animal. */
-  lock: Phaser.GameObjects.Image | null;
 }
 
 export class RideStrip {
@@ -54,7 +52,7 @@ export class RideStrip {
 
   constructor(
     private readonly _scene: Phaser.Scene,
-    /** The number of the place just restored. */
+    /** The number of the place just completed. */
     private readonly _n: number,
   ) {
     const width = view.right - view.left;
@@ -135,7 +133,7 @@ export class RideStrip {
     return hit ? { x: hit.x, y: this._y } : null;
   }
 
-  /** The restored place's animal pops into its slot (hop, sparkle, a medal ring) as the beat's medal lands. */
+  /** The completed place's animal pops into its slot (hop, sparkle, a medal ring) as the beat's medal lands. */
   stamp(number: number): void {
     const hit = this._placed.find((p) => p.slot.number === number);
     if (!hit) return;
@@ -151,7 +149,7 @@ export class RideStrip {
       duration: STRIP.popMs,
       ease: EASE.bouncy,
     });
-    hit.image = this._art.animal(hit.slot.placeId, hit.x, STRIP.animalShare, false, hit.slot);
+    hit.image = this._art.animal(hit.slot.placeId, hit.x, STRIP.animalShare);
     this._pop(hit.image);
     this._art.hop(hit.image);
     this._art.sparkle(hit.x);
@@ -162,7 +160,7 @@ export class RideStrip {
     this._pop(this._text, 1.2);
   }
 
-  /** The little bus is `p` (0 to 1) of the way from the restored place's slot to the next. */
+  /** The little bus is `p` (0 to 1) of the way from the completed place's slot to the next. */
   setRide(p: number): void {
     const from = this.slotPoint(this._n);
     const to = this.slotPoint(this._n + 1);
@@ -180,7 +178,6 @@ export class RideStrip {
     this._bus.setVisible(false);
     this._plate.setVisible(true);
     this._text.setVisible(true);
-    next.image.setAlpha(1);
     this._pop(next.image);
     this._text.setText(badgeText(this._n + 1));
     this._pop(this._text, 1.25);
@@ -210,7 +207,6 @@ export class RideStrip {
       this._scene.tweens.killTweensOf(p.image);
       p.image.destroy();
       p.ring?.destroy();
-      p.lock?.destroy();
     }
     for (const part of this._parts) part.destroy();
     this._placed.length = 0;
@@ -219,66 +215,40 @@ export class RideStrip {
 
   private _add(slot: StripSlot, x: number): Placed {
     const depth = COMPLETE_DEPTH.strip + 1;
+    const look = slotLook(slot);
+    if (look === 'ring') return { slot, x, image: this._art.emptyRing(slot, x), ring: null };
+    if (look === 'dot') return { slot, x, image: this._art.dot(slot, x), ring: null };
     const ring =
       slot.state === 'now' ? COMPLETE_ART.nowRing : slot.milestone ? COMPLETE_ART.goldRing : null;
     const ringImage = ring
       ? addBaked(this._scene, ring)
           .setPosition(x, this._y)
           .setScale(BAKED_SCALE * this._art.scaled(1, 68))
-          .setAlpha(slot.state === 'sketch' ? slot.alpha : 1)
           .setDepth(depth)
       : null;
-    if (slot.state === 'done') {
-      return {
-        slot,
-        x,
-        image: this._art.animal(slot.placeId, x, STRIP.animalShare, false, slot),
-        ring: ringImage,
-        lock: null,
-      };
-    }
-    if (slot.state === 'now') {
-      return {
-        slot,
-        x,
-        image: this._art.generic(slot, x).setVisible(false),
-        ring: ringImage,
-        lock: null,
-      };
-    }
-    if (slot.state === 'next') {
-      const image = this._art.animal(slot.placeId, x, STRIP.cagedShare, true);
-      const lock = this._art.lock(x);
-      this._art.wobble(image);
-      return { slot, x, image, ring: ringImage, lock };
-    }
-    return { slot, x, image: this._art.generic(slot, x), ring: ringImage, lock: null };
+    // The place just completed waits (hidden) for its animal to pop in.
+    const image =
+      slot.state === 'now'
+        ? this._art.generic(x).setVisible(false)
+        : this._art.animal(slot.placeId, x, STRIP.animalShare);
+    return { slot, x, image, ring: ringImage };
   }
 
-  /** Fetches only the animals the strip shows in colour or caged, then swaps their stand-ins for the pictures. */
+  /** Fetches only the animals the strip shows in colour, then swaps their stand-ins for the pictures. */
   private _fetchAnimals(slots: readonly StripSlot[]): void {
     this._art.fetch(slots, () => {
       if (this._gone) return;
       for (const p of this._placed) {
         const stamped = p.slot.state === 'now' && p.image.visible;
-        if (p.slot.state !== 'done' && p.slot.state !== 'next' && !stamped) continue;
+        if (p.slot.state !== 'done' && !stamped) continue;
         const was = p.image;
-        const caged = p.slot.state === 'next';
-        const fresh = this._art.animal(
-          p.slot.placeId,
-          p.x,
-          caged ? STRIP.cagedShare : STRIP.animalShare,
-          caged,
-          p.slot,
-        );
+        const fresh = this._art.animal(p.slot.placeId, p.x, STRIP.animalShare);
         if (fresh.texture === was.texture) {
           fresh.destroy();
           continue;
         }
-        this._scene.tweens.killTweensOf(was);
         was.destroy();
         p.image = fresh;
-        if (caged) this._art.wobble(fresh);
       }
     });
   }

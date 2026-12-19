@@ -41,7 +41,7 @@ export class RideExtras {
     this._card = new ArrivalCard(_scene);
   }
 
-  /** The bus is parked at the place just restored: the beat plays. */
+  /** The bus is parked at the place just completed: the beat plays. */
   begin(): void {
     placeCompleted(this._fromId);
     this._beat = new PlaceCompleteBeat(this._scene, this._stage.fx, this._strip, {

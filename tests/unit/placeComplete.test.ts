@@ -24,6 +24,7 @@ import {
   slotCountFor,
   slotWidth,
   animalsWanted,
+  slotLook,
   stripHasMore,
   stripSlots,
 } from '../../src/scenes/concert/complete/completeRules';
@@ -149,10 +150,26 @@ describe('the progress strip', () => {
     expect(stripSlots(10, 7).find((s) => s.number === 9)?.milestone).toBe(false);
   });
 
-  it('wants pictures only for rescued places, the one just restored and the next', () => {
+  it('wants pictures only for rescued places and the one just completed, never the next or later', () => {
     const wanted = animalsWanted(stripSlots(6, 9));
-    expect(wanted).toHaveLength(5);
-    expect(animalsWanted(stripSlots(1, 11))).toHaveLength(2);
+    expect(wanted).toHaveLength(4);
+    expect(wanted).not.toContain(stripSlots(6, 9).find((s) => s.state === 'next')?.placeId);
+    expect(animalsWanted(stripSlots(1, 11))).toHaveLength(1);
+  });
+
+  it('draws the next place as an empty ring and later ones as dots, never a silhouette', () => {
+    const looks = stripSlots(6).map((s) => slotLook(s));
+    expect(looks).toEqual([
+      'animal',
+      'animal',
+      'animal',
+      'animal',
+      'ring',
+      'dot',
+      'dot',
+      'dot',
+      'dot',
+    ]);
   });
 
   it('sizes a slot to fit the screen', () => {

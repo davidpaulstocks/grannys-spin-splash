@@ -67,7 +67,7 @@ export function beatPlan(n: number, lowPower = false): BeatPlan {
 export interface StripSlot {
   readonly number: number;
   readonly placeId: string;
-  /** done: a medal; now: the place just restored; next: the place the bus is going to; sketch: a place further on. */
+  /** done: a medal; now: the place just completed; next: the place the bus is going to; sketch: a place further on. */
   readonly state: 'done' | 'now' | 'next' | 'sketch';
   /** 1 for places behind, fading toward the far horizon. */
   readonly alpha: number;
@@ -75,7 +75,7 @@ export interface StripSlot {
   readonly milestone: boolean;
 }
 
-/** The slots the strip shows with place `n` just restored (a window that slides along the journey, never past either end). */
+/** The slots the strip shows with place `n` just completed (a window that slides along the journey, never past either end). */
 export function stripSlots(n: number, count: number = STRIP.slots): readonly StripSlot[] {
   const behind = Math.floor(count / 2) - 1;
   const first = Math.max(1, Math.min(n - behind, PLACE_TOTAL - count + 1));
@@ -174,9 +174,18 @@ export function slotCountFor(width: number): number {
   return STRIP.counts[STRIP.counts.length - 1] ?? STRIP.slots;
 }
 
-/** The places whose animal pictures the strip needs: those already rescued, the one just restored and the one the bus is going to (never a later place). */
+/** How a strip slot is drawn: a rescued animal, an empty ring (waiting for its animal), or a small dim dot. */
+export type SlotLook = 'animal' | 'ring' | 'dot';
+
+/** What a slot shows: places behind and the one just completed hold their animal; the next place is an empty pulsing ring; later ones are dots (never a silhouette or a shape). */
+export function slotLook(slot: StripSlot): SlotLook {
+  if (slot.state === 'done' || slot.state === 'now') return 'animal';
+  return slot.state === 'next' ? 'ring' : 'dot';
+}
+
+/** The places whose animal pictures the strip needs: those already rescued and the one just completed (a ring or dot needs none). */
 export function animalsWanted(slots: readonly StripSlot[]): readonly string[] {
-  return slots.filter((s) => s.state !== 'sketch').map((s) => s.placeId);
+  return slots.filter((s) => slotLook(s) === 'animal').map((s) => s.placeId);
 }
 
 /** A repeatable pseudo-random number in [0, 1) from a seed (confetti looks the same each time and tests can rely on it). */
