@@ -34,9 +34,9 @@ import {
   PURCHASE_POP_SCALE,
 } from './buyBar.data';
 import { fillStep, ghostSpot, type GhostSpot } from './ghostSeatRules';
-import { GhostLook } from './wallBuy/GhostLook';
-import { warmGlow } from './teach/teachArt';
 import { setTextSafe } from '../../utils/safeText';
+import { warmGlow } from './teach/teachArt';
+import { GhostLook } from './wallBuy/GhostLook';
 
 const [TWO_PI, TOP] = [Math.PI * 2, -Math.PI / 2];
 const [BAKE_PAD, RIM_SHADOW_EXTRA, PLUS_ANGLE, PLUS_STROKE, PLUS_OUTLINE] = [
@@ -77,7 +77,6 @@ export class GhostSeat extends Phaser.GameObjects.Container {
   private readonly _price: Phaser.GameObjects.Text;
   private readonly _zone: Phaser.GameObjects.Zone;
   private readonly _look: GhostLook;
-
   /**
    * @param area the wall's rectangle the band is laid out in
    * @param onTap a tap on the ghost seat (buys the seat)
