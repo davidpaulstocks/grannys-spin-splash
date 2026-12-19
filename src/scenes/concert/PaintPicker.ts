@@ -12,6 +12,8 @@
 import type Phaser from 'phaser';
 
 import { LOW_POWER } from '../../config';
+import { loadPaintArt } from '../../entities/waterParticle/paintArt';
+import { spawnPaintSplash } from '../../entities/waterParticle/paintSplash';
 import { setActivePaint } from '../../entities/waterParticle/paintState';
 import { paintSelected } from '../../systems/funnel';
 import { saveManager } from '../../systems/SaveManager';
@@ -74,7 +76,13 @@ export class PaintPicker {
     const count = ownedPaintIds(save).length;
     if (ownedBefore >= 0 && count > ownedBefore) this._announce(paintInUse(save));
     ownedBefore = count;
+    if (count > 1) this._loadArt();
     this.refresh();
+  }
+
+  /** Fetches the painted droplets and splashes (once a second paint is owned) and redraws when they are in. */
+  private _loadArt(): void {
+    loadPaintArt(this._scene, () => this.refresh());
   }
 
   /** Where the button stands now (the view can change on a turn). */
@@ -130,6 +138,7 @@ export class PaintPicker {
   /** Owns and uses paint `id` (the dev tools); plays the moment when it is new; false for an unknown id. */
   grant(id: string): boolean {
     const before = ownedPaintIds(saveManager.load()).length;
+    this._loadArt();
     saveManager.save(grantPaint(saveManager.load(), id));
     const ok = this.choose(id);
     if (ok && ownedPaintIds(saveManager.load()).length > before) {
@@ -165,6 +174,7 @@ export class PaintPicker {
   /** A small burst of droplets in the new colour, a ripple and a squeeze of the button. */
   private _splash(id: string): void {
     const { x, y } = this._pot;
+    spawnPaintSplash(this._scene, x, y, id);
     const small = dropKey(this._scene, id, Math.round(DROP_RADIUS * PAINT_SPLASH.dropShare));
     const count = LOW_POWER ? PAINT_SPLASH.lowPowerDrops : PAINT_SPLASH.drops;
     for (let i = 0; i < count; i++) {
