@@ -1,7 +1,6 @@
 /**
- * The Concert's slow-moving extras, kept out of the scene: the continuous events (treats, thieves,
- * Dry-lings, Sir Blowdry), passive income from restored places, and the funnel's start, purchase
- * and minute markers. The scene calls `update` each frame and `bought` after a purchase.
+ * The Concert's slow-moving extras: the continuous events, passive income, and the funnel's
+ * start, purchase and minute markers. The scene calls `update` each frame and `bought` after a purchase.
  */
 
 import { audioBus } from '../../audio/AudioBus';
