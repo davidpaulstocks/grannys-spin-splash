@@ -34,6 +34,8 @@ export class MouseCoach {
     private readonly _firstEver: boolean,
     private readonly _objective: ObjectiveGuide,
     private readonly _ping: IdlePing,
+    /** True while the autopilot is playing: its own hand is on screen instead. */
+    private readonly _quiet: () => boolean = () => false,
   ) {
     const scene = _kit.scene;
     this._openedAt = scene.time.now;
@@ -61,6 +63,7 @@ export class MouseCoach {
       target !== null &&
       at !== null &&
       !this._objective.settled &&
+      !this._quiet() &&
       (this._ping.handShown ||
         mouseCoachShows({
           touch: kit.input.isTouchAim(),

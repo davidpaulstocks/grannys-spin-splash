@@ -15,6 +15,8 @@ import type { Spinner } from '../../entities/spinner/Spinner';
 import { spawnConfetti, spawnSparks } from '../../entities/waterParticle/splashVFX';
 import { playFrenzyImpact } from '../../ui/Banner';
 import { COLOUR } from '../../utils/colour';
+import { guardStageBanner } from './bannerGuard';
+import { bannerGuardMs } from './bannerGuardRules';
 import { STAGE_PRIORITY } from './stageRules';
 import { showStageBanner } from './stageMessages';
 
@@ -100,7 +102,8 @@ export class FrenzyController {
     const spinners = this._spinners();
     this._active = true;
     this._reached = true;
-    this._endAt = this._scene.time.now + FRENZY_DURATION_MS * this._talents().frenzyLength;
+    const windowMs = FRENZY_DURATION_MS * this._talents().frenzyLength;
+    this._endAt = this._scene.time.now + windowMs;
     for (const spinner of spinners) {
       spinner.maxOut();
       spinner.locked = true;
@@ -108,6 +111,11 @@ export class FrenzyController {
     showStageBanner(this._scene, STAGE_PRIORITY.frenzy, 'SPLASH FRENZY!', {
       holdMs: FRENZY_BANNER_HOLD_MS,
     });
+    guardStageBanner(
+      this._scene,
+      STAGE_PRIORITY.frenzy,
+      bannerGuardMs(windowMs, FRENZY_BANNER_HOLD_MS),
+    );
     playFrenzyImpact(this._scene);
     this._onStart();
     audioOrchestra.onFrenzyStart();

@@ -43,6 +43,9 @@ import { ConcertVerb } from './verb/ConcertVerb';
 import { ConcertMercy } from './mercy/ConcertMercy';
 import { freshLaunch } from './resume/concertResume';
 import { ConcertTouch } from './touch/ConcertTouch';
+import { Autopilot } from './autopilot/Autopilot';
+import { Momentum } from './momentum/Momentum';
+import { freedCount, isComplete } from './concertState';
 
 /** Purchases made this session, by kind (the funnel names the first three). */
 const boughtThisSession = { seat: 0, blaster: 0 };
@@ -66,6 +69,8 @@ export class ConcertExtras {
   private readonly _verb: ConcertVerb;
   private readonly _touch: ConcertTouch;
   private readonly _mercy: ConcertMercy;
+  private readonly _autopilot: Autopilot;
+  private readonly _momentum: Momentum;
   /** True while the padlocks' climax (or its freeze) owns the stage; set by the scene. */
   busy: () => boolean = () => false;
 
@@ -134,11 +139,26 @@ export class ConcertExtras {
         this._bank.coins >= CONCERT_ECONOMY.seatPrice(_run.placeId, _kit.wall.spinners.length + 1),
     );
     this._idlePing = new IdlePing(_kit, this._chairGuide.objective);
+    const completedPlaces = freedCount(save);
+    this._momentum = new Momentum(_kit, _run, _bank, completedPlaces);
+    this._autopilot = new Autopilot(_kit, {
+      finale: _run.placeId === 'finale',
+      complete: isComplete(save, _run.placeId),
+      completedPlaces,
+      placeIndex: Math.max(
+        0,
+        MAP_PLACES.findIndex((p) => p.id === _run.placeId),
+      ),
+      busy: () => this.busy() || _run.leaving || this._ads.offerOut,
+      menace: () => this._menaceOut() || this._guests.liveId !== null,
+      coaching: () => this._touch.demoing,
+    });
     this._mouseCoach = new MouseCoach(
       _kit,
       freshLaunch(save),
       this._chairGuide.objective,
       this._idlePing,
+      () => this._autopilot.active,
     );
   }
 
@@ -172,9 +192,11 @@ export class ConcertExtras {
     this._weather.holdNatural = ladder || thrown;
     this._ladder.update();
     this._chairGuide.update(this._kit.scene.time.now, this._weather.playMs);
-    this._idlePing.update(this._kit.scene.time.now, this.busy());
+    this._idlePing.update(this._kit.scene.time.now, this.busy() || this._autopilot.active);
     this._mouseCoach.update(this._kit.scene.time.now);
     this._touch.update(this._kit.scene.time.now, delta);
+    this._autopilot.update(this._kit.scene.time.now, delta);
+    this._momentum.update(this._kit.scene.time.now);
     this._mercy.update(delta);
     this._verb.update(delta, run.started ? this._kit.scene.time.now : 0);
     this._events.update(delta, run.started);
@@ -222,6 +244,15 @@ export class ConcertExtras {
 
   private _menaceOut(): boolean {
     return this._enemies.out || this._flyers.anyOut;
+  }
+
+  /** The autopilot and the momentum pieces (dev tools). */
+  get autopilot(): Autopilot {
+    return this._autopilot;
+  }
+
+  get momentum(): Momentum {
+    return this._momentum;
   }
 
   /** The wall's fairground motion (dev tools). */

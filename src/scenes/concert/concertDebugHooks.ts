@@ -57,6 +57,10 @@ export interface ConcertDebugState {
   /** The splat or bloomers on the wall, if any. */
   readonly enemy: EnemyReport | null;
   readonly events: readonly string[];
+  /** The autopilot is playing the blaster, and how many times control was handed back. */
+  readonly autopilot: { readonly active: boolean; readonly handBacks: number };
+  /** The last padlock's glow is showing, and first-Frenzy gifts paid. */
+  readonly momentum: { readonly glow: boolean; readonly gifts: number };
   /** The guest star on stage, or null. */
   readonly guest: string | null;
   /** The water's depth profile on this screen: the far row's distance, and flight times with and without it. */
@@ -158,6 +162,8 @@ export function makeConcertDebugHooks(
       enemy: extras.enemyReport,
       events: extras.eventLog,
       guest: extras.guestId,
+      momentum: extras.momentum.report,
+      autopilot: { active: extras.autopilot.active, handBacks: extras.autopilot.handBacks },
       flight: flightReport(),
     }),
     give: (coins) => bank.give(coins),

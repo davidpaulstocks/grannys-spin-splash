@@ -101,6 +101,11 @@ export class ConcertTouch {
     });
   }
 
+  /** True while the phone's own coach or thumb tutorial is demonstrating the controls. */
+  get demoing(): boolean {
+    return this._tutOn || this._coach.showing;
+  }
+
   /** True while a finger is the player (a mouse after it takes the aim back, and the Concert plays as on desktop). */
   get finger(): boolean {
     return this._kit.input.isTouchAim();
