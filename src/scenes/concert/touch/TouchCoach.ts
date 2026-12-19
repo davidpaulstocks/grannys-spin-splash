@@ -117,18 +117,20 @@ export class TouchCoach {
   update(time: number, on: boolean, grabUsed: boolean, firePressed: boolean): CoachOut {
     const grip = this._grip();
     const sessionLearned = grabUsed && firePressed;
-    this._ring.setVisible(on).setPosition(grip.x, grip.y);
+    this._ring.setVisible(on && !this._thumb).setPosition(grip.x, grip.y);
     const shows =
       on &&
       (this._guideWanted ??
-        coachShows({
-          now: time,
-          openedAt: this._openedAt,
-          lastTouchAt: this._lastTouchAt,
-          interrupts: this._interrupts,
-          grabUsed,
-          firePressed,
-        }));
+        // One thumb: the tutorial (ThumbTutorial) owns the opening; this hand only serves the chair guide.
+        (!this._thumb &&
+          coachShows({
+            now: time,
+            openedAt: this._openedAt,
+            lastTouchAt: this._lastTouchAt,
+            interrupts: this._interrupts,
+            grabUsed,
+            firePressed,
+          })));
     if (!shows) {
       if (this._showing) this._stop();
       const base = sessionLearned ? GRAB_RING.alpha * 0.6 : GRAB_RING.alpha;
