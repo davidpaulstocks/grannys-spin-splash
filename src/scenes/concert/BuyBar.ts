@@ -17,9 +17,8 @@ import { saveManager } from '../../systems/SaveManager';
 import { pourCoins } from '../../ui/CoinPour';
 import { readDeviceFacts } from '../../ui/touchControls';
 import { onViewChange } from '../../utils/view';
-import { isPaused, markBlasterBought, pauseShare, sinceBlasterBought } from './blasterPause';
+import { markBlasterBought } from './blasterPause';
 import { BAR_DEPTH, BAR_REFRESH_MS, PURCHASE_LOCK_MS } from './buyBar.data';
-import { rigFootprint } from './buyBarLayout';
 import { buyOffers, priceOf, shownFor, type BuyKind, type BuyOffers } from './buyOffers';
 import type { ConcertBank } from './ConcertBank';
 import type { ConcertEconomy } from './concertEconomy.types';
@@ -34,9 +33,7 @@ import { pacedShown } from './surprise/pacedShown';
 import { pacingAllows } from './surprise/pacing';
 import { BuyTeaching } from './teach/BuyTeaching';
 import { seatIcon, seatPicture } from './seatPicture';
-import { crateSearchFor } from './wallBuy/crateLayout';
-import { crateSpot } from './wallBuy/crateRules';
-import { CrateBuy } from './wallBuy/CrateBuy';
+import { CrateDriver } from './wallBuy/CrateDriver';
 import { GhostBuy } from './wallBuy/GhostBuy';
 import type { GhostPort } from './wallBuy/GhostPort';
 import { WallBuy } from './wallBuy/WallBuy';
@@ -76,8 +73,7 @@ export class BuyBar {
   private _sinceRefresh = BAR_REFRESH_MS;
   private _offers: BuyOffers | null = null;
   private readonly _wall: WallBuy;
-  private readonly _crate: CrateBuy;
-  private _crateKey = '';
+  private readonly _crate: CrateDriver;
   private readonly _teach: BuyTeaching;
   private _stopView: () => void;
 
@@ -85,15 +81,7 @@ export class BuyBar {
     this._gb = new GhostBuy(_c.scene, _c.ghost, () => this.press('seat'));
     this._ghost = this._newGhost();
     this._wall = new WallBuy(_c.scene);
-    this._crate = new CrateBuy(
-      _c.scene,
-      _c.crate,
-      () => this.press('blaster'),
-      () => {
-        const r = rigFootprint();
-        return { x: r.x + r.width / 2, y: r.y + r.height * 0.35 };
-      },
-    );
+    this._crate = new CrateDriver(_c.scene, _c.world, _c.crate, () => this.press('blaster'));
     this._teach = new BuyTeaching(_c.scene);
     this._chip = new ItemChip(_c.scene, this._wall.chipRect, _c.input, (kind) =>
       this._chipBought(kind),
@@ -198,7 +186,7 @@ export class BuyBar {
     this._ghost.destroy();
     this._ghost = this._newGhost();
     this._wall.relayout();
-    this._crateKey = '';
+    this._crate.relayout();
     this._chip.place(this._wall.chipRect);
     this._refresh();
   }
@@ -254,7 +242,18 @@ export class BuyBar {
       blocked: c.run.leaving || (c.blocked?.() ?? false),
       pointOf: (kind) => (kind === 'seat' ? this._ghost.point : this._crate.point),
     });
-    this._refreshCrate(seated, open, shown.blaster, offers, coins);
+    this._crate.refresh({
+      seated,
+      ghostOpen: open,
+      finger: c.input.isTouchAim(),
+      shown: shown.blaster,
+      gunId: offers.blaster?.gunId ?? null,
+      price: offers.blaster?.price ?? null,
+      coins,
+      busy: this._busy,
+      placeEnd: isComplete(save, c.run.placeId) || c.run.leaving || (c.blocked?.() ?? false),
+      counter: c.counter(),
+    });
     this._wall.refresh({
       items: {
         seat: {
@@ -264,37 +263,6 @@ export class BuyBar {
         blaster: { picture: null, price: null },
       },
       coins,
-    });
-  }
-
-  /** The blaster crate: where it hovers (searched again when the band or the window changes) and what it says. */
-  private _refreshCrate(
-    seated: number,
-    ghostOpen: boolean,
-    shown: boolean,
-    offers: BuyOffers,
-    coins: number,
-  ): void {
-    const c = this._c;
-    const finger = c.input.isTouchAim();
-    const key = `${seated}|${ghostOpen}|${finger}`;
-    if (key !== this._crateKey) {
-      this._crateKey = key;
-      this._crate.place(crateSpot(crateSearchFor(wallAreaFor(c.world), seated, ghostOpen, finger)));
-    }
-    const blaster = offers.blaster;
-    const since = sinceBlasterBought(Date.now());
-    const paused = isPaused(since);
-    const price = blaster?.price ?? 0;
-    this._crate.refresh({
-      open: shown && blaster !== null,
-      ready: blaster !== null && coins >= price && !this._busy,
-      paused,
-      pauseShare: pauseShare(since),
-      gunId: blaster?.gunId ?? null,
-      price,
-      held: price > 0 ? coins / price : 0,
-      mouse: usingMouse(readDeviceFacts(c.scene.game), finger),
     });
   }
 }

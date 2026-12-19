@@ -8,6 +8,7 @@ import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { fullBand } from '../show/showRules';
 import {
   BLASTER_KEEP_SHARE,
+  CRATE_HINT_FROM_SHARE,
   BLASTER_SHOW_SHARE,
   FIRST_PLACE_PADLOCK_SHARES,
   FORGIVEN_MUSICIANS,
@@ -109,6 +110,40 @@ export function buyBarShown(i: BuyBarInputs): BuyBarShown {
     i.nextBlasterPrice !== null &&
     i.coins >= i.nextBlasterPrice * (i.blasterSeen ? BLASTER_KEEP_SHARE : BLASTER_SHOW_SHARE);
   return { musician: true, blaster };
+}
+
+export interface CrateOpenInputs {
+  /** Coins in the bank. */
+  readonly coins: number;
+  /** The price of the next blaster, or null when every blaster is owned. */
+  readonly price: number | null;
+  /** The pause after the last blaster is still running. */
+  readonly paused: boolean;
+  /** The place is complete (its prize waits for the bus), the bus or a climax is on, or the scene is leaving. */
+  readonly blockedByPlaceEnd: boolean;
+  /** A purchase lock is held. */
+  readonly locked?: boolean;
+}
+
+/**
+ * The one rule for the blaster crate on the wall: it exists, and can be targeted, only when it can be opened
+ * right now (owner, 2026-12-19: a chest shown before it can be had is a chest he cannot open).
+ */
+export function crateOpenable(i: CrateOpenInputs): boolean {
+  return (
+    i.price !== null && i.coins >= i.price && !i.paused && !i.blockedByPlaceEnd && i.locked !== true
+  );
+}
+
+/**
+ * How far the bank is toward the next blaster (0 to 1) for the small progress icon beside the coin counter, or null when
+ * the icon must not show (nothing to save for, or a pause or place-end prize is the blocker). It reads 1 while the price is met but the crate is still held back; the caller hides it once the crate is open.
+ */
+export function crateHintShare(i: CrateOpenInputs): number | null {
+  if (i.price === null || i.price <= 0 || i.paused || i.blockedByPlaceEnd || i.locked === true)
+    return null;
+  const share = i.coins / i.price;
+  return share < CRATE_HINT_FROM_SHARE ? null : Math.min(1, share);
 }
 
 /** The state a place's Concert opens in: one musician playing on a fresh place, or what was saved. */

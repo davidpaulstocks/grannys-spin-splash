@@ -12,7 +12,14 @@ import type Phaser from 'phaser';
 import { SPRITE_KEYS } from '../../../assets/keys';
 import { fetchGunArt } from '../../../entities/gun/gunArtLoader';
 import { burstCrate } from './crateBurst';
-import { CRATE_DEPTH, CRATE_MIN_TOUCH_RADIUS, CRATE_MOUSE_ZONE_SHARE } from './crate.data';
+import {
+  CRATE_ARRIVE,
+  CRATE_DEPTH,
+  CRATE_MIN_TOUCH_RADIUS,
+  CRATE_MOUSE_ZONE_SHARE,
+  CRATE_PUFF,
+} from './crate.data';
+import { playArrive, playPuff } from './crateMoment';
 import { crateOffset } from '../motion/crateDrift';
 import type { CrateSpot } from './crateRules';
 import { CrateView } from './CrateView';
@@ -44,6 +51,9 @@ export class CrateBuy {
   /** Where the layout put the crate, and the seconds it has drifted about it in a figure-8 (a fairground prize). */
   private _home: { x: number; y: number; room: number } | null = null;
   private _driftS = 0;
+  private _puffing = false;
+  /** Ms since the crate dropped in (it falls from above while this is under the drop time). */
+  private _dropMs: number = CRATE_ARRIVE.dropMs;
 
   /**
    * @param port where the kit's water, presses and aim meet the crate
@@ -85,6 +95,8 @@ export class CrateBuy {
   refresh(s: CrateState): void {
     this._state = s;
     if (!this._hasSpot) return;
+    const arriving = s.open && !this._open;
+    const leaving = !s.open && this._open;
     this._open = s.open;
     this._ready = s.open && s.ready && !s.paused;
     if (
@@ -101,7 +113,14 @@ export class CrateBuy {
     this._port.set(live && spot ? spot : null, this._ready);
     this._setZone(live, spot, s.mouse);
     if (!s.open) {
-      this._view.hide();
+      if (leaving && spot && this._view.container?.visible) {
+        playPuff(this._scene, this._view.container, spot);
+        this._puffing = true;
+        this._scene.time.delayedCall(CRATE_PUFF.ms, () => {
+          this._puffing = false;
+          if (!this._open) this._view.hide();
+        });
+      } else if (!this._puffing) this._view.hide();
       return;
     }
     this._view.show({
@@ -112,6 +131,10 @@ export class CrateBuy {
       paused: s.paused,
       ready: this._ready,
     });
+    if (arriving && spot && this._view.container) {
+      this._dropMs = 0;
+      playArrive(this._scene, this._view.container, spot);
+    }
   }
 
   /** One frame. */
@@ -126,6 +149,7 @@ export class CrateBuy {
     const spot = this._view.spot;
     if (!spot) return;
     this._port.reset();
+    this._open = false;
     burstCrate(this._scene, { ...spot, pictureKey: this._view.pictureKey, to: this._rigPoint() });
     this._view.hide();
   }
@@ -140,10 +164,15 @@ export class CrateBuy {
   /** The crate drifts slowly about its spot, inside the room the spot has. */
   private _drift(deltaMs: number): void {
     const home = this._home;
-    if (!home || home.room <= 0) return;
+    if (!home) return;
+    const dropping = this._dropMs < CRATE_ARRIVE.dropMs;
+    if (home.room <= 0 && !dropping) return;
     this._driftS += deltaMs / 1000;
-    const o = crateOffset(this._driftS, home.room);
-    this._view.moveTo(home.x + o.dx, home.y + o.dy);
+    this._dropMs += deltaMs;
+    const o = home.room > 0 ? crateOffset(this._driftS, home.room) : { dx: 0, dy: 0 };
+    const t = Math.min(1, this._dropMs / CRATE_ARRIVE.dropMs);
+    const fall = CRATE_ARRIVE.dropPx * (1 - t) * (1 - t);
+    this._view.moveTo(home.x + o.dx, home.y + o.dy - fall);
     this._zone?.setPosition(home.x + o.dx, home.y + o.dy);
   }
 
