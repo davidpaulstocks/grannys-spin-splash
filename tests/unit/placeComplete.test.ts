@@ -21,7 +21,9 @@ import {
   placeNumber,
   scoopProgress,
   seeded,
+  slotCountFor,
   slotWidth,
+  animalsWanted,
   stripHasMore,
   stripSlots,
 } from '../../src/scenes/concert/complete/completeRules';
@@ -121,6 +123,36 @@ describe('the progress strip', () => {
       numbers.forEach((v, i) => i > 0 && expect(v).toBe((numbers[i - 1] ?? 0) + 1));
       expect(numbers).toContain(n);
     }
+  });
+
+  it('shows as many animals as fit at 44 px or more, never fewer than five', () => {
+    expect(slotCountFor(414)).toBe(7);
+    expect(slotCountFor(360)).toBeGreaterThanOrEqual(5);
+    expect(slotCountFor(1280)).toBe(11);
+    for (const w of [314, 360, 414, 720, 1040, 1280, 1560]) {
+      const count = slotCountFor(w);
+      expect(count % 2).toBe(1);
+      if (count > 5) expect(slotWidth(w, count)).toBeGreaterThanOrEqual(STRIP.minSlot);
+    }
+  });
+
+  it('windows any count around the place, never past either end, and flags milestones', () => {
+    for (const count of [5, 7, 9, 11]) {
+      for (let n = 1; n <= PLACE_TOTAL; n++) {
+        const slots = stripSlots(n, count);
+        expect(slots).toHaveLength(count);
+        expect(slots.map((s) => s.number)).toContain(n);
+        expect(slots[0]?.number).toBeGreaterThanOrEqual(1);
+      }
+    }
+    expect(stripSlots(10, 7).find((s) => s.number === 10)?.milestone).toBe(true);
+    expect(stripSlots(10, 7).find((s) => s.number === 9)?.milestone).toBe(false);
+  });
+
+  it('wants pictures only for rescued places, the one just restored and the next', () => {
+    const wanted = animalsWanted(stripSlots(6, 9));
+    expect(wanted).toHaveLength(5);
+    expect(animalsWanted(stripSlots(1, 11))).toHaveLength(2);
   });
 
   it('sizes a slot to fit the screen', () => {

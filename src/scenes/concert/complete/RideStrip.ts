@@ -1,25 +1,27 @@
 /**
- * The progress strip along the bottom of the ride: a window onto the journey's twenty-five places.
- * Places behind the one just restored wear their medals, the place just restored is a gold ring
- * waiting for its medal to land (`stamp`), the place the bus is driving to is ringed, and the
- * places further on are pencil-sketch silhouettes fading toward the horizon, the strip ending in
- * dots when more lie beyond. A little bus slides along it as the real one drives; on arrival the
- * next slot lights, and the "N / 25" badge ticks up with a pop and a floating "+1".
- * Every picture is baked; the strip does nothing per frame.
+ * The progress strip along the bottom of the ride: a window onto the journey's twenty-five places,
+ * one bandleader animal per place. Rescued places show their animal in full colour, the place just
+ * restored is a gold ring waiting for its animal to pop in (`stamp`, with a hop, a sparkle and a
+ * medal ring), the place the bus is driving to is its animal caged (a grey silhouette with a tiny
+ * padlock, wobbling gently), and places further on are small grey silhouettes, the strip ending in
+ * dots when more lie beyond. Milestone places (5, 10, 15, 20, 25) keep a gold ring. Only the
+ * pictures of the rescued places and the next one are fetched; a slot whose picture has not
+ * arrived shows a generic silhouette until it does. A little bus slides along as the real one
+ * drives; on arrival the badge ticks up with a pop and a floating "+1".
  */
 
 import Phaser from 'phaser';
 
-import { MAP_PLACES } from '../../../entities/world/mapPlaces.data';
 import { BAKED_SCALE, addBaked, bakeGraphicsRect } from '../../../utils/bake';
 import { COLOUR, COLOUR_HEX } from '../../../utils/colour';
 import { EASE } from '../../../utils/tween';
 import { textStyle } from '../../../utils/typography';
 import { view } from '../../../utils/view';
-import { COMPLETE_ART, SILHOUETTES } from './completeArt';
+import { COMPLETE_ART } from './completeArt';
+import { StripAnimals } from './StripAnimals';
 import {
   badgeText,
-  medalColourName,
+  slotCountFor,
   slotWidth,
   stripHasMore,
   stripSlots,
@@ -29,12 +31,13 @@ import { COMPLETE_DEPTH, SIZE, STRIP } from './complete.data';
 
 const PLATE_ALPHA = 0.82;
 const BUS_LIFT = 0.62;
-
 interface Placed {
   readonly slot: StripSlot;
   readonly x: number;
   image: Phaser.GameObjects.Image;
   ring: Phaser.GameObjects.Image | null;
+  /** The tiny padlock on a caged animal. */
+  lock: Phaser.GameObjects.Image | null;
 }
 
 export class RideStrip {
@@ -45,24 +48,28 @@ export class RideStrip {
   private readonly _text: Phaser.GameObjects.Text;
   private readonly _y: number;
   private readonly _slot: number;
-  private _shown: number;
+  private readonly _count: number;
+  private readonly _art: StripAnimals;
+  private _gone = false;
 
   constructor(
     private readonly _scene: Phaser.Scene,
     /** The number of the place just restored. */
     private readonly _n: number,
   ) {
-    this._shown = _n;
-    const slots = stripSlots(_n);
-    this._slot = slotWidth(view.right - view.left);
+    const width = view.right - view.left;
+    this._count = slotCountFor(width);
+    const slots = stripSlots(_n, this._count);
+    this._slot = slotWidth(width, this._count);
     this._y = view.bottom - STRIP.fromBottom;
+    this._art = new StripAnimals(_scene, this._y, this._slot);
     // The slots and the dots after them are centred together.
-    const shift = stripHasMore(_n) ? (this._slot * STRIP.dotsSlots) / 2 : 0;
+    const shift = stripHasMore(_n, this._count) ? (this._slot * STRIP.dotsSlots) / 2 : 0;
     const first = this._slot * ((slots.length - 1) / -2) - shift;
     const plateWidth =
       this._slot * slots.length +
       STRIP.platePad * 2 +
-      (stripHasMore(_n) ? this._slot * STRIP.dotsSlots : 0);
+      (stripHasMore(_n, this._count) ? this._slot * STRIP.dotsSlots : 0);
     const plateKey = `complete-strip-${Math.round(plateWidth)}`;
     const plateHeight = this._slot + STRIP.platePad;
     bakeGraphicsRect(_scene, plateKey, plateWidth / 2, plateHeight / 2, (g) => {
@@ -84,7 +91,7 @@ export class RideStrip {
       const x = view.centreX + first + (slot.number - firstNumber) * this._slot;
       this._placed.push(this._add(slot, x));
     }
-    if (stripHasMore(_n)) {
+    if (stripHasMore(_n, this._count)) {
       const lastX = view.centreX + first + (slots.length - 1) * this._slot;
       const dots = _scene.add
         .text(
@@ -98,6 +105,7 @@ export class RideStrip {
         .setDepth(COMPLETE_DEPTH.strip + 1);
       this._parts.push(dots);
     }
+    this._fetchAnimals(slots);
     this._bus = addBaked(_scene, COMPLETE_ART.bus)
       .setDepth(COMPLETE_DEPTH.strip + 3)
       .setVisible(false);
@@ -127,16 +135,27 @@ export class RideStrip {
     return hit ? { x: hit.x, y: this._y } : null;
   }
 
-  /** The restored place's medal lands in its slot with a pop. */
+  /** The restored place's animal pops into its slot (hop, sparkle, a medal ring) as the beat's medal lands. */
   stamp(number: number): void {
     const hit = this._placed.find((p) => p.slot.number === number);
     if (!hit) return;
     hit.ring?.destroy();
-    hit.ring = null;
     hit.image.destroy();
-    hit.image = this._medal(number, hit.x);
+    hit.ring = addBaked(this._scene, COMPLETE_ART.goldRing)
+      .setPosition(hit.x, this._y)
+      .setScale(BAKED_SCALE * this._art.scaled(1, 68))
+      .setDepth(COMPLETE_DEPTH.strip + 2);
+    this._scene.tweens.add({
+      targets: hit.ring,
+      scale: { from: hit.ring.scaleX * STRIP.ringFrom, to: hit.ring.scaleX },
+      duration: STRIP.popMs,
+      ease: EASE.bouncy,
+    });
+    hit.image = this._art.animal(hit.slot.placeId, hit.x, STRIP.animalShare, false, hit.slot);
     this._pop(hit.image);
-    // The "N / 25" badge appears with the first medal (the beat has its own while it plays).
+    this._art.hop(hit.image);
+    this._art.sparkle(hit.x);
+    // The "N / 25" badge appears with the first animal (the beat has its own while it plays).
     this._plate.setVisible(true);
     this._text.setVisible(true);
     this._pop(this._plate, 1.2);
@@ -158,13 +177,12 @@ export class RideStrip {
   arrive(): void {
     const next = this._placed.find((p) => p.slot.number === this._n + 1);
     if (!next) return;
-    this._shown = this._n + 1;
     this._bus.setVisible(false);
     this._plate.setVisible(true);
     this._text.setVisible(true);
-    next.image.setAlpha(1).setTint(COLOUR.sunnyGold);
+    next.image.setAlpha(1);
     this._pop(next.image);
-    this._text.setText(badgeText(this._shown));
+    this._text.setText(badgeText(this._n + 1));
     this._pop(this._text, 1.25);
     const plus = this._scene.add
       .text(
@@ -186,15 +204,13 @@ export class RideStrip {
     });
   }
 
-  /** The number the badge shows now. */
-  get shown(): number {
-    return this._shown;
-  }
-
   destroy(): void {
+    this._gone = true;
     for (const p of this._placed) {
+      this._scene.tweens.killTweensOf(p.image);
       p.image.destroy();
       p.ring?.destroy();
+      p.lock?.destroy();
     }
     for (const part of this._parts) part.destroy();
     this._placed.length = 0;
@@ -203,34 +219,68 @@ export class RideStrip {
 
   private _add(slot: StripSlot, x: number): Placed {
     const depth = COMPLETE_DEPTH.strip + 1;
-    if (slot.state === 'done') return { slot, x, image: this._medal(slot.number, x), ring: null };
-    const kind = MAP_PLACES.findIndex((p) => p.id === slot.placeId) % SILHOUETTES;
-    const image = addBaked(this._scene, COMPLETE_ART.silhouette(kind))
-      .setPosition(x, this._y)
-      .setAlpha(slot.alpha)
-      .setScale(BAKED_SCALE * this._shownScale(STRIP.silhouetteShare, 56))
-      .setDepth(depth);
     const ring =
-      slot.state === 'sketch'
-        ? null
-        : addBaked(this._scene, COMPLETE_ART.nowRing)
-            .setPosition(x, this._y)
-            .setScale(BAKED_SCALE * this._shownScale(1, 68))
-            .setDepth(depth);
-    if (slot.state === 'now') image.setVisible(false);
-    return { slot, x, image, ring };
+      slot.state === 'now' ? COMPLETE_ART.nowRing : slot.milestone ? COMPLETE_ART.goldRing : null;
+    const ringImage = ring
+      ? addBaked(this._scene, ring)
+          .setPosition(x, this._y)
+          .setScale(BAKED_SCALE * this._art.scaled(1, 68))
+          .setAlpha(slot.state === 'sketch' ? slot.alpha : 1)
+          .setDepth(depth)
+      : null;
+    if (slot.state === 'done') {
+      return {
+        slot,
+        x,
+        image: this._art.animal(slot.placeId, x, STRIP.animalShare, false, slot),
+        ring: ringImage,
+        lock: null,
+      };
+    }
+    if (slot.state === 'now') {
+      return {
+        slot,
+        x,
+        image: this._art.generic(slot, x).setVisible(false),
+        ring: ringImage,
+        lock: null,
+      };
+    }
+    if (slot.state === 'next') {
+      const image = this._art.animal(slot.placeId, x, STRIP.cagedShare, true);
+      const lock = this._art.lock(x);
+      this._art.wobble(image);
+      return { slot, x, image, ring: ringImage, lock };
+    }
+    return { slot, x, image: this._art.generic(slot, x), ring: ringImage, lock: null };
   }
 
-  private _medal(number: number, x: number): Phaser.GameObjects.Image {
-    return addBaked(this._scene, COMPLETE_ART.medal(medalColourName(number)))
-      .setPosition(x, this._y)
-      .setScale(BAKED_SCALE * this._shownScale(STRIP.medalShare, SIZE.medalHalf * 2))
-      .setDepth(COMPLETE_DEPTH.strip + 1);
-  }
-
-  /** The scale (relative to a baked picture's own size) that makes it `share` of a slot wide. */
-  private _shownScale(share: number, drawn: number): number {
-    return (this._slot * share) / drawn;
+  /** Fetches only the animals the strip shows in colour or caged, then swaps their stand-ins for the pictures. */
+  private _fetchAnimals(slots: readonly StripSlot[]): void {
+    this._art.fetch(slots, () => {
+      if (this._gone) return;
+      for (const p of this._placed) {
+        const stamped = p.slot.state === 'now' && p.image.visible;
+        if (p.slot.state !== 'done' && p.slot.state !== 'next' && !stamped) continue;
+        const was = p.image;
+        const caged = p.slot.state === 'next';
+        const fresh = this._art.animal(
+          p.slot.placeId,
+          p.x,
+          caged ? STRIP.cagedShare : STRIP.animalShare,
+          caged,
+          p.slot,
+        );
+        if (fresh.texture === was.texture) {
+          fresh.destroy();
+          continue;
+        }
+        this._scene.tweens.killTweensOf(was);
+        was.destroy();
+        p.image = fresh;
+        if (caged) this._art.wobble(fresh);
+      }
+    });
   }
 
   private _pop(

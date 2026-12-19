@@ -71,13 +71,16 @@ export interface StripSlot {
   readonly state: 'done' | 'now' | 'next' | 'sketch';
   /** 1 for places behind, fading toward the far horizon. */
   readonly alpha: number;
+  /** A milestone place (5, 10, 15, 20, 25): its slot keeps a gold ring. */
+  readonly milestone: boolean;
 }
 
 /** The slots the strip shows with place `n` just restored (a window that slides along the journey, never past either end). */
-export function stripSlots(n: number): readonly StripSlot[] {
-  const first = Math.max(1, Math.min(n - STRIP.behind, PLACE_TOTAL - STRIP.slots + 1));
+export function stripSlots(n: number, count: number = STRIP.slots): readonly StripSlot[] {
+  const behind = Math.floor(count / 2) - 1;
+  const first = Math.max(1, Math.min(n - behind, PLACE_TOTAL - count + 1));
   const out: StripSlot[] = [];
-  for (let k = 0; k < STRIP.slots; k++) {
+  for (let k = 0; k < count; k++) {
     const number = first + k;
     const placeId = placeIdAt(number);
     if (!placeId) break;
@@ -87,14 +90,15 @@ export function stripSlots(n: number): readonly StripSlot[] {
       placeId,
       state: number < n ? 'done' : number === n ? 'now' : number === n + 1 ? 'next' : 'sketch',
       alpha: ahead <= 0 ? 1 : Math.max(STRIP.minFade, 1 - ahead * STRIP.fadeStep),
+      milestone: isMilestone(number),
     });
   }
   return out;
 }
 
 /** True when more places lie beyond the strip's last slot (it ends in dots that say so). */
-export function stripHasMore(n: number): boolean {
-  const slots = stripSlots(n);
+export function stripHasMore(n: number, count: number = STRIP.slots): boolean {
+  const slots = stripSlots(n, count);
   const last = slots[slots.length - 1];
   return last !== undefined && last.number < PLACE_TOTAL;
 }
@@ -157,9 +161,22 @@ export function scoopProgress(stopAt: number | null): readonly number[] {
 }
 
 /** The strip's slot width on a screen `width` px wide: the slots, the dots after them and the plate's padding all fit inside the side margins. */
-export function slotWidth(width: number): number {
+export function slotWidth(width: number, count: number = STRIP.slots): number {
   const room = width - STRIP.sideMargin * 2 - STRIP.platePad * 2;
-  return Math.min(STRIP.maxSlot, room / (STRIP.slots + STRIP.dotsSlots));
+  return Math.min(STRIP.maxSlot, room / (count + STRIP.dotsSlots));
+}
+
+/** How many animals the strip shows on a screen `width` px wide: the most (11, 9, 7, then 5) that each stay at least `STRIP.minSlot` wide. */
+export function slotCountFor(width: number): number {
+  for (const count of STRIP.counts) {
+    if (slotWidth(width, count) >= STRIP.minSlot) return count;
+  }
+  return STRIP.counts[STRIP.counts.length - 1] ?? STRIP.slots;
+}
+
+/** The places whose animal pictures the strip needs: those already rescued, the one just restored and the one the bus is going to (never a later place). */
+export function animalsWanted(slots: readonly StripSlot[]): readonly string[] {
+  return slots.filter((s) => s.state !== 'sketch').map((s) => s.placeId);
 }
 
 /** A repeatable pseudo-random number in [0, 1) from a seed (confetti looks the same each time and tests can rely on it). */

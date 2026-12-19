@@ -19,6 +19,8 @@ export const COMPLETE_ART = {
   star: 'complete-star',
   pin: 'complete-pin',
   nowRing: 'complete-now-ring',
+  goldRing: 'complete-gold-ring',
+  padlock: 'complete-padlock',
   bus: 'complete-bus',
   badge: 'complete-badge',
   chip: 'complete-chip',
@@ -34,6 +36,7 @@ const SIL_HALF = 28;
 const PIN_HALF = 34;
 const RING_HALF = 34;
 const BUS_HALF = 20;
+const LOCK_HALF = 16;
 const CONFETTI_HALF = 9;
 const RIBBON_SHADE = 0.78;
 const INNER_SHADE = 1.18;
@@ -168,6 +171,22 @@ export function bakeCompleteArt(scene: Phaser.Scene): void {
     g.strokeCircle(0, 0, RING_HALF - 6);
     g.lineStyle(OUTLINE, COLOUR.sunnyGold, 1);
     g.strokeCircle(0, 0, RING_HALF - 6);
+  });
+  bakeGraphics(scene, COMPLETE_ART.goldRing, RING_HALF, (g) => {
+    g.lineStyle(OUTLINE + 4, COLOUR.ink, 1);
+    g.strokeCircle(0, 0, RING_HALF - 4);
+    g.lineStyle(OUTLINE, COLOUR.sunnyGold, 1);
+    g.strokeCircle(0, 0, RING_HALF - 4);
+  });
+  bakeGraphics(scene, COMPLETE_ART.padlock, LOCK_HALF, (g) => {
+    g.lineStyle(OUTLINE + 2, COLOUR.ink, 1);
+    g.strokeCircle(0, -4, 7);
+    g.lineStyle(3, COLOUR.sunnyGold, 1);
+    g.strokeCircle(0, -4, 7);
+    g.fillStyle(COLOUR.ink, 1);
+    g.fillRoundedRect(-11, -1, 22, 17, 4);
+    g.fillStyle(COLOUR.sunnyGold, 1);
+    g.fillRoundedRect(-8, 2, 16, 11, 3);
   });
   bakeGraphics(scene, COMPLETE_ART.bus, BUS_HALF, (g) => {
     g.fillStyle(COLOUR.ink, 1);
