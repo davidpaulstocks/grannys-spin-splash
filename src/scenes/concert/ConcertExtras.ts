@@ -14,6 +14,7 @@ import {
 } from '../../systems/funnel';
 import { saveManager } from '../../systems/SaveManager';
 import { sessionClock } from '../../systems/sessionClock';
+import type { GunDef } from '../../entities/gun/gun.types';
 import type { SaveData } from '../../types/save';
 import type { ConcertBank } from './ConcertBank';
 import { ConcertAds } from './ConcertAds';
@@ -36,6 +37,7 @@ import { idleAimTarget } from './teach/idleAimTarget';
 import { takeSizeRestart } from '../../utils/concertResize';
 import { SoundProbe } from './surprise/soundProbe';
 import { SurpriseLadder } from './surprise/SurpriseLadder';
+import { ConcertVerb } from './verb/ConcertVerb';
 
 /** Purchases made this session, by kind (the funnel names the first three). */
 const boughtThisSession = { seat: 0, blaster: 0 };
@@ -54,15 +56,18 @@ export class ConcertExtras {
   private readonly _motion: ConcertMotion;
   private readonly _flyers: FlyerDirector;
   private readonly _idleAim: IdleAim;
+  private readonly _verb: ConcertVerb;
   /** True while the padlocks' climax (or its freeze) owns the stage; set by the scene. */
   busy: () => boolean = () => false;
 
   constructor(
-    _kit: ConcertKit,
+    private readonly _kit: ConcertKit,
     private readonly _run: ConcertRun,
     private readonly _bank: ConcertBank,
     save: SaveData,
+    gun: GunDef,
   ) {
+    this._verb = new ConcertVerb(_kit, _run, gun, !save.hasPlayed);
     this._events = new ConcertEventDriver(_kit, _run.placeId);
     this._weather = new WeatherFront(_kit, _run.placeId);
     this._variants = new VariantLayer(_kit, _run.placeId, () => this._weather.running);
@@ -132,6 +137,7 @@ export class ConcertExtras {
     this._weather.holdNatural = ladder;
     this._ladder.update();
     this._idleAim.update();
+    this._verb.update(delta, run.started ? this._kit.scene.time.now : 0);
     this._events.update(delta, run.started);
     this._enemies.update(delta, run.started && run.live);
     this._weather.update(delta, run.started);

@@ -66,7 +66,9 @@ describe('hit chain', () => {
     expect(wordFor(4)).toBeNull();
     expect(wordFor(8)).toBe('SPLASH!');
     expect(linkPay(2, 1000)).toBe(0);
-    expect(linkPay(3, 1000)).toBeGreaterThan(0);
+    expect(linkPay(4, 1000)).toBe(0);
+    expect(linkPay(5, 1000)).toBeGreaterThan(0);
+    expect(wordFor(12)).toBe('SPLASH-TASTIC!');
     expect(linkPay(20, 1000)).toBe(linkPay(8, 1000));
     const c = newChain();
     [1, 2, 3].forEach((id, i) => link(c, i * 100, id));

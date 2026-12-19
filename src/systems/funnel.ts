@@ -298,3 +298,9 @@ export function enemyEvent(kind: string, step: 'start' | 'complete'): void {
 export function motionStarted(kind: string): void {
   poki.measure('motion', kind, 'start');
 }
+
+/** The blast's skill moments, each reported once a Concert: `verb/chain/<3|5|8|12>`, `verb/perfect`, `verb/bullseye`. */
+export function verbMoment(kind: 'chain' | 'perfect' | 'bullseye', n = 0): void {
+  if (kind === 'chain') poki.measure('verb', 'chain', String(n));
+  else poki.measure('verb', kind, 'start');
+}
