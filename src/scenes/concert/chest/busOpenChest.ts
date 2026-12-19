@@ -1,7 +1,9 @@
 /**
- * The bus has stopped at the place's treasure chest: it waits for the next tap (or a moment), then
- * bursts open and reveals what it holds, the next blaster on the ladder (a blaster's slam reveal
- * follows) or, when there is none to give, a heap of coins (`placeChest.ts`). Kept out of `TourBus`.
+ * The place's treasure chest, split in two so the hand-over never waits on it: `grantPlaceChest`
+ * gives and saves what it holds the moment the ride opens (the blaster owned and equipped, or the
+ * coins banked), so no tap or skip can lose it and the next place is built with the blaster
+ * already in Granny's hands; `burstPlaceChest` is the picture of it, the bus stopping at the chest
+ * which bursts open. The blaster's slam plays later, over the next place (`chestHandover.ts`).
  */
 
 import type Phaser from 'phaser';
@@ -12,12 +14,13 @@ import { markBlasterBought, sincePaidBlaster } from '../blasterPause';
 import { openBusPrize } from '../BusPrize';
 import type { BusMapStage } from '../bus/BusMapStage';
 import { CHEST_AUTO_OPEN_MS } from './placeChest.data';
-import { applyChest, chestContents } from './placeChest';
+import { applyChest, chestContents, type ChestContents } from './placeChest';
 
-/** What the opening asks of the ride around it. */
-export interface ChestHooks {
-  /** The ride runs at its normal speed (a tap must open the chest, not speed the ride up). */
-  readonly hold: (on: boolean) => void;
+/** What the chest gave. */
+export interface ChestGrant {
+  readonly held: ChestContents;
+  /** The blaster Granny held before (the slam counts POWER up from it). */
+  readonly previousGunId: string;
 }
 
 /** Resolves on the next press of the scene's pointer, or after `ms`. */
@@ -36,37 +39,36 @@ function tapOrWait(scene: Phaser.Scene, ms: number): Promise<void> {
   });
 }
 
-/** Opens the chest of `placeId` (once): resolves when the bus may drive on. */
-export async function openPlaceChest(
-  scene: Phaser.Scene,
-  stage: BusMapStage,
-  placeId: string,
-  hooks: ChestHooks,
-): Promise<void> {
+/** Gives and saves the chest of `placeId` (once, as the ride opens). */
+export function grantPlaceChest(placeId: string): ChestGrant {
   const save = saveManager.load();
   const held = chestContents(save, placeId, sincePaidBlaster(Date.now()));
-  const next = applyChest(save, placeId, held);
-  hooks.hold(true);
-  await tapOrWait(scene, CHEST_AUTO_OPEN_MS);
+  saveManager.save(applyChest(save, placeId, held));
   placeChestOpened(placeId);
   if (held.kind === 'blaster') {
     markBlasterBought(Date.now());
     placeChestBlaster(held.gunId);
   }
+  return { held, previousGunId: save.selectedGunId };
+}
+
+/** The bus has stopped at the chest: it bursts open (after a press or a moment); resolves when the bus may drive on. */
+export async function burstPlaceChest(
+  scene: Phaser.Scene,
+  stage: BusMapStage,
+  grant: ChestGrant,
+): Promise<void> {
+  await tapOrWait(scene, CHEST_AUTO_OPEN_MS);
+  const { held } = grant;
   await new Promise<void>((resolve) =>
     openBusPrize({
       scene,
       fx: stage.fx,
       chest: stage.chestImage(),
-      haul: {
-        save: next,
-        coins: held.kind === 'coins' ? held.coins : 0,
-        blasterIds: held.kind === 'blaster' ? [held.gunId] : [],
-      },
+      coins: held.kind === 'coins' ? held.coins : 0,
+      blasterId: held.kind === 'blaster' ? held.gunId : null,
       screenAt: () => stage.chestFeet(),
-      onReveal: () => hooks.hold(true),
       onDone: resolve,
     }),
   );
-  hooks.hold(false);
 }

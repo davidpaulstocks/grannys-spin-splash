@@ -44,8 +44,16 @@ export function showConcertLoading(scene: Phaser.Scene): void {
   showLoadingBar(scene);
 }
 
+let builds = 0;
+
+/** How many Concerts have been built in this page (the hand-over waits for the next one to be built, not only created). */
+export function concertBuilds(): number {
+  return builds;
+}
+
 /** The first frame is ready: the page's loading screen fades away (a no-op when it is already gone). */
 export function concertReady(): void {
+  builds += 1;
   hideLoadingScreen();
 }
 

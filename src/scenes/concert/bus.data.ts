@@ -5,8 +5,8 @@ export const TOUR_BUS_SCENE = 'TourBus';
 /** A commercial break is asked for before a ride from this ride of a session on (the first is never interrupted). */
 export const BUS_BREAK_FROM_RIDE = 2;
 
-/** The chest bursts open this long after it has swelled, ms (its blaster's reveal, if any, follows). */
-export const BUS_CHEST_MS = 950;
+/** The chest bursts open this long after it has swelled, ms (the bus then drives on; a blaster's slam plays over the next place). */
+export const BUS_CHEST_MS = 450;
 /** If the next place is not ready when the bus arrives, the loading screen shows; after this long the ride ends anyway. */
 export const BUS_WAIT_MAX_MS = 9000;
 

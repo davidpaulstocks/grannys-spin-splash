@@ -11,9 +11,12 @@ import { preloadWorldThumb } from '../../entities/world/worldBackgrounds';
 import { showNews } from '../game/NewsCard';
 import { PLACE_CARD_HOLD_MS, PLACE_CARD_ROW } from './placeCard.data';
 import { placeCardDue } from './placeCardRules';
+import { takeSkipPlaceCard } from './playCarry';
 
 /** Shows the card for `placeId` when it is due (not the Garden, not a first launch, not a place already freed). */
 export function showPlaceName(scene: Phaser.Scene, placeId: string, complete: boolean): void {
+  // The ride that brought the player here already named the place on arrival.
+  if (takeSkipPlaceCard()) return;
   const index = MAP_PLACES.findIndex((p) => p.id === placeId);
   if (!placeCardDue(index, complete)) return;
   preloadWorldThumb(scene, placeId);

@@ -131,18 +131,18 @@ describe('the ride timeline', () => {
     expect(rideLength(false)).toBeGreaterThanOrEqual(3000);
   });
 
-  it('is about 4 to 5.4 seconds the first time (before the beat replaces its linger) and 3 to 4 after', () => {
-    expect(rideLength(false, true)).toBeGreaterThanOrEqual(4000);
+  it('is about 3.5 to 5.4 seconds the first time (before the beat replaces its linger) and 3 to 4 after', () => {
+    expect(rideLength(false, true)).toBeGreaterThanOrEqual(3500);
     expect(rideLength(false, true)).toBeLessThanOrEqual(FIRST_RIDE_MAX_MS);
     expect(rideLength(true, true)).toBeLessThanOrEqual(FIRST_RIDE_MAX_MS);
     expect(rideLength(false)).toBeLessThanOrEqual(4000);
   });
 
-  it('never skips a ride in its first 1.5 seconds', () => {
-    expect(skipAllowed(1499, true)).toBe(false);
-    expect(skipAllowed(1500, true)).toBe(true);
-    expect(skipAllowed(1499, false)).toBe(false);
-    expect(skipAllowed(1500, false)).toBe(true);
+  it('speeds up on a press from 0.3 seconds in (the rewards are granted as the ride opens)', () => {
+    expect(skipAllowed(299, true)).toBe(false);
+    expect(skipAllowed(300, true)).toBe(true);
+    expect(skipAllowed(299, false)).toBe(false);
+    expect(skipAllowed(300, false)).toBe(true);
   });
 });
 

@@ -1,17 +1,16 @@
 /**
  * The tour bus (reports/Breakthrough strategy.md, B7, and the owner's prize path): a short overlay
  * between two places that shows the bus travelling on the real painted adventure map. It fades in
- * on the place just restored (in colour, its freed bandleader popping up and waving, then hopping
- * aboard), the camera glides along the road with the bus (Granny and the freed helpers on its open
- * deck, wheels turning, exhaust puffing, a dotted road lighting behind it) past the places in
- * between, and on arrival the next place colours in under its name with a ding. The place's treasure chest
- * stands on the road: the bus stops at it, it bursts open and reveals a new blaster, before driving on. The ride is
- * about six and a half seconds the first time (four and a half after) and a tap speeds it up
- * once the first second (the first ride's first three) has passed. The next place's Concert starts under the overlay
- * (its pictures fetched since the first padlock), so no blank frame is seen; if it is not ready
- * when the ride ends, the loading screen stands in. Poki: gameplay was stopped as the bus was
- * called; a commercial break is asked for from a session's second ride; gameplay starts again as
- * the overlay clears. (The bus pieces are in `bus/`.)
+ * on the place just restored (the place-complete card, its freed bandleader waving, then hopping
+ * aboard), the camera glides along the road with the bus past the places in between, and on
+ * arrival the next place colours in under its name. The place's treasure chest stands on the road
+ * and bursts open as the bus passes. The HAND-OVER never stops play: the chest's blaster and the
+ * completion bonus are granted and saved as the ride opens, the next place's Concert is built
+ * under the overlay at once (its band humming, the blaster in Granny's hands) and its first seats
+ * play as the last leg of the road begins; the blaster's slam plays over the new place as the
+ * overlay clears. A press (from 0.3 s) runs the rest of the ride at eight times speed. Poki:
+ * gameplay is carried across (`playCarry.ts`), stopped only for the commercial break, which is
+ * asked for from a session's second ride. (The bus pieces are in `bus/`.)
  */
 
 import Phaser from 'phaser';
@@ -21,6 +20,7 @@ import { AD_MUTE_HOOKS } from '../../audio/AudioBus';
 import { bandleaderFor } from '../../entities/bandleader/bandleader.data';
 import { queueGrannyPoses } from '../../entities/granny/grannyArtLoader';
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
+import { audioOrchestra } from '../../audio/AudioOrchestra';
 import { adManager } from '../../systems/AdManager';
 import { busSkipped } from '../../systems/funnel';
 import { saveManager } from '../../systems/SaveManager';
@@ -28,29 +28,28 @@ import { COLOUR } from '../../utils/colour';
 import { queuePicture } from '../../utils/onDemandArt';
 import { ensureMapProps } from '../map/placeArt';
 import { queueCagePictures } from '../show/cageArt';
-import { LoadingScreen } from '../../ui/LoadingScreen';
 import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH } from '../../utils/view';
-import { BUS_WAIT_MAX_MS, TOUR_BUS_SCENE } from './bus.data';
+import { TOUR_BUS_SCENE } from './bus.data';
 import { BusMapStage } from './bus/BusMapStage';
 import { BUS_TOP_ART, BUS_TOP_READY, FLAG, MAP_DEPTH, SKIP_SPEED } from './bus/busMap.data';
+import { NextPlace } from './bus/NextPlace';
 import { routeFor, routePictures } from './bus/busMapLoad';
 import type { BusRoute } from './bus/busMapRoute';
 import { ridePhases, skipAllowed } from './bus/busTimeline';
 import { bakeBusArt, busPictures } from './busArt';
 import type { TourBusData } from './busDeparture';
 import { busBreakDue, busPlan, type BusPlan } from './busRules';
-import { openPlaceChest } from './chest/busOpenChest';
+import { burstPlaceChest, grantPlaceChest, type ChestGrant } from './chest/busOpenChest';
+import { showHandoverReveal } from './chest/chestHandover';
 import { lingerMs, placeNumber } from './complete/completeRules';
 import { armPlayNudge } from './complete/PlayNudge';
 import { RideExtras } from './complete/RideExtras';
 import { CONCERT_SCENE } from './concertRouting';
 import { nextPlaceId } from './concertRules';
+import { endCarried } from './playCarry';
 
 /** Rides taken in this session (the page's life): the first never asks for a commercial break. */
 let ridesThisSession = 0;
-const READY_POLL_MS = 60;
-/** The loading screen only shows if the next place is still not ready after this long. */
-const LOADING_AFTER_MS = 250;
 
 export class TourBus extends Phaser.Scene {
   private _fromId = '';
@@ -58,11 +57,13 @@ export class TourBus extends Phaser.Scene {
   private _route: BusRoute | null = null;
   private _stage: BusMapStage | null = null;
   private _extras: RideExtras | null = null;
-  private _nextReady = false;
+  private _next!: NextPlace;
+  private _grant: ChestGrant | null = null;
+  private _begun = false;
   private _dt = 0;
-  /** A tap speeds the ride up, except while the chest opens (its tap is for it). */
-  private _holdSpeed = false;
-  /** The first ride of a session is slower and cannot be skipped in its first seconds. */
+  /** A press sped the ride up (the blaster's slam is shorter). */
+  private _sped = false;
+  /** The first ride of a session is slower. */
   private _first = false;
   private _startedAt = 0;
 
@@ -72,12 +73,14 @@ export class TourBus extends Phaser.Scene {
 
   init(data: Partial<TourBusData>): void {
     this._fromId = data.fromId ?? MAP_PLACES[0]?.id ?? '';
-    this._nextReady = false;
-    this._holdSpeed = false;
+    this._sped = false;
+    this._begun = false;
+    this._grant = null;
     this._first = ridesThisSession === 0;
     this._startedAt = 0;
     this._stage = null;
     this._extras = null;
+    this._next = new NextPlace(this, this._fromId);
     this._plan = busPlan(saveManager.load(), this._fromId);
     this._route = routeFor(this._fromId, this._plan.chest);
   }
@@ -112,8 +115,7 @@ export class TourBus extends Phaser.Scene {
       .setDepth(MAP_DEPTH.sky);
     this.cameras.main.setAlpha(0);
     this.input.on('pointerdown', () => {
-      if (!this._holdSpeed && skipAllowed(this.time.now - this._startedAt, this._first))
-        this._speedUp();
+      if (skipAllowed(this.time.now - this._startedAt, this._first)) this._speedUp();
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this._extras?.destroy();
@@ -121,7 +123,7 @@ export class TourBus extends Phaser.Scene {
     });
     armPlayNudge(
       this,
-      () => this._holdSpeed,
+      () => false,
       () => this._speedUp(),
     );
     void this._ride().catch(() => this._finish());
@@ -132,9 +134,12 @@ export class TourBus extends Phaser.Scene {
     this._stage?.update(this.time.now, delta);
   }
 
-  /** A tap makes the rest of the ride run fast. */
+  /** A press makes the rest of the ride run fast (the rewards were granted as it opened, so only animation is skipped). */
   private _speedUp(): void {
+    if (this._sped) return;
+    this._sped = true;
     busSkipped(this._fromId);
+    audioOrchestra.accent('spin');
     this.tweens.timeScale = SKIP_SPEED;
     this.time.timeScale = SKIP_SPEED;
   }
@@ -159,7 +164,10 @@ export class TourBus extends Phaser.Scene {
     // The Concert underneath need not be drawn while the overlay stands over it.
     this.scene.get(CONCERT_SCENE).sys.setVisible(false);
     ridesThisSession += 1;
-    if (busBreakDue(ridesThisSession)) await adManager.playCommercialBreak(AD_MUTE_HOOKS);
+    if (busBreakDue(ridesThisSession)) {
+      endCarried();
+      await adManager.playCommercialBreak(AD_MUTE_HOOKS);
+    }
     stage.begin();
     this._extras = new RideExtras(
       this,
@@ -170,94 +178,67 @@ export class TourBus extends Phaser.Scene {
       phases.linger,
     );
     this._extras.begin();
+    // Everything the ride gives is given now; a press can only skip the animation of it.
+    this._grantChest();
+    if (this._next.isPlace) this._next.start();
     await this._wait(phases.linger);
     stage.hopAboard();
-    if (route.stopAt !== null) {
+    if (route.stopAt !== null && this._grant) {
       await this._drive(0, route.stopAt, phases.toChest);
-      await this._openPrize(stage);
+      await burstPlaceChest(this, stage, this._grant);
       await stage.clearChest();
+      this._beginNext();
       await this._drive(route.stopAt, 1, phases.drive);
     } else {
+      this._beginNext();
       await this._drive(0, 1, phases.drive);
     }
     if (route.toIsPlace) {
       this._extras?.arrive();
       await stage.arrive();
-      this._startNext();
       await this._wait(Math.max(0, phases.arrive - FLAG.growMs));
     } else {
       stage.destroy(false);
       this._stage = null;
-      this._startNext();
     }
-    await this._waitForNext();
-    // The player never stopped playing: Poki is told gameplay is on again as the overlay clears.
-    if (nextPlaceId(this._fromId) !== null) {
-      (this.scene.get(CONCERT_SCENE) as { begin?: () => void }).begin?.();
-    }
-    await this._fade(0, phases.fadeOut);
-    this.scene.stop();
+    await this._clear();
   }
 
   /** The ride could not be shown: the next place starts at once under a plain screen. */
   private async _finish(): Promise<void> {
-    this._startNext();
-    await this._waitForNext();
-    if (nextPlaceId(this._fromId) !== null) {
-      (this.scene.get(CONCERT_SCENE) as { begin?: () => void }).begin?.();
-    }
+    this._grantChest();
     this.cameras.main.setAlpha(1);
-    await this._fade(0, ridePhases(false, this._first).fadeOut);
+    await this._clear(ridePhases(false, this._first).fadeOut);
+  }
+
+  /** The chest's contents are given and saved (once), if the place has one. */
+  private _grantChest(): void {
+    if (this._plan.chest && !this._grant) this._grant = grantPlaceChest(this._fromId);
+  }
+
+  /** The next place's first seats start to play (once it is built); Poki carries on. */
+  private _beginNext(): void {
+    if (this._begun || !this._next.isPlace || !this._next.ready) return;
+    this._begun = true;
+    (this.scene.get(CONCERT_SCENE) as { begin?: () => void }).begin?.();
+  }
+
+  /** The next place is built (waited for if need be), drawn, plays and gets its blaster's slam; the overlay clears. */
+  private async _clear(
+    fadeOutMs = ridePhases(this._plan.chest, this._first).fadeOut,
+  ): Promise<void> {
+    this._next.start();
+    await this._next.wait();
+    if (this._next.isPlace) {
+      this._next.show();
+      this._beginNext();
+      if (this._grant && this._next.ready)
+        showHandoverReveal(this.scene.get(CONCERT_SCENE), this._grant, this._sped);
+    } else {
+      endCarried();
+    }
+    await this._fade(0, fadeOutMs);
     this.scene.stop();
-  }
-
-  /** The next place's Concert starts under the overlay (the map after the last place). */
-  private _startNext(): void {
-    const next = nextPlaceId(this._fromId);
-    const concert = this.scene.get(CONCERT_SCENE);
-    const key = next === null ? 'MapScene' : CONCERT_SCENE;
-    this.scene.get(key).events.once(Phaser.Scenes.Events.CREATE, () => {
-      this._nextReady = true;
-    });
-    concert.sys.setVisible(true);
-    if (next === null) concert.scene.start('MapScene');
-    else concert.scene.restart({ worldId: next });
-    this.scene.bringToTop();
-  }
-
-  /** Resolves when the next scene has been built; the loading screen shows if that takes a moment. */
-  private _waitForNext(): Promise<void> {
-    const started = this.time.now;
-    let screen: LoadingScreen | null = null;
-    return new Promise((resolve) => {
-      const poll = this.time.addEvent({
-        delay: READY_POLL_MS,
-        loop: true,
-        callback: () => {
-          const waited = this.time.now - started;
-          if (this._nextReady || waited >= BUS_WAIT_MAX_MS) {
-            poll.remove();
-            screen?.destroy();
-            resolve();
-          } else if (!screen && waited >= LOADING_AFTER_MS) {
-            screen = new LoadingScreen(this, MAP_DEPTH.loading);
-          }
-        },
-      });
-    });
-  }
-
-  /** The bus has stopped at the chest: a tap (or a moment) bursts it open and what it holds is shown (a blaster gets its reveal). */
-  private _openPrize(stage: BusMapStage): Promise<void> {
-    return openPlaceChest(this, stage, this._fromId, {
-      hold: (on) => {
-        this._holdSpeed = on;
-        if (on) {
-          this.tweens.timeScale = 1;
-          this.time.timeScale = 1;
-        }
-      },
-    });
   }
 
   private _wait(ms: number): Promise<void> {

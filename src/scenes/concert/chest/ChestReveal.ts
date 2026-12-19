@@ -40,7 +40,7 @@ import {
   CHEST_REVEAL_TAG_DY,
   CHEST_REVEAL_Y_SHARE,
 } from './chestReveal.data';
-import { CHEST_REVEAL_TOTAL_MS, powerShown, pressCloses } from './chestRevealRules';
+import { chestRevealTotalMs, powerShown, pressCloses } from './chestRevealRules';
 
 const GLOW_KEY = 'chest-reveal-glow';
 const GLOW_HALF = 128;
@@ -54,6 +54,8 @@ export interface ChestRevealConfig {
   readonly previousGunId: string;
   /** Where the chest's feet are on the screen: the picture swells out of there. */
   readonly from: { readonly x: number; readonly y: number };
+  /** A press sped the hand-over up: it closes by itself sooner. */
+  readonly fast?: boolean;
   /** Equip the blaster: called on the first frame. */
   readonly onUse: () => void;
   /** Called once, after the overlay is gone. */
@@ -76,6 +78,7 @@ export function showChestReveal(scene: Phaser.Scene, c: ChestRevealConfig): () =
   const root = scene.add.container(0, 0).setDepth(CHEST_REVEAL_DEPTH);
   const startedAt = scene.time.now;
   let open = true;
+  const totalMs = chestRevealTotalMs(c.fast === true);
 
   const dim = scene.add
     .rectangle(COVER_LEFT, COVER_TOP, COVER_WIDTH, COVER_HEIGHT, COLOUR.ink, CHEST_REVEAL_DIM_ALPHA)
@@ -191,7 +194,7 @@ export function showChestReveal(scene: Phaser.Scene, c: ChestRevealConfig): () =
       power.setAlpha(1);
       power.setText(String(powerShown(elapsed, powerFrom, powerTo)));
     }
-    if (elapsed >= CHEST_REVEAL_TOTAL_MS) close();
+    if (elapsed >= totalMs) close();
   };
   scene.events.on(Phaser.Scenes.Events.UPDATE, onUpdate);
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, onShutdown);

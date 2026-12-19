@@ -66,9 +66,9 @@ describe('place numbers and milestones', () => {
 });
 
 describe('the beat length', () => {
-  it('is longest for the first place, crisp later, longer at a milestone', () => {
+  it('is a stamp of about 1.2 seconds for the first places, crisper later, longer at a milestone', () => {
     expect(lingerMs(1)).toBe(LINGER.first);
-    expect(lingerMs(1)).toBeGreaterThan(lingerMs(2));
+    expect(lingerMs(1)).toBeGreaterThanOrEqual(lingerMs(2));
     expect(lingerMs(2)).toBeGreaterThan(lingerMs(4));
     expect(lingerMs(5)).toBe(lingerMs(4) + LINGER.milestoneExtra);
   });

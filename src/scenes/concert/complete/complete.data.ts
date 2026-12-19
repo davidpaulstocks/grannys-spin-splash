@@ -3,16 +3,16 @@
 /** Places whose completion gets the bigger milestone fanfare. */
 export const MILESTONES: readonly number[] = [5, 10, 15, 20, 25];
 
-/** How long the beat on the place just completed lasts (it fills the ride's first phase, over the map), by the place's number. */
+/** How long the beat on the place just completed lasts (a 1.2 s stamp over the map that never blocks the ride), by the place's number. */
 export const LINGER = {
   /** The first place: the player's first achievement, so the longest. */
-  first: 2000,
+  first: 1200,
   /** Places 2 and 3. */
-  early: 1500,
+  early: 1200,
   /** Every later place. */
   later: 1100,
   /** Added at a milestone. */
-  milestoneExtra: 900,
+  milestoneExtra: 300,
   /** The last places that count as early. */
   earlyUntil: 3,
 } as const;

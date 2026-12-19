@@ -57,6 +57,7 @@ import { showPlaceName } from './concert/PlaceNameCard';
 import { gateConcertArt } from './concert/concertGate';
 import { closeShowMusic, openShowMusic } from './show/showMusic';
 import { armPlayStart } from './concert/gestureStart';
+import { adoptCarried } from './concert/playCarry';
 import { startPlay, stopPlay } from './show/showState';
 import { seatPans } from './show/ShowWall';
 
@@ -244,6 +245,7 @@ export class ConcertScene extends Phaser.Scene {
     const run = this._run;
     if (run.started) return;
     run.started = true;
+    adoptCarried(run); // play carried over from the last place: Poki hears no second start
     const save = saveManager.load();
     if (!save.hasPlayed) saveManager.save({ ...save, hasPlayed: true });
     armPlayStart(this, () => {
