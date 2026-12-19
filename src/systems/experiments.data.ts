@@ -20,6 +20,9 @@ export const COLOUR_EXPERIMENT: ExperimentDef = { name: 'colour', arms: ['A', 'B
  */
 export const CONTROL_EXPERIMENT: ExperimentDef = { name: 'control', arms: ['A', 'B'] };
 
+/** How the one-thumb aim behaves after a lift: stays (none), halfway back (half) or all the way (full). Test-link only, not dealt. */
+export const RETURN_EXPERIMENT: ExperimentDef = { name: 'return', arms: ['none', 'half', 'full'] };
+
 /** Every experiment running in this build. */
 export const LIVE_EXPERIMENTS: readonly ExperimentDef[] = [COLOUR_EXPERIMENT];
 
