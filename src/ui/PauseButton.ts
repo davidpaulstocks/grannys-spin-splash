@@ -19,6 +19,7 @@ import Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../assets/keys';
 import type { InputManager } from '../systems/InputManager';
+import { notePauseCause } from '../systems/pauseCause';
 import { usesTouchControls } from './touchControls';
 import { PAUSE_HIT_SIZE, pausePoint } from '../scenes/game/gigLayout';
 
@@ -90,7 +91,9 @@ export function createPauseButton(
     const deliberate = downId === pointer.id;
     downId = -1;
     release(pointer);
-    if (deliberate) onPause();
+    if (!deliberate) return;
+    notePauseCause('player');
+    onPause();
   });
   zone.on('pointerout', (pointer: Phaser.Input.Pointer) => {
     downId = -1;

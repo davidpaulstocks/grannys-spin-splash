@@ -14,30 +14,36 @@ import { audioBus } from '../audio/AudioBus';
 import { audioOrchestra } from '../audio/AudioOrchestra';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import * as poki from '../poki';
+import { takePauseCause, type PauseCause } from '../systems/pauseCause';
 import { drySpellActive } from '../systems/testSave';
 import { createButton } from '../ui/Button';
 import { createPanel } from '../ui/Panel';
+import { addBaked, bakeGraphics } from '../utils/bake';
 import { COLOUR } from '../utils/colour';
 import { menuMusic, MENU_LEVELS } from '../audio/MenuMusic';
 import { DURATION } from '../utils/tween';
+import { AWAY_RECHECK_MS, clickResumes, focusResumes, reenterResumes } from './pauseResumeRules';
 import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH } from '../utils/view';
 
 const DIM_ALPHA = 0.7;
-/** A tap on the dim resumes only this long after the screen opened, so the tap that paused does not also resume. */
-const TAP_RESUME_DELAY_MS = 400;
 
 /**
- * Layout. One card in the middle of the dimmed game: the ribbon names the
- * state, RESUME is the one large action, and QUIT sits below it, smaller.
+ * Layout. One card in the middle of the dimmed game: a round badge with two bars (paused, said
+ * with no words), one giant green resume triangle, and QUIT below it, smaller. Esc, Space, a
+ * click or tap on the dim, the pointer coming back, or the window regaining focus all resume.
  */
 const CENTRE_X = GAME_WIDTH / 2;
 const CENTRE_Y = GAME_HEIGHT / 2;
 const PANEL_WIDTH = 460;
-const PANEL_HEIGHT = 330;
+const PANEL_HEIGHT = 470;
 /** The card when resume is the only button. */
-const PANEL_HEIGHT_ALONE = 220;
-const RESUME_Y = CENTRE_Y - 44;
-const QUIT_Y = CENTRE_Y + 66;
+const PANEL_HEIGHT_ALONE = 350;
+const BADGE_RADIUS = 52;
+const BADGE_KEY = 'pause-badge';
+const BADGE_BAR = { width: 17, height: 52, gap: 13 } as const;
+const BADGE_DY = { menus: -150, alone: -90 } as const;
+const RESUME_DY = { menus: 4, alone: 60 } as const;
+const QUIT_DY = 150;
 const BUTTON_MIN_WIDTH = 320;
 
 export class PauseScene extends Phaser.Scene {
@@ -47,6 +53,10 @@ export class PauseScene extends Phaser.Scene {
   private _resumeKey = 'GameScene';
   /** False for a new player in the Concert: no way out to the menus until a first place is restored (Poki research S4). */
   private _menus = true;
+  private _cause: PauseCause = 'player';
+  private _resumed = false;
+  private _leftDuringPause = false;
+  private _openedAt = 0;
 
   constructor() {
     super('PauseScene');
@@ -56,36 +66,42 @@ export class PauseScene extends Phaser.Scene {
     this._menus = data.menus ?? true;
     this._gameplayLive = data.gameplayLive ?? true;
     this._resumeKey = data.sceneKey ?? 'GameScene';
+    this._cause = takePauseCause();
+    this._resumed = false;
+    this._leftDuringPause = false;
   }
 
   create(): void {
     // The show's band is stopped and the master faded; the travelling theme plays quietly under the pause screen.
     audioBus.fadeIn(DURATION.stateChange);
     menuMusic.ensure(MENU_LEVELS.pause);
-    this._listenForEscape();
+    this._openedAt = this.time.now;
+    this._listenForResume();
     const dim = this.add
       .rectangle(COVER_LEFT, COVER_TOP, COVER_WIDTH, COVER_HEIGHT, COLOUR.ink, DIM_ALPHA)
-      .setOrigin(0);
-    // A tap on the dimmed game carries on playing, so an accidental pause is one tap
-    // from over; the buttons sit above it and take their own touches. The tap that paused is let pass.
-    this.time.delayedCall(TAP_RESUME_DELAY_MS, () => {
-      dim.setInteractive();
-      dim.on('pointerup', () => this._resume());
+      .setOrigin(0)
+      .setInteractive();
+    // A click or tap on the dimmed game carries on playing, so an accidental pause is one press
+    // from over; the buttons sit above it and take their own touches. The press that paused is let pass.
+    dim.on('pointerup', (pointer: Phaser.Input.Pointer) => {
+      if (clickResumes(this.time.now - this._openedAt, pointer.wasTouch)) this._resume();
     });
+    const key = this._menus ? 'menus' : 'alone';
     createPanel(this, {
       x: CENTRE_X,
       y: CENTRE_Y,
       width: PANEL_WIDTH,
       height: this._menus ? PANEL_HEIGHT : PANEL_HEIGHT_ALONE,
     });
+    this._addBadge(CENTRE_Y + BADGE_DY[key]);
 
     createButton(this, {
       x: CENTRE_X,
-      y: this._menus ? RESUME_Y : CENTRE_Y,
+      y: CENTRE_Y + RESUME_DY[key],
       label: '',
       icon: 'play',
       variant: 'primary',
-      size: 'lg',
+      size: 'xl',
       minWidth: BUTTON_MIN_WIDTH,
       onClick: () => this._resume(),
     });
@@ -93,7 +109,7 @@ export class PauseScene extends Phaser.Scene {
     if (!this._menus) return;
     createButton(this, {
       x: CENTRE_X,
-      y: QUIT_Y,
+      y: CENTRE_Y + QUIT_DY,
       label: '',
       icon: 'home',
       variant: 'secondary',
@@ -103,12 +119,56 @@ export class PauseScene extends Phaser.Scene {
     });
   }
 
-  /** ESC resumes as well as pausing (Poki: "implement ESC or spacebar for pause/resume"); on release, so a held key cannot repeat it. */
-  private _listenForEscape(): void {
-    this.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.ESC).on('up', () => this._resume());
+  /** The paused pictogram: two bars in a round Cloud badge with an Ink rim. */
+  private _addBadge(y: number): void {
+    bakeGraphics(this, BADGE_KEY, BADGE_RADIUS + 6, (g) => {
+      g.fillStyle(COLOUR.ink, 1).fillCircle(0, 0, BADGE_RADIUS + 5);
+      g.fillStyle(COLOUR.cloud, 1).fillCircle(0, 0, BADGE_RADIUS);
+      g.fillStyle(COLOUR.ink, 1);
+      const x = BADGE_BAR.gap / 2;
+      g.fillRoundedRect(
+        -x - BADGE_BAR.width,
+        -BADGE_BAR.height / 2,
+        BADGE_BAR.width,
+        BADGE_BAR.height,
+        6,
+      );
+      g.fillRoundedRect(x, -BADGE_BAR.height / 2, BADGE_BAR.width, BADGE_BAR.height, 6);
+    });
+    addBaked(this, BADGE_KEY).setPosition(CENTRE_X, y);
+  }
+
+  /** Esc and Space resume on release (a held key cannot repeat it); the pointer and the window do too (pauseResumeRules.ts). */
+  private _listenForResume(): void {
+    const Keys = Phaser.Input.Keyboard.KeyCodes;
+    const kb = this.input.keyboard;
+    kb?.addKey(Keys.ESC).on('up', () => this._resume());
+    kb?.addKey(Keys.SPACE).on('up', () => this._resume());
+    this.input.on(Phaser.Input.Events.GAME_OUT, () => {
+      this._leftDuringPause = true;
+    });
+    this.input.on(Phaser.Input.Events.GAME_OVER, () => {
+      if (reenterResumes(this._cause, this._leftDuringPause)) this._resume();
+    });
+    const back = (): void => {
+      if (focusResumes(this._cause) && !document.hidden) this._resume();
+    };
+    window.addEventListener('focus', back);
+    document.addEventListener('visibilitychange', back);
+    // The window may already be back before this screen is up (a quick look away).
+    this.time.delayedCall(AWAY_RECHECK_MS, () => {
+      if (focusResumes(this._cause) && document.hasFocus() && !document.hidden) this._resume();
+    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      window.removeEventListener('focus', back);
+      document.removeEventListener('visibilitychange', back);
+    });
   }
 
   private _resume(): void {
+    // One resume, however many inputs arrive together: gameplayStart must not fire twice.
+    if (this._resumed) return;
+    this._resumed = true;
     this.scene.resume(this._resumeKey);
     menuMusic.release(DURATION.stateChange);
     audioBus.fadeIn(DURATION.stateChange);

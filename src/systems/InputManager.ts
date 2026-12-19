@@ -27,6 +27,9 @@ import Phaser from 'phaser';
 import { usesTouchControls } from '../ui/touchControls';
 import { EventEmitter } from '../utils/EventEmitter';
 import { isTapPress } from '../utils/tapPress';
+import { watchAwayPause } from './awayPause';
+import { MouseOutsideWatch } from './MouseOutsideWatch';
+import { notePauseCause } from './pauseCause';
 
 interface TrackedKeys {
   readonly left: Phaser.Input.Keyboard.Key;
@@ -46,6 +49,8 @@ const SPACE_REPEAT_MS = 130;
 export class InputManager extends EventEmitter {
   private readonly _scene: Phaser.Scene;
   private readonly _keys: TrackedKeys;
+  private _stopAway: () => void = () => undefined;
+  private readonly _mouseOutside: MouseOutsideWatch;
 
   private _pointerX = 0;
   private _pointerY = 0;
@@ -79,6 +84,10 @@ export class InputManager extends EventEmitter {
     super();
     this._scene = scene;
     this._lastWasTouch = usesTouchControls(scene.game);
+    this._mouseOutside = new MouseOutsideWatch(
+      scene.input.manager.events,
+      () => this._lastWasTouch,
+    );
 
     const kb = scene.input.keyboard;
     if (!kb) throw new Error('InputManager requires a scene with keyboard input enabled');
@@ -118,7 +127,12 @@ export class InputManager extends EventEmitter {
       this.emit('blast');
     });
     // On release, not press: a held key repeats, and Poki's reviewers flag SDK events fired by a held key.
-    this._keys.esc.on('up', () => this.emit('pause'));
+    this._keys.esc.on('up', () => {
+      notePauseCause('player');
+      this.emit('pause');
+    });
+    // Losing the window pauses too, and coming back resumes by itself (systems/awayPause.ts).
+    this._stopAway = watchAwayPause(() => this.emit('pause'));
     for (const key of [this._keys.left, this._keys.right, this._keys.a, this._keys.d]) {
       key.on('down', () => this._registerFirstInput());
     }
@@ -258,7 +272,12 @@ export class InputManager extends EventEmitter {
 
   /** True once a pointer or finger has moved or touched down; before that the scene aims by default. */
   hasAimed(): boolean {
-    return this._hasAimed;
+    return this._hasAimed && !this._mouseOutside.outside;
+  }
+
+  /** True while a mouse is off the game canvas (the aim parks on the nearest instrument until it is back). */
+  mouseOutside(): boolean {
+    return this._mouseOutside.outside;
   }
 
   /** Detaches every listener — call from the owning scene's shutdown handler. */
@@ -267,6 +286,8 @@ export class InputManager extends EventEmitter {
     this._scene.input.off('pointerdown');
     this._scene.input.off('pointerup');
     this._excludedPointerIds.clear();
+    this._stopAway();
+    this._mouseOutside.destroy();
     this.removeAllListeners();
   }
 

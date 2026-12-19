@@ -28,6 +28,7 @@ import {
   AIM_RETICLE_OUTLINE,
   AIM_RETICLE_RADIUS,
   AIM_RETICLE_STROKE,
+  CROSSHAIR_DEPTH,
   CROSSHAIR_DOT_RADIUS,
   CROSSHAIR_OUTLINE,
   CROSSHAIR_RING_RADIUS,
@@ -103,7 +104,7 @@ export class FreeAimMarker {
       CROSSHAIR_TICK_TO + CROSSHAIR_OUTLINE + CROSSHAIR_STROKE,
       drawCrosshair,
     );
-    this._crosshair = addBaked(_scene, CROSSHAIR_KEY).setDepth(AIM_RETICLE_DEPTH).setVisible(false);
+    this._crosshair = addBaked(_scene, CROSSHAIR_KEY).setDepth(CROSSHAIR_DEPTH).setVisible(false);
   }
 
   /**

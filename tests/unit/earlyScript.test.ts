@@ -156,7 +156,7 @@ describe('the near-miss lead assist', () => {
 describe('the economy holds', () => {
   const prices = [2, 3, 4, 5].map((s) => CONCERT_ECONOMY.seatPrice('garden', s));
   const total = prices.reduce((a, b) => a + b, 0);
-  it('early events can pay at most a tenth of the Garden, however well they are hit', () => {
+  it('early events can pay at most a quarter of the Garden, however well they are hit', () => {
     const budget = earlyPayBudget(prices);
     expect(budget).toBeLessThanOrEqual(Math.floor(total * EARLY_PAY_BUDGET_SHARE));
     let spent = 0;
@@ -169,7 +169,7 @@ describe('the economy holds', () => {
     const early = Math.round(third * POPUP_PAY_SHARE * earlyPayScale(0, 10_000));
     expect(early).toBeGreaterThanOrEqual(1);
     expect(early).toBeLessThan(prices[0] ?? 0);
-    expect(earlyPayScale(0, 10_000)).toBeLessThan(0.2);
+    expect(earlyPayScale(0, 10_000)).toBeLessThan(0.4);
     expect(earlyPayScale(0, 150_000)).toBe(1);
     expect(earlyPayScale(2, 0)).toBe(1);
   });

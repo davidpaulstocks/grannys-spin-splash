@@ -31,11 +31,20 @@ function swallowKey(event: KeyboardEvent): void {
   event.preventDefault();
 }
 const KEY_EVENTS = ['keydown', 'keyup', 'keypress'] as const;
+let adsRunning = 0;
+
+/** True while a commercial or rewarded break runs (the window-loss pause waits for it). */
+export function adIsRunning(): boolean {
+  return adsRunning > 0;
+}
+
 function blockKeys(): void {
+  adsRunning++;
   if (typeof window === 'undefined') return;
   for (const name of KEY_EVENTS) window.addEventListener(name, swallowKey, true);
 }
 function unblockKeys(): void {
+  adsRunning = Math.max(0, adsRunning - 1);
   if (typeof window === 'undefined') return;
   for (const name of KEY_EVENTS) window.removeEventListener(name, swallowKey, true);
 }

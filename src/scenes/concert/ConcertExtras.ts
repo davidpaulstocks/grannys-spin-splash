@@ -24,6 +24,7 @@ import { WeatherFront } from './events/WeatherFront';
 import { GuestDirector } from './guests/GuestDirector';
 import { ConcertMotion } from './motion/ConcertMotion';
 import { FlyerDirector } from './motion/wave/FlyerDirector';
+import { CONCERT_ECONOMY } from './concertEconomy';
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { visitorScale } from '../show/showRules';
 import { VariantLayer } from './variants/VariantLayer';
@@ -32,6 +33,7 @@ import type { ConcertKit } from './concertKit.types';
 import type { ConcertRun } from './concertFrame';
 import { PassiveIncome, passiveLabel, passiveRate } from './passiveIncome';
 import { ChairGuide } from './teach/ChairGuide';
+import { MouseCoach } from './teach/MouseCoach';
 import { takeSizeRestart } from '../../utils/concertResize';
 import { SoundProbe } from './surprise/soundProbe';
 import { SurpriseLadder } from './surprise/SurpriseLadder';
@@ -55,6 +57,7 @@ export class ConcertExtras {
   private readonly _motion: ConcertMotion;
   private readonly _flyers: FlyerDirector;
   private readonly _chairGuide: ChairGuide;
+  private readonly _mouseCoach: MouseCoach;
   private readonly _verb: ConcertVerb;
   private readonly _touch: ConcertTouch;
   /** True while the padlocks' climax (or its freeze) owns the stage; set by the scene. */
@@ -91,6 +94,14 @@ export class ConcertExtras {
       ),
       _run.bpm,
       () => visitorScale(_run.totalSeats, _kit.pay.coinBoost),
+      {
+        seats: () => _kit.wall.spinners.length,
+        gap: () =>
+          _kit.wall.spinners.length < _run.totalSeats
+            ? CONCERT_ECONOMY.seatPrice(_run.placeId, _kit.wall.spinners.length + 1) -
+              this._bank.coins
+            : null,
+      },
     );
     this._passive = new PassiveIncome(passiveRate(save, _run.placeId));
     this._ads = new ConcertAds(_kit, _run, _bank);
@@ -107,6 +118,7 @@ export class ConcertExtras {
     // A restart for a change of screen size is the same visit: the funnel counts it once.
     if (!takeSizeRestart()) concertStarted(_run.placeId);
     this._chairGuide = new ChairGuide(_kit, this._touch);
+    this._mouseCoach = new MouseCoach(_kit, !save.hasPlayed);
   }
 
   /** The "+N/s" the HUD shows under the bank (empty until a place is restored). */
@@ -139,6 +151,7 @@ export class ConcertExtras {
     this._weather.holdNatural = ladder || thrown;
     this._ladder.update();
     this._chairGuide.update(this._kit.scene.time.now);
+    this._mouseCoach.update(this._kit.scene.time.now);
     this._touch.update(this._kit.scene.time.now, delta);
     this._verb.update(delta, run.started ? this._kit.scene.time.now : 0);
     this._events.update(delta, run.started);

@@ -15,6 +15,7 @@ import { earlyWaveStarted, singleStarted, waveStarted } from '../../../../system
 import type { ConcertKit } from '../../concertKit.types';
 import { EARLY_PAY_FULL_BY_MS } from '../early/early.data';
 import { EarlyPurse } from '../early/EarlyPurse';
+import { RescueThrower, type RescueSense } from '../early/RescueThrower';
 import { earlyPayScale, earlyWaves, leadGainAt } from '../early/earlyScript';
 import {
   MAX_FLYERS_ALIVE,
@@ -50,6 +51,7 @@ export class FlyerDirector {
   private readonly _beatMs: number;
   private readonly _popups: PopupRunner;
   private readonly _purse: EarlyPurse;
+  private readonly _rescue: RescueThrower;
   private _sentWaves = 0;
   private _playMs = 0;
 
@@ -58,6 +60,7 @@ export class FlyerDirector {
     private readonly _placeIndex: number,
     bpm: number,
     private readonly _third: () => number,
+    sense: RescueSense = { seats: () => 0, gap: () => null },
     seed = Date.now(),
   ) {
     this._rand = seeded(seed);
@@ -66,6 +69,7 @@ export class FlyerDirector {
     this._clock = openingFlyers(_placeIndex);
     bakeFlyerArt(_kit.scene);
     this._purse = new EarlyPurse(_placeIndex);
+    this._rescue = new RescueThrower(_placeIndex, sense, this._area, this._beatMs, this._rand);
     this._popups = new PopupRunner(
       _kit.scene,
       _placeIndex,
@@ -139,6 +143,8 @@ export class FlyerDirector {
       else if (next.send === 'single') this.sendSingle(this._rand() < 0.5 ? 'whizzer' : 'faller');
     }
     this._popups.update(playMs, live, held || this.anyOutExceptPopups, now);
+    const rescue = this._rescue.update(playMs, live && !held && !this.anyOut);
+    if (rescue) this._spawn(rescue, Math.floor(this._rand() * 1000));
     this._advanceWave(now);
     for (const f of [...this._flyers]) {
       if (f.hit) continue;

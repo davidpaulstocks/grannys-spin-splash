@@ -101,6 +101,8 @@ export const AIM_LANDING_RING_STROKE = 4;
 export const AIM_LANDING_RING_MS = 320;
 /** Depth of the reticle: above the wall, below floating text. */
 export const AIM_RETICLE_DEPTH = 160;
+/** The mouse crosshair is drawn above every effect (glows, rings, droplets, popups), so it is never lost in a Frenzy. */
+export const CROSSHAIR_DEPTH = 950;
 
 /** A mouse may aim this far below the band (a single row used to pin it to one line); past it the crosshair stops, so it never rests on the grass. */
 export const AIM_BELOW_BAND_PX = 300;

@@ -51,6 +51,8 @@ export interface Launch {
   readonly hitScale?: number;
   /** True for a pop-up of the first-minute script (it pays as a pop-up, not as a wave's note or a single). */
   readonly popup?: boolean;
+  /** A fixed pay in coins for a hit (the stall rescue); absent means the usual share. */
+  readonly payCoins?: number;
 }
 
 /** The area a wall may use. */

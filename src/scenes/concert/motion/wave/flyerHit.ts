@@ -48,13 +48,17 @@ export function payHit({ kit, flyer: f, wave: w, point: p, now, third, clip }: H
     combo = w.combo.count;
     pay = notePay(combo, third);
     if (atPeak(f.launch, f.age(now), PEAK_HALF_MS)) pay = Math.round(pay * PEAK_BONUS);
+  } else if (f.launch.payCoins !== undefined) {
+    // The stall rescue pays what it was thrown with (never clipped to the first minutes' purse).
+    pay = f.launch.payCoins;
+    if (atPeak(f.launch, f.age(now), PEAK_HALF_MS)) pay = Math.round(pay * POPUP_PEAK_BONUS);
   } else if (f.launch.popup) {
     pay = Math.round(third * POPUP_PAY_SHARE);
     if (atPeak(f.launch, f.age(now), PEAK_HALF_MS)) pay = Math.round(pay * POPUP_PEAK_BONUS);
   } else {
     pay = Math.round(third * (kind === 'whizzer' ? WHIZZER_PAY_SHARE : FALLER_PAY_SHARE));
   }
-  if (clip) pay = clip(pay);
+  if (clip && f.launch.payCoins === undefined) pay = clip(pay);
   kit.pay.payBurst([p], pay);
   hitBurst(kit.scene, p.x, p.y, pay, Math.min(combo, COMBO_CAP));
   audioOrchestra.onSpinnerHit(f.seat);

@@ -66,12 +66,14 @@ export const POPUP_PAY_SHARE = 0.05;
 export const POPUP_PEAK_BONUS = 1.5;
 
 /**
- * The economy guard (the Concert's restore times must not shorten by more than about a tenth): every
- * early event pays this share of its usual, no early event pays past this share of the Garden's
- * whole price list, and the scale eases back to 1 between the two times.
+ * The economy guard: every early event pays this share of its usual, no early event pays past
+ * this share of the Garden's whole price list, and the scale eases back to 1 between the two
+ * times. Raised from a tenth and a tenth to 0.3 and a quarter (Poki desktop playtest, 2026-12-19:
+ * real newcomers are several times slower than the simulation, so a hit on a popup paid too little
+ * to see; the simulation does not count flyers, so its restore times are unchanged).
  */
-export const EARLY_PAY_SCALE = 0.1;
-export const EARLY_PAY_BUDGET_SHARE = 0.1;
+export const EARLY_PAY_SCALE = 0.3;
+export const EARLY_PAY_BUDGET_SHARE = 0.25;
 export const EARLY_PAY_FULL_FROM_MS = 100_000;
 export const EARLY_PAY_FULL_BY_MS = 150_000;
 
