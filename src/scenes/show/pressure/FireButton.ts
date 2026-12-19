@@ -146,6 +146,12 @@ export class FireButton {
     this._surging = surging;
   }
 
+  /** Shows or hides the button (it stays out of the way of a mouse); a hidden one takes no touch. */
+  setShown(shown: boolean): void {
+    this._image.setVisible(shown);
+    if (this._zone.input) this._zone.input.enabled = shown;
+  }
+
   destroy(): void {
     this._image.destroy();
     this._zone.destroy();

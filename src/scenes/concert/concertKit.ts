@@ -55,6 +55,7 @@ import { ShowVisitors } from '../show/ShowVisitors';
 import { ShowWall } from '../show/ShowWall';
 import { assistFor, barrelViewFor } from '../show/skill/skillRules';
 import { ghostReserve } from './concertBand';
+import { turretHandScale, turretViewOn } from './touch/turretView';
 import { CONCERT_GROOVE_CAP } from './concertEconomy.data';
 import { ghostSlotFor } from './ghostSlot';
 import { depthProfileFor } from './depthProfile';
@@ -92,7 +93,9 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
     fromBottom(GAME_HEIGHT - GRANNY_Y_FROM_BOTTOM),
     c.grannyId,
   );
-  const gunSprite = new Gun(scene, gun.id, gun.handScale);
+  // Variant B (a prototype): the side-on blaster on a turret mount, big; otherwise the rear view with hands.
+  const turret = turretViewOn(scene.game);
+  const gunSprite = new Gun(scene, gun.id, turret ? turretHandScale() : gun.handScale);
   const input = new InputManager(scene);
   const pool = scene.add.group({
     classType: WaterParticle,
@@ -246,7 +249,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
   crate.hand = () => fire.hand;
   gramophone.hand = () => fire.hand;
   const kind = rigKindFor(gun.rarity);
-  if (barrelViewFor(placeIndex) && BarrelRig.ready(scene, kind, gun.id)) {
+  if (!turret && barrelViewFor(placeIndex) && BarrelRig.ready(scene, kind, gun.id)) {
     const rig = new BarrelRig(scene, kind, gun.id);
     gunSprite.useRig(rig);
     fire.aimFloor = () => rig.floor();

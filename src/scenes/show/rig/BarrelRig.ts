@@ -17,6 +17,7 @@ import {
   RIG_MUZZLE_Y,
   muzzlePoint,
   rigSlide,
+  rigTuning,
   rigTurn,
   type RigKind,
 } from './rigRules';
@@ -82,7 +83,9 @@ export class BarrelRig {
   }
 
   private _fullHeight(): number {
-    return view.height * (view.portrait ? RIG_HEIGHT_SHARE_UPRIGHT : RIG_HEIGHT_SHARE);
+    return (
+      view.height * (view.portrait ? RIG_HEIGHT_SHARE_UPRIGHT : RIG_HEIGHT_SHARE) * rigTuning.boost
+    );
   }
 
   /** The nearest the water may land to the rig: a barrel pointing at something closer is drawn shorter, down to this share of its height, and never aims back along itself. */

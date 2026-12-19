@@ -72,3 +72,6 @@ export function restMuzzleY(viewBottom: number, viewHeight: number, portrait: bo
   const height = viewHeight * (portrait ? RIG_HEIGHT_SHARE_UPRIGHT : RIG_HEIGHT_SHARE);
   return viewBottom - rigLift(portrait) - height * (1 - RIG_MUZZLE_Y);
 }
+
+/** Live tuning of the rear view: the Concert makes the gun taller on a finger (the gun is the hero). 1 is the Show's size. */
+export const rigTuning = { boost: 1 };
