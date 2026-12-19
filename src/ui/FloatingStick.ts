@@ -91,6 +91,11 @@ export class FloatingStick {
     this._follow();
   }
 
+  /** Where the faint resting stick waits (the painted hand points here). */
+  get rest(): { readonly x: number; readonly y: number } {
+    return { x: this._restX, y: this._restY };
+  }
+
   destroy(): void {
     const scene = this._d.scene;
     scene.input.off(Phaser.Input.Events.POINTER_DOWN, this._down, this);

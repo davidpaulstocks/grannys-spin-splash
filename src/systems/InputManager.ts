@@ -58,6 +58,10 @@ export class InputManager extends EventEmitter {
   private _hasFiredFirstInput = false;
   /** True while an on-screen stick steers the aim: a finger on the wall then blasts but does not move it. */
   touchSteers = false;
+  /** A finger on the wall aims this many px above itself (the Concert's phone fallback), so the finger never hides the target. */
+  touchLift = 0;
+  /** Another trigger held down (the on-screen FIRE button), counted by `isFireHeld`. */
+  extraHeld: (() => boolean) | null = null;
   /** Where a thumb plants the floating stick: a touch there is the stick's, never a blast or an aim. */
   stickRegion: ((x: number, y: number) => boolean) | null = null;
   /**
@@ -134,7 +138,7 @@ export class InputManager extends EventEmitter {
       if (pointer.wasTouch && this.touchSteers) return;
       this._hasAimed = true;
       this._pointerX = pointer.worldX;
-      this._pointerY = pointer.worldY;
+      this._pointerY = pointer.worldY - (pointer.wasTouch ? this.touchLift : 0);
     });
     scene.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       this._registerFirstInput();
@@ -150,7 +154,7 @@ export class InputManager extends EventEmitter {
       if (!(pointer.wasTouch && this.touchSteers)) {
         this._hasAimed = true;
         this._pointerX = pointer.worldX;
-        this._pointerY = pointer.worldY;
+        this._pointerY = pointer.worldY - (pointer.wasTouch ? this.touchLift : 0);
       }
       this._downs.set(pointer.id, { x: pointer.worldX, y: pointer.worldY, at: scene.time.now });
       this.emit('press');
@@ -229,7 +233,7 @@ export class InputManager extends EventEmitter {
 
   /** True while a finger or button is down on the wall, or Space is held: the trigger is held. */
   isFireHeld(): boolean {
-    return this._downs.size > 0 || this._keys.space.isDown;
+    return this._downs.size > 0 || this._keys.space.isDown || (this.extraHeld?.() ?? false);
   }
 
   /** The aim dial's point (null when it lets go: the pointer then stays where the dial left it). */

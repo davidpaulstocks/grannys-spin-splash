@@ -38,6 +38,7 @@ import { takeSizeRestart } from '../../utils/concertResize';
 import { SoundProbe } from './surprise/soundProbe';
 import { SurpriseLadder } from './surprise/SurpriseLadder';
 import { ConcertVerb } from './verb/ConcertVerb';
+import { ConcertTouch } from './touch/ConcertTouch';
 
 /** Purchases made this session, by kind (the funnel names the first three). */
 const boughtThisSession = { seat: 0, blaster: 0 };
@@ -57,6 +58,7 @@ export class ConcertExtras {
   private readonly _flyers: FlyerDirector;
   private readonly _idleAim: IdleAim;
   private readonly _verb: ConcertVerb;
+  private readonly _touch: ConcertTouch;
   /** True while the padlocks' climax (or its freeze) owns the stage; set by the scene. */
   busy: () => boolean = () => false;
 
@@ -68,6 +70,7 @@ export class ConcertExtras {
     gun: GunDef,
   ) {
     this._verb = new ConcertVerb(_kit, _run, gun, !save.hasPlayed);
+    this._touch = new ConcertTouch(_kit, gun.particleColour);
     this._events = new ConcertEventDriver(_kit, _run.placeId);
     this._weather = new WeatherFront(_kit, _run.placeId);
     this._variants = new VariantLayer(_kit, _run.placeId, () => this._weather.running);
@@ -107,7 +110,7 @@ export class ConcertExtras {
     if (!takeSizeRestart()) concertStarted(_run.placeId);
     this._idleAim = new IdleAim(
       _kit.scene,
-      () => idleAimTarget(_kit),
+      () => (this._touch.handled ? null : idleAimTarget(_kit)),
       () => saveManager.load().teachDone.length > 0,
     );
   }
@@ -142,6 +145,7 @@ export class ConcertExtras {
     this._weather.holdNatural = ladder || thrown;
     this._ladder.update();
     this._idleAim.update();
+    this._touch.update(this._kit.scene.time.now, delta);
     this._verb.update(delta, run.started ? this._kit.scene.time.now : 0);
     this._events.update(delta, run.started);
     this._enemies.update(delta, run.started && run.live);
