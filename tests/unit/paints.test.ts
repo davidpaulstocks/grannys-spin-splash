@@ -9,9 +9,13 @@ import {
   paintedGun,
   sparkleAt,
 } from '../../src/entities/waterParticle/paintLook';
+import { PAINT_CHARGE, PAINT_TARGET_RADIUS } from '../../src/scenes/concert/paint.data';
+import { GhostPort } from '../../src/scenes/concert/wallBuy/GhostPort';
 import { DEFAULT_PAINT, PAINTS } from '../../src/entities/waterParticle/paints.data';
 import {
+  cycleReady,
   grantPaint,
+  nextPaintId,
   ownedPaintIds,
   paintInUse,
   pickerVisible,
@@ -96,5 +100,35 @@ describe('paintRules', () => {
   it('shows the picker from the second paint', () => {
     expect(pickerVisible(base)).toBe(false);
     expect(pickerVisible(grantPaint(base, 'gold'))).toBe(true);
+  });
+});
+
+describe('the paint droplet as a target', () => {
+  it('cycles to the next owned paint and wraps', () => {
+    const save = { ownedPaints: [DEFAULT_PAINT, 'rainbow', 'gold'], paint: DEFAULT_PAINT };
+    expect(nextPaintId(save)).toBe('rainbow');
+    expect(nextPaintId({ ...save, paint: 'gold' })).toBe(DEFAULT_PAINT);
+  });
+
+  it('stays on the one paint when only one is owned', () => {
+    expect(nextPaintId(base)).toBe(DEFAULT_PAINT);
+  });
+
+  it('lets a hit cycle only after the gap', () => {
+    expect(cycleReady(1000, 800, 350)).toBe(false);
+    expect(cycleReady(1200, 800, 350)).toBe(true);
+  });
+
+  it('is hit by one shot or press near it, and not far away', () => {
+    const port = new GhostPort(PAINT_CHARGE);
+    let hits = 0;
+    port.onFull = () => hits++;
+    port.set({ x: 100, y: 500, radius: PAINT_TARGET_RADIUS }, true);
+    expect(port.aimPoints).toHaveLength(1);
+    expect(port.tapAt({ x: 900, y: 100 })).toBe(false);
+    expect(port.tapAt({ x: 130, y: 520 })).toBe(true);
+    port.update(16);
+    expect(hits).toBe(1);
+    expect((PAINT_TARGET_RADIUS + 44) * 2).toBeGreaterThanOrEqual(96);
   });
 });

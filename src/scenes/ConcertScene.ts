@@ -158,7 +158,7 @@ export class ConcertScene extends Phaser.Scene {
       new PromiseFlash(kit, opening.seats, total, run);
     this._extras = new ConcertExtras(kit, run, this._bank, save, this._gun);
     PaintPicker.apply();
-    this._paints = new PaintPicker(this, kit.input);
+    this._paints = new PaintPicker(this, kit.paint);
     kit.leader?.setActs(opening.padlocks);
     kit.input.on('first-input', () => this._begin());
     kit.input.on('pause', () => this._pauseGame());
@@ -202,6 +202,7 @@ export class ConcertScene extends Phaser.Scene {
     this._hud.update(delta, this._bank.coins, this._run.padlocks);
     this._extras.update(delta);
     this._bar.update(delta);
+    this._paints.update(time, delta);
   }
 
   /** The tour bus has arrived from the last place: play carries on (Poki is told) without waiting for a press. */
