@@ -150,20 +150,26 @@ export class SampleBank {
 
   /** A venue whose band is not the orchestra is being played: fetch the other bands' recordings now. */
   hurryBands(): void {
+    // Asked while the core was still decoding (a returning player landing straight in a later
+    // place): remembered, or the wait below would run its whole minute with the band missing.
+    this._hurried = true;
     this._hurry?.();
   }
 
   private _hurry: (() => void) | null = null;
+  private _hurried = false;
 
   private async _load(): Promise<void> {
     await this._loadSprite(CORE_SPRITE.index, CORE_SPRITE.dir);
     // The other bands' recordings are not needed in the Garden, and decoding them in a new
     // player's first seconds is work and memory a weak phone does not have (2026-12-07): they
     // wait until a venue that uses them asks (`hurryBands`), or a minute has passed.
-    await Promise.race([
-      new Promise<void>((resolve) => setTimeout(resolve, BAND_SPRITE_DELAY_MS)),
-      new Promise<void>((resolve) => (this._hurry = resolve)),
-    ]);
+    if (!this._hurried) {
+      await Promise.race([
+        new Promise<void>((resolve) => setTimeout(resolve, BAND_SPRITE_DELAY_MS)),
+        new Promise<void>((resolve) => (this._hurry = resolve)),
+      ]);
+    }
     for (const band of BAND_SPRITES) {
       // A band that fails to load must not take the others, or the core, with it.
       await this._loadSprite(`${BAND_DIR}${band}.json`, BAND_DIR).catch((err: unknown) => {

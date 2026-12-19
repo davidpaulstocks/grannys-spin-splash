@@ -9,6 +9,7 @@
 import type { InstrumentNote, InstrumentPlayer } from '../instrumentPlayer';
 import { sampleBank } from '../SampleBank';
 import type { InstrumentId } from '../score.types';
+import { fallbackVoice } from './fallbackVoice';
 import { isSynthInstrument, isUnpitchedSynth, SYNTH_VOICES } from './registry';
 import { CENTS_PER_SEMITONE } from './synthKit.data';
 import { VoiceBudget } from './VoiceBudget';
@@ -44,11 +45,13 @@ export class SynthPlayer implements InstrumentPlayer {
   }
 }
 
-/** Sends `syn_` ids to the synth and everything else to the recordings. */
+/** Sends `syn_` ids to the synth and everything else to the recordings; a recording not decoded yet is answered by a synth of its own timbre. */
 export class CompositePlayer implements InstrumentPlayer {
+  /** `ready` says whether a recorded instrument can play now; the default trusts the recordings. */
   constructor(
     private readonly _synth: InstrumentPlayer,
     private readonly _samples: InstrumentPlayer,
+    private readonly _ready: (instrument: InstrumentId) => boolean = () => true,
   ) {}
 
   play(
@@ -59,14 +62,21 @@ export class CompositePlayer implements InstrumentPlayer {
     when: number,
     options: InstrumentNote,
   ): void {
-    const player = isSynthInstrument(instrument) ? this._synth : this._samples;
-    player.play(ctx, dest, instrument, midi, when, options);
+    if (isSynthInstrument(instrument) || this._ready(instrument)) {
+      const player = isSynthInstrument(instrument) ? this._synth : this._samples;
+      player.play(ctx, dest, instrument, midi, when, options);
+      return;
+    }
+    // Not decoded yet: its own synthesised stand-in (or, with none, the bank's plain pluck).
+    const stand = fallbackVoice(instrument);
+    if (stand) this._synth.play(ctx, dest, stand, midi, when, options);
+    else this._samples.play(ctx, dest, instrument, midi, when, options);
   }
 }
 
 /** A fresh synth-and-recordings player with its own voice cap (one per offline render, so renders do not count against each other). */
 export function createCompositePlayer(): InstrumentPlayer {
-  return new CompositePlayer(new SynthPlayer(), sampleBank);
+  return new CompositePlayer(new SynthPlayer(), sampleBank, (id) => sampleBank.has(id));
 }
 
 /** The game's player: synth voices and recordings behind one call. */
