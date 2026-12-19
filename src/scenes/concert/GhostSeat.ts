@@ -1,51 +1,39 @@
 /**
- * The ghost seat: the next musician's empty chair on the wall (a dimmed disc with the next
- * instrument, a dashed rim, a plus badge, the price below, a gold arc filling as the bank nears the
- * price). A real water target (wallBuy/GhostPort); after a purchase it reappears elsewhere
- * (ghostSlot.ts). All baked.
+ * The ghost seat: the next musician's empty chair on the wall, drawn as an archery target (five
+ * concentric rings, a chair faintly over them, a gold bullseye; wallBuy/TargetArt), the price below
+ * and a gold arc filling round its rim as the bank nears the price. A real water target
+ * (wallBuy/GhostPort) whose zone decides the reward (wallBuy/bullseyeRules); after a purchase it
+ * reappears elsewhere (ghostSlot.ts). All baked.
  */
 
 import Phaser from 'phaser';
 
-import { SPRITE_KEYS } from '../../assets/keys';
 import type { InstrumentIconId } from '../../audio/orchestra/icons';
 import { addBaked, bakeGraphics } from '../../utils/bake';
 import { COLOUR, COLOUR_HEX } from '../../utils/colour';
 import { formatCount } from '../../utils/formatCount';
 import { textStyle } from '../../utils/typography';
 import {
-  GHOST_ALPHA,
-  GHOST_FILL_ALPHA,
   GHOST_GLOW_SPAN,
-  GHOST_PLUS_REACH,
-  GHOST_PLUS_SHARE,
-  GHOST_RIM_ALPHA,
   GHOST_ARC_PX,
   GHOST_ARC_STEPS,
-  GHOST_DASHES,
-  GHOST_DASH_SHARE,
   GHOST_DEPTH,
   GHOST_FADE_IN_MS,
   GHOST_REAPPEAR_MS,
-  GHOST_PICTURE_SHARE,
   GHOST_PRICE_GAP,
-  GHOST_RING_PX,
   PURCHASE_POP_MS,
   PURCHASE_POP_SCALE,
 } from './buyBar.data';
 import { fillStep, ghostSpot, type GhostSpot } from './ghostSeatRules';
 import { setTextSafe } from '../../utils/safeText';
 import { warmGlow } from './teach/teachArt';
+import { TARGET_LOOK } from './wallBuy/bullseye.data';
 import { GhostLook } from './wallBuy/GhostLook';
+import { bakeTarget } from './wallBuy/TargetArt';
+import { TargetPulse } from './wallBuy/TargetPulse';
 
 const [TWO_PI, TOP] = [Math.PI * 2, -Math.PI / 2];
-const [BAKE_PAD, RIM_SHADOW_EXTRA, PLUS_ANGLE, PLUS_STROKE, PLUS_OUTLINE] = [
-  4,
-  3,
-  -Math.PI / 4,
-  0.26,
-  4,
-];
+const BAKE_PAD = 4;
 
 /** What the ghost needs to show once per refresh. */
 export interface GhostState {
@@ -61,22 +49,20 @@ export interface GhostState {
 
 export class GhostSeat extends Phaser.GameObjects.Container {
   private _glow: Phaser.GameObjects.Image | null = null;
-  private _plus: Phaser.GameObjects.Image | null = null;
-  private _backing: Phaser.GameObjects.Image | null = null;
-  private _ring: Phaser.GameObjects.Image | null = null;
+  private _target: Phaser.GameObjects.Image | null = null;
+  private _targetKey = '';
   private _arc: Phaser.GameObjects.Image | null = null;
-  private _picture: Phaser.GameObjects.Image | null = null;
   private _overlay: Phaser.GameObjects.GameObject | null = null;
   private _spot: GhostSpot | null = null;
   private _seated = -1;
   private _waiting = false;
   private _open = false;
   private _step = -1;
-  private _pictureKey = '';
   private _priceShown = -1;
   private readonly _price: Phaser.GameObjects.Text;
   private readonly _zone: Phaser.GameObjects.Zone;
   private readonly _look: GhostLook;
+  private readonly _pulse: TargetPulse;
   /**
    * @param area the wall's rectangle the band is laid out in
    * @param onTap a tap on the ghost seat (buys the seat)
@@ -97,7 +83,13 @@ export class GhostSeat extends Phaser.GameObjects.Container {
     this._zone.on('pointerup', onTap);
     this.add([this._price, this._zone]);
     this._look = new GhostLook(scene, this, this._zone, this._price);
+    this._pulse = new TargetPulse(scene, this);
     scene.add.existing(this);
+  }
+
+  /** The baked target's key (the transform spins a copy of it). */
+  get targetKey(): string {
+    return this._targetKey;
   }
 
   /** Where it is (coins fly here). */
@@ -130,6 +122,7 @@ export class GhostSeat extends Phaser.GameObjects.Container {
   /** Mouse mode: the ghost reads as a button. */
   setButtonLook(mouse: boolean, ready: boolean): void {
     this._look.setMode(mouse, ready);
+    this._pulse.setReady(ready);
   }
 
   /** One refresh: where it stands, its picture, the arc's fill and the price. */
@@ -142,7 +135,6 @@ export class GhostSeat extends Phaser.GameObjects.Container {
     }
     const spot = this._spot;
     if (!spot) return;
-    this._setPicture(s.icon, spot.radius);
     const step = fillStep(s.coins, s.price, GHOST_ARC_STEPS);
     if (step !== this._step) {
       this._step = step;
@@ -177,7 +169,6 @@ export class GhostSeat extends Phaser.GameObjects.Container {
     this._step = -1;
     if (rebuilt) {
       this._buildRing(spot.radius);
-      this._pictureKey = '';
     }
     this._price.setPosition(0, spot.radius + GHOST_PRICE_GAP);
     const zone = this._look.zoneRadius(spot.radius);
@@ -203,63 +194,23 @@ export class GhostSeat extends Phaser.GameObjects.Container {
 
   private _buildRing(radius: number): void {
     this._glow?.destroy();
-    this._backing?.destroy();
-    this._ring?.destroy();
-    this._plus?.destroy();
+    this._target?.destroy();
     this._glow = warmGlow(this.scene, radius * GHOST_GLOW_SPAN, radius).setVisible(false);
     this._look.attachGlow(this._glow);
-    const backKey = `ghost-chair|${Math.round(radius)}`;
-    bakeGraphics(this.scene, backKey, radius + BAKE_PAD, (g) => {
-      g.fillStyle(COLOUR.cloud, GHOST_FILL_ALPHA).fillCircle(0, 0, radius);
-    });
-    this._backing = addBaked(this.scene, backKey);
-    const rimKey = `ghost-rim|${Math.round(radius)}`;
-    bakeGraphics(this.scene, rimKey, radius + GHOST_RING_PX + BAKE_PAD, (g) => {
-      const step = TWO_PI / GHOST_DASHES;
-      for (const [width, colour, alpha] of [
-        [GHOST_RING_PX + RIM_SHADOW_EXTRA, COLOUR.ink, 0.35],
-        [GHOST_RING_PX, COLOUR.cloud, GHOST_RIM_ALPHA],
-      ] as const) {
-        g.lineStyle(width, colour, alpha);
-        for (let i = 0; i < GHOST_DASHES; i++) {
-          g.beginPath();
-          g.arc(0, 0, radius, i * step, i * step + step * GHOST_DASH_SHARE);
-          g.strokePath();
-        }
-      }
-    });
-    this._ring = addBaked(this.scene, rimKey);
-    this._plus = this._buildPlus(radius);
-    this.add([this._glow, this._backing, this._ring, this._plus]);
+    this._targetKey = bakeTarget(this.scene, radius);
+    this._target = addBaked(this.scene, this._targetKey);
+    this._pulse.build(radius);
+    this.add([this._glow, this._target]);
     this._stack();
-  }
-
-  /** The bold plus badge on the rim's upper right: a gold disc with an ink outline and a thick ink plus. */
-  private _buildPlus(radius: number): Phaser.GameObjects.Image {
-    const r = Math.round(radius * GHOST_PLUS_SHARE);
-    const key = `ghost-plus|${r}`;
-    bakeGraphics(this.scene, key, r + BAKE_PAD, (g) => {
-      g.fillStyle(COLOUR.sunnyGold, 1).fillCircle(0, 0, r);
-      g.lineStyle(PLUS_OUTLINE, COLOUR.ink, 1).strokeCircle(0, 0, r);
-      g.lineStyle(r * PLUS_STROKE, COLOUR.ink, 1);
-      g.lineBetween(-r * 0.5, 0, r * 0.5, 0).lineBetween(0, -r * 0.5, 0, r * 0.5);
-    });
-    const reach = radius * GHOST_PLUS_REACH;
-    return addBaked(this.scene, key).setPosition(
-      Math.cos(PLUS_ANGLE) * reach,
-      Math.sin(PLUS_ANGLE) * reach,
-    );
   }
 
   /** Puts the parts in drawing order: backing, ring, arc, picture, then the price and the tap zone. */
   private _stack(): void {
     const order = [
       this._glow,
-      this._backing,
-      this._ring,
+      this._target,
       this._arc,
-      this._picture,
-      this._plus,
+      this._pulse.spark,
       this._overlay,
       this._price,
       this._zone,
@@ -272,29 +223,16 @@ export class GhostSeat extends Phaser.GameObjects.Container {
     this._arc = null;
     // A full arc would hide the dashed rim: once the seat can be bought the glow says so instead.
     if (step <= 0 || step >= GHOST_ARC_STEPS) return;
-    const key = `ghost-arc|${Math.round(radius)}|${step}`;
-    bakeGraphics(this.scene, key, radius + GHOST_ARC_PX + BAKE_PAD, (g) => {
+    const rim = radius + TARGET_LOOK.arcGap;
+    const key = `ghost-arc|${Math.round(rim)}|${step}`;
+    bakeGraphics(this.scene, key, rim + GHOST_ARC_PX + BAKE_PAD, (g) => {
       g.lineStyle(GHOST_ARC_PX, step >= GHOST_ARC_STEPS ? COLOUR.mintGreen : COLOUR.sunnyGold, 1);
       g.beginPath();
-      g.arc(0, 0, radius, TOP, TOP + (TWO_PI * step) / GHOST_ARC_STEPS);
+      g.arc(0, 0, rim, TOP, TOP + (TWO_PI * step) / GHOST_ARC_STEPS);
       g.strokePath();
     });
     this._arc = addBaked(this.scene, key);
     this.add(this._arc);
-    this._stack();
-  }
-
-  private _setPicture(icon: InstrumentIconId | undefined, radius: number): void {
-    const key = icon ? SPRITE_KEYS.instrumentIcon(icon) : '';
-    if (key === this._pictureKey && this._picture) return;
-    if (!key || !this.scene.textures.exists(key)) return;
-    this._pictureKey = key;
-    this._picture?.destroy();
-    const image = this.scene.add.image(0, 0, key).setAlpha(GHOST_ALPHA);
-    const size = radius * GHOST_PICTURE_SHARE;
-    image.setScale(Math.min(size / image.width, size / image.height));
-    this._picture = image;
-    this.add(image);
     this._stack();
   }
 }
