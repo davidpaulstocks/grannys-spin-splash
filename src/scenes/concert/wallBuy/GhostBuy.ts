@@ -20,6 +20,7 @@ import { chargeStep } from './ghostCharge';
 import { ARC_PULSE_MS, ARC_PULSE_SCALE, CATCH_LOOKAHEAD_S } from './ghostCatch.data';
 import { catchOffset, catchOn, catchParams, isPerfectCatch, type CatchParams } from './ghostCatch';
 import { GHOST_CHARGE_STEPS } from './ghostCharge.data';
+import { zoneOfHit, type BullseyeZone } from './bullseyeRules';
 import { GhostChargeView } from './GhostChargeView';
 import type { GhostPort } from './GhostPort';
 
@@ -38,6 +39,7 @@ export class GhostBuy {
   private _catch: { params: CatchParams; startedAt: number } | null = null;
   private _target: { x: number; y: number; radius: number } | null = null;
   private _result: CatchResult | null = null;
+  private _zone: BullseyeZone | null = null;
   private _step = 0;
 
   /**
@@ -67,6 +69,13 @@ export class GhostBuy {
     const r = this._result;
     this._result = null;
     return r;
+  }
+
+  /** The zone of the hit that bought the seat, once (null when it was bought another way): measured against the real crosshair. */
+  takeZone(): BullseyeZone | null {
+    const z = this._zone;
+    this._zone = null;
+    return z;
   }
 
   /**
@@ -144,6 +153,9 @@ export class GhostBuy {
     const c = this._catch;
     const t = this._target ?? this._seat?.home;
     const hit = this._port.lastHit;
+    const seat = this._seat;
+    if (t && seat)
+      this._zone = zoneOfHit(this._port.hand() ?? hit, seat.point, seat.home?.radius ?? t.radius);
     if (c && t) {
       const perfect =
         hit !== null &&

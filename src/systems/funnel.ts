@@ -167,6 +167,11 @@ export function helpersStarted(count: number): void {
   poki.measure('helpers', String(Math.min(6, Math.max(0, count))), 'start');
 }
 
+/** A seat bought off the target, once per seat: `chair/zone/<bullseye|great|good>`. */
+export function chairZone(zone: 'bullseye' | 'great' | 'good'): void {
+  poki.measure('chair', 'zone', zone);
+}
+
 /** The aim swept across a visitor and it linked the chain, once a show: `sweep/<chain length 2..8>/start`. */
 export function sweepStarted(chain: number): void {
   poki.measure('sweep', String(Math.min(8, Math.max(2, chain))), 'start');

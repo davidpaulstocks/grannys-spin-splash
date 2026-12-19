@@ -13,8 +13,8 @@ export interface GhostSpot {
 
 /** A seat's picture fills this share of its cell's shorter side (as in `fitScaleForBand`), and the ring is a little inside it. */
 const CELL_SHARE = 0.42;
-const RING_SHARE = 1.05;
-const MIN_RADIUS = 40;
+const RING_SHARE = 1.1;
+const MIN_RADIUS = 48;
 const MAX_RADIUS = 96;
 /** The ring breathes up to this much bigger than its radius. */
 const RING_PULSE = 1.12;

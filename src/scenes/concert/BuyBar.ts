@@ -35,7 +35,8 @@ import { BuyTeaching } from './teach/BuyTeaching';
 import { seatIcon, seatPicture } from './seatPicture';
 import { CrateDriver } from './wallBuy/CrateDriver';
 import { GhostBuy } from './wallBuy/GhostBuy';
-import { perfectRefund } from './wallBuy/ghostCatch';
+import { transform } from './wallBuy/BullseyeFx';
+import { rewardHit } from './wallBuy/hitReward';
 import { setCoinTarget } from './coinTarget';
 import type { GhostPort } from './wallBuy/GhostPort';
 import { WallBuy } from './wallBuy/WallBuy';
@@ -94,13 +95,6 @@ export class BuyBar {
     this._refresh();
   }
 
-  /** A perfect catch: a few coins back (a twentieth of the price) and a cheer. */
-  private _perfectCatch(price: number): void {
-    if (this._gb.takeResult() !== 'perfect') return;
-    this._c.bank.give(perfectRefund(price));
-    this._gb.perfectFx(this._ghost.point);
-  }
-
   /** One frame: reads the state a few times a second. */
   update(deltaMs: number): void {
     this._gb.update(deltaMs);
@@ -123,6 +117,9 @@ export class BuyBar {
     if (price === null || price === undefined || have < price) return;
     this._busy = true;
     const to = (kind === 'seat' ? this._ghost.point : this._crate.point) ?? this._c.counter();
+    const seatAt = { ...this._ghost.point };
+    const seatRadius = this._ghost.home?.radius ?? 0;
+    const seatKey = this._ghost.targetKey;
     const from = this._c.counter();
     if (kind === 'seat') {
       this._ghost.pop();
@@ -130,7 +127,18 @@ export class BuyBar {
     } else this._crate.burst();
     const bought = this._c.buy(kind);
     if (bought) {
-      if (kind === 'seat') this._perfectCatch(price);
+      if (kind === 'seat') {
+        rewardHit(
+          this._c.scene,
+          this._c.bank,
+          this._c.run.placeId,
+          this._gb,
+          price,
+          seatAt,
+          seatRadius,
+        );
+        transform(this._c.scene, seatAt, seatRadius, seatKey, this._pictures.get('seat') ?? null);
+      }
       if (kind === 'blaster') markPaidBlasterBought(Date.now());
       this._teach.bought(kind, from, this._ghost.home, this._pictures.get('seat') ?? null);
       pourCoins({

@@ -49,6 +49,10 @@ function longestWait(r: SimResult, from: number, to: number): number {
   );
 }
 
+// The sim leaves out the target's coins back (wallBuy/bullseyeRules: 60% / 40% / 20% of a seat's
+// price for a bullseye / great / good hit, never past three seats' worth a place). Modelled at a mean
+// zone share of 0.25 (MEAN_ZONE_SHARE) it is a small rebate on seat prices that the numbers below
+// do not count, so they are on the safe side.
 describe('the Concert economy simulation (strategy report section 7.2)', () => {
   it('makes the first musician affordable within 4 s of the first input', () => {
     expect(middling.firstAffordableAt).toBeLessThanOrEqual(4);
