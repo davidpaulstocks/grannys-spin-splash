@@ -10,6 +10,7 @@ import { handPicture } from '../../../ui/GhostFinger';
 import { BAKED_SCALE } from '../../../utils/bake';
 import type { ConcertKit } from '../concertKit.types';
 import type { ObjectiveGuide } from './ObjectiveGuide';
+import type { IdlePing } from './IdlePing';
 import { mouseCoachShows } from './mouseCoachRules';
 import { TEACH_DEPTH } from './teach.data';
 import { pulseRing } from './teachArt';
@@ -32,6 +33,7 @@ export class MouseCoach {
     private readonly _kit: ConcertKit,
     private readonly _firstEver: boolean,
     private readonly _objective: ObjectiveGuide,
+    private readonly _ping: IdlePing,
   ) {
     const scene = _kit.scene;
     this._openedAt = scene.time.now;
@@ -59,13 +61,14 @@ export class MouseCoach {
       target !== null &&
       at !== null &&
       !this._objective.settled &&
-      mouseCoachShows({
-        touch: kit.input.isTouchAim(),
-        outside: kit.input.mouseOutside(),
-        aimedEver: this._aimedEver || kit.input.hasAimed(),
-        sinceOpenMs: now - this._openedAt,
-        firstEver: this._firstEver,
-      });
+      (this._ping.handShown ||
+        mouseCoachShows({
+          touch: kit.input.isTouchAim(),
+          outside: kit.input.mouseOutside(),
+          aimedEver: this._aimedEver || kit.input.hasAimed(),
+          sinceOpenMs: now - this._openedAt,
+          firstEver: this._firstEver,
+        }));
     if (wanted !== this._shown) {
       this._shown = wanted;
       kit.scene.tweens.killTweensOf([this._hand, this._ring]);

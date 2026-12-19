@@ -11,8 +11,8 @@ describe('which window events pause', () => {
     for (const facts of [desktop, phone, phoneFrame])
       expect(awayPauses('hidden', facts)).toBe(true);
   });
-  it('a blur pauses a computer only', () => {
-    expect(awayPauses('blur', desktop)).toBe(true);
+  it('a blur never pauses, on a computer or a phone (iframe focus changes are not the player)', () => {
+    expect(awayPauses('blur', desktop)).toBe(false);
     expect(awayPauses('blur', phone)).toBe(false);
     expect(awayPauses('blur', phoneFrame)).toBe(false);
   });

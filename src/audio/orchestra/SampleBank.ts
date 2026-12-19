@@ -9,6 +9,7 @@
  * synthesised pluck — the game is never silent and never waits.
  */
 
+import { fetchWithTimeout, retryDelayMs } from './sampleRetry';
 import type { InstrumentId } from './score.types';
 import { CENTS_PER_SEMITONE } from './synth/synthKit.data';
 import { playbackRateFor } from './theory';
@@ -90,9 +91,7 @@ export class SampleBank {
 
   /** Fetches and decodes the sprite. Safe to call repeatedly; failures are swallowed (see class comment). */
   load(): Promise<void> {
-    this._loading ??= this._load().catch((err: unknown) => {
-      console.warn('[orchestra] samples unavailable, using fallback voices', err);
-    });
+    this._loading ??= this._loadWithRetries();
     return this._loading;
   }
 
@@ -159,6 +158,21 @@ export class SampleBank {
   private _hurry: (() => void) | null = null;
   private _hurried = false;
 
+  /** The core sprite, tried again quietly in the background when it fails; the game plays on stand-in voices meanwhile. */
+  private async _loadWithRetries(): Promise<void> {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        await this._load();
+        return;
+      } catch (err) {
+        const wait = retryDelayMs(attempt);
+        console.warn('[orchestra] samples unavailable, using fallback voices', err);
+        if (wait === null) return;
+        await new Promise<void>((resolve) => setTimeout(resolve, wait));
+      }
+    }
+  }
+
   private async _load(): Promise<void> {
     await this._loadSprite(CORE_SPRITE.index, CORE_SPRITE.dir);
     // The other bands' recordings are not needed in the Garden, and decoding them in a new
@@ -180,11 +194,11 @@ export class SampleBank {
 
   /** Fetches one sprite and its index, and adds its instruments to the bank. */
   private async _loadSprite(indexUrl: string, audioDir: string): Promise<void> {
-    const indexResponse = await fetch(indexUrl);
+    const indexResponse = await fetchWithTimeout(indexUrl);
     if (!indexResponse.ok) throw new Error(`${indexUrl}: HTTP ${indexResponse.status}`);
     const index = (await indexResponse.json()) as SpriteIndex;
 
-    const audioResponse = await fetch(audioDir + index.file);
+    const audioResponse = await fetchWithTimeout(audioDir + index.file);
     if (!audioResponse.ok) throw new Error(`${index.file}: HTTP ${audioResponse.status}`);
     const sprite = await decode(await audioResponse.arrayBuffer(), index.sampleRate);
 

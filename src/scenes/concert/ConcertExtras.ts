@@ -34,6 +34,7 @@ import type { ConcertKit } from './concertKit.types';
 import type { ConcertRun } from './concertFrame';
 import { PassiveIncome, passiveLabel, passiveRate } from './passiveIncome';
 import { ChairGuide } from './teach/ChairGuide';
+import { IdlePing } from './teach/IdlePing';
 import { MouseCoach } from './teach/MouseCoach';
 import { takeSizeRestart } from '../../utils/concertResize';
 import { SoundProbe } from './surprise/soundProbe';
@@ -61,6 +62,7 @@ export class ConcertExtras {
   private readonly _flyers: FlyerDirector;
   private readonly _chairGuide: ChairGuide;
   private readonly _mouseCoach: MouseCoach;
+  private readonly _idlePing: IdlePing;
   private readonly _verb: ConcertVerb;
   private readonly _touch: ConcertTouch;
   private readonly _mercy: ConcertMercy;
@@ -131,7 +133,13 @@ export class ConcertExtras {
         _kit.wall.spinners.length < _run.totalSeats &&
         this._bank.coins >= CONCERT_ECONOMY.seatPrice(_run.placeId, _kit.wall.spinners.length + 1),
     );
-    this._mouseCoach = new MouseCoach(_kit, freshLaunch(save), this._chairGuide.objective);
+    this._idlePing = new IdlePing(_kit, this._chairGuide.objective);
+    this._mouseCoach = new MouseCoach(
+      _kit,
+      freshLaunch(save),
+      this._chairGuide.objective,
+      this._idlePing,
+    );
   }
 
   /** The "+N/s" the HUD shows under the bank (empty until a place is restored). */
@@ -164,6 +172,7 @@ export class ConcertExtras {
     this._weather.holdNatural = ladder || thrown;
     this._ladder.update();
     this._chairGuide.update(this._kit.scene.time.now, this._weather.playMs);
+    this._idlePing.update(this._kit.scene.time.now, this.busy());
     this._mouseCoach.update(this._kit.scene.time.now);
     this._touch.update(this._kit.scene.time.now, delta);
     this._mercy.update(delta);

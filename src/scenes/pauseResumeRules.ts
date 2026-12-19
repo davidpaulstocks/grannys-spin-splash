@@ -24,3 +24,14 @@ export function focusResumes(cause: PauseCause): boolean {
 export function reenterResumes(cause: PauseCause, leftDuringPause: boolean): boolean {
   return leftDuringPause || cause === 'away';
 }
+
+/**
+ * A pause the player did not ask for (the tab was hidden) resumes this long after the page is
+ * visible again, even if no focus or pointer event arrives (an iframe may never regain focus), ms.
+ */
+export const AWAY_AUTO_RESUME_MS = 1000;
+
+/** True when an away pause should resume now: the page is visible and it has been so long enough. */
+export function awayAutoResumes(cause: PauseCause, visibleForMs: number): boolean {
+  return cause === 'away' && visibleForMs >= AWAY_AUTO_RESUME_MS;
+}

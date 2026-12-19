@@ -22,7 +22,14 @@ import { addBaked, bakeGraphics } from '../utils/bake';
 import { COLOUR } from '../utils/colour';
 import { menuMusic, MENU_LEVELS } from '../audio/MenuMusic';
 import { DURATION } from '../utils/tween';
-import { AWAY_RECHECK_MS, clickResumes, focusResumes, reenterResumes } from './pauseResumeRules';
+import {
+  AWAY_AUTO_RESUME_MS,
+  AWAY_RECHECK_MS,
+  awayAutoResumes,
+  clickResumes,
+  focusResumes,
+  reenterResumes,
+} from './pauseResumeRules';
 import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH } from '../utils/view';
 
 const DIM_ALPHA = 0.7;
@@ -159,7 +166,23 @@ export class PauseScene extends Phaser.Scene {
     this.time.delayedCall(AWAY_RECHECK_MS, () => {
       if (focusResumes(this._cause) && document.hasFocus() && !document.hidden) this._resume();
     });
+    // An accidental (away) pause never waits for a press: one second after the page is visible it carries on.
+    let visibleSince = document.hidden ? -1 : this.time.now;
+    const vis = (): void => {
+      visibleSince = document.hidden ? -1 : this.time.now;
+    };
+    document.addEventListener('visibilitychange', vis);
+    const auto = this.time.addEvent({
+      delay: AWAY_AUTO_RESUME_MS / 4,
+      loop: true,
+      callback: () => {
+        if (visibleSince >= 0 && awayAutoResumes(this._cause, this.time.now - visibleSince))
+          this._resume();
+      },
+    });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      auto.remove();
+      document.removeEventListener('visibilitychange', vis);
       window.removeEventListener('focus', back);
       document.removeEventListener('visibilitychange', back);
     });

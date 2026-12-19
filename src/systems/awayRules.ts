@@ -1,8 +1,10 @@
 /**
- * Which window events pause the game (pure, unit-tested). A computer pauses when the tab is hidden
- * or the window loses focus. A phone is different: Poki's frame, the address bar, a notification
- * shade or a keyboard fire `blur` while the player is still playing, so there only a hidden
- * document pauses (Poki's phone playtest: players left a game that had paused for no reason).
+ * Which window events pause the game (pure, unit-tested). Only a hidden document pauses (a tab
+ * switch or a minimised window). A plain `blur` never does, on any device: Poki's own HTML5 guide
+ * asks for no pause on focus loss (it asks only for gameplayStop and a muted, input-free game
+ * around ads), and the game runs inside Poki's iframe, where focus changes whenever the page
+ * around it is clicked or its recorder runs. Poki's desktop playtest showed a pause card appearing
+ * for players who had done nothing, and both left within seconds.
  */
 
 /** An upright frame no wider than this is a phone, or Poki's phone preview on a computer, CSS px. */
@@ -21,7 +23,7 @@ export function isPhoneLike(facts: AwayFacts): boolean {
   return facts.handheld || (facts.height > facts.width && facts.width <= PHONE_FRAME_MAX_WIDTH);
 }
 
-/** Whether a window event pauses: a hidden document always, a plain blur only away from phones. */
-export function awayPauses(event: 'blur' | 'hidden', facts: AwayFacts): boolean {
-  return event === 'hidden' || !isPhoneLike(facts);
+/** Whether a window event pauses: a hidden document only; a blur never does, on any device. */
+export function awayPauses(event: 'blur' | 'hidden', _facts: AwayFacts): boolean {
+  return event === 'hidden';
 }

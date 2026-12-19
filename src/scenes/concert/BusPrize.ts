@@ -11,13 +11,13 @@ import { GUN_LADDER } from '../../entities/gun/gun.data';
 import { fetchGunArt } from '../../entities/gun/gunArtLoader';
 import { saveManager } from '../../systems/SaveManager';
 import { paintedCoin } from '../../ui/coinArt';
-import { showGunReveal } from '../../ui/GunReveal';
 import { SPRITE_KEYS } from '../../assets/keys';
 import { COLOUR_HEX } from '../../utils/colour';
 import { formatCount } from '../../utils/formatCount';
 import { EASE } from '../../utils/tween';
 import { textStyle } from '../../utils/typography';
 import type { ClimaxFx } from '../show/climax/ClimaxFx';
+import { showChestReveal } from './chest/ChestReveal';
 import { BUS_CHEST_MS, BUS_DEPTH, CHEST } from './bus.data';
 import { chestKey } from './busArt';
 import type { SaveData } from '../../types/save';
@@ -107,15 +107,16 @@ function showBlaster(c: BusPrizeConfig, blasterId: string | null, before: string
     return;
   }
   c.onReveal?.();
-  showGunReveal(scene, {
+  // A short slam over the map, never the long film: the chest and the map stay visible behind it.
+  showChestReveal(scene, {
     gunId: blasterId,
     previousGunId: before,
+    from: c.screenAt?.() ?? { x: scene.scale.width / 2, y: scene.scale.height / 2 },
     // The prize is put in Granny's hands only when it is stronger than what she holds.
     onUse: () => {
       if (rung(blasterId) <= rung(before)) return;
       saveManager.save({ ...saveManager.load(), selectedGunId: blasterId });
     },
-    onLater: () => undefined,
     onClosed: c.onDone,
   });
 }
