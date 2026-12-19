@@ -29,7 +29,6 @@ import { queueUiArt } from './concert/uiArt';
 import { drawWorldBackground, preloadWorldBackground } from '../entities/world/worldBackgrounds';
 import { saveManager } from '../systems/SaveManager';
 import type { ShowSceneData } from '../types/sceneData';
-import { COLOUR } from '../utils/colour';
 import { takeSeat, warmOpening } from './concert/concertBand';
 import { loadCappedSave } from './concert/bankCap';
 import { BuyBar } from './concert/BuyBar';
@@ -58,7 +57,7 @@ import { seatsFor } from './concert/concertRules';
 import { currentPlaceId, isComplete, placeState } from './concert/concertState';
 import { menusOpen } from './concert/surprise/menuRules';
 import { bindPauseHandlers } from './game/pauseHandlers';
-import { showLoadingBar } from './map/mapLoading';
+import { concertReady, queueSeatIcons, showConcertLoading } from './concert/concertLoad';
 import { closeShowMusic, openShowMusic } from './show/showMusic';
 import { queueShowPictures } from './show/showPictures';
 import { armPlayStart } from './concert/gestureStart';
@@ -107,10 +106,8 @@ export class ConcertScene extends Phaser.Scene {
     preloadWorldBackground(this, this._world.id);
     queueUiArt(this);
     queueHelperFace(this, save);
-    if (this.load.list.size > 0) {
-      this.cameras.main.setBackgroundColor(COLOUR.cloud);
-      showLoadingBar(this);
-    }
+    queueSeatIcons(this, this._world.id);
+    showConcertLoading(this);
   }
 
   create(): void {
@@ -196,6 +193,7 @@ export class ConcertScene extends Phaser.Scene {
       },
     );
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this._shutdown());
+    concertReady();
   }
 
   override update(time: number, delta: number): void {

@@ -28,6 +28,8 @@ import { saveManager } from '../systems/SaveManager';
 import { concertActive, drySpellActive, mapLink, pageSearch } from '../systems/testSave';
 import type { GameSceneData, ShowSceneData } from '../types/sceneData';
 import { view } from '../utils/view';
+import { scheduleDeferredArt } from '../systems/deferredArt';
+import { bootArtPlan } from '../systems/leanBoot';
 import { concertBootScene, concertPlaceFor } from './concert/concertRouting';
 
 /**
@@ -88,10 +90,12 @@ export class BootScene extends Phaser.Scene {
     this._buildLoadingBar();
     // The orchestra's instruments decode in the background and never hold
     // the loading bar — play starts as soon as the art is in.
-    audioOrchestra.preload();
+    // A Concert launch starts it after the art (create), so the two do not share a phone's bandwidth.
+    const plan = bootArtPlan(this._leanToConcert());
+    if (!plan.audioAfterArt) audioOrchestra.preload();
 
     // Every granny's portrait (the pickers show them all); the playing poses only for the one in use.
-    for (const g of GRANNY_DEFS) queueGrannyPoses(this, g.id, ['front']);
+    if (plan.grannyFronts) for (const g of GRANNY_DEFS) queueGrannyPoses(this, g.id, ['front']);
     queueGrannyPoses(this, saveManager.load().selectedGrannyId);
     // Only the guns the player owns and the next few to save for: the rest of the eighty are
     // fetched when the Shop shows them (gunArtLoader.ts).
@@ -99,19 +103,21 @@ export class BootScene extends Phaser.Scene {
     // Every world's small picture (the tiles), but only the backdrop and the visitors of the world
     // the player lands in: the rest are fetched when their world is opened (worldBackgrounds.ts).
     const firstWorld = firstWorldId();
-    for (const w of WORLD_DEFS) preloadWorldThumb(this, w.id);
+    if (plan.worldThumbs) for (const w of WORLD_DEFS) preloadWorldThumb(this, w.id);
     preloadWorldBackground(this, firstWorld);
     queueVisitorArt(this, firstWorld);
     // Painted instruments for the spinners — only the ones that exist, so an
     // icon not yet painted costs no 404 and its spinner keeps the drawn badge.
-    for (const icon of INSTRUMENT_ART_READY) {
+    for (const icon of plan.allInstruments ? INSTRUMENT_ART_READY : []) {
       this.load.image(SPRITE_KEYS.instrumentIcon(icon), SPRITE_KEYS.instrumentIconPath(icon));
     }
     this.load.image(SPRITE_KEYS.goldenSpinner, SPRITE_KEYS.goldenSpinnerPath);
-    this.load.image(SPRITE_KEYS.titleWordmark, 'sprites/ui/wordmark.webp');
+    if (plan.titleArt) this.load.image(SPRITE_KEYS.titleWordmark, 'sprites/ui/wordmark.webp');
     this.load.image(SPRITE_KEYS.hintHand, SPRITE_KEYS.hintHandPath);
     // The Shop's swirl frame: the one painted for the way the screen is held (the other is fetched if the phone is turned).
-    if (view.portrait) {
+    if (!plan.titleArt) {
+      // Lean boot: the menus' flourish is fetched with the rest, in the background.
+    } else if (view.portrait) {
       this.load.image(SPRITE_KEYS.titleFlourishTall, SPRITE_KEYS.titleFlourishTallPath);
     } else {
       this.load.image(SPRITE_KEYS.titleFlourish, SPRITE_KEYS.titleFlourishPath);
@@ -125,7 +131,12 @@ export class BootScene extends Phaser.Scene {
   create(): void {
     setGrannyJoinByPath(concertActive());
     poki.gameLoadingFinished();
-    hideLoadingScreen();
+    // A launch into the Concert keeps the page's loading screen up until that scene's first frame.
+    const lean = this._leanToConcert();
+    if (lean) {
+      audioOrchestra.preload();
+      scheduleDeferredArt(this.game, ['ConcertScene', 'TourBus']);
+    } else hideLoadingScreen();
     // A first-ever launch goes straight into the first gig (the owner, 2026-12-07, reversing the day
     // before: "for Poki to hook players from the beginning, maybe we need to get them blasting from
     // the beginning"; Poki scores the share of visitors who reach play). Everyone else lands on Home.
@@ -191,6 +202,15 @@ export class BootScene extends Phaser.Scene {
       gig: 0,
     };
     this.scene.start('GameScene', firstGig);
+  }
+
+  /** True when this launch goes straight into a Concert place (no test link takes it elsewhere). */
+  private _leanToConcert(): boolean {
+    const search = pageSearch();
+    if (!concertActive()) return false;
+    if (listenLink(search) || mapLink(search) || showLink(search) || reviewLink(search))
+      return false;
+    return concertBootScene(saveManager.load()).key === 'ConcertScene';
   }
 
   /** Feeds the real loading progress to the bar on the page (index.html), which stands over the canvas. */

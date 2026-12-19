@@ -42,3 +42,9 @@ export function hideLoadingScreen(): void {
   screen.classList.add(GONE_CLASS);
   window.setTimeout(() => screen.remove(), FADE_MS);
 }
+
+/** True while the page's loading screen is still showing. */
+export function loadingScreenUp(): boolean {
+  const screen = document.getElementById(SCREEN_ID);
+  return screen !== null && !screen.classList.contains(GONE_CLASS);
+}
