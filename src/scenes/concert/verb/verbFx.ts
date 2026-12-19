@@ -4,6 +4,7 @@ import type Phaser from 'phaser';
 
 import { LOW_POWER } from '../../../config';
 import { impactPoolFor } from '../../../entities/waterParticle/impactPool';
+import { beginNudge, endNudge, setNudge } from '../../../utils/cameraNudge';
 import { EASE } from '../../../utils/tween';
 import { DROPLET, DROPLETS, DROPLETS_LOW, HIT_RING, LOCK_RING, NUDGE } from './verb.data';
 
@@ -85,13 +86,10 @@ export function lockRing(
   });
 }
 
-/** Where a camera rests while nudges are under way, and how many are. */
-const nudges = new WeakMap<Phaser.Cameras.Scene2D.Camera, { x: number; y: number; live: number }>();
-
 /**
- * The picture leans a hair toward the hit and settles back (not on phones). Each nudge returns to
- * the camera's resting place, not to wherever a nudge still under way had left it, so a stream of
- * quick hits can never walk the picture off centre.
+ * The picture leans a hair toward the hit and settles back (not on phones). A nudge only lays an
+ * offset on the camera's fit and takes it off again (`utils/cameraNudge.ts`), so quick hits can
+ * never walk the picture off centre and a refit of the screen in the middle of one is not undone.
  */
 export function nudgeToward(scene: Phaser.Scene, dx: number, dy: number): void {
   if (LOW_POWER) return;
@@ -108,24 +106,20 @@ export function nudgeCamera(
 ): void {
   const cam = scene.cameras.main;
   const len = Math.hypot(dx, dy) || 1;
-  let rest = nudges.get(cam);
-  if (!rest || rest.live === 0) {
-    rest = { x: cam.scrollX, y: cam.scrollY, live: 0 };
-    nudges.set(cam, rest);
-  }
-  const home = rest;
-  home.live += 1;
-  const done = (): void => {
-    home.live -= 1;
-    if (home.live === 0) cam.setScroll(home.x, home.y);
-  };
+  const ux = dx / len;
+  const uy = dy / len;
+  const run = beginNudge(cam);
+  const lean = { t: 0 };
+  const done = (): void => endNudge(cam, run, ux, uy);
   scene.tweens.add({
-    targets: cam,
-    scrollX: home.x + (dx / len) * px,
-    scrollY: home.y + (dy / len) * px,
+    targets: lean,
+    t: px,
     duration: ms,
     yoyo: true,
     ease: EASE.standardOut,
+    onUpdate: () => {
+      setNudge(cam, run, ux, uy, lean.t);
+    },
     onComplete: done,
     onStop: done,
   });

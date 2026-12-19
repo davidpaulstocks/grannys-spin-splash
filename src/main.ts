@@ -28,6 +28,7 @@ import type { MapDebug } from './dev/mapDebug';
 import type { ConcertDebug } from './dev/concertDebug';
 import type { ShowDebug } from './dev/showDebug';
 import { ConcertLayoutWatch } from './utils/concertResize';
+import { installPauseWatchdog } from './systems/pauseWatchdog';
 import { setViewSize, view } from './utils/view';
 import * as poki from './poki';
 import { BootScene } from './scenes/BootScene';
@@ -133,8 +134,8 @@ async function boot(): Promise<void> {
       PauseScene,
     ],
   });
-  // One bad frame must not freeze the game for good (systems/loopGuard.ts).
-  guardLoop(game);
+  guardLoop(game); // one bad frame must not freeze the game for good
+  installPauseWatchdog(game); // resumes a play scene paused with no pause screen
 
   // Every scene's camera shows the 1280x720 logical area at the render
   // scale (see RENDER_SCALE). Hooked here, once, rather than in each scene's

@@ -2,6 +2,7 @@
 
 import Phaser from 'phaser';
 
+import { noteRefit } from './utils/cameraNudge';
 import { COLOUR_HEX } from './utils/colour';
 import { setViewSize, view, viewSizeFor, type ViewSize } from './utils/view';
 
@@ -108,6 +109,7 @@ export function fitCameraToLogicalSize(scene: Phaser.Scene): void {
   camera.setZoom(RENDER_SCALE);
   camera.setScroll(-(camera.width - GAME_WIDTH) / 2, -(camera.height - GAME_HEIGHT) / 2);
   SCENE_FITS.get(scene)?.(camera);
+  noteRefit(camera);
 }
 
 /** A scene's own adjustment to the standard fit, re-applied whenever the fit is (a start, a resize). */
