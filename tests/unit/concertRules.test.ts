@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { MAP_PLACES } from '../../src/entities/world/mapPlaces.data';
 import {
   buyBarShown,
+  crateHintShare,
+  crateOpenable,
   nextMilestone,
   nextPlaceId,
   openingState,
@@ -74,6 +76,28 @@ describe('the buy bar', () => {
   });
   it('never shows BLASTER when every blaster is owned', () => {
     expect(buyBarShown({ ...base, nextBlasterPrice: null, padlocks: 2 }).blaster).toBe(false);
+  });
+});
+
+describe('the blaster crate shows only when it can be opened', () => {
+  const g = { coins: 1000, price: 1000, paused: false, blockedByPlaceEnd: false };
+  it('opens at the price and not a coin before', () => {
+    expect(crateOpenable(g)).toBe(true);
+    expect(crateOpenable({ ...g, coins: 999 })).toBe(false);
+  });
+  it('is never openable in the pause, at a place end, under a lock or with nothing left to buy', () => {
+    expect(crateOpenable({ ...g, paused: true })).toBe(false);
+    expect(crateOpenable({ ...g, blockedByPlaceEnd: true })).toBe(false);
+    expect(crateOpenable({ ...g, locked: true })).toBe(false);
+    expect(crateOpenable({ ...g, price: null })).toBe(false);
+  });
+  it('shows the progress icon only while saving, and never when a blocker or the open crate says otherwise', () => {
+    expect(crateHintShare({ ...g, coins: 100 })).toBeNull();
+    expect(crateHintShare({ ...g, coins: 500 })).toBeCloseTo(0.5);
+    expect(crateHintShare({ ...g, coins: 1000 })).toBe(1);
+    expect(crateHintShare({ ...g, coins: 500, paused: true })).toBeNull();
+    expect(crateHintShare({ ...g, coins: 500, blockedByPlaceEnd: true })).toBeNull();
+    expect(crateHintShare({ ...g, coins: 500, price: null })).toBeNull();
   });
 });
 

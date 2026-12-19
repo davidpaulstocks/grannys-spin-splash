@@ -8,7 +8,7 @@ import type { Spinner } from '../../../entities/spinner/Spinner';
 import { EASE } from '../../../utils/tween';
 
 /** How much wider and shorter the picture gets, and how long it takes to settle, ms. */
-export const HIT_SQUASH = 0.1;
+export const HIT_SQUASH = 0.17;
 export const HIT_SQUASH_MS = 120;
 /** A strike's own bigger jump is running while squash is above this: leave it alone. */
 const BUSY = 0.02;

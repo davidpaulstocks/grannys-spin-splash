@@ -22,6 +22,7 @@ import { bandleaderFor } from '../../entities/bandleader/bandleader.data';
 import { queueGrannyPoses } from '../../entities/granny/grannyArtLoader';
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { adManager } from '../../systems/AdManager';
+import { busSkipped } from '../../systems/funnel';
 import { saveManager } from '../../systems/SaveManager';
 import { COLOUR } from '../../utils/colour';
 import { queuePicture } from '../../utils/onDemandArt';
@@ -41,12 +42,13 @@ import type { TourBusData } from './busDeparture';
 import { busBreakDue, busPlan, type BusPlan } from './busRules';
 import { openRecordPrize } from './bus/busOpenPrize';
 import { aheadPlan } from './path/anticipationRules';
+import { lingerMs, placeNumber } from './complete/completeRules';
+import { RideExtras } from './complete/RideExtras';
 import { CONCERT_SCENE } from './concertRouting';
 import { nextPlaceId } from './concertRules';
 
 /** Rides taken in this session (the page's life): the first never asks for a commercial break. */
 let ridesThisSession = 0;
-
 const READY_POLL_MS = 60;
 /** The loading screen only shows if the next place is still not ready after this long. */
 const LOADING_AFTER_MS = 250;
@@ -56,6 +58,7 @@ export class TourBus extends Phaser.Scene {
   private _plan: BusPlan = { chest: false, toGo: 0 };
   private _route: BusRoute | null = null;
   private _stage: BusMapStage | null = null;
+  private _extras: RideExtras | null = null;
   private _pill!: BusToGo;
   private _nextReady = false;
   private _dt = 0;
@@ -76,6 +79,7 @@ export class TourBus extends Phaser.Scene {
     this._first = ridesThisSession === 0;
     this._startedAt = 0;
     this._stage = null;
+    this._extras = null;
     this._plan = busPlan(saveManager.load());
     this._route = routeFor(this._fromId, this._plan.chest);
   }
@@ -114,7 +118,10 @@ export class TourBus extends Phaser.Scene {
       if (!this._holdSpeed && skipAllowed(this.time.now - this._startedAt, this._first))
         this._speedUp();
     });
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this._stage?.destroy(true));
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this._extras?.destroy();
+      this._stage?.destroy(true);
+    });
     void this._ride().catch(() => this._finish());
   }
 
@@ -125,6 +132,7 @@ export class TourBus extends Phaser.Scene {
 
   /** A tap makes the rest of the ride run fast. */
   private _speedUp(): void {
+    busSkipped(this._fromId);
     this.tweens.timeScale = SKIP_SPEED;
     this.time.timeScale = SKIP_SPEED;
   }
@@ -134,7 +142,10 @@ export class TourBus extends Phaser.Scene {
     const route = this._route;
     const save = saveManager.load();
     if (!route) return this._finish();
-    const phases = ridePhases(this._plan.chest, this._first);
+    const phases = {
+      ...ridePhases(this._plan.chest, this._first),
+      linger: lingerMs(placeNumber(this._fromId)),
+    };
     this._startedAt = this.time.now;
     bakeBusArt(this);
     ensureMapProps(this);
@@ -150,8 +161,17 @@ export class TourBus extends Phaser.Scene {
     ridesThisSession += 1;
     if (busBreakDue(ridesThisSession)) await adManager.playCommercialBreak(AD_MUTE_HOOKS);
     stage.begin();
-    if (!this._plan.chest) this._pill.show(this._plan.toGo);
+    this._extras = new RideExtras(
+      this,
+      stage,
+      route,
+      this._fromId,
+      this._plan.chest,
+      phases.linger,
+    );
+    this._extras.begin();
     await this._wait(phases.linger);
+    if (!this._plan.chest) this._pill.show(this._plan.toGo);
     stage.hopAboard();
     if (route.stopAt !== null) {
       await this._drive(0, route.stopAt, phases.toChest);
@@ -163,6 +183,7 @@ export class TourBus extends Phaser.Scene {
       await this._drive(0, 1, phases.drive);
     }
     if (route.toIsPlace) {
+      this._extras?.arrive();
       await stage.arrive();
       this._startNext();
       await this._wait(Math.max(0, phases.arrive - FLAG.growMs));
@@ -270,6 +291,7 @@ export class TourBus extends Phaser.Scene {
         onUpdate: () => {
           stage.bus.setProgress(run.p, this._dt);
           stage.follow(run.p);
+          this._extras?.drive(run.p);
         },
         onComplete: () => resolve(),
       }),

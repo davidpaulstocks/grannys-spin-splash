@@ -11,13 +11,9 @@ import Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../../../assets/keys';
 import { MAP_PLACES } from '../../../entities/world/mapPlaces.data';
-import { WORLD_DEFS } from '../../../entities/world/world.data';
 import { playUpgrade } from '../../../audio/SFX';
 import { placeStars } from '../../../systems/Journey';
 import type { SaveData } from '../../../types/save';
-import { COLOUR_HEX } from '../../../utils/colour';
-import { EASE } from '../../../utils/tween';
-import { textStyle } from '../../../utils/typography';
 import { buildMap, type BuiltMap } from '../../map/buildMap';
 import { MapSpace } from '../../map/MapSpace';
 import type { Point } from '../../map/mapRules';
@@ -62,6 +58,11 @@ export class BusMapStage {
     const width = _route.model.wide ? BUS_MAP.widthSideways : BUS_MAP.widthUpright;
     this.bus = new MapBus(_scene, this._built.container, buildTopBus(_scene, save, width), _route);
     this.fx = new ClimaxFx(_scene);
+  }
+
+  /** Adds something to the map's own container, so it scrolls with the painting. */
+  addToMap(object: Phaser.GameObjects.GameObject): void {
+    this._built.container.add(object);
   }
 
   /** The camera: scrolls the map to the ride's progress `p`. */
@@ -192,7 +193,6 @@ export class BusMapStage {
       );
     }
     playUpgrade(2);
-    this._flag(id, to);
     return this._grow(id, FLAG.growMs);
   }
 
@@ -235,21 +235,5 @@ export class BusMapStage {
         },
       }),
     );
-  }
-
-  /** The place's name, in a flag that pops over its landmark. */
-  private _flag(id: string, at: Point): void {
-    const name = WORLD_DEFS.find((w) => w.id === id)?.name ?? '';
-    const text = this._scene.add
-      .text(
-        at.x,
-        at.y - FLAG.rise,
-        name,
-        textStyle('displayL', COLOUR_HEX.sunnyGold, COLOUR_HEX.ink),
-      )
-      .setOrigin(0.5)
-      .setScale(0);
-    this._built.container.add(text);
-    this._scene.tweens.add({ targets: text, scale: 1, duration: FLAG.popMs, ease: EASE.bouncy });
   }
 }

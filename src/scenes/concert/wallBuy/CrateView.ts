@@ -70,6 +70,11 @@ export class CrateView {
 
   constructor(private readonly _scene: Phaser.Scene) {}
 
+  /** The crate's container (null before it is placed). */
+  get container(): Phaser.GameObjects.Container | null {
+    return this._root;
+  }
+
   /** The crate's centre and ring (null before it is placed). */
   get spot(): CrateSpot | null {
     return this._spot;
@@ -126,8 +131,7 @@ export class CrateView {
     this._setPicture(look.gunId, spot.radius);
     this._setPill(look.price, spot.radius);
     this._pill?.setHeld(look.held);
-    const alpha = look.paused ? CRATE_PAUSED_ALPHA : look.ready ? 1 : CRATE_SHORT_ALPHA;
-    root.setAlpha(alpha);
+    root.setAlpha(look.paused ? CRATE_PAUSED_ALPHA : look.ready ? 1 : CRATE_SHORT_ALPHA);
     this._glow?.setVisible(look.ready && !look.paused);
     this._rim?.setVisible(!look.paused);
     for (const s of this._sparkles) s.setVisible(look.ready && !look.paused);

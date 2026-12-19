@@ -68,3 +68,24 @@ export const CRATE_FLASH_RED_MS = 200;
 
 /** Room kept under the crate for its price pill, px. */
 export const CRATE_PILL_ROOM = 56;
+
+/** The unlock moment: the crate drops in from this far above (px) over this long (ms); the gold NEW tag; the sparkle burst; the puff when it leaves. */
+export const CRATE_ARRIVE = {
+  dropPx: 140,
+  dropMs: 520,
+  flashMs: 420,
+  tagMs: 1800,
+  sparks: 10,
+} as const;
+export const CRATE_PUFF = { ms: 320, puffs: 6, reach: 1.1 } as const;
+/** The progress icon beside the coin counter: ring radius, how far right of the counter's edge, the silhouette's width (px). */
+export const CRATE_HINT = {
+  radius: 28,
+  gapPx: 64,
+  digitPx: 11,
+  bodyPx: 42,
+  ringPx: 5,
+  steps: 20,
+  alpha: 0.85,
+} as const;
+export const CRATE_NEW_TAG = 'NEW';
