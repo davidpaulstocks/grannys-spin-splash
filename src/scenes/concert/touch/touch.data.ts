@@ -5,12 +5,42 @@
  * drags the aim, relative to where it is, so the finger stays down by the gun and never covers
  * the target: the aim moves GRAB_GAIN px for every px the thumb moves, with no inertia.
  */
-export const GRAB_GAIN = 1.15;
+export const GRAB_GAIN = 1.8;
+/**
+ * The gain follows the thumb's speed (px per ms): a slow drag is precise (GRAB_GAIN_SLOW), a fast
+ * flick travels further (GRAB_GAIN_FAST), blended linearly between the two speeds. At a normal
+ * drag (about 0.6 px/ms) it is close to GRAB_GAIN.
+ */
+export const GRAB_GAIN_SLOW = 1.35;
+export const GRAB_GAIN_FAST = 2.7;
+export const GRAB_SPEED_SLOW = 0.15;
+export const GRAB_SPEED_FAST = 1.6;
+/** The shortest time a move event is taken to span when reading speed, ms (events can arrive back to back). */
+export const GRAB_MIN_DT_MS = 8;
 /** Movement under this many px in the first GRAB_IGNORE_MS after touch-down is ignored (no jump on pickup). */
 export const GRAB_IGNORE_PX = 4;
 export const GRAB_IGNORE_MS = 80;
-/** How fast the crosshair catches the thumb, per second (about 75 ms to settle: no overshoot, no twitch). */
-export const GRAB_EASE_PER_S = 40;
+/** The crosshair is a critically damped spring on the goal: omega 55 per second settles in about 75 ms with no overshoot. */
+export const SPRING_OMEGA = 55;
+/** The longest step the spring takes in one go, ms (a long frame is split, never integrated blind). */
+export const SPRING_MAX_STEP_MS = 50;
+
+/**
+ * Assist: travelling toward an instrument pulls the crosshair gently onto it, so going from one
+ * target to the next lands cleanly. It never takes over: a fast flick is not pulled, and the pull
+ * holds ASSIST_STICKY_MS after the last time it chose that instrument.
+ */
+export const ASSIST_REACH_PX = 150;
+export const ASSIST_PULL = 0.45;
+export const ASSIST_STICKY_MS = 250;
+/** The instrument must lie within this cosine of the direction of travel (0.35 is about 70 degrees). */
+export const ASSIST_CONE_COS = 0.35;
+/** The thumb's speed (px per ms) at which the pull has faded to nothing. */
+export const ASSIST_FADE_SPEED = 1.2;
+/** The speed reading decays with this time constant, ms, once the thumb slows. */
+export const SPEED_DECAY_MS = 120;
+/** A thumb moving slower than this px per ms has no direction of travel. */
+export const TRAVEL_MIN_SPEED = 0.05;
 /** A drag longer than this many px counts as having used the grab. */
 export const GRAB_USED_PX = 24;
 /** The grab zone is the lower share of the screen (the gun stands there). */
@@ -19,6 +49,8 @@ export const GRAB_ZONE_SHARE = 0.45;
 export const WALL_BOX_GROW = 2;
 /** The crosshair starts this share of the way down the wall's box. */
 export const START_Y_SHARE = 0.5;
+/** The grab ring and the gun's glow stand this far above the bottom edge. */
+export const GRIP_LIFT_PX = 150;
 /** A tap in the grab zone is a squirt at the current aim for this long, ms. */
 export const GRAB_TAP_FIRE_MS = 320;
 
@@ -39,11 +71,6 @@ export const TURRET_PIVOT_LIFT_SHARE = 0.17;
 /** Before the stick is used, a finger on the wall aims this far above the finger, logical px, so it never hides the target. */
 export const FINGER_LIFT_PX = 90;
 
-/** The painted hand: first shows this long after the scene opens, stays this long, rests this long. */
-export const HINT_FIRST_MS = 3000;
-export const HINT_SHOW_MS = 3600;
-export const HINT_REST_MS = 6000;
-
 /** The flight read: the tip sparkle's size, how many streams carry one, and the landing marks. */
 export const TIP_SPARKLES = 3;
 export const TIP_SIZE = 0.9;
@@ -61,3 +88,33 @@ export const LANDING_DEPTH = 21;
 /** The thumb controls keep this far from the screen's edges, logical px, and the Poki pill (top left) is this big in CSS px. */
 export const THUMB_EDGE_PX = 16;
 export const POKI_PILL_CSS = { width: 130, height: 95 } as const;
+
+/**
+ * The coach (touch/TouchCoach.ts): from this long after the scene opens a painted hand shows how
+ * to drag the gun, then press FIRE; a touch stops it, and it comes back once after this long idle.
+ */
+export const COACH_START_MS = 700;
+export const COACH_IDLE_RETURN_MS = 8000;
+/** The most times a touch may interrupt the coach before it stays away. */
+export const COACH_MAX_INTERRUPTS = 2;
+/** One round of the coach, ms: rest at the gun, drag out, hold and squirt, drag back, then the FIRE press. */
+export const COACH_BEATS = {
+  rest: 500,
+  out: 900,
+  hold: 700,
+  back: 800,
+  toFire: 500,
+  press: 900,
+} as const;
+/** The grab ring around the gun: radius, faint alpha for the whole session, bright alpha while the coach shows. */
+export const GRAB_RING = {
+  radius: 74,
+  stroke: 5,
+  arrow: 16,
+  alpha: 0.25,
+  brightAlpha: 0.85,
+  pulseMs: 800,
+} as const;
+/** The hand: its scale, and its depth above the buy bar. */
+export const COACH_HAND_SCALE = 1.2;
+export const COACH_DEPTH = 241;

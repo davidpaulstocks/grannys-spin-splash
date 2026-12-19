@@ -20,10 +20,10 @@ const base = (over: Partial<TeachInput> = {}): TeachInput => ({
 });
 
 describe('teachNow', () => {
-  it('waits for the delay, then names the musician first', () => {
+  it('waits for the delay, then names the blaster (the chair has its own guide)', () => {
     expect(teachNow(base(), { ...NONE, seat: TEACH_DELAY_MS - 1 })).toBeNull();
     const all = { seat: TEACH_DELAY_MS, blaster: TEACH_DELAY_MS };
-    expect(teachNow(base(), all)).toBe('seat');
+    expect(teachNow(base(), all)).toBe('blaster');
   });
 
   it('moves on to the next kind once one is done', () => {

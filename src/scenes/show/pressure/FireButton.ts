@@ -110,6 +110,13 @@ export class FireButton {
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.destroy());
   }
 
+  /** Lets go of the trigger whatever the finger did (a cancelled touch, the page hidden): never stuck held. */
+  release(): void {
+    if (this._pointerId !== null) this._d.input.releasePointer(this._pointerId);
+    this._pointerId = null;
+    if (this._held) this._set(false);
+  }
+
   /** Where the button is. */
   get centre(): { readonly x: number; readonly y: number } {
     return { x: this._x, y: this._y };

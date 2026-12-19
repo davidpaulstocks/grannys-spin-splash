@@ -23,6 +23,8 @@ import { DURATION } from '../utils/tween';
 import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH } from '../utils/view';
 
 const DIM_ALPHA = 0.7;
+/** A tap on the dim resumes only this long after the screen opened, so the tap that paused does not also resume. */
+const TAP_RESUME_DELAY_MS = 400;
 
 /**
  * Layout. One card in the middle of the dimmed game: the ribbon names the
@@ -61,9 +63,15 @@ export class PauseScene extends Phaser.Scene {
     audioBus.fadeIn(DURATION.stateChange);
     menuMusic.ensure(MENU_LEVELS.pause);
     this._listenForEscape();
-    this.add
+    const dim = this.add
       .rectangle(COVER_LEFT, COVER_TOP, COVER_WIDTH, COVER_HEIGHT, COLOUR.ink, DIM_ALPHA)
       .setOrigin(0);
+    // A tap on the dimmed game carries on playing, so an accidental pause is one tap
+    // from over; the buttons sit above it and take their own touches. The tap that paused is let pass.
+    this.time.delayedCall(TAP_RESUME_DELAY_MS, () => {
+      dim.setInteractive();
+      dim.on('pointerup', () => this._resume());
+    });
     createPanel(this, {
       x: CENTRE_X,
       y: CENTRE_Y,

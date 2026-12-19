@@ -7,28 +7,23 @@
  * hand shows "drag the gun", then FIRE. A mouse is untouched: its water flows by itself as before.
  */
 
+import Phaser from 'phaser';
+
 import { controlUsed } from '../../../systems/funnel';
-import { saveManager } from '../../../systems/SaveManager';
 import { readDeviceFacts, wantsTouchControls } from '../../../ui/touchControls';
 import { AimLine } from '../../show/pressure/AimLine';
 import { FireButton } from '../../show/pressure/FireButton';
 import { Pressure } from '../../show/pressure/Pressure';
 import type { ConcertKit } from '../concertKit.types';
-import { TeachHand } from '../teach/TeachHand';
 import { FlightRead } from './FlightRead';
-import { GrabHint } from './GrabHint';
 import { GunHero } from './GunHero';
+import { TouchCoach } from './TouchCoach';
 import { TouchGrabAim } from './TouchGrabAim';
+import { watchTouchLoss } from './touchLoss';
 import { TurretMount } from './TurretMount';
 import { turretViewOn } from './turretView';
-import {
-  FINGER_LIFT_PX,
-  GRAB_TAP_FIRE_MS,
-  HINT_FIRST_MS,
-  HINT_REST_MS,
-  HINT_SHOW_MS,
-} from './touch.data';
-import { hintStage, hintVisible, isHitLanding, type Pt } from './touchRules';
+import { FINGER_LIFT_PX, GRAB_TAP_FIRE_MS } from './touch.data';
+import { isHitLanding, type Pt } from './touchRules';
 
 export class ConcertTouch {
   private readonly _stick: TouchGrabAim;
@@ -40,21 +35,24 @@ export class ConcertTouch {
   private _wallId = -1;
   private _firePressed = false;
   private _wallTold = false;
-  private _hand: TeachHand | GrabHint | null = null;
-  private _hintFor: 'grab' | 'fire' | null = null;
-  private _openedAt: number;
+  private readonly _coach: TouchCoach;
   private _tapUntil = 0;
+  private _demoAim = false;
 
   constructor(
     private readonly _kit: ConcertKit,
     gunColour: number,
   ) {
     const scene = _kit.scene;
-    this._openedAt = scene.time.now;
     this._stick = new TouchGrabAim(
       _kit,
       () => this._controls(),
       () => controlUsed('stick', true),
+    );
+    this._coach = new TouchCoach(
+      _kit,
+      () => this._stick.grip,
+      () => this._fire?.centre ?? null,
     );
     this._hero = new GunHero(_kit);
     this._turret = turretViewOn(scene.game) ? new TurretMount(_kit) : null;
@@ -66,7 +64,15 @@ export class ConcertTouch {
     scene.input.on('pointerdown', this._down, this);
     scene.input.on('pointerup', this._up, this);
     scene.input.on('pointerupoutside', this._up, this);
-    scene.events.once('shutdown', () => this._destroy());
+    // A phone plays at once: the band's verbs, padlocks and weather start with the scene, not the first touch.
+    scene.events.once(Phaser.Scenes.Events.UPDATE, () => {
+      if (this._controls()) _kit.input.emit('play-now');
+    });
+    const unwatch = watchTouchLoss(() => this._letGo());
+    scene.events.once('shutdown', () => {
+      unwatch();
+      this._destroy();
+    });
   }
 
   /** True while a finger is the player (a mouse after it takes the aim back, and the Concert plays as on desktop). */
@@ -79,12 +85,27 @@ export class ConcertTouch {
     return wantsTouchControls(readDeviceFacts(this._kit.scene.game), this.finger);
   }
 
-  /** True when the touch controls own the screen, so the desktop teaching hand stays away. */
+  /** The chair guide's say about the coach's demo (see TouchCoach.guide). */
+  guide(target: Pt | null, wanted: boolean): void {
+    this._coach.guide(target, wanted);
+  }
+
+  /** True when the touch controls are on screen (a phone or a finger in use), so the hand is the coach's drag. */
   get handled(): boolean {
-    return this._controls() && this.finger;
+    return this._controls();
+  }
+
+  /** A touch was lost (cancelled, the page hidden, the window blurred): nothing stays grabbed or held. */
+  private _letGo(): void {
+    this._wallId = -1;
+    this._tapUntil = 0;
+    this._stick.release();
+    this._fire?.release();
+    this._kit.input.resetPointerState();
   }
 
   private _down(p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]): void {
+    if (p.wasTouch) this._coach.touched(this._kit.scene.time.now);
     if (!p.wasTouch || this._wallId >= 0 || over.length > 0) return;
     if (this._kit.input.stickRegion?.(p.worldX, p.worldY)) return;
     this._wallId = p.id;
@@ -121,7 +142,11 @@ export class ConcertTouch {
     this._fire?.setShown(on);
     this._fire?.update();
     this._stick.update(delta);
-    const finger = on && this.finger;
+    const demo = this._coach.update(time, on, this._stick.used, this._firePressed);
+    if (demo.aim) kit.input.setAimOverride(demo.aim, true);
+    else if (this._demoAim) kit.input.setAimOverride(null, true);
+    this._demoAim = demo.aim !== null;
+    const finger = on && (this.finger || this._coach.showing);
     this._hero.setFinger(finger);
     if (this._stick.tapped) {
       this._stick.tapped = false;
@@ -132,10 +157,11 @@ export class ConcertTouch {
     // Before the stick has been used a finger aims above itself and a wall touch is the trigger.
     kit.input.touchLift = finger && !this._stick.used ? FINGER_LIFT_PX : 0;
     const wall = this._wallId >= 0 || time < this._tapUntil;
-    kit.fire.fireHeld = finger && (kit.input.isSpaceDown() || (this._fire?.held ?? false) || wall);
+    const jet = this._coach.showing && demo.jet;
+    kit.fire.fireHeld =
+      finger && (kit.input.isSpaceDown() || (this._fire?.held ?? false) || wall || jet);
     this._read.update(time, finger);
     this._aimLine(finger);
-    this._hint(time, finger);
   }
 
   private _aimLine(finger: boolean): void {
@@ -146,36 +172,11 @@ export class ConcertTouch {
     this._line.update(kit.gunSprite.getNozzleWorldPosition(), hand, isHitLanding(hand, targets));
   }
 
-  private _hint(time: number, finger: boolean): void {
-    const bought = saveManager.load().teachDone.length > 0;
-    const stage = hintStage({
-      finger,
-      bought,
-      grabUsed: this._stick.used,
-      firePressed: this._firePressed,
-    });
-    const visible =
-      stage !== null &&
-      hintVisible(time - this._openedAt, HINT_FIRST_MS, HINT_SHOW_MS, HINT_REST_MS);
-    if (!visible || stage !== this._hintFor) {
-      this._hand?.stop();
-      this._hand = null;
-      this._hintFor = null;
-    }
-    if (visible && stage && !this._hand) {
-      this._hintFor = stage;
-      this._hand =
-        stage === 'grab'
-          ? new GrabHint(this._kit.scene, this._stick.gunSpot)
-          : new TeachHand(this._kit.scene, () => this._fire?.centre ?? null, false);
-    }
-  }
-
   private _destroy(): void {
     this._kit.scene.input.off('pointerdown', this._down, this);
     this._kit.scene.input.off('pointerup', this._up, this);
     this._kit.scene.input.off('pointerupoutside', this._up, this);
-    this._hand?.stop();
+    this._coach.destroy();
     this._stick.destroy();
     this._hero.destroy();
     this._turret?.destroy();

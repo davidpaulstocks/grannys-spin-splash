@@ -10,7 +10,8 @@ import type { BuyKind, BuyOffers } from '../buyOffers';
 import type { BuyBarShown } from '../concertRules';
 import { TEACH_BLASTER_MAX_RUNG, TEACH_DELAY_MS, TEACH_SEAT_BELOW } from './teach.data';
 
-export const TEACH_ORDER: readonly BuyKind[] = ['seat', 'blaster'];
+/** Only the blaster is taught by the press hand: the empty chair has its own guide (chairGuide). */
+export const TEACH_ORDER: readonly BuyKind[] = ['blaster'];
 
 /** What the teacher reads each refresh. */
 export interface TeachInput {

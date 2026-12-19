@@ -64,7 +64,11 @@ export function createPauseButton(
     .setDepth(DEPTH)
     .setInteractive({ useHandCursor: true });
 
+  // Pause only when the same finger went down on the button and came up on it: a drag that ends
+  // over the corner (a thumb chasing the top instrument) must never pause (iPhone, 2026-12-19).
+  let downId = -1;
   zone.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+    downId = pointer.id;
     // Without this the same tap also fires the water cannon, since
     // InputManager listens scene-wide for every pointer (see its own
     // comment, and MobileMoveButtons for the same claim on the move keys).
@@ -83,10 +87,15 @@ export function createPauseButton(
     // scene's input plugin, so the scene-wide handler may never run for this
     // event and the id would stay excluded for the rest of the round —
     // permanently deadening whichever finger happened to tap pause.
+    const deliberate = downId === pointer.id;
+    downId = -1;
     release(pointer);
-    onPause();
+    if (deliberate) onPause();
   });
-  zone.on('pointerout', release);
+  zone.on('pointerout', (pointer: Phaser.Input.Pointer) => {
+    downId = -1;
+    release(pointer);
+  });
 
   let shown = true;
   const follow = (): void => {

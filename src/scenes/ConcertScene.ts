@@ -161,6 +161,7 @@ export class ConcertScene extends Phaser.Scene {
     this._paints = new PaintPicker(this, kit.input);
     kit.leader?.setActs(opening.padlocks);
     kit.input.on('first-input', () => this._begin());
+    kit.input.on('play-now', () => this._begin()); // a phone plays from the first frame (touch/ConcertTouch)
     kit.input.on('pause', () => this._pauseGame());
     const [scene, bank, world] = [this, this._bank, this._world];
     const onFreed = (): void => leaveByBus(this, run, bank);

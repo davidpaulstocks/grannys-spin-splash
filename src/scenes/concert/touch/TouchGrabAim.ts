@@ -15,16 +15,29 @@ import { isTapPress } from '../../../utils/tapPress';
 import { view } from '../../../utils/view';
 import type { ConcertKit } from '../concertKit.types';
 import {
-  GRAB_EASE_PER_S,
+  GRAB_MIN_DT_MS,
   GRAB_USED_PX,
+  GRIP_LIFT_PX,
   GRAB_ZONE_SHARE,
   GRIP_GLOW_ALPHA,
+  SPEED_DECAY_MS,
   START_Y_SHARE,
   WALL_BOX_GROW,
 } from './touch.data';
-import { boxOf, easeStep, grabStep, inGrabZone, type Box, type Disc, type Pt } from './touchRules';
+import {
+  assistGoal,
+  gainForSpeed,
+  springStep,
+  travelDirection,
+  type AssistDisc,
+  type AssistLock,
+  type Spring,
+} from './touchFeel';
+import { boxOf, grabStep, inGrabZone, type Box, type Disc, type Pt } from './touchRules';
 
 const GLOW_KEY = 'concert-grip-glow';
+/** The chair's id among the assist's discs (instruments have ids from 0). */
+const CHAIR_ASSIST_ID = -1;
 
 export class TouchGrabAim {
   private readonly _glow: Phaser.GameObjects.Image;
@@ -35,6 +48,12 @@ export class TouchGrabAim {
   private _dragged = 0;
   private _target: Pt | null = null;
   private _cursor: Pt = { x: 0, y: 0 };
+  private _sx: Spring = { pos: 0, vel: 0 };
+  private _sy: Spring = { pos: 0, vel: 0 };
+  private _lastMoveAt = 0;
+  private _speed = 0;
+  private _travel: Pt | null = null;
+  private _lock: AssistLock | null = null;
   private _used = false;
   private _steering = false;
   /** Set when a quick tap in the zone asks for a squirt at the current aim. */
@@ -63,6 +82,29 @@ export class TouchGrabAim {
     return this._used;
   }
 
+  /** The instruments and the empty chair the pull can settle onto. */
+  private _discs(): AssistDisc[] {
+    const found: AssistDisc[] = this._kit.wall.spinners.map((s) => ({
+      id: s.id,
+      x: s.x,
+      y: s.y,
+      r: s.hitRadius,
+    }));
+    const chair = this._kit.ghost.spot;
+    if (chair) found.push({ id: CHAIR_ASSIST_ID, x: chair.x, y: chair.y, r: chair.radius });
+    return found;
+  }
+
+  /** The gun's place: the centre of the grab ring. */
+  get grip(): Pt {
+    return { x: view.centreX, y: view.bottom - GRIP_LIFT_PX };
+  }
+
+  /** Lets go of the grab (a cancelled touch, the page hidden): nothing stays held. */
+  release(): void {
+    this._id = -1;
+  }
+
   /** A place in the grab zone where the hint hand drags the gun. */
   get gunSpot(): Pt {
     return { x: view.centreX, y: view.bottom - (view.bottom - view.top) * (GRAB_ZONE_SHARE / 2) };
@@ -81,6 +123,9 @@ export class TouchGrabAim {
     for (const port of [kit.ghost, kit.crate, kit.gramophone]) {
       for (const p of port.aimPoints) discs.push({ x: p.x, y: p.y, r: p.aimRadius });
     }
+    // The empty chair is a place to aim whether or not it can be bought yet (aimPoints lists it only when it can).
+    const chair = kit.ghost.spot;
+    if (chair) discs.push({ x: chair.x, y: chair.y, r: chair.radius });
     return (
       boxOf(discs, WALL_BOX_GROW) ?? {
         left: view.left,
@@ -98,6 +143,8 @@ export class TouchGrabAim {
     this._last = { x: p.worldX, y: p.worldY };
     this._downPt = { ...this._last };
     this._downAt = this._kit.scene.time.now;
+    this._lastMoveAt = performance.now();
+    this._speed = 0;
     this._dragged = 0;
     const kit = this._kit;
     const box = this._box();
@@ -108,6 +155,8 @@ export class TouchGrabAim {
         y: box.top + (box.bottom - box.top) * START_Y_SHARE,
       };
       this._target = { ...this._cursor };
+      this._sx = { pos: this._cursor.x, vel: 0 };
+      this._sy = { pos: this._cursor.y, vel: 0 };
     }
   }
 
@@ -116,7 +165,18 @@ export class TouchGrabAim {
     const now = this._kit.scene.time.now;
     const move = { x: p.worldX - this._last.x, y: p.worldY - this._last.y };
     const since = now - this._downAt;
-    const next = grabStep(this._target, move, since, this._box());
+    const stamp = performance.now();
+    const dt = Math.max(GRAB_MIN_DT_MS, stamp - this._lastMoveAt);
+    this._lastMoveAt = stamp;
+    const instant = Math.hypot(move.x, move.y) / dt;
+    const next = grabStep(this._target, move, since, this._box(), gainForSpeed(instant));
+    if (next !== this._target) {
+      this._speed = instant;
+      this._travel = travelDirection(
+        { x: next.x - this._target.x, y: next.y - this._target.y },
+        instant,
+      );
+    }
     // A move ignored at pickup is not lost track of: only a taken move advances the thumb's place.
     if (next !== this._target) {
       this._target = next;
@@ -157,7 +217,20 @@ export class TouchGrabAim {
       return;
     }
     this._steering = true;
-    this._cursor = easeStep(this._cursor, this._target, delta, GRAB_EASE_PER_S);
+    this._speed *= Math.exp(-delta / SPEED_DECAY_MS);
+    const now = this._kit.scene.time.now;
+    const { goal, lock } = assistGoal(
+      this._target,
+      this._travel,
+      this._speed,
+      this._discs(),
+      this._lock,
+      now,
+    );
+    this._lock = lock;
+    this._sx = springStep(this._sx, goal.x, delta);
+    this._sy = springStep(this._sy, goal.y, delta);
+    this._cursor = { x: this._sx.pos, y: this._sy.pos };
     input.setAimOverride(this._cursor, held);
   }
 

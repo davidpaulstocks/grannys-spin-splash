@@ -53,26 +53,6 @@ export function boxOf(discs: readonly Disc[], grow: number): Box | null {
   return { left, top, right, bottom };
 }
 
-export type HintStage = 'grab' | 'fire' | null;
-
-/** Which control the painted hand points at: the gun until it has been dragged, then FIRE until it has been pressed. Never to a mouse or once something is bought. */
-export function hintStage(f: {
-  readonly finger: boolean;
-  readonly bought: boolean;
-  readonly grabUsed: boolean;
-  readonly firePressed: boolean;
-}): HintStage {
-  if (!f.finger || f.bought) return null;
-  if (!f.grabUsed) return 'grab';
-  return f.firePressed ? null : 'fire';
-}
-
-/** True when the hand is on screen at `now`: it comes after `first`, stays `show`, rests `rest`, and repeats. */
-export function hintVisible(now: number, first: number, show: number, rest: number): boolean {
-  if (now < first) return false;
-  return (now - first) % (show + rest) < show;
-}
-
 /** True when a landing at `at` is on or next to a target (a hit), else it fell short or long (a miss). */
 export function isHitLanding(at: Pt, targets: readonly Disc[]): boolean {
   return targets.some((t) => Math.hypot(at.x - t.x, at.y - t.y) <= t.r + HIT_SLACK_PX);

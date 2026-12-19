@@ -12,7 +12,6 @@ import {
   minuteReached,
   soundMeasured,
 } from '../../systems/funnel';
-import { saveManager } from '../../systems/SaveManager';
 import { sessionClock } from '../../systems/sessionClock';
 import type { GunDef } from '../../entities/gun/gun.types';
 import type { SaveData } from '../../types/save';
@@ -32,8 +31,7 @@ import type { WeatherKind } from './events/weather.data';
 import type { ConcertKit } from './concertKit.types';
 import type { ConcertRun } from './concertFrame';
 import { PassiveIncome, passiveLabel, passiveRate } from './passiveIncome';
-import { IdleAim } from './teach/IdleAim';
-import { idleAimTarget } from './teach/idleAimTarget';
+import { ChairGuide } from './teach/ChairGuide';
 import { takeSizeRestart } from '../../utils/concertResize';
 import { SoundProbe } from './surprise/soundProbe';
 import { SurpriseLadder } from './surprise/SurpriseLadder';
@@ -56,7 +54,7 @@ export class ConcertExtras {
   private readonly _enemies: EnemyDirector;
   private readonly _motion: ConcertMotion;
   private readonly _flyers: FlyerDirector;
-  private readonly _idleAim: IdleAim;
+  private readonly _chairGuide: ChairGuide;
   private readonly _verb: ConcertVerb;
   private readonly _touch: ConcertTouch;
   /** True while the padlocks' climax (or its freeze) owns the stage; set by the scene. */
@@ -108,11 +106,7 @@ export class ConcertExtras {
     });
     // A restart for a change of screen size is the same visit: the funnel counts it once.
     if (!takeSizeRestart()) concertStarted(_run.placeId);
-    this._idleAim = new IdleAim(
-      _kit.scene,
-      () => (this._touch.handled ? null : idleAimTarget(_kit)),
-      () => saveManager.load().teachDone.length > 0,
-    );
+    this._chairGuide = new ChairGuide(_kit, this._touch);
   }
 
   /** The "+N/s" the HUD shows under the bank (empty until a place is restored). */
@@ -144,7 +138,7 @@ export class ConcertExtras {
     this._events.hold = ladder || thrown;
     this._weather.holdNatural = ladder || thrown;
     this._ladder.update();
-    this._idleAim.update();
+    this._chairGuide.update(this._kit.scene.time.now);
     this._touch.update(this._kit.scene.time.now, delta);
     this._verb.update(delta, run.started ? this._kit.scene.time.now : 0);
     this._events.update(delta, run.started);

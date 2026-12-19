@@ -60,6 +60,11 @@ export class GhostPort {
     if (!this._affordable) this._charge = EMPTY_CHARGE;
   }
 
+  /** Where the ghost stands now (null when it is not on the wall), affordable or not. */
+  public get spot(): GhostTarget | null {
+    return this._target;
+  }
+
   /** How full the ring is, 0 to 1. */
   public get share(): number {
     return chargeShare(this._charge, this._amounts.buyMs);

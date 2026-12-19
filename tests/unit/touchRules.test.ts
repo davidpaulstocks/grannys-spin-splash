@@ -3,9 +3,6 @@ import { describe, expect, it } from 'vitest';
 import {
   GRAB_GAIN,
   GRAB_IGNORE_MS,
-  HINT_FIRST_MS,
-  HINT_REST_MS,
-  HINT_SHOW_MS,
   POKI_PILL_CSS,
 } from '../../src/scenes/concert/touch/touch.data';
 import {
@@ -13,8 +10,6 @@ import {
   easeStep,
   grabStep,
   inGrabZone,
-  hintStage,
-  hintVisible,
   isHitLanding,
   overlaps,
   pokiPill,
@@ -67,37 +62,6 @@ describe('boxOf', () => {
       right: 16,
       bottom: 16,
     });
-  });
-});
-
-describe('hintStage', () => {
-  const base = { finger: true, bought: false, grabUsed: false, firePressed: false };
-  it('points at the stick, then FIRE, then stops', () => {
-    expect(hintStage(base)).toBe('grab');
-    expect(hintStage({ ...base, grabUsed: true })).toBe('fire');
-    expect(hintStage({ ...base, grabUsed: true, firePressed: true })).toBeNull();
-  });
-  it('never shows to a mouse or after a purchase', () => {
-    expect(hintStage({ ...base, finger: false })).toBeNull();
-    expect(hintStage({ ...base, bought: true })).toBeNull();
-  });
-});
-
-describe('hintVisible', () => {
-  it('waits, shows, rests and repeats', () => {
-    expect(hintVisible(HINT_FIRST_MS - 1, HINT_FIRST_MS, HINT_SHOW_MS, HINT_REST_MS)).toBe(false);
-    expect(hintVisible(HINT_FIRST_MS + 10, HINT_FIRST_MS, HINT_SHOW_MS, HINT_REST_MS)).toBe(true);
-    expect(
-      hintVisible(HINT_FIRST_MS + HINT_SHOW_MS + 10, HINT_FIRST_MS, HINT_SHOW_MS, HINT_REST_MS),
-    ).toBe(false);
-    expect(
-      hintVisible(
-        HINT_FIRST_MS + HINT_SHOW_MS + HINT_REST_MS + 10,
-        HINT_FIRST_MS,
-        HINT_SHOW_MS,
-        HINT_REST_MS,
-      ),
-    ).toBe(true);
   });
 });
 
