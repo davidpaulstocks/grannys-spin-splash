@@ -6,6 +6,7 @@
  * happened"). `linger` is the beat on the place just freed (in colour, its creature waving), `drive`
  * the bus along the painted road, `arrive` the slow reveal of the next place's name and landmark.
  * Trimmed 2026-12-19 for the faster opening (a later plain ride is about 3.3 s, never under 3 s, so the bus stays readable).
+ * `linger` is replaced at run time by the place-complete beat's length (`complete/completeRules.lingerMs`: 2 s for the first place, 1.5 s for places 2 and 3, 1.1 s after, longer at a milestone).
  * No ride is longer than its `RIDE_MAX_MS` (a prize's blaster reveal, which closes by itself, is extra).
  */
 export const RIDE_PHASES = {
@@ -28,30 +29,30 @@ export const RIDE_PHASES = {
     fadeOut: 200,
   },
   firstPlain: {
-    fadeIn: 250,
+    fadeIn: 200,
     linger: 1200,
     toChest: 0,
     chest: 0,
-    drive: 2000,
-    arrive: 1100,
-    fadeOut: 250,
+    drive: 1700,
+    arrive: 1000,
+    fadeOut: 200,
   },
   firstChest: {
-    fadeIn: 250,
+    fadeIn: 200,
     linger: 1000,
-    toChest: 1100,
+    toChest: 700,
     chest: 950,
-    drive: 900,
-    arrive: 900,
-    fadeOut: 250,
+    drive: 600,
+    arrive: 700,
+    fadeOut: 200,
   },
 } as const;
 
 /** No ride may be longer than this (not counting a blaster reveal): the first of a session, and later ones. */
 export const RIDE_MAX_MS = 4300;
 export const FIRST_RIDE_MAX_MS = 5400;
-/** A tap may skip the rest of a ride from this long after it began; the first ride of a session cannot be skipped for its first 1.5 seconds. */
-export const SKIP_FROM_MS = 1000;
+/** A tap may skip the rest of a ride from this long after it began (1.5 seconds, the owner's rule: never skippable before the medal has landed). */
+export const SKIP_FROM_MS = 1500;
 export const FIRST_SKIP_FROM_MS = 1500;
 /** A tap makes everything in the overlay run this many times faster. */
 export const SKIP_SPEED = 8;

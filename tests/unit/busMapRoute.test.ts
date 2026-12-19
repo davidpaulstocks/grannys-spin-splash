@@ -131,18 +131,18 @@ describe('the ride timeline', () => {
     expect(rideLength(false)).toBeGreaterThanOrEqual(3000);
   });
 
-  it('is about 4.8 to 5.4 seconds the first time and 3 to 4 after', () => {
-    expect(rideLength(false, true)).toBeGreaterThanOrEqual(4500);
+  it('is about 4 to 5.4 seconds the first time (before the beat replaces its linger) and 3 to 4 after', () => {
+    expect(rideLength(false, true)).toBeGreaterThanOrEqual(4000);
     expect(rideLength(false, true)).toBeLessThanOrEqual(FIRST_RIDE_MAX_MS);
     expect(rideLength(true, true)).toBeLessThanOrEqual(FIRST_RIDE_MAX_MS);
     expect(rideLength(false)).toBeLessThanOrEqual(4000);
   });
 
-  it('never skips the first ride in its first 1.5 seconds, and later ones after 1', () => {
+  it('never skips a ride in its first 1.5 seconds', () => {
     expect(skipAllowed(1499, true)).toBe(false);
     expect(skipAllowed(1500, true)).toBe(true);
-    expect(skipAllowed(999, false)).toBe(false);
-    expect(skipAllowed(1000, false)).toBe(true);
+    expect(skipAllowed(1499, false)).toBe(false);
+    expect(skipAllowed(1500, false)).toBe(true);
   });
 });
 
