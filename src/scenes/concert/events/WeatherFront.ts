@@ -26,6 +26,7 @@ import {
   WASH_KEY,
 } from './weatherArt';
 import {
+  BANNER_FADE_MS,
   BANNER_MS,
   BANNER_Y_SHARE,
   DEPTH_FRONT,
@@ -164,7 +165,7 @@ export class WeatherFront {
       targets: banner,
       alpha: 0,
       delay: BANNER_MS,
-      duration: 400,
+      duration: BANNER_FADE_MS,
       onComplete: () => banner.destroy(),
     });
     if (kind === 'heatwave' && !this._kit.drylings.out) this._kit.drylings.summon('small');

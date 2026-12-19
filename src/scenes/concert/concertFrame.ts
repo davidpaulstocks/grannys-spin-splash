@@ -10,6 +10,7 @@ import type { ConcertBank } from './ConcertBank';
 import type { ConcertKit } from './concertKit.types';
 import { TANK_REFILL_BELOW } from './concertPlay.data';
 import { frenzyDue, roundArc, seatCharges } from './concertPlayRules';
+import { setTextSafe } from '../../utils/safeText';
 
 /** A running Concert. Poki's start and stop go through `startPlay` / `stopPlay` on this (`live`). */
 export interface ConcertRun {
@@ -109,5 +110,5 @@ export function runConcertFrame(
   const shown = formatCount(
     run.counterOverride ?? Math.floor(bank.shown(kit.pay.displayedCoins(time))),
   );
-  if (kit.counter.text !== shown) kit.counter.setText(shown);
+  setTextSafe(kit.counter, shown);
 }

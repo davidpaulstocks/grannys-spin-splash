@@ -5,6 +5,7 @@ import { burst } from './drumVoices';
 import { SEMITONES_PER_OCTAVE, SILENCE, TAIL_SECONDS } from './synthKit.data';
 import { filterTo, hzOf, noiseTo, oscillator, pulseOscillator } from './synthKit';
 import { enveloped, type VoiceDef } from './VoiceDef';
+import { finiteTime, stopSafely } from '../../safeTime';
 
 export const chipSquare: VoiceDef = enveloped(
   CHIP_SQUARE.shape,
@@ -48,8 +49,8 @@ export const chipNoise: VoiceDef = enveloped(CHIP_NOISE.shape, CHIP_NOISE.level,
     );
   }
   source.connect(out);
-  source.start(r.when);
-  source.stop(end);
+  source.start(finiteTime(r.when));
+  stopSafely(source, r.when, end);
 });
 
 export const zap: VoiceDef = {

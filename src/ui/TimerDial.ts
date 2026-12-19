@@ -6,6 +6,7 @@ import { URGENT_COUNTDOWN_SECONDS } from '../config';
 import { COLOUR, COLOUR_HEX } from '../utils/colour';
 import { pillRadius } from '../utils/math';
 import { textStyle } from '../utils/typography';
+import { setTextSafe } from '../utils/safeText';
 
 const PILL_WIDTH = 96;
 const PILL_HEIGHT = 56;
@@ -39,7 +40,7 @@ export class TimerDial {
     // displayed number hasn't actually changed (most frames, since this
     // ticks once a second, not once a frame).
     if (seconds !== this._lastRenderedSeconds) {
-      this._text.setText(String(seconds));
+      setTextSafe(this._text, String(seconds));
       this._lastRenderedSeconds = seconds;
     }
 

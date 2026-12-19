@@ -20,6 +20,7 @@ import {
 } from './stageBounds';
 import { textStyle } from '../utils/typography';
 import { EASE } from '../utils/tween';
+import { textAlive } from '../utils/safeText';
 
 const RISE_DISTANCE = 54;
 const POP_DURATION_MS = 120;
@@ -34,7 +35,7 @@ const _live = new Set<Phaser.GameObjects.Text>();
 /** Fades out, quickly, every floating text that overlaps `box` — the big message has the stage. */
 export function fadeFloatingTextIn(box: Box): void {
   for (const text of _live) {
-    if (!text.active || !boxesOverlap(text.getBounds(), box)) continue;
+    if (!textAlive(text) || !boxesOverlap(text.getBounds(), box)) continue;
     _live.delete(text);
     text.scene.tweens.killTweensOf(text);
     text.scene.tweens.add({
@@ -85,6 +86,7 @@ export function spawnFloatingText(
     duration: POP_DURATION_MS,
     ease: EASE.bouncy,
     onComplete: () => {
+      if (!textAlive(text)) return;
       scene.tweens.add({
         targets: text,
         y: y - RISE_DISTANCE,

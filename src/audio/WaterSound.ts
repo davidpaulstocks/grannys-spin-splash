@@ -34,6 +34,7 @@ import { buildSpray, type SprayChain } from './blasterVoices/SprayVoice';
 import { familyOf } from './blasterVoices/voiceFamilies';
 import { BLAST_BASE_LEVEL, SPRAY_BASE_LEVEL, VOICES } from './blasterVoices/voices.data';
 import type { VoiceFamilyId } from './blasterVoices/voices.types';
+import { stopSafely } from './safeTime';
 
 const SPRAY_ATTACK_SECONDS = 0.04;
 const SPRAY_RELEASE_SECONDS = 0.12;
@@ -138,7 +139,7 @@ export class WaterSound {
     colour.connect(envelope);
     envelope.connect(panner);
     burst.start(t, Math.random() * (NOISE_SECONDS - SPLASH_SECONDS - 0.05));
-    burst.stop(t + SPLASH_SECONDS + 0.02);
+    stopSafely(burst, t, t + SPLASH_SECONDS + 0.02);
 
     this._splashCount++;
     if (this._splashCount % DROPLET_EVERY !== 0) return;
@@ -153,7 +154,7 @@ export class WaterSound {
     drop.connect(dropEnvelope);
     dropEnvelope.connect(panner);
     drop.start(t);
-    drop.stop(t + DROPLET_SECONDS + 0.02);
+    stopSafely(drop, t, t + DROPLET_SECONDS + 0.02);
   }
 
   /**

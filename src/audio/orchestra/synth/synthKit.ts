@@ -13,6 +13,7 @@ import {
   SILENCE,
   TAIL_SECONDS,
 } from './synthKit.data';
+import { finiteTime, stopSafely } from '../../safeTime';
 
 /** One note's request, as a voice receives it. */
 export interface VoiceRequest {
@@ -86,8 +87,8 @@ export function oscillator(
   osc.type = type;
   osc.frequency.value = hz;
   osc.detune.value = detuneCents;
-  osc.start(when);
-  osc.stop(end);
+  osc.start(finiteTime(when));
+  stopSafely(osc, when, end);
   return osc;
 }
 
@@ -140,8 +141,8 @@ export function noiseTo(
   source.buffer = noiseBuffer(ctx);
   source.loop = true;
   source.connect(to);
-  source.start(when, Math.random() * (NOISE_SECONDS / 2));
-  source.stop(end);
+  source.start(finiteTime(when), Math.random() * (NOISE_SECONDS / 2));
+  stopSafely(source, when, end);
   return source;
 }
 
@@ -181,8 +182,8 @@ export function pulseOscillator(
   osc.setPeriodicWave(pulseWave(ctx, duty));
   osc.frequency.value = hz;
   osc.detune.value = detuneCents;
-  osc.start(when);
-  osc.stop(end);
+  osc.start(finiteTime(when));
+  stopSafely(osc, when, end);
   return osc;
 }
 

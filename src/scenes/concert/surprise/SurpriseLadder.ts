@@ -16,12 +16,13 @@ import type { ConcertBank } from '../ConcertBank';
 import { CONCERT_ECONOMY } from '../concertEconomy';
 import type { ConcertRun } from '../concertFrame';
 import type { ConcertKit } from '../concertKit.types';
-import { freedCount } from '../concertState';
+import { freedCount, padlocksBroken } from '../concertState';
 import type { ConcertAds } from '../ConcertAds';
 import type { WeatherKind } from '../events/weather.data';
 import type { VariantLayer } from '../variants/VariantLayer';
 import { pacingAllows } from './pacing';
 import {
+  COINS_BANNER_FADE_MS,
   COINS_BANNER_MS,
   COINS_BANNER_Y_SHARE,
   COINS_CHEST_SEATS,
@@ -71,6 +72,7 @@ export class SurpriseLadder {
     const { fire, state } = stepLadder(progress, {
       liveMs: sessionClock.liveMs,
       blocked: this._blocked(),
+      padlocks: padlocksBroken(saveManager.load()),
       gateOpen: () => pacingAllows('event'),
     });
     if (!fire) return;
@@ -127,12 +129,13 @@ export class SurpriseLadder {
       view.top + view.height * COINS_BANNER_Y_SHARE,
       `+${formatCount(gift)}`,
       '#FFC93C',
+      'displayL',
     );
     kit.scene.tweens.add({
       targets: banner,
       alpha: 0,
       delay: COINS_BANNER_MS,
-      duration: 400,
+      duration: COINS_BANNER_FADE_MS,
       onComplete: () => banner.destroy(),
     });
     return true;

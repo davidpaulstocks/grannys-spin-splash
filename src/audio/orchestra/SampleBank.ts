@@ -12,6 +12,7 @@
 import type { InstrumentId } from './score.types';
 import { CENTS_PER_SEMITONE } from './synth/synthKit.data';
 import { playbackRateFor } from './theory';
+import { finiteTime, stopSafely } from '../safeTime';
 
 interface SampleEntry {
   readonly midi: number | null;
@@ -135,7 +136,7 @@ export class SampleBank {
     source.connect(envelope);
     envelope.connect(dest);
     // start() must precede stop() — browsers throw otherwise.
-    source.start(when);
+    source.start(finiteTime(when));
     if (options.holdSeconds === undefined) {
       envelope.gain.setValueAtTime(options.gain, when);
     } else {
@@ -143,7 +144,7 @@ export class SampleBank {
       envelope.gain.setValueAtTime(0.0001, when);
       envelope.gain.linearRampToValueAtTime(options.gain, when + SUSTAIN_ATTACK_SECONDS);
       envelope.gain.setTargetAtTime(0, releaseAt, RELEASE_SECONDS / 3);
-      source.stop(releaseAt + RELEASE_SECONDS * 2);
+      stopSafely(source, when, releaseAt + RELEASE_SECONDS * 2);
     }
   }
 
@@ -228,8 +229,8 @@ export class SampleBank {
     osc.type = 'triangle';
     osc.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
     osc.connect(envelope);
-    osc.start(when);
-    osc.stop(when + FALLBACK_DECAY_SECONDS + 0.02);
+    osc.start(finiteTime(when));
+    stopSafely(osc, when, when + FALLBACK_DECAY_SECONDS + 0.02);
   }
 }
 

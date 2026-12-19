@@ -10,6 +10,7 @@ import Phaser from 'phaser';
 import { COLOUR, COLOUR_HEX } from '../utils/colour';
 import { EASE } from '../utils/tween';
 import { textStyle } from '../utils/typography';
+import { setTextSafe } from '../utils/safeText';
 
 const BADGE_RADIUS = 28;
 const BADGE_OUTLINE_PX = 4;
@@ -65,7 +66,7 @@ export class GrooveBadge {
     const now = this._scene.time.now;
     if (level > this._level) this._bump();
     else if (level < this._level) this._drop(now, this._level, level);
-    if (level !== this._level) this._number.setText(`×${level}`);
+    if (level !== this._level) setTextSafe(this._number, `×${level}`);
     this._level = level;
 
     const flashing = now < this._flashUntil;

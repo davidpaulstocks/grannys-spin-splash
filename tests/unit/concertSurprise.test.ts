@@ -24,30 +24,39 @@ import { SaveManager } from '../../src/systems/SaveManager';
 const open = (): boolean => true;
 
 describe('the surprise ladder', () => {
-  it('has gaps of 45 to 90 s and ends inside the first five minutes or so', () => {
+  it('has gaps of 30 to 90 s, starts no sooner than 45 s with a treat, and ends in the first five minutes or so', () => {
+    expect(SURPRISE_LADDER[0]?.kind).toBe('treat');
     SURPRISE_LADDER.forEach((step, i) => {
       const before = SURPRISE_LADDER[i - 1];
       if (before) {
-        expect(step.atMs - before.atMs).toBeGreaterThanOrEqual(45_000);
+        expect(step.atMs - before.atMs).toBeGreaterThanOrEqual(SURPRISE_MIN_GAP_MS);
         expect(step.atMs - before.atMs).toBeLessThanOrEqual(90_000);
       }
     });
-    expect(SURPRISE_LADDER[0]?.atMs).toBeLessThanOrEqual(45_000);
+    expect(SURPRISE_LADDER[0]?.atMs).toBeGreaterThanOrEqual(45_000);
+    expect(SURPRISE_MIN_GAP_MS).toBeGreaterThanOrEqual(30_000);
     expect(SURPRISE_LADDER.length).toBeGreaterThanOrEqual(6);
   });
 
   it('fires the first rung when it is due and nothing is in the way', () => {
     const first = SURPRISE_LADDER[0];
     expect(
-      stepLadder(FRESH_LADDER, { liveMs: 1000, blocked: false, gateOpen: open }).fire,
+      stepLadder(FRESH_LADDER, { liveMs: 1000, blocked: false, padlocks: 3, gateOpen: open }).fire,
     ).toBeNull();
     const r = stepLadder(FRESH_LADDER, {
       liveMs: (first?.atMs ?? 0) + 1,
       blocked: false,
+      padlocks: 3,
       gateOpen: open,
     });
     expect(r.fire?.kind).toBe(first?.kind);
     expect(r.state.next).toBe(1);
+  });
+
+  it('holds the first rung until the second padlock is broken', () => {
+    const base = { liveMs: 100_000, blocked: false, gateOpen: open };
+    expect(stepLadder(FRESH_LADDER, { ...base, padlocks: 1 }).fire).toBeNull();
+    expect(stepLadder(FRESH_LADDER, { ...base, padlocks: 2 }).fire?.kind).toBe('treat');
   });
 
   it('waits while something big is on stage, and never asks the gate before a rung is due', () => {
@@ -56,28 +65,38 @@ describe('the surprise ladder', () => {
       asked++;
       return true;
     };
-    stepLadder(FRESH_LADDER, { liveMs: 100, blocked: false, gateOpen });
+    stepLadder(FRESH_LADDER, { liveMs: 100, blocked: false, padlocks: 3, gateOpen });
     expect(asked).toBe(0);
     const late = (SURPRISE_LADDER[0]?.atMs ?? 0) + 5000;
-    expect(stepLadder(FRESH_LADDER, { liveMs: late, blocked: true, gateOpen }).fire).toBeNull();
+    expect(
+      stepLadder(FRESH_LADDER, { liveMs: late, blocked: true, padlocks: 3, gateOpen }).fire,
+    ).toBeNull();
     expect(asked).toBe(0);
     expect(
-      stepLadder(FRESH_LADDER, { liveMs: late, blocked: false, gateOpen: () => false }).fire,
+      stepLadder(FRESH_LADDER, { liveMs: late, blocked: false, padlocks: 3, gateOpen: () => false })
+        .fire,
     ).toBeNull();
   });
 
   it('keeps a minimum gap between rungs even when the clock is far ahead', () => {
-    const a = stepLadder(FRESH_LADDER, { liveMs: 200_000, blocked: false, gateOpen: open });
+    const a = stepLadder(FRESH_LADDER, {
+      liveMs: 200_000,
+      blocked: false,
+      padlocks: 3,
+      gateOpen: open,
+    });
     expect(a.fire).not.toBeNull();
     const soon = stepLadder(a.state, {
       liveMs: 200_000 + SURPRISE_MIN_GAP_MS - 1,
       blocked: false,
+      padlocks: 3,
       gateOpen: open,
     });
     expect(soon.fire).toBeNull();
     const later = stepLadder(a.state, {
       liveMs: 200_000 + SURPRISE_MIN_GAP_MS,
       blocked: false,
+      padlocks: 3,
       gateOpen: open,
     });
     expect(later.fire).not.toBeNull();
@@ -87,7 +106,7 @@ describe('the surprise ladder', () => {
     let state = FRESH_LADDER;
     const kinds: string[] = [];
     for (let t = 0; t < LADDER_END_MS; t += 1000) {
-      const r = stepLadder(state, { liveMs: t, blocked: false, gateOpen: open });
+      const r = stepLadder(state, { liveMs: t, blocked: false, padlocks: 3, gateOpen: open });
       if (r.fire) kinds.push(r.fire.kind);
       state = r.state;
     }

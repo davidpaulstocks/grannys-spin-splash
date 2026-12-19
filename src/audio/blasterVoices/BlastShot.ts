@@ -7,6 +7,7 @@
 import type { NoiseSet } from './noise';
 import { NOISE_SECONDS } from './noise';
 import type { BlastSpec } from './voices.types';
+import { stopSafely } from '../safeTime';
 
 /** The envelope falls to this, the floor of an exponential ramp. */
 const FLOOR = 0.0001;
@@ -57,7 +58,7 @@ export function playBlast(
     burst.connect(colour);
     colour.connect(envelope);
     burst.start(t, Math.random() * (NOISE_SECONDS - spec.seconds - GRAIN_TAIL_SECONDS));
-    burst.stop(t + spec.seconds + STOP_SLACK_SECONDS);
+    stopSafely(burst, t, t + spec.seconds + STOP_SLACK_SECONDS);
 
     const tone = spec.tone;
     if (!tone) continue;
@@ -70,6 +71,6 @@ export function playBlast(
     blip.connect(blipLevel);
     blipLevel.connect(envelope);
     blip.start(t);
-    blip.stop(t + spec.seconds + STOP_SLACK_SECONDS);
+    stopSafely(blip, t, t + spec.seconds + STOP_SLACK_SECONDS);
   }
 }

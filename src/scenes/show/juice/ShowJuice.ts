@@ -26,6 +26,7 @@ import {
   wordFor,
   type ChainState,
 } from './chainRules';
+import { setTextSafe } from '../../../utils/safeText';
 
 /** The hit-stop: how long the show holds still when an instrument reaches full speed, ms. */
 const HIT_STOP_MS = 60;
@@ -168,7 +169,8 @@ export class ShowJuice {
 
   private _show(count: number): void {
     const word = wordFor(count);
-    this._text.setText(`x${count}`).setScale(1 + Math.min(count, 8) * 0.06);
+    setTextSafe(this._text, `x${count}`);
+    this._text.setScale(1 + Math.min(count, 8) * 0.06);
     this._d.scene.tweens.add({
       targets: this._text,
       scale: { from: this._text.scale * 1.4, to: this._text.scale },

@@ -30,12 +30,15 @@ export class AudioBus {
     try {
       const Ctx = window.AudioContext ?? window.webkitAudioContext;
       if (!Ctx) return;
-      this._ctx = new Ctx();
-      this._master = this._ctx.createGain();
-      this._master.gain.value = BASE_VOLUME;
-      this._master.connect(this._ctx.destination);
+      const ctx = new Ctx();
+      const master = ctx.createGain();
+      master.gain.value = BASE_VOLUME;
+      master.connect(ctx.destination);
+      this._ctx = ctx;
+      this._master = master;
     } catch {
-      // Web Audio unavailable — `ready` stays false and every sound call silently no-ops.
+      // Web Audio unavailable, or the device would not start ("Failed to start the audio device"):
+      // `ready` stays false, every sound call no-ops, and the next gesture's init() tries again.
     }
   }
 
@@ -54,7 +57,17 @@ export class AudioBus {
 
   /** Browsers start a fresh AudioContext 'suspended' — resume it on the same user gesture that unlocks audio. */
   resume(): void {
-    if (this._ctx?.state === 'suspended') void this._ctx.resume();
+    const ctx = this._ctx;
+    if (!ctx) return;
+    // 'interrupted' is Safari's state after a call or a lock; it too is resumed from a gesture.
+    const state = ctx.state as AudioContextState | 'interrupted';
+    if (state === 'running' || state === 'closed') return;
+    try {
+      // A refused resume (an interrupted context, a device that will not start) is tried again on the next gesture.
+      ctx.resume().catch(() => undefined);
+    } catch {
+      // Same: the next press asks again.
+    }
   }
 
   /**

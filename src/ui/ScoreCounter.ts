@@ -21,6 +21,7 @@ import { formatCount } from '../utils/formatCount';
 import { pillRadius } from '../utils/math';
 import { drawCoinIcon } from './icons';
 import { textStyle } from '../utils/typography';
+import { setTextSafe } from '../utils/safeText';
 
 /** `pill`: a number in its own Cloud pill. `bare`: a large number with a coin beside it, on whatever is behind. */
 export type ScoreCounterLayout = 'pill' | 'bare';
@@ -110,7 +111,7 @@ export class ScoreCounter {
 
     const rounded = Math.round(this._displayed);
     if (rounded !== this._lastRendered) {
-      this._text.setText(formatCount(rounded));
+      setTextSafe(this._text, formatCount(rounded));
       this._lastRendered = rounded;
     }
   }

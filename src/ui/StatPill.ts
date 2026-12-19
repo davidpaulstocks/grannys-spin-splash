@@ -11,6 +11,7 @@ import { pillRadius } from '../utils/math';
 import { formatCount } from '../utils/formatCount';
 import { textStyle } from '../utils/typography';
 import { drawCoinIcon, drawStarIcon } from './icons';
+import { setTextSafe } from '../utils/safeText';
 
 export type StatKind = 'coins' | 'stars';
 
@@ -66,5 +67,5 @@ export function createStatPill(
     .setOrigin(0, 0.5);
 
   const container = scene.add.container(x, y, [bg, icon, text]);
-  return { container, setValue: (next) => text.setText(display(next)) };
+  return { container, setValue: (next) => setTextSafe(text, display(next)) };
 }

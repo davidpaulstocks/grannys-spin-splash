@@ -26,6 +26,7 @@ import { CounterCoin } from './CounterCoin';
 import { pacingAllows } from './surprise/pacing';
 import { PathStrip } from './path/PathStrip';
 import { pathStripLayout } from './path/pathStripLayout';
+import { setTextSafe } from '../../utils/safeText';
 /** A broken padlock stays as a faint grey ghost. */
 const BROKEN_ALPHA = 0.3;
 
@@ -99,7 +100,7 @@ export class ConcertHud {
       // The rate and the prize strip each come in on their own turn (the disclosure gate).
       if (text && !this._rateOn) this._rateOn = pacingAllows('rate');
       const shown = this._rateOn ? text : '';
-      if (this._rate.text !== shown) this._rate.setText(shown);
+      setTextSafe(this._rate, shown);
     }
     this._sincePrize += deltaMs;
     this._bankCoin.update(deltaMs, coins);

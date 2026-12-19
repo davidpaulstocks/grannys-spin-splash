@@ -28,6 +28,7 @@ import { PATH_ART } from './pathStripArt';
 import { buildPrizeCard } from './prizeCardArt';
 import { addRecord } from './recordImage';
 import { RECORD_RARITIES, TOP_RARITY, type RecordRoll } from './recordRarity';
+import { setTextSafe } from '../../../utils/safeText';
 
 /** The rarities' colours are the blasters' own: common Soft Slate, rare Water Blue, epic Granny Pink, legendary Sunny Gold. */
 const RARITY_GUN: readonly GunRarity[] = ['common', 'rare', 'epic', 'legendary'];
@@ -207,10 +208,8 @@ export function playGoldRecord(c: RecordRevealConfig): Promise<void> {
         rarity += 1;
         const colour = recordColour(rarity);
         ring.setTint(colour);
-        word
-          .setText(RECORD_RARITIES[rarity]?.toUpperCase() ?? '')
-          .setAlpha(1)
-          .setColor(`#${colour.toString(16).padStart(6, '0')}`);
+        setTextSafe(word, RECORD_RARITIES[rarity]?.toUpperCase() ?? '');
+        word.setAlpha(1).setColor(`#${colour.toString(16).padStart(6, '0')}`);
         fx.ringAt(cx, cy, REVEAL.ringReach);
         fx.glowAt(cx, cy, REVEAL.ringReach);
         audioOrchestra.accent('combo', rarity + 2);

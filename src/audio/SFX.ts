@@ -9,6 +9,7 @@
  */
 
 import { audioBus } from './AudioBus';
+import { stopSafely } from './safeTime';
 
 /** Every one-shot ramps in over this long — see playHit's note on step discontinuities. */
 const SFX_ATTACK_SECONDS = 0.006;
@@ -46,7 +47,7 @@ function scheduleTone(
   osc.connect(gain);
   gain.connect(master);
   osc.start(startTime);
-  osc.stop(startTime + durationSeconds + 0.02);
+  stopSafely(osc, startTime, startTime + durationSeconds + 0.02);
 }
 
 /** Plays a single tone right now — the common case, one note, no staggering. */

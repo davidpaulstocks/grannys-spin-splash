@@ -42,9 +42,11 @@ export const FRONT_BANNER: Readonly<Record<WeatherKind, { text: string; colour: 
   heatwave: { text: 'HEATWAVE!', colour: '#FF8A3D' },
   goldenHour: { text: 'GOLDEN HOUR!', colour: '#FFC93C' },
 };
-export const BANNER_MS = 1600;
+export const BANNER_MS = 600;
 /** Where on the screen the words sit, as a share of its height. */
-export const BANNER_Y_SHARE = 0.3;
+/** A banner fades out over this long after its hold, ms (hold plus fade stays within about a second). */
+export const BANNER_FADE_MS = 300;
+export const BANNER_Y_SHARE = 0.16;
 
 /** The tint of the sky wash across the top (rain) or the whole view (golden hour), and its strongest alpha. */
 export const SKY_TINT = 0x5b6b8c;

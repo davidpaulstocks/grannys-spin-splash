@@ -12,6 +12,7 @@ import { hzOf, oscillator } from '../orchestra/synth/synthKit';
 import { ASMR_LEVEL, HUM } from './asmr.data';
 import { fallbackPitches, nearestChordTone } from './chordTones';
 import { humPitchMidi, humVibratoCents, selectHummers, type HumCandidate } from './humRules';
+import { stopSafely } from '../safeTime';
 
 /** A spinner that water is landing on right now. */
 export interface HumHit {
@@ -136,11 +137,7 @@ export class SpinnerHum {
     voice.gain.gain.setTargetAtTime(0, now, HUM.releaseSeconds / SETTLE_TIME_CONSTANTS);
     const stopAt = now + HUM.releaseSeconds * STOP_AFTER_RELEASES;
     for (const osc of [voice.sine, voice.upper, voice.lfo]) {
-      try {
-        osc.stop(stopAt);
-      } catch {
-        // Already scheduled to stop: nothing to do.
-      }
+      stopSafely(osc, now, stopAt);
     }
   }
 }

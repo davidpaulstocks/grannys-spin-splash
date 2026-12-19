@@ -36,6 +36,7 @@ import {
 import { fillStep, ghostSpot, type GhostSpot } from './ghostSeatRules';
 import { GhostLook } from './wallBuy/GhostLook';
 import { warmGlow } from './teach/teachArt';
+import { setTextSafe } from '../../utils/safeText';
 
 const [TWO_PI, TOP] = [Math.PI * 2, -Math.PI / 2];
 const [BAKE_PAD, RIM_SHADOW_EXTRA, PLUS_ANGLE, PLUS_STROKE, PLUS_OUTLINE] = [
@@ -150,7 +151,7 @@ export class GhostSeat extends Phaser.GameObjects.Container {
     }
     if (s.price !== this._priceShown) {
       this._priceShown = s.price;
-      this._price.setText(formatCount(s.price, 7));
+      setTextSafe(this._price, formatCount(s.price, 7));
       this._look.pill();
     }
   }
