@@ -67,6 +67,11 @@ export class BigMessageStage {
     return true;
   }
 
+  /** Takes the message off the stage if it has this priority (a guard against a banner that stuck). */
+  dismissPriority(priority: StagePriority): void {
+    if (this._current?.priority === priority) this._clear();
+  }
+
   /** The priority on stage right now, or null when empty. */
   get priority(): StagePriority | null {
     return this._current?.priority ?? null;
