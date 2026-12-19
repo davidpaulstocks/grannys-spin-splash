@@ -87,9 +87,15 @@ export class SquirtDirector {
       if (charge <= 0) {
         this._asleep[seat] = true;
         this._wasFull[seat] = false;
-      } else if (charge >= TIER_ORNAMENT && !this._wasFull[seat]) {
-        this._wasFull[seat] = true;
-        this._newlyFull.push(seat);
+      } else {
+        // A musician already playing (the Concert's band opens playing) is not woken by a hit: it
+        // answers with its own spray note at once, not a queued wake-up call that can wait beats
+        // behind another entrance and silences its sprays meanwhile.
+        this._asleep[seat] ??= false;
+        if (charge >= TIER_ORNAMENT && !this._wasFull[seat]) {
+          this._wasFull[seat] = true;
+          this._newlyFull.push(seat);
+        }
       }
       const level = charge > 0 ? SEAT_LEVEL_FLOOR + (1 - SEAT_LEVEL_FLOOR) * charge : 0;
       const spotlit = (this._spotlightUntil[seat] ?? 0) > now;
