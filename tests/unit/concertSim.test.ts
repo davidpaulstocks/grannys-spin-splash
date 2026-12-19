@@ -54,39 +54,52 @@ describe('the Concert economy simulation (strategy report section 7.2)', () => {
     expect(middling.firstAffordableAt).toBeLessThanOrEqual(4);
   });
 
-  it('makes at least 5 / 11 / 18 / 30 purchases by 60 / 120 / 240 / 480 s (6 at 60 s before blasters became rare: the first blaster now takes its turn)', () => {
-    expect(purchasesBy(middling, MINUTE)).toBeGreaterThanOrEqual(5);
-    expect(purchasesBy(middling, 2 * MINUTE)).toBeGreaterThanOrEqual(11);
-    expect(purchasesBy(middling, 4 * MINUTE)).toBeGreaterThanOrEqual(18);
-    expect(purchasesBy(middling, 8 * MINUTE)).toBeGreaterThanOrEqual(30);
+  it('makes at least 12 / 25 / 50 / 78 purchases by 60 / 120 / 240 / 480 s (the opening bands are small and cheap now, owner 2026-12-19: 5 / 11 / 18 / 30 before)', () => {
+    expect(purchasesBy(middling, MINUTE)).toBeGreaterThanOrEqual(12);
+    expect(purchasesBy(middling, 2 * MINUTE)).toBeGreaterThanOrEqual(25);
+    expect(purchasesBy(middling, 4 * MINUTE)).toBeGreaterThanOrEqual(50);
+    expect(purchasesBy(middling, 8 * MINUTE)).toBeGreaterThanOrEqual(78);
   });
 
-  it('never makes the next musician wait longer than 15 s (min 0-2), 24 s (min 2-6), 35 s (min 6-15) (12 / 20 / 35 before blasters became rare and seats priced for a smaller band)', () => {
+  it('never makes the next musician wait longer than 15 s (min 0-2), 24 s (min 2-6), 35 s (min 6-15)', () => {
     expect(longestWait(middling, 0, 2 * MINUTE)).toBeLessThanOrEqual(15);
     expect(longestWait(middling, 2 * MINUTE, 6 * MINUTE)).toBeLessThanOrEqual(24);
     expect(longestWait(middling, 6 * MINUTE, 15 * MINUTE)).toBeLessThanOrEqual(35);
   });
 
-  it('buys the first new blaster between 45 and 60 s', () => {
-    expect(middling.firstBlasterAt).toBeGreaterThanOrEqual(45);
-    expect(middling.firstBlasterAt).toBeLessThanOrEqual(60);
+  it('brings the first new blaster at 35 to 60 s: the Gold Record at the end of the second place (a place-completion prize), never a purchase before 60 s', () => {
+    expect(middling.blasterAt[0]).toBeGreaterThanOrEqual(35);
+    expect(middling.blasterAt[0]).toBeLessThanOrEqual(60);
+    expect(middling.firstBlasterAt).toBeGreaterThanOrEqual(60);
+    expect(slow.blasterAt[0]).toBeLessThanOrEqual(90);
   });
 
-  it('restores the Garden in 100 to 150 s (slow at most 220 s, fast at least 70 s)', () => {
-    expect(middling.restoredAt[0]).toBeGreaterThanOrEqual(100);
-    expect(middling.restoredAt[0]).toBeLessThanOrEqual(150);
-    expect(slow.restoredAt[0]).toBeLessThanOrEqual(220);
-    expect(fast.restoredAt[0]).toBeGreaterThanOrEqual(70);
+  it('restores the Garden in about 20 s (middling 15 to 25 s, slow at most 100 s, fast at most 20 s) with the first padlock by about 8 s', () => {
+    expect(middling.restoredAt[0]).toBeGreaterThanOrEqual(15);
+    expect(middling.restoredAt[0]).toBeLessThanOrEqual(25);
+    expect(slow.restoredAt[0]).toBeLessThanOrEqual(100);
+    expect(fast.restoredAt[0]).toBeLessThanOrEqual(20);
+    expect(middling.padlockAt[0]).toBeLessThanOrEqual(9);
   });
 
-  it('restores the Kitchen, Workshop and Toy Shop at 160-330 / 290-520 / 480-740 s (cumulative; blasters are rarer so a place costs less of the time they used to eat: 172 / 311 / 520 s now, 189 / 343 / 526 s before, and the lower bounds were 170 / 340 / 530)', () => {
-    const [, kitchen = 0, workshop = 0, toyShop = 0] = middling.restoredAt;
-    expect(kitchen).toBeGreaterThanOrEqual(160);
-    expect(kitchen).toBeLessThanOrEqual(330);
-    expect(workshop).toBeGreaterThanOrEqual(290);
-    expect(workshop).toBeLessThanOrEqual(520);
-    expect(toyShop).toBeGreaterThanOrEqual(480);
-    expect(toyShop).toBeLessThanOrEqual(740);
+  it('restores three places by about 60 s, five by about 120 s and seven by about 180 s (middling); slow players have three within 3 minutes', () => {
+    expect(middling.restoredAt[2]).toBeLessThanOrEqual(65);
+    expect(middling.restoredAt[4]).toBeLessThanOrEqual(125);
+    expect(middling.restoredAt[6]).toBeLessThanOrEqual(185);
+    expect(slow.restoredAt[2]).toBeLessThanOrEqual(3 * MINUTE);
+  });
+
+  it('then slows down smoothly: places take about 45 s, 60 s, 80 s ... up to several minutes by place 13 and stay there, never a wall', () => {
+    const d = middling.restoredAt.map((t, i) => t - (middling.restoredAt[i - 1] ?? 0));
+    const mean = (from: number, to: number): number =>
+      d.slice(from, to).reduce((a, b) => a + b, 0) / (to - from);
+    expect(mean(0, 3)).toBeLessThanOrEqual(25);
+    expect(mean(3, 7)).toBeLessThanOrEqual(35);
+    expect(mean(7, 9)).toBeGreaterThanOrEqual(35);
+    expect(mean(9, 11)).toBeGreaterThan(mean(7, 9));
+    expect(mean(11, 13)).toBeGreaterThan(mean(9, 11));
+    expect(mean(12, 25)).toBeGreaterThanOrEqual(150);
+    expect(mean(12, 25)).toBeLessThanOrEqual(300);
   });
 
   it('takes every player through all 25 places, each in order and in a sane time', () => {
@@ -136,21 +149,21 @@ describe('blasters are rare events (owner, 2026-12-18: one every few seconds was
   it('never lets two blasters land within 60 s in the first 6 places, for any player', () => {
     for (const r of Object.values(kinds)) {
       const times = early(r);
-      expect(times.length).toBeGreaterThan(2);
+      expect(times.length).toBeGreaterThanOrEqual(1);
       times.forEach((t, i) => {
         if (i > 0) expect(t - (times[i - 1] ?? 0)).toBeGreaterThanOrEqual(BLASTER_PAUSE_S - 0.01);
       });
     }
   });
 
-  it('brings about one blaster every 90 to 280 s for the middling player in the first four places', () => {
-    const times = middling.blasterAt.filter((t) => t <= (middling.restoredAt[3] ?? 0));
+  it('brings about one blaster every 90 to 280 s for the middling player in the first ten places', () => {
+    const times = middling.blasterAt.filter((t) => t <= (middling.restoredAt[9] ?? 0));
     expect(times.length).toBeGreaterThanOrEqual(3);
-    expect(times.length).toBeLessThanOrEqual(5);
+    expect(times.length).toBeLessThanOrEqual(6);
     times.forEach((t, i) => {
       if (i > 1) expect(t - (times[i - 1] ?? 0)).toBeLessThanOrEqual(280);
     });
-    expect(times[1]).toBeGreaterThanOrEqual(120);
+    expect(times[1]).toBeGreaterThanOrEqual(100);
   });
 
   it('slows to a blaster every 3 to 8 minutes by the late places for the middling player', () => {
@@ -173,18 +186,19 @@ describe('blasters are rare events (owner, 2026-12-18: one every few seconds was
     }
   });
 
-  it("earns most of a middling band's first ten minutes from the band itself, not the extras", () => {
+  it("earns over a third of a middling band's first ten minutes from the band itself (0.45 before the fast opening: padlock bonuses and prizes now come every few seconds, so they are a bigger share)", () => {
     const total = Object.values(middling.income).reduce((a, b) => a + b, 0);
-    expect(middling.income.base / total).toBeGreaterThanOrEqual(0.45);
+    expect(middling.income.base / total).toBeGreaterThanOrEqual(0.35);
   });
 });
 
 describe('the Concert economy rules', () => {
-  it('seats 8, 9, 10, 11 then one more every two places, to 18', () => {
-    expect([0, 1, 2, 3].map(seatsForPlace)).toEqual([8, 9, 10, 11]);
-    expect(seatsForPlace(4)).toBe(12);
-    expect(seatsForPlace(5)).toBe(12);
-    expect(seatsForPlace(6)).toBe(13);
+  it('seats 5, 5, 6, 7, 8, 8, 9 ... growing to the usual size, then one more every two places, to 18', () => {
+    expect([0, 1, 2, 3].map(seatsForPlace)).toEqual([5, 5, 6, 7]);
+    expect(seatsForPlace(4)).toBe(8);
+    expect(seatsForPlace(5)).toBe(8);
+    expect(seatsForPlace(6)).toBe(9);
+    expect(seatsForPlace(11)).toBe(14);
     expect(seatsForPlace(PLACE_COUNT - 1)).toBeLessThanOrEqual(18);
   });
 

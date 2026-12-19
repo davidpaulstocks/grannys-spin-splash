@@ -31,14 +31,16 @@ function fresh(): SaveData {
 }
 
 describe('seats and padlocks', () => {
-  it('seats the first four places 8, 9, 10, 11', () => {
-    expect(['garden', 'kitchen', 'workshop', 'toyshop'].map(seatsFor)).toEqual([8, 9, 10, 11]);
+  it('seats the first four places 5, 5, 6, 7 (small opening bands: owner, 2026-12-19, "advance through a few worlds in the first minutes")', () => {
+    expect(['garden', 'kitchen', 'workshop', 'toyshop'].map(seatsFor)).toEqual([5, 5, 6, 7]);
   });
-  it('adds one seat every two places after that, never below the one before', () => {
+  it('grows the band place by place and never shrinks it', () => {
     for (const p of MAP_PLACES) expect(seatsFor(p.id)).toBeGreaterThanOrEqual(1);
-    expect(seatsFor(MAP_PLACES[4].id)).toBe(12);
-    expect(seatsFor(MAP_PLACES[5].id)).toBe(12);
-    expect(seatsFor(MAP_PLACES[6].id)).toBe(13);
+    const seats = MAP_PLACES.map((p) => seatsFor(p.id));
+    seats.forEach((n, i) => {
+      if (i > 0) expect(n).toBeGreaterThanOrEqual(seats[i - 1] ?? 0);
+    });
+    expect(seats[4]).toBe(8);
   });
   it('puts the padlocks at ceil 0.5n, ceil 0.75n, n', () => {
     expect(padlockMilestones(8)).toEqual([4, 6, 8]);
@@ -80,11 +82,11 @@ describe('opening, next place and schedule inputs', () => {
     expect(openingState('garden', undefined)).toEqual({ seats: 1, padlocks: 0 });
   });
   it('resumes saved seats, clamped to the place', () => {
-    expect(openingState('garden', { seats: 5, padlocks: 1 })).toEqual({ seats: 5, padlocks: 1 });
-    expect(openingState('garden', { seats: 99, padlocks: 1 }).seats).toBe(8);
+    expect(openingState('garden', { seats: 3, padlocks: 1 })).toEqual({ seats: 3, padlocks: 1 });
+    expect(openingState('garden', { seats: 99, padlocks: 1 }).seats).toBe(5);
   });
   it('opens a complete place with every seat', () => {
-    expect(openingState('garden', { seats: 2, padlocks: 3 })).toEqual({ seats: 8, padlocks: 3 });
+    expect(openingState('garden', { seats: 2, padlocks: 3 })).toEqual({ seats: 5, padlocks: 3 });
   });
   it('follows MAP_PLACES for the next place', () => {
     expect(nextPlaceId('garden')).toBe('kitchen');
@@ -136,7 +138,7 @@ describe('concert state in the save', () => {
   });
   it('adds seats up to the place total and breaks three padlocks', () => {
     for (let i = 0; i < 20; i += 1) save = addSeat(save, 'garden');
-    expect(placeState(save, 'garden').seats).toBe(8);
+    expect(placeState(save, 'garden').seats).toBe(5);
     save = breakPadlock(breakPadlock(save, 'garden'), 'garden');
     expect(isComplete(save, 'garden')).toBe(false);
     save = breakPadlock(save, 'garden');

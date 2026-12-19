@@ -18,6 +18,8 @@ export interface SimResult {
   firstBlasterAt: number;
   /** Seconds at which each Gold Record was won (prize 1 first). */
   readonly prizeAt: number[];
+  /** Seconds at which each padlock was broken (the first is the player's first). */
+  readonly padlockAt: number[];
   /** Seconds at which each place was restored. */
   readonly restoredAt: number[];
   /** The blaster rung held as each place was restored. */

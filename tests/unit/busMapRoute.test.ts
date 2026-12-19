@@ -127,19 +127,20 @@ describe('the ride timeline', () => {
   it('is no longer than the limit, with or without a chest', () => {
     expect(rideLength(false)).toBeLessThanOrEqual(RIDE_MAX_MS);
     expect(rideLength(true)).toBeLessThanOrEqual(RIDE_MAX_MS);
-    expect(rideLength(false)).toBeGreaterThanOrEqual(4000);
+    // Shortened 2026-12-19 for the faster opening, but never under 3 s so the bus stays readable.
+    expect(rideLength(false)).toBeGreaterThanOrEqual(3000);
   });
 
-  it('is about 6 to 7 seconds the first time and 4 to 5 after', () => {
-    expect(rideLength(false, true)).toBeGreaterThanOrEqual(6000);
+  it('is about 4.8 to 5.4 seconds the first time and 3 to 4 after', () => {
+    expect(rideLength(false, true)).toBeGreaterThanOrEqual(4500);
     expect(rideLength(false, true)).toBeLessThanOrEqual(FIRST_RIDE_MAX_MS);
     expect(rideLength(true, true)).toBeLessThanOrEqual(FIRST_RIDE_MAX_MS);
-    expect(rideLength(false)).toBeLessThanOrEqual(5000);
+    expect(rideLength(false)).toBeLessThanOrEqual(4000);
   });
 
-  it('never skips the first ride in its first 3 seconds, and later ones after 1', () => {
-    expect(skipAllowed(2999, true)).toBe(false);
-    expect(skipAllowed(3000, true)).toBe(true);
+  it('never skips the first ride in its first 1.5 seconds, and later ones after 1', () => {
+    expect(skipAllowed(1499, true)).toBe(false);
+    expect(skipAllowed(1500, true)).toBe(true);
     expect(skipAllowed(999, false)).toBe(false);
     expect(skipAllowed(1000, false)).toBe(true);
   });

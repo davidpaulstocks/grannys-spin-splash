@@ -30,27 +30,27 @@ function freed(n: number): SaveData {
 }
 
 describe('what a full band sets off', () => {
-  const garden = seatsFor('garden'); // 8: padlocks at 4, 6 and 8
+  const garden = seatsFor('garden'); // 5 seats: with no place id the shares are the usual half and three quarters, so padlocks at 3, 4 and 5
 
   it('is only a Frenzy below the milestone', () => {
-    expect(fullBandMoment(garden, 3, 0)).toBe('frenzy');
-    expect(fullBandMoment(garden, 5, 1)).toBe('frenzy');
-    expect(fullBandMoment(garden, 7, 2)).toBe('frenzy');
+    expect(fullBandMoment(garden, 2, 0)).toBe('frenzy');
+    expect(fullBandMoment(garden, 3, 1)).toBe('frenzy');
+    expect(fullBandMoment(garden, 4, 2)).toBe('frenzy');
   });
 
   it('breaks the first two padlocks at their sizes and makes the third the climax', () => {
-    expect(fullBandMoment(garden, 4, 0)).toBe('padlock');
-    expect(fullBandMoment(garden, 6, 1)).toBe('padlock');
-    expect(fullBandMoment(garden, 8, 2)).toBe('climax');
+    expect(fullBandMoment(garden, 3, 0)).toBe('padlock');
+    expect(fullBandMoment(garden, 4, 1)).toBe('padlock');
+    expect(fullBandMoment(garden, 5, 2)).toBe('climax');
   });
 
   it('breaks one padlock at a time even when the band is far past the mark', () => {
-    expect(fullBandMoment(garden, 8, 0)).toBe('padlock');
-    expect(fullBandMoment(garden, 8, 1)).toBe('padlock');
+    expect(fullBandMoment(garden, 5, 0)).toBe('padlock');
+    expect(fullBandMoment(garden, 5, 1)).toBe('padlock');
   });
 
   it('is only a Frenzy once every padlock is broken', () => {
-    expect(fullBandMoment(garden, 8, 3)).toBe('frenzy');
+    expect(fullBandMoment(garden, 5, 3)).toBe('frenzy');
   });
 });
 
