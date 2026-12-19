@@ -34,6 +34,7 @@ import {
   aimBox,
   denseReach,
   clampToBox,
+  growBoxToTargets,
   keepOffGround,
   resolveFreeAim,
   resolveSoftAim,
@@ -215,7 +216,7 @@ export class FireControl {
       // A mouse aims freely (its crosshair shows where), only never at the ground under the band.
       // A finger hides what it points at (Poki's first phone players sprayed past the instruments),
       // so it keeps the help: held inside the band and snapped to an instrument it is near.
-      const box = aimBox(targets, AIM_BOX_GROW);
+      const box = growBoxToTargets(aimBox(targets, AIM_BOX_GROW), d.visitorPoints?.() ?? []);
       const dense = denseReach(targets);
       // A thumb stick is kept inside the band (just outside the outer instruments), so it cannot
       // overshoot into the corners.

@@ -59,6 +59,11 @@ export class ConcertAds {
       () => void this._accept(),
       () => this._visit.dismiss(),
       _kit.gramophone,
+      () => {
+        const rows = _kit.wall.spinners;
+        const top = rows.reduce((a, b) => (b.y < a.y ? b : a), rows[0]);
+        return top ? { y: top.y, r: top.def.r * top.scaleX } : null;
+      },
     );
     scene.events.once('shutdown', () => {
       this._gramophone.destroy();

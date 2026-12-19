@@ -165,3 +165,23 @@ export function keepOffGround(
 ): { x: number; y: number } {
   return { x: point.x, y: box ? Math.min(box.bottom + slack, point.y) : point.y };
 }
+
+/**
+ * `box` grown to hold every extra aim target (a chair, a crate, the gramophone, an enemy, a flyer)
+ * with its radius, so a target above the top row or beside the band can be aimed at on a finger or
+ * thumb stick (owner: "the gramophone is slightly too high for my gun to hit"). Null stays null.
+ */
+export function growBoxToTargets(
+  box: AimBox | null,
+  points: readonly { readonly x: number; readonly y: number; readonly aimRadius: number }[],
+): AimBox | null {
+  if (!box || points.length === 0) return box;
+  let { left, top, right, bottom } = box;
+  for (const p of points) {
+    left = Math.min(left, p.x - p.aimRadius);
+    top = Math.min(top, p.y - p.aimRadius);
+    right = Math.max(right, p.x + p.aimRadius);
+    bottom = Math.max(bottom, p.y + p.aimRadius);
+  }
+  return { left, top, right, bottom };
+}

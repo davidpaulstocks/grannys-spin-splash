@@ -38,6 +38,13 @@ export const GRAMOPHONE_BOB_PX = 14;
 export const GRAMOPHONE_BOB_MS = 1400;
 /** The gap kept between the HUD band's bottom edge and the gramophone's top (its bob and halo come on top of it), px. */
 export const GRAMOPHONE_BAND_GAP = 8;
+/** The gramophone drifts across this middle share of the width, a picture-and-gap clear of the cage, pill and pause button. */
+export const LANE_SHARE = 0.6;
+export const LANE_KEEPOUT_GAP = 12;
+/** The pause button's corner (its touch box and margin), px from the right edge. */
+export const LANE_PAUSE_REACH = 160;
+/** It fades in and out over this share of its float at each end of the lane. */
+export const LANE_FADE_SHARE = 0.12;
 /** The small offer bubble beside the tapped gramophone (never a big card over the wall), px. */
 export const CARD_WIDTH = 256;
 export const CARD_HEIGHT = 84;

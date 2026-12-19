@@ -26,7 +26,6 @@ import {
   CARD_WIDTH,
   CARD_WAIT_MS,
   DOUBLE_COINS_FACTOR,
-  GRAMOPHONE_BAND_GAP,
   GRAMOPHONE_BOB_MS,
   GRAMOPHONE_BOB_PX,
   GRAMOPHONE_DEPTH,
@@ -40,8 +39,9 @@ import { popGramophone } from './gramophonePop';
 import type { GhostPort } from './wallBuy/GhostPort';
 import { COLOUR_HEX } from '../../utils/colour';
 import { textStyle } from '../../utils/typography';
-import { bubbleCentre, floatX, floatY } from './gramophoneRules';
+import { bubbleCentre } from './gramophoneRules';
 import { concertHudLayout } from './concertHudLayout';
+import { laneAlpha, laneEdges, laneX, laneY, type TopRow } from './gramophoneLane';
 
 /** The painted gramophone (halo and sparkles included) is this many times the drawn one's size. */
 const PAINTED_GRAMOPHONE_SHARE = 1.5;
@@ -63,6 +63,7 @@ export class Gramophone {
     private readonly _onAccept: () => void,
     private readonly _onOpen: () => void,
     private readonly _port: GhostPort,
+    private readonly _topRow: () => TopRow | null = () => null,
   ) {
     const painted = paintedFit(_scene, 'gramophone', GRAMOPHONE_SIZE * PAINTED_GRAMOPHONE_SHARE);
     if (!painted) ensureGramophone(_scene);
@@ -123,16 +124,20 @@ export class Gramophone {
     }
     if (!this._image.visible) rewardedOffered('gramophone', 'visible');
     const band = concertHudLayout(view).bandBottom;
-    const x = floatX(floatMs / GRAMOPHONE_FLOAT_MS, view.left, view.right, GRAMOPHONE_SIZE);
+    const t = floatMs / GRAMOPHONE_FLOAT_MS;
     const bob = Math.sin((time / GRAMOPHONE_BOB_MS) * Math.PI * 2) * GRAMOPHONE_BOB_PX;
-    const y = floatY(band, this._image.displayHeight, GRAMOPHONE_BOB_PX, GRAMOPHONE_BAND_GAP) + bob;
+    const baseY = laneY(band, this._image.displayHeight, this._topRow());
+    const x = laneX(t, laneEdges(view, this._image.displayWidth, baseY, GRAMOPHONE_BOB_PX));
+    const y = baseY + bob;
     this._image
       .setVisible(true)
       .setPosition(x, y)
+      .setAlpha(laneAlpha(t))
       .setRotation(Math.sin(time / (GRAMOPHONE_BOB_MS * 0.7)) * 0.08);
     const w = this._image.displayWidth;
     this._badge
       .setVisible(true)
+      .setAlpha(laneAlpha(t))
       .setPosition(x + w * BADGE_DX, y + w * BADGE_DY)
       .setScale((w * BADGE_SHARE) / this._badge.height);
     // It is a target: a shot, a press or the aim reaching it pops it (one hit is enough).
