@@ -11,7 +11,6 @@
  *   __concertDebug.offer('gramophone') // also 'item': shows a rewarded offer at once
  *   __concertDebug.paint('galaxy') // owns and uses a water paint
  *   __concertDebug.guest('yeti') // a guest star arrives now (water or three taps to book)
- *   __concertDebug.prize('granny', 2) // plays the Gold Record reveal (also 'blaster', 'paint', 'golden', 'coins'; rarity 0 to 3)
  *   __concertDebug.wave()        // a wave of thrown musicians now (also 'whizzer', 'faller')
  *   __concertDebug.motion(2, 'toss') // seat 2 moves like that now (also 'pendulum', 'ricochet', 'zigzag', 'sway', 'bob', 'orbit')
  *   __concertDebug.step(3000)    // advances the game 3 s by hand, drawing every frame
@@ -25,8 +24,6 @@ import type { SeatMotion } from '../scenes/concert/motion/motion.types';
 import type { WeatherKind } from '../scenes/concert/events/weather.data';
 import type { VariantKind } from '../scenes/concert/variants/variant.data';
 import { CONCERT_SCENE } from '../scenes/concert/concertRouting';
-import type { PrizeKind } from '../scenes/concert/prizePath.data';
-import { playPrizeDemo } from './prizeDebug';
 import { stepGame } from './stepper';
 
 /** What the console gets. */
@@ -57,8 +54,6 @@ export interface ConcertDebug {
   wave(kind?: 'wave' | 'whizzer' | 'faller'): boolean;
   /** Gives musician `seat` the motion `kind` now; the kind it got, or null. */
   motion(seat: number, kind: SeatMotion['kind']): string | null;
-  /** Plays the Gold Record reveal for a prize kind ('blaster', 'paint', 'granny', 'golden', 'coins') ending on rarity 0 to 3, without saving anything. */
-  prize(kind: PrizeKind, rarity?: number): void;
   step(ms: number): void;
 }
 
@@ -84,10 +79,6 @@ export function installConcertDebug(game: Phaser.Game): ConcertDebug {
     guest: (id) => scene()?.debugHooks().guest(id) ?? false,
     wave: (kind) => scene()?.debugHooks().wave(kind) ?? false,
     motion: (seat, kind) => scene()?.debugHooks().motion(seat, kind) ?? null,
-    prize: (kind, rarity) => {
-      const sc = scene();
-      if (sc) playPrizeDemo(sc, kind, rarity);
-    },
     step: (ms) => stepGame(game, ms),
   };
 }

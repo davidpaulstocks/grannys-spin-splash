@@ -29,10 +29,22 @@ export function prizeBlasterWaitMs(holdsBlaster: boolean, sinceMs: number | null
 }
 
 let lastBoughtAt: number | null = null;
+let lastPaidAt: number | null = null;
 
-/** Notes that a blaster was bought at wall-clock time `now` (ms). */
+/** Notes that a blaster landed at wall-clock time `now` (ms): bought, or given by a place's treasure chest. */
 export function markBlasterBought(now: number): void {
   lastBoughtAt = now;
+}
+
+/** Notes that a blaster was bought with coins at `now` (ms): it also holds the next crate back, and a chest must not land on it. */
+export function markPaidBlasterBought(now: number): void {
+  lastBoughtAt = now;
+  lastPaidAt = now;
+}
+
+/** Time since the last blaster bought with coins this page load, or null when none (the chest's guard). */
+export function sincePaidBlaster(now: number): number | null {
+  return lastPaidAt === null ? null : now - lastPaidAt;
 }
 
 /** Time since the last purchase this page load, or null when none. */
@@ -43,6 +55,7 @@ export function sinceBlasterBought(now: number): number | null {
 /** Forgets the last purchase (tests). */
 export function resetBlasterPause(): void {
   lastBoughtAt = null;
+  lastPaidAt = null;
 }
 
 /** The bank after the load cap: never raised, and cut only when above `BANK_CAP_PRICES` times the next blaster's price (null price: unchanged). */

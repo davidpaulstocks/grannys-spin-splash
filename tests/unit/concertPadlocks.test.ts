@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { BUS_BREAK_FROM_RIDE } from '../../src/scenes/concert/bus.data';
-import { busBreakDue, busPlan, collectPrizes } from '../../src/scenes/concert/busRules';
+import { busBreakDue, busPlan } from '../../src/scenes/concert/busRules';
 import { seatsFor } from '../../src/scenes/concert/concertRules';
 import { breakPadlock } from '../../src/scenes/concert/concertState';
 import { CLIMAX_SKIP_MS } from '../../src/scenes/concert/padlock.data';
@@ -106,40 +106,9 @@ describe('the tour bus', () => {
     expect(busBreakDue(5)).toBe(true);
   });
 
-  it('counts the padlocks to break before the next chest, none waiting early on', () => {
-    expect(busPlan(freed(1))).toEqual({ chest: false, toGo: 1 });
-    expect(busPlan(freed(3))).toEqual({ chest: true, toGo: 5 });
-  });
-
-  it('puts a chest on the road after every fifth place while its prize is waiting', () => {
-    const at = busPlan(freed(2));
-    expect(at.chest).toBe(true);
-    // Once this ride's record is open, the next is five padlocks on.
-    expect(at.toGo).toBe(3);
-    expect(busPlan(collectPrizes(freed(2)).save).chest).toBe(false);
-  });
-
-  it('collects every waiting prize once: coins banked, blasters owned, steps claimed', () => {
-    const save = freed(2);
-    const haul = collectPrizes(save);
-    expect(haul.steps).toEqual([5]);
-    expect(haul.coins).toBeGreaterThan(0);
-    expect(haul.save.vault).toBe(save.vault + haul.coins);
-    expect(haul.blasterIds).toHaveLength(1);
-    expect(haul.save.prizesClaimed).toEqual([5]);
-    const again = collectPrizes(haul.save);
-    expect(again.steps).toEqual([]);
-    expect(again.coins).toBe(0);
-    expect(again.save).toBe(haul.save);
-    // An older save four towns in claims both records together.
-    expect(collectPrizes(freed(4)).steps).toEqual([5, 10]);
-  });
-
-  it('does not count a blaster already owned as new', () => {
-    const save = freed(2);
-    const first = collectPrizes(save).blasterIds;
-    const owned = { ...save, unlockedGuns: [...save.unlockedGuns, ...first] };
-    expect(collectPrizes(owned).blasterIds).toHaveLength(1);
-    expect(collectPrizes(owned).blasterIds).not.toEqual(first);
+  it("puts the place's treasure chest on the road until it has been opened", () => {
+    expect(busPlan(freed(1), 'garden')).toEqual({ chest: true });
+    expect(busPlan({ ...freed(1), chestsOpened: ['garden'] }, 'garden')).toEqual({ chest: false });
+    expect(busPlan({ ...freed(1), chestsOpened: ['garden'] }, 'kitchen')).toEqual({ chest: true });
   });
 });

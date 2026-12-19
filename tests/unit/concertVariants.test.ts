@@ -98,9 +98,9 @@ describe('musician variants', () => {
 });
 
 describe('variants in the economy simulation', () => {
-  it('lifts a middling band to about 1.25 times by minute 6', () => {
+  it('lifts a middling band to about 1.25 times from minute 4 to 8 (one minute alone can hold a lucky front)', () => {
     const r = simulateConcert('middling', 40_000);
-    const window = r.multSamples.filter((s) => s.at >= 300 && s.at < 360);
+    const window = r.multSamples.filter((s) => s.at >= 240 && s.at < 480);
     const mean = window.reduce((t, s) => t + s.mult, 0) / window.length;
     expect(mean).toBeGreaterThan(1.03);
     expect(mean).toBeLessThan(1.5);

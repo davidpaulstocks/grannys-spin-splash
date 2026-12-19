@@ -1,7 +1,7 @@
 /**
- * The big prize on the prize path: the bus has stopped at the chest, which swells, bursts open in
+ * The place's treasure chest: the bus has stopped at it, which swells, bursts open in
  * a ring of light and a fountain of coins, and shows what it held; a blaster it gave gets its
- * reveal. The prizes are saved the moment the chest opens.
+ * reveal. What it held is saved the moment the chest opens.
  */
 
 import type Phaser from 'phaser';
@@ -9,7 +9,6 @@ import type Phaser from 'phaser';
 import { audioOrchestra } from '../../audio/AudioOrchestra';
 import { GUN_LADDER } from '../../entities/gun/gun.data';
 import { fetchGunArt } from '../../entities/gun/gunArtLoader';
-import { prizeClaimed } from '../../systems/funnel';
 import { saveManager } from '../../systems/SaveManager';
 import { paintedCoin } from '../../ui/coinArt';
 import { showGunReveal } from '../../ui/GunReveal';
@@ -21,7 +20,7 @@ import { textStyle } from '../../utils/typography';
 import type { ClimaxFx } from '../show/climax/ClimaxFx';
 import { BUS_CHEST_MS, BUS_DEPTH, CHEST } from './bus.data';
 import { chestKey } from './busArt';
-import type { PrizeHaul } from './busRules';
+import type { SaveData } from '../../types/save';
 
 /** How long the coins fly, ms, and how far the amount rises, px. */
 const COIN_LIFE_MS = 900;
@@ -33,13 +32,21 @@ const HEAP_POP_MS = 320;
 /** A prize this big is a heap; a smaller one a stack. */
 const HEAP_FROM_COINS = 1000;
 
+/** What a chest holds, and the save with it applied. */
+export interface ChestHaul {
+  readonly save: SaveData;
+  readonly coins: number;
+  /** The blaster the chest gave (equipped already), if any. */
+  readonly blasterIds: readonly string[];
+}
+
 /** What opening the chest needs. */
 export interface BusPrizeConfig {
   readonly scene: Phaser.Scene;
   readonly fx: ClimaxFx;
-  /** The chest's picture on the path (closed); null when the Gold Record's reveal has already shown the prize (no chest burst, only a blaster's reveal follows). */
+  /** The chest's picture on the path (closed); null skips the burst (only a blaster's reveal follows). */
   readonly chest: Phaser.GameObjects.Image | null;
-  readonly haul: PrizeHaul;
+  readonly haul: ChestHaul;
   /** Where the chest's feet (its bottom middle) are on the screen now, when the chest is inside a scrolling container (else its own x and y). */
   readonly screenAt?: () => { readonly x: number; readonly y: number };
   /** The blaster's reveal is about to open (the ride's fast-forward ends). */
@@ -58,7 +65,6 @@ export function openBusPrize(c: BusPrizeConfig): void {
   const { scene, fx, chest, haul } = c;
   const before = saveManager.load().selectedGunId;
   saveManager.save(haul.save);
-  for (const step of haul.steps) prizeClaimed(step);
   const blasterId = haul.blasterIds[haul.blasterIds.length - 1] ?? null;
   if (blasterId !== null) fetchGunArt(scene, [blasterId]);
   if (chest === null) {
