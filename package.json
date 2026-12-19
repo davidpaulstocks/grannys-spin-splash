@@ -15,6 +15,7 @@
     "optimise": "bash tools/sprite-optimise.sh",
     "instruments": "python3 tools/slice-instrument-sheet.py",
     "visitors": "python3 tools/slice-instrument-sheet.py --set visitors",
+    "paints": "python3 tools/cut-paints.py",
     "guns": "python3 tools/slice-instrument-sheet.py --set guns",
     "loading": "python3 tools/make-loading.py",
     "bandleaders": "python3 tools/slice-instrument-sheet.py --set bandleaders && python3 tools/split-cage.py",
