@@ -213,6 +213,16 @@ export function busRode(fromPlaceId: string): void {
   poki.measure('bus', placeBucket(fromPlaceId), 'complete');
 }
 
+/** The place-complete beat played for `placeId`: `place/<bucket>/complete`. */
+export function placeCompleted(placeId: string): void {
+  poki.measure('place', placeBucket(placeId), 'complete');
+}
+
+/** A press cut the ride after `fromPlaceId` short: `bus/<from bucket>/skip`. */
+export function busSkipped(fromPlaceId: string): void {
+  poki.measure('bus', placeBucket(fromPlaceId), 'skip');
+}
+
 /** A big prize on the prize path was opened: `prize/<step>/complete`. */
 export function prizeOpened(step: number): void {
   poki.measure('prize', String(step), 'complete');
