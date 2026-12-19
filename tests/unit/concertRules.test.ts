@@ -7,6 +7,7 @@ import {
   crateOpenable,
   nextMilestone,
   nextPlaceId,
+  openingSeatsFor,
   openingState,
   padlockDue,
   padlockMilestones,
@@ -208,5 +209,19 @@ describe('the concert migration', () => {
     expect(migrateConcert({ ...fresh(), concertMigrated: false, vault: 5000 }, null).vault).toBe(
       5000,
     );
+  });
+});
+
+describe('warm openings for places 2 to 5', () => {
+  it('opens the Garden with one, places 2 to 5 with three, later places with one', () => {
+    expect(openingSeatsFor('garden')).toBe(1);
+    const ids = MAP_PLACES.map((p) => p.id);
+    for (const i of [1, 2, 3, 4]) expect(openingSeatsFor(ids[i] ?? '')).toBe(3);
+    expect(openingSeatsFor(ids[5] ?? '')).toBe(1);
+  });
+  it('never opens above the place seats and keeps a saved band', () => {
+    const id = MAP_PLACES[1]?.id ?? '';
+    expect(openingState(id, undefined)).toEqual({ seats: 3, padlocks: 0 });
+    expect(openingState(id, { seats: 4, padlocks: 0 }).seats).toBe(4);
   });
 });

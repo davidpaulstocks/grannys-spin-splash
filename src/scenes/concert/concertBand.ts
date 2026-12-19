@@ -16,6 +16,8 @@ import {
   OPENING_HOLD_MS,
   OPENING_SPEED,
 } from './concertPlay.data';
+import { OPENING_SEATS, WARM_OPENING_SPEED } from './concert.data';
+import { openingSeatsFor } from './concertRules';
 import { addSeat } from './concertState';
 import { ghostReserve } from './ghostReserve';
 import { planNextGhost } from './ghostSlot';
@@ -26,8 +28,10 @@ export { ghostReserve };
 
 /** The place opens with its musicians already playing and in colour, so coins fly from the first frame. */
 export function warmOpening(kit: ConcertKit): void {
+  // Places 2 to 5 open with a warmed-up band playing quietly, so the first padlock is close.
+  const warm = openingSeatsFor(kit.wall.world.id) > OPENING_SEATS;
   for (const spinner of kit.wall.spinners) {
-    spinner.warmTo(OPENING_SPEED, OPENING_HOLD_MS);
+    spinner.warmTo(warm ? WARM_OPENING_SPEED : OPENING_SPEED, OPENING_HOLD_MS);
     kit.bloom?.preOpen(spinner);
   }
   // After a turn of the phone the band picks up at the speeds it had, so the colour stays.

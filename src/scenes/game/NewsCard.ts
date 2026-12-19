@@ -51,7 +51,12 @@ export function hasNews(news: GigNews | undefined): news is GigNews {
 }
 
 /** Shows the cards over the wall; they leave by themselves. */
-export function showNews(scene: Phaser.Scene, news: GigNews, rowAt = ROW_AT): void {
+export function showNews(
+  scene: Phaser.Scene,
+  news: GigNews,
+  rowAt = ROW_AT,
+  holdMs: number = TIMING.holdMs,
+): void {
   const items: {
     name: string;
     picture: (x: number, y: number) => Phaser.GameObjects.Image | null;
@@ -142,7 +147,7 @@ export function showNews(scene: Phaser.Scene, news: GigNews, rowAt = ROW_AT): vo
     scene.tweens.add({
       targets: card,
       alpha: 0,
-      delay: TIMING.inMs + TIMING.holdMs,
+      delay: TIMING.inMs + holdMs,
       duration: TIMING.outMs,
       onComplete: () => card.destroy(),
     });

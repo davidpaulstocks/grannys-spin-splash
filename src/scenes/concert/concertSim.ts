@@ -28,7 +28,7 @@ import {
 } from './mercy/mercyRules';
 import { chestCoins } from './chest/placeChest';
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
-import { padlockMilestones } from './concertRules';
+import { openingSeatsFor, padlockMilestones } from './concertRules';
 import { FRONT_LENGTH_MS } from './events/weather.data';
 import { firstFrontMs, nextFrontGapMs, pickFront } from './events/weatherRules';
 import { multiplierOf, rollShiny, rollWet } from './variants/variantRules';
@@ -216,7 +216,7 @@ export function simulateConcert(
       // bank is topped up to the first empty chair's price (mercy/mercyRules.ts), as in the game.
       lastPurchasePlay = playClock;
       mercyHeadMs = mercyStartMs(place);
-      seats = 1;
+      seats = openingSeatsFor(MAP_PLACES[place]?.id ?? '');
       bank += placeStartGift(place, bank, seatPrice(place, seats + 1));
       variants = {};
       padlocks = 0;

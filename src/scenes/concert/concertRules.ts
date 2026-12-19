@@ -14,6 +14,9 @@ import {
   FORGIVEN_MUSICIANS,
   FORGIVEN_WHILE_BROKEN_AT_MOST,
   OPENING_SEATS,
+  WARM_OPENING_FIRST_PLACE,
+  WARM_OPENING_LAST_PLACE,
+  WARM_OPENING_SEATS,
   PADLOCK_SHARES,
   PADLOCKS,
   SEATS_FIRST_PLACES,
@@ -146,16 +149,23 @@ export function counterGlowDue(i: CrateOpenInputs, glowedFor: number | null): bo
   return i.coins >= i.price * CRATE_ANTICIPATION_SHARE && glowedFor !== i.price;
 }
 
+/** The musicians a place opens with: one in the Garden, three already warm in places 2 to 5, one after. */
+export function openingSeatsFor(placeId: string): number {
+  const index = MAP_PLACES.findIndex((p) => p.id === placeId);
+  const warm = index >= WARM_OPENING_FIRST_PLACE && index <= WARM_OPENING_LAST_PLACE;
+  return Math.min(seatsFor(placeId), warm ? WARM_OPENING_SEATS : OPENING_SEATS);
+}
+
 /** The state a place's Concert opens in: one musician playing on a fresh place, or what was saved. */
 export function openingState(
   placeId: string,
   saved: { readonly seats: number; readonly padlocks: number } | undefined,
 ): { seats: number; padlocks: number } {
   const total = seatsFor(placeId);
-  if (!saved) return { seats: Math.min(OPENING_SEATS, total), padlocks: 0 };
+  const opening = openingSeatsFor(placeId);
+  if (!saved) return { seats: opening, padlocks: 0 };
   const padlocks = Math.min(PADLOCKS, Math.max(0, Math.floor(saved.padlocks)));
-  const seats =
-    padlocks >= PADLOCKS ? total : Math.min(total, Math.max(OPENING_SEATS, saved.seats));
+  const seats = padlocks >= PADLOCKS ? total : Math.min(total, Math.max(opening, saved.seats));
   return { seats, padlocks };
 }
 

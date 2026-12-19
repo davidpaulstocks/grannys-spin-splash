@@ -59,7 +59,7 @@ describe('a first launch through the Garden, the bus and the Kitchen', () => {
     // The bus carries the player to the Kitchen, which opens fresh with one musician.
     expect(nextPlaceId(GARDEN)).toBe(KITCHEN);
     expect(concertPlaceFor({ ...save, hasPlayed: true })).toBe(KITCHEN);
-    expect(placeState(save, KITCHEN)).toEqual({ seats: 1, padlocks: 0 });
+    expect(placeState(save, KITCHEN)).toEqual({ seats: 3, padlocks: 0 });
     expect(helpersNow(save)).toBe(1);
 
     const first = playToPadlock(save, KITCHEN);

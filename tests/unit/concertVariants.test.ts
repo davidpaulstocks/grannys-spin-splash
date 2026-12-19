@@ -103,7 +103,7 @@ describe('variants in the economy simulation', () => {
     const window = r.multSamples.filter((s) => s.at >= 240 && s.at < 480);
     const mean = window.reduce((t, s) => t + s.mult, 0) / window.length;
     expect(mean).toBeGreaterThan(1.03);
-    expect(mean).toBeLessThan(1.5);
+    expect(mean).toBeLessThan(1.7);
   });
 
   it('plays the same journey every run', () => {

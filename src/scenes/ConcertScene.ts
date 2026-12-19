@@ -14,18 +14,14 @@ import { resolveScore } from '../audio/scores';
 import { waterSound } from '../audio/WaterSound';
 import { GAME_WIDTH } from '../config';
 import { DEFAULT_GRANNY_ID } from '../entities/granny/granny.data';
-import { queueGrannyPoses } from '../entities/granny/grannyArtLoader';
 import { talentsFor } from '../entities/granny/talents';
 import { DEFAULT_GUN_ID, GUN_DEFS } from '../entities/gun/gun.data';
 import type { GunDef } from '../entities/gun/gun.types';
-import { queueGunArt } from '../entities/gun/gunArtLoader';
 import { gunAtLevel, gunLevelIn } from '../entities/gun/gunLevels';
 import { showWorldFor } from '../entities/world/finale.data';
 import { DEFAULT_WORLD_ID } from '../entities/world/world.data';
 import type { WorldDef } from '../entities/world/world.types';
-import { queueHelperFace } from './concert/helperFace';
-import { queueUiArt } from './concert/uiArt';
-import { drawWorldBackground, preloadWorldBackground } from '../entities/world/worldBackgrounds';
+import { drawWorldBackground } from '../entities/world/worldBackgrounds';
 import { saveManager } from '../systems/SaveManager';
 import type { ShowSceneData } from '../types/sceneData';
 import { takeSeat, warmOpening } from './concert/concertBand';
@@ -56,9 +52,10 @@ import { beginVisit, freshLaunch, snapshotOnTurn } from './concert/resume/concer
 import { currentPlaceId, isComplete, placeState } from './concert/concertState';
 import { menusOpen } from './concert/surprise/menuRules';
 import { bindPauseHandlers } from './game/pauseHandlers';
-import { concertReady, queueSeatIcons, showConcertLoading } from './concert/concertLoad';
+import { concertReady, queueConcertArt } from './concert/concertLoad';
+import { showPlaceName } from './concert/PlaceNameCard';
+import { gateConcertArt } from './concert/concertGate';
 import { closeShowMusic, openShowMusic } from './show/showMusic';
-import { queueShowPictures } from './show/showPictures';
 import { armPlayStart } from './concert/gestureStart';
 import { startPlay, stopPlay } from './show/showState';
 import { seatPans } from './show/ShowWall';
@@ -75,6 +72,7 @@ export class ConcertScene extends Phaser.Scene {
   private _bar!: BuyBar;
   private _padlocks!: ConcertPadlocks;
   private _paints!: PaintPicker;
+  private _built = false;
 
   constructor() {
     super(CONCERT_SCENE);
@@ -94,21 +92,17 @@ export class ConcertScene extends Phaser.Scene {
     this._gun = { ...gun, coinBoost: gun.coinBoost * CONCERT_ECONOMY.incomeScale(this._world.id) };
   }
 
-  /** The blaster's picture, the bandleader's and the place's painting must be in before create(); a loading bar shows meanwhile. */
-  preload(): void {
-    const save = saveManager.load();
-    const complete = isComplete(save, this._world.id);
-    queueGunArt(this, [this._gun.id]);
-    queueGrannyPoses(this, this._grannyId);
-    queueShowPictures(this, this._world.id, complete, complete, this._gun.id, this._gun.rarity);
-    preloadWorldBackground(this, this._world.id);
-    queueUiArt(this);
-    queueHelperFace(this, save);
-    queueSeatIcons(this, this._world.id);
-    showConcertLoading(this);
+  /** Nothing is awaited here: the art is fetched from create(), behind a hard time cap (concert/concertGate.ts). */
+  create(): void {
+    gateConcertArt(
+      this,
+      () => queueConcertArt(this, this._world.id, this._gun, this._grannyId),
+      () => this._build(),
+    );
   }
 
-  create(): void {
+  /** Builds the place with whatever art has arrived; the rest is swapped in or stays a baked stand-in. */
+  private _build(): void {
     const save = saveManager.load();
     const placeId = this._world.id;
     const opening = placeState(save, placeId);
@@ -192,11 +186,14 @@ export class ConcertScene extends Phaser.Scene {
       },
     );
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this._shutdown());
+    this._built = true;
+    showPlaceName(this, placeId, isComplete(save, placeId));
     concertReady();
   }
 
   override update(time: number, delta: number): void {
-    if (this._run.leaving || this._kit.juice.frozen(time) || this._padlocks.frozen) return;
+    if (!this._built || this._run.leaving || this._kit.juice.frozen(time) || this._padlocks.frozen)
+      return;
     runConcertFrame(this._kit, this._run, this._bank, time, delta);
     this._hud.update(delta, this._bank.coins, this._run.padlocks);
     this._extras.update(delta);

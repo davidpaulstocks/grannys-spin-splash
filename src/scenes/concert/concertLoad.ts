@@ -13,7 +13,16 @@ import {
   loadingScreenUp,
   setLoadingProgress,
 } from '../../systems/loadingScreen';
+import type { GunDef } from '../../entities/gun/gun.types';
+import { queueGrannyPoses } from '../../entities/granny/grannyArtLoader';
+import { queueGunArt } from '../../entities/gun/gunArtLoader';
+import { preloadWorldBackground } from '../../entities/world/worldBackgrounds';
+import { saveManager } from '../../systems/SaveManager';
 import { COLOUR } from '../../utils/colour';
+import { queueShowPictures } from '../show/showPictures';
+import { queueHelperFace } from './helperFace';
+import { isComplete } from './concertState';
+import { queueUiArt } from './uiArt';
 import { showLoadingBar } from '../map/mapLoading';
 
 /** Queues the painted instruments `worldId`'s band sits down with that are not loaded yet. */
@@ -38,4 +47,22 @@ export function showConcertLoading(scene: Phaser.Scene): void {
 /** The first frame is ready: the page's loading screen fades away (a no-op when it is already gone). */
 export function concertReady(): void {
   hideLoadingScreen();
+}
+
+/** Queues everything the place's first frame would like (all of it has a baked stand-in): the blaster, Granny, the place's pictures, the UI art and the band's instruments. */
+export function queueConcertArt(
+  scene: Phaser.Scene,
+  worldId: string,
+  gun: GunDef,
+  grannyId: string,
+): void {
+  const save = saveManager.load();
+  const complete = isComplete(save, worldId);
+  queueGunArt(scene, [gun.id]);
+  queueGrannyPoses(scene, grannyId);
+  queueShowPictures(scene, worldId, complete, complete, gun.id, gun.rarity);
+  preloadWorldBackground(scene, worldId);
+  queueUiArt(scene);
+  queueHelperFace(scene, save);
+  queueSeatIcons(scene, worldId);
 }

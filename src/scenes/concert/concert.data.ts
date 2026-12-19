@@ -32,6 +32,12 @@ export const HELPER_LEVEL_MAX = 10;
 
 /** A place opens with this many musicians already playing. */
 export const OPENING_SEATS = 1;
+/** Places 2 to 5 (indices 1 to 4) open with a band already warmed up: this many musicians, playing quietly and in colour. */
+export const WARM_OPENING_SEATS = 3;
+export const WARM_OPENING_FIRST_PLACE = 1;
+export const WARM_OPENING_LAST_PLACE = 4;
+/** The warm band's playing speed (full is 100). */
+export const WARM_OPENING_SPEED = 50;
 
 /** An older save's bank is cut once to this many times the price of the first Concert purchase it could now make (the next Concert price). */
 export const CONCERT_BANK_CAP_RUNGS = 1.5;
