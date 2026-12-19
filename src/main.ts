@@ -28,6 +28,7 @@ import type { MapDebug } from './dev/mapDebug';
 import type { ConcertDebug } from './dev/concertDebug';
 import type { ShowDebug } from './dev/showDebug';
 import { ConcertLayoutWatch } from './utils/concertResize';
+import { loadFredoka } from './utils/loadFredoka';
 import { installPauseWatchdog } from './systems/pauseWatchdog';
 import { setViewSize, view } from './utils/view';
 import * as poki from './poki';
@@ -74,30 +75,6 @@ declare global {
     __renderSynths?: RenderSynths;
     /** Dev-only: renders each blaster sound family offline and reads its level (src/dev/renderBlasterVoices.ts). */
     __renderBlasterVoices?: RenderBlasterVoices;
-  }
-}
-
-/**
- * Waits for Fredoka to actually be usable before Phaser draws any text.
- * Canvas text (unlike DOM text) is rasterised once at creation and never
- * re-renders if the font finishes loading late, so this has to be awaited
- * up front, not left to `font-display` alone.
- */
-/** The longest the first frame waits for the font, ms. */
-const FONT_WAIT_MAX_MS = 2500;
-
-async function loadFredoka(): Promise<void> {
-  try {
-    // Bounded: a font that never settles must not keep the game off the screen.
-    await Promise.race([
-      (async () => {
-        await document.fonts.load('700 32px Fredoka');
-        await document.fonts.ready;
-      })(),
-      new Promise<void>((resolve) => setTimeout(resolve, FONT_WAIT_MAX_MS)),
-    ]);
-  } catch {
-    // Font failed to load — Phaser text falls back to a system sans-serif. Not fatal.
   }
 }
 
