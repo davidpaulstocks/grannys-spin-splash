@@ -21,6 +21,7 @@ import { Pressure } from '../../show/pressure/Pressure';
 import type { ConcertKit } from '../concertKit.types';
 import { FlightRead } from './FlightRead';
 import { GunHero } from './GunHero';
+import { ThumbTutorial } from './ThumbTutorial';
 import { TouchCoach } from './TouchCoach';
 import { TouchGrabAim } from './TouchGrabAim';
 import { watchTouchLoss } from './touchLoss';
@@ -42,10 +43,12 @@ export class ConcertTouch {
   private _firePressed = false;
   private _wallTold = false;
   private readonly _coach: TouchCoach;
+  private readonly _tut: ThumbTutorial | null;
   private _tapUntil = 0;
   private _demoAim = false;
   private readonly _thumb = oneThumb();
   private readonly _entry = newEntryMemory();
+  private _tutOn = false;
   private _told = false;
   private _armTold = false;
 
@@ -66,6 +69,7 @@ export class ConcertTouch {
       () => this._fire?.centre ?? null,
       this._thumb,
     );
+    this._tut = this._thumb ? new ThumbTutorial(_kit, () => this._stick.grip) : null;
     this._hero = new GunHero(_kit);
     this._turret = turretViewOn(scene.game) ? new TurretMount(_kit) : null;
     this._read = new FlightRead(_kit, gunColour);
@@ -99,7 +103,7 @@ export class ConcertTouch {
 
   /** The chair guide's say about the coach's demo (see TouchCoach.guide). */
   guide(target: Pt | null, wanted: boolean): void {
-    this._coach.guide(target, wanted);
+    this._coach.guide(target, wanted && !this._tutOn && (this._tut?.released ?? true));
   }
 
   /** True when the touch controls are on screen (a phone or a finger in use), so the hand is the coach's drag. */
@@ -167,11 +171,20 @@ export class ConcertTouch {
     this._fire?.setShown(on);
     this._fire?.update();
     this._stick.update(delta);
-    const demo = this._coach.update(time, on, this._stick.used, this._firePressed || this._thumb);
+    const coachOut = this._coach.update(
+      time,
+      on,
+      this._stick.used,
+      this._firePressed || this._thumb,
+    );
+    const tut = this._tut?.update(time, delta, on) ?? null;
+    const demo = tut?.active ? tut : coachOut;
+    this._tutOn = tut?.active ?? false;
+    const demoOn = this._tutOn || this._coach.showing;
     if (demo.aim) kit.input.setAimOverride(demo.aim, true);
     else if (this._demoAim) kit.input.setAimOverride(null, true);
     this._demoAim = demo.aim !== null;
-    const finger = on && (this.finger || this._coach.showing);
+    const finger = on && (this.finger || demoOn);
     this._hero.setFinger(finger);
     if (this._stick.tapped) {
       this._stick.tapped = false;
@@ -184,7 +197,7 @@ export class ConcertTouch {
     // Before the stick has been used a finger aims above itself and a wall touch is the trigger.
     kit.input.touchLift = finger && !this._stick.used ? FINGER_LIFT_PX : 0;
     const wall = this._wallId >= 0 || time < this._tapUntil;
-    const jet = this._coach.showing && demo.jet;
+    const jet = demoOn && demo.jet;
     kit.fire.fireHeld =
       finger &&
       (kit.input.isSpaceDown() || (this._fire?.held ?? false) || wall || jet || this._thumbDown());
@@ -224,6 +237,7 @@ export class ConcertTouch {
     this._kit.scene.input.off('pointerup', this._up, this);
     this._kit.scene.input.off('pointerupoutside', this._up, this);
     this._coach.destroy();
+    this._tut?.destroy();
     this._stick.destroy();
     this._hero.destroy();
     this._turret?.destroy();
