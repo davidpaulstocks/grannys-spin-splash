@@ -29,13 +29,8 @@ import { luckyGlint } from './LuckyGlint';
 import { PadlockCharge } from './PadlockCharge';
 import { PadlockFeedback } from './PadlockFeedback';
 import { playFlight } from '../teach/TeachFlight';
-import {
-  afterBreakGift,
-  newPlaceForgive,
-  nextChairLit,
-  stallBreaks,
-  stallForgive,
-} from './stallRules';
+import { afterBreakGift, newPlaceForgive, nextChairLit, StallClock } from './stallRules';
+import { luckyBroke } from '../../../systems/funnelConcert';
 import { AFTER_BREAK_LIGHT_MS } from './stall.data';
 
 export class ConcertMercy {
@@ -47,8 +42,9 @@ export class ConcertMercy {
   private _sustainMs = 0;
   /** Play time since the last purchase, ms (carried across a turn of the phone). */
   private _sinceMs = 0;
-  /** How long the padlock has waited for the band, and how long the chair has been nearly affordable, ms. */
-  private _waitingMs = 0;
+  /** How long the padlock has waited for the band (with its hard cap), and how long the chair has been nearly affordable, ms. */
+  private readonly _stall = new StallClock();
+  private _forced = false;
   private _heldMs = 0;
   /** Play time since the place opened with no padlock broken (a new place's first padlock relaxes on it), ms. */
   private _openMs = 0;
@@ -102,9 +98,9 @@ export class ConcertMercy {
   purchased(): void {
     this._sinceMs = 0;
     this._heldMs = 0;
-    this._waitingMs = 0;
+    this._stall.purchased();
+    this._litUntil = -Infinity;
     this._sustainMs = 0;
-    this._lucky = false;
   }
 
   /** One frame. */
@@ -116,21 +112,25 @@ export class ConcertMercy {
       const price =
         seated < run.totalSeats ? CONCERT_ECONOMY.seatPrice(run.placeId, seated + 1) : 0;
       this._heldMs = nearlyAffordable(this._bank.coins, price) ? this._heldMs + deltaMs : 0;
-      const waiting = padlockWaiting(run.totalSeats, seated, run.padlocks, run.placeId);
-      this._waitingMs = waiting ? this._waitingMs + deltaMs : 0;
       if (run.padlocks === 0) this._openMs += deltaMs;
     }
+    const verdict = this._stall.tick({
+      dtMs: deltaMs,
+      counting: run.started && run.live && !run.leaving,
+      waiting: padlockWaiting(run.totalSeats, seated, run.padlocks, run.placeId),
+      padlock: run.padlocks,
+      seated,
+    });
+    this._forced = verdict.forced && run.started && !run.leaving;
+    const waitingMs = this._stall.waitingMs;
     this._afterBreak(kit.scene.time.now);
     noteMercyClock(this._sinceMs);
     kit.pay.mercy = mercyMultiplier(this._sinceMs, this._place);
     const stall = Math.max(
-      stallForgive(this._waitingMs, run.padlocks, seated),
+      verdict.forgive,
       newPlaceForgive(this._place, run.padlocks, this._openMs, seated),
     );
-    const forgive = Math.max(
-      padlockForgive(this._place, seated, this._waitingMs, run.padlocks),
-      stall,
-    );
+    const forgive = Math.max(padlockForgive(this._place, seated, waitingMs, run.padlocks), stall);
     run.mercyForgive = forgive;
     this._sustain(deltaMs, seated, forgive);
     this._breakStalled();
@@ -157,15 +157,15 @@ export class ConcertMercy {
     run.mercyPlayingOk = third && sustainDone(this._sustainMs);
   }
 
-  /** A padlock that has been the only thing left for too long breaks by itself, with a LUCKY! glint. */
+  /** A padlock that has been the only thing left for too long breaks by itself, with a LUCKY! pop. */
   private _breakStalled(): void {
     const run = this._run;
-    const waiting = this._waitingMs > 0 && run.started && !run.leaving;
-    if (!waiting || !stallBreaks(this._waitingMs, run.padlocks)) return;
+    if (!this._forced) return;
     run.mercyPlayingOk = true;
     if (this._lucky) return;
     this._lucky = true;
     luckyGlint(this._kit, run.placeId, run.padlocks);
+    luckyBroke(run.placeId);
   }
 
   /** The first padlock just broke: the next chair is lit, made affordable and a coin flight points at it. */
@@ -174,7 +174,7 @@ export class ConcertMercy {
     if (run.padlocks === this._padlocksSeen) return;
     const rose = run.padlocks > this._padlocksSeen;
     this._padlocksSeen = run.padlocks;
-    this._waitingMs = 0;
+    this._stall.reset();
     this._lucky = false;
     if (!rose) return;
     this._litUntil = now + AFTER_BREAK_LIGHT_MS;
@@ -190,12 +190,9 @@ export class ConcertMercy {
     const spot = this._kit.ghost.spot;
     if (!this._flightOwed || !spot) return;
     this._flightOwed = false;
-    const band = this._kit.wall.spinners;
-    if (band.length === 0) return;
-    const from = {
-      x: band.reduce((a, s) => a + s.x, 0) / band.length,
-      y: band.reduce((a, s) => a + s.y, 0) / band.length,
-    };
+    // A coin flies from the counter into the ring: the money is what buys the chair.
+    const counter = this._kit.counter;
+    const from = { x: counter.x, y: counter.y };
     playFlight(this._kit.scene, from, spot, null);
   }
 

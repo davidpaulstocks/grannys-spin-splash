@@ -13,6 +13,7 @@ import Phaser from 'phaser';
 import type { ConcertKit } from '../concertKit.types';
 import { resumed } from '../resume/concertResume';
 import { TeachHand } from './TeachHand';
+import { view } from '../../../utils/view';
 import { NagTrail } from './NagTrail';
 import { ObjectiveGuide } from './ObjectiveGuide';
 import {
@@ -43,6 +44,9 @@ export interface TouchGuide {
   /** Tells the coach where the chair is and whether the demo should show now (null target: not guiding). */
   guide(target: { x: number; y: number } | null, wanted: boolean, reachable?: boolean): void;
 }
+
+/** With no aim yet the trail starts this far above the screen's foot, px. */
+const TRAIL_FOOT_PX = 160;
 
 export class ChairGuide {
   private readonly _marks: ObjectiveGuide;
@@ -103,7 +107,7 @@ export class ChairGuide {
   /** One frame (scene clock `now`, ms). */
   update(now: number, playMs: number): void {
     const kit = this._kit;
-    this._marks.choose(now, playMs, this._waitingPadlock());
+    this._marks.choose(now, playMs, this._waitingPadlock(), this._buyable());
     this._chair = this._marks.objective;
     const dt = Math.min(100, Math.max(0, now - this._lastNow));
     this._lastNow = now;
@@ -144,8 +148,13 @@ export class ChairGuide {
     this._escalate(now, waitedBefore, nagOn);
     this._drawMarks(now, input, nagOn, strength);
     this._tapHand(nagOn);
-    this._trail.show(nagOn ? handPt : null, nagOn ? this._marks.point : null);
     const wanted = handShows(handClock(input)) || now < this._reachUntil;
+    // The dotted trail runs wherever a hand is shown, from the aim (or the stage's foot before any aim).
+    const trailOn = nagOn || wanted;
+    this._trail.show(
+      trailOn ? (handPt ?? { x: view.centreX, y: view.bottom - TRAIL_FOOT_PX }) : null,
+      trailOn ? this._marks.point : null,
+    );
     this._demoShown = wanted;
     if (this._touch.handled) {
       this._touch.guide(

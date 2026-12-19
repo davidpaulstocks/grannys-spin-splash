@@ -182,7 +182,8 @@ export class ConcertPadlocks {
         : false;
     const rose = nearly && !this._nearly;
     this._nearly = nearly;
-    if (rose) this.fullBand(time);
+    // A forced (stalled) break is retried every frame, not only on the rising edge, so a busy moment cannot swallow it.
+    if (rose || (nearly && run.mercyPlayingOk)) this.fullBand(time);
   }
 
   /** Every frame, even while the Concert itself holds still or is leaving, so the effects play out. */

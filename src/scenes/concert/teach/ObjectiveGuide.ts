@@ -15,6 +15,7 @@ import {
   isReachable,
   nextDwell,
   objectivePoint,
+  padlockNeeds,
   pickObjective,
   settled,
   type Objective,
@@ -86,24 +87,25 @@ export class ObjectiveGuide {
   }
 
   /** Chooses the objective for this frame (scene clock `now` and play time `playMs`, ms; `quietToo`: slow instruments count as stopped). Call before anything reads it. */
-  choose(now: number, playMs: number, quietToo = false): void {
+  choose(now: number, playMs: number, quietToo = false, buyable = false): void {
     const kit = this._kit;
     const dt = Math.min(100, Math.max(0, now - this._last));
     this._last = now;
     const hand = kit.input.hasAimed() ? kit.fire.hand : null;
-    const stopped = kit.wall.spinners
-      .filter(
-        (s) =>
-          s.playingState === SpinnerState.STOPPED ||
-          // A padlock waits for the band: a slow one is as much in need of water as a stopped one.
-          (quietToo && s.playingState === SpinnerState.SLOW),
-      )
-      .map((s) => ({
-        id: String(kit.wall.spinners.indexOf(s)),
-        x: s.x,
-        y: s.y,
-        radius: s.def.r * s.scaleX,
-      }));
+    const all = kit.wall.spinners.map((s, i) => ({
+      id: String(i),
+      x: s.x,
+      y: s.y,
+      radius: s.def.r * s.scaleX,
+      speed: s.playingSpeed,
+    }));
+    // A padlock waits for the band: whatever is not yet full speed needs water, never a full one.
+    const stopped = quietToo
+      ? padlockNeeds(all)
+      : kit.wall.spinners
+          .map((s, i) => ({ s, spot: all[i] }))
+          .filter(({ s }) => s.playingState === SpinnerState.STOPPED)
+          .map(({ spot }) => spot);
     const reach = (t: Spot | null, reachable: boolean): Spot | null =>
       t ? { ...t, reachable } : null;
     this._now = pickObjective({
@@ -119,6 +121,7 @@ export class ObjectiveGuide {
       stopped,
       from: hand ?? { x: view.centreX, y: view.centreY },
       keep: this._now?.kind === 'instrument' ? this._now.id : null,
+      padlockFirst: quietToo && !buyable,
     });
     this._dwell = nextDwell(this._dwell, hand, this._now, dt);
   }

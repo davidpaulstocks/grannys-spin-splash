@@ -5,6 +5,7 @@
  * instrument that has stopped.
  */
 
+import { SPINNER_STATE_THRESHOLDS } from '../../../entities/spinner/spinner.data';
 import { OBJECTIVE } from './objective.data';
 
 export interface Pt {
@@ -46,6 +47,32 @@ export interface ObjectiveInputs {
   readonly from: Pt;
   /** The instrument chosen last frame, kept while it is still stopped so the mark does not flicker. */
   readonly keep: string | null;
+  /**
+   * A padlock waits for the band and no chair can be bought now: a quiet instrument comes before
+   * the empty chair and the crate (the hand must point at what the padlock needs).
+   */
+  readonly padlockFirst?: boolean;
+}
+
+/** An instrument with its speed, for choosing what a waiting padlock needs. */
+export interface SpeedSpot extends Spot {
+  readonly id: string;
+  readonly speed: number;
+}
+
+/**
+ * The instruments a waiting padlock needs water on: the ones below medium speed; if every
+ * instrument is at least medium, those with the lowest speed that are not at full speed. Never one
+ * already at full speed (Poki mobile playtest, 2026-12-19: the hand sat on a big full-speed
+ * instrument while a small quiet violin waited). Empty when the whole band is at full speed.
+ */
+export function padlockNeeds(all: readonly SpeedSpot[]): readonly SpeedSpot[] {
+  const notFull = all.filter((s) => s.speed < SPINNER_STATE_THRESHOLDS.full);
+  const quiet = notFull.filter((s) => s.speed < SPINNER_STATE_THRESHOLDS.medium);
+  if (quiet.length > 0) return quiet;
+  if (notFull.length === 0) return [];
+  const lowest = Math.min(...notFull.map((s) => s.speed));
+  return notFull.filter((s) => s.speed <= lowest + 1e-6);
 }
 
 const dist = (a: Pt, b: Pt): number => Math.hypot(a.x - b.x, a.y - b.y);
@@ -57,8 +84,14 @@ export function pickObjective(i: ObjectiveInputs): Objective | null {
     for (const p of i.popups) if (dist(p, i.from) < dist(best, i.from)) best = p;
     return { ...best, kind: 'popup', id: 'popup' };
   }
+  if (i.padlockFirst && i.stopped.length > 0) return pickQuiet(i);
   if (i.chair) return { ...i.chair, kind: 'chair', id: 'chair' };
   if (i.prize) return { ...i.prize, kind: 'prize', id: 'prize' };
+  return pickQuiet(i);
+}
+
+/** The quiet instrument: the one kept from last frame while it is still quiet, else the nearest big one. */
+function pickQuiet(i: ObjectiveInputs): Objective | null {
   const kept = i.keep ? i.stopped.find((s) => s.id === i.keep) : undefined;
   if (kept) return { ...kept, kind: 'instrument' };
   const best = nearestBig(i.stopped, i.from);

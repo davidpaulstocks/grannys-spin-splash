@@ -18,7 +18,17 @@ export const NEW_PLACE_RELAX_FROM_MS = 12_000;
 export const NEW_PLACE_STEP_MS = 4_000;
 
 /** The next chair is lit for this long after a padlock breaks, ms (the first Frenzy and a moment after). */
-export const AFTER_BREAK_LIGHT_MS = 6_000;
+export const AFTER_BREAK_LIGHT_MS = 20_000;
 
 /** The word on the glint when a padlock breaks by itself. */
 export const LUCKY_WORD = 'LUCKY!';
+
+/**
+ * The hard cap: a padlock that has been the only thing left breaks at this wait (ms) whatever else
+ * happened meanwhile. A purchase starts the forgiving wait over (a player who is buying is playing)
+ * but never this clock, so nobody is stuck on one padlock for more than about 40 s.
+ */
+export const STALL_HARD_MS = 40_000;
+
+/** The LUCKY! pop: its size over the stage's centre, how long it holds and how long it takes to fade, ms. */
+export const LUCKY_POP = { scale: 1.6, holdMs: 1_000, fadeMs: 350, depth: 920 } as const;

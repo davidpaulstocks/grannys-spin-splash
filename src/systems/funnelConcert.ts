@@ -128,3 +128,8 @@ export function verbMoment(kind: 'chain' | 'perfect' | 'bullseye', n = 0): void 
   if (kind === 'chain') poki.measure('verb', 'chain', String(n));
   else poki.measure('verb', kind, 'start');
 }
+
+/** A stalled padlock broke by itself (LUCKY!), once per forced break: `concert/<place bucket>/lucky`. */
+export function luckyBroke(placeId: string): void {
+  poki.measure('concert', placeBucket(placeId), 'lucky');
+}
