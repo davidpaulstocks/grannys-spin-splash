@@ -127,6 +127,9 @@ export class ConcertExtras {
       this._touch,
       () => this._mercy.nudgedForMs,
       () => padlockWaiting(_run.totalSeats, _kit.wall.spinners.length, _run.padlocks, _run.placeId),
+      () =>
+        _kit.wall.spinners.length < _run.totalSeats &&
+        this._bank.coins >= CONCERT_ECONOMY.seatPrice(_run.placeId, _kit.wall.spinners.length + 1),
     );
     this._mouseCoach = new MouseCoach(_kit, freshLaunch(save), this._chairGuide.objective);
   }

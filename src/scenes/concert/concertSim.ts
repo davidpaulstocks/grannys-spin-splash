@@ -20,7 +20,12 @@ import {
   REACTION_S,
   SIM_STEP_S,
 } from './concertEconomy.data';
-import { achieveWithMercy, mercyMultiplier } from './mercy/mercyRules';
+import {
+  achieveWithMercy,
+  mercyMultiplier,
+  mercyStartMs,
+  placeStartGift,
+} from './mercy/mercyRules';
 import { chestCoins } from './chest/placeChest';
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { padlockMilestones } from './concertRules';
@@ -84,6 +89,8 @@ export function simulateConcert(
   /** Seconds in which the player could buy (the climax and the bus do not count). */
   let playClock = 0;
   let lastPurchasePlay = 0;
+  /** The mercy clock's head start in a new place, ms (the wait itself is still counted from the last purchase). */
+  let mercyHeadMs = 0;
   let lastKind: Item | 'start' = 'start';
   let affordableSince: number | null = null;
   let nextActionAt = 0;
@@ -150,7 +157,7 @@ export function simulateConcert(
       nextSample += MULT_SAMPLE_S;
     }
     // Mercy (mercy/): the pay swells the longer nothing is bought, in the first places.
-    const mercy = mercyMultiplier((playClock - lastPurchasePlay) * 1000, place);
+    const mercy = mercyMultiplier((playClock - lastPurchasePlay) * 1000 + mercyHeadMs, place);
     const bandIncome =
       incomePerSecond(seats, rung, place, helperLevel(place), skill, bandMult) * mercy;
     const nominal = seats * incomePerMusician(rung) * skill;
@@ -205,8 +212,12 @@ export function simulateConcert(
       result.restoredAt.push(busUntil);
       result.rungAtRestore.push(rung);
       place++;
-      lastPurchasePlay = playClock; // a new place opens: the mercy clock starts over
+      // A new place opens: the mercy clock starts half way up its ramp for places 2 to 5, and the
+      // bank is topped up to the first empty chair's price (mercy/mercyRules.ts), as in the game.
+      lastPurchasePlay = playClock;
+      mercyHeadMs = mercyStartMs(place);
       seats = 1;
+      bank += placeStartGift(place, bank, seatPrice(place, seats + 1));
       variants = {};
       padlocks = 0;
       reachedAt = [];
@@ -255,6 +266,7 @@ export function simulateConcert(
     result.purchaseAt.push(t);
     result.purchaseKind.push(pick.kind);
     lastPurchasePlay = playClock;
+    mercyHeadMs = 0;
     lastKind = pick.kind;
     affordableSince = null;
     nextActionAt = t + reaction;

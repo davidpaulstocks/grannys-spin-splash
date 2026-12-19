@@ -15,11 +15,21 @@ export const HINT_RING = {
 } as const;
 /** The hint rings stand just over the instruments. */
 export const HINT_RING_DEPTH = 12;
-/** A press skips the climax from this long after the third padlock's full band, ms. */
-export const CLIMAX_SKIP_MS = 1000;
+/** A press skips the climax from this long after the third padlock's full band, ms (the skip icon appears then). */
+export const CLIMAX_SKIP_MS = 800;
+/**
+ * The climax ends by itself this long after the third padlock's full band, ms: the Frenzy's
+ * remaining pay is paid at once, as a skip does, then the bandleader bows and the bus is called, so
+ * it is over by about 2.4 s (it was the Frenzy's whole 2.5 s plus the bow, about 2.9 s, and a press
+ * could only skip from 1 s once the cage had burst).
+ */
+export const CLIMAX_MAX_MS = 2000;
 /** After the climax's Frenzy the freed bandleader bows this long before the bus comes, ms (none when skipped). */
 export const CLIMAX_BOW_MS = 380;
 /** The climax's coin rain starts this long after it begins, ms. */
 export const CLIMAX_RAIN_AT_MS = 400;
 /** The next place's pictures are fetched from the moment this many padlocks are broken. */
 export const PREFETCH_FROM_PADLOCKS = 1;
+
+/** The skip pictogram: half its size px, depth, and its distance from the screen's bottom edge, px. */
+export const SKIP_HINT = { half: 26, depth: 9000, fromBottom: 330 } as const;

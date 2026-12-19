@@ -143,6 +143,29 @@ describe('the Concert economy simulation (strategy report section 7.2)', () => {
   });
 });
 
+describe('a new place never opens on a stall (Poki mobile playtest 2026-12-19: one phone waited 30 s for the first padlock in the Kitchen)', () => {
+  // The sim's newcomer is slower than the middling player (3 s to react, 8 s to hold a band); the new
+  // place begins half way up the mercy ramp, with the first chair's price in the bank and its first
+  // padlock forgiving one musician from the start.
+  const newcomer = simulateConcert('newcomer', 3000);
+  it('breaks the first padlock of places 2 to 4 within 12 s of arriving, for the newcomer', () => {
+    const starts = [0, ...newcomer.restoredAt];
+    for (let place = 1; place <= 3; place++) {
+      const from = starts[place] ?? Infinity;
+      const first = newcomer.padlockAt.find((t) => t >= from);
+      expect((first ?? Infinity) - from).toBeLessThanOrEqual(12);
+    }
+  });
+  it('has the first empty chair affordable within 6 s of arriving in places 2 to 5, for the newcomer', () => {
+    const starts = [0, ...newcomer.restoredAt];
+    for (let place = 1; place <= 4; place++) {
+      const from = starts[place] ?? Infinity;
+      const first = newcomer.purchaseAt.find((t) => t >= from);
+      expect((first ?? Infinity) - from).toBeLessThanOrEqual(6);
+    }
+  });
+});
+
 describe('blasters are rare events (owner, 2026-12-18: one every few seconds was too many)', () => {
   const kinds = { slow, middling, fast };
 

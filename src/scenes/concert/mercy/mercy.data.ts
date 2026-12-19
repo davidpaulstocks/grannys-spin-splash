@@ -16,6 +16,16 @@ export const MERCY_RAMP_MS = 40_000;
 /** The most the pay is multiplied by while nothing is bought. */
 export const MERCY_MAX = 2;
 
+/**
+ * A place after the Garden opens with the mercy already this far up its ramp (Poki mobile playtest,
+ * 2026-12-19: one phone's first padlock in the Kitchen took 30 s, because the pay was back to x1 for
+ * the first 10 s of every new place): 0.5 is a x1.5 pay from the first second, ms of the ramp.
+ */
+export const NEW_PLACE_RAMP_SHARE = 0.5;
+
+/** Model: the slow newcomer needs this long to hold a new place's band once its first padlock forgives one musician from the start, s. */
+export const NEW_PLACE_FIRST_S = 5;
+
 /** A waiting padlock forgives one more missing musician after each of these waits, ms. */
 export const FORGIVE_AFTER_MS: readonly number[] = [10_000, 22_000];
 /** The Garden's padlocks always forgive this many musicians (a newcomer cannot hold a whole band at full speed). */

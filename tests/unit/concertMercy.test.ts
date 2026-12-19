@@ -13,6 +13,8 @@ import {
   isHitRise,
   mercyApplies,
   mercyMultiplier,
+  mercyStartMs,
+  placeStartGift,
   nearlyAffordable,
   nudgedFor,
   padlockForgive,
@@ -71,18 +73,32 @@ describe('the mercy multiplier', () => {
 });
 
 describe('padlock forgiveness', () => {
-  it('forgives one musician in the Garden from the start, none elsewhere', () => {
+  it('forgives one musician in the Garden from the start, and the first padlock of places 2 to 5 too; no later padlock elsewhere', () => {
     expect(padlockForgive(0, 5, 0)).toBe(1);
-    expect(padlockForgive(1, 5, 0)).toBe(0);
+    expect(padlockForgive(1, 5, 0, 0)).toBe(1);
+    expect(padlockForgive(4, 5, 0, 0)).toBe(1);
+    expect(padlockForgive(1, 5, 0, 1)).toBe(0);
+    expect(padlockForgive(MERCY_PLACES, 5, 0, 0)).toBe(0);
+  });
+
+  it('opens a new place half way up the mercy ramp (a x1.5 pay from the first second) and tops the bank up to the first empty chair', () => {
+    expect(mercyStartMs(0)).toBe(0);
+    expect(mercyStartMs(MERCY_PLACES)).toBe(0);
+    expect(mercyMultiplier(mercyStartMs(1), 1)).toBeCloseTo(1.5, 5);
+    expect(placeStartGift(0, 0, 100)).toBe(0);
+    expect(placeStartGift(1, 40, 100)).toBe(60);
+    expect(placeStartGift(1, 400, 100)).toBe(0);
+    expect(placeStartGift(1, 0, 0)).toBe(0);
+    expect(placeStartGift(MERCY_PLACES, 0, 100)).toBe(0);
   });
 
   it('widens by one after each wait and stops at 40% of the band (3 of 5 must play)', () => {
     const [a, b] = FORGIVE_AFTER_MS as [number, number];
-    expect(padlockForgive(1, 5, a - 1)).toBe(0);
-    expect(padlockForgive(1, 5, a)).toBe(1);
-    expect(padlockForgive(1, 5, b)).toBe(2);
+    expect(padlockForgive(1, 5, a - 1, 1)).toBe(0);
+    expect(padlockForgive(1, 5, a, 1)).toBe(1);
+    expect(padlockForgive(1, 5, b, 1)).toBe(2);
     expect(padlockForgive(0, 5, 10 * b)).toBe(2);
-    expect(padlockForgive(2, 8, 10 * b)).toBe(2);
+    expect(padlockForgive(2, 8, 10 * b, 1)).toBe(2);
   });
 
   it('never lets nobody have to play, and asks nothing past the first places', () => {

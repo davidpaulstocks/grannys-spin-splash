@@ -4,10 +4,17 @@ import { BUS_BREAK_FROM_RIDE } from '../../src/scenes/concert/bus.data';
 import { busBreakDue, busPlan } from '../../src/scenes/concert/busRules';
 import { seatsFor } from '../../src/scenes/concert/concertRules';
 import { breakPadlock } from '../../src/scenes/concert/concertState';
-import { CLIMAX_SKIP_MS } from '../../src/scenes/concert/padlock.data';
+import {
+  CLIMAX_BOW_MS,
+  CLIMAX_MAX_MS,
+  CLIMAX_SKIP_MS,
+} from '../../src/scenes/concert/padlock.data';
+import { HIT_STOP_MS } from '../../src/scenes/show/climax/climax.data';
 import {
   bandCentre,
   climaxSkippable,
+  climaxTimedOut,
+  frenzyOwedMs,
   fullBandMoment,
   padlockPoint,
   padlockWaiting,
@@ -87,7 +94,23 @@ describe('padlock geometry and the skip', () => {
     expect(bandCentre([], { x: 9, y: 9 })).toEqual({ x: 9, y: 9 });
   });
 
-  it('lets a press skip the climax only after a second, once', () => {
+  it('ends the climax by itself by 2.0 s, so the climax plus its bow is under 3.5 s, even with two hit-stops', () => {
+    expect(climaxTimedOut(CLIMAX_MAX_MS - 1, false)).toBe(false);
+    expect(climaxTimedOut(CLIMAX_MAX_MS, false)).toBe(true);
+    expect(climaxTimedOut(CLIMAX_MAX_MS, true)).toBe(false);
+    expect(CLIMAX_MAX_MS + CLIMAX_BOW_MS + 2 * HIT_STOP_MS).toBeLessThanOrEqual(3500);
+  });
+
+  it('pays the same Frenzy total whenever the climax is skipped: what ran plus what is owed is the whole', () => {
+    const frenzyMs = 2500;
+    for (let at = 0; at <= 3000; at += 100) {
+      const ran = Math.min(at, frenzyMs);
+      expect(ran + frenzyOwedMs(at, frenzyMs)).toBe(frenzyMs);
+    }
+  });
+
+  it('lets a press skip the climax from 0.8 s, once', () => {
+    expect(CLIMAX_SKIP_MS).toBe(800);
     expect(climaxSkippable(CLIMAX_SKIP_MS - 1, false)).toBe(false);
     expect(climaxSkippable(CLIMAX_SKIP_MS, false)).toBe(true);
     expect(climaxSkippable(CLIMAX_SKIP_MS * 3, true)).toBe(false);

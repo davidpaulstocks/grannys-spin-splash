@@ -14,6 +14,14 @@ import type { ConcertKit } from '../concertKit.types';
 import { resumed } from '../resume/concertResume';
 import { TeachHand } from './TeachHand';
 import { ObjectiveGuide } from './ObjectiveGuide';
+import {
+  ESCALATE,
+  nagStrength,
+  nextAway,
+  reachDemoDue,
+  repeatDue,
+  sparkleDue,
+} from './nagEscalation';
 import { nagKey, nagShows, tickNag, type NagClock } from './targetNag';
 import type { Objective } from './objective';
 import {
@@ -48,6 +56,9 @@ export class ChairGuide {
   private _nag: NagClock = { key: null, ms: 0 };
   private _nagHand: TeachHand | null = null;
   private _lastNow = 0;
+  /** How long the aim has stayed away from the objective, and until when the one-time reach demo is held on (ms). */
+  private _away = 0;
+  private _reachUntil = -Infinity;
 
   constructor(
     private readonly _kit: ConcertKit,
@@ -56,6 +67,8 @@ export class ChairGuide {
     private readonly _nudged: () => number | null = () => null,
     /** A padlock waits for the band: a quiet (not only a stopped) instrument may be the objective. */
     private readonly _waitingPadlock: () => boolean = () => false,
+    /** A seat or crate for the objective is affordable now but not bought. */
+    private readonly _buyable: () => boolean = () => false,
   ) {
     const scene = _kit.scene;
     this._openedAt = scene.time.now;
@@ -90,6 +103,7 @@ export class ChairGuide {
     this._chair = this._marks.objective;
     const dt = Math.min(100, Math.max(0, now - this._lastNow));
     this._lastNow = now;
+    const waitedBefore = this._nag.ms;
     this._nag = tickNag(
       this._nag,
       nagKey(this._chair?.kind ?? null, this._chair?.id ?? null, kit.wall.spinners.length),
@@ -103,6 +117,7 @@ export class ChairGuide {
     // The touch demo steers the crosshair itself: only the player's own aim counts.
     const own = onChair && !(this._touch.handled && this._demoShown);
     if (own) this._aimedEver = true;
+    this._away = this._nag.ms === 0 ? 0 : nextAway(this._away, onChair, dt);
     const input: GuideInput = {
       chair: this._chair !== null,
       boughtHere: Math.max(0, kit.wall.spinners.length - this._seatsAtOpen),
@@ -121,9 +136,11 @@ export class ChairGuide {
       otherHand: scheduled,
       steering: kit.input.hasAimed(),
     });
-    this._drawMarks(now, input, nagOn);
+    const strength = nagStrength(nagOn, this._nag.ms, this._away);
+    this._escalate(now, waitedBefore, nagOn);
+    this._drawMarks(now, input, nagOn, strength);
     this._tapHand(nagOn);
-    const wanted = handShows(handClock(input));
+    const wanted = handShows(handClock(input)) || now < this._reachUntil;
     this._demoShown = wanted;
     if (this._touch.handled) {
       this._touch.guide(
@@ -138,8 +155,23 @@ export class ChairGuide {
     }
   }
 
-  private _drawMarks(now: number, input: GuideInput, nagOn: boolean): void {
-    this._marks.mark(now, ringShows(input) || nagOn);
+  private _drawMarks(now: number, input: GuideInput, nagOn: boolean, strength: number): void {
+    this._marks.mark(now, ringShows(input) || nagOn, strength === 2);
+  }
+
+  /** The never-silent prompt (nagEscalation.ts): a pop at 12 s and every 8 s, a sparkle on a buyable chair, the reach demo once. */
+  private _escalate(now: number, waitedBefore: number, nagOn: boolean): void {
+    const o = this._chair;
+    if (!o || !nagOn) return;
+    const at = this._marks.point ?? o;
+    const buyable = (o.kind === 'chair' || o.kind === 'prize') && this._buyable();
+    if (
+      sparkleDue(waitedBefore, this._nag.ms, buyable) ||
+      repeatDue(waitedBefore, this._nag.ms, this._away)
+    )
+      this._kit.fx.burstAt(at.x, at.y, o.radius);
+    if (reachDemoDue(waitedBefore, this._nag.ms, this._away) && this._touch.handled)
+      this._reachUntil = now + ESCALATE.reachDemoMs;
   }
 
   /** The hand that taps ON a target the player has left unhit (targetNag.ts): fingertip on its centre. */

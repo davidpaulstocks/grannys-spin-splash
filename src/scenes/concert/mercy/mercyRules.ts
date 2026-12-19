@@ -10,6 +10,8 @@ import {
   MERCY_MAX,
   MERCY_PLACES,
   MERCY_RAMP_MS,
+  NEW_PLACE_FIRST_S,
+  NEW_PLACE_RAMP_SHARE,
   NUDGE_AFTER_MS,
   NUDGE_PRICE_SHARE,
   PIP_MAX,
@@ -39,6 +41,26 @@ export function mercyMultiplier(sinceMs: number, placeIndex: number): number {
 }
 
 /**
+ * Where the mercy clock starts when a place opens: the Garden's at 0, places 2 to 5 already half
+ * way up the ramp (so the pay is x1.5 from the first second and the first padlock comes quickly),
+ * later places at 0 (mercy does not apply there).
+ */
+export function mercyStartMs(placeIndex: number): number {
+  if (placeIndex < 1 || !mercyApplies(placeIndex)) return 0;
+  return MERCY_GRACE_MS + MERCY_RAMP_MS * NEW_PLACE_RAMP_SHARE;
+}
+
+/**
+ * The coins a new place opens with when the bank cannot buy its first empty chair (`price`): the
+ * difference, for places 2 to 5, so nobody opens a new place staring at a target they cannot take.
+ * 0 elsewhere, when the band is whole (price 0) or when the bank already covers it.
+ */
+export function placeStartGift(placeIndex: number, coins: number, price: number): number {
+  if (placeIndex < 1 || !mercyApplies(placeIndex) || price <= 0) return 0;
+  return Math.max(0, price - coins);
+}
+
+/**
  * How many missing musicians a waiting padlock forgives in `placeIndex`: the Garden's baseline,
  * plus one for each wait in `FORGIVE_AFTER_MS` that has passed, never above `FORGIVE_MAX_SHARE` of
  * the seated band and never so many that nobody must play.
@@ -51,7 +73,8 @@ export function padlockForgive(
 ): number {
   if (!mercyApplies(placeIndex) || seated < 2) return 0;
   const first = padlockIndex === THIRD_PADLOCK ? FIRST_PLACE_THIRD_FORGIVE : FIRST_PLACE_FORGIVE;
-  const base = placeIndex === 0 ? first : 0;
+  // The Garden's baseline; and the first padlock of places 2 to 5 forgives one from the start, so a new place's first padlock comes quickly.
+  const base = placeIndex === 0 ? first : padlockIndex === 0 ? FIRST_PLACE_FORGIVE : 0;
   const widened = FORGIVE_AFTER_MS.filter((t) => waitingMs >= t).length;
   const cap = Math.min(seated - 1, Math.floor(seated * FORGIVE_MAX_SHARE));
   return Math.max(0, Math.min(cap, base + widened));
@@ -106,6 +129,8 @@ export function achieveWithMercy(
 ): number {
   if (!mercyApplies(placeIndex)) return baseS;
   const wide = Math.min(baseS, (FORGIVE_AFTER_MS[0] ?? 0) / 1000 + catchS);
+  // A new place's first padlock forgives one musician from the start (padlockForgive): the newcomer holds one fewer.
+  if (placeIndex > 0 && padlockIndex === 0) return Math.min(wide, NEW_PLACE_FIRST_S);
   return placeIndex === 0 && padlockIndex === THIRD_PADLOCK ? Math.min(wide, thirdS) : wide;
 }
 

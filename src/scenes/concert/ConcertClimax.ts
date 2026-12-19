@@ -2,7 +2,8 @@
  * The Concert's climax, the third padlock: a flash and a hit-stop with every instrument turning
  * gold, the comet smashing the last padlock, the cage shattering, the bandleader leaping to the
  * stage and dancing under a rain of coins through the Splash Frenzy, then a bow, and the tour bus.
- * A press from a second in, once the cage has shattered, skips the rest: the Frenzy's remaining pay is paid as if it had run.
+ * A press from 0.8 s in (a skip pictogram shows then) skips the rest, and the climax ends by itself
+ * at CLIMAX_MAX_MS: either way the Frenzy's remaining pay is paid as if it had run.
  */
 
 import type Phaser from 'phaser';
@@ -29,7 +30,8 @@ import type { ConcertKit } from './concertKit.types';
 import { FRIEND_LAND_SHARE } from './concertHud.data';
 import { concertLeaderSpot } from './concertLeaderSpot';
 import { CLIMAX_BOW_MS, CLIMAX_RAIN_AT_MS } from './padlock.data';
-import { climaxSkippable } from './padlockRules';
+import { climaxSkippable, climaxTimedOut } from './padlockRules';
+import { ClimaxSkipHint } from './ClimaxSkipHint';
 
 /** The rain starts this far above the top of the screen, px. */
 const RAIN_OVERSHOOT = 40;
@@ -50,9 +52,10 @@ export interface ConcertClimaxDeps {
 export class ConcertClimax {
   private readonly _gold: ClimaxGold;
   private readonly _skip: SkipTrigger;
+  private readonly _hint: ClimaxSkipHint;
   private _playing = false;
   private _ended = false;
-  /** The cage has burst: only then may a press skip the rest (every press is also a blast). */
+  /** The cage has burst (a skip before that bursts it at once). */
   private _shattered = false;
   private _startedAt = 0;
   private _rain: readonly RainDrop[] = [];
@@ -62,6 +65,7 @@ export class ConcertClimax {
   constructor(private readonly _d: ConcertClimaxDeps) {
     this._gold = new ClimaxGold(_d.scene, () => _d.kit.wall.spinners, !_d.fx.lowPower);
     this._skip = new SkipTrigger(_d.scene, () => this._pressed());
+    this._hint = new ClimaxSkipHint(_d.scene);
   }
 
   /** True from the start of the climax until the bus has been called. */
@@ -97,27 +101,37 @@ export class ConcertClimax {
     this._gold.update(time);
     if (!this._playing || this._ended) return;
     this._rainDown(delta);
+    const since = time - this._startedAt;
+    if (climaxSkippable(since, false)) this._hint.show();
     if (!this._d.kit.frenzy.active) this._end(false);
+    else if (climaxTimedOut(since, this._ended)) this._fastForward(false);
   }
 
   destroy(): void {
     this._skip.disarm();
+    this._hint.destroy();
     this._gold.off();
   }
 
   /** A press: from a second in, the rest is skipped and paid. */
   private _pressed(): void {
+    const { scene } = this._d;
+    if (!this._playing || !climaxSkippable(scene.time.now - this._startedAt, this._ended)) return;
+    this._fastForward(true);
+  }
+
+  /**
+   * Pays what is left of the Frenzy at once, cuts it short and finishes. A cage not yet burst bursts
+   * now so a skip never leaves it standing; `skipped` leaves at once, otherwise the leader bows first.
+   */
+  private _fastForward(skipped: boolean): void {
     const { scene, kit } = this._d;
-    if (
-      !this._playing ||
-      !this._shattered ||
-      !climaxSkippable(scene.time.now - this._startedAt, this._ended)
-    )
-      return;
+    if (this._ended) return;
+    if (!this._shattered) this._shatter();
     const left = kit.frenzy.remainingMs(scene.time.now);
     if (left > 0) kit.pay.update(scene.time.now, left);
     kit.frenzy.cutShort();
-    this._end(true);
+    this._end(skipped);
   }
 
   /** The Frenzy is over (or was skipped): the gold goes, the leader bows, and the bus is called. */
@@ -126,6 +140,7 @@ export class ConcertClimax {
     this._ended = true;
     const { scene, kit } = this._d;
     this._skip.disarm();
+    this._hint.destroy();
     this._gold.off();
     kit.leader?.setDancing(false);
     const leave = (): void => {
@@ -142,6 +157,7 @@ export class ConcertClimax {
 
   /** The cage shatters: pieces fly, a shockwave rings out, the camera shakes, and the leader leaps. */
   private _shatter(): void {
+    if (this._shattered) return;
     this._shattered = true;
     const { scene, kit, fx } = this._d;
     if (this._ended) return;

@@ -11,14 +11,16 @@ import { CONCERT_ECONOMY } from '../concertEconomy';
 import type { ConcertRun } from '../concertFrame';
 import type { ConcertKit } from '../concertKit.types';
 import { padlockWaiting } from '../padlockRules';
-import { noteMercyClock, resumedMercyMs } from '../resume/concertResume';
+import { noteMercyClock, resumed, resumedMercyMs } from '../resume/concertResume';
 import { ChairBeacon } from './ChairBeacon';
 import { SpinnerState } from '../../../entities/spinner/spinner.types';
 import {
   mercyMultiplier,
+  mercyStartMs,
   nearlyAffordable,
   nudgedFor,
   padlockForgive,
+  placeStartGift,
   sustainDone,
   sustainTick,
 } from './mercyRules';
@@ -34,7 +36,7 @@ export class ConcertMercy {
   /** How long enough musicians have been playing for the waiting third padlock, ms. */
   private _sustainMs = 0;
   /** Play time since the last purchase, ms (carried across a turn of the phone). */
-  private _sinceMs = resumedMercyMs();
+  private _sinceMs = 0;
   /** How long the padlock has waited for the band, and how long the chair has been nearly affordable, ms. */
   private _waitingMs = 0;
   private _heldMs = 0;
@@ -48,9 +50,28 @@ export class ConcertMercy {
       0,
       MAP_PLACES.findIndex((p) => p.id === _run.placeId),
     );
+    this._openNewPlace();
     this._beacon = new ChairBeacon(_kit.scene);
     this._charge = new PadlockCharge(_kit, _run);
     this._feedback = new PadlockFeedback(_kit, _run);
+  }
+
+  /**
+   * A place after the Garden starts with the mercy half way up (a x1.5 pay) and, if the bank cannot
+   * buy its first empty chair, the coins that make up the difference. A turn of the phone is the
+   * same visit: it carries the clock and the bank on.
+   */
+  private _openNewPlace(): void {
+    if (resumed()) {
+      this._sinceMs = resumedMercyMs();
+      return;
+    }
+    this._sinceMs = mercyStartMs(this._place);
+    const { _kit: kit, _run: run } = this;
+    const seated = kit.wall.spinners.length;
+    const price = seated < run.totalSeats ? CONCERT_ECONOMY.seatPrice(run.placeId, seated + 1) : 0;
+    const gift = placeStartGift(this._place, this._bank.coins, price);
+    if (gift > 0) this._bank.give(gift);
   }
 
   /** Milliseconds the chair has been nudged for, or null (the chair guide's hand and ring read it). */

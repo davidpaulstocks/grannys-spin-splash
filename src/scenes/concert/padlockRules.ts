@@ -3,7 +3,7 @@
 import { padlockForAct, padlockSpot, type Pt } from '../show/cageRules';
 import { PADLOCKS } from './concert.data';
 import { nextMilestone, padlockDue } from './concertRules';
-import { CLIMAX_SKIP_MS } from './padlock.data';
+import { CLIMAX_MAX_MS, CLIMAX_SKIP_MS } from './padlock.data';
 
 /** What the whole band playing at once sets off: a plain Splash Frenzy, a padlock breaking, or the climax (the last padlock). */
 export type FullBandMoment = 'frenzy' | 'padlock' | 'climax';
@@ -53,7 +53,20 @@ export function bandCentre(points: readonly Pt[], fallback: Pt): Pt {
   return { x: sum.x / points.length, y: sum.y / points.length };
 }
 
-/** Whether a press now skips the climax: a second after it began, once. */
+/** True once the climax has run its longest and ends by itself (the rest of the Frenzy is paid at once). */
+export function climaxTimedOut(sinceMs: number, ended: boolean): boolean {
+  return !ended && sinceMs >= CLIMAX_MAX_MS;
+}
+
+/**
+ * The Frenzy's pay still owed when the climax is fast-forwarded at `sinceMs` of a Frenzy that lasts
+ * `frenzyMs`: what has been paid as it ran plus this is always the whole of it, so a skip loses nothing.
+ */
+export function frenzyOwedMs(sinceMs: number, frenzyMs: number): number {
+  return Math.max(0, frenzyMs - Math.max(0, sinceMs));
+}
+
+/** Whether a press now skips the climax: 0.8 s after it began, once. */
 export function climaxSkippable(sinceMs: number, skipped: boolean): boolean {
   return !skipped && sinceMs >= CLIMAX_SKIP_MS;
 }

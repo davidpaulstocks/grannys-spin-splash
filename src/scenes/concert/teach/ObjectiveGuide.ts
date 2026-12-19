@@ -29,6 +29,8 @@ const RING_BASE = 60;
 const RING_STROKE = 7;
 const ARROW_PX = 26;
 const PULSE = { period: 900, amount: 0.1, alpha: 0.9 } as const;
+/** The stronger pulse once the player has ignored the target for a long while (nagEscalation.ts). */
+const PULSE_STRONG = { period: 520, amount: 0.28, alpha: 1 } as const;
 const BOUNCE = { period: 700, px: 12, gap: 30 } as const;
 /** The marks sit above the instruments, the buy bar and the hand's own ring. */
 const MARK_DEPTH = TEACH_DEPTH - 1;
@@ -121,19 +123,20 @@ export class ObjectiveGuide {
     this._dwell = nextDwell(this._dwell, hand, this._now, dt);
   }
 
-  /** Draws the ring and arrow on the objective (or hides them). */
-  mark(now: number, show: boolean): void {
+  /** Draws the ring and arrow on the objective (or hides them); `strong`: the ignored-target pulse. */
+  mark(now: number, show: boolean, strong = false): void {
     const o = this._now;
     const on = show && o !== null && !this.settled;
     this._ring.setVisible(on);
     this._arrow.setVisible(on);
     if (!on || !o) return;
     const at = objectivePoint(o);
-    const beat = Math.sin((now / PULSE.period) * Math.PI * 2);
+    const pulse = strong ? PULSE_STRONG : PULSE;
+    const beat = Math.sin((now / pulse.period) * Math.PI * 2);
     this._ring
       .setPosition(at.x, at.y)
-      .setScale((BAKED_SCALE * (o.radius + 8) * (1 + PULSE.amount * beat)) / RING_BASE)
-      .setAlpha(PULSE.alpha);
+      .setScale((BAKED_SCALE * (o.radius + 8) * (1 + pulse.amount * beat)) / RING_BASE)
+      .setAlpha(pulse.alpha);
     const bounce = Math.abs(Math.sin((now / BOUNCE.period) * Math.PI)) * BOUNCE.px;
     this._arrow.setPosition(at.x, at.y - o.radius - BOUNCE.gap - bounce).setScale(BAKED_SCALE);
   }
