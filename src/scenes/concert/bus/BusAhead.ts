@@ -12,7 +12,7 @@ import { COLOUR, COLOUR_HEX } from '../../../utils/colour';
 import { textStyle } from '../../../utils/typography';
 import { chestKey } from '../busArt';
 import { AHEAD } from '../path/path.data';
-import { PATH_ART } from '../path/pathStripArt';
+import { bakePathArt, PATH_ART } from '../path/pathStripArt';
 import { routePoint, type BusRoute } from './busMapRoute';
 
 const SPARKLE_RISE = 40;
@@ -29,6 +29,8 @@ export class BusAhead {
     route: BusRoute,
     oneMore: boolean,
   ) {
+    // The path strip's baked spark belongs to the Concert's scene: make sure it exists here too (else Phaser's green missing-texture box rises off the chest).
+    bakePathArt(_scene);
     const at = routePoint(route, AHEAD.chestAt);
     const chest = _scene.add.image(at.x, at.y, chestKey(_scene, false)).setOrigin(0.5, 1);
     chest

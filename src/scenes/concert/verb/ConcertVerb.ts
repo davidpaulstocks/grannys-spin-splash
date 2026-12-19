@@ -26,6 +26,7 @@ import type { ConcertKit } from '../concertKit.types';
 import {
   BEAT_WINDOW_MS,
   BULLSEYE_EXTRA,
+  CHAIN_WORD_QUIET_MS,
   CONCERT_CHAIN_PAY_PER_MIN,
   FX_COOLDOWN_MS,
   GROOVE_CHAIN,
@@ -69,6 +70,7 @@ export class ConcertVerb {
   private _paid = 0;
   private _buzzAt = 0;
   private _movingWordAt = -Infinity;
+  private _chainWordAt = -Infinity;
   private _grooveAt = -Infinity;
   private _nearAt = -Infinity;
   private _locked = -1;
@@ -160,7 +162,9 @@ export class ConcertVerb {
 
   private _niceShot(spinner: Spinner, time: number): void {
     spinner.hit(BLAST_POWER * MOVING_EXTRA);
+    // A chain word (NICE, WOW) is already on screen at the same spot: never stack a second word on it.
     if (time - this._movingWordAt < MOVING_WORD_GAP_MS) return;
+    if (time - this._chainWordAt < CHAIN_WORD_QUIET_MS) return;
     this._movingWordAt = time;
     this._word(spinner, 'NICE SHOT!', COLOUR_HEX.sunnyGold);
   }
@@ -170,6 +174,7 @@ export class ConcertVerb {
     if (count >= 2) audioOrchestra.coinLanded(time);
     const tier = chainTier(count);
     if (word) {
+      this._chainWordAt = time;
       audioOrchestra.accent('combo', tier);
       this._tell(`chain${count}`, () => verbMoment('chain', count));
     }

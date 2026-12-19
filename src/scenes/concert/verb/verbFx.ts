@@ -85,19 +85,49 @@ export function lockRing(
   });
 }
 
-/** The picture leans a hair toward the hit and settles back (not on phones). */
+/** Where a camera rests while nudges are under way, and how many are. */
+const nudges = new WeakMap<Phaser.Cameras.Scene2D.Camera, { x: number; y: number; live: number }>();
+
+/**
+ * The picture leans a hair toward the hit and settles back (not on phones). Each nudge returns to
+ * the camera's resting place, not to wherever a nudge still under way had left it, so a stream of
+ * quick hits can never walk the picture off centre.
+ */
 export function nudgeToward(scene: Phaser.Scene, dx: number, dy: number): void {
   if (LOW_POWER) return;
+  nudgeCamera(scene, dx, dy, NUDGE.px, NUDGE.ms);
+}
+
+/** The same nudge at any size and speed, on any device (the phone's gun kick uses it). */
+export function nudgeCamera(
+  scene: Phaser.Scene,
+  dx: number,
+  dy: number,
+  px: number,
+  ms: number,
+): void {
   const cam = scene.cameras.main;
   const len = Math.hypot(dx, dy) || 1;
-  const [sx, sy] = [cam.scrollX, cam.scrollY];
+  let rest = nudges.get(cam);
+  if (!rest || rest.live === 0) {
+    rest = { x: cam.scrollX, y: cam.scrollY, live: 0 };
+    nudges.set(cam, rest);
+  }
+  const home = rest;
+  home.live += 1;
+  const done = (): void => {
+    home.live -= 1;
+    if (home.live === 0) cam.setScroll(home.x, home.y);
+  };
   scene.tweens.add({
     targets: cam,
-    scrollX: sx + (dx / len) * NUDGE.px,
-    scrollY: sy + (dy / len) * NUDGE.px,
-    duration: NUDGE.ms,
+    scrollX: home.x + (dx / len) * px,
+    scrollY: home.y + (dy / len) * px,
+    duration: ms,
     yoyo: true,
     ease: EASE.standardOut,
+    onComplete: done,
+    onStop: done,
   });
 }
 

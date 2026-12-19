@@ -13,7 +13,7 @@ import { textStyle } from '../utils/typography';
 import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH } from '../utils/view';
 
 const ENTRANCE_START_SCALE = 0.3;
-const FLASH_ALPHA = 0.8;
+const FLASH_ALPHA = 0.45;
 
 /** Creates a celebratory banner text, already tweened in. Caller owns the returned object (position it via x/y first if needed). */
 export function showBanner(

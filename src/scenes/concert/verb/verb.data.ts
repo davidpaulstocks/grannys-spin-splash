@@ -26,7 +26,9 @@ export const MOVING_EXTRA = 0.5;
 export const BULLSEYE_SHARE = 0.3;
 /** An instrument that moves this fast (px a second) is a moving target; the words repeat at most this often, ms. */
 export const MOVING_PX_PER_S = 60;
-export const MOVING_WORD_GAP_MS = 1400;
+export const MOVING_WORD_GAP_MS = 2400;
+/** No NICE SHOT word this long (ms) after a chain word, which would print on top of it. */
+export const CHAIN_WORD_QUIET_MS = 1600;
 /** At the chain of this length the groove jumps a level, at most this often, ms. */
 export const GROOVE_CHAIN = 8;
 export const GROOVE_GAP_MS = 15_000;

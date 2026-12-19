@@ -12,10 +12,13 @@ import { EASE } from '../../../utils/tween';
 import { view } from '../../../utils/view';
 import { rigTuning } from '../../show/rig/rigRules';
 import type { ConcertKit } from '../concertKit.types';
+import { nudgeCamera } from '../verb/verbFx';
 import { MUZZLE_FLASH, SQUIRT_SHAKE, TOUCH_RIG_BOOST } from './touch.data';
 
 /** Camera drift a squirt makes, px, opposite the aim. */
 const NUDGE_PX = 3;
+/** How long the nudge takes to go and come back, ms. */
+const NUDGE_MS = 60;
 
 export class GunHero {
   constructor(private readonly _kit: ConcertKit) {}
@@ -47,17 +50,8 @@ export class GunHero {
     const cam = scene.cameras.main;
     const dx = view.centreX - kit.fire.hand.x;
     const dy = view.bottom - kit.fire.hand.y;
-    const len = Math.hypot(dx, dy) || 1;
     cam.shake(SQUIRT_SHAKE.ms, SQUIRT_SHAKE.intensity);
-    const [sx, sy] = [cam.scrollX, cam.scrollY];
-    scene.tweens.add({
-      targets: cam,
-      scrollX: sx - (dx / len) * NUDGE_PX,
-      scrollY: sy - (dy / len) * NUDGE_PX,
-      duration: 60,
-      yoyo: true,
-      ease: EASE.standardOut,
-    });
+    nudgeCamera(scene, -dx, -dy, NUDGE_PX, NUDGE_MS);
   }
 
   destroy(): void {
