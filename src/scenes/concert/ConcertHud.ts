@@ -1,6 +1,6 @@
 /**
  * The Concert's HUD: the bank at the top middle (the kit's counter text, moved here) with "+N/s"
- * under it, the place's caged bandleader with three padlocks at the top left and the prize-path
+ * under it, the place's caged bandleader with three padlocks at the top left and the path
  * strip (`path/PathStrip`: five pips and the Gold Record) beside them. Everything but the two numbers is
  * a baked picture; the numbers change only when their words do. It stays inside the top 12% of the
  * screen. The pause button is the gig's own (`createPauseButton`).
@@ -108,6 +108,7 @@ export class ConcertHud {
       this._strip = new PathStrip(
         this._c.scene,
         pathStripLayout(this.layout, view),
+        this._c.worldId,
         saveManager.load(),
       );
     }

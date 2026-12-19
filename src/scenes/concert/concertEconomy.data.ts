@@ -27,7 +27,7 @@ export const RUNGS_PER_PLACE = 1;
  * which are rare, fall behind the place number: seats are priced for the blaster actually held.
  * Past the table the rung follows the place minus `LATE_RUNG_DEFICIT`.
  */
-export const PRICED_RUNG_BY_PLACE: readonly number[] = [0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 4, 5, 7];
+export const PRICED_RUNG_BY_PLACE: readonly number[] = [0, 0, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12, 15];
 export const LATE_RUNG_DEFICIT = 3;
 
 /** Blaster waits stop growing with the place after this, so a late place is never a wall (seat waits stop with `PLACE_PACE`'s last value). */
@@ -81,7 +81,7 @@ export const HELPER_FREED_CAP = 6;
 export const PASSIVE_SHARE = 0.02;
 
 /** A padlock's bonus is this many seconds of the full band's income (padlocks 1, 2, 3). */
-export const PADLOCK_BONUS_S: readonly number[] = [2, 3, 5];
+export const PADLOCK_BONUS_S: readonly number[] = [6, 9, 16];
 /** Padlock milestones as a share of the band (padlock 3 is the whole band). */
 export const PADLOCK_SHARES: readonly number[] = [0.5, 0.75, 1];
 

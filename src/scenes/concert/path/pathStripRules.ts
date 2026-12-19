@@ -1,21 +1,17 @@
 /**
- * What the HUD's path strip shows (pure, unit-tested): the five pips of the prize being worked
- * toward, which are filled, how hard the record shakes and whether it glows or says "1 more".
+ * What the HUD's path strip shows (pure, unit-tested): one pip for each padlock of the place being
+ * worked on, which are filled, and whether the last is the one still to break. At the end of the
+ * row stands the place's treasure chest.
  */
 
 import type { SaveData } from '../../../types/save';
-import { nextPrizeStep, prizeAt, stepsReached } from '../prizePath';
-import {
-  GLOW_AT_PIPS,
-  PATH_HEAD_START,
-  PRIZE_EVERY,
-  SHAKE_PX,
-  type PrizeContents,
-} from '../prizePath.data';
+import { PADLOCKS } from '../concert.data';
+import { placeState } from '../concertState';
 
-export type PipKind = 'filled' | 'empty' | 'free';
+export type PipKind = 'filled' | 'empty';
 
 export interface Pip {
+  /** The padlock this pip stands for, 1 to 3. */
   readonly step: number;
   readonly kind: PipKind;
 }
@@ -23,45 +19,20 @@ export interface Pip {
 /** Everything the strip draws from the save. */
 export interface StripModel {
   readonly pips: readonly Pip[];
-  /** Pips filled, 0 to 5. */
+  /** Pips filled, 0 to the padlock count. */
   readonly filled: number;
-  readonly prizeStep: number;
-  readonly prize: PrizeContents;
-  /** Px the record shakes by now. */
-  readonly shakePx: number;
-  /** The record glows and sparkles. */
-  readonly glow: boolean;
   /** One pip to go: the last carries a bouncing arrow. */
   readonly oneMore: boolean;
-  /** All five are filled and the prize is waiting to be opened. */
+  /** Every padlock is broken (the chest is next). */
   readonly ready: boolean;
 }
 
-/** The record's shake in px for `filled` pips (the whole row is filled: the top of the ladder). */
-export function shakeFor(filled: number): number {
-  return SHAKE_PX[Math.min(SHAKE_PX.length - 1, Math.max(0, filled))] ?? 0;
-}
-
-/** The strip for `save`: the five steps leading to the next prize not yet opened. */
-export function stripModel(save: SaveData): StripModel {
-  const prizeStep = nextPrizeStep(save);
-  const reached = stepsReached(save);
+/** The strip for `save`: the padlocks of place `placeId` (the one the Concert is showing). */
+export function stripModel(save: SaveData, placeId: string): StripModel {
+  const broken = placeState(save, placeId).padlocks;
   const pips: Pip[] = [];
-  let filled = 0;
-  for (let i = PRIZE_EVERY - 1; i >= 0; i--) {
-    const step = prizeStep - i;
-    const done = step <= reached;
-    if (done) filled += 1;
-    pips.push({ step, kind: done ? (step <= PATH_HEAD_START ? 'free' : 'filled') : 'empty' });
+  for (let step = 1; step <= PADLOCKS; step++) {
+    pips.push({ step, kind: step <= broken ? 'filled' : 'empty' });
   }
-  return {
-    pips,
-    filled,
-    prizeStep,
-    prize: prizeAt(prizeStep) ?? { kind: 'coins' },
-    shakePx: shakeFor(filled),
-    glow: filled >= GLOW_AT_PIPS,
-    oneMore: filled === PRIZE_EVERY - 1,
-    ready: filled >= PRIZE_EVERY,
-  };
+  return { pips, filled: broken, oneMore: broken === PADLOCKS - 1, ready: broken >= PADLOCKS };
 }

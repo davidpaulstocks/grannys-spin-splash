@@ -2,8 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { concertHudLayout } from '../../src/scenes/concert/concertHudLayout';
 import { pathStripLayout, stripRight } from '../../src/scenes/concert/path/pathStripLayout';
-import { shakeFor, stripModel } from '../../src/scenes/concert/path/pathStripRules';
-import { SHAKE_PX } from '../../src/scenes/concert/prizePath.data';
+import { stripModel } from '../../src/scenes/concert/path/pathStripRules';
 import { SaveManager } from '../../src/systems/SaveManager';
 import type { SaveData } from '../../src/types/save';
 
@@ -18,53 +17,33 @@ const SIZES = [
 
 function saveWithPadlocks(n: number): SaveData {
   const base = new SaveManager().load();
-  return {
-    ...base,
-    concert: n > 0 ? { garden: { seats: 4, padlocks: n } } : {},
-    prizesClaimed: [],
-  };
+  return { ...base, concert: n > 0 ? { garden: { seats: 4, padlocks: n } } : {} };
 }
 
-/** Three Garden padlocks and one in the Kitchen: step 5 reached, its prize not yet opened. */
-function kitchenFirst(): SaveData {
-  return {
-    ...saveWithPadlocks(0),
-    concert: { garden: { seats: 4, padlocks: 3 }, kitchen: { seats: 4, padlocks: 1 } },
-  };
-}
-
-describe('the path strip model', () => {
-  it('starts with the free first pip filled and four empty', () => {
-    const m = stripModel(saveWithPadlocks(0));
-    expect(m.filled).toBe(1);
-    expect(m.pips.map((p) => p.kind)).toEqual(['free', 'empty', 'empty', 'empty', 'empty']);
-    expect(m.prizeStep).toBe(5);
-    expect(m.oneMore).toBe(false);
-  });
-
-  it('says one more when four are filled, and glows', () => {
-    const m = stripModel(saveWithPadlocks(3));
-    expect(m.filled).toBe(4);
-    expect(m.oneMore).toBe(true);
-    expect(m.glow).toBe(true);
-  });
-
-  it('is ready when the fifth is reached and unclaimed', () => {
-    const m = stripModel(kitchenFirst());
-    expect(m.ready).toBe(true);
-    expect(m.shakePx).toBe(SHAKE_PX[4]);
-  });
-
-  it('moves on to the next prize after a claim', () => {
-    const m = stripModel({ ...kitchenFirst(), prizesClaimed: [5] });
-    expect(m.prizeStep).toBe(10);
+describe('the path strip model (one pip for each padlock of the place, then the chest)', () => {
+  it('starts with three empty pips', () => {
+    const m = stripModel(saveWithPadlocks(0), 'garden');
     expect(m.filled).toBe(0);
+    expect(m.pips.map((p) => p.kind)).toEqual(['empty', 'empty', 'empty']);
+    expect(m.oneMore).toBe(false);
+    expect(m.ready).toBe(false);
   });
 
-  it('shakes by the table and never past its end', () => {
-    for (let i = 0; i < SHAKE_PX.length; i++) expect(shakeFor(i)).toBe(SHAKE_PX[i]);
-    expect(shakeFor(5)).toBe(SHAKE_PX[SHAKE_PX.length - 1]);
-    expect(shakeFor(-1)).toBe(0);
+  it('fills a pip for each padlock broken and says one more at two', () => {
+    const m = stripModel(saveWithPadlocks(2), 'garden');
+    expect(m.pips.map((p) => p.kind)).toEqual(['filled', 'filled', 'empty']);
+    expect(m.oneMore).toBe(true);
+  });
+
+  it('is ready for the chest when all three are broken, and has no prize or record in it', () => {
+    const m = stripModel(saveWithPadlocks(3), 'garden');
+    expect(m.ready).toBe(true);
+    expect(Object.keys(m)).not.toContain('prize');
+    expect(Object.keys(m)).not.toContain('glow');
+  });
+
+  it('follows the place it is asked about, not the journey', () => {
+    expect(stripModel(saveWithPadlocks(3), 'kitchen').filled).toBe(0);
   });
 });
 
@@ -85,14 +64,14 @@ describe('the path strip layout', () => {
         expect(l.box.x + l.box.width).toBeLessThanOrEqual(stripRight(hud) + 0.001);
         expect(l.box.x + l.box.width).toBeLessThan(hud.bankBox.x);
       }
-      // The pips run left to right and never overlap each other or the record.
+      // The pips run left to right and never overlap each other or the chest.
       for (let i = 1; i < l.pips.length; i++) {
         const prev = l.pips[i - 1];
         const cur = l.pips[i];
         expect((cur?.x ?? 0) - (prev?.x ?? 0)).toBeGreaterThan(l.pipSize);
       }
       const last = l.pips[l.pips.length - 1];
-      expect(l.record.x - l.recordSize / 2).toBeGreaterThan((last?.x ?? 0) + l.pipSize / 2);
+      expect(l.chest.x - l.chestSize / 2).toBeGreaterThan((last?.x ?? 0) + l.pipSize / 2);
     });
   }
 

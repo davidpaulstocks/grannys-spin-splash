@@ -17,7 +17,7 @@ import { saveManager } from '../../systems/SaveManager';
 import { pourCoins } from '../../ui/CoinPour';
 import { readDeviceFacts } from '../../ui/touchControls';
 import { onViewChange } from '../../utils/view';
-import { markBlasterBought } from './blasterPause';
+import { markPaidBlasterBought } from './blasterPause';
 import { BAR_DEPTH, BAR_REFRESH_MS, PURCHASE_LOCK_MS } from './buyBar.data';
 import { buyOffers, priceOf, shownFor, type BuyKind, type BuyOffers } from './buyOffers';
 import type { ConcertBank } from './ConcertBank';
@@ -131,7 +131,7 @@ export class BuyBar {
     const bought = this._c.buy(kind);
     if (bought) {
       if (kind === 'seat') this._perfectCatch(price);
-      if (kind === 'blaster') markBlasterBought(Date.now());
+      if (kind === 'blaster') markPaidBlasterBought(Date.now());
       this._teach.bought(kind, from, this._ghost.home, this._pictures.get('seat') ?? null);
       pourCoins({
         scene: this._c.scene,

@@ -4,8 +4,8 @@
  * on the place just restored (in colour, its freed bandleader popping up and waving, then hopping
  * aboard), the camera glides along the road with the bus (Granny and the freed helpers on its open
  * deck, wheels turning, exhaust puffing, a dotted road lighting behind it) past the places in
- * between, and on arrival the next place colours in under its name with a ding. When a big prize
- * waits, the bus stops at a chest on the road, which bursts open, before driving on. The ride is
+ * between, and on arrival the next place colours in under its name with a ding. The place's treasure chest
+ * stands on the road: the bus stops at it, it bursts open and reveals a new blaster, before driving on. The ride is
  * about six and a half seconds the first time (four and a half after) and a tap speeds it up
  * once the first second (the first ride's first three) has passed. The next place's Concert starts under the overlay
  * (its pictures fetched since the first padlock), so no blank frame is seen; if it is not ready
@@ -32,7 +32,6 @@ import { LoadingScreen } from '../../ui/LoadingScreen';
 import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH } from '../../utils/view';
 import { BUS_WAIT_MAX_MS, TOUR_BUS_SCENE } from './bus.data';
 import { BusMapStage } from './bus/BusMapStage';
-import { BusToGo } from './bus/BusToGo';
 import { BUS_TOP_ART, BUS_TOP_READY, FLAG, MAP_DEPTH, SKIP_SPEED } from './bus/busMap.data';
 import { routeFor, routePictures } from './bus/busMapLoad';
 import type { BusRoute } from './bus/busMapRoute';
@@ -40,8 +39,7 @@ import { ridePhases, skipAllowed } from './bus/busTimeline';
 import { bakeBusArt, busPictures } from './busArt';
 import type { TourBusData } from './busDeparture';
 import { busBreakDue, busPlan, type BusPlan } from './busRules';
-import { openRecordPrize } from './bus/busOpenPrize';
-import { aheadPlan } from './path/anticipationRules';
+import { openPlaceChest } from './chest/busOpenChest';
 import { lingerMs, placeNumber } from './complete/completeRules';
 import { RideExtras } from './complete/RideExtras';
 import { CONCERT_SCENE } from './concertRouting';
@@ -55,14 +53,13 @@ const LOADING_AFTER_MS = 250;
 
 export class TourBus extends Phaser.Scene {
   private _fromId = '';
-  private _plan: BusPlan = { chest: false, toGo: 0 };
+  private _plan: BusPlan = { chest: false };
   private _route: BusRoute | null = null;
   private _stage: BusMapStage | null = null;
   private _extras: RideExtras | null = null;
-  private _pill!: BusToGo;
   private _nextReady = false;
   private _dt = 0;
-  /** A tap speeds the ride up, except while the Gold Record plays (its own taps are for it). */
+  /** A tap speeds the ride up, except while the chest opens (its tap is for it). */
   private _holdSpeed = false;
   /** The first ride of a session is slower and cannot be skipped in its first seconds. */
   private _first = false;
@@ -80,7 +77,7 @@ export class TourBus extends Phaser.Scene {
     this._startedAt = 0;
     this._stage = null;
     this._extras = null;
-    this._plan = busPlan(saveManager.load());
+    this._plan = busPlan(saveManager.load(), this._fromId);
     this._route = routeFor(this._fromId, this._plan.chest);
   }
 
@@ -113,7 +110,6 @@ export class TourBus extends Phaser.Scene {
       .setOrigin(0)
       .setDepth(MAP_DEPTH.sky);
     this.cameras.main.setAlpha(0);
-    this._pill = new BusToGo(this);
     this.input.on('pointerdown', () => {
       if (!this._holdSpeed && skipAllowed(this.time.now - this._startedAt, this._first))
         this._speedUp();
@@ -152,8 +148,6 @@ export class TourBus extends Phaser.Scene {
     const stage = new BusMapStage(this, save, route, this._fromId, nextPlaceId(this._fromId));
     this._stage = stage;
     if (this._plan.chest) stage.addChest();
-    const ahead = aheadPlan(this._plan);
-    if (ahead.mystery) stage.addMystery(ahead.oneMore);
     if (route.toIsPlace) stage.teaseNext();
     await this._fade(1, phases.fadeIn);
     // The Concert underneath need not be drawn while the overlay stands over it.
@@ -171,13 +165,11 @@ export class TourBus extends Phaser.Scene {
     );
     this._extras.begin();
     await this._wait(phases.linger);
-    if (!this._plan.chest) this._pill.show(this._plan.toGo);
     stage.hopAboard();
     if (route.stopAt !== null) {
       await this._drive(0, route.stopAt, phases.toChest);
       await this._openPrize(stage);
       await stage.clearChest();
-      this._pill.show(this._plan.toGo);
       await this._drive(route.stopAt, 1, phases.drive);
     } else {
       await this._drive(0, 1, phases.drive);
@@ -249,9 +241,9 @@ export class TourBus extends Phaser.Scene {
     });
   }
 
-  /** The bus has stopped at the chest: it turns into a Gold Record that bursts open, and its prize is shown (a blaster gets its reveal). */
+  /** The bus has stopped at the chest: a tap (or a moment) bursts it open and what it holds is shown (a blaster gets its reveal). */
   private _openPrize(stage: BusMapStage): Promise<void> {
-    return openRecordPrize(this, stage, {
+    return openPlaceChest(this, stage, this._fromId, {
       hold: (on) => {
         this._holdSpeed = on;
         if (on) {

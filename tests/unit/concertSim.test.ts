@@ -67,9 +67,10 @@ describe('the Concert economy simulation (strategy report section 7.2)', () => {
     expect(longestWait(middling, 6 * MINUTE, 15 * MINUTE)).toBeLessThanOrEqual(35);
   });
 
-  it('brings the first new blaster at 35 to 60 s: the Gold Record at the end of the second place (a place-completion prize), never a purchase before 60 s', () => {
-    expect(middling.blasterAt[0]).toBeGreaterThanOrEqual(35);
-    expect(middling.blasterAt[0]).toBeLessThanOrEqual(60);
+  it('brings the first new blaster when the first place ends, free from its treasure chest at 10 to 30 s; never a purchase before 60 s (owner, 2026-12-19: just the chest and a new blaster, no Gold Record)', () => {
+    expect(middling.blasterAt[0]).toBeGreaterThanOrEqual(10);
+    expect(middling.blasterAt[0]).toBeLessThanOrEqual(30);
+    expect(middling.blasterAt[0]).toBe(middling.prizeAt[0]);
     expect(middling.firstBlasterAt).toBeGreaterThanOrEqual(60);
     expect(slow.blasterAt[0]).toBeLessThanOrEqual(90);
   });
@@ -137,33 +138,35 @@ describe('the Concert economy simulation (strategy report section 7.2)', () => {
 });
 
 describe('blasters are rare events (owner, 2026-12-18: one every few seconds was too many)', () => {
-  const PLACES_GUARDED = 6;
   const kinds = { slow, middling, fast };
 
-  /** Blaster arrivals (purchases and prizes) before the end of place `PLACES_GUARDED`. */
-  function early(r: SimResult): number[] {
-    const end = r.restoredAt[PLACES_GUARDED - 1] ?? SIM_SECONDS;
-    return r.blasterAt.filter((t) => t <= end);
-  }
-
-  it('never lets two blasters land within 60 s in the first 6 places, for any player', () => {
+  it('never lets a blaster bought with coins land within 60 s of a chest blaster or of another bought one, for any player', () => {
     for (const r of Object.values(kinds)) {
-      const times = early(r);
-      expect(times.length).toBeGreaterThanOrEqual(1);
-      times.forEach((t, i) => {
-        if (i > 0) expect(t - (times[i - 1] ?? 0)).toBeGreaterThanOrEqual(BLASTER_PAUSE_S - 0.01);
-      });
+      const paid = r.purchaseAt.filter((_, i) => r.purchaseKind[i] === 'blaster');
+      // A chest that landed inside a purchase pause pays coins instead (and is not a blaster).
+      const chests = r.prizeAt.filter((t) => r.blasterAt.includes(t));
+      for (const t of paid) {
+        for (const c of chests)
+          expect(Math.abs(t - c)).toBeGreaterThanOrEqual(BLASTER_PAUSE_S - 0.01);
+        for (const u of paid)
+          if (u !== t) expect(Math.abs(t - u)).toBeGreaterThanOrEqual(BLASTER_PAUSE_S - 0.01);
+      }
     }
   });
 
-  it('brings about one blaster every 90 to 280 s for the middling player in the first ten places', () => {
-    const times = middling.blasterAt.filter((t) => t <= (middling.restoredAt[9] ?? 0));
-    expect(times.length).toBeGreaterThanOrEqual(3);
-    expect(times.length).toBeLessThanOrEqual(6);
-    times.forEach((t, i) => {
-      if (i > 1) expect(t - (times[i - 1] ?? 0)).toBeLessThanOrEqual(280);
-    });
-    expect(times[1]).toBeGreaterThanOrEqual(100);
+  it('gives a chest blaster at the end of nearly every early place (at least 8 of the first 10 for the middling player, all in the first place and none inside a purchase pause)', () => {
+    const end = middling.restoredAt[9] ?? 0;
+    const chestBlasters = middling.blasterAt.filter(
+      (t) => t <= end && middling.prizeAt.includes(t),
+    );
+    expect(chestBlasters.length).toBeGreaterThanOrEqual(8);
+    expect(chestBlasters[0]).toBe(middling.prizeAt[0]);
+  });
+
+  it("keeps blasters bought with coins meaningful: places are shorter than a purchase pause early (the chest is the blaster there), and from the middle of the journey the middling player buys the rung after the chest's, at least five over the journey", () => {
+    const paid = middling.purchaseAt.filter((_, i) => middling.purchaseKind[i] === 'blaster');
+    expect(paid.length).toBeGreaterThanOrEqual(5);
+    expect(paid[0]).toBeGreaterThanOrEqual(BLASTER_PAUSE_S);
   });
 
   it('slows to a blaster every 3 to 8 minutes by the late places for the middling player', () => {

@@ -47,24 +47,14 @@ export function busSkipped(fromPlaceId: string): void {
   poki.measure('bus', placeBucket(fromPlaceId), 'skip');
 }
 
-/** A big prize on the prize path was opened: `prize/<step>/complete`. */
-export function prizeOpened(step: number): void {
-  poki.measure('prize', String(step), 'complete');
+/** A place's end-of-place treasure chest was opened: `chest/<place bucket>/open`. */
+export function placeChestOpened(placeId: string): void {
+  poki.measure('chest', placeBucket(placeId), 'open');
 }
 
-/** The nth prize (5 steps each) bucket for the dashboard: "1" to "10", then "later". */
-const PRIZE_BUCKETS = 10;
-const PRIZE_EVERY_STEPS = 5;
-
-/** A prize was claimed from its Gold Record: `prize/<1..10|later>/claimed`. */
-export function prizeClaimed(step: number): void {
-  const nth = Math.round(step / PRIZE_EVERY_STEPS);
-  poki.measure('prize', nth <= PRIZE_BUCKETS ? String(nth) : 'later', 'claimed');
-}
-
-/** The rarity a Gold Record ended on: `prize/rarity/<common|rare|epic|legendary>`. */
-export function prizeRarity(rarity: string): void {
-  poki.measure('prize', 'rarity', rarity);
+/** The chest gave a blaster (once per place): `chest/blaster/<blaster id>`. */
+export function placeChestBlaster(gunId: string): void {
+  poki.measure('chest', 'blaster', gunId);
 }
 
 /** A rewarded offer was seen (`visible`) or tapped (`interact`): `rewarded/<gramophone|item>/<visible|interact>`. */

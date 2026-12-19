@@ -1,11 +1,11 @@
 /**
- * Where the path strip stands (pure, unit-tested): a row of five pips and the Gold Record, sideways in
+ * Where the path strip stands (pure, unit-tested): a row of pips (one for each padlock) and the place's treasure chest, sideways in
  * the HUD's prize slot (fitted to the room it has, short of the income number) and upright on a row
  * of its own just under the HUD band, in the sky above the wall.
  */
 
 import type { ConcertHudLayout, HudPoint, HudView } from '../concertHudLayout';
-import { PRIZE_EVERY } from '../prizePath.data';
+import { PADLOCKS } from '../concert.data';
 import { STRIP } from './path.data';
 
 /** The strip's places. */
@@ -13,9 +13,9 @@ export interface StripLayout {
   /** The pips' centres, left to right, and a pip's size. */
   readonly pips: readonly HudPoint[];
   readonly pipSize: number;
-  /** The record's centre and size. */
-  readonly record: HudPoint;
-  readonly recordSize: number;
+  /** The chest's centre and size. */
+  readonly chest: HudPoint;
+  readonly chestSize: number;
   /** The whole strip's box, left, top, width, height. */
   readonly box: {
     readonly x: number;
@@ -35,20 +35,20 @@ export function pathStripLayout(hud: ConcertHudLayout, v: HudView): StripLayout 
   const portrait = v.portrait;
   const height = hud.prizeBox.height;
   const room = portrait ? STRIP.uprightWidth : Math.max(0, stripRight(hud) - hud.prizeBox.x);
-  const recordSize = Math.min(STRIP.recordSize, height, room * 0.4);
+  const chestSize = Math.min(STRIP.chestSize, height, room * 0.4);
   const pitch = Math.max(
     STRIP.minPitch,
-    Math.min(STRIP.pitch, (room - recordSize - STRIP.gap) / PRIZE_EVERY),
+    Math.min(STRIP.pitch, (room - chestSize - STRIP.gap) / PADLOCKS),
   );
-  const width = pitch * PRIZE_EVERY + STRIP.gap + recordSize;
+  const width = pitch * PADLOCKS + STRIP.gap + chestSize;
   const left = portrait ? (v.left + v.right) / 2 - width / 2 : hud.prizeBox.x;
   const y = portrait ? hud.bandBottom + STRIP.uprightDrop + height / 2 : hud.chest.y;
-  const pips = Array.from({ length: PRIZE_EVERY }, (_, i) => ({ x: left + pitch * (i + 0.5), y }));
+  const pips = Array.from({ length: PADLOCKS }, (_, i) => ({ x: left + pitch * (i + 0.5), y }));
   return {
     pips,
     pipSize: pitch * STRIP.pipShare,
-    record: { x: left + pitch * PRIZE_EVERY + STRIP.gap + recordSize / 2, y },
-    recordSize,
+    chest: { x: left + pitch * PADLOCKS + STRIP.gap + chestSize / 2, y },
+    chestSize,
     box: { x: left, y: y - height / 2, width, height },
   };
 }

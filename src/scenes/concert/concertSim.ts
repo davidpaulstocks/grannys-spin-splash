@@ -17,16 +17,9 @@ import {
   REACTION_S,
   SIM_STEP_S,
 } from './concertEconomy.data';
-import {
-  PATH_HEAD_START,
-  PRIZE_BLASTER_RUNGS,
-  PRIZE_BONUS_S,
-  PRIZE_CHEST_S,
-  RECORD_AVG_MULT,
-} from './prizePath.data';
+import { chestCoins } from './chest/placeChest';
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { padlockMilestones } from './concertRules';
-import { isPrizeStep, prizeAt } from './prizePath';
 import { FRONT_LENGTH_MS } from './events/weather.data';
 import { firstFrontMs, nextFrontGapMs, pickFront } from './events/weatherRules';
 import { multiplierOf, rollShiny, rollWet } from './variants/variantRules';
@@ -82,8 +75,6 @@ export function simulateConcert(
   let seats = 1;
   let rung = 0;
   let padlocks = 0;
-  /** Padlocks broken across the tour (each is a step on the prize path). */
-  let totalPadlocks = 0;
   let reachedAt: number[] = [];
   let busUntil = 0;
   /** Seconds in which the player could buy (the climax and the bus do not count). */
@@ -94,11 +85,10 @@ export function simulateConcert(
   let nextActionAt = 0;
   /** The blaster button is introduced once (half its price held, or the first padlock) and then stays. */
   let blasterShown = false;
-  /** No blaster arrives before this play second (the pause after each one); a prize blaster waits for it. */
+  /** No blaster arrives before this play second (the pause after each one). */
   let pauseUntil = 0;
-  let pendingPrizeRungs = 0;
-  /** Prizes are claimed on the bus at a place's end (as `openRecordPrize` does): the blaster rungs released by the last restore, waiting only for the pause. */
-  let releasedPrizeRungs = 0;
+  /** The pause after a blaster bought with coins: a treasure chest never lands inside it (the chest itself only holds the next crate back). */
+  let paidPauseUntil = 0;
   const lastRung = GUN_LADDER.length - 1;
   const rng = seededRandom(SIM_SEED);
   /** Variants by seat in the current place, and whether any shiny has ever been seen. */
@@ -174,13 +164,6 @@ export function simulateConcert(
     }
     bank += (bandIncome + passiveTotal(place)) * SIM_STEP_S;
 
-    if (releasedPrizeRungs > 0 && playClock >= pauseUntil && rung < lastRung) {
-      rung++;
-      pendingPrizeRungs--;
-      releasedPrizeRungs--;
-      result.blasterAt.push(t);
-      pauseUntil = playClock + BLASTER_PAUSE_S;
-    }
     for (let i = 0; i < PADLOCK_SHARES.length; i++) {
       const size =
         padlockMilestones(seatsForPlace(place), MAP_PLACES[place]?.id)[i] ?? seatsForPlace(place);
@@ -191,27 +174,25 @@ export function simulateConcert(
         t - (reachedAt[i] ?? 0) >= PADLOCK_ACHIEVE_S
       ) {
         padlocks++;
-        totalPadlocks++;
         result.padlockAt.push(t);
         const bonus = padlockBonus(place, i);
         bank += bonus;
         if (playClock <= INCOME_WINDOW_S) ledger.padlock += bonus;
-        const step = totalPadlocks + PATH_HEAD_START;
-        const prize = isPrizeStep(step) ? prizeAt(step) : null;
-        if (prize) {
-          const income = incomePerSecond(seats, rung, place, helperLevel(place), 1);
-          const chest = prize.kind === 'coins' || prize.kind === 'golden' ? PRIZE_CHEST_S : 0;
-          const prizeCoins = income * (PRIZE_BONUS_S * RECORD_AVG_MULT + chest);
-          bank += prizeCoins;
-          if (playClock <= INCOME_WINDOW_S) ledger.prize += prizeCoins;
-          if (prize.kind === 'blaster') pendingPrizeRungs += PRIZE_BLASTER_RUNGS;
-          result.prizeAt.push(t);
-        }
         if (i === 0) blasterShown = true;
       }
     }
     if (padlocks >= PADLOCK_SHARES.length) {
-      releasedPrizeRungs = pendingPrizeRungs;
+      // The place's treasure chest (chest/placeChest.ts): the next rung free, or a coin lump when a paid blaster landed less than a pause ago or none is left.
+      if (rung < lastRung && playClock >= paidPauseUntil) {
+        rung++;
+        result.blasterAt.push(t);
+        pauseUntil = playClock + BLASTER_PAUSE_S;
+      } else {
+        const lump = chestCoins(MAP_PLACES[place]?.id ?? '');
+        bank += lump;
+        if (playClock <= INCOME_WINDOW_S) ledger.prize += lump;
+      }
+      result.prizeAt.push(t);
       busUntil = t + CLIMAX_S + BUS_S;
       result.restoredAt.push(busUntil);
       result.rungAtRestore.push(rung);
@@ -258,6 +239,7 @@ export function simulateConcert(
     } else if (pick.kind === 'blaster') {
       rung++;
       pauseUntil = playClock + BLASTER_PAUSE_S;
+      paidPauseUntil = pauseUntil;
       result.blasterAt.push(t);
       if (result.firstBlasterAt === Infinity) result.firstBlasterAt = t;
     }
