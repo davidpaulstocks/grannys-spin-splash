@@ -9,39 +9,35 @@
 
 import Phaser from 'phaser';
 
-import type { VisitorAimPoint } from '../../../entities/visitor/Visitor';
 import { addBaked, bakeGraphics } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
 import { isTapPress } from '../../../utils/tapPress';
 import { view } from '../../../utils/view';
+import { pageSearch } from '../../../systems/testSave';
 import type { ConcertKit } from '../concertKit.types';
 import {
   GRAB_MIN_DT_MS,
+  GRAB_TAP_FIRE_MS,
   GRAB_USED_PX,
   GRIP_LIFT_PX,
   GRAB_ZONE_SHARE,
   GRIP_GLOW_ALPHA,
   SPEED_DECAY_MS,
   START_Y_SHARE,
-  WALL_BOX_GROW,
 } from './touch.data';
 import {
   assistGoal,
   gainForSpeed,
   springStep,
   travelDirection,
-  type AssistDisc,
   type AssistLock,
   type Spring,
 } from './touchFeel';
-import { boxOf, grabStep, inGrabZone, type Box, type Disc, type Pt } from './touchRules';
+import { assistDiscs, wallBox } from './grabTargets';
+import { AimReturn, returnModeFor } from './springRules';
+import { grabStep, inGrabZone, type Pt } from './touchRules';
 
 const GLOW_KEY = 'concert-grip-glow';
-/** The chair's id among the assist's discs (instruments have ids from 0). */
-const CHAIR_ASSIST_ID = -1;
-/** The other ports' id among the assist's discs. */
-const PORT_ASSIST_ID = -2;
-
 export class TouchGrabAim {
   private readonly _glow: Phaser.GameObjects.Image;
   private _id = -1;
@@ -59,6 +55,11 @@ export class TouchGrabAim {
   private _lock: AssistLock | null = null;
   private _used = false;
   private _steering = false;
+  /** True from the first eased frame of a return until the next touch: the aim is left exactly where it settled. */
+  private _returned = false;
+  private _thumbAt: Pt = { x: 0, y: 0 };
+  private readonly _return = new AimReturn();
+  private readonly _mode = returnModeFor(pageSearch());
   /** Set when a quick tap in the zone asks for a squirt at the current aim. */
   tapped = false;
 
@@ -91,29 +92,40 @@ export class TouchGrabAim {
     return this._used;
   }
 
-  /** The hittable targets other than instruments: the chair, the blaster crate, the gramophone and the paint droplet. */
-  private _ports(): readonly { readonly aimPoints: readonly VisitorAimPoint[] }[] {
-    const kit = this._kit;
-    return [kit.ghost, kit.crate, kit.gramophone, kit.paint];
+  /** The aim-return mode in force (`none`, `half` or `full`). */
+  get returnMode(): string {
+    return this._mode;
   }
 
-  /** The instruments and the empty chair the pull can settle onto. */
-  private _discs(): AssistDisc[] {
-    const found: AssistDisc[] = this._kit.wall.spinners.map((s) => ({
-      id: s.id,
-      x: s.x,
-      y: s.y,
-      r: s.hitRadius,
-    }));
-    let n = 0;
-    for (const port of this._ports()) {
-      for (const p of port.aimPoints) {
-        found.push({ id: PORT_ASSIST_ID - n++, x: p.x, y: p.y, r: p.aimRadius });
-      }
-    }
-    const chair = this._kit.ghost.spot;
-    if (chair) found.push({ id: CHAIR_ASSIST_ID, x: chair.x, y: chair.y, r: chair.radius });
-    return found;
+  /** How far the held thumb is from where it went down (zero when no thumb is down): the rubber-band stick's pull. */
+  get thumbOffset(): Pt {
+    return this._id >= 0
+      ? { x: this._thumbAt.x - this._downPt.x, y: this._thumbAt.y - this._downPt.y }
+      : { x: 0, y: 0 };
+  }
+
+  /** A bare-wall tap on the grabbed gun's wall: the aim goes to the point tapped, whatever the aim return was doing. */
+  aimAt(at: Pt): void {
+    if (!this._used || !this._wanted()) return;
+    this._return.cancel();
+    this._returned = false;
+    const box = wallBox(this._kit);
+    const p = {
+      x: Math.min(box.right, Math.max(box.left, at.x)),
+      y: Math.min(box.bottom, Math.max(box.top, at.y)),
+    };
+    this._target = p;
+    this._cursor = { ...p };
+    this._sx = { pos: p.x, vel: 0 };
+    this._sy = { pos: p.y, vel: 0 };
+    this._lock = null;
+    this._kit.input.setAimOverride(p, false);
+  }
+
+  /** The point the aim rests at: the wall's middle, where the first grab starts. */
+  private _rest(): Pt {
+    const box = wallBox(this._kit);
+    return { x: view.centreX, y: box.top + (box.bottom - box.top) * START_Y_SHARE };
   }
 
   /** The gun's place: the centre of the grab ring. */
@@ -137,30 +149,14 @@ export class TouchGrabAim {
     );
   }
 
-  /** The wall's box: the instruments and every buy target, grown by an instrument radius. */
-  private _box(): Box {
-    const kit = this._kit;
-    const discs: Disc[] = kit.wall.spinners.map((s) => ({ x: s.x, y: s.y, r: s.def.r * s.scaleX }));
-    for (const port of this._ports()) {
-      for (const p of port.aimPoints) discs.push({ x: p.x, y: p.y, r: p.aimRadius });
-    }
-    // The empty chair is a place to aim whether or not it can be bought yet (aimPoints lists it only when it can).
-    const chair = kit.ghost.spot;
-    if (chair) discs.push({ x: chair.x, y: chair.y, r: chair.radius });
-    return (
-      boxOf(discs, WALL_BOX_GROW) ?? {
-        left: view.left,
-        top: view.top,
-        right: view.right,
-        bottom: view.bottom,
-      }
-    );
-  }
-
   private _down(p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]): void {
     if (this._id >= 0 || !p.wasTouch || over.length > 0 || !this._wanted()) return;
     if (!this._inZone(p.worldX, p.worldY)) return;
     this._id = p.id;
+    // A new touch ends any return at once: it grabs the gun where the gun is now.
+    this._return.cancel();
+    this._returned = false;
+    this._thumbAt = { x: p.worldX, y: p.worldY };
     this._last = { x: p.worldX, y: p.worldY };
     this._downPt = { ...this._last };
     this._downAt = this._kit.scene.time.now;
@@ -174,7 +170,7 @@ export class TouchGrabAim {
       this._onUsed();
     }
     const kit = this._kit;
-    const box = this._box();
+    const box = wallBox(this._kit);
     if (this._target === null) {
       const hand = kit.input.hasAimed() ? kit.fire.hand : null;
       this._cursor = hand ?? {
@@ -189,6 +185,7 @@ export class TouchGrabAim {
 
   private _move(p: Phaser.Input.Pointer): void {
     if (p.id !== this._id || !this._target) return;
+    this._thumbAt = { x: p.worldX, y: p.worldY };
     const now = this._kit.scene.time.now;
     const move = { x: p.worldX - this._last.x, y: p.worldY - this._last.y };
     const since = now - this._downAt;
@@ -196,7 +193,7 @@ export class TouchGrabAim {
     const dt = Math.max(GRAB_MIN_DT_MS, stamp - this._lastMoveAt);
     this._lastMoveAt = stamp;
     const instant = Math.hypot(move.x, move.y) / dt;
-    const next = grabStep(this._target, move, since, this._box(), gainForSpeed(instant));
+    const next = grabStep(this._target, move, since, wallBox(this._kit), gainForSpeed(instant));
     if (next !== this._target) {
       this._speed = instant;
       // A slow last move keeps the direction the thumb was heading, so the landing is still helped.
@@ -222,8 +219,19 @@ export class TouchGrabAim {
   private _up(p: Phaser.Input.Pointer): void {
     if (p.id !== this._id) return;
     const ms = this._kit.scene.time.now - this._downAt;
-    if (isTapPress(ms, this._dragged)) this.tapped = true;
+    const tap = isTapPress(ms, this._dragged);
+    if (tap) this.tapped = true;
     this._id = -1;
+    // One thumb: after the lift (and the squirt a tap asks for) the aim eases back toward rest.
+    if (this._thumb && this._used && this._target) {
+      const now = this._kit.scene.time.now;
+      this._return.start(
+        this._mode,
+        this._target,
+        this._rest(),
+        tap ? now + GRAB_TAP_FIRE_MS : now,
+      );
+    }
   }
 
   /** Each frame: the crosshair catches up with the thumb; the input is told who steers; the glow follows the grab. */
@@ -246,14 +254,25 @@ export class TouchGrabAim {
     this._steering = true;
     this._speed *= Math.exp(-delta / SPEED_DECAY_MS);
     const now = this._kit.scene.time.now;
-    const { goal, lock } = assistGoal(
-      this._target,
-      this._travel,
-      this._speed,
-      this._discs(),
-      this._lock,
-      now,
-    );
+    const eased = held ? null : this._return.sample(now);
+    if (eased) this._returned = true;
+    if (eased) {
+      // Returning: the aim is led by the return alone (no pull onto an instrument it passes over).
+      this._target = eased;
+      this._travel = null;
+      this._speed = 0;
+    }
+    const { goal, lock } =
+      eased || this._returned
+        ? { goal: this._target, lock: null }
+        : assistGoal(
+            this._target,
+            this._travel,
+            this._speed,
+            assistDiscs(this._kit),
+            this._lock,
+            now,
+          );
     this._lock = lock;
     this._sx = springStep(this._sx, goal.x, delta);
     this._sy = springStep(this._sy, goal.y, delta);

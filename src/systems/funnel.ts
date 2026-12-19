@@ -157,6 +157,11 @@ export function controlArm(arm: string): void {
   poki.measure('control', 'arm', arm);
 }
 
+/** The one-thumb aim-return mode in force, once a show: `control/return/<none|half|full>`. */
+export function controlReturn(mode: string): void {
+  poki.measure('control', 'return', mode);
+}
+
 /** A show began with this many helpers (rescued bandleaders throwing water): `helpers/<0..6>/start`. */
 export function helpersStarted(count: number): void {
   poki.measure('helpers', String(Math.min(6, Math.max(0, count))), 'start');

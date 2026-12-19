@@ -13,7 +13,7 @@
 
 import Phaser from 'phaser';
 
-import { controlArm, controlUsed } from '../../../systems/funnel';
+import { controlArm, controlReturn, controlUsed } from '../../../systems/funnel';
 import { readDeviceFacts, wantsTouchControls } from '../../../ui/touchControls';
 import { AimLine } from '../../show/pressure/AimLine';
 import { FireButton } from '../../show/pressure/FireButton';
@@ -22,6 +22,7 @@ import type { ConcertKit } from '../concertKit.types';
 import { FlightRead } from './FlightRead';
 import { GunHero } from './GunHero';
 import { ThumbTutorial } from './ThumbTutorial';
+import { ThumbSpring } from './ThumbSpring';
 import { TouchCoach } from './TouchCoach';
 import { TouchGrabAim } from './TouchGrabAim';
 import { watchTouchLoss } from './touchLoss';
@@ -44,6 +45,7 @@ export class ConcertTouch {
   private _wallTold = false;
   private readonly _coach: TouchCoach;
   private readonly _tut: ThumbTutorial | null;
+  private readonly _spring: ThumbSpring | null;
   private _tapUntil = 0;
   private _demoAim = false;
   private readonly _thumb = oneThumb();
@@ -70,6 +72,7 @@ export class ConcertTouch {
       this._thumb,
     );
     this._tut = this._thumb ? new ThumbTutorial(_kit, () => this._stick.grip) : null;
+    this._spring = this._thumb ? new ThumbSpring(_kit) : null;
     this._hero = new GunHero(_kit);
     this._turret = turretViewOn(scene.game) ? new TurretMount(_kit) : null;
     this._read = new FlightRead(_kit, gunColour);
@@ -134,6 +137,8 @@ export class ConcertTouch {
     if (!p.wasTouch || this._wallId >= 0 || over.length > 0) return;
     if (this._kit.input.stickRegion?.(p.worldX, p.worldY)) return;
     this._wallId = p.id;
+    // One thumb: a tap on the bare wall aims at the point tapped, whatever the aim return was doing.
+    if (this._thumb) this._stick.aimAt({ x: p.worldX, y: p.worldY });
     if (!this._wallTold) {
       this._wallTold = true;
       this._report('wall');
@@ -166,11 +171,13 @@ export class ConcertTouch {
     if (on && !this._armTold) {
       this._armTold = true;
       controlArm(controlArmName(this._thumb));
+      if (this._thumb) controlReturn(this._stick.returnMode);
     }
     if (on && !this._fire && !this._thumb) this._build();
     this._fire?.setShown(on);
     this._fire?.update();
     this._stick.update(delta);
+    this._spring?.update(time, on, this._stick.held, this._stick.grip, this._stick.thumbOffset);
     const coachOut = this._coach.update(
       time,
       on,
@@ -238,6 +245,7 @@ export class ConcertTouch {
     this._kit.scene.input.off('pointerupoutside', this._up, this);
     this._coach.destroy();
     this._tut?.destroy();
+    this._spring?.destroy();
     this._stick.destroy();
     this._hero.destroy();
     this._turret?.destroy();
