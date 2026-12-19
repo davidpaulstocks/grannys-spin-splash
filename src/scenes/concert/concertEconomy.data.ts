@@ -16,28 +16,44 @@ export const PLAYER_SKILL = { slow: 0.5, middling: 1, fast: 1.6 } as const;
 
 /** Most musicians a place seats, however far down the journey. */
 export const MAX_SEATS = 18;
-/** The first four places' full bands; after them one more seat every `SEATS_EVERY_PLACES` places. */
-export const OPENING_SEATS = [8, 9, 10, 11] as const;
-export const SEATS_EVERY_PLACES = 2;
 /** How many places the journey has. */
 export const PLACE_COUNT = 25;
 
-/** Blaster ladder rungs a player is expected to climb in each place (rung 0 is the starter). */
+/** Blaster ladder rungs a player is expected to climb in each place once the pace has settled (rung 0 is the starter). */
 export const RUNGS_PER_PLACE = 1;
+/**
+ * The rung a middling player holds as each early place opens (place 1 first). The first places are
+ * played fast (owner, 2026-12-19: "advance through a few worlds in the first minutes"), so blasters,
+ * which are rare, fall behind the place number: seats are priced for the blaster actually held.
+ * Past the table the rung follows the place minus `LATE_RUNG_DEFICIT`.
+ */
+export const PRICED_RUNG_BY_PLACE: readonly number[] = [0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 4, 5, 7];
+export const LATE_RUNG_DEFICIT = 3;
 
-/** Seat and blaster waits stop growing with the place after these, so a late place is never a wall. */
-export const SEAT_GROWTH_PLACE_CAP = 5;
+/** Blaster waits stop growing with the place after this, so a late place is never a wall (seat waits stop with `PLACE_PACE`'s last value). */
 export const BLASTER_GROWTH_PLACE_CAP = 12;
 /** Only the first places expect the blasters bought along the way to speed their seats (later ones are bought last). */
 export const SEAT_RUNG_PROGRESS_PLACES = 1;
 /** Past those places, the share of that speed-up seats are priced for. */
 export const SEAT_RUNG_PROGRESS_LATER = 1;
-/** Seconds of the nominal band's income a seat costs, by the seat's number (seat 2 first). */
-export const SEAT_WAIT_S: readonly number[] = [3.8, 9, 10.5, 11.5, 12, 12, 12];
+/** Seconds of the nominal band's income a seat costs, by the seat's number (seat 2 first), before the place's pace. */
+export const SEAT_WAIT_S: readonly number[] = [9, 9, 10.5, 11.5, 12, 12, 12];
+/**
+ * The first place's own waits (seat 2 first): the first seat in under 4 s, then shorter and
+ * shorter ones because the band's income grows with every musician, so the whole opening band
+ * plays in about ten seconds and the first padlock breaks within about eight.
+ */
+export const FIRST_PLACE_SEAT_WAIT_S: readonly number[] = [3.8, 2.4, 2.1, 2];
+/**
+ * Each place's pace: a share of the table's waits, by place (place 1 uses `FIRST_PLACE_SEAT_WAIT_S`).
+ * Rises smoothly so the second and third places take about 20 s each, the next four about 30 s,
+ * then 45 s, 60 s, 80 s ... up to a few minutes from about the twelfth place, where it stays.
+ */
+export const PLACE_PACE: readonly number[] = [
+  1.0, 1.6, 0.81, 1.62, 0.74, 1.08, 0.9, 0.7, 1.32, 1.33, 1.76, 2.11, 2.0,
+];
 /** Each seat past the table costs this many seconds more than the one before. */
 export const SEAT_WAIT_EXTRA_STEP_S = 0.2;
-/** Every place costs this much more (a share of the Garden's) in seconds, so later places run longer. */
-export const SEAT_WAIT_PLACE_STEP = 0.3;
 
 /** Seconds of the nominal band's income a blaster costs (from the rung after the table below). */
 export const BLASTER_WAIT_S = 38;
@@ -45,7 +61,7 @@ export const BLASTER_WAIT_S = 38;
  * The first blasters' waits (rung 1 first), in the same unit: a small first win, then a long wait
  * for the second so a blaster is an event, never a stream.
  */
-export const BLASTER_WAIT_TABLE_S: readonly number[] = [28, 100];
+export const BLASTER_WAIT_TABLE_S: readonly number[] = [170, 130];
 /** A blaster is priced against this share of the full band (about the first padlock's size). */
 export const BLASTER_REF_SHARE = 0.5;
 /** Each place makes a blaster this much dearer (a share of the Garden's), so about `RUNGS_PER_PLACE` are bought per place. */
@@ -70,10 +86,10 @@ export const PADLOCK_BONUS_S: readonly number[] = [2, 3, 5];
 export const PADLOCK_SHARES: readonly number[] = [0.5, 0.75, 1];
 
 /** Model-player timings, seconds. */
-export const PADLOCK_ACHIEVE_S = 6;
+export const PADLOCK_ACHIEVE_S = 4;
 /** The third padlock's climax (comet, cage, leap), during which nothing is bought, then the bus. */
-export const CLIMAX_S = 11;
-export const BUS_S = 1.6;
+export const CLIMAX_S = 3.2;
+export const BUS_S = 3.4;
 export const REACTION_S = { slow: 1, middling: 1, fast: 1 } as const;
 /** The simulation's step, seconds. */
 export const SIM_STEP_S = 0.25;

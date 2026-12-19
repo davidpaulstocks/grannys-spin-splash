@@ -5,16 +5,19 @@ export const PADLOCKS = 3;
 /** The first two padlocks break when the whole band at this share of the place's seats is at full speed; the third at all of them. */
 export const PADLOCK_SHARES: readonly [number, number] = [0.5, 0.75];
 
-/** The Garden, the first place: its first two padlocks come at these shares of its seats (3 and 4 of 8), a newcomer's reachable early goal. */
-export const FIRST_PLACE_PADLOCK_SHARES: readonly [number, number] = [0.375, 0.5];
+/** The Garden, the first place: its first two padlocks come at these shares of its seats (2 and 3 of 5), a newcomer's reachable early goal. */
+export const FIRST_PLACE_PADLOCK_SHARES: readonly [number, number] = [0.39, 0.55];
 /** A padlock is due when all but this many of the seated musicians play at full speed, until the player has earned one themselves. */
 export const FORGIVEN_MUSICIANS = 1;
 /** A first launch's promise flash breaks the first padlock as a gift: forgiveness lasts while the tour holds no more than this many broken padlocks, so it covers the first one the player earns. */
 export const FORGIVEN_WHILE_BROKEN_AT_MOST = 1;
 
-/** Seats for the first four places of the journey (Garden, Kitchen, Workshop, Toy Shop). */
-export const SEATS_FIRST_PLACES: readonly number[] = [8, 9, 10, 11];
-/** From the fifth place on, one more seat every this many places. */
+/**
+ * Seats for the first twelve places of the journey. The opening places are small so a newcomer
+ * frees several in the first minutes (owner, 2026-12-19); the band then grows to the usual size.
+ */
+export const SEATS_FIRST_PLACES: readonly number[] = [5, 5, 6, 7, 8, 8, 9, 10, 11, 12, 13, 14];
+/** From the thirteenth place on, one more seat every this many places. */
 export const SEATS_STEP_EVERY = 2;
 
 /** The blaster crate appears once this share of the next blaster's price is held. */

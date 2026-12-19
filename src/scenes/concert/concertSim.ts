@@ -65,6 +65,7 @@ export function simulateConcert(
     firstAffordableAt: Infinity,
     firstBlasterAt: Infinity,
     prizeAt: [],
+    padlockAt: [],
     restoredAt: [],
     rungAtRestore: [],
     maxBankRatio: 0,
@@ -96,6 +97,8 @@ export function simulateConcert(
   /** No blaster arrives before this play second (the pause after each one); a prize blaster waits for it. */
   let pauseUntil = 0;
   let pendingPrizeRungs = 0;
+  /** Prizes are claimed on the bus at a place's end (as `openRecordPrize` does): the blaster rungs released by the last restore, waiting only for the pause. */
+  let releasedPrizeRungs = 0;
   const lastRung = GUN_LADDER.length - 1;
   const rng = seededRandom(SIM_SEED);
   /** Variants by seat in the current place, and whether any shiny has ever been seen. */
@@ -171,9 +174,10 @@ export function simulateConcert(
     }
     bank += (bandIncome + passiveTotal(place)) * SIM_STEP_S;
 
-    if (pendingPrizeRungs > 0 && playClock >= pauseUntil && rung < lastRung) {
+    if (releasedPrizeRungs > 0 && playClock >= pauseUntil && rung < lastRung) {
       rung++;
       pendingPrizeRungs--;
+      releasedPrizeRungs--;
       result.blasterAt.push(t);
       pauseUntil = playClock + BLASTER_PAUSE_S;
     }
@@ -188,6 +192,7 @@ export function simulateConcert(
       ) {
         padlocks++;
         totalPadlocks++;
+        result.padlockAt.push(t);
         const bonus = padlockBonus(place, i);
         bank += bonus;
         if (playClock <= INCOME_WINDOW_S) ledger.padlock += bonus;
@@ -206,6 +211,7 @@ export function simulateConcert(
       }
     }
     if (padlocks >= PADLOCK_SHARES.length) {
+      releasedPrizeRungs = pendingPrizeRungs;
       busUntil = t + CLIMAX_S + BUS_S;
       result.restoredAt.push(busUntil);
       result.rungAtRestore.push(rung);

@@ -3,6 +3,7 @@ import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { SpinnerState } from '../../entities/spinner/spinner.types';
 import { PAY_TICK_MS, payFor } from '../game/gigPay';
 import { PAY_SCALE } from '../show/payScale';
+import { SEATS_FIRST_PLACES, SEATS_STEP_EVERY } from './concert.data';
 import type { ConcertEconomy } from './concertEconomy.types';
 import {
   BLASTER_PLACE_STEP,
@@ -10,7 +11,10 @@ import {
   BLASTER_WAIT_S,
   BLASTER_WAIT_TABLE_S,
   BLASTER_GROWTH_PLACE_CAP,
-  SEAT_GROWTH_PLACE_CAP,
+  FIRST_PLACE_SEAT_WAIT_S,
+  LATE_RUNG_DEFICIT,
+  PLACE_PACE,
+  PRICED_RUNG_BY_PLACE,
   HELPER_FASTEST_MS,
   HELPER_FREED_CAP,
   HELPER_INCOME_SHARE,
@@ -19,16 +23,13 @@ import {
   MAX_SEATS,
   MIDDLING_FULL_SHARE,
   MIDDLING_GROOVE,
-  OPENING_SEATS,
   PADLOCK_BONUS_S,
   PASSIVE_SHARE,
   PRICE_DIGITS,
   RUNGS_PER_PLACE,
-  SEATS_EVERY_PLACES,
   SEAT_RUNG_PROGRESS_LATER,
   SEAT_RUNG_PROGRESS_PLACES,
   SEAT_WAIT_EXTRA_STEP_S,
-  SEAT_WAIT_PLACE_STEP,
   STACK_CAP,
   SEAT_WAIT_S,
   VARIANT_PRICE_BASIS,
@@ -50,9 +51,19 @@ export function rungBoost(rung: number): number {
   return GUN_LADDER[index]?.coinBoost ?? 1;
 }
 
-/** The rung a player is expected to hold when a place opens. */
+/** The rung a middling player is expected to hold when a place opens (see `PRICED_RUNG_BY_PLACE`). */
 export function expectedRung(place: number): number {
-  return place * RUNGS_PER_PLACE;
+  const early = PRICED_RUNG_BY_PLACE[place];
+  if (early !== undefined) return early;
+  const last = PRICED_RUNG_BY_PLACE.length - 1;
+  const base = PRICED_RUNG_BY_PLACE[last] ?? 0;
+  return Math.max(base, (place - LATE_RUNG_DEFICIT) * RUNGS_PER_PLACE);
+}
+
+/** How many of a place's waits the table's pace scales to: later places run longer, then stay. */
+export function placePace(place: number): number {
+  const last = PLACE_PACE[PLACE_PACE.length - 1] ?? 1;
+  return PLACE_PACE[place] ?? last;
 }
 
 /** The place a blaster rung (1 and up) belongs to. */
@@ -60,12 +71,12 @@ export function rungPlace(rung: number): number {
   return Math.floor((Math.max(1, rung) - 1) / RUNGS_PER_PLACE);
 }
 
-/** Seats a place holds when full: 8, 9, 10, 11, then one more every two places up to `MAX_SEATS`. */
+/** Seats a place holds when full: the opening table in `concert.data.ts`, then one more every two places up to `MAX_SEATS`. */
 export function seatsForPlace(place: number): number {
-  const opening = OPENING_SEATS[place];
+  const opening = SEATS_FIRST_PLACES[place];
   if (opening !== undefined) return opening;
-  const last = OPENING_SEATS[OPENING_SEATS.length - 1] ?? MAX_SEATS;
-  const extra = Math.floor((place - OPENING_SEATS.length) / SEATS_EVERY_PLACES) + 1;
+  const last = SEATS_FIRST_PLACES[SEATS_FIRST_PLACES.length - 1] ?? MAX_SEATS;
+  const extra = Math.floor((place - SEATS_FIRST_PLACES.length) / SEATS_STEP_EVERY) + 1;
   return Math.min(MAX_SEATS, last + extra);
 }
 
@@ -133,7 +144,8 @@ export function seatPrice(place: number, seat: number): number {
   const table = SEAT_WAIT_S[seat - 2];
   const last = SEAT_WAIT_S[SEAT_WAIT_S.length - 1] ?? 0;
   const wait = table ?? last + (seat - 1 - SEAT_WAIT_S.length) * SEAT_WAIT_EXTRA_STEP_S;
-  const scaled = wait * (1 + SEAT_WAIT_PLACE_STEP * Math.min(place, SEAT_GROWTH_PLACE_CAP));
+  const first = place === 0 ? FIRST_PLACE_SEAT_WAIT_S[seat - 2] : undefined;
+  const scaled = first ?? wait * placePace(place);
   const share = place < SEAT_RUNG_PROGRESS_PLACES ? 1 : SEAT_RUNG_PROGRESS_LATER;
   const progress = (share * (seat - 1)) / seatsForPlace(place);
   const rung = expectedRung(place) + Math.round(RUNGS_PER_PLACE * progress);
