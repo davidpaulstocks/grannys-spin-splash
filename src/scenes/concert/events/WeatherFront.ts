@@ -15,6 +15,7 @@ import { MAP_PLACES } from '../../../entities/world/mapPlaces.data';
 import { showBanner } from '../../../ui/Banner';
 import { view } from '../../../utils/view';
 import type { ConcertKit } from '../concertKit.types';
+import { calmStreaks } from '../calm/calmRules';
 import { EventConductor } from './eventConductor';
 import {
   bakeWeatherArt,
@@ -212,7 +213,7 @@ export class WeatherFront {
 
   private _makeStreaks(): Streak[] {
     const scene = this._kit.scene;
-    const count = streakCount(LOW_POWER);
+    const count = calmStreaks(streakCount(LOW_POWER), this._placeIndex);
     const out: Streak[] = [];
     for (let i = 0; i < count; i++) {
       const image = scene.add

@@ -8,6 +8,13 @@
 
 /** The first this-many places (Garden = place 1) are covered by every rule below. */
 export const MERCY_PLACES = 5;
+/**
+ * Places up to this index (exclusive; places 6 to 10) get a softer mercy (Poki playtests, 2026-12-19:
+ * players stall in the Kitchen and Toy Shop as much as in the Garden): the same rules with a lower pay ceiling.
+ */
+export const MERCY_SOFT_PLACES = 10;
+/** The pay ceiling of the soft places. */
+export const MERCY_SOFT_MAX = 1.5;
 
 /** No bonus for this long after a purchase (the sim's middling player buys inside it), ms. */
 export const MERCY_GRACE_MS = 10_000;
@@ -25,6 +32,8 @@ export const NEW_PLACE_RAMP_SHARE = 0.5;
 
 /** Model: the slow newcomer needs this long to hold a new place's band once its first padlock forgives one musician from the start, s. */
 export const NEW_PLACE_FIRST_S = 5;
+/** The same newcomer's hold time for each padlock of a place after the Garden (every padlock forgives one musician from the start), s. */
+export const NEW_PLACE_HOLD_S: readonly number[] = [NEW_PLACE_FIRST_S, 8, 12];
 
 /** A waiting padlock forgives one more missing musician after each of these waits, ms. */
 export const FORGIVE_AFTER_MS: readonly number[] = [10_000, 22_000];

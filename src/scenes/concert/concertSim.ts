@@ -26,15 +26,15 @@ import {
   mercyStartMs,
   placeStartGift,
 } from './mercy/mercyRules';
+import { afterBreakGift, stallBreakS } from './mercy/stallRules';
 import { chestCoins } from './chest/placeChest';
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { openingSeatsFor, padlockMilestones } from './concertRules';
 import { FRONT_LENGTH_MS } from './events/weather.data';
 import { firstFrontMs, nextFrontGapMs, pickFront } from './events/weatherRules';
-import { multiplierOf, rollShiny, rollWet } from './variants/variantRules';
-import { averageMultiplier } from './variants/variantRules';
+import { averageMultiplier, multiplierOf, rollShiny, rollWet } from './variants/variantRules';
 import type { VariantKind } from './variants/variant.data';
-import { helperLevel, seededRandom } from './concertSimUtil';
+import { helperLevel, newcomerTip, seededRandom } from './concertSimUtil';
 import { emptyIncome, splitBandIncome } from './concertSimLedger';
 import type { Item, Offer, PlayerKind, SimResult } from './concertSim.types';
 import {
@@ -92,21 +92,21 @@ export function simulateConcert(
   /** The mercy clock's head start in a new place, ms (the wait itself is still counted from the last purchase). */
   let mercyHeadMs = 0;
   let lastKind: Item | 'start' = 'start';
+  /** Play seconds with the next chair out of reach (the chair tip). */
+  let outOfReachS = 0;
   let affordableSince: number | null = null;
   let nextActionAt = 0;
   /** The blaster button is introduced once (half its price held, or the first padlock) and then stays. */
   let blasterShown = false;
   /** No blaster arrives before this play second (the pause after each one). */
   let pauseUntil = 0;
-  /** The pause after a blaster bought with coins: a treasure chest never lands inside it (the chest itself only holds the next crate back). */
+  /** The pause after a paid blaster: a treasure chest never lands inside it. */
   let paidPauseUntil = 0;
   const lastRung = GUN_LADDER.length - 1;
   const rng = seededRandom(SIM_SEED);
-  /** Variants by seat in the current place, and whether any shiny has ever been seen. */
   let variants: Record<number, VariantKind> = {};
   let shinySeen = false;
   let purchases = 0;
-  /** The next front's start and end, in play seconds, and the one on. */
   let frontAt = firstFrontMs() / 1000;
   let frontEnd = -1;
   let frontKind: string | null = null;
@@ -114,7 +114,7 @@ export function simulateConcert(
   let nextSample = 0;
   const give = (seat: number, kind: VariantKind): void => {
     if (multiplierOf(kind) > multiplierOf(variants[seat])) variants[seat] = kind;
-    if (kind === 'shiny') shinySeen = true;
+    shinySeen ||= kind === 'shiny';
   };
 
   const offers = (): Offer[] => {
@@ -185,7 +185,10 @@ export function simulateConcert(
       const base = kind === 'newcomer' ? (NEWCOMER_PADLOCK_ACHIEVE_S[i] ?? 30) : PADLOCK_ACHIEVE_S;
       const achieve =
         kind === 'newcomer'
-          ? achieveWithMercy(base, place, NEWCOMER_CATCH_S, i, NEWCOMER_FIRST_THIRD_S)
+          ? Math.min(
+              achieveWithMercy(base, place, NEWCOMER_CATCH_S, i, NEWCOMER_FIRST_THIRD_S),
+              stallBreakS(place, i),
+            )
           : base;
       if (padlocks === i && reachedAt[i] !== undefined && t - (reachedAt[i] ?? 0) >= achieve) {
         padlocks++;
@@ -193,7 +196,10 @@ export function simulateConcert(
         const bonus = padlockBonus(place, i);
         bank += bonus;
         if (playClock <= INCOME_WINDOW_S) ledger.padlock += bonus;
+        outOfReachS = 0;
         if (i === 0) blasterShown = true;
+        if (i < 2 && seats < seatsForPlace(place))
+          bank += afterBreakGift(place, padlocks, bank, seatPrice(place, seats + 1));
       }
     }
     if (padlocks >= PADLOCK_SHARES.length) {
@@ -225,6 +231,13 @@ export function simulateConcert(
     }
 
     const list = offers();
+    const chair = list.find((o) => o.kind === 'seat');
+    outOfReachS = chair && bank < chair.price ? outOfReachS + SIM_STEP_S : 0;
+    const tip = chair ? newcomerTip(kind === 'newcomer', place, outOfReachS, bank, chair.price) : 0;
+    if (tip > 0) {
+      bank += tip;
+      outOfReachS = 0;
+    }
     const cheapest = list.reduce((m, o) => Math.min(m, o.price), Infinity);
     const waiting = rung < lastRung && blasterShown && playClock < pauseUntil;
     const dearest = Math.max(
@@ -266,6 +279,7 @@ export function simulateConcert(
     result.purchaseAt.push(t);
     result.purchaseKind.push(pick.kind);
     lastPurchasePlay = playClock;
+    outOfReachS = 0;
     mercyHeadMs = 0;
     lastKind = pick.kind;
     affordableSince = null;

@@ -54,6 +54,7 @@ import { coinTargetPoint } from './coinTarget';
 import { visitorScale } from '../show/showRules';
 import { ShowVisitors } from '../show/ShowVisitors';
 import { ShowWall } from '../show/ShowWall';
+import { calmHelpers } from './calm/calmRules';
 import { assistFor, barrelViewFor } from '../show/skill/skillRules';
 import { ghostReserve } from './concertBand';
 import { turretHandScale, turretViewOn } from './touch/turretView';
@@ -286,7 +287,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
     leader: ShowLeader.create(scene, world.id, c.complete, concertLeaderSpotFor(world.id)),
     helpers: buildHelpers(scene, world.id, false, band, {
       count: helperSpots(saveManager.load(), world.id),
-      active: () => helpersNow(saveManager.load()),
+      active: () => calmHelpers(helpersNow(saveManager.load()), placeIndex),
       intervalMs: () => helperIntervalFor(saveManager.load()),
     }),
     juice,

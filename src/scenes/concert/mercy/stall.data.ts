@@ -32,3 +32,22 @@ export const STALL_HARD_MS = 40_000;
 
 /** The LUCKY! pop: its size over the stage's centre, how long it holds and how long it takes to fade, ms. */
 export const LUCKY_POP = { scale: 1.6, holdMs: 1_000, fadeMs: 350, depth: 920 } as const;
+
+/**
+ * Places 2 to 10 (Poki playtests, 2026-12-19: a Kitchen and a Toy Shop third padlock took 40 to
+ * 60 s, two players left after 18 s and 32 s of it): the forgiving steps start at 10 s, every
+ * padlock breaks by 25 s, and the hard cap for the third is 25 s instead of 40 s. The Garden and
+ * places after the tenth keep the figures above.
+ */
+export const STALL_LATER_FROM_PLACE = 1;
+export const STALL_LATER_UNTIL_PLACE = 10;
+export const STALL_RELAX_LATER_MS: readonly number[] = [10_000, 10_000, 10_000];
+export const STALL_BREAK_LATER_MS: readonly number[] = [25_000, 25_000, 25_000];
+export const STALL_HARD_LATER_MS = 25_000;
+
+/**
+ * A chair the bank cannot buy for this long (ms, since the last purchase or padlock) in places 2 to
+ * 10 is paid for in full once: a newcomer's pay cannot keep up with the later prices, and a player
+ * who buys within this time (everyone but a stuck one) never sees it.
+ */
+export const CHAIR_TIP_AFTER_MS = 4_000;

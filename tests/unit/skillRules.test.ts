@@ -13,9 +13,19 @@ import {
 describe('skill by place', () => {
   it('the Garden has a taste, later places more', () => {
     expect(dipFor(0)).toBe(DIP_GARDEN);
-    expect(dipFor(2)).toBe(DIP_LATER);
+    expect(dipFor(8)).toBe(DIP_LATER);
+    expect(dipFor(12, true)).toBe(DIP_LATER);
     expect(DIP_GARDEN).toBeLessThan(DIP_LATER / 2);
     expect(depthFor(0)).toBeLessThan(depthFor(1));
+  });
+
+  it('places 2 to 8 do not droop for a finger and droop less for a mouse', () => {
+    for (let place = 1; place <= 7; place++) {
+      expect(dipFor(place, true)).toBe(0);
+      expect(dipFor(place)).toBeLessThan(DIP_LATER);
+      expect(dipFor(place)).toBeGreaterThan(DIP_GARDEN);
+    }
+    expect(dipFor(0, true)).toBe(DIP_GARDEN);
   });
 
   it('pressure flattens the dip but never reverses it', () => {

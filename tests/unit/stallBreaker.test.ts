@@ -57,7 +57,9 @@ describe('stall breaker', () => {
     expect(afterBreakGift(0, 1, 40, 100)).toBe(60);
     expect(afterBreakGift(0, 1, 400, 100)).toBe(0);
     expect(afterBreakGift(0, 2, 40, 100)).toBe(0);
-    expect(afterBreakGift(9, 1, 40, 100)).toBe(0);
+    expect(afterBreakGift(9, 1, 40, 100)).toBe(60);
+    expect(afterBreakGift(9, 2, 40, 100)).toBe(60);
+    expect(afterBreakGift(10, 1, 40, 100)).toBe(0);
     expect(nextChairLit(1000, 5000)).toBe(true);
     expect(nextChairLit(6000, 5000)).toBe(false);
   });

@@ -13,6 +13,8 @@ export const NAG = {
   afterMs: 5_000,
   /** An aim that sits on it without hitting still gets the hand after this long, ms. */
   settledAfterMs: 9_000,
+  /** A quiet instrument a waiting padlock needs gets its hand this soon, ms: the last thing left to do must never look like nothing. */
+  padlockAfterMs: 2_500,
 } as const;
 
 /** How long the current objective has been the objective. */
@@ -36,11 +38,14 @@ export interface NagInput {
   readonly otherHand: boolean;
   /** The player has moved a pointer over the game (the first-run teaching owns a player who has not). */
   readonly steering: boolean;
+  /** The objective is a quiet instrument a waiting padlock needs: the hand comes sooner. */
+  readonly padlockQuiet?: boolean;
 }
 
 /** True when the ring and the tapping hand show on the objective. */
 export function nagShows(i: NagInput): boolean {
   if (i.clock.key === null || i.otherHand || !i.steering) return false;
+  if (i.padlockQuiet === true && !i.settled) return i.clock.ms >= NAG.padlockAfterMs;
   return i.clock.ms >= (i.settled ? NAG.settledAfterMs : NAG.afterMs);
 }
 

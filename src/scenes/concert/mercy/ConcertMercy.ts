@@ -29,7 +29,7 @@ import { luckyGlint } from './LuckyGlint';
 import { PadlockCharge } from './PadlockCharge';
 import { PadlockFeedback } from './PadlockFeedback';
 import { playFlight } from '../teach/TeachFlight';
-import { afterBreakGift, newPlaceForgive, nextChairLit, StallClock } from './stallRules';
+import { afterBreakGift, chairTip, newPlaceForgive, nextChairLit, StallClock } from './stallRules';
 import { luckyBroke } from '../../../systems/funnelConcert';
 import { AFTER_BREAK_LIGHT_MS } from './stall.data';
 
@@ -45,6 +45,8 @@ export class ConcertMercy {
   /** How long the padlock has waited for the band (with its hard cap), and how long the chair has been nearly affordable, ms. */
   private readonly _stall = new StallClock();
   private _forced = false;
+  /** How long the next chair has been out of the bank's reach since the last purchase or padlock, ms. */
+  private _outOfReachMs = 0;
   private _heldMs = 0;
   /** Play time since the place opened with no padlock broken (a new place's first padlock relaxes on it), ms. */
   private _openMs = 0;
@@ -99,6 +101,7 @@ export class ConcertMercy {
     this._sinceMs = 0;
     this._heldMs = 0;
     this._stall.purchased();
+    this._outOfReachMs = 0;
     this._litUntil = -Infinity;
     this._sustainMs = 0;
   }
@@ -113,6 +116,7 @@ export class ConcertMercy {
         seated < run.totalSeats ? CONCERT_ECONOMY.seatPrice(run.placeId, seated + 1) : 0;
       this._heldMs = nearlyAffordable(this._bank.coins, price) ? this._heldMs + deltaMs : 0;
       if (run.padlocks === 0) this._openMs += deltaMs;
+      this._tipChair(deltaMs, price);
     }
     const verdict = this._stall.tick({
       dtMs: deltaMs,
@@ -120,6 +124,7 @@ export class ConcertMercy {
       waiting: padlockWaiting(run.totalSeats, seated, run.padlocks, run.placeId),
       padlock: run.padlocks,
       seated,
+      placeIndex: this._place,
     });
     this._forced = verdict.forced && run.started && !run.leaving;
     const waitingMs = this._stall.waitingMs;
@@ -139,6 +144,16 @@ export class ConcertMercy {
     this._beacon.show((this.nudgedForMs !== null || lit) && !run.leaving ? kit.ghost.spot : null);
     this._flyCoins();
     this._charge.update(deltaMs);
+  }
+
+  /** A chair the bank has not reached for a while is paid for once (stallRules.chairTip). */
+  private _tipChair(deltaMs: number, price: number): void {
+    this._outOfReachMs = price > 0 && this._bank.coins < price ? this._outOfReachMs + deltaMs : 0;
+    const tip = chairTip(this._place, this._outOfReachMs, this._bank.coins, price);
+    if (tip > 0) {
+      this._bank.give(tip);
+      this._outOfReachMs = 0;
+    }
   }
 
   /** The Garden's third padlock also breaks once the band has played for a few seconds (mercyRules.sustainTick). */
@@ -175,6 +190,7 @@ export class ConcertMercy {
     const rose = run.padlocks > this._padlocksSeen;
     this._padlocksSeen = run.padlocks;
     this._stall.reset();
+    this._outOfReachMs = 0;
     this._lucky = false;
     if (!rose) return;
     this._litUntil = now + AFTER_BREAK_LIGHT_MS;

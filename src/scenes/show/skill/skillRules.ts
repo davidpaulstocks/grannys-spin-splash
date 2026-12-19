@@ -8,6 +8,13 @@
 /** How far a free shot droops below where it was aimed, as a share of its distance, in the Garden and later. */
 export const DIP_GARDEN = 0.04;
 export const DIP_LATER = 0.1;
+/**
+ * Places 2 to 8 (Poki playtests, 2026-12-19: aiming was punished where newcomers already struggle):
+ * a mouse droops this much, a finger not at all.
+ */
+export const DIP_NEWCOMER_PLACES_MOUSE = 0.06;
+export const DIP_NEWCOMER_FROM_PLACE = 1;
+export const DIP_NEWCOMER_UNTIL_PLACE = 8;
 /** How much smaller the far (top) row is drawn than the near one, in the Garden and later. */
 export const DEPTH_GARDEN = 0.12;
 export const DEPTH_LATER = 0.25;
@@ -22,8 +29,12 @@ export const MOVING_RANGE_LATER = 55;
 export { rowScale } from '../../../entities/world/depth';
 
 /** The dip of a place (`placeIndex` 0 is the Garden): a fraction of the shot's distance. */
-export function dipFor(placeIndex: number): number {
-  return placeIndex <= 0 ? DIP_GARDEN : DIP_LATER;
+export function dipFor(placeIndex: number, fingerPlayer = false): number {
+  if (placeIndex <= 0) return DIP_GARDEN;
+  if (placeIndex >= DIP_NEWCOMER_FROM_PLACE && placeIndex < DIP_NEWCOMER_UNTIL_PLACE) {
+    return fingerPlayer ? 0 : DIP_NEWCOMER_PLACES_MOUSE;
+  }
+  return DIP_LATER;
 }
 
 /** Pressure flattens the stream: the dip at a jet strength of `strength` (1 idle, up to 2.2). */

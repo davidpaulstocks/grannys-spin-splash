@@ -39,11 +39,18 @@ export interface GuideInput {
   readonly touchActive: boolean;
   /** The chair has been nearly affordable and unbought for a while (mercy/): how long it has been pointed at again, ms; null for not. */
   readonly nudgedForMs?: number | null;
+  /** A padlock waits and the objective is a quiet instrument: its ring shows from the first frame, whatever has been bought. */
+  readonly padlockQuiet?: boolean;
 }
 
 /** True when the ring and arrow show: an empty chair, early in the place. */
 export function ringShows(i: GuideInput): boolean {
-  return i.chair && (i.boughtHere < RING_UNTIL_PURCHASES || (i.nudgedForMs ?? null) !== null);
+  return (
+    i.chair &&
+    (i.boughtHere < RING_UNTIL_PURCHASES ||
+      (i.nudgedForMs ?? null) !== null ||
+      i.padlockQuiet === true)
+  );
 }
 
 /** The hand's clock, ms since it was allowed (null: not allowed now). */
@@ -69,4 +76,27 @@ export function aimedAtChair(
   radius: number,
 ): boolean {
   return Math.hypot(hand.x - chair.x, hand.y - chair.y) <= radius * AIM_ON_SHARE + AIM_ON_MARGIN_PX;
+}
+
+/**
+ * How many more instruments must play for a waiting padlock: the band minus the musicians it
+ * forgives, less those already at full speed (never below 0).
+ */
+export function needRemaining(seated: number, forgive: number, playing: number): number {
+  return Math.max(0, Math.max(1, seated - forgive) - playing);
+}
+
+/**
+ * Where the need chip sits: above the arrow over an instrument, or, when that would reach the
+ * top bar (`topLimit`), under the instrument instead.
+ */
+export function needChipPoint(
+  at: { readonly x: number; readonly y: number },
+  radius: number,
+  aboveGap: number,
+  belowGap: number,
+  topLimit: number,
+): { readonly x: number; readonly y: number } {
+  const above = at.y - radius - aboveGap;
+  return above >= topLimit ? { x: at.x, y: above } : { x: at.x, y: at.y + radius + belowGap };
 }

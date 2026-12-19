@@ -15,6 +15,9 @@ import { resumed } from '../resume/concertResume';
 import { TeachHand } from './TeachHand';
 import { view } from '../../../utils/view';
 import { NagTrail } from './NagTrail';
+import { NeedChip } from './NeedChip';
+import { NEED_CHIP } from './teach.data';
+import { SpinnerState } from '../../../entities/spinner/spinner.types';
 import { ObjectiveGuide } from './ObjectiveGuide';
 import {
   ESCALATE,
@@ -30,6 +33,8 @@ import {
   aimedAtChair,
   handClock,
   handShows,
+  needChipPoint,
+  needRemaining,
   ringShows,
   TOUCH_ACTIVE_MS,
   type GuideInput,
@@ -61,6 +66,7 @@ export class ChairGuide {
   private _nag: NagClock = { key: null, ms: 0 };
   private _nagHand: TeachHand | null = null;
   private readonly _trail: NagTrail;
+  private readonly _chip: NeedChip;
   private _lastNow = 0;
   /** How long the aim has stayed away from the objective, and until when the one-time reach demo is held on (ms). */
   private _away = 0;
@@ -75,6 +81,8 @@ export class ChairGuide {
     private readonly _waitingPadlock: () => boolean = () => false,
     /** A seat or crate for the objective is affordable now but not bought. */
     private readonly _buyable: () => boolean = () => false,
+    /** How many missing musicians a waiting padlock forgives now (mercy/). */
+    private readonly _forgive: () => number = () => 0,
   ) {
     const scene = _kit.scene;
     this._openedAt = scene.time.now;
@@ -82,6 +90,7 @@ export class ChairGuide {
     this._seatsAtOpen = _kit.wall.spinners.length;
     this._marks = new ObjectiveGuide(_kit);
     this._trail = new NagTrail(scene);
+    this._chip = new NeedChip(scene);
     const touch = (): void => {
       this._lastInput = scene.time.now;
     };
@@ -96,6 +105,7 @@ export class ChairGuide {
       this._nagHand?.stop();
       this._nagHand = null;
       this._trail.destroy();
+      this._chip.destroy();
     });
   }
 
@@ -124,6 +134,8 @@ export class ChairGuide {
       aimedAtChair(handPt, this._marks.point ?? this._chair, this._chair.radius);
     // The touch demo steers the crosshair itself: only the player's own aim counts.
     const own = onChair && !(this._touch.handled && this._demoShown);
+    // The last thing to do (a waiting padlock wants a quiet instrument): ring at once, hand soon, and a chip saying how many.
+    const padlockQuiet = this._waitingPadlock() && this._chair?.kind === 'instrument';
     if (own) this._aimedEver = true;
     this._away = this._nag.ms === 0 ? 0 : nextAway(this._away, onChair, dt);
     const input: GuideInput = {
@@ -136,6 +148,7 @@ export class ChairGuide {
       aimingNow: own && this._marks.settled,
       touchActive: this._touch.handled && now - this._lastInput < TOUCH_ACTIVE_MS,
       nudgedForMs: this._nudged(),
+      padlockQuiet,
     };
     const scheduled = handClock(input) !== null || this._touch.demoShowing === true;
     const nagOn = nagShows({
@@ -143,10 +156,12 @@ export class ChairGuide {
       settled: this._marks.settled,
       otherHand: scheduled,
       steering: kit.input.hasAimed(),
+      padlockQuiet,
     });
     const strength = nagStrength(nagOn, this._nag.ms, this._away);
     this._escalate(now, waitedBefore, nagOn);
     this._drawMarks(now, input, nagOn, strength);
+    this._needChip(padlockQuiet && !this._marks.settled);
     this._tapHand(nagOn);
     const wanted = handShows(handClock(input)) || now < this._reachUntil;
     // The dotted trail runs wherever a hand is shown, from the aim (or the stage's foot before any aim).
@@ -167,6 +182,28 @@ export class ChairGuide {
       this._touch.guide(null, false, false);
       this._deskHand(wanted);
     }
+  }
+
+  /** The chip over the arrow: how many instruments the waiting padlock still needs playing. */
+  private _needChip(on: boolean): void {
+    const o = this._chair;
+    const at = this._marks.point;
+    if (!on || !o || !at) return this._chip.show(null, 0);
+    // A padlock breaks when enough instruments are at FULL speed (ConcertPadlocks), not merely playing.
+    const playing = this._kit.wall.spinners.filter(
+      (s) => s.playingState === SpinnerState.FULL,
+    ).length;
+    const left = needRemaining(this._kit.wall.spinners.length, this._forgive(), playing);
+    this._chip.show(
+      needChipPoint(
+        at,
+        o.radius,
+        NEED_CHIP.aboveArrowPx + NEED_CHIP.arrowRoom,
+        NEED_CHIP.belowPx,
+        view.top + NEED_CHIP.topBarPx,
+      ),
+      left,
+    );
   }
 
   private _drawMarks(now: number, input: GuideInput, nagOn: boolean, strength: number): void {

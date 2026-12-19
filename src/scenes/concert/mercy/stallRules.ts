@@ -1,14 +1,36 @@
 /** The stall breaker's rules (pure, unit-tested): numbers in stall.data.ts. */
 
-import { MERCY_PLACES } from './mercy.data';
+import { MERCY_SOFT_PLACES } from './mercy.data';
 import {
+  CHAIR_TIP_AFTER_MS,
   NEW_PLACE_RELAX_FROM_MS,
   NEW_PLACE_STEP_MS,
+  STALL_BREAK_LATER_MS,
   STALL_BREAK_MS,
+  STALL_HARD_LATER_MS,
   STALL_HARD_MS,
+  STALL_LATER_FROM_PLACE,
+  STALL_LATER_UNTIL_PLACE,
   STALL_RELAX_FROM_MS,
+  STALL_RELAX_LATER_MS,
   STALL_STEP_MS,
 } from './stall.data';
+
+/** True for places 2 to 10 (index 1 to 9), whose stall rules are quicker. */
+export function isLaterStallPlace(placeIndex: number): boolean {
+  return placeIndex >= STALL_LATER_FROM_PLACE && placeIndex < STALL_LATER_UNTIL_PLACE;
+}
+
+/** The hard cap (ms) a padlock may stay the only thing left in `placeIndex`. */
+export function stallHardMs(placeIndex = 0): number {
+  return isLaterStallPlace(placeIndex) ? STALL_HARD_LATER_MS : STALL_HARD_MS;
+}
+
+/** Seconds after which padlock `padlockIndex` of `placeIndex` breaks by itself (the model player's ceiling). */
+export function stallBreakS(placeIndex: number, padlockIndex: number): number {
+  const list = isLaterStallPlace(placeIndex) ? STALL_BREAK_LATER_MS : STALL_BREAK_MS;
+  return at(list, padlockIndex) / 1000;
+}
 
 /** The entry for padlock `n` (the third's for anything past it). */
 function at(list: readonly number[], n: number): number {
@@ -19,16 +41,24 @@ function at(list: readonly number[], n: number): number {
  * Musicians the wait alone forgives: none before the padlock's relax time, then one, and one more
  * every `STALL_STEP_MS`; never so many that nobody must play (`seated - 1`).
  */
-export function stallForgive(waitingMs: number, padlockIndex: number, seated: number): number {
-  const from = at(STALL_RELAX_FROM_MS, padlockIndex);
+export function stallForgive(
+  waitingMs: number,
+  padlockIndex: number,
+  seated: number,
+  placeIndex = 0,
+): number {
+  const from = at(
+    isLaterStallPlace(placeIndex) ? STALL_RELAX_LATER_MS : STALL_RELAX_FROM_MS,
+    padlockIndex,
+  );
   if (seated < 2 || waitingMs < from) return 0;
   const steps = 1 + Math.floor((waitingMs - from) / STALL_STEP_MS);
   return Math.min(seated - 1, steps);
 }
 
 /** True once the padlock has waited long enough that it simply breaks. */
-export function stallBreaks(waitingMs: number, padlockIndex: number): boolean {
-  return waitingMs >= at(STALL_BREAK_MS, padlockIndex);
+export function stallBreaks(waitingMs: number, padlockIndex: number, placeIndex = 0): boolean {
+  return waitingMs >= stallBreakS(placeIndex, padlockIndex) * 1000;
 }
 
 /**
@@ -49,8 +79,8 @@ export function newPlaceForgive(
 }
 
 /**
- * Coins that make the next chair affordable the moment the FIRST padlock breaks in the first
- * places, so there is always one visible next thing the player can take; 0 otherwise.
+ * Coins that make the next chair affordable the moment a padlock breaks in the first ten places
+ * (the first padlock in the Garden, the first and second after it), so there is always one visible next thing the player can take; 0 otherwise.
  */
 export function afterBreakGift(
   placeIndex: number,
@@ -58,7 +88,23 @@ export function afterBreakGift(
   coins: number,
   price: number,
 ): number {
-  if (placeIndex < 0 || placeIndex >= MERCY_PLACES || padlocksNow !== 1 || price <= 0) return 0;
+  if (placeIndex < 0 || placeIndex >= MERCY_SOFT_PLACES || price <= 0) return 0;
+  // The Garden gifts after its first padlock only; places 2 to 10 after the first and the second.
+  const gifted = placeIndex === 0 ? padlocksNow === 1 : padlocksNow === 1 || padlocksNow === 2;
+  return gifted ? Math.max(0, price - coins) : 0;
+}
+
+/**
+ * Coins that make an unaffordable chair affordable once it has been out of reach for
+ * `CHAIR_TIP_AFTER_MS` in places 2 to 10 (the Garden's pay is eased by `afterBreakGift`); else 0.
+ */
+export function chairTip(
+  placeIndex: number,
+  unaffordableMs: number,
+  coins: number,
+  price: number,
+): number {
+  if (!isLaterStallPlace(placeIndex) || price <= 0 || unaffordableMs < CHAIR_TIP_AFTER_MS) return 0;
   return Math.max(0, price - coins);
 }
 
@@ -78,6 +124,8 @@ export interface StallTick {
   readonly padlock: number;
   /** Musicians seated now. */
   readonly seated: number;
+  /** Which place (0 is the Garden); places 2 to 10 break and forgive sooner. Absent means the Garden's rules. */
+  readonly placeIndex?: number;
 }
 
 /** The clock's verdict for a frame. */
@@ -127,9 +175,11 @@ export class StallClock {
       } else this._waitingMs = 0;
     }
     const waiting = t.waiting && this._hardMs > 0;
+    const place = t.placeIndex ?? 0;
     const forced =
-      waiting && (stallBreaks(this._waitingMs, t.padlock) || this._hardMs >= STALL_HARD_MS);
-    const forgive = stallForgive(this._waitingMs, t.padlock, t.seated);
+      waiting &&
+      (stallBreaks(this._waitingMs, t.padlock, place) || this._hardMs >= stallHardMs(place));
+    const forgive = stallForgive(this._waitingMs, t.padlock, t.seated, place);
     return { forgive: forced ? Math.max(1, forgive) : forgive, forced };
   }
 }

@@ -132,6 +132,7 @@ export class ConcertExtras {
       () =>
         _kit.wall.spinners.length < _run.totalSeats &&
         this._bank.coins >= CONCERT_ECONOMY.seatPrice(_run.placeId, _kit.wall.spinners.length + 1),
+      () => _run.mercyForgive,
     );
     this._idlePing = new IdlePing(_kit, this._chairGuide.objective);
     this._mouseCoach = new MouseCoach(

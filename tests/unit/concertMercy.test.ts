@@ -5,6 +5,8 @@ import {
   MERCY_GRACE_MS,
   MERCY_MAX,
   MERCY_PLACES,
+  MERCY_SOFT_MAX,
+  MERCY_SOFT_PLACES,
   MERCY_RAMP_MS,
   NUDGE_AFTER_MS,
 } from '../../src/scenes/concert/mercy/mercy.data';
@@ -65,46 +67,50 @@ describe('the mercy multiplier', () => {
     }
   });
 
-  it('covers the first five places and no later one', () => {
-    for (let p = 0; p < MERCY_PLACES; p++) expect(mercyApplies(p)).toBe(true);
-    expect(mercyApplies(MERCY_PLACES)).toBe(false);
-    expect(mercyMultiplier(60_000, MERCY_PLACES)).toBe(1);
+  it('covers the first ten places (full to five, softer to ten) and no later one', () => {
+    for (let p = 0; p < MERCY_SOFT_PLACES; p++) expect(mercyApplies(p)).toBe(true);
+    expect(mercyApplies(MERCY_SOFT_PLACES)).toBe(false);
+    expect(mercyMultiplier(60_000, MERCY_SOFT_PLACES)).toBe(1);
+    expect(mercyMultiplier(100_000, MERCY_PLACES)).toBe(MERCY_SOFT_MAX);
   });
 });
 
 describe('padlock forgiveness', () => {
-  it('forgives one musician in the Garden from the start, and the first padlock of places 2 to 5 too; no later padlock elsewhere', () => {
+  it('forgives one musician from the start in the Garden and in every padlock of places 2 to 10; none after', () => {
     expect(padlockForgive(0, 5, 0)).toBe(1);
     expect(padlockForgive(1, 5, 0, 0)).toBe(1);
     expect(padlockForgive(4, 5, 0, 0)).toBe(1);
-    expect(padlockForgive(1, 5, 0, 1)).toBe(0);
-    expect(padlockForgive(MERCY_PLACES, 5, 0, 0)).toBe(0);
+    expect(padlockForgive(1, 5, 0, 1)).toBe(1);
+    expect(padlockForgive(MERCY_PLACES, 5, 0, 2)).toBe(1);
+    expect(padlockForgive(MERCY_SOFT_PLACES, 5, 0, 0)).toBe(0);
   });
 
   it('opens a new place half way up the mercy ramp (a x1.5 pay from the first second) and tops the bank up to the first empty chair', () => {
     expect(mercyStartMs(0)).toBe(0);
-    expect(mercyStartMs(MERCY_PLACES)).toBe(0);
+    expect(mercyStartMs(MERCY_SOFT_PLACES)).toBe(0);
     expect(mercyMultiplier(mercyStartMs(1), 1)).toBeCloseTo(1.5, 5);
+    expect(mercyMultiplier(mercyStartMs(MERCY_PLACES), MERCY_PLACES)).toBeCloseTo(1.25, 5);
     expect(placeStartGift(0, 0, 100)).toBe(0);
     expect(placeStartGift(1, 40, 100)).toBe(60);
     expect(placeStartGift(1, 400, 100)).toBe(0);
     expect(placeStartGift(1, 0, 0)).toBe(0);
-    expect(placeStartGift(MERCY_PLACES, 0, 100)).toBe(0);
+    expect(placeStartGift(MERCY_PLACES, 0, 100)).toBe(100);
+    expect(placeStartGift(MERCY_SOFT_PLACES, 0, 100)).toBe(0);
   });
 
   it('widens by one after each wait and stops at 40% of the band (3 of 5 must play)', () => {
     const [a, b] = FORGIVE_AFTER_MS as [number, number];
-    expect(padlockForgive(1, 5, a - 1, 1)).toBe(0);
-    expect(padlockForgive(1, 5, a, 1)).toBe(1);
+    expect(padlockForgive(1, 5, a - 1, 1)).toBe(1);
+    expect(padlockForgive(1, 5, a, 1)).toBe(2);
     expect(padlockForgive(1, 5, b, 1)).toBe(2);
     expect(padlockForgive(0, 5, 10 * b)).toBe(2);
-    expect(padlockForgive(2, 8, 10 * b, 1)).toBe(2);
+    expect(padlockForgive(2, 8, 10 * b, 1)).toBe(3);
   });
 
   it('never lets nobody have to play, and asks nothing past the first places', () => {
     expect(padlockForgive(0, 1, 100_000)).toBe(0);
     expect(padlockForgive(0, 2, 100_000)).toBe(0);
-    expect(padlockForgive(MERCY_PLACES, 8, 100_000)).toBe(0);
+    expect(padlockForgive(MERCY_SOFT_PLACES, 8, 100_000)).toBe(0);
   });
 });
 
@@ -241,7 +247,7 @@ describe('the slow newcomer through the first places (simulation)', () => {
 
   it('shortens a padlock hold only in the first places', () => {
     expect(achieveWithMercy(75, 0, 35)).toBe(45);
-    expect(achieveWithMercy(75, MERCY_PLACES, 35)).toBe(75);
+    expect(achieveWithMercy(75, MERCY_SOFT_PLACES, 35)).toBe(75);
     expect(achieveWithMercy(10, 0, 35)).toBe(10);
   });
 
@@ -251,8 +257,9 @@ describe('the slow newcomer through the first places (simulation)', () => {
     expect(achieveWithMercy(75, 0, 35, 2, NEWCOMER_FIRST_THIRD_S)).toBe(NEWCOMER_FIRST_THIRD_S);
     expect(NEWCOMER_FIRST_THIRD_S).toBeLessThanOrEqual(25);
     // Only the Garden's third padlock is eased further.
-    expect(achieveWithMercy(75, 1, 35, 2, NEWCOMER_FIRST_THIRD_S)).toBe(45);
     expect(achieveWithMercy(75, 0, 35, 1, NEWCOMER_FIRST_THIRD_S)).toBe(45);
+    // Places 2 to 10 hold one fewer for every padlock, so the newcomer needs far less than the Garden's 45 s.
+    expect(achieveWithMercy(75, 1, 35, 2, NEWCOMER_FIRST_THIRD_S)).toBeLessThanOrEqual(25);
   });
 });
 
@@ -261,7 +268,7 @@ describe('the Garden third padlock for a newcomer', () => {
     expect(padlockForgive(0, 5, 0, 2)).toBe(2);
     expect(padlockForgive(0, 5, 0, 0)).toBe(1);
     expect(padlockForgive(0, 5, 0, 1)).toBe(1);
-    expect(padlockForgive(1, 5, 0, 2)).toBe(0);
+    expect(padlockForgive(1, 5, 0, 2)).toBe(1);
   });
 
   it('breaks once 3 of 5 have played for 3 s without a break, and starts over when one falls out', () => {

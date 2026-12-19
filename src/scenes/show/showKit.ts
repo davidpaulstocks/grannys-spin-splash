@@ -287,7 +287,10 @@ export function buildShowKit(c: ShowKitConfig): ShowKit {
     fireButton,
     aimLine,
     fireHint,
-    dip: dipFor(MAP_PLACES.findIndex((p) => p.id === world.id)),
+    dip: dipFor(
+      MAP_PLACES.findIndex((p) => p.id === world.id),
+      LOW_POWER,
+    ),
     juice,
     shadows,
     helpers: buildHelpers(scene, world.id, c.celebration === true, () => wall.spinners),

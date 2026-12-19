@@ -42,3 +42,18 @@ export const LINE_DOTS = 7;
 export const LINE_LOOP_MS = 1400;
 export const LINE_DOT_RADIUS = 11;
 export const LINE_ALPHA = 0.9;
+
+/** The padlock-need chip: half size, where its number sits from the centre, how far above the arrow it floats, and its depth. */
+export const NEED_CHIP = {
+  halfW: 54,
+  halfH: 24,
+  textDx: 14,
+  aboveArrowPx: 52,
+  /** The arrow's own height plus its bounce, px, that the chip clears. */
+  arrowRoom: 30,
+  /** Under an instrument, px below its edge, when above would reach the top bar. */
+  belowPx: 44,
+  /** The top bar (coins, stars) the chip keeps out of, px below the view's top. */
+  topBarPx: 130,
+  depth: 242,
+} as const;
