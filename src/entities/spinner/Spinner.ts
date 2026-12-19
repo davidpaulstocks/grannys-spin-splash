@@ -44,17 +44,14 @@ export class Spinner extends Phaser.GameObjects.Container {
   readonly def: SpinnerDef;
 
   currentSpeed = 0;
-  /**
-   * Named `currentState`, not `state` — Phaser.GameObjects.GameObject
-   * already declares a generic `state: string | number` field and
-   * shadowing it under `noImplicitOverride` invites confusion for no
-   * benefit here.
-   */
+  /** Named `currentState`: Phaser's GameObject already declares `state`. */
   currentState: SpinnerState = SpinnerState.STOPPED;
   /** While true (SPLASH FRENZY's bonus window), decay is suspended. */
   locked = false;
   /** A sitter is on it (entities/visitor): frozen as it was, not playing, cannot charge. Not a drop-out. */
   silenced = false;
+  /** Scene time until which the blades hold still (a hit-stop on this instrument alone). */
+  stopUntil = 0;
   decayScale = 1; // wind-down multiplier (a Dry-ling's warm air)
   dried = false; // a Dry-ling sits beside it: no hold at full speed
   /** Weather's multipliers (the Concert's fronts): water fills this much more, it winds down this much faster. */
@@ -135,7 +132,8 @@ export class Spinner extends Phaser.GameObjects.Container {
         this.currentSpeed - this.def.decay * this.decayScale * this.weatherWind * dt,
       );
     }
-    this._bladeGfx.rotation += this.currentSpeed * SPIN_ROTATION_FACTOR * dt;
+    if (time >= this.stopUntil)
+      this._bladeGfx.rotation += this.currentSpeed * SPIN_ROTATION_FACTOR * dt;
     this._picture?.setRotation(this._bladeGfx.rotation);
     this._pulse *= Math.exp(-dt / PULSE_DECAY_SECONDS);
     this._flashGfx.setAlpha(this._pulse * PULSE_FLASH_ALPHA);

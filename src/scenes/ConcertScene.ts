@@ -156,7 +156,7 @@ export class ConcertScene extends Phaser.Scene {
     });
     if (promiseDue(PROMISE_FLASH, !save.hasPlayed))
       new PromiseFlash(kit, opening.seats, total, run);
-    this._extras = new ConcertExtras(kit, run, this._bank, save);
+    this._extras = new ConcertExtras(kit, run, this._bank, save, this._gun);
     PaintPicker.apply();
     this._paints = new PaintPicker(this, kit.input);
     kit.leader?.setActs(opening.padlocks);

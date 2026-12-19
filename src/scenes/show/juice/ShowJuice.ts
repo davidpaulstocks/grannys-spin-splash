@@ -18,6 +18,7 @@ import { EdgeGlow } from './EdgeGlow';
 import { hitSquash } from './HitSquash';
 import {
   CHAIN_PAY_MAX_LINKS,
+  CHAIN_PAY_WINDOW_MS,
   fizzled,
   link,
   linkPay,
@@ -63,6 +64,16 @@ export class ShowJuice {
   private readonly _glow: EdgeGlow;
   /** Told of every hit on an instrument (null for a blast that missed): the Concert's tosses score a hit at the peak. */
   hitListener: ((spinner: Spinner | null, time: number) => void) | null = null;
+  /** The Concert's verb layer (concert/verb): told of every hit on an instrument with where it landed, and of every chain link with its word. */
+  verbListener: ((spinner: Spinner, time: number, at?: { x: number; y: number }) => void) | null =
+    null;
+  chainListener: ((count: number, word: string | null, time: number) => void) | null = null;
+  /** The most chain links that pay in each minute (a minute-long window, so a show that never ends cannot pay without end). */
+  payCapPerMinute = CHAIN_PAY_MAX_LINKS;
+  private _paidFrom = 0;
+  /** True: an instrument reaching full speed holds only its own blades still, not the whole show (the Concert). */
+  localStop = false;
+  fullListener: ((spinner: Spinner, time: number) => void) | null = null;
 
   constructor(private readonly _d: ShowJuiceDeps) {
     this._glow = new EdgeGlow(_d.scene);
@@ -91,13 +102,18 @@ export class ShowJuice {
   ): void {
     this.hitListener?.(spinner, time);
     if (spinner) hitSquash(this._d.scene, spinner);
+    if (spinner) this.verbListener?.(spinner, time, at);
     if (spinner && at) this._bullseye(spinner, at);
     const id = spinner ? this._d.seatOf(spinner) : -1;
     if (!link(this._chain, time, spinner ? id : -1)) return;
     const n = this._chain.count;
     this._best = Math.max(this._best, n);
     const pay = linkPay(n, this._d.third);
-    if (spinner && pay > 0 && this._paid < CHAIN_PAY_MAX_LINKS) {
+    if (time - this._paidFrom > CHAIN_PAY_WINDOW_MS) {
+      this._paidFrom = time;
+      this._paid = 0;
+    }
+    if (spinner && pay > 0 && this._paid < this.payCapPerMinute) {
       this._paid += 1;
       this._d.pay.payBurst([spinner], pay);
     }
@@ -106,8 +122,10 @@ export class ShowJuice {
 
   /** An instrument has reached full speed: a beat of stillness, droplets and its "+N". */
   arrived(spinner: Spinner, time: number): void {
-    this._stopUntil = time + HIT_STOP_MS;
+    if (this.localStop) spinner.stopUntil = time + HIT_STOP_MS;
+    else this._stopUntil = time + HIT_STOP_MS;
     spinner.pulse(1);
+    this.fullListener?.(spinner, time);
     if (!LOW_POWER) this._d.scene.cameras.main.shake(70, 0.0025);
     spawnSparks(this._d.scene, spinner.x, spinner.y, COLOUR.waterBlue);
     spawnFloatingText(
@@ -169,6 +187,7 @@ export class ShowJuice {
 
   private _show(count: number): void {
     const word = wordFor(count);
+    this.chainListener?.(count, word, this._d.scene.time.now);
     setTextSafe(this._text, `x${count}`);
     this._text.setScale(1 + Math.min(count, 8) * 0.06);
     this._d.scene.tweens.add({
