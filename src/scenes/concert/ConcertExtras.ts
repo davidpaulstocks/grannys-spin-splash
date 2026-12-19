@@ -25,6 +25,7 @@ import { GuestDirector } from './guests/GuestDirector';
 import { ConcertMotion } from './motion/ConcertMotion';
 import { FlyerDirector } from './motion/wave/FlyerDirector';
 import { CONCERT_ECONOMY } from './concertEconomy';
+import { padlockWaiting } from './padlockRules';
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { visitorScale } from '../show/showRules';
 import { VariantLayer } from './variants/VariantLayer';
@@ -121,7 +122,12 @@ export class ConcertExtras {
     // A restart for a change of screen size is the same visit: the funnel counts it once.
     if (!takeSizeRestart()) concertStarted(_run.placeId);
     this._mercy = new ConcertMercy(_kit, _run, _bank);
-    this._chairGuide = new ChairGuide(_kit, this._touch, () => this._mercy.nudgedForMs);
+    this._chairGuide = new ChairGuide(
+      _kit,
+      this._touch,
+      () => this._mercy.nudgedForMs,
+      () => padlockWaiting(_run.totalSeats, _kit.wall.spinners.length, _run.padlocks, _run.placeId),
+    );
     this._mouseCoach = new MouseCoach(_kit, freshLaunch(save), this._chairGuide.objective);
   }
 

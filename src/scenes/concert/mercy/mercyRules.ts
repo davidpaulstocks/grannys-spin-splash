@@ -2,6 +2,7 @@
 
 import {
   FIRST_PLACE_FORGIVE,
+  FIRST_PLACE_THIRD_FORGIVE,
   FORGIVE_AFTER_MS,
   FORGIVE_MAX_SHARE,
   HIT_RISE_SHARE,
@@ -12,6 +13,8 @@ import {
   NUDGE_AFTER_MS,
   NUDGE_PRICE_SHARE,
   PIP_MAX,
+  SUSTAIN_MS,
+  THIRD_PADLOCK,
 } from './mercy.data';
 
 /** A smooth 0 to 1 curve, flat at both ends. */
@@ -40,9 +43,15 @@ export function mercyMultiplier(sinceMs: number, placeIndex: number): number {
  * plus one for each wait in `FORGIVE_AFTER_MS` that has passed, never above `FORGIVE_MAX_SHARE` of
  * the seated band and never so many that nobody must play.
  */
-export function padlockForgive(placeIndex: number, seated: number, waitingMs: number): number {
+export function padlockForgive(
+  placeIndex: number,
+  seated: number,
+  waitingMs: number,
+  padlockIndex = 0,
+): number {
   if (!mercyApplies(placeIndex) || seated < 2) return 0;
-  const base = placeIndex === 0 ? FIRST_PLACE_FORGIVE : 0;
+  const first = padlockIndex === THIRD_PADLOCK ? FIRST_PLACE_THIRD_FORGIVE : FIRST_PLACE_FORGIVE;
+  const base = placeIndex === 0 ? first : 0;
   const widened = FORGIVE_AFTER_MS.filter((t) => waitingMs >= t).length;
   const cap = Math.min(seated - 1, Math.floor(seated * FORGIVE_MAX_SHARE));
   return Math.max(0, Math.min(cap, base + widened));
@@ -88,7 +97,48 @@ export function pipOffset(
  * unaided figure is `baseS`: with mercy a waiting padlock forgives its first extra musician after
  * the first wait (`FORGIVE_AFTER_MS[0]`), after which the player needs `catchS` more.
  */
-export function achieveWithMercy(baseS: number, placeIndex: number, catchS: number): number {
+export function achieveWithMercy(
+  baseS: number,
+  placeIndex: number,
+  catchS: number,
+  padlockIndex = 0,
+  thirdS = Infinity,
+): number {
   if (!mercyApplies(placeIndex)) return baseS;
-  return Math.min(baseS, (FORGIVE_AFTER_MS[0] ?? 0) / 1000 + catchS);
+  const wide = Math.min(baseS, (FORGIVE_AFTER_MS[0] ?? 0) / 1000 + catchS);
+  return placeIndex === 0 && padlockIndex === THIRD_PADLOCK ? Math.min(wide, thirdS) : wide;
+}
+
+/**
+ * How long (ms) at least `needed` musicians have been playing without a break: grows by `dtMs`
+ * while `playing >= needed`, and starts over the moment fewer play.
+ */
+export function sustainTick(heldMs: number, playing: number, needed: number, dtMs: number): number {
+  return playing >= needed && needed > 0 ? heldMs + dtMs : 0;
+}
+
+/** True once the band has been playing long enough (`SUSTAIN_MS`) for the waiting padlock to break. */
+export function sustainDone(heldMs: number): boolean {
+  return heldMs >= SUSTAIN_MS;
+}
+
+/**
+ * The padlock ring's fill, 0 to 1: the mean of the `needed` fastest instruments' speed shares
+ * (each capped at 1), so it climbs smoothly as the band speeds up and is full when enough play.
+ */
+export function chargeShare(speeds: readonly number[], needed: number): number {
+  if (needed <= 0 || speeds.length === 0) return 0;
+  const top = [...speeds].sort((a, b) => b - a).slice(0, needed);
+  const sum = top.reduce((a, s) => a + Math.min(1, Math.max(0, s)), 0);
+  return Math.min(1, sum / needed);
+}
+
+/** A baked ring fill step 0 to `steps` for a share 0 to 1. */
+export function ringStep(share: number, steps: number): number {
+  return Math.min(steps, Math.max(0, Math.floor(share * steps + 1e-6)));
+}
+
+/** How many more instruments reached FULL since last frame (the charge ding's trigger): 0 when it fell. */
+export function newlyFull(before: number, now: number): number {
+  return Math.max(0, now - before);
 }

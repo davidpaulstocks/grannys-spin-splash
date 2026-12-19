@@ -118,6 +118,11 @@ export class ConcertTouch {
     this._coach.guide(target, wanted && !this._tutOn && (this._tut?.released ?? true));
   }
 
+  /** True while the phone's own demo (the tutorial's or the coach's glove) is on screen: no other hand may show then. */
+  get demoShowing(): boolean {
+    return this._tutOn || this._coach.showing;
+  }
+
   /** True when the touch controls are on screen (a phone or a finger in use), so the hand is the coach's drag. */
   get handled(): boolean {
     return this._controls();

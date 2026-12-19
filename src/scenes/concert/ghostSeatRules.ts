@@ -94,12 +94,16 @@ export function slotsOf(
  * Which of `slots` the next ghost seat stands in once a musician has just sat down (the musicians
  * take the other places in order, so the newcomer is in the last one that is not the ghost's): the
  * free place farthest from the newcomer, never within `minGap` of where the last ghost stood.
- * Pure and deterministic; ties go to the lowest place.
+ * Pure and deterministic; ties go to the lowest place. `clearance(g)` (optional) is how far the ring
+ * in place `g` stands from the pause button and Poki's pill: places clear by at least `need` px are
+ * preferred, and when none is, the best-clear ones (keepOut.ts).
  */
 export function pickGhostSlot(
   slots: readonly { x: number; y: number }[],
   previous: { x: number; y: number } | null,
   minGap: number,
+  clearance?: (slot: number) => number,
+  need = 0,
 ): number {
   const last = slots.length - 1;
   if (last <= 0) return Math.max(0, last);
@@ -116,8 +120,21 @@ export function pickGhostSlot(
       const at = slots[g];
       return !previous || !at || dist(at, previous) >= minGap;
     });
-  const pool = free.length > 0 ? free : slots.map((_, g) => g);
+  const base = free.length > 0 ? free : slots.map((_, g) => g);
+  const pool = clearance ? clearOf(base, clearance, need) : base;
   let best = pool[0] ?? last;
   for (const g of pool) if (score(g) > score(best)) best = g;
   return best;
+}
+
+/** The places of `pool` that are clear by `need`, else those clearest of all. */
+function clearOf(
+  pool: readonly number[],
+  clearance: (slot: number) => number,
+  need: number,
+): number[] {
+  const clear = pool.filter((g) => clearance(g) >= need);
+  if (clear.length > 0) return clear;
+  const most = Math.max(...pool.map(clearance));
+  return pool.filter((g) => clearance(g) >= most - 1e-6);
 }

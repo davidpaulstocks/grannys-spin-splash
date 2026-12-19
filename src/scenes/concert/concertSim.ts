@@ -5,6 +5,7 @@ import {
   BUS_S,
   CLIMAX_S,
   NEWCOMER_CATCH_S,
+  NEWCOMER_FIRST_THIRD_S,
   NEWCOMER_PADLOCK_ACHIEVE_S,
   PADLOCK_ACHIEVE_S,
   FRONT_FULL_SHARE,
@@ -175,7 +176,10 @@ export function simulateConcert(
         padlockMilestones(seatsForPlace(place), MAP_PLACES[place]?.id)[i] ?? seatsForPlace(place);
       if (seats >= size && reachedAt[i] === undefined) reachedAt[i] = t;
       const base = kind === 'newcomer' ? (NEWCOMER_PADLOCK_ACHIEVE_S[i] ?? 30) : PADLOCK_ACHIEVE_S;
-      const achieve = kind === 'newcomer' ? achieveWithMercy(base, place, NEWCOMER_CATCH_S) : base;
+      const achieve =
+        kind === 'newcomer'
+          ? achieveWithMercy(base, place, NEWCOMER_CATCH_S, i, NEWCOMER_FIRST_THIRD_S)
+          : base;
       if (padlocks === i && reachedAt[i] !== undefined && t - (reachedAt[i] ?? 0) >= achieve) {
         padlocks++;
         result.padlockAt.push(t);

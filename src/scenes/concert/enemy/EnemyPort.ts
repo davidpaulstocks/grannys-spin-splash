@@ -31,6 +31,11 @@ export class EnemyPort {
     this._target = target;
   }
 
+  /** Where the enemy stands now (null: none), for things that must not sit on top of it. */
+  public get at(): EnemyTarget | null {
+    return this._target;
+  }
+
   /** True while an enemy is on the wall and can be hit. */
   public get active(): boolean {
     return this._target !== null;

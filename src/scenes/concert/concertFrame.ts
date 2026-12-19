@@ -31,6 +31,8 @@ export interface ConcertRun {
   lastFrenzyAt: number;
   /** Musicians the waiting padlock forgives on top of the newcomer's own (set by mercy/ConcertMercy each frame). */
   mercyForgive: number;
+  /** The waiting padlock's band has been playing long enough (mercy/sustain): it counts as full. */
+  mercyPlayingOk: boolean;
 }
 
 /** A Concert about to open. */
@@ -52,6 +54,7 @@ export function newConcertRun(
     counterOverride: null,
     lastFrenzyAt: -Infinity,
     mercyForgive: 0,
+    mercyPlayingOk: false,
   };
 }
 

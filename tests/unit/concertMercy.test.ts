@@ -18,9 +18,15 @@ import {
   padlockForgive,
   pipCount,
   pipOffset,
+  chargeShare,
+  newlyFull,
+  ringStep,
+  sustainDone,
+  sustainTick,
 } from '../../src/scenes/concert/mercy/mercyRules';
 import { handClock, ringShows } from '../../src/scenes/concert/teach/chairGuideRules';
 import type { GuideInput } from '../../src/scenes/concert/teach/chairGuideRules';
+import { NEWCOMER_FIRST_THIRD_S } from '../../src/scenes/concert/concertEconomy.data';
 import { simulateConcert } from '../../src/scenes/concert/concertSim';
 import { markSizeRestart, takeSizeRestart } from '../../src/utils/concertResize';
 import {
@@ -195,8 +201,8 @@ describe('the slow newcomer through the first places (simulation)', () => {
   const per = (r: { restoredAt: number[] }): number[] =>
     r.restoredAt.map((t, i) => t - (r.restoredAt[i - 1] ?? 0));
 
-  it('restores the Garden in about 60 to 100 s, the middling player in 15 to 25 s (the owner wants the first places fast)', () => {
-    expect(newcomer.restoredAt[0]).toBeGreaterThanOrEqual(60);
+  it('restores the Garden in about 40 to 100 s, the middling player in 15 to 25 s (the owner wants the first places fast)', () => {
+    expect(newcomer.restoredAt[0]).toBeGreaterThanOrEqual(40);
     expect(newcomer.restoredAt[0]).toBeLessThanOrEqual(100);
     expect(middling.restoredAt[0]).toBeGreaterThanOrEqual(15);
     expect(middling.restoredAt[0]).toBeLessThanOrEqual(25);
@@ -221,5 +227,51 @@ describe('the slow newcomer through the first places (simulation)', () => {
     expect(achieveWithMercy(75, 0, 35)).toBe(45);
     expect(achieveWithMercy(75, MERCY_PLACES, 35)).toBe(75);
     expect(achieveWithMercy(10, 0, 35)).toBe(10);
+  });
+
+  it('breaks the Garden third padlock no more than 25 s after the second, the slow newcomer included', () => {
+    const [, second, third] = newcomer.padlockAt;
+    expect((third ?? 0) - (second ?? 0)).toBeLessThanOrEqual(25);
+    expect(achieveWithMercy(75, 0, 35, 2, NEWCOMER_FIRST_THIRD_S)).toBe(NEWCOMER_FIRST_THIRD_S);
+    expect(NEWCOMER_FIRST_THIRD_S).toBeLessThanOrEqual(25);
+    // Only the Garden's third padlock is eased further.
+    expect(achieveWithMercy(75, 1, 35, 2, NEWCOMER_FIRST_THIRD_S)).toBe(45);
+    expect(achieveWithMercy(75, 0, 35, 1, NEWCOMER_FIRST_THIRD_S)).toBe(45);
+  });
+});
+
+describe('the Garden third padlock for a newcomer', () => {
+  it('forgives two of five from the first moment, and one of five elsewhere or on the earlier padlocks', () => {
+    expect(padlockForgive(0, 5, 0, 2)).toBe(2);
+    expect(padlockForgive(0, 5, 0, 0)).toBe(1);
+    expect(padlockForgive(0, 5, 0, 1)).toBe(1);
+    expect(padlockForgive(1, 5, 0, 2)).toBe(0);
+  });
+
+  it('breaks once 3 of 5 have played for 3 s without a break, and starts over when one falls out', () => {
+    let held = 0;
+    for (let i = 0; i < 11; i++) held = sustainTick(held, 3, 3, 250);
+    expect(sustainDone(held)).toBe(false);
+    held = sustainTick(held, 3, 3, 250);
+    expect(held).toBe(3000);
+    expect(sustainDone(held)).toBe(true);
+    expect(sustainTick(held, 2, 3, 250)).toBe(0);
+    expect(sustainTick(0, 5, 0, 250)).toBe(0);
+  });
+
+  it('fills the charge ring with the speeds of the fastest musicians needed, in steps', () => {
+    expect(chargeShare([0, 0, 0, 0, 0], 3)).toBe(0);
+    expect(chargeShare([1, 1, 1, 0, 0], 3)).toBe(1);
+    expect(chargeShare([1, 0.5, 0, 0.2, 0], 3)).toBeCloseTo(1.7 / 3);
+    expect(chargeShare([2, 2], 2)).toBe(1);
+    expect(ringStep(0.5, 24)).toBe(12);
+    expect(ringStep(1, 24)).toBe(24);
+    expect(ringStep(-1, 24)).toBe(0);
+  });
+
+  it('dings only when another musician reaches full speed', () => {
+    expect(newlyFull(1, 3)).toBe(2);
+    expect(newlyFull(3, 3)).toBe(0);
+    expect(newlyFull(3, 1)).toBe(0);
   });
 });

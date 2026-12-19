@@ -21,15 +21,21 @@ import { SPRITE_KEYS } from '../assets/keys';
 import type { InputManager } from '../systems/InputManager';
 import { notePauseCause } from '../systems/pauseCause';
 import { usesTouchControls } from './touchControls';
-import { PAUSE_HIT_SIZE, pausePoint } from '../scenes/game/gigLayout';
+import {
+  PAUSE_ALPHA,
+  PAUSE_DRAW_SIZE,
+  PAUSE_HIT_SIZE,
+  PAUSE_HOLD_MS,
+  pausePoint,
+} from '../scenes/game/gigLayout';
+import { isDeliberatePause } from './pauseRules';
 
 /**
- * 96 logical px keeps the touch target at or above the 44pt/48dp minimum
- * everywhere it can be tapped: 48 CSS px at Poki's smallest canonical size
- * (640x360, scale 0.5) and 50 on a 667-wide landscape phone. Smaller would
- * pass on a phone and fail at 640x360.
+ * The drawn button is 58 logical px (60% of the old 96) and faint; its tap zone is
+ * PAUSE_HIT_SIZE (96), which stays at or above the 44pt/48dp minimum everywhere it can be
+ * tapped: 48 CSS px at Poki's smallest canonical size (640x360, scale 0.5).
  */
-const BUTTON_SIZE = 96;
+const BUTTON_SIZE = PAUSE_DRAW_SIZE;
 /** Above the spinner wall and every transient overlay, so the corner is always tappable. */
 const DEPTH = 400;
 const PRESSED_SCALE = 0.92;
@@ -55,6 +61,7 @@ export function createPauseButton(
   const image = scene.add
     .image(x, y, SPRITE_KEYS.pauseButton)
     .setDisplaySize(SPRITE_DISPLAY_SIZE, SPRITE_DISPLAY_SIZE)
+    .setAlpha(PAUSE_ALPHA)
     .setDepth(DEPTH);
   // Captured after setDisplaySize so press/release are absolute scales —
   // multiplying the *current* scale would compound on a repeated pointerdown.
@@ -68,8 +75,10 @@ export function createPauseButton(
   // Pause only when the same finger went down on the button and came up on it: a drag that ends
   // over the corner (a thumb chasing the top instrument) must never pause (iPhone, 2026-12-19).
   let downId = -1;
+  let downAt = 0;
   zone.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
     downId = pointer.id;
+    downAt = scene.time.now;
     // Without this the same tap also fires the water cannon, since
     // InputManager listens scene-wide for every pointer (see its own
     // comment, and MobileMoveButtons for the same claim on the move keys).
@@ -88,7 +97,11 @@ export function createPauseButton(
     // scene's input plugin, so the scene-wide handler may never run for this
     // event and the id would stay excluded for the rest of the round —
     // permanently deadening whichever finger happened to tap pause.
-    const deliberate = downId === pointer.id;
+    const deliberate = isDeliberatePause(
+      downId === pointer.id,
+      scene.time.now - downAt,
+      PAUSE_HOLD_MS,
+    );
     downId = -1;
     release(pointer);
     if (!deliberate) return;

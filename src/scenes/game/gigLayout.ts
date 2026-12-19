@@ -106,13 +106,32 @@ export function goalBadgePoint(width: number, height: number, slot = 0): Point {
   };
 }
 
-/** The pause button's tap zone: 144 logical px, about 2 cm on a phone held upright (F2); the drawn button stays 96. */
-export const PAUSE_HIT_SIZE = 144;
+/**
+ * The pause button's tap zone: 96 logical px (48 CSS px at Poki's smallest 640x360, 55 on an
+ * upright 414-wide phone, both over the 44 minimum). It was 144 and drawn 96; a player paused by
+ * accident when the target sat beside it (Poki phone playtest, 2026-12-19), so it is now drawn
+ * smaller, faint, and needs a deliberate press (`PAUSE_HOLD_MS`).
+ */
+export const PAUSE_HIT_SIZE = 96;
+/** The drawn button's side, px (60% of the old 96), and how see-through it is. */
+export const PAUSE_DRAW_SIZE = 58;
+export const PAUSE_ALPHA = 0.55;
+/** A press must last at least this long (ms) before its release pauses: a brushed corner never does. */
+export const PAUSE_HOLD_MS = 300;
 
-/** The pause button's centre: the top-right corner sideways, under the plate on the right upright. */
+/** The pause button's centre on screen `v`: the top-right corner sideways, under the plate on the right upright. */
+export function pausePointOn(v: {
+  readonly right: number;
+  readonly top: number;
+  readonly portrait: boolean;
+}): Point {
+  const x = v.right - EDGE_MARGIN - PAUSE_SIZE / 2;
+  return { x, y: v.top + (v.portrait ? HUD_ROW_CENTRE_Y : EDGE_MARGIN + PAUSE_SIZE / 2) };
+}
+
+/** The pause button's centre on the live screen. */
 export function pausePoint(): Point {
-  const x = view.right - EDGE_MARGIN - PAUSE_SIZE / 2;
-  return { x, y: fromTop(view.portrait ? HUD_ROW_CENTRE_Y : EDGE_MARGIN + PAUSE_SIZE / 2) };
+  return pausePointOn(view);
 }
 
 /** The water bar: `margin` in from each screen edge, pinned to the bottom. `landscapeY` is its top in the 720 box. */

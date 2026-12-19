@@ -25,6 +25,7 @@ import {
   PURCHASE_POP_SCALE,
 } from './buyBar.data';
 import { fillStep, ghostSpot, type GhostSpot } from './ghostSeatRules';
+import { nudgeOffVisitor } from './keepOut';
 import { setTextSafe } from '../../utils/safeText';
 import { warmGlow } from './teach/teachArt';
 import { TARGET_LOOK } from './wallBuy/bullseye.data';
@@ -54,6 +55,10 @@ export class GhostSeat extends Phaser.GameObjects.Container {
   private _arc: Phaser.GameObjects.Image | null = null;
   private _overlay: Phaser.GameObjects.GameObject | null = null;
   private _spot: GhostSpot | null = null;
+  /** Where the layout puts it, before a visitor's nudge. */
+  private _base: GhostSpot | null = null;
+  /** Where a visitor stands, or null: the chair steps one radius aside from it. */
+  public visitorProbe: () => { x: number; y: number; radius: number } | null = () => null;
   private _seated = -1;
   private _waiting = false;
   private _open = false;
@@ -133,6 +138,7 @@ export class GhostSeat extends Phaser.GameObjects.Container {
     if (s.seated !== this._seated) {
       this._moveTo(ghostSpot(this._area, s.seated, this._slotOf(s.seated)), s.seated);
     }
+    this._stepAside();
     const spot = this._spot;
     if (!spot) return;
     const step = fillStep(s.coins, s.price, GHOST_ARC_STEPS);
@@ -161,10 +167,21 @@ export class GhostSeat extends Phaser.GameObjects.Container {
     });
   }
 
+  /** A visitor standing on the chair moves it one radius aside until it leaves (keepOut.nudgeOffVisitor). */
+  private _stepAside(): void {
+    const base = this._base;
+    if (!base || !this._spot) return;
+    const at = nudgeOffVisitor(base, this.visitorProbe());
+    if (at.x === this._spot.x && at.y === this._spot.y) return;
+    this._spot = { ...base, x: at.x, y: at.y };
+    if (!this._waiting) this.setPosition(at.x, at.y);
+  }
+
   private _moveTo(spot: GhostSpot, seated: number): void {
     const first = this._spot === null;
     const rebuilt = !this._spot || this._spot.radius !== spot.radius;
     this._spot = spot;
+    this._base = spot;
     this._seated = seated;
     this._step = -1;
     if (rebuilt) {
