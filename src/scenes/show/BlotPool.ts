@@ -9,6 +9,7 @@ import type Phaser from 'phaser';
 import { BAKED_SCALE, textureIsLive } from '../../utils/bake';
 import { blotScale, type BlotSpec } from './bloomRules';
 import { bakeBlots } from './blotArt';
+import { imageIsDrawable } from './blotFrame';
 import { BLOT_BODY_PX, BLOT_KEY_PREFIX, BLOT_VARIANTS, SEED_STEP } from './blotArt';
 
 /** Blots turn slowly, so their outlines never freeze. */
@@ -40,7 +41,7 @@ export class BlotPool {
       const spec = specs[i] as BlotSpec;
       let image: Phaser.GameObjects.Image | undefined = this._images[i];
       const key = `${BLOT_KEY_PREFIX}${i % BLOT_VARIANTS}`;
-      if (image && !textureIsLive(this._scene, key)) {
+      if (image && (!textureIsLive(this._scene, key) || !imageIsDrawable(image))) {
         image.destroy();
         image = undefined;
       }
@@ -78,7 +79,8 @@ export function redrawDryMask(
   // A removed dry picture (its scene is gone) leaves the layer empty rather than throwing.
   if (!textureIsLive(mask.scene, dryKey)) return;
   mask.drawFrame(dryKey, undefined, 0, 0);
-  if (blots.length > 0) mask.erase([...blots]);
+  const drawable = blots.filter(imageIsDrawable);
+  if (drawable.length > 0) mask.erase(drawable);
 }
 
 /** Takes the baked blot textures off the scene. */
