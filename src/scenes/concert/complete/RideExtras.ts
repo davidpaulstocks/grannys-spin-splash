@@ -14,7 +14,7 @@ import type { BusMapStage } from '../bus/BusMapStage';
 import type { BusRoute } from '../bus/busMapRoute';
 import { ArrivalCard } from './ArrivalCard';
 import { bakeCompleteArt } from './completeArt';
-import { placeIdAt, placeNumber } from './completeRules';
+import { completionBonus, placeIdAt, placeNumber } from './completeRules';
 import { PlaceCompleteBeat } from './PlaceCompleteBeat';
 import { RideStrip } from './RideStrip';
 import { RoadExtras } from './RoadExtras';
@@ -44,10 +44,15 @@ export class RideExtras {
   /** The bus is parked at the place just completed: the beat plays. */
   begin(): void {
     placeCompleted(this._fromId);
+    // The bonus is real: it is banked now and the coin pill shows the bank from its first frame.
+    const save = saveManager.load();
+    const bonus = completionBonus(this._n);
+    saveManager.save({ ...save, vault: save.vault + bonus });
     this._beat = new PlaceCompleteBeat(this._scene, this._stage.fx, this._strip, {
       n: this._n,
       placeId: this._fromId,
-      vault: saveManager.load().vault,
+      vault: save.vault,
+      bonus,
       hasPrize: this._hasPrize,
       lingerMs: this._lingerMs,
     });

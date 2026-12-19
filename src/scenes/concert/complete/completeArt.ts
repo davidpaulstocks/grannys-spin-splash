@@ -17,6 +17,7 @@ export const COMPLETE_ART = {
   confetti: (name: (typeof MEDAL_PALETTE)[number]): string => `complete-confetti-${name}`,
   star: 'complete-star',
   pin: 'complete-pin',
+  arrow: 'complete-arrow',
   nowRing: 'complete-now-ring',
   goldRing: 'complete-gold-ring',
   /** The strip's plain pictures: the next place's empty ring and a later place's dot, each with a gold-outlined milestone twin. */
@@ -133,6 +134,14 @@ export function bakeCompleteArt(scene: Phaser.Scene): void {
     g.fillStyle(COLOUR.sunnyGold, 1);
     g.fillCircle(0, -8, 23);
     g.fillTriangle(-14, 6, 14, 6, 0, 26);
+  });
+  bakeGraphics(scene, COMPLETE_ART.arrow, PIN_HALF, (g) => {
+    g.fillStyle(COLOUR.ink, 1);
+    g.fillRect(-14, -34, 28, 34);
+    g.fillTriangle(-30, -4, 30, -4, 0, 32);
+    g.fillStyle(COLOUR.heatOrange, 1);
+    g.fillRect(-9, -29, 18, 28);
+    g.fillTriangle(-22, -2, 22, -2, 0, 24);
   });
   bakeGraphics(scene, COMPLETE_ART.nowRing, RING_HALF, (g) => {
     g.lineStyle(OUTLINE + 2, COLOUR.ink, 1);

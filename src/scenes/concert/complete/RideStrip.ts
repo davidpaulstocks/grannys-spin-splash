@@ -29,7 +29,8 @@ import {
 } from './completeRules';
 import { COMPLETE_DEPTH, SIZE, STRIP } from './complete.data';
 
-const PLATE_ALPHA = 0.82;
+const PLATE_ALPHA = 0.94;
+const PLATE_RIM = 4;
 const BUS_LIFT = 0.62;
 interface Placed {
   readonly slot: StripSlot;
@@ -70,16 +71,30 @@ export class RideStrip {
       (stripHasMore(_n, this._count) ? this._slot * STRIP.dotsSlots : 0);
     const plateKey = `complete-strip-${Math.round(plateWidth)}`;
     const plateHeight = this._slot + STRIP.platePad;
-    bakeGraphicsRect(_scene, plateKey, plateWidth / 2, plateHeight / 2, (g) => {
-      g.fillStyle(COLOUR.ink, PLATE_ALPHA);
-      g.fillRoundedRect(
-        -plateWidth / 2,
-        -plateHeight / 2,
-        plateWidth,
-        plateHeight,
-        plateHeight / 2,
-      );
-    });
+    bakeGraphicsRect(
+      _scene,
+      plateKey,
+      plateWidth / 2 + PLATE_RIM,
+      plateHeight / 2 + PLATE_RIM,
+      (g) => {
+        g.fillStyle(COLOUR.sunnyGold, 1);
+        g.fillRoundedRect(
+          -plateWidth / 2 - PLATE_RIM,
+          -plateHeight / 2 - PLATE_RIM,
+          plateWidth + PLATE_RIM * 2,
+          plateHeight + PLATE_RIM * 2,
+          plateHeight / 2 + PLATE_RIM,
+        );
+        g.fillStyle(COLOUR.ink, PLATE_ALPHA);
+        g.fillRoundedRect(
+          -plateWidth / 2,
+          -plateHeight / 2,
+          plateWidth,
+          plateHeight,
+          plateHeight / 2,
+        );
+      },
+    );
     const plate = addBaked(_scene, plateKey)
       .setPosition(view.centreX, this._y)
       .setDepth(COMPLETE_DEPTH.strip);

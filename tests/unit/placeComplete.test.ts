@@ -126,8 +126,8 @@ describe('the progress strip', () => {
     }
   });
 
-  it('shows as many animals as fit at 44 px or more, never fewer than five', () => {
-    expect(slotCountFor(414)).toBe(7);
+  it('shows as many animals as fit at 52 px or more, never fewer than five', () => {
+    expect(slotCountFor(414)).toBe(5);
     expect(slotCountFor(360)).toBeGreaterThanOrEqual(5);
     expect(slotCountFor(1280)).toBe(11);
     for (const w of [314, 360, 414, 720, 1040, 1280, 1560]) {

@@ -25,6 +25,7 @@ import { COMPLETE_ART } from './completeArt';
 import {
   badgeText,
   beatLayout,
+  beatSchedule,
   beatPlan,
   medalColourName,
   PLACE_TOTAL,
@@ -43,8 +44,10 @@ const STAR_DRAWN = 60;
 export interface BeatInfo {
   readonly n: number;
   readonly placeId: string;
-  /** The player's coins (the tally counts up to this). */
+  /** The player's coins before the completion bonus (the tally shows this at once). */
   readonly vault: number;
+  /** The bonus that flies into the tally. */
+  readonly bonus: number;
   /** A prize waits on the road. */
   readonly hasPrize: boolean;
   /** The beat's length, ms (the ride's first phase). */
@@ -79,7 +82,7 @@ export class PlaceCompleteBeat {
       .setAlpha(0)
       .setDepth(depth + 3);
     this._parts.push(this._medal);
-    this._tally = new CoinTally(_scene, layout.chip, _info.vault, _info.hasPrize);
+    this._tally = new CoinTally(_scene, layout.chip, _info.vault, _info.bonus, _info.hasPrize);
   }
 
   /** Starts the beat. */
@@ -112,14 +115,13 @@ export class PlaceCompleteBeat {
       },
     });
     throwConfetti(this._fx, plan, view.centreX, view.right - view.left, view.top + 120, at);
-    at(BEAT.bannerAtMs, () => this._banner(layout));
+    const timetable = beatSchedule(info.lingerMs);
+    at(timetable.tallyAt, () => this._tally.start(layout.medal, () => playUpgrade(1)));
+    at(timetable.bannerAt, () => this._banner(layout));
     for (let i = 0; i < 3; i++)
       at(BEAT.starsAtMs + i * BEAT.starGapMs, () => this._star(layout, i));
-    at(BEAT.starsAtMs + 3 * BEAT.starGapMs, () =>
-      this._tally.start(layout.medal, () => playUpgrade(1)),
-    );
-    const leaveAt = Math.max(BEAT.starsAtMs, info.lingerMs - BEAT.medalLeavesBeforeMs);
-    at(leaveAt, () => this._leave());
+    at(timetable.leaveAt, () => this._leave());
+    at(timetable.tallyFadeAt, () => this._tally.fadeTo(0, FADE_MS));
   }
 
   destroy(): void {
@@ -185,7 +187,6 @@ export class PlaceCompleteBeat {
     const slot = this._strip.slotPoint(this._info.n);
     const fading = this._parts.filter((p) => p !== this._medal);
     this._scene.tweens.add({ targets: fading, alpha: 0, duration: FADE_MS });
-    this._tally.fadeTo(0, FADE_MS);
     if (!slot) return this._medal.destroy();
     this._scene.tweens.add({
       targets: this._medal,

@@ -31,9 +31,15 @@ export const BEAT = {
   starGapMs: 150,
   starsAtMs: 380,
   /** Coins fly from the medal to the tally, this many at most, this far apart. */
-  coinFlights: 8,
-  coinGapMs: 70,
-  coinFlightMs: 420,
+  coinFlights: 6,
+  coinGapMs: 50,
+  coinFlightMs: 380,
+  /** The coin tally appears and the completion bonus starts flying in this long after the beat starts. */
+  tallyAtMs: 150,
+  /** The tally stays this long after its last coin has landed. */
+  tallyHoldMs: 250,
+  /** The medal never leaves for its strip slot sooner than this after the banner (the animal pops in a moment after the title). */
+  stampAfterBannerMs: 700,
   /** The medal leaves for its slot in the strip this long before the beat ends. */
   medalLeavesBeforeMs: 420,
   medalFlightMs: 380,
@@ -63,9 +69,9 @@ export const STRIP = {
   behind: 3,
   maxSlot: 72,
   /** An animal is never drawn in a slot narrower than this, px. */
-  minSlot: 44,
+  minSlot: 52,
   /** How many animals can be shown, most first (the most that fit at `minSlot`). */
-  counts: [11, 9, 7, 5],
+  counts: [11, 9, 7, 5, 3],
   /** The strip's middle sits this far above the view's bottom (clear of a phone's home bar). */
   fromBottom: 128,
   sideMargin: 16,
@@ -137,3 +143,21 @@ export const MEDAL_PALETTE = [
   'heatOrange',
   'mintGreen',
 ] as const;
+
+/** The completion bonus a freed place pays into the bank as the beat starts (shown flying into the coin pill). */
+export const PLACE_BONUS = { base: 40, perPlace: 12 } as const;
+
+/** What is on screen while a player might sit idle between the third padlock and the next place. */
+export const IDLE = {
+  /** A big pulsing play button appears if the ride has not ended this long after it began (not counting a blaster reveal). */
+  nudgeAfterMs: 11000,
+  buttonY: 0.62,
+  /** While a chest or reveal is up the nudge waits and asks again this often. */
+  retryMs: 1500,
+  pulse: 1.12,
+  pulseMs: 520,
+  depth: 340,
+} as const;
+
+/** The arrow that bobs over the next place at the end of the road. */
+export const DEST_ARROW = { lift: 72, bob: 10, bobMs: 360, drawn: 56 } as const;

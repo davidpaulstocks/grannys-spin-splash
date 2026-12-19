@@ -11,11 +11,16 @@ import type { BusParts } from '../busParts';
 import { BusPuffs } from './BusPuffs';
 import { routeAngle, routePoint, type BusRoute } from './busMapRoute';
 
+/** The hop's size (a share of the bus) and how many hops a whole ride has. */
+const HOP = 0.07;
+const HOP_WAVES = 70;
+
 export class MapBus {
   readonly root: Phaser.GameObjects.Container;
   private readonly _puffs: BusPuffs;
   private _last: Point;
   private _moving = false;
+  private readonly _baseScale: number;
 
   constructor(
     scene: Phaser.Scene,
@@ -24,6 +29,7 @@ export class MapBus {
     private readonly _route: BusRoute,
   ) {
     this.root = _parts.root;
+    this._baseScale = this.root.scale;
     parent.add(this.root);
     this._puffs = new BusPuffs(scene, parent);
     this._last = _route.start;
@@ -48,6 +54,8 @@ export class MapBus {
     const angle = routeAngle(this._route, p);
     // The picture's nose points up; the bus turns to face the way it goes.
     this.root.setPosition(at.x, at.y).setRotation(angle + Math.PI / 2);
+    // A little hop as it drives, so it never looks like it crawls.
+    this.root.setScale(this._baseScale * (1 + HOP * Math.abs(Math.sin(p * HOP_WAVES))));
     this._parts.spin(moved);
     this._moving = moved > 0.01;
     if (this._moving) {

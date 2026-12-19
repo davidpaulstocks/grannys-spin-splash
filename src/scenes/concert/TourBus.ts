@@ -41,6 +41,7 @@ import type { TourBusData } from './busDeparture';
 import { busBreakDue, busPlan, type BusPlan } from './busRules';
 import { openPlaceChest } from './chest/busOpenChest';
 import { lingerMs, placeNumber } from './complete/completeRules';
+import { armPlayNudge } from './complete/PlayNudge';
 import { RideExtras } from './complete/RideExtras';
 import { CONCERT_SCENE } from './concertRouting';
 import { nextPlaceId } from './concertRules';
@@ -118,6 +119,11 @@ export class TourBus extends Phaser.Scene {
       this._extras?.destroy();
       this._stage?.destroy(true);
     });
+    armPlayNudge(
+      this,
+      () => this._holdSpeed,
+      () => this._speedUp(),
+    );
     void this._ride().catch(() => this._finish());
   }
 

@@ -29,7 +29,9 @@ export class CoinTally {
   constructor(
     private readonly _scene: Phaser.Scene,
     private readonly _at: { x: number; y: number },
-    private readonly _total: number,
+    /** The bank before the bonus (shown from the first frame). */
+    private readonly _start: number,
+    private readonly _bonus: number,
     hasPrize: boolean,
   ) {
     const depth = COMPLETE_DEPTH.card;
@@ -39,7 +41,12 @@ export class CoinTally {
       .setScale(BAKED_SCALE * (SIZE.coinShown / COIN_DRAWN))
       .setDepth(depth + 1);
     this._text = _scene.add
-      .text(_at.x + 18, _at.y, '0', textStyle('displayM', COLOUR_HEX.ink, COLOUR_HEX.ink))
+      .text(
+        _at.x + 18,
+        _at.y,
+        formatCount(_start),
+        textStyle('displayM', COLOUR_HEX.ink, COLOUR_HEX.ink),
+      )
       .setOrigin(0.5)
       .setDepth(depth + 1);
     this._parts.push(plate, this._coin, this._text);
@@ -60,10 +67,10 @@ export class CoinTally {
     this.setAlpha(0);
   }
 
-  /** The tally appears and coins fly into it from `from`, one after another, the count rising with each. */
+  /** The tally appears (showing the real bank) and the bonus flies into it from `from`, coin after coin, the count rising with each. */
   start(from: { x: number; y: number }, onLand: () => void): void {
     this.setAlpha(1);
-    const flights = this._total > 0 ? BEAT.coinFlights : 0;
+    const flights = this._bonus > 0 ? BEAT.coinFlights : 0;
     for (let i = 0; i < flights; i++) {
       this._scene.time.delayedCall(i * BEAT.coinGapMs, () => this._fly(from, i, flights, onLand));
     }
@@ -106,7 +113,7 @@ export class CoinTally {
       },
       onComplete: () => {
         coin.destroy();
-        this._text.setText(formatCount(Math.round((this._total * (i + 1)) / count)));
+        this._text.setText(formatCount(this._start + Math.round((this._bonus * (i + 1)) / count)));
         this._scene.tweens.add({
           targets: this._coin,
           scale: this._coin.scaleX * BUMP,

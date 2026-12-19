@@ -15,11 +15,12 @@ import { textStyle } from '../../../utils/typography';
 import { CLIMAX_ART } from '../../show/climax/climaxArt';
 import type { BusRoute } from '../bus/busMapRoute';
 import { routePoint } from '../bus/busMapRoute';
-import { ROAD } from './complete.data';
+import { DEST_ARROW, ROAD } from './complete.data';
 import { COMPLETE_ART } from './completeArt';
 import { scoopProgress } from './completeRules';
 
 const PIN_DRAWN = 68;
+const ARROW_DRAWN = 64;
 const COIN_DRAWN = 32;
 const BOB = 8;
 const BOB_MS = 420;
@@ -35,6 +36,7 @@ export class RoadExtras {
   private readonly _scoops: Scoop[] = [];
   private _pin: Phaser.GameObjects.Image | null = null;
   private _pinText: Phaser.GameObjects.Text | null = null;
+  private _arrow: Phaser.GameObjects.Image | null = null;
 
   constructor(
     private readonly _scene: Phaser.Scene,
@@ -66,6 +68,19 @@ export class RoadExtras {
       .setOrigin(0.5);
     this._add(this._pin);
     this._add(this._pinText);
+    // A bobbing arrow over the pin says where the bus is heading.
+    this._arrow = addBaked(_scene, COMPLETE_ART.arrow)
+      .setPosition(to.x, y - DEST_ARROW.lift)
+      .setScale(BAKED_SCALE * (DEST_ARROW.drawn / ARROW_DRAWN));
+    this._add(this._arrow);
+    _scene.tweens.add({
+      targets: this._arrow,
+      y: `+=${DEST_ARROW.bob}`,
+      duration: DEST_ARROW.bobMs,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.InOut',
+    });
     _scene.tweens.add({
       targets: [this._pin, this._pinText],
       y: `-=${BOB}`,
@@ -97,7 +112,9 @@ export class RoadExtras {
   /** The pin comes down (the bus has arrived and the title card takes over). */
   clearPin(): void {
     if (!this._pin) return;
-    this._scene.tweens.killTweensOf([this._pin, this._pinText]);
+    this._scene.tweens.killTweensOf([this._pin, this._pinText, this._arrow]);
+    this._arrow?.destroy();
+    this._arrow = null;
     this._pin.destroy();
     this._pinText?.destroy();
     this._pin = null;

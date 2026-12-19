@@ -6,7 +6,7 @@
  */
 
 import { MAP_PLACES } from '../../../entities/world/mapPlaces.data';
-import { BEAT, LINGER, MEDAL_PALETTE, MILESTONES, ROAD, STRIP } from './complete.data';
+import { BEAT, LINGER, MEDAL_PALETTE, MILESTONES, PLACE_BONUS, ROAD, STRIP } from './complete.data';
 
 /** How many places the journey has. */
 export const PLACE_TOTAL = MAP_PLACES.length;
@@ -192,4 +192,37 @@ export function animalsWanted(slots: readonly StripSlot[]): readonly string[] {
 export function seeded(seed: number): number {
   const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
   return x - Math.floor(x);
+}
+
+/** The coins a freed place `n` pays as the beat starts. */
+export function completionBonus(n: number): number {
+  return PLACE_BONUS.base + PLACE_BONUS.perPlace * Math.max(1, n);
+}
+
+/** When each part of the beat happens, ms after it starts. */
+export interface BeatSchedule {
+  readonly bannerAt: number;
+  readonly tallyAt: number;
+  /** The last bonus coin has landed. */
+  readonly tallyDoneAt: number;
+  /** The medal leaves for its slot (the animal pops in just after). */
+  readonly leaveAt: number;
+  /** The tally fades. */
+  readonly tallyFadeAt: number;
+}
+
+/** The beat's timetable for a beat `lingerMs` long: the bank is shown from the first frame, the bonus lands before the medal leaves, the animal pops in after the title. */
+export function beatSchedule(lingerMs: number, flights: number = BEAT.coinFlights): BeatSchedule {
+  const tallyDoneAt = BEAT.tallyAtMs + flights * BEAT.coinGapMs + BEAT.coinFlightMs;
+  const leaveAt = Math.max(
+    BEAT.bannerAtMs + BEAT.stampAfterBannerMs,
+    lingerMs - BEAT.medalLeavesBeforeMs,
+  );
+  return {
+    bannerAt: BEAT.bannerAtMs,
+    tallyAt: BEAT.tallyAtMs,
+    tallyDoneAt,
+    leaveAt,
+    tallyFadeAt: Math.max(leaveAt, tallyDoneAt + BEAT.tallyHoldMs),
+  };
 }
