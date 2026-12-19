@@ -61,12 +61,16 @@ export const STRIP = {
   slots: 9,
   /** Slots of places already behind the one just restored. */
   behind: 3,
-  maxSlot: 70,
+  maxSlot: 72,
+  /** An animal is never drawn in a slot narrower than this, px. */
+  minSlot: 44,
+  /** How many animals can be shown, most first (the most that fit at `minSlot`). */
+  counts: [11, 9, 7, 5],
   /** The strip's middle sits this far above the view's bottom (clear of a phone's home bar). */
   fromBottom: 128,
-  sideMargin: 36,
+  sideMargin: 16,
   /** Room round the slots inside the plate. */
-  platePad: 22,
+  platePad: 12,
   /** The far-horizon dots take this many slots' width at the end. */
   dotsSlots: 0.7,
   /** Sketched places fade by this much per step ahead. */
@@ -83,6 +87,23 @@ export const STRIP = {
   plusMs: 700,
   /** Far-horizon dots after the last slot, when more places lie beyond it. */
   moreDots: 3,
+  /** A rescued animal fills this share of its slot; a caged or far one a little less. */
+  animalShare: 0.86,
+  cagedShare: 0.74,
+  /** The caged animal's wobble, degrees and ms. */
+  wobbleDeg: 5,
+  wobbleMs: 700,
+  /** A newly rescued animal hops this share of a slot, and sparkles this many stars. */
+  hopShare: 0.3,
+  sparkles: 6,
+  sparkleReach: 0.9,
+  sparkleMs: 520,
+  /** The medal ring around a newly rescued animal starts this much bigger and settles. */
+  ringFrom: 1.7,
+  /** The padlock on a caged animal, as a share of its slot. */
+  lockShare: 0.38,
+  /** The tint of a caged or far silhouette. */
+  silhouetteTint: 0x6b6f8c,
 } as const;
 
 /** The next place's number pin and the coins strewn along the road. */
