@@ -6,6 +6,8 @@ import { busRode } from '../../systems/funnel';
 import { TOUR_BUS_SCENE } from './bus.data';
 import type { ConcertBank } from './ConcertBank';
 import type { ConcertRun } from './concertFrame';
+import { nextPlaceId } from './concertRules';
+import { LIVE_HANDOVER_ON, LIVE_SCENE } from './live/live.data';
 import { carryPlay } from './playCarry';
 
 /** What the bus is told as it opens. */
@@ -22,5 +24,7 @@ export function leaveByBus(scene: Phaser.Scene, run: ConcertRun, bank: ConcertBa
   carryPlay(run); // play goes on across the hand-over: Poki hears no stop (only an ad or a pause stops it)
   busRode(run.placeId);
   const data: TourBusData = { fromId: run.placeId };
-  scene.scene.launch(TOUR_BUS_SCENE, data);
+  // Every place but the last hands over live; the road after the last place is the full-screen ride.
+  const live = LIVE_HANDOVER_ON && nextPlaceId(run.placeId) !== null;
+  scene.scene.launch(live ? LIVE_SCENE : TOUR_BUS_SCENE, data);
 }

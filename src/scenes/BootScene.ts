@@ -135,7 +135,7 @@ export class BootScene extends Phaser.Scene {
     const lean = this._leanToConcert();
     if (lean) {
       audioOrchestra.preload();
-      scheduleDeferredArt(this.game, ['ConcertScene', 'TourBus']);
+      scheduleDeferredArt(this.game, ['ConcertScene', 'LiveHandover', 'TourBus']);
     } else hideLoadingScreen();
     // A first-ever launch goes straight into the first gig (the owner, 2026-12-07, reversing the day
     // before: "for Poki to hook players from the beginning, maybe we need to get them blasting from

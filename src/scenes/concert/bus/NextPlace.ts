@@ -38,6 +38,11 @@ export class NextPlace {
     return this._nextId !== null;
   }
 
+  /** The id of the next place, or null after the last one. */
+  get nextId(): string | null {
+    return this._nextId;
+  }
+
   /** True once the next place has been built. */
   get ready(): boolean {
     return this._ready;

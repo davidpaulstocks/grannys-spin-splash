@@ -35,6 +35,7 @@ import * as poki from './poki';
 import { BootScene } from './scenes/BootScene';
 import { ConcertScene } from './scenes/ConcertScene';
 import { TourBus } from './scenes/concert/TourBus';
+import { LiveHandover } from './scenes/concert/live/LiveHandover';
 import { ResultsScene } from './scenes/ResultsScene';
 import { GranniesScene } from './scenes/GranniesScene';
 import { GameScene } from './scenes/GameScene';
@@ -113,6 +114,7 @@ async function boot(): Promise<void> {
       ShowScene,
       ConcertScene,
       TourBus,
+      LiveHandover,
       MapScene,
       ListenScene,
       HUDScene,

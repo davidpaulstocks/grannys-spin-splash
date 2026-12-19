@@ -47,9 +47,7 @@ import { RideExtras } from './complete/RideExtras';
 import { CONCERT_SCENE } from './concertRouting';
 import { nextPlaceId } from './concertRules';
 import { endCarried } from './playCarry';
-
-/** Rides taken in this session (the page's life): the first never asks for a commercial break. */
-let ridesThisSession = 0;
+import { countRide, isFirstRide } from './rideCount';
 
 export class TourBus extends Phaser.Scene {
   private _fromId = '';
@@ -76,7 +74,7 @@ export class TourBus extends Phaser.Scene {
     this._sped = false;
     this._begun = false;
     this._grant = null;
-    this._first = ridesThisSession === 0;
+    this._first = isFirstRide();
     this._startedAt = 0;
     this._stage = null;
     this._extras = null;
@@ -163,8 +161,7 @@ export class TourBus extends Phaser.Scene {
     await this._fade(1, phases.fadeIn);
     // The Concert underneath need not be drawn while the overlay stands over it.
     this.scene.get(CONCERT_SCENE).sys.setVisible(false);
-    ridesThisSession += 1;
-    if (busBreakDue(ridesThisSession)) {
+    if (busBreakDue(countRide())) {
       endCarried();
       await adManager.playCommercialBreak(AD_MUTE_HOOKS);
     }

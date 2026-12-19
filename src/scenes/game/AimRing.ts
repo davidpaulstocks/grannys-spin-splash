@@ -31,6 +31,8 @@ export class AimRing {
   /** Rings `spinner`, or hides the ring when null. */
   show(spinner: Spinner | null): void {
     const ring = this._ring;
+    // A destroyed ring (its scene restarted under a frame still running) has no geometry left to set.
+    if (!ring.active) return;
     if (!spinner) {
       this._targetId = null;
       ring.setVisible(false);

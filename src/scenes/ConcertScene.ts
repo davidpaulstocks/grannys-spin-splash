@@ -81,6 +81,7 @@ export class ConcertScene extends Phaser.Scene {
 
   /** Resolves the place (the one asked for, else the player's current one), Granny and the blaster. */
   init(data: Partial<ShowSceneData>): void {
+    this._built = false; // a restart keeps this object: the old kit (destroyed) must not be stepped while the art gate waits
     const save = loadCappedSave(saveManager, CONCERT_ECONOMY);
     this._world = showWorldFor(data.worldId ?? currentPlaceId(save) ?? DEFAULT_WORLD_ID);
     beginVisit(this._world.id); // a turn of the phone carries the band across (concert/resume)
