@@ -12,6 +12,7 @@ import {
   minuteReached,
   soundMeasured,
 } from '../../systems/funnel';
+import { saveManager } from '../../systems/SaveManager';
 import { sessionClock } from '../../systems/sessionClock';
 import type { SaveData } from '../../types/save';
 import type { ConcertBank } from './ConcertBank';
@@ -30,6 +31,9 @@ import type { WeatherKind } from './events/weather.data';
 import type { ConcertKit } from './concertKit.types';
 import type { ConcertRun } from './concertFrame';
 import { PassiveIncome, passiveLabel, passiveRate } from './passiveIncome';
+import { IdleAim } from './teach/IdleAim';
+import { idleAimTarget } from './teach/idleAimTarget';
+import { takeSizeRestart } from '../../utils/concertResize';
 import { SoundProbe } from './surprise/soundProbe';
 import { SurpriseLadder } from './surprise/SurpriseLadder';
 
@@ -49,6 +53,7 @@ export class ConcertExtras {
   private readonly _enemies: EnemyDirector;
   private readonly _motion: ConcertMotion;
   private readonly _flyers: FlyerDirector;
+  private readonly _idleAim: IdleAim;
   /** True while the padlocks' climax (or its freeze) owns the stage; set by the scene. */
   busy: () => boolean = () => false;
 
@@ -89,7 +94,13 @@ export class ConcertExtras {
       weatherRunning: () => this._weather.running !== null,
       enemyOut: () => this._enemies.out,
     });
-    concertStarted(_run.placeId);
+    // A restart for a change of screen size is the same visit: the funnel counts it once.
+    if (!takeSizeRestart()) concertStarted(_run.placeId);
+    this._idleAim = new IdleAim(
+      _kit.scene,
+      () => idleAimTarget(_kit),
+      () => saveManager.load().teachDone.length > 0,
+    );
   }
 
   /** The "+N/s" the HUD shows under the bank (empty until a place is restored). */
@@ -120,6 +131,7 @@ export class ConcertExtras {
     this._events.hold = ladder;
     this._weather.holdNatural = ladder;
     this._ladder.update();
+    this._idleAim.update();
     this._events.update(delta, run.started);
     this._enemies.update(delta, run.started && run.live);
     this._weather.update(delta, run.started);

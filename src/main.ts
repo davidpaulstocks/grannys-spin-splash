@@ -27,7 +27,7 @@ import type { EntranceDebug, RevealDebug } from './dev/revealDebug';
 import type { MapDebug } from './dev/mapDebug';
 import type { ConcertDebug } from './dev/concertDebug';
 import type { ShowDebug } from './dev/showDebug';
-import { restartWhenSettled } from './utils/settledRestart';
+import { ConcertLayoutWatch } from './utils/concertResize';
 import { setViewSize, view } from './utils/view';
 import * as poki from './poki';
 import { BootScene } from './scenes/BootScene';
@@ -104,11 +104,7 @@ async function boot(): Promise<void> {
   // call regardless of platform.
   poki.movePill(0, 24);
 
-  // BootScene boots first — preloads every launch sprite once so neither
-  // SplashScene nor GameScene ever shows a blank/partial frame waiting on
-  // art (splash → game → game over → splash after that, Sprint 5 exit
-  // criteria). HUDScene is registered but not started here — GameScene
-  // launches it itself once it's running.
+  // BootScene boots first and preloads the launch art; HUDScene is launched by the scene that needs it.
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     backgroundColor: BACKGROUND_COLOUR,
@@ -147,7 +143,10 @@ async function boot(): Promise<void> {
   // registered for that event first, so the camera exists by the time this runs.
   game.events.once(Phaser.Core.Events.READY, () => {
     for (const scene of game.scene.scenes) {
-      scene.events.on(Phaser.Scenes.Events.START, () => fitCameraToLogicalSize(scene));
+      scene.events.on(Phaser.Scenes.Events.START, () => {
+        fitCameraToLogicalSize(scene);
+        if (scene.scene.key === 'ConcertScene') concertLayout.noteStart();
+      });
       if (scene.cameras?.main) fitCameraToLogicalSize(scene);
     }
   });
@@ -163,11 +162,12 @@ async function boot(): Promise<void> {
     'ListenScene',
     'MapScene',
   ];
+  const concertLayout = new ConcertLayoutWatch(view);
   /**
    * A gig cannot be re-laid while it runs: when the screen is turned it starts again from the
    * count-in. The results screen is built for one way up, so a turn shows the same result again.
    */
-  const RESTARTED_ON_TURN = ['GameScene', 'ShowScene', 'ConcertScene', 'ResultsScene'];
+  const RESTARTED_ON_TURN = ['GameScene', 'ShowScene', 'ResultsScene'];
   /**
    * Fits the canvas to the page as it is now. Poki's Inspector showed the game cropped, or left
    * small, after it changed the size of the frame the game sits in: the canvas kept the size from
@@ -193,10 +193,11 @@ async function boot(): Promise<void> {
     for (const scene of game.scene.getScenes(true)) {
       fitCameraToLogicalSize(scene);
       const key = scene.scene.key;
-      if (RELAID_SCENES.includes(key)) scene.scene.restart();
+      if (key === 'ConcertScene') concertLayout.onResize(scene, turned);
+      else if (RELAID_SCENES.includes(key)) scene.scene.restart();
       else if (turned && RESTARTED_ON_TURN.includes(key)) {
         scene.scene.restart(scene.scene.settings.data);
-      } else if (key === 'ConcertScene') restartWhenSettled(scene);
+      }
     }
   };
   // A frame that is animated to its new size can fire its last resize event before it has

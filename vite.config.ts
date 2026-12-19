@@ -34,7 +34,8 @@ export default defineConfig({
       // Explicitly no externals: phaser, fonts, etc. all get bundled.
       external: [],
       output: {
-        manualChunks: undefined,
+        // Phaser in its own file: it downloads beside the game's code and stays cached across releases.
+        manualChunks: (id: string) => (id.includes('node_modules/phaser') ? 'phaser' : undefined),
       },
     },
   },
