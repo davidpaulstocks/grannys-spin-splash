@@ -49,7 +49,6 @@ import { nextPlaceId } from './concertRules';
 
 /** Rides taken in this session (the page's life): the first never asks for a commercial break. */
 let ridesThisSession = 0;
-
 const READY_POLL_MS = 60;
 /** The loading screen only shows if the next place is still not ready after this long. */
 const LOADING_AFTER_MS = 250;
@@ -143,7 +142,6 @@ export class TourBus extends Phaser.Scene {
     const route = this._route;
     const save = saveManager.load();
     if (!route) return this._finish();
-    // The place-complete beat fills the first phase: long for the first place, crisp after.
     const phases = {
       ...ridePhases(this._plan.chest, this._first),
       linger: lingerMs(placeNumber(this._fromId)),
