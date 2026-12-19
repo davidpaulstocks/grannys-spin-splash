@@ -4,6 +4,8 @@
  * them to leave alone), and the single WHIZZER and FALLER. Rules in flyerRules.ts.
  */
 
+import { EARLY_FIRST_WAVE_MS } from '../early/early.data';
+
 export type FlyerKind = 'lob' | 'whizzer' | 'faller' | 'dud';
 
 /** Pixels a second squared a lobbed musician falls back with, and a faller's. */
@@ -64,8 +66,8 @@ export const FALLER_PAY_SHARE = 0.015;
 /** A hit on a musician fills its own seat's instrument by this much. */
 export const FLYER_FILL = 40;
 
-/** When things are sent, ms of the place's play: the first wave (the Garden's is a later, easier bonus round), the gaps between, the singles. */
-export const FIRST_WAVE_MS = { garden: 150_000, other: 90_000 } as const;
+/** When things are sent, ms of the place's play: the first wave (the Garden's is the first minute's script: see early/early.data.ts), the gaps between, the singles. */
+export const FIRST_WAVE_MS = { garden: EARLY_FIRST_WAVE_MS, other: 90_000 } as const;
 export const WAVE_GAP_MS = { min: 60_000, max: 90_000 } as const;
 export const FIRST_SINGLE_MS = 40_000;
 export const SINGLE_GAP_MS = { min: 45_000, max: 75_000 } as const;

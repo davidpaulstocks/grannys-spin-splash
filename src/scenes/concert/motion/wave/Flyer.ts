@@ -69,7 +69,7 @@ export class Flyer {
     return {
       x: p.x,
       y: p.y,
-      hitRadius: FLYER_HIT_PX[this.launch.kind],
+      hitRadius: FLYER_HIT_PX[this.launch.kind] * (this.launch.hitScale ?? 1),
       lead: (s) => pointAt(this.launch, this.age(now) + s * 1000),
     };
   }

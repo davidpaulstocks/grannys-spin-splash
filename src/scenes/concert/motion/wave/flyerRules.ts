@@ -47,6 +47,10 @@ export interface Launch {
   readonly lifeMs: number;
   /** The peak (lobs): the moment, ms after launch. */
   readonly peakMs: number;
+  /** The first-minute script's: hit radius as a share of the usual (1 when absent). */
+  readonly hitScale?: number;
+  /** True for a pop-up of the first-minute script (it pays as a pop-up, not as a wave's note or a single). */
+  readonly popup?: boolean;
 }
 
 /** The area a wall may use. */
@@ -90,7 +94,7 @@ export function waveDuds(placeIndex: number): number {
 }
 
 /** A lob whose peak is at (`px`, `py`) `upS` seconds after its throw, drifting `drift` px a second. */
-function lobTo(
+export function lobTo(
   t0: number,
   px: number,
   py: number,
@@ -124,11 +128,12 @@ export function buildWave(
   area: WallBox,
   beatMs: number,
   rand: () => number,
+  opening?: { readonly notes: number; readonly spacingMs: number; readonly hitScale: number },
 ): readonly Launch[] {
-  const notes = waveNotes(placeIndex);
-  const duds = waveDuds(placeIndex);
+  const notes = opening?.notes ?? waveNotes(placeIndex);
+  const duds = opening ? 0 : waveDuds(placeIndex);
   const total = notes + duds;
-  const beats = Math.max(1, Math.ceil(WAVE_MIN_SPACING_MS / beatMs));
+  const beats = Math.max(1, Math.ceil((opening?.spacingMs ?? WAVE_MIN_SPACING_MS) / beatMs));
   const spacing = beats * beatMs;
   const upS = placeIndex === 0 ? GARDEN_LOB_UP_S : LOB_UP_S;
   // The dud's places in the order: never first (so the wave starts clean) nor last.
@@ -147,14 +152,15 @@ export function buildWave(
     const drift = (rand() - 0.5) * 2 * LOB_DRIFT_PX_S;
     const apex = WAVE_LEAD_IN_MS + i * spacing;
     const kind: FlyerKind = dudAt.has(i) ? 'dud' : 'lob';
-    out.push(lobTo(apex - upS * MS, px, py, upS, drift, kind));
+    const launch = lobTo(apex - upS * MS, px, py, upS, drift, kind);
+    out.push(opening ? { ...launch, hitScale: opening.hitScale } : launch);
   }
   return out;
 }
 
 /** A whizzer: a streak across the wall from one side, in 1.2 to 1.8 seconds. */
-export function buildWhizzer(area: WallBox, rand: () => number): Launch {
-  const seconds = WHIZZ_S.min + rand() * (WHIZZ_S.max - WHIZZ_S.min);
+export function buildWhizzer(area: WallBox, rand: () => number, slowS?: number): Launch {
+  const seconds = slowS ?? WHIZZ_S.min + rand() * (WHIZZ_S.max - WHIZZ_S.min);
   const fromLeft = rand() < 0.5;
   const margin = 70;
   const span = area.width + margin * 2;
@@ -174,8 +180,8 @@ export function buildWhizzer(area: WallBox, rand: () => number): Launch {
 }
 
 /** A faller: dropped from above the wall, hit on the way down. */
-export function buildFaller(area: WallBox, rand: () => number): Launch {
-  const g = FALLER_GRAVITY;
+export function buildFaller(area: WallBox, rand: () => number, gravityShare = 1): Launch {
+  const g = FALLER_GRAVITY * gravityShare;
   const fall = area.height + 120;
   return {
     kind: 'faller',

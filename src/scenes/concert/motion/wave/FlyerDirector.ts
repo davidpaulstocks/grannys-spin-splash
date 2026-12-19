@@ -12,22 +12,32 @@ import { audioOrchestra } from '../../../../audio/AudioOrchestra';
 import { SPRITE_KEYS } from '../../../../assets/keys';
 import { LOW_POWER } from '../../../../config';
 import { wallAreaFor } from '../../../../entities/world/wallBuilder';
-import { singleStarted, waveFinished, waveStarted } from '../../../../systems/waveFunnel';
-import { addBaked } from '../../../../utils/bake';
+import { setLeadGain } from '../../../../entities/waterParticle/leadAim';
+import {
+  earlyWaveStarted,
+  singleStarted,
+  waveStarted,
+} from '../../../../systems/waveFunnel';
 import type { ConcertKit } from '../../concertKit.types';
+import {
+  EARLY_PAY_FULL_BY_MS,
+  EARLY_WAVE_HIT_SCALE,
+  EARLY_WAVE_SPACING_MS,
+} from '../early/early.data';
+import { EarlyPurse } from '../early/EarlyPurse';
+import { earlyPayScale, earlyWaveNotes, earlyWaves, leadGainAt } from '../early/earlyScript';
 import {
   MAX_FLYERS_ALIVE,
   MAX_FLYERS_LOW_POWER,
   WAVE_LEAD_IN_MS,
   type FlyerKind,
 } from './flyer.data';
-import { bakeFlyerArt, FLYER_KEY } from './flyerArt';
 import {
   buildFaller,
   buildWave,
   buildWhizzer,
-  pointAt,
   seeded,
+  waveNotes,
   waveOutcome,
   type Launch,
 } from './flyerRules';
@@ -35,12 +45,12 @@ import { openingFlyers, stepFlyers, type FlyerClock } from './flyerSchedule';
 import { Flyer } from './Flyer';
 import type { FlyerTarget } from './FlyerPort';
 import { payHit } from './flyerHit';
-import { waveEnd } from './waveFx';
+import { PopupRunner } from './PopupRunner';
+import { settleWave } from './waveFinish';
+import { ghostDots, shimmer } from './waveGhosts';
 
 const GHOST_DOTS = 5;
 const GHOST_DOTS_LOW = 2;
-const GHOST_DEPTH = 40;
-const FINISH_COINS = 6;
 
 interface Wave {
   readonly launches: readonly Launch[];
@@ -62,6 +72,10 @@ export class FlyerDirector {
   private readonly _rand: () => number;
   private readonly _area;
   private readonly _beatMs: number;
+  private readonly _popups: PopupRunner;
+  private readonly _purse: EarlyPurse;
+  private _sentWaves = 0;
+  private _playMs = 0;
 
   constructor(
     private readonly _kit: ConcertKit,
@@ -75,6 +89,15 @@ export class FlyerDirector {
     this._beatMs = 60000 / Math.max(40, bpm);
     this._clock = openingFlyers(_placeIndex);
     bakeFlyerArt(_kit.scene);
+    this._purse = new EarlyPurse(_placeIndex);
+    this._popups = new PopupRunner(
+      _kit.scene,
+      _placeIndex,
+      this._area,
+      this._beatMs,
+      this._rand,
+      (launch, pick) => this._spawn(launch, pick),
+    );
     _kit.flyers.onHit = (t) => this._onHit(t);
     _kit.flyers.finger = () => _kit.input.isTouchAim();
     _kit.scene.events.once('shutdown', () => this.destroy());
@@ -83,6 +106,25 @@ export class FlyerDirector {
   /** True while a wave is on. */
   get waveOut(): boolean {
     return this._wave !== null;
+  }
+
+  private get anyOutExceptPopups(): boolean {
+    return this._wave !== null || this._flyers.length > 0;
+  }
+
+  private _visitorOut(): boolean {
+    const v = this._kit.visitors;
+    return v.hasLive('treat') || v.hasLive('sitter') || v.hasLive('blocker');
+  }
+
+  /** True while a wave, a pop-up or any thrown musician is out: nothing else should start. */
+  get anyOut(): boolean {
+    return this._wave !== null || this._popups.out || this._flyers.length > 0;
+  }
+
+  /** The first minute's pop-ups sent so far (dev tools and tests). */
+  get popupsSent(): number {
+    return this._popups.sent;
   }
 
   /** What is in flight (dev tools and tests). */
@@ -97,15 +139,23 @@ export class FlyerDirector {
     };
   }
 
-  /** One frame. `blocked` says something else owns the stage (an enemy, an offer, a climax, the bus, a guest or a front). */
-  update(playMs: number, live: boolean, blocked: boolean): void {
+  /**
+   * One frame. `blocked` says something else owns the stage (an enemy, an offer, a climax, the bus, a
+   * guest or a front); `ladderHold` is the new-player surprise ladder holding events back, which
+   * the Garden's first-minutes script ignores (it is part of that ladder's opening).
+   */
+  update(playMs: number, live: boolean, blocked: boolean, ladderHold = false): void {
     const now = this._kit.scene.time.now;
+    this._playMs = playMs;
+    setLeadGain(leadGainAt(this._placeIndex, playMs));
+    const early = earlyWaves(this._placeIndex, playMs);
+    const held = blocked || (ladderHold && !early) || (early && this._visitorOut());
     if (live) {
       const next = stepFlyers(
         this._clock,
         {
           playMs,
-          blocked,
+          blocked: held || this._popups.out,
           waveOut: this._wave !== null,
           singleOut: this._flyers.some((f) => f.launch.kind !== 'lob' && f.launch.kind !== 'dud'),
         },
@@ -115,6 +165,7 @@ export class FlyerDirector {
       if (next.send === 'wave') this.sendWave();
       else if (next.send === 'single') this.sendSingle(this._rand() < 0.5 ? 'whizzer' : 'faller');
     }
+    this._popups.update(playMs, live, held || this.anyOutExceptPopups, now);
     this._advanceWave(now);
     for (const f of [...this._flyers]) {
       if (f.hit) continue;
@@ -128,20 +179,31 @@ export class FlyerDirector {
   /** Starts a wave now (the schedule's or the dev tools'); false when one is out. */
   sendWave(): boolean {
     if (this._wave) return false;
-    const launches = buildWave(this._placeIndex, this._area, this._beatMs, this._rand);
+    const early = earlyWaves(this._placeIndex, this._playMs);
+    const opening = early
+      ? {
+          notes: earlyWaveNotes(this._placeIndex, this._sentWaves, waveNotes(this._placeIndex)),
+          spacingMs: EARLY_WAVE_SPACING_MS,
+          hitScale: EARLY_WAVE_HIT_SCALE,
+        }
+      : undefined;
+    const launches = buildWave(this._placeIndex, this._area, this._beatMs, this._rand, opening);
     const now = this._kit.scene.time.now;
     const dots = LOW_POWER ? GHOST_DOTS_LOW : GHOST_DOTS;
+    this._sentWaves++;
     this._wave = {
       launches,
       startedAt: now,
-      ghosts: launches.map((l) => this._ghostsFor(l, dots)),
+      ghosts: launches.map((l) => ghostDots(this._kit.scene, l, dots)),
       notes: launches.filter((l) => l.kind === 'lob').length,
       spawned: 0,
       hit: 0,
       dudHits: 0,
       combo: { count: 0, lastAt: Number.NEGATIVE_INFINITY },
-      treatSent: false,
+      // The early waves bring no treat of their own: the ladder's treat is the first minutes' one.
+      treatSent: early,
     };
+    if (early) earlyWaveStarted();
     // The drum roll leans into the first throw.
     audioOrchestra.onFrenzyNear();
     waveStarted();
@@ -160,22 +222,19 @@ export class FlyerDirector {
     return true;
   }
 
-  private _cap(): number {
-    return LOW_POWER ? MAX_FLYERS_LOW_POWER : MAX_FLYERS_ALIVE;
+  /** The third-star figure early events are paid from: a tenth of it in the first minutes, easing to the whole. */
+  private _scaledThird(): number {
+    return this._third() * earlyPayScale(this._placeIndex, this._playMs);
   }
 
-  private _ghostsFor(l: Launch, dots: number): Phaser.GameObjects.Image[] {
-    const out: Phaser.GameObjects.Image[] = [];
-    for (let k = 1; k <= dots; k++) {
-      const p = pointAt(l, (l.peakMs * k) / dots);
-      out.push(
-        addBaked(this._kit.scene, FLYER_KEY.dot)
-          .setPosition(p.x, p.y)
-          .setDepth(GHOST_DEPTH)
-          .setAlpha(0.6),
-      );
-    }
-    return out;
+  /** Clips an early event's pay to the first minutes' purse; the identity once they are past. */
+  private _clip(): (pay: number) => number {
+    const early = this._placeIndex === 0 && this._playMs < EARLY_PAY_FULL_BY_MS;
+    return early ? (pay) => this._purse.clip(pay) : (pay) => pay;
+  }
+
+  private _cap(): number {
+    return LOW_POWER ? MAX_FLYERS_LOW_POWER : MAX_FLYERS_ALIVE;
   }
 
   private _spawn(launch: Launch, pick: number): Flyer | null {
@@ -203,8 +262,7 @@ export class FlyerDirector {
     if (!w) return;
     const elapsed = now - w.startedAt;
     // Ghost trails shimmer until their musician is thrown.
-    const pulse = 0.45 + 0.25 * Math.sin(elapsed / 90);
-    w.ghosts.forEach((dots) => dots.forEach((d) => d.setAlpha(pulse)));
+    shimmer(w.ghosts, elapsed);
     while (w.spawned < w.launches.length && (w.launches[w.spawned]?.t0 ?? Infinity) <= elapsed) {
       const launch = w.launches[w.spawned] as Launch;
       for (const d of w.ghosts[w.spawned] ?? []) d.destroy();
@@ -235,22 +293,8 @@ export class FlyerDirector {
     if (!w || w.spawned < w.launches.length) return;
     if (this._flyers.some((f) => f.launch.kind === 'lob' || f.launch.kind === 'dud')) return;
     this._wave = null;
-    const outcome = waveOutcome(w.notes, w.hit, w.dudHits, this._third());
-    const a = this._area;
-    if (outcome.bonus > 0) {
-      const row = (k: number): { x: number; y: number } => ({
-        x: a.x + (a.width * (k + 0.5)) / FINISH_COINS,
-        y: a.y + a.height / 2,
-      });
-      this._kit.pay.payBurst(
-        Array.from({ length: FINISH_COINS }, (_, k) => row(k)),
-        outcome.bonus,
-      );
-    }
-    if (outcome.result === 'perfect' || outcome.result === 'cleared')
-      audioOrchestra.accent('cheer');
-    waveEnd(this._kit.scene, a.x + a.width / 2, a.y + a.height * 0.4, outcome.result);
-    waveFinished(outcome.result);
+    const outcome = waveOutcome(w.notes, w.hit, w.dudHits, this._scaledThird());
+    settleWave(this._kit, this._area, outcome.result, this._clip()(outcome.bonus));
   }
 
   private _drop(f: Flyer): void {
@@ -267,10 +311,10 @@ export class FlyerDirector {
     const kit = this._kit;
     const now = kit.scene.time.now;
     const p = f.at(now);
-    const third = this._third();
+    const third = this._scaledThird();
     const kind = f.launch.kind;
     const w = this._wave;
-    payHit({ kit, flyer: f, wave: w, point: p, now, third });
+    payHit({ kit, flyer: f, wave: w, point: p, now, third, clip: this._clip() });
     kit.scene.tweens.add({
       targets: f.view,
       scale: kind === 'dud' ? 0.6 : 1.6,
@@ -286,6 +330,8 @@ export class FlyerDirector {
     this._flyers.length = 0;
     for (const dots of this._wave?.ghosts ?? []) for (const d of dots) d.destroy();
     this._wave = null;
+    this._popups.destroy();
+    setLeadGain(1);
     this._kit.flyers.set([]);
   }
 }

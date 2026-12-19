@@ -2,6 +2,7 @@
 
 import { audioOrchestra } from '../../../../audio/AudioOrchestra';
 import type { ConcertKit } from '../../concertKit.types';
+import { POPUP_PAY_SHARE, POPUP_PEAK_BONUS } from '../early/early.data';
 import { COMBO_CAP, FALLER_PAY_SHARE, FLYER_FILL, WHIZZER_PAY_SHARE } from './flyer.data';
 import type { Flyer } from './Flyer';
 import { atPeak, comboAfterDud, comboStep, dudCost, notePay } from './flyerRules';
@@ -25,10 +26,12 @@ export interface HitInput {
   readonly point: { x: number; y: number };
   readonly now: number;
   readonly third: number;
+  /** Clips what an early event may pay (the first minute's purse); absent means no cap. */
+  readonly clip?: (pay: number) => number;
 }
 
 /** Applies one hit: a dud costs coins and half the combo; a musician pays (more at the peak, more in a combo). */
-export function payHit({ kit, flyer: f, wave: w, point: p, now, third }: HitInput): void {
+export function payHit({ kit, flyer: f, wave: w, point: p, now, third, clip }: HitInput): void {
   const kind = f.launch.kind;
   if (kind === 'dud') {
     kit.pay.steal(dudCost(third), p);
@@ -45,9 +48,13 @@ export function payHit({ kit, flyer: f, wave: w, point: p, now, third }: HitInpu
     combo = w.combo.count;
     pay = notePay(combo, third);
     if (atPeak(f.launch, f.age(now), PEAK_HALF_MS)) pay = Math.round(pay * PEAK_BONUS);
+  } else if (f.launch.popup) {
+    pay = Math.round(third * POPUP_PAY_SHARE);
+    if (atPeak(f.launch, f.age(now), PEAK_HALF_MS)) pay = Math.round(pay * POPUP_PEAK_BONUS);
   } else {
     pay = Math.round(third * (kind === 'whizzer' ? WHIZZER_PAY_SHARE : FALLER_PAY_SHARE));
   }
+  if (clip) pay = clip(pay);
   kit.pay.payBurst([p], pay);
   hitBurst(kit.scene, p.x, p.y, pay, Math.min(combo, COMBO_CAP));
   audioOrchestra.onSpinnerHit(f.seat);

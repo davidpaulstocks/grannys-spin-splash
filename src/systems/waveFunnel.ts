@@ -17,3 +17,14 @@ export function waveFinished(result: string): void {
 export function singleStarted(kind: string): void {
   poki.measure('wave', kind, 'start');
 }
+
+/** One of the first minute's pop-ups was sent: `motion/popup/start`, and its kind as `wave/popup-<kind>/start`. */
+export function popupStarted(kind: string): void {
+  poki.measure('motion', 'popup', 'start');
+  poki.measure('wave', `popup-${kind}`, 'start');
+}
+
+/** One of the Garden's early waves began (`wave/early/start`; the plain `wave/wave/start` is sent too). */
+export function earlyWaveStarted(): void {
+  poki.measure('wave', 'early', 'start');
+}

@@ -5,6 +5,7 @@
  */
 
 import type { VisitorAimPoint } from '../../../../entities/visitor/Visitor';
+import { leadGain } from '../../../../entities/waterParticle/leadAim';
 import type { WaterParticle } from '../../../../entities/waterParticle/WaterParticle';
 import { AIM_LOOKAHEAD_S, FINGER_HIT_SCALE, PRESS_PAD_PX } from './flyer.data';
 
@@ -36,7 +37,7 @@ export class FlyerPort {
   /** The aim points the fire control may lock onto: a moment ahead, so the water leads a fast one. */
   public get aimPoints(): readonly VisitorAimPoint[] {
     return this._targets.map((t) => {
-      const ahead = t.lead(AIM_LOOKAHEAD_S);
+      const ahead = t.lead(AIM_LOOKAHEAD_S * leadGain());
       return {
         x: ahead.x,
         y: ahead.y,

@@ -11,6 +11,19 @@ export interface Point {
   readonly y: number;
 }
 
+/** How many times as far as usual the aim leads a mover (a first player's opening minute makes it more: the scene sets it each frame). */
+let _gain = 1;
+
+/** Sets how far the aim leads a mover, as a multiple of the usual (1 is the usual). */
+export function setLeadGain(gain: number): void {
+  _gain = Math.max(0, gain);
+}
+
+/** How far the aim leads a mover now, as a multiple of the usual. */
+export function leadGain(): number {
+  return _gain;
+}
+
 /** How many times the aim point and the flight time are made to agree. */
 export const LEAD_PASSES = 3;
 
@@ -25,13 +38,14 @@ export function leadAimPoint(
   target: Point,
   leadAt: (seconds: number) => Point | null,
   flightFor: (distPx: number) => number,
+  gain = _gain,
 ): Point {
   let result = aim;
   for (let pass = 0; pass < LEAD_PASSES; pass++) {
     const dist = Math.hypot(result.x - origin.x, result.y - origin.y);
     const ahead = leadAt(flightFor(Math.max(10, dist)));
     if (!ahead) return aim;
-    result = { x: aim.x + (ahead.x - target.x), y: aim.y + (ahead.y - target.y) };
+    result = { x: aim.x + (ahead.x - target.x) * gain, y: aim.y + (ahead.y - target.y) * gain };
   }
   return result;
 }

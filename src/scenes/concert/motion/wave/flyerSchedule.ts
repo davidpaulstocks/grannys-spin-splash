@@ -1,5 +1,6 @@
 /** When a wave or a single thrown musician is sent (pure, unit-tested). */
 
+import { EARLY_WAVE_GAP_MS, EARLY_WAVES_UNTIL_MS } from '../early/early.data';
 import {
   FIRST_SINGLE_MS,
   FIRST_WAVE_MS,
@@ -12,6 +13,10 @@ import {
 export interface FlyerClock {
   readonly nextWaveMs: number;
   readonly nextSingleMs: number;
+  /** The Garden's: its small early waves come at the first minutes' rhythm until `EARLY_WAVES_UNTIL_MS`. */
+  readonly early: boolean;
+  /** How many waves have been sent (the early waves' sizes follow it). */
+  readonly waveNo: number;
 }
 
 /** The schedule of a place that has just opened. */
@@ -19,6 +24,8 @@ export function openingFlyers(placeIndex: number): FlyerClock {
   return {
     nextWaveMs: placeIndex === 0 ? FIRST_WAVE_MS.garden : FIRST_WAVE_MS.other,
     nextSingleMs: placeIndex >= SINGLES_FROM_PLACE ? FIRST_SINGLE_MS : Number.POSITIVE_INFINITY,
+    early: placeIndex === 0,
+    waveNo: 0,
   };
 }
 
@@ -39,13 +46,16 @@ export function stepFlyers(
 ): { readonly send: 'wave' | 'single' | null; readonly clock: FlyerClock } {
   if (i.blocked || i.waveOut) return { send: null, clock: c };
   if (i.playMs >= c.nextWaveMs) {
-    const gap = WAVE_GAP_MS.min + rand() * (WAVE_GAP_MS.max - WAVE_GAP_MS.min);
+    const g = c.early && i.playMs < EARLY_WAVES_UNTIL_MS ? EARLY_WAVE_GAP_MS : WAVE_GAP_MS;
+    const gap = g.min + rand() * (g.max - g.min);
     // A single never lands on the heels of a wave.
     return {
       send: 'wave',
       clock: {
+        ...c,
         nextWaveMs: i.playMs + gap,
         nextSingleMs: Math.max(c.nextSingleMs, i.playMs + gap / 2),
+        waveNo: c.waveNo + 1,
       },
     };
   }
