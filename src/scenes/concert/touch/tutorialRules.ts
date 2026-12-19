@@ -12,6 +12,7 @@ import {
   TUT_MAX_REPLAYS,
   TUT_NO_DRAG_MS,
   TUT_PRESS_DOWN_MS,
+  TUT_REACH_TRAVEL_SHARE,
 } from './tutorial.data';
 
 /** Arrow order: up, left, down, right. */
@@ -55,10 +56,14 @@ export function tutorialWants(f: TutFacts): 'full' | 'short' | null {
 
 /** One frame of the demo. Offsets are unit-length at most: multiply by the travel. */
 export interface TutFrame {
-  readonly phase: 'rest' | 'press' | 'move' | 'lift';
+  readonly phase: 'rest' | 'press' | 'move' | 'reach' | 'lift';
   /** The arrow lit by the move beat (0 up, 1 left, 2 down, 3 right), or -1. */
   readonly lit: number;
   readonly offset: { readonly x: number; readonly y: number };
+  /** 0..1 how far the crosshair has travelled from the middle of the wall onto the objective (only in the reach beat). */
+  readonly reach: number;
+  /** The crosshair is resting on the objective: the press ripple shows. */
+  readonly ripple: boolean;
   /** 0 hand up, 1 pressed on the gun. */
   readonly handDown: number;
   readonly handAlpha: number;
@@ -72,7 +77,7 @@ export interface TutFrame {
 /** Length of one round, ms (without the loop gap). */
 export function tutorialLength(short: boolean): number {
   const b = short ? TUT_BEATS_SHORT : TUT_BEATS_FULL;
-  return b.rest + b.press + b.dir * 4 + b.lift;
+  return b.rest + b.press + b.dir * 4 + b.reach + b.lift;
 }
 
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
@@ -81,7 +86,16 @@ const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 export function tutorialFrame(ms: number, short: boolean): TutFrame {
   const b = short ? TUT_BEATS_SHORT : TUT_BEATS_FULL;
   const none = { x: 0, y: 0 };
-  const base = { lit: -1, offset: none, handDown: 0, handAlpha: 1, jet: false, arrows: 1 };
+  const base = {
+    lit: -1,
+    offset: none,
+    handDown: 0,
+    handAlpha: 1,
+    jet: false,
+    arrows: 1,
+    reach: 0,
+    ripple: false,
+  };
   if (ms >= tutorialLength(short)) {
     return { ...base, phase: 'lift', handAlpha: 0, arrows: 0, done: true };
   }
@@ -109,12 +123,27 @@ export function tutorialFrame(ms: number, short: boolean): TutFrame {
     };
   }
   t -= b.dir * 4;
+  if (t < b.reach) {
+    const travel = clamp01(t / (b.reach * TUT_REACH_TRAVEL_SHARE));
+    const smooth = travel * travel * (3 - 2 * travel);
+    return {
+      ...base,
+      phase: 'reach',
+      handDown: 1,
+      jet: true,
+      reach: smooth,
+      ripple: travel >= 1,
+      done: false,
+    };
+  }
+  t -= b.reach;
   const f = clamp01(t / b.lift);
   return {
     ...base,
     phase: 'lift',
     handDown: 1 - clamp01(t / (b.lift * 0.4)),
     handAlpha: 1 - f,
+    reach: 1,
     arrows: 1 - f,
     done: false,
   };

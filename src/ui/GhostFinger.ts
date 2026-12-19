@@ -16,6 +16,7 @@ import Phaser from 'phaser';
 import { SPRITE_KEYS } from '../assets/keys';
 import { COLOUR } from '../utils/colour';
 import { EASE } from '../utils/tween';
+import { HAND_DISPLAY_HEIGHT, HAND_TIP } from './hand.data';
 
 const PRESS_MS = 460;
 const LIFT_MS = 300;
@@ -43,7 +44,7 @@ const PALM_HEIGHT = 32;
 const OUTLINE_WIDTH = 3;
 const ALPHA = 0.9;
 /** The painted hand: its height on screen before `HAND_SCALE`, and where its fingertip is in the picture. */
-const PAINTED = { height: 124, tipX: 0.292, tipY: 0.03 } as const;
+const PAINTED = { height: HAND_DISPLAY_HEIGHT, tipX: HAND_TIP.x, tipY: HAND_TIP.y } as const;
 
 /** Draws the hand with its fingertip at the origin, so the container's position *is* the touch point. */
 function drawHand(g: Phaser.GameObjects.Graphics): void {

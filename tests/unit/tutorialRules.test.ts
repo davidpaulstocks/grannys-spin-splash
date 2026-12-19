@@ -68,8 +68,21 @@ describe('tutorialFrame', () => {
     expect(mid.offset.y).toBeCloseTo(-1);
     expect(tutorialFrame(start + b.dir * 1.5, false).offset.x).toBeCloseTo(-1);
   });
-  it('lifts at the end: no water, arrows fade, then done', () => {
+  it('after the four directions the crosshair travels onto the objective and rests on it with a ripple', () => {
     const start = b.rest + b.press + b.dir * 4;
+    expect(tutorialFrame(start, false).reach).toBe(0);
+    const mid = tutorialFrame(start + b.reach * 0.3, false);
+    expect(mid.phase).toBe('reach');
+    expect(mid.reach).toBeGreaterThan(0);
+    expect(mid.reach).toBeLessThan(1);
+    expect(mid.ripple).toBe(false);
+    const rest = tutorialFrame(start + b.reach * 0.9, false);
+    expect(rest.reach).toBe(1);
+    expect(rest.ripple).toBe(true);
+    expect(rest.jet).toBe(true);
+  });
+  it('lifts at the end: no water, arrows fade, then done', () => {
+    const start = b.rest + b.press + b.dir * 4 + b.reach;
     const lift = tutorialFrame(start + 10, false);
     expect(lift.jet).toBe(false);
     expect(lift.arrows).toBeLessThan(1);

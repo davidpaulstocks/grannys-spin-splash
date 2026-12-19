@@ -1,5 +1,5 @@
 /**
- * A soft bouncing hand that points at the empty chair while a desktop player's mouse is off the
+ * A soft bouncing hand that points at the objective (the empty chair, a pop-up in flight...) while a desktop player's mouse is off the
  * game (outside the canvas, or a first-ever launch that has not moved it for six seconds): icon
  * only, no words. It never takes a press. Rules: mouseCoachRules.ts.
  */
@@ -9,14 +9,14 @@ import Phaser from 'phaser';
 import { handPicture } from '../../../ui/GhostFinger';
 import { BAKED_SCALE } from '../../../utils/bake';
 import type { ConcertKit } from '../concertKit.types';
+import type { ObjectiveGuide } from './ObjectiveGuide';
 import { mouseCoachShows } from './mouseCoachRules';
 import { TEACH_DEPTH } from './teach.data';
 import { pulseRing } from './teachArt';
 
-/** The hand rests this far (px) down and right of its target and bobs toward it. */
+/** The hand rests this far (px) down and right of its target and bobs onto it: at the bottom of each bob its fingertip is exactly on the target. */
 const HAND_REST = { x: 70, y: 90 } as const;
 const BOB_PERIOD_MS = 800;
-const BOB_PX = 22;
 const HAND_SCALE = 1.1;
 const FADE_MS = 200;
 const RING_DEFAULT_RADIUS = 46;
@@ -31,6 +31,7 @@ export class MouseCoach {
   constructor(
     private readonly _kit: ConcertKit,
     private readonly _firstEver: boolean,
+    private readonly _objective: ObjectiveGuide,
   ) {
     const scene = _kit.scene;
     this._openedAt = scene.time.now;
@@ -52,9 +53,12 @@ export class MouseCoach {
   update(now: number): void {
     const kit = this._kit;
     if (kit.input.hasAimed()) this._aimedEver = true;
-    const target = kit.ghost.spot ?? this._wallCentre();
+    const target = this._objective.objective;
+    const at = this._objective.point;
     const wanted =
       target !== null &&
+      at !== null &&
+      !this._objective.settled &&
       mouseCoachShows({
         touch: kit.input.isTouchAim(),
         outside: kit.input.mouseOutside(),
@@ -71,20 +75,12 @@ export class MouseCoach {
         duration: FADE_MS,
       });
     }
-    if (!wanted || !target) return;
-    const bob = Math.abs(Math.sin((now / BOB_PERIOD_MS) * Math.PI)) * BOB_PX;
-    this._hand.setPosition(target.x + HAND_REST.x - bob, target.y + HAND_REST.y - bob);
-    const radius = 'radius' in target ? target.radius : RING_DEFAULT_RADIUS;
+    if (!wanted || !target || !at) return;
+    // 1 at rest (hand off to the side), 0 pressed (fingertip on the target's centre).
+    const away = 1 - Math.abs(Math.sin((now / BOB_PERIOD_MS) * Math.PI));
+    this._hand.setPosition(at.x + HAND_REST.x * away, at.y + HAND_REST.y * away);
     this._ring
-      .setPosition(target.x, target.y)
-      .setScale((BAKED_SCALE * (radius + 8)) / RING_DEFAULT_RADIUS);
-  }
-
-  /** Where to point when no chair is out: the middle of the seated band. */
-  private _wallCentre(): { x: number; y: number } | null {
-    const seats = this._kit.wall.spinners;
-    if (seats.length === 0) return null;
-    const sum = seats.reduce((a, s) => ({ x: a.x + s.x, y: a.y + s.y }), { x: 0, y: 0 });
-    return { x: sum.x / seats.length, y: sum.y / seats.length };
+      .setPosition(at.x, at.y)
+      .setScale((BAKED_SCALE * (target.radius + 8)) / RING_DEFAULT_RADIUS);
   }
 }

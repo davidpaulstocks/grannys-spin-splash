@@ -16,6 +16,8 @@ import { addBaked, BAKED_SCALE } from '../../../utils/bake';
 import { view } from '../../../utils/view';
 import { bakeTutorialArt, TUT_ARROW_KEY, TUT_CROSS_KEY, TUT_RING_KEY } from './tutorialArt';
 import { DragTracker } from './DragTracker';
+import { RING_GROW, RING_MS } from '../teach/teach.data';
+import { pulseRing } from '../teach/teachArt';
 import type { ConcertKit } from '../concertKit.types';
 import {
   ARROW_DIRS,
@@ -42,6 +44,8 @@ import {
   TUT_HAND_SCALE,
   TUT_HAND_TRAVEL,
   TUT_LOOP_GAP_MS,
+  TUT_REACH_HAND_MAX,
+  TUT_REACH_HAND_SHARE,
   TUT_RING,
 } from './tutorial.data';
 import type { Pt } from './touchRules';
@@ -77,10 +81,13 @@ export class ThumbTutorial {
   private _rounds = 0;
   private _run: { short: boolean; start: number } | null = null;
   private _savedLearned: boolean;
+  private _rippled = false;
 
   constructor(
     private readonly _kit: ConcertKit,
     private readonly _grip: () => Pt,
+    /** The one thing the player is told to hit (teach/ObjectiveGuide): the demo drags the crosshair onto it. */
+    private readonly _objective: () => Pt | null = () => null,
   ) {
     const scene = _kit.scene;
     this._openedAt = scene.time.now;
@@ -220,24 +227,48 @@ export class ThumbTutorial {
       .setScale(BAKED_SCALE * pulse * (1 + 0.12 * frame.handDown))
       .setAlpha(TUT_RING.alpha * frame.handAlpha);
     const lift = 70 * (1 - frame.handDown);
+    const start = this._aimStart();
+    const found = this._objective();
+    const goal = found ?? start;
+    const toGoal = { x: goal.x - start.x, y: goal.y - start.y };
+    const far = Math.hypot(toGoal.x, toGoal.y);
+    // The finger moves less than the crosshair, as in the real drag; the crosshair itself lands on the objective.
+    const handShare = far > 0 ? Math.min(far * TUT_REACH_HAND_SHARE, TUT_REACH_HAND_MAX) / far : 0;
     this._hand
       .setPosition(
-        grip.x + frame.offset.x * TUT_HAND_TRAVEL,
-        grip.y + frame.offset.y * TUT_HAND_TRAVEL - lift,
+        grip.x + frame.offset.x * TUT_HAND_TRAVEL + toGoal.x * handShare * frame.reach,
+        grip.y + frame.offset.y * TUT_HAND_TRAVEL + toGoal.y * handShare * frame.reach - lift,
       )
       .setScale(
         TUT_HAND_SCALE * (1 + 0.1 * (1 - frame.handDown)) * (frame.handDown > 0.9 ? 0.9 : 1),
       )
       .setAlpha(frame.handAlpha);
-    const start = this._aimStart();
-    const steer = frame.phase === 'press' || frame.phase === 'move';
+    const rippling = frame.ripple && found !== null;
+    if (rippling && !this._rippled) this._ripple(goal);
+    this._rippled = rippling;
+    const steer = frame.phase === 'press' || frame.phase === 'move' || frame.phase === 'reach';
     const aim = steer
       ? {
-          x: start.x + frame.offset.x * TUT_AIM_TRAVEL,
-          y: start.y + frame.offset.y * TUT_AIM_TRAVEL,
+          x: start.x + frame.offset.x * TUT_AIM_TRAVEL + toGoal.x * frame.reach,
+          y: start.y + frame.offset.y * TUT_AIM_TRAVEL + toGoal.y * frame.reach,
         }
       : null;
     return { active: true, aim, jet: frame.jet };
+  }
+
+  /** The press ripple where the crosshair has come to rest on the objective. */
+  private _ripple(at: Pt): void {
+    const scene = this._kit.scene;
+    const ring = pulseRing(scene, false)
+      .setPosition(at.x, at.y)
+      .setDepth(TUT_DEPTH - 4);
+    scene.tweens.add({
+      targets: ring,
+      scale: BAKED_SCALE * RING_GROW,
+      alpha: 0,
+      duration: RING_MS,
+      onComplete: () => ring.destroy(),
+    });
   }
 
   destroy(): void {

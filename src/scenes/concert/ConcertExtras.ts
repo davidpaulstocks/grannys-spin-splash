@@ -118,7 +118,7 @@ export class ConcertExtras {
     // A restart for a change of screen size is the same visit: the funnel counts it once.
     if (!takeSizeRestart()) concertStarted(_run.placeId);
     this._chairGuide = new ChairGuide(_kit, this._touch);
-    this._mouseCoach = new MouseCoach(_kit, !save.hasPlayed);
+    this._mouseCoach = new MouseCoach(_kit, !save.hasPlayed, this._chairGuide.objective);
   }
 
   /** The "+N/s" the HUD shows under the bank (empty until a place is restored). */
@@ -150,7 +150,7 @@ export class ConcertExtras {
     this._events.hold = ladder || thrown;
     this._weather.holdNatural = ladder || thrown;
     this._ladder.update();
-    this._chairGuide.update(this._kit.scene.time.now);
+    this._chairGuide.update(this._kit.scene.time.now, this._weather.playMs);
     this._mouseCoach.update(this._kit.scene.time.now);
     this._touch.update(this._kit.scene.time.now, delta);
     this._verb.update(delta, run.started ? this._kit.scene.time.now : 0);

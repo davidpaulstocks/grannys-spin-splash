@@ -53,6 +53,7 @@ export class ConcertTouch {
   private _tutOn = false;
   private _told = false;
   private _armTold = false;
+  private _objectivePt: Pt | null = null;
 
   constructor(
     private readonly _kit: ConcertKit,
@@ -71,7 +72,13 @@ export class ConcertTouch {
       () => this._fire?.centre ?? null,
       this._thumb,
     );
-    this._tut = this._thumb ? new ThumbTutorial(_kit, () => this._stick.grip) : null;
+    this._tut = this._thumb
+      ? new ThumbTutorial(
+          _kit,
+          () => this._stick.grip,
+          () => this._objectivePt,
+        )
+      : null;
     this._spring = this._thumb ? new ThumbSpring(_kit) : null;
     this._hero = new GunHero(_kit);
     this._turret = turretViewOn(scene.game) ? new TurretMount(_kit) : null;
@@ -105,7 +112,9 @@ export class ConcertTouch {
   }
 
   /** The chair guide's say about the coach's demo (see TouchCoach.guide). */
-  guide(target: Pt | null, wanted: boolean): void {
+  guide(target: Pt | null, wanted: boolean, reachable = true): void {
+    // The tutorial's demo drag only aims where the stick can put the crosshair.
+    this._objectivePt = reachable ? target : null;
     this._coach.guide(target, wanted && !this._tutOn && (this._tut?.released ?? true));
   }
 

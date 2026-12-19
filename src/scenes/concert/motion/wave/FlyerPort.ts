@@ -30,6 +30,11 @@ export class FlyerPort {
     this._targets = targets;
   }
 
+  /** What is in flight now (read-only), for the hint that points at the pop-up to hit. */
+  public get targets(): readonly FlyerTarget[] {
+    return this._targets;
+  }
+
   private _reach(t: FlyerTarget): number {
     return t.hitRadius * (this.finger() ? FINGER_HIT_SCALE : 1);
   }

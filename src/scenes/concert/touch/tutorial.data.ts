@@ -1,9 +1,14 @@
 /** Every number of the one-thumb tutorial (touch/ThumbTutorial.ts): press, move up/left/down/right, lift. Icon only. */
 
 /** One round of the tutorial, ms per beat: rest, press, each of the four directions, lift. */
-export const TUT_BEATS_FULL = { rest: 500, press: 800, dir: 650, lift: 800 } as const;
+export const TUT_BEATS_FULL = { rest: 500, press: 800, dir: 650, reach: 1100, lift: 800 } as const;
 /** The shorter replay. */
-export const TUT_BEATS_SHORT = { rest: 150, press: 450, dir: 420, lift: 500 } as const;
+export const TUT_BEATS_SHORT = { rest: 150, press: 450, dir: 420, reach: 700, lift: 500 } as const;
+/** In the reach beat the crosshair travels onto the objective over this share of it, then rests there with a press ripple. */
+export const TUT_REACH_TRAVEL_SHARE = 0.6;
+/** The hand follows the crosshair at this share of its distance, up to a cap (px), as the real drag does. */
+export const TUT_REACH_HAND_SHARE = 0.5;
+export const TUT_REACH_HAND_MAX = 150;
 /** The hand is on the gun this long into the press beat before the jet starts, ms (of the full beat; scaled for the short one). */
 export const TUT_PRESS_DOWN_MS = 250;
 /** A pause between rounds of the looping first tutorial, ms. */
