@@ -22,3 +22,16 @@ describe('the chest reveal clock', () => {
     expect(pressCloses(400)).toBe(true);
   });
 });
+
+describe('the chest slam hard close (real clock)', () => {
+  it('is due 3.2 s after it opened, later than its own close and sooner than 5 s', async () => {
+    const { CHEST_HARD_CLOSE_MS, hardCloseDue } =
+      await import('../../src/scenes/concert/chest/chestHardClose');
+    const { CHEST_REVEAL_TOTAL_MS } =
+      await import('../../src/scenes/concert/chest/chestRevealRules');
+    expect(CHEST_HARD_CLOSE_MS).toBe(3200);
+    expect(CHEST_HARD_CLOSE_MS).toBeGreaterThan(CHEST_REVEAL_TOTAL_MS);
+    expect(hardCloseDue(1000, 4199)).toBe(false);
+    expect(hardCloseDue(1000, 4200)).toBe(true);
+  });
+});

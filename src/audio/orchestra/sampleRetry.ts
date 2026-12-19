@@ -20,3 +20,29 @@ export function fetchWithTimeout(url: string): Promise<Response> {
   const timer = setTimeout(() => abort.abort(), SAMPLE_FETCH_TIMEOUT_MS);
   return fetch(url, { signal: abort.signal }).finally(() => clearTimeout(timer));
 }
+
+/**
+ * Tries `task` again quietly after each wait in the retry schedule (4, 12, then 36 s) until it
+ * succeeds or the schedule runs out; `onGiveUp` hears the last error. Never throws, never blocks.
+ */
+export async function retryQuietly(
+  task: () => Promise<void>,
+  onGiveUp: (err: unknown) => void,
+  wait: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+): Promise<void> {
+  let last: unknown = null;
+  for (let attempt = 0; ; attempt++) {
+    const delay = retryDelayMs(attempt);
+    if (delay === null) {
+      onGiveUp(last);
+      return;
+    }
+    await wait(delay);
+    try {
+      await task();
+      return;
+    } catch (err) {
+      last = err;
+    }
+  }
+}

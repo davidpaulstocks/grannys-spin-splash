@@ -40,6 +40,7 @@ import {
   CHEST_REVEAL_TAG_DY,
   CHEST_REVEAL_Y_SHARE,
 } from './chestReveal.data';
+import { armHardClose } from './chestHardClose';
 import { chestRevealTotalMs, powerShown, pressCloses } from './chestRevealRules';
 
 const GLOW_KEY = 'chest-reveal-glow';
@@ -173,9 +174,12 @@ export function showChestReveal(scene: Phaser.Scene, c: ChestRevealConfig): () =
   }
   c.onUse();
 
+  // The window's clock closes it whatever the scene's clock does (a slow phone, a restart).
+  const disarm = armHardClose(() => close());
   const close = (): void => {
     if (!open) return;
     open = false;
+    disarm();
     scene.events.off(Phaser.Scenes.Events.UPDATE, onUpdate);
     scene.events.off(Phaser.Scenes.Events.SHUTDOWN, onShutdown);
     scene.tweens.killTweensOf(root.list);
@@ -184,6 +188,7 @@ export function showChestReveal(scene: Phaser.Scene, c: ChestRevealConfig): () =
   };
   const onShutdown = (): void => {
     open = false;
+    disarm();
     scene.events.off(Phaser.Scenes.Events.UPDATE, onUpdate);
   };
   const onUpdate = (): void => {

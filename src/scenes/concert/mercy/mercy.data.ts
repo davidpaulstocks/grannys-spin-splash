@@ -35,6 +35,15 @@ export const NEW_PLACE_FIRST_S = 5;
 /** The same newcomer's hold time for each padlock of a place after the Garden (every padlock forgives one musician from the start), s. */
 export const NEW_PLACE_HOLD_S: readonly number[] = [NEW_PLACE_FIRST_S, 8, 12];
 
+/**
+ * A new place's FIRST padlock in places 2 to 5 forgives one more musician from the start (Poki
+ * playtest, 2026-12-19: newcomers sat 7 to 10 s in the Kitchen with the first padlock out of reach):
+ * so a five-musician band needs only three at full speed, in reach within about 6 s of play.
+ */
+export const NEW_PLACE_FIRST_EXTRA_FORGIVE = 1;
+/** The places that get it: index 1 up to (not including) this index. */
+export const NEW_PLACE_FIRST_EXTRA_UNTIL = 5;
+
 /** A waiting padlock forgives one more missing musician after each of these waits, ms. */
 export const FORGIVE_AFTER_MS: readonly number[] = [10_000, 22_000];
 /** The Garden's padlocks always forgive this many musicians (a newcomer cannot hold a whole band at full speed). */

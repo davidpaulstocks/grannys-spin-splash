@@ -152,6 +152,7 @@ export class ConcertExtras {
       busy: () => this.busy() || _run.leaving || this._ads.offerOut,
       menace: () => this._menaceOut() || this._guests.liveId !== null,
       coaching: () => this._touch.demoing,
+      padlocks: () => _run.padlocks,
     });
     this._mouseCoach = new MouseCoach(
       _kit,
@@ -250,7 +251,6 @@ export class ConcertExtras {
   get autopilot(): Autopilot {
     return this._autopilot;
   }
-
   get momentum(): Momentum {
     return this._momentum;
   }

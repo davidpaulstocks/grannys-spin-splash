@@ -96,3 +96,30 @@ describe('glideToward', () => {
     expect(glideToward({ x: 5, y: 5 }, { x: 100, y: 0 }, 0)).toEqual({ x: 5, y: 5 });
   });
 });
+
+describe('the NEXT ring', () => {
+  const gate = {
+    finale: false,
+    complete: false,
+    completedPlaces: 1,
+    placeIndex: 1,
+    openMs: 3000,
+    busy: false,
+    menace: false,
+    coaching: false,
+  };
+  it('shows in a new place for a newcomer in its first 12 s only', async () => {
+    const { nextRingShows } = await import('../../src/scenes/concert/autopilot/autopilotRules');
+    expect(nextRingShows(gate)).toBe(true);
+    expect(nextRingShows({ ...gate, placeIndex: 0 })).toBe(false);
+    expect(nextRingShows({ ...gate, openMs: 12_000 })).toBe(false);
+    expect(nextRingShows({ ...gate, completedPlaces: 3 })).toBe(false);
+    expect(nextRingShows({ ...gate, menace: true })).toBe(false);
+  });
+  it('picks the quietest instrument that is not already full', async () => {
+    const { quietestId } = await import('../../src/scenes/concert/autopilot/autopilotRules');
+    const c = (id: number, charge: number) => ({ id, x: 0, y: 0, charge });
+    expect(quietestId([c(1, 0.5), c(2, 0.1), c(3, 0.95)])).toBe(2);
+    expect(quietestId([c(1, 0.95)])).toBeNull();
+  });
+});

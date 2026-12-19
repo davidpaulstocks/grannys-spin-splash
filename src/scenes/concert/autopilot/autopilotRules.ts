@@ -4,7 +4,7 @@
  * flowing; any input hands control straight back. Numbers: autopilot.data.ts.
  */
 
-import { AUTOPILOT } from './autopilot.data';
+import { AUTOPILOT, NEXT_RING } from './autopilot.data';
 
 /** What decides whether the autopilot may help at all. */
 export interface AutopilotGate {
@@ -31,6 +31,25 @@ export function autopilotEligible(g: AutopilotGate): boolean {
   if (g.finale || g.complete || g.busy || g.menace) return false;
   if (g.completedPlaces >= AUTOPILOT.fewPlaces) return false;
   return g.placeIndex === 0 || g.openMs < AUTOPILOT.earlyPlaceMs;
+}
+
+/**
+ * True while the NEXT ring shows: a place after the Garden, for a player with fewer than
+ * `fewPlaces` freed, in its first `NEXT_RING.showMs`, with no menace, ad or climax up.
+ */
+export function nextRingShows(g: AutopilotGate): boolean {
+  if (g.finale || g.complete || g.busy || g.menace || g.placeIndex < 1) return false;
+  return g.completedPlaces < AUTOPILOT.fewPlaces && g.openMs < NEXT_RING.showMs;
+}
+
+/** The id of the quietest instrument still short of `doneShare` (the first on a tie), or null when all are done. */
+export function quietestId(candidates: readonly SweepCandidate[]): number | null {
+  let best: SweepCandidate | null = null;
+  for (const c of candidates) {
+    if (c.charge >= NEXT_RING.doneShare) continue;
+    if (!best || c.charge < best.charge - 1e-6) best = c;
+  }
+  return best?.id ?? null;
 }
 
 /**

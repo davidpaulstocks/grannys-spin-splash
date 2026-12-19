@@ -12,9 +12,11 @@ import Phaser from 'phaser';
 import { MAX_SPINNER_SPEED } from '../../../entities/spinner/spinner.data';
 import type { ConcertKit } from '../concertKit.types';
 import { AutopilotHand } from './AutopilotHand';
+import { NextRing } from './NextRing';
 import {
   autopilotEligible,
   autopilotStarts,
+  nextRingShows,
   glideToward,
   pickSweepTarget,
   type AutopilotGate,
@@ -32,11 +34,14 @@ export interface AutopilotContext {
   readonly menace: () => boolean;
   /** A phone's coach is showing the player how to drag the gun. */
   readonly coaching: () => boolean;
+  /** Padlocks broken so far in this place. */
+  readonly padlocks: () => number;
 }
 
 export class Autopilot {
   private readonly _hand: AutopilotHand;
-  private readonly _openedAt: number;
+  private readonly _ring: NextRing;
+  private _openedAt: number;
   private _lastInputAt: number;
   private _active = false;
   private _point = { x: 0, y: 0 };
@@ -50,6 +55,7 @@ export class Autopilot {
   ) {
     const scene = _kit.scene;
     this._hand = new AutopilotHand(scene);
+    this._ring = new NextRing(_kit, _ctx);
     this._openedAt = scene.time.now;
     this._lastInputAt = scene.time.now;
     const touched = (p?: Phaser.Input.Pointer): void => this._input(p);
@@ -62,6 +68,7 @@ export class Autopilot {
       scene.input.off('pointerdown', touched);
       scene.input.keyboard?.off('keydown', key);
       this._hand.destroy();
+      this._ring.destroy();
     });
   }
 
@@ -78,6 +85,13 @@ export class Autopilot {
   /** One frame (scene clock `now`, ms; `delta` ms). */
   update(now: number, delta: number): void {
     const kit = this._kit;
+    // A place built hidden under a live hand-over starts its visit (and its idle clock) when it is shown.
+    if (!kit.scene.sys.isVisible()) {
+      this._openedAt = now;
+      this._lastInputAt = now;
+      this._ring.update(0, false);
+      return;
+    }
     const held = kit.scene.input.manager.pointers.some((p) => p.isDown) || kit.input.isSpaceDown();
     if (held) this._lastInputAt = now;
     const gate: AutopilotGate = {
@@ -91,6 +105,7 @@ export class Autopilot {
       coaching: this._ctx.coaching(),
     };
     const eligible = autopilotEligible(gate);
+    this._ring.update(now - this._openedAt, nextRingShows(gate));
     if (this._active && (!eligible || held)) this._stop(false);
     if (!this._active && autopilotStarts(eligible, now - this._lastInputAt, gate.coaching)) {
       this._start();

@@ -18,6 +18,8 @@ const DEPTH = 218;
 const SOUR = 0x8fa08a;
 const POP_RISE_PX = 46;
 const POP_MS = 700;
+/** A pop-up word is taken off by the real clock this long after its tweens should have ended, ms (a slow or stalled scene clock must not leave it up). */
+const POP_HARD_GRACE_MS = 500;
 const RING_MS = 420;
 const RESULT_WORDS: Record<WaveResult, string | null> = {
   perfect: 'PERFECT WAVE!',
@@ -42,14 +44,22 @@ export function popText(
     .setDepth(DEPTH)
     .setScale(0.4);
   scene.tweens.add({ targets: text, scale: big ? 1.15 : 1, duration: 140, ease: 'Back.Out' });
+  const delay = big ? 700 : 260;
+  const duration = big ? 800 : POP_MS;
   scene.tweens.add({
     targets: text,
     y: y - POP_RISE_PX,
     alpha: 0,
-    delay: big ? 700 : 260,
-    duration: big ? 800 : POP_MS,
+    delay,
+    duration,
     onComplete: () => text.destroy(),
   });
+  window.setTimeout(
+    () => {
+      if (text.active) text.destroy();
+    },
+    delay + duration + POP_HARD_GRACE_MS,
+  );
 }
 
 /** A gold ring that swells and fades where something good landed. */

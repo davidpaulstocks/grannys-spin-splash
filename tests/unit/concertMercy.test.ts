@@ -78,8 +78,9 @@ describe('the mercy multiplier', () => {
 describe('padlock forgiveness', () => {
   it('forgives one musician from the start in the Garden and in every padlock of places 2 to 10; none after', () => {
     expect(padlockForgive(0, 5, 0)).toBe(1);
-    expect(padlockForgive(1, 5, 0, 0)).toBe(1);
-    expect(padlockForgive(4, 5, 0, 0)).toBe(1);
+    expect(padlockForgive(1, 5, 0, 0)).toBe(2); // places 2 to 5: the first padlock forgives one more
+    expect(padlockForgive(4, 5, 0, 0)).toBe(2);
+    expect(padlockForgive(5, 5, 0, 0)).toBe(1);
     expect(padlockForgive(1, 5, 0, 1)).toBe(1);
     expect(padlockForgive(MERCY_PLACES, 5, 0, 2)).toBe(1);
     expect(padlockForgive(MERCY_SOFT_PLACES, 5, 0, 0)).toBe(0);

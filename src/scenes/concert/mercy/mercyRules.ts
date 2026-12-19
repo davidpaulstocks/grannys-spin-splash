@@ -12,6 +12,8 @@ import {
   MERCY_RAMP_MS,
   MERCY_SOFT_MAX,
   MERCY_SOFT_PLACES,
+  NEW_PLACE_FIRST_EXTRA_FORGIVE,
+  NEW_PLACE_FIRST_EXTRA_UNTIL,
   NEW_PLACE_HOLD_S,
   NEW_PLACE_RAMP_SHARE,
   NUDGE_AFTER_MS,
@@ -80,7 +82,11 @@ export function padlockForgive(
   if (!mercyApplies(placeIndex) || seated < 2) return 0;
   const first = padlockIndex === THIRD_PADLOCK ? FIRST_PLACE_THIRD_FORGIVE : FIRST_PLACE_FORGIVE;
   // The Garden's baseline; every padlock of places 2 to 10 forgives one musician from the start, so a newcomer never has to hold the whole band.
-  const base = placeIndex === 0 ? first : FIRST_PLACE_FORGIVE;
+  const extra =
+    padlockIndex === 0 && placeIndex >= 1 && placeIndex < NEW_PLACE_FIRST_EXTRA_UNTIL
+      ? NEW_PLACE_FIRST_EXTRA_FORGIVE
+      : 0;
+  const base = placeIndex === 0 ? first : FIRST_PLACE_FORGIVE + extra;
   const widened = FORGIVE_AFTER_MS.filter((t) => waitingMs >= t).length;
   const cap = Math.min(seated - 1, Math.floor(seated * FORGIVE_MAX_SHARE));
   return Math.max(0, Math.min(cap, base + widened));

@@ -30,3 +30,24 @@ export const AUTOPILOT = {
   /** In front of the stage, under the teaching hand (240). */
   depth: 236,
 } as const;
+
+/** The NEXT ring on the quietest instrument of a newcomer's new place (Poki playtest, 2026-12-19: three of four sat idle 7 to 10 s in the Kitchen). */
+export const NEXT_RING = {
+  /** It shows for this long after the place is shown, ms. */
+  showMs: 12_000,
+  /** Radius of the baked ring, its stroke, the margin over the instrument and its depth. */
+  radius: 64,
+  stroke: 10,
+  pad: 14,
+  depth: 208,
+  /** Pulse: scale swing and period, ms. */
+  pulse: 0.12,
+  pulseMs: 700,
+  /** The word over the ring, and how far above the instrument it sits. */
+  label: 'NEXT',
+  labelRise: 34,
+  /** An instrument at or above this share of full speed is done with. */
+  doneShare: 0.9,
+  /** The pop of words when the place's first padlock breaks inside the window. */
+  popWords: 'NICE!',
+} as const;

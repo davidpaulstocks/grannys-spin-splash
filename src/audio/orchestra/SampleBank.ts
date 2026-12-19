@@ -9,7 +9,7 @@
  * synthesised pluck — the game is never silent and never waits.
  */
 
-import { fetchWithTimeout, retryDelayMs } from './sampleRetry';
+import { fetchWithTimeout, retryDelayMs, retryQuietly } from './sampleRetry';
 import type { InstrumentId } from './score.types';
 import { CENTS_PER_SEMITONE } from './synth/synthKit.data';
 import { playbackRateFor } from './theory';
@@ -185,9 +185,13 @@ export class SampleBank {
       ]);
     }
     for (const band of BAND_SPRITES) {
-      // A band that fails to load must not take the others, or the core, with it.
-      await this._loadSprite(`${BAND_DIR}${band}.json`, BAND_DIR).catch((err: unknown) => {
-        console.warn(`[orchestra] band "${band}" unavailable, using fallback voices`, err);
+      const load = (): Promise<void> => this._loadSprite(`${BAND_DIR}${band}.json`, BAND_DIR);
+      // A band that fails to load must not take the others, or the core, with it: it is tried
+      // again quietly in the background (4, 12, 36 s) while its notes play on stand-in voices.
+      await load().catch(() => {
+        void retryQuietly(load, (err) =>
+          console.warn(`[orchestra] band "${band}" unavailable, using fallback voices`, err),
+        );
       });
     }
   }
