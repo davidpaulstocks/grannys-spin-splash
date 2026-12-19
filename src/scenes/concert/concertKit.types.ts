@@ -77,6 +77,8 @@ export interface ConcertKit {
   readonly crate: GhostPort;
   /** The golden gramophone's target port: water and presses that reach it pop it. */
   readonly gramophone: GhostPort;
+  /** The paint droplet's target port: a shot or press that reaches it cycles the water's paint. */
+  readonly paint: GhostPort;
   readonly bloom: ColourBloom | null;
   readonly pay: ShowPay;
   readonly music: MusicReactions;

@@ -67,6 +67,7 @@ import { GuestPort } from './guests/GuestPort';
 import { FlyerPort } from './motion/wave/FlyerPort';
 import { CRATE_CHARGE } from './wallBuy/crate.data';
 import { GRAMOPHONE_CHARGE } from './gramophone.data';
+import { PAINT_CHARGE } from './paint.data';
 import { GhostPort } from './wallBuy/GhostPort';
 import { CONCERT_FRENZY_MS, CONCERT_WALL_ACT, COUNTER_DEPTH } from './concertPlay.data';
 
@@ -166,15 +167,15 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
   const ghost = new GhostPort();
   const crate = new GhostPort(CRATE_CHARGE);
   const gramophone = new GhostPort(GRAMOPHONE_CHARGE);
+  const paint = new GhostPort(PAINT_CHARGE);
+  const dropPorts = [ghost, crate, gramophone, paint];
   const aimPoints = (): typeof visitors.aimPoints => [
     ...visitors.aimPoints,
     ...drylings.aimPoints,
     ...guests.aimPoints,
     ...flyers.aimPoints,
     ...enemies.aimPoints,
-    ...ghost.aimPoints,
-    ...crate.aimPoints,
-    ...gramophone.aimPoints,
+    ...dropPorts.flatMap((port) => port.aimPoints),
   ];
   const juice = new ShowJuice({
     scene,
@@ -196,9 +197,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
         enemies.tryBlock(particle) ||
         guests.tryBlock(particle) ||
         flyers.tryBlock(particle) ||
-        ghost.tryBlock(particle) ||
-        crate.tryBlock(particle) ||
-        gramophone.tryBlock(particle) ||
+        dropPorts.some((port) => port.tryBlock(particle)) ||
         visitors.tryBlock(particle),
     },
     onHit: (spinner, x, y) => juice.hit(spinner, scene.time.now, { x, y }),
@@ -220,9 +219,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
       enemies.tapAt(point) ||
       guests.tapAt(point) ||
       flyers.tapAt(point) ||
-      ghost.tapAt(point) ||
-      crate.tapAt(point) ||
-      gramophone.tapAt(point),
+      dropPorts.some((port) => port.tapAt(point)),
     onHit: (spinner, time) => {
       if (frenzy.active) pay.frenzyTap(spinner);
       juice.hit(spinner, time);
@@ -246,9 +243,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
   });
   const placeIndex = MAP_PLACES.findIndex((p) => p.id === world.id);
   fire.assist = assistFor(placeIndex);
-  ghost.hand = () => fire.hand;
-  crate.hand = () => fire.hand;
-  gramophone.hand = () => fire.hand;
+  dropPorts.forEach((port) => (port.hand = () => fire.hand));
   const kind = rigKindFor(gun.rarity);
   if (!turret && barrelViewFor(placeIndex) && BarrelRig.ready(scene, kind, gun.id)) {
     const rig = new BarrelRig(scene, kind, gun.id);
@@ -274,6 +269,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
     ghost,
     crate,
     gramophone,
+    paint,
     bloom,
     pay,
     music: new MusicReactions(scene, world, gigFor(world, GIGS_PER_VENUE - 1)),

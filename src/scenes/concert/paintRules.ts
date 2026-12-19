@@ -37,3 +37,15 @@ export function grantPaint<T extends Pick<SaveData, 'ownedPaints'>>(save: T, id:
 export function pickerVisible(save: Pick<SaveData, 'ownedPaints'>): boolean {
   return ownedPaintIds(save).length >= 2;
 }
+
+/** The paint after the one in use among those owned (wrapping round); the one in use when only one is owned. */
+export function nextPaintId(save: Pick<SaveData, 'ownedPaints' | 'paint'>): string {
+  const owned = ownedPaintIds(save).filter((id) => PAINTS.some((p) => p.id === id));
+  const at = owned.indexOf(paintInUse(save));
+  return owned[(at + 1) % owned.length] as string;
+}
+
+/** True when a hit at `nowMs` may cycle the paint again (a stream landing every frame must not spin through them all). */
+export function cycleReady(nowMs: number, lastMs: number, gapMs: number): boolean {
+  return nowMs - lastMs >= gapMs;
+}
