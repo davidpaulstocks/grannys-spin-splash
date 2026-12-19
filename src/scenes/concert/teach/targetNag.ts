@@ -48,3 +48,25 @@ export function nagShows(i: NagInput): boolean {
 export function nagKey(kind: string | null, id: string | null, seated: number): string | null {
   return kind === null || id === null ? null : `${kind}|${id}|${seated}`;
 }
+
+/** The dotted line from the aim toward the target: its spacing and the most dots it shows. */
+export const TRAIL = { spacingPx: 30, maxDots: 6, dotRadius: 7 } as const;
+
+/**
+ * Dots running from the aim `from` toward the objective `to`, evenly spaced, never past the objective
+ * and at most `TRAIL.maxDots` of them (a short line that says "that way", not a road).
+ */
+export function trailDots(
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+): readonly { x: number; y: number }[] {
+  const d = Math.hypot(to.x - from.x, to.y - from.y);
+  if (d < TRAIL.spacingPx) return [];
+  const count = Math.min(TRAIL.maxDots, Math.floor(d / TRAIL.spacingPx));
+  const out: { x: number; y: number }[] = [];
+  for (let i = 1; i <= count; i++) {
+    const k = (i * TRAIL.spacingPx) / d;
+    out.push({ x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k });
+  }
+  return out;
+}

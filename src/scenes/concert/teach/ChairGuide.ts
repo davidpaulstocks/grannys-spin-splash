@@ -13,6 +13,7 @@ import Phaser from 'phaser';
 import type { ConcertKit } from '../concertKit.types';
 import { resumed } from '../resume/concertResume';
 import { TeachHand } from './TeachHand';
+import { NagTrail } from './NagTrail';
 import { ObjectiveGuide } from './ObjectiveGuide';
 import {
   ESCALATE,
@@ -55,6 +56,7 @@ export class ChairGuide {
   /** How long the current objective has waited unhit, and the hand that taps it once it has waited long enough. */
   private _nag: NagClock = { key: null, ms: 0 };
   private _nagHand: TeachHand | null = null;
+  private readonly _trail: NagTrail;
   private _lastNow = 0;
   /** How long the aim has stayed away from the objective, and until when the one-time reach demo is held on (ms). */
   private _away = 0;
@@ -75,6 +77,7 @@ export class ChairGuide {
     this._lastInput = scene.time.now;
     this._seatsAtOpen = _kit.wall.spinners.length;
     this._marks = new ObjectiveGuide(_kit);
+    this._trail = new NagTrail(scene);
     const touch = (): void => {
       this._lastInput = scene.time.now;
     };
@@ -88,6 +91,7 @@ export class ChairGuide {
       this._putHand();
       this._nagHand?.stop();
       this._nagHand = null;
+      this._trail.destroy();
     });
   }
 
@@ -140,6 +144,7 @@ export class ChairGuide {
     this._escalate(now, waitedBefore, nagOn);
     this._drawMarks(now, input, nagOn, strength);
     this._tapHand(nagOn);
+    this._trail.show(nagOn ? handPt : null, nagOn ? this._marks.point : null);
     const wanted = handShows(handClock(input)) || now < this._reachUntil;
     this._demoShown = wanted;
     if (this._touch.handled) {

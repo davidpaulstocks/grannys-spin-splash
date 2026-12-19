@@ -25,8 +25,18 @@ import {
   sustainTick,
 } from './mercyRules';
 import { THIRD_PADLOCK } from './mercy.data';
+import { luckyGlint } from './LuckyGlint';
 import { PadlockCharge } from './PadlockCharge';
 import { PadlockFeedback } from './PadlockFeedback';
+import { playFlight } from '../teach/TeachFlight';
+import {
+  afterBreakGift,
+  newPlaceForgive,
+  nextChairLit,
+  stallBreaks,
+  stallForgive,
+} from './stallRules';
+import { AFTER_BREAK_LIGHT_MS } from './stall.data';
 
 export class ConcertMercy {
   private readonly _place: number;
@@ -40,6 +50,14 @@ export class ConcertMercy {
   /** How long the padlock has waited for the band, and how long the chair has been nearly affordable, ms. */
   private _waitingMs = 0;
   private _heldMs = 0;
+  /** Play time since the place opened with no padlock broken (a new place's first padlock relaxes on it), ms. */
+  private _openMs = 0;
+  /** The padlocks broken when last seen, the end of the lit-next-chair window, and whether its coin flight is still owed. */
+  private _padlocksSeen: number;
+  private _litUntil = -Infinity;
+  private _flightOwed = false;
+  /** The LUCKY! glint was shown for the padlock now waiting. */
+  private _lucky = false;
 
   constructor(
     private readonly _kit: ConcertKit,
@@ -50,6 +68,7 @@ export class ConcertMercy {
       0,
       MAP_PLACES.findIndex((p) => p.id === _run.placeId),
     );
+    this._padlocksSeen = _run.padlocks;
     this._openNewPlace();
     this._beacon = new ChairBeacon(_kit.scene);
     this._charge = new PadlockCharge(_kit, _run);
@@ -85,6 +104,7 @@ export class ConcertMercy {
     this._heldMs = 0;
     this._waitingMs = 0;
     this._sustainMs = 0;
+    this._lucky = false;
   }
 
   /** One frame. */
@@ -98,14 +118,26 @@ export class ConcertMercy {
       this._heldMs = nearlyAffordable(this._bank.coins, price) ? this._heldMs + deltaMs : 0;
       const waiting = padlockWaiting(run.totalSeats, seated, run.padlocks, run.placeId);
       this._waitingMs = waiting ? this._waitingMs + deltaMs : 0;
+      if (run.padlocks === 0) this._openMs += deltaMs;
     }
+    this._afterBreak(kit.scene.time.now);
     noteMercyClock(this._sinceMs);
     kit.pay.mercy = mercyMultiplier(this._sinceMs, this._place);
-    const forgive = padlockForgive(this._place, seated, this._waitingMs, run.padlocks);
+    const stall = Math.max(
+      stallForgive(this._waitingMs, run.padlocks, seated),
+      newPlaceForgive(this._place, run.padlocks, this._openMs, seated),
+    );
+    const forgive = Math.max(
+      padlockForgive(this._place, seated, this._waitingMs, run.padlocks),
+      stall,
+    );
     run.mercyForgive = forgive;
     this._sustain(deltaMs, seated, forgive);
+    this._breakStalled();
     this._feedback.update(kit.scene.time.now, Math.max(1, seated - forgive));
-    this._beacon.show(this.nudgedForMs !== null && !run.leaving ? kit.ghost.spot : null);
+    const lit = nextChairLit(kit.scene.time.now, this._litUntil);
+    this._beacon.show((this.nudgedForMs !== null || lit) && !run.leaving ? kit.ghost.spot : null);
+    this._flyCoins();
     this._charge.update(deltaMs);
   }
 
@@ -123,6 +155,48 @@ export class ConcertMercy {
     ).length;
     this._sustainMs = third ? sustainTick(this._sustainMs, playing, seated - forgive, deltaMs) : 0;
     run.mercyPlayingOk = third && sustainDone(this._sustainMs);
+  }
+
+  /** A padlock that has been the only thing left for too long breaks by itself, with a LUCKY! glint. */
+  private _breakStalled(): void {
+    const run = this._run;
+    const waiting = this._waitingMs > 0 && run.started && !run.leaving;
+    if (!waiting || !stallBreaks(this._waitingMs, run.padlocks)) return;
+    run.mercyPlayingOk = true;
+    if (this._lucky) return;
+    this._lucky = true;
+    luckyGlint(this._kit, run.placeId, run.padlocks);
+  }
+
+  /** The first padlock just broke: the next chair is lit, made affordable and a coin flight points at it. */
+  private _afterBreak(now: number): void {
+    const run = this._run;
+    if (run.padlocks === this._padlocksSeen) return;
+    const rose = run.padlocks > this._padlocksSeen;
+    this._padlocksSeen = run.padlocks;
+    this._waitingMs = 0;
+    this._lucky = false;
+    if (!rose) return;
+    this._litUntil = now + AFTER_BREAK_LIGHT_MS;
+    this._flightOwed = true;
+    const seated = this._kit.wall.spinners.length;
+    const price = seated < run.totalSeats ? CONCERT_ECONOMY.seatPrice(run.placeId, seated + 1) : 0;
+    const gift = afterBreakGift(this._place, run.padlocks, this._bank.coins, price);
+    if (gift > 0) this._bank.give(gift);
+  }
+
+  /** One flight of sparkles from the band to the lit chair, once it is on the wall. */
+  private _flyCoins(): void {
+    const spot = this._kit.ghost.spot;
+    if (!this._flightOwed || !spot) return;
+    this._flightOwed = false;
+    const band = this._kit.wall.spinners;
+    if (band.length === 0) return;
+    const from = {
+      x: band.reduce((a, s) => a + s.x, 0) / band.length,
+      y: band.reduce((a, s) => a + s.y, 0) / band.length,
+    };
+    playFlight(this._kit.scene, from, spot, null);
   }
 
   destroy(): void {

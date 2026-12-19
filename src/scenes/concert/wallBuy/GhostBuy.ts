@@ -22,6 +22,7 @@ import { catchOffset, catchOn, catchParams, isPerfectCatch, type CatchParams } f
 import { GHOST_CHARGE_STEPS } from './ghostCharge.data';
 import { zoneOfHit, type BullseyeZone } from './bullseyeRules';
 import { GhostChargeView } from './GhostChargeView';
+import { growthScale, hitRadius, nextUnhit } from './targetGrowth';
 import type { GhostPort } from './GhostPort';
 
 const PERFECT_TEXT_RISE_PX = 60;
@@ -41,6 +42,9 @@ export class GhostBuy {
   private _result: CatchResult | null = null;
   private _zone: BullseyeZone | null = null;
   private _step = 0;
+  /** How long the target has stood buyable and unhit, ms. */
+  private _unhitMs = 0;
+  private _grown = 1;
 
   /**
    * @param port where the kit's water, presses and aim meet the ghost
@@ -115,6 +119,7 @@ export class GhostBuy {
 
   /** One frame: the drift, then the port and the ring. */
   update(deltaMs: number): void {
+    this._unhitMs = nextUnhit(this._unhitMs, this._affordable, deltaMs);
     this._drift();
     this._port.update(deltaMs);
     this._view?.update(this._port.share, this._port.locked);
@@ -124,6 +129,8 @@ export class GhostBuy {
   reset(): void {
     this._port.reset();
     this._catch = null;
+    this._unhitMs = 0;
+    this._grown = 1;
     this._port.lead = { x: 0, y: 0 };
   }
 
@@ -134,7 +141,11 @@ export class GhostBuy {
   }
 
   private _home(): { x: number; y: number; radius: number } | null {
-    return this._target ?? this._seat?.home ?? null;
+    const t = this._target ?? this._seat?.home ?? null;
+    if (!t) return null;
+    // A thumb that keeps missing gets a bigger target to hit, and any touch within 1.5x its drawn radius counts.
+    const reach = hitRadius(t.radius, this._grown, this._finger);
+    return reach > t.radius ? { ...t, radius: reach } : t;
   }
 
   /** The price was met: a chime, and the ghost starts to drift. */
@@ -171,6 +182,7 @@ export class GhostBuy {
     if (!seat || !home) return;
     const c = this._catch;
     const ms = c ? this._scene.time.now - c.startedAt : -1;
+    this._grow(seat);
     if (!c || !catchOn(ms)) {
       if (c) this._catch = null;
       this._target = null;
@@ -189,6 +201,14 @@ export class GhostBuy {
     this._port.lead = { x: ahead.dx - now.dx, y: ahead.dy - now.dy };
     this._port.set(this._target, this._affordable);
     this._port.catching = true;
+  }
+
+  /** The target swells for a finger that keeps missing it (unless a purchase pop or pulse is playing on it). */
+  private _grow(seat: GhostSeat): void {
+    const scale = growthScale(this._unhitMs, this._finger);
+    if (scale === this._grown) return;
+    this._grown = scale;
+    if (!this._scene.tweens.isTweening(seat)) seat.setScale(scale);
   }
 
   /** The words and the cheer of a perfect catch at `at`. */

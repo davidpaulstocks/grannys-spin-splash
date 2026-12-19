@@ -61,9 +61,24 @@ export function pickObjective(i: ObjectiveInputs): Objective | null {
   if (i.prize) return { ...i.prize, kind: 'prize', id: 'prize' };
   const kept = i.keep ? i.stopped.find((s) => s.id === i.keep) : undefined;
   if (kept) return { ...kept, kind: 'instrument' };
-  let best: (typeof i.stopped)[number] | null = null;
-  for (const s of i.stopped) if (!best || dist(s, i.from) < dist(best, i.from)) best = s;
+  const best = nearestBig(i.stopped, i.from);
   return best ? { ...best, kind: 'instrument' } : null;
+}
+
+/**
+ * The quiet instrument to point at: among those at least `BIG_SHARE` as big as the biggest quiet
+ * one, the nearest to the aim. Never a small one in a far row (Poki mobile playtest, 2026-12-19:
+ * the hand pointed at a tiny dark instrument far from the player's aim).
+ */
+export function nearestBig<T extends Spot>(quiet: readonly T[], from: Pt): T | null {
+  if (quiet.length === 0) return null;
+  const biggest = Math.max(...quiet.map((s) => s.radius));
+  let best: T | null = null;
+  for (const s of quiet) {
+    if (s.radius < biggest * OBJECTIVE.bigShare) continue;
+    if (!best || dist(s, from) < dist(best, from)) best = s;
+  }
+  return best;
 }
 
 /** True unless the spot is known to be out of a finger's reach. */

@@ -8,6 +8,8 @@ export const OBJECTIVE = {
   settlePx: 70,
   /** ...for this long (ms), after which the hand goes away. */
   settleMs: 500,
+  /** A quiet instrument is only pointed at if it is at least this share as big as the biggest quiet one. */
+  bigShare: 0.8,
   /** The hand follows a moving objective, easing to it within this many ms. */
   followMs: 300,
 } as const;
