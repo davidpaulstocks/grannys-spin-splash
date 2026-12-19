@@ -38,6 +38,8 @@ export interface SeatMotion {
   readonly belt: Belt | null;
   /** A quicker (or slower) pace than the base, 1 when absent. */
   readonly pace?: number;
+  /** The Garden's opening movers: they pay no more than a still musician (the economy was tuned without them). */
+  readonly gentle?: boolean;
 }
 
 /** Where the motion has put a musician, relative to its home. */

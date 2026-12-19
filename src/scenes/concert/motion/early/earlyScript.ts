@@ -87,5 +87,8 @@ export function clipToBudget(pay: number, spent: number, budget: number): number
 /** How quickly a Garden seat moves with `seated` musicians on stage (a share of the base pace): slow with one, quicker with each more. */
 export function gardenPace(seated: number, size: number): number {
   if (size > 1) return BIG_PACE;
-  return Math.min(GARDEN_PACE_CAP, GARDEN_PACE_BASE + GARDEN_PACE_PER_SEAT * Math.max(0, seated - 1));
+  return Math.min(
+    GARDEN_PACE_CAP,
+    GARDEN_PACE_BASE + GARDEN_PACE_PER_SEAT * Math.max(0, seated - 1),
+  );
 }

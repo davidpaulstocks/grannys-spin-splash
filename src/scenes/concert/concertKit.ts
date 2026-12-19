@@ -50,6 +50,7 @@ import { showLayout } from '../show/showLayout';
 import { ShowLeader } from '../show/ShowLeader';
 import { concertLeaderSpotFor } from './concertLeaderSpot';
 import { ShowPay } from '../show/ShowPay';
+import { coinTargetPoint } from './coinTarget';
 import { visitorScale } from '../show/showRules';
 import { ShowVisitors } from '../show/ShowVisitors';
 import { ShowWall } from '../show/ShowWall';
@@ -119,7 +120,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
     gun,
     spinners: band,
     frenzyActive: () => frenzy.active,
-    coinPoint: () => ({ x: counter.x, y: counter.y }),
+    coinPoint: () => coinTargetPoint() ?? { x: counter.x, y: counter.y },
   });
   const frenzy = new FrenzyController(
     scene,

@@ -75,7 +75,11 @@ export class ConcertExtras {
     this._enemies = new EnemyDirector(
       _kit,
       _run.placeId,
-      () => this._weather.running !== null || this._guests.liveId !== null || this._ads.offerOut,
+      () =>
+        this._weather.running !== null ||
+        this._guests.liveId !== null ||
+        this._ads.offerOut ||
+        this._flyers.anyOut,
     );
     this._motion = new ConcertMotion(_kit, _run.placeId, _run.totalSeats);
     this._flyers = new FlyerDirector(
@@ -97,7 +101,7 @@ export class ConcertExtras {
       ads: this._ads,
       weather: (kind) => this._weather.force(kind),
       weatherRunning: () => this._weather.running !== null,
-      enemyOut: () => this._enemies.out,
+      enemyOut: () => this._enemies.out || this._flyers.anyOut,
     });
     // A restart for a change of screen size is the same visit: the funnel counts it once.
     if (!takeSizeRestart()) concertStarted(_run.placeId);
@@ -133,8 +137,9 @@ export class ConcertExtras {
     const run = this._run;
     // A new player's first minutes belong to the surprise ladder: the random events wait.
     const ladder = this._ladder.active;
-    this._events.hold = ladder;
-    this._weather.holdNatural = ladder;
+    const thrown = this._flyers.anyOut;
+    this._events.hold = ladder || thrown;
+    this._weather.holdNatural = ladder || thrown;
     this._ladder.update();
     this._idleAim.update();
     this._verb.update(delta, run.started ? this._kit.scene.time.now : 0);
@@ -146,13 +151,13 @@ export class ConcertExtras {
     this._flyers.update(
       this._weather.playMs,
       run.started && run.live,
-      ladder ||
-        run.leaving ||
+      run.leaving ||
         this.busy() ||
         this._weather.running !== null ||
         this._guests.liveId !== null ||
         this._ads.offerOut ||
         this._enemies.out,
+      ladder,
     );
     this._guests.update(
       delta,
@@ -182,7 +187,7 @@ export class ConcertExtras {
   }
 
   private _menaceOut(): boolean {
-    return this._enemies.out;
+    return this._enemies.out || this._flyers.anyOut;
   }
 
   /** The wall's fairground motion (dev tools). */

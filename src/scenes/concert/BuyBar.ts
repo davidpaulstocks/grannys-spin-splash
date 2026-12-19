@@ -35,6 +35,8 @@ import { BuyTeaching } from './teach/BuyTeaching';
 import { seatIcon, seatPicture } from './seatPicture';
 import { CrateDriver } from './wallBuy/CrateDriver';
 import { GhostBuy } from './wallBuy/GhostBuy';
+import { perfectRefund } from './wallBuy/ghostCatch';
+import { setCoinTarget } from './coinTarget';
 import type { GhostPort } from './wallBuy/GhostPort';
 import { WallBuy } from './wallBuy/WallBuy';
 import { usingMouse } from './wallBuy/wallBuyRules';
@@ -92,6 +94,13 @@ export class BuyBar {
     this._refresh();
   }
 
+  /** A perfect catch: a few coins back (a twentieth of the price) and a cheer. */
+  private _perfectCatch(price: number): void {
+    if (this._gb.takeResult() !== 'perfect') return;
+    this._c.bank.give(perfectRefund(price));
+    this._gb.perfectFx(this._ghost.point);
+  }
+
   /** One frame: reads the state a few times a second. */
   update(deltaMs: number): void {
     this._gb.update(deltaMs);
@@ -121,6 +130,7 @@ export class BuyBar {
     } else this._crate.burst();
     const bought = this._c.buy(kind);
     if (bought) {
+      if (kind === 'seat') this._perfectCatch(price);
       if (kind === 'blaster') markBlasterBought(Date.now());
       this._teach.bought(kind, from, this._ghost.home, this._pictures.get('seat') ?? null);
       pourCoins({
@@ -151,6 +161,7 @@ export class BuyBar {
   destroy(): void {
     this._stopView();
     this._stopView = () => undefined;
+    setCoinTarget(null);
     this._chip.destroy();
     this._wall.destroy();
     this._crate.destroy();
@@ -232,7 +243,15 @@ export class BuyBar {
       coins,
       icon: seatIcon(c.world.id, seated),
     });
-    this._gb.refresh(open, canSeat);
+    this._gb.refresh(
+      open,
+      canSeat,
+      Math.max(0, seated - 1),
+      offers.seat ? coins / offers.seat : 0,
+      c.input.isTouchAim(),
+    );
+    // While the next musician is being saved for, every coin earned flies into the ghost seat's arc.
+    setCoinTarget(open && !canSeat && !this._busy ? () => this._ghost.point : null);
     this._teach.refresh({
       offers,
       shown,

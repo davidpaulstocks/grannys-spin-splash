@@ -78,14 +78,4 @@ export const CRATE_ARRIVE = {
   sparks: 10,
 } as const;
 export const CRATE_PUFF = { ms: 320, puffs: 6, reach: 1.1 } as const;
-/** The progress icon beside the coin counter: ring radius, how far right of the counter's edge, the silhouette's width (px). */
-export const CRATE_HINT = {
-  radius: 28,
-  gapPx: 64,
-  digitPx: 11,
-  bodyPx: 42,
-  ringPx: 5,
-  steps: 20,
-  alpha: 0.85,
-} as const;
 export const CRATE_NEW_TAG = 'NEW';

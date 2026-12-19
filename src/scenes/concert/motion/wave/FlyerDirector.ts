@@ -6,26 +6,16 @@
  * seat. The schedule is pure (flyerRules.ts); a wave never starts while something else is on.
  */
 
-import type Phaser from 'phaser';
-
 import { audioOrchestra } from '../../../../audio/AudioOrchestra';
 import { SPRITE_KEYS } from '../../../../assets/keys';
 import { LOW_POWER } from '../../../../config';
 import { wallAreaFor } from '../../../../entities/world/wallBuilder';
 import { setLeadGain } from '../../../../entities/waterParticle/leadAim';
-import {
-  earlyWaveStarted,
-  singleStarted,
-  waveStarted,
-} from '../../../../systems/waveFunnel';
+import { earlyWaveStarted, singleStarted, waveStarted } from '../../../../systems/waveFunnel';
 import type { ConcertKit } from '../../concertKit.types';
-import {
-  EARLY_PAY_FULL_BY_MS,
-  EARLY_WAVE_HIT_SCALE,
-  EARLY_WAVE_SPACING_MS,
-} from '../early/early.data';
+import { EARLY_PAY_FULL_BY_MS } from '../early/early.data';
 import { EarlyPurse } from '../early/EarlyPurse';
-import { earlyPayScale, earlyWaveNotes, earlyWaves, leadGainAt } from '../early/earlyScript';
+import { earlyPayScale, earlyWaves, leadGainAt } from '../early/earlyScript';
 import {
   MAX_FLYERS_ALIVE,
   MAX_FLYERS_LOW_POWER,
@@ -37,32 +27,18 @@ import {
   buildWave,
   buildWhizzer,
   seeded,
-  waveNotes,
   waveOutcome,
   type Launch,
 } from './flyerRules';
 import { openingFlyers, stepFlyers, type FlyerClock } from './flyerSchedule';
+import { bakeFlyerArt } from './flyerArt';
 import { Flyer } from './Flyer';
 import type { FlyerTarget } from './FlyerPort';
 import { payHit } from './flyerHit';
 import { PopupRunner } from './PopupRunner';
 import { settleWave } from './waveFinish';
-import { ghostDots, shimmer } from './waveGhosts';
-
-const GHOST_DOTS = 5;
-const GHOST_DOTS_LOW = 2;
-
-interface Wave {
-  readonly launches: readonly Launch[];
-  readonly startedAt: number;
-  readonly ghosts: Phaser.GameObjects.Image[][];
-  readonly notes: number;
-  spawned: number;
-  hit: number;
-  dudHits: number;
-  combo: { count: number; lastAt: number };
-  treatSent: boolean;
-}
+import { openingFor, openWave, type Wave } from './waveState';
+import { shimmer } from './waveGhosts';
 
 export class FlyerDirector {
   private _clock: FlyerClock;
@@ -128,13 +104,10 @@ export class FlyerDirector {
   }
 
   /** What is in flight (dev tools and tests). */
-  get report(): {
-    wave: { notes: number; hit: number; dudHits: number; combo: number } | null;
-    flyers: string[];
-  } {
+  get report(): { wave: { notes: number; hit: number; dudHits: number } | null; flyers: string[] } {
     const w = this._wave;
     return {
-      wave: w ? { notes: w.notes, hit: w.hit, dudHits: w.dudHits, combo: w.combo.count } : null,
+      wave: w ? { notes: w.notes, hit: w.hit, dudHits: w.dudHits } : null,
       flyers: this._flyers.map((f) => f.launch.kind),
     };
   }
@@ -179,31 +152,11 @@ export class FlyerDirector {
   /** Starts a wave now (the schedule's or the dev tools'); false when one is out. */
   sendWave(): boolean {
     if (this._wave) return false;
-    const early = earlyWaves(this._placeIndex, this._playMs);
-    const opening = early
-      ? {
-          notes: earlyWaveNotes(this._placeIndex, this._sentWaves, waveNotes(this._placeIndex)),
-          spacingMs: EARLY_WAVE_SPACING_MS,
-          hitScale: EARLY_WAVE_HIT_SCALE,
-        }
-      : undefined;
+    const opening = openingFor(this._placeIndex, this._sentWaves, this._playMs);
     const launches = buildWave(this._placeIndex, this._area, this._beatMs, this._rand, opening);
-    const now = this._kit.scene.time.now;
-    const dots = LOW_POWER ? GHOST_DOTS_LOW : GHOST_DOTS;
     this._sentWaves++;
-    this._wave = {
-      launches,
-      startedAt: now,
-      ghosts: launches.map((l) => ghostDots(this._kit.scene, l, dots)),
-      notes: launches.filter((l) => l.kind === 'lob').length,
-      spawned: 0,
-      hit: 0,
-      dudHits: 0,
-      combo: { count: 0, lastAt: Number.NEGATIVE_INFINITY },
-      // The early waves bring no treat of their own: the ladder's treat is the first minutes' one.
-      treatSent: early,
-    };
-    if (early) earlyWaveStarted();
+    this._wave = openWave(this._kit.scene, launches, this._kit.scene.time.now, !!opening);
+    if (opening) earlyWaveStarted();
     // The drum roll leans into the first throw.
     audioOrchestra.onFrenzyNear();
     waveStarted();

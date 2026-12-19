@@ -22,14 +22,20 @@ export function ghostDots(
   for (let k = 1; k <= dots; k++) {
     const p = pointAt(l, (l.peakMs * k) / dots);
     out.push(
-      addBaked(scene, FLYER_KEY.dot).setPosition(p.x, p.y).setDepth(GHOST_DEPTH).setAlpha(GHOST_ALPHA),
+      addBaked(scene, FLYER_KEY.dot)
+        .setPosition(p.x, p.y)
+        .setDepth(GHOST_DEPTH)
+        .setAlpha(GHOST_ALPHA),
     );
   }
   return out;
 }
 
 /** Makes every dot shimmer at `elapsedMs` of the preview. */
-export function shimmer(ghosts: readonly (readonly Phaser.GameObjects.Image[])[], elapsedMs: number): void {
+export function shimmer(
+  ghosts: readonly (readonly Phaser.GameObjects.Image[])[],
+  elapsedMs: number,
+): void {
   const pulse = SHIMMER_BASE + SHIMMER_SWING * Math.sin(elapsedMs / SHIMMER_MS);
   for (const dots of ghosts) for (const d of dots) d.setAlpha(pulse);
 }

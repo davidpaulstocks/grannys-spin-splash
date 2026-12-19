@@ -19,6 +19,7 @@ import {
 } from './motion.data';
 import type { Body, PlanInput, SeatMotion } from './motion.types';
 import { SMALL_PACE } from './kinds.data';
+import { gardenPace } from './early/earlyScript';
 import {
   bobRange,
   flatRange,
@@ -44,7 +45,7 @@ const FALLBACK: Record<MotionRule['kind'], readonly MotionRule['kind'][]> = {
   conveyor: [],
   pop: ['pop'],
   toss: ['toss', 'bob', 'sway'],
-  pendulum: ['pendulum', 'sway'],
+  pendulum: ['pendulum', 'sway', 'bob'],
   zigzag: ['zigzag', 'orbit', 'bob', 'sway'],
   ricochet: ['ricochet', 'orbit', 'bob', 'sway'],
 };
@@ -116,7 +117,9 @@ export function planMotion(input: PlanInput): readonly (SeatMotion | null)[] {
   const plan: (SeatMotion | null)[] = homes.map(() => null);
   const swept: Swept[] = homes.map((h) => ({ ...h, rx: 0, ry: 0 }));
   const fixed: Swept[] = input.obstacles.map((o) => ({ ...o, rx: 0, ry: 0 }));
-  const cap = Math.floor(n * MAX_MOVING_SHARE);
+  // The Garden's musicians all move gently, the newest too (the ghost seat, a still obstacle, is the one to hit first).
+  const garden = placeIndex === 0;
+  const cap = garden ? n : Math.floor(n * MAX_MOVING_SHARE);
   // From the fifth place a belt must leave room for a few single movers: variety beats a whole row on a belt.
   const beltReserve = placeIndex >= BELT_RESERVE_FROM_PLACE ? BELT_RESERVE : 0;
   const newest = n - 1;
@@ -171,7 +174,12 @@ export function planMotion(input: PlanInput): readonly (SeatMotion | null)[] {
     if (rule.kind === 'conveyor' || moving >= cap) return;
     const seats = rule.seat !== undefined ? [rule.seat] : homes.map((_, i) => i);
     const order = seats
-      .filter((i) => i < newest && plan[i] === null && (input.sizes?.[i] ?? 1) <= 1)
+      .filter(
+        (i) =>
+          (garden ? i <= newest : i < newest) &&
+          plan[i] === null &&
+          (garden || (input.sizes?.[i] ?? 1) <= 1),
+      )
       .sort((a, b) => seatHash(a, k + placeIndex) - seatHash(b, k + placeIndex));
     // A kind the wall has no room for gives way to a slide (a bob to a slide, an orbit to a bob, then a slide).
     for (const kind of FALLBACK[rule.kind]) {
@@ -181,7 +189,12 @@ export function planMotion(input: PlanInput): readonly (SeatMotion | null)[] {
         const found = singleFor(kind, i, k + placeIndex, home, others(i), bounds);
         if (!found) continue;
         // A small instrument is quicker on its feet.
-        const m = (input.sizes?.[i] ?? 1) < 1 ? { ...found, pace: SMALL_PACE } : found;
+        const size = input.sizes?.[i] ?? 1;
+        const m = garden
+          ? { ...found, gentle: true, pace: gardenPace(n, size) * (size < 1 ? SMALL_PACE : 1) }
+          : size < 1
+            ? { ...found, pace: SMALL_PACE }
+            : found;
         plan[i] = m;
         swept[i] = { ...home, rx: m.rx, ry: m.ry };
         moving++;

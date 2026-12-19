@@ -60,13 +60,15 @@ export interface MotionRule {
   readonly seat?: number;
 }
 
-/** What each of the first places has (by place index); the rest use `laterRules`. The Garden teaches aiming first: its first four seats stay still. */
+/** What each of the first places has (by place index); the rest use `laterRules`. */
 export const PLACE_RULES: readonly (readonly MotionRule[])[] = [
-  // Garden: a slow slide on the fifth seat, a bob much later.
+  // Garden: every musician moves gently from the moment it sits down (a first player's minute is target practice, not a still life).
   [
-    { kind: 'sway', fromSeated: 6, seat: 4 },
-    { kind: 'bob', fromSeated: 10 },
-    { kind: 'pendulum', fromSeated: 12 },
+    { kind: 'sway', fromSeated: 1, seat: 0 },
+    { kind: 'bob', fromSeated: 2, seat: 1 },
+    { kind: 'sway', fromSeated: 3, seat: 2 },
+    { kind: 'bob', fromSeated: 4, seat: 3 },
+    { kind: 'sway', fromSeated: 5, seat: 4 },
   ],
   // Kitchen: two, a slide and a bob.
   [

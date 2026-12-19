@@ -8,6 +8,7 @@
 import {
   BIG_SIZE_MAX,
   BIG_SIZE_MIN,
+  GARDEN_SIZE_MIN_SEATED,
   SIZE_MARGIN_PX,
   SIZE_MIN_SEATED,
   SIZE_PLAN,
@@ -51,9 +52,10 @@ export function chooseSizes(
 ): number[] {
   const n = homes.length;
   const sizes = homes.map(() => 1);
-  if (n < SIZE_MIN_SEATED) return sizes;
+  const minSeated = placeIndex === 0 ? GARDEN_SIZE_MIN_SEATED : SIZE_MIN_SEATED;
+  if (n < minSeated) return sizes;
   const counts = sizeCountsFor(placeIndex);
-  const bigs = Math.min(counts.bigs, Math.floor(n / SIZE_MIN_SEATED));
+  const bigs = Math.min(counts.bigs, Math.floor(n / minSeated));
   // Never the newest seat: a musician arriving looks as every other arrival does.
   const order = homes
     .map((_, i) => i)

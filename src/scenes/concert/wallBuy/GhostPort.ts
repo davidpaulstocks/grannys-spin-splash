@@ -42,6 +42,10 @@ export class GhostPort {
   public onSplash: (x: number, y: number) => void = () => undefined;
   public onFull: () => void = () => undefined;
   public onShort: () => void = () => undefined;
+  /** While the ghost drifts for a catch, one landed shot or press is enough (a catch, not a charge). */
+  public catching = false;
+  /** Where the aim looks ahead of a drifting ghost, as an offset from where it is. */
+  public lead: { x: number; y: number } = { x: 0, y: 0 };
   private _target: GhostTarget | null = null;
   private _affordable = false;
   private _charge: GhostCharge = EMPTY_CHARGE;
@@ -72,13 +76,24 @@ export class GhostPort {
   /** Empties the ring (after a purchase). */
   public reset(): void {
     this._charge = EMPTY_CHARGE;
+    this.catching = false;
   }
+
+  /** Where a landed shot or press hit, for the catch's bullseye (the last one). */
+  public lastHit: { x: number; y: number } | null = null;
 
   /** The aim point the fire control locks onto: only while the seat can be bought. */
   public get aimPoints(): readonly VisitorAimPoint[] {
     const t = this._target;
     if (!t || !this._affordable) return [];
-    return [{ x: t.x, y: t.y, aimRadius: t.radius, reach: t.radius + GHOST_REACH_PAD }];
+    return [
+      {
+        x: t.x + this.lead.x,
+        y: t.y + this.lead.y,
+        aimRadius: t.radius,
+        reach: t.radius + GHOST_REACH_PAD,
+      },
+    ];
   }
 
   /** One frame: the ring drains when the water stops, and fills the purchase when it is full. */
@@ -98,7 +113,8 @@ export class GhostPort {
       return false;
     }
     particle.blockAndRecycle();
-    this._charge = addWater(this._charge, this._amounts.particleMs, this._amounts.buyMs);
+    this.lastHit = { x: particle.x, y: particle.y };
+    this._charge = addWater(this._charge, this._ms(this._amounts.particleMs), this._amounts.buyMs);
     this.onSplash(particle.x, particle.y);
     return true;
   }
@@ -111,9 +127,14 @@ export class GhostPort {
       this.onShort();
       return false;
     }
-    this._charge = addWater(this._charge, this._amounts.tapMs, this._amounts.buyMs);
+    this.lastHit = { x: at.x, y: at.y };
+    this._charge = addWater(this._charge, this._ms(this._amounts.tapMs), this._amounts.buyMs);
     this.onSplash(at.x, at.y);
     return true;
+  }
+
+  private _ms(ms: number): number {
+    return this.catching ? this._amounts.buyMs : ms;
   }
 
   private _handOn(t: GhostTarget): boolean {

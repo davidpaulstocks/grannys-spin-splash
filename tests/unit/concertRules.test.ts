@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { MAP_PLACES } from '../../src/entities/world/mapPlaces.data';
 import {
   buyBarShown,
-  crateHintShare,
+  counterGlowDue,
   crateOpenable,
   nextMilestone,
   nextPlaceId,
@@ -91,13 +91,14 @@ describe('the blaster crate shows only when it can be opened', () => {
     expect(crateOpenable({ ...g, locked: true })).toBe(false);
     expect(crateOpenable({ ...g, price: null })).toBe(false);
   });
-  it('shows the progress icon only while saving, and never when a blocker or the open crate says otherwise', () => {
-    expect(crateHintShare({ ...g, coins: 100 })).toBeNull();
-    expect(crateHintShare({ ...g, coins: 500 })).toBeCloseTo(0.5);
-    expect(crateHintShare({ ...g, coins: 1000 })).toBe(1);
-    expect(crateHintShare({ ...g, coins: 500, paused: true })).toBeNull();
-    expect(crateHintShare({ ...g, coins: 500, blockedByPlaceEnd: true })).toBeNull();
-    expect(crateHintShare({ ...g, coins: 500, price: null })).toBeNull();
+  it('glows the counter once, at 80% of the price, and never persists or glows under a blocker', () => {
+    expect(counterGlowDue({ ...g, coins: 700 }, null)).toBe(false);
+    expect(counterGlowDue({ ...g, coins: 800 }, null)).toBe(true);
+    expect(counterGlowDue({ ...g, coins: 900 }, 1000)).toBe(false);
+    expect(counterGlowDue({ ...g, coins: 900 }, 500)).toBe(true);
+    expect(counterGlowDue({ ...g, coins: 900, paused: true }, null)).toBe(false);
+    expect(counterGlowDue({ ...g, coins: 900, blockedByPlaceEnd: true }, null)).toBe(false);
+    expect(counterGlowDue({ ...g, coins: 900, price: null }, null)).toBe(false);
   });
 });
 

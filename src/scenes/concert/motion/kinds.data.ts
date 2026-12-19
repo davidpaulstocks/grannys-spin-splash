@@ -49,6 +49,8 @@ export const SMALL_PAY = 1.25;
 /** A gap kept round a big instrument, px, and the fewest seated before any size varies. */
 export const SIZE_MARGIN_PX = 4;
 export const SIZE_MIN_SEATED = 6;
+/** The Garden mixes sizes from its fourth seat (a big, slow target beside two small, quick ones). */
+export const GARDEN_SIZE_MIN_SEATED = 4;
 
 /** How many of each size a place has: [bigs, extra smalls], by place index (the last row carries on). A big one's nearest neighbours go small to make room. */
 export const SIZE_PLAN: readonly {
@@ -56,7 +58,7 @@ export const SIZE_PLAN: readonly {
   readonly bigs: number;
   readonly smalls: number;
 }[] = [
-  { fromPlace: 0, bigs: 0, smalls: 0 },
+  { fromPlace: 0, bigs: 1, smalls: 0 },
   { fromPlace: 1, bigs: 0, smalls: 1 },
   { fromPlace: 2, bigs: 0, smalls: 2 },
   { fromPlace: 3, bigs: 1, smalls: 0 },

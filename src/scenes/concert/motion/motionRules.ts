@@ -176,5 +176,5 @@ export function isMoving(m: SeatMotion | null): boolean {
 /** What a musician pays against an ordinary one: movers pay `MOVER_PAY` times, a big instrument less and a small one more. */
 export function moverWeight(m: SeatMotion | null, ramp: number, size = 1): number {
   const sized = size > 1 ? BIG_PAY : size < 1 ? SMALL_PAY : 1;
-  return (m !== null && ramp >= 1 ? MOVER_PAY : 1) * sized;
+  return (m !== null && !m.gentle && ramp >= 1 ? MOVER_PAY : 1) * sized;
 }

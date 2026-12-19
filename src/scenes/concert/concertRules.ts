@@ -8,7 +8,7 @@ import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { fullBand } from '../show/showRules';
 import {
   BLASTER_KEEP_SHARE,
-  CRATE_HINT_FROM_SHARE,
+  CRATE_ANTICIPATION_SHARE,
   BLASTER_SHOW_SHARE,
   FIRST_PLACE_PADLOCK_SHARES,
   FORGIVEN_MUSICIANS,
@@ -136,14 +136,14 @@ export function crateOpenable(i: CrateOpenInputs): boolean {
 }
 
 /**
- * How far the bank is toward the next blaster (0 to 1) for the small progress icon beside the coin counter, or null when
- * the icon must not show (nothing to save for, or a pause or place-end prize is the blocker). It reads 1 while the price is met but the crate is still held back; the caller hides it once the crate is open.
+ * True when the coin counter should glow gold once: the bank has just reached the share
+ * `CRATE_ANTICIPATION_SHARE` of the next blaster's price (and no blocker is on), and it has not
+ * glowed for this price yet (`glowedFor`). Nothing persistent is ever drawn for it.
  */
-export function crateHintShare(i: CrateOpenInputs): number | null {
+export function counterGlowDue(i: CrateOpenInputs, glowedFor: number | null): boolean {
   if (i.price === null || i.price <= 0 || i.paused || i.blockedByPlaceEnd || i.locked === true)
-    return null;
-  const share = i.coins / i.price;
-  return share < CRATE_HINT_FROM_SHARE ? null : Math.min(1, share);
+    return false;
+  return i.coins >= i.price * CRATE_ANTICIPATION_SHARE && glowedFor !== i.price;
 }
 
 /** The state a place's Concert opens in: one musician playing on a fresh place, or what was saved. */

@@ -174,10 +174,9 @@ describe('the plan with the newer kinds', () => {
     const w = wall(n);
     return { homes: w.homes, bounds: AREA, obstacles: w.ghost };
   }
-  it('the Garden stays gentle: a slide, and a rope only from twelve seated', () => {
-    expect([...kindsAt(0, 5)]).toEqual([]);
-    expect([...kindsAt(0, 7)]).toEqual(['sway']);
-    expect(kindsAt(0, 12).has('pendulum') || kindsAt(0, 12).size >= 2).toBe(true);
+  it('the Garden moves from the first musician: a slide, then a bob', () => {
+    expect([...kindsAt(0, 1)]).toEqual(['sway']);
+    expect(kindsAt(0, 2).has('bob')).toBe(true);
   });
   it('later places mix in tosses, figure-8s and ricochets', () => {
     const seen = new Set<string>();
@@ -273,16 +272,20 @@ describe('the plan with the newer kinds', () => {
 
 describe('big and small instruments', () => {
   it('the Garden has none; the mix grows down the journey', () => {
-    expect(sizeCountsFor(0)).toEqual({ bigs: 0, smalls: 0 });
+    expect(sizeCountsFor(0)).toEqual({ bigs: 1, smalls: 0 });
     expect(sizeCountsFor(1).smalls).toBe(1);
     expect(sizeCountsFor(3).bigs).toBe(1);
     expect(sizeCountsFor(20).bigs).toBe(2);
   });
-  it('a small wall stays standard, and the Garden is untouched', () => {
+  it('a small wall stays standard, and the Garden mixes sizes from its fourth seat', () => {
     const w = wall(5);
     expect(chooseSizes(9, w.homes, AREA, w.ghost).every((s) => s === 1)).toBe(true);
-    const g = wall(12);
-    expect(chooseSizes(0, g.homes, AREA, g.ghost).every((s) => s === 1)).toBe(true);
+    const three = wall(3);
+    expect(chooseSizes(0, three.homes, AREA, three.ghost).every((s) => s === 1)).toBe(true);
+    const four = wall(4);
+    const sizes = chooseSizes(0, four.homes, AREA, four.ghost);
+    expect(sizes[3]).toBe(1);
+    expect(sizes.some((s) => s < 1)).toBe(true);
   });
   it('a big one is within its limits, nothing overlaps, the newest seat stays standard', () => {
     let bigs = 0;

@@ -24,8 +24,9 @@ export const SEATS_STEP_EVERY = 2;
 export const BLASTER_SHOW_SHARE = 0.85;
 /** Once shown, the crate stays while this share of its price is still held. */
 export const BLASTER_KEEP_SHARE = 0.6;
-/** The small chest-silhouette progress icon by the coin counter shows from this share of the next blaster's price (it is never a target). */
-export const CRATE_HINT_FROM_SHARE = 0.2;
+/** The coin counter glows gold once, for a second, when the bank first reaches this share of the next blaster's price (owner, 2026-12-19: nothing persistent). */
+export const CRATE_ANTICIPATION_SHARE = 0.8;
+export const COUNTER_GLOW_MS = 1000;
 /** The highest helper level: each freed place steps it up by one, up to this. */
 export const HELPER_LEVEL_MAX = 10;
 

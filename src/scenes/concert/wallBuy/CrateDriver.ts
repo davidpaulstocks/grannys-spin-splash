@@ -1,4 +1,4 @@
-/** The blaster crate and its progress icon as the buy bar drives them: where the crate stands, and what it and the icon say each refresh. */
+/** The blaster crate as the buy bar drives it: where the crate stands, and what it says each refresh (plus the coin counter's one-second gold glow). */
 
 import type Phaser from 'phaser';
 
@@ -7,10 +7,9 @@ import type { WorldDef } from '../../../entities/world/world.types';
 import { readDeviceFacts } from '../../../ui/touchControls';
 import { isPaused, pauseShare, sinceBlasterBought } from '../blasterPause';
 import { rigFootprint } from '../buyBarLayout';
-import { CRATE_HINT } from './crate.data';
 import { CrateBuy } from './CrateBuy';
 import { crateFeed } from './crateFeed';
-import { CrateHint } from './CrateHint';
+import { CounterGlow } from './CounterGlow';
 import { crateSearchFor } from './crateLayout';
 import { crateSpot } from './crateRules';
 import type { GhostPort } from './GhostPort';
@@ -34,7 +33,7 @@ export interface CrateDrive {
 
 export class CrateDriver {
   private readonly _crate: CrateBuy;
-  private readonly _hint: CrateHint;
+  private readonly _glow: CounterGlow;
   private _key = '';
 
   constructor(
@@ -47,7 +46,7 @@ export class CrateDriver {
       const r = rigFootprint();
       return { x: r.x + r.width / 2, y: r.y + r.height * 0.35 };
     });
-    this._hint = new CrateHint(_scene);
+    this._glow = new CounterGlow(_scene);
   }
 
   /** Where the crate stands (null before it is placed). */
@@ -90,14 +89,13 @@ export class CrateDriver {
       placeEnd: d.placeEnd,
       mouse: usingMouse(readDeviceFacts(this._scene.game), d.finger),
     });
-    const reach = CRATE_HINT.gapPx + String(Math.floor(d.coins)).length * CRATE_HINT.digitPx;
-    this._hint.show(feed.hint, { x: d.counter.x + reach, y: d.counter.y });
+    this._glow.update(feed.gate, d.counter);
     this._crate.refresh(feed.state);
   }
 
   /** Takes it all away. */
   destroy(): void {
     this._crate.destroy();
-    this._hint.destroy();
+    this._glow.destroy();
   }
 }

@@ -132,16 +132,22 @@ describe('rails never let two musicians touch', () => {
 });
 
 describe('who moves, by place and band', () => {
-  it('the Garden keeps its first four seats still and its fifth slides once a sixth sits down', () => {
-    expect(movingCount(plan(0, 4))).toBe(0);
-    expect(movingCount(plan(0, 5))).toBe(0);
-    const six = plan(0, 6);
-    expect(six.slice(0, 4).every((m) => m === null)).toBe(true);
-    expect(six[4]?.kind).toBe('sway');
-    expect(six[5]).toBeNull();
+  it('the Garden moves every musician gently from the first, the newest included', () => {
+    expect(plan(0, 1)[0]?.kind).toBe('sway');
+    for (let n = 1; n <= 5; n++) {
+      const p = plan(0, n);
+      expect(movingCount(p)).toBe(n);
+      expect(p.every((m) => m?.gentle === true)).toBe(true);
+    }
   });
-  it('the newest seat never moves, and no more than half the band does', () => {
-    for (const placeIndex of [0, 1, 2, 3, 4, 8, 12, 24]) {
+  it('the Garden is slow with one musician and quicker with more, a mover pays no extra there', () => {
+    const slow = plan(0, 1)[0]?.pace ?? 0;
+    const quick = plan(0, 5)[4]?.pace ?? 0;
+    expect(quick).toBeGreaterThan(slow);
+    expect(moverWeight(plan(0, 3)[2] ?? null, 1)).toBe(1);
+  });
+  it('after the Garden the newest seat never moves, and no more than half the band does', () => {
+    for (const placeIndex of [1, 2, 3, 4, 8, 12, 24]) {
       for (let n = 1; n <= 12; n++) {
         const p = plan(placeIndex, n);
         expect(p[n - 1] ?? null).toBeNull();

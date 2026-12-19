@@ -1,6 +1,6 @@
-/** What the buy bar tells the crate and its progress icon (pure): the crate is open only while it can be opened right now. */
+/** What the buy bar tells the crate (pure): the crate is open only while it can be opened right now. */
 
-import { crateHintShare, crateOpenable, type CrateOpenInputs } from '../concertRules';
+import { crateOpenable, type CrateOpenInputs } from '../concertRules';
 import type { CrateState } from './CrateBuy';
 
 export interface CrateFeedInputs {
@@ -19,8 +19,8 @@ export interface CrateFeedInputs {
   readonly mouse: boolean;
 }
 
-/** The crate's state and the share the small icon shows (null: no icon). */
-export function crateFeed(i: CrateFeedInputs): { state: CrateState; hint: number | null } {
+/** The crate's state: open only while it can be opened right now. */
+export function crateFeed(i: CrateFeedInputs): { state: CrateState; gate: CrateOpenInputs } {
   const gate: CrateOpenInputs = {
     coins: i.coins,
     price: i.price,
@@ -30,7 +30,7 @@ export function crateFeed(i: CrateFeedInputs): { state: CrateState; hint: number
   const open = i.shown && crateOpenable(gate);
   const price = i.price ?? 0;
   return {
-    hint: open ? null : crateHintShare(gate),
+    gate,
     state: {
       open,
       ready: open && !i.busy,
