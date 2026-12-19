@@ -63,6 +63,8 @@ export class FireControl {
   holdToFire = false;
   /** True in the first places (no stick, no FIRE): a finger's water flows while it is down and for a moment after. */
   noStick = false;
+  /** How long the water runs on after the trigger lets go, ms (a tap's squirt; 0 for the one-thumb lift). */
+  lingerMs = FIRE_TAP_MS;
   private _fireUntil = 0;
   private _fingerUntil = 0;
   /** One ring, moved between targets. */
@@ -113,7 +115,7 @@ export class FireControl {
     // used to toggle it and children pressed it by accident, 2026-11-27).
     // In the show the water flows only while the trigger is held or just tapped (owner, 2026-12-14:
     // "if you have a fire button, then it should only happen when you press it").
-    if (this.fireHeld) this._fireUntil = time + FIRE_TAP_MS;
+    if (this.fireHeld) this._fireUntil = time + this.lingerMs;
     const down = this._d.scene.input.manager.pointers.some((p) => p.isDown);
     if (down) this._fingerUntil = time + FINGER_LINGER_MS;
     const gated =

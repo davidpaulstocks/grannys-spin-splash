@@ -66,6 +66,7 @@ export class TouchGrabAim {
     private readonly _kit: ConcertKit,
     private readonly _wanted: () => boolean,
     private readonly _onUsed: () => void,
+    private readonly _thumb = false,
   ) {
     const scene = _kit.scene;
     bakeGraphics(scene, GLOW_KEY, 90, (g) => {
@@ -78,6 +79,11 @@ export class TouchGrabAim {
     scene.input.on(Phaser.Input.Events.POINTER_MOVE, this._move, this);
     scene.input.on(Phaser.Input.Events.POINTER_UP, this._up, this);
     scene.input.on(Phaser.Input.Events.POINTER_UP_OUTSIDE, this._up, this);
+  }
+
+  /** True while a thumb is down on the gun (the one-thumb control's trigger). */
+  get held(): boolean {
+    return this._id >= 0;
   }
 
   /** True once the gun has been dragged (this session). */
@@ -162,6 +168,11 @@ export class TouchGrabAim {
     this._speed = 0;
     this._travel = null;
     this._dragged = 0;
+    // One thumb: the first touch on the gun is already the grab and the trigger, no drag needed first.
+    if (this._thumb && !this._used) {
+      this._used = true;
+      this._onUsed();
+    }
     const kit = this._kit;
     const box = this._box();
     if (this._target === null) {

@@ -147,9 +147,14 @@ export function surgeStarted(): void {
   poki.measure('pressure', 'max', 'start');
 }
 
-/** Which control a show was played with, once: `control/<dial|wall|button|stick>/<fire|nofire>`. */
-export function controlUsed(how: 'wall' | 'button' | 'stick', fired: boolean): void {
+/** Which control a show was played with, once: `control/<dial|wall|button|stick|thumb>/<fire|nofire>`. */
+export function controlUsed(how: 'wall' | 'button' | 'stick' | 'thumb', fired: boolean): void {
   poki.measure('control', how, fired ? 'fire' : 'nofire');
+}
+
+/** The phone control arm a player is in, once a session: `control/arm/<A|B>`. */
+export function controlArm(arm: string): void {
+  poki.measure('control', 'arm', arm);
 }
 
 /** A show began with this many helpers (rescued bandleaders throwing water): `helpers/<0..6>/start`. */

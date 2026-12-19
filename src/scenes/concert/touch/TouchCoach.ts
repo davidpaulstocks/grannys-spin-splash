@@ -53,6 +53,7 @@ export class TouchCoach {
     private readonly _kit: ConcertKit,
     private readonly _grip: () => Pt,
     private readonly _fireAt: () => Pt | null,
+    private readonly _thumb = false,
   ) {
     const scene = _kit.scene;
     this._openedAt = scene.time.now;
@@ -143,10 +144,10 @@ export class TouchCoach {
     const elapsed = time - this._showStart;
     const fireOnlyAt = COACH_ROUND_MS - COACH_BEATS.toFire - COACH_BEATS.press;
     const ms =
-      grabUsed && this._guideTarget === null
+      !this._thumb && grabUsed && this._guideTarget === null
         ? fireOnlyAt + (elapsed % (COACH_BEATS.toFire + COACH_BEATS.press))
         : elapsed;
-    const f = coachFrame(ms);
+    const f = coachFrame(ms, this._thumb);
     const pulse = 1 + 0.08 * Math.sin((elapsed / GRAB_RING.pulseMs) * Math.PI * 2);
     this._ring
       .setAlpha(grabUsed ? GRAB_RING.alpha : GRAB_RING.brightAlpha)

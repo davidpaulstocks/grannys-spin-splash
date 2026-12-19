@@ -5,11 +5,15 @@
  * button (held is a jet, a tap a squirt), and the water flows only on the trigger. Until the first
  * drag, tapping the wall aims a reticle drawn 90 px above the finger and squirts, and a painted
  * hand shows "drag the gun", then FIRE. A mouse is untouched: its water flows by itself as before.
+ *
+ * Experiment `control`, arm B (one thumb): no FIRE button; the thumb on the gun is the trigger, so
+ * a drag is a continuous flow, a tap a short squirt, and the aim newly landing on another
+ * instrument while it flows is a press (verb/ConcertVerb reads pressure from contact time).
  */
 
 import Phaser from 'phaser';
 
-import { controlUsed } from '../../../systems/funnel';
+import { controlArm, controlUsed } from '../../../systems/funnel';
 import { readDeviceFacts, wantsTouchControls } from '../../../ui/touchControls';
 import { AimLine } from '../../show/pressure/AimLine';
 import { FireButton } from '../../show/pressure/FireButton';
@@ -23,6 +27,8 @@ import { watchTouchLoss } from './touchLoss';
 import { TurretMount } from './TurretMount';
 import { turretViewOn } from './turretView';
 import { FINGER_LIFT_PX, GRAB_TAP_FIRE_MS } from './touch.data';
+import { controlArmName, oneThumb } from './thumbMode';
+import { discUnder, entryPress, newEntryMemory } from './thumbRules';
 import { isHitLanding, type Pt } from './touchRules';
 
 export class ConcertTouch {
@@ -38,6 +44,10 @@ export class ConcertTouch {
   private readonly _coach: TouchCoach;
   private _tapUntil = 0;
   private _demoAim = false;
+  private readonly _thumb = oneThumb();
+  private readonly _entry = newEntryMemory();
+  private _told = false;
+  private _armTold = false;
 
   constructor(
     private readonly _kit: ConcertKit,
@@ -47,18 +57,20 @@ export class ConcertTouch {
     this._stick = new TouchGrabAim(
       _kit,
       () => this._controls(),
-      () => controlUsed('stick', true),
+      () => this._report('stick'),
+      this._thumb,
     );
     this._coach = new TouchCoach(
       _kit,
       () => this._stick.grip,
       () => this._fire?.centre ?? null,
+      this._thumb,
     );
     this._hero = new GunHero(_kit);
     this._turret = turretViewOn(scene.game) ? new TurretMount(_kit) : null;
     this._read = new FlightRead(_kit, gunColour);
     this._line = new AimLine(scene);
-    _kit.input.extraHeld = () => this._fire?.held ?? false;
+    _kit.input.extraHeld = () => (this._fire?.held ?? false) || (this._thumb && this._stick.held);
     // A touch on the bare wall (not the stick's corner, not a button) is the fallback aim and squirt.
     _kit.input.on('blast', () => this.finger && this._controls() && this._hero.squirt());
     scene.input.on('pointerdown', this._down, this);
@@ -104,6 +116,15 @@ export class ConcertTouch {
     this._kit.input.resetPointerState();
   }
 
+  /** Reports which control played this show: arm B reports `thumb` whatever touched, once. */
+  private _report(how: 'wall' | 'stick' | 'button'): void {
+    if (this._thumb) {
+      if (this._told) return;
+      this._told = true;
+      controlUsed('thumb', true);
+    } else controlUsed(how, true);
+  }
+
   private _down(p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]): void {
     if (p.wasTouch) this._coach.touched(this._kit.scene.time.now);
     if (!p.wasTouch || this._wallId >= 0 || over.length > 0) return;
@@ -111,7 +132,7 @@ export class ConcertTouch {
     this._wallId = p.id;
     if (!this._wallTold) {
       this._wallTold = true;
-      controlUsed('wall', true);
+      this._report('wall');
     }
   }
 
@@ -126,7 +147,7 @@ export class ConcertTouch {
       input: kit.input,
       pressure: new Pressure(() => undefined),
       onPress: () => {
-        if (!this._firePressed) controlUsed('button', true);
+        if (!this._firePressed) this._report('button');
         this._firePressed = true;
         // One press, as a click is: the kick, the blast and the verb layer's pressure all hang on it.
         kit.input.emit('blast');
@@ -138,11 +159,15 @@ export class ConcertTouch {
   update(time: number, delta: number): void {
     const kit = this._kit;
     const on = this._controls();
-    if (on && !this._fire) this._build();
+    if (on && !this._armTold) {
+      this._armTold = true;
+      controlArm(controlArmName(this._thumb));
+    }
+    if (on && !this._fire && !this._thumb) this._build();
     this._fire?.setShown(on);
     this._fire?.update();
     this._stick.update(delta);
-    const demo = this._coach.update(time, on, this._stick.used, this._firePressed);
+    const demo = this._coach.update(time, on, this._stick.used, this._firePressed || this._thumb);
     if (demo.aim) kit.input.setAimOverride(demo.aim, true);
     else if (this._demoAim) kit.input.setAimOverride(null, true);
     this._demoAim = demo.aim !== null;
@@ -154,14 +179,36 @@ export class ConcertTouch {
       kit.input.emit('blast');
     }
     kit.fire.holdToFire = finger;
+    // One thumb: lifting stops the water at once (a tap's squirt is its own 320 ms, below).
+    if (this._thumb) kit.fire.lingerMs = 0;
     // Before the stick has been used a finger aims above itself and a wall touch is the trigger.
     kit.input.touchLift = finger && !this._stick.used ? FINGER_LIFT_PX : 0;
     const wall = this._wallId >= 0 || time < this._tapUntil;
     const jet = this._coach.showing && demo.jet;
     kit.fire.fireHeld =
-      finger && (kit.input.isSpaceDown() || (this._fire?.held ?? false) || wall || jet);
+      finger &&
+      (kit.input.isSpaceDown() || (this._fire?.held ?? false) || wall || jet || this._thumbDown());
+    this._enter(time);
     this._read.update(time, finger);
     this._aimLine(finger);
+  }
+
+  /** One thumb: the thumb is on the gun, so the trigger is held. */
+  private _thumbDown(): boolean {
+    return this._thumb && this._stick.held;
+  }
+
+  /** One thumb: the flowing aim newly landing on an instrument is a press (a blast: its kick, note, PERFECT on the beat and the chain all hang on it). */
+  private _enter(time: number): void {
+    if (!this._thumb) return;
+    const spinners = this._kit.wall.spinners;
+    const under = discUnder(
+      this._kit.fire.hand,
+      spinners.map((s) => ({ id: s.id, x: s.x, y: s.y, r: s.hitRadius })),
+    );
+    if (entryPress(this._entry, under, this._kit.fire.fireHeld, time) >= 0) {
+      this._kit.input.emit('blast');
+    }
   }
 
   private _aimLine(finger: boolean): void {

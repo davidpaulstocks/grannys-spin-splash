@@ -37,8 +37,8 @@ export function chainTier(count: number): number {
 }
 
 /** How many presses a trigger held for `heldMs` has earned since `paid` of them were counted. */
-export function holdPresses(heldMs: number, paid: number): number {
-  return Math.max(0, Math.floor(heldMs / HOLD_PRESS_MS) - paid);
+export function holdPresses(heldMs: number, paid: number, everyMs: number = HOLD_PRESS_MS): number {
+  return Math.max(0, Math.floor(heldMs / everyMs) - paid);
 }
 
 /** The jet's width for the pressure `level` (0 to 1): exactly 1 idle, never less. */

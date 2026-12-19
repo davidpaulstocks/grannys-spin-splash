@@ -13,6 +13,13 @@ export interface ExperimentDef {
 /** The colour experiment: A is today's opening, B opens each reached place fully in colour. */
 export const COLOUR_EXPERIMENT: ExperimentDef = { name: 'colour', arms: ['A', 'B'] };
 
+/**
+ * The phone control, decided by the owner (2026-12-19): arm B, one thumb (the drag itself fires), is the
+ * control on every touch device; arm A (grab-the-gun drag plus a FIRE button) is only reachable with
+ * `?arm=control:A` in a test build. Not a live experiment: no arm is dealt or saved.
+ */
+export const CONTROL_EXPERIMENT: ExperimentDef = { name: 'control', arms: ['A', 'B'] };
+
 /** Every experiment running in this build. */
 export const LIVE_EXPERIMENTS: readonly ExperimentDef[] = [COLOUR_EXPERIMENT];
 

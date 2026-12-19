@@ -56,6 +56,8 @@ import {
   onBeat,
 } from './verbRules';
 import type { GunDef } from '../../../entities/gun/gun.types';
+import { THUMB_HOLD_PRESS_MS } from '../touch/thumb.data';
+import { oneThumb } from '../touch/thumbMode';
 
 /** Floating words sit this far above an instrument's top. */
 const WORD_RISE = 0.2;
@@ -75,6 +77,8 @@ export class ConcertVerb {
   private _nearAt = -Infinity;
   private _locked = -1;
   private _shakeAt = 0;
+  /** One thumb: pressure is the finger's contact time, not a count of presses. */
+  private readonly _thumb = oneThumb();
 
   constructor(
     private readonly _kit: ConcertKit,
@@ -90,7 +94,7 @@ export class ConcertVerb {
     juice.chainListener = (count, word, time) => this._chain(count, word, time);
     juice.fullListener = (spinner) => this._full(spinner);
     if (firstEver) _kit.fire.assist *= FIRST_AIM_PULL;
-    _kit.input.on('blast', () => this._pressure.press());
+    _kit.input.on('blast', () => !this._thumb && this._pressure.press());
   }
 
   /** Each frame: pressure from a held trigger, the jet and hiss that follow it, and the aim's lock and near misses. */
@@ -99,7 +103,11 @@ export class ConcertVerb {
     const held = kit.input.isFireHeld();
     this._heldMs = held ? this._heldMs + delta : 0;
     if (!held) this._paid = 0;
-    for (let i = holdPresses(this._heldMs, this._paid); i > 0; i--) {
+    for (
+      let i = holdPresses(this._heldMs, this._paid, this._thumb ? THUMB_HOLD_PRESS_MS : undefined);
+      i > 0;
+      i--
+    ) {
       this._pressure.press();
       this._paid += 1;
     }
