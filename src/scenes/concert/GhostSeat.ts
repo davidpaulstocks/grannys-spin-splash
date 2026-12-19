@@ -1,8 +1,8 @@
 /**
  * The ghost seat: the next musician's empty chair on the wall (a dimmed disc with the next
  * instrument, a dashed rim, a plus badge, the price below, a gold arc filling as the bank nears the
- * price). A real water target (wallBuy/GhostPort). After a purchase it hides for a moment and
- * reappears in a different free place (ghostSlot.ts). All baked textures.
+ * price). A real water target (wallBuy/GhostPort); after a purchase it reappears elsewhere
+ * (ghostSlot.ts). All baked.
  */
 
 import Phaser from 'phaser';
