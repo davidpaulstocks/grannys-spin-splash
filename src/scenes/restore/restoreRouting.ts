@@ -2,7 +2,7 @@
 
 import { DEFAULT_WORLD_ID } from '../../entities/world/world.data';
 import type { SaveData } from '../../types/save';
-import { currentRestorePlace } from './restoreState';
+import { currentRestorePlace, donePlaceCount } from './restoreState';
 
 export const RESTORE_SCENE = 'RestoreScene';
 
@@ -31,4 +31,12 @@ export function restoreLaunchData(save: SaveData, linked: string | null = null):
     grannyId: save.selectedGrannyId,
     gunId: save.selectedGunId,
   };
+}
+
+/** The pause screen offers a way out to the menus only once this many places are done. */
+export const RESTORE_MENUS_AFTER_PLACES = 3;
+
+/** True when the pause screen may show its menu button: three places are done, not before. */
+export function restoreMenusOpen(save: SaveData): boolean {
+  return donePlaceCount(save) >= RESTORE_MENUS_AFTER_PLACES;
 }

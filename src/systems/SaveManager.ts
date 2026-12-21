@@ -165,6 +165,7 @@ export class SaveManager {
       purchaseLockArmed: false,
       mapCoins: { serial: 0, count: 0, value: 0, taken: [] },
       concert: concertTestState(this._test, this._concertPlace),
+      restore: {},
       concertHelperLevel: 0,
       // A fresh save has nothing to migrate: only an older save read from storage starts false.
       concertMigrated: true,

@@ -9,7 +9,7 @@ import type { GunDef } from '../../entities/gun/gun.types';
 import { GIGS_PER_VENUE, gigFor } from '../../entities/world/gigs.data';
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { DEFAULT_WORLD_ID, WORLD_DEFS } from '../../entities/world/world.data';
-import type { SaveData } from '../../types/save';
+import type { RestorePlace, SaveData } from '../../types/save';
 import { isComplete } from '../concert/concertState';
 import { MUSICIANS_BY_PLACE, MUSICIANS_LATER } from './restore.data';
 import type { RestoreRun } from './restore.types';
@@ -34,9 +34,56 @@ export function musiciansFor(placeIndex: number, fullBand: number): number {
   return Math.max(1, Math.min(table, fullBand));
 }
 
-/** True when the place is finished for the tour's purposes (see the file's note). */
+/** The most padlocks a cage holds. */
+const PADLOCK_COUNT = 3;
+
+/** The saved record of a place, or an empty one (an older save has none). */
+export function placeRecord(save: SaveData, placeId: string): RestorePlace {
+  const saved = save.restore?.[placeId];
+  return {
+    back: Math.max(0, Math.floor(saved?.back ?? 0)),
+    padlocks: Math.min(PADLOCK_COUNT, Math.max(0, Math.floor(saved?.padlocks ?? 0))),
+    done: saved?.done === true,
+    ...(saved?.wash ? { wash: saved.wash } : {}),
+  };
+}
+
+/**
+ * True when the place is finished for the tour's purposes: its own record says so, or the Concert
+ * freed its bandleader, or the Show gave it a star (so a player from either keeps their places).
+ */
 export function isPlaceDone(save: SaveData, placeId: string): boolean {
-  return isComplete(save, placeId) || (save.showStars?.[placeId] ?? 0) > 0;
+  return (
+    placeRecord(save, placeId).done ||
+    isComplete(save, placeId) ||
+    (save.showStars?.[placeId] ?? 0) > 0
+  );
+}
+
+/** Places finished across the journey. */
+export function donePlaceCount(save: SaveData): number {
+  return MAP_PLACES.filter((p) => isPlaceDone(save, p.id)).length;
+}
+
+/**
+ * The save with `patch` written into the place's record. Progress only ever grows (musicians back
+ * and padlocks never fall; a done place stays done), so a late or repeated write cannot undo a
+ * player's colour. Blasters, the bank and every other field are untouched.
+ */
+export function withPlaceRecord(
+  save: SaveData,
+  placeId: string,
+  patch: Partial<RestorePlace>,
+): SaveData {
+  const old = placeRecord(save, placeId);
+  const wash = patch.wash ?? old.wash;
+  const next: RestorePlace = {
+    back: Math.max(old.back, Math.floor(patch.back ?? old.back)),
+    padlocks: Math.min(PADLOCK_COUNT, Math.max(old.padlocks, patch.padlocks ?? old.padlocks)),
+    done: old.done || patch.done === true,
+    ...(wash ? { wash } : {}),
+  };
+  return { ...save, restore: { ...(save.restore ?? {}), [placeId]: next } };
 }
 
 /** The place the tour is at: the first not done, else the last place on the journey. */
@@ -51,22 +98,29 @@ export function nextRestorePlace(placeId: string): string | null {
   return index < 0 ? null : (MAP_PLACES[index + 1]?.id ?? null);
 }
 
+function stageOf(padlocks: number): 0 | 1 | 2 | 3 {
+  return padlocks >= 3 ? 3 : padlocks === 2 ? 2 : padlocks === 1 ? 1 : 0;
+}
+
 /** A run about to open at `placeId`, nothing yet done. */
 export function newRestoreRun(o: {
   placeId: string;
   firstEver: boolean;
   blaster: GunDef;
+  /** What a saved visit left: the verse and cage the run starts at (none for a place not begun). */
+  record?: RestorePlace;
 }): RestoreRun {
   const placeIndex = placeIndexOf(o.placeId);
+  const padlocks = o.record?.padlocks ?? 0;
   return {
     placeId: o.placeId,
     placeIndex,
     musicians: musiciansFor(placeIndex, fullBandOf(o.placeId)),
     firstEver: o.firstEver,
     blaster: o.blaster,
-    stage: 0,
-    padlocks: 0,
-    leader: 'caged',
+    stage: stageOf(padlocks),
+    padlocks,
+    leader: o.record?.done ? 'back' : padlocks >= PADLOCK_COUNT ? 'open' : 'caged',
     bus: 'away',
     started: false,
     live: false,

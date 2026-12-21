@@ -82,6 +82,8 @@ export interface SaveData {
   mapCoins: MapCoinSet;
   /** The Never-Ending Concert, per place id: musicians seated and padlocks broken (scenes/concert/concertState.ts). Absent from older saves; the default-merge fills in `{}`. */
   concert: Record<string, ConcertPlace>;
+  /** The Colour-In Tour, per place id: musicians back, padlocks popped, whether the place is done and the colour layer's saved strokes (scenes/restore/restoreState.ts). Absent from older saves; the default-merge fills in `{}`. */
+  restore: Record<string, RestorePlace>;
   /** How well the freed bandleaders throw water (0 = none bought). Absent from older saves; the default-merge fills in 0. */
   concertHelperLevel: number;
   /** True once the Concert's one-time migration (restored places complete, bank capped) has run (systems/economyMigration.ts). Absent from older saves; read as false. */
@@ -129,6 +131,14 @@ export interface ConcertPlace {
   padlocks: number;
   /** Musician variants by seat index (scenes/concert/variants): 'shiny' | 'wet' | 'rainbow' | 'gold'. */
   variants?: Record<number, string>;
+}
+
+/** One place of the Colour-In Tour as saved: musicians back (0 to its band), padlocks popped (0 to 3), done once its bandleader is back, and the colour layer's own serialised strokes. */
+export interface RestorePlace {
+  back: number;
+  padlocks: number;
+  done: boolean;
+  wash?: string;
 }
 
 export interface SaveMigration<From, To> {
