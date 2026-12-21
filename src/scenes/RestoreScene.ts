@@ -23,7 +23,8 @@ import { saveManager } from '../systems/SaveManager';
 import { pageSearch, restorePlaceLink } from '../systems/testSave';
 import { gateConcertArt } from './concert/concertGate';
 import { PAUSE_FADE_MS } from './concert/concertPlay.data';
-import { armPlayStart } from './concert/gestureStart';
+import { AD_MUTE_HOOKS } from '../audio/AudioBus';
+import { adManager } from '../systems/AdManager';
 import { bindPauseHandlers } from './game/pauseHandlers';
 import type { RestoreDebugHooks, RestoreRun } from './restore/restore.types';
 import { makeRestoreDebugHooks } from './restore/restoreDebugHooks';
@@ -35,8 +36,16 @@ import {
   type RestoreKit,
 } from './restore/restoreKit';
 import { queueRestoreArt } from './restore/restoreLoad';
-import { RESTORE_SCENE, restorePlaceFor, type RestoreSceneData } from './restore/restoreRouting';
-import { newRestoreRun } from './restore/restoreState';
+import { beginRestoreVisit, resumedStarted } from './restore/restoreResume';
+import { takeRide } from './restore/restoreRide';
+import {
+  RESTORE_SCENE,
+  restoreMenusOpen,
+  restorePlaceFor,
+  type RestoreSceneData,
+} from './restore/restoreRouting';
+import { openRestoreSession, type RestoreSession } from './restore/restoreSession';
+import { newRestoreRun, placeRecord } from './restore/restoreState';
 import { startPlay, stopPlay } from './show/showState';
 
 export class RestoreScene extends Phaser.Scene {
@@ -46,6 +55,7 @@ export class RestoreScene extends Phaser.Scene {
   private _carried = false;
   private _kit: RestoreKit | null = null;
   private _run: RestoreRun | null = null;
+  private _session: RestoreSession | null = null;
 
   constructor() {
     super(RESTORE_SCENE);
@@ -56,6 +66,7 @@ export class RestoreScene extends Phaser.Scene {
     // A restart keeps this object: nothing old may be stepped while the art gate waits.
     this._kit = null;
     this._run = null;
+    this._session = null;
     const save = saveManager.load();
     const worldId = data.worldId ?? restorePlaceFor(save, restorePlaceLink(pageSearch()));
     this._world = showWorldFor(worldId);
@@ -82,6 +93,7 @@ export class RestoreScene extends Phaser.Scene {
       placeId: this._world.id,
       firstEver: !save.hasPlayed,
       blaster: this._gun,
+      record: placeRecord(save, this._world.id),
     });
     this._run = run;
     drawWorldBackground(this, run.placeId);
@@ -94,7 +106,9 @@ export class RestoreScene extends Phaser.Scene {
       goTo: (placeId) => this._goTo(placeId),
     });
     this._kit = kit;
+    beginRestoreVisit(run.placeId); // a turn of the phone carries the visit across
     startRestoreKit(kit);
+    this._session = openRestoreSession(kit);
     kit.input.on('first-input', () => this._begin());
     kit.input.on('pause', () => this._pauseGame());
     bindPauseHandlers(
@@ -108,13 +122,14 @@ export class RestoreScene extends Phaser.Scene {
     );
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this._shutdown());
     hideLoadingScreen();
-    if (this._carried) this._begin();
+    if (this._carried || resumedStarted()) this._begin();
   }
 
   override update(time: number, delta: number): void {
     const kit = this._kit;
     if (!kit || !this._run || this._run.leaving) return;
     runRestoreFrame(kit.ports, time, delta);
+    this._session?.update(time, delta);
   }
 
   /** The first input anywhere (or arrival by bus): the save notes this player has played, and Poki is told. */
@@ -126,11 +141,8 @@ export class RestoreScene extends Phaser.Scene {
     kit.bus.emit('firstInput');
     const save = saveManager.load();
     if (!save.hasPlayed) saveManager.save({ ...save, hasPlayed: true });
-    const go = (): void => {
-      if (!this.scene.isPaused() && !run.leaving) startPlay(run);
-    };
-    if (this._carried) go();
-    else armPlayStart(this, go);
+    // Moving the pointer is the first input: Poki is told at once, with no timer of ours.
+    if (!this.scene.isPaused() && !run.leaving) startPlay(run);
   }
 
   /** ESC or the pause button: a real scene pause. */
@@ -144,11 +156,11 @@ export class RestoreScene extends Phaser.Scene {
     audioOrchestra.stop();
     waterSound.setFiring(false);
     this.scene.pause();
-    // Resume and sound only (lane 8 decides when the menus open).
+    // Resume and sound only until three places are done.
     this.scene.launch('PauseScene', {
       gameplayLive: run.wasLive,
       sceneKey: RESTORE_SCENE,
-      menus: false,
+      menus: restoreMenusOpen(saveManager.load()),
     });
   }
 
@@ -158,16 +170,22 @@ export class RestoreScene extends Phaser.Scene {
     if (!run || run.leaving) return;
     run.leaving = true;
     stopPlay(run);
+    this._session?.flush();
     const data: RestoreSceneData = {
       worldId: placeId,
       grannyId: this._grannyId,
       gunId: run.blaster.id,
       carried: true,
     };
-    this.scene.restart(data);
+    // A commercial break at the bus from the second ride on, then the next place.
+    void takeRide(adManager, AD_MUTE_HOOKS).then(() => {
+      if (this.sys.isActive()) this.scene.restart(data);
+    });
   }
 
   private _shutdown(): void {
+    this._session?.close();
+    this._session = null;
     if (this._run) {
       this._run.leaving = true;
       stopPlay(this._run);
