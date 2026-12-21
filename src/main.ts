@@ -70,6 +70,7 @@ declare global {
     __concertDebug?: ConcertDebug;
     /** Dev-only: drives and inspects the Colour-In Tour (src/dev/restoreDebug.ts). */
     __restoreDebug?: RestoreDebug;
+    __restoreRobot?: import('./dev/restoreRobot').RestoreRobot;
     /** Dev-only: renders each band offline and measures its loudness (src/dev/renderBand.ts). */
     __renderBands?: RenderBands;
     /** Dev-only: brings one musician into a full band offline and reads the levels (src/dev/renderEntrance.ts). */
@@ -268,6 +269,9 @@ async function boot(): Promise<void> {
     });
     void import('./dev/restoreDebug').then(({ installRestoreDebug }) => {
       window.__restoreDebug = installRestoreDebug(game);
+    });
+    void import('./dev/restoreRobot').then(({ installRestoreRobot }) => {
+      window.__restoreRobot = installRestoreRobot(game);
     });
     void import('./dev/renderBand').then(({ renderBands }) => {
       window.__renderBands = renderBands;
