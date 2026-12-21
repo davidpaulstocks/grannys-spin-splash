@@ -160,7 +160,7 @@ export class ShowLeader {
   /** A padlock has just broken: the cage rattles hard, the leader hops for joy and the locks left glint in turn. */
   lockBroken(onEach: (i: number) => void): void {
     this._cage?.rattle(4, BIG_RATTLE_DEG);
-    this._joy();
+    this.hop();
     this._cage?.glintAll(onEach);
   }
 
@@ -209,6 +209,17 @@ export class ShowLeader {
   /** Last seconds: a caged leader shakes its cage in panic. */
   panic(times: number, degrees: number): void {
     if (this.caged) this._cage?.rattle(times, degrees);
+  }
+
+  /** Draws the leader and its cage at `depth` (the Colour-In Tour's layer; the show keeps its own). */
+  setDepth(depth: number): void {
+    this._box.setDepth(depth + 0.1);
+    this._cage?.setDepth(depth);
+  }
+
+  /** Every padlock is off: the cage's doors swing open (it stays up until `shatterCage`). */
+  openCage(): void {
+    this._cage?.openDoors();
   }
 
   /** Show lost: the cage clangs, the creature slumps; returns the point over its head. */
@@ -261,8 +272,8 @@ export class ShowLeader {
     onLand(feet);
   }
 
-  /** A hop for joy inside the cage, bigger than a plain one. */
-  private _joy(): void {
+  /** A hop for joy inside the cage, bigger than a plain one (the Colour-In Tour hops at each musician's return). */
+  hop(): void {
     if (this._freed) return;
     joyHop(this._scene, this._box, this._caged.y);
   }

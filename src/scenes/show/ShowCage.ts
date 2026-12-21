@@ -15,7 +15,10 @@ import {
   BEAT_SHAKE_DEG,
   CAGE_GLINT_GAP_MS,
   CAGE_GLINT_MS,
+  CAGE_BURST_MS,
   CAGE_RATTLE_MS,
+  DOOR_ALPHA,
+  DOOR_SLIDE_SHARE,
   PADLOCK_ASPECT,
   PADLOCK_HEIGHT_SHARE,
   RATTLE_DEG,
@@ -26,6 +29,8 @@ import {
 const BACK_DEPTH = 19;
 const FRONT_DEPTH = 21;
 const SPARK_DEPTH = 210;
+/** The front layer stands this far over the back one when the cage is drawn at a chosen depth. */
+const FRONT_DEPTH_STEP = 0.2;
 
 /** A padlock taken off the cage: its picture's key, its place in the scene and its size. */
 export interface PadlockPicture {
@@ -108,6 +113,26 @@ export class ShowCage {
   lockPoint(i: number): Pt {
     const at = padlockSpot(i, this._box.width, this._box.height);
     return { x: this._box.x + at.x, y: this._box.footY + at.y };
+  }
+
+  /** Draws the cage at `depth`: its back layer there, its front layer just over the creature between them. */
+  setDepth(depth: number): void {
+    this._back.setDepth(depth);
+    this._front.setDepth(depth + FRONT_DEPTH_STEP);
+  }
+
+  /** The doors swing open: the front layer's two halves slide apart and turn see-through, the padlocks stay gone. */
+  openDoors(): void {
+    const reach = this._box.width * DOOR_SLIDE_SHARE;
+    this._frontHalves.forEach((half, i) => {
+      this._scene.tweens.add({
+        targets: half,
+        x: i === 0 ? -reach : reach,
+        alpha: DOOR_ALPHA,
+        duration: CAGE_BURST_MS / 2,
+        ease: EASE.standardOut,
+      });
+    });
   }
 
   /** The cage rattles: leans left and right a few times, `degrees` each way. */
