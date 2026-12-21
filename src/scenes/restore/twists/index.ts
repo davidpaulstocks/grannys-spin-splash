@@ -1,9 +1,9 @@
-/** twists/: creatures, Dry-lings and the boss (lane 12). The kit calls only `createTwists`; replace the body behind it. */
+/** twists/: creatures, Dry-lings and the boss (lane 12). The kit calls only `createTwists`. */
 
 import type { RestoreContext, TwistsPort } from '../restore.types';
-import { TwistsStub } from './TwistsStub';
+import { Twists } from './Twists';
 
 /** Builds twists/'s port. */
-export function createTwists(_ctx: RestoreContext): TwistsPort {
-  return new TwistsStub();
+export function createTwists(ctx: RestoreContext): TwistsPort {
+  return new Twists(ctx);
 }
