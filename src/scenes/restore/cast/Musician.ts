@@ -11,7 +11,7 @@ import type { Spinner } from '../../../entities/spinner/Spinner';
 import { mountSizes } from '../../../entities/spinner/mountGeometry';
 import { RESTORE_DEPTH } from '../restore.data';
 import type { CastMember } from '../restore.types';
-import { VISIBLE_ALPHA } from './cast.data';
+import { CALL_PULSE, VISIBLE_ALPHA } from './cast.data';
 import { alphasFor, popScaleAt, speedForSoak } from './castRules';
 import { createFadedLook } from './fadedLook';
 
@@ -22,7 +22,7 @@ export class Musician {
   private readonly _look: Phaser.GameObjects.Container;
 
   constructor(
-    scene: Phaser.Scene,
+    private readonly _scene: Phaser.Scene,
     readonly member: CastMember,
     readonly spinner: Spinner,
   ) {
@@ -31,7 +31,7 @@ export class Musician {
     const pictureKey =
       def.pictureKey ?? (def.icon ? SPRITE_KEYS.instrumentIcon(def.icon) : undefined);
     this._look = createFadedLook(
-      scene,
+      _scene,
       spinner.x,
       spinner.y,
       sizes.disc,
@@ -61,6 +61,19 @@ export class Musician {
     this._look.setVisible(a.look > VISIBLE_ALPHA);
   }
 
+  /** A small call: the faded look swells twice, gently (the ripple is the cast's). */
+  call(): void {
+    this._scene.tweens.add({
+      targets: this._look,
+      scaleX: 1 + CALL_PULSE.scale,
+      scaleY: 1 + CALL_PULSE.scale,
+      duration: CALL_PULSE.swellMs,
+      yoyo: true,
+      repeat: 1,
+      ease: 'Sine.easeInOut',
+    });
+  }
+
   /** One frame: the pop, the spin and the cross-fade. */
   update(time: number, delta: number): void {
     this.spinner.popScale = this._backAt < 0 ? 1 : popScaleAt(time - this._backAt);
@@ -69,6 +82,7 @@ export class Musician {
   }
 
   destroy(): void {
+    this._scene.tweens.killTweensOf(this._look);
     this._look.destroy();
     this.spinner.destroy();
   }

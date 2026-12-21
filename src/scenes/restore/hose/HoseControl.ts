@@ -47,7 +47,9 @@ import {
   splashAllowed,
   type FlowState,
 } from './hoseRules';
+import { KeySteer } from './KeySteer';
 import { Reticle } from './Reticle';
+import { RigKeeper } from './RigKeeper';
 
 export class HoseControl implements HosePort {
   private _aim: Point = { x: view.centreX, y: view.centreY };
@@ -60,6 +62,8 @@ export class HoseControl implements HosePort {
   private readonly _pool: Phaser.GameObjects.Group;
   private readonly _jet: WaterJet;
   private readonly _reticle: Reticle;
+  private readonly _keys: KeySteer;
+  private readonly _rigs: RigKeeper;
   /** Where each shot in the air was meant to land (the pointer when it left the muzzle). */
   private readonly _meant = new WeakMap<WaterParticle, Point>();
   private readonly _onBlast = (): void => this._press();
@@ -81,6 +85,8 @@ export class HoseControl implements HosePort {
     this._jet = new WaterJet(scene, this._pool);
     this._jet.setDepth(RESTORE_DEPTH.jet);
     this._reticle = new Reticle(scene);
+    this._keys = new KeySteer(_ctx);
+    this._rigs = new RigKeeper(_ctx);
   }
 
   get aim(): Point {
@@ -103,9 +109,10 @@ export class HoseControl implements HosePort {
     this._ctx.bus.on('resume', this._onResume);
   }
 
-  update(time: number, _delta: number): void {
+  update(time: number, delta: number): void {
     this._now = time;
-    const { input, rigSlot, run } = this._ctx;
+    this._keys.update(delta);
+    const { input, run } = this._ctx;
     const touch = input.isTouchAim();
     // Before any input the rig points up the middle of the screen.
     this._aim = input.hasAimed() ? input.getPointer() : { x: view.centreX, y: view.centreY };
@@ -121,7 +128,7 @@ export class HoseControl implements HosePort {
       time,
       HOSE_LINGER_MS,
     );
-    rigSlot.rig?.update(this._aim.x, this._aim.y);
+    this._rigs.update(this._aim);
     this._reticle.place(this._aim.x, this._aim.y, !touch && input.hasAimed() && !run.leaving);
     this._fire(time);
     waterSound.setFiring(this._flow.flowing);
@@ -136,6 +143,8 @@ export class HoseControl implements HosePort {
     bus.off('pause', this._onPause);
     bus.off('resume', this._onResume);
     this._jet.destroy();
+    this._keys.destroy();
+    this._rigs.destroy();
     this._reticle.destroy();
     this._pool.destroy(true);
   }

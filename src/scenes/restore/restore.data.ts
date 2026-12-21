@@ -75,6 +75,12 @@ export const MUSICIANS_LATER = 18;
 export const SOAK_S: Readonly<Record<CastSize, number>> = { small: 5, medium: 7.5, large: 10 };
 /** Water within this many of a musician's radii counts toward its soak. */
 export const SOAK_REACH = 1.15;
+/** ...and, until the first musician of a place is back, this many (wave 3: a jet within about two body-radii counts). */
+export const SOAK_REACH_FIRST = 2;
+/** Fresh colour painted anywhere feeds the glowing musician: soak added per newly coloured grid cell (a 24 px square). */
+export const FEED_SOAK_PER_CELL = 0.0012;
+/** ...but painting alone never takes a musician past this share of its need; the rest is water on the musician. */
+export const FEED_CAP_SHARE = 0.45;
 /** Each place along the journey asks this share more water (0.08 = +8% a place). */
 export const SOAK_PLACE_STEP = 0.08;
 /** ...up to this multiple of the Garden's. */
@@ -156,6 +162,18 @@ export const HANDOVER_BUDGET_MS = 2500;
 export const NEXT_PULSE = { scale: 0.04, periodMs: 1400 } as const;
 /** With no soak gained anywhere this long, the hand shows, ms. */
 export const HINT_AFTER_MS = 4000;
+/** In the first minute, a pointer that has not moved this long sends the glove to the ring, ms. */
+export const STILL_HAND_MS = 3000;
+/** ...the first minute is this long from when play opens, ms. */
+export const STILL_HAND_WINDOW_MS = 60000;
+/** The pointer counts as still while it stays within this many px. */
+export const STILL_POINTER_PX = 14;
+/** Still this long (in the first minute) and the glowing musician gives a small call, ms. */
+export const CALL_AFTER_MS = 10000;
+/** From the second place on, the glove is already travelling to the ring for this long after the place opens, ms. */
+export const OPEN_HAND_MS = 8000;
+/** The glove's glide from the pointer to the ring, ms. */
+export const HAND_TRAVEL_MS = 750;
 /** One loop of the hand's three scrubs, ms. */
 export const HAND_LOOP_MS = 1600;
 /** The hand rests this long between loops, ms. */
@@ -170,6 +188,9 @@ export const NUDGE_AFTER_MS = 15000;
 // ---------------------------------------------------------------------------------------------
 // 3.1 Screen
 // ---------------------------------------------------------------------------------------------
+
+/** Arrow keys and WASD steer the aim at this many px a second (design px) when no pointer has moved. */
+export const KEY_AIM_PX_PER_S = 520;
 
 /** The rig's size on an upright phone, used only if seats would otherwise fall under 96 px across. */
 export const RIG_UPRIGHT_SCALE = 0.85;

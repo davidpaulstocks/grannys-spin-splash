@@ -66,15 +66,27 @@ export function landingRadius(brush: number, splash: boolean): number {
   return brush * (splash ? SPLASH_SCALE : 1);
 }
 
-/** Every landing stamps the colour layer; then the first module in `WATER_ORDER` that takes it keeps it. */
+/**
+ * Every landing stamps the colour layer; then the first module in `WATER_ORDER` that takes it keeps
+ * it. Fresh colour (cells newly coloured) also feeds the glowing musician through `cast.feed`, so
+ * painting anywhere visibly helps (wave 3), unless a twist, gift, bus or the cage took the water.
+ */
 export function routeWater(ports: RestorePorts, run: RestoreRun, landing: Landing): void {
   if (run.leaving) return;
-  ports.wash.stamp(landing.x, landing.y, landingRadius(ports.gifts.brushRadius(), landing.splash));
+  const fresh = ports.wash.stamp(
+    landing.x,
+    landing.y,
+    landingRadius(ports.gifts.brushRadius(), landing.splash),
+  );
   const soakSeconds = landing.seconds * ports.gifts.soakPower();
   for (const name of WATER_ORDER) {
     const taker: WaterTaker = ports[name];
-    if (taker.takeWater(landing, soakSeconds)) return;
+    if (!taker.takeWater(landing, soakSeconds)) continue;
+    // A twist, gift, bus or the cage kept this water; only the cast's own landings go on to feed.
+    if (name !== 'cast') return;
+    break;
   }
+  if (fresh > 0) ports.cast.feed(fresh, landing);
 }
 
 /** One frame of every module, unless a hit-stop holds it. */

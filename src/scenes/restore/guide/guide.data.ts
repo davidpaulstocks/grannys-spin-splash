@@ -36,3 +36,8 @@ export const MOUSE = {
 } as const;
 /** The quiet between two showings of the mouse picture, ms. */
 export const CLICK_HINT_GAP_MS = 6000;
+
+/** The call holds a calm slot this long (the pulse's two swells and the ripple), ms. */
+export const CALL_GRANT_MS = 1300;
+/** Before any pointer move the glove glides from the bottom centre, this far above the screen's bottom edge, px. */
+export const FALLBACK_HAND_RISE_PX = 150;

@@ -22,3 +22,6 @@ export const RETICLE = {
 
 /** The landing flourish: the splash is tinted with the blaster's own colour at the shown depth. */
 export const WATER_PAN_SPAN_PX = 640;
+
+/** The stand-in rig (a barrel and two gloved hands, baked) shown from the first frame until the painted one arrives: its texture key, its drawn size (px, at design height `heightPx`) and its colours are in `RigStandIn.ts`. */
+export const STAND_IN_RIG = { key: 'restore_rig_stand_in', widthPx: 120, heightPx: 260 } as const;

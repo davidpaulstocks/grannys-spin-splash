@@ -1,9 +1,15 @@
 /** cast/'s pure rules (lane 3): how much a landing soaks, what a musician looks like at a soak, the return's pop. */
 
 import { MAX_SPINNER_SPEED } from '../../../entities/spinner/spinner.data';
-import { BACK_POP } from '../restore.data';
+import {
+  BACK_POP,
+  FEED_CAP_SHARE,
+  FEED_SOAK_PER_CELL,
+  SOAK_REACH,
+  SOAK_REACH_FIRST,
+} from '../restore.data';
 import { soakSecondsFor } from '../restoreRules';
-import type { CastSize } from '../restore.types';
+import type { CastMember, CastSize } from '../restore.types';
 import { POP_RISE_SHARE, POP_SQUASH_SCALE } from './cast.data';
 
 export interface SoakResult {
@@ -77,4 +83,68 @@ export function pickCandidate(
     }
   });
   return best;
+}
+
+/** How many of a musician's radii a landing may be from it and still count: wider until the first musician of a place is back. */
+export function reachFor(backCount: number): number {
+  return backCount === 0 ? SOAK_REACH_FIRST : SOAK_REACH;
+}
+
+/**
+ * The musician fresh colour at (x, y) feeds: the faded or soaking one nearest it (the one the guide
+ * rings, which reads the same rule), the lowest seat on a tie. Null when none is faded.
+ */
+export function feedTarget(
+  members: readonly Pick<CastMember, 'seat' | 'state' | 'x' | 'y'>[],
+  x: number,
+  y: number,
+): number | null {
+  let best: number | null = null;
+  let bestD = Infinity;
+  for (const m of members) {
+    if (m.state !== 'faded' && m.state !== 'soaking') continue;
+    const d = Math.hypot(m.x - x, m.y - y);
+    if (d < bestD) {
+      best = m.seat;
+      bestD = d;
+    }
+  }
+  return best;
+}
+
+/**
+ * The soak after `freshCells` newly coloured cells feed a musician at `soak`: each cell adds
+ * `FEED_SOAK_PER_CELL`, and feeding alone never takes a musician past `FEED_CAP_SHARE` (a musician
+ * already past it gets nothing from painting, and water on it is untouched by this cap).
+ */
+export function feedAfter(soak: number, freshCells: number): SoakResult {
+  if (!(freshCells > 0) || soak >= FEED_CAP_SHARE) return { soak, gained: 0 };
+  const next = Math.min(FEED_CAP_SHARE, soak + freshCells * FEED_SOAK_PER_CELL);
+  return { soak: next, gained: next - soak };
+}
+
+/** A spark may fly: `gapMs` since the last, and fewer than `cap` already in the air. */
+export function sparkDue(
+  now: number,
+  lastAt: number,
+  gapMs: number,
+  alive: number,
+  cap: number,
+): boolean {
+  return now - lastAt >= gapMs && alive < cap;
+}
+
+/** A point `t` (0 to 1) along a bowed path from `from` to `to`: straight line plus a rise of `arcShare` of the distance at the middle. */
+export function arcPoint(
+  from: { readonly x: number; readonly y: number },
+  to: { readonly x: number; readonly y: number },
+  t: number,
+  arcShare: number,
+): { x: number; y: number } {
+  const c = Math.max(0, Math.min(1, t));
+  const dist = Math.hypot(to.x - from.x, to.y - from.y);
+  return {
+    x: from.x + (to.x - from.x) * c,
+    y: from.y + (to.y - from.y) * c - Math.sin(c * Math.PI) * dist * arcShare,
+  };
 }

@@ -6,13 +6,20 @@
  */
 
 import { LOW_POWER } from '../../../config';
-import { HINT_AFTER_MS, NUDGE_AFTER_MS } from '../restore.data';
+import { view } from '../../../utils/view';
+import {
+  CALL_AFTER_MS,
+  HINT_AFTER_MS,
+  NUDGE_AFTER_MS,
+  STILL_HAND_WINDOW_MS,
+} from '../restore.data';
 import type { AttentionKind, GuidePort, Point, RestoreContext } from '../restore.types';
 import { ClickHint } from './ClickHint';
-import { LEADER_GLOW_GROW } from './guide.data';
-import { clickHintShowing, glowTarget } from './guideRules';
+import { CALL_GRANT_MS, FALLBACK_HAND_RISE_PX, LEADER_GLOW_GROW } from './guide.data';
+import { clickHintShowing, glowTarget, handDue } from './guideRules';
 import { HintHand } from './HintHand';
 import { NextGlow } from './NextGlow';
+import { PointerStill } from './stillnessPointer';
 import { StillnessWatch } from './stillnessWatch';
 
 interface Mark {
@@ -28,7 +35,11 @@ export class Guide implements GuidePort {
   private readonly _hand: HintHand;
   private readonly _click: ClickHint;
   private readonly _still = new StillnessWatch(HINT_AFTER_MS, NUDGE_AFTER_MS);
+  private readonly _pointer = new PointerStill();
   private readonly _held = new Set<AttentionKind>();
+  private _openedAt = 0;
+  private _callUntil = -1;
+  private _called = false;
   private _last: Point | null = null;
   private _firstBackAt: number | null = null;
   private _pressed = false;
@@ -58,7 +69,7 @@ export class Guide implements GuidePort {
   }
 
   start(): void {
-    this._still.reset(this._ctx.scene.time.now);
+    this._reopen(this._ctx.scene.time.now);
     this._ctx.bus.on('land', this._onLand);
     this._ctx.bus.on('back', this._onBack);
     this._ctx.input.on('press', this._onPress);
@@ -68,17 +79,28 @@ export class Guide implements GuidePort {
     const { ports, run } = this._ctx;
     if (ports.opening.running) {
       this._wasOpening = true;
-      this._still.reset(time);
+      this._reopen(time);
     } else if (this._wasOpening) {
       this._wasOpening = false;
-      this._still.reset(time);
+      this._reopen(time);
     }
     const mark = run.leaving || ports.opening.running ? null : this._mark();
     this._showGlow(mark, time, delta);
     const reading = this._still.read(time, run.lastSoakAt);
-    const handOn = mark !== null && reading.hand && this._glow.visible && this._grant('hand');
-    if (handOn && mark) this._hand.show(mark.x, mark.y, Math.min(mark.halfW, mark.halfH), delta);
-    else this._dropHand();
+    const at = this._pointerAt();
+    const stillMs = this._pointer.read(time, at.x, at.y);
+    const due = handDue({
+      idleMs: Math.max(0, time - Math.max(run.lastSoakAt, this._openedAt)),
+      stillMs,
+      sinceOpenMs: time - this._openedAt,
+      placeIndex: run.placeIndex,
+      soakedSinceOpen: run.lastSoakAt > this._openedAt,
+    });
+    const handOn = mark !== null && due && this._glow.visible && this._grant('hand');
+    if (handOn && mark) {
+      this._hand.show(mark.x, mark.y, Math.min(mark.halfW, mark.halfH), delta, at);
+    } else this._dropHand();
+    this._call(time, stillMs, mark);
     this._showClick(time, delta, !handOn && !run.leaving);
     if (reading.nudge && !run.leaving) ports.leader.sniffle();
   }
@@ -91,6 +113,40 @@ export class Guide implements GuidePort {
     this._hand.destroy();
     this._click.destroy();
     this._held.clear();
+  }
+
+  /** Starts the stillness counts afresh (the opening has ended, a place has begun). */
+  private _reopen(time: number): void {
+    const at = this._pointerAt();
+    this._still.reset(time);
+    this._pointer.reset(time, at.x, at.y);
+    this._openedAt = time;
+  }
+
+  /** Where the pointer is; before any input, the rig's muzzle (the hand glides from Granny's hands). */
+  private _pointerAt(): Point {
+    const { input, rigSlot } = this._ctx;
+    if (input.hasAimed()) return input.getPointer();
+    return rigSlot.rig?.muzzle() ?? { x: view.centreX, y: view.bottom - FALLBACK_HAND_RISE_PX };
+  }
+
+  /**
+   * After `CALL_AFTER_MS` of a still pointer in the first minute, the glowing musician gives one
+   * small call (a pulse and a ripple), once per stillness; moving the pointer re-arms it.
+   */
+  private _call(time: number, stillMs: number, mark: Mark | null): void {
+    if (time >= this._callUntil) this._give('pop');
+    if (stillMs < CALL_AFTER_MS / 2) this._called = false;
+    const seat = mark && mark.id.startsWith('seat') ? Number(mark.id.slice(4)) : -1;
+    const due =
+      !this._called &&
+      seat >= 0 &&
+      stillMs >= CALL_AFTER_MS &&
+      time - this._openedAt < STILL_HAND_WINDOW_MS;
+    if (!due || !this._grant('pop')) return;
+    this._called = true;
+    this._callUntil = time + CALL_GRANT_MS;
+    this._ctx.ports.cast.call(seat);
   }
 
   /** The thing to mark now: the next faded musician, else the open cage's bandleader. */

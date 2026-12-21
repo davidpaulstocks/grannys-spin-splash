@@ -92,10 +92,10 @@ export class Wash implements WashPort {
     this._floods.length = 0;
   }
 
-  /** A landing: colour of `radius` px (wider if the jet has been held still) is left at (x, y). */
-  stamp(x: number, y: number, radius: number): void {
+  /** A landing: colour of `radius` px (wider if the jet has been held still) is left at (x, y); returns the cells newly coloured. */
+  stamp(x: number, y: number, radius: number): number {
     this._hold = trackHold(this._hold, x, y, this._now);
-    this._paint(x, y, bledRadius(radius, this._hold));
+    return this._paint(x, y, bledRadius(radius, this._hold));
   }
 
   /** Colour spreads from (x, y) out to `radius` over `ms`. */
@@ -167,9 +167,10 @@ export class Wash implements WashPort {
     this._layer.flushAll();
   }
 
-  private _paint(x: number, y: number, radius: number): void {
-    this._grid.markCircle(x, y, radius);
+  private _paint(x: number, y: number, radius: number): number {
+    const fresh = this._grid.markCircle(x, y, radius);
     this._layer?.queue(x, y, radius);
+    return fresh;
   }
 
   private _sweep(flood: Flood, to: number): void {

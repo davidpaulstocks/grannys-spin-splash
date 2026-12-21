@@ -7,8 +7,8 @@ import { HAND_DISPLAY_HEIGHT, HAND_TIP } from '../../../ui/hand.data';
 import { COLOUR } from '../../../utils/colour';
 import { addBaked, bakeGraphics } from '../../../utils/bake';
 import { RESTORE_DEPTH } from '../restore.data';
-import { HAND, HAND_DROP, HAND_SWING } from './guide.data';
-import { approach, handPose } from './guideRules';
+import { HAND } from './guide.data';
+import { approach, handPlace } from './guideRules';
 
 const FALLBACK_KEY = 'restore_guide_hand_fallback';
 const FALLBACK_R = 14;
@@ -18,6 +18,7 @@ export class HintHand {
   private _alpha = 0;
   private _age = 0;
   private _on = false;
+  private _from: { x: number; y: number } = { x: 0, y: 0 };
 
   constructor(scene: Phaser.Scene) {
     if (scene.textures.exists(SPRITE_KEYS.hintHand)) {
@@ -44,22 +45,25 @@ export class HintHand {
     return this._on;
   }
 
-  /** Scrubs over (x, y) on a target of radius `r`; `delta` ms since the last call. */
-  show(x: number, y: number, r: number, delta: number): void {
-    if (!this._on) this._age = 0;
+  /**
+   * Scrubs over (x, y) on a target of radius `r`; `delta` ms since the last call. When it first
+   * appears it glides there from `from` (the pointer's last place), so the player sees where to go.
+   */
+  show(x: number, y: number, r: number, delta: number, from: { x: number; y: number }): void {
+    if (!this._on) {
+      this._age = 0;
+      this._from = { x: from.x, y: from.y };
+    }
     this._on = true;
     this._age += delta;
-    const pose = handPose(this._age);
+    const at = handPlace(this._age, this._from, { x, y }, r);
     this._alpha = approach(
       this._alpha,
-      pose.resting ? HAND.restAlpha : HAND.scrubAlpha,
+      at.resting ? HAND.restAlpha : HAND.scrubAlpha,
       delta,
       HAND.fadeMs,
     );
-    this._image
-      .setVisible(true)
-      .setPosition(x + pose.swing * r * HAND_SWING, y + r * HAND_DROP)
-      .setAlpha(this._alpha);
+    this._image.setVisible(true).setPosition(at.x, at.y).setAlpha(this._alpha);
   }
 
   /** Takes the glove away at once (soak rose, or nothing is left to scrub). */

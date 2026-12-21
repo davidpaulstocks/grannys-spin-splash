@@ -8,19 +8,22 @@
 import { talentsFor } from '../../../entities/granny/talents';
 import { ShowWall } from '../../show/ShowWall';
 import { BACK_BLOOM_MS, BACK_BLOOM_RADII, SOAK_REACH } from '../restore.data';
-import type { CastMember, CastPort, Landing, RestoreContext } from '../restore.types';
+import type { CastMember, CastPort, Landing, Point, RestoreContext } from '../restore.types';
 import { BACK_TOUCH_PULSE, SIZE_SCALE } from './cast.data';
 import { castSizeFor, castWorld, liftSeats, minSeatDiameter } from './castLayout';
-import { pickCandidate, soakAfter } from './castRules';
+import { feedAfter, feedTarget, pickCandidate, reachFor, soakAfter } from './castRules';
+import { FeedSparks } from './FeedSparks';
 import { Musician } from './Musician';
 
 export class Cast implements CastPort {
   private readonly _wall: ShowWall;
   private readonly _musicians: Musician[] = [];
   private readonly _members: CastMember[] = [];
+  private readonly _sparks: FeedSparks;
 
   constructor(private readonly _ctx: RestoreContext) {
     const { scene, world, run, grannyId } = _ctx;
+    this._sparks = new FeedSparks(scene);
     this._wall = new ShowWall(scene, castWorld(world), talentsFor(grannyId));
     this._wall.ownMotion = true;
     this._wall.layOut(run.musicians);
@@ -66,6 +69,7 @@ export class Cast implements CastPort {
       this._ctx.scene.tweens.killTweensOf(m);
       m.destroy();
     }
+    this._sparks.destroy();
     this._musicians.length = 0;
     this._members.length = 0;
   }
@@ -123,7 +127,24 @@ export class Cast implements CastPort {
 
   memberAt(x: number, y: number): CastMember | null {
     const open = this._members.filter((m) => this._canSoak(m));
-    return open[pickCandidate(open, x, y, SOAK_REACH)] ?? null;
+    return open[pickCandidate(open, x, y, reachFor(this.backCount()))] ?? null;
+  }
+
+  feed(freshCells: number, from: Point): void {
+    const seat = feedTarget(this._members, from.x, from.y);
+    const member = seat === null ? undefined : this._members[seat];
+    if (!member) return;
+    const { soak, gained } = feedAfter(member.soak, freshCells);
+    if (gained <= 0) return;
+    this._raise(member, soak, gained, false);
+    this._sparks.spark(from, member, this._ctx.scene.time.now);
+  }
+
+  call(seat: number): void {
+    const m = this._musicians[seat];
+    if (!m || m.member.state === 'hidden' || m.member.state === 'back') return;
+    m.call();
+    this._sparks.ripple(m.member.x, m.member.y, m.member.r);
   }
 
   private _backCandidates(): CastMember[] {
@@ -137,10 +158,19 @@ export class Cast implements CastPort {
   private _soak(member: CastMember, seconds: number): void {
     if (!this._canSoak(member)) return;
     const { soak, gained } = soakAfter(member.soak, seconds, member.size, this._ctx.run.placeIndex);
+    this._raise(member, soak, gained, true);
+  }
+
+  /**
+   * `member`'s soak rises to `soak` (`gained` more): the clock, the event and, at 1, the return.
+   * Only water on the musician (`direct`) resets the guide's stillness clock: colour that feeds it
+   * from elsewhere is a reward, not progress, so the glove still comes to lead the player over.
+   */
+  private _raise(member: CastMember, soak: number, gained: number, direct: boolean): void {
     if (gained <= 0) return;
     member.soak = soak;
     const { scene, run, bus } = this._ctx;
-    run.lastSoakAt = scene.time.now;
+    if (direct) run.lastSoakAt = scene.time.now;
     const wasBack = member.state === 'back';
     if (!wasBack) member.state = 'soaking';
     bus.emit('soak', { member, gained });

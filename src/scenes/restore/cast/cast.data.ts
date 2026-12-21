@@ -77,3 +77,18 @@ export const LIFT_PASSES = 6;
 
 /** Below this alpha a layer is not drawn at all. */
 export const VISIBLE_ALPHA = 0.01;
+
+/** The colour sparks that fly from fresh colour to the musician it feeds: the most alive at once, the least gap between two (ms), a flight's length (ms), how high the arc bows (share of the distance), the dot's radius (px). */
+export const FEED_SPARKS = {
+  max: 8,
+  maxLow: 4,
+  gapMs: 110,
+  flightMs: 520,
+  arcShare: 0.22,
+  radiusPx: 7,
+} as const;
+/** The call: the faded look swells by this much and settles, twice, each swell this long (ms); the ripple ring grows to this many times its start and fades over `rippleMs`. */
+export const CALL_PULSE = { scale: 0.08, swellMs: 320, rippleGrow: 1.7, rippleMs: 900 } as const;
+/** Texture keys of the sparks and the ripple. */
+export const FEED_SPARK_KEY = 'restore_feed_spark';
+export const CALL_RIPPLE_KEY = 'restore_call_ripple';

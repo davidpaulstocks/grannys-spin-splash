@@ -95,3 +95,39 @@ export function secondsPerShot(intervalMs: number, streams: number): number {
 export function panFor(x: number, centreX: number, span: number): number {
   return Math.max(-1, Math.min(1, (x - centreX) / (span / 2)));
 }
+
+/** Which way the steering keys point: -1, 0 or 1 across and down (opposite keys cancel). */
+export function keyDirection(
+  left: boolean,
+  right: boolean,
+  up: boolean,
+  down: boolean,
+): { readonly dx: number; readonly dy: number } {
+  return { dx: (right ? 1 : 0) - (left ? 1 : 0), dy: (down ? 1 : 0) - (up ? 1 : 0) };
+}
+
+/**
+ * The aim after `deltaMs` of a steering key held toward (`dx`, `dy`): it moves `pxPerS` a second
+ * (a diagonal no faster than a straight line) and stays inside `bounds`.
+ */
+export function steerPoint(
+  from: { readonly x: number; readonly y: number },
+  dx: number,
+  dy: number,
+  deltaMs: number,
+  pxPerS: number,
+  bounds: {
+    readonly left: number;
+    readonly top: number;
+    readonly right: number;
+    readonly bottom: number;
+  },
+): { x: number; y: number } {
+  const len = Math.hypot(dx, dy);
+  if (len === 0) return { x: from.x, y: from.y };
+  const step = (pxPerS * Math.max(0, deltaMs)) / 1000 / len;
+  return {
+    x: Math.max(bounds.left, Math.min(bounds.right, from.x + dx * step)),
+    y: Math.max(bounds.top, Math.min(bounds.bottom, from.y + dy * step)),
+  };
+}

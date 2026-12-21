@@ -45,7 +45,8 @@ export interface WaterTaker {
 
 /** wash/: the colour that stays. */
 export interface WashPort extends RestoreModule {
-  stamp(x: number, y: number, radius: number): void;
+  /** Leaves colour at (x, y); returns how many grid cells were newly coloured (the fresh area, 0 when it was all colour already). */
+  stamp(x: number, y: number, radius: number): number;
   bloom(x: number, y: number, radius: number, ms: number): void;
   floodBand(topShare: number, bottomShare: number, ms: number): void;
   floodAll(ms: number): void;
@@ -75,6 +76,10 @@ export interface CastPort extends RestoreModule, WaterTaker {
   drain(seat: number, amount: number, floor: number): void;
   backCount(): number;
   memberAt(x: number, y: number): CastMember | null;
+  /** Fresh colour painted anywhere (`freshCells` newly coloured grid cells at `from`) feeds the glowing musician, up to `FEED_CAP_SHARE` of its need. */
+  feed(freshCells: number, from: Point): void;
+  /** A small call from a faded musician: a gentle pulse and a ripple (the guide asks when the player has been still). */
+  call(seat: number): void;
 }
 
 /** script/: one thing at a time. */
