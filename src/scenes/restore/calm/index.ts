@@ -1,9 +1,9 @@
-/** calm/: the budget and the feel (lane 13). The kit calls only `createCalm`; replace the body behind it. */
+/** calm/: the budget and the feel (lane 13). The kit calls only `createCalm`. */
 
 import type { CalmPort, RestoreContext } from '../restore.types';
-import { CalmStub } from './CalmStub';
+import { Calm } from './Calm';
 
 /** Builds calm/'s port. */
 export function createCalm(ctx: RestoreContext): CalmPort {
-  return new CalmStub(ctx);
+  return new Calm(ctx);
 }
