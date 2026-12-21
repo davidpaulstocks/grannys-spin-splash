@@ -104,7 +104,7 @@ export class BootScene extends Phaser.Scene {
     // The orchestra's instruments decode in the background and never hold
     // the loading bar — play starts as soon as the art is in.
     // A Concert launch starts it after the art (create), so the two do not share a phone's bandwidth.
-    const plan = bootArtPlan(this._leanToConcert());
+    const plan = bootArtPlan(this._leanLaunch());
     if (!plan.audioAfterArt) audioOrchestra.preload();
 
     // Every granny's portrait (the pickers show them all); the playing poses only for the one in use.
@@ -145,11 +145,11 @@ export class BootScene extends Phaser.Scene {
     setGrannyJoinByPath(concertActive());
     poki.gameLoadingFinished();
     // A launch into the Concert keeps the page's loading screen up until that scene's first frame.
-    const lean = this._leanToConcert();
+    const lean = this._leanLaunch();
     if (lean) {
       audioOrchestra.preload();
-      scheduleDeferredArt(this.game, ['ConcertScene', 'LiveHandover', 'TourBus']);
-    } else if (!restoreActive()) hideLoadingScreen(); // RestoreScene takes it away at its first frame
+      scheduleDeferredArt(this.game, ['RestoreScene', 'ConcertScene', 'LiveHandover', 'TourBus']);
+    } else if (!restoreActive()) hideLoadingScreen(); // RestoreScene takes it away at its first frame (a lean launch keeps it up)
     // A first-ever launch goes straight into the first gig (the owner, 2026-12-07, reversing the day
     // before: "for Poki to hook players from the beginning, maybe we need to get them blasting from
     // the beginning"; Poki scores the share of visitors who reach play). Everyone else lands on Home.
@@ -222,12 +222,13 @@ export class BootScene extends Phaser.Scene {
     this.scene.start('GameScene', firstGig);
   }
 
-  /** True when this launch goes straight into a Concert place (no test link takes it elsewhere). */
-  private _leanToConcert(): boolean {
+  /** True when this launch goes straight into a place (the Colour-In Tour's or the Concert's) and no test link takes it elsewhere. */
+  private _leanLaunch(): boolean {
     const search = pageSearch();
-    if (!concertActive() || restoreActive()) return false;
     if (listenLink(search) || mapLink(search) || showLink(search) || reviewLink(search))
       return false;
+    if (restoreActive()) return true;
+    if (!concertActive()) return false;
     return concertBootScene(saveManager.load()).key === 'ConcertScene';
   }
 

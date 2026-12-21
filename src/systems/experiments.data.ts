@@ -10,8 +10,12 @@ export interface ExperimentDef {
   readonly arms: readonly string[];
 }
 
-/** The colour experiment: A is today's opening, B opens each reached place fully in colour. */
-export const COLOUR_EXPERIMENT: ExperimentDef = { name: 'colour', arms: ['A', 'B'] };
+/**
+ * The opening experiment (Colour-In Tour): `gust` opens a place with the opening gust that starts the
+ * colour, `faded` opens it faded and waits for the first stroke. Defined but not live: the lead adds it
+ * to `LIVE_EXPERIMENTS` for a fit test. The colour experiment it replaces is retired.
+ */
+export const OPENING_EXPERIMENT: ExperimentDef = { name: 'opening', arms: ['gust', 'faded'] };
 
 /**
  * The phone control, decided by the owner (2026-12-19): arm B, one thumb (the drag itself fires), is the
@@ -23,8 +27,8 @@ export const CONTROL_EXPERIMENT: ExperimentDef = { name: 'control', arms: ['A', 
 /** How the one-thumb aim behaves after a lift: stays (none), halfway back (half) or all the way (full). Test-link only, not dealt. */
 export const RETURN_EXPERIMENT: ExperimentDef = { name: 'return', arms: ['none', 'half', 'full'] };
 
-/** Every experiment running in this build. */
-export const LIVE_EXPERIMENTS: readonly ExperimentDef[] = [COLOUR_EXPERIMENT];
+/** Every experiment running in this build (none: `OPENING_EXPERIMENT` waits for a fit test). */
+export const LIVE_EXPERIMENTS: readonly ExperimentDef[] = [];
 
-/** The test link that forces an arm: `?arm=colour:B` (test links only). */
+/** The test link that forces an arm: `?arm=opening:faded` (test links only). */
 export const ARM_PARAM = 'arm';
