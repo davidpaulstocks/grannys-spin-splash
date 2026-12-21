@@ -80,6 +80,8 @@ export interface CastPort extends RestoreModule, WaterTaker {
   feed(freshCells: number, from: Point): void;
   /** A small call from a faded musician: a gentle pulse and a ripple (the guide asks when the player has been still). */
   call(seat: number): void;
+  /** A visit resumed (a phone turned, a page reloaded): the first `count` seats stand back in colour at once, with no pop, no event and no sound. */
+  restoreBack(count: number): void;
 }
 
 /** script/: one thing at a time. */

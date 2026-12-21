@@ -147,6 +147,18 @@ export class Cast implements CastPort {
     this._sparks.ripple(m.member.x, m.member.y, m.member.r);
   }
 
+  restoreBack(count: number): void {
+    const n = Math.min(Math.max(0, Math.floor(count)), this._members.length);
+    for (let seat = 0; seat < n; seat++) {
+      const m = this._musicians[seat];
+      if (!m || m.member.state === 'back') continue;
+      m.member.state = 'back';
+      m.member.soak = 1;
+      m.appear = 1;
+      m.refresh();
+    }
+  }
+
   private _backCandidates(): CastMember[] {
     return this._members.filter((m) => m.state === 'back');
   }

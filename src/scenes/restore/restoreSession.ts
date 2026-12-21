@@ -61,7 +61,10 @@ export function openRestoreSession(kit: RestoreKit): RestoreSession {
     write({ back: backs, padlocks, ...(wash ? { wash } : {}) });
   };
 
-  const saved = placeRecord(saveManager.load(), placeId).wash;
+  const record = placeRecord(saveManager.load(), placeId);
+  // A visit that carries on (a turned phone, a reloaded page) finds its band as it left it.
+  if (!record.done) kit.ports.cast.restoreBack(record.back);
+  const saved = record.wash;
   if (saved) {
     try {
       kit.ports.wash.restore(saved);
