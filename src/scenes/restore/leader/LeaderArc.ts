@@ -33,7 +33,13 @@ import type {
   Rect,
   RestoreContext,
 } from '../restore.types';
-import { LOCKED_RATTLE, LOCKED_RATTLE_GAP_MS, SNIFFLE, SOAK_WOBBLE_DEG } from './leader.data';
+import {
+  BOARD,
+  LOCKED_RATTLE,
+  LOCKED_RATTLE_GAP_MS,
+  SNIFFLE,
+  SOAK_WOBBLE_DEG,
+} from './leader.data';
 import {
   arcSpot,
   beatPhaseOf,
@@ -64,6 +70,7 @@ export class LeaderArc implements LeaderPort {
   private _popping = 0;
   private _doorsDue = false;
   private _gone = false;
+  private _boarding = false;
 
   constructor(private readonly _ctx: RestoreContext) {
     const { scene, world } = _ctx;
@@ -147,6 +154,15 @@ export class LeaderArc implements LeaderPort {
     if (run.leader === 'back' || this._gone) return;
     this._leader?.panic(SNIFFLE.times, SNIFFLE.degrees);
     this._fx.tear(this._spot);
+  }
+
+  board(feet: Point, onAboard?: () => void): void {
+    if (this._gone || this._boarding) return;
+    this._boarding = true;
+    this._leader?.setDancing(false);
+    if (this._leader?.staged)
+      this._leader.runTo(feet, BOARD.heightPx, BOARD.ms, () => onAboard?.());
+    else onAboard?.(); // never leapt out (or no picture): nothing to run, the bus just shows its rider
   }
 
   cageBox(): Rect {
@@ -244,6 +260,7 @@ export class LeaderArc implements LeaderPort {
 
   /** The bus is leaving: a last bow. */
   private readonly _onBusLeaving = (): void => {
+    if (this._boarding) return; // already aboard (or running to the door): no bow
     this._leader?.setDancing(false);
     this._leader?.bow();
   };

@@ -1,9 +1,9 @@
-/** travel/: the bus (lane 10). The kit calls only `createTravel`; replace the body behind it. */
+/** travel/: the bus (lane 10). The kit calls only `createTravel`. */
 
 import type { RestoreContext, TravelPort } from '../restore.types';
-import { TravelStub } from './TravelStub';
+import { BusStop } from './BusStop';
 
 /** Builds travel/'s port. */
 export function createTravel(ctx: RestoreContext): TravelPort {
-  return new TravelStub(ctx);
+  return new BusStop(ctx);
 }
