@@ -72,7 +72,7 @@ export const MUSICIANS_BY_PLACE: readonly number[] = [8, 10, 12, 12, 14, 14, 16,
 /** Musicians in every place after the table. */
 export const MUSICIANS_LATER = 18;
 /** Seconds of water at soak power 1 that bring a musician of each size back. */
-export const SOAK_S: Readonly<Record<CastSize, number>> = { small: 3.5, medium: 5, large: 7 };
+export const SOAK_S: Readonly<Record<CastSize, number>> = { small: 5, medium: 7.5, large: 10 };
 /** Water within this many of a musician's radii counts toward its soak. */
 export const SOAK_REACH = 1.15;
 /** Each place along the journey asks this share more water (0.08 = +8% a place). */

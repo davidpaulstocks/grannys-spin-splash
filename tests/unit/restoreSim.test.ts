@@ -15,25 +15,7 @@ const readAll = (table?: typeof PROPOSED_SOAK_S): string[] =>
  * shows as a named diff. The lead empties this list by adopting `PROPOSED_SOAK_S` (and the two beat
  * counts below). Reset on purpose, never by accident.
  */
-const MISSES_TODAY: string[] = [
-  'quick padlock1 16.9',
-  'quick padlock2 35.5',
-  'quick padlock3 58.1',
-  'quick kitchenPlayable 74.2',
-  'quick kitchenDone 162.2',
-  'quick beatsInFirst30 9',
-  'relaxed padlock1 32.9',
-  'relaxed padlock2 64.2',
-  'relaxed padlock3 104.0',
-  'relaxed kitchenPlayable 127.2',
-  'relaxed kitchenDone 289.7',
-  'mashing firstBack 2.4',
-  'mashing padlock1 8.6',
-  'mashing padlock3 35.4',
-  'mashing kitchenPlayable 47.4',
-  'mashing kitchenDone 95.0',
-  'mashing beatsInFirst30 14',
-];
+const MISSES_TODAY: string[] = ['quick beatsInFirst30 8', 'mashing beatsInFirst30 11'];
 
 /** What still misses with `PROPOSED_SOAK_S`: the count of beats begun in the first 30 s (the table's 7 and 10; the sim counts 8 and 11). */
 const MISSES_WITH_PROPOSAL: string[] = ['quick beatsInFirst30 8', 'mashing beatsInFirst30 11'];
@@ -44,7 +26,7 @@ describe('the specification (FINAL_STRATEGY 3.3) against the real constants', ()
   });
 
   it('the constants are the ones the record was made at', () => {
-    expect(SOAK_S).toEqual({ small: 3.5, medium: 5, large: 7 });
+    expect(SOAK_S).toEqual({ small: 5, medium: 7.5, large: 10 });
   });
 });
 
