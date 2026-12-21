@@ -104,6 +104,8 @@ export interface LeaderPort extends RestoreModule, WaterTaker {
   cageBox(): Rect;
   /** Where the blaster's stand stands, beside the cage. */
   standPoint(): Point;
+  /** The freed leader runs to `feet` (the bus's door), shrinks and is gone; `onAboard` is told as it arrives. */
+  board(feet: Point, onAboard?: () => void): void;
 }
 
 /** guide/: one glow, one hand. */

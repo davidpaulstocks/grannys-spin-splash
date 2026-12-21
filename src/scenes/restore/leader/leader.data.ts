@@ -58,3 +58,6 @@ export const LANDING = { shards: 10, shardSpeedShare: 0.6, ringShare: 0.6 } as c
 
 /** The leader's own gold (padlock spark's fallback source) and the baked tear's key. */
 export const TEAR_KEY = 'restore_leader_tear';
+
+/** Boarding the bus: the leader runs to the door in this many ms and shrinks to this height (px) as it climbs aboard. */
+export const BOARD = { ms: 700, heightPx: 80 } as const;
