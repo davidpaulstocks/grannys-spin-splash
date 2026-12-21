@@ -93,6 +93,15 @@ export function shotFlight(): FlightProfile | null {
   return _flight;
 }
 
+/** Told when a shot's flight ends where it was aimed (never when a visitor or a hit recycles it). */
+type LandingListener = (particle: WaterParticle) => void;
+let _landing: LandingListener | null = null;
+
+/** Sets who hears each shot's landing (the Colour-In Tour's hose); null stops it. */
+export function setLandingListener(listener: LandingListener | null): void {
+  _landing = listener;
+}
+
 export class WaterParticle extends Phaser.GameObjects.Arc {
   private _vx = 0;
   private _vy = 0;
@@ -241,6 +250,7 @@ export class WaterParticle extends Phaser.GameObjects.Arc {
       this.y > view.bottom + OUT_OF_BOUNDS_MARGIN;
 
     if (this._lifeSeconds <= 0 || outOfBounds) {
+      if (this._lifeSeconds <= 0 && _landing) _landing(this);
       this._deactivate();
     }
   }
