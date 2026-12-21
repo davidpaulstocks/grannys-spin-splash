@@ -1,10 +1,12 @@
 /** The console's hands on a running Colour-In Tour (`window.__restoreDebug`, src/dev/restoreDebug.ts). LEAD ONLY. */
 
-import type { RestoreDebugHooks, RestoreDebugState } from './restore.types';
+import type { GiftReason, RestoreDebugHooks, RestoreDebugState } from './restore.types';
 import type { RestoreKit } from './restoreKit';
 
 /** The hooks over `kit`. `soak` takes seconds of water as aimed (soak power is applied, as for real water). */
-export function makeRestoreDebugHooks(kit: RestoreKit): RestoreDebugHooks {
+export function makeRestoreDebugHooks(
+  kit: RestoreKit,
+): RestoreDebugHooks & { openGift(): void; offerGift(reason: GiftReason): void } {
   const { ports, ctx } = kit;
   const state = (): RestoreDebugState => ({
     placeId: ctx.run.placeId,
@@ -34,5 +36,7 @@ export function makeRestoreDebugHooks(kit: RestoreKit): RestoreDebugHooks {
     bringBack: (seat) => ports.cast.bringBack(seat),
     finishStage: () => ports.script.finishStage(),
     skipTo: (mark) => ports.script.skipTo(mark),
+    openGift: () => (ports.gifts as { openNow?: () => void }).openNow?.(),
+    offerGift: (reason) => ports.gifts.offer(reason),
   };
 }
