@@ -1,9 +1,9 @@
-/** leader/: the bandleader's arc (lane 5). The kit calls only `createLeader`; replace the body behind it. */
+/** leader/: the bandleader's arc (lane 5). The kit calls only `createLeader`. */
 
 import type { LeaderPort, RestoreContext } from '../restore.types';
-import { LeaderStub } from './LeaderStub';
+import { LeaderArc } from './LeaderArc';
 
 /** Builds leader/'s port. */
 export function createLeader(ctx: RestoreContext): LeaderPort {
-  return new LeaderStub(ctx);
+  return new LeaderArc(ctx);
 }

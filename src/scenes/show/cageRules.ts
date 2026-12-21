@@ -37,6 +37,9 @@ export const LEAP_APEX_PX = 150;
 export const SPARK_LIFT_PX = 90;
 /** The cage leans this many degrees as it rattles, and shakes this much on the beat once every lock has gone. */
 export const RATTLE_DEG = 3;
+/** The doors: how far each half slides (a share of the cage's width) and how see-through it ends. */
+export const DOOR_SLIDE_SHARE = 0.3;
+export const DOOR_ALPHA = 0.35;
 export const BEAT_SHAKE_DEG = 2.2;
 
 /** A point. */
