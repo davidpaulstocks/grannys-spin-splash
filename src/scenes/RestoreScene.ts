@@ -44,6 +44,8 @@ import {
   restorePlaceFor,
   type RestoreSceneData,
 } from './restore/restoreRouting';
+import { tryMapMoment } from './restore/interlude/startMapMoment';
+import { prefetchMapMoment } from './restore/interlude/mapMomentLoad';
 import { openRestoreSession, type RestoreSession } from './restore/restoreSession';
 import { newRestoreRun, placeRecord } from './restore/restoreState';
 import { startPlay, stopPlay } from './show/showState';
@@ -109,6 +111,7 @@ export class RestoreScene extends Phaser.Scene {
     beginRestoreVisit(run.placeId); // a turn of the phone carries the visit across
     startRestoreKit(kit);
     this._session = openRestoreSession(kit);
+    kit.bus.on('leaderBack', () => prefetchMapMoment(this, saveManager.load(), run.placeId));
     kit.input.on('first-input', () => this._begin());
     kit.input.on('pause', () => this._pauseGame());
     bindPauseHandlers(
@@ -177,6 +180,8 @@ export class RestoreScene extends Phaser.Scene {
       gunId: run.blaster.id,
       carried: true,
     };
+    // The one-time map moment, after the third place, takes the ride's place (no ad before it).
+    if (tryMapMoment(this, run.placeId, placeId, data)) return;
     // A commercial break at the bus from the second ride on, then the next place.
     void takeRide(adManager, AD_MUTE_HOOKS).then(() => {
       if (this.sys.isActive()) this.scene.restart(data);
