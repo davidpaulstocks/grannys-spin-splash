@@ -8,7 +8,7 @@
 
 import { WASH_CELL_PX } from '../restore.data';
 import type { RestoreContext, WashPort } from '../restore.types';
-import { WASH_REBUILD_RADIUS_CELLS, WASH_FLOOD_RADIUS_CELLS } from './wash.data';
+import { WASH_REBUILD_RADIUS_CELLS, WASH_FLOOD_RADIUS_CELLS, WASH_WHOLE_SHARE } from './wash.data';
 import { WashGrid } from './washGrid';
 import { WashLayer } from './WashLayer';
 import {
@@ -21,7 +21,7 @@ import {
   type FloodBand,
   type HoldState,
 } from './washRules';
-import { view } from '../../../utils/view';
+import { onViewChange, view } from '../../../utils/view';
 
 interface Bloom {
   readonly x: number;
@@ -43,7 +43,8 @@ interface Flood {
 const BLOOM_STEP_PX = 3;
 
 export class Wash implements WashPort {
-  private readonly _grid: WashGrid;
+  private _grid: WashGrid;
+  private _stopWatching: (() => void) | null = null;
   private _layer: WashLayer | null = null;
   private _hold: HoldState | null = null;
   private _now = 0;
@@ -56,6 +57,7 @@ export class Wash implements WashPort {
 
   start(): void {
     this._layer = WashLayer.create(this._ctx.scene, this._ctx.world.id);
+    this._stopWatching = onViewChange(() => this._relayout());
   }
 
   update(_time: number, delta: number): void {
@@ -82,6 +84,8 @@ export class Wash implements WashPort {
   }
 
   destroy(): void {
+    this._stopWatching?.();
+    this._stopWatching = null;
     this._layer?.destroy();
     this._layer = null;
     this._blooms.length = 0;
@@ -137,6 +141,30 @@ export class Wash implements WashPort {
     const radius = WASH_CELL_PX * WASH_REBUILD_RADIUS_CELLS;
     for (const c of this._grid.coveredCentres()) layer.queue(c.x, c.y, radius);
     layer.flushAll();
+  }
+
+  /**
+   * The screen was resized without being turned (a window or Poki's frame changing width): the
+   * pencil is redrawn to cover the new view, so the strips a wider screen adds are pencil too, and
+   * what was already in colour is laid back over it. A place that was fully in colour stays so.
+   */
+  private _relayout(): void {
+    const layer = this._layer;
+    if (!layer) return;
+    const old = this._grid;
+    const centres = old.coveredCentres();
+    const whole = old.coverage() >= WASH_WHOLE_SHARE;
+    for (const flood of this._floods) this._sweep(flood, 1);
+    this._floods.length = 0;
+    this._blooms.length = 0;
+    layer.destroy();
+    this._grid = new WashGrid(view.left, view.top, view.width, view.height, WASH_CELL_PX);
+    this._layer = WashLayer.create(this._ctx.scene, this._ctx.world.id);
+    if (!this._layer) return;
+    const radius = WASH_CELL_PX * WASH_REBUILD_RADIUS_CELLS;
+    for (const c of centres) this._paint(c.x, c.y, radius);
+    if (whole) this.floodAll(0);
+    this._layer.flushAll();
   }
 
   private _paint(x: number, y: number, radius: number): void {

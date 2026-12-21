@@ -10,6 +10,8 @@ import {
   cageSize,
   creatureFeet,
   creatureFitHeight,
+  hopFree,
+  CAGE_JOY_HOP_TOTAL_MS,
   leapPoint,
   padlockForAct,
   padlockSpot,
@@ -80,5 +82,14 @@ describe('the flights', () => {
     const mid = leapPoint(a, { x: 200, y: 0 }, 0.5);
     expect(mid.y).toBeCloseTo(-LEAP_APEX_PX);
     expect(mid.x).toBeCloseTo(100);
+  });
+});
+
+describe('joy hops', () => {
+  it('do not stack: a second hop waits for the first to land', () => {
+    const busyUntil = 1000 + CAGE_JOY_HOP_TOTAL_MS;
+    expect(hopFree(1000, 0)).toBe(true);
+    expect(hopFree(1100, busyUntil)).toBe(false);
+    expect(hopFree(busyUntil, busyUntil)).toBe(true);
   });
 });

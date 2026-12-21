@@ -4,6 +4,7 @@ import {
   cropFromEdge,
   gustOver,
   openingDue,
+  hurrySkip,
   skipAt,
   sweepProgress,
   sweepX,
@@ -60,5 +61,14 @@ describe('sweepX and cropFromEdge', () => {
     expect(cropFromEdge(500, 0, 2, 1000, 400)).toEqual({ x: 250, width: 750, height: 400 });
     expect(cropFromEdge(-50, 0, 2, 1000, 400).x).toBe(0);
     expect(cropFromEdge(5000, 0, 2, 1000, 400).width).toBe(0);
+  });
+
+  it('hurries a finish when water lands ahead of the edge, and keeps a quicker one', () => {
+    const slow = skipAt(1000, null);
+    const fast = hurrySkip(1050, slow);
+    expect(fast.ms).toBeLessThan(200);
+    expect(sweepProgress(1050, fast)).toBeCloseTo(sweepProgress(1050, slow));
+    expect(sweepProgress(1050 + 90, fast)).toBe(1);
+    expect(hurrySkip(1060, fast)).toBe(fast);
   });
 });

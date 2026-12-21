@@ -31,12 +31,14 @@ export const SIZE_SCALE: Readonly<Record<CastSize, number>> = {
   large: 1.1,
 };
 
-/** The faded look: the pale disc's dashes, its outline, its alpha and the reference radius it is baked at, px. */
+/** The faded look: the pale disc's dashes, its ink outline and faint rim, its alpha and the reference radius it is baked at, px. */
 export const FADED_DISC = {
   refRadiusPx: 64,
   dashes: 18,
-  outlinePx: 4,
-  discAlpha: 0.92,
+  outlinePx: 5,
+  discAlpha: 0.95,
+  rimPx: 8,
+  rimAlpha: 0.22,
 } as const;
 
 /** The sketch of an instrument's picture is made this many px square (shown at the mount's picture size). */

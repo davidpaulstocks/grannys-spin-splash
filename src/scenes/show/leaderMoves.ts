@@ -6,7 +6,14 @@
 import type Phaser from 'phaser';
 
 import { EASE } from '../../utils/tween';
-import { CAGE_JOY_HOP_MS, CAGE_JOY_HOP_PX, leapPoint, type Pt } from './cageRules';
+import {
+  CAGE_JOY_HOP_MS,
+  CAGE_JOY_HOP_PX,
+  CAGE_JOY_HOP_TOTAL_MS,
+  hopFree,
+  leapPoint,
+  type Pt,
+} from './cageRules';
 import { LEADER_STAGE } from './climax/climax.data';
 
 /** Leaps `box` from where it is to `feet`, growing to `toScale`; `onDone` is called as it lands. */
@@ -92,6 +99,9 @@ export function joyHop(
   box: Phaser.GameObjects.Container,
   groundY: number,
 ): void {
+  const now = scene.time.now;
+  if (!hopFree(now, (box.getData('hopBusyUntil') as number | undefined) ?? 0)) return;
+  box.setData('hopBusyUntil', now + CAGE_JOY_HOP_TOTAL_MS);
   scene.tweens.killTweensOf(box);
   box.setY(groundY);
   scene.tweens.add({

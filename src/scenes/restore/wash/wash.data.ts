@@ -35,3 +35,5 @@ export const WASH_FLOOD_SPACING = 0.75;
 export const WASH_REBUILD_RADIUS_CELLS = 0.95;
 /** A stamp smaller than this (px) is not drawn. */
 export const WASH_MIN_RADIUS_PX = 2;
+/** A place this much in colour counts as whole: a resize then floods the new view, strips and all. */
+export const WASH_WHOLE_SHARE = 0.97;

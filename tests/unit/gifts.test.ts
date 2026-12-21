@@ -123,10 +123,11 @@ describe('brushRules', () => {
 
 describe('giftLayout', () => {
   const cage = { x: 100, y: 900, width: 150, height: 190 };
-  it('sideways: the box lands right of the stand on the same ground line', () => {
+  it('sideways: the box lands right of the stand, a little above the ground line', () => {
     const s = giftSpots({ x: 400, y: 1080 }, cage, false);
     expect(s.stand).toEqual({ x: 400, y: 1080 });
-    expect(s.box.y).toBe(1080);
+    expect(s.box.y).toBeLessThan(1080);
+    expect(s.box.y).toBeGreaterThan(1060);
     expect(s.box.x).toBeGreaterThan(400);
   });
   it('upright: the stand is on the cage roof and the box above it, clear of the rig', () => {

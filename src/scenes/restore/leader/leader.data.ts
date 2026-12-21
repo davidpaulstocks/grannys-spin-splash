@@ -7,7 +7,7 @@ export const LEADER_CAGE = {
   /** Sideways: the cage's middle this far left of the screen's middle, px. */
   offsetX: 360,
   /** Upright: the same, px. */
-  offsetXUpright: 215,
+  offsetXUpright: 245,
   /** Sideways: the ground line's gap above the screen's bottom edge, px. */
   groundGap: 24,
   /** Upright: the same (the bottom 40 px stay clear for the browser's bars), px. */

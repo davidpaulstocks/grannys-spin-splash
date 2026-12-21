@@ -22,7 +22,10 @@ export function standHeight(): number {
 /** The two spots, given the leader's own stand point and cage box. */
 export function giftSpots(standPoint: Point, cage: Rect, portrait: boolean): GiftSpots {
   if (!portrait) {
-    return { stand: standPoint, box: { x: standPoint.x + BOX.offsetX, y: standPoint.y } };
+    return {
+      stand: standPoint,
+      box: { x: standPoint.x + BOX.offsetX, y: standPoint.y - BOX.sidewaysLiftPx },
+    };
   }
   const stand = { x: cage.x + cage.width / 2, y: cage.y - UPRIGHT.roofGap };
   return { stand, box: { x: stand.x, y: stand.y - standHeight() - UPRIGHT.boxGap } };

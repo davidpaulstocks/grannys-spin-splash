@@ -25,6 +25,8 @@ export const BOX = {
   height: 104,
   /** It lands this far right of the stand's middle, px, and falls from this high, px. */
   offsetX: 92,
+  /** Sideways it stands this far above the ground line, so it clears the end of the water bar, px. */
+  sidewaysLiftPx: 14,
   dropFrom: 260,
   dropMs: 460,
   /** Water within this multiple of its half height counts (the box is a button). */
