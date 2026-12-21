@@ -126,7 +126,7 @@ describe('the contract rules', () => {
     expect(placeSoakScale(0)).toBe(1);
     expect(placeSoakScale(1)).toBeCloseTo(1.08);
     expect(placeSoakScale(100)).toBe(SOAK_PLACE_CAP);
-    expect(soakSecondsFor('medium', 0)).toBe(5);
+    expect(soakSecondsFor('medium', 0)).toBe(7.5);
     expect(soakSecondsFor('large', 0)).toBeGreaterThan(soakSecondsFor('small', 0));
   });
 });
