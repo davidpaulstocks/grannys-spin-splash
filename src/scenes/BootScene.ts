@@ -25,12 +25,20 @@ import * as poki from '../poki';
 import { hideLoadingScreen, setLoadingProgress } from '../systems/loadingScreen';
 import { setGrannyJoinByPath } from '../systems/GrannyJoining';
 import { saveManager } from '../systems/SaveManager';
-import { concertActive, drySpellActive, mapLink, pageSearch } from '../systems/testSave';
+import {
+  concertActive,
+  drySpellActive,
+  mapLink,
+  pageSearch,
+  restoreActive,
+  restorePlaceLink,
+} from '../systems/testSave';
 import type { GameSceneData, ShowSceneData } from '../types/sceneData';
 import { view } from '../utils/view';
 import { scheduleDeferredArt } from '../systems/deferredArt';
 import { bootArtPlan } from '../systems/leanBoot';
 import { concertBootScene, concertPlaceFor } from './concert/concertRouting';
+import { RESTORE_SCENE, restoreLaunchData, restorePlaceFor } from './restore/restoreRouting';
 
 /**
  * A review link: `?venue=kitchen&gig=2` opens that gig directly, whatever the
@@ -77,7 +85,12 @@ function firstWorldId(): string {
   if (linked === FINALE_ID) return FINALE_BACKDROP_ID;
   const save = saveManager.load();
   // The Concert opens on the player's current place, whichever world was last chosen.
-  const landing = (concertActive() ? concertPlaceFor(save) : null) ?? save.selectedWorldId;
+  const landing =
+    (restoreActive()
+      ? restorePlaceFor(save, restorePlaceLink(search))
+      : concertActive()
+        ? concertPlaceFor(save)
+        : null) ?? save.selectedWorldId;
   return linked ?? reviewLink(search)?.worldId ?? landing;
 }
 
@@ -136,7 +149,7 @@ export class BootScene extends Phaser.Scene {
     if (lean) {
       audioOrchestra.preload();
       scheduleDeferredArt(this.game, ['ConcertScene', 'LiveHandover', 'TourBus']);
-    } else hideLoadingScreen();
+    } else if (!restoreActive()) hideLoadingScreen(); // RestoreScene takes it away at its first frame
     // A first-ever launch goes straight into the first gig (the owner, 2026-12-07, reversing the day
     // before: "for Poki to hook players from the beginning, maybe we need to get them blasting from
     // the beginning"; Poki scores the share of visitors who reach play). Everyone else lands on Home.
@@ -165,6 +178,11 @@ export class BootScene extends Phaser.Scene {
         gunId: save.selectedGunId,
         ...review,
       } satisfies GameSceneData);
+      return;
+    }
+    if (restoreActive()) {
+      // The Colour-In Tour: straight into the current place (the Garden on a first launch).
+      this.scene.start(RESTORE_SCENE, restoreLaunchData(save, restorePlaceLink(pageSearch())));
       return;
     }
     if (concertActive()) {
@@ -207,7 +225,7 @@ export class BootScene extends Phaser.Scene {
   /** True when this launch goes straight into a Concert place (no test link takes it elsewhere). */
   private _leanToConcert(): boolean {
     const search = pageSearch();
-    if (!concertActive()) return false;
+    if (!concertActive() || restoreActive()) return false;
     if (listenLink(search) || mapLink(search) || showLink(search) || reviewLink(search))
       return false;
     return concertBootScene(saveManager.load()).key === 'ConcertScene';

@@ -12,6 +12,7 @@
 import { CONCERT_ENABLED } from '../concertFlag';
 import { MAP_PLACES } from '../entities/world/mapPlaces.data';
 import { DRY_SPELL_ENABLED } from '../dryFlag';
+import { RESTORE_ENABLED, RESTORE_PARAM, RESTORE_PLACE_PARAM } from '../restoreFlag';
 
 /** Which test save a link asks for: every gun owned, everything open, or the Concert at a chosen place. */
 export type TestSaveKind = 'guns' | 'everything' | 'place';
@@ -103,4 +104,36 @@ export function concertActive(): boolean {
 /** `?map=1` (test links only) opens the map directly, whatever the flag says. */
 export function mapLink(search: string): boolean {
   return TEST_LINKS_ENABLED && new URLSearchParams(search).get(MAP_PARAM) === ON;
+}
+
+/**
+ * Whether the Colour-In Tour (RestoreScene) is the game: the constant, or what `?restore=1|0` says
+ * where test links work; never when the Dry Spell itself is off (`?dry=0` still plays the old gig
+ * game). `?restore=0` falls through to `concertOn`, so the Concert plays exactly as before. Pure.
+ */
+export function restoreOn(
+  search: string,
+  enabled: boolean = RESTORE_ENABLED,
+  links: boolean = TEST_LINKS_ENABLED,
+  dry: boolean = DRY_SPELL_ENABLED,
+): boolean {
+  if (!drySpellOn(search, dry, links)) return false;
+  const asked = links ? new URLSearchParams(search).get(RESTORE_PARAM) : null;
+  if (asked === OFF) return false;
+  return enabled || asked === ON;
+}
+
+/** True when the page is running the Colour-In Tour. */
+export function restoreActive(): boolean {
+  return restoreOn(pageSearch());
+}
+
+/** The place `?restoreplace=<placeId>` names (a real place on the map), or null; only where test links work. */
+export function restorePlaceLink(
+  search: string,
+  links: boolean = TEST_LINKS_ENABLED,
+): string | null {
+  if (!links) return null;
+  const id = new URLSearchParams(search).get(RESTORE_PLACE_PARAM);
+  return id !== null && MAP_PLACES.some((p) => p.id === id) ? id : null;
 }

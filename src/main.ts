@@ -26,6 +26,7 @@ import type { RenderSynths } from './dev/renderSynths';
 import type { EntranceDebug, RevealDebug } from './dev/revealDebug';
 import type { MapDebug } from './dev/mapDebug';
 import type { ConcertDebug } from './dev/concertDebug';
+import type { RestoreDebug } from './dev/restoreDebug';
 import type { ShowDebug } from './dev/showDebug';
 import { ConcertLayoutWatch } from './utils/concertResize';
 import { loadFredoka } from './utils/loadFredoka';
@@ -34,6 +35,7 @@ import { setViewSize, view } from './utils/view';
 import * as poki from './poki';
 import { BootScene } from './scenes/BootScene';
 import { ConcertScene } from './scenes/ConcertScene';
+import { RestoreScene } from './scenes/RestoreScene';
 import { TourBus } from './scenes/concert/TourBus';
 import { LiveHandover } from './scenes/concert/live/LiveHandover';
 import { ResultsScene } from './scenes/ResultsScene';
@@ -66,6 +68,8 @@ declare global {
     __showDebug?: ShowDebug;
     /** Dev-only: drives and inspects the Concert (src/dev/concertDebug.ts). */
     __concertDebug?: ConcertDebug;
+    /** Dev-only: drives and inspects the Colour-In Tour (src/dev/restoreDebug.ts). */
+    __restoreDebug?: RestoreDebug;
     /** Dev-only: renders each band offline and measures its loudness (src/dev/renderBand.ts). */
     __renderBands?: RenderBands;
     /** Dev-only: brings one musician into a full band offline and reads the levels (src/dev/renderEntrance.ts). */
@@ -113,6 +117,7 @@ async function boot(): Promise<void> {
       GameScene,
       ShowScene,
       ConcertScene,
+      RestoreScene,
       TourBus,
       LiveHandover,
       MapScene,
@@ -156,7 +161,7 @@ async function boot(): Promise<void> {
    * A gig cannot be re-laid while it runs: when the screen is turned it starts again from the
    * count-in. The results screen is built for one way up, so a turn shows the same result again.
    */
-  const RESTARTED_ON_TURN = ['GameScene', 'ShowScene', 'ResultsScene'];
+  const RESTARTED_ON_TURN = ['GameScene', 'ShowScene', 'ResultsScene', 'RestoreScene'];
   /**
    * Fits the canvas to the page as it is now. Poki's Inspector showed the game cropped, or left
    * small, after it changed the size of the frame the game sits in: the canvas kept the size from
@@ -260,6 +265,9 @@ async function boot(): Promise<void> {
     });
     void import('./dev/concertDebug').then(({ installConcertDebug }) => {
       window.__concertDebug = installConcertDebug(game);
+    });
+    void import('./dev/restoreDebug').then(({ installRestoreDebug }) => {
+      window.__restoreDebug = installRestoreDebug(game);
     });
     void import('./dev/renderBand').then(({ renderBands }) => {
       window.__renderBands = renderBands;
