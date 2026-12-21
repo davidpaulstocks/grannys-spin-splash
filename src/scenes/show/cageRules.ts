@@ -30,6 +30,13 @@ export const PADLOCK_FALL_PX = 90;
 export const CAGE_JOY_HOP_PX = 22;
 export const CAGE_JOY_HOP_MS = 220;
 export const CAGE_BURST_MS = 650;
+
+/** True when a joy hop may start at `nowMs`: the last one (up and down, `busyUntilMs`) is over, so two never stack or snap each other. */
+export function hopFree(nowMs: number, busyUntilMs: number): boolean {
+  return nowMs >= busyUntilMs;
+}
+/** How long one joy hop lasts, ms (up and back down). */
+export const CAGE_JOY_HOP_TOTAL_MS = CAGE_JOY_HOP_MS * 2;
 export const LEAP_MS = 640;
 /** How high the leap's arc rises above the straight line, px. */
 export const LEAP_APEX_PX = 150;

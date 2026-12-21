@@ -9,6 +9,7 @@ import Phaser from 'phaser';
 
 import { COLOUR } from '../../../utils/colour';
 import { addBaked, bakeGraphics } from '../../../utils/bake';
+import { MAP_LOOK } from '../../show/sketch';
 import { addSketchTexture, type PictureSource } from '../../show/sketchTexture';
 import { RESTORE_DEPTH } from '../restore.data';
 import { FADED_DISC, FADED_DISC_KEY, SKETCH_KEY_PREFIX, SKETCH_SIDE_PX } from './cast.data';
@@ -18,7 +19,9 @@ function bakeDisc(scene: Phaser.Scene): void {
   const r = FADED_DISC.refRadiusPx;
   bakeGraphics(scene, FADED_DISC_KEY, r + FADED_DISC.outlinePx, (g) => {
     g.fillStyle(COLOUR.cloud, FADED_DISC.discAlpha).fillCircle(0, 0, r);
-    g.lineStyle(FADED_DISC.outlinePx, COLOUR.softSlate, 1);
+    // A faint solid rim under the dashes, so the disc holds its edge on bright wood and sky.
+    g.lineStyle(FADED_DISC.rimPx, COLOUR.ink, FADED_DISC.rimAlpha).strokeCircle(0, 0, r);
+    g.lineStyle(FADED_DISC.outlinePx, COLOUR.ink, 1);
     const step = (Math.PI * 2) / FADED_DISC.dashes;
     for (let i = 0; i < FADED_DISC.dashes; i++) {
       g.beginPath();
@@ -34,7 +37,7 @@ export function sketchKeyFor(scene: Phaser.Scene, pictureKey: string | undefined
   const key = SKETCH_KEY_PREFIX + pictureKey;
   if (scene.textures.exists(key)) return key;
   const source = scene.textures.get(pictureKey).getSourceImage() as PictureSource;
-  return addSketchTexture(scene, key, source, SKETCH_SIDE_PX, SKETCH_SIDE_PX, 'stretch')
+  return addSketchTexture(scene, key, source, SKETCH_SIDE_PX, SKETCH_SIDE_PX, 'stretch', MAP_LOOK)
     ? key
     : null;
 }

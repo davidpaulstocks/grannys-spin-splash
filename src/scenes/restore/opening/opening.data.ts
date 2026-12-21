@@ -14,3 +14,5 @@ export const GUST_HIT_RADIUS_PX = 130;
 export const GUST_MOVE_PX = 6;
 /** His height on screen, px (about the Show's Sir Blowdry). */
 export const GUST_BOSS_HEIGHT_PX = 190;
+/** Water landing ahead of the sweep's edge makes the rest of the gust finish within this many ms. */
+export const GUST_LAND_SKIP_MS = 90;

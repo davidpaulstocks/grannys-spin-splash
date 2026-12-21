@@ -25,6 +25,7 @@ import {
 import {
   cropFromEdge,
   gustOver,
+  hurrySkip,
   openingDue,
   skipAt,
   sweepProgress,
@@ -38,6 +39,7 @@ export class Opening implements OpeningPort {
   private _skip: GustSkip | null = null;
   private _copy: Phaser.GameObjects.Image | null = null;
   private _boss: Phaser.GameObjects.Image | null = null;
+  private _edge = Number.NEGATIVE_INFINITY;
   private _startPointer: { x: number; y: number } | null = null;
 
   private readonly _onInput = (): void => this.skip();
@@ -50,6 +52,9 @@ export class Opening implements OpeningPort {
     if (Math.hypot(pointer.x - from.x, pointer.y - from.y) >= GUST_MOVE_PX) this.skip();
   };
   private readonly _onLand = (landing: Landing): void => {
+    if (this._running && landing.x > this._edge) {
+      this._skip = hurrySkip(this._elapsed, this._skip ?? skipAt(this._elapsed, null));
+    }
     const boss = this._boss;
     if (boss && Math.hypot(landing.x - boss.x, landing.y - boss.y) <= GUST_HIT_RADIUS_PX) {
       this.skip();
@@ -123,6 +128,7 @@ export class Opening implements OpeningPort {
   /** Crops the coloured copy to what the sweep has not reached and carries Sir Blowdry along its edge. */
   private _apply(progress: number): void {
     const edge = sweepX(progress, view.left, view.width, GUST_MARGIN_PX);
+    this._edge = edge;
     const copy = this._copy;
     if (copy) {
       const left = copy.x - copy.displayWidth / 2;
