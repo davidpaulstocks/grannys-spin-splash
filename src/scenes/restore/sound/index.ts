@@ -1,9 +1,9 @@
-/** sound/: the band grows with the colour (lane 7). The kit calls only `createSound`; replace the body behind it. */
+/** sound/: the band grows with the colour (lane 7). The kit calls only `createSound`. */
 
 import type { RestoreContext, SoundPort } from '../restore.types';
-import { SoundStub } from './SoundStub';
+import { RestoreMix } from './restoreMix';
 
 /** Builds sound/'s port. */
 export function createSound(ctx: RestoreContext): SoundPort {
-  return new SoundStub(ctx);
+  return new RestoreMix(ctx);
 }
