@@ -28,6 +28,14 @@
         height: 100%;
         background: #1f2138;
         overflow: hidden;
+        /* A finger belongs to the game: no page scroll, pull-to-refresh, pinch or double-tap zoom, text
+           selection, long-press callout or grey tap flash, on the bars round the canvas as well. */
+        touch-action: none;
+        overscroll-behavior: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
       }
       /*
         `100vh` on a phone means the viewport as if the browser chrome were

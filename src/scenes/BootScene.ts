@@ -25,6 +25,7 @@ import * as poki from '../poki';
 import { hideLoadingScreen, setLoadingProgress } from '../systems/loadingScreen';
 import { setGrannyJoinByPath } from '../systems/GrannyJoining';
 import { saveManager } from '../systems/SaveManager';
+import { installTouchGuards } from '../systems/touchGuards';
 import {
   concertActive,
   drySpellActive,
@@ -144,6 +145,7 @@ export class BootScene extends Phaser.Scene {
   create(): void {
     setGrannyJoinByPath(concertActive());
     poki.gameLoadingFinished();
+    installTouchGuards(document);
     // A launch into the Concert keeps the page's loading screen up until that scene's first frame.
     const lean = this._leanLaunch();
     if (lean) {
