@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { COLOUR_EXPERIMENT, type ExperimentDef } from '../../src/systems/experiments.data';
+import {
+  LIVE_EXPERIMENTS,
+  OPENING_EXPERIMENT,
+  type ExperimentDef,
+} from '../../src/systems/experiments.data';
 
 const measure = vi.fn();
 vi.mock('../../src/poki', () => ({ measure: (...a: string[]) => measure(...a) }));
@@ -20,8 +24,8 @@ const THREE: ExperimentDef = { name: 'tri', arms: ['A', 'B', 'C'] };
 
 describe('arm assignment', () => {
   it('is deterministic for a seed and name', () => {
-    expect(hashString('7:colour')).toBe(hashString('7:colour'));
-    expect(assignArm(12345, COLOUR_EXPERIMENT)).toBe(assignArm(12345, COLOUR_EXPERIMENT));
+    expect(hashString('7:opening')).toBe(hashString('7:opening'));
+    expect(assignArm(12345, OPENING_EXPERIMENT)).toBe(assignArm(12345, OPENING_EXPERIMENT));
   });
 
   it('deals every arm, roughly evenly', () => {
@@ -31,20 +35,24 @@ describe('arm assignment', () => {
   });
 
   it('prefers a forced arm, then a stored valid arm, then deals', () => {
-    expect(resolveArm(COLOUR_EXPERIMENT, 5, { colour: 'A' }, { colour: 'B' })).toBe('B');
-    expect(resolveArm(COLOUR_EXPERIMENT, 5, { colour: 'B' }, {})).toBe('B');
-    expect(resolveArm(COLOUR_EXPERIMENT, 5, { colour: 'Z' }, {})).toBe(
-      assignArm(5, COLOUR_EXPERIMENT),
+    expect(resolveArm(OPENING_EXPERIMENT, 5, { opening: 'gust' }, { opening: 'faded' })).toBe(
+      'faded',
+    );
+    expect(resolveArm(OPENING_EXPERIMENT, 5, { opening: 'faded' }, {})).toBe('faded');
+    expect(resolveArm(OPENING_EXPERIMENT, 5, { opening: 'Z' }, {})).toBe(
+      assignArm(5, OPENING_EXPERIMENT),
     );
   });
 });
 
 describe('the test link', () => {
   it('forces a known arm only', () => {
-    expect(forcedArms('?arm=colour:B')).toEqual({ colour: 'B' });
-    expect(forcedArms('?arm=colour:Z')).toEqual({});
-    expect(forcedArms('?arm=other:A')).toEqual({});
-    expect(forcedArms('')).toEqual({});
+    const defs = [OPENING_EXPERIMENT];
+    expect(forcedArms('?arm=opening:faded', defs)).toEqual({ opening: 'faded' });
+    expect(forcedArms('?arm=opening:Z', defs)).toEqual({});
+    expect(forcedArms('?arm=other:A', defs)).toEqual({});
+    expect(forcedArms('', defs)).toEqual({});
+    expect(forcedArms('?arm=opening:faded')).toEqual({});
   });
 });
 
@@ -56,21 +64,25 @@ describe('persistence and reporting', () => {
   });
 
   it('keeps the dealt arm in the save and returns it again', () => {
-    const arm = armOf(COLOUR_EXPERIMENT);
-    expect(saveManager.load().experimentArms.colour).toBe(arm);
+    const arm = armOf(OPENING_EXPERIMENT);
+    expect(saveManager.load().experimentArms.opening).toBe(arm);
     expect(saveManager.load().experimentSeed).toBeGreaterThan(0);
-    expect(armOf(COLOUR_EXPERIMENT)).toBe(arm);
+    expect(armOf(OPENING_EXPERIMENT)).toBe(arm);
   });
 
   it('tags a funnel moment with the arm under short fixed names', () => {
-    const arm = armOf(COLOUR_EXPERIMENT);
-    measureTagged('minute', '3');
-    expect(measure).toHaveBeenCalledWith('exp', `colour-${arm}`, 'minute-3');
+    const arm = armOf(OPENING_EXPERIMENT);
+    measureTagged('minute', '3', [OPENING_EXPERIMENT]);
+    expect(measure).toHaveBeenCalledWith('exp', `opening-${arm}`, 'minute-3');
+  });
+
+  it('has no live experiment until the lead switches one on', () => {
+    expect(LIVE_EXPERIMENTS).toEqual([]);
   });
 
   it('reports the arm once a session', () => {
-    reportExperiments();
-    reportExperiments();
-    expect(measure.mock.calls.filter((c) => c[0] === 'exp' && c[1] === 'colour')).toHaveLength(1);
+    reportExperiments([OPENING_EXPERIMENT]);
+    reportExperiments([OPENING_EXPERIMENT]);
+    expect(measure.mock.calls.filter((c) => c[0] === 'exp' && c[1] === 'opening')).toHaveLength(1);
   });
 });

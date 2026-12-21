@@ -7,12 +7,7 @@
  */
 
 import * as poki from '../poki';
-import {
-  ARM_PARAM,
-  COLOUR_EXPERIMENT,
-  LIVE_EXPERIMENTS,
-  type ExperimentDef,
-} from './experiments.data';
+import { ARM_PARAM, LIVE_EXPERIMENTS, type ExperimentDef } from './experiments.data';
 import { saveManager } from './SaveManager';
 import { pageSearch } from './testSave';
 
@@ -39,7 +34,7 @@ export function assignArm(seed: number, def: ExperimentDef): string {
   return def.arms[hashString(`${seed}${KEY_SEPARATOR}${def.name}`) % def.arms.length];
 }
 
-/** Parses `?arm=colour:B` (several allowed, comma-separated) into name to arm, ignoring unknown names or arms. */
+/** Parses `?arm=opening:faded` (several allowed, comma-separated) into name to arm, ignoring unknown names or arms. */
 export function forcedArms(
   search: string,
   defs: readonly ExperimentDef[] = LIVE_EXPERIMENTS,
@@ -88,14 +83,9 @@ export function armOf(def: ExperimentDef): string {
   return arm;
 }
 
-/** True when this player is in the colour experiment's arm B: reached places open fully in colour. */
-export function colourFirst(): boolean {
-  return armOf(COLOUR_EXPERIMENT) === 'B';
-}
-
 /** Reports the arm once a session: `exp/<name>/<arm>`. */
-export function reportExperiments(): void {
-  for (const def of LIVE_EXPERIMENTS) {
+export function reportExperiments(defs: readonly ExperimentDef[] = LIVE_EXPERIMENTS): void {
+  for (const def of defs) {
     if (_reported.has(def.name)) continue;
     _reported.add(def.name);
     poki.measure('exp', def.name, armOf(def));
@@ -104,10 +94,14 @@ export function reportExperiments(): void {
 
 /**
  * Repeats a funnel moment tagged with every live arm: `exp/<name>-<arm>/<category>-<what>`, for
- * example `exp/colour-B/minute-3`. Game Events then funnels per arm from `exp/colour/B`.
+ * example `exp/opening-faded/minute-3`. Game Events then funnels per arm from `exp/opening/faded`.
  */
-export function measureTagged(category: string, what: string): void {
-  for (const def of LIVE_EXPERIMENTS) {
+export function measureTagged(
+  category: string,
+  what: string,
+  defs: readonly ExperimentDef[] = LIVE_EXPERIMENTS,
+): void {
+  for (const def of defs) {
     poki.measure('exp', `${def.name}-${armOf(def)}`, `${category}-${what}`);
   }
 }

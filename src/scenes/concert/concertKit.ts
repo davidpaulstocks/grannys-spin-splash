@@ -37,7 +37,6 @@ import { MusicReactions } from '../game/MusicReactions';
 import { TapBlast } from '../game/TapBlast';
 import { WaterCollisions } from '../game/WaterCollisions';
 import { ColourBloom } from '../show/ColourBloom';
-import { colourFirst } from '../../systems/experiments';
 import { saveManager } from '../../systems/SaveManager';
 import { buildHelpers } from '../show/helpers/buildHelpers';
 import { ShowJuice } from '../show/juice/ShowJuice';
@@ -109,7 +108,7 @@ export function buildConcertKit(c: ConcertKitConfig): ConcertKit {
   const jet = new WaterJet(scene, pool);
   jet.setDepth(JET_DEPTH);
   jet.drawBehind(gunSprite);
-  const bloom = colourFirst() ? null : ColourBloom.create(scene, world.id, band);
+  const bloom = ColourBloom.create(scene, world.id, band);
   const layout = showLayout();
   const counter = scene.add
     .text(
