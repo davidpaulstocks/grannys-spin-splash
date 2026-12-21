@@ -22,6 +22,7 @@ import { createOpening } from './opening';
 import type { RestoreContext, RestorePorts, RestoreRun, RigSlot } from './restore.types';
 import { RestoreBus } from './restoreBus';
 import { destroyRestorePorts, routeWater, startRestorePorts } from './restoreFrame';
+import { createRow } from './row';
 import { createScript } from './script';
 import { createSound } from './sound';
 import { createTravel } from './travel';
@@ -84,6 +85,7 @@ export function buildRestoreKit(c: RestoreKitConfig): RestoreKit {
     script: createScript(ctx),
     hose: createHose(ctx),
     opening: createOpening(ctx),
+    row: createRow(ctx),
   };
   createPauseButton(c.scene, input, c.onPause);
   return { ctx, ports: built, bus, input, rigSlot };

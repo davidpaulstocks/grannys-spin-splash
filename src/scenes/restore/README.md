@@ -26,6 +26,7 @@ The plan is `docs/FINAL_STRATEGY.md` (sections 2 to 4, Appendix B). This folder 
 | `opening/` | lane 11 | the gust |
 | `twists/` | lane 12 | creatures, Dry-lings, the boss |
 | `calm/` | lane 13 | the budget and the feel |
+| `row/` | overnight lane B | the freed bandleaders collected at the stage's front edge, and the next place's bubble |
 
 Each module folder holds an `index.ts` exporting one factory (`createWash(ctx)` and so on) and a
 working stub (`WashStub.ts` ...). A lane replaces what the factory returns, deletes the stub, and

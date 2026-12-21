@@ -30,6 +30,7 @@ const PORTS: (keyof RestorePorts)[] = [
   'guide',
   'sound',
   'opening',
+  'row',
 ];
 
 describe('the event bus', () => {

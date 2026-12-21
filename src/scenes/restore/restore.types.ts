@@ -29,6 +29,7 @@ export type {
   RestoreModule,
   RestorePorts,
   RigSlot,
+  RowPort,
   ScriptPort,
   SoundPort,
   TravelPort,

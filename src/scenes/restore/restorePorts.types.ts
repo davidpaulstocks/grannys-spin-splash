@@ -168,6 +168,14 @@ export interface CalmPort extends RestoreModule {
   frozen(time: number): boolean;
 }
 
+/** row/: the collected bandleaders at the stage's front edge and the next place's bubble (no words, no numbers). */
+export interface RowPort extends RestoreModule {
+  /** Collected leaders standing on stage now. */
+  readonly shown: number;
+  /** True while the next place's bubble is up. */
+  readonly nextShown: boolean;
+}
+
 export interface RestorePorts {
   readonly calm: CalmPort;
   readonly wash: WashPort;
@@ -181,6 +189,7 @@ export interface RestorePorts {
   readonly guide: GuidePort;
   readonly sound: SoundPort;
   readonly opening: OpeningPort;
+  readonly row: RowPort;
 }
 
 /** The barrel rig in Granny's hands, swapped when a gift changes the blaster (null: its picture is not loaded). */
