@@ -1,9 +1,9 @@
-/** gifts/: blasters and the brush (lane 9). The kit calls only `createGifts`; replace the body behind it. */
+/** gifts/: blasters and the brush (lane 9). The kit calls only `createGifts`. */
 
 import type { GiftsPort, RestoreContext } from '../restore.types';
-import { GiftsStub } from './GiftsStub';
+import { Gifts } from './Gifts';
 
 /** Builds gifts/'s port. */
 export function createGifts(ctx: RestoreContext): GiftsPort {
-  return new GiftsStub(ctx);
+  return new Gifts(ctx);
 }
