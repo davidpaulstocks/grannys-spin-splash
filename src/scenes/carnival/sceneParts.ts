@@ -24,6 +24,7 @@ export function makeRails(p: ScenePieces, pace: () => number, arc: () => ArcStag
     fx: p.fx,
     hits: p.hits,
     bounds: p.bounds,
+    field: p.field,
     pace,
     zones: () => railZones(arc()),
   });
