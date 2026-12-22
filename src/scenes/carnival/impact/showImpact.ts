@@ -7,6 +7,7 @@ import { view } from '../../../utils/view';
 import type { CarnivalFx } from '../CarnivalFx';
 import { CHAIN_POP_FROM, CHAIN_POP_BIG_FROM, IMPACT_TINT } from './impact.data';
 import { hitStopMs } from './impactRules';
+import { chainOn, simpleOn } from '../verb/verbArms';
 
 const CHAIN_COLOUR = '#FF6BA8';
 const CHAIN_BIG_COLOUR = '#FFC93C';
@@ -28,7 +29,8 @@ export function showImpact(
     Math.max(-1, Math.min(1, ((px - view.left) / view.width) * 2 - 1)),
     Math.min(1, strength / 2),
   );
-  if (chain >= CHAIN_POP_FROM)
+  // The count of hits close in time steps aside for the splash chain's own count, and when the screen is kept simple.
+  if (chain >= CHAIN_POP_FROM && !chainOn() && !simpleOn())
     fx.float(
       px,
       py - CHAIN_POP_LIFT_PX,
