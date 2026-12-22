@@ -1,7 +1,7 @@
 /** Pure rules of the lock-on: which targets wear brackets, when a lock is kept or handed over, how the brackets snap in (no Phaser, unit-tested). */
 
 import type { AimEntry } from '../aimRules';
-import { gapTo } from '../aimRules';
+import { gapTo, prizeAt } from '../aimRules';
 import { snapLanding, type Pt } from '../slingRules';
 
 /** Every number of the lock-on (px and ms). */
@@ -73,20 +73,21 @@ export function lockSet(
   others: readonly Pt[],
   entries: readonly AimEntry[],
 ): LockTarget[] {
-  const out: LockTarget[] = [];
-  const seen = new Set<number>();
+  const found: AimEntry[] = [];
   const add = (e: AimEntry | null): void => {
-    if (!e || e.t.fixed || seen.has(e.id) || out.length >= LOCK.maxSlots) return;
-    seen.add(e.id);
-    out.push(lockTargetOf(e));
+    if (e && (!e.t.fixed || e.t.prize) && !found.some((f) => f.id === e.id)) found.push(e);
   };
   add(main);
   for (const p of others) add(snapLanding(p, entries));
-  return out;
+  // A prize (the heart) always keeps its bracket: prizes first, then the cap cuts creatures.
+  const ordered = [...found.filter((e) => e.t.prize), ...found.filter((e) => !e.t.prize)];
+  return ordered.slice(0, LOCK.maxSlots).map(lockTargetOf);
 }
 
 /** The creature a flick or a crosshair at `p` is on or touching (a few px of slack), if any. */
 export function lockForPoint(p: Pt, entries: readonly AimEntry[]): LockTarget[] {
+  const prize = prizeAt(p.x, p.y, entries);
+  if (prize) return [lockTargetOf(prize)];
   let best: AimEntry | null = null;
   let bestGap = 6;
   for (const e of entries) {

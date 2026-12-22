@@ -8,7 +8,8 @@ import { WATER_ART } from './water/waterTextures';
 import { BOLT_CAP, BOLT_OVERSHOOT, BOLT_RADIUS, BOLT_SPEED } from './carnival.data';
 import { FIRE_INTERVAL_MS, TOUCH_HIT_SCALE } from './carnival.data';
 import { assistStrength, tierSpec } from './powerRules';
-import { insideAny, resolveTapAim } from './controls/aimRules';
+import { insideAny, prizeAt, resolveTapAim } from './controls/aimRules';
+import { boltSkips } from './controls/boltFilter';
 import { lockHooks } from './controls/lock/lockRegistry';
 import { createControls, type ControlScheme } from './controls/ControlScheme';
 import type { Bolt, FireHost, Hittable, ShotOptions } from './controls/fire.types';
@@ -168,6 +169,8 @@ export class CarnivalFire {
     bolt.press = press;
     bolt.cageOnly = !!caged || !!o.cageOnly;
     bolt.fixed = r.fixed && !caged;
+    bolt.onlyId =
+      r.prizeId ?? (o.resolved ? prizeAt(ax, ay, this._host.assistTargets())?.id : undefined);
     const m = this._host.muzzle();
     bolt.alive = true;
     bolt.x = m.x;
@@ -201,7 +204,7 @@ export class CarnivalFire {
       const reach = BOLT_RADIUS * b.size * (this.touch ? 1 : 0.8);
       let best: { h: Hittable; off: number; t: number } | null = null;
       for (const h of things) {
-        if (b.hits.has(h.id) || (b.cageOnly && h.kind !== 'cage')) continue;
+        if (b.hits.has(h.id) || boltSkips(b, h)) continue;
         const len2 = dx * dx + dy * dy || 1;
         const t = Math.max(0, Math.min(1, ((h.x - b.x) * dx + (h.y - b.y) * dy) / len2));
         const off = Math.hypot(h.x - (b.x + dx * t), h.y - (b.y + dy * t));
@@ -212,6 +215,7 @@ export class CarnivalFire {
         const px = b.x + dx * best.t;
         const py = b.y + dy * best.t;
         b.hits.add(best.h.id);
+        b.onlyId = undefined;
         this._burst(b, best.h, px, py);
         this._host.onHit(best.h, b, best.off, px, py);
         b.x = px;
