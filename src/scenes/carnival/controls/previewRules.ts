@@ -40,6 +40,7 @@ export function previewPath(
     const rr = h.r + o.reach;
     if (perp > rr) continue;
     const t = Math.max(0, along - Math.sqrt(rr * rr - perp * perp));
+    if (o.farPx !== undefined && t > o.farPx) continue;
     if (!best || t < best.t) best = { h, t };
   }
   const far = o.farPx ?? CTL.farPx;

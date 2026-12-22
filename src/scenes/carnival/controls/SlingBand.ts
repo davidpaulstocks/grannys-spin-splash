@@ -4,12 +4,14 @@ import type Phaser from 'phaser';
 
 import { BAKED_SCALE, bakeGraphicsRect } from '../../../utils/bake';
 import { bakeGraphics } from '../../../utils/bake';
-import { COLOUR } from '../../../utils/colour';
+import { COLOUR, shade } from '../../../utils/colour';
+import { POUCH } from '../water/waterBomb.data';
+import { pouchSquash } from '../water/waterBombRules';
+import { WATER_ART, bakeWaterArt } from '../water/waterTextures';
 import { CTL } from './controls.data';
 import type { Pt } from './slingRules';
 
 const BAR = 'ctl-bar';
-const POUCH = 'ctl-pouch';
 const LIMIT = 'ctl-limit';
 const THICK = 12;
 
@@ -24,11 +26,7 @@ export class SlingBand {
       g.fillStyle(COLOUR.ink, 1).fillRoundedRect(-40, -7, 80, 14, 7);
       g.fillStyle(COLOUR.heatOrange, 1).fillRoundedRect(-38, -5, 76, 10, 5);
     });
-    bakeGraphics(scene, POUCH, 30, (g) => {
-      g.fillStyle(COLOUR.ink, 1).fillCircle(0, 2, 24);
-      g.fillStyle(COLOUR.waterBlue, 1).fillCircle(0, 0, 21);
-      g.fillStyle(0xffffff, 0.6).fillCircle(-7, -8, 6);
-    });
+    bakeWaterArt(scene);
     bakeGraphics(scene, LIMIT, 104, (g) => {
       g.lineStyle(5, COLOUR.ink, 0.5).strokeCircle(0, 0, 98);
       g.lineStyle(3, 0xffffff, 0.8).strokeCircle(0, 0, 98);
@@ -38,7 +36,7 @@ export class SlingBand {
       scene.add.image(0, 0, key).setScale(BAKED_SCALE).setDepth(d).setVisible(false);
     this._bands = [mk(BAR), mk(BAR)];
     this._tether = mk(BAR).setAlpha(0.45);
-    this._pouch = mk(POUCH).setDepth(d + 1);
+    this._pouch = mk(WATER_ART.bomb).setDepth(d + 1);
     this._limit = mk(LIMIT).setAlpha(0.7);
   }
 
@@ -51,8 +49,17 @@ export class SlingBand {
       .setDisplaySize(len, thick);
   }
 
-  /** `muzzle` the blaster's tip, `anchor` where the finger went down, `finger` where it is; `back` the pouch's distance behind. */
-  show(muzzle: Pt, anchor: Pt, finger: Pt, angle: number, power: number, length: number): void {
+  /** `muzzle` the blaster's tip, `anchor` where the finger went down, `finger` where it is; returns where the water balloon hangs in the pouch. */
+  show(
+    muzzle: Pt,
+    anchor: Pt,
+    finger: Pt,
+    angle: number,
+    power: number,
+    length: number,
+    tint: number,
+    ms: number,
+  ): Pt {
     const ux = Math.cos(angle);
     const uy = Math.sin(angle);
     const back = 18 + (length / CTL.maxPullPx) * CTL.pouchBackPx;
@@ -71,13 +78,18 @@ export class SlingBand {
       THICK,
     );
     this._bar(this._tether, anchor, finger, 6);
+    // A water balloon, stretched along the pull and wobbling more the harder it is pulled.
     const full = power >= 0.98;
+    const q = pouchSquash(ms, power);
+    const s = BAKED_SCALE * (POUCH.baseScale + POUCH.powerScale * power);
     this._pouch
       .setVisible(true)
       .setPosition(pouch.x, pouch.y)
-      .setScale(BAKED_SCALE * (0.8 + 0.5 * power))
-      .setTint(full ? COLOUR.sunnyGold : 0xffffff);
+      .setRotation(angle)
+      .setScale(s * q.along, s * q.across)
+      .setTint(full ? shade(tint, 1.25) : tint);
     this._limit.setVisible(true).setPosition(anchor.x, anchor.y);
+    return pouch;
   }
 
   hide(): void {

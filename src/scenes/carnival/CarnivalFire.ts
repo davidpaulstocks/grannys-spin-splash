@@ -3,8 +3,8 @@
 import Phaser from 'phaser';
 
 import { BAKED_SCALE } from '../../utils/bake';
-import { COLOUR } from '../../utils/colour';
-import { ART } from './carnivalArt';
+import { shade } from '../../utils/colour';
+import { WATER_ART } from './water/waterTextures';
 import { BOLT_CAP, BOLT_OVERSHOOT, BOLT_RADIUS, BOLT_SPEED } from './carnival.data';
 import { FIRE_INTERVAL_MS, TOUCH_HIT_SCALE } from './carnival.data';
 import { RICOCHET_RANGE } from './power.data';
@@ -12,11 +12,14 @@ import { assistStrength, homeAngle, tierSpec } from './powerRules';
 import { insideAny, resolveTapAim } from './controls/aimRules';
 import { createControls, type ControlScheme } from './controls/ControlScheme';
 import type { Bolt, FireHost, Hittable, ShotOptions } from './controls/fire.types';
+import { BOMB } from './water/waterBomb.data';
+import { bombSquash } from './water/waterBombRules';
+import type { WaterFx } from './water/WaterFx';
 
 export type { Bolt, FireHost, Hittable, ShotOptions };
 
-const BOLT_TINTS = [0xffffff, 0xbfe6ff, COLOUR.mintGreen, COLOUR.sunnyGold];
-const STRETCH = 1.9;
+/** A bomb takes its blaster's colour; the top tiers glow a little brighter. */
+const TIER_BRIGHTEN = [1, 1, 1.08, 1.18];
 const HOME_AHEAD = 0.7;
 const HOME_REACH = 230;
 const RICOCHETS_PER_BOLT = 2;
@@ -30,6 +33,10 @@ export class CarnivalFire {
   onStep: ((x0: number, y0: number, x1: number, y1: number, a: number, s: number) => void) | null =
     null;
   onLand: ((x: number, y: number) => void) | null = null;
+  /** Where bursts, stains and trails are made (the scene sets it). */
+  water: WaterFx | null = null;
+  /** The equipped blaster's water colour. */
+  bombTint = 0x4db3e5;
   /** The control scheme in use (tap, sling, stick or flick). */
   readonly scheme: ControlScheme;
   private readonly _scene: Phaser.Scene;
@@ -43,7 +50,7 @@ export class CarnivalFire {
     private readonly _host: FireHost,
   ) {
     this._bolts = Array.from({ length: BOLT_CAP }, () => ({
-      img: scene.add.image(0, 0, ART.droplet).setDepth(25).setVisible(false),
+      img: scene.add.image(0, 0, WATER_ART.bomb).setDepth(25).setVisible(false),
       alive: false,
       x: 0,
       y: 0,
@@ -65,6 +72,12 @@ export class CarnivalFire {
     this._scene = scene;
     this.scheme = createControls(scene, this);
     this._space = input.keyboard?.addKey(SPACE_KEY) ?? null;
+  }
+
+  /** Sets where bursts are made and the blaster's water colour. */
+  useWater(water: WaterFx, tint?: number): void {
+    this.water = water;
+    if (tint !== undefined) this.bombTint = tint;
   }
 
   /** The hosts' view of the scene (what a bolt may hit, where it leaves). */
@@ -138,16 +151,16 @@ export class CarnivalFire {
     bolt.x = m.x;
     bolt.y = m.y;
     bolt.angle = Math.atan2(ay - m.y, ax - m.x) + (o.angleOffset ?? 0);
-    bolt.left = Math.hypot(ax - m.x, ay - m.y) + BOLT_OVERSHOOT;
+    bolt.exact = !!o.exact;
+    bolt.left = Math.hypot(ax - m.x, ay - m.y) + (o.exact ? 0 : BOLT_OVERSHOOT);
     bolt.size = spec.size * (o.sizeMul ?? 1);
     bolt.pierce = spec.pierce;
     bolt.ricochets = spec.ricochet && !bolt.fixed ? RICOCHETS_PER_BOLT : 0;
     bolt.tier = this._host.tier();
     bolt.perfect = first;
     bolt.hits.clear();
-    bolt.img
-      .setVisible(true)
-      .setTint(BOLT_TINTS[Math.min(bolt.tier, BOLT_TINTS.length - 1)] ?? 0xffffff);
+    bolt.trailAcc = 0;
+    bolt.img.setVisible(true).setTint(this._tintFor(bolt.tier));
     this._shots++;
     if (!o.quiet) this._host.onShot(first, ax, ay, this.touch);
   }
@@ -177,6 +190,7 @@ export class CarnivalFire {
         const px = b.x + dx * best.t;
         const py = b.y + dy * best.t;
         b.hits.add(best.h.id);
+        this._burst(b, best.h, px, py);
         this._host.onHit(best.h, b, best.off, px, py);
         b.x = px;
         b.y = py;
@@ -187,7 +201,11 @@ export class CarnivalFire {
         b.x += dx;
         b.y += dy;
         b.left -= step;
-        if (b.left <= 0.5) b.alive = false;
+        this._wake(b, step);
+        if (b.left <= 0.5) {
+          b.alive = false;
+          this.water?.miss(b.x, b.y, this._tintFor(b.tier), b.size);
+        }
       }
       this.onStep?.(b.prevX, b.prevY, b.x, b.y, b.angle, b.size);
       if (!b.alive) this.onLand?.(b.x, b.y);
@@ -196,7 +214,7 @@ export class CarnivalFire {
   }
 
   private _home(b: Bolt, things: readonly Hittable[], strength: number, dt: number): void {
-    if (b.fixed) return;
+    if (b.fixed || b.exact) return;
     let bestAngle: number | null = null;
     let bestD = HOME_REACH;
     for (const h of things) {
@@ -232,20 +250,43 @@ export class CarnivalFire {
     return true;
   }
 
+  private _tintFor(tier: number): number {
+    return shade(this.bombTint, TIER_BRIGHTEN[Math.min(tier, TIER_BRIGHTEN.length - 1)] ?? 1);
+  }
+
+  /** The bomb bursts on `h`; a target takes a stain that rides on it. */
+  private _burst(b: Bolt, h: Hittable, px: number, py: number): void {
+    const t = h.ref as { id: number; x: number; y: number } | null;
+    const anchor = h.kind === 'target' && t ? t : null;
+    this.water?.burst(px, py, b.angle, this._host.chain(), this._tintFor(b.tier), b.size, anchor);
+  }
+
+  /** A wobbling drop left behind every so far along the flight. */
+  private _wake(b: Bolt, step: number): void {
+    const w = this.water;
+    if (!w) return;
+    b.trailAcc = (b.trailAcc ?? 0) + step;
+    if (b.trailAcc < w.trailGap) return;
+    b.trailAcc = 0;
+    w.trail(b.x, b.y, this._tintFor(b.tier), b.size);
+  }
+
   private _draw(b: Bolt): void {
     if (!b.alive) {
       b.img.setVisible(false);
       return;
     }
-    const s = BAKED_SCALE * b.size * 0.85;
+    const s = BAKED_SCALE * b.size * BOMB.scale;
+    const q = bombSquash(this._scene.time.now, b.x * 0.013);
     b.img
       .setPosition(b.x, b.y)
       .setRotation(b.angle)
-      .setScale(s * STRETCH, s);
+      .setScale(s * q.along, s * q.across);
   }
 
   /** Hides every bolt. */
   clear(): void {
+    this.water?.clear();
     for (const b of this._bolts) {
       b.alive = false;
       b.img.setVisible(false);

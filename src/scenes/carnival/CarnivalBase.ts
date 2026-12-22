@@ -165,6 +165,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
       killed: (kind) => this._coldOpen?.onKill(kind),
     });
     this._fire = new CarnivalFire(this, fireHost(this._pieces()));
+    this._fire.useWater(this._fx.water, gun?.particleColour);
     this._extras = new CarnivalExtras({
       scene: this,
       fx: this._fx,

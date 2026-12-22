@@ -6,7 +6,7 @@ import { assistStrength, tierSpec } from '../powerRules';
 import type { FireHost } from './fire.types';
 import { CTL } from './controls.data';
 import { previewPath, type Preview } from './previewRules';
-import { assistLine, cagePull, rayToBox, type Pt } from './slingRules';
+import { assistLine, cagePull, rangeFor, rayToBox, snapLanding, type Pt } from './slingRules';
 
 export interface ShotPlan {
   readonly angle: number;
@@ -26,6 +26,7 @@ export function planShot(
   shots: number,
   angle: number,
   forgiving: boolean,
+  power = 1,
 ): ShotPlan {
   const origin = host.muzzle();
   const first = shots === 0;
@@ -36,24 +37,54 @@ export function planShot(
   const caged = cage ? cagePull(origin, line.angle, cage, entries) : null;
   if (caged !== null) line = { angle: caged, fixed: false, entry: null };
   const spec = tierSpec(host.tier());
+  const edge = rayToBox(origin, line.angle, view);
+  // How far it lands comes from the pull; a landing on or beside a target is drawn onto it.
+  let dist = Math.min(edge, rangeFor(power, Math.max(origin.y - view.top, CTL.rangeMinPx)));
+  if (caged !== null && cage) dist = Math.hypot(cage.x - origin.x, cage.y - origin.y);
+  else if (first && line.entry)
+    dist = Math.hypot(line.entry.t.x - origin.x, line.entry.t.y - origin.y);
+  else if (first) dist = Math.min(edge, FIRST_FAR_PX);
+  else {
+    const land = {
+      x: origin.x + Math.cos(line.angle) * dist,
+      y: origin.y + Math.sin(line.angle) * dist,
+    };
+    const snap = snapLanding(land, entries);
+    if (snap) {
+      line = {
+        angle: Math.atan2(snap.t.y - origin.y, snap.t.x - origin.x),
+        fixed: !!snap.t.fixed,
+        entry: snap,
+      };
+      dist = Math.hypot(snap.t.x - origin.x, snap.t.y - origin.y);
+    }
+  }
   const preview = previewPath(origin, line.angle, host.hittables(), {
     reach: BOLT_RADIUS,
     ricochet: spec.ricochet && !line.fixed,
+    farPx: dist,
   });
-  const edge = rayToBox(origin, line.angle, view);
-  const dist =
-    caged !== null && cage
-      ? Math.hypot(cage.x - origin.x, cage.y - origin.y)
-      : line.entry
-        ? Math.hypot(line.entry.t.x - origin.x, line.entry.t.y - origin.y)
-        : first
-          ? Math.min(edge, FIRST_FAR_PX)
-          : Math.min(edge, CTL.farPx);
+  const hit = preview.hit !== null;
   return {
     angle: line.angle,
     fixed: line.fixed,
     point: { x: origin.x + Math.cos(line.angle) * dist, y: origin.y + Math.sin(line.angle) * dist },
-    preview,
+    preview: hit
+      ? preview
+      : {
+          ...preview,
+          points: [
+            origin,
+            {
+              x: origin.x + Math.cos(line.angle) * dist,
+              y: origin.y + Math.sin(line.angle) * dist,
+            },
+          ],
+          end: {
+            x: origin.x + Math.cos(line.angle) * dist,
+            y: origin.y + Math.sin(line.angle) * dist,
+          },
+        },
     cageOnly: caged !== null,
   };
 }

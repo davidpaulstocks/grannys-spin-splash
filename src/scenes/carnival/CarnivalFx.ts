@@ -8,6 +8,7 @@ import { COLOUR } from '../../utils/colour';
 import { textStyle } from '../../utils/typography';
 import { view } from '../../utils/view';
 import { ART } from './carnivalArt';
+import { WaterFx } from './water/WaterFx';
 import {
   COIN_HOME_AFTER,
   COIN_HOME_PULL,
@@ -33,6 +34,8 @@ import {
 const FLOAT_EDGE_PX = 8;
 
 export class CarnivalFx {
+  /** The water bombs' burst, stain and puddle effects. */
+  readonly water: WaterFx;
   private readonly _drops: Particle[];
   private readonly _rings: Particle[];
   private readonly _coins: Particle[];
@@ -43,6 +46,7 @@ export class CarnivalFx {
   private readonly _lowPower = LOW_POWER;
 
   constructor(private readonly _scene: Phaser.Scene) {
+    this.water = new WaterFx(_scene);
     this._drops = makePool(_scene, ART.droplet, DROPLET_CAP, BAKED_SCALE);
     this._rings = makePool(_scene, ART.ring, RING_CAP, BAKED_SCALE);
     this._coins = makePool(_scene, ART.coin, COIN_CAP, BAKED_SCALE);
@@ -219,6 +223,7 @@ export class CarnivalFx {
 
   /** Steps every particle by `dt` real seconds. */
   update(dt: number): void {
+    this.water.update(dt);
     this._step(this._drops, dt, false);
     this._step(this._rings, dt, false);
     this._step(this._coins, dt, true);
@@ -271,6 +276,7 @@ export class CarnivalFx {
   }
 
   destroy(): void {
+    this.water.destroy();
     for (const p of [...this._drops, ...this._rings, ...this._coins]) p.img.destroy();
     for (const t of this._texts) t.text.destroy();
   }

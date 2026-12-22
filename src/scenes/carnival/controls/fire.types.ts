@@ -36,6 +36,10 @@ export interface Bolt {
   /** Fired on a fresh press; aimed at the cage (flies over the rest). */
   press: boolean;
   cageOnly: boolean;
+  /** Lands exactly where aimed: no homing. */
+  exact?: boolean;
+  /** Flight since the last trail drop, px. */
+  trailAcc?: number;
   hits: Set<number>;
 }
 
@@ -75,6 +79,8 @@ export interface ShotOptions {
   sizeMul?: number;
   /** The bolt flies over everything to the cage (a line aim pulled onto the lit cage). */
   cageOnly?: boolean;
+  /** The bomb lands exactly at the aim point: no overshoot, no homing (the sling's shown ring). */
+  exact?: boolean;
   /** No sound, kick or begin: a bolt of a fan beyond the first. */
   quiet?: boolean;
 }
