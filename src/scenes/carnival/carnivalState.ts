@@ -4,6 +4,8 @@ export interface CarnivalState {
   gold: number;
   /** Gold won this round, for the results beat. */
   roundGold: number;
+  /** Gold lost this round to thieves and missiles (so the results never claim more than the counter got). */
+  roundLost: number;
   runMs: number;
   round: number;
   kills: number;
@@ -35,6 +37,7 @@ export function newCarnivalState(): CarnivalState {
   return {
     gold: 0,
     roundGold: 0,
+    roundLost: 0,
     runMs: 0,
     round: 0,
     kills: 0,
@@ -56,10 +59,14 @@ export function newCarnivalState(): CarnivalState {
   };
 }
 
-/** A fresh round in the same run: the round counter climbs and the round's own counters start again. */
-export function startNextRound(s: CarnivalState): void {
-  s.round++;
+/**
+ * A fresh round in the same run: the round's own counters start again. The round counter climbs only
+ * after a won round: a lost boss is tried again at the same strength, never a harder one.
+ */
+export function startNextRound(s: CarnivalState, retry = false): void {
+  if (!retry) s.round++;
   s.roundGold = 0;
+  s.roundLost = 0;
   s.roundMs = 0;
   s.drenches = 0;
 }

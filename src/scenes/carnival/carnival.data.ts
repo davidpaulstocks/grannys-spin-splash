@@ -92,6 +92,8 @@ export const BAND_RISE_PER_HIT = 0.9;
 /** Gold: what a thief takes (a share of the counter, with a floor), and the extra a baddie pays. */
 export const THIEF_SHARE = 0.1;
 export const THIEF_MIN_STEAL = 40;
+/** A thief grabs only if it is still there (unsplashed) this long after it arrives, ms: bad things happen only when ignored. */
+export const THIEF_GRAB_DELAY_MS = 2200;
 export const BADDIE_BONUS = 1.6;
 /** A thief that escapes loses its loot for good; one shot returns it with this bonus. */
 export const THIEF_RETURN_BONUS = 1.5;

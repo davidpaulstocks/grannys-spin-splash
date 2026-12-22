@@ -3,7 +3,7 @@
 import { view } from '../../utils/view';
 import { MISSILE_COST_FLOOR, MISSILE_COST_SHARE, SILENCE_EVERY, SILENCE_MS } from './boss.data';
 import type { CarnivalTarget } from './CarnivalTarget';
-import { GOLD_PER_COIN } from './carnival.data';
+import { GOLD_PER_COIN, THIEF_GRAB_DELAY_MS } from './carnival.data';
 import { stealAmount } from './carnivalRules';
 import { missileCost } from './missileRules';
 import { HitFeedback } from './HitFeedback';
@@ -18,12 +18,19 @@ export class CarnivalLosses {
 
   constructor(private readonly _c: HitCtx) {}
 
-  /** A thief takes its share of the counter. */
+  /** A thief arrives: it takes its share of the counter only if it is left alone for a moment. */
   steal(t: CarnivalTarget): void {
+    this._c.fx.scene.time.delayedCall(THIEF_GRAB_DELAY_MS, () => {
+      if (t.alive && t.state === 'live') this._grab(t);
+    });
+  }
+
+  private _grab(t: CarnivalTarget): void {
     const c = this._c;
     const amount = stealAmount(c.state.gold);
     if (amount <= 0) return;
     c.state.gold -= amount;
+    c.state.roundLost += amount;
     t.loot = amount;
     c.fx.coinsFromCounter(t.x, t.y, Math.min(8, 2 + Math.round(amount / GOLD_PER_COIN)));
     c.fx.float(c.fx.counter.x + 90, c.fx.counter.y + 30, `-${amount}`, '#E5383B');
@@ -67,6 +74,7 @@ export class CarnivalLosses {
     }
     const cost = missileCost(s.gold, MISSILE_COST_SHARE, MISSILE_COST_FLOOR);
     s.gold -= cost;
+    s.roundLost += cost;
     if (cost > 0)
       c.fx.coinsFromCounter(view.centreX, y, Math.min(10, 4 + Math.round(cost / GOLD_PER_COIN)));
     this._fb.oof(cost, view.centreX);

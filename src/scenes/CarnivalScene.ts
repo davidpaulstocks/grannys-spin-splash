@@ -41,6 +41,8 @@ export class CarnivalScene extends CarnivalBase {
   private _rails: RailSet | null = null;
   /** The wrap-up of a won world: FREE!, the tally, the next world's picture. */
   private _freed: FreedBeat | null = null;
+  /** The last round was lost: the next is the same round again. */
+  private _retry = false;
 
   override update(time: number, delta: number): void {
     if (!this._built) return;
@@ -226,10 +228,11 @@ export class CarnivalScene extends CarnivalBase {
     this._rails?.reset();
     waterSound.setFiring(false);
     carnivalEnded();
+    this._retry = !won;
     if (won) {
       this._freed ??= new FreedBeat(this, this._placeId, () => this._fx);
       this._freed.show(s.roundGold, nextPlaceId(this._placeId));
-    } else this._results.show(s.roundGold, won, s.best);
+    } else this._results.show(Math.max(0, s.roundGold - s.roundLost), won, s.best);
   }
 
   /** The wrap-up is over: on to the next world (a new caged creature waits there); at the last, a harder round here. */
@@ -246,9 +249,10 @@ export class CarnivalScene extends CarnivalBase {
     this._boss?.destroy();
     this._boss = null;
     this._field.clear();
-    this._director.nextRound();
+    if (this._retry) this._director.retryRound();
+    else this._director.nextRound();
     this._lane4?.reset();
-    startNextRound(s);
+    startNextRound(s, this._retry);
     this._coldOpen?.destroy();
     this._coldOpen = null;
     this._arc = this._remakeArc();

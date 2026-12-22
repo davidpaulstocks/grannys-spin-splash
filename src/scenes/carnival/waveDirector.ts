@@ -223,6 +223,12 @@ export class WaveDirector {
     this.phase = 'waves';
   }
 
+  /** A lost boss: the round's last wave again (the boss follows it), at the same strength. */
+  retryRound(): void {
+    this.nextRound();
+    this._wave = (Math.floor((this._wave - 2) / WAVES_PER_ROUND) + 1) * WAVES_PER_ROUND;
+  }
+
   /** The family the wave is switched to, or null. */
   get family(): readonly string[] | null {
     return this._family;
