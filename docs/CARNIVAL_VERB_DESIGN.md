@@ -426,7 +426,7 @@ Rules for every phase, as before: a pure rules file with a unit test, every numb
 
 ## 9. What was built, and what was seen
 
-On `verb-design` (not pushed), with `main` as it stood late on 22 December merged in (hearts on by default, the painted catapult launchers, the second QA's fixes).
+On `verb-design` (not pushed), with `main` as it stood late on 22 December merged in twice (hearts on by default, the painted catapult launchers, the second QA's fixes, the performance pass).
 
 **Code.**
 
@@ -434,7 +434,7 @@ On `verb-design` (not pushed), with `main` as it stood late on 22 December merge
 - `simple` gates: `CarnivalHud.ts` (banners filtered, no pips, no chain meter), `CarnivalFx.ts` (only numbers float), `impact/showImpact.ts` (the count of hits close in time is not floated under `simple` or `chain`), `TargetMark.ts` (no marks), `waves/WaveShow.ts` (no row, meter, stamp, stars or bonus), `waves/WaveFlow.ts` and `waveDirector.ts` (the beats are a setup option), `CarnivalExtras.ts` (soak-to-find sits out), `coldopen/ColdOpen.ts` (the player's shot is the hit).
 - `chain`: `chain/chain.data.ts`, `chainRules.ts` (pure: reach, who is soaked, the book of chains), `ChainSplash.ts` (watches creatures through the blaster's own list and delivers a soaking as a hit through the blaster's host, so reactions, pay and sounds are the game's own).
 - `prize`: `prize/prizeRules.ts` (pure: the next launcher, the save after it, the show's beats), `LauncherPrize.ts` (writes the save at the cage's burst, shows the launcher with the FREE! wrap-up, fetches its pictures ahead).
-- Tests: `tests/unit/verbSimple.test.ts`, `carnivalChain.test.ts`, `launcherPrize.test.ts` (22 tests). On the merged tree: `tsc` and eslint clean, vitest 3,244 passed in 293 files, `npm run build` and `npm run budget` pass (7.45 MB initial, 562.7 KB under the cap), no `src` file over 300 lines.
+- Tests: `tests/unit/verbSimple.test.ts`, `carnivalChain.test.ts`, `launcherPrize.test.ts` (22 tests). On the merged tree: `tsc` and eslint clean, vitest 3,262 passed in 294 files, `npm run build` and `npm run budget` pass (7.45 MB initial, 558.8 KB under the cap), no `src` file over 300 lines. (`prettier --check` flags one test file that came with `main`, `tests/unit/launcherRules.test.ts`; nothing of this branch.)
 
 **Seen in the pane, hand-stepped, sound off** (pictures in `reports/verb1-*.jpg`):
 
