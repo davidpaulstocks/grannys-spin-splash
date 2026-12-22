@@ -28,6 +28,7 @@ export class CarnivalScene extends CarnivalBase {
   override update(time: number, delta: number): void {
     if (!this._built) return;
     const s = this.state;
+    this._bt?.frame(delta, !document.hidden);
     const dtReal = Math.min(delta, 50) / 1000;
     let dtW = dtReal;
     if (s.freezeMs > 0) {

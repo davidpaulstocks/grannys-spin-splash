@@ -1,7 +1,17 @@
 /**
- * The live experiments, at most one at a time (reports/Poki research and backlog.md section 5.2).
- * Each lists its arms; the first arm is today's behaviour. Poki's Game Events then shows a funnel
- * per arm. Names stay short and fixed: Poki never forgets an event name.
+ * The Breakthrough factorial (docs/BREAKTHROUGH_STRATEGY.md section 10): when true, the four factors
+ * (open, fuse, tempo, gong) are live in `LIVE_EXPERIMENTS` and every player is dealt an arm of each.
+ * The lead flips it for the fit test; `?arm=<factor>:on|off` forces a factor in test-link builds
+ * either way, and the Carnival prototype always reports its factors.
+ */
+export const BT_TEST = false;
+
+/**
+ * The live experiments. Several can run at once: each arm is dealt from an independent hash of the
+ * player's seed and the experiment's name (docs/BREAKTHROUGH_STRATEGY.md E1), so every factor's main
+ * effect is read on half the plays against the other half. Each lists its arms; the first arm is
+ * today's behaviour. Poki's Game Events then shows a funnel per arm. Names stay short and fixed:
+ * Poki never forgets an event name.
  */
 
 /** One experiment: its name and its arms (the first is the control). */
@@ -27,8 +37,30 @@ export const CONTROL_EXPERIMENT: ExperimentDef = { name: 'control', arms: ['A', 
 /** How the one-thumb aim behaves after a lift: stays (none), halfway back (half) or all the way (full). Test-link only, not dealt. */
 export const RETURN_EXPERIMENT: ExperimentDef = { name: 'return', arms: ['none', 'half', 'full'] };
 
-/** Every experiment running in this build (none: `OPENING_EXPERIMENT` waits for a fit test). */
-export const LIVE_EXPERIMENTS: readonly ExperimentDef[] = [];
+/** The Breakthrough factors, each dealt independently at 50%: the first arm, `off`, is today's behaviour. */
+export const OPEN_EXPERIMENT: ExperimentDef = { name: 'open', arms: ['off', 'on'] };
+export const FUSE_EXPERIMENT: ExperimentDef = { name: 'fuse', arms: ['off', 'on'] };
+export const TEMPO_EXPERIMENT: ExperimentDef = { name: 'tempo', arms: ['off', 'on'] };
+export const GONG_EXPERIMENT: ExperimentDef = { name: 'gong', arms: ['off', 'on'] };
+
+/** The four factors of the factorial fit test, in a fixed order. */
+export const BT_EXPERIMENTS: readonly ExperimentDef[] = [
+  OPEN_EXPERIMENT,
+  FUSE_EXPERIMENT,
+  TEMPO_EXPERIMENT,
+  GONG_EXPERIMENT,
+];
+
+/** Every experiment running in this build: the four factors when `BT_TEST` is on, else none. */
+export const LIVE_EXPERIMENTS: readonly ExperimentDef[] = BT_TEST ? BT_EXPERIMENTS : [];
 
 /** The test link that forces an arm: `?arm=opening:faded` (test links only). */
 export const ARM_PARAM = 'arm';
+
+/** Every experiment a test link may force with `?arm=`, live or not. */
+export const FORCEABLE_EXPERIMENTS: readonly ExperimentDef[] = [
+  ...BT_EXPERIMENTS,
+  OPENING_EXPERIMENT,
+  CONTROL_EXPERIMENT,
+  RETURN_EXPERIMENT,
+];
