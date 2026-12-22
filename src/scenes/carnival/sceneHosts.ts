@@ -16,7 +16,9 @@ import type { Combo } from './carnivalRules';
 import type { CageController } from './CageController';
 import { cageAssist } from './cageRules';
 import type { CarnivalState } from './carnivalState';
+import { GONG_HIT_ID } from './gong/Gong';
 import { gongAssistTargets } from './gong/gongAssist';
+import { isFloaterId } from './jeopardy/Floaters';
 import { leadPoint } from './aimLead';
 import { railAssistTargets } from './rails/railAssist';
 import { isSwooperId } from './rails/swoopRules';
@@ -130,17 +132,27 @@ export function fireHost(p: ScenePieces): FireHost {
           const body = w ? Math.max(56, w.r * 1.7) : t.size * 0.45;
           return {
             id: t.id,
-            t: { x: at.x, y: at.y, r: t.hitRadius, body, boss: t.isBoss },
+            t: {
+              x: at.x,
+              y: at.y,
+              r: t.hitRadius,
+              body,
+              boss: t.isBoss,
+              prize: t.def.kind === 'treat',
+            },
             seen: w ? { x: w.x, y: w.y } : { x: t.x, y: t.y },
           };
         }),
       ...[...gongAssistTargets(), ...railAssistTargets()].map((e) => ({
         id: e.id,
-        t: { ...e.t, fixed: true },
+        t: { ...e.t, fixed: true, prize: e.id === GONG_HIT_ID },
       })),
       ...withJeopardy(p.hittables())
         .filter((h) => h.kind === 'prop' && !isSwooperId(h.id))
-        .map((h) => ({ id: h.id, t: { x: h.x, y: h.y, r: h.r, fixed: true } })),
+        .map((h) => ({
+          id: h.id,
+          t: { x: h.x, y: h.y, r: h.r, fixed: true, prize: isFloaterId(h.id) },
+        })),
     ],
     cageAim: (x, y) => {
       const c = p.cage();
