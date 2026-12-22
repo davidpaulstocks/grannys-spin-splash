@@ -300,6 +300,50 @@
     "sheet-boss-bloomers": {
       "ids": ["_", "bloomers_hurt"],
       "dilate": 3
+    },
+    "sheet-r2a": {
+      "ids": [
+        "magpie_bandit",
+        "hairdryer_hornet",
+        "sponge_knight",
+        "magpie_bandit_flung",
+        "hairdryer_hornet_flung",
+        "sponge_knight_flung"
+      ],
+      "dilate": 3
+    },
+    "sheet-r2b": {
+      "ids": [
+        "grump",
+        "moth_squad",
+        "piggy_zeppelin",
+        "grump_flung",
+        "moth_squad_flung",
+        "piggy_zeppelin_flung"
+      ],
+      "dilate": 3
+    },
+    "sheet-r3a": {
+      "ids": [
+        "long_johns",
+        "wig",
+        "string_vest",
+        "long_johns_flung",
+        "wig_flung",
+        "string_vest_flung"
+      ],
+      "dilate": 3
+    },
+    "sheet-r3b": {
+      "ids": [
+        "tea_tray_saucer",
+        "ball_of_wool",
+        "peg_crab",
+        "tea_tray_saucer_flung",
+        "ball_of_wool_flung",
+        "peg_crab_flung"
+      ],
+      "dilate": 3
     }
   }
 }
