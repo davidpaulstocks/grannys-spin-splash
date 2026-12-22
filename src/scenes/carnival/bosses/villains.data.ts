@@ -2,12 +2,13 @@
  * The place villains (owner, 2026-12-22: bosses should be the most dramatic characters, each a villain
  * native to its place who plainly hates the music and would cage a singer). Each is painted in
  * Flow in three or four poses (idle taunt, attack wind-up, hurt, and a defeated sulk for some) and
- * is swapped by state (`BossDamage`). The first six places have one; the rest still use their
- * scaled-up cast creature. Pictures are `public/sprites/visitors/<file>.webp`, fetched with the fight.
+ * is swapped by state (`BossDamage`). Places 1 to 24 have one (the later ones are in
+ * `villains.later.data.ts`); the Space Station still uses its scaled-up cast creature. Pictures are `public/sprites/visitors/<file>.webp`, fetched with the fight.
  */
 
 import type { VisitorId } from '../../../entities/visitor/visitor.types';
 import type { Archetype } from './placeBosses.data';
+import { LATER_VILLAINS } from './villains.later.data';
 
 /** The picture files (no extension) of one villain's poses. */
 export interface BossPoses {
@@ -45,7 +46,7 @@ export interface Villain {
 /** A picture file used where the target tables expect a visitor id (their key and path are the same shape). */
 export const asVisitorId = (file: string): VisitorId => file as VisitorId;
 
-export const VILLAINS: readonly Villain[] = [
+const FIRST_VILLAINS: readonly Villain[] = [
   {
     placeId: 'garden',
     name: 'Baron Crow-Bar',
@@ -127,6 +128,9 @@ export const VILLAINS: readonly Villain[] = [
     sizePx: 520,
   },
 ];
+
+/** Every painted villain, in journey order. */
+export const VILLAINS: readonly Villain[] = [...FIRST_VILLAINS, ...LATER_VILLAINS];
 
 /** The villain of a place, if it has one. */
 export const villainOf = (placeId: string): Villain | undefined =>
