@@ -160,10 +160,7 @@ async function boot(): Promise<void> {
     'MapScene',
   ];
   const concertLayout = new ConcertLayoutWatch(view);
-  /**
-   * A gig cannot be re-laid while it runs: when the screen is turned it starts again from the
-   * count-in. The results screen is built for one way up, so a turn shows the same result again.
-   */
+  /** A gig restarts when the screen is turned; the results screen shows the same result again. */
   const RESTARTED_ON_TURN = ['GameScene', 'ShowScene', 'ResultsScene', 'RestoreScene'];
   /**
    * Fits the canvas to the page as it is now. Poki's Inspector showed the game cropped, or left
