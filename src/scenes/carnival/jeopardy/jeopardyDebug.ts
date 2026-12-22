@@ -8,7 +8,7 @@ export interface JeopDebug {
   hit(): void;
   ko(): void;
   heart(): boolean;
-  /** Hits the first balloon or spilt coin with a bolt. */
+  /** Hits the heart balloon with a bolt. */
   pop(): boolean;
   /** What the next rewarded video does: true shown, false not shown, null the real path. */
   ad(result: boolean | null): void;
@@ -19,14 +19,12 @@ export function installJeopDebug(j: Jeopardy, spawn: () => boolean): void {
     state: () => ({
       hearts: j.health.hearts,
       max: j.health.max,
-      shield: j.health.shield,
       mercyMs: j.health.mercyMs,
       ko: j.ko.phase,
       koInWorld: j.carry.koInWorld,
       gentle: j.carry.gentle,
       adUsed: j.carry.adUsed,
       balloons: j.floaters.count('heart'),
-      spill: j.floaters.count('coin'),
       world: j.world,
     }),
     setHearts: (n) => {
@@ -39,7 +37,6 @@ export function installJeopDebug(j: Jeopardy, spawn: () => boolean): void {
     ko: () => {
       j.health.hearts = 1;
       j.health.mercyMs = 0;
-      j.health.shield = false;
       j.hurt();
     },
     heart: spawn,

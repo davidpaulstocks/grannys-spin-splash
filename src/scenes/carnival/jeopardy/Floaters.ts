@@ -1,7 +1,7 @@
 /**
- * Things that drift up the play area for the water to hit: the heart balloon and the coins a
- * knock-out spilt. One small pool of pictures, each also a `Hittable` (kind 'prop': the blaster's
- * assist pulls onto it and the scene's router calls `hitAt`). Splash everything: a hit is never a penalty.
+ * Things that drift up the play area for the water to hit: the heart balloon. One small pool of
+ * pictures, each also a `Hittable` (kind 'prop': the blaster's assist pulls onto it and the scene's
+ * router calls `hitAt`). Splash everything: a hit is never a penalty.
  */
 
 import type Phaser from 'phaser';
@@ -9,7 +9,7 @@ import type Phaser from 'phaser';
 import { BAKED_SCALE } from '../../../utils/bake';
 import type { Hittable } from '../controls/fire.types';
 
-export type FloaterKind = 'heart' | 'coin';
+export type FloaterKind = 'heart';
 
 export interface FloaterSpec {
   readonly kind: FloaterKind;
@@ -22,7 +22,6 @@ export interface FloaterSpec {
   /** Picture size across, px, and how long it stays, ms. */
   readonly sizePx: number;
   readonly lifeMs: number;
-  readonly value: number;
   /** The texture's own width at base scale, px (to scale it to `sizePx`). */
   readonly texPx: number;
   readonly hitShare: number;

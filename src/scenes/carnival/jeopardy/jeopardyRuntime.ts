@@ -15,7 +15,7 @@ export function setActiveJeopardy(j: Jeopardy | null): void {
   active = j;
 }
 
-/** What the blaster may hit: the scene's things plus the heart balloon and the spilt coins (the base list itself when there are none). */
+/** What the blaster may hit: the scene's things plus the heart balloon (the base list itself when there is none). */
 export function withJeopardy(base: Hittable[]): Hittable[] {
   const extra = active?.hittables();
   return extra && extra.length > 0 ? [...base, ...extra] : base;
@@ -25,7 +25,6 @@ export function withJeopardy(base: Hittable[]): Hittable[] {
 export interface JeopardyCarry {
   hearts: number;
   max: number;
-  shield: boolean;
   /** The funnel's once-a-session marks. */
   gentleReported: boolean;
   /** Live play so far this session, ms (the rewarded revive waits for a first minute). */
@@ -50,7 +49,6 @@ export function carryFor(old: JeopardyCarry | null, placeId: string): JeopardyCa
   return {
     hearts: old?.hearts ?? HEALTH.hearts,
     max: old?.max ?? HEALTH.hearts,
-    shield: old?.shield ?? false,
     gentleReported: old?.gentleReported ?? false,
     liveMs: old?.liveMs ?? 0,
     placeId,

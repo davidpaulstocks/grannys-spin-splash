@@ -5,11 +5,11 @@ import { GENTLE, HEALTH, HEART, KNOCK_OUT } from '../../src/scenes/carnival/jeop
 import {
   arrivalHearts,
   balloonFor,
+  coinsCanBeLost,
   gentleFor,
   heartDue,
   hurtsGranny,
   isPhew,
-  koSpill,
   lineSpeed,
   planBombs,
   tierFor,
@@ -26,7 +26,7 @@ import {
   koTick,
 } from '../../src/scenes/carnival/jeopardy/knockoutRules';
 
-describe('hearts, mercy and the shield', () => {
+describe('hearts and mercy: one rule', () => {
   it('starts with three hearts and loses one per hit, with 1.5 s of mercy', () => {
     const h = new GrannyHealth();
     expect(h.hit()).toBe('hit');
@@ -39,19 +39,22 @@ describe('hearts, mercy and the shield', () => {
     expect(h.hit()).toBe('ko');
     expect(h.hearts).toBe(0);
   });
-  it('the shield takes one hit and no heart', () => {
+  it('there is no shield: every hit outside mercy takes a heart', () => {
     const h = new GrannyHealth();
-    h.shield = true;
-    expect(h.hit()).toBe('shield');
-    expect(h.hearts).toBe(3);
-    expect(h.shield).toBe(false);
-    expect(h.mercyMs).toBe(HEALTH.mercyMs);
+    expect('shield' in h).toBe(false);
+    expect(h.hit()).toBe('hit');
+    expect(h.hearts).toBe(2);
   });
-  it('a heart restores one, a full Granny gets a shield, a shielded full Granny gets nothing', () => {
+  it('a heart restores one, and a full Granny gets nothing (no shield, no spare)', () => {
     const h = new GrannyHealth(2);
     expect(h.heal()).toBe('heart');
-    expect(h.heal()).toBe('shield');
+    expect(h.hearts).toBe(3);
     expect(h.heal()).toBe('none');
+    expect(h.hearts).toBe(3);
+  });
+  it('a heart is the only thing ever lost: no coin leaves the counter while hearts are on', () => {
+    expect(coinsCanBeLost(true)).toBe(false);
+    expect(coinsCanBeLost(false)).toBe(true);
   });
   it('refill gives full hearts, and a gentle slot comes filled', () => {
     const h = new GrannyHealth(1);
@@ -226,8 +229,7 @@ describe('the knock-out flow', () => {
     koTick(s, KNOCK_OUT.splatMs);
     expect(koPressClapper(s, false)).toBe(false);
   });
-  it('spills a tenth of the coins, inside the round cap', () => {
-    expect(koSpill(1000, 0, 0.25)).toBe(100);
-    expect(koSpill(1000, 240, 0.25)).toBe(70);
+  it('costs nothing but the phase: no coin spill is left in the numbers', () => {
+    expect('spillShare' in KNOCK_OUT).toBe(false);
   });
 });

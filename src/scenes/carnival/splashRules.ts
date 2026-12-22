@@ -19,10 +19,10 @@ export function isThreat(kind: TargetKind, boss = false): boolean {
   return boss || THREAT_KINDS.includes(kind);
 }
 
-/** The picture over a grumpy target's head: what it threatens. */
-export function markIcon(kind: TargetKind, boss = false): MarkIcon {
+/** The picture over a grumpy target's head: what it threatens. With hearts on nothing takes coins, so nothing wears the purse. */
+export function markIcon(kind: TargetKind, boss = false, heartsOn = false): MarkIcon {
   if (!isThreat(kind, boss)) return 'none';
-  if (boss || PURSE_KINDS.includes(kind)) return 'purse';
+  if (boss || PURSE_KINDS.includes(kind)) return heartsOn ? 'none' : 'purse';
   return kind === 'blocker' ? 'muted' : 'none';
 }
 

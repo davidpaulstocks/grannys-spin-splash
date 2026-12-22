@@ -12,12 +12,16 @@ import { btArmOf } from './btFactors';
 
 /** The most distinct event names this build may emit (the budget of E1). */
 export const MAX_EVENT_NAMES = 120;
-/** Loops that report `loop/<kind>/start|complete`: long open loops only. */
-export const LOOP_KINDS = ['fuse', 'sheet', 'boss', 'curtain', 'egg'] as const;
+/**
+ * Loops that report `loop/<kind>/start|complete`: long open loops only. Only what the code really
+ * calls is listed (the `boss` and `curtain` loops, the `jar` and `pigeon` props and the 9 and 13 s
+ * idle rungs were reserved and never built; their names went to the verb's events, `funnelVerb.ts`).
+ */
+export const LOOP_KINDS = ['fuse', 'sheet', 'egg'] as const;
 /** Props that report `prop/<id>/start`. */
-export const PROP_IDS = ['ball', 'jar', 'pigeon', 'hoop', 'duck', 'seesaw'] as const;
+export const PROP_IDS = ['ball', 'hoop', 'duck', 'seesaw'] as const;
 /** The idle ladder's rungs, seconds. */
-export const IDLE_RUNGS = [3, 5, 9, 13] as const;
+export const IDLE_RUNGS = [3, 5] as const;
 /** The first input kinds. */
 export const INPUT_KINDS = ['move', 'press', 'touch'] as const;
 /** Gong and find counts above this share one name (`3` means three or more). */

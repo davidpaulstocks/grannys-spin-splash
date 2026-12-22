@@ -56,11 +56,11 @@ describe('kept simple: what stays on screen', () => {
     for (const w of [...words, 'Mine!', 'Shhh!', 'SINGING!']) expect(keepWord(w), w).toBe(false);
   });
 
-  it('only news about the goal, and the one earned word, takes the banner', () => {
-    for (const b of ['PERFECT!', 'BOSS DOWN!', 'It got away!', 'FREE!', ''])
-      expect(keepBanner(b), b).toBe(true);
-    const cut = ['WAVE 1', 'WAVE CLEAR!', 'BIGGER SPLASH!', 'PHASE 2!', 'BOSS!'];
-    for (const b of [...cut, ...COMBO_WORDS.map((w) => w.word)])
+  it('FREE! is the one celebration word; every other banner is cut', () => {
+    for (const b of ['FREE!', '']) expect(keepBanner(b), b).toBe(true);
+    const cut = ['WAVE 1', 'WAVE CLEAR!', 'WAVE OVER!', 'BIGGER SPLASH!', 'PHASE 2!', 'BOSS!'];
+    const gone = ['PERFECT!', 'BOSS DOWN!', 'It got away!', 'GONG!'];
+    for (const b of [...cut, ...gone, ...COMBO_WORDS.map((w) => w.word)])
       expect(keepBanner(b), b).toBe(false);
   });
 });
