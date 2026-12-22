@@ -39,6 +39,7 @@ import {
 import { LentBlaster } from './LentBlaster';
 import { Trophy } from './Trophy';
 import { WaterArc } from './WaterArc';
+import { simpleOn } from '../verb/verbArms';
 
 export interface ColdOpenHost {
   readonly scene: Phaser.Scene;
@@ -101,7 +102,7 @@ export class ColdOpen {
       rig: () => _h.rig(),
       setRig: (r) => _h.setRig(r),
     });
-    scene.input.on('pointerdown', this._press, this);
+    if (!simpleOn()) scene.input.on('pointerdown', this._press, this);
     const kb = scene.input.keyboard;
     kb?.on('keydown-SPACE', this._press, this);
     this._wiredKeys = () => {
@@ -139,9 +140,10 @@ export class ColdOpen {
     if (kind === 'treat' && this._s.sinceImpactMs !== null) this._lend.start();
   }
 
-  /** The blaster fired: the crown hops. */
+  /** The blaster fired: the crown hops. Kept simple, the player's own shot leaving is what hits him (a sling's release, not its press). */
   onShot(): void {
     this._trophy.hop();
+    if (simpleOn()) this._pressed = true;
   }
 
   private _press(): void {

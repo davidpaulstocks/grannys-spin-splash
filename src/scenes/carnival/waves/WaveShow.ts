@@ -16,6 +16,7 @@ import { WaveMeter } from './WaveMeter';
 import { WaveStamp } from './WaveStamp';
 import { waveLayout } from './waveLayout';
 import { clearGold, clearStars } from './waveRules';
+import { simpleOn } from '../verb/verbArms';
 
 const CLEAR_SHOUT_MS = 1300;
 const SPLASH_DROPS = 8;
@@ -64,7 +65,7 @@ export class WaveShow {
       this._row.fadeOut();
       this._introMs = -Infinity;
     }
-    this._meter.show(st.phase === 'run' || st.phase === 'intro');
+    this._meter.show(!simpleOn() && (st.phase === 'run' || st.phase === 'intro'));
   }
 
   /** Where the wave stands (for the debug read-out). */
@@ -83,6 +84,8 @@ export class WaveShow {
     this._hit = 0;
     this._escaped = 0;
     this._introMs = 0;
+    // Kept simple: no number, no row of pictures; the creatures arriving are the announcement.
+    if (simpleOn()) return;
     p.hud().shout(`WAVE ${st.inRound}`, st.theme.colour, INTRO_SHOW_MS);
     p.audio.accent('powerup');
     if (this._row.up && this._row.theme === st.theme) this._row.reveal();
@@ -126,6 +129,8 @@ export class WaveShow {
     this._row.clear();
     p.state.wavesCleared = Math.max(p.state.wavesCleared, st.inRound);
     this._poofAll();
+    // Kept simple: no stamp, stars or bonus; the wave's prize is the padlock it lights.
+    if (simpleOn()) return;
     p.hud().shout('WAVE CLEAR!', GOLD, CLEAR_SHOUT_MS);
     this._stamp.play(lay, stars);
     p.hits().pay(gold, lay.stampX, lay.stampY);
@@ -157,7 +162,7 @@ export class WaveShow {
 
   private _tease(): void {
     const next = this.director.stage.next;
-    if (next) this._row.slideIn(next, this._lay(), view.centreX, view.right, true);
+    if (next && !simpleOn()) this._row.slideIn(next, this._lay(), view.centreX, view.right, true);
     // Held until the intro begins (which resets the clock): the row is kept for it, not faded early.
     this._introMs = -Infinity;
   }

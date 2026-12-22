@@ -1,0 +1,56 @@
+/**
+ * What the `simple` arm keeps on screen (pure, unit-tested; docs/CARNIVAL_VERB_DESIGN.md "Simplicity
+ * audit"). The game is one verb and one goal: a floating word survives only if it is a number, a banner
+ * only if it is news about the goal, and a wave runs straight into the next with no ceremony between.
+ */
+
+import { WAVE_BEATS } from '../waves/waveThemes.data';
+
+/** A coin pop or a chain count: '+12', '-30', 'x7'. Everything else that floats is an English word. */
+const NUMBER = /^[+\-x]\d[\d,]*$/;
+/** The banners that are about the one goal (the villain and the cage) or the one honest skill word. */
+const KEPT_BANNERS = /^(PERFECT|BOSS DOWN|It got away|FREE)/;
+
+/** Whether a floating word still shows when the screen is kept simple. */
+export function keepWord(text: string): boolean {
+  return NUMBER.test(text);
+}
+
+/** Whether a big banner still shows; the empty text (which clears a banner) always passes. */
+export function keepBanner(text: string): boolean {
+  return text === '' || KEPT_BANNERS.test(text);
+}
+
+/** The beats between two waves, ms. */
+export interface FlowBeats {
+  readonly introHoldMs: number;
+  readonly clearMs: number;
+  readonly breatherMs: number;
+  readonly teaseMs: number;
+}
+
+/** Today's ceremony: a stamp, a breather, a tease and a held intro (about four seconds with nothing to splash). */
+export const CEREMONY_BEATS: FlowBeats = {
+  introHoldMs: WAVE_BEATS.introHoldMs,
+  clearMs: WAVE_BEATS.clearMs,
+  breatherMs: WAVE_BEATS.breatherMs,
+  teaseMs: WAVE_BEATS.teaseMs,
+};
+
+/** Kept simple: the leftovers poof and the next wave is already on its way (the centre of the screen never stands still). */
+export const FLOWING_BEATS: FlowBeats = {
+  introHoldMs: 0,
+  clearMs: 300,
+  breatherMs: 0,
+  teaseMs: 0,
+};
+
+/** The beats a wave uses. */
+export function flowBeats(simple: boolean): FlowBeats {
+  return simple ? FLOWING_BEATS : CEREMONY_BEATS;
+}
+
+/** The longest the wall may stand with nothing to splash between two waves, ms (the beats plus the settle before a clear). */
+export function gapBetweenWaves(beats: FlowBeats): number {
+  return WAVE_BEATS.settleMs + beats.clearMs + beats.breatherMs + beats.teaseMs + beats.introHoldMs;
+}

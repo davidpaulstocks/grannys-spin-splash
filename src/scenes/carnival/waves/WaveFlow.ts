@@ -24,6 +24,12 @@ export interface FlowSetup {
   readonly lastWave: boolean;
   /** The first this many throws come at once (the run's first wave opens with action). */
   readonly openBurst: number;
+  /** The clear, breather and tease lengths, ms (default: the ceremony's; the `simple` arm flows on). */
+  readonly beats?: {
+    readonly clearMs: number;
+    readonly breatherMs: number;
+    readonly teaseMs: number;
+  };
 }
 
 export interface FlowStep {
@@ -73,9 +79,10 @@ export class WaveFlow {
   /** The length of the current phase, ms (0 for the run, which has none). */
   get phaseLen(): number {
     if (this.phase === 'intro') return this.setup.introHoldMs;
-    if (this.phase === 'clear') return WAVE_BEATS.clearMs;
-    if (this.phase === 'breather') return WAVE_BEATS.breatherMs;
-    return this.phase === 'tease' ? WAVE_BEATS.teaseMs : 0;
+    const beats = this.setup.beats ?? WAVE_BEATS;
+    if (this.phase === 'clear') return beats.clearMs;
+    if (this.phase === 'breather') return beats.breatherMs;
+    return this.phase === 'tease' ? beats.teaseMs : 0;
   }
 
   /**

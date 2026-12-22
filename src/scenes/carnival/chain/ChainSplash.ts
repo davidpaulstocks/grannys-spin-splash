@@ -1,0 +1,152 @@
+/**
+ * Chain Splash on the wall (`?arm=chain:on`): watches the creatures, and when one bursts (by a bomb,
+ * a knock or another splash) throws a ring of its water a beat later that soaks the ones beside it.
+ * Hits are delivered through the blaster's own host, so a soaked creature reacts, pays and counts
+ * exactly as if a bomb had reached it. The rules and the book-keeping are in `chainRules.ts`.
+ */
+
+import type Phaser from 'phaser';
+
+import { audioOrchestra } from '../../../audio/AudioOrchestra';
+import { view } from '../../../utils/view';
+import { ART } from '../carnivalArt';
+import type { Bolt, CarnivalFire, Hittable } from '../CarnivalFire';
+import type { CarnivalFx } from '../CarnivalFx';
+import { CHAIN } from './chain.data';
+import { ChainBook, linkGold, reachOf, soaked, type ChainEnd, type Ripple } from './chainRules';
+
+export interface ChainHost {
+  readonly scene: Phaser.Scene;
+  readonly fx: CarnivalFx;
+  readonly fire: CarnivalFire;
+  pay(gold: number, x: number, y: number): void;
+}
+
+/** What the chain reads of a creature (a `CarnivalTarget`, seen through the blaster's hittables). */
+interface Creature {
+  readonly id: number;
+  readonly x: number;
+  readonly y: number;
+  readonly size: number;
+  readonly alive: boolean;
+  readonly solid: boolean;
+  readonly state: string;
+  readonly isBoss: boolean;
+  readonly def: { readonly kind: string };
+}
+
+const GOLD = '#FFC93C';
+/** Where on the body a splash lands, as a share of the hit radius (a solid hit, never a graze). */
+const HIT_OFF_SHARE = 0.4;
+const COUNT_LIFT = 0.7;
+
+export class ChainSplash {
+  private readonly _book = new ChainBook();
+  private readonly _watch = new Map<number, Creature>();
+  private readonly _bolt: Bolt;
+  private _now = 0;
+  /** The longest chain this world (the debug read-out and the console line a recording keeps). */
+  best = 0;
+
+  constructor(private readonly _h: ChainHost) {
+    // A splash reaches its neighbours as a bolt that never flew: the host routes it like any other.
+    this._bolt = {
+      img: _h.scene.add.image(0, 0, ART.droplet).setVisible(false),
+      fixed: true,
+      alive: false,
+      x: 0,
+      y: 0,
+      prevX: 0,
+      prevY: 0,
+      angle: 0,
+      left: 0,
+      size: 1,
+      pierce: 0,
+      ricochets: 0,
+      tier: 0,
+      perfect: false,
+      press: false,
+      cageOnly: false,
+      hits: new Set<number>(),
+    };
+  }
+
+  /** One frame, `dtS` world seconds. */
+  update(dtS: number): void {
+    this._now += dtS * 1000;
+    const things = this._h.fire.host.hittables();
+    for (const [id, t] of this._watch) {
+      if (!t.alive) this._watch.delete(id);
+      else if (t.state !== 'live') {
+        this._watch.delete(id);
+        this._burst(t);
+      }
+    }
+    for (const h of things) {
+      const t = creatureOf(h);
+      if (t && t.solid && !t.isBoss) this._watch.set(t.id, t);
+    }
+    for (const r of this._book.due(this._now)) this._ripple(r, things);
+    for (const e of this._book.ended(this._now)) this._end(e);
+  }
+
+  /** A creature has burst: its place in the chain shows and pays, and its own splash is booked. */
+  private _burst(t: Creature): void {
+    if (t.def.kind === 'singer') return;
+    const reach = reachOf(t.size, view.portrait);
+    const { link } = this._book.burst(t.id, t.x, t.y, reach, this._now);
+    if (link < CHAIN.showFrom) return;
+    this._h.pay(linkGold(link), t.x, t.y);
+    this._h.fx.float(t.x, t.y - t.size * COUNT_LIFT, `x${link}`, GOLD, link >= CHAIN.bigFrom);
+  }
+
+  /** The splash goes off: a ring of the blaster's water, and every creature it touches is soaked. */
+  private _ripple(r: Ripple, things: readonly Hittable[]): void {
+    const fx = this._h.fx;
+    const tint = this._h.fire.bombTint;
+    fx.ring(r.x, r.y, r.reach / CHAIN.ringFinalPx, tint);
+    fx.splash(r.x, r.y, CHAIN.droplets, 1, tint);
+    const live = things.filter((h) => {
+      const t = creatureOf(h);
+      return t !== null && t.solid && !t.isBoss;
+    });
+    const hit = soaked(r.x, r.y, r.reach, live);
+    this._book.soakedBy(
+      r.chain,
+      hit.map((s) => s.id),
+      this._now,
+    );
+    for (const h of hit) {
+      const t = creatureOf(h);
+      if (!t || !t.solid) continue;
+      const b = this._bolt;
+      b.prevX = b.x = r.x;
+      b.prevY = b.y = r.y;
+      b.angle = Math.atan2(t.y - r.y, t.x - r.x);
+      this._h.fire.host.onHit(h, b, h.r * HIT_OFF_SHARE, t.x, t.y);
+      if (t.alive && t.state !== 'live') {
+        this._watch.delete(t.id);
+        this._burst(t);
+      }
+    }
+  }
+
+  /** A chain has run out: a long one gets the band's flourish, and a line a playtest recording keeps. */
+  private _end(e: ChainEnd): void {
+    this.best = Math.max(this.best, e.links);
+    if (e.links < CHAIN.bigFrom) return;
+    this._h.fx.kick(false);
+    audioOrchestra.accent('combo', Math.min(5, e.links - CHAIN.bigFrom + 1));
+    console.info(`[verb] chain ${e.links}`);
+  }
+
+  destroy(): void {
+    this._bolt.img.destroy();
+    this._watch.clear();
+  }
+}
+
+/** The creature behind a hittable, or null for a missile, the cage, the Gong or a prop. */
+function creatureOf(h: Hittable): Creature | null {
+  return h.kind === 'target' ? (h.ref as Creature) : null;
+}

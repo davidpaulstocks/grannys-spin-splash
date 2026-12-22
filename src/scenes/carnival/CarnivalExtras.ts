@@ -12,6 +12,9 @@ import { seamOn } from './seam/seamArm';
 import { PropSet } from './props/PropSet';
 import { propsOn } from './props/propsArm';
 import { PROPS_UNLOCK_MS } from './props/props.data';
+import { ChainSplash } from './chain/ChainSplash';
+import { LauncherPrize } from './prize/LauncherPrize';
+import { chainOn, prizeOn, simpleOn } from './verb/verbArms';
 
 /** What the extras watch each frame, read off the scene: the round, the cage's burst. */
 export interface ExtrasView {
@@ -48,6 +51,11 @@ export class CarnivalExtras {
   readonly ball: Ball;
   readonly props: PropSet | null;
   readonly seam: SeamThief | null;
+  /** The verb-design parts (docs/CARNIVAL_VERB_DESIGN.md), each behind its arm. */
+  readonly chain: ChainSplash | null;
+  readonly prize: LauncherPrize | null;
+  /** Kept simple: soak-to-find is a second game inside the game, so it sits out. */
+  private readonly _simple = simpleOn();
   private readonly _scene: Phaser.Scene;
 
   constructor(h: ExtrasHost) {
@@ -56,7 +64,9 @@ export class CarnivalExtras {
     this.ball = new Ball(h);
     this.props = propsOn() ? new PropSet(h) : null;
     this.seam = seamOn() ? new SeamThief(h) : null;
-    h.fire.onLand = (x, y) => this.hidden.landed(x, y);
+    this.chain = chainOn() ? new ChainSplash(h) : null;
+    this.prize = prizeOn() ? new LauncherPrize(h) : null;
+    h.fire.onLand = (x, y) => (this._simple ? undefined : this.hidden.landed(x, y));
     h.fire.onStep = (x0, y0, x1, y1, angle, size) => {
       const now = this._scene.time.now;
       this.ball.bolt(x0, y0, x1, y1, angle, size, now);
@@ -70,7 +80,9 @@ export class CarnivalExtras {
     this.hidden.setBossUp(v.bossUp);
     this.ball.setHeld(v.bossUp);
     this.props?.setHeld(v.bossUp);
-    this.hidden.update(dtS, runMs);
+    if (!this._simple) this.hidden.update(dtS, runMs);
+    this.chain?.update(dtS);
+    this.prize?.update(v.finished);
     if (runMs >= PROPS_UNLOCK_MS) {
       if (this.props) this.ball.show(); // the ball is a prop: off with them (static furniture low on screen read as odd)
       this.props?.show();
@@ -90,5 +102,7 @@ export class CarnivalExtras {
     this.ball.destroy();
     this.props?.destroy();
     this.seam?.destroy();
+    this.chain?.destroy();
+    this.prize?.destroy();
   }
 }

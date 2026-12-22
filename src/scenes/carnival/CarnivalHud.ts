@@ -12,6 +12,8 @@ import { BOSS_BAR_H, BOSS_BAR_RIM_PX, bossBarLayout } from './bossBarRules';
 import { WAVES_PER_ROUND } from './carnival.data';
 import { BannerQueue, bannerRank, type BannerAsk } from './words/bannerRules';
 import { setBannerBand } from './words/bannerBand';
+import { keepBanner } from './verb/simpleRules';
+import { simpleOn } from './verb/verbArms';
 
 const DEPTH = 70;
 const MARGIN = 22;
@@ -47,6 +49,8 @@ export class CarnivalHud {
   private _chainShown = 0;
   private _bossUp = false;
   private _clear = false;
+  /** Kept simple (`?arm=simple:on`): the coin counter and the boss bar are the whole HUD. */
+  private readonly _simple = simpleOn();
 
   constructor(scene: Phaser.Scene) {
     const left = view.left + MARGIN;
@@ -87,7 +91,8 @@ export class CarnivalHud {
           )
           .setDepth(DEPTH)
           .setScale(BAKED_SCALE * 1.1)
-          .setTint(COLOUR.softSlate),
+          .setTint(COLOUR.softSlate)
+          .setVisible(!this._simple),
       );
     }
     this._bossRim = scene.add
@@ -130,6 +135,7 @@ export class CarnivalHud {
 
   /** The one big word on the stage. */
   shout(text: string, colour = '#FFC93C', ms = SHOUT_MS): void {
+    if (this._simple && !keepBanner(text)) return;
     if (this._banner.offer({ text, colour, ms, rank: bannerRank(text) })) this._show(text, colour);
   }
 
@@ -160,7 +166,7 @@ export class CarnivalHud {
   /** A boss has the stage: the wave dots and the chain meter are put away until it is gone. */
   setClear(on: boolean): void {
     this._clear = on;
-    for (const p of this._pips) p.setVisible(!on && !this._bossUp);
+    for (const p of this._pips) p.setVisible(!on && !this._bossUp && !this._simple);
   }
 
   /** The one boss bar: name above a chunky bar (hide with `share < 0`). The wave dots step aside while it shows. */
@@ -171,7 +177,7 @@ export class CarnivalHud {
     this._bossBar.setVisible(on);
     this._bossName.setVisible(on);
     this._bossUp = on;
-    for (const p of this._pips) p.setVisible(!on && !this._clear);
+    for (const p of this._pips) p.setVisible(!on && !this._clear && !this._simple);
     if (!on) return;
     const l = bossBarLayout(view.left, view.right, view.top);
     const rim = BOSS_BAR_RIM_PX * 2;
@@ -195,7 +201,7 @@ export class CarnivalHud {
     }
     this._pop = Math.max(0, this._pop - dtMs / 160);
     this._coin.setScale(BAKED_SCALE * 1.7 * (1 + 0.35 * this._pop));
-    const on = chain >= 2 && !this._clear;
+    const on = chain >= 2 && !this._clear && !this._simple;
     this._chainText.setVisible(on);
     this._chainBack.setVisible(on);
     this._chainBar.setVisible(on);

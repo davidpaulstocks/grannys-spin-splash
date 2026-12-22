@@ -8,6 +8,7 @@ import { isLocked } from './controls/lock/lockRegistry';
 import { MARK_ART, bakeMarkArt } from './markArt';
 import { AURA } from './splash.data';
 import { isSinger, isThreat, markIcon } from './splashRules';
+import { simpleOn } from './verb/verbArms';
 
 const DEPTH = 9;
 const STEAM_RISE_PX = 38;
@@ -25,7 +26,8 @@ export class TargetMark {
   /** The mark for `t`, or null when it needs none (a plain character). */
   static make(scene: Phaser.Scene, t: CarnivalTarget): TargetMark | null {
     const kind = t.def.kind;
-    if (!isThreat(kind, t.isBoss) && !isSinger(kind)) return null;
+    // Kept simple: "splash everything" needs no kinds told apart, so nothing wears a mark.
+    if (simpleOn() || (!isThreat(kind, t.isBoss) && !isSinger(kind))) return null;
     bakeMarkArt(scene);
     return new TargetMark(scene, t);
   }

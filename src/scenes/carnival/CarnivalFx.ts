@@ -13,6 +13,8 @@ import { WaterFx } from './water/WaterFx';
 import { WordStage } from './words/WordStage';
 import { CONFETTI, TRAIL_LIFE, makePool, type Particle } from './fxPool';
 import { DROPLET_CAP, KICK_SHAKE, KICK_SHAKE_BIG, KICK_SHAKE_MS, RING_CAP } from './carnival.data';
+import { keepWord } from './verb/simpleRules';
+import { simpleOn } from './verb/verbArms';
 
 export class CarnivalFx {
   /** The water bombs' burst, stain and puddle effects. */
@@ -139,6 +141,7 @@ export class CarnivalFx {
 
   /** A word that floats up and fades (the word stage decides whether, where, or merges it). */
   float(x: number, y: number, str: string, colour = '#FFC93C', big = false): void {
+    if (simpleOn() && !keepWord(str)) return;
     this.words.float(x, y, str, colour, big);
   }
 

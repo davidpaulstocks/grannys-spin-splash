@@ -20,7 +20,9 @@ import {
 import type { Rng } from './behaviours';
 import { WaveFlow, type FlowEvent } from './waves/WaveFlow';
 import { nextThemeFor, quotaFor, themeFor, themedSpeed } from './waves/waveRules';
-import { BOSS_APPROACH, WAVE_BEATS, type WaveTheme } from './waves/waveThemes.data';
+import { BOSS_APPROACH, type WaveTheme } from './waves/waveThemes.data';
+import { flowBeats } from './verb/simpleRules';
+import { simpleOn } from './verb/verbArms';
 import { SINGER_DEF_IDS } from './targets.data';
 import { waveSpec, type WaveSpec, type WaveStage } from './waves/waveSpec';
 import { drawDef, eligible, familyPool } from './waves/wavePools';
@@ -239,11 +241,13 @@ export class WaveDirector {
   private _newFlow(): WaveFlow {
     const spec = waveSpec(this._wave);
     const theme = themeFor(this._place, spec.inRound, spec.round);
+    const beats = flowBeats(simpleOn());
     return new WaveFlow({
       quota: quotaFor(spec.inRound, spec.round, theme),
       gapMs: spec.spawnGapMs,
       shape: theme.shape,
-      introHoldMs: spec.inRound === 1 ? 0 : WAVE_BEATS.introHoldMs,
+      introHoldMs: spec.inRound === 1 ? 0 : beats.introHoldMs,
+      beats,
       lastWave: spec.inRound >= WAVES_PER_ROUND,
       openBurst: spec.inRound === 1 ? OPENING_BURST : 0,
     });
