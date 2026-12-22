@@ -15,7 +15,7 @@ import { CAGING, DRAMA_CAST } from './carnival/rig/drama.data';
 import { bossHost } from './carnival/sceneHosts';
 import { ArcStage } from './carnival/ArcStage';
 import { BAND_FLOOR_BY_LOCKS } from './carnival/arc.data';
-import { locksBroken, lockProgress } from './carnival/arcRules';
+import { lockProgress } from './carnival/arcRules';
 import { assistStrength } from './carnival/powerRules';
 import { debugApi } from './carnival/carnivalDebugApi';
 import { CarnivalBase } from './carnival/CarnivalBase';
@@ -67,7 +67,7 @@ export class CarnivalScene extends CarnivalBase {
       gold: s.gold,
     });
     const spec = this._director.spec;
-    for (const id of out.spawns) {
+    for (const id of this._cage?.active ? [] : out.spawns) {
       const t = field.spawn(id, {
         speedScale: spec.speedScale,
         hpScale: spec.hpScale,
@@ -114,14 +114,7 @@ export class CarnivalScene extends CarnivalBase {
     const s = this.state;
     const arc = this._arc;
     if (!arc) return;
-    const locks = locksBroken(lockProgress(s.kills, s.drenches, s.roundMs), s.round);
-    arc.setBroken(locks, (x, y) => {
-      this._fx.confetti(x, y, 18);
-      this._fx.ring(x, y, 1.6, 0xffc93c);
-      this._hud.shout('CLANG!', '#FFC93C', 600);
-      this._audio.accent('combo', 4);
-      this._fx.kick();
-    });
+    this._cage?.update(dt, lockProgress(s.kills, s.drenches, s.roundMs), s.round);
     arc.update(dt, s.roundMs, arc.broken);
     this._drama?.update(dt * 1000);
   }
@@ -136,12 +129,13 @@ export class CarnivalScene extends CarnivalBase {
   }
 
   protected _buildHittables(): void {
-    this._hittables = this._pool.build(this._field.list, this._boss);
+    const t = this._cage?.target();
+    const cage = t ? { ...t, only: this._cage?.final ?? false } : null;
+    this._hittables = this._pool.build(this._field.list, this._boss, cage);
   }
 
-  protected _startBoss(): void {
-    const round = this.state.round;
-    carnivalBoss(round + 1);
+  /** Every minion and treat flies off (the boss arrives, or the last padlock takes the stage) and the water stops. */
+  protected _sweepField(): void {
     for (const t of this._field.list) {
       if (t.def.kind !== 'singer' && !t.isBoss) {
         t.m.leaving = true;
@@ -150,6 +144,12 @@ export class CarnivalScene extends CarnivalBase {
       }
     }
     this._fire.clear();
+  }
+
+  protected _startBoss(): void {
+    const round = this.state.round;
+    carnivalBoss(round + 1);
+    this._sweepField();
     this._arc?.dismissWarden();
     this._boss = new CarnivalBoss(bossHost(this._pieces()), round);
   }
@@ -179,6 +179,7 @@ export class CarnivalScene extends CarnivalBase {
     s.roundMs = 0;
     s.drenches = 0;
     this._arc = this._remakeArc();
+    this._cage?.reset();
     this._drama?.reset();
     this._drama?.play(CAGING);
     s.mode = 'play';
@@ -207,5 +208,6 @@ export class CarnivalScene extends CarnivalBase {
     this.input.setDefaultCursor('default');
     audioBus.fadeOut(200);
     this._field?.clear();
+    this._cage?.destroy();
   }
 }

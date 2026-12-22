@@ -3,6 +3,8 @@
  * the FREEING shot list are here; swapping the creature, boss or cage is one DRAMA_CAST row.
  */
 
+import { CAGE } from '../carnival.data';
+
 export type DramaAction =
   | 'silhouette' //  a boss silhouette on the horizon
   | 'shadow' //      a shadow sweeps the stage
@@ -59,6 +61,24 @@ export const FREEING: readonly DramaRow[] = [
   { t: 3000, action: 'leap' },
   { t: 3300, action: 'flood' },
   { t: 3700, action: 'fireworks', p: { n: 5 } },
+];
+
+/** The final spray's camera push onto the cage. */
+export const CAGE_PUSH: readonly DramaRow[] = [
+  { t: 0, action: 'zoom', p: { k: CAGE.pushZoom, ms: 700 } },
+];
+
+/** The final lock bursts: a white blast, hit-stop, slow motion, the cage in cropped pieces, the leap, colour back, fireworks. */
+export const CAGE_BURST: readonly DramaRow[] = [
+  { t: 0, action: 'blast' },
+  { t: 0, action: 'hitstop', p: { ms: CAGE.burstStopMs } },
+  { t: 40, action: 'shake', p: { big: 1 } },
+  { t: 60, action: 'slowmo', p: { ms: CAGE.burstSlowMs } },
+  { t: 60, action: 'explode' },
+  { t: 60, action: 'zoom', p: { k: 1, ms: 900 } },
+  { t: 700, action: 'leap' },
+  { t: 900, action: 'flood' },
+  { t: 1300, action: 'fireworks', p: { n: 7 } },
 ];
 
 /** A cast: who is caged, who cages them, and the cage. One row swaps all three. */

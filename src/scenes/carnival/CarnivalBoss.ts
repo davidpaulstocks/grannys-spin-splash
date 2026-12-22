@@ -31,6 +31,7 @@ import {
 import { ART } from './carnivalArt';
 import type { CarnivalTarget } from './CarnivalTarget';
 import { BossMissiles, type Missile } from './BossMissiles';
+import { BossDamage } from './BossDamage';
 import type { BossHost } from './bossHost.types';
 
 export type { Missile, BossHost };
@@ -43,7 +44,6 @@ const DIM_ALPHA = 0.4;
 const FIRST_ATTACK_MS = 1200;
 const SPIN_AWAY = { x: 0.7, y: -1 };
 const DEPTH_DIM = 40;
-const DEPTH_WEAK = 12;
 
 export class CarnivalBoss {
   state: BossState = 'intro';
@@ -62,7 +62,7 @@ export class CarnivalBoss {
   private _pending: ReturnType<typeof launchesFor> = [];
   private _pendingClock = 0;
   private _last: 'volley' | 'fan' | 'rain' | 'ring' | null = null;
-  private readonly _weak: Phaser.GameObjects.Image;
+  readonly dmg: BossDamage;
   private readonly _dim: Phaser.GameObjects.Image;
   private _flightStarted = false;
 
@@ -82,11 +82,7 @@ export class CarnivalBoss {
     this.target.m.entered = true;
     this.target.m.x = (b.left + b.right) / 2;
     this.target.m.y = b.top - this.target.size * INTRO_DROP_FROM;
-    this._weak = _h.scene.add
-      .image(0, 0, ART.ring)
-      .setDepth(DEPTH_WEAK)
-      .setTint(COLOUR.sunnyGold)
-      .setVisible(false);
+    this.dmg = new BossDamage(_h.scene, _h.fx, this.target);
     this._dim = _h.scene.add
       .image(view.centreX, view.centreY, ART.dim)
       .setDepth(DEPTH_DIM)
@@ -141,7 +137,6 @@ export class CarnivalBoss {
     this._ms = 0;
     this.pool.clear((m) => this._h.fx.splash(m.x, m.y, 5, 1));
     this.target.tell = false;
-    this._weak.setVisible(false);
     this._h.hud.shout('BOSS DOWN!', '#7FD9A8', BOSS_DEFEAT_MS);
     this._h.fx.kick(true);
     this._h.fx.coinRain(BOSS_COIN_SHOWER);
@@ -164,16 +159,11 @@ export class CarnivalBoss {
         (b.left + b.right) / 2 +
         Math.sin(this._age * 0.7 * phase.moveScale) * (b.right - b.left) * SPAN_SHARE;
       this._attacks(phase, dt);
-      const w = this.weakNow();
-      const pulse = 1 + 0.18 * Math.sin(this._age * 7);
-      this._weak
-        .setVisible(true)
-        .setPosition(w.x, w.y)
-        .setScale((w.r / 60) * pulse);
       this._h.hud.boss(this.name, this.hp / this.maxHp);
       if (this._ms > BOSS_GIVE_UP_MS) this._giveUp();
     } else if (this.state === 'defeat') this._defeatStep();
     else if (this.state === 'rescue') this._rescue();
+    this.dmg.update(dt, this.hp / this.maxHp, this.state === 'fight', this.weakNow());
     this.pool.step(dt, this._age);
   }
 
@@ -257,13 +247,11 @@ export class CarnivalBoss {
       this._h.hud.boss('', -1);
       this.state = 'rescue';
       this._ms = 0;
-      this._h.hud.shout('RESCUED!', '#FFC93C', RESCUE_MS - 300);
-      this._h.fx.confetti(view.centreX, view.centreY, 40);
     }
   }
 
   private _rescue(): void {
-    if (this._ms >= RESCUE_MS) {
+    if (this._ms >= RESCUE_MS && this._h.climaxDone()) {
       this.state = 'done';
       this._h.finished(true);
     }
@@ -279,7 +267,7 @@ export class CarnivalBoss {
   }
 
   destroy(): void {
-    this._weak.destroy();
+    this.dmg.destroy();
     this._dim.destroy();
     this.pool.destroy();
     this.target.isBoss = false;

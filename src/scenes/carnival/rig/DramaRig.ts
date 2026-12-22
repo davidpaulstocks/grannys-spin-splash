@@ -25,7 +25,7 @@ export interface DramaHost {
   announce(text: string, colour: string): void;
 }
 
-const DEPTH = { shadow: 7, light: 8, vignette: 60, pieces: 12 } as const;
+const DEPTH = { shadow: 7, light: 8, vignette: 60, pieces: 50 } as const;
 
 export class DramaRig {
   private _run: Runner | null = null;

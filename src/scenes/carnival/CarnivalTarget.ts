@@ -68,6 +68,8 @@ export class CarnivalTarget {
   loot = 0;
   isBoss = false;
   tell = false;
+  /** Extra looks applied at the end of every place() (a boss's swing, sag and wet tint). */
+  onPlace: ((img: Phaser.GameObjects.Image) => void) | null = null;
   charge = 0;
   /** A singer that has had its fill: it holds its showpiece pose. */
   drenched = false;
@@ -283,6 +285,7 @@ export class CarnivalTarget {
     if (tint === 'fill') this.image.setTintFill(0xffffff);
     else if (tint === null) this.image.clearTint();
     else this.image.setTint(tint);
+    this.onPlace?.(this.image);
     if (this.bag && this.loot > 0 && this.state === 'live') {
       this.bag.setVisible(true).setPosition(this.x + this.size * 0.3, this.y - this.size * 0.4);
     }

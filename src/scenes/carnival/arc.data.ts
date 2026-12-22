@@ -40,3 +40,11 @@ export const BOSS_WEAK_HP_BASE = 4;
 export const BOSS_WEAK_HP_PER_ROUND = 2;
 export const BOSS_GROW_S = 1.2;
 export const CELEBRATE_MS = 3000;
+
+export const LIT_DEPTH = 30;
+/** While a padlock can be sprayed the cage swells this much and steps this far toward the player. */
+export const PRESENCE_SCALE = 1.6;
+export const GLIDE_PX = 40;
+export const FLASH_MS = 90;
+export const FLASH_TINT = 0xfff0b0;
+export const ARC_CELEBRATE_MS = ARC.dropMs * 10;

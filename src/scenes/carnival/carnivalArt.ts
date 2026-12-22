@@ -19,6 +19,7 @@ export const ART = {
   vignette: 'carn_vignette',
   glow: 'carn_glow',
   piece: 'carn_piece',
+  peg: 'carn_peg',
 } as const;
 
 const DROPLET_R = 12;
@@ -80,6 +81,11 @@ export function bakeCarnivalArt(scene: Phaser.Scene): void {
     g.fillStyle(COLOUR.danger, 1).fillCircle(0, 0, MISSILE_R);
     g.fillStyle(COLOUR.heatOrange, 1).fillCircle(-4, -4, MISSILE_R * 0.6);
     g.fillStyle(0xffffff, 0.9).fillCircle(-9, -10, 6);
+  });
+  bakeGraphics(scene, ART.peg, 20, (g) => {
+    g.fillStyle(COLOUR.ink, 1).fillRoundedRect(-7, -18, 14, 36, 4);
+    g.fillStyle(0xc98a4b, 1).fillRoundedRect(-5, -16, 10, 32, 3);
+    g.fillStyle(COLOUR.ink, 1).fillRect(-5, -2, 10, 3);
   });
   bakeGraphics(scene, ART.spark, 14, (g) => {
     g.fillStyle(0xffffff, 1).fillTriangle(0, -13, 4, 0, -4, 0).fillTriangle(0, 13, 4, 0, -4, 0);

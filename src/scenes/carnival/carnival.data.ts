@@ -115,3 +115,46 @@ export const OFFSCREEN_MARGIN_PX = 140;
 
 /** The wave director never leaves a half-second without something on the wall. */
 export const MIN_ALIVE_IDLE = 3;
+
+/** Spraying the cage: a lit padlock is cracked by water, and the last lock is the climax. Every number the cage rules read. */
+export const CAGE = {
+  /** Progress thresholds (indexes into LOCK_THRESHOLDS) that light locks 0 and 1; lock 2 is the climax after the boss. */
+  milestoneLocks: 2,
+  /** Fill added by one bolt that lands on the lit lock, and by a bolt that left on a fresh press (a tap). */
+  lockHitFill: 0.09,
+  lockTapFill: 0.3,
+  finalHitFill: 0.03,
+  finalTapFill: 0.085,
+  /** After this long without a hit the fill leaks away, per second. */
+  lockIdleMs: 450,
+  lockDecayPerS: 0.3,
+  finalIdleMs: 500,
+  finalDecayPerS: 0.1,
+  /** The fat hit-box round a lit lock, and extra reach for the aim's pull toward it. */
+  lockHitRadius: 120,
+  lockAssistRadius: 180,
+  finalAssistPad: 140,
+  /** Crack stages of the final cage (the bars chip a stage at a time). */
+  crackStages: 6,
+  /** The final climax: how long the damage beat, the burst and the whole finish take, ms. */
+  damageMs: 1500,
+  burstMs: 3600,
+  /** Heartbeat gap at an empty ring and at a full one, ms. */
+  heartSlowMs: 900,
+  heartFastMs: 330,
+  /** Camera push on the cage and the dark round it (0 to 1). */
+  pushZoom: 1.15,
+  /** The lit-lock spotlight: dark over the world (0 to 1 of the dim), the cage's depth, and the hit-box and ring as shares of the cage's size. */
+  spotDim: 0.8,
+  spotDepth: 40,
+  cageHitShare: 0.9,
+  ringShare: 0.55,
+  dimAlpha: 0.7,
+  /** Slow-motion and hit-stop on the lit-lock crack and on the final burst, ms. */
+  crackStopMs: 130,
+  burstStopMs: 200,
+  burstSlowMs: 1300,
+  /** The fill ring's size share of the lock's hit radius, its line width, and the lit lock's pulse. */
+  ringWidth: 12,
+  pulseHz: 2.4,
+} as const;

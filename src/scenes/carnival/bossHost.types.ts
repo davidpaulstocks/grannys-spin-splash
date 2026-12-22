@@ -22,6 +22,8 @@ export interface BossHost {
   pay(gold: number, x: number, y: number): void;
   /** A shout and a flourish. */
   cheer(): void;
+  /** True once the cage's climax has played out (the rescue waits for it). */
+  climaxDone(): boolean;
   /** The fight is over (won, rescued or given up). */
   finished(won: boolean): void;
 }

@@ -1,0 +1,181 @@
+/**
+ * The last padlock: the cage's climax. The boss's defeat damages the cage (the other locks burst off), the
+ * camera pushes in, the world goes dark and the music drops to a heartbeat; the creature pleads; the player
+ * sprays the cage while a ring fills, the bars crack by stages, and at full a slow-motion burst frees it.
+ */
+
+import { audioOrchestra } from '../../audio/AudioOrchestra';
+import { waterSound } from '../../audio/WaterSound';
+import { COLOUR } from '../../utils/colour';
+import type { ArcStage } from './ArcStage';
+import type { CageFx } from './CageFx';
+import type { CageHost } from './CageController';
+import { CAGE } from './carnival.data';
+import { climaxShake, crackStage, decayFill, heartbeatGap } from './cageRules';
+import { CAGE_BURST, CAGE_PUSH } from './rig/drama.data';
+
+type Phase = 'off' | 'damage' | 'fill' | 'burst' | 'done';
+
+/** What the finale reads and writes of the controller's fill. */
+export interface FinaleLink {
+  fill(): number;
+  setFill(v: number): void;
+  idle(): number;
+  showHand(x: number, y: number): void;
+}
+
+const RAISE_DEPTH = 40;
+const DAMAGE_BREAK_GAP_MS = 380;
+const HEART_RING_SCALE = 1.4;
+const SHAKE_MAX_PX = 11;
+const DIM_FADE_MS = 700;
+const UNDIM_MS = 500;
+
+export class CageFinale {
+  private _phase: Phase = 'off';
+  private _t = 0;
+  private _stage = 0;
+  private _beat = 0;
+  private _broke = 0;
+  shakePx = 0;
+
+  constructor(
+    private readonly _h: CageHost,
+    private readonly _vis: CageFx,
+    private readonly _link: FinaleLink,
+  ) {}
+
+  get active(): boolean {
+    return this._phase !== 'off';
+  }
+
+  get done(): boolean {
+    return this._phase === 'done';
+  }
+
+  /** True while the player's water counts on the cage. */
+  get sprayable(): boolean {
+    return this._phase === 'fill';
+  }
+
+  begin(): void {
+    const arc = this._h.arc();
+    if (!arc || this._phase !== 'off') return;
+    this._phase = 'damage';
+    this._t = 0;
+    this._broke = arc.broken;
+    arc.raise(RAISE_DEPTH);
+    this._vis.raise();
+    this._h.audio.hush = true;
+    audioOrchestra.setFullness(0);
+    this._h.drama()?.play(CAGE_PUSH);
+    this._h.fx.kick(true);
+    this._h.state.freezeMs = Math.max(this._h.state.freezeMs, CAGE.crackStopMs);
+  }
+
+  /** Returns true while the finale owns the cage this frame. */
+  update(dtS: number, arc: ArcStage): boolean {
+    if (this._phase === 'off') return false;
+    this._t += dtS * 1000;
+    const c = arc.cageCentre();
+    if (this._phase === 'damage') this._damage(arc);
+    else if (this._phase === 'fill') this._fillStep(dtS, arc, c);
+    else if (this._phase === 'burst' && this._t >= CAGE.burstMs) this._finish();
+    return true;
+  }
+
+  private _damage(arc: ArcStage): void {
+    this._vis.setDim(this._t / DIM_FADE_MS);
+    arc.setCower(Math.min(1, this._t / 600));
+    if (this._broke < 2 && this._t >= (this._broke + 1) * DAMAGE_BREAK_GAP_MS) {
+      const idx = this._broke;
+      arc.setBroken(idx + 1, (x, y) => {
+        this._h.fx.confetti(x, y, 22);
+        this._h.fx.ring(x, y, 2, COLOUR.sunnyGold);
+        this._h.fx.splash(x, y, 10, 1.2);
+      });
+      this._broke = idx + 1;
+      this._h.fx.kick(true);
+      waterSound.impact('metal', 0, 1);
+      this._h.audio.accent('combo', 2 + idx);
+      this._h.state.freezeMs = Math.max(this._h.state.freezeMs, CAGE.crackStopMs);
+    }
+    this.shakePx = 6;
+    if (this._t >= CAGE.damageMs) {
+      this._phase = 'fill';
+      this._t = 0;
+      this._link.setFill(0);
+      arc.setLit(2);
+      const lock = arc.lockPoint(2);
+      this._vis.show(lock.x, lock.y, CAGE.lockHitRadius, 0, 0);
+      this._h.fx.ring(lock.x, lock.y, 3, COLOUR.sunnyGold);
+      this._beat = 0;
+      if (!this._h.state.cageTaught) this._link.showHand(lock.x, lock.y);
+    }
+  }
+
+  private _fillStep(dtS: number, arc: ArcStage, c: { x: number; y: number; r: number }): void {
+    const fill = decayFill(this._link.fill(), 'final', this._link.idle(), dtS);
+    this._link.setFill(fill);
+    const lock = arc.lockPoint(2);
+    this._vis.show(lock.x, lock.y, CAGE.lockHitRadius * 1.1, fill, this._t / 1000);
+    const stage = crackStage(fill);
+    if (stage > this._stage) this._stageUp(stage);
+    this._stage = Math.min(this._stage, stage);
+    this._vis.setCracks(c.x, c.y, c.r * 1.6, c.r * 2, stage);
+    const k = climaxShake(fill);
+    this.shakePx = SHAKE_MAX_PX * k;
+    arc.setCower(1);
+    this._beat -= dtS * 1000;
+    if (this._beat <= 0) {
+      this._beat = heartbeatGap(fill);
+      waterSound.impact('skin', 0, 0.7 + 0.3 * fill);
+      this._h.fx.ring(c.x, c.y, HEART_RING_SCALE + fill, COLOUR.danger);
+    }
+    if (fill >= 1) this._burst(arc, c);
+  }
+
+  private _stageUp(stage: number): void {
+    this._stage = stage;
+    waterSound.impact('metal', 0, 0.5 + 0.08 * stage);
+    this._h.audio.accent('combo', Math.min(5, stage));
+    this._h.fx.kick(stage >= 4);
+    this._h.state.freezeMs = Math.max(this._h.state.freezeMs, 40);
+  }
+
+  private _burst(arc: ArcStage, c: { x: number; y: number; r: number }): void {
+    this._phase = 'burst';
+    this._t = 0;
+    this._h.audio.hush = false;
+    audioOrchestra.setFullness(1);
+    this._h.state.freezeMs = CAGE.burstStopMs;
+    arc.setLit(-1);
+    arc.setCower(0);
+    this._vis.hide();
+    this._vis.setCracks(c.x, c.y, c.r * 1.6, c.r * 2, 0);
+    this.shakePx = 0;
+    this._h.audio.accent('full', 5);
+    this._h.drama()?.play(CAGE_BURST);
+    this._h.scene.tweens.addCounter({
+      from: 1,
+      to: 0,
+      duration: UNDIM_MS,
+      delay: 120,
+      onUpdate: (tw) => this._vis.setDim(tw.getValue() ?? 0),
+    });
+  }
+
+  private _finish(): void {
+    this._phase = 'done';
+  }
+
+  reset(): void {
+    this._phase = 'off';
+    this._t = 0;
+    this._stage = 0;
+    this._broke = 0;
+    this.shakePx = 0;
+    this._h.audio.hush = false;
+    this._vis.reset();
+  }
+}
