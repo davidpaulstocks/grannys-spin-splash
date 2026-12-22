@@ -182,7 +182,8 @@ export class SlingTeach {
         finger,
         g.angle,
         Math.min(1, f.pull),
-        len,
+        Math.min(1, f.pull),
+        CTL.maxPullPx,
         this._fire.bombTint,
         this._clock,
       );
