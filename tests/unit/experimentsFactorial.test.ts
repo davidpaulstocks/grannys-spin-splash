@@ -3,7 +3,11 @@ import { describe, expect, it, vi } from 'vitest';
 const measure = vi.fn();
 vi.mock('../../src/poki', () => ({ measure: (...a: string[]) => measure(...a) }));
 
-import { BT_EXPERIMENTS, type ExperimentDef } from '../../src/systems/experiments.data';
+import {
+  BT_EXPERIMENTS,
+  BT_FACTOR_DEFS,
+  type ExperimentDef,
+} from '../../src/systems/experiments.data';
 import { assignArm, forcedArms } from '../../src/systems/experiments';
 import * as fb from '../../src/systems/funnelBreakthrough';
 import * as fj from '../../src/systems/funnelJeopardy';
@@ -49,11 +53,15 @@ describe('the four factors', () => {
       }
     }
   });
-  it('forces several factors from one link', () => {
-    expect(forcedArms('?arm=open:on,fuse:off', BT_EXPERIMENTS)).toEqual({
+  it('forces several factors from one link, dealt or settled', () => {
+    expect(forcedArms('?arm=open:on,fuse:off,chain:off', BT_FACTOR_DEFS)).toEqual({
       open: 'on',
       fuse: 'off',
+      chain: 'off',
     });
+  });
+  it('deals exactly four: chain, prize, simple and jeop (the name budget holds no more)', () => {
+    expect(BT_EXPERIMENTS.map((d) => d.name)).toEqual(['chain', 'prize', 'simple', 'jeop']);
   });
 });
 

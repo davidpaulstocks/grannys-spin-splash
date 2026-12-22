@@ -470,6 +470,25 @@ On `verb-design` (not pushed), with `main` as it stood late on 22 December merge
 
 ---
 
+## 11. Adopted (22 December 2026, evening, branch `v2adopt`)
+
+The owner played `?verb=carnival&arm=v2:on` ("plays great, feels fun") and decided: **go with all of this document's recommendations**. This section records what that changed in the code; sections 0 to 10 above are kept as written, so where they say "off by default", "not fixed" or "for the owner to decide", this section wins.
+
+### 11.1 Core loop v2 is the Carnival
+
+- `chain`, `prize` and `simple` are **on** for every `?verb=carnival` link. They are now factors like the others (`src/systems/btFactors.ts`, definitions in `experiments.data.ts`; `verb/verbArms.ts` reads `btOn(...)` and caches it). `?arm=chain:off`, `prize:off`, `simple:off` switch one off; `?arm=v2:off` switches all three off (one named beside it still wins for itself: `?arm=v2:off,chain:on`).
+- **The factorial a fit test deals is now `chain`, `prize`, `simple`, `jeop`** (`BT_EXPERIMENTS`), as section 7.1 proposed. `open`, `tempo` and `fuse` are settled (`BT_SETTLED`): the cold open and the tempo lock are on for everyone and the static fixtures are off; a test link can still force them, but `?bt=deal` and `BT_TEST` no longer deal them. Four dealt factors is also the most the event-name budget holds (each costs two names a survival mark).
+- What every Carnival player gets when nothing is forced or dealt is one table, `CARNIVAL_ARMS`: chain, prize, simple, jeop, open and tempo on; fuse off.
+
+**What a plain build does.** A plain `npm run build` (the zip that goes to Poki) has no test links: `pageSearch()` is empty there, `carnivalLink` answers null, and `BootScene` starts the Carnival only for that link. So **a plain build cannot reach the Carnival at all**: it launches the Colour-In Tour as before, and every Carnival factor reads `off` there (`PLAIN_BUILD_ARM`) with nothing asking. Nothing in this branch changes that. Putting the Carnival in front of Poki's players takes two switches, both the owner's call and neither built:
+
+1. **A launch switch** (none exists): `BootScene` must start `CarnivalScene` without the link. If it is made inside `carnivalLink` (the one place that says "the Carnival is the game"), the factors follow by themselves and everyone gets `CARNIVAL_ARMS`.
+2. **`BT_TEST`** in `experiments.data.ts`: `true` deals `chain`, `prize`, `simple` and `jeop` at 50% each (the factorial of section 7.1, with `open` and `tempo` on and `fuse` off for everyone) and reports each player's arms; `false` with the launch switch gives every player the whole of core loop v2 with hearts.
+
+Tests: `tests/unit/btArmsWiring.test.ts` (the link, forcing, `v2`, dealing, the plain build, a fit-test build), `verbSimple.test.ts`, `experimentsFactorial.test.ts` (the four dealt factors are independent and inside the name budget).
+
+---
+
 ## Appendix: sources
 
 Read by research helpers on 22 December 2026 unless marked; quotations are as returned to them and should be checked before being used anywhere public.
