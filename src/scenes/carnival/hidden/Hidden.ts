@@ -89,6 +89,7 @@ export class Hidden {
   private _lastShimmer = -1;
   private _blotNext = 0;
   private _foundCount = 0;
+  private _hold = false;
 
   constructor(private readonly _h: HiddenHost) {
     this._grid = new WashGrid(_h.bounds);
@@ -173,6 +174,14 @@ export class Hidden {
     }
   }
 
+  /** While a boss has the stage the jars and found critters go quiet, so the screen holds only what matters. */
+  setBossUp(on: boolean): void {
+    if (on === this._hold) return;
+    this._hold = on;
+    for (const j of this._jars) j.setVisible(!on);
+    for (const c of this._critters) if (c.found) c.img?.setVisible(!on);
+  }
+
   /** How many critters have been found this run. */
   get found(): number {
     return this._foundCount;
@@ -197,7 +206,7 @@ export class Hidden {
       const share = this._grid.paintedShare(c.x, c.y, PATCH_RADIUS_PX);
       if (c.img) {
         const k = Math.max(0, (share - SKETCH_FROM_SHARE) / (1 - SKETCH_FROM_SHARE));
-        c.img.setAlpha(findable(runMs) ? k * SKETCH_MAX_ALPHA : 0);
+        c.img.setAlpha(findable(runMs) && !this._hold ? k * SKETCH_MAX_ALPHA : 0);
       }
       if (findable(runMs) && isFound(share)) this._find(c);
     }

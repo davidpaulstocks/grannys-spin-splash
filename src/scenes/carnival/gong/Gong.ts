@@ -72,6 +72,12 @@ export class Gong {
     this._hit = { id: GONG_HIT_ID, kind: 'gong', x: this.x, y: this.y, r: GONG.radius, ref };
   }
 
+  /** Shows or hides the whole Gong (it steps aside while a boss has the stage). */
+  setShown(on: boolean): void {
+    this._frame.setVisible(on);
+    this._disc.setVisible(on);
+  }
+
   /** The record a bolt tests against. */
   get hittable(): Hittable {
     return this._hit;

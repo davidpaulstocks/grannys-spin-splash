@@ -21,6 +21,7 @@ import {
 } from './boss.data';
 import { bossRowFor } from './bosses/placeBossRules';
 import { bossHp, launchesFor, onWeakPoint, phaseIndex, pickAttack, weakPoint } from './bossRules';
+import { bossMinCentreY } from './bossBarRules';
 import { ART } from './carnivalArt';
 import type { CarnivalTarget } from './CarnivalTarget';
 import { BossMissiles, type Missile } from './BossMissiles';
@@ -161,6 +162,7 @@ export class CarnivalBoss {
       t.m.x =
         (b.left + b.right) / 2 +
         Math.sin(this._age * 0.7 * phase.moveScale) * (b.right - b.left) * SPAN_SHARE;
+      t.m.y = Math.max(t.m.y, bossMinCentreY(view.top, t.size));
       this._attacks(phase, dt);
       this._h.hud.boss(this.name, this.hp / this.maxHp);
       if (this._ms > BOSS_GIVE_UP_MS) this._giveUp();
@@ -181,7 +183,7 @@ export class CarnivalBoss {
           0.05 *
             Math.sin((this._ms - BOSS_INTRO_MS * 0.55) * 0.02) *
             Math.max(0, 1 - this._ms / BOSS_INTRO_MS);
-    const restY = b.top + (b.bottom - b.top) * 0.36;
+    const restY = Math.max(b.top + (b.bottom - b.top) * 0.36, bossMinCentreY(view.top, t.size));
     const fromY = b.top - t.size * INTRO_DROP_FROM;
     t.m.y = fromY + (restY - fromY) * bounce;
     this._show.intro(this._ms / BOSS_INTRO_MS, dt);

@@ -1,6 +1,6 @@
 /**
  * How a boss shows it is being hurt, and where to hit it: a glowing weak point, a swing on the line that
- * every body hit kicks, wet sag by health stage, drips, a flung peg per stage and a row of health pips.
+ * every body hit kicks, wet sag by health stage, drips and a flung peg per stage (the one health bar is the HUD's).
  * Pure looks over a CarnivalTarget (it never decides damage).
  */
 
@@ -26,10 +26,6 @@ export const BOSS_LOOK = {
   swingK: 70,
   swingDamp: 5,
   swingKick: 4.2,
-  /** Health pips over the boss. */
-  pips: 10,
-  pipPx: 13,
-  pipGapPx: 5,
   dripEveryS: 0.5,
   pegLifeMs: 900,
   /** How long the staggered picture shows after a hit, ms, and the stage from which it stays. */
@@ -40,7 +36,7 @@ export const BOSS_LOOK = {
 /** The weak point's marker: a thin ring, a faint glow and a small sparkle, so the villain's face stays visible. */
 const WEAK_LOOK = { glowScale: 0.75, glowAlpha: 0.28, sparkShare: 0.3 } as const;
 
-const D = { glow: 11, weak: 12, pips: 13 } as const;
+const D = { glow: 11, weak: 12, peg: 13 } as const;
 const GOLD = 0xffd34d;
 
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
@@ -49,14 +45,12 @@ export class BossDamage {
   private readonly _glow: Phaser.GameObjects.Image;
   private readonly _ring: Phaser.GameObjects.Image;
   private readonly _spark: Phaser.GameObjects.Image;
-  private readonly _pips: Phaser.GameObjects.Graphics;
   private _swing = 0;
   private _swingV = 0;
   private _age = 0;
   private _share = 1;
   private _drip = 0;
   private _stage = 0;
-  private _drawnPips = -1;
   private _hurtMs = 0;
   private _laughMs = 0;
   private _defeated = false;
@@ -82,7 +76,6 @@ export class BossDamage {
       .setDepth(D.weak)
       .setTint(0xfff1b0)
       .setVisible(false);
-    this._pips = _scene.add.graphics().setDepth(D.pips).setVisible(false);
     _t.onPlace = (img) => this._look(img);
   }
 
@@ -94,7 +87,7 @@ export class BossDamage {
     this._fx.ring(px, py, weak ? 1.6 : 0.9, weak ? GOLD : COLOUR.cloud);
   }
 
-  /** Per frame (world seconds): the weak point's glow, the swing, drips, pegs and pips. `share` is health 0..1. */
+  /** Per frame (world seconds): the weak point's glow, the swing, drips and pegs. `share` is health 0..1. */
   update(dt: number, share: number, on: boolean, weak: { x: number; y: number; r: number }): void {
     this._age += dt;
     this._share = clamp01(share);
@@ -120,7 +113,6 @@ export class BossDamage {
       }
     }
     this._weakPoint(on, weak);
-    this._drawPips(on);
   }
 
   private _weakPoint(on: boolean, w: { x: number; y: number; r: number }): void {
@@ -141,34 +133,13 @@ export class BossDamage {
       .setScale((w.r / 14) * WEAK_LOOK.sparkShare * (0.9 + 0.3 * pulse));
   }
 
-  private _drawPips(on: boolean): void {
-    const n = Math.ceil(this._share * BOSS_LOOK.pips);
-    this._pips.setVisible(on);
-    const t = this._t;
-    const total = BOSS_LOOK.pips * (BOSS_LOOK.pipPx + BOSS_LOOK.pipGapPx);
-    this._pips.setPosition(t.x - total / 2, t.y - t.size * 0.62);
-    if (!on || n === this._drawnPips) return;
-    this._drawnPips = n;
-    const g = this._pips.clear();
-    for (let i = 0; i < BOSS_LOOK.pips; i++) {
-      const x = i * (BOSS_LOOK.pipPx + BOSS_LOOK.pipGapPx) + BOSS_LOOK.pipPx / 2;
-      g.fillStyle(COLOUR.ink, 0.85).fillCircle(x, 0, BOSS_LOOK.pipPx / 2 + 2);
-      if (i < n)
-        g.fillStyle(i < n * 0.4 ? COLOUR.danger : COLOUR.sunnyGold, 1).fillCircle(
-          x,
-          0,
-          BOSS_LOOK.pipPx / 2,
-        );
-    }
-  }
-
   /** A peg flies off the line, once per health stage. */
   private _pegOff(): void {
     const t = this._t;
     const side = this._stage % 2 === 0 ? 1 : -1;
     const peg = this._scene.add
       .image(t.x + side * t.size * 0.28, t.y - t.size * 0.4, ART.peg)
-      .setDepth(D.pips);
+      .setDepth(D.peg);
     this._scene.tweens.add({
       targets: peg,
       x: peg.x + side * 260,
@@ -234,6 +205,6 @@ export class BossDamage {
 
   destroy(): void {
     this._t.onPlace = null;
-    for (const o of [this._glow, this._ring, this._spark, this._pips]) o.destroy();
+    for (const o of [this._glow, this._ring, this._spark]) o.destroy();
   }
 }

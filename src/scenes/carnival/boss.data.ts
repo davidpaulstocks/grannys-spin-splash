@@ -66,7 +66,6 @@ export const BOSS_COIN_SHOWER = 46;
 export const BOSS_BODY_GOLD = 4;
 export const HITSTOP_BODY_MS = 35;
 export const BOSS_GOLD_PAYOUT = 900;
-export const BOSS_BAR_HEIGHT = 18;
 
 const PHASES: readonly BossPhase[] = [
   {

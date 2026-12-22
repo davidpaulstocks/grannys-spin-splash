@@ -7,7 +7,7 @@ import { COLOUR } from '../../utils/colour';
 import { textStyle } from '../../utils/typography';
 import { view } from '../../utils/view';
 import { ART } from './carnivalArt';
-import { BOSS_BAR_HEIGHT } from './boss.data';
+import { BOSS_BAR_H, BOSS_BAR_RIM_PX, bossBarLayout } from './bossBarRules';
 import { WAVES_PER_ROUND } from './carnival.data';
 
 const DEPTH = 70;
@@ -31,6 +31,7 @@ export class CarnivalHud {
   private readonly _chainBack: Phaser.GameObjects.Image;
   private readonly _chainBar: Phaser.GameObjects.Image;
   private readonly _pips: Phaser.GameObjects.Image[] = [];
+  private readonly _bossRim: Phaser.GameObjects.Image;
   private readonly _bossBack: Phaser.GameObjects.Image;
   private readonly _bossBar: Phaser.GameObjects.Image;
   private readonly _bossName: Phaser.GameObjects.Text;
@@ -40,6 +41,7 @@ export class CarnivalHud {
   private _shoutLeft = 0;
   private _pop = 0;
   private _chainShown = 0;
+  private _bossUp = false;
 
   constructor(scene: Phaser.Scene) {
     const left = view.left + MARGIN;
@@ -65,7 +67,7 @@ export class CarnivalHud {
       .setAlpha(0.6)
       .setVisible(false);
     this._chainBar = scene.add
-      .image(cx - CHAIN_BAR_W / 2, top + 58, ART.dim)
+      .image(cx - CHAIN_BAR_W / 2, top + 58, ART.white)
       .setOrigin(0, 0.5)
       .setDepth(DEPTH + 1)
       .setTint(COLOUR.sunnyGold)
@@ -83,19 +85,24 @@ export class CarnivalHud {
           .setTint(COLOUR.softSlate),
       );
     }
-    this._bossBack = scene.add
-      .image(cx, view.top + 118, ART.dim)
+    this._bossRim = scene.add
+      .image(cx, 0, ART.white)
       .setDepth(DEPTH)
-      .setAlpha(0.7)
+      .setTint(COLOUR.cloud)
+      .setVisible(false);
+    this._bossBack = scene.add
+      .image(cx, 0, ART.dim)
+      .setDepth(DEPTH)
+      .setTint(COLOUR.ink)
       .setVisible(false);
     this._bossBar = scene.add
-      .image(0, view.top + 118, ART.dim)
+      .image(0, 0, ART.white)
       .setOrigin(0, 0.5)
       .setDepth(DEPTH + 1)
       .setTint(COLOUR.danger)
       .setVisible(false);
     this._bossName = scene.add
-      .text(cx, view.top + 96, '', textStyle('displayM', '#F5F2E8', '#1F2138'))
+      .text(cx, 0, '', textStyle('displayM', '#F5F2E8', '#1F2138'))
       .setOrigin(0.5)
       .setDepth(DEPTH)
       .setVisible(false);
@@ -122,19 +129,24 @@ export class CarnivalHud {
     this._shoutLeft = ms;
   }
 
-  /** The boss bar (hide with `share < 0`). */
+  /** The one boss bar: name above a chunky bar (hide with `share < 0`). The wave dots step aside while it shows. */
   boss(name: string, share: number): void {
     const on = share >= 0;
+    this._bossRim.setVisible(on);
     this._bossBack.setVisible(on);
     this._bossBar.setVisible(on);
     this._bossName.setVisible(on);
+    this._bossUp = on;
+    for (const p of this._pips) p.setVisible(!on);
     if (!on) return;
-    const w = Math.min(view.width - MARGIN * 4, 640);
-    this._bossBack.setDisplaySize(w + BAR_PAD * 2, BOSS_BAR_HEIGHT + BAR_PAD * 2);
+    const l = bossBarLayout(view.left, view.right, view.top);
+    const rim = BOSS_BAR_RIM_PX * 2;
+    this._bossRim.setPosition(l.cx, l.barY).setDisplaySize(l.width + 4 + rim, BOSS_BAR_H + rim);
+    this._bossBack.setPosition(l.cx, l.barY).setDisplaySize(l.width + 4, BOSS_BAR_H);
     this._bossBar
-      .setPosition(view.centreX - w / 2, this._bossBack.y)
-      .setDisplaySize(Math.max(1, w * share), BOSS_BAR_HEIGHT);
-    this._bossName.setText(name);
+      .setPosition(l.cx - l.width / 2, l.barY)
+      .setDisplaySize(Math.max(1, l.width * share), BOSS_BAR_H - 6);
+    this._bossName.setPosition(l.cx, l.nameY).setText(name);
   }
 
   /** Per frame (real seconds). */
@@ -163,12 +175,13 @@ export class CarnivalHud {
     } else {
       this._chainShown = 0;
     }
-    this._pips.forEach((p, i) => {
-      const cur = ((wave - 1) % WAVES_PER_ROUND) + 1;
-      p.setTint(
-        i + 1 < cur ? COLOUR.mintGreen : i + 1 === cur ? COLOUR.sunnyGold : COLOUR.softSlate,
-      );
-    });
+    if (!this._bossUp)
+      this._pips.forEach((p, i) => {
+        const cur = ((wave - 1) % WAVES_PER_ROUND) + 1;
+        p.setTint(
+          i + 1 < cur ? COLOUR.mintGreen : i + 1 === cur ? COLOUR.sunnyGold : COLOUR.softSlate,
+        );
+      });
     if (this._shoutLeft > 0) {
       this._shoutLeft -= dtMs;
       const k = 1 - this._shoutLeft / SHOUT_MS;
@@ -185,6 +198,7 @@ export class CarnivalHud {
       this._chainText,
       this._chainBack,
       this._chainBar,
+      this._bossRim,
       this._bossBack,
       this._bossBar,
       this._bossName,

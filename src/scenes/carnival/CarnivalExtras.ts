@@ -21,6 +21,8 @@ export interface ExtrasView {
   readonly bursting: boolean;
   /** The cage's climax has played out. */
   readonly finished: boolean;
+  /** A boss has the stage: the extras' side furniture steps aside. */
+  readonly bossUp: boolean;
 }
 
 const NO_VIEW: ExtrasView = {
@@ -28,6 +30,7 @@ const NO_VIEW: ExtrasView = {
   mode: 'play',
   bursting: false,
   finished: false,
+  bossUp: false,
 };
 
 export interface ExtrasHost {
@@ -64,6 +67,7 @@ export class CarnivalExtras {
 
   /** One frame: `dtS` world seconds, `runMs` ms of play. */
   update(dtS: number, runMs: number, v: ExtrasView = NO_VIEW): void {
+    this.hidden.setBossUp(v.bossUp);
     this.hidden.update(dtS, runMs);
     if (runMs >= PROPS_UNLOCK_MS) {
       if (this.props) this.ball.show(); // the ball is a prop: off with them (static furniture low on screen read as odd)

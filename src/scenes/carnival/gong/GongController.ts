@@ -49,6 +49,7 @@ export class GongController {
   private _lastAt: number | null = null;
   private _introduced = false;
   private _bumpLeft = -1;
+  private _away = false;
 
   constructor(private readonly _host: GongHost) {
     this._gong = new Gong(_host.scene, this);
@@ -71,13 +72,28 @@ export class GongController {
     return this._gong.hittable;
   }
 
+  /** Steps the Gong aside (hidden, not hittable, no assist) while a boss has the stage. */
+  setBossUp(on: boolean): void {
+    if (on === this._away) return;
+    this._away = on;
+    this._gong.setShown(!on);
+    setGongAssist(on ? null : { x: this._gong.x, y: this._gong.y, r: GONG.radius });
+  }
+
+  /** True while the Gong has stepped aside. */
+  get away(): boolean {
+    return this._away;
+  }
+
   /** True while the aim is on the Gong (within `aimGrow` of its radius): bolts then fly over everything else. */
   aimedAt(x: number, y: number): boolean {
+    if (this._away) return false;
     return Math.hypot(x - this._gong.x, y - this._gong.y) <= GONG.radius * GONG.aimGrow;
   }
 
   /** Per frame. */
-  update(dtMs: number): void {
+  update(dtMs: number, bossUp = false): void {
+    this.setBossUp(bossUp);
     const s = this._host.state;
     if (s.mode !== 'play') return;
     const left = cooldownLeft(this._lastAt, s.runMs);

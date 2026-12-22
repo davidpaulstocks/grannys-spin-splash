@@ -133,6 +133,7 @@ export class CarnivalScene extends CarnivalBase {
       mode: this.state.mode,
       bursting: this._cage?.bursting ?? false,
       finished: this._cage?.finished ?? false,
+      bossUp: this._boss !== null,
     };
   }
 
@@ -170,7 +171,7 @@ export class CarnivalScene extends CarnivalBase {
     // Pointing at the Gong, bolts fly over everything else: the boredom button must always work.
     if (this._gong?.aimedAt(this._fire.aimX, this._fire.aimY))
       this._hittables = [this._gong.hittable];
-    else if (this._gong) this._hittables.push(this._gong.hittable);
+    else if (this._gong && !this._gong.away) this._hittables.push(this._gong.hittable);
     if (this._fuse) this._hittables.push(...this._fuse.hittables());
     if (this._rails && !this._gong?.aimedAt(this._fire.aimX, this._fire.aimY))
       this._hittables.push(...this._rails.hittables());
@@ -205,7 +206,7 @@ export class CarnivalScene extends CarnivalBase {
         audio: this._audio,
       });
     }
-    this._gong?.update(delta);
+    this._gong?.update(delta, this._boss !== null);
   }
 
   /** Every minion and treat flies off (the boss arrives, or the last padlock takes the stage) and the water stops. */

@@ -13,6 +13,8 @@ export const ART = {
   cross: 'carn_cross',
   missile: 'carn_missile',
   dim: 'carn_dim',
+  /** A plain white square, for bars that are tinted (the dim square is ink and would stay black). */
+  white: 'carn_white',
   spark: 'carn_spark',
   bag: 'carn_bag',
   halo: 'carn_halo',
@@ -118,6 +120,9 @@ export function bakeCarnivalArt(scene: Phaser.Scene): void {
   });
   bakeGraphics(scene, ART.glow, 120, (g) => {
     for (let i = 8; i >= 1; i--) g.fillStyle(0xffffff, 0.09).fillCircle(0, 0, (120 * i) / 8);
+  });
+  bakeGraphics(scene, ART.white, 4, (g) => {
+    g.fillStyle(0xffffff, 1).fillRect(-4, -4, 8, 8);
   });
   bakeGraphics(scene, ART.dim, 4, (g) => {
     g.fillStyle(COLOUR.ink, 1).fillRect(-4, -4, 8, 8);
