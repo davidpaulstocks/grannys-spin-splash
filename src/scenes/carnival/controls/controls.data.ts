@@ -4,6 +4,14 @@ export const CTL = {
   /** Sling: the pull that does nothing, the pull that is full power, and the finger's travel past it. */
   minPullPx: 38,
   maxPullPx: 190,
+  /** Screen-relative pull (phone-friendly): the dead drag and the full pull as shares of the view's shorter side. */
+  pullDeadFrac: 0.05,
+  pullFullFrac: 0.43,
+  /** Angle: the dead zone as a share of the full pull, the curve (above 1 is gentler near straight up), the widest turn (rad) and the finger smoothing (ms). */
+  angleDeadFrac: 0.06,
+  angleCurve: 1.5,
+  maxAngleRad: 1.3,
+  smoothMs: 45,
   /** A press this long before the first move is still a pull (ms): never a timeout, just the tap/pull split. */
   /** Burst: bolts per shot from a light to a full pull, the fan's step (rad), and the full pull's bigger bolts. */
   burstMin: 1,
@@ -22,7 +30,7 @@ export const CTL = {
   bandSpreadPx: 34,
   /** Sling range: the shortest landing (a barely-pulled bomb), the curve of pull to distance, and the snap onto a target the landing is near. */
   rangeMinPx: 90,
-  rangeCurve: 1.5,
+  rangeCurve: 1.8,
   snapPadPx: 28,
   /** Where the line the water takes ends when nothing is on it. */
   farPx: 1800,

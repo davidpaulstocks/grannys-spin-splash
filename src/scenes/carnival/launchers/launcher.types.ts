@@ -1,0 +1,46 @@
+/** The shapes of the sling launchers: an archetype (how a family of blasters launches) and the spec a blaster resolves to. */
+
+export type LauncherId =
+  | 'bomb'
+  | 'lobber'
+  | 'triple'
+  | 'bouncer'
+  | 'piercer'
+  | 'puddle'
+  | 'rapid'
+  | 'wide';
+
+/** One launcher family at its first stage; `launcherFor` grows it up the ladder. */
+export interface Archetype {
+  readonly id: LauncherId;
+  readonly label: string;
+  /** Scales the screen-relative pull: under 1 is a quick light pull, over 1 a long heavy one. */
+  readonly pullScale: number;
+  /** Range curve exponent (above 1 is gentler in the first half of the pull). */
+  readonly rangeCurve: number;
+  /** Time to fill a full pull, ms (a quick pull can still fire at a lower power at once). */
+  readonly drawMs: number;
+  /** Flight speed and bomb size, against the plain bomb. */
+  readonly speed: number;
+  readonly size: number;
+  /** Bombs side by side (a fan of `fanStep` rad) and bombs one after another (`burst`, `burstGapMs`). */
+  readonly fan: number;
+  readonly fanStep: number;
+  readonly burst: number;
+  readonly burstGapMs: number;
+  /** Splash radius px (the landing ring is drawn this wide), extra bounces, extra pierces, puddle seconds and radius. */
+  readonly splash: number;
+  readonly bounces: number;
+  readonly pierce: number;
+  readonly puddleS: number;
+  readonly puddleR: number;
+  /** Camera shake on landing, 0 for none. */
+  readonly shake: number;
+}
+
+/** A blaster's launcher: its archetype with the stage and power rating applied. */
+export interface LauncherSpec extends Archetype {
+  /** 0 to 3: how far up the ladder the blaster stands. */
+  readonly stage: number;
+  readonly gunId: string;
+}

@@ -3,6 +3,7 @@
 import { ASSIST_BASE_PX, ASSIST_BONUS_PX, ASSIST_PULL, ASSIST_TOUCH_SCALE } from '../power.data';
 import { CTL } from './controls.data';
 import type { AimEntry } from './aimRules';
+import { shapedAngle, type PullLimits } from './pullMap';
 
 export interface Pt {
   readonly x: number;
@@ -18,20 +19,35 @@ export interface Pull {
   readonly power: number;
   /** The drag's length, capped at the full pull. */
   readonly length: number;
+  /** length / full pull, 0 to 1. */
+  readonly fraction: number;
+  /** The full pull, logical px (the pouch and its limit ring are drawn to it). */
+  readonly full: number;
 }
 
-/** The pull from a press at `anchor` dragged to `pt`; `forgiving` widens the power window. */
-export function pullFrom(anchor: Pt, pt: Pt, forgiving = false): Pull {
+/** The pull from a press at `anchor` dragged to `pt`; `forgiving` widens the power window; `limits` default to the fixed ones. */
+export function pullFrom(
+  anchor: Pt,
+  pt: Pt,
+  forgiving = false,
+  limits: PullLimits = { minPx: CTL.minPullPx, fullPx: CTL.maxPullPx },
+): Pull {
   const dx = anchor.x - pt.x;
   const dy = anchor.y - pt.y;
   const len = Math.hypot(dx, dy);
-  const angle = Math.atan2(dy, dx);
-  const length = Math.min(len, CTL.maxPullPx);
-  const raw = Math.max(0, (length - CTL.minPullPx) / (CTL.maxPullPx - CTL.minPullPx));
+  const length = Math.min(len, limits.fullPx);
+  const raw = Math.max(0, (length - limits.minPx) / (limits.fullPx - limits.minPx));
   const power = forgiving
     ? Math.max(CTL.forgivingFloor, Math.min(1, raw / CTL.forgivingFullAt))
     : raw;
-  return { active: len >= CTL.minPullPx, angle, power, length };
+  return {
+    active: len >= limits.minPx,
+    angle: shapedAngle(dx, limits.fullPx),
+    power,
+    length,
+    fraction: length / limits.fullPx,
+    full: limits.fullPx,
+  };
 }
 
 /**
@@ -39,10 +55,10 @@ export function pullFrom(anchor: Pt, pt: Pt, forgiving = false): Pull {
  * a pull lands about a third of the way), the shortest at the lightest pull and `maxRange` only at a
  * full one (`maxRange` is the way up to the top of the screen).
  */
-export function rangeFor(power: number, maxRange: number): number {
+export function rangeFor(power: number, maxRange: number, curve: number = CTL.rangeCurve): number {
   const p = Math.max(0, Math.min(1, power));
   const lo = Math.min(CTL.rangeMinPx, maxRange);
-  return lo + (maxRange - lo) * Math.pow(p, CTL.rangeCurve);
+  return lo + (maxRange - lo) * Math.pow(p, curve);
 }
 
 /**

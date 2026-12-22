@@ -1,0 +1,24 @@
+/** Sets a bolt's launcher traits when it leaves the muzzle: size, speed, pierce, bounces, splash and puddle. */
+
+import type { Bolt } from '../controls/fire.types';
+import type { LauncherSpec } from './launcher.types';
+
+/** Hops a power-tier ricochet gives (the tier's own rule, before a launcher's bounces). */
+const TIER_RICOCHETS = 2;
+
+export function applyLauncher(
+  b: Bolt,
+  l: LauncherSpec,
+  tier: { size: number; pierce: number; ricochet: boolean },
+  sizeMul: number,
+): void {
+  b.size = tier.size * l.size * sizeMul;
+  b.pierce = Math.max(tier.pierce, l.pierce);
+  const hops = Math.max(tier.ricochet ? TIER_RICOCHETS : 0, l.bounces);
+  b.ricochets = b.fixed ? 0 : hops;
+  b.floorBounce = l.bounces > 0 && !b.fixed;
+  b.speed = l.speed;
+  b.splash = l.splash;
+  b.puddle = l.puddleS > 0 ? { s: l.puddleS, r: l.puddleR } : null;
+  b.shake = l.shake;
+}

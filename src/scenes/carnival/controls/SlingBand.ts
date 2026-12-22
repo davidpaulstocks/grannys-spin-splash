@@ -14,6 +14,8 @@ import type { Pt } from './slingRules';
 const BAR = 'ctl-bar';
 const LIMIT = 'ctl-limit';
 const THICK = 12;
+/** Radius of the baked limit ring, px: it is scaled to the full pull. */
+const LIMIT_PX = 98;
 
 export class SlingBand {
   private readonly _bands: Phaser.GameObjects.Image[];
@@ -56,13 +58,14 @@ export class SlingBand {
     finger: Pt,
     angle: number,
     power: number,
-    length: number,
+    fraction: number,
+    full: number,
     tint: number,
     ms: number,
   ): Pt {
     const ux = Math.cos(angle);
     const uy = Math.sin(angle);
-    const back = 18 + (length / CTL.maxPullPx) * CTL.pouchBackPx;
+    const back = 18 + fraction * CTL.pouchBackPx;
     const pouch = { x: muzzle.x - ux * back, y: muzzle.y - uy * back };
     const side = { x: -uy * CTL.bandSpreadPx, y: ux * CTL.bandSpreadPx };
     this._bar(
@@ -79,7 +82,7 @@ export class SlingBand {
     );
     this._bar(this._tether, anchor, finger, 6);
     // A water balloon, stretched along the pull and wobbling more the harder it is pulled.
-    const full = power >= 0.98;
+    const maxed = power >= 0.98;
     const q = pouchSquash(ms, power);
     const s = BAKED_SCALE * (POUCH.baseScale + POUCH.powerScale * power);
     this._pouch
@@ -87,8 +90,11 @@ export class SlingBand {
       .setPosition(pouch.x, pouch.y)
       .setRotation(angle)
       .setScale(s * q.along, s * q.across)
-      .setTint(full ? shade(tint, 1.25) : tint);
-    this._limit.setVisible(true).setPosition(anchor.x, anchor.y);
+      .setTint(maxed ? shade(tint, 1.25) : tint);
+    this._limit
+      .setVisible(true)
+      .setPosition(anchor.x, anchor.y)
+      .setScale((BAKED_SCALE * full) / LIMIT_PX);
     return pouch;
   }
 

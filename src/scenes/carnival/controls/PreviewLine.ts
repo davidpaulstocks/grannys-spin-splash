@@ -9,8 +9,11 @@ import { dotsAlong } from './previewRules';
 import type { Pt } from './slingRules';
 
 const DOT = 'ctl-dot';
-const RING = 'ctl-end';
+export const RING_KEY = 'ctl-end';
+const RING = RING_KEY;
 const MARCH_PX_S = 60;
+/** Radius of the baked end ring, px: a splash or puddle ring grows from it. */
+const END_RING_PX = 26;
 
 export function bakeControlArt(scene: Phaser.Scene): void {
   bakeGraphics(scene, DOT, 8, (g) => {
@@ -42,7 +45,14 @@ export class PreviewLine {
   }
 
   /** Draws the line along `points`; `hot` tints it gold (it reaches something), `strength` 0..1 fades it. */
-  show(points: readonly Pt[], end: Pt, hot: boolean, timeMs: number, strength = 1): void {
+  show(
+    points: readonly Pt[],
+    end: Pt,
+    hot: boolean,
+    timeMs: number,
+    strength = 1,
+    endRadius = 0,
+  ): void {
     const pts = dotsAlong(points, CTL.dotGapPx, (timeMs / 1000) * MARCH_PX_S, CTL.dotMax);
     const tint = hot ? COLOUR.sunnyGold : 0xffffff;
     this._dots.forEach((d, i) => {
@@ -56,6 +66,7 @@ export class PreviewLine {
     this._end
       .setVisible(true)
       .setPosition(end.x, end.y)
+      .setScale(BAKED_SCALE * Math.max(1, endRadius / END_RING_PX))
       .setTint(tint)
       .setAlpha(0.5 + 0.5 * strength);
   }
