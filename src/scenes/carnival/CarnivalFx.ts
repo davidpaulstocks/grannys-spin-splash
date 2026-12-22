@@ -29,6 +29,9 @@ import {
   TEXT_CAP,
 } from './carnival.data';
 
+/** Margin kept between a floating word and the screen edge, px. */
+const FLOAT_EDGE_PX = 8;
+
 export class CarnivalFx {
   private readonly _drops: Particle[];
   private readonly _rings: Particle[];
@@ -200,6 +203,9 @@ export class CarnivalFx {
       .setScale(big ? 1.5 : 1)
       .setAlpha(1)
       .setVisible(true);
+    // Keep the whole word on screen (a perch near an edge put "DROPPED IT!" half outside).
+    const half = t.text.displayWidth / 2 + FLOAT_EDGE_PX;
+    t.text.x = Math.min(Math.max(x, view.left + half), view.right - half);
   }
 
   /** A small camera kick; `big` for a boss-sized one. */

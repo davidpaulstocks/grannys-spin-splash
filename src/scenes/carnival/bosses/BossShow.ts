@@ -54,6 +54,7 @@ export class BossShow {
     placeId: string,
     private readonly _target: CarnivalTarget,
     _name: string,
+    private readonly _onTaunt: (ms: number) => void = () => undefined,
   ) {
     this._v = villainOf(placeId);
     this._emote = new BossEmote(_scene);
@@ -93,6 +94,7 @@ export class BossShow {
       this._cardShown = true;
       this._cardLeft = BOSS_SHOW.cardMs;
       this._emote.show('silence', BOSS_SHOW.emoteMs);
+      this._onTaunt(BOSS_SHOW.cardMs);
     }
     if (this._flyby) {
       const f = Math.min(1, k / BOSS_SHOW.cardAt);
@@ -118,6 +120,7 @@ export class BossShow {
       if (this._taunt <= 0 && !tell && !this._emote.visible) {
         this._taunt = BOSS_SHOW.tauntEveryMs;
         this._emote.show('silence', BOSS_SHOW.emoteMs);
+        this._onTaunt(BOSS_SHOW.emoteMs);
       }
     }
     this._wasTell = tell;

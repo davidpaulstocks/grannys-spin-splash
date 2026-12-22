@@ -16,6 +16,8 @@ export interface BossPoses {
   readonly hurt: string;
   /** Shown from the moment it is beaten; falls back to the hurt pose. */
   readonly defeated?: string;
+  /** Shown while it taunts (its name card and idle taunts), when it has one. */
+  readonly laugh?: string;
 }
 
 /** Small painted extras that crowd a villain: crows round the scarecrow. */
@@ -102,9 +104,11 @@ export const VILLAINS: readonly Villain[] = [
       windup: 'glitter_windup',
       hurt: 'glitter_hurt',
       defeated: 'glitter_defeated',
+      laugh: 'glitter_laugh',
     },
     weak: { x: 0, y: -0.1, r: 0.14 },
     sizePx: 520,
+    entrance: 'glitter_entrance',
   },
 ];
 

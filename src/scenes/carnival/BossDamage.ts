@@ -37,6 +37,9 @@ export const BOSS_LOOK = {
   hurtFromStage: 3,
 } as const;
 
+/** The weak point's marker: a thin ring, a faint glow and a small sparkle, so the villain's face stays visible. */
+const WEAK_LOOK = { glowScale: 0.75, glowAlpha: 0.28, sparkShare: 0.3 } as const;
+
 const D = { glow: 11, weak: 12, pips: 13 } as const;
 const GOLD = 0xffd34d;
 
@@ -55,6 +58,7 @@ export class BossDamage {
   private _stage = 0;
   private _drawnPips = -1;
   private _hurtMs = 0;
+  private _laughMs = 0;
   private _defeated = false;
 
   constructor(
@@ -76,7 +80,7 @@ export class BossDamage {
     this._spark = _scene.add
       .image(0, 0, ART.spark)
       .setDepth(D.weak)
-      .setTint(0xffffff)
+      .setTint(0xfff1b0)
       .setVisible(false);
     this._pips = _scene.add.graphics().setDepth(D.pips).setVisible(false);
     _t.onPlace = (img) => this._look(img);
@@ -95,6 +99,7 @@ export class BossDamage {
     this._age += dt;
     this._share = clamp01(share);
     this._hurtMs = Math.max(0, this._hurtMs - dt * 1000);
+    this._laughMs = Math.max(0, this._laughMs - dt * 1000);
     this._swingV += (-BOSS_LOOK.swingK * this._swing - BOSS_LOOK.swingDamp * this._swingV) * dt;
     this._swing += this._swingV * dt;
     const stage = Math.min(BOSS_LOOK.stages, Math.floor((1 - this._share) * BOSS_LOOK.stages));
@@ -123,17 +128,17 @@ export class BossDamage {
     this._glow
       .setVisible(on)
       .setPosition(w.x, w.y)
-      .setScale(BAKED_SCALE * (w.r / 28) * (1.1 + 0.3 * pulse))
-      .setAlpha(0.7 + 0.3 * pulse);
+      .setScale(BAKED_SCALE * (w.r / 28) * (WEAK_LOOK.glowScale + 0.1 * pulse))
+      .setAlpha(WEAK_LOOK.glowAlpha + 0.1 * pulse);
     this._ring
       .setVisible(on)
       .setPosition(w.x, w.y)
-      .setScale((w.r / 60) * (1 + 0.2 * pulse));
+      .setScale((w.r / 60) * (1 + 0.12 * pulse));
     this._spark
       .setVisible(on)
       .setPosition(w.x, w.y)
       .setRotation(this._age * 2.4)
-      .setScale((w.r / 14) * (0.9 + 0.3 * pulse));
+      .setScale((w.r / 14) * WEAK_LOOK.sparkShare * (0.9 + 0.3 * pulse));
   }
 
   private _drawPips(on: boolean): void {
@@ -178,6 +183,11 @@ export class BossDamage {
     this._fx.kick();
   }
 
+  /** The villain taunts: its laughing pose (if it has one) shows for `ms`. */
+  laugh(ms: number): void {
+    this._laughMs = ms;
+  }
+
   /** The villain is beaten: its defeated pose shows from now on. */
   setDefeated(): void {
     this._defeated = true;
@@ -193,8 +203,14 @@ export class BossDamage {
       hurtMs: this._hurtMs,
       stage: this._stage,
       hurtFromStage: BOSS_LOOK.hurtFromStage,
+      laughing: this._laughMs > 0,
     });
-    const key = pose === 'defeated' ? (poses.defeated ?? poses.hurt) : poses[pose];
+    const key =
+      pose === 'defeated'
+        ? (poses.defeated ?? poses.hurt)
+        : pose === 'laugh'
+          ? (poses.laugh ?? poses.idle)
+          : poses[pose];
     return this._scene.textures.exists(key) ? key : null;
   }
 

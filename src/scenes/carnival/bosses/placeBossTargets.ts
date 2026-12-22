@@ -30,6 +30,7 @@ export const PLACE_BOSS_TARGETS: readonly TargetDef[] = PLACE_BOSSES.filter((b) 
             windup: key(b.poses.windup),
             hurt: key(b.poses.hurt),
             ...(b.poses.defeated ? { defeated: key(b.poses.defeated) } : {}),
+            ...(b.poses.laugh ? { laugh: key(b.poses.laugh) } : {}),
           },
         }
       : {}),

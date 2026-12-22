@@ -64,6 +64,7 @@ export interface TargetDef {
     readonly windup: string;
     readonly hurt: string;
     readonly defeated?: string;
+    readonly laugh?: string;
   };
 }
 

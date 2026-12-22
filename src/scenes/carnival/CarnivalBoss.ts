@@ -85,7 +85,9 @@ export class CarnivalBoss {
       .setDepth(DEPTH_DIM)
       .setDisplaySize(view.width + 8, view.height + 8)
       .setAlpha(0);
-    this._show = new BossShow(_h.scene, placeId, this.target, this.name);
+    this._show = new BossShow(_h.scene, placeId, this.target, this.name, (ms) =>
+      this.dmg.laugh(ms),
+    );
     this.pool = new BossMissiles(_h.scene, (x) => _h.missileLanded(x));
     this.missiles = this.pool.list;
     // A painted villain announces itself with its name card instead.
