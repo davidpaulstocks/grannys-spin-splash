@@ -7,7 +7,28 @@ import type { CarnivalFx } from './CarnivalFx';
 import { Hidden } from './hidden/Hidden';
 import type { Box } from './hidden/hiddenRules';
 import { Ball } from './props/Ball';
+import { SeamThief } from './seam/SeamThief';
+import { seamOn } from './seam/seamArm';
+import { PropSet } from './props/PropSet';
+import { propsOn } from './props/propsArm';
 import { PROPS_UNLOCK_MS } from './props/props.data';
+
+/** What the extras watch each frame, read off the scene: the round, the cage's burst. */
+export interface ExtrasView {
+  readonly round: number;
+  readonly mode: 'play' | 'results';
+  /** The cage's last lock has burst (or the burst is over). */
+  readonly bursting: boolean;
+  /** The cage's climax has played out. */
+  readonly finished: boolean;
+}
+
+const NO_VIEW: ExtrasView = {
+  round: 0,
+  mode: 'play',
+  bursting: false,
+  finished: false,
+};
 
 export interface ExtrasHost {
   readonly scene: Phaser.Scene;
@@ -22,26 +43,46 @@ export interface ExtrasHost {
 export class CarnivalExtras {
   readonly hidden: Hidden;
   readonly ball: Ball;
+  readonly props: PropSet | null;
+  readonly seam: SeamThief | null;
   private readonly _scene: Phaser.Scene;
 
   constructor(h: ExtrasHost) {
     this._scene = h.scene;
     this.hidden = new Hidden(h);
     this.ball = new Ball(h);
+    this.props = propsOn() ? new PropSet(h) : null;
+    this.seam = seamOn() ? new SeamThief(h) : null;
     h.fire.onLand = (x, y) => this.hidden.landed(x, y);
-    h.fire.onStep = (x0, y0, x1, y1, angle, size) =>
-      this.ball.bolt(x0, y0, x1, y1, angle, size, this._scene.time.now);
+    h.fire.onStep = (x0, y0, x1, y1, angle, size) => {
+      const now = this._scene.time.now;
+      this.ball.bolt(x0, y0, x1, y1, angle, size, now);
+      this.props?.bolt(x0, y0, x1, y1, now);
+      this.seam?.bolt(x0, y0, x1, y1);
+    };
   }
 
   /** One frame: `dtS` world seconds, `runMs` ms of play. */
-  update(dtS: number, runMs: number): void {
+  update(dtS: number, runMs: number, v: ExtrasView = NO_VIEW): void {
     this.hidden.update(dtS, runMs);
-    if (runMs >= PROPS_UNLOCK_MS) this.ball.show();
+    if (runMs >= PROPS_UNLOCK_MS) {
+      this.ball.show();
+      this.props?.show();
+    }
     this.ball.update(dtS);
+    this.props?.update(dtS, this.ball.info());
+    this.seam?.update(dtS, v);
+  }
+
+  /** True while the seam thief holds the freed round's ending. */
+  get seamBusy(): boolean {
+    return this.seam?.busy ?? false;
   }
 
   destroy(): void {
     this.hidden.destroy();
     this.ball.destroy();
+    this.props?.destroy();
+    this.seam?.destroy();
   }
 }

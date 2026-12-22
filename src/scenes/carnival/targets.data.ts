@@ -6,6 +6,7 @@
 
 import type { VisitorId } from '../../entities/visitor/visitor.types';
 
+import { PLACE_BOSS_TARGETS } from './bosses/placeBossTargets';
 import { bossHurtKey, regularFlungKey } from './regulars';
 import { BIGGER_ROWS } from './targets.bigger.data';
 
@@ -188,7 +189,7 @@ export const BOSS_DEF_IDS: readonly string[] = [
   'boss_crab',
 ];
 
-const BY_ID = new Map(TARGET_DEFS.map((d) => [d.id, d] as const));
+const BY_ID = new Map([...TARGET_DEFS, ...PLACE_BOSS_TARGETS].map((d) => [d.id, d] as const));
 
 /** The def called `id`; throws on a typo so a bad table fails at once. */
 export function targetDef(id: string): TargetDef {

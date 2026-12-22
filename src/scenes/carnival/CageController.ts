@@ -71,6 +71,11 @@ export class CageController {
     return this._finale.done;
   }
 
+  /** True while the last lock's burst plays. */
+  get bursting(): boolean {
+    return this._finale.bursting;
+  }
+
   /** True while the final spray is on (nothing else may be shot). */
   get final(): boolean {
     return this._finale.sprayable;

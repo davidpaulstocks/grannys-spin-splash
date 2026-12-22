@@ -15,7 +15,7 @@ export const MAX_EVENT_NAMES = 120;
 /** Loops that report `loop/<kind>/start|complete`: long open loops only. */
 export const LOOP_KINDS = ['fuse', 'sheet', 'boss', 'curtain', 'egg'] as const;
 /** Props that report `prop/<id>/start`. */
-export const PROP_IDS = ['ball', 'jar', 'pigeon'] as const;
+export const PROP_IDS = ['ball', 'jar', 'pigeon', 'hoop', 'duck', 'seesaw'] as const;
 /** The idle ladder's rungs, seconds. */
 export const IDLE_RUNGS = [3, 5, 9, 13] as const;
 /** The first input kinds. */

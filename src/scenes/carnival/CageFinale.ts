@@ -53,6 +53,11 @@ export class CageFinale {
     return this._phase === 'done';
   }
 
+  /** True from the moment the last lock bursts. */
+  get bursting(): boolean {
+    return this._phase === 'burst';
+  }
+
   /** True while the player's water counts on the cage. */
   get sprayable(): boolean {
     return this._phase === 'fill';

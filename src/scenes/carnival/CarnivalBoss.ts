@@ -19,15 +19,8 @@ import {
   MISSILE_GOLD,
   RESCUE_MS,
 } from './boss.data';
-import {
-  bossForRound,
-  bossHp,
-  launchesFor,
-  onWeakPoint,
-  phaseIndex,
-  pickAttack,
-  weakPoint,
-} from './bossRules';
+import { bossRowFor } from './bosses/placeBossRules';
+import { bossHp, launchesFor, onWeakPoint, phaseIndex, pickAttack, weakPoint } from './bossRules';
 import { ART } from './carnivalArt';
 import type { CarnivalTarget } from './CarnivalTarget';
 import { BossMissiles, type Missile } from './BossMissiles';
@@ -69,8 +62,9 @@ export class CarnivalBoss {
   constructor(
     private readonly _h: BossHost,
     round: number,
+    placeId = 'garden',
   ) {
-    this._row = bossForRound(round);
+    this._row = bossRowFor(placeId, round);
     this.name = this._row.name;
     this.maxHp = bossHp(this._row, round);
     this.hp = this.maxHp;
