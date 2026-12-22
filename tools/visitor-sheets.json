@@ -296,6 +296,10 @@
         "tea_cosy_ghost_flung"
       ],
       "dilate": 3
+    },
+    "sheet-boss-bloomers": {
+      "ids": ["_", "bloomers_hurt"],
+      "dilate": 3
     }
   }
 }
