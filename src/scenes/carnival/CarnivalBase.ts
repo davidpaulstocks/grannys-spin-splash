@@ -28,7 +28,8 @@ import { newCarnivalState, type CarnivalState } from './carnivalState';
 import { BOTTOM_STRIP_PX, TOP_STRIP_PX } from './carnival.data';
 import { DramaRig } from './rig/DramaRig';
 import { RigLoop } from './rig/RigLoop';
-import { CAGING, DRAMA_CAST, FREEING, FREEING_START_MS } from './rig/drama.data';
+import { CAGING, DRAMA_CAST } from './rig/drama.data';
+import { CageController } from './CageController';
 import { FirstHand } from './FirstHand';
 import { fireHost, type ScenePieces } from './sceneHosts';
 import { ArcStage } from './ArcStage';
@@ -61,6 +62,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
   protected _arc: ArcStage | null = null;
   protected _drama: DramaRig | null = null;
   protected _loop: RigLoop | null = null;
+  protected _cage: CageController | null = null;
   protected _rigId: string | null = null;
   protected _cross!: Phaser.GameObjects.Image;
   protected _hand: FirstHand | null = null;
@@ -113,6 +115,16 @@ export abstract class CarnivalBase extends Phaser.Scene {
       scriptedLocks: this._rigId !== null,
       announce: () => undefined,
     });
+    this._cage = this._rigId
+      ? null
+      : new CageController({
+          scene: this,
+          state: this.state,
+          fx: this._fx,
+          audio: this._audio,
+          arc: () => this._arc,
+          drama: () => this._drama,
+        });
     this._hud = new CarnivalHud(this);
     this._fx.counter = this._hud.counterPoint;
     this._fx.onCoinArrive = () => this._hud.bump();
@@ -168,7 +180,11 @@ export abstract class CarnivalBase extends Phaser.Scene {
       bounds: () => this._bounds,
       begin: () => this._begin(),
       endRound: (won) => this._endRound(won),
-      freeCreature: () => this._drama?.play(FREEING, FREEING_START_MS),
+      freeCreature: () => {
+        this._cage?.beginFinal();
+        this._sweepField();
+      },
+      cage: () => this._cage,
     };
   }
 
@@ -177,6 +193,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
   }
 
   protected abstract _endRound(won: boolean): void;
+  protected abstract _sweepField(): void;
   protected abstract _bossDef(): string;
   protected abstract _remakeArc(): ArcStage;
   protected abstract _shutdown(): void;

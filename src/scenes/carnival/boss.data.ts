@@ -41,8 +41,8 @@ export interface BossDefRow {
 }
 
 export const BOSS_HP_PER_ROUND = 10;
-/** A hit off the weak point only scratches it. */
-export const BODY_DAMAGE = 0.06;
+/** A hit off the weak point still hurts (a third of a bullseye), with big feedback. */
+export const BODY_DAMAGE = 0.35;
 /** Tell, intro and defeat timings, ms. */
 export const BOSS_INTRO_MS = 2400;
 export const BOSS_DEFEAT_MS = 2200;
@@ -62,6 +62,9 @@ export const SILENCE_MS = 2200;
 /** Missiles land (cost something) when they pass this far down. */
 export const MISSILE_LAND_STRIP_PX = 70;
 export const BOSS_COIN_SHOWER = 46;
+/** Gold and hit-stop (ms) for a body hit off the weak point. */
+export const BOSS_BODY_GOLD = 4;
+export const HITSTOP_BODY_MS = 35;
 export const BOSS_GOLD_PAYOUT = 900;
 export const BOSS_BAR_HEIGHT = 18;
 

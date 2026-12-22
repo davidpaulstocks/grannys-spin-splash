@@ -12,6 +12,8 @@ import type { CarnivalFx } from './CarnivalFx';
 import type { CarnivalHits } from './CarnivalHits';
 import type { CarnivalHud } from './CarnivalHud';
 import type { Combo } from './carnivalRules';
+import type { CageController } from './CageController';
+import { cageAssist } from './cageRules';
 import type { CarnivalState } from './carnivalState';
 import { powerTier } from './powerRules';
 import type { TargetField } from './TargetField';
@@ -37,6 +39,7 @@ export interface ScenePieces {
   begin(): void;
   endRound(won: boolean): void;
   freeCreature(): void;
+  cage(): CageController | null;
 }
 
 const MUZZLE_FALLBACK_PX = 40;
@@ -54,6 +57,10 @@ export function routeBolt(
   const dx = Math.cos(b.angle);
   const dy = Math.sin(b.angle);
   const boss = p.boss();
+  if (h.kind === 'cage') {
+    p.cage()?.hit(b.press, px, py);
+    return;
+  }
   if (h.kind === 'missile') {
     const m = boss?.missiles.find((q) => q.id === h.id);
     if (m && boss) p.hits().shootMissile(boss, m);
@@ -92,6 +99,11 @@ export function fireHost(p: ScenePieces): FireHost {
         .field()
         .list.filter((t) => t.solid)
         .map((t) => ({ id: t.id, t: { x: t.x, y: t.y, r: t.hitRadius } })),
+    cageAim: (x, y) => {
+      const c = p.cage();
+      const t = c?.target();
+      return c && t ? cageAssist({ x, y }, t, c.assistRadius) : null;
+    },
     runMs: () => p.state.runMs,
     chain: () => p.combo.chain,
     tier: () => powerTier(p.combo.chain, p.state.runMs),
@@ -127,5 +139,6 @@ export function bossHost(p: ScenePieces): BossHost {
       p.hits().bossDown();
     },
     finished: (won) => p.endRound(won),
+    climaxDone: () => p.cage()?.finished ?? true,
   };
 }

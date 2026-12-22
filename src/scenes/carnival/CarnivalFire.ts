@@ -22,8 +22,8 @@ export interface Hittable {
   y: number;
   r: number;
   id: number;
-  /** 'target' or 'missile'. */
-  kind: 'target' | 'missile';
+  /** A target, a boss missile or the sprayable cage. */
+  kind: 'target' | 'missile' | 'cage';
   ref: unknown;
 }
 
@@ -43,6 +43,9 @@ export interface Bolt {
   tier: number;
   /** The very first shot of the run: it is always a bullseye. */
   perfect: boolean;
+  /** Left on a fresh press (a tap), and aimed at the cage (flies over everything else). */
+  press: boolean;
+  cageOnly: boolean;
   hits: Set<number>;
 }
 
@@ -58,6 +61,8 @@ export interface FireHost {
   tier(): number;
   /** Before the run's very first shot: lets the scene put a target under the pointer if there is none near. */
   beforeFirstShot(aimX: number, aimY: number): void;
+  /** The aim pulled onto a sprayable cage when near one (else null). */
+  cageAim?(x: number, y: number): { x: number; y: number } | null;
   /** A shot has left the muzzle. */
   onShot(first: boolean, aimX: number, aimY: number, touch: boolean): void;
 }
@@ -99,6 +104,8 @@ export class CarnivalFire {
       ricochets: 0,
       tier: 0,
       perfect: false,
+      press: false,
+      cageOnly: false,
       hits: new Set<number>(),
     }));
     const input = scene.input;
@@ -166,6 +173,10 @@ export class CarnivalFire {
       ax = pulled.x;
       ay = pulled.y;
     }
+    const caged = first ? null : this._host.cageAim?.(ax, ay);
+    if (caged) ({ x: ax, y: ay } = caged);
+    bolt.press = press;
+    bolt.cageOnly = !!caged;
     const m = this._host.muzzle();
     bolt.alive = true;
     bolt.x = m.x;
@@ -199,7 +210,7 @@ export class CarnivalFire {
       const reach = BOLT_RADIUS * b.size * (this.touch ? 1 : 0.8);
       let best: { h: Hittable; off: number; t: number } | null = null;
       for (const h of things) {
-        if (b.hits.has(h.id)) continue;
+        if (b.hits.has(h.id) || (b.cageOnly && h.kind !== 'cage')) continue;
         const len2 = dx * dx + dy * dy || 1;
         const t = Math.max(0, Math.min(1, ((h.x - b.x) * dx + (h.y - b.y) * dy) / len2));
         const off = Math.hypot(h.x - (b.x + dx * t), h.y - (b.y + dy * t));

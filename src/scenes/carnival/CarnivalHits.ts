@@ -2,7 +2,7 @@
 
 import { COLOUR } from '../../utils/colour';
 import { view } from '../../utils/view';
-import { BOSS_COIN_SHOWER } from './boss.data';
+import { BOSS_BODY_GOLD, BOSS_COIN_SHOWER, HITSTOP_BODY_MS } from './boss.data';
 import type { CarnivalAudio } from './CarnivalAudio';
 import type { CarnivalBoss, Missile } from './CarnivalBoss';
 import type { CarnivalFx } from './CarnivalFx';
@@ -187,7 +187,8 @@ export class CarnivalHits {
     const c = this._c;
     if (!boss.vulnerable) return;
     const weak = boss.hit(px, py, perfect ? 2 : 1);
-    boss.target.hitReact(dx, dy, weak);
+    boss.target.hitReact(dx, dy, true);
+    boss.dmg.onHit(px, py, dx, weak);
     if (weak) {
       const chain = c.combo.hit(c.now());
       this._chainFlair(chain);
@@ -199,8 +200,10 @@ export class CarnivalHits {
       this._freeze(HITSTOP_KILL_MS);
       c.fx.kick();
     } else {
-      c.fx.splash(px, py, 3, 0.8);
-      c.fx.float(px, py - 20, 'Tink!', '#F5F2E8');
+      c.fx.float(px, py - 20, `+${BOSS_BODY_GOLD}`, '#FFC93C');
+      this.pay(BOSS_BODY_GOLD, px, py, false);
+      this._freeze(HITSTOP_BODY_MS);
+      c.audio.hit(c.now(), null, px, view.width);
     }
   }
 

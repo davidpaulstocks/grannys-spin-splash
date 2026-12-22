@@ -12,6 +12,8 @@ export class CarnivalAudio {
   private _level = 0;
   private _hits = 0;
   private _on = false;
+  /** The climax: the band is silent but for the heartbeat the cage plays. */
+  hush = false;
 
   /** Starts the place's band (silent until the browser lets sound start). */
   start(worldId: string): void {
@@ -45,7 +47,9 @@ export class CarnivalAudio {
     if (singing >= SINGERS_FOR_TUNE) this._level = Math.max(this._level, 0.95);
     this._level = Math.max(this._level, floor);
     this._hits = 0;
-    const charges = seatCharges(this._level).map((c, i) => (silencedSeats[i] ? 0 : c));
+    const charges = seatCharges(this.hush ? 0 : this._level).map((c, i) =>
+      silencedSeats[i] ? 0 : c,
+    );
     audioOrchestra.updateMix(charges.map((charge) => ({ charge })));
   }
 

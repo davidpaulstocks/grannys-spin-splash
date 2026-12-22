@@ -21,6 +21,8 @@ export interface CarnivalState {
   /** Singers drenched to their showpiece, and ms since the round began (the story's clock). */
   drenches: number;
   roundMs: number;
+  /** The hint hand has pointed at a lit padlock (it does so once). */
+  cageTaught: boolean;
 }
 
 export function newCarnivalState(): CarnivalState {
@@ -41,5 +43,6 @@ export function newCarnivalState(): CarnivalState {
     missilesTaken: 0,
     drenches: 0,
     roundMs: 0,
+    cageTaught: false,
   };
 }

@@ -1,0 +1,184 @@
+/**
+ * How a boss shows it is being hurt, and where to hit it: a glowing weak point, a swing on the line that
+ * every body hit kicks, wet sag by health stage, drips, a flung peg per stage and a row of health pips.
+ * Pure looks over a CarnivalTarget (it never decides damage).
+ */
+
+import Phaser from 'phaser';
+
+import { BAKED_SCALE } from '../../utils/bake';
+import { COLOUR } from '../../utils/colour';
+import { ART } from './carnivalArt';
+import type { CarnivalFx } from './CarnivalFx';
+import type { CarnivalTarget } from './CarnivalTarget';
+
+export const BOSS_LOOK = {
+  /** Health stages (0 fresh to `stages` nearly beaten), the sag per stage and the wet tint. */
+  stages: 4,
+  sagPerStage: 0.045,
+  wetTint: 0x9fc7e8,
+  /** The idle sway of a boss on its line, rad and rad/s, so it never just hangs. */
+  idleSway: 0.07,
+  idleHz: 2.1,
+  /** Swing spring: stiffness, damping, and the kick of one hit, rad/s. */
+  swingK: 70,
+  swingDamp: 5,
+  swingKick: 4.2,
+  /** Health pips over the boss. */
+  pips: 10,
+  pipPx: 13,
+  pipGapPx: 5,
+  dripEveryS: 0.5,
+  pegLifeMs: 900,
+} as const;
+
+const D = { glow: 11, weak: 12, pips: 13 } as const;
+const GOLD = 0xffd34d;
+
+const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
+
+export class BossDamage {
+  private readonly _glow: Phaser.GameObjects.Image;
+  private readonly _ring: Phaser.GameObjects.Image;
+  private readonly _spark: Phaser.GameObjects.Image;
+  private readonly _pips: Phaser.GameObjects.Graphics;
+  private _swing = 0;
+  private _swingV = 0;
+  private _age = 0;
+  private _share = 1;
+  private _drip = 0;
+  private _stage = 0;
+  private _drawnPips = -1;
+
+  constructor(
+    private readonly _scene: Phaser.Scene,
+    private readonly _fx: CarnivalFx,
+    private readonly _t: CarnivalTarget,
+  ) {
+    this._glow = _scene.add
+      .image(0, 0, ART.glow)
+      .setDepth(D.glow)
+      .setBlendMode(Phaser.BlendModes.ADD)
+      .setTint(GOLD)
+      .setVisible(false);
+    this._ring = _scene.add
+      .image(0, 0, ART.ring)
+      .setDepth(D.weak)
+      .setTint(COLOUR.sunnyGold)
+      .setVisible(false);
+    this._spark = _scene.add
+      .image(0, 0, ART.spark)
+      .setDepth(D.weak)
+      .setTint(0xffffff)
+      .setVisible(false);
+    this._pips = _scene.add.graphics().setDepth(D.pips).setVisible(false);
+    _t.onPlace = (img) => this._look(img);
+  }
+
+  /** The body took a hit at (px, py) travelling (dx, dy); `weak` for the weak point. */
+  onHit(px: number, py: number, dx: number, weak: boolean): void {
+    this._swingV += (dx >= 0 ? 1 : -1) * BOSS_LOOK.swingKick * (weak ? 1.6 : 1);
+    this._fx.splash(px, py, weak ? 14 : 9, weak ? 1.5 : 1.1, weak ? GOLD : COLOUR.waterBlue);
+    this._fx.ring(px, py, weak ? 1.6 : 0.9, weak ? GOLD : COLOUR.cloud);
+  }
+
+  /** Per frame (world seconds): the weak point's glow, the swing, drips, pegs and pips. `share` is health 0..1. */
+  update(dt: number, share: number, on: boolean, weak: { x: number; y: number; r: number }): void {
+    this._age += dt;
+    this._share = clamp01(share);
+    this._swingV += (-BOSS_LOOK.swingK * this._swing - BOSS_LOOK.swingDamp * this._swingV) * dt;
+    this._swing += this._swingV * dt;
+    const stage = Math.min(BOSS_LOOK.stages, Math.floor((1 - this._share) * BOSS_LOOK.stages));
+    if (stage > this._stage) this._pegOff();
+    this._stage = stage;
+    if (stage > 0) {
+      this._drip -= dt;
+      if (this._drip <= 0) {
+        this._drip = BOSS_LOOK.dripEveryS / stage;
+        const t = this._t;
+        this._fx.splash(
+          t.x + (Math.random() - 0.5) * t.size * 0.5,
+          t.y + t.size * 0.3,
+          1,
+          0.3,
+          COLOUR.waterBlue,
+        );
+      }
+    }
+    this._weakPoint(on, weak);
+    this._drawPips(on);
+  }
+
+  private _weakPoint(on: boolean, w: { x: number; y: number; r: number }): void {
+    const pulse = 0.5 + 0.5 * Math.sin(this._age * 7);
+    this._glow
+      .setVisible(on)
+      .setPosition(w.x, w.y)
+      .setScale(BAKED_SCALE * (w.r / 28) * (1.1 + 0.3 * pulse))
+      .setAlpha(0.7 + 0.3 * pulse);
+    this._ring
+      .setVisible(on)
+      .setPosition(w.x, w.y)
+      .setScale((w.r / 60) * (1 + 0.2 * pulse));
+    this._spark
+      .setVisible(on)
+      .setPosition(w.x, w.y)
+      .setRotation(this._age * 2.4)
+      .setScale((w.r / 14) * (0.9 + 0.3 * pulse));
+  }
+
+  private _drawPips(on: boolean): void {
+    const n = Math.ceil(this._share * BOSS_LOOK.pips);
+    this._pips.setVisible(on);
+    const t = this._t;
+    const total = BOSS_LOOK.pips * (BOSS_LOOK.pipPx + BOSS_LOOK.pipGapPx);
+    this._pips.setPosition(t.x - total / 2, t.y - t.size * 0.62);
+    if (!on || n === this._drawnPips) return;
+    this._drawnPips = n;
+    const g = this._pips.clear();
+    for (let i = 0; i < BOSS_LOOK.pips; i++) {
+      const x = i * (BOSS_LOOK.pipPx + BOSS_LOOK.pipGapPx) + BOSS_LOOK.pipPx / 2;
+      g.fillStyle(COLOUR.ink, 0.85).fillCircle(x, 0, BOSS_LOOK.pipPx / 2 + 2);
+      if (i < n)
+        g.fillStyle(i < n * 0.4 ? COLOUR.danger : COLOUR.sunnyGold, 1).fillCircle(
+          x,
+          0,
+          BOSS_LOOK.pipPx / 2,
+        );
+    }
+  }
+
+  /** A peg flies off the line, once per health stage. */
+  private _pegOff(): void {
+    const t = this._t;
+    const side = this._stage % 2 === 0 ? 1 : -1;
+    const peg = this._scene.add
+      .image(t.x + side * t.size * 0.28, t.y - t.size * 0.4, ART.peg)
+      .setDepth(D.pips);
+    this._scene.tweens.add({
+      targets: peg,
+      x: peg.x + side * 260,
+      y: peg.y + 340,
+      angle: side * 540,
+      alpha: 0,
+      duration: BOSS_LOOK.pegLifeMs,
+      ease: 'Quad.easeIn',
+      onComplete: () => peg.destroy(),
+    });
+    this._fx.ring(peg.x, peg.y, 1.4, COLOUR.sunnyGold);
+    this._fx.kick();
+  }
+
+  private _look(img: Phaser.GameObjects.Image): void {
+    const idle = Math.sin(this._age * BOSS_LOOK.idleHz) * BOSS_LOOK.idleSway;
+    img.rotation += this._swing + idle;
+    img.scaleY *= 1 - BOSS_LOOK.sagPerStage * this._stage;
+    img.y += this._stage * 5;
+    if (this._stage > 0 && !img.isTinted) img.setTint(BOSS_LOOK.wetTint);
+  }
+
+  destroy(): void {
+    this._t.onPlace = null;
+    for (const o of [this._glow, this._ring, this._spark, this._pips]) o.destroy();
+  }
+}
