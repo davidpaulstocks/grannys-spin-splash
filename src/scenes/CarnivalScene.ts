@@ -279,7 +279,6 @@ export class CarnivalScene extends CarnivalBase {
       startBoss: () => this._startBoss(),
     });
   }
-
   protected _shutdown(): void {
     this._freed?.destroy();
     this._freed = null;
