@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 const measure = vi.fn();
 vi.mock('../../src/poki', () => ({ measure: (...a: string[]) => measure(...a) }));
 
-import { BT_EXPERIMENTS } from '../../src/systems/experiments.data';
+import { BT_EXPERIMENTS, type ExperimentDef } from '../../src/systems/experiments.data';
 import { assignArm, forcedArms } from '../../src/systems/experiments';
 import * as fb from '../../src/systems/funnelBreakthrough';
 
@@ -21,8 +21,8 @@ describe('the four factors', () => {
   it('every pair is independent to within 2 points in each cell', () => {
     for (let i = 0; i < BT_EXPERIMENTS.length; i++) {
       for (let j = i + 1; j < BT_EXPERIMENTS.length; j++) {
-        const a = BT_EXPERIMENTS[i]!;
-        const b = BT_EXPERIMENTS[j]!;
+        const a = BT_EXPERIMENTS[i] as ExperimentDef;
+        const b = BT_EXPERIMENTS[j] as ExperimentDef;
         for (const x of ['off', 'on']) {
           for (const y of ['off', 'on']) {
             const cell =
