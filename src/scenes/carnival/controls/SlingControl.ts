@@ -145,6 +145,7 @@ export class SlingControl implements Scheme {
 
   private _clear(): void {
     this._pull = null;
+    this._fire.host.pull?.(0);
     this._line.hide();
     this._band.hide();
     this._fan.hide();
@@ -192,6 +193,7 @@ export class SlingControl implements Scheme {
       this._fire.touch,
     );
     const hot = plan.preview.hit !== null;
+    this._fire.host.pull?.(pull.fraction);
     const strength = 0.4 + 0.6 * pull.power;
     this._line.show(lp.points, lp.end, hot, this._clock, strength, lp.endRadius, lp.locks);
     this._fan.show(lp.rings, hot, 0.5 + 0.5 * strength);

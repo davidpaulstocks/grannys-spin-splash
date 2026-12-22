@@ -38,7 +38,7 @@ export function targetKey(art: TargetArt): string {
 
 /** Queues every picture on the scene's loader. */
 export function queueCarnivalArt(scene: Phaser.Scene, placeId: string, gun: GunDef): void {
-  const rig = rigArtFor(gun.id, rigKindFor(gun.rarity));
+  const rig = rigArtFor(gun.id, rigKindFor(gun.rarity), true);
   queuePicture(scene, rig.key, rig.path);
   queueSeamArt(scene);
   queueCoinArt(scene);
