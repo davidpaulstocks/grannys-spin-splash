@@ -70,6 +70,7 @@ export class CageFinale {
     this._t = 0;
     this._broke = arc.broken;
     arc.raise(RAISE_DEPTH);
+    arc.setFocus(true);
     this._vis.raise();
     this._h.audio.hush = true;
     audioOrchestra.setFullness(0);

@@ -1,15 +1,13 @@
 /**
  * The carnival prototype (`?verb=carnival[&place=<id>]`, test-link builds only): a shooting gallery
- * on a place's backdrop. Funny baddies fly in from the first second, singing characters join later,
- * a chain of hits climbs the band's scale, and a boss ends each round. The pieces are in
- * `carnival/`; this scene only wires them and runs the frame.
+ * on a place's backdrop; baddies, singers, a chain of hits, a boss and a cage. The pieces are in
+ * `carnival/`; this scene wires them and runs the frame.
  */
 
 import { audioBus } from '../audio/AudioBus';
 import { waterSound } from '../audio/WaterSound';
 import { carnivalBoss, carnivalEnded, carnivalWave } from '../systems/funnelCarnival';
 import { BAKED_SCALE } from '../utils/bake';
-import { view } from '../utils/view';
 import { CarnivalBoss } from './carnival/CarnivalBoss';
 import { bossDefIdFor } from './carnival/bosses/placeBossRules';
 import type { ExtrasView } from './carnival/CarnivalExtras';
@@ -17,17 +15,20 @@ import { CAGING, DRAMA_CAST } from './carnival/rig/drama.data';
 import { bossHost } from './carnival/sceneHosts';
 import { ArcStage } from './carnival/ArcStage';
 import { BAND_FLOOR_BY_LOCKS } from './carnival/arc.data';
-import { lockProgress } from './carnival/arcRules';
 import { assistStrength } from './carnival/powerRules';
 import { debugApi } from './carnival/carnivalDebugApi';
 import { CarnivalBase } from './carnival/CarnivalBase';
+import { startNextRound } from './carnival/carnivalState';
 import { stopPlay } from './show/showState';
 import type { DirectorOut } from './carnival/waveDirector';
 import { GongController } from './carnival/gong/GongController';
 import { btOn } from '../systems/btFactors';
-import { RailSet } from './carnival/rails/RailSet';
+import type { RailSet } from './carnival/rails/RailSet';
 import { railsOn } from './carnival/rails/railsArm';
-import { railZones } from './carnival/rails/railZones';
+import { arcFrame } from './carnival/arcFrame';
+import { makeRails, sweepField } from './carnival/sceneParts';
+import { FreedBeat } from './carnival/freed/FreedBeat';
+import { nextPlaceId } from './carnival/freed/freedRules';
 
 const SPEED_UP_FIRST_S = 0.5;
 const SINGER_SEATS_QUIET = [1, 3, 5];
@@ -38,6 +39,8 @@ export class CarnivalScene extends CarnivalBase {
   private _gong: GongController | null = null;
   /** The rail spinners (`?arm=rails:off` switches them off); null until first needed. */
   private _rails: RailSet | null = null;
+  /** The wrap-up of a won world: FREE!, the tally, the next world's picture. */
+  private _freed: FreedBeat | null = null;
 
   override update(time: number, delta: number): void {
     if (!this._built) return;
@@ -62,7 +65,9 @@ export class CarnivalScene extends CarnivalBase {
     if (s.mode === 'results') {
       this._fx.update(dtReal);
       this._hud.update(delta, s.gold, 0, 0, this._director.wave);
-      if (this._results.update(delta)) this._nextRound();
+      if (this._freed?.active) {
+        if (this._freed.update(delta)) this._advance();
+      } else if (this._results.update(delta)) this._nextRound();
       return;
     }
     if (s.live) s.runMs += delta;
@@ -147,12 +152,11 @@ export class CarnivalScene extends CarnivalBase {
   }
 
   protected _arcFrame(dt: number): void {
-    const s = this.state;
-    const arc = this._arc;
-    if (!arc) return;
-    this._cage?.update(dt, lockProgress(s.kills, s.drenches, s.roundMs), s.round);
-    arc.update(dt, this._coldOpen?.arcClockMs() ?? s.roundMs, arc.broken);
-    this._drama?.update(dt * 1000);
+    arcFrame(
+      { state: this.state, arc: this._arc, cage: this._cage, drama: this._drama },
+      this._coldOpen?.arcClockMs(),
+      dt,
+    );
   }
 
   protected _aimVisuals(): void {
@@ -161,7 +165,7 @@ export class CarnivalScene extends CarnivalBase {
     const show = f.scheme.showCross(f.moved, f.touch);
     this._cross.setVisible(show).setPosition(f.aimX, f.aimY);
     this._cross.setScale(BAKED_SCALE * (1 + 0.08 * assistStrength(this.state.runMs)));
-    this._hand?.update(this.state.runMs);
+    this._hand?.update?.(this.state.runMs);
   }
 
   protected _buildHittables(): void {
@@ -180,16 +184,11 @@ export class CarnivalScene extends CarnivalBase {
   /** Makes the rail spinners on the first frame when they are on, then runs them (they retreat for the boss and the cage's final). */
   protected _railsFrame(dtW: number): void {
     if (!this._rails && railsOn()) {
-      this._rails = new RailSet({
-        scene: this,
-        state: this.state,
-        placeId: this._placeId,
-        fx: () => this._fx,
-        hits: () => this._hits,
-        bounds: () => this._bounds,
-        pace: () => this._lane4?.pace ?? 1,
-        zones: () => railZones(this._arc),
-      });
+      this._rails = makeRails(
+        this._pieces(),
+        () => this._lane4?.pace ?? 1,
+        () => this._arc,
+      );
     }
     this._rails?.update(dtW, this._boss !== null || (this._cage?.active ?? false));
   }
@@ -211,22 +210,14 @@ export class CarnivalScene extends CarnivalBase {
 
   /** Every minion and treat flies off (the boss arrives, or the last padlock takes the stage) and the water stops. */
   protected _sweepField(): void {
-    for (const t of this._field.list) {
-      if (t.def.kind !== 'singer' && !t.isBoss) {
-        t.m.leaving = true;
-        t.m.vx = (t.x > view.centreX ? 1 : -1) * 900;
-        t.m.vy = 0;
-      }
-    }
-    this._fire.clear();
+    sweepField(this._field, this._fire);
   }
 
   protected _startBoss(): void {
-    const round = this.state.round;
-    carnivalBoss(round + 1);
+    carnivalBoss(this.state.round + 1);
     this._sweepField();
     this._arc?.dismissWarden();
-    this._boss = new CarnivalBoss(bossHost(this._pieces()), round, this._placeId);
+    this._boss = new CarnivalBoss(bossHost(this._pieces()), this.state.round, this._placeId);
   }
 
   protected override _endRound(won: boolean): void {
@@ -240,7 +231,18 @@ export class CarnivalScene extends CarnivalBase {
     this._rails?.reset();
     waterSound.setFiring(false);
     carnivalEnded();
-    this._results.show(s.roundGold, won, s.best);
+    if (won) {
+      this._freed ??= new FreedBeat(this, this._placeId, () => this._fx);
+      this._freed.show(s.roundGold, nextPlaceId(this._placeId));
+    } else this._results.show(s.roundGold, won, s.best);
+  }
+
+  /** The wrap-up is over: on to the next world (a new caged creature waits there); at the last, a harder round here. */
+  protected _advance(): void {
+    const next = nextPlaceId(this._placeId);
+    this._freed?.hide();
+    if (!next) return this._nextRound();
+    this.scene.restart({ placeId: next, gold: this.state.gold });
   }
 
   protected _nextRound(): void {
@@ -251,10 +253,7 @@ export class CarnivalScene extends CarnivalBase {
     this._field.clear();
     this._director.nextRound();
     this._lane4?.reset();
-    s.round++;
-    s.roundGold = 0;
-    s.roundMs = 0;
-    s.drenches = 0;
+    startNextRound(s);
     this._coldOpen?.destroy();
     this._coldOpen = null;
     this._arc = this._remakeArc();
@@ -282,6 +281,8 @@ export class CarnivalScene extends CarnivalBase {
   }
 
   protected _shutdown(): void {
+    this._freed?.destroy();
+    this._freed = null;
     this._coldOpen?.destroy();
     stopPlay(this.state);
     this._fuse?.destroy();

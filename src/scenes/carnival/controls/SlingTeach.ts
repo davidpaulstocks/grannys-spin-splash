@@ -1,0 +1,214 @@
+/**
+ * The sling lesson, wordless: a painted hand comes down, pulls back against a glowing stretched band, a dotted
+ * arc shows where the water will go, the target glows, the hand lets go and a drop flies. It repeats until the
+ * first real shot and returns after a few seconds without a press (sooner while a padlock waits).
+ */
+
+import Phaser from 'phaser';
+
+import { SPRITE_KEYS } from '../../../assets/keys';
+import { HAND_DISPLAY_HEIGHT, HAND_TIP } from '../../../ui/hand.data';
+import { BAKED_SCALE, bakeGraphics } from '../../../utils/bake';
+import { COLOUR } from '../../../utils/colour';
+import { view } from '../../../utils/view';
+import type { CarnivalFire } from '../CarnivalFire';
+import type { CarnivalState } from '../carnivalState';
+import { CTL } from './controls.data';
+import { PreviewLine } from './PreviewLine';
+import { SlingBand } from './SlingBand';
+import {
+  fingerAt,
+  shouldTeach,
+  teachFrame,
+  teachGeometry,
+  TEACH,
+  type TeachGeometry,
+} from './slingTeachRules';
+
+const GLOW = 'teach-glow';
+const RING = 'teach-ring';
+const DROP = 'teach-drop';
+const HAND_DEPTH = 80;
+const GLOW_DEPTH = 69;
+
+export class SlingTeach {
+  private readonly _hand: Phaser.GameObjects.Image | null;
+  private readonly _line: PreviewLine;
+  private readonly _band: SlingBand;
+  private readonly _glow: Phaser.GameObjects.Image;
+  private readonly _ring: Phaser.GameObjects.Image;
+  private readonly _drop: Phaser.GameObjects.Image;
+  private _geo: TeachGeometry | null = null;
+  private _t = 0;
+  private _idle = 0;
+  private _pressing = false;
+  private _showing = false;
+  private _reminders = 0;
+  private _off: (() => void)[] = [];
+  private _clock = 0;
+
+  constructor(
+    _scene: Phaser.Scene,
+    private readonly _fire: CarnivalFire,
+    private readonly _state: CarnivalState,
+    private readonly _hero: () => { x: number; y: number } | null = () => null,
+  ) {
+    // The lesson also teaches the padlock, so the old pointing hand stays away.
+    _state.cageTaught = true;
+    bakeGraphics(_scene, GLOW, 60, (g) => {
+      for (let i = 5; i >= 1; i--) g.fillStyle(0xfff0a0, 0.13).fillCircle(0, 0, i * 11);
+    });
+    bakeGraphics(_scene, RING, 64, (g) => {
+      g.lineStyle(10, COLOUR.ink, 0.9).strokeCircle(0, 0, 54);
+      g.lineStyle(6, COLOUR.sunnyGold, 1).strokeCircle(0, 0, 54);
+    });
+    bakeGraphics(_scene, DROP, 14, (g) => {
+      g.fillStyle(COLOUR.ink, 1).fillCircle(0, 0, 11);
+      g.fillStyle(COLOUR.waterBlue, 1).fillCircle(0, 0, 8);
+      g.fillStyle(0xffffff, 0.8).fillCircle(-3, -3, 3);
+    });
+    this._line = new PreviewLine(_scene);
+    this._band = new SlingBand(_scene);
+    const mk = (key: string, depth: number): Phaser.GameObjects.Image =>
+      _scene.add.image(0, 0, key).setScale(BAKED_SCALE).setDepth(depth).setVisible(false);
+    this._glow = mk(GLOW, GLOW_DEPTH).setBlendMode(Phaser.BlendModes.ADD);
+    this._ring = mk(RING, GLOW_DEPTH);
+    this._drop = mk(DROP, HAND_DEPTH - 1);
+    this._hand = _scene.textures.exists(SPRITE_KEYS.hintHand)
+      ? _scene.add
+          .image(0, 0, SPRITE_KEYS.hintHand)
+          .setDepth(HAND_DEPTH)
+          .setOrigin(HAND_TIP.x, HAND_TIP.y)
+          .setVisible(false)
+      : null;
+    this._hand?.setScale(HAND_DISPLAY_HEIGHT / this._hand.height);
+    const down = (): void => {
+      this._pressing = true;
+      this._idle = 0;
+      this._stop();
+    };
+    const up = (): void => {
+      this._pressing = false;
+      this._idle = 0;
+    };
+    const input = _scene.input;
+    input.on('pointerdown', down);
+    input.on('pointerup', up);
+    input.on('pointerupoutside', up);
+    input.on('ctlrelease', up);
+    const tick = (_t: number, dt: number): void => this._update(dt);
+    _scene.events.on(Phaser.Scenes.Events.UPDATE, tick);
+    this._off = [
+      () => input.off('pointerdown', down),
+      () => input.off('pointerup', up),
+      () => input.off('pointerupoutside', up),
+      () => input.off('ctlrelease', up),
+      () => _scene.events.off(Phaser.Scenes.Events.UPDATE, tick),
+    ];
+  }
+
+  /** The first shot has gone: the lesson steps back (it returns if the player goes quiet). */
+  dismiss(): void {
+    this._stop();
+    this._idle = 0;
+  }
+
+  private _stop(): void {
+    if (this._showing && this._fire.shots > 0) this._reminders++;
+    this._showing = false;
+    this._hand?.setVisible(false);
+    this._line.hide();
+    this._band.hide();
+    for (const o of [this._glow, this._ring, this._drop]) o.setVisible(false);
+  }
+
+  private _target(): { x: number; y: number } | null {
+    const lit = this._fire.host.cageTarget?.();
+    if (lit) return { x: lit.x, y: lit.y };
+    const hero = this._hero();
+    if (hero) return hero;
+    const m = this._fire.host.muzzle();
+    let best: { x: number; y: number } | null = null;
+    let bestScore = Infinity;
+    for (const { t } of this._fire.host.assistTargets()) {
+      if (t.fixed || t.y > m.y - 120) continue;
+      const score = Math.abs(t.x - m.x) * 1.5 + Math.abs(t.y - (m.y - 360));
+      if (score < bestScore) {
+        bestScore = score;
+        best = { x: t.x, y: t.y };
+      }
+    }
+    return best;
+  }
+
+  private _update(dtMs: number): void {
+    this._clock += dtMs;
+    if (!this._pressing) this._idle += dtMs;
+    const want =
+      this._state.mode === 'play' &&
+      shouldTeach({
+        shots: this._fire.shots,
+        idleMs: this._idle,
+        pressing: this._pressing,
+        cageWaiting: !!this._fire.host.cageTarget?.(),
+        reminders: this._reminders,
+      });
+    if (!want) {
+      if (this._showing) this._stop();
+      return;
+    }
+    if (!this._showing) {
+      this._showing = true;
+      this._t = 0;
+      this._geo = null;
+    }
+    this._t += dtMs;
+    const f = teachFrame(this._t);
+    this._geo = teachGeometry(this._fire.host.muzzle(), this._target(), view.bottom);
+    this._draw(f);
+  }
+
+  private _draw(f: ReturnType<typeof teachFrame>): void {
+    const g = this._geo;
+    if (!g) return;
+    const m = this._fire.host.muzzle();
+    const finger = fingerAt(g, f.pull);
+    const hot = this._target() !== null;
+    if (f.band && (f.pull > 0.02 || f.bolt >= 0)) {
+      const len = f.pull * TEACH.pullPx;
+      this._band.show(m, g.anchor, finger, g.angle, Math.min(1, f.pull), len);
+      this._line.show([m, g.tip], g.tip, hot, this._clock, 0.4 + 0.6 * f.pull);
+      const back = 18 + (len / CTL.maxPullPx) * CTL.pouchBackPx;
+      this._glow
+        .setVisible(true)
+        .setPosition(m.x - Math.cos(g.angle) * back, m.y - Math.sin(g.angle) * back)
+        .setAlpha((0.4 + 0.6 * f.pull) * (0.8 + 0.2 * Math.sin(this._clock / 90)))
+        .setScale(BAKED_SCALE * (0.8 + 0.8 * f.pull));
+    } else {
+      this._band.hide();
+      this._line.hide();
+      this._glow.setVisible(false);
+    }
+    // The target pulses the whole time the hand is out, and flashes when the drop lands.
+    this._ring
+      .setVisible(hot && (f.hand > 0 || f.flash > 0))
+      .setPosition(g.tip.x, g.tip.y)
+      .setScale(BAKED_SCALE * (1 + 0.1 * Math.sin(this._clock / 160) + 0.5 * f.flash))
+      .setAlpha(Math.max(f.hand, f.flash));
+    this._drop
+      .setVisible(f.bolt >= 0)
+      .setPosition(m.x + (g.tip.x - m.x) * f.bolt, m.y + (g.tip.y - m.y) * f.bolt);
+    this._hand
+      ?.setVisible(f.hand > 0)
+      .setAlpha(f.hand)
+      .setPosition(finger.x, finger.y)
+      .setScale((HAND_DISPLAY_HEIGHT / this._hand.height) * (f.down ? 0.92 : 1));
+  }
+
+  destroy(): void {
+    this._off.forEach((o) => o());
+    for (const o of [this._hand, this._glow, this._ring, this._drop]) o?.destroy();
+    this._line.destroy();
+    this._band.destroy();
+  }
+}

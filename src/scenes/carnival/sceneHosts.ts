@@ -20,7 +20,7 @@ import { railAssistTargets } from './rails/railAssist';
 import { powerTier } from './powerRules';
 import type { TargetField } from './TargetField';
 import { view } from '../../utils/view';
-import type { FirstHand } from './FirstHand';
+import type { HintHand } from './FirstHand';
 
 /** What the scene lends its hosts: live views of its parts. */
 export interface ScenePieces {
@@ -35,7 +35,7 @@ export interface ScenePieces {
   hits(): CarnivalHits;
   boss(): CarnivalBoss | null;
   rig(): BarrelRig | null;
-  hand(): FirstHand | null;
+  hand(): HintHand | null;
   hittables(): Hittable[];
   bounds(): Bounds;
   begin(): void;

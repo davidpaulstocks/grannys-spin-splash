@@ -24,11 +24,10 @@ export const DRAIN_TINT = 0x9aa0b4;
 export const DRAIN_ALPHA = 0.6;
 
 /** Cage and creature layout: height share of the field, creature height inside it, and where the three padlocks hang. */
-export const CAGE_HEIGHT_SHARE = 0.5;
 export const CREATURE_SHARE = 0.74;
 export const PADLOCK_X_SHARES: readonly number[] = [0.3, 0.5, 0.7];
 export const PADLOCK_Y_SHARE = 0.8;
-export const PADLOCK_HEIGHT_SHARE = 0.17;
+export const PADLOCK_HEIGHT_SHARE = 0.22;
 export const CAGE_ASPECT = 286 / 360;
 export const PADLOCK_ASPECT = 256 / 360;
 export const CAGE_DROP_FROM_PX = 420;
@@ -43,8 +42,6 @@ export const CELEBRATE_MS = 3000;
 
 export const LIT_DEPTH = 30;
 /** While a padlock can be sprayed the cage swells this much and steps this far toward the player. */
-export const PRESENCE_SCALE = 1.6;
-export const GLIDE_PX = 40;
 export const FLASH_MS = 90;
 export const FLASH_TINT = 0xfff0b0;
 export const ARC_CELEBRATE_MS = ARC.dropMs * 10;

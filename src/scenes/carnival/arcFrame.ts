@@ -1,0 +1,23 @@
+/** One frame of the story's stage: the cage's padlock logic, the cage and the drama rig. */
+
+import type { ArcStage } from './ArcStage';
+import type { CageController } from './CageController';
+import { lockProgress } from './arcRules';
+import type { CarnivalState } from './carnivalState';
+import type { DramaRig } from './rig/DramaRig';
+
+export interface ArcParts {
+  readonly state: CarnivalState;
+  readonly arc: ArcStage | null;
+  readonly cage: CageController | null;
+  readonly drama: DramaRig | null;
+}
+
+/** `coldClockMs` is the cold open's own clock for the cage, when one is playing; `dt` is real seconds. */
+export function arcFrame(p: ArcParts, coldClockMs: number | undefined, dt: number): void {
+  const { state: s, arc } = p;
+  if (!arc) return;
+  p.cage?.update(dt, lockProgress(s.kills, s.drenches, s.roundMs), s.round);
+  arc.update(dt, coldClockMs ?? s.roundMs, arc.broken);
+  p.drama?.update(dt * 1000);
+}
