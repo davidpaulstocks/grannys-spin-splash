@@ -63,7 +63,12 @@ export class StickControl implements Scheme {
   }
 
   private _box(): { left: number; top: number; right: number; bottom: number } {
-    return { left: view.left + 40, right: view.right - 40, top: view.top + 160, bottom: view.bottom - 330 };
+    return {
+      left: view.left + 40,
+      right: view.right - 40,
+      top: view.top + 160,
+      bottom: view.bottom - 330,
+    };
   }
 
   update(dtMs: number): void {
@@ -74,16 +79,25 @@ export class StickControl implements Scheme {
     }
     if (!this._push) this._held = false;
     if (this._push) {
-      this._cursor = easeStep(this._cursor, stickTarget(this._base, this._push, this._box()), dtMs / 1000);
+      this._cursor = easeStep(
+        this._cursor,
+        stickTarget(this._base, this._push, this._box()),
+        dtMs / 1000,
+      );
     }
     // A mouse moving (not touch) owns the aim while it moves; the stick owns it otherwise.
     if (this._fire.touch || this._push) this._fire.aimAt(this._cursor.x, this._cursor.y, true);
     const host = this._fire.host;
     const m = host.muzzle();
-    const path = previewPath(m, Math.atan2(this._fire.aimY - m.y, this._fire.aimX - m.x), host.hittables(), {
-      reach: BOLT_RADIUS,
-      ricochet: tierSpec(host.tier()).ricochet,
-    });
+    const path = previewPath(
+      m,
+      Math.atan2(this._fire.aimY - m.y, this._fire.aimX - m.x),
+      host.hittables(),
+      {
+        reach: BOLT_RADIUS,
+        ricochet: tierSpec(host.tier()).ricochet,
+      },
+    );
     this._line.show(path.points, path.end, path.hit !== null, this._clock, 0.55);
   }
 

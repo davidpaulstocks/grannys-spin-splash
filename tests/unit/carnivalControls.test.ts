@@ -1,10 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
-import { fixtureAt, resolveTapAim, type AimEntry } from '../../src/scenes/carnival/controls/aimRules';
+import { cageAssist } from '../../src/scenes/carnival/cageRules';
+import { assistedAim } from '../../src/scenes/carnival/powerRules';
+import {
+  fixtureAt,
+  insideAny,
+  resolveTapAim,
+  type AimEntry,
+} from '../../src/scenes/carnival/controls/aimRules';
 import { CTL } from '../../src/scenes/carnival/controls/controls.data';
 import { dotsAlong, previewPath } from '../../src/scenes/carnival/controls/previewRules';
 import {
   assistLine,
+  cagePull,
   burstFor,
   pullFrom,
   rayToBox,
@@ -21,6 +29,10 @@ const egg: AimEntry = { id: -101, t: { x: 430, y: 804, r: 70, fixed: true } };
 const duck: AimEntry = { id: 1, t: { x: 650, y: 700, r: 40 } };
 
 describe('tap aim on a prop (the bottom-props bug)', () => {
+  it('root cause: the old assist, which knew only creatures, dragged a tap off the prop', () => {
+    const old = assistedAim(430, 804, [duck.t], 1, true);
+    expect(Math.hypot(old.x - 430, old.y - 804)).toBeGreaterThan(egg.t.r);
+  });
   it('a tap on a prop is never pulled onto a creature nearby', () => {
     const r = resolveTapAim(430, 804, [duck, egg], { first: false, strength: 1, touch: true });
     expect(r).toEqual({ x: 430, y: 804, fixed: true });
@@ -40,6 +52,26 @@ describe('tap aim on a prop (the bottom-props bug)', () => {
   });
 });
 
+describe('the lit cage and the bottom props (root cause)', () => {
+  const cage = { x: 640, y: 470, r: 150, reach: 180 };
+  it('the cage assist swallowed a tap on a prop standing near its base', () => {
+    const pulled = cageAssist({ x: 340, y: 575 }, cage, cage.reach);
+    expect(pulled).toEqual({ x: 640, y: 470 });
+  });
+  it('a press inside a prop or creature is never given to the cage', () => {
+    expect(
+      insideAny(340, 575, [{ id: -101, t: { x: 340, y: 575, r: 70, fixed: true } }]),
+    ).not.toBeNull();
+    expect(insideAny(500, 300, [{ id: 1, t: { x: 340, y: 575, r: 70 } }])).toBeNull();
+  });
+  it('a sling line near the cage is turned onto it, but not one running through a prop', () => {
+    const o = { x: 640, y: 700 };
+    expect(cagePull(o, -Math.PI / 2 + 0.3, cage, [])).toBeCloseTo(-Math.PI / 2, 1);
+    const prop = { id: -1, t: { x: 640 - 150, y: 700 - 150, r: 70, fixed: true } };
+    expect(cagePull(o, Math.atan2(-150, -150), cage, [prop])).toBeNull();
+  });
+});
+
 describe('sling pull', () => {
   it('goes opposite the drag', () => {
     const p = pullFrom({ x: 500, y: 400 }, { x: 500, y: 500 });
@@ -54,7 +86,11 @@ describe('sling pull', () => {
   it('a forgiving pull is never weak and is full sooner', () => {
     const light = pullFrom({ x: 0, y: 0 }, { x: 0, y: CTL.minPullPx + 1 }, true);
     expect(light.power).toBeGreaterThanOrEqual(CTL.forgivingFloor);
-    const mid = pullFrom({ x: 0, y: 0 }, { x: 0, y: CTL.minPullPx + 0.6 * (CTL.maxPullPx - CTL.minPullPx) }, true);
+    const mid = pullFrom(
+      { x: 0, y: 0 },
+      { x: 0, y: CTL.minPullPx + 0.6 * (CTL.maxPullPx - CTL.minPullPx) },
+      true,
+    );
     expect(mid.power).toBe(1);
   });
   it('power sets the burst', () => {
@@ -99,7 +135,9 @@ describe('line assist', () => {
     expect(a.fixed).toBe(true);
   });
   it('rayToBox stops at the edge', () => {
-    expect(rayToBox({ x: 100, y: 100 }, 0, { left: 0, top: 0, right: 300, bottom: 300 })).toBeCloseTo(200);
+    expect(
+      rayToBox({ x: 100, y: 100 }, 0, { left: 0, top: 0, right: 300, bottom: 300 }),
+    ).toBeCloseTo(200);
   });
 });
 
@@ -120,7 +158,15 @@ describe('preview path', () => {
     expect(p.hit).toBeNull();
   });
   it('spaces dots evenly along the path', () => {
-    const d = dotsAlong([{ x: 0, y: 0 }, { x: 100, y: 0 }], 30, 0, 10);
+    const d = dotsAlong(
+      [
+        { x: 0, y: 0 },
+        { x: 100, y: 0 },
+      ],
+      30,
+      0,
+      10,
+    );
     expect(d.map((q) => q.x)).toEqual([30, 60, 90]);
   });
 });

@@ -126,7 +126,31 @@ export function rayToBox(
 ): number {
   const ux = Math.cos(angle);
   const uy = Math.sin(angle);
-  const tx = ux > 1e-6 ? (box.right - origin.x) / ux : ux < -1e-6 ? (box.left - origin.x) / ux : Infinity;
-  const ty = uy > 1e-6 ? (box.bottom - origin.y) / uy : uy < -1e-6 ? (box.top - origin.y) / uy : Infinity;
+  const tx =
+    ux > 1e-6 ? (box.right - origin.x) / ux : ux < -1e-6 ? (box.left - origin.x) / ux : Infinity;
+  const ty =
+    uy > 1e-6 ? (box.bottom - origin.y) / uy : uy < -1e-6 ? (box.top - origin.y) / uy : Infinity;
   return Math.max(0, Math.min(tx, ty));
+}
+
+/**
+ * A shot line passing within `reach` of the edge of the lit cage is turned all the way onto it (the
+ * tap's cage assist, for a line); not when the line already runs through a creature, a prop or the Gong.
+ */
+export function cagePull(
+  origin: Pt,
+  angle: number,
+  cage: { x: number; y: number; r: number; reach: number },
+  entries: readonly AimEntry[],
+): number | null {
+  const ux = Math.cos(angle);
+  const uy = Math.sin(angle);
+  const through = (e: { x: number; y: number; r: number }): boolean => {
+    const rx = e.x - origin.x;
+    const ry = e.y - origin.y;
+    return rx * ux + ry * uy > 0 && Math.abs(rx * uy - ry * ux) <= e.r;
+  };
+  if (!through({ ...cage, r: cage.r + cage.reach })) return null;
+  if (entries.some((e) => through(e.t))) return null;
+  return Math.atan2(cage.y - origin.y, cage.x - origin.x);
 }

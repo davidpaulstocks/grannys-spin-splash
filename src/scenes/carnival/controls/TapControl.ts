@@ -15,8 +15,7 @@ export class TapControl implements Scheme {
     touchToo = true,
   ) {
     const input = _scene.input;
-    const ok = (p: Phaser.Input.Pointer): boolean =>
-      (touchToo || !p.wasTouch) && !isClaimed(p.id);
+    const ok = (p: Phaser.Input.Pointer): boolean => (touchToo || !p.wasTouch) && !isClaimed(p.id);
     const move = (p: Phaser.Input.Pointer): void => {
       if (ok(p)) _fire.aimAt(p.worldX, p.worldY, p.wasTouch);
     };

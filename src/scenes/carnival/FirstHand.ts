@@ -23,7 +23,10 @@ function startFor(v: CtlVariant): [number, number] {
 }
 
 /** What the hand does: a press, a pull straight back (down), a small push of the stick. */
-const MOVES: Record<CtlVariant, { dx: number; dy: number; ms: number; yoyo: boolean; hold: number }> = {
+const MOVES: Record<
+  CtlVariant,
+  { dx: number; dy: number; ms: number; yoyo: boolean; hold: number }
+> = {
   tap: { dx: 0, dy: PRESS_PX, ms: PRESS_MS, yoyo: true, hold: 0 },
   flick: { dx: 0, dy: PRESS_PX, ms: PRESS_MS, yoyo: true, hold: 0 },
   sling: { dx: 0, dy: 150, ms: 800, yoyo: false, hold: 250 },

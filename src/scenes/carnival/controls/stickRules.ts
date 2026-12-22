@@ -15,8 +15,14 @@ export function stickTarget(base: Pt, push: Pt, box: Box): Pt {
   const live = Math.hypot(push.x, push.y) > CTL.stickDead;
   if (!live) return { x: base.x, y: base.y };
   return {
-    x: Math.min(box.right, Math.max(box.left, base.x + push.x * (box.right - box.left) * CTL.stickRange)),
-    y: Math.min(box.bottom, Math.max(box.top, base.y + push.y * (box.bottom - box.top) * CTL.stickRange)),
+    x: Math.min(
+      box.right,
+      Math.max(box.left, base.x + push.x * (box.right - box.left) * CTL.stickRange),
+    ),
+    y: Math.min(
+      box.bottom,
+      Math.max(box.top, base.y + push.y * (box.bottom - box.top) * CTL.stickRange),
+    ),
   };
 }
 

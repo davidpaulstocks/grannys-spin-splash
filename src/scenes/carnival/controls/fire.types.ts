@@ -53,10 +53,11 @@ export interface FireHost {
   beforeFirstShot(aimX: number, aimY: number): void;
   /** The aim pulled onto a sprayable cage when near one (else null). */
   cageAim?(x: number, y: number): { x: number; y: number } | null;
+  /** The lit cage target and how far from its edge an aim is pulled onto it (null when none is lit). */
+  cageTarget?(): { x: number; y: number; r: number; reach: number } | null;
   /** A shot has left the muzzle. */
   onShot(first: boolean, aimX: number, aimY: number, touch: boolean): void;
 }
-
 
 /** How one shot differs from a plain press at the aim. */
 export interface ShotOptions {
@@ -72,6 +73,8 @@ export interface ShotOptions {
   /** Angle offsets, one bolt each. */
   spread?: readonly number[];
   sizeMul?: number;
+  /** The bolt flies over everything to the cage (a line aim pulled onto the lit cage). */
+  cageOnly?: boolean;
   /** No sound, kick or begin: a bolt of a fan beyond the first. */
   quiet?: boolean;
 }

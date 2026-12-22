@@ -23,7 +23,7 @@ export const CTL = {
   /** Where the line the water takes ends when nothing is on it. */
   farPx: 1800,
   /** The aim point given to the rig while pulling, from the muzzle. */
-  rigLookPx: 420,
+  rigLookPx: 150,
   /** Preview: the dots' spacing, depth, and the most dots. */
   dotGapPx: 30,
   dotMax: 40,

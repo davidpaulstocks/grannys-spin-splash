@@ -125,6 +125,11 @@ export function fireHost(p: ScenePieces): FireHost {
       const t = c?.target();
       return c && t ? cageAssist({ x, y }, t, c.assistRadius) : null;
     },
+    cageTarget: () => {
+      const c = p.cage();
+      const t = c?.target();
+      return c && t ? { ...t, reach: c.assistRadius } : null;
+    },
     runMs: () => p.state.runMs,
     chain: () => p.combo.chain,
     tier: () => Math.max(p.state.lendTier, powerTier(p.combo.chain, p.state.runMs)),

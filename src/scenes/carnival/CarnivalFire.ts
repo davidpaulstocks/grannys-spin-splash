@@ -9,7 +9,7 @@ import { BOLT_CAP, BOLT_OVERSHOOT, BOLT_RADIUS, BOLT_SPEED } from './carnival.da
 import { FIRE_INTERVAL_MS, TOUCH_HIT_SCALE } from './carnival.data';
 import { RICOCHET_RANGE } from './power.data';
 import { assistStrength, homeAngle, tierSpec } from './powerRules';
-import { resolveTapAim } from './controls/aimRules';
+import { insideAny, resolveTapAim } from './controls/aimRules';
 import { createControls, type ControlScheme } from './controls/ControlScheme';
 import type { Bolt, FireHost, Hittable, ShotOptions } from './controls/fire.types';
 
@@ -116,18 +116,22 @@ export class CarnivalFire {
     const first = this._shots === 0;
     if (first) this._host.beforeFirstShot(this.aimX, this.aimY);
     const strength = first || o.forgiving ? 1 : assistStrength(this._host.runMs());
+    const entries = o.resolved ? [] : this._host.assistTargets();
     const r = o.resolved
       ? { x: this.aimX, y: this.aimY, fixed: o.fixed ?? false }
-      : resolveTapAim(this.aimX, this.aimY, this._host.assistTargets(), {
+      : resolveTapAim(this.aimX, this.aimY, entries, {
           first,
           strength,
           touch: this.touch || !!o.forgiving,
         });
     let { x: ax, y: ay } = r;
-    const caged = first || o.resolved ? null : this._host.cageAim?.(ax, ay);
+    // The lit cage takes a press near it, but never one that is on a creature, a prop or the Gong:
+    // the bottom props stand within the cage's pull, which used to swallow every tap on them.
+    const onThing = r.fixed || insideAny(this.aimX, this.aimY, entries) !== null;
+    const caged = first || o.resolved || onThing ? null : this._host.cageAim?.(ax, ay);
     if (caged) ({ x: ax, y: ay } = caged);
     bolt.press = press;
-    bolt.cageOnly = !!caged;
+    bolt.cageOnly = !!caged || !!o.cageOnly;
     bolt.fixed = r.fixed && !caged;
     const m = this._host.muzzle();
     bolt.alive = true;

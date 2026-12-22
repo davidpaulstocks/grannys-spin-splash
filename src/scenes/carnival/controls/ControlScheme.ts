@@ -77,6 +77,11 @@ export function createControls(scene: Phaser.Scene, fire: CarnivalFire): Control
     touch: LOW_POWER,
   });
   const scheme = new ControlScheme(scene, fire, variant);
-  if (TEST_LINKS_ENABLED) new CtlSwitch(scene, () => scheme.variant, (v) => scheme.setVariant(v));
+  if (TEST_LINKS_ENABLED)
+    new CtlSwitch(
+      scene,
+      () => scheme.variant,
+      (v) => scheme.setVariant(v),
+    );
   return scheme;
 }

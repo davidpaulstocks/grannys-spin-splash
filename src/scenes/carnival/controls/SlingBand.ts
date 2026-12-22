@@ -58,8 +58,18 @@ export class SlingBand {
     const back = 18 + (length / CTL.maxPullPx) * CTL.pouchBackPx;
     const pouch = { x: muzzle.x - ux * back, y: muzzle.y - uy * back };
     const side = { x: -uy * CTL.bandSpreadPx, y: ux * CTL.bandSpreadPx };
-    this._bar(this._bands[0] as Phaser.GameObjects.Image, { x: muzzle.x + side.x, y: muzzle.y + side.y }, pouch, THICK);
-    this._bar(this._bands[1] as Phaser.GameObjects.Image, { x: muzzle.x - side.x, y: muzzle.y - side.y }, pouch, THICK);
+    this._bar(
+      this._bands[0] as Phaser.GameObjects.Image,
+      { x: muzzle.x + side.x, y: muzzle.y + side.y },
+      pouch,
+      THICK,
+    );
+    this._bar(
+      this._bands[1] as Phaser.GameObjects.Image,
+      { x: muzzle.x - side.x, y: muzzle.y - side.y },
+      pouch,
+      THICK,
+    );
     this._bar(this._tether, anchor, finger, 6);
     const full = power >= 0.98;
     this._pouch

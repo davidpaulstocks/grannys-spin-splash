@@ -3,6 +3,7 @@
 import type Phaser from 'phaser';
 
 import type { CarnivalFire } from '../CarnivalFire';
+import { view } from '../../../utils/view';
 import { CTL } from './controls.data';
 import { PreviewLine } from './PreviewLine';
 import { planShot } from './shotPlan';
@@ -17,13 +18,18 @@ export class SlingControl implements Scheme {
   private _anchor: Pt = { x: 0, y: 0 };
   private _finger: Pt = { x: 0, y: 0 };
   private _pull: Pull | null = null;
+  /** The line the last frame's preview drew (read by the dev checks). */
+  lastPlan: { angle: number; fixed: boolean; hit: string | null } | null = null;
   private _clock = 0;
+  /** Where the muzzle stood before any pull: the rig's look point is measured from here. */
+  private readonly _restY: number;
   private readonly _off: (() => void)[] = [];
 
   constructor(
     private readonly _scene: Phaser.Scene,
     private readonly _fire: CarnivalFire,
   ) {
+    this._restY = _fire.host.muzzle().y;
     this._line = new PreviewLine(_scene);
     this._band = new SlingBand(_scene);
     const input = _scene.input;
@@ -78,6 +84,7 @@ export class SlingControl implements Scheme {
     this._fire.shootAt(plan.point.x, plan.point.y, {
       resolved: true,
       fixed: plan.fixed,
+      cageOnly: plan.cageOnly,
       forgiving: this._forgiving(),
       spread: burst.spread,
       sizeMul: burst.sizeMul,
@@ -97,13 +104,22 @@ export class SlingControl implements Scheme {
     if (this._id === null || !pull?.active) return this._clear();
     const m = this._fire.host.muzzle();
     const plan = planShot(this._fire.host, this._fire.shots, pull.angle, this._forgiving());
+    this.lastPlan = { angle: plan.angle, fixed: plan.fixed, hit: plan.preview.hit?.kind ?? null };
     // The rig turns the way the water will go.
+    // (measured from the screen's middle, not the live muzzle: the rig slides toward its aim, and a
+    // point measured from a sliding muzzle would run away).
     this._fire.aimAt(
-      m.x + Math.cos(plan.angle) * CTL.rigLookPx,
-      m.y + Math.sin(plan.angle) * CTL.rigLookPx,
+      view.centreX + Math.cos(plan.angle) * CTL.rigLookPx,
+      this._restY + Math.sin(plan.angle) * CTL.rigLookPx,
       this._fire.touch,
     );
-    this._line.show(plan.preview.points, plan.preview.end, plan.preview.hit !== null, this._clock, 0.4 + 0.6 * pull.power);
+    this._line.show(
+      plan.preview.points,
+      plan.preview.end,
+      plan.preview.hit !== null,
+      this._clock,
+      0.4 + 0.6 * pull.power,
+    );
     this._band.show(m, this._anchor, this._finger, plan.angle, pull.power, pull.length);
   }
 

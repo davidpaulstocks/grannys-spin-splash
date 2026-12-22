@@ -63,3 +63,17 @@ export function resolveTapAim(
   );
   return { x: pulled.x, y: pulled.y, fixed: fixtureAt(pulled.x, pulled.y, entries) !== null };
 }
+
+/** The entry (creature, prop or the Gong) the point is inside of, if any. */
+export function insideAny(x: number, y: number, entries: readonly AimEntry[]): AimEntry | null {
+  let best: AimEntry | null = null;
+  let bestGap = 0;
+  for (const e of entries) {
+    const gap = Math.hypot(x - e.t.x, y - e.t.y) - e.t.r;
+    if (gap <= bestGap) {
+      best = e;
+      bestGap = gap;
+    }
+  }
+  return best;
+}
