@@ -54,7 +54,6 @@ import { startPlay } from '../show/showState';
 import type { Bounds } from './behaviours';
 
 export const CARNIVAL_SCENE = 'CarnivalScene';
-
 export abstract class CarnivalBase extends Phaser.Scene {
   protected _placeId = 'garden';
   protected _gunId = DEFAULT_GUN_ID;
