@@ -13,6 +13,7 @@ import type { CarnivalHits } from './CarnivalHits';
 import type { CarnivalHud } from './CarnivalHud';
 import type { Combo } from './carnivalRules';
 import type { CarnivalState } from './carnivalState';
+import { gongAssistTargets } from './gong/gongAssist';
 import { powerTier } from './powerRules';
 import type { TargetField } from './TargetField';
 import { view } from '../../utils/view';
@@ -54,6 +55,10 @@ export function routeBolt(
   const dx = Math.cos(b.angle);
   const dy = Math.sin(b.angle);
   const boss = p.boss();
+  if (h.kind === 'gong') {
+    (h.ref as { strike(): void }).strike();
+    return;
+  }
   if (h.kind === 'missile') {
     const m = boss?.missiles.find((q) => q.id === h.id);
     if (m && boss) p.hits().shootMissile(boss, m);
@@ -87,11 +92,13 @@ export function fireHost(p: ScenePieces): FireHost {
     hittables: () => p.hittables(),
     onHit: (h, b, off, px, py) => routeBolt(p, h, b, off, px, py),
     muzzle,
-    assistTargets: () =>
-      p
+    assistTargets: () => [
+      ...p
         .field()
         .list.filter((t) => t.solid)
         .map((t) => ({ id: t.id, t: { x: t.x, y: t.y, r: t.hitRadius } })),
+      ...gongAssistTargets(),
+    ],
     runMs: () => p.state.runMs,
     chain: () => p.combo.chain,
     tier: () => powerTier(p.combo.chain, p.state.runMs),

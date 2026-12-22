@@ -20,11 +20,17 @@ import { assistStrength } from './carnival/powerRules';
 import { debugApi } from './carnival/carnivalDebugApi';
 import { CarnivalBase } from './carnival/CarnivalBase';
 import { stopPlay } from './show/showState';
+import { GongController } from './carnival/gong/GongController';
+import { gongArmFrom } from './carnival/gong/gongRules';
+import { pageSearch } from '../systems/testSave';
 
 const SPEED_UP_FIRST_S = 0.5;
 const SINGER_SEATS_QUIET = [1, 3, 5];
 
 export class CarnivalScene extends CarnivalBase {
+  /** The Gong (`?arm=gong:on`, test builds only); null when the arm is off. */
+  private _gong: GongController | null = null;
+
   override update(time: number, delta: number): void {
     if (!this._built) return;
     const s = this.state;
@@ -84,6 +90,7 @@ export class CarnivalScene extends CarnivalBase {
     for (const t of ev.escaped) this._hits.escaped(t);
     for (const k of ev.knocks) if (k.victim.def.kind !== 'singer') this._hits.knock(k.by, k.victim);
     this._arcFrame(dtReal);
+    this._gongFrame(delta);
     this._buildHittables();
     this._fire.update(dtW, time);
     this._boss?.update(dtW);
@@ -137,6 +144,25 @@ export class CarnivalScene extends CarnivalBase {
 
   protected _buildHittables(): void {
     this._hittables = this._pool.build(this._field.list, this._boss);
+    // Pointing at the Gong, bolts fly over everything else: the boredom button must always work.
+    if (this._gong?.aimedAt(this._fire.aimX, this._fire.aimY))
+      this._hittables = [this._gong.hittable];
+    else if (this._gong) this._hittables.push(this._gong.hittable);
+  }
+
+  /** Makes the Gong on the first frame when the arm is on, then runs it. */
+  protected _gongFrame(delta: number): void {
+    if (!this._gong && gongArmFrom(pageSearch()) === 'on') {
+      this._gong = new GongController({
+        scene: this,
+        state: this.state,
+        director: this._director,
+        field: this._field,
+        fx: this._fx,
+        audio: this._audio,
+      });
+    }
+    this._gong?.update(delta);
   }
 
   protected _startBoss(): void {
@@ -207,5 +233,7 @@ export class CarnivalScene extends CarnivalBase {
     this.input.setDefaultCursor('default');
     audioBus.fadeOut(200);
     this._field?.clear();
+    this._gong?.destroy();
+    this._gong = null;
   }
 }

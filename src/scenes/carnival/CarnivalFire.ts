@@ -22,8 +22,8 @@ export interface Hittable {
   y: number;
   r: number;
   id: number;
-  /** 'target' or 'missile'. */
-  kind: 'target' | 'missile';
+  /** 'target', 'missile' or 'gong' (the Gong's own record: `ref` is its strike handler). */
+  kind: 'target' | 'missile' | 'gong';
   ref: unknown;
 }
 
