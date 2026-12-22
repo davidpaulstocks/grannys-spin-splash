@@ -8,12 +8,11 @@ import { COLOUR } from '../../utils/colour';
 import { textStyle } from '../../utils/typography';
 import { view } from '../../utils/view';
 import { ART } from './carnivalArt';
+import { CoinFx } from './coins/CoinFx';
+import { ImpactFx } from './impact/ImpactFx';
 import { WaterFx } from './water/WaterFx';
 import {
-  COIN_HOME_AFTER,
-  COIN_HOME_PULL,
   CONFETTI,
-  DEPTH_FX,
   DEPTH_TEXT,
   TRAIL_LIFE,
   makePool,
@@ -21,7 +20,6 @@ import {
   type Particle,
 } from './fxPool';
 import {
-  COIN_CAP,
   DROPLET_CAP,
   KICK_SHAKE,
   KICK_SHAKE_BIG,
@@ -36,9 +34,12 @@ const FLOAT_EDGE_PX = 8;
 export class CarnivalFx {
   /** The water bombs' burst, stain and puddle effects. */
   readonly water: WaterFx;
+  /** The hit's flash, shockwave, spray and camera nudge. */
+  readonly impact: ImpactFx;
+  /** The painted flying coins. */
+  readonly coinFx: CoinFx;
   private readonly _drops: Particle[];
   private readonly _rings: Particle[];
-  private readonly _coins: Particle[];
   private readonly _texts: FloatText[];
   /** Where flying coins go, and what to do as each arrives. */
   counter = { x: 120, y: 40 };
@@ -49,8 +50,12 @@ export class CarnivalFx {
     this.water = new WaterFx(_scene);
     this._drops = makePool(_scene, ART.droplet, DROPLET_CAP, BAKED_SCALE);
     this._rings = makePool(_scene, ART.ring, RING_CAP, BAKED_SCALE);
-    this._coins = makePool(_scene, ART.coin, COIN_CAP, BAKED_SCALE);
-    for (const c of this._coins) c.img.setDepth(DEPTH_FX + 1);
+    this.impact = new ImpactFx(_scene);
+    this.coinFx = new CoinFx(
+      _scene,
+      () => this.counter,
+      () => this.onCoinArrive?.(),
+    );
     this._texts = Array.from({ length: TEXT_CAP }, () => ({
       text: _scene.add
         .text(0, 0, '', textStyle('displayM', '#FFC93C', '#1F2138'))
@@ -140,56 +145,17 @@ export class CarnivalFx {
 
   /** `n` coins burst out of (x, y) and fly to the counter. */
   coins(x: number, y: number, n: number): void {
-    for (let i = 0; i < n; i++) {
-      const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
-      const sp = 260 + Math.random() * 380;
-      this._emit(this._coins, x, y, {
-        vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp,
-        g: 1300,
-        max: 1.6,
-        s0: 1.15,
-        s1: 0.8,
-        spin: 6,
-        homeAt: COIN_HOME_AFTER + i * 0.025,
-      });
-    }
+    this.coinFx.burst(x, y, n);
   }
 
   /** A shower of coins falling from the top across the screen (the boss's defeat). */
   coinRain(n: number): void {
-    for (let i = 0; i < n; i++) {
-      this._emit(
-        this._coins,
-        view.left + Math.random() * view.width,
-        view.top - 20 - Math.random() * 300,
-        {
-          vx: (Math.random() - 0.5) * 80,
-          vy: 300 + Math.random() * 300,
-          g: 500,
-          max: 1.7,
-          s0: 1.3,
-          s1: 1,
-          spin: 5,
-          homeAt: 1.0 + Math.random() * 0.4,
-        },
-      );
-    }
+    this.coinFx.rain(n, view.left, view.width, view.top);
   }
 
   /** A coin flies out of the counter toward (x, y) (a thief's or missile's take). */
   coinsFromCounter(toX: number, toY: number, n: number): void {
-    for (let i = 0; i < n; i++) {
-      const p = this._emit(this._coins, this.counter.x, this.counter.y, {
-        vx: (toX - this.counter.x) * 1.6 + (Math.random() - 0.5) * 200,
-        vy: (toY - this.counter.y) * 1.6 - 120,
-        max: 0.8,
-        s0: 1,
-        s1: 0.6,
-        spin: 8,
-      });
-      if (p) p.g = 200;
-    }
+    this.coinFx.fromCounter(toX, toY, n);
   }
 
   /** A word that floats up and fades. */
@@ -224,9 +190,10 @@ export class CarnivalFx {
   /** Steps every particle by `dt` real seconds. */
   update(dt: number): void {
     this.water.update(dt);
-    this._step(this._drops, dt, false);
-    this._step(this._rings, dt, false);
-    this._step(this._coins, dt, true);
+    this._step(this._drops, dt);
+    this._step(this._rings, dt);
+    this.coinFx.update(dt);
+    this.impact.update(dt);
     for (const t of this._texts) {
       if (!t.on) continue;
       t.life += dt;
@@ -239,33 +206,18 @@ export class CarnivalFx {
     }
   }
 
-  private _step(pool: Particle[], dt: number, coin: boolean): void {
+  private _step(pool: Particle[], dt: number): void {
     for (const p of pool) {
       if (!p.on) continue;
       p.life += dt;
-      if (coin && p.life >= p.homeAt) {
-        const dx = this.counter.x - p.img.x;
-        const dy = this.counter.y - p.img.y;
-        const d = Math.hypot(dx, dy) || 1;
-        p.vx += (dx / d) * COIN_HOME_PULL * dt;
-        p.vy += (dy / d) * COIN_HOME_PULL * dt;
-        p.vx *= 0.9;
-        p.vy *= 0.9;
-        if (d < 36) {
-          this._kill(p);
-          this.onCoinArrive?.();
-          continue;
-        }
-      } else {
-        p.vy += p.g * dt;
-      }
+      p.vy += p.g * dt;
       p.img.x += p.vx * dt;
       p.img.y += p.vy * dt;
       p.img.rotation += p.spin * dt;
       const k = Math.min(1, p.life / p.max);
       const s = (p.s0 + (p.s1 - p.s0) * k) * BAKED_SCALE;
       p.img.setScale(s);
-      if (!coin) p.img.setAlpha(1 - k * k);
+      p.img.setAlpha(1 - k * k);
       if (p.life >= p.max) this._kill(p);
     }
   }
@@ -277,7 +229,9 @@ export class CarnivalFx {
 
   destroy(): void {
     this.water.destroy();
-    for (const p of [...this._drops, ...this._rings, ...this._coins]) p.img.destroy();
+    this.impact.destroy();
+    this.coinFx.destroy();
+    for (const p of [...this._drops, ...this._rings]) p.img.destroy();
     for (const t of this._texts) t.text.destroy();
   }
 }

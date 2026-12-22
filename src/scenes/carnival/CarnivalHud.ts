@@ -7,6 +7,7 @@ import { COLOUR } from '../../utils/colour';
 import { textStyle } from '../../utils/typography';
 import { view } from '../../utils/view';
 import { ART } from './carnivalArt';
+import { bakeCarnivalCoins } from './coins/carnCoinArt';
 import { BOSS_BAR_H, BOSS_BAR_RIM_PX, bossBarLayout } from './bossBarRules';
 import { WAVES_PER_ROUND } from './carnival.data';
 
@@ -47,7 +48,7 @@ export class CarnivalHud {
     const left = view.left + MARGIN;
     const top = view.top + MARGIN;
     this._coin = scene.add
-      .image(left + 20, top + 22, ART.coin)
+      .image(left + 20, top + 22, bakeCarnivalCoins(scene).hud)
       .setDepth(DEPTH)
       .setScale(BAKED_SCALE * 1.7);
     this._gold = scene.add

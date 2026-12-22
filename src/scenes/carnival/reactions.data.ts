@@ -3,8 +3,18 @@
 import type { TargetKind } from './targets.data';
 
 export type Quality = 'graze' | 'clean' | 'bullseye';
-/** pop: swells and goes; confetti: pop with coloured paper; coinburst: spills coins; deflate: sags flat and drops; flip: tumbles up and away; fling: flies off, bounces once; spinfly: spins and flies, bounces, knocks others. */
-export type Reaction = 'pop' | 'confetti' | 'coinburst' | 'deflate' | 'flip' | 'fling' | 'spinfly';
+/** The one-hit exits: burst explodes in water and stars; fling ricochets off an edge once; spinfly is launched off the stage; flop plops and slides; popup shoots up with a ping. pop: swells and goes; confetti: pop with coloured paper; coinburst: spills coins; deflate: sags flat and drops; flip: tumbles up and away; fling: flies off, bounces once; spinfly: spins and flies, bounces, knocks others. */
+export type Reaction =
+  | 'pop'
+  | 'confetti'
+  | 'coinburst'
+  | 'deflate'
+  | 'flip'
+  | 'fling'
+  | 'spinfly'
+  | 'burst'
+  | 'flop'
+  | 'popup';
 
 /** A hit within this share of a target's hit radius from its centre is a bullseye, then clean. */
 export const BULLSEYE_SHARE = 0.3;
@@ -36,13 +46,15 @@ export const REACTIONS: Readonly<Record<TargetKind, Readonly<Record<Quality, Rea
 /** Flight of a flung target: launch speed px/s, spin rad/s, bounces, seconds it may fly. */
 export const FLIGHT: Readonly<
   Record<
-    'fling' | 'spinfly' | 'flip',
+    'fling' | 'spinfly' | 'flip' | 'flop' | 'popup',
     { speed: number; spin: number; bounces: number; seconds: number }
   >
 > = {
-  fling: { speed: 900, spin: 7, bounces: 1, seconds: 1.4 },
-  spinfly: { speed: 1500, spin: 18, bounces: 3, seconds: 2.2 },
-  flip: { speed: 420, spin: 12, bounces: 0, seconds: 1.1 },
+  fling: { speed: 900, spin: 7, bounces: 1, seconds: 0.8 },
+  spinfly: { speed: 1500, spin: 18, bounces: 0, seconds: 0.8 },
+  flip: { speed: 420, spin: 12, bounces: 0, seconds: 0.7 },
+  flop: { speed: 300, spin: 2.5, bounces: 0, seconds: 0.7 },
+  popup: { speed: 1000, spin: 6, bounces: 0, seconds: 0.6 },
 };
 /** A flung target hurts what it hits, once each; this many hit points. */
 export const KNOCK_DAMAGE = 1;
@@ -58,6 +70,9 @@ export const REACTION_WORDS: Readonly<Record<Reaction, readonly string[]>> = {
   flip: ['Wheee!', 'Whoops!'],
   fling: ['Yikes!', 'Zoom!'],
   spinfly: ['Wahey!', 'Bye bye!', 'Spin cycle!'],
+  burst: ['Kaboom!', 'Splash!', 'Splosh!'],
+  flop: ['Plop!', 'Squelch!', 'Oof!'],
+  popup: ['Ping!', 'Boing!', 'Up!'],
 };
 /** Words for a thief that gets away with the loot, and one shot down. */
 export const THIEF_ESCAPE_WORDS: readonly string[] = ['Ha ha!', 'Nyah nyah!', 'Tee hee!'];

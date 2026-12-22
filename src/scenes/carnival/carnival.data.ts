@@ -17,14 +17,14 @@ export const SUB_BOSS_AT_MS = 12000;
 
 /** Targets alive at once: the director's ceiling for wave 1 and for the last wave. */
 export const MAX_ALIVE_FIRST = 9;
-export const MAX_ALIVE_LAST = 20;
+export const MAX_ALIVE_LAST = 22;
 /** Hard cap on live target objects (pooling and frame cost). */
 export const TARGET_CAP = 28;
 /** Spawn gap, ms: wave 1 and wave 6. */
-export const SPAWN_GAP_FIRST_MS = 1050;
-export const SPAWN_GAP_LAST_MS = 480;
+export const SPAWN_GAP_FIRST_MS = 950;
+export const SPAWN_GAP_LAST_MS = 380;
 /** Targets thrown in the instant a wave begins: a base plus one per wave. */
-export const WAVE_BURST_BASE = 3;
+export const WAVE_BURST_BASE = 4;
 /** The opening burst of the whole run (action from the first second). */
 export const OPENING_BURST = 5;
 /** Singing characters on the wall at once (from SINGER_FROM_MS), and the wait before one replaces a lost one. */

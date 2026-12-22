@@ -4,6 +4,7 @@ import {
   BULLSEYE_SHARE,
   CLEAN_SHARE,
   DAMAGE_BY_QUALITY,
+  FLIGHT,
   GOLD_BY_QUALITY,
   REACTIONS,
   type Quality,
@@ -33,6 +34,6 @@ export function reactionFor(kind: TargetKind, quality: Quality): Reaction {
 }
 
 /** True for a reaction in which the body flies off (it can knock others on the way). */
-export function isFlight(reaction: Reaction): reaction is 'fling' | 'spinfly' | 'flip' {
-  return reaction === 'fling' || reaction === 'spinfly' || reaction === 'flip';
+export function isFlight(reaction: Reaction): reaction is keyof typeof FLIGHT {
+  return reaction in FLIGHT;
 }
