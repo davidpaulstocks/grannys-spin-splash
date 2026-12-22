@@ -20,6 +20,10 @@ export const CTL = {
   /** How far behind the muzzle the sling's pouch sits at a full pull, and the band's anchor spread. */
   pouchBackPx: 120,
   bandSpreadPx: 34,
+  /** Sling range: the shortest landing (a barely-pulled bomb), the curve of pull to distance, and the snap onto a target the landing is near. */
+  rangeMinPx: 90,
+  rangeCurve: 1.5,
+  snapPadPx: 28,
   /** Where the line the water takes ends when nothing is on it. */
   farPx: 1800,
   /** The aim point given to the rig while pulling, from the muzzle. */

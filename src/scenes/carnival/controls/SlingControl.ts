@@ -4,6 +4,7 @@ import type Phaser from 'phaser';
 
 import type { CarnivalFire } from '../CarnivalFire';
 import { view } from '../../../utils/view';
+import { POUCH } from '../water/waterBomb.data';
 import { CTL } from './controls.data';
 import { PreviewLine } from './PreviewLine';
 import { planShot } from './shotPlan';
@@ -14,6 +15,7 @@ import { burstFor, pullFrom, type Pt, type Pull } from './slingRules';
 export class SlingControl implements Scheme {
   private readonly _line: PreviewLine;
   private readonly _band: SlingBand;
+  private _dripAt = 0;
   private _id: number | null = null;
   private _anchor: Pt = { x: 0, y: 0 };
   private _finger: Pt = { x: 0, y: 0 };
@@ -79,10 +81,17 @@ export class SlingControl implements Scheme {
   }
 
   private _release(pull: Pull): void {
-    const plan = planShot(this._fire.host, this._fire.shots, pull.angle, this._forgiving());
+    const plan = planShot(
+      this._fire.host,
+      this._fire.shots,
+      pull.angle,
+      this._forgiving(),
+      pull.power,
+    );
     const burst = burstFor(pull.power);
     this._fire.shootAt(plan.point.x, plan.point.y, {
       resolved: true,
+      exact: true,
       fixed: plan.fixed,
       cageOnly: plan.cageOnly,
       forgiving: this._forgiving(),
@@ -103,7 +112,13 @@ export class SlingControl implements Scheme {
     const pull = this._pull;
     if (this._id === null || !pull?.active) return this._clear();
     const m = this._fire.host.muzzle();
-    const plan = planShot(this._fire.host, this._fire.shots, pull.angle, this._forgiving());
+    const plan = planShot(
+      this._fire.host,
+      this._fire.shots,
+      pull.angle,
+      this._forgiving(),
+      pull.power,
+    );
     this.lastPlan = { angle: plan.angle, fixed: plan.fixed, hit: plan.preview.hit?.kind ?? null };
     // The rig turns the way the water will go.
     // (measured from the screen's middle, not the live muzzle: the rig slides toward its aim, and a
@@ -120,7 +135,22 @@ export class SlingControl implements Scheme {
       this._clock,
       0.4 + 0.6 * pull.power,
     );
-    this._band.show(m, this._anchor, this._finger, plan.angle, pull.power, pull.length);
+    const tint = this._fire.bombTint;
+    const hang = this._band.show(
+      m,
+      this._anchor,
+      this._finger,
+      plan.angle,
+      pull.power,
+      pull.length,
+      tint,
+      this._scene.time.now,
+    );
+    // The balloon is wet: now and then a drop falls from it.
+    if (this._clock - this._dripAt > POUCH.dripGapMs) {
+      this._dripAt = this._clock;
+      this._fire.water?.drip(hang.x, hang.y, tint);
+    }
   }
 
   cross(): boolean {

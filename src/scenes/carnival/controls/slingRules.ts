@@ -34,6 +34,34 @@ export function pullFrom(anchor: Pt, pt: Pt, forgiving = false): Pull {
   return { active: len >= CTL.minPullPx, angle, power, length };
 }
 
+/**
+ * How far a pulled bomb lands, px from the muzzle: fine control near (a curve of the pull, so half
+ * a pull lands about a third of the way), the shortest at the lightest pull and `maxRange` only at a
+ * full one (`maxRange` is the way up to the top of the screen).
+ */
+export function rangeFor(power: number, maxRange: number): number {
+  const p = Math.max(0, Math.min(1, power));
+  const lo = Math.min(CTL.rangeMinPx, maxRange);
+  return lo + (maxRange - lo) * Math.pow(p, CTL.rangeCurve);
+}
+
+/**
+ * The landing point `land` pulled onto the centre of an entry whose body it touches (or is within
+ * `snapPadPx` of): the entry, or null. The nearest centre wins.
+ */
+export function snapLanding(land: Pt, entries: readonly AimEntry[]): AimEntry | null {
+  let best: AimEntry | null = null;
+  let bestGap = Infinity;
+  for (const e of entries) {
+    const gap = Math.hypot(e.t.x - land.x, e.t.y - land.y) - e.t.r;
+    if (gap <= CTL.snapPadPx && gap < bestGap) {
+      bestGap = gap;
+      best = e;
+    }
+  }
+  return best;
+}
+
 /** How many bolts and how big, from the power. */
 export function burstFor(power: number): { spread: number[]; sizeMul: number } {
   const n = CTL.burstMin + Math.round(power * (CTL.burstMax - CTL.burstMin));
