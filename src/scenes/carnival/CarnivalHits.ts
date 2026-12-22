@@ -50,7 +50,6 @@ export interface HitCtx {
 
 const pick = <T>(xs: readonly T[]): T => xs[Math.floor(Math.random() * xs.length)] as T;
 const SINGER_SEATS = [1, 3, 5, 2, 4, 6, 7, 0];
-
 export class CarnivalHits {
   private readonly _losses: CarnivalLosses;
   /** Multiplies every payment (the idle lure's shot pays half). */
