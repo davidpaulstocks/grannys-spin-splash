@@ -11,8 +11,10 @@ so swapping frames never moves the hands. Each webp is kept under 35 KB.
 No white is left behind: the paper is cut away from the tile's edge inwards, enclosed gaps (inside a ring, a frame,
 a bangle) are opened when dark outline bounds them and they are as pale and flat as paper, the same gaps in all
 three frames, and edge pixels take the colour of the ink beside them and only as much cover as they are dark, so
-no pale fringe shows on a dark background. tools/launcher-state-whites.json names the few the rule gets wrong:
-{"<id>": {"open": [[x, y], ...], "keep": [[x, y], ...]}} with x, y as shares of the rest frame's own box.
+no pale fringe shows on a dark background. tools/launcher-state-fixes.json names what the rules get wrong:
+{"<id>": {"open": [[x, y], ...], "keep": [[x, y], ...], "ties": "top"}}: enclosed patches to open or keep (x, y as
+shares of the rest frame's own box), and "ties": "top" for a launcher that throws from one cup or arm while
+something else sticks out beside it (the band is then one cord from the top of the picture, not from side to side).
 Also writes src/scenes/carnival/rig/launcherStates.data.ts (headroom and muzzle of each launcher cut so far)
 and launcherStateForks.data.ts (where the band is tied in each frame).
   python3 tools/cut-launcher-states.py [--only id,id] [--sheet contact.jpg] [--src DIR]
@@ -42,7 +44,8 @@ STATES = "abc"
 WHITE = 236  # paper: every channel at least this
 FRINGE = 214  # the pale halo JPEG leaves round the ink
 SPECK = 60  # loose pieces smaller than this many px are dropped
-WHITES = "tools/launcher-state-whites.json"
+FIXES = "tools/launcher-state-fixes.json"
+CORD = 0.03  # a one-cord band's two ties sit this far either side of the cup's middle (share of the width)
 # An enclosed white patch is a gap in the launcher (paper showing through) when it is at least GAP_MIN px,
 # GAP_RING of the 4 px round it is ink (darker than INK), and it is as pale (GAP_PALE) and flat (GAP_FLAT) as paper.
 # A patch under GAP_SMALL px needs more ink round it (GAP_RING_SMALL): a glint in an eye is not a gap.
@@ -197,13 +200,25 @@ def find_forks(alpha, a_top, a_h):
     return [xs[li] / w + INSET, ys[li] / h + INSET, xs[ri] / w - INSET, ys[ri] / h + INSET]
 
 
+def top_tie(alpha):
+    """One tie for a launcher that throws from a single cup or arm: the middle of the top of its largest piece."""
+    a = alpha > 128
+    lab, n = ndimage.label(a)
+    if n > 1:
+        a = lab == 1 + int(np.argmax(ndimage.sum(a, lab, range(1, n + 1))))
+    h, w = a.shape
+    top = int(np.argmax(a.any(axis=1)))
+    x = np.nonzero(a[top : top + 24])[1].mean() / w
+    return [x - CORD, top / h + INSET, x + CORD, top / h + INSET]
+
+
 def webp(im, quality, method=4):
     buf = io.BytesIO()
     im.save(buf, "WEBP", quality=quality, method=method)
     return buf.getvalue()
 
 
-def cut(name, a, b, c, whites):
+def cut(name, a, b, c, fixes):
     """Cuts one launcher from its three tiles; returns its data row and the three frames."""
     shape = a.shape[:2]
     rgbs = [a]
@@ -213,7 +228,7 @@ def cut(name, a, b, c, whites):
     # The paper's box first (no gaps opened), so the named points can be placed in it.
     ax0, ay0, ax1, ay1 = box(matte(a)[0])
     seeds = {
-        kind: [(ax0 + x * (ax1 - ax0), ay0 + y * (ay1 - ay0)) for x, y in whites.get(kind, [])]
+        kind: [(ax0 + x * (ax1 - ax0), ay0 + y * (ay1 - ay0)) for x, y in fixes.get(kind, [])]
         for kind in ("open", "keep")
     }
     solids, like = [], None
@@ -255,16 +270,19 @@ def cut(name, a, b, c, whites):
     w, h = size
     a_top, a_h = (ay0 - top) * k, ah * k
     alphas = [np.asarray(f)[:, :, 3] for f in small]
-    forks = [find_forks(al, a_top, a_h) for al in alphas]
-    for f in forks[1:]:  # a tip that jumps across the picture is a misreading
-        for i in (0, 2):
-            if abs(f[i] - forks[0][i]) > TIP_JUMP:
-                f[i], f[i + 1] = forks[0][i], forks[0][i + 1]
     band = alphas[0][int(a_top) : int(a_top) + 24] > 40
     xs = np.nonzero(band)[1]
     mx = xs.mean() / w if len(xs) else 0.5
-    if forks[0][2] - forks[0][0] >= MIN_APART:
-        mx = (forks[0][0] + forks[0][2]) / 2
+    if fixes.get("ties") == "top":
+        forks = [top_tie(al) for al in alphas]
+    else:
+        forks = [find_forks(al, a_top, a_h) for al in alphas]
+        for f in forks[1:]:  # a tip that jumps across the picture is a misreading
+            for i in (0, 2):
+                if abs(f[i] - forks[0][i]) > TIP_JUMP:
+                    f[i], f[i + 1] = forks[0][i], forks[0][i + 1]
+        if forks[0][2] - forks[0][0] >= MIN_APART:
+            mx = (forks[0][0] + forks[0][2]) / 2
     row = {
         "top": round(a_top / h, 3),
         "x": round(float(mx), 3),
@@ -371,7 +389,7 @@ def main():
     sheets = json.load(open(f"{args.src}/sheets.json"))
     order = [i for n in sorted(sheets, key=int) for i in sheets[n]]
     only = set(filter(None, args.only.split(",")))
-    whites = json.load(open(WHITES)) if os.path.exists(WHITES) else {}
+    fixes = json.load(open(FIXES)) if os.path.exists(FIXES) else {}
     rows = {}
     for n in sorted(sheets, key=int):
         paths = [f"{args.src}/states/sheet-{int(n):02d}-{s}.jpeg" for s in STATES]
@@ -381,7 +399,7 @@ def main():
         for i, name in enumerate(sheets[n]):
             if only and name not in only:
                 continue
-            rows[name], _ = cut(name, a[i], b[i], c[i], whites.get(name, {}))
+            rows[name], _ = cut(name, a[i], b[i], c[i], fixes.get(name, {}))
             r = rows[name]
             print(f"{name}: {r['size'][0]}x{r['size'][1]} top {r['top']} muzzle {r['x']} kb {r['kb']}")
     names = write_data(rows, order)

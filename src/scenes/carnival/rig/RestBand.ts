@@ -17,6 +17,9 @@ import {
   type Pt,
 } from './bandArt';
 
+/** The slack pouch sways this far, px, once every this many ms: the launcher is held in two live hands. */
+const SWAY = { px: 1.6, ms: 2600 };
+
 let takenBy: Phaser.Game | null = null;
 let takenAt = -1;
 
@@ -43,8 +46,10 @@ export class RestBand {
     const on = alpha > 0.02 && !(takenBy === game && takenAt === game.loop.frame);
     for (const i of [...this._bands, this._cup]) i.setVisible(on).setAlpha(alpha);
     if (!on) return;
-    layBands(this._bands, ties, rest, RUBBER);
-    layCup(this._cup, rest, angle, CUP_SCALE);
+    const k = Math.sin((this._scene.time.now / SWAY.ms) * Math.PI * 2) * SWAY.px;
+    const at = { x: rest.x - Math.cos(angle) * k, y: rest.y - Math.sin(angle) * k };
+    layBands(this._bands, ties, at, RUBBER);
+    layCup(this._cup, at, angle, CUP_SCALE);
   }
 
   destroy(): void {
