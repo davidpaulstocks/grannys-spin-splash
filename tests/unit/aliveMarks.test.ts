@@ -6,7 +6,7 @@ describe('AliveMarks', () => {
   it('reports each mark once, in order', () => {
     const a = new AliveMarks();
     expect(a.advance(14_900, true)).toEqual([]);
-    expect(a.advance(31_100, true)).toEqual([15, 30, 45]);
+    expect(a.advance(31_100, true)).toEqual([30]);
     expect(a.advance(100, true)).toEqual([]);
   });
   it('adds nothing while not live', () => {

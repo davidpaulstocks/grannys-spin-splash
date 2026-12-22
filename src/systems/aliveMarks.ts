@@ -4,7 +4,7 @@
  */
 
 /** Seconds of live play at which `alive` is reported. */
-export const ALIVE_MARKS_S: readonly number[] = [15, 30, 45, 60, 90, 120, 180, 300, 480];
+export const ALIVE_MARKS_S: readonly number[] = [30, 60, 90, 120, 180, 300, 480];
 
 const MS_PER_S = 1000;
 

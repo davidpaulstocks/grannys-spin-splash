@@ -20,6 +20,7 @@ import { gongAssistTargets } from './gong/gongAssist';
 import { leadPoint } from './aimLead';
 import { railAssistTargets } from './rails/railAssist';
 import { isSwooperId } from './rails/swoopRules';
+import { activeJeopardy, withJeopardy } from './jeopardy/jeopardyRuntime';
 import { powerTier } from './powerRules';
 import type { TargetField } from './TargetField';
 import { view } from '../../utils/view';
@@ -112,7 +113,7 @@ export function fireHost(p: ScenePieces): FireHost {
   const muzzle = (): { x: number; y: number } =>
     p.rig()?.muzzle() ?? { x: view.centreX, y: view.bottom - MUZZLE_FALLBACK_PX };
   return {
-    hittables: () => p.hittables(),
+    hittables: () => withJeopardy(p.hittables()),
     onHit: (h, b, off, px, py) => routeBolt(p, h, b, off, px, py),
     muzzle,
     assistTargets: () => [
@@ -135,8 +136,7 @@ export function fireHost(p: ScenePieces): FireHost {
         id: e.id,
         t: { ...e.t, fixed: true },
       })),
-      ...p
-        .hittables()
+      ...withJeopardy(p.hittables())
         .filter((h) => h.kind === 'prop' && !isSwooperId(h.id))
         .map((h) => ({ id: h.id, t: { x: h.x, y: h.y, r: h.r, fixed: true } })),
     ],
@@ -183,7 +183,8 @@ export function bossHost(p: ScenePieces): BossHost {
     rng: Math.random,
     bounds: () => p.bounds(),
     aimPoint: () => p.rig()?.muzzle() ?? { x: view.centreX, y: view.bottom - MUZZLE_FALLBACK_PX },
-    missileLanded: (x) => p.hits().missileLanded(x),
+    missileLanded: (x, aimed) => p.hits().missileLanded(x, aimed),
+    shotDown: (m) => activeJeopardy()?.shotDown(m) ?? 1,
     pay: (g, x, y) => p.hits().pay(g, x, y, g > 0),
     defeatImpact: () => {
       p.state.freezeMs = Math.max(p.state.freezeMs, DEFEAT.freezeMs);

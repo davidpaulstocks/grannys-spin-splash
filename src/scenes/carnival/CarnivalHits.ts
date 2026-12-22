@@ -278,8 +278,8 @@ export class CarnivalHits {
   }
 
   /** A boss's missile reached Granny. */
-  missileLanded(x: number): void {
-    this._losses.missileLanded(x);
+  missileLanded(x: number, aimed = true): void {
+    this._losses.missileLanded(x, aimed);
   }
 
   /** A missile was shot down. */
