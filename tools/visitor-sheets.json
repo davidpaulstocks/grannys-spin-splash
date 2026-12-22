@@ -819,6 +819,15 @@
         "glitter_laugh"
       ],
       "dilate": 3
+    },
+    "sheet-boss-defeated-1": {
+      "ids": [
+        "chef_defeated",
+        "rivet_defeated",
+        "jack_defeated",
+        "grimm_defeated"
+      ],
+      "dilate": 3
     }
   }
 }
