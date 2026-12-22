@@ -12,7 +12,7 @@ import { burstCount } from '../launchers/launcherRules';
 import { FanRings } from '../launchers/FanRings';
 import { planLaunch } from '../launchers/planLaunch';
 import { PreviewLine } from './PreviewLine';
-import { aimsAtStage, clickSize, holdDue, inSlingZone, powerForDist } from './mouseRules';
+import { aimsAtStage, clickSize, pressBeginsSling, holdDue, powerForDist } from './mouseRules';
 import { CTL } from './controls.data';
 import { claim, isClaimed, unclaim, type Scheme } from './schemeTypes';
 import { SlingControl } from './SlingControl';
@@ -32,14 +32,16 @@ export class MouseControl implements Scheme {
     private readonly _scene: Phaser.Scene,
     private readonly _fire: CarnivalFire,
   ) {
-    this._sling = new SlingControl(_scene, _fire);
+    this._sling = new SlingControl(_scene, _fire, (p) =>
+      pressBeginsSling(p.wasTouch, { x: p.worldX, y: p.worldY }, _fire.host.muzzle()),
+    );
     this._line = new PreviewLine(_scene);
     this._fan = new FanRings(_scene);
     _scene.input.setDefaultCursor('crosshair');
     const input = _scene.input;
     const down = (p: Phaser.Input.Pointer): void => {
       if (p.wasTouch || this._id !== null || isClaimed(p.id)) return;
-      if (inSlingZone({ x: p.worldX, y: p.worldY }, _fire.host.muzzle())) return;
+      if (pressBeginsSling(false, { x: p.worldX, y: p.worldY }, _fire.host.muzzle())) return;
       this._id = p.id;
       claim(p.id);
       _fire.touch = false;

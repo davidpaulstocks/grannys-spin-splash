@@ -54,6 +54,8 @@ export class SlingControl implements Scheme {
   constructor(
     private readonly _scene: Phaser.Scene,
     private readonly _fire: CarnivalFire,
+    /** Which presses may begin a drag-back (the mouse scheme limits it to the zone by the blaster). */
+    private readonly _accepts: (p: Phaser.Input.Pointer) => boolean = () => true,
   ) {
     this._restY = _fire.host.muzzle().y;
     this._line = new PreviewLine(_scene);
@@ -61,7 +63,7 @@ export class SlingControl implements Scheme {
     this._fan = new FanRings(_scene);
     const input = _scene.input;
     const down = (p: Phaser.Input.Pointer): void => {
-      if (this._id !== null || isClaimed(p.id)) return;
+      if (this._id !== null || isClaimed(p.id) || !this._accepts(p)) return;
       this._id = p.id;
       this._anchor = { x: p.worldX, y: p.worldY };
       this._finger = this._felt = this._anchor;
