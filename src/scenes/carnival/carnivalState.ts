@@ -21,6 +21,10 @@ export interface CarnivalState {
   /** Singers drenched to their showpiece, and ms since the round began (the story's clock). */
   drenches: number;
   roundMs: number;
+  /** The cold open holds the stage (no first-shot gift, no wave). */
+  coldOpenHolds: boolean;
+  /** The power tier a lent blaster forces (0 when nothing is lent). */
+  lendTier: number;
 }
 
 export function newCarnivalState(): CarnivalState {
@@ -41,5 +45,7 @@ export function newCarnivalState(): CarnivalState {
     missilesTaken: 0,
     drenches: 0,
     roundMs: 0,
+    coldOpenHolds: false,
+    lendTier: 0,
   };
 }

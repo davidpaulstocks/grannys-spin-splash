@@ -41,6 +41,7 @@ export class ArcStage {
   private _age = 0;
   private _celebrate = 0;
   private _wardenOn = true;
+  private _holdCreature = false;
 
   constructor(
     private readonly _scene: Phaser.Scene,
@@ -139,6 +140,11 @@ export class ArcStage {
     return { x: this._cx, y: this._cy };
   }
 
+  /** Keeps the creature off the stage until the cage is down (the cold open carries it away first). */
+  holdCreature(hold: boolean): void {
+    this._holdCreature = hold;
+  }
+
   /** The warden leaves the stage (the real boss takes over). */
   dismissWarden(): void {
     this._wardenOn = false;
@@ -178,7 +184,10 @@ export class ArcStage {
       ? Math.abs(Math.sin(this._age * 8)) * 40
       : Math.abs(Math.sin(this._age * (caged ? 3 : 6))) * (caged ? 6 : 26);
     const sway = Math.sin(this._age * (caged ? 2 : 5)) * (caged ? 0.03 : 0.14);
-    this._creature?.setPosition(this._cx, floorY - dance).setRotation(sway);
+    this._creature
+      ?.setPosition(this._cx, floorY - dance)
+      .setRotation(sway)
+      .setVisible(!this._holdCreature || caged);
     this._locks.forEach((l, i) => {
       if (!l || i < this._broken) return;
       l.setVisible(caged);

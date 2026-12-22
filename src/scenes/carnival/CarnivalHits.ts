@@ -39,6 +39,8 @@ export interface HitCtx {
   readonly audio: CarnivalAudio;
   boss(): CarnivalBoss | null;
   now(): number;
+  /** A target was popped (the cold open's first prize listens). */
+  killed?(kind: string): void;
 }
 
 const pick = <T>(xs: readonly T[]): T => xs[Math.floor(Math.random() * xs.length)] as T;
@@ -140,6 +142,7 @@ export class CarnivalHits {
     const base = t.def.gold;
     const gold = goldFor(base, t.def.kind, c.combo.chain, goldScaleFor(q));
     s.kills++;
+    c.killed?.(t.def.kind);
     const reaction = reactionFor(t.def.kind, q);
     this.pay(gold, t.x, t.y, reaction !== 'coinburst');
     c.fx.float(

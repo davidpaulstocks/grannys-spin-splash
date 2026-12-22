@@ -20,9 +20,11 @@ import { assistStrength } from './carnival/powerRules';
 import { debugApi } from './carnival/carnivalDebugApi';
 import { CarnivalBase } from './carnival/CarnivalBase';
 import { stopPlay } from './show/showState';
+import type { DirectorOut } from './carnival/waveDirector';
 
 const SPEED_UP_FIRST_S = 0.5;
 const SINGER_SEATS_QUIET = [1, 3, 5];
+const IDLE_OUT: DirectorOut = { spawns: [], newWave: null, startBoss: false };
 
 export class CarnivalScene extends CarnivalBase {
   override update(time: number, delta: number): void {
@@ -59,13 +61,16 @@ export class CarnivalScene extends CarnivalBase {
     const s = this.state;
     const field = this._field;
     // Action from the first second: the director runs from frame 0, press or no press.
-    const out = this._director.update(dtW * 1000, {
-      alive: field.count((t) => !t.isBoss && t.def.kind !== 'singer' && t.state === 'live'),
-      instrumentsAlive: field.count((t) => t.def.kind === 'singer' && t.state === 'live'),
-      instrumentsFree: field.freeInstruments().length,
-      bossAlive: this._boss !== null,
-      gold: s.gold,
-    });
+    this._coldOpen?.update(delta);
+    const out = this._coldOpen?.holdsWaves
+      ? IDLE_OUT
+      : this._director.update(dtW * 1000, {
+          alive: field.count((t) => !t.isBoss && t.def.kind !== 'singer' && t.state === 'live'),
+          instrumentsAlive: field.count((t) => t.def.kind === 'singer' && t.state === 'live'),
+          instrumentsFree: field.freeInstruments().length,
+          bossAlive: this._boss !== null,
+          gold: s.gold,
+        });
     const spec = this._director.spec;
     for (const id of out.spawns) {
       const t = field.spawn(id, {
@@ -122,7 +127,7 @@ export class CarnivalScene extends CarnivalBase {
       this._audio.accent('combo', 4);
       this._fx.kick();
     });
-    arc.update(dt, s.roundMs, arc.broken);
+    arc.update(dt, this._coldOpen?.arcClockMs() ?? s.roundMs, arc.broken);
     this._drama?.update(dt * 1000);
   }
 
@@ -178,6 +183,8 @@ export class CarnivalScene extends CarnivalBase {
     s.roundGold = 0;
     s.roundMs = 0;
     s.drenches = 0;
+    this._coldOpen?.destroy();
+    this._coldOpen = null;
     this._arc = this._remakeArc();
     this._drama?.reset();
     this._drama?.play(CAGING);
@@ -202,6 +209,7 @@ export class CarnivalScene extends CarnivalBase {
   }
 
   protected _shutdown(): void {
+    this._coldOpen?.destroy();
     stopPlay(this.state);
     this._audio.stop();
     this.input.setDefaultCursor('default');
