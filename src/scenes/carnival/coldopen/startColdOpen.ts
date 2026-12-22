@@ -19,10 +19,7 @@ export function startColdOpen(p: ScenePieces): ColdOpen | null {
     drama: p.drama,
     rig: p.rig,
     setRig: (r) => p.setRig(r),
-    aim: () => {
-      const f = p.fire();
-      return { x: f.aimX, y: f.aimY, moved: f.moved, touch: f.touch };
-    },
+    pay: (gold, x, y) => p.hits().pay(gold, x, y),
   });
   if (!open.ready) {
     open.destroy();

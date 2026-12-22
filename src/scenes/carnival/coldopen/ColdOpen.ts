@@ -1,45 +1,52 @@
 /**
- * The cold open (`arm=open:on`, strategy F1): frame one is the thumbnail already moving, Sir Blowdry
- * mid-air with the caged frog and Granny's arc of water in flight. The first press (or a hover, or the
- * game's own shot) hits him, he drops three bunnies and his crown and flees; the first prize lends
- * the best blaster for a few seconds. It replaces the caging opening of `ArcStage` for round one.
+ * The cold open (factor `open`, on for the Carnival): the world's villain introduces himself, as a
+ * WARNING of who waits at the end of the world. He drops in the way the boss fight will bring him back,
+ * sneers over his name plate, threatens, flings the caged singer up into its corner and backs away by
+ * himself with a look back, leaving his shadow at the edge; the first wave is already on its way as he
+ * goes. He is never beaten here: a splash only makes him flinch and glare (the owner, 2026-12-22: being
+ * hit and spun away "suggests the boss was defeated"). A tap or a shot hurries him; later worlds get a
+ * shorter warning and a world met again a shorter one still. With no launcher to be won (`prize` off)
+ * the first treat still lends the best blaster for a few seconds (`LentBlaster`). It replaces the
+ * caging opening of `ArcStage` for round one. The rules are in `coldOpenRules.ts`.
  */
 
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 
-import { view } from '../../../utils/view';
+import { waterSound } from '../../../audio/WaterSound';
 import { COLOUR } from '../../../utils/colour';
-import { BAKED_SCALE } from '../../../utils/bake';
-import type { Bounds } from '../behaviours';
+import { view } from '../../../utils/view';
 import type { ArcStage } from '../ArcStage';
-import type { CarnivalAudio } from '../CarnivalAudio';
+import type { Bounds } from '../behaviours';
+import { NamePlate } from '../bosses/NamePlate';
+import { bossRowFor } from '../bosses/placeBossRules';
 import { ART } from '../carnivalArt';
+import type { CarnivalAudio } from '../CarnivalAudio';
 import type { CarnivalFx } from '../CarnivalFx';
 import type { CarnivalState } from '../carnivalState';
+import type { Hittable } from '../controls/fire.types';
+import { placeIndexOf } from '../rails/railIcons';
 import type { DramaRig } from '../rig/DramaRig';
+import { SOAK_HIT_GOLD } from '../splash.data';
 import type { TargetField } from '../TargetField';
 import type { BarrelRig } from '../../show/rig/BarrelRig';
-import { SPRITE_KEYS } from '../../../assets/keys';
+import { HIT_RADIUS_SHARE, PRIZE, SUNSET } from './coldOpen.data';
 import { cornerCageSpot } from './coldOpenHome';
-import { placeIndexOf } from '../rails/railIcons';
-import { BlowdryActor } from './BlowdryActor';
-import { AFTER_HIT, ARC_SHOT, COLD_OPEN, PRIZE, RING, SUNSET } from './coldOpen.data';
+import { plateK, shadowAlpha, shadowOut, sunsetAlpha, villainPose } from './coldOpenPose';
 import {
+  afterFlingRows,
   arcClockMs,
-  beatOf,
-  blowdryPose,
-  firstArcHead,
+  cageFlightK,
+  hitOpen,
   holdsWaves,
   newOpen,
-  pointerOnHim,
-  secondArcHead,
+  onStage,
+  openKind,
   stepOpen,
   type OpenState,
 } from './coldOpenRules';
 import { LentBlaster } from './LentBlaster';
-import { Trophy } from './Trophy';
-import { WaterArc } from './WaterArc';
-import { simpleOn } from '../verb/verbArms';
+import { markOpenSeen, openSeen } from './openSeen';
+import { VillainActor } from './VillainActor';
 
 export interface ColdOpenHost {
   readonly scene: Phaser.Scene;
@@ -54,47 +61,46 @@ export interface ColdOpenHost {
   drama(): DramaRig | null;
   rig(): BarrelRig | null;
   setRig(r: BarrelRig | null): void;
-  aim(): { x: number; y: number; moved: boolean; touch: boolean };
+  /** Pays `gold` at (x, y) with coins to the counter; returns what the counter gained. */
+  pay(gold: number, x: number, y: number): number;
 }
 
-const D = { arc: 31, ring: 29, shot: 31, sunset: 2 } as const;
+const D = { sunset: 2, plate: 46 } as const;
+/** The villain's id as something the water can reach (no target, missile or prop shares it). */
+const HITTABLE_ID = -8300;
+const PLATE_GAP_PX = 26;
 
 export class ColdOpen {
   private readonly _s: OpenState;
-  private readonly _actor: BlowdryActor;
-  private readonly _first: WaterArc;
-  private readonly _second: WaterArc;
-  private readonly _shot: WaterArc;
-  private readonly _ring: Phaser.GameObjects.Image;
+  private readonly _actor: VillainActor;
+  private readonly _plate: NamePlate;
   private readonly _sunset: Phaser.GameObjects.Image;
-  private readonly _trophy: Trophy;
   private readonly _lend: LentBlaster;
+  private readonly _hit: Hittable;
+  private readonly _onDown: () => void;
   private _pressed = false;
-  private _gone = false;
+  private _over = false;
   private _gifted = false;
-  private _wiredKeys: (() => void) | null = null;
+  private _sinceLeftMs = 0;
 
   constructor(private readonly _h: ColdOpenHost) {
     const scene = _h.scene;
-    const home = cornerCageSpot(_h.bounds);
-    this._s = newOpen(placeIndexOf(_h.placeId) > 0);
-    this._actor = new BlowdryActor(scene, _h.placeId, _h.bounds.bottom - _h.bounds.top, home);
-    this._first = new WaterArc(scene, D.arc);
-    this._second = new WaterArc(scene, D.arc);
-    this._shot = new WaterArc(scene, D.shot);
-    this._ring = scene.add
-      .image(0, 0, ART.ring)
-      .setDepth(D.ring)
-      .setScale(BAKED_SCALE * RING.scale)
-      .setTint(RING.tint)
-      .setVisible(false);
+    const boss = bossRowFor(_h.placeId, _h.state.round);
+    this._s = newOpen(openKind(placeIndexOf(_h.placeId), openSeen(_h.placeId)));
+    this._actor = new VillainActor(
+      scene,
+      _h.placeId,
+      boss.defId,
+      _h.bounds.bottom - _h.bounds.top,
+      cornerCageSpot(_h.bounds),
+    );
+    this._plate = new NamePlate(scene, boss.name, D.plate);
     this._sunset = scene.add
       .image(view.centreX, view.centreY, ART.dim)
       .setDepth(D.sunset)
       .setTintFill(SUNSET.tint)
       .setAlpha(SUNSET.alpha)
       .setDisplaySize(view.width * 1.2, view.height * 1.2);
-    this._trophy = new Trophy(scene, SPRITE_KEYS.visitor('crown'), () => this._pivot());
     this._lend = new LentBlaster({
       scene,
       state: _h.state,
@@ -102,185 +108,120 @@ export class ColdOpen {
       rig: () => _h.rig(),
       setRig: (r) => _h.setRig(r),
     });
-    if (!simpleOn()) scene.input.on('pointerdown', this._press, this);
-    const kb = scene.input.keyboard;
-    kb?.on('keydown-SPACE', this._press, this);
-    this._wiredKeys = () => {
-      scene.input.off('pointerdown', this._press, this);
-      kb?.off('keydown-SPACE', this._press, this);
+    this._hit = {
+      id: HITTABLE_ID,
+      kind: 'prop',
+      x: 0,
+      y: 0,
+      r: 0,
+      ref: { hitAt: (x: number, y: number) => this._splashed(x, y) },
     };
+    // A tap hurries him along (a shot does too: `onShot`).
+    this._onDown = () => {
+      this._pressed = true;
+    };
+    scene.input.on('pointerdown', this._onDown);
+    if (!this._actor.ready) return;
     _h.state.coldOpenHolds = true;
-    this._layout();
+    markOpenSeen(_h.placeId);
+    this._paint();
   }
 
-  /** True when the pictures were found; false means "play today's opening instead". */
+  /** True when his picture was found; false means "play the caging opening instead". */
   get ready(): boolean {
     return this._actor.ready;
   }
 
-  /** No wave is thrown until he has been hit. */
+  /** No wave is thrown until he turns to go. */
   get holdsWaves(): boolean {
     return holdsWaves(this._s);
   }
 
-  /** The round's story clock for the cage and the drain: it waits for the hit. */
+  /** The round's story clock for the cage: it waits for the fling. */
   arcClockMs(): number {
     return arcClockMs(this._s);
   }
 
-  /** Where the villain hangs while the opening waits for the first press (null once he has been hit), for the sling lesson to aim at. */
-  heroPoint(): { x: number; y: number } | null {
-    return this._gone || this._s.sinceImpactMs !== null
-      ? null
-      : { x: this._actor.box.x, y: this._actor.box.y };
+  /** While he is on the stage the water can reach him (he flinches and glares, no more); null once he has gone. */
+  hittable(): Hittable | null {
+    if (this._over || !onStage(this._s)) return null;
+    const box = this._actor.box;
+    this._hit.x = box.x;
+    this._hit.y = box.y;
+    this._hit.r = this._actor.height * HIT_RADIUS_SHARE * box.scale;
+    return this._hit;
   }
 
-  /** A target was popped: the first treat pays out the lent blaster. */
+  /** A target was popped: the first treat pays out the lent blaster (nothing is lent when launchers are won: `LentBlaster`). */
   onKill(kind: string): void {
-    if (kind === 'treat' && this._s.sinceImpactMs !== null) this._lend.start();
+    if (kind === 'treat' && !holdsWaves(this._s)) this._lend.start();
   }
 
-  /** The blaster fired: the crown hops. Kept simple, the player's own shot leaving is what hits him (a sling's release, not its press). */
+  /** The blaster fired: he is hurried along. Only a bomb that reaches him makes him flinch. */
   onShot(): void {
-    this._trophy.hop();
-    if (simpleOn()) this._pressed = true;
-  }
-
-  private _press(): void {
     this._pressed = true;
   }
 
-  private _pivot(): { x: number; y: number } {
-    const f = this._h.rig()?.floor();
-    return f ? { x: f.x, y: f.y } : { x: view.centreX, y: view.bottom };
-  }
-
-  private _muzzle(): { x: number; y: number } {
-    return this._h.rig()?.muzzle() ?? { x: view.centreX, y: view.bottom - 40 };
-  }
-
-  private _hovering(): boolean {
-    const a = this._h.aim();
-    if (!a.moved || a.touch) return false;
-    const p = this._actor.box;
-    return pointerOnHim(a.x, a.y, p.x, p.y, this._actor.height * COLD_OPEN.hoverRadiusShare);
-  }
-
-  /** Frame zero: everything where the thumbnail has it. */
-  private _layout(): void {
-    this._actor.place(blowdryPose(this._s), 0);
-    this._setArcs();
-    this._first.show(firstArcHead(0));
-  }
-
-  private _setArcs(): void {
-    const m = this._muzzle();
-    const c = this._actor.crownWorld();
-    const miss = {
-      x: c.x + (c.x - m.x) * ARC_SHOT.missBehind,
-      y: c.y + (c.y - m.y) * ARC_SHOT.missBehind,
-    };
-    this._first.setCurve(m, miss, ARC_SHOT.lift, ARC_SHOT.bowX);
-    this._second.setCurve(m, c, ARC_SHOT.lift, ARC_SHOT.bowX);
+  /** A bomb burst on him at (x, y): soaked for a moment, then a glare. Splash everything: it pays a little. */
+  private _splashed(x: number, y: number): void {
+    if (!hitOpen(this._s)) return;
+    const fx = this._h.fx;
+    fx.splash(x, y, 14, 1.3);
+    fx.ring(x, y, 1.4, COLOUR.cloud);
+    fx.float(x, y - 40, `+${this._h.pay(SOAK_HIT_GOLD, x, y)}`);
+    fx.kick(false);
+    waterSound.impact('skin', 0, 0.9);
   }
 
   update(dtMs: number): void {
-    const s = this._s;
     const h = this._h;
-    this._trophy.update(dtMs);
     this._lend.update(dtMs);
-    if (this._gone) {
-      this._giftCheck();
-      return;
-    }
-    const ev = stepOpen(
-      s,
-      dtMs,
-      { pressed: this._pressed, hovering: this._hovering() },
-      h.state.freezeMs > 0,
-    );
+    if (!holdsWaves(this._s)) this._giftCheck(dtMs);
+    if (this._over) return;
+    const ev = stepOpen(this._s, dtMs, this._pressed, h.state.freezeMs > 0);
     this._pressed = false;
-    if (ev.fired) this._fire();
-    if (ev.impact) this._impact();
-    if (ev.done) this._leave();
-    if (this._gone) return;
-    const beat = beatOf(s);
-    this._actor.place(blowdryPose(s), s.storyMs);
-    if (beat === 'flight' || beat === 'hold') {
-      this._setArcs();
-      this._first.show(firstArcHead(s.storyMs));
-      if (s.autoArc) this._second.show(secondArcHead(s.realMs));
-    }
-    if (beat === 'shot')
-      this._shot.show(
-        Math.min(1.05, ((s.realMs - (s.firedAtMs ?? 0)) / COLD_OPEN.hitFlightMs) * 1.05),
-      );
-    this._pulseRing(beat === 'hold' || (beat === 'flight' && s.storyMs > 300));
-    const k = Math.max(0, 1 - (s.sinceImpactMs ?? 0) / SUNSET.clearMs);
-    this._sunset.setAlpha(SUNSET.alpha * (s.sinceImpactMs === null ? 1 : k));
-    if (s.sinceImpactMs !== null)
-      this._actor.carryAway(Math.min(1, s.sinceImpactMs / COLD_OPEN.cageDropAfterImpactMs));
-    this._giftCheck();
+    if (ev.landed) this._thud();
+    if (ev.flung) h.drama()?.play(afterFlingRows(this._s.times));
+    if (ev.retreating) h.state.coldOpenHolds = false;
+    if (ev.done) return this._end();
+    this._paint();
   }
 
-  private _pulseRing(on: boolean): void {
-    const p = this._actor.box;
-    const pulse = 1 + 0.12 * Math.sin((this._s.realMs / 1000) * RING.pulsePerS * Math.PI * 2);
-    this._ring
-      .setVisible(on)
-      .setPosition(p.x, p.y)
-      .setScale(BAKED_SCALE * RING.scale * pulse * (this._actor.height / 360))
-      .setAlpha(RING.alpha);
-  }
-
-  /** The shot leaves the muzzle for him. */
-  private _fire(): void {
-    this._first.hide();
-    this._second.hide();
-    this._ring.setVisible(false);
-    const m = this._muzzle();
-    const p = this._actor.box;
-    this._shot.setCurve(m, { x: p.x, y: p.y }, 0.12);
-    this._h.rig()?.kick();
-  }
-
-  /** The hit: freeze, splash, the crown leaves, the bunnies fall out and become real, he turns and runs. */
-  private _impact(): void {
-    const h = this._h;
-    const p = this._actor.box;
-    this._shot.hide();
-    h.state.freezeMs = Math.max(h.state.freezeMs, COLD_OPEN.hitstopMs);
-    h.fx.splash(p.x, p.y, 20, 1.6);
-    h.fx.ring(p.x, p.y, 2.4, COLOUR.sunnyGold);
-    h.fx.confetti(p.x, p.y, 22);
-    h.fx.kick(true);
-    h.audio.accent('cheer');
-    const crown = this._actor.crownWorld();
-    this._actor.hideCrown();
-    this._trophy.fly(crown.x, crown.y, 700);
-    for (const b of this._actor.bunnyPoints())
-      h.field().spawn(b.id, { speedScale: 1, hpScale: 1, at: { x: b.x, y: b.y } });
-    this._actor.freeBunnies();
-    h.drama()?.play(AFTER_HIT);
-    h.state.coldOpenHolds = false;
-  }
-
-  /** He is off the screen: the actor goes, the rest of the session's pieces stay. */
-  private _leave(): void {
-    this._actor.destroy();
-    this._first.destroy();
-    this._second.destroy();
-    this._shot.destroy();
-    this._ring.destroy();
-    this._sunset.destroy();
-    this._gone = true;
-  }
-
-  /** If no treat has been popped by then, a prize drifts in (and the loan starts when it is popped). */
-  private _giftCheck(): void {
+  private _paint(): void {
     const s = this._s;
-    if (this._gifted || this._lend.started || s.sinceImpactMs === null) return;
-    if (s.sinceImpactMs < PRIZE.giftAfterImpactMs) return;
+    const pose = villainPose(s);
+    const actor = this._actor;
+    actor.place(pose);
+    const k = cageFlightK(s);
+    if (k > 0) actor.carryAway(k);
+    actor.shadow(shadowAlpha(s), s.ms, shadowOut(s));
+    this._sunset.setAlpha(sunsetAlpha(s));
+    const feet = actor.box.y + (actor.height * pose.scale) / 2;
+    this._plate.show(actor.box.x, feet + PLATE_GAP_PX, plateK(s), view.left, view.right);
+  }
+
+  /** He lands: the same thud the boss fight opens with. */
+  private _thud(): void {
+    const p = this._actor.box;
+    this._h.fx.kick(true);
+    this._h.fx.ring(p.x, p.y, 4, COLOUR.cloud);
+    waterSound.impact('skin', 0, 1);
+  }
+
+  /** The shadow has faded: his pictures go, the loan (if any) runs on. */
+  private _end(): void {
+    if (this._over) return;
+    this._over = true;
+    this._h.scene.input.off('pointerdown', this._onDown);
+    this._actor.destroy();
+    this._plate.destroy();
+    this._sunset.destroy();
+  }
+
+  /** With no launcher to win, a prize drifts in if no treat has been popped by then (the loan starts when it is popped). */
+  private _giftCheck(dtMs: number): void {
+    this._sinceLeftMs += dtMs;
+    if (this._gifted || this._lend.started || this._sinceLeftMs < PRIZE.giftAfterMs) return;
     this._gifted = true;
     const b = this._h.bounds;
     const at = { x: view.centreX, y: b.top + (b.bottom - b.top) * 0.4 };
@@ -289,12 +230,9 @@ export class ColdOpen {
   }
 
   destroy(): void {
-    this._wiredKeys?.();
-    this._wiredKeys = null;
     this._h.state.coldOpenHolds = false;
     this._h.state.lendTier = 0;
-    this._trophy.destroy();
     this._lend.destroy();
-    if (!this._gone) this._leave();
+    this._end();
   }
 }

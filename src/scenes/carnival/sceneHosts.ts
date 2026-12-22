@@ -59,6 +59,8 @@ export interface ScenePieces {
   arc(): ArcStage | null;
   drama(): DramaRig | null;
   fire(): CarnivalFire;
+  /** The villain of the world's opening while he is on the stage (the water can reach him), else null. */
+  openingHittable?(): Hittable | null;
   /** The blaster in Granny's hands, and a way to put another launcher there (its id with it). */
   gunId(): string;
   setRig(r: BarrelRig | null, gunId?: string): void;
@@ -122,8 +124,14 @@ export function routeBolt(
 export function fireHost(p: ScenePieces): FireHost {
   const muzzle = (): { x: number; y: number } =>
     p.rig()?.muzzle() ?? { x: view.centreX, y: view.bottom - MUZZLE_FALLBACK_PX };
+  /** Everything the water can reach: the scene's things, the heart balloon, the opening's villain. */
+  const things = (): Hittable[] => {
+    const base = withJeopardy(p.hittables());
+    const villain = p.openingHittable?.();
+    return villain ? [...base, villain] : base;
+  };
   return {
-    hittables: () => withJeopardy(p.hittables()),
+    hittables: things,
     onHit: (h, b, off, px, py) => routeBolt(p, h, b, off, px, py),
     muzzle,
     pull: (f) => p.rig()?.setPull(f),
@@ -131,7 +139,8 @@ export function fireHost(p: ScenePieces): FireHost {
     assistTargets: () => [
       ...p
         .field()
-        .list.filter((t) => t.solid && !(t.isBoss && p.boss()?.beaten))
+        // A boss is only locked onto while it can be hurt: not as it arrives, not once it is beaten.
+        .list.filter((t) => t.solid && !(t.isBoss && !p.boss()?.vulnerable))
         // Aimed where the bomb will meet it: a falling or bouncing creature is hit on its body.
         .map((t) => {
           // A boss is aimed at its weak point (its bullseye), every other creature at its body's centre.
@@ -148,7 +157,7 @@ export function fireHost(p: ScenePieces): FireHost {
         id: e.id,
         t: { ...e.t, fixed: true },
       })),
-      ...withJeopardy(p.hittables())
+      ...things()
         .filter((h) => h.kind === 'prop' && !isSwooperId(h.id))
         .map((h) => ({ id: h.id, t: { x: h.x, y: h.y, r: h.r, fixed: true } })),
     ],

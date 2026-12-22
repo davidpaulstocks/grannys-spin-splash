@@ -44,15 +44,14 @@ export function sweepField(field: TargetField, fire: CarnivalFire): void {
   fire.clear();
 }
 
-/** The hint for the control in use: the sling lesson (also during the cold open), or the plain pressing hand. */
+/** The hint for the control in use: the sling lesson (it waits while the villain's warning holds the stage), or the plain pressing hand. */
 export function makeHand(
   scene: Phaser.Scene,
   fire: CarnivalFire,
   state: CarnivalState,
   open: ColdOpen | null,
 ): HintHand | null {
-  if (fire.scheme.variant === 'sling')
-    return new SlingTeach(scene, fire, state, () => open?.heroPoint() ?? null);
+  if (fire.scheme.variant === 'sling') return new SlingTeach(scene, fire, state);
   return open ? null : new FirstHand(scene, fire.scheme.variant);
 }
 
