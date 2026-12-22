@@ -63,6 +63,7 @@ export class CarnivalHits {
   pay(gold: number, x: number, y: number, coins = true): void {
     if (gold <= 0) return;
     const s = this._c.state;
+    gold = Math.round(gold * s.payMul);
     s.gold += gold;
     s.roundGold += gold;
     if (coins)

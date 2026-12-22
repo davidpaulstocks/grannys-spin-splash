@@ -23,7 +23,7 @@ export interface Hittable {
   r: number;
   id: number;
   /** 'target' or 'missile'. */
-  kind: 'target' | 'missile';
+  kind: 'target' | 'missile' | 'prop';
   ref: unknown;
 }
 

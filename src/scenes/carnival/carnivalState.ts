@@ -21,6 +21,8 @@ export interface CarnivalState {
   /** Singers drenched to their showpiece, and ms since the round began (the story's clock). */
   drenches: number;
   roundMs: number;
+  /** What every payout is multiplied by (1; the flood makes it 3). */
+  payMul: number;
 }
 
 export function newCarnivalState(): CarnivalState {
@@ -41,5 +43,6 @@ export function newCarnivalState(): CarnivalState {
     missilesTaken: 0,
     drenches: 0,
     roundMs: 0,
+    payMul: 1,
   };
 }

@@ -85,6 +85,7 @@ export class CarnivalScene extends CarnivalBase {
     for (const k of ev.knocks) if (k.victim.def.kind !== 'singer') this._hits.knock(k.by, k.victim);
     this._arcFrame(dtReal);
     this._buildHittables();
+    this._fuse?.update(delta);
     this._fire.update(dtW, time);
     this._boss?.update(dtW);
     this._fx.update(dtReal);
@@ -137,6 +138,7 @@ export class CarnivalScene extends CarnivalBase {
 
   protected _buildHittables(): void {
     this._hittables = this._pool.build(this._field.list, this._boss);
+    if (this._fuse) this._hittables.push(...this._fuse.hittables());
   }
 
   protected _startBoss(): void {
@@ -203,6 +205,7 @@ export class CarnivalScene extends CarnivalBase {
 
   protected _shutdown(): void {
     stopPlay(this.state);
+    this._fuse?.destroy();
     this._audio.stop();
     this.input.setDefaultCursor('default');
     audioBus.fadeOut(200);
