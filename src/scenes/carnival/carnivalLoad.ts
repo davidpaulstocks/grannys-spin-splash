@@ -13,7 +13,8 @@ import { rigArtFor } from '../show/rig/BarrelRig';
 import { rigKindFor } from '../show/rig/rigRules';
 import { CAGE_PICTURES } from '../show/cageArt';
 import { queueBossArt } from './bosses/bossLoad';
-import { railIcons } from './rails/railIcons';
+import { placeIndexOf } from './rails/railIcons';
+import { swoopCast } from './rails/swoopCast';
 import { queueSeamArt } from './seam/seamLoad';
 import {
   bossHurtKey,
@@ -62,6 +63,8 @@ export function queueCarnivalArt(scene: Phaser.Scene, placeId: string, gun: GunD
     }
   }
   queuePicture(scene, leaderKey(placeId), `sprites/bandleaders/${placeId}.webp`);
-  for (const r of railIcons(placeId))
-    queuePicture(scene, SPRITE_KEYS.instrumentIcon(r.icon), SPRITE_KEYS.instrumentIconPath(r.icon));
+  for (const c of swoopCast(placeId, placeIndexOf(placeId))) {
+    queuePicture(scene, leaderKey(c.id), `sprites/bandleaders/${c.id}.webp`);
+    queuePicture(scene, leaderSketchKey(c.id), `sprites/bandleaders/${c.id}_sad.webp`);
+  }
 }

@@ -19,6 +19,8 @@ export function makeRails(p: ScenePieces, pace: () => number, arc: () => ArcStag
     scene: p.scene,
     state: p.state,
     placeId: p.placeId,
+    audio: p.audio,
+    muzzle: () => p.rig()?.muzzle() ?? null,
     fx: p.fx,
     hits: p.hits,
     bounds: p.bounds,

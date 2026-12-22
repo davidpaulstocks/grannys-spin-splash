@@ -17,6 +17,7 @@ import { cageAssist } from './cageRules';
 import type { CarnivalState } from './carnivalState';
 import { gongAssistTargets } from './gong/gongAssist';
 import { railAssistTargets } from './rails/railAssist';
+import { isSwooperId } from './rails/swoopRules';
 import { powerTier } from './powerRules';
 import type { TargetField } from './TargetField';
 import { view } from '../../utils/view';
@@ -119,7 +120,7 @@ export function fireHost(p: ScenePieces): FireHost {
       })),
       ...p
         .hittables()
-        .filter((h) => h.kind === 'prop')
+        .filter((h) => h.kind === 'prop' && !isSwooperId(h.id))
         .map((h) => ({ id: h.id, t: { x: h.x, y: h.y, r: h.r, fixed: true } })),
     ],
     cageAim: (x, y) => {
