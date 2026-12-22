@@ -1,7 +1,8 @@
 /**
- * The wave director (pure, unit-tested): what to throw onto the wall and when. Five waves of 14 s
- * rise in pace, count and variety, then the boss ends the round; the next round (after the results
- * beat) is the same shape and harder. The director only says WHAT to spawn; the scene places it.
+ * The wave director (pure, unit-tested): what to throw onto the wall and when. A round is five
+ * waves, each its own little challenge (`waves/`: a theme, a count, a pacing shape, an intro, a
+ * clear and a breather), then the boss ends the round; the next round (after the results beat) is
+ * the same shape and harder. The director only says WHAT to spawn; the scene places it.
  */
 
 import {
@@ -9,59 +10,24 @@ import {
   BOSS_FILLER_MAX,
   INSTRUMENT_RESPAWN_MS,
   INSTRUMENT_SLOTS,
-  LOOP_HARDER,
-  MAX_ALIVE_FIRST,
-  MAX_ALIVE_LAST,
   OPENING_BURST,
   SINGER_FROM_MS,
   SUB_BOSS_AT_MS,
   SUB_BOSS_ID,
   SUB_BOSS_WAVE,
-  SPAWN_GAP_FIRST_MS,
-  SPAWN_GAP_LAST_MS,
-  WAVE_BURST_BASE,
-  WAVE_MS,
   WAVES_PER_ROUND,
 } from './carnival.data';
 import type { Rng } from './behaviours';
-import { EARLY_IDS, SINGER_DEF_IDS, TARGET_DEFS, type TargetDef } from './targets.data';
+import { WaveFlow, type FlowEvent } from './waves/WaveFlow';
+import { nextThemeFor, quotaFor, themeFor, themedSpeed } from './waves/waveRules';
+import { BOSS_APPROACH, WAVE_BEATS, type WaveTheme } from './waves/waveThemes.data';
+import { SINGER_DEF_IDS } from './targets.data';
+import { waveSpec, type WaveSpec, type WaveStage } from './waves/waveSpec';
+import { drawDef, eligible, familyPool } from './waves/wavePools';
 
-export interface WaveSpec {
-  /** 1-based, counted across rounds. */
-  readonly wave: number;
-  readonly round: number;
-  /** 1 to WAVES_PER_ROUND. */
-  readonly inRound: number;
-  /** Multiplies target speed. */
-  readonly speedScale: number;
-  /** Multiplies hit points (rounded up). */
-  readonly hpScale: number;
-  readonly spawnGapMs: number;
-  readonly maxAlive: number;
-  /** Targets thrown in at the wave's first instant. */
-  readonly burst: number;
-}
+export { drawDef, eligible, familyPool, waveSpec };
+export type { WaveSpec, WaveStage };
 
-/** The spec of global wave `wave` (1-based). */
-export function waveSpec(wave: number): WaveSpec {
-  const round = Math.floor((wave - 1) / WAVES_PER_ROUND);
-  const inRound = ((wave - 1) % WAVES_PER_ROUND) + 1;
-  const t = (inRound - 1) / (WAVES_PER_ROUND - 1);
-  const harder = 1 + LOOP_HARDER * round;
-  const lerp = (a: number, b: number): number => a + (b - a) * t;
-  return {
-    wave,
-    round,
-    inRound,
-    speedScale: (1 + 0.12 * (inRound - 1)) * (1 + 0.15 * round),
-    hpScale: harder,
-    spawnGapMs: lerp(SPAWN_GAP_FIRST_MS, SPAWN_GAP_LAST_MS) / harder,
-    maxAlive: Math.round(lerp(MAX_ALIVE_FIRST, MAX_ALIVE_LAST) * Math.min(1.25, harder)),
-    burst: WAVE_BURST_BASE + inRound + round,
-  };
-}
-
-/** What the scene tells the director each frame. */
 export interface DirectorView {
   /** Live non-instrument, non-boss, non-projectile targets. */
   readonly alive: number;
@@ -78,81 +44,90 @@ export interface DirectorOut {
   readonly newWave: number | null;
   /** True once, when the waves are over and the boss should come. */
   readonly startBoss: boolean;
+  /** The beats that began this step (the wave's intro, run, clear, breather, tease). */
+  readonly events?: readonly DirectorEvent[];
+  /** How the run ended, with the 'clear' event. */
+  readonly clearReason?: 'quota' | 'time';
 }
 
-export type DirectorPhase = 'waves' | 'boss' | 'results';
-
-/** Defs that may be drawn at `inRound` given what is on the wall. */
-export function eligible(
-  inRound: number,
-  view: Pick<DirectorView, 'instrumentsFree' | 'gold'>,
-  early = false,
-): TargetDef[] {
-  return TARGET_DEFS.filter(
-    (d) =>
-      d.weight > 0 &&
-      (early ? EARLY_IDS.includes(d.id) : d.minWave <= inRound) &&
-      !(d.kind === 'blocker' && view.instrumentsFree === 0) &&
-      !(d.kind === 'thief' && view.gold < 40),
-  );
-}
-
-/** The defs of a jumped-to family that may be thrown now (a blocker needs a free instrument, a thief gold). */
-export function familyPool(
-  ids: readonly string[],
-  view: Pick<DirectorView, 'instrumentsFree' | 'gold'>,
-): TargetDef[] {
-  const defs = TARGET_DEFS.filter((d) => ids.includes(d.id) && !d.boss);
-  const ok = defs.filter(
-    (d) =>
-      !(d.kind === 'blocker' && view.instrumentsFree === 0) &&
-      !(d.kind === 'thief' && view.gold < 40),
-  );
-  return (ok.length > 0 ? ok : defs).map((d) => ({ ...d, weight: Math.max(1, d.weight) }));
-}
-
-/** A weighted draw from `defs`. */
-export function drawDef(defs: readonly TargetDef[], rng: Rng): TargetDef | null {
-  const total = defs.reduce((s, d) => s + d.weight, 0);
-  if (total <= 0) return null;
-  let r = rng() * total;
-  for (const d of defs) {
-    r -= d.weight;
-    if (r <= 0) return d;
-  }
-  return defs[defs.length - 1] ?? null;
-}
+/** `calm` is the beat between the last wave's clear and the boss: nothing is thrown and the wall must empty. */
+export type DirectorPhase = 'waves' | 'calm' | 'boss' | 'results';
+/** A beat that began: a wave's own, then the calm before the boss and the boss itself. */
+export type DirectorEvent = FlowEvent | 'calm' | 'boss';
 
 export class WaveDirector {
   phase: DirectorPhase = 'waves';
   private _wave = 1;
-  private _waveMs = 0;
-  private _spawnClock = 0;
+  private _flow: WaveFlow;
   private _instClock = INSTRUMENT_RESPAWN_MS;
-  private _opening = true;
   private _runMs = 0;
-  private _announced = false;
   private _bossSent = false;
   private _subSent = false;
+  private _fillerClock = 0;
+  private _calmMs = 0;
+  private _emptyMs = 0;
   /** Set by `jumpTo`: the only defs thrown until the wave changes. */
   private _family: readonly string[] | null = null;
   private _jumpBurst = 0;
   /** The tempo lock's pace: spawn gaps are divided by it (1 leaves them as authored). */
   private _pace = 1;
 
-  constructor(private readonly _rng: Rng) {}
+  constructor(
+    private readonly _rng: Rng,
+    private readonly _place = 'garden',
+  ) {
+    this._flow = this._newFlow();
+  }
 
   /** Sets the pace the spawn gap follows (wave and boss timing stay on the wall clock). */
   setPace(pace: number): void {
     this._pace = pace;
   }
 
+  /** The wave's numbers: the plain ladder's, with the theme's own speed and toughness on top. */
   get spec(): WaveSpec {
-    return waveSpec(this._wave);
+    const base = waveSpec(this._wave);
+    if (this.phase !== 'waves') return base;
+    const theme = this._theme();
+    return {
+      ...base,
+      speedScale: base.speedScale * themedSpeed(base.inRound, base.round, theme),
+      hpScale: base.hpScale * theme.hpScale,
+    };
+  }
+
+  /**
+   * The boss is on its way or out: the last wave is clearing out, the wall is going quiet for it, or it is here. Whatever
+   * else throws things (the extras, the rails, the gong) holds off while this is true.
+   */
+  get approaching(): boolean {
+    if (this.phase === 'calm' || this.phase === 'boss') return true;
+    return (
+      this.phase === 'waves' &&
+      this._flow.setup.lastWave &&
+      (this._flow.phase === 'clear' || this._flow.phase === 'breather')
+    );
   }
 
   get wave(): number {
     return this._wave;
+  }
+
+  /** Where the wave stands (its beat, theme, count), for the show that draws it. */
+  get stage(): WaveStage {
+    const spec = waveSpec(this._wave);
+    return {
+      wave: this._wave,
+      round: spec.round,
+      inRound: spec.inRound,
+      phase: this._flow.phase,
+      phaseMs: this._flow.phaseMs,
+      phaseLen: this._flow.phaseLen,
+      theme: this._theme(),
+      next: nextThemeFor(this._place, spec.inRound, spec.round),
+      quota: this._flow.quota,
+      thrown: this._flow.thrown,
+    };
   }
 
   /** Advances by `dtMs`. */
@@ -161,50 +136,66 @@ export class WaveDirector {
     const spawns: string[] = [];
     let newWave: number | null = null;
     let startBoss = false;
+    let events: readonly DirectorEvent[] = [];
+    let clearReason: DirectorOut['clearReason'];
     if (this.phase === 'results') return { spawns, newWave, startBoss };
 
     if (this.phase === 'waves') {
-      if (!this._announced) {
-        this._announced = true;
-        newWave = this._wave;
-        const burst = this._opening ? OPENING_BURST : this.spec.burst;
-        for (let i = 0; i < burst; i++) this._pushFiller(spawns, view);
-        this._spawnClock = 0;
-      }
-      if (this._jumpBurst > 0) {
-        for (let i = 0; i < this._jumpBurst; i++) this._pushFiller(spawns, view);
+      const spec = this.spec;
+      const room = spec.maxAlive - view.alive;
+      const step = this._flow.step(dtMs, view.alive, room, this._pace);
+      events = step.events;
+      clearReason = step.reason;
+      if (events.includes('intro')) newWave = this._wave;
+      const first = this._flow.thrown - step.due;
+      for (let i = 0; i < step.due; i++) this._pushThemed(spawns, view, first + i);
+      if (this._jumpBurst > 0 && this._flow.phase === 'run') {
+        for (let i = 0; i < this._jumpBurst; i++) this._pushThemed(spawns, view, -1);
         this._jumpBurst = 0;
       }
-      this._waveMs += dtMs;
-      if (!this._subSent && this.spec.inRound === SUB_BOSS_WAVE && this._waveMs >= SUB_BOSS_AT_MS) {
+      if (
+        !this._subSent &&
+        spec.inRound === SUB_BOSS_WAVE &&
+        this._flow.phase === 'run' &&
+        this._flow.runMs >= SUB_BOSS_AT_MS
+      ) {
         this._subSent = true;
         spawns.push(SUB_BOSS_ID);
+        this._flow.noteExtra();
       }
-      if (this._waveMs >= WAVE_MS) {
-        if (this.spec.inRound >= WAVES_PER_ROUND) {
-          this.phase = 'boss';
-          startBoss = !this._bossSent;
-          this._bossSent = true;
+      if (step.done) {
+        if (spec.inRound >= WAVES_PER_ROUND) {
+          this.phase = 'calm';
+          this._calmMs = 0;
+          this._emptyMs = 0;
+          events = [...events, 'calm'];
         } else {
           this._wave++;
-          this._waveMs = 0;
-          this._announced = false;
           this._family = null;
+          this._flow = this._newFlow();
         }
       }
-    }
-
-    const bossOn = this.phase === 'boss';
-    const gap = (this.spec.spawnGapMs * (bossOn ? BOSS_FILLER_GAP_SCALE : 1)) / this._pace;
-    const cap = bossOn ? BOSS_FILLER_MAX : this.spec.maxAlive;
-    this._spawnClock += dtMs;
-    while (this._spawnClock >= gap) {
-      this._spawnClock -= gap;
-      if (view.alive + spawns.length < cap) this._pushFiller(spawns, view);
+    } else if (this.phase === 'calm') {
+      // The culmination: nothing is thrown; the boss comes once the wall has stood empty for a beat.
+      this._calmMs += dtMs;
+      this._emptyMs = view.alive === 0 ? this._emptyMs + dtMs : 0;
+      if (this._emptyMs >= BOSS_APPROACH.calmMs || this._calmMs >= BOSS_APPROACH.maxMs) {
+        this.phase = 'boss';
+        startBoss = !this._bossSent;
+        this._bossSent = true;
+        events = ['boss'];
+      }
+      return { spawns, newWave, startBoss, events };
+    } else {
+      this._fillerClock += dtMs;
+      const gap = (waveSpec(this._wave).spawnGapMs * BOSS_FILLER_GAP_SCALE) / this._pace;
+      while (this._fillerClock >= gap) {
+        this._fillerClock -= gap;
+        if (view.alive + spawns.length < BOSS_FILLER_MAX) this._pushFiller(spawns, view);
+      }
     }
     this._instruments(dtMs, view, spawns);
-    this._opening = false;
-    return { spawns, newWave, startBoss };
+    return { spawns, newWave, startBoss, events, ...(clearReason ? { clearReason } : {}) };
   }
 
   /** The boss is beaten (or gone): the results beat takes over. */
@@ -215,18 +206,13 @@ export class WaveDirector {
   /** The results are over: the next round, harder, begins at once. */
   nextRound(): void {
     this._wave++;
-    this._waveMs = 0;
-    this._announced = false;
-    this._bossSent = false;
-    this._subSent = false;
-    this._family = null;
-    this.phase = 'waves';
+    this._restart();
   }
 
   /** A lost boss: the round's last wave again (the boss follows it), at the same strength. */
   retryRound(): void {
-    this.nextRound();
-    this._wave = (Math.floor((this._wave - 2) / WAVES_PER_ROUND) + 1) * WAVES_PER_ROUND;
+    this._wave = Math.ceil(this._wave / WAVES_PER_ROUND) * WAVES_PER_ROUND;
+    this._restart();
   }
 
   /** The family the wave is switched to, or null. */
@@ -236,21 +222,60 @@ export class WaveDirector {
 
   /**
    * Drops the pending launches and throws only `defIds` (with a small burst, the first launch on the
-   * next update) until the wave changes. False, and nothing changes, outside the waves.
+   * next update) until the wave changes. False, and nothing changes, outside a wave's run.
    */
   jumpTo(defIds: readonly string[], burst = 0): boolean {
-    if (this.phase !== 'waves' || defIds.length === 0) return false;
+    if (this.phase !== 'waves' || this._flow.phase !== 'run' || defIds.length === 0) return false;
     this._family = defIds;
     this._jumpBurst = burst;
-    this._spawnClock = Math.max(this._spawnClock, this.spec.spawnGapMs);
     return true;
   }
 
-  private _pushFiller(out: string[], view: DirectorView): void {
-    const pool = this._family
-      ? familyPool(this._family, view)
-      : eligible(this.spec.inRound, view, this._runMs < SINGER_FROM_MS);
+  private _theme(): WaveTheme {
+    const s = waveSpec(this._wave);
+    return themeFor(this._place, s.inRound, s.round);
+  }
+
+  private _newFlow(): WaveFlow {
+    const spec = waveSpec(this._wave);
+    const theme = themeFor(this._place, spec.inRound, spec.round);
+    return new WaveFlow({
+      quota: quotaFor(spec.inRound, spec.round, theme),
+      gapMs: spec.spawnGapMs,
+      shape: theme.shape,
+      introHoldMs: spec.inRound === 1 ? 0 : WAVE_BEATS.introHoldMs,
+      lastWave: spec.inRound >= WAVES_PER_ROUND,
+      openBurst: spec.inRound === 1 ? OPENING_BURST : 0,
+    });
+  }
+
+  private _restart(): void {
+    this._bossSent = false;
+    this._subSent = false;
+    this._family = null;
+    this._jumpBurst = 0;
+    this._fillerClock = 0;
+    this.phase = 'waves';
+    this._flow = this._newFlow();
+  }
+
+  /** The wave's n-th thing: the lead first, then its kinds; a switched family overrides (n < 0: a burst). */
+  private _pushThemed(out: string[], view: DirectorView, n: number): void {
+    const theme = this._theme();
+    if (!this._family && n === 0 && theme.lead) {
+      out.push(theme.lead);
+      return;
+    }
+    const pool = familyPool(this._family ?? theme.pool, view);
     const def = drawDef(pool, this._rng);
+    if (def) out.push(def.id);
+  }
+
+  private _pushFiller(out: string[], view: DirectorView): void {
+    const def = drawDef(
+      eligible(waveSpec(this._wave).inRound, view, this._runMs < SINGER_FROM_MS),
+      this._rng,
+    );
     if (def) out.push(def.id);
   }
 

@@ -1,0 +1,128 @@
+/**
+ * One wave's beginning, middle and end as a state machine (pure, unit-tested): an intro (spawning
+ * waits), the run (things thrown on the shape's schedule until the quota is out and gone, or the
+ * clock ends it), the clear (the stamp), a breather and a tease of the next wave. It says how many
+ * things to throw each step and which beat just began; it never draws.
+ */
+
+import { shapeSchedule } from './waveShapes';
+import { MAX_EMPTY_MS, WAVE_BEATS, type ShapeId } from './waveThemes.data';
+
+export type FlowPhase = 'intro' | 'run' | 'clear' | 'breather' | 'tease';
+/** A beat that has just begun (the intro beat fires even when spawning does not wait for it). */
+export type FlowEvent = FlowPhase;
+
+export interface FlowSetup {
+  /** Things the wave throws (a sub-boss may add more). */
+  readonly quota: number;
+  /** The wave's spawn gap, ms: the shape stretches it. */
+  readonly gapMs: number;
+  readonly shape: ShapeId;
+  /** How long nothing is thrown at the start, ms (0: throw at once, the intro shows over the play). */
+  readonly introHoldMs: number;
+  /** The last wave of the lap: the boss follows, there is no tease. */
+  readonly lastWave: boolean;
+  /** The first this many throws come at once (the run's first wave opens with action). */
+  readonly openBurst: number;
+}
+
+export interface FlowStep {
+  /** Things to throw this step. */
+  readonly due: number;
+  readonly events: readonly FlowEvent[];
+  /** The wave is wholly over; the next beat (a wave or the boss) may begin. */
+  readonly done: boolean;
+  /** How the run ended, set with the 'clear' event. */
+  readonly reason?: 'quota' | 'time';
+}
+
+export class WaveFlow {
+  phase: FlowPhase;
+  /** Ms in the current phase. */
+  phaseMs = 0;
+  /** Ms of the run (wall clock). */
+  runMs = 0;
+  /** Things thrown so far, sub-boss included. */
+  thrown = 0;
+  private _extra = 0;
+  private _clock = 0;
+  private _idx = 0;
+  private _pending = 0;
+  private _since = 0;
+  private _events: FlowEvent[];
+  private readonly _times: readonly number[];
+
+  constructor(readonly setup: FlowSetup) {
+    this._times = shapeSchedule(setup.shape, setup.quota, setup.gapMs, setup.openBurst);
+    this.phase = setup.introHoldMs > 0 ? 'intro' : 'run';
+    this._events = this.phase === 'run' ? ['intro', 'run'] : ['intro'];
+  }
+
+  /** Things the wave throws in all (the quota and any sub-boss added). */
+  get quota(): number {
+    return this.setup.quota + this._extra;
+  }
+
+  /** A thing thrown outside the schedule (the sub-boss) that the wave must also see cleared. */
+  noteExtra(): void {
+    this._extra++;
+    this.thrown++;
+    this._since = 0;
+  }
+
+  /** The length of the current phase, ms (0 for the run, which has none). */
+  get phaseLen(): number {
+    if (this.phase === 'intro') return this.setup.introHoldMs;
+    if (this.phase === 'clear') return WAVE_BEATS.clearMs;
+    if (this.phase === 'breather') return WAVE_BEATS.breatherMs;
+    return this.phase === 'tease' ? WAVE_BEATS.teaseMs : 0;
+  }
+
+  /**
+   * Steps by `dtMs`. `alive` is what is on the wall, `room` how many more it may take now, `pace`
+   * the tempo lock's pace (the schedule runs faster or slower with it).
+   */
+  step(dtMs: number, alive: number, room: number, pace: number): FlowStep {
+    const events = this._events;
+    this._events = [];
+    let due = 0;
+    let done = false;
+    let reason: FlowStep['reason'];
+    this.phaseMs += dtMs;
+    if (this.phase === 'intro') {
+      if (this.phaseMs >= this.setup.introHoldMs) this._go('run', events);
+    } else if (this.phase === 'run') {
+      this.runMs += dtMs;
+      this._clock += dtMs * pace;
+      while (this._idx < this._times.length && (this._times[this._idx] ?? 0) <= this._clock) {
+        this._pending++;
+        this._idx++;
+      }
+      // An empty wall is pulled toward its next throw: it never stands empty for long.
+      if (alive === 0 && this._pending === 0 && this._idx < this._times.length)
+        this._clock = Math.max(this._clock, (this._times[this._idx] ?? 0) - MAX_EMPTY_MS);
+      due = Math.min(this._pending, Math.max(0, room));
+      this._pending -= due;
+      this.thrown += due;
+      this._since = due > 0 ? 0 : this._since + dtMs;
+      const out = this._idx >= this._times.length && this._pending === 0;
+      if (out && alive === 0 && this._since >= WAVE_BEATS.settleMs) {
+        reason = 'quota';
+      } else if (this.runMs >= WAVE_BEATS.timeoutMs) {
+        reason = 'time';
+      }
+      if (reason) this._go('clear', events);
+    } else if (this.phaseMs >= this.phaseLen) {
+      if (this.phase === 'clear') this._go('breather', events);
+      else if (this.phase === 'breather' && !this.setup.lastWave) this._go('tease', events);
+      else done = true;
+    }
+    return { due, events, done, ...(reason ? { reason } : {}) };
+  }
+
+  private _go(phase: FlowPhase, events: FlowEvent[]): void {
+    this.phase = phase;
+    this.phaseMs = 0;
+    events.push(phase);
+  }
+}

@@ -3,7 +3,7 @@
 import type { Rng } from '../behaviours';
 import { FAMILY_IDS, GONG, GONG_FAMILIES, GONG_REPORT_USES } from './gong.data';
 
-export type GongPhase = 'waves' | 'boss' | 'results';
+export type GongPhase = 'waves' | 'calm' | 'boss' | 'results';
 /** What a strike does: switch the wave and the weather, change only the weather and music, or nothing. */
 export type GongEffect = 'switch' | 'ambience' | 'none';
 

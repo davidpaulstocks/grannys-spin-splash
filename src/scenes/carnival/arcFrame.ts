@@ -5,6 +5,7 @@ import type { CageController } from './CageController';
 import { lockProgress } from './arcRules';
 import type { CarnivalState } from './carnivalState';
 import type { DramaRig } from './rig/DramaRig';
+import { gateLockProgress } from './waves/waveRules';
 
 export interface ArcParts {
   readonly state: CarnivalState;
@@ -17,7 +18,11 @@ export interface ArcParts {
 export function arcFrame(p: ArcParts, coldClockMs: number | undefined, dt: number): void {
   const { state: s, arc } = p;
   if (!arc) return;
-  p.cage?.update(dt, lockProgress(s.kills, s.drenches, s.roundMs), s.round);
+  p.cage?.update(
+    dt,
+    gateLockProgress(lockProgress(s.kills, s.drenches, s.roundMs), s.round, s.wavesCleared),
+    s.round,
+  );
   arc.update(dt, coldClockMs ?? s.roundMs, arc.broken);
   p.drama?.update(dt * 1000);
 }

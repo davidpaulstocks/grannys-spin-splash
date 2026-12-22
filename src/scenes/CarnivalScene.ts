@@ -6,7 +6,7 @@
 
 import { audioBus } from '../audio/AudioBus';
 import { waterSound } from '../audio/WaterSound';
-import { carnivalBoss, carnivalEnded, carnivalWave } from '../systems/funnelCarnival';
+import { carnivalBoss, carnivalEnded } from '../systems/funnelCarnival';
 import { BAKED_SCALE } from '../utils/bake';
 import { CarnivalBoss } from './carnival/CarnivalBoss';
 import { bossDefIdFor } from './carnival/bosses/placeBossRules';
@@ -27,6 +27,7 @@ import type { RailSet } from './carnival/rails/RailSet';
 import { railsOn } from './carnival/rails/railsArm';
 import { arcFrame } from './carnival/arcFrame';
 import { makeRails, spawnsHeld } from './carnival/sceneParts';
+import { waveShowFor } from './carnival/waves/waveShowFor';
 import { FreedBeat } from './carnival/freed/FreedBeat';
 import { nextPlaceId } from './carnival/freed/freedRules';
 
@@ -101,10 +102,7 @@ export class CarnivalScene extends CarnivalBase {
       });
       if (t?.def.kind === 'thief') this._hits.steal(t);
     }
-    if (out.newWave !== null) {
-      carnivalWave(out.newWave);
-      if (out.newWave > 1) this._hud.shout(`WAVE ${out.newWave}`, '#F5F2E8', 900);
-    }
+    waveShowFor(this, this._director, () => this._pieces()).frame(out, dtW * 1000);
     if (out.startBoss) this._startBoss();
     const ev = field.update(dtW);
     for (const t of ev.escaped) this._hits.escaped(t);
@@ -138,7 +136,7 @@ export class CarnivalScene extends CarnivalBase {
       mode: this.state.mode,
       bursting: this._cage?.bursting ?? false,
       finished: this._cage?.finished ?? false,
-      bossUp: this._boss !== null,
+      bossUp: this._director.approaching,
     };
   }
 
@@ -190,7 +188,7 @@ export class CarnivalScene extends CarnivalBase {
         () => this._arc,
       );
     }
-    this._rails?.update(dtW, this._boss !== null || (this._cage?.active ?? false));
+    this._rails?.update(dtW, this._director.approaching || (this._cage?.active ?? false));
   }
 
   /** Makes the Gong on the first frame when the arm is on, then runs it. */
@@ -205,7 +203,7 @@ export class CarnivalScene extends CarnivalBase {
         audio: this._audio,
       });
     }
-    this._gong?.update(delta, this._boss !== null);
+    this._gong?.update(delta, this._director.approaching);
   }
 
   protected _startBoss(): void {

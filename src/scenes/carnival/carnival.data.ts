@@ -1,6 +1,6 @@
 /** Every number of the carnival prototype (`?verb=carnival`): waves, firing, combo, effects. */
 
-/** One wave lasts this long, ms; five make 70 s, then the boss. */
+/** A wave's nominal length, ms (the economy model's); a real wave ends when its things are cleared (`waves/`). */
 export const WAVE_MS = 14000;
 export const WAVES_PER_ROUND = 5;
 /** The waves' length; the boss fight follows and ends the round. */
@@ -10,10 +10,10 @@ export const LOOP_HARDER = 0.35;
 /** The results beat holds this long, then the next, harder round begins by itself. */
 export const RESULTS_HOLD_MS = 4200;
 
-/** The sub-boss moment: the Piggy Zeppelin floats across once a round, in wave 3, this far into the wave, ms. */
+/** The sub-boss moment: the Piggy Zeppelin floats across once a round, in wave 3, this far into its run, ms. */
 export const SUB_BOSS_ID = 'piggy_zeppelin';
 export const SUB_BOSS_WAVE = 3;
-export const SUB_BOSS_AT_MS = 12000;
+export const SUB_BOSS_AT_MS = 4500;
 
 /** Targets alive at once: the director's ceiling for wave 1 and for the last wave. */
 export const MAX_ALIVE_FIRST = 9;
@@ -26,7 +26,7 @@ export const SPAWN_GAP_LAST_MS = 380;
 /** Targets thrown in the instant a wave begins: a base plus one per wave. */
 export const WAVE_BURST_BASE = 4;
 /** The opening burst of the whole run (action from the first second). */
-export const OPENING_BURST = 5;
+export const OPENING_BURST = 3;
 /** Singing characters on the wall at once (from SINGER_FROM_MS), and the wait before one replaces a lost one. */
 export const SINGER_FROM_MS = 15000;
 /** Hits that drench a singer (its showpiece), the gold that pays, and how long the pose lasts, ms. */
