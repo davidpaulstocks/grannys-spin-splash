@@ -19,8 +19,11 @@ export const SHEET = {
   settlePerS: 8,
 } as const;
 
+/** The stage props draw above the blaster's rig (depth 40), so nothing a player must hit hides under it. */
+export const PROP_DEPTH = 42;
+
 export const EGG = {
-  hitRadius: 52,
+  hitRadius: 70,
   sizePx: 110,
   wobbleMs: 700,
   wobbleDeg: 14,

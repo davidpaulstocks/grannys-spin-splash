@@ -1,0 +1,96 @@
+/** The sling's look: two rubber bands from the blaster to a pouch pulled back behind it, and a ring at the finger. */
+
+import type Phaser from 'phaser';
+
+import { BAKED_SCALE, bakeGraphicsRect } from '../../../utils/bake';
+import { bakeGraphics } from '../../../utils/bake';
+import { COLOUR } from '../../../utils/colour';
+import { CTL } from './controls.data';
+import type { Pt } from './slingRules';
+
+const BAR = 'ctl-bar';
+const POUCH = 'ctl-pouch';
+const LIMIT = 'ctl-limit';
+const THICK = 12;
+
+export class SlingBand {
+  private readonly _bands: Phaser.GameObjects.Image[];
+  private readonly _tether: Phaser.GameObjects.Image;
+  private readonly _pouch: Phaser.GameObjects.Image;
+  private readonly _limit: Phaser.GameObjects.Image;
+
+  constructor(scene: Phaser.Scene) {
+    bakeGraphicsRect(scene, BAR, 40, 8, (g) => {
+      g.fillStyle(COLOUR.ink, 1).fillRoundedRect(-40, -7, 80, 14, 7);
+      g.fillStyle(COLOUR.heatOrange, 1).fillRoundedRect(-38, -5, 76, 10, 5);
+    });
+    bakeGraphics(scene, POUCH, 30, (g) => {
+      g.fillStyle(COLOUR.ink, 1).fillCircle(0, 2, 24);
+      g.fillStyle(COLOUR.waterBlue, 1).fillCircle(0, 0, 21);
+      g.fillStyle(0xffffff, 0.6).fillCircle(-7, -8, 6);
+    });
+    bakeGraphics(scene, LIMIT, 104, (g) => {
+      g.lineStyle(5, COLOUR.ink, 0.5).strokeCircle(0, 0, 98);
+      g.lineStyle(3, 0xffffff, 0.8).strokeCircle(0, 0, 98);
+    });
+    const d = CTL.dotDepth - 1;
+    const mk = (key: string): Phaser.GameObjects.Image =>
+      scene.add.image(0, 0, key).setScale(BAKED_SCALE).setDepth(d).setVisible(false);
+    this._bands = [mk(BAR), mk(BAR)];
+    this._tether = mk(BAR).setAlpha(0.45);
+    this._pouch = mk(POUCH).setDepth(d + 1);
+    this._limit = mk(LIMIT).setAlpha(0.7);
+  }
+
+  private _bar(img: Phaser.GameObjects.Image, a: Pt, b: Pt, thick: number): void {
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    img
+      .setVisible(len > 1)
+      .setPosition((a.x + b.x) / 2, (a.y + b.y) / 2)
+      .setRotation(Math.atan2(b.y - a.y, b.x - a.x))
+      .setDisplaySize(len, thick);
+  }
+
+  /** `muzzle` the blaster's tip, `anchor` where the finger went down, `finger` where it is; `back` the pouch's distance behind. */
+  show(muzzle: Pt, anchor: Pt, finger: Pt, angle: number, power: number, length: number): void {
+    const ux = Math.cos(angle);
+    const uy = Math.sin(angle);
+    const back = 18 + (length / CTL.maxPullPx) * CTL.pouchBackPx;
+    const pouch = { x: muzzle.x - ux * back, y: muzzle.y - uy * back };
+    const side = { x: -uy * CTL.bandSpreadPx, y: ux * CTL.bandSpreadPx };
+    this._bar(
+      this._bands[0] as Phaser.GameObjects.Image,
+      { x: muzzle.x + side.x, y: muzzle.y + side.y },
+      pouch,
+      THICK,
+    );
+    this._bar(
+      this._bands[1] as Phaser.GameObjects.Image,
+      { x: muzzle.x - side.x, y: muzzle.y - side.y },
+      pouch,
+      THICK,
+    );
+    this._bar(this._tether, anchor, finger, 6);
+    const full = power >= 0.98;
+    this._pouch
+      .setVisible(true)
+      .setPosition(pouch.x, pouch.y)
+      .setScale(BAKED_SCALE * (0.8 + 0.5 * power))
+      .setTint(full ? COLOUR.sunnyGold : 0xffffff);
+    this._limit.setVisible(true).setPosition(anchor.x, anchor.y);
+  }
+
+  hide(): void {
+    for (const b of this._bands) b.setVisible(false);
+    this._tether.setVisible(false);
+    this._pouch.setVisible(false);
+    this._limit.setVisible(false);
+  }
+
+  destroy(): void {
+    for (const b of this._bands) b.destroy();
+    this._tether.destroy();
+    this._pouch.destroy();
+    this._limit.destroy();
+  }
+}

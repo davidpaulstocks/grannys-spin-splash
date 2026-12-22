@@ -1,0 +1,86 @@
+/** 'flick': touch anywhere on the wall, slide to adjust under a dotted line, release to fire at that point. */
+
+import type Phaser from 'phaser';
+
+import type { CarnivalFire } from '../CarnivalFire';
+import { resolveTapAim } from './aimRules';
+import { PreviewLine } from './PreviewLine';
+import { previewPath } from './previewRules';
+import { BOLT_RADIUS } from '../carnival.data';
+import { assistStrength, tierSpec } from '../powerRules';
+import { isClaimed, type Scheme } from './schemeTypes';
+
+export class FlickControl implements Scheme {
+  private readonly _line: PreviewLine;
+  private _id: number | null = null;
+  private _at = { x: 0, y: 0 };
+  private _clock = 0;
+  private readonly _off: (() => void)[] = [];
+
+  constructor(
+    _scene: Phaser.Scene,
+    private readonly _fire: CarnivalFire,
+  ) {
+    this._line = new PreviewLine(_scene);
+    const input = _scene.input;
+    const set = (p: Phaser.Input.Pointer): void => {
+      this._at = { x: p.worldX, y: p.worldY };
+      this._fire.touch = p.wasTouch;
+    };
+    const down = (p: Phaser.Input.Pointer): void => {
+      if (this._id !== null || isClaimed(p.id)) return;
+      this._id = p.id;
+      set(p);
+    };
+    const move = (p: Phaser.Input.Pointer): void => {
+      if (p.id === this._id) set(p);
+    };
+    const up = (p: Phaser.Input.Pointer): void => {
+      if (p.id !== this._id) return;
+      this._id = null;
+      set(p);
+      this._line.hide();
+      this._fire.shootAt(this._at.x, this._at.y, { forgiving: this._fire.shots < 3 });
+      input.emit('ctlrelease');
+    };
+    input.on('pointerdown', down);
+    input.on('pointermove', move);
+    input.on('pointerup', up);
+    input.on('pointerupoutside', up);
+    this._off.push(
+      () => input.off('pointerdown', down),
+      () => input.off('pointermove', move),
+      () => input.off('pointerup', up),
+      () => input.off('pointerupoutside', up),
+    );
+  }
+
+  update(dtMs: number): void {
+    this._clock += dtMs;
+    if (this._id === null) return;
+    const host = this._fire.host;
+    const first = this._fire.shots === 0;
+    const r = resolveTapAim(this._at.x, this._at.y, host.assistTargets(), {
+      first,
+      strength: first ? 1 : assistStrength(host.runMs()),
+      touch: this._fire.touch,
+    });
+    const m = host.muzzle();
+    const plan = previewPath(m, Math.atan2(r.y - m.y, r.x - m.x), host.hittables(), {
+      reach: BOLT_RADIUS,
+      ricochet: tierSpec(host.tier()).ricochet && !r.fixed,
+    });
+    // The rig turns toward the finger.
+    this._fire.aimAt(this._at.x, this._at.y, this._fire.touch);
+    this._line.show(plan.points, plan.end, plan.hit !== null, this._clock);
+  }
+
+  cross(): boolean {
+    return false;
+  }
+
+  destroy(): void {
+    this._off.forEach((f) => f());
+    this._line.destroy();
+  }
+}

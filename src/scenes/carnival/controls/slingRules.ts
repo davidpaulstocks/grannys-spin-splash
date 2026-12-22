@@ -1,0 +1,156 @@
+/** Pure rules of the sling: a pull back sets the shot's angle and power; assisted by line (no Phaser, unit-tested). */
+
+import { ASSIST_BASE_PX, ASSIST_BONUS_PX, ASSIST_PULL, ASSIST_TOUCH_SCALE } from '../power.data';
+import { CTL } from './controls.data';
+import type { AimEntry } from './aimRules';
+
+export interface Pt {
+  readonly x: number;
+  readonly y: number;
+}
+
+export interface Pull {
+  /** The pull is long enough to be a shot (else a release cancels). */
+  readonly active: boolean;
+  /** The direction the water goes: opposite the drag, radians. */
+  readonly angle: number;
+  /** 0 to 1. */
+  readonly power: number;
+  /** The drag's length, capped at the full pull. */
+  readonly length: number;
+}
+
+/** The pull from a press at `anchor` dragged to `pt`; `forgiving` widens the power window. */
+export function pullFrom(anchor: Pt, pt: Pt, forgiving = false): Pull {
+  const dx = anchor.x - pt.x;
+  const dy = anchor.y - pt.y;
+  const len = Math.hypot(dx, dy);
+  const angle = Math.atan2(dy, dx);
+  const length = Math.min(len, CTL.maxPullPx);
+  const raw = Math.max(0, (length - CTL.minPullPx) / (CTL.maxPullPx - CTL.minPullPx));
+  const power = forgiving
+    ? Math.max(CTL.forgivingFloor, Math.min(1, raw / CTL.forgivingFullAt))
+    : raw;
+  return { active: len >= CTL.minPullPx, angle, power, length };
+}
+
+/** How many bolts and how big, from the power. */
+export function burstFor(power: number): { spread: number[]; sizeMul: number } {
+  const n = CTL.burstMin + Math.round(power * (CTL.burstMax - CTL.burstMin));
+  const spread = Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * CTL.fanStepRad);
+  return { spread, sizeMul: CTL.sizeMin + (CTL.sizeMax - CTL.sizeMin) * power };
+}
+
+function wrap(a: number): number {
+  let d = a;
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  return d;
+}
+
+export interface LineAim {
+  readonly angle: number;
+  readonly fixed: boolean;
+  /** The entry the line was bent toward or already passes through. */
+  readonly entry: AimEntry | null;
+}
+
+/**
+ * Bends a shot line toward the entry it nearly misses (by the line's own distance to it), as the
+ * tap's assist does by the point. The very first shot goes dead at the creature nearest the line.
+ */
+export function assistLine(
+  origin: Pt,
+  angle: number,
+  entries: readonly AimEntry[],
+  o: { first: boolean; strength: number; forgiving: boolean },
+): LineAim {
+  const ux = Math.cos(angle);
+  const uy = Math.sin(angle);
+  let best: AimEntry | null = null;
+  let bestGap = Infinity;
+  let bestAny: AimEntry | null = null;
+  let bestAnyGap = Infinity;
+  for (const e of entries) {
+    const rx = e.t.x - origin.x;
+    const ry = e.t.y - origin.y;
+    const along = rx * ux + ry * uy;
+    if (along < 20) continue;
+    const gap = Math.abs(rx * uy - ry * ux) - e.t.r;
+    if (gap < bestGap) {
+      bestGap = gap;
+      best = e;
+    }
+    if (!e.t.fixed && gap < bestAnyGap) {
+      bestAnyGap = gap;
+      bestAny = e;
+    }
+  }
+  const toward = (e: AimEntry): number => Math.atan2(e.t.y - origin.y, e.t.x - origin.x);
+  if (best && bestGap <= 0) return { angle, fixed: !!best.t.fixed, entry: best };
+  if (o.first) {
+    const live = bestAny ?? nearestLive(origin, entries);
+    if (live) return { angle: toward(live), fixed: false, entry: live };
+  }
+  if (!best) return { angle, fixed: false, entry: null };
+  const reach =
+    (ASSIST_BASE_PX + ASSIST_BONUS_PX * o.strength) *
+    ASSIST_TOUCH_SCALE *
+    (o.forgiving ? CTL.forgivingReach : 1);
+  if (bestGap > reach) return { angle, fixed: false, entry: null };
+  const pull = Math.min(1, ASSIST_PULL * o.strength * (1.15 - bestGap / reach));
+  const bent = angle + wrap(toward(best) - angle) * pull;
+  return { angle: bent, fixed: !!best.t.fixed && pull > 0.9, entry: best };
+}
+
+/** The creature (not a fixture) nearest the origin, ahead or not. */
+function nearestLive(origin: Pt, entries: readonly AimEntry[]): AimEntry | null {
+  let best: AimEntry | null = null;
+  let bestD = Infinity;
+  for (const e of entries) {
+    if (e.t.fixed) continue;
+    const d = Math.hypot(e.t.x - origin.x, e.t.y - origin.y);
+    if (d < bestD) {
+      bestD = d;
+      best = e;
+    }
+  }
+  return best;
+}
+
+/** How far a ray from `origin` at `angle` runs before it leaves the box (px). */
+export function rayToBox(
+  origin: Pt,
+  angle: number,
+  box: { left: number; top: number; right: number; bottom: number },
+): number {
+  const ux = Math.cos(angle);
+  const uy = Math.sin(angle);
+  const tx =
+    ux > 1e-6 ? (box.right - origin.x) / ux : ux < -1e-6 ? (box.left - origin.x) / ux : Infinity;
+  const ty =
+    uy > 1e-6 ? (box.bottom - origin.y) / uy : uy < -1e-6 ? (box.top - origin.y) / uy : Infinity;
+  return Math.max(0, Math.min(tx, ty));
+}
+
+/**
+ * A shot line passing within `reach` of the edge of the lit cage is turned all the way onto it (the
+ * tap's cage assist, for a line); not when the line already runs through a creature, a prop or the Gong.
+ */
+export function cagePull(
+  origin: Pt,
+  angle: number,
+  cage: { x: number; y: number; r: number; reach: number },
+  entries: readonly AimEntry[],
+): number | null {
+  const ux = Math.cos(angle);
+  const uy = Math.sin(angle);
+  const through = (e: { x: number; y: number; r: number }): boolean => {
+    const rx = e.x - origin.x;
+    const ry = e.y - origin.y;
+    return rx * ux + ry * uy > 0 && Math.abs(rx * uy - ry * ux) <= e.r;
+  };
+  if (!through({ ...cage, r: cage.r + cage.reach })) return null;
+  if (entries.some((e) => through(e.t))) return null;
+  return Math.atan2(cage.y - origin.y, cage.x - origin.x);
+}

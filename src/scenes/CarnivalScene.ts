@@ -157,7 +157,7 @@ export class CarnivalScene extends CarnivalBase {
   protected _aimVisuals(): void {
     const f = this._fire;
     this._rig?.update(f.aimX, f.aimY);
-    const show = f.moved && !f.touch;
+    const show = f.scheme.showCross(f.moved, f.touch);
     this._cross.setVisible(show).setPosition(f.aimX, f.aimY);
     this._cross.setScale(BAKED_SCALE * (1 + 0.08 * assistStrength(this.state.runMs)));
     this._hand?.update(this.state.runMs);

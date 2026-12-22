@@ -37,6 +37,8 @@ export interface AssistTarget {
   readonly x: number;
   readonly y: number;
   readonly r: number;
+  /** A fixture (a prop, the Gong): a shot aimed at it is never pulled off it nor steered away in flight. */
+  readonly fixed?: boolean;
 }
 
 export interface AssistedAim {

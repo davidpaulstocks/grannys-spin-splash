@@ -1,0 +1,80 @@
+/** The shapes the blaster shares with its hosts and its control schemes. */
+
+import type Phaser from 'phaser';
+
+import type { AssistTarget } from '../powerRules';
+
+/** Something a bolt can hit this frame: a target or a boss missile. */
+export interface Hittable {
+  x: number;
+  y: number;
+  r: number;
+  id: number;
+  /** A target, a boss missile, the sprayable cage, the Gong (`ref` is its strike handler) or a prop. */
+  kind: 'target' | 'missile' | 'cage' | 'gong' | 'prop';
+  ref: unknown;
+}
+
+export interface Bolt {
+  img: Phaser.GameObjects.Image;
+  /** Aimed at a fixture: no homing, no ricochet. */
+  fixed: boolean;
+  alive: boolean;
+  x: number;
+  y: number;
+  /** Where it was at the start of this frame's step. */
+  prevX: number;
+  prevY: number;
+  angle: number;
+  left: number;
+  size: number;
+  pierce: number;
+  ricochets: number;
+  tier: number;
+  /** The very first shot: always a bullseye. */
+  perfect: boolean;
+  /** Fired on a fresh press; aimed at the cage (flies over the rest). */
+  press: boolean;
+  cageOnly: boolean;
+  hits: Set<number>;
+}
+
+export interface FireHost {
+  hittables(): readonly Hittable[];
+  /** A bolt reached `h`; `off` px from its centre. Returns nothing: the scene resolves the hit. */
+  onHit(h: Hittable, bolt: Bolt, off: number, px: number, py: number): void;
+  muzzle(): { x: number; y: number };
+  /** Targets that can be pulled onto (solid, on screen). */
+  assistTargets(): { t: AssistTarget; id: number }[];
+  runMs(): number;
+  chain(): number;
+  tier(): number;
+  /** Before the very first shot: lets the scene put a target under the pointer. */
+  beforeFirstShot(aimX: number, aimY: number): void;
+  /** The aim pulled onto a sprayable cage when near one (else null). */
+  cageAim?(x: number, y: number): { x: number; y: number } | null;
+  /** The lit cage target and how far from its edge an aim is pulled onto it (null when none is lit). */
+  cageTarget?(): { x: number; y: number; r: number; reach: number } | null;
+  /** A shot has left the muzzle. */
+  onShot(first: boolean, aimX: number, aimY: number, touch: boolean): void;
+}
+
+/** How one shot differs from a plain press at the aim. */
+export interface ShotOptions {
+  press?: boolean;
+  /** The aim point is already resolved (a sling or flick did its own assist): skip the tap assist. */
+  resolved?: boolean;
+  /** With `resolved`: the aim sits on a fixture. */
+  fixed?: boolean;
+  /** Full assist, wide reach (the first shots of a new player). */
+  forgiving?: boolean;
+  /** Radians added to the shot's angle (a fan of bolts). */
+  angleOffset?: number;
+  /** Angle offsets, one bolt each. */
+  spread?: readonly number[];
+  sizeMul?: number;
+  /** The bolt flies over everything to the cage (a line aim pulled onto the lit cage). */
+  cageOnly?: boolean;
+  /** No sound, kick or begin: a bolt of a fan beyond the first. */
+  quiet?: boolean;
+}

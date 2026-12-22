@@ -14,6 +14,7 @@ import {
   type FuseOutcome,
   type FuseState,
 } from './fuseRules';
+import { PROP_DEPTH } from './sheet.data';
 import { FUSE_HIT_RADIUS, FUSE_SIZE_PX, type FuseRow } from './fuses.data';
 
 const PIC_BOX_PX = 160;
@@ -21,7 +22,7 @@ const PIPS = 14;
 const PIP_RADIUS_X = 54;
 const PIP_Y = 64;
 const PIP_RADIUS_Y = 12;
-const DEPTH = 12;
+const DEPTH = PROP_DEPTH;
 const GLOW_PULSE_MS = 700;
 const SHAKE_MS = 260;
 const SHAKE_PX = 5;

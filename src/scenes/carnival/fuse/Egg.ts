@@ -4,7 +4,7 @@ import type Phaser from 'phaser';
 
 import { loopEvent } from '../../../systems/funnelBreakthrough';
 import { BAKED_SCALE } from '../../../utils/bake';
-import { EGG } from './sheet.data';
+import { EGG, PROP_DEPTH } from './sheet.data';
 import { PROP_ART } from './propArt';
 import type { StageProp } from './StageProp';
 
@@ -23,7 +23,7 @@ export class Egg implements StageProp {
   ) {
     this._img = scene.add
       .image(x, y, PROP_ART.egg)
-      .setDepth(12)
+      .setDepth(PROP_DEPTH)
       .setScale(BAKED_SCALE * (EGG.sizePx / PIC_BOX_PX));
   }
 
