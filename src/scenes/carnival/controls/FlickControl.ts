@@ -8,6 +8,7 @@ import { PreviewLine } from './PreviewLine';
 import { previewPath } from './previewRules';
 import { BOLT_RADIUS } from '../carnival.data';
 import { assistStrength, tierSpec } from '../powerRules';
+import { lockForPoint, lockedPath } from './lock/lockRules';
 import { isClaimed, type Scheme } from './schemeTypes';
 
 export class FlickControl implements Scheme {
@@ -39,6 +40,7 @@ export class FlickControl implements Scheme {
       if (p.id !== this._id) return;
       this._id = null;
       set(p);
+      this._line.fired();
       this._line.hide();
       this._fire.shootAt(this._at.x, this._at.y, { forgiving: this._fire.shots < 3 });
       input.emit('ctlrelease');
@@ -60,7 +62,8 @@ export class FlickControl implements Scheme {
     if (this._id === null) return;
     const host = this._fire.host;
     const first = this._fire.shots === 0;
-    const r = resolveTapAim(this._at.x, this._at.y, host.assistTargets(), {
+    const entries = host.assistTargets();
+    const r = resolveTapAim(this._at.x, this._at.y, entries, {
       first,
       strength: first ? 1 : assistStrength(host.runMs()),
       touch: this._fire.touch,
@@ -72,7 +75,9 @@ export class FlickControl implements Scheme {
     });
     // The rig turns toward the finger.
     this._fire.aimAt(this._at.x, this._at.y, this._fire.touch);
-    this._line.show(plan.points, plan.end, plan.hit !== null, this._clock);
+    const locks = lockForPoint(r, entries);
+    const shown = lockedPath(plan.points, plan.end, locks);
+    this._line.show(shown.points, shown.end, plan.hit !== null, this._clock, 1, 0, locks);
   }
 
   cross(): boolean {

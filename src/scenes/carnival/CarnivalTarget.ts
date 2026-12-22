@@ -77,7 +77,7 @@ export class CarnivalTarget {
   readonly tf: TargetTransform | null;
   hits = 0;
   private _key: string;
-  private _squash = 0;
+  squash = 0; // 1 = biggest squash (a hit sets it, a lock-on nudges it)
   private _wobAmp = 0.25;
   private _flash = 0;
   private _wobble = 0;
@@ -167,7 +167,7 @@ export class CarnivalTarget {
   /** A press of water: squash and stretch, a flash, a knock along (dx, dy) and a wobble, all scaled by `force`. */
   hitReact(dx: number, dy: number, big: boolean, force = 1): void {
     const r = recoilFor(force, big, this.size);
-    this._squash = r.squash;
+    this.squash = r.squash;
     this._flash = r.flashMs;
     this._wobble = WOBBLE_MS;
     this._wobAmp = r.spin;
@@ -210,7 +210,7 @@ export class CarnivalTarget {
         );
       this._knockX *= Math.max(0, 1 - 7 * dt);
       this._knockY *= Math.max(0, 1 - 7 * dt);
-      this._squash = Math.max(0, this._squash - SQUASH_DECAY_PER_S * dt);
+      this.squash = Math.max(0, this.squash - SQUASH_DECAY_PER_S * dt);
       this._wobble = Math.max(0, this._wobble - dt * 1000);
       this._rot = wobbleRot(this._wobble, this._wobAmp, WOBBLE_MS);
       this.charge = Math.max(0, this.charge - dt * 0.12);
@@ -229,14 +229,14 @@ export class CarnivalTarget {
   private _fly(dt: number, bounds: Bounds): boolean {
     const f = this._flight;
     if (!f) return true;
-    if (stepFlight(f, this.m, this.size, bounds, dt)) this._squash = 1;
+    if (stepFlight(f, this.m, this.size, bounds, dt)) this.squash = 1;
     this._rot += f.spin * dt;
     this._trailClock += dt;
     if (this._trailClock >= TRAIL_EVERY_S) {
       this._trailClock = 0;
       this.onTrail?.(this.m.x, this.m.y);
     }
-    this._squash = Math.max(0, this._squash - SQUASH_DECAY_PER_S * dt);
+    this.squash = Math.max(0, this.squash - SQUASH_DECAY_PER_S * dt);
     this._flash = Math.max(0, this._flash - dt * 1000);
     this.place();
     this.image.setAlpha(Math.max(0.2, 1 - Math.max(0, f.t - f.max + 0.25) * 4));
@@ -250,7 +250,7 @@ export class CarnivalTarget {
 
   /** Paints position, scale, spin, tint and fade. */
   place(): void {
-    const sq = this._squash * SQUASH_AMOUNT;
+    const sq = this.squash * SQUASH_AMOUNT;
     const mul = this.tf ? this.tf.scaleMul() : 1;
     let sx = this.baseScale * mul * (1 + sq);
     let sy = this.baseScale * mul * (1 - sq);

@@ -5,6 +5,7 @@ import { RICOCHET_RANGE } from '../power.data';
 import type { FireHost } from '../controls/fire.types';
 import { planShot, type ShotPlan } from '../controls/shotPlan';
 import { rayToBox } from '../controls/slingRules';
+import { lockSet, type LockTarget } from '../controls/lock/lockRules';
 import { fanLandings, fanOffsets, hopTarget, type Pt, type Spot } from './launcherRules';
 import type { LauncherSpec } from './launcher.types';
 
@@ -24,6 +25,8 @@ export interface LaunchPlan {
   /** The end of the shown line (a bounce's hop is its last point). */
   readonly end: Pt;
   readonly points: readonly Pt[];
+  /** The creatures that wear brackets: the main bomb's, then the fan's others (up to three). */
+  readonly locks: readonly LockTarget[];
 }
 
 /** Plans a release at `angle` and `power`: everything the preview shows is what the bombs will do. */
@@ -35,12 +38,14 @@ export function planLaunch(
   power: number,
   spec: LauncherSpec,
   landAt?: number,
+  keepId?: number,
 ): LaunchPlan {
   const origin = host.muzzle();
   const plan = planShot(host, shots, angle, forgiving, power, {
     curve: spec.rangeCurve,
     ricochet: spec.bounces > 0,
     ...(landAt !== undefined ? { dist: landAt } : {}),
+    ...(keepId !== undefined ? { keepId } : {}),
   });
   let point = plan.point;
   let points: Pt[] = [...plan.preview.points];
@@ -81,5 +86,6 @@ export function planLaunch(
     endRadius: Math.max(spec.splash, spec.puddleS > 0 ? spec.puddleR : 0),
     end,
     points,
+    locks: lockSet(plan.lock, rings, plan.entries),
   };
 }

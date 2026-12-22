@@ -27,6 +27,8 @@ export class SlingControl implements Scheme {
   private _felt: Pt = { x: 0, y: 0 };
   private _pull: Pull | null = null;
   private _downAt = 0;
+  /** The creature last locked on: kept a little further out so the lock does not flicker. */
+  private _keep: number | undefined;
   /** The line the last frame's preview drew (read by the dev checks). */
   lastPlan: {
     angle: number;
@@ -55,6 +57,7 @@ export class SlingControl implements Scheme {
       this._anchor = { x: p.worldX, y: p.worldY };
       this._finger = this._felt = this._anchor;
       this._pull = null;
+      this._keep = undefined;
       this._downAt = _scene.time.now;
       this._fire.touch = p.wasTouch;
     };
@@ -67,6 +70,7 @@ export class SlingControl implements Scheme {
       this._id = null;
       // The release uses what the preview last showed, so the ring and the shot always agree.
       const pull = this._pull ?? this._read(this._finger);
+      if (pull.active) this._line.fired();
       this._clear();
       if (pull.active) this._release(pull);
       else this._tapped(p);
@@ -117,6 +121,8 @@ export class SlingControl implements Scheme {
       this._forgiving(),
       pull.power,
       l,
+      undefined,
+      this._keep,
     );
     const size = CTL.sizeMin + (CTL.sizeMax - CTL.sizeMin) * pull.power;
     const n = burstCount(l, pull.power);
@@ -153,7 +159,10 @@ export class SlingControl implements Scheme {
     };
     const pull = this._read(this._felt);
     this._pull = pull;
-    if (!pull.active) return this._clear();
+    if (!pull.active) {
+      this._keep = undefined;
+      return this._clear();
+    }
     const l = this._fire.launcher;
     const m = this._fire.host.muzzle();
     const lp = planLaunch(
@@ -163,7 +172,10 @@ export class SlingControl implements Scheme {
       this._forgiving(),
       pull.power,
       l,
+      undefined,
+      this._keep,
     );
+    this._keep = lp.locks[0]?.id;
     const plan = lp.plan;
     this.lastPlan = {
       angle: plan.angle,
@@ -181,7 +193,7 @@ export class SlingControl implements Scheme {
     );
     const hot = plan.preview.hit !== null;
     const strength = 0.4 + 0.6 * pull.power;
-    this._line.show(lp.points, lp.end, hot, this._clock, strength, lp.endRadius);
+    this._line.show(lp.points, lp.end, hot, this._clock, strength, lp.endRadius, lp.locks);
     this._fan.show(lp.rings, hot, 0.5 + 0.5 * strength);
     const tint = this._fire.bombTint;
     const hang = this._band.show(

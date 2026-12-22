@@ -4,6 +4,7 @@ import type Phaser from 'phaser';
 
 import { BAKED_SCALE } from '../../utils/bake';
 import type { CarnivalTarget } from './CarnivalTarget';
+import { isLocked } from './controls/lock/lockRegistry';
 import { MARK_ART, bakeMarkArt } from './markArt';
 import { AURA } from './splash.data';
 import { isSinger, isThreat, markIcon } from './splashRules';
@@ -19,6 +20,7 @@ export class TargetMark {
   private _steam: Phaser.GameObjects.Image | null = null;
   private _sparkle: Phaser.GameObjects.Image | null = null;
   private _t = 0;
+  private _lockFade = 0;
 
   /** The mark for `t`, or null when it needs none (a plain character). */
   static make(scene: Phaser.Scene, t: CarnivalTarget): TargetMark | null {
@@ -56,10 +58,15 @@ export class TargetMark {
     if (!on) return;
     const s = t.size;
     const k = Math.sin(this._t * AURA.pulseHz * Math.PI * 2);
+    // Under the lock-on's brackets the grumpy ring steps back (it grows wide and fades) so the two never crowd.
+    this._lockFade += ((isLocked(t.id) ? 1 : 0) - this._lockFade) * Math.min(1, dt * 14);
+    const back = this._lockFade;
     this._ring
       ?.setPosition(t.x, t.y)
-      .setScale((BAKED_SCALE * (s * AURA.share * (1 + AURA.pulseDepth * k))) / 80)
-      .setAlpha(AURA.alpha * (0.7 + 0.3 * (k * 0.5 + 0.5)));
+      .setScale(
+        (BAKED_SCALE * (s * AURA.share * (1 + AURA.pulseDepth * k) * (1 + 0.45 * back))) / 80,
+      )
+      .setAlpha(AURA.alpha * (0.7 + 0.3 * (k * 0.5 + 0.5)) * (1 - 0.9 * back));
     if (this._steam) {
       const f = (this._t % STEAM_CYCLE_S) / STEAM_CYCLE_S;
       this._steam

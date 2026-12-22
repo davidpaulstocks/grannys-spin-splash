@@ -32,6 +32,8 @@ export const CTL = {
   rangeMinPx: 90,
   rangeCurve: 1.8,
   snapPadPx: 28,
+  /** A landing already locked on is kept this much further out (the lock-on does not flicker). */
+  snapKeepExtraPx: 22,
   /** Where the line the water takes ends when nothing is on it. */
   farPx: 1800,
   /** The aim point given to the rig while pulling, from the muzzle. */
