@@ -12,8 +12,9 @@ const arm = (f: BtFactor, search: string, links = true, bt = false) =>
   resolveBtArm(f, search, links, bt, deal);
 
 describe('how the arms are wired', () => {
-  it('turns every factor on for a bare carnival link except the fuse fixtures', () => {
-    for (const f of FACTORS) expect(arm(f, '?verb=carnival')).toBe(f === 'fuse' ? 'off' : 'on');
+  it('turns every factor on for a bare carnival link except the static fixtures (fuse, gong)', () => {
+    for (const f of FACTORS)
+      expect(arm(f, '?verb=carnival')).toBe(f === 'fuse' || f === 'gong' ? 'off' : 'on');
   });
   it('lets ?arm force the fuse on, and a factor off, leaving the rest as they were', () => {
     expect(arm('fuse', '?verb=carnival&arm=fuse:on')).toBe('on');

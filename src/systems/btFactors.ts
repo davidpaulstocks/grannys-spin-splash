@@ -21,7 +21,7 @@ export const BT_DEAL = 'deal';
 /**
  * The arm of a factor (docs/BREAKTHROUGH_STRATEGY.md "How the arms are wired"), pure over its inputs:
  * a forced `?arm=<factor>:on|off` wins; `?bt=deal` deals for real; a `?verb=carnival` link with
- * neither has every factor ON except `fuse` (the static bottom fixtures confused the owner, so they are
+ * neither has every factor ON except `fuse` and `gong` (static things to hit confused the owner, so they are
  * off unless forced); anything else is dealt when `BT_TEST` is true and OFF when it is not.
  */
 export function resolveBtArm(
@@ -34,7 +34,7 @@ export function resolveBtArm(
   const forced = forcedArms(search, BT_EXPERIMENTS)[factor];
   if (forced) return forced;
   if (new URLSearchParams(search).get(BT_DEAL_PARAM) === BT_DEAL) return deal();
-  if (carnivalLink(search, links)) return factor === 'fuse' ? 'off' : 'on';
+  if (carnivalLink(search, links)) return factor === 'fuse' || factor === 'gong' ? 'off' : 'on';
   return btTest ? deal() : 'off';
 }
 
