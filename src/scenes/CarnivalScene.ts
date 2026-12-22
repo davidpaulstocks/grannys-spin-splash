@@ -1,0 +1,211 @@
+/**
+ * The carnival prototype (`?verb=carnival[&place=<id>]`, test-link builds only): a shooting gallery
+ * on a place's backdrop. Funny baddies fly in from the first second, singing characters join later,
+ * a chain of hits climbs the band's scale, and a boss ends each round. The pieces are in
+ * `carnival/`; this scene only wires them and runs the frame.
+ */
+
+import { audioBus } from '../audio/AudioBus';
+import { waterSound } from '../audio/WaterSound';
+import { carnivalBoss, carnivalEnded, carnivalWave } from '../systems/funnelCarnival';
+import { BAKED_SCALE } from '../utils/bake';
+import { view } from '../utils/view';
+import { CarnivalBoss } from './carnival/CarnivalBoss';
+import { CAGING, DRAMA_CAST } from './carnival/rig/drama.data';
+import { bossHost } from './carnival/sceneHosts';
+import { ArcStage } from './carnival/ArcStage';
+import { BAND_FLOOR_BY_LOCKS } from './carnival/arc.data';
+import { locksBroken, lockProgress } from './carnival/arcRules';
+import { assistStrength } from './carnival/powerRules';
+import { debugApi } from './carnival/carnivalDebugApi';
+import { CarnivalBase } from './carnival/CarnivalBase';
+import { stopPlay } from './show/showState';
+
+const SPEED_UP_FIRST_S = 0.5;
+const SINGER_SEATS_QUIET = [1, 3, 5];
+
+export class CarnivalScene extends CarnivalBase {
+  override update(time: number, delta: number): void {
+    if (!this._built) return;
+    const s = this.state;
+    const dtReal = Math.min(delta, 50) / 1000;
+    let dtW = dtReal;
+    if (s.freezeMs > 0) {
+      s.freezeMs -= delta;
+      dtW = 0;
+    } else if (s.slowMs > 0) {
+      s.slowMs -= delta;
+      dtW *= SPEED_UP_FIRST_S * 0.6;
+    }
+    if (s.mode === 'results') this._drama?.update(delta);
+    if (this._loop && this._arc && this._drama) {
+      this._loop.update(delta);
+      this._fx.update(dtReal);
+      this._arc.update(dtReal, this._loop.cageMs, this._arc.broken);
+      return;
+    }
+    if (s.mode === 'results') {
+      this._fx.update(dtReal);
+      this._hud.update(delta, s.gold, 0, 0, this._director.wave);
+      if (this._results.update(delta)) this._nextRound();
+      return;
+    }
+    if (s.live) s.runMs += delta;
+    s.roundMs += delta;
+    this._frame(dtW, dtReal, delta, time);
+  }
+
+  protected _frame(dtW: number, dtReal: number, delta: number, time: number): void {
+    const s = this.state;
+    const field = this._field;
+    // Action from the first second: the director runs from frame 0, press or no press.
+    const out = this._director.update(dtW * 1000, {
+      alive: field.count((t) => !t.isBoss && t.def.kind !== 'singer' && t.state === 'live'),
+      instrumentsAlive: field.count((t) => t.def.kind === 'singer' && t.state === 'live'),
+      instrumentsFree: field.freeInstruments().length,
+      bossAlive: this._boss !== null,
+      gold: s.gold,
+    });
+    const spec = this._director.spec;
+    for (const id of out.spawns) {
+      const t = field.spawn(id, {
+        speedScale: spec.speedScale,
+        hpScale: spec.hpScale,
+        inside: s.runMs < 700 && !s.live,
+      });
+      if (t?.def.kind === 'thief') this._hits.steal(t);
+    }
+    if (out.newWave !== null) {
+      carnivalWave(out.newWave);
+      if (out.newWave > 1) this._hud.shout(`WAVE ${out.newWave}`, '#F5F2E8', 900);
+    }
+    if (out.startBoss) this._startBoss();
+    const ev = field.update(dtW);
+    for (const t of ev.escaped) this._hits.escaped(t);
+    for (const k of ev.knocks) if (k.victim.def.kind !== 'singer') this._hits.knock(k.by, k.victim);
+    this._arcFrame(dtReal);
+    this._buildHittables();
+    this._fire.update(dtW, time);
+    this._boss?.update(dtW);
+    this._fx.update(dtReal);
+    if (this._combo.tick(time)) this._hud.shout('', '#fff', 1);
+    if (s.silenceLeftMs > 0) s.silenceLeftMs -= delta;
+    const singing = field.count((t) => t.def.kind === 'singer' && t.drenched);
+    this._audio.update(
+      dtReal,
+      s.silenceLeftMs > 0 ? SINGER_SEATS_QUIET.map(() => true) : [],
+      singing,
+      BAND_FLOOR_BY_LOCKS[this._arc?.broken ?? 0] ?? 0,
+    );
+    this._hud.update(delta, s.gold, this._combo.chain, this._combo.fill(time), this._director.wave);
+    this._aimVisuals();
+  }
+
+  protected _bossDef(): string {
+    return DRAMA_CAST.find((c) => c.id === this._rigId)?.bossDef ?? 'boss_bloomers';
+  }
+
+  protected _remakeArc(): ArcStage {
+    this._arc?.destroy();
+    return new ArcStage(this, this._placeId, this._bounds, this._bossDef());
+  }
+
+  protected _arcFrame(dt: number): void {
+    const s = this.state;
+    const arc = this._arc;
+    if (!arc) return;
+    const locks = locksBroken(lockProgress(s.kills, s.drenches, s.roundMs), s.round);
+    arc.setBroken(locks, (x, y) => {
+      this._fx.confetti(x, y, 18);
+      this._fx.ring(x, y, 1.6, 0xffc93c);
+      this._hud.shout('CLANG!', '#FFC93C', 600);
+      this._audio.accent('combo', 4);
+      this._fx.kick();
+    });
+    arc.update(dt, s.roundMs, arc.broken);
+    this._drama?.update(dt * 1000);
+  }
+
+  protected _aimVisuals(): void {
+    const f = this._fire;
+    this._rig?.update(f.aimX, f.aimY);
+    const show = f.moved && !f.touch;
+    this._cross.setVisible(show).setPosition(f.aimX, f.aimY);
+    this._cross.setScale(BAKED_SCALE * (1 + 0.08 * assistStrength(this.state.runMs)));
+    this._hand?.update(this.state.runMs);
+  }
+
+  protected _buildHittables(): void {
+    this._hittables = this._pool.build(this._field.list, this._boss);
+  }
+
+  protected _startBoss(): void {
+    const round = this.state.round;
+    carnivalBoss(round + 1);
+    for (const t of this._field.list) {
+      if (t.def.kind !== 'singer' && !t.isBoss) {
+        t.m.leaving = true;
+        t.m.vx = (t.x > view.centreX ? 1 : -1) * 900;
+        t.m.vy = 0;
+      }
+    }
+    this._fire.clear();
+    this._arc?.dismissWarden();
+    this._boss = new CarnivalBoss(bossHost(this._pieces()), round);
+  }
+
+  protected override _endRound(won: boolean): void {
+    const s = this.state;
+    this._director.bossDone();
+    s.best = Math.max(s.best, s.roundGold);
+    s.mode = 'results';
+    stopPlay(s);
+    this._fire.down = false;
+    this._fire.clear();
+    waterSound.setFiring(false);
+    carnivalEnded();
+    this._results.show(s.roundGold, won, s.best);
+  }
+
+  protected _nextRound(): void {
+    const s = this.state;
+    this._results.hide();
+    this._boss?.destroy();
+    this._boss = null;
+    this._field.clear();
+    this._director.nextRound();
+    s.round++;
+    s.roundGold = 0;
+    s.roundMs = 0;
+    s.drenches = 0;
+    this._arc = this._remakeArc();
+    this._drama?.reset();
+    this._drama?.play(CAGING);
+    s.mode = 'play';
+    this._combo.chain = 0;
+    this._fire.down = this.input.activePointer.isDown;
+    this._begin();
+  }
+
+  /** Dev tools: state, spawn, start the boss, hurt it. */
+  debug(): ReturnType<typeof debugApi> {
+    return debugApi({
+      state: this.state,
+      director: () => this._director,
+      combo: this._combo,
+      field: () => this._field,
+      boss: () => this._boss,
+      fire: () => this._fire,
+      arc: () => this._arc,
+      startBoss: () => this._startBoss(),
+    });
+  }
+
+  protected _shutdown(): void {
+    stopPlay(this.state);
+    this._audio.stop();
+    this.input.setDefaultCursor('default');
+    audioBus.fadeOut(200);
+    this._field?.clear();
+  }
+}

@@ -1,0 +1,38 @@
+/** What the carnival fetches before its first frame: the place's backdrop, the blaster's rear view, every target picture, the rescued bandleader. */
+
+import type Phaser from 'phaser';
+
+import { SPRITE_KEYS } from '../../assets/keys';
+import { queueGunArt } from '../../entities/gun/gunArtLoader';
+import type { GunDef } from '../../entities/gun/gun.types';
+import { preloadWorldBackground } from '../../entities/world/worldBackgrounds';
+import { queuePicture } from '../../utils/onDemandArt';
+import { rigArtFor } from '../show/rig/BarrelRig';
+import { rigKindFor } from '../show/rig/rigRules';
+import { CAGE_PICTURES } from '../show/cageArt';
+import { TARGET_DEFS, targetDef } from './targets.data';
+
+export const leaderKey = (placeId: string): string => `carn_leader_${placeId}`;
+/** The pencil-sketch picture of a bandleader: the dormant look of a singer. */
+export const leaderSketchKey = (placeId: string): string => `carn_leader_sad_${placeId}`;
+
+/** Queues every picture on the scene's loader. */
+export function queueCarnivalArt(scene: Phaser.Scene, placeId: string, gun: GunDef): void {
+  const rig = rigArtFor(gun.id, rigKindFor(gun.rarity));
+  queuePicture(scene, rig.key, rig.path);
+  for (const p of CAGE_PICTURES) queuePicture(scene, p.key, p.path);
+  const art = targetDef('boss_bloomers').art;
+  if (art.type === 'visitor')
+    queuePicture(scene, SPRITE_KEYS.visitor(art.id), SPRITE_KEYS.visitorPath(art.id));
+  queueGunArt(scene, [gun.id]);
+  preloadWorldBackground(scene, placeId);
+  for (const d of TARGET_DEFS) {
+    if (d.art.type === 'visitor') {
+      queuePicture(scene, SPRITE_KEYS.visitor(d.art.id), SPRITE_KEYS.visitorPath(d.art.id));
+    } else {
+      queuePicture(scene, leaderKey(d.art.id), `sprites/bandleaders/${d.art.id}.webp`);
+      queuePicture(scene, leaderSketchKey(d.art.id), `sprites/bandleaders/${d.art.id}_sad.webp`);
+    }
+  }
+  queuePicture(scene, leaderKey(placeId), `sprites/bandleaders/${placeId}.webp`);
+}

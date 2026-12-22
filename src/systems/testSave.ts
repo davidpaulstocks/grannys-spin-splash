@@ -137,3 +137,25 @@ export function restorePlaceLink(
   const id = new URLSearchParams(search).get(RESTORE_PLACE_PARAM);
   return id !== null && MAP_PLACES.some((p) => p.id === id) ? id : null;
 }
+
+const VERB_PARAM = 'verb';
+const CARNIVAL = 'carnival';
+const PLACE_QUERY = 'place';
+
+/**
+ * The carnival prototype link: `?verb=carnival` (optionally `&place=<placeId>`, default the Garden)
+ * plays the shooting-gallery scene. Only where test links work; null otherwise, so a plain
+ * launch is never changed. Pure over its inputs.
+ */
+export function carnivalLink(
+  search: string,
+  links: boolean = TEST_LINKS_ENABLED,
+): { placeId: string; rig?: string } | null {
+  if (!links) return null;
+  const params = new URLSearchParams(search);
+  if (params.get(VERB_PARAM) !== CARNIVAL) return null;
+  const id = params.get(PLACE_QUERY);
+  const placeId = id !== null && MAP_PLACES.some((p) => p.id === id) ? id : 'garden';
+  const rig = params.get('rig');
+  return rig ? { placeId, rig } : { placeId };
+}

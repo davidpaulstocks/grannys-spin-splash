@@ -1,0 +1,183 @@
+/**
+ * The carnival prototype (`?verb=carnival[&place=<id>]`, test-link builds only): a shooting gallery
+ * on a place's backdrop. Funny baddies fly in from the first second, singing characters join later,
+ * a chain of hits climbs the band's scale, and a boss ends each round. The pieces are in
+ * `carnival/`; this scene only wires them and runs the frame.
+ */
+
+import Phaser from 'phaser';
+
+import { DEFAULT_GUN_ID, GUN_DEFS } from '../../entities/gun/gun.data';
+import { drawWorldBackground } from '../../entities/world/worldBackgrounds';
+import { queueCarnivalArt } from './carnivalLoad';
+import { carnivalStarted } from '../../systems/funnelCarnival';
+import { saveManager } from '../../systems/SaveManager';
+import { hideLoadingScreen } from '../../systems/loadingScreen';
+import { BAKED_SCALE } from '../../utils/bake';
+import { view } from '../../utils/view';
+import { bakeCarnivalArt, ART } from './carnivalArt';
+import { CarnivalAudio } from './CarnivalAudio';
+import { CarnivalBoss } from './CarnivalBoss';
+import { CarnivalFire, type Hittable } from './CarnivalFire';
+import { CarnivalFx } from './CarnivalFx';
+import { CarnivalHits } from './CarnivalHits';
+import { CarnivalHud } from './CarnivalHud';
+import { CarnivalResults } from './CarnivalResults';
+import { Combo } from './carnivalRules';
+import { newCarnivalState, type CarnivalState } from './carnivalState';
+import { BOTTOM_STRIP_PX, TOP_STRIP_PX } from './carnival.data';
+import { DramaRig } from './rig/DramaRig';
+import { RigLoop } from './rig/RigLoop';
+import { CAGING, DRAMA_CAST, FREEING, FREEING_START_MS } from './rig/drama.data';
+import { FirstHand } from './FirstHand';
+import { fireHost, type ScenePieces } from './sceneHosts';
+import { ArcStage } from './ArcStage';
+import { HittableBuilder } from './HittableBuilder';
+import { TargetField } from './TargetField';
+import { WaveDirector } from './waveDirector';
+import { BarrelRig } from '../show/rig/BarrelRig';
+import { rigKindFor } from '../show/rig/rigRules';
+import { gateConcertArt } from '../concert/concertGate';
+import { startPlay } from '../show/showState';
+import type { Bounds } from './behaviours';
+
+export const CARNIVAL_SCENE = 'CarnivalScene';
+
+export abstract class CarnivalBase extends Phaser.Scene {
+  protected _placeId = 'garden';
+  protected _gunId = DEFAULT_GUN_ID;
+  readonly state: CarnivalState = newCarnivalState();
+  protected _field!: TargetField;
+  protected _fx!: CarnivalFx;
+  protected _hud!: CarnivalHud;
+  protected _fire!: CarnivalFire;
+  protected _hits!: CarnivalHits;
+  protected _audio = new CarnivalAudio();
+  protected _director!: WaveDirector;
+  protected _results!: CarnivalResults;
+  protected _combo = new Combo();
+  protected _boss: CarnivalBoss | null = null;
+  protected _rig: BarrelRig | null = null;
+  protected _arc: ArcStage | null = null;
+  protected _drama: DramaRig | null = null;
+  protected _loop: RigLoop | null = null;
+  protected _rigId: string | null = null;
+  protected _cross!: Phaser.GameObjects.Image;
+  protected _hand: FirstHand | null = null;
+  protected _bounds!: Bounds;
+  protected readonly _pool = new HittableBuilder();
+  protected _hittables: Hittable[] = [];
+  protected _built = false;
+
+  constructor() {
+    super(CARNIVAL_SCENE);
+  }
+
+  init(data: { placeId?: string; rig?: string }): void {
+    this._rigId = data.rig ?? null;
+    const cast = DRAMA_CAST.find((c) => c.id === data.rig) ?? DRAMA_CAST[0];
+    this._placeId = data.rig && cast ? cast.creaturePlace : (data.placeId ?? 'garden');
+    this._built = false;
+    this._boss = null;
+    Object.assign(this.state, newCarnivalState());
+  }
+
+  create(): void {
+    const save = saveManager.load();
+    const gun = GUN_DEFS.find((g) => g.id === save.selectedGunId) ?? GUN_DEFS[0];
+    if (gun) this._gunId = gun.id;
+    gateConcertArt(
+      this,
+      () => gun && queueCarnivalArt(this, this._placeId, gun),
+      () => this._build(),
+    );
+  }
+
+  protected _build(): void {
+    bakeCarnivalArt(this);
+    drawWorldBackground(this, this._placeId);
+    this._bounds = {
+      left: view.left,
+      right: view.right,
+      top: view.top + TOP_STRIP_PX,
+      bottom: view.bottom - BOTTOM_STRIP_PX,
+    };
+    this._field = new TargetField(this, Math.random, this._bounds);
+    this._arc = new ArcStage(this, this._placeId, this._bounds, this._bossDef());
+    this._fx = new CarnivalFx(this);
+    this._drama = new DramaRig({
+      scene: this,
+      state: this.state,
+      fx: this._fx,
+      arc: () => this._arc,
+      scriptedLocks: this._rigId !== null,
+      announce: () => undefined,
+    });
+    this._hud = new CarnivalHud(this);
+    this._fx.counter = this._hud.counterPoint;
+    this._fx.onCoinArrive = () => this._hud.bump();
+    const gun = GUN_DEFS.find((g) => g.id === this._gunId);
+    const kind = rigKindFor(gun?.rarity ?? 'common');
+    if (BarrelRig.ready(this, kind, this._gunId))
+      this._rig = new BarrelRig(this, kind, this._gunId);
+    this._hits = new CarnivalHits({
+      state: this.state,
+      combo: this._combo,
+      field: this._field,
+      fx: this._fx,
+      hud: this._hud,
+      audio: this._audio,
+      boss: () => this._boss,
+      now: () => this.time.now,
+    });
+    this._fire = new CarnivalFire(this, fireHost(this._pieces()));
+    this._director = new WaveDirector(Math.random);
+    this._results = new CarnivalResults(this);
+    this._cross = this.add
+      .image(view.centreX, view.centreY, ART.cross)
+      .setDepth(85)
+      .setScale(BAKED_SCALE)
+      .setVisible(false);
+    this._audio.start(this._placeId);
+    this.input.setDefaultCursor('none');
+    if (this._rigId) this._loop = new RigLoop(this._drama, () => (this._arc = this._remakeArc()));
+    else this._drama.play(CAGING);
+    if (!this._rigId) this._hand = new FirstHand(this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this._shutdown());
+    this._built = true;
+    carnivalStarted();
+    hideLoadingScreen();
+    (window as unknown as { __carnivalScene?: CarnivalBase }).__carnivalScene = this;
+  }
+
+  protected _pieces(): ScenePieces {
+    return {
+      scene: this,
+      state: this.state,
+      combo: this._combo,
+      audio: this._audio,
+      placeId: this._placeId,
+      field: () => this._field,
+      fx: () => this._fx,
+      hud: () => this._hud,
+      hits: () => this._hits,
+      boss: () => this._boss,
+      rig: () => this._rig,
+      hand: () => this._hand,
+      hittables: () => this._hittables,
+      bounds: () => this._bounds,
+      begin: () => this._begin(),
+      endRound: (won) => this._endRound(won),
+      freeCreature: () => this._drama?.play(FREEING, FREEING_START_MS),
+    };
+  }
+
+  protected _begin(): void {
+    if (!this.state.live && this.state.mode === 'play') startPlay(this.state);
+  }
+
+  protected abstract _endRound(won: boolean): void;
+  protected abstract _bossDef(): string;
+  protected abstract _remakeArc(): ArcStage;
+  protected abstract _shutdown(): void;
+}

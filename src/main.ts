@@ -35,6 +35,7 @@ import { setViewSize, view } from './utils/view';
 import * as poki from './poki';
 import { BootScene } from './scenes/BootScene';
 import { ConcertScene } from './scenes/ConcertScene';
+import { CarnivalScene } from './scenes/CarnivalScene';
 import { RestoreScene } from './scenes/RestoreScene';
 import { TourBus } from './scenes/concert/TourBus';
 import { LiveHandover } from './scenes/concert/live/LiveHandover';
@@ -119,6 +120,7 @@ async function boot(): Promise<void> {
       ShowScene,
       ConcertScene,
       RestoreScene,
+      CarnivalScene,
       TourBus,
       LiveHandover,
       MapScene,
