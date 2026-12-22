@@ -44,6 +44,8 @@ import {
   type SwoopKind,
 } from './swoopRules';
 import { swoopCast } from './swoopCast';
+import { GreatGongDirector } from '../greatgong/GreatGongDirector';
+import type { TargetField } from '../TargetField';
 import { Swooper } from './Swooper';
 
 export interface RailHost {
@@ -54,7 +56,7 @@ export interface RailHost {
   fx(): CarnivalFx;
   hits(): CarnivalHits;
   bounds(): Bounds;
-  /** The player's pace (1 when the tempo lock is off). */
+  field(): TargetField;
   pace(): number;
   zones(): Zone[];
   /** Where the blaster fires from (the aim leads a swooper to there). */
@@ -76,12 +78,15 @@ export class RailSet {
   private _prevIcon = -1;
   private _count = 0;
   private _later: Later[] = [];
+  private _sinceSwoop = 1e9;
+  private readonly _great: GreatGongDirector;
   private readonly _idx: number;
   private readonly _rng: Rng = Math.random;
 
   constructor(private readonly _h: RailHost) {
     this._round = _h.state.round;
     this._idx = placeIndexOf(_h.placeId);
+    this._great = new GreatGongDirector(_h);
     (window as unknown as { __swoopDebug?: unknown }).__swoopDebug = {
       list: () =>
         this._swoopers.map((s) => ({
@@ -107,7 +112,10 @@ export class RailSet {
 
   /** What bolts may hit now: the swoopers that are in flight on screen. */
   hittables(): Hittable[] {
-    return this._swoopers.filter((s) => s.hittable).map((s) => s.hit);
+    return [
+      ...this._swoopers.filter((s) => s.hittable).map((s) => s.hit),
+      ...this._great.hittables(),
+    ];
   }
 
   /**
@@ -134,13 +142,14 @@ export class RailSet {
       sw.destroy();
       return false;
     });
+    this._sinceSwoop = this._swoopers.length > 0 ? 0 : this._sinceSwoop + dtS * 1000;
+    this._great.update(dtS, {
+      retreat,
+      swoopers: this._swoopers.length,
+      sinceSwooperMs: this._sinceSwoop,
+    });
     const muzzle = this._muzzle();
-    setRailAssist(
-      this._swoopers.flatMap((sw) => {
-        const e = sw.assistEntry(muzzle);
-        return e ? [e] : [];
-      }),
-    );
+    setRailAssist([...this._swoopers, this._great].flatMap((sw) => sw.assistEntry(muzzle) ?? []));
   }
 
   /** Puts them away and starts the live count again (a round ended or began). */
@@ -148,6 +157,7 @@ export class RailSet {
     for (const sw of this._swoopers) sw.destroy();
     this._swoopers = [];
     this._later = [];
+    this._great.reset();
     this._liveMs = 0;
     this._gapLeft = 0;
     this._secondLeft = -1;
@@ -156,6 +166,7 @@ export class RailSet {
 
   destroy(): void {
     this.reset();
+    this._great.destroy();
     (window as unknown as { __swoopDebug?: unknown }).__swoopDebug = undefined;
   }
 
@@ -169,7 +180,7 @@ export class RailSet {
       if (this._secondLeft < 0 && this._swoopers.length < SWOOP_MAX_ALIVE) this._spawn(true);
     }
     this._gapLeft -= dtMs;
-    if (this._gapLeft > 0 || this._swoopers.length > 0) return;
+    if (this._gapLeft > 0 || this._swoopers.length > 0 || this._great.busy) return;
     this._spawn();
   }
 
