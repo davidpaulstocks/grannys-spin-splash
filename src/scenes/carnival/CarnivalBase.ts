@@ -31,6 +31,9 @@ import { RigLoop } from './rig/RigLoop';
 import { CAGING, DRAMA_CAST } from './rig/drama.data';
 import { CageController } from './CageController';
 import { FirstHand } from './FirstHand';
+import { ColdOpen } from './coldopen/ColdOpen';
+import { coldOpenOn } from './coldopen/coldOpenArm';
+import { queueColdOpenArt } from './coldopen/coldOpenLoad';
 import { fireHost, type ScenePieces } from './sceneHosts';
 import { ArcStage } from './ArcStage';
 import { HittableBuilder } from './HittableBuilder';
@@ -66,6 +69,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
   protected _drama: DramaRig | null = null;
   protected _loop: RigLoop | null = null;
   protected _cage: CageController | null = null;
+  protected _coldOpen: ColdOpen | null = null;
   protected _rigId: string | null = null;
   protected _cross!: Phaser.GameObjects.Image;
   protected _hand: FirstHand | null = null;
@@ -97,7 +101,10 @@ export abstract class CarnivalBase extends Phaser.Scene {
     if (gun) this._gunId = gun.id;
     gateConcertArt(
       this,
-      () => gun && queueCarnivalArt(this, this._placeId, gun),
+      () => {
+        if (gun) queueCarnivalArt(this, this._placeId, gun);
+        if (coldOpenOn()) queueColdOpenArt(this);
+      },
       () => this._build(),
     );
   }
@@ -148,6 +155,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
       audio: this._audio,
       boss: () => this._boss,
       now: () => this.time.now,
+      killed: (kind) => this._coldOpen?.onKill(kind),
     });
     this._fire = new CarnivalFire(this, fireHost(this._pieces()));
     this._extras = new CarnivalExtras({
@@ -169,8 +177,8 @@ export abstract class CarnivalBase extends Phaser.Scene {
     this._audio.start(this._placeId);
     this.input.setDefaultCursor('none');
     if (this._rigId) this._loop = new RigLoop(this._drama, () => (this._arc = this._remakeArc()));
-    else this._drama.play(CAGING);
-    if (!this._rigId) this._hand = new FirstHand(this);
+    else this._startOpening();
+    if (!this._rigId && !this._coldOpen) this._hand = new FirstHand(this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this._shutdown());
     this._built = true;
     carnivalStarted();
@@ -202,7 +210,44 @@ export abstract class CarnivalBase extends Phaser.Scene {
         this._sweepField();
       },
       cage: () => this._cage,
+      shotFired: () => this._coldOpen?.onShot(),
     };
+  }
+
+  /** Round one's opening: the cold open when its arm is on and its pictures are there, else the caging. */
+  protected _startOpening(): void {
+    if (coldOpenOn()) {
+      const open = new ColdOpen({
+        scene: this,
+        state: this.state,
+        fx: this._fx,
+        audio: this._audio,
+        placeId: this._placeId,
+        gunId: this._gunId,
+        bounds: this._bounds,
+        field: () => this._field,
+        arc: () => this._arc,
+        drama: () => this._drama,
+        rig: () => this._rig,
+        setRig: (r) => {
+          this._rig = r;
+        },
+        aim: () => ({
+          x: this._fire.aimX,
+          y: this._fire.aimY,
+          moved: this._fire.moved,
+          touch: this._fire.touch,
+        }),
+      });
+      if (open.ready) {
+        this._coldOpen = open;
+        this._arc?.dismissWarden();
+        this._arc?.holdCreature(true);
+        return;
+      }
+      open.destroy();
+    }
+    this._drama?.play(CAGING);
   }
 
   protected _begin(): void {

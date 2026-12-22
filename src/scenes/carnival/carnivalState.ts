@@ -23,6 +23,10 @@ export interface CarnivalState {
   roundMs: number;
   /** The hint hand has pointed at a lit padlock (it does so once). */
   cageTaught: boolean;
+  /** The cold open holds the stage (no first-shot gift, no wave). */
+  coldOpenHolds: boolean;
+  /** The power tier a lent blaster forces (0 when nothing is lent). */
+  lendTier: number;
 }
 
 export function newCarnivalState(): CarnivalState {
@@ -44,5 +48,7 @@ export function newCarnivalState(): CarnivalState {
     drenches: 0,
     roundMs: 0,
     cageTaught: false,
+    coldOpenHolds: false,
+    lendTier: 0,
   };
 }

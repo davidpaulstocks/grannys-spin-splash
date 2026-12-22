@@ -40,6 +40,8 @@ export interface ScenePieces {
   endRound(won: boolean): void;
   freeCreature(): void;
   cage(): CageController | null;
+  /** The blaster fired (the cold open's trophy hops). */
+  shotFired?(): void;
 }
 
 const MUZZLE_FALLBACK_PX = 40;
@@ -106,15 +108,17 @@ export function fireHost(p: ScenePieces): FireHost {
     },
     runMs: () => p.state.runMs,
     chain: () => p.combo.chain,
-    tier: () => powerTier(p.combo.chain, p.state.runMs),
+    tier: () => Math.max(p.state.lendTier, powerTier(p.combo.chain, p.state.runMs)),
     beforeFirstShot: (x, y) => {
       const f = p.field();
+      if (p.state.coldOpenHolds) return;
       const near = f.list.some((t) => t.solid && Math.hypot(t.x - x, t.y - y) < NEAR_FIRST_PX);
       if (!near) f.spawn('cupcake', { speedScale: 1, hpScale: 1, at: { x, y } });
     },
     onShot: (first, _ax, _ay, touch) => {
       p.audio.shot(touch, first);
       p.rig()?.kick();
+      p.shotFired?.();
       p.begin();
       if (first) p.hand()?.dismiss();
     },
