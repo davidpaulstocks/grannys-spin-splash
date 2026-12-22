@@ -25,6 +25,7 @@ import { GongController } from './carnival/gong/GongController';
 import { gongOn } from '../systems/btFactors';
 import type { RailSet } from './carnival/rails/RailSet';
 import { railsOn } from './carnival/rails/railsArm';
+import { railsRetreat } from './carnival/waves/waveBetween';
 import { arcFrame } from './carnival/arcFrame';
 import { makeRails, spawnsHeld } from './carnival/sceneParts';
 import { waveShowFor } from './carnival/waves/waveShowFor';
@@ -188,7 +189,7 @@ export class CarnivalScene extends CarnivalBase {
         () => this._arc,
       );
     }
-    this._rails?.update(dtW, this._director.approaching || (this._cage?.active ?? false));
+    this._rails?.update(dtW, railsRetreat(this._director, this._cage?.active ?? false));
   }
 
   /** Makes the Gong on the first frame when the arm is on, then runs it. */

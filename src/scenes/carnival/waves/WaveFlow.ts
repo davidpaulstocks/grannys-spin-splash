@@ -5,8 +5,10 @@
  * things to throw each step and which beat just began; it never draws.
  */
 
+import { SUB_BOSS_AT_MS } from '../carnival.data';
 import { shapeSchedule } from './waveShapes';
 import { MAX_EMPTY_MS, WAVE_BEATS, type ShapeId } from './waveThemes.data';
+import { WASH } from './waveWash.data';
 
 export type FlowPhase = 'intro' | 'run' | 'clear' | 'breather' | 'tease';
 /** A beat that has just begun (the intro beat fires even when spawning does not wait for it). */
@@ -113,7 +115,11 @@ export class WaveFlow {
       this.thrown += due;
       this._since = due > 0 ? 0 : this._since + dtMs;
       const out = this._idx >= this._times.length && this._pending === 0;
-      if (out && alive === 0 && this._since >= WAVE_BEATS.settleMs) {
+      const clean = alive === 0 && this._since >= WAVE_BEATS.settleMs;
+      // A straggler or two left a while after the last throw do not hold the wave open: the wash takes them.
+      const stragglers =
+        alive <= WASH.maxLeft && this._since >= WASH.straggleMs && this.runMs >= SUB_BOSS_AT_MS;
+      if (out && (clean || stragglers)) {
         reason = 'quota';
       } else if (this.runMs >= WAVE_BEATS.timeoutMs) {
         reason = 'time';
