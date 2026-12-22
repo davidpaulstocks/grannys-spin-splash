@@ -31,6 +31,7 @@ import {
   drySpellActive,
   mapLink,
   pageSearch,
+  carnivalLink,
   restoreActive,
   restorePlaceLink,
 } from '../systems/testSave';
@@ -180,6 +181,12 @@ export class BootScene extends Phaser.Scene {
         gunId: save.selectedGunId,
         ...review,
       } satisfies GameSceneData);
+      return;
+    }
+    const carnival = carnivalLink(pageSearch());
+    if (carnival) {
+      // The carnival prototype (test links only).
+      this.scene.start('CarnivalScene', carnival);
       return;
     }
     if (restoreActive()) {

@@ -1,0 +1,62 @@
+/** The carnival's sound: the place's band grows with the chain, and every hit sings a note in the key. */
+
+import { audioBus } from '../../audio/AudioBus';
+import { audioOrchestra } from '../../audio/AudioOrchestra';
+import { waterSound } from '../../audio/WaterSound';
+import { BAND_SEATS, SINGERS_FOR_TUNE } from './carnival.data';
+import { bandLevel, seatCharges } from './carnivalRules';
+
+const PAN_SPREAD = 1.6;
+
+export class CarnivalAudio {
+  private _level = 0;
+  private _hits = 0;
+  private _on = false;
+
+  /** Starts the place's band (silent until the browser lets sound start). */
+  start(worldId: string): void {
+    audioBus.init();
+    const pans = Array.from(
+      { length: BAND_SEATS },
+      (_, i) => (i / (BAND_SEATS - 1) - 0.5) * PAN_SPREAD,
+    );
+    audioOrchestra.start(worldId, pans);
+    this._on = true;
+  }
+
+  /** A hit sounds: the scale climbs with the chain, the seat answers if it was an instrument. */
+  hit(nowMs: number, seat: number | null, x: number, width: number): void {
+    this._hits++;
+    audioOrchestra.coinLanded(nowMs);
+    if (seat !== null) audioOrchestra.onSpinnerHit(seat);
+    waterSound.splash(Math.max(-1, Math.min(1, (x / width) * 2 - 1)));
+  }
+
+  /** A shot leaves the muzzle. */
+  shot(touch: boolean, first: boolean): void {
+    if (first || touch) waterSound.blast(0, first ? 1 : 0.5);
+  }
+
+  /** Per frame. */
+  update(dtS: number, silencedSeats: readonly boolean[], singing: number, floor = 0): void {
+    if (!this._on) return;
+    this._level = bandLevel(this._level, this._hits, dtS);
+    // Enough singers at their showpiece: the whole band plays the tune.
+    if (singing >= SINGERS_FOR_TUNE) this._level = Math.max(this._level, 0.95);
+    this._level = Math.max(this._level, floor);
+    this._hits = 0;
+    const charges = seatCharges(this._level).map((c, i) => (silencedSeats[i] ? 0 : c));
+    audioOrchestra.updateMix(charges.map((charge) => ({ charge })));
+  }
+
+  /** A bigger flourish (power-up, perfect, boss down). */
+  accent(name: 'combo' | 'full' | 'powerup' | 'cheer', level = 1): void {
+    audioOrchestra.accent(name, level);
+  }
+
+  stop(): void {
+    this._on = false;
+    waterSound.setFiring(false);
+    audioOrchestra.stop();
+  }
+}

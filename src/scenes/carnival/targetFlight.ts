@@ -1,0 +1,61 @@
+/** A flung body's flight: gravity, bounces off the field's edge, and when it is done (pure over its records). */
+
+import type { Bounds, Motion } from './behaviours';
+import { FLIGHT, type Reaction } from './reactions.data';
+
+const GRAVITY_PX_S2 = 520;
+/** A flung body keeps this much speed through a bounce. */
+/** A flip is thrown this share of its speed upward. */
+const FLIP_LIFT = -0.7;
+const BOUNCE_KEEP = 0.85;
+
+export interface FlightState {
+  vx: number;
+  vy: number;
+  spin: number;
+  bounces: number;
+  t: number;
+  max: number;
+}
+
+/** Moves the flight on by `dt`; true if it bounced this step (the body squashes). */
+export function stepFlight(
+  f: FlightState,
+  m: Motion,
+  size: number,
+  bounds: Bounds,
+  dt: number,
+): boolean {
+  f.t += dt;
+  m.x += f.vx * dt;
+  m.y += f.vy * dt;
+  f.vy += GRAVITY_PX_S2 * dt;
+  const r = size / 2;
+  const hitX = m.x < bounds.left + r || m.x > bounds.right - r;
+  const hitY = m.y < bounds.top + r || m.y > bounds.bottom - r;
+  if (!hitX && !hitY) return false;
+  if (f.bounces <= 0) {
+    f.t = f.max;
+    return false;
+  }
+  f.bounces--;
+  if (hitX) f.vx = -f.vx * BOUNCE_KEEP;
+  if (hitY) f.vy = -f.vy * BOUNCE_KEEP;
+  m.x = Math.min(bounds.right - r, Math.max(bounds.left + r, m.x));
+  m.y = Math.min(bounds.bottom - r, Math.max(bounds.top + r, m.y));
+  return true;
+}
+
+/** The flight a flinging reaction starts, sent off along the unit direction (ux, uy). */
+export function startFlight(reaction: Reaction, ux: number, uy: number): FlightState {
+  const f = FLIGHT[reaction as 'fling' | 'spinfly' | 'flip'];
+  const up = reaction === 'flip' ? FLIP_LIFT : 0;
+  return {
+    vx: ux * f.speed,
+    vy: uy * f.speed + up * f.speed,
+    spin: f.spin * (ux >= 0 ? 1 : -1),
+    bounces: f.bounces,
+    t: 0,
+    max: f.seconds,
+  };
+}

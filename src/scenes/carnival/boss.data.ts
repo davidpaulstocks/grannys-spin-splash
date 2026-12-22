@@ -1,0 +1,131 @@
+/**
+ * Boss framework data. A boss is a row: which painted creature, how many weak-point hits it takes,
+ * where its weak point is, and three phases that change how it attacks. Adding a boss is one row
+ * here plus a `boss_*` row in targets.data.ts for its picture. Nothing a boss does ever ends the run.
+ */
+
+import type { BehaviourId } from './targets.data';
+
+/** missile patterns: volley aims a run of shots at the blaster; fan a spread downward; rain falls from above; ring spreads from the boss. */
+export type AttackId = 'volley' | 'fan' | 'rain' | 'ring';
+
+export interface BossAttack {
+  readonly id: AttackId;
+  readonly count: number;
+  readonly speed: number;
+}
+
+export interface BossPhase {
+  /** The phase begins when health falls to this share or below (1 for the first). */
+  readonly fromShare: number;
+  /** Scales the boss's sway speed. */
+  readonly moveScale: number;
+  /** Rest between attacks, ms. */
+  readonly gapMs: number;
+  /** The warning before each attack, ms. */
+  readonly tellMs: number;
+  readonly attacks: readonly BossAttack[];
+}
+
+export interface BossDefRow {
+  readonly id: string;
+  /** The `boss_*` row of targets.data.ts that draws it. */
+  readonly defId: string;
+  readonly name: string;
+  /** Weak-point hits to beat it. */
+  readonly hp: number;
+  /** The weak point, as shares of the picture's size from its centre, and its radius share. */
+  readonly weak: { readonly x: number; readonly y: number; readonly r: number };
+  readonly phases: readonly BossPhase[];
+  readonly behaviour: BehaviourId;
+}
+
+export const BOSS_HP_PER_ROUND = 10;
+/** A hit off the weak point only scratches it. */
+export const BODY_DAMAGE = 0.06;
+/** Tell, intro and defeat timings, ms. */
+export const BOSS_INTRO_MS = 2400;
+export const BOSS_DEFEAT_MS = 2200;
+export const RESCUE_MS = 2600;
+/** A boss that is not beaten in this long gives up and floats away, ms. */
+export const BOSS_GIVE_UP_MS = 42000;
+/** Missiles: size px, hit radius px, gold for shooting one down, coin cost if it lands (share of counter, floor). */
+export const MISSILE_SIZE = 54;
+export const MISSILE_HIT_RADIUS = 38;
+export const MISSILE_GOLD = 8;
+export const MISSILE_COST_SHARE = 0.06;
+export const MISSILE_COST_FLOOR = 25;
+export const MISSILE_CAP = 16;
+/** A landed missile silences a musician instead on every Nth hit, for this long, ms. */
+export const SILENCE_EVERY = 2;
+export const SILENCE_MS = 2200;
+/** Missiles land (cost something) when they pass this far down. */
+export const MISSILE_LAND_STRIP_PX = 70;
+export const BOSS_COIN_SHOWER = 46;
+export const BOSS_GOLD_PAYOUT = 900;
+export const BOSS_BAR_HEIGHT = 18;
+
+const PHASES: readonly BossPhase[] = [
+  {
+    fromShare: 1,
+    moveScale: 1,
+    gapMs: 2600,
+    tellMs: 800,
+    attacks: [
+      { id: 'volley', count: 3, speed: 330 },
+      { id: 'rain', count: 5, speed: 260 },
+    ],
+  },
+  {
+    fromShare: 0.66,
+    moveScale: 1.4,
+    gapMs: 2000,
+    tellMs: 650,
+    attacks: [
+      { id: 'fan', count: 5, speed: 340 },
+      { id: 'volley', count: 5, speed: 400 },
+      { id: 'rain', count: 8, speed: 300 },
+    ],
+  },
+  {
+    fromShare: 0.33,
+    moveScale: 1.9,
+    gapMs: 1500,
+    tellMs: 480,
+    attacks: [
+      { id: 'ring', count: 10, speed: 280 },
+      { id: 'fan', count: 7, speed: 400 },
+      { id: 'volley', count: 7, speed: 460 },
+    ],
+  },
+];
+
+export const BOSS_DEFS: readonly BossDefRow[] = [
+  {
+    id: 'knickers',
+    defId: 'boss_bloomers',
+    name: 'Big Bloomers',
+    hp: 26,
+    weak: { x: 0, y: -0.12, r: 0.1 },
+    phases: PHASES,
+    behaviour: 'hover',
+  },
+  {
+    id: 'dragon',
+    defId: 'boss_dragon',
+    name: 'Baby Dragon',
+    hp: 30,
+    weak: { x: 0.05, y: -0.05, r: 0.1 },
+    phases: PHASES,
+    behaviour: 'hover',
+  },
+  {
+    id: 'chest',
+    defId: 'boss_chest',
+    name: 'Treasure Chest',
+    hp: 34,
+    weak: { x: 0, y: 0.02, r: 0.11 },
+    phases: PHASES,
+    behaviour: 'hover',
+  },
+];

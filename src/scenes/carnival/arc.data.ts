@@ -1,0 +1,42 @@
+/** The run's story, told without words: a dancing creature, the boss swoops, the cage drops, colour and music drain; three padlocks hold it. */
+
+/** Opening beats, ms from the round's start (all of it plays while the player can already shoot). */
+export const ARC = {
+  swoopAtMs: 1200,
+  swoopMs: 900,
+  dropAtMs: 2400,
+  dropMs: 320,
+  drainMs: 1400,
+} as const;
+
+/** Progress units that break each padlock (a minion pop is 1, a fully drenched singer 6); each later round asks this much more. */
+export const LOCK_THRESHOLDS: readonly number[] = [12, 30, 54];
+export const LOCK_ROUND_SCALE = 0.3;
+export const DRENCH_PROGRESS = 6;
+/** If the player is slow the cage gives anyway: progress added per second after this long. */
+export const MERCY_FROM_MS = 50000;
+export const MERCY_PER_S = 1.6;
+
+/** Share of the band playing with 0 to 3 padlocks broken (the music comes back layer by layer). */
+export const BAND_FLOOR_BY_LOCKS: readonly number[] = [0, 0.3, 0.55, 0.85];
+/** The grey that drains the place: tint and the alpha it reaches when fully drained. */
+export const DRAIN_TINT = 0x9aa0b4;
+export const DRAIN_ALPHA = 0.6;
+
+/** Cage and creature layout: height share of the field, creature height inside it, and where the three padlocks hang. */
+export const CAGE_HEIGHT_SHARE = 0.5;
+export const CREATURE_SHARE = 0.62;
+export const PADLOCK_X_SHARES: readonly number[] = [0.3, 0.5, 0.7];
+export const PADLOCK_Y_SHARE = 0.8;
+export const PADLOCK_HEIGHT_SHARE = 0.17;
+export const CAGE_ASPECT = 286 / 360;
+export const PADLOCK_ASPECT = 256 / 360;
+export const CAGE_DROP_FROM_PX = 420;
+
+/** The boss: hover size share, weak-state size share, the hits to beat it weak, and the rescue's length, ms. */
+export const BOSS_HOVER_SHARE = 0.58;
+export const BOSS_WEAK_SHARE = 0.95;
+export const BOSS_WEAK_HP_BASE = 4;
+export const BOSS_WEAK_HP_PER_ROUND = 2;
+export const BOSS_GROW_S = 1.2;
+export const CELEBRATE_MS = 3000;

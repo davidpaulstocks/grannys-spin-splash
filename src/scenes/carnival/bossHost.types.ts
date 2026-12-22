@@ -1,0 +1,27 @@
+/** What the boss needs from the scene (kept apart so the boss file stays small). */
+
+import type Phaser from 'phaser';
+
+import type { Bounds, Rng } from './behaviours';
+import type { CarnivalFx } from './CarnivalFx';
+import type { CarnivalHud } from './CarnivalHud';
+import type { TargetField } from './TargetField';
+
+export interface BossHost {
+  readonly scene: Phaser.Scene;
+  readonly field: TargetField;
+  readonly fx: CarnivalFx;
+  readonly hud: CarnivalHud;
+  readonly rng: Rng;
+  bounds(): Bounds;
+  /** Where missiles are aimed: the blaster's muzzle. */
+  aimPoint(): { x: number; y: number };
+  /** A missile reached Granny. */
+  missileLanded(x: number): void;
+  /** Gold paid for a shot-down missile or the boss. */
+  pay(gold: number, x: number, y: number): void;
+  /** A shout and a flourish. */
+  cheer(): void;
+  /** The fight is over (won, rescued or given up). */
+  finished(won: boolean): void;
+}

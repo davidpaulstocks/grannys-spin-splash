@@ -1,0 +1,196 @@
+/** The carnival's HUD: gold counter, chain meter, wave pips, boss bar and the one big shout. */
+
+import Phaser from 'phaser';
+
+import { BAKED_SCALE } from '../../utils/bake';
+import { COLOUR } from '../../utils/colour';
+import { textStyle } from '../../utils/typography';
+import { view } from '../../utils/view';
+import { ART } from './carnivalArt';
+import { BOSS_BAR_HEIGHT } from './boss.data';
+import { WAVES_PER_ROUND } from './carnival.data';
+
+const DEPTH = 70;
+const MARGIN = 22;
+const COUNT_EASE = 0.22;
+const TEXT_REFRESH_MS = 45;
+const CHAIN_BAR_W = 220;
+const CHAIN_BAR_H = 14;
+const PIP_GAP = 26;
+const SHOUT_MS = 1100;
+const BAR_PAD = 4;
+
+function fmt(n: number): string {
+  return Math.round(n).toLocaleString('en-US');
+}
+
+export class CarnivalHud {
+  private readonly _coin: Phaser.GameObjects.Image;
+  private readonly _gold: Phaser.GameObjects.Text;
+  private readonly _chainText: Phaser.GameObjects.Text;
+  private readonly _chainBack: Phaser.GameObjects.Image;
+  private readonly _chainBar: Phaser.GameObjects.Image;
+  private readonly _pips: Phaser.GameObjects.Image[] = [];
+  private readonly _bossBack: Phaser.GameObjects.Image;
+  private readonly _bossBar: Phaser.GameObjects.Image;
+  private readonly _bossName: Phaser.GameObjects.Text;
+  private readonly _shout: Phaser.GameObjects.Text;
+  private _shownGold = 0;
+  private _lastText = 0;
+  private _shoutLeft = 0;
+  private _pop = 0;
+  private _chainShown = 0;
+
+  constructor(scene: Phaser.Scene) {
+    const left = view.left + MARGIN;
+    const top = view.top + MARGIN;
+    this._coin = scene.add
+      .image(left + 20, top + 22, ART.coin)
+      .setDepth(DEPTH)
+      .setScale(BAKED_SCALE * 1.7);
+    this._gold = scene.add
+      .text(left + 50, top + 22, '0', textStyle('displayM', '#FFC93C', '#1F2138'))
+      .setOrigin(0, 0.5)
+      .setDepth(DEPTH);
+    const cx = view.centreX;
+    this._chainText = scene.add
+      .text(cx, top + 18, '', textStyle('displayL', '#F5F2E8', '#1F2138'))
+      .setOrigin(0.5)
+      .setDepth(DEPTH)
+      .setVisible(false);
+    this._chainBack = scene.add
+      .image(cx, top + 58, ART.dim)
+      .setDepth(DEPTH)
+      .setDisplaySize(CHAIN_BAR_W + BAR_PAD * 2, CHAIN_BAR_H + BAR_PAD * 2)
+      .setAlpha(0.6)
+      .setVisible(false);
+    this._chainBar = scene.add
+      .image(cx - CHAIN_BAR_W / 2, top + 58, ART.dim)
+      .setOrigin(0, 0.5)
+      .setDepth(DEPTH + 1)
+      .setTint(COLOUR.sunnyGold)
+      .setVisible(false);
+    for (let i = 0; i < WAVES_PER_ROUND; i++) {
+      this._pips.push(
+        scene.add
+          .image(
+            view.right - MARGIN - 14 - (WAVES_PER_ROUND - 1 - i) * PIP_GAP,
+            top + 22,
+            ART.droplet,
+          )
+          .setDepth(DEPTH)
+          .setScale(BAKED_SCALE * 1.1)
+          .setTint(COLOUR.softSlate),
+      );
+    }
+    this._bossBack = scene.add
+      .image(cx, view.top + 118, ART.dim)
+      .setDepth(DEPTH)
+      .setAlpha(0.7)
+      .setVisible(false);
+    this._bossBar = scene.add
+      .image(0, view.top + 118, ART.dim)
+      .setOrigin(0, 0.5)
+      .setDepth(DEPTH + 1)
+      .setTint(COLOUR.danger)
+      .setVisible(false);
+    this._bossName = scene.add
+      .text(cx, view.top + 96, '', textStyle('displayM', '#F5F2E8', '#1F2138'))
+      .setOrigin(0.5)
+      .setDepth(DEPTH)
+      .setVisible(false);
+    this._shout = scene.add
+      .text(cx, view.centreY - 40, '', textStyle('displayXL', '#FFC93C', '#1F2138'))
+      .setOrigin(0.5)
+      .setDepth(DEPTH + 2)
+      .setVisible(false);
+  }
+
+  /** Where flying coins should go. */
+  get counterPoint(): { x: number; y: number } {
+    return { x: this._coin.x, y: this._coin.y };
+  }
+
+  /** Bounces the counter (a coin arrived). */
+  bump(): void {
+    this._pop = 1;
+  }
+
+  /** The one big word on the stage. */
+  shout(text: string, colour = '#FFC93C', ms = SHOUT_MS): void {
+    this._shout.setText(text).setColor(colour).setVisible(true).setAlpha(1).setScale(0.4);
+    this._shoutLeft = ms;
+  }
+
+  /** The boss bar (hide with `share < 0`). */
+  boss(name: string, share: number): void {
+    const on = share >= 0;
+    this._bossBack.setVisible(on);
+    this._bossBar.setVisible(on);
+    this._bossName.setVisible(on);
+    if (!on) return;
+    const w = Math.min(view.width - MARGIN * 4, 640);
+    this._bossBack.setDisplaySize(w + BAR_PAD * 2, BOSS_BAR_HEIGHT + BAR_PAD * 2);
+    this._bossBar
+      .setPosition(view.centreX - w / 2, this._bossBack.y)
+      .setDisplaySize(Math.max(1, w * share), BOSS_BAR_HEIGHT);
+    this._bossName.setText(name);
+  }
+
+  /** Per frame (real seconds). */
+  update(dtMs: number, gold: number, chain: number, fill: number, wave: number): void {
+    this._shownGold += (gold - this._shownGold) * COUNT_EASE;
+    if (Math.abs(gold - this._shownGold) < 1) this._shownGold = gold;
+    this._lastText += dtMs;
+    if (this._lastText >= TEXT_REFRESH_MS) {
+      this._lastText = 0;
+      const s = fmt(this._shownGold);
+      if (this._gold.text !== s) this._gold.setText(s);
+    }
+    this._pop = Math.max(0, this._pop - dtMs / 160);
+    this._coin.setScale(BAKED_SCALE * 1.7 * (1 + 0.35 * this._pop));
+    const on = chain >= 2;
+    this._chainText.setVisible(on);
+    this._chainBack.setVisible(on);
+    this._chainBar.setVisible(on);
+    if (on) {
+      if (chain !== this._chainShown) {
+        this._chainText.setText(`x${chain}`).setScale(1.35);
+        this._chainShown = chain;
+      }
+      this._chainText.setScale(Math.max(1, this._chainText.scaleX - dtMs / 400));
+      this._chainBar.setDisplaySize(Math.max(1, CHAIN_BAR_W * fill), CHAIN_BAR_H);
+    } else {
+      this._chainShown = 0;
+    }
+    this._pips.forEach((p, i) => {
+      const cur = ((wave - 1) % WAVES_PER_ROUND) + 1;
+      p.setTint(
+        i + 1 < cur ? COLOUR.mintGreen : i + 1 === cur ? COLOUR.sunnyGold : COLOUR.softSlate,
+      );
+    });
+    if (this._shoutLeft > 0) {
+      this._shoutLeft -= dtMs;
+      const k = 1 - this._shoutLeft / SHOUT_MS;
+      this._shout.setScale(Math.min(1.2, 0.4 + k * 6));
+      this._shout.setAlpha(Math.min(1, this._shoutLeft / 300));
+      if (this._shoutLeft <= 0) this._shout.setVisible(false);
+    }
+  }
+
+  destroy(): void {
+    for (const o of [
+      this._coin,
+      this._gold,
+      this._chainText,
+      this._chainBack,
+      this._chainBar,
+      this._bossBack,
+      this._bossBar,
+      this._bossName,
+      this._shout,
+      ...this._pips,
+    ])
+      o.destroy();
+  }
+}

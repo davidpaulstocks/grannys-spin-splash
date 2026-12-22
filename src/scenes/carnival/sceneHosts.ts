@@ -1,0 +1,131 @@
+/** The hosts the scene hands to its parts: what the blaster may hit and where it fires from, and what the boss needs. */
+
+import type Phaser from 'phaser';
+
+import { closestOnSegment } from './bossRules';
+import type { Bounds } from './behaviours';
+import type { BarrelRig } from '../show/rig/BarrelRig';
+import type { BossHost, CarnivalBoss } from './CarnivalBoss';
+import type { CarnivalAudio } from './CarnivalAudio';
+import type { Bolt, FireHost, Hittable } from './CarnivalFire';
+import type { CarnivalFx } from './CarnivalFx';
+import type { CarnivalHits } from './CarnivalHits';
+import type { CarnivalHud } from './CarnivalHud';
+import type { Combo } from './carnivalRules';
+import type { CarnivalState } from './carnivalState';
+import { powerTier } from './powerRules';
+import type { TargetField } from './TargetField';
+import { view } from '../../utils/view';
+import type { FirstHand } from './FirstHand';
+
+/** What the scene lends its hosts: live views of its parts. */
+export interface ScenePieces {
+  readonly scene: Phaser.Scene;
+  readonly state: CarnivalState;
+  readonly combo: Combo;
+  readonly audio: CarnivalAudio;
+  readonly placeId: string;
+  field(): TargetField;
+  fx(): CarnivalFx;
+  hud(): CarnivalHud;
+  hits(): CarnivalHits;
+  boss(): CarnivalBoss | null;
+  rig(): BarrelRig | null;
+  hand(): FirstHand | null;
+  hittables(): Hittable[];
+  bounds(): Bounds;
+  begin(): void;
+  endRound(won: boolean): void;
+  freeCreature(): void;
+}
+
+const MUZZLE_FALLBACK_PX = 40;
+const NEAR_FIRST_PX = 260;
+
+/** A bolt reached a hittable `off` px from its centre. */
+export function routeBolt(
+  p: ScenePieces,
+  h: Hittable,
+  b: Bolt,
+  off: number,
+  px: number,
+  py: number,
+): void {
+  const dx = Math.cos(b.angle);
+  const dy = Math.sin(b.angle);
+  const boss = p.boss();
+  if (h.kind === 'missile') {
+    const m = boss?.missiles.find((q) => q.id === h.id);
+    if (m && boss) p.hits().shootMissile(boss, m);
+    return;
+  }
+  const t = p.field().list.find((q) => q.id === h.id);
+  if (!t) return;
+  let hx = px;
+  let hy = py;
+  if (t.isBoss && boss) {
+    const w = boss.weakNow();
+    const c = closestOnSegment(
+      b.prevX,
+      b.prevY,
+      b.prevX + dx * (b.left + 40),
+      b.prevY + dy * (b.left + 40),
+      w.x,
+      w.y,
+    );
+    hx = c.x;
+    hy = c.y;
+  }
+  p.hits().hitTarget(t, off, hx, hy, dx, dy, b.perfect);
+}
+
+/** The blaster's host. */
+export function fireHost(p: ScenePieces): FireHost {
+  const muzzle = (): { x: number; y: number } =>
+    p.rig()?.muzzle() ?? { x: view.centreX, y: view.bottom - MUZZLE_FALLBACK_PX };
+  return {
+    hittables: () => p.hittables(),
+    onHit: (h, b, off, px, py) => routeBolt(p, h, b, off, px, py),
+    muzzle,
+    assistTargets: () =>
+      p
+        .field()
+        .list.filter((t) => t.solid)
+        .map((t) => ({ id: t.id, t: { x: t.x, y: t.y, r: t.hitRadius } })),
+    runMs: () => p.state.runMs,
+    chain: () => p.combo.chain,
+    tier: () => powerTier(p.combo.chain, p.state.runMs),
+    beforeFirstShot: (x, y) => {
+      const f = p.field();
+      const near = f.list.some((t) => t.solid && Math.hypot(t.x - x, t.y - y) < NEAR_FIRST_PX);
+      if (!near) f.spawn('cupcake', { speedScale: 1, hpScale: 1, at: { x, y } });
+    },
+    onShot: (first, _ax, _ay, touch) => {
+      p.audio.shot(touch, first);
+      p.rig()?.kick();
+      p.begin();
+      if (first) p.hand()?.dismiss();
+    },
+  };
+}
+
+/** The boss's host. */
+export function bossHost(p: ScenePieces): BossHost {
+  return {
+    scene: p.scene,
+    field: p.field(),
+    fx: p.fx(),
+    hud: p.hud(),
+    rng: Math.random,
+    bounds: () => p.bounds(),
+    aimPoint: () => p.rig()?.muzzle() ?? { x: view.centreX, y: view.bottom - MUZZLE_FALLBACK_PX },
+    missileLanded: (x) => p.hits().missileLanded(x),
+    pay: (g, x, y) => p.hits().pay(g, x, y, g > 0),
+    cheer: () => {
+      p.freeCreature();
+      p.audio.accent('cheer');
+      p.hits().bossDown();
+    },
+    finished: (won) => p.endRound(won),
+  };
+}
