@@ -1,6 +1,7 @@
 /** The fuses' manager: stands them on the stage, takes the shots that reach them, runs their payoffs and offers a debug hook. */
 
 import { LOW_POWER } from '../../../config';
+import { loopEvent } from '../../../systems/funnelBreakthrough';
 import { view } from '../../../utils/view';
 import type { Hittable } from '../CarnivalFire';
 import { Egg } from './Egg';
@@ -34,6 +35,7 @@ export class FuseStage {
   private _payoff: Payoff | null = null;
   private _payoffFuse: Fuse | null = null;
   private _hits: Hittable[] = [];
+  private readonly _opened = new Set<Fuse>();
   private _lastOutcome = 'none';
   private readonly _props: StageProp[] = [];
 
@@ -108,6 +110,10 @@ export class FuseStage {
 
   /** A bolt reached a fuse. */
   hit(f: Fuse, x: number, y: number): void {
+    if (!this._opened.has(f)) {
+      this._opened.add(f);
+      loopEvent('fuse', 'start');
+    }
     const now = this.now();
     const res = hitFuse(f.state, now);
     f.state = res.state;
@@ -145,6 +151,7 @@ export class FuseStage {
       const done = this._payoffFuse;
       this._payoffFuse = null;
       if (done) {
+        loopEvent('fuse', 'complete');
         done.destroy();
         this._live.splice(this._live.indexOf(done), 1);
       }

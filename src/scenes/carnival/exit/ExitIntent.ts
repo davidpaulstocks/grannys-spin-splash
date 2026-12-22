@@ -15,7 +15,7 @@ import type { CarnivalFire } from '../CarnivalFire';
 import type { CarnivalFx } from '../CarnivalFx';
 import type { CarnivalState } from '../carnivalState';
 import type { TargetField } from '../TargetField';
-import { exitIntentCompleted, exitIntentStarted } from '../idle/idleEvents';
+import { exitIntent } from '../../../systems/funnelBreakthrough';
 import {
   EXIT_COMPLETE_MS,
   EXIT_PRIZE_ID,
@@ -76,7 +76,7 @@ export class ExitIntent {
     if (this._startedAt === null || this._completed) return;
     if (this._h.fire.shots > this._shotsAtStart) {
       this._completed = true;
-      if (completedWithin(this._startedAt, nowMs, EXIT_COMPLETE_MS)) exitIntentCompleted();
+      if (completedWithin(this._startedAt, nowMs, EXIT_COMPLETE_MS)) exitIntent('complete');
     } else if (nowMs - this._startedAt > EXIT_COMPLETE_MS) {
       this._completed = true;
     }
@@ -103,7 +103,7 @@ export class ExitIntent {
     this._startedAt = h.scene.time.now;
     this._shotsAtStart = h.fire.shots;
     this._completed = false;
-    exitIntentStarted();
+    exitIntent('start');
     h.fx().ring(at.x, at.y, 1.8, COLOUR.sunnyGold);
     h.audio.accent('powerup');
     return true;

@@ -17,7 +17,12 @@ import { ExitIntent } from '../exit/ExitIntent';
 import { TempoModel, reactionScaleFor } from '../tempo/tempoRules';
 import { setReactionScale } from '../tempo/tempoState';
 import { IdleShow } from './IdleShow';
-import { EXIT_ARM, IDLE_ARM, TEMPO_ARM, laneOn } from './lane4Arms';
+import { btOn } from '../../../systems/btFactors';
+import { tempoAt30 } from '../../../systems/funnelBreakthrough';
+import { EXIT_ARM, IDLE_ARM, laneOn } from './lane4Arms';
+
+/** Live play, ms, at which the player's pace is reported once. */
+const TEMPO_REPORT_MS = 30000;
 
 export interface Lane4Host {
   readonly scene: Phaser.Scene;
@@ -36,6 +41,8 @@ export class Lane4 {
   readonly idle: IdleShow | null;
   readonly tempo: TempoModel | null;
   readonly exit: ExitIntent | null;
+  private _liveMs = 0;
+  private _tempoSent = false;
   private readonly _onPress = (): void => this.tempo?.press(this._h.scene.time.now);
 
   constructor(private readonly _h: Lane4Host) {
@@ -52,7 +59,7 @@ export class Lane4 {
           now: () => _h.scene.time.now,
         })
       : null;
-    this.tempo = laneOn(TEMPO_ARM) ? new TempoModel() : null;
+    this.tempo = btOn('tempo') ? new TempoModel() : null;
     this.exit = laneOn(EXIT_ARM)
       ? new ExitIntent({
           scene: _h.scene,
@@ -80,6 +87,13 @@ export class Lane4 {
     const now = this._h.scene.time.now;
     if (this.tempo) {
       this.tempo.update(dtMs, now);
+      if (!this._tempoSent && this._h.state.mode === 'play' && !document.hidden) {
+        this._liveMs += dtMs;
+        if (this._liveMs >= TEMPO_REPORT_MS) {
+          this._tempoSent = true;
+          tempoAt30(this.tempo.pace);
+        }
+      }
       setReactionScale(reactionScaleFor(this.tempo.pace));
     }
     this.idle?.update(dtMs);

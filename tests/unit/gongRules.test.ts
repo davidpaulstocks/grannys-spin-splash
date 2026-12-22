@@ -10,7 +10,6 @@ import {
   cooldownLeft,
   dominantFamily,
   familyOf,
-  gongArmFrom,
   gongEffect,
   pickFamily,
   rareComes,
@@ -112,12 +111,5 @@ describe('telemetry names and the arm', () => {
     expect(reportedUse(1)).toBe('1');
     expect(reportedUse(2)).toBeNull();
     expect(reportedUse(10)).toBe('10');
-  });
-  it('reads ?arm=gong:on and is off otherwise', () => {
-    expect(gongArmFrom('')).toBe('off');
-    expect(gongArmFrom('?verb=carnival')).toBe('off');
-    expect(gongArmFrom('?verb=carnival&arm=gong:on')).toBe('on');
-    expect(gongArmFrom('?arm=open:on,gong:on')).toBe('on');
-    expect(gongArmFrom('?arm=gong:off')).toBe('off');
   });
 });

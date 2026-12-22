@@ -22,8 +22,7 @@ import { CarnivalBase } from './carnival/CarnivalBase';
 import { stopPlay } from './show/showState';
 import type { DirectorOut } from './carnival/waveDirector';
 import { GongController } from './carnival/gong/GongController';
-import { gongArmFrom } from './carnival/gong/gongRules';
-import { pageSearch } from '../systems/testSave';
+import { btOn } from '../systems/btFactors';
 
 const SPEED_UP_FIRST_S = 0.5;
 const SINGER_SEATS_QUIET = [1, 3, 5];
@@ -159,7 +158,7 @@ export class CarnivalScene extends CarnivalBase {
 
   /** Makes the Gong on the first frame when the arm is on, then runs it. */
   protected _gongFrame(delta: number): void {
-    if (!this._gong && gongArmFrom(pageSearch()) === 'on') {
+    if (!this._gong && btOn('gong')) {
       this._gong = new GongController({
         scene: this,
         state: this.state,

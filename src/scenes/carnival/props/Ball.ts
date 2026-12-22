@@ -3,7 +3,7 @@
 import Phaser from 'phaser';
 
 import { saveManager } from '../../../systems/SaveManager';
-import { carnivalProp } from '../../../systems/funnelCarnival';
+import { propUsed } from '../../../systems/funnelBreakthrough';
 import { BAKED_SCALE, bakeGraphics } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
 import { textStyle } from '../../../utils/typography';
@@ -110,7 +110,7 @@ export class Ball {
     if (knock(b, angle, size, now)) {
       if (!this._started) {
         this._started = true;
-        carnivalProp('ball');
+        propUsed('ball');
       }
       this._h.fx.splash(b.x, b.y, 6, 0.6, COLOUR.waterBlue);
       if (b.knocks >= BALL_SHOW_FROM) this._h.pay(BALL_KNOCK_PAY, b.x, b.y - BALL_RADIUS_PX);

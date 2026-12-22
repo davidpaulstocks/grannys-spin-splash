@@ -2,6 +2,7 @@
 
 import type Phaser from 'phaser';
 
+import { loopEvent } from '../../../systems/funnelBreakthrough';
 import { BAKED_SCALE } from '../../../utils/bake';
 import { EGG } from './sheet.data';
 import { PROP_ART } from './propArt';
@@ -13,6 +14,7 @@ export class Egg implements StageProp {
   readonly radius = EGG.hitRadius;
   private readonly _img: Phaser.GameObjects.Image;
   private _wobbleMs = 0;
+  private _started = false;
 
   constructor(
     scene: Phaser.Scene,
@@ -26,6 +28,10 @@ export class Egg implements StageProp {
   }
 
   hitAt(): void {
+    if (!this._started) {
+      this._started = true;
+      loopEvent('egg', 'start');
+    }
     this._wobbleMs = EGG.wobbleMs;
   }
 

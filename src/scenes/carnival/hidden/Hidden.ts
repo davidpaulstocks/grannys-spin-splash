@@ -12,7 +12,7 @@ import { VISITOR_ART_READY } from '../../../entities/visitor/visitorArt.data';
 import { VISITOR_DEFS } from '../../../entities/visitor/visitor.data';
 import { castFor } from '../../../entities/visitor/visitorSchedule';
 import type { VisitorId } from '../../../entities/visitor/visitor.types';
-import { carnivalFind } from '../../../systems/funnelCarnival';
+import { findFound } from '../../../systems/funnelBreakthrough';
 import { BAKED_SCALE, bakeGraphics } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
 import { loadPictures } from '../../../utils/onDemandArt';
@@ -222,7 +222,7 @@ export class Hidden {
     c.found = true;
     this._foundCount++;
     const n = this._foundCount;
-    carnivalFind(n);
+    findFound(n);
     const { fx, scene } = this._h;
     fx.ring(c.x, c.y, 1.7, COLOUR.sunnyGold);
     fx.confetti(c.x, c.y, 14);

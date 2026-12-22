@@ -81,14 +81,3 @@ export function reportedUse(use: number): string | null {
 export function weatherIndex(use: number, tints: number): number {
   return use % tints;
 }
-
-/** Reads the Gong's factor from a query string: `?arm=gong:on` (anything else is off). */
-export function gongArmFrom(search: string): 'on' | 'off' {
-  const raw = new URLSearchParams(search).get('arm');
-  if (!raw) return 'off';
-  for (const pair of raw.split(',')) {
-    const [name, arm] = pair.split(':');
-    if (name === 'gong') return arm === 'on' ? 'on' : 'off';
-  }
-  return 'off';
-}

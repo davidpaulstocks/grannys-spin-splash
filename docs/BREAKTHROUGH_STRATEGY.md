@@ -2,7 +2,7 @@
 
 22 December 2026. Written beside `docs/CORE_VERB.md`, which settles what the hand does (Carnival: one press, one shot, ridiculous creatures). This document does not touch that. It is about every other reason a stranger on Poki stays or leaves: what they were promised before the game loaded, what question is in their head at second 8, what they do when they are bored, what they hear, what they could lose, what is left unfinished when the tab is about to close, and how one fit test can tell us which of these matter.
 
-Nothing here has been built, played or measured. Likelihoods are judgement, stated with their reasons. Facts about Poki's SDK that I am recalling and have not re-read are marked *(verify)*.
+Nothing here has been built, played or measured. Likelihoods are judgement, stated with their reasons. Facts about Poki's SDK that I am recalling and have not re-read are marked _(verify)_.
 
 ---
 
@@ -13,26 +13,26 @@ Nothing here has been built, played or measured. Likelihoods are judgement, stat
 1. **They answer faster than they ask.** A player stays while a question is open in their head. Our builds close every loop the moment it opens (a padlock at 2.2 s) or open none at all. The record says so directly: half of leavers go within 3 s of their own last score, 60% within 6 s of a prize, 39% between a win and the next unit. **People leave at closure.** We have been manufacturing closure.
 2. **There is only one thing to do when bored: leave.** A bored child with a toy changes the game. A bored child with our game has one affordance, the back button. The fence painters in the 21a recordings were inventing a game; we paid them nothing.
 3. **The promise and the product are different things.** Thumbnail, title, category and loading picture promise a laughing granny with a party of animals. The first frame has been a pencil garden, discs, a cage icon. And the title's first word, to a nine-year-old, is the name of a famous horror game.
-4. **The game is the same game at second 70 as at second 7.** The hazard *rises* in minute two because by then the player has a complete model of what will ever happen. Nothing on screen says otherwise.
+4. **The game is the same game at second 70 as at second 7.** The hazard _rises_ in minute two because by then the player has a complete model of what will ever happen. Nothing on screen says otherwise.
 
 **The bar, restated.** With any plausible first-minute loss, an average over three minutes needs the quarter of players who pass three minutes to average **about eight and a half** (section 1.2). So there are two different jobs: keep minute two from being the worst minute, and give the survivors something that is still paying out at minute six. Most of our work has been aimed at seconds 0 to 30, which is the part that already works best.
 
 **The twelve levers, ranked** (section 12; the top five are the overnight build, section 13):
 
-| # | Lever | In one line |
-|---|---|---|
-| 1 | **Long fuses** and the **loop ledger** | A forbidden red button under glass, on screen from frame one, that can only be cracked once every 35 s and goes off just after the three-minute line. A unit test that fails the build if fewer than two questions are open at any second |
-| 2 | **The Gong** | A thing you can always shoot that makes *something else* happen. Boredom gets a button that is not the back button, and we get a timestamp of every bored moment |
-| 3 | **The alley-oop cold open, match-cut to the thumbnail** | Frame one is the thumbnail, already moving, mid-heist; the game throws the pass and the player's first press is the dunk, on the villain himself, who escapes leaving his wig |
-| 4 | **Idle is the show** and **tempo lock** | Stop moving and the creatures come to *you*, peer at the crosshair, knock on the glass. The game's pace follows the player's own hand, so the calm player gets the calm game and the frantic one the frantic |
-| 5 | **Soak-to-find** | Pay the fence painters. Every world hides five tiny critters that only water reveals; props at the edges (a ball, a hoop, a duck, a bell) are games the player invents |
-| 6 | **The thief crosses the seam** | The prize you just won is stolen and carried into the next world. Nobody leaves at a win if the win has just been taken |
-| 7 | **The tune is in the hits; the cadence is withheld; the drop is on a clock** | Each hit plays the next note of one hummable tune; every stop hangs on an unresolved chord; a visible build-and-drop every 40 s |
-| 8 | **The factorial fit test** | Three or four on/off factors in one 500-play test, each read on 250 against 250, with a per-arm survival staircase. Not optional: lane M |
-| 9 | **The Kazoo Compère and the gag clock** | An announcer made only of sound who reacts to the player, and one recurring idiot on a schedule |
-| 10 | **A playable loader and a two-second boot** | 9% leave on the loading bar. Let them squirt it; bank the squirts as the size of the first blast |
-| 11 | **A second player who just appears** | A second finger is a second stream. On a keyboard, a second crosshair. Poki's two-player shelf is where children sit together, and together they stay |
-| 12 | **Today's Carnival** and the **device hall of fame** | A date-seeded daily run the whole school gets the same; best scores kept per granny on a shared Chromebook |
+| #   | Lever                                                                        | In one line                                                                                                                                                                                                                               |
+| --- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Long fuses** and the **loop ledger**                                       | A forbidden red button under glass, on screen from frame one, that can only be cracked once every 35 s and goes off just after the three-minute line. A unit test that fails the build if fewer than two questions are open at any second |
+| 2   | **The Gong**                                                                 | A thing you can always shoot that makes _something else_ happen. Boredom gets a button that is not the back button, and we get a timestamp of every bored moment                                                                          |
+| 3   | **The alley-oop cold open, match-cut to the thumbnail**                      | Frame one is the thumbnail, already moving, mid-heist; the game throws the pass and the player's first press is the dunk, on the villain himself, who escapes leaving his wig                                                             |
+| 4   | **Idle is the show** and **tempo lock**                                      | Stop moving and the creatures come to _you_, peer at the crosshair, knock on the glass. The game's pace follows the player's own hand, so the calm player gets the calm game and the frantic one the frantic                              |
+| 5   | **Soak-to-find**                                                             | Pay the fence painters. Every world hides five tiny critters that only water reveals; props at the edges (a ball, a hoop, a duck, a bell) are games the player invents                                                                    |
+| 6   | **The thief crosses the seam**                                               | The prize you just won is stolen and carried into the next world. Nobody leaves at a win if the win has just been taken                                                                                                                   |
+| 7   | **The tune is in the hits; the cadence is withheld; the drop is on a clock** | Each hit plays the next note of one hummable tune; every stop hangs on an unresolved chord; a visible build-and-drop every 40 s                                                                                                           |
+| 8   | **The factorial fit test**                                                   | Three or four on/off factors in one 500-play test, each read on 250 against 250, with a per-arm survival staircase. Not optional: lane M                                                                                                  |
+| 9   | **The Kazoo Compère and the gag clock**                                      | An announcer made only of sound who reacts to the player, and one recurring idiot on a schedule                                                                                                                                           |
+| 10  | **A playable loader and a two-second boot**                                  | 9% leave on the loading bar. Let them squirt it; bank the squirts as the size of the first blast                                                                                                                                          |
+| 11  | **A second player who just appears**                                         | A second finger is a second stream. On a keyboard, a second crosshair. Poki's two-player shelf is where children sit together, and together they stay                                                                                     |
+| 12  | **Today's Carnival** and the **device hall of fame**                         | A date-seeded daily run the whole school gets the same; best scores kept per granny on a shared Chromebook                                                                                                                                |
 
 **Build tonight, with Carnival:** lanes M (measurement), 1 (fuses and ledger), 2 (Gong), 3 (cold open), 4 (idle and tempo), 5 (soak-to-find). Six Sonnet lanes, no new paintings, every one a folder under `src/scenes/carnival/` with a pure, unit-tested rules file and a one-line hook into the scene.
 
@@ -46,7 +46,7 @@ Nothing here has been built, played or measured. Likelihoods are judgement, stat
 
 Three facts from `FINAL_STRATEGY.md` section 1, read together:
 
-- In the Show, 39% of all players left *between winning the Garden and starting a second show*, a median 15 s after the win.
+- In the Show, 39% of all players left _between winning the Garden and starting a second show_, a median 15 s after the win.
 - In the gig game, a won gig ran straight into the next, and players left a median 9 s into the gig they had been walked into.
 - In the Concert, half left within 3 s of their own last scoring action; 60% within 6 s of a padlock, rescue or new place.
 
@@ -98,9 +98,9 @@ What a Poki visitor has seen before our first frame: a square thumbnail among si
 
 **What.** The square thumbnail, the last frame of the animated thumbnail, the loading picture and the game's first playable frame are **the same shot**: same composition, same characters, same moment. The animated thumbnail is literally a capture of seconds 0 to 5 of a first launch. The loading picture is that frame frozen. When loading ends, the frozen frame starts moving, with no cut, no fade to a different scene, no menu.
 
-The shot (for Carnival): Sir Blowdry, huge, mid-air, the caged frog under one arm, looking back over his shoulder straight at the viewer with a villain's grin; three Dust Bunnies tumbling out of his coat; bottom centre, Granny's two hands and a ridiculous blaster, a fat arc of water already in flight toward his wig. Full colour, sunset orange behind. The pencil-grey world arrives *after* the player has seen colour, as the thing he does to it.
+The shot (for Carnival): Sir Blowdry, huge, mid-air, the caged frog under one arm, looking back over his shoulder straight at the viewer with a villain's grin; three Dust Bunnies tumbling out of his coat; bottom centre, Granny's two hands and a ridiculous blaster, a fat arc of water already in flight toward his wig. Full colour, sunset orange behind. The pencil-grey world arrives _after_ the player has seen colour, as the thing he does to it.
 
-**Why it works.** It removes the gap between hypothesis and product. The player clicked on a picture of *that*, and *that* is what is on screen, now with their hand in it. It also fixes hard truth 4 of the Poki research (our first frame was the most muted image in the game).
+**Why it works.** It removes the gap between hypothesis and product. The player clicked on a picture of _that_, and _that_ is what is on screen, now with their hand in it. It also fixes hard truth 4 of the Poki research (our first frame was the most muted image in the game).
 
 **Cost.** 0.5 Sonnet day to restage the opening frame from existing sprites and capture the loop; 0.5 day of Claude in Flow for the square painting, which only happens on the owner's word. Tonight's build uses existing art composed in code.
 
@@ -112,18 +112,18 @@ The shot (for Carnival): Sir Blowdry, huge, mid-air, the caged frog under one ar
 
 ### D2. The title
 
-"Granny Spin Splash" has three problems. *Spin* names a mechanic that left the game on 8 December. *Splash* is fine. *Granny*, to the eight-to-twelve-year-olds who are a large part of Poki, is the name of a very well-known horror game about an old woman who hunts you through a house. A tile reading "Granny …" with an old lady on it may be collecting clicks from children who want to be chased, and losing clicks from parents who know the other one. I cannot measure this from here; it is an inference from what that audience plays.
+"Granny Spin Splash" has three problems. _Spin_ names a mechanic that left the game on 8 December. _Splash_ is fine. _Granny_, to the eight-to-twelve-year-olds who are a large part of Poki, is the name of a very well-known horror game about an old woman who hunts you through a house. A tile reading "Granny …" with an old lady on it may be collecting clicks from children who want to be chased, and losing clicks from parents who know the other one. I cannot measure this from here; it is an inference from what that audience plays.
 
 Two honest ways out:
 
-- **Lean in, as a joke.** "Granny's Got a Soaker" or "Super Soaker Granny": the thumbnail makes the gag unmistakable (pink dress, absurd blaster, grin). The mismatch becomes the hook: *that* granny, with *this*?
+- **Lean in, as a joke.** "Granny's Got a Soaker" or "Super Soaker Granny": the thumbnail makes the gag unmistakable (pink dress, absurd blaster, grin). The mismatch becomes the hook: _that_ granny, with _this_?
 - **Lead with the verb and the villain.** "Soak 'Em, Granny!" or "Splash Carnival". Two or three plain words, like Poki's own hits.
 
 Owner's decision; he has renamed it once and may not wish to again. **Cost** 0.1 day. **Likelihood** unknown and possibly large for click-through; near zero for playtime among those who do click. **How we would know:** Poki offers thumbnail and title tests in soft release; ask (appendix A, question 4).
 
 ### D3. The category is a promise too
 
-The game is filed under Skill, Arcade and Music. If fit-test players are drawn by category (unconfirmed; appendix A, question 2), every test so far was served to people looking for a skill game and given a no-fail toy. The owner kept Shooting and Gun out on purpose. With Carnival the game *is* a shooting gallery, and a category that says so honestly would send players who want exactly that. Suggested set to put to him and to Poki: **Funny, Casual, Animal, Shooting** (and **2 Player** if lever 11 is built). The word on screen stays "blaster".
+The game is filed under Skill, Arcade and Music. If fit-test players are drawn by category (unconfirmed; appendix A, question 2), every test so far was served to people looking for a skill game and given a no-fail toy. The owner kept Shooting and Gun out on purpose. With Carnival the game _is_ a shooting gallery, and a category that says so honestly would send players who want exactly that. Suggested set to put to him and to Poki: **Funny, Casual, Animal, Shooting** (and **2 Player** if lever 11 is built). The word on screen stays "blaster".
 
 ### D4. A playable loader (lever 10)
 
@@ -131,7 +131,7 @@ The game is filed under Skill, Arcade and Music. If fit-test players are drawn b
 
 **Why.** 8.6% of gameplays leave during loading. A loader you can poke is the oldest trick in web games, and banking the pokes is endowed progress: the player arrives already invested, and already knows the verb. It also teaches press-to-shoot to the sixth of desktop players who never press.
 
-**Cost.** 0.5 day. **Likelihood.** Small but nearly certain: perhaps a point or two off loading loss, and a cleaner first second. **Risks.** Poki's own loader may cover ours for part of the wait *(verify in the Inspector)*; presses during load must not fire `gameplayStart`. **How we would know.** `game/loading` Left share before and after; `first/carnival` time bucket.
+**Cost.** 0.5 day. **Likelihood.** Small but nearly certain: perhaps a point or two off loading loss, and a cleaner first second. **Risks.** Poki's own loader may cover ours for part of the wait _(verify in the Inspector)_; presses during load must not fire `gameplayStart`. **How we would know.** `game/loading` Left share before and after; `first/carnival` time bucket.
 
 ### D5. The two-second boot
 
@@ -141,23 +141,23 @@ Carnival's first ten seconds need: Phaser, one backdrop, six sprites, the kit. E
 
 ## 3. The first ten seconds as a film
 
-`CORE_VERB.md` 4.4.13 scripts the hand's first sixty seconds. This section scripts the *head's*: what the player is wondering, second by second. They are the same sixty seconds seen from the other side, and the second table should be pinned next to the first.
+`CORE_VERB.md` 4.4.13 scripts the hand's first sixty seconds. This section scripts the _head's_: what the player is wondering, second by second. They are the same sixty seconds seen from the other side, and the second table should be pinned next to the first.
 
 ### F1. The alley-oop cold open (lever 3)
 
-In basketball an alley-oop is a pass thrown so that all the receiver has to do is finish it, spectacularly. Arcade attract modes show the game being played well; autopilot (which we tried) plays the game *for* the player and took their agency. The alley-oop does neither: **the game sets up the most spectacular shot of the first minute and freezes it one press short.**
+In basketball an alley-oop is a pass thrown so that all the receiver has to do is finish it, spectacularly. Arcade attract modes show the game being played well; autopilot (which we tried) plays the game _for_ the player and took their agency. The alley-oop does neither: **the game sets up the most spectacular shot of the first minute and freezes it one press short.**
 
-| t | On screen | In the player's head |
-|---|---|---|
-| 0.0 | The match-cut frame (D1) comes alive. Blowdry is mid-flight across the screen with the caged frog; Granny's arc of water is already in the air (the game fired it) and is about to miss behind him | "It's started already" |
-| 0.6 | The arc misses. He blows a raspberry. Time slows to a fifth. He hangs there, wig streaming, a fat glowing ring on him. The crosshair, or on a phone a hand, pulses on the ring | "Get him" |
-| any press, or 350 ms of hover, or at 3.0 s a second auto-arc that *also* stops short and waits | **The player's shot hits him.** 80 ms freeze. His wig flies off and lands on Granny's blaster as a trophy (it stays there all session). He spins, drops the three Dust Bunnies, shakes a fist, and flees off the top right *with the cage*. Colour drains from the garden behind him as he goes | "I hit the boss. He's got the frog. That's his wig" |
-| 2 to 4 | The bunnies land and start hopping: the first wave of CORE_VERB's table, unchanged from here | "And now these" |
-| 8 | His shadow crosses the garden. A dropped feather | "He's still up there" |
+| t                                                                                              | On screen                                                                                                                                                                                                                                                                                       | In the player's head                                |
+| ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| 0.0                                                                                            | The match-cut frame (D1) comes alive. Blowdry is mid-flight across the screen with the caged frog; Granny's arc of water is already in the air (the game fired it) and is about to miss behind him                                                                                              | "It's started already"                              |
+| 0.6                                                                                            | The arc misses. He blows a raspberry. Time slows to a fifth. He hangs there, wig streaming, a fat glowing ring on him. The crosshair, or on a phone a hand, pulses on the ring                                                                                                                  | "Get him"                                           |
+| any press, or 350 ms of hover, or at 3.0 s a second auto-arc that _also_ stops short and waits | **The player's shot hits him.** 80 ms freeze. His wig flies off and lands on Granny's blaster as a trophy (it stays there all session). He spins, drops the three Dust Bunnies, shakes a fist, and flees off the top right _with the cage_. Colour drains from the garden behind him as he goes | "I hit the boss. He's got the frog. That's his wig" |
+| 2 to 4                                                                                         | The bunnies land and start hopping: the first wave of CORE_VERB's table, unchanged from here                                                                                                                                                                                                    | "And now these"                                     |
+| 8                                                                                              | His shadow crosses the garden. A dropped feather                                                                                                                                                                                                                                                | "He's still up there"                               |
 
-What this buys in three seconds: a villain with a face, a grudge that is personal (he laughed at *me*), a goal that needs no words (the frog went that way), a trophy that proves the player is powerful, and an open loop that cannot close for two and a half minutes. The existing caging beat (`carnival/arc.data.ts`: swoop at 1.2 s, cage at 2.4 s) happens *to* the player. This one happens *with* them.
+What this buys in three seconds: a villain with a face, a grudge that is personal (he laughed at _me_), a goal that needs no words (the frog went that way), a trophy that proves the player is powerful, and an open loop that cannot close for two and a half minutes. The existing caging beat (`carnival/arc.data.ts`: swoop at 1.2 s, cage at 2.4 s) happens _to_ the player. This one happens _with_ them.
 
-**Mechanism.** Agency inside the story's first beat; a guaranteed success that looks earned; the open loop of pursuit. **Cost.** 1 day (a script for the existing `DramaRig`, a slow-motion hold, the wig attach). **Likelihood.** Moderate to high on the 15 to 30 s share; it is also the piece most likely to make the owner's son laugh. **Risks.** A player who does not press sees slow motion for 3 s; the second auto-arc and the hover-fire cover that. The wig must not obscure the aim. **How we would know.** `open` factor; in recordings, time from first frame to first press should *fall* (there is one obvious thing to press).
+**Mechanism.** Agency inside the story's first beat; a guaranteed success that looks earned; the open loop of pursuit. **Cost.** 1 day (a script for the existing `DramaRig`, a slow-motion hold, the wig attach). **Likelihood.** Moderate to high on the 15 to 30 s share; it is also the piece most likely to make the owner's son laugh. **Risks.** A player who does not press sees slow motion for 3 s; the second auto-arc and the hover-fire cover that. The wig must not obscure the aim. **How we would know.** `open` factor; in recordings, time from first frame to first press should _fall_ (there is one obvious thing to press).
 
 ### F2. The hook question: one thing on screen that is plainly not explained
 
@@ -167,7 +167,7 @@ Street magicians open by putting an object on the table and not mentioning it. F
 
 ### F3. The guaranteed delight and the cliffhanger inside 45 s
 
-The delight is CORE_VERB's bloomers at 40 s. The cliffhanger is what follows it, and it must arrive *before* the bloomers' fanfare ends: as the last coins land (44 s), the red button's glass takes its first crack by itself with a loud *tink*, and glows (lever 1). The applause is interrupted. That is the pattern for every stop in the game: **interrupt the applause.**
+The delight is CORE_VERB's bloomers at 40 s. The cliffhanger is what follows it, and it must arrive _before_ the bloomers' fanfare ends: as the last coins land (44 s), the red button's glass takes its first crack by itself with a loud _tink_, and glows (lever 1). The applause is interrupted. That is the pattern for every stop in the game: **interrupt the applause.**
 
 ### F4. The flash-forward
 
@@ -187,11 +187,11 @@ Comedy is a craft with rules, and the rules are schedulable.
 
 The structure is stand-up's: **rule of three** (two plans establish the pattern, the third breaks it), the **callback** (in world two he arrives already wearing the moustache from world one), and **escalation**. Twelve gags written as data; the director picks the next, never repeats within a session, and remembers across sessions (`gagsSeen` in the save), so a returning player gets new ones.
 
-**Mechanism.** A reason to stay that is not progress: "what will he try next". It renews every 45 s by construction, which is the minute-two interval. Children's television runs on this (the recurring character with one want). **Cost.** 1.5 days for the director and six gags from existing sprites and baked props; the other six follow. **Likelihood.** Moderate to high *if it is funny*, and that is a craft question no test can answer in advance. **Risks.** Unfunny gags are clutter; the Concert's "surprises" were the most-left events in its funnel (19 to 32% left at them). The difference to hold on to: those surprises interrupted and demanded; the pigeon is in the corner and asks nothing. **How we would know.** Laughs in the kid panel (E6); `gag/<n>/start` Left share under 3%; share of players who shoot him.
+**Mechanism.** A reason to stay that is not progress: "what will he try next". It renews every 45 s by construction, which is the minute-two interval. Children's television runs on this (the recurring character with one want). **Cost.** 1.5 days for the director and six gags from existing sprites and baked props; the other six follow. **Likelihood.** Moderate to high _if it is funny_, and that is a craft question no test can answer in advance. **Risks.** Unfunny gags are clutter; the Concert's "surprises" were the most-left events in its funnel (19 to 32% left at them). The difference to hold on to: those surprises interrupted and demanded; the pigeon is in the corner and asks nothing. **How we would know.** Laughs in the kid panel (E6); `gag/<n>/start` Left share under 3%; share of players who shoot him.
 
 ### H2. The Kazoo Compère: an announcer made only of sound (lever 9, part)
 
-The game cannot use words (Poki's audience is not all English-speaking; the owner cut text on 7 December). It can have a *voice*. A compère who speaks in pitched nonsense, somewhere between the teacher in Peanuts, Pingu and the animal villagers of Animal Crossing: a kazoo-and-muted-trombone voice synthesised from the instruments the engine already has (`syn_*`, `voxVoices`). He is never seen. He:
+The game cannot use words (Poki's audience is not all English-speaking; the owner cut text on 7 December). It can have a _voice_. A compère who speaks in pitched nonsense, somewhere between the teacher in Peanuts, Pingu and the animal villagers of Animal Crossing: a kazoo-and-muted-trombone voice synthesised from the instruments the engine already has (`syn_*`, `voxVoices`). He is never seen. He:
 
 - gasps on a near miss, whoops on a chain, does a rising "oooOOOH" as a fuse gets ready;
 - groans a sad-trombone "wah wah" when the pigeon gets the sandwich;
@@ -201,7 +201,7 @@ The game cannot use words (Poki's audience is not all English-speaking; the owne
 
 Everything he says is in the band's key and lands on the beat (`AudioOrchestra.accent` already quantises), so he is part of the music.
 
-**Mechanism.** A presence that *notices the player*. Being noticed is the most powerful thing children's television does (the presenter who looks down the lens and waits). It also makes sound worth turning on. **Cost.** 1 day (a phrase table, eight phrases, intonation by pitch contour). **Likelihood.** Moderate for those with sound; zero for those without, so every phrase is paired with a visual (the bandstand's megaphone flaps; speech-bubble *shapes* with squiggles, never letters). **Risks.** Grating. One phrase per four seconds at most, and a hard rule that he never speaks over a showpiece. **How we would know.** The `audio/on` split in lane M: does the on-group's second minute beat the off-group's by more with the compère than without?
+**Mechanism.** A presence that _notices the player_. Being noticed is the most powerful thing children's television does (the presenter who looks down the lens and waits). It also makes sound worth turning on. **Cost.** 1 day (a phrase table, eight phrases, intonation by pitch contour). **Likelihood.** Moderate for those with sound; zero for those without, so every phrase is paired with a visual (the bandstand's megaphone flaps; speech-bubble _shapes_ with squiggles, never letters). **Risks.** Grating. One phrase per four seconds at most, and a hard rule that he never speaks over a showpiece. **How we would know.** The `audio/on` split in lane M: does the on-group's second minute beat the off-group's by more with the compère than without?
 
 ### H3. Everything is shootable
 
@@ -213,7 +213,7 @@ A rule, not a feature. **There is no pixel on screen that ignores water.** The c
 
 Once a session, at about 70 s (the middle of the worst minute), a Magpie Bandit steals not coins but **the crosshair**. The player's cursor is suddenly dangling from a beak across the screen. For a second and a half the shots go wherever the magpie flies, which is into a row of targets (the theft is itself a chain, so it reads as chaos in the player's favour). Then the magpie drops it, and it comes back **bigger**, for good. On a phone he steals the splash ring under the finger.
 
-**Mechanism.** Fourth-wall breaks are the reliable big laugh of children's media ("The Monster at the End of This Book"; every cartoon where a character grabs the frame). It is a change of *kind*, placed exactly where the model has been completed. **Cost.** 0.5 day. **Likelihood.** Moderate, concentrated at the minute-two cliff. **Risks.** Loss of control is disliked if it lasts; 1.5 s, once, and it pays. **How we would know.** Left share at `gag/steal`; kid panel.
+**Mechanism.** Fourth-wall breaks are the reliable big laugh of children's media ("The Monster at the End of This Book"; every cartoon where a character grabs the frame). It is a change of _kind_, placed exactly where the model has been completed. **Cost.** 0.5 day. **Likelihood.** Moderate, concentrated at the minute-two cliff. **Risks.** Loss of control is disliked if it lasts; 1.5 s, once, and it pays. **How we would know.** Left share at `gag/steal`; kid panel.
 
 ### H5. Moments made to be shown to someone
 
@@ -233,7 +233,7 @@ Why leaving accelerates after the first minute: novelty is spent, the model is c
 
 **The Don't Button.** Bottom corner of the stage, from frame one: a big red button under a glass dome, with Sir Blowdry's crest on its plinth and a drawn prohibition sign beside it. No child in the history of the world has left such a button unpressed.
 
-- A shot at the dome goes *tink* and the dome wobbles. That is all, at first. (It is a fidget: the tink climbs a note each time within a burst.)
+- A shot at the dome goes _tink_ and the dome wobbles. That is all, at first. (It is a fidget: the tink climbs a note each time within a burst.)
 - At about 0:44 (interrupting the bloomers' applause) the dome **glows and hums**: it is "ready". The next shot cracks it: stage one of five. Blowdry, off-screen, yelps.
 - It becomes ready again after 35 s (jittered 30 to 42): cracks at about 0:44, 1:20, 1:55, 2:30. Between, it is inert, with a faint ring refilling round its base so the player can see when.
 - The fifth crack would land at about 3:05. **Carnival's first world ends at about 2:45.** So the player reaches the seam with the dome at four of five and the ring nearly full. The dome rides on the bus.
@@ -246,7 +246,7 @@ Why leaving accelerates after the first minute: novelty is spent, the model is c
 
 **All of them are rows in one table** (`fuses.data.ts`): id, sprite or baked shape, stages, ready interval, jitter, what a non-ready hit does, payoff script. One `Fuse` class, one `fuseRules.ts`.
 
-**Mechanism.** Zeigarnik, rationed. Variable-interval reinforcement (the schedule that produces steady checking: the player glances at the ring). Reverse psychology. And a payoff positioned on the far side of both the three-minute line and the first seam. **Cost.** 2 days (rules and class 0.75, the button and flood 0.75, curtains and egg 0.5). **Likelihood.** The highest of anything here for the minute-two and minute-three conditional leave rates; I would guess 5 to 10 points off each *if players read the ring*. **Risks.** (a) A player hammers the inert dome, gets nothing, and feels cheated: the tink ladder and the visible ring are there for that, and the compère's "not yet" hum. (b) A long bar can read as "that long?": the ring only ever shows the *next* crack, 35 s away, never the whole. (c) The flood is a lot of pixels: on `LOW_POWER` it is a tinted overlay and twelve floating sprites. **How we would know.** `fuse` factor in lane M: conditional share reaching 120 s given 60 s, and 180 s given 120 s. `fuse/button-<1..5>/complete` gives the survival staircase by itself. Recordings: does the pointer visit the dome when it glows?
+**Mechanism.** Zeigarnik, rationed. Variable-interval reinforcement (the schedule that produces steady checking: the player glances at the ring). Reverse psychology. And a payoff positioned on the far side of both the three-minute line and the first seam. **Cost.** 2 days (rules and class 0.75, the button and flood 0.75, curtains and egg 0.5). **Likelihood.** The highest of anything here for the minute-two and minute-three conditional leave rates; I would guess 5 to 10 points off each _if players read the ring_. **Risks.** (a) A player hammers the inert dome, gets nothing, and feels cheated: the tink ladder and the visible ring are there for that, and the compère's "not yet" hum. (b) A long bar can read as "that long?": the ring only ever shows the _next_ crack, 35 s away, never the whole. (c) The flood is a lot of pixels: on `LOW_POWER` it is a tinted overlay and twelve floating sprites. **How we would know.** `fuse` factor in lane M: conditional share reaching 120 s given 60 s, and 180 s given 120 s. `fuse/button-<1..5>/complete` gives the survival staircase by itself. Recordings: does the pointer visit the dome when it glows?
 
 ### M2. The loop ledger (lever 1, the half that is a test)
 
@@ -255,7 +255,7 @@ A pure module, `loopLedger.ts`, and a unit test. The scripted first four minutes
 1. at least **two** loops are open, of which at least one is medium or long;
 2. no loop of medium or long horizon closes unless another of the same or longer horizon opened at least 3 s earlier;
 3. no window of 10 s contains more than two closures of medium or long loops (the Concert's disease);
-4. there is no stretch longer than 45 s without a *new kind* of loop opening (a kind is an enum: wave, singer, fuse, gag, prize, boss, thief, hidden, drop).
+4. there is no stretch longer than 45 s without a _new kind_ of loop opening (a kind is an enum: wave, singer, fuse, gag, prize, boss, thief, hidden, drop).
 
 When a lane changes a timing and the build fails with "at t=131 s only one loop is open", the lane has learned something no playtest would have told it until the next day. **Cost.** 0.5 day. **Likelihood.** It moves nothing by itself; it stops us shipping the next 19m. **How we would know.** It is its own evidence.
 
@@ -263,17 +263,17 @@ When a lane changes a timing and the build fails with "at t=131 s only one loop 
 
 The seam is where 39% of Show players went. Carnival's seam is: boss beaten, cage shatters, frog freed, bus. That is a large closure.
 
-**What.** Two seconds *before* the boss's last hit lands (the boss is at one hit; the game knows), the Magpie Bandit lifts **the thing the player most recently won** (the newest blaster's picture off the prize strip, or the wig trophy) and flaps off with it toward the right edge. The boss falls, the frog is freed, the celebration plays, *and through all of it the magpie is on screen, leaving, with the player's thing.* The bus goes after it. The first target of world two is the magpie on a signpost; one shot returns the prize, with interest.
+**What.** Two seconds _before_ the boss's last hit lands (the boss is at one hit; the game knows), the Magpie Bandit lifts **the thing the player most recently won** (the newest blaster's picture off the prize strip, or the wig trophy) and flaps off with it toward the right edge. The boss falls, the frog is freed, the celebration plays, _and through all of it the magpie is on screen, leaving, with the player's thing._ The bus goes after it. The first target of world two is the magpie on a signpost; one shot returns the prize, with interest.
 
 **Mechanism.** Loss aversion is roughly twice as strong as the pleasure of gain; a recoverable loss is a quest. The win is real and the player keeps it, but it is no longer a full stop. This also uses the oldest serial device there is: end the chapter on the theft. **Cost.** 0.75 day. **Likelihood.** High on the specific number it targets (share of first-world winners who fire a shot in world two). Whether that carries the average depends on whether seam exits are displaced or prevented; the gig game says displaced, unless something wanted is on screen. Here something is. **Risks.** Stealing from a small child can upset. He takes it with a wink, never during the freeing itself, and it is back within fifteen seconds. Never steals twice in a session. **How we would know.** `seam/1/start` (cage shatters) to `seam/1/complete` (first shot in world two): target over 80%, against the Show's 35 to 56%.
 
 ### M4. Change of kind on a clock: eight-second interludes
 
-Every 40 to 50 s (alternating with the pigeon, so that *something* of a new kind lands every 20 to 25 s), a wave is replaced by an **interlude** with a different rule, same input, eight seconds long, entered and left with no pause:
+Every 40 to 50 s (alternating with the pigeon, so that _something_ of a new kind lands every 20 to 25 s), a wave is replaced by an **interlude** with a different rule, same input, eight seconds long, entered and left with no pause:
 
 - **Don't shoot the cake.** Targets pour past a wobbling birthday cake; hits are fine, a hit on the cake is a custard-pie gag (on Granny). The first time restraint is the game.
 - **Keepy-uppy.** One beach ball. Keep it in the air with shots. A counter appears only when it has been hit twice.
-- **Statues.** The creatures only move when the crosshair is *not* on them. (Grandmother's Footsteps: every child knows it without being told.)
+- **Statues.** The creatures only move when the crosshair is _not_ on them. (Grandmother's Footsteps: every child knows it without being told.)
 - **The washing line.** A line of laundry to be soaked left to right; the tune plays as a scale.
 - **Whack-a-pigeon.** He pops up from six holes; this is the one time shooting him is the task.
 
@@ -283,7 +283,7 @@ This is the WarioWare beat: the rule changes before it can be solved. It is also
 
 ### M5. Losses that sting gently: the hat stack
 
-The streak is not a number. It is **a stack of hats on Granny's blaster** (the wig is the first). Every chain of five adds a hat from a creature just soaked. A long drought, or a boss's missile getting through, does not reset the stack: the top hat *tips off and falls slowly*, and any shot that hits it before it lands knocks it back on. Miss, and it rolls away and a Dust Bunny wears it for the rest of the world (it can be shot back off him: nothing is ever gone).
+The streak is not a number. It is **a stack of hats on Granny's blaster** (the wig is the first). Every chain of five adds a hat from a creature just soaked. A long drought, or a boss's missile getting through, does not reset the stack: the top hat _tips off and falls slowly_, and any shot that hits it before it lands knocks it back on. Miss, and it rolls away and a Dust Bunny wears it for the rest of the world (it can be shot back off him: nothing is ever gone).
 
 **Mechanism.** A loss that is announced, slow, recoverable in one skilled act, and funny when it is not recovered. Near-miss and save are the two strongest "one more" feelings in arcade design, and this manufactures one every time a hat tips. **Cost.** 1 day. **Likelihood.** Moderate. **Risks.** Obscuring the aim with a tall stack: the stack leans and is drawn at 60% alpha above five. **How we would know.** `hat/save` against `hat/lost`; whether sessions with saves are longer.
 
@@ -295,7 +295,7 @@ The first boss, at one hit from beaten, **gets away**. He wobbles off the top of
 
 ### M7. "One more" at every stop
 
-Where a stop is unavoidable (an advertisement returns; a pause ends), the first frame back shows a bar at 85 to 95% of *something* (the game picks the nearest fuse, hat or prize and, if none is close, moves a hidden threshold so that one is). This is manipulation of a mild and common kind, of the sort every match-three game performs, and it should be the owner's choice. **Cost.** 0.25 day.
+Where a stop is unavoidable (an advertisement returns; a pause ends), the first frame back shows a bar at 85 to 95% of _something_ (the game picks the nearest fuse, hat or prize and, if none is close, moves a hidden threshold so that one is). This is manipulation of a mild and common kind, of the sort every match-three game performs, and it should be the owner's choice. **Cost.** 0.25 day.
 
 ---
 
@@ -305,7 +305,7 @@ No server, no outgoing links, no accounts. What is left is larger than it looks.
 
 ### S1. The device hall of fame and pass-the-mouse (lever 12, part)
 
-A great deal of Poki is played on shared machines: a family tablet, a school Chromebook, a sibling's laptop. localStorage is per browser profile, so **everyone who plays on that machine shares one save**. Treat that as a feature. Each world's best score is kept *per granny* (the six grannies are the six player slots: no names, no typing; you are "Nana Storm" and your sister is "Punk Granny"). The bus shows a tiny podium: three grannies, three scores. If the current player is not top, the top one's face is on the prize strip with a crown on it.
+A great deal of Poki is played on shared machines: a family tablet, a school Chromebook, a sibling's laptop. localStorage is per browser profile, so **everyone who plays on that machine shares one save**. Treat that as a feature. Each world's best score is kept _per granny_ (the six grannies are the six player slots: no names, no typing; you are "Nana Storm" and your sister is "Punk Granny"). The bus shows a tiny podium: three grannies, three scores. If the current player is not top, the top one's face is on the prize strip with a crown on it.
 
 After any world, one small button with two granny faces and an arrow: **pass it on**. It swaps the active granny and starts the same world with the same seed. No menu.
 
@@ -315,9 +315,9 @@ After any world, one small button with two granny faces and an arrow: **pass it 
 
 One world a day, seeded by the calendar date (UTC), the same for everyone on earth, reached from a single poster on the bus that changes picture daily (the day's guest creature). One go counts; replays are for fun. The result is a medal on that day's square of a strip of seven. No streak that can be broken: seven squares, any seven days, and the strip rolls on.
 
-**Mechanism.** A shared daily object makes conversation ("did you get the squid one?") without any network. It gives tomorrow a reason. **Cost.** 1 day (the wave director takes a seed already). **Likelihood.** Nil on the fit test; moderate for returning players, which Poki values after launch. **Risks.** The owner removed the daily gift as pointless; this is a thing to *do*, not a thing to collect, and it lives on the bus, off the first-session path.
+**Mechanism.** A shared daily object makes conversation ("did you get the squid one?") without any network. It gives tomorrow a reason. **Cost.** 1 day (the wave director takes a seed already). **Likelihood.** Nil on the fit test; moderate for returning players, which Poki values after launch. **Risks.** The owner removed the daily gift as pointless; this is a thing to _do_, not a thing to collect, and it lives on the bus, off the first-session path.
 
-### S3. A challenge by link *(verify)*
+### S3. A challenge by link _(verify)_
 
 Poki's SDK has, as I recall it, `PokiSDK.shareableURL(params)` which returns a poki.com address carrying a few parameters, and `PokiSDK.getURLParam(name)` to read them back. If that is right, a run can be shared as **seed plus score plus granny** (twenty characters), and whoever opens it plays the same waves with a ghost crosshair replaying the friend's shots from a compressed hit list (a hundred bytes covers a sixty-second run at shot resolution; if the URL will not carry that, the ghost is synthesised from score alone as a "pace" marker on a bar). The button is a clipboard icon on the class photo.
 
@@ -331,7 +331,7 @@ Every creature has a **soaked portrait**, a single absurd frame (CORE_VERB's pai
 
 ### S5. A first session that has a future
 
-The player must be able to *see*, in the first minute, something they cannot have yet and want. Already proposed: the OMEGA's silhouette (F4), the curtains, the egg (M1). Add the **setlist poster**: a festival bill pinned to the bandstand with the silhouettes of the next three worlds' headliners and the boss's shadow at the bottom, torn at the lower edge. When a world is finished, its act is stamped, and the tear reveals one more. It is the "visible total journey" of the brief, drawn as an object in the world, with the end deliberately off the paper.
+The player must be able to _see_, in the first minute, something they cannot have yet and want. Already proposed: the OMEGA's silhouette (F4), the curtains, the egg (M1). Add the **setlist poster**: a festival bill pinned to the bandstand with the silhouettes of the next three worlds' headliners and the boss's shadow at the bottom, torn at the lower edge. When a world is finished, its act is stamped, and the tear reveals one more. It is the "visible total journey" of the brief, drawn as an object in the world, with the end deliberately off the paper.
 
 **Cost.** 0.5 day. **Likelihood.** Low alone; it is part of the ledger's long loops.
 
@@ -353,9 +353,9 @@ At every natural stop (a wave's last target; a boss phase; the bus), the band **
 
 ### A3. The drop is on a clock
 
-Dance music's contribution to attention is the build and the drop: a rise you can hear coming, a held breath, and a release. Every 40 s or so (interleaved with the fuse's ready-times so that one or the other is always under twenty seconds away): four seconds of **build** (a snare roll doubling in speed, the filter sweeping up, a ring closing in from the screen's edges, and the targets on screen *freeze where they are and drift into a pile*), a half-second of silence and stillness, then the **drop**: the pile launches in every direction, gold doubles for six seconds, the bass comes in, the screen's edge glow pumps on the beat. It is Splash Frenzy with two differences that matter: it is **announced**, so it is anticipated, and anticipation is where the pull is; and it is **periodic**, so there is always a next one.
+Dance music's contribution to attention is the build and the drop: a rise you can hear coming, a held breath, and a release. Every 40 s or so (interleaved with the fuse's ready-times so that one or the other is always under twenty seconds away): four seconds of **build** (a snare roll doubling in speed, the filter sweeping up, a ring closing in from the screen's edges, and the targets on screen _freeze where they are and drift into a pile_), a half-second of silence and stillness, then the **drop**: the pile launches in every direction, gold doubles for six seconds, the bass comes in, the screen's edge glow pumps on the beat. It is Splash Frenzy with two differences that matter: it is **announced**, so it is anticipated, and anticipation is where the pull is; and it is **periodic**, so there is always a next one.
 
-**Mechanism.** A visible, audible countdown to a guaranteed good thing, renewed every 40 s. With sound off it still reads: the closing ring, the freeze, the pile, the burst. **Cost.** 1 day (the finale and fanfare set pieces exist per band). **Likelihood.** Moderate. **Risks.** The Concert's lesson: too many celebrations. The drop *replaces* the scattered ones; the ledger's rule 3 caps closures. **How we would know.** Left share in the four seconds of build should be near zero; if players leave *in* a build, anticipation is not working.
+**Mechanism.** A visible, audible countdown to a guaranteed good thing, renewed every 40 s. With sound off it still reads: the closing ring, the freeze, the pile, the burst. **Cost.** 1 day (the finale and fanfare set pieces exist per band). **Likelihood.** Moderate. **Risks.** The Concert's lesson: too many celebrations. The drop _replaces_ the scattered ones; the ledger's rule 3 caps closures. **How we would know.** Left share in the four seconds of build should be near zero; if players leave _in_ a build, anticipation is not working.
 
 ### A4. The sound of the hit
 
@@ -380,15 +380,15 @@ Four of eight 21a players idled for 10 to 40 s after their first aim. Across all
 
 The idle ladder (times from the last input; any input cancels and the creatures scatter, which is itself a small joke):
 
-| Still for | What happens |
-|---|---|
-| 1.5 s | The nearest creature notices the crosshair (or, on a phone, the place the finger last was). It stops and stares |
-| 3 s | It tiptoes over. Two more follow. They peer at the crosshair from very close, heads tilting. One prods it |
-| 5 s | **The lure.** Every target on screen drifts toward the still crosshair like moths to a lamp. They pile up round it |
-| 6.5 s | The hover-fire goes off (Carnival fires on 350 ms of hover; here the game simply fires once): the whole pile is flung in a chain bigger than anything the player has made by trying. The compère whoops |
-| 9 s | If still idle: Granny's hand lets go of the blaster, reaches toward the camera and **knocks on the inside of the screen**. The glass sound is the only non-musical sound in the game |
-| 13 s | The pigeon walks on, looks at the player, looks at the blaster, and starts trying to work it himself, badly. Shots go everywhere. He is, incidentally, demonstrating the verb |
-| 20 s | He gets it right once, by accident, and is so pleased he does a lap of honour. Then he holds the blaster out to the camera |
+| Still for | What happens                                                                                                                                                                                            |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.5 s     | The nearest creature notices the crosshair (or, on a phone, the place the finger last was). It stops and stares                                                                                         |
+| 3 s       | It tiptoes over. Two more follow. They peer at the crosshair from very close, heads tilting. One prods it                                                                                               |
+| 5 s       | **The lure.** Every target on screen drifts toward the still crosshair like moths to a lamp. They pile up round it                                                                                      |
+| 6.5 s     | The hover-fire goes off (Carnival fires on 350 ms of hover; here the game simply fires once): the whole pile is flung in a chain bigger than anything the player has made by trying. The compère whoops |
+| 9 s       | If still idle: Granny's hand lets go of the blaster, reaches toward the camera and **knocks on the inside of the screen**. The glass sound is the only non-musical sound in the game                    |
+| 13 s      | The pigeon walks on, looks at the player, looks at the blaster, and starts trying to work it himself, badly. Shots go everywhere. He is, incidentally, demonstrating the verb                           |
+| 20 s      | He gets it right once, by accident, and is so pleased he does a lap of honour. Then he holds the blaster out to the camera                                                                              |
 
 Nothing in this is a tutorial, a prompt or an autopilot. **The game does not play itself; the world gets bored and comes to the player.** Sonic tapped his foot at an idle player in 1991 and people still remember it.
 
@@ -398,17 +398,17 @@ Nothing in this is a tutorial, a prompt or an autopilot. **The game does not pla
 
 The data's strangest finding: the fastest finishers leave soonest, the one full-loop player in 21a "stayed 134 s with a calm pace", and the owner says it all moves too fast; yet the Poki guide says waiting loses to acting. Both are true because **players differ by a factor of five in tempo and we ship one tempo.**
 
-The wave director already has a spawn interval. Let it follow the player. Measure the rolling median interval between the player's presses (or, for a mouse that only hovers, between target acquisitions) over the last 8 s. Map it onto a pace multiplier between 0.6 and 1.5, eased at 10% a second. A child who shoots once every 1.5 s gets sparse, slow, large targets and long looks at each reaction. A teenager clicking four times a second gets a blizzard. Neither is told. The multiplier scales spawn interval and target speed, **and inversely scales the length of reactions and showpieces** (the calm player gets the full two-second pratfall; the fast one gets a 0.6 s version), so the feedback rate *per unit of the player's attention* stays in the band that Kao's study found best.
+The wave director already has a spawn interval. Let it follow the player. Measure the rolling median interval between the player's presses (or, for a mouse that only hovers, between target acquisitions) over the last 8 s. Map it onto a pace multiplier between 0.6 and 1.5, eased at 10% a second. A child who shoots once every 1.5 s gets sparse, slow, large targets and long looks at each reaction. A teenager clicking four times a second gets a blizzard. Neither is told. The multiplier scales spawn interval and target speed, **and inversely scales the length of reactions and showpieces** (the calm player gets the full two-second pratfall; the fast one gets a 0.6 s version), so the feedback rate _per unit of the player's attention_ stays in the band that Kao's study found best.
 
 It composes with CORE_VERB's skill estimate `s` (which sets aim help). `s` says how good the hand is; tempo says how fast the head wants things.
 
-**Mechanism.** Removes the mismatch at both ends with one number. It is also a safeguard against our own habit of tuning to the last recording. **Cost.** 0.75 day (pure `tempoRules.ts`, one multiplier read by `waveDirector.ts` and `reactions.ts`). **Likelihood.** Moderate, and it is the lever most directly aimed at the owner's own diagnosis. **Risks.** A feedback loop: slow game, slower player, slower game. The floor is 0.6 and idle (P1) takes over below it. Fuses, the gag clock and the drop run on wall-clock time and are *not* scaled, so the renewal schedule holds for everyone. **How we would know.** `tempo` factor: locked against fixed. Also `tempo/slow|mid|fast` at 30 s as a covariate: do the slow and fast thirds each do better locked?
+**Mechanism.** Removes the mismatch at both ends with one number. It is also a safeguard against our own habit of tuning to the last recording. **Cost.** 0.75 day (pure `tempoRules.ts`, one multiplier read by `waveDirector.ts` and `reactions.ts`). **Likelihood.** Moderate, and it is the lever most directly aimed at the owner's own diagnosis. **Risks.** A feedback loop: slow game, slower player, slower game. The floor is 0.6 and idle (P1) takes over below it. Fuses, the gag clock and the drop run on wall-clock time and are _not_ scaled, so the renewal schedule holds for everyone. **How we would know.** `tempo` factor: locked against fixed. Also `tempo/slow|mid|fast` at 30 s as a covariate: do the slow and fast thirds each do better locked?
 
 ### P3. Exit intent
 
 On desktop, a player about to leave moves the pointer up and out of the frame, toward the tab strip or Poki's navigation. `MouseOutsideWatch.ts` already knows when the pointer leaves the canvas. Web shops have used this moment for twenty years. In a game it has, as far as I know, hardly been used.
 
-**What.** The first time in a session that the pointer exits through the top or the left edge after at least 20 s of play, the nearest pending good thing is **brought forward to now**: the fuse becomes ready with its loud *tink* and glow; or the prize bottle floats in from the edge the pointer left by; or the pigeon's head rises over the top edge of the frame, upside down, and watches the pointer go. Once per session. No text, no plea.
+**What.** The first time in a session that the pointer exits through the top or the left edge after at least 20 s of play, the nearest pending good thing is **brought forward to now**: the fuse becomes ready with its loud _tink_ and glow; or the prize bottle floats in from the edge the pointer left by; or the pigeon's head rises over the top edge of the frame, upside down, and watches the pointer go. Once per session. No text, no plea.
 
 **Mechanism.** The cheapest possible intervention at the exact moment of decision, and it costs players who were not leaving nothing (they see a bottle arrive a few seconds early). **Cost.** 0.25 day. **Likelihood.** Low to moderate, desktop only; perhaps a tenth of exit-intent moments are turned. **Risks.** It must never feel like a trap: nothing blocks, nothing begs. **How we would know.** `exit/intent/start` and `exit/intent/complete` (a shot within 5 s of it).
 
@@ -419,7 +419,7 @@ On phones there is no equivalent signal; the recordings show the frame collapsin
 Carnival's hover-fire and first-shot-always-hits handle most of it. Two additions:
 
 - **The world tilts toward the hand.** For the first ten seconds of a first launch, targets spawn on the side of the screen the pointer is on, and drift toward it. The player's first sweep of the mouse, wherever it goes, runs into something.
-- **Clicks that miss the frame.** A sixth of desktop players never press *in the game*. Some will be pressing on the page (the banner, the margin) and some are waiting for a start button. The first frame must not look like a title screen: no logo, no centred play triangle, nothing symmetric. A moving, asymmetric, mid-action frame (D1) says "live" where a composed one says "poster".
+- **Clicks that miss the frame.** A sixth of desktop players never press _in the game_. Some will be pressing on the page (the banner, the margin) and some are waiting for a start button. The first frame must not look like a title screen: no logo, no centred play triangle, nothing symmetric. A moving, asymmetric, mid-action frame (D1) says "live" where a composed one says "poster".
 
 ### P5. Run length and the visible journey
 
@@ -427,7 +427,7 @@ Carnival's world is about 2:45 with the boss. Inside it, the ledger gives a rhyt
 
 ### P6. Quick restart, where a run does end
 
-For the daily run and pass-the-mouse (which do have an end): the end frame is live. The score lands *on the still-running stage*, the retry is the whole screen (any press), and the delay from press to first target is under 700 ms. No commercial break is asked for on a retry inside the first three minutes of a session.
+For the daily run and pass-the-mouse (which do have an end): the end frame is live. The score lands _on the still-running stage_, the retry is the whole screen (any press), and the delay from press to first target is under 700 ms. No commercial break is asked for on a retry inside the first three minutes of a session.
 
 ---
 
@@ -435,30 +435,30 @@ For the daily run and pass-the-mouse (which do have an end): the end frame is li
 
 One line of mechanism each; the ones worth building are developed in the sections named.
 
-| Domain | What it knows | Where it goes |
-|---|---|---|
-| **Slot machines** | Anticipation is engineered by slowing the last reveal; the near-miss is felt as almost-winning. Never the reel itself: Poki rejects gambling and these are children | The last target of a wave falls in slow motion (CORE_VERB has slow motion on chains; add it to *last* targets). The boss's one-hit escape (M6). Parcels that open in three wobbles |
-| **TikTok** | The first frame is already moving; a clip is 15 to 40 s; **boredom has a gesture that is not leaving** (swipe) | D1; M4's interludes; and the Gong, below |
-| **Street magic** | Put the object down and do not mention it; the effect happens in the spectator's hand | The dust sheet (F2); the stolen crosshair (H4); the trophy wig that the *player's* shot produced |
-| **Stand-up** | Rule of three, the callback, escalation, the beat of silence before the punchline | The pigeon (H1); hit-stop and the half-second of silence before a drop (A3) |
-| **Bluey** | A game is one rule and one twist, invented on the spot, and the adult plays it straight | Interludes (M4); the compère takes every absurdity seriously |
-| **Mister Maker** | A visible one-minute clock makes anything a challenge, and the clock is a character | The daily run's sixty-second sand-timer that sweats |
-| **Sesame Street, Blue's Clues** | Look down the lens, ask, **wait**, then answer as if heard. Repetition with one variation | The compère (H2); Granny knocking on the glass (P1); the pigeon's look to camera |
-| **Teletubbies** | "Again! Again!" Small children want the same joy repeated on demand | A poster of each soaked creature on the bandstand: shoot the poster, the creature runs on and does its bit again |
-| **Pop-It, bubble wrap** | A sheet of identical poppable things with no goal is pleasant for exactly as long as the sheet lasts | A five-second "bubble sheet" as the breath after each boss phase: forty bubbles, each a note of the scale, no stakes |
-| **Tamagotchi** | Something small needs you, and will be different when you come back | The egg (M1); what hatches |
-| **Kinetic sand, ASMR, pressure-washing videos** | A surface changing cleanly under a tool is watchable indefinitely | Soak-to-find (below), on the wash layer the Colour-In Tour built |
-| **Arcade attract modes** | Show excellence, then hand over | The alley-oop (F1): show excellence *one press short* |
-| **Pachinko, marble runs, domino videos** | Launch once and watch a long consequence; watching is participation if you caused it | The Contraption (R6); lucky chains are already in CORE_VERB |
-| **Skinner's boxes** | Variable-interval schedules produce steady checking; variable-ratio produce fast responding | Fuse ready-times are jittered (interval); wrapped parcels have one absurd thing in five (ratio) |
-| **Serial podcasts** | "Previously" and "next time"; end on the question | The thief at the seam (M3); a returning player's first frame is a three-second "previously" (the wig, the frog, the egg cracking) |
-| **Playgrounds** | A bored child turns the equipment into a different game | Next two items |
+| Domain                                          | What it knows                                                                                                                                                       | Where it goes                                                                                                                                                                      |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Slot machines**                               | Anticipation is engineered by slowing the last reveal; the near-miss is felt as almost-winning. Never the reel itself: Poki rejects gambling and these are children | The last target of a wave falls in slow motion (CORE_VERB has slow motion on chains; add it to _last_ targets). The boss's one-hit escape (M6). Parcels that open in three wobbles |
+| **TikTok**                                      | The first frame is already moving; a clip is 15 to 40 s; **boredom has a gesture that is not leaving** (swipe)                                                      | D1; M4's interludes; and the Gong, below                                                                                                                                           |
+| **Street magic**                                | Put the object down and do not mention it; the effect happens in the spectator's hand                                                                               | The dust sheet (F2); the stolen crosshair (H4); the trophy wig that the _player's_ shot produced                                                                                   |
+| **Stand-up**                                    | Rule of three, the callback, escalation, the beat of silence before the punchline                                                                                   | The pigeon (H1); hit-stop and the half-second of silence before a drop (A3)                                                                                                        |
+| **Bluey**                                       | A game is one rule and one twist, invented on the spot, and the adult plays it straight                                                                             | Interludes (M4); the compère takes every absurdity seriously                                                                                                                       |
+| **Mister Maker**                                | A visible one-minute clock makes anything a challenge, and the clock is a character                                                                                 | The daily run's sixty-second sand-timer that sweats                                                                                                                                |
+| **Sesame Street, Blue's Clues**                 | Look down the lens, ask, **wait**, then answer as if heard. Repetition with one variation                                                                           | The compère (H2); Granny knocking on the glass (P1); the pigeon's look to camera                                                                                                   |
+| **Teletubbies**                                 | "Again! Again!" Small children want the same joy repeated on demand                                                                                                 | A poster of each soaked creature on the bandstand: shoot the poster, the creature runs on and does its bit again                                                                   |
+| **Pop-It, bubble wrap**                         | A sheet of identical poppable things with no goal is pleasant for exactly as long as the sheet lasts                                                                | A five-second "bubble sheet" as the breath after each boss phase: forty bubbles, each a note of the scale, no stakes                                                               |
+| **Tamagotchi**                                  | Something small needs you, and will be different when you come back                                                                                                 | The egg (M1); what hatches                                                                                                                                                         |
+| **Kinetic sand, ASMR, pressure-washing videos** | A surface changing cleanly under a tool is watchable indefinitely                                                                                                   | Soak-to-find (below), on the wash layer the Colour-In Tour built                                                                                                                   |
+| **Arcade attract modes**                        | Show excellence, then hand over                                                                                                                                     | The alley-oop (F1): show excellence _one press short_                                                                                                                              |
+| **Pachinko, marble runs, domino videos**        | Launch once and watch a long consequence; watching is participation if you caused it                                                                                | The Contraption (R6); lucky chains are already in CORE_VERB                                                                                                                        |
+| **Skinner's boxes**                             | Variable-interval schedules produce steady checking; variable-ratio produce fast responding                                                                         | Fuse ready-times are jittered (interval); wrapped parcels have one absurd thing in five (ratio)                                                                                    |
+| **Serial podcasts**                             | "Previously" and "next time"; end on the question                                                                                                                   | The thief at the seam (M3); a returning player's first frame is a three-second "previously" (the wig, the frog, the egg cracking)                                                  |
+| **Playgrounds**                                 | A bored child turns the equipment into a different game                                                                                                             | Next two items                                                                                                                                                                     |
 
 ### X1. The Gong (lever 2)
 
 **What.** High on the bandstand, always, a big brass gong. Shooting it at any time makes **something else happen, now**: the wave on screen is whisked off by a hook and a different kind arrives (the director jumps to a family the player has not seen in the last minute); the backdrop's weather flips; the band modulates up a tone; one time in six, a rare creature that exists nowhere else comes on (the sixth sticker of S4). It has a cooldown of 8 s, shown as the gong still shivering. It costs nothing and penalises nothing.
 
-**Why this is the most unorthodox idea here and why I rank it second.** Every platform that holds attention gives boredom an action. TikTok's is the swipe; television's is the remote; a toy box's is the next toy. On Poki the bored player's action is the next *tile*, and it is always visible. We have spent fifteen days trying to guess the moment a player gets bored and pre-empt it with a surprise, and the Concert's funnel shows the surprises themselves were where players left, because we guessed wrong and interrupted them. **Stop guessing. Give them the remote.** A surprise the player asked for is never an interruption.
+**Why this is the most unorthodox idea here and why I rank it second.** Every platform that holds attention gives boredom an action. TikTok's is the swipe; television's is the remote; a toy box's is the next toy. On Poki the bored player's action is the next _tile_, and it is always visible. We have spent fifteen days trying to guess the moment a player gets bored and pre-empt it with a surprise, and the Concert's funnel shows the surprises themselves were where players left, because we guessed wrong and interrupted them. **Stop guessing. Give them the remote.** A surprise the player asked for is never an interruption.
 
 It is also the instrument we have never had: **every gong shot is a timestamp of boredom**, per player, per second, per wave family. One fit test's worth tells us which wave families get gonged away soonest (cut them), at what second boredom first arrives (schedule a change of kind just before), and whether gong-users stay longer (they chose to stay once already).
 
@@ -493,12 +493,12 @@ We get two fit tests a day of 500 plays each, and playtests that are for watchin
 
 **Design.** Three or four **on/off factors**, each dealt independently at 50%:
 
-| Factor | Off | On |
-|---|---|---|
-| `open` | Carnival's opening as built (caging at 1.2 s) | The match-cut alley-oop (F1) |
-| `fuse` | No fuses | Button, curtains, egg (M1) |
-| `tempo` | Fixed pace | Tempo lock (P2) |
-| `gong` | No gong | Gong (X1) |
+| Factor  | Off                                           | On                           |
+| ------- | --------------------------------------------- | ---------------------------- |
+| `open`  | Carnival's opening as built (caging at 1.2 s) | The match-cut alley-oop (F1) |
+| `fuse`  | No fuses                                      | Button, curtains, egg (M1)   |
+| `tempo` | Fixed pace                                    | Tempo lock (P2)              |
+| `gong`  | No gong                                       | Gong (X1)                    |
 
 Every player gets one of sixteen combinations, about 31 plays each, which is useless per cell and does not matter: **each factor's main effect is read on about 250 plays against 250**, because the other factors are balanced across both halves. One test, four answers.
 
@@ -521,21 +521,32 @@ Game Events also shows, per event, the share of plays that **left** after it. Wi
 
 ### E3. Events we have never had
 
-| Event | Why |
-|---|---|
-| `audio/on|off` at 10 s | We do not know how many players hear the headline feature (1.3) |
-| `input/move|press|touch` (first input type) and `first/<bucket>` | The never-pressers, by arm |
-| `idle/3|5|9|13` | Where the idle ladder loses people |
-| `gong/<n>` | Boredom, timestamped |
-| `exit/intent/start|complete` | How often the pointer heads out, and whether anything turns it |
-| `seam/1/start|complete` | The one number M3 exists for |
-| `loop/<kind>/start|complete` for long loops only (fuse stages, boss phases, curtains) | Which open loops players actually close |
-| `find/<n>`, `prop/<id>` | Whether the explorers exist and whether they stay |
-| `tempo/slow|mid|fast` at 30 s | The covariate that explains who is who |
+| Event                   | Why                                                                |
+| ----------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------- | -------------------------------------- | ---------------------------------- |
+| `audio/on               | off` at 10 s                                                       | We do not know how many players hear the headline feature (1.3) |
+| `input/move             | press                                                              | touch`(first input type) and`first/<bucket>`                    | The never-pressers, by arm             |
+| `idle/3                 | 5                                                                  | 9                                                               | 13`                                    | Where the idle ladder loses people |
+| `gong/<n>`              | Boredom, timestamped                                               |
+| `exit/intent/start      | complete`                                                          | How often the pointer heads out, and whether anything turns it  |
+| `seam/1/start           | complete`                                                          | The one number M3 exists for                                    |
+| `loop/<kind>/start      | complete` for long loops only (fuse stages, boss phases, curtains) | Which open loops players actually close                         |
+| `find/<n>`, `prop/<id>` | Whether the explorers exist and whether they stay                  |
+| `tempo/slow             | mid                                                                | fast` at 30 s                                                   | The covariate that explains who is who |
 
 ### E4. Read playtests by arm
 
 A playtest runs the uploaded version, so its players are dealt arms too, and each recording's data file (`storage.googleapis.com/poki-playtest-recordings/<id>.json`) carries the `PokiSDK.measure` lines, including `exp/<factor>/<arm>`. Twenty recordings are ten per arm per factor. That is for the owner's kind of reading (where a hand hesitates), now with a label on each recording saying what that player was shown.
+
+### How the arms are wired
+
+The four factors (`open`, `fuse`, `tempo`, `gong`) are read only through `btOn(factor)` in `src/systems/btFactors.ts`, which resolves one arm per factor in this order (`resolveBtArm`, unit-tested):
+
+1. `?arm=<factor>:on|off` in a test-link build forces it.
+2. `?bt=deal` deals for real from the player's saved seed, as a fit test does.
+3. A bare `?verb=carnival` link (no `?arm=` for that factor, no `?bt=deal`) has **all four factors ON**, so the owner sees the whole build on his phone. Each other factor stays on when one is forced off.
+4. Anything else: dealt when `BT_TEST` is true, **off** when it is false (a plain build never deals an arm).
+
+The idle lane's other two parts keep their own switches (`?arm=idle:off`, `?arm=exit:off`, on by default in the carnival link); its tempo part is the factor `tempo`. `window.__arms` shows the effective arms in test builds, and every tagged event (`exp/<factor>-<arm>/...`) uses the same resolution. Lane events go through `funnelBreakthrough.ts` only (`idleRung`, `exitIntent`, `gongUsed`, `findFound`, `propUsed`, `loopEvent` for the fuse, sheet and egg, `tempoAt30` at 30 s of live play, `firstInput`); `seamCrossing` is not built. A test keeps the distinct names under 120.
 
 ### E5. Ask what the clock counts
 
@@ -559,11 +570,11 @@ Twenty seconds of a first launch, as video, sound off, shown to an adult who has
 
 **The arithmetic.** Section 1.2: the bar needs a quarter of players to average eight minutes. That is eight runs. Run-based games on Poki do get eight runs, but from fail-and-retry skill loops (a hook, a jump, a fall), where each run ends on "I can do better than that". A no-fail gallery run ends on "good". The gig game was this shape (14 to 30 s runs, chained) and scored 1m30s.
 
-**Verdict.** Not as the product. **Yes as a mode with a different contract:** the daily run (S2) and pass-the-mouse (S1) are sixty-second score attacks where a score *can* be beaten. And yes as a discipline: hand-author minutes 0 to 6 like a film, and let everything after be generated. 95% of fit-test plays never see minute six.
+**Verdict.** Not as the product. **Yes as a mode with a different contract:** the daily run (S2) and pass-the-mouse (S1) are sixty-second score attacks where a score _can_ be beaten. And yes as a discipline: hand-author minutes 0 to 6 like a film, and let everything after be generated. 95% of fit-test plays never see minute six.
 
 ### R2. Parents and children together; teenagers ironically
 
-**Together.** A parent beside a child is a longer session and a kinder judge. Lever 11 is the cheap version: on a touch screen, **a second finger is a second stream** in a second colour, with its own crosshair ring and its own hat stack; no button, no mode, it just works the moment a second finger lands (the engine tracks pointers by id already). On a keyboard, the first press of an arrow key or WASD spawns a second crosshair driven by keys with Space to fire, eased and magnetised heavily (the owner found key-aiming unresponsive as the *main* control; as a little sibling's control with a strong magnet it is a different thing). A second player's hits chain with the first's.
+**Together.** A parent beside a child is a longer session and a kinder judge. Lever 11 is the cheap version: on a touch screen, **a second finger is a second stream** in a second colour, with its own crosshair ring and its own hat stack; no button, no mode, it just works the moment a second finger lands (the engine tracks pointers by id already). On a keyboard, the first press of an arrow key or WASD spawns a second crosshair driven by keys with Space to fire, eased and magnetised heavily (the owner found key-aiming unresponsive as the _main_ control; as a little sibling's control with a strong magnet it is a different thing). A second player's hits chain with the first's.
 
 **Cost.** 1.5 days. **Likelihood.** Nil on a fit test of lone strangers, unless the category changes who is sent; high in homes and classrooms. Poki's 2 Player shelf is one of its busiest, and it is where children sit side by side at one keyboard. **Risks.** Accidental second touches on a phone (a palm): a second stream needs 300 ms of sustained contact more than 150 px from the first. **How we would know.** `p2/join/start`; session length with and without.
 
@@ -599,20 +610,20 @@ Twenty-five worlds, eighty blasters and 138 visitors exist; 2% of players have e
 
 Likelihood is of a visible move in the fit-test numbers when added to Carnival. Costs are Sonnet-helper days.
 
-| # | Lever | What it attacks | Cost | Likelihood | Why this rank |
-|---|---|---|---|---|---|
-| 1 | **Long fuses + loop ledger** (M1, M2, F2) | Minutes two and three; the seam; the tail | 2.5 | High | The only lever built *for* the three-minute line and the closure exits; the ledger protects every other lane |
-| 2 | **The Gong** (X1) | Boredom, whenever it comes; and our blindness to it | 1 | Moderate to high | Cheap, new, and pays twice: retention and telemetry |
-| 3 | **Alley-oop cold open, match-cut** (D1, F1, F4) | Seconds 0 to 30; the promise; the Web Fit Test | 1.5 | Moderate to high | Personal grudge and a goal in three seconds; fixes the muted first frame |
-| 4 | **Idle is the show + tempo lock** (P1, P2, P3) | The idle tail; "too fast"; the never-pressers | 2.5 | Moderate to high | Direct evidence in 21a; aimed at the owner's diagnosis and the data's "stayers are slower" |
-| 5 | **Soak-to-find + props** (X2) | The explorers; the tail | 2 | Moderate | Pays the behaviour the recordings showed unpaid |
-| 6 | **Thief crosses the seam** (M3) | The 39% exit at the first win | 0.75 | Moderate to high on its number | Small, sharp; rides in the cold-open lane if there is room |
-| 7 | **Tune in the hits, withheld cadence, clocked drop** (A1 to A4) | Hearing players; periodic anticipation | 2.25 | Moderate | Only reaches those with sound; the drop also reads muted |
-| 8 | **Factorial test + staircase + new events** (E1 to E5) | Our ignorance | 1 | Certain to inform; zero direct effect | Mandatory; ranked here only because it moves no player |
-| 9 | **Kazoo Compère + pigeon gag clock** (H1, H2, H4) | Minute two; warmth | 3 | Moderate if funny | Craft-dependent; the kid panel decides |
-| 10 | **Playable loader + two-second boot** (D4, D5) | The 9% lost loading; phones that never start | 1.25 | Small but sure | Honest plumbing |
-| 11 | **Drop-in second player** (R2) | Homes, classrooms, the 2 Player shelf | 1.5 | Nil on the test; high after | After a pass |
-| 12 | **Today's Carnival + device hall of fame** (S1, S2) | Return | 2 | Nil on the test; moderate after | After a pass |
+| #   | Lever                                                           | What it attacks                                     | Cost | Likelihood                            | Why this rank                                                                                                |
+| --- | --------------------------------------------------------------- | --------------------------------------------------- | ---- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| 1   | **Long fuses + loop ledger** (M1, M2, F2)                       | Minutes two and three; the seam; the tail           | 2.5  | High                                  | The only lever built _for_ the three-minute line and the closure exits; the ledger protects every other lane |
+| 2   | **The Gong** (X1)                                               | Boredom, whenever it comes; and our blindness to it | 1    | Moderate to high                      | Cheap, new, and pays twice: retention and telemetry                                                          |
+| 3   | **Alley-oop cold open, match-cut** (D1, F1, F4)                 | Seconds 0 to 30; the promise; the Web Fit Test      | 1.5  | Moderate to high                      | Personal grudge and a goal in three seconds; fixes the muted first frame                                     |
+| 4   | **Idle is the show + tempo lock** (P1, P2, P3)                  | The idle tail; "too fast"; the never-pressers       | 2.5  | Moderate to high                      | Direct evidence in 21a; aimed at the owner's diagnosis and the data's "stayers are slower"                   |
+| 5   | **Soak-to-find + props** (X2)                                   | The explorers; the tail                             | 2    | Moderate                              | Pays the behaviour the recordings showed unpaid                                                              |
+| 6   | **Thief crosses the seam** (M3)                                 | The 39% exit at the first win                       | 0.75 | Moderate to high on its number        | Small, sharp; rides in the cold-open lane if there is room                                                   |
+| 7   | **Tune in the hits, withheld cadence, clocked drop** (A1 to A4) | Hearing players; periodic anticipation              | 2.25 | Moderate                              | Only reaches those with sound; the drop also reads muted                                                     |
+| 8   | **Factorial test + staircase + new events** (E1 to E5)          | Our ignorance                                       | 1    | Certain to inform; zero direct effect | Mandatory; ranked here only because it moves no player                                                       |
+| 9   | **Kazoo Compère + pigeon gag clock** (H1, H2, H4)               | Minute two; warmth                                  | 3    | Moderate if funny                     | Craft-dependent; the kid panel decides                                                                       |
+| 10  | **Playable loader + two-second boot** (D4, D5)                  | The 9% lost loading; phones that never start        | 1.25 | Small but sure                        | Honest plumbing                                                                                              |
+| 11  | **Drop-in second player** (R2)                                  | Homes, classrooms, the 2 Player shelf               | 1.5  | Nil on the test; high after           | After a pass                                                                                                 |
+| 12  | **Today's Carnival + device hall of fame** (S1, S2)             | Return                                              | 2    | Nil on the test; moderate after       | After a pass                                                                                                 |
 
 Below the line, in order: eight-second interludes (M4: I would put them fourth if they did not cost two days and need the gallery stable first; they are the second night's build); the hat stack (M5); a game that can be lost from world three (R5, as a factor); the Contraption (R6); everything shootable (H3, which should simply become a rule for every lane); the sticker album and class photo (S4, H5); haptics (A5, a quarter-day rider on any lane); the challenge link (S3); the duel (R4).
 
@@ -640,6 +651,7 @@ Six independent Sonnet lanes on top of the `?verb=carnival` prototype (`src/scen
 **Files.** `src/systems/experiments.data.ts` (add `OPEN_EXPERIMENT`, `FUSE_EXPERIMENT`, `TEMPO_EXPERIMENT`, `GONG_EXPERIMENT`, each `['off','on']`; `LIVE_EXPERIMENTS` lists them only when `BT_TEST` in `src/config.ts` is true; rewrite the "at most one" comment); `src/systems/funnelBreak.ts` (named functions for every event in E3); `src/systems/aliveMarks.ts` (pure: marks 15, 30, 45, 60, 90, 120, 180, 300, 480; returns the marks crossed by a frame of live time, as `SessionClock` does for minutes); `src/systems/audioProbe.ts` (reads the audio context's state at 10 s of live play); a call from `CarnivalBase` per frame.
 
 **Acceptance.**
+
 - `tests/unit/experimentsFactorial.test.ts`: over 20,000 seeds, each factor is on for 48 to 52%; every pair of factors is independent to within 2 points in each of the four cells; `forcedArms('?arm=open:on,fuse:off')` forces both.
 - `tests/unit/aliveMarks.test.ts`: a frame that jumps from 14.9 s to 46 s returns 15, 30 and 45 in order, once each; paused time adds nothing.
 - With `?arm=open:on,fuse:on,tempo:on,gong:on` in the browser pane, the console shows `exp/open/on` once and `exp/open-on/alive-15` at 15 s of play, and likewise for each factor.
@@ -650,6 +662,7 @@ Six independent Sonnet lanes on top of the `?verb=carnival` prototype (`src/scen
 **Files.** `src/scenes/carnival/fuse/fuses.data.ts` (rows: id, look, stages, readyEveryMs, jitterMs, firstReadyAtMs, payoff id); `fuseRules.ts` (pure: given elapsed live ms, a seed and hits, the stage, whether ready, the ring's fill; a non-ready hit's tink index); `Fuse.ts` (one baked object with dome, ring, cracks, glow; implements the scene's hittable interface via `HittableBuilder.ts`); `payoffs/Flood.ts` (the twelve-second flood: a rising tinted layer, floaters, triple pay through the scene's pay hook, `fx.fullness` closed then opened); `payoffs/Unveil.ts`; `src/scenes/carnival/ledger/loopLedger.ts` and `ledgerScript.ts` (the first 240 s as loops, built from `carnival.data.ts`, `arc.data.ts`, `fuses.data.ts` and the gag and drop tables when present).
 
 **Acceptance.**
+
 - `tests/unit/fuseRules.test.ts`: with the default row the button is ready at 44 s ± 3 and thereafter every 30 to 42 s; never ready twice within 30 s; hits while not ready never advance a stage; the fifth stage cannot complete before 170 s of live play for any seed; progress survives a place change (state is plain data carried by the scene).
 - `tests/unit/loopLedger.test.ts`: the four assertions of M2 hold for seconds 3 to 240 with fuses on; **and the same test with fuses off is expected to fail rule 1 somewhere between 60 and 150 s** (assert that it does: this is the evidence that the lever is doing the job it claims).
 - In the browser pane with `?verb=carnival&arm=fuse:on`: a shot at the dome before 40 s goes tink and changes nothing; `__carnivalDebug.fuse.skip(44)` makes it glow; the next shot cracks it; five cracks then a shot starts the flood, which ends by itself within 13 s with no error and the scene back to normal.
@@ -660,6 +673,7 @@ Six independent Sonnet lanes on top of the `?verb=carnival` prototype (`src/scen
 **Files.** `src/scenes/carnival/gong/gong.data.ts` (cooldown 8,000 ms; rare roll 1 in 6; introduced at 30 s); `gongRules.ts` (pure: given the last minute's wave families and a seed, the family to switch to, never one seen in the last 60 s if another exists; whether the rare creature comes; what a gong does during a boss phase); `Gong.ts` (baked brass disc on the bandstand, a hittable; the hook that whisks targets off; the shiver while cooling); one method added to `waveDirector.ts`, `jumpTo(family)`, with its own test.
 
 **Acceptance.**
+
 - `tests/unit/gongRules.test.ts`: never returns the current family; honours the cooldown; in a boss phase returns `ambience` only; the rare roll is 1 in 6 ± 1% over 60,000 seeds and never before the third use.
 - `tests/unit/waveDirector.test.ts` gains: `jumpTo` clears pending launches and the next launch is of the asked family within 600 ms of simulated time.
 - In the pane with `arm=gong:on`: a shot at the gong replaces what is on screen within a second; a second shot inside 8 s does nothing but ring; `gong/1/start` is logged once.
@@ -670,6 +684,7 @@ Six independent Sonnet lanes on top of the `?verb=carnival` prototype (`src/scen
 **Files.** `src/scenes/carnival/coldopen/coldOpen.data.ts` (the shot list of F1 as a `DramaRig` script: times, slow-motion factor 0.2, the hold, the auto-arc at 3,000 ms); `coldOpenRules.ts` (pure: which beat is live at t given whether the player has fired; guarantees the hit); `ColdOpen.ts` (runs the script in place of `ArcStage`'s opening when the arm is on; attaches the wig to the blaster rig); `Trophy.ts` (the wig on the blaster; falls off and re-attaches when shot); `src/scenes/carnival/seam/seamThief.ts` and `seamRules.ts` (M3). `power.data.ts`: the first bottle's power is the OMEGA shot for 8 s when the arm is on (F4).
 
 **Acceptance.**
+
 - `tests/unit/coldOpenRules.test.ts`: for a press at any time from 0 to 10 s the boss is hit by that press; with no press ever, the hold ends by 6.5 s and waves begin (nobody is stuck in slow motion); the first wave starts within 2.5 s of the hit.
 - In the pane, fresh save, `arm=open:on`: the first frame is in full colour with the boss on screen and water in the air; a click anywhere at 1 s hits him; the wig is on the blaster ten seconds later; `first/carnival` logs a bucket under 3 s.
 - A frame grab of t = 0 is saved as `reports/bt-coldopen-frame0-1280.jpg` and `-414.jpg`: these are the proposed thumbnails' composition, for the owner.
@@ -680,6 +695,7 @@ Six independent Sonnet lanes on top of the `?verb=carnival` prototype (`src/scen
 **Files.** `src/scenes/carnival/idle/idle.data.ts` (the rung times of P1; lure at most once per 40 s, half pay); `idleRules.ts` (pure: the rung for a stillness, given last input time and the lure's last use); `IdleShow.ts` (creatures notice, approach, peer; drives `targetFlight.ts` toward the crosshair during the lure through a new `attractTo(x, y, strength)` on `TargetField.ts`; fires the one shot); `src/scenes/carnival/tempo/tempo.data.ts` (window 8 s; floor 0.6, ceiling 1.5; ease 10% a second); `tempoRules.ts` (pure: pace from the press intervals; reaction-length scale as its inverse, clamped 0.6 to 1.4); reads in `waveDirector.ts` and `reactions.ts`; `src/scenes/carnival/exit/exitIntent.ts` over `MouseOutsideWatch.ts`.
 
 **Acceptance.**
+
 - `tests/unit/idleRules.test.ts`: rungs fire in order at their times and all cancel on input; the lure cannot fire twice within 40 s; no rung fires in a boss's weak phase.
 - `tests/unit/tempoRules.test.ts`: a steady press every 1,500 ms settles at 0.6 to 0.7; every 250 ms settles at 1.4 to 1.5; a single burst does not move the pace more than 0.1; with no presses for 5 s the pace holds (idle takes over) and does not fall.
 - The ledger test still passes at pace 0.6 and at pace 1.5 (fuses, gags and drops are on wall-clock time).
@@ -690,6 +706,7 @@ Six independent Sonnet lanes on top of the `?verb=carnival` prototype (`src/scen
 **Files.** `src/scenes/carnival/hidden/hidden.data.ts` (per place: five spots as fractions of the backdrop, a visitor id each, the patch radius, shimmer every 20 s, nothing before 35 s); `hiddenRules.ts` (pure: given wash coverage samples of a patch, found or not; which spot shimmers next); `Hidden.ts` (reads the wash layer or, where Carnival has only blots, keeps its own coarse coverage grid of 32 by 18 cells fed by shot landings; pops the critter; the five jars); `src/scenes/carnival/props/Ball.ts`, `propRules.ts` (the ball's flight, the silent count, the best kept in the save under one new optional field).
 
 **Acceptance.**
+
 - `tests/unit/hiddenRules.test.ts`: a patch is found at 70% coverage and not at 40%; the shimmer never names a found spot; nothing is findable before 35 s.
 - `tests/unit/propRules.test.ts`: the count shows only from the third consecutive hit; resets when the ball lands; the best persists.
 - In the pane: painting the fence for three seconds after 35 s pops a critter into the first jar and logs `find/1/start`; the coverage grid costs under 0.2 ms a frame on the owner's Mac by the scene's frame meter.
@@ -715,18 +732,18 @@ Every earlier report's odds were too high, including the two written three days 
 
 **For this bundle on top of Carnival, at its first fit test:**
 
-| Outcome | Odds | Reasoning |
-|---|---|---|
-| The owner's son laughs in the first ten seconds | 8 in 10 | The cold open is built for exactly that, from parts that exist |
-| Beats the best average on record (1m35s) | about 60% | Carnival alone was put at a little over half; fuses and the seam thief are aimed at the two places every build has lost people |
-| Average reaches two minutes | about 35% | Needs minute-two leaving to fall from about 58% to about 45%. Fuses, the Gong and a change of kind every 25 s are the first things we have ever built *for* minute two |
-| Passes both bars | about 1 in 6 | Needs a quarter of players past three minutes averaging eight. Nothing in tonight's build is yet content for minutes five to eight; the second and third fuses and the interludes are, and they are tomorrow's |
-| Passes within three tuning rounds | about 3 in 10 | The factorial design means each round can actually learn something, which was not true of the last ten |
-| The factorial test tells us clearly that at least one factor works or does not | about 85% | It fails only if Poki's Game Events cannot filter as expected or the names blow the budget |
+| Outcome                                                                        | Odds          | Reasoning                                                                                                                                                                                                      |
+| ------------------------------------------------------------------------------ | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The owner's son laughs in the first ten seconds                                | 8 in 10       | The cold open is built for exactly that, from parts that exist                                                                                                                                                 |
+| Beats the best average on record (1m35s)                                       | about 60%     | Carnival alone was put at a little over half; fuses and the seam thief are aimed at the two places every build has lost people                                                                                 |
+| Average reaches two minutes                                                    | about 35%     | Needs minute-two leaving to fall from about 58% to about 45%. Fuses, the Gong and a change of kind every 25 s are the first things we have ever built _for_ minute two                                         |
+| Passes both bars                                                               | about 1 in 6  | Needs a quarter of players past three minutes averaging eight. Nothing in tonight's build is yet content for minutes five to eight; the second and third fuses and the interludes are, and they are tomorrow's |
+| Passes within three tuning rounds                                              | about 3 in 10 | The factorial design means each round can actually learn something, which was not true of the last ten                                                                                                         |
+| The factorial test tells us clearly that at least one factor works or does not | about 85%     | It fails only if Poki's Game Events cannot filter as expected or the names blow the budget                                                                                                                     |
 
 **Why not higher.**
 
-1. **The first-minute half may not be ours.** If a fit test's players bounce at 40 to 50% in a minute from *any* new game, the best this can do is fix the conditional rates after it, and the average tops out near two and a half minutes without a heavy tail. One email settles it (appendix A).
+1. **The first-minute half may not be ours.** If a fit test's players bounce at 40 to 50% in a minute from _any_ new game, the best this can do is fix the conditional rates after it, and the average tops out near two and a half minutes without a heavy tail. One email settles it (appendix A).
 2. **Flying targets have failed here twice** (the gig game's visitors; the Concert's pop-ups, which were among its most-left events). CORE_VERB says why this time differs. It may not.
 3. **More things on screen is how 19m died.** Five lanes each add an object: a button, a gong, a sheet, jars, a ball. The ledger caps closures and tempo lock caps density, and the staging holds each back until its second (gong at 30 s, props at 35 s, first crack at 44 s). If the first frame of the merged build has more than five things on it, cut until it does not.
 4. **Funny is not specifiable.** The pigeon, the compère and the flood are jokes described in prose. They become funny or not in a hundred small timings that a helper lane will not find and the owner's eye will.

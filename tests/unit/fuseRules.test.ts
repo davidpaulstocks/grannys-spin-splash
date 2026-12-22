@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { fuseOnFrom } from '../../src/scenes/carnival/fuse/fuseArm';
 import {
   createFuse,
   hitFuse,
@@ -123,13 +122,5 @@ describe('the flood and the arm', () => {
     expect(floodLevel(6000)).toBe(1);
     expect(floodLevel(11250)).toBeCloseTo(0.5);
     expect(floodLevel(12000)).toBe(0);
-  });
-
-  it('is on only when a test link says so', () => {
-    expect(fuseOnFrom('')).toBe(false);
-    expect(fuseOnFrom('?verb=carnival')).toBe(false);
-    expect(fuseOnFrom('?verb=carnival&arm=fuse:on')).toBe(true);
-    expect(fuseOnFrom('?arm=open:on,fuse:on')).toBe(true);
-    expect(fuseOnFrom('?arm=fuse:off')).toBe(false);
   });
 });

@@ -32,7 +32,7 @@ import {
   TIPTOE_SPACING_PX,
   TIPTOE_STRENGTH,
 } from './idle.data';
-import { idleRungStarted } from './idleEvents';
+import { idleRung } from '../../../systems/funnelBreakthrough';
 import { IdleMachine, type IdleRung } from './idleRules';
 
 export interface IdleHost {
@@ -155,10 +155,10 @@ export class IdleShow {
       this._prodded = false;
       for (const t of this._actors) t.hitReact(NOTICE_HOP.dx, NOTICE_HOP.dy, false);
     } else if (r === 'tiptoe') {
-      idleRungStarted('tiptoe');
+      idleRung(3);
       this._pick(this._nearest(TIPTOE_COUNT), 1, TIPTOE_SPACING_PX, TIPTOE_STRENGTH);
     } else if (r === 'lure') {
-      idleRungStarted('lure');
+      idleRung(5);
       this._lured = true;
       if (!h.fire.moved) {
         const b = h.field().bounds;

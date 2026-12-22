@@ -2,6 +2,7 @@
 
 import type Phaser from 'phaser';
 
+import { loopEvent } from '../../../systems/funnelBreakthrough';
 import { BAKED_SCALE } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
 import { footOut, nudgeToward, shouldUnveil, silhouetteFor } from './sheetRules';
@@ -55,6 +56,7 @@ export class Sheet implements StageProp {
   /** A shot landed at (px, py): it billows and, if it hit the sheet itself, shows a silhouette. */
   hitAt(px: number, py: number): void {
     if (this._unveiled) return;
+    if (this._hits === 0) loopEvent('sheet', 'start');
     this._billow = 1;
     const n = nudgeToward(px - this.x, py - this.y);
     this._nx += n.x * 0.4;
@@ -93,6 +95,7 @@ export class Sheet implements StageProp {
     this._foot.setAlpha(footOut(nowMs)).setPosition(this.x + 30, this.y + 58 - footOut(nowMs) * 6);
     if (shouldUnveil(nowMs, this._unveiled)) {
       this._unveiled = true;
+      loopEvent('sheet', 'complete');
       this._img.setTint(COLOUR.cloud);
       this._onUnveil(this.x, this.y);
     }

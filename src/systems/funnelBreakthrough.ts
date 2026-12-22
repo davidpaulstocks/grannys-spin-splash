@@ -8,12 +8,12 @@
 
 import * as poki from '../poki';
 import { BT_EXPERIMENTS } from './experiments.data';
-import { armOf } from './experiments';
+import { btArmOf } from './btFactors';
 
 /** The most distinct event names this build may emit (the budget of E1). */
 export const MAX_EVENT_NAMES = 120;
 /** Loops that report `loop/<kind>/start|complete`: long open loops only. */
-export const LOOP_KINDS = ['fuse', 'boss', 'curtain', 'egg'] as const;
+export const LOOP_KINDS = ['fuse', 'sheet', 'boss', 'curtain', 'egg'] as const;
 /** Props that report `prop/<id>/start`. */
 export const PROP_IDS = ['ball', 'jar', 'pigeon'] as const;
 /** The idle ladder's rungs, seconds. */
@@ -33,7 +33,7 @@ export type Phase = 'start' | 'complete';
 /** Reports a moment tagged with every Breakthrough factor's arm: `exp/open-on/alive-15` and so on. */
 export function tagged(category: string, what: string): void {
   for (const def of BT_EXPERIMENTS) {
-    poki.measure('exp', `${def.name}-${armOf(def)}`, `${category}-${what}`);
+    poki.measure('exp', `${def.name}-${btArmOf(def)}`, `${category}-${what}`);
   }
 }
 
@@ -43,7 +43,7 @@ export function reportBreakthroughArms(): void {
   for (const def of BT_EXPERIMENTS) {
     if (_dealt.has(def.name)) continue;
     _dealt.add(def.name);
-    poki.measure('exp', def.name, armOf(def));
+    poki.measure('exp', def.name, btArmOf(def));
   }
 }
 

@@ -5,8 +5,7 @@
  * lands, `reportUse` is the one place to call it from.
  */
 
-import * as poki from '../../../poki';
-import { reportedUse } from './gongRules';
+import { gongUsed } from '../../../systems/funnelBreakthrough';
 
 export interface GongStrike {
   readonly use: number;
@@ -29,8 +28,7 @@ export function logStrike(s: GongStrike): void {
     `[gong] use=${s.use} t=${Math.round(s.runMs)} wave=${s.wave} family=${s.family ?? '-'} ${s.effect}`,
   );
   if (s.accidental) return;
-  const name = reportedUse(s.use);
-  if (name) poki.measure('gong', name, 'start');
+  gongUsed(s.use);
 }
 
 /** The strikes so far this page (for tests and the debug hook). */
