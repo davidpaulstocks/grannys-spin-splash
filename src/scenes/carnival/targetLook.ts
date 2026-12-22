@@ -34,14 +34,8 @@ export function dyingLook(reaction: Reaction, k: number, baseScale: number): Dyi
   return { sx: baseScale * grow, sy: baseScale * grow, rot: k * POP_TURN, yDrop: 0, alpha: 1 - k };
 }
 
-/** The tint to wear: 'fill' (white flash), a colour, or null for none. */
-export function tintFor(
-  flash: boolean,
-  silenced: boolean,
-  tell: boolean,
-  dormant: number | null,
-): number | 'fill' | null {
-  if (flash) return 'fill';
+/** The tint to wear: a colour, or null for none. (A hit no longer fills the picture white: its light is the impact's soft glow.) */
+export function tintFor(silenced: boolean, tell: boolean, dormant: number | null): number | null {
   if (silenced) return DIM_TINT;
   if (tell) return TELL_TINT;
   return dormant;

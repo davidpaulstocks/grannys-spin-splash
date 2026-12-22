@@ -28,3 +28,13 @@ There is no health bar, no colour to learn, no red cross and no "no" sign.
 - The marks: `TargetMark.ts` (made per target by `TargetField`), pictures baked once in `markArt.ts`.
 - A singer's splash: `SingerHit.ts`. The rest of a hit: `CarnivalHits.ts`.
 - Tests: `tests/unit/splashRules.test.ts` (every kind pays, the chain is never lowered by a hit, a pause only halves it).
+
+## A splash that does not finish its target (2026-12-22)
+
+Owner: "you seem to hit some characters multiple times and they never die... make it clearer that it's a reward every time... After a few, the enemy should spin off stage."
+
+- **One splash is still the rule.** Only the gnome, the treasure chest, the umbrella, the dust sheet, the Sponge Knight, the Grump, the bloomers and the Piggy Zeppelin take more. **Nothing but a boss ever needs more than six splashes, shield included; a giant (bloomers, zeppelin) eight** (`capHp`, `SOAK.maxSplashes`), whatever the wave's or the round's scale. Before the cap the bloomers took 32 (55 by the third round) and the zeppelin 12.
+- **Every splash that does not finish it pays and shows** (`impact/MultiHit.ts` `soakHit`, rules in `impact/soakRules.ts`): an even share of 40% of its gold (never under a soak's 3), a "+N", extra droplets, a recoil that grows to 1.5 times by the last splash, a picture that gets wetter (bluer, sagging, dripping: `SoakFx.wet`), a note that climbs the chord sounding now (`bonk.ts`), and a row of two to five drops under it that fills. The row shows only under the target just splashed and fades after 1.5 s. A shield's "Clang!" word is gone: a shield splash is shown the same way with a gold ring.
+- **The last splash is a send-off** (`sendOff`, `launch`): the row turns gold, stars burst, and the body whirls up and across the stage and right off it (a sitting blocker pops straight up like a cork; a treat still spills its coins), with a longer hit-stop, more stars and the big camera kick the heavier it was. It pays the other 60% of the prize with the chain's multipliers as before. It can knock others on its way, and with Chain Splash it is the send-off that ripples: a splash that does not finish a target never does.
+- **No white flash.** A hit no longer fills the picture white. The light of a hit or a kill is a soft glow in the water's colour (gold for a bullseye) under 0.5 alpha, a pale core and, for a kill, a starburst, drawn additively and gone in 120 ms (160 for the streaks), sized by the target and the chain (`ImpactFx.kill`, `LIGHT`); the shockwave ring is a light blue at 0.6 alpha. A slow phone gets no light and a smaller ring.
+- Tests: `tests/unit/soakRules.test.ts`.
