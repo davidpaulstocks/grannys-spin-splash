@@ -819,6 +819,125 @@
         "glitter_laugh"
       ],
       "dilate": 3
+    },
+    "sheet-boss-defeated-1": {
+      "ids": [
+        "chef_defeated",
+        "rivet_defeated",
+        "jack_defeated",
+        "grimm_defeated"
+      ],
+      "dilate": 3
+    },
+    "sheet-boss-p7-8": {
+      "ids": [
+        "gutter_idle",
+        "gutter_windup",
+        "gutter_hurt",
+        "shred_idle",
+        "shred_windup",
+        "shred_hurt"
+      ],
+      "dilate": 3
+    },
+    "sheet-boss-p9-10": {
+      "ids": [
+        "referee_idle",
+        "referee_windup",
+        "referee_hurt",
+        "howzat_idle",
+        "howzat_windup",
+        "howzat_hurt"
+      ],
+      "dilate": 3
+    },
+    "sheet-boss-p11-12": {
+      "ids": [
+        "rev_idle",
+        "rev_windup",
+        "rev_hurt",
+        "cinder_idle",
+        "cinder_windup",
+        "cinder_hurt"
+      ],
+      "dilate": 3
+    },
+    "sheet-boss-p13-14": {
+      "ids": [
+        "bart_idle",
+        "bart_windup",
+        "bart_hurt",
+        "sultan_idle",
+        "sultan_windup",
+        "sultan_hurt"
+      ],
+      "dilate": 3
+    },
+    "sheet-boss-p15-16": {
+      "ids": [
+        "grumbo_idle",
+        "grumbo_windup",
+        "grumbo_hurt",
+        "rumble_idle",
+        "rumble_windup",
+        "rumble_hurt"
+      ],
+      "dilate": 3
+    },
+    "sheet-boss-p17-18": {
+      "ids": [
+        "baronfin_idle",
+        "baronfin_windup",
+        "baronfin_hurt",
+        "madmine_idle",
+        "madmine_windup",
+        "madmine_hurt"
+      ],
+      "dilate": 3
+    },
+    "sheet-boss-p19-20": {
+      "ids": [
+        "cutlass_idle",
+        "cutlass_windup",
+        "cutlass_hurt",
+        "gloom_idle",
+        "gloom_windup",
+        "gloom_hurt"
+      ],
+      "dilate": 3
+    },
+    "sheet-boss-p21-22": {
+      "ids": [
+        "clank_idle",
+        "clank_windup",
+        "clank_hurt",
+        "boohoo_idle",
+        "boohoo_windup",
+        "boohoo_hurt"
+      ],
+      "dilate": 3
+    },
+    "sheet-boss-p23-24": {
+      "ids": [
+        "grizzle_idle",
+        "grizzle_windup",
+        "grizzle_hurt",
+        "fang_idle",
+        "fang_windup",
+        "fang_hurt"
+      ],
+      "dilate": 3
+    },
+    "sheet-boss-defeated-2": {
+      "ids": [
+        "gutter_defeated",
+        "shred_defeated",
+        "referee_defeated",
+        "howzat_defeated",
+        "rev_defeated",
+        "cinder_defeated"
+      ],
+      "dilate": 3
     }
   }
 }

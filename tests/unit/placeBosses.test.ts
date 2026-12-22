@@ -44,10 +44,10 @@ describe('a boss for every place', () => {
     expect(new Set(PLACE_BOSSES.map((b) => b.picture)).size).toBe(25);
     expect(new Set(PLACE_BOSSES.map((b) => b.name)).size).toBe(25);
   });
-  it('keeps the castle and ship bosses the framework began with; the garden has its own villain', () => {
+  it('gives the garden, castle and ship their own villains; the Space Station keeps its cast boss', () => {
     expect(bossDefIdFor('garden')).toBe('boss_p_garden');
-    expect(bossDefIdFor('castle')).toBe('boss_dragon');
-    expect(bossDefIdFor('ship')).toBe('boss_chest');
+    expect(bossDefIdFor('castle')).toBe('boss_p_castle');
+    expect(bossDefIdFor('ship')).toBe('boss_p_ship');
   });
   it('shares three phases that begin at 100, 66 and 33 per cent, each with attacks', () => {
     const row = bossRowForPlace('space');

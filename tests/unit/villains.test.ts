@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
+import { PLACE_BOSSES } from '../../src/scenes/carnival/bosses/placeBosses.data';
 import { PLACE_BOSS_TARGETS } from '../../src/scenes/carnival/bosses/placeBossTargets';
 import { poseFor } from '../../src/scenes/carnival/bosses/bossPoseRules';
 import { VILLAINS } from '../../src/scenes/carnival/bosses/villains.data';
@@ -27,15 +28,19 @@ describe('place villains', () => {
     }
     expect(PLACE_BOSS_TARGETS.filter((d) => d.poses).length).toBe(VILLAINS.length);
   });
-  it('keeps the first six places to villains, one of them the garden', () => {
-    expect(VILLAINS.map((v) => v.placeId)).toEqual([
-      'garden',
-      'kitchen',
-      'workshop',
-      'toyshop',
-      'funfair',
-      'disco',
-    ]);
+  it('gives every place but the Space Station a villain, in journey order', () => {
+    expect(VILLAINS.map((v) => v.placeId)).toEqual(
+      PLACE_BOSSES.map((c) => c.placeId).filter((id) => id !== 'space'),
+    );
+  });
+  it('keeps names, sizes and weak points sensible', () => {
+    expect(new Set(VILLAINS.map((v) => v.name)).size).toBe(VILLAINS.length);
+    for (const v of VILLAINS) {
+      expect(v.sizePx).toBeGreaterThanOrEqual(480);
+      expect(v.weak.r).toBeGreaterThan(0.08);
+      expect(Math.abs(v.weak.x)).toBeLessThan(0.4);
+      expect(Math.abs(v.weak.y)).toBeLessThan(0.45);
+    }
   });
 });
 

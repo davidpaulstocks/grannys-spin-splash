@@ -2,12 +2,13 @@
  * The place villains (owner, 2026-12-22: bosses should be the most dramatic characters, each a villain
  * native to its place who plainly hates the music and would cage a singer). Each is painted in
  * Flow in three or four poses (idle taunt, attack wind-up, hurt, and a defeated sulk for some) and
- * is swapped by state (`BossDamage`). The first six places have one; the rest still use their
- * scaled-up cast creature. Pictures are `public/sprites/visitors/<file>.webp`, fetched with the fight.
+ * is swapped by state (`BossDamage`). Places 1 to 24 have one (the later ones are in
+ * `villains.later.data.ts`); the Space Station still uses its scaled-up cast creature. Pictures are `public/sprites/visitors/<file>.webp`, fetched with the fight.
  */
 
 import type { VisitorId } from '../../../entities/visitor/visitor.types';
 import type { Archetype } from './placeBosses.data';
+import { LATER_VILLAINS } from './villains.later.data';
 
 /** The picture files (no extension) of one villain's poses. */
 export interface BossPoses {
@@ -47,7 +48,7 @@ export interface Villain {
 /** A picture file used where the target tables expect a visitor id (their key and path are the same shape). */
 export const asVisitorId = (file: string): VisitorId => file as VisitorId;
 
-export const VILLAINS: readonly Villain[] = [
+const FIRST_VILLAINS: readonly Villain[] = [
   {
     placeId: 'garden',
     name: 'Baron Crow-Bar',
@@ -67,7 +68,12 @@ export const VILLAINS: readonly Villain[] = [
     placeId: 'kitchen',
     name: 'Chef Chop-Chop',
     archetype: 'sprinkler',
-    poses: { idle: 'chef_idle', windup: 'chef_windup', hurt: 'chef_hurt' },
+    poses: {
+      idle: 'chef_idle',
+      windup: 'chef_windup',
+      hurt: 'chef_hurt',
+      defeated: 'chef_defeated',
+    },
     weak: { x: 0, y: -0.2, r: 0.12 },
     sizePx: 520,
   },
@@ -75,7 +81,12 @@ export const VILLAINS: readonly Villain[] = [
     placeId: 'workshop',
     name: 'Rivet Rex',
     archetype: 'fanner',
-    poses: { idle: 'rivet_idle', windup: 'rivet_windup', hurt: 'rivet_hurt' },
+    poses: {
+      idle: 'rivet_idle',
+      windup: 'rivet_windup',
+      hurt: 'rivet_hurt',
+      defeated: 'rivet_defeated',
+    },
     weak: { x: 0, y: -0.2, r: 0.13 },
     sizePx: 520,
   },
@@ -83,7 +94,12 @@ export const VILLAINS: readonly Villain[] = [
     placeId: 'toyshop',
     name: 'Jack Snap',
     archetype: 'bomber',
-    poses: { idle: 'jack_idle', windup: 'jack_windup', hurt: 'jack_hurt' },
+    poses: {
+      idle: 'jack_idle',
+      windup: 'jack_windup',
+      hurt: 'jack_hurt',
+      defeated: 'jack_defeated',
+    },
     weak: { x: 0, y: -0.3, r: 0.12 },
     sizePx: 520,
   },
@@ -91,7 +107,12 @@ export const VILLAINS: readonly Villain[] = [
     placeId: 'funfair',
     name: 'Ringmaster Grimm',
     archetype: 'ringer',
-    poses: { idle: 'grimm_idle', windup: 'grimm_windup', hurt: 'grimm_hurt' },
+    poses: {
+      idle: 'grimm_idle',
+      windup: 'grimm_windup',
+      hurt: 'grimm_hurt',
+      defeated: 'grimm_defeated',
+    },
     weak: { x: 0, y: -0.2, r: 0.1 },
     sizePx: 540,
   },
@@ -111,6 +132,9 @@ export const VILLAINS: readonly Villain[] = [
     entrance: 'glitter_entrance',
   },
 ];
+
+/** Every painted villain, in journey order. */
+export const VILLAINS: readonly Villain[] = [...FIRST_VILLAINS, ...LATER_VILLAINS];
 
 /** The villain of a place, if it has one. */
 export const villainOf = (placeId: string): Villain | undefined =>
