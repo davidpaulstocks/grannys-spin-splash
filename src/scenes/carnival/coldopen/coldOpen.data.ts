@@ -18,6 +18,8 @@ export const COLD_OPEN = {
   autoArcAtMs: 3000,
   /** The last resort: the game fires for a player who never does (real time). */
   forcedHitAtMs: 6000,
+  /** A later world's short open: the game hits him this soon (real time) if the player has not. */
+  shortHitAtMs: 900,
   /** The guaranteed shot's flight, and the hit-stop on impact. */
   hitFlightMs: 170,
   hitstopMs: 80,
@@ -40,9 +42,9 @@ export const POSE = {
   bobPerS: 2.2,
 } as const;
 
-/** The crown (his trophy) on the picture, as shares of its size from the centre; the cage under his arm. */
+/** The crown (his trophy) on the picture, as shares of its size from the centre; the cage under his arm (corner-cage sized, and it travels to the corner when he is hit). */
 export const CROWN_AT = { x: 0.31, y: -0.38 } as const;
-export const CARRIED = { x: -0.3, y: 0.3, heightShare: 0.44 } as const;
+export const CARRIED = { x: -0.3, y: 0.3, lift: 70 } as const;
 
 /** The dust bunnies tumbling from his coat: pictures (real targets after the hit), offsets in his heights. */
 export const BUNNIES: readonly {

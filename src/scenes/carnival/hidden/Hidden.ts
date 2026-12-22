@@ -105,7 +105,8 @@ export class Hidden {
           .image(this._jarX(), this._jarY(i), JAR_KEY)
           .setScale(BAKED_SCALE)
           .setDepth(DEPTH_JAR)
-          .setAlpha(0.55),
+          .setAlpha(0.55)
+          .setVisible(false),
       );
     }
     for (let i = 0; i < BLOT_CAP; i++) {
@@ -178,7 +179,7 @@ export class Hidden {
   setBossUp(on: boolean): void {
     if (on === this._hold) return;
     this._hold = on;
-    for (const j of this._jars) j.setVisible(!on);
+    for (const j of this._jars) j.setVisible(!on && j.alpha >= 1);
     for (const c of this._critters) if (c.found) c.img?.setVisible(!on);
   }
 
@@ -272,6 +273,8 @@ export class Hidden {
     const img = c.img;
     const jar = this._jars[slot];
     if (!img || !jar) return;
+    // An empty jar is never drawn (nothing to read): a jar appears only as its critter arrives.
+    jar.setAlpha(1).setVisible(!this._hold);
     const small = ((JAR_PX * JAR_CRITTER_SHARE) / img.height) * 1;
     this._h.scene.tweens.add({
       targets: img,
@@ -281,7 +284,6 @@ export class Hidden {
       duration: FLY_MS,
       ease: 'Quad.InOut',
       onComplete: () => {
-        jar.setAlpha(1);
         this._h.fx.ring(jar.x, jar.y, 0.5, COLOUR.sunnyGold);
       },
     });

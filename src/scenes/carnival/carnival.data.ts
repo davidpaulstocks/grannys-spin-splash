@@ -117,6 +117,8 @@ export const PORTRAIT_SIZE_SCALE = 0.72;
 /** Targets are kept above this strip at the bottom (the blaster stands in it), px. */
 export const BOTTOM_STRIP_PX = 150;
 export const TOP_STRIP_PX = 70;
+/** The field's bottom: the play-area line, where the blaster's band begins (`playArea.ts`). */
+export { playBottom } from './playArea';
 export const OFFSCREEN_MARGIN_PX = 140;
 
 /** The wave director never leaves a half-second without something on the wall. */
@@ -170,3 +172,10 @@ export const CAGE = {
   ringWidth: 12,
   pulseHz: 2.4,
 } as const;
+
+/**
+ * Sideways pays this share of upright for the same play. Measured with a child-paced bot (a shot every
+ * 0.85 s, 75% on target, 45 s, four runs a size): sideways at about 5,200 coins unscaled against about
+ * 2,000 to 2,300 upright, so 0.4 (the QA's single boss-time sample read 4x; the runs vary a lot).
+ */
+export const LANDSCAPE_PAY = 0.4;

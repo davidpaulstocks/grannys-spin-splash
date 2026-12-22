@@ -197,6 +197,9 @@ function drawIllustratedBackground(
   return image;
 }
 
+/** The backdrop a scene has drawn last (so a second call for the same world does nothing while it stands). */
+const DRAWN = new WeakMap<Phaser.Scene, { worldId: string; image: Phaser.GameObjects.Image }>();
+
 /**
  * Renders the named world's backdrop: the painting that fits the way the screen is held. If it is
  * not loaded yet (another world's, or the phone was turned), what there is stands in while it is
@@ -208,6 +211,9 @@ export function drawWorldBackground(
   worldId: string,
   fit: BackdropFit = STANDARD_FIT,
 ): void {
+  const prev = DRAWN.get(scene);
+  // Drawn already (a scene may draw its backdrop early, while its pictures load): never twice.
+  if (prev && prev.worldId === worldId && prev.image.active) return;
   const wanted = assetsInOrder(worldId)[0];
   if (!wanted) {
     BACKGROUND_DRAWERS[worldId]?.(scene);
@@ -215,6 +221,7 @@ export function drawWorldBackground(
   }
   const standIn = loadedBackgroundKey(scene, worldId) ?? worldThumbKey(scene, worldId);
   const image = standIn ? drawIllustratedBackground(scene, standIn, fit) : null;
+  if (image) DRAWN.set(scene, { worldId, image });
   if (!image) BACKGROUND_DRAWERS[worldId]?.(scene);
   if (standIn === wanted.key) return;
   fetchPicture(scene, wanted, () => {

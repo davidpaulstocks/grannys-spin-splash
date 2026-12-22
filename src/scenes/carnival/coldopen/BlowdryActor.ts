@@ -5,6 +5,7 @@ import Phaser from 'phaser';
 import { SPRITE_KEYS } from '../../../assets/keys';
 import { drylingPicture } from '../../../entities/dryling/dryling.data';
 import { CAGE_PICTURES } from '../../show/cageArt';
+import type { CageSpot } from '../cageLayout';
 import { leaderKey } from '../carnivalLoad';
 import { view } from '../../../utils/view';
 import {
@@ -33,6 +34,7 @@ export class BlowdryActor {
     private readonly _scene: Phaser.Scene,
     placeId: string,
     fieldHeight: number,
+    private readonly _home: CageSpot,
   ) {
     this._h = Math.min(POSE.maxHeightPx, fieldHeight * POSE.heightShare);
     // A place with its own villain (owner, 2026-12-22: no hairdryer) carries off the cage as that villain.
@@ -66,7 +68,7 @@ export class BlowdryActor {
   /** The frog in its cage, small, under his arm. */
   private _addCarried(placeId: string, has: (k: string) => boolean): void {
     const [back, front] = CAGE_PICTURES;
-    const ch = this._h * CARRIED.heightShare;
+    const ch = this._home.h;
     const frog = leaderKey(placeId);
     const parts: { key: string; k: number }[] = [];
     if (back && has(back.key)) parts.push({ key: back.key, k: 1 });
@@ -102,9 +104,26 @@ export class BlowdryActor {
     this._crown?.setVisible(false);
   }
 
-  /** The cage under his arm is flung down. */
-  dropCarried(): void {
-    for (const c of this._carried) c.setVisible(false);
+  private _flight: { x: number; y: number } | null = null;
+
+  /**
+   * The cage under his arm is carried away: it leaves him and travels to the corner cage's place
+   * (`k` 0 to 1 over the carry), where the corner cage takes over and this one is put away.
+   */
+  carryAway(k: number): void {
+    if (!this._flight) {
+      const m = this.box.getWorldTransformMatrix();
+      this._flight = m.transformPoint(CARRIED.x * this._w, CARRIED.y * this._h);
+      for (const c of this._carried) {
+        this.box.remove(c);
+        c.setDepth(DEPTH + 2).setRotation(0);
+      }
+    }
+    const e = k * k * (3 - 2 * k);
+    const x = this._flight.x + (this._home.x - this._flight.x) * e;
+    const y =
+      this._flight.y + (this._home.y - this._flight.y) * e - Math.sin(Math.PI * e) * CARRIED.lift;
+    for (const c of this._carried) c.setPosition(x, y).setVisible(k < 1);
   }
 
   /** Where each bunny is now (world px), for turning them into real targets. */
@@ -133,5 +152,6 @@ export class BlowdryActor {
   destroy(): void {
     this.box.destroy();
     for (const b of this._bunnies) b.destroy();
+    for (const c of this._carried) c.destroy();
   }
 }

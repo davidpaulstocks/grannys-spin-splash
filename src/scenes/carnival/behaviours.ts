@@ -58,6 +58,13 @@ const LIFE_S: Partial<Record<BehaviourId, number>> = {
   hover: 15,
 };
 
+/** Keeps a lane whose path swings `reach` px either side of its line inside the field (so inside the play area), by moving the line. */
+function fitLane(m: Motion, bounds: Bounds, size: number, reach: number): void {
+  const lo = bounds.top + size / 2 + reach;
+  const hi = bounds.bottom - size / 2 - reach;
+  m.y = m.cy = hi > lo ? Math.min(hi, Math.max(lo, m.cy)) : (lo + hi) / 2;
+}
+
 /** A fresh motion for `b`, placed just off the field. */
 export function spawnMotion(
   b: BehaviourId,
@@ -89,6 +96,7 @@ export function spawnMotion(
   switch (b) {
     case 'zigzag':
       m.amp = between(rng, 60, 130);
+      fitLane(m, bounds, size, m.amp);
       break;
     case 'arc':
     case 'rise':
@@ -121,6 +129,7 @@ export function spawnMotion(
       m.cx = m.x;
       m.cy = m.y;
       m.amp = between(rng, 90, 150);
+      fitLane(m, bounds, size, m.amp * 0.7);
       m.vx = dir * 26;
       m.vy = 0;
       break;
@@ -130,6 +139,7 @@ export function spawnMotion(
       break;
     case 'dash':
       m.amp = between(rng, 10, 24);
+      fitLane(m, bounds, size, m.amp);
       break;
     case 'hover':
       m.cx = bounds.left + width * between(rng, 0.4, 0.6);
@@ -192,7 +202,8 @@ export function stepMotion(
       m.x = m.cx + Math.sin(m.age * 2 + m.phase) * 38;
       break;
     case 'sway':
-      m.y += m.vy * dt;
+      // It floats down from the top and settles on the play line: nothing to shoot lives below it.
+      m.y = Math.min(m.y + m.vy * dt, bounds.bottom - size / 2);
       m.x = m.cx + Math.sin(m.age * 1.6 + m.phase) * m.amp;
       break;
     case 'bounce': {

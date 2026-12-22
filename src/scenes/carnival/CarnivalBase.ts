@@ -6,7 +6,8 @@
 import Phaser from 'phaser';
 
 import { DEFAULT_GUN_ID, GUN_DEFS } from '../../entities/gun/gun.data';
-import { drawWorldBackground, preloadWorldThumb } from '../../entities/world/worldBackgrounds';
+import { drawWorldBackground } from '../../entities/world/worldBackgrounds';
+import { earlyBackdrop, queueWorldExtras } from './prefetchNext';
 import { queueCarnivalArt } from './carnivalLoad';
 import { saveManager } from '../../systems/SaveManager';
 import { announceReady } from './announceReady';
@@ -22,7 +23,7 @@ import { CarnivalHud } from './CarnivalHud';
 import { CarnivalResults } from './CarnivalResults';
 import { Combo } from './carnivalRules';
 import { newCarnivalState, type CarnivalState } from './carnivalState';
-import { BOTTOM_STRIP_PX, TOP_STRIP_PX } from './carnival.data';
+import { TOP_STRIP_PX, playBottom } from './carnival.data';
 import { DramaRig } from './rig/DramaRig';
 import { RigLoop } from './rig/RigLoop';
 import { CAGING, DRAMA_CAST } from './rig/drama.data';
@@ -32,7 +33,6 @@ import type { HintHand } from './FirstHand';
 import { makeHand, sweepField } from './sceneParts';
 import { ColdOpen } from './coldopen/ColdOpen';
 import { coldOpenOn } from './coldopen/coldOpenArm';
-import { queueColdOpenArt } from './coldopen/coldOpenLoad';
 import { Lane4 } from './idle/Lane4';
 import { fireHost, type ScenePieces } from './sceneHosts';
 import { ArcStage } from './ArcStage';
@@ -108,10 +108,10 @@ export abstract class CarnivalBase extends Phaser.Scene {
       this,
       () => {
         if (gun) queueCarnivalArt(this, this._placeId, gun);
-        preloadWorldThumb(this, nextPlaceId(this._placeId) ?? '');
-        if (coldOpenOn()) queueColdOpenArt(this);
+        queueWorldExtras(this, nextPlaceId(this._placeId) ?? '');
       },
       () => this._build(),
+      earlyBackdrop(this, this._placeId),
     );
   }
 
@@ -122,7 +122,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
       left: view.left,
       right: view.right,
       top: view.top + TOP_STRIP_PX,
-      bottom: view.bottom - BOTTOM_STRIP_PX,
+      bottom: playBottom(),
     };
     this._field = new TargetField(this, Math.random, this._bounds);
     this._arc = new ArcStage(this, this._placeId, this._bounds, this._bossDef());

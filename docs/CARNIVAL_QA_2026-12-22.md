@@ -63,3 +63,21 @@ Cold open, first hit (PERFECT!), a lent blaster for a few seconds, then waves: f
 ## Screenshots
 
 All in `reports/`: `review1-414-*` (upright) and `review1-1280-*` (sideways). Text before and after: `review1-414-text-{before,after}-{waves,boss}.jpg`. Win path: `review1-414-a01..a03`, `review1-414-b-*`, `review1-414-c01, c02`, `review1-1280-run-07..14`, `review1-1280-world2-*`. First press and cold open: `review1-414-p01..p04`, `review1-414-02/03-coldopen-*`. Lost boss: `review1-414-lostboss-*`. Kitchen: `review1-414-k01..k04`. Controls: `review1-414-ctl-*`. Launchers: `review1-414-launcher-*`. Mouse ring before and after F2: `review1-1280-a02-hover.jpg`, `review1-1280-a03-hover-fixed.jpg`. `review1-414-run-08.jpg`, `review1-414-win2-world2-1s.jpg`, `review1-414-win-world2-20s.jpg`, `review1-414-p*`, `review1-414-0*` and `review1-414-text-*` were taken before the tween clock was fixed (see "How it was played"): their text and states are right, their fading effects may not be. Screenshots were scaled down to save space.
+
+## Second pass (branch `review2`): the "left for the owner" items
+
+Owner steers applied: cage small and secondary, one health bar, nothing aimed at in the bottom of the screen.
+
+| # | Status | What was done |
+|---|---|---|
+| O1 | Fixed | The villain now carries a corner-sized cage (`CARRIED`, `homeSpot`), and when he is hit it travels to where the corner cage waits and the corner cage is simply there (`BlowdryActor.carryAway`, `arcClockMs`: no fall). From the second world the open is short: no slow-motion lesson, the game hits him after 0.9 s (`newOpen(true)`, `shortHitAtMs`). |
+| O2 | Fixed | The row of pips (`CageCounter`) is gone; the padlocks on the cage are the one display (and the things you shoot). |
+| O3 | Fixed | A jar appears only as its critter flies in; no empty rings (`Hidden`). |
+| O4 | Fixed | One play-area line (`playArea.ts`, `PLAY_LINE_SHARE`: 0.6 of the view upright, 0.68 sideways) is the field's bottom, so spawns, lanes, floors, props, swoop lanes and hiding places stay above it; zigzag, dash and orbit lanes and swaying floaters are fitted inside it (`behaviours.ts`); the warden (the small villain copy by the counter) is off (`WARDEN_SHOWN`). Launched things (arc, rise) and boss missiles still cross the band. |
+| O5 | Fixed, approximately | Every payment is scaled by orientation (`LANDSCAPE_PAY` 0.4). Bot, 45 s, four runs a size: about 5,200 coins sideways unscaled against 2,000 to 2,300 upright; the runs vary a lot (294 to 9,584). |
+| O6 | Fixed | Boss health 14 at the first place, +0.6 a place (was 24 and +0.9). Child-paced bot (a shot every 0.9 s, 25% misses, aimed only at the boss): 19 to 21 s upright; about 28 s if half the shots go to missiles (inferred). |
+| O7 | Fixed | The next world's small picture and, 2.5 s into a world, its backdrop are fetched in the background (`prefetchNext.ts`); when the new world starts and its backdrop is in, it is drawn at once and the cream loading screen is left out (`earlyBackdrop`, `gateConcertArt(..., quiet)`; `drawWorldBackground` never draws twice). Seen upright: the Kitchen's backdrop on the first frame. |
+| O8 | Not done | Needs a real mid-range phone to profile. |
+| O9 | Not done | `rigSlide` is shared with the Concert and the Restore scene; not worth the risk in this pass. |
+| O10, O11 | Not done | O10 is optional polish; O11 was not reproduced. |
+| O12 | Not done | Flung bodies are bounded by the field now that its bottom is higher; the far-off leftovers were not re-measured. |
