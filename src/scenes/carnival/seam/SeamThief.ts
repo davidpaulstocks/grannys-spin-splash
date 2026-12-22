@@ -1,9 +1,4 @@
-/**
- * The seam thief (M3): when the cage bursts and the creature leaps, a cheeky magpie snatches the
- * gold record the player has just won and runs off the right edge. In the next round he is on a
- * signpost with it; one shot brings it back with a coin shower, and he gives up within 15 s
- * anyway. Once a session, never during the freeing itself. Behind `?arm=seam:off`.
- */
+/** The seam thief (M3): a magpie snatches the won gold record and runs off; one shot returns it. `?arm=seam:off`. */
 
 import Phaser from 'phaser';
 
