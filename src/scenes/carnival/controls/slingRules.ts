@@ -2,7 +2,7 @@
 
 import { ASSIST_BASE_PX, ASSIST_BONUS_PX, ASSIST_PULL, ASSIST_TOUCH_SCALE } from '../power.data';
 import { CTL } from './controls.data';
-import { gapTo, type AimEntry } from './aimRules';
+import { PRIZE_CAPTURE, gapTo, prizeAt, type AimEntry } from './aimRules';
 import { shapedAngle, type PullLimits } from './pullMap';
 
 export interface Pt {
@@ -70,6 +70,9 @@ export function snapLanding(
   entries: readonly AimEntry[],
   keepId?: number,
 ): AimEntry | null {
+  // A prize under the landing beats any creature near it.
+  const prize = prizeAt(land.x, land.y, entries, CTL.snapPadPx);
+  if (prize) return prize;
   let best: AimEntry | null = null;
   let bestGap = Infinity;
   for (const e of entries) {
@@ -138,6 +141,16 @@ export function assistLine(
     }
   }
   const toward = (e: AimEntry): number => Math.atan2(e.t.y - origin.y, e.t.x - origin.x);
+  // A prize the line runs through (or by) is the target, whatever creature is nearer.
+  const prize = entries.find(
+    (e) =>
+      e.t.prize &&
+      (e.t.x - origin.x) * ux + (e.t.y - origin.y) * uy >= 20 &&
+      Math.min(lineGap(e.t, origin, ux, uy), e.seen ? lineGap(e.seen, origin, ux, uy) : Infinity) -
+        e.t.r * PRIZE_CAPTURE <=
+        0,
+  );
+  if (prize) return { angle: toward(prize), fixed: true, entry: prize };
   if (best && bestGap <= 0) return { angle, fixed: !!best.t.fixed, entry: best };
   if (o.first) {
     const live = bestAny ?? nearestLive(origin, entries);

@@ -36,6 +36,8 @@ export interface Bolt {
   /** Fired on a fresh press; aimed at the cage (flies over the rest). */
   press: boolean;
   cageOnly: boolean;
+  /** Locked on a prize: tested only against the thing with this id, until it is hit. */
+  onlyId?: number | undefined;
   /** Lands exactly where aimed: no homing. */
   exact?: boolean;
   /** Launcher traits (launchers/boltSetup.ts): flight speed multiple, splash radius px, the puddle left, a landing on the floor hops on, camera thump. */

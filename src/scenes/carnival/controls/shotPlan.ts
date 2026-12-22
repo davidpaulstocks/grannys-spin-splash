@@ -72,11 +72,19 @@ export function planShot(
       dist = Math.hypot(snap.t.x - origin.x, snap.t.y - origin.y);
     }
   }
-  const preview = previewPath(origin, line.angle, host.hittables(), {
-    reach: BOLT_RADIUS,
-    ricochet: (spec.ricochet || !!launch.ricochet) && !line.fixed,
-    farPx: dist,
-  });
+  // A line on a prize is tested only against it: no creature on the way absorbs the bomb.
+  const prizeId = line.entry?.t.prize ? line.entry.id : undefined;
+  const things = host.hittables();
+  const preview = previewPath(
+    origin,
+    line.angle,
+    prizeId === undefined ? things : things.filter((h) => h.id === prizeId),
+    {
+      reach: BOLT_RADIUS,
+      ricochet: (spec.ricochet || !!launch.ricochet) && !line.fixed,
+      farPx: dist,
+    },
+  );
   const hit = preview.hit !== null;
   const land = {
     x: origin.x + Math.cos(line.angle) * dist,
@@ -128,9 +136,12 @@ export function ringOnBody(
   origin: Pt,
   land: Pt,
   preview: Preview,
-  entry: { id: number; t: { x: number; y: number; r?: number; fixed?: boolean } } | null,
+  entry: {
+    id: number;
+    t: { x: number; y: number; r?: number; fixed?: boolean; prize?: boolean };
+  } | null,
 ): Preview | null {
-  if (!entry || entry.t.fixed || preview.bounced) return null;
+  if (!entry || (entry.t.fixed && !entry.t.prize) || preview.bounced) return null;
   const hitId = (preview.hit as { id?: number } | null)?.id;
   if (preview.hit !== null && hitId !== entry.id) return null;
   // Nothing in the way: only a bomb that lands on the body earns the ring there.

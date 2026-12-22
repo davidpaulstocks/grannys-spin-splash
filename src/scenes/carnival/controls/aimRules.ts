@@ -17,11 +17,43 @@ export function gapTo(e: AimEntry, x: number, y: number): number {
   return Math.min(led, seen) - e.t.r;
 }
 
+/** A prize's capture radius is this much wider than its hit circle, so a floating heart is easy to catch. */
+export const PRIZE_CAPTURE = 1.3;
+
+/** How far `(x, y)` is outside a prize's widened capture circle (negative inside). */
+export function prizeGap(e: AimEntry, x: number, y: number): number {
+  const led = Math.hypot(x - e.t.x, y - e.t.y);
+  const seen = e.seen ? Math.hypot(x - e.seen.x, y - e.seen.y) : led;
+  return Math.min(led, seen) - e.t.r * PRIZE_CAPTURE;
+}
+
+/** The prize (heart, coin, treat, Gong) whose capture circle holds `(x, y)` (extra `pad` px allowed), nearest first; it beats any creature there. */
+export function prizeAt(
+  x: number,
+  y: number,
+  entries: readonly AimEntry[],
+  pad = 0,
+): AimEntry | null {
+  let best: AimEntry | null = null;
+  let bestGap = pad;
+  for (const e of entries) {
+    if (!e.t.prize) continue;
+    const gap = prizeGap(e, x, y);
+    if (gap <= bestGap) {
+      best = e;
+      bestGap = gap;
+    }
+  }
+  return best;
+}
+
 export interface ResolvedAim {
   readonly x: number;
   readonly y: number;
   /** The aim sits on a fixture (a prop, the Gong): the bolt must not home or ricochet away from it. */
   readonly fixed: boolean;
+  /** The prize the aim was put on: the bolt is tested only against it. */
+  readonly prizeId?: number;
 }
 
 /** A point is on a fixture this near its edge, px. */
@@ -53,6 +85,8 @@ export function resolveTapAim(
   entries: readonly AimEntry[],
   o: { first: boolean; strength: number; touch: boolean },
 ): ResolvedAim {
+  const prize = prizeAt(ax, ay, entries);
+  if (prize) return { x: prize.t.x, y: prize.t.y, fixed: true, prizeId: prize.id };
   const onFixture = fixtureAt(ax, ay, entries);
   if (onFixture) return { x: ax, y: ay, fixed: true };
   if (o.first) {
