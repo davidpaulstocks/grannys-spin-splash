@@ -102,6 +102,7 @@ export class MouseControl implements Scheme {
     this._last = this._scene.time.now;
     if (lp.locks.length > 0) this._line.fired();
     fire(false);
+    this._sling.twang(lp.plan.angle, power);
     for (let i = 1; i < n; i++) this._scene.time.delayedCall(i * l.burstGapMs, () => fire(false));
     this._scene.input.emit('ctlrelease');
   }

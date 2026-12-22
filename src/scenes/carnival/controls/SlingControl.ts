@@ -2,11 +2,15 @@
 
 import type Phaser from 'phaser';
 
+import { playSlingCreak, playSlingReady, playSlingTwang } from '../../../audio/SFX';
+import { LOW_POWER } from '../../../config';
+
 import type { CarnivalFire } from '../CarnivalFire';
 import { view } from '../../../utils/view';
 import { drawnPower, burstCount } from '../launchers/launcherRules';
 import { FanRings } from '../launchers/FanRings';
 import { planLaunch } from '../launchers/planLaunch';
+import { creakIndex, isReady } from '../rig/slingFeelRules';
 import { POUCH } from '../water/waterBomb.data';
 import { CTL } from './controls.data';
 import { PreviewLine } from './PreviewLine';
@@ -14,6 +18,9 @@ import { pullLimits, smoothStep } from './pullMap';
 import { isClaimed, type Scheme } from './schemeTypes';
 import { SlingBand } from './SlingBand';
 import { pullFrom, type Pt, type Pull } from './slingRules';
+
+/** The creak index that stands for the full pull's chime. */
+const READY_STEP = 99;
 
 export class SlingControl implements Scheme {
   private readonly _line: PreviewLine;
@@ -38,6 +45,8 @@ export class SlingControl implements Scheme {
     dist: number;
   } | null = null;
   private _clock = 0;
+  /** The last creak played in this pull (they rise with the power; the ready chime is one past the last). */
+  private _creak = 0;
   /** Where the muzzle stood before any pull: the rig's look point is measured from here. */
   private readonly _restY: number;
   private readonly _off: (() => void)[] = [];
@@ -58,6 +67,7 @@ export class SlingControl implements Scheme {
       this._finger = this._felt = this._anchor;
       this._pull = null;
       this._keep = undefined;
+      this._creak = 0;
       this._downAt = _scene.time.now;
       this._fire.touch = p.wasTouch;
     };
@@ -139,8 +149,36 @@ export class SlingControl implements Scheme {
         quiet,
       });
     fire(false);
+    this._launchFx(pull.angle, pull.power);
     for (let i = 1; i < n; i++) this._scene.time.delayedCall(i * l.burstGapMs, () => fire(false));
     this._scene.input.emit('ctlrelease');
+  }
+
+  /** The release itself: the band whips, the muzzle splashes in the blaster's colour, a twang, a small camera knock. */
+  private _launchFx(angle: number, power: number, back?: number): void {
+    const m = this._fire.host.muzzle();
+    const tint = this._fire.bombTint;
+    this._band.release(angle, tint, this._scene.time.now, back);
+    // Thrown forward: the burst's 'back' is the way the bomb goes.
+    this._fire.water?.burst(m.x, m.y, angle + Math.PI, 0, tint, 0.5 + 0.5 * power, null);
+    playSlingTwang(power);
+    if (!LOW_POWER) this._scene.cameras.main.shake(80, 0.0015 + 0.003 * power);
+  }
+
+  /** A throw with no pull (a mouse click): the band still twangs and the muzzle splashes. */
+  twang(angle: number, power: number): void {
+    this._launchFx(angle, power, CTL.twangBackPx * (0.5 + 0.5 * power));
+  }
+
+  /** Creaks rise as the band is drawn, and a chime marks the full pull. */
+  private _strainSound(power: number): void {
+    const step = isReady(power) ? READY_STEP : creakIndex(power);
+    if (step > this._creak) {
+      if (step === READY_STEP) playSlingReady();
+      else playSlingCreak(step);
+    }
+    // A pull let out by two steps or more creaks again on the way back.
+    if (step > this._creak || step < this._creak - 1) this._creak = step;
   }
 
   private _clear(): void {
@@ -153,7 +191,14 @@ export class SlingControl implements Scheme {
 
   update(dtMs: number): void {
     this._clock += dtMs;
-    if (this._id === null) return this._clear();
+    if (this._id === null) {
+      this._clear();
+      return this._band.idle(
+        this._fire.host.muzzle(),
+        this._fire.host.forks?.() ?? null,
+        this._scene.time.now,
+      );
+    }
     this._felt = {
       x: smoothStep(this._felt.x, this._finger.x, dtMs, CTL.smoothMs),
       y: smoothStep(this._felt.y, this._finger.y, dtMs, CTL.smoothMs),
@@ -198,17 +243,19 @@ export class SlingControl implements Scheme {
     this._line.show(lp.points, lp.end, hot, this._clock, strength, lp.endRadius, lp.locks);
     this._fan.show(lp.rings, hot, 0.5 + 0.5 * strength);
     const tint = this._fire.bombTint;
-    const hang = this._band.show(
-      m,
-      this._anchor,
-      this._finger,
-      plan.angle,
-      pull.power,
-      pull.fraction,
-      pull.full,
+    const hang = this._band.show({
+      muzzle: m,
+      anchor: this._anchor,
+      finger: this._finger,
+      forks: this._fire.host.forks?.() ?? null,
+      angle: plan.angle,
+      power: pull.power,
+      fraction: pull.fraction,
+      full: pull.full,
       tint,
-      this._scene.time.now,
-    );
+      ms: this._scene.time.now,
+    });
+    this._strainSound(pull.power);
     // The balloon is wet: now and then a drop falls from it.
     if (this._clock - this._dripAt > POUCH.dripGapMs) {
       this._dripAt = this._clock;

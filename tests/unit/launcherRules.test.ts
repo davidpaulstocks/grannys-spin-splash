@@ -4,7 +4,7 @@ import { launcherArt, launcherPose, PULL_SQUASH } from '../../src/scenes/carniva
 
 describe('launcherPose', () => {
   it('rests at no pull and draws past half', () => {
-    expect(launcherPose(0)).toEqual({ frame: 'rest', squash: 1, backPx: 0 });
+    expect(launcherPose(0)).toEqual({ frame: 'rest', squash: 1, widen: 1, backPx: 0 });
     expect(launcherPose(0.49).frame).toBe('rest');
     expect(launcherPose(0.5).frame).toBe('draw');
     expect(launcherPose(1).squash).toBeCloseTo(1 - PULL_SQUASH);

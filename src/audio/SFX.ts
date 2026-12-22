@@ -130,3 +130,21 @@ export function playDeflect(): void {
 export function playTick(urgent: boolean): void {
   playTone('sine', urgent ? 880 : 660, urgent ? 0.12 : 0.07, 0.1);
 }
+
+/** The sling's band creaks as it is drawn: `step` 1 upward, each a little higher (a quiet, short tick). */
+export function playSlingCreak(step: number): void {
+  const f = 190 * Math.pow(2, Math.max(0, step) / 7);
+  playTone('triangle', f, 0.06, 0.05, f * 1.12);
+}
+
+/** The pull is full: two quick rising notes. */
+export function playSlingReady(): void {
+  playSequence([{ freq: 784 }, { freq: 1175 }], 0.07, 0.09, 0.06);
+}
+
+/** The band lets go: a falling twang, louder for a harder pull (`power` 0 to 1). */
+export function playSlingTwang(power: number): void {
+  const p = Math.max(0, Math.min(1, power));
+  playTone('triangle', 300 + 160 * p, 0.2, 0.07 + 0.07 * p, 80);
+  playTone('sine', 620 + 200 * p, 0.09, 0.04, 240);
+}

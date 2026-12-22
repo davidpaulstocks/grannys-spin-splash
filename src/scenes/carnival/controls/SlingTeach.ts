@@ -21,7 +21,6 @@ import {
   shouldTeach,
   teachFrame,
   teachGeometry,
-  TEACH,
   type TeachGeometry,
 } from './slingTeachRules';
 
@@ -175,23 +174,22 @@ export class SlingTeach {
     const finger = fingerAt(g, f.pull);
     const hot = this._target() !== null;
     if (f.band && (f.pull > 0.02 || f.bolt >= 0)) {
-      const len = f.pull * TEACH.pullPx;
-      this._band.show(
-        m,
-        g.anchor,
+      const hang = this._band.show({
+        muzzle: m,
+        anchor: g.anchor,
         finger,
-        g.angle,
-        Math.min(1, f.pull),
-        Math.min(1, f.pull),
-        CTL.maxPullPx,
-        this._fire.bombTint,
-        this._clock,
-      );
+        forks: this._fire.host.forks?.() ?? null,
+        angle: g.angle,
+        power: Math.min(1, f.pull),
+        fraction: Math.min(1, f.pull),
+        full: CTL.maxPullPx,
+        tint: this._fire.bombTint,
+        ms: this._clock,
+      });
       this._line.show([m, g.tip], g.tip, hot, this._clock, 0.4 + 0.6 * f.pull);
-      const back = 18 + (len / CTL.maxPullPx) * CTL.pouchBackPx;
       this._glow
         .setVisible(true)
-        .setPosition(m.x - Math.cos(g.angle) * back, m.y - Math.sin(g.angle) * back)
+        .setPosition(hang.x, hang.y)
         .setAlpha((0.4 + 0.6 * f.pull) * (0.8 + 0.2 * Math.sin(this._clock / 90)))
         .setScale(BAKED_SCALE * (0.8 + 0.8 * f.pull));
     } else {
