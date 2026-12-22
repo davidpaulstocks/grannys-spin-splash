@@ -3,6 +3,7 @@
 import { view } from '../../../utils/view';
 import { BOLT_RADIUS } from '../carnival.data';
 import { assistStrength, tierSpec } from '../powerRules';
+import type { AimEntry } from './aimRules';
 import type { FireHost } from './fire.types';
 import { CTL } from './controls.data';
 import { previewPath, type Preview } from './previewRules';
@@ -16,6 +17,10 @@ export interface ShotPlan {
   readonly preview: Preview;
   /** The line was turned onto the lit cage: the bolt flies over the rest. */
   readonly cageOnly: boolean;
+  /** The creature the main bomb is aimed at (its centre ends the line), for the lock-on; null in the open. */
+  readonly lock: AimEntry | null;
+  /** Everything the plan could aim at, for the other bombs of a fan. */
+  readonly entries: readonly AimEntry[];
 }
 
 /** The first shot with nothing to aim at stops this far from the muzzle, so the cupcake lands in view. */
@@ -27,7 +32,7 @@ export function planShot(
   angle: number,
   forgiving: boolean,
   power = 1,
-  launch: { curve?: number; ricochet?: boolean; dist?: number } = {},
+  launch: { curve?: number; ricochet?: boolean; dist?: number; keepId?: number } = {},
 ): ShotPlan {
   const origin = host.muzzle();
   // A landing point named by the player (the mouse's ring) is never replaced by the first shot's help.
@@ -56,7 +61,7 @@ export function planShot(
       x: origin.x + Math.cos(line.angle) * dist,
       y: origin.y + Math.sin(line.angle) * dist,
     };
-    const snap = snapLanding(land, entries);
+    const snap = snapLanding(land, entries, launch.keepId);
     if (snap) {
       line = {
         angle: Math.atan2(snap.t.y - origin.y, snap.t.x - origin.x),
@@ -76,8 +81,17 @@ export function planShot(
     x: origin.x + Math.cos(line.angle) * dist,
     y: origin.y + Math.sin(line.angle) * dist,
   };
-  const ring = ringOnBody(origin, land, preview, line.entry);
+  const hitId = (preview.hit as { id?: number } | null)?.id;
+  const hitEntry =
+    preview.hit?.kind === 'target'
+      ? (entries.find((e) => e.id === hitId && !e.t.fixed) ?? null)
+      : null;
+  const onEntry = ringOnBody(origin, land, preview, line.entry);
+  const ring = onEntry ?? onHitBody(origin, preview, hitEntry);
+  const lock = onEntry ? line.entry : hitEntry;
   return {
+    lock,
+    entries,
     angle: line.angle,
     fixed: line.fixed,
     point: { x: origin.x + Math.cos(line.angle) * dist, y: origin.y + Math.sin(line.angle) * dist },
@@ -121,5 +135,12 @@ export function ringOnBody(
   const r = entry.t.r ?? 0;
   if (preview.hit === null && Math.hypot(land.x - entry.t.x, land.y - entry.t.y) > r) return null;
   const end = { x: entry.t.x, y: entry.t.y };
+  return { ...preview, points: [origin, end], end };
+}
+
+/** A line that reaches a creature ends on that creature's centre, not where it first grazes the hit circle. */
+function onHitBody(origin: Pt, preview: Preview, hit: AimEntry | null): Preview | null {
+  if (!hit || preview.bounced) return null;
+  const end = { x: hit.t.x, y: hit.t.y };
   return { ...preview, points: [origin, end], end };
 }

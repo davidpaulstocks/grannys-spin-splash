@@ -39,6 +39,10 @@ export interface AssistTarget {
   readonly r: number;
   /** A fixture (a prop, the Gong): a shot aimed at it is never pulled off it nor steered away in flight. */
   readonly fixed?: boolean;
+  /** Half the visible body, px (the lock-on's brackets fit it). */
+  readonly body?: number;
+  /** The boss: its brackets are bigger and sit on the weak point. */
+  readonly boss?: boolean;
 }
 
 export interface AssistedAim {

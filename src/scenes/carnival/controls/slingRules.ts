@@ -65,12 +65,18 @@ export function rangeFor(power: number, maxRange: number, curve: number = CTL.ra
  * The landing point `land` pulled onto the centre of an entry whose body it touches (or is within
  * `snapPadPx` of): the entry, or null. The nearest centre wins.
  */
-export function snapLanding(land: Pt, entries: readonly AimEntry[]): AimEntry | null {
+export function snapLanding(
+  land: Pt,
+  entries: readonly AimEntry[],
+  keepId?: number,
+): AimEntry | null {
   let best: AimEntry | null = null;
   let bestGap = Infinity;
   for (const e of entries) {
     const gap = gapTo(e, land.x, land.y);
-    if (gap <= CTL.snapPadPx && gap < bestGap) {
+    // The one already locked is kept a little further out, so a jittering finger does not flicker.
+    const pad = CTL.snapPadPx + (e.id === keepId ? CTL.snapKeepExtraPx : 0);
+    if (gap <= pad && gap < bestGap) {
       bestGap = gap;
       best = e;
     }

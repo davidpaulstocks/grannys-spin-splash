@@ -9,6 +9,7 @@ import { BOLT_CAP, BOLT_OVERSHOOT, BOLT_RADIUS, BOLT_SPEED } from './carnival.da
 import { FIRE_INTERVAL_MS, TOUCH_HIT_SCALE } from './carnival.data';
 import { assistStrength, tierSpec } from './powerRules';
 import { insideAny, resolveTapAim } from './controls/aimRules';
+import { lockHooks } from './controls/lock/lockRegistry';
 import { createControls, type ControlScheme } from './controls/ControlScheme';
 import type { Bolt, FireHost, Hittable, ShotOptions } from './controls/fire.types';
 import { BOMB } from './water/waterBomb.data';
@@ -79,6 +80,7 @@ export class CarnivalFire {
     }));
     const input = scene.input;
     this._scene = scene;
+    lockHooks.onLock = (id) => _host.onLock?.(id);
     this.scheme = createControls(scene, this);
     this._space = input.keyboard?.addKey(SPACE_KEY) ?? null;
   }
@@ -286,6 +288,7 @@ export class CarnivalFire {
   }
 
   destroy(): void {
+    lockHooks.onLock = null;
     this._lfx?.destroy();
     for (const b of this._bolts) b.img.destroy();
   }

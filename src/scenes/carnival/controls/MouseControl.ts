@@ -24,6 +24,8 @@ export class MouseControl implements Scheme {
   private readonly _off: (() => void)[] = [];
   private _id: number | null = null;
   private _last = -1e9;
+  /** The creature last locked on (see the sling). */
+  private _keep: number | undefined;
   private _clock = 0;
 
   constructor(
@@ -73,6 +75,7 @@ export class MouseControl implements Scheme {
       power,
       this._fire.launcher,
       dist,
+      this._keep,
     );
     return { lp, power, m };
   }
@@ -97,6 +100,7 @@ export class MouseControl implements Scheme {
         quiet,
       });
     this._last = this._scene.time.now;
+    if (lp.locks.length > 0) this._line.fired();
     fire(false);
     for (let i = 1; i < n; i++) this._scene.time.delayedCall(i * l.burstGapMs, () => fire(false));
     this._scene.input.emit('ctlrelease');
@@ -120,12 +124,15 @@ export class MouseControl implements Scheme {
       this._clock,
       0.5 + 0.5 * power,
       lp.endRadius,
+      lp.locks,
     );
+    this._keep = lp.locks[0]?.id;
     this._fan.show(lp.rings, lp.plan.preview.hit !== null, 0.7);
     if (this._id !== null && holdDue(this._scene.time.now, this._last)) this._throw(at);
   }
 
   private _hide(): void {
+    this._keep = undefined;
     this._line.hide();
     this._fan.hide();
   }

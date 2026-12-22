@@ -55,6 +55,8 @@ export interface ScenePieces {
 
 const MUZZLE_FALLBACK_PX = 40;
 const NEAR_FIRST_PX = 260;
+/** The tiny scale pop a creature gives as the lock-on closes on it (1 is the biggest squash). */
+const LOCK_POP = 0.4;
 
 /** A bolt reached a hittable `off` px from its centre. */
 export function routeBolt(
@@ -119,8 +121,15 @@ export function fireHost(p: ScenePieces): FireHost {
         .list.filter((t) => t.solid && !(t.isBoss && p.boss()?.beaten))
         // Aimed where the bomb will meet it: a falling or bouncing creature is hit on its body.
         .map((t) => {
-          const at = leadPoint(t, muzzle(), p.bounds(), p.boltSpeed?.() ?? 1);
-          return { id: t.id, t: { x: at.x, y: at.y, r: t.hitRadius }, seen: { x: t.x, y: t.y } };
+          // A boss is aimed at its weak point (its bullseye), every other creature at its body's centre.
+          const w = t.isBoss ? p.boss()?.weakNow() : undefined;
+          const at = w ?? leadPoint(t, muzzle(), p.bounds(), p.boltSpeed?.() ?? 1);
+          const body = w ? Math.max(56, w.r * 1.7) : t.size * 0.45;
+          return {
+            id: t.id,
+            t: { x: at.x, y: at.y, r: t.hitRadius, body, boss: t.isBoss },
+            seen: w ? { x: w.x, y: w.y } : { x: t.x, y: t.y },
+          };
         }),
       ...[...gongAssistTargets(), ...railAssistTargets()].map((e) => ({
         id: e.id,
@@ -149,6 +158,10 @@ export function fireHost(p: ScenePieces): FireHost {
       if (p.state.coldOpenHolds || p.boss() || p.cage()?.active) return;
       const near = f.list.some((t) => t.solid && Math.hypot(t.x - x, t.y - y) < NEAR_FIRST_PX);
       if (!near) f.spawn('cupcake', { speedScale: 1, hpScale: 1, at: { x, y } });
+    },
+    onLock: (id) => {
+      const t = p.field().list.find((q) => q.id === id);
+      if (t) t.squash = Math.max(t.squash, LOCK_POP);
     },
     onShot: (first, _ax, _ay, touch) => {
       p.audio.shot(touch, first);

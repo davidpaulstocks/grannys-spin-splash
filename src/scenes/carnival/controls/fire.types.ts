@@ -65,6 +65,8 @@ export interface FireHost {
   cageAim?(x: number, y: number): { x: number; y: number } | null;
   /** The lit cage target and how far from its edge an aim is pulled onto it (null when none is lit). */
   cageTarget?(): { x: number; y: number; r: number; reach: number; final?: boolean } | null;
+  /** The lock-on has just locked (or handed over to) creature `id`: it gives a tiny pop. */
+  onLock?(id: number): void;
   /** A shot has left the muzzle. */
   onShot(first: boolean, aimX: number, aimY: number, touch: boolean): void;
 }

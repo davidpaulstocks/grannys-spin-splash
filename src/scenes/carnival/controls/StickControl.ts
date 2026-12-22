@@ -11,6 +11,7 @@ import { PreviewLine } from './PreviewLine';
 import { BOLT_RADIUS } from '../carnival.data';
 import { tierSpec } from '../powerRules';
 import { previewPath } from './previewRules';
+import { lockForPoint, lockedPath } from './lock/lockRules';
 import { isClaimed, type Scheme } from './schemeTypes';
 import { easeStep, stickTarget } from './stickRules';
 import { TapControl } from './TapControl';
@@ -45,6 +46,7 @@ export class StickControl implements Scheme {
     this._btn = new FireBtn(
       _scene,
       () => {
+        this._line.fired();
         _fire.aimAt(this._cursor.x, this._cursor.y, true);
         _fire.fireNow(_scene.time.now);
       },
@@ -55,6 +57,7 @@ export class StickControl implements Scheme {
       if (!p.wasTouch || isClaimed(p.id) || stickRegion(p.worldX, p.worldY)) return;
       const bx = this._btn.centre;
       if (Math.hypot(p.worldX - bx.x, p.worldY - bx.y) < CTL.fireSizePx * 0.7) return;
+      this._line.fired();
       _fire.aimAt(this._cursor.x, this._cursor.y, true);
       _fire.fireNow(_scene.time.now);
     };
@@ -98,7 +101,9 @@ export class StickControl implements Scheme {
         ricochet: tierSpec(host.tier()).ricochet,
       },
     );
-    this._line.show(path.points, path.end, path.hit !== null, this._clock, 0.55);
+    const locks = lockForPoint({ x: this._fire.aimX, y: this._fire.aimY }, host.assistTargets());
+    const shown = lockedPath(path.points, path.end, locks);
+    this._line.show(shown.points, shown.end, path.hit !== null, this._clock, 0.55, 0, locks);
   }
 
   cross(moved: boolean): boolean {
