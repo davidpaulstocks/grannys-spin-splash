@@ -38,6 +38,12 @@ export interface Bolt {
   cageOnly: boolean;
   /** Lands exactly where aimed: no homing. */
   exact?: boolean;
+  /** Launcher traits (launchers/boltSetup.ts): flight speed multiple, splash radius px, the puddle left, a landing on the floor hops on, camera thump. */
+  speed?: number;
+  splash?: number;
+  puddle?: { s: number; r: number } | null;
+  floorBounce?: boolean;
+  shake?: number;
   /** Flight since the last trail drop, px. */
   trailAcc?: number;
   hits: Set<number>;

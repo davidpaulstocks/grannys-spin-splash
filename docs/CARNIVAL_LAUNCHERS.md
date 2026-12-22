@@ -1,0 +1,49 @@
+# Carnival launchers (2026-12-22)
+
+The owner's decision: the 78 live blasters (80 on the original plan; the Drip Pistol and Garden Hose are retired) stay the progression spine, and the sling fires ANY blaster, each as a different launcher. The bomb is the blaster's own ammo, a drawn kit thing (fish, ghost, football, pin ...) in its colours, and it still bursts into a watery splat in the blaster's colour (`water/`).
+
+## Code (`src/scenes/carnival/launchers/`)
+
+- `launcher.data.ts`: the eight `ARCHETYPES`, `LAUNCHER_BY_GUN` (every blaster id), `STAGE_BY_RARITY_RANK`, `GROWTH`.
+- `launcherRules.ts` (pure): `launcherFor(blaster)` (archetype grown by stage and POWER), `drawnPower`, `fanOffsets`/`fanLandings`, `burstCount`, `inRadius` (splash), `hopTarget` (bounce).
+- `planLaunch.ts`: reshapes the sling's shot plan: a fan's extra rings, a bounce's hop, a piercer's long line, the splash/puddle radius on the end ring.
+- `LauncherFx.ts`: splash (hits the targets around a landing), puddle (hits what stands in it every 0.45 s), camera thump (not on `LOW_POWER`).
+- `boltSetup.ts` (traits on the bolt), `flightSteer.ts` (homing and hop, moved out of `CarnivalFire`), `ammo.data.ts` / `ammoArt.ts` (the drawn thing, baked once), `FanRings.ts`.
+- `controls/pullMap.ts`: the screen-relative pull and the angle curve (below).
+
+## The eight launchers
+
+| id      | feel                                               | what it does                                                                          |
+| ------- | -------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| bomb    | quick light pull (0.8x), fast, small               | one bomb; from stage 2 a small burst, stage 3 twin bombs                              |
+| lobber  | long heavy pull (1.15x), 550 ms to draw, slow, big | splash radius 105 and a thump                                                         |
+| triple  | normal                                             | three bombs in a fan, three rings; stage 2 five bombs                                 |
+| bouncer | normal                                             | hops off the floor or the first target to the next; 1 hop, 2 at stage 1, 3 at stage 3 |
+| piercer | fast, 200 ms draw                                  | passes through every target on the line to the end ring                               |
+| puddle  | normal                                             | leaves a 2 s soaking puddle (radius 80) that keeps hitting; longer and wider by stage |
+| rapid   | light (0.9x), small bombs                          | a burst of 3 bombs 95 ms apart to the same ring; +1 bomb a stage                      |
+| wide    | heavy (1.05x), 350 ms draw                         | splash radius 165                                                                     |
+
+Stage (0 to 3) comes from rarity (common/rare 0, epic/legendary 1, mythic/fabled 2, cosmic and up 3); splash and puddle radii also grow with the POWER rating (+6% a tenfold, capped at 1.4x and 260 px). A higher blaster gets more bombs, more hops, a longer puddle, a splash on a plain bomb: stronger in kind, not only in size. The coin boost, `blasterNeed` and prices are untouched.
+
+## The table
+
+The first twelve (the early buying loop) are, in order: bomb, rapid, triple, puddle, bouncer, lobber, wide, piercer, bouncer, puddle, rapid, triple (Shark Soaker to Turbo Tornado), so no two neighbours match and the first eight are all different. The rest follow the blaster's nature (tridents are triples, cannons are lobbers, lances and rockets pierce, surf and saucers are wide). `launchers.test.ts` checks every ladder blaster has a launcher and ammo.
+
+## Aiming (unchanged in spirit, now phone-friendly)
+
+- Full power is 43% of the view's shorter side (`CTL.pullFullFrac`; 178 css px on a 414 px phone), scaled by the launcher's `pullScale`. The dead drag is 5%.
+- Range is `lo + (max - lo) * power^curve`, curve 1.8 by default (gentle in the first half: half a pull lands about a third of the way).
+- Angle (`shapedAngle`): sideways offset beyond a 6% dead zone, raised to 1.5, times 74 degrees: 10 css px = 0 degrees, 40 = 5.5, 80 = 20, 130 = 45, 178 = 74.5 on a 414 px phone. The finger point is also smoothed (45 ms).
+- The release uses the pull last drawn, and the ring(s) are computed by the same `planLaunch` the release uses, so the bombs land on the rings (fan: same distance, each at its own angle; piercer: the long end ring; bouncer: the hop point; lobber/wide/puddle: the ring is as wide as the splash or puddle). A launcher's `drawMs` never blocks a shot: a quick pull fires at once at up to 35% power and the ring shows the capped power as you hold.
+
+## Adding a launcher
+
+1. Add its id to `LauncherId` and an `Archetype` row in `ARCHETYPES`.
+2. Point blasters at it in `LAUNCHER_BY_GUN`; add stage growth in `launcherFor` if it has any.
+3. If it needs new behaviour, set a trait in `boltSetup.ts` and act on it in `CarnivalFire._fly` or `LauncherFx`; show it in `planLaunch.ts` so the preview matches.
+4. Add a case to `tests/unit/launchers.test.ts`.
+
+## Not done / not checked
+
+Only the sling uses fans and bursts (tap, flick and stick fire single bombs but still get speed, splash, puddle, bounce and ammo). Not tried by touch or on a real phone, no sound, not played by the owner; the balance bot does not model splash, puddle or fans, so stars and `blasterNeed` are as before. The bouncer's hop preview and the piercer's long line are covered by unit tests and code, not seen on screen.

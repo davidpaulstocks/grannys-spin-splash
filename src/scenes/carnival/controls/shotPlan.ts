@@ -27,6 +27,7 @@ export function planShot(
   angle: number,
   forgiving: boolean,
   power = 1,
+  launch: { curve?: number; ricochet?: boolean } = {},
 ): ShotPlan {
   const origin = host.muzzle();
   const first = shots === 0;
@@ -39,7 +40,10 @@ export function planShot(
   const spec = tierSpec(host.tier());
   const edge = rayToBox(origin, line.angle, view);
   // How far it lands comes from the pull; a landing on or beside a target is drawn onto it.
-  let dist = Math.min(edge, rangeFor(power, Math.max(origin.y - view.top, CTL.rangeMinPx)));
+  let dist = Math.min(
+    edge,
+    rangeFor(power, Math.max(origin.y - view.top, CTL.rangeMinPx), launch.curve),
+  );
   if (caged !== null && cage) dist = Math.hypot(cage.x - origin.x, cage.y - origin.y);
   else if (first && line.entry)
     dist = Math.hypot(line.entry.t.x - origin.x, line.entry.t.y - origin.y);
@@ -61,7 +65,7 @@ export function planShot(
   }
   const preview = previewPath(origin, line.angle, host.hittables(), {
     reach: BOLT_RADIUS,
-    ricochet: spec.ricochet && !line.fixed,
+    ricochet: (spec.ricochet || !!launch.ricochet) && !line.fixed,
     farPx: dist,
   });
   const hit = preview.hit !== null;

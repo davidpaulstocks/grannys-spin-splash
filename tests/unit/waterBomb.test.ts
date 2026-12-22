@@ -85,7 +85,7 @@ describe('sling range', () => {
   it('reaches a target 150 px away with a short pull, not a long one', () => {
     let p = 0;
     while (rangeFor(p, MAX) < 150) p += 0.01;
-    expect(p).toBeLessThan(0.3);
+    expect(p).toBeLessThan(0.35);
   });
 
   it('snaps a landing within a target onto it, and leaves a far one alone', () => {

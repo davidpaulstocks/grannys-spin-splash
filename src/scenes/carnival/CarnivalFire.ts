@@ -7,22 +7,27 @@ import { shade } from '../../utils/colour';
 import { WATER_ART } from './water/waterTextures';
 import { BOLT_CAP, BOLT_OVERSHOOT, BOLT_RADIUS, BOLT_SPEED } from './carnival.data';
 import { FIRE_INTERVAL_MS, TOUCH_HIT_SCALE } from './carnival.data';
-import { RICOCHET_RANGE } from './power.data';
-import { assistStrength, homeAngle, tierSpec } from './powerRules';
+import { assistStrength, tierSpec } from './powerRules';
 import { insideAny, resolveTapAim } from './controls/aimRules';
 import { createControls, type ControlScheme } from './controls/ControlScheme';
 import type { Bolt, FireHost, Hittable, ShotOptions } from './controls/fire.types';
 import { BOMB } from './water/waterBomb.data';
 import { bombSquash } from './water/waterBombRules';
 import type { WaterFx } from './water/WaterFx';
+import { ammoFor } from './launchers/ammo.data';
+import { ammoRotation, bakeAmmo } from './launchers/ammoArt';
+import { applyLauncher } from './launchers/boltSetup';
+import { homedAngle, hopToNext } from './launchers/flightSteer';
+import { LauncherFx } from './launchers/LauncherFx';
+import { launcherFor } from './launchers/launcherRules';
+import type { LauncherSpec } from './launchers/launcher.types';
+import { RARITY_ORDER } from '../../entities/gun/gun.types';
+import { GUN_DEFS } from '../../entities/gun/gun.data';
 
 export type { Bolt, FireHost, Hittable, ShotOptions };
 
 /** A bomb takes its blaster's colour; the top tiers glow a little brighter. */
 const TIER_BRIGHTEN = [1, 1, 1.08, 1.18];
-const HOME_AHEAD = 0.7;
-const HOME_REACH = 230;
-const RICOCHETS_PER_BOLT = 2;
 const SPACE_KEY = 'SPACE';
 export class CarnivalFire {
   down = false;
@@ -37,6 +42,10 @@ export class CarnivalFire {
   water: WaterFx | null = null;
   /** The equipped blaster's water colour. */
   bombTint = 0x4db3e5;
+  /** The equipped blaster's launcher and the effects of its landings. */
+  launcher: LauncherSpec = launcherFor({ id: 'shark_soaker', rarityRank: 0, powerRating: 200 });
+  private _lfx: LauncherFx | null = null;
+  private _ammo: { key: string; motion: 'nose' | 'tumble' | 'upright' | 'sway' } | null = null;
   /** The control scheme in use (tap, sling, stick or flick). */
   readonly scheme: ControlScheme;
   private readonly _scene: Phaser.Scene;
@@ -75,9 +84,19 @@ export class CarnivalFire {
   }
 
   /** Sets where bursts are made and the blaster's water colour. */
-  useWater(water: WaterFx, tint?: number): void {
+  useWater(water: WaterFx, tint?: number, gunId?: string): void {
     this.water = water;
     if (tint !== undefined) this.bombTint = tint;
+    const gun = GUN_DEFS.find((g) => g.id === gunId);
+    if (!gun) return;
+    this.launcher = launcherFor({
+      id: gun.id,
+      rarityRank: RARITY_ORDER.indexOf(gun.rarity),
+      powerRating: gun.powerRating,
+    });
+    const a = ammoFor(gun.id, gun.particleColour, gun.accentColour);
+    this._ammo = { key: bakeAmmo(this._scene, gun.id, a), motion: a.motion };
+    this._lfx = new LauncherFx(this._scene, this._host);
   }
 
   /** The hosts' view of the scene (what a bolt may hit, where it leaves). */
@@ -102,6 +121,7 @@ export class CarnivalFire {
     const held = this.down || (this._space?.isDown ?? false);
     if (held) this._fire(now, false);
     this._fly(dt);
+    this._lfx?.update(dt, this._host.hittables());
   }
 
   /** A shot at the aim point now, as if pressed. */
@@ -153,14 +173,14 @@ export class CarnivalFire {
     bolt.angle = Math.atan2(ay - m.y, ax - m.x) + (o.angleOffset ?? 0);
     bolt.exact = !!o.exact;
     bolt.left = Math.hypot(ax - m.x, ay - m.y) + (o.exact ? 0 : BOLT_OVERSHOOT);
-    bolt.size = spec.size * (o.sizeMul ?? 1);
-    bolt.pierce = spec.pierce;
-    bolt.ricochets = spec.ricochet && !bolt.fixed ? RICOCHETS_PER_BOLT : 0;
+    applyLauncher(bolt, this.launcher, spec, o.sizeMul ?? 1);
     bolt.tier = this._host.tier();
     bolt.perfect = first;
     bolt.hits.clear();
     bolt.trailAcc = 0;
-    bolt.img.setVisible(true).setTint(this._tintFor(bolt.tier));
+    bolt.img.setVisible(true);
+    if (this._ammo) bolt.img.setTexture(this._ammo.key).clearTint();
+    else bolt.img.setTint(this._tintFor(bolt.tier));
     this._shots++;
     if (!o.quiet) this._host.onShot(first, ax, ay, this.touch);
   }
@@ -170,10 +190,10 @@ export class CarnivalFire {
     const strength = assistStrength(this._host.runMs());
     for (const b of this._bolts) {
       if (!b.alive) continue;
-      this._home(b, things, strength, dt);
+      if (!b.fixed && !b.exact) b.angle = homedAngle(b, things, strength, dt);
       b.prevX = b.x;
       b.prevY = b.y;
-      const step = Math.min(b.left, BOLT_SPEED * dt);
+      const step = Math.min(b.left, BOLT_SPEED * dt * (b.speed ?? 1));
       const dx = Math.cos(b.angle) * step;
       const dy = Math.sin(b.angle) * step;
       const reach = BOLT_RADIUS * b.size * (this.touch ? 1 : 0.8);
@@ -194,8 +214,9 @@ export class CarnivalFire {
         this._host.onHit(best.h, b, best.off, px, py);
         b.x = px;
         b.y = py;
+        this._lfx?.impact(b, px, py, things, this._tintFor(b.tier));
         if (b.pierce > 0) b.pierce--;
-        else if (b.ricochets > 0 && this._ricochet(b, things)) b.ricochets--;
+        else if (b.ricochets > 0 && hopToNext(b, things, BOLT_OVERSHOOT)) b.ricochets--;
         else b.alive = false;
       } else {
         b.x += dx;
@@ -203,51 +224,18 @@ export class CarnivalFire {
         b.left -= step;
         this._wake(b, step);
         if (b.left <= 0.5) {
-          b.alive = false;
-          this.water?.miss(b.x, b.y, this._tintFor(b.tier), b.size);
+          const tint = this._tintFor(b.tier);
+          this.water?.miss(b.x, b.y, tint, b.size);
+          this._lfx?.impact(b, b.x, b.y, things, tint);
+          if (b.floorBounce && b.ricochets > 0 && hopToNext(b, things, BOLT_OVERSHOOT))
+            b.ricochets--;
+          else b.alive = false;
         }
       }
       this.onStep?.(b.prevX, b.prevY, b.x, b.y, b.angle, b.size);
       if (!b.alive) this.onLand?.(b.x, b.y);
       this._draw(b);
     }
-  }
-
-  private _home(b: Bolt, things: readonly Hittable[], strength: number, dt: number): void {
-    if (b.fixed || b.exact) return;
-    let bestAngle: number | null = null;
-    let bestD = HOME_REACH;
-    for (const h of things) {
-      if (h.kind !== 'target' || b.hits.has(h.id)) continue;
-      const d = Math.hypot(h.x - b.x, h.y - b.y) - h.r;
-      if (d > bestD || d < 0) continue;
-      const a = Math.atan2(h.y - b.y, h.x - b.x);
-      let diff = a - b.angle;
-      while (diff > Math.PI) diff -= Math.PI * 2;
-      while (diff < -Math.PI) diff += Math.PI * 2;
-      if (Math.abs(diff) > HOME_AHEAD) continue;
-      bestD = d;
-      bestAngle = a;
-    }
-    if (bestAngle !== null) b.angle = homeAngle(b.angle, bestAngle, strength, dt);
-  }
-
-  /** Sends the bolt on toward the nearest other target; false if none is near enough. */
-  private _ricochet(b: Bolt, things: readonly Hittable[]): boolean {
-    let best: Hittable | null = null;
-    let bestD = RICOCHET_RANGE;
-    for (const h of things) {
-      if (h.kind !== 'target' || b.hits.has(h.id)) continue;
-      const d = Math.hypot(h.x - b.x, h.y - b.y);
-      if (d < bestD) {
-        bestD = d;
-        best = h;
-      }
-    }
-    if (!best) return false;
-    b.angle = Math.atan2(best.y - b.y, best.x - b.x);
-    b.left = bestD + BOLT_OVERSHOOT;
-    return true;
   }
 
   private _tintFor(tier: number): number {
@@ -277,16 +265,20 @@ export class CarnivalFire {
       return;
     }
     const s = BAKED_SCALE * b.size * BOMB.scale;
-    const q = bombSquash(this._scene.time.now, b.x * 0.013);
+    const q = this._ammo ? { along: 1, across: 1 } : bombSquash(this._scene.time.now, b.x * 0.013);
+    const rot = this._ammo
+      ? ammoRotation(this._ammo.motion, b.angle, this._scene.time.now, b.x * 0.013)
+      : b.angle;
     b.img
       .setPosition(b.x, b.y)
-      .setRotation(b.angle)
+      .setRotation(rot)
       .setScale(s * q.along, s * q.across);
   }
 
   /** Hides every bolt. */
   clear(): void {
     this.water?.clear();
+    this._lfx?.clear();
     for (const b of this._bolts) {
       b.alive = false;
       b.img.setVisible(false);
@@ -294,6 +286,7 @@ export class CarnivalFire {
   }
 
   destroy(): void {
+    this._lfx?.destroy();
     for (const b of this._bolts) b.img.destroy();
   }
 }
