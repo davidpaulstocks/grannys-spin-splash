@@ -76,6 +76,11 @@ export class CarnivalFire {
   touch = false;
   /** True once the pointer has moved or pressed. */
   moved = false;
+  /** Optional listeners: every step a bolt takes (soak-to-find and the props read these), and where a bolt's water lands. */
+  onStep:
+    | ((x0: number, y0: number, x1: number, y1: number, angle: number, size: number) => void)
+    | null = null;
+  onLand: ((x: number, y: number) => void) | null = null;
   private _shots = 0;
   private _nextAt = 0;
   private readonly _bolts: Bolt[];
@@ -222,6 +227,8 @@ export class CarnivalFire {
         b.left -= step;
         if (b.left <= 0.5) b.alive = false;
       }
+      this.onStep?.(b.prevX, b.prevY, b.x, b.y, b.angle, b.size);
+      if (!b.alive) this.onLand?.(b.x, b.y);
       this._draw(b);
     }
   }

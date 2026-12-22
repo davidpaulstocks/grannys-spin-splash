@@ -35,6 +35,7 @@ import { ArcStage } from './ArcStage';
 import { HittableBuilder } from './HittableBuilder';
 import { TargetField } from './TargetField';
 import { WaveDirector } from './waveDirector';
+import { CarnivalExtras } from './CarnivalExtras';
 import { BarrelRig } from '../show/rig/BarrelRig';
 import { rigKindFor } from '../show/rig/rigRules';
 import { gateConcertArt } from '../concert/concertGate';
@@ -67,6 +68,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
   protected _bounds!: Bounds;
   protected readonly _pool = new HittableBuilder();
   protected _hittables: Hittable[] = [];
+  protected _extras: CarnivalExtras | null = null;
   protected _built = false;
 
   constructor() {
@@ -79,6 +81,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
     this._placeId = data.rig && cast ? cast.creaturePlace : (data.placeId ?? 'garden');
     this._built = false;
     this._boss = null;
+    this._extras = null;
     Object.assign(this.state, newCarnivalState());
   }
 
@@ -131,6 +134,15 @@ export abstract class CarnivalBase extends Phaser.Scene {
       now: () => this.time.now,
     });
     this._fire = new CarnivalFire(this, fireHost(this._pieces()));
+    this._extras = new CarnivalExtras({
+      scene: this,
+      fx: this._fx,
+      fire: this._fire,
+      bounds: this._bounds,
+      placeId: this._placeId,
+      pay: (g, x, y) => this._hits.pay(g, x, y),
+      shout: (t) => this._hud.shout(t, '#FFC93C', 900),
+    });
     this._director = new WaveDirector(Math.random);
     this._results = new CarnivalResults(this);
     this._cross = this.add
