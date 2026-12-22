@@ -60,6 +60,7 @@ export class BarrelRig {
   private _slide = 0;
   private _kick = 0;
   private _alpha = 1;
+  private _blink = 1;
   private _foreshorten = 1;
 
   constructor(scene: Phaser.Scene, kind: RigKind, gunId: string = kind) {
@@ -132,7 +133,12 @@ export class BarrelRig {
       aimY > b.top &&
       aimY < b.bottom;
     this._alpha += ((over ? RIG_FADED_ALPHA : 1) - this._alpha) * 0.25;
-    this._image.setAlpha(this._alpha);
+    this._image.setAlpha(this._alpha * this._blink);
+  }
+
+  /** Fades the whole rig to `k` of its alpha (a blink while Granny is in mercy); 1 puts it back. */
+  setBlink(k: number): void {
+    this._blink = k;
   }
 
   /** A blast: the rig kicks back. */

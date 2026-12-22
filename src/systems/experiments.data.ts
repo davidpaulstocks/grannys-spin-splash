@@ -1,6 +1,6 @@
 /**
  * The Breakthrough factorial (docs/BREAKTHROUGH_STRATEGY.md section 10): when true, the four factors
- * (open, fuse, tempo, gong) are live in `LIVE_EXPERIMENTS` and every player is dealt an arm of each.
+ * (open, fuse, tempo, jeop) are live in `LIVE_EXPERIMENTS` and every player is dealt an arm of each.
  * The lead flips it for the fit test; `?arm=<factor>:on|off` forces a factor in test-link builds
  * either way, and the Carnival prototype always reports its factors.
  */
@@ -41,6 +41,9 @@ export const RETURN_EXPERIMENT: ExperimentDef = { name: 'return', arms: ['none',
 export const OPEN_EXPERIMENT: ExperimentDef = { name: 'open', arms: ['off', 'on'] };
 export const FUSE_EXPERIMENT: ExperimentDef = { name: 'fuse', arms: ['off', 'on'] };
 export const TEMPO_EXPERIMENT: ExperimentDef = { name: 'tempo', arms: ['off', 'on'] };
+/** Hearts, knock-outs and heart balloons in the carnival (docs/CARNIVAL_JEOPARDY_DESIGN.md); `on` is the survival game, `off` is today's coin losses. */
+export const JEOP_EXPERIMENT: ExperimentDef = { name: 'jeop', arms: ['off', 'on'] };
+/** The Gong lost its place in the factorial to `jeop`; it stays forceable with `?arm=gong:on`. */
 export const GONG_EXPERIMENT: ExperimentDef = { name: 'gong', arms: ['off', 'on'] };
 
 /** The four factors of the factorial fit test, in a fixed order. */
@@ -48,7 +51,7 @@ export const BT_EXPERIMENTS: readonly ExperimentDef[] = [
   OPEN_EXPERIMENT,
   FUSE_EXPERIMENT,
   TEMPO_EXPERIMENT,
-  GONG_EXPERIMENT,
+  JEOP_EXPERIMENT,
 ];
 
 /** Every experiment running in this build: the four factors when `BT_TEST` is on, else none. */
@@ -60,6 +63,7 @@ export const ARM_PARAM = 'arm';
 /** Every experiment a test link may force with `?arm=`, live or not. */
 export const FORCEABLE_EXPERIMENTS: readonly ExperimentDef[] = [
   ...BT_EXPERIMENTS,
+  GONG_EXPERIMENT,
   OPENING_EXPERIMENT,
   CONTROL_EXPERIMENT,
   RETURN_EXPERIMENT,

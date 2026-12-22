@@ -118,6 +118,11 @@ export class CarnivalHud {
       .setVisible(false);
   }
 
+  /** Moves the wave dots down by `dy` px (the heart row takes their place at the top right). */
+  dropPips(dy: number): void {
+    for (const p of this._pips) p.y += dy;
+  }
+
   /** Where flying coins should go. */
   get counterPoint(): { x: number; y: number } {
     return { x: this._coin.x, y: this._coin.y };

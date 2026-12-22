@@ -6,6 +6,22 @@ vi.mock('../../src/poki', () => ({ measure: (...a: string[]) => measure(...a) })
 import { BT_EXPERIMENTS, type ExperimentDef } from '../../src/systems/experiments.data';
 import { assignArm, forcedArms } from '../../src/systems/experiments';
 import * as fb from '../../src/systems/funnelBreakthrough';
+import * as fj from '../../src/systems/funnelJeopardy';
+import { ALIVE_MARKS_S } from '../../src/systems/aliveMarks';
+
+/** Every jeopardy event name there is (14), for the budget count. */
+function jeopardyFunnelCalls(): void {
+  fj.heartLost(true);
+  fj.heartLost(false);
+  fj.heartsLow();
+  for (const b of fj.KO_NAMES) fj.knockedOut(b);
+  fj.reviveFree();
+  fj.reviveByAd();
+  fj.gentleStarted();
+  fj.heartGot();
+  fj.heartMissed();
+  fj.heartGolden();
+}
 
 const SEEDS = 20_000;
 const seeds = Array.from({ length: SEEDS }, (_, i) => 1 + ((i * 2654435761) % 0x7fffffff));
@@ -45,12 +61,11 @@ describe('the event names', () => {
   it('stay under the budget', () => {
     measure.mockClear();
     fb.reportBreakthroughArms();
-    for (const m of [15, 30, 45, 60, 90, 120, 180, 300, 480]) fb.aliveMark(m);
+    for (const m of ALIVE_MARKS_S) fb.aliveMark(m);
     for (const h of ['on', 'off'] as const) fb.audioState(h);
     for (const k of fb.INPUT_KINDS) fb.firstInput(k);
     for (const r of fb.IDLE_RUNGS) fb.idleRung(r);
     for (let n = 0; n < 9; n++) {
-      fb.gongUsed(n);
       fb.findFound(n);
     }
     for (const p of ['start', 'complete'] as const) {
@@ -60,9 +75,10 @@ describe('the event names', () => {
     }
     for (const id of fb.PROP_IDS) fb.propUsed(id);
     for (const pace of [0.6, 1, 1.5]) fb.tempoAt30(pace);
+    jeopardyFunnelCalls();
     const names = new Set((measure.mock.calls as string[][]).map((c) => c.join('/')));
     // Each armOf deals once per factor, so the tagged arms of the other side are counted by hand.
-    const taggedBothSides = 9 * BT_EXPERIMENTS.length * 2 - 9 * BT_EXPERIMENTS.length;
+    const taggedBothSides = ALIVE_MARKS_S.length * BT_EXPERIMENTS.length;
     const armNames = BT_EXPERIMENTS.length * 2 - BT_EXPERIMENTS.length;
     const total = names.size + taggedBothSides + armNames;
     console.info(`distinct Breakthrough event names: ${total}`);

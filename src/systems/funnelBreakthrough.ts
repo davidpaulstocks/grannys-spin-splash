@@ -67,11 +67,6 @@ export function idleRung(seconds: (typeof IDLE_RUNGS)[number]): void {
   poki.measure('idle', String(seconds), 'start');
 }
 
-/** The nth gong used this session, capped: `gong/<1|2|3>/start`. */
-export function gongUsed(n: number): void {
-  poki.measure('gong', String(Math.min(COUNT_CAP, Math.max(1, n))), 'start');
-}
-
 /** The pointer headed out of the game and whether anything turned it: `exit/intent/start|complete`. */
 export function exitIntent(phase: Phase): void {
   poki.measure('exit', 'intent', phase);

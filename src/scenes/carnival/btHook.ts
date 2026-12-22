@@ -2,6 +2,7 @@
 
 import type Phaser from 'phaser';
 import { BreakthroughSession } from '../../systems/btSession';
+import { attachJeopardy } from './jeopardy/attachJeopardy';
 
 /** Creates the session meter and reports the first pointer input by kind (touch, press or move). */
 export function attachBreakthrough(scene: Phaser.Scene): BreakthroughSession {
@@ -10,5 +11,6 @@ export function attachBreakthrough(scene: Phaser.Scene): BreakthroughSession {
     p.wasTouch ? 'touch' : down ? 'press' : 'move';
   scene.input.on('pointermove', (p: Phaser.Input.Pointer) => session.input(kindOf(p, false)));
   scene.input.on('pointerdown', (p: Phaser.Input.Pointer) => session.input(kindOf(p, true)));
+  attachJeopardy(scene);
   return session;
 }

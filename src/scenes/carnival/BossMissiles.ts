@@ -9,6 +9,10 @@ import { BOMB_ART } from './bossBombArt';
 import { ART } from './carnivalArt';
 import { COLOUR } from '../../utils/colour';
 import { MissileWarnings } from './MissileWarnings';
+import { JeopardyWarnings } from './jeopardy/JeopardyWarnings';
+import { lineSpeed } from './jeopardy/jeopardyRules';
+import { activeJeopardy } from './jeopardy/jeopardyRuntime';
+import { playBottom } from './playArea';
 
 export interface Missile {
   img: Phaser.GameObjects.Image;
@@ -21,6 +25,8 @@ export interface Missile {
   vy: number;
   wait: number;
   id: number;
+  /** Aimed at Granny (jeopardy): the only kind that can hurt her and the only kind that gets a warning. */
+  aimed: boolean;
 }
 
 const DEPTH = 22;
@@ -40,7 +46,7 @@ export class BossMissiles {
 
   constructor(
     scene: Phaser.Scene,
-    private readonly _land: (x: number) => void,
+    private readonly _land: (x: number, aimed: boolean) => void,
   ) {
     this.list = Array.from({ length: MISSILE_CAP }, (_, i) => ({
       img: scene.add
@@ -60,14 +66,15 @@ export class BossMissiles {
       vy: 0,
       wait: 0,
       id: ID_BASE + i,
+      aimed: true,
     }));
-    this._warn = new MissileWarnings(scene);
+    this._warn = activeJeopardy() ? new JeopardyWarnings(scene) : new MissileWarnings(scene);
   }
 
-  private readonly _warn: MissileWarnings;
+  private readonly _warn: MissileWarnings | JeopardyWarnings;
 
   /** Puts one missile in flight (none if the pool is full). */
-  launch(x: number, y: number, vx: number, vy: number): void {
+  launch(x: number, y: number, vx: number, vy: number, aimed = true): void {
     const m = this.list.find((q) => !q.on);
     if (!m) return;
     m.on = true;
@@ -75,6 +82,7 @@ export class BossMissiles {
     m.y = y;
     m.vx = vx;
     m.vy = vy;
+    m.aimed = aimed;
     m.img.setVisible(true);
     m.spark.setVisible(true);
   }
@@ -100,8 +108,9 @@ export class BossMissiles {
     const landY = view.bottom - LAND_PAD_PX;
     for (const m of this.list) {
       if (!m.on) continue;
-      m.x += m.vx * dt;
-      m.y += m.vy * dt;
+      const fast = activeJeopardy() ? lineSpeed(m.aimed, m.y, playBottom()) : 1;
+      m.x += m.vx * dt * fast;
+      m.y += m.vy * dt * fast;
       const pulse = 1 + PULSE * Math.sin(age * PULSE_SPEED + m.id);
       const sc = BAKED_SCALE * (MISSILE_SIZE / 60) * pulse * SIZE_BOOST;
       const tilt = Math.sin(age * WOBBLE_SPEED + m.id) * WOBBLE;
@@ -113,7 +122,7 @@ export class BossMissiles {
         .setRotation(age * 5);
       if (m.y >= landY) {
         this.remove(m);
-        this._land(m.x);
+        this._land(m.x, m.aimed);
       } else if (m.x < view.left - OFF_SIDE_PX || m.x > view.right + OFF_SIDE_PX) this.remove(m);
     }
     this._warn.update(

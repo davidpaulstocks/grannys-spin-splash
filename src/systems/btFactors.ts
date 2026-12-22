@@ -8,7 +8,7 @@ import { BT_EXPERIMENTS, BT_TEST, type ExperimentDef } from './experiments.data'
 import { armOf, forcedArms } from './experiments';
 import { TEST_LINKS_ENABLED, carnivalLink, pageSearch } from './testSave';
 
-export type BtFactor = 'open' | 'fuse' | 'tempo' | 'gong';
+export type BtFactor = 'open' | 'fuse' | 'tempo' | 'jeop';
 
 function defOf(factor: BtFactor): ExperimentDef {
   return BT_EXPERIMENTS.find((d) => d.name === factor) as ExperimentDef;
@@ -21,7 +21,7 @@ export const BT_DEAL = 'deal';
 /**
  * The arm of a factor (docs/BREAKTHROUGH_STRATEGY.md "How the arms are wired"), pure over its inputs:
  * a forced `?arm=<factor>:on|off` wins; `?bt=deal` deals for real; a `?verb=carnival` link with
- * neither has every factor ON except `fuse` and `gong` (static things to hit confused the owner, so they are
+ * neither has every factor ON except `fuse` (static things to hit confused the owner, so they are
  * off unless forced); anything else is dealt when `BT_TEST` is true and OFF when it is not.
  */
 export function resolveBtArm(
@@ -34,7 +34,7 @@ export function resolveBtArm(
   const forced = forcedArms(search, BT_EXPERIMENTS)[factor];
   if (forced) return forced;
   if (new URLSearchParams(search).get(BT_DEAL_PARAM) === BT_DEAL) return deal();
-  if (carnivalLink(search, links)) return factor === 'fuse' || factor === 'gong' ? 'off' : 'on';
+  if (carnivalLink(search, links)) return factor === 'fuse' ? 'off' : 'on';
   return btTest ? deal() : 'off';
 }
 
@@ -48,6 +48,11 @@ export function btArmOf(def: ExperimentDef): string {
 /** Whether a factor is on for this player. */
 export function btOn(factor: BtFactor): boolean {
   return btArmOf(defOf(factor)) === 'on';
+}
+
+/** The Gong is no longer a dealt factor: it appears only when a test link forces `?arm=gong:on`. */
+export function gongOn(): boolean {
+  return TEST_LINKS_ENABLED && forcedArms(pageSearch()).gong === 'on';
 }
 
 /** Every factor's arm, for logs and the read-out. */
