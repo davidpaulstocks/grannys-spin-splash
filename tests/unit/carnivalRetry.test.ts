@@ -38,3 +38,12 @@ describe('a boss that keeps getting away gets gentler', () => {
     expect(bossHp(row, 0, 5)).toBe(12);
   });
 });
+
+describe('an ignored boss cannot empty the bank', () => {
+  it('a round loses at most a quarter of the counter', async () => {
+    const { cappedLoss } = await import('../../src/scenes/carnival/missileRules');
+    expect(cappedLoss(30, 1000, 0, 0.25)).toBe(30);
+    expect(cappedLoss(30, 760, 240, 0.25)).toBe(10);
+    expect(cappedLoss(30, 750, 250, 0.25)).toBe(0);
+  });
+});

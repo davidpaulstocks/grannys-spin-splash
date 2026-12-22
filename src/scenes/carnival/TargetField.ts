@@ -233,6 +233,9 @@ export class TargetField {
 
   /** Clears everything off the wall (end of the run). */
   clear(): void {
+    // Each target's mark (aura, steam, threat bubble) goes with it: they were left standing after a round.
+    for (const m of this._marks.values()) m.destroy();
+    this._marks.clear();
     for (const t of this.list) t.destroy();
     this.list.length = 0;
   }

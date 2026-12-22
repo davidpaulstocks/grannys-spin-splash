@@ -1,11 +1,17 @@
 /** What the player loses, softly and funnily: a thief's grab, its getaway, and a boss's missile. Never the end of the run. */
 
 import { view } from '../../utils/view';
-import { MISSILE_COST_FLOOR, MISSILE_COST_SHARE, SILENCE_EVERY, SILENCE_MS } from './boss.data';
+import {
+  MISSILE_COST_FLOOR,
+  MISSILE_COST_SHARE,
+  ROUND_LOSS_CAP_SHARE,
+  SILENCE_EVERY,
+  SILENCE_MS,
+} from './boss.data';
 import type { CarnivalTarget } from './CarnivalTarget';
 import { GOLD_PER_COIN, THIEF_GRAB_DELAY_MS } from './carnival.data';
 import { stealAmount } from './carnivalRules';
-import { missileCost } from './missileRules';
+import { cappedLoss, missileCost } from './missileRules';
 import { HitFeedback } from './HitFeedback';
 import { waterSound } from '../../audio/WaterSound';
 import { THIEF_ESCAPE_WORDS } from './reactions.data';
@@ -72,7 +78,12 @@ export class CarnivalLosses {
       this._fb.oof(0, view.centreX);
       return;
     }
-    const cost = missileCost(s.gold, MISSILE_COST_SHARE, MISSILE_COST_FLOOR);
+    const cost = cappedLoss(
+      missileCost(s.gold, MISSILE_COST_SHARE, MISSILE_COST_FLOOR),
+      s.gold,
+      s.roundLost,
+      ROUND_LOSS_CAP_SHARE,
+    );
     s.gold -= cost;
     s.roundLost += cost;
     if (cost > 0)

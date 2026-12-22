@@ -58,6 +58,8 @@ export const MISSILE_HIT_RADIUS = 38;
 export const MISSILE_GOLD = 8;
 export const MISSILE_COST_SHARE = 0.03;
 export const MISSILE_COST_FLOOR = 20;
+/** A round's losses (thieves and missiles) never take more than this share of the counter. */
+export const ROUND_LOSS_CAP_SHARE = 0.25;
 export const MISSILE_CAP = 16;
 /** A landed missile silences a musician instead on every Nth hit, for this long, ms. */
 export const SILENCE_EVERY = 2;

@@ -25,6 +25,14 @@ export function warnStrength(secondsLeft: number, lead = 2.2): number {
   return Math.min(1, Math.max(0, 1 - (secondsLeft - 1) / (lead - 1)));
 }
 
+/**
+ * What a landed missile may still take when `lost` has already gone this round: losses never pass
+ * `capShare` of what the counter would hold without them (an ignored boss emptied the bank before).
+ */
+export function cappedLoss(cost: number, gold: number, lost: number, capShare: number): number {
+  return Math.max(0, Math.min(cost, Math.floor(capShare * (gold + lost)) - lost));
+}
+
 /** What a landed missile costs: a small share of the coins carried, at least `floor`, never more than are carried. */
 export function missileCost(gold: number, share: number, floor: number): number {
   if (gold <= 0) return 0;
