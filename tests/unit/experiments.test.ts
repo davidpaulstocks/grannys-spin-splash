@@ -52,7 +52,7 @@ describe('the test link', () => {
     expect(forcedArms('?arm=opening:Z', defs)).toEqual({});
     expect(forcedArms('?arm=other:A', defs)).toEqual({});
     expect(forcedArms('', defs)).toEqual({});
-    expect(forcedArms('?arm=opening:faded')).toEqual({});
+    expect(forcedArms('?arm=opening:faded')).toEqual({ opening: 'faded' });
   });
 });
 

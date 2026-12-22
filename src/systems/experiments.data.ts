@@ -56,3 +56,11 @@ export const LIVE_EXPERIMENTS: readonly ExperimentDef[] = BT_TEST ? BT_EXPERIMEN
 
 /** The test link that forces an arm: `?arm=opening:faded` (test links only). */
 export const ARM_PARAM = 'arm';
+
+/** Every experiment a test link may force with `?arm=`, live or not. */
+export const FORCEABLE_EXPERIMENTS: readonly ExperimentDef[] = [
+  ...BT_EXPERIMENTS,
+  OPENING_EXPERIMENT,
+  CONTROL_EXPERIMENT,
+  RETURN_EXPERIMENT,
+];

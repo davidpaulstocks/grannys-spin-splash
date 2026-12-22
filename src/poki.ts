@@ -106,7 +106,6 @@ export async function rewardedBreak(beforeAd?: () => void): Promise<boolean> {
 
 /** Reports a named moment to Poki's dashboard (its funnels are built from these). Names must come from a short fixed list: see systems/funnel.ts. */
 export function measure(category: string, what: string, action: string): void {
-  if (import.meta.env.DEV) console.debug(`[measure] ${category}/${what}/${action}`);
   try {
     sdk()?.measure?.(category, what, action);
   } catch {

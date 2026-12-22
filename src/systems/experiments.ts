@@ -7,7 +7,12 @@
  */
 
 import * as poki from '../poki';
-import { ARM_PARAM, LIVE_EXPERIMENTS, type ExperimentDef } from './experiments.data';
+import {
+  ARM_PARAM,
+  FORCEABLE_EXPERIMENTS,
+  LIVE_EXPERIMENTS,
+  type ExperimentDef,
+} from './experiments.data';
 import { saveManager } from './SaveManager';
 import { pageSearch } from './testSave';
 
@@ -54,7 +59,7 @@ export function assignArm(seed: number, def: ExperimentDef): string {
 /** Parses `?arm=opening:faded` (several allowed, comma-separated) into name to arm, ignoring unknown names or arms. */
 export function forcedArms(
   search: string,
-  defs: readonly ExperimentDef[] = LIVE_EXPERIMENTS,
+  defs: readonly ExperimentDef[] = FORCEABLE_EXPERIMENTS,
 ): Record<string, string> {
   const out: Record<string, string> = {};
   const raw = new URLSearchParams(search).get(ARM_PARAM);
