@@ -8,6 +8,9 @@ import {
   PAY_BASE,
   RAIL_LAYOUTS,
   RAIL_MAX,
+  RAIL_R,
+  HIT_RADIUS_SCALE,
+  RAIL_LAYOUTS_TALL,
 } from '../../src/scenes/carnival/rails/rails.data';
 import { railIcons } from '../../src/scenes/carnival/rails/railIcons';
 import { railsOnFor } from '../../src/scenes/carnival/rails/railsArm';
@@ -15,6 +18,7 @@ import {
   advance,
   isTall,
   chooseRails,
+  resolvePath,
   layoutFor,
   payFor,
   pathClear,
@@ -135,7 +139,7 @@ describe('the layouts on a wide screen', () => {
   const zones = [
     { x: 640, y: 680, r: 200 },
     { x: 1184, y: 150, r: 150 },
-    { x: 640, y: 360, r: 270 },
+    { x: 190, y: 175, r: 132 },
   ];
   it('keep at least three clear rails each, the first two always', () => {
     for (const layout of RAIL_LAYOUTS) {
@@ -151,7 +155,7 @@ describe('the layouts on an upright screen', () => {
   const zones = [
     { x: 640, y: 1099, r: 200 },
     { x: 904, y: -269, r: 150 },
-    { x: 640, y: 320, r: 281 },
+    { x: 380, y: -150, r: 132 },
   ];
   it('is tall, and keeps at least two clear rails in every layout and place', () => {
     expect(isTall(tall)).toBe(true);
@@ -162,5 +166,27 @@ describe('the layouts on an upright screen', () => {
     }
     for (const id of ['garden', 'kitchen', 'workshop', 'toyshop', 'funfair', 'disco'])
       expect(chooseRails(layoutFor(id, 0, true), 2, tall, zones).length).toBe(2);
+  });
+});
+
+describe('the rails sit in the shooting field and are easy to hit', () => {
+  it('has discs with a hit radius of at least 60 px', () => {
+    expect(RAIL_R * HIT_RADIUS_SCALE).toBeGreaterThanOrEqual(60);
+  });
+  it('keeps every upright rail between 36 and 64% of the screen height', () => {
+    // A phone's view: 1558 tall from y -419, the playfield 70 px in from the top, 150 from the bottom.
+    const top = -419;
+    const height = 1558;
+    const tall = { left: 280, right: 1000, top: top + 70, bottom: top + height - 150 };
+    for (const layout of RAIL_LAYOUTS_TALL)
+      for (const def of layout) {
+        const p = resolvePath(def, tall);
+        const ys = p.kind === 'line' ? [p.a.y, p.b.y] : [p.c.y - p.ry, p.c.y + p.ry];
+        for (const y of ys) {
+          const share = (y - top) / height;
+          expect(share).toBeGreaterThan(0.36);
+          expect(share).toBeLessThan(0.64);
+        }
+      }
   });
 });

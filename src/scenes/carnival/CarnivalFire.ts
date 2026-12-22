@@ -59,7 +59,7 @@ export class CarnivalFire {
     private readonly _host: FireHost,
   ) {
     this._bolts = Array.from({ length: BOLT_CAP }, () => ({
-      img: scene.add.image(0, 0, WATER_ART.bomb).setDepth(25).setVisible(false),
+      img: scene.add.image(0, 0, WATER_ART.bomb).setDepth(45).setVisible(false),
       alive: false,
       x: 0,
       y: 0,

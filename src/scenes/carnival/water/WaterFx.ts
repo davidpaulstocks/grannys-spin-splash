@@ -6,12 +6,20 @@ import { waterSound } from '../../../audio/WaterSound';
 import { LOW_POWER } from '../../../config';
 import { ART } from '../carnivalArt';
 import { BOMB, CAPS, CROWN, DROPS, PUDDLE, SPLAT } from './waterBomb.data';
-import { dropCount, splatScale, stainAlpha, stainDrips, stainPop } from './waterBombRules';
+import {
+  dropCount,
+  fitStain,
+  splatScale,
+  stainAlpha,
+  stainDrips,
+  stainPop,
+} from './waterBombRules';
 import { BAKED_SCALE } from '../../../utils/bake';
 import { makeBits, moveBits, type Anchor, type Bit } from './waterBits';
 import { WATER_ART, bakeWaterArt } from './waterTextures';
 
-const DEPTH = 31;
+/** Above the Gong (40, 41), its frame and every prop (up to 23), under the text (60). */
+const DEPTH = 46;
 export type { Anchor };
 
 export class WaterFx {
@@ -81,7 +89,17 @@ export class WaterFx {
   ): void {
     const k = splatScale(chain, size);
     this._crown(x, y, tint, k * CROWN.baseScale);
-    if (anchor) this._stain(x, y, tint, k, anchor);
+    if (anchor)
+      this._stain(
+        x,
+        y,
+        tint,
+        fitStain(
+          this._splats.filter((b) => b.on).map((b) => b.s0),
+          k,
+        ),
+        anchor,
+      );
     const n = dropCount(chain, this._low);
     const back = angle + Math.PI;
     for (let i = 0; i < n; i++) {
@@ -175,8 +193,9 @@ export class WaterFx {
   }
 
   private _stain(x: number, y: number, tint: number, k: number, anchor: Anchor): void {
-    const b = this._take(this._splats);
-    if (!b) return;
+    const b =
+      this._take(this._splats) ??
+      this._splats.reduce((o, v) => (v.t > o.t ? v : o), this._splats[0] as Bit);
     this._variant = (this._variant + 1) % SPLAT.variants;
     this._start(b, x, y, tint, SPLAT.lifeS);
     b.img.setTexture(WATER_ART.splat(this._variant));

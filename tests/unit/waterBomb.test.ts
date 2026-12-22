@@ -104,3 +104,24 @@ describe('sling range', () => {
     expect(reached.end.y).toBeGreaterThan(150);
   });
 });
+
+describe('splat size and coverage', () => {
+  it('keeps splats small, fading within about 1.3 s', async () => {
+    const { SPLAT, CROWN } = await import('../../src/scenes/carnival/water/waterBomb.data');
+    const { splatScale } = await import('../../src/scenes/carnival/water/waterBombRules');
+    expect(splatScale(24)).toBeLessThan(0.8);
+    expect(SPLAT.lifeS).toBeLessThanOrEqual(1.3);
+    expect(SPLAT.lifeS * SPLAT.holdShare).toBeCloseTo(0.4, 1);
+    expect(CROWN.baseScale).toBeLessThan(0.7);
+  });
+  it('squeezes a new stain so a long chain cannot cover the screen', async () => {
+    const { fitStain } = await import('../../src/scenes/carnival/water/waterBombRules');
+    const { SPLAT } = await import('../../src/scenes/carnival/water/waterBomb.data');
+    expect(fitStain([], 0.7)).toBe(0.7);
+    const live = Array.from({ length: 9 }, () => 0.7);
+    const k = fitStain(live, 0.7);
+    expect(k).toBeLessThan(0.7);
+    expect(k).toBeGreaterThanOrEqual(SPLAT.minScale);
+    expect(fitStain([1.5, 1.5], 0.7)).toBe(SPLAT.minScale);
+  });
+});

@@ -56,3 +56,11 @@ export function pouchSquash(ms: number, power: number): Squash {
   const amp = POUCH.wobble + POUCH.wobblePower * p;
   return { along: 1 + 0.1 * p + amp * w, across: 1 - 0.05 * p - amp * w };
 }
+
+/** The scale a new stain may have so the live ones (`live` scales) stay within the area budget; never under the minimum. */
+export function fitStain(live: readonly number[], k: number): number {
+  const used = live.reduce((a, v) => a + v * v, 0);
+  const room = SPLAT.areaBudget - used;
+  if (room >= k * k) return k;
+  return Math.max(SPLAT.minScale, Math.min(k, Math.sqrt(Math.max(0, room))));
+}
