@@ -74,6 +74,12 @@ export class CarnivalFire {
     this._space = input.keyboard?.addKey(SPACE_KEY) ?? null;
   }
 
+  /** Sets where bursts are made and the blaster's water colour. */
+  useWater(water: WaterFx, tint?: number): void {
+    this.water = water;
+    if (tint !== undefined) this.bombTint = tint;
+  }
+
   /** The hosts' view of the scene (what a bolt may hit, where it leaves). */
   get host(): FireHost {
     return this._host;
