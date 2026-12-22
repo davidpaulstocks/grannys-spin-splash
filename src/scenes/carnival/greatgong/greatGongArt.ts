@@ -4,6 +4,7 @@ import type Phaser from 'phaser';
 
 import { bakeGraphics } from '../../../utils/bake';
 import { COLOUR, shade } from '../../../utils/colour';
+import { addPictureDecoded } from '../../../utils/decodeAhead';
 import { loadPictures } from '../../../utils/onDemandArt';
 import { GG_PICTURE } from './greatGong.data';
 
@@ -15,17 +16,29 @@ const FB_HALF = 256;
 
 /** Starts fetching the painted gong (no wait; the gong uses the stand-in until it is in). */
 export function loadGongPicture(scene: Phaser.Scene): void {
-  loadPictures(scene, [GG_PICTURE], () => undefined);
+  // Decoded off the game's thread: it arrives in the first seconds of play.
+  addPictureDecoded(scene, GG_PICTURE.key, GG_PICTURE.path, () =>
+    loadPictures(scene, [GG_PICTURE], () => undefined),
+  );
 }
 
 /** The texture to show: the painted gong when it is in, else the stand-in. */
 export function gongTexture(scene: Phaser.Scene): string {
-  bakeGongArt(scene);
-  return scene.textures.exists(GG_PICTURE.key) ? GG_PICTURE.key : FALLBACK_KEY;
+  bakeShockRing(scene);
+  if (scene.textures.exists(GG_PICTURE.key)) return GG_PICTURE.key;
+  // The stand-in is a 512 px square (four times that in canvas pixels on a sharp screen): only made when it is shown.
+  bakeFallback(scene);
+  return FALLBACK_KEY;
 }
 
-/** Bakes the stand-in (a bronze disc with a sun in a plain wooden frame) and the gold shockwave ring (idempotent). */
+/** Bakes the stand-in and the shockwave ring (idempotent). */
 export function bakeGongArt(scene: Phaser.Scene): void {
+  bakeFallback(scene);
+  bakeShockRing(scene);
+}
+
+/** The stand-in: a bronze disc with a sun in a plain wooden frame. */
+function bakeFallback(scene: Phaser.Scene): void {
   bakeGraphics(scene, FALLBACK_KEY, FB_HALF, (g) => {
     const wood = 0x8a4f2b;
     g.fillStyle(COLOUR.ink, 1).fillRoundedRect(-240, -230, 480, 460, 24);
@@ -38,6 +51,10 @@ export function bakeGongArt(scene: Phaser.Scene): void {
     g.fillStyle(shade(COLOUR.sunnyGold, 1.25), 1).fillCircle(0, 0, 40);
     g.fillStyle(0xffffff, 0.6).fillCircle(-40, -44, 12);
   });
+}
+
+/** The gold shockwave ring (idempotent): also baked ahead by the warm-up. */
+export function bakeShockRing(scene: Phaser.Scene): void {
   bakeGraphics(scene, SHOCK_RING_KEY, SHOCK_RING_HALF, (g) => {
     for (let i = 0; i < 6; i++) {
       g.lineStyle(26 - i * 4, COLOUR.sunnyGold, 0.1 + i * 0.12);

@@ -1,14 +1,23 @@
-/** The scene is built: tell the funnel, drop the loading screen, quiet the scenes never started (see idleSceneInput) and expose the scene to the dev checks. */
+/** The scene is built: tell the funnel, drop the loading screen, start the warm-up (first-use shapes baked a few a frame), guard against a turned phone and a hidden tab, quiet the scenes never started (see idleSceneInput) and expose the scene to the dev checks. */
 
 import type Phaser from 'phaser';
 
 import { carnivalStarted } from '../../systems/funnelCarnival';
 import { hideLoadingScreen } from '../../systems/loadingScreen';
 import { quietIdleScenes } from '../../utils/idleSceneInput';
+import { TEST_LINKS_ENABLED } from '../../systems/testSave';
+import { quietWhileHidden, restartOnTurn } from './sceneGuards';
+import { warmCarnival } from './warm/warmUp';
 
 export function announceReady(scene: Phaser.Scene): void {
   carnivalStarted();
   hideLoadingScreen();
   quietIdleScenes(scene.game);
+  warmCarnival(scene);
+  restartOnTurn(scene);
+  quietWhileHidden(scene);
   (window as unknown as { __carnivalScene?: Phaser.Scene }).__carnivalScene = scene;
+  // The performance read-out, `__carnivalPerf()`: development and test-link builds only.
+  if (import.meta.env.DEV || TEST_LINKS_ENABLED)
+    void import('../../dev/carnivalPerf').then((m) => m.installCarnivalPerf(scene));
 }

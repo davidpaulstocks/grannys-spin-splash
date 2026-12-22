@@ -12,6 +12,7 @@ export class CarnivalAudio {
   private _level = 0;
   private _hits = 0;
   private _on = false;
+  private _starting: ReturnType<typeof setTimeout> | null = null;
   /** The climax: the band is silent but for the heartbeat the cage plays. */
   hush = false;
 
@@ -22,8 +23,12 @@ export class CarnivalAudio {
       { length: BAND_SEATS },
       (_, i) => (i / (BAND_SEATS - 1) - 0.5) * PAN_SPREAD,
     );
-    audioOrchestra.start(worldId, pans);
     this._on = true;
+    // Seating the band (voices, effects) is several ms: done in the task after the world's build, not in it.
+    this._starting = setTimeout(() => {
+      this._starting = null;
+      audioOrchestra.start(worldId, pans);
+    }, 0);
   }
 
   /** A hit sounds: the scale climbs with the chain, the seat answers if it was an instrument. */
@@ -60,6 +65,8 @@ export class CarnivalAudio {
 
   stop(): void {
     this._on = false;
+    if (this._starting !== null) clearTimeout(this._starting);
+    this._starting = null;
     waterSound.setFiring(false);
     audioOrchestra.stop();
   }

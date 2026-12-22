@@ -7,6 +7,7 @@
 
 import type Phaser from 'phaser';
 
+import { setTextOnce } from '../../../utils/textOnce';
 import { textStyle } from '../../../utils/typography';
 import { view } from '../../../utils/view';
 import { BOTTOM_STRIP_PX, TOP_STRIP_PX } from '../carnival.data';
@@ -22,9 +23,13 @@ import {
   type WordArea,
   type WordClass,
 } from './wordRules';
+import { WordSizes } from './wordSize';
 
-/** Pooled texts: the cap plus room for words fading out after being pushed off. */
-const POOL = WORDS.cap + 4;
+/**
+ * Pooled texts: the cap, room for words fading out after being pushed off, and a few more that
+ * keep the last words drawn so the next "+10" or "x3" is shown without being drawn again.
+ */
+const POOL = WORDS.cap + 11;
 /** Size of each kind against the base type (one scale, one outline, for every word). */
 const SCALE: Record<WordClass, number> = { chain: 0.8, pop: 0.85, word: 1, big: 1.35 };
 const LIFE_S: Record<WordClass, number> = { chain: 0.6, pop: 0.75, word: 0.8, big: 1.1 };
@@ -37,6 +42,8 @@ const MERGE_SWELL = 0.25;
 interface Slot {
   readonly text: Phaser.GameObjects.Text;
   id: number;
+  /** When it was last put up (the id it had): the free text used longest ago is the one overwritten. */
+  used: number;
   on: boolean;
   /** Fading out, no longer counted. */
   out: boolean;
@@ -49,32 +56,63 @@ interface Slot {
 export class WordStage {
   private readonly _slots: Slot[];
   private _ids = 0;
+  /** Sizes of words already drawn once, so a word that is skipped or summed is not drawn to be measured. */
+  private readonly _sizes = new WordSizes();
 
-  constructor(scene: Phaser.Scene) {
-    this._slots = Array.from({ length: POOL }, () => ({
-      text: scene.add
+  /**
+   * The texts are made as they are first needed, not all with the scene: each is a canvas and a
+   * texture, and nine of them were a tenth of the work of building a world.
+   */
+  constructor(private readonly _scene: Phaser.Scene) {
+    this._slots = [];
+  }
+
+  /**
+   * A free text for `str` in `colour`: one that already shows exactly that (drawing a word and
+   * sending it to the graphics chip is most of what a hit costs, and the same few words come
+   * round again and again), else a new one while there is room, else the one used longest ago.
+   */
+  private _free(str: string, colour: string): Slot | null {
+    let oldest: Slot | null = null;
+    for (const s of this._slots) {
+      if (s.on) continue;
+      if (s.text.text === str && s.text.style.color === colour) return s;
+      if (!oldest || s.used < oldest.used) oldest = s;
+    }
+    if (this._slots.length >= POOL) return oldest;
+    const slot: Slot = {
+      text: this._scene.add
         .text(0, 0, '', textStyle('displayM', '#FFC93C', '#1F2138'))
         .setOrigin(0.5)
         .setDepth(DEPTH_TEXT)
         .setVisible(false),
       id: 0,
+      used: 0,
       on: false,
       out: false,
-      cls: 'word' as WordClass,
+      cls: 'word',
       life: 0,
       max: 1,
       swell: 0,
-    }));
+    };
+    this._slots.push(slot);
+    return slot;
   }
 
   /** A word that floats up and fades at (x, y), if it earns its place. */
   float(x: number, y: number, str: string, colour: string, big: boolean): void {
     const cls = classify(str, big);
-    const free = this._slots.find((s) => !s.on);
-    if (!free) return;
-    // Measure it at its size before deciding where it may stand.
-    free.text.setText(str).setScale(SCALE[cls]);
-    const ask = { cls, text: str, x, y, w: free.text.displayWidth, h: free.text.displayHeight };
+    // Its size before deciding where it may stand: remembered, or drawn once (in its colour) to find out.
+    let size = this._sizes.get(str);
+    let free: Slot | null = null;
+    if (!size) {
+      free = this._free(str, colour);
+      if (!free) return;
+      setTextOnce(free.text, str, colour);
+      size = { w: free.text.width, h: free.text.height };
+      this._sizes.set(str, size);
+    }
+    const ask = { cls, text: str, x, y, w: size.w * SCALE[cls], h: size.h * SCALE[cls] };
     const plan = planWord(ask, this._live(), this._area());
     if (plan.act === 'skip') return;
     if (plan.act === 'merge') {
@@ -92,14 +130,18 @@ export class WordStage {
         s.life = Math.max(s.life, s.max - OUT_S);
       }
     }
+    free ??= this._free(str, colour);
+    if (!free) return;
     free.on = true;
     free.out = false;
     free.id = ++this._ids;
+    free.used = free.id;
     free.cls = cls;
     free.life = 0;
     free.max = LIFE_S[cls];
     free.swell = 0;
-    free.text.setColor(colour).setPosition(plan.x, plan.y).setAlpha(1).setVisible(true);
+    setTextOnce(free.text, str, colour);
+    free.text.setScale(SCALE[cls]).setPosition(plan.x, plan.y).setAlpha(1).setVisible(true);
   }
 
   /** Steps the words by `dt` real seconds. */

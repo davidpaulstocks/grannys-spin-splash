@@ -175,6 +175,11 @@ export class WaterSound {
     this._impacts.play(ctx, master, material, pan, strength, midi, performance.now());
   }
 
+  /** Builds the noise and the spray chain now if the sound system is up, so the first shot does not pay for them. */
+  prime(): void {
+    this._ensure();
+  }
+
   /** Builds the always-running spray chain on first use (needs the AudioContext, so not at construction). */
   private _ensure(): AudioContext | null {
     const ctx = audioBus.context;
