@@ -93,6 +93,10 @@ const ROWS: readonly Row[] = [
   ['gnome', v('gnome'), 'baddie', 'bounce', 140, 2, 2, 240, 28, 3, 5, false],
   ['parrot', v('parrot'), 'baddie', 'zigzag', 130, 2, 0, 380, 26, 2, 5, false],
   ['dodgem', v('dodgem'), 'baddie', 'dash', 150, 3, 0, 620, 34, 3, 5, false],
+  // The regulars (R1): the funny household things that turn up in every world.
+  ['sock_puppet', r('sock_puppet'), 'plain', 'bounce', 120, 1, 0, 260, 14, 2, 7, false],
+  ['rubber_chicken', r('rubber_chicken'), 'plain', 'arc', 150, 1, 0, 400, 16, 2, 6, false],
+  ['chatter_teeth', r('chatter_teeth'), 'baddie', 'dash', 110, 1, 0, 560, 22, 2, 6, false],
   // Weight 0: only the Gong's rare roll throws it (gong/gong.data.ts).
   // The regulars (R0): painted idle and flung pictures, the first things anyone shoots.
   ['dust_bunny', r('dust_bunny'), 'baddie', 'bounce', 130, 1, 0, 230, 14, 1, 9, false],

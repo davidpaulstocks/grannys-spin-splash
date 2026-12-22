@@ -8,6 +8,9 @@ export const REGULAR_IDS = [
   'mop',
   'tumble_dryer',
   'penny_pincher',
+  'sock_puppet',
+  'rubber_chicken',
+  'chatter_teeth',
 ] as const;
 export type RegularId = (typeof REGULAR_IDS)[number];
 

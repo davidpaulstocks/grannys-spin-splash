@@ -274,6 +274,17 @@
         "penny_pincher_flung"
       ],
       "dilate": 3
+    },
+    "sheet-r1a": {
+      "ids": [
+        "sock_puppet",
+        "rubber_chicken",
+        "chatter_teeth",
+        "sock_puppet_flung",
+        "rubber_chicken_flung",
+        "chatter_teeth_flung"
+      ],
+      "dilate": 3
     }
   }
 }
