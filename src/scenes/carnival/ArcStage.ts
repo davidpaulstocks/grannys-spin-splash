@@ -4,30 +4,32 @@ import Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../../assets/keys';
 import { view } from '../../utils/view';
-import { CAGE_PICTURES } from '../show/cageArt';
 import {
   ARC_CELEBRATE_MS,
   FLASH_MS,
   FLASH_TINT,
-  GLIDE_PX,
   LIT_DEPTH,
-  PRESENCE_SCALE,
-  CAGE_ASPECT,
   CAGE_DROP_FROM_PX,
-  CAGE_HEIGHT_SHARE,
   CREATURE_SHARE,
   DRAIN_ALPHA,
   DRAIN_TINT,
-  PADLOCK_ASPECT,
-  PADLOCK_HEIGHT_SHARE,
-  PADLOCK_X_SHARES,
-  PADLOCK_Y_SHARE,
 } from './arc.data';
-import { CAGE } from './carnival.data';
 import { dropAway, swellAway } from './arcMotion';
 import { ArcCreature } from './ArcCreature';
+import { placeLocks } from './arcLocks';
+import { buildCagePictures, cageBoxOf } from './arcPictures';
 import { ArcWarden } from './ArcWarden';
 import { dropK, drainK, swoopK } from './arcRules';
+import {
+  FINAL_SCALE,
+  LIT_SCALE,
+  finalSpot,
+  focusEase,
+  homeSpot,
+  lerp,
+  stepFocus,
+  type CageFrame,
+} from './cageLayout';
 import type { Bounds } from './behaviours';
 import { ART } from './carnivalArt';
 import { targetDef } from './targets.data';
@@ -41,8 +43,13 @@ export class ArcStage {
   private readonly _creature: ArcCreature;
   private readonly _locks: (Phaser.GameObjects.Image | null)[] = [];
   private readonly _warden: ArcWarden;
-  private readonly _cx: number;
-  private readonly _cy: number;
+  private _cx: number;
+  private _cy: number;
+  private readonly _home: { x: number; y: number };
+  private readonly _final: { x: number; y: number };
+  private _focus = false;
+  private _caged = false;
+  private _focusK = 0;
   private readonly _h: number;
   private _broken = 0;
   private _free = false;
@@ -64,39 +71,47 @@ export class ArcStage {
     bounds: Bounds,
     bossDef = 'boss_bloomers',
   ) {
-    const has = (k: string): boolean => _scene.textures.exists(k);
-    this._h = Math.min(420, (bounds.bottom - bounds.top) * CAGE_HEIGHT_SHARE);
-    this._cx = view.centreX;
-    this._cy = bounds.top + (bounds.bottom - bounds.top) * 0.5;
+    const frame: CageFrame = {
+      left: view.left,
+      centreX: view.centreX,
+      top: bounds.top,
+      bottom: bounds.bottom,
+      portrait: view.portrait,
+    };
+    const home = homeSpot(frame);
+    const fin = finalSpot(frame);
+    this._h = home.h;
+    this._home = { x: home.x, y: home.y };
+    this._final = { x: fin.x, y: fin.y };
+    this._cx = home.x;
+    this._cy = home.y;
     this._dim = _scene.add
       .image(view.centreX, view.centreY, ART.dim)
       .setDepth(D.dim)
       .setTint(DRAIN_TINT)
       .setAlpha(0);
     this._dim.setDisplaySize(view.width * 1.2, view.height * 1.2);
-    const cageOk = CAGE_PICTURES.every((p) => has(p.key));
-    const back = CAGE_PICTURES[0];
-    const front = CAGE_PICTURES[1];
-    const lock = CAGE_PICTURES[2];
-    const cw = this._h * CAGE_ASPECT;
-    this._back = cageOk && back ? _scene.add.image(0, 0, back.key).setDepth(D.back) : null;
-    this._front = cageOk && front ? _scene.add.image(0, 0, front.key).setDepth(D.front) : null;
-    for (const img of [this._back, this._front]) img?.setDisplaySize(cw, this._h).setVisible(false);
+    const parts = buildCagePictures(_scene, this._h, D);
+    this._back = parts.back;
+    this._front = parts.front;
     this._cageSX = this._back?.scaleX ?? 1;
     this._cageSY = this._back?.scaleY ?? 1;
     this._creature = new ArcCreature(_scene, placeId, this._h, CREATURE_SHARE, D.creature);
-    PADLOCK_X_SHARES.forEach(() => {
-      const l =
-        cageOk && lock ? _scene.add.image(0, 0, lock.key).setDepth(D.lock).setVisible(false) : null;
-      l?.setDisplaySize(
-        this._h * PADLOCK_HEIGHT_SHARE * PADLOCK_ASPECT,
-        this._h * PADLOCK_HEIGHT_SHARE,
-      );
-      this._locks.push(l);
-    });
+    this._locks.push(...parts.locks);
     const art = targetDef(bossDef).art;
     const wk = art.type === 'visitor' ? SPRITE_KEYS.visitor(art.id) : '';
-    this._warden = new ArcWarden(_scene, wk || null, this._cx, this._h * 0.7, D.warden);
+    this._warden = new ArcWarden(
+      _scene,
+      wk || null,
+      this._cx,
+      Math.max(this._h * 1.1, 150),
+      D.warden,
+    );
+  }
+
+  /** The cage is on stage (dropped in, not yet burst). */
+  get isCaged(): boolean {
+    return this._caged;
   }
 
   get broken(): number {
@@ -122,11 +137,12 @@ export class ArcStage {
 
   /** The cage's middle and half-size, for the fat hit-box of the final spray. */
   cageCentre(): { x: number; y: number; r: number } {
-    return { x: this._cx, y: this._cy + this._pres * GLIDE_PX, r: this._h * 0.55 * this._m };
+    return { x: this._cx, y: this._cy, r: this._h * 0.55 * this._m };
   }
 
   private get _m(): number {
-    return 1 + (PRESENCE_SCALE - 1) * this._pres;
+    const lit = 1 + (LIT_SCALE - 1) * this._pres;
+    return lerp(lit, FINAL_SCALE, focusEase(this._focusK));
   }
 
   /** How far forward the cage stands (0 to 1). */
@@ -177,14 +193,7 @@ export class ArcStage {
 
   /** The cage's box and layer keys, for the rig's shatter (null with no painted cage). */
   cageBox(): { x: number; footY: number; w: number; h: number; keys: string[] } | null {
-    if (!this._back || !this._front) return null;
-    return {
-      x: this._back.x,
-      footY: this._back.y + (this._h * this._m) / 2,
-      w: this._h * CAGE_ASPECT * this._m,
-      h: this._h * this._m,
-      keys: [this._back.texture.key, this._front.texture.key],
-    };
+    return cageBoxOf(this._back, this._front, this._h, this._m);
   }
 
   /** Hides the cage layers and locks at once (the rig replaces them with flying pieces). */
@@ -200,6 +209,11 @@ export class ArcStage {
 
   get creaturePoint(): { x: number; y: number } {
     return { x: this._cx, y: this._cy };
+  }
+
+  /** The climax: the cage travels from its corner to the upper-middle (false sends it home). */
+  setFocus(on: boolean): void {
+    this._focus = on;
   }
 
   /** Keeps the creature off the stage until the cage is down. */
@@ -229,12 +243,16 @@ export class ArcStage {
   /** How drained the place still is (0 once freed). */
   update(dt: number, ms: number, locks: number): void {
     this._age += dt;
+    this._focusK = stepFocus(this._focusK, this._focus, dt);
+    const e = focusEase(this._focusK);
+    this._cx = lerp(this._home.x, this._final.x, e);
+    this._cy = lerp(this._home.y, this._final.y, e);
     const cageK = this._free ? 1 : dropK(ms);
     const m = this._m;
     const hh = this._h * m;
-    const cageY =
-      this._cy - (1 - cageK) * CAGE_DROP_FROM_PX * (this._free ? 0 : 1) + this._pres * GLIDE_PX;
+    const cageY = this._cy - (1 - cageK) * CAGE_DROP_FROM_PX * (this._free ? 0 : 1);
     const caged = !this._free && cageK > 0;
+    this._caged = caged;
     const jx = this._shake > 0 ? (Math.random() - 0.5) * 2 * this._shake : 0;
     const jy = this._shake > 0 ? (Math.random() - 0.5) * this._shake : 0;
     for (const img of [this._back, this._front])
@@ -257,18 +275,14 @@ export class ArcStage {
         this._cower,
         this._holdCreature && !caged,
       );
-    this._locks.forEach((l, i) => {
-      if (!l || i < this._broken) return;
-      l.setVisible(caged);
-      l.setPosition(
-        this._cx + jx + ((PADLOCK_X_SHARES[i] ?? 0.5) - 0.5) * hh * CAGE_ASPECT,
-        cageY + jy - hh / 2 + hh * PADLOCK_Y_SHARE,
-      );
-      const lit = i === this._lit;
-      const base = (hh * PADLOCK_HEIGHT_SHARE) / l.height;
-      l.setScale(base * (lit ? 1.12 + 0.14 * Math.sin(this._age * CAGE.pulseHz * 6.28) : 1));
-      if (lit) l.setTint(0xffe27a).setAngle(Math.sin(this._age * 40) * 4);
-      else l.clearTint().setAngle(0);
+    placeLocks(this._locks, {
+      broken: this._broken,
+      lit: this._lit,
+      caged,
+      x: this._cx + jx,
+      y: cageY + jy,
+      hh,
+      age: this._age,
     });
     if (!this._free) {
       const drain = drainK(ms) * (1 - locks * 0.3);

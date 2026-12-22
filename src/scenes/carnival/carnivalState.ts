@@ -55,3 +55,11 @@ export function newCarnivalState(): CarnivalState {
     payMul: 1,
   };
 }
+
+/** A fresh round in the same run: the round counter climbs and the round's own counters start again. */
+export function startNextRound(s: CarnivalState): void {
+  s.round++;
+  s.roundGold = 0;
+  s.roundMs = 0;
+  s.drenches = 0;
+}

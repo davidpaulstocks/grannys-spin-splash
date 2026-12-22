@@ -33,7 +33,13 @@ const MOVES: Record<
   stick: { dx: 46, dy: -46, ms: 700, yoyo: true, hold: 200 },
 };
 
-export class FirstHand {
+/** What the scene needs of a hint: it can be told the first shot has gone. */
+export interface HintHand {
+  dismiss(): void;
+  update?(runMs: number): void;
+}
+
+export class FirstHand implements HintHand {
   private _img: Phaser.GameObjects.Image | null = null;
 
   /** The hint shows the gesture of the scheme in use: a press (tap, flick), a pull back (sling), a thumb on the stick. */

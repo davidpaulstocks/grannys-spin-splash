@@ -136,8 +136,8 @@ export const CAGE = {
   finalIdleMs: 500,
   finalDecayPerS: 0.1,
   /** The fat hit-box round a lit lock, and extra reach for the aim's pull toward it. */
-  lockHitRadius: 120,
-  lockAssistRadius: 180,
+  lockHitRadius: 95,
+  lockAssistRadius: 130,
   finalAssistPad: 140,
   /** Crack stages of the final cage (the bars chip a stage at a time). */
   crackStages: 6,
@@ -150,7 +150,7 @@ export const CAGE = {
   /** Camera push on the cage and the dark round it (0 to 1). */
   pushZoom: 1.15,
   /** The lit-lock spotlight: dark over the world (0 to 1 of the dim), the cage's depth, and the hit-box and ring as shares of the cage's size. */
-  spotDim: 0.8,
+  spotDim: 0.3,
   spotDepth: 40,
   cageHitShare: 0.9,
   ringShare: 0.55,

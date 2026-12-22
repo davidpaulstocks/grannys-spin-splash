@@ -17,6 +17,7 @@ export const HOOP = {
   /** Where it hangs (on the wall's edge), best first: `up` is the rim's height above the floor line. */
   slots: [
     { side: 'left', fromEdge: 130, up: 290 },
+    { side: 'left', fromEdge: 130, up: 230 },
     { side: 'left', fromEdge: 130, up: 200 },
     { side: 'right', fromEdge: 130, up: 200 },
     { side: 'left', fromEdge: 130, up: 520 },

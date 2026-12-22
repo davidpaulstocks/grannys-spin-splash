@@ -8,11 +8,10 @@
 import Phaser from 'phaser';
 
 import { DEFAULT_GUN_ID, GUN_DEFS } from '../../entities/gun/gun.data';
-import { drawWorldBackground } from '../../entities/world/worldBackgrounds';
+import { drawWorldBackground, preloadWorldThumb } from '../../entities/world/worldBackgrounds';
 import { queueCarnivalArt } from './carnivalLoad';
-import { carnivalStarted } from '../../systems/funnelCarnival';
 import { saveManager } from '../../systems/SaveManager';
-import { hideLoadingScreen } from '../../systems/loadingScreen';
+import { announceReady } from './announceReady';
 import { BAKED_SCALE } from '../../utils/bake';
 import { view } from '../../utils/view';
 import { bakeCarnivalArt, ART } from './carnivalArt';
@@ -30,19 +29,21 @@ import { DramaRig } from './rig/DramaRig';
 import { RigLoop } from './rig/RigLoop';
 import { CAGING, DRAMA_CAST } from './rig/drama.data';
 import { CageController } from './CageController';
-import { FirstHand } from './FirstHand';
+import { nextPlaceId } from './freed/freedRules';
+import type { HintHand } from './FirstHand';
+import { makeHand } from './sceneParts';
 import { ColdOpen } from './coldopen/ColdOpen';
 import { coldOpenOn } from './coldopen/coldOpenArm';
 import { queueColdOpenArt } from './coldopen/coldOpenLoad';
 import { Lane4 } from './idle/Lane4';
 import { fireHost, type ScenePieces } from './sceneHosts';
 import { ArcStage } from './ArcStage';
+import { fuseHostFor } from './fuse/fuseHostFor';
 import { FuseStage } from './fuse/FuseStage';
 import type { FuseHost } from './fuse/fuseHost.types';
 import { fuseArmOn } from './fuse/fuseArm';
 import { HittableBuilder } from './HittableBuilder';
 import { TargetField } from './TargetField';
-import { SINGER_DEF_IDS } from './targets.data';
 import { WaveDirector } from './waveDirector';
 import { CarnivalExtras } from './CarnivalExtras';
 import { BarrelRig } from '../show/rig/BarrelRig';
@@ -78,7 +79,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
   protected _fuse: FuseStage | null = null;
   protected _rigId: string | null = null;
   protected _cross!: Phaser.GameObjects.Image;
-  protected _hand: FirstHand | null = null;
+  protected _hand: HintHand | null = null;
   protected _lane4: Lane4 | null = null;
   protected _bounds!: Bounds;
   protected readonly _pool = new HittableBuilder();
@@ -92,14 +93,14 @@ export abstract class CarnivalBase extends Phaser.Scene {
     super(CARNIVAL_SCENE);
   }
 
-  init(data: { placeId?: string; rig?: string }): void {
+  init(data: { placeId?: string; rig?: string; gold?: number }): void {
     this._rigId = data.rig ?? null;
     const cast = DRAMA_CAST.find((c) => c.id === data.rig) ?? DRAMA_CAST[0];
     this._placeId = data.rig && cast ? cast.creaturePlace : (data.placeId ?? 'garden');
     this._built = false;
     this._boss = null;
     this._extras = null;
-    Object.assign(this.state, newCarnivalState());
+    Object.assign(this.state, { ...newCarnivalState(), gold: data.gold ?? 0 });
   }
 
   create(): void {
@@ -110,6 +111,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
       this,
       () => {
         if (gun) queueCarnivalArt(this, this._placeId, gun);
+        preloadWorldThumb(this, nextPlaceId(this._placeId) ?? '');
         if (coldOpenOn()) queueColdOpenArt(this);
       },
       () => this._build(),
@@ -197,14 +199,11 @@ export abstract class CarnivalBase extends Phaser.Scene {
     this.input.setDefaultCursor('none');
     if (this._rigId) this._loop = new RigLoop(this._drama, () => (this._arc = this._remakeArc()));
     else this._startOpening();
-    if (!this._rigId && !this._coldOpen)
-      this._hand = new FirstHand(this, this._fire.scheme.variant);
+    if (!this._rigId) this._hand = makeHand(this, this._fire, this.state, this._coldOpen);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this._shutdown());
     this._built = true;
-    carnivalStarted();
     this._bt = attachBreakthrough(this);
-    hideLoadingScreen();
-    (window as unknown as { __carnivalScene?: CarnivalBase }).__carnivalScene = this;
+    announceReady(this);
   }
 
   protected _pieces(): ScenePieces {
@@ -272,20 +271,16 @@ export abstract class CarnivalBase extends Phaser.Scene {
   }
 
   protected _fuseHost(): FuseHost {
-    return {
+    return fuseHostFor({
       scene: this,
       state: this.state,
       audio: this._audio,
       fx: () => this._fx,
       hud: () => this._hud,
-      pay: (g, x, y) => this._hits.pay(g, x, y, true),
-      spawnSinger: (x, y) => {
-        const id = SINGER_DEF_IDS.includes(`singer_${this._placeId}`)
-          ? `singer_${this._placeId}`
-          : 'singer_garden';
-        this._field.spawn(id, { speedScale: 1, hpScale: 1, at: { x, y } });
-      },
-    };
+      hits: () => this._hits,
+      field: () => this._field,
+      placeId: this._placeId,
+    });
   }
 
   protected _begin(): void {

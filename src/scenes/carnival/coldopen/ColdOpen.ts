@@ -123,6 +123,13 @@ export class ColdOpen {
     return arcClockMs(this._s);
   }
 
+  /** Where the villain hangs while the opening waits for the first press (null once he has been hit), for the sling lesson to aim at. */
+  heroPoint(): { x: number; y: number } | null {
+    return this._gone || this._s.sinceImpactMs !== null
+      ? null
+      : { x: this._actor.box.x, y: this._actor.box.y };
+  }
+
   /** A target was popped: the first treat pays out the lent blaster. */
   onKill(kind: string): void {
     if (kind === 'treat' && this._s.sinceImpactMs !== null) this._lend.start();

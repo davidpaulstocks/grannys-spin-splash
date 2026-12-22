@@ -1,18 +1,16 @@
 /** The keep-clear zones fixtures and the thief's perch avoid: the rails' muzzle and Gong, and the cage at rest (not as large as it grows when it steps forward). */
 
 import { view } from '../../../utils/view';
-import { CAGE_HEIGHT_SHARE } from '../arc.data';
+import { homeSpot } from '../cageLayout';
 import type { Box } from '../hidden/hiddenRules';
 import { FUSE_BOTTOM_PX, FUSE_MARGIN_PX, FUSE_SIZE_PX } from '../fuse/fuses.data';
 import { PROP_PORTRAIT_INSET_PX, PROP_PORTRAIT_RISE_PX, PROP_SLOT_PX } from '../fuse/sheet.data';
-import { CAGE_ZONE_PAD } from '../rails/rails.data';
 import type { Rect } from './fixtureRules';
 import type { Zone } from '../rails/railRules';
 import { railZones } from '../rails/railZones';
 
-/** The cage's radius is 0.55 of its height, which is half the field (never over 420 px). */
+/** The cage's radius is 0.55 of its height. */
 const CAGE_RADIUS_SHARE = 0.55;
-const CAGE_MAX_PX = 420;
 /** The five-lock meter down the right post: its half width, half height and how far below the field's top it starts, px. */
 const METER_HALF_W = 50;
 const METER_HALF_H = 150;
@@ -22,7 +20,13 @@ const METER_TOP_PX = 90;
 const PORTRAIT_RIG_ZONE = { below: 40, r: 200 } as const;
 
 export function restingZones(box: Box): Zone[] {
-  const h = Math.min(CAGE_MAX_PX, (box.bottom - box.top) * CAGE_HEIGHT_SHARE);
+  const home = homeSpot({
+    left: view.left,
+    centreX: view.centreX,
+    top: box.top,
+    bottom: box.bottom,
+    portrait: view.portrait,
+  });
   const rig: Zone[] = view.portrait
     ? [{ x: view.centreX, y: box.bottom + PORTRAIT_RIG_ZONE.below, r: PORTRAIT_RIG_ZONE.r }]
     : [];
@@ -30,9 +34,9 @@ export function restingZones(box: Box): Zone[] {
     ...railZones(null),
     ...rig,
     {
-      x: view.centreX,
-      y: box.top + (box.bottom - box.top) * 0.5,
-      r: h * CAGE_RADIUS_SHARE + CAGE_ZONE_PAD,
+      x: home.x,
+      y: home.y,
+      r: home.h * CAGE_RADIUS_SHARE * 1.1,
     },
   ];
 }

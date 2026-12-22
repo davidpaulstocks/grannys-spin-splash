@@ -1,0 +1,76 @@
+/** Where the caged creature stands (pure, unit-tested): a small prize in a high corner, and a mid-sky spot for the climax. */
+
+export interface CageSpot {
+  readonly x: number;
+  readonly y: number;
+  readonly h: number;
+}
+
+export interface CageFrame {
+  readonly left: number;
+  readonly centreX: number;
+  readonly top: number;
+  readonly bottom: number;
+  readonly portrait: boolean;
+}
+
+/** Corner cage height (px): well under the 120 to 150 px targets, so the shootable things are the biggest. */
+export const HOME_H = { landscape: 150, portrait: 140 } as const;
+/** The climax cage is this much bigger than the corner cage (and only that: a comfortable shooting size). */
+export const FINAL_SCALE = 1.6;
+/** While a padlock is lit the cage swells a little (the old 1.6 made it the biggest thing on the stage). */
+export const LIT_SCALE = 1.22;
+const CORNER_INSET_PX = { landscape: 190, portrait: 100 } as const;
+const TOP_GAP_PX = 30;
+/** The climax cage's centre sits this share of the field below its top, so a lane of sky lies between it and the blaster. */
+const FINAL_TOP_SHARE = 0;
+
+/** The corner the cage waits in: top-left, under the coin counter. */
+export function homeSpot(f: CageFrame): CageSpot {
+  const k = f.portrait ? 'portrait' : 'landscape';
+  const h = HOME_H[k];
+  return { x: f.left + CORNER_INSET_PX[k], y: f.top + TOP_GAP_PX + h / 2, h };
+}
+
+/** The climax spot: upper-middle, never lower than the middle of the field. */
+export function finalSpot(f: CageFrame): CageSpot {
+  const home = homeSpot(f);
+  const h = home.h * FINAL_SCALE;
+  const y = f.top + TOP_GAP_PX + (f.bottom - f.top) * FINAL_TOP_SHARE + h / 2;
+  return { x: f.centreX, y, h };
+}
+
+/** The cage's lowest edge at the climax, for the clear-lane check. */
+export function finalBottom(f: CageFrame): number {
+  const s = finalSpot(f);
+  return s.y + s.h / 2;
+}
+
+/** Eased 0..1 focus: how far the cage has travelled from its corner to the climax spot. */
+export function stepFocus(focus: number, on: boolean, dtS: number, perS = 1.6): number {
+  const goal = on ? 1 : 0;
+  const d = goal - focus;
+  const step = perS * dtS;
+  return Math.abs(d) <= step ? goal : focus + Math.sign(d) * step;
+}
+
+/** Smooth (ease in-out) share of the way for a focus value. */
+export function focusEase(focus: number): number {
+  const k = Math.min(1, Math.max(0, focus));
+  return k * k * (3 - 2 * k);
+}
+
+export const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
+
+/** How the three-pip padlock counter reads: each pip is 'open' (broken), 'next' (the one to break) or 'shut'. */
+export type PipState = 'open' | 'next' | 'shut';
+
+/** The pips for `broken` locks gone out of `total`; the first lock still shut is the next one. */
+export function pipStates(broken: number, total = 3): PipState[] {
+  return Array.from({ length: total }, (_, i) =>
+    i < broken ? 'open' : i === broken ? 'next' : 'shut',
+  );
+}
+
+/** Padlocks still to break. */
+export const locksLeft = (broken: number, total = 3): number => Math.max(0, total - broken);
