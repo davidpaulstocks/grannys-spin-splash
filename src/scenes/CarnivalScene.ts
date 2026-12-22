@@ -11,6 +11,8 @@ import { carnivalBoss, carnivalEnded, carnivalWave } from '../systems/funnelCarn
 import { BAKED_SCALE } from '../utils/bake';
 import { view } from '../utils/view';
 import { CarnivalBoss } from './carnival/CarnivalBoss';
+import { bossDefIdFor } from './carnival/bosses/placeBossRules';
+import type { ExtrasView } from './carnival/CarnivalExtras';
 import { CAGING, DRAMA_CAST } from './carnival/rig/drama.data';
 import { bossHost } from './carnival/sceneHosts';
 import { ArcStage } from './carnival/ArcStage';
@@ -103,7 +105,7 @@ export class CarnivalScene extends CarnivalBase {
     for (const t of ev.escaped) this._hits.escaped(t);
     for (const k of ev.knocks) if (k.victim.def.kind !== 'singer') this._hits.knock(k.by, k.victim);
     this._arcFrame(dtReal);
-    this._extras?.update(dtW, s.runMs);
+    this._extras?.update(dtW, s.runMs, this._extrasView());
     this._gongFrame(delta);
     this._railsFrame(dtW);
     this._buildHittables();
@@ -124,8 +126,19 @@ export class CarnivalScene extends CarnivalBase {
     this._aimVisuals();
   }
 
+  /** What the extras watch: the round, the cage's burst and the keep-clear zones. */
+  protected _extrasView(): ExtrasView {
+    return {
+      round: this.state.round,
+      mode: this.state.mode,
+      bursting: this._cage?.bursting ?? false,
+      finished: this._cage?.finished ?? false,
+      zones: () => railZones(this._arc),
+    };
+  }
+
   protected _bossDef(): string {
-    return DRAMA_CAST.find((c) => c.id === this._rigId)?.bossDef ?? 'boss_bloomers';
+    return DRAMA_CAST.find((c) => c.id === this._rigId)?.bossDef ?? bossDefIdFor(this._placeId);
   }
 
   protected _remakeArc(): ArcStage {
@@ -213,7 +226,7 @@ export class CarnivalScene extends CarnivalBase {
     carnivalBoss(round + 1);
     this._sweepField();
     this._arc?.dismissWarden();
-    this._boss = new CarnivalBoss(bossHost(this._pieces()), round);
+    this._boss = new CarnivalBoss(bossHost(this._pieces()), round, this._placeId);
   }
 
   protected override _endRound(won: boolean): void {

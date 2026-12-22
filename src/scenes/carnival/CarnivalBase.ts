@@ -230,6 +230,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
       },
       cage: () => this._cage,
       shotFired: () => this._coldOpen?.onShot(),
+      holdEnd: () => this._extras?.seamBusy ?? false,
     };
   }
 

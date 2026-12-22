@@ -10,7 +10,9 @@ import { queuePicture } from '../../utils/onDemandArt';
 import { rigArtFor } from '../show/rig/BarrelRig';
 import { rigKindFor } from '../show/rig/rigRules';
 import { CAGE_PICTURES } from '../show/cageArt';
+import { queueBossArt } from './bosses/bossLoad';
 import { railIcons } from './rails/railIcons';
+import { queueSeamArt } from './seam/seamLoad';
 import {
   bossHurtKey,
   bossHurtPath,
@@ -35,6 +37,8 @@ export function targetKey(art: TargetArt): string {
 export function queueCarnivalArt(scene: Phaser.Scene, placeId: string, gun: GunDef): void {
   const rig = rigArtFor(gun.id, rigKindFor(gun.rarity));
   queuePicture(scene, rig.key, rig.path);
+  queueSeamArt(scene);
+  queueBossArt(scene, placeId);
   for (const p of CAGE_PICTURES) queuePicture(scene, p.key, p.path);
   const art = targetDef('boss_bloomers').art;
   if (art.type === 'visitor')

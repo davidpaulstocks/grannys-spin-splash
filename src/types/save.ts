@@ -110,6 +110,8 @@ export interface SaveData {
   tapsMade: number;
   /** The longest the beach ball has been kept up, in knocks (scenes/carnival/props). Absent from older saves; read as 0. */
   ballBest?: number;
+  /** The best of each carnival prop besides the ball: hoops in a row, squeaks, see-saw flings (scenes/carnival/props). Absent from older saves; read as none. */
+  propBests?: { hoop?: number; duck?: number; seesaw?: number };
   /** Random seed that deals this player's experiment arms (0 until dealt). Absent from older saves; read as 0. */
   experimentSeed: number;
   /** The arm dealt for each experiment, kept for good (systems/experiments.ts). Absent from older saves; the default-merge fills in `{}`. */

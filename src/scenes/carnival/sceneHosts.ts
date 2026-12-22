@@ -44,6 +44,8 @@ export interface ScenePieces {
   cage(): CageController | null;
   /** The blaster fired (the cold open's trophy hops). */
   shotFired?(): void;
+  /** Something (the seam thief) is holding the freed round's ending. */
+  holdEnd?(): boolean;
 }
 
 const MUZZLE_FALLBACK_PX = 40;
@@ -156,6 +158,6 @@ export function bossHost(p: ScenePieces): BossHost {
       p.hits().bossDown();
     },
     finished: (won) => p.endRound(won),
-    climaxDone: () => p.cage()?.finished ?? true,
+    climaxDone: () => (p.cage()?.finished ?? true) && !(p.holdEnd?.() ?? false),
   };
 }
