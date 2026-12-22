@@ -1,5 +1,7 @@
 /** What a carnival run is: the counters the pieces share. */
 
+import { WAVES_PER_ROUND } from './carnival.data';
+
 export interface CarnivalState {
   gold: number;
   /** Gold won this round, for the results beat. */
@@ -25,6 +27,8 @@ export interface CarnivalState {
   /** Singers drenched to their showpiece, and ms since the round began (the story's clock). */
   drenches: number;
   roundMs: number;
+  /** Waves cleared this lap (0 to 5): the padlocks light at a wave's clear (`waves/waveRules.ts`). */
+  wavesCleared: number;
   /** The hint hand has pointed at a lit padlock (it does so once). */
   cageTaught: boolean;
   /** The cold open holds the stage (no first-shot gift, no wave). */
@@ -55,6 +59,7 @@ export function newCarnivalState(): CarnivalState {
     missilesTaken: 0,
     drenches: 0,
     roundMs: 0,
+    wavesCleared: 0,
     cageTaught: false,
     coldOpenHolds: false,
     lendTier: 0,
@@ -72,4 +77,6 @@ export function startNextRound(s: CarnivalState, retry = false): void {
   s.roundLost = 0;
   s.roundMs = 0;
   s.drenches = 0;
+  // A lost boss replays the last wave: the earlier waves still count, so the padlocks come back quickly.
+  s.wavesCleared = retry ? WAVES_PER_ROUND - 1 : 0;
 }

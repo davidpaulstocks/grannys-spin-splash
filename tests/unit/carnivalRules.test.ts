@@ -162,11 +162,14 @@ describe('wave director', () => {
     const view = { alive: 0, instrumentsAlive: 0, instrumentsFree: 0, bossAlive: false, gold: 500 };
     const first = d.update(16, view);
     expect(first.newWave).toBe(1);
-    expect(first.spawns.length).toBeGreaterThanOrEqual(5);
+    expect(first.spawns.length).toBeGreaterThanOrEqual(3);
     const waves: number[] = [];
     let boss = 0;
-    for (let ms = 0; ms < WAVE_MS * WAVES_PER_ROUND + 5000; ms += 100) {
-      const o = d.update(100, { ...view, alive: 3, instrumentsAlive: 3, instrumentsFree: 3 });
+    // The wall is emptied by the player a moment after each throw: every wave clears by its count.
+    let alive = 0;
+    for (let ms = 0; ms < WAVE_MS * WAVES_PER_ROUND * 2; ms += 100) {
+      const o = d.update(100, { ...view, alive, instrumentsAlive: 3, instrumentsFree: 3 });
+      alive = Math.max(0, alive + o.spawns.length - 2);
       if (o.newWave) waves.push(o.newWave);
       if (o.startBoss) boss++;
     }

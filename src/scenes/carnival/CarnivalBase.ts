@@ -175,7 +175,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
       shout: (t) => this._hud.shout(t, '#FFC93C', 900),
     });
     if (fuseArmOn()) this._fuse = new FuseStage(this._fuseHost());
-    this._director = new WaveDirector(Math.random);
+    this._director = new WaveDirector(Math.random, this._placeId);
     this._results = new CarnivalResults(this);
     this._cross = this.add
       .image(view.centreX, view.centreY, ART.cross)

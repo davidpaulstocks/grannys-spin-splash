@@ -36,7 +36,8 @@ describe('WaveDirector.jumpTo', () => {
     d.update(1000, VIEW);
     d.jumpTo(GONG_FAMILIES.floaters ?? [], 0);
     expect(d.family).not.toBeNull();
-    for (let t = 0; t < 15000; t += 100) d.update(100, VIEW);
+    // The wall empties (the player clears it) and the wave runs out: the next wave resets the family.
+    for (let t = 0; t < 30000; t += 100) d.update(100, { ...VIEW, alive: 0 });
     expect(d.wave).toBeGreaterThan(1);
     expect(d.family).toBeNull();
   });
