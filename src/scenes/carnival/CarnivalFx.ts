@@ -98,7 +98,8 @@ export class CarnivalFx {
 
   /** Coloured paper. */
   confetti(x: number, y: number, count: number): void {
-    for (let i = 0; i < count; i++) {
+    const n = this._lowPower ? Math.ceil(count / 2) : count;
+    for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2;
       const sp = 220 + Math.random() * 420;
       this._emit(this._drops, x, y, {
