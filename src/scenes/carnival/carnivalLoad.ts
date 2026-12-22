@@ -11,7 +11,14 @@ import { rigArtFor } from '../show/rig/BarrelRig';
 import { rigKindFor } from '../show/rig/rigRules';
 import { CAGE_PICTURES } from '../show/cageArt';
 import { railIcons } from './rails/railIcons';
-import { regularFlungKey, regularFlungPath, regularKey, regularPath } from './regulars';
+import {
+  bossHurtKey,
+  bossHurtPath,
+  regularFlungKey,
+  regularFlungPath,
+  regularKey,
+  regularPath,
+} from './regulars';
 import { TARGET_DEFS, targetDef, type TargetArt } from './targets.data';
 
 export const leaderKey = (placeId: string): string => `carn_leader_${placeId}`;
@@ -37,6 +44,7 @@ export function queueCarnivalArt(scene: Phaser.Scene, placeId: string, gun: GunD
   for (const d of TARGET_DEFS) {
     if (d.art.type === 'visitor') {
       queuePicture(scene, SPRITE_KEYS.visitor(d.art.id), SPRITE_KEYS.visitorPath(d.art.id));
+      if (d.hurt) queuePicture(scene, bossHurtKey(d.art.id), bossHurtPath(d.art.id));
     } else if (d.art.type === 'regular') {
       queuePicture(scene, regularKey(d.art.id), regularPath(d.art.id));
       queuePicture(scene, regularFlungKey(d.art.id), regularFlungPath(d.art.id));

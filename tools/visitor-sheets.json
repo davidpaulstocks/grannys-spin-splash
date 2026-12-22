@@ -285,6 +285,17 @@
         "chatter_teeth_flung"
       ],
       "dilate": 3
+    },
+    "sheet-r1b": {
+      "ids": [
+        "balloon_dog",
+        "jelly",
+        "tea_cosy_ghost",
+        "balloon_dog_flung",
+        "jelly_flung",
+        "tea_cosy_ghost_flung"
+      ],
+      "dilate": 3
     }
   }
 }

@@ -6,7 +6,7 @@
 
 import type { VisitorId } from '../../entities/visitor/visitor.types';
 
-import { regularFlungKey } from './regulars';
+import { bossHurtKey, regularFlungKey } from './regulars';
 
 export type TargetKind = 'plain' | 'treat' | 'baddie' | 'thief' | 'blocker' | 'giant' | 'singer';
 export const BEHAVIOUR_IDS = [
@@ -54,7 +54,12 @@ export interface TargetDef {
   readonly states?: readonly string[];
   /** The painted flung picture (texture key) swapped in when a hit sends it flying. */
   readonly flung?: string;
+  /** A boss's painted staggered picture (texture key), flashed on every hit. */
+  readonly hurt?: string;
 }
+
+/** Bosses that have a painted staggered picture (`<visitor id>_hurt.webp`). */
+const BOSS_WITH_HURT: readonly string[] = ['boss_bloomers'];
 
 const v = (id: VisitorId): TargetArt => ({ type: 'visitor', id });
 const l = (id: string): TargetArt => ({ type: 'leader', id });
@@ -97,6 +102,9 @@ const ROWS: readonly Row[] = [
   ['sock_puppet', r('sock_puppet'), 'plain', 'bounce', 120, 1, 0, 260, 14, 2, 7, false],
   ['rubber_chicken', r('rubber_chicken'), 'plain', 'arc', 150, 1, 0, 400, 16, 2, 6, false],
   ['chatter_teeth', r('chatter_teeth'), 'baddie', 'dash', 110, 1, 0, 560, 22, 2, 6, false],
+  ['balloon_dog', r('balloon_dog'), 'plain', 'rise', 150, 1, 0, 140, 12, 2, 6, false],
+  ['jelly', r('jelly'), 'baddie', 'sway', 130, 2, 0, 150, 20, 3, 5, false],
+  ['tea_cosy_ghost', r('tea_cosy_ghost'), 'baddie', 'ghost', 140, 2, 0, 170, 22, 3, 5, false],
   // Weight 0: only the Gong's rare roll throws it (gong/gong.data.ts).
   // The regulars (R0): painted idle and flung pictures, the first things anyone shoots.
   ['dust_bunny', r('dust_bunny'), 'baddie', 'bounce', 130, 1, 0, 230, 14, 1, 9, false],
@@ -142,6 +150,7 @@ export const TARGET_DEFS: readonly TargetDef[] = ROWS.map(
     weight,
     ...(boss ? { boss: true as const } : {}),
     ...(art.type === 'regular' ? { flung: regularFlungKey(art.id) } : {}),
+    ...(art.type === 'visitor' && BOSS_WITH_HURT.includes(id) ? { hurt: bossHurtKey(art.id) } : {}),
   }),
 );
 

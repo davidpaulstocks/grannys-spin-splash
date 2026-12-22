@@ -11,6 +11,9 @@ export const REGULAR_IDS = [
   'sock_puppet',
   'rubber_chicken',
   'chatter_teeth',
+  'balloon_dog',
+  'jelly',
+  'tea_cosy_ghost',
 ] as const;
 export type RegularId = (typeof REGULAR_IDS)[number];
 
@@ -18,3 +21,7 @@ export const regularKey = (id: string): string => `carn_reg_${id}`;
 export const regularFlungKey = (id: string): string => `carn_reg_${id}_flung`;
 export const regularPath = (id: string): string => `sprites/visitors/${id}.webp`;
 export const regularFlungPath = (id: string): string => `sprites/visitors/${id}_flung.webp`;
+
+/** A boss's staggered, aggrieved picture, shown while a hit lands and when it is nearly beaten. */
+export const bossHurtKey = (id: string): string => `carn_boss_${id}_hurt`;
+export const bossHurtPath = (id: string): string => `sprites/visitors/${id}_hurt.webp`;

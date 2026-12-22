@@ -9,6 +9,7 @@ import Phaser from 'phaser';
 import { BAKED_SCALE } from '../../utils/bake';
 import { COLOUR } from '../../utils/colour';
 import { ART } from './carnivalArt';
+import { targetKey } from './carnivalLoad';
 import type { CarnivalFx } from './CarnivalFx';
 import type { CarnivalTarget } from './CarnivalTarget';
 
@@ -30,6 +31,9 @@ export const BOSS_LOOK = {
   pipGapPx: 5,
   dripEveryS: 0.5,
   pegLifeMs: 900,
+  /** How long the staggered picture shows after a hit, ms, and the stage from which it stays. */
+  hurtMs: 280,
+  hurtFromStage: 3,
 } as const;
 
 const D = { glow: 11, weak: 12, pips: 13 } as const;
@@ -49,6 +53,7 @@ export class BossDamage {
   private _drip = 0;
   private _stage = 0;
   private _drawnPips = -1;
+  private _hurtMs = 0;
 
   constructor(
     private readonly _scene: Phaser.Scene,
@@ -78,6 +83,7 @@ export class BossDamage {
   /** The body took a hit at (px, py) travelling (dx, dy); `weak` for the weak point. */
   onHit(px: number, py: number, dx: number, weak: boolean): void {
     this._swingV += (dx >= 0 ? 1 : -1) * BOSS_LOOK.swingKick * (weak ? 1.6 : 1);
+    this._hurtMs = BOSS_LOOK.hurtMs;
     this._fx.splash(px, py, weak ? 14 : 9, weak ? 1.5 : 1.1, weak ? GOLD : COLOUR.waterBlue);
     this._fx.ring(px, py, weak ? 1.6 : 0.9, weak ? GOLD : COLOUR.cloud);
   }
@@ -86,6 +92,7 @@ export class BossDamage {
   update(dt: number, share: number, on: boolean, weak: { x: number; y: number; r: number }): void {
     this._age += dt;
     this._share = clamp01(share);
+    this._hurtMs = Math.max(0, this._hurtMs - dt * 1000);
     this._swingV += (-BOSS_LOOK.swingK * this._swing - BOSS_LOOK.swingDamp * this._swingV) * dt;
     this._swing += this._swingV * dt;
     const stage = Math.min(BOSS_LOOK.stages, Math.floor((1 - this._share) * BOSS_LOOK.stages));
@@ -171,6 +178,14 @@ export class BossDamage {
 
   private _look(img: Phaser.GameObjects.Image): void {
     const idle = Math.sin(this._age * BOSS_LOOK.idleHz) * BOSS_LOOK.idleSway;
+    const hurt = this._t.def.hurt;
+    if (hurt && this._scene.textures.exists(hurt)) {
+      const key =
+        this._hurtMs > 0 || this._stage >= BOSS_LOOK.hurtFromStage
+          ? hurt
+          : targetKey(this._t.def.art);
+      if (img.texture.key !== key) img.setTexture(key);
+    }
     img.rotation += this._swing + idle;
     img.scaleY *= 1 - BOSS_LOOK.sagPerStage * this._stage;
     img.y += this._stage * 5;
