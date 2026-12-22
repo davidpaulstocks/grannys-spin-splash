@@ -20,7 +20,9 @@ export interface BossHost {
   missileLanded(x: number): void;
   /** Gold paid for a shot-down missile or the boss. */
   pay(gold: number, x: number, y: number): void;
-  /** A shout and a flourish. */
+  /** The killing blow lands: hit-stop and a beat of slow motion. */
+  defeatImpact(): void;
+  /** The villain is gone and the cage takes the stage. */
   cheer(): void;
   /** True once the cage's climax has played out (the rescue waits for it). */
   climaxDone(): boolean;

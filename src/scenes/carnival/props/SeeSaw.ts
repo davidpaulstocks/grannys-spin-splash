@@ -52,6 +52,11 @@ export class SeeSaw {
     for (const i of [this._plank, this._pivot, this._chick, this._shelf]) i.setVisible(true);
   }
 
+  /** Puts it away while a boss has the stage. */
+  hide(): void {
+    for (const i of [this._plank, this._pivot, this._chick, this._shelf]) i.setVisible(false);
+  }
+
   /** Where an end's tip is right now. */
   private _tip(end: End): { x: number; y: number } {
     const a = plankAngle(this._s);

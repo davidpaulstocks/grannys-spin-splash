@@ -44,6 +44,7 @@ export class Ball {
   private readonly _count: Phaser.GameObjects.Text;
   private _active = false;
   private _best: number;
+  private _held = false;
   private _started = false;
 
   constructor(private readonly _h: BallHost) {
@@ -81,7 +82,15 @@ export class Ball {
   show(): void {
     if (this._active) return;
     this._active = true;
-    this._img.setVisible(true);
+    this._img.setVisible(!this._held);
+  }
+
+  /** A boss has the stage: the ball is put away (not drawn, not knockable) until it is gone. */
+  setHeld(held: boolean): void {
+    if (held === this._held) return;
+    this._held = held;
+    if (this._active) this._img.setVisible(!held);
+    if (held) this._count.setVisible(false);
   }
 
   get best(): number {
@@ -104,7 +113,7 @@ export class Ball {
     size: number,
     now: number,
   ): void {
-    if (!this._active) return;
+    if (!this._active || this._held) return;
     const b = this._body;
     if (!segmentHitsCircle(x0, y0, x1, y1, b.x, b.y, BALL_RADIUS_PX + KNOCK_REACH_PX)) return;
     if (knock(b, angle, size, now)) {
@@ -118,7 +127,7 @@ export class Ball {
   }
 
   update(dtS: number): void {
-    if (!this._active) return;
+    if (!this._active || this._held) return;
     const b = this._body;
     const px = b.x;
     const landed = stepBall(

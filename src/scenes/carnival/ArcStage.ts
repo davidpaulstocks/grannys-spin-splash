@@ -16,7 +16,7 @@ import {
 } from './arc.data';
 import { dropAway, swellAway } from './arcMotion';
 import { ArcCreature } from './ArcCreature';
-import { placeLocks } from './arcLocks';
+import { litBoostFor, placeLocks } from './arcLocks';
 import { buildCagePictures, cageBoxOf } from './arcPictures';
 import { ArcWarden } from './ArcWarden';
 import { dropK, drainK, swoopK } from './arcRules';
@@ -131,8 +131,7 @@ export class ArcStage {
 
   /** Where lock `i` hangs now (it follows the cage while it shakes). */
   lockPoint(i: number): { x: number; y: number } {
-    const l = this._locks[i];
-    return l ? { x: l.x, y: l.y } : { x: this._cx, y: this._cy };
+    return this._locks[i] ?? { x: this._cx, y: this._cy };
   }
 
   /** The cage's middle and half-size, for the fat hit-box of the final spray. */
@@ -283,6 +282,7 @@ export class ArcStage {
       y: cageY + jy,
       hh,
       age: this._age,
+      litBoost: litBoostFor(this._focusK),
     });
     if (!this._free) {
       const drain = drainK(ms) * (1 - locks * 0.3);

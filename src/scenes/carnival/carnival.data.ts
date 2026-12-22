@@ -128,8 +128,14 @@ export const CAGE = {
   /** Fill added by one bolt that lands on the lit lock, and by a bolt that left on a fresh press (a tap). */
   lockHitFill: 0.09,
   lockTapFill: 0.3,
-  finalHitFill: 0.03,
-  finalTapFill: 0.085,
+  /** One hit on the final lock frees the creature; with no hit it frees itself after `finalAutoMs`. */
+  finalHitFill: 1,
+  finalTapFill: 1,
+  finalAutoMs: 8000,
+  /** The fat hit-box of the final cage, as a multiple of its size. */
+  finalHitGrow: 1.3,
+  /** The final lock is drawn this much bigger than the others. */
+  finalLockBoost: 1.6,
   /** After this long without a hit the fill leaks away, per second. */
   lockIdleMs: 450,
   lockDecayPerS: 0.3,

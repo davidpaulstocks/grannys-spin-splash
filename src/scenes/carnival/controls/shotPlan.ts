@@ -27,14 +27,16 @@ export function planShot(
   angle: number,
   forgiving: boolean,
   power = 1,
-  launch: { curve?: number; ricochet?: boolean } = {},
+  launch: { curve?: number; ricochet?: boolean; dist?: number } = {},
 ): ShotPlan {
   const origin = host.muzzle();
-  const first = shots === 0;
+  // A landing point named by the player (the mouse's ring) is never replaced by the first shot's help.
+  const first = shots === 0 && launch.dist === undefined;
   const strength = first || forgiving ? 1 : assistStrength(host.runMs());
   const entries = host.assistTargets();
   let line = assistLine(origin, angle, entries, { first, strength, forgiving });
-  const cage = first ? null : host.cageTarget?.();
+  // A lit cage takes the line even on the very first shot.
+  const cage = host.cageTarget?.() ?? null;
   const caged = cage ? cagePull(origin, line.angle, cage, entries) : null;
   if (caged !== null) line = { angle: caged, fixed: false, entry: null };
   const spec = tierSpec(host.tier());
@@ -44,6 +46,7 @@ export function planShot(
     edge,
     rangeFor(power, Math.max(origin.y - view.top, CTL.rangeMinPx), launch.curve),
   );
+  if (launch.dist !== undefined) dist = Math.min(edge, Math.max(0, launch.dist));
   if (caged !== null && cage) dist = Math.hypot(cage.x - origin.x, cage.y - origin.y);
   else if (first && line.entry)
     dist = Math.hypot(line.entry.t.x - origin.x, line.entry.t.y - origin.y);

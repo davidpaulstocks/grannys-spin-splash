@@ -202,6 +202,11 @@ export class SlingControl implements Scheme {
     }
   }
 
+  /** A drag-back is under way (the mouse scheme hides its own ring). */
+  get dragging(): boolean {
+    return this._id !== null;
+  }
+
   cross(): boolean {
     return false;
   }

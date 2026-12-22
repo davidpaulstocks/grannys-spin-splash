@@ -1,4 +1,4 @@
-/** What the sprayed cage looks like: a gold glow on the lit lock, the filling ring round it, cracks across the bars, the dark that isolates the cage. */
+/** What the sprayed cage looks like: a gold glow on the lit lock, the one draining target ring round it, cracks across the bars, the dark that isolates the cage. */
 
 import Phaser from 'phaser';
 
@@ -40,8 +40,12 @@ export class CageFx {
     this._dim.setAlpha(CAGE.dimAlpha * Math.min(1, Math.max(0, k)));
   }
 
-  /** The glow and ring round a lit target at (x, y) with hit radius r; `fill` 0 to 1; `age` seconds for the pulse. */
-  show(x: number, y: number, r: number, fill: number, age: number): void {
+  /**
+   * The glow and the ONE target ring round a lit target at (x, y) with hit radius r. The ring is what
+   * is left to break (or the time left before it frees itself): `remaining` starts at 1 and DRAINS to 0.
+   */
+  show(x: number, y: number, r: number, remaining: number, age: number): void {
+    const fill = 1 - Math.min(1, Math.max(0, remaining));
     const pulse = 0.5 + 0.5 * Math.sin(age * CAGE.pulseHz * Math.PI * 2);
     this._glow
       .setVisible(true)
@@ -51,9 +55,9 @@ export class CageFx {
     const g = this._ring.setVisible(true).clear();
     const rr = r * 0.62;
     g.lineStyle(CAGE.ringWidth + 4, COLOUR.ink, 0.55).strokeCircle(x, y, rr);
-    if (fill > 0.01) {
-      g.lineStyle(CAGE.ringWidth, COLOUR.sunnyGold, 1);
-      g.beginPath().arc(x, y, rr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * fill, false);
+    if (remaining > 0.01) {
+      g.lineStyle(CAGE.ringWidth, COLOUR.cloud, 1);
+      g.beginPath().arc(x, y, rr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * remaining, false);
       g.strokePath();
     }
   }

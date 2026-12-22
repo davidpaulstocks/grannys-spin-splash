@@ -2,8 +2,7 @@
  * The carnival prototype (`?verb=carnival[&place=<id>]`, test-link builds only): a shooting gallery
  * on a place's backdrop. Funny baddies fly in from the first second, singing characters join later,
  * a chain of hits climbs the band's scale, and a boss ends each round. The pieces are in
- * `carnival/`; this scene only wires them and runs the frame.
- */
+ * `carnival/`; this scene only wires them and runs the frame. */
 
 import Phaser from 'phaser';
 
@@ -31,7 +30,7 @@ import { CAGING, DRAMA_CAST } from './rig/drama.data';
 import { CageController } from './CageController';
 import { nextPlaceId } from './freed/freedRules';
 import type { HintHand } from './FirstHand';
-import { makeHand } from './sceneParts';
+import { makeHand, sweepField } from './sceneParts';
 import { ColdOpen } from './coldopen/ColdOpen';
 import { coldOpenOn } from './coldopen/coldOpenArm';
 import { queueColdOpenArt } from './coldopen/coldOpenLoad';
@@ -196,7 +195,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
       bossWeak: () => this._boss?.vulnerable ?? false,
     });
     this._audio.start(this._placeId);
-    this.input.setDefaultCursor('none');
+    this.input.setDefaultCursor(this._fire.scheme.variant === 'point' ? 'crosshair' : 'none');
     if (this._rigId) this._loop = new RigLoop(this._drama, () => (this._arc = this._remakeArc()));
     else this._startOpening();
     if (!this._rigId) this._hand = makeHand(this, this._fire, this.state, this._coldOpen);
@@ -287,8 +286,14 @@ export abstract class CarnivalBase extends Phaser.Scene {
     if (!this.state.live && this.state.mode === 'play') startPlay(this.state);
   }
 
+  /** The boss takes the stage: all else leaves, the cold open's trophy too. */
+  protected _sweepField(): void {
+    this._coldOpen?.destroy();
+    this._coldOpen = null;
+    sweepField(this._field, this._fire);
+  }
+
   protected abstract _endRound(won: boolean): void;
-  protected abstract _sweepField(): void;
   protected abstract _bossDef(): string;
   protected abstract _remakeArc(): ArcStage;
   protected abstract _shutdown(): void;

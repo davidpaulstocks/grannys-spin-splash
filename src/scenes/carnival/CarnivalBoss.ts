@@ -13,7 +13,6 @@ import { stepMotion, type Bounds } from './behaviours';
 import {
   BODY_DAMAGE,
   BOSS_COIN_SHOWER,
-  BOSS_DEFEAT_MS,
   BOSS_GIVE_UP_MS,
   BOSS_INTRO_MS,
   MISSILE_GOLD,
@@ -28,6 +27,8 @@ import { BossMissiles, type Missile } from './BossMissiles';
 import { BossDamage } from './BossDamage';
 import type { BossHost } from './bossHost.types';
 import { BossShow } from './bosses/BossShow';
+import { BossDefeat } from './BossDefeat';
+import { BossTell } from './BossTell';
 import { villainOf } from './bosses/villains.data';
 
 export type { Missile, BossHost };
@@ -38,7 +39,7 @@ const INTRO_DROP_FROM = 1.4;
 const SPAN_SHARE = 0.22;
 const DIM_ALPHA = 0.4;
 const FIRST_ATTACK_MS = 1200;
-const SPIN_AWAY = { x: 0.7, y: -1 };
+const DOWN_SHOUT_MS = 1500;
 const DEPTH_DIM = 40;
 
 export class CarnivalBoss {
@@ -60,7 +61,9 @@ export class CarnivalBoss {
   private _last: 'volley' | 'fan' | 'rain' | 'ring' | null = null;
   readonly dmg: BossDamage;
   private readonly _dim: Phaser.GameObjects.Image;
-  private _flightStarted = false;
+  private readonly _tellSign: BossTell;
+  private _defeatSeq: BossDefeat | null = null;
+  private readonly _placeId: string;
   private readonly _show: BossShow;
 
   constructor(
@@ -68,6 +71,7 @@ export class CarnivalBoss {
     round: number,
     placeId = 'garden',
   ) {
+    this._placeId = placeId;
     this._row = bossRowFor(placeId, round);
     this.name = this._row.name;
     this.maxHp = bossHp(this._row, round);
@@ -89,6 +93,8 @@ export class CarnivalBoss {
     this._show = new BossShow(_h.scene, placeId, this.target, this.name, (ms) =>
       this.dmg.laugh(ms),
     );
+    _h.hud.setClear(true);
+    this._tellSign = new BossTell(_h.scene);
     this.pool = new BossMissiles(_h.scene, (x) => _h.missileLanded(x));
     this.missiles = this.pool.list;
     // A painted villain announces itself with its name card instead.
@@ -97,6 +103,10 @@ export class CarnivalBoss {
   }
 
   /** True while the player can hurt it. */
+  get beaten(): boolean {
+    return this.state === 'defeat' || this.state === 'rescue' || this.state === 'done';
+  }
+
   get vulnerable(): boolean {
     return this.state === 'fight';
   }
@@ -121,8 +131,11 @@ export class CarnivalBoss {
   /** A missile was shot down. */
   shootDown(m: Missile): void {
     this.pool.remove(m);
-    this._h.fx.splash(m.x, m.y, 8, 1.2, COLOUR.heatOrange);
-    this._h.fx.ring(m.x, m.y, 1, COLOUR.sunnyGold);
+    // A harmless pop: water, a gold ring and a few coins.
+    this._h.fx.splash(m.x, m.y, 10, 1.2, COLOUR.waterBlue);
+    this._h.fx.ring(m.x, m.y, 1.2, COLOUR.sunnyGold);
+    this._h.fx.coins(m.x, m.y, 3);
+    this._h.fx.float(m.x, m.y - 30, 'Pop!', '#F5F2E8');
     this._h.pay(MISSILE_GOLD, m.x, m.y);
   }
 
@@ -141,10 +154,12 @@ export class CarnivalBoss {
     this._show.defeat();
     this.pool.clear((m) => this._h.fx.splash(m.x, m.y, 5, 1));
     this.target.tell = false;
-    this._h.hud.shout('BOSS DOWN!', '#7FD9A8', BOSS_DEFEAT_MS);
+    this._defeatSeq = new BossDefeat(this.target, this._h.fx, this._placeId);
+    this._h.hud.boss(this.name, 0);
+    this._h.hud.shout('BOSS DOWN!', '#7FD9A8', DOWN_SHOUT_MS);
     this._h.fx.kick(true);
     this._h.fx.coinRain(BOSS_COIN_SHOWER);
-    this._h.cheer();
+    this._h.defeatImpact();
     this._h.pay(0, this.target.x, this.target.y);
   }
 
@@ -166,10 +181,11 @@ export class CarnivalBoss {
       this._attacks(phase, dt);
       this._h.hud.boss(this.name, this.hp / this.maxHp);
       if (this._ms > BOSS_GIVE_UP_MS) this._giveUp();
-    } else if (this.state === 'defeat') this._defeatStep();
+    } else if (this.state === 'defeat') this._defeatStep(dt);
     else if (this.state === 'rescue') this._rescue();
     this.dmg.update(dt, this.hp / this.maxHp, this.state === 'fight', this.weakNow());
     this._show.update(dt, this.state === 'fight');
+    this._tellSign.follow(this.state === 'fight' && this._tell > 0, t, this._ms);
     this.pool.step(dt, this._age);
   }
 
@@ -244,16 +260,13 @@ export class CarnivalBoss {
 
   private _attackNow: ReturnType<typeof pickAttack> | null = null;
 
-  private _defeatStep(): void {
-    const t = this.target;
-    if (!this._flightStarted) {
-      this._flightStarted = true;
-      t.pop('spinfly', SPIN_AWAY.x, SPIN_AWAY.y);
-    }
-    if (this._ms >= BOSS_DEFEAT_MS) {
+  private _defeatStep(dt: number): void {
+    if (this._defeatSeq?.update(dt * 1000)) {
       this._h.hud.boss('', -1);
       this.state = 'rescue';
       this._ms = 0;
+      // The villain is gone: only now does the cage take the stage.
+      this._h.cheer();
     }
   }
 
@@ -277,6 +290,9 @@ export class CarnivalBoss {
     this.dmg.destroy();
     this._show.destroy();
     this._dim.destroy();
+    this._h.hud.setClear(false);
+    this._tellSign.destroy();
+    this._defeatSeq?.destroy();
     this.pool.destroy();
     this.target.isBoss = false;
   }

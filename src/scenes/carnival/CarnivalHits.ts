@@ -276,6 +276,7 @@ export class CarnivalHits {
     c.combo.hit(c.now());
     c.audio.hit(c.now(), null, m.x, view.width);
     boss.shootDown(m);
+    c.audio.accent('cheer');
     this._freeze(HITSTOP_HIT_MS);
   }
 

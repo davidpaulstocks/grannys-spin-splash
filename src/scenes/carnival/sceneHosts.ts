@@ -3,6 +3,7 @@
 import type Phaser from 'phaser';
 
 import { closestOnSegment } from './bossRules';
+import { DEFEAT } from './bossDefeatRules';
 import type { Bounds } from './behaviours';
 import type { BarrelRig } from '../show/rig/BarrelRig';
 import type { BossHost, CarnivalBoss } from './CarnivalBoss';
@@ -111,7 +112,7 @@ export function fireHost(p: ScenePieces): FireHost {
     assistTargets: () => [
       ...p
         .field()
-        .list.filter((t) => t.solid)
+        .list.filter((t) => t.solid && !(t.isBoss && p.boss()?.beaten))
         .map((t) => ({ id: t.id, t: { x: t.x, y: t.y, r: t.hitRadius } })),
       ...[...gongAssistTargets(), ...railAssistTargets()].map((e) => ({
         id: e.id,
@@ -130,14 +131,14 @@ export function fireHost(p: ScenePieces): FireHost {
     cageTarget: () => {
       const c = p.cage();
       const t = c?.target();
-      return c && t ? { ...t, reach: c.assistRadius } : null;
+      return c && t ? { ...t, reach: c.assistRadius, final: c.final } : null;
     },
     runMs: () => p.state.runMs,
     chain: () => p.combo.chain,
     tier: () => Math.max(p.state.lendTier, powerTier(p.combo.chain, p.state.runMs)),
     beforeFirstShot: (x, y) => {
       const f = p.field();
-      if (p.state.coldOpenHolds) return;
+      if (p.state.coldOpenHolds || p.boss() || p.cage()?.active) return;
       const near = f.list.some((t) => t.solid && Math.hypot(t.x - x, t.y - y) < NEAR_FIRST_PX);
       if (!near) f.spawn('cupcake', { speedScale: 1, hpScale: 1, at: { x, y } });
     },
@@ -163,10 +164,13 @@ export function bossHost(p: ScenePieces): BossHost {
     aimPoint: () => p.rig()?.muzzle() ?? { x: view.centreX, y: view.bottom - MUZZLE_FALLBACK_PX },
     missileLanded: (x) => p.hits().missileLanded(x),
     pay: (g, x, y) => p.hits().pay(g, x, y, g > 0),
+    defeatImpact: () => {
+      p.state.freezeMs = Math.max(p.state.freezeMs, DEFEAT.freezeMs);
+      p.hits().bossDown();
+    },
     cheer: () => {
       p.freeCreature();
       p.audio.accent('cheer');
-      p.hits().bossDown();
     },
     finished: (won) => p.endRound(won),
     climaxDone: () => (p.cage()?.finished ?? true) && !(p.holdEnd?.() ?? false),

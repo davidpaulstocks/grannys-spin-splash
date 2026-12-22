@@ -95,7 +95,10 @@ export class CageController {
     if (!arc) return null;
     if (this._finale.sprayable) {
       const c = arc.cageCentre();
-      return { x: c.x, y: c.y, r: c.r };
+      const lock = arc.lockPoint(2);
+      // The whole cage is the target, and always reaches the lit lock it is drawn with.
+      const toLock = Math.hypot(lock.x - c.x, lock.y - c.y) + CAGE.lockHitRadius;
+      return { x: c.x, y: c.y, r: Math.max(c.r * CAGE.finalHitGrow, toLock) };
     }
     if (this._lit < 0 || this._finale.active) return null;
     const p = arc.lockPoint(this._lit);
@@ -129,7 +132,8 @@ export class CageController {
     this._h.arc()?.flash();
     this._h.fx.splash(x, y, tap ? 8 : 5, 0.8, CHIP_TINT);
     this._h.fx.splash(x, y, 4, 0.7, COLOUR.waterBlue);
-    this._h.fx.ring(x, y, tap ? 1.2 : 0.7, COLOUR.sunnyGold);
+    // Sparks (never another ring): the lock is being damaged.
+    this._h.fx.splash(x, y, tap ? 6 : 3, 0.9, COLOUR.sunnyGold);
     if (kind === 'lock') waterSound.impact('metal', 0, 0.35 + this._fill * 0.5);
   }
 
@@ -162,7 +166,7 @@ export class CageController {
     this._fill = decayFill(this._fill, 'lock', this._idleMs, dtS);
     if (this._lit >= 0) {
       const p = arc.lockPoint(this._lit);
-      this._vis.show(p.x, p.y, arc.cageCentre().r * CAGE.ringShare, this._fill, this._age);
+      this._vis.show(p.x, p.y, arc.cageCentre().r * CAGE.ringShare, 1 - this._fill, this._age);
       this._drips(dtS, arc, p.x);
       if (this._fill >= 1) this._crack(arc);
     }
@@ -193,7 +197,6 @@ export class CageController {
       return;
     }
     const p = arc.lockPoint(want);
-    this._h.fx.ring(p.x, p.y, 2, COLOUR.sunnyGold);
     this._h.audio.accent('powerup', 1);
     if (!this._h.state.cageTaught) this._hand.show(p.x, p.y);
   }

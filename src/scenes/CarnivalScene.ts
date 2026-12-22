@@ -26,7 +26,7 @@ import { btOn } from '../systems/btFactors';
 import type { RailSet } from './carnival/rails/RailSet';
 import { railsOn } from './carnival/rails/railsArm';
 import { arcFrame } from './carnival/arcFrame';
-import { makeRails, sweepField } from './carnival/sceneParts';
+import { makeRails, spawnsHeld } from './carnival/sceneParts';
 import { FreedBeat } from './carnival/freed/FreedBeat';
 import { nextPlaceId } from './carnival/freed/freedRules';
 
@@ -93,7 +93,7 @@ export class CarnivalScene extends CarnivalBase {
           gold: s.gold,
         });
     const spec = this._director.spec;
-    for (const id of this._cage?.active ? [] : out.spawns) {
+    for (const id of spawnsHeld(this._boss, this._cage) ? [] : out.spawns) {
       const t = field.spawn(id, {
         speedScale: spec.speedScale * pace,
         hpScale: spec.hpScale,
@@ -206,11 +206,6 @@ export class CarnivalScene extends CarnivalBase {
       });
     }
     this._gong?.update(delta, this._boss !== null);
-  }
-
-  /** Every minion and treat flies off (the boss arrives, or the last padlock takes the stage) and the water stops. */
-  protected _sweepField(): void {
-    sweepField(this._field, this._fire);
   }
 
   protected _startBoss(): void {

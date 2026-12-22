@@ -27,12 +27,12 @@ export function makeRails(p: ScenePieces, pace: () => number, arc: () => ArcStag
   });
 }
 
-/** Every minion and treat flies off sideways (singers and the boss stay) and the water stops. */
+/** Every minion, treat and musician flies off sideways (only the boss stays) and the water stops. */
 const FLY_OFF_SPEED = 900;
 
 export function sweepField(field: TargetField, fire: CarnivalFire): void {
   for (const t of field.list) {
-    if (t.def.kind !== 'singer' && !t.isBoss) {
+    if (!t.isBoss) {
       t.m.leaving = true;
       t.m.vx = (t.x > view.centreX ? 1 : -1) * FLY_OFF_SPEED;
       t.m.vy = 0;
@@ -51,4 +51,12 @@ export function makeHand(
   if (fire.scheme.variant === 'sling')
     return new SlingTeach(scene, fire, state, () => open?.heroPoint() ?? null);
   return open ? null : new FirstHand(scene, fire.scheme.variant);
+}
+
+/** The boss fight is the world's finale: from the boss's arrival to the next world nothing else spawns (a boss is out, even beaten, or the cage's finale is on). */
+export function spawnsHeld(
+  boss: object | null,
+  cage: { readonly active: boolean } | null,
+): boolean {
+  return boss !== null || (cage?.active ?? false);
 }

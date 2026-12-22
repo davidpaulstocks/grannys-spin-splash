@@ -1,17 +1,21 @@
 /** What the player loses, softly and funnily: a thief's grab, its getaway, and a boss's missile. Never the end of the run. */
 
-import { COLOUR } from '../../utils/colour';
 import { view } from '../../utils/view';
 import { MISSILE_COST_FLOOR, MISSILE_COST_SHARE, SILENCE_EVERY, SILENCE_MS } from './boss.data';
 import type { CarnivalTarget } from './CarnivalTarget';
 import { GOLD_PER_COIN } from './carnival.data';
-import { missilePenalty, stealAmount } from './carnivalRules';
+import { stealAmount } from './carnivalRules';
+import { missileCost } from './missileRules';
+import { HitFeedback } from './HitFeedback';
+import { waterSound } from '../../audio/WaterSound';
 import { THIEF_ESCAPE_WORDS } from './reactions.data';
 import type { HitCtx } from './CarnivalHits';
 
 const pick = <T>(xs: readonly T[]): T => xs[Math.floor(Math.random() * xs.length)] as T;
 
 export class CarnivalLosses {
+  private _fb: HitFeedback | null = null;
+
   constructor(private readonly _c: HitCtx) {}
 
   /** A thief takes its share of the counter. */
@@ -40,14 +44,17 @@ export class CarnivalLosses {
     }
   }
 
-  /** A boss's missile reached Granny: a splat, then a cost in coins or a hushed musician. Never the end. */
+  /** A boss's missile reached Granny: ink on the blaster, coins fly out of the counter, one big "-N". Never the end. */
   missileLanded(x: number): void {
     const c = this._c;
     const s = c.state;
     s.missilesTaken++;
     const y = view.bottom - 90;
-    c.fx.splash(x, y, 12, 1.4, COLOUR.heatOrange);
-    c.fx.kick();
+    this._fb ??= new HitFeedback(c.fx.scene, () => c.fx.counter);
+    c.fx.splash(x, y, 14, 1.4, 0x151326);
+    c.fx.kick(true);
+    waterSound.impact('skin', 0, 1);
+    waterSound.impact('metal', 0, 0.5);
     const singer = c.field.list.find(
       (t) => t.def.kind === 'singer' && t.state === 'live' && t.silenceMs <= 0,
     );
@@ -55,12 +62,18 @@ export class CarnivalLosses {
       singer.silenceMs = SILENCE_MS;
       s.silenceLeftMs = SILENCE_MS;
       c.fx.float(singer.x, singer.y - singer.size * 0.5, 'Shhh!', '#F5F2E8', true);
+      this._fb.oof(0, view.centreX);
       return;
     }
-    const cost = missilePenalty(s.gold, MISSILE_COST_SHARE, MISSILE_COST_FLOOR);
-    if (cost <= 0) return c.fx.float(x, y - 40, 'Splat!', '#F5F2E8');
+    const cost = missileCost(s.gold, MISSILE_COST_SHARE, MISSILE_COST_FLOOR);
     s.gold -= cost;
-    c.fx.coinsFromCounter(x, y, Math.min(6, 2 + Math.round(cost / GOLD_PER_COIN)));
-    c.fx.float(x, y - 50, `-${cost}`, '#E5383B', true);
+    if (cost > 0)
+      c.fx.coinsFromCounter(view.centreX, y, Math.min(10, 4 + Math.round(cost / GOLD_PER_COIN)));
+    this._fb.oof(cost, view.centreX);
+  }
+
+  destroy(): void {
+    this._fb?.destroy();
+    this._fb = null;
   }
 }
