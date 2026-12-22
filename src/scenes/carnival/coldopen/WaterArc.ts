@@ -7,7 +7,10 @@ import { ART } from '../carnivalArt';
 import { ARC_SHOT } from './coldOpen.data';
 import { curvePoint } from './coldOpenRules';
 
-interface P { x: number; y: number }
+interface P {
+  x: number;
+  y: number;
+}
 const HIDE_PAST = 1.6;
 
 export class WaterArc {
