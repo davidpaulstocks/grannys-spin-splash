@@ -224,3 +224,6 @@ export const AIM_REACH_PIVOT = {
   x: WALL_AREA.x + WALL_AREA.width / 2,
   y: WALL_AREA.y + WALL_AREA.height,
 } as const;
+
+/** The Breakthrough factorial switch lives in `systems/experiments.data.ts` (Phaser-free, so tests can read it). */
+export { BT_TEST } from './systems/experiments.data';

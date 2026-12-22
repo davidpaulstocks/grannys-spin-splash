@@ -29,9 +29,26 @@ export function hashString(text: string): number {
   return h >>> 0;
 }
 
-/** The arm a seed deals for an experiment: the same seed and name always give the same arm. */
+/** Murmur3's finaliser constants: FNV-1a's low bit is only a parity of the input, so names would deal correlated arms without it. */
+const MIX_SHIFT_A = 16;
+const MIX_SHIFT_B = 13;
+const MIX_MUL_A = 0x85ebca6b;
+const MIX_MUL_B = 0xc2b2ae35;
+
+/** Spreads every input bit over the whole hash, so different experiment names deal independent arms. */
+export function mixHash(h: number): number {
+  let x = h >>> 0;
+  x ^= x >>> MIX_SHIFT_A;
+  x = Math.imul(x, MIX_MUL_A);
+  x ^= x >>> MIX_SHIFT_B;
+  x = Math.imul(x, MIX_MUL_B);
+  x ^= x >>> MIX_SHIFT_A;
+  return x >>> 0;
+}
+
+/** The arm a seed deals for an experiment: the same seed and name always give the same arm; names are independent. */
 export function assignArm(seed: number, def: ExperimentDef): string {
-  return def.arms[hashString(`${seed}${KEY_SEPARATOR}${def.name}`) % def.arms.length];
+  return def.arms[mixHash(hashString(`${seed}${KEY_SEPARATOR}${def.name}`)) % def.arms.length];
 }
 
 /** Parses `?arm=opening:faded` (several allowed, comma-separated) into name to arm, ignoring unknown names or arms. */

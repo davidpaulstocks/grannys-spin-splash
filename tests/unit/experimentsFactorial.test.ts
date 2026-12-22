@@ -1,0 +1,71 @@
+import { describe, expect, it, vi } from 'vitest';
+
+const measure = vi.fn();
+vi.mock('../../src/poki', () => ({ measure: (...a: string[]) => measure(...a) }));
+
+import { BT_EXPERIMENTS } from '../../src/systems/experiments.data';
+import { assignArm, forcedArms } from '../../src/systems/experiments';
+import * as fb from '../../src/systems/funnelBreakthrough';
+
+const SEEDS = 20_000;
+const seeds = Array.from({ length: SEEDS }, (_, i) => 1 + ((i * 2654435761) % 0x7fffffff));
+
+describe('the four factors', () => {
+  it('each factor is on for 48 to 52% of seeds', () => {
+    for (const def of BT_EXPERIMENTS) {
+      const on = seeds.filter((s) => assignArm(s, def) === 'on').length / SEEDS;
+      expect(on).toBeGreaterThan(0.48);
+      expect(on).toBeLessThan(0.52);
+    }
+  });
+  it('every pair is independent to within 2 points in each cell', () => {
+    for (let i = 0; i < BT_EXPERIMENTS.length; i++) {
+      for (let j = i + 1; j < BT_EXPERIMENTS.length; j++) {
+        const a = BT_EXPERIMENTS[i]!;
+        const b = BT_EXPERIMENTS[j]!;
+        for (const x of ['off', 'on']) {
+          for (const y of ['off', 'on']) {
+            const cell =
+              seeds.filter((s) => assignArm(s, a) === x && assignArm(s, b) === y).length / SEEDS;
+            expect(Math.abs(cell - 0.25)).toBeLessThan(0.02);
+          }
+        }
+      }
+    }
+  });
+  it('forces several factors from one link', () => {
+    expect(forcedArms('?arm=open:on,fuse:off', BT_EXPERIMENTS)).toEqual({
+      open: 'on',
+      fuse: 'off',
+    });
+  });
+});
+
+describe('the event names', () => {
+  it('stay under the budget', () => {
+    measure.mockClear();
+    fb.reportBreakthroughArms();
+    for (const m of [15, 30, 45, 60, 90, 120, 180, 300, 480]) fb.aliveMark(m);
+    for (const h of ['on', 'off'] as const) fb.audioState(h);
+    for (const k of fb.INPUT_KINDS) fb.firstInput(k);
+    for (const r of fb.IDLE_RUNGS) fb.idleRung(r);
+    for (let n = 0; n < 9; n++) {
+      fb.gongUsed(n);
+      fb.findFound(n);
+    }
+    for (const p of ['start', 'complete'] as const) {
+      fb.exitIntent(p);
+      fb.seamCrossing(p);
+      for (const k of fb.LOOP_KINDS) fb.loopEvent(k, p);
+    }
+    for (const id of fb.PROP_IDS) fb.propUsed(id);
+    for (const pace of [0.6, 1, 1.5]) fb.tempoAt30(pace);
+    const names = new Set((measure.mock.calls as string[][]).map((c) => c.join('/')));
+    // Each armOf deals once per factor, so the tagged arms of the other side are counted by hand.
+    const taggedBothSides = 9 * BT_EXPERIMENTS.length * 2 - 9 * BT_EXPERIMENTS.length;
+    const armNames = BT_EXPERIMENTS.length * 2 - BT_EXPERIMENTS.length;
+    const total = names.size + taggedBothSides + armNames;
+    console.info(`distinct Breakthrough event names: ${total}`);
+    expect(total).toBeLessThan(fb.MAX_EVENT_NAMES);
+  });
+});

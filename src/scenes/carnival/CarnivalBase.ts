@@ -38,6 +38,8 @@ import { WaveDirector } from './waveDirector';
 import { BarrelRig } from '../show/rig/BarrelRig';
 import { rigKindFor } from '../show/rig/rigRules';
 import { gateConcertArt } from '../concert/concertGate';
+import { BreakthroughSession } from '../../systems/btSession';
+import { attachBreakthrough } from './btHook';
 import { startPlay } from '../show/showState';
 import type { Bounds } from './behaviours';
 
@@ -68,6 +70,8 @@ export abstract class CarnivalBase extends Phaser.Scene {
   protected readonly _pool = new HittableBuilder();
   protected _hittables: Hittable[] = [];
   protected _built = false;
+  /** Breakthrough measurement: arms, survival marks, audio probe (lane M). */
+  protected _bt: BreakthroughSession | null = null;
 
   constructor() {
     super(CARNIVAL_SCENE);
@@ -146,6 +150,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this._shutdown());
     this._built = true;
     carnivalStarted();
+    this._bt = attachBreakthrough(this);
     hideLoadingScreen();
     (window as unknown as { __carnivalScene?: CarnivalBase }).__carnivalScene = this;
   }
