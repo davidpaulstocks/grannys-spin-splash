@@ -1,6 +1,6 @@
 /** A hit's impact, as pure rules: how strong it is, then the hit-stop, nudge, recoil and spray that follow from it. */
 
-import { HITSTOP, NUDGE, RECOIL, SPRAY, STRENGTH } from './impact.data';
+import { HITSTOP, LIGHT, NUDGE, RECOIL, SPRAY, STRENGTH } from './impact.data';
 
 export interface Recoil {
   /** The squash-and-stretch kick, 0..1.7 (the target's own decay brings it back). */
@@ -55,4 +55,10 @@ export function sprayCount(strength: number, low: boolean): number {
 /** The wobble's turn in radians while `leftMs` of `totalMs` remain: a swing that dies away, `amp` at its widest. */
 export function wobbleRot(leftMs: number, amp: number, totalMs: number): number {
   return leftMs > 0 ? Math.sin(leftMs * 0.05) * amp * (leftMs / totalMs) : 0;
+}
+
+/** How many px across a kill's glow is: by the target's size and the chain, inside its limits. */
+export function killGlowPx(size: number, chain: number): number {
+  const c = 1 + clamp(chain, 0, LIGHT.chainMax) * LIGHT.perChain;
+  return clamp(size * LIGHT.killShare * c, LIGHT.killMinPx, LIGHT.killMaxPx);
 }
