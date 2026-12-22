@@ -7,6 +7,7 @@
 import type { VisitorId } from '../../entities/visitor/visitor.types';
 
 import { bossHurtKey, regularFlungKey } from './regulars';
+import { BIGGER_ROWS } from './targets.bigger.data';
 
 export type TargetKind = 'plain' | 'treat' | 'baddie' | 'thief' | 'blocker' | 'giant' | 'singer';
 export const BEHAVIOUR_IDS = [
@@ -59,14 +60,14 @@ export interface TargetDef {
 }
 
 /** Bosses that have a painted staggered picture (`<visitor id>_hurt.webp`). */
-const BOSS_WITH_HURT: readonly string[] = ['boss_bloomers'];
+const BOSS_WITH_HURT: readonly string[] = ['boss_bloomers', 'boss_dragon', 'boss_chest'];
 
 const v = (id: VisitorId): TargetArt => ({ type: 'visitor', id });
 const l = (id: string): TargetArt => ({ type: 'leader', id });
 const r = (id: string): TargetArt => ({ type: 'regular', id });
 
 /** One row per type: id, art, kind, behaviour, size, hp, shield, speed, gold, minWave, weight, boss. */
-type Row = readonly [
+export type Row = readonly [
   string,
   TargetArt,
   TargetKind,
@@ -81,7 +82,7 @@ type Row = readonly [
   boolean,
 ];
 
-const ROWS: readonly Row[] = [
+const MAIN_ROWS: readonly Row[] = [
   ['cupcake', v('cupcake'), 'treat', 'straight', 120, 1, 0, 230, 12, 1, 10, false],
   ['balloons', v('balloons'), 'plain', 'rise', 150, 1, 0, 150, 10, 1, 10, false],
   ['rubber_duck', v('rubber_duck'), 'plain', 'sway', 120, 1, 0, 170, 10, 1, 9, false],
@@ -133,7 +134,10 @@ const ROWS: readonly Row[] = [
   ['boss_bloomers', v('bloomers'), 'giant', 'hover', 520, 0, 0, 90, 0, 1, 0, true],
   ['boss_dragon', v('baby_dragon'), 'giant', 'hover', 500, 0, 0, 110, 0, 1, 0, true],
   ['boss_chest', v('treasure_chest'), 'giant', 'hover', 480, 0, 0, 100, 0, 1, 0, true],
+  ['boss_crab', r('crab_king'), 'giant', 'hover', 520, 0, 0, 100, 0, 1, 0, true],
 ];
+
+const ROWS: readonly Row[] = [...MAIN_ROWS, ...BIGGER_ROWS];
 
 export const TARGET_DEFS: readonly TargetDef[] = ROWS.map(
   ([id, art, kind, behaviour, size, hp, shield, speed, gold, minWave, weight, boss]) => ({
@@ -151,6 +155,7 @@ export const TARGET_DEFS: readonly TargetDef[] = ROWS.map(
     ...(boss ? { boss: true as const } : {}),
     ...(art.type === 'regular' ? { flung: regularFlungKey(art.id) } : {}),
     ...(art.type === 'visitor' && BOSS_WITH_HURT.includes(id) ? { hurt: bossHurtKey(art.id) } : {}),
+    ...(art.type === 'regular' && boss ? { hurt: regularFlungKey(art.id) } : {}),
   }),
 );
 
@@ -176,7 +181,12 @@ export const EARLY_IDS: readonly string[] = [
   'bloomers',
 ];
 /** The boss defs in the order they are met. */
-export const BOSS_DEF_IDS: readonly string[] = ['boss_bloomers', 'boss_dragon', 'boss_chest'];
+export const BOSS_DEF_IDS: readonly string[] = [
+  'boss_bloomers',
+  'boss_dragon',
+  'boss_chest',
+  'boss_crab',
+];
 
 const BY_ID = new Map(TARGET_DEFS.map((d) => [d.id, d] as const));
 

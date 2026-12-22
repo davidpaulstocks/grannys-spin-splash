@@ -93,6 +93,7 @@ export const DRAMA_CAST: readonly DramaCast[] = [
   { id: 'boss_bloomers', creaturePlace: 'garden', bossDef: 'boss_bloomers', cage: 'default' },
   { id: 'boss_dragon', creaturePlace: 'jungle', bossDef: 'boss_dragon', cage: 'default' },
   { id: 'boss_chest', creaturePlace: 'disco', bossDef: 'boss_chest', cage: 'default' },
+  { id: 'boss_crab', creaturePlace: 'ship', bossDef: 'boss_crab', cage: 'default' },
 ];
 
 /** The loop's gaps, ms: held on the caged scene, then on the freed one. */

@@ -131,4 +131,13 @@ export const BOSS_DEFS: readonly BossDefRow[] = [
     phases: PHASES,
     behaviour: 'hover',
   },
+  {
+    id: 'crab',
+    defId: 'boss_crab',
+    name: 'Crab King',
+    hp: 38,
+    weak: { x: 0, y: -0.02, r: 0.11 },
+    phases: PHASES,
+    behaviour: 'hover',
+  },
 ];

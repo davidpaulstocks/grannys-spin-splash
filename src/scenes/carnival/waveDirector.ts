@@ -14,6 +14,9 @@ import {
   MAX_ALIVE_LAST,
   OPENING_BURST,
   SINGER_FROM_MS,
+  SUB_BOSS_AT_MS,
+  SUB_BOSS_ID,
+  SUB_BOSS_WAVE,
   SPAWN_GAP_FIRST_MS,
   SPAWN_GAP_LAST_MS,
   WAVE_BURST_BASE,
@@ -130,6 +133,7 @@ export class WaveDirector {
   private _runMs = 0;
   private _announced = false;
   private _bossSent = false;
+  private _subSent = false;
   /** Set by `jumpTo`: the only defs thrown until the wave changes. */
   private _family: readonly string[] | null = null;
   private _jumpBurst = 0;
@@ -172,6 +176,10 @@ export class WaveDirector {
         this._jumpBurst = 0;
       }
       this._waveMs += dtMs;
+      if (!this._subSent && this.spec.inRound === SUB_BOSS_WAVE && this._waveMs >= SUB_BOSS_AT_MS) {
+        this._subSent = true;
+        spawns.push(SUB_BOSS_ID);
+      }
       if (this._waveMs >= WAVE_MS) {
         if (this.spec.inRound >= WAVES_PER_ROUND) {
           this.phase = 'boss';
@@ -210,6 +218,7 @@ export class WaveDirector {
     this._waveMs = 0;
     this._announced = false;
     this._bossSent = false;
+    this._subSent = false;
     this._family = null;
     this.phase = 'waves';
   }

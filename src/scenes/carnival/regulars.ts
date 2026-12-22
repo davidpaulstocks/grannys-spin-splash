@@ -14,6 +14,21 @@ export const REGULAR_IDS = [
   'balloon_dog',
   'jelly',
   'tea_cosy_ghost',
+  'magpie_bandit',
+  'hairdryer_hornet',
+  'sponge_knight',
+  'grump',
+  'moth_squad',
+  'piggy_zeppelin',
+  'long_johns',
+  'wig',
+  'string_vest',
+  'tea_tray_saucer',
+  'ball_of_wool',
+  'peg_crab',
+  'crab_king',
+  'bandit_teddy',
+  'grumpy_pot',
 ] as const;
 export type RegularId = (typeof REGULAR_IDS)[number];
 

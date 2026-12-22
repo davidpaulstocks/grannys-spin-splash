@@ -10,6 +10,11 @@ export const LOOP_HARDER = 0.35;
 /** The results beat holds this long, then the next, harder round begins by itself. */
 export const RESULTS_HOLD_MS = 4200;
 
+/** The sub-boss moment: the Piggy Zeppelin floats across once a round, in wave 3, this far into the wave, ms. */
+export const SUB_BOSS_ID = 'piggy_zeppelin';
+export const SUB_BOSS_WAVE = 3;
+export const SUB_BOSS_AT_MS = 12000;
+
 /** Targets alive at once: the director's ceiling for wave 1 and for the last wave. */
 export const MAX_ALIVE_FIRST = 9;
 export const MAX_ALIVE_LAST = 20;

@@ -344,6 +344,21 @@
         "peg_crab_flung"
       ],
       "dilate": 3
+    },
+    "sheet-r3c": {
+      "ids": [
+        "penny_pincher",
+        "bandit_teddy",
+        "grumpy_pot",
+        "penny_pincher_flung",
+        "bandit_teddy_flung",
+        "grumpy_pot_flung"
+      ],
+      "dilate": 3
+    },
+    "sheet-boss2": {
+      "ids": ["_", "_", "crab_king", "baby_dragon_hurt", "treasure_chest_hurt", "crab_king_flung"],
+      "dilate": 3
     }
   }
 }
