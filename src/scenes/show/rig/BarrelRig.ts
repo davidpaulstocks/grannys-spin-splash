@@ -22,25 +22,41 @@ import {
   type RigKind,
 } from './rigRules';
 
+import type { Pt } from '../../carnival/rig/bandArt';
+import {
+  FRAMES,
+  approach,
+  drawnWanted,
+  releasedBlend,
+  restPouch,
+} from '../../carnival/rig/frameRules';
 import { LAUNCHER_ART } from '../../carnival/rig/launcherArt.data';
 import { LAUNCHER_FORKS } from '../../carnival/rig/launcherForks.data';
+import { LauncherFrames } from '../../carnival/rig/LauncherFrames';
 import {
   launcherArt,
   launcherForks,
   launcherPose,
+  launcherStates,
   WIDE_POSE_SHARE,
 } from '../../carnival/rig/launcherRules';
+import { LAUNCHER_STATE_FORKS } from '../../carnival/rig/launcherStateForks.data';
+import { LAUNCHER_STATES } from '../../carnival/rig/launcherStates.data';
 import { releaseKick, tension } from '../../carnival/rig/slingFeelRules';
 
 import { RIG_MUZZLE_X } from './rigMuzzles.data';
 
+interface RigArt {
+  key: string;
+  path: string;
+  muzzleX: number;
+  /** Room above the picture's own top (a launcher painted in frames), as a share of its height. */
+  top?: number;
+}
+
 /** The picture for a blaster: its own if painted, else the generic one for its rarity. */
-export function rigArtFor(
-  gunId: string,
-  kind: RigKind,
-  launcher = false,
-): { key: string; path: string; muzzleX: number } {
-  const painted = launcher ? launcherArt(gunId, LAUNCHER_ART) : null;
+export function rigArtFor(gunId: string, kind: RigKind, launcher = false): RigArt {
+  const painted = launcher ? launcherArt(gunId, LAUNCHER_ART, LAUNCHER_STATES) : null;
   if (painted) return painted;
   const own = RIG_MUZZLE_X[gunId];
   if (own !== undefined && gunId !== kind) {
@@ -49,7 +65,7 @@ export function rigArtFor(
   return RIG_ART[kind];
 }
 
-export const RIG_ART: Readonly<Record<RigKind, { key: string; path: string; muzzleX: number }>> = {
+export const RIG_ART: Readonly<Record<RigKind, RigArt>> = {
   pistol: { key: 'rig_pistol', path: 'sprites/rig/pistol.webp', muzzleX: 0.514 },
   soaker: { key: 'rig_soaker', path: 'sprites/rig/soaker.webp', muzzleX: 0.509 },
   cannon: { key: 'rig_cannon', path: 'sprites/rig/cannon.webp', muzzleX: 0.523 },
@@ -70,7 +86,13 @@ const RIG_FORESHORTEN_REACH = 1.15;
 
 export class BarrelRig {
   private readonly _image: Phaser.GameObjects.Image;
-  private readonly _art: { key: string; path: string; muzzleX: number };
+  private readonly _art: RigArt;
+  /** A launcher painted as three frames with no band: its other two frames and its slack band (else null). */
+  private readonly _frames: LauncherFrames | null;
+  /** How far the drawn frame is in (0 to 1), when the last shot left, and the last frame's time. */
+  private _drawn = 0;
+  private _shotAt = -1e9;
+  private _was = 0;
   private _turn = 0;
   private _slide = 0;
   private _kick = 0;
@@ -94,6 +116,8 @@ export class BarrelRig {
     this._forks = carnival ? launcherForks(gunId, LAUNCHER_FORKS) : null;
     this._art = rigArtFor(gunId, kind, carnival);
     this._image = scene.add.image(0, 0, this._art.key).setOrigin(0.5, 1).setDepth(DEPTH);
+    const states = carnival ? launcherStates(gunId, LAUNCHER_STATES, LAUNCHER_STATE_FORKS) : null;
+    this._frames = states ? new LauncherFrames(scene, states, DEPTH) : null;
     this._place();
   }
 
@@ -104,6 +128,7 @@ export class BarrelRig {
 
   destroy(): void {
     this._image.destroy();
+    this._frames?.destroy();
   }
 
   /** The rig's bottom-centre: just off the bottom edge so the sleeves run out of the screen. */
@@ -125,7 +150,8 @@ export class BarrelRig {
 
   private _place(): void {
     const pose = launcherPose(this._shown, this._share);
-    const full = this._fullHeight() * this._foreshorten;
+    // A picture with room above its launcher is drawn that much taller, so the launcher itself keeps its size.
+    const full = (this._fullHeight() * this._foreshorten) / (1 - (this._art.top ?? 0));
     const height = full * pose.squash * (1 + this._stretch);
     const width = (this._image.width / this._image.height) * full * pose.widen;
     this._image.setDisplaySize(width / (1 + this._stretch * 0.5), height);
@@ -157,6 +183,17 @@ export class BarrelRig {
       p.y + Math.cos(this._turn) * (this._kick + back),
     );
     this._fade(aimX, aimY);
+    this._showFrames();
+  }
+
+  /** A launcher painted in frames: the drawn and released frames cross over the rest frame, and its band hangs slack. */
+  private _showFrames(): void {
+    const fr = this._frames;
+    if (!fr) return;
+    const alpha = this._alpha * this._blink;
+    fr.sync(this._image, this._drawn, releasedBlend(this._now() - this._shotAt), alpha);
+    const b = this._band();
+    if (b) fr.restBand([b.l, b.r], b.rest, b.angle, alpha);
   }
 
   /** Fades a little while the aim is over the picture itself, so the instrument under it can be seen. */
@@ -197,39 +234,60 @@ export class BarrelRig {
     if (k) this._shown = 0;
     this._back = k ? k.backPx : launcherPose(this._shown, this._share).backPx;
     this._stretch = k ? k.stretch : 0;
+    // The drawn frame flexes in as the pull passes its mark and is gone the moment the band is let go.
+    const now = this._now();
+    const want = drawnWanted(this._shown, this._drawn) ? 1 : 0;
+    this._drawn = k ? 0 : approach(this._drawn, want, now - this._was, FRAMES.drawnFadeMs);
+    this._was = now;
   }
 
   /** A blast: the rig kicks back; a sling just let go lunges forward instead and settles. */
   kick(): void {
     const now = this._now();
+    this._shotAt = now;
     if (now - this._let.at < 60 && this._let.f > 0) this._snapAt = now;
     else if (now - this._snapAt > 200) this._kick = RIG_KICK_PX;
   }
 
-  /** Where the band is tied (the fork or bow tips), on screen; null when the picture has none marked. */
-  forks(): { l: { x: number; y: number }; r: { x: number; y: number } } | null {
-    const f = this._forks;
+  /** The band's ties on screen and, for a launcher painted without its band, where its slack pouch hangs. */
+  private _band(): { l: Pt; r: Pt; rest: Pt; restPx: number; angle: number } | null {
+    const t = this._frames?.ties();
+    const f = t ? { l: { x: t[0], y: t[1] }, r: { x: t[2], y: t[3] } } : this._forks;
     if (!f) return null;
-    const at = (q: { x: number; y: number }): { x: number; y: number } =>
+    const rot = this._image.rotation;
+    const at = (q: Pt): Pt =>
       muzzlePoint(
         this._pivot,
         this._image.displayWidth,
         this._image.displayHeight,
         q,
-        this._image.rotation,
+        rot,
         this._kick + this._back,
       );
-    return { l: at(f.l), r: at(f.r) };
+    const l = at(f.l);
+    const r = at(f.r);
+    return { l, r, ...restPouch(l, r, this.muzzle(), rot) };
+  }
+
+  /**
+   * Where the band is tied (the fork or bow tips), on screen; null when the picture has none marked.
+   * A launcher painted without its band also says where its slack pouch hangs (`rest`, `restPx` behind the muzzle).
+   */
+  forks(): { l: Pt; r: Pt; rest?: Pt; restPx?: number } | null {
+    const b = this._band();
+    if (!b) return null;
+    return this._frames ? { l: b.l, r: b.r, rest: b.rest, restPx: b.restPx } : { l: b.l, r: b.r };
   }
 
   /** Where the water leaves: the muzzle at the barrel's far end. */
-  muzzle(): { x: number; y: number } {
+  muzzle(): Pt {
     const p = this._pivot;
+    const top = this._art.top ?? 0;
     return muzzlePoint(
       p,
       this._image.displayWidth,
       this._image.displayHeight,
-      { x: this._art.muzzleX, y: MUZZLE_Y },
+      { x: this._art.muzzleX, y: top + MUZZLE_Y * (1 - top) },
       this._turn,
       this._kick,
     );
