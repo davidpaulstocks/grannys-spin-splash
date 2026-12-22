@@ -5,6 +5,7 @@ import { BOLT_RADIUS } from '../carnival.data';
 import { assistStrength, tierSpec } from '../powerRules';
 import type { AimEntry } from './aimRules';
 import type { FireHost } from './fire.types';
+import { cageEntry, cagePreview } from './cagePreview';
 import { CTL } from './controls.data';
 import { previewPath, type Preview } from './previewRules';
 import { assistLine, cagePull, rangeFor, rayToBox, snapLanding, type Pt } from './slingRules';
@@ -87,8 +88,9 @@ export function planShot(
       ? (entries.find((e) => e.id === hitId && !e.t.fixed) ?? null)
       : null;
   const onEntry = ringOnBody(origin, land, preview, line.entry);
-  const ring = onEntry ?? onHitBody(origin, preview, hitEntry);
-  const lock = onEntry ? line.entry : hitEntry;
+  const cageRing = caged !== null && cage ? cagePreview(origin, cage) : null;
+  const ring = cageRing ?? onEntry ?? onHitBody(origin, preview, hitEntry);
+  const lock = cageRing && cage ? cageEntry(cage) : onEntry ? line.entry : hitEntry;
   return {
     lock,
     entries,
