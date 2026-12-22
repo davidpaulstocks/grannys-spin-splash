@@ -13,14 +13,20 @@ import { LoadingScreen } from '../../ui/LoadingScreen';
 const SCREEN_DEPTH = -10;
 
 /** Shows the loading screen (painting, bar, Granny) and fills it as the scene's loader reports progress; it takes itself away when loading is complete. */
-export function showLoadingBar(scene: Phaser.Scene): void {
+export function showLoadingBar(scene: Phaser.Scene): () => void {
   const screen = new LoadingScreen(scene, SCREEN_DEPTH);
   const onProgress = (value: number): void => screen.setProgress(value);
-  scene.load.on(Phaser.Loader.Events.PROGRESS, onProgress);
-  scene.load.once(Phaser.Loader.Events.COMPLETE, () => {
+  let up = true;
+  const take = (): void => {
+    if (!up) return;
+    up = false;
     scene.load.off(Phaser.Loader.Events.PROGRESS, onProgress);
     screen.destroy();
-  });
+  };
+  scene.load.on(Phaser.Loader.Events.PROGRESS, onProgress);
+  scene.load.once(Phaser.Loader.Events.COMPLETE, take);
+  // Returned so a scene that starts before its last pictures land can take the screen away.
+  return take;
 }
 
 export { initialPanels } from './panelRules';

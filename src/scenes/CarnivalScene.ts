@@ -41,8 +41,6 @@ export class CarnivalScene extends CarnivalBase {
   private _rails: RailSet | null = null;
   /** The wrap-up of a won world: FREE!, the tally, the next world's picture. */
   private _freed: FreedBeat | null = null;
-  /** The last round was lost: the next is the same round again. */
-  private _retry = false;
 
   override update(time: number, delta: number): void {
     if (!this._built) return;
@@ -214,7 +212,8 @@ export class CarnivalScene extends CarnivalBase {
     carnivalBoss(this.state.round + 1);
     this._sweepField();
     this._arc?.dismissWarden();
-    this._boss = new CarnivalBoss(bossHost(this._pieces()), this.state.round, this._placeId);
+    const s = this.state;
+    this._boss = new CarnivalBoss(bossHost(this._pieces()), s.round, this._placeId, s.bossTries);
   }
 
   protected override _endRound(won: boolean): void {
@@ -228,7 +227,7 @@ export class CarnivalScene extends CarnivalBase {
     this._rails?.reset();
     waterSound.setFiring(false);
     carnivalEnded();
-    this._retry = !won;
+    s.bossTries = won ? 0 : s.bossTries + 1;
     if (won) {
       this._freed ??= new FreedBeat(this, this._placeId, () => this._fx);
       this._freed.show(s.roundGold, nextPlaceId(this._placeId));
@@ -249,10 +248,10 @@ export class CarnivalScene extends CarnivalBase {
     this._boss?.destroy();
     this._boss = null;
     this._field.clear();
-    if (this._retry) this._director.retryRound();
+    if (s.bossTries > 0) this._director.retryRound();
     else this._director.nextRound();
     this._lane4?.reset();
-    startNextRound(s, this._retry);
+    startNextRound(s, s.bossTries > 0);
     this._coldOpen?.destroy();
     this._coldOpen = null;
     this._arc = this._remakeArc();

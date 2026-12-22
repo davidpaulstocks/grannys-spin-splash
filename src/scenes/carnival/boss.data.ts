@@ -41,6 +41,9 @@ export interface BossDefRow {
 }
 
 export const BOSS_HP_PER_ROUND = 10;
+/** After a boss gets away, the next try has this share fewer hit points per try, never under the floor. */
+export const BOSS_MERCY_PER_TRY = 0.25;
+export const BOSS_MERCY_FLOOR = 0.5;
 /** A hit off the weak point still hurts (a third of a bullseye), with big feedback. */
 export const BODY_DAMAGE = 0.35;
 /** Tell, intro and defeat timings, ms. */

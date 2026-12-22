@@ -70,11 +70,12 @@ export class CarnivalBoss {
     private readonly _h: BossHost,
     round: number,
     placeId = 'garden',
+    tries = 0,
   ) {
     this._placeId = placeId;
     this._row = bossRowFor(placeId, round);
     this.name = this._row.name;
-    this.maxHp = bossHp(this._row, round);
+    this.maxHp = bossHp(this._row, round, tries);
     this.hp = this.maxHp;
     const b = _h.bounds();
     const spawned = _h.field.spawn(this._row.defId, { speedScale: 1, hpScale: 1, hp: 9999 });

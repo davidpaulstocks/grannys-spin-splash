@@ -127,8 +127,8 @@ export const CAGE = {
   /** Progress thresholds (indexes into LOCK_THRESHOLDS) that light locks 0 and 1; lock 2 is the climax after the boss. */
   milestoneLocks: 2,
   /** Fill added by one bolt that lands on the lit lock, and by a bolt that left on a fresh press (a tap). */
-  lockHitFill: 0.09,
-  lockTapFill: 0.3,
+  lockHitFill: 0.18,
+  lockTapFill: 0.5,
   /** One hit on the final lock frees the creature; with no hit it frees itself after `finalAutoMs`. */
   finalHitFill: 1,
   finalTapFill: 1,

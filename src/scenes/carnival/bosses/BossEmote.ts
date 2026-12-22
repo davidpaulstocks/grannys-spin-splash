@@ -1,4 +1,4 @@
-/** A villain's wordless taunts: a speech bubble over its head holding a picture (a crossed-out music note: "silence!"; a red burst: "angry!"). Baked once. */
+/** A villain's wordless taunts: a speech bubble over its head holding a picture (a crossed-out music note: "silence!"; an orange puff of steam: "angry!"). Baked once. */
 
 import type Phaser from 'phaser';
 
@@ -27,16 +27,12 @@ export function bakeEmotes(scene: Phaser.Scene): void {
         g.lineBetween(1, -20, 16, -8);
         g.lineStyle(8, COLOUR.danger, 1).lineBetween(-22, -28, 22, 16);
       } else {
-        g.fillStyle(COLOUR.danger, 1).fillCircle(0, -6, 6);
-        for (let i = 0; i < 4; i++) {
-          const a = Math.PI / 4 + (i * Math.PI) / 2;
-          g.lineStyle(8, COLOUR.danger, 1).lineBetween(
-            Math.cos(a) * 9,
-            -6 + Math.sin(a) * 9,
-            Math.cos(a) * 24,
-            -6 + Math.sin(a) * 24,
-          );
-        }
+        // A puff of steam: three round clouds rising (four red diagonals read as a red cross, which
+        // the splash-everything rules forbid).
+        g.fillStyle(COLOUR.heatOrange, 1);
+        g.fillCircle(-12, 4, 10).fillCircle(0, -8, 12).fillCircle(12, -20, 9);
+        g.lineStyle(4, COLOUR.ink, 1);
+        g.strokeCircle(-12, 4, 10).strokeCircle(0, -8, 12).strokeCircle(12, -20, 9);
       }
     });
   }
@@ -57,6 +53,12 @@ export class BossEmote {
     this._img.setTexture(KEYS[id]).setVisible(true);
     this._left = ms;
     this._age = 0;
+  }
+
+  /** Takes the bubble away now. */
+  hide(): void {
+    this._left = 0;
+    this._img.setVisible(false);
   }
 
   get visible(): boolean {

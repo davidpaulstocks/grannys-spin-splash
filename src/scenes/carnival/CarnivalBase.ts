@@ -83,8 +83,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
   protected _hittables: Hittable[] = [];
   protected _extras: CarnivalExtras | null = null;
   protected _built = false;
-  /** Breakthrough measurement: arms, survival marks, audio probe (lane M). */
-  protected _bt: BreakthroughSession | null = null;
+  protected _bt: BreakthroughSession | null = null; // Breakthrough measurement (lane M)
 
   constructor() {
     super(CARNIVAL_SCENE);
@@ -97,6 +96,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
     this._built = false;
     this._boss = null;
     this._extras = null;
+    this._combo = new Combo(); // a restart (the next world) keeps the instance: no chain carries over
     Object.assign(this.state, { ...newCarnivalState(), gold: data.gold ?? 0 });
   }
 

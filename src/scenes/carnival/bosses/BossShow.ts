@@ -177,6 +177,8 @@ export class BossShow {
   /** The villain falls: the henchmen scatter, the bubbles go. */
   defeat(): void {
     this._scatter = 0;
+    // A beaten villain stops taunting at once (its bubble hung on over BOSS DOWN!).
+    this._emote.hide();
   }
 
   destroy(): void {

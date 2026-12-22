@@ -28,10 +28,12 @@ export function gateConcertArt(scene: Phaser.Scene, queue: () => void, then: () 
   let retried = false;
   let done = false;
   let timer = 0;
+  let takeScreen = (): void => undefined;
   const finish = (): void => {
     if (done) return;
     done = true;
     window.clearTimeout(timer);
+    takeScreen();
     if (scene.sys.isActive()) then();
   };
   scene.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: Phaser.Loader.File) => {
@@ -55,7 +57,7 @@ export function gateConcertArt(scene: Phaser.Scene, queue: () => void, then: () 
       else scene.load.start();
     }, QUIET_RETRY_MS);
   });
-  showConcertLoading(scene);
+  takeScreen = showConcertLoading(scene);
   timer = window.setTimeout(finish, cap);
   scene.load.start();
 }

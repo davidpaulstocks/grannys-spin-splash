@@ -6,6 +6,8 @@ export interface CarnivalState {
   roundGold: number;
   /** Gold lost this round to thieves and missiles (so the results never claim more than the counter got). */
   roundLost: number;
+  /** Times in a row the boss has got away here (each makes the next try a little gentler). */
+  bossTries: number;
   runMs: number;
   round: number;
   kills: number;
@@ -38,6 +40,7 @@ export function newCarnivalState(): CarnivalState {
     gold: 0,
     roundGold: 0,
     roundLost: 0,
+    bossTries: 0,
     runMs: 0,
     round: 0,
     kills: 0,

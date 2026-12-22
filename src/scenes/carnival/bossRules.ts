@@ -3,6 +3,8 @@
 import {
   BOSS_DEFS,
   BOSS_HP_PER_ROUND,
+  BOSS_MERCY_FLOOR,
+  BOSS_MERCY_PER_TRY,
   type AttackId,
   type BossAttack,
   type BossDefRow,
@@ -17,9 +19,10 @@ export function bossForRound(round: number): BossDefRow {
   return row;
 }
 
-/** Weak-point hits a boss of `round` has: more each lap. */
-export function bossHp(row: BossDefRow, round: number): number {
-  return row.hp + BOSS_HP_PER_ROUND * round;
+/** Weak-point hits a boss of `round` has: more each lap; each time it has got away in a row, a quarter fewer (never under half). */
+export function bossHp(row: BossDefRow, round: number, tries = 0): number {
+  const full = row.hp + BOSS_HP_PER_ROUND * round;
+  return Math.max(1, Math.round(full * Math.max(BOSS_MERCY_FLOOR, 1 - BOSS_MERCY_PER_TRY * tries)));
 }
 
 /** The phase (0-based) for `hp` of `maxHp` left. */

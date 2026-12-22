@@ -27,3 +27,14 @@ describe('a lost boss is tried again, not made harder', () => {
     expect(d.wave).toBe(WAVES_PER_ROUND * 2);
   });
 });
+
+describe('a boss that keeps getting away gets gentler', () => {
+  it('a quarter fewer hit points a try, never under half', async () => {
+    const { bossHp } = await import('../../src/scenes/carnival/bossRules');
+    const row = { hp: 24 } as Parameters<typeof bossHp>[0];
+    expect(bossHp(row, 0)).toBe(24);
+    expect(bossHp(row, 0, 1)).toBe(18);
+    expect(bossHp(row, 0, 2)).toBe(12);
+    expect(bossHp(row, 0, 5)).toBe(12);
+  });
+});

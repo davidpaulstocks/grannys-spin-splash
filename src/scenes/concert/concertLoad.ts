@@ -33,15 +33,19 @@ export function queueSeatIcons(scene: Phaser.Scene, worldId: string): void {
   }
 }
 
-/** Shows progress while the scene's own queue loads: on the page's loading screen when it is still up, else the painted one. */
-export function showConcertLoading(scene: Phaser.Scene): void {
-  if (scene.load.list.size === 0) return;
+/**
+ * Shows progress while the scene's own queue loads: on the page's loading screen when it is still up,
+ * else the painted one. Returns what takes the painted one away (the scene may start before the last
+ * picture lands, and must not play under a loading painting).
+ */
+export function showConcertLoading(scene: Phaser.Scene): () => void {
+  if (scene.load.list.size === 0) return () => undefined;
   if (loadingScreenUp()) {
     scene.load.on(Phaser.Loader.Events.PROGRESS, (v: number) => setLoadingProgress(v));
-    return;
+    return () => undefined;
   }
   scene.cameras.main.setBackgroundColor(COLOUR.cloud);
-  showLoadingBar(scene);
+  return showLoadingBar(scene);
 }
 
 let builds = 0;
