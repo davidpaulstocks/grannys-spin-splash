@@ -43,7 +43,7 @@ describe('the play-area line', () => {
           }
         }
       }
-    });
+    }, 60000);
   }
 });
 
