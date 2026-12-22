@@ -176,7 +176,16 @@ export class SlingTeach {
     const hot = this._target() !== null;
     if (f.band && (f.pull > 0.02 || f.bolt >= 0)) {
       const len = f.pull * TEACH.pullPx;
-      this._band.show(m, g.anchor, finger, g.angle, Math.min(1, f.pull), len);
+      this._band.show(
+        m,
+        g.anchor,
+        finger,
+        g.angle,
+        Math.min(1, f.pull),
+        len,
+        this._fire.bombTint,
+        this._clock,
+      );
       this._line.show([m, g.tip], g.tip, hot, this._clock, 0.4 + 0.6 * f.pull);
       const back = 18 + (len / CTL.maxPullPx) * CTL.pouchBackPx;
       this._glow
