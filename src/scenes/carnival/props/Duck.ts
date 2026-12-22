@@ -56,6 +56,12 @@ export class Duck {
     this._shelf.setVisible(true);
   }
 
+  /** Puts it away while a boss has the stage. */
+  hide(): void {
+    this._img.setVisible(false);
+    this._shelf.setVisible(false);
+  }
+
   /** The picture's scale now (1 is the giant's own size). */
   private _factor(): number {
     return duckWidth(this._d) / GIANT_PX;

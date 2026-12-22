@@ -21,6 +21,7 @@ export class PropSet {
   seesaw: SeeSaw | null = null;
   private _placed = false;
   private _shown = false;
+  private _held = false;
 
   constructor(private readonly _h: PropHost) {
     bakePropArt(_h.scene);
@@ -70,15 +71,29 @@ export class PropSet {
     this.hoop?.show();
     this.duck?.show();
     this.seesaw?.show();
+    if (this._held) for (const p of [this.hoop, this.duck, this.seesaw]) p?.hide();
+  }
+
+  /** A boss has the stage: the props are put away (not drawn, not hit) until it is gone. */
+  setHeld(held: boolean): void {
+    if (held === this._held) return;
+    this._held = held;
+    if (!this._shown) return;
+    for (const p of [this.hoop, this.duck, this.seesaw]) {
+      if (held) p?.hide();
+      else p?.show();
+    }
   }
 
   /** A bolt moved from (x0, y0) to (x1, y1) at `now` ms. */
   bolt(x0: number, y0: number, x1: number, y1: number, now: number): void {
+    if (this._held) return;
     this.duck?.bolt(x0, y0, x1, y1, now);
     this.seesaw?.bolt(x0, y0, x1, y1, now);
   }
 
   update(dtS: number, ball: { x: number; y: number; up: boolean }): void {
+    if (this._held) return;
     this.hoop?.update(ball);
     this.duck?.update(dtS);
     this.seesaw?.update(dtS);

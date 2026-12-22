@@ -1,12 +1,12 @@
 /** Which control scheme is in use: a test link or the stored pick in a test build, else the recommended one for the device. */
 
-export type CtlVariant = 'tap' | 'sling' | 'stick' | 'flick';
+export type CtlVariant = 'tap' | 'sling' | 'stick' | 'flick' | 'point';
 
-export const CTL_VARIANTS: readonly CtlVariant[] = ['sling', 'flick', 'stick', 'tap'];
+export const CTL_VARIANTS: readonly CtlVariant[] = ['sling', 'flick', 'stick', 'tap', 'point'];
 export const CTL_STORAGE_KEY = 'carnival.ctl';
 /** What a finger gets by default, and what a mouse gets. */
 export const DEFAULT_TOUCH_VARIANT: CtlVariant = 'sling';
-export const DEFAULT_MOUSE_VARIANT: CtlVariant = 'tap';
+export const DEFAULT_MOUSE_VARIANT: CtlVariant = 'point';
 
 /** A variant name from text, or null. */
 export function parseVariant(text: string | null | undefined): CtlVariant | null {
@@ -37,5 +37,5 @@ export function nextVariant(v: CtlVariant): CtlVariant {
 
 /** The DOM event the tempo lock counts as a press: the pointer-down, or the release for schemes that fire on release. */
 export function pressEventFor(v: CtlVariant): 'pointerdown' | 'ctlrelease' {
-  return v === 'sling' || v === 'flick' ? 'ctlrelease' : 'pointerdown';
+  return v === 'sling' || v === 'flick' || v === 'point' ? 'ctlrelease' : 'pointerdown';
 }

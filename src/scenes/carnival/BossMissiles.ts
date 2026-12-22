@@ -5,10 +5,15 @@ import type Phaser from 'phaser';
 import { BAKED_SCALE } from '../../utils/bake';
 import { view } from '../../utils/view';
 import { MISSILE_CAP, MISSILE_SIZE } from './boss.data';
+import { BOMB_ART } from './bossBombArt';
 import { ART } from './carnivalArt';
+import { COLOUR } from '../../utils/colour';
+import { MissileWarnings } from './MissileWarnings';
 
 export interface Missile {
   img: Phaser.GameObjects.Image;
+  /** The lit fuse's spark. */
+  spark: Phaser.GameObjects.Image;
   on: boolean;
   x: number;
   y: number;
@@ -22,9 +27,12 @@ const DEPTH = 22;
 const LAND_PAD_PX = 50;
 const PULSE = 0.12;
 const OFF_SIDE_PX = 80;
-const SPIN = 4;
+const WOBBLE = 0.22;
+const WOBBLE_SPEED = 9;
+const SPARK_DX = 20;
+const SPARK_DY = -40;
 const PULSE_SPEED = 14;
-const SIZE_BOOST = 1.1;
+const SIZE_BOOST = 1.4;
 const ID_BASE = 100000;
 
 export class BossMissiles {
@@ -36,9 +44,14 @@ export class BossMissiles {
   ) {
     this.list = Array.from({ length: MISSILE_CAP }, (_, i) => ({
       img: scene.add
-        .image(0, 0, ART.missile)
+        .image(0, 0, BOMB_ART.bomb)
         .setDepth(DEPTH)
         .setScale(BAKED_SCALE)
+        .setVisible(false),
+      spark: scene.add
+        .image(0, 0, ART.spark)
+        .setDepth(DEPTH + 1)
+        .setTint(COLOUR.sunnyGold)
         .setVisible(false),
       on: false,
       x: 0,
@@ -48,7 +61,10 @@ export class BossMissiles {
       wait: 0,
       id: ID_BASE + i,
     }));
+    this._warn = new MissileWarnings(scene);
   }
+
+  private readonly _warn: MissileWarnings;
 
   /** Puts one missile in flight (none if the pool is full). */
   launch(x: number, y: number, vx: number, vy: number): void {
@@ -60,12 +76,14 @@ export class BossMissiles {
     m.vx = vx;
     m.vy = vy;
     m.img.setVisible(true);
+    m.spark.setVisible(true);
   }
 
   /** Takes one out of play. */
   remove(m: Missile): void {
     m.on = false;
     m.img.setVisible(false);
+    m.spark.setVisible(false);
   }
 
   /** Takes every live missile out, calling `each` for any that was in flight. */
@@ -85,18 +103,31 @@ export class BossMissiles {
       m.x += m.vx * dt;
       m.y += m.vy * dt;
       const pulse = 1 + PULSE * Math.sin(age * PULSE_SPEED + m.id);
-      m.img
-        .setPosition(m.x, m.y)
-        .setScale(BAKED_SCALE * (MISSILE_SIZE / 60) * pulse * SIZE_BOOST)
-        .setRotation(age * SPIN);
+      const sc = BAKED_SCALE * (MISSILE_SIZE / 60) * pulse * SIZE_BOOST;
+      const tilt = Math.sin(age * WOBBLE_SPEED + m.id) * WOBBLE;
+      m.img.setPosition(m.x, m.y).setScale(sc).setRotation(tilt);
+      const flick = 0.7 + 0.6 * Math.abs(Math.sin(age * 31 + m.id));
+      m.spark
+        .setPosition(m.x + SPARK_DX * sc, m.y + SPARK_DY * sc)
+        .setScale(1.3 * flick * sc)
+        .setRotation(age * 5);
       if (m.y >= landY) {
         this.remove(m);
         this._land(m.x);
       } else if (m.x < view.left - OFF_SIDE_PX || m.x > view.right + OFF_SIDE_PX) this.remove(m);
     }
+    this._warn.update(
+      this.list.map((m) => (m.on ? m : null)),
+      landY,
+      age,
+    );
   }
 
   destroy(): void {
-    for (const m of this.list) m.img.destroy();
+    for (const m of this.list) {
+      m.img.destroy();
+      m.spark.destroy();
+    }
+    this._warn.destroy();
   }
 }

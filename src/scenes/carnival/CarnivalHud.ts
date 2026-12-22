@@ -40,9 +40,11 @@ export class CarnivalHud {
   private _shownGold = 0;
   private _lastText = 0;
   private _shoutLeft = 0;
+  private _shoutTotal = SHOUT_MS;
   private _pop = 0;
   private _chainShown = 0;
   private _bossUp = false;
+  private _clear = false;
 
   constructor(scene: Phaser.Scene) {
     const left = view.left + MARGIN;
@@ -128,6 +130,13 @@ export class CarnivalHud {
   shout(text: string, colour = '#FFC93C', ms = SHOUT_MS): void {
     this._shout.setText(text).setColor(colour).setVisible(true).setAlpha(1).setScale(0.4);
     this._shoutLeft = ms;
+    this._shoutTotal = ms;
+  }
+
+  /** A boss has the stage: the wave dots and the chain meter are put away until it is gone. */
+  setClear(on: boolean): void {
+    this._clear = on;
+    for (const p of this._pips) p.setVisible(!on && !this._bossUp);
   }
 
   /** The one boss bar: name above a chunky bar (hide with `share < 0`). The wave dots step aside while it shows. */
@@ -138,7 +147,7 @@ export class CarnivalHud {
     this._bossBar.setVisible(on);
     this._bossName.setVisible(on);
     this._bossUp = on;
-    for (const p of this._pips) p.setVisible(!on);
+    for (const p of this._pips) p.setVisible(!on && !this._clear);
     if (!on) return;
     const l = bossBarLayout(view.left, view.right, view.top);
     const rim = BOSS_BAR_RIM_PX * 2;
@@ -162,7 +171,7 @@ export class CarnivalHud {
     }
     this._pop = Math.max(0, this._pop - dtMs / 160);
     this._coin.setScale(BAKED_SCALE * 1.7 * (1 + 0.35 * this._pop));
-    const on = chain >= 2;
+    const on = chain >= 2 && !this._clear;
     this._chainText.setVisible(on);
     this._chainBack.setVisible(on);
     this._chainBar.setVisible(on);
@@ -176,7 +185,7 @@ export class CarnivalHud {
     } else {
       this._chainShown = 0;
     }
-    if (!this._bossUp)
+    if (!this._bossUp && !this._clear)
       this._pips.forEach((p, i) => {
         const cur = ((wave - 1) % WAVES_PER_ROUND) + 1;
         p.setTint(
@@ -185,7 +194,7 @@ export class CarnivalHud {
       });
     if (this._shoutLeft > 0) {
       this._shoutLeft -= dtMs;
-      const k = 1 - this._shoutLeft / SHOUT_MS;
+      const k = 1 - this._shoutLeft / this._shoutTotal;
       this._shout.setScale(Math.min(1.2, 0.4 + k * 6));
       this._shout.setAlpha(Math.min(1, this._shoutLeft / 300));
       if (this._shoutLeft <= 0) this._shout.setVisible(false);

@@ -33,11 +33,10 @@ describe('filling a lock', () => {
     expect(sustainedS).toBeLessThan(1.5);
     expect(Math.ceil(1 / hitFill('lock', true))).toBeLessThanOrEqual(5);
   });
-  it('taps beat a held stream hit for hit, and the final lock asks for more', () => {
-    for (const kind of ['lock', 'final'] as const)
-      expect(hitFill(kind, true)).toBeGreaterThan(hitFill(kind, false) * 2);
-    expect(hitFill('final', false)).toBeLessThan(hitFill('lock', false));
-    expect(1 / hitFill('final', false)).toBeGreaterThan(25);
+  it('one hit frees the final lock; a lock tap beats a held stream', () => {
+    expect(hitFill('lock', true)).toBeGreaterThan(hitFill('lock', false) * 2);
+    expect(hitFill('final', false)).toBe(1);
+    expect(hitFill('final', true)).toBe(1);
   });
   it('holds a moment after the last hit, then leaks, never below zero', () => {
     expect(decayFill(0.5, 'lock', 100, 1)).toBe(0.5);

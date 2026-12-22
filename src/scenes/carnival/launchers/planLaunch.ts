@@ -34,11 +34,13 @@ export function planLaunch(
   forgiving: boolean,
   power: number,
   spec: LauncherSpec,
+  landAt?: number,
 ): LaunchPlan {
   const origin = host.muzzle();
   const plan = planShot(host, shots, angle, forgiving, power, {
     curve: spec.rangeCurve,
     ricochet: spec.bounces > 0,
+    ...(landAt !== undefined ? { dist: landAt } : {}),
   });
   let point = plan.point;
   let points: Pt[] = [...plan.preview.points];

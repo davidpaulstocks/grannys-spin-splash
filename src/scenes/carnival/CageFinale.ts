@@ -26,7 +26,6 @@ export interface FinaleLink {
 
 const RAISE_DEPTH = 40;
 const DAMAGE_BREAK_GAP_MS = 380;
-const HEART_RING_SCALE = 1.4;
 const SHAKE_MAX_PX = 11;
 const DIM_FADE_MS = 700;
 const UNDIM_MS = 500;
@@ -76,6 +75,9 @@ export class CageFinale {
     audioOrchestra.setFullness(0);
     this._h.drama()?.play(CAGE_PUSH);
     this._h.fx.kick(true);
+    // The cage lands with a clang.
+    waterSound.impact('metal', 0, 1);
+    this._h.audio.accent('combo', 3);
     this._h.state.freezeMs = Math.max(this._h.state.freezeMs, CAGE.crackStopMs);
   }
 
@@ -113,18 +115,27 @@ export class CageFinale {
       this._link.setFill(0);
       arc.setLit(2);
       const lock = arc.lockPoint(2);
-      this._vis.show(lock.x, lock.y, CAGE.lockHitRadius, 0, 0);
-      this._h.fx.ring(lock.x, lock.y, 3, COLOUR.sunnyGold);
+      this._vis.show(lock.x, lock.y, CAGE.lockHitRadius, 1, 0);
       this._beat = 0;
       if (!this._h.state.cageTaught) this._link.showHand(lock.x, lock.y);
     }
   }
 
   private _fillStep(dtS: number, arc: ArcStage, c: { x: number; y: number; r: number }): void {
-    const fill = decayFill(this._link.fill(), 'final', this._link.idle(), dtS);
+    // A hit fills it at once; nobody gets stuck: it frees itself if never hit.
+    const fill =
+      this._t >= CAGE.finalAutoMs
+        ? 1
+        : decayFill(this._link.fill(), 'final', this._link.idle(), dtS);
     this._link.setFill(fill);
     const lock = arc.lockPoint(2);
-    this._vis.show(lock.x, lock.y, CAGE.lockHitRadius * 1.1, fill, this._t / 1000);
+    this._vis.show(
+      lock.x,
+      lock.y,
+      CAGE.lockHitRadius * 1.1,
+      Math.max(0, 1 - this._t / CAGE.finalAutoMs),
+      this._t / 1000,
+    );
     const stage = crackStage(fill);
     if (stage > this._stage) this._stageUp(stage);
     this._stage = Math.min(this._stage, stage);
@@ -136,7 +147,6 @@ export class CageFinale {
     if (this._beat <= 0) {
       this._beat = heartbeatGap(fill);
       waterSound.impact('skin', 0, 0.7 + 0.3 * fill);
-      this._h.fx.ring(c.x, c.y, HEART_RING_SCALE + fill, COLOUR.danger);
     }
     if (fill >= 1) this._burst(arc, c);
   }

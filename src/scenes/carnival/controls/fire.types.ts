@@ -64,7 +64,7 @@ export interface FireHost {
   /** The aim pulled onto a sprayable cage when near one (else null). */
   cageAim?(x: number, y: number): { x: number; y: number } | null;
   /** The lit cage target and how far from its edge an aim is pulled onto it (null when none is lit). */
-  cageTarget?(): { x: number; y: number; r: number; reach: number } | null;
+  cageTarget?(): { x: number; y: number; r: number; reach: number; final?: boolean } | null;
   /** A shot has left the muzzle. */
   onShot(first: boolean, aimX: number, aimY: number, touch: boolean): void;
 }

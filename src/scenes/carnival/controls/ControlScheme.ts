@@ -8,6 +8,7 @@ import type { CarnivalFire } from '../CarnivalFire';
 import { CtlSwitch } from './CtlSwitch';
 import { FlickControl } from './FlickControl';
 import { SlingControl } from './SlingControl';
+import { MouseControl } from './MouseControl';
 import { StickControl } from './StickControl';
 import { TapControl } from './TapControl';
 import type { Scheme } from './schemeTypes';
@@ -24,6 +25,7 @@ function stored(): string | null {
 function build(v: CtlVariant, scene: Phaser.Scene, fire: CarnivalFire): Scheme {
   if (v === 'sling') return new SlingControl(scene, fire);
   if (v === 'flick') return new FlickControl(scene, fire);
+  if (v === 'point') return new MouseControl(scene, fire);
   if (v === 'stick') return new StickControl(scene, fire);
   return new TapControl(scene, fire);
 }

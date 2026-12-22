@@ -50,6 +50,12 @@ export class Hoop {
     this._net.setVisible(true);
   }
 
+  /** Puts it away while a boss has the stage. */
+  hide(): void {
+    this._stand.setVisible(false);
+    this._net.setVisible(false);
+  }
+
   /** The ball this frame: (x, y), and whether it is in the air. A fall through the rim is a make. */
   update(ball: { x: number; y: number; up: boolean }): void {
     if (!this._stand.visible) return;

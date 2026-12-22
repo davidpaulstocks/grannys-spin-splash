@@ -4,6 +4,7 @@ import type Phaser from 'phaser';
 
 import { bakeGraphics } from '../../utils/bake';
 import { COLOUR, shade } from '../../utils/colour';
+import { bakeBombArt } from './bossBombArt';
 
 export const ART = {
   droplet: 'carn_droplet',
@@ -127,4 +128,5 @@ export function bakeCarnivalArt(scene: Phaser.Scene): void {
   bakeGraphics(scene, ART.dim, 4, (g) => {
     g.fillStyle(COLOUR.ink, 1).fillRect(-4, -4, 8, 8);
   });
+  bakeBombArt(scene);
 }

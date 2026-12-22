@@ -28,6 +28,7 @@ const MOVES: Record<
   { dx: number; dy: number; ms: number; yoyo: boolean; hold: number }
 > = {
   tap: { dx: 0, dy: PRESS_PX, ms: PRESS_MS, yoyo: true, hold: 0 },
+  point: { dx: 0, dy: PRESS_PX, ms: PRESS_MS, yoyo: true, hold: 0 },
   flick: { dx: 0, dy: PRESS_PX, ms: PRESS_MS, yoyo: true, hold: 0 },
   sling: { dx: 0, dy: 150, ms: 800, yoyo: false, hold: 250 },
   stick: { dx: 46, dy: -46, ms: 700, yoyo: true, hold: 200 },

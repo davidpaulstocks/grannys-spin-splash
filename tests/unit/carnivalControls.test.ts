@@ -188,7 +188,7 @@ describe('variant choice', () => {
   const base = { links: true, search: '', stored: null, touch: true };
   it('defaults to sling on a finger and tap on a mouse', () => {
     expect(chooseVariant(base)).toBe('sling');
-    expect(chooseVariant({ ...base, touch: false })).toBe('tap');
+    expect(chooseVariant({ ...base, touch: false })).toBe('point');
   });
   it('a link beats the stored pick, and neither counts outside test builds', () => {
     expect(chooseVariant({ ...base, search: '?ctl=stick', stored: 'flick' })).toBe('stick');

@@ -14,6 +14,13 @@ export interface LockFrame {
   readonly y: number;
   readonly hh: number;
   readonly age: number;
+  /** Size multiplier of the lit lock (the one big final padlock), default 1. */
+  readonly litBoost?: number;
+}
+
+/** How much bigger the lit lock is drawn once the cage has the stage (the final padlock). */
+export function litBoostFor(focusK: number): number {
+  return focusK > 0.5 ? CAGE.finalLockBoost : 1;
 }
 
 export function placeLocks(
@@ -28,7 +35,7 @@ export function placeLocks(
       f.y - f.hh / 2 + f.hh * PADLOCK_Y_SHARE,
     );
     const lit = i === f.lit;
-    const base = (f.hh * PADLOCK_HEIGHT_SHARE) / l.height;
+    const base = ((f.hh * PADLOCK_HEIGHT_SHARE) / l.height) * (lit ? (f.litBoost ?? 1) : 1);
     l.setScale(base * (lit ? 1.12 + 0.14 * Math.sin(f.age * CAGE.pulseHz * 6.28) : 1));
     if (lit) l.setTint(0xffe27a).setAngle(Math.sin(f.age * 40) * 4);
     else l.clearTint().setAngle(0);

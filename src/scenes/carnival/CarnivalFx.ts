@@ -69,6 +69,11 @@ export class CarnivalFx {
     }));
   }
 
+  /** The scene the effects live in (for effects that bring their own pictures). */
+  get scene(): Phaser.Scene {
+    return this._scene;
+  }
+
   private _take(pool: Particle[]): Particle | null {
     return pool.find((p) => !p.on) ?? null;
   }

@@ -68,6 +68,8 @@ export class CarnivalExtras {
   /** One frame: `dtS` world seconds, `runMs` ms of play. */
   update(dtS: number, runMs: number, v: ExtrasView = NO_VIEW): void {
     this.hidden.setBossUp(v.bossUp);
+    this.ball.setHeld(v.bossUp);
+    this.props?.setHeld(v.bossUp);
     this.hidden.update(dtS, runMs);
     if (runMs >= PROPS_UNLOCK_MS) {
       if (this.props) this.ball.show(); // the ball is a prop: off with them (static furniture low on screen read as odd)

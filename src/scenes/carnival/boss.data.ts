@@ -45,7 +45,7 @@ export const BOSS_HP_PER_ROUND = 10;
 export const BODY_DAMAGE = 0.35;
 /** Tell, intro and defeat timings, ms. */
 export const BOSS_INTRO_MS = 2400;
-export const BOSS_DEFEAT_MS = 2200;
+export const BOSS_DEFEAT_MS = 2600;
 export const RESCUE_MS = 2600;
 /** A boss that is not beaten in this long gives up and floats away, ms. */
 export const BOSS_GIVE_UP_MS = 42000;
@@ -53,8 +53,8 @@ export const BOSS_GIVE_UP_MS = 42000;
 export const MISSILE_SIZE = 54;
 export const MISSILE_HIT_RADIUS = 38;
 export const MISSILE_GOLD = 8;
-export const MISSILE_COST_SHARE = 0.06;
-export const MISSILE_COST_FLOOR = 25;
+export const MISSILE_COST_SHARE = 0.03;
+export const MISSILE_COST_FLOOR = 20;
 export const MISSILE_CAP = 16;
 /** A landed missile silences a musician instead on every Nth hit, for this long, ms. */
 export const SILENCE_EVERY = 2;
