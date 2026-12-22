@@ -5,6 +5,8 @@ import type Phaser from 'phaser';
 import type { Bounds, Rng } from './behaviours';
 import { isGone } from './behaviours';
 import { TARGET_CAP } from './carnival.data';
+import { pileSlot, stepToward } from './idle/attractRules';
+import { ATTRACT_MAX_PX_S } from './idle/idle.data';
 import { CarnivalTarget } from './CarnivalTarget';
 import { KNOCK_DAMAGE } from './reactions.data';
 import { targetDef } from './targets.data';
@@ -30,8 +32,19 @@ const INSIDE_Y = [0.2, 0.7] as const;
 const GIFT_SPEED_SCALE = 0.35;
 const BLOCKER_OFFSET_Y = -6;
 
+/** A pull on some targets for one frame: toward (x, y), `strength` 0 (stand still) to 1 (full speed). */
+export interface Attraction {
+  readonly x: number;
+  readonly y: number;
+  readonly strength: number;
+  /** Which targets (by id) and the slot of the pile each takes, 0 being the point itself. */
+  readonly slots: ReadonlyMap<number, number>;
+  readonly spacing: number;
+}
+
 export class TargetField {
   readonly list: CarnivalTarget[] = [];
+  private _attract: Attraction | null = null;
 
   constructor(
     private readonly _scene: Phaser.Scene,
@@ -101,9 +114,13 @@ export class TargetField {
   update(dt: number): FieldEvents {
     const escaped: CarnivalTarget[] = [];
     const knocks: { by: CarnivalTarget; victim: CarnivalTarget }[] = [];
+    const pull = this._attract;
+    this._attract = null;
     for (const t of this.list) {
       if (!t.alive) continue;
       if (t.host && t.state === 'live') this._sit(t);
+      const px = t.m.x;
+      const py = t.m.y;
       if (t.update(dt, this.bounds)) {
         t.alive = false;
         continue;
@@ -118,6 +135,7 @@ export class TargetField {
         escaped.push(t);
       }
       if (t.state === 'flung') this._knock(t, knocks);
+      if (pull && t.state === 'live') this._pull(t, pull, px, py, dt);
     }
     for (let i = this.list.length - 1; i >= 0; i--) {
       const t = this.list[i];
@@ -128,6 +146,45 @@ export class TargetField {
       }
     }
     return { escaped, knocks };
+  }
+
+  /** Pulls targets toward a point for this frame (call every frame the pull should last). */
+  attractTo(
+    x: number,
+    y: number,
+    strength: number,
+    slots: ReadonlyMap<number, number>,
+    spacing: number,
+  ): void {
+    this._attract = { x, y, strength, slots, spacing };
+  }
+
+  /** Targets a pull may take: live things that roam (not the boss, instruments or the blockers on them). */
+  lurable(): CarnivalTarget[] {
+    return this.list.filter(
+      (t) =>
+        t.alive &&
+        t.state === 'live' &&
+        !t.isBoss &&
+        !t.host &&
+        t.def.kind !== 'singer' &&
+        t.def.kind !== 'blocker' &&
+        t.def.behaviour !== 'anchor',
+    );
+  }
+
+  private _pull(t: CarnivalTarget, a: Attraction, px: number, py: number, dt: number): void {
+    const slot = a.slots.get(t.id);
+    if (slot === undefined) return;
+    const off = pileSlot(slot, a.spacing);
+    const to = stepToward(px, py, a.x + off.x, a.y + off.y, ATTRACT_MAX_PX_S * a.strength, dt);
+    t.m.x = to.x;
+    t.m.y = to.y;
+    t.m.entered = true;
+    t.m.leaving = false;
+    t.m.life = Infinity;
+    t.m.vx = 0;
+    t.place();
   }
 
   /** A blocker rides its host; a host that is gone frees it to float off. */

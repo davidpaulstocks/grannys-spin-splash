@@ -2,6 +2,7 @@
 
 import type { Bounds, Motion } from './behaviours';
 import { FLIGHT, type Reaction } from './reactions.data';
+import { reactionScale } from './tempo/tempoState';
 
 const GRAVITY_PX_S2 = 520;
 /** A flung body keeps this much speed through a bounce. */
@@ -56,6 +57,6 @@ export function startFlight(reaction: Reaction, ux: number, uy: number): FlightS
     spin: f.spin * (ux >= 0 ? 1 : -1),
     bounces: f.bounces,
     t: 0,
-    max: f.seconds,
+    max: f.seconds * reactionScale(),
   };
 }

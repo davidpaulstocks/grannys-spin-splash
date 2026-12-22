@@ -135,6 +135,11 @@ export class CarnivalFire {
     this._fly(dt);
   }
 
+  /** A shot at the aim point now, as if the player had pressed (the idle lure's one shot). */
+  fireNow(now: number): void {
+    this._fire(now, true);
+  }
+
   /** Shoots now if the cool-down allows (a fresh press always does). */
   private _fire(now: number, press: boolean): void {
     if (!press && now < this._nextAt) return;
