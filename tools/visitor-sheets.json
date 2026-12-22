@@ -2,99 +2,294 @@
   "_comment": "Each sheet is a 3x2 grid read left to right, top to bottom. 'ids' is the visitor id of each cell in that order. Keep in step with VISITOR_IDS in src/entities/visitor/visitor.types.ts. 'holes' optionally lists seed points ({id: [[x, y], ...]} in the 256x256 picture) where enclosed white is made see-through: the slicer removes white from the border inward, so white shut in by an outline (inside a handle, between strings, between legs) survives without a seed. 'golden_spinner' is a single picture, not a visitor: the Golden Spinner's golden record (SPRITE_KEYS.goldenSpinner), cut here because it is painted in the visitors' style. Seeded 2026-11-30 after looking at every enclosed white region of all 24; white that is paint was left (the seagull, the cloths, beards, eyes, highlights, the compass dial, the bloomers' waistband, and the fishing net's mesh, which is shaded, not plain white). 'dilate' (an odd number) is how far apart pieces may be and still count as one picture; the jungle sheet's pictures sit close, so it groups less (3, not the usual 7).",
   "sheets": {
     "sheet-1-hurdles": {
-      "ids": ["cat", "seagull", "bloomers", "umbrella", "balloons", "flamingo"],
+      "ids": [
+        "cat",
+        "seagull",
+        "bloomers",
+        "umbrella",
+        "balloons",
+        "flamingo"
+      ],
       "holes": {
-        "umbrella": [[172, 227]],
-        "balloons": [
-          [144, 168],
-          [115, 159],
-          [107, 170],
-          [125, 162],
-          [133, 166]
+        "umbrella": [
+          [
+            172,
+            227
+          ]
         ],
-        "flamingo": [[132, 171]]
+        "balloons": [
+          [
+            144,
+            168
+          ],
+          [
+            115,
+            159
+          ],
+          [
+            107,
+            170
+          ],
+          [
+            125,
+            162
+          ],
+          [
+            133,
+            166
+          ]
+        ],
+        "flamingo": [
+          [
+            132,
+            171
+          ]
+        ]
       }
     },
     "sheet-2-treats": {
-      "ids": ["rubber_duck", "watering_can", "cupcake", "piggy_bank", "candyfloss", "trophy"],
+      "ids": [
+        "rubber_duck",
+        "watering_can",
+        "cupcake",
+        "piggy_bank",
+        "candyfloss",
+        "trophy"
+      ],
       "holes": {
         "watering_can": [
-          [216, 120],
-          [149, 57]
+          [
+            216,
+            120
+          ],
+          [
+            149,
+            57
+          ]
         ],
         "trophy": [
-          [49, 74],
-          [205, 74]
+          [
+            49,
+            74
+          ],
+          [
+            205,
+            74
+          ]
         ]
       }
     },
     "sheet-3-more": {
-      "ids": ["dust_sheet", "squirrel", "tea_towel", "pigeon", "gnome", "dodgem"],
+      "ids": [
+        "dust_sheet",
+        "squirrel",
+        "tea_towel",
+        "pigeon",
+        "gnome",
+        "dodgem"
+      ],
       "holes": {
         "pigeon": [
-          [163, 27],
-          [185, 34],
-          [146, 220]
+          [
+            163,
+            27
+          ],
+          [
+            185,
+            34
+          ],
+          [
+            146,
+            220
+          ]
         ],
         "gnome": [
-          [164, 160],
-          [177, 175],
-          [75, 172],
-          [70, 191]
+          [
+            164,
+            160
+          ],
+          [
+            177,
+            175
+          ],
+          [
+            75,
+            172
+          ],
+          [
+            70,
+            191
+          ]
         ],
-        "dodgem": [[115, 116]]
+        "dodgem": [
+          [
+            115,
+            116
+          ]
+        ]
       }
     },
     "golden_spinner": {
-      "ids": ["golden_spinner"]
+      "ids": [
+        "golden_spinner"
+      ]
     },
     "sheet-4-pirate": {
-      "ids": ["ship_sail", "fishing_net", "parrot", "crab", "treasure_chest", "golden_compass"],
+      "ids": [
+        "ship_sail",
+        "fishing_net",
+        "parrot",
+        "crab",
+        "treasure_chest",
+        "golden_compass"
+      ],
       "holes": {
         "ship_sail": [
-          [146, 42],
-          [100, 47],
-          [172, 61],
-          [86, 72],
-          [139, 65],
-          [114, 68]
+          [
+            146,
+            42
+          ],
+          [
+            100,
+            47
+          ],
+          [
+            172,
+            61
+          ],
+          [
+            86,
+            72
+          ],
+          [
+            139,
+            65
+          ],
+          [
+            114,
+            68
+          ]
         ],
-        "fishing_net": [[127, 30]],
-        "parrot": [[147, 175]],
-        "crab": [[203, 66]],
-        "golden_compass": [[59, 228]]
+        "fishing_net": [
+          [
+            127,
+            30
+          ]
+        ],
+        "parrot": [
+          [
+            147,
+            175
+          ]
+        ],
+        "crab": [
+          [
+            203,
+            66
+          ]
+        ],
+        "golden_compass": [
+          [
+            59,
+            228
+          ]
+        ]
       }
     },
     "sheet-jungle": {
-      "ids": ["jungle_leaf", "vine_curtain", "monkey", "toucan", "bananas", "golden_idol"],
+      "ids": [
+        "jungle_leaf",
+        "vine_curtain",
+        "monkey",
+        "toucan",
+        "bananas",
+        "golden_idol"
+      ],
       "dilate": 3,
       "holes": {
-        "jungle_leaf": [[146, 123]],
-        "vine_curtain": [
-          [219, 102],
-          [62, 92],
-          [206, 84],
-          [80, 72],
-          [198, 75],
-          [189, 96]
+        "jungle_leaf": [
+          [
+            146,
+            123
+          ]
         ],
-        "monkey": [[183, 86]],
+        "vine_curtain": [
+          [
+            219,
+            102
+          ],
+          [
+            62,
+            92
+          ],
+          [
+            206,
+            84
+          ],
+          [
+            80,
+            72
+          ],
+          [
+            198,
+            75
+          ],
+          [
+            189,
+            96
+          ]
+        ],
+        "monkey": [
+          [
+            183,
+            86
+          ]
+        ],
         "toucan": [
-          [62, 70],
-          [150, 195]
+          [
+            62,
+            70
+          ],
+          [
+            150,
+            195
+          ]
         ]
       }
     },
     "sheet-castle": {
-      "ids": ["royal_banner", "knight_shield", "baby_dragon", "raven", "crown", "golden_key"],
+      "ids": [
+        "royal_banner",
+        "knight_shield",
+        "baby_dragon",
+        "raven",
+        "crown",
+        "golden_key"
+      ],
       "dilate": 3,
       "holes": {
         "royal_banner": [
-          [153, 37],
-          [103, 37]
+          [
+            153,
+            37
+          ],
+          [
+            103,
+            37
+          ]
         ],
-        "raven": [[125, 205]],
-        "golden_key": [[175, 70]]
+        "raven": [
+          [
+            125,
+            205
+          ]
+        ],
+        "golden_key": [
+          [
+            175,
+            70
+          ]
+        ]
       }
     },
     "sheet-beach": {
@@ -108,81 +303,219 @@
       ],
       "dilate": 3,
       "holes": {
-        "pelican": [[104, 208]]
+        "pelican": [
+          [
+            104,
+            208
+          ]
+        ]
       }
     },
     "sheet-saloon": {
-      "ids": ["tumbleweed", "swing_doors", "raccoon", "magpie", "sheriff_star", "golden_horseshoe"],
+      "ids": [
+        "tumbleweed",
+        "swing_doors",
+        "raccoon",
+        "magpie",
+        "sheriff_star",
+        "golden_horseshoe"
+      ],
       "dilate": 3,
       "holes": {
-        "magpie": [[130, 200]],
-        "tumbleweed": [[106, 56]]
+        "magpie": [
+          [
+            130,
+            200
+          ]
+        ],
+        "tumbleweed": [
+          [
+            106,
+            56
+          ]
+        ]
       }
     },
     "sheet-haunted": {
-      "ids": ["ghost", "cobweb", "bat", "spider", "pumpkin", "golden_sweet"],
+      "ids": [
+        "ghost",
+        "cobweb",
+        "bat",
+        "spider",
+        "pumpkin",
+        "golden_sweet"
+      ],
       "dilate": 3,
       "holes": {
-        "spider": [[99, 157]]
+        "spider": [
+          [
+            99,
+            157
+          ]
+        ]
       }
     },
     "sheet-toyshop": {
-      "ids": ["block_tower", "kite", "windup_mouse", "teddy_bear", "spinning_top", "golden_train"],
+      "ids": [
+        "block_tower",
+        "kite",
+        "windup_mouse",
+        "teddy_bear",
+        "spinning_top",
+        "golden_train"
+      ],
       "dilate": 3,
       "holes": {
-        "block_tower": [[118, 130]],
-        "kite": [[51, 183]],
+        "block_tower": [
+          [
+            118,
+            130
+          ]
+        ],
+        "kite": [
+          [
+            51,
+            183
+          ]
+        ],
         "golden_train": [
-          [198, 72],
-          [131, 68]
+          [
+            198,
+            72
+          ],
+          [
+            131,
+            68
+          ]
         ]
       }
     },
     "sheet-sea": {
-      "ids": ["jellyfish", "seaweed", "octopus", "pufferfish", "pearl_clam", "golden_seahorse"],
+      "ids": [
+        "jellyfish",
+        "seaweed",
+        "octopus",
+        "pufferfish",
+        "pearl_clam",
+        "golden_seahorse"
+      ],
       "dilate": 3,
       "holes": {
         "seaweed": [
-          [152, 115],
-          [194, 170],
-          [84, 109],
-          [195, 193],
-          [65, 137],
-          [172, 92]
+          [
+            152,
+            115
+          ],
+          [
+            194,
+            170
+          ],
+          [
+            84,
+            109
+          ],
+          [
+            195,
+            193
+          ],
+          [
+            65,
+            137
+          ],
+          [
+            172,
+            92
+          ]
         ],
-        "jellyfish": [[176, 139]]
+        "jellyfish": [
+          [
+            176,
+            139
+          ]
+        ]
       }
     },
     "sheet-dino": {
-      "ids": ["fern_frond", "egg_shell", "baby_raptor", "pterodactyl", "dino_egg", "amber_gem"],
+      "ids": [
+        "fern_frond",
+        "egg_shell",
+        "baby_raptor",
+        "pterodactyl",
+        "dino_egg",
+        "amber_gem"
+      ],
       "dilate": 3
     },
     "sheet-space": {
-      "ids": ["asteroid", "satellite", "alien", "robot", "shooting_star", "golden_planet"],
+      "ids": [
+        "asteroid",
+        "satellite",
+        "alien",
+        "robot",
+        "shooting_star",
+        "golden_planet"
+      ],
       "dilate": 3,
       "holes": {
         "golden_planet": [
-          [53, 160],
-          [197, 89]
+          [
+            53,
+            160
+          ],
+          [
+            197,
+            89
+          ]
         ]
       }
     },
     "sheet-stadium": {
-      "ids": ["foam_hand", "scarf", "fox_cub", "hedgehog", "golden_boot", "golden_football"],
+      "ids": [
+        "foam_hand",
+        "scarf",
+        "fox_cub",
+        "hedgehog",
+        "golden_boot",
+        "golden_football"
+      ],
       "dilate": 3
     },
     "sheet-antarctica": {
-      "ids": ["iceberg", "expedition_tent", "seal_pup", "albatross", "snow_globe", "golden_fish"],
+      "ids": [
+        "iceberg",
+        "expedition_tent",
+        "seal_pup",
+        "albatross",
+        "snow_globe",
+        "golden_fish"
+      ],
       "dilate": 3,
       "holes": {
-        "albatross": [[124, 197]]
+        "albatross": [
+          [
+            124,
+            197
+          ]
+        ]
       }
     },
     "sheet-desert": {
-      "ids": ["sand_whirlwind", "flying_rug", "fennec_fox", "meerkat", "watermelon", "golden_lamp"],
+      "ids": [
+        "sand_whirlwind",
+        "flying_rug",
+        "fennec_fox",
+        "meerkat",
+        "watermelon",
+        "golden_lamp"
+      ],
       "dilate": 3,
       "holes": {
-        "golden_lamp": [[211, 93]]
+        "golden_lamp": [
+          [
+            211,
+            93
+          ]
+        ]
       }
     },
     "sheet-speedboat": {
@@ -196,9 +529,24 @@
       ],
       "dilate": 3,
       "holes": {
-        "inflatable_ring": [[117, 103]],
-        "cormorant": [[117, 207]],
-        "golden_anchor": [[125, 34]]
+        "inflatable_ring": [
+          [
+            117,
+            103
+          ]
+        ],
+        "cormorant": [
+          [
+            117,
+            207
+          ]
+        ],
+        "golden_anchor": [
+          [
+            125,
+            34
+          ]
+        ]
       }
     },
     "sheet-office": {
@@ -212,16 +560,40 @@
       ],
       "dilate": 3,
       "holes": {
-        "doughnut": [[120, 109]],
-        "swivel_chair": [[164, 107]]
+        "doughnut": [
+          [
+            120,
+            109
+          ]
+        ],
+        "swivel_chair": [
+          [
+            164,
+            107
+          ]
+        ]
       }
     },
     "sheet-cricket": {
-      "ids": ["cricket_bat", "pitch_cover", "mole", "mallard", "scone", "golden_cricket_ball"],
+      "ids": [
+        "cricket_bat",
+        "pitch_cover",
+        "mole",
+        "mallard",
+        "scone",
+        "golden_cricket_ball"
+      ],
       "dilate": 3
     },
     "sheet-bowling": {
-      "ids": ["bowling_ball", "pin_rack", "hamster", "grinning_pin", "milkshake", "golden_pin"],
+      "ids": [
+        "bowling_ball",
+        "pin_rack",
+        "hamster",
+        "grinning_pin",
+        "milkshake",
+        "golden_pin"
+      ],
       "dilate": 3
     },
     "sheet-car": {
@@ -235,22 +607,56 @@
       ],
       "dilate": 3,
       "holes": {
-        "fluffy_dice": [[160, 21]],
-        "golden_car_key": [[153, 31]]
+        "fluffy_dice": [
+          [
+            160,
+            21
+          ]
+        ],
+        "golden_car_key": [
+          [
+            153,
+            31
+          ]
+        ]
       }
     },
     "sheet-train": {
-      "ids": ["steam_puff", "suitcases", "conductor_mouse", "jackdaw", "sandwich", "golden_ticket"],
+      "ids": [
+        "steam_puff",
+        "suitcases",
+        "conductor_mouse",
+        "jackdaw",
+        "sandwich",
+        "golden_ticket"
+      ],
       "dilate": 3,
       "holes": {
-        "jackdaw": [[117, 197]]
+        "jackdaw": [
+          [
+            117,
+            197
+          ]
+        ]
       }
     },
     "sheet-mountains": {
-      "ids": ["fluffy_cloud", "hang_glider", "marmot", "mountain_goat", "cheese", "golden_cowbell"],
+      "ids": [
+        "fluffy_cloud",
+        "hang_glider",
+        "marmot",
+        "mountain_goat",
+        "cheese",
+        "golden_cowbell"
+      ],
       "dilate": 3,
       "holes": {
-        "hang_glider": [[153, 152]]
+        "hang_glider": [
+          [
+            153,
+            152
+          ]
+        ]
       }
     },
     "sheet-r0a": {
@@ -298,7 +704,10 @@
       "dilate": 3
     },
     "sheet-boss-bloomers": {
-      "ids": ["_", "bloomers_hurt"],
+      "ids": [
+        "_",
+        "bloomers_hurt"
+      ],
       "dilate": 3
     },
     "sheet-r2a": {
@@ -357,7 +766,58 @@
       "dilate": 3
     },
     "sheet-boss2": {
-      "ids": ["_", "_", "crab_king", "baby_dragon_hurt", "treasure_chest_hurt", "crab_king_flung"],
+      "ids": [
+        "_",
+        "_",
+        "crab_king",
+        "baby_dragon_hurt",
+        "treasure_chest_hurt",
+        "crab_king_flung"
+      ],
+      "dilate": 3
+    },
+    "sheet-boss-garden": {
+      "ids": [
+        "crow_bar_idle",
+        "crow_bar_windup",
+        "crow_bar_hurt",
+        "crow_bar_defeated",
+        "crow_cage",
+        "crow_dive"
+      ],
+      "dilate": 3
+    },
+    "sheet-boss-kitchen-workshop": {
+      "ids": [
+        "chef_idle",
+        "chef_windup",
+        "chef_hurt",
+        "rivet_idle",
+        "rivet_windup",
+        "rivet_hurt"
+      ],
+      "dilate": 3
+    },
+    "sheet-boss-toyshop-funfair": {
+      "ids": [
+        "jack_idle",
+        "jack_windup",
+        "jack_hurt",
+        "grimm_idle",
+        "grimm_windup",
+        "grimm_hurt"
+      ],
+      "dilate": 3
+    },
+    "sheet-boss-disco": {
+      "ids": [
+        "glitter_idle",
+        "glitter_windup",
+        "glitter_hurt",
+        "glitter_defeated",
+        "glitter_entrance",
+        "glitter_laugh"
+      ],
       "dilate": 3
     }
   }

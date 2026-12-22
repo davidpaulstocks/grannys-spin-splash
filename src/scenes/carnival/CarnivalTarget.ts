@@ -273,12 +273,12 @@ export class CarnivalTarget {
       .setScale(sx, sy)
       .setRotation(rot)
       .setAlpha(alpha);
-    const right = this.m.vx >= -20;
-    this.image.setFlipX(this.def.kind === 'singer' ? false : right === this._facesLeft);
+    const still = this.def.kind === 'singer' || !!this.def.poses;
+    this.image.setFlipX(!still && this.m.vx >= -20 === this._facesLeft);
     const tint = tintFor(
       this._flash > 0,
       this.silenceMs > 0,
-      this.tell,
+      this.tell && !still,
       this.tf?.state === 'dormant' ? this.tf.recipe.tint : null,
     );
     if (tint === 'fill') this.image.setTintFill(0xffffff);

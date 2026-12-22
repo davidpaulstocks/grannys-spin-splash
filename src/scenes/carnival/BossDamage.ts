@@ -10,6 +10,7 @@ import { BAKED_SCALE } from '../../utils/bake';
 import { COLOUR } from '../../utils/colour';
 import { ART } from './carnivalArt';
 import { targetKey } from './carnivalLoad';
+import { poseFor } from './bosses/bossPoseRules';
 import type { CarnivalFx } from './CarnivalFx';
 import type { CarnivalTarget } from './CarnivalTarget';
 
@@ -54,6 +55,7 @@ export class BossDamage {
   private _stage = 0;
   private _drawnPips = -1;
   private _hurtMs = 0;
+  private _defeated = false;
 
   constructor(
     private readonly _scene: Phaser.Scene,
@@ -176,9 +178,31 @@ export class BossDamage {
     this._fx.kick();
   }
 
+  /** The villain is beaten: its defeated pose shows from now on. */
+  setDefeated(): void {
+    this._defeated = true;
+  }
+
+  /** A painted villain's pose by state (see `poseFor`); the texture key to show, or null for a boss without poses. */
+  private _poseKey(): string | null {
+    const poses = this._t.def.poses;
+    if (!poses) return null;
+    const pose = poseFor({
+      defeated: this._defeated,
+      tell: this._t.tell,
+      hurtMs: this._hurtMs,
+      stage: this._stage,
+      hurtFromStage: BOSS_LOOK.hurtFromStage,
+    });
+    const key = pose === 'defeated' ? (poses.defeated ?? poses.hurt) : poses[pose];
+    return this._scene.textures.exists(key) ? key : null;
+  }
+
   private _look(img: Phaser.GameObjects.Image): void {
     const idle = Math.sin(this._age * BOSS_LOOK.idleHz) * BOSS_LOOK.idleSway;
-    const hurt = this._t.def.hurt;
+    const posed = this._poseKey();
+    if (posed && img.texture.key !== posed) img.setTexture(posed);
+    const hurt = posed ? undefined : this._t.def.hurt;
     if (hurt && this._scene.textures.exists(hurt)) {
       const key =
         this._hurtMs > 0 || this._stage >= BOSS_LOOK.hurtFromStage

@@ -16,6 +16,7 @@ import {
   POSE,
 } from './coldOpen.data';
 import type { Pose } from './coldOpenRules';
+import { asVisitorId, villainOf } from '../bosses/villains.data';
 
 const DEPTH = 30;
 
@@ -34,7 +35,11 @@ export class BlowdryActor {
     fieldHeight: number,
   ) {
     this._h = Math.min(POSE.maxHeightPx, fieldHeight * POSE.heightShare);
-    const key = drylingPicture('boss').key;
+    // A place with its own villain (owner, 2026-12-22: no hairdryer) carries off the cage as that villain.
+    const villain = villainOf(placeId);
+    const key = villain
+      ? SPRITE_KEYS.visitor(asVisitorId(villain.poses.idle))
+      : drylingPicture('boss').key;
     const has = (k: string): boolean => _scene.textures.exists(k);
     this._body = has(key) ? _scene.add.image(0, 0, key) : null;
     this._w = this._body ? (this._h * this._body.width) / this._body.height : this._h;
@@ -43,13 +48,13 @@ export class BlowdryActor {
     if (this._body) this.box.add(this._body);
     this._addCarried(placeId, has);
     const crownKey = SPRITE_KEYS.visitor('crown');
-    this._crown = has(crownKey) ? _scene.add.image(0, 0, crownKey) : null;
+    this._crown = has(crownKey) && !villain ? _scene.add.image(0, 0, crownKey) : null;
     if (this._crown) {
       this._crown.setScale((this._h * 0.2) / this._crown.height);
       this._crown.setPosition(CROWN_AT.x * this._w, CROWN_AT.y * this._h);
       this.box.add(this._crown);
     }
-    for (const b of BUNNIES) {
+    for (const b of villain ? [] : BUNNIES) {
       const bk = SPRITE_KEYS.visitor(b.id);
       if (!has(bk)) continue;
       const img = _scene.add.image(0, 0, bk).setDepth(DEPTH + 1);

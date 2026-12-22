@@ -6,6 +6,7 @@
  */
 
 import type { VisitorId } from '../../../entities/visitor/visitor.types';
+import { asVisitorId, villainOf, type BossPoses } from './villains.data';
 
 /** How a boss fights: which attacks lead each phase. */
 export type Archetype = 'bomber' | 'sprinkler' | 'fanner' | 'ringer';
@@ -21,13 +22,15 @@ export interface PlaceBoss {
   readonly weak?: { readonly x: number; readonly y: number; readonly r: number };
   /** Longest side on screen, px (default `DEFAULT_BOSS_PX`). */
   readonly sizePx?: number;
+  /** Painted poses of a place villain (idle, wind-up, hurt, defeated), swapped by state. */
+  readonly poses?: BossPoses;
 }
 
 export const DEFAULT_BOSS_PX = 480;
 export const DEFAULT_WEAK = { x: 0, y: -0.12, r: 0.12 } as const;
 
-/** In journey order (the map's order). */
-export const PLACE_BOSSES: readonly PlaceBoss[] = [
+/** In journey order (the map's order): the cast creature that stands in for a place with no villain of its own. */
+const CAST_BOSSES: readonly PlaceBoss[] = [
   {
     placeId: 'garden',
     picture: 'bloomers',
@@ -174,6 +177,21 @@ export const PLACE_BOSSES: readonly PlaceBoss[] = [
     weak: { x: 0, y: -0.15, r: 0.13 },
   },
 ];
+
+/** The bosses in journey order: a place's own villain where it has one, else its cast creature. */
+export const PLACE_BOSSES: readonly PlaceBoss[] = CAST_BOSSES.map((b) => {
+  const v = villainOf(b.placeId);
+  if (!v) return b;
+  return {
+    placeId: b.placeId,
+    picture: asVisitorId(v.poses.idle),
+    name: v.name,
+    archetype: v.archetype,
+    weak: v.weak,
+    sizePx: v.sizePx,
+    poses: v.poses,
+  };
+});
 
 /** Weak-point hits a boss has at the first place and the extra for each place further along. */
 export const BOSS_HP = { first: 24, perPlace: 0.9 } as const;
