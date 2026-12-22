@@ -18,10 +18,17 @@ const METER_HALF_W = 50;
 const METER_HALF_H = 150;
 const METER_TOP_PX = 90;
 
+/** Upright, the blaster's rear view stands tall below the field's floor line: a keep-clear circle over its top, px. */
+const PORTRAIT_RIG_ZONE = { below: 40, r: 200 } as const;
+
 export function restingZones(box: Box): Zone[] {
   const h = Math.min(CAGE_MAX_PX, (box.bottom - box.top) * CAGE_HEIGHT_SHARE);
+  const rig: Zone[] = view.portrait
+    ? [{ x: view.centreX, y: box.bottom + PORTRAIT_RIG_ZONE.below, r: PORTRAIT_RIG_ZONE.r }]
+    : [];
   return [
     ...railZones(null),
+    ...rig,
     {
       x: view.centreX,
       y: box.top + (box.bottom - box.top) * 0.5,

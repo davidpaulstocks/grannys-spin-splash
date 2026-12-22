@@ -33,7 +33,7 @@ export const CRITTER_PX = 78;
 export const JAR_PX = 46;
 export const JAR_GAP_PX = 10;
 export const JAR_FROM_RIGHT_PX = 38;
-export const JAR_FROM_TOP_PX = 190;
+export const JAR_FROM_TOP_PX = 256;
 /** Critter inside a jar, share of the jar. */
 export const JAR_CRITTER_SHARE = 0.72;
 
