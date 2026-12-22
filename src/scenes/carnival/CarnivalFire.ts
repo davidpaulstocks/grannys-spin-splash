@@ -5,14 +5,8 @@ import Phaser from 'phaser';
 import { BAKED_SCALE } from '../../utils/bake';
 import { COLOUR } from '../../utils/colour';
 import { ART } from './carnivalArt';
-import {
-  BOLT_CAP,
-  BOLT_OVERSHOOT,
-  BOLT_RADIUS,
-  BOLT_SPEED,
-  FIRE_INTERVAL_MS,
-  TOUCH_HIT_SCALE,
-} from './carnival.data';
+import { BOLT_CAP, BOLT_OVERSHOOT, BOLT_RADIUS, BOLT_SPEED } from './carnival.data';
+import { FIRE_INTERVAL_MS, TOUCH_HIT_SCALE } from './carnival.data';
 import { RICOCHET_RANGE } from './power.data';
 import { assistedAim, assistStrength, homeAngle, tierSpec, type AssistTarget } from './powerRules';
 
@@ -81,6 +75,10 @@ export class CarnivalFire {
   touch = false;
   /** True once the pointer has moved or pressed. */
   moved = false;
+  /** Optional listeners: each bolt step (soak-to-find, props) and where a bolt lands. */
+  onStep: ((x0: number, y0: number, x1: number, y1: number, a: number, s: number) => void) | null =
+    null;
+  onLand: ((x: number, y: number) => void) | null = null;
   private _shots = 0;
   private _nextAt = 0;
   private readonly _bolts: Bolt[];
@@ -233,6 +231,8 @@ export class CarnivalFire {
         b.left -= step;
         if (b.left <= 0.5) b.alive = false;
       }
+      this.onStep?.(b.prevX, b.prevY, b.x, b.y, b.angle, b.size);
+      if (!b.alive) this.onLand?.(b.x, b.y);
       this._draw(b);
     }
   }

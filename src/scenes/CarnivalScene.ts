@@ -84,6 +84,7 @@ export class CarnivalScene extends CarnivalBase {
     for (const t of ev.escaped) this._hits.escaped(t);
     for (const k of ev.knocks) if (k.victim.def.kind !== 'singer') this._hits.knock(k.by, k.victim);
     this._arcFrame(dtReal);
+    this._extras?.update(dtW, s.runMs);
     this._buildHittables();
     this._fire.update(dtW, time);
     this._boss?.update(dtW);
@@ -209,5 +210,6 @@ export class CarnivalScene extends CarnivalBase {
     audioBus.fadeOut(200);
     this._field?.clear();
     this._cage?.destroy();
+    this._extras?.destroy();
   }
 }

@@ -108,6 +108,8 @@ export interface SaveData {
   teachDone: string[];
   /** How many real taps (a press and release in place) the player has made on a struck instrument, counted up to the teaching's cap (scenes/show/tapTeaching.ts). Absent from older saves; the default-merge fills in 0. */
   tapsMade: number;
+  /** The longest the beach ball has been kept up, in knocks (scenes/carnival/props). Absent from older saves; read as 0. */
+  ballBest?: number;
   /** Random seed that deals this player's experiment arms (0 until dealt). Absent from older saves; read as 0. */
   experimentSeed: number;
   /** The arm dealt for each experiment, kept for good (systems/experiments.ts). Absent from older saves; the default-merge fills in `{}`. */

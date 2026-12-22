@@ -35,3 +35,13 @@ export function carnivalBoss(n: number): void {
 export function carnivalEnded(): void {
   poki.measure('carnival', 'run', 'end');
 }
+
+/** How many critters have been found in a place's scenery (1..5). */
+export function carnivalFind(n: number): void {
+  poki.measure('carnival', 'find', String(Math.min(5, Math.max(1, Math.floor(n)))));
+}
+
+/** A prop was played with for the first time in a run ('ball'). */
+export function carnivalProp(id: string): void {
+  poki.measure('carnival', 'prop', id);
+}
