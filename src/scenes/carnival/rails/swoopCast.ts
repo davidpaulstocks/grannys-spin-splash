@@ -1,0 +1,35 @@
+/** Which bandleader characters swoop in a place, and the band seat each one's notes come from. */
+
+import { BANDLEADERS } from '../../../entities/bandleader/bandleader.data';
+import { railIcons } from './railIcons';
+import { CAST_STEP, SWOOP_CAST_COUNT } from './swoop.data';
+
+export interface SwoopCharacter {
+  /** The bandleader's world id: its pictures are `carn_leader_<id>` (happy) and `carn_leader_sad_<id>` (pencil sketch). */
+  readonly id: string;
+  /** The place band's seat whose instrument answers each hit, or null when the band has no seat to lend. */
+  readonly seat: number | null;
+}
+
+/**
+ * Up to `count` characters for `placeId`: bandleaders spread through the journey, never the place's own
+ * (it is the one in the cage), each paired with a seat of the place's band.
+ */
+export function swoopCast(
+  placeId: string,
+  placeIndex: number,
+  count: number = SWOOP_CAST_COUNT,
+): SwoopCharacter[] {
+  const n = BANDLEADERS.length;
+  const seats = railIcons(placeId, count).map((i) => i.seat);
+  const out: SwoopCharacter[] = [];
+  for (let k = 1; out.length < count && k < n; k++) {
+    const leader = BANDLEADERS[(placeIndex + k * CAST_STEP) % n];
+    if (!leader || leader.worldId === placeId) continue;
+    out.push({
+      id: leader.worldId,
+      seat: seats.length ? (seats[out.length % seats.length] ?? null) : null,
+    });
+  }
+  return out;
+}
