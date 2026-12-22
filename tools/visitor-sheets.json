@@ -263,6 +263,17 @@
         "mime_pigeon_flung"
       ],
       "dilate": 3
+    },
+    "sheet-r0b": {
+      "ids": [
+        "mop",
+        "tumble_dryer",
+        "penny_pincher",
+        "mop_flung",
+        "tumble_dryer_flung",
+        "penny_pincher_flung"
+      ],
+      "dilate": 3
     }
   }
 }
