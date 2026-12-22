@@ -55,6 +55,11 @@ export class Combo {
     return false;
   }
 
+  /** Nothing can be shot for `dtMs` (a beat between waves, the boss's entrance): the quiet clock waits, so the game's own pause never costs the chain. */
+  hold(dtMs: number): void {
+    if (this.chain > 0 && dtMs > 0) this._last += dtMs;
+  }
+
   /** 1 just after a hit, falling to 0 as the window closes. */
   fill(nowMs: number): number {
     if (this.chain === 0) return 0;

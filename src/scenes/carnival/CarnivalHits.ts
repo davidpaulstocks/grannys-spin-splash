@@ -69,20 +69,17 @@ export class CarnivalHits {
     s.freezeMs = Math.max(s.freezeMs, ms);
   }
 
-  /** Adds gold (and counts it toward the round). */
-  pay(gold: number, x: number, y: number, coins = true): void {
+  /** Adds gold (and counts it toward the round); returns what the counter really gained, for the "+N" shown. */
+  pay(gold: number, x: number, y: number, coins = true): number {
     if (gold > 0 && this.payScale !== 1) gold = Math.max(1, Math.round(gold * this.payScale));
-    if (gold <= 0) return;
+    if (gold <= 0) return 0;
     const s = this._c.state;
     gold = Math.round(gold * s.payMul * payOrientation(view.portrait));
     s.gold += gold;
     s.roundGold += gold;
-    if (coins)
-      this._c.fx.coins(
-        x,
-        y,
-        Math.max(1, Math.min(COINS_PER_POP_MAX, Math.round(gold / GOLD_PER_COIN))),
-      );
+    const n = Math.max(1, Math.min(COINS_PER_POP_MAX, Math.round(gold / GOLD_PER_COIN)));
+    if (coins) this._c.fx.coins(x, y, n);
+    return gold;
   }
 
   /** A bolt reached a target `off` px from its centre; (dx, dy) is the way it was going. */
@@ -161,11 +158,11 @@ export class CarnivalHits {
       this._lastExit = exit;
       showExit(c.fx, exit, t.x, t.y, dx, dy);
     }
-    this.pay(gold, t.x, t.y, reaction !== 'coinburst');
+    const paid = this.pay(gold, t.x, t.y, reaction !== 'coinburst');
     c.fx.float(
       t.x,
       t.y - t.size * 0.55,
-      `+${gold}`,
+      `+${paid}`,
       q === 'bullseye' ? '#FFC93C' : '#F5F2E8',
       q === 'bullseye',
     );
@@ -177,8 +174,8 @@ export class CarnivalHits {
     );
     if (t.loot > 0) {
       const back = Math.round(t.loot * THIEF_RETURN_BONUS);
-      this.pay(back, t.x, t.y);
-      c.fx.float(t.x, t.y - t.size * 0.9, `Got it back! +${back}`, '#7FD9A8', true);
+      const got = this.pay(back, t.x, t.y);
+      c.fx.float(t.x, t.y - t.size * 0.9, `Got it back! +${got}`, '#7FD9A8', true);
       t.loot = 0;
     }
     if (reaction === 'coinburst')
@@ -213,7 +210,8 @@ export class CarnivalHits {
     if (!boss.vulnerable) {
       this._chainFlair(c.combo.hit(c.now()));
       c.fx.splash(px, py, 6, 1);
-      return this.pay(SOAK_HIT_GOLD, px, py);
+      this.pay(SOAK_HIT_GOLD, px, py);
+      return;
     }
     const weak = boss.hit(px, py, perfect ? 2 : 1);
     boss.target.hitReact(dx, dy, true);
@@ -230,8 +228,7 @@ export class CarnivalHits {
       c.fx.kick();
     } else {
       this._chainFlair(c.combo.hit(c.now()));
-      c.fx.float(px, py - 20, `+${BOSS_BODY_GOLD}`, '#FFC93C');
-      this.pay(BOSS_BODY_GOLD, px, py, false);
+      c.fx.float(px, py - 20, `+${this.pay(BOSS_BODY_GOLD, px, py, false)}`, '#FFC93C');
       this._freeze(HITSTOP_BODY_MS);
       c.audio.hit(c.now(), null, px, view.width);
     }

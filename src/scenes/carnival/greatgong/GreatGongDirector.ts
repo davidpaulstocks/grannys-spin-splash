@@ -213,7 +213,7 @@ export class GreatGongDirector {
     const { x, y } = g;
     const chain = h.hits().railHit(null, x, y);
     const gold = Math.round(gongPay(this._idx) * goldMultiplier(chain));
-    h.hits().pay(gold, x, y);
+    const paid = h.hits().pay(gold, x, y);
     this._sound.humStop(300);
     this._sound.strike(g.hum.pan);
     h.audio.accent('cheer');
@@ -224,7 +224,7 @@ export class GreatGongDirector {
     fx.coins(x, y, GG_BURST_COINS);
     fx.confetti(x, y, 30);
     fx.float(view.centreX, Math.max(view.top + 200, y - 160), GG_WORD, '#FFC93C', true);
-    fx.float(x, y + 20, `+${gold}`, '#FFC93C', false);
+    fx.float(x, y + 20, `+${paid}`, '#FFC93C', false);
     this._knockEverything({ x, y });
   }
 

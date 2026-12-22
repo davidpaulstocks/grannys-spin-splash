@@ -7,7 +7,7 @@ import type { CarnivalTarget } from './CarnivalTarget';
 import { isLocked } from './controls/lock/lockRegistry';
 import { MARK_ART, bakeMarkArt } from './markArt';
 import { AURA } from './splash.data';
-import { isSinger, isThreat, markIcon } from './splashRules';
+import { isSinger, isThreat, markIcon, markShown } from './splashRules';
 
 const DEPTH = 9;
 const STEAM_RISE_PX = 38;
@@ -53,7 +53,7 @@ export class TargetMark {
   /** Follows `t` for `dt` seconds; shows only while it is alive on the wall. */
   update(t: CarnivalTarget, dt: number): void {
     this._t += dt;
-    const on = t.alive && t.state === 'live';
+    const on = markShown(t.alive, t.state === 'live', t.isBoss, t.hp);
     for (const p of this._parts) p.setVisible(on);
     if (!on) return;
     const s = t.size;

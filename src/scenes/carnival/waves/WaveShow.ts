@@ -15,11 +15,12 @@ import { INTRO_SHOW_MS, IconRow } from './IconRow';
 import { WaveMeter } from './WaveMeter';
 import { WaveStamp } from './WaveStamp';
 import { waveLayout } from './waveLayout';
-import { clearGold, clearStars } from './waveRules';
+import { chainHeld, clearGold, clearStars, clearWord } from './waveRules';
 
 const CLEAR_SHOUT_MS = 1300;
 const SPLASH_DROPS = 8;
 const GOLD = '#FFC93C';
+const CLOUD = '#F5F2E8';
 
 export class WaveShow {
   private readonly _row: IconRow;
@@ -53,6 +54,8 @@ export class WaveShow {
       else if (ev === 'calm') this._calm();
       else if (ev === 'boss') this._shadow.end();
     }
+    if (chainHeld(this.director.phase, st.phase, this._p.boss()?.state))
+      this._p.combo.hold(this._p.scene.game.loop.delta);
     if (this.director.phase !== 'waves') {
       this._meter.show(false);
       if (this.director.phase === 'calm') this._poofAll();
@@ -126,14 +129,16 @@ export class WaveShow {
     this._row.clear();
     p.state.wavesCleared = Math.max(p.state.wavesCleared, st.inRound);
     this._poofAll();
-    p.hud().shout('WAVE CLEAR!', GOLD, CLEAR_SHOUT_MS);
+    const word = clearWord(reason, hit);
+    p.hud().shout(word.text, word.earned ? GOLD : CLOUD, CLEAR_SHOUT_MS);
+    // A wave the clock ended with nothing splashed is not a clear: no stamp, no stars, no coins.
+    if (!word.earned) return;
     this._stamp.play(lay, stars);
-    p.hits().pay(gold, lay.stampX, lay.stampY);
-    p.fx().float(lay.stampX, lay.stampY + lay.stampR + 18, `+${gold}`, GOLD, true);
+    const paid = p.hits().pay(gold, lay.stampX, lay.stampY);
+    p.fx().float(lay.stampX, lay.stampY + lay.stampR + 18, `+${paid}`, GOLD, true);
     if (stars === 3) p.fx().confetti(lay.stampX, lay.stampY, 26);
     p.fx().kick(false);
     p.audio.accent('cheer');
-    void reason;
   }
 
   /** Whatever is left on the wall goes in a poof (not the boss, not the band). */

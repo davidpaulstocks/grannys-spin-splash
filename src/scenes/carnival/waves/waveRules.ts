@@ -107,3 +107,27 @@ export function slotState(
   if (i < hit) return 'hit';
   return i >= quota - escaped ? 'ghost' : 'pending';
 }
+
+/**
+ * Whether the chain's quiet clock waits: true while the game itself gives nothing to shoot (a wave's
+ * clear, breather, tease and held intro, the calm before the boss and the boss's entrance).
+ */
+export function chainHeld(
+  director: 'waves' | 'calm' | 'boss' | 'results',
+  beat: string,
+  bossState: string | undefined,
+): boolean {
+  if (director === 'calm') return true;
+  if (director === 'boss') return bossState === 'intro';
+  return director === 'waves' && beat !== 'run';
+}
+
+/** What a wave's end says: a clear when it was earned; a wave the clock ended with nothing splashed is only over. */
+export function clearWord(
+  reason: 'quota' | 'time' | undefined,
+  hit: number,
+): { text: string; earned: boolean } {
+  return reason === 'time' && hit <= 0
+    ? { text: 'WAVE OVER!', earned: false }
+    : { text: 'WAVE CLEAR!', earned: true };
+}
