@@ -22,13 +22,19 @@ import {
   type RigKind,
 } from './rigRules';
 
+import { LAUNCHER_ART } from '../../carnival/rig/launcherArt.data';
+import { launcherArt, launcherPose } from '../../carnival/rig/launcherRules';
+
 import { RIG_MUZZLE_X } from './rigMuzzles.data';
 
 /** The picture for a blaster: its own if painted, else the generic one for its rarity. */
 export function rigArtFor(
   gunId: string,
   kind: RigKind,
+  launcher = false,
 ): { key: string; path: string; muzzleX: number } {
+  const painted = launcher ? launcherArt(gunId, LAUNCHER_ART) : null;
+  if (painted) return painted;
   const own = RIG_MUZZLE_X[gunId];
   if (own !== undefined && gunId !== kind) {
     return { key: `rig_${gunId}`, path: `sprites/rig/${gunId}.webp`, muzzleX: own };
@@ -41,6 +47,8 @@ export const RIG_ART: Readonly<Record<RigKind, { key: string; path: string; muzz
   soaker: { key: 'rig_soaker', path: 'sprites/rig/soaker.webp', muzzleX: 0.509 },
   cannon: { key: 'rig_cannon', path: 'sprites/rig/cannon.webp', muzzleX: 0.523 },
 };
+/** The one scene that shows painted launchers (the Carnival's key). */
+const CARNIVAL_KEY = 'CarnivalScene';
 /** The muzzle is at the very top of each picture. */
 const MUZZLE_Y = RIG_MUZZLE_Y;
 const DEPTH = 40;
@@ -61,16 +69,17 @@ export class BarrelRig {
   private _kick = 0;
   private _alpha = 1;
   private _foreshorten = 1;
+  private _pull = 0;
 
   constructor(scene: Phaser.Scene, kind: RigKind, gunId: string = kind) {
-    this._art = rigArtFor(gunId, kind);
+    this._art = rigArtFor(gunId, kind, scene.scene.key === CARNIVAL_KEY);
     this._image = scene.add.image(0, 0, this._art.key).setOrigin(0.5, 1).setDepth(DEPTH);
     this._place();
   }
 
   /** True when the pictures are loaded, so the rig can be used. */
   static ready(scene: Phaser.Scene, kind: RigKind, gunId: string = kind): boolean {
-    return scene.textures.exists(rigArtFor(gunId, kind).key);
+    return scene.textures.exists(rigArtFor(gunId, kind, scene.scene.key === CARNIVAL_KEY).key);
   }
 
   destroy(): void {
@@ -95,7 +104,7 @@ export class BarrelRig {
   }
 
   private _place(): void {
-    const height = this._fullHeight() * this._foreshorten;
+    const height = this._fullHeight() * this._foreshorten * launcherPose(this._pull).squash;
     this._image.setDisplaySize((this._image.width / this._image.height) * height, height);
     const p = this._pivot;
     this._image.setPosition(p.x, p.y);
@@ -114,11 +123,12 @@ export class BarrelRig {
     const p = this._pivot;
     this._turn = rigTurn(aimX - p.x, p.y - aimY);
     this._kick *= RIG_KICK_SETTLE;
+    const back = launcherPose(this._pull).backPx;
     this._image.setRotation(this._turn);
     // The kick pushes the picture back along its own barrel (down the screen as it turns).
     this._image.setPosition(
-      p.x - Math.sin(this._turn) * this._kick,
-      p.y + Math.cos(this._turn) * this._kick,
+      p.x - Math.sin(this._turn) * (this._kick + back),
+      p.y + Math.cos(this._turn) * (this._kick + back),
     );
     this._fade(aimX, aimY);
   }
@@ -133,6 +143,11 @@ export class BarrelRig {
       aimY < b.bottom;
     this._alpha += ((over ? RIG_FADED_ALPHA : 1) - this._alpha) * 0.25;
     this._image.setAlpha(this._alpha);
+  }
+
+  /** The sling is drawn back this far (0 to 1): the picture sinks toward the hands. */
+  setPull(fraction: number): void {
+    this._pull = fraction;
   }
 
   /** A blast: the rig kicks back. */

@@ -113,6 +113,7 @@ export function fireHost(p: ScenePieces): FireHost {
     hittables: () => p.hittables(),
     onHit: (h, b, off, px, py) => routeBolt(p, h, b, off, px, py),
     muzzle,
+    pull: (f) => p.rig()?.setPull(f),
     assistTargets: () => [
       ...p
         .field()
