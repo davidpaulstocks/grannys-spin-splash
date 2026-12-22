@@ -6,21 +6,21 @@ import type { Slot } from './fixtureRules';
 export const FIXTURE_PAD = 8;
 
 export const HOOP = {
-  /** Footprint half sizes (stand and net), px. */
+  /** Footprint half sizes (backboard, rim and net), px. The rim is at the footprint's centre. */
   hw: 84,
-  hh: 160,
-  /** The rim: how far above the floor it hangs, and the opening's half width, px. */
-  rimHeight: 215,
+  hh: 56,
+  /** The rim's opening half width, px. */
   rimHalfW: 52,
   /** A ball must be inside the opening by this much to count, px. */
   slack: 8,
   pay: 30,
-  /** Where it may stand, best first. */
+  /** Where it hangs (on the wall's edge), best first: `up` is the rim's height above the floor line. */
   slots: [
-    { side: 'left', fromEdge: 300 },
-    { side: 'left', fromEdge: 330 },
-    { side: 'right', fromEdge: 110 },
-    { side: 'right', fromEdge: 380 },
+    { side: 'left', fromEdge: 130, up: 290 },
+    { side: 'left', fromEdge: 130, up: 200 },
+    { side: 'right', fromEdge: 130, up: 200 },
+    { side: 'left', fromEdge: 130, up: 520 },
+    { side: 'right', fromEdge: 130, up: 520 },
   ] as readonly Slot[],
 } as const;
 
@@ -28,11 +28,15 @@ export const DUCK = {
   /** The small duck's width and the giant's (four times), px. */
   smallPx: 50,
   giantMul: 4,
-  /** Footprint is the giant's (200 wide, 188 tall), so it always has room to grow. */
+  /** Footprint is the small duck's: the giant grows up and sideways from its perch, over whatever is there. */
+  hw: 30,
+  hh: 30,
+  /** It sits on a shelf; `up` is the footprint centre's height above the floor line. */
   slots: [
-    { side: 'right', fromEdge: 320 },
-    { side: 'right', fromEdge: 170 },
-    { side: 'left', fromEdge: 330 },
+    { side: 'right', fromEdge: 320, up: 180 },
+    { side: 'right', fromEdge: 320, up: 280 },
+    { side: 'right', fromEdge: 150, up: 700 },
+    { side: 'left', fromEdge: 150, up: 800 },
   ] as readonly Slot[],
   /** Hit radius share of its width. */
   hitShare: 0.6,
@@ -65,10 +69,12 @@ export const SEESAW = {
   /** Gold a fling pays from the second on, and the word shown from the third. */
   pay: 10,
   showFrom: 3,
+  /** It sits on a shelf. */
   slots: [
-    { side: 'right', fromEdge: 115 },
-    { side: 'right', fromEdge: 420 },
-    { side: 'left', fromEdge: 330 },
+    { side: 'left', fromEdge: 330, up: 150 },
+    { side: 'left', fromEdge: 330, up: 250 },
+    { side: 'right', fromEdge: 190, up: 560 },
+    { side: 'left', fromEdge: 200, up: 600 },
   ] as readonly Slot[],
 } as const;
 

@@ -2,7 +2,7 @@
 
 import type Phaser from 'phaser';
 
-import { bakeGraphics } from '../../../utils/bake';
+import { bakeGraphics, bakeGraphicsRect } from '../../../utils/bake';
 import { COLOUR, shade } from '../../../utils/colour';
 import { DUCK, HOOP, SEESAW } from './fixture.data';
 
@@ -13,39 +13,41 @@ export const PROP_ART = {
   plank: 'carn_plank',
   pivot: 'carn_pivot',
   chick: 'carn_chick',
+  shelf: 'carn_shelf',
 } as const;
+
+/** Half the hoop textures' side, px. */
+export const HOOP_TEX_HALF = 100;
 
 /** Half the duck texture's side: the duck is drawn at the giant's size and shown smaller. */
 export const DUCK_TEX_HALF = (DUCK.smallPx * DUCK.giantMul) / 2 + 8;
 export const CHICK_R = 24;
 
-/** Rim centre height above the stand's centre (the stand is HOOP.hh * 2 tall, centre at its middle). */
-export const RIM_UP_FROM_CENTRE = HOOP.rimHeight - HOOP.hh;
+/** The shelf's width, px. */
+export const SHELF_W = 220;
 
 /** Bakes every prop picture (idempotent). */
 export function bakePropArt(scene: Phaser.Scene): void {
   const ink = COLOUR.ink;
   const rimW = HOOP.rimHalfW;
-  const rimY = -RIM_UP_FROM_CENTRE;
-  const px = rimW + 24;
-  bakeGraphics(scene, PROP_ART.hoopStand, HOOP.hh, (g) => {
-    // Pole and foot on the right, a backboard against it, and the rim's back half on an arm.
-    g.fillStyle(ink, 1).fillRoundedRect(px - 34, HOOP.hh - 14, 68, 14, 5);
-    g.fillRoundedRect(px - 8, rimY - 56, 16, HOOP.hh - rimY + 42, 4);
-    g.fillStyle(0xb8bccc, 1).fillRoundedRect(px - 4, rimY - 52, 8, HOOP.hh - rimY + 34, 3);
-    g.fillStyle(ink, 1).fillRoundedRect(px - 20, rimY - 62, 14, 84, 6);
-    g.fillStyle(COLOUR.cloud, 1).fillRoundedRect(px - 17, rimY - 58, 8, 76, 4);
-    g.fillStyle(ink, 1).fillRect(rimW - 2, rimY - 5, px - 18 - rimW + 2, 10);
+  const rimY = 0;
+  // The backboard is on the left (the wall's side); a hoop on the right wall is shown flipped.
+  const bx = -(rimW + 22);
+  bakeGraphics(scene, PROP_ART.hoopStand, HOOP_TEX_HALF, (g) => {
+    g.fillStyle(ink, 1).fillRoundedRect(bx - 8, -52, 16, 104, 6);
+    g.fillStyle(COLOUR.cloud, 1).fillRoundedRect(bx - 5, -48, 10, 96, 4);
+    g.fillStyle(COLOUR.danger, 1).fillRect(bx - 5, -10, 10, 20);
+    g.fillStyle(ink, 1).fillRect(bx + 6, -5, -bx - rimW - 6, 10);
     g.lineStyle(7, ink, 1)
       .beginPath()
-      .arc(0, rimY, rimW, Math.PI, 2 * Math.PI, false)
+      .arc(0, 0, rimW, Math.PI, 2 * Math.PI, false)
       .strokePath();
     g.lineStyle(4, COLOUR.heatOrange, 1)
       .beginPath()
-      .arc(0, rimY, rimW, Math.PI, 2 * Math.PI, false)
+      .arc(0, 0, rimW, Math.PI, 2 * Math.PI, false)
       .strokePath();
   });
-  bakeGraphics(scene, PROP_ART.hoopNet, HOOP.hh, (g) => {
+  bakeGraphics(scene, PROP_ART.hoopNet, HOOP_TEX_HALF, (g) => {
     // The net hangs below the rim; the front half of the rim draws over a passing ball.
     g.lineStyle(2, COLOUR.cloud, 0.9);
     for (let i = -3; i <= 3; i++) {
@@ -93,5 +95,18 @@ export function bakePropArt(scene: Phaser.Scene): void {
     g.fillStyle(ink, 1).fillCircle(r * 0.18, -r * 0.3, 3.5);
     g.fillStyle(0xffffff, 0.8).fillCircle(-r * 0.4, -r * 0.45, 4);
     g.fillStyle(shade(COLOUR.sunnyGold, 0.8), 1).fillEllipse(-r * 0.3, r * 0.2, r * 0.7, r * 0.45);
+  });
+  bakeGraphicsRect(scene, PROP_ART.shelf, SHELF_W / 2 + 4, 14, (g) => {
+    g.fillStyle(ink, 1).fillRoundedRect(-SHELF_W / 2, -7, SHELF_W, 16, 5);
+    g.fillStyle(0xd69a5a, 1).fillRoundedRect(-SHELF_W / 2 + 3, -5, SHELF_W - 6, 10, 4);
+    g.fillStyle(ink, 1).fillTriangle(
+      -SHELF_W / 2 + 14,
+      8,
+      -SHELF_W / 2 + 14,
+      24,
+      -SHELF_W / 2 + 40,
+      8,
+    );
+    g.fillTriangle(SHELF_W / 2 - 14, 8, SHELF_W / 2 - 14, 24, SHELF_W / 2 - 40, 8);
   });
 }

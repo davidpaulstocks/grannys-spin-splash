@@ -15,6 +15,7 @@ import {
   shootEnd,
   stepFlight,
 } from '../../src/scenes/carnival/props/seesawRules';
+import { restingZones, stageRects } from '../../src/scenes/carnival/props/fixtureZones';
 import { railZones } from '../../src/scenes/carnival/rails/railZones';
 import { view } from '../../src/utils/view';
 
@@ -22,8 +23,8 @@ const WANTS = [
   { id: 'hoop', hw: HOOP.hw, hh: HOOP.hh, slots: HOOP.slots },
   {
     id: 'duck',
-    hw: (DUCK.smallPx * DUCK.giantMul) / 2,
-    hh: 94,
+    hw: DUCK.hw,
+    hh: DUCK.hh,
     slots: DUCK.slots,
   },
   { id: 'seesaw', hw: SEESAW.hw, hh: SEESAW.hh, slots: SEESAW.slots },
@@ -32,22 +33,18 @@ const WANTS = [
 describe('props stand clear of the rails, cage, muzzle, Gong and ball', () => {
   const wide = { left: 0, right: 1280, top: 70, bottom: 570 };
   const ball = { x: 150, y: 570 - 42, hw: BALL_FOOTPRINT.hw, hh: BALL_FOOTPRINT.hh };
-  const zones = [
-    { x: 640, y: 680, r: 200 },
-    { x: 1184, y: 220, r: 150 },
-    { x: 640, y: 320, r: 190 },
-  ];
+  const zones = restingZones(wide);
+  const taken = [ball, ...stageRects(wide)];
   it('finds a free spot for all three on the wide field', () => {
-    const spots = placeFixtures(wide, zones, [ball], WANTS);
+    const spots = placeFixtures(wide, zones, taken, WANTS);
     for (const w of WANTS) expect(spots[w.id], w.id).not.toBeNull();
     for (const w of WANTS) {
       const r = spots[w.id];
       if (!r) continue;
       expect(zones.some((z) => rectHitsZone(r, z))).toBe(false);
-      expect(rectsOverlap(r, ball)).toBe(false);
+      for (const t of taken) expect(rectsOverlap(r, t), `${w.id} vs ${t.x}`).toBe(false);
       expect(r.x - r.hw).toBeGreaterThanOrEqual(wide.left);
       expect(r.x + r.hw).toBeLessThanOrEqual(wide.right);
-      expect(r.y + r.hh).toBeCloseTo(wide.bottom);
     }
     const [a, b, c] = ['hoop', 'duck', 'seesaw'].map((k) => spots[k]);
     if (a && b && c) {
@@ -58,7 +55,7 @@ describe('props stand clear of the rails, cage, muzzle, Gong and ball', () => {
   });
   it('leaves a prop out rather than overlapping when the field is narrow', () => {
     const tall = { left: 0, right: 720, top: 70, bottom: 1150 };
-    const spots = placeFixtures(tall, [{ x: 360, y: 1150 + 110, r: 200 }], [ball], WANTS);
+    const spots = placeFixtures(tall, restingZones(tall), [ball, ...stageRects(tall)], WANTS);
     const placed = Object.values(spots).filter((r) => r !== null);
     for (let i = 0; i < placed.length; i++)
       for (let j = i + 1; j < placed.length; j++) {

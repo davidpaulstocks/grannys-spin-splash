@@ -12,9 +12,8 @@ import { seamOn } from './seam/seamArm';
 import { PropSet } from './props/PropSet';
 import { propsOn } from './props/propsArm';
 import { PROPS_UNLOCK_MS } from './props/props.data';
-import type { Zone } from './rails/railRules';
 
-/** What the extras watch each frame, read off the scene: the round, the cage's burst and the keep-clear zones. */
+/** What the extras watch each frame, read off the scene: the round, the cage's burst. */
 export interface ExtrasView {
   readonly round: number;
   readonly mode: 'play' | 'results';
@@ -22,7 +21,6 @@ export interface ExtrasView {
   readonly bursting: boolean;
   /** The cage's climax has played out. */
   readonly finished: boolean;
-  zones(): Zone[];
 }
 
 const NO_VIEW: ExtrasView = {
@@ -30,7 +28,6 @@ const NO_VIEW: ExtrasView = {
   mode: 'play',
   bursting: false,
   finished: false,
-  zones: () => [],
 };
 
 export interface ExtrasHost {
@@ -70,7 +67,7 @@ export class CarnivalExtras {
     this.hidden.update(dtS, runMs);
     if (runMs >= PROPS_UNLOCK_MS) {
       this.ball.show();
-      this.props?.show(v.zones);
+      this.props?.show();
     }
     this.ball.update(dtS);
     this.props?.update(dtS, this.ball.info());

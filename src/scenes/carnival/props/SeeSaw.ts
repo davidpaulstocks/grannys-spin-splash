@@ -24,6 +24,7 @@ export class SeeSaw {
   private readonly _plank: Phaser.GameObjects.Image;
   private readonly _pivot: Phaser.GameObjects.Image;
   private readonly _chick: Phaser.GameObjects.Image;
+  private readonly _shelf: Phaser.GameObjects.Image;
   private readonly _s = newSeesaw();
   private readonly _cx: number;
   private readonly _cy: number;
@@ -39,6 +40,7 @@ export class SeeSaw {
     this._cy = spot.y + spot.hh - PIVOT_UP;
     const mk = (key: string, depth: number, y: number) =>
       _h.scene.add.image(this._cx, y, key).setScale(BAKED_SCALE).setDepth(depth).setVisible(false);
+    this._shelf = mk(PROP_ART.shelf, DEPTH_PLANK - 2, spot.y + spot.hh + 6);
     this._pivot = mk(PROP_ART.pivot, DEPTH_PLANK - 1, this._cy + 14);
     this._plank = mk(PROP_ART.plank, DEPTH_PLANK, this._cy);
     this._chick = mk(PROP_ART.chick, DEPTH_CHICK, this._cy);
@@ -47,7 +49,7 @@ export class SeeSaw {
   }
 
   show(): void {
-    for (const i of [this._plank, this._pivot, this._chick]) i.setVisible(true);
+    for (const i of [this._plank, this._pivot, this._chick, this._shelf]) i.setVisible(true);
   }
 
   /** Where an end's tip is right now. */
@@ -142,6 +144,6 @@ export class SeeSaw {
   }
 
   destroy(): void {
-    for (const i of [this._plank, this._pivot, this._chick]) i.destroy();
+    for (const i of [this._plank, this._pivot, this._chick, this._shelf]) i.destroy();
   }
 }

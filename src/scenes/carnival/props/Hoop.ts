@@ -9,7 +9,7 @@ import { BAKED_SCALE } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
 import type { Rect } from './fixtureRules';
 import { fallsThrough, makePay } from './hoopRules';
-import { PROP_ART, RIM_UP_FROM_CENTRE } from './propArt';
+import { PROP_ART } from './propArt';
 import { playSwish } from './propSounds';
 import type { PropHost } from './propHost.types';
 
@@ -37,7 +37,11 @@ export class Hoop {
         .setVisible(false);
     this._stand = mk(PROP_ART.hoopStand, DEPTH_STAND);
     this._net = mk(PROP_ART.hoopNet, DEPTH_NET);
-    this._rim = { x: spot.x, y: spot.y - RIM_UP_FROM_CENTRE };
+    // On the right wall the picture is turned to face the other way.
+    const right = spot.x > _h.bounds.left + (_h.bounds.right - _h.bounds.left) / 2;
+    this._stand.setFlipX(right);
+    this._net.setFlipX(right);
+    this._rim = { x: spot.x, y: spot.y };
     this._best = saveManager.load().propBests?.hoop ?? 0;
   }
 

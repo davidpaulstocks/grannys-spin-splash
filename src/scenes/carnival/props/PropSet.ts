@@ -13,10 +13,7 @@ import { bakePropArt } from './propArt';
 import type { PropHost } from './propHost.types';
 import { SeeSaw } from './SeeSaw';
 import { BALL_RADIUS_PX, BALL_START_FROM_LEFT_PX } from './props.data';
-import type { Zone } from '../rails/railRules';
-
-/** The giant duck's footprint half height: its drawn head to belly, half of 188 px. */
-const DUCK_FOOT_HH = 94;
+import { restingZones, stageRects } from './fixtureZones';
 
 export class PropSet {
   hoop: Hoop | null = null;
@@ -39,19 +36,19 @@ export class PropSet {
     };
   }
 
-  /** Chooses the spots (once, when the props are first wanted, so the zones are known). */
-  private _place(zones: readonly Zone[]): void {
+  /** Chooses the spots (once, when the props are first wanted). */
+  private _place(): void {
     this._placed = true;
     const spots = placeFixtures(
       this._h.bounds,
-      zones,
-      [this._ball()],
+      restingZones(this._h.bounds),
+      [this._ball(), ...stageRects(this._h.bounds)],
       [
         { id: 'hoop', hw: HOOP.hw, hh: HOOP.hh, slots: HOOP.slots },
         {
           id: 'duck',
-          hw: (DUCK.smallPx * DUCK.giantMul) / 2,
-          hh: DUCK_FOOT_HH,
+          hw: DUCK.hw,
+          hh: DUCK.hh,
           slots: DUCK.slots,
         },
         { id: 'seesaw', hw: SEESAW.hw, hh: SEESAW.hh, slots: SEESAW.slots },
@@ -66,10 +63,10 @@ export class PropSet {
   }
 
   /** The props come on stage: `ball` is where the beach ball is. */
-  show(zones: () => Zone[]): void {
+  show(): void {
     if (this._shown) return;
     this._shown = true;
-    if (!this._placed) this._place(zones());
+    if (!this._placed) this._place();
     this.hoop?.show();
     this.duck?.show();
     this.seesaw?.show();

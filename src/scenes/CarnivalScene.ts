@@ -126,14 +126,13 @@ export class CarnivalScene extends CarnivalBase {
     this._aimVisuals();
   }
 
-  /** What the extras watch: the round, the cage's burst and the keep-clear zones. */
+  /** What the extras watch: the round, the cage's burst and climax. */
   protected _extrasView(): ExtrasView {
     return {
       round: this.state.round,
       mode: this.state.mode,
       bursting: this._cage?.bursting ?? false,
       finished: this._cage?.finished ?? false,
-      zones: () => railZones(this._arc),
     };
   }
 

@@ -27,6 +27,7 @@ export class Duck {
   private readonly _img: Phaser.GameObjects.Image;
   private readonly _d = newDuck();
   private readonly _floor: number;
+  private readonly _shelf: Phaser.GameObjects.Image;
   private _started = false;
   private _popMs = 0;
   private _best: number;
@@ -36,6 +37,11 @@ export class Duck {
     private readonly _spot: Rect,
   ) {
     this._floor = _spot.y + _spot.hh;
+    this._shelf = _h.scene.add
+      .image(_spot.x, this._floor + 6, PROP_ART.shelf)
+      .setScale(BAKED_SCALE * 0.5, BAKED_SCALE)
+      .setDepth(DEPTH - 1)
+      .setVisible(false);
     this._img = _h.scene.add
       .image(_spot.x, this._floor, PROP_ART.duck)
       .setDepth(DEPTH)
@@ -47,6 +53,7 @@ export class Duck {
 
   show(): void {
     this._img.setVisible(true);
+    this._shelf.setVisible(true);
   }
 
   /** The picture's scale now (1 is the giant's own size). */
@@ -142,5 +149,6 @@ export class Duck {
 
   destroy(): void {
     this._img.destroy();
+    this._shelf.destroy();
   }
 }

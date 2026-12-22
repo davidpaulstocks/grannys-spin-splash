@@ -12,10 +12,11 @@ export interface Rect {
   readonly hh: number;
 }
 
-/** A place a fixture may stand: a side, and how far its centre is from that side's edge. */
+/** A place a fixture may stand: a side, how far its centre is from that side's edge, and its centre's height above the floor line. */
 export interface Slot {
   readonly side: 'left' | 'right';
   readonly fromEdge: number;
+  readonly up: number;
 }
 
 export interface FixtureWant {
@@ -37,14 +38,22 @@ export function rectsOverlap(a: Rect, b: Rect, pad = FIXTURE_PAD): boolean {
   return Math.abs(a.x - b.x) < a.hw + b.hw + pad && Math.abs(a.y - b.y) < a.hh + b.hh + pad;
 }
 
-/** The footprint a slot gives a want: it stands on the floor line of `box`, inside its sides. */
+/** The footprint a slot gives a want, `up` px above the floor line of `box`. */
 export function footprintAt(box: Box, want: FixtureWant, slot: Slot): Rect {
   const x = slot.side === 'left' ? box.left + slot.fromEdge : box.right - slot.fromEdge;
-  return { x, y: box.bottom - want.hh, hw: want.hw, hh: want.hh };
+  return { x, y: box.bottom - slot.up, hw: want.hw, hh: want.hh };
 }
 
+/** A footprint may reach this far under the floor line (the blaster's strip). */
+const FLOOR_SLACK_PX = 0;
+
 function fits(box: Box, r: Rect): boolean {
-  return r.x - r.hw >= box.left && r.x + r.hw <= box.right && r.y - r.hh >= box.top;
+  return (
+    r.x - r.hw >= box.left &&
+    r.x + r.hw <= box.right &&
+    r.y - r.hh >= box.top &&
+    r.y + r.hh <= box.bottom + FLOOR_SLACK_PX
+  );
 }
 
 /**

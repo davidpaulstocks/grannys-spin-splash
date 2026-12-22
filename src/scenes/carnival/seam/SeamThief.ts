@@ -15,6 +15,7 @@ import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
 import type { ExtrasView } from '../CarnivalExtras';
 import type { PropHost } from '../props/propHost.types';
+import { restingZones } from '../props/fixtureZones';
 import { segmentHitsCircle } from '../props/propRules';
 import { bakeSeamArt, RECORD_HALF, SEAM_ART } from './seamArt';
 import { SEAM, THIEF_ID } from './seam.data';
@@ -116,11 +117,11 @@ export class SeamThief {
     );
     this._shot = false;
     this._hit = false;
-    for (const e of events) this._on(e, v);
+    for (const e of events) this._on(e);
     this._motion(dtMs);
   }
 
-  private _on(e: SeamEvent, v: ExtrasView): void {
+  private _on(e: SeamEvent): void {
     this._log.push(e);
     const h = this._h;
     const c = this._centre;
@@ -148,7 +149,7 @@ export class SeamThief {
         this._prize.setVisible(false);
         break;
       case 'perch':
-        this._perch = perchSpot(h.bounds, v.zones());
+        this._perch = perchSpot(h.bounds, restingZones(h.bounds));
         this._sign.setPosition(this._perch.x, this._perch.y + 20).setVisible(true);
         this._thief.setVisible(true).setScale(Math.abs(this._thief.scaleX), this._thief.scaleY);
         this._prize.setVisible(true);
