@@ -31,8 +31,8 @@ import { CageController } from './CageController';
 import { nextPlaceId } from './freed/freedRules';
 import type { HintHand } from './FirstHand';
 import { makeHand, sweepField } from './sceneParts';
-import { ColdOpen } from './coldopen/ColdOpen';
-import { coldOpenOn } from './coldopen/coldOpenArm';
+import type { ColdOpen } from './coldopen/ColdOpen';
+import { startColdOpen } from './coldopen/startColdOpen';
 import { Lane4 } from './idle/Lane4';
 import { fireHost, type ScenePieces } from './sceneHosts';
 import { ArcStage } from './ArcStage';
@@ -171,6 +171,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
       fire: this._fire,
       bounds: this._bounds,
       placeId: this._placeId,
+      pieces: this._pieces(),
       pay: (g, x, y) => this._hits.pay(g, x, y),
       shout: (t) => this._hud.shout(t, '#FFC93C', 900),
     });
@@ -230,43 +231,21 @@ export abstract class CarnivalBase extends Phaser.Scene {
       shotFired: () => this._coldOpen?.onShot(),
       holdEnd: () => this._extras?.seamBusy ?? false,
       boltSpeed: () => this._fire?.launcher.speed ?? 1,
+      arc: () => this._arc,
+      drama: () => this._drama,
+      fire: () => this._fire,
+      gunId: () => this._gunId,
+      setRig: (r, id = this._gunId) => {
+        this._rig = r;
+        this._gunId = id;
+      },
     };
   }
 
   /** Round one's opening: the cold open when its arm is on and its pictures are there, else the caging. */
   protected _startOpening(): void {
-    if (coldOpenOn()) {
-      const open = new ColdOpen({
-        scene: this,
-        state: this.state,
-        fx: this._fx,
-        audio: this._audio,
-        placeId: this._placeId,
-        gunId: this._gunId,
-        bounds: this._bounds,
-        field: () => this._field,
-        arc: () => this._arc,
-        drama: () => this._drama,
-        rig: () => this._rig,
-        setRig: (r) => {
-          this._rig = r;
-        },
-        aim: () => ({
-          x: this._fire.aimX,
-          y: this._fire.aimY,
-          moved: this._fire.moved,
-          touch: this._fire.touch,
-        }),
-      });
-      if (open.ready) {
-        this._coldOpen = open;
-        this._arc?.dismissWarden();
-        this._arc?.holdCreature(true);
-        return;
-      }
-      open.destroy();
-    }
-    this._drama?.play(CAGING);
+    this._coldOpen = startColdOpen(this._pieces());
+    if (!this._coldOpen) this._drama?.play(CAGING);
   }
 
   protected _fuseHost(): FuseHost {

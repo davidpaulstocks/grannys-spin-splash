@@ -8,7 +8,9 @@ import type { Bounds } from './behaviours';
 import type { BarrelRig } from '../show/rig/BarrelRig';
 import type { BossHost, CarnivalBoss } from './CarnivalBoss';
 import type { CarnivalAudio } from './CarnivalAudio';
-import type { Bolt, FireHost, Hittable } from './CarnivalFire';
+import type { ArcStage } from './ArcStage';
+import type { Bolt, CarnivalFire, FireHost, Hittable } from './CarnivalFire';
+import type { DramaRig } from './rig/DramaRig';
 import type { CarnivalFx } from './CarnivalFx';
 import type { CarnivalHits } from './CarnivalHits';
 import type { CarnivalHud } from './CarnivalHud';
@@ -20,9 +22,11 @@ import { gongAssistTargets } from './gong/gongAssist';
 import { leadPoint } from './aimLead';
 import { railAssistTargets } from './rails/railAssist';
 import { isSwooperId } from './rails/swoopRules';
+import { worldNumber } from './jeopardy/jeopardyRules';
 import { activeJeopardy, withJeopardy } from './jeopardy/jeopardyRuntime';
 import { powerTier } from './powerRules';
 import type { TargetField } from './TargetField';
+import { worldStarted } from '../../systems/funnelVerb';
 import { view } from '../../utils/view';
 import type { HintHand } from './FirstHand';
 
@@ -52,6 +56,12 @@ export interface ScenePieces {
   holdEnd?(): boolean;
   /** The equipped launcher's bomb speed against the plain bomb (for leading moving targets). */
   boltSpeed?(): number;
+  arc(): ArcStage | null;
+  drama(): DramaRig | null;
+  fire(): CarnivalFire;
+  /** The blaster in Granny's hands, and a way to put another launcher there (its id with it). */
+  gunId(): string;
+  setRig(r: BarrelRig | null, gunId?: string): void;
 }
 
 const MUZZLE_FALLBACK_PX = 40;
@@ -170,7 +180,9 @@ export function fireHost(p: ScenePieces): FireHost {
       p.rig()?.kick();
       p.shotFired?.();
       p.begin();
-      if (first) p.hand()?.dismiss();
+      if (!first) return;
+      p.hand()?.dismiss();
+      worldStarted(worldNumber(p.placeId));
     },
   };
 }

@@ -85,7 +85,7 @@ export class CarnivalFire {
     this._space = input.keyboard?.addKey(SPACE_KEY) ?? null;
   }
 
-  /** Sets where bursts are made and the blaster's water colour. */
+  /** Sets where bursts are made, the blaster's water colour and its launcher (again when a new launcher is won mid-world). */
   useWater(water: WaterFx, tint?: number, gunId?: string): void {
     this.water = water;
     if (tint !== undefined) this.bombTint = tint;
@@ -98,6 +98,7 @@ export class CarnivalFire {
     });
     const a = ammoFor(gun.id, gun.particleColour, gun.accentColour);
     this._ammo = { key: bakeAmmo(this._scene, gun.id, a), motion: a.motion };
+    this._lfx?.destroy();
     this._lfx = new LauncherFx(this._scene, this._host);
   }
 

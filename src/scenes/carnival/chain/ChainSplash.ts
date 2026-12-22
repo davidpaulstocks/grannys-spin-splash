@@ -8,6 +8,7 @@
 import type Phaser from 'phaser';
 
 import { audioOrchestra } from '../../../audio/AudioOrchestra';
+import { chainMade } from '../../../systems/funnelVerb';
 import { view } from '../../../utils/view';
 import { ART } from '../carnivalArt';
 import type { Bolt, CarnivalFire, Hittable } from '../CarnivalFire';
@@ -134,6 +135,7 @@ export class ChainSplash {
   /** A chain has run out: a long one gets the band's flourish, and a line a playtest recording keeps. */
   private _end(e: ChainEnd): void {
     this.best = Math.max(this.best, e.links);
+    chainMade(e.links);
     if (e.links < CHAIN.bigFrom) return;
     this._h.fx.kick(false);
     audioOrchestra.accent('combo', Math.min(5, e.links - CHAIN.bigFrom + 1));
