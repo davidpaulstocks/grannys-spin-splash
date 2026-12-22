@@ -55,7 +55,7 @@ export interface FireHost {
   onHit(h: Hittable, bolt: Bolt, off: number, px: number, py: number): void;
   muzzle(): { x: number; y: number };
   /** Targets that can be pulled onto (solid, on screen). */
-  assistTargets(): { t: AssistTarget; id: number }[];
+  assistTargets(): { t: AssistTarget; id: number; seen?: { x: number; y: number } }[];
   runMs(): number;
   chain(): number;
   tier(): number;

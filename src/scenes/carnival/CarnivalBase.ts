@@ -1,8 +1,7 @@
 /**
  * The carnival prototype (`?verb=carnival[&place=<id>]`, test-link builds only): a shooting gallery
- * on a place's backdrop. Funny baddies fly in from the first second, singing characters join later,
- * a chain of hits climbs the band's scale, and a boss ends each round. The pieces are in
- * `carnival/`; this scene only wires them and runs the frame. */
+ * on a place's backdrop: baddies and singers fly in, a chain of hits climbs the band's scale, a boss
+ * ends each round. The pieces are in `carnival/`; this scene only wires them and runs the frame. */
 
 import Phaser from 'phaser';
 
@@ -230,6 +229,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
       cage: () => this._cage,
       shotFired: () => this._coldOpen?.onShot(),
       holdEnd: () => this._extras?.seamBusy ?? false,
+      boltSpeed: () => this._fire?.launcher.speed ?? 1,
     };
   }
 

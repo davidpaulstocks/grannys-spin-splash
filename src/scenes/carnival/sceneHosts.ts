@@ -17,6 +17,7 @@ import type { CageController } from './CageController';
 import { cageAssist } from './cageRules';
 import type { CarnivalState } from './carnivalState';
 import { gongAssistTargets } from './gong/gongAssist';
+import { leadPoint } from './aimLead';
 import { railAssistTargets } from './rails/railAssist';
 import { isSwooperId } from './rails/swoopRules';
 import { powerTier } from './powerRules';
@@ -48,6 +49,8 @@ export interface ScenePieces {
   shotFired?(): void;
   /** Something (the seam thief) is holding the freed round's ending. */
   holdEnd?(): boolean;
+  /** The equipped launcher's bomb speed against the plain bomb (for leading moving targets). */
+  boltSpeed?(): number;
 }
 
 const MUZZLE_FALLBACK_PX = 40;
@@ -114,7 +117,11 @@ export function fireHost(p: ScenePieces): FireHost {
       ...p
         .field()
         .list.filter((t) => t.solid && !(t.isBoss && p.boss()?.beaten))
-        .map((t) => ({ id: t.id, t: { x: t.x, y: t.y, r: t.hitRadius } })),
+        // Aimed where the bomb will meet it: a falling or bouncing creature is hit on its body.
+        .map((t) => {
+          const at = leadPoint(t, muzzle(), p.bounds(), p.boltSpeed?.() ?? 1);
+          return { id: t.id, t: { x: at.x, y: at.y, r: t.hitRadius }, seen: { x: t.x, y: t.y } };
+        }),
       ...[...gongAssistTargets(), ...railAssistTargets()].map((e) => ({
         id: e.id,
         t: { ...e.t, fixed: true },

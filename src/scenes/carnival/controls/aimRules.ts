@@ -3,8 +3,18 @@
 import { assistedAim, type AssistTarget } from '../powerRules';
 
 export interface AimEntry {
+  /** Where the water is sent: for a moving creature, where it will be when the bomb arrives. */
   readonly t: AssistTarget;
   readonly id: number;
+  /** Where the player sees it now, when `t` is led ahead of it (a press on either counts). */
+  readonly seen?: { readonly x: number; readonly y: number };
+}
+
+/** How far `p` is outside an entry's body, px (negative inside): the nearer of its seen and led spots. */
+export function gapTo(e: AimEntry, x: number, y: number): number {
+  const led = Math.hypot(x - e.t.x, y - e.t.y);
+  const seen = e.seen ? Math.hypot(x - e.seen.x, y - e.seen.y) : led;
+  return Math.min(led, seen) - e.t.r;
 }
 
 export interface ResolvedAim {
@@ -69,7 +79,7 @@ export function insideAny(x: number, y: number, entries: readonly AimEntry[]): A
   let best: AimEntry | null = null;
   let bestGap = 0;
   for (const e of entries) {
-    const gap = Math.hypot(x - e.t.x, y - e.t.y) - e.t.r;
+    const gap = gapTo(e, x, y);
     if (gap <= bestGap) {
       best = e;
       bestGap = gap;

@@ -2,7 +2,7 @@
 
 import { ASSIST_BASE_PX, ASSIST_BONUS_PX, ASSIST_PULL, ASSIST_TOUCH_SCALE } from '../power.data';
 import { CTL } from './controls.data';
-import type { AimEntry } from './aimRules';
+import { gapTo, type AimEntry } from './aimRules';
 import { shapedAngle, type PullLimits } from './pullMap';
 
 export interface Pt {
@@ -69,7 +69,7 @@ export function snapLanding(land: Pt, entries: readonly AimEntry[]): AimEntry | 
   let best: AimEntry | null = null;
   let bestGap = Infinity;
   for (const e of entries) {
-    const gap = Math.hypot(e.t.x - land.x, e.t.y - land.y) - e.t.r;
+    const gap = gapTo(e, land.x, land.y);
     if (gap <= CTL.snapPadPx && gap < bestGap) {
       bestGap = gap;
       best = e;
@@ -116,11 +116,12 @@ export function assistLine(
   let bestAny: AimEntry | null = null;
   let bestAnyGap = Infinity;
   for (const e of entries) {
-    const rx = e.t.x - origin.x;
-    const ry = e.t.y - origin.y;
-    const along = rx * ux + ry * uy;
+    const along = (e.t.x - origin.x) * ux + (e.t.y - origin.y) * uy;
     if (along < 20) continue;
-    const gap = Math.abs(rx * uy - ry * ux) - e.t.r;
+    // A line through what the player sees counts as well as one through where it will be.
+    const gap =
+      Math.min(lineGap(e.t, origin, ux, uy), e.seen ? lineGap(e.seen, origin, ux, uy) : Infinity) -
+      e.t.r;
     if (gap < bestGap) {
       bestGap = gap;
       best = e;
@@ -207,4 +208,9 @@ export function cagePull(
   // The final padlock is the whole show: nothing else on the line may keep a shot from it.
   if (!cage.final && entries.some((e) => through(e.t))) return null;
   return Math.atan2(cage.y - origin.y, cage.x - origin.x);
+}
+
+/** The distance from `p` to the line from `origin` along (ux, uy), px. */
+function lineGap(p: Pt, origin: Pt, ux: number, uy: number): number {
+  return Math.abs((p.x - origin.x) * uy - (p.y - origin.y) * ux);
 }

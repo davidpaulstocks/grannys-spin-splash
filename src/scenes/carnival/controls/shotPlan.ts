@@ -72,26 +72,54 @@ export function planShot(
     farPx: dist,
   });
   const hit = preview.hit !== null;
+  const land = {
+    x: origin.x + Math.cos(line.angle) * dist,
+    y: origin.y + Math.sin(line.angle) * dist,
+  };
+  const ring = ringOnBody(origin, land, preview, line.entry);
   return {
     angle: line.angle,
     fixed: line.fixed,
     point: { x: origin.x + Math.cos(line.angle) * dist, y: origin.y + Math.sin(line.angle) * dist },
-    preview: hit
-      ? preview
-      : {
-          ...preview,
-          points: [
-            origin,
-            {
+    preview: ring
+      ? ring
+      : hit
+        ? preview
+        : {
+            ...preview,
+            points: [
+              origin,
+              {
+                x: origin.x + Math.cos(line.angle) * dist,
+                y: origin.y + Math.sin(line.angle) * dist,
+              },
+            ],
+            end: {
               x: origin.x + Math.cos(line.angle) * dist,
               y: origin.y + Math.sin(line.angle) * dist,
             },
-          ],
-          end: {
-            x: origin.x + Math.cos(line.angle) * dist,
-            y: origin.y + Math.sin(line.angle) * dist,
           },
-        },
     cageOnly: caged !== null,
   };
+}
+
+/**
+ * When the line reaches the creature it was aimed at, the ring stands on that creature's body (its
+ * centre, led for its motion), not where the line first grazes its hit circle: the contact sits a
+ * hit-radius short of the body, which read as the snap missing it. Null otherwise.
+ */
+export function ringOnBody(
+  origin: Pt,
+  land: Pt,
+  preview: Preview,
+  entry: { id: number; t: { x: number; y: number; r?: number; fixed?: boolean } } | null,
+): Preview | null {
+  if (!entry || entry.t.fixed || preview.bounced) return null;
+  const hitId = (preview.hit as { id?: number } | null)?.id;
+  if (preview.hit !== null && hitId !== entry.id) return null;
+  // Nothing in the way: only a bomb that lands on the body earns the ring there.
+  const r = entry.t.r ?? 0;
+  if (preview.hit === null && Math.hypot(land.x - entry.t.x, land.y - entry.t.y) > r) return null;
+  const end = { x: entry.t.x, y: entry.t.y };
+  return { ...preview, points: [origin, end], end };
 }
