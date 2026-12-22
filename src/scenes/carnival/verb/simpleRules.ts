@@ -5,6 +5,7 @@
  */
 
 import { WAVE_BEATS } from '../waves/waveThemes.data';
+import { WASH } from '../waves/waveWash.data';
 
 /** A coin pop or a chain count: '+12', '-30', 'x7'. Everything else that floats is an English word. */
 const NUMBER = /^[+\-x]\d[\d,]*$/;
@@ -41,11 +42,11 @@ export const CEREMONY_BEATS: FlowBeats = {
   teaseMs: WAVE_BEATS.teaseMs,
 };
 
-/** Kept simple: the leftovers poof and the next wave is already on its way (the centre of the screen never stands still). */
+/** Kept simple: the leftovers are washed away, the wall stands empty for a beat and the next wave begins (no stamp, no tease). */
 export const FLOWING_BEATS: FlowBeats = {
   introHoldMs: 0,
-  clearMs: 300,
-  breatherMs: 0,
+  clearMs: WASH.sweepMs + 150,
+  breatherMs: WASH.freshStartMs,
   teaseMs: 0,
 };
 

@@ -50,7 +50,7 @@ export function planLaunch(
   let point = plan.point;
   let points: Pt[] = [...plan.preview.points];
   let end = plan.preview.end;
-  if (spec.pierce > 0 && plan.preview.hit) {
+  if (spec.pierce > 0 && plan.preview.hit && !plan.cageOnly) {
     const d = Math.hypot(point.x - origin.x, point.y - origin.y);
     const edge = rayToBox(origin, plan.angle, view);
     const long = Math.min(edge, d + PIERCE_EXTRA_PX);
@@ -60,7 +60,7 @@ export function planLaunch(
     };
     points = [origin, point];
     end = point;
-  } else if (spec.bounces > 0 && !plan.preview.bounced) {
+  } else if (spec.bounces > 0 && !plan.preview.bounced && !plan.cageOnly) {
     const spots: Spot[] = host
       .hittables()
       .filter((h) => h.kind === 'target' && h !== plan.preview.hit)

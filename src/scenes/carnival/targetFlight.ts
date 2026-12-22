@@ -17,6 +17,8 @@ export interface FlightState {
   bounces: number;
   t: number;
   max: number;
+  /** A send-off: it flies right off the stage and ends only when its time is up. */
+  offstage?: boolean;
 }
 
 /** Moves the flight on by `dt`; true if it bounced this step (the body squashes). */
@@ -31,6 +33,7 @@ export function stepFlight(
   m.x += f.vx * dt;
   m.y += f.vy * dt;
   f.vy += GRAVITY_PX_S2 * dt;
+  if (f.offstage) return false;
   const r = size / 2;
   const hitX = m.x < bounds.left + r || m.x > bounds.right - r;
   const hitY = m.y < bounds.top + r || m.y > bounds.bottom - r;

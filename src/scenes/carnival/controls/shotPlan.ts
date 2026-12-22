@@ -5,6 +5,7 @@ import { BOLT_RADIUS } from '../carnival.data';
 import { assistStrength, tierSpec } from '../powerRules';
 import type { AimEntry } from './aimRules';
 import type { FireHost } from './fire.types';
+import { cageEntry, cagePreview } from './cagePreview';
 import { CTL } from './controls.data';
 import { previewPath, type Preview } from './previewRules';
 import { assistLine, cagePull, rangeFor, rayToBox, snapLanding, type Pt } from './slingRules';
@@ -71,11 +72,19 @@ export function planShot(
       dist = Math.hypot(snap.t.x - origin.x, snap.t.y - origin.y);
     }
   }
-  const preview = previewPath(origin, line.angle, host.hittables(), {
-    reach: BOLT_RADIUS,
-    ricochet: (spec.ricochet || !!launch.ricochet) && !line.fixed,
-    farPx: dist,
-  });
+  // A line on a prize is tested only against it: no creature on the way absorbs the bomb.
+  const prizeId = line.entry?.t.prize ? line.entry.id : undefined;
+  const things = host.hittables();
+  const preview = previewPath(
+    origin,
+    line.angle,
+    prizeId === undefined ? things : things.filter((h) => h.id === prizeId),
+    {
+      reach: BOLT_RADIUS,
+      ricochet: (spec.ricochet || !!launch.ricochet) && !line.fixed,
+      farPx: dist,
+    },
+  );
   const hit = preview.hit !== null;
   const land = {
     x: origin.x + Math.cos(line.angle) * dist,
@@ -87,8 +96,9 @@ export function planShot(
       ? (entries.find((e) => e.id === hitId && !e.t.fixed) ?? null)
       : null;
   const onEntry = ringOnBody(origin, land, preview, line.entry);
-  const ring = onEntry ?? onHitBody(origin, preview, hitEntry);
-  const lock = onEntry ? line.entry : hitEntry;
+  const cageRing = caged !== null && cage ? cagePreview(origin, cage) : null;
+  const ring = cageRing ?? onEntry ?? onHitBody(origin, preview, hitEntry);
+  const lock = cageRing && cage ? cageEntry(cage) : onEntry ? line.entry : hitEntry;
   return {
     lock,
     entries,
@@ -126,9 +136,12 @@ export function ringOnBody(
   origin: Pt,
   land: Pt,
   preview: Preview,
-  entry: { id: number; t: { x: number; y: number; r?: number; fixed?: boolean } } | null,
+  entry: {
+    id: number;
+    t: { x: number; y: number; r?: number; fixed?: boolean; prize?: boolean };
+  } | null,
 ): Preview | null {
-  if (!entry || entry.t.fixed || preview.bounced) return null;
+  if (!entry || (entry.t.fixed && !entry.t.prize) || preview.bounced) return null;
   const hitId = (preview.hit as { id?: number } | null)?.id;
   if (preview.hit !== null && hitId !== entry.id) return null;
   // Nothing in the way: only a bomb that lands on the body earns the ring there.

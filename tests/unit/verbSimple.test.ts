@@ -66,9 +66,9 @@ describe('kept simple: what stays on screen', () => {
 });
 
 describe('kept simple: waves flow into each other', () => {
-  it('the ceremony leaves the wall empty for over four seconds, the flow for under one', () => {
+  it('the ceremony leaves the wall empty for over four seconds, the flow for under two (a wash and a fresh start)', () => {
     expect(gapBetweenWaves(CEREMONY_BEATS)).toBeGreaterThan(4000);
-    expect(gapBetweenWaves(FLOWING_BEATS)).toBeLessThan(1000);
+    expect(gapBetweenWaves(FLOWING_BEATS)).toBeLessThan(2000);
     expect(flowBeats(false)).toBe(CEREMONY_BEATS);
     expect(flowBeats(true)).toBe(FLOWING_BEATS);
   });
@@ -95,8 +95,8 @@ describe('kept simple: waves flow into each other', () => {
     return Infinity;
   }
 
-  it('a flowing wave is over within half a second of its clear; the ceremony takes over three', () => {
-    expect(clearToDone(FLOWING_BEATS)).toBeLessThan(500);
+  it('a flowing wave is over within 1.5 s of its clear (the wash, then the fresh start); the ceremony takes over three', () => {
+    expect(clearToDone(FLOWING_BEATS)).toBeLessThan(1500);
     expect(clearToDone(undefined)).toBeGreaterThan(3000);
   });
 });
