@@ -133,8 +133,15 @@ export class WaveDirector {
   /** Set by `jumpTo`: the only defs thrown until the wave changes. */
   private _family: readonly string[] | null = null;
   private _jumpBurst = 0;
+  /** The tempo lock's pace: spawn gaps are divided by it (1 leaves them as authored). */
+  private _pace = 1;
 
   constructor(private readonly _rng: Rng) {}
+
+  /** Sets the pace the spawn gap follows (wave and boss timing stay on the wall clock). */
+  setPace(pace: number): void {
+    this._pace = pace;
+  }
 
   get spec(): WaveSpec {
     return waveSpec(this._wave);
@@ -180,7 +187,7 @@ export class WaveDirector {
     }
 
     const bossOn = this.phase === 'boss';
-    const gap = this.spec.spawnGapMs * (bossOn ? BOSS_FILLER_GAP_SCALE : 1);
+    const gap = (this.spec.spawnGapMs * (bossOn ? BOSS_FILLER_GAP_SCALE : 1)) / this._pace;
     const cap = bossOn ? BOSS_FILLER_MAX : this.spec.maxAlive;
     this._spawnClock += dtMs;
     while (this._spawnClock >= gap) {

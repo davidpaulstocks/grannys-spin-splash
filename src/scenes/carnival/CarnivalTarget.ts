@@ -8,12 +8,12 @@ import { startFlight, stepFlight, type FlightState } from './targetFlight';
 import { dyingLook, tintFor } from './targetLook';
 import { leaderKey } from './carnivalLoad';
 import { TargetTransform } from './TargetTransform';
+import { dyingShare } from './tempo/tempoState';
 import { VISITOR_ART_FACES_LEFT } from '../../entities/visitor/visitorArt.data';
 import { BAKED_SCALE } from '../../utils/bake';
 import { view } from '../../utils/view';
 import { ART } from './carnivalArt';
 import {
-  DYING_MS,
   FLASH_MS,
   HIT_SHARE,
   KNOCK_PX,
@@ -218,7 +218,7 @@ export class CarnivalTarget {
       return this._fly(dt, bounds);
     } else {
       this._stateMs += dt * 1000;
-      if (this._stateMs >= DYING_MS) return true;
+      if (dyingShare(this._stateMs) >= 1) return true;
     }
     this._flash = Math.max(0, this._flash - dt * 1000);
     this.tf?.update(dt, this.x, this.y, this.size);
@@ -262,7 +262,7 @@ export class CarnivalTarget {
     }
     let yDrop = 0;
     if (this.state === 'dying') {
-      const d = dyingLook(this._reaction, Math.min(1, this._stateMs / DYING_MS), this.baseScale);
+      const d = dyingLook(this._reaction, dyingShare(this._stateMs), this.baseScale);
       sx = d.sx;
       sy = d.sy;
       rot += d.rot;

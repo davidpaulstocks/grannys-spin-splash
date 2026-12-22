@@ -34,6 +34,7 @@ import { FirstHand } from './FirstHand';
 import { ColdOpen } from './coldopen/ColdOpen';
 import { coldOpenOn } from './coldopen/coldOpenArm';
 import { queueColdOpenArt } from './coldopen/coldOpenLoad';
+import { Lane4 } from './idle/Lane4';
 import { fireHost, type ScenePieces } from './sceneHosts';
 import { ArcStage } from './ArcStage';
 import { FuseStage } from './fuse/FuseStage';
@@ -78,6 +79,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
   protected _rigId: string | null = null;
   protected _cross!: Phaser.GameObjects.Image;
   protected _hand: FirstHand | null = null;
+  protected _lane4: Lane4 | null = null;
   protected _bounds!: Bounds;
   protected readonly _pool = new HittableBuilder();
   protected _hittables: Hittable[] = [];
@@ -180,6 +182,17 @@ export abstract class CarnivalBase extends Phaser.Scene {
       .setDepth(85)
       .setScale(BAKED_SCALE)
       .setVisible(false);
+    this._lane4 = new Lane4({
+      scene: this,
+      state: this.state,
+      fire: this._fire,
+      hits: this._hits,
+      combo: this._combo,
+      audio: this._audio,
+      field: () => this._field,
+      fx: () => this._fx,
+      bossWeak: () => this._boss?.vulnerable ?? false,
+    });
     this._audio.start(this._placeId);
     this.input.setDefaultCursor('none');
     if (this._rigId) this._loop = new RigLoop(this._drama, () => (this._arc = this._remakeArc()));

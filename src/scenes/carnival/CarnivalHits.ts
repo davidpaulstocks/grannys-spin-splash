@@ -48,6 +48,8 @@ const SINGER_SEATS = [1, 3, 5, 2, 4, 6, 7, 0];
 
 export class CarnivalHits {
   private readonly _losses: CarnivalLosses;
+  /** Multiplies every payment (the idle lure's shot pays half). */
+  payScale = 1;
 
   constructor(private readonly _c: HitCtx) {
     this._losses = new CarnivalLosses(_c);
@@ -63,6 +65,7 @@ export class CarnivalHits {
 
   /** Adds gold (and counts it toward the round). */
   pay(gold: number, x: number, y: number, coins = true): void {
+    if (gold > 0 && this.payScale !== 1) gold = Math.max(1, Math.round(gold * this.payScale));
     if (gold <= 0) return;
     const s = this._c.state;
     gold = Math.round(gold * s.payMul);

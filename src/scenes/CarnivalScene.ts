@@ -67,6 +67,9 @@ export class CarnivalScene extends CarnivalBase {
   protected _frame(dtW: number, dtReal: number, delta: number, time: number): void {
     const s = this.state;
     const field = this._field;
+    this._lane4?.update(delta);
+    const pace = this._lane4?.pace ?? 1;
+    this._director.setPace(pace);
     // Action from the first second: the director runs from frame 0, press or no press.
     this._coldOpen?.update(delta);
     const out = this._coldOpen?.holdsWaves
@@ -81,7 +84,7 @@ export class CarnivalScene extends CarnivalBase {
     const spec = this._director.spec;
     for (const id of this._cage?.active ? [] : out.spawns) {
       const t = field.spawn(id, {
-        speedScale: spec.speedScale,
+        speedScale: spec.speedScale * pace,
         hpScale: spec.hpScale,
         inside: s.runMs < 700 && !s.live,
       });
@@ -209,6 +212,7 @@ export class CarnivalScene extends CarnivalBase {
     this._boss = null;
     this._field.clear();
     this._director.nextRound();
+    this._lane4?.reset();
     s.round++;
     s.roundGold = 0;
     s.roundMs = 0;
@@ -243,6 +247,7 @@ export class CarnivalScene extends CarnivalBase {
     this._coldOpen?.destroy();
     stopPlay(this.state);
     this._fuse?.destroy();
+    this._lane4?.destroy();
     this._audio.stop();
     this.input.setDefaultCursor('default');
     audioBus.fadeOut(200);

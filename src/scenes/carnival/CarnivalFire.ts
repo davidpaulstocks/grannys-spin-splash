@@ -35,9 +35,9 @@ export interface Bolt {
   pierce: number;
   ricochets: number;
   tier: number;
-  /** The very first shot of the run: it is always a bullseye. */
+  /** The very first shot: always a bullseye. */
   perfect: boolean;
-  /** Left on a fresh press (a tap), and aimed at the cage (flies over everything else). */
+  /** Fired on a fresh press; aimed at the cage (flies over the rest). */
   press: boolean;
   cageOnly: boolean;
   hits: Set<number>;
@@ -53,7 +53,7 @@ export interface FireHost {
   runMs(): number;
   chain(): number;
   tier(): number;
-  /** Before the run's very first shot: lets the scene put a target under the pointer if there is none near. */
+  /** Before the very first shot: lets the scene put a target under the pointer. */
   beforeFirstShot(aimX: number, aimY: number): void;
   /** The aim pulled onto a sprayable cage when near one (else null). */
   cageAim?(x: number, y: number): { x: number; y: number } | null;
@@ -67,15 +67,12 @@ const HOME_AHEAD = 0.7;
 const HOME_REACH = 230;
 const RICOCHETS_PER_BOLT = 2;
 const SPACE_KEY = 'SPACE';
-
 export class CarnivalFire {
   down = false;
   aimX = 640;
   aimY = 300;
   touch = false;
-  /** True once the pointer has moved or pressed. */
   moved = false;
-  /** Optional listeners: each bolt step (soak-to-find, props) and where a bolt lands. */
   onStep: ((x0: number, y0: number, x1: number, y1: number, a: number, s: number) => void) | null =
     null;
   onLand: ((x: number, y: number) => void) | null = null;
@@ -113,12 +110,11 @@ export class CarnivalFire {
       this.down = true;
       this._fire(scene.time.now, true);
     });
-    input.on('pointerup', () => {
+    const release = (): void => {
       this.down = false;
-    });
-    input.on('pointerupoutside', () => {
-      this.down = false;
-    });
+    };
+    input.on('pointerup', release);
+    input.on('pointerupoutside', release);
     this._space = input.keyboard?.addKey(SPACE_KEY) ?? null;
   }
 
@@ -138,6 +134,11 @@ export class CarnivalFire {
     const held = this.down || (this._space?.isDown ?? false);
     if (held) this._fire(now, false);
     this._fly(dt);
+  }
+
+  /** A shot at the aim point now, as if pressed. */
+  fireNow(now: number): void {
+    this._fire(now, true);
   }
 
   /** Shoots now if the cool-down allows (a fresh press always does). */
@@ -285,7 +286,7 @@ export class CarnivalFire {
       .setScale(s * STRETCH, s);
   }
 
-  /** Hides every bolt (the boss intro and the results). */
+  /** Hides every bolt. */
   clear(): void {
     for (const b of this._bolts) {
       b.alive = false;
