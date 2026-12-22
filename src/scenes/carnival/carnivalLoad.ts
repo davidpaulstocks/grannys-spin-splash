@@ -10,6 +10,7 @@ import { queuePicture } from '../../utils/onDemandArt';
 import { rigArtFor } from '../show/rig/BarrelRig';
 import { rigKindFor } from '../show/rig/rigRules';
 import { CAGE_PICTURES } from '../show/cageArt';
+import { railIcons } from './rails/railIcons';
 import { TARGET_DEFS, targetDef } from './targets.data';
 
 export const leaderKey = (placeId: string): string => `carn_leader_${placeId}`;
@@ -35,4 +36,6 @@ export function queueCarnivalArt(scene: Phaser.Scene, placeId: string, gun: GunD
     }
   }
   queuePicture(scene, leaderKey(placeId), `sprites/bandleaders/${placeId}.webp`);
+  for (const r of railIcons(placeId))
+    queuePicture(scene, SPRITE_KEYS.instrumentIcon(r.icon), SPRITE_KEYS.instrumentIconPath(r.icon));
 }

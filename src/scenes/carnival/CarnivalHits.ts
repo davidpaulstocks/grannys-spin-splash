@@ -119,6 +119,17 @@ export class CarnivalHits {
     if (t.hp <= 0) this._kill(t, q, dx, dy);
   }
 
+  /** A bolt struck a rail spinner: the chain goes on, its instrument (band seat `seat`) sounds, the water splashes. Returns the chain. */
+  railHit(seat: number | null, px: number, py: number): number {
+    const c = this._c;
+    const chain = c.combo.hit(c.now());
+    this._chainFlair(chain);
+    c.audio.hit(c.now(), seat, px, view.width);
+    c.fx.splash(px, py, HIT_DROPLETS, 1);
+    this._freeze(HITSTOP_HIT_MS);
+    return chain;
+  }
+
   private _sing(t: CarnivalTarget, px: number, py: number): void {
     const c = this._c;
     t.charge = Math.min(1, t.charge + 0.34);

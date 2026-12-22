@@ -23,6 +23,9 @@ import { stopPlay } from './show/showState';
 import type { DirectorOut } from './carnival/waveDirector';
 import { GongController } from './carnival/gong/GongController';
 import { btOn } from '../systems/btFactors';
+import { RailSet } from './carnival/rails/RailSet';
+import { railsOn } from './carnival/rails/railsArm';
+import { railZones } from './carnival/rails/railZones';
 
 const SPEED_UP_FIRST_S = 0.5;
 const SINGER_SEATS_QUIET = [1, 3, 5];
@@ -31,6 +34,8 @@ const IDLE_OUT: DirectorOut = { spawns: [], newWave: null, startBoss: false };
 export class CarnivalScene extends CarnivalBase {
   /** The Gong (`?arm=gong:on`, test builds only); null when the arm is off. */
   private _gong: GongController | null = null;
+  /** The rail spinners (`?arm=rails:off` switches them off); null until first needed. */
+  private _rails: RailSet | null = null;
 
   override update(time: number, delta: number): void {
     if (!this._built) return;
@@ -100,6 +105,7 @@ export class CarnivalScene extends CarnivalBase {
     this._arcFrame(dtReal);
     this._extras?.update(dtW, s.runMs);
     this._gongFrame(delta);
+    this._railsFrame(dtW);
     this._buildHittables();
     this._fuse?.update(delta);
     this._fire.update(dtW, time);
@@ -154,6 +160,25 @@ export class CarnivalScene extends CarnivalBase {
       this._hittables = [this._gong.hittable];
     else if (this._gong) this._hittables.push(this._gong.hittable);
     if (this._fuse) this._hittables.push(...this._fuse.hittables());
+    if (this._rails && !this._gong?.aimedAt(this._fire.aimX, this._fire.aimY))
+      this._hittables.push(...this._rails.hittables());
+  }
+
+  /** Makes the rail spinners on the first frame when they are on, then runs them (they retreat for the boss and the cage's final). */
+  protected _railsFrame(dtW: number): void {
+    if (!this._rails && railsOn()) {
+      this._rails = new RailSet({
+        scene: this,
+        state: this.state,
+        placeId: this._placeId,
+        fx: () => this._fx,
+        hits: () => this._hits,
+        bounds: () => this._bounds,
+        pace: () => this._lane4?.pace ?? 1,
+        zones: () => railZones(this._arc),
+      });
+    }
+    this._rails?.update(dtW, this._boss !== null || (this._cage?.active ?? false));
   }
 
   /** Makes the Gong on the first frame when the arm is on, then runs it. */
@@ -199,6 +224,7 @@ export class CarnivalScene extends CarnivalBase {
     stopPlay(s);
     this._fire.down = false;
     this._fire.clear();
+    this._rails?.reset();
     waterSound.setFiring(false);
     carnivalEnded();
     this._results.show(s.roundGold, won, s.best);
@@ -255,5 +281,7 @@ export class CarnivalScene extends CarnivalBase {
     this._extras?.destroy();
     this._gong?.destroy();
     this._gong = null;
+    this._rails?.destroy();
+    this._rails = null;
   }
 }

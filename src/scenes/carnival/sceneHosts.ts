@@ -16,6 +16,7 @@ import type { CageController } from './CageController';
 import { cageAssist } from './cageRules';
 import type { CarnivalState } from './carnivalState';
 import { gongAssistTargets } from './gong/gongAssist';
+import { railAssistTargets } from './rails/railAssist';
 import { powerTier } from './powerRules';
 import type { TargetField } from './TargetField';
 import { view } from '../../utils/view';
@@ -111,6 +112,7 @@ export function fireHost(p: ScenePieces): FireHost {
         .list.filter((t) => t.solid)
         .map((t) => ({ id: t.id, t: { x: t.x, y: t.y, r: t.hitRadius } })),
       ...gongAssistTargets(),
+      ...railAssistTargets(),
     ],
     cageAim: (x, y) => {
       const c = p.cage();
