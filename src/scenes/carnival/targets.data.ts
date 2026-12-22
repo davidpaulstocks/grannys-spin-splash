@@ -87,6 +87,8 @@ const ROWS: readonly Row[] = [
   ['gnome', v('gnome'), 'baddie', 'bounce', 140, 2, 2, 240, 28, 3, 5, false],
   ['parrot', v('parrot'), 'baddie', 'zigzag', 130, 2, 0, 380, 26, 2, 5, false],
   ['dodgem', v('dodgem'), 'baddie', 'dash', 150, 3, 0, 620, 34, 3, 5, false],
+  // Weight 0: only the Gong's rare roll throws it (gong/gong.data.ts).
+  ['golden_trophy', v('trophy'), 'treat', 'arc', 130, 1, 0, 300, 400, 1, 0, false],
   ['crown', v('crown'), 'treat', 'ghost', 110, 1, 0, 190, 90, 3, 4, false],
   ['treasure_chest', v('treasure_chest'), 'treat', 'sway', 150, 2, 2, 120, 140, 4, 3, false],
   ['cat', v('cat'), 'thief', 'zigzag', 140, 2, 0, 320, 30, 2, 4, false],

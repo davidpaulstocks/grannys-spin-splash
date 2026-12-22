@@ -94,6 +94,20 @@ export function eligible(
   );
 }
 
+/** The defs of a jumped-to family that may be thrown now (a blocker needs a free instrument, a thief gold). */
+export function familyPool(
+  ids: readonly string[],
+  view: Pick<DirectorView, 'instrumentsFree' | 'gold'>,
+): TargetDef[] {
+  const defs = TARGET_DEFS.filter((d) => ids.includes(d.id) && !d.boss);
+  const ok = defs.filter(
+    (d) =>
+      !(d.kind === 'blocker' && view.instrumentsFree === 0) &&
+      !(d.kind === 'thief' && view.gold < 40),
+  );
+  return (ok.length > 0 ? ok : defs).map((d) => ({ ...d, weight: Math.max(1, d.weight) }));
+}
+
 /** A weighted draw from `defs`. */
 export function drawDef(defs: readonly TargetDef[], rng: Rng): TargetDef | null {
   const total = defs.reduce((s, d) => s + d.weight, 0);
@@ -116,6 +130,9 @@ export class WaveDirector {
   private _runMs = 0;
   private _announced = false;
   private _bossSent = false;
+  /** Set by `jumpTo`: the only defs thrown until the wave changes. */
+  private _family: readonly string[] | null = null;
+  private _jumpBurst = 0;
 
   constructor(private readonly _rng: Rng) {}
 
@@ -143,6 +160,10 @@ export class WaveDirector {
         for (let i = 0; i < burst; i++) this._pushFiller(spawns, view);
         this._spawnClock = 0;
       }
+      if (this._jumpBurst > 0) {
+        for (let i = 0; i < this._jumpBurst; i++) this._pushFiller(spawns, view);
+        this._jumpBurst = 0;
+      }
       this._waveMs += dtMs;
       if (this._waveMs >= WAVE_MS) {
         if (this.spec.inRound >= WAVES_PER_ROUND) {
@@ -153,6 +174,7 @@ export class WaveDirector {
           this._wave++;
           this._waveMs = 0;
           this._announced = false;
+          this._family = null;
         }
       }
     }
@@ -181,11 +203,32 @@ export class WaveDirector {
     this._waveMs = 0;
     this._announced = false;
     this._bossSent = false;
+    this._family = null;
     this.phase = 'waves';
   }
 
+  /** The family the wave is switched to, or null. */
+  get family(): readonly string[] | null {
+    return this._family;
+  }
+
+  /**
+   * Drops the pending launches and throws only `defIds` (with a small burst, the first launch on the
+   * next update) until the wave changes. False, and nothing changes, outside the waves.
+   */
+  jumpTo(defIds: readonly string[], burst = 0): boolean {
+    if (this.phase !== 'waves' || defIds.length === 0) return false;
+    this._family = defIds;
+    this._jumpBurst = burst;
+    this._spawnClock = Math.max(this._spawnClock, this.spec.spawnGapMs);
+    return true;
+  }
+
   private _pushFiller(out: string[], view: DirectorView): void {
-    const def = drawDef(eligible(this.spec.inRound, view, this._runMs < SINGER_FROM_MS), this._rng);
+    const pool = this._family
+      ? familyPool(this._family, view)
+      : eligible(this.spec.inRound, view, this._runMs < SINGER_FROM_MS);
+    const def = drawDef(pool, this._rng);
     if (def) out.push(def.id);
   }
 

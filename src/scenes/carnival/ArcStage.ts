@@ -119,9 +119,8 @@ export class ArcStage {
 
   /** Breaks padlocks until `n` are gone, with a fall and a burst each. */
   setBroken(n: number, burst: (x: number, y: number) => void): void {
-    while (this._broken < Math.min(3, n)) {
+    for (; this._broken < Math.min(3, n); this._broken++) {
       const l = this._locks[this._broken];
-      this._broken++;
       if (!l) continue;
       burst(l.x, l.y);
       dropAway(this._scene, l);
@@ -139,12 +138,11 @@ export class ArcStage {
     return { x: this._cx, y: this._cy + this._pres * GLIDE_PX, r: this._h * 0.55 * this._m };
   }
 
-  /** The cage's size multiplier now (it swells toward the player while a padlock can be sprayed). */
   private get _m(): number {
     return 1 + (PRESENCE_SCALE - 1) * this._pres;
   }
 
-  /** How far forward the cage stands (0 where it hangs, 1 swollen at the front). */
+  /** How far forward the cage stands (0 to 1). */
   setPresence(k: number): void {
     this._pres = Math.min(1, Math.max(0, k));
   }
@@ -181,7 +179,7 @@ export class ArcStage {
     this._cower = k;
   }
 
-  /** Lifts the cage, its creature and locks above the rest of the world for the final spray. */
+  /** Lifts the cage, its creature and locks above the world for the final spray. */
   raise(depth: number): void {
     this._back?.setDepth(depth);
     this._creature?.setDepth(depth + 1);
@@ -213,12 +211,11 @@ export class ArcStage {
     return this._dim;
   }
 
-  /** The creature, for the rig's light. */
   get creaturePoint(): { x: number; y: number } {
     return { x: this._cx, y: this._cy };
   }
 
-  /** Keeps the creature off the stage until the cage is down (the cold open carries it away first). */
+  /** Keeps the creature off the stage until the cage is down. */
   holdCreature(hold: boolean): void {
     this._holdCreature = hold;
   }

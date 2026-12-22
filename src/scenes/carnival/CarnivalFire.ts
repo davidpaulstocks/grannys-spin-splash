@@ -16,8 +16,8 @@ export interface Hittable {
   y: number;
   r: number;
   id: number;
-  /** A target, a boss missile or the sprayable cage. */
-  kind: 'target' | 'missile' | 'cage';
+  /** A target, a boss missile, the sprayable cage or the Gong (`ref` is its strike handler). */
+  kind: 'target' | 'missile' | 'cage' | 'gong';
   ref: unknown;
 }
 
