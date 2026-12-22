@@ -41,3 +41,8 @@ export function finishGold(base: number, kind: TargetKind, chain: number, q: Qua
   const fix = isThreat(kind) ? THREAT_FIX_BONUS : 1;
   return Math.max(1, Math.round(goldFor(base, kind, chain, goldScaleFor(q)) * fix));
 }
+
+/** Whether a target's mark (ring, steam, bubble, sparkle) shows: only while it stands live on the wall, and never on a beaten boss (its hit points read 0 while it falls away and the cage is opened). */
+export function markShown(alive: boolean, live: boolean, isBoss: boolean, hp: number): boolean {
+  return alive && live && !(isBoss && hp <= 0);
+}

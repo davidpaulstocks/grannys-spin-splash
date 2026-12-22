@@ -13,6 +13,7 @@ import { GOLD_PER_COIN, THIEF_GRAB_DELAY_MS } from './carnival.data';
 import { stealAmount } from './carnivalRules';
 import { cappedLoss, missileCost } from './missileRules';
 import { HitFeedback } from './HitFeedback';
+import { activeJeopardy } from './jeopardy/jeopardyRuntime';
 import { waterSound } from '../../audio/WaterSound';
 import { THIEF_ESCAPE_WORDS } from './reactions.data';
 import type { HitCtx } from './CarnivalHits';
@@ -58,7 +59,10 @@ export class CarnivalLosses {
   }
 
   /** A boss's missile reached Granny: ink on the blaster, coins fly out of the counter, one big "-N". Never the end. */
-  missileLanded(x: number): void {
+  missileLanded(x: number, aimed = true): void {
+    // Jeopardy on: a bomb costs a heart (or lands harmlessly), never coins or a hushed singer.
+    const j = activeJeopardy();
+    if (j) return j.missileLanded(x, aimed);
     const c = this._c;
     const s = c.state;
     s.missilesTaken++;

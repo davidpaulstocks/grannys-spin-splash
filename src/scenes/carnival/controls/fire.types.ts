@@ -54,6 +54,10 @@ export interface FireHost {
   /** A bolt reached `h`; `off` px from its centre. Returns nothing: the scene resolves the hit. */
   onHit(h: Hittable, bolt: Bolt, off: number, px: number, py: number): void;
   muzzle(): { x: number; y: number };
+  /** The sling is drawn back this far (0 to 1); the launcher picture follows. */
+  pull?(fraction: number): void;
+  /** Where the launcher's band is tied, on screen (null: none marked, the band is drawn beside the muzzle). */
+  forks?(): { l: { x: number; y: number }; r: { x: number; y: number } } | null;
   /** Targets that can be pulled onto (solid, on screen). */
   assistTargets(): { t: AssistTarget; id: number; seen?: { x: number; y: number } }[];
   runMs(): number;

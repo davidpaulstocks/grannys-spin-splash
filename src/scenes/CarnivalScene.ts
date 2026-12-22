@@ -22,7 +22,7 @@ import { startNextRound } from './carnival/carnivalState';
 import { stopPlay } from './show/showState';
 import type { DirectorOut } from './carnival/waveDirector';
 import { GongController } from './carnival/gong/GongController';
-import { btOn } from '../systems/btFactors';
+import { gongOn } from '../systems/btFactors';
 import type { RailSet } from './carnival/rails/RailSet';
 import { railsOn } from './carnival/rails/railsArm';
 import { arcFrame } from './carnival/arcFrame';
@@ -193,7 +193,7 @@ export class CarnivalScene extends CarnivalBase {
 
   /** Makes the Gong on the first frame when the arm is on, then runs it. */
   protected _gongFrame(delta: number): void {
-    if (!this._gong && btOn('gong')) {
+    if (!this._gong && gongOn()) {
       this._gong = new GongController({
         scene: this,
         state: this.state,

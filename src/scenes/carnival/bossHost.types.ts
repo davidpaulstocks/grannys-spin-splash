@@ -17,7 +17,9 @@ export interface BossHost {
   /** Where missiles are aimed: the blaster's muzzle. */
   aimPoint(): { x: number; y: number };
   /** A missile reached Granny. */
-  missileLanded(x: number): void;
+  missileLanded(x: number, aimed?: boolean): void;
+  /** A missile was shot down: what its pay is multiplied by (jeopardy's "Phew!" doubles a last-moment save). */
+  shotDown?(m: { x: number; y: number; vy: number; aimed?: boolean }): number;
   /** Gold paid for a shot-down missile or the boss. */
   pay(gold: number, x: number, y: number): void;
   /** The killing blow lands: hit-stop and a beat of slow motion. */

@@ -4,6 +4,8 @@ import type Phaser from 'phaser';
 
 import { BAKED_SCALE } from '../../utils/bake';
 import { BOMB_ART } from './bossBombArt';
+import { HEART_ART } from './jeopardy/heartArt';
+import { activeJeopardy } from './jeopardy/jeopardyRuntime';
 
 const DEPTH = 47;
 const PULSE_HZ = 11;
@@ -16,7 +18,7 @@ export class BossTell {
 
   constructor(scene: Phaser.Scene) {
     this._img = scene.add
-      .image(0, 0, BOMB_ART.warn)
+      .image(0, 0, activeJeopardy() ? HEART_ART.warn : BOMB_ART.warn)
       .setDepth(DEPTH)
       .setScale(BAKED_SCALE)
       .setVisible(false);

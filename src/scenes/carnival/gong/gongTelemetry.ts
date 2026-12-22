@@ -1,11 +1,8 @@
 /**
  * The Gong's telemetry: every strike is a timestamp of boredom. A strike is logged with its live-play
- * time, wave and family (console and `window.__gongLog`, which recordings' data files carry), and the
- * first, third and tenth use are reported to Poki as `gong/<n>/start`. When lane M's `funnelBreak.ts`
- * lands, `reportUse` is the one place to call it from.
+ * time, wave and family (console and `window.__gongLog`, which recordings' data files carry). Its
+ * `gong/<n>` Poki names are retired (the name budget went to the jeopardy funnel).
  */
-
-import { gongUsed } from '../../../systems/funnelBreakthrough';
 
 export interface GongStrike {
   readonly use: number;
@@ -27,8 +24,6 @@ export function logStrike(s: GongStrike): void {
   console.info(
     `[gong] use=${s.use} t=${Math.round(s.runMs)} wave=${s.wave} family=${s.family ?? '-'} ${s.effect}`,
   );
-  if (s.accidental) return;
-  gongUsed(s.use);
 }
 
 /** The strikes so far this page (for tests and the debug hook). */

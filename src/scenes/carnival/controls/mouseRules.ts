@@ -34,3 +34,11 @@ export function holdDue(now: number, last: number): boolean {
 export function clickSize(power: number): number {
   return CTL.sizeMin + (CTL.sizeMax - CTL.sizeMin) * power;
 }
+
+/**
+ * Whether the sling (not the click-throw) owns a press in the mouse scheme: a finger always, a mouse only in the zone.
+ * The sling is built before the scheme's own listeners, so it must decide for itself and not rely on the claim.
+ */
+export function pressBeginsSling(wasTouch: boolean, p: Pt, muzzle: Pt): boolean {
+  return wasTouch || inSlingZone(p, muzzle);
+}

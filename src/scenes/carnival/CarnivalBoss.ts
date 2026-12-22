@@ -19,7 +19,7 @@ import {
   RESCUE_MS,
 } from './boss.data';
 import { bossRowFor } from './bosses/placeBossRules';
-import { bossHp, launchesFor, onWeakPoint, phaseIndex, pickAttack, weakPoint } from './bossRules';
+import { bossHp, onWeakPoint, phaseIndex, weakPoint } from './bossRules';
 import { bossMinCentreY } from './bossBarRules';
 import { ART } from './carnivalArt';
 import type { CarnivalTarget } from './CarnivalTarget';
@@ -28,6 +28,7 @@ import { BossDamage } from './BossDamage';
 import type { BossHost } from './bossHost.types';
 import { BossShow } from './bosses/BossShow';
 import { BossDefeat } from './BossDefeat';
+import { BossAttacks } from './BossAttacks';
 import { BossTell } from './BossTell';
 import { villainOf } from './bosses/villains.data';
 
@@ -38,8 +39,10 @@ export type BossState = 'intro' | 'fight' | 'defeat' | 'rescue' | 'done';
 const INTRO_DROP_FROM = 1.4;
 const SPAN_SHARE = 0.22;
 const DIM_ALPHA = 0.4;
-const FIRST_ATTACK_MS = 1200;
 const DOWN_SHOUT_MS = 1500;
+const FIRST_ATTACK_MS = 1200;
+/** A retried phase leaves at least this much of the boss's patience, ms. */
+const RETRY_PATIENCE_MS = 20000;
 const DEPTH_DIM = 40;
 
 export class CarnivalBoss {
@@ -54,11 +57,7 @@ export class CarnivalBoss {
   private _phase = 0;
   private _ms = 0;
   private _age = 0;
-  private _attackAt = FIRST_ATTACK_MS;
-  private _tell = 0;
-  private _pending: ReturnType<typeof launchesFor> = [];
-  private _pendingClock = 0;
-  private _last: 'volley' | 'fan' | 'rain' | 'ring' | null = null;
+  private readonly _atk: BossAttacks;
   readonly dmg: BossDamage;
   private readonly _dim: Phaser.GameObjects.Image;
   private readonly _tellSign: BossTell;
@@ -98,6 +97,7 @@ export class CarnivalBoss {
     this._tellSign = new BossTell(_h.scene);
     this.pool = new BossMissiles(_h.scene, (x) => _h.missileLanded(x));
     this.missiles = this.pool.list;
+    this._atk = new BossAttacks(_h, this.pool, this.target);
     // A painted villain announces itself with its name card instead.
     if (!villainOf(placeId)) _h.hud.shout('BOSS!', '#E5383B', BOSS_INTRO_MS - 300);
     _h.fx.kick(true);
@@ -137,15 +137,25 @@ export class CarnivalBoss {
     this._h.fx.ring(m.x, m.y, 1.2, COLOUR.sunnyGold);
     this._h.fx.coins(m.x, m.y, 3);
     this._h.fx.float(m.x, m.y - 30, 'Pop!', '#F5F2E8');
-    this._h.pay(MISSILE_GOLD, m.x, m.y);
+    this._h.pay(MISSILE_GOLD * (this._h.shotDown?.(m) ?? 1), m.x, m.y);
+  }
+
+  /** A knocked-out Granny tries this phase again: the boss is back to where the phase began, the air is clear and the next attack is `delayMs` away. */
+  restartPhase(delayMs: number, keepHp = false): void {
+    if (this.state !== 'fight') return;
+    const from = this._row.phases[this._phase]?.fromShare ?? 1;
+    if (!keepHp) this.hp = Math.max(this.hp, Math.min(this.maxHp, Math.floor(this.maxHp * from)));
+    this._ms = Math.min(this._ms, BOSS_GIVE_UP_MS - RETRY_PATIENCE_MS);
+    this.pool.clear((m) => this._h.fx.splash(m.x, m.y, 5, 1));
+    this._atk.reset(this._ms + delayMs);
+    this._h.hud.boss(this.name, this.hp / this.maxHp);
   }
 
   private _phaseUp(): void {
     this._h.hud.shout(`PHASE ${this._phase + 1}!`, '#FF8A3D');
     this._h.fx.kick(true);
     this._h.fx.ring(this.target.x, this.target.y, 3, COLOUR.danger);
-    this._pending = [];
-    this._attackAt = this._ms + 900;
+    this._atk.reset(this._ms + 900);
   }
 
   private _defeat(): void {
@@ -179,14 +189,14 @@ export class CarnivalBoss {
         (b.left + b.right) / 2 +
         Math.sin(this._age * 0.7 * phase.moveScale) * (b.right - b.left) * SPAN_SHARE;
       t.m.y = Math.max(t.m.y, bossMinCentreY(view.top, t.size));
-      this._attacks(phase, dt);
+      this._atk.update(phase, this._phase, this._ms, dt);
       this._h.hud.boss(this.name, this.hp / this.maxHp);
       if (this._ms > BOSS_GIVE_UP_MS) this._giveUp();
     } else if (this.state === 'defeat') this._defeatStep(dt);
     else if (this.state === 'rescue') this._rescue();
     this.dmg.update(dt, this.hp / this.maxHp, this.state === 'fight', this.weakNow());
     this._show.update(dt, this.state === 'fight');
-    this._tellSign.follow(this.state === 'fight' && this._tell > 0, t, this._ms);
+    this._tellSign.follow(this.state === 'fight' && this._atk.tell > 0, t, this._ms);
     this.pool.step(dt, this._age);
   }
 
@@ -214,52 +224,10 @@ export class CarnivalBoss {
     if (this._ms >= BOSS_INTRO_MS) {
       this.state = 'fight';
       this._ms = 0;
-      this._attackAt = FIRST_ATTACK_MS;
+      this._atk.reset(FIRST_ATTACK_MS);
       this._dim.setAlpha(0);
     }
   }
-
-  private _attacks(phase: (typeof this._row.phases)[number], dt: number): void {
-    const t = this.target;
-    if (this._tell > 0) {
-      this._tell -= dt * 1000;
-      t.tell = Math.floor(this._ms / 90) % 2 === 0;
-      if (this._tell <= 0) {
-        t.tell = false;
-        const a = this._attackNow;
-        if (a) {
-          const aim = this._h.aimPoint();
-          this._pending = launchesFor(
-            a,
-            t.x,
-            t.y + t.size * 0.2,
-            aim.x,
-            aim.y,
-            this._h.bounds(),
-            this._h.rng,
-          );
-          this._pendingClock = 0;
-        }
-      }
-    } else if (this._ms >= this._attackAt && this._pending.length === 0) {
-      const a = pickAttack(phase, this._last, this._h.rng);
-      this._attackNow = a;
-      this._last = a.id;
-      this._tell = phase.tellMs;
-      this._h.fx.ring(t.x, t.y, 2, COLOUR.danger);
-      this._attackAt = this._ms + phase.gapMs + phase.tellMs;
-    }
-    this._pendingClock += dt;
-    for (let i = this._pending.length - 1; i >= 0; i--) {
-      const l = this._pending[i];
-      if (l && this._pendingClock >= l.delayS) {
-        this.pool.launch(l.x, l.y, l.vx, l.vy);
-        this._pending.splice(i, 1);
-      }
-    }
-  }
-
-  private _attackNow: ReturnType<typeof pickAttack> | null = null;
 
   private _defeatStep(dt: number): void {
     if (this._defeatSeq?.update(dt * 1000)) {
