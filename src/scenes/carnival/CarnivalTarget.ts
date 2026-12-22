@@ -278,7 +278,7 @@ export class CarnivalTarget {
     const tint = tintFor(
       this._flash > 0,
       this.silenceMs > 0,
-      this.tell,
+      this.tell && !still,
       this.tf?.state === 'dormant' ? this.tf.recipe.tint : null,
     );
     if (tint === 'fill') this.image.setTintFill(0xffffff);

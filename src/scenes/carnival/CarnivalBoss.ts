@@ -27,6 +27,7 @@ import { BossMissiles, type Missile } from './BossMissiles';
 import { BossDamage } from './BossDamage';
 import type { BossHost } from './bossHost.types';
 import { BossShow } from './bosses/BossShow';
+import { villainOf } from './bosses/villains.data';
 
 export type { Missile, BossHost };
 
@@ -87,7 +88,8 @@ export class CarnivalBoss {
     this._show = new BossShow(_h.scene, placeId, this.target, this.name);
     this.pool = new BossMissiles(_h.scene, (x) => _h.missileLanded(x));
     this.missiles = this.pool.list;
-    _h.hud.shout('BOSS!', '#E5383B', BOSS_INTRO_MS - 300);
+    // A painted villain announces itself with its name card instead.
+    if (!villainOf(placeId)) _h.hud.shout('BOSS!', '#E5383B', BOSS_INTRO_MS - 300);
     _h.fx.kick(true);
   }
 
