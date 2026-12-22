@@ -4,6 +4,7 @@ import Phaser from 'phaser';
 
 import { BAKED_SCALE } from '../../utils/bake';
 import { COLOUR } from '../../utils/colour';
+import { setTextOnce } from '../../utils/textOnce';
 import { textStyle } from '../../utils/typography';
 import { view } from '../../utils/view';
 import { ART } from './carnivalArt';
@@ -134,7 +135,8 @@ export class CarnivalHud {
   }
 
   private _show(text: string, colour: string): void {
-    this._shout.setText(text).setColor(colour).setVisible(true).setAlpha(1).setScale(1.2);
+    setTextOnce(this._shout, text, colour);
+    this._shout.setVisible(true).setAlpha(1).setScale(1.2);
     const w = this._shout.displayWidth;
     const h = this._shout.displayHeight;
     setBannerBand({ x: this._shout.x, y: this._shout.y, w, h });

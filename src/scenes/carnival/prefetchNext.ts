@@ -2,7 +2,10 @@
 
 import type Phaser from 'phaser';
 
+import { addPictureDecoded } from '../../utils/decodeAhead';
+import { view } from '../../utils/view';
 import {
+  backdropPicture,
   drawWorldBackground,
   loadedBackgroundKey,
   preloadWorldBackground,
@@ -20,8 +23,13 @@ export function prefetchNextWorld(scene: Phaser.Scene, nextId: string): void {
   preloadWorldThumb(scene, nextId);
   scene.time.delayedCall(PREFETCH_DELAY_MS, () => {
     if (!scene.sys.isActive()) return;
-    preloadWorldBackground(scene, nextId);
-    if (scene.load.list.size > 0 && !scene.load.isLoading()) scene.load.start();
+    // Decoded off the game's thread (the loader's way stalls a frame of the wave being played).
+    const asset = backdropPicture(nextId, view.portrait);
+    if (asset)
+      addPictureDecoded(scene, asset.key, asset.path, () => {
+        preloadWorldBackground(scene, nextId);
+        if (scene.load.list.size > 0 && !scene.load.isLoading()) scene.load.start();
+      });
   });
 }
 
