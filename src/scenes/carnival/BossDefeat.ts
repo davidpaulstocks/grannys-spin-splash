@@ -25,6 +25,8 @@ export class BossDefeat {
   ) {
     this._exit = exitFor(placeBossOf(placeId)?.archetype);
     this._prev = _t.onPlace;
+    // Beaten: its hit points read 0 from here, which takes its grumpy ring and threat bubble down (TargetMark).
+    _t.hp = 0;
     _t.onPlace = (img) => {
       this._prev?.(img);
       const look = defeatLook(this._ms, this._exit, view.height * DEFEAT.fallScreens);

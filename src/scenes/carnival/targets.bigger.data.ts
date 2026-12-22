@@ -41,7 +41,7 @@ export const BIGGER_ROWS: readonly Row[] = [
   ],
   ['grump', regular('grump'), 'blocker', 'anchor', 190, 5, 0, 0, 40, 4, 3, false],
   ['moth_squad', regular('moth_squad'), 'plain', 'zigzag', 150, 1, 0, 300, 30, 3, 4, false],
-  ['piggy_zeppelin', regular('piggy_zeppelin'), 'giant', 'sway', 330, 20, 0, 70, 240, 99, 0, false],
+  ['piggy_zeppelin', regular('piggy_zeppelin'), 'giant', 'sway', 330, 12, 0, 70, 240, 99, 0, false],
   ['long_johns', regular('long_johns'), 'baddie', 'drift', 170, 1, 0, 130, 20, 2, 5, false],
   ['wig', regular('wig'), 'baddie', 'bounce', 130, 1, 0, 280, 16, 2, 5, false],
   ['string_vest', regular('string_vest'), 'baddie', 'sway', 150, 1, 0, 150, 20, 3, 5, false],
