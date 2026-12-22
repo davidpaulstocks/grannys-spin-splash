@@ -25,10 +25,14 @@ import type { CarnivalState } from './carnivalState';
 import { SLOWMO_MS } from './power.data';
 import { powerTier } from './powerRules';
 import { damageFor, isFlight, qualityOf, reactionFor } from './reactions';
-import { REACTION_WORDS, type Quality } from './reactions.data';
+import { REACTION_WORDS, type Quality, type Reaction } from './reactions.data';
 import { COMEBACK_WORDS, SOAK_HIT_GOLD } from './splash.data';
 import { finishGold, isThreat, softHitGold } from './splashRules';
 import { singerHit } from './SingerHit';
+import { chooseExit } from './impact/exitRules';
+import { showExit } from './impact/showExit';
+import { impactStrength } from './impact/impactRules';
+import { showImpact } from './impact/showImpact';
 import type { TargetField } from './TargetField';
 
 export interface HitCtx {
@@ -51,6 +55,8 @@ export class CarnivalHits {
   private readonly _losses: CarnivalLosses;
   /** Multiplies every payment (the idle lure's shot pays half). */
   payScale = 1;
+  /** The last dramatic exit taken (never the same twice in a row). */
+  private _lastExit: Reaction | null = null;
 
   constructor(private readonly _c: HitCtx) {
     this._losses = new CarnivalLosses(_c);
@@ -89,6 +95,7 @@ export class CarnivalHits {
     dx: number,
     dy: number,
     perfect: boolean,
+    size = 1,
   ): void {
     const c = this._c;
     const boss = c.boss();
@@ -113,10 +120,10 @@ export class CarnivalHits {
       view.width,
     );
     t.noteHit();
-    t.hitReact(dx, dy, q !== 'graze');
-    c.fx.splash(px, py, HIT_DROPLETS + (q === 'bullseye' ? 4 : 0), q === 'bullseye' ? 1.3 : 1);
+    const power = impactStrength(size, chain, q);
+    t.hitReact(dx, dy, q !== 'graze', power);
+    this._freeze(showImpact(c.fx, px, py, dx, dy, power, chain, q === 'bullseye'));
     if (q === 'bullseye') c.fx.ring(px, py, 0.8, COLOUR.sunnyGold);
-    this._freeze(q === 'graze' ? HITSTOP_HIT_MS : HITSTOP_HIT_MS * 1.6);
     if (t.def.kind === 'singer')
       return singerHit(
         c,
@@ -149,7 +156,12 @@ export class CarnivalHits {
     const gold = finishGold(base, t.def.kind, c.combo.chain, q);
     s.kills++;
     c.killed?.(t.def.kind);
-    const reaction = reactionFor(t.def.kind, q);
+    const exit = chooseExit(t.def.kind, q === 'bullseye', this._lastExit, Math.random());
+    const reaction = exit ?? reactionFor(t.def.kind, q);
+    if (exit) {
+      this._lastExit = exit;
+      showExit(c.fx, exit, t.x, t.y, dx, dy);
+    }
     this.pay(gold, t.x, t.y, reaction !== 'coinburst');
     c.fx.float(
       t.x,

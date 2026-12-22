@@ -49,11 +49,12 @@ export function stepFlight(
 
 /** The flight a flinging reaction starts, sent off along the unit direction (ux, uy). */
 export function startFlight(reaction: Reaction, ux: number, uy: number): FlightState {
-  const f = FLIGHT[reaction as 'fling' | 'spinfly' | 'flip'];
+  const f = FLIGHT[reaction as keyof typeof FLIGHT];
   const up = reaction === 'flip' ? FLIP_LIFT : 0;
+  const upward = reaction === 'popup';
   return {
-    vx: ux * f.speed,
-    vy: uy * f.speed + up * f.speed,
+    vx: upward ? ux * f.speed * 0.15 : ux * f.speed,
+    vy: upward ? -f.speed : uy * f.speed + up * f.speed,
     spin: f.spin * (ux >= 0 ? 1 : -1),
     bounces: f.bounces,
     t: 0,

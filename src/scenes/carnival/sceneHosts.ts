@@ -97,7 +97,7 @@ export function routeBolt(
     hx = c.x;
     hy = c.y;
   }
-  p.hits().hitTarget(t, off, hx, hy, dx, dy, b.perfect);
+  p.hits().hitTarget(t, off, hx, hy, dx, dy, b.perfect, b.size);
 }
 
 /** The blaster's host. */

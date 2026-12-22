@@ -7,6 +7,7 @@ import { SPRITE_KEYS } from '../../assets/keys';
 import { queueGunArt } from '../../entities/gun/gunArtLoader';
 import type { GunDef } from '../../entities/gun/gun.types';
 import { preloadWorldBackground } from '../../entities/world/worldBackgrounds';
+import { queueCoinArt } from '../../ui/coinArt';
 import { queuePicture } from '../../utils/onDemandArt';
 import { rigArtFor } from '../show/rig/BarrelRig';
 import { rigKindFor } from '../show/rig/rigRules';
@@ -39,6 +40,7 @@ export function queueCarnivalArt(scene: Phaser.Scene, placeId: string, gun: GunD
   const rig = rigArtFor(gun.id, rigKindFor(gun.rarity));
   queuePicture(scene, rig.key, rig.path);
   queueSeamArt(scene);
+  queueCoinArt(scene);
   queueBossArt(scene, placeId);
   for (const p of CAGE_PICTURES) queuePicture(scene, p.key, p.path);
   const art = targetDef('boss_bloomers').art;

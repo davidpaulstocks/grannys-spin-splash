@@ -15,7 +15,6 @@ import { ART } from './carnivalArt';
 import {
   FLASH_MS,
   HIT_SHARE,
-  KNOCK_PX,
   MIN_HIT_RADIUS,
   PORTRAIT_SIZE_SCALE,
   SQUASH_AMOUNT,
@@ -30,8 +29,8 @@ import {
   type Motion,
   type Rng,
 } from './behaviours';
-import type { Reaction } from './reactions.data';
-import { TRAIL_EVERY_S } from './reactions.data';
+import { FLIGHT, TRAIL_EVERY_S, type Reaction } from './reactions.data';
+import { recoilFor, wobbleRot } from './impact/impactRules';
 import type { TargetDef } from './targets.data';
 
 export type TargetState = 'live' | 'flung' | 'dying';
@@ -79,6 +78,7 @@ export class CarnivalTarget {
   hits = 0;
   private _key: string;
   private _squash = 0;
+  private _wobAmp = 0.25;
   private _flash = 0;
   private _wobble = 0;
   private _knockX = 0;
@@ -164,14 +164,16 @@ export class CarnivalTarget {
     this.baseScale = fitScale(this.scene, key, this.size);
   }
 
-  /** A press of water: squash, flash, push back along (dx, dy), and a quick wobble. */
-  hitReact(dx: number, dy: number, big: boolean): void {
-    this._squash = big ? 1.4 : 1;
-    this._flash = FLASH_MS;
+  /** A press of water: squash and stretch, a flash, a knock along (dx, dy) and a wobble, all scaled by `force`. */
+  hitReact(dx: number, dy: number, big: boolean, force = 1): void {
+    const r = recoilFor(force, big, this.size);
+    this._squash = r.squash;
+    this._flash = r.flashMs;
     this._wobble = WOBBLE_MS;
+    this._wobAmp = r.spin;
     const len = Math.hypot(dx, dy) || 1;
-    this._knockX += (dx / len) * KNOCK_PX * (big ? 1.5 : 1);
-    this._knockY += (dy / len) * KNOCK_PX * (big ? 1.5 : 1);
+    this._knockX += (dx / len) * r.knock;
+    this._knockY += (dy / len) * r.knock;
   }
 
   /** Starts the pop `reaction`, sent off along (dx, dy). */
@@ -179,7 +181,7 @@ export class CarnivalTarget {
     this._reaction = reaction;
     this._stateMs = 0;
     const len = Math.hypot(dx, dy) || 1;
-    if (reaction === 'fling' || reaction === 'spinfly' || reaction === 'flip') {
+    if (reaction in FLIGHT) {
       this._flight = startFlight(reaction, dx / len, dy / len);
       this.state = 'flung';
       if (this.def.flung) this._swap(this.def.flung);
@@ -206,12 +208,11 @@ export class CarnivalTarget {
           this.def.speed * this.speedScale,
           this.size,
         );
-      this._knockX *= Math.max(0, 1 - 9 * dt);
-      this._knockY *= Math.max(0, 1 - 9 * dt);
+      this._knockX *= Math.max(0, 1 - 7 * dt);
+      this._knockY *= Math.max(0, 1 - 7 * dt);
       this._squash = Math.max(0, this._squash - SQUASH_DECAY_PER_S * dt);
       this._wobble = Math.max(0, this._wobble - dt * 1000);
-      this._rot =
-        this._wobble > 0 ? Math.sin(this._wobble * 0.05) * 0.25 * (this._wobble / WOBBLE_MS) : 0;
+      this._rot = wobbleRot(this._wobble, this._wobAmp, WOBBLE_MS);
       this.charge = Math.max(0, this.charge - dt * 0.12);
     } else if (this.state === 'flung') {
       return this._fly(dt, bounds);
