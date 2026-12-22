@@ -1,5 +1,6 @@
 /** What the carnival fetches before its first frame: the place's backdrop, the blaster's rear view, every target picture, the rescued bandleader. */
 
+import { FIRE_PICTURE } from './controls/FireBtn';
 import type Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../../assets/keys';
@@ -40,6 +41,7 @@ export function queueCarnivalArt(scene: Phaser.Scene, placeId: string, gun: GunD
   if (art.type === 'visitor')
     queuePicture(scene, SPRITE_KEYS.visitor(art.id), SPRITE_KEYS.visitorPath(art.id));
   queueGunArt(scene, [gun.id]);
+  queuePicture(scene, FIRE_PICTURE.key, FIRE_PICTURE.path);
   preloadWorldBackground(scene, placeId);
   for (const d of TARGET_DEFS) {
     if (d.art.type === 'visitor') {

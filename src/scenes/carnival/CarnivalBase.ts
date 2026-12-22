@@ -197,7 +197,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
     this.input.setDefaultCursor('none');
     if (this._rigId) this._loop = new RigLoop(this._drama, () => (this._arc = this._remakeArc()));
     else this._startOpening();
-    if (!this._rigId && !this._coldOpen) this._hand = new FirstHand(this);
+    if (!this._rigId && !this._coldOpen) this._hand = new FirstHand(this, this._fire.scheme.variant);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this._shutdown());
     this._built = true;
     carnivalStarted();

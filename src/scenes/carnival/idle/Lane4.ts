@@ -6,6 +6,7 @@
 
 import type Phaser from 'phaser';
 
+import { pressEventFor } from '../controls/variant';
 import type { CarnivalAudio } from '../CarnivalAudio';
 import type { CarnivalFire } from '../CarnivalFire';
 import type { CarnivalFx } from '../CarnivalFx';
@@ -44,6 +45,10 @@ export class Lane4 {
   private _liveMs = 0;
   private _tempoSent = false;
   private readonly _onPress = (): void => this.tempo?.press(this._h.scene.time.now);
+  /** A pointer-down is a press unless the scheme in use fires on release (then the release is). */
+  private readonly _onDown = (): void => {
+    if (pressEventFor(this._h.fire.scheme.variant) === 'pointerdown') this._onPress();
+  };
 
   constructor(private readonly _h: Lane4Host) {
     this.idle = laneOn(IDLE_ARM)
@@ -71,7 +76,8 @@ export class Lane4 {
         })
       : null;
     if (this.tempo) {
-      _h.scene.input.on('pointerdown', this._onPress);
+      _h.scene.input.on('pointerdown', this._onDown);
+      _h.scene.input.on('ctlrelease', this._onPress);
       _h.scene.input.keyboard?.on('keydown-SPACE', this._onPress);
     }
     setReactionScale(1);
@@ -108,7 +114,8 @@ export class Lane4 {
   destroy(): void {
     this.idle?.destroy();
     this.exit?.destroy();
-    this._h.scene.input.off('pointerdown', this._onPress);
+    this._h.scene.input.off('pointerdown', this._onDown);
+    this._h.scene.input.off('ctlrelease', this._onPress);
     this._h.scene.input.keyboard?.off('keydown-SPACE', this._onPress);
     setReactionScale(1);
   }

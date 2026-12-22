@@ -7,11 +7,11 @@ import { BAKED_SCALE } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
 import { footOut, nudgeToward, shouldUnveil, silhouetteFor } from './sheetRules';
 import { PROP_ART } from './propArt';
-import { SHEET } from './sheet.data';
+import { SHEET, PROP_DEPTH } from './sheet.data';
 import type { StageProp } from './StageProp';
 
 const PIC_BOX_PX = 160;
-const DEPTH = 12;
+const DEPTH = PROP_DEPTH;
 const UNVEIL_RISE_PX = 160;
 const UNVEIL_MS = 450;
 

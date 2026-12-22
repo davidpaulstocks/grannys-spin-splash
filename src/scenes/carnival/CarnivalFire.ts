@@ -8,58 +8,12 @@ import { ART } from './carnivalArt';
 import { BOLT_CAP, BOLT_OVERSHOOT, BOLT_RADIUS, BOLT_SPEED } from './carnival.data';
 import { FIRE_INTERVAL_MS, TOUCH_HIT_SCALE } from './carnival.data';
 import { RICOCHET_RANGE } from './power.data';
-import { assistedAim, assistStrength, homeAngle, tierSpec, type AssistTarget } from './powerRules';
+import { assistStrength, homeAngle, tierSpec } from './powerRules';
+import { resolveTapAim } from './controls/aimRules';
+import { createControls, type ControlScheme } from './controls/ControlScheme';
+import type { Bolt, FireHost, Hittable, ShotOptions } from './controls/fire.types';
 
-/** Something a bolt can hit this frame: a target or a boss missile. */
-export interface Hittable {
-  x: number;
-  y: number;
-  r: number;
-  id: number;
-  /** A target, a boss missile, the sprayable cage, the Gong (`ref` is its strike handler) or a prop. */
-  kind: 'target' | 'missile' | 'cage' | 'gong' | 'prop';
-  ref: unknown;
-}
-
-export interface Bolt {
-  img: Phaser.GameObjects.Image;
-  alive: boolean;
-  x: number;
-  y: number;
-  /** Where it was at the start of this frame's step. */
-  prevX: number;
-  prevY: number;
-  angle: number;
-  left: number;
-  size: number;
-  pierce: number;
-  ricochets: number;
-  tier: number;
-  /** The very first shot: always a bullseye. */
-  perfect: boolean;
-  /** Fired on a fresh press; aimed at the cage (flies over the rest). */
-  press: boolean;
-  cageOnly: boolean;
-  hits: Set<number>;
-}
-
-export interface FireHost {
-  hittables(): readonly Hittable[];
-  /** A bolt reached `h`; `off` px from its centre. Returns nothing: the scene resolves the hit. */
-  onHit(h: Hittable, bolt: Bolt, off: number, px: number, py: number): void;
-  muzzle(): { x: number; y: number };
-  /** Targets that can be pulled onto (solid, on screen). */
-  assistTargets(): { t: AssistTarget; id: number }[];
-  runMs(): number;
-  chain(): number;
-  tier(): number;
-  /** Before the very first shot: lets the scene put a target under the pointer. */
-  beforeFirstShot(aimX: number, aimY: number): void;
-  /** The aim pulled onto a sprayable cage when near one (else null). */
-  cageAim?(x: number, y: number): { x: number; y: number } | null;
-  /** A shot has left the muzzle. */
-  onShot(first: boolean, aimX: number, aimY: number, touch: boolean): void;
-}
+export type { Bolt, FireHost, Hittable, ShotOptions };
 
 const BOLT_TINTS = [0xffffff, 0xbfe6ff, COLOUR.mintGreen, COLOUR.sunnyGold];
 const STRETCH = 1.9;
@@ -76,6 +30,9 @@ export class CarnivalFire {
   onStep: ((x0: number, y0: number, x1: number, y1: number, a: number, s: number) => void) | null =
     null;
   onLand: ((x: number, y: number) => void) | null = null;
+  /** The control scheme in use (tap, sling, stick or flick). */
+  readonly scheme: ControlScheme;
+  private readonly _scene: Phaser.Scene;
   private _shots = 0;
   private _nextAt = 0;
   private readonly _bolts: Bolt[];
@@ -99,33 +56,31 @@ export class CarnivalFire {
       ricochets: 0,
       tier: 0,
       perfect: false,
+      fixed: false,
       press: false,
       cageOnly: false,
       hits: new Set<number>(),
     }));
     const input = scene.input;
-    input.on('pointermove', (p: Phaser.Input.Pointer) => this._move(p));
-    input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      this._move(p);
-      this.down = true;
-      this._fire(scene.time.now, true);
-    });
-    const release = (): void => {
-      this.down = false;
-    };
-    input.on('pointerup', release);
-    input.on('pointerupoutside', release);
+    this._scene = scene;
+    this.scheme = createControls(scene, this);
     this._space = input.keyboard?.addKey(SPACE_KEY) ?? null;
+  }
+
+  /** The hosts' view of the scene (what a bolt may hit, where it leaves). */
+  get host(): FireHost {
+    return this._host;
   }
 
   get shots(): number {
     return this._shots;
   }
 
-  private _move(p: Phaser.Input.Pointer): void {
-    this.aimX = p.worldX;
-    this.aimY = p.worldY;
-    this.touch = p.wasTouch;
+  /** Points the aim at (x, y), by a finger or a mouse. */
+  aimAt(x: number, y: number, touch: boolean): void {
+    this.aimX = x;
+    this.aimY = y;
+    this.touch = touch;
     this.moved = true;
   }
 
@@ -141,8 +96,18 @@ export class CarnivalFire {
     this._fire(now, true);
   }
 
+  /** One press at (x, y): a bolt (or a fan of them, `o.spread` angle offsets) now. */
+  shootAt(x: number, y: number, o: ShotOptions = {}): void {
+    this.aimX = x;
+    this.aimY = y;
+    const now = this._scene.time.now;
+    (o.spread ?? [0]).forEach((off, i) =>
+      this._fire(now, true, { ...o, angleOffset: off, quiet: i > 0 }),
+    );
+  }
+
   /** Shoots now if the cool-down allows (a fresh press always does). */
-  private _fire(now: number, press: boolean): void {
+  private _fire(now: number, press: boolean, o: ShotOptions = {}): void {
     if (!press && now < this._nextAt) return;
     const spec = tierSpec(this._host.tier());
     this._nextAt = now + FIRE_INTERVAL_MS * spec.interval;
@@ -150,41 +115,29 @@ export class CarnivalFire {
     if (!bolt) return;
     const first = this._shots === 0;
     if (first) this._host.beforeFirstShot(this.aimX, this.aimY);
-    const strength = first ? 1 : assistStrength(this._host.runMs());
-    const targets = this._host.assistTargets();
-    let ax = this.aimX;
-    let ay = this.aimY;
-    if (first && targets.length > 0) {
-      // The very first squirt always lands: aim dead at the nearest target.
-      const nearest = targets.reduce((a, b) =>
-        Math.hypot(a.t.x - ax, a.t.y - ay) <= Math.hypot(b.t.x - ax, b.t.y - ay) ? a : b,
-      );
-      ax = nearest.t.x;
-      ay = nearest.t.y;
-    } else {
-      const pulled = assistedAim(
-        ax,
-        ay,
-        targets.map((x) => x.t),
-        strength,
-        this.touch,
-      );
-      ax = pulled.x;
-      ay = pulled.y;
-    }
-    const caged = first ? null : this._host.cageAim?.(ax, ay);
+    const strength = first || o.forgiving ? 1 : assistStrength(this._host.runMs());
+    const r = o.resolved
+      ? { x: this.aimX, y: this.aimY, fixed: o.fixed ?? false }
+      : resolveTapAim(this.aimX, this.aimY, this._host.assistTargets(), {
+          first,
+          strength,
+          touch: this.touch || !!o.forgiving,
+        });
+    let { x: ax, y: ay } = r;
+    const caged = first || o.resolved ? null : this._host.cageAim?.(ax, ay);
     if (caged) ({ x: ax, y: ay } = caged);
     bolt.press = press;
     bolt.cageOnly = !!caged;
+    bolt.fixed = r.fixed && !caged;
     const m = this._host.muzzle();
     bolt.alive = true;
     bolt.x = m.x;
     bolt.y = m.y;
-    bolt.angle = Math.atan2(ay - m.y, ax - m.x);
+    bolt.angle = Math.atan2(ay - m.y, ax - m.x) + (o.angleOffset ?? 0);
     bolt.left = Math.hypot(ax - m.x, ay - m.y) + BOLT_OVERSHOOT;
-    bolt.size = spec.size;
+    bolt.size = spec.size * (o.sizeMul ?? 1);
     bolt.pierce = spec.pierce;
-    bolt.ricochets = spec.ricochet ? RICOCHETS_PER_BOLT : 0;
+    bolt.ricochets = spec.ricochet && !bolt.fixed ? RICOCHETS_PER_BOLT : 0;
     bolt.tier = this._host.tier();
     bolt.perfect = first;
     bolt.hits.clear();
@@ -192,7 +145,7 @@ export class CarnivalFire {
       .setVisible(true)
       .setTint(BOLT_TINTS[Math.min(bolt.tier, BOLT_TINTS.length - 1)] ?? 0xffffff);
     this._shots++;
-    this._host.onShot(first, ax, ay, this.touch);
+    if (!o.quiet) this._host.onShot(first, ax, ay, this.touch);
   }
 
   private _fly(dt: number): void {
@@ -239,6 +192,7 @@ export class CarnivalFire {
   }
 
   private _home(b: Bolt, things: readonly Hittable[], strength: number, dt: number): void {
+    if (b.fixed) return;
     let bestAngle: number | null = null;
     let bestD = HOME_REACH;
     for (const h of things) {

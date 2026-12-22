@@ -111,8 +111,14 @@ export function fireHost(p: ScenePieces): FireHost {
         .field()
         .list.filter((t) => t.solid)
         .map((t) => ({ id: t.id, t: { x: t.x, y: t.y, r: t.hitRadius } })),
-      ...gongAssistTargets(),
-      ...railAssistTargets(),
+      ...[...gongAssistTargets(), ...railAssistTargets()].map((e) => ({
+        id: e.id,
+        t: { ...e.t, fixed: true },
+      })),
+      ...p
+        .hittables()
+        .filter((h) => h.kind === 'prop')
+        .map((h) => ({ id: h.id, t: { x: h.x, y: h.y, r: h.r, fixed: true } })),
     ],
     cageAim: (x, y) => {
       const c = p.cage();

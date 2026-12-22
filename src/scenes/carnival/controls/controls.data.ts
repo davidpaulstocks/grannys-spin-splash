@@ -1,0 +1,40 @@
+/** Every number of the control schemes (logical px unless said). */
+
+export const CTL = {
+  /** Sling: the pull that does nothing, the pull that is full power, and the finger's travel past it. */
+  minPullPx: 38,
+  maxPullPx: 190,
+  /** A press this long before the first move is still a pull (ms): never a timeout, just the tap/pull split. */
+  /** Burst: bolts per shot from a light to a full pull, the fan's step (rad), and the full pull's bigger bolts. */
+  burstMin: 1,
+  burstMax: 3,
+  fanStepRad: 0.075,
+  sizeMin: 0.95,
+  sizeMax: 1.45,
+  /** The first shots are forgiving: this many, full assist and a wide reach. */
+  forgivingShots: 3,
+  forgivingReach: 1.5,
+  /** A forgiving pull reaches full power at this share of the full pull, and never below this power. */
+  forgivingFullAt: 0.55,
+  forgivingFloor: 0.55,
+  /** How far behind the muzzle the sling's pouch sits at a full pull, and the band's anchor spread. */
+  pouchBackPx: 120,
+  bandSpreadPx: 34,
+  /** Where the line the water takes ends when nothing is on it. */
+  farPx: 1800,
+  /** The aim point given to the rig while pulling, from the muzzle. */
+  rigLookPx: 420,
+  /** Preview: the dots' spacing, depth, and the most dots. */
+  dotGapPx: 30,
+  dotMax: 40,
+  dotDepth: 70,
+  /** Stick: a full push moves the crosshair this share of the field's size; dead zone; ease per second. */
+  stickRange: 0.9,
+  stickDead: 0.06,
+  stickEase: 14,
+  fireSizePx: 150,
+  fireEdgePx: 20,
+  /** The corner switch button's size and edge gap. */
+  switchPx: 64,
+  switchEdgePx: 14,
+} as const;
