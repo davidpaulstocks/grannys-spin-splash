@@ -58,6 +58,13 @@ export interface TargetDef {
   readonly flung?: string;
   /** A boss's painted staggered picture (texture key), flashed on every hit. */
   readonly hurt?: string;
+  /** A place villain's painted poses (texture keys), swapped by state (idle, wind-up, hurt, defeated). */
+  readonly poses?: {
+    readonly idle: string;
+    readonly windup: string;
+    readonly hurt: string;
+    readonly defeated?: string;
+  };
 }
 
 /** Bosses that have a painted staggered picture (`<visitor id>_hurt.webp`). */

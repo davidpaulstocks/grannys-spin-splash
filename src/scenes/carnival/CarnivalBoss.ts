@@ -26,6 +26,7 @@ import type { CarnivalTarget } from './CarnivalTarget';
 import { BossMissiles, type Missile } from './BossMissiles';
 import { BossDamage } from './BossDamage';
 import type { BossHost } from './bossHost.types';
+import { BossShow } from './bosses/BossShow';
 
 export type { Missile, BossHost };
 
@@ -58,6 +59,7 @@ export class CarnivalBoss {
   readonly dmg: BossDamage;
   private readonly _dim: Phaser.GameObjects.Image;
   private _flightStarted = false;
+  private readonly _show: BossShow;
 
   constructor(
     private readonly _h: BossHost,
@@ -82,6 +84,7 @@ export class CarnivalBoss {
       .setDepth(DEPTH_DIM)
       .setDisplaySize(view.width + 8, view.height + 8)
       .setAlpha(0);
+    this._show = new BossShow(_h.scene, placeId, this.target, this.name);
     this.pool = new BossMissiles(_h.scene, (x) => _h.missileLanded(x));
     this.missiles = this.pool.list;
     _h.hud.shout('BOSS!', '#E5383B', BOSS_INTRO_MS - 300);
@@ -129,6 +132,8 @@ export class CarnivalBoss {
   private _defeat(): void {
     this.state = 'defeat';
     this._ms = 0;
+    this.dmg.setDefeated();
+    this._show.defeat();
     this.pool.clear((m) => this._h.fx.splash(m.x, m.y, 5, 1));
     this.target.tell = false;
     this._h.hud.shout('BOSS DOWN!', '#7FD9A8', BOSS_DEFEAT_MS);
@@ -158,6 +163,7 @@ export class CarnivalBoss {
     } else if (this.state === 'defeat') this._defeatStep();
     else if (this.state === 'rescue') this._rescue();
     this.dmg.update(dt, this.hp / this.maxHp, this.state === 'fight', this.weakNow());
+    this._show.update(dt, this.state === 'fight');
     this.pool.step(dt, this._age);
   }
 
@@ -174,6 +180,7 @@ export class CarnivalBoss {
     const restY = b.top + (b.bottom - b.top) * 0.36;
     const fromY = b.top - t.size * INTRO_DROP_FROM;
     t.m.y = fromY + (restY - fromY) * bounce;
+    this._show.intro(this._ms / BOSS_INTRO_MS, dt);
     this._dim.setAlpha(
       DIM_ALPHA * Math.min(1, this._ms / 400) * Math.min(1, (BOSS_INTRO_MS - this._ms) / 400),
     );
@@ -262,6 +269,7 @@ export class CarnivalBoss {
 
   destroy(): void {
     this.dmg.destroy();
+    this._show.destroy();
     this._dim.destroy();
     this.pool.destroy();
     this.target.isBoss = false;
