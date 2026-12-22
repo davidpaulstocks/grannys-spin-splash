@@ -5,31 +5,14 @@ import Phaser from 'phaser';
 import { LOW_POWER } from '../../config';
 import { BAKED_SCALE } from '../../utils/bake';
 import { COLOUR } from '../../utils/colour';
-import { textStyle } from '../../utils/typography';
 import { view } from '../../utils/view';
 import { ART } from './carnivalArt';
 import { CoinFx } from './coins/CoinFx';
 import { ImpactFx } from './impact/ImpactFx';
 import { WaterFx } from './water/WaterFx';
-import {
-  CONFETTI,
-  DEPTH_TEXT,
-  TRAIL_LIFE,
-  makePool,
-  type FloatText,
-  type Particle,
-} from './fxPool';
-import {
-  DROPLET_CAP,
-  KICK_SHAKE,
-  KICK_SHAKE_BIG,
-  KICK_SHAKE_MS,
-  RING_CAP,
-  TEXT_CAP,
-} from './carnival.data';
-
-/** Margin kept between a floating word and the screen edge, px. */
-const FLOAT_EDGE_PX = 8;
+import { WordStage } from './words/WordStage';
+import { CONFETTI, TRAIL_LIFE, makePool, type Particle } from './fxPool';
+import { DROPLET_CAP, KICK_SHAKE, KICK_SHAKE_BIG, KICK_SHAKE_MS, RING_CAP } from './carnival.data';
 
 export class CarnivalFx {
   /** The water bombs' burst, stain and puddle effects. */
@@ -40,7 +23,8 @@ export class CarnivalFx {
   readonly coinFx: CoinFx;
   private readonly _drops: Particle[];
   private readonly _rings: Particle[];
-  private readonly _texts: FloatText[];
+  /** Every floating word, through one set of rules (no pile-ups). */
+  readonly words: WordStage;
   /** Where flying coins go, and what to do as each arrives. */
   counter = { x: 120, y: 40 };
   onCoinArrive: (() => void) | null = null;
@@ -56,17 +40,7 @@ export class CarnivalFx {
       () => this.counter,
       () => this.onCoinArrive?.(),
     );
-    this._texts = Array.from({ length: TEXT_CAP }, () => ({
-      text: _scene.add
-        .text(0, 0, '', textStyle('displayM', '#FFC93C', '#1F2138'))
-        .setOrigin(0.5)
-        .setDepth(DEPTH_TEXT)
-        .setVisible(false),
-      on: false,
-      life: 0,
-      max: 1,
-      vy: -90,
-    }));
+    this.words = new WordStage(_scene);
   }
 
   /** The scene the effects live in (for effects that bring their own pictures). */
@@ -163,24 +137,9 @@ export class CarnivalFx {
     this.coinFx.fromCounter(toX, toY, n);
   }
 
-  /** A word that floats up and fades. */
+  /** A word that floats up and fades (the word stage decides whether, where, or merges it). */
   float(x: number, y: number, str: string, colour = '#FFC93C', big = false): void {
-    const t = this._texts.find((f) => !f.on);
-    if (!t) return;
-    t.on = true;
-    t.life = 0;
-    t.max = big ? 1.1 : 0.75;
-    t.vy = big ? -70 : -110;
-    t.text
-      .setText(str)
-      .setColor(colour)
-      .setPosition(x, y)
-      .setScale(big ? 1.5 : 1)
-      .setAlpha(1)
-      .setVisible(true);
-    // Keep the whole word on screen (a perch near an edge put "DROPPED IT!" half outside).
-    const half = t.text.displayWidth / 2 + FLOAT_EDGE_PX;
-    t.text.x = Math.min(Math.max(x, view.left + half), view.right - half);
+    this.words.float(x, y, str, colour, big);
   }
 
   /** A small camera kick; `big` for a boss-sized one. */
@@ -199,16 +158,7 @@ export class CarnivalFx {
     this._step(this._rings, dt);
     this.coinFx.update(dt);
     this.impact.update(dt);
-    for (const t of this._texts) {
-      if (!t.on) continue;
-      t.life += dt;
-      t.text.y += t.vy * dt;
-      t.text.setAlpha(Math.max(0, 1 - Math.max(0, t.life / t.max - 0.45) / 0.55));
-      if (t.life >= t.max) {
-        t.on = false;
-        t.text.setVisible(false);
-      }
-    }
+    this.words.update(dt);
   }
 
   private _step(pool: Particle[], dt: number): void {
@@ -237,6 +187,6 @@ export class CarnivalFx {
     this.impact.destroy();
     this.coinFx.destroy();
     for (const p of [...this._drops, ...this._rings]) p.img.destroy();
-    for (const t of this._texts) t.text.destroy();
+    this.words.destroy();
   }
 }

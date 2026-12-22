@@ -10,6 +10,8 @@ import { ART } from './carnivalArt';
 import { bakeCarnivalCoins } from './coins/carnCoinArt';
 import { BOSS_BAR_H, BOSS_BAR_RIM_PX, bossBarLayout } from './bossBarRules';
 import { WAVES_PER_ROUND } from './carnival.data';
+import { BannerQueue, bannerRank, type BannerAsk } from './words/bannerRules';
+import { setBannerBand } from './words/bannerBand';
 
 const DEPTH = 70;
 const MARGIN = 22;
@@ -39,8 +41,8 @@ export class CarnivalHud {
   private readonly _shout: Phaser.GameObjects.Text;
   private _shownGold = 0;
   private _lastText = 0;
-  private _shoutLeft = 0;
-  private _shoutTotal = SHOUT_MS;
+  /** One banner at a time, by importance (words/bannerRules.ts). */
+  private readonly _banner = new BannerQueue();
   private _pop = 0;
   private _chainShown = 0;
   private _bossUp = false;
@@ -128,9 +130,31 @@ export class CarnivalHud {
 
   /** The one big word on the stage. */
   shout(text: string, colour = '#FFC93C', ms = SHOUT_MS): void {
-    this._shout.setText(text).setColor(colour).setVisible(true).setAlpha(1).setScale(0.4);
-    this._shoutLeft = ms;
-    this._shoutTotal = ms;
+    if (this._banner.offer({ text, colour, ms, rank: bannerRank(text) })) this._show(text, colour);
+  }
+
+  private _show(text: string, colour: string): void {
+    this._shout.setText(text).setColor(colour).setVisible(true).setAlpha(1).setScale(1.2);
+    const w = this._shout.displayWidth;
+    const h = this._shout.displayHeight;
+    setBannerBand({ x: this._shout.x, y: this._shout.y, w, h });
+    this._shout.setScale(0.4);
+  }
+
+  private _bannerFrame(dtMs: number): void {
+    const next: BannerAsk | null = this._banner.tick(dtMs);
+    if (next) this._show(next.text, next.colour);
+    const cur = this._banner.current;
+    if (!cur) {
+      if (this._shout.visible) {
+        this._shout.setVisible(false);
+        setBannerBand(null);
+      }
+      return;
+    }
+    const k = this._banner.shownMs / cur.ms;
+    this._shout.setScale(Math.min(1.2, 0.4 + k * 6));
+    this._shout.setAlpha(Math.min(1, (cur.ms - this._banner.shownMs) / 300));
   }
 
   /** A boss has the stage: the wave dots and the chain meter are put away until it is gone. */
@@ -192,16 +216,11 @@ export class CarnivalHud {
           i + 1 < cur ? COLOUR.mintGreen : i + 1 === cur ? COLOUR.sunnyGold : COLOUR.softSlate,
         );
       });
-    if (this._shoutLeft > 0) {
-      this._shoutLeft -= dtMs;
-      const k = 1 - this._shoutLeft / this._shoutTotal;
-      this._shout.setScale(Math.min(1.2, 0.4 + k * 6));
-      this._shout.setAlpha(Math.min(1, this._shoutLeft / 300));
-      if (this._shoutLeft <= 0) this._shout.setVisible(false);
-    }
+    this._bannerFrame(dtMs);
   }
 
   destroy(): void {
+    setBannerBand(null);
     for (const o of [
       this._coin,
       this._gold,

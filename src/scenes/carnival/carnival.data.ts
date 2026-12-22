@@ -100,7 +100,6 @@ export const THIEF_RETURN_BONUS = 1.5;
 export const DROPLET_CAP = 110;
 export const RING_CAP = 14;
 export const COIN_CAP = 46;
-export const TEXT_CAP = 12;
 export const KILL_DROPLETS = 14;
 export const HIT_DROPLETS = 4;
 /** Coin pops by gold paid: one coin per this much, between 1 and the cap. */

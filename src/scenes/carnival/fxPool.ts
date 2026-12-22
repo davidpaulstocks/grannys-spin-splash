@@ -20,14 +20,6 @@ export interface Particle {
   homeAt: number;
 }
 
-export interface FloatText {
-  text: Phaser.GameObjects.Text;
-  on: boolean;
-  life: number;
-  max: number;
-  vy: number;
-}
-
 export const DEPTH_FX = 30;
 export const DEPTH_TEXT = 60;
 export const TRAIL_LIFE = 0.28;
