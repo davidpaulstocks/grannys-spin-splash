@@ -12,12 +12,16 @@ const arm = (f: BtFactor, search: string, links = true, bt = false) =>
   resolveBtArm(f, search, links, bt, deal);
 
 describe('how the arms are wired', () => {
-  it('turns every factor on for a bare carnival link', () => {
-    for (const f of FACTORS) expect(arm(f, '?verb=carnival')).toBe('on');
+  it('turns every factor on for a bare carnival link except the fuse fixtures', () => {
+    for (const f of FACTORS) expect(arm(f, '?verb=carnival')).toBe(f === 'fuse' ? 'off' : 'on');
   });
-  it('lets ?arm force a factor off and leaves the rest on', () => {
-    expect(arm('fuse', '?verb=carnival&arm=fuse:off')).toBe('off');
-    expect(arm('gong', '?verb=carnival&arm=fuse:off')).toBe('on');
+  it('lets ?arm force the fuse on, and a factor off, leaving the rest as they were', () => {
+    expect(arm('fuse', '?verb=carnival&arm=fuse:on')).toBe('on');
+    expect(arm('gong', '?verb=carnival&arm=gong:off')).toBe('off');
+    expect(arm('open', '?verb=carnival&arm=gong:off')).toBe('on');
+  });
+  it('still deals the fuse with ?bt=deal', () => {
+    expect(arm('fuse', '?verb=carnival&bt=deal')).toBe('dealt');
   });
   it('lets ?arm force a factor on outside the carnival link', () => {
     expect(arm('open', '?arm=open:on')).toBe('on');

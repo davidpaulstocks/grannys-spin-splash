@@ -543,7 +543,7 @@ The four factors (`open`, `fuse`, `tempo`, `gong`) are read only through `btOn(f
 
 1. `?arm=<factor>:on|off` in a test-link build forces it.
 2. `?bt=deal` deals for real from the player's saved seed, as a fit test does.
-3. A bare `?verb=carnival` link (no `?arm=` for that factor, no `?bt=deal`) has **all four factors ON**, so the owner sees the whole build on his phone. Each other factor stays on when one is forced off.
+3. A bare `?verb=carnival` link (no `?arm=` for that factor, no `?bt=deal`) has **`open`, `tempo` and `gong` ON and `fuse` OFF** (2026-12-22: the owner found the four static fixtures at the bottom, egg, dust sheet, dome button and corked bottle, confusing; the code stays, `?arm=fuse:on` or `?bt=deal` brings them back). Each other factor keeps its value when one is forced.
 4. Anything else: dealt when `BT_TEST` is true, **off** when it is false (a plain build never deals an arm).
 
 The idle lane's other two parts keep their own switches (`?arm=idle:off`, `?arm=exit:off`, on by default in the carnival link); its tempo part is the factor `tempo`. `window.__arms` shows the effective arms in test builds, and every tagged event (`exp/<factor>-<arm>/...`) uses the same resolution. Lane events go through `funnelBreakthrough.ts` only (`idleRung`, `exitIntent`, `gongUsed`, `findFound`, `propUsed`, `loopEvent` for the fuse, sheet and egg, `tempoAt30` at 30 s of live play, `firstInput`); `seamCrossing` is not built. A test keeps the distinct names under 120.

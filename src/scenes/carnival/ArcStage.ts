@@ -25,11 +25,11 @@ import {
 } from './arc.data';
 import { CAGE } from './carnival.data';
 import { dropAway, swellAway } from './arcMotion';
+import { ArcCreature } from './ArcCreature';
 import { ArcWarden } from './ArcWarden';
 import { dropK, drainK, swoopK } from './arcRules';
 import type { Bounds } from './behaviours';
 import { ART } from './carnivalArt';
-import { leaderKey } from './carnivalLoad';
 import { targetDef } from './targets.data';
 
 const D = { dim: 1, back: 2, creature: 3, front: 4, lock: 5, warden: 6 } as const;
@@ -38,7 +38,7 @@ export class ArcStage {
   private readonly _dim: Phaser.GameObjects.Image;
   private readonly _back: Phaser.GameObjects.Image | null;
   private readonly _front: Phaser.GameObjects.Image | null;
-  private readonly _creature: Phaser.GameObjects.Image | null;
+  private readonly _creature: ArcCreature;
   private readonly _locks: (Phaser.GameObjects.Image | null)[] = [];
   private readonly _warden: ArcWarden;
   private readonly _cx: number;
@@ -56,7 +56,6 @@ export class ArcStage {
   private _lockDepth: number = D.lock;
   private _shake = 0;
   private _cower = 0;
-  private readonly _creatureScale: number;
   private _holdCreature = false;
 
   constructor(
@@ -85,13 +84,7 @@ export class ArcStage {
     for (const img of [this._back, this._front]) img?.setDisplaySize(cw, this._h).setVisible(false);
     this._cageSX = this._back?.scaleX ?? 1;
     this._cageSY = this._back?.scaleY ?? 1;
-    const ck = leaderKey(placeId);
-    this._creature = has(ck) ? _scene.add.image(0, 0, ck).setDepth(D.creature) : null;
-    if (this._creature) {
-      const s = (this._h * CREATURE_SHARE) / this._creature.height;
-      this._creature.setScale(s).setOrigin(0.5, 1);
-    }
-    this._creatureScale = this._creature?.scaleX ?? 1;
+    this._creature = new ArcCreature(_scene, placeId, this._h, CREATURE_SHARE, D.creature);
     PADLOCK_X_SHARES.forEach(() => {
       const l =
         cageOk && lock ? _scene.add.image(0, 0, lock.key).setDepth(D.lock).setVisible(false) : null;
@@ -103,13 +96,7 @@ export class ArcStage {
     });
     const art = targetDef(bossDef).art;
     const wk = art.type === 'visitor' ? SPRITE_KEYS.visitor(art.id) : '';
-    this._warden = new ArcWarden(
-      _scene,
-      wk && has(wk) ? wk : null,
-      this._cx,
-      this._h * 0.7,
-      D.warden,
-    );
+    this._warden = new ArcWarden(_scene, wk || null, this._cx, this._h * 0.7, D.warden);
   }
 
   get broken(): number {
@@ -123,6 +110,7 @@ export class ArcStage {
       if (!l) continue;
       burst(l.x, l.y);
       dropAway(this._scene, l);
+      this._creature.cheer();
     }
   }
 
@@ -154,7 +142,7 @@ export class ArcStage {
   /** Puts the cage layers back to their own depths after the spotlight. */
   lower(): void {
     this._back?.setDepth(D.back);
-    this._creature?.setDepth(D.creature);
+    this._creature.setDepth(D.creature);
     this._front?.setDepth(D.front);
     this._lockDepth = D.lock;
     this.setLit(this._lit);
@@ -181,7 +169,7 @@ export class ArcStage {
   /** Lifts the cage, its creature and locks above the world for the final spray. */
   raise(depth: number): void {
     this._back?.setDepth(depth);
-    this._creature?.setDepth(depth + 1);
+    this._creature.setDepth(depth + 1);
     this._front?.setDepth(depth + 2);
     this._lockDepth = depth + 3;
     for (const l of this._locks) l?.setDepth(this._lockDepth);
@@ -258,19 +246,17 @@ export class ArcStage {
     if (this._flashMs > 0) this._front?.setTint(FLASH_TINT);
     else this._front?.clearTint();
     const floorY = cageY + hh * 0.4;
-    const dance = this._free
-      ? Math.abs(Math.sin(this._age * 8)) * 40
-      : Math.abs(Math.sin(this._age * (caged ? 3 : 6))) * (caged ? 6 : 26);
-    const sway = Math.sin(this._age * (caged ? 2 : 5)) * (caged ? 0.03 : 0.14);
-    const c = this._cower;
-    this._creature
-      ?.setPosition(this._cx + jx + Math.sin(this._age * 31) * 3 * c, floorY - dance + jy)
-      .setRotation(sway + Math.sin(this._age * 23) * 0.05 * c)
-      .setScale(
-        this._creatureScale * m * (1 - 0.1 * c),
-        this._creatureScale * m * (1 - 0.1 * c + 0.07 * c * Math.sin(this._age * 9)),
-      )
-      .setVisible(!this._holdCreature || caged);
+    if (this._free) this._creature.celebrate(this._age, this._cx, floorY, m);
+    else
+      this._creature.update(
+        dt,
+        this._age,
+        this._cx + jx,
+        floorY + jy,
+        m,
+        this._cower,
+        this._holdCreature && !caged,
+      );
     this._locks.forEach((l, i) => {
       if (!l || i < this._broken) return;
       l.setVisible(caged);
@@ -293,8 +279,8 @@ export class ArcStage {
   }
 
   destroy(): void {
-    for (const o of [this._dim, this._back, this._front, this._creature, ...this._locks])
-      o?.destroy();
+    for (const o of [this._dim, this._back, this._front, ...this._locks]) o?.destroy();
+    this._creature.destroy();
     this._warden.destroy();
   }
 }

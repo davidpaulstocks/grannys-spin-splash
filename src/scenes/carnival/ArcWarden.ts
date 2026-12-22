@@ -3,20 +3,26 @@
 import type Phaser from 'phaser';
 
 export class ArcWarden {
-  private readonly _img: Phaser.GameObjects.Image | null;
+  private _img: Phaser.GameObjects.Image | null = null;
   private readonly _size: number;
   private _on = true;
 
   constructor(
-    scene: Phaser.Scene,
-    key: string | null,
+    private readonly _scene: Phaser.Scene,
+    private readonly _key: string | null,
     private readonly _cx: number,
     size: number,
-    depth: number,
+    private readonly _depth: number,
   ) {
     this._size = size;
-    this._img = key ? scene.add.image(0, -400, key).setDepth(depth).setVisible(false) : null;
-    this._img?.setScale(size / this._img.height);
+    this._adopt();
+  }
+
+  /** Builds the picture as soon as its texture exists (the art gate may build the stage before it lands). */
+  private _adopt(): void {
+    if (this._img || !this._key || !this._scene.textures.exists(this._key)) return;
+    this._img = this._scene.add.image(0, -400, this._key).setDepth(this._depth).setVisible(false);
+    this._img.setScale(this._size / this._img.height);
   }
 
   /** The warden leaves the stage (the real boss takes over). */
@@ -27,6 +33,7 @@ export class ArcWarden {
 
   /** One frame: `k` is the swoop (0 to 1), `hoverY` where it hangs once in. */
   update(age: number, k: number, hoverY: number): void {
+    this._adopt();
     if (!this._img || !this._on) return;
     const y = -300 + (hoverY + 300) * (1 - (1 - k) * (1 - k));
     this._img

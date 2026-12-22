@@ -25,7 +25,7 @@ export const DRAIN_ALPHA = 0.6;
 
 /** Cage and creature layout: height share of the field, creature height inside it, and where the three padlocks hang. */
 export const CAGE_HEIGHT_SHARE = 0.5;
-export const CREATURE_SHARE = 0.62;
+export const CREATURE_SHARE = 0.74;
 export const PADLOCK_X_SHARES: readonly number[] = [0.3, 0.5, 0.7];
 export const PADLOCK_Y_SHARE = 0.8;
 export const PADLOCK_HEIGHT_SHARE = 0.17;
