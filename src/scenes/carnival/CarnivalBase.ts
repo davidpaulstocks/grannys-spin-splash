@@ -36,8 +36,12 @@ import { coldOpenOn } from './coldopen/coldOpenArm';
 import { queueColdOpenArt } from './coldopen/coldOpenLoad';
 import { fireHost, type ScenePieces } from './sceneHosts';
 import { ArcStage } from './ArcStage';
+import { FuseStage } from './fuse/FuseStage';
+import type { FuseHost } from './fuse/fuseHost.types';
+import { fuseArmOn } from './fuse/fuseArm';
 import { HittableBuilder } from './HittableBuilder';
 import { TargetField } from './TargetField';
+import { SINGER_DEF_IDS } from './targets.data';
 import { WaveDirector } from './waveDirector';
 import { CarnivalExtras } from './CarnivalExtras';
 import { BarrelRig } from '../show/rig/BarrelRig';
@@ -70,6 +74,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
   protected _loop: RigLoop | null = null;
   protected _cage: CageController | null = null;
   protected _coldOpen: ColdOpen | null = null;
+  protected _fuse: FuseStage | null = null;
   protected _rigId: string | null = null;
   protected _cross!: Phaser.GameObjects.Image;
   protected _hand: FirstHand | null = null;
@@ -167,6 +172,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
       pay: (g, x, y) => this._hits.pay(g, x, y),
       shout: (t) => this._hud.shout(t, '#FFC93C', 900),
     });
+    if (fuseArmOn()) this._fuse = new FuseStage(this._fuseHost());
     this._director = new WaveDirector(Math.random);
     this._results = new CarnivalResults(this);
     this._cross = this.add
@@ -248,6 +254,23 @@ export abstract class CarnivalBase extends Phaser.Scene {
       open.destroy();
     }
     this._drama?.play(CAGING);
+  }
+
+  protected _fuseHost(): FuseHost {
+    return {
+      scene: this,
+      state: this.state,
+      audio: this._audio,
+      fx: () => this._fx,
+      hud: () => this._hud,
+      pay: (g, x, y) => this._hits.pay(g, x, y, true),
+      spawnSinger: (x, y) => {
+        const id = SINGER_DEF_IDS.includes(`singer_${this._placeId}`)
+          ? `singer_${this._placeId}`
+          : 'singer_garden';
+        this._field.spawn(id, { speedScale: 1, hpScale: 1, at: { x, y } });
+      },
+    };
   }
 
   protected _begin(): void {

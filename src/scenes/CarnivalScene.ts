@@ -99,6 +99,7 @@ export class CarnivalScene extends CarnivalBase {
     this._extras?.update(dtW, s.runMs);
     this._gongFrame(delta);
     this._buildHittables();
+    this._fuse?.update(delta);
     this._fire.update(dtW, time);
     this._boss?.update(dtW);
     this._fx.update(dtReal);
@@ -150,6 +151,7 @@ export class CarnivalScene extends CarnivalBase {
     if (this._gong?.aimedAt(this._fire.aimX, this._fire.aimY))
       this._hittables = [this._gong.hittable];
     else if (this._gong) this._hittables.push(this._gong.hittable);
+    if (this._fuse) this._hittables.push(...this._fuse.hittables());
   }
 
   /** Makes the Gong on the first frame when the arm is on, then runs it. */
@@ -240,6 +242,7 @@ export class CarnivalScene extends CarnivalBase {
   protected _shutdown(): void {
     this._coldOpen?.destroy();
     stopPlay(this.state);
+    this._fuse?.destroy();
     this._audio.stop();
     this.input.setDefaultCursor('default');
     audioBus.fadeOut(200);

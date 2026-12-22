@@ -112,7 +112,6 @@ export class ArcStage {
     );
   }
 
-  /** Padlocks broken so far. */
   get broken(): number {
     return this._broken;
   }

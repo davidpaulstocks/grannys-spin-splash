@@ -68,6 +68,10 @@ export function routeBolt(
     (h.ref as { strike(): void }).strike();
     return;
   }
+  if (h.kind === 'prop') {
+    (h.ref as { hitAt(x: number, y: number): void } | null)?.hitAt(px, py);
+    return;
+  }
   if (h.kind === 'missile') {
     const m = boss?.missiles.find((q) => q.id === h.id);
     if (m && boss) p.hits().shootMissile(boss, m);

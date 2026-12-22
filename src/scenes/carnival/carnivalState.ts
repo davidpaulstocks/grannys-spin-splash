@@ -27,6 +27,8 @@ export interface CarnivalState {
   coldOpenHolds: boolean;
   /** The power tier a lent blaster forces (0 when nothing is lent). */
   lendTier: number;
+  /** What every payout is multiplied by (1; the flood makes it 3). */
+  payMul: number;
 }
 
 export function newCarnivalState(): CarnivalState {
@@ -50,5 +52,6 @@ export function newCarnivalState(): CarnivalState {
     cageTaught: false,
     coldOpenHolds: false,
     lendTier: 0,
+    payMul: 1,
   };
 }
