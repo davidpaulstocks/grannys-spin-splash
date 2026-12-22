@@ -11,10 +11,16 @@ import {
   COMBO_MULT_STEP,
   COMBO_WINDOW_MS,
   COMBO_WORDS,
+  LANDSCAPE_PAY,
   THIEF_MIN_STEAL,
   THIEF_SHARE,
 } from './carnival.data';
 import type { TargetKind } from './targets.data';
+
+/** Every payment is scaled by how the screen is held, so the same play earns the same coins sideways and upright (the sideways field is wide and fast: see `LANDSCAPE_PAY`). */
+export function payOrientation(portrait: boolean): number {
+  return portrait ? 1 : LANDSCAPE_PAY;
+}
 
 /** Gold multiplier of a chain: 1, then +0.5 every five hits, up to 4. */
 export function goldMultiplier(chain: number): number {

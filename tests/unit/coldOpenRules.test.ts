@@ -108,7 +108,9 @@ describe('cold open rules', () => {
     s.sinceImpactMs = 0;
     expect(arcClockMs(s)).toBe(ARC.dropAtMs - COLD_OPEN.cageDropAfterImpactMs);
     s.sinceImpactMs = COLD_OPEN.cageDropAfterImpactMs;
-    expect(arcClockMs(s)).toBe(ARC.dropAtMs);
+    expect(arcClockMs(s)).toBe(ARC.dropAtMs + ARC.dropMs);
+    s.sinceImpactMs = COLD_OPEN.cageDropAfterImpactMs + 500;
+    expect(arcClockMs(s)).toBe(ARC.dropAtMs + ARC.dropMs + 500);
   });
 
   it('flees off the top right and is done', () => {
@@ -125,5 +127,25 @@ describe('cold open rules', () => {
     expect(lendLeftMs(null, 5000, 8000)).toBe(0);
     expect(lendLeftMs(1000, 4000, 8000)).toBe(5000);
     expect(lendLeftMs(1000, 20000, 8000)).toBe(0);
+  });
+});
+
+describe("a later world's short open", () => {
+  it('is hit by the game soon, with no slow-motion hang', () => {
+    const s = newOpen(true);
+    expect(timeScale(s)).toBe(1);
+    let fired: number | null = null;
+    for (let t = 0; t < 3000 && fired === null; t += STEP) {
+      if (stepOpen(s, STEP, IDLE, false).fired) fired = s.realMs;
+    }
+    expect(fired).not.toBeNull();
+    expect(fired ?? 0).toBeLessThanOrEqual(COLD_OPEN.shortHitAtMs + STEP);
+    s.storyMs = COLD_OPEN.missAtMs + 100;
+    expect(timeScale(newOpen(false))).toBe(1);
+  });
+
+  it('the first world keeps its long open', () => {
+    expect(newOpen(false).forcedHitAtMs).toBe(COLD_OPEN.forcedHitAtMs);
+    expect(newOpen(true).forcedHitAtMs).toBeLessThan(newOpen(false).forcedHitAtMs);
   });
 });

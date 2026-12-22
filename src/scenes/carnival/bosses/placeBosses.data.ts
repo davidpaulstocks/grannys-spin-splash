@@ -194,6 +194,6 @@ export const PLACE_BOSSES: readonly PlaceBoss[] = CAST_BOSSES.map((b) => {
 });
 
 /** Weak-point hits a boss has at the first place and the extra for each place further along. */
-export const BOSS_HP = { first: 24, perPlace: 0.9 } as const;
+export const BOSS_HP = { first: 14, perPlace: 0.6 } as const;
 /** Attack counts grow by one per this many places; speeds by this much per place. */
 export const BOSS_SCALING = { countEveryPlaces: 6, speedPerPlace: 4 } as const;

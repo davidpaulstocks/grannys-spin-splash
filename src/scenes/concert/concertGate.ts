@@ -14,8 +14,13 @@ import { showConcertLoading } from './concertLoad';
 /** True until the first Concert scene has started in this page. */
 let firstStart = true;
 
-/** Queues pictures with `queue`, then calls `then` once: when loaded, or when the cap passes. */
-export function gateConcertArt(scene: Phaser.Scene, queue: () => void, then: () => void): void {
+/** Queues pictures with `queue`, then calls `then` once: when loaded, or when the cap passes. `quiet` means the scene already shows something and the loading screen is left out. */
+export function gateConcertArt(
+  scene: Phaser.Scene,
+  queue: () => void,
+  then: () => void,
+  quiet = false,
+): void {
   const cap = gateCapMs(firstStart);
   firstStart = false;
   queue();
@@ -57,7 +62,7 @@ export function gateConcertArt(scene: Phaser.Scene, queue: () => void, then: () 
       else scene.load.start();
     }, QUIET_RETRY_MS);
   });
-  takeScreen = showConcertLoading(scene);
+  if (!quiet) takeScreen = showConcertLoading(scene);
   timer = window.setTimeout(finish, cap);
   scene.load.start();
 }

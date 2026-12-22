@@ -15,10 +15,17 @@ export interface OpenState {
   sinceImpactMs: number | null;
   hoverMs: number;
   autoArc: boolean;
+  /** Real ms at which the game fires for a player who never does; a short open (a later world) gives it up soon. */
+  forcedHitAtMs: number;
+  /** Story-time speed while he hangs: 1 in a short open (no slow-motion lesson after the first world). */
+  slowScale: number;
 }
 
-export function newOpen(): OpenState {
+/** `short` is a later world's open: no lesson, he is hit by the game after a moment unless the player is quicker. */
+export function newOpen(short = false): OpenState {
   return {
+    forcedHitAtMs: short ? COLD_OPEN.shortHitAtMs : COLD_OPEN.forcedHitAtMs,
+    slowScale: short ? 1 : COLD_OPEN.slowScale,
     realMs: 0,
     storyMs: 0,
     firedAtMs: null,
@@ -45,7 +52,7 @@ export interface OpenInput {
 /** The story clock's speed: normal until the miss, slow while he hangs, normal again once he is hit. */
 export function timeScale(s: OpenState): number {
   if (s.firedAtMs !== null) return 1;
-  return s.storyMs >= COLD_OPEN.missAtMs ? COLD_OPEN.slowScale : 1;
+  return s.storyMs >= COLD_OPEN.missAtMs ? s.slowScale : 1;
 }
 
 /** Moves the clocks on by `dtRealMs`; a frozen frame (hit-stop) moves the story but not the shot. */
@@ -62,7 +69,7 @@ export function stepOpen(
   if (s.firedAtMs === null) {
     s.hoverMs = input.hovering ? s.hoverMs + dtRealMs : 0;
     const hoverFires = s.hoverMs >= COLD_OPEN.hoverFireMs;
-    if (input.pressed || hoverFires || s.realMs >= COLD_OPEN.forcedHitAtMs) {
+    if (input.pressed || hoverFires || s.realMs >= s.forcedHitAtMs) {
       s.firedAtMs = s.realMs;
       ev.fired = true;
     } else if (!s.autoArc && s.realMs >= COLD_OPEN.autoArcAtMs) {
@@ -93,9 +100,12 @@ export function holdsWaves(s: OpenState): boolean {
   return s.sinceImpactMs === null;
 }
 
-/** Where the round's story clock stands: the cage waits for the hit, then drops on its usual timing, earlier by the flung-down beat. */
+/** Where the round's story clock stands: the cage waits for the hit; the cage he carried travels to the corner and stays there. */
 export function arcClockMs(s: OpenState): number {
   if (s.sinceImpactMs === null) return 0;
+  // The carried cage has flown to the corner by `cageDropAfterImpactMs`; the corner cage is simply there then (no fall).
+  if (s.sinceImpactMs >= COLD_OPEN.cageDropAfterImpactMs)
+    return ARC.dropAtMs + ARC.dropMs + (s.sinceImpactMs - COLD_OPEN.cageDropAfterImpactMs);
   return s.sinceImpactMs + ARC.dropAtMs - COLD_OPEN.cageDropAfterImpactMs;
 }
 

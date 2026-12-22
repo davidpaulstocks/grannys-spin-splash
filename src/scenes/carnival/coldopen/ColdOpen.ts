@@ -20,6 +20,8 @@ import type { DramaRig } from '../rig/DramaRig';
 import type { TargetField } from '../TargetField';
 import type { BarrelRig } from '../../show/rig/BarrelRig';
 import { SPRITE_KEYS } from '../../../assets/keys';
+import { cornerCageSpot } from './coldOpenHome';
+import { placeIndexOf } from '../rails/railIcons';
 import { BlowdryActor } from './BlowdryActor';
 import { AFTER_HIT, ARC_SHOT, COLD_OPEN, PRIZE, RING, SUNSET } from './coldOpen.data';
 import {
@@ -57,7 +59,7 @@ export interface ColdOpenHost {
 const D = { arc: 31, ring: 29, shot: 31, sunset: 2 } as const;
 
 export class ColdOpen {
-  private readonly _s: OpenState = newOpen();
+  private readonly _s: OpenState;
   private readonly _actor: BlowdryActor;
   private readonly _first: WaterArc;
   private readonly _second: WaterArc;
@@ -73,7 +75,9 @@ export class ColdOpen {
 
   constructor(private readonly _h: ColdOpenHost) {
     const scene = _h.scene;
-    this._actor = new BlowdryActor(scene, _h.placeId, _h.bounds.bottom - _h.bounds.top);
+    const home = cornerCageSpot(_h.bounds);
+    this._s = newOpen(placeIndexOf(_h.placeId) > 0);
+    this._actor = new BlowdryActor(scene, _h.placeId, _h.bounds.bottom - _h.bounds.top, home);
     this._first = new WaterArc(scene, D.arc);
     this._second = new WaterArc(scene, D.arc);
     this._shot = new WaterArc(scene, D.shot);
@@ -212,8 +216,8 @@ export class ColdOpen {
     this._pulseRing(beat === 'hold' || (beat === 'flight' && s.storyMs > 300));
     const k = Math.max(0, 1 - (s.sinceImpactMs ?? 0) / SUNSET.clearMs);
     this._sunset.setAlpha(SUNSET.alpha * (s.sinceImpactMs === null ? 1 : k));
-    if (s.sinceImpactMs !== null && s.sinceImpactMs >= COLD_OPEN.cageDropAfterImpactMs)
-      this._actor.dropCarried();
+    if (s.sinceImpactMs !== null)
+      this._actor.carryAway(Math.min(1, s.sinceImpactMs / COLD_OPEN.cageDropAfterImpactMs));
     this._giftCheck();
   }
 

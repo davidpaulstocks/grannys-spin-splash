@@ -1,0 +1,43 @@
+/** Between worlds there is never a blank screen: the next world's painting is fetched in the background while this one plays. */
+
+import type Phaser from 'phaser';
+
+import {
+  drawWorldBackground,
+  loadedBackgroundKey,
+  preloadWorldBackground,
+  preloadWorldThumb,
+} from '../../entities/world/worldBackgrounds';
+import { coldOpenOn } from './coldopen/coldOpenArm';
+import { queueColdOpenArt } from './coldopen/coldOpenLoad';
+
+/** How long into a world the next one's backdrop starts to be fetched (the world's own pictures go first), ms. */
+export const PREFETCH_DELAY_MS = 2500;
+
+/** Queues the next world's small picture now and, a little later, fetches its backdrop (a no-op with no next world). */
+export function prefetchNextWorld(scene: Phaser.Scene, nextId: string): void {
+  if (!nextId) return;
+  preloadWorldThumb(scene, nextId);
+  scene.time.delayedCall(PREFETCH_DELAY_MS, () => {
+    if (!scene.sys.isActive()) return;
+    preloadWorldBackground(scene, nextId);
+    if (scene.load.list.size > 0 && !scene.load.isLoading()) scene.load.start();
+  });
+}
+
+/** What a world's first load asks for besides its own pictures: the cold open's art, and the next world's picture ahead of time. */
+export function queueWorldExtras(scene: Phaser.Scene, nextId: string): void {
+  if (coldOpenOn()) queueColdOpenArt(scene);
+  prefetchNextWorld(scene, nextId);
+}
+
+/**
+ * Called before the art gate: when this world's painting is already in (fetched while the last world played),
+ * it is drawn at once and the painted loading screen is not shown, so the change of world is never a blank
+ * page. Returns true when that was done (the gate then waits quietly).
+ */
+export function earlyBackdrop(scene: Phaser.Scene, placeId: string): boolean {
+  if (!loadedBackgroundKey(scene, placeId)) return false;
+  drawWorldBackground(scene, placeId);
+  return true;
+}

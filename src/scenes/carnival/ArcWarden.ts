@@ -2,10 +2,12 @@
 
 import type Phaser from 'phaser';
 
+import { WARDEN_SHOWN } from './arc.data';
+
 export class ArcWarden {
   private _img: Phaser.GameObjects.Image | null = null;
   private readonly _size: number;
-  private _on = true;
+  private _on = WARDEN_SHOWN;
 
   constructor(
     private readonly _scene: Phaser.Scene,

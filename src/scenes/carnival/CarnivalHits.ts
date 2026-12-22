@@ -20,7 +20,7 @@ import {
   KILL_DROPLETS,
   THIEF_RETURN_BONUS,
 } from './carnival.data';
-import { Combo, chainWord, goldMultiplier } from './carnivalRules';
+import { Combo, chainWord, goldMultiplier, payOrientation } from './carnivalRules';
 import type { CarnivalState } from './carnivalState';
 import { SLOWMO_MS } from './power.data';
 import { powerTier } from './powerRules';
@@ -74,7 +74,7 @@ export class CarnivalHits {
     if (gold > 0 && this.payScale !== 1) gold = Math.max(1, Math.round(gold * this.payScale));
     if (gold <= 0) return;
     const s = this._c.state;
-    gold = Math.round(gold * s.payMul);
+    gold = Math.round(gold * s.payMul * payOrientation(view.portrait));
     s.gold += gold;
     s.roundGold += gold;
     if (coins)

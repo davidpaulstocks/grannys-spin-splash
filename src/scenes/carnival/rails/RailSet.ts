@@ -186,7 +186,7 @@ export class RailSet {
       { left: view.left, right: view.right },
       h.zones(),
       this._rng,
-      this._muzzle().y - MUZZLE_CLEAR,
+      Math.min(this._muzzle().y - MUZZLE_CLEAR, h.bounds().bottom),
     );
     if (!plan || cast.length === 0) {
       this._gapLeft = 1000;

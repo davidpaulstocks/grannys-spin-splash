@@ -10,7 +10,6 @@ import { waterSound } from '../../audio/WaterSound';
 import { COLOUR } from '../../utils/colour';
 import type { ArcStage } from './ArcStage';
 import { CageFinale } from './CageFinale';
-import { CageCounter } from './CageCounter';
 import { CageFx } from './CageFx';
 import { CageHand } from './CageHand';
 import type { CarnivalAudio } from './CarnivalAudio';
@@ -46,7 +45,6 @@ const PRESENCE_RATE = 6;
 export class CageController {
   private readonly _vis: CageFx;
   private readonly _hand: CageHand;
-  private readonly _counter: CageCounter;
   private readonly _finale: CageFinale;
   private _lit = -1;
   private _fill = 0;
@@ -60,7 +58,6 @@ export class CageController {
   constructor(private readonly _h: CageHost) {
     this._vis = new CageFx(_h.scene);
     this._hand = new CageHand(_h.scene);
-    this._counter = new CageCounter(_h.scene);
     this._finale = new CageFinale(_h, this._vis, {
       fill: () => this._fill,
       setFill: (v) => (this._fill = v),
@@ -148,14 +145,6 @@ export class CageController {
     const goal = this._lit >= 0 || finale ? 1 : 0;
     this._pres += (goal - this._pres) * Math.min(1, dtS * PRESENCE_RATE);
     arc.setPresence(this._pres);
-    const cc = arc.cageCentre();
-    this._counter.update(
-      cc.x,
-      cc.y + cc.r * 0.91,
-      arc.broken,
-      this._age,
-      arc.isCaged && arc.broken < 3,
-    );
     this._spotlight(arc, finale);
     if (this._finale.update(dtS, arc)) {
       arc.setShake(this._shake + this._finale.shakePx);
@@ -237,7 +226,6 @@ export class CageController {
     this._shake = 0;
     this._hand.hide();
     this._vis.reset();
-    this._counter.reset();
     this._finale.reset();
   }
 
@@ -245,6 +233,5 @@ export class CageController {
     this._hand.hide();
     this._finale.reset();
     this._vis.destroy();
-    this._counter.destroy();
   }
 }

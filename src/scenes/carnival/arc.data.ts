@@ -45,3 +45,6 @@ export const LIT_DEPTH = 30;
 export const FLASH_MS = 90;
 export const FLASH_TINT = 0xfff0b0;
 export const ARC_CELEBRATE_MS = ARC.dropMs * 10;
+
+/** Owner, 2026-12-22: no small copy of the villain perching by the coin counter; the cold open already shows him. */
+export const WARDEN_SHOWN = false;
