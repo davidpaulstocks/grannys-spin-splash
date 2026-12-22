@@ -54,7 +54,9 @@ export class HitFeedback {
   /** The blaster is hit: ink over it that fades, a red flash, and the lost amount shown once. */
   oof(lost: number, blasterX: number): void {
     const s = this._scene;
-    s.tweens.killTweensOf([this._ink, this._flash, this._text]);
+    // The "-N" keeps its own fade unless a new loss replaces it: a hit that costs nothing used to
+    // kill the fade and leave the last "-N" on screen for good.
+    s.tweens.killTweensOf([this._ink, this._flash]);
     const y = view.bottom - INK_BOTTOM_PX;
     this._ink
       .setPosition(blasterX, y)
@@ -75,6 +77,7 @@ export class HitFeedback {
     if (lost <= 0) return;
     this._shown = foldLoss(this._shown, s.time.now - this._at, lost, FOLD_MS);
     this._at = s.time.now;
+    s.tweens.killTweensOf(this._text);
     const c = this._counter();
     this._text
       .setText(`-${this._shown.toLocaleString('en-GB')}`)
