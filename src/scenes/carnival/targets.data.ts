@@ -6,6 +6,8 @@
 
 import type { VisitorId } from '../../entities/visitor/visitor.types';
 
+import { regularFlungKey } from './regulars';
+
 export type TargetKind = 'plain' | 'treat' | 'baddie' | 'thief' | 'blocker' | 'giant' | 'singer';
 export const BEHAVIOUR_IDS = [
   'straight',
@@ -25,7 +27,8 @@ export type BehaviourId = (typeof BEHAVIOUR_IDS)[number];
 
 export type TargetArt =
   | { readonly type: 'visitor'; readonly id: VisitorId }
-  | { readonly type: 'leader'; readonly id: string };
+  | { readonly type: 'leader'; readonly id: string }
+  | { readonly type: 'regular'; readonly id: string };
 
 export interface TargetDef {
   readonly id: string;
@@ -49,10 +52,13 @@ export interface TargetDef {
   readonly boss?: true;
   /** Optional painted pictures (texture keys) for dormant, activated and showpiece; missing ones fall back to the code transform. */
   readonly states?: readonly string[];
+  /** The painted flung picture (texture key) swapped in when a hit sends it flying. */
+  readonly flung?: string;
 }
 
 const v = (id: VisitorId): TargetArt => ({ type: 'visitor', id });
 const l = (id: string): TargetArt => ({ type: 'leader', id });
+const r = (id: string): TargetArt => ({ type: 'regular', id });
 
 /** One row per type: id, art, kind, behaviour, size, hp, shield, speed, gold, minWave, weight, boss. */
 type Row = readonly [
@@ -88,6 +94,13 @@ const ROWS: readonly Row[] = [
   ['parrot', v('parrot'), 'baddie', 'zigzag', 130, 2, 0, 380, 26, 2, 5, false],
   ['dodgem', v('dodgem'), 'baddie', 'dash', 150, 3, 0, 620, 34, 3, 5, false],
   // Weight 0: only the Gong's rare roll throws it (gong/gong.data.ts).
+  // The regulars (R0): painted idle and flung pictures, the first things anyone shoots.
+  ['dust_bunny', r('dust_bunny'), 'baddie', 'bounce', 130, 1, 0, 230, 14, 1, 9, false],
+  ['plug_imp', r('plug_imp'), 'baddie', 'zigzag', 120, 1, 0, 340, 16, 1, 8, false],
+  ['mime_pigeon', r('mime_pigeon'), 'baddie', 'sway', 140, 1, 0, 160, 18, 1, 7, false],
+  ['mop', r('mop'), 'baddie', 'drift', 170, 2, 0, 130, 20, 1, 6, false],
+  ['tumble_dryer', r('tumble_dryer'), 'baddie', 'bounce', 140, 2, 0, 250, 22, 1, 6, false],
+  ['penny_pincher', r('penny_pincher'), 'thief', 'dash', 120, 2, 0, 480, 26, 2, 4, false],
   ['golden_trophy', v('trophy'), 'treat', 'arc', 130, 1, 0, 300, 400, 1, 0, false],
   ['crown', v('crown'), 'treat', 'ghost', 110, 1, 0, 190, 90, 3, 4, false],
   ['treasure_chest', v('treasure_chest'), 'treat', 'sway', 150, 2, 2, 120, 140, 4, 3, false],
@@ -124,6 +137,7 @@ export const TARGET_DEFS: readonly TargetDef[] = ROWS.map(
     minWave,
     weight,
     ...(boss ? { boss: true as const } : {}),
+    ...(art.type === 'regular' ? { flung: regularFlungKey(art.id) } : {}),
   }),
 );
 
@@ -133,15 +147,17 @@ export const SINGER_DEF_IDS: readonly string[] = TARGET_DEFS.filter((d) => d.kin
 );
 /** The first seconds are only these funny, gold-paying characters. */
 export const EARLY_IDS: readonly string[] = [
+  'dust_bunny',
+  'plug_imp',
+  'mime_pigeon',
+  'mop',
+  'tumble_dryer',
   'cat',
   'gnome',
-  'tea_towel',
-  'dodgem',
   'crab',
   'squirrel',
   'piggy_bank',
   'trophy',
-  'parrot',
   'bananas',
   'rubber_duck',
   'bloomers',

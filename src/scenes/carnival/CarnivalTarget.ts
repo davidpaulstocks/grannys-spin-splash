@@ -2,11 +2,10 @@
 
 import Phaser from 'phaser';
 
-import { SPRITE_KEYS } from '../../assets/keys';
 import { makeTransform } from './transformFor';
 import { startFlight, stepFlight, type FlightState } from './targetFlight';
 import { dyingLook, tintFor } from './targetLook';
-import { leaderKey } from './carnivalLoad';
+import { targetKey } from './carnivalLoad';
 import { TargetTransform } from './TargetTransform';
 import { dyingShare } from './tempo/tempoState';
 import { VISITOR_ART_FACES_LEFT } from '../../entities/visitor/visitorArt.data';
@@ -105,8 +104,7 @@ export class CarnivalTarget {
     hpOverride?: number,
   ) {
     this.size = def.size * (view.portrait ? PORTRAIT_SIZE_SCALE : 1);
-    const key =
-      def.art.type === 'visitor' ? SPRITE_KEYS.visitor(def.art.id) : leaderKey(def.art.id);
+    const key = targetKey(def.art);
     const have = scene.textures.exists(key);
     this.image = scene.add.image(0, 0, have ? key : ART.blades).setDepth(DEPTH);
     this.baseScale = have ? fitScale(scene, key, this.size) : this.size / 190;
@@ -184,6 +182,7 @@ export class CarnivalTarget {
     if (reaction === 'fling' || reaction === 'spinfly' || reaction === 'flip') {
       this._flight = startFlight(reaction, dx / len, dy / len);
       this.state = 'flung';
+      if (this.def.flung) this._swap(this.def.flung);
       this.m.x = this.x;
       this.m.y = this.y;
       this._knockX = 0;

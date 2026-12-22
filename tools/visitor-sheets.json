@@ -252,6 +252,17 @@
       "holes": {
         "hang_glider": [[153, 152]]
       }
+    },
+    "sheet-r0a": {
+      "ids": [
+        "dust_bunny",
+        "plug_imp",
+        "mime_pigeon",
+        "dust_bunny_flung",
+        "plug_imp_flung",
+        "mime_pigeon_flung"
+      ],
+      "dilate": 3
     }
   }
 }

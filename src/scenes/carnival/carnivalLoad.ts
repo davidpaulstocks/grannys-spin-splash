@@ -11,11 +11,18 @@ import { rigArtFor } from '../show/rig/BarrelRig';
 import { rigKindFor } from '../show/rig/rigRules';
 import { CAGE_PICTURES } from '../show/cageArt';
 import { railIcons } from './rails/railIcons';
-import { TARGET_DEFS, targetDef } from './targets.data';
+import { regularFlungKey, regularFlungPath, regularKey, regularPath } from './regulars';
+import { TARGET_DEFS, targetDef, type TargetArt } from './targets.data';
 
 export const leaderKey = (placeId: string): string => `carn_leader_${placeId}`;
 /** The pencil-sketch picture of a bandleader: the dormant look of a singer. */
 export const leaderSketchKey = (placeId: string): string => `carn_leader_sad_${placeId}`;
+
+/** The texture key of a target's idle picture. */
+export function targetKey(art: TargetArt): string {
+  if (art.type === 'visitor') return SPRITE_KEYS.visitor(art.id);
+  return art.type === 'regular' ? regularKey(art.id) : leaderKey(art.id);
+}
 
 /** Queues every picture on the scene's loader. */
 export function queueCarnivalArt(scene: Phaser.Scene, placeId: string, gun: GunDef): void {
@@ -30,6 +37,9 @@ export function queueCarnivalArt(scene: Phaser.Scene, placeId: string, gun: GunD
   for (const d of TARGET_DEFS) {
     if (d.art.type === 'visitor') {
       queuePicture(scene, SPRITE_KEYS.visitor(d.art.id), SPRITE_KEYS.visitorPath(d.art.id));
+    } else if (d.art.type === 'regular') {
+      queuePicture(scene, regularKey(d.art.id), regularPath(d.art.id));
+      queuePicture(scene, regularFlungKey(d.art.id), regularFlungPath(d.art.id));
     } else {
       queuePicture(scene, leaderKey(d.art.id), `sprites/bandleaders/${d.art.id}.webp`);
       queuePicture(scene, leaderSketchKey(d.art.id), `sprites/bandleaders/${d.art.id}_sad.webp`);
