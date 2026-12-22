@@ -108,7 +108,7 @@ export class CarnivalScene extends CarnivalBase {
     if (out.startBoss) this._startBoss();
     const ev = field.update(dtW);
     for (const t of ev.escaped) this._hits.escaped(t);
-    for (const k of ev.knocks) if (k.victim.def.kind !== 'singer') this._hits.knock(k.by, k.victim);
+    for (const k of ev.knocks) this._hits.knock(k.by, k.victim);
     this._arcFrame(dtReal);
     this._extras?.update(dtW, s.runMs, this._extrasView());
     this._gongFrame(delta);

@@ -26,23 +26,24 @@ export function chainWord(chain: number): string | null {
   return COMBO_WORDS.find((w) => w.at === chain)?.word ?? null;
 }
 
-/** The chain of hits: grows with each hit and breaks after a pause. */
+/** The chain of hits: grows with each hit; a pause only halves it (a miss is never harsh), and no hit ever breaks it. */
 export class Combo {
   chain = 0;
   private _last = -Infinity;
 
   /** A hit at `nowMs`; returns the chain length after it. */
   hit(nowMs: number): number {
-    if (nowMs - this._last > COMBO_WINDOW_MS) this.chain = 0;
+    this.tick(nowMs);
     this._last = nowMs;
     this.chain++;
     return this.chain;
   }
 
-  /** Breaks a stale chain; returns true on the frame it breaks. */
+  /** Eases a stale chain down by half (once per quiet window); returns true on the frame it eases. */
   tick(nowMs: number): boolean {
     if (this.chain > 0 && nowMs - this._last > COMBO_WINDOW_MS) {
-      this.chain = 0;
+      this.chain = Math.floor(this.chain / 2);
+      this._last = nowMs;
       return true;
     }
     return false;

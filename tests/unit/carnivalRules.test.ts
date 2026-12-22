@@ -105,7 +105,7 @@ describe('combo and gold', () => {
     c.hit(500);
     expect(c.chain).toBe(2);
     expect(c.tick(5000)).toBe(true);
-    expect(c.chain).toBe(0);
+    expect(c.chain).toBe(1);
   });
   it('multiplier climbs every five and is capped', () => {
     expect(goldMultiplier(1)).toBe(1);

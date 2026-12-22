@@ -9,6 +9,7 @@ import { pileSlot, stepToward } from './idle/attractRules';
 import { ATTRACT_MAX_PX_S } from './idle/idle.data';
 import { CarnivalTarget } from './CarnivalTarget';
 import { KNOCK_DAMAGE } from './reactions.data';
+import { TargetMark } from './TargetMark';
 import { targetDef } from './targets.data';
 
 export interface SpawnOptions {
@@ -45,6 +46,7 @@ export interface Attraction {
 export class TargetField {
   readonly list: CarnivalTarget[] = [];
   private _attract: Attraction | null = null;
+  private readonly _marks = new Map<CarnivalTarget, TargetMark>();
 
   constructor(
     private readonly _scene: Phaser.Scene,
@@ -96,6 +98,8 @@ export class TargetField {
       t.m.entered = true;
     }
     this.list.push(t);
+    const mark = TargetMark.make(this._scene, t);
+    if (mark) this._marks.set(t, mark);
     return t;
   }
 
@@ -136,11 +140,14 @@ export class TargetField {
       }
       if (t.state === 'flung') this._knock(t, knocks);
       if (pull && t.state === 'live') this._pull(t, pull, px, py, dt);
+      this._marks.get(t)?.update(t, dt);
     }
     for (let i = this.list.length - 1; i >= 0; i--) {
       const t = this.list[i];
       if (t && !t.alive) {
         this._release(t);
+        this._marks.get(t)?.destroy();
+        this._marks.delete(t);
         t.destroy();
         this.list.splice(i, 1);
       }
