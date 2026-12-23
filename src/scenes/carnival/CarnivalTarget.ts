@@ -32,6 +32,7 @@ import {
 import { FLIGHT, TRAIL_EVERY_S, type Reaction } from './reactions.data';
 import { recoilFor, wobbleRot } from './impact/impactRules';
 import { capHp } from './impact/soakRules';
+import { hitCapCut } from './hitcap/hitCapRules';
 import type { TargetDef } from './targets.data';
 
 export type TargetState = 'live' | 'flung' | 'dying';
@@ -120,7 +121,7 @@ export class CarnivalTarget {
             .setScale(BAKED_SCALE)
             .setVisible(false)
         : null;
-    this.maxHp = hpOverride ?? capHp(def.hp, hpScale, def.shield, def.kind);
+    this.maxHp = hpOverride ?? capHp(def.hp, hpScale, def.shield, def.kind, hitCapCut());
     this.hp = this.maxHp;
     this.tf = hpOverride === undefined ? makeTransform(scene, def, key, this.maxHp) : null;
     if (this.tf) this._swap(this.tf.initialKey((k) => scene.textures.exists(k)));

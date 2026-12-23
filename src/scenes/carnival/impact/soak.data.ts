@@ -1,13 +1,16 @@
 /** Every number of a splash that does not finish its target (the soak), and of the send-off when one does. */
 
+import { HIT_CAP } from '../hitcap/hitCap.data';
+import { TRICKLE_POOL } from '../hitcap/hitCapRules';
+
 export const SOAK = {
-  /** The most splashes anything but a boss ever needs (shield included); a giant, the big moment of a wave, may take more. */
-  maxSplashes: 6,
-  maxSplashesGiant: 8,
+  /** The most splashes anything but a boss ever needs (shield included): the hit cap's (`hitcap/hitCap.data.ts`), giants too. */
+  maxSplashes: HIT_CAP.max,
+  maxSplashesGiant: HIT_CAP.max,
   /** The recoil's force grows to this multiple by the last splash before the send-off. */
   boostMax: 1.5,
-  /** The share of a target's gold handed out across the splashes that do not finish it; the send-off pays the rest. */
-  hitPool: 0.4,
+  /** The share of a target's gold handed out across the splashes that do not finish it (the hit cap's `TRICKLE_POOL`). */
+  hitPool: TRICKLE_POOL,
   /** A fully soaked picture is tinted this (multiplied over it: darker and bluer), and sags by this share of its height. */
   wetTint: 0x96c4f0,
   droop: 0.1,
@@ -20,14 +23,16 @@ export const SOAK = {
   dropsMax: 9,
 } as const;
 
-/** The row of drops under the target just splashed: how many, how long it shows, where it sits. */
+/** The row of drops over the target just splashed (its health cue): how many, how long it shows, where it sits. */
 export const PIPS = {
   min: 2,
-  max: 5,
-  showMs: 1500,
+  max: 4,
+  showMs: 2400,
+  /** The row goes under the body instead when over it would come nearer the top edge (and the HUD) than this, px. */
+  topClearPx: 150,
   fadeMs: 400,
   gapPx: 26,
-  /** Under the body by this share of its size, plus px. */
+  /** Off the body's centre by this share of its size, plus px. */
   dropShare: 0.5,
   dropPx: 18,
   /** The drop just filled swells by this and settles in `popMs`. */

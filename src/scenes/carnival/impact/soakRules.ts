@@ -9,13 +9,23 @@ import type { Reaction } from '../reactions.data';
 import { SOAK_HIT_GOLD } from '../splash.data';
 import type { BehaviourId, TargetKind } from '../targets.data';
 import { BONK, PIPS, SENDOFF, SOAK } from './soak.data';
+import { bodyHits, exitShare, trickleGold } from '../hitcap/hitCapRules';
 
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 
-/** The hit points a target is given: its own times the wave's scale, but never more splashes (shield included) than the cap. */
-export function capHp(hp: number, scale: number, shield: number, kind: TargetKind): number {
-  const cap = kind === 'giant' ? SOAK.maxSplashesGiant : SOAK.maxSplashes;
-  return Math.max(1, Math.min(Math.ceil(hp * scale), cap - shield));
+/**
+ * The hit points a target is given: the hit cap's (`hitcap/hitCapRules.ts`): one-hit creatures stay
+ * one hit, heavier ones grow with the wave but never past `HIT_CAP.max` splashes (shield included),
+ * one fewer with a strong launcher (`cut`). Every kind, giants included, is capped the same.
+ */
+export function capHp(
+  hp: number,
+  scale: number,
+  shield: number,
+  _kind: TargetKind,
+  cut = 0,
+): number {
+  return bodyHits(hp, shield, scale, cut);
 }
 
 /** How wet a target is after `taken` of `total` splashes: 0 dry, 1 when one more sends it off. */
@@ -30,13 +40,12 @@ export function hitBoost(taken: number, total: number): number {
 
 /** Gold for one splash that does not finish a target worth `base` needing `total`: an even share of the pool, never under a soak's. */
 export function softGold(base: number, total: number): number {
-  if (total <= 1) return SOAK_HIT_GOLD;
-  return Math.max(SOAK_HIT_GOLD, Math.round((base * SOAK.hitPool) / (total - 1)));
+  return trickleGold(base, total, SOAK_HIT_GOLD);
 }
 
 /** The share of its gold a target's send-off pays: all of it for a one-hit target, the rest of the pool otherwise. */
 export function finalShare(total: number): number {
-  return total <= 1 ? 1 : 1 - SOAK.hitPool;
+  return exitShare(total);
 }
 
 /** The step of the note ladder (0 to `steps` - 1) for splash `taken` of `total`: it only ever climbs, and the send-off is the top. */

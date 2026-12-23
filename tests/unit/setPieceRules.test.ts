@@ -55,7 +55,7 @@ describe('set pieces: who they are', () => {
     }
   });
 
-  it('never needs more than 6 splashes (8 for giants) with its shield counted', () => {
+  it('never needs more than the hit cap (4 splashes) with its shield counted', () => {
     for (const s of SET_PIECES) expect(s.hp + s.shield).toBeLessThanOrEqual(SOAK.maxSplashes);
     for (const d of SET_PIECE_TARGETS)
       expect(capHp(d.hp, 3, d.shield, d.kind) + d.shield).toBeLessThanOrEqual(

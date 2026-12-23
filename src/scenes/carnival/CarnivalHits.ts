@@ -96,6 +96,7 @@ export class CarnivalHits {
     const c = this._c;
     const boss = c.boss();
     if (t.isBoss && boss) return this._hitBoss(boss, px, py, dx, dy, perfect);
+    if (!t.isBoss && t.state !== 'live') return; // already spinning off: nothing more, never paid twice
     const q: Quality = perfect ? 'bullseye' : qualityOf(off, t.hitRadius);
     const paid = (g: number): number => this.pay(g, px, py);
     if (t.shield > 0) {
