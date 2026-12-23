@@ -45,6 +45,8 @@ export class SlingControl implements Scheme {
     dist: number;
   } | null = null;
   private _clock = 0;
+  /** Until this time the band hangs slack (Granny's hands were hit) and a release throws nothing. */
+  private _slackUntil = 0;
   /** The last creak played in this pull (they rise with the power; the ready chime is one past the last). */
   private _creak = 0;
   /** Where the muzzle stood before any pull: the rig's look point is measured from here. */
@@ -80,6 +82,7 @@ export class SlingControl implements Scheme {
     const up = (p: Phaser.Input.Pointer): void => {
       if (p.id !== this._id) return;
       this._id = null;
+      if (_scene.time.now < this._slackUntil) return this._clear();
       // The release uses what the preview last showed, so the ring and the shot always agree.
       const pull = this._pull ?? this._read(this._finger);
       if (pull.active) this._line.fired();
@@ -201,6 +204,7 @@ export class SlingControl implements Scheme {
         this._scene.time.now,
       );
     }
+    if (this._scene.time.now < this._slackUntil) return this._clear();
     this._felt = {
       x: smoothStep(this._felt.x, this._finger.x, dtMs, CTL.smoothMs),
       y: smoothStep(this._felt.y, this._finger.y, dtMs, CTL.smoothMs),
@@ -263,6 +267,15 @@ export class SlingControl implements Scheme {
       this._dripAt = this._clock;
       this._fire.water?.drip(hang.x, hang.y, tint);
     }
+  }
+
+  /** Granny's hands were hit: the band goes slack for a moment and the pull builds again from nothing (the finger keeps its drag). */
+  drop(): void {
+    if (this._id === null) return;
+    this._downAt = this._scene.time.now;
+    this._slackUntil = this._downAt + CTL.dropSlackMs;
+    this._creak = 0;
+    this._clear();
   }
 
   /** A drag-back is under way (the mouse scheme hides its own ring). */

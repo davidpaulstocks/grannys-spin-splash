@@ -163,6 +163,8 @@ export const LOOM = {
   fallbackPx: 76,
   /** At most this many are followed at once. */
   cap: 3,
+  /** The floor is this far above the view's bottom edge, px (where the missile pool lands its missiles). */
+  floorInsetPx: 50,
 } as const;
 
 /** The slam: the last lunge onto the hands, the flattened hold, the burst. */
@@ -229,8 +231,9 @@ export const BREAK = {
   gravity: 1300,
   spin: 6,
   lifeMs: 700,
-  /** The big broken heart at the hands is this many times a row heart. */
+  /** The big broken heart at the hands is this many times a row heart, and starts at least this far above the bottom edge, px. */
   bigScale: 2.6,
+  bigLiftPx: 150,
   /** Crumbs of the heart. */
   crumbs: 6,
   /** The row shudders: px, Hz, ms. */
@@ -248,9 +251,11 @@ export const HEAL = {
   edgeMs: 520,
   colour: COLOUR.mintGreen,
   gold: COLOUR.sunnyGold,
-  /** The glow on the hands, ms, and the sparkles round the mended heart. */
+  /** The glow on the hands and on the mended heart, ms, the hands' glow width, px, and the sparkles round the heart. */
   glowMs: 480,
   glowAlpha: 0.6,
+  handsGlowPx: 380,
+  handsGlowDepth: 42,
   sparkles: 10,
 } as const;
 

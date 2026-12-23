@@ -31,6 +31,8 @@ import {
   WIDE_POSE_SHARE,
 } from '../../carnival/rig/launcherRules';
 import { releaseKick, tension } from '../../carnival/rig/slingFeelRules';
+import { KNOCK } from '../../carnival/jeopardy/damageFeel.data';
+import { rigKnock, type KnockPose } from '../../carnival/jeopardy/damageFeelRules';
 
 import { RIG_MUZZLE_X } from './rigMuzzles.data';
 
@@ -85,6 +87,11 @@ export class BarrelRig {
   /** Extra px back along the barrel and extra height this frame (the pull's pose and the release's lunge). */
   private _back = 0;
   private _stretch = 0;
+  /** A hit on the hands (when, how hard, which way they tip), the pose it gives this frame, and how far a knocked-out Granny's hands have sunk. */
+  private _knock = { at: -1e9, k: 0, side: 1 };
+  private _hit: KnockPose | null = null;
+  private _slump = 0;
+  private _slumpTo = 0;
   private readonly _now: () => number;
   private readonly _forks: ReturnType<typeof launcherForks>;
 
@@ -126,7 +133,7 @@ export class BarrelRig {
   private _place(): void {
     const pose = launcherPose(this._shown, this._share);
     const full = this._fullHeight() * this._foreshorten;
-    const height = full * pose.squash * (1 + this._stretch);
+    const height = full * pose.squash * (1 + this._stretch) * (1 - (this._hit?.squash ?? 0));
     const width = (this._image.width / this._image.height) * full * pose.widen;
     this._image.setDisplaySize(width / (1 + this._stretch * 0.5), height);
     const p = this._pivot;
@@ -137,6 +144,9 @@ export class BarrelRig {
   update(aimX: number, aimY: number): void {
     this._slide = rigSlide(aimX - view.centreX);
     this._pose();
+    this._hit = rigKnock(this._now() - this._knock.at, this._knock.k);
+    this._slump += (this._slumpTo - this._slump) * KNOCK.slumpEase;
+    const down = (this._hit?.downPx ?? 0) + this._slump * this._fullHeight() * KNOCK.slump;
     const q = this._pivot;
     const dist = Math.hypot(aimX - q.x, q.y - aimY);
     this._foreshorten = Math.max(
@@ -150,11 +160,11 @@ export class BarrelRig {
     const back = this._back;
     // Near a full pull the frame shivers with the strain.
     const shiver = Math.sin(this._now() * 0.085) * 0.014 * tension(this._shown);
-    this._image.setRotation(this._turn + shiver);
-    // The kick pushes the picture back along its own barrel (down the screen as it turns).
+    this._image.setRotation(this._turn + shiver + (this._hit?.tiltRad ?? 0) * this._knock.side);
+    // The kick pushes the picture back along its own barrel (down the screen as it turns); a hit shoves it straight down.
     this._image.setPosition(
       p.x - Math.sin(this._turn) * (this._kick + back),
-      p.y + Math.cos(this._turn) * (this._kick + back),
+      p.y + Math.cos(this._turn) * (this._kick + back) + down,
     );
     this._fade(aimX, aimY);
   }
@@ -204,6 +214,23 @@ export class BarrelRig {
     const now = this._now();
     if (now - this._let.at < 60 && this._let.f > 0) this._snapAt = now;
     else if (now - this._snapAt > 200) this._kick = RIG_KICK_PX;
+  }
+
+  /** Something hit Granny's hands: they are shoved down, tip toward `side` (-1 left, 1 right) and wobble back. */
+  knock(strength: number, side = 1): void {
+    this._knock = { at: this._now(), k: strength, side: side < 0 ? -1 : 1 };
+  }
+
+  /** A knocked-out Granny's hands sink (true) until she is back (false). */
+  setSlump(on: boolean): void {
+    this._slumpTo = on ? 1 : 0;
+  }
+
+  /** Where Granny's hands are on screen: part of the way up the picture that shows above the bottom edge. */
+  hands(): { x: number; y: number } {
+    const p = this._pivot;
+    const top = p.y - this._fullHeight();
+    return { x: p.x, y: view.bottom - (view.bottom - top) * KNOCK.handsShare };
   }
 
   /** Where the band is tied (the fork or bow tips), on screen; null when the picture has none marked. */

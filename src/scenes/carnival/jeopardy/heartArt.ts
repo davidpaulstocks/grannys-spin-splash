@@ -34,7 +34,7 @@ const EDGE_W = 160;
 const EDGE_H = 90;
 const EDGE_STEPS = 9;
 const EDGE_BAND = 7;
-const HEART_RED = 0xe0344f;
+export const HEART_RED = 0xe0344f;
 const POINTS = 44;
 
 /** The classic heart curve as points, `r` px across from the middle. */
