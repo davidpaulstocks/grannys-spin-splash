@@ -178,6 +178,7 @@ export class LossGloat {
     if (!this._kind) return;
     this._t += delta;
     this._dim?.setAlpha(GLOAT.dimAlpha * Math.min(1, this._t / 200));
+    this._h.quietLure();
     if (this._kind === 'outlasted') {
       // The world holds still behind the taunt, as it does behind the knock-out's card.
       const s = this._h.state;

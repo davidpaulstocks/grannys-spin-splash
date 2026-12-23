@@ -19,6 +19,7 @@ interface SceneParts {
   _arc: ArcStage | null;
   _boss: CarnivalBoss | null;
   _rig: BarrelRig | null;
+  _lane4: { reset(): void } | null;
 }
 
 export interface WinHost {
@@ -32,6 +33,8 @@ export interface WinHost {
   boss(): CarnivalBoss | null;
   /** The top of Granny's launcher on screen, or null with no launcher. */
   rigTop(): number | null;
+  /** Holds the idle lure back (the game's own demonstration shot has no place in a cut-scene). */
+  quietLure(): void;
   /** The freed singer's own picture on the stage (so the moment can take over from it), or null. */
   stageSinger(): Phaser.GameObjects.Image | null;
 }
@@ -54,6 +57,7 @@ export function winHost(scene: Phaser.Scene): WinHost {
       const m = rig.muzzle();
       return Math.min(m.y, f?.l.y ?? m.y, f?.r.y ?? m.y) - 8;
     },
+    quietLure: () => s._lane4?.reset(),
     stageSinger: () =>
       (s._arc as unknown as { _creature?: { image: Phaser.GameObjects.Image | null } } | null)
         ?._creature?.image ?? null,

@@ -168,6 +168,7 @@ export class WinMoment {
     const p = this._p;
     if (!this.active || !p) return false;
     this._c.t += dtMs;
+    this._h.quietLure();
     const t = this._c.t;
     const f = winFrame(this._c);
     const closing = p.hasNext ? 0 : f.dive;
@@ -206,10 +207,14 @@ export class WinMoment {
     return f.done;
   }
 
-  /** Takes everything away (the next world, or the next round here, follows). */
+  /**
+   * The moment is over. With a next world the scene restarts on the next frame: the last picture (that
+   * world, under its opening sky) is left standing for the frame in between, and goes with the scene.
+   * At the journey's end the next round begins here, so everything is taken away now.
+   */
   hide(): void {
     this.active = false;
-    this._clear();
+    if (!this._p?.hasNext) this._clear();
   }
 
   private _clear(): void {
@@ -226,6 +231,7 @@ export class WinMoment {
   destroy(): void {
     this._scene.input.off('pointerdown', this._press);
     this._scene.input.keyboard?.off('keydown-SPACE', this._press);
-    this.hide();
+    this.active = false;
+    this._clear();
   }
 }

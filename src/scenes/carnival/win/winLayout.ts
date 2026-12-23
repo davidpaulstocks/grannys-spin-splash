@@ -47,6 +47,8 @@ const HUD_STRIP_PX = 96;
 const EDGE_PX = 20;
 /** The room the three stars take over the singer's head. */
 const STARS_ROOM = 70;
+/** The room the coin tally takes under its feet. */
+const TALLY_ROOM = 62;
 /** Where the launcher the cage gave is held up, from the view's centre (the prize's own numbers: `prizeRules.PRIZE_SHOW`). */
 export const PRIZE_SPOT = { portraitX: 190, landscapeX: 240, lift: 120, halfW: 115 } as const;
 /** The launcher's top when no launcher is drawn, from the view's bottom (upright). */
@@ -57,12 +59,18 @@ export function winLayout(v: WinView, rigTop: number | null, hasPrize: boolean):
   const cy = v.top + v.height / 2;
   const bottom = v.top + v.height;
   if (v.portrait) {
-    const h = Math.min((v.width - EDGE_PX * 2) / CARD_ASPECT, v.height * 0.275);
-    const w = h * CARD_ASPECT;
-    const heroH = Math.min(240, Math.max(180, v.height * 0.15));
+    const heroH = Math.min(240, Math.max(170, v.height * 0.14));
     const figureH = v.height >= 1400 ? 100 : 86;
     const feetY = (rigTop ?? bottom - RIG_TOP_FROM_BOTTOM.portrait) - 26;
     const pitch = (v.width - EDGE_PX * 2 - SHELF_PAD * 2) / 7;
+    // The card takes what the singer (with its stars and tally) and the band leave between the HUD and the shelf.
+    const open = feetY - figureH - SHELF_OVER - (v.top + HUD_STRIP_PX);
+    const h = Math.min(
+      (v.width - EDGE_PX * 2) / CARD_ASPECT,
+      v.height * 0.275,
+      open - STARS_ROOM - heroH - TALLY_ROOM,
+    );
+    const w = h * CARD_ASPECT;
     const cardY = v.top + HUD_STRIP_PX + h / 2;
     // Level with the launcher held up beside it, but always clear of the card (its stars too).
     const heroMid = Math.max(cy - PRIZE_SPOT.lift, cardY + h / 2 + STARS_ROOM + heroH / 2);

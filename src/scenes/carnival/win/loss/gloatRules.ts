@@ -23,7 +23,7 @@ export const GLOAT = {
   hopPx: 30,
   leanRad: 0.17,
   /** Where he gloats, as shares of the playing field (x from its left, y from its top). */
-  spot: { x: 0.5, y: 0.42 },
+  spot: { x: 0.5, y: 0.47 },
   /** The world behind him darkens this much, so he is the only thing lit. */
   dimAlpha: 0.5,
   /** The rematch's head start: this share of his full health comes off (at least one hit, and he always keeps one). */

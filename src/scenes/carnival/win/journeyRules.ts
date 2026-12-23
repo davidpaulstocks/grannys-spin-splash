@@ -128,3 +128,19 @@ export function villainSpot(to: Pt): Pt {
 export function journeyIndex(placeId: string): number {
   return MAP_PLACES.findIndex((p) => p.id === placeId);
 }
+
+/** A picture: its texture key and its file. */
+export interface Picture {
+  readonly key: string;
+  readonly path: string;
+}
+
+/** A hop's map pictures: in colour, and the pencil drawing of the same window (`tools/cut-journey.py`). */
+export const journeyPicture = (hop: number): Picture => ({
+  key: `win_journey_${hop}`,
+  path: `sprites/map/journey_${hop}.webp`,
+});
+export const pencilPicture = (hop: number): Picture => ({
+  key: `win_journey_${hop}_p`,
+  path: `sprites/map/journey_${hop}_p.webp`,
+});
