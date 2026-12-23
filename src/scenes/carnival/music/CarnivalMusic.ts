@@ -6,7 +6,6 @@
  */
 
 import { SPRAY_CONTOUR } from '../../../audio/orchestra/conductorTuning';
-import type { InstrumentId } from '../../../audio/orchestra/score.types';
 import type { OrchestraPort } from './orchestraPort';
 import { playAnticipation, playClosingChord } from '../../../audio/orchestra/setPieces';
 import {
