@@ -191,5 +191,33 @@
       [0.7, 0.11, 0.755, 0.2, "c"]
     ],
     "looked": true
+  },
+  "paper_plane_launcher": {
+    "looked": true
+  },
+  "cricket_bat_blaster": {
+    "looked": true
+  },
+  "tea_kettle_torrent": {
+    "ties": {
+      "a": [0.477, 0.35, 0.55, 0.35],
+      "b": [0.479, 0.35, 0.549, 0.35],
+      "c": [0.1, 0.35, 0.927, 0.35]
+    },
+    "looked": true
+  },
+  "bowling_ball_blaster": {
+    "looked": true
+  },
+  "strike_popper": {
+    "looked": true
+  },
+  "hot_rod_hose": {
+    "ties": {
+      "a": [0.247, 0.221, 0.769, 0.223],
+      "b": [0.188, 0.265, 0.828, 0.267],
+      "c": [0.1, 0.193, 0.911, 0.191]
+    },
+    "looked": true
   }
 }
