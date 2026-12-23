@@ -6,6 +6,7 @@ import { BAKED_SCALE, bakeGraphics } from '../../../utils/bake';
 import { COLOUR, COLOUR_HEX } from '../../../utils/colour';
 import { textStyle } from '../../../utils/typography';
 import { keepPlaced, view } from '../../../utils/view';
+import { hudBottom } from '../hud/hudLayout';
 import { CTL } from './controls.data';
 import { claim, unclaim } from './schemeTypes';
 import { nextVariant, type CtlVariant } from './variant';
@@ -46,7 +47,8 @@ export class CtlSwitch {
     scene.input.on('pointerupoutside', up);
     keepPlaced(scene, () => {
       const x = view.left + CTL.switchEdgePx + CTL.switchPx / 2;
-      const y = view.top + 170;
+      // Under the HUD's cage, clear of it (`hud/hudLayout.ts`).
+      const y = hudBottom(view) + CTL.switchEdgePx + CTL.switchPx / 2;
       this._img.setPosition(x, y);
       this._zone.setPosition(x, y);
       this._label.setPosition(view.centreX, view.top + 120);

@@ -1,6 +1,6 @@
 /**
  * Wires the road to a carnival scene that has just been built (called once from `announceReady`): the
- * rail in the HUD strip, its pictures fetched behind the play, and on a returning player's launch the
+ * rail in the HUD strip (only with `?arm=rail:on`), its pictures fetched behind the play, and on a returning player's launch the
  * welcome back (the map card alone) before the cold open. `stepAsideForWin` is the end-of-place
  * moment's one hook: the rail steps aside, so the map card is the only progress picture on screen.
  * `queueWelcomeArt` puts the welcome's pictures on the world's own loader, so they are in on its first
@@ -9,7 +9,7 @@
 
 import Phaser from 'phaser';
 
-import { winOn } from '../../../systems/btFactors';
+import { railOn, winOn } from '../../../systems/btFactors';
 import { bandCompleted } from '../../../systems/funnelRoad';
 import { saveManager } from '../../../systems/SaveManager';
 import { setDebugHook } from '../../../utils/debugHook';
@@ -51,8 +51,9 @@ export function attachProgress(scene: Phaser.Scene): void {
   const done = doneIndices(saveManager.load());
   const ahead = RAIL.maxAhead[view.portrait ? 'portrait' : 'landscape'];
   fetchRoadPictures(scene, roadPictures(index, ahead + 1));
-  // The rail belongs to the cut-down HUD: with the cuts off the chain meter and the wave dots are back up there.
-  const rail = simpleOn() ? new ProgressRail(h, index, done) : null;
+  // The rail is out of the HUD (the journey is on the end-of-place map card); `?arm=rail:on` brings it
+  // back, in the cut-down HUD only (with the cuts off the chain meter and the wave dots are up there).
+  const rail = simpleOn() && railOn() ? new ProgressRail(h, index, done) : null;
   if (rail) RAILS.set(scene, rail);
   let welcome = welcomeDue(h.placeId) ? new WelcomeBack(h, index, done, rail) : null;
   // Once a session, whatever the first world was: a later world (or a turned phone) has none.

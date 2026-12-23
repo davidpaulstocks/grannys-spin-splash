@@ -5,22 +5,11 @@
  * shown. No words anywhere. Prices are in `launcherEconomy.data.ts`.
  */
 
-/** The bar and the picture, logical px; upright they are a little smaller. */
+/** The bar and the picture (where they sit and how big: `hud/hud.data.ts`, `HUD.launcher`). */
 export const BAR = {
-  /** The picture's ring: its radius and the width of its rarity rim. */
-  ringR: { landscape: 40, portrait: 38 },
+  /** The width of the ring's rarity rim and of the bar's frame. */
   rimPx: 6,
-  /** The bar: its length and thickness, the gap to the ring, and the frame's width. */
-  barW: { landscape: 150, portrait: 128 },
-  barH: 22,
-  gapPx: 10,
   framePx: 4,
-  /** Off the view's right edge, and under the hearts' row (`HeartHud`: 22 px down, 40 or 44 tall). */
-  rightPx: 22,
-  heartsBottom: { landscape: 62, portrait: 66 },
-  belowHeartsPx: 14,
-  /** Kept this far from the boss's bar (it would cross it upright, so there it sits under it). */
-  bossGapPx: 12,
   /** Over the world and its creatures, under the hearts (71) and the big shout (72). */
   depth: 69,
   /** The launcher is a shadow until the bar is this full, then it shows in its colours. */

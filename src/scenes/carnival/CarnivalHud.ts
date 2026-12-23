@@ -1,4 +1,8 @@
-/** The carnival's HUD: gold counter, chain meter, wave pips, boss bar and the one big shout. */
+/**
+ * The carnival's HUD: the boss bar and the one big shout (and, with the cuts or the launcher shop off,
+ * the old gold counter, chain meter and wave pips). With the shop on, the next launcher's gold bar is the
+ * coin feedback (`hud/hud.data.ts`): there is no counter in play, and coins taken leave from the bar.
+ */
 
 import Phaser from 'phaser';
 
@@ -10,14 +14,15 @@ import { textStyle } from '../../utils/typography';
 import { view } from '../../utils/view';
 import { ART } from './carnivalArt';
 import { bakeCarnivalCoins } from './coins/carnCoinArt';
-import { BOSS_BAR_H, BOSS_BAR_RIM_PX, bossBarLayout } from './bossBarRules';
+import { BOSS_BAR_H, BOSS_BAR_RIM_PX, BOSS_NAME_MAX_W, bossBarLayout } from './bossBarRules';
 import { BossBarTrail } from './BossBarTrail';
 import { WAVES_PER_ROUND } from './carnival.data';
 import { BannerQueue, bannerRank, type BannerAsk } from './words/bannerRules';
 import { setBannerBand } from './words/bannerBand';
 import { keepBanner } from './verb/simpleRules';
 import { setBannerShout } from './words/bannerShout';
-import { simpleOn } from './verb/verbArms';
+import { prizeOn, simpleOn } from './verb/verbArms';
+import { launcherLayout } from './hud/hudLayout';
 
 const DEPTH = 70;
 const MARGIN = 22;
@@ -59,6 +64,8 @@ export class CarnivalHud {
   private _clear = false;
   /** Kept simple (`?arm=simple:on`): the coin counter and the boss bar are the whole HUD. */
   private readonly _simple = simpleOn();
+  /** The launcher shop's gold bar shows the coins (`prize`, on for the Carnival): no counter. */
+  private readonly _counterOn = !prizeOn();
 
   constructor(scene: Phaser.Scene) {
     setBannerShout((text, colour, ms) => this.shout(text, colour, ms));
@@ -67,10 +74,12 @@ export class CarnivalHud {
     this._coin = scene.add
       .image(left + 20, top + 22, bakeCarnivalCoins(scene).hud)
       .setDepth(DEPTH)
-      .setScale(BAKED_SCALE * 1.7);
+      .setScale(BAKED_SCALE * 1.7)
+      .setVisible(this._counterOn);
     this._gold = new GlyphRow(scene, left + 50, top + 22, 'displayM', '#FFC93C', '#1F2138', 'left')
       .setText('0')
-      .setDepth(DEPTH);
+      .setDepth(DEPTH)
+      .setVisible(this._counterOn);
     const cx = view.centreX;
     this._chainText = new GlyphRow(scene, cx, top + 18, 'displayL', '#F5F2E8', '#1F2138', 'centre')
       .setDepth(DEPTH)
@@ -135,9 +144,11 @@ export class CarnivalHud {
     for (const p of this._pips) p.y += dy;
   }
 
-  /** Where flying coins should go. */
+  /** Where flying coins go when nothing else takes them, and where coins taken leave from: the counter, or with no counter the gold bar's middle. */
   get counterPoint(): { x: number; y: number } {
-    return { x: this._coin.x, y: this._coin.y };
+    if (this._counterOn) return { x: this._coin.x, y: this._coin.y };
+    const l = launcherLayout(view);
+    return { x: l.barLeft + l.barW / 2, y: l.barY };
   }
 
   /** Bounces the counter (a coin arrived). */
@@ -192,21 +203,24 @@ export class CarnivalHud {
     this._bossUp = on;
     for (const p of this._pips) p.setVisible(!on && !this._clear && !this._simple);
     if (!on) return this._bossTrail.hide();
-    const l = bossBarLayout(view.left, view.right, view.top);
+    const l = bossBarLayout(view.left, view.right, view.top, view.portrait);
     const rim = BOSS_BAR_RIM_PX * 2;
     this._bossRim.setPosition(l.cx, l.barY).setDisplaySize(l.width + 4 + rim, BOSS_BAR_H + rim);
     this._bossBack.setPosition(l.cx, l.barY).setDisplaySize(l.width + 4, BOSS_BAR_H);
     this._bossBar.setPosition(l.cx - l.width / 2, l.barY);
     this._bossShare = share;
     this._bossTrail.show(l, share);
-    this._bossName.setPosition(l.cx, l.nameY).setText(name);
+    this._bossName.setPosition(l.cx, l.nameY).setText(name).setScale(1);
+    // A long name is shrunk to fit over the bar (upright the bar is narrower: it sits beside the cage).
+    const fit = Math.min(BOSS_NAME_MAX_W, l.width) / Math.max(1, this._bossName.width);
+    if (fit < 1) this._bossName.setScale(fit);
   }
 
   /** The bar's health and its pop: drawn each frame so a hit's chunk drains and the bar jumps. */
   private _bossFrame(dtMs: number): void {
     if (!this._bossUp) return;
     const pop = this._bossTrail.update(dtMs);
-    const w = bossBarLayout(view.left, view.right, view.top).width;
+    const w = bossBarLayout(view.left, view.right, view.top, view.portrait).width;
     this._bossBar.setDisplaySize(Math.max(1, w * this._bossShare), (BOSS_BAR_H - 6) * (1 + pop));
   }
 
@@ -216,12 +230,12 @@ export class CarnivalHud {
     this._shownGold += (gold - this._shownGold) * COUNT_EASE;
     if (Math.abs(gold - this._shownGold) < 1) this._shownGold = gold;
     this._lastText += dtMs;
-    if (this._lastText >= TEXT_REFRESH_MS) {
+    if (this._lastText >= TEXT_REFRESH_MS && this._counterOn) {
       this._lastText = 0;
       this._gold.setText(fmt(this._shownGold));
     }
     this._pop = Math.max(0, this._pop - dtMs / 160);
-    this._coin.setScale(BAKED_SCALE * 1.7 * (1 + 0.35 * this._pop));
+    if (this._counterOn) this._coin.setScale(BAKED_SCALE * 1.7 * (1 + 0.35 * this._pop));
     const on = chain >= 2 && !this._clear && !this._simple;
     this._chainText.setVisible(on);
     this._chainBack.setVisible(on);

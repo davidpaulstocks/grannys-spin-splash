@@ -18,15 +18,20 @@ import {
 import { CALL } from '../../src/scenes/carnival/goal/goal.data';
 import { LOCK_THRESHOLDS } from '../../src/scenes/carnival/arc.data';
 import { bossBarLayout } from '../../src/scenes/carnival/bossBarRules';
+import { HUD } from '../../src/scenes/carnival/hud/hud.data';
+import { launcherStepsAsideForBoss } from '../../src/scenes/carnival/hud/hudLayout';
 
-/** The hearts' row (`HeartHud`): 22 px down, 40 (sideways) or 44 (upright) tall. */
-const HEARTS_BOTTOM = { landscape: 22 + 40, portrait: 22 + 44 };
+/** The hearts' row (`hud/hud.data.ts`): its bottom edge under the view's top. */
+const HEARTS_BOTTOM = {
+  landscape: HUD.topPx.landscape + HUD.hearts.sizePx.landscape,
+  portrait: HUD.topPx.portrait + HUD.hearts.sizePx.portrait,
+};
 
 describe('the next launcher bar', () => {
   it('sits under the hearts at the top right, clear of the bottom 40%, in both shapes of screen', () => {
     const wide = barLayout({ left: 0, right: 1280, top: 0, portrait: false });
     expect(wide.ringY - wide.ringR).toBeGreaterThan(HEARTS_BOTTOM.landscape);
-    expect(wide.ringX + wide.ringR).toBeLessThanOrEqual(1280 - BAR.rightPx + 0.5);
+    expect(wide.ringX + wide.ringR).toBeLessThanOrEqual(1280 - HUD.sidePx + 0.5);
     expect(wide.ringY + wide.ringR).toBeLessThan(720 * 0.6);
     expect(wide.barLeft).toBeGreaterThan(1280 / 2);
     const tall = barLayout({ left: 0, right: 720, top: 0, portrait: true });
@@ -35,7 +40,7 @@ describe('the next launcher bar', () => {
     expect(tall.barLeft).toBeGreaterThan(720 / 3);
   });
 
-  it('never crosses the boss bar: sideways it sits beside it, upright under it', () => {
+  it('never crosses the boss bar: sideways it sits beside it, upright it steps aside for it', () => {
     for (const v of [
       { left: 0, right: 1280, top: 0, portrait: false },
       { left: -140, right: 1420, top: 0, portrait: false },
@@ -43,10 +48,9 @@ describe('the next launcher bar', () => {
       { left: -160, right: 880, top: 0, portrait: true },
     ]) {
       const l = barLayout(v);
-      const boss = bossBarLayout(v.left, v.right, v.top);
+      const boss = bossBarLayout(v.left, v.right, v.top, v.portrait);
       const beside = boss.cx + boss.width / 2 < l.barLeft;
-      const below = l.ringY - l.ringR > boss.rimBottom;
-      expect(beside || below).toBe(true);
+      expect(beside || launcherStepsAsideForBoss(v)).toBe(true);
     }
   });
 

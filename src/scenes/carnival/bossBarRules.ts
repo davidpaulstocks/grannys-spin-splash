@@ -1,4 +1,10 @@
-/** Where the one boss bar sits (pure): name above a chunky bar, under the coin counter, clear of the boss's face. */
+/**
+ * Where the one boss bar sits (pure): name above a chunky bar, clear of the boss's face. Sideways it is
+ * centred near the top; upright it sits beside the caged singer under the hearts, in the next launcher's
+ * place (the launcher steps aside while a villain is out: `hud/hudLayout.ts`).
+ */
+
+import { HUD } from './hud/hud.data';
 
 /** Bar height in px: chunky enough to read at a glance on a phone. */
 export const BOSS_BAR_H = 30;
@@ -8,12 +14,14 @@ export const BOSS_BAR_MAX_W = 560;
 export const BOSS_BAR_SIDE_PX = 60;
 /** Gap between the bar's rim and the name above it, px. */
 export const BOSS_NAME_GAP_PX = 6;
-/** Distance from the view's top to the bar's centre: under the coin counter (which ends near 52 px) and the name. */
+/** Distance from the view's top to the bar's centre (sideways): under the name, clear of the hearts at the top right. */
 export const BOSS_BAR_TOP_PX = 128;
 /** Outline around the bar, px each side. */
 export const BOSS_BAR_RIM_PX = 5;
 /** Height the name text takes, px (displayM). */
 export const BOSS_NAME_H = 38;
+/** Widest the name is drawn, px: a longer one is shrunk to fit (`CarnivalHud`). */
+export const BOSS_NAME_MAX_W = 360;
 
 export interface BossBarLayout {
   readonly cx: number;
@@ -26,13 +34,32 @@ export interface BossBarLayout {
   readonly rimBottom: number;
 }
 
-/** The bar's place for a view spanning `left`..`right` from `top`. */
-export function bossBarLayout(left: number, right: number, top: number): BossBarLayout {
-  const width = Math.min(BOSS_BAR_MAX_W, right - left - BOSS_BAR_SIDE_PX * 2);
-  const barY = top + BOSS_BAR_TOP_PX;
+/** Upright: from the view's top to the bar's centre, under the hearts' row and the name. */
+const PORTRAIT_BAR_TOP_PX =
+  HUD.topPx.portrait +
+  HUD.hearts.sizePx.portrait +
+  HUD.bossGapPx +
+  BOSS_NAME_H +
+  BOSS_NAME_GAP_PX +
+  BOSS_BAR_RIM_PX +
+  BOSS_BAR_H / 2;
+
+/** The bar's place for a view spanning `left`..`right` from `top` (`portrait`: an upright screen). */
+export function bossBarLayout(
+  left: number,
+  right: number,
+  top: number,
+  portrait = false,
+): BossBarLayout {
+  // Upright the bar keeps right of the cage's column; sideways it is centred.
+  const spanLeft = portrait ? left + HUD.sidePx + HUD.cage.columnPx + HUD.bossGapPx : left;
+  const spanRight = portrait ? right - HUD.sidePx : right;
+  const side = portrait ? 0 : BOSS_BAR_SIDE_PX;
+  const width = Math.min(BOSS_BAR_MAX_W, spanRight - spanLeft - side * 2);
+  const barY = top + (portrait ? PORTRAIT_BAR_TOP_PX : BOSS_BAR_TOP_PX);
   const nameY = barY - BOSS_BAR_H / 2 - BOSS_BAR_RIM_PX - BOSS_NAME_GAP_PX - BOSS_NAME_H / 2;
   return {
-    cx: (left + right) / 2,
+    cx: (spanLeft + spanRight) / 2,
     width,
     barY,
     nameY,
@@ -47,8 +74,10 @@ export const BOSS_HEAD_SHARE = 0.46;
 export const BOSS_HEAD_GAP_PX = 10;
 
 /** The highest a boss's centre may sit so its head stays below the bar (the bar is the only thing over the top). */
-export function bossMinCentreY(top: number, size: number): number {
-  return bossBarLayout(0, 1, top).rimBottom + BOSS_HEAD_GAP_PX + size * BOSS_HEAD_SHARE;
+export function bossMinCentreY(top: number, size: number, portrait = false): number {
+  return (
+    bossBarLayout(0, 1000, top, portrait).rimBottom + BOSS_HEAD_GAP_PX + size * BOSS_HEAD_SHARE
+  );
 }
 
 /**

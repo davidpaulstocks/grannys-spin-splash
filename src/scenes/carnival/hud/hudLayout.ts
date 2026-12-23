@@ -1,0 +1,169 @@
+/**
+ * Where the Carnival's in-play HUD sits (pure, unit-tested by `tests/unit/hudLayout.test.ts`): the
+ * caged singer top left, the hearts top right, the next launcher and its gold bar under the hearts, and
+ * the boss bar. Every piece reads its place from here, so the test that nothing overlaps checks the
+ * real thing. Numbers are `hud.data.ts`'s.
+ */
+
+import { CAGE_ASPECT, PADLOCK_HEIGHT_SHARE, PADLOCK_X_SHARES, PADLOCK_Y_SHARE } from '../arc.data';
+import { BOSS_BAR_RIM_PX, BOSS_NAME_H, BOSS_NAME_MAX_W, bossBarLayout } from '../bossBarRules';
+import { LIT_SCALE, homeSpot } from '../cageLayout';
+import { TOP_STRIP_PX } from '../carnival.data';
+import { DOTS } from '../goal/goal.data';
+import { HUD } from './hud.data';
+
+/** The view, as the HUD needs it. */
+export interface HudView {
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly portrait: boolean;
+}
+
+/** A box by its top-left corner, logical px. */
+export interface HudRect {
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+}
+
+/** Where the next launcher's picture and its bar are drawn, logical px. */
+export interface LauncherLayout {
+  readonly ringX: number;
+  readonly ringY: number;
+  readonly ringR: number;
+  readonly barLeft: number;
+  readonly barW: number;
+  readonly barH: number;
+  readonly barY: number;
+}
+
+const k = (v: { readonly portrait: boolean }): 'portrait' | 'landscape' =>
+  v.portrait ? 'portrait' : 'landscape';
+
+/** Heart slots shown for `hearts` held of `max`: always three, a fourth only while it holds a heart. */
+export function heartSlots(hearts: number, max: number): number {
+  return Math.max(1, Math.min(max, Math.max(HUD.hearts.shown, hearts)));
+}
+
+/** The hearts' size and the row's top edge. */
+export function heartRow(v: HudView): { size: number; gap: number; top: number } {
+  return { size: HUD.hearts.sizePx[k(v)], gap: HUD.hearts.gapPx, top: v.top + HUD.topPx[k(v)] };
+}
+
+/** Heart slot `i`'s centre of `slots` shown: they fill from the left and the row hugs the right edge. */
+export function heartPoint(v: HudView, i: number, slots: number): { x: number; y: number } {
+  const r = heartRow(v);
+  const x = v.right - HUD.sidePx - r.size / 2 - (slots - 1 - i) * (r.size + r.gap);
+  return { x, y: r.top + r.size / 2 };
+}
+
+/** The hearts' row as a box. */
+export function heartsRect(v: HudView, slots: number): HudRect {
+  const r = heartRow(v);
+  const w = slots * r.size + (slots - 1) * r.gap;
+  return { x: v.right - HUD.sidePx - w, y: r.top, w, h: r.size };
+}
+
+/** The next launcher under the hearts (three heart slots' bottom), right-aligned, the bar to its left. */
+export function launcherLayout(v: HudView): LauncherLayout {
+  const L = HUD.launcher;
+  const ringR = L.ringR[k(v)];
+  const barW = L.barW[k(v)];
+  const r = heartRow(v);
+  const ringX = v.right - HUD.sidePx - ringR;
+  const ringY = r.top + r.size + L.belowHeartsPx + ringR;
+  const barLeft = ringX - ringR - L.gapPx - barW;
+  return { ringX, ringY, ringR, barLeft, barW, barH: L.barH, barY: ringY };
+}
+
+/** The launcher and its bar as one box. */
+export function launcherRect(v: HudView): HudRect {
+  const l = launcherLayout(v);
+  return {
+    x: l.barLeft,
+    y: l.ringY - l.ringR,
+    w: l.ringX + l.ringR - l.barLeft,
+    h: l.ringR * 2,
+  };
+}
+
+/** The cage at rest (`cageLayout.homeSpot`, which reads `hud.data`). */
+export function cageSpot(v: HudView): { x: number; y: number; h: number } {
+  return homeSpot({
+    left: v.left,
+    centreX: (v.left + v.right) / 2,
+    top: v.top + TOP_STRIP_PX,
+    bottom: v.top + 10000,
+    portrait: v.portrait,
+  });
+}
+
+/**
+ * Everything the cage group covers at its largest: the cage swollen while a padlock pops, with the ring
+ * of dots round its first padlock (`goal/CageGoal`, which keeps its dots until the padlock pops) and a
+ * dot's pop. The ring may reach into the side margin; the cage itself keeps to its column.
+ */
+export function cageGroupRect(v: HudView): HudRect {
+  const c = cageSpot(v);
+  const h = c.h * LIT_SCALE;
+  const w = h * CAGE_ASPECT;
+  const lockH = h * PADLOCK_HEIGHT_SHARE;
+  const ringR =
+    Math.max(DOTS.minRadiusPx, lockH * DOTS.radiusShare) + (DOTS.dotPx / 2) * (1 + DOTS.pop);
+  const lockDx = Math.abs((PADLOCK_X_SHARES[0] ?? 0.5) - 0.5) * w;
+  const lockY = c.y - h / 2 + h * PADLOCK_Y_SHARE;
+  const half = Math.max(w / 2, lockDx + ringR);
+  const top = c.y - h / 2;
+  const bottom = Math.max(c.y + h / 2, lockY + ringR);
+  return { x: c.x - half, y: top, w: half * 2, h: bottom - top };
+}
+
+/** The cage alone at its largest (swollen while a padlock pops): it keeps to the HUD's cage column. */
+export function cageBodyRect(v: HudView): HudRect {
+  const c = cageSpot(v);
+  const h = c.h * LIT_SCALE;
+  const w = h * CAGE_ASPECT;
+  return { x: c.x - w / 2, y: c.y - h / 2, w, h };
+}
+
+/** The boss's name and bar as two boxes (the name no wider than `nameW` nor the bar: `CarnivalHud` shrinks a long one). */
+export function bossRects(v: HudView, nameW = BOSS_NAME_MAX_W): { name: HudRect; bar: HudRect } {
+  const b = bossBarLayout(v.left, v.right, v.top, v.portrait);
+  const w = Math.min(nameW, b.width);
+  const half = b.rimBottom - b.barY;
+  const barW = b.width + 4 + BOSS_BAR_RIM_PX * 2;
+  return {
+    name: { x: b.cx - w / 2, y: b.nameTop, w, h: BOSS_NAME_H },
+    bar: { x: b.cx - barW / 2, y: b.barY - half, w: barW, h: half * 2 },
+  };
+}
+
+/** Upright, the boss bar takes the launcher's place while a villain is out: the launcher steps aside. */
+export function launcherStepsAsideForBoss(v: HudView): boolean {
+  return v.portrait;
+}
+
+/** Every HUD box on screen, named (`boss`: a villain is out). */
+export function hudRects(
+  v: HudView,
+  slots: number = HUD.hearts.shown,
+  boss = false,
+): { name: string; rect: HudRect }[] {
+  const out = [
+    { name: 'cage', rect: cageGroupRect(v) },
+    { name: 'hearts', rect: heartsRect(v, slots) },
+  ];
+  if (!boss || !launcherStepsAsideForBoss(v)) out.push({ name: 'launcher', rect: launcherRect(v) });
+  if (boss) {
+    const b = bossRects(v);
+    out.push({ name: 'bossName', rect: b.name }, { name: 'bossBar', rect: b.bar });
+  }
+  return out;
+}
+
+/** The lowest edge of the HUD outside a boss fight (a test build's control switch hangs under it). */
+export function hudBottom(v: HudView): number {
+  return Math.max(...hudRects(v).map((r) => r.rect.y + r.rect.h));
+}

@@ -86,6 +86,7 @@ export function btArms(): Record<string, string> {
   const out: Record<string, string> = {};
   for (const def of BT_FACTOR_DEFS) out[def.name] = btArmOf(def);
   out[AUTOFIRE_ARM.name] = resolveAutofireArm(pageSearch(), TEST_LINKS_ENABLED);
+  out[RAIL_ARM.name] = resolveRailArm(pageSearch(), TEST_LINKS_ENABLED);
   return out;
 }
 
@@ -127,4 +128,21 @@ export function resolveAutofireArm(address: string, links: boolean): string {
 
 export function autofireOn(): boolean {
   return resolveAutofireArm(pageSearch(), TEST_LINKS_ENABLED) === 'on';
+}
+
+/**
+ * The journey rail in play (`progress/ProgressRail`): taken out of the HUD (the owner, 2026-12-23:
+ * "too much going on there"), the journey shows on the end-of-place map card. Settled, never dealt:
+ * OFF, and `?arm=rail:on` in a test build brings the rail back.
+ */
+export const RAIL_ARM: ExperimentDef = { name: 'rail', arms: ['off', 'on'] };
+
+/** The `rail` arm for an address (pure): a forced arm in a test build, else off. */
+export function resolveRailArm(address: string, links: boolean): string {
+  const search = links ? address : '';
+  return forcedArms(search, [RAIL_ARM])[RAIL_ARM.name] ?? 'off';
+}
+
+export function railOn(): boolean {
+  return resolveRailArm(pageSearch(), TEST_LINKS_ENABLED) === 'on';
 }

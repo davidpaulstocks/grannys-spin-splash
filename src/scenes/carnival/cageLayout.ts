@@ -1,4 +1,7 @@
-/** Where the caged creature stands (pure, unit-tested): a small prize in a high corner, and a mid-sky spot for the climax. */
+/** Where the caged creature stands (pure, unit-tested): the goal in the HUD's top-left corner, and a mid-sky spot for the climax. */
+
+import { TOP_STRIP_PX } from './carnival.data';
+import { HUD } from './hud/hud.data';
 
 export interface CageSpot {
   readonly x: number;
@@ -14,22 +17,29 @@ export interface CageFrame {
   readonly portrait: boolean;
 }
 
-/** Corner cage height (px): well under the 120 to 150 px targets, so the shootable things are the biggest. */
-export const HOME_H = { landscape: 150, portrait: 140 } as const;
+/** Corner cage height (px): the HUD's goal, as big as its corner comfortably holds (`hud/hud.data.ts`). */
+export const HOME_H = HUD.cage.h;
 /** The climax cage is this much bigger than the corner cage (and only that: a comfortable shooting size). */
 export const FINAL_SCALE = 1.6;
 /** While a padlock is lit the cage swells a little (the old 1.6 made it the biggest thing on the stage). */
 export const LIT_SCALE = 1.22;
-const CORNER_INSET_PX = { landscape: 190, portrait: 100 } as const;
 const TOP_GAP_PX = 30;
 /** The climax cage's centre sits this share of the field below its top, so a lane of sky lies between it and the blaster. */
 const FINAL_TOP_SHARE = 0;
 
-/** The corner the cage waits in: top-left, under the coin counter. */
+/**
+ * The corner the cage waits in: top-left, in the middle of the HUD's cage column, its top (even swollen
+ * while a padlock is lit) at the HUD's top line. `f.top` is the field's top, `TOP_STRIP_PX` under the view's.
+ */
 export function homeSpot(f: CageFrame): CageSpot {
   const k = f.portrait ? 'portrait' : 'landscape';
   const h = HOME_H[k];
-  return { x: f.left + CORNER_INSET_PX[k], y: f.top + TOP_GAP_PX + h / 2, h };
+  const viewTop = f.top - TOP_STRIP_PX;
+  return {
+    x: f.left + HUD.sidePx + HUD.cage.columnPx / 2,
+    y: viewTop + HUD.topPx[k] + (h * LIT_SCALE) / 2,
+    h,
+  };
 }
 
 /** The climax spot: upper-middle, never lower than the middle of the field. */

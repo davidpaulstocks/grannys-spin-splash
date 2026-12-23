@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   FINAL_SCALE,
   HOME_H,
+  LIT_SCALE,
   finalBottom,
   finalSpot,
   focusEase,
@@ -25,13 +26,16 @@ const land: CageFrame = { left: 0, centreX: 640, top: 70, bottom: 570, portrait:
 const port: CageFrame = { left: 0, centreX: 360, top: 70, bottom: 1130, portrait: true };
 
 describe('cage layout', () => {
-  it('keeps the waiting cage small and in the top-left corner', () => {
+  it('keeps the waiting cage in the top-left corner, under the notch even when it swells', () => {
     for (const f of [land, port]) {
       const h = homeSpot(f);
-      expect(h.h).toBeLessThan(150.1);
       expect(h.h).toBeLessThanOrEqual(f.portrait ? HOME_H.portrait : HOME_H.landscape);
       expect(h.x).toBeLessThan(f.centreX - 100);
-      expect(h.y - h.h / 2).toBeGreaterThanOrEqual(f.top);
+      // The field's top is 70 px under the view's; upright the top 56 px are the notch's.
+      const viewTop = f.top - 70;
+      expect(h.y - (h.h * LIT_SCALE) / 2).toBeGreaterThanOrEqual(
+        viewTop + (f.portrait ? 56 : 0) - 0.01,
+      );
     }
   });
   it('puts the climax cage upper-middle with a clear lane above the blaster', () => {

@@ -1,4 +1,8 @@
-/** The heart row, top-right (the mirror of the coin counter): whole hearts, a heart that flies to its slot, cracks as one is lost and beats at the last one. */
+/**
+ * The heart row, top-right (`hud/hudLayout.ts`): whole hearts, a heart that flies to its slot, cracks as
+ * one is lost and beats at the last one. Exactly the lives that can be held show: three slots, and a
+ * fourth (gentle mode's) only while it holds a heart, never as an empty slot (`heartSlots`).
+ */
 
 import type Phaser from 'phaser';
 
@@ -10,12 +14,9 @@ import { heartbeat, rowShake } from './damageFeelRules';
 import { bakeFeelArt } from './feelArt';
 import { HeartBreak } from './HeartBreak';
 import { HEART_ART, bakeHeartArt } from './heartArt';
+import { heartPoint, heartRow, heartSlots } from '../hud/hudLayout';
 
 const DEPTH = 71;
-const MARGIN = 22;
-const SIZE_PX = { landscape: 40, portrait: 44 } as const;
-const GAP_PX = 8;
-const TOP_PX = 22;
 const FLY_MS = 380;
 const POP_MS = 220;
 const BEAT = 0.15;
@@ -28,6 +29,8 @@ export class HeartHud {
   private readonly _slots: Phaser.GameObjects.Image[] = [];
   private _hearts: number;
   private _max: number;
+  /** A heart on its way in (its slot is shown while it flies), 0 when none. */
+  private _incoming = 0;
   private _pop = new Map<number, number>();
   private _t = 0;
   /** Ms since a heart broke (the row shudders), and the halves, crumbs and glow of breaking and mending. */
@@ -54,25 +57,30 @@ export class HeartHud {
     this._layout();
   }
 
+  /** Slots shown now: three, and a fourth only while it holds (or is about to hold) a heart. */
+  private _shown(): number {
+    return heartSlots(Math.max(this._hearts, this._incoming), this._max);
+  }
+
   /** Slot `i`'s centre, px. Slots fill from the left; the row hugs the right edge. */
   slotPoint(i: number): { x: number; y: number } {
-    const size = this._size();
-    const x = view.right - MARGIN - size / 2 - (this._max - 1 - i) * (size + GAP_PX);
-    return { x, y: view.top + TOP_PX + size / 2 };
+    return heartPoint(view, i, this._shown());
   }
 
   /** The row's bottom edge, px (the wave pips hang under it). */
   get bottom(): number {
-    return view.top + TOP_PX + this._size();
+    const r = heartRow(view);
+    return r.top + r.size;
   }
 
   private _size(): number {
-    return view.portrait ? SIZE_PX.portrait : SIZE_PX.landscape;
+    return heartRow(view).size;
   }
 
   private _layout(): void {
+    const shown = this._shown();
     this._slots.forEach((s, i) => {
-      s.setVisible(i < this._max);
+      s.setVisible(i < shown);
       const p = this.slotPoint(i);
       s.setPosition(p.x, p.y);
     });
@@ -119,10 +127,12 @@ export class HeartHud {
    */
   lose(hearts: number, fromX: number, fromY: number, onLanded?: () => void): void {
     const slot = Math.max(0, hearts);
+    // Where the heart was, before a fourth slot it leaves goes (the row then settles to three).
+    const was = this.slotPoint(slot);
     this._hearts = hearts;
-    this._paint();
+    this._layout();
     const at = { x: fromX, y: Math.min(fromY, view.bottom - BREAK.bigLiftPx) };
-    this._breaks.shatter(this.slotPoint(slot), this._unit(), at);
+    this._breaks.shatter(was, this._unit(), at);
     this._brokeMs = 0;
     this.pop(slot);
     for (let i = 0; i < hearts; i++)
@@ -133,9 +143,10 @@ export class HeartHud {
   /** A heart flies from (x, y) into slot `slot - 1`'s place (a heart was won back). */
   gain(hearts: number, fromX: number, fromY: number): void {
     const slot = Math.max(0, hearts - 1);
-    const to = this.slotPoint(slot);
+    this._incoming = hearts;
     this._hearts = hearts - 1;
-    this._paint();
+    this._layout();
+    const to = this.slotPoint(slot);
     const flier = this._scene.add
       .image(fromX, fromY, HEART_ART.full)
       .setDepth(DEPTH + 1)
@@ -149,8 +160,9 @@ export class HeartHud {
       ease: 'Quad.easeOut',
       onComplete: () => {
         flier.destroy();
+        this._incoming = 0;
         this._hearts = hearts;
-        this._paint();
+        this._layout();
         this.pop(slot);
         this._breaks.mend(to, this._unit());
       },
@@ -159,7 +171,7 @@ export class HeartHud {
 
   /** The row's centre of the slot now being refilled or a pickup's goal. */
   get lastSlot(): { x: number; y: number } {
-    return this.slotPoint(Math.min(this._max, Math.max(1, this._hearts)) - 1);
+    return this.slotPoint(Math.min(this._shown(), Math.max(1, this._hearts)) - 1);
   }
 
   /** Per frame, real seconds. */

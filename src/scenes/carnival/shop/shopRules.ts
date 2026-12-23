@@ -1,24 +1,14 @@
 /** The launcher shop's pure rules (unit-tested): where the bar sits, how full it is, where coins land, when a full bar is spent. */
 
-import { bossBarLayout } from '../bossBarRules';
+import { launcherLayout, type LauncherLayout } from '../hud/hudLayout';
 import { BAR, BUY } from './shop.data';
 
 /** Where the next launcher's picture and its bar are drawn, logical px. */
-export interface BarLayout {
-  readonly ringX: number;
-  readonly ringY: number;
-  readonly ringR: number;
-  readonly barLeft: number;
-  readonly barW: number;
-  readonly barH: number;
-  readonly barY: number;
-}
+export type BarLayout = LauncherLayout;
 
 /**
- * The layout under the hearts at the view's top right (`portrait` for an upright phone). Where the
- * boss's bar would reach under it (an upright phone: the boss bar is nearly as wide as the view), it
- * sits below the boss bar instead, so the two never cross (and while a boss is out there it steps
- * aside altogether: `LauncherShop`).
+ * Under the hearts at the view's top right (`hud/hudLayout.ts`). Upright the boss's bar takes this
+ * place while a villain is out, and the launcher steps aside (`LauncherShop`).
  */
 export function barLayout(v: {
   readonly left: number;
@@ -26,18 +16,7 @@ export function barLayout(v: {
   readonly top: number;
   readonly portrait: boolean;
 }): BarLayout {
-  const k = v.portrait ? 'portrait' : 'landscape';
-  const ringR = BAR.ringR[k];
-  const ringX = v.right - BAR.rightPx - ringR;
-  const barW = BAR.barW[k];
-  const barLeft = ringX - ringR - BAR.gapPx - barW;
-  const boss = bossBarLayout(v.left, v.right, v.top);
-  const under = boss.cx + boss.width / 2 + BAR.bossGapPx > barLeft;
-  const top = under
-    ? boss.rimBottom + BAR.bossGapPx
-    : v.top + BAR.heartsBottom[k] + BAR.belowHeartsPx;
-  const ringY = top + ringR;
-  return { ringX, ringY, ringR, barLeft, barW, barH: BAR.barH, barY: ringY };
+  return launcherLayout(v);
 }
 
 /** 0 to 1: how far `gold` is toward `price` (a launcher with no price is a full bar). */

@@ -16,6 +16,7 @@ import { rarityColour } from '../../../ui/gunRarity';
 import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
 import type { ExtrasHost, ExtrasView } from '../CarnivalExtras';
+import { launcherStepsAsideForBoss } from '../hud/hudLayout';
 import { activeJeopardy } from '../jeopardy/jeopardyRuntime';
 import type { LauncherPrize } from '../prize/LauncherPrize';
 import {
@@ -96,10 +97,14 @@ export class LauncherShop {
     }
   }
 
-  /** Upright, the boss's bar is nearly as wide as the view and his warnings sit under it: the bar steps aside while he is out. */
+  /** Upright, the boss's bar takes the launcher's place beside the cage: the launcher steps aside while he is out. */
   private _aside(): boolean {
     const boss = this._h.pieces.boss();
-    return view.portrait && boss !== null && (boss.state === 'intro' || boss.state === 'fight');
+    return (
+      launcherStepsAsideForBoss(view) &&
+      boss !== null &&
+      (boss.state === 'intro' || boss.state === 'fight')
+    );
   }
 
   /** Something has the stage: the villain's warning or entrance, the cage's climax, a show, a knock-out, the end of a world, a hit-stop. */

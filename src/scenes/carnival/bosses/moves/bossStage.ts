@@ -14,7 +14,10 @@ const REST_SHARE = 0.36;
 
 /** The height a boss of `size` rests at. */
 export function restY(b: Bounds, size: number): number {
-  return Math.max(b.top + (b.bottom - b.top) * REST_SHARE, bossMinCentreY(view.top, size));
+  return Math.max(
+    b.top + (b.bottom - b.top) * REST_SHARE,
+    bossMinCentreY(view.top, size, view.portrait),
+  );
 }
 
 /** The stage for a boss of `size`: the field's sides, its head under the bar, the play line, and where it rests. */
@@ -22,7 +25,7 @@ export function bossStage(b: Bounds, size: number): BossStage {
   return {
     left: b.left,
     right: b.right,
-    headTop: bossMinCentreY(view.top, 0),
+    headTop: bossMinCentreY(view.top, 0, view.portrait),
     lineY: playBottom(),
     size,
     home: { x: (b.left + b.right) / 2, y: restY(b, size) },

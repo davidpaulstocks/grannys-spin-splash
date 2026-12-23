@@ -10,8 +10,7 @@ import type Phaser from 'phaser';
 import { setTextOnce } from '../../../utils/textOnce';
 import { textStyle } from '../../../utils/typography';
 import { view } from '../../../utils/view';
-import { BOTTOM_STRIP_PX, TOP_STRIP_PX } from '../carnival.data';
-import { homeSpot } from '../cageLayout';
+import { cageGroupRect, heartsRect, launcherRect } from '../hud/hudLayout';
 import { DEPTH_TEXT } from '../fxPool';
 import { bannerBand } from './bannerBand';
 import {
@@ -51,6 +50,15 @@ interface Slot {
   life: number;
   max: number;
   swell: number;
+}
+
+/** The HUD's right column (`hud/hudLayout.ts`): the hearts and, under them, the next launcher, as one box by its centre. */
+function hudColumn(): Rect {
+  const h = heartsRect(view, 3);
+  const l = launcherRect(view);
+  const x0 = Math.min(h.x, l.x);
+  const x1 = Math.max(h.x + h.w, l.x + l.w);
+  return { x: (x0 + x1) / 2, y: (h.y + l.y + l.h) / 2, w: x1 - x0, h: l.y + l.h - h.y };
 }
 
 export class WordStage {
@@ -186,15 +194,9 @@ export class WordStage {
   }
 
   private _area(): WordArea {
-    const home = homeSpot({
-      left: view.left,
-      centreX: view.centreX,
-      top: view.top + TOP_STRIP_PX,
-      bottom: view.bottom - BOTTOM_STRIP_PX,
-      portrait: view.portrait,
-    });
-    // The cage and its row of padlock pips under it.
-    const cage: Rect = { x: home.x, y: home.y + 30, w: home.h * 1.3, h: home.h + 90 };
+    // The HUD (`hud/hudLayout.ts`): words stand under the hearts and the next launcher, and off the cage.
+    const g = cageGroupRect(view);
+    const cage: Rect = { x: g.x + g.w / 2, y: g.y + g.h / 2, w: g.w, h: g.h };
     const blaster: Rect = {
       x: view.centreX,
       y: view.bottom - WORDS.blasterUpPx / 2,
@@ -207,7 +209,7 @@ export class WordStage {
       right: view.right - 8,
       top: view.top + WORDS.hudPx,
       bottom: view.bottom - 8,
-      avoid: band ? [cage, blaster, band] : [cage, blaster],
+      avoid: band ? [cage, hudColumn(), blaster, band] : [cage, hudColumn(), blaster],
     };
   }
 }
