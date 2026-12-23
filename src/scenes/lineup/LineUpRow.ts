@@ -2,17 +2,17 @@
  * The Line-Up's row: every launcher standing on one ground line at its true relative size, the floor
  * under each tier in the tier's colour (gold once the whole tier is owned), owned ones in colour, the
  * next filling with colour from the ground up as its gold comes in, the two after it ghosts, the rest
- * dark shapes. Only the cells near the window are built; pictures arrive on demand.
+ * dark shapes. Only the cells near the window are built; pictures arrive on demand. A launcher whose
+ * new art is in stands as its card (art/showcase.ts), today's picture until the card is in.
  */
 
 import Phaser from 'phaser';
 
-import { fetchGunArt } from '../../entities/gun/gunArtLoader';
 import { rarityColour } from '../../ui/gunRarity';
 import { COLOUR } from '../../utils/colour';
 import { TIERS } from '../carnival/launchers/catalog.data';
-import { artIdOf } from '../carnival/launchers/catalogRules';
-import { sideKey } from '../carnival/launchers/launcherDefs';
+import { showcaseKey } from '../carnival/launchers/art/showcase';
+import { fetchShowcase } from '../carnival/launchers/art/showcaseLoad';
 import { FLOOR_PX, shownCells, type LineUpLayout } from './lineUpLayout';
 import { tierComplete, type LineUpEntry, type LineUpState } from './lineUpState';
 
@@ -87,15 +87,16 @@ export class LineUpRow {
         parts.items.forEach((o) => o.destroy());
         this._built.delete(i);
       }
-    const missing: string[] = [];
+    const shown: string[] = [];
     for (const i of want) {
       if (this._built.has(i)) continue;
       const e = this._s.entries[i];
       if (!e) continue;
-      if (!this._scene.textures.exists(sideKey(e.id))) missing.push(artIdOf(e.id));
+      shown.push(e.id);
       this._built.set(i, this._cell(i, e));
     }
-    if (missing.length > 0) fetchGunArt(this._scene, missing, () => this.rebuild());
+    // What they show and is not in yet (a card, or today's picture) is fetched; they are built again when it is.
+    if (shown.length > 0) fetchShowcase(this._scene, shown, false, () => this.rebuild());
   }
 
   /** Builds every shown cell again (a picture arrived, or the one in hand changed). */
@@ -142,7 +143,7 @@ export class LineUpRow {
       );
       items.push(ring.setStrokeStyle(4, COLOUR.ink, 0.8));
     }
-    const key = sideKey(e.id);
+    const key = showcaseKey(e.id, (k) => this._scene.textures.exists(k));
     if (!this._scene.textures.exists(key)) {
       const stub = this._scene.add
         .ellipse(cx, ground - c.drawH * 0.35, c.drawH * 0.7, c.drawH * 0.5, COLOUR.ink, 0.35)
