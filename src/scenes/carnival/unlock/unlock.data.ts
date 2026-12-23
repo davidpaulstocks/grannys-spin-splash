@@ -46,7 +46,10 @@ export const WARM = {
   sparkRisePx: 90,
   sparkMs: 600,
   sparkCap: 8,
-  sparkScale: 1.1,
+  sparkScale: 1.7,
+  /** The baked glow is soft (its middle about half opaque): alpha is multiplied by this, and the tint lifted this share toward Cloud so a slate or crimson tier still reads when added. */
+  gain: 1.8,
+  lift: 0.3,
   /** The glow fades in and out at this rate, alpha a second. */
   fadePerS: 2.5,
   /** Under the band's tail (39) and the rig (40); sparks over the rig, under the bombs (45). */

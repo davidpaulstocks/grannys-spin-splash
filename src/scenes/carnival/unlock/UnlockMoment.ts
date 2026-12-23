@@ -19,13 +19,21 @@ import type { LauncherPrize } from '../prize/LauncherPrize';
 import { fetchPrizeArt } from '../prize/prizeArt';
 import { priceOf, rarityRank } from '../shop/launcherEconomy';
 import type { LauncherShop } from '../shop/LauncherShop';
+import { rigTuning } from '../../show/rig/rigRules';
 import { CatchFx } from './CatchFx';
 import { OldLauncherFlight } from './OldLauncherFlight';
 import { openStage } from './openStage';
 import { PowerShot } from './PowerShot';
+import { WarmGlow, type GlowState } from './WarmGlow';
 import type { Opening } from './ReadyGate';
-import { CATCH, LOG, OPEN } from './unlock.data';
+import { CATCH, LOG, OPEN, WARM } from './unlock.data';
 import { feelOf, type UnlockFeel } from './unlockRules';
+
+/** A launcher's tier colour (gold when it is not in the catalogue). */
+function colourOf(id: string): number {
+  const gun = launcherDef(id);
+  return gun ? rarityColour(gun.rarity) : COLOUR.sunnyGold;
+}
 
 /** A moment under way: from the opening to the catch. */
 interface Show {
@@ -49,6 +57,9 @@ export class UnlockMoment {
   private readonly _catch: CatchFx;
   private readonly _old: OldLauncherFlight;
   private readonly _power: PowerShot;
+  private readonly _glow: WarmGlow;
+  /** The caught launcher's colour, while its power shot is loaded. */
+  private _chargeColour = 0;
   /** The rig's top (the muzzle's y) at rest and at the swell's peak, for the debug read-out. */
   private _top = { rest: 0, peak: 0, caughtMs: 0 };
   private readonly _tick: (time: number, delta: number) => void;
@@ -63,6 +74,7 @@ export class UnlockMoment {
     this._catch = new CatchFx(scene, _h.fx, _h.pieces);
     this._old = new OldLauncherFlight(scene);
     this._power = new PowerShot(_h.fire, _h.pieces);
+    this._glow = new WarmGlow(scene);
     this._power.onMega = () => this._catch.hop();
     const fire = _h.fire;
     const landed = fire.onLand;
@@ -83,7 +95,7 @@ export class UnlockMoment {
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this._shutdown);
     setDebugHook('__unlockDebug', {
       state: () => this.debugState(),
-      fill: () => this._fill(),
+      fill: (share?: number) => this._fill(share),
       open: () => this._shop.gate?.force(),
     });
   }
@@ -94,9 +106,12 @@ export class UnlockMoment {
     return {
       clock: Math.round(this._clock),
       show: this._show?.id ?? null,
+      phase: this._prize.pose()?.phase ?? null,
+      boost: rigTuning.boost,
       ...v,
       swelling: this._catch.swelling,
       armed: this._power.armed,
+      glow: Math.round(this._glow.alpha * 100) / 100,
       peakBoost: this._catch.peakBoost,
       top: this._top,
       launcherSplash: this._h.fire.launcher.splash,
@@ -111,6 +126,8 @@ export class UnlockMoment {
     if (v?.ready && v.next && v.next !== this._readyLogged) {
       this._readyLogged = v.next;
       console.info(`${LOG} ready ${v.next}`);
+      const m = this._h.fire.host.muzzle();
+      this._h.fx.ring(m.x, m.y, WARM.readyRing, colourOf(v.next));
     }
     this._watchHearts();
     const show = this._show;
@@ -118,7 +135,23 @@ export class UnlockMoment {
     this._catch.update(deltaMs);
     this._old.update(deltaMs);
     this._power.update(deltaMs);
+    const rig = this._h.pieces.rig();
+    this._glow.update(
+      deltaMs,
+      this._glowState(),
+      rig ? { muzzle: rig.muzzle(), forks: rig.forks() } : null,
+    );
     this._measureTop();
+  }
+
+  /** What the glow shows: the charge after a catch, else WARM or READY in the next launcher's colour. */
+  private _glowState(): GlowState {
+    if (this._power.armed)
+      return { mode: 'charge', share: 1, colour: this._chargeColour, dimmed: false };
+    const v = this._shop.gate?.view;
+    if (this._show || !v?.next) return { mode: 'off', share: 0, colour: 0, dimmed: false };
+    const mode = v.share >= 1 ? 'ready' : v.share >= WARM.fromShare ? 'warm' : 'off';
+    return { mode, share: v.share, colour: colourOf(v.next), dimmed: v.dimmed };
   }
 
   /** A heart lost during the moment: the tier's glow gives way to red at once. */
@@ -138,8 +171,7 @@ export class UnlockMoment {
   private _open(id: string, open: Opening): void {
     const p = this._h.pieces;
     const rank = rarityRank(id);
-    const gun = launcherDef(id);
-    const colour = gun ? rarityColour(gun.rarity) : COLOUR.sunnyGold;
+    const colour = colourOf(id);
     const feel = feelOf(rank);
     const oldId = p.gunId();
     this._show = { id, oldId, rank, colour, feel, t0: this._clock, oldAt: -1, oldGone: false };
@@ -184,6 +216,7 @@ export class UnlockMoment {
     this._top = { rest: this._top.rest, peak: Number.POSITIVE_INFINITY, caughtMs: ms };
     this._catch.catch(hands, show.rank, show.colour, show.feel);
     this._power.arm(id, show.colour, show.feel.powerShots);
+    this._chargeColour = show.colour;
     this._show = null;
   }
 
@@ -195,11 +228,10 @@ export class UnlockMoment {
     else this._top.rest = y;
   }
 
-  /** Debug: gives the gold the next launcher needs. */
-  private _fill(): void {
+  /** Debug: sets the gold to `share` of what the next launcher needs (all of it by default). */
+  private _fill(share = 1): void {
     const next = this._shop.gate?.view.next;
-    const s = this._h.pieces.state;
-    if (next) s.gold = Math.max(s.gold, priceOf(next, view.portrait));
+    if (next) this._h.pieces.state.gold = Math.ceil(priceOf(next, view.portrait) * share);
   }
 
   destroy(): void {
@@ -212,5 +244,6 @@ export class UnlockMoment {
     this._catch.destroy();
     this._old.destroy();
     this._power.destroy();
+    this._glow.destroy();
   }
 }
