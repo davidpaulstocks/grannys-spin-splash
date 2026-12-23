@@ -16,7 +16,14 @@ import type { CarnivalAudio } from './CarnivalAudio';
 import type { CarnivalFx } from './CarnivalFx';
 import type { CarnivalState } from './carnivalState';
 import { CAGE } from './carnival.data';
-import { decayFill, hitFill, litLock, type CageKind } from './cageRules';
+import {
+  cageHandWanted,
+  cageMoment,
+  decayFill,
+  hitFill,
+  litLock,
+  type CageKind,
+} from './cageRules';
 import type { DramaRig } from './rig/DramaRig';
 
 export interface CageHost {
@@ -146,6 +153,8 @@ export class CageController {
     this._pres += (goal - this._pres) * Math.min(1, dtS * PRESENCE_RATE);
     arc.setPresence(this._pres);
     this._spotlight(arc, finale);
+    const moment = cageMoment(this._lit, finale, this._finale.sprayable);
+    if (!cageHandWanted(moment, this._h.state.cageTaught)) this._hand.hide();
     if (this._finale.update(dtS, arc)) {
       arc.setShake(this._shake + this._finale.shakePx);
       return;

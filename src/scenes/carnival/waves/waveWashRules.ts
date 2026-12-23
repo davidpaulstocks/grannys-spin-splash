@@ -35,3 +35,19 @@ export function betweenWaves(directorPhase: string, flowPhase: string): boolean 
 export function washGold(gold: number, loot: number): number {
   return Math.max(0, Math.round(gold * WASH.paySlice)) + Math.max(0, Math.round(loot));
 }
+
+/**
+ * Where the sweep's band of water is drawn: over the field only, from the top of the view down to
+ * the play line, never across the launcher's band (Poki phone playtest, 2026-12-23: a full-height
+ * flat strip crossing the screen in a single frame read as a glitch). Its centre y and height.
+ */
+export function washBandBox(top: number, lineY: number): { y: number; h: number } {
+  const h = Math.max(0, lineY - top);
+  return { y: top + h / 2, h };
+}
+
+/** The band's alpha across its width (`u` 0 to 1, edge to edge): soft at both sides, full in the middle. */
+export function washBandProfile(u: number): number {
+  const k = Math.min(1, Math.max(0, u));
+  return Math.sin(Math.PI * k) ** WASH.bandSoftness;
+}
