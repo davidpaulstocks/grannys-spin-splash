@@ -10,3 +10,5 @@
 Uploaded granny-spin-splash-poki-2026-12-23a.zip (SHA-256 49e0fa24...987a9e verified in page) as version 572e37d2-f2ce-41b4-9206-a958e725ac22 (Bug Fixes + Content Update). Inspector SDK Basics 6 of 6 ticked (init, loading finished, gameplayStart on first shot, stop and start on ESC pause/resume, strictly alternating). Note: the Inspector's fresh save began at place/later/start (not garden) and the funnel showed place/later/start, world/4/start and carnival/wave events. Mobile-only playtest of 10 (both orientations) started at 07:08 local on 2026-12-23.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+- 07:10 UTC: version 572e37d2-f2ce-41b4-9206-a958e725ac22 (zip 2026-12-23a) uploaded, SDK Basics 6/6. MOBILE playtest of 10 started 07:08 UTC. Note: the Inspector's origin held the owner's old Show-game saves (showStars) so it resumed at world 4 (place/later); resume.ts reads save.showStars, so a fresh player starts in the Garden. Old-save players would resume later; fine for new players.
+- NEXT: when the mobile playtest completes (check Playtests page), read JSON + videos -> docs/PLAYTEST_CARNIVAL_2026-12-23_mobile.md; then DESKTOP playtest.
