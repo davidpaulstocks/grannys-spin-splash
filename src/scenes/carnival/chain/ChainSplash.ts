@@ -31,6 +31,18 @@ export interface ChainHost {
   pay(gold: number, x: number, y: number): void;
 }
 
+/** Something that dresses the chain up (the juice, `juice/Juice.ts`): told of every burst, thread and ending. */
+export interface ChainListener {
+  /** How link `link`'s counter looks. */
+  linkLook(link: number): { colour: string; big: boolean; grow: number };
+  /** A creature `size` px across burst at (x, y) as link `link` (1 for a chain's first). */
+  burst(x: number, y: number, size: number, link: number): void;
+  /** A splash at (x0, y0) soaked the creature at (x1, y1), which may be link `link`. */
+  thread(x0: number, y0: number, x1: number, y1: number, link: number): void;
+  /** A chain of `links` ended at (x, y); `capped` when it reached the most a chain may. */
+  end(links: number, x: number, y: number, capped: boolean): void;
+}
+
 /** What the chain reads of a creature (a `CarnivalTarget`, seen through the blaster's hittables). */
 interface Creature {
   readonly id: number;
@@ -50,12 +62,15 @@ const HIT_OFF_SHARE = 0.4;
 const COUNT_LIFT = 0.7;
 
 export class ChainSplash {
-  private readonly _book = new ChainBook(maxLinksFor(view.portrait));
+  private readonly _cap = maxLinksFor(view.portrait);
+  private readonly _book = new ChainBook(this._cap);
   private readonly _watch = new Map<number, Creature>();
   private readonly _bolt: Bolt;
   private _now = 0;
   /** The longest chain this world (the debug read-out and the console line a recording keeps). */
   best = 0;
+  /** The juice, when its arm is on. */
+  listener: ChainListener | null = null;
 
   constructor(private readonly _h: ChainHost) {
     // A splash reaches its neighbours as a bolt that never flew: the host routes it like any other.
@@ -104,9 +119,13 @@ export class ChainSplash {
     if (t.def.kind === 'singer') return;
     const reach = reachOf(t.size, view.portrait);
     const { link } = this._book.burst(t.id, t.x, t.y, reach, this._now);
+    this.listener?.burst(t.x, t.y, t.size, link);
     if (link < CHAIN.showFrom) return;
     this._h.pay(linkGold(link), t.x, t.y);
-    this._h.fx.float(t.x, t.y - t.size * COUNT_LIFT, `x${link}`, GOLD, link >= CHAIN.bigFrom);
+    const look = this.listener?.linkLook(link);
+    const y = t.y - t.size * COUNT_LIFT;
+    if (look) this._h.fx.words.float(t.x, y, `x${link}`, look.colour, look.big, look.grow);
+    else this._h.fx.float(t.x, y, `x${link}`, GOLD, link >= CHAIN.bigFrom);
   }
 
   /** The splash goes off: a ring of the blaster's water, and every creature it touches is soaked. */
@@ -127,9 +146,11 @@ export class ChainSplash {
       hit.map((s) => s.id),
       this._now,
     );
+    const next = this._book.linksOf(r.chain) + 1;
     for (const h of hit) {
       const t = creatureOf(h);
       if (!t || !t.solid) continue;
+      this.listener?.thread(r.x, r.y, t.x, t.y, next);
       const b = this._bolt;
       b.prevX = b.x = r.x;
       b.prevY = b.y = r.y;
@@ -146,6 +167,7 @@ export class ChainSplash {
   private _end(e: ChainEnd): void {
     this.best = Math.max(this.best, e.links);
     chainMade(e.links);
+    this.listener?.end(e.links, e.x, e.y, e.links >= this._cap);
     if (e.links < CHAIN.bigFrom) return;
     this._h.fx.kick(false);
     audioOrchestra.accent('combo', Math.min(5, e.links - CHAIN.bigFrom + 1));

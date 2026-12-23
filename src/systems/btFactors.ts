@@ -88,6 +88,7 @@ export function btArms(): Record<string, string> {
   out[AUTOFIRE_ARM.name] = resolveAutofireArm(pageSearch(), TEST_LINKS_ENABLED);
   out[RAIL_ARM.name] = resolveRailArm(pageSearch(), TEST_LINKS_ENABLED);
   out[UNLOCK_ARM.name] = resolveUnlockArm(pageSearch(), TEST_LINKS_ENABLED);
+  out[JUICE_ARM.name] = resolveJuiceArm(pageSearch(), TEST_LINKS_ENABLED);
   return out;
 }
 
@@ -164,4 +165,20 @@ export function resolveRailArm(address: string, links: boolean): string {
 
 export function railOn(): boolean {
   return resolveRailArm(pageSearch(), TEST_LINKS_ENABLED) === 'on';
+}
+
+/**
+ * The chain's juice (docs/CARNIVAL_JUICE_STRATEGY_2026-12-23.md): the chime that climbs each link, the
+ * thread between links, the growing counter, the wall splats, the release whoosh, the near-miss glint.
+ * Settled, never dealt, so it costs no event name: on in a test-link build wherever the Carnival is
+ * played, `?arm=juice:off` switches it off, and a plain build follows `plainOn` (off until the owner has felt it).
+ */
+export const JUICE_ARM: ExperimentDef = { name: 'juice', arms: ['off', 'on'] };
+
+/** The `juice` arm for an address (pure). */
+export function resolveJuiceArm(address: string, links: boolean, plainOn = false): string {
+  if (!links) return plainOn && carnivalOn('', false) ? 'on' : 'off';
+  return (
+    forcedArms(address, [JUICE_ARM])[JUICE_ARM.name] ?? (carnivalOn(address, true) ? 'on' : 'off')
+  );
 }
