@@ -219,5 +219,33 @@
       "c": [0.1, 0.193, 0.911, 0.191]
     },
     "looked": true
+  },
+  "traffic_light_blaster": {
+    "looked": true
+  },
+  "steam_train_soaker": {
+    "looked": true
+  },
+  "alphorn_avalanche": {
+    "looked": true
+  },
+  "summit_storm": {
+    "ties": {
+      "a": [0.168, 0.13, 0.832, 0.13],
+      "b": [0.216, 0.13, 0.777, 0.13],
+      "c": [0.147, 0.13, 0.845, 0.13]
+    },
+    "looked": true
+  },
+  "omega_soaker": {
+    "ties": {
+      "a": [0.302, 0.11, 0.7, 0.11],
+      "b": [0.322, 0.11, 0.681, 0.11],
+      "c": [0.286, 0.11, 0.708, 0.11]
+    },
+    "looked": true
+  },
+  "macaron_blaster": {
+    "looked": true
   }
 }

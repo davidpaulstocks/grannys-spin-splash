@@ -76,4 +76,10 @@ export const LAUNCHER_STATES: Readonly<Record<string, readonly [number, number]>
   bowling_ball_blaster: [0, 0.508],
   strike_popper: [0, 0.504],
   hot_rod_hose: [0, 0.508],
+  traffic_light_blaster: [0, 0.503],
+  steam_train_soaker: [0, 0.502],
+  alphorn_avalanche: [0, 0.509],
+  summit_storm: [0, 0.5],
+  omega_soaker: [0, 0.501],
+  macaron_blaster: [0.003, 0.5],
 };
