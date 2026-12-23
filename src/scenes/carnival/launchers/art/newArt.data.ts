@@ -27,4 +27,62 @@ export interface NewLauncherArt {
   };
 }
 
-export const NEW_LAUNCHER_ART: Readonly<Record<string, NewLauncherArt>> = {};
+export const NEW_LAUNCHER_ART: Readonly<Record<string, NewLauncherArt>> = {
+  shark_soaker: {
+    frames: 3,
+    top: 0,
+    seat: [0.5, 0.157],
+    ties: [
+      [0.131, 0.052, 0.869, 0.052],
+      [0.175, 0.05, 0.857, 0.079],
+      [0.087, 0.075, 0.913, 0.077],
+    ],
+    aspect: 0.715,
+    cardAspect: 0.909,
+    ammo: true,
+  },
+  bubble_blitz: {
+    frames: 3,
+    top: 0,
+    seat: [0.496, 0.199],
+    ties: [
+      [0.109, 0.091, 0.883, 0.087],
+      [0.129, 0.062, 0.874, 0.068],
+      [0.059, 0.093, 0.93, 0.087],
+    ],
+    aspect: 0.708,
+    cardAspect: 0.842,
+    ammo: true,
+  },
+  squirter: {
+    frames: 3,
+    top: 0.013,
+    seat: [0.5, 0.151],
+    ties: [
+      [0.204, 0.064, 0.796, 0.066],
+      [0.255, 0.114, 0.739, 0.112],
+      [0.046, 0.148, 0.945, 0.143],
+    ],
+    aspect: 0.729,
+    cardAspect: 1.01,
+    ammo: true,
+  },
+  slime_slinger: {
+    frames: 3,
+    top: 0.054,
+    seat: [0.499, 0.089],
+    ties: null,
+    aspect: 0.704,
+    cardAspect: 1.538,
+    ammo: true,
+  },
+  rocking_chair_flinger: {
+    frames: 3,
+    top: 0.062,
+    seat: [0.38, 0.098],
+    ties: null,
+    aspect: 0.904,
+    cardAspect: 0.907,
+    ammo: true,
+  },
+};

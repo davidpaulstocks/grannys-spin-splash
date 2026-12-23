@@ -86,12 +86,13 @@ def card(s, scale):
 
 
 def rig(s, scale):
+    more = f" {s['hands']}" if s.get("hands") else ""
     return (
         "The first attached picture shows a toy launcher. Paint THE SAME toy again: exactly the same "
         "object, with the same parts in the same places, the same colours, the same proportions and the "
         f"same painting style ({STYLE}). {s.get('view', VIEW)} {s['behind']} It is EMPTY and at rest: "
         "there is no rubber band, no string, no rope between its tips, no pouch, no balloon and no "
-        f"projectile anywhere in the picture. {HANDS[scale]} Pure white background, the whole object in "
+        f"projectile anywhere in the picture. {HANDS[scale]}{more} Pure white background, the whole object in "
         f"frame with a clear white margin all round. {NEVER}"
     )
 

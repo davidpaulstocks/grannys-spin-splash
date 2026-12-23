@@ -1,5 +1,5 @@
 {
-  "about": "One row a launcher: the design in words, written before anything is painted (docs/LAUNCHER_PIPELINE.md). `object` is the machine and goes into the prompt of every view; `works` says how a child would explain it; `loaded` is what the card shows; `behind` is what the rig shows from behind; `drawn` and `released` are the one change of frames b and c; `ammo` is the projectile. `status`: keep (gate-six art passes), card-edit (one edit to the card), paint (new or repainted). `band` names the string's colour when it is not orange rubber. `view` overrides the rig's viewing angle. `arm` names the moving part for the parts cut.",
+  "about": "One row a launcher: the design in words, written before anything is painted (docs/LAUNCHER_PIPELINE.md). `object` is the machine and goes into the prompt of every view; `works` says how a child would explain it; `loaded` is what the card shows; `behind` is what the rig shows from behind; `drawn` and `released` are the one change of frames b and c; `ammo` is the projectile. `status`: keep (gate-six art passes), card-edit (one edit to the card), paint (new or repainted). `band` names the string's colour when it is not orange rubber. `view` overrides the rig's viewing angle. `arm` names the moving part for the parts cut. `hands` is one more sentence about how the hands hold it (use it whenever grips stick out sideways: the painter's notes, docs/launcher-notes/painter-routine.md).",
   "launchers": [
     {
       "id": "shark_soaker",
@@ -28,7 +28,7 @@
       "status": "paint",
       "object": "A chunky toy slingshot built from the parts of a classic 1990s water soaker. Its fork is bright pink plastic and Y-shaped, with a wide round crotch and two fat rounded prongs; each prong tip wears a gold nozzle ring. The handle below the fork IS the tank: a fat see-through blue water bottle full of water and bubbles, joined to the fork by a gold screw collar. In the crotch of the fork sits one round white pressure gauge with a red needle. From the bottom of the bottle a short blue padded wrist brace sticks straight out to the back, like the foot of an L.",
       "works": "The two prongs and their rubber bands store the pull; the leather pouch holds the shot; it fires forward between the prongs.",
-      "loaded": "two thin orange rubber bands run from each gold prong tip (four bands in all) back to one brown leather pouch pulled toward the lower right, and in the pouch sits a slim blue water dart.",
+      "loaded": "two orange rubber bands run from each gold prong tip (four bands in all) back to one brown leather pouch pulled toward the lower right, and in the pouch sits a slim blue water dart.",
       "behind": "From behind we see, from top to bottom: the two gold-ringed prong tips, the back of the pink Y-fork, the round white gauge in its crotch, the gold collar, the fat see-through blue bottle handle held in the hands, and at the very bottom the blue padded wrist brace pointing toward the viewer.",
       "drawn": "the two pink prongs now bend inward toward each other under strain, their gold tips much closer together.",
       "released": "the two pink prongs have sprung outward and a little forward, their gold tips wider apart than at rest.",
@@ -43,6 +43,7 @@
       "behind": "From behind we see, from bottom to top: the big round orange pull-knob nearest the viewer, the short steel rod, the orange cradle with a round grip on each side held by the two hands, then the fat dark-blue coil spring running straight up the picture, and at the top the round orange cup; we look a little down into the cup and see green slime inside it, level with the rim, with drips down its sides.",
       "drawn": "the orange pull-knob and its rod have been pulled a long way down toward the bottom of the picture, and the dark-blue spring is squashed to less than half its length, so the cup of slime now sits low, close to the orange cradle.",
       "released": "the dark-blue spring has shot out to nearly twice its resting length, throwing the orange cup far up the picture, and the pull-knob is pushed right in against the back of the cradle; a little slime slops over the rim.",
+      "hands": "The hands hold the two round grips from below: two short cartoon forearms rise from the bottom edge of the picture, with the pink floral cuffs at the bottom edge, and the pull-knob sits between them; the grips are low in the picture, so that hands, forearms and cuffs together take at most a third of the picture's height. The green slime sits inside the cup as a flat glossy pool level with the rim, not heaped up above it.",
       "ammo": "a wobbling bright green slime blob trailing three drips"
     },
     {

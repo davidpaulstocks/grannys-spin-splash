@@ -1,4 +1,30 @@
 {
   "about": "The identity gate's record: only launchers listed here are shipped to the game.",
-  "passed": {}
+  "passed": {
+    "shark_soaker": {
+      "by": "program lead (Fable)",
+      "on": "2026-12-23",
+      "note": "kept from gate six"
+    },
+    "bubble_blitz": {
+      "by": "program lead (Fable)",
+      "on": "2026-12-23",
+      "note": "kept from gate six"
+    },
+    "squirter": {
+      "by": "program lead (Fable)",
+      "on": "2026-12-23",
+      "note": "repainted, pipeline v2"
+    },
+    "slime_slinger": {
+      "by": "program lead (Fable)",
+      "on": "2026-12-23",
+      "note": "repainted, pipeline v2"
+    },
+    "rocking_chair_flinger": {
+      "by": "program lead (Fable)",
+      "on": "2026-12-23",
+      "note": "kept from gate six"
+    }
+  }
 }
