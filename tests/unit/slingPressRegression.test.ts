@@ -119,6 +119,8 @@ function rig() {
     aimAt: () => undefined,
     fireNow: () => void thrown.taps++,
     shootAt: () => void thrown.releases++,
+    // The reload is the skill pass's (tested in carnivalSkill.test.ts): here every throw leaves at once.
+    reload: { request: (fn: () => void) => fn(), now: () => 0 },
   };
   const sling = new SlingControl(scene as unknown as Phaser.Scene, fire as unknown as CarnivalFire);
   const send = (ev: string, p: FakePointer): void => (handlers.get(ev) ?? []).forEach((f) => f(p));
