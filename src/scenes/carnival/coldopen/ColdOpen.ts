@@ -69,6 +69,7 @@ const D = { sunset: 2, plate: 46 } as const;
 /** The villain's id as something the water can reach (no target, missile or prop shares it). */
 const HITTABLE_ID = -8300;
 const PLATE_GAP_PX = 26;
+const VILLAIN_VOICE_PX = 400;
 
 export class ColdOpen {
   private readonly _s: OpenState;
@@ -170,7 +171,7 @@ export class ColdOpen {
     fx.ring(x, y, 1.4, COLOUR.cloud);
     fx.float(x, y - 40, `+${this._h.pay(SOAK_HIT_GOLD, x, y)}`);
     fx.kick(false);
-    waterSound.impact('skin', 0, 0.9);
+    this._h.audio.splashOn('heavy', VILLAIN_VOICE_PX, x, view.width);
   }
 
   update(dtMs: number): void {

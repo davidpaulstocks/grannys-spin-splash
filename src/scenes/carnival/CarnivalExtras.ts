@@ -14,6 +14,8 @@ import { propsOn } from './props/propsArm';
 import { PROPS_UNLOCK_MS } from './props/props.data';
 import { ChainSplash } from './chain/ChainSplash';
 import { LauncherPrize } from './prize/LauncherPrize';
+import { LauncherShop } from './shop/LauncherShop';
+import { CageGoal } from './goal/CageGoal';
 import type { ScenePieces } from './sceneHosts';
 import { chainOn, prizeOn, simpleOn } from './verb/verbArms';
 
@@ -57,6 +59,10 @@ export class CarnivalExtras {
   /** Core loop v2's parts (docs/CARNIVAL_VERB_DESIGN.md), each behind its arm (all on for the Carnival). */
   readonly chain: ChainSplash | null;
   readonly prize: LauncherPrize | null;
+  /** Gold buys the next launcher (with `prize`): its bar, the padlocks' gold, the purchase. */
+  readonly shop: LauncherShop | null;
+  /** Why you fight, in pictures: the singer's call for help, the sparks to the cage, the padlock's dots. */
+  readonly goal: CageGoal;
   /** Kept simple: soak-to-find is a second game inside the game, so it sits out. */
   private readonly _simple = simpleOn();
   private readonly _scene: Phaser.Scene;
@@ -69,6 +75,8 @@ export class CarnivalExtras {
     this.seam = seamOn() ? new SeamThief(h) : null;
     this.chain = chainOn() ? new ChainSplash(h) : null;
     this.prize = prizeOn() ? new LauncherPrize(h) : null;
+    this.shop = this.prize ? new LauncherShop(h, this.prize) : null;
+    this.goal = new CageGoal(h.pieces);
     h.fire.onLand = (x, y) => (this._simple ? undefined : this.hidden.landed(x, y));
     h.fire.onStep = (x0, y0, x1, y1, angle, size) => {
       const now = this._scene.time.now;
@@ -78,14 +86,15 @@ export class CarnivalExtras {
     };
   }
 
-  /** One frame: `dtS` world seconds, `runMs` ms of play. */
-  update(dtS: number, runMs: number, v: ExtrasView = NO_VIEW): void {
+  /** One frame: `dtS` world seconds, `runMs` ms of play; `dtMs` real ms (the shop's bar runs on it). */
+  update(dtS: number, runMs: number, v: ExtrasView = NO_VIEW, dtMs = dtS * 1000): void {
     this.hidden.setBossUp(v.bossUp);
     this.ball.setHeld(v.bossUp);
     this.props?.setHeld(v.bossUp);
     if (!this._simple) this.hidden.update(dtS, runMs);
     this.chain?.update(dtS);
-    this.prize?.update();
+    this.shop?.update(dtMs, v);
+    this.goal.update(dtMs, v.mode);
     if (runMs >= PROPS_UNLOCK_MS) {
       if (this.props) this.ball.show(); // the ball is a prop: off with them (static furniture low on screen read as odd)
       this.props?.show();
@@ -106,6 +115,8 @@ export class CarnivalExtras {
     this.props?.destroy();
     this.seam?.destroy();
     this.chain?.destroy();
+    this.shop?.destroy();
     this.prize?.destroy();
+    this.goal.destroy();
   }
 }

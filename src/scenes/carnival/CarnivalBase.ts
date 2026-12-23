@@ -53,6 +53,7 @@ import { BreakthroughSession } from '../../systems/btSession';
 import { attachBreakthrough } from './btHook';
 import * as poki from '../../poki';
 import { beginPlay } from './carnivalPlay';
+import { bankedGold } from './shop/bank';
 import type { Bounds } from './behaviours';
 
 export const CARNIVAL_SCENE = 'CarnivalScene';
@@ -100,7 +101,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
     this._boss = null;
     this._extras = null;
     this._combo = new Combo(); // a restart (the next world) keeps the instance: no chain carries over
-    Object.assign(this.state, { ...newCarnivalState(), gold: data.gold ?? 0 });
+    Object.assign(this.state, { ...newCarnivalState(), gold: data.gold ?? bankedGold() });
   }
 
   create(): void {

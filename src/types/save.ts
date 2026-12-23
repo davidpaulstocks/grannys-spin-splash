@@ -114,6 +114,8 @@ export interface SaveData {
   propBests?: { hoop?: number; duck?: number; seesaw?: number };
   /** The Carnival's band album: the stars (1 to 3) each freed singer was won with, by place id (scenes/carnival/win/album.ts). Absent from older saves; read as none. */
   carnivalFreed?: Record<string, number>;
+  /** The Carnival's gold, kept between plays: what the next launcher is bought with (scenes/carnival/shop/). Absent from older saves; read as 0. Apart from `vault`, whose coins were earned in the older games at their prices. */
+  carnivalGold?: number;
   /** Random seed that deals this player's experiment arms (0 until dealt). Absent from older saves; read as 0. */
   experimentSeed: number;
   /** The arm dealt for each experiment, kept for good (systems/experiments.ts). Absent from older saves; the default-merge fills in `{}`. */

@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest';
+
+import { BAR, BUY } from '../../src/scenes/carnival/shop/shop.data';
+import {
+  barLayout,
+  barShare,
+  buyDue,
+  coinPoint,
+  showsColour,
+} from '../../src/scenes/carnival/shop/shopRules';
+import {
+  callDue,
+  dotsLit,
+  lockShare,
+  sparkLock,
+  sparkPoint,
+} from '../../src/scenes/carnival/goal/goalRules';
+import { CALL } from '../../src/scenes/carnival/goal/goal.data';
+import { LOCK_THRESHOLDS } from '../../src/scenes/carnival/arc.data';
+
+/** The hearts' row (`HeartHud`): 22 px down, 40 (sideways) or 44 (upright) tall. */
+const HEARTS_BOTTOM = { landscape: 22 + 40, portrait: 22 + 44 };
+
+describe('the next launcher bar', () => {
+  it('sits under the hearts at the top right, clear of the bottom 40%, in both shapes of screen', () => {
+    const wide = barLayout({ right: 1280, top: 0, portrait: false });
+    expect(wide.ringY - wide.ringR).toBeGreaterThan(HEARTS_BOTTOM.landscape);
+    expect(wide.ringX + wide.ringR).toBeLessThanOrEqual(1280 - BAR.rightPx + 0.5);
+    expect(wide.ringY + wide.ringR).toBeLessThan(720 * 0.6);
+    expect(wide.barLeft).toBeGreaterThan(1280 / 2);
+    const tall = barLayout({ right: 720, top: 0, portrait: true });
+    expect(tall.ringY - tall.ringR).toBeGreaterThan(HEARTS_BOTTOM.portrait);
+    expect(tall.ringY + tall.ringR).toBeLessThan(1280 * 0.6);
+    expect(tall.barLeft).toBeGreaterThan(720 / 3);
+  });
+
+  it('fills with the gold held toward the price, and a free launcher is a full bar', () => {
+    expect(barShare(0, 100)).toBe(0);
+    expect(barShare(50, 100)).toBe(0.5);
+    expect(barShare(300, 100)).toBe(1);
+    expect(barShare(10, 0)).toBe(1);
+  });
+
+  it('shows the launcher as a dark shape until it is nearly bought', () => {
+    expect(showsColour(0.2)).toBe(false);
+    expect(showsColour(BAR.silhouetteUntil)).toBe(true);
+  });
+
+  it('lands each coin at the gold edge of the bar', () => {
+    const l = barLayout({ right: 1280, top: 0, portrait: false });
+    expect(coinPoint(l, 0.5).x).toBeCloseTo(l.barLeft + l.barW / 2);
+    expect(coinPoint(l, 0).x).toBeGreaterThan(l.barLeft);
+    expect(coinPoint(l, 1).y).toBe(l.barY);
+  });
+
+  it('spends a full bar at a quiet moment, never while something has the stage', () => {
+    const base = { full: true, busy: false, sinceFullMs: 0, sinceSplashMs: 0 };
+    expect(buyDue({ ...base, full: false, sinceSplashMs: 9e9 })).toBe(false);
+    expect(buyDue({ ...base, busy: true, sinceSplashMs: 9e9, sinceFullMs: 9e9 })).toBe(false);
+    expect(buyDue(base)).toBe(false);
+    expect(buyDue({ ...base, sinceSplashMs: BUY.quietMs })).toBe(true);
+    expect(buyDue({ ...base, sinceFullMs: BUY.waitMaxMs })).toBe(true);
+  });
+});
+
+describe('why you fight: the cage cues', () => {
+  it('sends the sparks to the first padlock still on the cage, not to a lit one or in the climax', () => {
+    expect(sparkLock(0, -1, false)).toBe(0);
+    expect(sparkLock(1, -1, false)).toBe(1);
+    expect(sparkLock(1, 1, false)).toBeNull();
+    expect(sparkLock(2, -1, true)).toBeNull();
+    expect(sparkLock(3, -1, false)).toBeNull();
+  });
+
+  it('fills a padlock from the one before it, and lights its last dot only when it is ready', () => {
+    const [t0 = 12, t1 = 30] = LOCK_THRESHOLDS;
+    expect(lockShare(0, 0, 0)).toBe(0);
+    expect(lockShare(0, t0 / 2, 0)).toBeCloseTo(0.5);
+    expect(lockShare(1, t0, 0)).toBe(0);
+    expect(lockShare(1, t1, 0)).toBe(1);
+    expect(lockShare(0, t0, 1)).toBeLessThan(1);
+    expect(dotsLit(0.99, 8)).toBe(7);
+    expect(dotsLit(1, 8)).toBe(8);
+    expect(dotsLit(-1, 8)).toBe(0);
+  });
+
+  it('calls for help on its cue, not while something has the stage, and not twice in a row', () => {
+    expect(callDue({ cue: true, busy: false, sinceLastMs: CALL.minGapMs })).toBe(true);
+    expect(callDue({ cue: true, busy: true, sinceLastMs: 9e9 })).toBe(false);
+    expect(callDue({ cue: false, busy: false, sinceLastMs: 9e9 })).toBe(false);
+    expect(callDue({ cue: true, busy: false, sinceLastMs: CALL.minGapMs - 1 })).toBe(false);
+  });
+
+  it('flies a spark in an arc that ends on the padlock', () => {
+    const a = { x: 600, y: 400 };
+    const b = { x: 190, y: 120 };
+    expect(sparkPoint(a, b, 0, 70)).toEqual(a);
+    const end = sparkPoint(a, b, 1, 70);
+    expect(end.x).toBeCloseTo(b.x);
+    expect(end.y).toBeCloseTo(b.y);
+    const mid = sparkPoint(a, b, 0.5, 70);
+    expect(mid.y).toBeLessThan((a.y + b.y) / 2);
+  });
+});

@@ -9,6 +9,7 @@ import type Phaser from 'phaser';
 import { SPRITE_KEYS } from '../../../assets/keys';
 import { GUN_DEFS } from '../../../entities/gun/gun.data';
 import { RARITY_ORDER } from '../../../entities/gun/gun.types';
+import { bakeGraphics } from '../../../utils/bake';
 import { addPictureDecoded } from '../../../utils/decodeAhead';
 import { queuePicture } from '../../../utils/onDemandArt';
 import { BarrelRig, rigArtFor } from '../../show/rig/BarrelRig';
@@ -18,6 +19,29 @@ import { lookFor } from '../projlook/lookRules';
 import type { ScenePieces } from '../sceneHosts';
 import type { WarmJob } from '../warm/warmQueue';
 import { runWarm } from '../warm/warmRun';
+
+/** The rays behind a launcher just bought: white, so they take its rarity's colour cleanly. */
+export const LAUNCHER_RAYS = 'launcher-rays';
+const RAYS_R = 215;
+const RAYS = 14;
+const RAY_HALF_RAD = 0.09;
+
+/** Bakes the launcher's rays (idempotent). */
+export function bakeLauncherRays(scene: Phaser.Scene): void {
+  bakeGraphics(scene, LAUNCHER_RAYS, RAYS_R + 5, (g) => {
+    for (let i = 0; i < RAYS; i++) {
+      const a = (i / RAYS) * Math.PI * 2;
+      g.fillStyle(0xffffff, 0.55).fillTriangle(
+        0,
+        0,
+        Math.cos(a - RAY_HALF_RAD) * RAYS_R,
+        Math.sin(a - RAY_HALF_RAD) * RAYS_R,
+        Math.cos(a + RAY_HALF_RAD) * RAYS_R,
+        Math.sin(a + RAY_HALF_RAD) * RAYS_R,
+      );
+    }
+  });
+}
 
 /** Frames after a fetch before the launchers' bombs start baking (the fetch's own frame comes first). */
 const LOOK_WARM_WAIT_FRAMES = 30;

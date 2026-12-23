@@ -1,11 +1,15 @@
 /**
- * The carnival's sound: the place's band is earned and kept (see `music/`), every splat sings one note on the
- * band's own instruments, the boss is a drum duet, the cage is a heartbeat under a muffled band, its burst the
- * world's own Splash Frenzy onto the closing chord, and between worlds the music never stops.
+ * The carnival's sound: the place's band is earned and kept (see `music/`), every splash lands at once with
+ * its own layered impact (`hitsound/`: a splat, a pop that climbs the chain, a thump for big things) and
+ * sings one note on the band's own instruments, the boss is a drum duet, the cage is a heartbeat under a
+ * muffled band, its burst the world's own Splash Frenzy onto the closing chord, and between worlds the
+ * music never stops.
  */
 
 import { audioBus } from '../../audio/AudioBus';
 import { audioOrchestra, BAND_BUS } from '../../audio/AudioOrchestra';
+import { HitVoicePlayer } from '../../audio/hits/HitVoicePlayer';
+import { HIT_GATE } from '../../audio/hits/hitVoices.data';
 import { HUM_INSTRUMENT } from '../../audio/orchestra/HumDirector';
 import type { InstrumentId } from '../../audio/orchestra/score.types';
 import { waterSound } from '../../audio/WaterSound';
@@ -13,13 +17,15 @@ import { resolveScore } from '../../audio/scores';
 import { LOW_POWER } from '../../config';
 import { saveManager } from '../../systems/SaveManager';
 import { TEST_LINKS_ENABLED } from '../../systems/testSave';
+import { planHit } from './hitsound/hitPlan';
+import type { HitMaterial } from './hitsound/hitPlan.data';
 import { activeMusic, forcedWatch, setActiveMusic } from './music/active';
 import { CarnivalMusic } from './music/CarnivalMusic';
 import { cadenceAfterBurstMs, rollCallPlaces } from './music/climaxTiming';
 import { BAND_TRIM } from './music/music.data';
 import { beginSeam, endSeam, seamAfterChord } from './music/seam';
 import type { MusicWatch } from './music/musicWatch';
-import type { SplatSource } from './music/voiceFor';
+import { voiceFor, type SplatSource } from './music/voiceFor';
 
 const PAN_SPREAD = 1.6;
 /** How long a leaving world's band is left ringing in case the next world takes it over. */
@@ -35,12 +41,32 @@ const HUM_HANDHELD_BOOST = 1.6;
 const GENERIC: SplatSource = { id: 'generic', kind: 'plain', behaviour: 'straight', size: 100 };
 /** The stop a leaving world has queued; the next world's start cancels it, so the band never goes quiet between worlds. */
 let pendingStop: ReturnType<typeof setTimeout> | null = null;
+/** One player for every world's hits: its voices are drawn once an audio context, its cap is shared. */
+const hitVoices = new HitVoicePlayer(LOW_POWER ? HIT_GATE.maxVoicesLowPower : HIT_GATE.maxVoices);
+/** The size a boss's hit is voiced at (his material already says he is big). */
+const BOSS_VOICE_SIZE = 150;
+
+/** How a splash lands: its link in the chain, whether it finishes its target, and a bullseye. */
+export interface HitFeel {
+  readonly chain: number;
+  readonly final: boolean;
+  readonly bullseye: boolean;
+}
+const LONE: HitFeel = { chain: 1, final: true, bullseye: false };
+const panOf = (x: number, width: number): number => Math.max(-1, Math.min(1, (x / width) * 2 - 1));
+
+/** Draws the hits' voices now (the warm-up), so the first splash does not pay for them. */
+export function primeHitVoices(): void {
+  hitVoices.prime();
+}
 
 export class CarnivalAudio {
   private readonly _music = new CarnivalMusic(audioOrchestra, LOW_POWER);
   private _on = false;
   private _placeId = '';
   private _starting: ReturnType<typeof setTimeout> | null = null;
+  /** The launcher's weight (0 the starter, 1 the ladder's top): a stronger one splashes louder and heavier. */
+  private _power = 0;
   /** The climax: the band is muffled and light, under the heartbeat the cage plays. */
   hush = false;
 
@@ -76,17 +102,49 @@ export class CarnivalAudio {
     }, 0);
   }
 
-  /** A splash on a target: the wet splat at once, and a note on the next step (an instrument answers on its own seat). */
-  hit(nowMs: number, seat: number | null, x: number, width: number, source = GENERIC): void {
+  /** A splash on a target: its impact at once, and a note on the next step (an instrument answers on its own seat). */
+  hit(
+    nowMs: number,
+    seat: number | null,
+    x: number,
+    width: number,
+    source = GENERIC,
+    feel = LONE,
+  ): void {
     if (seat !== null) this._music.instrument(seat);
     else this._music.splat(nowMs, source);
-    waterSound.splash(Math.max(-1, Math.min(1, (x / width) * 2 - 1)));
+    const material = source === GENERIC ? 'plain' : voiceFor(source);
+    if (!this.splashOn(material, source.size, x, width, feel)) waterSound.splash(panOf(x, width));
   }
 
   /** A splash on a target of the wave (a singer plays its own seat). */
-  hitTarget(nowMs: number, def: SplatSource, id: number, x: number, width: number): void {
+  hitTarget(
+    nowMs: number,
+    def: SplatSource,
+    id: number,
+    x: number,
+    width: number,
+    feel = LONE,
+  ): void {
     const seat = def.kind === 'singer' ? (SINGER_SEATS[id % SINGER_SEATS.length] ?? 0) : null;
-    this.hit(nowMs, seat, x, width, def);
+    this.hit(nowMs, seat, x, width, def, feel);
+  }
+
+  /** The impact of a splash on something of `material` and `size` px, at once (no band needed). False when it was not heard (muted, sound not started, or a hit this moment already). */
+  splashOn(material: HitMaterial, size: number, x: number, width: number, feel = LONE): boolean {
+    const chord = audioOrchestra.currentChordPitches();
+    const ask = { material, size, chord, power: this._power, ...feel };
+    return hitVoices.play(planHit(ask), panOf(x, width));
+  }
+
+  /** The launcher in Granny's hands changed: `power` 0 (the starter) to 1 (the ladder's top). */
+  setLauncherPower(power: number): void {
+    this._power = Math.max(0, Math.min(1, power));
+  }
+
+  /** A shield takes the splash: a clang. */
+  shield(x: number, width: number): void {
+    this.splashOn('shield', BOSS_VOICE_SIZE, x, width);
   }
 
   /** A hit on the boss: his body is the bass drum, his weak point the timpani; a hit while he cannot be hurt a dull knock. */
@@ -95,9 +153,12 @@ export class CarnivalAudio {
     boss: { readonly hp: number; readonly maxHp: number },
     x: number,
     width: number,
+    chain = 1,
   ): void {
     this._music.bossHit(kind, boss.hp / Math.max(1, boss.maxHp));
-    waterSound.splash(Math.max(-1, Math.min(1, (x / width) * 2 - 1)));
+    const feel = { chain, final: true, bullseye: false };
+    if (!this.splashOn(`boss-${kind}`, BOSS_VOICE_SIZE, x, width, feel))
+      waterSound.splash(panOf(x, width));
   }
 
   /** The last blow: a held breath, then the crash, the drums and the home chord. */

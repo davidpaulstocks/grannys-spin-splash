@@ -11,6 +11,11 @@ import type Phaser from 'phaser';
 import { waterSound } from '../../../audio/WaterSound';
 import { bakeGlyphs } from '../../../ui/GlyphRow';
 import { TYPE_SCALE } from '../../../utils/typography';
+import { audioBus } from '../../../audio/AudioBus';
+import { voiceSamples } from '../../../audio/hits/hitSynth';
+import { HIT_VOICE_IDS } from '../../../audio/hits/hitVoices.data';
+import { primeHitVoices } from '../CarnivalAudio';
+import { PEAK_RATE, capVoices } from '../hitsound/hitPlan';
 import { ammoArtBakes } from '../ammo/ammoArt';
 import { primeAmmoNoise } from '../ammo/ammoSound';
 import { bakeFreedArt } from '../freed/freedArt';
@@ -21,6 +26,9 @@ import { bakeWaveArt } from '../waves/waveArt';
 import { warmFonts } from './warmFonts';
 import type { WarmQueue, WarmJob } from './warmQueue';
 import { runWarm } from './warmRun';
+
+/** The rate the hits' voices are drawn at: the audio's own, or the level cap's before sound has started. */
+const hitRate = (): number => audioBus.context?.sampleRate ?? PEAK_RATE;
 
 /** Fonts are set up once a page, not once a world (a second pass measured 24 ms on a desk slowed four times). */
 let fontsWarm = false;
@@ -53,8 +61,12 @@ function jobs(scene: Phaser.Scene): WarmJob[] {
     },
     ...glyphJobs(scene),
     { name: 'wave stamp', run: () => bakeWaveArt(scene) },
-    // The first shot otherwise builds the water's noise and spray chain as it fires.
+    // The first shot otherwise builds the water's noise and spray chain as it fires, and the first hit draws its voices.
     { name: 'water sound', run: () => waterSound.prime() },
+    // The hits' voices are drawn one a job (a slow phone takes several ms each), then put in buffers.
+    ...HIT_VOICE_IDS.map((id) => ({ name: `hit ${id}`, run: () => voiceSamples(id, hitRate()) })),
+    { name: 'hit voices', run: () => primeHitVoices() },
+    { name: 'hit cap', run: () => capVoices() },
     { name: 'swooper', run: () => bakeSwoopArt(scene) },
     { name: 'gong ring', run: () => bakeShockRing(scene) },
     { name: 'freed', run: () => bakeFreedArt(scene) },

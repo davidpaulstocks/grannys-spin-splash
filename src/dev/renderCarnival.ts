@@ -24,6 +24,8 @@ import {
   cadenceTime,
   scheduleWorld,
 } from './carnivalRenderScript';
+// The hits' own level check rides along: `window.__renderHits()`.
+import './renderHits';
 
 const SAMPLE_RATE = 44100;
 const CLIP = 0.999;

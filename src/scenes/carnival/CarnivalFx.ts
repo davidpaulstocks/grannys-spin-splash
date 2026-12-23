@@ -30,6 +30,8 @@ export class CarnivalFx {
   readonly words: WordStage;
   /** Where flying coins go, and what to do as each arrives. */
   counter = { x: 120, y: 40 };
+  /** Where they land instead (the launcher shop's bar), when set; coins taken still leave from the counter. */
+  coinHome: (() => { x: number; y: number }) | null = null;
   onCoinArrive: (() => void) | null = null;
   private readonly _lowPower = LOW_POWER;
 
@@ -40,11 +42,12 @@ export class CarnivalFx {
     this.impact = new ImpactFx(_scene);
     this.coinFx = new CoinFx(
       _scene,
-      () => this.counter,
+      () => this.coinHome?.() ?? this.counter,
       () => {
         this.onCoinArrive?.();
         coinArrived();
       },
+      () => this.counter,
     );
     this.words = new WordStage(_scene);
   }

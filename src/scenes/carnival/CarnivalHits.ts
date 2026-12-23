@@ -101,14 +101,20 @@ export class CarnivalHits {
     if (t.shield > 0) {
       t.shield--;
       this._chainFlair(c.combo.hit(c.now()));
+      c.audio.shield(px, view.width);
       soakHit(c, t, px, py, dx, dy, paid, true);
       return this._freeze(HITSTOP_HIT_MS);
     }
     const chain = c.combo.hit(c.now());
     this._chainFlair(chain);
-    c.audio.hitTarget(c.now(), t.def, t.id, px, view.width);
+    const feel = {
+      chain,
+      final: t.def.kind !== 'singer' && t.hp <= damageFor(q),
+      bullseye: q === 'bullseye',
+    };
+    c.audio.hitTarget(c.now(), t.def, t.id, px, view.width, feel);
     t.noteHit();
-    const power = impactStrength(size, chain, q);
+    const power = impactStrength(size, chain, q) * c.state.punch;
     t.hitReact(dx, dy, q !== 'graze', power * boostOf(t));
     this._freeze(showImpact(c.fx, px, py, dx, dy, power, chain, q === 'bullseye'));
     if (q === 'bullseye') c.fx.ring(px, py, 0.8, COLOUR.sunnyGold);
@@ -212,7 +218,7 @@ export class CarnivalHits {
     if (weak) {
       const chain = c.combo.hit(c.now());
       this._chainFlair(chain);
-      c.audio.bossHit('weak', boss, px, view.width);
+      c.audio.bossHit('weak', boss, px, view.width, chain);
       c.fx.splash(px, py, 10, 1.4, COLOUR.sunnyGold);
       c.fx.ring(px, py, 1, COLOUR.sunnyGold);
       c.fx.float(px, py - 40, 'BULLSEYE!', '#FFC93C');

@@ -41,6 +41,8 @@ export interface CarnivalState {
   waveInRound: number;
   /** The round clock, ms, when a set piece, big moment or boss was last out (the Gong keeps clear of them). */
   featureBusyAt: number;
+  /** How big a hit looks: 1 with the starter, more with a rarer launcher (the shop sets it). */
+  punch: number;
 }
 
 export function newCarnivalState(): CarnivalState {
@@ -70,6 +72,7 @@ export function newCarnivalState(): CarnivalState {
     payMul: 1,
     waveInRound: 0,
     featureBusyAt: -1e9,
+    punch: 1,
   };
 }
 

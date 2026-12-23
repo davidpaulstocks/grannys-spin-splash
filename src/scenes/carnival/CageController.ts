@@ -25,6 +25,7 @@ import {
   type CageKind,
 } from './cageRules';
 import type { DramaRig } from './rig/DramaRig';
+import { CALL } from './goal/goal.data';
 
 export interface CageHost {
   readonly scene: Phaser.Scene;
@@ -61,6 +62,8 @@ export class CageController {
   private _shake = 0;
   private _pres = 0;
   private _raised = false;
+  /** The singer is calling for help (`goal/CageGoal.ts`): the cage steps forward as when a padlock is lit. */
+  pleading = false;
 
   constructor(private readonly _h: CageHost) {
     this._vis = new CageFx(_h.scene);
@@ -91,6 +94,11 @@ export class CageController {
   /** True from the boss's defeat on (no new minions come). */
   get active(): boolean {
     return this._finale.active;
+  }
+
+  /** The padlock lit to be splashed (0 or 1), or -1. */
+  get lit(): number {
+    return this._lit;
   }
 
   /** What may be sprayed right now (a lit lock, or the whole cage in the final), else null. */
@@ -149,7 +157,7 @@ export class CageController {
     this._idleMs += dtS * 1000;
     this._shake *= SHAKE_DECAY;
     const finale = this._finale.active;
-    const goal = this._lit >= 0 || finale ? 1 : 0;
+    const goal = this._lit >= 0 || finale || this.pleading ? 1 : 0;
     this._pres += (goal - this._pres) * Math.min(1, dtS * PRESENCE_RATE);
     arc.setPresence(this._pres);
     this._spotlight(arc, finale);
@@ -168,7 +176,7 @@ export class CageController {
       this._drips(dtS, arc, p.x);
       if (this._fill >= 1) this._crack(arc);
     }
-    arc.setShake(this._shake);
+    arc.setShake(this._shake + (this.pleading ? CALL.rattlePx : 0));
   }
 
   /** A sprayable cage is lifted above the creatures while it is forward, back down when it has settled. The world keeps its light: a dimmed world read as "stop playing". */

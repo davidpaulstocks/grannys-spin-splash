@@ -27,6 +27,8 @@ export class CoinFx {
     scene: Phaser.Scene,
     private readonly _counter: () => { x: number; y: number },
     private readonly _arrive: () => void,
+    /** Where coins taken leave from (the counter itself, when coins land somewhere else). */
+    private readonly _from: () => { x: number; y: number } = _counter,
   ) {
     this._set = bakeCarnivalCoins(scene);
     const first = this._set.frames[0] ?? this._set.stack;
@@ -131,7 +133,7 @@ export class CoinFx {
 
   /** Coins fly out of the counter toward (toX, toY) (a thief's or missile's take). */
   fromCounter(toX: number, toY: number, n: number): void {
-    const c = this._counter();
+    const c = this._from();
     for (let i = 0; i < n; i++) {
       const p = this._emit(this._coins, c.x, c.y, {
         vx: (toX - c.x) * 1.6 + (Math.random() - 0.5) * 200,
