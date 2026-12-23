@@ -68,6 +68,8 @@ const SPIKES: readonly (readonly [number, number, number, number])[] = [
   [0.83, 68, 16, 9],
   [0.92, 84, 18, 10],
 ];
+/** How slowly the red fades inward (1 is a straight ramp, 2 hugs the edge). */
+const EDGE_FALL = 1.25;
 const BODY_R = 46;
 const OUTLINE = 4;
 
@@ -81,7 +83,7 @@ function bakeEdge(scene: Phaser.Scene, key: string, vertical: boolean): void {
   const ctx = tex.context;
   for (let i = 0; i < EDGE_LONG; i++) {
     const k = 1 - i / (EDGE_LONG - 1);
-    ctx.fillStyle = `rgba(255,255,255,${(k * k).toFixed(4)})`;
+    ctx.fillStyle = `rgba(255,255,255,${(k ** EDGE_FALL).toFixed(4)})`;
     if (vertical) ctx.fillRect(0, i, w, 1);
     else ctx.fillRect(i, 0, 1, h);
   }
@@ -97,7 +99,7 @@ function bakeCorner(scene: Phaser.Scene, key: string): void {
   // L-shaped bands, each one distance from the two outer sides; every pixel is painted once.
   for (let i = 0; i < EDGE_LONG; i++) {
     const k = 1 - i / (EDGE_LONG - 1);
-    ctx.fillStyle = `rgba(255,255,255,${(k * k).toFixed(4)})`;
+    ctx.fillStyle = `rgba(255,255,255,${(k ** EDGE_FALL).toFixed(4)})`;
     ctx.fillRect(i, i, EDGE_LONG - i, 1);
     ctx.fillRect(i, i + 1, 1, EDGE_LONG - i - 1);
   }
