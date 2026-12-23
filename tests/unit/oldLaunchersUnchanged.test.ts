@@ -8,6 +8,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { FULL_POSE } from '../../src/scenes/carnival/launchers/art/newArtLook.data';
+import {
+  newArtAmmo,
+  newArtCard,
+  newArtPlayExtras,
+} from '../../src/scenes/carnival/launchers/art/newArtRules';
 import { LAUNCHER_CATALOG, artIdOf } from '../../src/scenes/carnival/launchers/catalogRules';
 import { LAUNCHER_ART } from '../../src/scenes/carnival/rig/launcherArt.data';
 import { LAUNCHER_FORKS } from '../../src/scenes/carnival/rig/launcherForks.data';
@@ -91,5 +96,14 @@ describe('the launchers whose new art is not in', () => {
       top: 0.01,
     });
     expect(castle.forks).toEqual({ l: { x: 0.451, y: 0.072 }, r: { x: 0.541, y: 0.045 } });
+  });
+
+  it('throw their baked bomb and fetch nothing new (no painted projectile, frames or card)', () => {
+    for (const r of OLD) {
+      expect(newArtAmmo(r.id), r.id).toBeNull();
+      expect(newArtPlayExtras(r.id), r.id).toEqual([]);
+      expect(newArtCard(r.id), r.id).toBeNull();
+      expect(newArtCard(r.id, true), r.id).toBeNull();
+    }
   });
 });

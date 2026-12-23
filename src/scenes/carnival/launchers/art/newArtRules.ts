@@ -18,7 +18,13 @@ import {
 } from '../catalogRules';
 import type { FrameId, LauncherStates, Seat } from '../../rig/frameRules';
 import { NEW_LAUNCHER_ART, type NewLauncherArt } from './newArt.data';
-import { FULL_POSE, HIDE_MAX, PAINTED_POSE, type PoseScale } from './newArtLook.data';
+import {
+  FULL_POSE,
+  HIDE_MAX,
+  PAINTED_POSE,
+  PAINTED_WOBBLE,
+  type PoseScale,
+} from './newArtLook.data';
 
 const clamp01 = (v: number): number => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
 
@@ -134,4 +140,18 @@ export function newArtPlayExtras(
   const out: Picture[] = art.frames === 3 ? [newRigFrame(id, 'b'), newRigFrame(id, 'c')] : [];
   const ammo = newArtAmmo(id, table);
   return ammo ? [...out, ammo] : out;
+}
+
+/**
+ * The body radius a painted projectile picture of longest side `maxSidePx` stands for, in the units the
+ * bombs and the pouch compare a baked body's radius with (`bakedScale` is the bake's density, BAKED_SCALE):
+ * sized so the painted thing spans what the baked body of shape reach `reach` spans, knot and all.
+ */
+export function paintedTexR(maxSidePx: number, reach: number, bakedScale: number): number {
+  return (bakedScale * Math.max(1, maxSidePx)) / (2 * Math.max(0.1, reach));
+}
+
+/** A painted projectile's squash, stretch or rock: `PAINTED_WOBBLE` of the baked bomb's `value` away from `rest`. */
+export function paintedWobble(value: number, rest: number): number {
+  return rest + (value - rest) * PAINTED_WOBBLE;
 }

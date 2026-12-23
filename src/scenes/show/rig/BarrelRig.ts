@@ -27,6 +27,7 @@ import { launcherPose, WIDE_POSE_SHARE } from '../../carnival/rig/launcherRules'
 import { rigSpecFor, type RigSpec } from '../../carnival/rig/rigSpec';
 import { releaseKick, tension } from '../../carnival/rig/slingFeelRules';
 import { RigKnockState, handsPoint } from '../../carnival/jeopardy/RigKnockState';
+import { SEATED_REF_PX } from '../../carnival/launchers/art/newArtLook.data';
 
 export { RIG_ART, rigArtFor } from './rigArt';
 /** The one scene that shows painted launchers (the Carnival's key). */
@@ -241,10 +242,10 @@ export class BarrelRig {
    * Where the band is tied, on screen (null if unmarked); a bandless-painted launcher also gives its
    * slack pouch (`rest`); a launcher with no band at all gives only where its shot sits (`seat`).
    */
-  forks(): { l: Pt; r: Pt; rest?: Pt; restPx?: number; seat?: Pt } | null {
+  forks(): { l: Pt; r: Pt; rest?: Pt; restPx?: number; seat?: Pt; seatScale?: number } | null {
     if (this._frames?.bandless) {
       const m = this.muzzle();
-      return { l: m, r: m, seat: m };
+      return { l: m, r: m, seat: m, seatScale: this._fullHeight() / SEATED_REF_PX };
     }
     const b = this._band();
     if (!b) return null;

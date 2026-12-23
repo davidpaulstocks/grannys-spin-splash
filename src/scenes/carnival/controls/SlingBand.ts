@@ -46,8 +46,9 @@ export interface BandTies {
   r: Pt;
   rest?: Pt;
   restPx?: number;
-  /** A launcher with no band: where its shot sits (no band or pouch is drawn). */
+  /** A launcher with no band: where its shot sits (no band or pouch is drawn), and how big against a pocket launcher upright. */
   seat?: Pt;
+  seatScale?: number;
 }
 
 /** What one frame of a pull looks like. */
@@ -143,7 +144,8 @@ export class SlingBand {
     // A water balloon, stretched along the pull, swelling and wobbling more the harder it is pulled.
     const ready = isReady(f.power);
     const q = pouchSquash(f.ms, f.power);
-    const s = BAKED_SCALE * (BALLOON.base + BALLOON.swell * f.power) * (seat ? SEATED_SHOT : 1);
+    const seated = seat ? SEATED_SHOT * (f.forks?.seatScale ?? 1) : 1;
+    const s = BAKED_SCALE * (BALLOON.base + BALLOON.swell * f.power) * seated;
     // The leather cradles the balloon from behind; the band pinches it a little across as it strains.
     const cupK = (s / BAKED_SCALE) * CUP_FIT;
     if (seat) this._look.hide();

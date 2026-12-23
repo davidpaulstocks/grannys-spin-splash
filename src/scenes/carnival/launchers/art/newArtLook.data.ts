@@ -24,6 +24,19 @@ export const PAINTED_POSE: PoseScale = { squash: 0.25, widen: 0.2, back: 1 };
 export const SEATED_SHOT = 0.85;
 
 /**
+ * The seated shot grows and shrinks with the launcher it sits in: at this rig height (a pocket launcher
+ * upright on a phone, px) it is `SEATED_SHOT` of the pouch's balloon; sideways, where the rig stands
+ * smaller, it shrinks with it, so it stays in its cup.
+ */
+export const SEATED_REF_PX = 440;
+
+/**
+ * A painted projectile keeps this share of the baked bomb's jelly wobble and rock in flight: it is a
+ * thing (a rocket, a knitted balloon), not a bag of water, so it barely squashes.
+ */
+export const PAINTED_WOBBLE = 0.3;
+
+/**
  * A launcher of the new art never sinks more than this share of its height below the screen's bottom
  * edge. Sideways the rig sinks 96 px (`RIG_LIFT_PX_WIDE`), which hid a third of a pocket launcher and
  * with it the painted hands; at this share the hands show and its top stands where today's did.

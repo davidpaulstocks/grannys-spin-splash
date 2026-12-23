@@ -5,6 +5,7 @@ import {
   FULL_POSE,
   HIDE_MAX,
   PAINTED_POSE,
+  PAINTED_WOBBLE,
 } from '../../src/scenes/carnival/launchers/art/newArtLook.data';
 import {
   blendSeat,
@@ -14,6 +15,8 @@ import {
   newArtLift,
   newArtOf,
   newArtPlayExtras,
+  paintedTexR,
+  paintedWobble,
   newLauncherStates,
   newRigFrame,
   newRigRest,
@@ -203,5 +206,24 @@ describe('what is fetched for a launcher with new art', () => {
       expect(newArtCard(id), id).toBeNull();
       expect(newArtCard(id, true), id).toBeNull();
     }
+  });
+});
+
+describe('the painted projectile', () => {
+  it('spans what the baked body of its shape spans, knot and all', () => {
+    // The bombs draw a body of radius r at scale (r / texR) * bakedScale: the picture's longest side is then 2 x reach x r.
+    const texR = paintedTexR(160, 1.62, 0.5);
+    const r = 30;
+    const shown = 160 * (r / texR) * 0.5;
+    expect(shown).toBeCloseTo(2 * 1.62 * r);
+    // A longer shape (a dart) draws the same picture smaller across, a shorter one bigger.
+    expect(paintedTexR(160, 2.3, 0.5)).toBeLessThan(paintedTexR(160, 1.4, 0.5));
+    expect(Number.isFinite(paintedTexR(0, 0, 0.5))).toBe(true);
+  });
+
+  it("keeps only a little of the water bag's wobble and rock", () => {
+    expect(paintedWobble(1.4, 1)).toBeCloseTo(1 + 0.4 * PAINTED_WOBBLE);
+    expect(paintedWobble(0.2, 0)).toBeCloseTo(0.2 * PAINTED_WOBBLE);
+    expect(paintedWobble(1, 1)).toBe(1);
   });
 });
