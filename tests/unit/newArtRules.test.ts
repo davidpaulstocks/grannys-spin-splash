@@ -9,8 +9,11 @@ import {
 import {
   blendSeat,
   muzzleShare,
+  newArtAmmo,
+  newArtCard,
   newArtLift,
   newArtOf,
+  newArtPlayExtras,
   newLauncherStates,
   newRigFrame,
   newRigRest,
@@ -163,6 +166,42 @@ describe('the rig spec of a launcher with new art', () => {
       expect(spec.forks, id).toBeNull();
       expect(spec.pose, id).toBe(FULL_POSE);
       expect(spec.lift(false, 300), id).toBe(RIG_LIFT_PX_WIDE);
+    }
+  });
+});
+
+describe('what is fetched for a launcher with new art', () => {
+  it('in play: its drawn and released frames and its projectile, beside the rest frame the rig fetches', () => {
+    expect(newArtPlayExtras('squirter').map((p) => p.path)).toEqual([
+      'sprites/launchers/rig/squirter_b.webp',
+      'sprites/launchers/rig/squirter_c.webp',
+      'sprites/launchers/ammo/squirter.webp',
+    ]);
+    expect(newArtAmmo('squirter')).toEqual({
+      key: 'launcher_ammo_squirter',
+      path: 'sprites/launchers/ammo/squirter.webp',
+    });
+    const table = { x: { ...seatsArt(), frames: 1 as const, ammo: false } };
+    expect(newArtPlayExtras('x', table)).toEqual([]);
+    expect(newArtAmmo('x', table)).toBeNull();
+  });
+
+  it('on a screen: its card, or its hero picture for a big panel', () => {
+    expect(newArtCard('slime_slinger')).toEqual({
+      key: 'launcher_card_slime_slinger',
+      path: 'sprites/launchers/slime_slinger/card.webp',
+    });
+    expect(newArtCard('slime_slinger', true)?.path).toBe(
+      'sprites/launchers/slime_slinger/hero.webp',
+    );
+  });
+
+  it('nothing at all for a launcher whose new art is not in', () => {
+    for (const id of ['paper_plane_launcher', 'splashjr', 'macaron_blaster', 'pistol']) {
+      expect(newArtPlayExtras(id), id).toEqual([]);
+      expect(newArtAmmo(id), id).toBeNull();
+      expect(newArtCard(id), id).toBeNull();
+      expect(newArtCard(id, true), id).toBeNull();
     }
   });
 });

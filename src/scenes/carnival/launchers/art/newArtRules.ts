@@ -5,7 +5,17 @@
  * `NEW_LAUNCHER_ART` keeps its old pictures and the old rules (`rig/launcherRules.ts`) untouched.
  */
 
-import { hasNewArt, launcherRigKey, launcherRigPath } from '../catalogRules';
+import {
+  hasNewArt,
+  launcherAmmoKey,
+  launcherAmmoPath,
+  launcherCardKey,
+  launcherCardPath,
+  launcherHeroKey,
+  launcherHeroPath,
+  launcherRigKey,
+  launcherRigPath,
+} from '../catalogRules';
 import type { FrameId, LauncherStates, Seat } from '../../rig/frameRules';
 import { NEW_LAUNCHER_ART, type NewLauncherArt } from './newArt.data';
 import { FULL_POSE, HIDE_MAX, PAINTED_POSE, type PoseScale } from './newArtLook.data';
@@ -81,4 +91,47 @@ export function newLauncherStates(id: string, art: NewLauncherArt): LauncherStat
     upper: art.frames === 3 ? ['b', 'c'] : [],
     muzzle: (drawn, released) => muzzleShare(art, drawn, released),
   };
+}
+
+/** A picture to fetch: its texture key and path. */
+export interface Picture {
+  readonly key: string;
+  readonly path: string;
+}
+
+/** Launcher `id`'s painted projectile, or null (no new art, or no projectile cut). */
+export function newArtAmmo(
+  id: string,
+  table: Readonly<Record<string, NewLauncherArt>> = NEW_LAUNCHER_ART,
+): Picture | null {
+  return newArtOf(id, table)?.ammo
+    ? { key: launcherAmmoKey(id), path: launcherAmmoPath(id) }
+    : null;
+}
+
+/** Launcher `id`'s card (`big`: its hero picture, the same painting larger), or null while its new art is not in. */
+export function newArtCard(
+  id: string,
+  big = false,
+  table: Readonly<Record<string, NewLauncherArt>> = NEW_LAUNCHER_ART,
+): Picture | null {
+  if (!newArtOf(id, table)) return null;
+  return big
+    ? { key: launcherHeroKey(id), path: launcherHeroPath(id) }
+    : { key: launcherCardKey(id), path: launcherCardPath(id) };
+}
+
+/**
+ * What launcher `id` needs in play beyond its rest frame (which every loader fetches through the rig's
+ * picture): its drawn and released frames and its projectile. Nothing for a launcher without new art.
+ */
+export function newArtPlayExtras(
+  id: string,
+  table: Readonly<Record<string, NewLauncherArt>> = NEW_LAUNCHER_ART,
+): Picture[] {
+  const art = newArtOf(id, table);
+  if (!art) return [];
+  const out: Picture[] = art.frames === 3 ? [newRigFrame(id, 'b'), newRigFrame(id, 'c')] : [];
+  const ammo = newArtAmmo(id, table);
+  return ammo ? [...out, ammo] : out;
 }

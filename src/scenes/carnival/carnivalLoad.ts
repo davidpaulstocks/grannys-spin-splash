@@ -12,6 +12,7 @@ import type Phaser from 'phaser';
 import { SPRITE_KEYS } from '../../assets/keys';
 import { queueGunArt } from '../../entities/gun/gunArtLoader';
 import { artIdOf } from './launchers/catalogRules';
+import { newArtAmmo } from './launchers/art/newArtRules';
 import type { GunDef } from '../../entities/gun/gun.types';
 import { preloadWorldBackground } from '../../entities/world/worldBackgrounds';
 import { queueCoinArt } from '../../ui/coinArt';
@@ -65,6 +66,9 @@ function queueTargetArt(scene: Phaser.Scene, d: TargetDef): void {
 export function queueCarnivalFirstArt(scene: Phaser.Scene, placeId: string, gun: GunDef): void {
   const rig = rigArtFor(gun.id, rigKindFor(gun.rarity), true);
   queuePicture(scene, rig.key, rig.path);
+  // A launcher's painted projectile is in the pouch from the first pull (its drawn and released frames come with the rig).
+  const ammo = newArtAmmo(gun.id);
+  if (ammo) queuePicture(scene, ammo.key, ammo.path);
   queuePicture(scene, FIRE_PICTURE.key, FIRE_PICTURE.path);
   preloadWorldBackground(scene, placeId);
   queueCoinArt(scene);
