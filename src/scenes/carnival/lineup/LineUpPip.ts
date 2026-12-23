@@ -37,6 +37,9 @@ const RING_PX = 9;
 const DEPTH = 69;
 /** A hold survives the pip hiding for this long, ms. */
 const HIDE_CANCEL_MS = 900;
+/** The pulse as an old launcher lands in it: how big, how long, ms. */
+const PULSE_SCALE = 1.25;
+const PULSE_MS = 320;
 
 export class LineUpPip {
   private readonly _pill: Phaser.GameObjects.Image;
@@ -129,6 +132,28 @@ export class LineUpPip {
       return;
     }
     this._tick(at.x, py);
+  }
+
+  /** Where the pill is (also while it is stepped aside for a moment): a won launcher's old one flies here. */
+  point(): { x: number; y: number } {
+    return { x: this._pill.x, y: this._pill.y };
+  }
+
+  /** A swell and back (the old launcher has arrived in the collection): 1.25 over 320 ms. */
+  pulse(): void {
+    if (this._hold) return;
+    this._scene.tweens.add({
+      targets: this._text,
+      scale: { from: 1, to: PULSE_SCALE },
+      duration: PULSE_MS / 2,
+      yoyo: true,
+      ease: 'Quad.Out',
+      onUpdate: () => this._pill.setScale(BAKED_SCALE * this._text.scale),
+      onComplete: () => {
+        this._pill.setScale(BAKED_SCALE);
+        this._text.setScale(1);
+      },
+    });
   }
 
   /** The hold, each frame: the ring fills and the pill swells; full, the Line-Up opens. */

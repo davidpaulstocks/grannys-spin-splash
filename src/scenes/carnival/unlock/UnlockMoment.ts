@@ -1,8 +1,9 @@
 /**
  * The unlock moment's conductor (docs/CARNIVAL_UNLOCK_MOMENT_STRATEGY.md; `unlock`, on for the
  * Carnival): it listens to the shop's READY gate, to every landing and to the prize's show, and plays
- * the beats: OPEN at the player's splash, the dive, CATCH. Input is never taken and nothing waits for
- * a press. Writes the console lines of section 11 (never funnel names).
+ * the beats: OPEN at the player's splash, the dive, CATCH with the old launcher flown to the pip.
+ * Input is never taken and nothing waits for a press. Writes the console lines of section 11 (never
+ * funnel names). The parts each own their pictures; this class only times them.
  */
 
 import Phaser from 'phaser';
@@ -12,16 +13,17 @@ import { COLOUR } from '../../../utils/colour';
 import { setDebugHook } from '../../../utils/debugHook';
 import { view } from '../../../utils/view';
 import type { ExtrasHost } from '../CarnivalExtras';
-import { hudBottom } from '../hud/hudLayout';
+import { activeJeopardy } from '../jeopardy/jeopardyRuntime';
 import { launcherDef, sideKey } from '../launchers/launcherDefs';
-import { playLineFor } from '../playArea';
 import type { LauncherPrize } from '../prize/LauncherPrize';
-import type { PrizeStage } from '../prize/prizeStage';
+import { fetchPrizeArt } from '../prize/prizeArt';
 import { priceOf, rarityRank } from '../shop/launcherEconomy';
 import type { LauncherShop } from '../shop/LauncherShop';
+import { CatchFx } from './CatchFx';
+import { OldLauncherFlight } from './OldLauncherFlight';
+import { openStage } from './openStage';
 import type { Opening } from './ReadyGate';
-import { LOG, OPEN } from './unlock.data';
-import { openSpot, pouchSpot } from './unlockPlace';
+import { CATCH, LOG, OPEN } from './unlock.data';
 import { feelOf, type UnlockFeel } from './unlockRules';
 
 /** A moment under way: from the opening to the catch. */
@@ -31,8 +33,10 @@ interface Show {
   readonly rank: number;
   readonly colour: number;
   readonly feel: UnlockFeel;
-  /** When it opened, on the moment's own clock (real ms). */
+  /** When it opened, on the moment's own clock (real ms); when the old launcher lifts (-1: not yet due). */
   readonly t0: number;
+  oldAt: number;
+  oldGone: boolean;
 }
 
 export class UnlockMoment {
@@ -40,13 +44,22 @@ export class UnlockMoment {
   private _show: Show | null = null;
   /** The launcher whose READY has been written to the console. */
   private _readyLogged: string | null = null;
+  private _hearts = -1;
+  private readonly _catch: CatchFx;
+  private readonly _old: OldLauncherFlight;
+  /** The rig's top (the muzzle's y) at rest and at the swell's peak, for the debug read-out. */
+  private _top = { rest: 0, peak: 0, caughtMs: 0 };
   private readonly _tick: (time: number, delta: number) => void;
+  private readonly _shutdown = (): void => this._catch.settle();
 
   constructor(
     private readonly _h: ExtrasHost,
     private readonly _prize: LauncherPrize,
     private readonly _shop: LauncherShop,
   ) {
+    const scene = _h.scene;
+    this._catch = new CatchFx(scene, _h.fx, _h.pieces);
+    this._old = new OldLauncherFlight(scene);
     const fire = _h.fire;
     const landed = fire.onLand;
     fire.onLand = (x, y) => {
@@ -59,8 +72,11 @@ export class UnlockMoment {
       caught?.(id);
       this._caught(id);
     };
+    _prize.onBegin = (id) => this._begun(id);
+    _prize.onFly = (id) => this._diving(id);
     this._tick = (_t, delta) => this._frame(delta);
-    _h.scene.events.on(Phaser.Scenes.Events.UPDATE, this._tick);
+    scene.events.on(Phaser.Scenes.Events.UPDATE, this._tick);
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this._shutdown);
     setDebugHook('__unlockDebug', {
       state: () => this.debugState(),
       fill: () => this._fill(),
@@ -71,7 +87,17 @@ export class UnlockMoment {
   /** What the moment is doing, for the debug read-out. */
   debugState(): Record<string, unknown> {
     const v = this._shop.gate?.view;
-    return { clock: this._clock, show: this._show?.id ?? null, ...v };
+    return {
+      clock: Math.round(this._clock),
+      show: this._show?.id ?? null,
+      ...v,
+      swelling: this._catch.swelling,
+      peakBoost: this._catch.peakBoost,
+      top: this._top,
+      launcherSplash: this._h.fire.launcher.splash,
+      launcherSize: this._h.fire.launcher.size,
+      shots: this._h.fire.shots,
+    };
   }
 
   private _frame(deltaMs: number): void {
@@ -81,6 +107,19 @@ export class UnlockMoment {
       this._readyLogged = v.next;
       console.info(`${LOG} ready ${v.next}`);
     }
+    this._watchHearts();
+    const show = this._show;
+    if (show && show.oldAt >= 0 && this._clock >= show.oldAt && !show.oldGone) this._sendOld(show);
+    this._catch.update(deltaMs);
+    this._old.update(deltaMs);
+    this._measureTop();
+  }
+
+  /** A heart lost during the moment: the tier's glow gives way to red at once. */
+  private _watchHearts(): void {
+    const hearts = activeJeopardy()?.health.hearts ?? -1;
+    if (hearts >= 0 && this._hearts >= 0 && hearts < this._hearts) this._catch.heartLost();
+    this._hearts = hearts;
   }
 
   /** A bolt landed: the gate learns of it. */
@@ -95,48 +134,57 @@ export class UnlockMoment {
     const gun = launcherDef(id);
     const colour = gun ? rarityColour(gun.rarity) : COLOUR.sunnyGold;
     const feel = feelOf(rank);
-    this._show = { id, oldId: p.gunId(), rank, colour, feel, t0: this._clock };
-    const field = {
-      hudBottom: hudBottom(view),
-      playLine: playLineFor(view.top, view.height, view.portrait),
-    };
-    const aspect = this._aspect(id);
-    const boss = p.boss();
-    const weak = boss && boss.state === 'fight' ? boss.weakNow() : null;
-    const held = open.at
-      ? openSpot(open.at, view, field, aspect, weak)
-      : pouchSpot(view, field, aspect);
+    const oldId = p.gunId();
+    this._show = { id, oldId, rank, colour, feel, t0: this._clock, oldAt: -1, oldGone: false };
+    fetchPrizeArt(p.scene, [oldId]);
     const from = open.at ?? this._h.fire.host.muzzle();
-    const stage: PrizeStage = {
-      held,
-      popMs: OPEN.popMs,
-      flyAtMs: feel.flyAtMs,
-      flyMs: OPEN.flyMs,
-      slowMs: OPEN.slowMs,
-      skipFromMs: OPEN.skipFromMs,
-      depth: OPEN.depth,
-      raysBelow: OPEN.raysBelow,
-      raysScale: 1,
-    };
-    this._prize.present(id, from, colour, rank, stage);
+    this._prize.present(id, from, colour, rank, openStage(p, id, open, feel, false));
     console.info(`${LOG} open ${id} by=${open.by}`);
   }
 
-  /** The launcher reached her hands. */
+  /** The prize's picture pops out: the edges glow, the creatures hop. */
+  private _begun(id: string): void {
+    const show = this._show;
+    if (!show || show.id !== id) return;
+    this._catch.open(show.colour, show.feel);
+  }
+
+  /** It starts its dive: the old launcher lifts `CATCH.oldLeadMs` before the new one lands. */
+  private _diving(id: string): void {
+    const show = this._show;
+    if (show && show.id === id) show.oldAt = this._clock + OPEN.flyMs - CATCH.oldLeadMs;
+  }
+
+  /** The old launcher flies from her hands to the pip (to the top-right corner while the bar is aside). */
+  private _sendOld(show: Show): void {
+    show.oldGone = true;
+    const rig = this._h.pieces.rig();
+    const from = rig?.hands() ?? this._h.fire.host.muzzle();
+    const to = this._shop.steppedAside
+      ? { x: view.right - CATCH.cornerInPx, y: view.top + CATCH.cornerInPx }
+      : this._shop.pip.point();
+    this._old.fly(sideKey(show.oldId), from, to, () => this._shop.pip.pulse());
+  }
+
+  /** The launcher reached her hands: the swell, the rings, the buzz. */
   private _caught(id: string): void {
     const show = this._show;
     if (!show || show.id !== id) return;
-    console.info(`${LOG} caught ${id} ms=${Math.round(this._clock - show.t0)}`);
+    if (!show.oldGone && show.oldId !== id) this._sendOld(show);
+    const ms = Math.round(this._clock - show.t0);
+    console.info(`${LOG} caught ${id} ms=${ms}`);
+    const hands = this._h.pieces.rig()?.hands() ?? this._h.fire.host.muzzle();
+    this._top = { rest: this._top.rest, peak: Number.POSITIVE_INFINITY, caughtMs: ms };
+    this._catch.catch(hands, show.rank, show.colour, show.feel);
     this._show = null;
   }
 
-  /** The picture's height as a share of its width (the side picture's own, when it is in). */
-  private _aspect(id: string): number {
-    const tex = this._h.scene.textures;
-    const key = sideKey(id);
-    if (!tex.exists(key)) return OPEN.aspectFallback;
-    const f = tex.getFrame(key);
-    return f && f.width > 0 ? f.height / f.width : OPEN.aspectFallback;
+  /** Records the rig's top at the swell's peak and, once it has settled, at rest. */
+  private _measureTop(): void {
+    const y = this._h.pieces.rig()?.muzzle().y;
+    if (y === undefined) return;
+    if (this._catch.swelling) this._top.peak = Math.min(this._top.peak, y);
+    else this._top.rest = y;
   }
 
   /** Debug: gives the gold the next launcher needs. */
@@ -147,7 +195,13 @@ export class UnlockMoment {
   }
 
   destroy(): void {
-    this._h.scene.events.off(Phaser.Scenes.Events.UPDATE, this._tick);
+    const scene = this._h.scene;
+    scene.events.off(Phaser.Scenes.Events.UPDATE, this._tick);
+    scene.events.off(Phaser.Scenes.Events.SHUTDOWN, this._shutdown);
     this._shop.onUnlock = null;
+    this._prize.onBegin = null;
+    this._prize.onFly = null;
+    this._catch.destroy();
+    this._old.destroy();
   }
 }
