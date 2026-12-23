@@ -1,21 +1,4 @@
-/** Every number of the water-bomb look: the bomb in flight, the splat, the stain, the puddle, the caps. */
-
-export const BOMB = {
-  /** Drawn size of a bomb against the old droplet bolt. */
-  scale: 0.92,
-  /** Length along the flight, as a share of its width, at rest and its wobble. */
-  stretch: 1.3,
-  stretchWobble: 0.2,
-  /** Width wobbles against the length so the volume stays about the same. */
-  thickWobble: 0.12,
-  /** Wobble speed, radians per ms. */
-  wobbleRate: 0.05,
-  /** A trail drop is left every this many px of flight (twice on a slow phone). */
-  trailGapPx: 46,
-  trailGapLowPx: 90,
-  trailLife: 0.32,
-  trailJitterPx: 7,
-} as const;
+/** Every number of the water bomb's burst: the splat, the stain, the puddle, the caps (the bomb in flight: projlook/look.data.ts). */
 
 export const SPLAT = {
   /** Splat decal: pops in, holds, fades, all in seconds. */

@@ -8,6 +8,7 @@ import { quietIdleScenes } from '../../utils/idleSceneInput';
 import { TEST_LINKS_ENABLED } from '../../systems/testSave';
 import { quietWhileHidden, restartOnTurn } from './sceneGuards';
 import { warmCarnival } from './warm/warmUp';
+import { attachWin } from './win/attachWin';
 
 export function announceReady(scene: Phaser.Scene): void {
   carnivalStarted();
@@ -16,6 +17,7 @@ export function announceReady(scene: Phaser.Scene): void {
   warmCarnival(scene);
   restartOnTurn(scene);
   quietWhileHidden(scene);
+  attachWin(scene);
   (window as unknown as { __carnivalScene?: Phaser.Scene }).__carnivalScene = scene;
   // The performance read-out, `__carnivalPerf()`: development and test-link builds only.
   if (import.meta.env.DEV || TEST_LINKS_ENABLED)

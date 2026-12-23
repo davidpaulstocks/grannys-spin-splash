@@ -1,0 +1,241 @@
+/**
+ * How a thrown bomb is shown: the blaster's own baked body (never a flat disc, never bigger than its
+ * cap), shrinking as it flies away from the eye, lifted along a lob, squashing and wobbling like a
+ * bag of water, with a soft shadow that closes in as it lands, a wake behind it and (off phones) a
+ * few shed drops. One picture a bomb, plus its shadow and its wake: nothing is traced per frame.
+ */
+
+import type Phaser from 'phaser';
+
+import { LOW_POWER } from '../../../config';
+import { BAKED_SCALE } from '../../../utils/bake';
+import { BOLT_SPEED } from '../carnival.data';
+import type { Bolt } from '../controls/fire.types';
+import { makeBits, moveBits, type Bit } from '../water/waterBits';
+import { DROP_PX, LOOK_ART, SHADOW_PX, bakeLook, type LookKeys } from './bakeLook';
+import { FLIGHT, SHADOW, WAKE } from './look.data';
+import type { BlasterLookFacts, FlightTraits } from './look.types';
+import {
+  arcLift,
+  arcSlope,
+  drawRadius,
+  lookFor,
+  perspective,
+  shadowAt,
+  stretchAt,
+  texIndexFor,
+  wakeLength,
+} from './lookRules';
+import { setPouchArt } from './pouchLook';
+
+/** Under the bomb itself (45): its wake, then its shadow. */
+const DEPTH = { wake: 44.6, shadow: 44.2, drop: 44.8 } as const;
+const DROPS = 26;
+const DROP_LIFE_S = 0.34;
+/** A bomb whose way on grew by more than this in a frame has bounced: a new hop begins. */
+const HOP_JUMP_PX = 2;
+
+interface Flight {
+  shadow: Phaser.GameObjects.Image;
+  wake: Phaser.GameObjects.Image;
+  /** When it left the pouch (or last bounced), the length of this leg, and how many bounces so far. */
+  t0: number;
+  dist: number;
+  hops: number;
+  lastLeft: number;
+  /** Its radius where it lands, the body texture's own radius, a phase of its own, px flown since the last drop. */
+  r: number;
+  texR: number;
+  seed: number;
+  shedAcc: number;
+}
+
+export class BoltLook {
+  private _keys: LookKeys | null = null;
+  private _traits: FlightTraits = FLIGHT.balloon;
+  private readonly _flights = new Map<Bolt, Flight>();
+  private readonly _drops: Bit[];
+
+  constructor(private readonly _scene: Phaser.Scene) {
+    this._drops = LOW_POWER ? [] : makeBits(_scene, '__DEFAULT', DROPS, DEPTH.drop);
+  }
+
+  /** Dresses every bomb as blaster `g`'s; returns the body's colour, which its splashes are tinted. */
+  use(g: BlasterLookFacts): number {
+    const spec = lookFor(g);
+    this._keys = bakeLook(this._scene, spec);
+    this._traits = FLIGHT[spec.shape];
+    setPouchArt(this._keys.pouch.key, this._keys.pouch.r);
+    for (const d of this._drops) d.img.setTexture(this._keys.drop);
+    for (const [b, f] of this._flights) {
+      if (this._keys.wake) f.wake.setTexture(this._keys.wake);
+      f.wake.setVisible(false);
+      if (b.alive) this._dress(b, f);
+    }
+    return spec.palette.body;
+  }
+
+  private _dress(b: Bolt, f: Flight): void {
+    const keys = this._keys;
+    if (!keys) return;
+    f.r = drawRadius(b.size);
+    const tex = keys.bodies[texIndexFor(f.r)] ?? keys.bodies[0];
+    if (!tex) return;
+    f.texR = tex.r;
+    b.img.setTexture(tex.key).clearTint().setAlpha(1);
+  }
+
+  /** A bomb has just left the pouch (its size and speed are set): it takes its look and its first frame. */
+  launch(b: Bolt, now: number): void {
+    const keys = this._keys;
+    if (!keys) return void b.img.setVisible(true);
+    let f = this._flights.get(b);
+    if (!f) {
+      const mk = (key: string, depth: number): Phaser.GameObjects.Image =>
+        this._scene.add.image(0, 0, key).setDepth(depth).setVisible(false);
+      f = {
+        shadow: mk(LOOK_ART.shadow, DEPTH.shadow),
+        wake: mk(keys.wake ?? LOOK_ART.shadow, DEPTH.wake).setOrigin(1, 0.5),
+        t0: 0,
+        dist: 0,
+        hops: 0,
+        lastLeft: 0,
+        r: 0,
+        texR: 1,
+        seed: 0,
+        shedAcc: 0,
+      };
+      this._flights.set(b, f);
+    }
+    Object.assign(f, {
+      t0: now,
+      dist: Math.max(1, b.left),
+      hops: 0,
+      lastLeft: b.left,
+      seed: (b.x * 0.013 + now * 0.001) % 6.28,
+      shedAcc: 0,
+    });
+    this._dress(b, f);
+    this.draw(b, now);
+  }
+
+  /** Shows bomb `b` this frame (or puts its pictures away, once it has burst). */
+  draw(b: Bolt, now: number): void {
+    const f = this._flights.get(b);
+    if (!b.alive || !f || !this._keys) {
+      b.img.setVisible(false);
+      f?.shadow.setVisible(false);
+      f?.wake.setVisible(false);
+      return;
+    }
+    const t = this._traits;
+    if (b.left > f.lastLeft + HOP_JUMP_PX) {
+      // It bounced: a fresh leg, hopping high and already far from the eye.
+      f.hops++;
+      f.t0 = now;
+      f.dist = Math.max(1, b.left);
+    }
+    f.lastLeft = b.left;
+    const hop = f.hops > 0;
+    const p = 1 - Math.max(0, b.left) / f.dist;
+    const r = f.r * (hop ? 1 : perspective(p));
+    const lift = arcLift(p, f.dist, t, hop);
+    const age = now - f.t0;
+    const q = stretchAt(age, t);
+    // It points where it is really going: along its line, tipped by the lob (up the screen is -y).
+    const hx = Math.cos(b.angle);
+    const hy = Math.sin(b.angle) - arcSlope(p, f.dist, t, hop);
+    const heading = Math.atan2(hy, hx);
+    const k = (r / f.texR) * BAKED_SCALE;
+    const y = b.y - lift;
+    b.img
+      .setVisible(true)
+      .setPosition(b.x, y)
+      .setRotation(heading + t.rock * Math.sin(age * t.rockRate + f.seed))
+      .setScale(k * q.along, k * q.across);
+    const s = shadowAt(p, lift, f.r, t, hop);
+    const sk = (s.radius / SHADOW_PX) * BAKED_SCALE;
+    f.shadow
+      .setVisible(true)
+      .setPosition(b.x + s.dx, b.y + s.dy)
+      .setScale(sk, sk * SHADOW.flat)
+      .setAlpha(s.alpha);
+    this._wake(b, f, r, y, heading, age);
+    if (t.dropGapPx > 0 && this._drops.length > 0) this._shed(b, f, r, y, heading);
+  }
+
+  private _wake(b: Bolt, f: Flight, r: number, y: number, heading: number, age: number): void {
+    const t = this._traits;
+    if (!this._keys?.wake) return void f.wake.setVisible(false);
+    const len = wakeLength(BOLT_SPEED * (b.speed ?? 1), r, t);
+    const back = r * 0.45;
+    // A spear's spiral flips over and over, so it reads as turning about the line of flight.
+    const turn = t.wake === 'spiral' ? Math.cos((age / 1000) * WAKE.spinHz * Math.PI * 2) : 1;
+    f.wake
+      .setVisible(true)
+      .setPosition(b.x - Math.cos(heading) * back, y - Math.sin(heading) * back)
+      .setRotation(heading)
+      .setScale(
+        (len / WAKE.lenPx) * BAKED_SCALE,
+        ((r * t.wakeWidth * 0.8) / (WAKE.halfPx * 0.62)) * BAKED_SCALE * turn,
+      )
+      .setAlpha(WAKE.alpha * Math.min(1, age / WAKE.fadeInMs));
+  }
+
+  /** Off phones: a small drop is left behind every so far, falling away. */
+  private _shed(b: Bolt, f: Flight, r: number, y: number, heading: number): void {
+    f.shedAcc += Math.hypot(b.x - b.prevX, b.y - b.prevY);
+    if (f.shedAcc < this._traits.dropGapPx) return;
+    f.shedAcc = 0;
+    const d = this._drops.find((v) => !v.on);
+    if (!d) return;
+    const side = (Math.random() - 0.5) * r * 1.1;
+    const size = (r / DROP_PX) * (0.2 + Math.random() * 0.16);
+    Object.assign(d, {
+      on: true,
+      t: 0,
+      max: DROP_LIFE_S,
+      vx: (Math.random() - 0.5) * 50,
+      vy: 20,
+      g: 520,
+      s0: size,
+      s1: size * 0.35,
+      rot: 0,
+      spin: 0,
+      a0: 0.95,
+    });
+    d.img
+      .setPosition(
+        b.x - Math.cos(heading) * r - Math.sin(heading) * side,
+        y - Math.sin(heading) * r + Math.cos(heading) * side,
+      )
+      .setAlpha(0.95)
+      .setVisible(true);
+  }
+
+  /** Steps the shed drops `dt` seconds. */
+  update(dt: number): void {
+    if (this._drops.length > 0) moveBits(this._drops, dt);
+  }
+
+  /** Puts every bomb's shadow, wake and drops away. */
+  clear(): void {
+    for (const f of this._flights.values()) {
+      f.shadow.setVisible(false);
+      f.wake.setVisible(false);
+    }
+    for (const d of this._drops) {
+      d.on = false;
+      d.img.setVisible(false);
+    }
+  }
+
+  destroy(): void {
+    for (const f of this._flights.values()) {
+      f.shadow.destroy();
+      f.wake.destroy();
+    }
+    this._flights.clear();
+    for (const d of this._drops) d.img.destroy();
+  }
+}

@@ -1,44 +1,56 @@
 /**
  * The sling's look: two rubber bands from the launcher's fork tips to a pouch pulled back behind it,
  * a water balloon swelling in the pouch, strain marks and a ready pulse at full pull, and on release
- * the band whipping past rest and wobbling out with a launch streak.
+ * the band whipping past rest and wobbling out with a launch streak. On a launcher painted without its
+ * band the pull starts from the slack band's own pouch (rig/RestBand) and the whip settles back onto it.
  */
 
 import type Phaser from 'phaser';
 
-import { BAKED_SCALE, bakeGraphics, bakeGraphicsRect } from '../../../utils/bake';
+import { BAKED_SCALE } from '../../../utils/bake';
 import { COLOUR, shade } from '../../../utils/colour';
 import { view } from '../../../utils/view';
 import {
-  bandThin,
+  BAND_ART,
+  CUP_SCALE,
+  LIMIT_PX,
+  RING_PX,
+  RUBBER,
+  RUBBER_HOT,
+  bakeBandArt,
+  bandImage,
+  layBands,
+  layBar,
+  layCup,
+} from '../rig/bandArt';
+import { takeBand } from '../rig/RestBand';
+import {
+  FEEL,
   isReady,
+  loadPop,
   pouchTravel,
   readyPulse,
   snapBack,
   streak,
   tension,
 } from '../rig/slingFeelRules';
+import { dressPouch } from '../projlook/pouchLook';
 import { pouchSquash } from '../water/waterBombRules';
 import { WATER_ART, bakeWaterArt } from '../water/waterTextures';
 import { CTL } from './controls.data';
 import type { Pt } from './slingRules';
 
-const BAR = 'ctl-band';
-const TETHER = 'ctl-bar';
-const LIMIT = 'ctl-limit';
-const CUP = 'ctl-cup';
-const RING = 'ctl-ready';
-const GLOW = 'ctl-glow';
-const THICK = 22;
 /** The balloon in the pouch: its size slack and how much it swells by a full pull (times the baked bomb). */
 const BALLOON = { base: 1.15, swell: 0.8 };
-/** Radius of the baked limit ring, px: it is scaled to the full pull. */
-const LIMIT_PX = 98;
-const RING_PX = 40;
-/** The band's colour slack and at full strain, the ready gold, and how many strain marks. */
-const RUBBER = 0xf2a54a;
-const RUBBER_HOT = 0xff5a3c;
 const MARKS = 4;
+
+/** Where the band is tied; a launcher painted without its band also says where its slack pouch hangs. */
+export interface BandTies {
+  l: Pt;
+  r: Pt;
+  rest?: Pt;
+  restPx?: number;
+}
 
 /** What one frame of a pull looks like. */
 export interface BandFrame {
@@ -47,7 +59,7 @@ export interface BandFrame {
   anchor: Pt;
   finger: Pt;
   /** Where the band is tied on the launcher (null: beside the muzzle). */
-  forks: { l: Pt; r: Pt } | null;
+  forks: BandTies | null;
   angle: number;
   power: number;
   fraction: number;
@@ -62,6 +74,11 @@ function mix(a: number, b: number, k: number): number {
   return ch(16) | ch(8) | ch(0);
 }
 
+const lerp = (a: Pt, b: Pt, k: number): Pt => ({
+  x: a.x + (b.x - a.x) * k,
+  y: a.y + (b.y - a.y) * k,
+});
+
 export class SlingBand {
   private readonly _bands: Phaser.GameObjects.Image[];
   private readonly _tether: Phaser.GameObjects.Image;
@@ -73,63 +90,31 @@ export class SlingBand {
   private readonly _marks: Phaser.GameObjects.Image[];
   private readonly _streak: Phaser.GameObjects.Image;
   private _readyAt = -1;
+  /** When this pull began (the balloon is loaded then), or -1 between pulls. */
+  private _loadAt = -1;
   /** The release under way: when, which way, how far back the pouch was, the colour. */
   private _snap: { at: number; angle: number; back: number; tint: number } | null = null;
   /** The pouch's last place, so a release starts where the eye left it. */
   private _back = 0;
 
-  constructor(scene: Phaser.Scene) {
-    const bar = (key: string, fill: number): void =>
-      bakeGraphicsRect(scene, key, 40, 8, (g) => {
-        g.fillStyle(COLOUR.ink, 1).fillRoundedRect(-40, -7, 80, 14, 7);
-        g.fillStyle(fill, 1).fillRoundedRect(-38, -4.5, 76, 9, 4.5);
-        g.fillStyle(0xffffff, fill === 0xffffff ? 0 : 0.35).fillRoundedRect(-36, -4, 72, 3, 1.5);
-      });
-    bar(BAR, 0xffffff);
-    bar(TETHER, COLOUR.heatOrange);
-    bakeWaterArt(scene);
-    bakeGraphics(scene, LIMIT, 104, (g) => {
-      g.lineStyle(5, COLOUR.ink, 0.5).strokeCircle(0, 0, 98);
-      g.lineStyle(3, 0xffffff, 0.8).strokeCircle(0, 0, 98);
-    });
-    bakeGraphics(scene, CUP, 34, (g) => {
-      g.fillStyle(COLOUR.ink, 1).fillEllipse(-6, 0, 34, 62);
-      g.fillStyle(0x8a5a3a, 1).fillEllipse(-6, 0, 27, 54);
-      g.fillStyle(0xb37a4f, 1).fillEllipse(-9, 0, 14, 40);
-    });
-    bakeGraphics(scene, RING, RING_PX + 6, (g) => {
-      g.lineStyle(9, COLOUR.ink, 0.35).strokeCircle(0, 0, RING_PX);
-      g.lineStyle(5, 0xffffff, 1).strokeCircle(0, 0, RING_PX);
-    });
-    bakeGraphics(scene, GLOW, 64, (g) => {
-      for (let i = 6; i >= 1; i--) g.fillStyle(0xffffff, 0.07).fillCircle(0, 0, i * 10);
-    });
+  constructor(private readonly _scene: Phaser.Scene) {
+    bakeBandArt(_scene);
+    bakeWaterArt(_scene);
     const d = CTL.dotDepth - 1;
-    const mk = (key: string, depth = d): Phaser.GameObjects.Image =>
-      scene.add.image(0, 0, key).setScale(BAKED_SCALE).setDepth(depth).setVisible(false);
-    this._glow = mk(GLOW, d - 1).setTint(COLOUR.sunnyGold);
-    this._streak = mk(BAR, d - 1).setOrigin(0, 0.5);
-    this._bands = [mk(BAR), mk(BAR)];
-    this._tether = mk(TETHER).setAlpha(0.45);
-    this._cup = mk(CUP);
+    const mk = (key: string, depth = d): Phaser.GameObjects.Image => bandImage(_scene, key, depth);
+    this._glow = mk(BAND_ART.glow, d - 1).setTint(COLOUR.sunnyGold);
+    this._streak = mk(BAND_ART.bar, d - 1).setOrigin(0, 0.5);
+    this._bands = [mk(BAND_ART.bar), mk(BAND_ART.bar)];
+    this._tether = mk(BAND_ART.tether).setAlpha(0.45);
+    this._cup = mk(BAND_ART.cup);
     this._pouch = mk(WATER_ART.bomb, d + 1);
-    this._marks = Array.from({ length: MARKS }, () => mk(BAR, d + 1).setAlpha(0.9));
-    this._ring = mk(RING, d + 2).setTint(COLOUR.sunnyGold);
-    this._limit = mk(LIMIT).setAlpha(0.7);
-  }
-
-  private _bar(img: Phaser.GameObjects.Image, a: Pt, b: Pt, thick: number): number {
-    const len = Math.hypot(b.x - a.x, b.y - a.y);
-    img
-      .setVisible(len > 1)
-      .setPosition((a.x + b.x) / 2, (a.y + b.y) / 2)
-      .setRotation(Math.atan2(b.y - a.y, b.x - a.x))
-      .setDisplaySize(len, thick);
-    return len;
+    this._marks = Array.from({ length: MARKS }, () => mk(BAND_ART.bar, d + 1).setAlpha(0.9));
+    this._ring = mk(BAND_ART.ring, d + 2).setTint(COLOUR.sunnyGold);
+    this._limit = mk(BAND_ART.limit).setAlpha(0.7);
   }
 
   /** Where the two bands start: the launcher's fork tips, or a little either side of the muzzle. */
-  private _ties(muzzle: Pt, forks: { l: Pt; r: Pt } | null, angle: number): [Pt, Pt] {
+  private _ties(muzzle: Pt, forks: BandTies | null, angle: number): [Pt, Pt] {
     if (forks) return [forks.l, forks.r];
     const sx = -Math.sin(angle) * CTL.bandSpreadPx;
     const sy = Math.cos(angle) * CTL.bandSpreadPx;
@@ -139,35 +124,34 @@ export class SlingBand {
     ];
   }
 
-  /** Both bands from their ties to `to`, thinner the further they stretch. */
-  private _draw(ties: [Pt, Pt], to: Pt, tint: number): void {
-    const rest = Math.max(30, Math.hypot(ties[1].x - ties[0].x, ties[1].y - ties[0].y) / 2);
-    ties.forEach((t, i) => {
-      const img = this._bands[i] as Phaser.GameObjects.Image;
-      const len = Math.hypot(to.x - t.x, to.y - t.y);
-      this._bar(img, t, to, THICK * bandThin(rest, len));
-      img.setTint(tint);
-    });
-  }
-
   /** One frame of a pull; returns where the water balloon hangs in the pouch. */
   show(f: BandFrame): Pt {
+    takeBand(this._scene);
     const ux = Math.cos(f.angle);
     const uy = Math.sin(f.angle);
     const strain = tension(f.power);
-    const travel = pouchTravel(f.muzzle.y, view.bottom, CTL.pouchRestPx, CTL.pouchBackPx);
-    const back = CTL.pouchRestPx + f.fraction * travel;
-    this._back = back;
+    const restPx = f.forks?.restPx ?? CTL.pouchRestPx;
+    const travel = pouchTravel(f.muzzle.y, view.bottom, restPx, CTL.pouchBackPx);
+    const back = restPx + f.fraction * travel;
+    this._back = back - restPx;
     this._snap = null;
+    if (this._loadAt < 0) this._loadAt = f.ms;
+    const load = loadPop(f.ms - this._loadAt);
     // The strained band trembles sideways.
     const tremble = Math.sin(f.ms * 0.09) * 3 * strain;
-    const pouch = {
+    let pouch = {
       x: f.muzzle.x - ux * back - uy * tremble,
       y: f.muzzle.y - uy * back + ux * tremble,
     };
-    const ties = this._ties(f.muzzle, f.forks, f.angle);
-    this._draw(ties, pouch, mix(RUBBER, RUBBER_HOT, strain));
-    this._bar(this._tether, f.anchor, f.finger, 6);
+    // The slack pouch is picked up where it hung: no jump as the pull begins.
+    if (f.forks?.rest) pouch = lerp(f.forks.rest, pouch, load.at);
+    layBands(
+      this._bands,
+      this._ties(f.muzzle, f.forks, f.angle),
+      pouch,
+      mix(RUBBER, RUBBER_HOT, strain),
+    );
+    layBar(this._tether, f.anchor, f.finger, 6);
     // A water balloon, stretched along the pull, swelling and wobbling more the harder it is pulled.
     const ready = isReady(f.power);
     const q = pouchSquash(f.ms, f.power);
@@ -181,8 +165,9 @@ export class SlingBand {
       .setVisible(true)
       .setPosition(pouch.x, pouch.y)
       .setRotation(f.angle)
-      .setScale(s * q.along, s * q.across)
+      .setScale(s * q.along * load.size, s * q.across * load.size)
       .setTint(ready ? shade(f.tint, 1.25) : f.tint);
+    dressPouch(this._pouch);
     this._limit
       .setVisible(true)
       .setPosition(f.anchor.x, f.anchor.y)
@@ -235,10 +220,11 @@ export class SlingBand {
     for (const i of [this._tether, this._cup, this._pouch, this._limit, this._ring, this._glow])
       i.setVisible(false);
     this._readyAt = -1;
+    this._loadAt = -1;
   }
 
   /** A frame with no pull: draws the released band's whip and the launch streak until they settle. */
-  idle(muzzle: Pt, forks: { l: Pt; r: Pt } | null, ms: number): void {
+  idle(muzzle: Pt, forks: BandTies | null, ms: number): void {
     const sn = this._snap;
     if (!sn) return;
     const t = ms - sn.at;
@@ -249,13 +235,17 @@ export class SlingBand {
       for (const b of this._bands) b.setVisible(false);
       return;
     }
+    takeBand(this._scene);
     const ux = Math.cos(sn.angle);
     const uy = Math.sin(sn.angle);
-    const mid = {
-      x: muzzle.x - ux * (back + CTL.pouchRestPx),
-      y: muzzle.y - uy * (back + CTL.pouchRestPx),
-    };
-    this._draw(this._ties(muzzle, forks, sn.angle), mid, RUBBER);
+    const rest = back + (forks?.restPx ?? CTL.pouchRestPx);
+    let mid = { x: muzzle.x - ux * rest, y: muzzle.y - uy * rest };
+    if (forks?.rest) {
+      // The empty pouch rides the whip and comes to hang where the slack band will hold it.
+      mid = lerp(mid, forks.rest, (t / FEEL.snapMs) ** 2);
+      layCup(this._cup, mid, sn.angle, CUP_SCALE);
+    }
+    layBands(this._bands, this._ties(muzzle, forks, sn.angle), mid, RUBBER);
     const st = streak(t);
     this._streak.setVisible(!!st);
     if (st)

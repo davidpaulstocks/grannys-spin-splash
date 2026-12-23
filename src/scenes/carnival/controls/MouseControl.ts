@@ -140,6 +140,11 @@ export class MouseControl implements Scheme {
     this._fan.hide();
   }
 
+  /** A hit on the hands drops a drag-back in progress. */
+  drop(): void {
+    this._sling.drop();
+  }
+
   /** The crosshair is the OS cursor, so the scene draws none. */
   cross(): boolean {
     return false;

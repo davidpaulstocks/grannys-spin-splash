@@ -5,6 +5,8 @@ export interface Scheme {
   update?(dtMs: number): void;
   /** Whether the scene's crosshair shows. */
   cross(moved: boolean, touch: boolean): boolean;
+  /** Granny's hands were hit: a shot being readied is dropped (schemes with nothing to ready leave it out). */
+  drop?(): void;
   destroy(): void;
 }
 

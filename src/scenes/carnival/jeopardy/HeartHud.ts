@@ -5,6 +5,10 @@ import type Phaser from 'phaser';
 import { LOW_POWER } from '../../../config';
 import { BAKED_SCALE } from '../../../utils/bake';
 import { view } from '../../../utils/view';
+import { BREAK, LOW } from './damageFeel.data';
+import { heartbeat, rowShake } from './damageFeelRules';
+import { bakeFeelArt } from './feelArt';
+import { HeartBreak } from './HeartBreak';
 import { HEART_ART, bakeHeartArt } from './heartArt';
 
 const DEPTH = 71;
@@ -14,7 +18,6 @@ const GAP_PX = 8;
 const TOP_PX = 22;
 const FLY_MS = 380;
 const POP_MS = 220;
-const BEAT_HZ = 1.35;
 const BEAT = 0.15;
 /** Texture size over the heart drawn in it (the heart is 54 of 68 across). */
 const TEX_PX = 68;
@@ -29,6 +32,9 @@ export class HeartHud {
   private _shield = false;
   private _pop = new Map<number, number>();
   private _t = 0;
+  /** Ms since a heart broke (the row shudders), and the halves, crumbs and glow of breaking and mending. */
+  private _brokeMs = Infinity;
+  private readonly _breaks: HeartBreak;
 
   constructor(
     private readonly _scene: Phaser.Scene,
@@ -36,6 +42,8 @@ export class HeartHud {
     max: number,
   ) {
     bakeHeartArt(_scene);
+    bakeFeelArt(_scene);
+    this._breaks = new HeartBreak(_scene);
     this._hearts = hearts;
     this._max = max;
     for (let i = 0; i < SLOTS; i++)
@@ -76,9 +84,10 @@ export class HeartHud {
 
   private _slotScale(i: number): number {
     const pop = this._pop.get(i) ?? 0;
+    // The last heart beats with the slow heartbeat at the screen's edge.
     const beat =
       this._hearts === 1 && i === 0 && !LOW_POWER
-        ? BEAT * (0.5 + 0.5 * Math.sin(this._t * BEAT_HZ * Math.PI * 2))
+        ? BEAT * heartbeat((this._t * 1000) / LOW.periodMs)
         : 0;
     return BAKED_SCALE * this._unit() * (1 + pop * 0.35 + beat);
   }
@@ -113,32 +122,21 @@ export class HeartHud {
     this._pop.set(i, 1);
   }
 
-  /** A cracked heart flies from (x, y) to the slot that is lost, which then goes empty. */
+  /**
+   * A heart is lost: it breaks in two in its slot (which goes empty at once), the row shudders, the
+   * hearts still held bounce in turn, and a big heart breaks at (x, y), where the hit landed.
+   */
   lose(hearts: number, fromX: number, fromY: number, onLanded?: () => void): void {
     const slot = Math.max(0, hearts);
-    const to = this.slotPoint(slot);
     this._hearts = hearts;
-    const flier = this._scene.add
-      .image(fromX, fromY, HEART_ART.cracked)
-      .setDepth(DEPTH + 1)
-      .setScale(BAKED_SCALE * this._unit() * 2.2);
     this._paint();
-    // The lost slot still shows its heart until the flier arrives.
-    this._slots[slot]?.setTexture(HEART_ART.full);
-    this._scene.tweens.add({
-      targets: flier,
-      x: to.x,
-      y: to.y,
-      scale: BAKED_SCALE * this._unit(),
-      duration: FLY_MS,
-      ease: 'Quad.easeIn',
-      onComplete: () => {
-        flier.destroy();
-        this._slots[slot]?.setTexture(HEART_ART.empty);
-        this.pop(slot);
-        onLanded?.();
-      },
-    });
+    const at = { x: fromX, y: Math.min(fromY, view.bottom - BREAK.bigLiftPx) };
+    this._breaks.shatter(this.slotPoint(slot), this._unit(), at);
+    this._brokeMs = 0;
+    this.pop(slot);
+    for (let i = 0; i < hearts; i++)
+      this._scene.time.delayedCall(BREAK.bounceFirstMs + i * BREAK.bounceGapMs, () => this.pop(i));
+    onLanded?.();
   }
 
   /** A heart flies from (x, y) into slot `slot - 1`'s place (a heart was won back). */
@@ -163,6 +161,7 @@ export class HeartHud {
         this._hearts = hearts;
         this._paint();
         this.pop(slot);
+        this._breaks.mend(to, this._unit());
       },
     });
   }
@@ -181,6 +180,12 @@ export class HeartHud {
       else this._pop.set(i, next);
     }
     this._slots.forEach((s, i) => s.setScale(this._slotScale(i)));
+    this._breaks.update(dt);
+    if (this._brokeMs === Infinity) return;
+    this._brokeMs += dt * 1000;
+    const dx = rowShake(this._brokeMs);
+    if (this._brokeMs >= BREAK.rowShakeMs) this._brokeMs = Infinity;
+    this._slots.forEach((s, i) => s.setX(this.slotPoint(i).x + dx));
   }
 
   destroy(): void {
