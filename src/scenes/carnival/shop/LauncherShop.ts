@@ -138,6 +138,7 @@ export class LauncherShop {
     const t = this._ticker.step(s.gold, now);
     if (t.released > 0) this._bar.tick();
     const fill = next ? barShare(t.shown, price) : 0;
+    this._bar.busy = this._busy(v) || aside;
     this._bar.show(next, next && this.purse ? this.purse.barShare(fill, price) : fill, dtMs, aside);
     this._pip.update(collectionLayout(view), !aside && !this._busy(v));
     const full = next !== null && s.gold >= price;
