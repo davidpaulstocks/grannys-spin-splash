@@ -89,11 +89,17 @@ const NEW_LAUNCHER_PLAY_ART =
  * the break after a boss and are fetched behind the play, so they are not.
  */
 const PADLOCK_BREAK_ART = /\/sprites\/ui\/padlock2\/(?:open|piece_\d)\.webp$/;
+/**
+ * The HUD's gold purse (docs/PURSE_ART.md, src/scenes/carnival/purse/purseArt.data.ts): its five chest states, icon,
+ * three bits and the present are fetched on demand by the HUD's purse, never requested at start-up, so they are not
+ * counted (if the purse ever loads them at start-up, take this rule out and the 8 MB cap will say so).
+ */
+const PURSE_ART = /\/sprites\/ui\/purse\//;
 function isLaterWorldArt(path: string): boolean {
   const launcher = NEW_LAUNCHER_PLAY_ART.exec(path);
   if (launcher) return !(initialArt.launchers ?? []).includes(launcher[1] ?? launcher[2] ?? '');
   if (MAP_ART.test(path) || CHARACTER_ART.test(path) || MAP_OBJECT_ART.test(path)) return true;
-  if (PADLOCK_BREAK_ART.test(path)) return true;
+  if (PADLOCK_BREAK_ART.test(path) || PURSE_ART.test(path)) return true;
   const backdrop = WORLD_BACKDROP.exec(path);
   if (backdrop) return backdrop[1] !== initialArt.world;
   const gun = GUN_PICTURE.exec(path);
