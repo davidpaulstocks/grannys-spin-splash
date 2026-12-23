@@ -5,3 +5,8 @@
 - Pipeline (playtests) waits: merge helpers -> plain build default Carnival -> upload (07:00 UTC+ for Poki-visible actions) -> mobile test -> desktop test -> optimise -> PFT.
 - 06:35 UTC 2026-12-23: main (pushed) has all helper work merged (v2adopt, win-moment, multihit, heartlock, cageaim, whitebits, musicfix, launcher-frames (24/78 states), bossammo, feeldamage, projlook, variety, orch1 phases 0-1, plaindefault, qa-plain). QA (docs/QA_PLAIN_2026-12-23.md): no blockers. Plain build = Carnival. Zip: _poki/granny-spin-splash-poki-2026-12-23a.zip.
 - NEXT (after 07:00 UTC): upload as new version (never Add Game), Inspector SDK basics, MOBILE playtest of 10, read with detailed video watching, DESKTOP playtest of 10, optimise, upload, ONE PFT.
+
+## Poki upload, 2026-12-23
+Uploaded granny-spin-splash-poki-2026-12-23a.zip (SHA-256 49e0fa24...987a9e verified in page) as version 572e37d2-f2ce-41b4-9206-a958e725ac22 (Bug Fixes + Content Update). Inspector SDK Basics 6 of 6 ticked (init, loading finished, gameplayStart on first shot, stop and start on ESC pause/resume, strictly alternating). Note: the Inspector's fresh save began at place/later/start (not garden) and the funnel showed place/later/start, world/4/start and carnival/wave events. Mobile-only playtest of 10 (both orientations) started at 07:08 local on 2026-12-23.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
