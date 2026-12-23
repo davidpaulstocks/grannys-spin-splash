@@ -19,6 +19,8 @@ export const BAR = {
   rightPx: 22,
   heartsBottom: { landscape: 62, portrait: 66 },
   belowHeartsPx: 14,
+  /** Kept this far from the boss's bar (it would cross it upright, so there it sits under it). */
+  bossGapPx: 12,
   /** Over the world and its creatures, under the hearts (71) and the big shout (72). */
   depth: 69,
   /** The launcher is a shadow until the bar is this full, then it shows in its colours. */
@@ -28,6 +30,8 @@ export const BAR = {
   /** A coin landing swells the bar by this much, settling over `popMs`. */
   pop: 0.12,
   popMs: 220,
+  /** It steps aside (and back) over this long, ms. */
+  fadeMs: 300,
   /** Full: it pulses this fast and this much. */
   fullHz: 2.2,
   fullPulse: 0.1,

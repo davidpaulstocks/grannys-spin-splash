@@ -80,6 +80,10 @@ export class NextLauncherBar {
   private _shown = 0;
   private _pop = 0;
   private _age = 0;
+  /** 1 shown, 0 stepped aside (an upright phone's boss fight, where the boss's bar and warnings have the top). */
+  private _fade = 1;
+  /** There is a launcher to save for (none once every one is owned). */
+  private _on = false;
   private _spent = 0;
 
   constructor(private readonly _scene: Phaser.Scene) {
@@ -109,9 +113,9 @@ export class NextLauncherBar {
     this._l = barLayout(view);
   }
 
-  /** Where a coin lands now: the gold edge of the bar. */
-  coinPoint(): { x: number; y: number } {
-    return coinPoint(this._l, this._shown);
+  /** Where a coin lands now: the gold edge of the bar (null while it has stepped aside: the counter takes them). */
+  coinPoint(): { x: number; y: number } | null {
+    return !this._on || this._fade < 0.5 ? null : coinPoint(this._l, this._shown);
   }
 
   /** Where the picture is (the bought launcher bursts out of it). */
@@ -130,11 +134,13 @@ export class NextLauncherBar {
     this._shown = 0;
   }
 
-  /** Each frame: the next launcher (null when every one is owned) and how full its bar is (0 to 1). */
-  show(id: string | null, share: number, dtMs: number): void {
-    const on = id !== null;
+  /** Each frame: the next launcher (null when every one is owned), how full its bar is (0 to 1), and whether it steps aside. */
+  show(id: string | null, share: number, dtMs: number, aside = false): void {
+    this._fade = Math.min(1, Math.max(0, this._fade + (aside ? -1 : 1) * (dtMs / BAR.fadeMs)));
+    this._on = id !== null;
+    const on = this._on && this._fade > 0;
     for (const o of this._all) o.setVisible(on);
-    if (!on) return;
+    if (!on || id === null) return;
     this._l = barLayout(view);
     this._age += dtMs / 1000;
     this._pop = Math.max(0, this._pop - dtMs / BAR.popMs);
@@ -161,12 +167,14 @@ export class NextLauncherBar {
     const pulse = full ? 1 + BAR.fullPulse * Math.sin(this._age * BAR.fullHz * Math.PI * 2) : 1;
     const swell = (1 + BAR.pop * this._pop) * pulse;
     const ringScale = (l.ringR / (RIM_R - 1)) * BAKED_SCALE * swell;
+    const f = this._fade;
+    for (const o of [this._disc, this._rim, this._track, this._frame, this._fill]) o.setAlpha(f);
     this._disc.setPosition(l.ringX, l.ringY).setScale(ringScale);
     this._rim.setPosition(l.ringX, l.ringY).setScale(ringScale);
     this._glow
       .setPosition(l.ringX, l.ringY)
       .setScale(((l.ringR * 1.5) / GLOW_R) * BAKED_SCALE * swell)
-      .setAlpha(full ? 0.55 + 0.3 * Math.sin(this._age * 6) : 0.12 + 0.3 * this._spent);
+      .setAlpha(f * (full ? 0.55 + 0.3 * Math.sin(this._age * 6) : 0.12 + 0.3 * this._spent));
     this._picture(l, swell);
     const sx = (l.barW / (TRACK_HALF_W * 2)) * BAKED_SCALE;
     const sy = (l.barH / (TRACK_HALF_H * 2)) * BAKED_SCALE * (1 + 0.5 * BAR.pop * this._pop);
@@ -197,8 +205,8 @@ export class NextLauncherBar {
       .setPosition(l.ringX, l.ringY + bob)
       .setScale(fit * swell)
       .setRotation(this._share >= 1 ? Math.sin(this._age * 3) * 0.08 : 0);
-    if (showsColour(this._share)) this._pic.clearTint().setAlpha(1);
-    else this._pic.setTintFill(COLOUR.ink).setAlpha(0.82);
+    if (showsColour(this._share)) this._pic.clearTint().setAlpha(this._fade);
+    else this._pic.setTintFill(COLOUR.ink).setAlpha(0.82 * this._fade);
   }
 
   destroy(): void {

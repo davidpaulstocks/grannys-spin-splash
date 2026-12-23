@@ -1,5 +1,6 @@
 /** The launcher shop's pure rules (unit-tested): where the bar sits, how full it is, where coins land, when a full bar is spent. */
 
+import { bossBarLayout } from '../bossBarRules';
 import { BAR, BUY } from './shop.data';
 
 /** Where the next launcher's picture and its bar are drawn, logical px. */
@@ -13,8 +14,14 @@ export interface BarLayout {
   readonly barY: number;
 }
 
-/** The layout under the hearts at the view's top right (`portrait` for an upright phone). */
+/**
+ * The layout under the hearts at the view's top right (`portrait` for an upright phone). Where the
+ * boss's bar would reach under it (an upright phone: the boss bar is nearly as wide as the view), it
+ * sits below the boss bar instead, so the two never cross (and while a boss is out there it steps
+ * aside altogether: `LauncherShop`).
+ */
 export function barLayout(v: {
+  readonly left: number;
   readonly right: number;
   readonly top: number;
   readonly portrait: boolean;
@@ -22,17 +29,15 @@ export function barLayout(v: {
   const k = v.portrait ? 'portrait' : 'landscape';
   const ringR = BAR.ringR[k];
   const ringX = v.right - BAR.rightPx - ringR;
-  const ringY = v.top + BAR.heartsBottom[k] + BAR.belowHeartsPx + ringR;
   const barW = BAR.barW[k];
-  return {
-    ringX,
-    ringY,
-    ringR,
-    barLeft: ringX - ringR - BAR.gapPx - barW,
-    barW,
-    barH: BAR.barH,
-    barY: ringY,
-  };
+  const barLeft = ringX - ringR - BAR.gapPx - barW;
+  const boss = bossBarLayout(v.left, v.right, v.top);
+  const under = boss.cx + boss.width / 2 + BAR.bossGapPx > barLeft;
+  const top = under
+    ? boss.rimBottom + BAR.bossGapPx
+    : v.top + BAR.heartsBottom[k] + BAR.belowHeartsPx;
+  const ringY = top + ringR;
+  return { ringX, ringY, ringR, barLeft, barW, barH: BAR.barH, barY: ringY };
 }
 
 /** 0 to 1: how far `gold` is toward `price` (a launcher with no price is a full bar). */

@@ -17,21 +17,37 @@ import {
 } from '../../src/scenes/carnival/goal/goalRules';
 import { CALL } from '../../src/scenes/carnival/goal/goal.data';
 import { LOCK_THRESHOLDS } from '../../src/scenes/carnival/arc.data';
+import { bossBarLayout } from '../../src/scenes/carnival/bossBarRules';
 
 /** The hearts' row (`HeartHud`): 22 px down, 40 (sideways) or 44 (upright) tall. */
 const HEARTS_BOTTOM = { landscape: 22 + 40, portrait: 22 + 44 };
 
 describe('the next launcher bar', () => {
   it('sits under the hearts at the top right, clear of the bottom 40%, in both shapes of screen', () => {
-    const wide = barLayout({ right: 1280, top: 0, portrait: false });
+    const wide = barLayout({ left: 0, right: 1280, top: 0, portrait: false });
     expect(wide.ringY - wide.ringR).toBeGreaterThan(HEARTS_BOTTOM.landscape);
     expect(wide.ringX + wide.ringR).toBeLessThanOrEqual(1280 - BAR.rightPx + 0.5);
     expect(wide.ringY + wide.ringR).toBeLessThan(720 * 0.6);
     expect(wide.barLeft).toBeGreaterThan(1280 / 2);
-    const tall = barLayout({ right: 720, top: 0, portrait: true });
+    const tall = barLayout({ left: 0, right: 720, top: 0, portrait: true });
     expect(tall.ringY - tall.ringR).toBeGreaterThan(HEARTS_BOTTOM.portrait);
     expect(tall.ringY + tall.ringR).toBeLessThan(1280 * 0.6);
     expect(tall.barLeft).toBeGreaterThan(720 / 3);
+  });
+
+  it('never crosses the boss bar: sideways it sits beside it, upright under it', () => {
+    for (const v of [
+      { left: 0, right: 1280, top: 0, portrait: false },
+      { left: -140, right: 1420, top: 0, portrait: false },
+      { left: 0, right: 720, top: 0, portrait: true },
+      { left: -160, right: 880, top: 0, portrait: true },
+    ]) {
+      const l = barLayout(v);
+      const boss = bossBarLayout(v.left, v.right, v.top);
+      const beside = boss.cx + boss.width / 2 < l.barLeft;
+      const below = l.ringY - l.ringR > boss.rimBottom;
+      expect(beside || below).toBe(true);
+    }
   });
 
   it('fills with the gold held toward the price, and a free launcher is a full bar', () => {
@@ -47,7 +63,7 @@ describe('the next launcher bar', () => {
   });
 
   it('lands each coin at the gold edge of the bar', () => {
-    const l = barLayout({ right: 1280, top: 0, portrait: false });
+    const l = barLayout({ left: 0, right: 1280, top: 0, portrait: false });
     expect(coinPoint(l, 0.5).x).toBeCloseTo(l.barLeft + l.barW / 2);
     expect(coinPoint(l, 0).x).toBeGreaterThan(l.barLeft);
     expect(coinPoint(l, 1).y).toBe(l.barY);

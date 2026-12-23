@@ -79,11 +79,12 @@ export class LauncherShop {
     const next = nextLauncherId(saveManager.load().unlockedGuns, LADDER);
     this._bursts(next);
     const price = next ? priceOf(next, view.portrait) : 0;
-    this._bar.show(next, next ? barShare(s.gold, price) : 0, dtMs);
+    const aside = this._aside();
+    this._bar.show(next, next ? barShare(s.gold, price) : 0, dtMs, aside);
     const full = next !== null && s.gold >= price;
     if (!full) this._fullAt = -1;
     else if (this._fullAt < 0) this._fullAt = now;
-    const busy = this._busy(v);
+    const busy = this._busy(v) || aside;
     if (
       next &&
       buyDue({ full, busy, sinceFullMs: now - this._fullAt, sinceSplashMs: now - this._lastGain })
@@ -93,6 +94,12 @@ export class LauncherShop {
       this._savedAt = now;
       bankGold(s.gold);
     }
+  }
+
+  /** Upright, the boss's bar is nearly as wide as the view and his warnings sit under it: the bar steps aside while he is out. */
+  private _aside(): boolean {
+    const boss = this._h.pieces.boss();
+    return view.portrait && boss !== null && (boss.state === 'intro' || boss.state === 'fight');
   }
 
   /** Something has the stage: the villain's warning or entrance, the cage's climax, a show, a knock-out, the end of a world, a hit-stop. */

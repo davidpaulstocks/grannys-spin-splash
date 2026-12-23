@@ -31,7 +31,7 @@ export class CarnivalFx {
   /** Where flying coins go, and what to do as each arrives. */
   counter = { x: 120, y: 40 };
   /** Where they land instead (the launcher shop's bar), when set; coins taken still leave from the counter. */
-  coinHome: (() => { x: number; y: number }) | null = null;
+  coinHome: (() => { x: number; y: number } | null) | null = null;
   onCoinArrive: (() => void) | null = null;
   private readonly _lowPower = LOW_POWER;
 
