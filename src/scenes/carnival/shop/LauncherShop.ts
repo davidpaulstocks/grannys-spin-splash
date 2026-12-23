@@ -262,9 +262,9 @@ export class LauncherShop {
     const gun = launcherDef(id);
     const colour = gun ? rarityColour(gun.rarity) : COLOUR.sunnyGold;
     const pic = this._bar.picturePoint();
-    // With the unlock moment its own chime replaces the pour and both accents.
-    if (!open) p.fx().coinsFromCounter(pic.x, pic.y, BUY.pourCoins);
-    if (!open) audioOrchestra.accent('golden');
+    // With the unlock moment its own chime replaces the pour and both accents (the old ones until its chunk is in).
+    if (!open || !this.onUnlock) p.fx().coinsFromCounter(pic.x, pic.y, BUY.pourCoins);
+    if (!open || !this.onUnlock) audioOrchestra.accent('golden');
     if (!this.purse?.bought(id, price, !!open && !!this.onUnlock)) this._bar.spend();
     if (!upgrade) return;
     if (open && this.onUnlock) return this.onUnlock(id, open);

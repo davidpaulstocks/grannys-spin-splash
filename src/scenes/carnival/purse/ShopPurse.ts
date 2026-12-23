@@ -22,7 +22,7 @@ import { nextLauncherId } from '../prize/prizeRules';
 import { LADDER, priceOf } from '../shop/launcherEconomy';
 import type { LauncherShop } from '../shop/LauncherShop';
 import { BAR } from '../shop/shop.data';
-import { SPEND } from '../unlock/unlock.data';
+import { SPEND } from '../unlock/shared.data';
 import { spendCues } from '../unlock/spendCues';
 import { BAG_DRAWN_H, PURSE_ART, bakePurseArt } from './goldArt';
 import { PURSE } from './purse.data';

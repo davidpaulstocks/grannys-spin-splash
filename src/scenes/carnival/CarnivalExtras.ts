@@ -19,7 +19,7 @@ import { LauncherPrize } from './prize/LauncherPrize';
 import { PauseHud } from './hud/PauseHud';
 import { LauncherShop } from './shop/LauncherShop';
 import { CageGoal } from './goal/CageGoal';
-import { UnlockMoment } from './unlock/UnlockMoment';
+import { loadLate, type LateHandle } from './late/lateLoader';
 import { ShopPurse } from './purse/ShopPurse';
 import type { ScenePieces } from './sceneHosts';
 import { chainOn, prizeOn, simpleOn } from './verb/verbArms';
@@ -76,7 +76,8 @@ export class CarnivalExtras {
   /** Kept simple: soak-to-find is a second game inside the game, so it sits out. */
   private readonly _simple = simpleOn();
   private readonly _scene: Phaser.Scene;
-  private readonly _unlock: UnlockMoment | null;
+  /** The unlock moment and the loop's late parts, built when the late chunk arrives (`late/lateLoader.ts`). */
+  private readonly _late: LateHandle | null;
   /** The money bag, the gold held and the price under the bar (with the shop). */
   private readonly _purse: ShopPurse | null;
 
@@ -103,9 +104,8 @@ export class CarnivalExtras {
       this.props?.bolt(x0, y0, x1, y1, now);
       this.seam?.bolt(x0, y0, x1, y1);
     };
-    // After the landings are wired: the unlock moment chains onto them (`?arm=unlock:off` has no gate).
-    this._unlock =
-      this.prize && this.shop?.gate ? new UnlockMoment(h, this.prize, this.shop) : null;
+    // After the landings are wired: the late chunk's unlock moment chains onto them (`?arm=unlock:off` has no gate).
+    this._late = this.prize && this.shop?.gate ? loadLate(h, this.prize, this.shop) : null;
   }
 
   /** One frame: `dtS` world seconds, `runMs` ms of play; `dtMs` real ms (the shop's bar runs on it). */
@@ -147,7 +147,7 @@ export class CarnivalExtras {
     this.seam?.destroy();
     this.chain?.destroy();
     this.juice?.destroy();
-    this._unlock?.destroy();
+    this._late?.destroy();
     this._purse?.destroy();
     this.shop?.destroy();
     this.prize?.destroy();

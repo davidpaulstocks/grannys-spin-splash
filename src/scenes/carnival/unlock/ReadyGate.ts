@@ -6,8 +6,8 @@
  */
 
 import { BUY } from '../shop/shop.data';
-import { READY } from './unlock.data';
-import { readyOpens, type OpenedBy } from './unlockRules';
+import { READY } from './shared.data';
+import { readyOpens, type OpenedBy } from './readyRules';
 
 /** How a prize opens: by what, and where (null: from the pouch, her own sling). */
 export interface Opening {

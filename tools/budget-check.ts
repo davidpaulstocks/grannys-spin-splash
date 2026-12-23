@@ -89,11 +89,17 @@ const NEW_LAUNCHER_PLAY_ART =
  * the break after a boss and are fetched behind the play, so they are not.
  */
 const PADLOCK_BREAK_ART = /\/sprites\/ui\/padlock2\/(?:open|piece_\d)\.webp$/;
+/**
+ * The Carnival's late chunk (src/scenes/carnival/late/lateLoader.ts): the unlock moment and the economy
+ * loop's late parts, imported once the Carnival has drawn its first frame and first needed at the first
+ * purchase, so it is fetched behind the play like the padlock's Open picture and pieces, and not counted.
+ */
+const LATE_CHUNK = /\/assets\/lateCarnival-[\w-]+\.js$/;
 function isLaterWorldArt(path: string): boolean {
   const launcher = NEW_LAUNCHER_PLAY_ART.exec(path);
   if (launcher) return !(initialArt.launchers ?? []).includes(launcher[1] ?? launcher[2] ?? '');
   if (MAP_ART.test(path) || CHARACTER_ART.test(path) || MAP_OBJECT_ART.test(path)) return true;
-  if (PADLOCK_BREAK_ART.test(path)) return true;
+  if (PADLOCK_BREAK_ART.test(path) || LATE_CHUNK.test(path)) return true;
   const backdrop = WORLD_BACKDROP.exec(path);
   if (backdrop) return backdrop[1] !== initialArt.world;
   const gun = GUN_PICTURE.exec(path);
@@ -109,6 +115,9 @@ const isOnDemand = (path: string): boolean => {
 };
 const onDemand = files.filter((f) => isOnDemand(f.path)).reduce((sum, f) => sum + f.bytes, 0);
 const total = files.reduce((sum, f) => sum + f.bytes, 0) - onDemand;
+const late = files
+  .filter((f) => LATE_CHUNK.test(f.path.split('\\').join('/')))
+  .reduce((sum, f) => sum + f.bytes, 0);
 
 console.log(`\nBuild payload (${DIST_DIR}/, sourcemaps excluded):`);
 for (const f of files) {
@@ -117,7 +126,10 @@ for (const f of files) {
 console.log(`  ${'-'.repeat(10)}`);
 console.log(`  ${format(total).padStart(10)}  initial download`);
 console.log(
-  `  ${format(onDemand).padStart(10)}  fetched on demand or in place of a counted file (gun reveal pictures, tall pictures, the art of every world but the first), not counted`,
+  `  ${format(onDemand).padStart(10)}  fetched on demand or in place of a counted file (gun reveal pictures, tall pictures, the art of every world but the first, the Carnival's late chunk), not counted`,
+);
+console.log(
+  `  ${format(late).padStart(10)}  of which the Carnival's late chunk (assets/lateCarnival-*.js)`,
 );
 console.log(`  ${format(BUDGET_BYTES).padStart(10)}  budget (Poki 8 MB cap)`);
 
