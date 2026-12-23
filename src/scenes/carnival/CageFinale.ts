@@ -13,6 +13,7 @@ import type { CageHost } from './CageController';
 import { CAGE } from './carnival.data';
 import { climaxShake, crackStage, decayFill, heartbeatGap } from './cageRules';
 import { CAGE_BURST, CAGE_PUSH } from './rig/drama.data';
+import { burstHoldMs } from './win/winHold';
 
 type Phase = 'off' | 'damage' | 'fill' | 'burst' | 'done';
 
@@ -88,7 +89,7 @@ export class CageFinale {
     const c = arc.cageCentre();
     if (this._phase === 'damage') this._damage(arc);
     else if (this._phase === 'fill') this._fillStep(dtS, arc, c);
-    else if (this._phase === 'burst' && this._t >= CAGE.burstMs) this._finish();
+    else if (this._phase === 'burst' && this._t >= burstHoldMs()) this._finish();
     return true;
   }
 
