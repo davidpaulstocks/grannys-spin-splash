@@ -1,0 +1,109 @@
+/**
+ * The mouse scheme's press from anywhere on the stage (rules in `dragRules.ts`): it is decided on
+ * movement, so there is no zone to hit. A press dragged past a few px is handed to the sling as a
+ * drag-back from the press point (the band, pouch, gauge and lock-on are the sling's own, as on touch);
+ * a press let go first is a click at the press point; a press held still repeats. A press the sling owns
+ * already (beside the blaster, or a finger) and a press a HUD button has claimed are not seen here.
+ */
+
+import type Phaser from 'phaser';
+
+import { decidePress, releaseIsClick, type PressKind } from './dragRules';
+import { claim, isClaimed, unclaim } from './schemeTypes';
+import type { Pt } from './slingRules';
+
+/** What the mouse scheme does with a decided press. */
+export interface PressHandlers {
+  /** Whether this scheme takes the press at all (not a finger, not one the sling already owns). */
+  accepts(p: Phaser.Input.Pointer): boolean;
+  /** The press went down (the scheme's bookkeeping: not a throw). */
+  pressed(): void;
+  /** Let go without moving: a click at `at`, the press point. */
+  click(at: Pt): void;
+  /** Held still: the first throw of a hold, at the pointer. */
+  hold(at: Pt): void;
+  /** Dragged: hand the press to the sling, pulled from `anchor` and drawn since `downAt`. */
+  pull(p: Phaser.Input.Pointer, anchor: Pt, downAt: number): void;
+}
+
+export class PressSplit {
+  private _id: number | null = null;
+  private _press: Pt = { x: 0, y: 0 };
+  private _at: Pt = { x: 0, y: 0 };
+  private _downAt = 0;
+  private _kind: PressKind = 'pending';
+  private readonly _off: (() => void)[] = [];
+
+  constructor(
+    private readonly _scene: Phaser.Scene,
+    private readonly _h: PressHandlers,
+  ) {
+    const input = _scene.input;
+    const down = (p: Phaser.Input.Pointer): void => {
+      if (this._id !== null || isClaimed(p.id) || !_h.accepts(p)) return;
+      this._id = p.id;
+      claim(p.id);
+      this._press = this._at = { x: p.worldX, y: p.worldY };
+      this._downAt = _scene.time.now;
+      this._kind = 'pending';
+      _h.pressed();
+    };
+    const move = (p: Phaser.Input.Pointer): void => {
+      if (p.id !== this._id) return;
+      this._at = { x: p.worldX, y: p.worldY };
+      this._decide(p);
+    };
+    const up = (p: Phaser.Input.Pointer): void => {
+      if (p.id !== this._id) return;
+      const at = { x: p.worldX, y: p.worldY };
+      const click = this._kind === 'pending' && releaseIsClick(this._press, at);
+      this._end();
+      if (click) _h.click(this._press);
+    };
+    input.on('pointerdown', down);
+    input.on('pointermove', move);
+    input.on('pointerup', up);
+    input.on('pointerupoutside', up);
+    this._off.push(
+      () => input.off('pointerdown', down),
+      () => input.off('pointermove', move),
+      () => input.off('pointerup', up),
+      () => input.off('pointerupoutside', up),
+    );
+  }
+
+  /** A hold is under way (the scheme repeats its throws). */
+  get holding(): boolean {
+    return this._id !== null && this._kind === 'hold';
+  }
+
+  /** Per frame: a press held still long enough becomes a hold even with no move to report. */
+  update(): void {
+    if (this._id === null || this._kind !== 'pending') return;
+    const p = this._scene.input.manager.pointers.find((q) => q.id === this._id);
+    if (p) this._decide(p);
+  }
+
+  private _decide(p: Phaser.Input.Pointer): void {
+    const was = this._kind;
+    this._kind = decidePress(was, this._press, this._at, this._scene.time.now - this._downAt);
+    if (this._kind === was) return;
+    if (this._kind === 'hold') return this._h.hold(this._at);
+    // A pull: the sling takes the pointer from here (its own move and release listeners follow it).
+    const anchor = this._press;
+    const downAt = this._downAt;
+    this._end();
+    this._h.pull(p, anchor, downAt);
+  }
+
+  private _end(): void {
+    if (this._id !== null) unclaim(this._id);
+    this._id = null;
+    this._kind = 'pending';
+  }
+
+  destroy(): void {
+    this._off.forEach((f) => f());
+    this._end();
+  }
+}

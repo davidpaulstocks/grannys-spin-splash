@@ -1,9 +1,10 @@
 /**
  * 'point': the mouse's scheme. A landing ring follows the cursor over the stage with a dotted arc from
- * the blaster; a click throws the bomb to the ring, holding the button throws again and again; a press
- * beside the blaster still drags back as the sling. A crosshair is the cursor. With auto-fire (factor
- * `autofire`, `AutoFire.ts`) the launcher also throws by itself at its own beat while the brackets sit
- * on what the cursor is on, so no press is needed; a click still throws at once.
+ * the blaster; a click throws the bomb to the ring, holding the button still throws again and again. A
+ * press anywhere that is dragged a few px is the sling's drag-back from where it went down (`PressSplit`,
+ * `dragRules.ts`), as a press beside the blaster always was. A crosshair is the cursor. With auto-fire
+ * (factor `autofire`, `AutoFire.ts`) the launcher also throws by itself at its own beat while the
+ * brackets sit on what the cursor is on, so no press is needed; a click still throws.
  */
 
 import type Phaser from 'phaser';
@@ -18,7 +19,8 @@ import { aimsAtStage, clickSize, pressBeginsSling, holdDue, powerForDist } from 
 import { AutoFire } from './AutoFire';
 import { clickAllowed } from './autoFireRules';
 import { CTL } from './controls.data';
-import { claim, isClaimed, unclaim, type Scheme } from './schemeTypes';
+import { PressSplit } from './PressSplit';
+import type { Scheme } from './schemeTypes';
 import { SlingControl } from './SlingControl';
 
 export class MouseControl implements Scheme {
@@ -26,8 +28,7 @@ export class MouseControl implements Scheme {
   private readonly _line: PreviewLine;
   private readonly _fan: FanRings;
   private readonly _auto: AutoFire;
-  private readonly _off: (() => void)[] = [];
-  private _id: number | null = null;
+  private readonly _press: PressSplit;
   private _last = -1e9;
   /** The creature last locked on (see the sling). */
   private _keep: number | undefined;
@@ -44,31 +45,20 @@ export class MouseControl implements Scheme {
     this._fan = new FanRings(_scene);
     this._auto = new AutoFire(_scene, _fire, this._sling);
     _scene.input.setDefaultCursor('crosshair');
-    const input = _scene.input;
-    const down = (p: Phaser.Input.Pointer): void => {
-      if (p.wasTouch || this._id !== null || isClaimed(p.id)) return;
-      if (pressBeginsSling(false, { x: p.worldX, y: p.worldY }, _fire.host.muzzle())) return;
-      this._id = p.id;
-      claim(p.id);
-      _fire.touch = false;
-      // With auto-fire a click still throws at once, but never twice within the minimum gap.
-      if (!this._auto.on || clickAllowed(_scene.time.now, this._last))
-        this._throw({ x: p.worldX, y: p.worldY });
-    };
-    const up = (p: Phaser.Input.Pointer): void => {
-      if (p.id !== this._id) return;
-      this._id = null;
-      unclaim(p.id);
-    };
-    // Registered before the sling's own listeners can see the press: a claimed id is ignored by it.
-    input.on('pointerdown', down);
-    input.on('pointerup', up);
-    input.on('pointerupoutside', up);
-    this._off.push(
-      () => input.off('pointerdown', down),
-      () => input.off('pointerup', up),
-      () => input.off('pointerupoutside', up),
-    );
+    // A press anywhere else is read on movement: a drag is the sling's pull, a click throws, a still hold repeats.
+    this._press = new PressSplit(_scene, {
+      accepts: (p) =>
+        !p.wasTouch && !pressBeginsSling(false, { x: p.worldX, y: p.worldY }, _fire.host.muzzle()),
+      pressed: () => {
+        _fire.touch = false;
+      },
+      click: (at) => {
+        // With auto-fire a click still throws at once, but never twice within the minimum gap.
+        if (!this._auto.on || clickAllowed(_scene.time.now, this._last)) this._throw(at);
+      },
+      hold: (at) => this._throw(at),
+      pull: (p, anchor, downAt) => this._sling.begin(p, anchor, downAt),
+    });
   }
 
   private _plan(at: { x: number; y: number }) {
@@ -120,6 +110,7 @@ export class MouseControl implements Scheme {
 
   update(dtMs: number): void {
     this._clock += dtMs;
+    this._press.update();
     this._sling.update(dtMs);
     const p = this._scene.input.activePointer;
     // No ring until the mouse has actually moved over the page.
@@ -142,7 +133,7 @@ export class MouseControl implements Scheme {
     this._keep = lp.locks[0]?.id;
     this._fan.show(lp.rings, lp.plan.preview.hit !== null, 0.7);
     const now = this._scene.time.now;
-    if (this._id !== null && holdDue(now, this._last)) return this._throw(at);
+    if (this._press.holding && holdDue(now, this._last)) return this._throw(at);
     if (this._auto.step(now, this._last, at, lp.plan.lock, p.wasTouch)) this._throw(at, true);
   }
 
@@ -164,9 +155,8 @@ export class MouseControl implements Scheme {
   }
 
   destroy(): void {
-    this._off.forEach((f) => f());
+    this._press.destroy();
     this._auto.destroy();
-    if (this._id !== null) unclaim(this._id);
     this._sling.destroy();
     this._line.destroy();
     this._fan.destroy();

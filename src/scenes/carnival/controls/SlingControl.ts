@@ -2,7 +2,7 @@
 
 import type Phaser from 'phaser';
 
-import { playSlingCreak, playSlingReady, playSlingTwang } from '../../../audio/SFX';
+import { playSlingTwang } from '../../../audio/SFX';
 import { LOW_POWER } from '../../../config';
 
 import type { CarnivalFire } from '../CarnivalFire';
@@ -10,17 +10,14 @@ import { view } from '../../../utils/view';
 import { drawnPower, burstCount } from '../launchers/launcherRules';
 import { FanRings } from '../launchers/FanRings';
 import { planLaunch } from '../launchers/planLaunch';
-import { creakIndex, isReady } from '../rig/slingFeelRules';
 import { POUCH } from '../water/waterBomb.data';
 import { CTL } from './controls.data';
 import { PreviewLine } from './PreviewLine';
 import { pullLimits, smoothStep } from './pullMap';
 import { isClaimed, type Scheme } from './schemeTypes';
 import { SlingBand } from './SlingBand';
+import { strainSound } from './slingStrain';
 import { pullFrom, type Pt, type Pull } from './slingRules';
-
-/** The creak index that stands for the full pull's chime. */
-const READY_STEP = 99;
 
 export class SlingControl implements Scheme {
   private readonly _line: PreviewLine;
@@ -67,15 +64,7 @@ export class SlingControl implements Scheme {
     this._fan = new FanRings(_scene);
     const input = _scene.input;
     const down = (p: Phaser.Input.Pointer): void => {
-      if (this._id !== null || isClaimed(p.id) || !this._accepts(p)) return;
-      this._id = p.id;
-      this._anchor = { x: p.worldX, y: p.worldY };
-      this._finger = this._felt = this._anchor;
-      this._pull = null;
-      this._keep = undefined;
-      this._creak = 0;
-      this._downAt = _scene.time.now;
-      this._fire.touch = p.wasTouch;
+      if (this._id === null && !isClaimed(p.id) && this._accepts(p)) this.begin(p);
     };
     const move = (p: Phaser.Input.Pointer): void => {
       if (p.id !== this._id) return;
@@ -102,6 +91,18 @@ export class SlingControl implements Scheme {
       () => input.off('pointerup', up),
       () => input.off('pointerupoutside', up),
     );
+  }
+
+  /** A drag-back for `p`, pulled from `anchor` and drawn since `downAt` (the mouse hands over a press that has moved). */
+  begin(p: Phaser.Input.Pointer, anchor?: Pt, downAt = this._scene.time.now): void {
+    this._id = p.id;
+    this._finger = { x: p.worldX, y: p.worldY };
+    this._anchor = this._felt = anchor ?? this._finger;
+    this._pull = null;
+    this._keep = undefined;
+    this._creak = 0;
+    this._downAt = downAt;
+    this._fire.touch = p.wasTouch;
   }
 
   private _forgiving(): boolean {
@@ -174,17 +175,6 @@ export class SlingControl implements Scheme {
   /** A throw with no pull (a mouse click): the band still twangs and the muzzle splashes. */
   twang(angle: number, power: number): void {
     this._launchFx(angle, power, CTL.twangBackPx * (0.5 + 0.5 * power));
-  }
-
-  /** Creaks rise as the band is drawn, and a chime marks the full pull. */
-  private _strainSound(power: number): void {
-    const step = isReady(power) ? READY_STEP : creakIndex(power);
-    if (step > this._creak) {
-      if (step === READY_STEP) playSlingReady();
-      else playSlingCreak(step);
-    }
-    // A pull let out by two steps or more creaks again on the way back.
-    if (step > this._creak || step < this._creak - 1) this._creak = step;
   }
 
   private _clear(): void {
@@ -263,7 +253,7 @@ export class SlingControl implements Scheme {
       tint,
       ms: this._scene.time.now,
     });
-    this._strainSound(pull.power);
+    this._creak = strainSound(pull.power, this._creak);
     // The balloon is wet: now and then a drop falls from it.
     if (this._clock - this._dripAt > POUCH.dripGapMs) {
       this._dripAt = this._clock;
