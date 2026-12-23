@@ -9,6 +9,7 @@
  * before submission (BACKLOG.md).
  */
 
+import { CARNIVAL_ENABLED } from '../carnivalFlag';
 import { CONCERT_ENABLED } from '../concertFlag';
 import { MAP_PLACES } from '../entities/world/mapPlaces.data';
 import { DRY_SPELL_ENABLED } from '../dryFlag';
@@ -52,6 +53,9 @@ export function pageSearch(): string {
 }
 
 /** The address that turns the Dry Spell on in a build with test links, and the one that opens the map directly. */
+const VERB_PARAM = 'verb';
+const VERB_CONCERT = 'concert';
+const VERB_RESTORE = 'restore';
 const DRY_PARAM = 'dry';
 const MAP_PARAM = 'map';
 const ON = '1';
@@ -89,16 +93,27 @@ export function concertOn(
   enabled: boolean = CONCERT_ENABLED,
   links: boolean = TEST_LINKS_ENABLED,
   dry: boolean = DRY_SPELL_ENABLED,
+  carnival = false,
 ): boolean {
-  if (!drySpellOn(search, dry, links)) return false;
-  const asked = links ? new URLSearchParams(search).get(CONCERT_PARAM) : null;
+  if (carnival || !drySpellOn(search, dry, links)) return false;
+  const params = new URLSearchParams(search);
+  const asked = links ? params.get(CONCERT_PARAM) : null;
   if (asked === OFF) return false;
+  const verb = links ? params.get(VERB_PARAM) : null;
+  if (verb !== null) return verb === VERB_CONCERT;
   return enabled || asked === ON;
 }
 
-/** True when the page is running the Concert. */
+/** True when the page is running the Concert (never while the Carnival is the game). */
 export function concertActive(): boolean {
-  return concertOn(pageSearch());
+  const search = pageSearch();
+  return concertOn(
+    search,
+    CONCERT_ENABLED,
+    TEST_LINKS_ENABLED,
+    DRY_SPELL_ENABLED,
+    carnivalOn(search),
+  );
 }
 
 /** `?map=1` (test links only) opens the map directly, whatever the flag says. */
@@ -116,16 +131,27 @@ export function restoreOn(
   enabled: boolean = RESTORE_ENABLED,
   links: boolean = TEST_LINKS_ENABLED,
   dry: boolean = DRY_SPELL_ENABLED,
+  carnival = false,
 ): boolean {
-  if (!drySpellOn(search, dry, links)) return false;
-  const asked = links ? new URLSearchParams(search).get(RESTORE_PARAM) : null;
+  if (carnival || !drySpellOn(search, dry, links)) return false;
+  const params = new URLSearchParams(search);
+  const asked = links ? params.get(RESTORE_PARAM) : null;
   if (asked === OFF) return false;
+  const verb = links ? params.get(VERB_PARAM) : null;
+  if (verb !== null) return verb === VERB_RESTORE;
   return enabled || asked === ON;
 }
 
-/** True when the page is running the Colour-In Tour. */
+/** True when the page is running the Colour-In Tour (never while the Carnival is the game). */
 export function restoreActive(): boolean {
-  return restoreOn(pageSearch());
+  const search = pageSearch();
+  return restoreOn(
+    search,
+    RESTORE_ENABLED,
+    TEST_LINKS_ENABLED,
+    DRY_SPELL_ENABLED,
+    carnivalOn(search),
+  );
 }
 
 /** The place `?restoreplace=<placeId>` names (a real place on the map), or null; only where test links work. */
@@ -138,9 +164,53 @@ export function restorePlaceLink(
   return id !== null && MAP_PLACES.some((p) => p.id === id) ? id : null;
 }
 
-const VERB_PARAM = 'verb';
 const CARNIVAL = 'carnival';
 const PLACE_QUERY = 'place';
+
+/**
+ * Whether this page plays the Carnival. In a plain build (no test links, what goes to Poki) always,
+ * while `CARNIVAL_ENABLED`. Where test links work, unless the address names an older flow: `?verb=`
+ * with anything but `carnival`, `?dry=0`, `?concert=`, `?restore=`, `?show=`, `?venue=`, `?map=1`
+ * or `?listen`. Pure over its inputs.
+ */
+export function carnivalOn(
+  search: string,
+  links: boolean = TEST_LINKS_ENABLED,
+  enabled: boolean = CARNIVAL_ENABLED,
+): boolean {
+  const params = links ? new URLSearchParams(search) : null;
+  const verb = params?.get(VERB_PARAM) ?? null;
+  if (!enabled) return verb === CARNIVAL;
+  if (!params) return true;
+  if (verb !== null && verb !== CARNIVAL) return false;
+  if (params.get(DRY_PARAM) === OFF) return false;
+  if (params.get(MAP_PARAM) === ON) return false;
+  return !['concert', RESTORE_PARAM, 'show', 'venue', 'listen'].some((k) => params.has(k));
+}
+
+/** True when the page plays the Carnival. */
+export function carnivalActive(): boolean {
+  return carnivalOn(pageSearch());
+}
+
+/**
+ * Where a launch into the Carnival goes: the place `?place=<id>` names (test links only; the first
+ * world otherwise, which the caller replaces with the resume point) and an optional `?rig=`.
+ * Null when the page plays an older flow.
+ */
+export function carnivalLaunch(
+  search: string,
+  links: boolean = TEST_LINKS_ENABLED,
+  enabled: boolean = CARNIVAL_ENABLED,
+): { placeId: string; rig?: string; placeLinked: boolean } | null {
+  if (!carnivalOn(search, links, enabled)) return null;
+  const params = new URLSearchParams(links ? search : '');
+  const id = params.get(PLACE_QUERY);
+  const linked = id !== null && MAP_PLACES.some((p) => p.id === id);
+  const rig = params.get('rig');
+  const out = { placeId: linked ? (id as string) : 'garden', placeLinked: linked };
+  return rig ? { ...out, rig } : out;
+}
 
 /**
  * The carnival prototype link: `?verb=carnival` (optionally `&place=<placeId>`, default the Garden)

@@ -4,6 +4,13 @@
  */
 
 import * as poki from '../poki';
+import {
+  firstPlaceBoss,
+  firstPlaceWave,
+  placeCompleted,
+  placeLost,
+  placeStarted,
+} from './funnelPlace';
 
 /** Waves are named one by one up to this many, then they all count as the last. */
 export const NAMED_WAVES = 10;
@@ -20,18 +27,25 @@ export function bossBucket(n: number): string {
   return String(Math.min(NAMED_BOSSES, Math.max(1, Math.floor(n))));
 }
 
-export function carnivalStarted(): void {
+/** A world is up and ready: the run's start, and the world's own `place/<bucket>/start` the first time. */
+export function carnivalStarted(placeId: string): void {
   poki.measure('carnival', 'run', 'start');
+  placeStarted(placeId);
 }
 
 export function carnivalWave(n: number): void {
   poki.measure('carnival', 'wave', waveBucket(n));
+  firstPlaceWave(n);
 }
 
 export function carnivalBoss(n: number): void {
   poki.measure('carnival', 'boss', bossBucket(n));
+  firstPlaceBoss(n);
 }
 
-export function carnivalEnded(): void {
+/** A round ended in `placeId`: the villain beaten (`won`) or got away; reported as the run's end and the world's outcome. */
+export function carnivalEnded(placeId: string, won: boolean): void {
   poki.measure('carnival', 'run', 'end');
+  if (won) placeCompleted(placeId);
+  else placeLost(placeId);
 }

@@ -4,6 +4,8 @@
  * `gong/<n>` Poki names are retired (the name budget went to the jeopardy funnel).
  */
 
+import { setDebugHook } from '../../../utils/debugHook';
+
 export interface GongStrike {
   readonly use: number;
   readonly runMs: number;
@@ -20,7 +22,7 @@ const _log: GongStrike[] = [];
 /** Records a strike; reports the milestone uses once each. */
 export function logStrike(s: GongStrike): void {
   _log.push(s);
-  (window as unknown as { __gongLog?: GongStrike[] }).__gongLog = _log;
+  setDebugHook('__gongLog', _log);
   console.info(
     `[gong] use=${s.use} t=${Math.round(s.runMs)} wave=${s.wave} family=${s.family ?? '-'} ${s.effect}`,
   );

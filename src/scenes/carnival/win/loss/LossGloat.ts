@@ -9,6 +9,7 @@
 
 import Phaser from 'phaser';
 
+import * as poki from '../../../../poki';
 import { createButton } from '../../../../ui/Button';
 import { CountdownBar } from '../../../../ui/CountdownBar';
 import { BAKED_SCALE } from '../../../../utils/bake';
@@ -24,7 +25,7 @@ import { noteLoss } from '../album';
 import { WIN_ART, bakeWinArt } from '../winArt';
 import type { WinHost } from '../winHost';
 import { winSound } from '../winSound';
-import { setGloatTaker } from './gloatHook';
+import { setGloatTaker, setGloating } from './gloatHook';
 import {
   GLOAT,
   autoRetry,
@@ -117,6 +118,9 @@ export class LossGloat {
 
   private _begin(boss: CarnivalBoss, kind: GloatKind): void {
     this._kind = kind;
+    setGloating(true);
+    // He holds the stage on his own for a few seconds: no input is expected (Poki is told it stopped).
+    poki.gameplayStop();
     this._t = 0;
     this._boss = boss;
     noteLoss(this._h.placeId);
@@ -232,6 +236,7 @@ export class LossGloat {
     this._prev = null;
     this._boss = null;
     this._kind = null;
+    setGloating(false);
     this._button?.destroy();
     this._button = null;
     this._bar?.destroy();

@@ -32,7 +32,7 @@ import {
   drySpellActive,
   mapLink,
   pageSearch,
-  carnivalLink,
+  carnivalLaunch,
   restoreActive,
   restorePlaceLink,
 } from '../systems/testSave';
@@ -84,6 +84,8 @@ export function listenLink(search: string): boolean {
 function firstWorldId(): string {
   const search = pageSearch();
   const linked = showLink(search)?.worldId;
+  const carnival = carnivalLaunch(search);
+  if (carnival) return carnival.placeLinked ? carnival.placeId : resumePlace(saveManager.load());
   // The Grand Finale is not a world: it plays in front of the Garden's painting.
   if (linked === FINALE_ID) return FINALE_BACKDROP_ID;
   const save = saveManager.load();
@@ -184,14 +186,13 @@ export class BootScene extends Phaser.Scene {
       } satisfies GameSceneData);
       return;
     }
-    const carnival = carnivalLink(pageSearch());
+    const carnival = carnivalLaunch(pageSearch());
     if (carnival) {
-      // The carnival prototype (test links only).
-      // A returning player resumes at their world; a `?place=` link names its own.
-      const place = new URLSearchParams(pageSearch()).has('place')
-        ? carnival.placeId
-        : resumePlace(save);
-      this.scene.start('CarnivalScene', { ...carnival, placeId: place });
+      // The Carnival is the game. A first launch is the first world's cold open with the teaching
+      // hand, a returning player resumes at their next world; a `?place=` test link names its own.
+      const { placeLinked, ...data } = carnival;
+      const place = placeLinked ? carnival.placeId : resumePlace(save);
+      this.scene.start('CarnivalScene', { ...data, placeId: place });
       return;
     }
     if (restoreActive()) {

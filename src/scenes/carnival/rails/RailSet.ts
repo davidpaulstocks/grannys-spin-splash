@@ -7,7 +7,6 @@
  */
 
 import type Phaser from 'phaser';
-
 import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
 import type { Bounds, Rng } from '../behaviours';
@@ -47,6 +46,7 @@ import { swoopCast } from './swoopCast';
 import { GreatGongDirector } from '../greatgong/GreatGongDirector';
 import type { TargetField } from '../TargetField';
 import { Swooper } from './Swooper';
+import { setDebugHook } from '../../../utils/debugHook';
 
 export interface RailHost {
   readonly scene: Phaser.Scene;
@@ -87,7 +87,7 @@ export class RailSet {
     this._round = _h.state.round;
     this._idx = placeIndexOf(_h.placeId);
     this._great = new GreatGongDirector(_h);
-    (window as unknown as { __swoopDebug?: unknown }).__swoopDebug = {
+    setDebugHook('__swoopDebug', {
       list: () =>
         this._swoopers.map((s) => ({
           phase: s.phase,
@@ -107,7 +107,7 @@ export class RailSet {
         if (s) this._strike(s, s.x, s.y);
       },
       liveMs: () => this._liveMs,
-    };
+    });
   }
 
   /** What bolts may hit now: the swoopers that are in flight on screen. */
@@ -167,7 +167,7 @@ export class RailSet {
   destroy(): void {
     this.reset();
     this._great.destroy();
-    (window as unknown as { __swoopDebug?: unknown }).__swoopDebug = undefined;
+    setDebugHook('__swoopDebug', undefined);
   }
 
   private _muzzle(): Pt {

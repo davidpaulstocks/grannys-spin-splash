@@ -4,6 +4,7 @@ import { view } from '../../../utils/view';
 import type { DamageFeel } from './DamageFeel';
 import type { Jeopardy } from './Jeopardy';
 import type { JeopardyHost } from './jeopardyHost';
+import { setDebugHook } from '../../../utils/debugHook';
 
 export interface JeopDebug {
   state(): Record<string, number | boolean | string>;
@@ -86,5 +87,5 @@ export function installJeopDebug(j: Jeopardy, spawn: () => boolean): void {
     },
     feel: () => inner._fx.feel.state(),
   };
-  (window as unknown as { __jeopDebug?: JeopDebug }).__jeopDebug = api;
+  setDebugHook('__jeopDebug', api);
 }

@@ -82,7 +82,7 @@ export const BT_EXPERIMENTS: readonly ExperimentDef[] = [
 export const BT_FACTOR_DEFS: readonly ExperimentDef[] = [...BT_EXPERIMENTS, ...BT_SETTLED];
 
 /**
- * What the Carnival plays when nothing forces or deals a factor (a bare `?verb=carnival` link, and
+ * What the Carnival plays when nothing forces or deals a factor (every launch into the Carnival, and
  * the settled factors in a fit test): core loop v2 with hearts, the cold open and the tempo lock;
  * no static fixtures.
  */
@@ -97,12 +97,9 @@ export const CARNIVAL_ARMS: Readonly<Record<string, 'on' | 'off'>> = {
 };
 
 /**
- * What a factor reads where no Carnival link is in play and no fit test is running: a plain
- * `npm run build` (the zip that goes to Poki) has no test links, so it cannot start the Carnival
- * at all (BootScene starts it only for `?verb=carnival`) and nothing there asks for a factor.
- * Putting the Carnival in front of Poki's players therefore takes two switches, both the owner's
- * call: a launch switch (none exists today) and `BT_TEST` (true deals the four factors; to give
- * everyone core loop v2 the launch switch must make `carnivalLink` answer, so `CARNIVAL_ARMS` apply).
+ * What a factor reads where the Carnival is not the game (a test-link build playing an older flow
+ * such as `?verb=concert`): nothing is on. A plain build plays the Carnival, so it reads
+ * `CARNIVAL_ARMS` (core loop v2 on, hearts on) and never deals a factor (`BT_TEST` is false).
  */
 export const PLAIN_BUILD_ARM = 'off';
 

@@ -39,12 +39,13 @@ describe('core loop v2 is the Carnival', () => {
     expect(verbOnFor('simple', '?verb=carnival&arm=fuse:on,simple:off,idle:off')).toBe(false);
   });
 
-  it('a plain build has no Carnival and no arm: nothing is on without the link, or where test links are off', () => {
+  it('a plain build plays the Carnival: all three are on, and no link can switch them off', () => {
     for (const arm of VERB_ARMS) {
-      expect(verbOnFor(arm, ''), arm).toBe(false);
-      // A build without test links reads an empty address (`pageSearch`), and ignores the link if handed one.
-      expect(verbOnFor(arm, '', false), arm).toBe(false);
-      expect(verbOnFor(arm, '?verb=carnival', false), arm).toBe(false);
+      expect(verbOnFor(arm, ''), arm).toBe(true);
+      expect(verbOnFor(arm, '', false), arm).toBe(true);
+      expect(verbOnFor(arm, '?arm=v2:off', false), arm).toBe(true);
+      // An older flow named in a test-link build has none of them.
+      expect(verbOnFor(arm, '?verb=concert'), arm).toBe(false);
     }
   });
 });

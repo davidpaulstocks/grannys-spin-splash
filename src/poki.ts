@@ -71,8 +71,21 @@ export function gameLoadingFinished(): void {
   sdk()?.gameLoadingFinished();
 }
 
-/** MUST fire on first player input, never on scene load (CLAUDE.md §3, §11.2). */
+/** True between a `gameplayStart` and the next `gameplayStop` (Poki wants them strictly alternating). */
+let gameplayRunning = false;
+
+/** Whether Poki has been told gameplay is running (a pause reads it to know whether to restart on resume). */
+export function isGameplayRunning(): boolean {
+  return gameplayRunning;
+}
+
+/**
+ * MUST fire on first player input, never on scene load (CLAUDE.md §3, §11.2). A second start with
+ * no stop between is dropped: Poki's Inspector flags two starts in a row.
+ */
 export function gameplayStart(): void {
+  if (gameplayRunning) return;
+  gameplayRunning = true;
   firstStartAt ??= Date.now();
   sdk()?.gameplayStart();
 }
@@ -87,6 +100,8 @@ export function msSinceFirstGameplayStart(now: number = Date.now()): number | nu
 
 /** Fires on game over, pause, or menu navigation. */
 export function gameplayStop(): void {
+  if (!gameplayRunning) return;
+  gameplayRunning = false;
   sdk()?.gameplayStop();
 }
 

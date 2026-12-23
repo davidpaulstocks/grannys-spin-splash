@@ -6,19 +6,24 @@ import { carnivalStarted } from '../../systems/funnelCarnival';
 import { hideLoadingScreen } from '../../systems/loadingScreen';
 import { quietIdleScenes } from '../../utils/idleSceneInput';
 import { TEST_LINKS_ENABLED } from '../../systems/testSave';
+import { installCarnivalPause } from './CarnivalPause';
 import { quietWhileHidden, restartOnTurn } from './sceneGuards';
 import { warmCarnival } from './warm/warmUp';
 import { attachWin } from './win/attachWin';
+import { setDebugHook } from '../../utils/debugHook';
 
 export function announceReady(scene: Phaser.Scene): void {
-  carnivalStarted();
+  carnivalStarted(
+    String((scene.scene.settings.data as { placeId?: string } | undefined)?.placeId ?? 'garden'),
+  );
   hideLoadingScreen();
   quietIdleScenes(scene.game);
   warmCarnival(scene);
   restartOnTurn(scene);
   quietWhileHidden(scene);
+  installCarnivalPause(scene);
   attachWin(scene);
-  (window as unknown as { __carnivalScene?: Phaser.Scene }).__carnivalScene = scene;
+  setDebugHook('__carnivalScene', scene);
   // The performance read-out, `__carnivalPerf()`: development and test-link builds only.
   if (import.meta.env.DEV || TEST_LINKS_ENABLED)
     void import('../../dev/carnivalPerf').then((m) => m.installCarnivalPerf(scene));

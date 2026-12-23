@@ -309,8 +309,9 @@ describe('the `win` factor', () => {
   it('is on wherever the Carnival is played, off elsewhere, and a link can force it', () => {
     expect(resolveWinArm('?verb=carnival', true)).toBe('on');
     expect(resolveWinArm('?verb=carnival&arm=win:off', true)).toBe('off');
-    expect(resolveWinArm('', true)).toBe('off');
-    expect(resolveWinArm('?verb=carnival', false)).toBe('off');
+    expect(resolveWinArm('', true)).toBe('on');
+    expect(resolveWinArm('?verb=concert', true)).toBe('off');
+    expect(resolveWinArm('?arm=win:off', false)).toBe('on');
     expect(resolveWinArm('?arm=win:on', true)).toBe('on');
   });
 });

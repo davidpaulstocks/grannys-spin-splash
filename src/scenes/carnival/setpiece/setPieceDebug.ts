@@ -6,6 +6,7 @@ import { momentIds } from '../bigmoment/bigMomentRules';
 import { MOMENT_KINDS } from '../bigmoment/bigMoment.data';
 import { featurePlan, piecesOf } from './setPieceRules';
 import type { SetPieceStage } from './SetPieceStage';
+import { setDebugHook } from '../../../utils/debugHook';
 
 /** Installs the hook. `what` below is a def id, a role (`star`, `costar`, `critter`) of this place, or a moment (`parade`, `pinata`). */
 export function registerSetPieceDebug(
@@ -13,7 +14,7 @@ export function registerSetPieceDebug(
   director: WaveDirector,
   stage: SetPieceStage,
 ): void {
-  (window as unknown as { __setPieceDebug?: unknown }).__setPieceDebug = {
+  setDebugHook('__setPieceDebug', {
     spawn: (what: string): string[] => {
       const role = piecesOf(p.placeId).find((x) => x.role === what)?.id;
       const moment = (MOMENT_KINDS as readonly string[]).includes(what)
@@ -42,5 +43,5 @@ export function registerSetPieceDebug(
         state: t.state,
         solid: t.solid,
       })),
-  };
+  });
 }

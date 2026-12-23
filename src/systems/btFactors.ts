@@ -16,7 +16,7 @@ import {
   type ExperimentDef,
 } from './experiments.data';
 import { armOf, forcedArms } from './experiments';
-import { TEST_LINKS_ENABLED, carnivalLink, pageSearch } from './testSave';
+import { TEST_LINKS_ENABLED, carnivalOn, pageSearch } from './testSave';
 
 /** The dealt factors (chain, prize, simple, jeop) and the settled ones (open, tempo, fuse). */
 export type BtFactor = 'chain' | 'prize' | 'simple' | 'jeop' | 'open' | 'tempo' | 'fuse';
@@ -34,28 +34,34 @@ const FORCING: readonly ExperimentDef[] = [...BT_FACTOR_DEFS, V2_EXPERIMENT];
 /**
  * The arm of a factor, pure over its inputs. In order: a forced `?arm=<factor>:on|off` wins, then
  * `?arm=v2:on|off` for the three verb factors; `?bt=deal` deals the four dealt factors for real; a
- * `?verb=carnival` link plays `CARNIVAL_ARMS` (core loop v2 with hearts; fuse off, because static
+ * launch into the Carnival (every plain build, and a test-link build that names no older flow) plays `CARNIVAL_ARMS` (core loop v2 with hearts; fuse off, because static
  * things to hit confused the owner). Anywhere else nothing is on (`PLAIN_BUILD_ARM`) unless a fit
  * test is running (`BT_TEST`), which deals the dealt factors and gives the settled ones their
  * Carnival arm.
  */
 export function resolveBtArm(
   factor: BtFactor,
-  search: string,
+  address: string,
   links: boolean,
   btTest: boolean,
   deal: () => string,
 ): string {
+  // Where test links are off the address is not read at all.
+  const search = links ? address : '';
   const forced = forcedArms(search, FORCING);
   const own = forced[factor];
   if (own) return own;
   const v2 = forced[V2_EXPERIMENT.name];
   if (v2 && V2_FACTORS.includes(factor)) return v2;
   const dealt = BT_EXPERIMENTS.some((d) => d.name === factor);
-  if (dealt && new URLSearchParams(search).get(BT_DEAL_PARAM) === BT_DEAL) return deal();
-  if (carnivalLink(search, links)) return CARNIVAL_ARMS[factor] ?? PLAIN_BUILD_ARM;
+  const params = new URLSearchParams(search);
+  if (dealt && params.get(BT_DEAL_PARAM) === BT_DEAL) return deal();
+  const named = links && params.get('verb') === 'carnival';
+  // A fit test deals the four dealt factors to everyone, except behind an explicit `?verb=carnival`.
+  if (dealt && btTest && !named) return deal();
+  if (carnivalOn(search, links)) return CARNIVAL_ARMS[factor] ?? PLAIN_BUILD_ARM;
   if (!btTest) return PLAIN_BUILD_ARM;
-  return dealt ? deal() : (CARNIVAL_ARMS[factor] ?? PLAIN_BUILD_ARM);
+  return CARNIVAL_ARMS[factor] ?? PLAIN_BUILD_ARM;
 }
 
 /** The arm a factor's definition has for this page. */
@@ -90,16 +96,15 @@ export function installArmsReadout(): void {
 
 /**
  * The end-of-place moment and the villain's gloat (docs/CARNIVAL_WIN_MOMENT.md). Settled, never
- * dealt, so it costs no event name: on for every `?verb=carnival` link, and `?arm=win:off` plays the
+ * dealt, so it costs no event name: on wherever the Carnival is played (every plain build), and `?arm=win:off` plays the
  * old FREE! screen and "So close!" card.
  */
 export const WIN_ARM: ExperimentDef = { name: 'win', arms: ['off', 'on'] };
 
 /** The `win` arm for an address (pure): a forced arm wins, else on wherever the Carnival is played. */
-export function resolveWinArm(search: string, links: boolean): string {
-  return (
-    forcedArms(search, [WIN_ARM])[WIN_ARM.name] ?? (carnivalLink(search, links) ? 'on' : 'off')
-  );
+export function resolveWinArm(address: string, links: boolean): string {
+  const search = links ? address : '';
+  return forcedArms(search, [WIN_ARM])[WIN_ARM.name] ?? (carnivalOn(search, links) ? 'on' : 'off');
 }
 
 export function winOn(): boolean {

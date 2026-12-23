@@ -8,6 +8,9 @@ import { WaveFlow } from '../../src/scenes/carnival/waves/WaveFlow';
 import { quotaFor, themeFor } from '../../src/scenes/carnival/waves/waveRules';
 import { BOSS_APPROACH, WAVE_BEATS } from '../../src/scenes/carnival/waves/waveThemes.data';
 
+// These pin the older flow's plain rules (no tempo lock, no cuts); the Carnival is the default now, so name the older one.
+window.history.replaceState({}, '', '/?verb=concert');
+
 function seeded(seed: number): () => number {
   let a = seed;
   return () => {

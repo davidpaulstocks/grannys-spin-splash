@@ -5,6 +5,8 @@
  * teaching hand. A `?place=` in a test link wins.
  */
 
+import { AD_MUTE_HOOKS } from '../../audio/AudioBus';
+import { adManager } from '../../systems/AdManager';
 import { nextPlace, recordShow } from '../../systems/Journey';
 import { saveManager } from '../../systems/SaveManager';
 import type { SaveData } from '../../types/save';
@@ -25,4 +27,28 @@ export function isFirstLaunch(save: SaveData): boolean {
 /** Keeps a freed world in the save (coins are score only, so the bank is untouched). */
 export function keepFreed(placeId: string): void {
   saveManager.save(recordShow(saveManager.load(), placeId, FREED_STARS, 0).save);
+}
+
+let busy = false;
+
+/**
+ * The one natural stop in the Carnival: a world is won, its wrap-up has played, and the next world
+ * is about to load. A world finished counts as a run for `AdManager`, so no break is asked for
+ * before the first world is complete; Poki decides itself whether a break actually shows. Never
+ * called mid-fight, after a loss or on a retry. Audio is muted and keys swallowed for the break by
+ * `AdManager`; Poki's gameplay is already stopped at the win. Runs `go` (load the next world)
+ * afterwards, one call at a time.
+ */
+export async function betweenWorlds(go: () => void): Promise<void> {
+  if (busy) return;
+  busy = true;
+  adManager.recordRunCompleted();
+  try {
+    if (adManager.shouldShowCommercialBreak()) await adManager.playCommercialBreak(AD_MUTE_HOOKS);
+  } catch {
+    // A failed break never gates play.
+  } finally {
+    busy = false;
+  }
+  go();
 }

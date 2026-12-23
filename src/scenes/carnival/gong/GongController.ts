@@ -29,6 +29,7 @@ import {
   type FamilyMark,
 } from './gongRules';
 import { logStrike } from './gongTelemetry';
+import { setDebugHook } from '../../../utils/debugHook';
 
 export interface GongHost {
   readonly scene: Phaser.Scene;
@@ -59,12 +60,12 @@ export class GongController {
       .setDisplaySize(view.right - view.left, view.bottom - view.top)
       .setAlpha(0);
     setGongAssist({ x: this._gong.x, y: this._gong.y, r: GONG.radius });
-    (window as unknown as { __gongDebug?: unknown }).__gongDebug = {
+    setDebugHook('__gongDebug', {
       uses: () => this._uses,
       cooldown: () => cooldownLeft(this._lastAt, this._host.state.runMs),
       ring: () => this.strike(),
       introduce: () => this._introduce(),
-    };
+    });
   }
 
   /** The record bolts test against (add it to the frame's hittables). */
@@ -116,7 +117,7 @@ export class GongController {
     this._gong.destroy();
     this._weather.destroy();
     setGongAssist(null);
-    (window as unknown as { __gongDebug?: unknown }).__gongDebug = undefined;
+    setDebugHook('__gongDebug', undefined);
   }
 
   /** At 30 s a creature blunders into it: the wave changes, and the player sees the Gong is a thing. */

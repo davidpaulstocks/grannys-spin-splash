@@ -9,43 +9,25 @@ import Phaser from 'phaser';
 import { BAKED_SCALE } from '../../../utils/bake';
 import { LOW_POWER } from '../../../config';
 import { SPRITE_KEYS } from '../../../assets/keys';
-import { view } from '../../../utils/view';
 import { BALLOON_ID, PARADE, PINATA_ID } from '../bigmoment/bigMoment.data';
 import { journeyIndex, setPieceOf, type SetPiece } from './setPieceRules';
 import { bakeSetPieceArt, SWOOSH_KEY } from './setPieceArt';
 import type { FlairHost } from './PieceFlair';
 import { ParadeTally, balloonDown, pieceDown, pinataDown } from './PieceFlair';
-import { beatOf, cueOf, loomScale, swingGeom } from './setPieceMotion';
+import { cueOf, loomScale } from './setPieceMotion';
 import { isSetPieceMove } from './setPieceMoves';
 import { REST_PX } from './setPieceMotion.data';
-import { sfxClink, sfxThump, sfxWarn } from './setPieceSound';
+import { sfxWarn } from './setPieceSound';
 import { restX } from './moveKit';
 import type { Bounds } from '../behaviours';
+import { drawRope, thump, updateShield, type Track } from './setPieceBits';
 import type { CarnivalState } from '../carnivalState';
 import type { CarnivalTarget } from '../CarnivalTarget';
 
 const DEPTH_CUE = 12;
 const DEPTH_ROPE = 9;
-const ROPE_COLOUR = 0x6b4a2e;
-const ROPE_W = 5;
 const SHIELD_SHARE = 0.62;
 const GLITTER_EVERY_S = 0.09;
-const THUMP_MIN_SHOW = 0.5;
-
-interface Track {
-  readonly t: CarnivalTarget;
-  readonly piece: SetPiece | null;
-  readonly kind: 'piece' | 'balloon' | 'pinata';
-  readonly nominal: number;
-  readonly cue: Phaser.GameObjects.Image;
-  rope: Phaser.GameObjects.Graphics | null;
-  shield: Phaser.GameObjects.Image | null;
-  readonly tally: ParadeTally | null;
-  cueOn: boolean;
-  beat: number;
-  glitter: number;
-  done: boolean;
-}
 
 export class SetPieceStage {
   private readonly _tracks = new Map<CarnivalTarget, Track>();
@@ -187,9 +169,9 @@ export class SetPieceStage {
     const move = t.def.behaviour;
     if (move === 'loom') t.size = k.nominal * loomScale(t.m.age);
     if (isSetPieceMove(move)) this._cue(k, b);
-    this._rope(k, b);
-    this._shield(k);
-    if (move === 'hop' || move === 'drop' || move === 'sidestep') this._thumps(k, b);
+    drawRope(k, b);
+    updateShield(this._scene, k);
+    if (move === 'hop' || move === 'drop' || move === 'sidestep') thump(this._host, k, b);
     if (k.piece?.role === 'critter' && (t.m.show ?? 1) > 0.5 && !LOW_POWER) {
       k.glitter += dtS;
       if (k.glitter >= GLITTER_EVERY_S) {
@@ -224,57 +206,6 @@ export class SetPieceStage {
       k.cueOn = true;
       sfxWarn(c.from === 'left' ? -1 : c.from === 'right' ? 1 : 0);
     }
-  }
-
-  private _rope(k: Track, b: Bounds): void {
-    const g = k.rope;
-    if (!g) return;
-    g.clear();
-    const t = k.t;
-    if ((t.m.show ?? 1) <= 0) return;
-    const geo = swingGeom(t.m, b, k.nominal);
-    g.lineStyle(ROPE_W, k.piece?.extras.rope ?? ROPE_COLOUR, 1);
-    g.beginPath();
-    g.moveTo(geo.px, Math.min(geo.py, b.top - 10));
-    g.lineTo(t.x, t.y - t.size * 0.42);
-    g.strokePath();
-  }
-
-  private _shield(k: Track): void {
-    const s = k.shield;
-    if (!s) return;
-    const t = k.t;
-    if (t.shield <= 0) {
-      this._scene.tweens.add({
-        targets: s,
-        y: s.y + 160,
-        x: s.x + t.m.dir * 120,
-        angle: 220,
-        alpha: 0,
-        duration: 520,
-        onComplete: () => s.destroy(),
-      });
-      sfxClink();
-      k.shield = null;
-      return;
-    }
-    s.setPosition(t.x - (t.m.vx >= 0 ? -1 : 1) * t.size * 0.3, t.y + t.size * 0.05);
-    s.setFlipX(t.m.vx < 0);
-  }
-
-  private _thumps(k: Track, b: Bounds): void {
-    const t = k.t;
-    const n = beatOf(t.def.behaviour as 'hop' | 'drop' | 'sidestep', t.m, b, k.nominal);
-    if (n <= k.beat) return;
-    k.beat = n;
-    if ((t.m.show ?? 1) < THUMP_MIN_SHOW) return;
-    const fx = this._host.fx();
-    sfxThump(
-      Math.min(1, k.nominal / 340),
-      Math.max(-1, Math.min(1, ((t.x - view.left) / view.width) * 2 - 1)),
-    );
-    fx.splash(t.x, t.y + t.size * 0.4, 5, 0.8);
-    if (k.nominal >= 240) fx.kick(false);
   }
 
   private _down(k: Track): void {

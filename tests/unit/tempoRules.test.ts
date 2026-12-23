@@ -8,6 +8,9 @@ import {
   reactionScaleFor,
 } from '../../src/scenes/carnival/tempo/tempoRules';
 
+// These pin the older flow's plain rules (no tempo lock, no cuts); the Carnival is the default now, so name the older one.
+window.history.replaceState({}, '', '/?verb=concert');
+
 /** Presses every `gap` ms for `forMs`, stepping 50 ms frames from a fresh model at pace 1. */
 function drive(gap: number, forMs: number, m = new TempoModel(), startMs = 0): TempoModel {
   let next = startMs;

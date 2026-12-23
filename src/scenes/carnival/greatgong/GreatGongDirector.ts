@@ -22,6 +22,7 @@ import { gongWave } from '../setpiece/setPieceRules';
 import { GG_BURST_COINS, GG_MISS_WORD, GG_RAIN_COINS, GG_WORD, GG_WORD_MS } from './greatGong.data';
 import { shoutBanner } from '../words/bannerShout';
 import { firstDelayMs, gongPay, knockPlan, mayStart, nextGapMs, planGong } from './greatGongRules';
+import { setDebugHook } from '../../../utils/debugHook';
 
 /** What the rail set tells the director each frame. */
 export interface GongFrame {
@@ -51,7 +52,7 @@ export class GreatGongDirector {
     this._round = _h.state.round;
     this._idx = placeIndexOf(_h.placeId);
     loadGongPicture(_h.scene);
-    (window as unknown as { __greatGongDebug?: unknown }).__greatGongDebug = {
+    setDebugHook('__greatGongDebug', {
       now: () => this._spawn(),
       strike: () => this._strike(this._gong ?? undefined),
       state: () => ({
@@ -64,7 +65,7 @@ export class GreatGongDirector {
         struck: this._gong?.struck,
       }),
       audio: () => renderStrikeStats(),
-    };
+    });
   }
 
   /** A gong is in the air (the swoopers wait for it). */
@@ -128,7 +129,7 @@ export class GreatGongDirector {
 
   destroy(): void {
     this.reset();
-    (window as unknown as { __greatGongDebug?: unknown }).__greatGongDebug = undefined;
+    setDebugHook('__greatGongDebug', undefined);
   }
 
   /** Whether the wave being played is the one this world's plan gives the Gong. */

@@ -13,3 +13,15 @@ export function setGloatTaker(fn: ((boss: CarnivalBoss) => boolean) | null): voi
 export function gloatTakes(boss: CarnivalBoss): boolean {
   return taker?.(boss) ?? false;
 }
+
+let gloating = false;
+
+/** Told by the gloat when it starts and ends (Poki is not told of play while it holds the game). */
+export function setGloating(on: boolean): void {
+  gloating = on;
+}
+
+/** True while the villain's gloat holds the game. */
+export function isGloating(): boolean {
+  return gloating;
+}

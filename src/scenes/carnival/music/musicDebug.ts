@@ -9,6 +9,7 @@ import type { CarnivalMusic } from './CarnivalMusic';
 import type { MusicDebug } from './musicDebug.types';
 import type { MusicWatch } from './musicWatch';
 import type { SplatSource } from './voiceFor';
+import { setDebugHook } from '../../../utils/debugHook';
 
 export interface CarnivalMusicDebug {
   state(): MusicDebug | null;
@@ -34,7 +35,7 @@ let installed = false;
 export function installMusicDebug(_first: CarnivalMusic): void {
   if (installed) return;
   installed = true;
-  window.__carnivalMusicDebug = {
+  const api: CarnivalMusicDebug = {
     state: () => activeMusic()?.debug() ?? null,
     splat: (kind = 'plain', behaviour = 'bounce') =>
       activeMusic()?.splat(performance.now(), { id: `debug_${kind}`, kind, behaviour, size: 130 }),
@@ -42,4 +43,5 @@ export function installMusicDebug(_first: CarnivalMusic): void {
     final: () => activeMusic()?.bossFinal(),
     force: (watch) => setForcedWatch(watch),
   };
+  setDebugHook('__carnivalMusicDebug', api);
 }

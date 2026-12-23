@@ -39,15 +39,20 @@ describe('how the arms are wired', () => {
   it('lets ?arm force a factor on outside the carnival link', () => {
     expect(arm('open', '?arm=open:on')).toBe('on');
   });
-  it('is off without the link when no test is running, dealt when one is', () => {
-    expect(arm('jeop', '')).toBe('off');
+  it('is off in an older flow named by a test link, dealt when a fit test runs', () => {
+    expect(arm('jeop', '?verb=concert')).toBe('off');
+    expect(arm('jeop', '?dry=0')).toBe('off');
     expect(arm('jeop', '', true, true)).toBe('dealt');
   });
-  it('ignores the carnival link in a build without test links', () => {
-    expect(arm('jeop', '?verb=carnival', false)).toBe('off');
+  it('a plain build (no test links, no fit test) plays the Carnival: hearts, chain, prize and simple on, fuse off', () => {
+    for (const f of FACTORS) expect(arm(f, '', false, false), f).toBe(f === 'fuse' ? 'off' : 'on');
   });
-  it('a plain build (no test links, no fit test) has every factor off: it cannot start the Carnival', () => {
-    for (const f of FACTORS) expect(arm(f, '', false, false), f).toBe('off');
+  it('a plain build ignores every link in the address: ?arm= and ?verb= change nothing', () => {
+    for (const f of FACTORS) {
+      expect(arm(f, '?arm=jeop:off,chain:off,v2:off&verb=concert', false), f).toBe(
+        f === 'fuse' ? 'off' : 'on',
+      );
+    }
   });
   it('a fit-test build deals the four and gives the settled factors their Carnival arm', () => {
     for (const f of DEALT) expect(arm(f, '', false, true), f).toBe('dealt');

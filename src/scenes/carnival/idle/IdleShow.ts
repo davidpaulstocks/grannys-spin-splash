@@ -5,6 +5,7 @@
  * they scatter. The rungs and their clock are in `idleRules.ts`; this class only acts them out.
  */
 
+import { automaticShot } from '../carnivalPlay';
 import type Phaser from 'phaser';
 
 import { COLOUR } from '../../../utils/colour';
@@ -186,7 +187,7 @@ export class IdleShow {
     this._watchUntil = now + CHAIN_WATCH_MS;
     this.lastLureChain = 0;
     h.fx().ring(p.x, p.y, 2, COLOUR.sunnyGold);
-    h.fire.fireNow(now);
+    automaticShot(() => h.fire.fireNow(now));
     this._cascade = this._actors.map((t, i) => {
       const d = Math.hypot(t.x - p.x, t.y - p.y) || 1;
       return {

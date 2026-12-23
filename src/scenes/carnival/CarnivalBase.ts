@@ -49,7 +49,8 @@ import { rigKindFor } from '../show/rig/rigRules';
 import { gateConcertArt } from '../concert/concertGate';
 import { BreakthroughSession } from '../../systems/btSession';
 import { attachBreakthrough } from './btHook';
-import { startPlay } from '../show/showState';
+import * as poki from '../../poki';
+import { beginPlay } from './carnivalPlay';
 import type { Bounds } from './behaviours';
 
 export const CARNIVAL_SCENE = 'CarnivalScene';
@@ -224,6 +225,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
       begin: () => this._begin(),
       endRound: (won) => this._endRound(won),
       freeCreature: () => {
+        poki.gameplayStop(); // the finale plays on its own: no input is expected until the wrap-up
         this._cage?.beginFinal();
         this._sweepField();
       },
@@ -263,7 +265,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
   }
 
   protected _begin(): void {
-    if (!this.state.live && this.state.mode === 'play') startPlay(this.state);
+    beginPlay(this.state);
   }
 
   /** The boss takes the stage: all else leaves, the cold open's trophy too. */

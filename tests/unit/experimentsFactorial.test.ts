@@ -11,6 +11,8 @@ import {
 import { assignArm, forcedArms } from '../../src/systems/experiments';
 import * as fb from '../../src/systems/funnelBreakthrough';
 import * as fj from '../../src/systems/funnelJeopardy';
+import * as fc from '../../src/systems/funnelCarnival';
+import * as fp from '../../src/systems/funnelPlace';
 import * as fv from '../../src/systems/funnelVerb';
 import { ALIVE_MARKS_S } from '../../src/systems/aliveMarks';
 
@@ -33,6 +35,19 @@ function verbFunnelCalls(): void {
   fv.chainMade(99);
   for (let n = 0; n < fv.PRIZES_NAMED + 3; n++) fv.prizeWon();
   for (let w = 1; w <= 9; w++) fv.worldStarted(w);
+}
+
+/** The per-world funnel: four buckets of start, complete and fail, and the first world's waves and bosses. */
+function carnivalPlaceCalls(): void {
+  fp.resetPlaceFunnel();
+  for (const id of ['garden', 'kitchen', 'workshop', 'beach']) {
+    fp.placeStarted(id);
+    fp.placeCompleted(id);
+    fp.placeLost(id);
+  }
+  fp.placeStarted('garden');
+  for (let n = 1; n <= 8; n++) fp.firstPlaceWave(n);
+  for (let n = 1; n <= 3; n++) fp.firstPlaceBoss(n);
 }
 
 const SEEDS = 20_000;
@@ -100,5 +115,13 @@ describe('the event names', () => {
     const total = names.size + taggedBothSides + armNames;
     console.info(`distinct Breakthrough event names: ${total}`);
     expect(total).toBeLessThan(fb.MAX_EVENT_NAMES);
+    // The plain build deals nothing (no tagged arms) but reports the Carnival's own run, wave and per-world names too.
+    carnivalPlaceCalls();
+    fc.carnivalStarted('garden');
+    for (let n = 1; n <= 12; n++) fc.carnivalWave(n);
+    for (let n = 1; n <= 5; n++) fc.carnivalBoss(n);
+    fc.carnivalEnded('garden', true);
+    const plain = new Set((measure.mock.calls as string[][]).map((c) => c.join('/')));
+    expect(plain.size).toBeLessThan(fb.MAX_EVENT_NAMES);
   });
 });

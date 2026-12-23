@@ -13,7 +13,7 @@ export const WATCH_EVERY_MS = 500;
 /** A paused play scene with no pause screen for this long is resumed, ms. */
 export const RESCUE_AFTER_MS = 1500;
 /** The scenes that can be paused under the pause screen. */
-export const PLAYABLE_SCENES: readonly string[] = ['ConcertScene', 'ShowScene', 'GameScene'];
+export const PLAYABLE_SCENES: readonly string[] = ['ConcertScene', 'ShowScene', 'GameScene', 'CarnivalScene'];
 
 /** What the watchdog sees at one look. */
 export interface WatchFacts {

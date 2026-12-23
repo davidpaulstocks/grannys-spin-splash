@@ -30,7 +30,7 @@ import { makeRails, spawnsHeld } from './carnival/sceneParts';
 import { formed } from './carnival/waves/formations';
 import { waveShowFor } from './carnival/waves/waveShowFor';
 import { wrapUpFor, type WrapUp } from './carnival/win/wrapUp';
-import { keepFreed } from './carnival/resume';
+import { betweenWorlds, keepFreed } from './carnival/resume';
 import { nextPlaceId } from './carnival/freed/freedRules';
 import { dropStage, stageOf } from './carnival/setpiece/stageOf';
 
@@ -229,7 +229,7 @@ export class CarnivalScene extends CarnivalBase {
     this._fire.clear();
     this._rails?.reset();
     waterSound.setFiring(false);
-    carnivalEnded();
+    carnivalEnded(this._placeId, won);
     s.bossTries = won ? 0 : s.bossTries + 1;
     if (won) {
       keepFreed(this._placeId);
@@ -243,7 +243,7 @@ export class CarnivalScene extends CarnivalBase {
     const next = nextPlaceId(this._placeId);
     this._freed?.hide();
     if (!next) return this._nextRound();
-    this.scene.restart({ placeId: next, gold: this.state.gold });
+    betweenWorlds(() => this.scene.restart({ placeId: next, gold: this.state.gold }));
   }
 
   protected _nextRound(): void {
@@ -263,7 +263,7 @@ export class CarnivalScene extends CarnivalBase {
     s.mode = 'play';
     this._combo.chain = 0;
     this._fire.down = this.input.activePointer.isDown;
-    this._begin();
+    s.live = true; // play is live again; Poki is told at the first shot (carnivalPlay.ts)
   }
 
   /** Dev tools: state, spawn, start the boss, hurt it. */

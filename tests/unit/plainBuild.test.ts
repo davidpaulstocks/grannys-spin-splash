@@ -1,0 +1,195 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+  carnivalLaunch,
+  carnivalOn,
+  concertOn,
+  restoreOn,
+  testSaveLink,
+} from '../../src/systems/testSave';
+import { placeBucket } from '../../src/systems/funnelPlace';
+
+describe('which flow a launch plays', () => {
+  it('a plain build (no test links) is the Carnival whatever the address says', () => {
+    for (const search of [
+      '',
+      '?verb=concert',
+      '?dry=0',
+      '?concert=1',
+      '?restore=1',
+      '?show=garden',
+      '?venue=kitchen',
+      '?map=1',
+      '?listen',
+      '?place=kitchen&unlock=all&arm=jeop:off',
+    ])
+      expect(carnivalOn(search, false), search).toBe(true);
+  });
+
+  it('a test-link build is the Carnival unless the address names an older flow', () => {
+    expect(carnivalOn('', true)).toBe(true);
+    expect(carnivalOn('?verb=carnival&place=kitchen', true)).toBe(true);
+    expect(carnivalOn('?unlock=all&arm=chain:off', true)).toBe(true);
+    for (const search of [
+      '?verb=concert',
+      '?verb=restore',
+      '?verb=show',
+      '?dry=0',
+      '?concert=0',
+      '?restore=1',
+      '?show=garden',
+      '?venue=kitchen&gig=2',
+      '?map=1',
+      '?listen',
+    ])
+      expect(carnivalOn(search, true), search).toBe(false);
+  });
+
+  it('the older flows are chosen by name and never play over the Carnival', () => {
+    expect(concertOn('?verb=concert', true, true, true, false)).toBe(true);
+    expect(concertOn('?verb=restore', true, true, true, false)).toBe(false);
+    expect(restoreOn('?verb=restore', true, true, true, false)).toBe(true);
+    expect(restoreOn('?verb=concert', true, true, true, false)).toBe(false);
+    expect(concertOn('?verb=show', true, true, true, false)).toBe(false);
+    expect(restoreOn('?verb=show', true, true, true, false)).toBe(false);
+    expect(concertOn('?verb=concert', true, true, true, true)).toBe(false);
+    expect(restoreOn('', true, true, true, true)).toBe(false);
+  });
+
+  it('?place= takes a launch to a place only where test links work', () => {
+    expect(carnivalLaunch('?place=kitchen', true)).toMatchObject({
+      placeId: 'kitchen',
+      placeLinked: true,
+    });
+    expect(carnivalLaunch('?place=kitchen', false)).toMatchObject({
+      placeId: 'garden',
+      placeLinked: false,
+    });
+    expect(carnivalLaunch('?verb=concert', true)).toBeNull();
+  });
+
+  it('?unlock= and ?guns= test saves are not read from a plain build address', () => {
+    expect(testSaveLink('?unlock=all')).toBe('everything'); // the parser itself; pageSearch() hides the address
+  });
+});
+
+describe("Poki's gameplay events", () => {
+  const calls: string[] = [];
+  beforeEach(() => {
+    calls.length = 0;
+    vi.resetModules();
+    (window as unknown as { PokiSDK: unknown }).PokiSDK = {
+      init: async () => undefined,
+      gameLoadingFinished: () => calls.push('loaded'),
+      gameplayStart: () => calls.push('start'),
+      gameplayStop: () => calls.push('stop'),
+      commercialBreak: async () => {
+        calls.push('ad');
+      },
+      rewardedBreak: async () => true,
+      movePill: () => undefined,
+    };
+  });
+
+  it('start and stop strictly alternate, however many shots and stops arrive', async () => {
+    const poki = await import('../../src/poki');
+    poki.gameplayStop(); // a stop before any start says nothing
+    poki.gameplayStart();
+    poki.gameplayStart(); // a second shot
+    poki.gameplayStart();
+    expect(poki.isGameplayRunning()).toBe(true);
+    poki.gameplayStop();
+    poki.gameplayStop(); // a knock-out card and a pause together
+    poki.gameplayStart();
+    poki.gameplayStop();
+    expect(calls).toEqual(['start', 'stop', 'start', 'stop']);
+  });
+
+  it('a shot starts play once; a held game (knock-out, gloat) ignores shots; a win stops it', async () => {
+    const poki = await import('../../src/poki');
+    const { beginPlay, automaticShot } = await import('../../src/scenes/carnival/carnivalPlay');
+    const { setGloating } = await import('../../src/scenes/carnival/win/loss/gloatHook');
+    const state = { live: false, mode: 'play' };
+    automaticShot(() => beginPlay(state)); // the idle lure's shot is not input
+    expect(calls).toEqual([]);
+    beginPlay(state);
+    beginPlay(state);
+    expect(state.live).toBe(true);
+    poki.gameplayStop(); // the villain's gloat begins
+    setGloating(true);
+    beginPlay(state);
+    expect(calls).toEqual(['start', 'stop']);
+    setGloating(false);
+    beginPlay(state); // the first shot after the rematch
+    state.mode = 'results';
+    beginPlay(state); // a stray press on the win card is not play
+    expect(calls).toEqual(['start', 'stop', 'start']);
+  });
+
+  it('a commercial break comes only after a world is finished, and play is stopped before it', async () => {
+    const poki = await import('../../src/poki');
+    const { betweenWorlds } = await import('../../src/scenes/carnival/resume');
+    const { adManager } = await import('../../src/systems/AdManager');
+    expect(adManager.shouldShowCommercialBreak()).toBe(false); // the first world is not over yet
+    poki.gameplayStart();
+    poki.gameplayStop(); // the win
+    let loaded = false;
+    await betweenWorlds(() => {
+      loaded = true;
+      calls.push('next world');
+    });
+    expect(loaded).toBe(true);
+    expect(calls).toEqual(['start', 'stop', 'ad', 'next world']);
+  });
+});
+
+describe("the Carnival's per-world funnel", () => {
+  const names: string[] = [];
+  beforeEach(() => {
+    names.length = 0;
+    vi.resetModules();
+    (window as unknown as { PokiSDK: unknown }).PokiSDK = {
+      measure: (a: string, b: string, c: string) => names.push(`${a}/${b}/${c}`),
+    };
+  });
+
+  it('reports start, complete and fail per world bucket (a lost boss is the almost), and the first world wave by wave', async () => {
+    const f = await import('../../src/systems/funnelCarnival');
+    f.carnivalStarted('garden');
+    f.carnivalStarted('garden'); // a turned phone rebuilds the world: not a second start
+    f.carnivalWave(1);
+    f.carnivalBoss(1);
+    f.carnivalEnded('garden', false);
+    f.carnivalEnded('garden', true);
+    f.carnivalStarted('kitchen');
+    f.carnivalWave(2); // not the first world: no garden mark
+    expect(names).toContain('place/garden/start');
+    expect(names.filter((n) => n === 'place/garden/start')).toHaveLength(1);
+    expect(names).toContain('garden/wave-1/start');
+    expect(names).toContain('garden/boss-1/start');
+    expect(names).toContain('place/garden/fail');
+    expect(names).toContain('place/garden/complete');
+    expect(names).toContain('place/kitchen/start');
+    expect(names).not.toContain('garden/wave-2/start');
+  });
+
+  it('stays inside a short fixed list of names', async () => {
+    const f = await import('../../src/systems/funnelCarnival');
+    const p = await import('../../src/systems/funnelPlace');
+    const ids = ['garden', 'kitchen', 'workshop', 'toyshop', 'beach', 'mountains'];
+    for (const id of ids) {
+      p.resetPlaceFunnel();
+      f.carnivalStarted(id);
+      f.carnivalEnded(id, true);
+      f.carnivalEnded(id, false);
+    }
+    p.resetPlaceFunnel();
+    f.carnivalStarted('garden');
+    for (let n = 1; n <= 40; n++) f.carnivalWave(n);
+    for (let n = 1; n <= 9; n++) f.carnivalBoss(n);
+    const own = new Set(names.filter((n) => /^(place|garden)\//.test(n)));
+    expect(own.size).toBeLessThanOrEqual(18);
+    expect(placeBucket('beach')).toBe('later');
+    expect(placeBucket('toyshop')).toBe('later');
+  });
+});

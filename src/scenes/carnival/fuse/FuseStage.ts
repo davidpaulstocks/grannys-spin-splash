@@ -16,6 +16,7 @@ import { FUSE_BOTTOM_PX, FUSE_HIT_RADIUS, FUSE_MARGIN_PX, FUSES, type FuseRow } 
 import type { FuseHost, Payoff } from './fuseHost.types';
 import { Flood } from './payoffs/Flood';
 import { Unveil } from './payoffs/Unveil';
+import { setDebugHook } from '../../../utils/debugHook';
 
 const TINK_RING_SCALE = 0.5;
 const CRACK_CONFETTI = 14;
@@ -44,9 +45,9 @@ export class FuseStage {
     bakePropArt(_host.scene);
     this._standProps();
     while (this._next < FUSES.length) this._standNext();
-    (window as unknown as { __carnivalDebug?: { fuse: FuseDebug } }).__carnivalDebug = {
+    setDebugHook('__carnivalDebug', {
       fuse: this._debug(),
-    };
+    });
   }
 
   /** Live-play ms by the fuses' own clock. */

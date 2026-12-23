@@ -24,6 +24,7 @@ import { RAMP_IN_MS } from './motion.data';
 import type { Body, SeatMotion } from './motion.types';
 import { advance, eased, moverWeight, offsetOf, startPhase } from './motionRules';
 import { planMotion, singleFor, sweptCircles } from './motionPlan';
+import { setDebugHook } from '../../../utils/debugHook';
 
 /** Slack after the slide before the movers start to ease in, ms. */
 const SETTLE_MS = 60;
@@ -62,8 +63,7 @@ export class ConcertMotion {
     const before = _kit.pay.payWeight;
     _kit.pay.payWeight = (s) => before(s) * this._weightOf(s);
     _kit.scene.events.once('shutdown', () => this.destroy());
-    if (import.meta.env.DEV)
-      (window as unknown as { __concertMotion?: unknown }).__concertMotion = this;
+    if (import.meta.env.DEV) setDebugHook('__concertMotion', this);
   }
 
   /** Who moves, and how (dev tools and tests). */
