@@ -195,5 +195,10 @@ export const PLACE_BOSSES: readonly PlaceBoss[] = CAST_BOSSES.map((b) => {
 
 /** Weak-point hits a boss has at the first place and the extra for each place further along. */
 export const BOSS_HP = { first: 14, perPlace: 0.6 } as const;
+/**
+ * The first three places' bosses have this share of that (Poki phone playtest, 2026-12-23: the two
+ * players who met the Garden's villain fought 45 to 70 s with his bar barely moving and left).
+ */
+export const NEWCOMER_BOSS_HP: readonly number[] = [0.65, 0.8, 0.9];
 /** Attack counts grow by one per this many places; speeds by this much per place. */
 export const BOSS_SCALING = { countEveryPlaces: 6, speedPerPlace: 4 } as const;

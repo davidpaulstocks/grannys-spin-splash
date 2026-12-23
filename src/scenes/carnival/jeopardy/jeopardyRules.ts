@@ -5,6 +5,7 @@ import type { Rng } from '../behaviours';
 import type { MissileLaunch } from '../bossRules';
 import {
   AIM_JITTER_PX,
+  BOSS_GRACE,
   FAST_BELOW_LINE,
   GENTLE,
   HEALTH,
@@ -41,6 +42,11 @@ export function tierFor(world: number, gentle: boolean, slow = 1): BombTier {
   };
 }
 
+/** How many of an attack's bombs the tier aims at Granny in boss phase `phase` (0 to 2). */
+export function aimedFor(tier: BombTier, phase: number): number {
+  return tier.aimed[Math.min(2, Math.max(0, Math.floor(phase)))] ?? 0;
+}
+
 /** Where a launch would reach the floor line, or null when it is not falling. */
 export function landingX(l: MissileLaunch, landY: number): number | null {
   return l.vy <= 0 ? null : l.x + l.vx * ((landY - l.y) / l.vy);
@@ -55,9 +61,28 @@ export interface PlanSpec {
   readonly landY: number;
   readonly lineY: number;
   readonly rng: Rng;
+  /** At most this many are aimed whatever the tier says (0 in the opening of a fight). */
+  readonly maxAimed?: number | undefined;
 }
 
 export type PlannedLaunch = MissileLaunch & { aimed: boolean };
+
+/** Whether an attack whose bombs leave `launchMs` into the fight may aim at Granny (never in its opening). */
+export function aimAllowed(launchMs: number): boolean {
+  return launchMs >= BOSS_GRACE.aimFromMs;
+}
+
+/** An attack's wind-up, ms, and the least warning its bombs give, s (0: the tier's own). */
+export interface AttackPace {
+  readonly tellMs: number;
+  readonly warnS: number;
+}
+
+/** The pace of an attack in world `world` whose phase winds up for `tellMs`: the first that aims at Granny in the first worlds is slow. */
+export function attackPace(world: number, tellMs: number, firstAimed: boolean): AttackPace {
+  if (!firstAimed || world > BOSS_GRACE.slowFirstUpTo) return { tellMs, warnS: 0 };
+  return { tellMs: Math.max(tellMs, BOSS_GRACE.slowTellMs), warnS: BOSS_GRACE.slowWarnS };
+}
 
 /** Re-aims a launch at a floor point `tx`, keeping its speed (times `scale`), and slows it so the warning above the line lasts `telegraphS`. */
 function aimAt(l: MissileLaunch, tx: number, scale: number, s: PlanSpec): MissileLaunch {
@@ -76,7 +101,7 @@ function aimAt(l: MissileLaunch, tx: number, scale: number, s: PlanSpec): Missil
  * lasts; every other bomb is pushed to land wide of her (no damage, no sign).
  */
 export function planBombs(launches: readonly MissileLaunch[], s: PlanSpec): PlannedLaunch[] {
-  const want = s.tier.aimed[Math.min(2, Math.max(0, s.phase))] ?? 0;
+  const want = Math.min(s.maxAimed ?? Infinity, aimedFor(s.tier, s.phase));
   const nearness = launches
     .map((l, i) => ({ i, d: Math.abs((landingX(l, s.landY) ?? 1e9) - s.grannyX) }))
     .sort((a, b) => a.d - b.d);

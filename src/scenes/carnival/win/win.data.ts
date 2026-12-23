@@ -80,6 +80,8 @@ export const WIN_LOOK = {
   /** A singer not yet freed is this dark and this solid. */
   shadeAlpha: 0.42,
   nextAlpha: 0.78,
+  /** The singer just won is a faint shadow in its place until its sticker lands there (never an empty card). */
+  waitAlpha: 0.26,
   /** The colour brush: the radius of the flood round a freed place and of the bus's trail, as shares of the card's width. */
   bloomShare: 0.2,
   trailShare: 0.1,

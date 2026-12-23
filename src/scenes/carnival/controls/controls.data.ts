@@ -37,6 +37,8 @@ export const CTL = {
   dropSlackMs: 260,
   /** Sling range: the shortest landing (a barely-pulled bomb), the curve of pull to distance, and the snap onto a target the landing is near. */
   rangeMinPx: 90,
+  /** The lightest pull still lands this far above the play line, px (never in the launcher's band). */
+  minLandAbovePx: 48,
   rangeCurve: 1.8,
   snapPadPx: 28,
   /** A landing already locked on is kept this much further out (the lock-on does not flicker). */
