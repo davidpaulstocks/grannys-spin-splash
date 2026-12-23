@@ -1,6 +1,6 @@
 /**
- * Pieces of the orchestra's signal path that need no state: the guitar amp
- * and the generated hall impulse. Split out of `OrchestraGraph.ts`.
+ * Pieces of the orchestra's signal path that need no state: the guitar amp,
+ * the output's limiter and the generated hall impulse. Split out of `OrchestraGraph.ts`.
  */
 
 import type { Tremolo } from './score.types';
@@ -8,6 +8,29 @@ import type { Tremolo } from './score.types';
 /** Hall reverb: generated, so it costs no download. Real instruments need far less of it than the old oscillators did. */
 const REVERB_SECONDS = 2.2;
 const REVERB_DECAY_POWER = 2.4;
+
+/** Safety net for the Frenzy tutti. Gentle ratio: a brick wall here pumps on every bass-drum hit. */
+const LIMITER_THRESHOLD_DB = -8;
+const LIMITER_KNEE_DB = 8;
+const LIMITER_RATIO = 5;
+const LIMITER_ATTACK_SECONDS = 0.003;
+const LIMITER_RELEASE_SECONDS = 0.2;
+const OUTPUT_TRIM = 0.9;
+
+/** The band's output: a gentle limiter, then a trim, into `destination`. Returns the limiter (what feeds it). */
+export function buildOutput(ctx: BaseAudioContext, destination: AudioNode): DynamicsCompressorNode {
+  const trim = ctx.createGain();
+  trim.gain.value = OUTPUT_TRIM;
+  trim.connect(destination);
+  const limiter = ctx.createDynamicsCompressor();
+  limiter.threshold.value = LIMITER_THRESHOLD_DB;
+  limiter.knee.value = LIMITER_KNEE_DB;
+  limiter.ratio.value = LIMITER_RATIO;
+  limiter.attack.value = LIMITER_ATTACK_SECONDS;
+  limiter.release.value = LIMITER_RELEASE_SECONDS;
+  limiter.connect(trim);
+  return limiter;
+}
 
 /** Guitar amp (see `buildAmp`). */
 const AMP_MAX_PRE_GAIN = 14;

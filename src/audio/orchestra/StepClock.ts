@@ -21,13 +21,26 @@ export class StepClock {
   step = 0;
   private _timer: ReturnType<typeof setInterval> | null = null;
   private _running = false;
+  /** The step a closing chord lands on: nothing from it on is scheduled, and the clock stops there. */
+  private _end = Number.POSITIVE_INFINITY;
 
   get running(): boolean {
     return this._running;
   }
 
-  /** Back to step 0, for a new round. */
+  /** Whether the clock has been told where to end (a closing chord is coming). */
+  get ending(): boolean {
+    return Number.isFinite(this._end);
+  }
+
+  /** The clock schedules every step before `step` and then stops by itself. */
+  endAt(step: number): void {
+    this._end = step;
+  }
+
+  /** Stopped and back to step 0, for a new round. */
   rewind(): void {
+    this.halt();
     this.step = 0;
   }
 
@@ -38,6 +51,7 @@ export class StepClock {
    */
   start(ctx: BaseAudioContext, stepSeconds: number, tick: () => void): void {
     this.origin = ctx.currentTime + START_DELAY_SECONDS - this.step * stepSeconds;
+    this._end = Number.POSITIVE_INFINITY;
     this._running = true;
     tick();
     this._timer = setInterval(tick, SCHEDULER_INTERVAL_MS);
@@ -60,10 +74,12 @@ export class StepClock {
 
   /**
    * Schedules every step falling inside the lookahead window, through
-   * `timeOf` (which may swing) and `play`. A step already too late is skipped.
+   * `timeOf` (which may swing) and `play`. A step already too late is skipped;
+   * at the end step (`endAt`) the clock stops.
    */
   advance(now: number, timeOf: (step: number, origin: number) => number, play: StepPlayer): void {
     for (;;) {
+      if (this.step >= this._end) return this.halt();
       const time = timeOf(this.step, this.origin);
       if (time >= now + LOOKAHEAD_SECONDS) break;
       if (time >= now - MAX_LATE_SECONDS) play(this.step, Math.max(time, now));

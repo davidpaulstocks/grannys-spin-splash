@@ -70,6 +70,8 @@ export function singersSeats(cap: number): number {
 export class Ratchet {
   private _ordered = 0;
   private readonly _extra = new Set<number>();
+  /** The seats in the order they joined (the newest last). */
+  private readonly _order: number[] = [];
   splats = 0;
   clears = 0;
 
@@ -96,7 +98,13 @@ export class Ratchet {
   instrument(seat: number): boolean {
     if (seat < this._ordered || seat >= this._plan.total || this._extra.has(seat)) return false;
     this._extra.add(seat);
+    this._order.push(seat);
     return true;
+  }
+
+  /** The joined seats, the newest last. */
+  order(): readonly number[] {
+    return this._order;
   }
 
   /** How many musicians joined in line-up order. */
@@ -125,9 +133,11 @@ export class Ratchet {
   }
 
   restore(s: RatchetState): void {
-    this._ordered = Math.min(s.ordered, this._plan.total);
+    this._ordered = 0;
     this._extra.clear();
-    for (const e of s.extra) if (e < this._plan.total) this._extra.add(e);
+    this._order.length = 0;
+    for (const e of s.extra) if (e < this._plan.total && e >= s.ordered) this.instrument(e);
+    this._reach(s.ordered);
     this.splats = s.splats;
     this.clears = s.clears;
   }
@@ -135,6 +145,7 @@ export class Ratchet {
   private _reach(seats: number): boolean {
     const target = Math.min(seats, this._plan.total);
     if (target <= this._ordered) return false;
+    for (let i = this._ordered; i < target; i++) if (!this._extra.has(i)) this._order.push(i);
     this._ordered = target;
     return true;
   }
@@ -173,10 +184,11 @@ export function playingMask(
   }
 }
 
-/** The band bus's level for `playing` of `cap` seats: quieter while the band is small, full at the burst. */
-export function bandTrim(playing: number, cap: number, burst: boolean): number {
-  if (burst) return 1;
-  return BAND_TRIM.floor + BAND_TRIM.span * Math.min(1, playing / Math.max(1, cap));
+/** The band's level for `playing` of `cap` seats: quieter while the band is small, a step down under the boss's drums, full at the burst. */
+export function bandTrim(playing: number, cap: number, mode: MusicMode): number {
+  if (mode === 'burst') return 1;
+  const level = BAND_TRIM.floor + BAND_TRIM.span * Math.min(1, playing / Math.max(1, cap));
+  return mode === 'boss' ? level * BAND_TRIM.boss : level;
 }
 
 /** How far through the world the band's tone has opened, 0 to 1 (the mix brightens as the band grows; the boss's last phase is the finale). */

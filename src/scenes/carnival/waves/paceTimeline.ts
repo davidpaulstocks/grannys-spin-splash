@@ -56,7 +56,10 @@ export function paceTimeline(placeId: string, group: number): PaceTimeline {
     const f = featureFor(placeId, slot, 0);
     if (f) {
       beats.push({ ms: t + f.atMs, what: f.kind === 'moment' ? 'moment' : 'piece' });
-      run = Math.max(run, f.atMs + (f.kind === 'moment' ? DRIVEN.momentSoakMs : DRIVEN.pieceSoakMs));
+      run = Math.max(
+        run,
+        f.atMs + (f.kind === 'moment' ? DRIVEN.momentSoakMs : DRIVEN.pieceSoakMs),
+      );
     }
     t += run + WAVE_BEATS.settleMs;
     if (pace.lockAfter.includes(slot)) {
@@ -75,7 +78,10 @@ export function paceTimeline(placeId: string, group: number): PaceTimeline {
 }
 
 /** The longest stretch of the timeline with nothing new, ms (waves count, so this is the quietest gap between any two beats). */
-export function longestQuiet(beats: readonly PaceBeat[], what: readonly PaceBeat['what'][]): number {
+export function longestQuiet(
+  beats: readonly PaceBeat[],
+  what: readonly PaceBeat['what'][],
+): number {
   const ms = beats.filter((b) => what.includes(b.what)).map((b) => b.ms);
   let g = ms[0] ?? 0;
   for (let i = 1; i < ms.length; i++) g = Math.max(g, (ms[i] ?? 0) - (ms[i - 1] ?? 0));

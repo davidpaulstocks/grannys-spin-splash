@@ -27,6 +27,8 @@ export const HUM_LOWPASS_Q = 0.4;
 /** The pale voice sits in this range, MIDI: the lead's own floor, kept between these. */
 export const HUM_FLOOR_MIN = 67;
 export const HUM_FLOOR_MAX = 74;
+/** A held hum note stops just short of the next so it re-articulates. */
+const HUM_LEGATO = 0.92;
 /** The longest a frame may count as, seconds (a stalled tab must not jump the level). */
 const MAX_DT_SECONDS = 0.1;
 
@@ -46,6 +48,11 @@ export function humLineOf(conductor: Conductor): { line: CompiledLine; floor: nu
 export class HumDirector {
   /** A show sets this before its round starts. */
   enabled = false;
+  /** A multiple on the pale voice's level (the Carnival lifts it on a handheld, whose speaker hears little else of a world's opening). */
+  boost = 1;
+  /** The pale voice, and whether it holds each note its written length (a music box cannot; the Carnival hums on a held "ooh"). */
+  voice: InstrumentId = HUM_INSTRUMENT;
+  holdNotes = false;
   private _line: CompiledLine | null = null;
   private _floor = HUM_FLOOR_MIN;
   private _harmony: Harmony | null = null;
@@ -100,8 +107,13 @@ export class HumDirector {
     for (const event of line.bars[bar] ?? []) {
       if (event.step !== stepInBar) continue;
       const midi = harmony.pitchOf(event, this._floor, step);
-      const gain = NOTE_GAIN * HUM_NOTE_LEVEL * event.velocity * (conductor.score.trim ?? 1);
-      this._bank.play(ctx, filter, HUM_INSTRUMENT, midi, time, { gain });
+      const gain =
+        NOTE_GAIN * HUM_NOTE_LEVEL * this.boost * event.velocity * (conductor.score.trim ?? 1);
+      const hold = event.lengthSteps * conductor.stepSeconds * HUM_LEGATO;
+      this._bank.play(ctx, filter, this.voice, midi, time, {
+        gain,
+        ...(this.holdNotes ? { holdSeconds: hold } : {}),
+      });
     }
   }
 }

@@ -1,19 +1,23 @@
 /**
  * The carnival's sound: the place's band is earned and kept (see `music/`), every splat sings one note on the
- * band's own instruments, the boss is a drum duet, and between worlds the music never stops.
+ * band's own instruments, the boss is a drum duet, the cage is a heartbeat under a muffled band, its burst the
+ * world's own Splash Frenzy onto the closing chord, and between worlds the music never stops.
  */
 
 import { audioBus } from '../../audio/AudioBus';
 import { audioOrchestra, BAND_BUS } from '../../audio/AudioOrchestra';
+import { HUM_INSTRUMENT } from '../../audio/orchestra/HumDirector';
+import type { InstrumentId } from '../../audio/orchestra/score.types';
 import { waterSound } from '../../audio/WaterSound';
 import { resolveScore } from '../../audio/scores';
 import { LOW_POWER } from '../../config';
+import { saveManager } from '../../systems/SaveManager';
 import { TEST_LINKS_ENABLED } from '../../systems/testSave';
-import type { CarnivalBoss } from './CarnivalBoss';
 import { activeMusic, forcedWatch, setActiveMusic } from './music/active';
 import { CarnivalMusic } from './music/CarnivalMusic';
+import { cadenceAfterBurstMs, rollCallPlaces } from './music/climaxTiming';
 import { BAND_TRIM } from './music/music.data';
-import { beginSeam, endSeam } from './music/seam';
+import { beginSeam, endSeam, seamAfterChord } from './music/seam';
 import type { MusicWatch } from './music/musicWatch';
 import type { SplatSource } from './music/voiceFor';
 
@@ -24,6 +28,9 @@ const HANDOVER_MS = 600;
 const MASTER_RESTORE_MS = 60;
 /** The seats the singing characters play (a singer's id picks one). */
 const SINGER_SEATS = [1, 3, 5, 2, 4, 6, 7, 0];
+/** A world opens humming its tune on a soft sung "ooh" that holds each note (a music box cannot, and a phone's speaker hears little else of the opening bed); on a handheld it is lifted this much. */
+const CARNIVAL_HUM_VOICE: InstrumentId = 'syn_vox_ooh';
+const HUM_HANDHELD_BOOST = 1.6;
 /** What a splash with no creature of its own (a missile shot down, a bolt on a rail) sounds like. */
 const GENERIC: SplatSource = { id: 'generic', kind: 'plain', behaviour: 'straight', size: 100 };
 /** The stop a leaving world has queued; the next world's start cancels it, so the band never goes quiet between worlds. */
@@ -32,8 +39,9 @@ let pendingStop: ReturnType<typeof setTimeout> | null = null;
 export class CarnivalAudio {
   private readonly _music = new CarnivalMusic(audioOrchestra, LOW_POWER);
   private _on = false;
+  private _placeId = '';
   private _starting: ReturnType<typeof setTimeout> | null = null;
-  /** The climax: the band is silent but for the heartbeat the cage plays. */
+  /** The climax: the band is muffled and light, under the heartbeat the cage plays. */
   hush = false;
 
   /** Starts the place's music: its bed and the hum of its tune at once, its band as the player earns it (silent until the browser lets sound start). */
@@ -43,12 +51,13 @@ export class CarnivalAudio {
     if (pendingStop !== null) clearTimeout(pendingStop);
     pendingStop = null;
     endSeam();
+    this._placeId = worldId;
     const lineup = resolveScore(worldId).lineup.length;
     const seats = this._music.seats(lineup);
     const pans = Array.from({ length: seats }, (_, i) =>
       seats > 1 ? (i / (seats - 1) - 0.5) * PAN_SPREAD : 0,
     );
-    this._music.onTrim = (level) => audioBus.setBusLevel(BAND_BUS, level, BAND_TRIM.ms);
+    this._music.climax.onCadence = seamAfterChord;
     this._music.start(worldId, lineup);
     setActiveMusic(this._music);
     if (import.meta.env.DEV || TEST_LINKS_ENABLED)
@@ -58,6 +67,11 @@ export class CarnivalAudio {
     this._starting = setTimeout(() => {
       this._starting = null;
       audioOrchestra.hum.enabled = true;
+      Object.assign(audioOrchestra.hum, {
+        boost: LOW_POWER ? HUM_HANDHELD_BOOST : 1,
+        voice: CARNIVAL_HUM_VOICE,
+        holdNotes: true,
+      });
       audioOrchestra.start(worldId, pans);
     }, 0);
   }
@@ -76,7 +90,12 @@ export class CarnivalAudio {
   }
 
   /** A hit on the boss: his body is the bass drum, his weak point the timpani; a hit while he cannot be hurt a dull knock. */
-  bossHit(kind: 'body' | 'weak' | 'muted', boss: CarnivalBoss, x: number, width: number): void {
+  bossHit(
+    kind: 'body' | 'weak' | 'muted',
+    boss: { readonly hp: number; readonly maxHp: number },
+    x: number,
+    width: number,
+  ): void {
     this._music.bossHit(kind, boss.hp / Math.max(1, boss.maxHp));
     waterSound.splash(Math.max(-1, Math.min(1, (x / width) * 2 - 1)));
   }
@@ -84,6 +103,27 @@ export class CarnivalAudio {
   /** The last blow: a held breath, then the crash, the drums and the home chord. */
   bossFinal(): void {
     this._music.bossFinal();
+  }
+
+  /** The cage's urgency each frame (0 calm to 1 racing): true when the band plays its heartbeat (else the caller keeps its own). */
+  cage(urgency: number): boolean {
+    return this._music.climax.cage(urgency);
+  }
+
+  /** A crack of the cage's bars, or a padlock bursting off: the next note of the tune on the caged singer. */
+  crack(fallbackLevel: number): void {
+    if (!this._music.climax.crack()) this.accent('combo', fallbackLevel);
+  }
+
+  /** The cage bursts: the fanfare, the whole band in the world's Splash Frenzy, the singer carrying the tune home onto the closing chord. */
+  burst(): void {
+    if (!this._music.burst(cadenceAfterBurstMs())) this.accent('full', 5);
+  }
+
+  /** The singer joins the collection: everyone freed so far plays one note in turn, ending on the new one (`places` overrides the album). */
+  rollCall(places?: readonly string[]): void {
+    const order = places ?? rollCallPlaces(saveManager.load(), this._placeId);
+    if (!this._music.climax.rollCall(order)) this.accent('full', 5);
   }
 
   /** A shot leaves the muzzle. */
@@ -113,6 +153,7 @@ export class CarnivalAudio {
     if (activeMusic() === this._music) setActiveMusic(null);
     waterSound.setFiring(false);
     audioOrchestra.hum.enabled = false;
+    Object.assign(audioOrchestra.hum, { boost: 1, voice: HUM_INSTRUMENT, holdNotes: false });
     audioBus.setBusLevel(BAND_BUS, 1, BAND_TRIM.ms);
     if (won) return beginSeam();
     if (pendingStop !== null) clearTimeout(pendingStop);

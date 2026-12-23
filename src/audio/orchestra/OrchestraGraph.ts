@@ -4,11 +4,13 @@
  * limiter guarding the output.
  *
  *   channel fader → pan → duck bus ─┐
- *   (a ducking seat skips the bus) ─┴→ mix ─┬→ tone ──────────┐
- *                                           └→ reverb send → hall ─┤
- *                     stage input ←──────────────────────────────┘
+ *   (a ducking seat skips the bus) ─┴→ mix → duress ─┬→ post ─┬→ tone ──────┐
+ *   (a clear cue skips both) ─────────────────────────┘        └→ reverb → hall ─┤
+ *                     stage input ←─────────────────────────────────────────┘
  *   stage input → [score effects, fullness low-pass] → limiter → trim → out
  *
+ * The duress (`duress.ts`) is the band under water and the band's own level;
+ * a clear channel (the cage's heartbeat, a singer's notes) is spared it.
  * Built against BaseAudioContext so the identical graph can be rendered
  * offline for level checks (tools and tests) as well as played live.
  *
@@ -16,9 +18,10 @@
  * hall below is Garden's, and the default.
  */
 
+import { Duress } from './duress';
 import { Ducker, FxChain, PLAIN_ROUTE, delayUnit, type ChannelRoute, type Stage } from './effects';
 import type { EntrancePlan } from './entrance';
-import { buildAmp, buildTremolo, createImpulse } from './graphParts';
+import { buildAmp, buildOutput, buildTremolo, createImpulse } from './graphParts';
 import type { Room, Score, ScoreFx, Tremolo } from './score.types';
 
 /** The hall's own tone, before the reverb. */
@@ -45,27 +48,27 @@ const ARC_SMOOTHING_SECONDS = 0.2;
 /** `setTargetAtTime` has settled to about 95% after three time constants. */
 const TIME_CONSTANTS_TO_SETTLE = 3;
 
-/** Safety net for the Frenzy tutti. Gentle ratio: a brick wall here pumps on every bass-drum hit. */
-const LIMITER_THRESHOLD_DB = -8;
-const LIMITER_RATIO = 5;
-const LIMITER_ATTACK_SECONDS = 0.003;
-const LIMITER_RELEASE_SECONDS = 0.2;
-const OUTPUT_TRIM = 0.9;
-
 /** Fader moves: quick to arrive so a squirt is answered at once, slow to leave so a decaying spinner fades like a held breath. */
 const FADER_RISE_SECONDS = 0.05;
 const FADER_FALL_SECONDS = 0.28;
+/** A new round fades what still rings of the last one over this long (a cut is a click), then lets it go. */
+const CHANNEL_RELEASE_SECONDS = 0.12;
+const CHANNEL_DROP_MS = 400;
 
 export class OrchestraGraph {
   private readonly _ctx: BaseAudioContext;
   private readonly _tone: BiquadFilterNode;
   private readonly _reverbSend: GainNode;
-  /** Every channel's sound, summed: what the tone control and the reverb send listen to. */
+  /** Every channel's sound but a clear one's, summed: what the duress takes in. */
   private readonly _mix: GainNode;
   /** The band as the duck sees it: ducking channels skip it, everyone else is dipped by it. */
   private readonly _duckBus: GainNode;
   /** Where the dry band and the reverb return meet before the score's effects. */
   private readonly _stageIn: GainNode;
+  /** The band under water, and its own level (see `duress.ts`). */
+  readonly duress: Duress;
+  /** After the duress: what the tone control, the reverb and the delay hear (a clear channel joins here). */
+  private readonly _post: GainNode;
   private readonly _limiter: DynamicsCompressorNode;
   private _chain: FxChain;
   private _delay: Stage | null = null;
@@ -85,21 +88,9 @@ export class OrchestraGraph {
     this._ctx = ctx;
     this._room = room;
 
-    const trim = ctx.createGain();
-    trim.gain.value = OUTPUT_TRIM;
-    trim.connect(destination);
-
-    const limiter = ctx.createDynamicsCompressor();
-    limiter.threshold.value = LIMITER_THRESHOLD_DB;
-    limiter.knee.value = 8;
-    limiter.ratio.value = LIMITER_RATIO;
-    limiter.attack.value = LIMITER_ATTACK_SECONDS;
-    limiter.release.value = LIMITER_RELEASE_SECONDS;
-    limiter.connect(trim);
-
-    this._limiter = limiter;
+    this._limiter = buildOutput(ctx, destination);
     this._stageIn = ctx.createGain();
-    this._chain = new FxChain(ctx, this._stageIn, limiter);
+    this._chain = new FxChain(ctx, this._stageIn, this._limiter);
 
     this._tone = ctx.createBiquadFilter();
     this._tone.type = 'lowpass';
@@ -110,7 +101,11 @@ export class OrchestraGraph {
     this._mix = ctx.createGain();
     this._duckBus = ctx.createGain();
     this._duckBus.connect(this._mix);
-    this._mix.connect(this._tone);
+    this.duress = new Duress(ctx);
+    this._mix.connect(this.duress.input);
+    this._post = ctx.createGain();
+    this.duress.output.connect(this._post);
+    this._post.connect(this._tone);
 
     const hall = ctx.createConvolver();
     hall.buffer = createImpulse(ctx);
@@ -122,7 +117,7 @@ export class OrchestraGraph {
     this._reverbSend.connect(damping);
     damping.connect(hall);
     hall.connect(this._stageIn);
-    this._mix.connect(this._reverbSend);
+    this._post.connect(this._reverbSend);
   }
 
   /**
@@ -133,7 +128,7 @@ export class OrchestraGraph {
   setFx(fx: ScoreFx | undefined, stepSeconds: number): void {
     this._chain.dispose();
     if (this._delay) {
-      if (this._delayOnMix) this._mix.disconnect(this._delay.input);
+      if (this._delayOnMix) this._post.disconnect(this._delay.input);
       this._delay.dispose();
     }
     this._delay = null;
@@ -147,7 +142,7 @@ export class OrchestraGraph {
       this._delay = delayUnit(this._ctx, fx.delay, stepSeconds);
       this._delay.output.connect(this._stageIn);
       this._delayOnMix = fx.delay.seats === undefined;
-      if (this._delayOnMix) this._mix.connect(this._delay.input);
+      if (this._delayOnMix) this._post.connect(this._delay.input);
     }
     if (fx?.duck) this._ducker = new Ducker(this._duckBus.gain, fx.duck);
   }
@@ -213,7 +208,7 @@ export class OrchestraGraph {
     const dip = this._ctx.createGain();
     this._dips.set(id, dip);
     panner.connect(dip);
-    dip.connect(route.bypassDuck ? this._mix : this._duckBus);
+    dip.connect(route.clear ? this._post : route.bypassDuck ? this._mix : this._duckBus);
     if (route.delaySend && this._delay) panner.connect(this._delay.input);
     this._faders.set(id, fader);
     let head: AudioNode = fader;
@@ -252,10 +247,9 @@ export class OrchestraGraph {
     this._reverbSend.gain.value = room.reverbSendMin;
   }
 
-  /** `progress` 0–1 through the round: opens the tone control and deepens the hall. */
-  setArc(progress: number): void {
+  /** `progress` 0–1 through the round: opens the tone control and deepens the hall (from audio time `now`). */
+  setArc(progress: number, now = this._ctx.currentTime): void {
     const eased = progress * progress;
-    const now = this._ctx.currentTime;
     this._tone.frequency.setTargetAtTime(
       this._room.toneMinHz + (TONE_MAX_HZ - this._room.toneMinHz) * eased,
       now,
@@ -277,9 +271,15 @@ export class OrchestraGraph {
     }
   }
 
-  /** Drops every channel so the next round seats its musicians afresh (a new world has a different wall). */
+  /** Drops every channel so the next round seats its musicians afresh (a new world has a different wall); what still rings fades out, it is not cut. */
   resetChannels(): void {
-    for (const fader of this._faders.values()) fader.disconnect();
+    const now = this._ctx.currentTime;
+    const old = [...this._dips.values()];
+    for (const fader of this._faders.values()) {
+      fader.gain.cancelScheduledValues(now);
+      fader.gain.setTargetAtTime(0, now, CHANNEL_RELEASE_SECONDS / TIME_CONSTANTS_TO_SETTLE);
+    }
+    setTimeout(() => old.forEach((dip) => dip.disconnect()), CHANNEL_DROP_MS);
     for (const wobbler of this._wobblers.splice(0)) wobbler.stop();
     this._faders.clear();
     this._inputs.clear();

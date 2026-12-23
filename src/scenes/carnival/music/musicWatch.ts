@@ -1,7 +1,8 @@
-/** What the music reads of the game each frame: where the waves stand and how the boss is (one small object, built where the scene's pieces are). */
+/** What the music reads of the game each frame: where the waves stand, how the boss is, and Granny's hearts (one small object, built where the scene's pieces are). */
 
 import type { CarnivalBoss } from '../CarnivalBoss';
 import { WAVES_PER_ROUND } from '../carnival.data';
+import { activeJeopardy } from '../jeopardy/jeopardyRuntime';
 import type { WaveDirector } from '../waveDirector';
 
 export interface MusicWatch {
@@ -17,11 +18,16 @@ export interface MusicWatch {
   readonly bossShare: number | null;
   /** Whether he can be hurt now. */
   readonly bossVulnerable: boolean;
+  /** Granny's hearts, or null when there are none (the jeopardy is off). */
+  readonly hearts: number | null;
+  /** Whether she is knocked out (the retry card is up). */
+  readonly ko: boolean;
 }
 
-/** Reads the director and the boss. */
+/** Reads the director, the boss and the hearts. */
 export function musicWatch(director: WaveDirector, boss: CarnivalBoss | null): MusicWatch {
   const stage = director.stage;
+  const jeopardy = activeJeopardy();
   return {
     inRound: stage.next === null ? WAVES_PER_ROUND : stage.inRound,
     wave: stage.wave,
@@ -29,5 +35,7 @@ export function musicWatch(director: WaveDirector, boss: CarnivalBoss | null): M
     phase: director.phase,
     bossShare: boss ? boss.hp / Math.max(1, boss.maxHp) : null,
     bossVulnerable: boss?.vulnerable ?? false,
+    hearts: jeopardy ? jeopardy.health.hearts : null,
+    ko: jeopardy?.ko.active ?? false,
   };
 }
