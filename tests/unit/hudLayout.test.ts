@@ -10,6 +10,7 @@ import {
   heartsRect,
   hudRects,
   launcherLayout,
+  pauseLayout,
   type HudRect,
   type HudView,
 } from '../../src/scenes/carnival/hud/hudLayout';
@@ -106,6 +107,20 @@ describe('the Carnival HUD: three groups, nothing touching', () => {
     expect(heartsRect(v, 3).h * css).toBeGreaterThanOrEqual(43.5);
     expect(launcherLayout(v).ringR * 2 * css).toBeGreaterThanOrEqual(43.5);
     expect(cageGroupRect(v).h * css).toBeGreaterThanOrEqual(88);
+  });
+});
+
+describe('the pause button', () => {
+  it('has a face of 44 CSS px and a press zone of 64 CSS px on every screen, clear of the notch', () => {
+    for (const [w, h] of SCREENS) {
+      const v = viewOf(w, h);
+      const css = w / v.width;
+      const landscapeFull = !v.portrait ? 1 : css;
+      const p = pauseLayout(v);
+      expect(p.size * landscapeFull, `${w}x${h} face`).toBeGreaterThanOrEqual(43.5);
+      expect(p.zone * landscapeFull, `${w}x${h} zone`).toBeGreaterThanOrEqual(63.5);
+      expect(p.y - p.size / 2).toBeGreaterThanOrEqual(v.top + (v.portrait ? NOTCH : 0));
+    }
   });
 });
 

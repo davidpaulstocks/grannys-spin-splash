@@ -34,6 +34,15 @@ export const HUD = {
     gapPx: 12,
     belowHeartsPx: 16,
   },
+  /**
+   * The pause button, top centre between the cage's column and the hearts: its round face (44 CSS px or
+   * more on a phone), the top edge it hangs from, and the press zone around it (64 CSS px or more).
+   */
+  pause: {
+    sizePx: { landscape: 44, portrait: 90 },
+    topPx: { landscape: 8, portrait: 56 },
+    zonePx: { landscape: 72, portrait: 130 },
+  },
   /** Air between the cage's column and the boss bar, and between the hearts and the boss's name (upright). */
-  bossGapPx: 20,
+  bossGapPx: 28,
 } as const;
