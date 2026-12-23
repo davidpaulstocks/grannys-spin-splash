@@ -2,9 +2,10 @@
  * The picture-only answer to "why am I fighting?" (the owner, 2026-12-23). The singer in the cage
  * calls for help as each wave begins and once the cage lands in its corner (the cage steps forward, the
  * singer trembles and tears fly); every creature splashed sends a spark to the cage; and the one
- * big padlock fills with gold from the bottom as the fight goes (`LockFill`, in three steps with a notch at
- * each milestone) and pops by itself when a wave is cleared (`CageController`). Rules in `goalRules.ts`, numbers in
- * `goal.data.ts`. No words.
+ * big padlock fills with gold from the bottom as the fight goes (`LockFill`: the painted Gold over the
+ * painted Dull, in three steps with a gem set at each milestone), stands open and bursts at the climax
+ * (`CageController.padlockBeat`). Rules in `goalRules.ts` and `padlockRules.ts`, numbers in `goal.data.ts`.
+ * No words.
  */
 
 import type Phaser from 'phaser';
@@ -69,7 +70,7 @@ export class CageGoal {
     const at = arc.lockPoint(BIG_LOCK);
     const img = asImage(at);
     if (lock === null) {
-      this._fill.update(dtMs, arc.isCaged ? img : null, 1, 3);
+      this._fill.update(dtMs, arc.isCaged ? img : null, 1, 3, cage.padlockBeat);
       this._flights(dtMs, null);
       return;
     }

@@ -2,7 +2,7 @@
  * The next launcher, under the hearts: its picture in a ring of its rarity's colour, a dark shape until
  * the bar beside it is nearly full, and the bar, framed in the same colour, that the flying coins fill
  * with gold. Full, it glows and bobs until it is bought. Every shape is baked once; nothing is drawn per
- * frame. No words.
+ * frame. No words. A launcher whose new art is in shows its card (art/showcase.ts) once that is in.
  */
 
 import Phaser from 'phaser';
@@ -14,7 +14,8 @@ import { view } from '../../../utils/view';
 import { ART } from '../carnivalArt';
 import { BAR } from './shop.data';
 import { barLayout, coinPoint, showsColour, type BarLayout } from './shopRules';
-import { launcherDef, sideKey } from '../launchers/launcherDefs';
+import { launcherDef } from '../launchers/launcherDefs';
+import { showcaseKey } from '../launchers/art/showcase';
 
 const KEY = {
   disc: 'shop-disc',
@@ -217,7 +218,7 @@ export class NextLauncherBar {
 
   /** The launcher's picture inside the ring: a dark shape until the bar is nearly full. */
   private _picture(l: BarLayout, swell: number): void {
-    const key = this._id ? sideKey(this._id) : '';
+    const key = this._id ? showcaseKey(this._id, (k) => this._scene.textures.exists(k)) : '';
     if (!key || !this._scene.textures.exists(key)) {
       this._pic.setVisible(false);
       return;

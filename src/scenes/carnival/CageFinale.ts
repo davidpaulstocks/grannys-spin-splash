@@ -1,7 +1,9 @@
 /**
  * The last padlock: the cage's climax. The boss's defeat damages the cage (the other locks burst off), the
  * camera pushes in, the world goes dark and the music drops to a heartbeat; the creature pleads; the player
- * sprays the cage while a ring fills, the bars crack by stages, and at full a slow-motion burst frees it.
+ * sprays the cage while a ring fills, the bars crack by stages, and at full the padlock springs open with a
+ * clang, stands open for a beat (`PADLOCK.openMs`), then bursts into its pieces as a slow-motion burst frees
+ * the creature (the padlock's pictures are drawn by `goal/LockFill`, which reads `beat`).
  */
 
 import { audioOrchestra } from '../../audio/AudioOrchestra';
@@ -12,10 +14,12 @@ import type { CageFx } from './CageFx';
 import type { CageHost } from './CageController';
 import { CAGE } from './carnival.data';
 import { climaxShake, crackStage, decayFill, heartbeatGap } from './cageRules';
+import { PADLOCK } from './goal/goal.data';
+import type { PadlockBeat } from './goal/padlockRules';
 import { CAGE_BURST, CAGE_PUSH } from './rig/drama.data';
 import { burstHoldMs } from './win/winHold';
 
-type Phase = 'off' | 'damage' | 'fill' | 'burst' | 'done';
+type Phase = 'off' | 'damage' | 'fill' | 'open' | 'burst' | 'done';
 
 /** What the finale reads and writes of the controller's fill. */
 export interface FinaleLink {
@@ -53,9 +57,15 @@ export class CageFinale {
     return this._phase === 'done';
   }
 
-  /** True from the moment the last lock bursts. */
+  /** True from the moment the last lock springs open (it bursts a beat later). */
   get bursting(): boolean {
-    return this._phase === 'burst';
+    return this._phase === 'open' || this._phase === 'burst';
+  }
+
+  /** Where the last padlock stands: shut, open for its beat, or burst (from the burst on). */
+  get beat(): PadlockBeat {
+    if (this._phase === 'open') return 'open';
+    return this._phase === 'burst' || this._phase === 'done' ? 'burst' : 'shut';
   }
 
   /** True while the player's water counts on the cage. */
@@ -89,6 +99,7 @@ export class CageFinale {
     const c = arc.cageCentre();
     if (this._phase === 'damage') this._damage(arc);
     else if (this._phase === 'fill') this._fillStep(dtS, arc, c);
+    else if (this._phase === 'open' && this._t >= PADLOCK.openMs) this._burst(arc, c);
     else if (this._phase === 'burst' && this._t >= burstHoldMs()) this._finish();
     return true;
   }
@@ -149,7 +160,17 @@ export class CageFinale {
       // The band plays the heartbeat on its own beat; with no band the cage keeps its own.
       if (!band) waterSound.impact('skin', 0, 0.7 + 0.3 * fill);
     }
-    if (fill >= 1) this._burst(arc, c);
+    if (fill >= 1) this._open();
+  }
+
+  /** The last padlock springs open with a clang and a hit-stop; the cage holds still for the beat before the burst. */
+  private _open(): void {
+    this._phase = 'open';
+    this._t = 0;
+    this._vis.hide();
+    this.shakePx = 0;
+    waterSound.impact('metal', 0, 1);
+    this._h.state.freezeMs = Math.max(this._h.state.freezeMs, CAGE.crackStopMs);
   }
 
   private _stageUp(stage: number): void {

@@ -25,7 +25,7 @@ whose middle is in the box is cut out, however small (filigree, the spokes of a 
 (a launcher that throws from one cup while something else sticks out beside it), four numbers are the two ties.
 Also writes src/scenes/carnival/rig/launcherStates.data.ts (headroom and muzzle of each launcher cut so far)
 and launcherStateForks.data.ts (where the band is tied in each frame).
-  python3 tools/cut-launcher-states.py [--only id,id] [--sheet contact.jpg] [--src DIR]
+  python3 tools/cut-launcher-states.py [--only id,id] [--sheet contact.jpg] [--src DIR] [--out DIR] [--data-dir DIR]
 --sheet writes three review sheets: the name given (green, with the band ties and muzzle marked) and the same
 name with -dark and -grey before the extension (plain, for looking for white bits). Look at them every time.
 Fast: numpy and scipy throughout, no per-pixel Python (about a second a launcher)."""
@@ -446,16 +446,25 @@ def contact(path, names, ground=None):
 
 
 def main():
+    global OUT, ART_TS, FORKS_TS
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", default="_art_inbox/launchers")
     ap.add_argument("--only", default="")
     ap.add_argument("--sheet", default="")
+    ap.add_argument("--out", default=OUT, help="where the frames go (default: the live rig folder)")
+    ap.add_argument("--fixes", default=FIXES, help="the fixes file (a separate one keeps new art apart from the live set)")
+    ap.add_argument("--data-dir", default="", help="write the two data files here instead of src/ (art not wired in)")
     args = ap.parse_args()
+    OUT = args.out
+    if args.data_dir:
+        os.makedirs(args.data_dir, exist_ok=True)
+        ART_TS = os.path.join(args.data_dir, os.path.basename(ART_TS))
+        FORKS_TS = os.path.join(args.data_dir, os.path.basename(FORKS_TS))
     os.makedirs(OUT, exist_ok=True)
     sheets = json.load(open(f"{args.src}/sheets.json"))
     order = [i for n in sorted(sheets, key=int) for i in sheets[n]]
     only = set(filter(None, args.only.split(",")))
-    fixes = json.load(open(FIXES)) if os.path.exists(FIXES) else {}
+    fixes = json.load(open(args.fixes)) if os.path.exists(args.fixes) else {}
     rows = {}
     for n in sorted(sheets, key=int):
         paths = [f"{args.src}/states/sheet-{int(n):02d}-{s}.jpeg" for s in STATES]
@@ -481,4 +490,5 @@ def main():
     print(f"{len(rows)} cut now, {len(names)} launchers have frames, {len(left)} still to paint")
 
 
-main()
+if __name__ == "__main__":
+    main()

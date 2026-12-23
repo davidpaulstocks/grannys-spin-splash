@@ -1,0 +1,33 @@
+{
+  "about": "The launcher projectile sheets (tools/cut-launcher-ammo.py): six projectiles a sheet, three across and two down, flying right, read left to right, top row first. `id` is the launcher's id (its blaster id). Options as tools/boss-ammo-sheets.json: `holes` (seed points in enclosed white gaps, shares of the cell), `allHoles`, `loose` (keep small detached pieces such as drips), `_` skips a cell. `fill` (0 to 1): the least cover inside the outline of a glassy projectile.",
+  "sheets": {
+    "1": [
+      {
+        "id": "shark_soaker",
+        "what": "plump blue water balloon with a tiny fin"
+      },
+      {
+        "id": "bubble_blitz",
+        "what": "one big glassy soap bubble",
+        "fill": 0.7
+      },
+      {
+        "id": "squirter",
+        "what": "slim water dart with a gold tip and pink fins"
+      },
+      {
+        "id": "slime_slinger",
+        "what": "green slime blob trailing drips",
+        "loose": true
+      },
+      {
+        "id": "rocking_chair_flinger",
+        "what": "water balloon in a knitted tea-cosy"
+      },
+      {
+        "id": "paper_plane_launcher",
+        "what": "soggy paper dart with a water-capsule nose"
+      }
+    ]
+  }
+}

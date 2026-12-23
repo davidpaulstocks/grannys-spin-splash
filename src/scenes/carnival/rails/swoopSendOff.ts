@@ -10,6 +10,7 @@ import { COLOUR } from '../../../utils/colour';
 import { goldMultiplier } from '../carnivalRules';
 import { SWOOP_EXIT } from '../hitcap/hitCap.data';
 import { bonk } from '../impact/bonk';
+import { askHitFreeze } from '../impact/hitFreeze';
 import { showExit } from '../impact/showExit';
 import type { Soakable } from '../impact/SoakFx';
 import { bonkStep } from '../impact/soakRules';
@@ -28,6 +29,8 @@ import { payWord } from '../hitpay/hitPayRules';
 const pan = (x: number): number =>
   Math.max(-1, Math.min(1, ((x - view.left) / view.width) * 2 - 1));
 
+/** The solo asks for this hold (the hit-freeze gate grants at most 40 ms, and none on a phone). */
+const SOLO_FREEZE_MS = 120;
 const views = new WeakMap<Swooper, Soakable>();
 
 /** The swooper as the soak's health row sees it (one view each, so the row knows which pip is new). */
@@ -84,7 +87,7 @@ export function swoopSendOff(
   later(300, () => fx.ring(x, y, 5.4, COLOUR.waterBlue));
   fx.float(x, y - sw.plan.r * 1.3, `SOLO! ${payWord(paid) ?? ''}`, '#FFC93C', true);
   fx.kick(true);
-  h.state.freezeMs = Math.max(h.state.freezeMs, 120);
+  askHitFreeze(h.state, SOLO_FREEZE_MS, h.scene.time.now);
   showExit(fx, 'spinfly', x, y, 0, -1);
   h.audio.splashOn('heavy', sw.plan.r * 2.4, x, view.width, { chain, final: true, bullseye: true });
   bonk(bonkStep(sw.cap, sw.cap), pan(x), true);
