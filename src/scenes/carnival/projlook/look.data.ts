@@ -10,7 +10,7 @@ import type { CoreId, FlightTraits, ShapeId, Skin } from './look.types';
  */
 export const DRAW = {
   /** Radius of a size-1 bomb where it lands, px. */
-  baseR: 21,
+  baseR: 23,
   /** The drawn radius grows with size to this power (1 would be in step). */
   power: 0.55,
   minR: 12,
@@ -40,8 +40,8 @@ export const SHADOW = {
   startRadii: 2.3,
   restRadii: 0.32,
   /** Darkness and size (in radii) high up and at rest. */
-  alphaHigh: 0.1,
-  alphaRest: 0.3,
+  alphaHigh: 0.16,
+  alphaRest: 0.42,
   sizeHigh: 1.5,
   sizeRest: 0.95,
   /** It is squashed to this share of its width. */
