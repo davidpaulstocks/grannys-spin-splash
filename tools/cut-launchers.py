@@ -1,10 +1,15 @@
 """Cuts launcher sheets (3 across, 2 down, on white) into public/sprites/rig/launchers/<id>.webp and
 writes src/scenes/carnival/rig/launcherArt.data.ts (the muzzle/pouch anchor of each). Sheets and ids come from
-_art_inbox/launchers/sheets.json; sheets not yet made are skipped. Each webp is kept under 35 KB."""
+_art_inbox/launchers/sheets.json; sheets not yet made are skipped. Each webp is kept under 35 KB. White gaps and halos are cleaned by tools/clean-launcher-whites.py."""
 import json
 import os
 from collections import deque
+import importlib.util
 from PIL import Image
+
+_spec = importlib.util.spec_from_file_location("clean_whites", os.path.join(os.path.dirname(__file__), "clean-launcher-whites.py"))
+_clean = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_clean)
 
 WHITE = 236
 MAX_KB = 35
@@ -32,6 +37,7 @@ def cut(tile, out):
         px[x, y] = (255, 255, 255, 0)
         q.extend(((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
     tile = tile.crop(tile.getbbox())
+    tile, _ = _clean.clean_rgba(tile, os.path.basename(out)[:-5] in _clean.STRICT_ONLY, os.path.basename(out)[:-5] in _clean.NO_GAPS)  # gaps and halos
     for out_h, q_ in ((560, 80), (520, 72), (480, 66), (440, 60), (400, 55)):
         s = out_h / tile.size[1]
         t = tile.resize((max(1, round(tile.size[0] * s)), out_h), Image.LANCZOS)
