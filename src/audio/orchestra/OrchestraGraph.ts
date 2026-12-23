@@ -103,7 +103,8 @@ export class OrchestraGraph {
     this._duckBus.connect(this._mix);
     this.duress = new Duress(ctx);
     this._mix.connect(this.duress.input);
-    this._post = this.duress.output;
+    this._post = ctx.createGain();
+    this.duress.output.connect(this._post);
     this._post.connect(this._tone);
 
     const hall = ctx.createConvolver();
