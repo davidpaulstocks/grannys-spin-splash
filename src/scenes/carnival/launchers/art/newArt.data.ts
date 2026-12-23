@@ -175,7 +175,7 @@ export const NEW_LAUNCHER_ART: Readonly<Record<string, NewLauncherArt>> = {
     aspect: 0.628,
     cardAspect: 1.137,
     ammo: true,
-    granny: [0.598, 0.965],
+    granny: [0.56, 0.96],
     cup: 0.191,
     parts: {
       pivot: [0.527, 0.414],
