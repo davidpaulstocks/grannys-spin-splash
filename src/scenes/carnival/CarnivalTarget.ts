@@ -72,7 +72,7 @@ export class CarnivalTarget {
   charge = 0;
   /** A singer that has had its fill: it holds its showpiece pose. */
   drenched = false;
-  readonly size: number;
+  size: number;
   baseScale: number;
   /** The code transform layer (singers and tough characters); null for one-hit ones. */
   readonly tf: TargetTransform | null;
@@ -145,9 +145,7 @@ export class CarnivalTarget {
   /** Whether water can hit it now: alive, live, and not a faded ghost. */
   get solid(): boolean {
     return (
-      this.alive &&
-      this.state === 'live' &&
-      (this.def.behaviour !== 'ghost' || ghostAlpha('ghost', this.m) >= GHOST_SOLID)
+      this.alive && this.state === 'live' && ghostAlpha(this.def.behaviour, this.m) >= GHOST_SOLID
     );
   }
 

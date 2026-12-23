@@ -91,9 +91,10 @@ export function lockLitByClear(inRound: number): number {
   return LOCK_AFTER_WAVE.indexOf(inRound);
 }
 
-/** The def drawn at slot `i` of a theme's row: its kinds in turn, the lead (the big one) in the middle. */
+/** The def drawn at slot `i` of a theme's row: its kinds in turn, the big one (its lead, or the wave's featured set piece) in the middle. */
 export function rowDef(theme: WaveTheme, i: number, count: number): string {
-  if (theme.lead && i === Math.floor(count / 2)) return theme.lead;
+  const big = theme.lead ?? theme.star;
+  if (big && i === Math.floor(count / 2)) return big;
   return theme.pool[i % theme.pool.length] ?? theme.icon;
 }
 
