@@ -260,9 +260,13 @@ export const launcherHeroKey = (id: string): string => `launcher_hero_${id}`;
 export const launcherHeroPath = (id: string): string => `sprites/launchers/${id}/hero.webp`;
 export const launcherAmmoKey = (id: string): string => `launcher_ammo_${id}`;
 export const launcherAmmoPath = (id: string): string => `sprites/launchers/ammo/${id}.webp`;
-/** A new rig frame (a rest, b drawn, c released): its own key, so it never meets an old frame of the same id. */
-export const launcherRigKey = (id: string, frame: 'a' | 'b' | 'c'): string =>
-  `launcher_rig_${id}_${frame}`;
-export const launcherRigPath = (id: string, frame: 'a' | 'b' | 'c'): string =>
-  `sprites/launchers/rig/${id}_${frame}.webp`;
+/**
+ * A new rig picture (frames a rest, b drawn, c released; a two-part rig's body and its arm far and
+ * near): its own key, so it never meets an old frame of the same id.
+ */
+export type RigPictureId = 'a' | 'b' | 'c' | 'body' | 'armfar' | 'armnear';
+export const launcherRigKey = (id: string, pic: RigPictureId): string =>
+  `launcher_rig_${id}_${pic}`;
+export const launcherRigPath = (id: string, pic: RigPictureId): string =>
+  `sprites/launchers/rig/${id}_${pic}.webp`;
 export const LAUNCHER_THUMBS_KEY = 'launcher_thumbs';

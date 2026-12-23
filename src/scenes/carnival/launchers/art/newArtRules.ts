@@ -18,12 +18,15 @@ import {
   rowOf,
 } from '../catalogRules';
 import type { ScaleClass } from '../catalog.types';
-import { SCALE_CLASSES } from '../scaleRules';
-import type { FrameId, LauncherStates, Seat } from '../../rig/frameRules';
+import { SCALE_CLASSES, heldInHands } from '../scaleRules';
+import type { ArmParts } from '../../rig/armSwingRules';
+import type { FrameId, LauncherStates, RigPic, Seat } from '../../rig/frameRules';
+import type { Keep } from '../../rig/restFit';
 import { NEW_LAUNCHER_ART, type NewLauncherArt } from './newArt.data';
 import {
+  DART_FLOOR,
   FULL_POSE,
-  HIDE_MAX,
+  GIANT_POSE,
   PAINTED_POSE,
   PAINTED_WOBBLE,
   type PoseScale,
@@ -77,22 +80,49 @@ export function muzzleShare(art: NewLauncherArt, drawn: number, released: number
   return art.ties ? art.seat : blendSeat(art.seats, drawn, released);
 }
 
-/** How the code moves the picture with the pull: barely when its own frames show the motion. */
-export function poseScaleOf(art: NewLauncherArt): PoseScale {
+/**
+ * How the code moves the picture with the pull (`scale`, its class): a machine with no hands on it barely
+ * (its arm or its frames move); one held in hands barely squashed when its own frames show the motion.
+ */
+export function poseScaleOf(art: NewLauncherArt, scale: ScaleClass = 1): PoseScale {
+  if (!heldInHands(scale)) return GIANT_POSE;
   return art.frames === 3 ? PAINTED_POSE : FULL_POSE;
 }
 
-/**
- * How far below the screen's bottom edge the rig's pivot stands (negative px, as `rigLift`) for a
- * launcher of the new art `heightPx` tall: the usual `lift`, but never more than `HIDE_MAX` of its height.
- */
-export function newArtLift(lift: number, heightPx: number): number {
-  return Math.max(lift, -HIDE_MAX * Math.max(0, heightPx));
+/** What must stay in sight as the rig sinks (`rig/restFit.ts`): a giant's tiny Granny's feet, else the hands. */
+export function restKeep(art: NewLauncherArt, scale: ScaleClass): Keep {
+  const granny = tinyGrannyOf(art, scale);
+  return granny ? { feet: granny.at[1] } : { hands: true };
+}
+
+/** A two-part rig's arm (`rig/armSwingRules.ts`) and its three pictures, or null for a launcher without all of them. */
+export function newArmParts(
+  id: string,
+  art: NewLauncherArt,
+): { arm: ArmParts; pics: readonly [RigPic, RigPic, RigPic] } | null {
+  const p = art.parts;
+  if (!p?.pivot || !p.tips || !p.swing) return null;
+  const pic = (part: 'body' | 'armfar' | 'armnear'): RigPic => ({
+    key: launcherRigKey(id, part),
+    path: launcherRigPath(id, part),
+  });
+  const arm: ArmParts = {
+    pivot: p.pivot,
+    armFar: p.armFar,
+    armNear: p.armNear,
+    tips: p.tips,
+    swing: p.swing,
+    aspect: art.aspect,
+    seatFar: art.seats[0],
+    seatNear: art.seats[1],
+  };
+  return { arm, pics: [pic('body'), pic('armfar'), pic('armnear')] };
 }
 
 /** The rig's frames for launcher `id` with new art: its pictures, ties (none without a band), seats, headroom. */
 export function newLauncherStates(id: string, art: NewLauncherArt): LauncherStates {
   const granny = tinyGrannyOf(art, rowOf(id)?.scale ?? 1);
+  const parts = newArmParts(id, art);
   return {
     gunId: id,
     top: art.top,
@@ -101,6 +131,8 @@ export function newLauncherStates(id: string, art: NewLauncherArt): LauncherStat
     upper: art.frames === 3 ? ['b', 'c'] : [],
     muzzle: (drawn, released) => muzzleShare(art, drawn, released),
     ...(granny ? { granny } : {}),
+    ...(parts ? { parts } : {}),
+    ...(art.cup !== undefined ? { cup: art.cup } : {}),
   };
 }
 
@@ -178,7 +210,8 @@ export function newArtCard(
 
 /**
  * What launcher `id` needs in play beyond its rest frame (which every loader fetches through the rig's
- * picture): its drawn and released frames and its projectile. Nothing for a launcher without new art.
+ * picture): its drawn and released frames, a two-part rig's body and arms, and its projectile. Nothing
+ * for a launcher without new art.
  */
 export function newArtPlayExtras(
   id: string,
@@ -187,17 +220,21 @@ export function newArtPlayExtras(
   const art = newArtOf(id, table);
   if (!art) return [];
   const out: Picture[] = art.frames === 3 ? [newRigFrame(id, 'b'), newRigFrame(id, 'c')] : [];
+  const parts = newArmParts(id, art)?.pics ?? [];
   const ammo = newArtAmmo(id, table);
-  return ammo ? [...out, ammo] : out;
+  return ammo ? [...out, ...parts, ammo] : [...out, ...parts];
 }
 
 /**
- * The body radius a painted projectile picture of longest side `maxSidePx` stands for, in the units the
- * bombs and the pouch compare a baked body's radius with (`bakedScale` is the bake's density, BAKED_SCALE):
- * sized so the painted thing spans what the baked body of shape reach `reach` spans, knot and all.
+ * The body radius a painted projectile picture `wPx` by `hPx` stands for, in the units the bombs and
+ * the pouch compare a baked body's radius with (`bakedScale` is the bake's density, BAKED_SCALE): sized
+ * so its longest side spans what the baked body of shape reach `reach` spans, knot and all, but a thin
+ * picture (a dart) at least `DART_FLOOR` body diameters across, so it is drawn bigger.
  */
-export function paintedTexR(maxSidePx: number, reach: number, bakedScale: number): number {
-  return (bakedScale * Math.max(1, maxSidePx)) / (2 * Math.max(0.1, reach));
+export function paintedTexR(wPx: number, hPx: number, reach: number, bakedScale: number): number {
+  const long = Math.max(1, wPx, hPx);
+  const short = Math.max(1, Math.min(wPx, hPx));
+  return bakedScale * Math.min(long / (2 * Math.max(0.1, reach)), short / (2 * DART_FLOOR));
 }
 
 /** A painted projectile's squash, stretch or rock: `PAINTED_WOBBLE` of the baked bomb's `value` away from `rest`. */
