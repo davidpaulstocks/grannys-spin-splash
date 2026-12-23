@@ -57,5 +57,139 @@
       [0.04, 0.2, 0.43, 0.4],
       [0.57, 0.2, 0.96, 0.4]
     ]
+  },
+  "crystal_blaster": {
+    "looked": true
+  },
+  "stretch_blue_blaster": {
+    "open": [
+      [0.43, 0.322],
+      [0.57, 0.325],
+      [0.208, 0.152, "c"]
+    ]
+  },
+  "vine_whipper": {
+    "looked": true
+  },
+  "castle_cannon": {
+    "looked": true
+  },
+  "knights_lance": {
+    "looked": true
+  },
+  "crown_jewel": {
+    "looked": true
+  },
+  "surf_soaker": {
+    "looked": true
+  },
+  "snowball_slinger": {
+    "looked": true
+  },
+  "penguin_popper": {
+    "looked": true
+  },
+  "ghost_gusher": {
+    "looked": true
+  },
+  "pumpkin_pumper": {
+    "open": [
+      [0.332, 0.21, "a"],
+      [0.369, 0.242, "a"]
+    ],
+    "ties": {
+      "a": [0.3, 0.12, 0.71, 0.12],
+      "b": [0.296, 0.122, 0.707, 0.122],
+      "c": [0.252, 0.1, 0.751, 0.103]
+    }
+  },
+  "windup_zapper": {
+    "area": [
+      [0.06, 0.06, 0.34, 0.4, "a"],
+      [0.06, 0.06, 0.34, 0.4, "b"]
+    ]
+  },
+  "jellyfish_jet": {
+    "looked": true
+  },
+  "triceratops_tank": {
+    "looked": true
+  },
+  "rocket_ship_soaker": {
+    "looked": true
+  },
+  "saucer_spinner": {
+    "looked": true
+  },
+  "iceberg_cannon": {
+    "ties": "top"
+  },
+  "seal_splasher": {
+    "ties": "top",
+    "looked": true
+  },
+  "aurora_blaster": {
+    "looked": true
+  },
+  "oasis_soaker": {
+    "ties": "top",
+    "looked": true
+  },
+  "sandstorm_blower": {
+    "open": [
+      [0.237, 0.315, "a"],
+      [0.237, 0.312, "b"],
+      [0.207, 0.255, "c"]
+    ],
+    "ties": {
+      "a": [0.27, 0.22, 0.73, 0.22],
+      "b": [0.28, 0.22, 0.74, 0.22],
+      "c": [0.26, 0.22, 0.77, 0.22]
+    },
+    "looked": true
+  },
+  "jetski_jetter": {
+    "looked": true
+  },
+  "anchor_launcher": {
+    "ties": {
+      "a": [0.19, 0.29, 0.82, 0.29],
+      "b": [0.18, 0.31, 0.84, 0.31],
+      "c": [0.13, 0.29, 0.87, 0.29]
+    },
+    "looked": true
+  },
+  "speedboat_spray": {
+    "looked": true
+  },
+  "stapler_squirter": {
+    "looked": true
+  },
+  "coffee_cannon": {
+    "ties": {
+      "a": [0.13, 0.28, 0.89, 0.28],
+      "b": [0.09, 0.31, 0.93, 0.31],
+      "c": [0.07, 0.31, 0.94, 0.31]
+    },
+    "looked": true
+  },
+  "goal_getter": {
+    "area": [
+      [0.27, 0.09, 0.45, 0.26, "a"],
+      [0.55, 0.09, 0.73, 0.26, "a"],
+      [0.25, 0.09, 0.3, 0.19, "a"],
+      [0.7, 0.09, 0.75, 0.19, "a"],
+      [0.27, 0.09, 0.47, 0.26, "b"],
+      [0.53, 0.09, 0.73, 0.26, "b"],
+      [0.25, 0.09, 0.3, 0.19, "b"],
+      [0.7, 0.09, 0.75, 0.19, "b"],
+      [0.29, 0.11, 0.46, 0.27, "c"],
+      [0.33, 0.27, 0.46, 0.31, "c"],
+      [0.25, 0.11, 0.3, 0.2, "c"],
+      [0.54, 0.11, 0.71, 0.27, "c"],
+      [0.54, 0.27, 0.67, 0.31, "c"],
+      [0.7, 0.11, 0.755, 0.2, "c"]
+    ],
+    "looked": true
   }
 }

@@ -8,11 +8,19 @@ import type Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../../../assets/keys';
 import { GUN_DEFS } from '../../../entities/gun/gun.data';
+import { RARITY_ORDER } from '../../../entities/gun/gun.types';
 import { addPictureDecoded } from '../../../utils/decodeAhead';
 import { queuePicture } from '../../../utils/onDemandArt';
 import { BarrelRig, rigArtFor } from '../../show/rig/BarrelRig';
 import { rigKindFor } from '../../show/rig/rigRules';
+import { lookBakes } from '../projlook/bakeLook';
+import { lookFor } from '../projlook/lookRules';
 import type { ScenePieces } from '../sceneHosts';
+import type { WarmJob } from '../warm/warmQueue';
+import { runWarm } from '../warm/warmRun';
+
+/** Frames after a fetch before the launchers' bombs start baking (the fetch's own frame comes first). */
+const LOOK_WARM_WAIT_FRAMES = 30;
 
 /** Fetches, off the game's thread, the launcher and side pictures of the blasters `ids`. */
 export function fetchPrizeArt(scene: Phaser.Scene, ids: readonly string[]): void {
@@ -33,6 +41,22 @@ export function fetchPrizeArt(scene: Phaser.Scene, ids: readonly string[]): void
     );
   }
   if (queued && !scene.load.isLoading()) scene.load.start();
+  warmPrizeLooks(scene, ids);
+}
+
+/**
+ * Bakes the bombs of the launchers `ids` a texture a frame, so the padlock that hands one over does
+ * not bake its six textures in the frame it lands (25 to 30 ms on a desk slowed four times, 2026-12-23).
+ */
+function warmPrizeLooks(scene: Phaser.Scene, ids: readonly string[]): void {
+  const jobs: WarmJob[] = [];
+  for (const id of ids) {
+    const gun = GUN_DEFS.find((g) => g.id === id);
+    if (!gun) continue;
+    const spec = lookFor({ ...gun, rarityRank: RARITY_ORDER.indexOf(gun.rarity) });
+    lookBakes(scene, spec).forEach((run, i) => jobs.push({ name: `look ${id} ${i}`, run }));
+  }
+  if (jobs.length > 0) runWarm(scene, jobs, LOOK_WARM_WAIT_FRAMES);
 }
 
 /** Puts launcher `id`'s rig in Granny's hands if its picture is in; false means "try again next frame". */

@@ -64,7 +64,11 @@ function bakeCanvas(
 
 /** The gun ids whose textures are held, oldest first. */
 const held: string[] = [];
-const KEEP = 2;
+/**
+ * The world's own blaster and the three launchers its padlocks hand over: with only two kept, the
+ * first blaster's set was dropped by the second prize and baked again when the next world began.
+ */
+const KEEP = 4;
 
 function keysOf(gunId: string): string[] {
   return [
@@ -75,8 +79,11 @@ function keysOf(gunId: string): string[] {
   ];
 }
 
-/** Bakes everything `spec`'s bomb is drawn with (idempotent) and returns the keys. */
-export function bakeLook(scene: Phaser.Scene, spec: LookSpec): LookKeys {
+/**
+ * The bakes of everything `spec`'s bomb is drawn with, one texture a job (each idempotent), so a
+ * warm-up can spread them over frames: a launcher about to be won is baked before it is in hand.
+ */
+export function lookBakes(scene: Phaser.Scene, spec: LookSpec): (() => void)[] {
   const def = SHAPES[spec.shape];
   const [b0, b1, b2, wakeKey, dropKey, pouchKey] = keysOf(spec.gunId) as [
     string,
@@ -86,31 +93,57 @@ export function bakeLook(scene: Phaser.Scene, spec: LookSpec): LookKeys {
     string,
     string,
   ];
-  const bodies = [b0, b1, b2].map((key, i) => {
+  const jobs = [b0, b1, b2].map((key, i) => () => {
     const size = TEX.sizes[i] as (typeof TEX.sizes)[number];
     const half = def.reach * size.r;
     bakeCanvas(scene, key, half, half, (ctx) =>
       paintBomb(ctx, spec, { r: size.r, outline: size.outline, detail: i }),
     );
-    return { key, r: size.r };
   });
   const big = TEX.sizes[TEX.sizes.length - 1] as (typeof TEX.sizes)[number];
-  bakeCanvas(scene, pouchKey, def.reach * POUCH_PX, def.reach * POUCH_PX, (ctx) =>
-    paintBomb(ctx, spec, { r: POUCH_PX, outline: big.outline, detail: 2, backing: 0.9 }),
+  jobs.push(() =>
+    bakeCanvas(scene, pouchKey, def.reach * POUCH_PX, def.reach * POUCH_PX, (ctx) =>
+      paintBomb(ctx, spec, { r: POUCH_PX, outline: big.outline, detail: 2, backing: 0.9 }),
+    ),
   );
   const kind = FLIGHT[spec.shape].wake;
   if (kind !== 'none')
-    bakeCanvas(scene, wakeKey, WAKE.lenPx / 2, WAKE.halfPx, (ctx) => {
-      // The head sits at the picture's right edge, so the image is hung by that edge.
-      ctx.translate(WAKE.lenPx / 2, 0);
-      paintWake(ctx, kind, spec.palette);
-    });
-  bakeCanvas(scene, dropKey, DROP_PX + 2, DROP_PX + 2, (ctx) =>
-    paintDrop(ctx, spec.palette, 0, 0, DROP_PX),
+    jobs.push(() =>
+      bakeCanvas(scene, wakeKey, WAKE.lenPx / 2, WAKE.halfPx, (ctx) => {
+        // The head sits at the picture's right edge, so the image is hung by that edge.
+        ctx.translate(WAKE.lenPx / 2, 0);
+        paintWake(ctx, kind, spec.palette);
+      }),
+    );
+  jobs.push(
+    () =>
+      bakeCanvas(scene, dropKey, DROP_PX + 2, DROP_PX + 2, (ctx) =>
+        paintDrop(ctx, spec.palette, 0, 0, DROP_PX),
+      ),
+    () =>
+      bakeCanvas(scene, LOOK_ART.shadow, SHADOW_PX, SHADOW_PX, (ctx) =>
+        paintShadow(ctx, COLOUR.ink, SHADOW_PX),
+      ),
   );
-  bakeCanvas(scene, LOOK_ART.shadow, SHADOW_PX, SHADOW_PX, (ctx) =>
-    paintShadow(ctx, COLOUR.ink, SHADOW_PX),
-  );
+  return jobs;
+}
+
+/** Bakes everything `spec`'s bomb is drawn with (idempotent) and returns the keys. */
+export function bakeLook(scene: Phaser.Scene, spec: LookSpec): LookKeys {
+  for (const job of lookBakes(scene, spec)) job();
+  const [b0, b1, b2, wakeKey, dropKey, pouchKey] = keysOf(spec.gunId) as [
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+  ];
+  const bodies = [b0, b1, b2].map((key, i) => ({
+    key,
+    r: (TEX.sizes[i] as (typeof TEX.sizes)[number]).r,
+  }));
+  const kind = FLIGHT[spec.shape].wake;
   // Keep this blaster's and the one before it; drop the textures of any older one.
   const at = held.indexOf(spec.gunId);
   if (at >= 0) held.splice(at, 1);
