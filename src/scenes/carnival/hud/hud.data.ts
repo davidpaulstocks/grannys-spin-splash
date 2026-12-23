@@ -25,7 +25,11 @@ export const HUD = {
    * `sidePx`): wide enough for the cage swollen while a padlock is lit and for the ring of dots round its
    * first padlock (`hudLayout.cageGroupRect`, checked by `tests/unit/hudLayout.test.ts`).
    */
-  cage: { h: { landscape: 165, portrait: 180 }, columnPx: 200 },
+  cage: {
+    h: { landscape: 165, portrait: 180 },
+    columnPx: 200,
+    dropPx: { landscape: 52, portrait: 106 },
+  },
   /** The next launcher: its ring's radius, the gold bar beside it (length, thickness, gap) and the air under the hearts. */
   launcher: {
     ringR: { landscape: 46, portrait: 48 },
@@ -35,13 +39,16 @@ export const HUD = {
     belowHeartsPx: 16,
   },
   /**
-   * The pause button, top centre between the cage's column and the hearts: its round face (44 CSS px or
-   * more on a phone), the top edge it hangs from, and the press zone around it (64 CSS px or more).
+   * The pause button, tucked into the view's top-left corner (the owner, 2026-12-23: a 7-year-old tapping
+   * near the top for the enemies pressed it by mistake). A small round face (36 CSS px or more) in a
+   * press zone of about 52 CSS px, `marginPx` off the view's left edge and `topPx` under its top (upright:
+   * under the notch). It pauses only on a HOLD (`pauseHold.ts`). The cage group sits under it (`cage.dropPx`).
    */
   pause: {
-    sizePx: { landscape: 44, portrait: 90 },
+    sizePx: { landscape: 38, portrait: 74 },
     topPx: { landscape: 8, portrait: 56 },
-    zonePx: { landscape: 72, portrait: 130 },
+    zonePx: { landscape: 52, portrait: 96 },
+    marginPx: { landscape: 10, portrait: 16 },
   },
   /** Air between the cage's column and the boss bar, and between the hearts and the boss's name (upright). */
   bossGapPx: 28,

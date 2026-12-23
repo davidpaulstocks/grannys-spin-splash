@@ -77,25 +77,21 @@ export function launcherLayout(v: HudView): LauncherLayout {
   return { ringX, ringY, ringR, barLeft, barW, barH: L.barH, barY: ringY };
 }
 
-/** The pause button's centre, face size and press zone (top centre of the view). */
+/** The pause button's centre (of its face and its press zone), face size and press zone: the view's top-left corner. */
 export function pauseLayout(v: HudView): { x: number; y: number; size: number; zone: number } {
-  const size = HUD.pause.sizePx[k(v)];
-  // Sideways it is centred; upright it sits midway between the cage and the widest row of hearts.
-  const x = v.portrait
-    ? (cageBodyRect(v).x + cageBodyRect(v).w + heartsRect(v, 4).x) / 2
-    : (v.left + v.right) / 2;
+  const zone = HUD.pause.zonePx[k(v)];
   return {
-    x,
-    y: v.top + HUD.pause.topPx[k(v)] + size / 2,
-    size,
-    zone: HUD.pause.zonePx[k(v)],
+    x: v.left + HUD.pause.marginPx[k(v)] + zone / 2,
+    y: v.top + HUD.pause.topPx[k(v)] + zone / 2,
+    size: HUD.pause.sizePx[k(v)],
+    zone,
   };
 }
 
-/** The pause button's face as a box. */
+/** The pause button's press zone as a box (it must overlap nothing). */
 export function pauseRect(v: HudView): HudRect {
   const p = pauseLayout(v);
-  return { x: p.x - p.size / 2, y: p.y - p.size / 2, w: p.size, h: p.size };
+  return { x: p.x - p.zone / 2, y: p.y - p.zone / 2, w: p.zone, h: p.zone };
 }
 
 /** The launcher and its bar as one box. */

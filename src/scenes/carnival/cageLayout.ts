@@ -29,7 +29,7 @@ const FINAL_TOP_SHARE = 0;
 
 /**
  * The corner the cage waits in: top-left, in the middle of the HUD's cage column, its top (even swollen
- * while a padlock is lit) at the HUD's top line. `f.top` is the field's top, `TOP_STRIP_PX` under the view's.
+ * while a padlock is lit) under the pause button in the corner (`HUD.cage.dropPx`). `f.top` is the field's top, `TOP_STRIP_PX` under the view's.
  */
 export function homeSpot(f: CageFrame): CageSpot {
   const k = f.portrait ? 'portrait' : 'landscape';
@@ -37,7 +37,7 @@ export function homeSpot(f: CageFrame): CageSpot {
   const viewTop = f.top - TOP_STRIP_PX;
   return {
     x: f.left + HUD.sidePx + HUD.cage.columnPx / 2,
-    y: viewTop + HUD.topPx[k] + (h * LIT_SCALE) / 2,
+    y: viewTop + HUD.topPx[k] + HUD.cage.dropPx[k] + (h * LIT_SCALE) / 2,
     h,
   };
 }
