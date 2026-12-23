@@ -5,6 +5,7 @@
  */
 
 import type { Conductor } from '../../../audio/orchestra/Conductor';
+import { CLEAR_CHANNEL, CLEAR_ROUTE } from '../../../audio/orchestra/conductorTuning';
 import type { OrchestraGraph } from '../../../audio/orchestra/OrchestraGraph';
 import { resolvePalette } from '../../../audio/orchestra/palette';
 import type { InstrumentId, PaletteRole } from '../../../audio/orchestra/score.types';
@@ -30,8 +31,10 @@ export interface SplatNote {
 
 type Ctx = BaseAudioContext;
 
-function player(conductor: Conductor, ctx: Ctx, graph: OrchestraGraph) {
+/** Plays palette roles; `clear` puts them on the clear channel (spared the band's duress and trim: the boss's drums). */
+function player(conductor: Conductor, ctx: Ctx, graph: OrchestraGraph, clear = false) {
   const palette = resolvePalette(conductor.score);
+  if (clear) graph.channel(CLEAR_CHANNEL, 0, 1, 0, CLEAR_ROUTE);
   const stinger = (
     role: PaletteRole,
     note: {
@@ -48,6 +51,7 @@ function player(conductor: Conductor, ctx: Ctx, graph: OrchestraGraph) {
       ...(note.tone === undefined ? {} : { tone: note.tone }),
       ...(note.floor === undefined ? {} : { floor: note.floor + palette.shift(role) }),
       ...(note.tonic ? { tonic: true } : {}),
+      ...(clear ? { channel: CLEAR_CHANNEL } : {}),
     });
   };
   return { palette, stinger };
@@ -100,7 +104,7 @@ export function playSendOff(
   if (heavy) stinger('crash', { ...at, gain: SENDOFF.crash });
 }
 
-/** A hit on the boss's body (the bass drum and a stick click), on his weak point (the timpani, climbing; a bell; a crash every fourth), or while he cannot be hurt (a dull knock). */
+/** A hit on the boss's body (the bass drum and a stick click), on his weak point (the timpani, climbing; a bell; a crash every fourth), or while he cannot be hurt (a dull knock); on the clear channel, above the band's trim and its water. */
 export function playBossHit(
   conductor: Conductor,
   ctx: Ctx,
@@ -108,7 +112,7 @@ export function playBossHit(
   at: { step: number; time: number },
   hit: { kind: 'body' | 'weak' | 'muted'; tone: number; crash: boolean },
 ): void {
-  const { stinger } = player(conductor, ctx, graph);
+  const { stinger } = player(conductor, ctx, graph, true);
   const v = BOSS_VOICE;
   if (hit.kind === 'muted') {
     stinger('knock', { ...at, tone: 0, floor: v.muted.floor, gain: v.muted.gain });
@@ -131,7 +135,7 @@ export function playBossRoll(
   graph: OrchestraGraph,
   at: { step: number; time: number },
 ): void {
-  player(conductor, ctx, graph).stinger('roll', { ...at, gain: BOSS_VOICE.roll.gain });
+  player(conductor, ctx, graph, true).stinger('roll', { ...at, gain: BOSS_VOICE.roll.gain });
 }
 
 /** He lands: two low drum notes (the warning, by ear) and a thud. */
@@ -141,7 +145,7 @@ export function playBossArrival(
   graph: OrchestraGraph,
   at: { step: number; time: number },
 ): void {
-  const { stinger } = player(conductor, ctx, graph);
+  const { stinger } = player(conductor, ctx, graph, true);
   const gap = conductor.metre.gestureSeconds * BOSS_VOICE.arrival.gapGestures;
   stinger('boom', { ...at, tonic: true, tone: 0, floor: 36, gain: BOSS_VOICE.arrival.boom });
   stinger('boom', {

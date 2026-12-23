@@ -9,6 +9,7 @@ import { DEFAULT_GUN_ID, GUN_DEFS } from '../../entities/gun/gun.data';
 import { drawWorldBackground } from '../../entities/world/worldBackgrounds';
 import { earlyBackdrop, queueWorldExtras } from './prefetchNext';
 import { queueCarnivalArt } from './carnivalLoad';
+import { queueWelcomeArt } from './progress/attachProgress';
 import { saveManager } from '../../systems/SaveManager';
 import { announceReady } from './announceReady';
 import { BAKED_SCALE } from '../../utils/bake';
@@ -110,6 +111,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
       () => {
         if (gun) queueCarnivalArt(this, this._placeId, gun);
         queueWorldExtras(this, nextPlaceId(this._placeId) ?? '');
+        queueWelcomeArt(this, this._placeId);
       },
       () => this._build(),
       earlyBackdrop(this, this._placeId),
