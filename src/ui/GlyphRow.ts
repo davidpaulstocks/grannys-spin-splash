@@ -48,6 +48,11 @@ export function bakeGlyph(
   return key;
 }
 
+/** A baked glyph's advance (its width plus the letter spacing), logical px (0 if it was never baked). */
+export function glyphAdvance(key: string): number {
+  return ADVANCES.get(key) ?? 0;
+}
+
 /** Bakes every character of `chars` in this style ahead of its first use (the warm-up calls it). */
 export function bakeGlyphs(
   scene: Phaser.Scene,

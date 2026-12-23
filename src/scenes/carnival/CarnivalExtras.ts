@@ -18,6 +18,7 @@ import { PauseHud } from './hud/PauseHud';
 import { LauncherShop } from './shop/LauncherShop';
 import { CageGoal } from './goal/CageGoal';
 import { UnlockMoment } from './unlock/UnlockMoment';
+import { ShopPurse } from './purse/ShopPurse';
 import type { ScenePieces } from './sceneHosts';
 import { chainOn, prizeOn, simpleOn } from './verb/verbArms';
 
@@ -72,6 +73,8 @@ export class CarnivalExtras {
   private readonly _simple = simpleOn();
   private readonly _scene: Phaser.Scene;
   private readonly _unlock: UnlockMoment | null;
+  /** The money bag, the gold held and the price under the bar (with the shop). */
+  private readonly _purse: ShopPurse | null;
 
   constructor(h: ExtrasHost) {
     this._scene = h.scene;
@@ -84,6 +87,7 @@ export class CarnivalExtras {
     this.chain = chainOn() ? new ChainSplash(h) : null;
     this.prize = prizeOn() ? new LauncherPrize(h) : null;
     this.shop = this.prize ? new LauncherShop(h, this.prize) : null;
+    this._purse = this.shop && this.prize ? new ShopPurse(h, this.shop, this.prize) : null;
     this.goal = new CageGoal(h.pieces);
     h.fire.onLand = (x, y) => (this._simple ? undefined : this.hidden.landed(x, y));
     h.fire.onStep = (x0, y0, x1, y1, angle, size) => {
@@ -135,6 +139,7 @@ export class CarnivalExtras {
     this.seam?.destroy();
     this.chain?.destroy();
     this._unlock?.destroy();
+    this._purse?.destroy();
     this.shop?.destroy();
     this.prize?.destroy();
     this.goal.destroy();

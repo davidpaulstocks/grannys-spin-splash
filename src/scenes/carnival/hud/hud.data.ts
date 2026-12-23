@@ -6,7 +6,10 @@
  * - top left, the GOAL: the caged singer and its padlocks (`cageLayout.homeSpot`);
  * - top right, the LIVES: the hearts (`HeartHud`), exactly as many slots as hearts can be held;
  * - under the hearts, the REWARD: the next launcher in its rarity's ring and the gold bar the coins
- *   fill (`NextLauncherBar`). The gold bar is the coin feedback: there is no coin counter in play.
+ *   fill (`NextLauncherBar`), and under them the MONEY: a coin, the gold held and "/ price" (the owner,
+ *   2026-12-23: "It needs to be so much more obvious what's going on with the economy"; the old "N/90"
+ *   pill there was read as progress toward the next launcher, so the only number by the ring is money).
+ *   The way into the Line-Up is a small card icon to the left of the hearts, with no number.
  *
  * The journey rail is off in play (`?arm=rail:on` brings it back); the boss bar keeps its look and,
  * upright, takes the launcher's place beside the cage while a villain is out (the launcher steps aside).
@@ -33,11 +36,19 @@ export const HUD = {
   /** The next launcher: its ring's radius, the gold bar beside it (length, thickness, gap) and the air under the hearts. */
   launcher: {
     ringR: { landscape: 46, portrait: 48 },
-    barW: { landscape: 160, portrait: 176 },
+    barW: { landscape: 176, portrait: 176 },
     barH: 30,
     gapPx: 12,
     belowHeartsPx: 16,
   },
+  /**
+   * The money row under the bar and the ring: the money bag and the gold held under the bar, the price
+   * tag under the ring (`purse/purse.data.ts` for their looks). Its height, the air above it, and how far
+   * the bulging bag may reach left of the bar.
+   */
+  purse: { h: 58, abovePx: 8, bagReachPx: 8 },
+  /** The Line-Up's card icon, left of the hearts (placed for four heart slots, so it never moves): its press zone and the gap. */
+  collection: { zonePx: { landscape: 64, portrait: 84 }, gapPx: 14 },
   /**
    * The pause button, tucked into the view's top-left corner (the owner, 2026-12-23: a 7-year-old tapping
    * near the top for the enemies pressed it by mistake). A small round face (36 CSS px or more) in a

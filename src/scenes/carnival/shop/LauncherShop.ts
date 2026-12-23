@@ -15,7 +15,8 @@ import { rarityColour } from '../../../ui/gunRarity';
 import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
 import type { ExtrasHost, ExtrasView } from '../CarnivalExtras';
-import { launcherStepsAsideForBoss } from '../hud/hudLayout';
+import { collectionLayout, launcherStepsAsideForBoss } from '../hud/hudLayout';
+import type { PurseLink } from '../purse/purseLink';
 import { worldNumber } from '../jeopardy/jeopardyRules';
 import { activeJeopardy } from '../jeopardy/jeopardyRuntime';
 import type { LauncherPrize } from '../prize/LauncherPrize';
@@ -65,6 +66,8 @@ export class LauncherShop {
   readonly gate: ReadyGate | null = unlockOn() ? new ReadyGate() : null;
   /** With the gate: the unlock moment shows the purchase (none set: the prize shows it at once). */
   onUnlock: ((id: string, open: Opening) => void) | null = null;
+  /** The purse (`purse/ShopPurse.ts`): the bar follows its number, and it takes a staged purchase's spend. */
+  purse: PurseLink | null = null;
   private readonly _onHide = (): void => {
     if (document.hidden) bankGold(this._h.pieces.state.gold);
   };
@@ -127,15 +130,9 @@ export class LauncherShop {
     this._villain(next);
     const price = next ? priceOf(next, view.portrait) : 0;
     const aside = this._aside();
-    this._bar.show(next, next ? barShare(s.gold, price) : 0, dtMs, aside);
-    const have = LADDER.filter((id) => owned.includes(id)).length;
-    this._pip.update(
-      this._bar.picturePoint(),
-      this._bar.pictureRadius(),
-      have,
-      LADDER.length,
-      !aside && !this._busy(v),
-    );
+    const fill = next ? barShare(s.gold, price) : 0;
+    this._bar.show(next, next && this.purse ? this.purse.barShare(fill, price) : fill, dtMs, aside);
+    this._pip.update(collectionLayout(view), !aside && !this._busy(v));
     const full = next !== null && s.gold >= price;
     if (!full) this._fullAt = -1;
     else if (this._fullAt < 0) this._fullAt = now;
@@ -255,7 +252,7 @@ export class LauncherShop {
     // With the unlock moment its own chime replaces the pour and both accents.
     if (!open) p.fx().coinsFromCounter(pic.x, pic.y, BUY.pourCoins);
     if (!open) audioOrchestra.accent('golden');
-    this._bar.spend();
+    if (!this.purse?.bought(id, price, !!open && !!this.onUnlock)) this._bar.spend();
     if (!upgrade) return;
     if (open && this.onUnlock) return this.onUnlock(id, open);
     if (open) return this._prize.present(id, open.at ?? pic, colour, rarityRank(id));

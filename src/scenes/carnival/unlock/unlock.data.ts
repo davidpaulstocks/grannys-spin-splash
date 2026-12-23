@@ -67,15 +67,15 @@ export const WARM = {
 export const OPEN = {
   popMs: 220,
   /** Held up this long, plus this much a rank (to `holdRankCap`), plus `bigExtraMs` for a tier's first or the first ever, ms. */
-  holdBaseMs: 420,
+  holdBaseMs: 520,
   holdPerRankMs: 60,
   holdRankCap: 6,
   bigExtraMs: 500,
   flyMs: 320,
   /** The world runs slow this long as it opens (a held breath), ms. */
   slowMs: 300,
-  /** A press from here sends it on its way, ms. */
-  skipFromMs: 250,
+  /** A press from here sends it on its way (never before the name is seen), ms. */
+  skipFromMs: 700,
   /** It hangs this far above the landing point, px. */
   liftPx: 90,
   /** The picture's width: a share of the view's short side, and its limits, px. */
@@ -236,6 +236,59 @@ export const CHIME = {
   riserMs: 2600,
   whooshGain: 0.1,
   boomGain: 0.2,
+} as const;
+
+/**
+ * SPEND, the beat before the reveal (docs/CARNIVAL_ECONOMY_LOOP_STRATEGY.md; the owner: "saving up and
+ * splurging on this big, elaborate, outrageous present you're buying for yourself"). From the landing
+ * that opens the prize (t0, real ms): a wrapped present drops in where it will be held up, its price on
+ * a gold tag; a gold shower pours from the purse into it while the purse rolls down and the bar drains;
+ * the tag is stamped paid; the present bursts open and the launcher springs out (REVEAL).
+ */
+export const SPEND = {
+  /** The present drops in with a bounce over this long, from this far above, at this share of the held width. */
+  dropMs: 200,
+  dropPx: 140,
+  widthShare: 0.86,
+  /** The shower: the first piece leaves, the last arrives; each flies this long along an arc this high. */
+  showerFromMs: 60,
+  showerToMs: 500,
+  flyMs: 220,
+  arcPx: 90,
+  /** Pieces by price: under a million coins only; from a million gold bars too; from a billion small bags too. */
+  pieces: {
+    small: { coins: 14, bars: 0, bags: 0 },
+    million: { coins: 10, bars: 5, bags: 0 },
+    billion: { coins: 8, bars: 4, bags: 3 },
+    lowPower: 8,
+  },
+  /** Each arrival jiggles the present and swells it this much (it settles over `jiggleMs`). */
+  swellPerPiece: 0.02,
+  jiggleMs: 120,
+  /** The purse rolls down and the bar drains over the shower. */
+  rollFromMs: 60,
+  rollMs: 440,
+  /** The tag reads 0 and is stamped paid; the stamp's squash and spring, ms. */
+  paidMs: 520,
+  stampMs: 160,
+  /** REVEAL: the present bursts and the launcher springs out (0.6 to 1.12 to 1 over `springMs`). */
+  revealMs: 550,
+  springFrom: 0.6,
+  springPeak: 1.12,
+  springMs: 280,
+  /** The burst: paper shards, confetti, the lid's and the bow's flight, the tag's flight to the top. */
+  shards: 6,
+  confetti: 30,
+  lidFlyMs: 700,
+  tagFlyMs: 800,
+  /** The tag under the present is this much bigger than the HUD's. */
+  tagScale: 1.4,
+  /** The "-price" out of the purse: it rises this far and is gone after `minusMs`; tilted. */
+  minusRisePx: 30,
+  minusMs: 900,
+  tilt: (-8 * Math.PI) / 180,
+  /** The present's depth: with the picture held up (61). */
+  depth: 61,
 } as const;
 
 /** The console lines' prefix (section 11): console lines, never funnel names. */

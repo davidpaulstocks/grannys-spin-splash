@@ -80,8 +80,9 @@ export class LauncherPrize {
   /** How long the next prize has waited for its picture, ms. */
   private _waitMs = 0;
   private readonly _pulse: PrizePulse;
-  private readonly _img: Phaser.GameObjects.Image;
-  private readonly _rays: Phaser.GameObjects.Image;
+  /** The picture and its rays (read by the unlock moment, which hides them behind the present until REVEAL). */
+  readonly _img: Phaser.GameObjects.Image;
+  readonly _rays: Phaser.GameObjects.Image;
   private readonly _tick: (time: number, delta: number) => void;
   private readonly _press: () => void;
   /** Runs when a launcher reaches her hands (the shop lets the hits sound its weight). */
