@@ -166,3 +166,15 @@ export function playGuardTink(): void {
   playTone('square', 2400, 0.05, 0.025, 1900);
   playTone('sine', 3600, 0.08, 0.02);
 }
+
+/** The boss winds up a big attack: a whoosh rising over `seconds`. */
+export function playRisingWhoosh(seconds: number): void {
+  playTone('sawtooth', 140, seconds, 0.035, 620);
+  playTone('triangle', 280, seconds, 0.03, 1240);
+}
+
+/** A big attack is stopped by a counter: a heavy bonk with a bright top. */
+export function playCounter(): void {
+  playTone('sine', 220, 0.3, 0.12, 90);
+  playTone('triangle', 1760, 0.25, 0.05);
+}

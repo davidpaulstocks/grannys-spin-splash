@@ -22,6 +22,15 @@ import {
   reloadMsFor,
 } from './reloadRules';
 import { LOB, bossGoldScale, bossHitFor, pulledShot, scaledHp, type Shot } from './shotRules';
+import { LUNGE } from '../bigattack/bigAttack.data';
+import {
+  NO_BIG,
+  bigDue,
+  bigTierFor,
+  counterBonus,
+  windupMs,
+  type BigLog,
+} from '../bigattack/bigAttackRules';
 import { ARCHETYPES } from '../launchers/launcher.data';
 import { burstCount } from '../launchers/launcherRules';
 
@@ -70,6 +79,10 @@ export interface FightResult {
   readonly aimedBombs: number;
   /** Gold from hits on him (not his payout for being beaten). */
   readonly gold: number;
+  /** His big attacks (lunges and fast shots): how many came, how many were countered, how many landed (a heart each). */
+  readonly big: number;
+  readonly countered: number;
+  readonly bigLanded: number;
   readonly hp: number;
 }
 
@@ -131,18 +144,39 @@ export function fightBoss(
   let nextPress = 0;
   let buffered = -1;
   const landings: number[] = [];
-  const out = { throws: 0, attacks: 0, aimedBombs: 0, gold: 0 };
+  const out = { throws: 0, attacks: 0, aimedBombs: 0, gold: 0, big: 0, countered: 0, bigLanded: 0 };
+  const bigTier = bigTierFor(world);
+  let log: BigLog = NO_BIG;
+  /** A big attack winding up: when its wind-up ends, and when it is all over. */
+  let bigWindEnd = -1;
+  let bigEnd = -1;
   for (let t = 0; t < capMs; t += STEP_MS) {
     const pi = phaseIndex(hp, maxHp, row.phases);
     const phase = row.phases[pi] as BossPhase;
-    if (tellLeft > 0) {
+    if (bigWindEnd >= 0) {
+      // Not stopped in time: it lands (a heart), and his weak point opens after it.
+      if (t >= bigWindEnd) {
+        out.bigLanded++;
+        guard = guardThrown(guard, bigEnd, openMs);
+        bigWindEnd = -1;
+      }
+    } else if (tellLeft > 0) {
       tellLeft -= STEP_MS;
       if (tellLeft <= 0) {
         guard = guardThrown(guard, t, openMs);
         out.attacks++;
         if (aimNow) out.aimedBombs += aimedFor(tier, tellPhase);
       }
-    } else if (t >= attackAt) {
+    } else if (t >= attackAt && t >= bigEnd && bigDue(bigTier, log, t)) {
+      const kind = bigDue(bigTier, log, t) ?? 'lunge';
+      const wind = windupMs(bigTier, kind);
+      bigWindEnd = t + wind;
+      bigEnd = t + wind + (kind === 'lunge' ? LUNGE.diveMs + LUNGE.backMs : 300);
+      log = { count: log.count + 1, lastEndMs: bigEnd };
+      out.big++;
+      attackAt = bigEnd + phase.gapMs;
+      guard = guardWindup(guard, t);
+    } else if (t >= attackAt && t >= bigEnd) {
       aimNow = aimedFor(tier, pi) > 0 && aimAllowed(t + phase.tellMs);
       const pace = attackPace(world, phase.tellMs, aimNow && !aimedYet);
       if (aimNow) aimedYet = true;
@@ -169,6 +203,16 @@ export function fightBoss(
       out.throws++;
       const v = throwValue(p, guardOpen(guard, t), launcher);
       hp -= v.dmg;
+      // A drawn-back throw landing while he winds up a big attack stops it: a counter, big damage, his weak point open.
+      if (bigWindEnd >= 0 && p.pulls) {
+        hp -= counterBonus(v.dmg);
+        out.countered++;
+        guard = guardThrown(guard, t, openMs);
+        bigWindEnd = -1;
+        bigEnd = t;
+        log = { ...log, lastEndMs: t };
+        attackAt = t + phase.gapMs;
+      }
       out.gold += v.gold;
     }
     if (hp <= 0) return { ms: t, ...out, gold: Math.round(out.gold), hp: maxHp };

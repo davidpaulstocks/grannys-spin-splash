@@ -59,7 +59,7 @@ export const GUARD = {
  * to be (12 to 20 s at the first three bosses for a decent drawn-back player; `bossFightModel.ts`). The
  * scale falls a little each place so the last bosses stay well inside his 42 s patience for that player.
  */
-export const SKILL_HP_SCALE = { first: 1.55, perPlace: -0.02 } as const;
+export const SKILL_HP_SCALE = { first: 1.65, perPlace: -0.03 } as const;
 
 /** Gold a boss hit pays follows its damage (a lob's weak-point hit pays this share of a full hit's). */
 export const LOB_BOSS_GOLD = 0.35;

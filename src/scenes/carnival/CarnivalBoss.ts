@@ -17,7 +17,7 @@ import {
   RESCUE_MS,
 } from './boss.data';
 import { bossRowFor } from './bosses/placeBossRules';
-import { bossHp, onWeakPoint, phaseIndex, weakPoint } from './bossRules';
+import { bossHp, phaseIndex, weakPoint } from './bossRules';
 import { heatUp } from './bosses/BossHeat';
 import { BossMoves } from './bosses/moves/BossMoves';
 import { bodyBeat, bossStage, restY } from './bosses/moves/bossStage';
@@ -143,7 +143,7 @@ export class CarnivalBoss {
   /** A bolt hit the body at (px, py): returns whether it was on the weak point. */
   hit(px: number, py: number, damageScale: number): boolean {
     if (!this.vulnerable) return false;
-    const r = bossHit(onWeakPoint(this.weakNow(), px, py, 1.15), damageScale, BODY, this._atk.open);
+    const r = bossHit(this.weakNow(), px, py, damageScale, BODY, this._atk);
     this.hp = Math.max(0, this.hp - r.damage);
     const prev = this._phase;
     this._phase = phaseIndex(this.hp, this.maxHp, this._row.phases);
@@ -179,7 +179,7 @@ export class CarnivalBoss {
     this._h.hud.shout(`PHASE ${this._phase + 1}!`, '#FF8A3D');
     this._h.fx.kick(true);
     this._h.fx.ring(this.target.x, this.target.y, 3, COLOUR.danger);
-    this._atk.reset(this._ms + 900);
+    this._atk.reset(this._ms + 900, true);
   }
 
   private _defeat(): void {

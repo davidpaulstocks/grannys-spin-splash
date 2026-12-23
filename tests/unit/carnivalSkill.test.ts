@@ -3,6 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { MAP_PLACES } from '../../src/entities/world/mapPlaces.data';
 import { BOSS_GIVE_UP_MS } from '../../src/scenes/carnival/boss.data';
 import { hpAt } from '../../src/scenes/carnival/bosses/placeBossRules';
+import {
+  NO_BIG,
+  bigDue,
+  bigTierFor,
+  counterBonus,
+  interrupts,
+  windupMs,
+} from '../../src/scenes/carnival/bigattack/bigAttackRules';
+import { BOSS_GRACE } from '../../src/scenes/carnival/jeopardy/jeopardy.data';
 import type { LauncherId } from '../../src/scenes/carnival/launchers/launcher.types';
 import { SKILLED, TAP_SPAMMER, fightBoss } from '../../src/scenes/carnival/skill/bossFightModel';
 import { hintDue, pullHintFrame, PULL_HINT } from '../../src/scenes/carnival/skill/pullHintRules';
@@ -182,10 +191,54 @@ describe('the boss fight model: tapping works but is slow, a drawn-back player w
       const spam = fightBoss(place, TAP_SPAMMER);
       expect(spam.ms).toBeLessThan(300000);
       expect(spam.aimedBombs).toBeGreaterThan(skilled.aimedBombs);
+      // Big attacks: the spammer never stops one (each costs a heart); the drawn-back player counters them.
+      expect(spam.big).toBeGreaterThanOrEqual(1);
+      expect(spam.countered).toBe(0);
+      expect(spam.bigLanded).toBe(spam.big);
+      expect(skilled.countered).toBeGreaterThanOrEqual(1);
+      expect(skilled.bigLanded).toBeLessThanOrEqual(1);
       const share = spam.gold / spam.ms / (skilled.gold / skilled.ms);
       expect(share, place).toBeGreaterThan(0.4);
       expect(share, place).toBeLessThan(1);
     }
     expect(fightBoss('garden', TAP_SPAMMER).ms).toBeLessThanOrEqual(40000);
+  });
+});
+
+describe('big attacks (lunge and fast shot)', () => {
+  it('escalates by world: one lunge a fight in the first three, fast shots and more later, cooldowns of 6 s or more', () => {
+    const first = bigTierFor(1);
+    expect(first.max).toBe(1);
+    expect(first.fastMs).toBe(0);
+    expect(first.pattern).toEqual(['lunge']);
+    for (let w = 1; w <= 25; w++) {
+      const t = bigTierFor(w);
+      expect(t.firstAtMs).toBeGreaterThan(BOSS_GRACE.aimFromMs);
+      expect(t.cooldownMs).toBeGreaterThanOrEqual(6000);
+      expect(t.lungeMs).toBeGreaterThanOrEqual(1000);
+      expect(t.lungeMs).toBeLessThanOrEqual(1400);
+      if (t.fastMs > 0) expect(t.fastMs).toBeGreaterThanOrEqual(600);
+      if (w > 1) expect(t.max).toBeGreaterThanOrEqual(bigTierFor(w - 1).max);
+    }
+    expect(bigTierFor(25).fastMs).toBeGreaterThan(0);
+  });
+
+  it('is due only after its first moment, never twice within the cooldown, never past its number', () => {
+    const t = bigTierFor(10);
+    expect(bigDue(t, NO_BIG, t.firstAtMs - 1)).toBeNull();
+    expect(bigDue(t, NO_BIG, t.firstAtMs)).toBe('lunge');
+    expect(bigDue(t, { count: 1, lastEndMs: 9000 }, 9000 + t.cooldownMs - 1)).toBeNull();
+    expect(bigDue(t, { count: 1, lastEndMs: 9000 }, 9000 + t.cooldownMs)).toBe('fast');
+    expect(bigDue(t, { count: t.max, lastEndMs: 0 }, 99999)).toBeNull();
+    expect(bigDue(bigTierFor(2), { count: 1, lastEndMs: 0 }, 99999)).toBeNull();
+  });
+
+  it('only a drawn-back throw stops a wind-up, and a counter does big damage', () => {
+    expect(interrupts(LOB)).toBe(false);
+    expect(interrupts(null)).toBe(false);
+    expect(interrupts(pulledShot(0.4))).toBe(true);
+    expect(interrupts(pulledShot(1))).toBe(true);
+    expect(counterBonus(1)).toBeGreaterThan(1);
+    expect(windupMs(bigTierFor(20), 'fast')).toBe(bigTierFor(20).fastMs);
   });
 });
