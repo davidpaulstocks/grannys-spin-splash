@@ -6,7 +6,7 @@
  */
 
 /** A gain still in the air is shown after this long even if no coin lands (ms). */
-export const TICK_RELEASE_MS = 900;
+export const TICK_RELEASE_MS = 1100;
 
 export class BarTicker {
   private readonly _air: { gold: number; at: number }[] = [];

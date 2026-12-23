@@ -4,13 +4,12 @@ import type Phaser from 'phaser';
 
 import { BAKED_SCALE } from '../../../utils/bake';
 import { COIN_CAP } from '../carnival.data';
-import { COIN_HOME_AFTER, COIN_HOME_PULL, DEPTH_FX, makePool, type Particle } from '../fxPool';
+import { COIN_HOME_AFTER, DEPTH_FX, makePool, type Particle } from '../fxPool';
 import { bakeCarnivalCoins, type CoinSet } from './carnCoinArt';
-import { spinFrame, splitPayout } from './coinRules';
+import { homePoint, spinFrame, splitPayout } from './coinRules';
 
 const BIG_CAP = 8;
 const GLINT_CAP = 14;
-const ARRIVE_PX = 36;
 /** A big piece lands this much bigger than a coin. */
 const BIG_SCALE = 1.1;
 /** One coin in this many of a boss's rain is a stack. */
@@ -22,6 +21,8 @@ export class CoinFx {
   private readonly _big: Particle[];
   private readonly _glints: Particle[];
   private readonly _phase = new WeakMap<Particle, number>();
+  /** Where each homing coin set off from and how long it has been flying home. */
+  private readonly _home = new Map<Particle, { x: number; y: number; t: number }>();
 
   constructor(
     scene: Phaser.Scene,
@@ -160,23 +161,24 @@ export class CoinFx {
       if (!p.on) continue;
       p.life += dt;
       if (flies && p.life >= p.homeAt) {
-        const dx = c.x - p.img.x;
-        const dy = c.y - p.img.y;
-        const d = Math.hypot(dx, dy) || 1;
-        p.vx += (dx / d) * COIN_HOME_PULL * dt;
-        p.vy += (dy / d) * COIN_HOME_PULL * dt;
-        p.vx *= 0.9;
-        p.vy *= 0.9;
-        if (d < ARRIVE_PX) {
+        // Home in a fixed time, whatever the frame rate and however far (a coin used to run out of
+        // life on its way to a far bar and vanish, so nothing ever landed).
+        let h = this._home.get(p);
+        if (!h) this._home.set(p, (h = { x: p.img.x, y: p.img.y, t: 0 }));
+        h.t += dt;
+        const at = homePoint(h, c, h.t);
+        p.img.setPosition(at.x, at.y);
+        if (at.done) {
+          this._home.delete(p);
           this._off(p);
           this._arrive();
           continue;
         }
       } else {
         p.vy += p.g * dt;
+        p.img.x += p.vx * dt;
+        p.img.y += p.vy * dt;
       }
-      p.img.x += p.vx * dt;
-      p.img.y += p.vy * dt;
       p.img.rotation += p.spin * dt;
       const k = Math.min(1, p.life / p.max);
       p.img.setScale((p.s0 + (p.s1 - p.s0) * k) * BAKED_SCALE);
@@ -185,11 +187,12 @@ export class CoinFx {
         p.img.setTexture(
           this._set.frames[spinFrame(p.life, this._phase.get(p) ?? 0)] ?? this._set.frames[0] ?? '',
         );
-      if (p.life >= p.max) this._off(p);
+      if (p.life >= p.max && !this._home.has(p)) this._off(p);
     }
   }
 
   private _off(p: Particle): void {
+    this._home.delete(p);
     p.on = false;
     p.img.setVisible(false);
   }

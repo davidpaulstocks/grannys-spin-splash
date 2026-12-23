@@ -13,7 +13,8 @@ import { WORD_STROKE, WORD_TIER } from '../words/WordFace';
 import type { WarmJob } from './warmQueue';
 import { chunk, uniqueChars } from './wordWarmRules';
 
-const DIGITS = '+x0123456789';
+// The compact big numbers ("+12.4K", "+3.4M", "+1.2B") and thousands separators too (hitpay/hitPayRules.ts).
+const DIGITS = '+x0123456789,.KMB';
 /** The characters each colour of floating word needs first: pops and chain counts, then the hit words. */
 const WORD_SETS: readonly (readonly [string, string])[] = [
   ['#F5F2E8', DIGITS],

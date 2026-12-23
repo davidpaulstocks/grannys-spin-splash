@@ -53,3 +53,14 @@ export function floatPaid(
   const word = payWord(paid);
   if (word) fx.float(x, y, word, colour, big);
 }
+
+/** The size of a number for the purse and the price tag (econ4's): 0 under a thousand, 1 thousands, 2 millions, 3 billions. */
+export function magnitude(n: number): number {
+  const a = Math.abs(n);
+  return a >= 1e9 ? 3 : a >= 1e6 ? 2 : a >= 1e3 ? 1 : 0;
+}
+
+/** Whether going from `before` to `after` reached a bigger magnitude (the moment the number gets a punch: a pop and a gold flash). */
+export function crossedMagnitude(before: number, after: number): boolean {
+  return magnitude(after) > magnitude(before);
+}

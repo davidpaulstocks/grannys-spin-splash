@@ -13,7 +13,7 @@ import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
 import { ART } from '../carnivalArt';
 import { BAR } from './shop.data';
-import { barLayout, coinPoint, showsColour, type BarLayout } from './shopRules';
+import { barLayout, coinPoint, fillCrop, showsColour, type BarLayout } from './shopRules';
 import { launcherDef } from '../launchers/launcherDefs';
 import { showcaseKey } from '../launchers/art/showcase';
 
@@ -204,7 +204,7 @@ export class NextLauncherBar {
     this._track.setPosition(cx, l.barY).setScale(sx, sy);
     this._frame.setPosition(cx, l.barY).setScale(sx, sy);
     const texW = this._fill.frame.realWidth;
-    const k = Math.min(1, Math.max(0, this._shown));
+    const k = fillCrop(this._shown, 4 / (TRACK_HALF_W * 2));
     this._fill
       .setPosition(l.barLeft, l.barY)
       .setScale(sx, sy)

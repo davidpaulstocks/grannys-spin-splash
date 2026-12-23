@@ -21,6 +21,8 @@ export const BAR = {
   popMs: 220,
   /** A gain landing (every paying hit): the bump it gives (a share of `pop`'s) and how long the edge's flash lasts, ms. */
   tickPop: 0.7,
+  /** Any gold at all shows at least this share of the bar (the rounded cap of the gold). */
+  minFill: 0.05,
   tickMs: 420,
   /** It steps aside (and back) over this long, ms. */
   fadeMs: 300,
