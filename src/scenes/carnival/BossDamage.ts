@@ -55,6 +55,8 @@ export class BossDamage {
   private _laughMs = 0;
   private _menaceMs = 0;
   private _defeated = false;
+  /** The weak point's marker is put away for a moment (the villain is gloating, not fighting). */
+  quiet = false;
 
   constructor(
     private readonly _scene: Phaser.Scene,
@@ -114,7 +116,7 @@ export class BossDamage {
         );
       }
     }
-    this._weakPoint(on, weak);
+    this._weakPoint(on && !this.quiet, weak);
   }
 
   private _weakPoint(on: boolean, w: { x: number; y: number; r: number }): void {

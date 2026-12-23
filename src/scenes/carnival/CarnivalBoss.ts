@@ -31,6 +31,7 @@ import { BossDefeat } from './BossDefeat';
 import { BossAttacks } from './BossAttacks';
 import { BossTell } from './BossTell';
 import { villainOf } from './bosses/villains.data';
+import { gloatTakes } from './win/loss/gloatHook';
 
 export type { Missile, BossHost };
 
@@ -258,10 +259,10 @@ export class CarnivalBoss {
 
   /** His patience has run out: he threatens once more and goes by himself (he is not beaten, and it must not look as if he were). */
   private _giveUp(): void {
+    if (gloatTakes(this)) return; // he gloats and the fight goes on (factor `win`)
     this.state = 'leave';
     this._ms = 0;
     this._h.hud.boss('', -1);
-    this._h.hud.shout('It got away!', '#F5F2E8');
     this.target.tell = false;
     this.dmg.menace(LEAVE_MS);
     this.pool.clear((m) => this._h.fx.splash(m.x, m.y, 5, 1));
