@@ -3,6 +3,7 @@
 import Phaser from 'phaser';
 
 import { BAKED_SCALE } from '../../utils/bake';
+import { strokeArc } from '../../utils/cheapShapes';
 import { COLOUR } from '../../utils/colour';
 import { view } from '../../utils/view';
 import { ART } from './carnivalArt';
@@ -56,9 +57,10 @@ export class CageFx {
     const rr = r * 0.62;
     g.lineStyle(CAGE.ringWidth + 4, COLOUR.ink, 0.55).strokeCircle(x, y, rr);
     if (remaining > 0.01) {
+      // Redrawn every frame it shows: the opaque drain arc is traced with a third of Phaser's points
+      // (the see-through ink circle under it keeps Phaser's own, whose joins show through it).
       g.lineStyle(CAGE.ringWidth, COLOUR.cloud, 1);
-      g.beginPath().arc(x, y, rr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * remaining, false);
-      g.strokePath();
+      strokeArc(g, x, y, rr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * remaining);
     }
   }
 
