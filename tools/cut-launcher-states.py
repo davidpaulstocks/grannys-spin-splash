@@ -11,10 +11,12 @@ so swapping frames never moves the hands. Each webp is kept under 35 KB.
 No white is left behind: the paper is cut away from the tile's edge inwards, enclosed gaps (inside a ring, a frame,
 a bangle) are opened when dark outline bounds them and they are as pale and flat as paper, the same gaps in all
 three frames, and edge pixels take the colour of the ink beside them and only as much cover as they are dark, so
-no pale fringe shows on a dark background. tools/launcher-state-fixes.json names what the rules get wrong:
-{"<id>": {"open": [[x, y], ...], "keep": [[x, y], ...], "ties": "top"}}: enclosed patches to open or keep (x, y as
-shares of the rest frame's own box), and "ties": "top" for a launcher that throws from one cup or arm while
-something else sticks out beside it (the band is then one cord from the top of the picture, not from side to side).
+no pale fringe shows on a dark background. tools/launcher-state-fixes.json names what the rules get wrong, with
+every x and y a share of the finished frame (read them off a review sheet):
+{"<id>": {"open": [[x, y], ...], "keep": [[x, y], ...], "ties": "top" | [lx, ly, rx, ry] | {"a": [...], "b": ...}}}
+"open" and "keep" name enclosed patches to cut out or leave (a ring of mist is not ink; a white body is not paper);
+"ties" says where the band is tied when the tips found are wrong: "top" is one cord from the top of the picture
+(a launcher that throws from one cup while something else sticks out beside it), four numbers are the two ties.
 Also writes src/scenes/carnival/rig/launcherStates.data.ts (headroom and muzzle of each launcher cut so far)
 and launcherStateForks.data.ts (where the band is tied in each frame).
   python3 tools/cut-launcher-states.py [--only id,id] [--sheet contact.jpg] [--src DIR]
@@ -225,17 +227,17 @@ def cut(name, a, b, c, fixes):
     for t in (b, c):
         dx, dy = slide(a, fit(t, shape))
         rgbs.append(fit(t, shape, dx, dy))
-    # The paper's box first (no gaps opened), so the named points can be placed in it.
-    ax0, ay0, ax1, ay1 = box(matte(a)[0])
-    seeds = {
-        kind: [(ax0 + x * (ax1 - ax0), ay0 + y * (ay1 - ay0)) for x, y in fixes.get(kind, [])]
-        for kind in ("open", "keep")
-    }
-    solids, like = [], None
-    for r in rgbs:
-        solid, found = matte(r, like, seeds)
-        like = like or found
-        solids.append(solid)
+
+    def mattes(seeds):
+        out, like = [], None
+        for r in rgbs:
+            solid, found = matte(r, like, seeds)
+            like = like or found
+            out.append(solid)
+        return out
+
+    solids = mattes(None)
+    ax0, ay0, ax1, ay1 = box(solids[0])
     aw, ah = ax1 - ax0, ay1 - ay0
     cx = (ax0 + ax1) / 2
     top, half = ay0, aw / 2
@@ -246,6 +248,14 @@ def cut(name, a, b, c, fixes):
     top = int(max(0, top, ay0 - ah * HEAD_MAX))
     half = int(np.ceil(min(half, aw / 2 * (1 + SIDE_MAX))))
     left = int(round(cx)) - half
+    if fixes.get("open") or fixes.get("keep"):
+        # The named patches are shares of the frame, which is known only now: cut again with them.
+        solids = mattes(
+            {
+                kind: [(left + x * 2 * half, top + y * (ay1 - top)) for x, y in fixes.get(kind, [])]
+                for kind in ("open", "keep")
+            }
+        )
     frames = []
     for rgb, solid in zip(rgbs, solids):
         rgba = unmix(rgb, solid)
@@ -273,16 +283,21 @@ def cut(name, a, b, c, fixes):
     band = alphas[0][int(a_top) : int(a_top) + 24] > 40
     xs = np.nonzero(band)[1]
     mx = xs.mean() / w if len(xs) else 0.5
-    if fixes.get("ties") == "top":
+    named = fixes.get("ties")
+    if named == "top":
         forks = [top_tie(al) for al in alphas]
+    elif isinstance(named, list):
+        forks = [list(named) for _ in STATES]
+    elif isinstance(named, dict):
+        forks = [list(named.get(s, named["a"])) for s in STATES]
     else:
         forks = [find_forks(al, a_top, a_h) for al in alphas]
         for f in forks[1:]:  # a tip that jumps across the picture is a misreading
             for i in (0, 2):
                 if abs(f[i] - forks[0][i]) > TIP_JUMP:
                     f[i], f[i + 1] = forks[0][i], forks[0][i + 1]
-        if forks[0][2] - forks[0][0] >= MIN_APART:
-            mx = (forks[0][0] + forks[0][2]) / 2
+    if named is not None or forks[0][2] - forks[0][0] >= MIN_APART:
+        mx = (forks[0][0] + forks[0][2]) / 2
     row = {
         "top": round(a_top / h, 3),
         "x": round(float(mx), 3),

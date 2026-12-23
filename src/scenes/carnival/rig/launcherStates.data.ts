@@ -16,4 +16,10 @@ export const LAUNCHER_STATES: Readonly<Record<string, readonly [number, number]>
   inferno: [0.006, 0.501],
   rainbow_rocket: [0, 0.507],
   turbo_tornado: [0, 0.503],
+  dragon_drencher: [0, 0.494],
+  neptunes_trident: [0.001, 0.496],
+  galaxy_blaster: [0.025, 0.49],
+  mega_cannon: [0, 0.5],
+  volcano_blaster: [0, 0.5],
+  unicorn_sparkler: [0, 0.5],
 };
