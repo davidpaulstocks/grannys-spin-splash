@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  autoBreakShare,
   cageAssist,
   cageHandWanted,
   cageMoment,
@@ -12,7 +13,6 @@ import {
   litLock,
 } from '../../src/scenes/carnival/cageRules';
 import { CAGE } from '../../src/scenes/carnival/carnival.data';
-import { FIRE_INTERVAL_MS } from '../../src/scenes/carnival/carnival.data';
 
 describe('which padlock is lit', () => {
   it('lights locks 0 and 1 at their milestones, in order, and never lock 2', () => {
@@ -29,22 +29,27 @@ describe('which padlock is lit', () => {
   });
 });
 
-describe('filling a lock', () => {
-  it('a short sustained spray or a few quick taps cracks a lock', () => {
-    const sustainedS = (1 / hitFill('lock', false)) * (FIRE_INTERVAL_MS / 1000);
-    expect(sustainedS).toBeLessThan(1.5);
-    expect(Math.ceil(1 / hitFill('lock', true))).toBeLessThanOrEqual(5);
+describe('an earned padlock pops by itself', () => {
+  it('breaks a moment after its wave is cleared, with no shot at the corner cage', () => {
+    expect(autoBreakShare(0)).toBe(0);
+    expect(autoBreakShare(CAGE.autoBreakMs / 2)).toBeCloseTo(0.5);
+    expect(autoBreakShare(CAGE.autoBreakMs)).toBe(1);
+    expect(autoBreakShare(CAGE.autoBreakMs * 5)).toBe(1);
+    // Just after the wave's wash (500 ms), well under a second: cause and effect.
+    expect(CAGE.autoBreakMs).toBeGreaterThan(500);
+    expect(CAGE.autoBreakMs).toBeLessThanOrEqual(1000);
   });
-  it('one hit frees the final lock; a lock tap beats a held stream', () => {
-    expect(hitFill('lock', true)).toBeGreaterThan(hitFill('lock', false) * 2);
-    expect(hitFill('final', false)).toBe(1);
-    expect(hitFill('final', true)).toBe(1);
+});
+
+describe('filling the final lock', () => {
+  it('one hit frees the final lock', () => {
+    expect(hitFill(false)).toBe(1);
+    expect(hitFill(true)).toBe(1);
   });
   it('holds a moment after the last hit, then leaks, never below zero', () => {
-    expect(decayFill(0.5, 'lock', 100, 1)).toBe(0.5);
-    expect(decayFill(0.5, 'lock', CAGE.lockIdleMs + 1, 1)).toBeCloseTo(0.5 - CAGE.lockDecayPerS);
-    expect(decayFill(0.01, 'final', 9999, 5)).toBe(0);
-    expect(CAGE.finalDecayPerS).toBeLessThan(CAGE.lockDecayPerS);
+    expect(decayFill(0.5, 100, 1)).toBe(0.5);
+    expect(decayFill(0.5, CAGE.finalIdleMs + 1, 1)).toBeCloseTo(0.5 - CAGE.finalDecayPerS);
+    expect(decayFill(0.01, 9999, 5)).toBe(0);
   });
 });
 
@@ -82,10 +87,10 @@ describe('the pointing hand', () => {
     expect(cageMoment(-1, true, false)).toBe('climax');
     expect(cageMoment(1, true, false)).toBe('climax');
   });
-  it('shows only while a padlock waits and the player has never hit one', () => {
-    expect(cageHandWanted('lit', false)).toBe(true);
+  it('shows only while the final cage waits for its hit, never at a padlock that pops by itself', () => {
     expect(cageHandWanted('final', false)).toBe(true);
-    expect(cageHandWanted('lit', true)).toBe(false);
+    expect(cageHandWanted('final', true)).toBe(false);
+    expect(cageHandWanted('lit', false)).toBe(false);
     expect(cageHandWanted('idle', false)).toBe(false);
   });
   it('is gone once the last lock has burst, so it never stands over the win card', () => {

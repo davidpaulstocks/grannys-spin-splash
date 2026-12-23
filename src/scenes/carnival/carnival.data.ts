@@ -120,13 +120,18 @@ export const OFFSCREEN_MARGIN_PX = 140;
 /** The wave director never leaves a half-second without something on the wall. */
 export const MIN_ALIVE_IDLE = 3;
 
-/** Spraying the cage: a lit padlock is cracked by water, and the last lock is the climax. Every number the cage rules read. */
+/**
+ * The cage. Padlocks 0 and 1 break by themselves when the wave that earns them is cleared (the owner,
+ * 2026-12-23: shooting the corner cage was confusing, since most of the time it could not be hit); the
+ * last lock is the climax after the boss, which one hit on the cage frees. Every number the cage rules read.
+ */
 export const CAGE = {
   /** Progress thresholds (indexes into LOCK_THRESHOLDS) that light locks 0 and 1; lock 2 is the climax after the boss. */
   milestoneLocks: 2,
-  /** Fill added by one bolt that lands on the lit lock, and by a bolt that left on a fresh press (a tap). */
-  lockHitFill: 0.18,
-  lockTapFill: 0.5,
+  /** A padlock earned by a wave's clear pops this long after the clear, ms: just after the wave's wash, so it reads as cause and effect. */
+  autoBreakMs: 800,
+  /** How hard the cage rattles as that padlock is about to pop, px at its peak. */
+  autoRattlePx: 6,
   /** One hit on the final lock frees the creature; with no hit it frees itself after `finalAutoMs`. */
   finalHitFill: 1,
   finalTapFill: 1,
@@ -135,14 +140,11 @@ export const CAGE = {
   finalHitGrow: 1.3,
   /** The final lock is drawn this much bigger than the others. */
   finalLockBoost: 1.6,
-  /** After this long without a hit the fill leaks away, per second. */
-  lockIdleMs: 450,
-  lockDecayPerS: 0.3,
+  /** After this long without a hit the final fill leaks away, per second. */
   finalIdleMs: 500,
   finalDecayPerS: 0.1,
-  /** The fat hit-box round a lit lock, and extra reach for the aim's pull toward it. */
+  /** The final lock's hit radius (its ring is drawn to it), and the aim's extra reach toward the final cage. */
   lockHitRadius: 95,
-  lockAssistRadius: 130,
   finalAssistPad: 140,
   /** Crack stages of the final cage (the bars chip a stage at a time). */
   crackStages: 6,
@@ -154,16 +156,14 @@ export const CAGE = {
   heartFastMs: 330,
   /** Camera push on the cage and the dark round it (0 to 1). */
   pushZoom: 1.15,
-  /** A lit lock's cage: its depth while it is forward, and the hit-box and ring as shares of the cage's size. */
+  /** The cage's depth while it steps forward (a padlock about to pop, the singer calling). */
   spotDepth: 40,
-  cageHitShare: 0.9,
-  ringShare: 0.55,
   dimAlpha: 0.7,
-  /** Slow-motion and hit-stop on the lit-lock crack and on the final burst, ms. */
+  /** Slow-motion and hit-stop on a padlock's crack and on the final burst, ms. */
   crackStopMs: 130,
   burstStopMs: 200,
   burstSlowMs: 1300,
-  /** The fill ring's size share of the lock's hit radius, its line width, and the lit lock's pulse. */
+  /** The final ring's line width, and the lit final lock's pulse. */
   ringWidth: 12,
   pulseHz: 2.4,
 } as const;

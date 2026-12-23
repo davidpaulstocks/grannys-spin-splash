@@ -7,6 +7,8 @@
  * world on a round is the plain five waves. Every number here; the rules are in `placePace.ts`.
  */
 
+import { CAGE } from '../carnival.data';
+
 /** One world's round. */
 export interface PlacePace {
   /** The slots of the round's five that are played, in order: always slot 1 first; the last is the boss's wave. */
@@ -32,7 +34,7 @@ export const OPENING_PACES: readonly PlacePace[] = [
 
 /**
  * A driven player, for the timeline the tests hold these worlds to (`paceTimeline.ts`): a player who
- * splashes whatever turns up within a moment and goes for each lit padlock. All ms.
+ * splashes whatever turns up within a moment (each padlock then pops by itself). All ms.
  */
 export const DRIVEN = {
   /** From the last group's leader being thrown to the wave's last creature splashed (the group is hurried in, then soaked). */
@@ -40,8 +42,8 @@ export const DRIVEN = {
   /** A set piece is soaked this long after it enters; a big moment this long. */
   pieceSoakMs: 3000,
   momentSoakMs: 4500,
-  /** From a padlock lighting to it breaking (two taps on it). */
-  lockBreakMs: 1200,
+  /** From a padlock lighting (its wave's clear) to it breaking by itself: `CAGE.autoBreakMs`. */
+  lockBreakMs: CAGE.autoBreakMs,
 } as const;
 
 /** What the timeline must meet in the first three worlds, ms from the world's first frame. */

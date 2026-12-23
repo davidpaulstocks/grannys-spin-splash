@@ -1,7 +1,8 @@
 /**
- * The cage as something you spray. At each milestone the matching padlock lights up and pulses; water on
- * it fills a ring, the bars shake and chip, and a full ring cracks the lock with a clang. When the boss is
- * beaten the last lock is the climax (CageFinale). Everything here is wordless.
+ * The cage in its corner. When a wave that earns a padlock is cleared, the cage steps forward, rattles and
+ * the padlock cracks by itself with a clang a moment later (`CAGE.autoBreakMs`): the corner cage is never
+ * shot (the owner, 2026-12-23: "most of the time you can't do it. Sometimes you can"). When the boss is
+ * beaten the last lock is the climax (CageFinale), the one time the cage is a target. Everything here is wordless.
  */
 
 import type Phaser from 'phaser';
@@ -16,14 +17,7 @@ import type { CarnivalAudio } from './CarnivalAudio';
 import type { CarnivalFx } from './CarnivalFx';
 import type { CarnivalState } from './carnivalState';
 import { CAGE } from './carnival.data';
-import {
-  cageHandWanted,
-  cageMoment,
-  decayFill,
-  hitFill,
-  litLock,
-  type CageKind,
-} from './cageRules';
+import { autoBreakShare, cageHandWanted, cageMoment, hitFill, litLock } from './cageRules';
 import type { DramaRig } from './rig/DramaRig';
 import { CALL } from './goal/goal.data';
 
@@ -46,7 +40,6 @@ export interface CageTarget {
 const SHAKE_HIT_PX = 7;
 const SHAKE_TAP_PX = 12;
 const SHAKE_DECAY = 0.82;
-const DRIP_EVERY_S = 0.16;
 const CHIP_TINT = 0x9aa0b4;
 const PRESENCE_RATE = 6;
 
@@ -57,8 +50,8 @@ export class CageController {
   private _lit = -1;
   private _fill = 0;
   private _idleMs = 0;
-  private _age = 0;
-  private _drip = 0;
+  /** How long the earned padlock has waited to pop, ms. */
+  private _litMs = 0;
   private _shake = 0;
   private _pres = 0;
   private _raised = false;
@@ -96,34 +89,25 @@ export class CageController {
     return this._finale.active;
   }
 
-  /** The padlock lit to be splashed (0 or 1), or -1. */
+  /** The padlock earned and about to pop by itself (0 or 1), or -1. */
   get lit(): number {
     return this._lit;
   }
 
-  /** What may be sprayed right now (a lit lock, or the whole cage in the final), else null. */
+  /** What may be sprayed right now: only the whole cage in the final (the corner cage is never a target), else null. */
   target(): CageTarget | null {
     const arc = this._h.arc();
-    if (!arc) return null;
-    if (this._finale.sprayable) {
-      const c = arc.cageCentre();
-      const lock = arc.lockPoint(2);
-      // The whole cage is the target, and always reaches the lit lock it is drawn with.
-      const toLock = Math.hypot(lock.x - c.x, lock.y - c.y) + CAGE.lockHitRadius;
-      return { x: c.x, y: c.y, r: Math.max(c.r * CAGE.finalHitGrow, toLock) };
-    }
-    if (this._lit < 0 || this._finale.active) return null;
-    const p = arc.lockPoint(this._lit);
-    return {
-      x: p.x,
-      y: p.y,
-      r: Math.max(CAGE.lockHitRadius, arc.cageCentre().r * CAGE.cageHitShare),
-    };
+    if (!arc || !this._finale.sprayable) return null;
+    const c = arc.cageCentre();
+    const lock = arc.lockPoint(2);
+    // The whole cage is the target, and always reaches the lit lock it is drawn with.
+    const toLock = Math.hypot(lock.x - c.x, lock.y - c.y) + CAGE.lockHitRadius;
+    return { x: c.x, y: c.y, r: Math.max(c.r * CAGE.finalHitGrow, toLock) };
   }
 
-  /** The reach of the aim's pull toward the target, px from its edge. */
+  /** The reach of the aim's pull toward the final cage, px from its edge. */
   get assistRadius(): number {
-    return this._finale.sprayable ? CAGE.finalAssistPad : CAGE.lockAssistRadius;
+    return CAGE.finalAssistPad;
   }
 
   /** The boss has gone down: the last lock becomes the climax. */
@@ -132,13 +116,12 @@ export class CageController {
     this._finale.begin();
   }
 
-  /** A bolt landed on the cage at (x, y); `tap` if it left on a fresh press. */
+  /** A bolt landed on the final cage at (x, y); `tap` if it left on a fresh press. */
   hit(tap: boolean, x: number, y: number): void {
-    const kind: CageKind = this._finale.sprayable ? 'final' : 'lock';
-    if (kind === 'lock' && this._lit < 0) return;
+    if (!this._finale.sprayable) return;
     this._hand.hide();
     this._h.state.cageTaught = true;
-    this._fill = Math.min(1, this._fill + hitFill(kind, tap));
+    this._fill = Math.min(1, this._fill + hitFill(tap));
     this._idleMs = 0;
     this._shake = tap ? SHAKE_TAP_PX : SHAKE_HIT_PX;
     this._h.arc()?.flash();
@@ -146,14 +129,12 @@ export class CageController {
     this._h.fx.splash(x, y, 4, 0.7, COLOUR.waterBlue);
     // Sparks (never another ring): the lock is being damaged.
     this._h.fx.splash(x, y, tap ? 6 : 3, 0.9, COLOUR.sunnyGold);
-    if (kind === 'lock') waterSound.impact('metal', 0, 0.35 + this._fill * 0.5);
   }
 
   /** One frame (real seconds). `progress` is the story's lock progress (a negative one lights nothing: the villain is making his entrance). */
   update(dtS: number, progress: number, round: number): void {
     const arc = this._h.arc();
     if (!arc) return;
-    this._age += dtS;
     this._idleMs += dtS * 1000;
     this._shake *= SHAKE_DECAY;
     const finale = this._finale.active;
@@ -168,15 +149,17 @@ export class CageController {
       return;
     }
     const want = litLock(progress, round, arc.broken);
-    if (want !== this._lit && !this._finale.active) this._light(arc, want);
-    this._fill = decayFill(this._fill, 'lock', this._idleMs, dtS);
+    // An earned padlock always finishes popping (the villain's entrance does not take it back).
+    if (want >= 0 && this._lit < 0 && !this._finale.active) this._light(want);
+    let rattle = this.pleading ? CALL.rattlePx : 0;
     if (this._lit >= 0) {
-      const p = arc.lockPoint(this._lit);
-      this._vis.show(p.x, p.y, arc.cageCentre().r * CAGE.ringShare, 1 - this._fill, this._age);
-      this._drips(dtS, arc, p.x);
-      if (this._fill >= 1) this._crack(arc);
+      // The earned padlock pops by itself: the cage rattles harder until it cracks.
+      this._litMs += dtS * 1000;
+      const k = autoBreakShare(this._litMs);
+      rattle = Math.max(rattle, CAGE.autoRattlePx * k);
+      if (k >= 1) this._crack(arc);
     }
-    arc.setShake(this._shake + (this.pleading ? CALL.rattlePx : 0));
+    arc.setShake(this._shake + rattle);
   }
 
   /** A sprayable cage is lifted above the creatures while it is forward, back down when it has settled. The world keeps its light: a dimmed world read as "stop playing". */
@@ -193,27 +176,11 @@ export class CageController {
     }
   }
 
-  private _light(arc: ArcStage, want: number): void {
+  /** A wave's clear has earned padlock `want`: no glow, no ring, no hand; it pops by itself. */
+  private _light(want: number): void {
     this._lit = want;
-    this._fill = 0;
-    arc.setLit(want);
-    if (want < 0) {
-      this._vis.hide();
-      this._hand.hide();
-      return;
-    }
-    const p = arc.lockPoint(want);
+    this._litMs = 0;
     this._h.audio.accent('powerup', 1);
-    if (!this._h.state.cageTaught) this._hand.show(p.x, p.y);
-  }
-
-  private _drips(dtS: number, arc: ArcStage, x: number): void {
-    if (this._fill <= 0.05) return;
-    this._drip -= dtS;
-    if (this._drip > 0) return;
-    this._drip = DRIP_EVERY_S;
-    const c = arc.cageCentre();
-    this._h.fx.splash(x + (Math.random() - 0.5) * c.r * 0.9, c.y - c.r * 0.2, 1, 0.3);
   }
 
   private _crack(arc: ArcStage): void {
@@ -230,15 +197,13 @@ export class CageController {
     audio.accent('combo', 3 + idx);
     waterSound.impact('metal', 0, 1);
     this._lit = -1;
-    this._fill = 0;
-    arc.setLit(-1);
-    this._vis.hide();
-    this._hand.hide();
+    this._litMs = 0;
   }
 
   /** Back to a fresh cage for the next round. */
   reset(): void {
     this._lit = -1;
+    this._litMs = 0;
     this._fill = 0;
     this._shake = 0;
     this._hand.hide();

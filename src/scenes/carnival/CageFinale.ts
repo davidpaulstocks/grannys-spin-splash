@@ -125,9 +125,7 @@ export class CageFinale {
   private _fillStep(dtS: number, arc: ArcStage, c: { x: number; y: number; r: number }): void {
     // A hit fills it at once; nobody gets stuck: it frees itself if never hit.
     const fill =
-      this._t >= CAGE.finalAutoMs
-        ? 1
-        : decayFill(this._link.fill(), 'final', this._link.idle(), dtS);
+      this._t >= CAGE.finalAutoMs ? 1 : decayFill(this._link.fill(), this._link.idle(), dtS);
     this._link.setFill(fill);
     const lock = arc.lockPoint(2);
     this._vis.show(

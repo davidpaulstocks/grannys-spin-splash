@@ -7,10 +7,12 @@ const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 /** A cage has three padlocks. */
 const LOCKS = 3;
 
-/** The padlock the sparks fill: the first still on the cage, unless it is already lit to be splashed (or the climax has begun). */
-export function sparkLock(broken: number, lit: number, finale: boolean): number | null {
-  if (finale || broken >= LOCKS) return null;
-  return lit === broken ? null : broken;
+/**
+ * The padlock the sparks fill: the first still on the cage (none once the climax has begun). It keeps its
+ * dots while it waits to pop by itself after its wave's clear, so they fill and then the lock goes.
+ */
+export function sparkLock(broken: number, finale: boolean): number | null {
+  return finale || broken >= LOCKS ? null : broken;
 }
 
 /** 0 to 1: how far the story's progress is toward padlock `i` (the padlocks before it already counted). */

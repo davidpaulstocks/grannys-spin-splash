@@ -1,4 +1,4 @@
-/** The blaster's control scheme: one of four, chosen at start (a link or the device) and swappable live in test builds. */
+/** The blaster's control scheme, chosen at start (a `?ctl=` link or the device) and swappable live in a test build opened with `?ctlbtn=1`. */
 
 import Phaser from 'phaser';
 
@@ -12,7 +12,7 @@ import { MouseControl } from './MouseControl';
 import { StickControl } from './StickControl';
 import { TapControl } from './TapControl';
 import type { Scheme } from './schemeTypes';
-import { CTL_STORAGE_KEY, chooseVariant, type CtlVariant } from './variant';
+import { CTL_STORAGE_KEY, chooseVariant, ctlButtonWanted, type CtlVariant } from './variant';
 
 function stored(): string | null {
   try {
@@ -75,7 +75,7 @@ export class ControlScheme {
   }
 }
 
-/** Builds the scheme the player gets (and the test switch). */
+/** Builds the scheme the player gets (and, with `?ctlbtn=1` in a test build, the corner switch). */
 export function createControls(scene: Phaser.Scene, fire: CarnivalFire): ControlScheme {
   const variant = chooseVariant({
     links: TEST_LINKS_ENABLED,
@@ -84,7 +84,8 @@ export function createControls(scene: Phaser.Scene, fire: CarnivalFire): Control
     touch: LOW_POWER,
   });
   const scheme = new ControlScheme(scene, fire, variant);
-  if (TEST_LINKS_ENABLED)
+  // The corner switch is a developer's tool: hidden everywhere unless `?ctlbtn=1`.
+  if (ctlButtonWanted(TEST_LINKS_ENABLED, pageSearch()))
     new CtlSwitch(
       scene,
       () => scheme.variant,

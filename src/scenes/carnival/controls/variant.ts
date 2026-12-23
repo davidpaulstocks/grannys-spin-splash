@@ -13,7 +13,22 @@ export function parseVariant(text: string | null | undefined): CtlVariant | null
   return CTL_VARIANTS.find((v) => v === text) ?? null;
 }
 
-/** The scheme to start with: in a test build the link, then the stored pick; else the device's default. */
+/** The link that shows the test build's corner scheme switch: `?ctlbtn=1`. */
+export const CTL_BUTTON_PARAM = 'ctlbtn';
+
+/**
+ * Whether the corner scheme switch shows: only in a test build and only with `?ctlbtn=1`. The owner
+ * (2026-12-23) found it on the play-test site and read it as a strange mode switch; every player gets
+ * the same controls (pull back the sling, or press where the bomb should go).
+ */
+export function ctlButtonWanted(links: boolean, search: string): boolean {
+  return links && new URLSearchParams(search).get(CTL_BUTTON_PARAM) === '1';
+}
+
+/**
+ * The scheme to start with: in a test build a `?ctl=` link, then (only while the switch is shown) the
+ * pick it stored; else the device's default.
+ */
 export function chooseVariant(o: {
   links: boolean;
   search: string;
@@ -23,7 +38,7 @@ export function chooseVariant(o: {
   if (o.links) {
     const fromLink = parseVariant(new URLSearchParams(o.search).get('ctl'));
     if (fromLink) return fromLink;
-    const stored = parseVariant(o.stored);
+    const stored = ctlButtonWanted(o.links, o.search) ? parseVariant(o.stored) : null;
     if (stored) return stored;
   }
   return o.touch ? DEFAULT_TOUCH_VARIANT : DEFAULT_MOUSE_VARIANT;

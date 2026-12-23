@@ -1,4 +1,4 @@
-/** Test builds only: a small round corner button that cycles the control scheme and names it. */
+/** Test builds opened with `?ctlbtn=1` only: a small round corner button that cycles the control scheme and names it. */
 
 import Phaser from 'phaser';
 

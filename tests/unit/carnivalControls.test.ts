@@ -20,6 +20,7 @@ import {
 import { easeStep, stickTarget } from '../../src/scenes/carnival/controls/stickRules';
 import {
   chooseVariant,
+  ctlButtonWanted,
   nextVariant,
   parseVariant,
   pressEventFor,
@@ -192,8 +193,18 @@ describe('variant choice', () => {
   });
   it('a link beats the stored pick, and neither counts outside test builds', () => {
     expect(chooseVariant({ ...base, search: '?ctl=stick', stored: 'flick' })).toBe('stick');
-    expect(chooseVariant({ ...base, stored: 'flick' })).toBe('flick');
+    expect(chooseVariant({ ...base, search: '?ctlbtn=1', stored: 'flick' })).toBe('flick');
     expect(chooseVariant({ ...base, links: false, search: '?ctl=stick' })).toBe('sling');
+  });
+  it('ignores a stored pick unless the corner switch is shown (every player gets the default)', () => {
+    expect(chooseVariant({ ...base, stored: 'flick' })).toBe('sling');
+    expect(chooseVariant({ ...base, touch: false, stored: 'stick' })).toBe('point');
+  });
+  it('shows the corner switch only in a test build opened with ?ctlbtn=1', () => {
+    expect(ctlButtonWanted(true, '')).toBe(false);
+    expect(ctlButtonWanted(true, '?verb=carnival&ctl=sling')).toBe(false);
+    expect(ctlButtonWanted(true, '?verb=carnival&ctlbtn=1')).toBe(true);
+    expect(ctlButtonWanted(false, '?ctlbtn=1')).toBe(false);
   });
   it('cycles through all four and parses', () => {
     let v = parseVariant('sling');

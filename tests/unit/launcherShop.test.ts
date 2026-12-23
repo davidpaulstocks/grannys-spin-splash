@@ -80,12 +80,11 @@ describe('the next launcher bar', () => {
 });
 
 describe('why you fight: the cage cues', () => {
-  it('sends the sparks to the first padlock still on the cage, not to a lit one or in the climax', () => {
-    expect(sparkLock(0, -1, false)).toBe(0);
-    expect(sparkLock(1, -1, false)).toBe(1);
-    expect(sparkLock(1, 1, false)).toBeNull();
-    expect(sparkLock(2, -1, true)).toBeNull();
-    expect(sparkLock(3, -1, false)).toBeNull();
+  it('sends the sparks to the first padlock still on the cage (it keeps its dots until it pops), never in the climax', () => {
+    expect(sparkLock(0, false)).toBe(0);
+    expect(sparkLock(1, false)).toBe(1);
+    expect(sparkLock(2, true)).toBeNull();
+    expect(sparkLock(3, false)).toBeNull();
   });
 
   it('fills a padlock from the one before it, and lights its last dot only when it is ready', () => {

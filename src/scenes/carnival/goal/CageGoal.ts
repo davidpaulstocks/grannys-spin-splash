@@ -2,8 +2,8 @@
  * The picture-only answer to "why am I fighting?" (the owner, 2026-12-23). The singer in the cage
  * calls for help as each wave begins and once the cage lands in its corner (the cage steps forward, the
  * singer trembles and tears fly); every creature splashed sends a spark to the cage; and the padlock
- * the sparks are for wears a ring of dots that light, one a spark, until it lights up to be splashed
- * (`CageController`'s own glow and ring take over then). Rules in `goalRules.ts`, numbers in
+ * the sparks are for wears a ring of dots that light, one a spark; when the wave that earns it is
+ * cleared the last dots fill and the padlock pops by itself (`CageController`). Rules in `goalRules.ts`, numbers in
  * `goal.data.ts`. No words.
  */
 
@@ -73,7 +73,7 @@ export class CageGoal {
     const s = p.state;
     if (!arc || !cage || mode !== 'play') return this._hideAll();
     const lit = cage.lit;
-    const lock = arc.isCaged ? sparkLock(arc.broken, lit, cage.active) : null;
+    const lock = arc.isCaged ? sparkLock(arc.broken, cage.active) : null;
     this._call(dtMs, lit >= 0 || cage.active || p.boss() !== null);
     this._spot(lock);
     if (lock === null) {
@@ -157,7 +157,7 @@ export class CageGoal {
     }
   }
 
-  /** The singer calls for help as a wave begins and once the cage has landed; `busy` while a padlock is lit, the climax is on or a villain is out. */
+  /** The singer calls for help as a wave begins and once the cage has landed; `busy` while a padlock is popping, the climax is on or a villain is out. */
   private _call(dtMs: number, busy: boolean): void {
     const p = this._p;
     const arc = p.arc();

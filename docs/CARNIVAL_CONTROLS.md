@@ -23,7 +23,7 @@ The lit cage's aim assist (`cageAssist`, reach 180 px from the cage's edge, 140 
 
 ## The four schemes (`src/scenes/carnival/controls/`)
 
-Switch live in a test build with the small round arrow at the screen's left edge (it names the scheme and remembers the pick in sessionStorage), or `?ctl=sling|flick|stick|tap`. A normal build has no link and no button.
+Every player gets the device's default (a finger: **sling**; a mouse: **point**, which is a click at the stage and a drag-back from the blaster). A test build can force one with `?ctl=sling|flick|stick|tap|point`. The small round switch at the screen's left edge (it names the scheme and remembers the pick in sessionStorage) shows only with `?ctlbtn=1` in a test build (since 2026-12-23: the owner found it on the play-test site and read it as a strange mode switch), and a stored pick only counts while it is shown. A normal build has no link and no button.
 
 - **sling** (default on a touch device): press anywhere, drag back, release. The rig turns the opposite way, a dotted line shows the shot and where it ends (gold if it reaches something, with its first ricochet), a rubber band and pouch stretch behind the muzzle, power is the pull (38 px dead zone, 190 px full): 1 to 3 bolts, bigger when strong. Works with a mouse as click-drag. The first three shots: full assist, a wider reach, a power floor of 0.55 and full power at 55% of a pull, and a plain tap fires at the tap.
 - **flick**: touch the wall, slide under a dotted preview, release fires at that point (assist as the tap's).
