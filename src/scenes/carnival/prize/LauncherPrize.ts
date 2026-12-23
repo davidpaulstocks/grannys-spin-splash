@@ -15,16 +15,13 @@ import { prizeWon } from '../../../systems/funnelVerb';
 import { saveManager } from '../../../systems/SaveManager';
 import { BAKED_SCALE } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
-import { addPictureDecoded } from '../../../utils/decodeAhead';
-import { queuePicture } from '../../../utils/onDemandArt';
 import { textStyle } from '../../../utils/typography';
 import { view } from '../../../utils/view';
-import { BarrelRig, rigArtFor } from '../../show/rig/BarrelRig';
-import { rigKindFor } from '../../show/rig/rigRules';
 import type { CarnivalFire } from '../CarnivalFire';
 import type { CarnivalFx } from '../CarnivalFx';
 import { FREED_RAYS, bakeFreedArt } from '../freed/freedArt';
 import type { ScenePieces } from '../sceneHosts';
+import { fetchPrizeArt, swapRig } from './prizeArt';
 import {
   NO_PRIZES,
   PADLOCK_SHOW,
@@ -138,29 +135,11 @@ export class LauncherPrize {
 
   /** Fetches, off the game's thread, the pictures of the launchers the next padlocks give. */
   private _fetchAhead(): void {
-    const scene = this._h.scene;
-    if (!scene.sys.isActive()) return;
     const owned = saveManager.load().unlockedGuns;
-    const ids = [
+    fetchPrizeArt(this._h.scene, [
       ...this._queue.map((q) => q.id),
       ...nextLaunchers(owned, LADDER, PRIZES_PER_WORLD),
-    ];
-    let queued = false;
-    const later = (key: string, path: string): void => {
-      queuePicture(scene, key, path);
-      queued = true;
-    };
-    for (const id of ids) {
-      const gun = GUN_DEFS.find((g) => g.id === id);
-      if (!gun) continue;
-      const rig = rigArtFor(id, rigKindFor(gun.rarity), true);
-      addPictureDecoded(scene, rig.key, rig.path, () => later(rig.key, rig.path));
-      const side = SPRITE_KEYS.gun(id);
-      addPictureDecoded(scene, side, SPRITE_KEYS.gunPath(id), () =>
-        later(side, SPRITE_KEYS.gunPath(id)),
-      );
-    }
-    if (queued && !scene.load.isLoading()) scene.load.start();
+    ]);
   }
 
   private _frame(deltaMs: number): void {
@@ -292,15 +271,7 @@ export class LauncherPrize {
 
   private _tryRig(): void {
     const id = this._wantRig;
-    const gun = id ? GUN_DEFS.find((g) => g.id === id) : undefined;
-    if (!id || !gun) return;
-    const scene = this._h.scene;
-    const kind = rigKindFor(gun.rarity);
-    if (!BarrelRig.ready(scene, kind, id)) return;
-    const p = this._h.pieces;
-    p.rig()?.destroy();
-    p.setRig(new BarrelRig(scene, kind, id), id);
-    this._wantRig = null;
+    if (id && swapRig(this._h.scene, this._h.pieces, id)) this._wantRig = null;
   }
 
   destroy(): void {

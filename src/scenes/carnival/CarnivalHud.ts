@@ -14,6 +14,7 @@ import { WAVES_PER_ROUND } from './carnival.data';
 import { BannerQueue, bannerRank, type BannerAsk } from './words/bannerRules';
 import { setBannerBand } from './words/bannerBand';
 import { keepBanner } from './verb/simpleRules';
+import { setBannerShout } from './words/bannerShout';
 import { simpleOn } from './verb/verbArms';
 
 const DEPTH = 70;
@@ -54,6 +55,7 @@ export class CarnivalHud {
   private readonly _simple = simpleOn();
 
   constructor(scene: Phaser.Scene) {
+    setBannerShout((text, colour, ms) => this.shout(text, colour, ms));
     const left = view.left + MARGIN;
     const top = view.top + MARGIN;
     this._coin = scene.add
@@ -233,6 +235,7 @@ export class CarnivalHud {
   }
 
   destroy(): void {
+    setBannerShout(null);
     setBannerBand(null);
     for (const o of [
       this._coin,

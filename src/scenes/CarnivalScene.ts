@@ -10,7 +10,7 @@ import { BAKED_SCALE } from '../utils/bake';
 import { CarnivalBoss } from './carnival/CarnivalBoss';
 import { bossDefIdFor } from './carnival/bosses/placeBossRules';
 import type { ExtrasView } from './carnival/CarnivalExtras';
-import { CAGING, DRAMA_CAST } from './carnival/rig/drama.data';
+import { DRAMA_CAST } from './carnival/rig/drama.data';
 import { bossHost } from './carnival/sceneHosts';
 import { ArcStage } from './carnival/ArcStage';
 import { BAND_FLOOR_BY_LOCKS } from './carnival/arc.data';
@@ -154,6 +154,7 @@ export class CarnivalScene extends CarnivalBase {
       { state: this.state, arc: this._arc, cage: this._cage, drama: this._drama },
       this._coldOpen?.arcClockMs(),
       dt,
+      this._director.phase === 'calm' || this._boss?.state === 'intro',
     );
   }
 
@@ -229,7 +230,7 @@ export class CarnivalScene extends CarnivalBase {
     if (won) {
       this._freed ??= new FreedBeat(this, this._placeId, () => this._fx);
       this._freed.show(s.roundGold, nextPlaceId(this._placeId));
-    } else this._results.show(Math.max(0, s.roundGold - s.roundLost), won, s.best);
+    } else this._results.show(this._arc?.broken ?? 0, s.round);
   }
 
   /** The wrap-up is over: on to the next world (a new caged creature waits there); at the last, a harder round here. */
@@ -252,10 +253,8 @@ export class CarnivalScene extends CarnivalBase {
     startNextRound(s, s.bossTries > 0);
     this._coldOpen?.destroy();
     this._coldOpen = null;
-    this._arc = this._remakeArc();
-    this._cage?.reset();
-    this._drama?.reset();
-    this._drama?.play(CAGING);
+    // A villain who got away is met again with the cage as it stands: a padlock once broken stays broken.
+    if (s.bossTries === 0) this._freshCage();
     s.mode = 'play';
     this._combo.chain = 0;
     this._fire.down = this.input.activePointer.isDown;

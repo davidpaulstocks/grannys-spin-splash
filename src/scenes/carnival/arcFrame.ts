@@ -14,15 +14,25 @@ export interface ArcParts {
   readonly drama: DramaRig | null;
 }
 
-/** `coldClockMs` is the cold open's own clock for the cage, when one is playing; `dt` is real seconds. */
-export function arcFrame(p: ArcParts, coldClockMs: number | undefined, dt: number): void {
+/**
+ * `coldClockMs` is the cold open's own clock for the cage, when one is playing; `dt` is real seconds.
+ * `quiet` is the villain's entrance (the calm before him and his landing): no padlock is lit, so
+ * the stage shows one thing at a time; a lock that was waiting lights again when the fight begins.
+ */
+export function arcFrame(
+  p: ArcParts,
+  coldClockMs: number | undefined,
+  dt: number,
+  quiet = false,
+): void {
   const { state: s, arc } = p;
   if (!arc) return;
-  p.cage?.update(
-    dt,
-    gateLockProgress(lockProgress(s.kills, s.drenches, s.roundMs), s.round, s.wavesCleared),
+  const progress = gateLockProgress(
+    lockProgress(s.kills, s.drenches, s.roundMs),
     s.round,
+    s.wavesCleared,
   );
+  p.cage?.update(dt, quiet ? -1 : progress, s.round);
   arc.update(dt, coldClockMs ?? s.roundMs, arc.broken);
   p.drama?.update(dt * 1000);
 }

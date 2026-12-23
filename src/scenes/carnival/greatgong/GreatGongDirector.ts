@@ -18,7 +18,8 @@ import { GreatGongSound } from './GreatGongSound';
 import { loadGongPicture } from './greatGongArt';
 import { playShockwave } from './GreatGongFx';
 import { renderStrikeStats } from './greatGongSynth';
-import { GG_BURST_COINS, GG_MISS_WORD, GG_RAIN_COINS, GG_WORD } from './greatGong.data';
+import { GG_BURST_COINS, GG_MISS_WORD, GG_RAIN_COINS, GG_WORD, GG_WORD_MS } from './greatGong.data';
+import { shoutBanner } from '../words/bannerShout';
 import {
   armsAt,
   firstDelayMs,
@@ -223,7 +224,8 @@ export class GreatGongDirector {
     fx.coinRain(GG_RAIN_COINS);
     fx.coins(x, y, GG_BURST_COINS);
     fx.confetti(x, y, 30);
-    fx.float(view.centreX, Math.max(view.top + 200, y - 160), GG_WORD, '#FFC93C', true);
+    // The strike's own word takes the banner from whatever the chain just said (it outranks it).
+    shoutBanner(GG_WORD, '#FFC93C', GG_WORD_MS);
     fx.float(x, y + 20, `+${paid}`, '#FFC93C', false);
     this._knockEverything({ x, y });
   }

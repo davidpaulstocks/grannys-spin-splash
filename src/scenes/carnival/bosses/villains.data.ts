@@ -17,7 +17,7 @@ export interface BossPoses {
   readonly hurt: string;
   /** Shown from the moment it is beaten; falls back to the hurt pose. */
   readonly defeated?: string;
-  /** Shown while it taunts (its name card and idle taunts), when it has one. */
+  /** Shown while it taunts and as it threatens on arrival (the wind-up stands in where there is none). */
   readonly laugh?: string;
 }
 
@@ -31,8 +31,6 @@ export interface Retinue {
   readonly orbit: number;
 }
 
-export type EmoteId = 'silence' | 'anger';
-
 export interface Villain {
   readonly placeId: string;
   readonly name: string;
@@ -41,8 +39,6 @@ export interface Villain {
   readonly weak: { readonly x: number; readonly y: number; readonly r: number };
   readonly sizePx: number;
   readonly retinue?: Retinue;
-  /** A painted picture that flies in over the intro (the garden's cage-carrying crow). */
-  readonly entrance?: string;
 }
 
 /** A picture file used where the target tables expect a visitor id (their key and path are the same shape). */
@@ -62,7 +58,6 @@ const FIRST_VILLAINS: readonly Villain[] = [
     weak: { x: 0, y: -0.27, r: 0.13 },
     sizePx: 540,
     retinue: { files: ['crow_dive', 'crow_cage'], count: 3, sizePx: 110, orbit: 0.5 },
-    entrance: 'crow_cage',
   },
   {
     placeId: 'kitchen',
@@ -129,7 +124,6 @@ const FIRST_VILLAINS: readonly Villain[] = [
     },
     weak: { x: 0, y: -0.1, r: 0.14 },
     sizePx: 520,
-    entrance: 'glitter_entrance',
   },
 ];
 

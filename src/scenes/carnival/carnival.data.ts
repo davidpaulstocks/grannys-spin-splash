@@ -158,8 +158,7 @@ export const CAGE = {
   heartFastMs: 330,
   /** Camera push on the cage and the dark round it (0 to 1). */
   pushZoom: 1.15,
-  /** The lit-lock spotlight: dark over the world (0 to 1 of the dim), the cage's depth, and the hit-box and ring as shares of the cage's size. */
-  spotDim: 0.3,
+  /** A lit lock's cage: its depth while it is forward, and the hit-box and ring as shares of the cage's size. */
   spotDepth: 40,
   cageHitShare: 0.9,
   ringShare: 0.55,

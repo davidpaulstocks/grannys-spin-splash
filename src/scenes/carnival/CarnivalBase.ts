@@ -177,7 +177,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
     });
     if (fuseArmOn()) this._fuse = new FuseStage(this._fuseHost());
     this._director = new WaveDirector(Math.random, this._placeId);
-    this._results = new CarnivalResults(this);
+    this._results = new CarnivalResults(this, this._placeId);
     this._cross = this.add
       .image(view.centreX, view.centreY, ART.cross)
       .setDepth(85)
@@ -271,6 +271,14 @@ export abstract class CarnivalBase extends Phaser.Scene {
     this._coldOpen?.destroy();
     this._coldOpen = null;
     sweepField(this._field, this._fire);
+  }
+
+  /** A new round's cage: three padlocks, dropped in by the caging. */
+  protected _freshCage(): void {
+    this._arc = this._remakeArc();
+    this._cage?.reset();
+    this._drama?.reset();
+    this._drama?.play(CAGING);
   }
 
   protected abstract _endRound(won: boolean): void;

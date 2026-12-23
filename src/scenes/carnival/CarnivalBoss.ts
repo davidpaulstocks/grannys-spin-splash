@@ -34,7 +34,8 @@ import { villainOf } from './bosses/villains.data';
 
 export type { Missile, BossHost };
 
-export type BossState = 'intro' | 'fight' | 'defeat' | 'rescue' | 'done';
+/** `leave`: his patience has run out and he goes off by himself, the cage still locked. */
+export type BossState = 'intro' | 'fight' | 'leave' | 'defeat' | 'rescue' | 'done';
 
 const INTRO_DROP_FROM = 1.4;
 const SPAN_SHARE = 0.22;
@@ -44,6 +45,9 @@ const FIRST_ATTACK_MS = 1200;
 /** A retried phase leaves at least this much of the boss's patience, ms. */
 const RETRY_PATIENCE_MS = 20000;
 const DEPTH_DIM = 40;
+/** A boss who has waited too long leaves: how long his going takes, ms, and how fast he rises, px a second. */
+const LEAVE_MS = 1100;
+const LEAVE_PX_S = 900;
 
 export class CarnivalBoss {
   state: BossState = 'intro';
@@ -90,8 +94,13 @@ export class CarnivalBoss {
       .setDepth(DEPTH_DIM)
       .setDisplaySize(view.width + 8, view.height + 8)
       .setAlpha(0);
-    this._show = new BossShow(_h.scene, placeId, this.target, this.name, (ms) =>
-      this.dmg.laugh(ms),
+    this._show = new BossShow(
+      _h.scene,
+      placeId,
+      this.target,
+      this.name,
+      (ms) => this.dmg.laugh(ms),
+      (ms) => this.dmg.menace(ms),
     );
     _h.hud.setClear(true);
     this._tellSign = new BossTell(_h.scene);
@@ -192,7 +201,8 @@ export class CarnivalBoss {
       this._atk.update(phase, this._phase, this._ms, dt);
       this._h.hud.boss(this.name, this.hp / this.maxHp);
       if (this._ms > BOSS_GIVE_UP_MS) this._giveUp();
-    } else if (this.state === 'defeat') this._defeatStep(dt);
+    } else if (this.state === 'leave') this._leave(dt);
+    else if (this.state === 'defeat') this._defeatStep(dt);
     else if (this.state === 'rescue') this._rescue();
     this.dmg.update(dt, this.hp / this.maxHp, this.state === 'fight', this.weakNow());
     this._show.update(dt, this.state === 'fight');
@@ -213,7 +223,7 @@ export class CarnivalBoss {
     const restY = Math.max(b.top + (b.bottom - b.top) * 0.36, bossMinCentreY(view.top, t.size));
     const fromY = b.top - t.size * INTRO_DROP_FROM;
     t.m.y = fromY + (restY - fromY) * bounce;
-    this._show.intro(this._ms / BOSS_INTRO_MS, dt);
+    this._show.intro(this._ms / BOSS_INTRO_MS);
     this._dim.setAlpha(
       DIM_ALPHA * Math.min(1, this._ms / 400) * Math.min(1, (BOSS_INTRO_MS - this._ms) / 400),
     );
@@ -246,12 +256,23 @@ export class CarnivalBoss {
     }
   }
 
+  /** His patience has run out: he threatens once more and goes by himself (he is not beaten, and it must not look as if he were). */
   private _giveUp(): void {
-    this.state = 'done';
+    this.state = 'leave';
+    this._ms = 0;
     this._h.hud.boss('', -1);
     this._h.hud.shout('It got away!', '#F5F2E8');
-    this.target.pop('flip', 0, -1);
+    this.target.tell = false;
+    this.dmg.menace(LEAVE_MS);
     this.pool.clear((m) => this._h.fx.splash(m.x, m.y, 5, 1));
+  }
+
+  /** He rises away, upright and threatening; when he has gone the round ends with the cage as it stands. */
+  private _leave(dt: number): void {
+    this.target.m.y -= LEAVE_PX_S * dt * Math.min(1, this._ms / 300);
+    if (this._ms < LEAVE_MS) return;
+    this.state = 'done';
+    this.target.alive = false;
     this._h.finished(false);
   }
 

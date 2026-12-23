@@ -75,7 +75,8 @@ export function startNextRound(s: CarnivalState, retry = false): void {
   if (!retry) s.round++;
   s.roundGold = 0;
   s.roundLost = 0;
-  s.roundMs = 0;
+  // A retry keeps the story's clock: the cage stays where it is, with the padlocks it has left.
+  if (!retry) s.roundMs = 0;
   s.drenches = 0;
   // A lost boss replays the last wave: the earlier waves still count, so the padlocks come back quickly.
   s.wavesCleared = retry ? WAVES_PER_ROUND - 1 : 0;

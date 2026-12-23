@@ -10,6 +10,7 @@ import { carnivalWave } from '../../../systems/funnelCarnival';
 import type { CarnivalTarget } from '../CarnivalTarget';
 import type { ScenePieces } from '../sceneHosts';
 import type { DirectorOut, WaveDirector } from '../waveDirector';
+import { sendBandOff } from './bandOff';
 import { BossShadow } from './BossShadow';
 import { INTRO_SHOW_MS, IconRow } from './IconRow';
 import { WaveMeter } from './WaveMeter';
@@ -167,6 +168,8 @@ export class WaveShow {
     this._row.clear();
     this._meter.clear();
     this._tracked.clear();
+    // The stage is cleared for the villain: the band slips away before his shadow looms.
+    sendBandOff(this._p.field());
     this._shadow.begin();
   }
 

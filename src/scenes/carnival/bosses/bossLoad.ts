@@ -21,5 +21,4 @@ export function queueBossArt(scene: Phaser.Scene, placeId: string): void {
   if (!v) return;
   for (const f of Object.values(v.poses)) queueFile(scene, f);
   for (const f of v.retinue?.files ?? []) queueFile(scene, f);
-  if (v.entrance) queueFile(scene, v.entrance);
 }
