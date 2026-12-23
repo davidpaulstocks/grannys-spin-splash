@@ -1,5 +1,6 @@
 /** The eight launchers, the table that puts every blaster on one, and the numbers that grow them up the ladder. */
 
+import { LAUNCHER_CATALOG, builtPayloadOf } from './catalogRules';
 import type { Archetype, LauncherId } from './launcher.types';
 
 export const ARCHETYPES: Readonly<Record<LauncherId, Archetype>> = {
@@ -165,93 +166,15 @@ export const ARCHETYPES: Readonly<Record<LauncherId, Archetype>> = {
   },
 };
 
-/** Every blaster's launcher, by id (the first twelve of the ladder are set to be clearly different from each other). */
+/**
+ * Every launcher's archetype, by id: the payload its catalogue row names when that payload is built,
+ * else its row's fallback (docs/CARNIVAL_LAUNCHER_COLLECTION_STRATEGY.md section 3.6). The retired
+ * blasters keep theirs.
+ */
 export const LAUNCHER_BY_GUN: Readonly<Record<string, LauncherId>> = {
   pistol: 'bomb',
   hose: 'puddle',
-  // The first twelve: the early buying loop.
-  shark_soaker: 'bomb',
-  bubble_blitz: 'rapid',
-  squirter: 'triple',
-  slime_slinger: 'puddle',
-  splashjr: 'bouncer',
-  hydro_blaster: 'lobber',
-  soaker3000: 'wide',
-  blizzard_blaster: 'piercer',
-  thunder_soaker: 'bouncer',
-  inferno: 'puddle',
-  rainbow_rocket: 'rapid',
-  turbo_tornado: 'triple',
-  // Legendary and mythic.
-  dragon_drencher: 'piercer',
-  neptunes_trident: 'triple',
-  galaxy_blaster: 'wide',
-  mega_cannon: 'lobber',
-  volcano_blaster: 'puddle',
-  unicorn_sparkler: 'bouncer',
-  kraken_cannon: 'triple',
-  star_pony: 'rapid',
-  robo_rex: 'piercer',
-  phoenix_fury: 'wide',
-  snake_blaster: 'bouncer',
-  chicken_egg_blaster: 'puddle',
-  pineapple_blaster: 'lobber',
-  peacock_blaster: 'triple',
-  hover_suck_blaster: 'wide',
-  crystal_blaster: 'piercer',
-  stretch_blue_blaster: 'bouncer',
-  // Fabled.
-  banana_blaster: 'bouncer',
-  tiki_torrent: 'puddle',
-  vine_whipper: 'piercer',
-  castle_cannon: 'lobber',
-  knights_lance: 'piercer',
-  crown_jewel: 'triple',
-  surf_soaker: 'wide',
-  coconut_cannon: 'bouncer',
-  snowball_slinger: 'rapid',
-  penguin_popper: 'bomb',
-  cactus_cannon: 'triple',
-  lasso_looper: 'bouncer',
-  // Cosmic.
-  ghost_gusher: 'puddle',
-  pumpkin_pumper: 'lobber',
-  teddy_blaster: 'bomb',
-  windup_zapper: 'rapid',
-  jellyfish_jet: 'wide',
-  submarine_soaker: 'piercer',
-  triceratops_tank: 'triple',
-  meteor_blaster: 'lobber',
-  rocket_ship_soaker: 'piercer',
-  saucer_spinner: 'wide',
-  black_hole_blaster: 'puddle',
-  supernova: 'triple',
-  // Titan and ultimate.
-  goal_getter: 'bouncer',
-  whistle_blaster: 'bomb',
-  iceberg_cannon: 'lobber',
-  seal_splasher: 'bouncer',
-  aurora_blaster: 'triple',
-  oasis_soaker: 'puddle',
-  scarab_spinner: 'rapid',
-  sandstorm_blower: 'wide',
-  jetski_jetter: 'piercer',
-  anchor_launcher: 'lobber',
-  speedboat_spray: 'rapid',
-  stapler_squirter: 'rapid',
-  coffee_cannon: 'puddle',
-  paper_plane_launcher: 'piercer',
-  cricket_bat_blaster: 'bouncer',
-  tea_kettle_torrent: 'puddle',
-  bowling_ball_blaster: 'piercer',
-  strike_popper: 'triple',
-  hot_rod_hose: 'rapid',
-  traffic_light_blaster: 'triple',
-  steam_train_soaker: 'piercer',
-  alphorn_avalanche: 'lobber',
-  summit_storm: 'wide',
-  omega_soaker: 'wide',
-  macaron_blaster: 'triple',
+  ...Object.fromEntries(LAUNCHER_CATALOG.map((r) => [r.id, builtPayloadOf(r.id)])),
 };
 
 /** Rarity rank (common 0 .. ultimate 8) to a stage 0..3: how far up the ladder a blaster stands. */

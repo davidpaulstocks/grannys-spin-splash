@@ -81,6 +81,10 @@ describe('the next launcher bar', () => {
     expect(buyDue(base)).toBe(false);
     expect(buyDue({ ...base, sinceSplashMs: BUY.quietMs })).toBe(true);
     expect(buyDue({ ...base, sinceFullMs: BUY.waitMaxMs })).toBe(true);
+    // Never within the reveal's gap of the last purchase.
+    const quiet = { ...base, sinceSplashMs: 9e9 };
+    expect(buyDue({ ...quiet, sinceBuyMs: BUY.minGapMs - 1 })).toBe(false);
+    expect(buyDue({ ...quiet, sinceBuyMs: BUY.minGapMs })).toBe(true);
   });
 });
 

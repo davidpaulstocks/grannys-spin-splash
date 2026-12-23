@@ -6,8 +6,6 @@
 
 import type Phaser from 'phaser';
 
-import { SPRITE_KEYS } from '../../../assets/keys';
-import { GUN_DEFS } from '../../../entities/gun/gun.data';
 import { RARITY_ORDER } from '../../../entities/gun/gun.types';
 import { bakeGraphics } from '../../../utils/bake';
 import { addPictureDecoded } from '../../../utils/decodeAhead';
@@ -19,6 +17,7 @@ import { lookFor } from '../projlook/lookRules';
 import type { ScenePieces } from '../sceneHosts';
 import type { WarmJob } from '../warm/warmQueue';
 import { runWarm } from '../warm/warmRun';
+import { launcherDef, sideKey, sidePath } from '../launchers/launcherDefs';
 
 /** The rays behind a launcher just bought: white, so they take its rarity's colour cleanly. */
 export const LAUNCHER_RAYS = 'launcher-rays';
@@ -55,13 +54,13 @@ export function fetchPrizeArt(scene: Phaser.Scene, ids: readonly string[]): void
     queued = true;
   };
   for (const id of ids) {
-    const gun = GUN_DEFS.find((g) => g.id === id);
+    const gun = launcherDef(id);
     if (!gun) continue;
     const rig = rigArtFor(id, rigKindFor(gun.rarity), true);
     addPictureDecoded(scene, rig.key, rig.path, () => later(rig.key, rig.path));
-    const side = SPRITE_KEYS.gun(id);
-    addPictureDecoded(scene, side, SPRITE_KEYS.gunPath(id), () =>
-      later(side, SPRITE_KEYS.gunPath(id)),
+    const side = sideKey(id);
+    addPictureDecoded(scene, side, sidePath(id), () =>
+      later(side, sidePath(id)),
     );
   }
   if (queued && !scene.load.isLoading()) scene.load.start();
@@ -75,7 +74,7 @@ export function fetchPrizeArt(scene: Phaser.Scene, ids: readonly string[]): void
 function warmPrizeLooks(scene: Phaser.Scene, ids: readonly string[]): void {
   const jobs: WarmJob[] = [];
   for (const id of ids) {
-    const gun = GUN_DEFS.find((g) => g.id === id);
+    const gun = launcherDef(id);
     if (!gun) continue;
     const spec = lookFor({ ...gun, rarityRank: RARITY_ORDER.indexOf(gun.rarity) });
     lookBakes(scene, spec).forEach((run, i) => jobs.push({ name: `look ${id} ${i}`, run }));
@@ -85,7 +84,7 @@ function warmPrizeLooks(scene: Phaser.Scene, ids: readonly string[]): void {
 
 /** Puts launcher `id`'s rig in Granny's hands if its picture is in; false means "try again next frame". */
 export function swapRig(scene: Phaser.Scene, pieces: ScenePieces, id: string): boolean {
-  const gun = GUN_DEFS.find((g) => g.id === id);
+  const gun = launcherDef(id);
   if (!gun) return true;
   const kind = rigKindFor(gun.rarity);
   if (!BarrelRig.ready(scene, kind, id)) return false;

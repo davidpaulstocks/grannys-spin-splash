@@ -7,7 +7,6 @@
 
 import type Phaser from 'phaser';
 
-import { GUN_DEFS } from '../../../entities/gun/gun.data';
 import { preloadWorldThumb } from '../../../entities/world/worldBackgrounds';
 import { saveManager } from '../../../systems/SaveManager';
 import { addPictureDecoded } from '../../../utils/decodeAhead';
@@ -29,6 +28,7 @@ import {
   villainPicture,
   type Picture,
 } from './winKeys';
+import { LAUNCHER_DEFS, launcherDef } from '../launchers/launcherDefs';
 
 /** Launchers that may be won before the next world opens (one a padlock). */
 const PRIZES_AHEAD = 3;
@@ -66,14 +66,14 @@ export function prefetchWinArt(scene: Phaser.Scene, placeId: string): void {
       });
     // The next world's own pictures (its villain's poses, its swoopers), so its art gate has nothing to wait for.
     const next = placeAt(journeyIndex(placeId) + 1);
-    const gun = GUN_DEFS.find((g) => g.id === saveManager.load().selectedGunId) ?? GUN_DEFS[0];
+    const gun = launcherDef(saveManager.load().selectedGunId) ?? LAUNCHER_DEFS[0];
     if (next && gun) {
       const before = scene.load.list.size;
       queueCarnivalArt(scene, next, gun);
       // With launchers won at the padlocks the next world opens with one not yet in hand: its pictures too.
       const owned = saveManager.load().unlockedGuns;
       const coming = prizeOn()
-        ? GUN_DEFS.filter((g) => !owned.includes(g.id)).slice(0, PRIZES_AHEAD)
+        ? LAUNCHER_DEFS.filter((g) => !owned.includes(g.id)).slice(0, PRIZES_AHEAD)
         : [];
       for (const g of coming) queueCarnivalArt(scene, next, g);
       // The one thing the next world's own gate would still ask for: the small picture of the world after it.

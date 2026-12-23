@@ -20,7 +20,7 @@ import { launcherFor } from './launchers/launcherRules';
 import type { LauncherSpec } from './launchers/launcher.types';
 import { BoltLook } from './projlook/BoltLook';
 import { RARITY_ORDER } from '../../entities/gun/gun.types';
-import { GUN_DEFS } from '../../entities/gun/gun.data';
+import { launcherDef } from './launchers/launcherDefs';
 
 export type { Bolt, FireHost, Hittable, ShotOptions };
 
@@ -88,7 +88,7 @@ export class CarnivalFire {
   useWater(water: WaterFx, tint?: number, gunId?: string): void {
     this.water = water;
     if (tint !== undefined) this.bombTint = tint;
-    const gun = GUN_DEFS.find((g) => g.id === gunId);
+    const gun = launcherDef(gunId);
     if (!gun) return;
     const rarityRank = RARITY_ORDER.indexOf(gun.rarity);
     this.launcher = launcherFor({ id: gun.id, rarityRank, powerRating: gun.powerRating });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { GUN_DEFS } from '../../src/entities/gun/gun.data';
 import { MAP_PLACES } from '../../src/entities/world/mapPlaces.data';
+import { CARNIVAL_LADDER } from '../../src/scenes/carnival/launchers/catalogRules';
 import { LAUNCHER_BY_GUN } from '../../src/scenes/carnival/launchers/launcher.data';
 import {
   NO_PRIZES,
@@ -19,7 +19,7 @@ import {
   type PrizeCount,
 } from '../../src/scenes/carnival/prize/prizeRules';
 
-const LADDER = GUN_DEFS.map((g) => g.id);
+const LADDER = CARNIVAL_LADDER;
 
 describe('the launcher prize (carnival): which launcher', () => {
   it('is the lowest launcher on the ladder not yet owned, and nothing when all are', () => {
@@ -128,9 +128,9 @@ describe('the launcher prize: one at every padlock', () => {
     expect(worlds).toBe(25);
     const plan = ladderPlan(LADDER.length, worlds);
     expect(plan.onJourney).toBe(75);
-    // 78 launchers, one in hand from the start: two are still to win after the last world.
-    expect(LADDER.length).toBe(78);
-    expect(plan.inEncore).toBe(2);
+    // 90 launchers, one in hand from the start: fourteen are still to win after the last world.
+    expect(LADDER.length).toBe(90);
+    expect(plan.inEncore).toBe(14);
     expect(ladderPlan(10, 25)).toEqual({ onJourney: 9, inEncore: 0 });
   });
 });

@@ -9,8 +9,6 @@
 
 import Phaser from 'phaser';
 
-import { SPRITE_KEYS } from '../../../assets/keys';
-import { GUN_DEFS } from '../../../entities/gun/gun.data';
 import { saveManager } from '../../../systems/SaveManager';
 import { BAKED_SCALE } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
@@ -32,6 +30,8 @@ import {
   skipTo,
   type PrizeShow,
 } from './prizeRules';
+import { launcherDef, sideKey } from '../launchers/launcherDefs';
+import { CARNIVAL_LADDER } from '../launchers/catalogRules';
 
 export interface PrizeHost {
   readonly scene: Phaser.Scene;
@@ -54,7 +54,7 @@ interface Prize {
 
 const DEPTH = 97;
 const HANDS_BELOW_MUZZLE_PX = 70;
-const LADDER = GUN_DEFS.map((g) => g.id);
+const LADDER = CARNIVAL_LADDER;
 const FLY_ARC_PX = 90;
 /** The launchers whose pictures are fetched ahead: the next one, and the one after. */
 const FETCH_AHEAD = 2;
@@ -137,7 +137,7 @@ export class LauncherPrize {
       const next = this._queue[0];
       if (!next) return;
       // A picture still on its way is waited for a moment, so the launcher is seen, not just swapped in.
-      const late = !this._h.scene.textures.exists(SPRITE_KEYS.gun(next.id));
+      const late = !this._h.scene.textures.exists(sideKey(next.id));
       if (late && (this._waitMs += deltaMs) < PRIZE_ART_WAIT_MS) return;
       this._waitMs = 0;
       this._queue.shift();
@@ -153,7 +153,7 @@ export class LauncherPrize {
     this._t = 0;
     this._landed = false;
     const scene = this._h.scene;
-    const key = SPRITE_KEYS.gun(prize.id);
+    const key = sideKey(prize.id);
     // Late art: nothing to show, so the launcher is simply in her hands.
     if (!scene.textures.exists(key)) return this._land(prize);
     this._img.setTexture(key).setVisible(true).setScale(0).setRotation(0);
@@ -235,8 +235,13 @@ export class LauncherPrize {
   }
 
   /** Puts launcher `id` in Granny's hands: what it fires changes at once, its picture as soon as it is in. */
+  equip(id: string): void {
+    fetchPrizeArt(this._h.scene, [id]);
+    this._equip(id);
+  }
+
   private _equip(id: string): void {
-    const gun = GUN_DEFS.find((g) => g.id === id);
+    const gun = launcherDef(id);
     if (!gun) return;
     this._h.fire.useWater(this._h.fx.water, gun.particleColour, id);
     this._wantRig = id;

@@ -1,5 +1,7 @@
 /** Pure rules for the painted launchers: which blasters have one, and how the picture follows the pull. */
 
+import { artIdOf } from '../launchers/catalogRules';
+
 import { launcherFrame, type Ties } from './frameRules';
 
 /** How much shorter the picture is drawn at a full pull (the frame sinks toward the hands). */
@@ -40,7 +42,7 @@ export function launcherForks(
   gunId: string,
   table: Readonly<Record<string, readonly [number, number, number, number]>>,
 ): { l: { x: number; y: number }; r: { x: number; y: number } } | null {
-  const f = table[gunId];
+  const f = table[artIdOf(gunId)];
   if (!f) return null;
   return { l: { x: f[0], y: f[1] }, r: { x: f[2], y: f[3] } };
 }
@@ -55,13 +57,15 @@ export function launcherArt(
   table: Readonly<Record<string, number>>,
   states: Readonly<Record<string, readonly [number, number]>> = {},
 ): { key: string; path: string; muzzleX: number; top?: number } | null {
-  const s = states[gunId];
-  if (s) return { ...launcherFrame(gunId, 'a'), muzzleX: s[1], top: s[0] };
-  const x = table[gunId];
+  // A new launcher wears the pictures it borrows until its own are painted (`artId`).
+  const art = artIdOf(gunId);
+  const s = states[art];
+  if (s) return { ...launcherFrame(art, 'a'), muzzleX: s[1], top: s[0] };
+  const x = table[art];
   if (x === undefined) return null;
   return {
-    key: `launcher_${gunId}`,
-    path: `sprites/rig/launchers/${gunId}.webp`,
+    key: `launcher_${art}`,
+    path: `sprites/rig/launchers/${art}.webp`,
     muzzleX: x,
   };
 }
@@ -72,8 +76,9 @@ export function launcherStates(
   states: Readonly<Record<string, readonly [number, number]>>,
   forks: Readonly<Record<'a' | 'b' | 'c', Readonly<Record<string, Ties>>>>,
 ): { gunId: string; top: number; ties: readonly [Ties, Ties, Ties] } | null {
-  const s = states[gunId];
-  const a = forks.a[gunId];
+  const art = artIdOf(gunId);
+  const s = states[art];
+  const a = forks.a[art];
   if (!s || !a) return null;
-  return { gunId, top: s[0], ties: [a, forks.b[gunId] ?? a, forks.c[gunId] ?? a] };
+  return { gunId: art, top: s[0], ties: [a, forks.b[art] ?? a, forks.c[art] ?? a] };
 }

@@ -11,6 +11,7 @@ import type Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../../assets/keys';
 import { queueGunArt } from '../../entities/gun/gunArtLoader';
+import { artIdOf } from './launchers/catalogRules';
 import type { GunDef } from '../../entities/gun/gun.types';
 import { preloadWorldBackground } from '../../entities/world/worldBackgrounds';
 import { queueCoinArt } from '../../ui/coinArt';
@@ -71,7 +72,7 @@ export function queueCarnivalFirstArt(scene: Phaser.Scene, placeId: string, gun:
   queuePlaceCastArt(scene, placeId);
   for (const p of CAGE_PICTURES) queuePicture(scene, p.key, p.path);
   queuePicture(scene, leaderKey(placeId), `sprites/bandleaders/${placeId}.webp`);
-  queueGunArt(scene, [gun.id]);
+  queueGunArt(scene, [artIdOf(gun.id)]);
   const first = themeFor(placeId, 1, 0);
   for (const id of new Set([first.icon, ...first.pool, ...(first.lead ? [first.lead] : [])]))
     queueTargetArt(scene, targetDef(id));

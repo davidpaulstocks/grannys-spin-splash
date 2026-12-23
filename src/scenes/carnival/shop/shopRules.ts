@@ -43,10 +43,16 @@ export interface BuyAsk {
   /** How long the bar has been full, and since the last splash, ms. */
   readonly sinceFullMs: number;
   readonly sinceSplashMs: number;
+  /** Since the last purchase, ms (none yet: a large number). */
+  readonly sinceBuyMs?: number;
 }
 
-/** Whether a full bar is spent now: never while something has the stage, else once a chain has ended (or after a short wait). */
+/**
+ * Whether a full bar is spent now: never while something has the stage or within `BUY.minGapMs` of the
+ * last purchase (the reveal needs room), else once a chain has ended (or after a short wait).
+ */
 export function buyDue(a: BuyAsk): boolean {
   if (!a.full || a.busy) return false;
+  if ((a.sinceBuyMs ?? Infinity) < BUY.minGapMs) return false;
   return a.sinceSplashMs >= BUY.quietMs || a.sinceFullMs >= BUY.waitMaxMs;
 }

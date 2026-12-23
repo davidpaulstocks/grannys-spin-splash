@@ -1,29 +1,27 @@
 /**
  * The launcher economy as pure rules (unit-tested, `tests/unit/launcherEconomy.test.ts`): what each
- * launcher up the ladder costs, what a player earns, and a simulated journey that says when each one is
- * bought. The prices are worked out from the pace (`PACE`) for the middle player: launcher `r` costs the
- * gold that player earns between buying launcher `r - 1` and the moment `r` is due, the padlocks'
- * bursts counted in. The starter is free.
+ * launcher up the catalogue's ladder costs, what padlocks and villains pay, and a simulated journey
+ * for three players that says when each launcher is bought (docs/CARNIVAL_LAUNCHER_COLLECTION_STRATEGY.md
+ * section 9). Prices are generated from the casual player's income and the target curve, never typed
+ * by hand: `price(n) = R x T(n) x opener(n)` to two figures. The starter is free.
  */
 
-import { GUN_DEFS } from '../../../entities/gun/gun.data';
 import { RARITY_ORDER } from '../../../entities/gun/gun.types';
+import { CARNIVAL_LADDER, isOpener, rowOf } from '../launchers/catalogRules';
 import {
+  CASUAL_INCOME_PER_S,
+  CASUAL_SECOND,
+  MILESTONE,
   PACE,
-  PADLOCK_SHARE,
   PLAYERS,
   PORTRAIT_PRICE,
   PRICE_DIGITS,
-  RUNG_INCOME,
+  WORLD_BEATS,
   type Player,
-  type PlayerModel,
 } from './launcherEconomy.data';
 
-/** The padlocks never pay more than this share of a launcher, whatever the gap. */
-const PADLOCK_SHARE_CAP = 0.6;
-
 /** The ladder, lowest first (the starter is rung 0). */
-export const LADDER: readonly string[] = GUN_DEFS.map((g) => g.id);
+export const LADDER: readonly string[] = CARNIVAL_LADDER;
 
 /** `value` kept to `digits` significant figures. */
 export function roundTo(value: number, digits = PRICE_DIGITS): number {
@@ -32,65 +30,34 @@ export function roundTo(value: number, digits = PRICE_DIGITS): number {
   return Math.round(value / m) * m;
 }
 
-/** Seconds a player spends in world `w` (0 the Garden). */
-export function worldSeconds(p: PlayerModel, w: number): number {
-  return p.worldS * (1 + p.worldGrowth * w);
+/** Seconds a player spends in a world. */
+export function worldSeconds(player: Player): number {
+  return PLAYERS[player].worldS;
 }
 
-/** Gold a second in world `w` holding rung `rung`. */
-export function goldPerSecond(p: PlayerModel, w: number, rung: number): number {
-  return p.goldPerS * (1 + p.perWorld * w) * (1 + RUNG_INCOME * rung);
+/** The target seconds of casual play before purchase `n` (which buys rung `n`), its opener scale not applied. */
+export function targetGapS(n: number): number {
+  if (n <= 0) return 0;
+  if (n <= PACE.scriptedS.length) return PACE.scriptedS[n - 1] ?? 0;
+  if (n === PACE.scriptedS.length + 1) return PACE.openerFirstS;
+  const early = n - PACE.scriptedS.length - 2;
+  if (early < PACE.earlyS.length) return PACE.earlyS[early] ?? 0;
+  const later = n - (PACE.scriptedS.length + 1 + PACE.earlyS.length);
+  return Math.min(PACE.laterCapS, PACE.laterBaseS * (1 + PACE.laterGrowth) ** later);
 }
 
-/** The gap before launcher `rung` is due for the middle player, seconds. */
-export function gapFor(rung: number): number {
-  if (rung <= 1) return PACE.firstS;
-  if (rung <= PACE.earlyRungs) return PACE.earlyGapS;
-  return PACE.earlyGapS * (1 + PACE.laterGrowth) ** (rung - PACE.earlyRungs);
+/** The scale on rung `n`'s price: a tier opener costs half as much again (launcher 5's is in its gap already). */
+function openerScale(rung: number, ladder: readonly string[]): number {
+  const id = ladder[rung];
+  const firstOpener = rung === PACE.scriptedS.length + 1;
+  return id && isOpener(id) && !firstOpener ? PACE.openerScale : 1;
 }
 
-/** A journey, a second at a time: the world, the seconds into it, and the padlocks broken in that second. */
-class Journey {
-  w = 0;
-  inW = 0;
-  constructor(private readonly _p: PlayerModel) {}
-
-  /** Moves one second on; returns how many padlocks broke in it. */
-  step(): number {
-    const before = this.inW;
-    this.inW += 1;
-    const broke = this._p.padlocksAtS.filter((s) => s > before && s <= this.inW).length;
-    if (this.inW >= worldSeconds(this._p, this.w)) {
-      this.w++;
-      this.inW = 0;
-    }
-    return broke;
-  }
-}
-
-/**
- * Every launcher's price, rung 0 (free) to the ladder's top, set for the middle player's pace: what the
- * creatures pay that player over the gap, grossed up by the padlocks' share of the price as they come
- * on average (three a world), so a gap with a padlock in it costs no more than one without.
- */
-export function derivePrices(length = LADDER.length): number[] {
-  const p = PLAYERS.middle;
-  const j = new Journey(p);
-  const prices = [0];
-  for (let rung = 1; rung < length; rung++) {
-    const gap = Math.round(gapFor(rung));
-    let earned = 0;
-    let padlockRate = 0;
-    for (let s = 0; s < gap; s++) {
-      earned += goldPerSecond(p, j.w, rung - 1);
-      padlockRate += p.padlocksAtS.length / worldSeconds(p, j.w);
-      j.step();
-    }
-    // The padlocks pay this share of the price over the gap: the creatures pay the rest.
-    const padlocks = Math.min(PADLOCK_SHARE_CAP, PADLOCK_SHARE * padlockRate);
-    prices.push(Math.max(prices[rung - 1] ?? 0, roundTo(earned / (1 - padlocks))));
-  }
-  return prices;
+/** Every launcher's price, rung 0 (free) to the ladder's top. */
+export function derivePrices(ladder: readonly string[] = LADDER): number[] {
+  return ladder.map((_, rung) =>
+    rung === 0 ? 0 : roundTo(CASUAL_INCOME_PER_S * targetGapS(rung) * openerScale(rung, ladder)),
+  );
 }
 
 let memo: number[] | null = null;
@@ -107,15 +74,40 @@ export function priceOf(id: string, portrait = false): number {
   return portrait ? roundTo(base * PORTRAIT_PRICE) : base;
 }
 
-/** The gold a padlock's burst pays toward launcher `nextId` (none when every launcher is owned). */
-export function padlockGold(nextId: string | null, portrait = false): number {
-  return nextId ? Math.round(PADLOCK_SHARE * priceOf(nextId, portrait)) : 0;
+/** A milestone burst of `casualS` casual-seconds, upright when `portrait`. */
+function milestoneGold(casualS: number, portrait: boolean): number {
+  return Math.round(casualS * CASUAL_SECOND * (portrait ? PORTRAIT_PRICE : 1));
 }
 
-/** A launcher's rarity rank: 0 common, 1 rare, up to 8 ultimate. */
+/** What a padlock's burst pays: the milestone, and in the first world enough to buy the next launcher. */
+export interface BurstAsk {
+  /** The next launcher (null when every one is owned: nothing is paid). */
+  readonly next: string | null;
+  /** The gold already held. */
+  readonly gold: number;
+  /** 0 for the first world (the Garden). */
+  readonly world: number;
+  readonly portrait: boolean;
+}
+
+/** The gold a padlock's burst pays (section 9.3, 9.4): the top-up only toward launchers 2 to 4. */
+export function padlockGold(a: BurstAsk): number {
+  if (!a.next) return 0;
+  const milestone = milestoneGold(MILESTONE.padlockS, a.portrait);
+  // Only the first three purchases are scripted: a Garden replayed later pays the plain milestone.
+  if (a.world > 0 || LADDER.indexOf(a.next) > PACE.scriptedS.length) return milestone;
+  return Math.max(milestone, priceOf(a.next, a.portrait) - Math.floor(a.gold));
+}
+
+/** The gold a villain beaten pays (none when every launcher is owned). */
+export function villainGold(next: string | null, portrait = false): number {
+  return next ? milestoneGold(MILESTONE.villainS, portrait) : 0;
+}
+
+/** A launcher's rarity rank (its tier): 0 common, 1 rare, up to 8 ultimate. */
 export function rarityRank(id: string): number {
-  const gun = GUN_DEFS.find((g) => g.id === id);
-  return gun ? Math.max(0, RARITY_ORDER.indexOf(gun.rarity)) : 0;
+  const row = rowOf(id);
+  return row ? Math.max(0, RARITY_ORDER.indexOf(row.rarity)) : 0;
 }
 
 /** A launcher's weight for the hits' sound, 0 (the starter) to 1 (the ladder's top). */
@@ -131,24 +123,45 @@ export interface Buy {
   readonly world: number;
 }
 
-/** When `player` buys each launcher in `seconds` of play, starting with the starter and no gold. */
+/**
+ * When `player` buys each launcher in `seconds` of play, starting with the starter and no gold: skill
+ * gold every second, the padlocks' and villain's bursts at their beats, and a purchase only at a natural
+ * stop (a padlock, the villain, a wave cleared), one a stop and never within `minGapS` of the last.
+ */
 export function simulateJourney(player: Player, seconds: number, prices = launcherPrices()): Buy[] {
   const p = PLAYERS[player];
-  const j = new Journey(p);
+  const padlockAt = WORLD_BEATS.padlocks.map((f) => Math.floor(f * p.worldS));
+  const villainAt = Math.floor(WORLD_BEATS.villain * p.worldS);
   const buys: Buy[] = [];
   let gold = 0;
   let rung = 0;
-  let dueAt = -1;
+  let last = -Infinity;
   for (let t = 0; t < seconds && rung + 1 < prices.length; t++) {
-    const next = prices[rung + 1] ?? Infinity;
-    gold += goldPerSecond(p, j.w, rung) + PADLOCK_SHARE * next * j.step();
-    if (gold < next) continue;
-    if (dueAt < 0) dueAt = t + PACE.buyDelayS;
-    if (t < dueAt) continue;
-    gold -= next;
+    const world = Math.floor(t / p.worldS);
+    const inW = t % p.worldS;
+    gold += p.goldPerS;
+    let stop = inW % PACE.stopEveryS === 0;
+    const next = LADDER[rung + 1] ?? null;
+    for (const at of padlockAt) {
+      if (inW !== at) continue;
+      gold += padlockGold({ next, gold, world, portrait: false });
+      stop = true;
+    }
+    if (inW === villainAt) {
+      gold += villainGold(next);
+      stop = true;
+    }
+    const price = prices[rung + 1] ?? Infinity;
+    if (!stop || gold < price || t - last < PACE.minGapS) continue;
+    gold -= price;
     rung++;
-    dueAt = -1;
-    buys.push({ rung, atS: t + 1, world: j.w });
+    last = t;
+    buys.push({ rung, atS: t, world });
   }
   return buys;
+}
+
+/** How many launchers `buys` leaves a player owning after `seconds` (the starter counted). */
+export function ownedAfter(buys: readonly Buy[], seconds: number): number {
+  return 1 + buys.filter((b) => b.atS < seconds).length;
 }

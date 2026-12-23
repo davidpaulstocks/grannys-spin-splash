@@ -13,7 +13,15 @@ export const WATCH_EVERY_MS = 500;
 /** A paused play scene with no pause screen for this long is resumed, ms. */
 export const RESCUE_AFTER_MS = 1500;
 /** The scenes that can be paused under the pause screen. */
-export const PLAYABLE_SCENES: readonly string[] = ['ConcertScene', 'ShowScene', 'GameScene', 'CarnivalScene'];
+export const PLAYABLE_SCENES: readonly string[] = [
+  'ConcertScene',
+  'ShowScene',
+  'GameScene',
+  'CarnivalScene',
+];
+
+/** Overlays that hold a play scene paused on purpose (the pause screen, the Carnival's Line-Up). */
+export const PAUSING_OVERLAYS: readonly string[] = ['PauseScene', 'LineUpScene'];
 
 /** What the watchdog sees at one look. */
 export interface WatchFacts {
@@ -37,7 +45,9 @@ export function installPauseWatchdog(game: Phaser.Game): () => void {
   const since = new Map<string, number>();
   const id = window.setInterval(() => {
     const now = performance.now();
-    const pauseScreenUp = game.scene.isActive('PauseScene') || game.scene.isVisible('PauseScene');
+    const pauseScreenUp = PAUSING_OVERLAYS.some(
+      (k) => k in game.scene.keys && (game.scene.isActive(k) || game.scene.isVisible(k)),
+    );
     for (const key of PLAYABLE_SCENES) {
       const scenePaused = game.scene.isPaused(key);
       const stuck = isStuck({ scenePaused, pauseScreenUp, pageHidden: document.hidden });
