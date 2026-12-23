@@ -1,0 +1,148 @@
+/**
+ * A two-part rig's arm as rules (pure, unit-tested in `tests/unit/armSwing.test.ts`; the strategy's
+ * E10). The machine is a body picture and two pictures of its arm: as painted at rest (far, up and
+ * away) and as painted drawn (near, pulled down toward the viewer), each with its box on the common
+ * canvas, a pivot, and the arm's tip in frames a, b and c. As the pull grows the far picture turns
+ * about the pivot toward the near one's angle while the near one turns in from the far one's, the two
+ * crossing over in the middle, so each is exact at its own end; on release the arm whips back past
+ * rest by frame c's overshoot and settles. All angles are in radians, clockwise on screen.
+ */
+
+import { ARM } from '../launchers/art/newArtLook.data';
+import type { Seat } from './frameRules';
+
+export type Box = readonly [number, number, number, number];
+
+/**
+ * What the arm needs: its pivot, the two arm pictures' boxes, the tips in frames a, b, c, the way it
+ * turns, the canvas's width over its height, and where the shot sits in frames a and b.
+ */
+export interface ArmParts {
+  readonly pivot: Seat;
+  readonly armFar: Box;
+  readonly armNear: Box;
+  readonly tips: readonly [Seat, Seat, Seat];
+  readonly swing: 1 | -1;
+  readonly aspect: number;
+  readonly seatFar: Seat;
+  readonly seatNear: Seat;
+}
+
+/** One arm picture's pose about the pivot: its turn from as painted, its scale, its alpha. */
+export interface ArmPicturePose {
+  readonly turn: number;
+  readonly scale: number;
+  readonly alpha: number;
+}
+
+const TAU = Math.PI * 2;
+const clamp01 = (v: number): number => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
+/** An angle brought into -pi to pi. */
+const wrap = (a: number): number => ((((a + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
+
+/** The angle and reach from the pivot to point `p` (shares of a canvas `aspect` wide per unit of height). */
+export function polar(pivot: Seat, p: Seat, aspect: number): { angle: number; reach: number } {
+  const dx = (p[0] - pivot[0]) * aspect;
+  const dy = p[1] - pivot[1];
+  return { angle: Math.atan2(dy, dx), reach: Math.hypot(dx, dy) };
+}
+
+/** How far the arm turns from rest to drawn, signed by its `swing` (the far tip's angle to the near tip's). */
+export function swingTurn(a: ArmParts): number {
+  const far = polar(a.pivot, a.tips[0], a.aspect).angle;
+  const near = polar(a.pivot, a.tips[1], a.aspect).angle;
+  const cw = (((near - far) % TAU) + TAU) % TAU;
+  return a.swing > 0 ? cw : cw - TAU;
+}
+
+/** How far past rest the arm whips on release, as a share of the swing: frame c's tip, kept between `ARM.overMin` and `ARM.overMax`. */
+export function overshootShare(a: ArmParts): number {
+  const turn = swingTurn(a);
+  if (Math.abs(turn) < 1e-6) return ARM.overMin;
+  const far = polar(a.pivot, a.tips[0], a.aspect).angle;
+  const c = polar(a.pivot, a.tips[2], a.aspect).angle;
+  // Past rest is the way the arm comes back: against the pull.
+  const past = (-Math.sign(turn) * wrap(c - far)) / Math.abs(turn);
+  return Math.max(ARM.overMin, Math.min(ARM.overMax, past));
+}
+
+/** The crossing's weight at swing `s`: 0 shows the far picture, 1 the near one. */
+export function crossWeight(s: number): number {
+  const k = clamp01((s - ARM.crossFrom) / (ARM.crossTo - ARM.crossFrom));
+  return k * k * (3 - 2 * k);
+}
+
+/**
+ * Both arm pictures at swing `s` (0 rest, 1 drawn, below 0 past rest after a release): the far one
+ * turns `s` of the way and grows toward the near one's reach, the near one turns in from the far one's
+ * angle; one is always whole as they cross (the upper comes fully in before the lower goes).
+ */
+export function armPose(a: ArmParts, s: number): { far: ArmPicturePose; near: ArmPicturePose } {
+  const turn = swingTurn(a);
+  const rf = polar(a.pivot, a.tips[0], a.aspect).reach;
+  const rn = polar(a.pivot, a.tips[1], a.aspect).reach;
+  const ratio = rf > 0 ? rn / rf : 1;
+  const grow = 1 + (ratio - 1) * clamp01(s);
+  const w = crossWeight(s);
+  return {
+    far: { turn: turn * s, scale: grow, alpha: clamp01(2 * (1 - w)) },
+    near: { turn: turn * (s - 1), scale: ratio > 0 ? grow / ratio : 1, alpha: clamp01(2 * w) },
+  };
+}
+
+/** Point `p` (shares) carried by a turn and a scale about the pivot. */
+function carry(a: ArmParts, p: Seat, turn: number, scale: number): Seat {
+  const dx = (p[0] - a.pivot[0]) * a.aspect * scale;
+  const dy = (p[1] - a.pivot[1]) * scale;
+  const c = Math.cos(turn);
+  const s = Math.sin(turn);
+  return [a.pivot[0] + (dx * c - dy * s) / a.aspect, a.pivot[1] + dx * s + dy * c];
+}
+
+/**
+ * Where the shot is at swing `s`: the far picture's seat (frame a's) carried by the far arm and the
+ * near picture's (frame b's) by the near arm, weighted as the pictures cross.
+ */
+export function armSeat(a: ArmParts, s: number): Seat {
+  const pose = armPose(a, s);
+  const f = carry(a, a.seatFar, pose.far.turn, pose.far.scale);
+  const n = carry(a, a.seatNear, pose.near.turn, pose.near.scale);
+  const w = crossWeight(s);
+  return [f[0] + (n[0] - f[0]) * w, f[1] + (n[1] - f[1]) * w];
+}
+
+/**
+ * The swing `ms` after a release from swing `from`: it whips back past rest to `-over` in `ARM.whipMs`
+ * (accelerating, as a flung arm does), then settles in a damped wobble; `wobble` false (a slow phone)
+ * goes straight back to rest with no overshoot. Null once settled.
+ */
+export function releaseSwing(
+  ms: number,
+  from: number,
+  over: number,
+  wobble: boolean,
+): number | null {
+  if (!(ms >= 0)) return null;
+  const end = wobble ? -over : 0;
+  if (ms < ARM.whipMs) {
+    const k = ms / ARM.whipMs;
+    return from + (end - from) * k * k;
+  }
+  const t = ms - ARM.whipMs;
+  if (!wobble || t >= ARM.settleMs) return null;
+  const decay = Math.exp((-3 * t) / ARM.settleMs);
+  return end * decay * Math.cos(TAU * ARM.wobbleHz * (t / 1000));
+}
+
+/** What the rig tells the arm each frame: the pull as drawn, ms since the last shot, the pull that shot let go of (0: a throw with no pull). */
+export interface ArmMotion {
+  readonly pull: number;
+  readonly since: number;
+  readonly letGo: number;
+}
+
+/** The arm's swing this frame: the pull while one is under way, else the release's whip and settle, else rest. */
+export function swingAt(a: ArmParts, m: ArmMotion, wobble: boolean): number {
+  if (m.pull > 0) return clamp01(m.pull);
+  return releaseSwing(m.since, clamp01(m.letGo), overshootShare(a), wobble) ?? 0;
+}

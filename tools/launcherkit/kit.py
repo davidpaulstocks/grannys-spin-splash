@@ -83,8 +83,12 @@ def row(lid):
 
 
 def is_band(lid):
-    """True when the game ties a band to this launcher (its engine is a sling, wrist, crossbow or ballista)."""
-    return row(lid)[2] in BAND_ENGINES
+    """True when the game ties a band to this launcher: its engine is a sling, wrist, crossbow or ballista, and its
+    spec does not say `noBand` (a machine whose own painted part is the tether, such as the Goal Getter's net)."""
+    if row(lid)[2] not in BAND_ENGINES:
+        return False
+    specs = read_json(os.path.join(HERE, "specs.json"), {"launchers": []})["launchers"]
+    return not any(s["id"] == lid and s.get("noBand") for s in specs)
 
 
 def read_json(path, default):

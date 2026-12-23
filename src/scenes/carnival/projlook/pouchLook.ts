@@ -35,3 +35,10 @@ export function dressPouch(img: Phaser.GameObjects.Image): void {
   const k = BOMB_R / use.r;
   img.clearTint().setScale(img.scaleX * k, img.scaleY * k);
 }
+
+/** A shot seated in a cup: shrinks the pouch picture so its longest side spans at most `max` px (undefined: as it is). */
+export function capPouch(img: Phaser.GameObjects.Image, max: number | undefined): void {
+  if (max === undefined || !(max > 0)) return;
+  const long = Math.max(Math.abs(img.displayWidth), Math.abs(img.displayHeight));
+  if (long > max) img.setScale((img.scaleX * max) / long, (img.scaleY * max) / long);
+}

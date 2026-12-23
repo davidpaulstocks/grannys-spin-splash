@@ -29,11 +29,22 @@ export function rigSlide(dx: number): number {
 export const RIG_KICK_PX = 22;
 export const RIG_KICK_SETTLE = 0.8;
 
-/** The turn of the barrel toward an aim point `dx` right of and `dy` above the pivot (screen px). */
-export function rigTurn(dx: number, dy: number): number {
+/**
+ * The turn of the barrel toward an aim point `dx` right of and `dy` above the pivot (screen px): `share`
+ * of the way, never past `max` radians (a big launcher takes less of it, `CLASS_MOTION`).
+ */
+export function rigTurn(
+  dx: number,
+  dy: number,
+  share: number = RIG_TURN_SHARE,
+  max: number = RIG_MAX_TURN,
+): number {
   const toward = Math.atan2(dx, Math.max(1, dy));
-  return Math.max(-RIG_MAX_TURN, Math.min(RIG_MAX_TURN, toward * RIG_TURN_SHARE));
+  return Math.max(-max, Math.min(max, toward * share));
 }
+
+/** A barrel aimed at something near is drawn shorter (perspective), to this share of its height at the least. */
+export const RIG_MIN_FORESHORTEN = 0.55;
 
 /** The muzzle in screen space: the picture's muzzle point (fractions of its size) turned about the bottom-centre pivot. */
 export function muzzlePoint(

@@ -2,7 +2,7 @@
 
 tools/launcherkit/out/art.json holds, for every launcher with a picture under public/sprites/launchers/,
 everything measured about it: the rig canvas's aspect (w/h), the card's aspect, frames (1 or 3), top, seat,
-seats (one a frame), ties (measure.py), granny (a giant's, from fixes.json), parts (the pivot from fixes.json
+seats (one a frame), ties (measure.py), cup (measure.py), granny (a giant's, from fixes.json), parts (the pivot from fixes.json
 and where each arm lies, from out/parts.json), ammo (true or false) and the kilobytes of each file. It is rewritten whole from the files on disk every run, so
 it never goes stale. src/scenes/carnival/launchers/art/newArt.data.ts is generated from it for ONLY the
 launchers in passed.json (the identity gate's record), in the catalogue's ladder order, then formatted with
@@ -50,11 +50,18 @@ export interface NewLauncherArt {
   readonly cardAspect: number;
   /** True when its projectile picture is cut. */
   readonly ammo: boolean;
-  /** A two-part rig: the pivot and where each arm picture lies, as shares of the rig picture. */
+  /** A launcher with no band: its cup, nozzle or muzzle's width in the rest frame, as a share of the picture's. */
+  readonly cup?: number;
+  /**
+   * A two-part rig: the pivot and where each arm picture lies, as shares of the rig picture; the arm's tip
+   * in frames a, b and c, and which way it turns from rest to drawn (1 clockwise on screen, -1 not).
+   */
   readonly parts?: {
     readonly pivot: readonly [number, number] | null;
     readonly armFar: readonly [number, number, number, number];
     readonly armNear: readonly [number, number, number, number];
+    readonly tips?: readonly [NewSeat, NewSeat, NewSeat];
+    readonly swing?: 1 | -1;
   };
 }
 
@@ -120,12 +127,28 @@ def record_of(lid, parts, public=kit.PUBLIC):
         granny = measure.granny_of(fx)
         if granny:
             rec["granny"] = granny
+        if ties is None:
+            rec["cup"] = measure.cup_of(alphas[0], seats[0], fx)
     if all(p in have for p in kit.PARTS) and lid in parts:
         pivot = fx.get("pivot")
         rec["parts"] = {"pivot": [measure.clamp(v) for v in pivot] if pivot else None, **parts[lid]}
+        if pivot and "seats" in rec and "c" in have:
+            rec["parts"].update(arm_motion(have, rec, parts[lid], [measure.clamp(v) for v in pivot], fx))
     elif any(p in have for p in kit.PARTS):
         print(f"  ! {lid}: part pictures on disk without all three or without their place in out/parts.json: re-cut its rig")
     return rec
+
+
+def arm_motion(have, rec, boxes, pivot, fx):
+    """A two-part rig's arm tips in frames a, b and c and the way it swings (measure.py)."""
+    a = alpha(have["a"])
+    arms = [
+        measure.placed(alpha(have["armfar"]), boxes["armFar"], a.shape),
+        measure.placed(alpha(have["armnear"]), boxes["armNear"], a.shape),
+        measure.arm_in(alpha(have["c"]), alpha(have["body"])),
+    ]
+    tips = [measure.arm_tip(arm, pivot, seat) for arm, seat in zip(arms, rec["seats"])]
+    return {"tips": tips, "swing": measure.swing_of(pivot, tips, a.shape, fx)}
 
 
 def write_art(public=kit.PUBLIC):
@@ -167,10 +190,15 @@ def entry(lid, rec):
     ]
     if rec.get("granny"):
         lines.append(f"    granny: {arr(rec['granny'])},")
+    if rec.get("cup") is not None:
+        lines.append(f"    cup: {rec['cup']},")
     if rec.get("parts"):
         p = rec["parts"]
         pivot = "null" if p["pivot"] is None else arr(p["pivot"])
-        lines.append(f"    parts: {{ pivot: {pivot}, armFar: {arr(p['armFar'])}, armNear: {arr(p['armNear'])} }},")
+        extra = ""
+        if p.get("tips"):
+            extra = f", tips: [{', '.join(arr(t) for t in p['tips'])}], swing: {p['swing']}"
+        lines.append(f"    parts: {{ pivot: {pivot}, armFar: {arr(p['armFar'])}, armNear: {arr(p['armNear'])}{extra} }},")
     return "\n".join(lines + ["  },"])
 
 
