@@ -49,6 +49,13 @@ describe('the premium padlock: the cut pictures and their measurements', () => {
     }
   });
 
+  it('keeps every picture under its cap (tools/launcherkit/cut-padlock.py)', () => {
+    const kb = (n: string): number => readFileSync(`${DIR}/${n}.webp`).length / 1024;
+    for (const n of ['dull', 'gold', 'open']) expect(kb(n), n).toBeLessThanOrEqual(22);
+    for (let i = 1; i <= 6; i++) expect(kb(`piece_${i}`)).toBeLessThanOrEqual(7);
+    for (let i = 1; i <= 3; i++) expect(kb(`gem_${i}`)).toBeLessThanOrEqual(4);
+  });
+
   it('puts three sockets in a row across the body, left to right, and a gem as wide as a socket ring', () => {
     expect(PADLOCK_SOCKETS).toHaveLength(3);
     const [a, b, c] = PADLOCK_SOCKETS;
