@@ -11,7 +11,8 @@ import { SlingControl } from './SlingControl';
 import { MouseControl } from './MouseControl';
 import { StickControl } from './StickControl';
 import { TapControl } from './TapControl';
-import type { Scheme } from './schemeTypes';
+import { pressClock } from './pressWatch';
+import { sweepClaims, type Scheme } from './schemeTypes';
 import { CTL_STORAGE_KEY, chooseVariant, ctlButtonWanted, type CtlVariant } from './variant';
 
 function stored(): string | null {
@@ -39,10 +40,17 @@ export class ControlScheme {
     private _variant: CtlVariant,
   ) {
     this._impl = build(_variant, _scene, _fire);
-    const tick = (_t: number, dt: number): void => this._impl.update?.(dt);
+    const tick = (_t: number, dt: number): void => {
+      this._impl.update?.(dt);
+      this.guard();
+    };
+    // Back from a pause (the Line-Up, the pause card): a release made while paused was never heard here.
+    const resumed = (): void => this.guard(0);
     _scene.events.on(Phaser.Scenes.Events.UPDATE, tick);
+    _scene.events.on(Phaser.Scenes.Events.RESUME, resumed);
     _scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       _scene.events.off(Phaser.Scenes.Events.UPDATE, tick);
+      _scene.events.off(Phaser.Scenes.Events.RESUME, resumed);
       this._impl.destroy();
     });
   }
@@ -67,6 +75,24 @@ export class ControlScheme {
   /** Whether the scene's crosshair shows. */
   showCross(moved: boolean, touch: boolean): boolean {
     return this._impl.cross(moved, touch);
+  }
+
+  /**
+   * The press watchdog (`pressWatch.ts`): every claim and press whose pointer has been up for
+   * `maxAgeMs` (default 3 s; 0 after a pause) with no release heard is let go, so a lost release can
+   * never leave the blaster deaf.
+   */
+  guard(maxAgeMs?: number): void {
+    const pointers = this._scene.input.manager.pointers;
+    const down = (id: number): boolean => pointers.some((p) => p.id === id && p.isDown);
+    const now = pressClock();
+    sweepClaims(now, down, maxAgeMs);
+    this._impl.watchdog?.(now, down, maxAgeMs);
+  }
+
+  /** The launcher in her hands changed (a purchase, the Line-Up): a press under way is read afresh. */
+  launcherChanged(): void {
+    this._impl.launcherChanged?.();
   }
 
   /** Granny's hands were hit: a shot being readied is dropped. */

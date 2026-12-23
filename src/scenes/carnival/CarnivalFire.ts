@@ -100,6 +100,8 @@ export class CarnivalFire {
     this.bombTint = this._look.use({ ...gun, rarityRank });
     this._lfx?.destroy();
     this._lfx = new LauncherFx(this._scene, this._host);
+    // A press under way when the launcher changes is read afresh with the new one (never left stuck).
+    this.scheme.launcherChanged();
   }
 
   /** The hosts' view of the scene (what a bolt may hit, where it leaves). */
