@@ -139,9 +139,11 @@ def main(argv):
         sys.exit(__doc__)
     all_specs, cat = specs(), catalog()
     if argv[1] == "list":
-        for i, s in all_specs.items():
+        passed = json.load(open(os.path.join(HERE, "passed.json"), encoding="utf-8"))["passed"]
+        for i, s in sorted(all_specs.items(), key=lambda kv: cat[kv[0]][0]):
             order, name, engine, scale = cat[i]
-            print(f"{order:2d} {i:26s} {engine:9s} S{scale} {s.get('status', 'paint')}")
+            state = "passed" if i in passed else s.get("status", "paint")
+            print(f"{order:2d} {i:26s} {engine:9s} S{scale} {state}")
         return
     if argv[1] == "ammo":
         print(ammo(argv[2:], all_specs))

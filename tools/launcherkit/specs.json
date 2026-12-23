@@ -1,5 +1,5 @@
 {
-  "about": "One row a launcher: the design in words, written before anything is painted (docs/LAUNCHER_PIPELINE.md). `object` is the machine and goes into the prompt of every view; `works` says how a child would explain it; `loaded` is what the card shows; `behind` is what the rig shows from behind; `drawn` and `released` are the one change of frames b and c; `ammo` is the projectile. `status`: keep (gate-six art passes), card-edit (one edit to the card), paint (new or repainted). `band` names the string's colour when it is not orange rubber. `view` overrides the rig's viewing angle. `arm` names the moving part for the parts cut. `hands` is one more sentence about how the hands hold it (use it whenever grips stick out sideways: the painter's notes, docs/launcher-notes/painter-routine.md).",
+  "about": "One row a launcher: the design in words, written before anything is painted (docs/LAUNCHER_PIPELINE.md). `object` is the machine and goes into the prompt of every view; `works` says how a child would explain it; `loaded` is what the card shows; `behind` is what the rig shows from behind; `drawn` and `released` are the one change of frames b and c; `ammo` is the projectile. `status`: keep (gate-six art passes), card-edit (one edit to the card), paint (new or repainted). `band` names the string's colour when it is not orange rubber. `view` overrides the rig's viewing angle. `arm` names the moving part for the parts cut. `noBand`: true for a band engine whose own painted part is its tether (the game then draws no band, and the shot rides the seat). `hands` is one more sentence about how the hands hold it (use it whenever grips stick out sideways: the painter's notes, docs/launcher-notes/painter-routine.md).",
   "launchers": [
     {
       "id": "shark_soaker",
@@ -106,6 +106,191 @@
       "drawn": "the giraffe's long neck is bent right back over its own back toward the viewer, so that its head with its two little horns is now low and large near the bottom of the picture, just above the winch, with the empty pink sling cup hanging beside it.",
       "released": "the giraffe's long neck has whipped forward and up, stretched to its full length and leaning away from the viewer, its head small at the very top of the picture and the empty pink sling cup flung out ahead of it.",
       "ammo": "a huge round yellow water balloon with brown giraffe spots and a small knot"
+    },
+    {
+      "id": "splashjr",
+      "status": "paint",
+      "object": "A chunky two-handed toy pump, like a fat bicycle pump crossed with a sweet jar. Its body is a short, fat, see-through tank lying on its side, like a jar, full of little wobbly jelly balls in mint green and orange. On the front end of the jar is a wide mint-green trumpet-shaped nozzle. On top of the jar is one round white dial with a red needle. Out of the back end of the jar sticks a steel rod with a big orange T-shaped pump handle. Under the jar, one each side, are two round orange grips.",
+      "works": "Pull the T-handle out of the jar and let go: the plunger slams in and pops the shot out of the nozzle like a cork.",
+      "loaded": "one see-through mint-green jelly ball sits plugged in the mouth of the trumpet nozzle like a cork, and the orange T-handle is pulled half-way out on its rod.",
+      "behind": "From behind we see, from bottom to top: the big orange T-handle nearest the viewer, its short steel rod, the back of the fat see-through jar with the jelly balls showing through it and the round dial on top, an orange grip sticking out at each side held by the two hands, and at the far end the round rim of the mint-green trumpet nozzle. The nozzle is empty.",
+      "hands": "The hands hold its two side grips from below: two short cartoon forearms rise from the bottom edge of the picture, with the pink floral cuffs at the bottom edge, and the pull handle sits between them; the grips are low in the picture, so that hands, forearms and cuffs together take at most a third of the picture's height, and there is clear white space below the pull handle.",
+      "drawn": "the orange T-handle has been pulled a long way out toward the bottom of the picture on its steel rod, so that a long length of rod shows between the handle and the jar.",
+      "released": "the orange T-handle has slammed right in against the back of the jar with no rod showing, and the mint-green trumpet nozzle has flared a little wider.",
+      "ammo": "a see-through mint-green jelly ball with a wobble and one soft highlight"
+    },
+    {
+      "id": "hydro_blaster",
+      "status": "paint",
+      "object": "A big two-handed toy water pump. Its body is a short, fat, white pipe that ends at the front in a very wide white trumpet bell with a blue rim. Sitting on top of the pipe is a see-through ball tank the size of a watermelon, full of glowing blue water with bubbles. Out of the back of the pipe sticks a steel rod with a big orange ring-shaped pull handle. Under the pipe, one each side, are two round orange grips.",
+      "works": "Pull the orange ring out and let go: the plunger slams in and a great ball of water pops out of the trumpet bell.",
+      "loaded": "a big glossy ball of blue water sits plugged in the trumpet bell like a cork, and the orange ring handle is pulled half-way out on its rod.",
+      "behind": "From behind we see, from bottom to top: the big orange ring handle nearest the viewer, its steel rod, the back of the fat white pipe with an orange grip sticking out at each side held by the two hands, the big see-through ball tank of glowing blue water sitting on top of the pipe, and at the far end the wide round blue rim of the trumpet bell. The bell is empty.",
+      "hands": "The hands hold its two side grips from below: two short cartoon forearms rise from the bottom edge of the picture, with the pink floral cuffs at the bottom edge, and the pull handle sits between them; the grips are low in the picture, so that hands, forearms and cuffs together take at most a third of the picture's height, and there is clear white space below the pull handle.",
+      "drawn": "the orange ring handle has been pulled a long way out toward the bottom of the picture on its steel rod, so that a long length of rod shows between the ring and the pipe, and the water in the ball tank has sunk low.",
+      "released": "the orange ring handle has slammed right in against the back of the pipe with no rod showing, and the water in the ball tank has jumped up to the top with big bubbles.",
+      "ammo": "a big glossy ball of blue water with a ring of water round its waist, like a little planet"
+    },
+    {
+      "id": "snowball_slinger",
+      "status": "paint",
+      "object": "A chunky toy slingshot made of ice and wool. Its fork is pale blue ice, Y-shaped, with a wide round crotch and two fat icicle prongs with soft rounded tips; each prong tip wears a gold band. Sitting in the crotch of the fork is a little pink knitted bobble hat with a white pompom. The handle below the fork IS the tank: a fat see-through tube packed with white snow. From the bottom of the tube a pink knitted wrist cuff sticks straight out to the back, like the foot of an L.",
+      "works": "The two icicle prongs and their rubber bands store the pull; the leather pouch holds the shot; it fires forward between the prongs.",
+      "loaded": "two orange rubber bands run from each gold prong tip (four bands in all) back to one brown leather pouch pulled toward the lower right, and in the pouch sits a round white snowball.",
+      "behind": "From behind we see, from top to bottom: the two gold-banded icicle prong tips, the back of the pale blue ice fork, the little pink bobble hat with its white pompom in the crotch, the fat see-through tube of snow held in the hands, and at the very bottom the pink knitted wrist cuff pointing toward the viewer.",
+      "drawn": "the two pale blue icicle prongs now bend strongly inward toward each other under strain, curling over the bobble hat until their gold tips nearly touch.",
+      "released": "the two pale blue icicle prongs have sprung wide outward, splayed open much wider than at rest, their gold tips far apart.",
+      "ammo": "a round white snowball with soft blue shading and a few snow crumbs"
+    },
+    {
+      "id": "popcorn_popper",
+      "status": "paint",
+      "object": "A toy popcorn popper shaped like a pogo stick. At the bottom is one fat cream handle with a red end cap. Above the handle is a short red collar with a little round glass window full of yellow kernels. Above the collar is one fat gold coil spring. On top of the spring sits a big red-and-white striped popcorn tub, wider at the top, heaped with fluffy popcorn.",
+      "works": "Pull the tub down and the spring squashes; let go and the spring pops the tub up and the shot flies out of it.",
+      "loaded": "one fat golden popcorn kernel, much bigger than the rest, sits on top of the heap of popcorn in the tub.",
+      "behind": "From behind we see, from bottom to top: the fat cream handle held in the two hands, the red collar with its little glass window of kernels, the fat gold coil spring running straight up the picture, and at the top the big red-and-white striped popcorn tub; we look a little down into the tub and see fluffy popcorn level with its rim.",
+      "drawn": "the fat gold spring is squashed to less than half its length, so the striped popcorn tub now sits low, close above the red collar, and the tub bulges a little wider.",
+      "released": "the gold spring has shot out to nearly twice its resting length, throwing the striped popcorn tub far up the picture, and a few pieces of popcorn hop out of the tub.",
+      "ammo": "one fat golden popcorn kernel with a shine, puffed open at one side"
+    },
+    {
+      "id": "bowling_ball_blaster",
+      "status": "paint",
+      "object": "A toy catapult made from a bowling alley. Its base is a short strip of shiny pale wooden bowling lane with two black arrows on it and a red gutter rail along each side. A big red spring hinge sits at the front end of the lane. The throwing arm is one fat white bowling pin with two red stripes round its neck, fixed by its foot to the hinge, so that it stands up from the front of the lane. On the pin's head is a round deep-blue cup. Under the lane, one each side, are two round red grips.",
+      "works": "Pull the bowling pin back and down against its spring hinge; let go and it swings forward and flings the shot from the cup.",
+      "loaded": "the bowling pin arm is pulled back toward the lower right with the cup low, and in the cup sits a glossy deep-blue bowling ball of water with three finger holes.",
+      "behind": "From behind we see the strip of pale wooden lane running up the picture with a red rail along each side and a red grip sticking out at each side, held by the two hands; at the far end of the lane the big red spring hinge; and the white bowling pin arm standing up from the hinge, upright, its red-striped neck and its head with the round deep-blue cup at the top of the picture. The cup is empty.",
+      "hands": "The hands hold its two side grips from below: two short cartoon forearms rise from the bottom edge of the picture, with the pink floral cuffs at the bottom edge, and the pull handle sits between them; the grips are low in the picture, so that hands, forearms and cuffs together take at most a third of the picture's height, and there is clear white space below the pull handle.",
+      "drawn": "the white bowling pin arm is pulled right down and back toward the viewer, lying low along the lane, so that its head with the empty deep-blue cup is now near the bottom of the picture, large because it is near.",
+      "released": "the white bowling pin arm has swung right forward past upright, leaning away from the viewer, its head with the empty deep-blue cup small at the very top of the picture.",
+      "ammo": "a glossy deep-blue bowling ball made of water, with three finger holes and one highlight"
+    },
+    {
+      "id": "whistle_blaster",
+      "status": "paint",
+      "object": "A giant silver referee's whistle made into a toy pump. Its round barrel is polished silver, with a big round see-through window in its side showing one gold ball, the pea, inside. Its mouthpiece, a short, wide, flat silver tube with a gold rim, points forward: that is the nozzle. A pink cord is looped through a gold ring on top of the barrel. Out of the back of the round barrel sticks a steel rod with a fat gold knob for a pull handle. Under the barrel, one each side, are two round pink grips.",
+      "works": "Pull the gold knob out and let go: the plunger slams in, the pea rattles, and the shot pops out of the mouthpiece.",
+      "loaded": "a wobbling ring-shaped soap bubble sits in the mouth of the mouthpiece, and the gold knob is pulled half-way out on its rod.",
+      "behind": "From behind we see, from bottom to top: the fat gold pull knob nearest the viewer, its steel rod, the back of the round polished silver barrel with a pink grip sticking out at each side held by the two hands, the gold ring and the loop of pink cord on top, the round window with the gold pea showing, and at the far end the flat silver mouthpiece with its gold rim. The mouthpiece is empty.",
+      "hands": "The hands hold its two side grips from below: two short cartoon forearms rise from the bottom edge of the picture, with the pink floral cuffs at the bottom edge, and the pull handle sits between them; the grips are low in the picture, so that hands, forearms and cuffs together take at most a third of the picture's height, and there is clear white space below the pull handle.",
+      "drawn": "the fat gold knob has been pulled a long way out toward the bottom of the picture on its steel rod, so that a long length of rod shows between the knob and the barrel, and the gold pea has rolled to the back of its window.",
+      "released": "the fat gold knob has slammed right in against the back of the barrel with no rod showing, and the gold pea has jumped to the front of its window.",
+      "ammo": "a wobbling ring-shaped soap bubble, like a doughnut of bubble, with a rainbow rim, shaded pale lilac so it is not pure white"
+    },
+    {
+      "id": "coffee_cannon",
+      "status": "paint",
+      "object": "A hot-chocolate pot fired like a cannon from a tea trolley. The pot is fat, round and chocolate brown with a cream band round its middle; its short, very wide spout, with a cream rim, points forward and up: that is the muzzle. The pot has no lid: its open top is brim-full of cocoa with pink and white marshmallows bobbing in it. At the back of the pot, where a handle would be, is its plunger: a thick cream coil spring round a steel rod that ends in a big round cream pull-knob. The pot rests in a pink tea trolley with two shelves, four little cream wheels and a pink push bar at the back.",
+      "works": "Pull the cream knob back and the spring stretches; let go and the plunger slams in and a blob of cocoa pops out of the spout.",
+      "loaded": "a glossy brown blob of cocoa with one pink marshmallow on top is plugged in the wide spout like a cork, and the cream knob is pulled back with its spring stretched.",
+      "behind": "From behind we see, from bottom to top: the pink push bar of the trolley gripped by the two hands, the back of the pink trolley with its little cream wheels at the corners, the big round cream pull-knob in the middle nearest the viewer on its cream coil spring, then the fat chocolate-brown pot with its cream band; we look a little down into its open top and see the cocoa and the pink and white marshmallows; and at the far end the wide cream rim of the spout. The spout is empty.",
+      "drawn": "the big cream pull-knob has been pulled a long way back toward the bottom of the picture, and the cream coil spring is stretched to twice its length with its coils wide apart.",
+      "released": "the cream pull-knob has slammed in tight against the back of the pot with the spring's coils closed up, and the cocoa in the open top has slopped up with the marshmallows hopping.",
+      "ammo": "a glossy chocolate-brown blob of cocoa with one pink marshmallow on top and a drip"
+    },
+    {
+      "id": "spin_cycle_soaker",
+      "status": "paint",
+      "object": "A toy washing machine tipped back like a cannon. The machine is a chunky white box with rounded corners, lying tilted back on a low mint-green cradle with two little wheels, so that its front, with the big round door, faces forward and up. The door is a thick water-blue ring round a bulging window of clear glass, and behind the glass the drum is full of white soap suds and bubbles. Along the top edge of the front are one big round mint-green dial and a little soap drawer. Out of the back of the machine sticks a steel rod with a big mint-green T-shaped pump handle. At the back of the cradle are two white grips.",
+      "works": "Pull the T-handle out and the drum fills; let go, the plunger slams in, the round door pops open and a ball of suds flies out.",
+      "loaded": "the round door stands open on its hinge and a big ball of white suds, shedding bubbles, sits in the doorway like a cork; the mint-green T-handle is pulled half-way out.",
+      "behind": "From behind and above we see, from bottom to top: the big mint-green T-handle nearest the viewer, its steel rod, the two white grips of the cradle held by the two hands, then the white machine lying tilted back so that we look down onto its front: the round mint-green dial and the soap drawer, and the big round water-blue door with its window full of white suds and bubbles, shut, in the upper part of the picture.",
+      "drawn": "the mint-green T-handle has been pulled a long way out toward the bottom of the picture on its steel rod, and the suds behind the round door's glass have swirled into a spiral that presses against the glass, with foam squeezing out all round the edge of the door.",
+      "released": "the mint-green T-handle has slammed right in against the back of the machine, and the round water-blue door has flown wide open on its hinge, swung out to the left, showing the empty silver drum inside with a few bubbles drifting out.",
+      "ammo": "a big ball of white soap suds shedding small bubbles, shaded pale blue so it is not pure white"
+    },
+    {
+      "id": "teddy_blaster",
+      "status": "paint",
+      "object": "A slingshot that is a teddy bear. A plump honey-brown teddy bear with round ears, a smile and a gold bow at its neck sits on top of the handle and holds both its arms straight up in a wide V: the two arms are the two prongs of the fork, and each paw is wrapped with a gold band. The handle below the teddy IS the tank: a fat see-through pink heart-shaped bottle full of pink and gold glitter.",
+      "works": "The teddy's two arms and their rubber bands store the pull; the leather pouch holds the shot; it fires forward between the arms.",
+      "loaded": "an orange rubber band runs from each gold-banded paw back to one brown leather pouch pulled toward the lower right, and in the pouch sits a pink heart-shaped water balloon.",
+      "behind": "From behind we see the teddy's back: the backs of its two round ears and its head in the middle, its two arms raised in a wide V with a gold band round each paw at the top of the picture, the gold bow's knot at the back of its neck, its plump back and little round tail, and below it the fat see-through pink heart-shaped bottle of glitter held in the two hands.",
+      "drawn": "the teddy's two raised arms now bend strongly inward toward each other over its head, until its gold-banded paws nearly touch.",
+      "released": "the teddy's two arms have flung wide open, stretched out nearly level to the left and to the right, its gold-banded paws far apart.",
+      "ammo": "a pink heart-shaped water balloon full of gold glitter, with a small knot"
+    },
+    {
+      "id": "stapler_squirter",
+      "status": "paint",
+      "band": "silver",
+      "object": "A toy crossbow built from things on an office desk. Its body is one big, chunky, bright red office stapler lying flat and pointing forward, with a silver strip along its top. Across the nose of the stapler are the two bow limbs: two giant silver paperclips, one sticking out to each side. Underneath the stapler is the handle, which IS the tank: a short, fat, see-through bottle of dark blue ink with a red cap.",
+      "works": "The two paperclip limbs and the string store the pull; the shot rides the silver strip on top of the stapler; it fires forward off the stapler's nose.",
+      "loaded": "a silver string runs between the tips of the two paperclip limbs, pulled back along the top of the stapler, and in front of it on the silver strip rests one fat, glossy drop of dark blue ink.",
+      "behind": "From behind we see the red stapler pointing straight up the picture, its hinged back end nearest the viewer and its nose at the top, the silver strip running along its top, the two giant silver paperclip limbs sticking out left and right from its nose like a bow, and below it the fat see-through bottle of dark blue ink held in the two hands.",
+      "drawn": "the two silver paperclip limbs now bend sharply back toward the viewer like a fully drawn bow, their tips much lower in the picture.",
+      "released": "the two silver paperclip limbs have snapped straight and forward, their tips clearly higher in the picture than at rest, and the stapler's top jaw has popped open a little.",
+      "ammo": "a fat, glossy drop of dark blue ink with one bright highlight"
+    },
+    {
+      "id": "tea_kettle_torrent",
+      "status": "paint",
+      "object": "A whistling kettle made into a toy pump. The kettle is fat, round and mint-green enamel with a cream band, with a round lid with a brass knob on top. Its short, wide brass spout points forward: that is the nozzle, and a little brass whistle cap hangs open on a hinge beside it. A big round glass window in the kettle's side shows the water bubbling inside. Out of the back of the kettle sticks a brass rod with a big cream ring-shaped pull handle. Under the kettle, one each side, are two round cream grips.",
+      "works": "Pull the cream ring out and the kettle boils up; let go, the plunger slams in and a puff of warm water pops out of the spout.",
+      "loaded": "a soft, puff-shaped ball of warm pale-blue water sits in the mouth of the brass spout like a cork, a curl of steam rises from the spout, and the cream ring handle is pulled half-way out.",
+      "behind": "From behind we see, from bottom to top: the big cream ring handle nearest the viewer, its brass rod, the back of the fat mint-green kettle with its cream band and a cream grip sticking out at each side held by the two hands, the round lid with its brass knob on top, and at the far end the wide brass spout with its little whistle cap hanging open. The spout is empty.",
+      "hands": "The hands hold its two side grips from below: two short cartoon forearms rise from the bottom edge of the picture, with the pink floral cuffs at the bottom edge, and the pull handle sits between them; the grips are low in the picture, so that hands, forearms and cuffs together take at most a third of the picture's height, and there is clear white space below the pull handle.",
+      "drawn": "the cream ring handle has been pulled a long way out toward the bottom of the picture on its brass rod, so that a long length of rod shows, and the kettle's round lid has lifted and tilted with a little puff of steam under it.",
+      "released": "the cream ring handle has slammed right in against the back of the kettle with no rod showing, the lid is shut tight, and one round puff of steam hangs just above the brass spout.",
+      "ammo": "a soft, puff-shaped ball of warm pale-blue water with a small curl of steam, shaded so it is not pure white"
+    },
+    {
+      "id": "soaker3000",
+      "status": "paint",
+      "object": "A space-age toy water pump on a stand: the Soaker 3000. It has twin barrels: two fat, bright pink barrels side by side, each ending at the front in a wide chrome nozzle. On top of each barrel is a see-through blue tank full of fizzing, bubbling cola-brown pop. Between the two barrels rises one tall chrome tail fin, and in front of the fin is one big round white dial whose red needle points past the word-less red end of its scale. One wide chrome T-shaped pump handle sticks out of the back on two steel rods, one from each barrel. The whole thing sits on a short chrome stand with two pink hand grips at the back.",
+      "works": "Pull the wide chrome T-handle out and let go: both plungers slam in and the shots pop out of the twin nozzles.",
+      "loaded": "a slim cola-brown water dart with bubbles inside is plugged in each chrome nozzle, and the chrome T-handle is pulled half-way out on its two rods.",
+      "behind": "From behind we see, from bottom to top: the two pink hand grips of the stand gripped by the two hands, the wide chrome T-handle nearest the viewer on its two steel rods, then the two fat pink barrels running side by side up the picture, a see-through blue tank of fizzing cola-brown pop on top of each, the tall chrome tail fin standing between them with the big round dial in front of it, and at the far end the two chrome nozzle rims. The nozzles are empty.",
+      "drawn": "the wide chrome T-handle has been pulled a long way out toward the bottom of the picture, so that two long steel rods show between the handle and the barrels, and the pop in the two tanks has sunk low.",
+      "released": "the wide chrome T-handle has slammed right in against the backs of the two barrels with no rods showing, and the pop in the two tanks has fizzed up to the top in a froth of bubbles.",
+      "ammo": "a slim cola-brown water dart with bubbles inside, a rounded chrome tip and two small pink fins"
+    },
+    {
+      "id": "windup_zapper",
+      "status": "paint",
+      "object": "A clockwork tin toy that zaps. Its body is a chunky mint-green tin box with rounded corners and brass rivets, with a round glass window in its top showing brass gears. On the front of the box is one short, fat brass coil spring pointing forward, and on the front end of the spring is a round orange launch cup. Beside the cup, one each side, two brass rods stick forward from the box, each ending in a round brass knob. Out of the back of the box sticks a steel rod with a big brass butterfly-shaped wind-up key. Under the box, one each side, are two round orange grips.",
+      "works": "Pull the big brass key back and the spring squashes; let go and the spring flicks the cup forward and the shot flies off with a zap.",
+      "loaded": "a crackling yellow ball with a jagged rim sits in the orange cup, and a small yellow zig-zag spark jumps between the two brass knobs.",
+      "behind": "From behind we see, from bottom to top: the big brass butterfly key nearest the viewer on its steel rod, the back of the mint-green tin box with an orange grip sticking out at each side held by the two hands, the round glass window with the brass gears on top of the box, then the short fat brass coil spring running up the picture to the round orange cup, with a brass rod and round brass knob standing either side of the cup. The cup is empty and there is no spark.",
+      "hands": "The hands hold its two side grips from below: two short cartoon forearms rise from the bottom edge of the picture, with the pink floral cuffs at the bottom edge, and the pull handle sits between them; the grips are low in the picture, so that hands, forearms and cuffs together take at most a third of the picture's height, and there is clear white space below the pull handle.",
+      "drawn": "the big brass butterfly key has been pulled a long way back toward the bottom of the picture on its steel rod, and the brass coil spring is squashed to less than half its length, so the orange cup sits low between the two brass knobs, close to the tin box.",
+      "released": "the brass coil spring has shot out to nearly twice its resting length, throwing the orange cup far up the picture beyond the two brass knobs, and the brass butterfly key is pushed right in against the back of the box.",
+      "ammo": "a crackling bright yellow ball with a jagged rim and a pale centre"
+    },
+    {
+      "id": "cricket_bat_blaster",
+      "status": "paint",
+      "arm": "cricket bat",
+      "object": "A toy catapult made from a game of cricket, on a stand. Its base is a strip of bright green cricket pitch with white crease lines, on four short cream feet. At the far, front end of the pitch stand three cream wooden stumps with two little bails on top, and on top of the middle stump is a small round cream cup. At the near, back end of the pitch is a big red spring hinge, and fixed to it by its handle is the throwing arm: one chunky pale willow cricket bat with a red rubber grip, standing up from the hinge. At the back of the base are two cream hand grips.",
+      "works": "Pull the bat back against its spring hinge; let go and the bat swings forward and whacks the shot off the stumps.",
+      "loaded": "a glossy red cricket ball of water with a white seam sits in the little cup on top of the stumps, and the bat is pulled back toward the lower right, ready to swing.",
+      "behind": "From behind we see, from bottom to top: the two cream hand grips at the back of the base gripped by the two hands, the big red spring hinge, the chunky willow cricket bat standing upright from the hinge with its flat face toward the stumps, the strip of green pitch with its white lines running up the picture, and at the far end the three cream stumps with their bails and the small cream cup on the middle stump. The cup is empty.",
+      "drawn": "the willow cricket bat is pulled right back and down toward the viewer, leaning far over the hand grips, so that its blade is now low at the bottom of the picture and large because it is near.",
+      "released": "the willow cricket bat has swung right forward, leaning far away from the viewer over the green pitch, its tip nearly touching the three stumps, and the two little bails have hopped up off the stumps.",
+      "ammo": "a glossy red cricket ball made of water, with a white stitched seam and one highlight"
+    },
+    {
+      "id": "goal_getter",
+      "status": "paint",
+      "noBand": true,
+      "object": "A toy football goal that is a giant sling, on a stand. Its frame is a chunky white football goal: two round posts and a crossbar, standing on a strip of bright green turf with white lines, on four short white feet. Hanging from the crossbar and the two posts, on the side nearest us, is a big stretchy pink goal net: the net is the sling's pouch. On top of the crossbar sits a little black scoreboard with white dots. At the back of the turf base are two white hand grips.",
+      "works": "Pull the pink net back and it stretches; let go and the net snaps forward and flings the ball out through the goalmouth.",
+      "loaded": "the pink net is pulled back toward the lower right into a deep pocket, stretched tight from the posts and the crossbar, and in the pocket sits one glossy football made of water, white with blue patches.",
+      "behind": "From behind we see, from bottom to top: the two white hand grips at the back of the green turf base gripped by the two hands, the strip of green turf, and the white goal standing across the picture, its two posts at the left and the right and its crossbar at the top with the little black scoreboard on it. The pink net hangs slack and empty from the crossbar and the two posts on our side of the goal, sagging in soft folds, and through it we see the goalmouth.",
+      "drawn": "the pink net is pulled far back toward the viewer into one deep, tight pocket, like a cone, stretched from the crossbar and both posts, with its empty tip low in the picture just above the hand grips and large because it is near.",
+      "released": "the pink net has snapped forward through the goalmouth and now bulges out on the far side of the goal, away from the viewer, like a sail full of wind, and the little scoreboard on the crossbar has tipped forward.",
+      "ammo": "a glossy football made of water, white with blue patches and one highlight"
+    },
+    {
+      "id": "strike_popper",
+      "status": "paint",
+      "object": "A toy springboard for bowling pins, on a stand. Its base is a chunky red box on four short feet, with two red hand grips at the back. On the base lies a bright blue springboard: it is hinged to the base at its back end, and its front end is held up in the air by one fat silver coil spring, so the board slopes upward toward the front. Ten small white bowling pins with red stripes stand on the board in a triangle. At the very front tip of the board is a round red cup. Out of the back of the base sticks a steel rod with a big round red pull-knob.",
+      "works": "Pull the red knob back and the board is drawn down flat and the spring squashes; let go and the board springs up, the pins jump and the shot flies from the cup.",
+      "loaded": "one pin-shaped white balloon with a red stripe sits in the red cup at the tip of the board.",
+      "behind": "From behind we see, from bottom to top: the big round red pull-knob nearest the viewer on its steel rod, the two red hand grips of the red base gripped by the two hands, then the bright blue springboard sloping up and away from us with the ten white bowling pins standing on it in a triangle, the fat silver coil spring under its far end, and at the board's far tip, at the top of the picture, the round red cup. The cup is empty.",
+      "drawn": "the red pull-knob has been pulled a long way back toward the bottom of the picture, the blue springboard is drawn down flat on the red base with the silver spring squashed flat under it, so the board's tip and its empty red cup are lower in the picture, and the ten pins lean back.",
+      "released": "the blue springboard has sprung up steeply, its far tip and the empty red cup much higher in the picture than at rest, the silver spring is stretched long, the red knob is pushed right in, and the ten white pins have hopped up into the air above the board.",
+      "ammo": "a pin-shaped white water balloon with two red stripes round its neck, shaded pale blue so it is not pure white"
     }
   ]
 }
