@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest';
+
+import { metreOf } from '../../src/audio/orchestra/metre';
+import { SCORES } from '../../src/audio/scores';
+import { FULL_BAND_BY_SPLATS } from '../../src/scenes/carnival/music/music.data';
+import { voiceFor } from '../../src/scenes/carnival/music/voiceFor';
+import {
+  CARNIVAL_BARS,
+  cageUrgency,
+  carnivalProgramme,
+  carnivalStageAt,
+  listenSource,
+  stageStarts,
+} from '../../src/scenes/listen/carnivalProgramme';
+import { extraRow, listenLayout } from '../../src/scenes/listen/listenLayout';
+
+const GARDEN_BAR = 2.5;
+const GARDEN_BEAT = 0.625;
+
+describe("the listening page's Carnival programme", () => {
+  const cues = carnivalProgramme(GARDEN_BAR, GARDEN_BEAT);
+  const at = (kind: string) => cues.filter((c) => c.kind === kind);
+
+  it('is in time order, and grows the band from one musician to the whole earned band', () => {
+    expect(cues.map((c) => c.at)).toEqual([...cues.map((c) => c.at)].sort((a, b) => a - b));
+    expect(at('splat').length).toBeGreaterThanOrEqual(FULL_BAND_BY_SPLATS);
+    expect(at('clear').map((c) => c.wave)).toEqual([1, 2, 3, 4, 5]);
+    expect(at('hurt')).toHaveLength(1);
+  });
+  it('splashes off the beat on purpose, through every voice', () => {
+    const voices = new Set(at('splat').map((c) => (c.source ? voiceFor(c.source) : '')));
+    expect(voices).toEqual(new Set(['soft', 'hard', 'treasure', 'air', 'sneak', 'heavy']));
+    const s = stageStarts(GARDEN_BAR);
+    const first = at('splat')[0]?.at ?? 0;
+    expect(((first - s.waves) / (GARDEN_BEAT / 2)) % 1).toBeGreaterThan(0.2);
+    expect(voiceFor(listenSource(0, 0))).toBe('soft');
+  });
+  it('plays the boss as a drum duet down to nothing, then the last blow, the cage and the burst', () => {
+    const shares = at('bossHit').map((c) => c.share ?? 1);
+    expect(shares[0]).toBeGreaterThan(0.9);
+    expect([...shares].sort((a, b) => b - a)).toEqual(shares);
+    expect(new Set(at('bossHit').map((c) => c.hit))).toEqual(new Set(['body', 'weak', 'muted']));
+    const order = ['final', 'cage', 'crack', 'burst', 'rollCall', 'end', 'done'];
+    const firsts = order.map((k) => at(k)[0]?.at ?? -1);
+    expect([...firsts].sort((a, b) => a - b)).toEqual(firsts);
+    expect(at('crack')).toHaveLength(2);
+    const burst = at('burst')[0]?.at ?? 0;
+    expect((at('rollCall')[0]?.at ?? 0) - burst).toBeCloseTo(2.68, 2);
+    expect((at('end')[0]?.at ?? 0) - burst).toBeCloseTo(4.75, 2);
+  });
+  it('names each stage and runs the cage from calm to racing', () => {
+    const s = stageStarts(GARDEN_BAR);
+    expect(carnivalStageAt(0, GARDEN_BAR)).toBe('hum');
+    expect(carnivalStageAt(s.waves + 1, GARDEN_BAR)).toBe('waves');
+    expect(carnivalStageAt(s.boss + 1, GARDEN_BAR)).toBe('boss');
+    expect(carnivalStageAt(s.cage + 1, GARDEN_BAR)).toBe('cage');
+    expect(carnivalStageAt(s.burst + 1, GARDEN_BAR)).toBe('burst');
+    expect(carnivalStageAt(s.burst + 9, GARDEN_BAR)).toBe('seam');
+    expect(cageUrgency(s.cage, GARDEN_BAR)).toBe(0);
+    expect(cageUrgency(s.burst, GARDEN_BAR)).toBe(1);
+    expect(CARNIVAL_BARS.waves).toBe(8);
+  });
+  it('is under a minute and a quarter in every world', () => {
+    for (const score of SCORES) {
+      const m = metreOf(score, score.bpm);
+      const all = carnivalProgramme(m.stepsPerBar * m.stepSeconds, m.beatSeconds);
+      expect(all.at(-1)?.kind).toBe('done');
+      expect(all.at(-1)?.at ?? 99).toBeLessThan(75);
+    }
+  });
+  it('fits its three extra buttons in any view', () => {
+    for (const portrait of [true, false]) {
+      const layout = listenLayout({ top: 0, left: 0, portrait });
+      const width = portrait ? 720 : 1280;
+      const row = extraRow(layout, width);
+      expect(row.spacing * 2 + row.width).toBeLessThanOrEqual(width);
+      expect(row.spacing).toBeGreaterThan(row.width);
+    }
+  });
+});

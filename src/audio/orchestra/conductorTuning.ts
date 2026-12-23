@@ -64,10 +64,15 @@ export interface StingerOptions {
   readonly tonic?: boolean;
   /** 0–1: play through the guitar amp (a rock band's lead guitar fanfare). */
   readonly drive?: number;
+  /** The channel to play on (it must exist already for its own route to hold), else the stingers' own. */
+  readonly channel?: string;
 }
 
 export const STINGER_CHANNEL = 'stinger';
 export const STINGER_AMP_CHANNEL = 'stinger:amp';
+/** A stinger channel spared the band's duress and trim: a cue that stays clear over a muffled band. */
+export const CLEAR_CHANNEL = 'stinger:clear';
+export const CLEAR_ROUTE = { bypassDuck: true, delaySend: false, clear: true } as const;
 
 /**
  * The instrument that answers a squirt. A held part always answers in its own

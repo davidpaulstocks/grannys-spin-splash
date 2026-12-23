@@ -4,6 +4,7 @@
  * (is a round running, which step is next, when does it fall).
  */
 
+import { chordPitches } from '../asmr/chordTones';
 import { resolveScore } from '../scores';
 import type { Conductor } from './Conductor';
 import type { OrchestraGraph } from './OrchestraGraph';
@@ -62,6 +63,33 @@ export class OrchestraCore {
       earliest: live.ctx.currentTime + CUE_MIN_LEAD_SECONDS,
     });
     return true;
+  }
+
+  /**
+   * Like `cue`, for notes over a band that may already have landed its closing chord (its clock stopped):
+   * they fall a moment from now, unquantised, the step given is the clock's last. False when no band is seated.
+   */
+  ringCue(play: (live: Live, at: CueAt) => void): boolean {
+    const { _ctx: ctx, _graph: graph, _conductor: conductor } = this;
+    if (!ctx || !graph || !conductor) return false;
+    const time = ctx.currentTime + CUE_MIN_LEAD_SECONDS;
+    const origin = this._clock.origin;
+    const step = Math.max(0, this._clock.step - 1);
+    play({ ctx, graph, conductor }, { step, time, prevTime: time, origin, earliest: time });
+    return true;
+  }
+
+  /** Position within the current beat, 0..1 (a beat is `stepsPerBeat` steps in any metre). */
+  beatPhase(): number {
+    const live = this._live();
+    if (!live) return 0;
+    const beats = (live.ctx.currentTime - this._clock.origin) / live.conductor.metre.beatSeconds;
+    return beats - Math.floor(beats);
+  }
+
+  /** Every MIDI pitch of the chord sounding now, low to high, so a splash can be tuned to it; empty before a round. */
+  currentChordPitches(): number[] {
+    return this._conductor ? chordPitches(this._conductor.chordAt(this._clock.step)) : [];
   }
 
   /** The next step a moment from now (on a multiple of `grid` steps), and the audio time it falls on. */

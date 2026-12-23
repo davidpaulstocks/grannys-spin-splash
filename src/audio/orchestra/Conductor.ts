@@ -249,7 +249,7 @@ export class Conductor {
       (options.tone === undefined ? 0 : stackedTone(harmony, options.tone, options.floor ?? 60));
     const dest = options.drive
       ? graph.channel(STINGER_AMP_CHANNEL, 0, 1, options.drive)
-      : graph.channel(STINGER_CHANNEL, 0, 1);
+      : graph.channel(options.channel ?? STINGER_CHANNEL, 0, 1);
     this._bank.play(ctx, dest, instrument, midi, time, {
       gain: options.gain,
       ...(options.holdSeconds === undefined ? {} : { holdSeconds: options.holdSeconds }),

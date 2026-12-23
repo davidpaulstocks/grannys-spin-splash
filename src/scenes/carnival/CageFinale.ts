@@ -106,7 +106,7 @@ export class CageFinale {
       this._broke = idx + 1;
       this._h.fx.kick(true);
       waterSound.impact('metal', 0, 1);
-      this._h.audio.accent('combo', 2 + idx);
+      this._h.audio.crack(2 + idx);
       this._h.state.freezeMs = Math.max(this._h.state.freezeMs, CAGE.crackStopMs);
     }
     this.shakePx = 6;
@@ -144,10 +144,12 @@ export class CageFinale {
     const k = climaxShake(fill);
     this.shakePx = SHAKE_MAX_PX * k;
     arc.setCower(1);
+    const band = this._h.audio.cage(Math.max(fill, this._t / CAGE.finalAutoMs));
     this._beat -= dtS * 1000;
     if (this._beat <= 0) {
       this._beat = heartbeatGap(fill);
-      waterSound.impact('skin', 0, 0.7 + 0.3 * fill);
+      // The band plays the heartbeat on its own beat; with no band the cage keeps its own.
+      if (!band) waterSound.impact('skin', 0, 0.7 + 0.3 * fill);
     }
     if (fill >= 1) this._burst(arc, c);
   }
@@ -155,7 +157,8 @@ export class CageFinale {
   private _stageUp(stage: number): void {
     this._stage = stage;
     waterSound.impact('metal', 0, 0.5 + 0.08 * stage);
-    this._h.audio.accent('combo', Math.min(5, stage));
+    // The last stage is the burst, which has its own music.
+    if (stage < CAGE.crackStages) this._h.audio.crack(Math.min(5, stage));
     this._h.fx.kick(stage >= 4);
     this._h.state.freezeMs = Math.max(this._h.state.freezeMs, 40);
   }
@@ -171,7 +174,7 @@ export class CageFinale {
     this._vis.hide();
     this._vis.setCracks(c.x, c.y, c.r * 1.6, c.r * 2, 0);
     this.shakePx = 0;
-    this._h.audio.accent('full', 5);
+    this._h.audio.burst();
     this._h.drama()?.play(CAGE_BURST);
     this._h.scene.tweens.addCounter({
       from: 1,

@@ -185,7 +185,7 @@ export class WinMoment {
       p.fx.ring(s.x, s.y - s.h / 2, 2.2);
       p.fx.confetti(s.x, s.y - s.h / 2, 16, 0.7);
       winSound.stamp();
-      this._h.audio.accent('full', 5);
+      this._h.audio.rollCall();
       this._h.fx().kick(false);
     }
     p.hero.update(f, t);

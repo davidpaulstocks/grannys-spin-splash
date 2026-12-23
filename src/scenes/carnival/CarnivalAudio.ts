@@ -1,6 +1,7 @@
 /**
  * The carnival's sound: the place's band is earned and kept (see `music/`), every splat sings one note on the
- * band's own instruments, the boss is a drum duet, and between worlds the music never stops.
+ * band's own instruments, the boss is a drum duet, the cage is a heartbeat under a muffled band, its burst the
+ * world's own Splash Frenzy onto the closing chord, and between worlds the music never stops.
  */
 
 import { audioBus } from '../../audio/AudioBus';
@@ -8,12 +9,13 @@ import { audioOrchestra, BAND_BUS } from '../../audio/AudioOrchestra';
 import { waterSound } from '../../audio/WaterSound';
 import { resolveScore } from '../../audio/scores';
 import { LOW_POWER } from '../../config';
+import { saveManager } from '../../systems/SaveManager';
 import { TEST_LINKS_ENABLED } from '../../systems/testSave';
-import type { CarnivalBoss } from './CarnivalBoss';
 import { activeMusic, forcedWatch, setActiveMusic } from './music/active';
 import { CarnivalMusic } from './music/CarnivalMusic';
+import { cadenceAfterBurstMs, rollCallPlaces } from './music/climaxTiming';
 import { BAND_TRIM } from './music/music.data';
-import { beginSeam, endSeam } from './music/seam';
+import { beginSeam, endSeam, seamAfterChord } from './music/seam';
 import type { MusicWatch } from './music/musicWatch';
 import type { SplatSource } from './music/voiceFor';
 
@@ -32,8 +34,9 @@ let pendingStop: ReturnType<typeof setTimeout> | null = null;
 export class CarnivalAudio {
   private readonly _music = new CarnivalMusic(audioOrchestra, LOW_POWER);
   private _on = false;
+  private _placeId = '';
   private _starting: ReturnType<typeof setTimeout> | null = null;
-  /** The climax: the band is silent but for the heartbeat the cage plays. */
+  /** The climax: the band is muffled and light, under the heartbeat the cage plays. */
   hush = false;
 
   /** Starts the place's music: its bed and the hum of its tune at once, its band as the player earns it (silent until the browser lets sound start). */
@@ -43,12 +46,13 @@ export class CarnivalAudio {
     if (pendingStop !== null) clearTimeout(pendingStop);
     pendingStop = null;
     endSeam();
+    this._placeId = worldId;
     const lineup = resolveScore(worldId).lineup.length;
     const seats = this._music.seats(lineup);
     const pans = Array.from({ length: seats }, (_, i) =>
       seats > 1 ? (i / (seats - 1) - 0.5) * PAN_SPREAD : 0,
     );
-    this._music.onTrim = (level) => audioBus.setBusLevel(BAND_BUS, level, BAND_TRIM.ms);
+    this._music.climax.onCadence = seamAfterChord;
     this._music.start(worldId, lineup);
     setActiveMusic(this._music);
     if (import.meta.env.DEV || TEST_LINKS_ENABLED)
@@ -76,7 +80,12 @@ export class CarnivalAudio {
   }
 
   /** A hit on the boss: his body is the bass drum, his weak point the timpani; a hit while he cannot be hurt a dull knock. */
-  bossHit(kind: 'body' | 'weak' | 'muted', boss: CarnivalBoss, x: number, width: number): void {
+  bossHit(
+    kind: 'body' | 'weak' | 'muted',
+    boss: { readonly hp: number; readonly maxHp: number },
+    x: number,
+    width: number,
+  ): void {
     this._music.bossHit(kind, boss.hp / Math.max(1, boss.maxHp));
     waterSound.splash(Math.max(-1, Math.min(1, (x / width) * 2 - 1)));
   }
@@ -84,6 +93,27 @@ export class CarnivalAudio {
   /** The last blow: a held breath, then the crash, the drums and the home chord. */
   bossFinal(): void {
     this._music.bossFinal();
+  }
+
+  /** The cage's urgency each frame (0 calm to 1 racing): true when the band plays its heartbeat (else the caller keeps its own). */
+  cage(urgency: number): boolean {
+    return this._music.climax.cage(urgency);
+  }
+
+  /** A crack of the cage's bars, or a padlock bursting off: the next note of the tune on the caged singer. */
+  crack(fallbackLevel: number): void {
+    if (!this._music.climax.crack()) this.accent('combo', fallbackLevel);
+  }
+
+  /** The cage bursts: the fanfare, the whole band in the world's Splash Frenzy, the singer carrying the tune home onto the closing chord. */
+  burst(): void {
+    if (!this._music.burst(cadenceAfterBurstMs())) this.accent('full', 5);
+  }
+
+  /** The singer joins the collection: everyone freed so far plays one note in turn, ending on the new one (`places` overrides the album). */
+  rollCall(places?: readonly string[]): void {
+    const order = places ?? rollCallPlaces(saveManager.load(), this._placeId);
+    if (!this._music.climax.rollCall(order)) this.accent('full', 5);
   }
 
   /** A shot leaves the muzzle. */
