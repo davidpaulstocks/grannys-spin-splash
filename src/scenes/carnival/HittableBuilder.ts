@@ -44,7 +44,7 @@ export class HittableBuilder {
       .sort((a, b) => (b.def.kind === 'blocker' ? 1 : 0) - (a.def.kind === 'blocker' ? 1 : 0));
     for (const t of ordered) put(t.id, 'target', t.x, t.y, t.hitRadius, t);
     for (const m of boss?.missiles ?? [])
-      if (m.on) put(m.id, 'missile', m.x, m.y, MISSILE_HIT_PX, m);
+      if (m.on) put(m.id, 'missile', m.x, m.y, m.hitR || MISSILE_HIT_PX, m);
     if (cage) put(CAGE_HIT_ID, 'cage', cage.x, cage.y, cage.r, null);
     return this._slots.slice(0, n);
   }

@@ -1,30 +1,57 @@
-/** A boss's attack rhythm: the tell, the pattern chosen, the missiles leaving one by one. With jeopardy on, only the planned ones are aimed at Granny. */
+/**
+ * A boss's attack rhythm: the tell (the stage heats up and the body winds up), the pattern chosen,
+ * and the missiles leaving the boss's hand one by one as its body makes its strike. With jeopardy
+ * on, only the planned ones are aimed at Granny; each missile's flight is planned as it is thrown
+ * (ammo/ammoRules.ts), so its warning never falls under what the world's tier asks.
+ */
 
-import { COLOUR } from '../../utils/colour';
+import { view } from '../../utils/view';
 import type { BossAttack, BossPhase } from './boss.data';
 import type { BossHost } from './bossHost.types';
 import type { BossMissiles } from './BossMissiles';
 import { launchesFor, pickAttack, type MissileLaunch } from './bossRules';
+import { heatUp } from './bosses/BossHeat';
+import type { BossMoves } from './bosses/moves/BossMoves';
+import { releaseS } from './bosses/moves/bossMoveRules';
 import type { CarnivalTarget } from './CarnivalTarget';
+import { FLOOR_UP_PX, handsPoint, planFlight, probeTier, type StageBox } from './ammo/ammoRules';
+import { playRecipe } from './ammo/ammoSound';
+import { HEAT_SOUND } from './ammo/ammoSounds.data';
+import type { FlightSpec } from './ammo/ammo.types';
+import { landingX } from './jeopardy/jeopardyRules';
 import { activeJeopardy } from './jeopardy/jeopardyRuntime';
+import { playBottom } from './playArea';
 
 type Launch = MissileLaunch & { aimed?: boolean };
 
 const FIRST_ATTACK_MS = 1200;
+/** The tell's heat at the screen's edges: a little more each phase. */
+const TELL_HEAT = { base: 0.5, perPhase: 0.12 } as const;
+/** With hearts off, a missile's warning is at least this, s (there is no tier to ask). */
+const PLAIN_TELEGRAPH_S = 0.9;
+/** A missile that is not aimed lands at least this far inside the stage's sides, px. */
+const SIDE_PAD_PX = 44;
+const SKY_PAD_PX = 16;
 
 export class BossAttacks {
   /** Ms of tell left (above 0 while it winds up). */
   tell = 0;
+  /** How long the tell that is running lasts, ms. */
+  tellMs = 1;
   private _attackAt = FIRST_ATTACK_MS;
   private _now: BossAttack | null = null;
-  private _pending: Launch[] = [];
+  private _pending: { delayS: number; flight: FlightSpec }[] = [];
   private _clock = 0;
   private _last: BossAttack['id'] | null = null;
+  private _thrown = 0;
 
   constructor(
     private readonly _h: BossHost,
     private readonly _pool: BossMissiles,
     private readonly _target: CarnivalTarget,
+    private readonly _moves: BossMoves,
+    /** The world's number on the journey, 1-based (the first world's warning has its own floor). */
+    private readonly _world: number,
   ) {}
 
   /** The first attack comes `ms` after the boss's clock `now`; nothing already planned is thrown. */
@@ -32,6 +59,7 @@ export class BossAttacks {
     this._pending = [];
     this.tell = 0;
     this._attackAt = at;
+    this._moves.reset();
   }
 
   /** One frame of the fight: `ms` is the fight's clock, `phaseIdx` the boss phase (0 to 2). */
@@ -49,32 +77,79 @@ export class BossAttacks {
       this._now = a;
       this._last = a.id;
       this.tell = phase.tellMs;
-      this._h.fx.ring(t.x, t.y, 2, activeJeopardy() ? COLOUR.heatOrange : COLOUR.danger);
+      this.tellMs = phase.tellMs;
+      // The stage heats up and the body winds up: never a dim.
+      heatUp(this._h.scene, {
+        peak: TELL_HEAT.base + TELL_HEAT.perPhase * phaseIdx,
+        riseMs: phase.tellMs,
+        holdMs: 140,
+        fallMs: 380,
+        rumble: true,
+      });
+      playRecipe(HEAT_SOUND.windup, 1, (t.x - view.centreX) / (view.width / 2));
+      this._moves.windup(phase.tellMs);
       this._attackAt = ms + phase.gapMs + phase.tellMs;
     }
     this._clock += dt;
     for (let i = this._pending.length - 1; i >= 0; i--) {
       const l = this._pending[i];
       if (l && this._clock >= l.delayS) {
-        this._pool.launch(l.x, l.y, l.vx, l.vy, l.aimed ?? true);
+        this._pool.launch(l.flight);
         this._pending.splice(i, 1);
       }
     }
   }
 
+  private _box(): StageBox {
+    const b = this._h.bounds();
+    return { left: b.left, right: b.right, top: b.top, lineY: playBottom(), bottom: view.bottom };
+  }
+
   private _launch(a: BossAttack, phaseIdx: number): void {
     const t = this._target;
+    const j = activeJeopardy();
     const aim = this._h.aimPoint();
-    const raw = launchesFor(
-      a,
-      t.x,
-      t.y + t.size * 0.2,
-      aim.x,
-      aim.y,
-      this._h.bounds(),
-      this._h.rng,
-    );
-    this._pending = activeJeopardy()?.plan(raw, phaseIdx, aim.x) ?? raw;
+    const box = this._box();
+    const def = this._pool.def;
+    this._moves.strike();
+    const raw = launchesFor(a, t.x, t.y, aim.x, aim.y, this._h.bounds(), this._h.rng);
+    const planned: Launch[] = j?.plan(raw, phaseIdx, aim.x) ?? raw;
+    const tier = j
+      ? probeTier((r, p, x) => j.plan(r as MissileLaunch[], p, x), phaseIdx, aim.x, box.lineY)
+      : { telegraphS: PLAIN_TELEGRAPH_S, speed: 1 };
+    const hands = handsPoint(j?.grannyX() ?? aim.x, view.bottom);
+    const floorY = view.bottom - FLOOR_UP_PX;
+    const n = planned.length;
+    this._pending = planned.map((l, i) => {
+      const aimed = j ? l.aimed === true : false;
+      // Rain falls from the sky in its own time; everything else leaves the boss's hand as its body strikes.
+      const fromSky = a.id === 'rain';
+      const delayS = fromSky ? l.delayS : releaseS(def.strike, i, n);
+      // Rain starts just under the top strip, clear of the coin counter and the hearts.
+      const from = fromSky
+        ? { x: l.x, y: Math.max(l.y, box.top + SKY_PAD_PX) }
+        : this._moves.handAt(delayS);
+      const landX = landingX(l, floorY) ?? l.x;
+      const to = aimed
+        ? { x: hands.x + (landX - aim.x), y: hands.y }
+        : {
+            x: Math.min(box.right - SIDE_PAD_PX, Math.max(box.left + SIDE_PAD_PX, landX)),
+            y: floorY,
+          };
+      const flight = planFlight({
+        from,
+        to,
+        aimed,
+        motion: def.motion,
+        amp: def.amp,
+        speed: a.speed * tier.speed,
+        tier: { telegraphS: tier.telegraphS, world: this._world },
+        box,
+        side: (this._thrown++ + i) % 2 === 0 ? 1 : -1,
+        seed: (i * 0.37) % 1,
+      });
+      return { delayS, flight };
+    });
     this._clock = 0;
   }
 }

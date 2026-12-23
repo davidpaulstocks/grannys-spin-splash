@@ -1,5 +1,7 @@
 /** Pure rules for the painted launchers: which blasters have one, and how the picture follows the pull. */
 
+import { launcherFrame, type Ties } from './frameRules';
+
 /** How much shorter the picture is drawn at a full pull (the frame sinks toward the hands). */
 export const PULL_SQUASH = 0.16;
 /** How much wider it is drawn at a full pull (squash and stretch: the arms bow out). */
@@ -43,11 +45,18 @@ export function launcherForks(
   return { l: { x: f[0], y: f[1] }, r: { x: f[2], y: f[3] } };
 }
 
-/** The launcher picture of a blaster, or null when it has none (the rear-view blaster is used instead). */
+/**
+ * The launcher picture of a blaster, or null when it has none (the rear-view blaster is used instead).
+ * A launcher painted as three frames (`states`: [headroom, muzzle]) gives its empty rest frame, with
+ * `top`, the room above it as a share of the picture's height; one with only its loaded picture gives that.
+ */
 export function launcherArt(
   gunId: string,
   table: Readonly<Record<string, number>>,
-): { key: string; path: string; muzzleX: number } | null {
+  states: Readonly<Record<string, readonly [number, number]>> = {},
+): { key: string; path: string; muzzleX: number; top?: number } | null {
+  const s = states[gunId];
+  if (s) return { ...launcherFrame(gunId, 'a'), muzzleX: s[1], top: s[0] };
   const x = table[gunId];
   if (x === undefined) return null;
   return {
@@ -55,4 +64,16 @@ export function launcherArt(
     path: `sprites/rig/launchers/${gunId}.webp`,
     muzzleX: x,
   };
+}
+
+/** The three frames of a launcher painted without its band (where each is tied, the room above), or null when it has one picture. */
+export function launcherStates(
+  gunId: string,
+  states: Readonly<Record<string, readonly [number, number]>>,
+  forks: Readonly<Record<'a' | 'b' | 'c', Readonly<Record<string, Ties>>>>,
+): { gunId: string; top: number; ties: readonly [Ties, Ties, Ties] } | null {
+  const s = states[gunId];
+  const a = forks.a[gunId];
+  if (!s || !a) return null;
+  return { gunId, top: s[0], ties: [a, forks.b[gunId] ?? a, forks.c[gunId] ?? a] };
 }

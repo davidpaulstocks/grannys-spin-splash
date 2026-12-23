@@ -5,11 +5,9 @@
  * ends the run: a landed missile only costs coins or silences a musician for a moment.
  */
 
-import Phaser from 'phaser';
-
 import { COLOUR } from '../../utils/colour';
-import { view } from '../../utils/view';
-import { stepMotion, type Bounds } from './behaviours';
+import { ammoFor } from './ammo/bossAmmo.data';
+import type { Bounds } from './behaviours';
 import {
   BODY_DAMAGE,
   BOSS_COIN_SHOWER,
@@ -20,8 +18,9 @@ import {
 } from './boss.data';
 import { bossRowFor } from './bosses/placeBossRules';
 import { bossHp, onWeakPoint, phaseIndex, weakPoint } from './bossRules';
-import { bossMinCentreY } from './bossBarRules';
-import { ART } from './carnivalArt';
+import { heatUp } from './bosses/BossHeat';
+import { BossMoves } from './bosses/moves/BossMoves';
+import { bodyBeat, bossStage, restY } from './bosses/moves/bossStage';
 import type { CarnivalTarget } from './CarnivalTarget';
 import { BossMissiles, type Missile } from './BossMissiles';
 import { BossDamage } from './BossDamage';
@@ -31,6 +30,8 @@ import { BossDefeat } from './BossDefeat';
 import { BossAttacks } from './BossAttacks';
 import { BossTell } from './BossTell';
 import { villainOf } from './bosses/villains.data';
+import { worldNumber } from './jeopardy/jeopardyRules';
+import { activeJeopardy } from './jeopardy/jeopardyRuntime';
 import { gloatTakes } from './win/loss/gloatHook';
 
 export type { Missile, BossHost };
@@ -39,13 +40,12 @@ export type { Missile, BossHost };
 export type BossState = 'intro' | 'fight' | 'leave' | 'defeat' | 'rescue' | 'done';
 
 const INTRO_DROP_FROM = 1.4;
-const SPAN_SHARE = 0.22;
-const DIM_ALPHA = 0.4;
+/** The stage heats up as the boss comes down (it is never dimmed). */
+const INTRO_HEAT = { peak: 0.8, riseMs: 500, holdMs: 900, fallMs: 700 } as const;
 const DOWN_SHOUT_MS = 1500;
 const FIRST_ATTACK_MS = 1200;
 /** A retried phase leaves at least this much of the boss's patience, ms. */
 const RETRY_PATIENCE_MS = 20000;
-const DEPTH_DIM = 40;
 /** A boss who has waited too long leaves: how long his going takes, ms, and how fast he rises, px a second. */
 const LEAVE_MS = 1100;
 const LEAVE_PX_S = 900;
@@ -64,7 +64,7 @@ export class CarnivalBoss {
   private _age = 0;
   private readonly _atk: BossAttacks;
   readonly dmg: BossDamage;
-  private readonly _dim: Phaser.GameObjects.Image;
+  private readonly _moves: BossMoves;
   private readonly _tellSign: BossTell;
   private _defeatSeq: BossDefeat | null = null;
   private readonly _placeId: string;
@@ -90,11 +90,21 @@ export class CarnivalBoss {
     this.target.m.x = (b.left + b.right) / 2;
     this.target.m.y = b.top - this.target.size * INTRO_DROP_FROM;
     this.dmg = new BossDamage(_h.scene, _h.fx, this.target);
-    this._dim = _h.scene.add
-      .image(view.centreX, view.centreY, ART.dim)
-      .setDepth(DEPTH_DIM)
-      .setDisplaySize(view.width + 8, view.height + 8)
-      .setAlpha(0);
+    const ammo = ammoFor(placeId);
+    this._moves = new BossMoves(
+      this.target,
+      ammo.roam,
+      ammo.strike,
+      () => bossStage(_h.bounds(), this.target.size),
+      (x, y) => bodyBeat(_h.fx, ammo.glow, x, y),
+    );
+    // The move's turn and squash go on after the damage looks have placed the picture.
+    const look = this.target.onPlace;
+    this.target.onPlace = (img) => {
+      look?.(img);
+      this._moves.dress(img);
+    };
+    heatUp(_h.scene, INTRO_HEAT);
     this._show = new BossShow(
       _h.scene,
       placeId,
@@ -105,9 +115,11 @@ export class CarnivalBoss {
     );
     _h.hud.setClear(true);
     this._tellSign = new BossTell(_h.scene);
-    this.pool = new BossMissiles(_h.scene, (x) => _h.missileLanded(x));
+    this.pool = new BossMissiles(_h.scene, ammo, activeJeopardy() !== null, (x, aimed) =>
+      _h.missileLanded(x, aimed),
+    );
     this.missiles = this.pool.list;
-    this._atk = new BossAttacks(_h, this.pool, this.target);
+    this._atk = new BossAttacks(_h, this.pool, this.target, this._moves, worldNumber(placeId));
     // A painted villain announces itself with its name card instead.
     if (!villainOf(placeId)) _h.hud.shout('BOSS!', '#E5383B', BOSS_INTRO_MS - 300);
     _h.fx.kick(true);
@@ -141,10 +153,11 @@ export class CarnivalBoss {
 
   /** A missile was shot down. */
   shootDown(m: Missile): void {
-    this.pool.remove(m);
-    // A harmless pop: water, a gold ring and a few coins.
-    this._h.fx.splash(m.x, m.y, 10, 1.2, COLOUR.waterBlue);
-    this._h.fx.ring(m.x, m.y, 1.2, COLOUR.sunnyGold);
+    const { x, y } = m;
+    this.pool.pop(m);
+    // A harmless pop: water, a ring in the missile's own colour and a few coins.
+    this._h.fx.splash(x, y, 6, 1.1, COLOUR.waterBlue);
+    this._h.fx.ring(x, y, 1.2, this.pool.def.glow);
     this._h.fx.coins(m.x, m.y, 3);
     this._h.fx.float(m.x, m.y - 30, 'Pop!', '#F5F2E8');
     this._h.pay(MISSILE_GOLD * (this._h.shotDown?.(m) ?? 1), m.x, m.y);
@@ -175,6 +188,7 @@ export class CarnivalBoss {
     this._show.defeat();
     this.pool.clear((m) => this._h.fx.splash(m.x, m.y, 5, 1));
     this.target.tell = false;
+    this._moves.release();
     this._defeatSeq = new BossDefeat(this.target, this._h.fx, this._placeId);
     this._h.hud.boss(this.name, 0);
     this._h.hud.shout('BOSS DOWN!', '#7FD9A8', DOWN_SHOUT_MS);
@@ -194,11 +208,7 @@ export class CarnivalBoss {
     if (!phase) return;
     if (this.state === 'intro') this._intro(b, dt);
     else if (this.state === 'fight') {
-      stepMotion('hover', t.m, dt * phase.moveScale, b, 100, t.size);
-      t.m.x =
-        (b.left + b.right) / 2 +
-        Math.sin(this._age * 0.7 * phase.moveScale) * (b.right - b.left) * SPAN_SHARE;
-      t.m.y = Math.max(t.m.y, bossMinCentreY(view.top, t.size));
+      this._moves.update(dt, phase.moveScale);
       this._atk.update(phase, this._phase, this._ms, dt);
       this._h.hud.boss(this.name, this.hp / this.maxHp);
       if (this._ms > BOSS_GIVE_UP_MS) this._giveUp();
@@ -207,7 +217,9 @@ export class CarnivalBoss {
     else if (this.state === 'rescue') this._rescue();
     this.dmg.update(dt, this.hp / this.maxHp, this.state === 'fight', this.weakNow());
     this._show.update(dt, this.state === 'fight');
-    this._tellSign.follow(this.state === 'fight' && this._atk.tell > 0, t, this._ms);
+    const telling = this.state === 'fight' && this._atk.tell > 0;
+    this._tellSign.follow(telling, t, this._ms);
+    this.pool.tell(telling, 1 - this._atk.tell / this._atk.tellMs, t, this._ms);
     this.pool.step(dt, this._age);
   }
 
@@ -221,13 +233,10 @@ export class CarnivalBoss {
           0.05 *
             Math.sin((this._ms - BOSS_INTRO_MS * 0.55) * 0.02) *
             Math.max(0, 1 - this._ms / BOSS_INTRO_MS);
-    const restY = Math.max(b.top + (b.bottom - b.top) * 0.36, bossMinCentreY(view.top, t.size));
+    const rest = restY(b, t.size);
     const fromY = b.top - t.size * INTRO_DROP_FROM;
-    t.m.y = fromY + (restY - fromY) * bounce;
+    t.m.y = fromY + (rest - fromY) * bounce;
     this._show.intro(this._ms / BOSS_INTRO_MS);
-    this._dim.setAlpha(
-      DIM_ALPHA * Math.min(1, this._ms / 400) * Math.min(1, (BOSS_INTRO_MS - this._ms) / 400),
-    );
     if (this._ms > BOSS_INTRO_MS * 0.55 && this._ms - dt * 1000 <= BOSS_INTRO_MS * 0.55) {
       this._h.fx.kick(true);
       this._h.fx.ring(t.x, t.y, 4, COLOUR.cloud);
@@ -236,7 +245,6 @@ export class CarnivalBoss {
       this.state = 'fight';
       this._ms = 0;
       this._atk.reset(FIRST_ATTACK_MS);
-      this._dim.setAlpha(0);
     }
   }
 
@@ -280,7 +288,7 @@ export class CarnivalBoss {
   destroy(): void {
     this.dmg.destroy();
     this._show.destroy();
-    this._dim.destroy();
+    this._moves.release();
     this._h.hud.setClear(false);
     this._tellSign.destroy();
     this._defeatSeq?.destroy();
