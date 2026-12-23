@@ -10,8 +10,7 @@ import { paintGlassTint, paintInside, type Bulb } from './paintSkins';
 import { RING, SHAPES, type ShapeDef } from './shapes.data';
 
 export const LIGHT = { x: Math.SQRT1_2, y: -Math.SQRT1_2 } as const;
-const LIGHT_ANGLE = -Math.PI / 4;
-const GOLD = 0xffc93c;
+const LIGHT_ANGLE = -Math.PI / 4, GOLD = 0xffc93c;
 /** How solid the glass is in its clear middle, half way out and at its thick edge: the world shows through the middle. */
 const GLASS = { clear: 0.46, mid: 0.66, edge: 0.9 } as const;
 
