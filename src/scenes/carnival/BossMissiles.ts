@@ -1,97 +1,167 @@
-/** The boss's missile pool: launched from attack patterns, shot down by water or landing by Granny (never the end of the run). */
+/**
+ * The boss's missile pool. Each boss throws its own painted thing in its own way (ammo/): a missile
+ * flies a planned curve to the play line and then, if it is aimed at Granny, charges at her hands;
+ * the harmless ones fall wide, smaller and paler. Water can knock any of them down. What a landed
+ * one does to Granny is not decided or shown here: this only says where and when it landed.
+ */
 
 import type Phaser from 'phaser';
 
 import { BAKED_SCALE } from '../../utils/bake';
-import { view } from '../../utils/view';
-import { MISSILE_CAP, MISSILE_SIZE } from './boss.data';
+import { COLOUR } from '../../utils/colour';
+import { MISSILE_CAP } from './boss.data';
 import { BOMB_ART } from './bossBombArt';
 import { ART } from './carnivalArt';
-import { COLOUR } from '../../utils/colour';
-import { MissileWarnings } from './MissileWarnings';
-import { JeopardyWarnings } from './jeopardy/JeopardyWarnings';
-import { lineSpeed } from './jeopardy/jeopardyRules';
-import { activeJeopardy } from './jeopardy/jeopardyRuntime';
-import { playBottom } from './playArea';
+import { AmmoBits } from './ammo/AmmoBits';
+import { AMMO_ART, ammoTexture, bakeAmmoArt } from './ammo/ammoArt';
+import { bounceSquash } from './ammo/ammoMotion';
+import { flightAt, hitRadius, lookFor, sizeAt, turnAt } from './ammo/ammoRules';
+import { playRecipe, playThrow } from './ammo/ammoSound';
+import { POP_SOUND, THROW_SOUND } from './ammo/ammoSounds.data';
+import { heldPose } from './ammo/ammoTell';
+import { AmmoWarnings } from './ammo/AmmoWarnings';
+import type { AmmoDef, FlightSpec } from './ammo/ammo.types';
+import type { AmmoId } from './ammo/bossAmmo.data';
 
 export interface Missile {
   img: Phaser.GameObjects.Image;
-  /** The lit fuse's spark. */
-  spark: Phaser.GameObjects.Image;
+  /** The danger glow behind one that can hurt. */
+  halo: Phaser.GameObjects.Image;
   on: boolean;
   x: number;
   y: number;
+  /** What the rest of the game reads as its speed: `vy` is set so the time to the play line comes out right. */
   vx: number;
   vy: number;
-  wait: number;
   id: number;
   /** Aimed at Granny (jeopardy): the only kind that can hurt her and the only kind that gets a warning. */
   aimed: boolean;
+  /** Can cost something if it lands: the aimed ones with hearts on, every one with them off. */
+  threat: boolean;
+  /** How close a bolt must come, px. */
+  hitR: number;
+  flight: FlightSpec;
+  /** Seconds since it left. */
+  t: number;
+  flip: boolean;
+  sizePx: number;
+  rot: number;
 }
 
 const DEPTH = 22;
-const LAND_PAD_PX = 50;
-const PULSE = 0.12;
-const OFF_SIDE_PX = 80;
-const WOBBLE = 0.22;
-const WOBBLE_SPEED = 9;
-const SPARK_DX = 20;
-const SPARK_DY = -40;
-const PULSE_SPEED = 14;
-const SIZE_BOOST = 1.4;
+/** A missile charging at Granny's hands is drawn over the blaster. */
+const DEPTH_DIVE = 44;
 const ID_BASE = 100000;
+const HALO_PULSE_HZ = 5;
+/** The lit fuse's spark on the baked bomb, as shares of its size from its middle. */
+const FUSE = { dx: 0.18, dy: -0.4 } as const;
+/** The held missile sits over the boss's shoulder, as shares of the boss's size from its middle. */
+const SHOULDER = { x: -0.34, y: -0.3 } as const;
+const NO_FLIGHT: FlightSpec = {
+  from: { x: 0, y: 0 },
+  via: { x: 0, y: 0 },
+  entry: { x: 0, y: 0 },
+  to: { x: 0, y: 0 },
+  warnS: 1,
+  diveS: 1,
+  aimed: false,
+  reachPx: 0,
+  side: 1,
+  seed: 0,
+};
 
 export class BossMissiles {
   readonly list: Missile[];
+  readonly bits: AmmoBits;
+  private readonly _warn: AmmoWarnings;
+  private readonly _texture: string;
+  private readonly _unit: number;
+  private readonly _held: Phaser.GameObjects.Image;
+  private readonly _fuse: Phaser.GameObjects.Image | null;
 
+  /** `hearts`: Granny has hearts to lose, so only aimed missiles are threats (else every one costs coins). */
   constructor(
     scene: Phaser.Scene,
+    readonly def: AmmoDef,
+    private readonly _hearts: boolean,
     private readonly _land: (x: number, aimed: boolean) => void,
   ) {
+    bakeAmmoArt(scene);
+    this._texture = ammoTexture(scene, def);
+    const frame = scene.textures.getFrame(this._texture);
+    this._unit = 1 / Math.max(1, Math.max(frame.width, frame.height));
+    this.bits = new AmmoBits(scene);
     this.list = Array.from({ length: MISSILE_CAP }, (_, i) => ({
-      img: scene.add
-        .image(0, 0, BOMB_ART.bomb)
-        .setDepth(DEPTH)
-        .setScale(BAKED_SCALE)
+      halo: scene.add
+        .image(0, 0, AMMO_ART.halo)
+        .setDepth(DEPTH - 1)
+        .setTint(_hearts ? COLOUR.heatOrange : COLOUR.danger)
         .setVisible(false),
-      spark: scene.add
-        .image(0, 0, ART.spark)
-        .setDepth(DEPTH + 1)
-        .setTint(COLOUR.sunnyGold)
-        .setVisible(false),
+      img: scene.add.image(0, 0, this._texture).setDepth(DEPTH).setVisible(false),
       on: false,
       x: 0,
       y: 0,
       vx: 0,
       vy: 0,
-      wait: 0,
       id: ID_BASE + i,
       aimed: true,
+      threat: true,
+      hitR: 0,
+      flight: NO_FLIGHT,
+      t: 0,
+      flip: false,
+      sizePx: def.sizePx,
+      rot: 0,
     }));
-    this._warn = activeJeopardy() ? new JeopardyWarnings(scene) : new MissileWarnings(scene);
+    this._held = scene.add
+      .image(0, 0, this._texture)
+      .setDepth(DEPTH + 2)
+      .setVisible(false);
+    // Only the baked bomb has a fuse to light.
+    this._fuse =
+      this._texture === BOMB_ART.bomb
+        ? scene.add
+            .image(0, 0, ART.spark)
+            .setDepth(DEPTH + 3)
+            .setTint(COLOUR.sunnyGold)
+            .setVisible(false)
+        : null;
+    this._warn = new AmmoWarnings(scene, this._texture, _hearts, _hearts ? 4 : 8);
   }
 
-  private readonly _warn: MissileWarnings | JeopardyWarnings;
-
-  /** Puts one missile in flight (none if the pool is full). */
-  launch(x: number, y: number, vx: number, vy: number, aimed = true): void {
+  /** Puts one missile in flight (none if the pool is full) and sounds its throw. */
+  launch(flight: FlightSpec): void {
     const m = this.list.find((q) => !q.on);
     if (!m) return;
     m.on = true;
-    m.x = x;
-    m.y = y;
-    m.vx = vx;
-    m.vy = vy;
-    m.aimed = aimed;
-    m.img.setVisible(true);
-    m.spark.setVisible(true);
+    m.flight = flight;
+    m.t = 0;
+    m.aimed = flight.aimed;
+    m.threat = flight.aimed || !this._hearts;
+    m.hitR = hitRadius(flight) * (m.threat ? 1 : 0.85);
+    m.flip = this.def.facing !== null && flight.to.x < flight.from.x;
+    m.x = flight.from.x;
+    m.y = flight.from.y;
+    m.rot = 0;
+    m.img.setVisible(true).setFlipX(m.flip).setDepth(DEPTH);
+    const recipe = THROW_SOUND[this.def.id as AmmoId] ?? THROW_SOUND.bomb;
+    playThrow(recipe, m.threat ? 1 : 0.5);
   }
 
   /** Takes one out of play. */
   remove(m: Missile): void {
     m.on = false;
     m.img.setVisible(false);
-    m.spark.setVisible(false);
+    m.halo.setVisible(false);
+  }
+
+  /** Water knocked one down: its own pop (the missile swells and bursts into bits of itself), then it is gone. */
+  pop(m: Missile): void {
+    this.bits.ghost(this._texture, m.x, m.y, m.sizePx, m.rot);
+    this.bits.shards(this._texture, m.x, m.y, m.sizePx);
+    this.bits.burst(this.def.burst, m.x, m.y, 9, 1);
+    playRecipe(POP_SOUND[this.def.pop], m.threat ? 1 : 0.7);
+    this.remove(m);
   }
 
   /** Takes every live missile out, calling `each` for any that was in flight. */
@@ -103,40 +173,96 @@ export class BossMissiles {
     }
   }
 
-  /** Flies them for `dt` seconds; one that reaches the floor lands. */
+  /** Flies them for `dt` seconds; `age` is the fight's clock, s. */
   step(dt: number, age: number): void {
-    const landY = view.bottom - LAND_PAD_PX;
+    const trail = this.bits.trailDue(dt * 1000);
     for (const m of this.list) {
       if (!m.on) continue;
-      const fast = activeJeopardy() ? lineSpeed(m.aimed, m.y, playBottom()) : 1;
-      m.x += m.vx * dt * fast;
-      m.y += m.vy * dt * fast;
-      const pulse = 1 + PULSE * Math.sin(age * PULSE_SPEED + m.id);
-      const sc = BAKED_SCALE * (MISSILE_SIZE / 60) * pulse * SIZE_BOOST;
-      const tilt = Math.sin(age * WOBBLE_SPEED + m.id) * WOBBLE;
-      m.img.setPosition(m.x, m.y).setScale(sc).setRotation(tilt);
-      const flick = 0.7 + 0.6 * Math.abs(Math.sin(age * 31 + m.id));
-      m.spark
-        .setPosition(m.x + SPARK_DX * sc, m.y + SPARK_DY * sc)
-        .setScale(1.3 * flick * sc)
-        .setRotation(age * 5);
-      if (m.y >= landY) {
-        this.remove(m);
-        this._land(m.x, m.aimed);
-      } else if (m.x < view.left - OFF_SIDE_PX || m.x > view.right + OFF_SIDE_PX) this.remove(m);
+      m.t += dt;
+      const p = flightAt(m.flight, this.def.motion, m.t);
+      const dx = p.x - m.x;
+      const dy = p.y - m.y;
+      m.x = p.x;
+      m.y = p.y;
+      // The time left to the play line, as a speed the jeopardy's "Phew!" check can read.
+      m.vy = p.toLineS > 0 ? Math.max(1, m.flight.entry.y - p.y) / p.toLineS : 1;
+      m.vx = dt > 0 ? dx / dt : 0;
+      const look = lookFor(m.threat);
+      m.sizePx = this.def.sizePx * sizeAt(this.def, m.threat, p);
+      const sc = m.sizePx * this._unit;
+      const sq = bounceSquash(this.def.motion, p.u, m.flight.seed);
+      if (dx !== 0 || dy !== 0) m.rot = turnAt(this.def, m.t, dx, dy, m.flip);
+      m.img
+        .setPosition(m.x, m.y)
+        .setScale(sc * (1 + sq), sc * (1 - sq))
+        .setRotation(m.rot)
+        .setAlpha(look.alpha)
+        .setDepth(p.dive > 0 && m.aimed ? DEPTH_DIVE : DEPTH);
+      const beat = 0.5 + 0.5 * Math.sin(age * HALO_PULSE_HZ * Math.PI * 2 + m.id);
+      m.halo
+        .setVisible(look.halo)
+        .setPosition(m.x, m.y)
+        .setScale(BAKED_SCALE * ((m.sizePx * 1.5) / 128) * (0.9 + 0.2 * beat))
+        .setAlpha(0.35 + 0.3 * beat);
+      if (trail && (this.bits.beat + m.id) % look.trailEvery === 0)
+        this.bits.trail(this.def.trail, m.x, m.y, look.scale);
+      // The charge at Granny leaves a streak of its own trail behind it.
+      if (p.dive > 0 && m.aimed) this.bits.trail(this.def.trail, m.x, m.y - m.sizePx * 0.3, 1.2);
+      if (p.done) this._landed(m);
     }
-    this._warn.update(
-      this.list.map((m) => (m.on ? m : null)),
-      landY,
-      age,
-    );
+    this._fuseFrame(age);
+    this.bits.update(dt);
+    this._warn.update(this.list, age);
+  }
+
+  /** It reached the end of its flight: its own mark and bits where it came down, and the game is told. */
+  private _landed(m: Missile): void {
+    this.remove(m);
+    this.bits.burst(this.def.burst, m.x, m.y, m.threat ? 10 : 5, m.threat ? 1.1 : 0.7);
+    if (!m.aimed) this.bits.mark(m.x, m.y + 8, this.def.glow, m.threat ? 1.2 : 0.9);
+    this._land(m.x, m.aimed);
+  }
+
+  private _fuseFrame(age: number): void {
+    const fuse = this._fuse;
+    if (!fuse) return;
+    const m = this.list.find((q) => q.on && q.threat) ?? this.list.find((q) => q.on);
+    fuse.setVisible(!!m);
+    if (!m) return;
+    const flick = 0.7 + 0.6 * Math.abs(Math.sin(age * 31));
+    fuse
+      .setPosition(m.x + FUSE.dx * m.sizePx, m.y + FUSE.dy * m.sizePx)
+      .setScale(BAKED_SCALE * (m.sizePx / 80) * flick)
+      .setRotation(age * 5);
+  }
+
+  /**
+   * The wind-up: while `on`, the boss holds up what it is about to throw, over its shoulder, handled
+   * its own way; `w` is how far through the tell it is, `ms` the fight's clock.
+   */
+  tell(on: boolean, w: number, boss: { x: number; y: number; size: number }, ms: number): void {
+    if (!on) {
+      this._held.setVisible(false);
+      return;
+    }
+    const h = heldPose(this.def.tell, w, ms);
+    const sc = this.def.sizePx * this._unit * h.scale;
+    this._held
+      .setVisible(true)
+      .setPosition(boss.x + boss.size * SHOULDER.x + h.dx, boss.y + boss.size * SHOULDER.y + h.dy)
+      .setScale(sc)
+      .setRotation(h.rot)
+      .setAlpha(h.alpha);
   }
 
   destroy(): void {
     for (const m of this.list) {
       m.img.destroy();
-      m.spark.destroy();
+      m.halo.destroy();
     }
+    this._held.destroy();
+    this._fuse?.destroy();
+    this.bits.destroy();
     this._warn.destroy();
   }
 }
