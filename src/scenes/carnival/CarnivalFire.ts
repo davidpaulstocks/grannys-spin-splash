@@ -15,8 +15,10 @@ import type { Bolt, FireHost, Hittable, ShotOptions } from './controls/fire.type
 import type { WaterFx } from './water/WaterFx';
 import { applyLauncher } from './launchers/boltSetup';
 import { homedAngle, hopToNext } from './launchers/flightSteer';
+import { setBandLauncher } from './rig/band/bandLauncher';
 import { LauncherFx } from './launchers/LauncherFx';
 import { launcherFor } from './launchers/launcherRules';
+import { setHitCapStage } from './hitcap/hitCapRules';
 import type { LauncherSpec } from './launchers/launcher.types';
 import { BoltLook } from './projlook/BoltLook';
 import { RARITY_ORDER } from '../../entities/gun/gun.types';
@@ -92,6 +94,8 @@ export class CarnivalFire {
     if (!gun) return;
     const rarityRank = RARITY_ORDER.indexOf(gun.rarity);
     this.launcher = launcherFor({ id: gun.id, rarityRank, powerRating: gun.powerRating });
+    setHitCapStage(this.launcher.stage);
+    setBandLauncher(gun.id);
     // The bomb's own tuned colour is also its splash's, so the two always match.
     this.bombTint = this._look.use({ ...gun, rarityRank });
     this._lfx?.destroy();

@@ -11,6 +11,7 @@ import { CarnivalTarget } from './CarnivalTarget';
 import { KNOCK_DAMAGE } from './reactions.data';
 import { TargetMark } from './TargetMark';
 import { targetDef } from './targets.data';
+import { outstayed } from './hitcap/hitCapRules';
 
 export interface SpawnOptions {
   readonly speedScale: number;
@@ -122,6 +123,7 @@ export class TargetField {
     this._attract = null;
     for (const t of this.list) {
       if (!t.alive) continue;
+      if (t.state === 'live' && !t.m.leaving && outstayed(t.m.age, t.isBoss)) this._timeOut(t);
       if (t.host && t.state === 'live') this._sit(t);
       const px = t.m.x;
       const py = t.m.y;
@@ -132,7 +134,8 @@ export class TargetField {
       if (
         t.state === 'live' &&
         !t.isBoss &&
-        t.def.behaviour !== 'anchor' &&
+        // An anchor never wanders off, but once it is leaving (its instrument gone, or timed out) it must go.
+        (t.def.behaviour !== 'anchor' || t.m.leaving) &&
         isGone(t.m, t.size, this.bounds)
       ) {
         t.alive = false;
@@ -184,7 +187,7 @@ export class TargetField {
 
   private _pull(t: CarnivalTarget, a: Attraction, px: number, py: number, dt: number): void {
     const slot = a.slots.get(t.id);
-    if (slot === undefined) return;
+    if (slot === undefined || outstayed(t.m.age, t.isBoss)) return;
     const off = pileSlot(slot, a.spacing);
     const to = stepToward(px, py, a.x + off.x, a.y + off.y, ATTRACT_MAX_PX_S * a.strength, dt);
     t.m.x = to.x;
@@ -194,6 +197,16 @@ export class TargetField {
     t.m.life = Infinity;
     t.m.vx = 0;
     t.place();
+  }
+
+  /**
+   * `t` has outstayed the stage (`HIT_CAP.stageTimeoutS`): it lets go of any instrument and runs off by
+   * itself next step, unpaid and counted as gone, never as splashed, so no wave can wait on it for ever.
+   */
+  private _timeOut(t: CarnivalTarget): void {
+    this._release(t);
+    t.host = null;
+    t.m.life = Math.min(t.m.life, t.m.age);
   }
 
   /** A blocker rides its host; a host that is gone frees it to float off. */

@@ -3,7 +3,7 @@
 import { CTL } from './controls.data';
 import type { Pt } from './slingRules';
 
-/** A press this close to the blaster (px) is the sling's drag-back, not a click at the stage. */
+/** A press this close to the blaster (px) goes straight to the sling; a press anywhere else becomes one once dragged (`dragRules.ts`). */
 export const SLING_ZONE_PX = 130;
 /** Held button: ms between throws. */
 export const HOLD_THROW_MS = 520;
@@ -36,7 +36,8 @@ export function clickSize(power: number): number {
 }
 
 /**
- * Whether the sling (not the click-throw) owns a press in the mouse scheme: a finger always, a mouse only in the zone.
+ * Whether the sling owns a press from its start in the mouse scheme: a finger always, a mouse in the zone (a mouse press
+ * elsewhere is read on movement by `PressSplit` and handed over once dragged).
  * The sling is built before the scheme's own listeners, so it must decide for itself and not rely on the claim.
  */
 export function pressBeginsSling(wasTouch: boolean, p: Pt, muzzle: Pt): boolean {

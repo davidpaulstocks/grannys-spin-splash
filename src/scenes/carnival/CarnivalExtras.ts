@@ -14,6 +14,7 @@ import { propsOn } from './props/propsArm';
 import { PROPS_UNLOCK_MS } from './props/props.data';
 import { ChainSplash } from './chain/ChainSplash';
 import { LauncherPrize } from './prize/LauncherPrize';
+import { PauseHud } from './hud/PauseHud';
 import { LauncherShop } from './shop/LauncherShop';
 import { CageGoal } from './goal/CageGoal';
 import type { ScenePieces } from './sceneHosts';
@@ -63,12 +64,17 @@ export class CarnivalExtras {
   readonly shop: LauncherShop | null;
   /** Why you fight, in pictures: the singer's call for help, the sparks to the cage, the padlock's dots. */
   readonly goal: CageGoal;
+  /** The pause button, top centre. */
+  private readonly _pauseHud: PauseHud;
+  private readonly _host: ExtrasHost;
   /** Kept simple: soak-to-find is a second game inside the game, so it sits out. */
   private readonly _simple = simpleOn();
   private readonly _scene: Phaser.Scene;
 
   constructor(h: ExtrasHost) {
     this._scene = h.scene;
+    this._host = h;
+    this._pauseHud = new PauseHud(h.scene);
     this.hidden = new Hidden(h);
     this.ball = new Ball(h);
     this.props = propsOn() ? new PropSet(h) : null;
@@ -95,6 +101,14 @@ export class CarnivalExtras {
     this.chain?.update(dtS);
     this.shop?.update(dtMs, v);
     this.goal.update(dtMs, v.mode);
+    // Out of the way while the stage is taken (the cage's climax, a win, a reveal).
+    this._pauseHud.setVisible(
+      v.mode === 'play' &&
+        !v.bursting &&
+        !v.finished &&
+        !(this._host.pieces.cage()?.active ?? false) &&
+        !(this.prize?.showing ?? false),
+    );
     if (runMs >= PROPS_UNLOCK_MS) {
       if (this.props) this.ball.show(); // the ball is a prop: off with them (static furniture low on screen read as odd)
       this.props?.show();
@@ -118,5 +132,6 @@ export class CarnivalExtras {
     this.shop?.destroy();
     this.prize?.destroy();
     this.goal.destroy();
+    this._pauseHud.destroy();
   }
 }

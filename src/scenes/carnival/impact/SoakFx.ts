@@ -1,6 +1,6 @@
 /**
  * What a soaking looks like on a target that takes more than one splash: the picture gets wetter (a
- * bluer tint, a sag, drips), a row of drops under it fills, and its send-off throws stars. Only the
+ * bluer tint, a sag, drips), a row of drops over its head fills, and its send-off throws stars. Only the
  * target just splashed shows its row. Pooled, baked, lighter on a slow phone.
  */
 
@@ -117,7 +117,7 @@ export class SoakFx {
     });
   }
 
-  /** The row of drops under `t` shows `taken` of `total` splashes, the newest drop popping. */
+  /** The row of drops over `t` shows `taken` of `total` splashes, the newest drop popping. */
   pips(t: Soakable, taken: number, total: number): void {
     const n = pipCount(total);
     const before = this._owner === t ? this._taken : 0;
@@ -176,7 +176,10 @@ export class SoakFx {
     if (t.alive && t.state === 'live') {
       const half = ((this._n - 1) * PIPS.gapPx) / 2 + 14;
       this._x = Math.max(view.left + half, Math.min(view.right - half, t.x));
-      this._y = Math.min(view.bottom - 20, t.y + t.size * PIPS.dropShare + PIPS.dropPx);
+      // Over its head (the health cue reads at a glance); under it only where the top edge is too near.
+      const above = t.y - t.size * PIPS.dropShare - PIPS.dropPx;
+      const below = Math.min(view.bottom - 20, t.y + t.size * PIPS.dropShare + PIPS.dropPx);
+      this._y = above > view.top + PIPS.topClearPx ? above : below;
     }
     const alpha = Math.min(1, this._leftMs / PIPS.fadeMs);
     for (let i = 0; i < PIPS.max; i++) {

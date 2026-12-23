@@ -77,6 +77,27 @@ export function launcherLayout(v: HudView): LauncherLayout {
   return { ringX, ringY, ringR, barLeft, barW, barH: L.barH, barY: ringY };
 }
 
+/** The pause button's centre, face size and press zone (top centre of the view). */
+export function pauseLayout(v: HudView): { x: number; y: number; size: number; zone: number } {
+  const size = HUD.pause.sizePx[k(v)];
+  // Sideways it is centred; upright it sits midway between the cage and the widest row of hearts.
+  const x = v.portrait
+    ? (cageBodyRect(v).x + cageBodyRect(v).w + heartsRect(v, 4).x) / 2
+    : (v.left + v.right) / 2;
+  return {
+    x,
+    y: v.top + HUD.pause.topPx[k(v)] + size / 2,
+    size,
+    zone: HUD.pause.zonePx[k(v)],
+  };
+}
+
+/** The pause button's face as a box. */
+export function pauseRect(v: HudView): HudRect {
+  const p = pauseLayout(v);
+  return { x: p.x - p.size / 2, y: p.y - p.size / 2, w: p.size, h: p.size };
+}
+
 /** The launcher and its bar as one box. */
 export function launcherRect(v: HudView): HudRect {
   const l = launcherLayout(v);
@@ -141,6 +162,7 @@ export function hudRects(
   const out = [
     { name: 'cage', rect: cageGroupRect(v) },
     { name: 'hearts', rect: heartsRect(v, slots) },
+    { name: 'pause', rect: pauseRect(v) },
   ];
   if (!boss || !launcherStepsAsideForBoss(v)) out.push({ name: 'launcher', rect: launcherRect(v) });
   if (boss) {

@@ -1,59 +1,87 @@
-/** The dotted shot-line preview: a pool of baked dots marching along a polyline and a ring where it ends. */
+/**
+ * The shot's preview: an arc of small crisp beads marching gently toward where it lands, big and
+ * bright by the launcher and smaller and fainter toward the target, ending at the landing reticle
+ * (aim/Reticle); on a lock the brackets are the mark. A sling's pull also shows its gauge
+ * (aim/PullGauge). All baked pictures in pools, re-textured only when a size changes bucket.
+ */
 
 import type Phaser from 'phaser';
 
-import { BAKED_SCALE, bakeGraphics } from '../../../utils/bake';
+import { LOW_POWER } from '../../../config';
+import { bakeGraphics } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
+import { isReady } from '../rig/slingFeelRules';
+import { AIM_LOOK } from './aim/aimLook.data';
+import { beadPic } from './aim/aimArt';
+import { beadBucket, beadLook, mixColour } from './aim/aimLookRules';
+import { PullGauge } from './aim/PullGauge';
+import { Reticle } from './aim/Reticle';
 import { CTL } from './controls.data';
-import { LOCK_ART } from './lock/lockArt';
+import { LOCK_ART, LOCK_SCALE } from './lock/lockArt';
 import { LockOn } from './lock/LockOn';
 import type { LockTarget } from './lock/lockRules';
-import { dotsAlong } from './previewRules';
+import { beadsAlong } from './previewRules';
 import type { Pt } from './slingRules';
 
-const DOT = 'ctl-dot';
 export const RING_KEY = 'ctl-end';
-const RING = RING_KEY;
-const MARCH_PX_S = 60;
-/** Radius of the baked end ring, px: a splash or puddle ring grows from it. */
-const END_RING_PX = 19;
+/** Radius of the small baked ring the fan's other landings wear, px. */
+const END_RING_PX = 13;
 
 export function bakeControlArt(scene: Phaser.Scene): void {
-  bakeGraphics(scene, DOT, 8, (g) => {
-    g.fillStyle(0xffffff, 1).fillCircle(0, 0, 5.5);
-    g.lineStyle(2.5, COLOUR.ink, 1).strokeCircle(0, 0, 5.5);
+  // The fan's other landings: a small thin ring with a dot, drawn at its own size.
+  bakeGraphics(scene, RING_KEY, END_RING_PX + 4, (g) => {
+    g.lineStyle(AIM_LOOK.lineInk, COLOUR.ink, 0.9).strokeCircle(0, 0, END_RING_PX);
+    g.lineStyle(AIM_LOOK.lineWhite, 0xffffff, 1).strokeCircle(0, 0, END_RING_PX);
+    g.fillStyle(COLOUR.ink, 0.9).fillCircle(0, 0, 3.6);
+    g.fillStyle(0xffffff, 1).fillCircle(0, 0, 2.4);
   });
-  // The plain landing ring: small and thin, so the lock-on's brackets are the loud thing.
-  bakeGraphics(scene, RING, 26, (g) => {
-    g.lineStyle(4.5, COLOUR.ink, 1).strokeCircle(0, 0, END_RING_PX);
-    g.lineStyle(2.2, 0xffffff, 1).strokeCircle(0, 0, END_RING_PX);
-    g.fillStyle(0xffffff, 1).fillCircle(0, 0, 3.5);
-  });
+}
+
+/** The pull behind a sling's preview (a scheme with no pull calls nothing). */
+interface Look {
+  tint: number;
+  power: number;
+  gauge?: { anchor: Pt; finger: Pt; full: number; fraction: number };
 }
 
 export class PreviewLine {
   private readonly _dots: Phaser.GameObjects.Image[] = [];
-  private readonly _end: Phaser.GameObjects.Image;
   private readonly _bomb: Phaser.GameObjects.Image;
   private readonly _lock: LockOn;
+  private readonly _reticle: Reticle;
+  private readonly _gauge: PullGauge;
+  private _look: Look | null = null;
 
-  constructor(scene: Phaser.Scene) {
-    bakeControlArt(scene);
+  constructor(private readonly _scene: Phaser.Scene) {
+    bakeControlArt(_scene);
+    const first = beadPic(_scene, AIM_LOOK.beadMaxPx);
     for (let i = 0; i < CTL.dotMax; i++)
-      this._dots.push(
-        scene.add.image(0, 0, DOT).setScale(BAKED_SCALE).setDepth(CTL.dotDepth).setVisible(false),
-      );
-    this._end = scene.add
-      .image(0, 0, RING)
-      .setScale(BAKED_SCALE)
-      .setDepth(CTL.dotDepth)
-      .setVisible(false);
-    this._lock = new LockOn(scene);
-    this._bomb = scene.add
+      this._dots.push(_scene.add.image(0, 0, first.key).setDepth(CTL.dotDepth).setVisible(false));
+    this._reticle = new Reticle(_scene, CTL.dotDepth);
+    this._gauge = new PullGauge(_scene, CTL.dotDepth);
+    this._lock = new LockOn(_scene);
+    this._bomb = _scene.add
       .image(0, 0, LOCK_ART.bomb)
-      .setScale(BAKED_SCALE)
+      .setScale(LOCK_SCALE)
       .setDepth(CTL.dotDepth + 1)
       .setVisible(false);
+  }
+
+  /**
+   * The launcher's colour and the pull for the next `show`: the reticle tints and closes in with it,
+   * and a sling's pull (`pull` with the press and the finger) draws its gauge. Used by one `show`.
+   */
+  look(
+    tint: number,
+    pull: { power: number; full?: number; fraction?: number },
+    anchor?: Pt,
+    finger?: Pt,
+  ): void {
+    const gauge =
+      anchor && finger && pull.full
+        ? { anchor, finger, full: pull.full, fraction: pull.fraction ?? 0 }
+        : undefined;
+    this._look = { tint, power: pull.power, ...(gauge ? { gauge } : {}) };
   }
 
   /** Draws the line along `points`; `hot` tints it gold (it reaches something), `strength` 0..1 fades it. */
@@ -66,27 +94,71 @@ export class PreviewLine {
     endRadius = 0,
     locks: readonly LockTarget[] = [],
   ): void {
-    const pts = dotsAlong(points, CTL.dotGapPx, (timeMs / 1000) * MARCH_PX_S, CTL.dotMax);
-    const tint = hot ? COLOUR.sunnyGold : 0xffffff;
-    this._dots.forEach((d, i) => {
-      const p = pts[i];
-      if (!p) return void d.setVisible(false);
-      d.setVisible(true)
-        .setPosition(p.x, p.y)
-        .setTint(tint)
-        .setAlpha((0.35 + 0.65 * (1 - i / CTL.dotMax)) * strength);
-    });
-    // On a lock the arc ends on the creature's centre with the little bomb, and no ring: the brackets are the mark.
+    const look = this._look ?? { tint: 0xffffff, power: strength };
+    // Gold is the reward of a real pull: a scheme that sent no pull never shows it.
+    const ready = !!this._look && isReady(look.power);
+    this._look = null;
+    // On a lock the arc ends on the creature's centre with the little bomb, and no reticle: the brackets are the mark.
     const main = locks[0];
     const onBody = !!main && Math.hypot(end.x - main.x, end.y - main.y) < 8;
     this._lock.set(locks);
     this._bomb.setVisible(onBody).setPosition(end.x, end.y);
-    this._end
-      .setVisible(!onBody)
-      .setPosition(end.x, end.y)
-      .setScale(BAKED_SCALE * Math.max(1, endRadius / END_RING_PX))
-      .setTint(tint)
-      .setAlpha(onBody ? 0.45 : 0.5 + 0.5 * strength);
+    if (onBody) this._reticle.hide();
+    else
+      this._reticle.show({
+        x: end.x,
+        y: end.y,
+        power: look.power,
+        ready,
+        tint: look.tint,
+        hot,
+        splash: endRadius,
+        alpha: 0.6 + 0.4 * strength,
+        ms: timeMs,
+      });
+    this._beads(points, end, hot, timeMs, strength, onBody ? 14 : this._reticle.radius);
+    this._drawGauge(look, ready);
+  }
+
+  private _beads(
+    points: readonly Pt[],
+    end: Pt,
+    hot: boolean,
+    timeMs: number,
+    strength: number,
+    clear: number,
+  ): void {
+    const march = LOW_POWER ? 0 : (timeMs / 1000) * AIM_LOOK.marchPxS;
+    const { beads, total } = beadsAlong(points, CTL.dotGapPx, march, CTL.dotMax);
+    const stopAt = clear + AIM_LOOK.beadClearPx;
+    this._dots.forEach((d, i) => {
+      const p = beads[i];
+      if (!p || Math.hypot(p.x - end.x, p.y - end.y) < stopAt) return void d.setVisible(false);
+      const b = beadLook(p.d, total);
+      const pic = beadPic(this._scene, beadBucket(b.r));
+      const f = total > 0 ? p.d / total : 0;
+      d.setTexture(pic.key)
+        .setScale((pic.scale * b.r) / beadBucket(b.r))
+        .setVisible(true)
+        .setPosition(p.x, p.y)
+        .setTint(hot ? mixColour(0xffffff, COLOUR.sunnyGold, 0.35 + 0.65 * f) : 0xffffff)
+        .setAlpha(b.alpha * strength);
+    });
+  }
+
+  private _drawGauge(look: Look, ready: boolean): void {
+    const g = look.gauge;
+    if (!g) return this._gauge.hide();
+    this._gauge.show({
+      x: g.anchor.x,
+      y: g.anchor.y,
+      angle: Math.atan2(g.finger.y - g.anchor.y, g.finger.x - g.anchor.x),
+      full: g.full,
+      fraction: g.fraction,
+      power: look.power,
+      ready,
+      tint: look.tint,
+    });
   }
 
   /** The shot is fired: any lock flashes and fades where it stands. */
@@ -96,7 +168,8 @@ export class PreviewLine {
 
   hide(): void {
     for (const d of this._dots) d.setVisible(false);
-    this._end.setVisible(false);
+    this._reticle.hide();
+    this._gauge.hide();
     this._bomb.setVisible(false);
     this._lock.set([]);
   }
@@ -105,6 +178,7 @@ export class PreviewLine {
     this._lock.destroy();
     this._bomb.destroy();
     for (const d of this._dots) d.destroy();
-    this._end.destroy();
+    this._reticle.destroy();
+    this._gauge.destroy();
   }
 }

@@ -18,11 +18,13 @@ export function singerHit(
   pay: (gold: number, x: number, y: number) => void,
   bigFreeze: () => void,
 ): void {
+  // Drenched already: it is singing its showpiece and leaving; more splashes pay nothing more.
+  if (t.drenched) return;
   t.charge = Math.min(1, t.charge + 0.34);
   t.hp -= 1;
   c.fx.float(px, py - 40, WORDS[Math.floor(Math.random() * WORDS.length)] as string, '#FF6BA8');
   pay(softHitGold('singer'), px, py);
-  if (t.hp > 0 || t.drenched) return;
+  if (t.hp > 0) return;
   t.drenched = true;
   c.state.drenches++;
   if (t.tf) t.tf.onCrown = (x, y) => c.fx.confetti(x, y, 2);

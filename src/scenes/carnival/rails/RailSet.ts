@@ -27,10 +27,6 @@ import {
   SECOND_DELAY_MS,
   SWOOP_FIRST_MS,
   SWOOP_MAX_ALIVE,
-  WIN_CHAIN_GAP_MS,
-  WIN_CHAIN_HITS,
-  WIN_CONFETTI,
-  WIN_RAIN_COINS,
 } from './swoop.data';
 import {
   chooseSwoop,
@@ -39,9 +35,9 @@ import {
   pickMotion,
   swooperId,
   wantsSecond,
-  winPay,
   type SwoopKind,
 } from './swoopRules';
+import { swoopSendOff, swoopSplash, swoopStreak } from './swoopSendOff';
 import { swoopCast } from './swoopCast';
 import { GreatGongDirector } from '../greatgong/GreatGongDirector';
 import type { TargetField } from '../TargetField';
@@ -95,6 +91,8 @@ export class RailSet {
           x: s.x,
           y: s.y,
           play: s.play,
+          hits: s.hits,
+          cap: s.cap,
           won: s.won,
           u: s.progress,
           r: s.plan.r,
@@ -135,6 +133,7 @@ export class RailSet {
     this._runLater(dtS * 1000);
     for (const sw of this._swoopers) {
       sw.update(dtS);
+      swoopStreak(this._h, sw, dtS);
       if (sw.phase === 'done' && sw.missed) this._miss(sw);
     }
     this._swoopers = this._swoopers.filter((sw) => {
@@ -258,7 +257,7 @@ export class RailSet {
     this._h.fx().float(p.x, Math.max(view.top + 160, p.y), MISS_WORD, '#B8B8C8');
   }
 
-  /** A bolt reached `sw` at (x, y): it plays more (a note, building a tune), the chain goes on, the gold lump is paid, and a full solo pays out big. */
+  /** A bolt reached `sw` at (x, y): one more splash toward its cap (a note, building a tune), the chain goes on, a small lump is paid, and its last splash sends it off with the solo's full pay. */
   private _strike(sw: Swooper | undefined, x: number, y: number): void {
     if (!sw || !sw.hittable) return;
     const h = this._h;
@@ -270,31 +269,7 @@ export class RailSet {
     fx.float(sw.x, sw.y - sw.plan.r * 1.4, `+${gold}`, '#F5F2E8', false);
     fx.ring(sw.x, sw.y, 1.2, COLOUR.waterBlue);
     h.audio.accent('combo', 1 + Math.floor(sw.play / 25));
-    if (full) this._win(sw, chain);
-  }
-
-  /** The payoff: coin shower, a splash-frenzy burst, a chain boost, a cheer, and the character leaves with a flourish. */
-  private _win(sw: Swooper, chain: number): void {
-    const h = this._h;
-    const fx = h.fx();
-    sw.win();
-    const gold = Math.round(winPay(this._idx) * goldMultiplier(chain));
-    h.hits().pay(gold, sw.x, sw.y);
-    fx.coinRain(WIN_RAIN_COINS);
-    fx.coins(sw.x, sw.y, 12);
-    fx.confetti(sw.x, sw.y, WIN_CONFETTI);
-    fx.ring(sw.x, sw.y, 3, COLOUR.sunnyGold);
-    this._after(140, () => fx.ring(sw.x, sw.y, 4.2, COLOUR.grannyPink));
-    this._after(300, () => fx.ring(sw.x, sw.y, 5.4, COLOUR.waterBlue));
-    fx.float(sw.x, sw.y - sw.plan.r * 1.3, `SOLO! +${gold}`, '#FFC93C', true);
-    fx.kick(true);
-    h.audio.accent('cheer');
-    h.audio.accent('full', 3);
-    for (let i = 1; i <= WIN_CHAIN_HITS; i++)
-      this._after(i * WIN_CHAIN_GAP_MS, () => {
-        h.hits().railHit(sw.seat, sw.x, sw.y);
-        h.audio.accent('combo', 2 + i);
-        fx.confetti(sw.x, sw.y, 8);
-      });
+    swoopSplash(h, sw);
+    if (full) swoopSendOff(h, sw, chain, (ms, run) => this._after(ms, run), this._idx);
   }
 }
