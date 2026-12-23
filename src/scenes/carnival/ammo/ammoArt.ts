@@ -43,8 +43,8 @@ const BIT_R = 12;
 const HALO_R = 64;
 const HEAT_W = 160;
 const HEAT_H = 90;
-const HEAT_STEPS = 10;
-const HEAT_BAND = 8;
+const HEAT_STEPS = 11;
+const HEAT_BAND = 5;
 const WHITE = 0xffffff;
 
 const BITS: Readonly<Record<BitId, (g: Phaser.GameObjects.Graphics) => void>> = {
@@ -119,7 +119,7 @@ export function bakeAmmoArt(scene: Phaser.Scene): void {
       const inset = i * HEAT_BAND;
       const k = 1 - i / HEAT_STEPS;
       // Red at the very edge, warming to orange inward: heat, never dark.
-      g.lineStyle(HEAT_BAND, i < 3 ? COLOUR.danger : COLOUR.heatOrange, 0.6 * k * k);
+      g.lineStyle(HEAT_BAND + 0.5, i < 3 ? COLOUR.danger : COLOUR.heatOrange, 0.95 * k * k);
       g.strokeRect(
         -HEAT_W + inset + HEAT_BAND / 2,
         -HEAT_H + inset + HEAT_BAND / 2,

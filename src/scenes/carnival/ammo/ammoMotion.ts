@@ -78,8 +78,8 @@ export function strayAt(motion: MotionId, u: number, reach: number, seed: number
       return { side: tri(p) * e, up: 0, tilt: tri(p + 0.25) * 0.2 * (e / reach) };
     case 'wobble':
       return {
-        side: (0.65 * Math.sin(p * TAU) + 0.35 * Math.sin(p * TAU * 2.3 + 1.1)) * e,
-        up: 0.3 * Math.sin(p * TAU * 1.7) * e,
+        side: (0.62 * Math.sin(p * TAU) + 0.33 * Math.sin(p * TAU * 2.3 + 1.1)) * e,
+        up: 0.28 * Math.sin(p * TAU * 1.7) * e,
         tilt: 0,
       };
     case 'bounce':

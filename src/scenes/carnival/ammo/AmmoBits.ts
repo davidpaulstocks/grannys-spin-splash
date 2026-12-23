@@ -30,7 +30,8 @@ interface Bit {
 }
 
 export const BITS_CAP = 56;
-const DEPTH = 23;
+/** Over the water's droplets and the coins, so a pop reads as the missile's own. */
+const DEPTH = 34;
 const TRAIL_EVERY_MS = 70;
 
 /** How a dropped trail bit behaves, by drift: [vx spread, vy, gravity, life s, from, to, spin, sway px]. */
@@ -140,8 +141,8 @@ export class AmmoBits {
       b.vy = Math.sin(a) * 320;
       b.g = 1100;
       b.max = 0.55;
-      b.s0 = fit * 0.42;
-      b.s1 = fit * 0.2;
+      b.s0 = fit * 0.55;
+      b.s1 = fit * 0.3;
       b.spin = (Math.random() - 0.5) * 22;
     }
   }
@@ -157,9 +158,9 @@ export class AmmoBits {
     b.vx = 0;
     b.vy = -40;
     b.g = 0;
-    b.max = 0.2;
+    b.max = 0.26;
     b.s0 = fit;
-    b.s1 = fit * 1.7;
+    b.s1 = fit * 1.9;
     b.spin = 0;
   }
 

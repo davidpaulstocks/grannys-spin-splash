@@ -26,11 +26,12 @@ type Launch = MissileLaunch & { aimed?: boolean };
 
 const FIRST_ATTACK_MS = 1200;
 /** The tell's heat at the screen's edges: a little more each phase. */
-const TELL_HEAT = { base: 0.34, perPhase: 0.08 } as const;
+const TELL_HEAT = { base: 0.5, perPhase: 0.12 } as const;
 /** With hearts off, a missile's warning is at least this, s (there is no tier to ask). */
 const PLAIN_TELEGRAPH_S = 0.9;
 /** A missile that is not aimed lands at least this far inside the stage's sides, px. */
 const SIDE_PAD_PX = 44;
+const SKY_PAD_PX = 16;
 
 export class BossAttacks {
   /** Ms of tell left (above 0 while it winds up). */
@@ -124,7 +125,10 @@ export class BossAttacks {
       // Rain falls from the sky in its own time; everything else leaves the boss's hand as its body strikes.
       const fromSky = a.id === 'rain';
       const delayS = fromSky ? l.delayS : releaseS(def.strike, i, n);
-      const from = fromSky ? { x: l.x, y: l.y } : this._moves.handAt(delayS);
+      // Rain starts just under the top strip, clear of the coin counter and the hearts.
+      const from = fromSky
+        ? { x: l.x, y: Math.max(l.y, box.top + SKY_PAD_PX) }
+        : this._moves.handAt(delayS);
       const landX = landingX(l, floorY) ?? l.x;
       const to = aimed
         ? { x: hands.x + (landX - aim.x), y: hands.y }

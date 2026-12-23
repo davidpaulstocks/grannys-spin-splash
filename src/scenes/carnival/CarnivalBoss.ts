@@ -39,7 +39,7 @@ export type BossState = 'intro' | 'fight' | 'defeat' | 'rescue' | 'done';
 
 const INTRO_DROP_FROM = 1.4;
 /** The stage heats up as the boss comes down (it is never dimmed). */
-const INTRO_HEAT = { peak: 0.6, riseMs: 500, holdMs: 900, fallMs: 700 } as const;
+const INTRO_HEAT = { peak: 0.8, riseMs: 500, holdMs: 900, fallMs: 700 } as const;
 const DOWN_SHOUT_MS = 1500;
 const FIRST_ATTACK_MS = 1200;
 /** A retried phase leaves at least this much of the boss's patience, ms. */
@@ -146,7 +146,7 @@ export class CarnivalBoss {
     const { x, y } = m;
     this.pool.pop(m);
     // A harmless pop: water, a ring in the missile's own colour and a few coins.
-    this._h.fx.splash(x, y, 10, 1.2, COLOUR.waterBlue);
+    this._h.fx.splash(x, y, 6, 1.1, COLOUR.waterBlue);
     this._h.fx.ring(x, y, 1.2, this.pool.def.glow);
     this._h.fx.coins(m.x, m.y, 3);
     this._h.fx.float(m.x, m.y - 30, 'Pop!', '#F5F2E8');

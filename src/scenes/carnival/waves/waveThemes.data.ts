@@ -171,7 +171,7 @@ export const BOSS_APPROACH = {
   /** The boss comes anyway after this long, ms, whatever is left on the wall. */
   maxMs: 6000,
   /** How hot the screen's edges glow (0 to 1) and how long the glow holds while the boss comes down, ms. The stage is never dimmed. */
-  heat: 0.75,
+  heat: 0.9,
   heatHoldMs: 1700,
   /** The boss's shadow looms: its height in px, how far up from the middle, and the rumble. */
   shadowPx: 240,

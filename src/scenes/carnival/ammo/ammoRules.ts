@@ -32,7 +32,7 @@ export const FLOOR_UP_PX = 50;
 export const MIN_DROP = { share: 0.26, px: 130 } as const;
 /** The curve's control point never goes above this far under the stage's top, px. */
 const CEILING_PX = 30;
-/** An aimed missile crosses the line this far to the side it came from, px (so the charge comes in at an angle). */
+/** An aimed missile crosses the line this far to one side of Granny, px (so the charge comes in at an angle). */
 const ENTRY = { share: 0.35, min: 36, max: 150 } as const;
 
 export interface StageBox {
@@ -114,9 +114,9 @@ export interface FlightAsk {
 export function planFlight(a: FlightAsk): FlightSpec {
   const { box } = a;
   const from = { x: a.from.x, y: Math.min(a.from.y, releaseCeiling(box)) };
-  const came = Math.abs(from.x - a.to.x) < 8 ? a.side : Math.sign(from.x - a.to.x);
+  // Two aimed at once come in from opposite sides (each has its own `side`), so their warnings stand apart.
   const entryDx = a.aimed
-    ? came * Math.min(ENTRY.max, Math.max(ENTRY.min, Math.abs(from.x - a.to.x) * ENTRY.share))
+    ? a.side * Math.min(ENTRY.max, Math.max(ENTRY.min, Math.abs(from.x - a.to.x) * ENTRY.share))
     : (from.x - a.to.x) * 0.25;
   const entry = {
     x: Math.min(box.right - 30, Math.max(box.left + 30, a.to.x + entryDx)),

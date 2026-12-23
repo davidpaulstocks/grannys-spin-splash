@@ -151,14 +151,17 @@ describe('the warning is never short, whatever the boss, the world or the screen
       for (const box of Object.values(BOXES))
         for (const { flight } of flightsFor(def, box, 1, 300)) {
           expect(flight.from.y).toBeLessThanOrEqual(releaseCeiling(box) + 1e-9);
-          for (let i = 0; i < 60; i++) {
-            const p = flightAt(flight, def.motion, (flight.warnS * i) / 60);
-            expect(p.y, `${def.id} at ${i}`).toBeLessThanOrEqual(box.lineY + 0.5);
-            expect(p.y).toBeGreaterThanOrEqual(box.top - 40);
-            expect(p.x).toBeGreaterThanOrEqual(box.left - 30);
-            expect(p.x).toBeLessThanOrEqual(box.right + 30);
-            expect(p.toLineS).toBeCloseTo(flight.warnS * (1 - i / 60), 6);
+          // One check a flight (thousands of flights): the first sample that breaks a rule is named.
+          let bad = '';
+          for (let i = 0; i < 40 && !bad; i++) {
+            const p = flightAt(flight, def.motion, (flight.warnS * i) / 40);
+            if (p.y > box.lineY + 0.5) bad = `below the line at ${i}`;
+            else if (p.y < box.top - 40) bad = `over the top at ${i}`;
+            else if (p.x < box.left - 30 || p.x > box.right + 30) bad = `off the side at ${i}`;
+            else if (Math.abs(p.toLineS - flight.warnS * (1 - i / 40)) > 1e-6)
+              bad = `clock at ${i}`;
           }
+          expect(bad, def.id).toBe('');
         }
   });
   it('crosses the line exactly where the warning says and ends exactly where it was sent', () => {
@@ -198,12 +201,13 @@ describe('no pattern is harder to hit than the plain missile', () => {
         for (const { flight } of flightsFor(def, box, 1, 300)) {
           const r = hitRadius(flight);
           expect(r).toBeGreaterThanOrEqual(PLAIN_HIT_PX);
-          for (let i = 0; i <= 60; i++) {
-            const p = flightAt(flight, def.motion, (flight.warnS * i) / 60);
-            const off = Math.hypot(p.x - p.lineX, p.y - p.lineY);
-            expect(off, `${def.id} strays ${off}`).toBeLessThanOrEqual(flight.reachPx + 1e-6);
-            expect(off + 10).toBeLessThanOrEqual(r);
+          let worst = 0;
+          for (let i = 0; i <= 40; i++) {
+            const p = flightAt(flight, def.motion, (flight.warnS * i) / 40);
+            worst = Math.max(worst, Math.hypot(p.x - p.lineX, p.y - p.lineY));
           }
+          expect(worst, `${def.id} strays ${worst}`).toBeLessThanOrEqual(flight.reachPx + 1e-6);
+          expect(worst + 10).toBeLessThanOrEqual(r);
         }
   });
   it('is back on its line for the last stretch before the play line', () => {

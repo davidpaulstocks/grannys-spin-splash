@@ -26,7 +26,7 @@ const popIn = (k: number): number => {
 };
 
 /** The held missile is this many times its flying size at the end of the tell. */
-export const HELD_SCALE = 1.1;
+export const HELD_SCALE = 1.45;
 
 /** Where and how the held missile is shown. */
 export function heldPose(tell: TellId, w: number, ms: number): HeldPose {

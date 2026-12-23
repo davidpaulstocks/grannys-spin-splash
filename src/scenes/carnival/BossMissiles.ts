@@ -158,8 +158,8 @@ export class BossMissiles {
   /** Water knocked one down: its own pop (the missile swells and bursts into bits of itself), then it is gone. */
   pop(m: Missile): void {
     this.bits.ghost(this._texture, m.x, m.y, m.sizePx, m.rot);
-    this.bits.shards(this._texture, m.x, m.y, m.sizePx);
-    this.bits.burst(this.def.burst, m.x, m.y, 9, 1);
+    this.bits.shards(this._texture, m.x, m.y, m.sizePx, 4);
+    this.bits.burst(this.def.burst, m.x, m.y, 12, 1.35);
     playRecipe(POP_SOUND[this.def.pop], m.threat ? 1 : 0.7);
     this.remove(m);
   }

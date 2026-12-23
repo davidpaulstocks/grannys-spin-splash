@@ -32,11 +32,11 @@ export interface WarnedMissile {
 const DOTS = 6;
 const DEPTH = 21;
 const PULSE_HZ = 8;
-const SIGN_LIFT_PX = 46;
+const SIGN_LIFT_PX = 74;
 const RING_SCALE = 0.7;
 const DOT_SCALE = 0.55;
 /** The shadow is the missile's own picture, flattened and inked. */
-const SHADOW = { flat: 0.36, alpha: 0.2, alphaGrow: 0.32, from: 0.6 } as const;
+const SHADOW = { flat: 0.4, alpha: 0.32, alphaGrow: 0.36, from: 0.75, to: 1.2 } as const;
 
 interface Set {
   readonly shadow: Phaser.GameObjects.Image;
@@ -96,7 +96,7 @@ export class AmmoWarnings {
       const near = Math.max(0, Math.min(1, 1 - (f.warnS - m.t) / 1.5));
       const pulse = 1 + 0.2 * Math.sin(age * PULSE_HZ * (1 + near) + i);
       const k = 1 + 0.6 * near;
-      const size = m.sizePx * (SHADOW.from + (1 - SHADOW.from) * near);
+      const size = m.sizePx * (SHADOW.from + (SHADOW.to - SHADOW.from) * near);
       set.shadow
         .setVisible(true)
         .setPosition(f.entry.x, f.entry.y - 4)
