@@ -23,20 +23,50 @@ The running record of the launcher collection program: what is done, what is run
 
 ## Phases
 
-| Phase | What | State |
+| Phase | What | State (2026-12-23, 23:10) |
 | ----- | ---- | ----- |
-| **P0** | Pipeline fix; repairs (The Squirter, Slime Slinger, the paper plane's card); the kit (`tools/launcherkit/`); the giants gate (MEGA CANNON, Castle Crasher, Giraffe Flinger) | running |
-| **K** | Key art (added by the coordinator on the owner's request): everything that shows Granny with the old water gun, the Poki square thumbnail first. After P0, before P2 and P3 | queued |
-| **P1** | Launchers 1 to 24 painted and wired | queued (specs being written) |
-| **P2** | Launchers 25 to 51 | queued |
-| **P3** | Launchers 52 to 90 | queued |
-| **Eng** | Wiring (cards, reveal, rig frames, projectiles, on-demand loading, scale classes), then payloads (volley, cluster, roller, mega), the area payload for slow engines, engine feel, the two-part rig | queued behind the kit |
+| **P0** | Pipeline fix; repairs (The Squirter, Slime Slinger, the paper plane); the kit (`tools/launcherkit/`); the giants gate (MEGA CANNON, Castle Crasher, Giraffe Flinger) | **Done.** Nine launchers painted and cut; five live in play, four held in the wiring branch until its tests and the giants' rig are in |
+| **Padlock** | The premium padlock set, cut and wired (the owner: "super cheap") | **Done and merged to main** (`docs/PADLOCK_ART.md`) |
+| **Wiring** | New art in play: rig frames at class sizes, no band where the machine has none, painted projectiles, cards in the Line-Up, prize and gold bar | **Done and merged** (branch `lwire`); second round running: the giants on screen, the tiny Granny, the two-part arm swing |
+| **Purse** | The treasure-chest gold purse set for the HUD (`docs/PURSE_ART.md`) | Chest states painted; icon, bits and present being painted; then the cut (`public/sprites/ui/purse/`, data file `src/scenes/carnival/purse/purseArt.data.ts` for the econ helper) |
+| **Budget** | Give back 150 KB or more of start-up download (27.5 KB of headroom left under the 8 MB cap) | Running (the padlock engineer, branch `padlock2`) |
+| **K** | Key art: the Poki square thumbnail and the two loading pictures (`docs/KEY_ART.md`); no granny pose needs repainting | Designed; next in the Chrome queue |
+| **Badges** | Picture-only achievement medals as a kit (four blanks, one sheet of centre pictures) | Designed in `docs/KEY_ART.md` section 4; waits for the coordinator's progress design |
+| **P1** | Launchers 1 to 24 painted and wired | 8 of 24 painted (1 to 5, 7, 23, 24); the other sixteen are designed (`specs.json`) and next in the Chrome queue in four batches of four |
+| **P2** | Launchers 25 to 51 | 1 painted (38, the Giraffe Flinger); specs to write |
+| **P3** | Launchers 52 to 90 | Specs to write |
+| **Eng** | Payloads (volley, cluster, roller, mega), the area payload for slow engines, engine feel and sounds | Not started: one engineer at a time beside the painter (the machine is short of memory, and usage limits have cut helpers off three times today) |
+
+## The Chrome queue (one driver at a time)
+
+1. Purse: icon, bits, present (running).
+2. Key art: thumbnail (Flow, four variants a go, twice; a Gemini alternate), loading wide and tall (Gemini edits of the shipped pictures).
+3. P1-a: `splashjr`, `hydro_blaster`, `snowball_slinger`, `popcorn_popper`.
+4. P1-b: `bowling_ball_blaster`, `whistle_blaster`, `coffee_cannon`, `spin_cycle_soaker`.
+5. P1-c: `teddy_blaster`, `stapler_squirter`, `tea_kettle_torrent`, `soaker3000`.
+6. P1-d: `windup_zapper`, `cricket_bat_blaster`, `goal_getter`, `strike_popper`, and the P1 projectile sheets.
+
+Flow's daily allowance: about 40 of 75 native 2K pictures are used (it resets about noon on 2026-12-24). The Gemini app has carried every rig, the padlock and the purse with no limit met, so P1's cards are painted there too (two candidates a card) and Flow is kept for the thumbnail.
+
+## How a batch goes (so anyone can pick it up)
+
+1. The lead writes the specs (`tools/launcherkit/specs.json`); `python3 tools/launcherkit/prompt.py list` shows what is designed and what has passed.
+2. A painter (one Chrome driver) paints card, rig a, b, c (and parts for a giant) into `_art_inbox/launchers2/v2/<id>/`, following `docs/launcher-notes/painter-routine.md` and `painter-routine-2.md`.
+3. `python3 tools/launcherkit/cut.py <ids>` cuts and measures; `identity-sheet.py <ids> --out reports/launchers/<batch>.jpg` draws the gate's sheet.
+4. The lead scores the sheet against the ten checks of `docs/LAUNCHER_PIPELINE.md`; pins what the cutter misread in `tools/launcherkit/fixes.json` (ties per frame, seats, a giant's pivot and Granny point); adds the passes to `tools/launcherkit/passed.json`; `cut.py --write-data` ships them to the game. No code changes are needed for a new launcher.
 
 ## Log
 
 - **2026-12-23 14:55.** Read the strategy, the gate-six review and the catalogue; made the `launchers` worktree; merged `gate6`.
-- **15:03.** Stopped by the owner and restarted (no fault found). The giants helper (`gate3`) was stopped too and left nothing: no commit, no picture. The giants are this program's now. Merged `main` (catalogue, Line-Up, HUD, one-padlock cage, gold, hit sounds).
-- **15:20.** Wrote the pipeline (`docs/LAUNCHER_PIPELINE.md`), the first nine specs (`tools/launcherkit/specs.json`) and the prompt builder (`tools/launcherkit/prompt.py`). Split the gate-six sheets into one folder a launcher under `_art_inbox/launchers2/v2/` (not in git).
+- **15:03.** Stopped by the owner and restarted (no fault found). The giants helper (`gate3`) was stopped too and left nothing. Merged `main`.
+- **15:20.** Wrote the pipeline, the first nine specs and the prompt builder.
+- **16:05.** P0a back: The Squirter and Slime Slinger repainted, each one object in every view on the first rig painted from its card; the kit built (cut, identity sheet, data file, unit test). Five launchers passed. Reported the P0 boundary.
+- **16:35 to 18:00.** Usage limit; helpers resumed at 18:03.
+- **18:25.** The padlock set painted (Gemini), the paper plane's rig repainted from its card, the shark's frames redone.
+- **18:50.** The wiring branch done (rig, bands, projectiles, cards, loading, budget rule) and the padlock cut and wired; both merged.
+- **19:48.** The giants painted: MEGA CANNON, Castle Crasher and Giraffe Flinger in every view, the two trebuchets with body and arm pictures. Cut, measured, pivots and Granny points pinned. Reported the padlock milestone and the giants gate.
+- **20:20 to 23:00.** Usage limit again (the purse painter and the wiring engineer were cut off mid-job; resumed at 23:03).
+- **23:05.** Merged `main` (hit-stutter, juice, the Line-Up rework). Wrote the sixteen P1 specs and the key-art plan. The budget job started.
 
 ## Other helpers to keep clear of
 
