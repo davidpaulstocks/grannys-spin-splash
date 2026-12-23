@@ -29,7 +29,7 @@ import { railsRetreat } from './carnival/waves/waveBetween';
 import { arcFrame } from './carnival/arcFrame';
 import { makeRails, spawnsHeld } from './carnival/sceneParts';
 import { waveShowFor } from './carnival/waves/waveShowFor';
-import { FreedBeat } from './carnival/freed/FreedBeat';
+import { wrapUpFor, type WrapUp } from './carnival/win/wrapUp';
 import { nextPlaceId } from './carnival/freed/freedRules';
 
 const SPEED_UP_FIRST_S = 0.5;
@@ -42,7 +42,7 @@ export class CarnivalScene extends CarnivalBase {
   /** The rail spinners (`?arm=rails:off` switches them off); null until first needed. */
   private _rails: RailSet | null = null;
   /** The wrap-up of a won world: FREE!, the tally, the next world's picture. */
-  private _freed: FreedBeat | null = null;
+  private _freed: WrapUp | null = null;
 
   override update(time: number, delta: number): void {
     if (!this._built) return;
@@ -228,7 +228,7 @@ export class CarnivalScene extends CarnivalBase {
     carnivalEnded();
     s.bossTries = won ? 0 : s.bossTries + 1;
     if (won) {
-      this._freed ??= new FreedBeat(this, this._placeId, () => this._fx);
+      this._freed ??= wrapUpFor(this, this._placeId, () => this._fx);
       this._freed.show(s.roundGold, nextPlaceId(this._placeId));
     } else this._results.show(Math.max(0, s.roundGold - s.roundLost), won, s.best);
   }

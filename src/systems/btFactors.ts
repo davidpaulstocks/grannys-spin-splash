@@ -67,3 +67,21 @@ export function installArmsReadout(): void {
   if (!TEST_LINKS_ENABLED || typeof window === 'undefined') return;
   Object.defineProperty(window, '__arms', { get: btArms, configurable: true });
 }
+
+/**
+ * The end-of-place moment and the villain's gloat (docs/CARNIVAL_WIN_MOMENT.md). Settled, never
+ * dealt, so it costs no event name: on for every `?verb=carnival` link, and `?arm=win:off` plays the
+ * old FREE! screen and "So close!" card.
+ */
+export const WIN_ARM: ExperimentDef = { name: 'win', arms: ['off', 'on'] };
+
+/** The `win` arm for an address (pure): a forced arm wins, else on wherever the Carnival is played. */
+export function resolveWinArm(search: string, links: boolean): string {
+  return (
+    forcedArms(search, [WIN_ARM])[WIN_ARM.name] ?? (carnivalLink(search, links) ? 'on' : 'off')
+  );
+}
+
+export function winOn(): boolean {
+  return resolveWinArm(pageSearch(), TEST_LINKS_ENABLED) === 'on';
+}
