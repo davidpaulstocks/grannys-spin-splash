@@ -14,7 +14,15 @@ import { ART } from '../carnivalArt';
 import type { Bolt, CarnivalFire, Hittable } from '../CarnivalFire';
 import type { CarnivalFx } from '../CarnivalFx';
 import { CHAIN } from './chain.data';
-import { ChainBook, linkGold, reachOf, soaked, type ChainEnd, type Ripple } from './chainRules';
+import {
+  ChainBook,
+  linkGold,
+  maxLinksFor,
+  reachOf,
+  soaked,
+  type ChainEnd,
+  type Ripple,
+} from './chainRules';
 
 export interface ChainHost {
   readonly scene: Phaser.Scene;
@@ -42,7 +50,7 @@ const HIT_OFF_SHARE = 0.4;
 const COUNT_LIFT = 0.7;
 
 export class ChainSplash {
-  private readonly _book = new ChainBook();
+  private readonly _book = new ChainBook(maxLinksFor(view.portrait));
   private readonly _watch = new Map<number, Creature>();
   private readonly _bolt: Bolt;
   private _now = 0;
@@ -107,9 +115,11 @@ export class ChainSplash {
     const tint = this._h.fire.bombTint;
     fx.ring(r.x, r.y, r.reach / CHAIN.ringFinalPx, tint);
     fx.splash(r.x, r.y, CHAIN.droplets, 1, tint);
+    // Only what the player can see: a creature still on its way in past the edge is never popped unseen.
     const live = things.filter((h) => {
       const t = creatureOf(h);
-      return t !== null && t.solid && !t.isBoss;
+      const seen = h.x >= view.left && h.x <= view.right && h.y >= view.top;
+      return t !== null && t.solid && !t.isBoss && seen;
     });
     const hit = soaked(r.x, r.y, r.reach, live);
     this._book.soakedBy(

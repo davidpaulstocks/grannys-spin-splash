@@ -6,6 +6,7 @@
  */
 
 import { SUB_BOSS_AT_MS } from '../carnival.data';
+import { groupSchedule } from './formationRules';
 import { shapeSchedule } from './waveShapes';
 import { MAX_EMPTY_MS, WAVE_BEATS, type ShapeId } from './waveThemes.data';
 import { WASH } from './waveWash.data';
@@ -26,6 +27,8 @@ export interface FlowSetup {
   readonly lastWave: boolean;
   /** The first this many throws come at once (the run's first wave opens with action). */
   readonly openBurst: number;
+  /** How many throws arrive together as one formation (default 1: each by itself). */
+  readonly group?: number;
   /** The clear, breather and tease lengths, ms (default: the ceremony's; the `simple` arm flows on). */
   readonly beats?: {
     readonly clearMs: number;
@@ -61,7 +64,10 @@ export class WaveFlow {
   private readonly _times: readonly number[];
 
   constructor(readonly setup: FlowSetup) {
-    this._times = shapeSchedule(setup.shape, setup.quota, setup.gapMs, setup.openBurst);
+    this._times = groupSchedule(
+      shapeSchedule(setup.shape, setup.quota, setup.gapMs, setup.openBurst),
+      setup.group ?? 1,
+    );
     this.phase = setup.introHoldMs > 0 ? 'intro' : 'run';
     this._events = this.phase === 'run' ? ['intro', 'run'] : ['intro'];
   }

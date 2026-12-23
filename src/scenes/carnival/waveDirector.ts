@@ -18,6 +18,7 @@ import {
   WAVES_PER_ROUND,
 } from './carnival.data';
 import type { Rng } from './behaviours';
+import { groupQuota, groupSize } from './waves/formations';
 import { WaveFlow, type FlowEvent } from './waves/WaveFlow';
 import { nextThemeFor, quotaFor, themeFor, themedSpeed } from './waves/waveRules';
 import { BOSS_APPROACH, type WaveTheme } from './waves/waveThemes.data';
@@ -243,22 +244,21 @@ export class WaveDirector {
     const theme = themeFor(this._place, spec.inRound, spec.round);
     const beats = flowBeats(simpleOn());
     return new WaveFlow({
-      quota: quotaFor(spec.inRound, spec.round, theme),
+      quota: groupQuota(quotaFor(spec.inRound, spec.round, theme)),
       gapMs: spec.spawnGapMs,
       shape: theme.shape,
       introHoldMs: spec.inRound === 1 ? 0 : beats.introHoldMs,
       beats,
+      group: groupSize(),
       lastWave: spec.inRound >= WAVES_PER_ROUND,
       openBurst: spec.inRound === 1 ? OPENING_BURST : 0,
     });
   }
 
   private _restart(): void {
-    this._bossSent = false;
-    this._subSent = false;
+    this._bossSent = this._subSent = false;
     this._family = null;
-    this._jumpBurst = 0;
-    this._fillerClock = 0;
+    this._jumpBurst = this._fillerClock = 0;
     this.phase = 'waves';
     this._flow = this._newFlow();
   }

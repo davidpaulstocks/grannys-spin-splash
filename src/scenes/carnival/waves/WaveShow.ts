@@ -11,6 +11,7 @@ import type { CarnivalTarget } from '../CarnivalTarget';
 import type { ScenePieces } from '../sceneHosts';
 import type { DirectorOut, WaveDirector } from '../waveDirector';
 import { sendBandOff } from './bandOff';
+import { usherFormations } from './formations';
 import { BossShadow } from './BossShadow';
 import { INTRO_SHOW_MS, IconRow } from './IconRow';
 import { WaveMeter } from './WaveMeter';
@@ -52,6 +53,7 @@ export class WaveShow {
   frame(out: DirectorOut, dtMs: number): void {
     if (out.newWave !== null) carnivalWave(out.newWave);
     this._wash.update(dtMs);
+    usherFormations(this._p.field(), dtMs / 1000);
     const st = this.director.stage;
     for (const ev of out.events ?? []) {
       if (ev === 'intro') this._intro();

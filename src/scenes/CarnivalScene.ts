@@ -27,6 +27,7 @@ import { railsOn } from './carnival/rails/railsArm';
 import { railsRetreat } from './carnival/waves/waveBetween';
 import { arcFrame } from './carnival/arcFrame';
 import { makeRails, spawnsHeld } from './carnival/sceneParts';
+import { formed } from './carnival/waves/formations';
 import { waveShowFor } from './carnival/waves/waveShowFor';
 import { FreedBeat } from './carnival/freed/FreedBeat';
 import { nextPlaceId } from './carnival/freed/freedRules';
@@ -95,7 +96,7 @@ export class CarnivalScene extends CarnivalBase {
         });
     const spec = this._director.spec;
     for (const id of spawnsHeld(this._boss, this._cage) ? [] : out.spawns) {
-      const t = field.spawn(id, {
+      const t = formed(field, id, {
         speedScale: spec.speedScale * pace,
         hpScale: spec.hpScale,
         inside: s.runMs < 700 && !s.live,
