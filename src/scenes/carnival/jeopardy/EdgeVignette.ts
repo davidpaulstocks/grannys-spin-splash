@@ -2,7 +2,8 @@
  * The colour at the screen's edges: a red pulse when a heart is lost (strongest on the edge the hit
  * landed by), a slow red heartbeat at one heart, and a warm green glow when a heart comes back. It
  * is a soft frame round the screen plus one strip on the nearest edge; the middle of the screen is
- * never covered, no red is more opaque than the cap, and it sits under the HUD.
+ * never covered, no red is more opaque than the cap, and it sits under the HUD. The band's shape
+ * (solid from the view's edge, then fading; a hit held a moment) is `edgeLook.ts`.
  */
 
 import type Phaser from 'phaser';
@@ -17,6 +18,7 @@ import {
   stripAlpha,
   type EdgeName,
 } from './damageFeelRules';
+import { edgeBand, hitPulse, type EdgeBand } from './edgeLook';
 import { FEEL_ART } from './feelArt';
 
 const HIDE_UNDER = 0.004;
@@ -78,10 +80,9 @@ export class EdgeVignette {
     this._warmColour = colour;
   }
 
-  /** How thick the frame is for the view now, px. */
-  private _thick(): number {
-    const share = this._lowPower ? FLASH.shareLowPower : FLASH.share;
-    return Math.round(share * Math.min(view.width, view.height));
+  /** The band for the view now: what shows, the overhang and the strip's whole length, px. */
+  private _band(): EdgeBand {
+    return edgeBand(Math.min(view.width, view.height), this._lowPower);
   }
 
   /** Places every piece for the view as it is (only when it has changed). */
@@ -89,13 +90,11 @@ export class EdgeVignette {
     const key = `${view.left}|${view.top}|${view.width}|${view.height}`;
     if (key === this._laid) return;
     this._laid = key;
-    const t = this._thick();
-    const o = FLASH.overhangPx;
+    const { overhang: o, length: band } = this._band();
     const l = view.left - o;
     const r = view.right + o;
     const top = view.top - o;
     const bot = view.bottom + o;
-    const band = t + o;
     const [fTop, fBot, fLeft, fRight, c0, c1, c2, c3] = this._frame;
     fTop?.setPosition(view.centreX, top).setDisplaySize(r - l - band * 2, band);
     fBot?.setPosition(view.centreX, bot).setDisplaySize(r - l - band * 2, band);
@@ -113,8 +112,7 @@ export class EdgeVignette {
     const s = v ? this._stripV : this._stripH;
     (v ? this._stripH : this._stripV).setVisible(false);
     if (alpha <= HIDE_UNDER) return void s.setVisible(false);
-    const o = FLASH.overhangPx;
-    const band = this._thick() + o;
+    const { overhang: o, length: band } = this._band();
     s.setVisible(true).setAlpha(alpha).setTint(colour);
     if (this._edge === 'top')
       s.setOrigin(0.5, 0)
@@ -142,7 +140,7 @@ export class EdgeVignette {
   update(dtMs: number): void {
     this._hit.ms += dtMs;
     this._warm.ms += dtMs;
-    const target = edgePulse(this._hit.ms, this._hit.peak, this._hit.fadeMs);
+    const target = hitPulse(this._hit.ms, this._hit.peak, this._hit.fadeMs);
     const red = Math.max(frameAlpha(target), this._low);
     const warm = edgePulse(this._warm.ms, this._warm.peak, this._warm.fadeMs);
     // Red wins over the warm glow: a hit is the news that must be seen.
@@ -160,7 +158,7 @@ export class EdgeVignette {
 
   /** The most opaque the red is anywhere now (frame and strip together), for the debug read-out. */
   get redNow(): number {
-    const target = edgePulse(this._hit.ms, this._hit.peak, this._hit.fadeMs);
+    const target = hitPulse(this._hit.ms, this._hit.peak, this._hit.fadeMs);
     const red = Math.max(frameAlpha(target), this._low);
     return 1 - (1 - red) * (1 - stripAlpha(target, red));
   }

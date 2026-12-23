@@ -12,6 +12,8 @@ export const WASH = {
   /** The wipe's band: width as a share of the view's width, its opacity and its depth. */
   bandShare: 0.22,
   bandAlpha: 0.38,
+  /** How soft its sides are (the power of a sine across it: higher is softer, a sheen of water, not a strip). */
+  bandSoftness: 1.6,
   depth: 40,
   /** A washed creature's coins are paid at this share of its normal gold (no chain, no bonus, no words). */
   paySlice: 1,

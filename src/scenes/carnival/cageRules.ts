@@ -55,3 +55,21 @@ export function cageAssist(
   const gap = Math.hypot(aim.x - target.x, aim.y - target.y) - target.r;
   return gap <= radius ? { x: target.x, y: target.y } : aim;
 }
+
+/** Where the cage stands: nothing lit, a padlock lit, the last lock waiting to be sprayed, or its climax (bursting, or done). */
+export type CageMoment = 'idle' | 'lit' | 'final' | 'climax';
+
+/** The moment for the lit lock (-1 for none) and the finale's state. */
+export function cageMoment(lit: number, finaleOn: boolean, sprayable: boolean): CageMoment {
+  if (finaleOn) return sprayable ? 'final' : 'climax';
+  return lit >= 0 ? 'lit' : 'idle';
+}
+
+/**
+ * Whether the pointing hand may show: only while there is a padlock to press and the player has not
+ * yet hit one. Once the last lock has burst there is nothing to press, so the hand never stands over
+ * the win moment's card (QA, 2026-12-23).
+ */
+export function cageHandWanted(moment: CageMoment, taught: boolean): boolean {
+  return !taught && (moment === 'lit' || moment === 'final');
+}

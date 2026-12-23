@@ -9,6 +9,7 @@ import type { VisitorId } from '../../entities/visitor/visitor.types';
 import { PLACE_BOSS_TARGETS } from './bosses/placeBossTargets';
 import { SET_PIECE_MOVES } from './setpiece/setPieceMoves';
 import { SET_PIECE_TARGETS } from './setpiece/setPieceTargets';
+import { PLACE_CAST_TARGETS } from './waves/placeCastTargets';
 import { bossHurtKey, regularFlungKey } from './regulars';
 import { BIGGER_ROWS } from './targets.bigger.data';
 
@@ -126,7 +127,7 @@ const MAIN_ROWS: readonly Row[] = [
   ['plug_imp', r('plug_imp'), 'baddie', 'zigzag', 120, 1, 0, 340, 16, 1, 8, false],
   ['mime_pigeon', r('mime_pigeon'), 'baddie', 'sway', 140, 1, 0, 160, 18, 1, 7, false],
   ['mop', r('mop'), 'baddie', 'drift', 170, 1, 0, 130, 20, 1, 6, false],
-  ['tumble_dryer', r('tumble_dryer'), 'baddie', 'bounce', 140, 1, 0, 250, 22, 1, 6, false],
+  ['tumble_dryer', r('tumble_dryer'), 'baddie', 'bounce', 140, 1, 0, 250, 22, 1, 3, false],
   ['penny_pincher', r('penny_pincher'), 'thief', 'dash', 120, 1, 0, 480, 26, 2, 4, false],
   ['golden_trophy', v('trophy'), 'treat', 'arc', 130, 1, 0, 300, 400, 1, 0, false],
   ['crown', v('crown'), 'treat', 'ghost', 110, 1, 0, 190, 90, 3, 4, false],
@@ -136,7 +137,8 @@ const MAIN_ROWS: readonly Row[] = [
   ['monkey', v('monkey'), 'thief', 'arc', 140, 1, 0, 460, 30, 4, 3, false],
   ['umbrella', v('umbrella'), 'blocker', 'anchor', 170, 3, 0, 0, 30, 2, 4, false],
   ['dust_sheet', v('dust_sheet'), 'blocker', 'anchor', 190, 4, 0, 0, 40, 3, 3, false],
-  ['bloomers', v('bloomers'), 'giant', 'hover', 400, 32, 0, 70, 220, 4, 2, false],
+  // Weight 0: the pink bloomers are the Garden's boss; each world's big-one wave has its own giant (`waves/placeCast.data.ts`).
+  ['bloomers', v('bloomers'), 'giant', 'hover', 400, 32, 0, 70, 220, 4, 0, false],
   ['singer_garden', l('garden'), 'singer', 'bounce', 200, 4, 0, 230, 0, 1, 0, false],
   ['singer_kitchen', l('kitchen'), 'singer', 'drift', 200, 4, 0, 110, 0, 1, 0, false],
   ['singer_jungle', l('jungle'), 'singer', 'orbit', 200, 4, 0, 1.2, 0, 1, 0, false],
@@ -183,7 +185,6 @@ export const EARLY_IDS: readonly string[] = [
   'plug_imp',
   'mime_pigeon',
   'mop',
-  'tumble_dryer',
   'cat',
   'gnome',
   'crab',
@@ -192,7 +193,6 @@ export const EARLY_IDS: readonly string[] = [
   'trophy',
   'bananas',
   'rubber_duck',
-  'bloomers',
 ];
 /** The boss defs in the order they are met. */
 export const BOSS_DEF_IDS: readonly string[] = [
@@ -203,7 +203,9 @@ export const BOSS_DEF_IDS: readonly string[] = [
 ];
 
 const BY_ID = new Map(
-  [...TARGET_DEFS, ...PLACE_BOSS_TARGETS, ...SET_PIECE_TARGETS].map((d) => [d.id, d] as const),
+  [...TARGET_DEFS, ...PLACE_BOSS_TARGETS, ...SET_PIECE_TARGETS, ...PLACE_CAST_TARGETS].map(
+    (d) => [d.id, d] as const,
+  ),
 );
 
 /** The def called `id`; throws on a typo so a bad table fails at once. */

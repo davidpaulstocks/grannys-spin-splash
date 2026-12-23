@@ -2,7 +2,9 @@
  * A boss's attack rhythm: the tell (the stage heats up and the body winds up), the pattern chosen,
  * and the missiles leaving the boss's hand one by one as its body makes its strike. With jeopardy
  * on, only the planned ones are aimed at Granny; each missile's flight is planned as it is thrown
- * (ammo/ammoRules.ts), so its warning never falls under what the world's tier asks.
+ * (ammo/ammoRules.ts), so its warning never falls under what the world's tier asks. Nothing is
+ * aimed in the fight's opening, and in the first worlds the first throw that can hurt is slow
+ * (`BOSS_GRACE`).
  */
 
 import { view } from '../../utils/view';
@@ -18,7 +20,7 @@ import { FLOOR_UP_PX, handsPoint, planFlight, probeTier, type StageBox } from '.
 import { playRecipe } from './ammo/ammoSound';
 import { HEAT_SOUND } from './ammo/ammoSounds.data';
 import type { FlightSpec } from './ammo/ammo.types';
-import { landingX } from './jeopardy/jeopardyRules';
+import { aimAllowed, attackPace, landingX } from './jeopardy/jeopardyRules';
 import { activeJeopardy } from './jeopardy/jeopardyRuntime';
 import { playBottom } from './playArea';
 
@@ -44,6 +46,11 @@ export class BossAttacks {
   private _clock = 0;
   private _last: BossAttack['id'] | null = null;
   private _thrown = 0;
+  /** The attack winding up may aim at Granny; its bombs give at least `_warnS` of warning (0: the tier's). */
+  private _aimNow = false;
+  private _warnS = 0;
+  /** A bomb has been aimed at Granny in this fight. */
+  private _aimedYet = false;
 
   constructor(
     private readonly _h: BossHost,
@@ -74,21 +81,25 @@ export class BossAttacks {
       }
     } else if (ms >= this._attackAt && this._pending.length === 0) {
       const a = pickAttack(phase, this._last, this._h.rng);
+      const j = activeJeopardy();
       this._now = a;
       this._last = a.id;
-      this.tell = phase.tellMs;
-      this.tellMs = phase.tellMs;
+      this._aimNow = !!j && j.aimedIn(phaseIdx) > 0 && aimAllowed(ms + phase.tellMs);
+      const pace = attackPace(this._world, phase.tellMs, this._aimNow && !this._aimedYet);
+      this._warnS = pace.warnS;
+      this.tell = pace.tellMs;
+      this.tellMs = pace.tellMs;
       // The stage heats up and the body winds up: never a dim.
       heatUp(this._h.scene, {
         peak: TELL_HEAT.base + TELL_HEAT.perPhase * phaseIdx,
-        riseMs: phase.tellMs,
+        riseMs: pace.tellMs,
         holdMs: 140,
         fallMs: 380,
         rumble: true,
       });
       playRecipe(HEAT_SOUND.windup, 1, (t.x - view.centreX) / (view.width / 2));
-      this._moves.windup(phase.tellMs);
-      this._attackAt = ms + phase.gapMs + phase.tellMs;
+      this._moves.windup(pace.tellMs);
+      this._attackAt = ms + phase.gapMs + pace.tellMs;
     }
     this._clock += dt;
     for (let i = this._pending.length - 1; i >= 0; i--) {
@@ -113,10 +124,12 @@ export class BossAttacks {
     const def = this._pool.def;
     this._moves.strike();
     const raw = launchesFor(a, t.x, t.y, aim.x, aim.y, this._h.bounds(), this._h.rng);
-    const planned: Launch[] = j?.plan(raw, phaseIdx, aim.x) ?? raw;
+    const planned: Launch[] = j?.plan(raw, phaseIdx, aim.x, this._aimNow ? undefined : 0) ?? raw;
+    if (planned.some((l) => l.aimed === true)) this._aimedYet = true;
     const tier = j
       ? probeTier((r, p, x) => j.plan(r as MissileLaunch[], p, x), phaseIdx, aim.x, box.lineY)
       : { telegraphS: PLAIN_TELEGRAPH_S, speed: 1 };
+    const telegraphS = Math.max(tier.telegraphS, this._warnS);
     const hands = handsPoint(j?.grannyX() ?? aim.x, view.bottom);
     const floorY = view.bottom - FLOOR_UP_PX;
     const n = planned.length;
@@ -143,7 +156,7 @@ export class BossAttacks {
         motion: def.motion,
         amp: def.amp,
         speed: a.speed * tier.speed,
-        tier: { telegraphS: tier.telegraphS, world: this._world },
+        tier: { telegraphS, world: this._world },
         box,
         side: (this._thrown++ + i) % 2 === 0 ? 1 : -1,
         seed: (i * 0.37) % 1,

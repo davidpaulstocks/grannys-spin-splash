@@ -8,6 +8,8 @@ import {
   washDelays,
   washGold,
   washable,
+  washBandBox,
+  washBandProfile,
 } from '../../src/scenes/carnival/waves/waveWashRules';
 
 const live = { alive: true, state: 'live', isBoss: false, kind: 'plain', x: 100 };
@@ -87,4 +89,20 @@ describe('a wave ends clean', () => {
       expect(alive).toBe(0);
     });
   }
+});
+
+describe('the sweep reads as water, not a glitch (Poki phone playtest, 2026-12-23)', () => {
+  it('covers the field only, never the launcher band below the play line', () => {
+    const b = washBandBox(-280, 488);
+    expect(b.y - b.h / 2).toBe(-280);
+    expect(b.y + b.h / 2).toBe(488);
+    expect(washBandBox(100, 50).h).toBe(0);
+  });
+  it('is soft at both sides and full in the middle', () => {
+    expect(washBandProfile(0)).toBeCloseTo(0, 6);
+    expect(washBandProfile(1)).toBeCloseTo(0, 6);
+    expect(washBandProfile(0.5)).toBeCloseTo(1, 6);
+    expect(washBandProfile(0.1)).toBeLessThan(0.25);
+    expect(WASH.bandAlpha).toBeLessThanOrEqual(0.4);
+  });
 });

@@ -24,6 +24,7 @@ import { heartSplash } from './FloaterEffects';
 import { GRANNY_HIT_RADIUS_PX, KNOCK_OUT } from './jeopardy.data';
 import type { JeopardyHost } from './jeopardyHost';
 import {
+  aimedFor,
   arrivalHearts,
   gentleFor,
   hurtsGranny,
@@ -112,8 +113,8 @@ export class Jeopardy {
     return this._ko;
   }
 
-  /** Bombs are re-planned: only the tier's number aim at Granny, the rest land wide (aimed or not is marked). */
-  plan(raw: MissileLaunch[], phase: number, grannyX: number): PlannedLaunch[] {
+  /** Bombs are re-planned: only the tier's number (at most `maxAimed`) aim at Granny, the rest land wide (aimed or not is marked). */
+  plan(raw: MissileLaunch[], phase: number, grannyX: number, maxAimed?: number): PlannedLaunch[] {
     return planBombs(raw, {
       tier: tierFor(this._world, this._c.gentle, this._slow),
       phase,
@@ -121,7 +122,13 @@ export class Jeopardy {
       landY: view.bottom - FLOOR_INSET_PX,
       lineY: playBottom(),
       rng: RNG,
+      maxAimed,
     });
+  }
+
+  /** How many bombs an attack in boss phase `phase` aims at Granny now. */
+  aimedIn(phase: number): number {
+    return aimedFor(tierFor(this._world, this._c.gentle, this._slow), phase);
   }
 
   /** The heart balloon, for the blaster to hit and the aim to pull onto. */

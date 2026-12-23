@@ -12,3 +12,4 @@ Uploaded granny-spin-splash-poki-2026-12-23a.zip (SHA-256 49e0fa24...987a9e veri
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 - 07:10 UTC: version 572e37d2-f2ce-41b4-9206-a958e725ac22 (zip 2026-12-23a) uploaded, SDK Basics 6/6. MOBILE playtest of 10 started 07:08 UTC. Note: the Inspector's origin held the owner's old Show-game saves (showStars) so it resumed at world 4 (place/later); resume.ts reads save.showStars, so a fresh player starts in the Garden. Old-save players would resume later; fine for new players.
 - NEXT: when the mobile playtest completes (check Playtests page), read JSON + videos -> docs/PLAYTEST_CARNIVAL_2026-12-23_mobile.md; then DESKTOP playtest.
+- 10:20 UTC 2026-12-23: Poki desktop playtest of 10 started on version 572e37d2 (granny-spin-splash-poki-2026-12-23a.zip), Desktop only, orientation Both, New players only off, Use Game Thumbnail off. Not yet read.

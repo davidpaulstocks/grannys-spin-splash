@@ -17,6 +17,7 @@ import { placeIndexOf } from './rails/railIcons';
 import { swoopCast } from './rails/swoopCast';
 import { queueSeamArt } from './seam/seamLoad';
 import { queueSetPieceArt } from './setpiece/setPieceTargets';
+import { queuePlaceCastArt } from './waves/placeCastTargets';
 import {
   bossHurtKey,
   bossHurtPath,
@@ -46,6 +47,7 @@ export function queueCarnivalArt(scene: Phaser.Scene, placeId: string, gun: GunD
   queueCoinArt(scene);
   queueBossArt(scene, placeId);
   queueSetPieceArt(scene, placeId);
+  queuePlaceCastArt(scene, placeId);
   for (const p of CAGE_PICTURES) queuePicture(scene, p.key, p.path);
   const art = targetDef('boss_bloomers').art;
   if (art.type === 'visitor')

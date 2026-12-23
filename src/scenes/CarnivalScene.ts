@@ -1,7 +1,6 @@
 /**
- * The carnival prototype (`?verb=carnival[&place=<id>]`, test-link builds only): a shooting gallery
- * on a place's backdrop; baddies, singers, a chain of hits, a boss and a cage. The pieces are in
- * `carnival/`; this scene wires them and runs the frame.
+ * The Carnival, the game every build plays (docs/PLAIN_BUILD_CARNIVAL.md): a shooting gallery on a
+ * place's backdrop with creatures, a boss and a cage. The pieces are in `carnival/`; this wires them.
  */
 
 import { waterSound } from '../audio/WaterSound';
@@ -212,6 +211,7 @@ export class CarnivalScene extends CarnivalBase {
   }
 
   protected _startBoss(): void {
+    if (this._boss) return; // one boss at a time (a debug call, then the director's own arrival)
     carnivalBoss(this.state.round + 1);
     this._sweepField();
     this._arc?.dismissWarden();

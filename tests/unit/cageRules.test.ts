@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import {
   cageAssist,
+  cageHandWanted,
+  cageMoment,
   climaxShake,
   crackStage,
   decayFill,
@@ -69,5 +71,25 @@ describe('aim assist', () => {
   });
   it('leaves a far aim alone', () => {
     expect(cageAssist({ x: 900, y: 100 }, lock, 180)).toEqual({ x: 900, y: 100 });
+  });
+});
+
+describe('the pointing hand', () => {
+  it('reads the moment from the lit lock and the finale', () => {
+    expect(cageMoment(-1, false, false)).toBe('idle');
+    expect(cageMoment(0, false, false)).toBe('lit');
+    expect(cageMoment(-1, true, true)).toBe('final');
+    expect(cageMoment(-1, true, false)).toBe('climax');
+    expect(cageMoment(1, true, false)).toBe('climax');
+  });
+  it('shows only while a padlock waits and the player has never hit one', () => {
+    expect(cageHandWanted('lit', false)).toBe(true);
+    expect(cageHandWanted('final', false)).toBe(true);
+    expect(cageHandWanted('lit', true)).toBe(false);
+    expect(cageHandWanted('idle', false)).toBe(false);
+  });
+  it('is gone once the last lock has burst, so it never stands over the win card', () => {
+    expect(cageHandWanted('climax', false)).toBe(false);
+    expect(cageHandWanted(cageMoment(-1, true, false), false)).toBe(false);
   });
 });

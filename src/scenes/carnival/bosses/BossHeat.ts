@@ -1,7 +1,8 @@
 /**
- * A boss arriving, and every attack it winds up, feels like the stage heating up: a warm red and
- * orange glow pulses at the screen's edges, faster as it builds, with a low rumble. The stage is
- * never dimmed (owner, 2026-12-22: the dark "feels like the end of a chapter"). One glow per scene,
+ * A boss arriving, and every attack it winds up, feels like the stage heating up: a warm orange
+ * glow pulses at the screen's edges, faster as it builds (never past three swells a second), with
+ * a low rumble. It is orange, never red: a red edge means a heart was lost. The stage is never
+ * dimmed (owner, 2026-12-22: the dark "feels like the end of a chapter"). One glow per scene,
  * driving and cleaning up itself.
  */
 
@@ -12,7 +13,7 @@ import { view } from '../../../utils/view';
 import { AMMO_ART, bakeAmmoArt } from '../ammo/ammoArt';
 import { playRecipe } from '../ammo/ammoSound';
 import { HEAT_SOUND } from '../ammo/ammoSounds.data';
-import { heatLevel, heatStartMs, type HeatSwell } from './heatRules';
+import { HEAT_PULSE_HZ, heatLevel, heatStartMs, type HeatSwell } from './heatRules';
 
 export interface HeatAsk {
   /** How strong the glow gets, 0 to 1. */
@@ -26,7 +27,6 @@ export interface HeatAsk {
 }
 
 const DEPTH = 58;
-const PULSE_HZ = { from: 2.2, to: 5 } as const;
 const PULSE_DEPTH = 0.3;
 const SHAKE = 0.0022;
 
@@ -71,7 +71,7 @@ class BossHeat {
       return;
     }
     const build = Math.min(1, this._ms / Math.max(1, this._ask.riseMs));
-    const hz = PULSE_HZ.from + (PULSE_HZ.to - PULSE_HZ.from) * build;
+    const hz = HEAT_PULSE_HZ.from + (HEAT_PULSE_HZ.to - HEAT_PULSE_HZ.from) * build;
     this._phase += (delta / 1000) * hz * Math.PI * 2;
     const pulse = 1 - PULSE_DEPTH * (0.5 + 0.5 * Math.sin(this._phase));
     this._img.setVisible(true).setAlpha(Math.min(1, level * pulse));

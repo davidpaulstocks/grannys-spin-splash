@@ -56,6 +56,24 @@ export const WORLD_TIERS: readonly WorldTier[] = [
 
 /** Warning is never shorter than this, s, whatever the tier or gentle mode says. */
 export const MIN_TELEGRAPH_S = 0.75;
+
+/**
+ * The opening of a boss fight is safe (QA, 2026-12-23: a player who did nothing lost one or two
+ * hearts within 7 s of the boss arriving in 7 of 25 worlds). Nothing is aimed at Granny until the
+ * fight (which starts after his 2.4 s landing) has run `aimFromMs`, so his first throw always falls
+ * wide: he shows what he throws before any of it can hurt. In the first worlds the first throw that
+ * can hurt also winds up longer and flies slower.
+ */
+export const BOSS_GRACE = {
+  /** No bomb leaves aimed at Granny before the fight has run this long, ms. */
+  aimFromMs: 3500,
+  /** Worlds (1-based) up to this one have a slow first aimed throw... */
+  slowFirstUpTo: 3,
+  /** ...that winds up for at least this long, ms... */
+  slowTellMs: 1400,
+  /** ...and takes at least this long from his hand to the play line, s. */
+  slowWarnS: 2,
+} as const;
 /** An aimed bomb below the play line moves this many times faster (the decision is made above it). */
 export const FAST_BELOW_LINE = 3;
 /** A bomb shot down in its last stretch above the line is a "Phew!": this many seconds, and its pay multiple. */
