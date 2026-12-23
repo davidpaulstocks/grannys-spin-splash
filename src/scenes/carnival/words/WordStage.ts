@@ -1,5 +1,5 @@
 /**
- * Every floating word of the carnival in one place (pooled texts): coin pops, chain numbers, hit and
+ * Every floating word of the carnival in one place (pooled rows of glyph pictures, `WordFace.ts`): coin pops, chain numbers, hit and
  * comeback words, "Shhh!", "SOLO!" and the rest. `planWord` decides; this draws. At most `WORDS.cap`
  * on screen, nearby coin pops summed into one, a chain number updated in place, the same word never
  * twice, nothing drawn over another word, the HUD, the cage corner, the blaster or the banner.
@@ -7,8 +7,6 @@
 
 import type Phaser from 'phaser';
 
-import { setTextOnce } from '../../../utils/textOnce';
-import { textStyle } from '../../../utils/typography';
 import { view } from '../../../utils/view';
 import { cageGroupRect, heartsRect, launcherRect } from '../hud/hudLayout';
 import { DEPTH_TEXT } from '../fxPool';
@@ -22,6 +20,7 @@ import {
   type WordArea,
   type WordClass,
 } from './wordRules';
+import { WordFace, layWord } from './WordFace';
 import { WordSizes } from './wordSize';
 
 /**
@@ -39,7 +38,8 @@ const OUT_S = 0.12;
 const MERGE_SWELL = 0.25;
 
 interface Slot {
-  readonly text: Phaser.GameObjects.Text;
+  /** The word as glyph pictures (`WordFace.ts`): a new word swaps pictures, nothing is drawn. */
+  readonly text: WordFace;
   id: number;
   /** When it was last put up (the id it had): the free text used longest ago is the one overwritten. */
   used: number;
@@ -76,24 +76,19 @@ export class WordStage {
   }
 
   /**
-   * A free text for `str` in `colour`: one that already shows exactly that (drawing a word and
-   * sending it to the graphics chip is most of what a hit costs, and the same few words come
-   * round again and again), else a new one while there is room, else the one used longest ago.
+   * A free slot for `str` in `colour`: one that already shows exactly that, else a new one while
+   * there is room, else the one used longest ago. A word is glyph pictures, so none of these draws.
    */
   private _free(str: string, colour: string): Slot | null {
     let oldest: Slot | null = null;
     for (const s of this._slots) {
       if (s.on) continue;
-      if (s.text.text === str && s.text.style.color === colour) return s;
+      if (s.text.text === str && s.text.colour === colour) return s;
       if (!oldest || s.used < oldest.used) oldest = s;
     }
     if (this._slots.length >= POOL) return oldest;
     const slot: Slot = {
-      text: this._scene.add
-        .text(0, 0, '', textStyle('displayM', '#FFC93C', '#1F2138'))
-        .setOrigin(0.5)
-        .setDepth(DEPTH_TEXT)
-        .setVisible(false),
+      text: new WordFace(this._scene).setDepth(DEPTH_TEXT).setVisible(false),
       id: 0,
       used: 0,
       on: false,
@@ -112,12 +107,9 @@ export class WordStage {
     const cls = classify(str, big);
     // Its size before deciding where it may stand: remembered, or drawn once (in its colour) to find out.
     let size = this._sizes.get(str);
-    let free: Slot | null = null;
     if (!size) {
-      free = this._free(str, colour);
-      if (!free) return;
-      setTextOnce(free.text, str, colour);
-      size = { w: free.text.width, h: free.text.height };
+      const lay = layWord(this._scene, str, colour);
+      size = { w: lay.w, h: lay.h };
       this._sizes.set(str, size);
     }
     const ask = { cls, text: str, x, y, w: size.w * SCALE[cls], h: size.h * SCALE[cls] };
@@ -126,7 +118,7 @@ export class WordStage {
     if (plan.act === 'merge') {
       const into = this._slots.find((s) => s.on && !s.out && s.id === plan.id);
       if (!into) return;
-      into.text.setText(plan.text);
+      into.text.setWord(plan.text, into.text.colour);
       into.life = 0;
       into.swell = 1;
       return;
@@ -138,7 +130,7 @@ export class WordStage {
         s.life = Math.max(s.life, s.max - OUT_S);
       }
     }
-    free ??= this._free(str, colour);
+    const free = this._free(str, colour);
     if (!free) return;
     free.on = true;
     free.out = false;
@@ -148,7 +140,7 @@ export class WordStage {
     free.life = 0;
     free.max = LIFE_S[cls];
     free.swell = 0;
-    setTextOnce(free.text, str, colour);
+    free.text.setWord(str, colour);
     free.text.setScale(SCALE[cls]).setPosition(plan.x, plan.y).setAlpha(1).setVisible(true);
   }
 
