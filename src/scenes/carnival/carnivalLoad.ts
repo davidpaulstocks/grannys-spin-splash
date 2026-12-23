@@ -21,6 +21,7 @@ import { rigArtFor } from '../show/rig/BarrelRig';
 import { rigKindFor } from '../show/rig/rigRules';
 import { CAGE_PICTURES } from '../show/cageArt';
 import { queueBossArt } from './bosses/bossLoad';
+import { queuePadlockBreak, queuePadlockStart } from './goal/padlockPictures';
 import { placeIndexOf } from './rails/railIcons';
 import { swoopCast } from './rails/swoopCast';
 import { queueSeamArt } from './seam/seamLoad';
@@ -75,6 +76,7 @@ export function queueCarnivalFirstArt(scene: Phaser.Scene, placeId: string, gun:
   queueBossArt(scene, placeId);
   queuePlaceCastArt(scene, placeId);
   for (const p of CAGE_PICTURES) queuePicture(scene, p.key, p.path);
+  queuePadlockStart(scene);
   queuePicture(scene, leaderKey(placeId), `sprites/bandleaders/${placeId}.webp`);
   queueGunArt(scene, [artIdOf(gun.id)]);
   const first = themeFor(placeId, 1, 0);
@@ -87,6 +89,7 @@ export function queueCarnivalArt(scene: Phaser.Scene, placeId: string, gun: GunD
   queueCarnivalFirstArt(scene, placeId, gun);
   queueSeamArt(scene);
   queueSetPieceArt(scene, placeId);
+  queuePadlockBreak(scene);
   const art = targetDef('boss_bloomers').art;
   if (art.type === 'visitor')
     queuePicture(scene, SPRITE_KEYS.visitor(art.id), SPRITE_KEYS.visitorPath(art.id));

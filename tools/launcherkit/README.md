@@ -9,3 +9,5 @@ The tools of the launcher art pipeline (`docs/LAUNCHER_PIPELINE.md`), run from t
 5. A reviewer who did not paint it scores the sheet (the identity gate, step 9). A launcher that passes is added to `passed.json`; `cut.py --write-data` then ships it to the game.
 
 The modules behind `cut.py`: `kit.py` (paths, catalogue, manifests, encoder), `matting.py` (the white ground, shadows, loose marks), `register.py` (frames and parts onto frame a), `rigcut.py`, `cardcut.py`, `measure.py` (top, ties, a seat in each frame, a giant's tiny Granny from `fixes.json`) and `record.py` (art.json and the data file). `tests/unit/launcherKitData.test.ts` checks the data file against the catalogue and the pictures on disk.
+
+The same modules cut the Carnival's premium padlock (`docs/PADLOCK_ART.md`): `python3 -I tools/launcherkit/cut-padlock.py` cuts `_art_inbox/padlock2/` into `public/sprites/ui/padlock2/` (Dull, Gold and Open on one canvas, the six pieces of the break, the three gems) and writes `src/scenes/carnival/goal/padlockArt.data.ts`; `python3 -I tools/launcherkit/padlock-sheet.py` draws its review sheet, `reports/padlock-art.jpg`.

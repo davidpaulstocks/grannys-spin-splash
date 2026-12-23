@@ -83,10 +83,17 @@ const MAP_OBJECT_ART =
  */
 const NEW_LAUNCHER_PLAY_ART =
   /\/sprites\/launchers\/(?:rig\/([a-z0-9_]+)_[abc]|ammo\/([a-z0-9_]+))\.webp$/;
+/**
+ * The Carnival's premium padlock (src/scenes/carnival/goal/padlockPictures.ts): its Dull, Gold and three
+ * gems come with the Carnival's first pictures and ARE counted; Open and the six pieces are only seen at
+ * the break after a boss and are fetched behind the play, so they are not.
+ */
+const PADLOCK_BREAK_ART = /\/sprites\/ui\/padlock2\/(?:open|piece_\d)\.webp$/;
 function isLaterWorldArt(path: string): boolean {
   const launcher = NEW_LAUNCHER_PLAY_ART.exec(path);
   if (launcher) return !(initialArt.launchers ?? []).includes(launcher[1] ?? launcher[2] ?? '');
   if (MAP_ART.test(path) || CHARACTER_ART.test(path) || MAP_OBJECT_ART.test(path)) return true;
+  if (PADLOCK_BREAK_ART.test(path)) return true;
   const backdrop = WORLD_BACKDROP.exec(path);
   if (backdrop) return backdrop[1] !== initialArt.world;
   const gun = GUN_PICTURE.exec(path);
