@@ -52,6 +52,9 @@ export class NameMark {
   private readonly _burst: Phaser.GameObjects.Image;
   private readonly _glints: Sparkles;
   private _baked: (BakedName & { id: string }) | null = null;
+  /** A name baked ahead, waiting for its REVEAL. */
+  private _next: (BakedName & { id: string }) | null = null;
+  private readonly _warmImg: Phaser.GameObjects.Image;
   private _phase: Phase = 'off';
   private _t = 0;
   private _scale = 1;
@@ -73,6 +76,7 @@ export class NameMark {
       .setBlendMode(Phaser.BlendModes.ADD)
       .setVisible(false);
     this._img = _scene.add.image(0, 0, '__DEFAULT').setDepth(NAME.depth).setVisible(false);
+    this._warmImg = _scene.add.image(-9999, -9999, '__DEFAULT').setAlpha(0.01).setVisible(false);
     this._glints = new Sparkles(_scene, 8, NAME.depth + 0.5);
   }
 
@@ -88,36 +92,44 @@ export class NameMark {
   /** Bakes the name of launcher `id` ahead of its reveal (nothing if it is already baked for this view). */
   prepare(id: string, name: string, rank: number, colour: string): void {
     const key = `name-${id}-${view.portrait ? 'p' : 'l'}-${Math.round(view.width)}`;
-    if (this._baked?.key === key) return;
+    if (this._baked?.key === key || this._next?.key === key) return;
     const b = bakeName(this._scene, key, name, rank, colour, view.width, view.portrait, this._d);
-    const old = this._baked;
-    this._baked = { ...b, id };
-    if (old && old.key !== key && this._scene.textures.exists(old.key))
-      this._scene.textures.remove(old.key);
-    // Sent to the graphics chip now, unseen, so the reveal's frame does not upload it.
-    this._img
+    this._drop(this._next);
+    this._next = { ...b, id };
+    // Sent to the graphics chip now, unseen, so the reveal's frame does not upload it (the name on
+    // screen, if one is still docked, is not touched).
+    this._warmImg
       .setTexture(key)
-      .setOrigin(b.ox / b.w, b.oy / b.h)
-      .setPosition(-9999, -9999);
-    this._img
       .setScale(1 / this._d)
-      .setVisible(true)
-      .setAlpha(0.01);
+      .setVisible(true);
     this._warm = 2;
   }
 
   /** Whether launcher `id`'s name is baked. */
   ready(id: string): boolean {
-    return this._baked?.id === id;
+    return this._next?.id === id || this._baked?.id === id;
+  }
+
+  /** Frees a baked name's texture. */
+  private _drop(b: BakedName | null): void {
+    if (b && this._scene.textures.exists(b.key)) this._scene.textures.remove(b.key);
   }
 
   /** REVEAL: the name slams in under the picture held up (`pic`: its centre and height); `rank` its tier. */
   slam(pic: { x: number; y: number; h: number }, rank: number, tint: number): void {
+    const next = this._next;
+    if (next) {
+      const old = this._baked;
+      this._baked = next;
+      this._next = null;
+      if (old && old.key !== next.key && this._scene.textures.exists(old.key))
+        this._scene.textures.remove(old.key);
+      this._img.setTexture(next.key).setOrigin(next.ox / next.w, next.oy / next.h);
+    }
     if (!this._baked) return;
     this._phase = 'held';
     this._t = 0;
     this._scale = 1;
-    this._warm = 0;
     const fl = flourishOf(rank);
     this._glintsN = fl.glints;
     this._burst.setVisible(fl.burst).setTint(tint).setAlpha(0);
@@ -169,7 +181,7 @@ export class NameMark {
 
   update(dtMs: number): void {
     this._glints.update(dtMs);
-    if (this._warm > 0 && --this._warm === 0 && this._phase === 'off') this._img.setVisible(false);
+    if (this._warm > 0 && --this._warm === 0) this._warmImg.setVisible(false);
     if (this._phase === 'off' || !this._baked) return;
     this._t += dtMs;
     let rot = 0;
@@ -236,7 +248,9 @@ export class NameMark {
 
   destroy(): void {
     this._img.destroy();
+    this._warmImg.destroy();
     this._burst.destroy();
+    this._drop(this._next);
     this._glints.destroy();
     if (this._baked && this._scene.textures.exists(this._baked.key))
       this._scene.textures.remove(this._baked.key);

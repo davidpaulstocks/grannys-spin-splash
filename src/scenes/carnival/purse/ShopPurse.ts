@@ -76,7 +76,7 @@ export class ShopPurse implements PurseLink {
     this._peek = [0, 1].map(() =>
       scene.add
         .image(0, 0, coin)
-        .setDepth(d - 0.2)
+        .setDepth(d + 0.1)
         .setScale((BAKED_SCALE * 22) / (COIN_HALF * 2)),
     );
     this._bag = scene.add.image(0, 0, PURSE_ART.bag).setDepth(d).setOrigin(0.5, 0.62);
@@ -138,15 +138,16 @@ export class ShopPurse implements PurseLink {
     const next = nextLauncherId(owned, LADDER);
     const aside = this._shop.steppedAside;
     this._fade = Math.min(1, Math.max(0, this._fade + ((aside ? -1 : 1) * dtMs) / BAR.fadeMs));
-    const on = next !== null && this._fade > 0;
+    // While it pays it stays, even for the last launcher (no next one to save for afterwards).
+    const on = (next !== null || this._spend !== null) && this._fade > 0;
     for (const o of [this._bag, ...this._peek, this._num.box]) o.setVisible(on);
     if (this._tagAway && !this._prize.showing && this._age - (this._spend?.at ?? 0) > 400)
       this._tagAway = false;
-    this._tag.box.setVisible(on && !this._tagAway);
+    this._tag.box.setVisible(on && next !== null && !this._tagAway);
     this._minusFrame();
     this._glints.update(dtMs);
-    if (!on || next === null) return;
-    this._price = priceOf(next, view.portrait);
+    if (!on) return;
+    this._price = next ? priceOf(next, view.portrait) : 0;
     this._count(dtMs);
     this._paint(dtMs);
   }
@@ -187,7 +188,7 @@ export class ShopPurse implements PurseLink {
       .setScale(base * look.sx * pulse, base * look.sy * pulse)
       .setRotation(look.rot)
       .setAlpha(f);
-    const mouth = p.y - PURSE.bagPx * 0.38 * look.sy;
+    const mouth = p.y - PURSE.bagPx * 0.5 * look.sy;
     this._peek.forEach((c, i) => {
       c.setVisible(look.peek && f > 0)
         .setPosition(
