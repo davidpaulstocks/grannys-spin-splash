@@ -5,6 +5,7 @@ import type Phaser from 'phaser';
 import { BAKED_SCALE } from '../../utils/bake';
 import type { CarnivalTarget } from './CarnivalTarget';
 import { isLocked } from './controls/lock/lockRegistry';
+import { activeJeopardy } from './jeopardy/jeopardyRuntime';
 import { MARK_ART, bakeMarkArt } from './markArt';
 import { AURA } from './splash.data';
 import { isSinger, isThreat, markIcon, markShown } from './splashRules';
@@ -48,7 +49,7 @@ export class TargetMark {
     }
     this._ring = add(MARK_ART.aura, DEPTH);
     this._steam = add(MARK_ART.steam, DEPTH + 2);
-    const icon = markIcon(t.def.kind, t.isBoss);
+    const icon = markIcon(t.def.kind, t.isBoss, activeJeopardy() !== null);
     if (icon !== 'none') this._bubble = add(MARK_ART[icon], DEPTH + 3);
   }
 

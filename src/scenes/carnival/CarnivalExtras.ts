@@ -1,4 +1,4 @@
-/** The carnival's two extras, each a toy inside the toy: soak-to-find (hidden critters) and the beach ball. Kept apart so the scene needs only a few lines to host them. */
+/** The carnival's extras, kept apart so the scene needs only a few lines to host them: the toys inside the toy (soak-to-find, the beach ball, the props) and core loop v2's parts (Chain Splash, the launcher prize). */
 
 import type Phaser from 'phaser';
 
@@ -14,6 +14,7 @@ import { propsOn } from './props/propsArm';
 import { PROPS_UNLOCK_MS } from './props/props.data';
 import { ChainSplash } from './chain/ChainSplash';
 import { LauncherPrize } from './prize/LauncherPrize';
+import type { ScenePieces } from './sceneHosts';
 import { chainOn, prizeOn, simpleOn } from './verb/verbArms';
 
 /** What the extras watch each frame, read off the scene: the round, the cage's burst. */
@@ -42,6 +43,8 @@ export interface ExtrasHost {
   readonly fire: CarnivalFire;
   readonly bounds: Box;
   readonly placeId: string;
+  /** Live views of the scene's parts (the cage, the rig, the field). */
+  readonly pieces: ScenePieces;
   pay(gold: number, x: number, y: number): void;
   shout(text: string): void;
 }
@@ -51,7 +54,7 @@ export class CarnivalExtras {
   readonly ball: Ball;
   readonly props: PropSet | null;
   readonly seam: SeamThief | null;
-  /** The verb-design parts (docs/CARNIVAL_VERB_DESIGN.md), each behind its arm. */
+  /** Core loop v2's parts (docs/CARNIVAL_VERB_DESIGN.md), each behind its arm (all on for the Carnival). */
   readonly chain: ChainSplash | null;
   readonly prize: LauncherPrize | null;
   /** Kept simple: soak-to-find is a second game inside the game, so it sits out. */
@@ -82,7 +85,7 @@ export class CarnivalExtras {
     this.props?.setHeld(v.bossUp);
     if (!this._simple) this.hidden.update(dtS, runMs);
     this.chain?.update(dtS);
-    this.prize?.update(v.finished);
+    this.prize?.update();
     if (runMs >= PROPS_UNLOCK_MS) {
       if (this.props) this.ball.show(); // the ball is a prop: off with them (static furniture low on screen read as odd)
       this.props?.show();

@@ -1,4 +1,9 @@
-/** The carnival's survival jeopardy (docs/CARNIVAL_JEOPARDY_DESIGN.md): hearts, knock-out, heart balloons. Attached from the breakthrough hook, driven by UPDATE; absent when the arm is off. */
+/**
+ * The carnival's survival jeopardy, kept to one rule (docs/CARNIVAL_VERB_DESIGN.md 4.3): three hearts,
+ * only what the villain throws takes one, a heart balloon gives one back; at none a knock-out with a
+ * green retry (by itself after five seconds) and, once a world, a gold rewarded revive. No shield, no
+ * coin is ever lost. Attached from the breakthrough hook, driven by UPDATE; absent when the arm is off.
+ */
 
 import Phaser from 'phaser';
 
@@ -7,7 +12,6 @@ import { adManager } from '../../../systems/AdManager';
 import * as funnel from '../../../systems/funnelJeopardy';
 import { view } from '../../../utils/view';
 import { startPlay, stopPlay } from '../../show/showState';
-import { ROUND_LOSS_CAP_SHARE } from '../boss.data';
 import type { MissileLaunch } from '../bossRules';
 import { playBottom } from '../playArea';
 import { DamageFx } from './DamageFx';
@@ -16,7 +20,7 @@ import { GrannyHealth } from './GrannyHealth';
 import { HeartHud } from './HeartHud';
 import { HeartSpawner } from './HeartSpawner';
 import { KnockOut } from './KnockOut';
-import { floaterHit, spillCoins } from './FloaterEffects';
+import { heartSplash } from './FloaterEffects';
 import { GRANNY_HIT_RADIUS_PX, KNOCK_OUT } from './jeopardy.data';
 import type { JeopardyHost } from './jeopardyHost';
 import {
@@ -24,7 +28,6 @@ import {
   gentleFor,
   hurtsGranny,
   isPhew,
-  koSpill,
   planBombs,
   secondsToLine,
   tierFor,
@@ -42,7 +45,8 @@ import {
 import { adEligible } from './knockoutRules';
 import type { Hittable } from '../controls/fire.types';
 
-const FLOATERS_CAP = 8;
+/** One heart balloon is up at a time; the spare slot covers a hand-over frame. */
+const FLOATERS_CAP = 2;
 /** The wave dots sit this far under the hearts; they used to sit this far under the top edge. */
 const PIP_GAP_PX = 10;
 const PIP_TOP_PX = 22;
@@ -74,21 +78,19 @@ export class Jeopardy {
     const old = takeCarry();
     this._c = carryFor(old, _h.placeId);
     this.health = new GrannyHealth(this._c.hearts, this._c.max);
-    this.health.shield = this._c.shield;
     if (old && old.placeId !== _h.placeId)
       this.health.arrive(arrivalHearts(this.health.hearts, this.health.max));
     this._hud = new HeartHud(_h.scene, this.health.hearts, this.health.max);
-    this._hud.set(this.health.hearts, this.health.max, this.health.shield);
+    this._hud.set(this.health.hearts, this.health.max);
     _h.hud.dropPips(this._hud.bottom + PIP_GAP_PX - (view.top + PIP_TOP_PX));
     this._fx = new DamageFx(_h);
-    this._fx.setShield(this.health.shield);
     this.floaters = new Floaters(_h.scene, FLOATERS_CAP);
     this.floaters.onHit = (hit) => {
-      const heart = floaterHit(_h, hit.spec.kind, hit.spec.value, hit.x, hit.y);
-      if (heart) this._heartHit(hit.x, hit.y);
+      heartSplash(_h, hit.x, hit.y);
+      this._heartHit(hit.x, hit.y);
     };
-    this.floaters.onGone = (spec) => {
-      if (spec.kind === 'heart' && this.health.hearts < this.health.max) funnel.heartMissed();
+    this.floaters.onGone = () => {
+      if (this.health.hearts < this.health.max) funnel.heartMissed();
     };
     this._spawner = new HeartSpawner(_h, this.floaters, this.health);
     this._ko = new KnockOut(_h.scene, {
@@ -122,7 +124,7 @@ export class Jeopardy {
     });
   }
 
-  /** The balloon and the spilt coins, for the blaster to hit and the aim to pull onto. */
+  /** The heart balloon, for the blaster to hit and the aim to pull onto. */
   hittables(): Hittable[] {
     return this.floaters.hittables();
   }
@@ -139,7 +141,7 @@ export class Jeopardy {
       this._h.fx.splash(x, y, 8, 1, 0xff8a3d);
       return;
     }
-    this.hurt();
+    this._fx.feel.slam(x, y, this.health.invincible, () => this.hurt());
   }
 
   /** A shot-down bomb pays coins; an aimed one saved at the last moment pays double with a "Phew!". */
@@ -151,19 +153,13 @@ export class Jeopardy {
     return 2;
   }
 
-  /** One heart lost (or the shield, or nothing during mercy). */
+  /** One heart lost (nothing during mercy). */
   hurt(): void {
     const r = this.health.hit();
     if (r === 'mercy') return;
     const at = this._fx.grannyAt();
-    if (r === 'shield') {
-      this._fx.popShield();
-      this._fx.setShield(false);
-      this._hud.set(this.health.hearts, this.health.max, false);
-      return;
-    }
     this._fx.splat(r === 'ko' ? 3 : 1.5);
-    this._fx.hurt();
+    this._fx.hurt(r === 'ko');
     this._c.hitTimes.push(this._c.liveMs);
     funnel.heartLost(this._h.boss() !== null);
     this._hud.lose(this.health.hearts, at.x, at.y);
@@ -184,7 +180,7 @@ export class Jeopardy {
     if (!on) return;
     this._c.gentle = true;
     this.health.growSlot();
-    this._hud.set(this.health.hearts, this.health.max, this.health.shield);
+    this._hud.set(this.health.hearts, this.health.max);
     if (!this._c.gentleReported) {
       this._c.gentleReported = true;
       funnel.gentleStarted();
@@ -206,47 +202,33 @@ export class Jeopardy {
     return adManager.playRewarded(AD_MUTE_HOOKS);
   }
 
-  private _back(): void {
-    const s = this._h.state;
-    startPlay(s);
-    this._h.boss()?.restartPhase(RESTART_DELAY_MS);
-    this._fx.setShield(this.health.shield);
-    this._hud.set(this.health.hearts, this.health.max, this.health.shield);
+  /** Play goes on with full hearts: the villain's phase from its start (the free retry) or as it was (the rewarded revive). */
+  private _back(keepBoss: boolean): void {
+    this.health.refill();
+    this._h.state.freezeMs = 0;
+    startPlay(this._h.state);
+    this._h.boss()?.restartPhase(RESTART_DELAY_MS, keepBoss);
+    this._hud.set(this.health.hearts, this.health.max);
   }
 
-  /** The free retry: full hearts, this phase from its start, a tenth of the coins spilt as bubbles. */
+  /** The free retry: full hearts, this phase from its start, its bombs a little slower. Nothing else is lost. */
   private _retry(): void {
     funnel.reviveFree();
-    this.health.refill();
-    const s = this._h.state;
-    const amount = koSpill(s.gold, s.roundLost, ROUND_LOSS_CAP_SHARE);
-    if (amount > 0) spillCoins(this._h, this.floaters, amount);
     this._slow = KNOCK_OUT.retrySlow;
-    this._back();
+    this._back(false);
   }
 
-  /** The rewarded revive: full hearts and a shield, the boss as it was, no coins lost. */
+  /** The rewarded revive: full hearts and the villain exactly as he was. */
   private _revive(): void {
     funnel.reviveByAd();
     this._c.adUsed = true;
-    this.health.refill();
-    this.health.shield = true;
-    this._h.state.freezeMs = 0;
-    startPlay(this._h.state);
-    this._h.boss()?.restartPhase(RESTART_DELAY_MS, true);
-    this._fx.setShield(true);
-    this._hud.set(this.health.hearts, this.health.max, true);
+    this._back(true);
   }
 
-  /** A heart balloon was hit: a heart back (or a shield when she is whole). */
+  /** A heart balloon was hit: a heart back (nothing when she is whole). */
   private _heartHit(x: number, y: number): void {
     funnel.heartGot();
-    const r = this.health.heal();
-    if (r === 'heart') this._hud.gain(this.health.hearts, x, y);
-    else if (r === 'shield') {
-      this._fx.setShield(true);
-      this._hud.set(this.health.hearts, this.health.max, true);
-    }
+    if (this.health.heal() === 'heart') this._hud.gain(this.health.hearts, x, y);
     this._spawner.noteGot();
   }
 
@@ -268,6 +250,7 @@ export class Jeopardy {
     this.floaters.update(delta, view.top);
     this._hud.update(delta / 1000);
     this._fx.update(delta / 1000, this.health.mercyMs);
+    this._fx.feel.update(delta, this.health.hearts, this._ko.active);
     if (this.health.hearts > 1) this._lowReported = false;
   }
 
@@ -281,12 +264,7 @@ export class Jeopardy {
 
   destroy(): void {
     this._h.scene.events.off(Phaser.Scenes.Events.UPDATE, this._update, this);
-    storeCarry({
-      ...this._c,
-      hearts: this.health.hearts,
-      max: this.health.max,
-      shield: this.health.shield,
-    });
+    storeCarry({ ...this._c, hearts: this.health.hearts, max: this.health.max });
     setActiveJeopardy(null);
     this._ko.destroy();
     this._hud.destroy();

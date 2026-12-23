@@ -9,6 +9,7 @@
  * downstream scene needs its own preload() for launch content.
  */
 
+import { resumePlace } from './carnival/resume';
 import Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../assets/keys';
@@ -186,7 +187,11 @@ export class BootScene extends Phaser.Scene {
     const carnival = carnivalLink(pageSearch());
     if (carnival) {
       // The carnival prototype (test links only).
-      this.scene.start('CarnivalScene', carnival);
+      // A returning player resumes at their world; a `?place=` link names its own.
+      const place = new URLSearchParams(pageSearch()).has('place')
+        ? carnival.placeId
+        : resumePlace(save);
+      this.scene.start('CarnivalScene', { ...carnival, placeId: place });
       return;
     }
     if (restoreActive()) {

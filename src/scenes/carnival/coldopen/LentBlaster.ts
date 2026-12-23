@@ -1,4 +1,8 @@
-/** The first prize's loan (strategy F4): for a few seconds Granny holds the best blaster, then the starter is back in her hands. */
+/**
+ * The first prize's loan (strategy F4): for a few seconds Granny holds the best blaster, then the starter
+ * is back in her hands. Not when launchers are won (`prize`): the first padlock hands over one for keeps,
+ * and a third blaster in the first quarter-minute only raised "which one is mine?" (docs/CARNIVAL_VERB_DESIGN.md, V8).
+ */
 
 import type Phaser from 'phaser';
 
@@ -8,6 +12,7 @@ import { BarrelRig } from '../../show/rig/BarrelRig';
 import { rigKindFor } from '../../show/rig/rigRules';
 import { ART } from '../carnivalArt';
 import type { CarnivalState } from '../carnivalState';
+import { prizeOn } from '../verb/verbArms';
 import { PRIZE } from './coldOpen.data';
 import { lendLeftMs } from './coldOpenRules';
 
@@ -25,11 +30,14 @@ export class LentBlaster {
   private _nowMs = 0;
   private _bar: Phaser.GameObjects.Image | null = null;
   private _over = false;
+  /** Launchers are won: nothing is lent, and no gift drifts in to start a loan. */
+  private readonly _off = prizeOn();
 
   constructor(private readonly _h: LendHost) {}
 
+  /** True once the loan has begun, or when there is none to begin (so nothing waits for it). */
   get started(): boolean {
-    return this._startedAt !== null;
+    return this._off || this._startedAt !== null;
   }
 
   get active(): boolean {
@@ -38,7 +46,7 @@ export class LentBlaster {
 
   /** The prize is popped: the blaster is lent (the power tier at once, the rig's picture if it has loaded). */
   start(): void {
-    if (this._startedAt !== null) return;
+    if (this._off || this._startedAt !== null) return;
     this._startedAt = this._nowMs;
     const h = this._h;
     h.state.lendTier = PRIZE.lendTier;

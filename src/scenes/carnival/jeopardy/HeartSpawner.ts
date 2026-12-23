@@ -53,7 +53,6 @@ export class HeartSpawner {
       sway: SWAY_PX,
       sizePx: look.size,
       lifeMs: BASE_LIFE_MS * look.stay,
-      value: 1,
       texPx: TEX_PX,
       hitShare: HEART.hitShare,
     });

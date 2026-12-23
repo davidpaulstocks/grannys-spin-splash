@@ -28,6 +28,8 @@ export const FEEL = {
   /** The pulled pouch keeps this far above the screen's bottom edge, and always travels at least this far, px. */
   pouchEdgePx: 58,
   pouchMinPx: 70,
+  /** A pull's first moments: the balloon pops into the pouch and the pouch is picked up, over this long, ms. */
+  loadMs: 110,
 } as const;
 
 const clamp01 = (v: number): number => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
@@ -46,6 +48,16 @@ export function isReady(power: number): boolean {
 export function readyPulse(ms: number): { scale: number; alpha: number } {
   const k = (Math.max(0, ms) % FEEL.readyPulseMs) / FEEL.readyPulseMs;
   return { scale: 1 + 0.9 * k, alpha: 0.85 * (1 - k) };
+}
+
+/**
+ * A pull that began `ms` ago: `at` runs 0 to 1 as the pouch is picked up from where it hung (eased out), and
+ * `size` is the balloon popping into it (small, a little too big, then 1): the launcher is loaded by the pull.
+ */
+export function loadPop(ms: number): { at: number; size: number } {
+  const k = clamp01(ms / FEEL.loadMs);
+  const e = 1 - (1 - k) * (1 - k);
+  return { at: e, size: (0.25 + 0.75 * e) * (1 + 0.18 * Math.sin(Math.PI * k)) };
 }
 
 /** Thickness of a rubber band stretched from `restPx` to `lenPx`, as a share of its rest thickness (rubber keeps its volume). */
@@ -96,11 +108,14 @@ export function releaseKick(
   return { backPx, stretch: (-backPx / Math.max(1, fwd + pulledBackPx)) * FEEL.kickStretch * f };
 }
 
+/** The streak is a plain tinted bar: kept faint, so the bomb and its own wake are what the eye follows. */
+const STREAK_ALPHA = 0.3;
+
 /** The launch streak, `ms` after the release: how long (0 to 1 of its full length) and how visible. Null when gone. */
 export function streak(ms: number): { len: number; alpha: number } | null {
   if (ms < 0 || ms >= FEEL.streakMs) return null;
   const k = ms / FEEL.streakMs;
-  return { len: Math.min(1, k * 2.2), alpha: 0.7 * (1 - k) };
+  return { len: Math.min(1, k * 2.2), alpha: STREAK_ALPHA * (1 - k) };
 }
 
 /**

@@ -53,6 +53,7 @@ export class BossDamage {
   private _stage = 0;
   private _hurtMs = 0;
   private _laughMs = 0;
+  private _menaceMs = 0;
   private _defeated = false;
   /** The weak point's marker is put away for a moment (the villain is gloating, not fighting). */
   quiet = false;
@@ -95,6 +96,7 @@ export class BossDamage {
     this._share = clamp01(share);
     this._hurtMs = Math.max(0, this._hurtMs - dt * 1000);
     this._laughMs = Math.max(0, this._laughMs - dt * 1000);
+    this._menaceMs = Math.max(0, this._menaceMs - dt * 1000);
     this._swingV += (-BOSS_LOOK.swingK * this._swing - BOSS_LOOK.swingDamp * this._swingV) * dt;
     this._swing += this._swingV * dt;
     const stage = Math.min(BOSS_LOOK.stages, Math.floor((1 - this._share) * BOSS_LOOK.stages));
@@ -161,6 +163,11 @@ export class BossDamage {
     this._laughMs = ms;
   }
 
+  /** The villain threatens (as he lands, and as he leaves with the cage still locked): the pose his warning at the start of the world used, for `ms`. */
+  menace(ms: number): void {
+    this._menaceMs = ms;
+  }
+
   /** The villain is beaten: its defeated pose shows from now on. */
   setDefeated(): void {
     this._defeated = true;
@@ -170,6 +177,10 @@ export class BossDamage {
   private _poseKey(): string | null {
     const poses = this._t.def.poses;
     if (!poses) return null;
+    if (!this._defeated && this._menaceMs > 0) {
+      const threat = [poses.laugh, poses.windup].find((k) => k && this._scene.textures.exists(k));
+      if (threat) return threat;
+    }
     const pose = poseFor({
       defeated: this._defeated,
       tell: this._t.tell,

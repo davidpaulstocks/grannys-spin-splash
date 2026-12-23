@@ -2,10 +2,6 @@
 
 import {
   BADDIE_BONUS,
-  BAND_FALL_PER_S,
-  BAND_HITS_PER_SEAT,
-  BAND_RISE_PER_HIT,
-  BAND_SEATS,
   COMBO_MULT_EVERY,
   COMBO_MULT_MAX,
   COMBO_MULT_STEP,
@@ -87,22 +83,4 @@ export function stealAmount(gold: number): number {
 /** What a boss's missile costs when it lands: a share of the counter with a floor, never more than there is. */
 export function missilePenalty(gold: number, share: number, floor: number): number {
   return Math.min(gold, Math.max(floor, Math.round(gold * share)));
-}
-
-/** The band's level, 0 to 1: rises on every hit, falls with time. */
-export function bandLevel(level: number, hits: number, dtS: number): number {
-  const risen = level + hits * (BAND_RISE_PER_HIT / (BAND_SEATS * BAND_HITS_PER_SEAT));
-  return Math.min(1, Math.max(0, risen - BAND_FALL_PER_S * dtS * 0.25));
-}
-
-/** The charge of each of `seats` musicians at band `level`: they join one by one as the level rises. */
-export function seatCharges(level: number, seats: number = BAND_SEATS): number[] {
-  return Array.from({ length: seats }, (_, i) =>
-    Math.min(1, Math.max(0, (level * seats - i) / 1.5)),
-  );
-}
-
-/** The results word: always kind, a notch brighter for more gold. */
-export function resultsWord(gold: number): string {
-  return gold >= 4000 ? 'Amazing shooting!' : 'Nice shooting!';
 }

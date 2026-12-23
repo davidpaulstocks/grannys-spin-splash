@@ -275,6 +275,7 @@ async function boot(): Promise<void> {
     void import('./dev/renderBand').then(({ renderBands }) => {
       window.__renderBands = renderBands;
     });
+    void import('./dev/renderCarnival');
     void import('./dev/renderHum').then(({ renderHum }) => {
       window.__renderHum = renderHum;
     });

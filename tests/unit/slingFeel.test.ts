@@ -115,7 +115,7 @@ describe('the release', () => {
     expect(Math.abs(light?.backPx ?? 0)).toBeLessThan(Math.abs(full?.backPx ?? 0));
   });
   it('the streak grows, fades and goes', () => {
-    expect(streak(0)).toEqual({ len: 0, alpha: 0.7 });
+    expect(streak(0)).toEqual({ len: 0, alpha: 0.3 });
     expect(streak(FEEL.streakMs * 0.6)?.len).toBe(1);
     expect(streak(FEEL.streakMs)).toBeNull();
   });

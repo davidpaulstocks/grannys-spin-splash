@@ -2,6 +2,7 @@
 
 import { audioBus } from '../../../audio/AudioBus';
 import { audioOrchestra } from '../../../audio/AudioOrchestra';
+import { activeMusic } from '../music/active';
 import { BONK } from './soak.data';
 import { bonkLadder } from './soakRules';
 
@@ -9,6 +10,8 @@ let lastAt = -Infinity;
 
 /** Plays step `step` of the ladder at `pan` (-1 left to 1 right); `final` is the send-off's longer, louder top note. */
 export function bonk(step: number, pan: number, final: boolean): void {
+  // The world's own band voices it (the splash's note, and the send-off's top note); this tone is the fallback.
+  if (activeMusic()?.bonk(final, performance.now())) return;
   const ctx = audioBus.context;
   const master = audioBus.master;
   if (!ctx || !master || !audioBus.ready || ctx.state !== 'running') return;

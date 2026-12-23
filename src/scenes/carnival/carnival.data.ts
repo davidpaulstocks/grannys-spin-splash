@@ -85,12 +85,6 @@ export const COMBO_WORDS: readonly { readonly at: number; readonly word: string 
   { at: 35, word: 'UNSTOPPABLE!' },
 ];
 
-/** The band grows with the chain: one seat joins per this many chain hits, and decays slowly. */
-export const BAND_SEATS = 8;
-export const BAND_HITS_PER_SEAT = 3;
-export const BAND_FALL_PER_S = 0.35;
-export const BAND_RISE_PER_HIT = 0.9;
-
 /** Gold: what a thief takes (a share of the counter, with a floor), and the extra a baddie pays. */
 export const THIEF_SHARE = 0.1;
 export const THIEF_MIN_STEAL = 40;
@@ -160,8 +154,7 @@ export const CAGE = {
   heartFastMs: 330,
   /** Camera push on the cage and the dark round it (0 to 1). */
   pushZoom: 1.15,
-  /** The lit-lock spotlight: dark over the world (0 to 1 of the dim), the cage's depth, and the hit-box and ring as shares of the cage's size. */
-  spotDim: 0.3,
+  /** A lit lock's cage: its depth while it is forward, and the hit-box and ring as shares of the cage's size. */
   spotDepth: 40,
   cageHitShare: 0.9,
   ringShare: 0.55,

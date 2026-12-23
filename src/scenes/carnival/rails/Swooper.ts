@@ -165,10 +165,10 @@ export class Swooper {
     this.won = true;
   }
 
-  /** The boss or the cage's last stand is here: it fades away at once. */
+  /** The boss or the cage's last stand is here: it fades away at once (asked every frame: only the first starts the fade). */
   retreat(): void {
+    if (!this._retreating) this._fadeMs = 300;
     this._retreating = true;
-    this._fadeMs = 300;
   }
 
   /** One frame. */

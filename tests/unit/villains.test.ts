@@ -10,13 +10,9 @@ import { targetDef } from '../../src/scenes/carnival/targets.data';
 const base = { defeated: false, tell: false, hurtMs: 0, stage: 0, hurtFromStage: 3 };
 
 describe('place villains', () => {
-  it('has a painted picture for every pose, henchman and entrance', () => {
+  it('has a painted picture for every pose and henchman', () => {
     for (const v of VILLAINS) {
-      const files = [
-        ...Object.values(v.poses),
-        ...(v.retinue?.files ?? []),
-        ...(v.entrance ? [v.entrance] : []),
-      ];
+      const files = [...Object.values(v.poses), ...(v.retinue?.files ?? [])];
       for (const f of files) expect(existsSync(`public/sprites/visitors/${f}.webp`), f).toBe(true);
     }
   });

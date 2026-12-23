@@ -67,6 +67,8 @@ export const GG_RING_COUNT = 3;
 export const GG_RING_MS = 1100;
 /** The word. */
 export const GG_WORD = 'GONG!';
+/** How long the strike's word holds the banner, ms. */
+export const GG_WORD_MS = 1100;
 export const GG_MISS_WORD = 'bwong...';
 
 /** The hum builds from entering (0) to full at this share of the crossing, and eases off past the second. */

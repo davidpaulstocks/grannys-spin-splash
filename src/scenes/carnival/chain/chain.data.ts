@@ -8,8 +8,8 @@ export const CHAIN = {
   portraitScale: 0.9,
   /** Each link bursts this long after the one that soaked it, ms: a ripple the eye can follow. */
   linkDelayMs: 140,
-  /** The most pops one shot's chain can reach (frame cost, and a wave must not vanish in one go every time). */
-  maxLinks: 12,
+  /** The most pops one shot's chain can reach, sideways and upright (frame cost, and a wave must not vanish in one go every time; a phone's stage is narrower and its groups smaller). */
+  maxLinks: { landscape: 7, portrait: 5 },
   /** Extra gold for link n (the second pop is n = 2): this much times n. */
   linkGold: 6,
   /** A chain this long shows its count; this long ends with the band's flourish and a camera kick. */

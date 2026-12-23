@@ -134,7 +134,7 @@ export class CageController {
     if (kind === 'lock') waterSound.impact('metal', 0, 0.35 + this._fill * 0.5);
   }
 
-  /** One frame (real seconds). `progress` is the story's lock progress. */
+  /** One frame (real seconds). `progress` is the story's lock progress (a negative one lights nothing: the villain is making his entrance). */
   update(dtS: number, progress: number, round: number): void {
     const arc = this._h.arc();
     if (!arc) return;
@@ -162,7 +162,7 @@ export class CageController {
     arc.setShake(this._shake);
   }
 
-  /** The spotlight on a sprayable cage: lifted above a dimmed world while it is forward, back down when it has settled. */
+  /** A sprayable cage is lifted above the creatures while it is forward, back down when it has settled. The world keeps its light: a dimmed world read as "stop playing". */
   private _spotlight(arc: ArcStage, finale: boolean): void {
     if (finale) return;
     if (this._pres > 0.02 && !this._raised) {
@@ -174,7 +174,6 @@ export class CageController {
       arc.lower();
       this._vis.lower();
     }
-    this._vis.setDim(this._pres * CAGE.spotDim);
   }
 
   private _light(arc: ArcStage, want: number): void {
@@ -183,6 +182,7 @@ export class CageController {
     arc.setLit(want);
     if (want < 0) {
       this._vis.hide();
+      this._hand.hide();
       return;
     }
     const p = arc.lockPoint(want);

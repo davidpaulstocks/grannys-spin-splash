@@ -1,10 +1,22 @@
 /**
- * The launcher prize as pure rules (unit-tested; docs/CARNIVAL_VERB_DESIGN.md idea 2): every singer
- * freed hands Granny the next launcher up the ladder, so the collection grows by play alone and the
- * shot itself changes every world. No coins are spent and nothing is ever taken back.
+ * The launcher prize as pure rules (unit-tested; docs/CARNIVAL_VERB_DESIGN.md idea 2): every padlock
+ * broken hands Granny the next launcher up the ladder, three a world, so the collection grows by play
+ * alone and the shot itself changes about every forty seconds. No coins are spent and nothing is ever
+ * taken back.
  */
 
-/** The prize's beats, ms into the FREE! wrap-up: it pops out beside the freed singer, is held up, then flies into Granny's hands. */
+/** Padlocks a world's cage has: one launcher each. */
+export const PRIZES_PER_WORLD = 3;
+
+/** A prize's show: when it pops (ms after it starts), how long the pop and the flight take, and when the flight begins. */
+export interface PrizeShow {
+  readonly popAtMs: number;
+  readonly popMs: number;
+  readonly flyAtMs: number;
+  readonly flyMs: number;
+}
+
+/** The rescue's prize, in the FREE! wrap-up: it pops out beside the freed singer, is held up, then flies into Granny's hands. */
 export const PRIZE_SHOW = {
   popAtMs: 900,
   popMs: 320,
@@ -21,13 +33,44 @@ export const PRIZE_SHOW = {
   /** It bobs while held: px and cycles a second. */
   bobPx: 8,
   bobHz: 1.4,
-  /** The fetch of the next launcher's pictures waits this long into a world (the world's own go first), ms. */
+  /** The fetch of the next launchers' pictures waits this long into a world (the world's own go first), ms. */
   prefetchMs: 3500,
+} as const;
+
+/**
+ * A padlock's prize, in the middle of play: out of the cracked padlock at once, held up for a
+ * moment while the world runs slow, then into her hands. About a second, and a press sends it on
+ * its way sooner (never before it has been seen: `skipFromMs`).
+ */
+export const PADLOCK_SHOW = {
+  popAtMs: 0,
+  popMs: 240,
+  flyAtMs: 700,
+  flyMs: 360,
+  /** A press from here on ends the hold and starts the flight. */
+  skipFromMs: 300,
+  /** Where it is held up: this share of the way from the padlock to the middle of the field's upper half. */
+  towardCentre: 0.7,
+  /** The picture's width while held up, as a share of the view's shorter side, and its limits, px. */
+  heldShare: 0.3,
+  heldMinPx: 190,
+  heldMaxPx: 250,
+  /** The rays behind it turn this fast, rad/s. */
+  raysSpin: 1.6,
 } as const;
 
 /** The next launcher up `ladder` for a player who owns `owned`, or null when every one is owned. */
 export function nextLauncherId(owned: readonly string[], ladder: readonly string[]): string | null {
   return ladder.find((id) => !owned.includes(id)) ?? null;
+}
+
+/** The next `n` launchers up `ladder` that `owned` lacks, lowest first (fewer when the ladder runs out). */
+export function nextLaunchers(
+  owned: readonly string[],
+  ladder: readonly string[],
+  n: number,
+): string[] {
+  return ladder.filter((id) => !owned.includes(id)).slice(0, Math.max(0, n));
 }
 
 /** What a save needs for a prize to be written into it. */
@@ -36,22 +79,71 @@ export interface PrizeSave {
   readonly selectedGunId: string;
 }
 
-/** The save after the prize: the launcher owned (once) and in Granny's hands. */
+/** The save after the prize: the launcher owned (once, never twice) and in Granny's hands. */
 export function withPrize<T extends PrizeSave>(save: T, id: string): T {
   const owned = save.unlockedGuns.includes(id) ? save.unlockedGuns : [...save.unlockedGuns, id];
   return { ...save, unlockedGuns: owned, selectedGunId: id };
 }
 
+/** How many of a cage's padlocks have paid their launcher, and in which round of the world. */
+export interface PrizeCount {
+  readonly round: number;
+  readonly paid: number;
+}
+
+export const NO_PRIZES: PrizeCount = { round: 0, paid: 0 };
+
+/**
+ * The launchers owed now that `broken` padlocks are off the cage in `round`: one for every padlock
+ * that has not paid yet. A retried boss keeps its round, so padlocks that come back (or break again)
+ * pay nothing twice; a new round (the encore at the journey's end) starts the count again.
+ */
+export function prizesOwed(
+  count: PrizeCount,
+  round: number,
+  broken: number,
+): { owed: number; count: PrizeCount } {
+  const paid = round === count.round ? count.paid : 0;
+  const now = Math.min(PRIZES_PER_WORLD, Math.max(0, Math.floor(broken)));
+  const owed = Math.max(0, now - paid);
+  return { owed, count: { round, paid: Math.max(paid, now) } };
+}
+
+/**
+ * How the ladder lasts the journey: a new player owns the first launcher and wins one at each of
+ * `worlds` x 3 padlocks; what is still unwon after the last world is won in the encore there.
+ */
+export function ladderPlan(
+  ladderLength: number,
+  worlds: number,
+  ownedAtStart = 1,
+): { onJourney: number; inEncore: number } {
+  const toWin = Math.max(0, ladderLength - ownedAtStart);
+  const onJourney = Math.min(toWin, worlds * PRIZES_PER_WORLD);
+  return { onJourney, inEncore: toWin - onJourney };
+}
+
 export type PrizePhase = 'wait' | 'pop' | 'held' | 'fly' | 'landed';
 
-/** Where the prize is in its show `tMs` into the wrap-up: its phase and how far through it (0 to 1). */
-export function prizeBeat(tMs: number): { phase: PrizePhase; k: number } {
-  const s = PRIZE_SHOW;
+/** Where the prize is in its show `tMs` in: its phase and how far through it (0 to 1). */
+export function prizeBeat(
+  tMs: number,
+  s: PrizeShow = PRIZE_SHOW,
+): { phase: PrizePhase; k: number } {
   if (tMs < s.popAtMs) return { phase: 'wait', k: 0 };
   if (tMs < s.popAtMs + s.popMs) return { phase: 'pop', k: (tMs - s.popAtMs) / s.popMs };
   if (tMs < s.flyAtMs) return { phase: 'held', k: 1 };
   if (tMs < s.flyAtMs + s.flyMs) return { phase: 'fly', k: (tMs - s.flyAtMs) / s.flyMs };
   return { phase: 'landed', k: 1 };
+}
+
+/**
+ * The show's clock after a press at `tMs`: a held prize is sent on its way at once (the clock jumps
+ * to the flight's start); earlier than `skipFromMs` (it has not been seen yet) or once flying, a
+ * press changes nothing.
+ */
+export function skipTo(tMs: number, s: PrizeShow & { readonly skipFromMs: number }): number {
+  return tMs >= s.skipFromMs && tMs < s.flyAtMs ? s.flyAtMs : tMs;
 }
 
 /** The share of the pop spent swelling; the rest settles back. */

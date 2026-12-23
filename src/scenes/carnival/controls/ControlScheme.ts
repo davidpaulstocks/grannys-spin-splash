@@ -68,6 +68,11 @@ export class ControlScheme {
   showCross(moved: boolean, touch: boolean): boolean {
     return this._impl.cross(moved, touch);
   }
+
+  /** Granny's hands were hit: a shot being readied is dropped. */
+  drop(): void {
+    this._impl.drop?.();
+  }
 }
 
 /** Builds the scheme the player gets (and the test switch). */

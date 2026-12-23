@@ -17,8 +17,6 @@ export const DRENCH_PROGRESS = 6;
 export const MERCY_FROM_MS = 50000;
 export const MERCY_PER_S = 1.6;
 
-/** Share of the band playing with 0 to 3 padlocks broken (the music comes back layer by layer). */
-export const BAND_FLOOR_BY_LOCKS: readonly number[] = [0, 0.3, 0.55, 0.85];
 /** The grey that drains the place: tint and the alpha it reaches when fully drained. */
 export const DRAIN_TINT = 0x9aa0b4;
 export const DRAIN_ALPHA = 0.6;

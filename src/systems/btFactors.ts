@@ -1,28 +1,43 @@
 /**
- * The Breakthrough factors as on/off flags (docs/BREAKTHROUGH_STRATEGY.md E1). Every lane's feature
- * reads its factor here (`btOn('fuse')`); `?arm=<factor>:on|off` forces it in test-link builds, else
- * the player's dealt arm is used. Also the `window.__arms` read-out for test builds.
+ * The Carnival's factors as on/off flags (docs/BREAKTHROUGH_STRATEGY.md E1, docs/CARNIVAL_VERB_DESIGN.md
+ * section 7). Every feature reads its factor here (`btOn('chain')`); `?arm=<factor>:on|off` forces it
+ * in test-link builds, else the Carnival's own arm or the player's dealt arm is used. Also the
+ * `window.__arms` read-out for test builds.
  */
 
-import { BT_EXPERIMENTS, BT_TEST, type ExperimentDef } from './experiments.data';
+import {
+  BT_EXPERIMENTS,
+  BT_FACTOR_DEFS,
+  BT_TEST,
+  CARNIVAL_ARMS,
+  PLAIN_BUILD_ARM,
+  V2_EXPERIMENT,
+  V2_FACTORS,
+  type ExperimentDef,
+} from './experiments.data';
 import { armOf, forcedArms } from './experiments';
 import { TEST_LINKS_ENABLED, carnivalLink, pageSearch } from './testSave';
 
-export type BtFactor = 'open' | 'fuse' | 'tempo' | 'jeop';
+/** The dealt factors (chain, prize, simple, jeop) and the settled ones (open, tempo, fuse). */
+export type BtFactor = 'chain' | 'prize' | 'simple' | 'jeop' | 'open' | 'tempo' | 'fuse';
 
 function defOf(factor: BtFactor): ExperimentDef {
-  return BT_EXPERIMENTS.find((d) => d.name === factor) as ExperimentDef;
+  return BT_FACTOR_DEFS.find((d) => d.name === factor) as ExperimentDef;
 }
 
-/** `?bt=deal` switches the carnival link from "all on" to the real random dealing (for fit tests). */
+/** `?bt=deal` switches the carnival link from its own arms to the real random dealing (for fit tests). */
 export const BT_DEAL_PARAM = 'bt';
 export const BT_DEAL = 'deal';
 
+const FORCING: readonly ExperimentDef[] = [...BT_FACTOR_DEFS, V2_EXPERIMENT];
+
 /**
- * The arm of a factor (docs/BREAKTHROUGH_STRATEGY.md "How the arms are wired"), pure over its inputs:
- * a forced `?arm=<factor>:on|off` wins; `?bt=deal` deals for real; a `?verb=carnival` link with
- * neither has every factor ON except `fuse` (static things to hit confused the owner, so they are
- * off unless forced); anything else is dealt when `BT_TEST` is true and OFF when it is not.
+ * The arm of a factor, pure over its inputs. In order: a forced `?arm=<factor>:on|off` wins, then
+ * `?arm=v2:on|off` for the three verb factors; `?bt=deal` deals the four dealt factors for real; a
+ * `?verb=carnival` link plays `CARNIVAL_ARMS` (core loop v2 with hearts; fuse off, because static
+ * things to hit confused the owner). Anywhere else nothing is on (`PLAIN_BUILD_ARM`) unless a fit
+ * test is running (`BT_TEST`), which deals the dealt factors and gives the settled ones their
+ * Carnival arm.
  */
 export function resolveBtArm(
   factor: BtFactor,
@@ -31,11 +46,16 @@ export function resolveBtArm(
   btTest: boolean,
   deal: () => string,
 ): string {
-  const forced = forcedArms(search, BT_EXPERIMENTS)[factor];
-  if (forced) return forced;
-  if (new URLSearchParams(search).get(BT_DEAL_PARAM) === BT_DEAL) return deal();
-  if (carnivalLink(search, links)) return factor === 'fuse' ? 'off' : 'on';
-  return btTest ? deal() : 'off';
+  const forced = forcedArms(search, FORCING);
+  const own = forced[factor];
+  if (own) return own;
+  const v2 = forced[V2_EXPERIMENT.name];
+  if (v2 && V2_FACTORS.includes(factor)) return v2;
+  const dealt = BT_EXPERIMENTS.some((d) => d.name === factor);
+  if (dealt && new URLSearchParams(search).get(BT_DEAL_PARAM) === BT_DEAL) return deal();
+  if (carnivalLink(search, links)) return CARNIVAL_ARMS[factor] ?? PLAIN_BUILD_ARM;
+  if (!btTest) return PLAIN_BUILD_ARM;
+  return dealt ? deal() : (CARNIVAL_ARMS[factor] ?? PLAIN_BUILD_ARM);
 }
 
 /** The arm a factor's definition has for this page. */
@@ -55,10 +75,10 @@ export function gongOn(): boolean {
   return TEST_LINKS_ENABLED && forcedArms(pageSearch()).gong === 'on';
 }
 
-/** Every factor's arm, for logs and the read-out. */
+/** Every factor's arm, dealt and settled, for logs and the read-out. */
 export function btArms(): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const def of BT_EXPERIMENTS) out[def.name] = btArmOf(def);
+  for (const def of BT_FACTOR_DEFS) out[def.name] = btArmOf(def);
   return out;
 }
 

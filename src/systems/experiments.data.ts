@@ -1,6 +1,6 @@
 /**
- * The Breakthrough factorial (docs/BREAKTHROUGH_STRATEGY.md section 10): when true, the four factors
- * (open, fuse, tempo, jeop) are live in `LIVE_EXPERIMENTS` and every player is dealt an arm of each.
+ * The Carnival factorial (docs/CARNIVAL_VERB_DESIGN.md section 7): when true, the four dealt factors
+ * (chain, prize, simple, jeop) are live in `LIVE_EXPERIMENTS` and every player is dealt an arm of each.
  * The lead flips it for the fit test; `?arm=<factor>:on|off` forces a factor in test-link builds
  * either way, and the Carnival prototype always reports its factors.
  */
@@ -37,24 +37,76 @@ export const CONTROL_EXPERIMENT: ExperimentDef = { name: 'control', arms: ['A', 
 /** How the one-thumb aim behaves after a lift: stays (none), halfway back (half) or all the way (full). Test-link only, not dealt. */
 export const RETURN_EXPERIMENT: ExperimentDef = { name: 'return', arms: ['none', 'half', 'full'] };
 
-/** The Breakthrough factors, each dealt independently at 50%: the first arm, `off`, is today's behaviour. */
+/**
+ * The settled factors of the Carnival: decided, so no longer dealt. The cold open and the tempo lock
+ * are on for everyone and the static fixtures (fuse) are off; a test link can still force any of them.
+ */
 export const OPEN_EXPERIMENT: ExperimentDef = { name: 'open', arms: ['off', 'on'] };
 export const FUSE_EXPERIMENT: ExperimentDef = { name: 'fuse', arms: ['off', 'on'] };
 export const TEMPO_EXPERIMENT: ExperimentDef = { name: 'tempo', arms: ['off', 'on'] };
-/** Hearts, knock-outs and heart balloons in the carnival (docs/CARNIVAL_JEOPARDY_DESIGN.md); `on` is the survival game, `off` is today's coin losses. */
+export const BT_SETTLED: readonly ExperimentDef[] = [
+  OPEN_EXPERIMENT,
+  FUSE_EXPERIMENT,
+  TEMPO_EXPERIMENT,
+];
+
+/**
+ * Core loop v2 (docs/CARNIVAL_VERB_DESIGN.md; the owner's go-ahead, 2026-12-22): Chain Splash, a
+ * launcher won at every padlock, and the cuts. Each is a factor a fit test can deal; `off` is the
+ * carnival as it was before them.
+ */
+export const CHAIN_EXPERIMENT: ExperimentDef = { name: 'chain', arms: ['off', 'on'] };
+export const PRIZE_EXPERIMENT: ExperimentDef = { name: 'prize', arms: ['off', 'on'] };
+export const SIMPLE_EXPERIMENT: ExperimentDef = { name: 'simple', arms: ['off', 'on'] };
+/** `?arm=v2:on|off` forces all three at once; one named beside it still wins for itself. Never dealt or reported. */
+export const V2_EXPERIMENT: ExperimentDef = { name: 'v2', arms: ['off', 'on'] };
+export const V2_FACTORS: readonly string[] = ['chain', 'prize', 'simple'];
+/** Hearts, knock-outs and heart balloons in the carnival (docs/CARNIVAL_JEOPARDY_DESIGN.md); `on` is the survival game (the only loss is a heart), `off` is the old coin losses. */
 export const JEOP_EXPERIMENT: ExperimentDef = { name: 'jeop', arms: ['off', 'on'] };
 /** The Gong lost its place in the factorial to `jeop`; it stays forceable with `?arm=gong:on`. */
 export const GONG_EXPERIMENT: ExperimentDef = { name: 'gong', arms: ['off', 'on'] };
 
-/** The four factors of the factorial fit test, in a fixed order. */
+/**
+ * The four factors a factorial fit test deals (each at 50%, independently) and tags the survival
+ * marks with, in a fixed order. Four is the most the event-name budget holds: every dealt factor
+ * costs two names a survival mark (`funnelBreakthrough.MAX_EVENT_NAMES`).
+ */
 export const BT_EXPERIMENTS: readonly ExperimentDef[] = [
-  OPEN_EXPERIMENT,
-  FUSE_EXPERIMENT,
-  TEMPO_EXPERIMENT,
+  CHAIN_EXPERIMENT,
+  PRIZE_EXPERIMENT,
+  SIMPLE_EXPERIMENT,
   JEOP_EXPERIMENT,
 ];
 
-/** Every experiment running in this build: the four factors when `BT_TEST` is on, else none. */
+/** Every Carnival factor, dealt or settled. */
+export const BT_FACTOR_DEFS: readonly ExperimentDef[] = [...BT_EXPERIMENTS, ...BT_SETTLED];
+
+/**
+ * What the Carnival plays when nothing forces or deals a factor (a bare `?verb=carnival` link, and
+ * the settled factors in a fit test): core loop v2 with hearts, the cold open and the tempo lock;
+ * no static fixtures.
+ */
+export const CARNIVAL_ARMS: Readonly<Record<string, 'on' | 'off'>> = {
+  chain: 'on',
+  prize: 'on',
+  simple: 'on',
+  jeop: 'on',
+  open: 'on',
+  tempo: 'on',
+  fuse: 'off',
+};
+
+/**
+ * What a factor reads where no Carnival link is in play and no fit test is running: a plain
+ * `npm run build` (the zip that goes to Poki) has no test links, so it cannot start the Carnival
+ * at all (BootScene starts it only for `?verb=carnival`) and nothing there asks for a factor.
+ * Putting the Carnival in front of Poki's players therefore takes two switches, both the owner's
+ * call: a launch switch (none exists today) and `BT_TEST` (true deals the four factors; to give
+ * everyone core loop v2 the launch switch must make `carnivalLink` answer, so `CARNIVAL_ARMS` apply).
+ */
+export const PLAIN_BUILD_ARM = 'off';
+
+/** Every experiment running in this build: the four dealt factors when `BT_TEST` is on, else none. */
 export const LIVE_EXPERIMENTS: readonly ExperimentDef[] = BT_TEST ? BT_EXPERIMENTS : [];
 
 /** The test link that forces an arm: `?arm=opening:faded` (test links only). */
@@ -62,7 +114,8 @@ export const ARM_PARAM = 'arm';
 
 /** Every experiment a test link may force with `?arm=`, live or not. */
 export const FORCEABLE_EXPERIMENTS: readonly ExperimentDef[] = [
-  ...BT_EXPERIMENTS,
+  ...BT_FACTOR_DEFS,
+  V2_EXPERIMENT,
   GONG_EXPERIMENT,
   OPENING_EXPERIMENT,
   CONTROL_EXPERIMENT,

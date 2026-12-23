@@ -17,6 +17,16 @@ export interface Live {
   readonly conductor: Conductor;
 }
 
+/** Where a cue falls: the step and its audio time, the one before it, and the clock's origin. */
+export interface CueAt {
+  readonly step: number;
+  readonly time: number;
+  readonly prevTime: number;
+  readonly origin: number;
+  /** The earliest an unquantised note could sound (now plus the cue lead). */
+  readonly earliest: number;
+}
+
 /** How soon after "now" a cue may land. */
 export const CUE_MIN_LEAD_SECONDS = 0.012;
 
@@ -36,6 +46,22 @@ export class OrchestraCore {
   protected _live(): Live | null {
     const { _ctx: ctx, _graph: graph, _conductor: conductor } = this;
     return this._clock.running && ctx && graph && conductor ? { ctx, graph, conductor } : null;
+  }
+
+  /** Runs `play` with the running band's parts and where the next step falls; false (and no call) when no band is playing. Lets a scene voice its own cues in the band's key without growing this engine. */
+  cue(play: (live: Live, at: CueAt) => void, grid = 1): boolean {
+    const live = this._live();
+    if (!live) return false;
+    const { step, time } = this._at(live, grid);
+    const origin = this._clock.origin;
+    play(live, {
+      step,
+      time,
+      prevTime: live.conductor.timeOfStep(step - 1, origin),
+      origin,
+      earliest: live.ctx.currentTime + CUE_MIN_LEAD_SECONDS,
+    });
+    return true;
   }
 
   /** The next step a moment from now (on a multiple of `grid` steps), and the audio time it falls on. */

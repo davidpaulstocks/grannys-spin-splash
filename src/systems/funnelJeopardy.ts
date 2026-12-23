@@ -1,5 +1,5 @@
 /**
- * The jeopardy's funnel (docs/CARNIVAL_JEOPARDY_DESIGN.md 3.11): fourteen short fixed names, never
+ * The jeopardy's funnel (docs/CARNIVAL_JEOPARDY_DESIGN.md 3.11): thirteen short fixed names, never
  * invented elsewhere. The share that "Left" after a `jeo/ko/*` is the read that matters: under 20%
  * is a pratfall, over 30% means the knock-out is an exit.
  */
@@ -48,9 +48,4 @@ export function heartGot(): void {
 /** A heart balloon got away while hearts were below full: `heart/missed/complete`. */
 export function heartMissed(): void {
   poki.measure('heart', 'missed', 'complete');
-}
-
-/** A golden heart was hit: `heart/golden/complete`. */
-export function heartGolden(): void {
-  poki.measure('heart', 'golden', 'complete');
 }

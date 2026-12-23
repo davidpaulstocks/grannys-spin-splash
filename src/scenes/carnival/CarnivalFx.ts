@@ -9,6 +9,7 @@ import { view } from '../../utils/view';
 import { ART } from './carnivalArt';
 import { CoinFx } from './coins/CoinFx';
 import { ImpactFx } from './impact/ImpactFx';
+import { coinArrived } from './music/active';
 import { WaterFx } from './water/WaterFx';
 import { WordStage } from './words/WordStage';
 import { CONFETTI, TRAIL_LIFE, makePool, type Particle } from './fxPool';
@@ -40,7 +41,10 @@ export class CarnivalFx {
     this.coinFx = new CoinFx(
       _scene,
       () => this.counter,
-      () => this.onCoinArrive?.(),
+      () => {
+        this.onCoinArrive?.();
+        coinArrived();
+      },
     );
     this.words = new WordStage(_scene);
   }

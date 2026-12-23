@@ -50,7 +50,6 @@ export interface HitCtx {
 }
 
 const pick = <T>(xs: readonly T[]): T => xs[Math.floor(Math.random() * xs.length)] as T;
-const SINGER_SEATS = [1, 3, 5, 2, 4, 6, 7, 0];
 export class CarnivalHits {
   private readonly _losses: CarnivalLosses;
   /** Multiplies every payment (the idle lure's shot pays half). */
@@ -107,12 +106,7 @@ export class CarnivalHits {
     }
     const chain = c.combo.hit(c.now());
     this._chainFlair(chain);
-    c.audio.hit(
-      c.now(),
-      t.def.kind === 'singer' ? (SINGER_SEATS[t.id % SINGER_SEATS.length] ?? 0) : null,
-      px,
-      view.width,
-    );
+    c.audio.hitTarget(c.now(), t.def, t.id, px, view.width);
     t.noteHit();
     const power = impactStrength(size, chain, q);
     t.hitReact(dx, dy, q !== 'graze', power * boostOf(t));
@@ -207,6 +201,7 @@ export class CarnivalHits {
     const c = this._c;
     if (!boss.vulnerable) {
       this._chainFlair(c.combo.hit(c.now()));
+      c.audio.bossHit('muted', boss, px, view.width);
       c.fx.splash(px, py, 6, 1);
       this.pay(SOAK_HIT_GOLD, px, py);
       return;
@@ -217,7 +212,7 @@ export class CarnivalHits {
     if (weak) {
       const chain = c.combo.hit(c.now());
       this._chainFlair(chain);
-      c.audio.hit(c.now(), null, px, view.width);
+      c.audio.bossHit('weak', boss, px, view.width);
       c.fx.splash(px, py, 10, 1.4, COLOUR.sunnyGold);
       c.fx.ring(px, py, 1, COLOUR.sunnyGold);
       c.fx.float(px, py - 40, 'BULLSEYE!', '#FFC93C');
@@ -228,7 +223,7 @@ export class CarnivalHits {
       this._chainFlair(c.combo.hit(c.now()));
       c.fx.float(px, py - 20, `+${this.pay(BOSS_BODY_GOLD, px, py, false)}`, '#FFC93C');
       this._freeze(HITSTOP_BODY_MS);
-      c.audio.hit(c.now(), null, px, view.width);
+      c.audio.bossHit('body', boss, px, view.width);
     }
   }
 

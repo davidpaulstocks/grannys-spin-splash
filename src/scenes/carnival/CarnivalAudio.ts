@@ -1,56 +1,89 @@
-/** The carnival's sound: the place's band grows with the chain, and every hit sings a note in the key. */
+/**
+ * The carnival's sound: the place's band is earned and kept (see `music/`), every splat sings one note on the
+ * band's own instruments, the boss is a drum duet, and between worlds the music never stops.
+ */
 
 import { audioBus } from '../../audio/AudioBus';
-import { audioOrchestra } from '../../audio/AudioOrchestra';
+import { audioOrchestra, BAND_BUS } from '../../audio/AudioOrchestra';
 import { waterSound } from '../../audio/WaterSound';
-import { BAND_SEATS, SINGERS_FOR_TUNE } from './carnival.data';
-import { bandLevel, seatCharges } from './carnivalRules';
+import { resolveScore } from '../../audio/scores';
+import { LOW_POWER } from '../../config';
+import { TEST_LINKS_ENABLED } from '../../systems/testSave';
+import type { CarnivalBoss } from './CarnivalBoss';
+import { activeMusic, forcedWatch, setActiveMusic } from './music/active';
+import { CarnivalMusic } from './music/CarnivalMusic';
+import { BAND_TRIM } from './music/music.data';
+import { beginSeam, endSeam } from './music/seam';
+import type { MusicWatch } from './music/musicWatch';
+import type { SplatSource } from './music/voiceFor';
 
 const PAN_SPREAD = 1.6;
 /** How long a leaving world's band is left ringing in case the next world takes it over. */
 const HANDOVER_MS = 600;
 /** Master fade back to full when a world starts (an earlier world's exit used to leave it at zero). */
 const MASTER_RESTORE_MS = 60;
+/** The seats the singing characters play (a singer's id picks one). */
+const SINGER_SEATS = [1, 3, 5, 2, 4, 6, 7, 0];
+/** What a splash with no creature of its own (a missile shot down, a bolt on a rail) sounds like. */
+const GENERIC: SplatSource = { id: 'generic', kind: 'plain', behaviour: 'straight', size: 100 };
 /** The stop a leaving world has queued; the next world's start cancels it, so the band never goes quiet between worlds. */
-/** The band's level a world that takes over from another opens at, so the groove is carried and winds down by itself. */
-const CARRIED_LEVEL = 0.55;
 let pendingStop: ReturnType<typeof setTimeout> | null = null;
 
 export class CarnivalAudio {
-  private _level = 0;
-  private _hits = 0;
+  private readonly _music = new CarnivalMusic(audioOrchestra, LOW_POWER);
   private _on = false;
   private _starting: ReturnType<typeof setTimeout> | null = null;
   /** The climax: the band is silent but for the heartbeat the cage plays. */
   hush = false;
 
-  /** Starts the place's band (silent until the browser lets sound start). */
+  /** Starts the place's music: its bed and the hum of its tune at once, its band as the player earns it (silent until the browser lets sound start). */
   start(worldId: string): void {
     audioBus.init();
     audioBus.fadeIn(MASTER_RESTORE_MS);
-    if (pendingStop !== null) {
-      clearTimeout(pendingStop);
-      this._level = CARRIED_LEVEL;
-    }
+    if (pendingStop !== null) clearTimeout(pendingStop);
     pendingStop = null;
-    const pans = Array.from(
-      { length: BAND_SEATS },
-      (_, i) => (i / (BAND_SEATS - 1) - 0.5) * PAN_SPREAD,
+    endSeam();
+    const lineup = resolveScore(worldId).lineup.length;
+    const seats = this._music.seats(lineup);
+    const pans = Array.from({ length: seats }, (_, i) =>
+      seats > 1 ? (i / (seats - 1) - 0.5) * PAN_SPREAD : 0,
     );
+    this._music.onTrim = (level) => audioBus.setBusLevel(BAND_BUS, level, BAND_TRIM.ms);
+    this._music.start(worldId, lineup);
+    setActiveMusic(this._music);
+    if (import.meta.env.DEV || TEST_LINKS_ENABLED)
+      void import('./music/musicDebug').then((m) => m.installMusicDebug(this._music));
     this._on = true;
     // Seating the band (voices, effects) is several ms: done in the task after the world's build, not in it.
     this._starting = setTimeout(() => {
       this._starting = null;
+      audioOrchestra.hum.enabled = true;
       audioOrchestra.start(worldId, pans);
     }, 0);
   }
 
-  /** A hit sounds: the scale climbs with the chain, the seat answers if it was an instrument. */
-  hit(nowMs: number, seat: number | null, x: number, width: number): void {
-    this._hits++;
-    audioOrchestra.coinLanded(nowMs);
-    if (seat !== null) audioOrchestra.onSpinnerHit(seat);
+  /** A splash on a target: the wet splat at once, and a note on the next step (an instrument answers on its own seat). */
+  hit(nowMs: number, seat: number | null, x: number, width: number, source = GENERIC): void {
+    if (seat !== null) this._music.instrument(seat);
+    else this._music.splat(nowMs, source);
     waterSound.splash(Math.max(-1, Math.min(1, (x / width) * 2 - 1)));
+  }
+
+  /** A splash on a target of the wave (a singer plays its own seat). */
+  hitTarget(nowMs: number, def: SplatSource, id: number, x: number, width: number): void {
+    const seat = def.kind === 'singer' ? (SINGER_SEATS[id % SINGER_SEATS.length] ?? 0) : null;
+    this.hit(nowMs, seat, x, width, def);
+  }
+
+  /** A hit on the boss: his body is the bass drum, his weak point the timpani; a hit while he cannot be hurt a dull knock. */
+  bossHit(kind: 'body' | 'weak' | 'muted', boss: CarnivalBoss, x: number, width: number): void {
+    this._music.bossHit(kind, boss.hp / Math.max(1, boss.maxHp));
+    waterSound.splash(Math.max(-1, Math.min(1, (x / width) * 2 - 1)));
+  }
+
+  /** The last blow: a held breath, then the crash, the drums and the home chord. */
+  bossFinal(): void {
+    this._music.bossFinal();
   }
 
   /** A shot leaves the muzzle. */
@@ -58,18 +91,11 @@ export class CarnivalAudio {
     if (first || touch) waterSound.blast(0, first ? 1 : 0.5);
   }
 
-  /** Per frame. */
-  update(dtS: number, silencedSeats: readonly boolean[], singing: number, floor = 0): void {
+  /** Per frame: the band grows with what the player has splashed, and rearranges for the calm and the boss. */
+  update(silencedSeats: readonly boolean[], singing: number, watch: MusicWatch): void {
     if (!this._on) return;
-    this._level = bandLevel(this._level, this._hits, dtS);
-    // Enough singers at their showpiece: the whole band plays the tune.
-    if (singing >= SINGERS_FOR_TUNE) this._level = Math.max(this._level, 0.95);
-    this._level = Math.max(this._level, floor);
-    this._hits = 0;
-    const charges = seatCharges(this.hush ? 0 : this._level).map((c, i) =>
-      silencedSeats[i] ? 0 : c,
-    );
-    audioOrchestra.updateMix(charges.map((charge) => ({ charge })));
+    const forced = forcedWatch();
+    this._music.update(silencedSeats, this.hush, singing, forced ? { ...watch, ...forced } : watch);
   }
 
   /** A bigger flourish (power-up, perfect, boss down). */
@@ -77,11 +103,18 @@ export class CarnivalAudio {
     audioOrchestra.accent(name, level);
   }
 
+  /** The world ends. A world that was won lands its closing chord and hands over to Granny's theme; any other leaves the band ringing for a moment in case the next world takes over. */
   stop(): void {
+    const won = this._music.won;
     this._on = false;
     if (this._starting !== null) clearTimeout(this._starting);
     this._starting = null;
+    this._music.stop();
+    if (activeMusic() === this._music) setActiveMusic(null);
     waterSound.setFiring(false);
+    audioOrchestra.hum.enabled = false;
+    audioBus.setBusLevel(BAND_BUS, 1, BAND_TRIM.ms);
+    if (won) return beginSeam();
     if (pendingStop !== null) clearTimeout(pendingStop);
     pendingStop = setTimeout(() => {
       pendingStop = null;

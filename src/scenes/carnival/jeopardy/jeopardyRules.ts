@@ -1,8 +1,7 @@
-/** Pure rules of the carnival's jeopardy (unit-tested): the world tiers, aimed bombs, the heart rubber band, gentle mode and the knock-out spill. */
+/** Pure rules of the carnival's jeopardy (unit-tested): the world tiers, aimed bombs, the heart rubber band, gentle mode, and that a heart is the only thing ever lost. */
 
 import { MAP_PLACES } from '../../../entities/world/mapPlaces.data';
 import type { Rng } from '../behaviours';
-import { cappedLoss } from '../missileRules';
 import type { MissileLaunch } from '../bossRules';
 import {
   AIM_JITTER_PX,
@@ -10,7 +9,6 @@ import {
   GENTLE,
   HEALTH,
   HEART,
-  KNOCK_OUT,
   KO_BUCKETS,
   MIN_TELEGRAPH_S,
   PHEW_S,
@@ -121,9 +119,12 @@ export function isPhew(aimed: boolean, secondsLeft: number): boolean {
   return aimed && secondsLeft <= PHEW_S;
 }
 
-/** Coins that spill at a knock-out: a tenth of the counter, inside the round's loss cap. */
-export function koSpill(gold: number, lost: number, capShare: number): number {
-  return cappedLoss(Math.round(gold * KNOCK_OUT.spillShare), gold, lost, capShare);
+/**
+ * Whether coins can be taken from the counter at all (a thief's grab, a landed bomb's cost): never
+ * while hearts are on. There is one kind of loss, and it is a heart.
+ */
+export function coinsCanBeLost(heartsOn: boolean): boolean {
+  return !heartsOn;
 }
 
 /** The funnel bucket of a knock-out in world number `world`. */
