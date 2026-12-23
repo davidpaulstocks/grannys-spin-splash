@@ -23,14 +23,15 @@ export function buildCagePictures(
   h: number,
   depth: { back: number; front: number; lock: number },
 ): CageParts {
-  const ok = CAGE_PICTURES.every((p) => scene.textures.exists(p.key));
   const [back, front, lock] = CAGE_PICTURES;
+  // The two painted layers make the cage; the old padlock picture is only a stand-in, fetched behind the play.
+  const ok = [back, front].every((p) => !!p && scene.textures.exists(p.key));
   const mk = (key: string | undefined, d: number): Img =>
     ok && key ? scene.add.image(0, 0, key).setDepth(d).setVisible(false) : null;
   const b = mk(back?.key, depth.back);
   const f = mk(front?.key, depth.front);
   for (const img of [b, f]) img?.setDisplaySize(h * CAGE_ASPECT, h);
-  const lockKey = scene.textures.exists(PADLOCK_ART.dull) ? PADLOCK_ART.dull : lock?.key;
+  const lockKey = [PADLOCK_ART.dull, lock?.key].find((k) => !!k && scene.textures.exists(k));
   const locks = PADLOCK_X_SHARES.map(() => {
     const l = mk(lockKey, depth.lock);
     l?.setDisplaySize(h * PADLOCK_HEIGHT_SHARE * (l.width / l.height), h * PADLOCK_HEIGHT_SHARE);

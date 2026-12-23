@@ -10,11 +10,14 @@ import { FIRE_PICTURE } from './controls/FireBtn';
 import type Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../../assets/keys';
+import { queueGrannyPoses } from '../../entities/granny/grannyArtLoader';
 import { queueGunArt } from '../../entities/gun/gunArtLoader';
 import { artIdOf } from './launchers/catalogRules';
 import { newArtAmmo } from './launchers/art/newArtRules';
 import type { GunDef } from '../../entities/gun/gun.types';
 import { preloadWorldBackground } from '../../entities/world/worldBackgrounds';
+import { saveManager } from '../../systems/SaveManager';
+import { TEST_LINKS_ENABLED } from '../../systems/testSave';
 import { queueCoinArt } from '../../ui/coinArt';
 import { queuePicture } from '../../utils/onDemandArt';
 import { rigArtFor } from '../show/rig/BarrelRig';
@@ -70,12 +73,14 @@ export function queueCarnivalFirstArt(scene: Phaser.Scene, placeId: string, gun:
   // A launcher's painted projectile is in the pouch from the first pull (its drawn and released frames come with the rig).
   const ammo = newArtAmmo(gun.id);
   if (ammo) queuePicture(scene, ammo.key, ammo.path);
-  queuePicture(scene, FIRE_PICTURE.key, FIRE_PICTURE.path);
+  // Only a test build can pick the stick scheme, whose FIRE button wears this (controls/variant.ts).
+  if (TEST_LINKS_ENABLED) queuePicture(scene, FIRE_PICTURE.key, FIRE_PICTURE.path);
   preloadWorldBackground(scene, placeId);
   queueCoinArt(scene);
   queueBossArt(scene, placeId);
   queuePlaceCastArt(scene, placeId);
-  for (const p of CAGE_PICTURES) queuePicture(scene, p.key, p.path);
+  // The cage's two layers; its padlock is the premium one (goal/padlockPictures.ts).
+  for (const p of CAGE_PICTURES.slice(0, 2)) queuePicture(scene, p.key, p.path);
   queuePadlockStart(scene);
   queuePicture(scene, leaderKey(placeId), `sprites/bandleaders/${placeId}.webp`);
   queueGunArt(scene, [artIdOf(gun.id)]);
@@ -90,6 +95,10 @@ export function queueCarnivalArt(scene: Phaser.Scene, placeId: string, gun: GunD
   queueSeamArt(scene);
   queueSetPieceArt(scene, placeId);
   queuePadlockBreak(scene);
+  // The cage's old padlock picture (the stand-in if the premium one failed, and the villain-got-away card's).
+  for (const p of CAGE_PICTURES.slice(2)) queuePicture(scene, p.key, p.path);
+  // The granny's back: the tiny Granny at a giant launcher's controls (rig/TinyGranny.ts) waits for it.
+  queueGrannyPoses(scene, saveManager.load().selectedGrannyId, ['back']);
   const art = targetDef('boss_bloomers').art;
   if (art.type === 'visitor')
     queuePicture(scene, SPRITE_KEYS.visitor(art.id), SPRITE_KEYS.visitorPath(art.id));
