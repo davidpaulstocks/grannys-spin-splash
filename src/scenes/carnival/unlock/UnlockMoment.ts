@@ -254,7 +254,7 @@ export class UnlockMoment {
     this._top = { rest: this._top.rest, peak: Number.POSITIVE_INFINITY, caughtMs: ms };
     this._catch.catch(hands, show.rank, show.colour, show.feel);
     unlockSound.tada(show.feel.boom, show.feel.cymbal);
-    this._tag.caught();
+    this._tag.caught(show.oldId);
     this._power.arm(id, show.colour, show.feel.powerShots);
     this._chargeColour = show.colour;
     this._show = null;

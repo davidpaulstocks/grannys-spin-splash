@@ -15,6 +15,7 @@ import { activeJeopardy } from '../jeopardy/jeopardyRuntime';
 import { launcherDef } from '../launchers/launcherDefs';
 import type { LauncherPrize } from '../prize/LauncherPrize';
 import type { ScenePieces } from '../sceneHosts';
+import { PowerChip } from './chip/PowerChip';
 import { NAME } from './name/name.data';
 import { NameMark } from './name/NameMark';
 import { fieldNow } from './openStage';
@@ -29,6 +30,8 @@ const FORK_PAD_PX = 30;
 
 export class NameDriver {
   private readonly _mark: NameMark;
+  /** The upgrade chip under the name from the catch (`chip/PowerChip.ts`). */
+  private readonly _chip: PowerChip;
   private _due: { id: string; rank: number; colour: number } | null = null;
   private _hearts = -1;
   private _bossOut = false;
@@ -39,6 +42,7 @@ export class NameDriver {
     private readonly _prize: LauncherPrize,
   ) {
     this._mark = new NameMark(scene);
+    this._chip = new PowerChip(scene);
   }
 
   /** Shown now (the debug read-out). */
@@ -77,8 +81,9 @@ export class NameDriver {
     this._mark.travel(this._dock(), this._dockScale(), OPEN.flyMs);
   }
 
-  /** The catch: docked. */
-  caught(): void {
+  /** The catch: docked, and the chip under it says how much stronger it is than `oldId`. */
+  caught(oldId: string): void {
+    if (this._due) this._chip.start(oldId, this._due.id, this._due.colour);
     this._due = null;
     this._mark.dock(this._dock(), this._dockScale());
   }
@@ -95,6 +100,7 @@ export class NameDriver {
     this._bossOut = bossOut;
     this._hearts = hearts;
     this._mark.update(dtMs);
+    this._chip.update(dtMs, this._mark.chipAnchor());
   }
 
   private _dockScale(): number {
@@ -118,5 +124,6 @@ export class NameDriver {
 
   destroy(): void {
     this._mark.destroy();
+    this._chip.destroy();
   }
 }
