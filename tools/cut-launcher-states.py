@@ -490,4 +490,5 @@ def main():
     print(f"{len(rows)} cut now, {len(names)} launchers have frames, {len(left)} still to paint")
 
 
-main()
+if __name__ == "__main__":
+    main()
