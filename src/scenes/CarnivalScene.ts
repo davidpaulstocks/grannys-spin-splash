@@ -30,6 +30,7 @@ import { makeRails, spawnsHeld } from './carnival/sceneParts';
 import { formed } from './carnival/waves/formations';
 import { waveShowFor } from './carnival/waves/waveShowFor';
 import { wrapUpFor, type WrapUp } from './carnival/win/wrapUp';
+import { keepFreed } from './carnival/resume';
 import { nextPlaceId } from './carnival/freed/freedRules';
 
 const SPEED_UP_FIRST_S = 0.5;
@@ -229,6 +230,7 @@ export class CarnivalScene extends CarnivalBase {
     carnivalEnded();
     s.bossTries = won ? 0 : s.bossTries + 1;
     if (won) {
+      keepFreed(this._placeId);
       this._freed ??= wrapUpFor(this, this._placeId, () => this._fx);
       this._freed.show(s.roundGold, nextPlaceId(this._placeId));
     } else this._results.show(this._arc?.broken ?? 0, s.round);

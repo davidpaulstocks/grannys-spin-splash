@@ -487,6 +487,18 @@ The owner played `?verb=carnival&arm=v2:on` ("plays great, feels fun") and decid
 
 Tests: `tests/unit/btArmsWiring.test.ts` (the link, forcing, `v2`, dealing, the plain build, a fit-test build), `verbSimple.test.ts`, `experimentsFactorial.test.ts` (the four dealt factors are independent and inside the name budget).
 
+### 11.2 What was built on the branch
+
+- **Coins are score only.** Hearts are three; only a villain, the boss or a minion takes one (no shield, no golden heart, no coin spill, thefts or missile coin costs); a heart balloon heals; a gold revive once a world and the green auto-retry stay. PERFECT!, BOSS DOWN! and "It got away!" are cut (FREE! remains only as the `win:off` fallback).
+- **Launchers: three a world** (one per padlock, `prize/`; 75 of 78, the last three at the Finale). The lent golden blaster goes once the first launcher is won; a save that owns blasters is given the next un-owned in ladder order.
+- **Faults of section 1.5**: no hit on the villain's touch-down, no WAVE banner over the opening, a desktop hover never fires, the world is not dimmed while a padlock is lit, no "no" bubble on the boss, the Great Gong's word outranks BIGGER SPLASH!. The boss entrance is one thing at a time (the band slips away, his shadow looms over an empty stage, he lands in the pose his cold open used); a lost boss keeps the padlocks already broken (the `win` gloat replaces the lost-boss beat; with `win:off` he leaves upright and the cage stands as it was).
+- **Chain caps** 7 sideways and 5 upright (`maxLinksFor`); a chain only pops creatures wholly in view. **Formations** (`waves/formations.ts`, `formationRules.ts`): with chain on, a wave's creatures arrive as whole groups that move in step and are hurried onto the stage (a row or fan for bombs, a line for a piercer, a crowd for a puddle or lob), and waves throw 1.5 times as many, in whole groups.
+- **Cold open** (`coldopen/`): the villain arrives with menace, snatches the singer, leaves by himself with a look back, the small cage stays in the corner and wave 1 begins; a splash only makes him flinch and glare; a tap skips; shorter on repeats and later worlds. The boss at the end echoes the pose.
+
+### 11.3 Resume
+
+A freed world is saved (`carnival/resume.ts`: `keepFreed` records three stars, so `isPassed` and `nextPlace` agree). A launch starts at `nextPlace(save)` with its cold open, not the Garden, unless a `?place=` names one. The teaching hand shows only while no world has ever been freed. Not changed: a plain build still cannot reach the Carnival (11.1).
+
 ---
 
 ## Appendix: sources

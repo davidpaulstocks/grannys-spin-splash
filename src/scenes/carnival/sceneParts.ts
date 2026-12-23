@@ -1,5 +1,7 @@
 /** Pieces the carnival scene builds from its own parts: the rail spinners, and the sweep that clears the field. */
 
+import { saveManager } from '../../systems/SaveManager';
+import { isFirstLaunch } from './resume';
 import type Phaser from 'phaser';
 
 import { view } from '../../utils/view';
@@ -51,6 +53,7 @@ export function makeHand(
   state: CarnivalState,
   open: ColdOpen | null,
 ): HintHand | null {
+  if (!isFirstLaunch(saveManager.load())) return null; // only a player's first world teaches
   if (fire.scheme.variant === 'sling') return new SlingTeach(scene, fire, state);
   return open ? null : new FirstHand(scene, fire.scheme.variant);
 }
