@@ -30,7 +30,8 @@ export function asImage(at: { x: number; y: number }): Img | null {
 
 export class LockFill {
   private readonly _gold: Img;
-  private readonly _edge: Img;
+  /** The light riding the top of the gold: one picture per band of `PADLOCK.edge`. */
+  private readonly _edges: Img[];
   private readonly _open: Img;
   private readonly _gems: LockGems;
   private readonly _break: PadlockBreak;
@@ -45,10 +46,9 @@ export class LockFill {
 
   constructor(private readonly _scene: Phaser.Scene) {
     this._gold = _scene.add.image(0, 0, '__DEFAULT').setVisible(false);
-    this._edge = _scene.add
-      .image(0, 0, '__DEFAULT')
-      .setVisible(false)
-      .setBlendMode(Phaser.BlendModes.ADD);
+    this._edges = PADLOCK.edge.map(() =>
+      _scene.add.image(0, 0, '__DEFAULT').setVisible(false).setBlendMode(Phaser.BlendModes.ADD),
+    );
     this._open = _scene.add.image(0, 0, '__DEFAULT').setVisible(false);
     this._gems = new LockGems(_scene);
     this._break = new PadlockBreak(_scene);
@@ -101,9 +101,13 @@ export class LockFill {
     this._follow(this._gold, lock, LAYER.gold, SLOTS.paintedAlpha)
       .setVisible(shut && this._shown > 0.001)
       .setCrop(0, rows.y, w, rows.height);
-    const band = shut ? edgeRows(this._shown, h) : null;
-    this._follow(this._edge, lock, LAYER.edge, PADLOCK.edgeAlpha).setVisible(band !== null);
-    if (band) this._edge.setCrop(0, band.y, w, band.height);
+    PADLOCK.edge.forEach((e, i) => {
+      const img = this._edges[i];
+      const band = shut ? edgeRows(this._shown, h, e.band) : null;
+      if (!img) return;
+      this._follow(img, lock, LAYER.edge, e.alpha).setVisible(band !== null);
+      if (band) img.setCrop(0, band.y, w, band.height);
+    });
     if (open && this._open.texture.key !== PADLOCK_ART.open)
       this._open.setTexture(PADLOCK_ART.open);
     this._follow(this._open, lock, LAYER.gold, 1).setVisible(open);
@@ -121,7 +125,7 @@ export class LockFill {
       .setScale(lock.scaleX * swell, lock.scaleY * swell)
       .setVisible(this._shown > 0.001)
       .setCrop(0, rows.y, lock.frame.realWidth, rows.height);
-    for (const img of [this._edge, this._open]) img.setVisible(false);
+    for (const img of [...this._edges, this._open]) img.setVisible(false);
     this._gems.hide();
   }
 
@@ -133,7 +137,7 @@ export class LockFill {
     this._gold.setTexture(key);
     if (tinted) this._gold.setTintFill(COLOUR.sunnyGold);
     else this._gold.clearTint();
-    this._edge.setTexture(key).setTintFill(COLOUR.cloud);
+    for (const img of this._edges) img.setTexture(key).setTintFill(COLOUR.cloud);
   }
 
   /** Lays `img` exactly over the padlock (its place, size, angle), `layer` above it, at `alpha` of its alpha. */
@@ -148,12 +152,12 @@ export class LockFill {
 
   /** Hides the gold, the line, Open and the gems (a burst in the air flies on). */
   hide(): void {
-    for (const img of [this._gold, this._edge, this._open]) img.setVisible(false);
+    for (const img of [this._gold, ...this._edges, this._open]) img.setVisible(false);
     this._gems.hide();
   }
 
   destroy(): void {
-    for (const img of [this._gold, this._edge, this._open]) img.destroy();
+    for (const img of [this._gold, ...this._edges, this._open]) img.destroy();
     this._gems.destroy();
     this._break.destroy();
   }

@@ -101,12 +101,15 @@ describe('the premium padlock: the gold, the gems and the burst', () => {
   });
 
   it('rides a bright line on the top of the gold, inside it, but not when empty or full', () => {
-    expect(edgeRows(0, 320)).toBeNull();
-    expect(edgeRows(1, 320)).toBeNull();
-    const band = edgeRows(1 / 3, 320);
+    const [thin] = PADLOCK.edge;
+    expect(edgeRows(0, 320, thin.band)).toBeNull();
+    expect(edgeRows(1, 320, thin.band)).toBeNull();
+    const band = edgeRows(1 / 3, 320, thin.band);
     expect(band).not.toBeNull();
     expect(band?.y).toBeCloseTo(320 * (2 / 3));
-    expect(band?.height).toBeCloseTo(PADLOCK.edgeBand * 320);
+    expect(band?.height).toBeCloseTo(thin.band * 320);
+    // Never past the bottom of the picture.
+    expect(edgeRows(0.03, 320, 0.5)?.height).toBeCloseTo(0.03 * 320);
   });
 
   it('sets one gem for each milestone passed', () => {

@@ -1,7 +1,8 @@
 /**
  * Every number of the picture-only answer to "why am I fighting?" (the owner, 2026-12-23): the caged
  * singer calls for help as each wave begins, every creature splashed sends a spark to the cage, and the
- * padlock the sparks are for fills a ring of dots until it lights up to be splashed. No words.
+ * one big padlock the sparks fly to fills with gold, a gem set at each milestone, until it springs open
+ * and bursts at the climax. No words.
  */
 
 /** The one big padlock: its gold fill rises through the fight, three steps with a gem set at each milestone. */
@@ -33,9 +34,14 @@ export const PADLOCK = {
   gemPopPeak: 1.45,
   /** The peak comes this share of the way through the pop. */
   gemPopTurn: 0.4,
-  /** The bright line on the top of the rising gold: its height and alpha; none this near empty or full. */
-  edgeBand: 0.035,
-  edgeAlpha: 0.7,
+  /**
+   * The light on the top of the rising gold, inside it: a thin bright line over a wider faint glow (each
+   * band's height and alpha), so the gold's level reads as a shine, not a stripe; none this near empty or full.
+   */
+  edge: [
+    { band: 0.016, alpha: 0.55 },
+    { band: 0.045, alpha: 0.2 },
+  ],
   edgeMin: 0.02,
   /** The last padlock stands Open this long before it bursts, ms, and swells by `openJolt` as it springs. */
   openMs: 240,

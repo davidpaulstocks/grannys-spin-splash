@@ -36,11 +36,11 @@ export function goldRows(share: number, h: number): RowBand {
   return { y: h * (1 - s), height: Math.min(h, h * s + 1) };
 }
 
-/** The bright line riding the top of the gold, inside it: its rows, or null near empty or full (nothing to ride). */
-export function edgeRows(share: number, h: number): RowBand | null {
+/** A band of light `band` (share of the height) riding the top of the gold, inside it: its rows, or null near empty or full (nothing to ride). */
+export function edgeRows(share: number, h: number, band: number): RowBand | null {
   if (share <= PADLOCK.edgeMin || share >= 1 - PADLOCK.edgeMin) return null;
   const top = h * (1 - share);
-  return { y: top, height: Math.min(PADLOCK.edgeBand * h, h - top) };
+  return { y: top, height: Math.min(band * h, h - top) };
 }
 
 /** How many gems are set: one for each milestone passed (0 to 3). */
