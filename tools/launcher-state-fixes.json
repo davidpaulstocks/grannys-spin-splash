@@ -57,5 +57,39 @@
       [0.04, 0.2, 0.43, 0.4],
       [0.57, 0.2, 0.96, 0.4]
     ]
+  },
+  "crystal_blaster": {
+    "looked": true
+  },
+  "stretch_blue_blaster": {
+    "open": [
+      [0.43, 0.322],
+      [0.57, 0.325],
+      [0.208, 0.152, "c"]
+    ]
+  },
+  "vine_whipper": {
+    "looked": true
+  },
+  "castle_cannon": {
+    "looked": true
+  },
+  "knights_lance": {
+    "looked": true
+  },
+  "crown_jewel": {
+    "looked": true
+  },
+  "surf_soaker": {
+    "looked": true
+  },
+  "snowball_slinger": {
+    "looked": true
+  },
+  "penguin_popper": {
+    "looked": true
+  },
+  "ghost_gusher": {
+    "looked": true
   }
 }
