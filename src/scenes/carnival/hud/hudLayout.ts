@@ -5,11 +5,10 @@
  * real thing. Numbers are `hud.data.ts`'s.
  */
 
-import { CAGE_ASPECT, PADLOCK_HEIGHT_SHARE, PADLOCK_X_SHARES, PADLOCK_Y_SHARE } from '../arc.data';
+import { CAGE_ASPECT } from '../arc.data';
 import { BOSS_BAR_RIM_PX, BOSS_NAME_H, BOSS_NAME_MAX_W, bossBarLayout } from '../bossBarRules';
 import { LIT_SCALE, homeSpot } from '../cageLayout';
 import { TOP_STRIP_PX } from '../carnival.data';
-import { DOTS } from '../goal/goal.data';
 import { HUD } from './hud.data';
 
 /** The view, as the HUD needs it. */
@@ -101,23 +100,11 @@ export function cageSpot(v: HudView): { x: number; y: number; h: number } {
 }
 
 /**
- * Everything the cage group covers at its largest: the cage swollen while a padlock pops, with the ring
- * of dots round its first padlock (`goal/CageGoal`, which keeps its dots until the padlock pops) and a
- * dot's pop. The ring may reach into the side margin; the cage itself keeps to its column.
+ * Everything the cage group covers at its largest: the cage swollen while a padlock pops. The one big
+ * padlock hangs inside the cage's front, so the group is the cage's own box.
  */
 export function cageGroupRect(v: HudView): HudRect {
-  const c = cageSpot(v);
-  const h = c.h * LIT_SCALE;
-  const w = h * CAGE_ASPECT;
-  const lockH = h * PADLOCK_HEIGHT_SHARE;
-  const ringR =
-    Math.max(DOTS.minRadiusPx, lockH * DOTS.radiusShare) + (DOTS.dotPx / 2) * (1 + DOTS.pop);
-  const lockDx = Math.abs((PADLOCK_X_SHARES[0] ?? 0.5) - 0.5) * w;
-  const lockY = c.y - h / 2 + h * PADLOCK_Y_SHARE;
-  const half = Math.max(w / 2, lockDx + ringR);
-  const top = c.y - h / 2;
-  const bottom = Math.max(c.y + h / 2, lockY + ringR);
-  return { x: c.x - half, y: top, w: half * 2, h: bottom - top };
+  return cageBodyRect(v);
 }
 
 /** The cage alone at its largest (swollen while a padlock pops): it keeps to the HUD's cage column. */

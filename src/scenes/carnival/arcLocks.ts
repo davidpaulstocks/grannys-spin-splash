@@ -2,7 +2,13 @@
 
 import type Phaser from 'phaser';
 
-import { CAGE_ASPECT, PADLOCK_HEIGHT_SHARE, PADLOCK_X_SHARES, PADLOCK_Y_SHARE } from './arc.data';
+import {
+  CAGE_ASPECT,
+  PADLOCK_HEIGHT_SHARE,
+  PADLOCK_X_SHARES,
+  PADLOCK_Y_SHARE,
+  VISIBLE_LOCK,
+} from './arc.data';
 import { CAGE } from './carnival.data';
 
 export interface LockFrame {
@@ -29,7 +35,7 @@ export function placeLocks(
 ): void {
   locks.forEach((l, i) => {
     if (!l || i < f.broken) return;
-    l.setVisible(f.caged);
+    l.setVisible(f.caged && i === VISIBLE_LOCK);
     l.setPosition(
       f.x + ((PADLOCK_X_SHARES[i] ?? 0.5) - 0.5) * f.hh * CAGE_ASPECT,
       f.y - f.hh / 2 + f.hh * PADLOCK_Y_SHARE,

@@ -23,9 +23,12 @@ export const DRAIN_ALPHA = 0.6;
 
 /** Cage and creature layout: height share of the field, creature height inside it, and where the three padlocks hang. */
 export const CREATURE_SHARE = 0.74;
-export const PADLOCK_X_SHARES: readonly number[] = [0.3, 0.5, 0.7];
-export const PADLOCK_Y_SHARE = 0.8;
-export const PADLOCK_HEIGHT_SHARE = 0.22;
+/** One big padlock hangs centred on the cage's front (2026-12-23): the first two internal locks share its spot and are never drawn; the third is it. */
+export const PADLOCK_X_SHARES: readonly number[] = [0.5, 0.5, 0.5];
+export const PADLOCK_Y_SHARE = 0.68;
+export const PADLOCK_HEIGHT_SHARE = 0.36;
+/** Only this internal lock (the last) is drawn; the others are the first two milestones' invisible stand-ins. */
+export const VISIBLE_LOCK = 2;
 export const CAGE_ASPECT = 286 / 360;
 export const PADLOCK_ASPECT = 256 / 360;
 export const CAGE_DROP_FROM_PX = 420;

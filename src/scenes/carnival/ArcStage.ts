@@ -129,7 +129,7 @@ export class ArcStage {
     }
   }
 
-  /** Where lock `i` hangs now (it follows the cage while it shakes). */
+  /** Where lock `i` hangs now (it follows the cage while it shakes); the picture itself when drawn (`goal/LockFill`). */
   lockPoint(i: number): { x: number; y: number } {
     return this._locks[i] ?? { x: this._cx, y: this._cy };
   }

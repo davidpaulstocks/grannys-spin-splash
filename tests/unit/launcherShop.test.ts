@@ -10,7 +10,8 @@ import {
 } from '../../src/scenes/carnival/shop/shopRules';
 import {
   callDue,
-  dotsLit,
+  fillOverall,
+  riseTo,
   lockShare,
   sparkLock,
   sparkPoint,
@@ -88,23 +89,28 @@ describe('the next launcher bar', () => {
 });
 
 describe('why you fight: the cage cues', () => {
-  it('sends the sparks to the first padlock still on the cage (it keeps its dots until it pops), never in the climax', () => {
+  it('sends the sparks to the first padlock still on the cage (it keeps its gold until it pops), never in the climax', () => {
     expect(sparkLock(0, false)).toBe(0);
     expect(sparkLock(1, false)).toBe(1);
     expect(sparkLock(2, true)).toBeNull();
     expect(sparkLock(3, false)).toBeNull();
   });
 
-  it('fills a padlock from the one before it, and lights its last dot only when it is ready', () => {
+  it('fills a milestone from the one before it, and the one big padlock fills in three steps', () => {
     const [t0 = 12, t1 = 30] = LOCK_THRESHOLDS;
     expect(lockShare(0, 0, 0)).toBe(0);
     expect(lockShare(0, t0 / 2, 0)).toBeCloseTo(0.5);
     expect(lockShare(1, t0, 0)).toBe(0);
     expect(lockShare(1, t1, 0)).toBe(1);
     expect(lockShare(0, t0, 1)).toBeLessThan(1);
-    expect(dotsLit(0.99, 8)).toBe(7);
-    expect(dotsLit(1, 8)).toBe(8);
-    expect(dotsLit(-1, 8)).toBe(0);
+    expect(fillOverall(0, 0)).toBe(0);
+    expect(fillOverall(1, 0)).toBeCloseTo(1 / 3);
+    expect(fillOverall(2, 0.5)).toBeCloseTo(2.5 / 3);
+    expect(fillOverall(3, 0)).toBe(1);
+    expect(fillOverall(0, -1)).toBe(0);
+    expect(riseTo(0.2, 0.9, 1, 100)).toBeCloseTo(0.3);
+    expect(riseTo(0.2, 0.25, 1, 1000)).toBe(0.25);
+    expect(riseTo(0.8, 0.5, 1, 10)).toBe(0.5);
   });
 
   it('calls for help on its cue, not while something has the stage, and not twice in a row', () => {

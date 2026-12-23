@@ -1,4 +1,4 @@
-/** The cage's goal cues as pure rules (unit-tested): which padlock the sparks fill, how full it is, how many dots, when the singer calls. */
+/** The cage's goal cues as pure rules (unit-tested): which padlock the sparks fill, how full it is, when the singer calls. */
 
 import { LOCK_ROUND_SCALE, LOCK_THRESHOLDS } from '../arc.data';
 import { CALL } from './goal.data';
@@ -9,7 +9,7 @@ const LOCKS = 3;
 
 /**
  * The padlock the sparks fill: the first still on the cage (none once the climax has begun). It keeps its
- * dots while it waits to pop by itself after its wave's clear, so they fill and then the lock goes.
+ * dots while it waits to pop by itself after its wave's clear, so it fills and then the lock goes.
  */
 export function sparkLock(broken: number, finale: boolean): number | null {
   return finale || broken >= LOCKS ? null : broken;
@@ -23,9 +23,16 @@ export function lockShare(i: number, progress: number, round: number): number {
   return clamp01((progress - lo) / Math.max(1e-6, hi - lo));
 }
 
-/** The dots lit for `share` of `count`: rounded down, so the last lights only when the padlock is ready. */
-export function dotsLit(share: number, count: number): number {
-  return Math.max(0, Math.min(count, Math.floor(clamp01(share) * count + 1e-9)));
+/** Moves the shown gold level toward `target` at `rate` (share per second); it never rises past it and drops at once. */
+export function riseTo(shown: number, target: number, rate: number, dtMs: number): number {
+  return target <= shown
+    ? clamp01(target)
+    : Math.min(clamp01(target), shown + (rate * dtMs) / 1000);
+}
+
+/** 0 to 1 of the whole padlock: the milestones passed and how far the next one is. */
+export function fillOverall(broken: number, share: number): number {
+  return clamp01((Math.min(LOCKS, broken) + clamp01(share)) / LOCKS);
 }
 
 /** What the call for help looks at. */
