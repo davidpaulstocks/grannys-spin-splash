@@ -1,9 +1,14 @@
-/** The cage's painted layers and its three padlocks, sized for a cage `h` px tall (null images when the pictures are not loaded). */
+/**
+ * The cage's painted layers and its three padlocks, sized for a cage `h` px tall (null images when the
+ * pictures are not loaded). The padlocks wear the premium padlock's Dull picture (`goal/padlockPictures`)
+ * once it is in, else the cage's own padlock picture (the one the Show and the Concert keep).
+ */
 
 import type Phaser from 'phaser';
 
 import { CAGE_PICTURES } from '../show/cageArt';
-import { CAGE_ASPECT, PADLOCK_ASPECT, PADLOCK_HEIGHT_SHARE, PADLOCK_X_SHARES } from './arc.data';
+import { CAGE_ASPECT, PADLOCK_HEIGHT_SHARE, PADLOCK_X_SHARES } from './arc.data';
+import { PADLOCK_ART } from './goal/padlockPictures';
 
 type Img = Phaser.GameObjects.Image | null;
 
@@ -25,9 +30,10 @@ export function buildCagePictures(
   const b = mk(back?.key, depth.back);
   const f = mk(front?.key, depth.front);
   for (const img of [b, f]) img?.setDisplaySize(h * CAGE_ASPECT, h);
+  const lockKey = scene.textures.exists(PADLOCK_ART.dull) ? PADLOCK_ART.dull : lock?.key;
   const locks = PADLOCK_X_SHARES.map(() => {
-    const l = mk(lock?.key, depth.lock);
-    l?.setDisplaySize(h * PADLOCK_HEIGHT_SHARE * PADLOCK_ASPECT, h * PADLOCK_HEIGHT_SHARE);
+    const l = mk(lockKey, depth.lock);
+    l?.setDisplaySize(h * PADLOCK_HEIGHT_SHARE * (l.width / l.height), h * PADLOCK_HEIGHT_SHARE);
     return l;
   });
   return { back: b, front: f, locks };

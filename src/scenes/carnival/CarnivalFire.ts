@@ -23,6 +23,7 @@ import type { LauncherSpec } from './launchers/launcher.types';
 import { BoltLook } from './projlook/BoltLook';
 import { RARITY_ORDER } from '../../entities/gun/gun.types';
 import { launcherDef } from './launchers/launcherDefs';
+import { placeOf, withShot } from './impact/hitFreeze';
 
 export type { Bolt, FireHost, Hittable, ShotOptions };
 
@@ -220,7 +221,8 @@ export class CarnivalFire {
         b.hits.add(best.h.id);
         b.onlyId = undefined;
         this._burst(b, best.h, px, py);
-        this._host.onHit(best.h, b, best.off, px, py);
+        const hit = best;
+        withShot(placeOf(b), () => this._host.onHit(hit.h, b, hit.off, px, py));
         b.x = px;
         b.y = py;
         this._lfx?.impact(b, px, py, things, this._tintFor(b.tier));

@@ -1,0 +1,111 @@
+{
+  "about": "One row a launcher: the design in words, written before anything is painted (docs/LAUNCHER_PIPELINE.md). `object` is the machine and goes into the prompt of every view; `works` says how a child would explain it; `loaded` is what the card shows; `behind` is what the rig shows from behind; `drawn` and `released` are the one change of frames b and c; `ammo` is the projectile. `status`: keep (gate-six art passes), card-edit (one edit to the card), paint (new or repainted). `band` names the string's colour when it is not orange rubber. `view` overrides the rig's viewing angle. `arm` names the moving part for the parts cut. `hands` is one more sentence about how the hands hold it (use it whenever grips stick out sideways: the painter's notes, docs/launcher-notes/painter-routine.md).",
+  "launchers": [
+    {
+      "id": "shark_soaker",
+      "status": "keep",
+      "object": "A chunky blue plastic Y-shaped slingshot with an orange wrap round each prong tip. A grinning toy shark with white teeth rides the crotch of the fork, head forward. The handle is a clear tube of water with bubbles.",
+      "works": "The two prongs and their rubber bands store the pull; the leather pouch holds the shot; it fires forward between the prongs.",
+      "loaded": "an orange rubber band runs from each prong tip back to one brown leather pouch pulled toward the lower right, and in the pouch sits a plump blue water balloon.",
+      "behind": "From behind we see the back of the blue fork with its two orange-wrapped prong tips at the top, the shark's back and fins across the crotch, and the clear tube handle held in the hands.",
+      "drawn": "the two blue prongs now bend strongly inward toward each other under strain, curling over the shark until their orange-wrapped tips nearly touch.",
+      "released": "the two blue prongs have sprung wide outward, splayed open much wider than at rest, their orange-wrapped tips far apart.",
+      "ammo": "a plump glossy blue water balloon with a tiny shark fin on its back and a small knot"
+    },
+    {
+      "id": "bubble_blitz",
+      "status": "keep",
+      "object": "A slingshot whose two prongs are two big round bubble-wand hoops, pink and blue, with rainbow soap film shimmering across them; they join on a blue bottle cap. The handle is a pink see-through bottle of bubble mixture.",
+      "works": "The two hoops and their rubber bands store the pull; the pouch holds the shot; it fires forward between the hoops.",
+      "loaded": "a rubber band runs from each hoop back to one pouch pulled toward the lower right, and in the pouch sits a glassy soap bubble.",
+      "behind": "From behind we see the two hoops side by side at the top, the pink arms that carry them, the blue cap and the pink bottle handle held in the hands.",
+      "drawn": "the two hoops now lean inward toward each other under strain.",
+      "released": "the two hoops have sprung outward and a little forward, wider apart than at rest.",
+      "ammo": "one big glassy soap bubble with a rainbow rim, shaded pale lilac so it is not pure white"
+    },
+    {
+      "id": "squirter",
+      "status": "paint",
+      "object": "A chunky toy slingshot built from the parts of a classic 1990s water soaker. Its fork is bright pink plastic and Y-shaped, with a wide round crotch and two fat rounded prongs; each prong tip wears a gold nozzle ring. The handle below the fork IS the tank: a fat see-through blue water bottle full of water and bubbles, joined to the fork by a gold screw collar. In the crotch of the fork sits one round white pressure gauge with a red needle. From the bottom of the bottle a short blue padded wrist brace sticks straight out to the back, like the foot of an L.",
+      "works": "The two prongs and their rubber bands store the pull; the leather pouch holds the shot; it fires forward between the prongs.",
+      "loaded": "two orange rubber bands run from each gold prong tip (four bands in all) back to one brown leather pouch pulled toward the lower right, and in the pouch sits a slim blue water dart.",
+      "behind": "From behind we see, from top to bottom: the two gold-ringed prong tips, the back of the pink Y-fork, the round white gauge in its crotch, the gold collar, the fat see-through blue bottle handle held in the hands, and at the very bottom the blue padded wrist brace pointing toward the viewer.",
+      "drawn": "the two pink prongs now bend inward toward each other under strain, their gold tips much closer together.",
+      "released": "the two pink prongs have sprung outward and a little forward, their gold tips wider apart than at rest.",
+      "ammo": "a slim blue water dart with a rounded gold tip and three small pink fins"
+    },
+    {
+      "id": "slime_slinger",
+      "status": "paint",
+      "object": "A hand-held slime plunger that works like the plunger of a pinball machine. Its body is a short, chunky orange cradle with a round grip on each side. A steel rod runs straight through the cradle. On the rod in front of the cradle is one fat dark-blue coil spring, pointing forward, and on the front end of the rod, at the end of the spring, is a round orange launch cup like a little pot, brim-full of bright green slime that drips over its rim. On the back end of the rod, behind the cradle, is a big round orange pull-knob.",
+      "works": "Pull the knob back and the cup comes back and squashes the spring; let go and the spring flicks the cup of slime forward.",
+      "loaded": "the cup is heaped with a wobbling ball of bright green slime.",
+      "behind": "From behind we see, from bottom to top: the big round orange pull-knob nearest the viewer, the short steel rod, the orange cradle with a round grip on each side held by the two hands, then the fat dark-blue coil spring running straight up the picture, and at the top the round orange cup; we look a little down into the cup and see green slime inside it, level with the rim, with drips down its sides.",
+      "drawn": "the orange pull-knob and its rod have been pulled a long way down toward the bottom of the picture, and the dark-blue spring is squashed to less than half its length, so the cup of slime now sits low, close to the orange cradle.",
+      "released": "the dark-blue spring has shot out to nearly twice its resting length, throwing the orange cup far up the picture, and the pull-knob is pushed right in against the back of the cradle; a little slime slops over the rim.",
+      "hands": "The hands hold the two round grips from below: two short cartoon forearms rise from the bottom edge of the picture, with the pink floral cuffs at the bottom edge, and the pull-knob sits between them; the grips are low in the picture, so that hands, forearms and cuffs together take at most a third of the picture's height. The green slime sits inside the cup as a flat glossy pool level with the rim, not heaped up above it.",
+      "ammo": "a wobbling bright green slime blob trailing three drips"
+    },
+    {
+      "id": "rocking_chair_flinger",
+      "status": "keep",
+      "object": "Granny's wooden rocking chair turned into a catapult: a wooden throwing arm rises from a winch of rope on the seat and ends in a pink cushion for a cup; a crank handle sticks out of the side; a green knitting basket with wool and needles hangs off one arm.",
+      "works": "Pull the arm down and the rope twists; let go and the arm flings the shot from the cushion.",
+      "loaded": "a blue water balloon sits on the pink cushion.",
+      "behind": "From behind we see the chair's back with its spindles, the throwing arm rising above it with the pink cushion at the top, the rope on the seat, the crank at the right and the knitting basket at the left.",
+      "drawn": "the throwing arm is pulled right down and back toward the viewer, the pink cushion low and close, bigger because it is nearer.",
+      "released": "the throwing arm has swung fully forward and up, the pink cushion high and small because it is further away.",
+      "ammo": "a fat blue water balloon wearing a knitted pink and green tea-cosy"
+    },
+    {
+      "id": "paper_plane_launcher",
+      "status": "card-edit",
+      "cardEdit": "Edit this picture. Change only one thing: remove the trigger guard and the gun-like grip under the paper aeroplane, and give it instead one plain, short, rounded handle of folded white paper underneath. Keep everything else exactly as it is: the paper aeroplane, the two yellow ruler limbs, the pink rubber-band string, the blue water balloon, the colours, the position and the pure white background.",
+      "band": "pink",
+      "object": "A crossbow folded from lined white paper: its body is a big paper aeroplane pointing forward; across its nose are the bow limbs, two bent yellow wooden rulers with black marks and numbers; underneath is one plain, short, rounded handle of folded white paper.",
+      "works": "The two ruler limbs and the rubber-band string store the pull; the shot rides the aeroplane's centre fold; it fires forward off the nose.",
+      "loaded": "a pink rubber-band string runs between the two ruler tips, pulled back along the centre fold, with a small blue water balloon resting in front of it.",
+      "behind": "From behind we see the paper aeroplane pointing up the picture with its wings spread at the bottom, the two yellow ruler limbs crossing its nose like a bow, and the one short rounded paper handle underneath held in the two hands.",
+      "drawn": "the two yellow ruler limbs now bend sharply back toward the handle like a fully drawn bow, their tips much lower in the picture.",
+      "released": "the two yellow ruler limbs have snapped straight and forward, their tips clearly higher in the picture than at rest.",
+      "ammo": "a soggy white paper dart with blue lines and a small blue water capsule for a nose"
+    },
+    {
+      "id": "mega_cannon",
+      "status": "paint",
+      "object": "A giant toy cork-cannon on a chunky four-wheeled carriage. Its barrel is fat, short and bright pink, with a wide flared muzzle ringed in gold. Strapped along each side of the barrel is a big see-through blue water tank full of water and bubbles. A small gold crown sits on top of the barrel. At the back of the barrel is its giant plunger: a thick silver coil spring round a steel rod that ends in a huge round gold pull-knob, with three little blue rocket fins round the back of the barrel. The carriage is blue, with four fat wheels with gold hubs and two pink push handles at the back.",
+      "works": "Pull the gold knob back and the big spring stretches; let go and the plunger slams in and pops the shot out of the muzzle like a cork.",
+      "loaded": "a glossy blue water balloon as big as a beach ball is plugged in the muzzle like a cork, and the gold knob is pulled back with the spring stretched.",
+      "behind": "From behind we see, from bottom to top: the two pink push handles and the back of the blue carriage with its four fat wheels at the corners, the huge round gold pull-knob in the middle nearest the viewer, the silver coil spring and the three blue fins, then the fat pink barrel running straight up the picture with a see-through blue tank along each side and the little gold crown on top, and at the far end the gold ring of the muzzle. The muzzle is empty.",
+      "drawn": "the huge gold pull-knob has been pulled a long way back toward the bottom of the picture, and the silver coil spring is stretched to twice its length with its coils wide apart.",
+      "released": "the gold pull-knob has slammed in tight against the back of the barrel with the spring's coils closed up, and the whole pink barrel has jolted a little forward up the picture.",
+      "ammo": "a big round glossy blue water balloon, plump as a beach ball, with a small knot"
+    },
+    {
+      "id": "castle_crasher",
+      "status": "paint",
+      "arm": "throwing arm, with its gold cup and its gift-wrapped present counterweight",
+      "view": "It is seen from behind and well above, from a little to the left of straight behind, so that we look along its back toward where it throws; it stands upright in the middle of the picture and throws straight up the picture, away from the viewer.",
+      "object": "A giant toy trebuchet as tall as a house. Its frame is two tall A-shaped towers of chunky candy-pink wooden beams joined by big round gold bolts, standing on a wide pink base with four fat blue wheels. One long throwing arm, a single thick pink beam with gold bands, turns on a gold axle between the tops of the two towers. The short end of the arm carries the counterweight: a huge gift-wrapped present, a blue box tied with a gold ribbon and a big gold bow. The long end of the arm ends in a round gold cup. Strings of little blue and pink bunting flags hang between the towers. At the back of the base is a wooden winch drum with a crank.",
+      "works": "Wind the long end of the arm down and the present rises; let go and the present drops, the arm swings over and flings the shot from the cup.",
+      "loaded": "the long end of the arm is wound down at the lower right with the gold cup low, the present counterweight is high in the air at the upper left, and in the cup sits a giant balloon of swirling rainbow paint.",
+      "behind": "From behind, the two towers stand one at the left and one at the right with the gold axle crossing between their tops, the pink base and the four blue wheels at the bottom, the bunting between the towers, and the winch drum at the bottom middle nearest the viewer. The throwing arm stands between the towers pointing up and away from the viewer: its long end with the empty gold cup is high at the top of the picture, and the gift-wrapped present counterweight hangs low between the towers, near the base.",
+      "drawn": "the throwing arm has been wound right down toward the viewer: its long end with the empty gold cup now points down the picture and sits low and large just above the winch at the bottom, and the gift-wrapped present counterweight has swung up high above the tops of the towers.",
+      "released": "the throwing arm has swung right over: its long end with the empty gold cup points up and forward at the very top of the picture, leaning away from the viewer past upright, and the present counterweight has dropped low between the towers and swung a little to one side.",
+      "ammo": "a giant round glossy balloon with swirling stripes of rainbow paint and a small knot"
+    },
+    {
+      "id": "giraffe_flinger",
+      "status": "paint",
+      "arm": "giraffe's long neck and head, with the pink sling cup that hangs from its mouth",
+      "view": "It is seen from behind and well above, from a little to the left of straight behind, so that we look along its back toward where it throws; it stands upright in the middle of the picture and throws straight up the picture, away from the viewer.",
+      "object": "A giant friendly cartoon giraffe that is a catapult, as tall as a house. It stands with its four legs planted on a wide wooden cart with four fat pink wheels. Its coat is bright giraffe yellow with big brown patches; it has two little horns, big kind eyes and a smile. Its very long spotted neck is the throwing arm. It wears a pink harness with a gold buckle round its chest, and from its mouth hangs a pink cloth sling cup on two short ropes. On the cart behind its back legs is a wooden winch drum with a crank.",
+      "works": "Wind the giraffe's neck back and down; let go and it whips its neck forward and flings the shot from the sling in its mouth.",
+      "loaded": "its long neck is bent back and down toward the lower right with the pink sling cup low, and in the sling sits a huge yellow water balloon with brown spots.",
+      "behind": "From behind we see the giraffe's back end: its tail and rump, its four legs on the wooden cart with the four pink wheels, the pink harness, and the winch drum at the bottom middle nearest the viewer. Its long spotted neck rises straight up the picture, away from the viewer, with the back of its head and its two little horns at the very top and the empty pink sling cup hanging from its mouth.",
+      "drawn": "the giraffe's long neck is bent right back over its own back toward the viewer, so that its head with its two little horns is now low and large near the bottom of the picture, just above the winch, with the empty pink sling cup hanging beside it.",
+      "released": "the giraffe's long neck has whipped forward and up, stretched to its full length and leaning away from the viewer, its head small at the very top of the picture and the empty pink sling cup flung out ahead of it.",
+      "ammo": "a huge round yellow water balloon with brown giraffe spots and a small knot"
+    }
+  ]
+}
