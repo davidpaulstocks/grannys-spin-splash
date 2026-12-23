@@ -1,6 +1,9 @@
 /** `window.__jeopDebug` (test-link builds): read and drive the jeopardy from a browser console. */
 
+import { view } from '../../../utils/view';
+import type { DamageFeel } from './DamageFeel';
 import type { Jeopardy } from './Jeopardy';
+import type { JeopardyHost } from './jeopardyHost';
 
 export interface JeopDebug {
   state(): Record<string, number | boolean | string>;
@@ -12,9 +15,28 @@ export interface JeopDebug {
   pop(): boolean;
   /** What the next rewarded video does: true shown, false not shown, null the real path. */
   ad(result: boolean | null): void;
+  /** A minion lands on Granny now (the slam and, when she can be hurt, the hit). */
+  slam(): void;
+  /** Throws one real aimed missile at Granny from the top of the stage (a villain must be up); false when there is none. */
+  minion(speed?: number): boolean;
+  /** What the damage feel is doing now: trauma, the red's alpha, what is looming. */
+  feel(): Record<string, number | string | boolean>;
 }
 
+/** The private parts the test hooks reach for (only here: nothing in the game reads them this way). */
+interface Inner {
+  _fx: { feel: DamageFeel };
+  _h: JeopardyHost;
+}
+interface MissilePool {
+  launch(x: number, y: number, vx: number, vy: number, aimed?: boolean): void;
+}
+/** A test minion starts this far under the top edge and falls this fast, px and px/s. */
+const MINION_FROM_PX = 140;
+const MINION_SPEED = 420;
+
 export function installJeopDebug(j: Jeopardy, spawn: () => boolean): void {
+  const inner = j as unknown as Inner;
   const api: JeopDebug = {
     state: () => ({
       hearts: j.health.hearts,
@@ -52,6 +74,20 @@ export function installJeopDebug(j: Jeopardy, spawn: () => boolean): void {
     ad: (r) => {
       j.forceAd = r;
     },
+    slam: () => j.missileLanded(j.grannyX(), true),
+    minion: (speed = MINION_SPEED) => {
+      const boss = inner._h.boss();
+      if (!boss || boss.state !== 'fight') return false;
+      (boss as unknown as { pool: MissilePool }).pool.launch(
+        j.grannyX(),
+        view.top + MINION_FROM_PX,
+        0,
+        speed,
+        true,
+      );
+      return true;
+    },
+    feel: () => inner._fx.feel.state(),
   };
   (window as unknown as { __jeopDebug?: JeopDebug }).__jeopDebug = api;
 }

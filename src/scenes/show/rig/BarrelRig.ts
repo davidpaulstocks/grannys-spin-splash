@@ -21,15 +21,14 @@ import {
   rigTurn,
   type RigKind,
 } from './rigRules';
-
 import type { Pt } from '../../carnival/rig/bandArt';
 import {
   FRAMES,
   approach,
   drawnWanted,
   releasedBlend,
-  restPouch,
 } from '../../carnival/rig/frameRules';
+import { bandPoints } from '../../carnival/rig/bandPoints';
 import { LAUNCHER_ART } from '../../carnival/rig/launcherArt.data';
 import { LAUNCHER_FORKS } from '../../carnival/rig/launcherForks.data';
 import { LauncherFrames } from '../../carnival/rig/LauncherFrames';
@@ -43,6 +42,7 @@ import {
 import { LAUNCHER_STATE_FORKS } from '../../carnival/rig/launcherStateForks.data';
 import { LAUNCHER_STATES } from '../../carnival/rig/launcherStates.data';
 import { releaseKick, tension } from '../../carnival/rig/slingFeelRules';
+import { RigKnockState, handsPoint } from '../../carnival/jeopardy/RigKnockState';
 
 import { RIG_MUZZLE_X } from './rigMuzzles.data';
 
@@ -72,16 +72,11 @@ export const RIG_ART: Readonly<Record<RigKind, RigArt>> = {
 };
 /** The one scene that shows painted launchers (the Carnival's key). */
 const CARNIVAL_KEY = 'CarnivalScene';
-/** The muzzle is at the very top of each picture. */
-const MUZZLE_Y = RIG_MUZZLE_Y;
 const DEPTH = 40;
-/** How see-through the rig goes over an instrument. */
 const RIG_FADED_ALPHA = 0.55;
-/** The aim counts as over the rig this near its sides, px. */
 const FADE_MARGIN_PX = 20;
 /** A barrel aimed at something near is drawn shorter (perspective), to this share of its height at the least. */
 const RIG_MIN_FORESHORTEN = 0.55;
-/** Full length when the aim is this many rig-heights away. */
 const RIG_FORESHORTEN_REACH = 1.15;
 
 export class BarrelRig {
@@ -107,6 +102,8 @@ export class BarrelRig {
   /** Extra px back along the barrel and extra height this frame (the pull's pose and the release's lunge). */
   private _back = 0;
   private _stretch = 0;
+  /** A hit on the hands and a knocked-out Granny's slump. */
+  private readonly _hands = new RigKnockState();
   private readonly _now: () => number;
   private readonly _forks: ReturnType<typeof launcherForks>;
 
@@ -152,7 +149,7 @@ export class BarrelRig {
     const pose = launcherPose(this._shown, this._share);
     // A picture with room above its launcher is drawn that much taller, so the launcher itself keeps its size.
     const full = (this._fullHeight() * this._foreshorten) / (1 - (this._art.top ?? 0));
-    const height = full * pose.squash * (1 + this._stretch);
+    const height = full * pose.squash * (1 + this._stretch) * (1 - this._hands.squash);
     const width = (this._image.width / this._image.height) * full * pose.widen;
     this._image.setDisplaySize(width / (1 + this._stretch * 0.5), height);
     const p = this._pivot;
@@ -163,6 +160,7 @@ export class BarrelRig {
   update(aimX: number, aimY: number): void {
     this._slide = rigSlide(aimX - view.centreX);
     this._pose();
+    const down = this._hands.step(this._now(), this._fullHeight());
     const q = this._pivot;
     const dist = Math.hypot(aimX - q.x, q.y - aimY);
     this._foreshorten = Math.max(
@@ -176,11 +174,11 @@ export class BarrelRig {
     const back = this._back;
     // Near a full pull the frame shivers with the strain.
     const shiver = Math.sin(this._now() * 0.085) * 0.014 * tension(this._shown);
-    this._image.setRotation(this._turn + shiver);
-    // The kick pushes the picture back along its own barrel (down the screen as it turns).
+    this._image.setRotation(this._turn + shiver + this._hands.tilt);
+    // The kick pushes the picture back along its own barrel (down the screen as it turns); a hit shoves it straight down.
     this._image.setPosition(
       p.x - Math.sin(this._turn) * (this._kick + back),
-      p.y + Math.cos(this._turn) * (this._kick + back),
+      p.y + Math.cos(this._turn) * (this._kick + back) + down,
     );
     this._fade(aimX, aimY);
     this._showFrames();
@@ -249,30 +247,37 @@ export class BarrelRig {
     else if (now - this._snapAt > 200) this._kick = RIG_KICK_PX;
   }
 
+  /** Something hit Granny's hands: shoved down, tip toward `side` (-1 left, 1 right), wobble back. */
+  knock(strength: number, side = 1): void {
+    this._hands.knock(this._now(), strength, side);
+  }
+
+  /** A knocked-out Granny's hands sink (true) until she is back (false). */
+  setSlump(on: boolean): void {
+    this._hands.setSlump(on);
+  }
+
+  /** Where Granny's hands are on screen: part of the way up the picture that shows above the bottom edge. */
+  hands(): { x: number; y: number } {
+    return handsPoint(this._pivot, this._fullHeight());
+  }
+
   /** The band's ties on screen and, for a launcher painted without its band, where its slack pouch hangs. */
   private _band(): { l: Pt; r: Pt; rest: Pt; restPx: number; angle: number } | null {
     const t = this._frames?.ties();
     const f = t ? { l: { x: t[0], y: t[1] }, r: { x: t[2], y: t[3] } } : this._forks;
     if (!f) return null;
-    const rot = this._image.rotation;
-    const at = (q: Pt): Pt =>
-      muzzlePoint(
-        this._pivot,
-        this._image.displayWidth,
-        this._image.displayHeight,
-        q,
-        rot,
-        this._kick + this._back,
-      );
-    const l = at(f.l);
-    const r = at(f.r);
-    return { l, r, ...restPouch(l, r, this.muzzle(), rot) };
+    return bandPoints(f, {
+      pivot: this._pivot,
+      width: this._image.displayWidth,
+      height: this._image.displayHeight,
+      rotation: this._image.rotation,
+      push: this._kick + this._back,
+      muzzle: this.muzzle(),
+    });
   }
 
-  /**
-   * Where the band is tied (the fork or bow tips), on screen; null when the picture has none marked.
-   * A launcher painted without its band also says where its slack pouch hangs (`rest`, `restPx` behind the muzzle).
-   */
+  /** Where the band is tied, on screen (null if unmarked); a bandless-painted launcher also gives its slack pouch (`rest`). */
   forks(): { l: Pt; r: Pt; rest?: Pt; restPx?: number } | null {
     const b = this._band();
     if (!b) return null;
@@ -287,7 +292,7 @@ export class BarrelRig {
       p,
       this._image.displayWidth,
       this._image.displayHeight,
-      { x: this._art.muzzleX, y: top + MUZZLE_Y * (1 - top) },
+      { x: this._art.muzzleX, y: top + RIG_MUZZLE_Y * (1 - top) },
       this._turn,
       this._kick,
     );

@@ -3,18 +3,17 @@
 import type Phaser from 'phaser';
 
 import { waterSound } from '../../../audio/WaterSound';
-import { LOW_POWER } from '../../../config';
 import { BAKED_SCALE } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
 import type { JeopardyHost } from './jeopardyHost';
+import { DamageFeel } from './DamageFeel';
 import { HEART_ART } from './heartArt';
 
 const DEPTH = 62;
 const SPLAT_FADE_MS = 650;
 const GLOW_MS = 300;
 const GLOW_ALPHA = 0.55;
-const VIBRATE_MS = 40;
 const BLINK_MS = 90;
 const BLINK_ALPHA = 0.3;
 /** The bubble's centre sits this high over the floor line, and is this wide, px. */
@@ -23,6 +22,8 @@ const BUBBLE_PX = 280;
 const BUBBLE_WOBBLE = 0.04;
 
 export class DamageFx {
+  /** The hit's whole feel: shake, red edge, freeze, slam, heartbeat (`DamageFeel`). */
+  readonly feel: DamageFeel;
   private readonly _splat: Phaser.GameObjects.Image;
   private readonly _glow: Phaser.GameObjects.Image;
   private readonly _bubble: Phaser.GameObjects.Image;
@@ -33,6 +34,7 @@ export class DamageFx {
 
   constructor(private readonly _h: JeopardyHost) {
     const scene = _h.scene;
+    this.feel = new DamageFeel(_h);
     this._splat = scene.add.image(0, 0, HEART_ART.custard).setDepth(DEPTH).setVisible(false);
     this._glow = scene.add
       .image(view.centreX, view.centreY, HEART_ART.edge)
@@ -64,18 +66,9 @@ export class DamageFx {
 
   private _size = 1.5;
 
-  /** The edge glow, the shake and the buzz of a heart lost. */
-  hurt(): void {
-    if (!LOW_POWER) {
-      this._glowMs = GLOW_MS;
-      this._glow.setVisible(true);
-    }
-    this._h.fx.kick(false);
-    try {
-      navigator.vibrate?.(VIBRATE_MS);
-    } catch {
-      // No vibration here (iOS): the picture and sound carry it.
-    }
+  /** A heart was lost (`ko`: the last one): the shake, the red edge, the freeze and the rest are `DamageFeel`'s. The orange glow this used to light is retired; its picture goes with the next tidy of this file. */
+  hurt(ko = false): void {
+    this.feel.hurt(ko);
   }
 
   /** The shield took the hit: it pops with confetti. */
@@ -128,6 +121,7 @@ export class DamageFx {
   }
 
   destroy(): void {
+    this.feel.destroy();
     this._h.rig()?.setBlink(1);
     this._splat.destroy();
     this._glow.destroy();

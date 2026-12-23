@@ -139,7 +139,7 @@ export class Jeopardy {
       this._h.fx.splash(x, y, 8, 1, 0xff8a3d);
       return;
     }
-    this.hurt();
+    this._fx.feel.slam(x, y, this.health.invincible, () => this.hurt());
   }
 
   /** A shot-down bomb pays coins; an aimed one saved at the last moment pays double with a "Phew!". */
@@ -163,7 +163,7 @@ export class Jeopardy {
       return;
     }
     this._fx.splat(r === 'ko' ? 3 : 1.5);
-    this._fx.hurt();
+    this._fx.hurt(r === 'ko');
     this._c.hitTimes.push(this._c.liveMs);
     funnel.heartLost(this._h.boss() !== null);
     this._hud.lose(this.health.hearts, at.x, at.y);
@@ -268,6 +268,7 @@ export class Jeopardy {
     this.floaters.update(delta, view.top);
     this._hud.update(delta / 1000);
     this._fx.update(delta / 1000, this.health.mercyMs);
+    this._fx.feel.update(delta, this.health.hearts, this._ko.active);
     if (this.health.hearts > 1) this._lowReported = false;
   }
 

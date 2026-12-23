@@ -33,6 +33,8 @@ export const CTL = {
   streakPx: 340,
   /** A throw with no pull whips the band as if from this far back at full power, px. */
   twangBackPx: 110,
+  /** A hit on Granny's hands lets the band go slack for this long, ms: the pull then builds again from nothing. */
+  dropSlackMs: 260,
   /** Sling range: the shortest landing (a barely-pulled bomb), the curve of pull to distance, and the snap onto a target the landing is near. */
   rangeMinPx: 90,
   rangeCurve: 1.8,
