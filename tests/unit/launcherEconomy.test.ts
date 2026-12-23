@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { LAUNCHER_CATALOG } from '../../src/scenes/carnival/launchers/catalogRules';
 import {
   LADDER,
+  coinMultiplier,
+  coinMultiplierOf,
   derivePrices,
   launcherPower,
   launcherPrices,
@@ -40,10 +42,12 @@ describe('launcher prices', () => {
   it('come from the casual income and the curve, to two figures, the same every time', () => {
     for (const p of launcherPrices()) expect(roundTo(p)).toBe(p);
     expect(derivePrices()).toEqual(launcherPrices());
-    expect(CASUAL_INCOME_PER_S).toBeCloseTo(60, 0);
-    // The spec's figures: about 1,000, 1,600 and 2,400 (the Garden), 5,400 for the first opener.
-    expect(launcherPrices().slice(1, 5)).toEqual([1000, 1600, 2400, 5400]);
-    expect(launcherPrices().slice(5, 8)).toEqual([4200, 4800, 5400]);
+    // Skill gold and every hit's own pay (docs/CARNIVAL_HITS_CAP_2026-12-23.md, "Every hit pays").
+    expect(CASUAL_INCOME_PER_S).toBeCloseTo(62, 0);
+    // About 1,000, 1,800 and 2,900 (the Garden), about 7,000 for the first opener: the curve's seconds
+    // times the coin multiple of the launcher in hand while saving.
+    expect(launcherPrices().slice(1, 5)).toEqual([1100, 1800, 2900, 7200]);
+    expect(launcherPrices().slice(5, 8)).toEqual([6100, 7600, 9300]);
   });
 
   it('makes every tier opener after the first cost half as much again as its neighbours', () => {
@@ -71,9 +75,9 @@ describe('milestone gold', () => {
   const next = LADDER[5] ?? '';
   it('a padlock pays 25 casual-seconds after the first world, a villain 30', () => {
     expect(padlockGold({ next, gold: 0, world: 3, portrait: false })).toBe(
-      MILESTONE.padlockS * CASUAL_SECOND,
+      Math.round(MILESTONE.padlockS * CASUAL_SECOND),
     );
-    expect(villainGold(next)).toBe(MILESTONE.villainS * CASUAL_SECOND);
+    expect(villainGold(next)).toBe(Math.round(MILESTONE.villainS * CASUAL_SECOND));
     expect(villainGold(next, true)).toBe(Math.round(MILESTONE.villainS * CASUAL_SECOND * 2.4));
   });
   it('in the Garden a padlock tops the bank up to the next price', () => {
@@ -83,12 +87,12 @@ describe('milestone gold', () => {
     );
     // Never less than the milestone.
     expect(padlockGold({ next: LADDER[1] ?? '', gold: 5000, world: 0, portrait: false })).toBe(
-      MILESTONE.padlockS * CASUAL_SECOND,
+      Math.round(MILESTONE.padlockS * CASUAL_SECOND),
     );
   });
   it('tops up only toward launchers 2 to 4: a Garden replayed later pays the milestone', () => {
     expect(padlockGold({ next: LADDER[8] ?? '', gold: 0, world: 0, portrait: false })).toBe(
-      MILESTONE.padlockS * CASUAL_SECOND,
+      Math.round(MILESTONE.padlockS * CASUAL_SECOND),
     );
   });
   it('pays nothing once every launcher is owned', () => {
@@ -117,9 +121,9 @@ const MINUTES = [2, 5, 15, 30, 60];
 
 describe('the simulated journey: three players against the pacing spec', () => {
   const runs: Record<Player, Buy[]> = {
-    child: simulateJourney('child', 6 * HOURS),
-    casual: simulateJourney('casual', 6 * HOURS),
-    competent: simulateJourney('competent', 6 * HOURS),
+    child: simulateJourney('child', 8 * HOURS),
+    casual: simulateJourney('casual', 8 * HOURS),
+    competent: simulateJourney('competent', 8 * HOURS),
   };
 
   for (const player of ['child', 'casual', 'competent'] as const) {
@@ -170,5 +174,55 @@ describe('the simulated journey: three players against the pacing spec', () => {
     expect(at('casual')).toBeLessThan(7);
     expect(at('competent')).toBeGreaterThan(2.2);
     expect(at('competent')).toBeLessThan(3.3);
+  });
+});
+
+describe('the coin multiple: big numbers, the same pace', () => {
+  it('climbs with the ladder, from 1 for the starter, and never falls', () => {
+    expect(coinMultiplier(0)).toBe(1);
+    expect(coinMultiplierOf(LADDER[0] ?? '')).toBe(1);
+    for (let r = 1; r < LADDER.length; r++)
+      expect(coinMultiplier(r)).toBeGreaterThan(coinMultiplier(r - 1));
+  });
+
+  it('puts the prices on the owner landmarks: about 1,000, then 7,000, 500,000, 1,000,000 and 1,000,000,000', () => {
+    const p = launcherPrices();
+    expect(p[1]).toBeGreaterThanOrEqual(900);
+    expect(p[1]).toBeLessThanOrEqual(1200);
+    expect(p[4]).toBeGreaterThanOrEqual(6000);
+    expect(p[4]).toBeLessThanOrEqual(8000);
+    expect(p[45]).toBeGreaterThanOrEqual(400_000);
+    expect(p[45]).toBeLessThanOrEqual(650_000);
+    expect(p[60]).toBeGreaterThanOrEqual(800_000);
+    expect(p[60]).toBeLessThanOrEqual(1_300_000);
+    expect(priceOf('macaron_blaster')).toBeGreaterThanOrEqual(700_000_000);
+    expect(priceOf('macaron_blaster')).toBeLessThanOrEqual(1_300_000_000);
+    expect(Math.max(...p)).toBe(priceOf('macaron_blaster'));
+  });
+
+  it('keeps the seconds to every launcher as they were without it (prices and pay scale together)', () => {
+    const flat = (): number => 1;
+    for (const pl of ['child', 'casual', 'competent'] as const) {
+      const a = simulateJourney(pl, 3 * HOURS, derivePrices(LADDER, flat), flat);
+      const b = simulateJourney(pl, 3 * HOURS);
+      const n = Math.min(a.length, b.length, 60);
+      expect(n, pl).toBeGreaterThan(20);
+      for (let i = 0; i < n; i++) {
+        const want = a[i]?.atS ?? 0;
+        // Two-figure prices and the gold left over shift a buy to the next natural stop (15 s) at most.
+        expect(Math.abs((b[i]?.atS ?? 0) - want), `${pl} buy ${i + 1}`).toBeLessThanOrEqual(
+          Math.max(PACE.stopEveryS * 2, want * 0.06),
+        );
+      }
+    }
+  });
+
+  it('pays padlocks and villains by the multiple in hand', () => {
+    const next = LADDER[30] ?? '';
+    const m = coinMultiplier(29);
+    expect(villainGold(next, false, m)).toBe(Math.round(MILESTONE.villainS * CASUAL_SECOND * m));
+    expect(padlockGold({ next, gold: 0, world: 5, portrait: false, mul: m })).toBe(
+      Math.round(MILESTONE.padlockS * CASUAL_SECOND * m),
+    );
   });
 });

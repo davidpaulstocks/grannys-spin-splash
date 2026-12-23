@@ -24,7 +24,6 @@ export const DEPTH_FX = 30;
 export const DEPTH_TEXT = 60;
 export const TRAIL_LIFE = 0.28;
 export const COIN_HOME_AFTER = 0.32;
-export const COIN_HOME_PULL = 2600;
 export const CONFETTI = [
   COLOUR.grannyPink,
   COLOUR.sunnyGold,

@@ -42,6 +42,7 @@ import { swoopCast } from './swoopCast';
 import { GreatGongDirector } from '../greatgong/GreatGongDirector';
 import type { TargetField } from '../TargetField';
 import { Swooper } from './Swooper';
+import { floatPaid } from '../hitpay/hitPayRules';
 import { setDebugHook } from '../../../utils/debugHook';
 
 export interface RailHost {
@@ -265,8 +266,8 @@ export class RailSet {
     const full = sw.strike();
     const chain = h.hits().railHit(sw.seat, x, y);
     const gold = Math.max(1, Math.round(payFor(sw.play) * goldMultiplier(chain)));
-    h.hits().pay(gold, sw.x, sw.y);
-    fx.float(sw.x, sw.y - sw.plan.r * 1.4, `+${gold}`, '#F5F2E8', false);
+    // The word is what the counter gained (the pay share and the launcher's multiple applied).
+    floatPaid(fx, sw.x, sw.y - sw.plan.r * 1.4, h.hits().pay(gold, sw.x, sw.y));
     fx.ring(sw.x, sw.y, 1.2, COLOUR.waterBlue);
     h.audio.accent('combo', 1 + Math.floor(sw.play / 25));
     swoopSplash(h, sw);

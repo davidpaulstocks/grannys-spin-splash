@@ -115,7 +115,8 @@ export class ShopPurse implements PurseLink {
       const t = (this._age - s.at - SPEND.rollFromMs) / SPEND.rollMs;
       return t <= 0 ? 1 : drainShare(fill, t);
     }
-    return price > 0 ? Math.min(1, Math.max(0, this._shown / price)) : fill;
+    // Never ahead of the coins that have landed (`BarTicker`: `fill` holds back the gains still in the air).
+    return price > 0 ? Math.min(fill, Math.max(0, this._shown / price)) : fill;
   }
 
   bought(_id: string, price: number, staged: boolean): boolean {

@@ -20,6 +20,10 @@ import { bitId, pinataTreatId } from './setPieceTargets';
 import { lateBonus, setPieceOf } from './setPieceRules';
 import { BIT } from './setPieces.data';
 import { sfxBurst, sfxJackpot, sfxPop } from './setPieceSound';
+import { formatCount } from '../../../utils/formatCount';
+
+/** A paid amount as the "+N" words print it (whole to 99,999, then compact). */
+const fmt = (n: number): string => formatCount(n, 6);
 
 export interface FlairHost {
   field(): TargetField;
@@ -52,7 +56,7 @@ export function balloonDown(
   tally.popped++;
   const step = paradeStep(tally.popped, place);
   const got = h.hits().pay(step, t.x, t.y);
-  h.fx().float(t.x, t.y - t.size * 0.6, `+${got}`, '#FFC93C', true);
+  h.fx().float(t.x, t.y - t.size * 0.6, `+${fmt(got)}`, '#FFC93C', true);
   sfxPop(tally.popped - 1, pan(t.x));
   if (tally.settled && paradeWon(tally.popped, tally.gone, tally.count) && !tally.paid) {
     tally.paid = true;
@@ -76,7 +80,7 @@ export function pinataDown(h: FlairHost, t: CarnivalTarget, place: number): void
   fx.confetti(t.x, t.y, PINATA.confetti);
   fx.ring(t.x, t.y, 1.5, COLOUR.grannyPink);
   fx.kick(true);
-  fx.float(t.x, t.y - t.size * 0.5, `+${bonus}`, '#FFC93C', true);
+  fx.float(t.x, t.y - t.size * 0.5, `+${fmt(bonus)}`, '#FFC93C', true);
   h.hud().shout('PINATA!', '#FF6BA8', 900);
   sfxBurst(pan(t.x));
   for (const b of pinataBurst()) {
@@ -105,7 +109,7 @@ export function pieceDown(h: FlairHost, t: CarnivalTarget): void {
       h.fx().float(
         t.x,
         t.y - t.size * 0.7,
-        near > 0.8 ? `CLOSE ONE! +${got}` : `+${got}`,
+        near > 0.8 ? `CLOSE ONE! +${fmt(got)}` : `+${fmt(got)}`,
         '#FFC93C',
         true,
       );

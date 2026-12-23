@@ -24,6 +24,7 @@ import {
 } from './swoop.data';
 import { winPay } from './swoopRules';
 import type { Swooper } from './Swooper';
+import { payWord } from '../hitpay/hitPayRules';
 
 const pan = (x: number): number =>
   Math.max(-1, Math.min(1, ((x - view.left) / view.width) * 2 - 1));
@@ -75,7 +76,7 @@ export function swoopSendOff(
   const { x, y } = sw;
   sw.win(view.centreX);
   const gold = Math.round(winPay(placeIdx) * goldMultiplier(chain));
-  h.hits().pay(gold, x, y);
+  const paid = h.hits().pay(gold, x, y);
   fx.coinRain(WIN_RAIN_COINS);
   fx.coins(x, y, SWOOP_EXIT.coins);
   fx.confetti(x, y, WIN_CONFETTI);
@@ -84,7 +85,7 @@ export function swoopSendOff(
   fx.ring(x, y, 3, COLOUR.sunnyGold);
   later(140, () => fx.ring(x, y, 4.2, COLOUR.grannyPink));
   later(300, () => fx.ring(x, y, 5.4, COLOUR.waterBlue));
-  fx.float(x, y - sw.plan.r * 1.3, `SOLO! +${gold}`, '#FFC93C', true);
+  fx.float(x, y - sw.plan.r * 1.3, `SOLO! ${payWord(paid) ?? ''}`, '#FFC93C', true);
   fx.kick(true);
   askHitFreeze(h.state, SOLO_FREEZE_MS, h.scene.time.now);
   showExit(fx, 'spinfly', x, y, 0, -1);

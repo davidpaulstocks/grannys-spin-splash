@@ -13,7 +13,7 @@ import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
 import { ART } from '../carnivalArt';
 import { BAR } from './shop.data';
-import { barLayout, coinPoint, showsColour, type BarLayout } from './shopRules';
+import { barLayout, coinPoint, fillCrop, showsColour, type BarLayout } from './shopRules';
 import { launcherDef } from '../launchers/launcherDefs';
 import { showcaseKey } from '../launchers/art/showcase';
 
@@ -23,6 +23,7 @@ const KEY = {
   track: 'shop-track',
   fill: 'shop-fill',
   frame: 'shop-frame',
+  glint: 'shop-glint',
 } as const;
 const RIM_R = 46;
 /** The baked glow's radius (`carnivalArt`). */
@@ -54,6 +55,10 @@ function bakeBarArt(scene: Phaser.Scene): void {
     );
     g.fillStyle(0xffffff, 0.35).fillRoundedRect(-w / 2 + 8, -h / 2 + 5, w - 16, 4, 2);
   });
+  bakeGraphicsRect(scene, KEY.glint, 8, TRACK_HALF_H, (g) => {
+    g.fillStyle(0xffffff, 0.55).fillRoundedRect(-8, -h / 2 + 2, 16, h - 4, 6);
+    g.fillStyle(0xffffff, 1).fillRoundedRect(-3, -h / 2 + 3, 6, h - 6, 3);
+  });
   bakeGraphicsRect(scene, KEY.frame, TRACK_HALF_W, TRACK_HALF_H, (g) => {
     g.lineStyle(BAR.framePx, 0xffffff, 1).strokeRoundedRect(
       -w / 2 + BAR.framePx / 2,
@@ -73,6 +78,9 @@ export class NextLauncherBar {
   private readonly _track: Phaser.GameObjects.Image;
   private readonly _fill: Phaser.GameObjects.Image;
   private readonly _frame: Phaser.GameObjects.Image;
+  /** The bright slice at the gold's edge as a gain lands (every hit's tick). */
+  private readonly _glint: Phaser.GameObjects.Image;
+  private _tick = 0;
   private readonly _all: Phaser.GameObjects.Image[];
   private _l: BarLayout;
   private _id: string | null = null;
@@ -101,7 +109,9 @@ export class NextLauncherBar {
     this._track = add(KEY.track, d);
     this._fill = add(KEY.fill, d + 1).setOrigin(0, 0.5);
     this._frame = add(KEY.frame, d + 2);
+    this._glint = add(KEY.glint, d + 2).setBlendMode(Phaser.BlendModes.ADD);
     this._all = [
+      this._glint,
       this._glow,
       this._disc,
       this._pic,
@@ -133,6 +143,12 @@ export class NextLauncherBar {
     this._pop = 1;
   }
 
+  /** A gain has landed in the bar (every paying hit): the gold's edge flashes and the bar gives a little bump. */
+  tick(): void {
+    this._tick = 1;
+    this._pop = Math.max(this._pop, BAR.tickPop);
+  }
+
   /** The bar was spent: it flashes and empties. */
   spend(): void {
     this._spent = 1;
@@ -150,6 +166,7 @@ export class NextLauncherBar {
     this._age += dtMs / 1000;
     this._pop = Math.max(0, this._pop - dtMs / BAR.popMs);
     this._spent = Math.max(0, this._spent - dtMs / 600);
+    this._tick = Math.max(0, this._tick - dtMs / BAR.tickMs);
     this._share = share;
     // The gold catches up quickly with what the counter holds (the coins in flight are on their way).
     this._shown += (share - this._shown) * Math.min(1, dtMs / 180);
@@ -187,12 +204,16 @@ export class NextLauncherBar {
     this._track.setPosition(cx, l.barY).setScale(sx, sy);
     this._frame.setPosition(cx, l.barY).setScale(sx, sy);
     const texW = this._fill.frame.realWidth;
-    const k = Math.min(1, Math.max(0, this._shown));
+    const k = fillCrop(this._shown, 4 / (TRACK_HALF_W * 2));
     this._fill
       .setPosition(l.barLeft, l.barY)
       .setScale(sx, sy)
       .setCrop(0, 0, texW * k, this._fill.frame.realHeight)
-      .setTint(this._spent > 0 ? 0xffffff : COLOUR.sunnyGold);
+      .setTint(this._spent > 0 || this._tick > 0.6 ? 0xffffff : COLOUR.sunnyGold);
+    this._glint
+      .setPosition(l.barLeft + l.barW * Math.max(0.02, k), l.barY)
+      .setScale(BAKED_SCALE * (1 + 0.6 * this._tick), sy)
+      .setAlpha(f * this._tick);
   }
 
   /** The launcher's picture inside the ring: a dark shape until the bar is nearly full. */

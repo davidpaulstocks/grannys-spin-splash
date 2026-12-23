@@ -27,10 +27,17 @@ export const SOAK = {
 export const PIPS = {
   min: 2,
   max: 4,
-  showMs: 2400,
+  /** Rows shown at once (one a creature being splashed; the oldest gives way). Each stays until its creature leaves. */
+  rowsMax: 8,
+  /** Drawn this much bigger than the baked drop, so the row reads at a glance on a phone. */
+  scale: 1.3,
+  /** A shield's clang flashes the shell this long, and its last one shatters it over this long, ms. */
+  flashMs: 260,
+  breakMs: 420,
+  /** The shell's radius as a share of the creature's size. */
+  shellShare: 0.62,
   /** The row goes under the body instead when over it would come nearer the top edge (and the HUD) than this, px. */
   topClearPx: 150,
-  fadeMs: 400,
   gapPx: 26,
   /** Off the body's centre by this share of its size, plus px. */
   dropShare: 0.5,

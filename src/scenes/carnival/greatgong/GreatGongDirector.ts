@@ -23,6 +23,7 @@ import { GG_BURST_COINS, GG_MISS_WORD, GG_RAIN_COINS, GG_WORD, GG_WORD_MS } from
 import { shoutBanner } from '../words/bannerShout';
 import { firstDelayMs, gongPay, knockPlan, mayStart, nextGapMs, planGong } from './greatGongRules';
 import { setDebugHook } from '../../../utils/debugHook';
+import { formatCount } from '../../../utils/formatCount';
 
 /** What the rail set tells the director each frame. */
 export interface GongFrame {
@@ -233,7 +234,7 @@ export class GreatGongDirector {
     fx.confetti(x, y, 30);
     // The strike's own word takes the banner from whatever the chain just said (it outranks it).
     shoutBanner(GG_WORD, '#FFC93C', GG_WORD_MS);
-    fx.float(x, y + 20, `+${paid}`, '#FFC93C', false);
+    fx.float(x, y + 20, `+${formatCount(paid, 6)}`, '#FFC93C', false);
     this._knockEverything({ x, y });
   }
 

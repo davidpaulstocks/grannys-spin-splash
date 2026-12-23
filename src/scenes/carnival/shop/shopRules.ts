@@ -25,6 +25,18 @@ export function barShare(gold: number, price: number): number {
   return Math.min(1, Math.max(0, gold / price));
 }
 
+/**
+ * The share of the gold fill's picture shown for `share` of the price: the picture's gold starts
+ * `inset` in from its edge, so the share is laid across the gold itself, and anything above nothing
+ * shows at least `BAR.minFill` (a small first gain used to fall inside the transparent margin, so the
+ * bar looked empty for the first few hundred coins).
+ */
+export function fillCrop(share: number, inset: number): number {
+  const s = Math.min(1, Math.max(0, share));
+  if (s <= 0) return 0;
+  return Math.min(1, inset + Math.max(s, BAR.minFill) * (1 - 2 * inset));
+}
+
 /** Whether the launcher is shown in its colours (else a dark shape): only when the bar is nearly full. */
 export function showsColour(share: number): boolean {
   return share >= BAR.silhouetteUntil;
