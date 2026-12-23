@@ -4,19 +4,16 @@
  * padlock the sparks are for fills a ring of dots until it lights up to be splashed. No words.
  */
 
-/** The ring of dots round the next padlock: how many, how far out (a share of the padlock's height), how big. */
-export const DOTS = {
-  count: 8,
-  radiusShare: 1.2,
-  minRadiusPx: 30,
-  dotPx: 12,
-  /** A dot just lit swells by this and settles over `popMs`. */
-  pop: 0.8,
-  popMs: 260,
-  /** Over the creatures (10) and under the effects (30). */
+/** The one big padlock: its gold fill rises through the fight, three steps with a notch at each milestone. */
+export const SLOTS = {
+  /** The gold fill's alpha over the painted padlock, and how fast it rises toward its share (per second). */
+  fillAlpha: 0.88,
+  riseRate: 1.6,
+  /** A spark landing swells the filling padlock by this and it settles over `pulseMs`. */
+  pulse: 0.22,
+  pulseMs: 240,
+  /** Over the creatures. */
   depth: 13,
-  /** An unlit dot is pale at this alpha (it shows on the cage's dark bars); a lit one gold. */
-  unlitAlpha: 0.7,
 } as const;
 
 /** The sparks from a splashed creature to the cage. */

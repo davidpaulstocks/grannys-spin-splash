@@ -1,29 +1,28 @@
 /**
  * The picture-only answer to "why am I fighting?" (the owner, 2026-12-23). The singer in the cage
  * calls for help as each wave begins and once the cage lands in its corner (the cage steps forward, the
- * singer trembles and tears fly); every creature splashed sends a spark to the cage; and the padlock
- * the sparks are for wears a ring of dots that light, one a spark; when the wave that earns it is
- * cleared the last dots fill and the padlock pops by itself (`CageController`). Rules in `goalRules.ts`, numbers in
+ * singer trembles and tears fly); every creature splashed sends a spark to the cage; and the one
+ * big padlock fills with gold from the bottom as the fight goes (`LockFill`, in three steps with a notch at
+ * each milestone) and pops by itself when a wave is cleared (`CageController`). Rules in `goalRules.ts`, numbers in
  * `goal.data.ts`. No words.
  */
 
 import type Phaser from 'phaser';
 
-import { BAKED_SCALE, bakeGraphics } from '../../../utils/bake';
+import { BAKED_SCALE } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
-import { PADLOCK_HEIGHT_SHARE } from '../arc.data';
 import { lockProgress } from '../arcRules';
 import { ART } from '../carnivalArt';
 import type { CarnivalTarget } from '../CarnivalTarget';
 import type { ScenePieces } from '../sceneHosts';
 import { paceFor } from '../waves/placePace';
 import { gateLockProgress } from '../waves/waveRules';
-import { CALL, DOTS, SPARKS } from './goal.data';
-import { callDue, dotsLit, lockShare, sparkLock, sparkPoint } from './goalRules';
+import { CALL, SPARKS } from './goal.data';
+import { callDue, fillOverall, lockShare, sparkLock, sparkPoint } from './goalRules';
+import { LockFill, asImage } from './LockFill';
 
-const DOT_KEY = 'goal-dot';
-/** The cage's drawn height is its hit radius over this (`ArcStage.cageCentre`). */
-const CAGE_R_SHARE = 0.55;
+/** The padlock the sparks fly to: the one drawn, the cage's last. */
+const BIG_LOCK = 2;
 
 interface Spark {
   readonly img: Phaser.GameObjects.Image;
@@ -33,12 +32,10 @@ interface Spark {
 }
 
 export class CageGoal {
-  private readonly _dots: Phaser.GameObjects.Image[] = [];
-  private readonly _pops: number[] = [];
+  private readonly _fill: LockFill;
   private readonly _sparks: Spark[] = [];
   private readonly _seen = new WeakSet<CarnivalTarget>();
-  private _shown = 0;
-  private _behindMs = 0;
+  private _done = 0;
   private _wave = 0;
   private _caged = false;
   private _callMs = 0;
@@ -47,14 +44,7 @@ export class CageGoal {
 
   constructor(private readonly _p: ScenePieces) {
     const scene = _p.scene;
-    bakeGraphics(scene, DOT_KEY, DOTS.dotPx / 2 + 2, (g) => {
-      g.fillStyle(COLOUR.ink, 1).fillCircle(0, 0, DOTS.dotPx / 2 + 1.5);
-      g.fillStyle(0xffffff, 1).fillCircle(0, 0, DOTS.dotPx / 2 - 1);
-    });
-    for (let i = 0; i < DOTS.count; i++) {
-      this._dots.push(scene.add.image(0, 0, DOT_KEY).setDepth(DOTS.depth).setVisible(false));
-      this._pops.push(0);
-    }
+    this._fill = new LockFill(scene);
     for (let i = 0; i < SPARKS.cap; i++) {
       const img = scene.add
         .image(0, 0, ART.spark)
@@ -76,8 +66,10 @@ export class CageGoal {
     const lock = arc.isCaged ? sparkLock(arc.broken, cage.active) : null;
     this._call(dtMs, lit >= 0 || cage.active || p.boss() !== null);
     this._spot(lock);
+    const at = arc.lockPoint(BIG_LOCK);
+    const img = asImage(at);
     if (lock === null) {
-      this._hideDots();
+      this._fill.update(dtMs, arc.isCaged ? img : null, 1, 3);
       this._flights(dtMs, null);
       return;
     }
@@ -87,16 +79,15 @@ export class CageGoal {
       s.wavesCleared,
       paceFor(arc.placeId).lockAfter,
     );
-    const target = dotsLit(lockShare(lock, progress, s.round), DOTS.count);
-    if (target < this._shown) this._shown = target;
-    const at = arc.lockPoint(lock);
-    const landed = this._flights(dtMs, at);
-    for (let i = 0; i < landed && this._shown < target; i++) this._light();
-    // Progress that came with no spark (a wave's clear, the mercy) is shown after a moment.
-    this._behindMs =
-      this._shown < target && !this._sparks.some((k) => k.on) ? this._behindMs + dtMs : 0;
-    if (this._behindMs > 500) while (this._shown < target) this._light();
-    this._paintDots(dtMs, at, (arc.cageCentre().r / CAGE_R_SHARE) * PADLOCK_HEIGHT_SHARE);
+    if (arc.broken > this._done) this._fill.bump(1.6);
+    this._done = arc.broken;
+    this._fill.update(
+      dtMs,
+      img,
+      fillOverall(arc.broken, lockShare(lock, progress, s.round)),
+      arc.broken,
+    );
+    if (this._flights(dtMs, at) > 0) this._fill.bump();
   }
 
   /** Every creature splashed this frame (it has just left the "live" state) sends a spark. */
@@ -134,27 +125,6 @@ export class CageGoal {
         .setRotation(k.t * 6);
     }
     return landed;
-  }
-
-  private _light(): void {
-    const i = Math.min(DOTS.count - 1, this._shown);
-    this._pops[i] = 1;
-    this._shown++;
-  }
-
-  private _paintDots(dtMs: number, at: { x: number; y: number }, lockH: number): void {
-    const r = Math.max(DOTS.minRadiusPx, lockH * DOTS.radiusShare);
-    for (let i = 0; i < DOTS.count; i++) {
-      const pop = (this._pops[i] = Math.max(0, (this._pops[i] ?? 0) - dtMs / DOTS.popMs));
-      const a = -Math.PI / 2 + (i / DOTS.count) * Math.PI * 2;
-      const lit = i < this._shown;
-      (this._dots[i] as Phaser.GameObjects.Image)
-        .setVisible(true)
-        .setPosition(at.x + Math.cos(a) * r, at.y + Math.sin(a) * r)
-        .setScale(BAKED_SCALE * (1 + DOTS.pop * pop))
-        .setTint(lit ? COLOUR.sunnyGold : COLOUR.cloud)
-        .setAlpha(lit ? 1 : DOTS.unlitAlpha);
-    }
   }
 
   /** The singer calls for help as a wave begins and once the cage has landed; `busy` while a padlock is popping, the climax is on or a villain is out. */
@@ -196,12 +166,8 @@ export class CageGoal {
     fx.splash(head.x + c.r * 0.18, head.y, CALL.tears, CALL.tearPower, COLOUR.waterBlue);
   }
 
-  private _hideDots(): void {
-    for (const d of this._dots) d.setVisible(false);
-  }
-
   private _hideAll(): void {
-    this._hideDots();
+    this._fill.hide();
     for (const k of this._sparks) {
       k.on = false;
       k.img.setVisible(false);
@@ -211,7 +177,7 @@ export class CageGoal {
   destroy(): void {
     const cage = this._p.cage();
     if (cage) cage.pleading = false;
-    for (const d of this._dots) d.destroy();
+    this._fill.destroy();
     for (const k of this._sparks) k.img.destroy();
   }
 }
