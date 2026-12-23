@@ -1,14 +1,12 @@
 /**
- * What the Line-Up shows of each launcher (docs/CARNIVAL_LAUNCHER_COLLECTION_STRATEGY.md section 8,
- * the owner's choice of 2026-12-23: silhouettes, the next three in ghost colour): pure over the save,
- * unit-tested. Owned ones in colour (the one in hand ringed), the next one filling with colour as its
- * gold comes in, the two after it ghosts, the rest dark shapes.
+ * What the Line-Up shows of each launcher (pure over the save, unit-tested in
+ * `tests/unit/lineUpLayout.test.ts`). Redesigned 2026-12-23 after the owner found the old row of
+ * tier dots and pips confusing: three looks only. Owned ones in full colour (the one in her hands
+ * ticked), the next one filling with colour as its gold comes in, every other one a dark shape with
+ * a padlock. The arrows hop between the stops a player cares about: the owned ones and the next.
  */
 
-export type CellState = 'owned' | 'next' | 'ghost' | 'shadow';
-
-/** Unowned launchers shown in ghost colour, the next one counted. */
-export const GHOSTS = 3;
+export type CellState = 'owned' | 'next' | 'locked';
 
 export interface LineUpEntry {
   readonly id: string;
@@ -30,50 +28,68 @@ export interface LineUpFacts {
 
 export interface LineUpState {
   readonly entries: readonly LineUpEntry[];
-  /** Launchers owned on the ladder, and the ladder's length ("7 / 90"). */
+  /** Launchers owned on the ladder, and the ladder's length ("7/90"). */
   readonly ownedCount: number;
   readonly total: number;
   /** The next launcher to buy, or null when every one is owned. */
   readonly nextId: string | null;
-  /** Where the Line-Up opens: the next one, else the one in hand. */
+  /** Where the Line-Up opens: the one in her hands (else the best owned, else the first). */
   readonly focus: number;
+  /** The best launcher owned (highest on the ladder), or -1. */
+  readonly best: number;
 }
 
 /** The Line-Up of `f`. */
 export function lineUpState(f: LineUpFacts): LineUpState {
-  let unowned = 0;
   let nextId: string | null = null;
   const entries = f.ladder.map((id): LineUpEntry => {
     const equipped = id === f.selected;
     if (f.owned.includes(id)) return { id, state: 'owned', equipped, fill: 1 };
-    unowned++;
-    if (unowned === 1) {
+    if (nextId === null) {
       nextId = id;
       const p = f.price(id);
       const fill = p > 0 ? Math.min(1, Math.max(0, f.gold / p)) : 1;
       return { id, state: 'next', equipped, fill };
     }
-    return { id, state: unowned <= GHOSTS ? 'ghost' : 'shadow', equipped, fill: 0 };
+    return { id, state: 'locked', equipped, fill: 0 };
   });
-  const ownedCount = entries.filter((e) => e.state === 'owned').length;
-  const nextAt = entries.findIndex((e) => e.state === 'next');
-  const inHand = entries.findIndex((e) => e.equipped);
+  let best = -1;
+  entries.forEach((e, i) => {
+    if (e.state === 'owned') best = i;
+  });
+  const inHand = entries.findIndex((e) => e.equipped && e.state === 'owned');
   return {
     entries,
-    ownedCount,
+    ownedCount: entries.filter((e) => e.state === 'owned').length,
     total: f.ladder.length,
     nextId,
-    focus: nextAt >= 0 ? nextAt : Math.max(0, inHand),
+    focus: inHand >= 0 ? inHand : Math.max(0, best),
+    best,
   };
 }
 
-/** True when every launcher of the tier spanning `from` to `to` (inclusive ladder indices) is owned. */
-export function tierComplete(state: LineUpState, from: number, to: number): boolean {
-  const span = state.entries.slice(from, to + 1);
-  return span.length > 0 && span.every((e) => e.state === 'owned');
-}
-
-/** Whether tapping entry `e` can put it in her hands (owned and not already there). */
+/** Whether entry `e` can be put in her hands (owned and not already there). */
 export function canEquip(e: LineUpEntry): boolean {
   return e.state === 'owned' && !e.equipped;
+}
+
+/** Whether the "best one" button is worth showing: something better than the one in hand is owned. */
+export function bestIsElsewhere(s: LineUpState): boolean {
+  const e = s.entries[s.best];
+  return e !== undefined && !e.equipped;
+}
+
+/** A stop for the arrows: an owned launcher or the next one. */
+function isStop(e: LineUpEntry | undefined): boolean {
+  return e !== undefined && e.state !== 'locked';
+}
+
+/**
+ * Where an arrow from `index` goes in direction `dir` (-1 left, +1 right): the nearest owned launcher
+ * or the next one that way, or -1 when there is none (that arrow is hidden).
+ */
+export function stepStop(s: LineUpState, index: number, dir: -1 | 1): number {
+  for (let i = index + dir; i >= 0 && i < s.entries.length; i += dir)
+    if (isStop(s.entries[i])) return i;
+  return -1;
 }

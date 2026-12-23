@@ -55,6 +55,11 @@ export function adBlasterReady(): boolean {
   return adManager.runsCompleted > lastGrantRun;
 }
 
+/** A blaster was had for a video (here or in the Carnival's Line-Up): the next offer waits for a finished run. */
+export function noteAdBlasterGranted(): void {
+  lastGrantRun = adManager.runsCompleted;
+}
+
 /**
  * GET IT NOW (2026-12-07; Poki's advice on the owner's earlier game: "players can either get the
  * new skins by watching an ad or by continuing to play"). Plays the rewarded video; if it was
@@ -71,7 +76,7 @@ export async function getGunAfterAd(scene: Phaser.Scene, gunId: string): Promise
     const unlocks = new UnlockManager(saveManager);
     unlocks.grantGun(gunId);
     unlocks.selectGun(gunId);
-    lastGrantRun = adManager.runsCompleted;
+    noteAdBlasterGranted();
     return true;
   } finally {
     asking = false;
