@@ -11,6 +11,7 @@ import { COLOUR } from '../../../utils/colour';
 import type { CarnivalFire } from '../CarnivalFire';
 import type { LauncherSpec } from '../launchers/launcher.types';
 import type { ScenePieces } from '../sceneHosts';
+import { powerAim } from './powerAim';
 import { LOG, POWER } from './unlock.data';
 import { powerSpec, powerWindowMs } from './unlockRules';
 
@@ -51,6 +52,7 @@ export class PowerShot {
     this._own = own;
     this._power = powerSpec(own);
     this._fire.launcher = this._power;
+    powerAim.zoneOnLock = true;
     this._id = id;
     this._colour = colour;
     this._left = Math.max(1, shots);
@@ -129,6 +131,7 @@ export class PowerShot {
     this._power = null;
     this._own = null;
     this._left = 0;
+    powerAim.zoneOnLock = false;
   }
 
   destroy(): void {

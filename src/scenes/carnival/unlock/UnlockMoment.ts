@@ -24,6 +24,7 @@ import { CatchFx } from './CatchFx';
 import { OldLauncherFlight } from './OldLauncherFlight';
 import { openStage } from './openStage';
 import { PowerShot } from './PowerShot';
+import { TagDriver } from './TagDriver';
 import { WarmGlow, type GlowState } from './WarmGlow';
 import type { Opening } from './ReadyGate';
 import { CATCH, LOG, OPEN, WARM } from './unlock.data';
@@ -54,10 +55,12 @@ export class UnlockMoment {
   /** The launcher whose READY has been written to the console. */
   private _readyLogged: string | null = null;
   private _hearts = -1;
+  private _landings = 0;
   private readonly _catch: CatchFx;
   private readonly _old: OldLauncherFlight;
   private readonly _power: PowerShot;
   private readonly _glow: WarmGlow;
+  private readonly _tag: TagDriver;
   /** The caught launcher's colour, while its power shot is loaded. */
   private _chargeColour = 0;
   /** The rig's top (the muzzle's y) at rest and at the swell's peak, for the debug read-out. */
@@ -75,6 +78,7 @@ export class UnlockMoment {
     this._old = new OldLauncherFlight(scene);
     this._power = new PowerShot(_h.fire, _h.pieces);
     this._glow = new WarmGlow(scene);
+    this._tag = new TagDriver(scene, _h.pieces, _prize);
     this._power.onMega = () => this._catch.hop();
     const fire = _h.fire;
     const landed = fire.onLand;
@@ -112,11 +116,14 @@ export class UnlockMoment {
       swelling: this._catch.swelling,
       armed: this._power.armed,
       glow: Math.round(this._glow.alpha * 100) / 100,
+      tag: this._tag.shown,
       peakBoost: this._catch.peakBoost,
       top: this._top,
       launcherSplash: this._h.fire.launcher.splash,
       launcherSize: this._h.fire.launcher.size,
       shots: this._h.fire.shots,
+      landings: this._landings,
+      now: Math.round(this._h.scene.time.now),
     };
   }
 
@@ -135,6 +142,7 @@ export class UnlockMoment {
     this._catch.update(deltaMs);
     this._old.update(deltaMs);
     this._power.update(deltaMs);
+    this._tag.update(deltaMs);
     const rig = this._h.pieces.rig();
     this._glow.update(
       deltaMs,
@@ -163,6 +171,7 @@ export class UnlockMoment {
 
   /** A bolt landed: the gate learns of it. */
   private _landed(x: number, y: number): void {
+    this._landings++;
     this._shop.gate?.land(x, y, this._h.scene.time.now);
     this._power.landed(x, y);
   }
@@ -186,12 +195,15 @@ export class UnlockMoment {
     const show = this._show;
     if (!show || show.id !== id) return;
     this._catch.open(show.colour, show.feel);
+    this._tag.open(id, show.rank, show.colour);
   }
 
   /** It starts its dive: the old launcher lifts `CATCH.oldLeadMs` before the new one lands. */
   private _diving(id: string): void {
     const show = this._show;
-    if (show && show.id === id) show.oldAt = this._clock + OPEN.flyMs - CATCH.oldLeadMs;
+    if (!show || show.id !== id) return;
+    show.oldAt = this._clock + OPEN.flyMs - CATCH.oldLeadMs;
+    this._tag.dive();
   }
 
   /** The old launcher flies from her hands to the pip (to the top-right corner while the bar is aside). */
@@ -215,6 +227,7 @@ export class UnlockMoment {
     const hands = this._h.pieces.rig()?.hands() ?? this._h.fire.host.muzzle();
     this._top = { rest: this._top.rest, peak: Number.POSITIVE_INFINITY, caughtMs: ms };
     this._catch.catch(hands, show.rank, show.colour, show.feel);
+    this._tag.caught();
     this._power.arm(id, show.colour, show.feel.powerShots);
     this._chargeColour = show.colour;
     this._show = null;
@@ -245,5 +258,6 @@ export class UnlockMoment {
     this._old.destroy();
     this._power.destroy();
     this._glow.destroy();
+    this._tag.destroy();
   }
 }

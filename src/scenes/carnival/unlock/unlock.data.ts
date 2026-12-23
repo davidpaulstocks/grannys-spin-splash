@@ -16,6 +16,8 @@ export const READY = {
   emptyMs: 900,
   /** With no shot landing it opens from the pouch this long after READY began (today's `BUY.waitMaxMs`), ms. */
   waitMaxMs: 2600,
+  /** A landing still opens the prize this long after it came (a hit-stop it caused may hold the stage), ms. */
+  freshMs: 1200,
   /** While something has the stage the glow drops to this share of its strength. */
   dimShare: 0.4,
 } as const;
@@ -113,10 +115,17 @@ export const CATCH = {
   swellBase: 1.3,
   swellPerRank: 0.02,
   swellMax: 1.45,
-  /** It settles over this long; its decay and its period, ms. */
+  /**
+   * It settles over this long, ms. It is held near its peak for `swellHoldMs` (sagging by `swellSag` of
+   * its height), then settles with a damped bounce (decay and period, ms) that ends at exactly 1. The
+   * strategy's pure bounce (decay 160, period 310) dipped under 1 within 155 ms: seen in the browser,
+   * the launcher was big for about one frame, so the size is held where the eye can catch it.
+   */
   swellMs: 620,
-  swellTauMs: 160,
-  swellPeriodMs: 310,
+  swellHoldMs: 300,
+  swellSag: 0.12,
+  swellTauMs: 90,
+  swellPeriodMs: 260,
   /** With reduced motion: this peak falling straight to 1, no bounce. */
   reducedPeak: 1.15,
   /** The old launcher lifts this long before the new one lands, and flies this long, ms. */
@@ -190,6 +199,8 @@ export const TAG = {
   /** It rises this far with a small overshoot, stays, then fades, ms. */
   risePx: 24,
   riseMs: 260,
+  /** The rise's overshoot (a back ease's strength). */
+  overshoot: 1.2,
   stayMs: 2000,
   fadeMs: 300,
   depth: 65,

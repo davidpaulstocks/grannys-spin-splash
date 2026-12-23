@@ -106,18 +106,24 @@ export function feelOf(rank: number, big = false): UnlockFeel {
 }
 
 /**
- * The hero swell `ms` after the catch: `1 + (peak - 1) e^(-t/tau) cos(2 pi t / period)`, tapered so it
- * ends at exactly 1 at `CATCH.swellMs` and stays there. With reduced motion: `CATCH.reducedPeak`
- * falling straight to 1, no bounce.
+ * The hero swell `ms` after the catch: at its peak at once (the slam), held near it for
+ * `CATCH.swellHoldMs`, then a damped bounce `e^(-t/tau) cos(2 pi t / period)`, tapered so it ends at
+ * exactly 1 at `CATCH.swellMs` and stays there. With reduced motion: `CATCH.reducedPeak` falling
+ * straight to 1, no bounce.
  */
 export function swellAt(ms: number, rank: number, reduced = false): number {
   if (!(ms >= 0) || ms >= CATCH.swellMs) return 1;
-  const u = ms / CATCH.swellMs;
-  if (reduced) return 1 + (CATCH.reducedPeak - 1) * (1 - u) * (1 - u);
-  const taper = 1 - u * u;
-  const wave =
-    Math.exp(-ms / CATCH.swellTauMs) * Math.cos((2 * Math.PI * ms) / CATCH.swellPeriodMs);
-  return 1 + (swellPeak(rank) - 1) * wave * taper;
+  if (reduced) {
+    const u = ms / CATCH.swellMs;
+    return 1 + (CATCH.reducedPeak - 1) * (1 - u) * (1 - u);
+  }
+  const lift = swellPeak(rank) - 1;
+  if (ms < CATCH.swellHoldMs) return 1 + lift * (1 - CATCH.swellSag * (ms / CATCH.swellHoldMs));
+  const t = ms - CATCH.swellHoldMs;
+  const span = CATCH.swellMs - CATCH.swellHoldMs;
+  const taper = 1 - (t / span) * (t / span);
+  const wave = Math.exp(-t / CATCH.swellTauMs) * Math.cos((2 * Math.PI * t) / CATCH.swellPeriodMs);
+  return 1 + lift * (1 - CATCH.swellSag) * wave * taper;
 }
 
 /** The power shot: the same launcher and payload, a bigger bomb, a wider splash, a thump. */

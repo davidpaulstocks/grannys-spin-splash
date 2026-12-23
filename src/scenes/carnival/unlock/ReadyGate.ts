@@ -6,6 +6,7 @@
  */
 
 import { BUY } from '../shop/shop.data';
+import { READY } from './unlock.data';
 import { readyOpens, type OpenedBy } from './unlockRules';
 
 /** How a prize opens: by what, and where (null: from the pouch, her own sling). */
@@ -34,13 +35,15 @@ export interface GateStep {
 }
 
 export class ReadyGate {
-  private _readyAt = -1;
+  /** READY's own clock: ms of free stage since the bar was full (-1: not READY). It pauses while the stage is taken. */
+  private _readyMs = -1;
+  private _lastNow = 0;
   private _burstAt = Number.NEGATIVE_INFINITY;
-  private _land: { x: number; y: number; at: number } | null = null;
+  /** The last landing since READY began, with READY's clock when it landed. */
+  private _land: { x: number; y: number; at: number; readyMs: number } | null = null;
+  private _forced = false;
   /** What the glow reads, this frame. */
   view: WarmView = { next: null, share: 0, ready: false, dimmed: false };
-
-  private _forced = false;
 
   /** Debug: the next frame with a full bar and a free stage opens from the pouch (the 30 s gap is skipped). */
   force(): void {
@@ -52,38 +55,45 @@ export class ReadyGate {
     this._burstAt = now;
   }
 
-  /** A bolt landed at (`x`, `y`) at `now`. */
+  /** A bolt landed at (`x`, `y`) at `now` (counted only once READY has begun). */
   land(x: number, y: number, now: number): void {
-    this._land = { x, y, at: now };
+    if (this._readyMs >= 0) this._land = { x, y, at: now, readyMs: this._readyMs };
   }
 
-  /** One frame: READY's clock, and the opening when it is due (null: not yet). */
+  /**
+   * One frame: READY's clock, and the opening when it is due (null: not yet). The bar not full, or the
+   * 30 s since the last purchase not yet past, ends READY. Something taking the stage (a hit-stop, a
+   * villain's warning) only pauses it, so the landing that caused a hit-stop still opens the prize as
+   * the stage comes free, if it is fresh (`READY.freshMs`).
+   */
   step(f: GateStep): Opening | null {
-    if (this._forced && f.full && !f.busy) {
-      this._forced = false;
-      this._readyAt = -1;
-      return { by: 'wait', at: null };
-    }
-    const waiting = !f.full || f.busy || f.sinceBuyMs < BUY.minGapMs;
-    if (waiting) this._readyAt = -1;
-    else if (this._readyAt < 0) this._readyAt = f.now;
-    this.view = { next: f.next, share: f.share, ready: this._readyAt >= 0, dimmed: f.busy };
-    if (this._readyAt < 0) return null;
-    const land = this._land;
-    const after = land && land.at >= this._readyAt ? land.at - this._readyAt : null;
+    const dt = Math.max(0, f.now - this._lastNow);
+    this._lastNow = f.now;
+    if (this._forced && f.full && !f.busy) return this._reset({ by: 'wait', at: null });
+    if (!f.full || f.sinceBuyMs < BUY.minGapMs) this._reset(null);
+    else if (this._readyMs < 0) this._readyMs = 0;
+    else if (!f.busy) this._readyMs += dt;
+    this.view = { next: f.next, share: f.share, ready: this._readyMs >= 0, dimmed: f.busy };
+    if (this._readyMs < 0) return null;
+    const land = this._land && f.now - this._land.at <= READY.freshMs ? this._land : null;
     const by = readyOpens({
       full: f.full,
       busy: f.busy,
       sinceBuyMs: f.sinceBuyMs,
-      sinceReadyMs: f.now - this._readyAt,
-      landedAfterReadyMs: after,
+      sinceReadyMs: this._readyMs,
+      landedAfterReadyMs: land ? land.readyMs : null,
       landedAfterBurstMs: land ? land.at - this._burstAt : Number.POSITIVE_INFINITY,
       emptyWall: f.emptyWall,
       minGapMs: BUY.minGapMs,
     });
     if (!by) return null;
-    this._readyAt = -1;
+    return this._reset({ by, at: by === 'shot' && land ? { x: land.x, y: land.y } : null });
+  }
+
+  private _reset(open: Opening | null): Opening | null {
+    this._forced = false;
+    this._readyMs = -1;
     this._land = null;
-    return { by, at: by === 'shot' && land ? { x: land.x, y: land.y } : null };
+    return open;
   }
 }

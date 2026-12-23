@@ -154,6 +154,9 @@ describe('the moment by rank', () => {
       last = s;
     }
     expect(swellAt(0, 8, true)).toBeCloseTo(CATCH.reducedPeak);
+    // Held big where the eye can catch it, never much under rest while it settles.
+    expect(swellAt(CATCH.swellHoldMs - 1, 0)).toBeGreaterThan(1.25);
+    for (let t = 0; t <= CATCH.swellMs; t += 5) expect(swellAt(t, 8)).toBeGreaterThan(0.9);
   });
 });
 
@@ -283,7 +286,7 @@ describe('the switch', () => {
 });
 
 describe("the shop's READY gate", () => {
-  const step = (now: number, o: Partial<Parameters<ReadyGate['step']>[0]> = {}) => ({
+  const frame = (now: number, o: Partial<Parameters<ReadyGate['step']>[0]> = {}) => ({
     next: 'garden_hose',
     share: 1,
     full: true,
@@ -293,32 +296,56 @@ describe("the shop's READY gate", () => {
     emptyWall: false,
     ...o,
   });
+  /** Runs frames every 10 ms from `from` to `to`; returns the first opening. */
+  const run = (
+    g: ReadyGate,
+    from: number,
+    to: number,
+    o: Partial<Parameters<ReadyGate['step']>[0]> = {},
+  ) => {
+    for (let t = from; t <= to; t += 10) {
+      const open = g.step(frame(t, o));
+      if (open) return open;
+    }
+    return null;
+  };
 
   it('opens at the landing of the first shot after READY began, there', () => {
     const g = new ReadyGate();
-    expect(g.step(step(1000))).toBe(null);
+    expect(run(g, 1000, 1200)).toBe(null);
     expect(g.view.ready).toBe(true);
     g.land(300, 400, 1200);
-    expect(g.step(step(1210))).toBe(null);
+    expect(run(g, 1210, 1500)).toBe(null);
     g.land(310, 420, 1500);
-    expect(g.step(step(1510))).toEqual({ by: 'shot', at: { x: 310, y: 420 } });
-    expect(g.view.ready).toBe(true);
-    expect(g.step(step(1520, { full: false }))).toBe(null);
+    expect(run(g, 1510, 1520)).toEqual({ by: 'shot', at: { x: 310, y: 420 } });
+    expect(g.step(frame(1530, { full: false }))).toBe(null);
     expect(g.view.ready).toBe(false);
   });
 
-  it('waits 900 ms after a gold burst, restarts its clock after the stage was taken, and opens from the pouch', () => {
+  it('keeps a landing through the hit-stop it caused, and lets a stale one go', () => {
     const g = new ReadyGate();
-    g.step(step(0));
+    run(g, 0, 600);
+    g.land(5, 6, 600);
+    expect(run(g, 610, 700, { busy: true })).toBe(null);
+    expect(g.view.dimmed).toBe(true);
+    expect(run(g, 710, 720)).toEqual({ by: 'shot', at: { x: 5, y: 6 } });
+    const h = new ReadyGate();
+    run(h, 0, 600);
+    h.land(5, 6, 600);
+    run(h, 610, 600 + READY.freshMs + 100, { busy: true });
+    expect(run(h, 2000, 2010)).toBe(null);
+  });
+
+  it('waits 900 ms after a gold burst, pauses its clock while the stage is taken, and opens from the pouch', () => {
+    const g = new ReadyGate();
+    run(g, 0, 500);
     g.burst(100);
     g.land(1, 1, 600);
-    expect(g.step(step(610))).toBe(null);
-    g.step(step(700, { busy: true }));
-    expect(g.view.dimmed).toBe(true);
-    expect(g.step(step(800))).toBe(null);
-    expect(g.step(step(800 + READY.waitMaxMs))).toEqual({ by: 'wait', at: null });
-    g.step(step(5000, { emptyWall: true }));
-    expect(g.step(step(5000 + READY.emptyMs, { emptyWall: true }))).toEqual({
+    expect(run(g, 600, 700)).toBe(null);
+    expect(run(g, 710, 5000, { busy: true })).toBe(null);
+    expect(run(g, 5010, 5000 + READY.waitMaxMs)).toEqual({ by: 'wait', at: null });
+    run(g, 6000, 6000, { full: false });
+    expect(run(g, 6010, 6010 + READY.emptyMs, { emptyWall: true })).toEqual({
       by: 'empty',
       at: null,
     });
