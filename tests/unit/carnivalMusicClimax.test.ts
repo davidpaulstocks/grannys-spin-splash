@@ -26,8 +26,22 @@ import { singerVoice } from '../../src/scenes/carnival/music/singers';
 
 describe('the cadence', () => {
   it('lands on a beat, at least the shortest tutti after the burst, near the tally end', () => {
-    // The Garden: 96 BPM, a step 156 ms, four a beat; 2.25 s after a burst on step 3.
-    expect(cadenceStep(3, 2250, 0.15625, 4)).toBe(20);
+    // The Garden: 96 BPM, a step 156 ms, four a beat; 2.25 s after a burst on step 3 the next beat (step 20)
+    // would be 0.4 s late, so the chord lands on the beat before (step 16, 2.03 s after the burst).
+    expect(cadenceStep(3, 2250, 0.15625, 4)).toBe(16);
+    // Every world's chord is down by 2.55 s, before the win moment's stamp at 2.68 s, unless the shortest tutti needs longer.
+    for (const step of [0.087, 0.11, 0.144, 0.15625, 0.188, 0.208]) {
+      for (const beat of [3, 4, 6]) {
+        for (const burst of [0, 1, 5, 13]) {
+          const c = cadenceStep(burst, 2250, step, beat);
+          expect(c % beat).toBe(0);
+          const late = (c - burst) * step;
+          const shortest =
+            (Math.ceil((burst + CLIMAX.minTuttiBeats * beat) / beat) * beat - burst) * step;
+          expect(late <= 2.55 + 1e-9 || late <= shortest + 1e-9).toBe(true);
+        }
+      }
+    }
     expect(cadenceStep(3, 0, 0.15625, 4) - 3).toBeGreaterThanOrEqual(CLIMAX.minTuttiBeats * 4);
     for (const at of [0, 5, 17, 33]) expect(cadenceStep(at, 2250, 0.11, 4) % 4).toBe(0);
   });

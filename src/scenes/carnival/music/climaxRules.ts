@@ -13,7 +13,11 @@ const SEMITONES = 12;
 /** The home note the singer lands on: the tonic an octave up (where the theme turns home). */
 const HOME: Omit<SoloNote, 'step' | 'steps'> = { degree: 1, octave: 1 };
 
-/** The beat step the closing chord lands on: at least `minBeats` after the burst, and as near `afterMs` as the beat allows. */
+/**
+ * The beat step the closing chord lands on: the first beat after `afterMs` when it comes within
+ * `CLIMAX.cadenceLateMs` of it, else the beat before (so the chord is down before the win moment's stamp,
+ * where the roll-call runs over its ring, even in a slow world); never sooner than `minBeats` after the burst.
+ */
 export function cadenceStep(
   burstStep: number,
   afterMs: number,
@@ -21,8 +25,12 @@ export function cadenceStep(
   stepsPerBeat: number,
   minBeats: number = CLIMAX.minTuttiBeats,
 ): number {
-  const after = Math.max(minBeats * stepsPerBeat, Math.round(afterMs / 1000 / stepSeconds));
-  return Math.ceil((burstStep + after) / stepsPerBeat) * stepsPerBeat;
+  const target = burstStep + afterMs / 1000 / stepSeconds;
+  const latest = burstStep + (afterMs + CLIMAX.cadenceLateMs) / 1000 / stepSeconds;
+  const up = Math.ceil(target / stepsPerBeat) * stepsPerBeat;
+  const pick = up <= latest ? up : Math.floor(target / stepsPerBeat) * stepsPerBeat;
+  const earliest = Math.ceil((burstStep + minBeats * stepsPerBeat) / stepsPerBeat) * stepsPerBeat;
+  return Math.max(pick, earliest);
 }
 
 /**

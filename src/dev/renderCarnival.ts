@@ -47,6 +47,8 @@ export interface CarnivalReading {
   readonly tuttiOverWave1Db: number;
   readonly tuttiOverBossDb: number;
   readonly peak: number;
+  /** The loudest sample of each stretch. */
+  readonly peaks: Readonly<Record<string, number>>;
   readonly clipped: number;
   /** The boss's drums alone, and the cage's heartbeat alone: their level, and the share of it left after a 250 Hz high-pass. */
   readonly bossDrumRms: number;
@@ -58,6 +60,14 @@ export interface CarnivalReading {
 const round = (v: number): number => Math.round(v * DECIMALS) / DECIMALS;
 const db = (a: number, b: number): number =>
   round(20 * Math.log10(Math.max(1e-9, a) / Math.max(1e-9, b)));
+
+function peakOf(data: Float32Array, from: number, to: number): number {
+  let peak = 0;
+  const b = Math.min(data.length, Math.floor(to * SAMPLE_RATE));
+  for (let i = Math.max(0, Math.floor(from * SAMPLE_RATE)); i < b; i++)
+    peak = Math.max(peak, Math.abs(data[i] ?? 0));
+  return peak;
+}
 
 function rmsOf(data: Float32Array, from: number, to: number): number {
   let sum = 0;
@@ -145,6 +155,12 @@ export const renderCarnival: RenderCarnival = async (ids) => {
     rms.burst = round(rmsOf(d, BURST_AT + 0.3, full.cadence));
     rms.final = round(rmsOf(d, full.cadence, full.cadence + 1.2));
     rms.rollCall = round(rmsOf(d, ROLL_CALL_AT, ROLL_CALL_AT + ROLL_CALL_SECONDS));
+    const peaks: Record<string, number> = {};
+    for (const w of WINDOWS) peaks[w.name] = round(peakOf(d, w.from, w.to));
+    peaks.cage = round(peakOf(d, CAGE_FROM, BURST_AT));
+    peaks.burst = round(peakOf(d, BURST_AT, full.cadence));
+    peaks.final = round(peakOf(d, full.cadence, ROLL_CALL_AT));
+    peaks.rollCall = round(peakOf(d, ROLL_CALL_AT, RENDER_END));
     const before = rmsOf(d, HURT_AT - 1.2, HURT_AT - 0.1);
     const under = rmsOf(d, HURT_AT + HURT_WINDOW[0], HURT_AT + HURT_WINDOW[1]);
     const bossRaw = rmsOf(drums.data, 42, 56);
@@ -159,6 +175,7 @@ export const renderCarnival: RenderCarnival = async (ids) => {
       tuttiOverWave1Db: db(rms.burst ?? 0, rms.wave1 ?? 0),
       tuttiOverBossDb: db(rms.burst ?? 0, rms.boss3 ?? 0),
       peak: round(full.peak),
+      peaks,
       clipped: round(full.clipped),
       bossDrumRms: round(bossRaw),
       bossDrumPhoneShare: round(rmsOf(hp, 42, 56) / Math.max(1e-9, bossRaw)),

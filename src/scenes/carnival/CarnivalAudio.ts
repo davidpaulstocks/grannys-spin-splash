@@ -6,6 +6,8 @@
 
 import { audioBus } from '../../audio/AudioBus';
 import { audioOrchestra, BAND_BUS } from '../../audio/AudioOrchestra';
+import { HUM_INSTRUMENT } from '../../audio/orchestra/HumDirector';
+import type { InstrumentId } from '../../audio/orchestra/score.types';
 import { waterSound } from '../../audio/WaterSound';
 import { resolveScore } from '../../audio/scores';
 import { LOW_POWER } from '../../config';
@@ -26,6 +28,9 @@ const HANDOVER_MS = 600;
 const MASTER_RESTORE_MS = 60;
 /** The seats the singing characters play (a singer's id picks one). */
 const SINGER_SEATS = [1, 3, 5, 2, 4, 6, 7, 0];
+/** A world opens humming its tune on a soft sung "ooh" that holds each note (a music box cannot, and a phone's speaker hears little else of the opening bed); on a handheld it is lifted this much. */
+const CARNIVAL_HUM_VOICE: InstrumentId = 'syn_vox_ooh';
+const HUM_HANDHELD_BOOST = 1.6;
 /** What a splash with no creature of its own (a missile shot down, a bolt on a rail) sounds like. */
 const GENERIC: SplatSource = { id: 'generic', kind: 'plain', behaviour: 'straight', size: 100 };
 /** The stop a leaving world has queued; the next world's start cancels it, so the band never goes quiet between worlds. */
@@ -62,6 +67,11 @@ export class CarnivalAudio {
     this._starting = setTimeout(() => {
       this._starting = null;
       audioOrchestra.hum.enabled = true;
+      Object.assign(audioOrchestra.hum, {
+        boost: LOW_POWER ? HUM_HANDHELD_BOOST : 1,
+        voice: CARNIVAL_HUM_VOICE,
+        holdNotes: true,
+      });
       audioOrchestra.start(worldId, pans);
     }, 0);
   }
@@ -143,6 +153,7 @@ export class CarnivalAudio {
     if (activeMusic() === this._music) setActiveMusic(null);
     waterSound.setFiring(false);
     audioOrchestra.hum.enabled = false;
+    Object.assign(audioOrchestra.hum, { boost: 1, voice: HUM_INSTRUMENT, holdNotes: false });
     audioBus.setBusLevel(BAND_BUS, 1, BAND_TRIM.ms);
     if (won) return beginSeam();
     if (pendingStop !== null) clearTimeout(pendingStop);

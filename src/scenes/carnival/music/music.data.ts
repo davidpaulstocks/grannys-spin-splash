@@ -64,7 +64,7 @@ export const VOICES: Readonly<Record<VoiceId, VoiceSpec>> = {
   treasure: { role: 'chime', floor: 79, gain: 0.17, ting: 0.1 },
   air: { role: 'chime', floor: 91, gain: 0.15 },
   sneak: { role: 'knock', floor: 55, gain: 0.2 },
-  heavy: { role: 'thump', floor: 0, gain: 0.3, boom: 0.26 },
+  heavy: { role: 'thump', floor: 0, gain: 0.26, boom: 0.22 },
 };
 /** The air voice plays the band's first joined woodwind when there is one, at this floor and gain. */
 export const AIR_WIND = { floor: 72, gain: 0.2 } as const;
@@ -144,8 +144,9 @@ export const CLIMAX = {
   crack: { gain: 0.36, holdBeats: 1 },
   /** At the burst the singer carries the tune home from a beat after the fanfare, its home note held this many beats. */
   singer: { gain: 0.42, leadBeats: 1, holdBeats: 3 },
-  /** The tutti plays at least this many beats before the closing chord. */
-  minTuttiBeats: 3,
+  /** The tutti plays at least this many beats before the closing chord, which lands no later than `cadenceLateMs` after its mark. */
+  minTuttiBeats: 2,
+  cadenceLateMs: 300,
   /** The roll-call: one note a freed singer, the run spread over `spreadMs` (no closer than `minGapMs`), each held to the run's end plus `ringMs`. */
   rollCall: { spreadMs: 1100, minGapMs: 45, ringMs: 700, gain: 0.34, startFloor: 55 },
   /** A knock-out: three falling notes on the caged singer's instrument, a beat apart. */
