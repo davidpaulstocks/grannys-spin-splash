@@ -71,11 +71,19 @@ const VISITOR_PICTURE = /\/sprites\/visitors\/([a-z_]+)\.webp$/;
 /** The painted world map (tools/stitch-map.py) is fetched when the map screen first opens, never before a first launch's first show. */
 const MAP_ART = /\/sprites\/map\//;
 /** The bandleaders, the Dry-lings, the new launcher art (public/sprites/launchers/, fetched on demand per docs/CARNIVAL_LAUNCHER_COLLECTION_STRATEGY.md 7.2) and the six map objects (tools/bandleader-sheets.json) are fetched by the screens that use them (since 2026-12-08). */
-const CHARACTER_ART = /\/sprites\/(?:bandleaders|drylings|rig|launchers|bus|paints|villains|ui\/concert)\//;
+const CHARACTER_ART =
+  /\/sprites\/(?:bandleaders|drylings|rig|launchers|bus|paints|villains|ui\/concert)\//;
 const MAP_OBJECT_ART =
   /\/sprites\/ui\/(?:chest_closed|chest_open|watering_can|map_coin|map_star|signpost|cage|cage_back|cage_front|padlock)\.webp$/;
+/**
+ * The Carnival's premium padlock (src/scenes/carnival/goal/padlockPictures.ts): its Dull, Gold and three
+ * gems come with the Carnival's first pictures and ARE counted; Open and the six pieces are only seen at
+ * the break after a boss and are fetched behind the play, so they are not.
+ */
+const PADLOCK_BREAK_ART = /\/sprites\/ui\/padlock2\/(?:open|piece_\d)\.webp$/;
 function isLaterWorldArt(path: string): boolean {
   if (MAP_ART.test(path) || CHARACTER_ART.test(path) || MAP_OBJECT_ART.test(path)) return true;
+  if (PADLOCK_BREAK_ART.test(path)) return true;
   const backdrop = WORLD_BACKDROP.exec(path);
   if (backdrop) return backdrop[1] !== initialArt.world;
   const gun = GUN_PICTURE.exec(path);
