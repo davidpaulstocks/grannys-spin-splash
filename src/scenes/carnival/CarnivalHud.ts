@@ -2,6 +2,7 @@
 
 import Phaser from 'phaser';
 
+import { GlyphRow } from '../../ui/GlyphRow';
 import { BAKED_SCALE } from '../../utils/bake';
 import { COLOUR } from '../../utils/colour';
 import { setTextOnce } from '../../utils/textOnce';
@@ -33,8 +34,9 @@ function fmt(n: number): string {
 
 export class CarnivalHud {
   private readonly _coin: Phaser.GameObjects.Image;
-  private readonly _gold: Phaser.GameObjects.Text;
-  private readonly _chainText: Phaser.GameObjects.Text;
+  /** The counter and the chain change many times a second: rows of baked glyphs, not Texts (ui/GlyphRow.ts). */
+  private readonly _gold: GlyphRow;
+  private readonly _chainText: GlyphRow;
   private readonly _chainBack: Phaser.GameObjects.Image;
   private readonly _chainBar: Phaser.GameObjects.Image;
   private readonly _pips: Phaser.GameObjects.Image[] = [];
@@ -62,14 +64,11 @@ export class CarnivalHud {
       .image(left + 20, top + 22, bakeCarnivalCoins(scene).hud)
       .setDepth(DEPTH)
       .setScale(BAKED_SCALE * 1.7);
-    this._gold = scene.add
-      .text(left + 50, top + 22, '0', textStyle('displayM', '#FFC93C', '#1F2138'))
-      .setOrigin(0, 0.5)
+    this._gold = new GlyphRow(scene, left + 50, top + 22, 'displayM', '#FFC93C', '#1F2138', 'left')
+      .setText('0')
       .setDepth(DEPTH);
     const cx = view.centreX;
-    this._chainText = scene.add
-      .text(cx, top + 18, '', textStyle('displayL', '#F5F2E8', '#1F2138'))
-      .setOrigin(0.5)
+    this._chainText = new GlyphRow(scene, cx, top + 18, 'displayL', '#F5F2E8', '#1F2138', 'centre')
       .setDepth(DEPTH)
       .setVisible(false);
     this._chainBack = scene.add
@@ -205,8 +204,7 @@ export class CarnivalHud {
     this._lastText += dtMs;
     if (this._lastText >= TEXT_REFRESH_MS) {
       this._lastText = 0;
-      const s = fmt(this._shownGold);
-      if (this._gold.text !== s) this._gold.setText(s);
+      this._gold.setText(fmt(this._shownGold));
     }
     this._pop = Math.max(0, this._pop - dtMs / 160);
     this._coin.setScale(BAKED_SCALE * 1.7 * (1 + 0.35 * this._pop));

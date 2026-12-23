@@ -96,6 +96,9 @@ export class SlingTeach {
     input.on('ctlrelease', up);
     const tick = (_t: number, dt: number): void => this._update(dt);
     _scene.events.on(Phaser.Scenes.Events.UPDATE, tick);
+    // The scene's emitter outlives a world: left on, this tick ran on in the next world with its
+    // pictures gone and threw every frame of each lesson, so those frames were never drawn.
+    _scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.destroy());
     this._off = [
       () => input.off('pointerdown', down),
       () => input.off('pointerup', up),
@@ -214,6 +217,7 @@ export class SlingTeach {
 
   destroy(): void {
     this._off.forEach((o) => o());
+    this._off = [];
     for (const o of [this._hand, this._glow, this._ring, this._drop]) o?.destroy();
     this._line.destroy();
     this._band.destroy();

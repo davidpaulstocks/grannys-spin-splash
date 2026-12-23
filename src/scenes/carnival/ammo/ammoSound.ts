@@ -91,6 +91,12 @@ export function playRecipe(recipe: Recipe, level = 1, pan = 0): void {
   buildRecipe(ctx, dest, recipe, ctx.currentTime + 0.005, level, pan);
 }
 
+/** Makes the noise the recipes share now (a second of it, 12 ms on a desk slowed four times), not at the boss's first rumble. */
+export function primeAmmoNoise(): void {
+  const ctx = audioBus.ready ? audioBus.context : null;
+  if (ctx) noiseBuffer(ctx);
+}
+
 /** A throw's sound, thinned: one of a volley's is heard at most every `THROW_GAP_MS`. */
 export function playThrow(recipe: Recipe, level = 1, pan = 0): void {
   const nowMs = performance.now();

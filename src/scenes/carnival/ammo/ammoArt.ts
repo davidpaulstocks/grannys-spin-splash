@@ -104,8 +104,20 @@ const BITS: Readonly<Record<BitId, (g: Phaser.GameObjects.Graphics) => void>> = 
 
 /** Bakes the bits, the halo, the mark and the heat frame (idempotent). */
 export function bakeAmmoArt(scene: Phaser.Scene): void {
-  for (const id of Object.keys(BITS) as BitId[])
-    bakeGraphics(scene, AMMO_ART.bit(id), BIT_R, BITS[id]);
+  for (const bake of ammoArtBakes(scene)) bake();
+}
+
+/** The ammo's bakes one texture a job (each idempotent), for the warm-up to spread over frames before a boss comes. */
+export function ammoArtBakes(scene: Phaser.Scene): (() => void)[] {
+  const jobs = (Object.keys(BITS) as BitId[]).map(
+    (id) => () => bakeGraphics(scene, AMMO_ART.bit(id), BIT_R, BITS[id]),
+  );
+  jobs.push(() => bakeAmmoGlows(scene));
+  jobs.push(() => bakeHeat(scene));
+  return jobs;
+}
+
+function bakeAmmoGlows(scene: Phaser.Scene): void {
   bakeGraphics(scene, AMMO_ART.halo, HALO_R, (g) => {
     for (let i = 8; i >= 1; i--) g.fillStyle(WHITE, 0.1).fillCircle(0, 0, (HALO_R * i) / 8);
     g.lineStyle(5, WHITE, 0.9).strokeCircle(0, 0, HALO_R * 0.72);
@@ -114,6 +126,9 @@ export function bakeAmmoArt(scene: Phaser.Scene): void {
     g.fillStyle(WHITE, 1).fillEllipse(0, 0, 60, 20);
     g.fillEllipse(-26, 3, 20, 10).fillEllipse(24, -2, 22, 10).fillEllipse(6, 7, 26, 9);
   });
+}
+
+function bakeHeat(scene: Phaser.Scene): void {
   bakeGraphicsRect(scene, AMMO_ART.heat, HEAT_W, HEAT_H, (g) => {
     for (let i = 0; i < HEAT_STEPS; i++) {
       const inset = i * HEAT_BAND;
