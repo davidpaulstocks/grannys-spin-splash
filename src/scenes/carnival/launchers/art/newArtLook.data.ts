@@ -108,13 +108,14 @@ export const PAINTED_WOBBLE = 0.3;
 /**
  * A two-part rig's arm (the trebuchets, from the Castle Crasher on): it follows the pull, the far arm
  * picture turning toward the near one's angle and the near one turning in from the far one's, crossing
- * over between `crossFrom` and `crossTo` of the swing. On release it whips back past rest in `whipMs`,
+ * over between `crossFrom` and `crossTo` of the swing (narrow: the two are painted differently, so both
+ * show at once only briefly). On release it whips back past rest in `whipMs`,
  * by frame c's overshoot (a share of the swing, kept between `overMin` and `overMax`), and settles in
  * a damped wobble over `settleMs` at `wobbleHz` (not on a slow phone, which goes straight to rest).
  */
 export const ARM = {
-  crossFrom: 0.35,
-  crossTo: 0.65,
+  crossFrom: 0.47,
+  crossTo: 0.53,
   overMin: 0.06,
   overMax: 0.3,
   whipMs: 140,
