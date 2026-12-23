@@ -23,7 +23,6 @@ import {
   goldFor,
   goldMultiplier,
   missilePenalty,
-  seatCharges,
   stealAmount,
 } from '../../src/scenes/carnival/carnivalRules';
 import { BEHAVIOUR_IDS } from '../../src/scenes/carnival/targets.data';
@@ -121,12 +120,6 @@ describe('combo and gold', () => {
     expect(stealAmount(10)).toBe(10);
     expect(stealAmount(1000)).toBe(100);
     expect(missilePenalty(10, 0.06, 25)).toBe(10);
-  });
-  it('seats join one by one as the band level rises', () => {
-    const low = seatCharges(0.1);
-    const high = seatCharges(1);
-    expect(low.filter((c) => c > 0).length).toBeLessThan(high.filter((c) => c > 0).length);
-    expect(high.every((c) => c > 0.5)).toBe(true);
   });
 });
 

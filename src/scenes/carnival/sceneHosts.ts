@@ -224,6 +224,7 @@ export function bossHost(p: ScenePieces): BossHost {
     defeatImpact: () => {
       p.state.freezeMs = Math.max(p.state.freezeMs, DEFEAT.freezeMs);
       p.hits().bossDown();
+      p.audio.bossFinal();
     },
     cheer: () => {
       p.freeCreature();

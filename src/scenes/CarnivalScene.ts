@@ -13,7 +13,7 @@ import type { ExtrasView } from './carnival/CarnivalExtras';
 import { DRAMA_CAST } from './carnival/rig/drama.data';
 import { bossHost } from './carnival/sceneHosts';
 import { ArcStage } from './carnival/ArcStage';
-import { BAND_FLOOR_BY_LOCKS } from './carnival/arc.data';
+import { musicWatch } from './carnival/music/musicWatch';
 import { assistStrength } from './carnival/powerRules';
 import { debugApi } from './carnival/carnivalDebugApi';
 import { CarnivalBase } from './carnival/CarnivalBase';
@@ -122,10 +122,9 @@ export class CarnivalScene extends CarnivalBase {
     if (s.silenceLeftMs > 0) s.silenceLeftMs -= delta;
     const singing = field.count((t) => t.def.kind === 'singer' && t.drenched);
     this._audio.update(
-      dtReal,
       s.silenceLeftMs > 0 ? SINGER_SEATS_QUIET.map(() => true) : [],
       singing,
-      BAND_FLOOR_BY_LOCKS[this._arc?.broken ?? 0] ?? 0,
+      musicWatch(this._director, this._boss),
     );
     this._hud.update(delta, s.gold, this._combo.chain, this._combo.fill(time), this._director.wave);
     this._aimVisuals();
