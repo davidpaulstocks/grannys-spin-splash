@@ -85,6 +85,7 @@ export function gongOn(): boolean {
 export function btArms(): Record<string, string> {
   const out: Record<string, string> = {};
   for (const def of BT_FACTOR_DEFS) out[def.name] = btArmOf(def);
+  out[AUTOFIRE_ARM.name] = resolveAutofireArm(pageSearch(), TEST_LINKS_ENABLED);
   return out;
 }
 
@@ -109,4 +110,21 @@ export function resolveWinArm(address: string, links: boolean): string {
 
 export function winOn(): boolean {
   return resolveWinArm(pageSearch(), TEST_LINKS_ENABLED) === 'on';
+}
+
+/**
+ * Auto-fire for a mouse (docs/CARNIVAL_CONTROLS.md, "No pressing on desktop"): the launcher throws by
+ * itself while the brackets sit on something. Settled, never dealt, so it costs no event name: on for
+ * every mouse player, and `?arm=autofire:off` in a test build plays click-to-fire. Touch never has it.
+ */
+export const AUTOFIRE_ARM: ExperimentDef = { name: 'autofire', arms: ['off', 'on'] };
+
+/** The `autofire` arm for an address (pure): a forced arm in a test build, else on. */
+export function resolveAutofireArm(address: string, links: boolean): string {
+  const search = links ? address : '';
+  return forcedArms(search, [AUTOFIRE_ARM])[AUTOFIRE_ARM.name] ?? 'on';
+}
+
+export function autofireOn(): boolean {
+  return resolveAutofireArm(pageSearch(), TEST_LINKS_ENABLED) === 'on';
 }
