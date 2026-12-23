@@ -31,7 +31,7 @@ export class FanRings {
       if (!p) return void r.setVisible(false);
       r.setVisible(true)
         .setPosition(p.x, p.y)
-        .setScale(BAKED_SCALE * 0.8)
+        .setScale(BAKED_SCALE)
         .setTint(hot ? COLOUR.sunnyGold : 0xffffff)
         .setAlpha(alpha);
     });

@@ -10,15 +10,7 @@ import type Phaser from 'phaser';
 import { BAKED_SCALE } from '../../../utils/bake';
 import { COLOUR, shade } from '../../../utils/colour';
 import { view } from '../../../utils/view';
-import {
-  BAND_ART,
-  CUP_SCALE,
-  LIMIT_PX,
-  RING_PX,
-  bakeBandArt,
-  bandImage,
-  layBar,
-} from '../rig/bandArt';
+import { BAND_ART, CUP_SCALE, RING_PX, bakeBandArt, bandImage } from '../rig/bandArt';
 import { BandLook } from '../rig/band/BandLook';
 import { emptyCupAt } from '../rig/band/bandShape';
 import { takeBand } from '../rig/RestBand';
@@ -139,7 +131,7 @@ export class SlingBand {
     };
     // The slack pouch is picked up where it hung: no jump as the pull begins.
     if (f.forks?.rest) pouch = lerp(f.forks.rest, pouch, load.at);
-    layBar(this._tether, f.anchor, f.finger, 6);
+    // The press-to-finger line and the circle round the press are drawn by the aim's pull gauge.
     // A water balloon, stretched along the pull, swelling and wobbling more the harder it is pulled.
     const ready = isReady(f.power);
     const q = pouchSquash(f.ms, f.power);
@@ -164,10 +156,6 @@ export class SlingBand {
       .setScale(s * q.along * load.size, s * q.across * load.size)
       .setTint(ready ? shade(f.tint, 1.25) : f.tint);
     dressPouch(this._pouch);
-    this._limit
-      .setVisible(true)
-      .setPosition(f.anchor.x, f.anchor.y)
-      .setScale((BAKED_SCALE * f.full) / LIMIT_PX);
     this._strain(pouch, f.angle, strain, f.ms, s);
     if (!ready) this._readyAt = -1;
     else if (this._readyAt < 0) this._readyAt = f.ms;

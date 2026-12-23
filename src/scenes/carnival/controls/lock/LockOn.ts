@@ -8,11 +8,18 @@
 
 import Phaser from 'phaser';
 
-import { BAKED_SCALE } from '../../../../utils/bake';
 import { COLOUR } from '../../../../utils/colour';
 import { LOW_POWER } from '../../../../config';
 import { audioOrchestra } from '../../../../audio/AudioOrchestra';
-import { CORNER_ORIGIN, LOCK_ART, RING_R, bakeLockArt } from './lockArt';
+import {
+  CORNER_ARM,
+  LOCK_ART,
+  LOCK_SCALE,
+  RING_R,
+  bakeLockArt,
+  cornerPic,
+  lockRingPic,
+} from './lockArt';
 import { lockHooks, setLocked } from './lockRegistry';
 import {
   LOCK,
@@ -51,13 +58,10 @@ class Slot {
 
   constructor(scene: Phaser.Scene) {
     const add = (key: string): Phaser.GameObjects.Image =>
-      scene.add.image(0, 0, key).setDepth(DEPTH).setScale(BAKED_SCALE).setVisible(false);
-    this.corners = CORNER_SIGNS.map((_, i) =>
-      add(LOCK_ART.corner)
-        .setOrigin(CORNER_ORIGIN, CORNER_ORIGIN)
-        .setRotation((i * Math.PI) / 2),
-    );
-    this.ring = add(LOCK_ART.ring);
+      scene.add.image(0, 0, key).setDepth(DEPTH).setScale(LOCK_SCALE).setVisible(false);
+    const corner = cornerPic(scene, CORNER_ARM);
+    this.corners = CORNER_SIGNS.map((_, i) => add(corner.key).setRotation((i * Math.PI) / 2));
+    this.ring = add(lockRingPic(scene, RING_R).key);
     this.chevron = add(LOCK_ART.chevron);
   }
 
@@ -176,13 +180,16 @@ export class LockOn {
       : bracketScale(s.ageMs) * (1 + slideBump + 0.18 * lost);
     const alpha = (s.st.frozen ? 1 - flash : bracketAlpha(s.ageMs) * (1 - 0.8 * lost)) * 0.97;
     const tint = s.st.frozen ? 0xffffff : COLOUR.sunnyGold;
-    const arm = Math.max(0.8, Math.min(2.4, t.half / 46)) * BAKED_SCALE;
+    // Each bracket is drawn from the baked size nearest its arm, so a big creature's lock is as crisp as a small one's.
+    const arm = cornerPic(this._scene, Math.max(0.8, Math.min(2.4, t.half / 46)) * CORNER_ARM);
     s.half = t.half;
     CORNER_SIGNS.forEach(([sx, sy], i) => {
       (s.corners[i] as Phaser.GameObjects.Image)
+        .setTexture(arm.key)
+        .setOrigin(arm.origin, arm.origin)
         .setVisible(true)
         .setPosition(s.x + sx * t.half * scale, s.y + sy * t.half * scale)
-        .setScale(arm)
+        .setScale(arm.scale)
         .setTint(tint)
         .setAlpha(alpha);
     });
@@ -190,11 +197,13 @@ export class LockOn {
     const pulse = LOW_POWER
       ? 0.7
       : 0.6 + 0.25 * Math.sin(this._clock * 0.001 * LOCK.pulseHz * Math.PI * 2);
+    const ring = lockRingPic(this._scene, t.half * 0.74 * scale);
     s.ring
+      .setTexture(ring.key)
       .setVisible(true)
       .setPosition(s.x, s.y)
       .setRotation(spin)
-      .setScale((BAKED_SCALE * t.half * 0.74 * scale) / RING_R)
+      .setScale(ring.scale)
       .setTint(tint)
       .setAlpha(alpha * pulse);
     const lead = s.st.frozen ? null : leadChevron(t);

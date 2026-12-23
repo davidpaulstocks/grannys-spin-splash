@@ -247,6 +247,7 @@ export class SlingControl implements Scheme {
     const hot = plan.preview.hit !== null;
     this._fire.host.pull?.(pull.fraction);
     const strength = 0.4 + 0.6 * pull.power;
+    this._line.look(this._fire.bombTint, pull, this._anchor, this._felt);
     this._line.show(lp.points, lp.end, hot, this._clock, strength, lp.endRadius, lp.locks);
     this._fan.show(lp.rings, hot, 0.5 + 0.5 * strength);
     const tint = this._fire.bombTint;

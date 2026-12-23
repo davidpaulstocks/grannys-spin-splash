@@ -54,15 +54,31 @@ export function bakeGraphicsRect(
   halfHeight: number,
   draw: (g: Phaser.GameObjects.Graphics) => void,
 ): void {
+  bakeGraphicsAt(scene, key, halfWidth, halfHeight, RENDER_SCALE, draw);
+}
+
+/**
+ * As `bakeGraphicsRect` at `density` texture pixels per logical px (a picture of it is shown at
+ * `1 / density`). Thin lines that move by fractions of a pixel stay sharper baked above the
+ * canvas's density and shown smaller, as long as they are never shrunk more than about 2:1.
+ */
+export function bakeGraphicsAt(
+  scene: Phaser.Scene,
+  key: string,
+  halfWidth: number,
+  halfHeight: number,
+  density: number,
+  draw: (g: Phaser.GameObjects.Graphics) => void,
+): void {
   if (textureIsLive(scene, key)) return;
   // A texture whose frame was destroyed by another scene's clean-up is rebuilt, not trusted.
   if (scene.textures.exists(key)) scene.textures.remove(key);
-  const width = Math.ceil(halfWidth * 2 * RENDER_SCALE);
-  const height = Math.ceil(halfHeight * 2 * RENDER_SCALE);
+  const width = Math.ceil(halfWidth * 2 * density);
+  const height = Math.ceil(halfHeight * 2 * density);
   const g = scene.make.graphics({ x: 0, y: 0 }, false);
-  // The texture's corner is the drawing's (0, 0): move the centre to the middle and draw at the canvas's density.
+  // The texture's corner is the drawing's (0, 0): move the centre to the middle and draw at the asked density.
   g.translateCanvas(width / 2, height / 2);
-  g.scaleCanvas(RENDER_SCALE, RENDER_SCALE);
+  g.scaleCanvas(density, density);
   draw(g);
   g.generateTexture(key, width, height);
   g.destroy();
