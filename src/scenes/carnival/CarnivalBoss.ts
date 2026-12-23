@@ -9,7 +9,7 @@ import { COLOUR } from '../../utils/colour';
 import { ammoFor } from './ammo/bossAmmo.data';
 import type { Bounds } from './behaviours';
 import {
-  BODY_DAMAGE,
+  BODY_DAMAGE as BODY,
   BOSS_COIN_SHOWER,
   BOSS_GIVE_UP_MS,
   BOSS_INTRO_MS,
@@ -17,7 +17,7 @@ import {
   RESCUE_MS,
 } from './boss.data';
 import { bossRowFor } from './bosses/placeBossRules';
-import { bossHp, onWeakPoint, phaseIndex, weakPoint } from './bossRules';
+import { bossHp, phaseIndex, weakPoint } from './bossRules';
 import { heatUp } from './bosses/BossHeat';
 import { BossMoves } from './bosses/moves/BossMoves';
 import { bodyBeat, bossStage, restY } from './bosses/moves/bossStage';
@@ -33,6 +33,7 @@ import { villainOf } from './bosses/villains.data';
 import { worldNumber } from './jeopardy/jeopardyRules';
 import { activeJeopardy } from './jeopardy/jeopardyRuntime';
 import { gloatTakes } from './win/loss/gloatHook';
+import { bossHit, skillHp } from './skill/bossSkill';
 
 export type { Missile, BossHost };
 
@@ -79,7 +80,7 @@ export class CarnivalBoss {
     this._placeId = placeId;
     this._row = bossRowFor(placeId, round);
     this.name = this._row.name;
-    this.maxHp = bossHp(this._row, round, tries);
+    this.maxHp = skillHp(bossHp(this._row, round, tries), worldNumber(placeId) - 1);
     this.hp = this.maxHp;
     const b = _h.bounds();
     const spawned = _h.field.spawn(this._row.defId, { speedScale: 1, hpScale: 1, hp: 9999 });
@@ -89,7 +90,7 @@ export class CarnivalBoss {
     this.target.m.entered = true;
     this.target.m.x = (b.left + b.right) / 2;
     this.target.m.y = b.top - this.target.size * INTRO_DROP_FROM;
-    this.dmg = new BossDamage(_h.scene, _h.fx, this.target);
+    this.dmg = new BossDamage(_h.scene, _h.fx, this.target, () => this._atk.open);
     const ammo = ammoFor(placeId);
     this._moves = new BossMoves(
       this.target,
@@ -142,13 +143,13 @@ export class CarnivalBoss {
   /** A bolt hit the body at (px, py): returns whether it was on the weak point. */
   hit(px: number, py: number, damageScale: number): boolean {
     if (!this.vulnerable) return false;
-    const weak = onWeakPoint(this.weakNow(), px, py, 1.15);
-    this.hp = Math.max(0, this.hp - (weak ? damageScale : BODY_DAMAGE));
+    const r = bossHit(this.weakNow(), px, py, damageScale, BODY, this._atk);
+    this.hp = Math.max(0, this.hp - r.damage);
     const prev = this._phase;
     this._phase = phaseIndex(this.hp, this.maxHp, this._row.phases);
     if (this._phase > prev) this._phaseUp();
     if (this.hp <= 0) this._defeat();
-    return weak;
+    return r.weak;
   }
 
   /** A missile was shot down. */
@@ -178,7 +179,7 @@ export class CarnivalBoss {
     this._h.hud.shout(`PHASE ${this._phase + 1}!`, '#FF8A3D');
     this._h.fx.kick(true);
     this._h.fx.ring(this.target.x, this.target.y, 3, COLOUR.danger);
-    this._atk.reset(this._ms + 900);
+    this._atk.reset(this._ms + 900, true);
   }
 
   private _defeat(): void {

@@ -23,6 +23,10 @@ import type { LauncherSpec } from './launchers/launcher.types';
 import { BoltLook } from './projlook/BoltLook';
 import { RARITY_ORDER } from '../../entities/gun/gun.types';
 import { launcherDef } from './launchers/launcherDefs';
+import { setCurrentShot, skillOn } from './skill/currentShot';
+import { SHOT } from './skill/skill.data';
+import { ReloadGate } from './skill/ReloadGate';
+import { LOB, type Shot } from './skill/shotRules';
 import { placeOf, withShot } from './impact/hitFreeze';
 
 export type { Bolt, FireHost, Hittable, ShotOptions };
@@ -52,6 +56,8 @@ export class CarnivalFire {
   private readonly _look: BoltLook;
   /** The control scheme in use (tap, sling, stick or flick). */
   readonly scheme: ControlScheme;
+  /** The reload after every throw (`skill/`): spamming throws no faster than it. */
+  readonly reload: ReloadGate;
   private readonly _scene: Phaser.Scene;
   private _shots = 0;
   private _nextAt = 0;
@@ -85,6 +91,11 @@ export class CarnivalFire {
     this._scene = scene;
     this._look = new BoltLook(scene);
     lockHooks.onLock = (id) => _host.onLock?.(id);
+    this.reload = new ReloadGate(scene, {
+      launcherId: () => this.launcher.id,
+      muzzle: () => _host.muzzle(),
+      tint: () => this.bombTint,
+    });
     this.scheme = createControls(scene, this);
     this._space = input.keyboard?.addKey(SPACE_KEY) ?? null;
   }
@@ -127,15 +138,17 @@ export class CarnivalFire {
   /** One frame: stream while held, then fly the bolts. `dt` is world seconds. */
   update(dt: number, now: number): void {
     const held = this.down || (this._space?.isDown ?? false);
-    if (held) this._fire(now, false);
+    // A held stream is quick lobs, one a reload.
+    if (held && this.reload.ready(now)) this._fire(now, false, { shot: LOB });
+    this.reload.update(now);
     this._fly(dt);
     this._lfx?.update(dt, this._host.hittables());
     this._look.update(dt);
   }
 
-  /** A shot at the aim point now, as if pressed. */
-  fireNow(now: number): void {
-    this._fire(now, true);
+  /** A shot at the aim point now, as if pressed (`shot`: what kind of throw it was). */
+  fireNow(now: number, shot?: Shot): void {
+    this._fire(now, true, { shot, sizeMul: shot?.kind === 'lob' && skillOn() ? SHOT.lobSize : 1 });
   }
 
   /** One press at (x, y): a bolt (or a fan of them, `o.spread` angle offsets) now. */
@@ -151,6 +164,7 @@ export class CarnivalFire {
   /** Shoots now if the cool-down allows (a fresh press always does). */
   private _fire(now: number, press: boolean, o: ShotOptions = {}): void {
     if (!press && now < this._nextAt) return;
+    if (!press) this.reload.thrown(now);
     const spec = tierSpec(this._host.tier());
     this._nextAt = now + FIRE_INTERVAL_MS * spec.interval;
     const bolt = this._bolts.find((b) => !b.alive);
@@ -187,6 +201,7 @@ export class CarnivalFire {
     applyLauncher(bolt, this.launcher, spec, o.sizeMul ?? 1);
     bolt.tier = this._host.tier();
     bolt.perfect = first;
+    bolt.shot = o.shot ?? null;
     bolt.hits.clear();
     bolt.trailAcc = 0;
     this._look.launch(bolt, this._scene.time.now);
@@ -222,7 +237,9 @@ export class CarnivalFire {
         b.onlyId = undefined;
         this._burst(b, best.h, px, py);
         const hit = best;
+        setCurrentShot(b.shot);
         withShot(placeOf(b), () => this._host.onHit(hit.h, b, hit.off, px, py));
+        setCurrentShot(null);
         b.x = px;
         b.y = py;
         this._lfx?.impact(b, px, py, things, this._tintFor(b.tier));
@@ -262,6 +279,7 @@ export class CarnivalFire {
 
   /** Hides every bolt. */
   clear(): void {
+    this.reload.clear();
     this.water?.clear();
     this._lfx?.clear();
     this._look.clear();
@@ -273,6 +291,7 @@ export class CarnivalFire {
 
   destroy(): void {
     lockHooks.onLock = null;
+    this.reload.destroy();
     this._lfx?.destroy();
     this._look.destroy();
     for (const b of this._bolts) b.img.destroy();
