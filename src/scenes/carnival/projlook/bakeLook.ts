@@ -42,7 +42,7 @@ export interface LookKeys {
 }
 
 /** Draws into a new canvas texture reaching `halfW` by `halfH` logical px from its centre; does nothing if `key` is live. */
-function bakeCanvas(
+export function bakeCanvas(
   scene: Phaser.Scene,
   key: string,
   halfW: number,

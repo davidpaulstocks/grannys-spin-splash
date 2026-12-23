@@ -10,19 +10,9 @@ import type Phaser from 'phaser';
 import { BAKED_SCALE } from '../../../utils/bake';
 import { COLOUR, shade } from '../../../utils/colour';
 import { view } from '../../../utils/view';
-import {
-  BAND_ART,
-  CUP_SCALE,
-  LIMIT_PX,
-  RING_PX,
-  RUBBER,
-  RUBBER_HOT,
-  bakeBandArt,
-  bandImage,
-  layBands,
-  layBar,
-  layCup,
-} from '../rig/bandArt';
+import { BAND_ART, CUP_SCALE, RING_PX, bakeBandArt, bandImage } from '../rig/bandArt';
+import { BandLook } from '../rig/band/BandLook';
+import { emptyCupAt } from '../rig/band/bandShape';
 import { takeBand } from '../rig/RestBand';
 import {
   FEEL,
@@ -42,6 +32,9 @@ import type { Pt } from './slingRules';
 
 /** The balloon in the pouch: its size slack and how much it swells by a full pull (times the baked bomb). */
 const BALLOON = { base: 1.15, swell: 0.8 };
+/** The pouch picture is drawn this much bigger than the balloon's scale, and the balloon sits this far in front of its centre (its own px). */
+const CUP_FIT = 1.05;
+const BALL_IN_CUP = 15;
 const MARKS = 4;
 
 /** Where the band is tied; a launcher painted without its band also says where its slack pouch hangs. */
@@ -68,21 +61,15 @@ export interface BandFrame {
   ms: number;
 }
 
-function mix(a: number, b: number, k: number): number {
-  const ch = (s: number): number =>
-    Math.round(((a >> s) & 255) + (((b >> s) & 255) - ((a >> s) & 255)) * k) << s;
-  return ch(16) | ch(8) | ch(0);
-}
-
 const lerp = (a: Pt, b: Pt, k: number): Pt => ({
   x: a.x + (b.x - a.x) * k,
   y: a.y + (b.y - a.y) * k,
 });
 
 export class SlingBand {
-  private readonly _bands: Phaser.GameObjects.Image[];
+  /** The band itself: strips, ties, pouch (rig/band). */
+  private readonly _look: BandLook;
   private readonly _tether: Phaser.GameObjects.Image;
-  private readonly _cup: Phaser.GameObjects.Image;
   private readonly _pouch: Phaser.GameObjects.Image;
   private readonly _limit: Phaser.GameObjects.Image;
   private readonly _ring: Phaser.GameObjects.Image;
@@ -104,9 +91,8 @@ export class SlingBand {
     const mk = (key: string, depth = d): Phaser.GameObjects.Image => bandImage(_scene, key, depth);
     this._glow = mk(BAND_ART.glow, d - 1).setTint(COLOUR.sunnyGold);
     this._streak = mk(BAND_ART.bar, d - 1).setOrigin(0, 0.5);
-    this._bands = [mk(BAND_ART.bar), mk(BAND_ART.bar)];
+    this._look = new BandLook(_scene, d);
     this._tether = mk(BAND_ART.tether).setAlpha(0.45);
-    this._cup = mk(BAND_ART.cup);
     this._pouch = mk(WATER_ART.bomb, d + 1);
     this._marks = Array.from({ length: MARKS }, () => mk(BAND_ART.bar, d + 1).setAlpha(0.9));
     this._ring = mk(BAND_ART.ring, d + 2).setTint(COLOUR.sunnyGold);
@@ -145,22 +131,24 @@ export class SlingBand {
     };
     // The slack pouch is picked up where it hung: no jump as the pull begins.
     if (f.forks?.rest) pouch = lerp(f.forks.rest, pouch, load.at);
-    layBands(
-      this._bands,
-      this._ties(f.muzzle, f.forks, f.angle),
-      pouch,
-      mix(RUBBER, RUBBER_HOT, strain),
-    );
-    layBar(this._tether, f.anchor, f.finger, 6);
+    // The press-to-finger line and the circle round the press are drawn by the aim's pull gauge.
     // A water balloon, stretched along the pull, swelling and wobbling more the harder it is pulled.
     const ready = isReady(f.power);
     const q = pouchSquash(f.ms, f.power);
     const s = BAKED_SCALE * (BALLOON.base + BALLOON.swell * f.power);
-    this._cup
-      .setVisible(true)
-      .setPosition(pouch.x - ux * 16 * s, pouch.y - uy * 16 * s)
-      .setRotation(f.angle)
-      .setScale(s * 1.05, s * q.across * 1.05);
+    // The leather cradles the balloon from behind; the band pinches it a little across as it strains.
+    const cupK = (s / BAKED_SCALE) * CUP_FIT;
+    this._look.lay({
+      ties: this._ties(f.muzzle, f.forks, f.angle),
+      cup: { x: pouch.x - ux * BALL_IN_CUP * cupK, y: pouch.y - uy * BALL_IN_CUP * cupK },
+      angle: f.angle,
+      cupScale: cupK,
+      across: q.across * (1 - 0.12 * strain),
+      strain: f.fraction,
+      release: null,
+      loaded: true,
+      ms: f.ms,
+    });
     this._pouch
       .setVisible(true)
       .setPosition(pouch.x, pouch.y)
@@ -168,10 +156,6 @@ export class SlingBand {
       .setScale(s * q.along * load.size, s * q.across * load.size)
       .setTint(ready ? shade(f.tint, 1.25) : f.tint);
     dressPouch(this._pouch);
-    this._limit
-      .setVisible(true)
-      .setPosition(f.anchor.x, f.anchor.y)
-      .setScale((BAKED_SCALE * f.full) / LIMIT_PX);
     this._strain(pouch, f.angle, strain, f.ms, s);
     if (!ready) this._readyAt = -1;
     else if (this._readyAt < 0) this._readyAt = f.ms;
@@ -215,9 +199,9 @@ export class SlingBand {
 
   /** Hides the pull (the pouch, the ring, the marks); a release's whip plays on through `idle`. */
   hide(): void {
-    if (!this._snap) for (const b of this._bands) b.setVisible(false);
+    if (!this._snap) this._look.hide();
     for (const m of this._marks) m.setVisible(false);
-    for (const i of [this._tether, this._cup, this._pouch, this._limit, this._ring, this._glow])
+    for (const i of [this._tether, this._pouch, this._limit, this._ring, this._glow])
       i.setVisible(false);
     this._readyAt = -1;
     this._loadAt = -1;
@@ -232,7 +216,7 @@ export class SlingBand {
     if (back === null) {
       this._snap = null;
       this._streak.setVisible(false);
-      for (const b of this._bands) b.setVisible(false);
+      this._look.hide();
       return;
     }
     takeBand(this._scene);
@@ -240,12 +224,18 @@ export class SlingBand {
     const uy = Math.sin(sn.angle);
     const rest = back + (forks?.restPx ?? CTL.pouchRestPx);
     let mid = { x: muzzle.x - ux * rest, y: muzzle.y - uy * rest };
-    if (forks?.rest) {
-      // The empty pouch rides the whip and comes to hang where the slack band will hold it.
-      mid = lerp(mid, forks.rest, (t / FEEL.snapMs) ** 2);
-      layCup(this._cup, mid, sn.angle, CUP_SCALE);
-    }
-    layBands(this._bands, this._ties(muzzle, forks, sn.angle), mid, RUBBER);
+    // The empty pouch rides the whip and comes to hang where the slack band will hold it.
+    if (forks?.rest) mid = lerp(mid, forks.rest, (t / FEEL.snapMs) ** 2);
+    this._look.lay({
+      ties: this._ties(muzzle, forks, sn.angle),
+      cup: emptyCupAt(mid, sn.angle, CUP_SCALE),
+      angle: sn.angle,
+      cupScale: CUP_SCALE,
+      strain: 0,
+      release: t,
+      loaded: false,
+      ms,
+    });
     const st = streak(t);
     this._streak.setVisible(!!st);
     if (st)
@@ -258,9 +248,9 @@ export class SlingBand {
   }
 
   destroy(): void {
-    for (const i of [...this._bands, ...this._marks]) i.destroy();
-    for (const i of [this._tether, this._cup, this._pouch, this._limit, this._ring, this._glow])
-      i.destroy();
+    for (const i of this._marks) i.destroy();
+    for (const i of [this._tether, this._pouch, this._limit, this._ring, this._glow]) i.destroy();
+    this._look.destroy();
     this._streak.destroy();
   }
 }

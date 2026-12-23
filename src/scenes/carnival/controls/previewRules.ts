@@ -72,7 +72,28 @@ export function previewPath(
 
 /** Evenly spaced dots along a polyline, shifted by `phase` px (so they march); at most `max`. */
 export function dotsAlong(points: readonly Pt[], gap: number, phase: number, max: number): Pt[] {
-  const out: Pt[] = [];
+  return beadsAlong(points, gap, phase, max).beads;
+}
+
+/** A polyline's length, px. */
+export function pathLength(points: readonly Pt[]): number {
+  let len = 0;
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1] as Pt;
+    const b = points[i] as Pt;
+    len += Math.hypot(b.x - a.x, b.y - a.y);
+  }
+  return len;
+}
+
+/** As `dotsAlong`, with each bead's distance along the line (`d`) and the line's length, so beads can taper toward the end. */
+export function beadsAlong(
+  points: readonly Pt[],
+  gap: number,
+  phase: number,
+  max: number,
+): { beads: (Pt & { d: number })[]; total: number } {
+  const out: (Pt & { d: number })[] = [];
   let nextAt = gap - (((phase % gap) + gap) % gap);
   let travelled = 0;
   for (let i = 1; i < points.length && out.length < max; i++) {
@@ -81,10 +102,10 @@ export function dotsAlong(points: readonly Pt[], gap: number, phase: number, max
     const len = Math.hypot(b.x - a.x, b.y - a.y);
     while (len > 0 && nextAt <= travelled + len && out.length < max) {
       const f = (nextAt - travelled) / len;
-      out.push({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f });
+      out.push({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, d: nextAt });
       nextAt += gap;
     }
     travelled += len;
   }
-  return out;
+  return { beads: out, total: pathLength(points) };
 }
