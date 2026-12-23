@@ -91,8 +91,8 @@ def rig(s, scale):
         "The first attached picture shows a toy launcher. Paint THE SAME toy again: exactly the same "
         "object, with the same parts in the same places, the same colours, the same proportions and the "
         f"same painting style ({STYLE}). {s.get('view', VIEW)} {s['behind']} It is EMPTY and at rest: "
-        "there is no rubber band, no string, no rope between its tips, no pouch, no balloon and no "
-        f"projectile anywhere in the picture. {HANDS[scale]}{more} Pure white background, the whole object in "
+        "there is no rubber band, no string, no rope between its tips, no loop or knot of rubber left "
+        f"round its tips, no pouch, no balloon and no projectile anywhere in the picture. {HANDS[scale]}{more} Pure white background, the whole object in "
         f"frame with a clear white margin all round. {NEVER}"
     )
 
@@ -121,11 +121,12 @@ def part(s, which, scale):
 
 def ammo(ids, all_specs):
     lines = [f"({n}) {all_specs[i]['ammo']}" for n, i in enumerate(ids, 1)]
-    rows = "Top row, left to right: " + "; ".join(lines[:3]) + "."
+    rows = ("Top row, left to right: " if len(lines) > 3 else "Left to right: ") + "; ".join(lines[:3]) + "."
     if len(lines) > 3:
         rows += " Bottom row, left to right: " + "; ".join(lines[3:]) + "."
+    grid = "in one row" if len(ids) <= 3 else "in a 3 by 2 grid"
     return (
-        f"{len(ids)} small toy water-bomb projectiles for a children's game, in a 3 by 2 grid on pure "
+        f"{len(ids)} small toy water-bomb projectiles for a children's game, {grid} on pure "
         "white, each flying to the right, seen from the side, none touching, each with a clear white "
         "margin. The same painting style as the attached sheets: one thick, even, dark navy outline; "
         "flat bright colour; one soft highlight. Each is shaded so that none is pure white. No faces, "
