@@ -8,7 +8,7 @@
  * flashes more than `FLASH.maxPerSecond` times in a second, and all movement is scaled by `MOTION`.
  */
 
-import { COLOUR } from '../../../utils/colour';
+import { COLOUR, shade } from '../../../utils/colour';
 
 /** How hard a hit is: a thrown minion, the boss's own blow, or the hit that takes the last heart. */
 export type ImpactKind = 'minion' | 'boss' | 'ko';
@@ -41,7 +41,7 @@ export const IMPACT: Readonly<Record<ImpactKind, ImpactSpec>> = {
     trauma: 0.65,
     punchPx: 16,
     hitStopMs: 70,
-    edgeAlpha: 0.3,
+    edgeAlpha: 0.35,
     edgeMs: 350,
     decal: 1,
     shards: 10,
@@ -119,15 +119,15 @@ export const FLASH = {
   maxAlpha: 0.35,
   /** The edge reaches its peak in this long, then fades. */
   attackMs: 50,
-  /** The edge farthest from the hit shows this share of the nearest one's alpha. */
-  farWeight: 0.3,
-  /** The strips reach this share of the screen's short side in from each edge (thinner on a phone). */
-  share: 0.22,
-  shareLowPower: 0.17,
-  /** They overhang the view by this much, px, so a shaking camera never shows their ends. */
+  /** The edge farthest from the hit shows this share of the nearest one's alpha (the whole frame reads). */
+  farWeight: 0.55,
+  /** The strips reach this share of the screen's short side in from each edge (thinner on a phone; `edgeLook.ts`). */
+  share: 0.3,
+  shareLowPower: 0.24,
+  /** They overhang the view by at least this much, px, so a shaking camera never shows their ends. */
   overhangPx: 40,
   depth: 64,
-  colour: COLOUR.danger,
+  colour: shade(COLOUR.danger, 0.72), // darker than danger, so a bright backdrop shows it too
 } as const;
 
 /** One heart left: a slow heartbeat at the screen's edge and a quiet thump. Never an alarm. */

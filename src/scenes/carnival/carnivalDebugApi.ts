@@ -51,7 +51,10 @@ export function debugApi(d: DebugParts): {
       };
     },
     spawn: (id) => !!d.field()?.spawn(id, { speedScale: 1, hpScale: 1, inside: true }),
-    startBoss: () => d.startBoss(),
+    // One boss at a time: a second call (or the waves' own boss later) never brings a twin.
+    startBoss: () => {
+      if (!d.boss()) d.startBoss();
+    },
     hurtBoss: (n) => {
       const b = d.boss();
       if (!b) return;

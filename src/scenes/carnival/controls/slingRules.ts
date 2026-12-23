@@ -55,10 +55,28 @@ export function pullFrom(
  * a pull lands about a third of the way), the shortest at the lightest pull and `maxRange` only at a
  * full one (`maxRange` is the way up to the top of the screen).
  */
-export function rangeFor(power: number, maxRange: number, curve: number = CTL.rangeCurve): number {
+export function rangeFor(
+  power: number,
+  maxRange: number,
+  curve: number = CTL.rangeCurve,
+  minPx: number = CTL.rangeMinPx,
+): number {
   const p = Math.max(0, Math.min(1, power));
-  const lo = Math.min(CTL.rangeMinPx, maxRange);
+  const lo = Math.min(Math.max(CTL.rangeMinPx, minPx), maxRange);
   return lo + (maxRange - lo) * Math.pow(p, curve);
+}
+
+/**
+ * The shortest a pulled bomb may fly along `angle` from `origin`: far enough to land
+ * `CTL.minLandAbovePx` above the play line `lineY`, so even a little flick reaches the creatures
+ * and never bursts in the launcher's own band, where nothing can be hit (Poki phone playtest,
+ * 2026-12-23: short flicks burst beside the launcher and players left without a splash). A shot
+ * aimed sideways or down keeps the plain shortest range.
+ */
+export function minReach(origin: Pt, angle: number, lineY: number): number {
+  const up = -Math.sin(angle);
+  if (up <= 0.1) return CTL.rangeMinPx;
+  return Math.max(CTL.rangeMinPx, (origin.y - (lineY - CTL.minLandAbovePx)) / up);
 }
 
 /**

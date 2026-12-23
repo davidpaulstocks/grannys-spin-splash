@@ -9,9 +9,25 @@ import type Phaser from 'phaser';
 import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
 import type { CarnivalTarget } from '../CarnivalTarget';
+import { playBottom } from '../playArea';
 import type { ScenePieces } from '../sceneHosts';
 import { WASH } from './waveWash.data';
-import { washDelays, washGold, washable } from './waveWashRules';
+import { washBandBox, washBandProfile, washDelays, washGold, washable } from './waveWashRules';
+
+const BAND_KEY = 'carn_wash_band';
+const BAND_TEXELS = 64;
+
+/** The band's picture: white, soft at both sides (`washBandProfile`), baked once and tinted. */
+function bakeBand(scene: Phaser.Scene): void {
+  if (scene.textures.exists(BAND_KEY)) return;
+  const tex = scene.textures.createCanvas(BAND_KEY, BAND_TEXELS, 4);
+  if (!tex) return;
+  for (let i = 0; i < BAND_TEXELS; i++) {
+    tex.context.fillStyle = `rgba(255,255,255,${washBandProfile(i / (BAND_TEXELS - 1)).toFixed(4)})`;
+    tex.context.fillRect(i, 0, 1, 4);
+  }
+  tex.refresh();
+}
 
 interface Queued {
   readonly t: CarnivalTarget;
@@ -20,7 +36,7 @@ interface Queued {
 
 export class WaveWash {
   private _queue: Queued[] = [];
-  private _band: Phaser.GameObjects.Rectangle | null = null;
+  private _band: Phaser.GameObjects.Image | null = null;
 
   constructor(private readonly _p: ScenePieces) {}
 
@@ -75,9 +91,14 @@ export class WaveWash {
   private _sweepBand(): void {
     const s = this._p.scene;
     const w = view.width * WASH.bandShare;
+    const box = washBandBox(view.top, playBottom());
     this._band?.destroy();
+    bakeBand(s);
     const band = s.add
-      .rectangle(view.left - w, view.centreY, w, view.height, COLOUR.waterBlue, WASH.bandAlpha)
+      .image(view.left - w, box.y, BAND_KEY)
+      .setDisplaySize(w, box.h)
+      .setTint(COLOUR.waterBlue)
+      .setAlpha(WASH.bandAlpha)
       .setDepth(WASH.depth);
     this._band = band;
     s.tweens.add({

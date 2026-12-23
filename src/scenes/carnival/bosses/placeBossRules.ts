@@ -7,6 +7,7 @@ import {
   BOSS_HP,
   BOSS_SCALING,
   DEFAULT_WEAK,
+  NEWCOMER_BOSS_HP,
   PLACE_BOSSES,
   type Archetype,
   type PlaceBoss,
@@ -127,9 +128,10 @@ export function phasesFor(archetype: Archetype, index: number): readonly BossPha
   }));
 }
 
-/** Weak-point hits the boss of journey place `index` takes. */
+/** Weak-point hits the boss of journey place `index` takes (fewer at the first three places). */
 export function hpAt(index: number): number {
-  return Math.round(BOSS_HP.first + index * BOSS_HP.perPlace);
+  const ease = NEWCOMER_BOSS_HP[index] ?? 1;
+  return Math.round((BOSS_HP.first + index * BOSS_HP.perPlace) * ease);
 }
 
 /** The boss row for a place (three phases, an attack mix and HP that follow the journey). */

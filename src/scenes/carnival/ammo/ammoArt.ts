@@ -7,7 +7,7 @@
 import type Phaser from 'phaser';
 
 import { bakeGraphics, bakeGraphicsRect } from '../../../utils/bake';
-import { COLOUR } from '../../../utils/colour';
+import { COLOUR, shade } from '../../../utils/colour';
 import { queuePicture } from '../../../utils/onDemandArt';
 import { BOMB_ART } from '../bossBombArt';
 import type { AmmoDef, BitId } from './ammo.types';
@@ -45,6 +45,8 @@ const HEAT_W = 160;
 const HEAT_H = 90;
 const HEAT_STEPS = 11;
 const HEAT_BAND = 5;
+/** The heat's outer rings: Heat Orange a little deeper. */
+const HEAT_EDGE = shade(COLOUR.heatOrange, 0.88);
 const WHITE = 0xffffff;
 
 const BITS: Readonly<Record<BitId, (g: Phaser.GameObjects.Graphics) => void>> = {
@@ -133,8 +135,8 @@ function bakeHeat(scene: Phaser.Scene): void {
     for (let i = 0; i < HEAT_STEPS; i++) {
       const inset = i * HEAT_BAND;
       const k = 1 - i / HEAT_STEPS;
-      // Red at the very edge, warming to orange inward: heat, never dark.
-      g.lineStyle(HEAT_BAND + 0.5, i < 3 ? COLOUR.danger : COLOUR.heatOrange, 0.95 * k * k);
+      // A deeper orange at the very edge, warming inward: heat, never dark, and never red (red is a lost heart).
+      g.lineStyle(HEAT_BAND + 0.5, i < 3 ? HEAT_EDGE : COLOUR.heatOrange, 0.95 * k * k);
       g.strokeRect(
         -HEAT_W + inset + HEAT_BAND / 2,
         -HEAT_H + inset + HEAT_BAND / 2,
