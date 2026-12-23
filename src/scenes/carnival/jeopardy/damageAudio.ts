@@ -123,6 +123,8 @@ export function playHealChime(): void {
 /** A buzz where the browser has one (Android): iOS Safari has no vibration, so the picture and sound must carry a hit alone. */
 export function vibrate(pattern: readonly number[]): void {
   try {
+    // Before the first tap the browser refuses (and logs an error to the console): wait for it.
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
     navigator.vibrate?.([...pattern]);
   } catch {
     // Not allowed or not there: nothing to do.
