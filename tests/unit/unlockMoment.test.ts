@@ -36,6 +36,9 @@ import {
   TAG,
 } from '../../src/scenes/carnival/unlock/unlock.data';
 import { resolveUnlockArm } from '../../src/systems/btFactors';
+import { ReadyGate } from '../../src/scenes/carnival/unlock/ReadyGate';
+import { stagedShow } from '../../src/scenes/carnival/prize/prizeStage';
+import { prizeBeat, skipTo } from '../../src/scenes/carnival/prize/prizeRules';
 
 /** A view `w` x `h` round the design box's centre, as `utils/view.ts` lays it out. */
 const viewOf = (w: number, h: number): PlaceView => ({
@@ -275,5 +278,71 @@ describe('the switch', () => {
       const src = readFileSync(join(dir, file), 'utf8');
       expect(src).not.toMatch(/from '[^']*funnel|PokiSDK|\.measure\(/);
     }
+  });
+});
+
+describe("the shop's READY gate", () => {
+  const step = (now: number, o: Partial<Parameters<ReadyGate['step']>[0]> = {}) => ({
+    next: 'garden_hose',
+    share: 1,
+    full: true,
+    busy: false,
+    now,
+    sinceBuyMs: Infinity,
+    emptyWall: false,
+    ...o,
+  });
+
+  it('opens at the landing of the first shot after READY began, there', () => {
+    const g = new ReadyGate();
+    expect(g.step(step(1000))).toBe(null);
+    expect(g.view.ready).toBe(true);
+    g.land(300, 400, 1200);
+    expect(g.step(step(1210))).toBe(null);
+    g.land(310, 420, 1500);
+    expect(g.step(step(1510))).toEqual({ by: 'shot', at: { x: 310, y: 420 } });
+    expect(g.view.ready).toBe(true);
+    expect(g.step(step(1520, { full: false }))).toBe(null);
+    expect(g.view.ready).toBe(false);
+  });
+
+  it('waits 900 ms after a gold burst, restarts its clock after the stage was taken, and opens from the pouch', () => {
+    const g = new ReadyGate();
+    g.step(step(0));
+    g.burst(100);
+    g.land(1, 1, 600);
+    expect(g.step(step(610))).toBe(null);
+    g.step(step(700, { busy: true }));
+    expect(g.view.dimmed).toBe(true);
+    expect(g.step(step(800))).toBe(null);
+    expect(g.step(step(800 + READY.waitMaxMs))).toEqual({ by: 'wait', at: null });
+    g.step(step(5000, { emptyWall: true }));
+    expect(g.step(step(5000 + READY.emptyMs, { emptyWall: true }))).toEqual({
+      by: 'empty',
+      at: null,
+    });
+  });
+});
+
+describe("the prize's stage", () => {
+  it('pops at once, holds for the rank, dives, and a press from 250 ms sends it on', () => {
+    const f = feelOf(0);
+    const show = stagedShow({
+      held: { x: 0, y: 0, w: 300 },
+      popMs: OPEN.popMs,
+      flyAtMs: f.flyAtMs,
+      flyMs: OPEN.flyMs,
+      slowMs: OPEN.slowMs,
+      skipFromMs: OPEN.skipFromMs,
+      depth: OPEN.depth,
+      raysBelow: OPEN.raysBelow,
+      raysScale: 1,
+    });
+    expect(prizeBeat(0, show).phase).toBe('pop');
+    expect(prizeBeat(OPEN.popMs + 10, show).phase).toBe('held');
+    expect(prizeBeat(f.flyAtMs + 10, show).phase).toBe('fly');
+    expect(prizeBeat(f.catchMs, show).phase).toBe('landed');
+    expect(skipTo(200, show)).toBe(200);
+    expect(skipTo(300, show)).toBe(f.flyAtMs);
   });
 });

@@ -17,6 +17,7 @@ import { LauncherPrize } from './prize/LauncherPrize';
 import { PauseHud } from './hud/PauseHud';
 import { LauncherShop } from './shop/LauncherShop';
 import { CageGoal } from './goal/CageGoal';
+import { UnlockMoment } from './unlock/UnlockMoment';
 import type { ScenePieces } from './sceneHosts';
 import { chainOn, prizeOn, simpleOn } from './verb/verbArms';
 
@@ -70,6 +71,7 @@ export class CarnivalExtras {
   /** Kept simple: soak-to-find is a second game inside the game, so it sits out. */
   private readonly _simple = simpleOn();
   private readonly _scene: Phaser.Scene;
+  private readonly _unlock: UnlockMoment | null;
 
   constructor(h: ExtrasHost) {
     this._scene = h.scene;
@@ -90,6 +92,9 @@ export class CarnivalExtras {
       this.props?.bolt(x0, y0, x1, y1, now);
       this.seam?.bolt(x0, y0, x1, y1);
     };
+    // After the landings are wired: the unlock moment chains onto them (`?arm=unlock:off` has no gate).
+    this._unlock =
+      this.prize && this.shop?.gate ? new UnlockMoment(h, this.prize, this.shop) : null;
   }
 
   /** One frame: `dtS` world seconds, `runMs` ms of play; `dtMs` real ms (the shop's bar runs on it). */
@@ -129,6 +134,7 @@ export class CarnivalExtras {
     this.props?.destroy();
     this.seam?.destroy();
     this.chain?.destroy();
+    this._unlock?.destroy();
     this.shop?.destroy();
     this.prize?.destroy();
     this.goal.destroy();
