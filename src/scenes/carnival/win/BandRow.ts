@@ -29,6 +29,8 @@ const RATTLE_MS = 380;
 const HOP_MS = 340;
 const HOP_PX = 24;
 const SLIDE_PX = 46;
+/** Each singer of the roll call hops this long after the one before it. */
+const ROLL_MS = 90;
 
 export class BandRow {
   private readonly _box: Phaser.GameObjects.Container;
@@ -128,7 +130,11 @@ export class BandRow {
       const feet = this._l.row.feetY;
       if (f.slot.role === 'freed') {
         const bob = Math.abs(Math.sin(tMs / 300 + i * 1.3)) * 5;
-        f.img.setY(feet - bob - hop * HOP_PX);
+        // The roll call: the band already freed hops in turn, left to right, as the new singer lands.
+        const k = this._landed
+          ? Math.min(1, Math.max(0, (sinceStampMs - i * ROLL_MS) / HOP_MS))
+          : 0;
+        f.img.setY(feet - bob - Math.sin(k * Math.PI) * HOP_PX);
       } else if (f.slot.role === 'new') {
         // It lands hard: wide and flat, then springs up.
         f.img

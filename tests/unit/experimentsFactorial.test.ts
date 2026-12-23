@@ -14,6 +14,7 @@ import * as fj from '../../src/systems/funnelJeopardy';
 import * as fc from '../../src/systems/funnelCarnival';
 import * as fp from '../../src/systems/funnelPlace';
 import * as fv from '../../src/systems/funnelVerb';
+import * as fr from '../../src/systems/funnelRoad';
 import { ALIVE_MARKS_S } from '../../src/systems/aliveMarks';
 
 /** Every jeopardy event name there is (13), for the budget count. */
@@ -35,6 +36,12 @@ function verbFunnelCalls(): void {
   fv.chainMade(99);
   for (let n = 0; n < fv.PRIZES_NAMED + 3; n++) fv.prizeWon();
   for (let w = 1; w <= 9; w++) fv.worldStarted(w);
+}
+
+/** Every road event name there is (2): the welcome back shown, a band of five completed. */
+function roadFunnelCalls(): void {
+  fr.welcomeShown();
+  fr.bandCompleted();
 }
 
 /** The per-world funnel: four buckets of start, complete and fail, and the first world's waves and bosses. */
@@ -108,6 +115,7 @@ describe('the event names', () => {
     for (const pace of [0.6, 1, 1.5]) fb.tempoAt30(pace);
     jeopardyFunnelCalls();
     verbFunnelCalls();
+    roadFunnelCalls();
     const names = new Set((measure.mock.calls as string[][]).map((c) => c.join('/')));
     // Each armOf deals once per factor, so the tagged arms of the other side are counted by hand.
     const taggedBothSides = ALIVE_MARKS_S.length * BT_EXPERIMENTS.length;
@@ -122,6 +130,7 @@ describe('the event names', () => {
     for (let n = 1; n <= 5; n++) fc.carnivalBoss(n);
     fc.carnivalEnded('garden', true);
     const plain = new Set((measure.mock.calls as string[][]).map((c) => c.join('/')));
+    console.info(`distinct event names in a plain build: ${plain.size}`);
     expect(plain.size).toBeLessThan(fb.MAX_EVENT_NAMES);
   });
 });
