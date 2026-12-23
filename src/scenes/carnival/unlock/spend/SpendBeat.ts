@@ -12,7 +12,6 @@ import type Phaser from 'phaser';
 import { LOW_POWER } from '../../../../config';
 import { COLOUR } from '../../../../utils/colour';
 import type { CarnivalFx } from '../../CarnivalFx';
-import { Sparkles } from '../../purse/Sparkles';
 import { LOG, SPEND } from '../unlock.data';
 import { spendCues } from '../spendCues';
 import { GoldShower } from './GoldShower';
@@ -22,7 +21,7 @@ import { showerKinds, springAt, tagLeft } from './spendRules';
 export class SpendBeat {
   private readonly _present: Present;
   private readonly _shower: GoldShower;
-  private readonly _sparks: Sparkles;
+  private readonly _fx: CarnivalFx;
   private _t = -1;
   private _price = 0;
   private _paid = false;
@@ -33,11 +32,11 @@ export class SpendBeat {
   constructor(scene: Phaser.Scene, fx: CarnivalFx) {
     this._present = new Present(scene, fx);
     this._shower = new GoldShower(scene);
-    this._sparks = new Sparkles(scene, 10, SPEND.depth + 3);
+    this._fx = fx;
     this._shower.onLand = (i, n) => {
       const t = this._present.target;
       this._present.land(tagLeft(this._price, i + 1, n));
-      this._sparks.burst(t.x, t.y, 3, 220, 1.1, COLOUR.sunnyGold);
+      this._fx.ring(t.x, t.y, 0.5, COLOUR.sunnyGold);
       spendCues.coin(i, n);
     };
   }
@@ -74,7 +73,6 @@ export class SpendBeat {
   /** One frame, real ms. */
   update(dtMs: number): void {
     this._present.update(dtMs);
-    this._sparks.update(dtMs);
     if (this._t < 0) return;
     this._t += dtMs;
     if (!this._revealed) this._shower.update(dtMs, this._present.target);
@@ -109,18 +107,8 @@ export class SpendBeat {
       prize._img.setScale(prize._img.scaleX * springAt(since));
   }
 
-  /** Straight to the end (a heart lost, the scene leaving): nothing left on screen. */
-  stop(): void {
-    if (!this._revealed) this.onReveal?.();
-    this._revealed = true;
-    this._t = -1;
-    this._shower.clear();
-    this._present.hide();
-  }
-
   destroy(): void {
     this._present.destroy();
     this._shower.destroy();
-    this._sparks.destroy();
   }
 }

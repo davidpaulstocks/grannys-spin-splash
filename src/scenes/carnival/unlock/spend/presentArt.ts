@@ -52,7 +52,6 @@ export function bakePresentArt(scene: Phaser.Scene): void {
       BOX_W - 6,
       20,
     );
-    g.fillStyle(0xffffff, 0.7).fillRect(-BOX_W / 2 + 12, -BOX_H / 2 + 10, 10, BOX_H - 44);
   });
   bakeGraphicsRect(scene, PRESENT_ART.bodyRibbon, RIBBON_W / 2 + INK, BOX_H / 2 + INK, (g) => {
     g.fillStyle(COLOUR.ink, 1).fillRect(-RIBBON_W / 2 - 3, -BOX_H / 2, RIBBON_W + 6, BOX_H);
@@ -73,7 +72,6 @@ export function bakePresentArt(scene: Phaser.Scene): void {
       LID_H - 6,
       7,
     );
-    g.fillStyle(0xffffff, 0.7).fillRect(-LID_W / 2 + 12, -LID_H / 2 + 8, LID_W - 24, 6);
   });
   bakeGraphicsRect(scene, PRESENT_ART.lidRibbon, RIBBON_W / 2 + INK, LID_H / 2 + INK, (g) => {
     g.fillStyle(COLOUR.ink, 1).fillRect(-RIBBON_W / 2 - 3, -LID_H / 2, RIBBON_W + 6, LID_H);

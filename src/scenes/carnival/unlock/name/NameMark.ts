@@ -54,7 +54,6 @@ export class NameMark {
   private _baked: (BakedName & { id: string }) | null = null;
   /** A name baked ahead, waiting for its REVEAL. */
   private _next: (BakedName & { id: string }) | null = null;
-  private readonly _warmImg: Phaser.GameObjects.Image;
   private _phase: Phase = 'off';
   private _t = 0;
   private _scale = 1;
@@ -76,7 +75,6 @@ export class NameMark {
       .setBlendMode(Phaser.BlendModes.ADD)
       .setVisible(false);
     this._img = _scene.add.image(0, 0, '__DEFAULT').setDepth(NAME.depth).setVisible(false);
-    this._warmImg = _scene.add.image(-9999, -9999, '__DEFAULT').setAlpha(0.01).setVisible(false);
     this._glints = new Sparkles(_scene, 8, NAME.depth + 0.5);
   }
 
@@ -96,12 +94,10 @@ export class NameMark {
     const b = bakeName(this._scene, key, name, rank, colour, view.width, view.portrait, this._d);
     this._drop(this._next);
     this._next = { ...b, id };
-    // Sent to the graphics chip now, unseen, so the reveal's frame does not upload it (the name on
-    // screen, if one is still docked, is not touched).
-    this._warmImg
-      .setTexture(key)
-      .setScale(1 / this._d)
-      .setVisible(true);
+    // Sent to the graphics chip now, unseen, so the reveal's frame does not upload it (never while a
+    // name is still on screen: that one is not touched).
+    if (this._phase !== 'off') return;
+    this._img.setTexture(key).setPosition(-9999, -9999).setAlpha(0.01).setVisible(true);
     this._warm = 2;
   }
 
@@ -181,7 +177,7 @@ export class NameMark {
 
   update(dtMs: number): void {
     this._glints.update(dtMs);
-    if (this._warm > 0 && --this._warm === 0) this._warmImg.setVisible(false);
+    if (this._warm > 0 && --this._warm === 0 && this._phase === 'off') this._img.setVisible(false);
     if (this._phase === 'off' || !this._baked) return;
     this._t += dtMs;
     let rot = 0;
@@ -255,7 +251,6 @@ export class NameMark {
 
   destroy(): void {
     this._img.destroy();
-    this._warmImg.destroy();
     this._burst.destroy();
     this._drop(this._next);
     this._glints.destroy();
