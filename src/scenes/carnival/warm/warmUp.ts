@@ -24,6 +24,7 @@ import { bakeMarkArt } from '../markArt';
 import { bakeSwoopArt } from '../rails/swooperArt';
 import { bakeWaveArt } from '../waves/waveArt';
 import { warmFonts } from './warmFonts';
+import { wordGlyphJobs } from './wordWarm';
 import type { WarmQueue, WarmJob } from './warmQueue';
 import { runWarm } from './warmRun';
 
@@ -60,6 +61,7 @@ function jobs(scene: Phaser.Scene): WarmJob[] {
       },
     },
     ...glyphJobs(scene),
+    ...wordGlyphJobs(scene),
     { name: 'wave stamp', run: () => bakeWaveArt(scene) },
     // The first shot otherwise builds the water's noise and spray chain as it fires, and the first hit draws its voices.
     { name: 'water sound', run: () => waterSound.prime() },
