@@ -10,11 +10,14 @@ import {
   PAYLOAD_PHASE,
   artIdOf,
   builtPayloadOf,
+  hasNewArt,
   isOpener,
+  paintingIdOf,
   parseRow,
   rowOf,
   tierIndexOf,
 } from '../../src/scenes/carnival/launchers/catalogRules';
+import { NEW_LAUNCHER_ART } from '../../src/scenes/carnival/launchers/art/newArt.data';
 import {
   LAUNCHER_DEFS,
   launcherDef,
@@ -143,9 +146,24 @@ describe('the launcher catalogue (the ninety)', () => {
     expect(rowOf('triceratops_tank')?.name).toBe('Tricera-Tank');
   });
 
-  it('marks no new art ready yet, and gives every launcher a picture to wear meanwhile', () => {
+  it('marks art ready exactly the launchers of NEW_LAUNCHER_ART, which then wear their own pictures', () => {
+    const ready = rows.filter((r) => r.artReady).map((r) => r.id);
+    expect(ready).toEqual(Object.keys(NEW_LAUNCHER_ART));
     for (const r of rows) {
-      expect(r.artReady, r.id).toBe(false);
+      expect(r.artReady, r.id).toBe(hasNewArt(r.id));
+      expect(paintingIdOf(r.id), r.id).toBe(r.artReady ? r.id : artIdOf(r.id));
+    }
+    // A borrowed painting gives way to the launcher's own once its art is in; the old one stays the fallback.
+    expect(hasNewArt('x', { x: 1 })).toBe(true);
+    expect(hasNewArt('toString', {})).toBe(false);
+    if (rowOf('rocking_chair_flinger')?.artReady) {
+      expect(paintingIdOf('rocking_chair_flinger')).toBe('rocking_chair_flinger');
+      expect(artIdOf('rocking_chair_flinger')).toBe('cricket_bat_blaster');
+    }
+  });
+
+  it('gives every launcher an old picture to wear while its own is not in', () => {
+    for (const r of rows) {
       const art = artIdOf(r.id);
       expect(art in LAUNCHER_ART || art in LAUNCHER_STATES, `${r.id} -> ${art}`).toBe(true);
       expect(launcherArt(r.id, LAUNCHER_ART, LAUNCHER_STATES), r.id).not.toBeNull();

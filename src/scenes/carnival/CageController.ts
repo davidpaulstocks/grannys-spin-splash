@@ -20,6 +20,7 @@ import { CAGE } from './carnival.data';
 import { autoBreakShare, cageHandWanted, cageMoment, hitFill, litLock } from './cageRules';
 import type { DramaRig } from './rig/DramaRig';
 import { CALL } from './goal/goal.data';
+import type { PadlockBeat } from './goal/padlockRules';
 
 export interface CageHost {
   readonly scene: Phaser.Scene;
@@ -74,9 +75,14 @@ export class CageController {
     return this._finale.done;
   }
 
-  /** True while the last lock's burst plays. */
+  /** True while the last lock's burst plays (from the beat it springs open). */
   get bursting(): boolean {
     return this._finale.bursting;
+  }
+
+  /** Where the last padlock stands: shut, open for a beat, or burst (`goal/LockFill` draws it). */
+  get padlockBeat(): PadlockBeat {
+    return this._finale.beat;
   }
 
   /** True while the final spray is on (nothing else may be shot). */

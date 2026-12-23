@@ -157,6 +157,10 @@ def later_world_art(folder, name):
         return True
     if part == "ui" and name in MAP_OBJECTS:
         return True
+    # The Carnival's premium padlock: Open and its six pieces are only seen at the break and come behind
+    # the play (its Dull, Gold and gems are start-up pictures and count; src/scenes/carnival/goal/padlockPictures.ts).
+    if part == "padlock2" and (name == "open.webp" or name.startswith("piece_")):
+        return True
     if part == "worlds" and name.endswith("_bg.webp"):
         return name[: -len("_bg.webp")] != initial_art["world"]
     if part == "visitors" and name.endswith(".webp"):

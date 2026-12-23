@@ -3,6 +3,8 @@
  * cap), shrinking as it flies away from the eye, lifted along a lob, squashing and wobbling like a
  * bag of water, with a soft shadow that closes in as it lands, a wake behind it and (off phones) a
  * few shed drops. One picture a bomb, plus its shadow and its wake: nothing is traced per frame.
+ * A launcher with a painted projectile (its new art) throws that picture instead, turned to its
+ * heading and barely wobbling; the baked bomb stays while the picture is on its way.
  */
 
 import type Phaser from 'phaser';
@@ -14,7 +16,9 @@ import type { Bolt } from '../controls/fire.types';
 import { makeBits, moveBits, type Bit } from '../water/waterBits';
 import { DROP_PX, LOOK_ART, SHADOW_PX, bakeLook, type LookKeys } from './bakeLook';
 import { FLIGHT, SHADOW, WAKE } from './look.data';
-import type { BlasterLookFacts, FlightTraits } from './look.types';
+import type { BlasterLookFacts, FlightTraits, LookSpec } from './look.types';
+import { paintedAmmoFor, type PaintedAmmo } from './paintedAmmo';
+import { paintedWobble } from '../launchers/art/newArtRules';
 import {
   arcLift,
   arcSlope,
@@ -48,11 +52,16 @@ interface Flight {
   texR: number;
   seed: number;
   shedAcc: number;
+  /** It wears the launcher's painted projectile (it barely wobbles). */
+  painted: boolean;
 }
 
 export class BoltLook {
   private _keys: LookKeys | null = null;
   private _traits: FlightTraits = FLIGHT.balloon;
+  /** The look in use, and its painted projectile once that is in (asked again until it is). */
+  private _spec: LookSpec | null = null;
+  private _painted: PaintedAmmo | null = null;
   private readonly _flights = new Map<Bolt, Flight>();
   private readonly _drops: Bit[];
 
@@ -65,7 +74,9 @@ export class BoltLook {
     const spec = lookFor(g);
     this._keys = bakeLook(this._scene, spec);
     this._traits = FLIGHT[spec.shape];
-    setPouchArt(this._keys.pouch.key, this._keys.pouch.r);
+    this._spec = spec;
+    this._painted = null;
+    setPouchArt(this._keys.pouch.key, this._keys.pouch.r, () => this._paintedNow());
     for (const d of this._drops) d.img.setTexture(this._keys.drop);
     for (const [b, f] of this._flights) {
       if (this._keys.wake) f.wake.setTexture(this._keys.wake);
@@ -75,10 +86,24 @@ export class BoltLook {
     return spec.palette.body;
   }
 
+  /** The painted projectile of the launcher in use, once its picture is in. */
+  private _paintedNow(): PaintedAmmo | null {
+    const s = this._spec;
+    if (!this._painted && s) this._painted = paintedAmmoFor(this._scene, s.gunId, s.shape);
+    return this._painted;
+  }
+
   private _dress(b: Bolt, f: Flight): void {
     const keys = this._keys;
     if (!keys) return;
     f.r = drawRadius(b.size);
+    const painted = this._paintedNow();
+    f.painted = painted !== null;
+    if (painted) {
+      f.texR = painted.r;
+      b.img.setTexture(painted.key).clearTint().setAlpha(1);
+      return;
+    }
     const tex = keys.bodies[texIndexFor(f.r)] ?? keys.bodies[0];
     if (!tex) return;
     f.texR = tex.r;
@@ -104,6 +129,7 @@ export class BoltLook {
         texR: 1,
         seed: 0,
         shedAcc: 0,
+        painted: false,
       };
       this._flights.set(b, f);
     }
@@ -142,6 +168,10 @@ export class BoltLook {
     const lift = arcLift(p, f.dist, t, hop);
     const age = now - f.t0;
     const q = stretchAt(age, t);
+    const rock = t.rock * Math.sin(age * t.rockRate + f.seed);
+    // A painted thing keeps only a little of the water bag's squash and rock.
+    const along = f.painted ? paintedWobble(q.along, 1) : q.along;
+    const across = f.painted ? paintedWobble(q.across, 1) : q.across;
     // It points where it is really going: along its line, tipped by the lob (up the screen is -y).
     const hx = Math.cos(b.angle);
     const hy = Math.sin(b.angle) - arcSlope(p, f.dist, t, hop);
@@ -151,8 +181,8 @@ export class BoltLook {
     b.img
       .setVisible(true)
       .setPosition(b.x, y)
-      .setRotation(heading + t.rock * Math.sin(age * t.rockRate + f.seed))
-      .setScale(k * q.along, k * q.across);
+      .setRotation(heading + (f.painted ? paintedWobble(rock, 0) : rock))
+      .setScale(k * along, k * across);
     const s = shadowAt(p, lift, f.r, t, hop);
     const sk = (s.radius / SHADOW_PX) * BAKED_SCALE;
     f.shadow

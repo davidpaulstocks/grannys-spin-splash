@@ -5,7 +5,7 @@
  * launcher that borrows an older one's painting wears the band that suits that painting.
  */
 
-import { artIdOf } from '../../launchers/catalogRules';
+import { paintingIdOf } from '../../launchers/catalogRules';
 import type { BandStyle } from './band.types';
 import { bandStyleFor } from './bandStyle';
 
@@ -20,6 +20,6 @@ export function setBandLauncher(id: string): void {
 /** The band the launcher in Granny's hands wears. */
 export function currentBandStyle(): BandStyle {
   if (!cached || cached.id !== current)
-    cached = { id: current, style: bandStyleFor(artIdOf(current)) };
+    cached = { id: current, style: bandStyleFor(paintingIdOf(current)) };
   return cached.style;
 }
