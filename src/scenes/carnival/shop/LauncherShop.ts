@@ -68,11 +68,19 @@ export class LauncherShop {
     private readonly _prize: LauncherPrize,
   ) {
     this._bar = new NextLauncherBar(_h.scene);
-    this._pip = new LineUpPip(_h.scene, () =>
-      openLineUp(_h.scene, _h.pieces.state.gold, (id) => {
-        _prize.equip(id);
-        this._feel(id);
-      }),
+    this._pip = new LineUpPip(
+      _h.scene,
+      (from) =>
+        void openLineUp(_h.scene, _h.pieces.state.gold, from, (id) => {
+          _prize.equip(id);
+          this._feel(id);
+        }),
+      // A quick tap on the pip is an ordinary throw at it, as anywhere else on the wall.
+      (p) => {
+        _h.fire.aimAt(p.worldX, p.worldY, p.wasTouch);
+        _h.fire.fireNow(_h.scene.time.now);
+        _h.scene.input.emit('ctlrelease');
+      },
     );
     const fx = _h.fx;
     fx.coinHome = () => this._bar.coinPoint();

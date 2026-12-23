@@ -1,20 +1,28 @@
 import { describe, expect, it } from 'vitest';
 
-import { TIERS } from '../../src/scenes/carnival/launchers/catalog.data';
-import { LAUNCHER_CATALOG } from '../../src/scenes/carnival/launchers/catalogRules';
+import { clapperOffered } from '../../src/scenes/carnival/lineup/launcherAd';
+import { INTRO, backOut, introK, introPose } from '../../src/scenes/lineup/lineUpIntro';
 import {
-  CELL_MIN,
-  DOT_PX,
-  cellAt,
-  clampRowScroll,
+  ACTION_H,
+  ACTION_W,
+  ARROW_D,
+  BANNER_H,
+  BANNER_W,
+  BEST_H,
+  BEST_W,
+  cardAt,
+  cardPose,
   lineUpLayout,
-  maxRowScroll,
-  panelLayout,
-  scrollToCell,
-  shownCells,
+  shownCards,
+  snapTarget,
   type LineUpLayout,
 } from '../../src/scenes/lineup/lineUpLayout';
-import { GHOSTS, canEquip, lineUpState, tierComplete } from '../../src/scenes/lineup/lineUpState';
+import {
+  bestIsElsewhere,
+  canEquip,
+  lineUpState,
+  stepStop,
+} from '../../src/scenes/lineup/lineUpState';
 import {
   BACK_DIAMETER,
   MIN_TAP,
@@ -22,27 +30,28 @@ import {
   menuTop,
   type MenuView,
 } from '../../src/ui/menu/menuFrame';
+import { viewSizeFor } from '../../src/utils/view';
 
-/** A view as utils/view.ts makes it: centred on (640, 360). */
-function viewOf(width: number, height: number): MenuView {
+/** The view utils/view.ts makes for a window of `w` x `h` CSS px, centred on (640, 360). */
+function viewFor(w: number, h: number): MenuView {
+  const s = viewSizeFor(w, h, true);
   return {
-    left: (1280 - width) / 2,
-    right: (1280 + width) / 2,
-    top: (720 - height) / 2,
-    bottom: (720 + height) / 2,
-    portrait: height > width,
+    left: (1280 - s.width) / 2,
+    right: (1280 + s.width) / 2,
+    top: (720 - s.height) / 2,
+    bottom: (720 + s.height) / 2,
+    portrait: s.portrait,
   };
 }
 
-const SCREENS: readonly [string, MenuView][] = [
-  ['phone upright', viewOf(720, 1280)],
-  ['tall phone upright', viewOf(720, 1560)],
-  ['tablet upright', viewOf(1040, 1280)],
-  ['desktop 16:9', viewOf(1280, 720)],
-  ['wide phone sideways', viewOf(1560, 720)],
+const SCREENS: readonly [string, number, number][] = [
+  ['phone 414x896', 414, 896],
+  ['phone 390x844', 390, 844],
+  ['small phone 360x640', 360, 640],
+  ['desktop 1280x720', 1280, 720],
+  ['tablet 820x1180', 820, 1180],
 ];
 
-const scales = LAUNCHER_CATALOG.map((r) => r.scale);
 interface Box {
   x: number;
   y: number;
@@ -51,28 +60,35 @@ interface Box {
 }
 const overlaps = (a: Box, b: Box): boolean =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-const around = (x: number, y: number, size: number): Box => ({
-  x: x - size / 2,
-  y: y - size / 2,
-  width: size,
-  height: size,
+const around = (x: number, y: number, w: number, h = w): Box => ({
+  x: x - w / 2,
+  y: y - h / 2,
+  width: w,
+  height: h,
 });
 
-describe('the Line-Up layout', () => {
-  for (const [name, v] of SCREENS) {
+describe('the Line-Up carousel layout', () => {
+  for (const [name, w, h] of SCREENS) {
     describe(name, () => {
-      const l: LineUpLayout = lineUpLayout(v, scales, TIERS.length);
+      const v = viewFor(w, h);
+      const l: LineUpLayout = lineUpLayout(v);
+      const hero = around(l.hero.x, l.hero.y, l.size);
       const boxes = (): [string, Box][] => [
         ['back', around(l.back.x, l.back.y, BACK_DIAMETER)],
         ['count', around(l.count.x, l.count.y, MIN_TAP)],
-        ['panel', l.panel],
-        ['row', l.row],
-        ...l.dots.map((d): [string, Box] => [`dot ${d.tier}`, around(d.x, d.y, DOT_PX)]),
+        ['hero', hero],
+        ['left', around(l.left.x, l.left.y, ARROW_D)],
+        ['right', around(l.right.x, l.right.y, ARROW_D)],
+        ['name', around(l.name.x, l.name.y, l.size, 56)],
+        ['play', around(l.pair[0].x, l.pair[0].y, ACTION_W, ACTION_H)],
+        ['clapper', around(l.pair[1].x, l.pair[1].y, ACTION_W, ACTION_H)],
+        ['best', around(l.best.x, l.best.y, BEST_W, BEST_H)],
+        ['banner', around(l.banner.x, l.banner.y, BANNER_W, BANNER_H)],
       ];
 
       it('keeps everything inside the screen and its clear strips', () => {
         for (const [what, b] of boxes()) {
-          expect(b.x, what).toBeGreaterThanOrEqual(v.left);
+          expect(b.x, what).toBeGreaterThanOrEqual(v.left - 0.01);
           expect(b.x + b.width, what).toBeLessThanOrEqual(v.right + 0.01);
           expect(b.y, what).toBeGreaterThanOrEqual(menuTop(v) - 0.01);
           expect(b.y + b.height, what).toBeLessThanOrEqual(menuBottom(v) + 0.01);
@@ -89,88 +105,148 @@ describe('the Line-Up layout', () => {
           }
       });
 
-      it('gives every target a finger can hit at least MIN_TAP', () => {
-        expect(l.dots.length).toBe(9);
-        expect(DOT_PX).toBeGreaterThanOrEqual(MIN_TAP);
-        expect(l.row.height).toBeGreaterThanOrEqual(MIN_TAP * 3);
-        for (const c of l.cells)
-          expect(c.width).toBeGreaterThanOrEqual(Math.max(CELL_MIN, MIN_TAP));
-        expect(l.panel.height).toBeGreaterThanOrEqual(280);
+      it('makes the picture big and every target a finger can hit at least MIN_TAP', () => {
+        expect(l.size).toBeGreaterThanOrEqual(v.portrait ? 440 : 300);
+        expect(ARROW_D).toBeGreaterThanOrEqual(MIN_TAP);
+        expect(ACTION_H).toBeGreaterThanOrEqual(MIN_TAP);
+        expect(BEST_H).toBeGreaterThanOrEqual(MIN_TAP);
+        expect(l.swipe.height).toBeGreaterThanOrEqual(MIN_TAP * 3);
       });
 
-      it('stands the launchers smallest to biggest, the colossi as tall as the row allows', () => {
-        const first = l.cells[0]?.drawH ?? 0;
-        const last = l.cells[l.cells.length - 1]?.drawH ?? 0;
-        expect(last / first).toBeGreaterThan(2.2);
-        expect(last).toBeLessThanOrEqual(l.groundY - l.row.y);
-      });
-
-      it('fits the panel’s pieces inside it', () => {
-        const p = panelLayout(l.panel);
-        expect(p.picture.width).toBeGreaterThan(150);
-        for (const s of [p.name, p.button, ...p.chips]) {
-          expect(s.x).toBeGreaterThan(l.panel.x);
-          expect(s.x).toBeLessThan(l.panel.x + l.panel.width);
-          expect(s.y).toBeGreaterThan(l.panel.y);
-          expect(s.y).toBeLessThan(l.panel.y + l.panel.height);
-        }
-        expect(overlaps(p.picture, around(p.button.x, p.button.y, MIN_TAP))).toBe(false);
+      it('sets the video button beside the standard one, the same size', () => {
+        expect(l.pair[0].y).toBe(l.pair[1].y);
+        expect(l.pair[1].x - l.pair[0].x).toBeGreaterThanOrEqual(ACTION_W);
+        expect((l.pair[0].x + l.pair[1].x) / 2).toBeCloseTo(l.action.x);
       });
     });
   }
 
-  it('scrolls, finds cells and builds only what is near the window', () => {
-    const l = lineUpLayout(viewOf(720, 1280), scales, TIERS.length);
-    expect(maxRowScroll(l)).toBeGreaterThan(10000);
-    expect(clampRowScroll(l, -50)).toBe(0);
-    expect(clampRowScroll(l, 1e9)).toBe(maxRowScroll(l));
-    const s = scrollToCell(l, 40);
-    const c = l.cells[40];
-    expect(cellAt(l, s + l.row.width / 2)).toBe(40);
-    expect(c && cellAt(l, c.x)).toBe(40);
-    expect(cellAt(l, -1)).toBe(-1);
-    expect(cellAt(l, l.contentWidth + 1)).toBe(-1);
-    const shown = shownCells(l, s);
-    expect(shown).toContain(40);
-    expect(shown.length).toBeLessThan(20);
+  it('stands the neighbours smaller either side and fades the far ones', () => {
+    const l = lineUpLayout(viewFor(414, 896));
+    const mid = cardPose(l, 0);
+    expect(mid.x).toBe(l.hero.x);
+    expect(mid.scale).toBe(1);
+    const right = cardPose(l, 1);
+    const left = cardPose(l, -1);
+    expect(right.x - l.hero.x).toBeCloseTo(l.hero.x - left.x);
+    expect(right.scale).toBeLessThan(0.7);
+    expect(right.depth).toBeLessThan(mid.depth);
+    // Neighbours never sit under the big card.
+    expect(right.x - (l.size * right.scale) / 2).toBeGreaterThan(l.hero.x + l.size / 2);
+    expect(cardPose(l, 2).alpha).toBeLessThan(right.alpha);
+    expect(cardPose(l, 3).alpha).toBe(0);
+  });
+
+  it('builds only the cards near the middle, settles on a card and finds the one tapped', () => {
+    expect(shownCards(0, 90)).toEqual([0, 1, 2]);
+    expect(shownCards(40, 90)).toEqual([38, 39, 40, 41, 42]);
+    expect(shownCards(89, 90)).toEqual([87, 88, 89]);
+    expect(snapTarget(4.3, 0, 90)).toBe(4);
+    expect(snapTarget(4.3, 0.02, 90)).toBe(8);
+    expect(snapTarget(1, -1, 90)).toBe(0);
+    expect(snapTarget(88, 1, 90)).toBe(89);
+    const l = lineUpLayout(viewFor(1280, 720));
+    expect(cardAt(l, 10, 90, l.hero.x)).toBe(10);
+    expect(cardAt(l, 10, 90, cardPose(l, 1).x)).toBe(11);
+    expect(cardAt(l, 10, 90, cardPose(l, -1).x)).toBe(9);
   });
 });
 
 describe('the Line-Up state', () => {
   const ladder = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
   const price = (): number => 1000;
-  it('shows owned in colour, the next filling, two ghosts after, the rest shadows', () => {
-    const s = lineUpState({ ladder, owned: ['a', 'b'], selected: 'b', gold: 250, price });
+
+  it('shows owned in colour, the next filling, the rest locked; opens on the one in hand', () => {
+    const s = lineUpState({ ladder, owned: ['a', 'b', 'c'], selected: 'b', gold: 250, price });
     expect(s.entries.map((e) => e.state)).toEqual([
       'owned',
       'owned',
+      'owned',
       'next',
-      'ghost',
-      'ghost',
-      'shadow',
-      'shadow',
+      'locked',
+      'locked',
+      'locked',
     ]);
-    expect(GHOSTS).toBe(3);
-    expect(s.entries[2]?.fill).toBe(0.25);
-    expect(s.nextId).toBe('c');
-    expect(s.focus).toBe(2);
-    expect(s.ownedCount).toBe(2);
+    expect(s.entries[3]?.fill).toBe(0.25);
+    expect(s.nextId).toBe('d');
+    expect(s.focus).toBe(1);
+    expect(s.best).toBe(2);
+    expect(s.ownedCount).toBe(3);
     expect(s.total).toBe(7);
     expect(canEquip(s.entries[0] as never)).toBe(true);
     expect(canEquip(s.entries[1] as never)).toBe(false);
-    expect(canEquip(s.entries[2] as never)).toBe(false);
+    expect(canEquip(s.entries[3] as never)).toBe(false);
+    expect(bestIsElsewhere(s)).toBe(true);
   });
+
+  it('hides the best-one button when the best is already in hand', () => {
+    const s = lineUpState({ ladder, owned: ['a', 'b'], selected: 'b', gold: 0, price });
+    expect(bestIsElsewhere(s)).toBe(false);
+  });
+
   it('keeps an old save’s gaps: the lowest unowned is next', () => {
     const s = lineUpState({ ladder, owned: ['a', 'b', 'd', 'x'], selected: 'd', gold: 0, price });
     expect(s.nextId).toBe('c');
     expect(s.entries[3]?.state).toBe('owned');
     expect(s.ownedCount).toBe(3);
-    expect(tierComplete(s, 0, 1)).toBe(true);
-    expect(tierComplete(s, 0, 2)).toBe(false);
+    expect(s.best).toBe(3);
   });
-  it('opens on the one in hand when every one is owned', () => {
-    const s = lineUpState({ ladder, owned: ladder, selected: 'e', gold: 0, price });
-    expect(s.nextId).toBeNull();
-    expect(s.focus).toBe(4);
+
+  it('opens on the best owned when the one in hand is not on the ladder', () => {
+    const s = lineUpState({ ladder, owned: ['a', 'b'], selected: 'zz', gold: 0, price });
+    expect(s.focus).toBe(1);
+    const all = lineUpState({ ladder, owned: ladder, selected: 'e', gold: 0, price });
+    expect(all.nextId).toBeNull();
+    expect(all.focus).toBe(4);
+  });
+
+  it('hops the arrows between owned launchers and the next one, never into the locked ones', () => {
+    const s = lineUpState({ ladder, owned: ['a', 'c', 'd'], selected: 'd', gold: 0, price });
+    // a owned, b next, c owned, d owned, e..g locked.
+    expect(stepStop(s, 3, -1)).toBe(2);
+    expect(stepStop(s, 2, -1)).toBe(1);
+    expect(stepStop(s, 1, -1)).toBe(0);
+    expect(stepStop(s, 0, -1)).toBe(-1);
+    expect(stepStop(s, 3, 1)).toBe(-1);
+    expect(stepStop(s, 0, 1)).toBe(1);
+    // From a locked card swiped to by hand, the left arrow comes back to the nearest stop.
+    expect(stepStop(s, 6, -1)).toBe(3);
+    expect(stepStop(s, 6, 1)).toBe(-1);
+  });
+});
+
+describe('the Line-Up opening', () => {
+  it('bursts the middle card out first and the neighbours after, overshooting and settling', () => {
+    expect(introK(0, 0)).toBe(0);
+    expect(introK(INTRO.cardMs, 0)).toBeCloseTo(1);
+    expect(introK(INTRO.cardMs * 0.7, 0)).toBeGreaterThan(1);
+    expect(introK(INTRO.staggerMs, 1)).toBe(0);
+    expect(introK(INTRO.staggerMs * 2 + INTRO.cardMs, 2)).toBeCloseTo(1);
+    expect(backOut(0)).toBeCloseTo(0);
+    expect(backOut(1)).toBeCloseTo(1);
+    expect(INTRO.doneMs).toBeLessThanOrEqual(600);
+    expect(INTRO.staggerMs * 2 + INTRO.cardMs).toBeLessThanOrEqual(INTRO.doneMs);
+  });
+
+  it('flies a card from the pip to where it stands', () => {
+    const pose = { x: 600, y: 400, scale: 1, alpha: 1, depth: 20 };
+    const from = { x: 1100, y: 100 };
+    const start = introPose(pose, from, 0);
+    expect(start.x).toBe(1100);
+    expect(start.scale).toBeLessThan(0.1);
+    expect(start.alpha).toBe(0);
+    const end = introPose(pose, from, 1);
+    expect(end).toEqual(pose);
+  });
+});
+
+describe('the Line-Up video offer', () => {
+  const ok = { nextId: 'x', ready: true, sdk: true, running: false };
+  it('is offered only for a next launcher, when the SDK can show a video and none is running', () => {
+    expect(clapperOffered(ok)).toBe(true);
+    expect(clapperOffered({ ...ok, nextId: null })).toBe(false);
+    expect(clapperOffered({ ...ok, ready: false })).toBe(false);
+    expect(clapperOffered({ ...ok, sdk: false })).toBe(false);
+    expect(clapperOffered({ ...ok, running: true })).toBe(false);
   });
 });
