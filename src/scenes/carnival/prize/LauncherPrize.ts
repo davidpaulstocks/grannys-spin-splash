@@ -4,8 +4,7 @@
  * hangs for a moment while the world runs slow (longer, the rarer it is), and flies into Granny's hands,
  * where her launcher changes there and then and fires its own way from the next shot; the rarer, the
  * bigger the landing. A press sends it on its way sooner. No words. Padlocks no longer hand launchers
- * over (the owner, 2026-12-23: gold buys them); the rules are in `prizeRules.ts`. A launcher with new
- * art shows its card (art/showcase.ts).
+ * over (owner, 2026-12-23: gold buys them); rules in `prizeRules.ts`. New art shows its card (art/showcase.ts).
  */
 
 import Phaser from 'phaser';
@@ -198,10 +197,9 @@ export class LauncherPrize {
     const img = this._img;
     const held = prize.stage?.held ?? heldSpot(false, prize.from, this._h.pieces.bounds(), view);
     const hands = this._hands();
-    const fit = (w: number): number =>
-      showcaseFit(w, img.width, img.height, isShowcaseArt(prize.id, img.texture.key));
-    const heldScale = fit(held.w);
-    const handsScale = fit(PRIZE_SHOW.handsPx);
+    const card = isShowcaseArt(prize.id, img.texture.key);
+    const heldScale = showcaseFit(held.w, img.width, img.height, card);
+    const handsScale = showcaseFit(PRIZE_SHOW.handsPx, img.width, img.height, card);
     const bob = Math.sin((this._t / 1000) * PRIZE_SHOW.bobHz * Math.PI * 2) * PRIZE_SHOW.bobPx;
     if (beat.phase === 'pop') {
       // Out of the shop's picture: it grows as it travels to where it is held up.
