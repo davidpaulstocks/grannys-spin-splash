@@ -39,6 +39,8 @@ export class CarnivalFire {
   onStep: ((x0: number, y0: number, x1: number, y1: number, a: number, s: number) => void) | null =
     null;
   onLand: ((x: number, y: number) => void) | null = null;
+  /** A bomb landed on nothing (the juice's near-miss glint listens). */
+  onMiss: ((x: number, y: number) => void) | null = null;
   /** Where bursts, stains and trails are made (the scene sets it). */
   water: WaterFx | null = null;
   /** The equipped blaster's water colour. */
@@ -234,6 +236,7 @@ export class CarnivalFire {
         if (b.left <= 0.5) {
           const tint = this._tintFor(b.tier);
           this.water?.miss(b.x, b.y, tint, b.size);
+          this.onMiss?.(b.x, b.y);
           this._lfx?.impact(b, b.x, b.y, things, tint);
           if (b.floorBounce && b.ricochets > 0 && hopToNext(b, things, BOLT_OVERSHOOT))
             b.ricochets--;
