@@ -14,6 +14,7 @@ import { hitLength } from '../../src/audio/hits/HitVoicePlayer';
 import {
   capPeak,
   chainTone,
+  inRegister,
   planHit,
   toneLadder,
   type HitAsk,
@@ -73,6 +74,26 @@ describe('the sound of a splash', () => {
     for (const m of midis) expect(G).toContain(Math.round(m));
   });
 
+  it("sounds the tune's note when the band gives one: one hit, one note, the chain no longer moving it", () => {
+    for (const note of [71, 74, 79, 83, 76]) {
+      for (const chain of [1, 4, 9]) {
+        const pop = popOf(planHit(ask({ note, chain })));
+        const midi = Math.round(midiOf(pop?.rate ?? 0));
+        expect((((midi - note) % 12) + 12) % 12).toBe(0);
+        expect(midi).toBeGreaterThanOrEqual(HIT_MATERIALS.soft.popFloor - 12);
+      }
+    }
+    const ting = planHit(ask({ note: 74, bullseye: true })).find((l) => l.voice === 'ting');
+    expect(Math.round(midiOf(ting?.rate ?? 0, 96)) % 12).toBe(74 % 12);
+    // Its strength is the plan's own: the note changes the pitch, never the level.
+    const sum = (ls: readonly HitLayer[]) => ls.reduce((a, l) => a + l.gain, 0);
+    expect(sum(planHit(ask({ note: 74 })))).toBeCloseTo(sum(planHit(ask())), 6);
+  });
+  it("puts a note's pitch class in a register: at or above the floor, an octave down past the top", () => {
+    expect(inRegister(74, 64, 88)).toBe(74);
+    expect(inRegister(50, 64, 88)).toBe(74);
+    expect(inRegister(88 + 3, 80, 88)).toBe(79);
+  });
   it('sounds a big thing lower with a thump, a small one higher', () => {
     const big = planHit(ask({ size: 260 }));
     const mid = planHit(ask({ size: 140 }));

@@ -1,5 +1,3 @@
-import { familyOf } from '../../../audio/orchestra/families';
-import type { InstrumentId } from '../../../audio/orchestra/score.types';
 import type { NoteRecord } from './musicDebug.types';
 
 const RECENT_NOTES = 24;
@@ -25,17 +23,4 @@ export class NoteLog {
 /** A row of flags as a string of ones and zeros. */
 export function bits(flags: readonly boolean[]): string {
   return flags.map((x) => (x ? 1 : 0)).join('');
-}
-
-/** The band's first joined woodwind, when it has one (the air voice plays on it). */
-export function firstWoodwind(
-  mask: readonly boolean[],
-  seatInstrument: (seat: number) => InstrumentId | null | undefined,
-): InstrumentId | null {
-  for (let i = 0; i < mask.length; i++) {
-    if (!mask[i]) continue;
-    const id = seatInstrument(i);
-    if (id && familyOf(id) === 'woodwind') return id;
-  }
-  return null;
 }

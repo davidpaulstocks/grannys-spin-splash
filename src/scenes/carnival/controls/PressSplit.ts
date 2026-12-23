@@ -9,6 +9,7 @@
 import type Phaser from 'phaser';
 
 import { decidePress, releaseIsClick, type PressKind } from './dragRules';
+import { PRESS_STALE_MS, isStale, pressClock } from './pressWatch';
 import { claim, isClaimed, unclaim } from './schemeTypes';
 import type { Pt } from './slingRules';
 
@@ -28,6 +29,8 @@ export interface PressHandlers {
 
 export class PressSplit {
   private _id: number | null = null;
+  /** When the press was taken, on the watchdog's clock. */
+  private _takenAt = 0;
   private _press: Pt = { x: 0, y: 0 };
   private _at: Pt = { x: 0, y: 0 };
   private _downAt = 0;
@@ -42,6 +45,7 @@ export class PressSplit {
     const down = (p: Phaser.Input.Pointer): void => {
       if (this._id !== null || isClaimed(p.id) || !_h.accepts(p)) return;
       this._id = p.id;
+      this._takenAt = pressClock();
       claim(p.id);
       this._press = this._at = { x: p.worldX, y: p.worldY };
       this._downAt = _scene.time.now;
@@ -82,6 +86,11 @@ export class PressSplit {
     if (this._id === null || this._kind !== 'pending') return;
     const p = this._scene.input.manager.pointers.find((q) => q.id === this._id);
     if (p) this._decide(p);
+  }
+
+  /** A press whose pointer has been up for `maxAgeMs` with no release heard is let go (`pressWatch.ts`). */
+  watchdog(now: number, down: (id: number) => boolean, maxAgeMs = PRESS_STALE_MS): void {
+    if (this._id !== null && isStale(this._takenAt, now, down(this._id), maxAgeMs)) this._end();
   }
 
   private _decide(p: Phaser.Input.Pointer): void {

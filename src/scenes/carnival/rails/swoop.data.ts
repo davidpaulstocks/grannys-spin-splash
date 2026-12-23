@@ -34,7 +34,7 @@ export const HIT_SCALE = 1;
 export const HIT_MIN_R = 84;
 export const ASSIST_SCALE = 1.2;
 
-/** Play runs 0 to 100, full is 80. A hit adds enough that `hitsNeeded` of them reach full; it fades slowly if you stop. */
+/** Play runs 0 to 100, full is 80. In play each splash counts toward the hit cap (`hitcap/`) and the play shown never fades; the fade numbers are the old rule's, kept for its tests. */
 export const FULL_PLAY = 80;
 export const MAX_PLAY = 100;
 export const PLAY_DECAY_PER_S = 5;
@@ -49,7 +49,6 @@ export const WIN_PAY_PER_PLACE = 0.04;
 export const WIN_RAIN_COINS = 36;
 export const WIN_CONFETTI = 40;
 export const WIN_CHAIN_HITS = 3;
-export const WIN_EXIT_SPEED = 2.4;
 export const WIN_CHAIN_GAP_MS = 110;
 /** A miss: from here along the path it sulks (grey again, drooping), and says its word. */
 export const MISS_SULK_FROM = 0.78;

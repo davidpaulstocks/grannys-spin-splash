@@ -87,6 +87,8 @@ export function btArms(): Record<string, string> {
   for (const def of BT_FACTOR_DEFS) out[def.name] = btArmOf(def);
   out[AUTOFIRE_ARM.name] = resolveAutofireArm(pageSearch(), TEST_LINKS_ENABLED);
   out[RAIL_ARM.name] = resolveRailArm(pageSearch(), TEST_LINKS_ENABLED);
+  out[UNLOCK_ARM.name] = resolveUnlockArm(pageSearch(), TEST_LINKS_ENABLED);
+  out[JUICE_ARM.name] = resolveJuiceArm(pageSearch(), TEST_LINKS_ENABLED);
   return out;
 }
 
@@ -111,6 +113,24 @@ export function resolveWinArm(address: string, links: boolean): string {
 
 export function winOn(): boolean {
   return resolveWinArm(pageSearch(), TEST_LINKS_ENABLED) === 'on';
+}
+
+/**
+ * The unlock moment (docs/CARNIVAL_UNLOCK_MOMENT_STRATEGY.md): the launcher warms, the player's next
+ * shot opens the prize, the catch, the power shot. Settled, never dealt, so it costs no event name: on
+ * wherever the Carnival is played, and `?arm=unlock:off` plays today's reveal and purchase rule.
+ */
+export const UNLOCK_ARM: ExperimentDef = { name: 'unlock', arms: ['off', 'on'] };
+
+/** The `unlock` arm for an address (pure): a forced arm wins, else on wherever the Carnival is played. */
+export function resolveUnlockArm(address: string, links: boolean): string {
+  const search = links ? address : '';
+  const forced = forcedArms(search, [UNLOCK_ARM])[UNLOCK_ARM.name];
+  return forced ?? (carnivalOn(search, links) ? 'on' : 'off');
+}
+
+export function unlockOn(): boolean {
+  return resolveUnlockArm(pageSearch(), TEST_LINKS_ENABLED) === 'on';
 }
 
 /**
@@ -145,4 +165,20 @@ export function resolveRailArm(address: string, links: boolean): string {
 
 export function railOn(): boolean {
   return resolveRailArm(pageSearch(), TEST_LINKS_ENABLED) === 'on';
+}
+
+/**
+ * The chain's juice (docs/CARNIVAL_JUICE_STRATEGY_2026-12-23.md): the chime that climbs each link, the
+ * thread between links, the growing counter, the wall splats, the release whoosh, the near-miss glint.
+ * Settled, never dealt, so it costs no event name: on in a test-link build wherever the Carnival is
+ * played, `?arm=juice:off` switches it off, and a plain build follows `plainOn` (off until the owner has felt it).
+ */
+export const JUICE_ARM: ExperimentDef = { name: 'juice', arms: ['off', 'on'] };
+
+/** The `juice` arm for an address (pure). */
+export function resolveJuiceArm(address: string, links: boolean, plainOn = false): string {
+  if (!links) return plainOn && carnivalOn('', false) ? 'on' : 'off';
+  return (
+    forcedArms(address, [JUICE_ARM])[JUICE_ARM.name] ?? (carnivalOn(address, true) ? 'on' : 'off')
+  );
 }

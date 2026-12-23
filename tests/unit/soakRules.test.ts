@@ -33,7 +33,9 @@ describe('a splash that does not finish its target', () => {
       }
     }
     expect(capHp(1, 1, 0, 'plain')).toBe(1);
-    expect(capHp(1, 3, 0, 'plain')).toBe(3);
+    // The hit cap: a one-hit creature stays one hit in every lap.
+    expect(capHp(1, 3, 0, 'plain')).toBe(1);
+    expect(capHp(32, 1, 0, 'giant')).toBe(SOAK.maxSplashesGiant);
   });
 
   it('one hit stays the default: most kinds on the wall fall to one splash', () => {
@@ -162,11 +164,12 @@ describe('a child landing one splash a second', () => {
     expect(before).toEqual(expect.arrayContaining(['bloomers', 'piggy_zeppelin']));
   });
 
-  it('now outstays six seconds only with a giant (eight at most), in any round', () => {
+  it('now outstays nothing past four seconds (the hit cap), in any round', () => {
     for (const scale of [1, 1.35, 1.7, 2.05]) {
-      const still = outstayers(TARGET_DEFS, 1, 6, scale);
-      for (const r of still) expect(r.seconds).toBeLessThanOrEqual(SOAK.maxSplashesGiant);
-      expect(still.map((r) => r.id).sort()).toEqual(['bloomers', 'piggy_zeppelin']);
+      expect(outstayers(TARGET_DEFS, 1, SOAK.maxSplashesGiant, scale)).toEqual([]);
+      expect(outstayers(TARGET_DEFS, 1, 3, scale).map((r) => r.id)).toEqual(
+        expect.arrayContaining(['bloomers', 'piggy_zeppelin']),
+      );
     }
   });
 });

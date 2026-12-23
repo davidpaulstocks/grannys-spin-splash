@@ -16,7 +16,6 @@ import {
   HITSTOP_BIG_MS,
   HITSTOP_HIT_MS,
   HITSTOP_KILL_MS,
-  HITSTOP_MIN_GAP_MS,
   KILL_DROPLETS,
   THIEF_RETURN_BONUS,
 } from './carnival.data';
@@ -33,6 +32,7 @@ import { chooseExit } from './impact/exitRules';
 import { showExit } from './impact/showExit';
 import { impactStrength } from './impact/impactRules';
 import { showImpact } from './impact/showImpact';
+import { askHitFreeze, slowMoAllowed } from './impact/hitFreeze';
 import { boostOf, finalShareOf, launch, sendOff, soakHit } from './impact/MultiHit';
 import type { TargetField } from './TargetField';
 
@@ -61,12 +61,9 @@ export class CarnivalHits {
     this._losses = new CarnivalLosses(_c);
   }
 
-  private _freeze(ms: number, force = false): void {
-    const s = this._c.state;
-    const now = this._c.now();
-    if (!force && now - s.lastFreezeAt < HITSTOP_MIN_GAP_MS) return;
-    s.lastFreezeAt = now;
-    s.freezeMs = Math.max(s.freezeMs, ms);
+  /** Only a `big` hit may hold the world, and only as `impact/hitFreeze.ts` allows (an ordinary hit never stalls a bomb). */
+  private _freeze(ms: number, big = false): void {
+    if (big) askHitFreeze(this._c.state, ms, this._c.now());
   }
 
   /** Adds gold (and counts it toward the round); returns what the counter really gained, for the "+N" shown. */
@@ -96,6 +93,7 @@ export class CarnivalHits {
     const c = this._c;
     const boss = c.boss();
     if (t.isBoss && boss) return this._hitBoss(boss, px, py, dx, dy, perfect);
+    if (!t.isBoss && t.state !== 'live') return; // already spinning off: nothing more, never paid twice
     const q: Quality = perfect ? 'bullseye' : qualityOf(off, t.hitRadius);
     const paid = (g: number): number => this.pay(g, px, py);
     if (t.shield > 0) {
@@ -186,7 +184,7 @@ export class CarnivalHits {
     this._freeze(q === 'bullseye' ? HITSTOP_BIG_MS : HITSTOP_KILL_MS, true);
     if (q === 'bullseye') {
       s.perfects++;
-      s.slowMs = SLOWMO_MS;
+      if (slowMoAllowed()) s.slowMs = SLOWMO_MS;
       c.hud.shout('PERFECT!', '#FFC93C', 520);
       c.audio.accent('full');
     }
@@ -223,7 +221,7 @@ export class CarnivalHits {
       c.fx.ring(px, py, 1, COLOUR.sunnyGold);
       c.fx.float(px, py - 40, 'BULLSEYE!', '#FFC93C');
       this.pay(Math.round(30 * goldMultiplier(c.combo.chain)), px, py, false);
-      this._freeze(HITSTOP_KILL_MS);
+      this._freeze(HITSTOP_KILL_MS, true);
       c.fx.kick();
     } else {
       this._chainFlair(c.combo.hit(c.now()));

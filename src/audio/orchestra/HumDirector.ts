@@ -48,7 +48,7 @@ export function humLineOf(conductor: Conductor): { line: CompiledLine; floor: nu
 export class HumDirector {
   /** A show sets this before its round starts. */
   enabled = false;
-  /** A multiple on the pale voice's level (the Carnival lifts it on a handheld, whose speaker hears little else of a world's opening). */
+  /** A multiple on the pale voice's level (the Carnival lifts it on a handheld, whose speaker hears little else of a world's opening, and sets it to 0 once the player plays the tune). */
   boost = 1;
   /** The pale voice, and whether it holds each note its written length (a music box cannot; the Carnival hums on a held "ooh"). */
   voice: InstrumentId = HUM_INSTRUMENT;
@@ -101,7 +101,7 @@ export class HumDirector {
     const line = this._line;
     const filter = this._filter;
     const harmony = this._harmony;
-    if (!line || !filter || !harmony || this._state.level < 0.01) return;
+    if (!line || !filter || !harmony || this._state.level < 0.01 || this.boost <= 0) return;
     const bar = Math.floor(step / conductor.metre.stepsPerBar) % line.bars.length;
     const stepInBar = step % conductor.metre.stepsPerBar;
     for (const event of line.bars[bar] ?? []) {

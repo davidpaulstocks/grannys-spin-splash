@@ -1,7 +1,7 @@
-/** The swooper's baked pictures (glow, warning arrow), its funny motions and its fill ring. */
+/** The swooper's baked pictures (glow, warning arrow), its funny motions, its warning and its fill ring. */
 import type Phaser from 'phaser';
 
-import { bakeGraphics } from '../../../utils/bake';
+import { BAKED_SCALE, bakeGraphics } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
 import { FULL_PLAY, MOTION_MIN, type MOTIONS } from './swoop.data';
 
@@ -104,4 +104,29 @@ export function drawFillRing(
   g.beginPath();
   g.arc(0, 0, r, -Math.PI / 2, -Math.PI / 2 + TAU * frac, false);
   g.strokePath();
+}
+
+/** The warning `f` (0 to 1) of the way in: the arrow at the entry edge and the character peeking past it. */
+export function drawWarning(
+  arrow: Phaser.GameObjects.Image,
+  peek: Phaser.GameObjects.Image,
+  edge: { left: number; right: number },
+  y: number,
+  dir: 1 | -1,
+  r: number,
+  f: number,
+  t: number,
+): void {
+  const ex = dir > 0 ? edge.left + ARROW_HALF + 12 : edge.right - ARROW_HALF - 12;
+  arrow
+    .setPosition(ex + dir * 10 * Math.sin(t * 14), y)
+    .setScale(BAKED_SCALE * (2.1 + 0.25 * Math.sin(t * 14)) * (0.75 + 0.25 * f))
+    .setFlipX(dir < 0)
+    .setAlpha(0.6 + 0.4 * Math.sin(t * 14) ** 2);
+  const peekH = r * 1.3 * (0.6 + 0.4 * f);
+  peek
+    .setPosition(ex + dir * (ARROW_HALF + peekH * 0.5), y - 6)
+    .setScale(peekH / Math.max(1, peek.frame.height))
+    .setAlpha(0.35 + 0.65 * f)
+    .setRotation(0.12 * Math.sin(t * 12));
 }

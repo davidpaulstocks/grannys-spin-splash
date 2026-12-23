@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { metreOf } from '../../src/audio/orchestra/metre';
 import { SCORES } from '../../src/audio/scores';
-import { FULL_BAND_BY_SPLATS } from '../../src/scenes/carnival/music/music.data';
+import { LAYERS, THEME } from '../../src/scenes/carnival/music/build.data';
 import { voiceFor } from '../../src/scenes/carnival/music/voiceFor';
 import { STAMP_AT_MS, WIN } from '../../src/scenes/carnival/win/win.data';
 import {
@@ -22,9 +22,30 @@ describe("the listening page's Carnival programme", () => {
   const cues = carnivalProgramme(GARDEN_BAR, GARDEN_BEAT);
   const at = (kind: string) => cues.filter((c) => c.kind === kind);
 
-  it('is in time order, and grows the band from one musician to the whole earned band', () => {
+  it("is in time order: a child's pace for four bars (each splash a note), a cascade, two quiet bars, then on again", () => {
     expect(cues.map((c) => c.at)).toEqual([...cues.map((c) => c.at)].sort((a, b) => a - b));
-    expect(at('splat').length).toBeGreaterThanOrEqual(FULL_BAND_BY_SPLATS);
+    const s = stageStarts(GARDEN_BAR);
+    const inBar = (bar: number) =>
+      at('splat').filter(
+        (c) => c.at >= s.waves + bar * GARDEN_BAR && c.at < s.waves + (bar + 1) * GARDEN_BAR,
+      );
+    for (const bar of [0, 1, 2, 3, 7]) {
+      const splats = inBar(bar);
+      expect(splats.length, `bar ${bar}`).toBeGreaterThanOrEqual(1);
+      for (let i = 1; i < splats.length; i++)
+        expect(((splats[i]?.at ?? 0) - (splats[i - 1]?.at ?? 0)) * 1000).toBeGreaterThanOrEqual(
+          THEME.runGapMs,
+        );
+    }
+    const cascade = inBar(4);
+    expect(cascade.length).toBeGreaterThanOrEqual(LAYERS.rushHits);
+    for (let i = 1; i < cascade.length; i++)
+      expect(((cascade[i]?.at ?? 0) - (cascade[i - 1]?.at ?? 0)) * 1000).toBeLessThan(
+        THEME.runGapMs,
+      );
+    expect(inBar(5)).toHaveLength(0);
+    expect(inBar(6)).toHaveLength(0);
+    expect(CARNIVAL_BARS.waves).toBe(8);
     expect(at('clear').map((c) => c.wave)).toEqual([1, 2, 3, 4, 5]);
     expect(at('hurt')).toHaveLength(1);
   });

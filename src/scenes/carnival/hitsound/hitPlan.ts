@@ -1,8 +1,9 @@
 /**
  * The sound of one splash, as layers for `audio/hits/HitVoicePlayer` (pure, unit-tested): its material's
- * voices, the pop and the ting tuned to the chord sounding and a tone higher for each link of the chain,
- * big things lower with a thump, small ones higher, a bullseye with a ting, a splash that does not
- * finish its target a little softer, and a stronger launcher a bigger splash (`power`).
+ * voices, the pop and the ting on the note of the tune the splash plays (`note`, when the band gave one: one
+ * hit, one note), else tuned to the chord sounding and a tone higher for each link of the chain, big things
+ * lower with a thump, small ones higher, a bullseye with a ting, a splash that does not finish its target a
+ * little softer, and a stronger launcher a bigger splash (`power`).
  */
 
 import { mixLayers, peakOf, voiceSamples } from '../../../audio/hits/hitSynth';
@@ -34,6 +35,8 @@ export interface HitAsk {
   readonly chord: readonly number[];
   /** The launcher's weight, 0 (the first) to 1 (the best): a little louder and heavier (`launcherPower`). */
   readonly power?: number;
+  /** The MIDI note of the tune this splash plays: the pop and the ting sound its pitch, each in its own register. */
+  readonly note?: number;
 }
 
 const FALLBACK_CLASSES = [0, 4, 7];
@@ -79,6 +82,12 @@ export function sizeShiftOf(size: number): number {
   return 0;
 }
 
+/** `note`'s pitch class in the octave at or above `floor`, an octave lower when that would be above `top`. */
+export function inRegister(note: number, floor: number, top: number): number {
+  const m = floor + ((((note - floor) % SEMITONES) + SEMITONES) % SEMITONES);
+  return m > top ? m - SEMITONES : m;
+}
+
 /** The playback rate that takes a pitched voice drawn at `refMidi` to `midi`. */
 export function rateFor(midi: number, refMidi: number): number {
   return clampRate(2 ** ((midi - refMidi) / SEMITONES));
@@ -98,17 +107,15 @@ export function planHit(ask: HitAsk): HitLayer[] {
   const brighten =
     (1 + HIT_CHAIN.ratePerLink * links) *
     (big ? HIT_SIZE.bigSplatRate : small ? HIT_SIZE.smallSplatRate : 1);
-  const popLadder = toneLadder(
-    ask.chord,
-    sound.popFloor + sizeShiftOf(ask.size),
-    HIT_CHAIN.steps,
-    HIT_CHAIN.popTop,
-  );
-  const popMidi = chainTone(popLadder, ask.chain);
-  const tingMidi = chainTone(
-    toneLadder(ask.chord, HIT_TING.floor, HIT_TING.steps, HIT_TING.top),
-    ask.chain,
-  );
+  const popFloor = sound.popFloor + sizeShiftOf(ask.size);
+  const popMidi =
+    ask.note === undefined
+      ? chainTone(toneLadder(ask.chord, popFloor, HIT_CHAIN.steps, HIT_CHAIN.popTop), ask.chain)
+      : inRegister(ask.note, popFloor, HIT_CHAIN.popTop);
+  const tingMidi =
+    ask.note === undefined
+      ? chainTone(toneLadder(ask.chord, HIT_TING.floor, HIT_TING.steps, HIT_TING.top), ask.chain)
+      : inRegister(ask.note, HIT_TING.floor, HIT_TING.top);
   const pitch = (voice: 'pop' | 'ting'): number =>
     rateFor(voice === 'pop' ? popMidi : tingMidi, HIT_RECIPES[voice].refMidi ?? SEMITONES * 6);
   const layers: HitLayer[] = sound.layers.map((l) => ({

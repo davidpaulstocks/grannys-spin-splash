@@ -2,7 +2,7 @@
 
 import type { MusicMode } from './musicRules';
 
-/** One note the music sounded, for the debug read-out. */
+/** One note the music sounded, for the debug read-out (`tone` is the pitch for a note of the tune, else a chord tone). */
 export interface NoteRecord {
   readonly what: string;
   readonly tone: number;
@@ -32,5 +32,13 @@ export interface MusicDebug {
   readonly mode: MusicMode;
   readonly bossShare: number | null;
   readonly lowPower: boolean;
+  /** The band's layers, how many play now, and how many are kept for the world (`LiveBand`). */
+  readonly layers: number;
+  readonly live: number;
+  readonly floor: number;
+  /** The seat whose instrument the player's tune is played on (-1 when none carries a tune). */
+  readonly lead: number;
+  /** How many notes of the theme the player has played. */
+  readonly tune: number;
   readonly notes: readonly NoteRecord[];
 }

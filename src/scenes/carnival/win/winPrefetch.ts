@@ -18,6 +18,7 @@ import { prizeOn } from '../verb/verbArms';
 import { journeyIndex } from './journeyRules';
 import { WIN_PREFETCH_MS } from './win.data';
 import { bakeWinArt } from './winArt';
+import { runWarm } from '../warm/warmRun';
 import {
   BUS_PICTURE,
   journeyPicture,
@@ -55,9 +56,12 @@ export function winPictures(placeId: string): Picture[] {
 export function prefetchWinArt(scene: Phaser.Scene, placeId: string): void {
   scene.time.delayedCall(WIN_PREFETCH_MS, () => {
     if (!scene.sys.isActive()) return;
-    bakeWinArt(scene);
-    bakeFreedArt(scene);
-    bakeBlots(scene);
+    // A bake a frame (the three together were one 32 ms frame mid-wave on a phone slowed four times).
+    runWarm(scene, [
+      { name: 'win art', run: () => bakeWinArt(scene) },
+      { name: 'freed art', run: () => bakeFreedArt(scene) },
+      { name: 'blots', run: () => bakeBlots(scene) },
+    ]);
     let queued = false;
     for (const p of winPictures(placeId))
       addPictureDecoded(scene, p.key, p.path, () => {

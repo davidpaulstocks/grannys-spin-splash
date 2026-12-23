@@ -94,6 +94,13 @@ export class Reticle {
     for (const i of [this._glow, this._zone, this._ring, this._dot]) i.setVisible(false);
   }
 
+  /** Only the splash's dashed zone (a locked aim during a power shot: the brackets are the mark). */
+  zoneOnly(f: ReticleFrame): void {
+    this.hide();
+    this.show(f);
+    for (const i of [this._glow, this._ring, this._dot]) i.setVisible(false);
+  }
+
   destroy(): void {
     for (const i of [this._glow, this._zone, this._ring, this._dot]) i.destroy();
   }

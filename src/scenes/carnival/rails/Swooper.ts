@@ -1,13 +1,15 @@
 /**
  * One swooper: a big caricature of a musician (a bandleader holding its instrument) flying a planned
  * path across the stage on a gold glow. It starts mute and grumpy, a pencil sketch; each hit makes it
- * play more (it turns to colour, moves wilder, a ring fills round it); full before it leaves means a
- * solo and a flourish exit; miss it and it sulks off. A warning arrow shows where it will enter.
+ * play more (it turns to colour, moves wilder, a ring fills round it) and counts toward its cap
+ * (`hitcap/`: 2 to 4 splashes, never fading); the last one is its solo and it spins off the stage,
+ * gone for good; miss it and it sulks off. A warning arrow shows where it will enter.
  */
 
 import type Phaser from 'phaser';
 
 import { BAKED_SCALE } from '../../../utils/bake';
+import { view } from '../../../utils/view';
 import type { Hittable } from '../CarnivalFire';
 import type { Pt } from './railRules';
 import {
@@ -21,29 +23,21 @@ import {
   TRAIL_DOTS,
   TRAIL_GAP_PX,
   WARN_MS,
-  WIN_EXIT_SPEED,
 } from './swoop.data';
+import { entryPoint, leadPoint, swoopAt, swoopHitRadius, type SwoopPlan } from './swoopRules';
 import {
-  entryPoint,
-  isFull,
-  leadPoint,
-  playDown,
-  playUp,
-  swoopAt,
-  swoopHitRadius,
-  type SwoopPlan,
-} from './swoopRules';
-import {
-  ARROW_HALF,
   ARROW_KEY,
   AURA_BASE_R,
   AURA_KEY,
   bakeSwoopArt,
   drawFillRing,
+  drawWarning,
   motionStrength,
   swooperPose,
   type SwoopMotion,
 } from './swooperArt';
+import { hitCapCut, swoopCap } from '../hitcap/hitCapRules';
+import { spinOffLook, startSpinOff, stepSpinOff, type SpinOff } from '../hitcap/spinOff';
 
 const DEPTH = 12;
 const GREY = 0x9a9aa6;
@@ -55,6 +49,11 @@ export class Swooper {
   phase: SwoopPhase = 'warn';
   play = 0;
   won = false;
+  /** Splashes taken, and how many send it off (its cap, set as it is made). */
+  hits = 0;
+  readonly cap: number;
+  /** Its spin-off once its last splash has landed. */
+  off: SpinOff | null = null;
   x: number;
   y: number;
   readonly hit: Hittable;
@@ -87,12 +86,13 @@ export class Swooper {
     private readonly _keys: { happy: string; sketch: string },
     readonly seat: number | null,
     readonly motion: SwoopMotion,
-    private readonly _place: number,
+    place: number,
     id: number,
     private readonly _edge: { left: number; right: number },
     ref: unknown,
   ) {
     bakeSwoopArt(_scene);
+    this.cap = swoopCap(place, hitCapCut());
     this._entry = entryPoint(plan, _edge);
     const start = swoopAt(plan, 0);
     this.x = start.x;
@@ -152,17 +152,19 @@ export class Swooper {
     return { id: this.hit.id, t: { x: p.x, y: p.y, r: this.hitR * ASSIST_SCALE } };
   }
 
-  /** A bolt struck it: it plays more. Returns whether this hit brought it to a full solo. */
+  /** A bolt struck it: one more splash toward its cap (it never fades back). Returns whether this was its last. */
   strike(): boolean {
-    const was = isFull(this.play);
-    this.play = playUp(this.play, this._place);
+    if (this.won || this.hits >= this.cap) return false;
+    this.hits++;
+    this.play = (FULL_PLAY * this.hits) / this.cap;
     this._pulse = 1;
-    return !was && isFull(this.play);
+    return this.hits >= this.cap;
   }
 
-  /** The solo: it speeds out with a flourish. */
-  win(): void {
+  /** The solo: it spins off the stage, up and away, and is gone for good. */
+  win(centreX: number): void {
     this.won = true;
+    this.off = startSpinOff(this.x, this.y, centreX, this.plan.dir);
   }
 
   /** The boss or the cage's last stand is here: it fades away at once (asked every frame: only the first starts the fade). */
@@ -188,8 +190,8 @@ export class Swooper {
       return;
     }
     if (this.phase !== 'fly') return;
-    this._u += (dtS / this.plan.durS) * (this.won ? WIN_EXIT_SPEED : 1);
-    this.play = playDown(this.play, dtS);
+    if (this.off) return this._spinOff(this.off, dtS);
+    this._u += dtS / this.plan.durS;
     const p = swoopAt(this.plan, this._u);
     this._trailAcc += Math.hypot(p.x - this.x, p.y - this.y);
     this.x = p.x;
@@ -203,6 +205,14 @@ export class Swooper {
       this.phase = 'done';
       this.missed = !this.won;
     }
+    this._draw();
+  }
+
+  private _spinOff(off: SpinOff, dtS: number): void {
+    if (stepSpinOff(off, dtS, view.top, this.plan.r * 2)) this.phase = 'done';
+    this.x = this.hit.x = off.x;
+    this.y = this.hit.y = off.y;
+    this._dropTrail();
     this._draw();
   }
 
@@ -240,14 +250,15 @@ export class Swooper {
       this.play,
       sad,
     );
-    const hop = 1 + 0.22 * this._pulse;
+    const off = this.off ? spinOffLook(this.off.t) : null;
+    const hop = (1 + 0.22 * this._pulse) * (off?.scale ?? 1);
     const useSketch = this._hasSketch && (sad > 0 || !colourful);
     this._body
       .setTexture(useSketch ? this._keys.sketch : this._keys.happy)
       .setPosition(this.x, this.y + pose.dy)
       .setVisible(flying)
-      .setAlpha(alpha)
-      .setRotation(pose.rot + sad * 0.35)
+      .setAlpha(alpha * (off?.alpha ?? 1))
+      .setRotation(pose.rot + sad * 0.35 + (this.off?.rot ?? 0))
       .setScale(this._fit * pose.sx * hop, this._fit * pose.sy * hop * (1 - 0.12 * sad));
     if (!this._hasSketch && !colourful) this._body.setTint(GREY);
     else this._body.clearTint();
@@ -256,7 +267,7 @@ export class Swooper {
     this._aura
       .setPosition(this.x, this.y)
       .setScale(BAKED_SCALE * ((r * 1.5) / AURA_BASE_R) * pulse)
-      .setAlpha(alpha * charge * 0.7)
+      .setAlpha(alpha * charge * 0.7 * (off?.alpha ?? 1))
       .setVisible(flying);
     this._ring.setPosition(this.x, this.y).setVisible(flying);
     this._drawRing(alpha);
@@ -264,19 +275,7 @@ export class Swooper {
     this._peek.setVisible(warn && !this._retreating);
     if (warn) {
       const f = 1 - this._warnMs / WARN_MS;
-      const dir = this.plan.dir;
-      const ex = dir > 0 ? this._edge.left + ARROW_HALF + 12 : this._edge.right - ARROW_HALF - 12;
-      this._arrow
-        .setPosition(ex + dir * 10 * Math.sin(this._t * 14), this._entry.y)
-        .setScale(BAKED_SCALE * (2.1 + 0.25 * Math.sin(this._t * 14)) * (0.75 + 0.25 * f))
-        .setFlipX(dir < 0)
-        .setAlpha(0.6 + 0.4 * Math.sin(this._t * 14) ** 2);
-      const peekH = r * 1.3 * (0.6 + 0.4 * f);
-      this._peek
-        .setPosition(ex + dir * (ARROW_HALF + peekH * 0.5), this._entry.y - 6)
-        .setScale(peekH / Math.max(1, this._peek.frame.height))
-        .setAlpha(0.35 + 0.65 * f)
-        .setRotation(0.12 * Math.sin(this._t * 12));
+      drawWarning(this._arrow, this._peek, this._edge, this._entry.y, this.plan.dir, r, f, this._t);
     }
     for (const dot of this._trail) {
       if (!dot.visible) continue;

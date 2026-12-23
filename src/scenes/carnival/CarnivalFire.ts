@@ -18,10 +18,12 @@ import { homedAngle, hopToNext } from './launchers/flightSteer';
 import { setBandLauncher } from './rig/band/bandLauncher';
 import { LauncherFx } from './launchers/LauncherFx';
 import { launcherFor } from './launchers/launcherRules';
+import { setHitCapStage } from './hitcap/hitCapRules';
 import type { LauncherSpec } from './launchers/launcher.types';
 import { BoltLook } from './projlook/BoltLook';
 import { RARITY_ORDER } from '../../entities/gun/gun.types';
 import { launcherDef } from './launchers/launcherDefs';
+import { placeOf, withShot } from './impact/hitFreeze';
 
 export type { Bolt, FireHost, Hittable, ShotOptions };
 
@@ -37,6 +39,8 @@ export class CarnivalFire {
   onStep: ((x0: number, y0: number, x1: number, y1: number, a: number, s: number) => void) | null =
     null;
   onLand: ((x: number, y: number) => void) | null = null;
+  /** A bomb landed on nothing (the juice's near-miss glint listens). */
+  onMiss: ((x: number, y: number) => void) | null = null;
   /** Where bursts, stains and trails are made (the scene sets it). */
   water: WaterFx | null = null;
   /** The equipped blaster's water colour. */
@@ -93,11 +97,14 @@ export class CarnivalFire {
     if (!gun) return;
     const rarityRank = RARITY_ORDER.indexOf(gun.rarity);
     this.launcher = launcherFor({ id: gun.id, rarityRank, powerRating: gun.powerRating });
+    setHitCapStage(this.launcher.stage);
     setBandLauncher(gun.id);
     // The bomb's own tuned colour is also its splash's, so the two always match.
     this.bombTint = this._look.use({ ...gun, rarityRank });
     this._lfx?.destroy();
     this._lfx = new LauncherFx(this._scene, this._host);
+    // A press under way when the launcher changes is read afresh with the new one (never left stuck).
+    this.scheme.launcherChanged();
   }
 
   /** The hosts' view of the scene (what a bolt may hit, where it leaves). */
@@ -214,7 +221,8 @@ export class CarnivalFire {
         b.hits.add(best.h.id);
         b.onlyId = undefined;
         this._burst(b, best.h, px, py);
-        this._host.onHit(best.h, b, best.off, px, py);
+        const hit = best;
+        withShot(placeOf(b), () => this._host.onHit(hit.h, b, hit.off, px, py));
         b.x = px;
         b.y = py;
         this._lfx?.impact(b, px, py, things, this._tintFor(b.tier));
@@ -228,6 +236,7 @@ export class CarnivalFire {
         if (b.left <= 0.5) {
           const tint = this._tintFor(b.tier);
           this.water?.miss(b.x, b.y, tint, b.size);
+          this.onMiss?.(b.x, b.y);
           this._lfx?.impact(b, b.x, b.y, things, tint);
           if (b.floorBounce && b.ricochets > 0 && hopToNext(b, things, BOLT_OVERSHOOT))
             b.ricochets--;

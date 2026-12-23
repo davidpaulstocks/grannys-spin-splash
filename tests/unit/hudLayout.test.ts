@@ -11,6 +11,7 @@ import {
   hudRects,
   launcherLayout,
   pauseLayout,
+  pauseRect,
   type HudRect,
   type HudView,
 } from '../../src/scenes/carnival/hud/hudLayout';
@@ -111,15 +112,21 @@ describe('the Carnival HUD: three groups, nothing touching', () => {
 });
 
 describe('the pause button', () => {
-  it('has a face of 44 CSS px and a press zone of 64 CSS px on every screen, clear of the notch', () => {
+  it('is tucked in the top-left corner: a face of 36 CSS px (smaller than the old 44: it is a held button, tucked away on purpose) in a zone of about 48 to 52 CSS px, clear of the notch', () => {
     for (const [w, h] of SCREENS) {
       const v = viewOf(w, h);
       const css = w / v.width;
-      const landscapeFull = !v.portrait ? 1 : css;
+      const scale = !v.portrait ? 1 : css;
       const p = pauseLayout(v);
-      expect(p.size * landscapeFull, `${w}x${h} face`).toBeGreaterThanOrEqual(43.5);
-      expect(p.zone * landscapeFull, `${w}x${h} zone`).toBeGreaterThanOrEqual(63.5);
-      expect(p.y - p.size / 2).toBeGreaterThanOrEqual(v.top + (v.portrait ? NOTCH : 0));
+      expect(p.size * scale, `${w}x${h} face`).toBeGreaterThanOrEqual(35.5);
+      expect(p.zone * scale, `${w}x${h} zone`).toBeGreaterThanOrEqual(46);
+      // On a phone the zone stays small so taps near it are not eaten (a tablet's is bigger, its screen is).
+      if (w < 500) expect(p.zone * scale, `${w}x${h} zone`).toBeLessThanOrEqual(56);
+      const z = pauseRect(v);
+      expect(z.y).toBeGreaterThanOrEqual(v.top + (v.portrait ? NOTCH : 0));
+      // Tucked: within about 12 CSS px of the left edge and the top line.
+      expect((z.x - v.left) * scale, `${w}x${h} margin`).toBeGreaterThanOrEqual(7);
+      if (w < 500) expect((z.x - v.left) * scale, `${w}x${h} margin`).toBeLessThanOrEqual(12);
     }
   });
 });

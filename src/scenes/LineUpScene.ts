@@ -1,23 +1,21 @@
 /**
- * The Line-Up (docs/CARNIVAL_LAUNCHER_COLLECTION_STRATEGY.md section 8, approved 2026-12-23): all
- * ninety launchers standing in one row at their true relative sizes, owned ones in colour, the next
- * three ghosts, the rest dark shapes, "N/90" at the top. A light overlay opened from the pip beside the
- * gold bar (`carnival/lineup/openLineUp.ts`) over the paused Carnival: swipe the row, tap a launcher to
- * see it in the panel, tap the green tick to put an owned one in her hands, tap a tier dot to jump.
- * It never opens by itself and is never a step on the way to play. Registered on demand, not in main.ts.
+ * The Line-Up: every launcher, picture first (redesigned 2026-12-23 after the owner found the row of
+ * tier dots and pips confusing: "It's nice to see the full range of guns, but it's not very
+ * intuitive"). A light overlay over the paused Carnival, opened by holding the pip under the next
+ * launcher's ring (`carnival/lineup/LineUpPip.ts`, `openLineUp.ts`). One big card in the middle and
+ * its neighbours either side: swipe them, or press the big arrows, which hop between the launchers
+ * owned and the next one. It opens on the one in her hands. Owned: full colour, the green tick puts
+ * it in her hands. The next: filling with colour, its gold bar, and (when a video can be shown) a
+ * gold clapperboard that wins it. The rest: dark shapes with padlocks. Rarity is the frame's colour.
+ * The "best one" button puts the best launcher owned in her hands in one tap. Opening is a burst out
+ * of the pip (`lineup/lineUpIntro.ts`). Never opens by itself. Registered on demand, not in main.ts.
  */
 
 import Phaser from 'phaser';
 
 import { fitCameraToLogicalSize } from '../config';
 import { saveManager } from '../systems/SaveManager';
-import { createIconButton } from '../ui/IconButton';
-import { rarityColour } from '../ui/gunRarity';
-import { drawBackIcon } from '../ui/icons';
-import { BACK_DIAMETER } from '../ui/menu/menuFrame';
-import { flingAfter, flingStart, isTap } from '../ui/swipe/swipeScroll';
-import { COLOUR, COLOUR_HEX } from '../utils/colour';
-import { textStyle } from '../utils/typography';
+import { COLOUR } from '../utils/colour';
 import {
   COVER_HEIGHT,
   COVER_LEFT,
@@ -26,45 +24,42 @@ import {
   onViewChange,
   view,
 } from '../utils/view';
-import { TIERS } from './carnival/launchers/catalog.data';
-import { CARNIVAL_LADDER, LAUNCHER_CATALOG } from './carnival/launchers/catalogRules';
+import { CARNIVAL_LADDER } from './carnival/launchers/catalogRules';
+import { clapperNow, launcherAfterAd } from './carnival/lineup/launcherAd';
+import { bakeLauncherRays } from './carnival/prize/prizeArt';
 import { priceOf } from './carnival/shop/launcherEconomy';
-import {
-  clampRowScroll,
-  lineUpLayout,
-  panelLayout,
-  scrollToCell,
-  cellAt,
-  type LineUpLayout,
-} from './lineup/lineUpLayout';
-import { LineUpPanel } from './lineup/LineUpPanel';
-import { LineUpRow } from './lineup/LineUpRow';
-import { lineUpState, type LineUpState } from './lineup/lineUpState';
+import { LineUpArt } from './lineup/lineUpArt';
+import { bakeCardArt } from './lineup/lineUpCardArt';
+import { LineUpCarousel } from './lineup/LineUpCarousel';
+import { LineUpControls } from './lineup/LineUpControls';
+import { INTRO } from './lineup/lineUpIntro';
+import { lineUpLayout, type LineUpLayout } from './lineup/lineUpLayout';
+import { sparkleAt } from './lineup/lineUpSparkle';
+import { lineUpState, stepStop, type LineUpState } from './lineup/lineUpState';
 
 export const LINEUP_KEY = 'LineUpScene';
 
-/** What the opener hands over: the gold held now (not yet banked), and what to do on closing. */
+/** What the opener hands over: the gold held now (not yet banked), where it was opened from, and what to do on closing. */
 export interface LineUpData {
   readonly gold: number;
+  /** The pip that was held: the cards burst out of it. */
+  readonly from?: { readonly x: number; readonly y: number };
   /** Called once as it closes, with the launcher put in her hands (null when unchanged). */
   readonly onClose: (equipped: string | null) => void;
 }
 
-const DIM_ALPHA = 0.8;
-const DOT_R = 34;
-const DRAG_SPEED_SMOOTH = 0.3;
+const DIM_ALPHA = 0.82;
 
 export class LineUpScene extends Phaser.Scene {
   private _data!: LineUpData;
   private _l!: LineUpLayout;
   private _state!: LineUpState;
-  private _row!: LineUpRow;
-  private _panel!: LineUpPanel;
-  private _offset = 0;
-  private _speed = 0;
-  private _drag: { x0: number; y0: number; last: number; at: number; moved: boolean } | null = null;
+  private _art!: LineUpArt;
+  private _carousel!: LineUpCarousel;
+  private _controls!: LineUpControls;
   private _equipped: string | null = null;
   private _closed = false;
+  private _armAt = 0;
 
   constructor() {
     super(LINEUP_KEY);
@@ -75,47 +70,44 @@ export class LineUpScene extends Phaser.Scene {
     this._closed = false;
     this._equipped = null;
     fitCameraToLogicalSize(this);
-    this.add
+    bakeLauncherRays(this);
+    bakeCardArt(this);
+    const dim = this.add
       .rectangle(COVER_LEFT, COVER_TOP, COVER_WIDTH, COVER_HEIGHT, COLOUR.ink, DIM_ALPHA)
       .setOrigin(0)
-      .setInteractive();
+      .setAlpha(0);
+    this.tweens.add({ targets: dim, alpha: 1, duration: INTRO.dimMs });
     this._state = this._read();
-    this._l = lineUpLayout(
-      view,
-      LAUNCHER_CATALOG.map((r) => r.scale),
-      TIERS.length,
-    );
-    createIconButton(this, {
-      x: this._l.back.x,
-      y: this._l.back.y,
-      diameter: BACK_DIAMETER,
-      icon: (g, size, colour) => drawBackIcon(g, size, colour),
-      onClick: () => this._close(),
-    }).setDepth(10);
-    this.add
-      .text(
-        this._l.count.x,
-        this._l.count.y,
-        `${this._state.ownedCount}/${this._state.total}`,
-        textStyle('displayL', COLOUR_HEX.sunnyGold, COLOUR_HEX.ink),
-      )
-      .setOrigin(0.5)
-      .setDepth(10);
-    this._panel = new LineUpPanel(this, this._l.panel, panelLayout(this._l.panel), (id) =>
-      this._use(id),
-    );
-    this._row = new LineUpRow(this, this._l, this._state);
-    this._dots();
-    this._select(this._state.focus);
-    this._offset = scrollToCell(this._l, this._state.focus);
-    this._row.scrollTo(this._offset);
-    this._input();
+    this._l = lineUpLayout(view);
+    this._art = new LineUpArt(this);
+    this._controls = new LineUpControls(this, this._l, {
+      close: () => this._close(),
+      goTo: (i) => this._carousel.goTo(i),
+      equip: (id) => this._use(id),
+      clapper: () => clapperNow(this._state.nextId),
+      watch: (id) => void this._watch(id),
+    });
+    this._carousel = new LineUpCarousel(this, this._l, this._state, this._art, this._state.focus);
+    this._carousel.onCentre = (i) => this._controls.show(this._state, i);
+    this._carousel.onTapMiddle = (i) => {
+      const e = this._state.entries[i];
+      if (e?.state === 'owned' && !e.equipped) this._use(e.id);
+    };
+    this._controls.show(this._state, this._carousel.centre);
+    this._opening(data.from ?? this._l.count);
+    // The finger that held the pip is still down: nothing here answers until it has let go and the burst has landed.
+    this.input.enabled = false;
+    this._armAt = this.time.now + INTRO.doneMs;
     this.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.ESC).on('up', () => this._close());
+    const keys = this.input.keyboard;
+    keys?.addKey(Phaser.Input.Keyboard.KeyCodes.LEFT).on('down', () => this._arrow(-1));
+    keys?.addKey(Phaser.Input.Keyboard.KeyCodes.RIGHT).on('down', () => this._arrow(1));
     const off = onViewChange(() => this._close());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       off();
-      this._row.destroy();
-      this._panel.destroy();
+      this._carousel.destroy();
+      this._controls.destroy();
+      this._art.release();
     });
   }
 
@@ -130,103 +122,71 @@ export class LineUpScene extends Phaser.Scene {
     });
   }
 
-  /** The nine tier dots: each jumps the row to its tier's first launcher. */
-  private _dots(): void {
-    for (const d of this._l.dots) {
-      const t = TIERS[d.tier];
-      if (!t) continue;
-      const g = this.add.graphics().setDepth(8);
-      g.fillStyle(COLOUR.ink, 1).fillCircle(d.x, d.y, DOT_R + 4);
-      g.fillStyle(rarityColour(t.rarity), 1).fillCircle(d.x, d.y, DOT_R);
-      for (let p = 0; p <= d.tier; p++) {
-        const a = (p / (d.tier + 1)) * Math.PI * 2 - Math.PI / 2;
-        g.fillStyle(COLOUR.cloud, 1).fillCircle(d.x + Math.cos(a) * 18, d.y + Math.sin(a) * 18, 4);
-      }
-      const first = TIERS[d.tier - 1]?.lastOrder ?? 0;
-      this.add
-        .zone(d.x, d.y, 96, 96)
-        .setDepth(9)
-        .setInteractive()
-        .on('pointerup', () => {
-          this._speed = 0;
-          this.tweens.addCounter({
-            from: this._offset,
-            to: scrollToCell(this._l, first + 1),
-            duration: 350,
-            ease: 'Quad.Out',
-            onUpdate: (tw) => this._scroll(tw.getValue() ?? 0),
-          });
-          this._select(first);
-        });
-    }
-  }
-
-  /** Swiping the row (a drag scrolls it, a flick carries on, a tap chooses). */
-  private _input(): void {
-    const r = this._l.row;
-    const inRow = (p: Phaser.Input.Pointer): boolean =>
-      p.worldX >= r.x && p.worldX <= r.x + r.width && p.worldY >= r.y && p.worldY <= r.y + r.height;
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      if (!inRow(p)) return;
-      this._speed = 0;
-      this._drag = { x0: p.worldX, y0: p.worldY, last: p.worldX, at: this.time.now, moved: false };
-    });
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      const d = this._drag;
-      if (!d || !p.isDown) return;
-      const dx = p.worldX - d.last;
-      const dt = Math.max(1, this.time.now - d.at);
-      this._speed = this._speed * DRAG_SPEED_SMOOTH + (-dx / dt) * (1 - DRAG_SPEED_SMOOTH);
-      d.last = p.worldX;
-      d.at = this.time.now;
-      if (!isTap(p.worldX - d.x0, p.worldY - d.y0)) d.moved = true;
-      this._scroll(this._offset - dx);
-    });
-    this.input.on('pointerup', (p: Phaser.Input.Pointer) => {
-      const d = this._drag;
-      this._drag = null;
-      if (!d) return;
-      if (!d.moved && isTap(p.worldX - d.x0, p.worldY - d.y0)) {
-        this._speed = 0;
-        const i = cellAt(this._l, this._offset + p.worldX - r.x);
-        if (i >= 0) this._tap(i);
-      } else this._speed = flingStart(this._speed);
+  /** The burst out of the pip, the buttons popping in, the newest launcher's sparkle. */
+  private _opening(from: { readonly x: number; readonly y: number }): void {
+    this._carousel.playIntro({ x: from.x, y: from.y });
+    // Buttons pop in; words and the ribbon fade in where they stand.
+    const all = [...this._controls.fixed, ...this._controls.parts];
+    const pop = all.filter((o) => o instanceof Phaser.GameObjects.Container);
+    const fade = all.filter((o) => !(o instanceof Phaser.GameObjects.Container));
+    for (const o of pop) (o as Phaser.GameObjects.Container).setScale(0);
+    for (const o of fade) (o as unknown as Phaser.GameObjects.Components.Alpha).setAlpha(0);
+    const tween = { delay: INTRO.controlsAtMs, duration: INTRO.doneMs - INTRO.controlsAtMs };
+    this.tweens.add({ targets: pop, scale: 1, ease: 'Back.Out', ...tween });
+    this.tweens.add({ targets: fade, alpha: 1, ...tween });
+    this.time.delayedCall(INTRO.sparkleAtMs, () => {
+      // The newest launcher owned sparkles; when it is off screen, the one in the middle does.
+      const card =
+        this._carousel.card(this._state.best) ?? this._carousel.card(this._carousel.centre);
+      if (card)
+        sparkleAt(this, card.box.x, card.box.y, this._l.size * card.box.scaleX, card.colour);
     });
   }
 
-  override update(_t: number, dt: number): void {
-    if (this._drag || this._speed === 0) return;
-    this._scroll(this._offset + this._speed * dt);
-    this._speed = flingAfter(this._speed, dt);
+  /** The keyboard's arrows do what the big arrows do. */
+  private _arrow(dir: -1 | 1): void {
+    const to = stepStop(this._state, this._carousel.centre, dir);
+    if (to >= 0) this._carousel.goTo(to);
   }
 
-  private _scroll(to: number): void {
-    this._offset = clampRowScroll(this._l, to);
-    this._row.scrollTo(this._offset);
-  }
-
-  private _tap(i: number): void {
-    const e = this._state.entries[i];
-    if (!e) return;
-    if (e.state === 'shadow') this._row.tease(i);
-    this._select(i);
-  }
-
-  private _select(i: number): void {
-    const e = this._state.entries[i];
-    if (e) this._panel.show(e);
-  }
-
-  /** The green tick: launcher `id` goes in her hands (owned only; the save is written now). */
+  /** Launcher `id` goes in her hands (owned only; the save is written now). */
   private _use(id: string): void {
     const save = saveManager.load();
     if (!save.unlockedGuns.includes(id)) return;
     saveManager.save({ ...save, selectedGunId: id });
     this._equipped = id;
-    this._state = this._read();
-    this._row.rebuild(this._state);
+    this._refresh();
     const i = this._state.entries.findIndex((e) => e.id === id);
-    this._select(i);
+    const card = this._carousel.card(i);
+    if (card) sparkleAt(this, card.box.x, card.box.y, this._l.size * card.box.scaleX, card.colour);
+  }
+
+  /** The clapperboard: only a video that was shown wins the launcher; anything else changes nothing. */
+  private async _watch(id: string): Promise<void> {
+    if (!(await launcherAfterAd(id)) || this._closed || !this.sys.isActive()) return;
+    this._equipped = id;
+    this._refresh();
+    const i = this._state.entries.findIndex((e) => e.id === id);
+    this._carousel.goTo(i);
+    this.time.delayedCall(200, () => {
+      const card = this._carousel.card(i);
+      if (card)
+        sparkleAt(this, card.box.x, card.box.y, this._l.size * card.box.scaleX, card.colour);
+    });
+  }
+
+  private _refresh(): void {
+    this._state = this._read();
+    // The carousel tells the buttons about the card in the middle as it rebuilds.
+    this._carousel.refresh(this._state);
+  }
+
+  override update(t: number, dt: number): void {
+    if (!this.input.enabled && t >= this._armAt) {
+      const down = this.input.manager.pointers.some((p) => p?.isDown);
+      if (!down) this.input.enabled = true;
+    }
+    this._carousel.update(dt);
   }
 
   private _close(): void {

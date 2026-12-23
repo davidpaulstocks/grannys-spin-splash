@@ -16,7 +16,8 @@ import {
   type ExpressionInput,
 } from '../../src/scenes/carnival/music/expressionRules';
 import { EXPRESSION, HURT, JOINED_CHARGE } from '../../src/scenes/carnival/music/music.data';
-import { Ratchet, seatPlan } from '../../src/scenes/carnival/music/musicRules';
+import { LiveBand } from '../../src/scenes/carnival/music/LiveBand';
+import { seatPlan } from '../../src/scenes/carnival/music/musicRules';
 import type { MusicWatch } from '../../src/scenes/carnival/music/musicWatch';
 import type { OrchestraPort } from '../../src/scenes/carnival/music/orchestraPort';
 
@@ -90,16 +91,13 @@ describe('how each musician plays', () => {
 });
 
 describe('the join order', () => {
-  it('records musicians as they join, an instrument hit out of order included', () => {
-    const r = new Ratchet(seatPlan(12, false));
-    r.splat();
-    r.instrument(7);
-    r.splat();
-    r.splat();
-    expect(r.order()).toEqual([0, 7, 1]);
-    const again = new Ratchet(seatPlan(12, false));
-    again.restore(r.save());
-    expect([...again.order()].sort((a, b) => a - b)).toEqual([0, 1, 7]);
+  it('is the layers in order (the lead left out), then the instruments that joined by being hit', () => {
+    const band = new LiveBand(seatPlan(12, false), 2);
+    band.instrument(11);
+    expect(band.joinOrder()).toEqual([0, 1, 3, 4, 5, 6, 7, 8, 9, 11]);
+    const again = new LiveBand(seatPlan(12, false), 2);
+    again.restore(band.save());
+    expect(again.joinOrder()).toEqual(band.joinOrder());
   });
 });
 
@@ -173,15 +171,23 @@ describe('the music over a scripted world: expression, hurts and the burst', () 
       clock.now += 50;
       m.update([], hush, 0, { ...WATCH, ...watch });
     };
-    return { p, m, clock, frame };
+    /** `splashes` quick splashes, then frames to the next bar line of the Garden (2.5 s). */
+    const bar = (splashes: number, watch: Partial<MusicWatch> = {}) => {
+      for (let i = 0; i < splashes; i++) {
+        m.splat(clock.now, BUNNY);
+        frame(watch);
+      }
+      for (let t = splashes * 50; t < 2500; t += 50) frame(watch);
+    };
+    return { p, m, clock, frame, bar };
   }
 
   it('a lost heart sends the newest musician away for two bars; it comes back with its call', () => {
-    const { p, m, clock, frame } = world();
-    for (let i = 0; i < 12; i++) {
-      m.splat(clock.now, BUNNY);
-      frame();
-    }
+    const { p, m, frame } = world();
+    // Two waves cleared keep two layers, so the band stays while the heart is lost and the bars go by.
+    frame({ wave: 1, beat: 'clear' });
+    frame({ wave: 2, beat: 'clear' });
+    frame();
     const before = m.debug().charges;
     expect(before.replace(/0/g, '').length).toBe(4);
     frame({ hearts: 2 });
@@ -195,14 +201,12 @@ describe('the music over a scripted world: expression, hurts and the burst', () 
     for (let t = 0; t < 2000; t += 50) frame({ hearts: 2 });
     expect(m.debug().away).toHaveLength(0);
     expect(p.calls).toContain(newest);
-    expect(m.debug().joined).toBe(before.replace(/[^0]/g, '1'));
+    expect(m.debug().charges.replace(/0/g, '').length).toBe(4);
   });
   it('a knock-out leaves the bed alone; the retry gives the band back exactly as it was', () => {
-    const { p, m, clock, frame } = world();
-    for (let i = 0; i < 12; i++) {
-      m.splat(clock.now, BUNNY);
-      frame();
-    }
+    const { p, m, frame, bar } = world();
+    bar(1);
+    bar(1);
     const playing = m.debug().playing;
     frame({ hearts: 0, ko: true });
     expect(p.mixes.at(-1)?.every((c) => c === 0)).toBe(true);
@@ -211,8 +215,9 @@ describe('the music over a scripted world: expression, hurts and the burst', () 
     expect(m.debug().playing).toBe(playing);
   });
   it('a streak lifts musicians to their ornaments, and the lift lets go after the streak', () => {
-    const { m, clock, frame } = world();
-    for (let i = 0; i < 60; i++) {
+    const { m, clock, frame, bar } = world();
+    for (let b = 0; b < 4; b++) bar(1);
+    for (let i = 0; i < 20; i++) {
       m.splat(clock.now, BUNNY);
       frame();
     }
@@ -220,31 +225,29 @@ describe('the music over a scripted world: expression, hurts and the burst', () 
     for (let t = 0; t < 3000; t += 50) frame();
     expect(m.debug().charges).not.toContain('o');
     const phone = world(true);
-    for (let i = 0; i < 60; i++) {
+    for (let b = 0; b < 4; b++) phone.bar(1);
+    for (let i = 0; i < 20; i++) {
       phone.m.splat(phone.clock.now, BUNNY);
       phone.frame();
     }
     expect(phone.m.debug().charges).not.toContain('o');
   });
-  it('an idle player hears the band soften; a splat brings it back at once', () => {
-    const { m, clock, frame } = world();
-    for (let i = 0; i < 40; i++) {
-      m.splat(clock.now, BUNNY);
-      frame();
-    }
-    for (let t = 0; t < 5000; t += 50) frame();
-    expect(m.debug().charges.slice(0, 4)).toBe('ffff');
+  it('an idle player hears the kept band soften before the bar lines take the rest away; a splat brings it back', () => {
+    const { m, clock, frame, bar } = world();
+    for (let w = 1; w <= 3; w++) frame({ wave: w, beat: 'clear' });
+    for (let b = 0; b < 4; b++) bar(1);
+    for (let t = 0; t < 4500; t += 50) frame();
+    // Two layers kept for the world (the top two always need the player): four play at their full part; the fifth, sixth on light.
+    expect(m.debug().charges.slice(0, 2)).toBe('ff');
     expect(m.debug().charges).toContain('l');
     m.splat(clock.now, BUNNY);
     frame();
     expect(m.debug().charges).not.toContain('l');
   });
   it('the burst plays the whole band, held back seats too, and the waves cannot take it back', () => {
-    const { p, m, clock, frame } = world();
-    for (let i = 0; i < 12; i++) {
-      m.splat(clock.now, BUNNY);
-      frame();
-    }
+    const { p, m, frame, bar } = world();
+    bar(1);
+    bar(1);
     m.burst(2250);
     frame({ phase: 'boss', bossShare: 0 });
     expect(m.debug().mode).toBe('burst');

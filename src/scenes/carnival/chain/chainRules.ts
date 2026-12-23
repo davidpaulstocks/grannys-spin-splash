@@ -136,6 +136,11 @@ export class ChainBook {
     return out;
   }
 
+  /** How many links chain `chain` has so far (0 when it is over or unknown). */
+  linksOf(chain: number): number {
+    return this._chains.get(chain)?.links ?? 0;
+  }
+
   /** Chains still running (for tests and the debug read-out). */
   get open(): number {
     return this._chains.size;

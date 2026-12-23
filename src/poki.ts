@@ -112,6 +112,11 @@ export async function commercialBreak(beforeAd?: () => void): Promise<void> {
   await s.commercialBreak(beforeAd);
 }
 
+/** Whether the SDK is here to show a rewarded video at all (an ad blocker or an offline page has none): an offer is hidden without it. */
+export function rewardedAvailable(): boolean {
+  return sdk() !== null;
+}
+
 /** Player-initiated rewarded ad, in the form Poki's guide documents. Resolves true only if the video was shown: only then is the reward given. */
 export async function rewardedBreak(beforeAd?: () => void): Promise<boolean> {
   const s = sdk();

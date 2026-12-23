@@ -12,6 +12,7 @@ import type { Reaction } from '../reactions.data';
 import type { FlightState } from '../targetFlight';
 import { IMPACT_TINT } from './impact.data';
 import { bonk } from './bonk';
+import { askHitFreeze } from './hitFreeze';
 import { SENDOFF, SOAK_GOLD } from './soak.data';
 import {
   bonkStep,
@@ -89,7 +90,7 @@ export function sendOff(c: HitCtx, t: CarnivalTarget): Reaction | null {
   c.fx.ring(t.x, t.y, s.ring, SOAK_GOLD);
   c.fx.splash(t.x, t.y, s.drops, 1.2 + 0.5 * s.weight, IMPACT_TINT);
   if (s.bigKick) c.fx.kick(true);
-  c.state.freezeMs = Math.max(c.state.freezeMs, s.stopMs);
+  askHitFreeze(c.state, s.stopMs, c.now());
   bonk(bonkStep(n, n), pan(t.x), true);
   return s.reaction;
 }
