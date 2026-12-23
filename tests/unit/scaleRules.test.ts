@@ -38,12 +38,18 @@ describe('scale classes', () => {
     expect(rigHeightShare(6, false) / RIG_HEIGHT_SHARE).toBeCloseTo(scaleAgainstToday(6), 5);
     expect(rigHeightShare(3, true)).toBe(0.34);
   });
-  it('changes nothing for a launcher whose new art is not in', () => {
+  it('changes nothing for a launcher whose new art is not in, and stands one whose art is in at its class', () => {
     for (const r of LAUNCHER_CATALOG) {
+      if (r.artReady) {
+        expect(rigHeightFor(r.id, true, true), r.id).toBe(rigHeightShare(r.scale, true));
+        expect(rigHeightFor(r.id, false, true), r.id).toBe(rigHeightShare(r.scale, false));
+        continue;
+      }
       expect(rigHeightFor(r.id, true, r.artReady)).toBe(RIG_HEIGHT_SHARE_UPRIGHT);
       expect(rigHeightFor(r.id, false, r.artReady)).toBe(RIG_HEIGHT_SHARE);
     }
     expect(rigHeightFor('macaron_blaster', true, true)).toBe(0.48);
+    expect(rigHeightFor('macaron_blaster', true, false)).toBe(RIG_HEIGHT_SHARE_UPRIGHT);
   });
 });
 
