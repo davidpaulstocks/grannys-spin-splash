@@ -132,10 +132,10 @@ describe('the automatic draw', () => {
 });
 
 describe('the autofire arm', () => {
-  it('is on for everyone unless a test link turns it off', () => {
-    expect(resolveAutofireArm('', true)).toBe('on');
-    expect(resolveAutofireArm('?verb=carnival', true)).toBe('on');
-    expect(resolveAutofireArm('?verb=carnival&arm=autofire:off', true)).toBe('off');
-    expect(resolveAutofireArm('?arm=autofire:off', false)).toBe('on');
+  it('is off for everyone unless a test link turns it on (click and drag-back is the default)', () => {
+    expect(resolveAutofireArm('', true)).toBe('off');
+    expect(resolveAutofireArm('?verb=carnival', true)).toBe('off');
+    expect(resolveAutofireArm('?verb=carnival&arm=autofire:on', true)).toBe('on');
+    expect(resolveAutofireArm('?arm=autofire:on', false)).toBe('off');
   });
 });

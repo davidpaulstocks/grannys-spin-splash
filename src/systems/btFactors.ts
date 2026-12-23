@@ -114,15 +114,15 @@ export function winOn(): boolean {
 
 /**
  * Auto-fire for a mouse (docs/CARNIVAL_CONTROLS.md, "No pressing on desktop"): the launcher throws by
- * itself while the brackets sit on something. Settled, never dealt, so it costs no event name: on for
- * every mouse player, and `?arm=autofire:off` in a test build plays click-to-fire. Touch never has it.
+ * itself while the brackets sit on something. Settled, never dealt, so it costs no event name: OFF by
+ * default (click to throw, drag back for a power shot), and `?arm=autofire:on` in a test build plays auto-fire. Touch never has it.
  */
 export const AUTOFIRE_ARM: ExperimentDef = { name: 'autofire', arms: ['off', 'on'] };
 
-/** The `autofire` arm for an address (pure): a forced arm in a test build, else on. */
+/** The `autofire` arm for an address (pure): a forced arm in a test build, else off (the owner chose click and drag-back after trying both, 2026-12-23). */
 export function resolveAutofireArm(address: string, links: boolean): string {
   const search = links ? address : '';
-  return forcedArms(search, [AUTOFIRE_ARM])[AUTOFIRE_ARM.name] ?? 'on';
+  return forcedArms(search, [AUTOFIRE_ARM])[AUTOFIRE_ARM.name] ?? 'off';
 }
 
 export function autofireOn(): boolean {
