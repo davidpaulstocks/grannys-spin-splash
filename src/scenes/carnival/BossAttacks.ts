@@ -23,6 +23,9 @@ import type { FlightSpec } from './ammo/ammo.types';
 import { aimAllowed, attackPace, landingX } from './jeopardy/jeopardyRules';
 import { activeJeopardy } from './jeopardy/jeopardyRuntime';
 import { playBottom } from './playArea';
+import { guardOpen, guardReset, guardThrown, guardWindup, openMsFor } from './skill/reloadRules';
+import { skillOn } from './skill/currentShot';
+import { BigAttacks } from './bigattack/BigAttacks';
 
 type Launch = MissileLaunch & { aimed?: boolean };
 
@@ -51,6 +54,12 @@ export class BossAttacks {
   private _warnS = 0;
   /** A bomb has been aimed at Granny in this fight. */
   private _aimedYet = false;
+  /** His guard (`skill/`): his weak point is open until his first wind-up and for a while after each attack. */
+  private _guard = guardReset(FIRST_ATTACK_MS);
+  private _ms = 0;
+  /** His lunge and fast shot (`bigattack/`), and the rest after one. */
+  private readonly _big: BigAttacks;
+  private _gapMs = 2000;
 
   constructor(
     private readonly _h: BossHost,
@@ -59,10 +68,37 @@ export class BossAttacks {
     private readonly _moves: BossMoves,
     /** The world's number on the journey, 1-based (the first world's warning has its own floor). */
     private readonly _world: number,
-  ) {}
+  ) {
+    this._big = new BigAttacks(_h, _target, _world);
+  }
 
-  /** The first attack comes `ms` after the boss's clock `now`; nothing already planned is thrown. */
-  reset(at: number): void {
+  /** A hit on him landed: during a big attack's wind-up a drawn-back throw counters it (extra damage returned). */
+  counter(damage: number, px: number, py: number): number {
+    const bonus = this._big.counter(damage, px, py);
+    if (bonus > 0) this._afterBig();
+    return bonus;
+  }
+
+  /** A big attack is due and the air is clear of bombs that can hurt (never two threats at once). */
+  private _bigNow(ms: number): boolean {
+    return !!this._big.due(ms) && !this._pool.list.some((m) => m.on && m.threat);
+  }
+
+  /** A big attack is over (landed, countered or blocked): his weak point opens and the next attack waits its rest. */
+  private _afterBig(): void {
+    this._guard = guardThrown(this._guard, this._ms, openMsFor(this._world - 1));
+    this._attackAt = Math.max(this._attackAt, this._ms + this._gapMs);
+  }
+
+  /** His weak point is uncovered now: quick lobs hurt him and pulled throws hurt him more. */
+  get open(): boolean {
+    return !skillOn() || guardOpen(this._guard, this._ms);
+  }
+
+  /** The first attack comes at `at` on the boss's clock; nothing already planned is thrown (`keepBig`: a lunge or fast shot under way goes on, as at a phase change). */
+  reset(at: number, keepBig = false): void {
+    if (!keepBig) this._big.cancel();
+    if (!this._big.busy) this._guard = guardReset(at);
     this._pending = [];
     this.tell = 0;
     this._attackAt = at;
@@ -72,13 +108,22 @@ export class BossAttacks {
   /** One frame of the fight: `ms` is the fight's clock, `phaseIdx` the boss phase (0 to 2). */
   update(phase: BossPhase, phaseIdx: number, ms: number, dt: number): void {
     const t = this._target;
-    if (this.tell > 0) {
+    this._ms = ms;
+    this._gapMs = phase.gapMs;
+    if (this._big.busy) {
+      if (this._big.update(dt)) this._afterBig();
+    } else if (this.tell > 0) {
       this.tell -= dt * 1000;
       t.tell = Math.floor(ms / 90) % 2 === 0;
       if (this.tell <= 0) {
         t.tell = false;
         if (this._now) this._launch(this._now, phaseIdx);
+        this._guard = guardThrown(this._guard, ms, openMsFor(this._world - 1));
       }
+    } else if (ms >= this._attackAt && this._pending.length === 0 && this._bigNow(ms)) {
+      const total = this._big.start(this._big.due(ms) ?? 'lunge', ms);
+      this._guard = guardWindup(this._guard, ms);
+      this._attackAt = ms + total + phase.gapMs;
     } else if (ms >= this._attackAt && this._pending.length === 0) {
       const a = pickAttack(phase, this._last, this._h.rng);
       const j = activeJeopardy();
@@ -100,6 +145,7 @@ export class BossAttacks {
       playRecipe(HEAT_SOUND.windup, 1, (t.x - view.centreX) / (view.width / 2));
       this._moves.windup(pace.tellMs);
       this._attackAt = ms + phase.gapMs + pace.tellMs;
+      this._guard = guardWindup(this._guard, ms);
     }
     this._clock += dt;
     for (let i = this._pending.length - 1; i >= 0; i--) {

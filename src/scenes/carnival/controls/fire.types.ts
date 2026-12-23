@@ -3,6 +3,7 @@
 import type Phaser from 'phaser';
 
 import type { AssistTarget } from '../powerRules';
+import type { Shot } from '../skill/shotRules';
 
 /** Something a bolt can hit this frame: a target or a boss missile. */
 export interface Hittable {
@@ -48,6 +49,8 @@ export interface Bolt {
   shake?: number;
   /** Flight since the last trail drop, px. */
   trailAcc?: number;
+  /** The throw it came from: a quick lob, a pull or a PERFECT (`skill/`); null for older paths. */
+  shot?: Shot | null;
   hits: Set<number>;
 }
 
@@ -97,4 +100,6 @@ export interface ShotOptions {
   exact?: boolean;
   /** No sound, kick or begin: a bolt of a fan beyond the first. */
   quiet?: boolean;
+  /** The kind of throw (`skill/shotRules.ts`). */
+  shot?: Shot | undefined;
 }

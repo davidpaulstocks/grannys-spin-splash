@@ -20,6 +20,7 @@ import { WaveWash } from './WaveWash';
 import { waveLayout } from './waveLayout';
 import { chainHeld, clearGold, clearStars, clearWord } from './waveRules';
 import { simpleOn } from '../verb/verbArms';
+import { formatCount } from '../../../utils/formatCount';
 
 const CLEAR_SHOUT_MS = 1300;
 const SPLASH_DROPS = 8;
@@ -148,7 +149,7 @@ export class WaveShow {
     if (!word.earned) return;
     this._stamp.play(lay, stars);
     const paid = p.hits().pay(gold, lay.stampX, lay.stampY);
-    p.fx().float(lay.stampX, lay.stampY + lay.stampR + 18, `+${paid}`, GOLD, true);
+    p.fx().float(lay.stampX, lay.stampY + lay.stampR + 18, `+${formatCount(paid, 6)}`, GOLD, true);
     if (stars === 3) p.fx().confetti(lay.stampX, lay.stampY, 26);
     p.fx().kick(false);
     p.audio.accent('cheer');

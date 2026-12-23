@@ -13,6 +13,7 @@ import { targetKey } from './carnivalLoad';
 import { poseFor } from './bosses/bossPoseRules';
 import type { CarnivalFx } from './CarnivalFx';
 import type { CarnivalTarget } from './CarnivalTarget';
+import { BossGuardLook } from './skill/BossGuardLook';
 
 export const BOSS_LOOK = {
   /** Health stages (0 fresh to `stages` nearly beaten), the sag per stage and the wet tint. */
@@ -57,12 +58,18 @@ export class BossDamage {
   private _defeated = false;
   /** The weak point's marker is put away for a moment (the villain is gloating, not fighting). */
   quiet = false;
+  /** His guard's lid, and the ping, thud or tink of each hit (`skill/`). */
+  private readonly _guard: BossGuardLook;
+  private _weak = { x: 0, y: 0, r: 1 };
 
   constructor(
     private readonly _scene: Phaser.Scene,
     private readonly _fx: CarnivalFx,
     private readonly _t: CarnivalTarget,
+    /** His weak point is uncovered (his guard is down after an attack). */
+    private readonly _open: () => boolean = () => true,
   ) {
+    this._guard = new BossGuardLook(_scene, _fx);
     this._glow = _scene.add
       .image(0, 0, ART.glow)
       .setDepth(D.glow)
@@ -88,6 +95,7 @@ export class BossDamage {
     this._hurtMs = BOSS_LOOK.hurtMs;
     this._fx.splash(px, py, weak ? 14 : 9, weak ? 1.5 : 1.1, weak ? GOLD : COLOUR.waterBlue);
     this._fx.ring(px, py, weak ? 1.6 : 0.9, weak ? GOLD : COLOUR.cloud);
+    this._guard.hit(px, py, this._open(), () => this._weak);
   }
 
   /** Per frame (world seconds): the weak point's glow, the swing, drips and pegs. `share` is health 0..1. */
@@ -116,11 +124,15 @@ export class BossDamage {
         );
       }
     }
-    this._weakPoint(on && !this.quiet, weak);
+    this._weak = weak;
+    const open = this._open();
+    this._weakPoint(on && !this.quiet, weak, open);
+    this._guard.update(dt, on && !this.quiet, open, weak);
   }
 
-  private _weakPoint(on: boolean, w: { x: number; y: number; r: number }): void {
-    const pulse = 0.5 + 0.5 * Math.sin(this._age * 7);
+  private _weakPoint(on: boolean, w: { x: number; y: number; r: number }, open = true): void {
+    // Open after his attack, the weak point glows bigger and faster; under the lid it is dim.
+    const pulse = (open ? 1.6 : 0.3) * (0.5 + 0.5 * Math.sin(this._age * (open ? 10 : 5)));
     this._glow
       .setVisible(on)
       .setPosition(w.x, w.y)
@@ -218,6 +230,7 @@ export class BossDamage {
 
   destroy(): void {
     this._t.onPlace = null;
+    this._guard.destroy();
     for (const o of [this._glow, this._ring, this._spark]) o.destroy();
   }
 }
