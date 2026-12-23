@@ -12,6 +12,7 @@ import {
   waveTheme,
   type WaveTheme,
 } from './waveThemes.data';
+import { themeForPlace } from './placeCastTargets';
 
 /** A small stable number from a place's id, so each place shuffles the slots its own way. */
 export function placeSeed(placeId: string): number {
@@ -28,7 +29,7 @@ export function themeSequence(placeId: string, round: number): WaveTheme[] {
     let k = (seed + i * 3) % slot.length;
     const prev = out[i - 1]?.id;
     if (slot[k] === prev) k = (k + 1) % slot.length;
-    out.push(waveTheme(slot[k] ?? 'stampede'));
+    out.push(themeForPlace(waveTheme(slot[k] ?? 'stampede'), placeId));
   });
   return out;
 }
