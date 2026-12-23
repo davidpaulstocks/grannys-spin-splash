@@ -1,0 +1,37 @@
+{
+  "about": "The boss-ammo sheets (tools/cut-boss-ammo.py): each sheet is six objects, three across and two down, read left to right, top row first. `id` is the villain's file prefix (public/sprites/visitors/<id>_idle.webp) and the cut picture's name. `holes` are seed points inside enclosed white gaps to clear, as shares of that object's cell (x from its left, y from its top); `allHoles` clears every enclosed white gap of an object that has no white of its own. `loose` keeps small detached pieces. An id of `_` skips a cell.",
+  "sheets": {
+    "1": [
+      { "id": "crow_bar", "what": "jack-o'-lantern pumpkin" },
+      { "id": "chef", "what": "frying pan with a fried egg", "holes": [[0.803, 0.229]] },
+      { "id": "rivet", "what": "red-hot rusty bolt" },
+      { "id": "jack", "what": "wind-up chattering teeth" },
+      { "id": "grimm", "what": "flaming circus hoop", "holes": [[0.5, 0.54]] },
+      { "id": "glitter", "what": "disco-ball bat" }
+    ],
+    "2": [
+      { "id": "gutter", "what": "angry bowling pin" },
+      { "id": "shred", "what": "sheet-music paper plane" },
+      { "id": "referee", "what": "angry football" },
+      { "id": "howzat", "what": "cricket bat" },
+      { "id": "rev", "what": "burning tyre" },
+      { "id": "cinder", "what": "red-hot lump of coal" }
+    ],
+    "3": [
+      { "id": "bart", "what": "lucky horseshoe", "allHoles": true },
+      { "id": "sultan", "what": "blob of green goo", "loose": true },
+      { "id": "grumbo", "what": "angry banana" },
+      { "id": "rumble", "what": "dinosaur bone" },
+      { "id": "baronfin", "what": "angry starfish" },
+      { "id": "madmine", "what": "shark-grin torpedo" }
+    ],
+    "4": [
+      { "id": "cutlass", "what": "ship's anchor with rope", "allHoles": true },
+      { "id": "gloom", "what": "baby anglerfish with a glowing lure" },
+      { "id": "clank", "what": "rocket-punch gauntlet" },
+      { "id": "boohoo", "what": "cheeky little ghost" },
+      { "id": "grizzle", "what": "angry icy snowball" },
+      { "id": "fang", "what": "belly-sliding penguin" }
+    ]
+  }
+}

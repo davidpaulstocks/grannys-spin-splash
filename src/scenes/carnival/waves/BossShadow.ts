@@ -1,25 +1,27 @@
 /**
- * The calm before the boss: the stage goes dark, the ground rumbles and the boss's shadow looms
- * up out of the dark. It ends the moment the boss arrives. Pictures only, no words.
+ * The calm before the boss: the stage heats up (a warm pulse at its edges, never a dim: the owner
+ * found the dark "feels like the end of a chapter"), the ground rumbles, the band swells and the
+ * boss's shadow looms. It ends the moment the boss arrives. Pictures only, no words.
  */
 
 import type Phaser from 'phaser';
 
-import { COLOUR } from '../../../utils/colour';
-import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH } from '../../../utils/view';
+import { audioOrchestra } from '../../../audio/AudioOrchestra';
+import { COLOUR, shade } from '../../../utils/colour';
 import { ART } from '../carnivalArt';
+import { heatUp } from '../bosses/BossHeat';
 import { bossDefIdFor } from '../bosses/placeBossRules';
 import { shadowLayout, type ViewBox } from './waveLayout';
 import { setPicture } from './wavePicture';
 import { BOSS_APPROACH } from './waveThemes.data';
 
-const DIM_DEPTH = 64;
 const SHADOW_DEPTH = 65;
+/** The looming shape is a hot, dark red: a shadow thrown by heat, not by the dark. */
+const SHADOW_TINT = shade(COLOUR.danger, 0.42);
 const LOOM_FROM = 0.55;
 const FADE_MS = 450;
 
 export class BossShadow {
-  private _dim: Phaser.GameObjects.Image | null = null;
   private _shadow: Phaser.GameObjects.Image | null = null;
 
   constructor(
@@ -28,22 +30,18 @@ export class BossShadow {
     private readonly _placeId: string,
   ) {}
 
-  /** The dark comes down, the ground rumbles, the shadow looms. */
+  /** The stage heats up, the ground rumbles, the band swells, the shadow looms. */
   begin(): void {
     this.end(true);
     const sc = this._scene;
     const b = BOSS_APPROACH;
-    this._dim = sc.add
-      .image(COVER_LEFT + COVER_WIDTH / 2, COVER_TOP + COVER_HEIGHT / 2, ART.dim)
-      .setDisplaySize(COVER_WIDTH, COVER_HEIGHT)
-      .setDepth(DIM_DEPTH)
-      .setAlpha(0);
-    sc.tweens.add({ targets: this._dim, alpha: b.dimAlpha, duration: b.dimMs });
+    heatUp(sc, { peak: b.heat, riseMs: b.calmMs, holdMs: b.heatHoldMs, fallMs: 700, rumble: true });
+    audioOrchestra.onFrenzyNear();
     const at = shadowLayout(this._view, b.shadowPx, b.shadowUpPx);
     const img = sc.add.image(at.x, at.y, ART.droplet).setDepth(SHADOW_DEPTH).setAlpha(0);
     setPicture(sc, img, bossDefIdFor(this._placeId), b.shadowPx);
     const full = img.scale;
-    img.setTintFill(COLOUR.ink).setScale(full * LOOM_FROM);
+    img.setTintFill(SHADOW_TINT).setScale(full * LOOM_FROM);
     this._shadow = img;
     sc.tweens.add({
       targets: img,
@@ -55,20 +53,18 @@ export class BossShadow {
     sc.cameras.main.shake(b.rumbleMs, b.rumble);
   }
 
-  /** The boss is here (or the scene is over): the dark and the shadow go. */
+  /** The boss is here (or the scene is over): the shadow goes (the heat falls away by itself). */
   end(now = false): void {
-    for (const o of [this._dim, this._shadow]) {
-      if (!o) continue;
-      if (now) o.destroy();
-      else
-        this._scene.tweens.add({
-          targets: o,
-          alpha: 0,
-          duration: FADE_MS,
-          onComplete: () => o.destroy(),
-        });
-    }
-    this._dim = null;
+    const o = this._shadow;
     this._shadow = null;
+    if (!o) return;
+    if (now) o.destroy();
+    else
+      this._scene.tweens.add({
+        targets: o,
+        alpha: 0,
+        duration: FADE_MS,
+        onComplete: () => o.destroy(),
+      });
   }
 }

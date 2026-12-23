@@ -164,15 +164,15 @@ export const CLEAR_PAY = {
   twoStarShare: 0.7,
 } as const;
 
-/** The boss comes as the culmination: after the last wave's clear the wall goes quiet and dark, and it must stay empty this long first. */
+/** The boss comes as the culmination: after the last wave's clear the wall goes quiet and the stage heats up, and it must stay empty this long first. */
 export const BOSS_APPROACH = {
   /** The wall must have stood empty this long, ms. */
   calmMs: 1000,
   /** The boss comes anyway after this long, ms, whatever is left on the wall. */
   maxMs: 6000,
-  /** How dark the stage goes (0 to 1) and how long it takes, ms. */
-  dimAlpha: 0.55,
-  dimMs: 500,
+  /** How hot the screen's edges glow (0 to 1) and how long the glow holds while the boss comes down, ms. The stage is never dimmed. */
+  heat: 0.9,
+  heatHoldMs: 1700,
   /** The boss's shadow looms: its height in px, how far up from the middle, and the rumble. */
   shadowPx: 240,
   shadowUpPx: 90,
