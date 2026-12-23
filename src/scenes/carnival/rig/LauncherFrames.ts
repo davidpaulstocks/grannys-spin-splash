@@ -107,6 +107,7 @@ export class LauncherFrames {
     this._rest.draw(ties, rest, angle, alpha);
   }
 
+  /** Takes the upper frames, the slack band and a giant's tiny Granny away with the rig. */
   destroy(): void {
     for (const i of this._upper) i?.destroy();
     this._rest.destroy();

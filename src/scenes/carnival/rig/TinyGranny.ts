@@ -52,6 +52,7 @@ export class TinyGranny {
       .setVisible(alpha > 0.01);
   }
 
+  /** Takes her picture away with the rig. */
   destroy(): void {
     this._img?.destroy();
   }
