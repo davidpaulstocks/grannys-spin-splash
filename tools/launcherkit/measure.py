@@ -10,6 +10,12 @@ Every value is a share (0 to 1) of the common rig canvas; fixes.json overrides a
   seats  the same, read in each of frames a, b and c (a launcher with no band carries its shot in the cup,
          which moves between the frames; the game blends between them as it does the ties)
   granny where a giant's tiny Granny stands at the controls, [x, y]: never measured, only named in fixes.json
+  tips   a two-part rig's arm tip in frames a, b and c, [x, y] each: of the arm's solid pixels (the far arm
+         picture at its box, the near arm picture at its box, frame c less the body), the farthest from the
+         pivot on the side that faces that frame's seat; the game turns the arm pictures by the angles to them
+  swing  which way the arm turns from rest to drawn about the pivot, 1 (clockwise on screen) or -1: the
+         shorter way, but when the two tips are within SWING_HALF_TURN of a half turn apart (the arm comes
+         straight at the viewer) the way that makes frame c's tip an overshoot past rest; fixes.json "swing"
 Not run on its own.
 """
 import numpy as np
@@ -19,6 +25,8 @@ import kit
 SOLID = 128  # alpha above this is the picture
 CENTRE = 0.3  # a cup, nozzle or muzzle is looked for within this share of the width either side of the middle
 LOWER = 0.2  # a band's shot sits this share of the ties' distance below their midpoint
+SWING_HALF_TURN = 25  # degrees: tips this near to opposite each other leave the turn's way to frame c
+BODY_GROW = 3  # px: the body is grown this much before it is taken out of frame c, so its edge is not read as arm
 
 
 def clamp(v):
@@ -93,3 +101,56 @@ def granny_of(fx):
     """Where a giant's tiny Granny stands, from fixes.json "granny": [x, y]; None when not named."""
     g = fx.get("granny")
     return [clamp(v) for v in g] if isinstance(g, list) and len(g) == 2 else None
+
+
+def placed(arm_alpha, box, shape):
+    """An arm picture's alpha laid on the common canvas of `shape` at its box ([x0, y0, x1, y1] shares)."""
+    h, w = shape
+    out = np.zeros(shape, dtype=arm_alpha.dtype)
+    x0, y0 = int(round(box[0] * w)), int(round(box[1] * h))
+    ah, aw = arm_alpha.shape
+    ah, aw = min(ah, h - y0), min(aw, w - x0)
+    out[y0 : y0 + ah, x0 : x0 + aw] = arm_alpha[:ah, :aw]
+    return out
+
+
+def arm_tip(arm_alpha, pivot, seat):
+    """The arm's tip (see the module's docstring): the solid pixel farthest from `pivot` on `seat`'s side."""
+    h, w = arm_alpha.shape
+    ys, xs = np.nonzero(arm_alpha > SOLID)
+    px, py = pivot[0] * w, pivot[1] * h
+    sx, sy = seat[0] * w - px, seat[1] * h - py
+    dx, dy = xs - px, ys - py
+    d2 = np.where(dx * sx + dy * sy > 0, dx * dx + dy * dy, -1.0)
+    if len(d2) == 0 or d2.max() < 0:
+        return [clamp(seat[0]), clamp(seat[1])]
+    i = int(np.argmax(d2))
+    return [clamp(xs[i] / w), clamp(ys[i] / h)]
+
+
+def arm_in(frame_alpha, body_alpha):
+    """Frame c's arm: what of the frame is solid where the body (grown a little) is not."""
+    from scipy import ndimage
+
+    body = ndimage.binary_dilation(body_alpha > SOLID, iterations=BODY_GROW)
+    return np.where(body, 0, frame_alpha)
+
+
+def angle_of(pivot, tip, shape):
+    """The angle (degrees, clockwise on screen) from `pivot` to `tip` on a canvas of `shape`."""
+    h, w = shape
+    return float(np.degrees(np.arctan2((tip[1] - pivot[1]) * h, (tip[0] - pivot[0]) * w)))
+
+
+def swing_of(pivot, tips, shape, fx):
+    """The way the arm turns from rest to drawn (see the module's docstring); fixes.json "swing" wins."""
+    named = fx.get("swing")
+    if named in (1, -1):
+        return named
+    far, near, c = (angle_of(pivot, t, shape) for t in tips)
+    turn = (near - far + 180) % 360 - 180  # the shorter way, -180 to 180
+    if abs(abs(turn) - 180) > SWING_HALF_TURN:
+        return 1 if turn > 0 else -1
+    over = (c - far + 180) % 360 - 180  # frame c past rest: the return travels this way, the pull the other
+    return -1 if over > 0 else 1
+

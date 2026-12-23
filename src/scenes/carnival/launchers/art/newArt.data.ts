@@ -29,11 +29,16 @@ export interface NewLauncherArt {
   readonly cardAspect: number;
   /** True when its projectile picture is cut. */
   readonly ammo: boolean;
-  /** A two-part rig: the pivot and where each arm picture lies, as shares of the rig picture. */
+  /**
+   * A two-part rig: the pivot and where each arm picture lies, as shares of the rig picture; the arm's tip
+   * in frames a, b and c, and which way it turns from rest to drawn (1 clockwise on screen, -1 not).
+   */
   readonly parts?: {
     readonly pivot: readonly [number, number] | null;
     readonly armFar: readonly [number, number, number, number];
     readonly armNear: readonly [number, number, number, number];
+    readonly tips?: readonly [NewSeat, NewSeat, NewSeat];
+    readonly swing?: 1 | -1;
   };
 }
 
@@ -170,6 +175,12 @@ export const NEW_LAUNCHER_ART: Readonly<Record<string, NewLauncherArt>> = {
       pivot: [0.527, 0.414],
       armFar: [0.308, 0.022, 0.85, 0.779],
       armNear: [0.245, 0.039, 0.867, 0.781],
+      tips: [
+        [0.804, 0.025],
+        [0.294, 0.777],
+        [0.326, 0.003],
+      ],
+      swing: 1,
     },
   },
   giraffe_flinger: {
@@ -190,6 +201,12 @@ export const NEW_LAUNCHER_ART: Readonly<Record<string, NewLauncherArt>> = {
       pivot: [0.62, 0.418],
       armFar: [0.5, 0, 0.897, 0.431],
       armNear: [0, 0.141, 0.665, 0.771],
+      tips: [
+        [0.782, 0.002],
+        [0.024, 0.743],
+        [0.722, 0.005],
+      ],
+      swing: -1,
     },
   },
 };
