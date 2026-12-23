@@ -8,13 +8,11 @@
 
 import Phaser from 'phaser';
 
-import { rarityColour } from '../../../ui/gunRarity';
-import { COLOUR } from '../../../utils/colour';
 import { setDebugHook } from '../../../utils/debugHook';
 import { view } from '../../../utils/view';
 import type { ExtrasHost } from '../CarnivalExtras';
 import { activeJeopardy } from '../jeopardy/jeopardyRuntime';
-import { launcherDef, sideKey } from '../launchers/launcherDefs';
+import { sideKey } from '../launchers/launcherDefs';
 import type { LauncherPrize } from '../prize/LauncherPrize';
 import { fetchPrizeArt } from '../prize/prizeArt';
 import { priceOf, rarityRank } from '../shop/launcherEconomy';
@@ -25,16 +23,11 @@ import { OldLauncherFlight } from './OldLauncherFlight';
 import { openStage } from './openStage';
 import { PowerShot } from './PowerShot';
 import { TagDriver } from './TagDriver';
-import { WarmGlow, type GlowState } from './WarmGlow';
+import { unlockSound } from './unlockSound';
+import { ReadyCues, colourOf } from './ReadyCues';
 import type { Opening } from './ReadyGate';
-import { CATCH, LOG, OPEN, WARM } from './unlock.data';
+import { CATCH, LOG, OPEN } from './unlock.data';
 import { feelOf, type UnlockFeel } from './unlockRules';
-
-/** A launcher's tier colour (gold when it is not in the catalogue). */
-function colourOf(id: string): number {
-  const gun = launcherDef(id);
-  return gun ? rarityColour(gun.rarity) : COLOUR.sunnyGold;
-}
 
 /** A moment under way: from the opening to the catch. */
 interface Show {
@@ -52,14 +45,12 @@ interface Show {
 export class UnlockMoment {
   private _clock = 0;
   private _show: Show | null = null;
-  /** The launcher whose READY has been written to the console. */
-  private _readyLogged: string | null = null;
   private _hearts = -1;
   private _landings = 0;
   private readonly _catch: CatchFx;
   private readonly _old: OldLauncherFlight;
   private readonly _power: PowerShot;
-  private readonly _glow: WarmGlow;
+  private readonly _cues: ReadyCues;
   private readonly _tag: TagDriver;
   /** The caught launcher's colour, while its power shot is loaded. */
   private _chargeColour = 0;
@@ -77,9 +68,13 @@ export class UnlockMoment {
     this._catch = new CatchFx(scene, _h.fx, _h.pieces);
     this._old = new OldLauncherFlight(scene);
     this._power = new PowerShot(_h.fire, _h.pieces);
-    this._glow = new WarmGlow(scene);
+    this._cues = new ReadyCues(scene, _h.fx, _h.pieces);
     this._tag = new TagDriver(scene, _h.pieces, _prize);
-    this._power.onMega = () => this._catch.hop();
+    this._power.onMega = () => {
+      this._catch.hop();
+      unlockSound.boom();
+    };
+    this._power.onRelease = () => unlockSound.whoosh();
     const fire = _h.fire;
     const landed = fire.onLand;
     fire.onLand = (x, y) => {
@@ -115,7 +110,7 @@ export class UnlockMoment {
       ...v,
       swelling: this._catch.swelling,
       armed: this._power.armed,
-      glow: Math.round(this._glow.alpha * 100) / 100,
+      glow: this._cues.glow,
       tag: this._tag.shown,
       peakBoost: this._catch.peakBoost,
       top: this._top,
@@ -129,13 +124,6 @@ export class UnlockMoment {
 
   private _frame(deltaMs: number): void {
     this._clock += deltaMs;
-    const v = this._shop.gate?.view;
-    if (v?.ready && v.next && v.next !== this._readyLogged) {
-      this._readyLogged = v.next;
-      console.info(`${LOG} ready ${v.next}`);
-      const m = this._h.fire.host.muzzle();
-      this._h.fx.ring(m.x, m.y, WARM.readyRing, colourOf(v.next));
-    }
     this._watchHearts();
     const show = this._show;
     if (show && show.oldAt >= 0 && this._clock >= show.oldAt && !show.oldGone) this._sendOld(show);
@@ -143,23 +131,12 @@ export class UnlockMoment {
     this._old.update(deltaMs);
     this._power.update(deltaMs);
     this._tag.update(deltaMs);
-    const rig = this._h.pieces.rig();
-    this._glow.update(
-      deltaMs,
-      this._glowState(),
-      rig ? { muzzle: rig.muzzle(), forks: rig.forks() } : null,
-    );
+    this._cues.update(deltaMs, this._shop.gate?.view, {
+      showing: this._show !== null,
+      charged: this._power.armed,
+      chargeColour: this._chargeColour,
+    });
     this._measureTop();
-  }
-
-  /** What the glow shows: the charge after a catch, else WARM or READY in the next launcher's colour. */
-  private _glowState(): GlowState {
-    if (this._power.armed)
-      return { mode: 'charge', share: 1, colour: this._chargeColour, dimmed: false };
-    const v = this._shop.gate?.view;
-    if (this._show || !v?.next) return { mode: 'off', share: 0, colour: 0, dimmed: false };
-    const mode = v.share >= 1 ? 'ready' : v.share >= WARM.fromShare ? 'warm' : 'off';
-    return { mode, share: v.share, colour: colourOf(v.next), dimmed: v.dimmed };
   }
 
   /** A heart lost during the moment: the tier's glow gives way to red at once. */
@@ -195,6 +172,7 @@ export class UnlockMoment {
     const show = this._show;
     if (!show || show.id !== id) return;
     this._catch.open(show.colour, show.feel);
+    unlockSound.chime(show.rank, show.feel.shimmer, false);
     this._tag.open(id, show.rank, show.colour);
   }
 
@@ -227,6 +205,7 @@ export class UnlockMoment {
     const hands = this._h.pieces.rig()?.hands() ?? this._h.fire.host.muzzle();
     this._top = { rest: this._top.rest, peak: Number.POSITIVE_INFINITY, caughtMs: ms };
     this._catch.catch(hands, show.rank, show.colour, show.feel);
+    unlockSound.tada(show.feel.boom, show.feel.cymbal);
     this._tag.caught();
     this._power.arm(id, show.colour, show.feel.powerShots);
     this._chargeColour = show.colour;
@@ -257,7 +236,7 @@ export class UnlockMoment {
     this._catch.destroy();
     this._old.destroy();
     this._power.destroy();
-    this._glow.destroy();
+    this._cues.destroy();
     this._tag.destroy();
   }
 }
