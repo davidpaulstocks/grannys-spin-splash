@@ -39,14 +39,12 @@ def top_of(alpha_a):
 
 def ties_of(alphas, fx):
     """The band's ties in each frame given (a first). A tip that jumps across the picture from frame a's is a
-    misreading, and frame a's is used. fixes.json "ties": one list for every frame, or {"a": [...], ...}."""
+    misreading, and frame a's is used. fixes.json "ties": one list for every frame, or {"b": [...], ...} for the frames named (the rest are measured)."""
     st = kit.states()
     named = fx.get("ties")
     frames = kit.FRAMES[: len(alphas)]
     if isinstance(named, list):
         found = [list(named) for _ in frames]
-    elif isinstance(named, dict):
-        found = [list(named.get(f, named["a"])) for f in frames]
     else:
         top, bottom = rows_of(alphas[0])
         found = [st.find_forks(al, top, bottom - top) for al in alphas]
@@ -54,6 +52,8 @@ def ties_of(alphas, fx):
             for i in (0, 2):
                 if abs(f[i] - found[0][i]) > st.TIP_JUMP:
                     f[i], f[i + 1] = found[0][i], found[0][i + 1]
+        if isinstance(named, dict):  # a frame named in fixes.json wins; the others stay as measured
+            found = [list(named.get(f, m)) for f, m in zip(frames, found)]
     return [[clamp(v) for v in f] for f in found]
 
 

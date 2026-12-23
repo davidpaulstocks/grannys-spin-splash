@@ -40,19 +40,19 @@ export interface NewLauncherArt {
 export const NEW_LAUNCHER_ART: Readonly<Record<string, NewLauncherArt>> = {
   shark_soaker: {
     frames: 3,
-    top: 0,
-    seat: [0.5, 0.157],
+    top: 0.096,
+    seat: [0.497, 0.239],
     seats: [
-      [0.5, 0.157],
-      [0.516, 0.162],
-      [0.5, 0.194],
+      [0.497, 0.239],
+      [0.5, 0.11],
+      [0.495, 0.388],
     ],
     ties: [
-      [0.131, 0.052, 0.869, 0.052],
-      [0.175, 0.05, 0.857, 0.079],
-      [0.087, 0.075, 0.913, 0.077],
+      [0.221, 0.148, 0.774, 0.145],
+      [0.41, 0.08, 0.59, 0.08],
+      [0.037, 0.237, 0.953, 0.231],
     ],
-    aspect: 0.715,
+    aspect: 0.84,
     cardAspect: 0.909,
     ammo: true,
   },

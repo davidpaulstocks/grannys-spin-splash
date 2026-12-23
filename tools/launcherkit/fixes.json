@@ -1,5 +1,5 @@
 {
-  "about": "What tools/launcherkit/cut.py's rules get wrong, one entry a launcher id. Every x and y is a share (0 to 1) of the FINISHED picture (read them off the identity sheet or the cutter's messages): of the common rig canvas for the rig, of the cut card inside the \"card\" block. A point may end with a picture tag, [x, y, \"b\"], to apply to one picture only: \"a\", \"b\", \"c\", \"body\", \"armfar\" or \"armnear\" (an untagged point applies to a, b, c and the body; the arms need a tag). Keys: \"open\": [[x, y], ...] enclosed white patches to cut out (paper showing through); \"keep\": [[x, y], ...] enclosed white patches to leave (a white dial, a soap film); \"area\": [[x0, y0, x1, y1], ...] openwork boxes: every flat white patch whose middle is inside is cut out, however small; \"loose\": true keeps every detached piece, or [[x, y], ...] names the detached pieces to keep (a drip, a feather) that the cutter would drop as a motion line or a mark; \"shadow\": false keeps a pale outline-free region that touches the paper (the cutter takes it for a ground shadow); \"looked\": true says the cleaner's second opinion has been read and what it still names is paint; \"card\": {...} the same keys for the card; \"ties\": [lx, ly, rx, ry] where the band is tied in every frame, or {\"a\": [...], \"b\": [...], \"c\": [...]} (band engines only); \"seat\": [x, y] where the shot sits in every frame, or {\"a\": [...], \"b\": [...], \"c\": [...]} one a frame (a frame left out takes a's); \"granny\": [x, y] where a giant's tiny Granny stands at the controls (S5 and S6; the game stands her there); \"pivot\": [x, y] where a giant's arm turns (parts only; null when not given); \"register\": {\"b\": [dx, dy, scale], ...} moves a picture onto frame a by hand when the automatic registration fails (pixels of the raw at the working size); \"ammo\": {...} options for the projectile, as tools/launcher-ammo-sheets.json: \"fill\" (least cover inside a glassy outline), \"loose\" (keep drips), \"holes\" (seed points of enclosed gaps, shares of the cell), \"allHoles\".",
+  "about": "What tools/launcherkit/cut.py's rules get wrong, one entry a launcher id. Every x and y is a share (0 to 1) of the FINISHED picture (read them off the identity sheet or the cutter's messages): of the common rig canvas for the rig, of the cut card inside the \"card\" block. A point may end with a picture tag, [x, y, \"b\"], to apply to one picture only: \"a\", \"b\", \"c\", \"body\", \"armfar\" or \"armnear\" (an untagged point applies to a, b, c and the body; the arms need a tag). Keys: \"open\": [[x, y], ...] enclosed white patches to cut out (paper showing through); \"keep\": [[x, y], ...] enclosed white patches to leave (a white dial, a soap film); \"area\": [[x0, y0, x1, y1], ...] openwork boxes: every flat white patch whose middle is inside is cut out, however small; \"loose\": true keeps every detached piece, or [[x, y], ...] names the detached pieces to keep (a drip, a feather) that the cutter would drop as a motion line or a mark; \"shadow\": false keeps a pale outline-free region that touches the paper (the cutter takes it for a ground shadow); \"looked\": true says the cleaner's second opinion has been read and what it still names is paint; \"card\": {...} the same keys for the card; \"ties\": [lx, ly, rx, ry] where the band is tied in every frame, or {\"b\": [...], ...} for the frames named, the others staying as measured (band engines only); \"seat\": [x, y] where the shot sits in every frame, or {\"a\": [...], \"b\": [...], \"c\": [...]} one a frame (a frame left out takes a's); \"granny\": [x, y] where a giant's tiny Granny stands at the controls (S5 and S6; the game stands her there); \"pivot\": [x, y] where a giant's arm turns (parts only; null when not given); \"register\": {\"b\": [dx, dy, scale], ...} moves a picture onto frame a by hand when the automatic registration fails (pixels of the raw at the working size); \"ammo\": {...} options for the projectile, as tools/launcher-ammo-sheets.json: \"fill\" (least cover inside a glassy outline), \"loose\" (keep drips), \"holes\" (seed points of enclosed gaps, shares of the cell), \"allHoles\".",
   "bubble_blitz": {
     "ammo": {
       "fill": 0.7
@@ -9,7 +9,15 @@
     }
   },
   "paper_plane_launcher": {
-    "looked": true
+    "looked": true,
+    "ties": {
+      "b": [
+        0.188,
+        0.565,
+        0.81,
+        0.565
+      ]
+    }
   },
   "rocking_chair_flinger": {
     "looked": true
@@ -18,5 +26,63 @@
     "ammo": {
       "loose": true
     }
+  },
+  "shark_soaker": {
+    "ties": {
+      "b": [
+        0.41,
+        0.08,
+        0.59,
+        0.08
+      ]
+    }
+  },
+  "castle_crasher": {
+    "seat": {
+      "a": [
+        0.751,
+        0.086
+      ],
+      "b": [
+        0.344,
+        0.708
+      ],
+      "c": [
+        0.378,
+        0.083
+      ]
+    },
+    "pivot": [
+      0.527,
+      0.414
+    ],
+    "granny": [
+      0.598,
+      0.965
+    ]
+  },
+  "giraffe_flinger": {
+    "seat": {
+      "a": [
+        0.802,
+        0.318
+      ],
+      "b": [
+        0.098,
+        0.71
+      ],
+      "c": [
+        0.928,
+        0.174
+      ]
+    },
+    "pivot": [
+      0.62,
+      0.418
+    ],
+    "granny": [
+      0.29,
+      0.97
+    ]
   }
 }
