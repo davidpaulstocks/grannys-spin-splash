@@ -225,6 +225,8 @@ export class RoadAhead {
 
   /** Per frame of the moment (or the welcome back). */
   update(f: AheadFrame, tMs: number): void {
+    // One face drawn a frame, from the moment's first frame: all are in long before the strip shows.
+    for (const b of this._badges.values()) if (!b.hasFace && b.tryFace()) break;
     const show = f.in > 0 && f.out < 1;
     this._box.setVisible(show);
     if (!show) return;
@@ -249,7 +251,6 @@ export class RoadAhead {
     const x0 = this._x(p.dotX[0] ?? 0);
     this._gold.setDisplaySize(Math.max(1, here - x0), LINE_PX);
     this._here?.setX(here);
-    for (const b of this._badges.values()) b.tryFace();
     if (this._s.arriving === 'next') this._badges.get(this._s.at + 1)?.reveal(f.reveal);
     this._prize?.setScale(f.tag).setRotation(Math.sin(tMs / 280) * 0.1);
     const glint = glintAt(tMs, this._shadows.length);

@@ -143,7 +143,10 @@ export class ProgressRail {
       this._pollMs -= dtMs;
       if (this._pollMs <= 0) {
         this._pollMs = FACE_POLL_MS;
-        this._ready = this._badges.every((b) => b.tryFace());
+        // At most one face drawn a poll, so the faces cost nothing a frame can feel.
+        const waiting = this._badges.filter((b) => !b.hasFace);
+        for (const b of waiting) if (b.tryFace()) break;
+        this._ready = this._badges.every((b) => b.hasFace);
       }
     }
     if (this._hidden && s.mode === 'play') this._hidden = false;

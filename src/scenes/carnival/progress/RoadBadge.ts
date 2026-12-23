@@ -57,7 +57,7 @@ export class RoadBadge {
       this._padlock = this._pip(ROAD_ART.padlock, d * 0.36, d * 0.34, PIP.padlock);
     if (stop.final) this._pip(ROAD_ART.crown, 0, -d * 0.56, PIP.crown);
     else if (stop.milestone) this._pip(ROAD_ART.record, d * 0.38, -d * 0.36, PIP.record);
-    this.tryFace();
+    // The face is drawn later, one badge at a time (`tryFace`), so no single frame draws them all.
   }
 
   /** A small picture on the badge's rim, `p.share` of the badge wide. */
@@ -93,11 +93,19 @@ export class RoadBadge {
       .setAlpha(this._alpha * 0.5);
   }
 
+  /** Whether its face is drawn (or it needs none). */
+  get hasFace(): boolean {
+    return this._hasFace;
+  }
+
   /** Draws the face if its picture has arrived; true once it has one. */
   tryFace(): boolean {
     if (this._hasFace) return true;
     const pic = faceFor(this.stop.index, this.stop.role);
-    if (!pic) return true;
+    if (!pic) {
+      this._hasFace = true;
+      return true;
+    }
     const px = this._d * RAIL.faceShare;
     const key = bakeFace(this._scene, pic.key, this._look, px);
     if (!key) return false;
