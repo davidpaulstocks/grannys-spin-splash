@@ -1,26 +1,34 @@
 /**
  * The drawn and released frames of a launcher painted in three, and its slack band. The rest frame is the
  * rig's own picture; these lie exactly over it (one canvas, the hands never move) and the rig crosses
- * between them. They are fetched when the rig is made and simply not shown until they are in.
+ * between them. They are fetched when the rig is made and simply not shown until they are in. A launcher
+ * of the new art with no band (a spring, a catapult) has no slack band: its shot rides in its cup, whose
+ * place between the frames `muzzle` gives.
  */
 
 import type Phaser from 'phaser';
 
 import type { Pt } from './bandArt';
-import { blendTies, frameAlphas, launcherFrame, type Ties } from './frameRules';
+import {
+  blendTies,
+  frameAlphas,
+  launcherFrame,
+  type FrameId,
+  type LauncherStates,
+  type Seat,
+  type Ties,
+} from './frameRules';
 import { RestBand } from './RestBand';
 
-/** A launcher painted as three frames: where each frame's band is tied, and the room above the rest frame. */
-export interface LauncherStates {
-  readonly gunId: string;
-  /** Room above the rest frame's own top, as a share of the picture's height. */
-  readonly top: number;
-  readonly ties: readonly [Ties, Ties, Ties];
-}
+export type { LauncherStates } from './frameRules';
+
+/** The frames above the rest frame, in the order they stack. */
+const UPPER: readonly FrameId[] = ['b', 'c'];
 
 export class LauncherFrames {
   private readonly _upper: (Phaser.GameObjects.Image | null)[] = [null, null];
   private readonly _rest: RestBand;
+  private readonly _pic: (frame: FrameId) => { key: string; path: string };
   private _drawn = 0;
   private _released = 0;
 
@@ -30,7 +38,8 @@ export class LauncherFrames {
     private readonly _depth: number,
   ) {
     this._rest = new RestBand(_scene);
-    const want = (['b', 'c'] as const).map((f) => launcherFrame(_states.gunId, f));
+    this._pic = _states.pic ?? ((f) => launcherFrame(_states.gunId, f));
+    const want = (_states.upper ?? UPPER).map((f) => this._pic(f));
     const missing = want.filter((f) => !_scene.textures.exists(f.key));
     for (const f of missing) _scene.load.image(f.key, f.path);
     if (missing.length > 0 && !_scene.load.isLoading()) _scene.load.start();
@@ -38,7 +47,9 @@ export class LauncherFrames {
 
   /** The upper frame `i` (0 drawn, 1 released), made the first time its picture is in. */
   private _frame(i: 0 | 1): Phaser.GameObjects.Image | null {
-    const key = launcherFrame(this._states.gunId, i === 0 ? 'b' : 'c').key;
+    const f = UPPER[i] as FrameId;
+    if (!(this._states.upper ?? UPPER).includes(f)) return null;
+    const key = this._pic(f).key;
     if (!this._upper[i] && this._scene.textures.exists(key))
       this._upper[i] = this._scene.add.image(0, 0, key).setDepth(this._depth + 1 + i);
     return this._upper[i] ?? null;
@@ -68,10 +79,21 @@ export class LauncherFrames {
     });
   }
 
-  /** Where the band is tied now, as shares of the picture: between the frames as they cross. */
-  ties(): Ties {
+  /** A launcher with no band to draw (its shot sits in its cup, nozzle or muzzle). */
+  get bandless(): boolean {
+    return this._states.ties === null;
+  }
+
+  /** Where the band is tied now, as shares of the picture: between the frames as they cross (null: no band). */
+  ties(): Ties | null {
     const t = this._states.ties;
-    return blendTies(t[0], t[1], t[2], this._drawn, this._released);
+    return t ? blendTies(t[0], t[1], t[2], this._drawn, this._released) : null;
+  }
+
+  /** Where the shot leaves the picture now, as shares of it, for the frame on show; null keeps the rig's own muzzle. */
+  muzzle(): { x: number; y: number } | null {
+    const at: Seat | undefined = this._states.muzzle?.(this._drawn, this._released);
+    return at ? { x: at[0], y: at[1] } : null;
   }
 
   /** The slack band from the ties to its pouch at `rest`, the launcher pointing along `angle`. */
