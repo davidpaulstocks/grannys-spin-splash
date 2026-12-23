@@ -3,7 +3,7 @@
  * rig's own picture; these lie exactly over it (one canvas, the hands never move) and the rig crosses
  * between them. They are fetched when the rig is made and simply not shown until they are in. A launcher
  * of the new art with no band (a spring, a catapult) has no slack band: its shot rides in its cup, whose
- * place between the frames `muzzle` gives.
+ * place between the frames `muzzle` gives. A giant's tiny Granny stands on it here too.
  */
 
 import type Phaser from 'phaser';
@@ -19,6 +19,7 @@ import {
   type Ties,
 } from './frameRules';
 import { RestBand } from './RestBand';
+import { TinyGranny } from './TinyGranny';
 
 export type { LauncherStates } from './frameRules';
 
@@ -29,6 +30,8 @@ export class LauncherFrames {
   private readonly _upper: (Phaser.GameObjects.Image | null)[] = [null, null];
   private readonly _rest: RestBand;
   private readonly _pic: (frame: FrameId) => { key: string; path: string };
+  /** A giant's tiny Granny, made the first frame its states name her. */
+  private _granny: TinyGranny | null = null;
   private _drawn = 0;
   private _released = 0;
 
@@ -77,6 +80,9 @@ export class LauncherFrames {
         .setDisplaySize(base.displayWidth, base.displayHeight)
         .setAlpha(alpha * a);
     });
+    const g = this._states.granny;
+    if (g) this._granny ??= new TinyGranny(this._scene, g.at, g.share, this._depth + 3);
+    this._granny?.sync(base, this._states.top, alpha);
   }
 
   /** A launcher with no band to draw (its shot sits in its cup, nozzle or muzzle). */
@@ -104,5 +110,6 @@ export class LauncherFrames {
   destroy(): void {
     for (const i of this._upper) i?.destroy();
     this._rest.destroy();
+    this._granny?.destroy();
   }
 }

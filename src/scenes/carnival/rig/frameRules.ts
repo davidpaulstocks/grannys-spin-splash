@@ -26,6 +26,8 @@ export interface LauncherStates {
   readonly upper?: readonly FrameId[];
   /** Where the shot leaves the picture at blends `drawn` and `released` (absent: the old fixed muzzle). */
   readonly muzzle?: (drawn: number, released: number) => Seat;
+  /** A giant's tiny Granny at the controls: her point and her height against the launcher's (absent: hands hold it). */
+  readonly granny?: { readonly at: Seat; readonly share: number };
 }
 
 export const FRAMES = {

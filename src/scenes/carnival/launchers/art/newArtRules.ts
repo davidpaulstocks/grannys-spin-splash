@@ -15,7 +15,10 @@ import {
   launcherHeroPath,
   launcherRigKey,
   launcherRigPath,
+  rowOf,
 } from '../catalogRules';
+import type { ScaleClass } from '../catalog.types';
+import { SCALE_CLASSES } from '../scaleRules';
 import type { FrameId, LauncherStates, Seat } from '../../rig/frameRules';
 import { NEW_LAUNCHER_ART, type NewLauncherArt } from './newArt.data';
 import {
@@ -89,6 +92,7 @@ export function newArtLift(lift: number, heightPx: number): number {
 
 /** The rig's frames for launcher `id` with new art: its pictures, ties (none without a band), seats, headroom. */
 export function newLauncherStates(id: string, art: NewLauncherArt): LauncherStates {
+  const granny = tinyGrannyOf(art, rowOf(id)?.scale ?? 1);
   return {
     gunId: id,
     top: art.top,
@@ -96,6 +100,51 @@ export function newLauncherStates(id: string, art: NewLauncherArt): LauncherStat
     pic: (f) => newRigFrame(id, f),
     upper: art.frames === 3 ? ['b', 'c'] : [],
     muzzle: (drawn, released) => muzzleShare(art, drawn, released),
+    ...(granny ? { granny } : {}),
+  };
+}
+
+/**
+ * A giant's tiny Granny (scale classes 5 and 6 are painted with no hands): where she stands on its
+ * picture and how tall, as a share of the launcher's height (`SCALE_CLASSES[n].tinyGranny`); null for
+ * a launcher held in hands, or a giant whose `granny` point is not named.
+ */
+export function tinyGrannyOf(
+  art: NewLauncherArt,
+  scale: ScaleClass,
+): { at: Seat; share: number } | null {
+  const share = SCALE_CLASSES[scale].tinyGranny;
+  return art.granny && share > 0 ? { at: art.granny, share } : null;
+}
+
+/** The rig picture as laid on screen: its bottom-centre, size, turn, and the room above the launcher. */
+export interface LaidPicture {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+  readonly rotation: number;
+  readonly top: number;
+}
+
+/**
+ * Where the tiny Granny stands on screen for a rig laid as `rig`: her feet at point `at` of the
+ * picture (turning and moving with it), `share` of the launcher's own height tall, leaning as it leans.
+ */
+export function tinyGrannyPlace(
+  rig: LaidPicture,
+  at: Seat,
+  share: number,
+): { x: number; y: number; height: number; rotation: number } {
+  const lx = (at[0] - 0.5) * rig.width;
+  const ly = (at[1] - 1) * rig.height;
+  const c = Math.cos(rig.rotation);
+  const s = Math.sin(rig.rotation);
+  return {
+    x: rig.x + lx * c - ly * s,
+    y: rig.y + lx * s + ly * c,
+    height: share * rig.height * (1 - rig.top),
+    rotation: rig.rotation,
   };
 }
 

@@ -17,6 +17,8 @@ import {
   newArtPlayExtras,
   paintedTexR,
   paintedWobble,
+  tinyGrannyOf,
+  tinyGrannyPlace,
   newLauncherStates,
   newRigFrame,
   newRigRest,
@@ -225,5 +227,36 @@ describe('the painted projectile', () => {
     expect(paintedWobble(1.4, 1)).toBeCloseTo(1 + 0.4 * PAINTED_WOBBLE);
     expect(paintedWobble(0.2, 0)).toBeCloseTo(0.2 * PAINTED_WOBBLE);
     expect(paintedWobble(1, 1)).toBe(1);
+  });
+});
+
+describe("a giant's tiny Granny", () => {
+  const giant = { ...seatsArt(), granny: [0.4, 0.9] as const };
+
+  it('stands only on a giant whose point is named, a tenth (S5) or a twentieth (S6) of it', () => {
+    expect(tinyGrannyOf(giant, 5)).toEqual({ at: [0.4, 0.9], share: 0.1 });
+    expect(tinyGrannyOf(giant, 6)).toEqual({ at: [0.4, 0.9], share: 0.05 });
+    expect(tinyGrannyOf(giant, 4)).toBeNull();
+    expect(tinyGrannyOf(giant, 1)).toBeNull();
+    expect(tinyGrannyOf(seatsArt(), 6)).toBeNull();
+    // Today's painted launchers are all held in hands: none has her.
+    for (const id of READY) {
+      const art = NEW_LAUNCHER_ART[id];
+      if (art) expect(newLauncherStates(id, art).granny, id).toBeUndefined();
+    }
+    expect(newLauncherStates('robo_rex', giant).granny).toEqual({ at: [0.4, 0.9], share: 0.05 });
+  });
+
+  it('stands with her feet on her point, turning and moving with the rig', () => {
+    const rig = { x: 400, y: 900, width: 300, height: 500, rotation: 0, top: 0.1 };
+    const p = tinyGrannyPlace(rig, [0.4, 0.9], 0.1);
+    expect(p.x).toBeCloseTo(400 - 0.1 * 300);
+    expect(p.y).toBeCloseTo(900 - 0.1 * 500);
+    expect(p.height).toBeCloseTo(0.1 * 500 * 0.9);
+    const turned = tinyGrannyPlace({ ...rig, rotation: Math.PI / 2 }, [0.5, 0], 0.05);
+    // Turned a quarter right (pointing right), the picture's top is to the right of its pivot.
+    expect(turned.x).toBeCloseTo(900);
+    expect(turned.y).toBeCloseTo(900);
+    expect(turned.rotation).toBeCloseTo(Math.PI / 2);
   });
 });
