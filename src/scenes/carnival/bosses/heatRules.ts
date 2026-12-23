@@ -12,6 +12,12 @@ export interface HeatSwell {
 /** The build's curve: slow at first, then quickly hotter. */
 export const HEAT_CURVE = 1.6;
 
+/**
+ * The glow pulses faster as it builds, from `from` to `to` Hz: never more than three swells a second
+ * (the photosensitivity limit the red edge keeps, `FLASH.maxPerSecond`; it was up to five).
+ */
+export const HEAT_PULSE_HZ = { from: 1.8, to: 3 } as const;
+
 /** The glow's level (0 to peak) `ms` into a swell. */
 export function heatLevel(a: HeatSwell, ms: number): number {
   if (ms < 0) return 0;

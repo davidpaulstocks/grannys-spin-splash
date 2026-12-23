@@ -52,6 +52,7 @@ import {
   popScale,
   rowPlan,
   skipWin,
+  slotLook,
   starsFor,
   winFrame,
 } from '../../src/scenes/carnival/win/winRules';
@@ -157,6 +158,21 @@ describe('the band row', () => {
     });
     const side = rowPlan(10, new Set([7, 8, 9]), BAND.lead + 1 + BAND.sideSlots, BAND.sideSlots);
     expect(side.filter((s) => s.index > 10)).toHaveLength(BAND.sideSlots);
+  });
+
+  it('never leaves a shelf empty: the singer just won waits as its own faint shadow until it lands', () => {
+    expect(slotLook('new', false)).toEqual({ shadow: true, alpha: WIN_LOOK.waitAlpha });
+    expect(slotLook('new', true)).toEqual({ shadow: false, alpha: 1 });
+    expect(slotLook('freed', false)).toEqual({ shadow: false, alpha: 1 });
+    expect(slotLook('next', false).alpha).toBe(WIN_LOOK.nextAlpha);
+    expect(slotLook('missed', true).alpha).toBe(WIN_LOOK.shadeAlpha);
+    // The waiting shadow is fainter than a singer still to free, so the two never read alike.
+    expect(WIN_LOOK.waitAlpha).toBeLessThan(WIN_LOOK.shadeAlpha);
+    // Sideways on the first world the left shelf holds only the new singer: before the stamp it still shows something.
+    const side = rowPlan(0, new Set(), BAND.lead + 1 + BAND.sideSlots, BAND.sideSlots);
+    const before = side.slice(0, side.findIndex((s) => s.role === 'new') + 1);
+    expect(before.map((s) => s.role)).toEqual(['new']);
+    for (const s of before) expect(slotLook(s.role, false).alpha).toBeGreaterThan(0);
   });
 
   it('counts up by one for a new singer and stays for one freed before', () => {

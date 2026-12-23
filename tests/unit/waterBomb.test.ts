@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { CTL } from '../../src/scenes/carnival/controls/controls.data';
 import { previewPath } from '../../src/scenes/carnival/controls/previewRules';
-import { rangeFor, snapLanding } from '../../src/scenes/carnival/controls/slingRules';
+import { minReach, rangeFor, snapLanding } from '../../src/scenes/carnival/controls/slingRules';
 import { DROPS, SPLAT } from '../../src/scenes/carnival/water/waterBomb.data';
 import {
   dropCount,
@@ -109,5 +109,38 @@ describe('splat size and coverage', () => {
     expect(k).toBeLessThan(0.7);
     expect(k).toBeGreaterThanOrEqual(SPLAT.minScale);
     expect(fitStain([1.5, 1.5], 0.7)).toBe(SPLAT.minScale);
+  });
+});
+
+describe('a little flick still reaches the creatures (Poki phone playtest, 2026-12-23)', () => {
+  const muzzle = { x: 360, y: 640 };
+  const lineY = 488;
+  it('lands the lightest pull above the play line, never in the launcher band', () => {
+    const up = -Math.PI / 2;
+    const reach = minReach(muzzle, up, lineY);
+    expect(muzzle.y - reach).toBeLessThanOrEqual(lineY - CTL.minLandAbovePx + 1e-9);
+    const shortest = rangeFor(0, 1200, CTL.rangeCurve, reach);
+    expect(muzzle.y - shortest).toBeLessThan(lineY);
+    // An angled flick clears the line too.
+    const angled = -Math.PI / 2 + 0.7;
+    const r = rangeFor(0, 1200, CTL.rangeCurve, minReach(muzzle, angled, lineY));
+    expect(muzzle.y + Math.sin(angled) * r).toBeLessThan(lineY);
+  });
+  it('keeps the whole pull for the field: a full pull still reaches the top, and more pull goes further', () => {
+    const reach = minReach(muzzle, -Math.PI / 2, lineY);
+    expect(rangeFor(1, 1200, CTL.rangeCurve, reach)).toBe(1200);
+    let last = 0;
+    for (let p = 0; p <= 1; p += 0.05) {
+      const d = rangeFor(p, 1200, CTL.rangeCurve, reach);
+      expect(d).toBeGreaterThanOrEqual(last);
+      last = d;
+    }
+  });
+  it('never goes below the plain shortest range, and leaves a sideways shot alone', () => {
+    expect(minReach({ x: 0, y: 300 }, -Math.PI / 2, 488)).toBe(CTL.rangeMinPx);
+    expect(minReach(muzzle, 0, lineY)).toBe(CTL.rangeMinPx);
+    expect(rangeFor(0, 1200)).toBe(CTL.rangeMinPx);
+    // A floor beyond the top of the screen is held to the screen.
+    expect(rangeFor(0, 150, CTL.rangeCurve, 400)).toBe(150);
   });
 });

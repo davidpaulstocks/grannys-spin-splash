@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { releaseCeiling } from '../../src/scenes/carnival/ammo/ammoRules';
 import type { RoamId, StrikeId } from '../../src/scenes/carnival/ammo/ammo.types';
-import { heatLevel, heatStartMs } from '../../src/scenes/carnival/bosses/heatRules';
+import { HEAT_PULSE_HZ, heatLevel, heatStartMs } from '../../src/scenes/carnival/bosses/heatRules';
+import { FLASH } from '../../src/scenes/carnival/jeopardy/damageFeel.data';
 import {
   HEAD_SHARE,
   LUNGE_SCALE,
@@ -131,5 +132,9 @@ describe('the stage heats up, it never dims', () => {
     expect(heatLevel(a, 1900)).toBe(0);
     for (let ms = 0; ms < 2000; ms += 50) expect(heatLevel(a, ms)).toBeLessThanOrEqual(0.7);
     expect(heatLevel(a, heatStartMs(a, 0.3))).toBeCloseTo(0.3, 6);
+  });
+  it('pulses no more than three times a second, however hot it gets', () => {
+    expect(HEAT_PULSE_HZ.from).toBeLessThanOrEqual(HEAT_PULSE_HZ.to);
+    expect(HEAT_PULSE_HZ.to).toBeLessThanOrEqual(FLASH.maxPerSecond);
   });
 });

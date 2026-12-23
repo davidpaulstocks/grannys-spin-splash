@@ -3,7 +3,7 @@
  * skip does, the stars a place is won with and who stands in the band row.
  */
 
-import { BAND, STAMP_AT_MS, STARS, WIN } from './win.data';
+import { BAND, STAMP_AT_MS, STARS, WIN, WIN_LOOK } from './win.data';
 
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 const smooth = (k: number): number => k * k * (3 - 2 * k);
@@ -145,6 +145,23 @@ export function rowPlan(
   for (let i = at + 1; i <= Math.min(total - 1, at + room); i++)
     slots.push({ index: i, role: i === at + 1 ? 'next' : 'later' });
   return slots;
+}
+
+/** How a figure in the band row is drawn: in its own colours, or as an ink shadow this solid. */
+export interface SlotLook {
+  readonly shadow: boolean;
+  readonly alpha: number;
+}
+
+/**
+ * The look of a place in the row before the stamp (`stamped` false) and after it. The singer just
+ * won waits as a faint shadow of itself where its sticker will land, so its place is never an
+ * empty card (QA, 2026-12-23: a blank white tile showed at the left of the desktop row).
+ */
+export function slotLook(role: SlotRole, stamped: boolean): SlotLook {
+  if (role === 'freed' || (role === 'new' && stamped)) return { shadow: false, alpha: 1 };
+  if (role === 'new') return { shadow: true, alpha: WIN_LOOK.waitAlpha };
+  return { shadow: true, alpha: role === 'next' ? WIN_LOOK.nextAlpha : WIN_LOOK.shadeAlpha };
 }
 
 /** The counter's two numbers: before the stamp and after it. */

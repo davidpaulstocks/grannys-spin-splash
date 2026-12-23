@@ -44,7 +44,7 @@ export const WAVE_THEMES: readonly WaveTheme[] = [
     id: 'bouncy',
     label: 'Bouncy bunch',
     icon: 'ball_of_wool',
-    pool: ['ball_of_wool', 'sock_puppet', 'tumble_dryer'],
+    pool: ['ball_of_wool', 'sock_puppet'],
     shape: 'trickle',
     quotaScale: 1,
     hpScale: 1,

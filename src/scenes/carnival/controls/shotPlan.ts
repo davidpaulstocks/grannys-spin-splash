@@ -8,7 +8,16 @@ import type { FireHost } from './fire.types';
 import { cageEntry, cagePreview } from './cagePreview';
 import { CTL } from './controls.data';
 import { previewPath, type Preview } from './previewRules';
-import { assistLine, cagePull, rangeFor, rayToBox, snapLanding, type Pt } from './slingRules';
+import { playBottom } from '../playArea';
+import {
+  assistLine,
+  cagePull,
+  minReach,
+  rangeFor,
+  rayToBox,
+  snapLanding,
+  type Pt,
+} from './slingRules';
 
 export interface ShotPlan {
   readonly angle: number;
@@ -47,10 +56,11 @@ export function planShot(
   if (caged !== null) line = { angle: caged, fixed: false, entry: null };
   const spec = tierSpec(host.tier());
   const edge = rayToBox(origin, line.angle, view);
-  // How far it lands comes from the pull; a landing on or beside a target is drawn onto it.
+  // How far it lands comes from the pull (the lightest still clears the play line); a landing on or beside a target is drawn onto it.
+  const reach = minReach(origin, line.angle, playBottom());
   let dist = Math.min(
     edge,
-    rangeFor(power, Math.max(origin.y - view.top, CTL.rangeMinPx), launch.curve),
+    rangeFor(power, Math.max(origin.y - view.top, CTL.rangeMinPx), launch.curve, reach),
   );
   if (launch.dist !== undefined) dist = Math.min(edge, Math.max(0, launch.dist));
   if (caged !== null && cage) dist = Math.hypot(cage.x - origin.x, cage.y - origin.y);

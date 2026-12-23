@@ -8,6 +8,7 @@ import type Phaser from 'phaser';
 
 import { bakeGraphics, bakeGraphicsRect } from '../../../utils/bake';
 import { COLOUR, shade } from '../../../utils/colour';
+import { EDGE_LOOK, edgeProfile } from './edgeLook';
 import { HEART_RED, heartPoints } from './heartArt';
 
 export const FEEL_ART = {
@@ -33,7 +34,7 @@ export const SHADOW_HALF_W = 100;
 export const SHADOW_HALF_H = 46;
 export const HALF_HEART_HALF = 34;
 
-const EDGE_LONG = 64;
+const EDGE_LONG = EDGE_LOOK.texels;
 const EDGE_SHORT = 4;
 const HEART_R = 27;
 /** The crack down a broken heart, bottom to top, as shares of its radius. */
@@ -68,12 +69,13 @@ const SPIKES: readonly (readonly [number, number, number, number])[] = [
   [0.83, 68, 16, 9],
   [0.92, 84, 18, 10],
 ];
-/** How slowly the red fades inward (1 is a straight ramp, 2 hugs the edge). */
-const EDGE_FALL = 1.25;
 const BODY_R = 46;
 const OUTLINE = 4;
 
-/** A strip that is opaque at one end and clear at the other, with a soft (squared) fall. */
+/** The strip's alpha at texel `i` from its outer end (`edgeProfile`: solid, then falling to clear). */
+const edgeAlphaAt = (i: number): string => edgeProfile(i / (EDGE_LONG - 1)).toFixed(4);
+
+/** A strip that is opaque at its outer end and clear at its inner end (`edgeLook.ts`). */
 function bakeEdge(scene: Phaser.Scene, key: string, vertical: boolean): void {
   if (scene.textures.exists(key)) return;
   const w = vertical ? EDGE_SHORT : EDGE_LONG;
@@ -82,8 +84,7 @@ function bakeEdge(scene: Phaser.Scene, key: string, vertical: boolean): void {
   if (!tex) return;
   const ctx = tex.context;
   for (let i = 0; i < EDGE_LONG; i++) {
-    const k = 1 - i / (EDGE_LONG - 1);
-    ctx.fillStyle = `rgba(255,255,255,${(k ** EDGE_FALL).toFixed(4)})`;
+    ctx.fillStyle = `rgba(255,255,255,${edgeAlphaAt(i)})`;
     if (vertical) ctx.fillRect(0, i, w, 1);
     else ctx.fillRect(i, 0, 1, h);
   }
@@ -98,8 +99,7 @@ function bakeCorner(scene: Phaser.Scene, key: string): void {
   const ctx = tex.context;
   // L-shaped bands, each one distance from the two outer sides; every pixel is painted once.
   for (let i = 0; i < EDGE_LONG; i++) {
-    const k = 1 - i / (EDGE_LONG - 1);
-    ctx.fillStyle = `rgba(255,255,255,${(k ** EDGE_FALL).toFixed(4)})`;
+    ctx.fillStyle = `rgba(255,255,255,${edgeAlphaAt(i)})`;
     ctx.fillRect(i, i, EDGE_LONG - i, 1);
     ctx.fillRect(i, i + 1, 1, EDGE_LONG - i - 1);
   }

@@ -9,11 +9,11 @@ import Phaser from 'phaser';
 import { BAKED_SCALE } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
 import { textStyle } from '../../../utils/typography';
-import { BAND, WIN_DEPTH, WIN_LOOK } from './win.data';
+import { BAND, WIN_DEPTH } from './win.data';
 import { WIN_ART, bakeCard, CARD_LOOK } from './winArt';
 import { CAGE_BACK, CAGE_FRONT, placeAt, singerPicture } from './winKeys';
 import { rowFrame, rowXs, type WinLayout } from './winLayout';
-import type { RowSlot } from './winRules';
+import { slotLook, type RowSlot } from './winRules';
 
 interface Figure {
   readonly slot: RowSlot;
@@ -78,12 +78,9 @@ export class BandRow {
     const base = (known ? h : h * 0.82) / img.height;
     img.setScale(base);
     const cage: Phaser.GameObjects.Image[] = [];
-    const shade = slot.role === 'missed' || slot.role === 'later' || slot.role === 'next';
-    if (shade)
-      img
-        .setTintFill(COLOUR.ink)
-        .setAlpha(slot.role === 'next' ? WIN_LOOK.nextAlpha : WIN_LOOK.shadeAlpha);
-    if (slot.role === 'new') img.setVisible(false);
+    // The singer just won waits as its own faint shadow until the sticker lands (`land`).
+    const look = slotLook(slot.role, false);
+    if (look.shadow) img.setTintFill(COLOUR.ink).setAlpha(look.alpha);
     if (
       slot.role === 'next' &&
       scene.textures.exists(CAGE_BACK) &&
@@ -114,9 +111,7 @@ export class BandRow {
     if (this._landed) return;
     this._landed = true;
     const f = this._figs.find((q) => q.slot.role === 'new');
-    if (f) {
-      f.img.setVisible(true);
-    }
+    if (f) f.img.clearTint().setAlpha(slotLook('new', true).alpha).setVisible(true);
     this._setCount(count);
   }
 

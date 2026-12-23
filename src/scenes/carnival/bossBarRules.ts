@@ -50,3 +50,35 @@ export const BOSS_HEAD_GAP_PX = 10;
 export function bossMinCentreY(top: number, size: number): number {
   return bossBarLayout(0, 1, top).rimBottom + BOSS_HEAD_GAP_PX + size * BOSS_HEAD_SHARE;
 }
+
+/**
+ * Every hit shows on the bar (Poki phone playtest, 2026-12-23: the bar "barely moving" read as no
+ * progress): the health a hit takes away stays as a gold chunk for `holdMs`, then drains away at
+ * `drainPerS` (shares of the bar a second), and the bar gives a small pop of `pop` of its height.
+ */
+export const BOSS_TRAIL = { holdMs: 320, drainPerS: 0.8, pop: 0.35, popMs: 220 } as const;
+
+/** The chunk's state: where it reaches (a share of the bar), how long it still holds, the last health seen and the pop left (0 to 1). */
+export interface BossTrail {
+  readonly share: number;
+  readonly holdMs: number;
+  readonly last: number;
+  readonly pop: number;
+}
+
+export const NO_TRAIL: BossTrail = { share: -1, holdMs: 0, last: -1, pop: 0 };
+
+/** The chunk `dtMs` later with the health at `health` (0 to 1): a drop holds it where the health was, then it drains down to the health. */
+export function trailStep(t: BossTrail, health: number, dtMs: number): BossTrail {
+  const h = Math.max(0, Math.min(1, health));
+  const pop = Math.max(0, t.pop - dtMs / BOSS_TRAIL.popMs);
+  if (t.last < 0 || h >= t.share) return { share: h, holdMs: 0, last: h, pop };
+  if (h < t.last - 1e-6) return { share: t.share, holdMs: BOSS_TRAIL.holdMs, last: h, pop: 1 };
+  if (t.holdMs > 0) return { ...t, holdMs: Math.max(0, t.holdMs - dtMs), last: h, pop };
+  return {
+    share: Math.max(h, t.share - (BOSS_TRAIL.drainPerS * dtMs) / 1000),
+    holdMs: 0,
+    last: h,
+    pop,
+  };
+}

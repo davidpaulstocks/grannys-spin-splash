@@ -10,6 +10,7 @@ import { view } from '../../utils/view';
 import { ART } from './carnivalArt';
 import { bakeCarnivalCoins } from './coins/carnCoinArt';
 import { BOSS_BAR_H, BOSS_BAR_RIM_PX, bossBarLayout } from './bossBarRules';
+import { BossBarTrail } from './BossBarTrail';
 import { WAVES_PER_ROUND } from './carnival.data';
 import { BannerQueue, bannerRank, type BannerAsk } from './words/bannerRules';
 import { setBannerBand } from './words/bannerBand';
@@ -42,6 +43,9 @@ export class CarnivalHud {
   private readonly _bossBack: Phaser.GameObjects.Image;
   private readonly _bossBar: Phaser.GameObjects.Image;
   private readonly _bossName: Phaser.GameObjects.Text;
+  /** The gold chunk a hit leaves on the bar, and the bar's pop. */
+  private readonly _bossTrail: BossBarTrail;
+  private _bossShare = 1;
   private readonly _shout: Phaser.GameObjects.Text;
   private _shownGold = 0;
   private _lastText = 0;
@@ -114,6 +118,7 @@ export class CarnivalHud {
       .setDepth(DEPTH + 1)
       .setTint(COLOUR.danger)
       .setVisible(false);
+    this._bossTrail = new BossBarTrail(scene);
     this._bossName = scene.add
       .text(cx, 0, '', textStyle('displayM', '#F5F2E8', '#1F2138'))
       .setOrigin(0.5)
@@ -187,19 +192,28 @@ export class CarnivalHud {
     this._bossName.setVisible(on);
     this._bossUp = on;
     for (const p of this._pips) p.setVisible(!on && !this._clear && !this._simple);
-    if (!on) return;
+    if (!on) return this._bossTrail.hide();
     const l = bossBarLayout(view.left, view.right, view.top);
     const rim = BOSS_BAR_RIM_PX * 2;
     this._bossRim.setPosition(l.cx, l.barY).setDisplaySize(l.width + 4 + rim, BOSS_BAR_H + rim);
     this._bossBack.setPosition(l.cx, l.barY).setDisplaySize(l.width + 4, BOSS_BAR_H);
-    this._bossBar
-      .setPosition(l.cx - l.width / 2, l.barY)
-      .setDisplaySize(Math.max(1, l.width * share), BOSS_BAR_H - 6);
+    this._bossBar.setPosition(l.cx - l.width / 2, l.barY);
+    this._bossShare = share;
+    this._bossTrail.show(l, share);
     this._bossName.setPosition(l.cx, l.nameY).setText(name);
+  }
+
+  /** The bar's health and its pop: drawn each frame so a hit's chunk drains and the bar jumps. */
+  private _bossFrame(dtMs: number): void {
+    if (!this._bossUp) return;
+    const pop = this._bossTrail.update(dtMs);
+    const w = bossBarLayout(view.left, view.right, view.top).width;
+    this._bossBar.setDisplaySize(Math.max(1, w * this._bossShare), (BOSS_BAR_H - 6) * (1 + pop));
   }
 
   /** Per frame (real seconds). */
   update(dtMs: number, gold: number, chain: number, fill: number, wave: number): void {
+    this._bossFrame(dtMs);
     this._shownGold += (gold - this._shownGold) * COUNT_EASE;
     if (Math.abs(gold - this._shownGold) < 1) this._shownGold = gold;
     this._lastText += dtMs;
@@ -237,6 +251,7 @@ export class CarnivalHud {
   destroy(): void {
     setBannerShout(null);
     setBannerBand(null);
+    this._bossTrail.destroy();
     for (const o of [
       this._coin,
       this._gold,
