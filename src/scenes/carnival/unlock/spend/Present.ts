@@ -78,11 +78,6 @@ export class Present {
     this._tag.box.setDepth(SPEND.depth + 1).setVisible(false);
   }
 
-  /** Showing (from the drop to the end of the burst). */
-  get shown(): boolean {
-    return this._root.visible;
-  }
-
   /** Where it stands (its middle), and its top (where the shower aims), px. */
   get target(): { x: number; y: number } {
     return { x: this._at.x, y: this._at.y - (BOX_H / 2) * this._scale * 0.4 };

@@ -78,7 +78,7 @@ export class GoldShower {
         return;
       }
       const u = (this._t - p.leave) / (p.land - p.leave);
-      const at = arcPoint(p.from, to, u * (2 - u) * 0.5 + u * 0.5, SPEND.arcPx);
+      const at = arcPoint(p.from, to, u, SPEND.arcPx);
       p.img
         .setVisible(true)
         .setPosition(at.x, at.y)

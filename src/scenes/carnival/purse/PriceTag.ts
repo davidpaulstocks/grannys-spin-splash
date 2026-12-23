@@ -38,7 +38,6 @@ export class PriceTag {
   private readonly _tick: Phaser.GameObjects.Image;
   private readonly _num: RollingNumber;
   private _value = -1;
-  private _w = 0;
   private _stampMs = -1;
 
   constructor(private readonly _scene: Phaser.Scene) {
@@ -60,11 +59,6 @@ export class PriceTag {
     this.setReady(false);
   }
 
-  /** Its width (before the container's scale), logical px. */
-  get width(): number {
-    return this._w;
-  }
-
   /** Shows `value` (re-laid only when it changes). */
   setValue(value: number): void {
     const v = Math.max(0, Math.round(value));
@@ -73,7 +67,6 @@ export class PriceTag {
     this._num.set(moneyText(v));
     const inner = TAG.coinPx + TAG.gapPx + this._num.width;
     const p = tagPlate(this._scene, inner + TAG.padPx * 2 + 8);
-    this._w = p.w;
     this._plate.setTexture(p.plate).setScale(BAKED_SCALE);
     this._rim.setTexture(p.rim).setScale(BAKED_SCALE);
     const left = -inner / 2 + 4;
@@ -103,8 +96,7 @@ export class PriceTag {
     const k = Math.min(1, this._stampMs / stampMs);
     this._tick.setAlpha(1).setScale(BAKED_SCALE * (2.2 - 1.2 * Math.min(1, k * 1.6)));
     // Flat at the hit, then a spring back to its own shape.
-    const squash = k < 0.4 ? 1 - 0.45 * (k / 0.4) : 0.55 + 0.45 * Math.min(1, (k - 0.4) / 0.6);
-    const sy = k >= 1 ? 1 : squash + (k > 0.7 ? 0.08 * Math.sin((k - 0.7) * 10) : 0);
+    const sy = k >= 1 ? 1 : k < 0.4 ? 1 - k : 0.6 + 0.4 * Math.sin((k - 0.4) * 2.62);
     this.box.setScale(this.box.scaleX, this.box.scaleX * sy);
     if (k >= 1) this._stampMs = -1;
   }

@@ -37,10 +37,6 @@ export class RollingNumber {
     return this._width;
   }
 
-  get text(): string {
-    return this._text;
-  }
-
   /** Shows `text`; characters that changed (read from the right) hop. A new fill redraws all. */
   set(text: string, fill = this._fill): void {
     if (text === this._text && fill === this._fill) return;

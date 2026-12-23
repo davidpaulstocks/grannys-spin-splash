@@ -166,38 +166,16 @@ export const POWER = {
   releaseRing: 1.8,
 } as const;
 
-/** The ribbon: the tier's pips and the launcher's name, under the launcher at OPEN, docked at the catch. */
+/** Where the launcher's name docks (where the ribbon docked; `unlockPlace.tagDock`): its height, its widest, its place. */
 export const TAG = {
   heightPx: 84,
   /** At most this share of the view's width; never narrower than `minPx`. */
   maxShare: 0.78,
   minPx: 240,
-  sidePadPx: 28,
-  pipGapPx: 18,
-  /** Text sizes upright and sideways, px (never under the menus' 26). */
-  fontPx: { portrait: 34, landscape: 28 },
-  minFontPx: 26,
-  /** One pip a tier (rank + 1), a crown for the last tier; their size and spacing, px. */
-  pipR: 9,
-  pipStepPx: 24,
-  crownPx: 26,
   /** Upright its middle is this far above the play line; sideways it stands this far right of the rig, this far up from the bottom. */
   aboveLinePx: 50,
   besideRigPx: 24,
   aboveBottomPx: 120,
-  /** It rises this far with a small overshoot, stays, then fades, ms. */
-  risePx: 24,
-  riseMs: 260,
-  /** The rise's overshoot (a back ease's strength); a big moment's pips pop in from this size. */
-  overshoot: 1.2,
-  pipsPop: 1.8,
-  stayMs: 2000,
-  fadeMs: 300,
-  depth: 65,
-  /** Widths are baked in steps of this many px. */
-  bakeStepPx: 16,
-  /** The band's rim. */
-  rimPx: 4,
 } as const;
 
 /** The sounds' notes and levels (section 10). */
