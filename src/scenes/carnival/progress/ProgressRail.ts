@@ -4,7 +4,8 @@
  * villains wait as shadows (the next with a padlock; a gold record on every fifth place, a crown on
  * the last). Five stones on the road are the waves; Granny's bus hops a stone for each wave cleared
  * and waits at the last while the villain is fought. Wordless, never pressed, faded out during the
- * villain's warning, the welcome back and the end of a place. Baked pictures only.
+ * villain's warning, the welcome back and the end of a place (whose map card is then the one progress
+ * picture on screen). Baked pictures only.
  */
 
 import type Phaser from 'phaser';
@@ -20,7 +21,6 @@ import { busX, railLayout, railStops, roadStepOf, type RailLayout } from './prog
 import { RoadBadge } from './RoadBadge';
 
 const FACE_POLL_MS = 250;
-const HIDE_MS = 200;
 const LINE_PX = 3;
 const POP_MS = 260;
 const BUS_BAKED_PX = 32;
@@ -151,7 +151,7 @@ export class ProgressRail {
     }
     if (this._hidden && s.mode === 'play') this._hidden = false;
     const want = !this._hidden && !this._held && !s.coldOpenHolds;
-    const rate = dtMs / (want ? RAIL.fadeInMs : HIDE_MS);
+    const rate = dtMs / (want ? RAIL.fadeInMs : RAIL.hideMs);
     this._alpha = want ? Math.min(1, this._alpha + rate) : Math.max(0, this._alpha - rate);
     this._box.setAlpha(this._alpha).setVisible(this._alpha > 0.001);
     if (!this._box.visible) return;

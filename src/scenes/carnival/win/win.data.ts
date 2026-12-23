@@ -1,60 +1,112 @@
 /**
- * Every number of the Carnival's end-of-place moment (docs/CARNIVAL_WIN_MOMENT.md; factor `win`):
- * the freed singer is won, photographed and stood in the band; a card of the painted map shows the
- * bus drive on to the next place, where the next villain waits with the next singer in a cage; the
- * card is flown into and the next world begins. It never waits for a press, and a press skips it.
+ * Every number of the Carnival's end of a place (docs/CARNIVAL_WIN_MOMENT.md; factor `win`), as one
+ * list of beats, one idea each and in order. The owner, 23 December: "there's a lot going on on that
+ * screen, because it shows two or three different ways of viewing progress... could it be simpler?"
+ *  1. freed: the singer swells out of the cage in one star burst and hops; one coin spins to the
+ *     counter; the singer drops into the band's pip (N/25);
+ *  2. next: one progress picture, the painted map card: the place just freed colours in and Granny's
+ *     bus drives on to the next place, where the next villain waits with the next singer caged; the
+ *     pip ticks and pulses once beside it;
+ *  3. go: the card is flown into and the next world is there.
+ * Never two progress pictures at once (`beatRules.mostAtOnce`), 3.2 s at most, a press skips to the
+ * flight, nothing waits for a press. The welcome back is the same card alone.
  */
 
-/** The beats, ms from the moment's first frame. The whole of it is under 3.5 s. */
+import { cueEnd, totalMs, type BeatSpec, type CueSpec, type PartKind } from './beatRules';
+
+/** Everything the end of a place and the welcome back can show. */
+export type WinPart = 'burst' | 'singer' | 'coin' | 'pip' | 'card' | 'world';
+
+/** What each part is to the one-idea rule: the map card is the one progress picture; the pip is a small accent beside it. */
+export const PART_KIND: Readonly<Record<WinPart, PartKind>> = {
+  burst: 'hero',
+  singer: 'hero',
+  coin: 'accent',
+  pip: 'accent',
+  card: 'progress',
+  world: 'world',
+};
+
+/** The end of a place: three beats. */
+export const WIN_BEATS: readonly BeatSpec<WinPart>[] = [
+  { id: 'freed', ms: 1000, shows: ['burst', 'singer', 'coin', 'pip'] },
+  { id: 'next', ms: 1500, shows: ['card', 'pip'] },
+  { id: 'go', ms: 700, shows: ['card', 'world'] },
+];
+
+/** At the journey's end there is no next place and no card: the singer is freed, then it all closes. */
+export const LAST_BEATS: readonly BeatSpec<WinPart>[] = [
+  { id: 'freed', ms: 1000, shows: ['burst', 'singer', 'coin', 'pip'] },
+  { id: 'close', ms: 900, shows: ['pip'] },
+];
+
+/** The cues inside the beats (ms from their beat's start). */
+export const WIN_CUES = {
+  /** The singer swells from the cage's place to the middle of the stage; the star behind it flashes and fades. */
+  pop: { beat: 'freed', at: 0, ms: 380 },
+  flash: { beat: 'freed', at: 0, ms: 900 },
+  /** It hops for joy. */
+  hop: { beat: 'freed', at: 380, ms: 320 },
+  /** One coin spins out of the burst to the counter, landing with the closing chord. */
+  coin: { beat: 'freed', at: 250, ms: 600 },
+  /** The pip pops up under the singer, which then drops into it. */
+  pipIn: { beat: 'freed', at: 560, ms: 180 },
+  toPip: { beat: 'freed', at: 700, ms: 300 },
+  /** The pip ticks to the new count and pulses, once. */
+  pulse: { beat: 'next', at: 0, ms: 380 },
+  /** The map card comes in, the next villain on it with the next singer caged. */
+  cardIn: { beat: 'next', at: 0, ms: 340 },
+  villain: { beat: 'next', at: 160, ms: 300 },
+  /** Colour floods the place just freed; Granny's bus drives the road to the next place. */
+  bloom: { beat: 'next', at: 260, ms: 420 },
+  bus: { beat: 'next', at: 440, ms: 960 },
+  /** The card is flown into until the next world fills the screen; the pip leaves as it begins. */
+  dive: { beat: 'go', at: 0, ms: 700 },
+  pipOut: { beat: 'go', at: 0, ms: 200 },
+  /** At the journey's end: everything fades together. */
+  close: { beat: 'close', at: 580, ms: 320 },
+} as const satisfies Record<string, CueSpec>;
+
+/** How long a part takes to leave after its last beat (the pip goes as the flight begins). */
+export const WIN_FADE_OUT: Partial<Record<WinPart, number>> = { pip: WIN_CUES.pipOut.ms };
+
+/** A press before the guard is the last shot's own; a skipped moment's last beat takes this long. */
+export const WIN_SKIP = { guardMs: 300, goMs: 420 } as const;
+
+/** The longest the end of a place may take (the owner's "simpler" includes "shorter"). */
+export const WIN_CAP_MS = 3200;
+
+/** The welcome back, once a session to a returning player: the card of the hop into the place, then the flight. */
+export const WELCOME_BEATS: readonly BeatSpec<WinPart>[] = [
+  { id: 'card', ms: 750, shows: ['card'] },
+  { id: 'go', ms: 450, shows: ['card', 'world'] },
+];
+
+export const WELCOME_CUES = {
+  cardIn: { beat: 'card', at: 0, ms: 300 },
+  /** The bus rolls onto the place Granny is at. */
+  bus: { beat: 'card', at: 180, ms: 480 },
+  dive: { beat: 'go', at: 0, ms: 450 },
+} as const satisfies Record<string, CueSpec>;
+
+export const WELCOME_SKIP = { guardMs: 150, goMs: 300 } as const;
+export const WELCOME_CAP_MS = 1200;
+/** The world behind the welcome's card is dimmed this much. */
+export const WELCOME_DIM = 0.45;
+
+/** Timings other parts of the game read. */
 export const WIN = {
-  totalMs: 3350,
   /** The cage's burst is held this long before the moment begins (it was 3,600 ms before the moment existed). */
   burstHoldMs: 1400,
-  /** The singer swells from the cage's place to the middle. */
-  popMs: 380,
-  /** When each of the three stars lands over its head. */
-  starAtMs: [240, 360, 480],
-  /** The round's coins count up beside it. */
-  tallyFromMs: 150,
-  tallyToMs: 850,
-  /** The flashbulb: the singer becomes a sticker. */
-  snapAtMs: 700,
-  flashMs: 240,
-  /** The sticker flies to its place in the band, and lands (the stamp). */
-  flyAtMs: 860,
-  flyMs: 420,
-  /** The map card slides in. */
-  cardInMs: 380,
-  /** The next villain rises behind the next place with the caged singer. */
-  villainAtMs: 950,
-  villainPopMs: 300,
-  /** Colour floods the place just freed, from the stamp. */
-  bloomMs: 450,
-  /** The bus drives to the next place. */
-  busAtMs: 1450,
-  busMs: 950,
-  /** The card is flown into: it swells from the next place until that world fills the screen. */
-  diveAtMs: 2500,
-  diveMs: 850,
-  /** A press before this is the last shot's own, not a skip; a skipped moment's dive takes this long. */
-  skipGuardMs: 300,
-  skipDiveMs: 450,
-  /** The band row leaves over this long as the dive starts. */
-  rowOutMs: 280,
+  /** The whole moment. */
+  totalMs: totalMs(WIN_BEATS),
 } as const;
 
-/** When the sticker lands in the band. */
-export const STAMP_AT_MS = WIN.flyAtMs + WIN.flyMs;
+/** When the singer lands in the band's pip (the roll-call plays). */
+export const STAMP_AT_MS = cueEnd(WIN_BEATS, WIN_CUES.toPip);
 
-/** The band: how many places there are, and how many singers a row shows. */
-export const BAND = {
-  total: 25,
-  /** Upright: one row above the launcher (and the counter in a seventh place). Sideways: two groups either side of it. */
-  portraitSlots: 6,
-  sideSlots: 3,
-  /** The singers already freed that stand before the new one. */
-  lead: 3,
-} as const;
+/** When the coin reaches the counter: the climax's closing chord lands here. */
+export const CADENCE_AT_MS = cueEnd(WIN_BEATS, WIN_CUES.coin);
 
 /** Stars for a place: three, less one for each time its villain won a round of the fight (never under one). */
 export const STARS = { most: 3, least: 1 } as const;
@@ -66,22 +118,22 @@ export const WIN_DEPTH = {
   card: 33,
   world: 34,
   tint: 35,
-  row: 36,
+  pip: 36,
   hero: 37,
   fx: 38,
-  flash: 99,
 } as const;
 
 /** Looks. */
 export const WIN_LOOK = {
   dimAlpha: 0.62,
-  /** The sticker's white edge, as a share of the picture. */
-  stickerEdge: 0.07,
-  /** A singer not yet freed is this dark and this solid. */
-  shadeAlpha: 0.42,
-  nextAlpha: 0.78,
-  /** The singer just won is a faint shadow in its place until its sticker lands there (never an empty card). */
-  waitAlpha: 0.26,
+  /** The singer's hop, px, and the arc of its drop into the pip. */
+  hopPx: 46,
+  dropArcPx: 70,
+  /** The star burst behind the singer: the star's size as a share of the singer's height, and how far it swells as it fades. */
+  starShare: 1.15,
+  starGrow: 0.5,
+  /** The pip's pulse when it ticks (a share of its size). */
+  pipPulse: 0.35,
   /** The colour brush: the radius of the flood round a freed place and of the bus's trail, as shares of the card's width. */
   bloomShare: 0.2,
   trailShare: 0.1,
@@ -89,6 +141,8 @@ export const WIN_LOOK = {
   busShare: 0.27,
   villainShare: 0.4,
   cageShare: 0.24,
+  /** The gold record (or the crown) by the next place when it is a milestone, as a share of the card's height. */
+  markShare: 0.14,
   /** The bus sets off from beside the place just freed and pulls up short of the next (shares of the road). */
   busFrom: 0.1,
   busTo: 0.82,

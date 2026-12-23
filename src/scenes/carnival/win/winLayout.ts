@@ -1,12 +1,9 @@
 /**
- * Where the end-of-place moment's parts stand (pure, unit-tested), in the game's logical px.
- * Upright, top to bottom: the map card, the singer just won (with room beside it for the launcher
- * the cage also gave), the band in one row on the ground above Granny's launcher. Sideways: the card
- * on the left, the singer in the middle, the band in two groups either side of the launcher.
- * Nothing here ever covers the launcher or the HUD's corners.
+ * Where the end of a place stands (pure, unit-tested), in the game's logical px. One picture at a
+ * time, so each can be big: the singer in the middle of the open stage with the band's pip under its
+ * feet; once the singer has dropped into the pip, the map card takes the stage above it. The welcome
+ * back's card stands alone in the middle. Nothing covers the HUD's strip or Granny's launcher.
  */
-
-import type { RowSlot } from './winRules';
 
 export interface WinView {
   readonly left: number;
@@ -24,142 +21,90 @@ export interface Rect {
 }
 
 export interface WinLayout {
-  /** The map card: its centre and size. */
+  /** The map card: its picture's centre and size. */
   readonly card: Rect;
   /** The singer: where its feet stand and how tall it is. */
   readonly hero: { readonly x: number; readonly y: number; readonly h: number };
-  /** The three stars' row over its head, and the coin tally under its feet. */
-  readonly starsY: number;
-  readonly tallyY: number;
-  /** The band: the ground line, a singer's height and the gap between two. */
-  readonly row: { readonly feetY: number; readonly figureH: number; readonly pitch: number };
-  /** Where the card comes to rest once the singer has joined the band (its own place when a launcher is held up beside the singer). */
-  readonly cardRestY: number;
+  /** The star burst behind it: its middle and radius. */
+  readonly burst: { readonly x: number; readonly y: number; readonly r: number };
+  /** The band's pip. */
+  readonly pip: Rect;
   readonly portrait: boolean;
   readonly centreX: number;
-  /** Half the gap the sideways band leaves for the launcher. */
-  readonly sideGap: number;
 }
 
 /** The card is this shape (the pictures `tools/cut-journey.py` cuts are too). */
 export const CARD_ASPECT = 1.6;
-const HUD_STRIP_PX = 96;
+/** The card's frame outside its picture: paper rim, ink edge and shadow (`winArt.CARD_LOOK`). */
+export const CARD_FRAME = 26;
+/** The pip's size, and the air between it and the card above it. */
+export const PIP_SIZE = { w: 176, h: 64 } as const;
+const PIP_GAP = 14;
+/** The HUD's strip at the top (coins, hearts; the rail while playing). */
+const HUD_STRIP_PX = { portrait: 96, landscape: 84 } as const;
 const EDGE_PX = 20;
-/** The room the three stars take over the singer's head. */
-const STARS_ROOM = 70;
-/** The room the coin tally takes under its feet. */
-const TALLY_ROOM = 62;
-/** Where the launcher the cage gave is held up, from the view's centre (the prize's own numbers: `prizeRules.PRIZE_SHOW`). */
-export const PRIZE_SPOT = { portraitX: 190, landscapeX: 240, lift: 120, halfW: 115 } as const;
-/** The launcher's top when no launcher is drawn, from the view's bottom (upright). */
-const RIG_TOP_FROM_BOTTOM = { portrait: 448 } as const;
+const CARD_MAX_W = 700;
+/** The launcher's top when none is drawn, from the view's bottom, and the air kept above it. */
+const RIG_TOP_FROM_BOTTOM = { portrait: 448, landscape: 206 } as const;
+const RIG_AIR = 18;
+const HERO = { share: 0.62, min: 170, max: 250, burst: 0.95 } as const;
 
-export function winLayout(v: WinView, rigTop: number | null, hasPrize: boolean): WinLayout {
-  const cx = v.left + v.width / 2;
-  const cy = v.top + v.height / 2;
-  const bottom = v.top + v.height;
-  if (v.portrait) {
-    const heroH = Math.min(240, Math.max(170, v.height * 0.14));
-    const figureH = v.height >= 1400 ? 100 : 86;
-    const feetY = (rigTop ?? bottom - RIG_TOP_FROM_BOTTOM.portrait) - 26;
-    const pitch = (v.width - EDGE_PX * 2 - SHELF_PAD * 2) / 7;
-    // The card takes what the singer (with its stars and tally) and the band leave between the HUD and the shelf.
-    const open = feetY - figureH - SHELF_OVER - (v.top + HUD_STRIP_PX);
-    const h = Math.min(
-      (v.width - EDGE_PX * 2) / CARD_ASPECT,
-      v.height * 0.275,
-      open - STARS_ROOM - heroH - TALLY_ROOM,
-    );
-    const w = h * CARD_ASPECT;
-    const cardY = v.top + HUD_STRIP_PX + h / 2;
-    // Level with the launcher held up beside it, but always clear of the card (its stars too).
-    const heroMid = Math.max(cy - PRIZE_SPOT.lift, cardY + h / 2 + STARS_ROOM + heroH / 2);
-    // With nothing held up beside the singer the card comes down to the middle of the open stage.
-    const openMid = (v.top + HUD_STRIP_PX + feetY - figureH - SHELF_OVER - 24) / 2;
-    return {
-      card: { x: cx, y: cardY, w, h },
-      cardRestY: hasPrize ? cardY : Math.max(cardY, openMid),
-      hero: { x: cx - (hasPrize ? 108 : 0), y: heroMid + heroH / 2, h: heroH },
-      starsY: heroMid - heroH / 2 - 30,
-      tallyY: heroMid + heroH / 2 + 34,
-      row: { feetY, figureH, pitch },
-      portrait: true,
-      centreX: cx,
-      sideGap: 0,
-    };
-  }
-  const w = Math.min(500, v.width * 0.38);
-  const h = w / CARD_ASPECT;
-  const heroH = 216;
-  const heroMid = cy - PRIZE_SPOT.lift + 26;
-  const figureH = 96;
-  const feetY = bottom - 30;
-  return {
-    card: { x: cx - 348, y: v.top + 104 + h / 2, w, h },
-    cardRestY: v.top + 104 + h / 2,
-    hero: { x: cx + (hasPrize ? 30 : 40), y: heroMid + heroH / 2, h: heroH },
-    starsY: heroMid - heroH / 2 - 28,
-    tallyY: heroMid + heroH / 2 + 30,
-    row: { feetY, figureH, pitch: 100 },
-    portrait: false,
-    centreX: cx,
-    sideGap: 190,
-  };
+/** The open stage between the HUD's strip and the launcher. */
+function stage(v: WinView, rigTop: number | null): { top: number; bottom: number } {
+  const k = v.portrait ? 'portrait' : 'landscape';
+  const top = v.top + HUD_STRIP_PX[k];
+  const bottom = (rigTop ?? v.top + v.height - RIG_TOP_FROM_BOTTOM[k]) - RIG_AIR;
+  return { top, bottom: Math.max(top + 120, bottom) };
 }
 
-/** The paper the band stands on, and the gap kept inside its edge. */
-const SHELF_PAD = 12;
-const SHELF_OVER = 30;
-
-/**
- * Where each of the row's singers stands, in the plan's order. Upright they are one row from the
- * left of the shelf (its last place is the counter's); sideways those up to the new one close in on
- * the launcher from the left and the rest from the right.
- */
-export function rowXs(l: WinLayout, plan: readonly RowSlot[]): number[] {
-  const p = l.row.pitch;
-  if (l.portrait) {
-    const first = l.centreX - 3 * p;
-    return plan.map((_, i) => first + i * p);
-  }
-  const newAt = plan.findIndex((s) => s.role === 'new');
-  return plan.map((_, i) =>
-    i <= newAt
-      ? l.centreX - l.sideGap - (newAt - i) * p
-      : l.centreX + l.sideGap + (i - newAt - 1) * p,
+/** The card's picture size for a stage `room` px tall (frame included). */
+function cardSize(v: WinView, room: number): { w: number; h: number } {
+  const w = Math.min(
+    CARD_MAX_W,
+    v.width - 2 * (EDGE_PX + CARD_FRAME),
+    Math.max(0, room - 2 * CARD_FRAME) * CARD_ASPECT,
   );
+  return { w, h: w / CARD_ASPECT };
 }
 
-/** The shelves of paper the band stands on (one upright, one each side of the launcher sideways) and where the counter is written. */
-export function rowFrame(
-  l: WinLayout,
-  plan: readonly RowSlot[],
-): { shelves: Rect[]; counter: { x: number; y: number } } {
-  const p = l.row.pitch;
-  const h = l.row.figureH + SHELF_OVER + SHELF_PAD;
-  const y = l.row.feetY + SHELF_PAD - h / 2;
-  if (l.portrait)
-    return {
-      shelves: [{ x: l.centreX, y, w: 7 * p + SHELF_PAD * 2, h }],
-      counter: { x: l.centreX + 3 * p, y },
-    };
-  const before = plan.findIndex((s) => s.role === 'new') + 1;
-  const after = plan.length - before;
-  const side = (from: number, cells: number, dir: number): Rect => ({
-    x: from + (dir * (cells - 1) * p) / 2,
-    y,
-    w: cells * p + SHELF_PAD * 2,
-    h,
-  });
+export function winLayout(v: WinView, rigTop: number | null): WinLayout {
+  const cx = v.left + v.width / 2;
+  const s = stage(v, rigTop);
+  let card: Rect;
+  let pip: Rect;
+  if (v.portrait) {
+    // Upright: the card and the pip under it stand as one group in the middle of the stage.
+    const { w, h } = cardSize(v, s.bottom - s.top - PIP_GAP - PIP_SIZE.h);
+    const group = h + 2 * CARD_FRAME + PIP_GAP + PIP_SIZE.h;
+    const top = s.top + Math.max(0, (s.bottom - s.top - group) / 2);
+    card = { x: cx, y: top + CARD_FRAME + h / 2, w, h };
+    pip = { ...PIP_SIZE, x: cx, y: card.y + h / 2 + CARD_FRAME + PIP_GAP + PIP_SIZE.h / 2 };
+  } else {
+    // Sideways height is short and width is not: the card takes the stage's height and the pip
+    // stands beside its lower right corner.
+    const { w, h } = cardSize(v, s.bottom - s.top);
+    card = { x: cx, y: (s.top + s.bottom) / 2, w, h };
+    const x = cx + w / 2 + CARD_FRAME + PIP_GAP + PIP_SIZE.w / 2;
+    pip = { ...PIP_SIZE, x, y: card.y + h / 2 - PIP_SIZE.h / 2 };
+  }
+  // The singer stands in the middle where the card's lower edge will be; it drops into the pip.
+  const heroH = Math.min(HERO.max, Math.max(HERO.min, card.h * HERO.share));
+  const feet = card.y + card.h / 2;
   return {
-    shelves: [side(l.centreX - l.sideGap, before, -1), side(l.centreX + l.sideGap, after + 1, 1)],
-    counter: { x: l.centreX + l.sideGap + after * p, y },
+    card,
+    hero: { x: cx, y: feet, h: heroH },
+    burst: { x: cx, y: feet - heroH / 2, r: heroH * HERO.burst },
+    pip,
+    portrait: v.portrait,
+    centreX: cx,
   };
 }
 
-/** A box round a thing standing on `feetY`, for the overlap checks. */
-export function standing(x: number, feetY: number, h: number, w: number = h * 0.9): Rect {
-  return { x, y: feetY - h / 2, w, h };
+/** The welcome back's card: alone, as big as the stage allows, in its middle. */
+export function welcomeCard(v: WinView, rigTop: number | null): Rect {
+  const s = stage(v, rigTop);
+  const { w, h } = cardSize(v, s.bottom - s.top);
+  return { x: v.left + v.width / 2, y: (s.top + s.bottom) / 2, w, h };
 }
 
 /** Whether two boxes (centre and size) overlap by more than `slack` px each way. */

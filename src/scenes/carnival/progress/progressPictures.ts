@@ -7,11 +7,8 @@
 
 import type Phaser from 'phaser';
 
-import { GUN_DEFS } from '../../../entities/gun/gun.data';
-import { SPRITE_KEYS } from '../../../assets/keys';
 import { addPictureDecoded } from '../../../utils/decodeAhead';
 import { queuePicture } from '../../../utils/onDemandArt';
-import { nextLauncherId } from '../prize/prizeRules';
 import {
   BUS_PICTURE,
   journeyPicture,
@@ -41,7 +38,7 @@ export function faceFor(index: number, role: StopRole): Picture | null {
   return role === 'done' || role === 'missed' ? singerFace(index) : villainFace(index);
 }
 
-/** What the rail and the road ahead at world `index` draw: the singers behind, the villains ahead. */
+/** What the rail at world `index` draws: the singers behind, the villains ahead. */
 export function roadPictures(index: number, ahead: number): Picture[] {
   const out: Picture[] = [];
   const add = (p: Picture | null): void => {
@@ -56,15 +53,6 @@ export function roadPictures(index: number, ahead: number): Picture[] {
 export function welcomePictures(index: number): Picture[] {
   if (index <= 0) return [];
   return [journeyPicture(index - 1), pencilPicture(index - 1), BUS_PICTURE];
-}
-
-/** The launcher the next padlock gives and its side picture (null when every launcher is owned). */
-export function nextLauncherPicture(owned: readonly string[]): Picture | null {
-  const id = nextLauncherId(
-    owned,
-    GUN_DEFS.map((g) => g.id),
-  );
-  return id ? { key: SPRITE_KEYS.gun(id), path: SPRITE_KEYS.gunPath(id) } : null;
 }
 
 /** Fetches pictures behind the play, decoded off the game's thread (the loader's way where it cannot). */

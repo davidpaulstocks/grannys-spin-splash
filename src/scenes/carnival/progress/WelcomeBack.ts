@@ -1,28 +1,23 @@
 /**
- * The welcome back: on a returning player's launch, before the villain's warning, the map card of
- * the hop into the place they reached (the road behind in colour, Granny's bus parked there, its
- * villain waiting with the caged singer) and the road ahead beside it (the whole journey, the bus
- * rolling onto the place, the villains still to come as shadows). Then the card is flown into, the
- * road folds up toward the rail, and the warning begins. About 1.4 s, never waiting for a press; a
- * press or Space skips to the flight. The world stands still meanwhile. Once a session.
+ * The welcome back: on a returning player's launch, before the villain's warning, one picture: the
+ * map card of the hop into the place they reached (the road behind in colour, Granny's bus rolling
+ * onto the place, its villain waiting with the caged singer). Then the card is flown into and the
+ * warning begins. 1.2 s, never waiting for a press; a press or Space skips to the flight. The world
+ * stands still meanwhile and the rail stays hidden. Once a session. The beats are `win.data.ts`.
  */
 
 import type Phaser from 'phaser';
 
-import { saveManager } from '../../../systems/SaveManager';
 import { welcomeShown } from '../../../systems/funnelRoad';
 import { view } from '../../../utils/view';
 import { ART } from '../carnivalArt';
-import { prizeOn } from '../verb/verbArms';
 import { JourneyCard } from '../win/JourneyCard';
-import { WIN_DEPTH } from '../win/win.data';
-import { welcomeRects } from './aheadPlace';
-import { AHEAD, RAIL, WELCOME } from './progress.data';
+import { WELCOME_DIM, WIN_DEPTH } from '../win/win.data';
+import { winHost } from '../win/winHost';
+import { welcomeCard } from '../win/winLayout';
+import { newWelcomeClock, placeMark, skipWelcome, welcomeFrame } from '../win/winRules';
 import type { ProgressHost } from './progressHost';
-import { nextLauncherPicture } from './progressPictures';
 import type { ProgressRail } from './ProgressRail';
-import { RoadAhead } from './RoadAhead';
-import { newWelcomeClock, skipWelcome, welcomeFrame } from './roadBeats';
 
 /** The world is held still this long each frame while the welcome runs (renewed every frame). */
 const HOLD_MS = 60;
@@ -43,7 +38,6 @@ export class WelcomeBack {
   private readonly _dim: Phaser.GameObjects.Image;
   private readonly _card: JourneyCard | null;
   private readonly _cardY: number;
-  private readonly _road: RoadAhead;
   private readonly _press: () => void;
   private _over = false;
 
@@ -61,27 +55,16 @@ export class WelcomeBack {
       height: view.height,
       portrait: view.portrait,
     };
-    const rects = welcomeRects(v);
+    const rect = welcomeCard(v, winHost(scene).rigTop());
     this._dim = scene.add
       .image(view.centreX, view.centreY, ART.dim)
       .setDisplaySize(view.width + 8, view.height + 8)
       .setDepth(WIN_DEPTH.dim)
       .setAlpha(0);
-    const card = new JourneyCard(scene, rects.card, index - 1, done);
+    const card = new JourneyCard(scene, rect, index - 1, done, WIN_DEPTH.card, placeMark(index));
     this._card = card.ready ? card : null;
     if (!card.ready) card.destroy();
-    this._cardY = rects.card.y;
-    const owned = saveManager.load().unlockedGuns;
-    this._road = new RoadAhead(scene, {
-      rect: rects.road,
-      at: index - 1,
-      done,
-      arriving: 'current',
-      launcher: prizeOn() ? nextLauncherPicture(owned) : null,
-      portrait: view.portrait,
-      depth: AHEAD.depth,
-      foldTo: { x: view.centreX, y: view.top + RAIL.y[view.portrait ? 'portrait' : 'landscape'] },
-    });
+    this._cardY = rect.y;
     this._press = () => {
       skipWelcome(this._c);
     };
@@ -93,7 +76,7 @@ export class WelcomeBack {
 
   /** For the dev checks. */
   get debug(): { t: number; skipped: boolean; card: boolean } {
-    return { t: this._c.t, skipped: this._c.skipped, card: this._card !== null };
+    return { t: this._c.t, skipped: this._c.skippedAt !== null, card: this._card !== null };
   }
 
   /** Per frame; true on the frame it is over (the warning may begin). */
@@ -105,20 +88,16 @@ export class WelcomeBack {
     this._h.quietLure();
     this._c.t += dtMs;
     const f = welcomeFrame(this._c);
-    this._dim.setAlpha(WELCOME.dimAlpha * f.dim);
+    this._dim.setAlpha(WELCOME_DIM * f.dim);
     if (this._card) {
       const k = Math.min(1, Math.max(0, (f.dive - 0.25) / 0.6));
       this._card.fade = 1 - k * k * (3 - 2 * k);
       this._card.update(
-        { cardIn: f.cardIn, villain: 1, bloom: 1, bus: 1, dive: f.dive, tMs: this._c.t },
+        { cardIn: f.cardIn, villain: 1, bloom: 1, bus: f.bus, dive: f.dive, tMs: this._c.t },
         { x: view.centreX, y: view.centreY },
         this._cardY,
       );
     }
-    this._road.update(
-      { in: f.cardIn, tag: f.cardIn, bus: f.bus, reveal: 0, out: f.dive },
-      this._c.t,
-    );
     if (!f.done) return false;
     this._finish();
     return true;
@@ -138,7 +117,6 @@ export class WelcomeBack {
     scene.input.keyboard?.off('keydown-SPACE', this._press);
     this._dim.destroy();
     this._card?.destroy();
-    this._road.destroy();
     if (!this._over) {
       this._over = true;
       this._rail?.hold(false);

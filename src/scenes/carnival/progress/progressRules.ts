@@ -1,14 +1,14 @@
 /**
  * The road's rules (pure, unit-tested): which places a rail shows and how, where the bus is on the
- * world's road, which places are milestones and how far the next band is from complete, where every
- * place stands on the road ahead, and when the welcome back is shown.
+ * world's road, which places are milestones and how far a band is from complete, and when the welcome
+ * back is shown.
  */
 
 import { MAP_PLACES } from '../../../entities/world/mapPlaces.data';
 import { isPassed } from '../../../systems/Journey';
 import type { SaveData } from '../../../types/save';
 import { freedIndices } from '../win/album';
-import { AHEAD, BAND_OF, RAIL, ROAD_STEPS } from './progress.data';
+import { BAND_OF, RAIL, ROAD_STEPS } from './progress.data';
 
 /** Places on the journey. */
 export const JOURNEY = MAP_PLACES.length;
@@ -207,61 +207,6 @@ export function busX(l: RailLayout, step: number): number {
   const at = (n: number): number =>
     n <= 0 ? l.roadFrom : n >= ROAD_STEPS ? l.roadTo : (l.stones[n - 1] ?? l.roadTo);
   return at(lo) + (at(hi) - at(lo)) * (s - lo);
-}
-
-/** The road ahead: every place's x on a strip `w` wide (from 0), the badge size, which places are badges, and the bus's lane. */
-export interface AheadLayout {
-  readonly xs: readonly number[];
-  readonly badgeD: number;
-  readonly first: number;
-  readonly last: number;
-  /** The stretch of road between the place `at` and the next, where the bus drives (equal at the journey's end). */
-  readonly laneFrom: number;
-  readonly laneTo: number;
-}
-
-/**
- * The place `at` and the `ahead` after it are badges and take most of the road, with a lane between
- * `at` and the next for the bus to drive along; every other place is a dot on what is left, so the
- * whole journey (the start to the crown) is always on the strip.
- */
-export function aheadLayout(
-  w: number,
-  at: number,
-  badgeMax: number,
-  total: number = JOURNEY,
-  ahead: number = AHEAD.ahead,
-  minPitch: number = AHEAD.minPitch,
-  lane: number = AHEAD.lane,
-): AheadLayout {
-  const a = clamp(Math.floor(at), 0, total - 1);
-  const last = Math.min(total - 1, a + ahead);
-  const first = Math.max(0, last - ahead);
-  const nBig = last - first + 1;
-  const nSmall = total - nBig;
-  const laneW = a + 1 <= last ? lane : 0;
-  const pitch = Math.max(2, Math.min(minPitch, (w * 0.4) / Math.max(1, nSmall)));
-  const big = Math.max(8, Math.min(badgeMax * 1.25, (w - nSmall * pitch - laneW) / nBig));
-  let x = (w - (nBig * big + nSmall * pitch + laneW)) / 2;
-  const xs: number[] = [];
-  let laneFrom = 0;
-  for (let i = 0; i < total; i++) {
-    const cell = i >= first && i <= last ? big : pitch;
-    xs.push(x + cell / 2);
-    x += cell;
-    if (i === a) {
-      laneFrom = x;
-      x += laneW;
-    }
-  }
-  return {
-    xs,
-    badgeD: Math.min(badgeMax, big * 0.86),
-    first,
-    last,
-    laneFrom,
-    laneTo: laneFrom + laneW,
-  };
 }
 
 /** The welcome back is shown once a session, to a returning player (a world freed) landing past the first world. */

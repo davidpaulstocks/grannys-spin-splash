@@ -4,6 +4,7 @@ import { metreOf } from '../../src/audio/orchestra/metre';
 import { SCORES } from '../../src/audio/scores';
 import { FULL_BAND_BY_SPLATS } from '../../src/scenes/carnival/music/music.data';
 import { voiceFor } from '../../src/scenes/carnival/music/voiceFor';
+import { STAMP_AT_MS, WIN } from '../../src/scenes/carnival/win/win.data';
 import {
   CARNIVAL_BARS,
   cageUrgency,
@@ -45,8 +46,13 @@ describe("the listening page's Carnival programme", () => {
     expect([...firsts].sort((a, b) => a - b)).toEqual(firsts);
     expect(at('crack')).toHaveLength(2);
     const burst = at('burst')[0]?.at ?? 0;
-    expect((at('rollCall')[0]?.at ?? 0) - burst).toBeCloseTo(2.68, 2);
-    expect((at('end')[0]?.at ?? 0) - burst).toBeCloseTo(4.75, 2);
+    // The roll-call as the freed singer lands in the band's pip, and the end of the end-of-place moment.
+    expect((at('rollCall')[0]?.at ?? 0) - burst).toBeCloseTo(
+      (WIN.burstHoldMs + STAMP_AT_MS) / 1000,
+      2,
+    );
+    expect((at('end')[0]?.at ?? 0) - burst).toBeCloseTo((WIN.burstHoldMs + WIN.totalMs) / 1000, 2);
+    expect((at('end')[0]?.at ?? 0) - burst).toBeCloseTo(4.6, 2);
   });
   it('names each stage and runs the cage from calm to racing', () => {
     const s = stageStarts(GARDEN_BAR);

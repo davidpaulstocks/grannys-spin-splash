@@ -1,142 +1,153 @@
 /**
- * The singer just won: it swells out of the burst cage into the middle over turning rays, three
- * stars land over its head and the round's coins count up under its feet; a flashbulb makes it a
- * sticker, which flies to its place in the band. Pure looks; the beats are `winRules.winFrame`.
+ * Beat one of the end of a place: the singer just freed swells out of the burst cage into the middle
+ * of the stage over one big star burst (turning rays and a gold star that flashes and fades), hops
+ * for joy and drops into the band's pip. One coin spins out of the burst to the HUD's counter. No
+ * stars to count and no tally: one idea. Pure looks over `winRules.winFrame`.
  */
 
 import Phaser from 'phaser';
 
 import { BAKED_SCALE } from '../../../utils/bake';
-import { textStyle } from '../../../utils/typography';
 import { bakeCarnivalCoins } from '../coins/carnCoinArt';
 import { FREED_RAYS } from '../freed/freedArt';
-import { WIN, WIN_DEPTH, WIN_LOOK } from './win.data';
-import { WIN_ART } from './winArt';
+import { WIN_DEPTH, WIN_LOOK } from './win.data';
+import { BIG_STAR_R, WIN_ART } from './winArt';
 import { singerPicture } from './winKeys';
 import type { WinLayout } from './winLayout';
-import { tallyShown, type WinFrame } from './winRules';
+import type { WinFrame } from './winRules';
 
-const FLY_LIFT_PX = 90;
-const STAR_GAP_PX = 62;
+/** The rays' baked radius (`freedArt`), and the coin's spin. */
+const RAYS_R = 215;
+const COIN_SPIN_MS = 110;
+const COIN_ARC_PX = 120;
+
+interface Pt {
+  readonly x: number;
+  readonly y: number;
+}
 
 export class WinHero {
-  private readonly _items: Phaser.GameObjects.GameObject[] = [];
   private readonly _rays: Phaser.GameObjects.Image;
-  private readonly _edge: Phaser.GameObjects.Image | null;
+  private readonly _star: Phaser.GameObjects.Image;
   private readonly _img: Phaser.GameObjects.Image | null;
-  private readonly _stars: Phaser.GameObjects.Image[] = [];
   private readonly _coin: Phaser.GameObjects.Image;
-  private readonly _tally: Phaser.GameObjects.Text;
-  private readonly _heroScale: number;
-  private _lastTally = -1;
+  private readonly _coinFrames: readonly string[];
+  private readonly _scale: number;
+  private _bumped = false;
 
   constructor(
     scene: Phaser.Scene,
     placeId: string,
     private readonly _l: WinLayout,
-    private readonly _from: { x: number; y: number },
-    private readonly _to: { x: number; y: number; h: number },
-    private readonly _starsWon: number,
-    private readonly _gold: number,
+    private readonly _from: Pt,
+    private readonly _pip: { readonly x: number; readonly y: number; readonly d: number },
+    private readonly _counter: () => Pt,
+    private readonly _bump: () => void,
   ) {
-    const h = _l.hero;
+    const b = _l.burst;
     this._rays = scene.add
-      .image(h.x, h.y - h.h / 2, FREED_RAYS)
+      .image(b.x, b.y, FREED_RAYS)
       .setDepth(WIN_DEPTH.rays)
       .setBlendMode(Phaser.BlendModes.ADD)
-      .setScale(BAKED_SCALE * (h.h / 170));
+      .setScale((BAKED_SCALE * b.r * 1.35) / RAYS_R)
+      .setVisible(false);
+    this._star = scene.add
+      .image(b.x, b.y, WIN_ART.bigStar)
+      .setDepth(WIN_DEPTH.rays)
+      .setVisible(false);
     const key = singerPicture(placeId).key;
-    const has = scene.textures.exists(key);
-    this._edge = has
-      ? scene.add.image(0, 0, key).setOrigin(0.5, 1).setDepth(WIN_DEPTH.hero).setTintFill(0xffffff)
+    this._img = scene.textures.exists(key)
+      ? scene.add.image(0, 0, key).setOrigin(0.5, 1).setDepth(WIN_DEPTH.hero).setVisible(false)
       : null;
-    this._img = has ? scene.add.image(0, 0, key).setOrigin(0.5, 1).setDepth(WIN_DEPTH.hero) : null;
-    this._heroScale = this._img ? h.h / this._img.height : 1;
-    for (let i = 0; i < 3; i++)
-      this._stars.push(
-        scene.add
-          .image(
-            h.x + (i - 1) * STAR_GAP_PX,
-            _l.starsY - (i === 1 ? 10 : 0),
-            i < _starsWon ? WIN_ART.star : WIN_ART.starOff,
-          )
-          .setDepth(WIN_DEPTH.hero)
-          .setScale(0),
-      );
+    this._scale = this._img ? _l.hero.h / this._img.height : 1;
+    const coins = bakeCarnivalCoins(scene);
+    this._coinFrames = coins.frames;
     this._coin = scene.add
-      .image(h.x - 54, _l.tallyY, bakeCarnivalCoins(scene).hud)
-      .setDepth(WIN_DEPTH.hero)
-      .setScale(BAKED_SCALE * 1.5);
-    this._tally = scene.add
-      .text(h.x - 28, _l.tallyY, '', textStyle('displayM', '#FFC93C', '#1F2138'))
-      .setOrigin(0, 0.5)
-      .setDepth(WIN_DEPTH.hero);
-    this._items.push(this._rays, ...this._stars, this._coin, this._tally);
-    if (this._edge) this._items.push(this._edge);
-    if (this._img) this._items.push(this._img);
-    this.setVisible(false);
-  }
-
-  setVisible(on: boolean): void {
-    for (const i of this._items) (i as Phaser.GameObjects.Image).setVisible(on);
+      .image(b.x, b.y, coins.frames[0] ?? coins.hud)
+      .setDepth(WIN_DEPTH.fx)
+      .setVisible(false);
   }
 
   /** Per frame: `f` is the moment's frame, `tMs` its time. */
   update(f: WinFrame, tMs: number): void {
-    const h = this._l.hero;
-    const flying = f.fly > 0;
-    const gone = f.stamped;
-    const fade = gone ? 0 : 1 - f.fly;
+    const on = f.on.has('singer') && f.toPip < 1;
+    this._burst(f, tMs);
+    this._singer(f, on);
+    this._coinFlight(f, tMs);
+  }
+
+  /** The star burst: the star flashes big and fades; the rays turn until the singer drops into the pip. */
+  private _burst(f: WinFrame, tMs: number): void {
+    const b = this._l.burst;
+    const on = f.on.has('burst');
+    const away = 1 - f.toPip;
     this._rays
-      .setRotation(tMs / 2600)
-      .setAlpha(0.9 * fade * Math.min(1, tMs / 200))
-      .setVisible(!gone);
-    // Out of the cage to the middle, then (as a sticker) in an arc to its place in the band.
-    const k = Math.min(1, tMs / WIN.popMs);
-    const e = 1 - (1 - k) * (1 - k);
+      .setVisible(on && away > 0)
+      .setRotation(tMs / 2400)
+      .setAlpha(0.9 * Math.min(1, tMs / 180) * away);
+    const k = f.flash;
+    const size = (b.r * WIN_LOOK.starShare) / BIG_STAR_R;
+    this._star
+      .setVisible(on && k < 1)
+      .setScale(BAKED_SCALE * size * Math.max(0.05, f.pop) * (1 + WIN_LOOK.starGrow * k))
+      .setRotation(k * 0.6)
+      .setAlpha(1 - k * k);
+  }
+
+  /** Out of the cage to the middle, a hop, then (shrinking) in an arc into the pip's plate. */
+  private _singer(f: WinFrame, on: boolean): void {
+    const img = this._img;
+    if (!img) return;
+    img.setVisible(on);
+    if (!on) return;
+    const h = this._l.hero;
+    const e = f.rise;
     let x = this._from.x + (h.x - this._from.x) * e;
     let y = this._from.y + (h.y - this._from.y) * e;
-    let scale = this._heroScale * Math.max(0.05, f.pop);
-    if (flying) {
-      x = h.x + (this._to.x - h.x) * f.fly;
-      y = h.y + (this._to.y - h.y) * f.fly - Math.sin(f.fly * Math.PI) * FLY_LIFT_PX;
-      scale =
-        this._heroScale +
-        ((this._img ? this._to.h / this._img.height : 1) - this._heroScale) * f.fly;
+    let sx = this._scale * Math.max(0.05, f.pop);
+    let sy = sx;
+    if (f.hop > 0 && f.hop < 1) {
+      const lift = Math.sin(f.hop * Math.PI);
+      y -= lift * WIN_LOOK.hopPx;
+      sy *= 1 + 0.08 * lift;
+      sx *= 1 - 0.05 * lift;
     }
-    const bob = flying ? 0 : Math.sin(tMs / 170) * 5;
-    this._img
-      ?.setPosition(x, y + bob)
-      .setScale(scale)
-      .setVisible(!gone)
-      .setRotation(flying ? Math.sin(f.fly * Math.PI) * -0.18 : 0);
-    if (this._edge && this._img) {
-      const grow = 1 + WIN_LOOK.stickerEdge;
-      this._edge
-        .setPosition(x, y + bob + (this._img.displayHeight * WIN_LOOK.stickerEdge) / 2)
-        .setScale(scale * grow)
-        .setRotation(this._img.rotation)
-        .setVisible(f.sticker && !gone);
+    if (f.toPip > 0) {
+      const k = f.toPip;
+      const end = this._pip.d / img.height;
+      // Its feet travel so that, at its smallest, the picture sits centred on the plate.
+      const toY = this._pip.y + this._pip.d / 2;
+      x = h.x + (this._pip.x - h.x) * k;
+      y = h.y + (toY - h.y) * k - Math.sin(k * Math.PI) * WIN_LOOK.dropArcPx;
+      sx = sy = this._scale + (end - this._scale) * k;
     }
-    this._stars.forEach((s, i) => {
-      const on = f.stars > i && !gone;
-      const born = tMs - (WIN.starAtMs[i] ?? 0);
-      const pop = on ? 1 + 0.5 * Math.max(0, 1 - born / 180) : 0;
-      s.setVisible(on)
-        .setScale(BAKED_SCALE * pop * (i < this._starsWon ? 1 : 0.8))
-        .setAlpha(fade);
-    });
-    const shown = tallyShown(this._gold, f.tally);
-    if (shown !== this._lastTally) {
-      this._lastTally = shown;
-      this._tally.setText(`+${shown.toLocaleString('en-US')}`);
+    img.setPosition(x, y).setScale(sx, sy);
+  }
+
+  /** One coin from the burst to the counter, spinning; the counter bounces as it lands. */
+  private _coinFlight(f: WinFrame, tMs: number): void {
+    const k = f.coin;
+    const flying = k > 0 && k < 1;
+    this._coin.setVisible(flying);
+    if (k >= 1 && !this._bumped) {
+      this._bumped = true;
+      this._bump();
     }
-    const tallyOn = this._gold > 0 && tMs >= WIN.tallyFromMs && !gone;
-    this._coin.setVisible(tallyOn).setAlpha(fade);
-    this._tally.setVisible(tallyOn).setAlpha(fade);
+    if (!flying) return;
+    const a = this._l.burst;
+    const to = this._counter();
+    const e = k * k * (3 - 2 * k);
+    const frame = this._coinFrames[Math.floor(tMs / COIN_SPIN_MS) % this._coinFrames.length];
+    if (frame) this._coin.setTexture(frame);
+    this._coin
+      .setPosition(
+        a.x + (to.x - a.x) * e,
+        a.y + (to.y - a.y) * e - Math.sin(k * Math.PI) * COIN_ARC_PX,
+      )
+      .setScale(BAKED_SCALE * (1.5 - 0.5 * e));
   }
 
   destroy(): void {
-    for (const i of this._items) i.destroy();
+    for (const o of [this._rays, this._star, this._img, this._coin]) o?.destroy();
   }
 }

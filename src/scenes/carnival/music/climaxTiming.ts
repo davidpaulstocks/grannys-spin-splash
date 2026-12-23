@@ -1,20 +1,21 @@
 /**
  * Where the climax's music meets the screens (pure but for the arm it reads): how long after the cage
- * bursts the closing chord should land (as the tally ends: the end-of-place moment's, or the old FREE!
- * screen's), and who answers the roll-call (the album's singers in journey order, then the new one).
+ * bursts the closing chord should land (as the end-of-place moment's one coin reaches the counter, or
+ * as the old FREE! screen's tally ends), and who answers the roll-call (the album's singers in journey
+ * order, then the new one).
  */
 
 import { winOn } from '../../../systems/btFactors';
 import { CAGE } from '../carnival.data';
 import { FREED } from '../freed/freedRules';
 import { freedIndices, type AlbumSave } from '../win/album';
-import { WIN } from '../win/win.data';
+import { CADENCE_AT_MS, WIN } from '../win/win.data';
 import { rollCallOrder } from './climaxRules';
 import { journeyIndexOf, placeAt } from './singers';
 
-/** Ms from the cage's burst to the closing chord: the wrap-up's tally ends there (the burst is held first). */
+/** Ms from the cage's burst to the closing chord: the wrap-up's coin lands, or its tally ends, there (the burst is held first). */
 export function cadenceMsFor(winMoment: boolean): number {
-  return winMoment ? WIN.burstHoldMs + WIN.tallyToMs : CAGE.burstMs + FREED.tallyToMs;
+  return winMoment ? WIN.burstHoldMs + CADENCE_AT_MS : CAGE.burstMs + FREED.tallyToMs;
 }
 
 /** The same, for the wrap-up this build plays. */

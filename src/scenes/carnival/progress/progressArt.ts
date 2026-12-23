@@ -1,7 +1,7 @@
 /**
  * The road's pictures, made once (never per-frame Graphics): a badge's paper plate and ring, a stone,
- * a dot, a dash of pencil road, a padlock, a gold record, the crown, the start flag, a stand-in bus,
- * and the small round faces of singers and villains. A face is drawn from its loaded picture onto a
+ * a dash of pencil road, a padlock, a gold record, the crown, the start flag, a stand-in bus, and the
+ * small round faces of singers and villains. A face is drawn from its loaded picture onto a
  * canvas of the badge's own size, halving step by step: a 360 px picture shown at 40 px straight from
  * the graphics chip (which has no mipmaps here) would shimmer and lose its shape.
  */
@@ -15,18 +15,16 @@ import { ROAD_LOOK } from './progress.data';
 
 export const ROAD_ART = {
   stone: 'road-stone',
-  dot: 'road-dot',
   dash: 'road-dash',
   padlock: 'road-padlock',
   record: 'road-record',
   crown: 'road-crown',
   post: 'road-post',
   bus: 'road-bus',
-  tag: 'road-tag',
 } as const;
 
 /** The size the record, padlock and crown are baked at (they are scaled to their place). */
-export const ICON_PX = { record: 24, padlock: 16, crown: 30, tag: 50 } as const;
+export const ICON_PX = { record: 24, padlock: 16, crown: 30 } as const;
 
 const plateKey = (d: number): string => `road-plate-${Math.round(d)}`;
 const ringKey = (d: number): string => `road-ring-${Math.round(d)}`;
@@ -63,16 +61,45 @@ function starPoints(r: number): { x: number; y: number }[] {
   return pts;
 }
 
+/** A gold record `r` px in radius under `key` (idempotent): the mark of a place that completes a band of five. */
+export function bakeRecord(scene: Phaser.Scene, key: string, r: number): void {
+  const line = Math.max(1.2, r * 0.1);
+  bakeGraphics(scene, key, r + 3, (g) => {
+    g.fillStyle(COLOUR.ink, 1).fillCircle(0, 0, r + 1.5);
+    g.fillStyle(COLOUR.sunnyGold, 1).fillCircle(0, 0, r);
+    g.lineStyle(line, 0xc98f12, 1)
+      .strokeCircle(0, 0, r * 0.78)
+      .strokeCircle(0, 0, r * 0.6);
+    g.fillStyle(COLOUR.grannyPink, 1).fillCircle(0, 0, r * 0.36);
+    g.fillStyle(0xfff3c4, 1).fillPoints(starPoints(r * 0.26), true);
+    g.fillStyle(0xfff1b0, 0.75).fillEllipse(-r * 0.42, -r * 0.5, r * 0.5, r * 0.22);
+  });
+}
+
+/** The crown, `c` px from its middle to a side, under `key` (idempotent): the journey's last place. */
+export function bakeCrown(scene: Phaser.Scene, key: string, c: number): void {
+  bakeGraphicsRect(scene, key, c + 3, c * 0.8 + 3, (g) => {
+    const pts = [
+      { x: -c, y: c * 0.55 },
+      { x: -c, y: -c * 0.35 },
+      { x: -c * 0.5, y: c * 0.05 },
+      { x: 0, y: -c * 0.7 },
+      { x: c * 0.5, y: c * 0.05 },
+      { x: c, y: -c * 0.35 },
+      { x: c, y: c * 0.55 },
+    ];
+    g.lineStyle(Math.max(4, c * 0.2), COLOUR.ink, 1).fillStyle(COLOUR.sunnyGold, 1);
+    g.fillPoints(pts, true).strokePoints(pts, true);
+    g.fillStyle(COLOUR.grannyPink, 1).fillCircle(0, c * 0.22, c * 0.16);
+  });
+}
+
 /** The small shapes (idempotent). */
 export function bakeRoadArt(scene: Phaser.Scene): void {
   // White inside an ink rim, so a tint colours the inside only.
   bakeGraphics(scene, ROAD_ART.stone, 7, (g) => {
     g.fillStyle(COLOUR.ink, 1).fillCircle(0, 0, 5.5);
     g.fillStyle(0xffffff, 1).fillCircle(0, 0, 3.8);
-  });
-  bakeGraphics(scene, ROAD_ART.dot, 5, (g) => {
-    g.fillStyle(COLOUR.ink, 0.85).fillCircle(0, 0, 3.6);
-    g.fillStyle(0xffffff, 1).fillCircle(0, 0, 2.3);
   });
   bakeGraphicsRect(scene, ROAD_ART.dash, 5, 2.5, (g) => {
     g.fillStyle(0xffffff, 1).fillRoundedRect(-4.5, -1.5, 9, 3, 1.5);
@@ -87,32 +114,8 @@ export function bakeRoadArt(scene: Phaser.Scene): void {
     g.fillStyle(COLOUR.sunnyGold, 1).fillRoundedRect(-p * 0.62, -1.6, p * 1.24, p * 0.98, 2);
     g.fillStyle(COLOUR.ink, 1).fillCircle(0, p * 0.32, 1.6);
   });
-  const r = ICON_PX.record / 2;
-  bakeGraphics(scene, ROAD_ART.record, r + 3, (g) => {
-    g.fillStyle(COLOUR.ink, 1).fillCircle(0, 0, r + 1.5);
-    g.fillStyle(COLOUR.sunnyGold, 1).fillCircle(0, 0, r);
-    g.lineStyle(1.2, 0xc98f12, 1)
-      .strokeCircle(0, 0, r * 0.78)
-      .strokeCircle(0, 0, r * 0.6);
-    g.fillStyle(COLOUR.grannyPink, 1).fillCircle(0, 0, r * 0.36);
-    g.fillStyle(0xfff3c4, 1).fillPoints(starPoints(r * 0.26), true);
-    g.fillStyle(0xfff1b0, 0.75).fillEllipse(-r * 0.42, -r * 0.5, r * 0.5, r * 0.22);
-  });
-  const c = ICON_PX.crown / 2;
-  bakeGraphicsRect(scene, ROAD_ART.crown, c + 3, c * 0.8 + 3, (g) => {
-    const pts = [
-      { x: -c, y: c * 0.55 },
-      { x: -c, y: -c * 0.35 },
-      { x: -c * 0.5, y: c * 0.05 },
-      { x: 0, y: -c * 0.7 },
-      { x: c * 0.5, y: c * 0.05 },
-      { x: c, y: -c * 0.35 },
-      { x: c, y: c * 0.55 },
-    ];
-    g.lineStyle(4, COLOUR.ink, 1).fillStyle(COLOUR.sunnyGold, 1);
-    g.fillPoints(pts, true).strokePoints(pts, true);
-    g.fillStyle(COLOUR.grannyPink, 1).fillCircle(0, c * 0.22, c * 0.16);
-  });
+  bakeRecord(scene, ROAD_ART.record, ICON_PX.record / 2);
+  bakeCrown(scene, ROAD_ART.crown, ICON_PX.crown / 2);
   bakeGraphicsRect(scene, ROAD_ART.post, 9, 10, (g) => {
     g.lineStyle(2.5, COLOUR.ink, 1).lineBetween(-5, 9, -5, -9);
     g.fillStyle(COLOUR.grannyPink, 1).fillTriangle(-4, -9, 7, -5, -4, -1);
@@ -127,13 +130,6 @@ export function bakeRoadArt(scene: Phaser.Scene): void {
     g.fillStyle(COLOUR.sunnyGold, 1).fillCircle(13.5, 1, 1.8);
     g.fillStyle(COLOUR.ink, 1).fillCircle(-8, 8, 4).fillCircle(8, 8, 4);
     g.fillStyle(COLOUR.softSlate, 1).fillCircle(-8, 8, 1.6).fillCircle(8, 8, 1.6);
-  });
-  const t = ICON_PX.tag / 2;
-  bakeGraphics(scene, ROAD_ART.tag, t + 4, (g) => {
-    g.fillStyle(COLOUR.ink, 0.2).fillCircle(1.5, 2.5, t);
-    g.fillStyle(COLOUR.ink, 1).fillCircle(0, 0, t);
-    g.fillStyle(COLOUR.sunnyGold, 1).fillCircle(0, 0, t - 2.5);
-    g.fillStyle(ROAD_LOOK.paper, 1).fillCircle(0, 0, t - 6);
   });
 }
 

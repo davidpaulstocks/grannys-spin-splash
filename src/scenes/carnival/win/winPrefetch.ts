@@ -1,8 +1,8 @@
 /**
  * The moment's pictures are fetched behind the play, a few seconds into a world, and decoded off the
- * game's thread: the hop's map card (colour and pencil), the bus, the next singer and its villain,
- * and the singers the band row shows as shadows. The next world's own pictures are queued too, so
- * the change of world finds everything in and is a single frame. The small shapes are baked here as well.
+ * game's thread: the hop's map card (colour and pencil), the bus, and the next singer and its villain.
+ * The next world's own pictures are queued too, so the change of world finds everything in and is a
+ * single frame. The small shapes are baked here as well.
  */
 
 import type Phaser from 'phaser';
@@ -17,7 +17,7 @@ import { queueCarnivalArt } from '../carnivalLoad';
 import { bakeFreedArt } from '../freed/freedArt';
 import { prizeOn } from '../verb/verbArms';
 import { journeyIndex } from './journeyRules';
-import { BAND, WIN_PREFETCH_MS } from './win.data';
+import { WIN_PREFETCH_MS } from './win.data';
 import { bakeWinArt } from './winArt';
 import {
   BUS_PICTURE,
@@ -37,24 +37,18 @@ const PRIZES_AHEAD = 3;
 export function winPictures(placeId: string): Picture[] {
   const i = journeyIndex(placeId);
   if (i < 0) return [];
-  const out: Picture[] = [];
   const next = placeAt(i + 1);
-  if (next) {
-    out.push(
-      journeyPicture(i),
-      pencilPicture(i),
-      BUS_PICTURE,
-      singerPicture(next),
-      sadPicture(next),
-    );
-    const villain = villainPicture(next);
-    if (villain) out.push(villain);
-  }
-  for (let n = Math.max(0, i - BAND.lead); n <= i + BAND.portraitSlots; n++) {
-    const id = placeAt(n);
-    if (id && id !== placeId) out.push(singerPicture(id));
-  }
-  return out.filter((p, n) => out.findIndex((q) => q.key === p.key) === n);
+  if (!next) return [];
+  const out: Picture[] = [
+    journeyPicture(i),
+    pencilPicture(i),
+    BUS_PICTURE,
+    singerPicture(next),
+    sadPicture(next),
+  ];
+  const villain = villainPicture(next);
+  if (villain) out.push(villain);
+  return out;
 }
 
 /** Schedules the fetch for the world `scene` has just built. */

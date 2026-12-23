@@ -1,7 +1,7 @@
 /**
  * Every number of the Carnival's road (docs/CARNIVAL_WIN_MOMENT.md, "The road"): the small journey
- * rail in the HUD strip while a world is played, the road ahead that the end of a place unrolls, and
- * the welcome back a returning player gets before the cold open. Wordless: faces, stones, a bus.
+ * rail in the HUD strip while a world is played. Wordless: faces, stones, a bus. (The end of a place
+ * and the welcome back show the map card alone: their beats are `win/win.data.ts`.)
  */
 
 /** A band is five singers: every fifth place on the journey is a milestone (a gold record), the last one has a crown. */
@@ -33,8 +33,9 @@ export const RAIL = {
   busPx: 34,
   /** The bus hops between stones over this long, ms. */
   hopMs: 420,
-  /** It fades in over this long once the villain's warning is over, ms. */
+  /** It fades in over this long once the villain's warning is over, and out over this long when it steps aside, ms. */
   fadeInMs: 420,
+  hideMs: 200,
   /** Depth: over the world, under the HUD's coins (70) and hearts (71). */
   depth: 68,
   /** A badge's face fills this share of its diameter. */
@@ -42,70 +43,6 @@ export const RAIL = {
   /** A badge not yet reached is a shadow this strong; one further on, fainter. */
   nextAlpha: 0.9,
   laterAlpha: 0.55,
-} as const;
-
-/** The road ahead (at the end of a place and in the welcome back). */
-export const AHEAD = {
-  /** Its badges at most (sideways the place just won and the three after it; upright it and the two after). */
-  badge: { landscape: 66, portrait: 72 },
-  dot: 7,
-  /** A stop outside the badges takes at most this much road, px. */
-  minPitch: 5.5,
-  /** The stretch between the place just won and the next, where the bus drives, px. */
-  lane: 52,
-  /** The strip's paper: one row sideways (under the map card), two rows upright (badges over the journey). */
-  paperH: { landscape: 94, portrait: 170 },
-  pad: 16,
-  /** Places shown as badges: the one just won (or where Granny is) and these after it. */
-  ahead: 3,
-  /** The record that marks a milestone off the badges, and the crown at the end. */
-  recordPx: 22,
-  endPx: 34,
-  /** The tag under the next badge with the launcher waiting there. */
-  tagPx: 50,
-  tagDrop: 54,
-  depth: 39,
-} as const;
-
-/** The road ahead's beats inside the end-of-place moment, ms from its first frame (`win.data.ts` WIN). */
-export const AHEAD_BEATS = {
-  /** It pops in as the singer lands in the band (the stamp, 1,280 ms). */
-  inAtMs: 1280,
-  inMs: 300,
-  /** The tag drops from the next badge. */
-  tagAtMs: 1650,
-  tagMs: 360,
-  /** The bus drives with the card's bus (1,450 to 2,400 ms). */
-  busAtMs: 1450,
-  busMs: 950,
-  /** The padlock on the next badge pops as the bus arrives, and its villain comes out of the shadow. */
-  revealMs: 320,
-  /** The shadows further on glint in turn while the road holds. */
-  glintEveryMs: 260,
-  /** Extra time before the card is flown into, so the road ahead can be read (the moment stays under 4.5 s). */
-  holdMs: 600,
-  /** It leaves over this long as the dive starts. */
-  outMs: 260,
-} as const;
-
-/** The welcome back: the map card and the road, then a dive into the world, before the cold open. */
-export const WELCOME = {
-  totalMs: 1400,
-  inMs: 320,
-  /** The bus rolls onto the place Granny is at. */
-  busAtMs: 260,
-  busMs: 520,
-  diveAtMs: 950,
-  diveMs: 450,
-  /** A press from this point skips to a dive this long. */
-  skipGuardMs: 150,
-  skipDiveMs: 300,
-  /** The world behind is dimmed this much. */
-  dimAlpha: 0.45,
-  /** The card's width at most, and as a share of the view's width. */
-  cardMaxW: 620,
-  cardShare: 0.86,
-  depth: 96,
 } as const;
 
 /** Looks. */
