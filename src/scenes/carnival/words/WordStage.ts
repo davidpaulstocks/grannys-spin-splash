@@ -50,6 +50,8 @@ interface Slot {
   life: number;
   max: number;
   swell: number;
+  /** Grown past its kind's size (a chain number with the juice on: `juice/juiceRules.counterLook`). */
+  grow: number;
 }
 
 /** The HUD's right column (`hud/hudLayout.ts`): the hearts and, under them, the next launcher, as one box by its centre. */
@@ -102,13 +104,14 @@ export class WordStage {
       life: 0,
       max: 1,
       swell: 0,
+      grow: 1,
     };
     this._slots.push(slot);
     return slot;
   }
 
-  /** A word that floats up and fades at (x, y), if it earns its place. */
-  float(x: number, y: number, str: string, colour: string, big: boolean): void {
+  /** A word that floats up and fades at (x, y), if it earns its place; `grow` draws it larger than its kind (and recolours it when it is merged into). */
+  float(x: number, y: number, str: string, colour: string, big: boolean, grow = 1): void {
     const cls = classify(str, big);
     // Its size before deciding where it may stand: remembered, or drawn once (in its colour) to find out.
     let size = this._sizes.get(str);
@@ -120,12 +123,18 @@ export class WordStage {
       size = { w: free.text.width, h: free.text.height };
       this._sizes.set(str, size);
     }
-    const ask = { cls, text: str, x, y, w: size.w * SCALE[cls], h: size.h * SCALE[cls] };
+    const k = SCALE[cls] * grow;
+    const ask = { cls, text: str, x, y, w: size.w * k, h: size.h * k };
     const plan = planWord(ask, this._live(), this._area());
     if (plan.act === 'skip') return;
     if (plan.act === 'merge') {
       const into = this._slots.find((s) => s.on && !s.out && s.id === plan.id);
       if (!into) return;
+      // The colour is set before the text so the word is drawn once, not twice.
+      if (grow !== 1) {
+        into.text.style.color = colour;
+        into.grow = grow;
+      }
       into.text.setText(plan.text);
       into.life = 0;
       into.swell = 1;
@@ -148,8 +157,9 @@ export class WordStage {
     free.life = 0;
     free.max = LIFE_S[cls];
     free.swell = 0;
+    free.grow = grow;
     setTextOnce(free.text, str, colour);
-    free.text.setScale(SCALE[cls]).setPosition(plan.x, plan.y).setAlpha(1).setVisible(true);
+    free.text.setScale(k).setPosition(plan.x, plan.y).setAlpha(1).setVisible(true);
   }
 
   /** Steps the words by `dt` real seconds. */
@@ -159,7 +169,7 @@ export class WordStage {
       s.life += dt;
       s.text.y = Math.max(view.top + WORDS.hudPx, s.text.y - RISE_PX_S * dt);
       s.swell = Math.max(0, s.swell - dt * 5);
-      s.text.setScale(SCALE[s.cls] * (1 + MERGE_SWELL * s.swell));
+      s.text.setScale(SCALE[s.cls] * s.grow * (1 + MERGE_SWELL * s.swell));
       s.text.setAlpha(Math.max(0, 1 - Math.max(0, s.life / s.max - 0.5) / 0.5));
       if (s.life >= s.max) {
         s.on = false;
