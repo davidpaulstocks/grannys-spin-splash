@@ -39,6 +39,7 @@ export class UnlockTag {
   private _at: Pt = { x: 0, y: 0 };
   private _w: number = TAG.minPx;
   private _pipsW = 0;
+  private _pop = false;
 
   constructor(private readonly _scene: Phaser.Scene) {
     this._band = _scene.add.image(0, 0, '__DEFAULT').setDepth(TAG.depth).setVisible(false);
@@ -96,9 +97,10 @@ export class UnlockTag {
     this._travelMs = Math.max(1, ms);
   }
 
-  /** At the catch: settles into `dock` with a small overshoot, stays, fades. */
-  dock(dock: Pt): void {
+  /** At the catch: settles into `dock` with a small overshoot, stays, fades; a big moment's pips pop in. */
+  dock(dock: Pt, big = false): void {
     if (this._phase === 'off') return;
+    this._pop = big;
     this._phase = 'docked';
     this._t = 0;
     this._to = dock;
@@ -127,6 +129,8 @@ export class UnlockTag {
       const alpha = this._t < fadeAt ? 1 : 1 - (this._t - fadeAt) / TAG.fadeMs;
       if (alpha <= 0) return this.hide();
       this._place(lerp(this._from, this._to, back), alpha);
+      const pop = this._pop ? 1 + (TAG.pipsPop - 1) * (1 - back) : 1;
+      this._pips.setScale(BAKED_SCALE * Math.max(0, pop));
     }
   }
 

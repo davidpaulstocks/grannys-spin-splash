@@ -11,6 +11,7 @@ import {
   chimeNotes,
   feelOf,
   holdMs,
+  isBigMoment,
   powerSpec,
   powerWindowMs,
   readyOpens,
@@ -137,6 +138,9 @@ describe('the moment by rank', () => {
     expect([0, 2, 4, 6, 8].map((r) => feelOf(r).chimeNotes)).toEqual([3, 4, 5, 6, 6]);
     expect(feelOf(3, true).powerShots).toBe(2);
     expect(feelOf(3).powerShots).toBe(1);
+    expect(isBigMoment(true, 9)).toBe(true);
+    expect(isBigMoment(false, 2)).toBe(true);
+    expect(isBigMoment(false, 3)).toBe(false);
   });
 
   it('swells and settles at exactly 1; with reduced motion it only falls', () => {
@@ -246,6 +250,9 @@ describe('placement', () => {
     const b = openSpot({ x: 420, y: 300 }, v, f, 0.6, weak);
     expect(b.x).toBeGreaterThan(640);
     expect(Math.abs(b.x - weak.x)).toBeGreaterThanOrEqual(OPEN.bossClearPx);
+    const centre = { x: 640, y: 200 };
+    const p = pouchSpot(v, f, 0.6, centre);
+    expect(Math.abs(p.x - centre.x)).toBeGreaterThanOrEqual(OPEN.bossClearPx);
   });
 
   it('docks the ribbon inside the view at every size', () => {

@@ -20,7 +20,7 @@ import type { LauncherShop } from '../shop/LauncherShop';
 import { rigTuning } from '../../show/rig/rigRules';
 import { CatchFx } from './CatchFx';
 import { OldLauncherFlight } from './OldLauncherFlight';
-import { openStage } from './openStage';
+import { bigMoment, openStage } from './openStage';
 import { PowerShot } from './PowerShot';
 import { TagDriver } from './TagDriver';
 import { unlockSound } from './unlockSound';
@@ -36,6 +36,8 @@ interface Show {
   readonly rank: number;
   readonly colour: number;
   readonly feel: UnlockFeel;
+  /** A tier's first launcher, or the player's first unlock ever: the long version. */
+  readonly big: boolean;
   /** When it opened, on the moment's own clock (real ms); when the old launcher lifts (-1: not yet due). */
   readonly t0: number;
   oldAt: number;
@@ -158,21 +160,23 @@ export class UnlockMoment {
     const p = this._h.pieces;
     const rank = rarityRank(id);
     const colour = colourOf(id);
-    const feel = feelOf(rank);
+    const big = bigMoment(id);
+    const feel = feelOf(rank, big);
     const oldId = p.gunId();
-    this._show = { id, oldId, rank, colour, feel, t0: this._clock, oldAt: -1, oldGone: false };
+    const t0 = this._clock;
+    this._show = { id, oldId, rank, colour, feel, big, t0, oldAt: -1, oldGone: false };
     fetchPrizeArt(p.scene, [oldId]);
     const from = open.at ?? this._h.fire.host.muzzle();
-    this._prize.present(id, from, colour, rank, openStage(p, id, open, feel, false));
-    console.info(`${LOG} open ${id} by=${open.by}`);
+    this._prize.present(id, from, colour, rank, openStage(p, id, open, feel, big));
+    console.info(`${LOG} open ${id} by=${open.by}${big ? ' big' : ''}`);
   }
 
   /** The prize's picture pops out: the edges glow, the creatures hop. */
   private _begun(id: string): void {
     const show = this._show;
     if (!show || show.id !== id) return;
-    this._catch.open(show.colour, show.feel);
-    unlockSound.chime(show.rank, show.feel.shimmer, false);
+    this._catch.open(show.colour, show.feel, show.big);
+    unlockSound.chime(show.rank, show.feel.shimmer, show.big);
     this._tag.open(id, show.rank, show.colour);
   }
 
@@ -206,7 +210,7 @@ export class UnlockMoment {
     this._top = { rest: this._top.rest, peak: Number.POSITIVE_INFINITY, caughtMs: ms };
     this._catch.catch(hands, show.rank, show.colour, show.feel);
     unlockSound.tada(show.feel.boom, show.feel.cymbal);
-    this._tag.caught();
+    this._tag.caught(show.big);
     this._power.arm(id, show.colour, show.feel.powerShots);
     this._chargeColour = show.colour;
     this._show = null;

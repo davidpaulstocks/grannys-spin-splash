@@ -9,9 +9,17 @@ import { playLineFor } from '../playArea';
 import type { PrizeStage } from '../prize/prizeStage';
 import type { ScenePieces } from '../sceneHosts';
 import type { Opening } from './ReadyGate';
+import { saveManager } from '../../../systems/SaveManager';
+import { CARNIVAL_LADDER, isOpener } from '../launchers/catalogRules';
 import { OPEN } from './unlock.data';
 import { openSpot, pouchSpot } from './unlockPlace';
-import type { UnlockFeel } from './unlockRules';
+import { isBigMoment, type UnlockFeel } from './unlockRules';
+
+/** `isBigMoment` for launcher `id`, from the save as it is just after the purchase. */
+export function bigMoment(id: string): boolean {
+  const owned = saveManager.load().unlockedGuns.filter((g) => CARNIVAL_LADDER.includes(g)).length;
+  return isBigMoment(isOpener(id), owned);
+}
 
 /** The HUD's lowest edge and the play line for the view now. */
 export function fieldNow(): { hudBottom: number; playLine: number } {
@@ -43,7 +51,7 @@ export function openStage(
   const weak = boss && boss.state === 'fight' ? boss.weakNow() : null;
   const held = open.at
     ? openSpot(open.at, view, field, aspect, weak)
-    : pouchSpot(view, field, aspect);
+    : pouchSpot(view, field, aspect, weak);
   return {
     held,
     popMs: OPEN.popMs,

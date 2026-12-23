@@ -74,23 +74,38 @@ export function openSpot(
   weak: { readonly x: number; readonly y: number } | null = null,
 ): Spot {
   const w = fitWidth(heldWidth(v), aspect, v, f);
-  let x = landing.x;
-  if (weak) {
-    const mid = (v.left + v.right) / 2;
-    const half = w / 2;
-    x =
-      weak.x < mid
-        ? Math.max(x, mid + half, weak.x + OPEN.bossClearPx)
-        : Math.min(x, mid - half, weak.x - OPEN.bossClearPx);
-  }
+  const x = awayFrom(landing.x, w, v, weak);
   return inBox(x, landing.y - OPEN.liftPx, w, aspect, v, f);
 }
 
-/** From the pouch (nobody shot): on the view's centre line, its lower edge `OPEN.pouchGapPx` above the play line. */
-export function pouchSpot(v: PlaceView, f: Field, aspect: number): Spot {
+/**
+ * From the pouch (nobody shot): on the view's centre line, its lower edge `OPEN.pouchGapPx` above the
+ * play line; while a villain is out, in the half away from him, as `openSpot`.
+ */
+export function pouchSpot(
+  v: PlaceView,
+  f: Field,
+  aspect: number,
+  weak: { readonly x: number; readonly y: number } | null = null,
+): Spot {
   const w = fitWidth(heldWidth(v), aspect, v, f);
   const h = w * aspect;
-  return inBox((v.left + v.right) / 2, f.playLine - OPEN.pouchGapPx - h / 2, w, aspect, v, f);
+  const x = awayFrom((v.left + v.right) / 2, w, v, weak);
+  return inBox(x, f.playLine - OPEN.pouchGapPx - h / 2, w, aspect, v, f);
+}
+
+/** `x`, moved into the half of the view away from a villain's weak point and clear of it (no villain: `x`). */
+function awayFrom(
+  x: number,
+  w: number,
+  v: PlaceView,
+  weak: { readonly x: number; readonly y: number } | null,
+): number {
+  if (!weak) return x;
+  const mid = (v.left + v.right) / 2;
+  return weak.x < mid
+    ? Math.max(x, mid + w / 2, weak.x + OPEN.bossClearPx)
+    : Math.min(x, mid - w / 2, weak.x - OPEN.bossClearPx);
 }
 
 /** The ribbon's dock: its centre and width, px. */

@@ -69,7 +69,10 @@ export class ReadyGate {
   step(f: GateStep): Opening | null {
     const dt = Math.max(0, f.now - this._lastNow);
     this._lastNow = f.now;
-    if (this._forced && f.full && !f.busy) return this._reset({ by: 'wait', at: null });
+    if (this._forced && f.full && !f.busy) {
+      this._forced = false;
+      return this._reset({ by: 'wait', at: null });
+    }
     if (!f.full || f.sinceBuyMs < BUY.minGapMs) this._reset(null);
     else if (this._readyMs < 0) this._readyMs = 0;
     else if (!f.busy) this._readyMs += dt;
@@ -91,7 +94,6 @@ export class ReadyGate {
   }
 
   private _reset(open: Opening | null): Opening | null {
-    this._forced = false;
     this._readyMs = -1;
     this._land = null;
     return open;

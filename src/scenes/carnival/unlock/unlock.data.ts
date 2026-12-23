@@ -103,8 +103,10 @@ export const OPEN = {
   /** The two rings at the splash: the tier's colour, then gold. */
   ringOuter: 2.2,
   ringInner: 1.4,
-  /** A big moment's rays are this much wider. */
+  /** A big moment's rays are this much wider, and its edge glow pulses this many times this far apart, ms. */
   bigRaysScale: 2,
+  bigEdgePulses: 3,
+  bigEdgeGapMs: 400,
   /** The pictures' assumed height-to-width share when the texture is not known (side pictures are wide). */
   aspectFallback: 0.6,
 } as const;
@@ -199,8 +201,9 @@ export const TAG = {
   /** It rises this far with a small overshoot, stays, then fades, ms. */
   risePx: 24,
   riseMs: 260,
-  /** The rise's overshoot (a back ease's strength). */
+  /** The rise's overshoot (a back ease's strength); a big moment's pips pop in from this size. */
   overshoot: 1.2,
+  pipsPop: 1.8,
   stayMs: 2000,
   fadeMs: 300,
   depth: 65,

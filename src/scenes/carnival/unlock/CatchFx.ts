@@ -32,6 +32,9 @@ export class CatchFx {
   private _swellMs = -1;
   private _rank = 0;
   private _colour = 0;
+  /** A big moment's later edge pulses: ms until each is due. */
+  private _pulses: number[] = [];
+  private _peak = 0;
   /** The tallest the swell has made the rig, this catch (the debug read-out). */
   peakBoost = 1;
 
@@ -49,10 +52,15 @@ export class CatchFx {
     return this._swellMs >= 0;
   }
 
-  /** OPEN: the edges glow in `colour` and every live creature hops. */
-  open(colour: number, feel: UnlockFeel): void {
+  /** OPEN: the edges glow in `colour` (three pulses for a big moment) and every live creature hops. */
+  open(colour: number, feel: UnlockFeel, big = false): void {
     this._colour = colour;
+    this._peak = feel.edgePeak;
     if (!this._reduced) this._edge.warm(feel.edgePeak, OPEN.edgeFadeMs, colour);
+    this._pulses =
+      big && !this._reduced
+        ? Array.from({ length: OPEN.bigEdgePulses - 1 }, (_, i) => (i + 1) * OPEN.bigEdgeGapMs)
+        : [];
     this.hop();
   }
 
@@ -73,12 +81,18 @@ export class CatchFx {
 
   /** A heart was lost: red is the news, the tier's glow ends at once. */
   heartLost(): void {
+    this._pulses = [];
     this._edge.warm(0, 1, this._colour);
   }
 
   /** One frame of real time, ms. */
   update(dtMs: number): void {
     this._edge.update(dtMs);
+    this._pulses = this._pulses.map((ms) => ms - dtMs);
+    if (this._pulses.some((ms) => ms <= 0)) {
+      this._pulses = this._pulses.filter((ms) => ms > 0);
+      this._edge.warm(this._peak, OPEN.edgeFadeMs, this._colour);
+    }
     if (this._swellMs < 0) return;
     this._swellMs += dtMs;
     this._apply();

@@ -10,6 +10,9 @@ import { CATCH, CHIME, OPEN, POWER, READY, WARM } from './unlock.data';
 /** How a prize was opened: by the player's shot, from the pouch on an empty wall, or from the pouch after the wait. */
 export type OpenedBy = 'shot' | 'empty' | 'wait';
 
+/** Launchers on the ladder a player owns after their first unlock: the starter and that one. */
+const FIRST_UNLOCK_OWNED = 2;
+
 /** The glow's alpha for a bar `share` full (0 below `WARM.fromShare`). */
 export function warmth(share: number): number {
   if (!(share >= WARM.fromShare)) return 0;
@@ -66,6 +69,14 @@ export interface UnlockFeel {
   readonly boom: boolean;
   readonly cymbal: boolean;
   readonly powerShots: number;
+}
+
+/**
+ * The long version (section 5.4): a tier's first launcher (`isOpener`), or the player's first unlock
+ * ever (`owned`, the ladder's launchers owned once it is bought, is then the starter and this one).
+ */
+export function isBigMoment(opener: boolean, owned: number): boolean {
+  return opener || owned <= FIRST_UNLOCK_OWNED;
 }
 
 /** How long it is held up, ms. */

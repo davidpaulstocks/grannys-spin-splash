@@ -9,6 +9,7 @@ import type Phaser from 'phaser';
 import { view } from '../../../utils/view';
 import { RIG_HEIGHT_SHARE, RIG_HEIGHT_SHARE_UPRIGHT } from '../../show/rig/rigRules';
 import { activeJeopardy } from '../jeopardy/jeopardyRuntime';
+import { tierIndexOf } from '../launchers/catalogRules';
 import { launcherDef } from '../launchers/launcherDefs';
 import type { LauncherPrize } from '../prize/LauncherPrize';
 import type { ScenePieces } from '../sceneHosts';
@@ -51,10 +52,10 @@ export class TagDriver {
     this._tag.travel(this._dock(), OPEN.flyMs);
   }
 
-  /** The catch: docked. */
-  caught(): void {
+  /** The catch: docked (a big moment's pips pop in). */
+  caught(big = false): void {
     this._due = null;
-    this._tag.dock(this._dock());
+    this._tag.dock(this._dock(), big);
   }
 
   /** One frame of real time, ms. */
@@ -64,7 +65,7 @@ export class TagDriver {
     if (due && pose) {
       this._due = null;
       const gun = launcherDef(due.id);
-      if (gun) this._tag.show(gun.name, due.rank, due.colour, under(pose));
+      if (gun) this._tag.show(gun.name, tierIndexOf(due.id), due.colour, under(pose));
     }
     if (pose && (pose.phase === 'pop' || pose.phase === 'held')) this._tag.ride(under(pose));
     const boss = this._pieces.boss();
