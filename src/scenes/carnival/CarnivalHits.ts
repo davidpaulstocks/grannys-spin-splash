@@ -27,12 +27,13 @@ import { powerTier } from './powerRules';
 import { damageFor, isFlight, qualityOf, reactionFor } from './reactions';
 import { REACTION_WORDS, type Quality, type Reaction } from './reactions.data';
 import { COMEBACK_WORDS, SOAK_HIT_GOLD } from './splash.data';
-import { finishGold, isThreat, softHitGold } from './splashRules';
+import { finishGold, isThreat } from './splashRules';
 import { singerHit } from './SingerHit';
 import { chooseExit } from './impact/exitRules';
 import { showExit } from './impact/showExit';
 import { impactStrength } from './impact/impactRules';
 import { showImpact } from './impact/showImpact';
+import { boostOf, finalShareOf, launch, sendOff, soakHit } from './impact/MultiHit';
 import type { TargetField } from './TargetField';
 
 export interface HitCtx {
@@ -97,15 +98,12 @@ export class CarnivalHits {
     const boss = c.boss();
     if (t.isBoss && boss) return this._hitBoss(boss, px, py, dx, dy, perfect);
     const q: Quality = perfect ? 'bullseye' : qualityOf(off, t.hitRadius);
+    const paid = (g: number): number => this.pay(g, px, py);
     if (t.shield > 0) {
       t.shield--;
       this._chainFlair(c.combo.hit(c.now()));
-      this.pay(softHitGold(t.def.kind), px, py);
-      t.hitReact(dx, dy, false);
-      c.fx.ring(px, py, 0.7, COLOUR.sunnyGold);
-      c.fx.float(px, py - 30, 'Clang!', '#F5F2E8');
-      this._freeze(HITSTOP_HIT_MS);
-      return;
+      soakHit(c, t, px, py, dx, dy, paid, true);
+      return this._freeze(HITSTOP_HIT_MS);
     }
     const chain = c.combo.hit(c.now());
     this._chainFlair(chain);
@@ -117,7 +115,7 @@ export class CarnivalHits {
     );
     t.noteHit();
     const power = impactStrength(size, chain, q);
-    t.hitReact(dx, dy, q !== 'graze', power);
+    t.hitReact(dx, dy, q !== 'graze', power * boostOf(t));
     this._freeze(showImpact(c.fx, px, py, dx, dy, power, chain, q === 'bullseye'));
     if (q === 'bullseye') c.fx.ring(px, py, 0.8, COLOUR.sunnyGold);
     if (t.def.kind === 'singer')
@@ -131,7 +129,7 @@ export class CarnivalHits {
       );
     t.hp -= damageFor(q);
     if (t.hp <= 0) this._kill(t, q, dx, dy);
-    else this.pay(softHitGold(t.def.kind), px, py);
+    else soakHit(c, t, px, py, dx, dy, paid);
   }
 
   /** A bolt struck a rail spinner: the chain goes on, its instrument (band seat `seat`) sounds, the water splashes. Returns the chain. */
@@ -149,10 +147,11 @@ export class CarnivalHits {
     const c = this._c;
     const s = c.state;
     const base = t.def.gold;
-    const gold = finishGold(base, t.def.kind, c.combo.chain, q);
+    const gold = finishGold(base, t.def.kind, c.combo.chain, q) * finalShareOf(t);
     s.kills++;
     c.killed?.(t.def.kind);
-    const exit = chooseExit(t.def.kind, q === 'bullseye', this._lastExit, Math.random());
+    const exit =
+      sendOff(c, t) ?? chooseExit(t.def.kind, q === 'bullseye', this._lastExit, Math.random());
     const reaction = exit ?? reactionFor(t.def.kind, q);
     if (exit) {
       this._lastExit = exit;
@@ -182,7 +181,7 @@ export class CarnivalHits {
       c.fx.coins(t.x, t.y, Math.min(COINS_PER_POP_MAX + 6, 4 + Math.round(gold / GOLD_PER_COIN)));
     if (reaction === 'confetti' || reaction === 'coinburst') c.fx.confetti(t.x, t.y, 20);
     c.fx.splash(t.x, t.y, KILL_DROPLETS, 1.2);
-    c.fx.ring(t.x, t.y, 1.2);
+    c.fx.impact.kill(t.x, t.y, t.size, c.combo.chain, q === 'bullseye');
     c.fx.kick(q === 'bullseye');
     this._freeze(q === 'bullseye' ? HITSTOP_BIG_MS : HITSTOP_KILL_MS, true);
     if (q === 'bullseye') {
@@ -193,9 +192,8 @@ export class CarnivalHits {
     }
     const len = Math.hypot(dx, dy) || 1;
     t.pop(reaction, dx / len, dy / len);
-    if (isFlight(reaction)) {
-      t.onTrail = (x, y) => c.fx.trail(x, y);
-    }
+    if (isFlight(reaction)) t.onTrail = (x, y) => c.fx.trail(x, y);
+    launch(c, t);
   }
 
   private _hitBoss(

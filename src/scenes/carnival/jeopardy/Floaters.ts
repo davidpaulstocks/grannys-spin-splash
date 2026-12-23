@@ -40,9 +40,13 @@ interface Slot {
 
 const DEPTH = 63;
 const ID_BASE = -8100;
+const FLOATER_ID_SPAN = 100;
 const FADE_MS = 500;
 const SWAY_HZ = 0.6;
 const NONE: Hittable[] = [];
+
+/** Whether a hittable id is one of the floaters (the heart balloon, a spilt coin). */
+export const isFloaterId = (id: number): boolean => id <= ID_BASE && id > ID_BASE - FLOATER_ID_SPAN;
 
 export interface FloaterHit {
   readonly spec: FloaterSpec;

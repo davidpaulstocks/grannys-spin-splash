@@ -14,6 +14,7 @@ import { BossShadow } from './BossShadow';
 import { INTRO_SHOW_MS, IconRow } from './IconRow';
 import { WaveMeter } from './WaveMeter';
 import { WaveStamp } from './WaveStamp';
+import { WaveWash } from './WaveWash';
 import { waveLayout } from './waveLayout';
 import { chainHeld, clearGold, clearStars, clearWord } from './waveRules';
 import { simpleOn } from '../verb/verbArms';
@@ -28,6 +29,7 @@ export class WaveShow {
   private readonly _meter: WaveMeter;
   private readonly _stamp: WaveStamp;
   private readonly _shadow: BossShadow;
+  private readonly _wash: WaveWash;
   /** Targets thrown this wave: false while open, true once splashed. */
   private readonly _tracked = new Map<CarnivalTarget, boolean>();
   private _hit = 0;
@@ -42,11 +44,13 @@ export class WaveShow {
     this._meter = new WaveMeter(_p.scene, view);
     this._stamp = new WaveStamp(_p.scene);
     this._shadow = new BossShadow(_p.scene, view, _p.placeId);
+    this._wash = new WaveWash(_p);
   }
 
   /** One frame, after the director's step (`dtMs` is world time). */
   frame(out: DirectorOut, dtMs: number): void {
     if (out.newWave !== null) carnivalWave(out.newWave);
+    this._wash.update(dtMs);
     const st = this.director.stage;
     for (const ev of out.events ?? []) {
       if (ev === 'intro') this._intro();
@@ -131,7 +135,8 @@ export class WaveShow {
     this._tracked.clear();
     this._row.clear();
     p.state.wavesCleared = Math.max(p.state.wavesCleared, st.inRound);
-    this._poofAll();
+    // The wave ends clean: what is left is washed away and paid, so the next one starts afresh.
+    this._wash.start();
     // Kept simple: no stamp, stars or bonus; the wave's prize is the padlock it lights.
     if (simpleOn()) return;
     const word = clearWord(reason, hit);

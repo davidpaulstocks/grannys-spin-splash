@@ -31,12 +31,13 @@ import {
 } from './behaviours';
 import { FLIGHT, TRAIL_EVERY_S, type Reaction } from './reactions.data';
 import { recoilFor, wobbleRot } from './impact/impactRules';
+import { capHp } from './impact/soakRules';
 import type { TargetDef } from './targets.data';
 
 export type TargetState = 'live' | 'flung' | 'dying';
 
 const DEPTH = 10;
-const WOBBLE_MS = 380;
+const WOBBLE_MS = 250;
 
 /** The scale that draws `key`'s longest side at `size` px. */
 function fitScale(scene: Phaser.Scene, key: string, size: number): number {
@@ -119,7 +120,7 @@ export class CarnivalTarget {
             .setScale(BAKED_SCALE)
             .setVisible(false)
         : null;
-    this.maxHp = hpOverride ?? Math.max(1, Math.ceil(def.hp * hpScale));
+    this.maxHp = hpOverride ?? capHp(def.hp, hpScale, def.shield, def.kind);
     this.hp = this.maxHp;
     this.tf = hpOverride === undefined ? makeTransform(scene, def, key, this.maxHp) : null;
     if (this.tf) this._swap(this.tf.initialKey((k) => scene.textures.exists(k)));
@@ -277,13 +278,11 @@ export class CarnivalTarget {
     const still = this.def.kind === 'singer' || !!this.def.poses;
     this.image.setFlipX(!still && this.m.vx >= -20 === this._facesLeft);
     const tint = tintFor(
-      this._flash > 0,
       this.silenceMs > 0,
       this.tell && !still,
       this.tf?.state === 'dormant' ? this.tf.recipe.tint : null,
     );
-    if (tint === 'fill') this.image.setTintFill(0xffffff);
-    else if (tint === null) this.image.clearTint();
+    if (tint === null) this.image.clearTint();
     else this.image.setTint(tint);
     this.onPlace?.(this.image);
     if (this.bag && this.loot > 0 && this.state === 'live') {

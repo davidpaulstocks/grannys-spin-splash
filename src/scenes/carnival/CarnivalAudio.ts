@@ -7,6 +7,14 @@ import { BAND_SEATS, SINGERS_FOR_TUNE } from './carnival.data';
 import { bandLevel, seatCharges } from './carnivalRules';
 
 const PAN_SPREAD = 1.6;
+/** How long a leaving world's band is left ringing in case the next world takes it over. */
+const HANDOVER_MS = 600;
+/** Master fade back to full when a world starts (an earlier world's exit used to leave it at zero). */
+const MASTER_RESTORE_MS = 60;
+/** The stop a leaving world has queued; the next world's start cancels it, so the band never goes quiet between worlds. */
+/** The band's level a world that takes over from another opens at, so the groove is carried and winds down by itself. */
+const CARRIED_LEVEL = 0.55;
+let pendingStop: ReturnType<typeof setTimeout> | null = null;
 
 export class CarnivalAudio {
   private _level = 0;
@@ -19,6 +27,12 @@ export class CarnivalAudio {
   /** Starts the place's band (silent until the browser lets sound start). */
   start(worldId: string): void {
     audioBus.init();
+    audioBus.fadeIn(MASTER_RESTORE_MS);
+    if (pendingStop !== null) {
+      clearTimeout(pendingStop);
+      this._level = CARRIED_LEVEL;
+    }
+    pendingStop = null;
     const pans = Array.from(
       { length: BAND_SEATS },
       (_, i) => (i / (BAND_SEATS - 1) - 0.5) * PAN_SPREAD,
@@ -68,6 +82,10 @@ export class CarnivalAudio {
     if (this._starting !== null) clearTimeout(this._starting);
     this._starting = null;
     waterSound.setFiring(false);
-    audioOrchestra.stop();
+    if (pendingStop !== null) clearTimeout(pendingStop);
+    pendingStop = setTimeout(() => {
+      pendingStop = null;
+      audioOrchestra.stop();
+    }, HANDOVER_MS);
   }
 }
