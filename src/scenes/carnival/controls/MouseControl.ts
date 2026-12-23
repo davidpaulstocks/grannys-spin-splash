@@ -159,6 +159,16 @@ export class MouseControl implements Scheme {
     this._sling.drop();
   }
 
+  /** The watchdog reaches the press split and the sling's drag-back alike. */
+  watchdog(now: number, down: (id: number) => boolean, maxAgeMs?: number): void {
+    this._press.watchdog(now, down, maxAgeMs);
+    this._sling.watchdog(now, down, maxAgeMs);
+  }
+
+  launcherChanged(): void {
+    this._sling.launcherChanged();
+  }
+
   /** The crosshair is the OS cursor, so the scene draws none. */
   cross(): boolean {
     return false;

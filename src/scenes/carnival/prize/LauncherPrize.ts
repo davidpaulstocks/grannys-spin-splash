@@ -4,7 +4,7 @@
  * hangs for a moment while the world runs slow (longer, the rarer it is), and flies into Granny's hands,
  * where her launcher changes there and then and fires its own way from the next shot; the rarer, the
  * bigger the landing. A press sends it on its way sooner. No words. Padlocks no longer hand launchers
- * over (the owner, 2026-12-23: gold buys them); the rules are in `prizeRules.ts`.
+ * over (owner, 2026-12-23: gold buys them); rules in `prizeRules.ts`. New art shows its card (art/showcase.ts).
  */
 
 import Phaser from 'phaser';
@@ -20,6 +20,7 @@ import type { ScenePieces } from '../sceneHosts';
 import { LAUNCHER_RAYS, bakeLauncherRays, fetchPrizeArt, swapRig } from './prizeArt';
 import { PrizePulse } from './PrizePulse';
 import { heldSpot } from './prizeSpot';
+import { stagedShow, type PrizePose, type PrizeStage, type Pt } from './prizeStage';
 import {
   PADLOCK_SHOW,
   PRIZE_ART_WAIT_MS,
@@ -30,7 +31,8 @@ import {
   skipTo,
   type PrizeShow,
 } from './prizeRules';
-import { launcherDef, sideKey } from '../launchers/launcherDefs';
+import { launcherDef } from '../launchers/launcherDefs';
+import { isShowcaseArt, prizeWaitsFor, showcaseFit, showcaseKey } from '../launchers/art/showcase';
 import { CARNIVAL_LADDER } from '../launchers/catalogRules';
 
 export interface PrizeHost {
@@ -50,6 +52,8 @@ interface Prize {
   readonly colour: number;
   readonly tier: number;
   readonly show: PrizeShow & { readonly skipFromMs: number };
+  /** How its caller stages it (none: the padlock show at `heldSpot`). */
+  readonly stage?: PrizeStage | undefined;
 }
 
 const DEPTH = 97;
@@ -71,6 +75,7 @@ export class LauncherPrize {
   private _now: Prize | null = null;
   private _t = 0;
   private _landed = false;
+  private _flown = false;
   /** The launcher whose picture is still to be put in Granny's hands (its art was late). */
   private _wantRig: string | null = null;
   /** How long the next prize has waited for its picture, ms. */
@@ -82,6 +87,9 @@ export class LauncherPrize {
   private readonly _press: () => void;
   /** Runs when a launcher reaches her hands (the shop lets the hits sound its weight). */
   onLanded: ((id: string) => void) | null = null;
+  /** Runs as a show begins (its picture pops out), and as it starts its dive to her hands. */
+  onBegin: ((id: string) => void) | null = null;
+  onFly: ((id: string) => void) | null = null;
 
   constructor(private readonly _h: PrizeHost) {
     const scene = _h.scene;
@@ -113,11 +121,13 @@ export class LauncherPrize {
    * Shows launcher `id` (already bought and in the save) bursting out of `from`, in its rarity's
    * `colour`, `tier` its rarity's rank: the rarer, the longer it is held up and the bigger it lands.
    */
-  present(id: string, from: { x: number; y: number }, colour: number, tier: number): void {
+  present(id: string, from: Pt, colour: number, tier: number, stage?: PrizeStage): void {
     this.won.push(id);
     const hold = Math.min(TIER_HOLD_MAX_MS, Math.max(0, tier) * TIER_HOLD_MS);
-    const show = { ...PADLOCK_SHOW, flyAtMs: PADLOCK_SHOW.flyAtMs + hold };
-    this._queue.push({ id, from: { x: from.x, y: from.y }, colour, tier, show });
+    const show = stage
+      ? stagedShow(stage)
+      : { ...PADLOCK_SHOW, flyAtMs: PADLOCK_SHOW.flyAtMs + hold };
+    this._queue.push({ id, from: { x: from.x, y: from.y }, colour, tier, show, stage });
     this.fetchAhead();
   }
 
@@ -137,7 +147,7 @@ export class LauncherPrize {
       const next = this._queue[0];
       if (!next) return;
       // A picture still on its way is waited for a moment, so the launcher is seen, not just swapped in.
-      const late = !this._h.scene.textures.exists(sideKey(next.id));
+      const late = !this._h.scene.textures.exists(prizeWaitsFor(next.id));
       if (late && (this._waitMs += deltaMs) < PRIZE_ART_WAIT_MS) return;
       this._waitMs = 0;
       this._queue.shift();
@@ -152,14 +162,21 @@ export class LauncherPrize {
     this._now = prize;
     this._t = 0;
     this._landed = false;
+    this._flown = false;
+    this.onBegin?.(prize.id);
     const scene = this._h.scene;
-    const key = sideKey(prize.id);
+    const key = showcaseKey(prize.id, (k) => scene.textures.exists(k));
     // Late art: nothing to show, so the launcher is simply in her hands.
     if (!scene.textures.exists(key)) return this._land(prize);
-    this._img.setTexture(key).setVisible(true).setScale(0).setRotation(0);
-    this._rays.setVisible(true).setScale(0).setTint(prize.colour);
+    const depth = prize.stage?.depth ?? DEPTH;
+    this._img.setTexture(key).setVisible(true).setScale(0).setRotation(0).setDepth(depth);
+    this._rays
+      .setVisible(true)
+      .setScale(0)
+      .setTint(prize.colour)
+      .setDepth(depth - (prize.stage?.raysBelow ?? 1));
     const s = this._h.pieces.state;
-    s.slowMs = Math.max(s.slowMs, prize.show.flyAtMs);
+    s.slowMs = Math.max(s.slowMs, prize.stage?.slowMs ?? prize.show.flyAtMs);
     this._h.fx.ring(prize.from.x, prize.from.y, 2.2, prize.colour);
     this._h.fx.ring(prize.from.x, prize.from.y, 1.4, COLOUR.sunnyGold);
   }
@@ -178,10 +195,11 @@ export class LauncherPrize {
     const beat = prizeBeat(this._t, prize.show);
     if (beat.phase === 'wait') return;
     const img = this._img;
-    const held = heldSpot(false, prize.from, this._h.pieces.bounds(), view);
+    const held = prize.stage?.held ?? heldSpot(false, prize.from, this._h.pieces.bounds(), view);
     const hands = this._hands();
-    const heldScale = held.w / img.width;
-    const handsScale = PRIZE_SHOW.handsPx / img.width;
+    const card = isShowcaseArt(prize.id, img.texture.key);
+    const heldScale = showcaseFit(held.w, img.width, img.height, card);
+    const handsScale = showcaseFit(PRIZE_SHOW.handsPx, img.width, img.height, card);
     const bob = Math.sin((this._t / 1000) * PRIZE_SHOW.bobHz * Math.PI * 2) * PRIZE_SHOW.bobPx;
     if (beat.phase === 'pop') {
       // Out of the shop's picture: it grows as it travels to where it is held up.
@@ -207,7 +225,11 @@ export class LauncherPrize {
     const up = beat.phase === 'pop' || beat.phase === 'held';
     // The rays fly with it into her hands, shrinking: a streak of its colour from the shop to the launcher.
     const shrink = beat.phase === 'fly' ? 1 - beat.k * 0.6 : 1;
-    const grow = 1 + 0.08 * prize.tier;
+    const grow = (1 + 0.08 * prize.tier) * (prize.stage?.raysScale ?? 1);
+    if (beat.phase === 'fly' && !this._flown) {
+      this._flown = true;
+      this.onFly?.(prize.id);
+    }
     this._rays
       .setVisible(up || beat.phase === 'fly')
       .setPosition(img.x, img.y)
@@ -232,6 +254,15 @@ export class LauncherPrize {
     fx.confetti(at.x, at.y - 40, 24 + TIER_CONFETTI * prize.tier);
     fx.kick(prize.tier >= BIG_LANDING_FROM_TIER);
     this._h.pieces.rig()?.kick();
+  }
+
+  /** Where the launcher in its show is now (null when no show is running or its picture is not up). */
+  pose(): PrizePose | null {
+    const now = this._now;
+    if (!now || !this._img.visible) return null;
+    const { phase } = prizeBeat(this._t, now.show);
+    const img = this._img;
+    return { id: now.id, x: img.x, y: img.y, w: img.displayWidth, h: img.displayHeight, phase };
   }
 
   /** Puts launcher `id` in Granny's hands: what it fires changes at once, its picture as soon as it is in. */

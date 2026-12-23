@@ -21,6 +21,7 @@ import Phaser from 'phaser';
 
 import { COLOUR, COLOUR_HEX, shade } from '../utils/colour';
 import { paintedCoin } from './coinArt';
+import { guardPointers } from './pointerGuard';
 import { pillRadius } from '../utils/math';
 import { DURATION, EASE } from '../utils/tween';
 import { textStyle, type TYPE_SCALE } from '../utils/typography';
@@ -272,12 +273,7 @@ export function attachPress(
       ease: EASE.standardOut,
     });
   };
-  if (config.pointerGuard) {
-    const guard = config.pointerGuard;
-    zone.on('pointerdown', (p: Phaser.Input.Pointer) => guard.claimPointer(p.id));
-    zone.on('pointerup', (p: Phaser.Input.Pointer) => guard.releasePointer(p.id));
-    zone.on('pointerout', (p: Phaser.Input.Pointer) => guard.releasePointer(p.id));
-  }
+  if (config.pointerGuard) guardPointers(zone, config.pointerGuard);
   zone.on('pointerover', () => scaleTo(HOVER_SCALE));
   zone.on('pointerout', () => {
     setPressed(false);

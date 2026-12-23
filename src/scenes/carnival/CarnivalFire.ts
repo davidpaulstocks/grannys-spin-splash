@@ -27,6 +27,7 @@ import { setCurrentShot, skillOn } from './skill/currentShot';
 import { SHOT } from './skill/skill.data';
 import { ReloadGate } from './skill/ReloadGate';
 import { LOB, type Shot } from './skill/shotRules';
+import { placeOf, withShot } from './impact/hitFreeze';
 
 export type { Bolt, FireHost, Hittable, ShotOptions };
 
@@ -111,6 +112,8 @@ export class CarnivalFire {
     this.bombTint = this._look.use({ ...gun, rarityRank });
     this._lfx?.destroy();
     this._lfx = new LauncherFx(this._scene, this._host);
+    // A press under way when the launcher changes is read afresh with the new one (never left stuck).
+    this.scheme.launcherChanged();
   }
 
   /** The hosts' view of the scene (what a bolt may hit, where it leaves). */
@@ -231,8 +234,9 @@ export class CarnivalFire {
         b.hits.add(best.h.id);
         b.onlyId = undefined;
         this._burst(b, best.h, px, py);
+        const hit = best;
         setCurrentShot(b.shot);
-        this._host.onHit(best.h, b, best.off, px, py);
+        withShot(placeOf(b), () => this._host.onHit(hit.h, b, hit.off, px, py));
         setCurrentShot(null);
         b.x = px;
         b.y = py;

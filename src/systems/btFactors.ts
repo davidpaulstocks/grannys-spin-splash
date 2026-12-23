@@ -87,6 +87,7 @@ export function btArms(): Record<string, string> {
   for (const def of BT_FACTOR_DEFS) out[def.name] = btArmOf(def);
   out[AUTOFIRE_ARM.name] = resolveAutofireArm(pageSearch(), TEST_LINKS_ENABLED);
   out[RAIL_ARM.name] = resolveRailArm(pageSearch(), TEST_LINKS_ENABLED);
+  out[UNLOCK_ARM.name] = resolveUnlockArm(pageSearch(), TEST_LINKS_ENABLED);
   return out;
 }
 
@@ -111,6 +112,24 @@ export function resolveWinArm(address: string, links: boolean): string {
 
 export function winOn(): boolean {
   return resolveWinArm(pageSearch(), TEST_LINKS_ENABLED) === 'on';
+}
+
+/**
+ * The unlock moment (docs/CARNIVAL_UNLOCK_MOMENT_STRATEGY.md): the launcher warms, the player's next
+ * shot opens the prize, the catch, the power shot. Settled, never dealt, so it costs no event name: on
+ * wherever the Carnival is played, and `?arm=unlock:off` plays today's reveal and purchase rule.
+ */
+export const UNLOCK_ARM: ExperimentDef = { name: 'unlock', arms: ['off', 'on'] };
+
+/** The `unlock` arm for an address (pure): a forced arm wins, else on wherever the Carnival is played. */
+export function resolveUnlockArm(address: string, links: boolean): string {
+  const search = links ? address : '';
+  const forced = forcedArms(search, [UNLOCK_ARM])[UNLOCK_ARM.name];
+  return forced ?? (carnivalOn(search, links) ? 'on' : 'off');
+}
+
+export function unlockOn(): boolean {
+  return resolveUnlockArm(pageSearch(), TEST_LINKS_ENABLED) === 'on';
 }
 
 /**

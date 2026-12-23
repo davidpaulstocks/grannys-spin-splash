@@ -42,6 +42,8 @@ import { openLineUp } from '../lineup/openLineUp';
 import { BUY } from './shop.data';
 import { barShare, buyDue } from './shopRules';
 import { launcherDef } from '../launchers/launcherDefs';
+import { unlockOn } from '../../../systems/btFactors';
+import { ReadyGate, type Opening } from '../unlock/ReadyGate';
 
 /** Each rarity rank makes a hit this much bigger to see (`CarnivalHits`). */
 const PUNCH_PER_RANK = 0.06;
@@ -59,6 +61,10 @@ export class LauncherShop {
   private _lastGold = -1;
   private _lastGain = Number.NEGATIVE_INFINITY;
   private _savedAt = Number.NEGATIVE_INFINITY;
+  /** With the unlock moment on: READY, opened by the player's next shot (`unlock/ReadyGate.ts`). */
+  readonly gate: ReadyGate | null = unlockOn() ? new ReadyGate() : null;
+  /** With the gate: the unlock moment shows the purchase (none set: the prize shows it at once). */
+  onUnlock: ((id: string, open: Opening) => void) | null = null;
   private readonly _onHide = (): void => {
     if (document.hidden) bankGold(this._h.pieces.state.gold);
   };
@@ -68,11 +74,19 @@ export class LauncherShop {
     private readonly _prize: LauncherPrize,
   ) {
     this._bar = new NextLauncherBar(_h.scene);
-    this._pip = new LineUpPip(_h.scene, () =>
-      openLineUp(_h.scene, _h.pieces.state.gold, (id) => {
-        _prize.equip(id);
-        this._feel(id);
-      }),
+    this._pip = new LineUpPip(
+      _h.scene,
+      (from) =>
+        void openLineUp(_h.scene, _h.pieces.state.gold, from, (id) => {
+          _prize.equip(id);
+          this._feel(id);
+        }),
+      // A quick tap on the pip is an ordinary throw at it, as anywhere else on the wall.
+      (p) => {
+        _h.fire.aimAt(p.worldX, p.worldY, p.wasTouch);
+        _h.fire.fireNow(_h.scene.time.now);
+        _h.scene.input.emit('ctlrelease');
+      },
     );
     const fx = _h.fx;
     fx.coinHome = () => this._bar.coinPoint();
@@ -84,6 +98,15 @@ export class LauncherShop {
     _prize.onLanded = (id) => this._feel(id);
     this._feel(_h.pieces.gunId());
     document.addEventListener('visibilitychange', this._onHide);
+  }
+
+  /** The way into the Line-Up (the old launcher flies into it), and whether the bar has stepped aside. */
+  get pip(): LineUpPip {
+    return this._pip;
+  }
+
+  get steppedAside(): boolean {
+    return this._aside();
   }
 
   /** Where the next launcher's picture is (a purchase bursts out of it). */
@@ -117,8 +140,14 @@ export class LauncherShop {
     if (!full) this._fullAt = -1;
     else if (this._fullAt < 0) this._fullAt = now;
     const busy = this._busy(v) || aside;
-    if (
+    const sinceBuyMs = now - this._boughtAt;
+    const emptyWall = !p.boss() && !p.field().list.some((t) => t.alive);
+    const share = next ? barShare(s.gold, price) : 0;
+    const open = this.gate?.step({ next, share, full, busy, now, sinceBuyMs, emptyWall }) ?? null;
+    if (next && open) this._buy(next, price, open);
+    else if (
       next &&
+      !this.gate &&
       buyDue({
         full,
         busy,
@@ -195,6 +224,7 @@ export class LauncherShop {
     const p = this._h.pieces;
     p.state.gold += gold;
     p.state.roundGold += gold;
+    this.gate?.burst(p.scene.time.now);
     const fx = p.fx();
     fx.coins(at.x, at.y, coins);
     fx.ring(at.x, at.y, 2.4, COLOUR.sunnyGold);
@@ -202,7 +232,7 @@ export class LauncherShop {
   }
 
   /** The purchase: the gold goes, the launcher is owned and in hand in the save, and its show starts. */
-  private _buy(id: string, price: number): void {
+  private _buy(id: string, price: number, open?: Opening): void {
     const p = this._h.pieces;
     const s = p.state;
     s.gold = Math.max(0, s.gold - price);
@@ -222,10 +252,13 @@ export class LauncherShop {
     const gun = launcherDef(id);
     const colour = gun ? rarityColour(gun.rarity) : COLOUR.sunnyGold;
     const pic = this._bar.picturePoint();
-    p.fx().coinsFromCounter(pic.x, pic.y, BUY.pourCoins);
-    audioOrchestra.accent('golden');
+    // With the unlock moment its own chime replaces the pour and both accents.
+    if (!open) p.fx().coinsFromCounter(pic.x, pic.y, BUY.pourCoins);
+    if (!open) audioOrchestra.accent('golden');
     this._bar.spend();
     if (!upgrade) return;
+    if (open && this.onUnlock) return this.onUnlock(id, open);
+    if (open) return this._prize.present(id, open.at ?? pic, colour, rarityRank(id));
     p.scene.time.delayedCall(BUY.burstAtMs, () => {
       if (!p.scene.sys.isActive()) return;
       this._prize.present(id, pic, colour, rarityRank(id));

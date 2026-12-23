@@ -33,6 +33,11 @@ export class ReloadGate {
     this._cue = new ReloadCue(_scene);
   }
 
+  /** The scene's clock, ms. */
+  now(): number {
+    return this._scene.time.now;
+  }
+
   /** Whether a throw may leave now (the stream asks this every frame). */
   ready(now = this._scene.time.now): boolean {
     return !this._on || now >= this._readyAt;

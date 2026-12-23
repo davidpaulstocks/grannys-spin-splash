@@ -25,6 +25,15 @@ export interface Pull {
   readonly full: number;
 }
 
+/** The line the sling's last preview drew (read by the dev checks). */
+export interface SlingPlanReadout {
+  readonly angle: number;
+  readonly fixed: boolean;
+  readonly hit: string | null;
+  readonly power: number;
+  readonly dist: number;
+}
+
 /** The pull from a press at `anchor` dragged to `pt`; `forgiving` widens the power window; `limits` default to the fixed ones. */
 export function pullFrom(
   anchor: Pt,

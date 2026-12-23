@@ -22,6 +22,7 @@ import { LockOn } from './lock/LockOn';
 import type { LockTarget } from './lock/lockRules';
 import { beadsAlong } from './previewRules';
 import type { Pt } from './slingRules';
+import { powerAim } from '../unlock/powerAim';
 
 export const RING_KEY = 'ctl-end';
 /** Radius of the small baked ring the fan's other landings wear, px. */
@@ -103,9 +104,9 @@ export class PreviewLine {
     const onBody = !!main && Math.hypot(end.x - main.x, end.y - main.y) < 8;
     this._lock.set(locks);
     this._bomb.setVisible(onBody).setPosition(end.x, end.y);
-    if (onBody) this._reticle.hide();
+    if (onBody && !powerAim.zoneOnLock) this._reticle.hide();
     else
-      this._reticle.show({
+      this._reticle[onBody ? 'zoneOnly' : 'show']({
         x: end.x,
         y: end.y,
         power: look.power,

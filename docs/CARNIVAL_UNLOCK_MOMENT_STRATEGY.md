@@ -485,6 +485,36 @@ Branch `unlock1`, tasks U1 to U8 (U9 if there is room), in this order so that wh
 
 ---
 
+## Built on `unlock1` (2026-12-23)
+
+**What is built.** Tasks U1 to U9 of section 12.1, behind the `unlock` switch (`UNLOCK_ARM` in `src/systems/btFactors.ts`: on wherever the Carnival is played, never dealt, in `window.__arms`; `?arm=unlock:off` in a test build plays today's reveal and purchase rule). Everything new is in `src/scenes/carnival/unlock/`, every number in `unlock.data.ts`, the pure rules in `unlockRules.ts` and `unlockPlace.ts` with `tests/unit/unlockMoment.test.ts`.
+
+- **READY** (`ReadyGate.ts`): a full bar is READY; the first shot to land 400 ms into READY (900 ms after a padlock's or villain's gold burst) opens the prize at the landing; an empty wall opens it from the pouch after 900 ms; 2.6 s opens it whatever happens. With the gate the shop pours no coins and plays neither old accent.
+- **OPEN** (`openStage.ts`, a stage passed to `LauncherPrize.present`): it pops out of the splash, 46% / 40% of the view's short side, 90 px above the landing, kept in the safe box and, while a villain is out, in the half away from his weak point (also from the pouch); 300 ms of slow-down; a press from 250 ms sends it on. The edges glow in the tier's colour, every creature hops (`CatchFx.ts`).
+- **CATCH**: the old launcher's side picture lifts 120 ms before the catch and flies to the Line-Up pip, which pulses (`OldLauncherFlight.ts`; `LineUpPip.point()` and `pulse()`); the swell on `rigTuning.boost`, back to exactly 1 at its end, on destroy and on shutdown; a third ring from rank 3; a buzz.
+- **FEEL** (`PowerShot.ts`): `powerSpec` on `fire.launcher` at the catch, hits 1.5 times bigger, the release seen as `fire.shots` rising, a mega-splash at the next landing, the spec and punch put back only if still the power shot's, 20 s idle disarms.
+- **WARM and READY** (`WarmGlow.ts`, `ReadyCues.ts`): the glow from 60%, sparks from 90%, the flare and a muzzle ring at READY, the charge after the catch.
+- **The ribbon** (`UnlockTag.ts`, `TagDriver.ts`).
+- **The sounds** (`unlockSynth.ts`, `unlockSound.ts`, bus `unlock`): cue, riser, chime, ta-DA, whoosh, boom, from the band's chord.
+- **The long version** (U9): an opener or the first unlock ever is held 500 ms longer, with rays twice as wide, three edge pulses, the chime's tail, the ribbon's pips popping in and two power shots.
+- Console lines exactly as section 11 (`open` adds ` big` for the long version). No funnel name. `__unlockDebug` (`state()`, `fill(share)`, `open()`) in dev and test builds.
+
+**Where it differs from this document, and why.**
+
+1. **READY pauses instead of restarting.** The hit-stop a landing causes takes the stage (`_busy`), so restarting READY whenever the stage was taken meant the opening shot never opened anything (seen in the browser: every opening came from the pouch). Taking the stage now pauses READY's clock, and a landing still opens the prize as the stage comes free if it is fresh (`READY.freshMs`, 1.2 s).
+2. **The swell is held, then settles.** Section 5.2's formula is big for about one frame and dips to 0.89 within 155 ms; on screen nobody could see a bigger launcher. It is now at its peak at once, held for 300 ms (sagging 12%), then a damped settle that ends at exactly 1 at 620 ms. Section 0's "for 0.6 s ... drawn 1.3 to 1.45 times its size" is the intent followed.
+3. **The power shot's bigger ring shows on a lock.** The aim hides its landing reticle, splash zone included, whenever it is locked onto a creature, which on a phone is nearly always. A live switch (`unlock/powerAim.ts`) makes the preview line show the dashed splash zone alone on a lock while a power shot is loaded; it is off otherwise, so nothing changes elsewhere (`controls/PreviewLine.ts`, `controls/aim/Reticle.ts`, a few lines each).
+4. **The glow is brighter than its stated alphas.** The baked glow is soft and a slate or crimson tier added over grass barely shows: alpha is multiplied by 1.8 and the tint lifted 30% toward Cloud, and a smoother glow is baked for it.
+5. **The boom has no game splash on top**: `audio.splashOn` needs a material and a feel the moment does not have; the bolt's own hit sounds play anyway.
+6. **The `power` line's `hits`** is the change in the run's kill count between the release and the landing, not "things splashed".
+7. A debug opening (`__unlockDebug.open()`) skips the 30 s gap but still waits for the stage.
+
+**How it was checked.** `npx tsc --noEmit`, `npx eslint src tests`, Prettier on every touched file, the whole Vitest suite (344 files passed, 1 skipped) and `npm run build`. In headless Chrome with the sound off, stepping Phaser by hand on a virtual clock, at 414 x 896 with touch events (a pull is press, drag down, release) and at 1280 x 720 with a mouse: `reports/unlock1-414-moment.jpg`, `reports/unlock1-1280-moment.jpg` and, with `?arm=unlock:off`, `reports/unlock1-414-off.jpg` (the old reveal from the corner, unchanged). Measured in the running game: a common, not an opener (The Squirter), opened by the player's shot and caught 967 ms later at both sizes (one frame over the planned 960); the first unlock ever, 1,467 ms; the rig's top rose 135 logical px upright (about 77 CSS px on the phone) and 80 sideways at the swell's peak; `rigTuning.boost` was 1 afterwards; `fire.launcher` and its splash were back after the power shot; a pull begun during OPEN finished and fired; nothing was bought during a villain's entrance, nor upright during his fight, nor 10 s after a purchase; the purchase was in the save at OPEN; no console errors.
+
+**Not checked.** A real phone and real touch (only touch events in a desktop Chrome); any sound (none has been heard); the owner's eyes; the long version's frames after its last change (its timing was measured: 1,467 ms); the glow while READY is dimmed by a boss upright is faint enough that it was not seen in the frames; the Line-Up equip during a power shot was unit-tested, not tried in the browser.
+
+---
+
 ## 16. Sources
 
 1. Poki for Developers, "Engagement" guide: [developers.poki.com/guide/engagement](https://developers.poki.com/guide/engagement)
