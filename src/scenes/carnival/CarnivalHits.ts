@@ -35,6 +35,7 @@ import { impactStrength } from './impact/impactRules';
 import { showImpact } from './impact/showImpact';
 import { boostOf, finalShareOf, launch, sendOff, soakHit } from './impact/MultiHit';
 import type { TargetField } from './TargetField';
+import { bossShotGold, splashDamage } from './skill/skillHits';
 
 export interface HitCtx {
   readonly state: CarnivalState;
@@ -108,9 +109,10 @@ export class CarnivalHits {
     }
     const chain = c.combo.hit(c.now());
     this._chainFlair(chain);
+    const dmg = splashDamage(damageFor(q), t.maxHp + t.def.shield);
     const feel = {
       chain,
-      final: t.def.kind !== 'singer' && t.hp <= damageFor(q),
+      final: t.def.kind !== 'singer' && t.hp <= dmg,
       bullseye: q === 'bullseye',
     };
     c.audio.hitTarget(c.now(), t.def, t.id, px, view.width, feel);
@@ -128,7 +130,7 @@ export class CarnivalHits {
         (g, x, y) => this.pay(g, x, y),
         () => this._freeze(HITSTOP_BIG_MS, true),
       );
-    t.hp -= damageFor(q);
+    t.hp -= dmg;
     if (t.hp <= 0) this._kill(t, q, dx, dy);
     else soakHit(c, t, px, py, dx, dy, paid);
   }
@@ -223,7 +225,7 @@ export class CarnivalHits {
       c.fx.splash(px, py, 10, 1.4, COLOUR.sunnyGold);
       c.fx.ring(px, py, 1, COLOUR.sunnyGold);
       c.fx.float(px, py - 40, 'BULLSEYE!', '#FFC93C');
-      this.pay(Math.round(30 * goldMultiplier(c.combo.chain)), px, py, false);
+      this.pay(Math.round(30 * goldMultiplier(c.combo.chain) * bossShotGold()), px, py, false);
       this._freeze(HITSTOP_KILL_MS);
       c.fx.kick();
     } else {

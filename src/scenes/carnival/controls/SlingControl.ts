@@ -18,6 +18,7 @@ import { isClaimed, type Scheme } from './schemeTypes';
 import { SlingBand } from './SlingBand';
 import { strainSound } from './slingStrain';
 import { pullFrom, type Pt, type Pull } from './slingRules';
+import { LOB, pulledShot } from '../skill/shotRules';
 
 export class SlingControl implements Scheme {
   private readonly _line: PreviewLine;
@@ -122,14 +123,22 @@ export class SlingControl implements Scheme {
     return { ...p, power: drawnPower(p.power, held, l) };
   }
 
-  /** A press that never became a pull: it always throws to where it was (a tap fires; a drag back is the stronger shot). */
+  /** A press that never became a pull: a quick lob to where it was, once the pouch has refilled (a drag back is the stronger shot). */
   private _tapped(p: Phaser.Input.Pointer): void {
-    this._fire.aimAt(p.worldX, p.worldY, p.wasTouch);
-    this._fire.fireNow(this._scene.time.now);
+    const at = { x: p.worldX, y: p.worldY, touch: p.wasTouch };
+    this._fire.reload.request(() => {
+      this._fire.aimAt(at.x, at.y, at.touch);
+      this._fire.fireNow(this._scene.time.now, LOB);
+    });
     this._scene.input.emit('ctlrelease');
   }
 
   private _release(pull: Pull): void {
+    this._fire.reload.request(() => this._throw(pull), true);
+    this._scene.input.emit('ctlrelease');
+  }
+
+  private _throw(pull: Pull): void {
     const l = this._fire.launcher;
     const lp = planLaunch(
       this._fire.host,
@@ -154,11 +163,11 @@ export class SlingControl implements Scheme {
         // A rapid burst's small bombs are the same size however hard the pull.
         sizeMul: n > 1 ? 1 : size,
         quiet,
+        shot: pulledShot(pull.power),
       });
     fire(false);
     this._launchFx(pull.angle, pull.power);
     for (let i = 1; i < n; i++) this._scene.time.delayedCall(i * l.burstGapMs, () => fire(false));
-    this._scene.input.emit('ctlrelease');
   }
 
   /** The release itself: the band whips, the muzzle splashes in the blaster's colour, a twang, a small camera knock. */

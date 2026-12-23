@@ -1,0 +1,100 @@
+/**
+ * The reload after every throw (rules in `reloadRules.ts`): a press while the pouch refills is kept if
+ * it comes in the last moment (it throws the instant the pouch is full) and ignored otherwise, with the
+ * pouch wobbling to say "not yet". Spamming taps throws no faster than the reload. A drag-back released
+ * early is always kept: a pull is never lost. `?arm=skill:off` throws at once, as before.
+ */
+
+import type Phaser from 'phaser';
+
+import type { LauncherId } from '../launchers/launcher.types';
+import { skillOn } from './currentShot';
+import { ReloadCue } from './ReloadCue';
+import { pressFate, reloadMsFor, reloadShare, type PressFate } from './reloadRules';
+
+export interface ReloadHost {
+  launcherId(): LauncherId;
+  muzzle(): { x: number; y: number };
+  tint(): number;
+}
+
+export class ReloadGate {
+  private _readyAt = 0;
+  private _ms = 0;
+  private _pending: (() => void) | null = null;
+  private _timer: Phaser.Time.TimerEvent | null = null;
+  private readonly _cue: ReloadCue;
+  private readonly _on = skillOn();
+
+  constructor(
+    private readonly _scene: Phaser.Scene,
+    private readonly _h: ReloadHost,
+  ) {
+    this._cue = new ReloadCue(_scene);
+  }
+
+  /** Whether a throw may leave now (the stream asks this every frame). */
+  ready(now = this._scene.time.now): boolean {
+    return !this._on || now >= this._readyAt;
+  }
+
+  /** A press wants to throw `fn`: now, when the pouch is full (`keep` always waits rather than ignore), or not at all. */
+  request(fn: () => void, keep = false): PressFate {
+    const now = this._scene.time.now;
+    if (!this._on) {
+      fn();
+      return 'throw';
+    }
+    let fate = pressFate(now, this._readyAt);
+    if (fate === 'ignore' && keep) fate = 'buffer';
+    if (fate === 'throw') {
+      this._pending = null;
+      fn();
+      this.thrown(now);
+    } else if (fate === 'buffer') {
+      this._pending = fn;
+      this._timer?.remove(false);
+      this._timer = this._scene.time.delayedCall(Math.max(0, this._readyAt - now), () => {
+        const go = this._pending;
+        this._pending = null;
+        this._timer = null;
+        if (go) {
+          go();
+          this.thrown(this._scene.time.now);
+        }
+      });
+    } else this._cue.refuse(this._scene.time.now);
+    return fate;
+  }
+
+  /** A throw has just left: the pouch refills. */
+  thrown(now = this._scene.time.now): void {
+    if (!this._on) return;
+    this._ms = reloadMsFor(this._h.launcherId());
+    this._readyAt = now + this._ms;
+  }
+
+  /** Per frame: the pouch's refilling picture. */
+  update(now: number): void {
+    if (!this._on) return;
+    this._cue.show(
+      this._h.muzzle(),
+      this._h.tint(),
+      reloadShare(now, this._readyAt, this._ms),
+      now,
+    );
+  }
+
+  /** A new round or world: nothing waits, the pouch is full. */
+  clear(): void {
+    this._pending = null;
+    this._timer?.remove(false);
+    this._timer = null;
+    this._readyAt = 0;
+  }
+
+  destroy(): void {
+    this.clear();
+    this._cue.destroy();
+  }
+}

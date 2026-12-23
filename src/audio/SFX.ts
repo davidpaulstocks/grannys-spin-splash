@@ -148,3 +148,21 @@ export function playSlingTwang(power: number): void {
   playTone('triangle', 300 + 160 * p, 0.2, 0.07 + 0.07 * p, 80);
   playTone('sine', 620 + 200 * p, 0.09, 0.04, 240);
 }
+
+/** A strong (pulled) hit on the boss: a bright ping, higher and longer for a PERFECT (`strength` 0 to 1). */
+export function playShotPing(strength: number): void {
+  const s = Math.max(0, Math.min(1, strength));
+  playTone('sine', 1320 + 440 * s, 0.22 + 0.12 * s, 0.07 + 0.04 * s);
+  playTone('triangle', 1980 + 660 * s, 0.12, 0.03);
+}
+
+/** A quick lob landing on the boss: a soft, dull thud. */
+export function playLobThud(): void {
+  playTone('sine', 170, 0.12, 0.08, 90);
+}
+
+/** A quick lob on the boss's guard: a small metal tink. */
+export function playGuardTink(): void {
+  playTone('square', 2400, 0.05, 0.025, 1900);
+  playTone('sine', 3600, 0.08, 0.02);
+}

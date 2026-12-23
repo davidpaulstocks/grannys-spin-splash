@@ -37,6 +37,7 @@ import {
   type SwoopMotion,
 } from './swooperArt';
 import { hitCapCut, swoopCap } from '../hitcap/hitCapRules';
+import { swoopSplash } from '../skill/skillHits';
 import { spinOffLook, startSpinOff, stepSpinOff, type SpinOff } from '../hitcap/spinOff';
 
 const DEPTH = 12;
@@ -155,7 +156,7 @@ export class Swooper {
   /** A bolt struck it: one more splash toward its cap (it never fades back). Returns whether this was its last. */
   strike(): boolean {
     if (this.won || this.hits >= this.cap) return false;
-    this.hits++;
+    this.hits = Math.min(this.cap, this.hits + swoopSplash(this.cap));
     this.play = (FULL_PLAY * this.hits) / this.cap;
     this._pulse = 1;
     return this.hits >= this.cap;

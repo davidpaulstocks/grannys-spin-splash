@@ -1,0 +1,177 @@
+/**
+ * A boss fight played on paper (pure, deterministic, unit-tested): the real boss row of a place (its
+ * hit points, its three phases' rest and wind-up, the slow first aimed throw of the first worlds), the
+ * real guard windows, reload and damage rules, against a player profile: a tap-spammer who taps as
+ * fast as a child can, or a decent drawn-back player. It counts the expected damage of every throw
+ * (no dice), so the time to beat him is the same every run. It knows nothing of moving or dodging:
+ * accuracy and the share of hits on the weak point stand for all of that.
+ */
+
+import { BODY_DAMAGE, type BossPhase } from '../boss.data';
+import { phaseIndex } from '../bossRules';
+import { bossRowForPlace, journeyIndexOf } from '../bosses/placeBossRules';
+import { aimAllowed, aimedFor, attackPace, tierFor, worldNumber } from '../jeopardy/jeopardyRules';
+import type { LauncherId } from '../launchers/launcher.types';
+import {
+  guardOpen,
+  guardReset,
+  guardThrown,
+  guardWindup,
+  openMsFor,
+  pressFate,
+  reloadMsFor,
+} from './reloadRules';
+import { LOB, bossGoldScale, bossHitFor, pulledShot, scaledHp, type Shot } from './shotRules';
+import { ARCHETYPES } from '../launchers/launcher.data';
+import { burstCount } from '../launchers/launcherRules';
+
+export interface PlayerProfile {
+  readonly name: string;
+  /** Taps (or begins a drag-back) this often, ms. */
+  readonly everyMs: number;
+  /** Drags back (true) or only taps (false). */
+  readonly pulls: boolean;
+  /** The pull it releases with, and the share released on the ready ring (a PERFECT). */
+  readonly power: number;
+  readonly perfectShare: number;
+  /** The share of throws that land on the boss, and of those the share on his weak point (the lock-on aims there). */
+  readonly accuracy: number;
+  readonly weakShare: number;
+}
+
+/** A child tapping all over the boss, six taps a second. */
+export const TAP_SPAMMER: PlayerProfile = {
+  name: 'tap-spam',
+  everyMs: 170,
+  pulls: false,
+  power: 0,
+  perfectShare: 0,
+  accuracy: 0.85,
+  weakShare: 0.85,
+};
+
+/** A decent drawn-back player: one throw a second, most pulled well, a third on the ready ring. */
+export const SKILLED: PlayerProfile = {
+  name: 'skilled',
+  everyMs: 1000,
+  pulls: true,
+  power: 0.85,
+  perfectShare: 0.35,
+  accuracy: 0.9,
+  weakShare: 0.85,
+};
+
+export interface FightResult {
+  /** Time from the start of the fight (after his landing) until he is beaten, ms (`capMs` if never). */
+  readonly ms: number;
+  readonly throws: number;
+  readonly attacks: number;
+  /** Bombs aimed at Granny in that time (what can cost hearts). */
+  readonly aimedBombs: number;
+  /** Gold from hits on him (not his payout for being beaten). */
+  readonly gold: number;
+  readonly hp: number;
+}
+
+const STEP_MS = 10;
+const FIRST_ATTACK_MS = 1200;
+/** A bomb takes about this long to reach him, ms. */
+const FLIGHT_MS = 250;
+const WEAK_GOLD = 30;
+const BODY_GOLD = 4;
+
+/** Expected damage and gold of one throw that lands with the guard `open`. */
+function throwValue(
+  p: PlayerProfile,
+  open: boolean,
+  launcher: LauncherId,
+): { dmg: number; gold: number } {
+  const bolts = (shot: Shot): number => burstCount(ARCHETYPES[launcher], shot.power);
+  const mix: [Shot, number][] = p.pulls
+    ? [
+        [pulledShot(1), p.perfectShare],
+        [pulledShot(Math.min(0.96, p.power)), 1 - p.perfectShare],
+      ]
+    : [[LOB, 1]];
+  let dmg = 0;
+  let gold = 0;
+  for (const [shot, share] of mix) {
+    const w = bossHitFor(true, 1, open, shot);
+    const b = bossHitFor(false, BODY_DAMAGE, open, shot);
+    const n = share * bolts(shot);
+    dmg += n * (p.weakShare * w.damage + (1 - p.weakShare) * b.damage);
+    const wg = w.weak ? WEAK_GOLD * bossGoldScale(shot) : BODY_GOLD;
+    gold += n * (p.weakShare * wg + (1 - p.weakShare) * BODY_GOLD);
+  }
+  return { dmg: dmg * p.accuracy, gold: gold * p.accuracy };
+}
+
+/** The boss of `placeId` fought by `p` with launcher engine `launcher`. */
+export function fightBoss(
+  placeId: string,
+  p: PlayerProfile,
+  launcher: LauncherId = 'bomb',
+  capMs = 300000,
+): FightResult {
+  const row = bossRowForPlace(placeId);
+  const index = journeyIndexOf(placeId);
+  const world = worldNumber(placeId);
+  const tier = tierFor(world, false);
+  const maxHp = scaledHp(row.hp, index);
+  const reload = reloadMsFor(launcher);
+  const openMs = openMsFor(index);
+  let hp = maxHp;
+  let guard = guardReset(FIRST_ATTACK_MS);
+  let attackAt = FIRST_ATTACK_MS;
+  let tellLeft = 0;
+  let tellPhase = 0;
+  let aimNow = false;
+  let aimedYet = false;
+  let readyAt = 0;
+  let nextPress = 0;
+  let buffered = -1;
+  const landings: number[] = [];
+  const out = { throws: 0, attacks: 0, aimedBombs: 0, gold: 0 };
+  for (let t = 0; t < capMs; t += STEP_MS) {
+    const pi = phaseIndex(hp, maxHp, row.phases);
+    const phase = row.phases[pi] as BossPhase;
+    if (tellLeft > 0) {
+      tellLeft -= STEP_MS;
+      if (tellLeft <= 0) {
+        guard = guardThrown(guard, t, openMs);
+        out.attacks++;
+        if (aimNow) out.aimedBombs += aimedFor(tier, tellPhase);
+      }
+    } else if (t >= attackAt) {
+      aimNow = aimedFor(tier, pi) > 0 && aimAllowed(t + phase.tellMs);
+      const pace = attackPace(world, phase.tellMs, aimNow && !aimedYet);
+      if (aimNow) aimedYet = true;
+      tellLeft = pace.tellMs;
+      tellPhase = pi;
+      attackAt = t + phase.gapMs + pace.tellMs;
+      guard = guardWindup(guard, t);
+    }
+    // The player presses; a press the reload ignores is lost, one in its last moment is kept.
+    if (t >= nextPress) {
+      nextPress = t + p.everyMs;
+      const fate = pressFate(t, readyAt);
+      if (fate === 'throw') landings.push(t);
+      else if (fate === 'buffer') buffered = readyAt;
+      if (fate === 'throw') readyAt = t + reload;
+    }
+    if (buffered >= 0 && t >= buffered) {
+      landings.push(t);
+      readyAt = t + reload;
+      buffered = -1;
+    }
+    while (landings.length > 0 && (landings[0] as number) + FLIGHT_MS <= t) {
+      landings.shift();
+      out.throws++;
+      const v = throwValue(p, guardOpen(guard, t), launcher);
+      hp -= v.dmg;
+      out.gold += v.gold;
+    }
+    if (hp <= 0) return { ms: t, ...out, gold: Math.round(out.gold), hp: maxHp };
+  }
+  return { ms: capMs, ...out, gold: Math.round(out.gold), hp: maxHp };
+}

@@ -5,6 +5,7 @@
  */
 
 import { LOW_POWER } from '../../../config';
+import { splashDamage } from '../skill/skillHits';
 import { view } from '../../../utils/view';
 import type { HitCtx } from '../CarnivalHits';
 import type { CarnivalTarget } from '../CarnivalTarget';
@@ -58,7 +59,8 @@ export function soakHit(
   const n = total(t);
   const k = taken(t);
   const share = soakShare(k, n);
-  const got = pay(softGold(t.def.gold, n));
+  // A quick lob counts half a splash on a heavy creature, so it pays half a splash's share too.
+  const got = pay(Math.round(softGold(t.def.gold, n) * splashDamage(1, n)));
   if (got > 0) c.fx.float(px, py - 34, `+${got}`, '#F5F2E8');
   if (clang) {
     t.hitReact(dx, dy, false, hitBoost(k, n));
