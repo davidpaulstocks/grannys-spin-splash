@@ -5,7 +5,6 @@
  * entrance calls and for the notes on the grid.
  */
 
-import { familyOf } from '../../../audio/orchestra/families';
 import { SPRAY_CONTOUR } from '../../../audio/orchestra/conductorTuning';
 import type { InstrumentId } from '../../../audio/orchestra/score.types';
 import type { OrchestraPort } from './orchestraPort';
@@ -17,13 +16,25 @@ import {
   MAX_CALLS_PER_FRAME,
   type VoiceId,
 } from './music.data';
-import { Ratchet, SplatGate, SplatTones, bandTrim, playingMask, roundProgress, seatPlan, singersSeats, splatTime, type MusicMode, type SeatPlan } from './musicRules';
+import {
+  Ratchet,
+  SplatGate,
+  SplatTones,
+  bandTrim,
+  playingMask,
+  roundProgress,
+  seatPlan,
+  singersSeats,
+  splatTime,
+  type MusicMode,
+  type SeatPlan,
+} from './musicRules';
 import type { MusicWatch } from './musicWatch';
 import { playBossArrival, playBossHit, playBossRoll, playSendOff, playSplat } from './splatPlay';
 import { voiceFor, type SplatSource } from './voiceFor';
 import { KEEP_MS, KEPT } from './keptBands';
 import type { MusicDebug } from './musicDebug.types';
-import { NoteLog, bits } from './NoteLog';
+import { NoteLog, bits, firstWoodwind } from './NoteLog';
 
 /** A tough target's non-final splat is voiced by the hit's own note when one just sounded. */
 const BONK_SWALLOW_MS = 80;
@@ -156,7 +167,7 @@ export class CarnivalMusic {
       const tone =
         tones[Math.min(tones.length - 1, Math.floor((1 - healthShare) * tones.length))] ?? 0;
       playBossHit(conductor, ctx, graph, { step: at.step, time: at.time }, { kind, tone, crash });
-      this._record(`boss-${kind}`, tone);
+      this._log.record(`boss-${kind}`, tone);
     });
   }
 
@@ -169,7 +180,7 @@ export class CarnivalMusic {
       this._final = null;
       this._port.cue((live, at) => {
         playClosingChord(live.conductor, live.ctx, live.graph, at.step, at.time);
-        this._record('final', 0);
+        this._log.record('final', 0);
       });
     }, BOSS_VOICE.breathMs);
   }
@@ -236,21 +247,10 @@ export class CarnivalMusic {
         step: at.step,
         time,
         size,
-        wind: this._woodwind(),
+        wind: firstWoodwind(this._ratchet.mask(), (i) => this._port.seatInstrument(i)),
       });
-      this._record(voice, t.tone);
+      this._log.record(voice, t.tone);
     });
-  }
-
-  /** The band's first joined woodwind, when it has one (the air voice plays on it). */
-  private _woodwind(): InstrumentId | null {
-    const mask = this._ratchet.mask();
-    for (let i = 0; i < mask.length; i++) {
-      if (!mask[i]) continue;
-      const id = this._port.seatInstrument(i);
-      if (id && familyOf(id) === 'woodwind') return id;
-    }
-    return null;
   }
 
   /** Reads the waves and the boss: wave clears guarantee seats, the calm and the boss rearrange. */
@@ -290,11 +290,7 @@ export class CarnivalMusic {
       if (nowMs - this._lastRollMs < bar) return;
       this._lastRollMs = nowMs;
       playBossRoll(live.conductor, live.ctx, live.graph, at);
-      this._record('roll', 0);
+      this._log.record('roll', 0);
     });
-  }
-
-  private _record(what: string, tone: number): void {
-    this._log.record(what, tone);
   }
 }
