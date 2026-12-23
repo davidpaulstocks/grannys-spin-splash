@@ -15,7 +15,8 @@ const rows = new Map(LAUNCHER_CATALOG.map((r) => [r.id, r]));
 
 /** Every share an entry holds (each must lie between 0 and 1). */
 function sharesOf(art: NewLauncherArt): number[] {
-  const out = [art.top, ...art.seat];
+  const out = [art.top, ...art.seat, ...(art.granny ?? [])];
+  for (const q of art.seats) out.push(...q);
   for (const t of art.ties ?? []) out.push(...t);
   if (art.parts) out.push(...(art.parts.pivot ?? []), ...art.parts.armFar, ...art.parts.armNear);
   return out;
@@ -52,6 +53,20 @@ describe('the new launcher art (tools/launcherkit, passed the identity gate)', (
       }
       expect(art.aspect, id).toBeGreaterThan(0);
       expect(art.cardAspect, id).toBeGreaterThan(0);
+    }
+  });
+
+  it('seats the shot in every frame, frame a being where it sits at rest', () => {
+    for (const [id, art] of entries) {
+      expect(art.seats, id).toHaveLength(3);
+      expect(art.seats[0], id).toEqual(art.seat);
+      if (art.frames === 1) for (const q of art.seats) expect(q, id).toEqual(art.seat);
+    }
+  });
+
+  it('names a tiny Granny only on a giant (scale classes 5 and 6)', () => {
+    for (const [id, art] of entries) {
+      if (art.granny) expect(rows.get(id)?.scale ?? 0, id).toBeGreaterThanOrEqual(5);
     }
   });
 

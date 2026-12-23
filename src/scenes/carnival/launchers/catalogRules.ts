@@ -6,6 +6,7 @@
  * not changed by it.
  */
 
+import { NEW_LAUNCHER_ART } from './art/newArt.data';
 import { CATALOG_TABLE, NAMED_COLOURS, TIERS, type Tier } from './catalog.data';
 import type {
   EngineId,
@@ -185,8 +186,16 @@ export function parseRow(line: string, order: number): LauncherRow {
     opener: first,
     isNew: artCol !== '-',
     artId: artCol === '-' ? id : artCol,
-    artReady: false,
+    artReady: hasNewArt(id),
   };
+}
+
+/** True when launcher `id`'s own new pictures are cut and have passed the identity gate (`NEW_LAUNCHER_ART`). */
+export function hasNewArt(
+  id: string,
+  table: Readonly<Record<string, unknown>> = NEW_LAUNCHER_ART,
+): boolean {
+  return Object.prototype.hasOwnProperty.call(table, id);
 }
 
 /** Every line of `table` as a row, in order. */
@@ -211,9 +220,19 @@ export function rowOf(id: string): LauncherRow | undefined {
   return BY_ID.get(id);
 }
 
-/** The id whose pictures stand for `id` (itself, or what a new launcher borrows). */
+/**
+ * The id whose OLD pictures stand for `id` (itself, or what a new launcher borrows): the side-on
+ * blaster picture and the rear views under `sprites/rig/launchers/`. Read `paintingIdOf` for the
+ * painting a launcher shows in play, which is its own once its new art is in.
+ */
 export function artIdOf(id: string): string {
   return BY_ID.get(id)?.artId ?? id;
+}
+
+/** The id whose painting is shown for `id` in play: its own once its new art is in (`artReady`), else `artIdOf`. */
+export function paintingIdOf(id: string): string {
+  const r = BY_ID.get(id);
+  return r?.artReady ? r.id : artIdOf(id);
 }
 
 /** The payload a launcher throws today: its own when built, else its fallback (a retired blaster gets the plain bomb). */
@@ -237,6 +256,13 @@ export function tierIndexOf(id: string): number {
 /** The new pictures' keys and paths (section 7.2); none is loaded until its row is `artReady`. */
 export const launcherCardKey = (id: string): string => `launcher_card_${id}`;
 export const launcherCardPath = (id: string): string => `sprites/launchers/${id}/card.webp`;
+export const launcherHeroKey = (id: string): string => `launcher_hero_${id}`;
+export const launcherHeroPath = (id: string): string => `sprites/launchers/${id}/hero.webp`;
 export const launcherAmmoKey = (id: string): string => `launcher_ammo_${id}`;
 export const launcherAmmoPath = (id: string): string => `sprites/launchers/ammo/${id}.webp`;
+/** A new rig frame (a rest, b drawn, c released): its own key, so it never meets an old frame of the same id. */
+export const launcherRigKey = (id: string, frame: 'a' | 'b' | 'c'): string =>
+  `launcher_rig_${id}_${frame}`;
+export const launcherRigPath = (id: string, frame: 'a' | 'b' | 'c'): string =>
+  `sprites/launchers/rig/${id}_${frame}.webp`;
 export const LAUNCHER_THUMBS_KEY = 'launcher_thumbs';

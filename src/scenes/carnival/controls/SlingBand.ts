@@ -3,6 +3,8 @@
  * a water balloon swelling in the pouch, strain marks and a ready pulse at full pull, and on release
  * the band whipping past rest and wobbling out with a launch streak. On a launcher painted without its
  * band the pull starts from the slack band's own pouch (rig/RestBand) and the whip settles back onto it.
+ * A launcher with no band at all (a spring, a catapult: its `seat`) gets no band and no pouch: its shot
+ * sits in its cup and rides with the picture, and the strain, the ready pulse and the streak play there.
  */
 
 import type Phaser from 'phaser';
@@ -25,6 +27,7 @@ import {
   tension,
 } from '../rig/slingFeelRules';
 import { dressPouch } from '../projlook/pouchLook';
+import { SEATED_SHOT } from '../launchers/art/newArtLook.data';
 import { pouchSquash } from '../water/waterBombRules';
 import { WATER_ART, bakeWaterArt } from '../water/waterTextures';
 import { CTL } from './controls.data';
@@ -43,6 +46,9 @@ export interface BandTies {
   r: Pt;
   rest?: Pt;
   restPx?: number;
+  /** A launcher with no band: where its shot sits (no band or pouch is drawn), and how big against a pocket launcher upright. */
+  seat?: Pt;
+  seatScale?: number;
 }
 
 /** What one frame of a pull looks like. */
@@ -131,24 +137,30 @@ export class SlingBand {
     };
     // The slack pouch is picked up where it hung: no jump as the pull begins.
     if (f.forks?.rest) pouch = lerp(f.forks.rest, pouch, load.at);
+    // No band: the shot sits in the cup, nozzle or muzzle and rides with the picture.
+    const seat = f.forks?.seat;
+    if (seat) pouch = { x: seat.x, y: seat.y };
     // The press-to-finger line and the circle round the press are drawn by the aim's pull gauge.
     // A water balloon, stretched along the pull, swelling and wobbling more the harder it is pulled.
     const ready = isReady(f.power);
     const q = pouchSquash(f.ms, f.power);
-    const s = BAKED_SCALE * (BALLOON.base + BALLOON.swell * f.power);
+    const seated = seat ? SEATED_SHOT * (f.forks?.seatScale ?? 1) : 1;
+    const s = BAKED_SCALE * (BALLOON.base + BALLOON.swell * f.power) * seated;
     // The leather cradles the balloon from behind; the band pinches it a little across as it strains.
     const cupK = (s / BAKED_SCALE) * CUP_FIT;
-    this._look.lay({
-      ties: this._ties(f.muzzle, f.forks, f.angle),
-      cup: { x: pouch.x - ux * BALL_IN_CUP * cupK, y: pouch.y - uy * BALL_IN_CUP * cupK },
-      angle: f.angle,
-      cupScale: cupK,
-      across: q.across * (1 - 0.12 * strain),
-      strain: f.fraction,
-      release: null,
-      loaded: true,
-      ms: f.ms,
-    });
+    if (seat) this._look.hide();
+    else
+      this._look.lay({
+        ties: this._ties(f.muzzle, f.forks, f.angle),
+        cup: { x: pouch.x - ux * BALL_IN_CUP * cupK, y: pouch.y - uy * BALL_IN_CUP * cupK },
+        angle: f.angle,
+        cupScale: cupK,
+        across: q.across * (1 - 0.12 * strain),
+        strain: f.fraction,
+        release: null,
+        loaded: true,
+        ms: f.ms,
+      });
     this._pouch
       .setVisible(true)
       .setPosition(pouch.x, pouch.y)
@@ -226,23 +238,27 @@ export class SlingBand {
     let mid = { x: muzzle.x - ux * rest, y: muzzle.y - uy * rest };
     // The empty pouch rides the whip and comes to hang where the slack band will hold it.
     if (forks?.rest) mid = lerp(mid, forks.rest, (t / FEEL.snapMs) ** 2);
-    this._look.lay({
-      ties: this._ties(muzzle, forks, sn.angle),
-      cup: emptyCupAt(mid, sn.angle, CUP_SCALE),
-      angle: sn.angle,
-      cupScale: CUP_SCALE,
-      strain: 0,
-      release: t,
-      loaded: false,
-      ms,
-    });
+    // No band to whip: only the streak leaves the cup.
+    const behind = forks?.seat ? 0 : sn.back * 0.5;
+    if (forks?.seat) this._look.hide();
+    else
+      this._look.lay({
+        ties: this._ties(muzzle, forks, sn.angle),
+        cup: emptyCupAt(mid, sn.angle, CUP_SCALE),
+        angle: sn.angle,
+        cupScale: CUP_SCALE,
+        strain: 0,
+        release: t,
+        loaded: false,
+        ms,
+      });
     const st = streak(t);
     this._streak.setVisible(!!st);
     if (st)
       this._streak
-        .setPosition(muzzle.x - ux * sn.back * 0.5, muzzle.y - uy * sn.back * 0.5)
+        .setPosition(muzzle.x - ux * behind, muzzle.y - uy * behind)
         .setRotation(sn.angle)
-        .setDisplaySize(sn.back * 0.5 + CTL.streakPx * st.len * (sn.back / CTL.pouchBackPx), 34)
+        .setDisplaySize(behind + CTL.streakPx * st.len * (sn.back / CTL.pouchBackPx), 34)
         .setTint(sn.tint)
         .setAlpha(st.alpha);
   }

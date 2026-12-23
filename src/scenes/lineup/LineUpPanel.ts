@@ -3,18 +3,20 @@
  * picture chips (what it does, what it splashes, its tier) and one button. Owned and not in her hands:
  * the green tick puts it there (the only choice a player makes here). In her hands: a Mint Green tick.
  * The next one: a bar of the gold saved toward it. Further up: a dark shape and nothing to press.
+ * A launcher whose new art is in is shown by its hero picture (art/showcase.ts), its card or today's
+ * picture until that is in.
  */
 
 import Phaser from 'phaser';
 
-import { fetchGunArt } from '../../entities/gun/gunArtLoader';
 import { createButton } from '../../ui/Button';
 import { rarityColour } from '../../ui/gunRarity';
 import { BAKED_SCALE } from '../../utils/bake';
 import { COLOUR, COLOUR_HEX } from '../../utils/colour';
 import { textStyle } from '../../utils/typography';
-import { artIdOf, rowOf, tierIndexOf } from '../carnival/launchers/catalogRules';
-import { sideKey } from '../carnival/launchers/launcherDefs';
+import { rowOf, tierIndexOf } from '../carnival/launchers/catalogRules';
+import { showcaseKey } from '../carnival/launchers/art/showcase';
+import { fetchShowcase } from '../carnival/launchers/art/showcaseLoad';
 import { LAUNCHER_RAYS, bakeLauncherRays } from '../carnival/prize/prizeArt';
 import { drawChips } from './lineUpChips';
 import type { PanelLayout } from './lineUpLayout';
@@ -64,8 +66,10 @@ export class LineUpPanel {
     const row = rowOf(e.id);
     const tier = row ? rarityColour(row.rarity) : COLOUR.softSlate;
     this._rays.setTint(tier).setAlpha(e.state === 'shadow' ? 0.25 : 0.7);
-    const key = sideKey(e.id);
-    if (this._scene.textures.exists(key)) {
+    const has = (k: string): boolean => this._scene.textures.exists(k);
+    const key = showcaseKey(e.id, has, true);
+    this._want = e.id;
+    if (has(key)) {
       const box = this._p.picture;
       this._pic.setTexture(key).setVisible(true).clearTint().setAlpha(1);
       this._pic.setScale(
@@ -73,15 +77,11 @@ export class LineUpPanel {
       );
       if (e.state === 'ghost') this._pic.setAlpha(0.6);
       if (e.state === 'shadow') this._pic.setTintFill(0x8a8fae);
-    } else {
-      this._pic.setVisible(false);
-      // Fetched now; shown again when it arrives, if it is still the one chosen.
-      this._want = e.id;
-      fetchGunArt(this._scene, [artIdOf(e.id)], () => {
-        if (this._want === e.id && this._pic.active) this.show(e);
-      });
-    }
-    if (this._scene.textures.exists(key)) this._want = e.id;
+    } else this._pic.setVisible(false);
+    // What is missing (its hero picture, or today's picture) is fetched; shown again when it arrives, if still chosen.
+    fetchShowcase(this._scene, [e.id], true, () => {
+      if (this._want === e.id && this._pic.active) this.show(e);
+    });
     this._name.setText(e.state === 'shadow' || !row ? '' : row.name);
     const fit = this._rect.width - 40;
     this._name.setScale(this._name.width > fit ? fit / this._name.width : 1);

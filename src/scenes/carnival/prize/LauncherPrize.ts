@@ -4,7 +4,8 @@
  * hangs for a moment while the world runs slow (longer, the rarer it is), and flies into Granny's hands,
  * where her launcher changes there and then and fires its own way from the next shot; the rarer, the
  * bigger the landing. A press sends it on its way sooner. No words. Padlocks no longer hand launchers
- * over (the owner, 2026-12-23: gold buys them); the rules are in `prizeRules.ts`.
+ * over (the owner, 2026-12-23: gold buys them); the rules are in `prizeRules.ts`. A launcher whose new
+ * art is in is shown by its card (art/showcase.ts), the same object as the rig that lands in her hands.
  */
 
 import Phaser from 'phaser';
@@ -30,7 +31,8 @@ import {
   skipTo,
   type PrizeShow,
 } from './prizeRules';
-import { launcherDef, sideKey } from '../launchers/launcherDefs';
+import { launcherDef } from '../launchers/launcherDefs';
+import { isShowcaseArt, prizeWaitsFor, showcaseFit, showcaseKey } from '../launchers/art/showcase';
 import { CARNIVAL_LADDER } from '../launchers/catalogRules';
 
 export interface PrizeHost {
@@ -137,7 +139,7 @@ export class LauncherPrize {
       const next = this._queue[0];
       if (!next) return;
       // A picture still on its way is waited for a moment, so the launcher is seen, not just swapped in.
-      const late = !this._h.scene.textures.exists(sideKey(next.id));
+      const late = !this._h.scene.textures.exists(prizeWaitsFor(next.id));
       if (late && (this._waitMs += deltaMs) < PRIZE_ART_WAIT_MS) return;
       this._waitMs = 0;
       this._queue.shift();
@@ -153,7 +155,7 @@ export class LauncherPrize {
     this._t = 0;
     this._landed = false;
     const scene = this._h.scene;
-    const key = sideKey(prize.id);
+    const key = showcaseKey(prize.id, (k) => scene.textures.exists(k));
     // Late art: nothing to show, so the launcher is simply in her hands.
     if (!scene.textures.exists(key)) return this._land(prize);
     this._img.setTexture(key).setVisible(true).setScale(0).setRotation(0);
@@ -180,8 +182,10 @@ export class LauncherPrize {
     const img = this._img;
     const held = heldSpot(false, prize.from, this._h.pieces.bounds(), view);
     const hands = this._hands();
-    const heldScale = held.w / img.width;
-    const handsScale = PRIZE_SHOW.handsPx / img.width;
+    // A card is fitted by its longer side; today's side picture by its width, as always.
+    const card = isShowcaseArt(prize.id, img.texture.key);
+    const heldScale = showcaseFit(held.w, img.width, img.height, card);
+    const handsScale = showcaseFit(PRIZE_SHOW.handsPx, img.width, img.height, card);
     const bob = Math.sin((this._t / 1000) * PRIZE_SHOW.bobHz * Math.PI * 2) * PRIZE_SHOW.bobPx;
     if (beat.phase === 'pop') {
       // Out of the shop's picture: it grows as it travels to where it is held up.

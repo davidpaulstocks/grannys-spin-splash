@@ -3,16 +3,26 @@
 /** Where a band is tied: [leftX, leftY, rightX, rightY] as shares of the rig picture. */
 export type NewTies = readonly [number, number, number, number];
 
+/** A point of the rig picture: [x, y] as shares of it. */
+export type NewSeat = readonly [number, number];
+
 /** A launcher whose new pictures are cut and have passed the identity gate. */
 export interface NewLauncherArt {
   /** Rig frames cut: 1 (rest only) or 3 (rest, drawn, released). */
   readonly frames: 1 | 3;
   /** Room above the rest frame's own top, as a share of the picture's height. */
   readonly top: number;
-  /** Where the shot sits at rest, [x, y] as shares of the rig picture. */
-  readonly seat: readonly [number, number];
+  /** Where the shot sits at rest, [x, y] as shares of the rig picture: frame a's of `seats`. */
+  readonly seat: NewSeat;
+  /**
+   * Where the shot sits in frames a, b and c (one frame: a's three times). A launcher with no band
+   * carries its shot in its cup, nozzle or muzzle, which moves between the frames.
+   */
+  readonly seats: readonly [NewSeat, NewSeat, NewSeat];
   /** The band's ties in frames a, b and c; null for a launcher with no band. */
   readonly ties: readonly [NewTies, NewTies, NewTies] | null;
+  /** Where a giant's tiny Granny stands at the controls, [x, y] as shares of the rig picture (S5, S6). */
+  readonly granny?: NewSeat;
   /** The rig picture's width over its height. */
   readonly aspect: number;
   /** The card's width over its height. */
@@ -32,6 +42,11 @@ export const NEW_LAUNCHER_ART: Readonly<Record<string, NewLauncherArt>> = {
     frames: 3,
     top: 0,
     seat: [0.5, 0.157],
+    seats: [
+      [0.5, 0.157],
+      [0.516, 0.162],
+      [0.5, 0.194],
+    ],
     ties: [
       [0.131, 0.052, 0.869, 0.052],
       [0.175, 0.05, 0.857, 0.079],
@@ -45,6 +60,11 @@ export const NEW_LAUNCHER_ART: Readonly<Record<string, NewLauncherArt>> = {
     frames: 3,
     top: 0,
     seat: [0.496, 0.199],
+    seats: [
+      [0.496, 0.199],
+      [0.502, 0.171],
+      [0.495, 0.213],
+    ],
     ties: [
       [0.109, 0.091, 0.883, 0.087],
       [0.129, 0.062, 0.874, 0.068],
@@ -58,6 +78,11 @@ export const NEW_LAUNCHER_ART: Readonly<Record<string, NewLauncherArt>> = {
     frames: 3,
     top: 0.013,
     seat: [0.5, 0.151],
+    seats: [
+      [0.5, 0.151],
+      [0.497, 0.184],
+      [0.495, 0.277],
+    ],
     ties: [
       [0.204, 0.064, 0.796, 0.066],
       [0.255, 0.114, 0.739, 0.112],
@@ -71,6 +96,11 @@ export const NEW_LAUNCHER_ART: Readonly<Record<string, NewLauncherArt>> = {
     frames: 3,
     top: 0.054,
     seat: [0.499, 0.089],
+    seats: [
+      [0.499, 0.089],
+      [0.498, 0.252],
+      [0.501, 0.035],
+    ],
     ties: null,
     aspect: 0.704,
     cardAspect: 1.538,
@@ -80,6 +110,11 @@ export const NEW_LAUNCHER_ART: Readonly<Record<string, NewLauncherArt>> = {
     frames: 3,
     top: 0.062,
     seat: [0.38, 0.098],
+    seats: [
+      [0.38, 0.098],
+      [0.374, 0.116],
+      [0.491, 0.035],
+    ],
     ties: null,
     aspect: 0.904,
     cardAspect: 0.907,

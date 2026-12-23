@@ -18,6 +18,7 @@ import type { ScenePieces } from '../sceneHosts';
 import type { WarmJob } from '../warm/warmQueue';
 import { runWarm } from '../warm/warmRun';
 import { launcherDef, sideKey, sidePath } from '../launchers/launcherDefs';
+import { newArtCard, newArtPlayExtras } from '../launchers/art/newArtRules';
 
 /** The rays behind a launcher just bought: white, so they take its rarity's colour cleanly. */
 export const LAUNCHER_RAYS = 'launcher-rays';
@@ -45,7 +46,10 @@ export function bakeLauncherRays(scene: Phaser.Scene): void {
 /** Frames after a fetch before the launchers' bombs start baking (the fetch's own frame comes first). */
 const LOOK_WARM_WAIT_FRAMES = 30;
 
-/** Fetches, off the game's thread, the launcher and side pictures of the blasters `ids`. */
+/**
+ * Fetches, off the game's thread, the launcher and side pictures of the blasters `ids`, and for one
+ * with new art its other frames, its projectile and its card (what the prize, the bar and the rig show).
+ */
 export function fetchPrizeArt(scene: Phaser.Scene, ids: readonly string[]): void {
   if (!scene.sys.isActive()) return;
   let queued = false;
@@ -59,9 +63,10 @@ export function fetchPrizeArt(scene: Phaser.Scene, ids: readonly string[]): void
     const rig = rigArtFor(id, rigKindFor(gun.rarity), true);
     addPictureDecoded(scene, rig.key, rig.path, () => later(rig.key, rig.path));
     const side = sideKey(id);
-    addPictureDecoded(scene, side, sidePath(id), () =>
-      later(side, sidePath(id)),
-    );
+    addPictureDecoded(scene, side, sidePath(id), () => later(side, sidePath(id)));
+    const card = newArtCard(id);
+    for (const p of card ? [...newArtPlayExtras(id), card] : [])
+      addPictureDecoded(scene, p.key, p.path, () => later(p.key, p.path));
   }
   if (queued && !scene.load.isLoading()) scene.load.start();
   warmPrizeLooks(scene, ids);

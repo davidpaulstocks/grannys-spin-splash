@@ -63,6 +63,7 @@ const initialArt = JSON.parse(readFileSync('tools/initial-art.json', 'utf8')) as
   world: string;
   visitors: string[];
   guns: string[];
+  launchers?: string[];
 };
 /** A gun's small picture and nozzle point are fetched when the Shop first shows it (since 2026-12-04), bar the guns a first launch loads. */
 const GUN_PICTURE = /\/sprites\/guns\/([a-z0-9_]+)\/(?:0\.webp|anchor\.json)$/;
@@ -71,10 +72,20 @@ const VISITOR_PICTURE = /\/sprites\/visitors\/([a-z_]+)\.webp$/;
 /** The painted world map (tools/stitch-map.py) is fetched when the map screen first opens, never before a first launch's first show. */
 const MAP_ART = /\/sprites\/map\//;
 /** The bandleaders, the Dry-lings, the new launcher art (public/sprites/launchers/, fetched on demand per docs/CARNIVAL_LAUNCHER_COLLECTION_STRATEGY.md 7.2) and the six map objects (tools/bandleader-sheets.json) are fetched by the screens that use them (since 2026-12-08). */
-const CHARACTER_ART = /\/sprites\/(?:bandleaders|drylings|rig|launchers|bus|paints|villains|ui\/concert)\//;
+const CHARACTER_ART =
+  /\/sprites\/(?:bandleaders|drylings|rig|launchers|bus|paints|villains|ui\/concert)\//;
 const MAP_OBJECT_ART =
   /\/sprites\/ui\/(?:chest_closed|chest_open|watering_can|map_coin|map_star|signpost|cage|cage_back|cage_front|padlock)\.webp$/;
+/**
+ * A launcher's new rig frames and projectile (public/sprites/launchers/rig/, ammo/): fetched on demand,
+ * except those of the launcher a first-ever launch holds (tools/initial-art.json "launchers"), which the
+ * Carnival fetches in its first seconds, so they are counted. Cards and hero pictures are always on demand.
+ */
+const NEW_LAUNCHER_PLAY_ART =
+  /\/sprites\/launchers\/(?:rig\/([a-z0-9_]+)_[abc]|ammo\/([a-z0-9_]+))\.webp$/;
 function isLaterWorldArt(path: string): boolean {
+  const launcher = NEW_LAUNCHER_PLAY_ART.exec(path);
+  if (launcher) return !(initialArt.launchers ?? []).includes(launcher[1] ?? launcher[2] ?? '');
   if (MAP_ART.test(path) || CHARACTER_ART.test(path) || MAP_OBJECT_ART.test(path)) return true;
   const backdrop = WORLD_BACKDROP.exec(path);
   if (backdrop) return backdrop[1] !== initialArt.world;

@@ -7,6 +7,9 @@ Every value is a share (0 to 1) of the common rig canvas; fixes.json overrides a
   seat   where the shot sits at rest, [x, y]: for a band engine the midpoint of frame a's ties lowered by a
          fifth of their distance; for the others the top middle of the cup, nozzle or muzzle, the topmost
          solid part near the centre line (the states cutter's `top_tie`)
+  seats  the same, read in each of frames a, b and c (a launcher with no band carries its shot in the cup,
+         which moves between the frames; the game blends between them as it does the ties)
+  granny where a giant's tiny Granny stands at the controls, [x, y]: never measured, only named in fixes.json
 Not run on its own.
 """
 import numpy as np
@@ -54,17 +57,39 @@ def ties_of(alphas, fx):
     return [[clamp(v) for v in f] for f in found]
 
 
-def seat_of(alpha_a, ties_a, fx):
-    """Where the shot sits at rest (see the module's docstring); fixes.json "seat": [x, y] overrides it."""
-    if fx.get("seat"):
-        return [clamp(v) for v in fx["seat"]]
-    h, w = alpha_a.shape
-    if ties_a is not None:
-        lx, ly, rx, ry = ties_a
+def seat_in(alpha, tie):
+    """Where the shot sits in one frame (see the module's docstring): from that frame's ties for a band engine
+    (`tie`), else the top middle of the cup, nozzle or muzzle."""
+    h, w = alpha.shape
+    if tie is not None:
+        lx, ly, rx, ry = tie
         d = np.hypot((rx - lx) * w, (ry - ly) * h)
         return [clamp((lx + rx) / 2), clamp((ly + ry) / 2 + LOWER * d / h)]
-    middle = alpha_a.copy()
+    middle = alpha.copy()
     middle[:, : int(w * (0.5 - CENTRE))] = 0
     middle[:, int(np.ceil(w * (0.5 + CENTRE))) :] = 0
     left, y, right, _ = kit.states().top_tie(middle)
     return [clamp((left + right) / 2), clamp(y)]
+
+
+def seats_of(alphas, ties, fx):
+    """Where the shot sits in each frame given (a first). fixes.json "seat": [x, y] for every frame, or
+    {"a": [x, y], "b": ..., "c": ...} (a frame it leaves out takes frame a's)."""
+    named = fx.get("seat")
+    frames = kit.FRAMES[: len(alphas)]
+    if isinstance(named, list) and named:
+        return [[clamp(v) for v in named] for _ in frames]
+    if isinstance(named, dict) and named.get("a"):
+        return [[clamp(v) for v in named.get(f, named["a"])] for f in frames]
+    return [seat_in(al, ties[i] if ties else None) for i, al in enumerate(alphas)]
+
+
+def seat_of(alpha_a, ties_a, fx):
+    """Where the shot sits at rest: frame a's seat (see `seats_of`)."""
+    return seats_of([alpha_a], [ties_a] if ties_a is not None else None, fx)[0]
+
+
+def granny_of(fx):
+    """Where a giant's tiny Granny stands, from fixes.json "granny": [x, y]; None when not named."""
+    g = fx.get("granny")
+    return [clamp(v) for v in g] if isinstance(g, list) and len(g) == 2 else None

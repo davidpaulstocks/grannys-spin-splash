@@ -1,6 +1,7 @@
 /** Pure rules for the painted launchers: which blasters have one, and how the picture follows the pull. */
 
 import { artIdOf } from '../launchers/catalogRules';
+import { FULL_POSE, type PoseScale } from '../launchers/art/newArtLook.data';
 
 import { launcherFrame, type Ties } from './frameRules';
 
@@ -16,10 +17,15 @@ export const DRAW_FRAME_FROM = 0.5;
 /** On a wide, short screen the rig already stands low: the pull sinks it only this share as far. */
 export const WIDE_POSE_SHARE = 0.45;
 
-/** The look of the launcher at a pull fraction (0 rest, 1 full): `frame` is `rest` or `draw`; `share` scales how far it sinks. */
+/**
+ * The look of the launcher at a pull fraction (0 rest, 1 full): `frame` is `rest` or `draw`; `share`
+ * scales how far it sinks; `k` how strongly the code squashes, widens and draws back this picture
+ * (a launcher painted in three frames shows the motion itself: `PAINTED_POSE`).
+ */
 export function launcherPose(
   fraction: number,
   share = 1,
+  k: PoseScale = FULL_POSE,
 ): {
   frame: 'rest' | 'draw';
   squash: number;
@@ -31,9 +37,9 @@ export function launcherPose(
   const e = 1 - (1 - f) * (1 - f);
   return {
     frame: f >= DRAW_FRAME_FROM ? 'draw' : 'rest',
-    squash: 1 - PULL_SQUASH * e * share,
-    widen: 1 + PULL_WIDEN * e,
-    backPx: PULL_BACK_PX * e * share,
+    squash: 1 - PULL_SQUASH * e * share * k.squash,
+    widen: 1 + PULL_WIDEN * e * k.widen,
+    backPx: PULL_BACK_PX * e * share * k.back,
   };
 }
 
