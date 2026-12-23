@@ -1,10 +1,11 @@
 /** What the music reads of the game each frame: where the waves stand and how the boss is (one small object, built where the scene's pieces are). */
 
 import type { CarnivalBoss } from '../CarnivalBoss';
+import { WAVES_PER_ROUND } from '../carnival.data';
 import type { WaveDirector } from '../waveDirector';
 
 export interface MusicWatch {
-  /** The wave's number in its round (1 to 5). */
+  /** The wave's number in its round (1 to 5); a world's last wave reads as 5, so its clear brings the whole band in a shorter round too (`placePace`). */
   readonly inRound: number;
   /** The global wave number (it grows across rounds). */
   readonly wave: number;
@@ -22,7 +23,7 @@ export interface MusicWatch {
 export function musicWatch(director: WaveDirector, boss: CarnivalBoss | null): MusicWatch {
   const stage = director.stage;
   return {
-    inRound: stage.inRound,
+    inRound: stage.next === null ? WAVES_PER_ROUND : stage.inRound,
     wave: stage.wave,
     beat: stage.phase,
     phase: director.phase,

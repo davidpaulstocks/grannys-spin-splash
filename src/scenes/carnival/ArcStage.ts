@@ -67,7 +67,7 @@ export class ArcStage {
 
   constructor(
     private readonly _scene: Phaser.Scene,
-    placeId: string,
+    readonly placeId: string,
     bounds: Bounds,
     bossDef = 'boss_bloomers',
   ) {

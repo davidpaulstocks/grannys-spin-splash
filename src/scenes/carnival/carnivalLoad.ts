@@ -1,4 +1,10 @@
-/** What the carnival fetches before its first frame: the place's backdrop, the blaster's rear view, every target picture, the rescued bandleader. */
+/**
+ * What the carnival fetches. Before its first frame only what the first seconds show (the place's
+ * backdrop, the launcher, the cage and its singer, the villain of the cold open and the first wave's
+ * creatures: `queueCarnivalFirstArt`); everything else (every other target picture, the set pieces,
+ * the swooping singers) is fetched behind the play (`queueCarnivalArt`, started by `loadRestBehind`).
+ * The mobile playtest of 2026-12-23 met 2 to 5 s of blank page and an empty garden while all of it loaded.
+ */
 
 import { FIRE_PICTURE } from './controls/FireBtn';
 import type Phaser from 'phaser';
@@ -18,6 +24,7 @@ import { swoopCast } from './rails/swoopCast';
 import { queueSeamArt } from './seam/seamLoad';
 import { queueSetPieceArt } from './setpiece/setPieceTargets';
 import { queuePlaceCastArt } from './waves/placeCastTargets';
+import { themeFor } from './waves/waveRules';
 import {
   bossHurtKey,
   bossHurtPath,
@@ -26,7 +33,7 @@ import {
   regularKey,
   regularPath,
 } from './regulars';
-import { TARGET_DEFS, targetDef, type TargetArt } from './targets.data';
+import { TARGET_DEFS, targetDef, type TargetArt, type TargetDef } from './targets.data';
 
 export const leaderKey = (placeId: string): string => `carn_leader_${placeId}`;
 /** The pencil-sketch picture of a bandleader: the dormant look of a singer. */
@@ -39,37 +46,58 @@ export function targetKey(art: TargetArt): string {
   return art.type === 'regular' ? regularKey(art.id) : leaderKey(art.id);
 }
 
-/** Queues every picture on the scene's loader. */
-export function queueCarnivalArt(scene: Phaser.Scene, placeId: string, gun: GunDef): void {
+/** Queues one target's pictures (idle, hurt, flung, the sketch of a singer). */
+function queueTargetArt(scene: Phaser.Scene, d: TargetDef): void {
+  if (d.art.type === 'visitor') {
+    queuePicture(scene, SPRITE_KEYS.visitor(d.art.id), SPRITE_KEYS.visitorPath(d.art.id));
+    if (d.hurt) queuePicture(scene, bossHurtKey(d.art.id), bossHurtPath(d.art.id));
+  } else if (d.art.type === 'regular') {
+    queuePicture(scene, regularKey(d.art.id), regularPath(d.art.id));
+    queuePicture(scene, regularFlungKey(d.art.id), regularFlungPath(d.art.id));
+  } else if (d.art.type === 'leader') {
+    queuePicture(scene, leaderKey(d.art.id), `sprites/bandleaders/${d.art.id}.webp`);
+    queuePicture(scene, leaderSketchKey(d.art.id), `sprites/bandleaders/${d.art.id}_sad.webp`);
+  }
+}
+
+/** Queues what the first seconds of the world show: the scene is built as soon as these are in. */
+export function queueCarnivalFirstArt(scene: Phaser.Scene, placeId: string, gun: GunDef): void {
   const rig = rigArtFor(gun.id, rigKindFor(gun.rarity), true);
   queuePicture(scene, rig.key, rig.path);
-  queueSeamArt(scene);
+  queuePicture(scene, FIRE_PICTURE.key, FIRE_PICTURE.path);
+  preloadWorldBackground(scene, placeId);
   queueCoinArt(scene);
   queueBossArt(scene, placeId);
-  queueSetPieceArt(scene, placeId);
   queuePlaceCastArt(scene, placeId);
   for (const p of CAGE_PICTURES) queuePicture(scene, p.key, p.path);
+  queuePicture(scene, leaderKey(placeId), `sprites/bandleaders/${placeId}.webp`);
+  queueGunArt(scene, [gun.id]);
+  const first = themeFor(placeId, 1, 0);
+  for (const id of new Set([first.icon, ...first.pool, ...(first.lead ? [first.lead] : [])]))
+    queueTargetArt(scene, targetDef(id));
+}
+
+/** Queues every picture on the scene's loader (what is already in or on its way is skipped). */
+export function queueCarnivalArt(scene: Phaser.Scene, placeId: string, gun: GunDef): void {
+  queueCarnivalFirstArt(scene, placeId, gun);
+  queueSeamArt(scene);
+  queueSetPieceArt(scene, placeId);
   const art = targetDef('boss_bloomers').art;
   if (art.type === 'visitor')
     queuePicture(scene, SPRITE_KEYS.visitor(art.id), SPRITE_KEYS.visitorPath(art.id));
-  queueGunArt(scene, [gun.id]);
-  queuePicture(scene, FIRE_PICTURE.key, FIRE_PICTURE.path);
-  preloadWorldBackground(scene, placeId);
-  for (const d of TARGET_DEFS) {
-    if (d.art.type === 'visitor') {
-      queuePicture(scene, SPRITE_KEYS.visitor(d.art.id), SPRITE_KEYS.visitorPath(d.art.id));
-      if (d.hurt) queuePicture(scene, bossHurtKey(d.art.id), bossHurtPath(d.art.id));
-    } else if (d.art.type === 'regular') {
-      queuePicture(scene, regularKey(d.art.id), regularPath(d.art.id));
-      queuePicture(scene, regularFlungKey(d.art.id), regularFlungPath(d.art.id));
-    } else if (d.art.type === 'leader') {
-      queuePicture(scene, leaderKey(d.art.id), `sprites/bandleaders/${d.art.id}.webp`);
-      queuePicture(scene, leaderSketchKey(d.art.id), `sprites/bandleaders/${d.art.id}_sad.webp`);
-    }
-  }
-  queuePicture(scene, leaderKey(placeId), `sprites/bandleaders/${placeId}.webp`);
+  for (const d of TARGET_DEFS) queueTargetArt(scene, d);
   for (const c of swoopCast(placeId, placeIndexOf(placeId))) {
     queuePicture(scene, leaderKey(c.id), `sprites/bandleaders/${c.id}.webp`);
     queuePicture(scene, leaderSketchKey(c.id), `sprites/bandleaders/${c.id}_sad.webp`);
   }
+}
+
+/** Once the world is built: the rest of its pictures are fetched behind the play. */
+export function loadRestBehind(
+  scene: Phaser.Scene,
+  placeId: string,
+  gun: GunDef | undefined,
+): void {
+  if (gun) queueCarnivalArt(scene, placeId, gun);
+  if (scene.load.list.size > 0 && !scene.load.isLoading()) scene.load.start();
 }

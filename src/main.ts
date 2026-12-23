@@ -28,6 +28,7 @@ import type { MapDebug } from './dev/mapDebug';
 import type { ConcertDebug } from './dev/concertDebug';
 import type { RestoreDebug } from './dev/restoreDebug';
 import type { ShowDebug } from './dev/showDebug';
+import { redrawNow, resizeIfChanged } from './utils/canvasRefit';
 import { ConcertLayoutWatch } from './utils/concertResize';
 import { loadFredoka } from './utils/loadFredoka';
 import { installPauseWatchdog } from './systems/pauseWatchdog';
@@ -103,12 +104,9 @@ async function boot(): Promise<void> {
     type: Phaser.AUTO,
     backgroundColor: BACKGROUND_COLOUR,
     scale: SCALE_CONFIG,
-    // 4 concurrent touch pointers. Phaser's default of 1 can't see a second
-    // simultaneous finger at all, which the two-finger pause gesture
-    // (CLAUDE.md §6.3, InputManager.ts) needs; 2 was still too few in
-    // practice (spec audit, 2026-09-12) — a thumb resting on the letterbox
-    // bar beside the canvas ate a slot, so "hold move button + tap to fire"
-    // silently dropped the fire tap. Spare Pointer objects are cheap.
+    // 4 concurrent touch pointers: Phaser's default of 1 cannot see a second finger, and 2 was too
+    // few (spec audit, 2026-09-12): a thumb resting on the letterbox bar beside the canvas ate a
+    // slot, so "hold move button + tap to fire" dropped the fire tap. Spare pointers are cheap.
     input: { activePointers: 4 },
     scene: [
       BootScene,
@@ -181,10 +179,10 @@ async function boot(): Promise<void> {
   const applySize = (): void => {
     const next = windowViewSize();
     const turned = next.portrait !== view.portrait;
-    game.scale.setGameSize(next.width * RENDER_SCALE, next.height * RENDER_SCALE);
+    const resized = resizeIfChanged(game, next.width * RENDER_SCALE, next.height * RENDER_SCALE);
     fitCanvas();
-    if (!setViewSize(next)) return;
-    for (const scene of game.scene.getScenes(true)) {
+    const changed = setViewSize(next);
+    for (const scene of changed ? game.scene.getScenes(true) : []) {
       fitCameraToLogicalSize(scene);
       const key = scene.scene.key;
       if (key === 'ConcertScene') concertLayout.onResize(scene, turned);
@@ -193,6 +191,7 @@ async function boot(): Promise<void> {
         scene.scene.restart(scene.scene.settings.data);
       }
     }
+    if (resized) redrawNow(game); // never paint the cleared canvas
   };
   // A frame that is animated to its new size can fire its last resize event before it has
   // settled, so the size is read again a little later; reading it twice the same changes nothing.

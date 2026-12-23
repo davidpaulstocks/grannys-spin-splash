@@ -151,7 +151,8 @@ describe('power and assist', () => {
 
 describe('wave director', () => {
   it('opens with action, announces five waves, then the boss, then waits for the results', () => {
-    const d = new WaveDirector(seeded(11));
+    // A later world: the first three play fewer waves (`placePace`, `placePace.test.ts`).
+    const d = new WaveDirector(seeded(11), 'jungle');
     const view = { alive: 0, instrumentsAlive: 0, instrumentsFree: 0, bossAlive: false, gold: 500 };
     const first = d.update(16, view);
     expect(first.newWave).toBe(1);

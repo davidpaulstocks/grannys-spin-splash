@@ -25,6 +25,7 @@ import { DURATION } from '../utils/tween';
 import {
   AWAY_AUTO_RESUME_MS,
   AWAY_RECHECK_MS,
+  CLICK_RESUME_DELAY_MS,
   awayAutoResumes,
   clickResumes,
   focusResumes,
@@ -43,12 +44,19 @@ const CENTRE_X = GAME_WIDTH / 2;
 const CENTRE_Y = GAME_HEIGHT / 2;
 const PANEL_WIDTH = 460;
 const PANEL_HEIGHT = 470;
-/** The card when resume is the only button. */
-const PANEL_HEIGHT_ALONE = 350;
+/**
+ * The card when resume is the only button (the Carnival): wider, with the resume button drawn half
+ * as big again and swelling, because a desktop player in Poki's small frame met only a small
+ * triangle and sat on it (playtest, 2026-12-23). A press anywhere, or any key, resumes too.
+ */
+const PANEL_HEIGHT_ALONE = 470;
+const PANEL_WIDTH_ALONE = 560;
+const RESUME_SCALE_ALONE = 1.55;
+const RESUME_PULSE = { scale: 1.08, ms: 520 } as const;
 const BADGE_RADIUS = 52;
 const BADGE_KEY = 'pause-badge';
 const BADGE_BAR = { width: 17, height: 52, gap: 13 } as const;
-const BADGE_DY = { menus: -150, alone: -90 } as const;
+const BADGE_DY = { menus: -150, alone: -140 } as const;
 const RESUME_DY = { menus: 4, alone: 60 } as const;
 const QUIT_DY = 150;
 const BUTTON_MIN_WIDTH = 320;
@@ -97,12 +105,12 @@ export class PauseScene extends Phaser.Scene {
     createPanel(this, {
       x: CENTRE_X,
       y: CENTRE_Y,
-      width: PANEL_WIDTH,
+      width: this._menus ? PANEL_WIDTH : PANEL_WIDTH_ALONE,
       height: this._menus ? PANEL_HEIGHT : PANEL_HEIGHT_ALONE,
     });
     this._addBadge(CENTRE_Y + BADGE_DY[key]);
 
-    createButton(this, {
+    const resume = createButton(this, {
       x: CENTRE_X,
       y: CENTRE_Y + RESUME_DY[key],
       label: '',
@@ -113,7 +121,22 @@ export class PauseScene extends Phaser.Scene {
       onClick: () => this._resume(),
     });
 
-    if (!this._menus) return;
+    if (!this._menus) {
+      resume.setScale(RESUME_SCALE_ALONE);
+      this.tweens.add({
+        targets: resume,
+        scale: RESUME_SCALE_ALONE * RESUME_PULSE.scale,
+        duration: RESUME_PULSE.ms,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.InOut',
+      });
+      // Any key carries on (on release, so the key that paused cannot also resume).
+      this.input.keyboard?.on('keyup', () => {
+        if (this.time.now - this._openedAt >= CLICK_RESUME_DELAY_MS.mouse) this._resume();
+      });
+      return;
+    }
     createButton(this, {
       x: CENTRE_X,
       y: CENTRE_Y + QUIT_DY,

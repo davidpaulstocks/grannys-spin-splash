@@ -14,6 +14,7 @@ import {
 import { momentFor, momentIds } from '../bigmoment/bigMomentRules';
 import { WAVES_PER_ROUND } from '../carnival.data';
 import type { BehaviourId, TargetArt } from '../targets.data';
+import { playsSlot } from '../waves/placePace';
 import { themeSequence } from '../waves/waveRules';
 import type { WaveTheme } from '../waves/waveThemes.data';
 import { SMALL_PX, STAY_S } from './setPieceMotion.data';
@@ -133,7 +134,9 @@ export function featurePlan(placeId: string, round: number): Feature[] {
   const had = plans.get(key);
   if (had) return had;
   const themes: WaveTheme[] = themeSequence(placeId, round);
+  // Wave 1 never has a feature, nor a slot this world does not play (`placePace`).
   const taken = new Set<number>([1]);
+  for (let w = 2; w <= WAVES_PER_ROUND; w++) if (!playsSlot(placeId, w)) taken.add(w);
   const avoid = new Set<number>();
   // A wave that already has its own big one (the bloomers) is left to it.
   themes.forEach((t, i) => {

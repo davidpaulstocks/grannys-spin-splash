@@ -1,5 +1,6 @@
 import { featureFor } from '../../src/scenes/carnival/setpiece/setPieceRules';
 import { describe, expect, it } from 'vitest';
+import { lastSlot, paceFor } from '../../src/scenes/carnival/waves/placePace';
 
 import { WAVES_PER_ROUND } from '../../src/scenes/carnival/carnival.data';
 import { WaveDirector, type DirectorView } from '../../src/scenes/carnival/waveDirector';
@@ -87,10 +88,12 @@ describe('a wave has a beginning, a middle and an end', () => {
   it('goes intro, run, clear, breather, tease in order, and the last wave skips the tease', () => {
     for (const place of ['garden', 'jungle', 'haunted']) {
       const laps = playLap(place, 0, 900);
-      expect(laps).toHaveLength(WAVES_PER_ROUND);
+      // The first worlds play fewer of the five slots (`placePace`); later worlds all five.
+      const slots = paceFor(place).slots;
+      expect(laps).toHaveLength(slots.length);
       laps.forEach((w, i) => {
-        const last = i === WAVES_PER_ROUND - 1;
-        expect(w.inRound).toBe(i + 1);
+        const last = i === slots.length - 1;
+        expect(w.inRound).toBe(slots[i]);
         // The last wave has no tease: the calm before the boss follows its breather.
         expect(w.events).toEqual(
           last
@@ -108,7 +111,12 @@ describe('a wave has a beginning, a middle and an end', () => {
   it('throws exactly its quota (and the sub-boss in wave 3)', () => {
     const laps = playLap('garden', 0, 900);
     laps.forEach((w) => {
-      const q = quotaFor(w.inRound, 0, themeFor('garden', w.inRound, 0));
+      const q = quotaFor(
+        w.inRound,
+        0,
+        themeFor('garden', w.inRound, 0),
+        paceFor('garden').quotaScale,
+      );
       expect(w.spawns).toBe(q + (featureFor('garden', w.inRound, 0)?.ids.length ?? 0));
     });
   });
@@ -341,6 +349,6 @@ describe('the boss comes as the culmination, never on a busy wall', () => {
     d.bossDone();
     d.retryRound();
     expect(d.phase).toBe('waves');
-    expect(d.wave).toBe(WAVES_PER_ROUND);
+    expect(d.wave).toBe(lastSlot('garden'));
   });
 });

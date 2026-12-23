@@ -154,7 +154,8 @@ export class BootScene extends Phaser.Scene {
     const lean = this._leanLaunch();
     if (lean) {
       audioOrchestra.preload();
-      scheduleDeferredArt(this.game, ['RestoreScene', 'ConcertScene', 'LiveHandover', 'TourBus']);
+      if (!carnivalLaunch(pageSearch()))
+        scheduleDeferredArt(this.game, ['RestoreScene', 'ConcertScene', 'LiveHandover', 'TourBus']);
     } else if (!restoreActive()) hideLoadingScreen(); // RestoreScene takes it away at its first frame (a lean launch keeps it up)
     // A first-ever launch goes straight into the first gig (the owner, 2026-12-07, reversing the day
     // before: "for Poki to hook players from the beginning, maybe we need to get them blasting from
@@ -242,7 +243,8 @@ export class BootScene extends Phaser.Scene {
     const search = pageSearch();
     if (listenLink(search) || mapLink(search) || showLink(search) || reviewLink(search))
       return false;
-    if (restoreActive()) return true;
+    // The Carnival keeps the page's loading screen up until its first frame, and needs none of the menus' art.
+    if (restoreActive() || carnivalLaunch(search)) return true;
     if (!concertActive()) return false;
     return concertBootScene(saveManager.load()).key === 'ConcertScene';
   }

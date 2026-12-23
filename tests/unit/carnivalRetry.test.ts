@@ -16,7 +16,7 @@ describe('a lost boss is tried again, not made harder', () => {
   });
 
   it("the director goes back to the round's last wave, so the boss comes again soon", () => {
-    const d = new WaveDirector(() => 0.5);
+    const d = new WaveDirector(() => 0.5, 'jungle');
     for (let i = 1; i < WAVES_PER_ROUND; i++) d.nextRound();
     expect(d.wave).toBe(WAVES_PER_ROUND);
     d.retryRound();

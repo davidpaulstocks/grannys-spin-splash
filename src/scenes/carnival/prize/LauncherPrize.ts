@@ -22,9 +22,12 @@ import type { CarnivalFx } from '../CarnivalFx';
 import { FREED_RAYS, bakeFreedArt } from '../freed/freedArt';
 import type { ScenePieces } from '../sceneHosts';
 import { fetchPrizeArt, swapRig } from './prizeArt';
+import { PrizePulse } from './PrizePulse';
+import { heldSpot } from './prizeSpot';
 import {
   NO_PRIZES,
   PADLOCK_SHOW,
+  PRIZE_ART_WAIT_MS,
   PRIZES_PER_WORLD,
   PRIZE_SHOW,
   nextLauncherId,
@@ -70,6 +73,9 @@ export class LauncherPrize {
   private _landed = false;
   /** The launcher whose picture is still to be put in Granny's hands (its art was late). */
   private _wantRig: string | null = null;
+  /** How long the next prize has waited for its picture, ms. */
+  private _waitMs = 0;
+  private readonly _pulse: PrizePulse;
   private readonly _img: Phaser.GameObjects.Image;
   private readonly _rays: Phaser.GameObjects.Image;
   private readonly _flag: Phaser.GameObjects.Text;
@@ -90,6 +96,7 @@ export class LauncherPrize {
       .setOrigin(0.5)
       .setDepth(DEPTH + 1)
       .setVisible(false);
+    this._pulse = new PrizePulse(scene, _h.fx, DEPTH - 2);
     // The next launchers' pictures are fetched behind the play, the world's own first.
     scene.time.delayedCall(PRIZE_SHOW.prefetchMs, () => this._fetchAhead());
     this._tick = (_time, delta) => this._frame(delta);
@@ -144,10 +151,15 @@ export class LauncherPrize {
 
   private _frame(deltaMs: number): void {
     this._tryRig();
+    this._pulse.update(deltaMs, this._hands());
     if (!this._now) {
       const next = this._queue[0];
       // A rescue's prize waits for the FREE! wrap-up: the singer is thanked first.
       if (!next || (next.rescue && !wrapUpShowing(this._h.scene))) return;
+      // A picture still on its way is waited for a moment, so the prize is seen, not just swapped in.
+      const late = !this._h.scene.textures.exists(SPRITE_KEYS.gun(next.id));
+      if (late && (this._waitMs += deltaMs) < PRIZE_ART_WAIT_MS) return;
+      this._waitMs = 0;
       this._queue.shift();
       this._begin(next);
       return;
@@ -183,22 +195,7 @@ export class LauncherPrize {
 
   /** Where the prize is held up, and how wide: beside the singer in the wrap-up, between its padlock and the middle of the sky in play. */
   private _held(prize: Prize): { x: number; y: number; w: number } {
-    if (prize.rescue) {
-      const side = PRIZE_SHOW.side[view.portrait ? 'portrait' : 'landscape'];
-      return { x: view.centreX + side, y: view.centreY - PRIZE_SHOW.lift, w: PRIZE_SHOW.heldPx };
-    }
-    const b = this._h.pieces.bounds();
-    const k = PADLOCK_SHOW.towardCentre;
-    const mid = { x: view.centreX, y: b.top + (b.bottom - b.top) * 0.42 };
-    const w = Math.min(
-      PADLOCK_SHOW.heldMaxPx,
-      Math.max(PADLOCK_SHOW.heldMinPx, Math.min(view.width, view.height) * PADLOCK_SHOW.heldShare),
-    );
-    return {
-      x: prize.from.x + (mid.x - prize.from.x) * k,
-      y: prize.from.y + (mid.y - prize.from.y) * k,
-      w,
-    };
+    return heldSpot(prize.rescue, prize.from, this._h.pieces.bounds(), view);
   }
 
   private _paint(prize: Prize): void {
@@ -207,8 +204,7 @@ export class LauncherPrize {
     if (beat.phase === 'wait') return;
     const img = this._img;
     const held = this._held(prize);
-    const m = this._h.fire.host.muzzle();
-    const hands = { x: m.x, y: m.y + HANDS_BELOW_MUZZLE_PX };
+    const hands = this._hands();
     const heldScale = held.w / img.width;
     const handsScale = PRIZE_SHOW.handsPx / img.width;
     const bob = Math.sin((this._t / 1000) * PRIZE_SHOW.bobHz * Math.PI * 2) * PRIZE_SHOW.bobPx;
@@ -235,10 +231,12 @@ export class LauncherPrize {
     }
     const up = beat.phase === 'pop' || beat.phase === 'held';
     this._flag.setPosition(img.x, img.y - img.displayHeight * NEW_LIFT - 34).setVisible(up);
+    // The rays fly with it into her hands, shrinking: a gold streak from the padlock to the launcher.
+    const shrink = beat.phase === 'fly' ? 1 - beat.k * 0.6 : 1;
     this._rays
-      .setVisible(up)
+      .setVisible(up || beat.phase === 'fly')
       .setPosition(img.x, img.y)
-      .setScale((BAKED_SCALE * (held.w * 1.5)) / 440)
+      .setScale((BAKED_SCALE * (held.w * 1.5) * shrink) / 440)
       .setRotation((this._t / 1000) * PADLOCK_SHOW.raysSpin);
     if (beat.phase === 'landed' && !this._landed) this._land(prize, hands);
   }
@@ -253,6 +251,7 @@ export class LauncherPrize {
     this._equip(prize.id);
     if (!at) return;
     const fx = this._h.fx;
+    this._pulse.start(at.x, at.y);
     fx.ring(at.x, at.y, 1.6, COLOUR.sunnyGold);
     fx.splash(at.x, at.y, 12, 1.3, this._h.fire.bombTint);
     fx.confetti(at.x, at.y - 40, 24);
@@ -274,7 +273,14 @@ export class LauncherPrize {
     if (id && swapRig(this._h.scene, this._h.pieces, id)) this._wantRig = null;
   }
 
+  /** Where her hands are: a little under the launcher's muzzle. */
+  private _hands(): { x: number; y: number } {
+    const m = this._h.fire.host.muzzle();
+    return { x: m.x, y: m.y + HANDS_BELOW_MUZZLE_PX };
+  }
+
   destroy(): void {
+    this._pulse.destroy();
     this._h.scene.events.off(Phaser.Scenes.Events.UPDATE, this._tick);
     this._h.scene.input.off('pointerdown', this._press);
     this._img.destroy();

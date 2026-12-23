@@ -13,6 +13,7 @@ import {
   type WaveTheme,
 } from './waveThemes.data';
 import { themeForPlace } from './placeCastTargets';
+import { nextSlot, paceFor } from './placePace';
 
 /** A small stable number from a place's id, so each place shuffles the slots its own way. */
 export function placeSeed(placeId: string): number {
@@ -40,15 +41,16 @@ export function themeFor(placeId: string, inRound: number, round: number): WaveT
   return seq[Math.min(seq.length, Math.max(1, inRound)) - 1] ?? waveTheme('stampede');
 }
 
-/** The theme after this one, or null after the last wave of the lap (the boss comes next). */
+/** The theme after this one, or null after the last wave the place plays in a lap (the boss comes next). */
 export function nextThemeFor(placeId: string, inRound: number, round: number): WaveTheme | null {
-  return inRound >= WAVES_PER_ROUND ? null : themeFor(placeId, inRound + 1, round);
+  const next = inRound >= WAVES_PER_ROUND ? null : nextSlot(placeId, inRound);
+  return next === null ? null : themeFor(placeId, next, round);
 }
 
-/** How many things wave `inRound` throws (the lead counts as one). */
-export function quotaFor(inRound: number, round: number, theme: WaveTheme): number {
+/** How many things wave `inRound` throws (the lead counts as one); `scale` is the world's pace (`placePace`). */
+export function quotaFor(inRound: number, round: number, theme: WaveTheme, scale = 1): number {
   const base = WAVE_QUOTA[Math.min(WAVE_QUOTA.length, Math.max(1, inRound)) - 1] ?? 8;
-  return Math.max(3, Math.round(base * theme.quotaScale) + round * QUOTA_PER_ROUND);
+  return Math.max(3, Math.round(base * theme.quotaScale * scale) + round * QUOTA_PER_ROUND);
 }
 
 /** The wave's speed multiplier from its theme and the gentle first wave. */
@@ -76,10 +78,15 @@ export function clearGold(inRound: number, stars: Stars): number {
  * lifted to its mark the moment it has). A lock therefore lights at a wave's clear, never in the
  * middle of the shooting, so cracking it feels like the wave's prize.
  */
-export function gateLockProgress(progress: number, round: number, cleared: number): number {
+export function gateLockProgress(
+  progress: number,
+  round: number,
+  cleared: number,
+  lockAfter: readonly number[] = LOCK_AFTER_WAVE,
+): number {
   const scale = 1 + LOCK_ROUND_SCALE * round;
   let p = progress;
-  LOCK_AFTER_WAVE.forEach((wave, i) => {
+  lockAfter.forEach((wave, i) => {
     const mark = (LOCK_THRESHOLDS[i] ?? Infinity) * scale;
     if (cleared < wave) p = Math.min(p, mark - 0.001);
     else p = Math.max(p, mark);
@@ -88,8 +95,8 @@ export function gateLockProgress(progress: number, round: number, cleared: numbe
 }
 
 /** The wave of this lap that just cleared lights padlock n (0 or 1), or -1. */
-export function lockLitByClear(inRound: number): number {
-  return LOCK_AFTER_WAVE.indexOf(inRound);
+export function lockLitByClear(inRound: number, placeId?: string): number {
+  return (placeId ? paceFor(placeId).lockAfter : LOCK_AFTER_WAVE).indexOf(inRound);
 }
 
 /** The def drawn at slot `i` of a theme's row: its kinds in turn, the big one (its lead, or the wave's featured set piece) in the middle. */

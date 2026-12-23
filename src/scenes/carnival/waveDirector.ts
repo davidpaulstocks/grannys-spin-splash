@@ -12,12 +12,12 @@ import {
   INSTRUMENT_SLOTS,
   OPENING_BURST,
   SINGER_FROM_MS,
-  WAVES_PER_ROUND,
 } from './carnival.data';
 import type { Rng } from './behaviours';
 import { groupQuota, groupSize } from './waves/formations';
 import { WaveFlow, type FlowEvent } from './waves/WaveFlow';
 import { nextThemeFor, quotaFor, themeFor, themedSpeed } from './waves/waveRules';
+import { lastSlot, nextSlot, paceFor, waveAt } from './waves/placePace';
 import { BOSS_APPROACH, type WaveTheme } from './waves/waveThemes.data';
 import { flowBeats } from './verb/simpleRules';
 import { simpleOn } from './verb/verbArms';
@@ -157,13 +157,14 @@ export class WaveDirector {
       }
       spawns.push(...this._feed.due(this._place, this._wave, spec.inRound, spec.round, this._flow));
       if (step.done) {
-        if (spec.inRound >= WAVES_PER_ROUND) {
+        const next = nextSlot(this._place, spec.inRound);
+        if (next === null) {
           this.phase = 'calm';
           this._calmMs = 0;
           this._emptyMs = 0;
           events = [...events, 'calm'];
         } else {
-          this._wave++;
+          this._wave = waveAt(spec.round, next);
           this._family = null;
           this._flow = this._newFlow();
         }
@@ -198,13 +199,15 @@ export class WaveDirector {
 
   /** The results are over: the next round, harder, begins at once. */
   nextRound(): void {
-    this._wave++;
+    const { round, inRound } = waveSpec(this._wave);
+    const n = nextSlot(this._place, inRound);
+    this._wave = n === null ? waveAt(round + 1, 1) : waveAt(round, n);
     this._restart();
   }
 
   /** A lost boss: the round's last wave again (the boss follows it), at the same strength. */
   retryRound(): void {
-    this._wave = Math.ceil(this._wave / WAVES_PER_ROUND) * WAVES_PER_ROUND;
+    this._wave = waveAt(waveSpec(this._wave).round, lastSlot(this._place));
     this._restart();
   }
 
@@ -239,13 +242,13 @@ export class WaveDirector {
     const theme = themeFor(this._place, spec.inRound, spec.round);
     const beats = flowBeats(simpleOn());
     return new WaveFlow({
-      quota: groupQuota(quotaFor(spec.inRound, spec.round, theme)),
+      quota: groupQuota(quotaFor(spec.inRound, spec.round, theme, paceFor(this._place).quotaScale)),
       gapMs: spec.spawnGapMs,
       shape: theme.shape,
       introHoldMs: spec.inRound === 1 ? 0 : beats.introHoldMs,
       beats,
       group: groupSize(),
-      lastWave: spec.inRound >= WAVES_PER_ROUND,
+      lastWave: spec.inRound >= lastSlot(this._place),
       openBurst: spec.inRound === 1 ? OPENING_BURST : 0,
     });
   }

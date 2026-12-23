@@ -47,8 +47,11 @@ export const PADLOCK_SHOW = {
   popMs: 240,
   flyAtMs: 700,
   flyMs: 360,
-  /** A press from here on ends the hold and starts the flight. */
-  skipFromMs: 300,
+  /**
+   * A press from here on ends the hold and starts the flight. A chaining player presses all the time,
+   * so this is late enough that the prize is seen held up before it flies (it was 300: nobody noticed).
+   */
+  skipFromMs: 600,
   /** Where it is held up: this share of the way from the padlock to the middle of the field's upper half. */
   towardCentre: 0.7,
   /** The picture's width while held up, as a share of the view's shorter side, and its limits, px. */
@@ -155,4 +158,28 @@ export function popScale(k: number): number {
   const top = 1 + PRIZE_SHOW.overshoot;
   if (c < POP_PEAK_AT) return (c / POP_PEAK_AT) * top;
   return top - PRIZE_SHOW.overshoot * ((c - POP_PEAK_AT) / (1 - POP_PEAK_AT));
+}
+
+/**
+ * The gold pulse where a won launcher lands in her hands: three beats over a second, each a swell of
+ * gold rays and a ring. `raysPx` is the rays' width at the top of a beat.
+ */
+export const PRIZE_PULSE = {
+  beats: 3,
+  beatMs: 380,
+  raysPx: 320,
+  ringScale: 1.8,
+  spin: 1.2,
+} as const;
+
+/** A prize whose picture is still on its way waits this long for it before it simply lands in her hands, ms. */
+export const PRIZE_ART_WAIT_MS = 1500;
+
+/** The pulse at `tMs` after landing: which beat, the rays' scale (0 to 1) and alpha; null once it is over. */
+export function pulseAt(tMs: number): { beat: number; scale: number; alpha: number } | null {
+  const beat = Math.floor(tMs / PRIZE_PULSE.beatMs);
+  if (tMs < 0 || beat >= PRIZE_PULSE.beats) return null;
+  const k = (tMs - beat * PRIZE_PULSE.beatMs) / PRIZE_PULSE.beatMs;
+  const fade = 1 - beat / PRIZE_PULSE.beats;
+  return { beat, scale: 0.55 + 0.45 * Math.sin(k * Math.PI), alpha: fade * (1 - k * 0.6) };
 }

@@ -8,7 +8,8 @@ import Phaser from 'phaser';
 import { DEFAULT_GUN_ID, GUN_DEFS } from '../../entities/gun/gun.data';
 import { drawWorldBackground } from '../../entities/world/worldBackgrounds';
 import { earlyBackdrop, queueWorldExtras } from './prefetchNext';
-import { queueCarnivalArt } from './carnivalLoad';
+import { loadRestBehind, queueCarnivalFirstArt } from './carnivalLoad';
+import { rigWhenReady } from './lateRig';
 import { saveManager } from '../../systems/SaveManager';
 import { announceReady } from './announceReady';
 import { BAKED_SCALE } from '../../utils/bake';
@@ -108,7 +109,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
     gateConcertArt(
       this,
       () => {
-        if (gun) queueCarnivalArt(this, this._placeId, gun);
+        if (gun) queueCarnivalFirstArt(this, this._placeId, gun);
         queueWorldExtras(this, nextPlaceId(this._placeId) ?? '');
       },
       () => this._build(),
@@ -151,8 +152,8 @@ export abstract class CarnivalBase extends Phaser.Scene {
     this._fx.onCoinArrive = () => this._hud.bump();
     const gun = GUN_DEFS.find((g) => g.id === this._gunId);
     const kind = rigKindFor(gun?.rarity ?? 'common');
-    if (BarrelRig.ready(this, kind, this._gunId))
-      this._rig = new BarrelRig(this, kind, this._gunId);
+    const put = (r: BarrelRig): BarrelRig => (this._rig = r);
+    this._rig = rigWhenReady(this, kind, this._gunId, () => this._rig, put);
     this._hits = new CarnivalHits({
       state: this.state,
       combo: this._combo,
@@ -204,6 +205,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
     this._built = true;
     this._bt = attachBreakthrough(this);
     announceReady(this);
+    loadRestBehind(this, this._placeId, gun);
   }
 
   protected _pieces(): ScenePieces {
