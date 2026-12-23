@@ -20,6 +20,7 @@ interface SceneParts {
   _boss: CarnivalBoss | null;
   _rig: BarrelRig | null;
   _lane4: { reset(): void } | null;
+  _cage: { _hand?: { hide(): void } } | null;
 }
 
 export interface WinHost {
@@ -35,6 +36,8 @@ export interface WinHost {
   rigTop(): number | null;
   /** Holds the idle lure back (the game's own demonstration shot has no place in a cut-scene). */
   quietLure(): void;
+  /** Takes the cage lesson's painted hand away (it pressed on over the map card when the cage freed itself). */
+  quietHand(): void;
   /** The freed singer's own picture on the stage (so the moment can take over from it), or null. */
   stageSinger(): Phaser.GameObjects.Image | null;
 }
@@ -58,6 +61,7 @@ export function winHost(scene: Phaser.Scene): WinHost {
       return Math.min(m.y, f?.l.y ?? m.y, f?.r.y ?? m.y) - 8;
     },
     quietLure: () => s._lane4?.reset(),
+    quietHand: () => s._cage?._hand?.hide(),
     stageSinger: () =>
       (s._arc as unknown as { _creature?: { image: Phaser.GameObjects.Image | null } } | null)
         ?._creature?.image ?? null,

@@ -2,8 +2,9 @@
  * The tour card: a window of the painted map on paper. What has been freed is in colour and the rest
  * is a pencil drawing; colour floods the place just freed, Granny's bus drives the road to the next
  * place leaving colour behind it, and the next villain hangs over that place with the next singer in
- * a rattling cage. At the end the card is flown into, toward that place. Pure looks; the rules are in
- * `journeyRules.ts` and the pictures are cut by `tools/cut-journey.py`.
+ * a rattling cage; a gold record (or the crown) marks it when it completes a band of five. At the end
+ * the card is flown into, toward that place. Pure looks; the rules are in `journeyRules.ts` and the
+ * pictures are cut by `tools/cut-journey.py`.
  */
 
 import Phaser from 'phaser';
@@ -11,6 +12,7 @@ import Phaser from 'phaser';
 import { BAKED_SCALE, textureIsLive } from '../../../utils/bake';
 import { RENDER_SCALE } from '../../../config';
 import { BLOT_BODY_PX, BLOT_KEY_PREFIX, bakeBlots } from '../../show/blotArt';
+import { bakeCrown, bakeRecord } from '../progress/progressArt';
 import { cardColour, roadAt, roadHeading, villainSpot, type Pt } from './journeyRules';
 import { WIN_DEPTH, WIN_LOOK } from './win.data';
 import { bakeCard } from './winArt';
@@ -32,6 +34,8 @@ const SLIDE_FROM_PX = 520;
 const ROAD_STEPS = 9;
 /** The pencil layer is drawn at this many texels a logical px at most (it is a drawing: it need not be sharper). */
 const PENCIL_DENSITY = 1.5;
+/** The milestone mark stands this far right of and below the next place (shares of the picture). */
+const MARK_AT = { x: 0.085, y: 0.085 } as const;
 
 export class JourneyCard {
   private readonly _box: Phaser.GameObjects.Container;
@@ -40,6 +44,7 @@ export class JourneyCard {
   private readonly _bus: Phaser.GameObjects.Image | null;
   private readonly _villain: Phaser.GameObjects.Container;
   private readonly _cage: Phaser.GameObjects.Image[] = [];
+  private _mark: Phaser.GameObjects.Image | null = null;
   private readonly _a: Pt;
   private readonly _b: Pt;
   private readonly _q: number;
@@ -56,6 +61,7 @@ export class JourneyCard {
     private readonly _hop: number,
     freed: ReadonlySet<number>,
     depth: number = WIN_DEPTH.card,
+    mark: 'record' | 'crown' | null = null,
   ) {
     const { w, h } = _rect;
     const colour = cardColour(_hop, freed);
@@ -96,7 +102,20 @@ export class JourneyCard {
       this._box.add(this._bus);
     }
     this._buildVillain(h);
+    if (mark) this._addMark(mark, h);
     this._box.add(this._villain);
+  }
+
+  /** The next place completes a band: a small gold record (the crown at the journey's end) beside it. */
+  private _addMark(mark: 'record' | 'crown', h: number): void {
+    // Baked at the size it is shown (the road's own record is a 24 px pip).
+    const r = Math.round((h * WIN_LOOK.markShare) / 2);
+    const key = `win-mark-${mark}-${r}`;
+    if (mark === 'crown') bakeCrown(this._scene, key, r);
+    else bakeRecord(this._scene, key, r);
+    const at = this._local({ x: this._b.x + MARK_AT.x, y: this._b.y + MARK_AT.y });
+    this._mark = this._scene.add.image(at.x, at.y, key).setScale(BAKED_SCALE);
+    this._box.add(this._mark);
   }
 
   /** The next villain with the next singer in its cage under him. */
@@ -194,6 +213,7 @@ export class JourneyCard {
     const cycle = p.tMs % 900;
     const shake = cycle < 360 ? Math.sin(p.tMs / 24) * 0.14 * (1 - cycle / 360) : 0;
     for (const c of this._cage) c.setRotation(shake);
+    this._mark?.setRotation(Math.sin(p.tMs / 260) * 0.12);
     // In from above; then flown into: the card swells from the next place, which travels to `to`.
     const scale = diveScale(p.dive, WIN_LOOK.diveZoom);
     const b = this._local(this._b);

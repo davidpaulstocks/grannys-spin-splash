@@ -4,13 +4,15 @@
  * play it bursts out of the padlock over turning rays under a NEW flag, hangs for a moment while the
  * world runs slow, and flies into Granny's hands, where her launcher changes there and then and fires
  * its own way from the next shot; a press sends it on its way sooner. The last padlock's is shown beside
- * the freed singer in the FREE! wrap-up. The rules are in `prizeRules.ts`.
+ * the freed singer in the FREE! wrap-up; with the end-of-place moment (`win`) it pays at once like the
+ * others, as the cage bursts. The rules are in `prizeRules.ts`.
  */
 
 import Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../../../assets/keys';
 import { GUN_DEFS } from '../../../entities/gun/gun.data';
+import { winOn } from '../../../systems/btFactors';
 import { prizeWon } from '../../../systems/funnelVerb';
 import { saveManager } from '../../../systems/SaveManager';
 import { BAKED_SCALE } from '../../../utils/bake';
@@ -125,7 +127,9 @@ export class LauncherPrize {
     const was = this._count.round === p.state.round ? this._count.paid : 0;
     const { owed, count } = prizesOwed(this._count, p.state.round, arc.broken);
     this._count = count;
-    for (let i = 0; i < owed; i++) this._award(arc.lockPoint(was + i), p.cage()?.active ?? false);
+    // The end-of-place moment keeps to one idea a beat: its launcher is not held up beside the singer.
+    const rescue = !winOn() && (p.cage()?.active ?? false);
+    for (let i = 0; i < owed; i++) this._award(arc.lockPoint(was + i), rescue);
   }
 
   /** The next launcher is the player's at once: owned and in hand in the save, then shown. */
