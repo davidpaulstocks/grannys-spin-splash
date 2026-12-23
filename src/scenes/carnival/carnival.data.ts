@@ -83,12 +83,6 @@ export const COMBO_WORDS: readonly { readonly at: number; readonly word: string 
   { at: 35, word: 'UNSTOPPABLE!' },
 ];
 
-/** The band grows with the chain: one seat joins per this many chain hits, and decays slowly. */
-export const BAND_SEATS = 8;
-export const BAND_HITS_PER_SEAT = 3;
-export const BAND_FALL_PER_S = 0.35;
-export const BAND_RISE_PER_HIT = 0.9;
-
 /** Gold: what a thief takes (a share of the counter, with a floor), and the extra a baddie pays. */
 export const THIEF_SHARE = 0.1;
 export const THIEF_MIN_STEAL = 40;

@@ -74,6 +74,8 @@ declare global {
     __restoreRobot?: import('./dev/restoreRobot').RestoreRobot;
     /** Dev-only: renders each band offline and measures its loudness (src/dev/renderBand.ts). */
     __renderBands?: RenderBands;
+    /** Dev-only: renders a world's Carnival music (the band growing, splats, the boss's drums, the last blow) offline and reads the levels (src/dev/renderCarnival.ts). */
+    __renderCarnival?: import('./dev/renderCarnival').RenderCarnival;
     /** Dev-only: brings one musician into a full band offline and reads the levels (src/dev/renderEntrance.ts). */
     __renderEntrance?: RenderEntrance;
     /** Dev-only: renders a show's pale opening (the bed and the hum) offline and reads its level (src/dev/renderHum.ts). */
@@ -274,6 +276,9 @@ async function boot(): Promise<void> {
     });
     void import('./dev/renderBand').then(({ renderBands }) => {
       window.__renderBands = renderBands;
+    });
+    void import('./dev/renderCarnival').then(({ renderCarnival }) => {
+      window.__renderCarnival = renderCarnival;
     });
     void import('./dev/renderHum').then(({ renderHum }) => {
       window.__renderHum = renderHum;
