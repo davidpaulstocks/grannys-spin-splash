@@ -10,6 +10,7 @@ import { installCarnivalPause } from './CarnivalPause';
 import { quietWhileHidden, restartOnTurn } from './sceneGuards';
 import { warmCarnival } from './warm/warmUp';
 import { attachWin } from './win/attachWin';
+import { attachProgress } from './progress/attachProgress';
 import { setDebugHook } from '../../utils/debugHook';
 
 export function announceReady(scene: Phaser.Scene): void {
@@ -23,6 +24,7 @@ export function announceReady(scene: Phaser.Scene): void {
   quietWhileHidden(scene);
   installCarnivalPause(scene);
   attachWin(scene);
+  attachProgress(scene);
   setDebugHook('__carnivalScene', scene);
   // The performance read-out, `__carnivalPerf()`: development and test-link builds only.
   if (import.meta.env.DEV || TEST_LINKS_ENABLED)

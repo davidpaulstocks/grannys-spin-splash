@@ -47,19 +47,22 @@ export class JourneyCard {
   private _trailK = 0;
   /** False when the hop's picture has not arrived: the moment then plays without the card. */
   readonly ready: boolean;
+  /** Multiplies the card's opacity (the welcome back fades it as it is flown into). */
+  fade = 1;
 
   constructor(
     private readonly _scene: Phaser.Scene,
     private readonly _rect: Rect,
     private readonly _hop: number,
     freed: ReadonlySet<number>,
+    depth: number = WIN_DEPTH.card,
   ) {
     const { w, h } = _rect;
     const colour = cardColour(_hop, freed);
     this._a = colour.from ?? { x: 0.3, y: 0.6 };
     this._b = colour.to ?? { x: 0.7, y: 0.4 };
     this._q = Math.min(RENDER_SCALE, PENCIL_DENSITY);
-    this._box = _scene.add.container(_rect.x, _rect.y).setDepth(WIN_DEPTH.card).setVisible(false);
+    this._box = _scene.add.container(_rect.x, _rect.y).setDepth(depth).setVisible(false);
     const map = journeyPicture(_hop).key;
     this.ready = _scene.textures.exists(map);
     this._villain = _scene.add.container(0, 0);
@@ -202,7 +205,7 @@ export class JourneyCard {
       .setScale(scale)
       .setPosition(bx - b.x * scale, by - b.y * scale - (1 - p.cardIn) * SLIDE_FROM_PX)
       .setRotation((1 - p.cardIn) * -0.06)
-      .setAlpha(Math.min(1, p.cardIn * 2));
+      .setAlpha(Math.min(1, p.cardIn * 2) * this.fade);
   }
 
   hide(): void {

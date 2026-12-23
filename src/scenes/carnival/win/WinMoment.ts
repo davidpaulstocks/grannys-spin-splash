@@ -17,6 +17,7 @@ import { view } from '../../../utils/view';
 import { ART } from '../carnivalArt';
 import { coldOpenOn } from '../coldopen/coldOpenArm';
 import { bakeFreedArt } from '../freed/freedArt';
+import { roadAtWin, type RoadAtWin } from '../progress/attachProgress';
 import { prizeOn } from '../verb/verbArms';
 import { clearLosses, freedCount, freedIndices, lossesIn, withFreed } from './album';
 import { BandRow } from './BandRow';
@@ -67,6 +68,8 @@ export class WinMoment {
   private _snapped = false;
   private _stamped = false;
   private _diving = false;
+  /** The road ahead (the journey, the next places, the launcher waiting there), when it can be shown. */
+  private _road: RoadAtWin | null = null;
   private readonly _press = (): void => {
     if (this.active) skipWin(this._c);
   };
@@ -156,6 +159,8 @@ export class WinMoment {
       this._c.diveAtMs = STAMP_AT_MS + LAST_PLACE.holdMs;
       this._c.diveMs = LAST_PLACE.outMs;
     }
+    this._road = roadAtWin(scene, l, i, next, prizeOn());
+    this._c.diveAtMs += this._road?.holdMs ?? 0;
     this._snapped = this._stamped = this._diving = false;
     this.active = true;
     this._p.fx.confetti(l.hero.x, l.hero.y - l.hero.h * 0.6, 26);
@@ -195,6 +200,7 @@ export class WinMoment {
     const cardY = p.cardY + (p.cardRestY - p.cardY) * rest * rest * (3 - 2 * rest);
     const to = { x: view.centreX, y: view.centreY - view.height * 0.1 };
     p.card?.update({ ...f, tMs: t }, to, cardY);
+    this._road?.update(t, this._c.diveAtMs, this._c.skipped);
     if (f.dive > 0 && !this._diving) {
       this._diving = true;
       if (p.hasNext) winSound.whoosh(this._c.diveMs);
@@ -226,6 +232,8 @@ export class WinMoment {
     p.row.destroy();
     p.hero.destroy();
     p.card?.destroy();
+    this._road?.destroy();
+    this._road = null;
   }
 
   destroy(): void {
