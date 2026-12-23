@@ -3,6 +3,7 @@
  * oscillators and noise on any audio context (no download): the cue at 90%, the riser while READY,
  * the chime at OPEN, the "ta-DA" and thud at the catch, the whoosh of the power shot and its boom.
  * Every pitch is given by the caller, from the band's chord. Starting values: nobody has heard them.
+ * The four building blocks (noise, bell, drop, hiss) are shared with the splurge's sounds.
  */
 
 import { CHIME } from './unlock.data';
@@ -10,7 +11,8 @@ import { CHIME } from './unlock.data';
 const NOISE_SEED = 23;
 const MS = 1000;
 
-function noise(ctx: BaseAudioContext, seconds: number): AudioBufferSourceNode {
+/** A buffer of seeded white noise `seconds` long, ready to start. */
+export function noise(ctx: BaseAudioContext, seconds: number): AudioBufferSourceNode {
   const n = Math.max(1, Math.floor(ctx.sampleRate * seconds));
   const buf = ctx.createBuffer(1, n, ctx.sampleRate);
   const d = buf.getChannelData(0);
@@ -25,7 +27,7 @@ function noise(ctx: BaseAudioContext, seconds: number): AudioBufferSourceNode {
 }
 
 /** A bell-like note: a triangle with a sine an octave above, decaying over `decayS`. */
-function bell(
+export function bell(
   ctx: BaseAudioContext,
   dest: AudioNode,
   t0: number,
@@ -54,7 +56,7 @@ function bell(
 }
 
 /** A sine falling from `hz` to `toHz` over `s`, with an envelope. */
-function drop(
+export function drop(
   ctx: BaseAudioContext,
   dest: AudioNode,
   t0: number,
@@ -76,7 +78,7 @@ function drop(
 }
 
 /** Filtered noise: `type` at `hz`, rising to `peak` in `attackS` and decaying over `decayS`. */
-function hiss(
+export function hiss(
   ctx: BaseAudioContext,
   dest: AudioNode,
   t0: number,
