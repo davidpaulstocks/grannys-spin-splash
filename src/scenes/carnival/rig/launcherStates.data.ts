@@ -58,4 +58,10 @@ export const LAUNCHER_STATES: Readonly<Record<string, readonly [number, number]>
   black_hole_blaster: [0, 0.516],
   supernova: [0, 0.5],
   goal_getter: [0, 0.502],
+  whistle_blaster: [0.007, 0.503],
+  iceberg_cannon: [0, 0.765],
+  seal_splasher: [0, 0.507],
+  aurora_blaster: [0.007, 0.5],
+  oasis_soaker: [0, 0.747],
+  scarab_spinner: [0, 0.504],
 };
