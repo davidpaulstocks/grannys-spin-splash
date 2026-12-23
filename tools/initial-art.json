@@ -1,7 +1,21 @@
 {
-  "about": "The art that is part of the first download: the first world's backdrop and its visitors, and the guns a first-ever launch loads (the free starter and the next three). Every other world's backdrop and visitors are fetched when that world is opened and every other gun's picture when the Shop first shows it, so the two size checks (tools/budget-check.ts, tools/sprite-optimise.sh) leave them out. Kept true by tests/unit/initialArt.test.ts. \"launchers\" names the launcher a first-ever launch holds when its new art (public/sprites/launchers/) is in: its rig frames and its projectile are fetched in the first seconds, so they are counted; every other launcher's new pictures (and every card and hero picture) are fetched on demand.",
+  "about": "The art that is part of the first download, which tools/budget-check.ts counts out of folders it otherwise calls on demand: what a first-ever launch of a plain build (which always opens the Carnival, in the first world) fetches before its first playable frame. \"world\" is the first world (its backdrop is counted). \"visitors\" are the visitor pictures the Carnival's first pictures need there (src/scenes/carnival/carnivalLoad.ts): its villain's poses and retinue, its big one and bouncer, and its first wave's creatures; every other visitor picture comes behind the play. \"leaders\" is its caged singer, \"ammo\" its villain's bombs, \"thumbs\" the next world's tile (fetched with the first world, src/scenes/carnival/prefetchNext.ts). \"guns\" are the side pictures a first launch loads (the free starter and the next three). \"launchers\" names the launcher a first-ever launch holds: its rig frames and its projectile are fetched in the first seconds, so they are counted; every other launcher's new pictures (and every card and hero picture) are fetched on demand. Kept true by tests/unit/initialArt.test.ts, and checked on 2026-12-23 against the requests of a cold load of the plain build.",
   "world": "garden",
-  "visitors": ["bloomers", "gnome", "cat", "rubber_duck", "watering_can", "golden_spinner"],
+  "visitors": [
+    "crow_bar_idle",
+    "crow_bar_windup",
+    "crow_bar_hurt",
+    "crow_bar_defeated",
+    "crow_dive",
+    "crow_cage",
+    "watering_can",
+    "cat",
+    "dust_bunny",
+    "dust_bunny_flung"
+  ],
   "guns": ["shark_soaker", "bubble_blitz", "squirter", "slime_slinger"],
-  "launchers": ["shark_soaker"]
+  "launchers": ["shark_soaker"],
+  "leaders": ["garden"],
+  "ammo": ["crow_bar"],
+  "thumbs": ["kitchen"]
 }

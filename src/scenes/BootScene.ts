@@ -109,12 +109,12 @@ export class BootScene extends Phaser.Scene {
     // The orchestra's instruments decode in the background and never hold
     // the loading bar — play starts as soon as the art is in.
     // A Concert launch starts it after the art (create), so the two do not share a phone's bandwidth.
-    const plan = bootArtPlan(this._leanLaunch());
+    const plan = bootArtPlan(this._leanLaunch(), carnivalLaunch(pageSearch()) !== null);
     if (!plan.audioAfterArt) audioOrchestra.preload();
 
     // Every granny's portrait (the pickers show them all); the playing poses only for the one in use.
     if (plan.grannyFronts) for (const g of GRANNY_DEFS) queueGrannyPoses(this, g.id, ['front']);
-    queueGrannyPoses(this, saveManager.load().selectedGrannyId);
+    if (plan.grannyPoses) queueGrannyPoses(this, saveManager.load().selectedGrannyId);
     // Only the guns the player owns and the next few to save for: the rest of the eighty are
     // fetched when the Shop shows them (gunArtLoader.ts).
     queueGunArt(this, startupGunIds(saveManager.load().unlockedGuns));
@@ -123,13 +123,13 @@ export class BootScene extends Phaser.Scene {
     const firstWorld = firstWorldId();
     if (plan.worldThumbs) for (const w of WORLD_DEFS) preloadWorldThumb(this, w.id);
     preloadWorldBackground(this, firstWorld);
-    queueVisitorArt(this, firstWorld);
+    if (plan.gigVisitors) queueVisitorArt(this, firstWorld);
     // Painted instruments for the spinners — only the ones that exist, so an
     // icon not yet painted costs no 404 and its spinner keeps the drawn badge.
     for (const icon of plan.allInstruments ? INSTRUMENT_ART_READY : []) {
       this.load.image(SPRITE_KEYS.instrumentIcon(icon), SPRITE_KEYS.instrumentIconPath(icon));
     }
-    this.load.image(SPRITE_KEYS.goldenSpinner, SPRITE_KEYS.goldenSpinnerPath);
+    if (plan.gigVisitors) this.load.image(SPRITE_KEYS.goldenSpinner, SPRITE_KEYS.goldenSpinnerPath);
     if (plan.titleArt) this.load.image(SPRITE_KEYS.titleWordmark, 'sprites/ui/wordmark.webp');
     this.load.image(SPRITE_KEYS.hintHand, SPRITE_KEYS.hintHandPath);
     // The Shop's swirl frame: the one painted for the way the screen is held (the other is fetched if the phone is turned).
@@ -141,9 +141,9 @@ export class BootScene extends Phaser.Scene {
       this.load.image(SPRITE_KEYS.titleFlourish, SPRITE_KEYS.titleFlourishPath);
     }
 
-    // The pause button's art is loaded for everyone (16 KB): the button shows whenever a finger is
-    // in use, which a touchscreen laptop can decide halfway through a gig.
-    this.load.image(SPRITE_KEYS.pauseButton, SPRITE_KEYS.pauseButtonPath);
+    // The pause button's art is loaded for everyone who plays the gigs (16 KB): the button shows whenever
+    // a finger is in use, which a touchscreen laptop can decide halfway through a gig. The Carnival has its own.
+    if (plan.pauseButton) this.load.image(SPRITE_KEYS.pauseButton, SPRITE_KEYS.pauseButtonPath);
   }
 
   create(): void {
