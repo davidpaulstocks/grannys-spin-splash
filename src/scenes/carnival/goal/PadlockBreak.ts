@@ -94,6 +94,7 @@ export class PadlockBreak {
     for (const img of [...this._pieces, ...this._gems]) img.setVisible(false);
   }
 
+  /** Stops a burst and removes its pictures (the scene is closing). */
   destroy(): void {
     this._tween?.stop();
     this._tween = null;

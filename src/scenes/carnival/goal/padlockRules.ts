@@ -10,6 +10,8 @@ import type { PadlockPiece } from './padlockArt.data';
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 /** A cage's padlock has three sockets, one for each milestone. */
 const GEMS = 3;
+/** Stepping by the golden ratio's fraction spreads the pieces' reaches evenly with no two alike. */
+const SPREAD_STEP = 0.618;
 
 /** Where the last padlock stands: shut, open for a beat before it bursts, or burst (from the burst on). */
 export type PadlockBeat = 'shut' | 'open' | 'burst';
@@ -107,7 +109,9 @@ export function burstFlights(
     const ux = len > 1e-6 ? dx / len : 0;
     const uy = len > 1e-6 ? dy / len : -1;
     const reach =
-      BURST.reach * pose.h * (1 - BURST.reachSpread / 2 + BURST.reachSpread * ((i * 0.618) % 1));
+      BURST.reach *
+      pose.h *
+      (1 - BURST.reachSpread / 2 + BURST.reachSpread * ((i * SPREAD_STEP) % 1));
     const side = ux === 0 ? (i % 2 === 0 ? 1 : -1) : Math.sign(ux);
     return {
       x0: at.x,

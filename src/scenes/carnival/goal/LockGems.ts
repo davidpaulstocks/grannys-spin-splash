@@ -51,6 +51,7 @@ export class LockGems {
     for (const img of this._imgs) img.setVisible(false);
   }
 
+  /** Removes the gems' pictures (the scene is closing). */
   destroy(): void {
     for (const img of this._imgs) img.destroy();
   }

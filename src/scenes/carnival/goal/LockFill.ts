@@ -156,6 +156,7 @@ export class LockFill {
     this._gems.hide();
   }
 
+  /** Removes every picture of the padlock's fill, gems and burst (the scene is closing). */
   destroy(): void {
     for (const img of [this._gold, ...this._edges, this._open]) img.destroy();
     this._gems.destroy();
