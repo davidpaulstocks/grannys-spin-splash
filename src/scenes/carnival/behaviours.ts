@@ -5,6 +5,8 @@
  */
 
 import { OFFSCREEN_MARGIN_PX } from './carnival.data';
+import { spawnSetPiece, stepSetPiece } from './setpiece/setPieceMotion';
+import { isSetPieceMove } from './setpiece/setPieceMoves';
 import type { BehaviourId } from './targets.data';
 
 export interface Bounds {
@@ -34,6 +36,8 @@ export interface Motion {
   leaving: boolean;
   /** Has been inside the field at least once. */
   entered: boolean;
+  /** 0 (unseen, cannot be hit) to 1: kept by the set pieces' moves, absent for the rest. */
+  show?: number;
 }
 
 export type Rng = () => number;
@@ -152,6 +156,7 @@ export function spawnMotion(
       m.life = Infinity;
       break;
     default:
+      if (isSetPieceMove(b)) spawnSetPiece(b, m, size, bounds, rng);
       break;
   }
   return m;
@@ -246,12 +251,14 @@ export function stepMotion(
     }
     case 'anchor':
       break;
+    default:
+      if (isSetPieceMove(b)) stepSetPiece(b, m, dt, bounds, size);
   }
 }
 
 /** 0 to 1: how solid a ghost is right now (1 for everything that is not a ghost). */
 export function ghostAlpha(b: BehaviourId, m: Motion): number {
-  if (b !== 'ghost') return 1;
+  if (b !== 'ghost') return m.show ?? 1;
   return 0.5 + 0.5 * Math.sin(m.age * 2.2 + m.phase);
 }
 

@@ -60,6 +60,7 @@ export class WaveFlow {
   private _idx = 0;
   private _pending = 0;
   private _since = 0;
+  private _holdUntil = 0;
   private _events: FlowEvent[];
   private readonly _times: readonly number[];
 
@@ -77,11 +78,15 @@ export class WaveFlow {
     return this.setup.quota + this._extra;
   }
 
-  /** A thing thrown outside the schedule (the sub-boss) that the wave must also see cleared. */
-  noteExtra(): void {
+  /**
+   * A thing thrown outside the schedule (a set piece, a big moment's targets) that the wave must also
+   * see cleared. The wash does not take stragglers for `holdMs` more: a set piece is given its whole act.
+   */
+  noteExtra(holdMs = 0): void {
     this._extra++;
     this.thrown++;
     this._since = 0;
+    this._holdUntil = Math.max(this._holdUntil, this.runMs + holdMs);
   }
 
   /** The length of the current phase, ms (0 for the run, which has none). */
@@ -124,7 +129,9 @@ export class WaveFlow {
       const clean = alive === 0 && this._since >= WAVE_BEATS.settleMs;
       // A straggler or two left a while after the last throw do not hold the wave open: the wash takes them.
       const stragglers =
-        alive <= WASH.maxLeft && this._since >= WASH.straggleMs && this.runMs >= SUB_BOSS_AT_MS;
+        alive <= WASH.maxLeft &&
+        this._since >= WASH.straggleMs &&
+        this.runMs >= Math.max(SUB_BOSS_AT_MS, this._holdUntil);
       if (out && (clean || stragglers)) {
         reason = 'quota';
       } else if (this.runMs >= WAVE_BEATS.timeoutMs) {

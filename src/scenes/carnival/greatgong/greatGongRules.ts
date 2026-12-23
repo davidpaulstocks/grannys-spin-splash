@@ -7,6 +7,7 @@ import { planClear, planSwoop, swoopAt, type SwoopBox, type SwoopPlan } from '..
 import { LANE_TRIES, WIN_PAY_PER_PLACE } from '../rails/swoop.data';
 import {
   GG_AFTER_SWOOPER_MS,
+  GG_CLEAR_OF_FEATURE_MS,
   GG_BEFORE_BOSS_MS,
   GG_DURATION_S,
   GG_FIRST_AFTER_WAVES,
@@ -44,6 +45,10 @@ export interface GongGate {
   readonly sinceSwooperMs: number;
   /** A gong is already up. */
   readonly gongUp: boolean;
+  /** The wave being played is the one this world's plan gives the Gong (undefined: the old rule, by the round's clock). */
+  readonly inPlannedWave?: boolean;
+  /** Ms since a set piece, a big moment or a boss was last out (undefined: not known). */
+  readonly sinceFeatureMs?: number;
 }
 
 /** Whole waves played this round. */
@@ -64,6 +69,8 @@ export const armsAt = (roundMs: number): boolean => wavesDone(roundMs) >= GG_FIR
 export function mayStart(g: GongGate): boolean {
   if (!g.playing || g.retreat || g.bossOnWall || g.gongUp) return false;
   if (g.swoopers > 0 || g.sinceSwooperMs < GG_AFTER_SWOOPER_MS) return false;
+  if (g.sinceFeatureMs !== undefined && g.sinceFeatureMs < GG_CLEAR_OF_FEATURE_MS) return false;
+  if (g.inPlannedWave !== undefined) return g.inPlannedWave;
   return !inWaveIntro(g.roundMs) && !nearBoss(g.roundMs);
 }
 

@@ -7,6 +7,8 @@
 import type { VisitorId } from '../../entities/visitor/visitor.types';
 
 import { PLACE_BOSS_TARGETS } from './bosses/placeBossTargets';
+import { SET_PIECE_MOVES } from './setpiece/setPieceMoves';
+import { SET_PIECE_TARGETS } from './setpiece/setPieceTargets';
 import { bossHurtKey, regularFlungKey } from './regulars';
 import { BIGGER_ROWS } from './targets.bigger.data';
 
@@ -24,13 +26,16 @@ export const BEHAVIOUR_IDS = [
   'sway',
   'hover',
   'anchor',
+  ...SET_PIECE_MOVES,
 ] as const;
 export type BehaviourId = (typeof BEHAVIOUR_IDS)[number];
 
 export type TargetArt =
   | { readonly type: 'visitor'; readonly id: VisitorId }
   | { readonly type: 'leader'; readonly id: string }
-  | { readonly type: 'regular'; readonly id: string };
+  | { readonly type: 'regular'; readonly id: string }
+  /** A picture drawn in code and baked once (the big moments' balloon and pinata): `key` is its texture. */
+  | { readonly type: 'baked'; readonly key: string };
 
 export interface TargetDef {
   readonly id: string;
@@ -197,7 +202,9 @@ export const BOSS_DEF_IDS: readonly string[] = [
   'boss_crab',
 ];
 
-const BY_ID = new Map([...TARGET_DEFS, ...PLACE_BOSS_TARGETS].map((d) => [d.id, d] as const));
+const BY_ID = new Map(
+  [...TARGET_DEFS, ...PLACE_BOSS_TARGETS, ...SET_PIECE_TARGETS].map((d) => [d.id, d] as const),
+);
 
 /** The def called `id`; throws on a typo so a bad table fails at once. */
 export function targetDef(id: string): TargetDef {

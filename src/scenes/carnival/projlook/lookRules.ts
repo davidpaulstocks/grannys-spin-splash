@@ -13,14 +13,7 @@ import {
   TEX,
   WAKE,
 } from './look.data';
-import type {
-  BlasterLookFacts,
-  CoreId,
-  FlightTraits,
-  LookSpec,
-  ShapeId,
-  Skin,
-} from './look.types';
+import type { BlasterLookFacts, CoreId, FlightTraits, LookSpec, ShapeId, Skin } from './look.types';
 import { harmonise } from './palette';
 
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));

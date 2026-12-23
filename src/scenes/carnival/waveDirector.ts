@@ -12,9 +12,6 @@ import {
   INSTRUMENT_SLOTS,
   OPENING_BURST,
   SINGER_FROM_MS,
-  SUB_BOSS_AT_MS,
-  SUB_BOSS_ID,
-  SUB_BOSS_WAVE,
   WAVES_PER_ROUND,
 } from './carnival.data';
 import type { Rng } from './behaviours';
@@ -27,6 +24,7 @@ import { simpleOn } from './verb/verbArms';
 import { SINGER_DEF_IDS } from './targets.data';
 import { waveSpec, type WaveSpec, type WaveStage } from './waves/waveSpec';
 import { drawDef, eligible, familyPool } from './waves/wavePools';
+import { FeatureFeed, featuredTheme } from './setpiece/setPieceRules';
 
 export { drawDef, eligible, familyPool, waveSpec };
 export type { WaveSpec, WaveStage };
@@ -65,7 +63,8 @@ export class WaveDirector {
   private _instClock = INSTRUMENT_RESPAWN_MS;
   private _runMs = 0;
   private _bossSent = false;
-  private _subSent = false;
+  /** Each wave's feature (a set piece or the world's big moment), dealt once at its moment. */
+  private readonly _feed = new FeatureFeed();
   private _fillerClock = 0;
   private _calmMs = 0;
   private _emptyMs = 0;
@@ -145,7 +144,7 @@ export class WaveDirector {
 
     if (this.phase === 'waves') {
       const spec = this.spec;
-      const room = spec.maxAlive - view.alive;
+      const room = Math.min(spec.maxAlive, this._feed.cap(this._flow.runMs)) - view.alive;
       const step = this._flow.step(dtMs, view.alive, room, this._pace);
       events = step.events;
       clearReason = step.reason;
@@ -156,16 +155,7 @@ export class WaveDirector {
         for (let i = 0; i < this._jumpBurst; i++) this._pushThemed(spawns, view, -1);
         this._jumpBurst = 0;
       }
-      if (
-        !this._subSent &&
-        spec.inRound === SUB_BOSS_WAVE &&
-        this._flow.phase === 'run' &&
-        this._flow.runMs >= SUB_BOSS_AT_MS
-      ) {
-        this._subSent = true;
-        spawns.push(SUB_BOSS_ID);
-        this._flow.noteExtra();
-      }
+      spawns.push(...this._feed.due(this._place, this._wave, spec.inRound, spec.round, this._flow));
       if (step.done) {
         if (spec.inRound >= WAVES_PER_ROUND) {
           this.phase = 'calm';
@@ -236,7 +226,12 @@ export class WaveDirector {
 
   private _theme(): WaveTheme {
     const s = waveSpec(this._wave);
-    return themeFor(this._place, s.inRound, s.round);
+    return featuredTheme(
+      themeFor(this._place, s.inRound, s.round),
+      this._place,
+      s.inRound,
+      s.round,
+    );
   }
 
   private _newFlow(): WaveFlow {
@@ -256,7 +251,8 @@ export class WaveDirector {
   }
 
   private _restart(): void {
-    this._bossSent = this._subSent = false;
+    this._bossSent = false;
+    this._feed.reset();
     this._family = null;
     this._jumpBurst = this._fillerClock = 0;
     this.phase = 'waves';

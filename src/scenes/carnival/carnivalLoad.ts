@@ -16,6 +16,7 @@ import { queueBossArt } from './bosses/bossLoad';
 import { placeIndexOf } from './rails/railIcons';
 import { swoopCast } from './rails/swoopCast';
 import { queueSeamArt } from './seam/seamLoad';
+import { queueSetPieceArt } from './setpiece/setPieceTargets';
 import {
   bossHurtKey,
   bossHurtPath,
@@ -33,6 +34,7 @@ export const leaderSketchKey = (placeId: string): string => `carn_leader_sad_${p
 /** The texture key of a target's idle picture. */
 export function targetKey(art: TargetArt): string {
   if (art.type === 'visitor') return SPRITE_KEYS.visitor(art.id);
+  if (art.type === 'baked') return art.key;
   return art.type === 'regular' ? regularKey(art.id) : leaderKey(art.id);
 }
 
@@ -43,6 +45,7 @@ export function queueCarnivalArt(scene: Phaser.Scene, placeId: string, gun: GunD
   queueSeamArt(scene);
   queueCoinArt(scene);
   queueBossArt(scene, placeId);
+  queueSetPieceArt(scene, placeId);
   for (const p of CAGE_PICTURES) queuePicture(scene, p.key, p.path);
   const art = targetDef('boss_bloomers').art;
   if (art.type === 'visitor')
@@ -57,7 +60,7 @@ export function queueCarnivalArt(scene: Phaser.Scene, placeId: string, gun: GunD
     } else if (d.art.type === 'regular') {
       queuePicture(scene, regularKey(d.art.id), regularPath(d.art.id));
       queuePicture(scene, regularFlungKey(d.art.id), regularFlungPath(d.art.id));
-    } else {
+    } else if (d.art.type === 'leader') {
       queuePicture(scene, leaderKey(d.art.id), `sprites/bandleaders/${d.art.id}.webp`);
       queuePicture(scene, leaderSketchKey(d.art.id), `sprites/bandleaders/${d.art.id}_sad.webp`);
     }

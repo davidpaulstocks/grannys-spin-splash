@@ -174,6 +174,8 @@ export class TargetField {
         t.state === 'live' &&
         !t.isBoss &&
         !t.host &&
+        // The set pieces keep to their own choreography: nothing lures them.
+        t.m.show === undefined &&
         t.def.kind !== 'singer' &&
         t.def.kind !== 'blocker' &&
         t.def.behaviour !== 'anchor',

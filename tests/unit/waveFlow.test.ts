@@ -1,3 +1,4 @@
+import { featureFor } from '../../src/scenes/carnival/setpiece/setPieceRules';
 import { describe, expect, it } from 'vitest';
 
 import { WAVES_PER_ROUND } from '../../src/scenes/carnival/carnival.data';
@@ -105,7 +106,7 @@ describe('a wave has a beginning, a middle and an end', () => {
     const laps = playLap('garden', 0, 900);
     laps.forEach((w) => {
       const q = quotaFor(w.inRound, 0, themeFor('garden', w.inRound, 0));
-      expect(w.spawns).toBe(w.inRound === 3 ? q + 1 : q);
+      expect(w.spawns).toBe(q + (featureFor('garden', w.inRound, 0)?.ids.length ?? 0));
     });
   });
 

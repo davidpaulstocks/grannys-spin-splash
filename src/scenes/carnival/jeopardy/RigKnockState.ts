@@ -42,7 +42,10 @@ export class RigKnockState {
 }
 
 /** Where Granny's hands are on screen: part of the way up the picture that shows above the bottom edge. */
-export function handsPoint(pivot: { x: number; y: number }, fullHeight: number): { x: number; y: number } {
+export function handsPoint(
+  pivot: { x: number; y: number },
+  fullHeight: number,
+): { x: number; y: number } {
   const top = pivot.y - fullHeight;
   return { x: pivot.x, y: view.bottom - (view.bottom - top) * KNOCK.handsShare };
 }

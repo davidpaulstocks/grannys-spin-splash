@@ -28,6 +28,17 @@ const BY_BEHAVIOUR: Readonly<Record<BehaviourId, VoiceId>> = {
   sway: 'soft',
   hover: 'soft',
   anchor: 'hard',
+  // The set pieces' moves.
+  drop: 'heavy',
+  parade: 'soft',
+  hop: 'soft',
+  boomerang: 'air',
+  figure8: 'air',
+  zoom: 'hard',
+  loom: 'heavy',
+  swing: 'soft',
+  sidestep: 'soft',
+  dart: 'air',
 };
 
 const BY_ID: Readonly<Record<string, VoiceId>> = {

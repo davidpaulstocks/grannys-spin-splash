@@ -18,17 +18,10 @@ import { GreatGongSound } from './GreatGongSound';
 import { loadGongPicture } from './greatGongArt';
 import { playShockwave } from './GreatGongFx';
 import { renderStrikeStats } from './greatGongSynth';
+import { gongWave } from '../setpiece/setPieceRules';
 import { GG_BURST_COINS, GG_MISS_WORD, GG_RAIN_COINS, GG_WORD, GG_WORD_MS } from './greatGong.data';
 import { shoutBanner } from '../words/bannerShout';
-import {
-  armsAt,
-  firstDelayMs,
-  gongPay,
-  knockPlan,
-  mayStart,
-  nextGapMs,
-  planGong,
-} from './greatGongRules';
+import { firstDelayMs, gongPay, knockPlan, mayStart, nextGapMs, planGong } from './greatGongRules';
 
 /** What the rail set tells the director each frame. */
 export interface GongFrame {
@@ -45,6 +38,8 @@ interface Later {
 export class GreatGongDirector {
   private _gong: GreatGong | null = null;
   private _armed = false;
+  /** The lap a gong has already come in (one a lap). */
+  private _firedRound = -1;
   private _gapLeft = 0;
   private _later: Later[] = [];
   private _round: number;
@@ -93,10 +88,11 @@ export class GreatGongDirector {
     const s = h.state;
     if (s.round !== this._round) {
       this._round = s.round;
+      this._armed = false;
       this.reset();
     }
     const playing = s.mode === 'play' && s.live && !s.coldOpenHolds;
-    if (!this._armed && playing && armsAt(s.roundMs)) {
+    if (!this._armed && playing && this._planned() && this._firedRound !== s.round) {
       this._armed = true;
       this._gapLeft = firstDelayMs(this._rng);
     }
@@ -135,10 +131,18 @@ export class GreatGongDirector {
     (window as unknown as { __greatGongDebug?: unknown }).__greatGongDebug = undefined;
   }
 
+  /** Whether the wave being played is the one this world's plan gives the Gong. */
+  private _planned(): boolean {
+    const s = this._h.state;
+    return gongWave(this._h.placeId, s.round) === s.waveInRound;
+  }
+
   private _canStart(f: GongFrame, playing: boolean): boolean {
     const bossOnWall = this._h.field().list.some((t) => t.isBoss && t.alive);
     return mayStart({
       roundMs: this._h.state.roundMs,
+      inPlannedWave: this._planned(),
+      sinceFeatureMs: this._h.state.roundMs - this._h.state.featureBusyAt,
       retreat: f.retreat,
       playing,
       bossOnWall,
@@ -177,6 +181,8 @@ export class GreatGongDirector {
       },
     );
     this._gong = gong;
+    this._firedRound = this._h.state.round;
+    this._armed = false;
     this._gapLeft = nextGapMs(this._rng);
     this._sound.warn(gong.entrySide);
     h.audio.accent('powerup');

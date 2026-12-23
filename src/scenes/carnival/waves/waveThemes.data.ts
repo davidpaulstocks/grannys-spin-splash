@@ -16,6 +16,8 @@ export interface WaveTheme {
   readonly pool: readonly string[];
   /** Thrown first, once (the big one). */
   readonly lead?: string;
+  /** The wave's featured set piece (a def id), shown in the middle of its row of pictures; it enters mid-wave by itself. */
+  readonly star?: string;
   readonly shape: ShapeId;
   /** Scales the wave's count (a few tough ones against a flock). */
   readonly quotaScale: number;

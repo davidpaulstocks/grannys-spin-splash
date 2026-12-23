@@ -56,7 +56,10 @@ export function paintGlassTint(ctx: Ctx, look: LookSpec, b: Bulb): void {
     );
     g.addColorStop(0, css(fromHsl(h - 62, Math.min(0.8, s + 0.1), l), 0.72));
     g.addColorStop(0.38, css(P.body, 0.05));
-    g.addColorStop(0.7, css(fromHsl(h + 68, Math.min(0.8, s + 0.1), Math.min(0.7, l + 0.06)), 0.62));
+    g.addColorStop(
+      0.7,
+      css(fromHsl(h + 68, Math.min(0.8, s + 0.1), Math.min(0.7, l + 0.06)), 0.62),
+    );
     g.addColorStop(1, css(P.accent, 0.7));
     ctx.fillStyle = g;
     ctx.fillRect(b.cx - b.r * 4, b.cy - b.r * 4, b.r * 8, b.r * 8);
@@ -98,8 +101,22 @@ function flame(ctx: Ctx, x: number, y: number, s: number): void {
     const cx = x + shift * s;
     ctx.beginPath();
     ctx.moveTo(cx + 0.55 * q, y);
-    ctx.bezierCurveTo(cx + 0.55 * q, y - 0.62 * q, cx - 0.3 * q, y - 0.66 * q, cx - 1.25 * q, y - 0.1 * q);
-    ctx.bezierCurveTo(cx - 0.7 * q, y + 0.08 * q, cx - 0.5 * q, y + 0.3 * q, cx - 0.95 * q, y + 0.52 * q);
+    ctx.bezierCurveTo(
+      cx + 0.55 * q,
+      y - 0.62 * q,
+      cx - 0.3 * q,
+      y - 0.66 * q,
+      cx - 1.25 * q,
+      y - 0.1 * q,
+    );
+    ctx.bezierCurveTo(
+      cx - 0.7 * q,
+      y + 0.08 * q,
+      cx - 0.5 * q,
+      y + 0.3 * q,
+      cx - 0.95 * q,
+      y + 0.52 * q,
+    );
     ctx.bezierCurveTo(cx - 0.1 * q, y + 0.74 * q, cx + 0.55 * q, y + 0.5 * q, cx + 0.55 * q, y);
     ctx.closePath();
     ctx.fillStyle = css(colour, 0.96);
@@ -125,7 +142,10 @@ function ice(ctx: Ctx, x: number, y: number, s: number): void {
       for (const side of [-1, 1]) {
         const ba = a + side * 1.05;
         ctx.moveTo(x + ux * s * 0.58, y + uy * s * 0.58);
-        ctx.lineTo(x + ux * s * 0.58 + Math.cos(ba) * s * 0.3, y + uy * s * 0.58 + Math.sin(ba) * s * 0.3);
+        ctx.lineTo(
+          x + ux * s * 0.58 + Math.cos(ba) * s * 0.3,
+          y + uy * s * 0.58 + Math.sin(ba) * s * 0.3,
+        );
       }
       ctx.stroke();
     }
@@ -139,7 +159,14 @@ function ice(ctx: Ctx, x: number, y: number, s: number): void {
 }
 
 /** A filled polygon from unit points about (x, y). */
-function poly(ctx: Ctx, x: number, y: number, s: number, flat: readonly number[], fill: string): void {
+function poly(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  s: number,
+  flat: readonly number[],
+  fill: string,
+): void {
   ctx.beginPath();
   for (let i = 0; i + 1 < flat.length; i += 2) {
     const px = x + (flat[i] as number) * s;
@@ -229,7 +256,14 @@ function flecks(ctx: Ctx, b: Bulb, seed: number): void {
 /** A four-pointed twinkle with a soft halo. */
 function twinkle(ctx: Ctx, x: number, y: number, q: number): void {
   glow(ctx, x, y, q * 1.25, WHITE, 0.5);
-  poly(ctx, x, y, q, [1, 0, 0.16, 0.16, 0, 1, -0.16, 0.16, -1, 0, -0.16, -0.16, 0, -1, 0.16, -0.16], css(WHITE, 0.97));
+  poly(
+    ctx,
+    x,
+    y,
+    q,
+    [1, 0, 0.16, 0.16, 0, 1, -0.16, 0.16, -1, 0, -0.16, -0.16, 0, -1, 0.16, -0.16],
+    css(WHITE, 0.97),
+  );
 }
 
 /** The layers set in the water, under the highlight: the core, the gold leaf, the twinkles. */

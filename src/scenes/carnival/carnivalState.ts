@@ -37,6 +37,10 @@ export interface CarnivalState {
   lendTier: number;
   /** What every payout is multiplied by (1; the flood makes it 3). */
   payMul: number;
+  /** The wave of the lap now being played (1 to 5; 0 before the first). */
+  waveInRound: number;
+  /** The round clock, ms, when a set piece, big moment or boss was last out (the Gong keeps clear of them). */
+  featureBusyAt: number;
 }
 
 export function newCarnivalState(): CarnivalState {
@@ -64,6 +68,8 @@ export function newCarnivalState(): CarnivalState {
     coldOpenHolds: false,
     lendTier: 0,
     payMul: 1,
+    waveInRound: 0,
+    featureBusyAt: -1e9,
   };
 }
 
@@ -77,6 +83,7 @@ export function startNextRound(s: CarnivalState, retry = false): void {
   s.roundLost = 0;
   // A retry keeps the story's clock: the cage stays where it is, with the padlocks it has left.
   if (!retry) s.roundMs = 0;
+  s.featureBusyAt = -1e9;
   s.drenches = 0;
   // A lost boss replays the last wave: the earlier waves still count, so the padlocks come back quickly.
   s.wavesCleared = retry ? WAVES_PER_ROUND - 1 : 0;
