@@ -37,6 +37,7 @@ import {
 } from '../../src/scenes/carnival/unlock/unlock.data';
 import { resolveUnlockArm } from '../../src/systems/btFactors';
 import { ReadyGate } from '../../src/scenes/carnival/unlock/ReadyGate';
+import { PowerShot } from '../../src/scenes/carnival/unlock/PowerShot';
 import { stagedShow } from '../../src/scenes/carnival/prize/prizeStage';
 import { prizeBeat, skipTo } from '../../src/scenes/carnival/prize/prizeRules';
 
@@ -344,5 +345,72 @@ describe("the prize's stage", () => {
     expect(prizeBeat(f.catchMs, show).phase).toBe('landed');
     expect(skipTo(200, show)).toBe(200);
     expect(skipTo(300, show)).toBe(f.flyAtMs);
+  });
+});
+
+describe('the power shot on a live launcher', () => {
+  const rig = () => {
+    const own = launcherFor({ id: 'shark_soaker', rarityRank: 0, powerRating: 200 });
+    const fire = {
+      launcher: own,
+      shots: 0,
+      bombTint: 0x4db3e5,
+      host: { muzzle: () => ({ x: 0, y: 0 }) },
+    };
+    const state = { punch: 1.06, kills: 0, slowMs: 0 };
+    const calls: string[] = [];
+    const fx = {
+      ring: () => calls.push('ring'),
+      splash: () => calls.push('splash'),
+      confetti: () => calls.push('confetti'),
+    };
+    const pieces = { state, fx: () => fx };
+    const p = new PowerShot(
+      fire as unknown as ConstructorParameters<typeof PowerShot>[0],
+      pieces as unknown as ConstructorParameters<typeof PowerShot>[1],
+    );
+    return { own, fire, state, p };
+  };
+
+  it('arms at the catch, fires once, lands a mega-splash and puts the launcher back', () => {
+    const { own, fire, state, p } = rig();
+    p.arm('shark_soaker', 0xff6ba8, 1);
+    expect(fire.launcher).not.toBe(own);
+    expect(fire.launcher.splash).toBeGreaterThanOrEqual(POWER.splashMin);
+    expect(state.punch).toBeCloseTo(1.06 * POWER.punchMul);
+    p.update(16);
+    fire.shots = 1;
+    p.update(16);
+    state.kills = 3;
+    p.landed(10, 10);
+    expect(state.slowMs).toBe(POWER.slowMs);
+    p.update(POWER.windowMs);
+    expect(p.armed).toBe(false);
+    expect(fire.launcher).toBe(own);
+    expect(state.punch).toBeCloseTo(1.06);
+  });
+
+  it('leaves a launcher chosen meanwhile alone, and disarms after 20 s without a shot', () => {
+    const { fire, p } = rig();
+    p.arm('shark_soaker', 0, 1);
+    const other = launcherFor({ id: 'garden_hose', rarityRank: 1, powerRating: 300 });
+    fire.launcher = other;
+    p.update(POWER.idleMs + 1);
+    expect(p.armed).toBe(false);
+    expect(fire.launcher).toBe(other);
+  });
+
+  it('gives a big moment two power shots, a press each', () => {
+    const { own, fire, p } = rig();
+    p.arm('shark_soaker', 0, 2);
+    fire.shots = 3;
+    p.update(16);
+    p.update(POWER.windowMs + 10);
+    expect(p.armed).toBe(true);
+    fire.shots = 4;
+    p.update(16);
+    p.update(POWER.windowMs + 10);
+    expect(p.armed).toBe(false);
+    expect(fire.launcher).toBe(own);
   });
 });

@@ -22,6 +22,7 @@ import type { LauncherShop } from '../shop/LauncherShop';
 import { CatchFx } from './CatchFx';
 import { OldLauncherFlight } from './OldLauncherFlight';
 import { openStage } from './openStage';
+import { PowerShot } from './PowerShot';
 import type { Opening } from './ReadyGate';
 import { CATCH, LOG, OPEN } from './unlock.data';
 import { feelOf, type UnlockFeel } from './unlockRules';
@@ -47,6 +48,7 @@ export class UnlockMoment {
   private _hearts = -1;
   private readonly _catch: CatchFx;
   private readonly _old: OldLauncherFlight;
+  private readonly _power: PowerShot;
   /** The rig's top (the muzzle's y) at rest and at the swell's peak, for the debug read-out. */
   private _top = { rest: 0, peak: 0, caughtMs: 0 };
   private readonly _tick: (time: number, delta: number) => void;
@@ -60,6 +62,8 @@ export class UnlockMoment {
     const scene = _h.scene;
     this._catch = new CatchFx(scene, _h.fx, _h.pieces);
     this._old = new OldLauncherFlight(scene);
+    this._power = new PowerShot(_h.fire, _h.pieces);
+    this._power.onMega = () => this._catch.hop();
     const fire = _h.fire;
     const landed = fire.onLand;
     fire.onLand = (x, y) => {
@@ -92,6 +96,7 @@ export class UnlockMoment {
       show: this._show?.id ?? null,
       ...v,
       swelling: this._catch.swelling,
+      armed: this._power.armed,
       peakBoost: this._catch.peakBoost,
       top: this._top,
       launcherSplash: this._h.fire.launcher.splash,
@@ -112,6 +117,7 @@ export class UnlockMoment {
     if (show && show.oldAt >= 0 && this._clock >= show.oldAt && !show.oldGone) this._sendOld(show);
     this._catch.update(deltaMs);
     this._old.update(deltaMs);
+    this._power.update(deltaMs);
     this._measureTop();
   }
 
@@ -125,6 +131,7 @@ export class UnlockMoment {
   /** A bolt landed: the gate learns of it. */
   private _landed(x: number, y: number): void {
     this._shop.gate?.land(x, y, this._h.scene.time.now);
+    this._power.landed(x, y);
   }
 
   /** The shop has bought `id` and the moment opens: at the player's splash, or from the pouch. */
@@ -176,6 +183,7 @@ export class UnlockMoment {
     const hands = this._h.pieces.rig()?.hands() ?? this._h.fire.host.muzzle();
     this._top = { rest: this._top.rest, peak: Number.POSITIVE_INFINITY, caughtMs: ms };
     this._catch.catch(hands, show.rank, show.colour, show.feel);
+    this._power.arm(id, show.colour, show.feel.powerShots);
     this._show = null;
   }
 
@@ -203,5 +211,6 @@ export class UnlockMoment {
     this._prize.onFly = null;
     this._catch.destroy();
     this._old.destroy();
+    this._power.destroy();
   }
 }
