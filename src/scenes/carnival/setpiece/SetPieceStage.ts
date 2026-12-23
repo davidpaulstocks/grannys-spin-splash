@@ -136,7 +136,10 @@ export class SetPieceStage {
     if (piece?.extras.shield) k.shield = this._shieldImage(piece, t);
     const spin = piece?.extras.spin ?? 0;
     const loom = t.def.behaviour === 'loom';
+    // Kept with any look it already wears (the soak's wet tint, if a splash landed first).
+    const own = t.onPlace;
     t.onPlace = (img): void => {
+      own?.(img);
       if (loom) img.setScale(img.scaleX * loomScale(t.m.age), img.scaleY * loomScale(t.m.age));
       if (spin) img.setRotation(img.rotation + spin * t.m.age);
     };

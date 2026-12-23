@@ -49,7 +49,7 @@ export interface ExtrasHost {
   readonly placeId: string;
   /** Live views of the scene's parts (the cage, the rig, the field). */
   readonly pieces: ScenePieces;
-  pay(gold: number, x: number, y: number): void;
+  pay(gold: number, x: number, y: number): number;
   shout(text: string): void;
 }
 

@@ -19,6 +19,9 @@ export const BAR = {
   /** A coin landing swells the bar by this much, settling over `popMs`. */
   pop: 0.12,
   popMs: 220,
+  /** A gain landing (every paying hit): the bump it gives (a share of `pop`'s) and how long the edge's flash lasts, ms. */
+  tickPop: 0.7,
+  tickMs: 420,
   /** It steps aside (and back) over this long, ms. */
   fadeMs: 300,
   /** Full: it pulses this fast and this much. */

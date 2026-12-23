@@ -3,7 +3,9 @@
  * launcher up the catalogue's ladder costs, what padlocks and villains pay, and a simulated journey
  * for three players that says when each launcher is bought (docs/CARNIVAL_LAUNCHER_COLLECTION_STRATEGY.md
  * section 9). Prices are generated from the casual player's income and the target curve, never typed
- * by hand: `price(n) = R x T(n) x opener(n)` to two figures. The starter is free.
+ * by hand: `price(n) = R x T(n) x opener(n) x M(n - 1)` to two figures, where `M` is the coin
+ * multiple of the launcher in hand while saving (`coinMultiplier`, docs/CARNIVAL_HITS_CAP_2026-12-23.md
+ * "Every hit pays"). The starter is free.
  */
 
 import { RARITY_ORDER } from '../../../entities/gun/gun.types';
@@ -11,6 +13,8 @@ import { CARNIVAL_LADDER, isOpener, rowOf } from '../launchers/catalogRules';
 import {
   CASUAL_INCOME_PER_S,
   CASUAL_SECOND,
+  COIN_MULT_KNOTS,
+  incomeOf,
   MILESTONE,
   PACE,
   PLAYERS,
@@ -53,10 +57,38 @@ function openerScale(rung: number, ladder: readonly string[]): number {
   return id && isOpener(id) && !firstOpener ? PACE.openerScale : 1;
 }
 
+/** The coin multiple of the launcher on rung `rung` (1 for the starter): log-linear between `COIN_MULT_KNOTS`. */
+export function coinMultiplier(rung: number): number {
+  const k = COIN_MULT_KNOTS;
+  const first = k[0] as readonly [number, number];
+  const last = k[k.length - 1] as readonly [number, number];
+  if (rung <= first[0]) return first[1];
+  if (rung >= last[0]) return last[1];
+  for (let i = 1; i < k.length; i++) {
+    const [r1, m1] = k[i] as readonly [number, number];
+    if (rung > r1) continue;
+    const [r0, m0] = k[i - 1] as readonly [number, number];
+    return m0 * (m1 / m0) ** ((rung - r0) / (r1 - r0));
+  }
+  return last[1];
+}
+
+/** The coin multiple of launcher `id` (1 for the starter, or a launcher not on the ladder). */
+export function coinMultiplierOf(id: string): number {
+  return coinMultiplier(Math.max(0, LADDER.indexOf(id)));
+}
+
 /** Every launcher's price, rung 0 (free) to the ladder's top. */
-export function derivePrices(ladder: readonly string[] = LADDER): number[] {
+export function derivePrices(
+  ladder: readonly string[] = LADDER,
+  mulOf: (rung: number) => number = coinMultiplier,
+): number[] {
   return ladder.map((_, rung) =>
-    rung === 0 ? 0 : roundTo(CASUAL_INCOME_PER_S * targetGapS(rung) * openerScale(rung, ladder)),
+    rung === 0
+      ? 0
+      : roundTo(
+          CASUAL_INCOME_PER_S * targetGapS(rung) * openerScale(rung, ladder) * mulOf(rung - 1),
+        ),
   );
 }
 
@@ -74,9 +106,9 @@ export function priceOf(id: string, portrait = false): number {
   return portrait ? roundTo(base * PORTRAIT_PRICE) : base;
 }
 
-/** A milestone burst of `casualS` casual-seconds, upright when `portrait`. */
-function milestoneGold(casualS: number, portrait: boolean): number {
-  return Math.round(casualS * CASUAL_SECOND * (portrait ? PORTRAIT_PRICE : 1));
+/** A milestone burst of `casualS` casual-seconds, upright when `portrait`, at coin multiple `mul`. */
+function milestoneGold(casualS: number, portrait: boolean, mul = 1): number {
+  return Math.round(casualS * CASUAL_SECOND * (portrait ? PORTRAIT_PRICE : 1) * mul);
 }
 
 /** What a padlock's burst pays: the milestone, and in the first world enough to buy the next launcher. */
@@ -88,20 +120,22 @@ export interface BurstAsk {
   /** 0 for the first world (the Garden). */
   readonly world: number;
   readonly portrait: boolean;
+  /** The coin multiple of the launcher in hand (1 when not given). */
+  readonly mul?: number;
 }
 
 /** The gold a padlock's burst pays (section 9.3, 9.4): the top-up only toward launchers 2 to 4. */
 export function padlockGold(a: BurstAsk): number {
   if (!a.next) return 0;
-  const milestone = milestoneGold(MILESTONE.padlockS, a.portrait);
+  const milestone = milestoneGold(MILESTONE.padlockS, a.portrait, a.mul ?? 1);
   // Only the first three purchases are scripted: a Garden replayed later pays the plain milestone.
   if (a.world > 0 || LADDER.indexOf(a.next) > PACE.scriptedS.length) return milestone;
   return Math.max(milestone, priceOf(a.next, a.portrait) - Math.floor(a.gold));
 }
 
-/** The gold a villain beaten pays (none when every launcher is owned). */
-export function villainGold(next: string | null, portrait = false): number {
-  return next ? milestoneGold(MILESTONE.villainS, portrait) : 0;
+/** The gold a villain beaten pays at coin multiple `mul` (none when every launcher is owned). */
+export function villainGold(next: string | null, portrait = false, mul = 1): number {
+  return next ? milestoneGold(MILESTONE.villainS, portrait, mul) : 0;
 }
 
 /** A launcher's rarity rank (its tier): 0 common, 1 rare, up to 8 ultimate. */
@@ -125,10 +159,15 @@ export interface Buy {
 
 /**
  * When `player` buys each launcher in `seconds` of play, starting with the starter and no gold: skill
- * gold every second, the padlocks' and villain's bursts at their beats, and a purchase only at a natural
+ * gold and the hits' own pay every second times the coin multiple of the launcher in hand, the padlocks' and villain's bursts at their beats, and a purchase only at a natural
  * stop (a padlock, the villain, a wave cleared), one a stop and never within `minGapS` of the last.
  */
-export function simulateJourney(player: Player, seconds: number, prices = launcherPrices()): Buy[] {
+export function simulateJourney(
+  player: Player,
+  seconds: number,
+  prices = launcherPrices(),
+  mulOf: (rung: number) => number = coinMultiplier,
+): Buy[] {
   const p = PLAYERS[player];
   const padlockAt = WORLD_BEATS.padlocks.map((f) => Math.floor(f * p.worldS));
   const villainAt = Math.floor(WORLD_BEATS.villain * p.worldS);
@@ -139,16 +178,17 @@ export function simulateJourney(player: Player, seconds: number, prices = launch
   for (let t = 0; t < seconds && rung + 1 < prices.length; t++) {
     const world = Math.floor(t / p.worldS);
     const inW = t % p.worldS;
-    gold += p.goldPerS;
+    const mul = mulOf(rung);
+    gold += incomeOf(p) * mul;
     let stop = inW % PACE.stopEveryS === 0;
     const next = LADDER[rung + 1] ?? null;
     for (const at of padlockAt) {
       if (inW !== at) continue;
-      gold += padlockGold({ next, gold, world, portrait: false });
+      gold += padlockGold({ next, gold, world, portrait: false, mul });
       stop = true;
     }
     if (inW === villainAt) {
-      gold += villainGold(next);
+      gold += villainGold(next, false, mul);
       stop = true;
     }
     const price = prices[rung + 1] ?? Infinity;
