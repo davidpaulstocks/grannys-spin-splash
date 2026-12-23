@@ -4,7 +4,6 @@
  * `carnival/`; this scene wires them and runs the frame.
  */
 
-import { audioBus } from '../audio/AudioBus';
 import { waterSound } from '../audio/WaterSound';
 import { carnivalBoss, carnivalEnded } from '../systems/funnelCarnival';
 import { BAKED_SCALE } from '../utils/bake';
@@ -285,7 +284,6 @@ export class CarnivalScene extends CarnivalBase {
     this._lane4?.destroy();
     this._audio.stop();
     this.input.setDefaultCursor('default');
-    audioBus.fadeOut(200);
     this._field?.clear();
     this._cage?.destroy();
     this._extras?.destroy();
