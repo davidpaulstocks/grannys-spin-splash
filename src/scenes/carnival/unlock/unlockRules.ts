@@ -5,7 +5,7 @@
  */
 
 import type { LauncherSpec } from '../launchers/launcher.types';
-import { CATCH, CHIME, OPEN, POWER, READY, WARM } from './unlock.data';
+import { CATCH, CHIME, OPEN, POWER, READY, SPEND, WARM } from './unlock.data';
 
 /** How a prize was opened: by the player's shot, from the pouch on an empty wall, or from the pouch after the wait. */
 export type OpenedBy = 'shot' | 'empty' | 'wait';
@@ -58,7 +58,7 @@ export function readyOpens(a: ReadyAsk): OpenedBy | null {
 /** How one tier's moment is shaped (section 3's table). `big`: a tier's first launcher, or the first unlock ever. */
 export interface UnlockFeel {
   readonly holdMs: number;
-  /** When the dive starts (the pop plus the hold) and when it reaches her hands, ms after the opening. */
+  /** When the dive starts (REVEAL plus the hold) and when it reaches her hands, ms after the opening. */
   readonly flyAtMs: number;
   readonly catchMs: number;
   readonly swellPeak: number;
@@ -100,7 +100,7 @@ export function chimeCount(rank: number): number {
 export function feelOf(rank: number, big = false): UnlockFeel {
   const r = Math.max(0, Math.floor(rank));
   const hold = holdMs(r, big);
-  const flyAtMs = OPEN.popMs + hold;
+  const flyAtMs = SPEND.revealMs + hold;
   return {
     holdMs: hold,
     flyAtMs,

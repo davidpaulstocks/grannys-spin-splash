@@ -1,18 +1,20 @@
 /**
- * The way into the Line-Up from play: a small "N/90" pill under the next launcher's ring by the gold
- * bar. The owner, 2026-12-23: "We just paused the game by mistake by pressing the blaster icon". So
+ * The way into the Line-Up from play: a small icon of fanned cards, with no number, left of the hearts
+ * (`hud/hudLayout.collectionLayout`). It was an "N/90" pill under the next launcher's ring, and the
+ * owner read it as progress toward the next launcher (2026-12-23: "it says I've got 15 points towards
+ * the next blaster, but as I earn gold I make no visible progress"): the only number by the ring is
+ * money now. The owner, 2026-12-23: "We just paused the game by mistake by pressing the blaster icon". So
  * the ring and the bar no longer open anything, and the pill opens the Line-Up only when it is held
  * (`HOLD_MS`, about a third of a second) while a gold ring fills round it (`ui/hold/pressHold.ts`).
  * Its zone claims the pointer so the press never starts a sling pull; a quick tap on it is handed
  * back to play as an ordinary throw (`onTap`), so a child tapping near the top is never stopped.
- * The game is paused only when the hold completes. It goes where the bar goes and steps aside with it.
+ * The game is paused only when the hold completes. It steps aside with the bar.
  */
 
 import type Phaser from 'phaser';
 
 import { BAKED_SCALE, bakeGraphicsRect } from '../../../utils/bake';
-import { COLOUR, COLOUR_HEX } from '../../../utils/colour';
-import { textStyle } from '../../../utils/typography';
+import { COLOUR } from '../../../utils/colour';
 import {
   holdDue,
   holdMove,
@@ -23,14 +25,11 @@ import {
 } from '../../../ui/hold/pressHold';
 import { claim, unclaim } from '../controls/schemeTypes';
 
-const KEY = 'lineup-pip';
-const PILL_W = 92;
-const PILL_H = 38;
-/** The press zone (a finger's width, the pill's height and a little more: it never reaches the ring above). */
-const ZONE_W = 112;
-const ZONE_H = 64;
-/** How far under the ring's bottom edge the pill's centre sits. */
-const BELOW_PX = 24;
+const KEY = 'lineup-cards';
+/** The icon's drawn half size: three fanned cards about 44 px tall. */
+const ICON_HALF = 30;
+const CARD_W = 26;
+const CARD_H = 36;
 /** The hold ring's radius and thickness. */
 const RING_R = 56;
 const RING_PX = 9;
@@ -43,10 +42,8 @@ const PULSE_MS = 320;
 
 export class LineUpPip {
   private readonly _pill: Phaser.GameObjects.Image;
-  private readonly _text: Phaser.GameObjects.Text;
   private readonly _zone: Phaser.GameObjects.Zone;
   private readonly _ring: Phaser.GameObjects.Graphics;
-  private _shown = '';
   private _hold: Hold | null = null;
   private _drawn = -1;
   /** When it last stepped aside (-1 while shown). */
@@ -71,24 +68,28 @@ export class LineUpPip {
     /** A quick tap on the pill: play's own tap-throw at the pointer. */
     private readonly _onTap: (p: Phaser.Input.Pointer) => void,
   ) {
-    bakeGraphicsRect(_scene, KEY, PILL_W / 2 + 3, PILL_H / 2 + 3, (g) => {
-      const r = PILL_H / 2;
-      g.fillStyle(COLOUR.ink, 0.9).fillRoundedRect(-PILL_W / 2, -PILL_H / 2, PILL_W, PILL_H, r);
-      g.lineStyle(3, COLOUR.sunnyGold, 1).strokeRoundedRect(
-        -PILL_W / 2 + 2,
-        -PILL_H / 2 + 2,
-        PILL_W - 4,
-        PILL_H - 4,
-        r - 2,
-      );
+    bakeGraphicsRect(_scene, KEY, ICON_HALF, ICON_HALF, (g) => {
+      const card = (rot: number, dx: number, face: number): void => {
+        const c = Math.cos(rot);
+        const sn = Math.sin(rot);
+        const pts = [
+          [-CARD_W / 2, -CARD_H / 2],
+          [CARD_W / 2, -CARD_H / 2],
+          [CARD_W / 2, CARD_H / 2],
+          [-CARD_W / 2, CARD_H / 2],
+        ].map(([x = 0, y = 0]) => ({ x: dx + x * c - y * sn, y: 4 + x * sn + y * c }));
+        g.lineStyle(7, COLOUR.ink, 1).strokePoints(pts, true);
+        g.fillStyle(face, 1).fillPoints(pts, true);
+      };
+      card(-0.38, -9, COLOUR.waterBlue);
+      card(0.38, 9, COLOUR.grannyPink);
+      card(0, 0, COLOUR.cloud);
+      g.fillStyle(COLOUR.sunnyGold, 1).fillCircle(0, 4, 7);
+      g.lineStyle(3, COLOUR.ink, 1).strokeCircle(0, 4, 7);
     });
     this._pill = _scene.add.image(0, 0, KEY).setScale(BAKED_SCALE).setDepth(DEPTH);
-    this._text = _scene.add
-      .text(0, 0, '', textStyle('menuBody', COLOUR_HEX.sunnyGold, COLOUR_HEX.ink))
-      .setOrigin(0.5)
-      .setDepth(DEPTH + 1);
     this._ring = _scene.add.graphics().setDepth(DEPTH + 2);
-    this._zone = _scene.add.zone(0, 0, ZONE_W, ZONE_H).setDepth(DEPTH).setInteractive();
+    this._zone = _scene.add.zone(0, 0, 64, 64).setDepth(DEPTH).setInteractive();
     this._zone.on('pointerdown', (p: Phaser.Input.Pointer) => {
       if (this._hold) return;
       claim(p.id);
@@ -99,25 +100,17 @@ export class LineUpPip {
     _scene.input.on('pointerupoutside', this._up);
   }
 
-  /** Places it under the picture at (`x`, `y`) of ring radius `r`, with `owned` of `total`; hidden when `visible` is false. */
-  update(
-    at: { x: number; y: number },
-    r: number,
-    owned: number,
-    total: number,
-    visible: boolean,
-  ): void {
-    const label = `${owned}/${total}`;
-    if (label !== this._shown) {
-      this._shown = label;
-      this._text.setText(label);
+  /** Places it at `at` (its centre and its square press zone); hidden when `visible` is false. */
+  update(at: { x: number; y: number; zone: number }, visible: boolean): void {
+    this._pill.setPosition(at.x, at.y).setVisible(visible);
+    this._ring.setPosition(at.x, at.y).setVisible(visible);
+    this._zone.setPosition(at.x, at.y).setSize(at.zone, at.zone);
+    if (this._zone.input) {
+      this._zone.input.enabled = visible;
+      const area = this._zone.input.hitArea as Phaser.Geom.Rectangle | undefined;
+      area?.setTo(0, 0, at.zone, at.zone);
     }
-    const py = at.y + r + BELOW_PX;
-    this._pill.setPosition(at.x, py).setVisible(visible);
-    this._text.setPosition(at.x, py).setVisible(visible);
-    this._ring.setPosition(at.x, py).setVisible(visible);
-    this._zone.setPosition(at.x, py + (ZONE_H - PILL_H) / 2 - 4);
-    if (this._zone.input) this._zone.input.enabled = visible;
+    const py = at.y;
     const now = this._scene.time.now;
     if (visible) this._hiddenAt = -1;
     else if (this._hiddenAt < 0) this._hiddenAt = now;
@@ -142,17 +135,15 @@ export class LineUpPip {
   /** A swell and back (the old launcher has arrived in the collection): 1.25 over 320 ms. */
   pulse(): void {
     if (this._hold) return;
+    const k = { s: 1 };
     this._scene.tweens.add({
-      targets: this._text,
-      scale: { from: 1, to: PULSE_SCALE },
+      targets: k,
+      s: PULSE_SCALE,
       duration: PULSE_MS / 2,
       yoyo: true,
       ease: 'Quad.Out',
-      onUpdate: () => this._pill.setScale(BAKED_SCALE * this._text.scale),
-      onComplete: () => {
-        this._pill.setScale(BAKED_SCALE);
-        this._text.setScale(1);
-      },
+      onUpdate: () => this._pill.setScale(BAKED_SCALE * k.s),
+      onComplete: () => this._pill.setScale(BAKED_SCALE),
     });
   }
 
@@ -192,7 +183,6 @@ export class LineUpPip {
     this._scene.input.off('pointerup', this._up);
     this._scene.input.off('pointerupoutside', this._up);
     this._pill.destroy();
-    this._text.destroy();
     this._ring.destroy();
     this._zone.destroy();
   }

@@ -28,8 +28,12 @@ const SCREENS: readonly (readonly [number, number])[] = [
 ];
 /** Air kept between any two HUD groups, logical px. */
 const AIR = 8;
-/** The most of the play area above the play line the HUD may cover. */
-const MAX_SHARE = 0.18;
+/**
+ * The most of the play area above the play line the HUD may cover. It was 18% before the money row
+ * (the owner, 2026-12-23: "show the money"): the bag, the gold and the price under the bar add about
+ * three points on the shortest phone.
+ */
+const MAX_SHARE = 0.22;
 /** Upright, the top this many logical px are a phone's notch and the browser's bar. */
 const NOTCH = 56;
 
