@@ -4,6 +4,7 @@ import { CHAIN } from '../../src/scenes/carnival/chain/chain.data';
 import {
   ChainBook,
   linkGold,
+  maxLinksFor,
   reachOf,
   soaked,
   type Spot,
@@ -104,7 +105,41 @@ describe('chain splash: the book', () => {
       spot(i + 1, (i % 8) * 60, Math.floor(i / 8) * 60),
     );
     const { order } = playOut(crowd, 1, 80);
-    expect(order.length).toBeLessThanOrEqual(CHAIN.maxLinks + 8);
+    expect(order.length).toBeLessThanOrEqual(CHAIN.maxLinks.landscape + 8);
     expect(order.length).toBeLessThan(crowd.length);
+  });
+
+  it('caps a chain at seven sideways and five upright, and a row of that many pops whole', () => {
+    expect(maxLinksFor(false)).toBe(7);
+    expect(maxLinksFor(true)).toBe(5);
+    expect(maxLinksFor(true)).toBeLessThan(maxLinksFor(false));
+    for (const portrait of [true, false]) {
+      const cap = maxLinksFor(portrait);
+      const book = new ChainBook(cap);
+      // A row twice the cap long, each neighbour in reach of the last.
+      const row = Array.from({ length: cap * 2 }, (_, i) => spot(i + 1, i * 100));
+      const alive = new Map(row.map((s) => [s.id, s]));
+      const order: number[] = [];
+      const pop = (id: number, now: number): void => {
+        const s = alive.get(id);
+        if (!s) return;
+        alive.delete(id);
+        order.push(id);
+        book.burst(id, s.x, s.y, 80, now);
+      };
+      pop(1, 0);
+      for (let now = 0; now < 5000; now += 16) {
+        for (const r of book.due(now)) {
+          const hit = soaked(r.x, r.y, r.reach, [...alive.values()]);
+          book.soakedBy(
+            r.chain,
+            hit.map((h) => h.id),
+            now,
+          );
+          for (const h of hit) pop(h.id, now);
+        }
+      }
+      expect(order.length).toBe(cap);
+    }
   });
 });

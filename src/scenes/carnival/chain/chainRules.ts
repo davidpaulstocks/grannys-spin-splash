@@ -36,6 +36,11 @@ export function reachOf(size: number, portrait: boolean): number {
   return (size * CHAIN.reachShare + CHAIN.reachPx) * (portrait ? CHAIN.portraitScale : 1);
 }
 
+/** The most pops one shot's chain can reach in an upright or a sideways view. */
+export function maxLinksFor(portrait: boolean): number {
+  return portrait ? CHAIN.maxLinks.portrait : CHAIN.maxLinks.landscape;
+}
+
 /** The creatures a splash of `reach` at (x, y) soaks: every one whose body the ring touches, nearest first. */
 export function soaked<T extends Spot>(
   x: number,
@@ -65,6 +70,10 @@ interface Chain {
 
 export class ChainBook {
   private _nextChain = 1;
+
+  /** `_cap` is the most links a chain may reach (the view's: `maxLinksFor`). */
+  constructor(private readonly _cap: number = CHAIN.maxLinks.landscape) {}
+
   private readonly _chains = new Map<number, Chain>();
   private _ripples: Ripple[] = [];
   /** Creatures a ripple has soaked and that may yet burst: id to the chain and the moment. */
@@ -90,7 +99,7 @@ export class ChainBook {
     c.y = y;
     c.lastAt = now;
     this._chains.set(chain, c);
-    if (c.links < CHAIN.maxLinks) {
+    if (c.links < this._cap) {
       this._ripples.push({ at: now + CHAIN.linkDelayMs, x, y, reach, chain });
       c.ripples++;
     }

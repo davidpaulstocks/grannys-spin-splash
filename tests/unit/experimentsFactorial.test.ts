@@ -3,13 +3,18 @@ import { describe, expect, it, vi } from 'vitest';
 const measure = vi.fn();
 vi.mock('../../src/poki', () => ({ measure: (...a: string[]) => measure(...a) }));
 
-import { BT_EXPERIMENTS, type ExperimentDef } from '../../src/systems/experiments.data';
+import {
+  BT_EXPERIMENTS,
+  BT_FACTOR_DEFS,
+  type ExperimentDef,
+} from '../../src/systems/experiments.data';
 import { assignArm, forcedArms } from '../../src/systems/experiments';
 import * as fb from '../../src/systems/funnelBreakthrough';
 import * as fj from '../../src/systems/funnelJeopardy';
+import * as fv from '../../src/systems/funnelVerb';
 import { ALIVE_MARKS_S } from '../../src/systems/aliveMarks';
 
-/** Every jeopardy event name there is (14), for the budget count. */
+/** Every jeopardy event name there is (13), for the budget count. */
 function jeopardyFunnelCalls(): void {
   fj.heartLost(true);
   fj.heartLost(false);
@@ -20,7 +25,14 @@ function jeopardyFunnelCalls(): void {
   fj.gentleStarted();
   fj.heartGot();
   fj.heartMissed();
-  fj.heartGolden();
+}
+
+/** Every verb event name there is (12), for the budget count. */
+function verbFunnelCalls(): void {
+  fv.resetVerbFunnel();
+  fv.chainMade(99);
+  for (let n = 0; n < fv.PRIZES_NAMED + 3; n++) fv.prizeWon();
+  for (let w = 1; w <= 9; w++) fv.worldStarted(w);
 }
 
 const SEEDS = 20_000;
@@ -49,11 +61,15 @@ describe('the four factors', () => {
       }
     }
   });
-  it('forces several factors from one link', () => {
-    expect(forcedArms('?arm=open:on,fuse:off', BT_EXPERIMENTS)).toEqual({
+  it('forces several factors from one link, dealt or settled', () => {
+    expect(forcedArms('?arm=open:on,fuse:off,chain:off', BT_FACTOR_DEFS)).toEqual({
       open: 'on',
       fuse: 'off',
+      chain: 'off',
     });
+  });
+  it('deals exactly four: chain, prize, simple and jeop (the name budget holds no more)', () => {
+    expect(BT_EXPERIMENTS.map((d) => d.name)).toEqual(['chain', 'prize', 'simple', 'jeop']);
   });
 });
 
@@ -76,6 +92,7 @@ describe('the event names', () => {
     for (const id of fb.PROP_IDS) fb.propUsed(id);
     for (const pace of [0.6, 1, 1.5]) fb.tempoAt30(pace);
     jeopardyFunnelCalls();
+    verbFunnelCalls();
     const names = new Set((measure.mock.calls as string[][]).map((c) => c.join('/')));
     // Each armOf deals once per factor, so the tagged arms of the other side are counted by hand.
     const taggedBothSides = ALIVE_MARKS_S.length * BT_EXPERIMENTS.length;

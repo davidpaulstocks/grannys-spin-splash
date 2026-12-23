@@ -1,7 +1,8 @@
 /**
- * Every number of the carnival's jeopardy (docs/CARNIVAL_JEOPARDY_DESIGN.md): hearts, mercy, the
- * knock-out, heart balloons and the boss's aimed bombs by world. Danger is Heat Orange and Ink;
- * a heart is red with a white glint.
+ * Every number of the carnival's jeopardy (docs/CARNIVAL_JEOPARDY_DESIGN.md, kept to one rule by
+ * docs/CARNIVAL_VERB_DESIGN.md 4.3): three hearts, only what the villain throws takes one, a heart
+ * balloon gives one back. No shield, no golden heart, no coin is ever lost. Danger is Heat Orange
+ * and Ink; a heart is red with a white glint.
  */
 
 export const HEALTH = {
@@ -26,10 +27,6 @@ export const KNOCK_OUT = {
   splatMs: 600,
   /** The free retry presses itself after this long, ms. */
   autoRetryMs: 5000,
-  /** Share of the counter that spills (inside the round's loss cap), and how long the bubbles float, ms. */
-  spillShare: 0.1,
-  spillMs: 4000,
-  spillBubbles: 6,
   /** The rewarded revive is offered only after this much live play in the session, ms. */
   adAfterRunMs: 60000,
   /** The retried boss phase has its bombs this much slower. */

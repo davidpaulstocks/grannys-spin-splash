@@ -8,41 +8,44 @@ import {
   keepBanner,
   keepWord,
 } from '../../src/scenes/carnival/verb/simpleRules';
-import {
-  CHAIN_ARM,
-  PRIZE_ARM,
-  SIMPLE_ARM,
-  VERB_ARMS,
-  verbOnFor,
-} from '../../src/scenes/carnival/verb/verbArms';
+import { VERB_ARMS, verbOnFor } from '../../src/scenes/carnival/verb/verbArms';
 import { WaveFlow } from '../../src/scenes/carnival/waves/WaveFlow';
 import { COMEBACK_WORDS } from '../../src/scenes/carnival/splash.data';
 import { COMBO_WORDS } from '../../src/scenes/carnival/carnival.data';
 
-describe('the verb-design arms', () => {
-  it('are all off with no link, so the carnival runs exactly as before', () => {
-    for (const def of VERB_ARMS) {
-      expect(verbOnFor(def, ''), def.name).toBe(false);
-      expect(verbOnFor(def, '?verb=carnival'), def.name).toBe(false);
-    }
+describe('core loop v2 is the Carnival', () => {
+  it('all three are on for a bare carnival link', () => {
+    for (const arm of VERB_ARMS) expect(verbOnFor(arm, '?verb=carnival'), arm).toBe(true);
   });
 
-  it('each is forced on by its own name, alone', () => {
-    expect(verbOnFor(SIMPLE_ARM, '?verb=carnival&arm=simple:on')).toBe(true);
-    expect(verbOnFor(CHAIN_ARM, '?verb=carnival&arm=simple:on')).toBe(false);
-    expect(verbOnFor(CHAIN_ARM, '?arm=chain:on,prize:on')).toBe(true);
-    expect(verbOnFor(PRIZE_ARM, '?arm=chain:on,prize:on')).toBe(true);
+  it('each can be switched off by its own name, alone', () => {
+    expect(verbOnFor('simple', '?verb=carnival&arm=simple:off')).toBe(false);
+    expect(verbOnFor('chain', '?verb=carnival&arm=simple:off')).toBe(true);
+    expect(verbOnFor('chain', '?verb=carnival&arm=chain:off,prize:off')).toBe(false);
+    expect(verbOnFor('prize', '?verb=carnival&arm=chain:off,prize:off')).toBe(false);
+    expect(verbOnFor('simple', '?verb=carnival&arm=chain:off,prize:off')).toBe(true);
   });
 
-  it('v2 turns all three on, and any one can still be forced off beside it', () => {
-    for (const def of VERB_ARMS) expect(verbOnFor(def, '?arm=v2:on'), def.name).toBe(true);
-    expect(verbOnFor(CHAIN_ARM, '?arm=v2:on,chain:off')).toBe(false);
-    expect(verbOnFor(SIMPLE_ARM, '?arm=v2:on,chain:off')).toBe(true);
-    expect(verbOnFor(SIMPLE_ARM, '?arm=v2:off')).toBe(false);
+  it('v2:off switches all three off, and any one can still be forced on beside it', () => {
+    for (const arm of VERB_ARMS)
+      expect(verbOnFor(arm, '?verb=carnival&arm=v2:off'), arm).toBe(false);
+    expect(verbOnFor('chain', '?verb=carnival&arm=v2:off,chain:on')).toBe(true);
+    expect(verbOnFor('simple', '?verb=carnival&arm=v2:off,chain:on')).toBe(false);
+    expect(verbOnFor('simple', '?verb=carnival&arm=v2:on,simple:off')).toBe(false);
   });
 
   it('live beside the other carnival arms in one link', () => {
-    expect(verbOnFor(SIMPLE_ARM, '?verb=carnival&arm=fuse:on,simple:on,idle:off')).toBe(true);
+    expect(verbOnFor('simple', '?verb=carnival&arm=fuse:on,jeop:off,idle:off')).toBe(true);
+    expect(verbOnFor('simple', '?verb=carnival&arm=fuse:on,simple:off,idle:off')).toBe(false);
+  });
+
+  it('a plain build has no Carnival and no arm: nothing is on without the link, or where test links are off', () => {
+    for (const arm of VERB_ARMS) {
+      expect(verbOnFor(arm, ''), arm).toBe(false);
+      // A build without test links reads an empty address (`pageSearch`), and ignores the link if handed one.
+      expect(verbOnFor(arm, '', false), arm).toBe(false);
+      expect(verbOnFor(arm, '?verb=carnival', false), arm).toBe(false);
+    }
   });
 });
 
@@ -53,11 +56,11 @@ describe('kept simple: what stays on screen', () => {
     for (const w of [...words, 'Mine!', 'Shhh!', 'SINGING!']) expect(keepWord(w), w).toBe(false);
   });
 
-  it('only news about the goal, and the one earned word, takes the banner', () => {
-    for (const b of ['PERFECT!', 'BOSS DOWN!', 'It got away!', 'FREE!', ''])
-      expect(keepBanner(b), b).toBe(true);
-    const cut = ['WAVE 1', 'WAVE CLEAR!', 'BIGGER SPLASH!', 'PHASE 2!', 'BOSS!'];
-    for (const b of [...cut, ...COMBO_WORDS.map((w) => w.word)])
+  it('FREE! is the one celebration word; every other banner is cut', () => {
+    for (const b of ['FREE!', '']) expect(keepBanner(b), b).toBe(true);
+    const cut = ['WAVE 1', 'WAVE CLEAR!', 'WAVE OVER!', 'BIGGER SPLASH!', 'PHASE 2!', 'BOSS!'];
+    const gone = ['PERFECT!', 'BOSS DOWN!', 'It got away!', 'GONG!'];
+    for (const b of [...cut, ...gone, ...COMBO_WORDS.map((w) => w.word)])
       expect(keepBanner(b), b).toBe(false);
   });
 });

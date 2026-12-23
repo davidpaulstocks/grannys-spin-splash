@@ -1,4 +1,4 @@
-/** The heart row, top-right (the mirror of the coin counter): whole hearts, a bubble badge for the shield, a heart that flies to its slot, cracks as one is lost and beats at the last one. */
+/** The heart row, top-right (the mirror of the coin counter): whole hearts, a heart that flies to its slot, cracks as one is lost and beats at the last one. */
 
 import type Phaser from 'phaser';
 
@@ -26,10 +26,8 @@ const SLOTS = 4;
 
 export class HeartHud {
   private readonly _slots: Phaser.GameObjects.Image[] = [];
-  private readonly _badge: Phaser.GameObjects.Image;
   private _hearts: number;
   private _max: number;
-  private _shield = false;
   private _pop = new Map<number, number>();
   private _t = 0;
   /** Ms since a heart broke (the row shudders), and the halves, crumbs and glow of breaking and mending. */
@@ -53,7 +51,6 @@ export class HeartHud {
           .setDepth(DEPTH)
           .setVisible(i < max),
       );
-    this._badge = _scene.add.image(0, 0, HEART_ART.badge).setDepth(DEPTH).setVisible(false);
     this._layout();
   }
 
@@ -102,18 +99,12 @@ export class HeartHud {
       s.setTexture(i < this._hearts ? HEART_ART.full : HEART_ART.empty);
       s.setScale(this._slotScale(i));
     });
-    const first = this.slotPoint(0);
-    this._badge
-      .setVisible(this._shield)
-      .setPosition(first.x - this._size() / 2 - GAP_PX - 14, first.y)
-      .setScale(BAKED_SCALE * 0.9);
   }
 
-  /** Hearts, max and shield now (no animation). */
-  set(hearts: number, max: number, shield: boolean): void {
+  /** Hearts and max now (no animation). */
+  set(hearts: number, max: number): void {
     this._hearts = hearts;
     this._max = max;
-    this._shield = shield;
     this._layout();
   }
 
@@ -190,6 +181,5 @@ export class HeartHud {
 
   destroy(): void {
     for (const s of this._slots) s.destroy();
-    this._badge.destroy();
   }
 }

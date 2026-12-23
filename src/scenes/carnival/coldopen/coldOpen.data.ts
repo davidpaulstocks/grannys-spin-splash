@@ -1,94 +1,104 @@
-/** Every number of the cold open (`?verb=carnival&arm=open:on`): the shot list of strategy F1 and the first prize of F4. */
+/**
+ * Every number of the cold open (`?verb=carnival`, factor `open`): the villain's warning at the start
+ * of a world. He is introduced, he is never beaten here (the owner, 2026-12-22: "this suggests the
+ * boss was defeated... show them peek away in a threatening way, an intro and a WARNING of who you
+ * will face in this world").
+ */
 
-import type { VisitorId } from '../../../entities/visitor/visitor.types';
-import type { DramaRow } from '../rig/drama.data';
+/** How long each beat of the warning lasts, ms. */
+export interface OpenTimes {
+  /** He drops in from the top and lands with a thud (the boss's own entrance at the end of the world). */
+  readonly arriveMs: number;
+  /** He sneers, his name plate is up, then he threatens. */
+  readonly menaceMs: number;
+  /** He flings the caged singer up into its corner. */
+  readonly flingMs: number;
+  /** He backs away by himself, with a look back; the first wave is already on its way. */
+  readonly retreatMs: number;
+  /** His shadow hangs at the edge he left by, then fades. */
+  readonly lingerMs: number;
+}
 
-/** The `open` factor: `off` is today's caging opening, `on` is the match-cut cold open. */
+/** `full`: the first world. `short`: every later world. `repeat`: a world whose warning this session has already shown. */
+export type OpenKind = 'full' | 'short' | 'repeat';
 
-/** Timings, ms of real time unless the name says story time (story time runs slowed after the miss). */
-export const COLD_OPEN = {
-  /** Granny's first arc reaches where it was aimed (and misses behind him) at this story time. */
-  missAtMs: 600,
-  /** Story-time speed from the miss until the player's shot lands. */
-  slowScale: 0.2,
-  /** The pointer must rest on him this long to count as a press. */
-  hoverFireMs: 350,
-  hoverRadiusShare: 0.55,
-  /** A second arc that also stops short and waits (real time). */
-  autoArcAtMs: 3000,
-  /** The last resort: the game fires for a player who never does (real time). */
-  forcedHitAtMs: 6000,
-  /** A later world's short open: the game hits him this soon (real time) if the player has not. */
-  shortHitAtMs: 900,
-  /** The guaranteed shot's flight, and the hit-stop on impact. */
-  hitFlightMs: 170,
-  hitstopMs: 80,
-  /** He leaves; the cage he carried is flung down this long after impact. */
-  fleeMs: 1400,
-  cageDropAfterImpactMs: 700,
-  spinTurns: 1.5,
-  fistShakeMs: 420,
-} as const;
+export const OPEN_TIMES: Readonly<Record<OpenKind, OpenTimes>> = {
+  full: { arriveMs: 550, menaceMs: 1150, flingMs: 550, retreatMs: 900, lingerMs: 1300 },
+  short: { arriveMs: 400, menaceMs: 700, flingMs: 450, retreatMs: 800, lingerMs: 900 },
+  repeat: { arriveMs: 300, menaceMs: 350, flingMs: 350, retreatMs: 500, lingerMs: 600 },
+};
 
-/** Where he is, as shares of the view: frame zero, the hang, and off the top right. */
+/** The most a later world's warning may hold the stage, ms (the owner's limit), and a repeat's. */
+export const SHORT_STAGE_MAX_MS = 2500;
+export const REPEAT_STAGE_MAX_MS = 1600;
+
+/** A splash on him: he flinches for this long (soaked, dizzy), then glares for this long. He never falls. */
+export const FLINCH_MS = 220;
+export const GLARE_MS = 420;
+
+/** Where he is, as shares of the view (x from its left, y from its top). */
 export const POSE = {
-  start: { x: 0.5, y: 0.36 },
-  hold: { x: 0.62, y: 0.32 },
-  exit: { x: 1.35, y: -0.32 },
+  /** Frame zero: already half in view above the stage. */
+  start: { x: 0.5, y: 0.02 },
+  /** Where he lands and holds. */
+  hold: { x: 0.5, y: 0.34 },
+  /** Where he turns for his look back, part of the way out. */
+  peek: { x: 0.74, y: 0.2 },
+  /** Out past the right-hand edge. */
+  exit: { x: 1.3, y: 0.12 },
+  /** Where his dark shape leans back in over that edge once he has gone, its lean (rad), and how far it draws back out as it fades (a share of the view's width). */
+  shadow: { x: 0.955, y: 0.2 },
+  shadowLean: -0.3,
+  shadowSlide: 0.3,
   /** Height as a share of the playing field, and the largest height in px. */
   heightShare: 0.8,
   maxHeightPx: 560,
+  /** His size at the look back and as he leaves (he backs away from the player). */
+  peekScale: 0.74,
+  exitScale: 0.6,
+  /** The laugh's bob (px, cycles a second), its rock (rad), and the share of the menace over which it settles at the end; the wave of his retreat, rad and cycles over the retreat. */
   bobPx: 10,
-  bobPerS: 2.2,
+  bobPerS: 3.2,
+  laughRad: 0.04,
+  settleShare: 0.15,
+  waveRad: 0.11,
+  waveTurns: 2.5,
+  /** The threat's lunge toward the player, and a glare's. */
+  lunge: 0.12,
+  glareLunge: 0.14,
+  /** The share of the menace spent sneering before he threatens. */
+  sneerShare: 0.45,
+  /** The share of the retreat at which he turns and threatens once more, and for how long (shares). */
+  lookBackFrom: 0.42,
+  lookBackTo: 0.72,
+  /** A flinch tips him back this far, rad, and shrinks him this much. */
+  flinchRad: 0.16,
+  flinchSquash: 0.07,
+  /** The fling's swing of his arm, rad. */
+  flingRad: 0.2,
+  /** The dark shape: its opacity, its size against his own, the colour his picture is darkened to, and the shares of the linger at which it is fully up and starts to go. */
+  shadowAlpha: 0.92,
+  shadowScale: 0.7,
+  shadowTint: 0x4a3c78,
+  shadowUpBy: 0.12,
+  shadowHoldTo: 0.6,
 } as const;
 
-/** The crown (his trophy) on the picture, as shares of its size from the centre; the cage under his arm (corner-cage sized, and it travels to the corner when he is hit). */
-export const CROWN_AT = { x: 0.31, y: -0.38 } as const;
+/** The cage under his arm (corner-cage sized), as shares of his picture from its centre, and the arc of its flight to the corner, px. */
 export const CARRIED = { x: -0.3, y: 0.3, lift: 70 } as const;
 
-/** The dust bunnies tumbling from his coat: pictures (real targets after the hit), offsets in his heights. */
-export const BUNNIES: readonly {
-  id: VisitorId;
-  dx: number;
-  dy: number;
-  fall: number;
-  spin: number;
-}[] = [
-  { id: 'bananas', dx: 0.14, dy: 0.46, fall: 0.5, spin: 2.2 },
-  { id: 'rubber_duck', dx: 0.34, dy: 0.34, fall: 0.38, spin: -1.7 },
-  { id: 'bananas', dx: 0.24, dy: 0.66, fall: 0.62, spin: 1.3 },
-];
-export const BUNNY_HEIGHT_SHARE = 0.2;
-export const BUNNY_FALL_CAP = 0.55;
+/** The splash circle on him, as a share of his height: a bomb that reaches it soaks him. */
+export const HIT_RADIUS_SHARE = 0.3;
 
-/** The sunset behind frame zero, and how long it takes to clear after he is hit. */
-export const SUNSET = { tint: 0xff8a3d, alpha: 0.24, clearMs: 1800 } as const;
+/** The sky's menace while he is on the stage, and how long it takes to clear once he turns to go. */
+export const SUNSET = { tint: 0xff8a3d, alpha: 0.24, clearMs: 900 } as const;
 
-/** Granny's arc in the air: its curve's lift (share of the span), droplets and spacing, and speeds. */
-export const ARC_SHOT = {
-  droplets: 16,
-  spacing: 0.032,
-  /** Where along the curve the head is at frame zero, and the curve's reach past the aim point. */
-  headStart: 0.62,
-  lift: 0.34,
-  /** How far the curve bows to the right of its chord, as a share of the span. */
-  bowX: 0.3,
-  /** Share of the crown-to-muzzle span the first arc misses behind him by. */
-  missBehind: 0.16,
-  dropletScale: 1.1,
-  /** The second arc stops this far along the curve and waits there. */
-  stallAt: 0.62,
-} as const;
+/** After the cage lands in its corner (ms after the fling ends): the bars glint, the music is sucked away, the colour drains. */
+export const AFTER_LANDING = { glintMs: 350, suckMs: 500, drainMs: 600, hitstopMs: 110 } as const;
 
-/** The ring that says where to shoot. */
-export const RING = { alpha: 0.85, pulsePerS: 3, scale: 2.4, tint: 0xffc93c } as const;
-
-/** The crown trophy on the blaster: height px and where it sits against the rig's pivot. */
-export const TROPHY = { heightPx: 76, dx: 64, fromBottomPx: 190, hopPx: 16, hopMs: 110 } as const;
-
-/** The first prize (strategy F4): a treat popped, or one given this long after the hit, lends this blaster. */
+/** The first prize (strategy F4), only when no launcher is won (`prize` off): a treat popped, or one given this long after he has gone, lends this blaster. */
 export const PRIZE = {
-  giftAfterImpactMs: 6500,
+  giftAfterMs: 6500,
   giftId: 'trophy',
   lendGunId: 'omega_soaker',
   lendTier: 3,
@@ -96,13 +106,3 @@ export const PRIZE = {
   barHeightPx: 8,
   barColour: 0xffc93c,
 } as const;
-
-/** What the rig plays on the hit and as he leaves (times from impact), on the existing shot-list actions. */
-export const AFTER_HIT: readonly DramaRow[] = [
-  { t: 700, action: 'slam' },
-  { t: 700, action: 'hitstop', p: { ms: 110 } },
-  { t: 700, action: 'shake', p: { big: 1 } },
-  { t: 1050, action: 'glint' },
-  { t: 1200, action: 'suck' },
-  { t: 1300, action: 'drain' },
-];

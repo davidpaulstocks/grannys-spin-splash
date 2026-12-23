@@ -84,7 +84,7 @@ export class CarnivalFire {
     this._space = input.keyboard?.addKey(SPACE_KEY) ?? null;
   }
 
-  /** Sets where bursts are made and the blaster's water colour. */
+  /** Sets where bursts are made, the blaster's water colour and its launcher (again when a new launcher is won mid-world). */
   useWater(water: WaterFx, tint?: number, gunId?: string): void {
     this.water = water;
     if (tint !== undefined) this.bombTint = tint;
@@ -94,6 +94,7 @@ export class CarnivalFire {
     this.launcher = launcherFor({ id: gun.id, rarityRank, powerRating: gun.powerRating });
     // The bomb's own tuned colour is also its splash's, so the two always match.
     this.bombTint = this._look.use({ ...gun, rarityRank });
+    this._lfx?.destroy();
     this._lfx = new LauncherFx(this._scene, this._host);
   }
 

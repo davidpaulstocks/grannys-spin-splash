@@ -120,6 +120,8 @@ describe('one banner at a time', () => {
   it('ranks the boss above a lucky shot above a chain word', () => {
     expect(bannerRank('BOSS DOWN!')).toBeGreaterThan(bannerRank('PERFECT!'));
     expect(bannerRank('PERFECT!')).toBeGreaterThan(bannerRank('WOW!'));
+    // The Great Gong's own word takes the banner from the chain's (they used to land in the same frame).
+    expect(bannerRank('GONG!')).toBeGreaterThan(bannerRank('BIGGER SPLASH!'));
   });
 
   it('a more important banner takes the stage at once; a lesser one waits, a chain word is dropped', () => {

@@ -50,7 +50,6 @@ export class SlingTeach {
     _scene: Phaser.Scene,
     private readonly _fire: CarnivalFire,
     private readonly _state: CarnivalState,
-    private readonly _hero: () => { x: number; y: number } | null = () => null,
   ) {
     // The lesson also teaches the padlock, so the old pointing hand stays away.
     _state.cageTaught = true;
@@ -124,8 +123,6 @@ export class SlingTeach {
   private _target(): { x: number; y: number } | null {
     const lit = this._fire.host.cageTarget?.();
     if (lit) return { x: lit.x, y: lit.y };
-    const hero = this._hero();
-    if (hero) return hero;
     const m = this._fire.host.muzzle();
     let best: { x: number; y: number } | null = null;
     let bestScore = Infinity;
@@ -143,8 +140,10 @@ export class SlingTeach {
   private _update(dtMs: number): void {
     this._clock += dtMs;
     if (!this._pressing) this._idle += dtMs;
+    // The villain's warning has the stage to itself: the lesson waits for the first creatures.
     const want =
       this._state.mode === 'play' &&
+      !this._state.coldOpenHolds &&
       shouldTeach({
         shots: this._fire.shots,
         idleMs: this._idle,

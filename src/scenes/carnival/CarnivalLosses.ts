@@ -1,4 +1,8 @@
-/** What the player loses, softly and funnily: a thief's grab, its getaway, and a boss's missile. Never the end of the run. */
+/**
+ * What the player loses. With hearts on (`jeop`, the Carnival as it is played) the one loss is a heart,
+ * and only the villain's bombs take one: a thief takes nothing and no coin ever leaves the counter.
+ * With hearts off (the old arm) the losses are coins: a thief's grab, its getaway and a boss's missile.
+ */
 
 import { view } from '../../utils/view';
 import {
@@ -13,6 +17,7 @@ import { GOLD_PER_COIN, THIEF_GRAB_DELAY_MS } from './carnival.data';
 import { stealAmount } from './carnivalRules';
 import { cappedLoss, missileCost } from './missileRules';
 import { HitFeedback } from './HitFeedback';
+import { coinsCanBeLost } from './jeopardy/jeopardyRules';
 import { activeJeopardy } from './jeopardy/jeopardyRuntime';
 import { waterSound } from '../../audio/WaterSound';
 import { THIEF_ESCAPE_WORDS } from './reactions.data';
@@ -25,8 +30,9 @@ export class CarnivalLosses {
 
   constructor(private readonly _c: HitCtx) {}
 
-  /** A thief arrives: it takes its share of the counter only if it is left alone for a moment. */
+  /** A thief arrives: it takes its share of the counter only if it is left alone for a moment, and never while hearts are on. */
   steal(t: CarnivalTarget): void {
+    if (!coinsCanBeLost(activeJeopardy() !== null)) return;
     this._c.fx.scene.time.delayedCall(THIEF_GRAB_DELAY_MS, () => {
       if (t.alive && t.state === 'live') this._grab(t);
     });

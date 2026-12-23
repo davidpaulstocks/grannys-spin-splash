@@ -1,7 +1,7 @@
 /**
  * What the `simple` arm keeps on screen (pure, unit-tested; docs/CARNIVAL_VERB_DESIGN.md "Simplicity
- * audit"). The game is one verb and one goal: a floating word survives only if it is a number, a banner
- * only if it is news about the goal, and a wave runs straight into the next with no ceremony between.
+ * audit"). The game is one verb and one goal: a floating word survives only if it is a number, the
+ * one celebration word is FREE!, and a wave runs straight into the next with no ceremony between.
  */
 
 import { WAVE_BEATS } from '../waves/waveThemes.data';
@@ -9,8 +9,12 @@ import { WASH } from '../waves/waveWash.data';
 
 /** A coin pop or a chain count: '+12', '-30', 'x7'. Everything else that floats is an English word. */
 const NUMBER = /^[+\-x]\d[\d,]*$/;
-/** The banners that are about the one goal (the villain and the cage) or the one honest skill word. */
-const KEPT_BANNERS = /^(PERFECT|BOSS DOWN|It got away|FREE)/;
+/**
+ * The one word that survives: FREE!, the celebration of the goal reached. PERFECT!, BOSS DOWN! and
+ * "It got away!" went too (the owner, 2026-12-22: all of the design's cuts): a villain falling off
+ * the stage and a cage still locked are pictures, and nothing here needs reading to be played.
+ */
+const KEPT_BANNERS = /^FREE/;
 
 /** Whether a floating word still shows when the screen is kept simple. */
 export function keepWord(text: string): boolean {

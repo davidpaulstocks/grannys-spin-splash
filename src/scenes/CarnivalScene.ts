@@ -10,7 +10,7 @@ import { BAKED_SCALE } from '../utils/bake';
 import { CarnivalBoss } from './carnival/CarnivalBoss';
 import { bossDefIdFor } from './carnival/bosses/placeBossRules';
 import type { ExtrasView } from './carnival/CarnivalExtras';
-import { CAGING, DRAMA_CAST } from './carnival/rig/drama.data';
+import { DRAMA_CAST } from './carnival/rig/drama.data';
 import { bossHost } from './carnival/sceneHosts';
 import { ArcStage } from './carnival/ArcStage';
 import { BAND_FLOOR_BY_LOCKS } from './carnival/arc.data';
@@ -27,8 +27,10 @@ import { railsOn } from './carnival/rails/railsArm';
 import { railsRetreat } from './carnival/waves/waveBetween';
 import { arcFrame } from './carnival/arcFrame';
 import { makeRails, spawnsHeld } from './carnival/sceneParts';
+import { formed } from './carnival/waves/formations';
 import { waveShowFor } from './carnival/waves/waveShowFor';
 import { wrapUpFor, type WrapUp } from './carnival/win/wrapUp';
+import { keepFreed } from './carnival/resume';
 import { nextPlaceId } from './carnival/freed/freedRules';
 
 const SPEED_UP_FIRST_S = 0.5;
@@ -95,7 +97,7 @@ export class CarnivalScene extends CarnivalBase {
         });
     const spec = this._director.spec;
     for (const id of spawnsHeld(this._boss, this._cage) ? [] : out.spawns) {
-      const t = field.spawn(id, {
+      const t = formed(field, id, {
         speedScale: spec.speedScale * pace,
         hpScale: spec.hpScale,
         inside: s.runMs < 700 && !s.live,
@@ -154,6 +156,7 @@ export class CarnivalScene extends CarnivalBase {
       { state: this.state, arc: this._arc, cage: this._cage, drama: this._drama },
       this._coldOpen?.arcClockMs(),
       dt,
+      this._director.phase === 'calm' || this._boss?.state === 'intro',
     );
   }
 
@@ -227,9 +230,10 @@ export class CarnivalScene extends CarnivalBase {
     carnivalEnded();
     s.bossTries = won ? 0 : s.bossTries + 1;
     if (won) {
+      keepFreed(this._placeId);
       this._freed ??= wrapUpFor(this, this._placeId, () => this._fx);
       this._freed.show(s.roundGold, nextPlaceId(this._placeId));
-    } else this._results.show(Math.max(0, s.roundGold - s.roundLost), won, s.best);
+    } else this._results.show(this._arc?.broken ?? 0, s.round);
   }
 
   /** The wrap-up is over: on to the next world (a new caged creature waits there); at the last, a harder round here. */
@@ -252,10 +256,8 @@ export class CarnivalScene extends CarnivalBase {
     startNextRound(s, s.bossTries > 0);
     this._coldOpen?.destroy();
     this._coldOpen = null;
-    this._arc = this._remakeArc();
-    this._cage?.reset();
-    this._drama?.reset();
-    this._drama?.play(CAGING);
+    // A villain who got away is met again with the cage as it stands: a padlock once broken stays broken.
+    if (s.bossTries === 0) this._freshCage();
     s.mode = 'play';
     this._combo.chain = 0;
     this._fire.down = this.input.activePointer.isDown;

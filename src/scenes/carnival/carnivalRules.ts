@@ -101,8 +101,3 @@ export function seatCharges(level: number, seats: number = BAND_SEATS): number[]
     Math.min(1, Math.max(0, (level * seats - i) / 1.5)),
   );
 }
-
-/** The results word: always kind, a notch brighter for more gold. */
-export function resultsWord(gold: number): string {
-  return gold >= 4000 ? 'Amazing shooting!' : 'Nice shooting!';
-}

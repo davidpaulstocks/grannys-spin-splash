@@ -1,4 +1,4 @@
-/** The jeopardy's pictures, baked once: hearts (red with a white glint), the empty and cracked heart, the heart balloon, the bubble shield and the spill bubble. */
+/** The jeopardy's pictures, baked once: hearts (red with a white glint), the empty and cracked heart, the heart balloon, the orange danger sign, the custard and the edge glow. */
 
 import type Phaser from 'phaser';
 
@@ -10,9 +10,6 @@ export const HEART_ART = {
   empty: 'jeop_heart_empty',
   cracked: 'jeop_heart_cracked',
   balloon: 'jeop_balloon',
-  bubble: 'jeop_bubble',
-  badge: 'jeop_badge',
-  spill: 'jeop_spill',
   /** The orange "danger" sign of a bomb aimed at Granny. */
   warn: 'jeop_warn',
   /** A custard splat (the pie that hits the blaster). */
@@ -24,9 +21,6 @@ export const HEART_ART = {
 /** Half the baked heart's size, px (the heart itself is about this wide). */
 export const HEART_HALF = 34;
 const BALLOON_HALF = 90;
-const BUBBLE_HALF = 128;
-const BADGE_HALF = 24;
-const SPILL_HALF = 44;
 const WARN_HALF = 34;
 const WARN_R = 30;
 const CUSTARD_HALF = 70;
@@ -98,17 +92,6 @@ export function bakeHeartArt(scene: Phaser.Scene): void {
     fullHeart(g, 48, 4);
     g.fillStyle(COLOUR.ink, 1).fillTriangle(-6, 40, 6, 40, 0, 32);
   });
-  bakeGraphics(scene, HEART_ART.bubble, BUBBLE_HALF, (g) => {
-    g.fillStyle(COLOUR.waterBlue, 0.22).fillCircle(0, 0, 120);
-    g.lineStyle(6, COLOUR.cloud, 0.8).strokeCircle(0, 0, 120);
-    g.fillStyle(0xffffff, 0.55).fillEllipse(-48, -62, 46, 24);
-    g.fillStyle(0xffffff, 0.35).fillCircle(60, -40, 7);
-  });
-  bakeGraphics(scene, HEART_ART.badge, BADGE_HALF, (g) => {
-    g.fillStyle(COLOUR.ink, 1).fillCircle(0, 0, 21);
-    g.fillStyle(COLOUR.waterBlue, 0.9).fillCircle(0, 0, 17);
-    g.fillStyle(0xffffff, 0.85).fillEllipse(-6, -7, 9, 5);
-  });
   bakeGraphics(scene, HEART_ART.warn, WARN_HALF, (g) => {
     g.fillStyle(COLOUR.ink, 1).fillCircle(0, 0, WARN_R);
     g.fillStyle(COLOUR.heatOrange, 1).fillCircle(0, 0, WARN_R - 4);
@@ -139,13 +122,5 @@ export function bakeHeartArt(scene: Phaser.Scene): void {
         EDGE_H * 2 - inset * 2 - EDGE_BAND,
       );
     }
-  });
-  bakeGraphics(scene, HEART_ART.spill, SPILL_HALF, (g) => {
-    g.fillStyle(COLOUR.waterBlue, 0.3).fillCircle(0, 0, 38);
-    g.lineStyle(4, COLOUR.cloud, 0.9).strokeCircle(0, 0, 38);
-    g.fillStyle(COLOUR.ink, 1).fillCircle(0, 2, 19);
-    g.fillStyle(COLOUR.sunnyGold, 1).fillCircle(0, 2, 16);
-    g.lineStyle(3, shade(COLOUR.sunnyGold, 0.7), 1).strokeCircle(0, 2, 10);
-    g.fillStyle(0xffffff, 0.7).fillEllipse(-22, -22, 12, 6);
   });
 }

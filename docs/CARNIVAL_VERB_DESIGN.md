@@ -470,6 +470,37 @@ On `verb-design` (not pushed), with `main` as it stood late on 22 December merge
 
 ---
 
+## 11. Adopted (22 December 2026, evening, branch `v2adopt`)
+
+The owner played `?verb=carnival&arm=v2:on` ("plays great, feels fun") and decided: **go with all of this document's recommendations**. This section records what that changed in the code; sections 0 to 10 above are kept as written, so where they say "off by default", "not fixed" or "for the owner to decide", this section wins.
+
+### 11.1 Core loop v2 is the Carnival
+
+- `chain`, `prize` and `simple` are **on** for every `?verb=carnival` link. They are now factors like the others (`src/systems/btFactors.ts`, definitions in `experiments.data.ts`; `verb/verbArms.ts` reads `btOn(...)` and caches it). `?arm=chain:off`, `prize:off`, `simple:off` switch one off; `?arm=v2:off` switches all three off (one named beside it still wins for itself: `?arm=v2:off,chain:on`).
+- **The factorial a fit test deals is now `chain`, `prize`, `simple`, `jeop`** (`BT_EXPERIMENTS`), as section 7.1 proposed. `open`, `tempo` and `fuse` are settled (`BT_SETTLED`): the cold open and the tempo lock are on for everyone and the static fixtures are off; a test link can still force them, but `?bt=deal` and `BT_TEST` no longer deal them. Four dealt factors is also the most the event-name budget holds (each costs two names a survival mark).
+- What every Carnival player gets when nothing is forced or dealt is one table, `CARNIVAL_ARMS`: chain, prize, simple, jeop, open and tempo on; fuse off.
+
+**What a plain build does.** A plain `npm run build` (the zip that goes to Poki) has no test links: `pageSearch()` is empty there, `carnivalLink` answers null, and `BootScene` starts the Carnival only for that link. So **a plain build cannot reach the Carnival at all**: it launches the Colour-In Tour as before, and every Carnival factor reads `off` there (`PLAIN_BUILD_ARM`) with nothing asking. Nothing in this branch changes that. Putting the Carnival in front of Poki's players takes two switches, both the owner's call and neither built:
+
+1. **A launch switch** (none exists): `BootScene` must start `CarnivalScene` without the link. If it is made inside `carnivalLink` (the one place that says "the Carnival is the game"), the factors follow by themselves and everyone gets `CARNIVAL_ARMS`.
+2. **`BT_TEST`** in `experiments.data.ts`: `true` deals `chain`, `prize`, `simple` and `jeop` at 50% each (the factorial of section 7.1, with `open` and `tempo` on and `fuse` off for everyone) and reports each player's arms; `false` with the launch switch gives every player the whole of core loop v2 with hearts.
+
+Tests: `tests/unit/btArmsWiring.test.ts` (the link, forcing, `v2`, dealing, the plain build, a fit-test build), `verbSimple.test.ts`, `experimentsFactorial.test.ts` (the four dealt factors are independent and inside the name budget).
+
+### 11.2 What was built on the branch
+
+- **Coins are score only.** Hearts are three; only a villain, the boss or a minion takes one (no shield, no golden heart, no coin spill, thefts or missile coin costs); a heart balloon heals; a gold revive once a world and the green auto-retry stay. PERFECT!, BOSS DOWN! and "It got away!" are cut (FREE! remains only as the `win:off` fallback).
+- **Launchers: three a world** (one per padlock, `prize/`; 75 of 78, the last three at the Finale). The lent golden blaster goes once the first launcher is won; a save that owns blasters is given the next un-owned in ladder order.
+- **Faults of section 1.5**: no hit on the villain's touch-down, no WAVE banner over the opening, a desktop hover never fires, the world is not dimmed while a padlock is lit, no "no" bubble on the boss, the Great Gong's word outranks BIGGER SPLASH!. The boss entrance is one thing at a time (the band slips away, his shadow looms over an empty stage, he lands in the pose his cold open used); a lost boss keeps the padlocks already broken (the `win` gloat replaces the lost-boss beat; with `win:off` he leaves upright and the cage stands as it was).
+- **Chain caps** 7 sideways and 5 upright (`maxLinksFor`); a chain only pops creatures wholly in view. **Formations** (`waves/formations.ts`, `formationRules.ts`): with chain on, a wave's creatures arrive as whole groups that move in step and are hurried onto the stage (a row or fan for bombs, a line for a piercer, a crowd for a puddle or lob), and waves throw 1.5 times as many, in whole groups.
+- **Cold open** (`coldopen/`): the villain arrives with menace, snatches the singer, leaves by himself with a look back, the small cage stays in the corner and wave 1 begins; a splash only makes him flinch and glare; a tap skips; shorter on repeats and later worlds. The boss at the end echoes the pose.
+
+### 11.3 Resume
+
+A freed world is saved (`carnival/resume.ts`: `keepFreed` records three stars, so `isPassed` and `nextPlace` agree). A launch starts at `nextPlace(save)` with its cold open, not the Garden, unless a `?place=` names one. The teaching hand shows only while no world has ever been freed. Not changed: a plain build still cannot reach the Carnival (11.1).
+
+---
+
 ## Appendix: sources
 
 Read by research helpers on 22 December 2026 unless marked; quotations are as returned to them and should be checked before being used anywhere public.
