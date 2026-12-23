@@ -1,3 +1,9 @@
+/**
+ * Which picture stands for a launcher on a screen. Art is passed daily, so the examples are picked
+ * at run time from the data (a launcher passed, a passed one that used to borrow, one not passed),
+ * and a check whose example does not exist today skips.
+ */
+
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -18,52 +24,61 @@ const loaded =
 const everything = (): boolean => true;
 const nothing = (): boolean => false;
 
+/** A launcher passed today, one passed that used to borrow another's pictures, and those not passed. */
+const READY = Object.keys(NEW_LAUNCHER_ART)[0];
+const BORROWER = LAUNCHER_CATALOG.find((r) => r.isNew && r.artReady);
+const NOT_READY = LAUNCHER_CATALOG.filter((r) => !r.artReady);
+
 describe('the picture that stands for a launcher on a screen', () => {
-  it('is its card once its new art is in and the card is loaded', () => {
-    expect(showcaseKey('squirter', loaded('launcher_card_squirter'))).toBe(
-      'launcher_card_squirter',
-    );
-    expect(showcaseKey('squirter', everything)).toBe('launcher_card_squirter');
-  });
+  it.skipIf(READY === undefined)(
+    'is its card once its new art is in and the card is loaded, its hero where shown large',
+    () => {
+      const id = READY as string;
+      const card = `launcher_card_${id}`;
+      expect(showcaseKey(id, loaded(card))).toBe(card);
+      expect(showcaseKey(id, everything)).toBe(card);
+      expect(showcaseKey(id, everything, true)).toBe(`launcher_hero_${id}`);
+      expect(showcaseKey(id, loaded(card), true)).toBe(card);
+      expect(showcaseKey(id, nothing)).toBe(sideKey(id));
+    },
+  );
 
-  it('is its hero picture where it is shown large, its card until the hero is in', () => {
-    expect(showcaseKey('squirter', everything, true)).toBe('launcher_hero_squirter');
-    expect(showcaseKey('squirter', loaded('launcher_card_squirter'), true)).toBe(
-      'launcher_card_squirter',
-    );
-  });
+  it.skipIf(BORROWER === undefined)(
+    "is a borrower's old picture while its card loads, then its own card",
+    () => {
+      const r = BORROWER;
+      if (!r) return;
+      expect(showcaseKey(r.id, nothing)).toBe(sideKey(r.id));
+      expect(sideKey(r.id)).toBe(sideKey(r.artId));
+      expect(showcaseKey(r.id, everything)).toBe(`launcher_card_${r.id}`);
+    },
+  );
 
-  it("is today's picture while the card loads (a borrower's: the picture it borrows)", () => {
-    expect(showcaseKey('squirter', nothing)).toBe(sideKey('squirter'));
-    expect(showcaseKey('rocking_chair_flinger', nothing)).toBe('gun_cricket_bat_blaster');
-    expect(showcaseKey('rocking_chair_flinger', everything)).toBe(
-      'launcher_card_rocking_chair_flinger',
-    );
-  });
-
-  it("is always today's picture for a launcher whose new art is not in, whatever is loaded", () => {
-    for (const r of LAUNCHER_CATALOG.filter((x) => !x.artReady)) {
-      expect(showcaseKey(r.id, everything), r.id).toBe(sideKey(r.id));
-      expect(showcaseKey(r.id, everything, true), r.id).toBe(sideKey(r.id));
-      expect(prizeWaitsFor(r.id), r.id).toBe(sideKey(r.id));
-      expect(showcaseToFetch(r.id, nothing), r.id).toBeNull();
-    }
-  });
+  it.skipIf(NOT_READY.length === 0)(
+    "is always today's picture for a launcher whose new art is not in, whatever is loaded",
+    () => {
+      for (const r of NOT_READY) {
+        expect(showcaseKey(r.id, everything), r.id).toBe(sideKey(r.id));
+        expect(showcaseKey(r.id, everything, true), r.id).toBe(sideKey(r.id));
+        expect(prizeWaitsFor(r.id), r.id).toBe(sideKey(r.id));
+        expect(showcaseToFetch(r.id, nothing), r.id).toBeNull();
+        expect(isShowcaseArt(r.id, `launcher_card_${r.id}`), r.id).toBe(false);
+      }
+    },
+  );
 
   it('knows a card or hero from a side picture, and what is still to fetch', () => {
-    expect(isShowcaseArt('slime_slinger', 'launcher_card_slime_slinger')).toBe(true);
-    expect(isShowcaseArt('slime_slinger', 'launcher_hero_slime_slinger')).toBe(true);
-    expect(isShowcaseArt('slime_slinger', sideKey('slime_slinger'))).toBe(false);
-    expect(isShowcaseArt('splashjr', 'launcher_card_splashjr')).toBe(false);
-    expect(showcaseToFetch('slime_slinger', nothing)?.path).toBe(
-      'sprites/launchers/slime_slinger/card.webp',
-    );
-    expect(showcaseToFetch('slime_slinger', nothing, true)?.path).toBe(
-      'sprites/launchers/slime_slinger/hero.webp',
-    );
-    expect(showcaseToFetch('slime_slinger', everything)).toBeNull();
-    for (const id of Object.keys(NEW_LAUNCHER_ART))
+    for (const id of Object.keys(NEW_LAUNCHER_ART)) {
+      expect(isShowcaseArt(id, `launcher_card_${id}`), id).toBe(true);
+      expect(isShowcaseArt(id, `launcher_hero_${id}`), id).toBe(true);
+      expect(isShowcaseArt(id, sideKey(id)), id).toBe(false);
+      expect(showcaseToFetch(id, nothing)?.path, id).toBe(`sprites/launchers/${id}/card.webp`);
+      expect(showcaseToFetch(id, nothing, true)?.path, id).toBe(
+        `sprites/launchers/${id}/hero.webp`,
+      );
+      expect(showcaseToFetch(id, everything), id).toBeNull();
       expect(prizeWaitsFor(id), id).toBe(`launcher_card_${id}`);
+    }
   });
 });
 
