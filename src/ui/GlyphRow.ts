@@ -48,7 +48,7 @@ export function bakeGlyph(
   return key;
 }
 
-/** A baked glyph's advance (its width plus the letter spacing), logical px (0 if it was never baked). */
+/** A baked glyph's advance (its measured width plus the letter spacing), logical px; 0 before it is baked. */
 export function glyphAdvance(key: string): number {
   return ADVANCES.get(key) ?? 0;
 }

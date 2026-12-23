@@ -101,6 +101,10 @@ export interface LauncherRow {
    * have a launcher and a blaster picture, an older launcher's for the twelve new.
    */
   readonly artId: string;
-  /** True once its three new pictures (card, rig, projectile) are cut and reviewed. */
+  /**
+   * True once its new pictures (card, rig, projectile) are cut and have passed the identity gate:
+   * exactly the ids of `NEW_LAUNCHER_ART` (launchers/art/newArt.data.ts). It then wears its own
+   * pictures everywhere, a new launcher's borrowed `artId` included.
+   */
   readonly artReady: boolean;
 }

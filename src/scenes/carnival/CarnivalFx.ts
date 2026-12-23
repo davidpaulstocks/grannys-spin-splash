@@ -13,6 +13,7 @@ import { coinArrived } from './music/active';
 import { WaterFx } from './water/WaterFx';
 import { WordStage } from './words/WordStage';
 import { CONFETTI, TRAIL_LIFE, makePool, type Particle } from './fxPool';
+import { FrameBudget } from './fxBudget';
 import { DROPLET_CAP, KICK_SHAKE, KICK_SHAKE_BIG, KICK_SHAKE_MS, RING_CAP } from './carnival.data';
 import { keepWord } from './verb/simpleRules';
 import { simpleOn } from './verb/verbArms';
@@ -34,6 +35,8 @@ export class CarnivalFx {
   coinHome: (() => { x: number; y: number } | null) | null = null;
   onCoinArrive: (() => void) | null = null;
   private readonly _lowPower = LOW_POWER;
+  /** What one frame's hits may start between them (`fxBudget.ts`): many hits in a frame share. */
+  private readonly _budget = new FrameBudget();
 
   constructor(private readonly _scene: Phaser.Scene) {
     this.water = new WaterFx(_scene);
@@ -87,7 +90,7 @@ export class CarnivalFx {
 
   /** A burst of water droplets from (x, y); `power` scales how many, how far, how big. */
   splash(x: number, y: number, count: number, power = 1, tint?: number): void {
-    const n = this._lowPower ? Math.ceil(count / 2) : count;
+    const n = this._budget.take('drops', this._lowPower ? Math.ceil(count / 2) : count);
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2;
       const sp = (160 + Math.random() * 380) * power;
@@ -105,7 +108,7 @@ export class CarnivalFx {
 
   /** Coloured paper. */
   confetti(x: number, y: number, count: number): void {
-    const n = this._lowPower ? Math.ceil(count / 2) : count;
+    const n = this._budget.take('drops', this._lowPower ? Math.ceil(count / 2) : count);
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2;
       const sp = 220 + Math.random() * 420;
@@ -124,6 +127,7 @@ export class CarnivalFx {
 
   /** A ring that swells and fades. */
   ring(x: number, y: number, scale = 1, tint: number = COLOUR.cloud): void {
+    if (this._budget.take('rings', 1) === 0) return;
     this._emit(this._rings, x, y, { max: 0.38, s0: 0.2 * scale, s1: 1.6 * scale, tint });
   }
 
@@ -134,7 +138,8 @@ export class CarnivalFx {
 
   /** `n` coins burst out of (x, y) and fly to the counter. */
   coins(x: number, y: number, n: number): void {
-    this.coinFx.burst(x, y, n);
+    const got = n > 0 ? this._budget.take('coins', n) : 0;
+    if (got > 0 || n <= 0) this.coinFx.burst(x, y, got);
   }
 
   /** A shower of coins falling from the top across the screen (the boss's defeat). */
@@ -164,6 +169,7 @@ export class CarnivalFx {
 
   /** Steps every particle by `dt` real seconds. */
   update(dt: number): void {
+    this._budget.reset();
     this.water.update(dt);
     this._step(this._drops, dt);
     this._step(this._rings, dt);

@@ -6,6 +6,29 @@
 export type FrameId = 'a' | 'b' | 'c';
 /** Where the band is tied in a frame: [leftX, leftY, rightX, rightY] as shares of the picture. */
 export type Ties = readonly [number, number, number, number];
+/** A point of the picture, [x, y] as shares of it. */
+export type Seat = readonly [number, number];
+
+/**
+ * A launcher painted as three frames: where each frame's band is tied, and the room above the rest
+ * frame. The new art (launchers/art/newArtRules.ts) also says where its pictures are, which frames it
+ * has above the rest frame, and where its shot leaves the picture as the frames cross.
+ */
+export interface LauncherStates {
+  readonly gunId: string;
+  /** Room above the rest frame's own top, as a share of the picture's height. */
+  readonly top: number;
+  /** The band's ties in frames a, b and c; null for a launcher with no band. */
+  readonly ties: readonly [Ties, Ties, Ties] | null;
+  /** A frame's texture key and path (absent: the old frames', `launcherFrame`). */
+  readonly pic?: (frame: FrameId) => { key: string; path: string };
+  /** The frames painted above the rest frame (absent: b and c). */
+  readonly upper?: readonly FrameId[];
+  /** Where the shot leaves the picture at blends `drawn` and `released` (absent: the old fixed muzzle). */
+  readonly muzzle?: (drawn: number, released: number) => Seat;
+  /** A giant's tiny Granny at the controls: her point and her height against the launcher's (absent: hands hold it). */
+  readonly granny?: { readonly at: Seat; readonly share: number };
+}
 
 export const FRAMES = {
   /** The drawn frame comes in once the eased pull passes `drawnOn`, and goes again under `drawnOff`. */

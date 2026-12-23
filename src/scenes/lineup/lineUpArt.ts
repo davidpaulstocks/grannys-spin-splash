@@ -9,21 +9,19 @@ import type Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../../assets/keys';
 import { fetchGunArt } from '../../entities/gun/gunArtLoader';
-import {
-  artIdOf,
-  launcherCardKey,
-  launcherCardPath,
-  rowOf,
-} from '../carnival/launchers/catalogRules';
+import { newArtCard } from '../carnival/launchers/art/newArtRules';
+import { artIdOf } from '../carnival/launchers/catalogRules';
 import { sideKey } from '../carnival/launchers/launcherDefs';
 
 /** The best picture of `id` already loaded in `scene`, or null. */
 export function pictureKey(scene: Phaser.Scene, id: string, big: boolean): string | null {
   const tx = scene.textures;
-  const card = launcherCardKey(id);
-  if (rowOf(id)?.artReady && tx.exists(card)) return card;
-  const hero = SPRITE_KEYS.gunHero(artIdOf(id));
-  if (big && tx.exists(hero)) return hero;
+  const hero = newArtCard(id, true);
+  if (big && hero && tx.exists(hero.key)) return hero.key;
+  const card = newArtCard(id);
+  if (card && tx.exists(card.key)) return card.key;
+  const gunHero = SPRITE_KEYS.gunHero(artIdOf(id));
+  if (big && !card && tx.exists(gunHero)) return gunHero;
   const side = sideKey(id);
   return tx.exists(side) ? side : null;
 }
@@ -41,9 +39,9 @@ export class LineUpArt {
     const side = ids.filter((id) => !s.textures.exists(sideKey(id))).map(artIdOf);
     if (side.length > 0) fetchGunArt(s, side, onArrived);
     if (bigId === null) return;
-    const row = rowOf(bigId);
-    const [key, path] = row?.artReady
-      ? [launcherCardKey(bigId), launcherCardPath(bigId)]
+    const art = newArtCard(bigId, true);
+    const [key, path] = art
+      ? [art.key, art.path]
       : [SPRITE_KEYS.gunHero(artIdOf(bigId)), SPRITE_KEYS.gunHeroPath(artIdOf(bigId))];
     if (s.textures.exists(key) || this._asked.has(key)) return;
     this._asked.add(key);

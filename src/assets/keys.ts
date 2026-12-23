@@ -73,6 +73,9 @@ export const SPRITE_KEYS = {
   /** public/sprites/ui/<id>.webp: the six map objects (chests, watering can, map coin and star, signpost). Fetched on demand. */
   mapObject: (id: string): string => `map_object_${id}`,
   mapObjectPath: (id: string): string => `sprites/ui/${id}.webp`,
+  /** public/sprites/ui/padlock2/<id>.webp: the Carnival's premium padlock (dull, gold, open, piece_1..6, gem_1..3; docs/PADLOCK_ART.md). */
+  padlock2: (id: string): string => `ui_padlock2_${id}`,
+  padlock2Path: (id: string): string => `sprites/ui/padlock2/${id}.webp`,
 } as const;
 
 export const AUDIO_KEYS = {} as const;
