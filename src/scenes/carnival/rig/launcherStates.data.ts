@@ -22,4 +22,10 @@ export const LAUNCHER_STATES: Readonly<Record<string, readonly [number, number]>
   mega_cannon: [0, 0.5],
   volcano_blaster: [0, 0.5],
   unicorn_sparkler: [0, 0.5],
+  kraken_cannon: [0, 0.5],
+  star_pony: [0.001, 0.499],
+  robo_rex: [0, 0.499],
+  phoenix_fury: [0.005, 0.5],
+  snake_blaster: [0, 0.498],
+  chicken_egg_blaster: [0.005, 0.502],
 };

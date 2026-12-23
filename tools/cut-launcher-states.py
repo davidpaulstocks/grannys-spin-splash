@@ -11,10 +11,16 @@ so swapping frames never moves the hands. Each webp is kept under 35 KB.
 No white is left behind: the paper is cut away from the tile's edge inwards, enclosed gaps (inside a ring, a frame,
 a bangle) are opened when dark outline bounds them and they are as pale and flat as paper, the same gaps in all
 three frames, and edge pixels take the colour of the ink beside them and only as much cover as they are dark, so
-no pale fringe shows on a dark background. tools/launcher-state-fixes.json names what the rules get wrong, with
+no pale fringe shows on a dark background. The finished frames then go through the halo shave of
+tools/clean-launcher-whites.py (the cleaner of the single pictures), and its gap rule is printed as a second
+opinion ("look at frame b: ..."). tools/launcher-state-fixes.json names what the rules get wrong, with
 every x and y a share of the finished frame (read them off a review sheet):
 {"<id>": {"open": [[x, y], ...], "keep": [[x, y], ...], "ties": "top" | [lx, ly, rx, ry] | {"a": [...], "b": ...}}}
 "open" and "keep" name enclosed patches to cut out or leave (a ring of mist is not ink; a white body is not paper);
+a third value, [x, y, "b"], names the patch in that frame only (a gap that closes only when the launcher is drawn);
+"area": [[x0, y0, x1, y1], ...] (or with a frame letter as a fifth value) is openwork: every flat white patch
+whose middle is in the box is cut out, however small (filigree, the spokes of a gear, the inside of a hook);
+"looked": true says the second opinion has been read for this launcher and what it still names is paint;
 "ties" says where the band is tied when the tips found are wrong: "top" is one cord from the top of the picture
 (a launcher that throws from one cup while something else sticks out beside it), four numbers are the two ties.
 Also writes src/scenes/carnival/rig/launcherStates.data.ts (headroom and muzzle of each launcher cut so far)
@@ -24,6 +30,7 @@ and launcherStateForks.data.ts (where the band is tied in each frame).
 name with -dark and -grey before the extension (plain, for looking for white bits). Look at them every time.
 Fast: numpy and scipy throughout, no per-pixel Python (about a second a launcher)."""
 import argparse
+import importlib.util
 import io
 import json
 import os
@@ -38,6 +45,18 @@ if site.getusersitepackages() not in sys.path:
 import numpy as np  # noqa: E402
 from PIL import Image, ImageDraw  # noqa: E402
 from scipy import ndimage  # noqa: E402
+
+# The cleaner the single launcher pictures go through (tools/clean-launcher-whites.py). Here it shaves the last
+# light halo off every finished frame, and its gap rule is a second opinion: what it would still open is printed,
+# never cut, because it judges one picture alone (a hole in one frame and not the next would flicker) and it takes
+# a white dial or a flower on a sleeve for paper. Name the true ones in the fixes file.
+_spec = importlib.util.spec_from_file_location(
+    "clean_whites", os.path.join(os.path.dirname(os.path.abspath(__file__)), "clean-launcher-whites.py")
+)
+_clean = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_clean)
+SECOND_MIN = 30  # the second opinion speaks of patches at least this many px
+SECOND_NEAR = 0.05  # and is silent about one this near a point named in the fixes file (share of the frame)
 
 OUT = "public/sprites/rig/launchers"
 ART_TS = "src/scenes/carnival/rig/launcherStates.data.ts"
@@ -54,9 +73,11 @@ CORD = 0.03  # a one-cord band's two ties sit this far either side of the cup's 
 GAP_MIN, GAP_RING, INK, GAP_PALE, GAP_FLAT = 36, 0.5, 110, 241, 4.2
 GAP_SMALL, GAP_RING_SMALL = 100, 0.7
 SEED_REACH = 34  # a named point picks the enclosed patch it is on, or the nearest within this many px
+AREA_MIN, AREA_FLAT = 6, 6.0  # in a named area a patch this big and this flat is paper (a glint is graded)
 EDGE = 2.5  # pixels this near the cut edge are un-mixed from the paper
 MAX_KB = 35
-SIZES = ((560, 80), (520, 74), (480, 68), (440, 62), (400, 56))  # A's height in px, webp quality
+# A's height in px, webp quality: the first pair that fits the cap (the last ones are for feathers and scales)
+SIZES = ((560, 80), (520, 74), (480, 68), (440, 62), (400, 56), (400, 46), (360, 46), (360, 36))
 SLIDE = 10  # B and C are looked for within this many px of A
 HANDS_FROM = 0.55  # the hands fill the tile below this share of its height
 HEAD_MAX = 0.25  # room above A's top, as a share of A's height, at the most
@@ -116,8 +137,8 @@ def gaps_of(rgb, mn, inner, like, seeds):
         return opened, kept
     area = ndimage.sum(inner, lab, range(1, n + 1))
     named = {}
-    for kind, pts in seeds.items():
-        for x, y in pts:
+    for kind in ("open", "keep"):
+        for x, y in seeds.get(kind, []):
             i = lab[int(y), int(x)] if 0 <= int(y) < lab.shape[0] and 0 <= int(x) < lab.shape[1] else 0
             if i == 0:
                 d, idx = ndimage.distance_transform_edt(lab == 0, return_indices=True)
@@ -130,6 +151,12 @@ def gaps_of(rgb, mn, inner, like, seeds):
         pad = tuple(slice(max(0, q.start - 6), q.stop + 6) for q in sl)
         m = lab[pad] == i
         verdict = named.get(i)
+        cx, cy = (sl[1].start + sl[1].stop) / 2, (sl[0].start + sl[0].stop) / 2
+        if verdict is None and any(x0 <= cx <= x1 and y0 <= cy <= y1 for x0, y0, x1, y1 in seeds.get("area", [])):
+            # Openwork named in the fixes file: every patch of paper in it goes, however small or wherever its ink.
+            q = mn[pad][m]
+            if area[i - 1] >= AREA_MIN and q.mean() >= GAP_PALE and q.std() <= AREA_FLAT:
+                verdict = True
         if verdict is None and area[i - 1] < GAP_MIN:
             continue
         if verdict is None and like is not None:
@@ -230,8 +257,9 @@ def cut(name, a, b, c, fixes):
 
     def mattes(seeds):
         out, like = [], None
-        for r in rgbs:
-            solid, found = matte(r, like, seeds)
+        for s, r in zip(STATES, rgbs):
+            mine = seeds and {k: [q[:-1] for q in pts if q[-1] in (None, s)] for k, pts in seeds.items()}
+            solid, found = matte(r, like, mine)
             like = like or found
             out.append(solid)
         return out
@@ -248,14 +276,14 @@ def cut(name, a, b, c, fixes):
     top = int(max(0, top, ay0 - ah * HEAD_MAX))
     half = int(np.ceil(min(half, aw / 2 * (1 + SIDE_MAX))))
     left = int(round(cx)) - half
-    if fixes.get("open") or fixes.get("keep"):
+    if fixes.get("open") or fixes.get("keep") or fixes.get("area"):
         # The named patches are shares of the frame, which is known only now: cut again with them.
-        solids = mattes(
-            {
-                kind: [(left + x * 2 * half, top + y * (ay1 - top)) for x, y in fixes.get(kind, [])]
-                for kind in ("open", "keep")
-            }
-        )
+        def px(x, y):
+            return left + x * 2 * half, top + y * (ay1 - top)
+
+        seeds = {k: [(*px(x, y), f[0] if f else None) for x, y, *f in fixes.get(k, [])] for k in ("open", "keep")}
+        seeds["area"] = [(*px(x0, y0), *px(x1, y1), f[0] if f else None) for x0, y0, x1, y1, *f in fixes.get("area", [])]
+        solids = mattes(seeds)
     frames = []
     for rgb, solid in zip(rgbs, solids):
         rgba = unmix(rgb, solid)
@@ -267,7 +295,7 @@ def cut(name, a, b, c, fixes):
     for a_px, quality in SIZES:
         k = a_px / ah
         size = (max(1, round(2 * half * k)), max(1, round((ay1 - top) * k)))
-        small = [f.resize(size, Image.LANCZOS) for f in frames]
+        small = [_clean.clean_rgba(f.resize(size, Image.LANCZOS), no_gaps=True)[0] for f in frames]
         blobs = [webp(f, quality) for f in small]
         # Frames just over the cap get the slow, slightly smaller encoding before the size is given up.
         if cap < max(len(x) for x in blobs) <= cap * 1.04:
@@ -304,8 +332,31 @@ def cut(name, a, b, c, fixes):
         "forks": [[round(float(v), 3) for v in f] for f in forks],
         "size": size,
         "kb": [round(len(x) / 1024, 1) for x in blobs],
+        "second": second_opinion(name, small, fixes),
     }
     return row, small
+
+
+def second_opinion(name, small, fixes):
+    """What the shared cleaner's gap rule would still open in each finished frame: [(state, x, y, px)], x and y
+    shares of the frame (a point inside the patch). A patch beside a point the fixes file keeps has been looked at."""
+    if name in _clean.NO_GAPS or fixes.get("looked"):
+        return []
+    seen = [(x, y, f[0] if f else None) for x, y, *f in fixes.get("keep", [])]
+    out = []
+    for s, im in zip(STATES, small):
+        a = np.array(im)
+        h, w = a.shape[:2]
+        lab, n = ndimage.label(_clean.gap_mask(a, name in _clean.STRICT_ONLY))
+        for i in range(1, n + 1):
+            pts = np.argwhere(lab == i)
+            if len(pts) < SECOND_MIN:
+                continue
+            y, x = pts[np.argmin(((pts - pts.mean(axis=0)) ** 2).sum(axis=1))]
+            x, y = round(x / w, 3), round(y / h, 3)
+            if not any(f in (None, s) and abs(x - sx) <= SECOND_NEAR and abs(y - sy) <= SECOND_NEAR for sx, sy, f in seen):
+                out.append((s, x, y, len(pts)))
+    return out
 
 
 def read_rows(path, pattern):
@@ -370,8 +421,8 @@ def contact(path, names, ground=None):
     and the muzzle (yellow) are marked; on a plain `ground` (dark, grey) nothing is, so white bits show."""
     src = open(FORKS_TS).read()
     art = dict((k, (float(t), float(x))) for k, t, x in read_rows(ART_TS, r"^  (\w+): \[([\d.]+), ([\d.]+)\],$"))
-    cell = (250, 300) if ground is None else (400, 530)
-    per = 2 if ground is None else 1
+    cell = (250, 300) if ground is None else (240, 320)
+    per = 2 if ground is None else 3
     rows = (len(names) + per - 1) // per
     sheet = Image.new("RGB", (per * 3 * cell[0], rows * cell[1]), ground or (104, 150, 92))
     for i, n in enumerate(names):
@@ -417,6 +468,8 @@ def main():
             rows[name], _ = cut(name, a[i], b[i], c[i], fixes.get(name, {}))
             r = rows[name]
             print(f"{name}: {r['size'][0]}x{r['size'][1]} top {r['top']} muzzle {r['x']} kb {r['kb']}")
+            for s, x, y, px in r["second"]:
+                print(f'  look at frame {s}: {px} px at {x}, {y} may be paper ("open": [{x}, {y}, "{s}"]) or paint ("keep")')
     names = write_data(rows, order)
     if args.sheet:
         shown = [n for n in names if not only or n in only]
