@@ -1,9 +1,11 @@
 /**
  * The listening page's Carnival programme (no Phaser, unit-tested): a world's Carnival music in under a
- * minute, played by a robot child who splashes off the beat on purpose. The hum; eight bars of waves in
- * which the band grows from one musician to the whole earned band (a heart lost in the sixth); the calm;
- * the boss as a drum duet in three phases; the last blow; the cage; the burst into the world's Splash
- * Frenzy, the closing chord, the roll-call; then Granny's theme on into the next world.
+ * minute, played by a robot child who splashes off the beat on purpose. The hum; eight bars of waves: four
+ * of splashing at a child's pace (each splash the next note of Granny's tune, the band a layer bigger each
+ * bar), a cascade (a run up the scale), two bars with no splash (the band thins to what the waves kept; a
+ * heart lost in the first), then splashing again; the calm; the boss as a drum duet in three phases; the
+ * last blow; the cage; the burst into the world's Splash Frenzy, the closing chord, the roll-call; then
+ * Granny's theme on into the next world.
  */
 
 import { STAMP_AT_MS, WIN } from '../carnival/win/win.data';
@@ -43,6 +45,13 @@ const CLEAR_AT_BARS: readonly number[] = [2, 4, 5, 6, 8];
 const HURT_AT_BAR = 5.5;
 /** Splats fall this far after each half beat (off the beat on purpose), as a share of a half beat. */
 const OFF_BEAT = 0.37;
+/** The robot child's pace in the waves: a splash every this long or more (each one a note of the tune), s. */
+const CHILD_EVERY_S = 0.7;
+/** The waves' shape, in bars: the cascade (six splashes this far apart, a run up the scale), then the quiet bars. */
+const CASCADE_BAR = 4;
+const CASCADE_GAP_S = 0.15;
+const CASCADE_SPLATS = 6;
+const QUIET_BARS: readonly [number, number] = [5, 7];
 /** The cage's two padlocks burst off at these shares of its first bar. */
 const CRACKS_AT: readonly number[] = [0.15, 0.45];
 /** After the burst: the wrap-up's moments (the roll-call at the stamp, the end of the moment), and a few seconds of the theme. */
@@ -87,10 +96,18 @@ export function carnivalProgramme(barSeconds: number, beatSeconds: number): Carn
   const half = beatSeconds / 2;
   const out: CarnivalCue[] = [];
   let n = 0;
-  for (let t = s.waves + half * OFF_BEAT; t < s.calm; t += half) {
+  const step = half * Math.max(1, Math.ceil(CHILD_EVERY_S / half - 1e-9));
+  const splat = (t: number): void => {
+    const bar = Math.floor((t - s.waves) / barSeconds);
+    out.push({ at: t, kind: 'splat', source: listenSource(bar, n++) });
+  };
+  for (let t = s.waves + half * OFF_BEAT; t < s.calm; t += step) {
     const bar = (t - s.waves) / barSeconds;
-    out.push({ at: t, kind: 'splat', source: listenSource(Math.floor(bar), n++) });
+    if (bar >= CASCADE_BAR && bar < QUIET_BARS[1]) continue;
+    splat(t);
   }
+  const cascade = s.waves + CASCADE_BAR * barSeconds + half * OFF_BEAT;
+  for (let i = 0; i < CASCADE_SPLATS; i++) splat(cascade + i * CASCADE_GAP_S);
   CLEAR_AT_BARS.forEach((bar, i) =>
     out.push({ at: s.waves + bar * barSeconds - 0.01, kind: 'clear', wave: i + 1 }),
   );

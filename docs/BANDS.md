@@ -19,6 +19,17 @@ The engine separates the mechanic (each spinner is a musician with a written
 part) from the style (which recordings, which score). A new band is a new
 score plus a new set of recordings. No engine change.
 
+## The Carnival: the player plays the tune, the band is built by playing (2026-12-23, not heard)
+
+The owner, after playing on his phone: "I'm not really hearing much of the music get activated by blasting
+these little characters." Measured, the note a splash played sat 11 to 23 dB under the band and 10 to 19 dB
+under the splash's own impact. Now every splash plays **the next note of Granny's theme** on the place's
+lead instrument (the first seat in the line-up that carries a tune), the splash's own pop tuned to the same
+note; quick splashes run up the scale. The lead sits out of the waves (the player is playing its part) and
+comes back at the burst. The rest of the band comes in **a layer a bar while the player splashes** and leaves
+within two or three bars when they stop; each wave cleared keeps a layer. No score was changed. Details,
+measurements and what was not verified: `docs/CARNIVAL_MUSIC_BUILD_2026-12-23.md`.
+
 ## The Dry Spell: one theme, twenty-five styles (direction, 2026-12-08)
 
 **This section is the brief for every score from now on and wins over the tables below where they disagree.** The owner, 2026-12-08: the worlds' music was "all kind of pretty similar... how far can we push... so that they're really distinct, and that anyone who knows about music would be actually impressed". Cause, checked the same day: 25 scores on three sets of recordings, all in 4/4 on one grid, no synthesisers, no voices, one reverb. The engine can now do far more (`docs/DRY_SPELL_PLAN.md` section 3): other metres, 45 synthesised instruments, per-score effects, chords that resolve when the band is full.

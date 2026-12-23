@@ -1,7 +1,8 @@
 /**
- * The carnival's sound: the place's band is earned and kept (see `music/`), every splash lands at once with
- * its own layered impact (`hitsound/`: a splat, a pop that climbs the chain, a thump for big things) and
- * sings one note on the band's own instruments, the boss is a drum duet, the cage is a heartbeat under a
+ * The carnival's sound: every splash lands at once with its own layered impact (`hitsound/`: a splat, a pop,
+ * a thump for big things) and plays the next note of Granny's tune on the place's lead instrument, the pop
+ * tuned to the same note; the band grows while the player splashes and thins when they stop (see `music/`
+ * and docs/CARNIVAL_MUSIC_BUILD_2026-12-23.md); the boss is a drum duet, the cage is a heartbeat under a
  * muffled band, its burst the world's own Splash Frenzy onto the closing chord, and between worlds the
  * music never stops.
  */
@@ -11,6 +12,7 @@ import { audioOrchestra, BAND_BUS } from '../../audio/AudioOrchestra';
 import { HitVoicePlayer } from '../../audio/hits/HitVoicePlayer';
 import { HIT_GATE } from '../../audio/hits/hitVoices.data';
 import { HUM_INSTRUMENT } from '../../audio/orchestra/HumDirector';
+import { sampleBank } from '../../audio/orchestra/SampleBank';
 import type { InstrumentId } from '../../audio/orchestra/score.types';
 import { waterSound } from '../../audio/WaterSound';
 import { resolveScore } from '../../audio/scores';
@@ -69,6 +71,10 @@ export class CarnivalAudio {
   private _power = 0;
   /** The climax: the band is muffled and light, under the heartbeat the cage plays. */
   hush = false;
+  /** The band's first layer has come in: the tune is the player's now, so the hum that offered it stops. */
+  private _tuneTaken = false;
+  /** The next worlds' recordings have been asked for (when this world's boss arrives). */
+  private _hurried = false;
 
   /** Starts the place's music: its bed and the hum of its tune at once, its band as the player earns it (silent until the browser lets sound start). */
   start(worldId: string): void {
@@ -78,6 +84,8 @@ export class CarnivalAudio {
     pendingStop = null;
     endSeam();
     this._placeId = worldId;
+    this._tuneTaken = false;
+    this._hurried = false;
     const lineup = resolveScore(worldId).lineup.length;
     const seats = this._music.seats(lineup);
     const pans = Array.from({ length: seats }, (_, i) =>
@@ -94,7 +102,7 @@ export class CarnivalAudio {
       this._starting = null;
       audioOrchestra.hum.enabled = true;
       Object.assign(audioOrchestra.hum, {
-        boost: LOW_POWER ? HUM_HANDHELD_BOOST : 1,
+        boost: this._tuneTaken ? 0 : LOW_POWER ? HUM_HANDHELD_BOOST : 1,
         voice: CARNIVAL_HUM_VOICE,
         holdNotes: true,
       });
@@ -102,7 +110,7 @@ export class CarnivalAudio {
     }, 0);
   }
 
-  /** A splash on a target: its impact at once, and a note on the next step (an instrument answers on its own seat). */
+  /** A splash on a target: its impact at once, its pop on the tune's next note, the note itself a moment later on the band's grid (an instrument answers on its own seat). */
   hit(
     nowMs: number,
     seat: number | null,
@@ -111,10 +119,12 @@ export class CarnivalAudio {
     source = GENERIC,
     feel = LONE,
   ): void {
+    let note: number | null = null;
     if (seat !== null) this._music.instrument(seat);
-    else this._music.splat(nowMs, source);
+    else note = this._music.splat(nowMs, source);
     const material = source === GENERIC ? 'plain' : voiceFor(source);
-    if (!this.splashOn(material, source.size, x, width, feel)) waterSound.splash(panOf(x, width));
+    if (!this.splashOn(material, source.size, x, width, feel, note))
+      waterSound.splash(panOf(x, width));
   }
 
   /** A splash on a target of the wave (a singer plays its own seat). */
@@ -130,10 +140,24 @@ export class CarnivalAudio {
     this.hit(nowMs, seat, x, width, def, feel);
   }
 
-  /** The impact of a splash on something of `material` and `size` px, at once (no band needed). False when it was not heard (muted, sound not started, or a hit this moment already). */
-  splashOn(material: HitMaterial, size: number, x: number, width: number, feel = LONE): boolean {
+  /** The impact of a splash on something of `material` and `size` px, at once (no band needed); `note` tunes its pop to the tune's note. False when it was not heard (muted, sound not started, or a hit this moment already). */
+  splashOn(
+    material: HitMaterial,
+    size: number,
+    x: number,
+    width: number,
+    feel = LONE,
+    note: number | null = null,
+  ): boolean {
     const chord = audioOrchestra.currentChordPitches();
-    const ask = { material, size, chord, power: this._power, ...feel };
+    const ask = {
+      material,
+      size,
+      chord,
+      power: this._power,
+      ...feel,
+      ...(note === null ? {} : { note }),
+    };
     return hitVoices.play(planHit(ask), panOf(x, width));
   }
 
@@ -195,8 +219,17 @@ export class CarnivalAudio {
   /** Per frame: the band grows with what the player has splashed, and rearranges for the calm and the boss. */
   update(silencedSeats: readonly boolean[], singing: number, watch: MusicWatch): void {
     if (!this._on) return;
+    if (watch.bossShare !== null && !this._hurried) {
+      // The next worlds' bands are fetched while this one's boss is fought, so they are in when they are needed.
+      this._hurried = true;
+      sampleBank.hurryBands();
+    }
     const forced = forcedWatch();
     this._music.update(silencedSeats, this.hush, singing, forced ? { ...watch, ...forced } : watch);
+    if (!this._tuneTaken && this._music.layersPlaying > 0) {
+      this._tuneTaken = true;
+      audioOrchestra.hum.boost = 0;
+    }
   }
 
   /** A bigger flourish (power-up, perfect, boss down). */
