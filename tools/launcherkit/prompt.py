@@ -73,11 +73,17 @@ def specs():
 
 def card(s, scale):
     people = "no people" if scale < 5 else "no other people"
+    kid = (
+        " It keeps every feature of the child's own drawing in the third attached picture: "
+        f"{s['kid']}. But it is now a pull-back launcher: the drawing's trigger and pistol grip are gone."
+        if s.get("kid")
+        else ""
+    )
     return (
         "One toy water-balloon launcher for a children's game, alone in the middle of a pure white "
         "background, the whole object in frame with a clear white margin all round. Painted exactly in "
         f"the style of the attached sheet of toy water blasters: {STYLE}. {SIZE[scale]} "
-        f"THE TOY: {s['object']} HOW IT WORKS: {s['works']} It is shown loaded and ready: {s['loaded']}"
+        f"THE TOY: {s['object']}{kid} HOW IT WORKS: {s['works']} It is shown loaded and ready: {s['loaded']}"
         f"{GRANNY.get(scale, '')} It is seen in a three-quarter view from the front and a little above, "
         "aimed up and to the left, with the end that is pulled at the lower right. It must read at once "
         "as a pull-back-and-release launcher and never as a toy gun: no trigger, no pistol grip, no gun "
