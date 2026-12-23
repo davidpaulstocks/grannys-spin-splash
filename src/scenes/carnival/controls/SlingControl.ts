@@ -121,9 +121,8 @@ export class SlingControl implements Scheme {
     return { ...p, power: drawnPower(p.power, held, l) };
   }
 
-  /** A press that never became a pull: the first shots still go where it was (a new player taps), later ones do nothing. */
+  /** A press that never became a pull: it always throws to where it was (a tap fires; a drag back is the stronger shot). */
   private _tapped(p: Phaser.Input.Pointer): void {
-    if (!this._forgiving()) return;
     this._fire.aimAt(p.worldX, p.worldY, p.wasTouch);
     this._fire.fireNow(this._scene.time.now);
     this._scene.input.emit('ctlrelease');
