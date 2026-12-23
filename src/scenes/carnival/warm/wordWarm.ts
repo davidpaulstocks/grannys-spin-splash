@@ -7,6 +7,7 @@
 import type Phaser from 'phaser';
 
 import { bakeGlyphs } from '../../../ui/GlyphRow';
+import { juiceWordSets } from '../juice/juiceWarm';
 import { REACTION_WORDS } from '../reactions.data';
 import { COMEBACK_WORDS } from '../splash.data';
 import { WORD_STROKE, WORD_TIER } from '../words/WordFace';
@@ -26,7 +27,7 @@ const PER_JOB = 6;
 
 /** The warm-up jobs that draw the floating words' glyphs. */
 export function wordGlyphJobs(scene: Phaser.Scene): WarmJob[] {
-  return WORD_SETS.flatMap(([colour, text]) =>
+  return [...WORD_SETS, ...juiceWordSets()].flatMap(([colour, text]) =>
     chunk(uniqueChars(text), PER_JOB).map((chars) => ({
       name: `word glyphs ${chars}`,
       run: () => bakeGlyphs(scene, WORD_TIER, colour, WORD_STROKE, chars),

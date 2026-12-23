@@ -13,6 +13,8 @@ import { PropSet } from './props/PropSet';
 import { propsOn } from './props/propsArm';
 import { PROPS_UNLOCK_MS } from './props/props.data';
 import { ChainSplash } from './chain/ChainSplash';
+import { Juice } from './juice/Juice';
+import { juiceOn } from './juice/juiceArm';
 import { LauncherPrize } from './prize/LauncherPrize';
 import { PauseHud } from './hud/PauseHud';
 import { LauncherShop } from './shop/LauncherShop';
@@ -61,6 +63,8 @@ export class CarnivalExtras {
   readonly seam: SeamThief | null;
   /** Core loop v2's parts (docs/CARNIVAL_VERB_DESIGN.md), each behind its arm (all on for the Carnival). */
   readonly chain: ChainSplash | null;
+  /** The chain's juice (`?arm=juice`): the climbing chime, the threads, the splats, the near-miss glint. */
+  readonly juice: Juice | null;
   readonly prize: LauncherPrize | null;
   /** Gold buys the next launcher (with `prize`): its bar, the padlocks' gold, the purchase. */
   readonly shop: LauncherShop | null;
@@ -85,6 +89,9 @@ export class CarnivalExtras {
     this.props = propsOn() ? new PropSet(h) : null;
     this.seam = seamOn() ? new SeamThief(h) : null;
     this.chain = chainOn() ? new ChainSplash(h) : null;
+    this.juice = this.chain && juiceOn() ? new Juice(h) : null;
+    if (this.chain) this.chain.listener = this.juice;
+    h.fire.onMiss = this.juice ? (x, y) => this.juice?.missed(x, y) : null;
     this.prize = prizeOn() ? new LauncherPrize(h) : null;
     this.shop = this.prize ? new LauncherShop(h, this.prize) : null;
     this._purse = this.shop && this.prize ? new ShopPurse(h, this.shop, this.prize) : null;
@@ -108,6 +115,7 @@ export class CarnivalExtras {
     this.props?.setHeld(v.bossUp);
     if (!this._simple) this.hidden.update(dtS, runMs);
     this.chain?.update(dtS);
+    this.juice?.update(dtMs / 1000);
     this.shop?.update(dtMs, v);
     this.goal.update(dtMs, v.mode);
     // Out of the way while the stage is taken (the cage's climax, a win, a reveal).
@@ -138,6 +146,7 @@ export class CarnivalExtras {
     this.props?.destroy();
     this.seam?.destroy();
     this.chain?.destroy();
+    this.juice?.destroy();
     this._unlock?.destroy();
     this._purse?.destroy();
     this.shop?.destroy();
