@@ -20,7 +20,7 @@ export function seatBand(
   }
 }
 
-/** Readies the signal path for a new round: fresh channels, the score's effects, its room (a venue change is a room change), the band seated, the tone opening from closed. */
+/** Readies the signal path for a new round: fresh channels, the score's effects, its room (a venue change is a room change), the band seated, the tone opening from closed, the band out of the water. */
 export function seatNewRound(
   graph: OrchestraGraph,
   conductor: Conductor,
@@ -32,4 +32,5 @@ export function seatNewRound(
   seatBand(graph, conductor, pans);
   graph.setArc(0);
   graph.setFullness(1, true);
+  graph.duress.reset();
 }

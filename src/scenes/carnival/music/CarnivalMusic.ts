@@ -1,39 +1,35 @@
 /**
  * The Carnival's music: the band is earned and kept (a musician who joins stays for the world), every splat
- * plays one note on the band's own instruments, and the boss is a drum duet. It owns no sound of its own; it
- * asks the orchestra (through a small port, so tests drive it without audio) for the band's mix, for the
- * entrance calls and for the notes on the grid.
+ * plays one note on the band's own instruments, and the boss is a drum duet. How the band plays from
+ * moment to moment is `Expression`'s (ornaments, idle, a musician away after a lost heart), how loud and
+ * how far under water `BandMood`'s, the cage, the burst and the roll-call `Climax`'s. It owns no sound of
+ * its own; it asks the orchestra (through a small port, so tests drive it without audio).
  */
 
-import { SPRAY_CONTOUR } from '../../../audio/orchestra/conductorTuning';
-import type { OrchestraPort } from './orchestraPort';
 import { playAnticipation, playClosingChord } from '../../../audio/orchestra/setPieces';
-import {
-  BAND_TRIM,
-  BOSS_VOICE,
-  JOINED_CHARGE,
-  MAX_CALLS_PER_FRAME,
-  type VoiceId,
-} from './music.data';
+import { BandMood } from './BandMood';
+import { BossVoice } from './BossVoice';
+import { Climax } from './Climax';
+import { Expression } from './Expression';
+import { chargeCode } from './expressionRules';
+import { KEEP_MS, KEPT } from './keptBands';
+import { BOSS_VOICE, MAX_CALLS_PER_FRAME } from './music.data';
+import type { MusicDebug } from './musicDebug.types';
 import {
   Ratchet,
-  SplatGate,
-  SplatTones,
-  bandTrim,
   playingMask,
   roundProgress,
   seatPlan,
   singersSeats,
-  splatTime,
   type MusicMode,
   type SeatPlan,
 } from './musicRules';
 import type { MusicWatch } from './musicWatch';
-import { playBossArrival, playBossHit, playBossRoll, playSendOff, playSplat } from './splatPlay';
+import { NoteLog, bits } from './NoteLog';
+import type { OrchestraPort } from './orchestraPort';
+import { playSendOff, playBossArrival } from './splatPlay';
+import { SplatSinger } from './SplatSinger';
 import { voiceFor, type SplatSource } from './voiceFor';
-import { KEEP_MS, KEPT } from './keptBands';
-import type { MusicDebug } from './musicDebug.types';
-import { NoteLog, bits, firstWoodwind } from './NoteLog';
 
 /** A tough target's non-final splat is voiced by the hit's own note when one just sounded. */
 const BONK_SWALLOW_MS = 80;
@@ -43,32 +39,36 @@ export class CarnivalMusic {
   private _ratchet = new Ratchet(this._plan);
   private _world = '';
   private _on = false;
-  private readonly _tones = new SplatTones();
-  private readonly _gate: SplatGate;
-  private _bossGate = new Map<string, number>();
-  private _weakHits = 0;
   private _prevPlaying: boolean[] = [];
-  private _trim = -1;
-  /** Where the band's level goes (the band's bus); unset in tests. */
-  onTrim: ((level: number) => void) | null = null;
+  private _charges: number[] = [];
   private _mode: MusicMode = 'play';
   private _clearedWave = -1;
   private _boss = false;
   private _bossShare = 1;
   private _lastSplatMs = Number.NEGATIVE_INFINITY;
-  private _lastRollMs = Number.NEGATIVE_INFINITY;
   private _silenceUntil = 0;
   private _won = false;
+  private _hearts: number | null = null;
+  private _ko = false;
   private _final: ReturnType<typeof setTimeout> | null = null;
   private readonly _log: NoteLog;
+  private readonly _expression: Expression;
+  private readonly _mood: BandMood;
+  private readonly _bossVoice: BossVoice;
+  private readonly _singer: SplatSinger;
+  readonly climax: Climax;
 
   constructor(
     private readonly _port: OrchestraPort,
     private readonly _lowPower: boolean,
     private readonly _clock: () => number = () => performance.now(),
   ) {
-    this._gate = new SplatGate(_lowPower);
     this._log = new NoteLog(_clock);
+    this._singer = new SplatSinger(_port, this._log, _lowPower);
+    this._expression = new Expression(_lowPower);
+    this._mood = new BandMood(_port);
+    this._bossVoice = new BossVoice(_port, this._log);
+    this.climax = new Climax(_port, this._log);
   }
 
   /** How many musicians the world seats (one pan each), read from its score before the band starts. */
@@ -89,12 +89,16 @@ export class CarnivalMusic {
     this._boss = false;
     this._bossShare = 1;
     this._clearedWave = -1;
-    this._weakHits = 0;
     this._prevPlaying = [];
-    this._bossGate.clear();
-    this._gate.reset();
+    this._charges = [];
+    this._hearts = null;
+    this._ko = false;
+    this._singer.reset();
     this._silenceUntil = 0;
-    this._trim = -1;
+    this._bossVoice.reset();
+    this._mood.reset();
+    this._expression.start(worldId, this._plan.total, this._clock());
+    this.climax.start(worldId);
   }
 
   /** The world is over (turned off, or won). A won world's band is not kept. */
@@ -116,7 +120,8 @@ export class CarnivalMusic {
     if (!this._on) return;
     this._ratchet.splat();
     this._lastSplatMs = this._clock();
-    this._note(nowMs, voiceFor(source), source.id, source.size, false);
+    this._expression.splat(this._lastSplatMs);
+    this._singer.note(nowMs, voiceFor(source), source.id, source.size, this._ratchet.mask());
   }
 
   /** An instrument (a singer, a swooper) was hit: its seat joins for keeps and answers on its own. */
@@ -126,6 +131,7 @@ export class CarnivalMusic {
     this._ratchet.splat();
     this._ratchet.instrument(s);
     this._lastSplatMs = this._clock();
+    this._expression.splat(this._lastSplatMs);
     this._port.onSpinnerHit(s);
   }
 
@@ -140,34 +146,12 @@ export class CarnivalMusic {
         playSendOff(live.conductor, live.ctx, live.graph, at, false),
       );
     if (this._clock() - this._lastSplatMs < BONK_SWALLOW_MS) return true;
-    return this._note(nowMs, 'hard', 'bonk', 120, false);
+    return this._singer.note(nowMs, 'hard', 'bonk', 120, this._ratchet.mask());
   }
 
   /** A hit on the boss: his body is the bass drum, his weak point the timpani, a hit while he cannot be hurt a dull knock. */
   bossHit(kind: 'body' | 'weak' | 'muted', healthShare: number): void {
-    if (!this._on) return;
-    this._port.cue((live, at) => {
-      const { conductor, ctx, graph } = live;
-      const beat = conductor.metre.stepsPerBeat;
-      const index = Math.floor(
-        at.step / (kind === 'weak' ? beat : Math.max(1, Math.round(beat / 2))),
-      );
-      if (this._bossGate.get(kind) === index) return;
-      this._bossGate.set(kind, index);
-      let crash = false;
-      if (kind === 'weak') {
-        this._weakHits++;
-        const bar = Math.floor(at.step / conductor.metre.stepsPerBar);
-        crash =
-          this._weakHits % BOSS_VOICE.weak.crashEvery === 0 && this._bossGate.get('crash') !== bar;
-        if (crash) this._bossGate.set('crash', bar);
-      }
-      const tones = BOSS_VOICE.tones;
-      const tone =
-        tones[Math.min(tones.length - 1, Math.floor((1 - healthShare) * tones.length))] ?? 0;
-      playBossHit(conductor, ctx, graph, { step: at.step, time: at.time }, { kind, tone, crash });
-      this._log.record(`boss-${kind}`, tone);
-    });
+    if (this._on) this._bossVoice.hit(kind, healthShare);
   }
 
   /** The last blow: the band is cut for a held breath, then the crash, the drums and the home chord. */
@@ -184,33 +168,57 @@ export class CarnivalMusic {
     }, BOSS_VOICE.breathMs);
   }
 
+  /** The cage bursts: from now on the whole band plays, then the closing chord (`Climax.burst`). */
+  burst(cadenceMs: number): boolean {
+    if (!this._on) return false;
+    this._mode = 'burst';
+    return this.climax.burst(cadenceMs);
+  }
+
+  /** A heart was lost: the band goes under water, the newest musician steps out for two bars, and an "ouch". */
+  hurt(): void {
+    if (!this._on) return;
+    this._expression.hurt(this._clock(), this._ratchet.order(), this._prevPlaying);
+    this._mood.plunge();
+    this.climax.ouch();
+  }
+
   /** Per frame: grows the band, reads the game's beats, mixes the band (and keeps the note queues drained). */
   update(silenced: readonly boolean[], hush: boolean, singing: number, watch: MusicWatch): void {
     if (!this._on) return;
     this._watch(watch, singing);
     const nowMs = this._clock();
     const mask = playingMask(this._mode, this._ratchet.mask(), this._plan, this._bossShare);
-    const quiet = hush || nowMs < this._silenceUntil;
+    const quiet = nowMs < this._silenceUntil;
     const playing = mask.map((on, i) => on && !quiet && !silenced[i]);
-    this._port.updateMix(playing.map((on) => ({ charge: on ? JOINED_CHARGE : 0 })));
-    this._call(playing);
-    this._level(playing.filter(Boolean).length);
+    const ko = this._ko && this._mode !== 'burst';
+    this._charges = this._expression.charges(nowMs, {
+      mode: this._mode,
+      playing,
+      joinOrder: this._ratchet.order(),
+      hushed: hush,
+      knockedOut: ko,
+    });
+    const sounding = this._charges.map((c) => c > 0);
+    this._port.updateMix(this._charges.map((charge) => ({ charge })));
+    this._call(sounding);
+    this._mood.frame({
+      playing: sounding.filter(Boolean).length,
+      cap: this._plan.cap,
+      mode: this._mode,
+      hushed: hush,
+      knockedOut: ko,
+      lowHearts: this._hearts === 1,
+    });
     this._port.setRoundProgress(
-      roundProgress(this._mode, playing, this._plan.total, this._bossShare),
+      roundProgress(this._mode, sounding, this._plan.total, this._bossShare),
     );
+    this.climax.frame(hush);
     this._port.pollNotes();
     this._port.pollEntrances();
     if (this._boss && this._bossShare <= BOSS_VOICE.roll.belowShare && this._bossShare > 0)
-      this._roll(nowMs);
-    this._prevPlaying = playing;
-  }
-
-  /** The band bus follows the size of the band (a small band is not as loud as the tutti). */
-  private _level(playing: number): void {
-    const trim = bandTrim(playing, this._plan.cap, this._mode === 'burst');
-    if (Math.abs(trim - this._trim) < BAND_TRIM.step) return;
-    this._trim = trim;
-    this.onTrim?.(trim);
+      this._bossVoice.roll(nowMs);
+    this._prevPlaying = sounding;
   }
 
   /** What the debug read-out shows. */
@@ -222,6 +230,10 @@ export class CarnivalMusic {
       cap: this._plan.cap,
       joined: bits(this._ratchet.mask()),
       playing: bits(this._prevPlaying),
+      charges: chargeCode(this._charges),
+      away: this._expression.away(),
+      hold: this._mood.hold,
+      hearts: this._hearts,
       splats: this._ratchet.splats,
       clears: this._ratchet.clears,
       mode: this._mode,
@@ -231,34 +243,18 @@ export class CarnivalMusic {
     };
   }
 
-  /** One splat note, on the next step (the half step before it in a slow world). */
-  private _note(nowMs: number, voice: VoiceId, key: string, size: number, top: boolean): boolean {
-    return this._port.cue((live, at) => {
-      const { conductor, ctx, graph } = live;
-      const m = conductor.metre;
-      if (!this._gate.allow(key, at.step, m.stepsPerBeat, m.stepsPerBar)) return;
-      const t = this._tones.next(nowMs, SPRAY_CONTOUR);
-      const time = splatTime(at.earliest, at.prevTime, at.time, conductor.stepSeconds);
-      playSplat(conductor, ctx, graph, {
-        voice,
-        tone: t.tone,
-        top: top || t.top,
-        step: at.step,
-        time,
-        size,
-        wind: firstWoodwind(this._ratchet.mask(), (i) => this._port.seatInstrument(i)),
-      });
-      this._log.record(voice, t.tone);
-    });
-  }
-
-  /** Reads the waves and the boss: wave clears guarantee seats, the calm and the boss rearrange. */
+  /** Reads the waves, the boss and the hearts: clears guarantee seats, the calm and the boss rearrange, a lost heart hurts. */
   private _watch(w: MusicWatch, singing: number): void {
     if (w.beat === 'clear' && w.phase === 'waves' && this._clearedWave !== w.wave) {
       this._clearedWave = w.wave;
       this._ratchet.waveCleared(w.inRound);
     }
     if (singing >= 3) this._ratchet.atLeast(singersSeats(this._plan.cap));
+    if (this._hearts !== null && w.hearts !== null && w.hearts < this._hearts && !w.ko) this.hurt();
+    if (w.ko && !this._ko) this.climax.knockOut();
+    this._hearts = w.hearts;
+    this._ko = w.ko;
+    if (this._mode === 'burst') return;
     const boss = w.bossShare !== null;
     if (boss && !this._boss)
       this._port.cue((l, at) => playBossArrival(l.conductor, l.ctx, l.graph, at));
@@ -280,16 +276,5 @@ export class CarnivalMusic {
       this._port.onSpinnerHit(i);
       calls++;
     }
-  }
-
-  /** A roll under the last tenth of his health, once a bar. */
-  private _roll(nowMs: number): void {
-    this._port.cue((live, at) => {
-      const bar = live.conductor.metre.stepsPerBar * live.conductor.stepSeconds * 1000;
-      if (nowMs - this._lastRollMs < bar) return;
-      this._lastRollMs = nowMs;
-      playBossRoll(live.conductor, live.ctx, live.graph, at);
-      this._log.record('roll', 0);
-    });
   }
 }

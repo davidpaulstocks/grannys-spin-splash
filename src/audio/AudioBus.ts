@@ -112,10 +112,11 @@ export class AudioBus {
     this._master.gain.linearRampToValueAtTime(0, t + durationMs / 1000);
   }
 
-  /** Linear fade back to normal volume over `durationMs` — call after an ad break resolves. */
+  /** Linear fade back to normal volume over `durationMs` — call after an ad break resolves. A fade-out still under way is dropped (a break that showed no ad must not dip to silence on its way back). */
   fadeIn(durationMs: number): void {
     if (!this._ctx || !this._master || this._muted) return;
     const t = this._ctx.currentTime;
+    this._master.gain.cancelScheduledValues(t);
     this._master.gain.setValueAtTime(this._master.gain.value, t);
     this._master.gain.linearRampToValueAtTime(BASE_VOLUME, t + durationMs / 1000);
   }

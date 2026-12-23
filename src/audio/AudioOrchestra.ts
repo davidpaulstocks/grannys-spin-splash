@@ -6,7 +6,6 @@
  */
 
 import { audioBus } from './AudioBus';
-import { chordPitches } from './asmr/chordTones';
 import { coinSong } from './orchestra/CoinSong';
 import { Conductor } from './orchestra/Conductor';
 import type { EntranceEvent } from './orchestra/entrance';
@@ -118,12 +117,17 @@ export class AudioOrchestra extends OrchestraCore {
   /** Round over: land a closing chord on the next beat and let it ring. */
   finish(): void {
     const live = this._live();
-    if (!live) return;
+    if (live) this.finishAt(this._at(live, live.conductor.metre.stepsPerBeat).step);
+  }
+
+  /** Lands the closing chord on `step` (the band plays on up to it), lets it ring and stops the clock there; once a round. */
+  finishAt(step: number): void {
+    const live = this._live();
+    if (!live || this._clock.ending) return;
     const { ctx, graph, conductor } = live;
-    const { step, time } = this._at(live, conductor.metre.stepsPerBeat);
-    playClosingChord(conductor, ctx, graph, step, time);
+    playClosingChord(conductor, ctx, graph, step, conductor.timeOfStep(step, this._clock.origin));
     this._finishing = true;
-    this._clock.halt();
+    this._clock.endAt(step);
   }
 
   /** Whether the harmony is resolved (a new round starts so); unresolved, a `suspendUntilFull` score sounds every third as a fourth. */
@@ -244,19 +248,6 @@ export class AudioOrchestra extends OrchestraCore {
   /** Notes that have sounded since the last call, for the wall to react to; call once per frame. */
   pollNotes(): readonly OrchestraNote[] {
     return this._ctx ? this._queue.poll(this._ctx.currentTime) : [];
-  }
-
-  /** Position within the current beat, 0..1 (a beat is `stepsPerBeat` steps in any metre). */
-  beatPhase(): number {
-    const live = this._live();
-    if (!live) return 0;
-    const beats = (live.ctx.currentTime - this._clock.origin) / live.conductor.metre.beatSeconds;
-    return beats - Math.floor(beats);
-  }
-
-  /** Every MIDI pitch of the chord sounding now, low to high, so a splash can be tuned to it; empty before a round. */
-  currentChordPitches(): number[] {
-    return this._conductor ? chordPitches(this._conductor.chordAt(this._clock.step)) : [];
   }
 
   /** Musicians that have just reached full speed get their flourish (not during a Splash Frenzy, when everyone does). */
