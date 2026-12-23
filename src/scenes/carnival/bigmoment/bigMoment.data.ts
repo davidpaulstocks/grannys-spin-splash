@@ -39,7 +39,7 @@ export const PINATA_KEY = 'bm-pinata';
 /** The golden balloon parade: a line of balloons on one slow track; pop them all for the jackpot. */
 export const PARADE = {
   count: 5,
-  sizePx: 104,
+  sizePx: 160,
   /** Balloons follow each other this far apart, as a multiple of their size (near enough for one splash to reach the next). */
   spacing: 1.28,
   gold: 22,

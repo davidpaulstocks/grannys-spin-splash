@@ -3,13 +3,15 @@
 /** Waves of a round that must have gone by before the first gong of a run (the owner: after wave two). */
 export const GG_FIRST_AFTER_WAVES = 2;
 /** Once armed, the first gong comes this long after (random in the range), live ms. */
-export const GG_FIRST_DELAY_MS: readonly [number, number] = [2000, 9000];
+export const GG_FIRST_DELAY_MS: readonly [number, number] = [1200, 3500];
 /** The gap from one gong's warning to the next gong's, live ms: one about every 35 to 50 s. */
 export const GG_GAP_MS: readonly [number, number] = [35000, 50000];
 /** No gong's warning starts in the first ms of a wave (its banner and burst own the stage)... */
 export const GG_WAVE_INTRO_MS = 3500;
 /** ...nor in the last ms before the boss comes. */
 export const GG_BEFORE_BOSS_MS = 13000;
+/** The Gong is a rare jackpot: one a lap, in the wave the world's plan gives it (`setpiece/setPieceRules.ts`), never in wave 1, and never within this long of a set piece or a boss, ms. */
+export const GG_CLEAR_OF_FEATURE_MS = 20000;
 /** A swooper must have left this long before a gong's warning, and none starts while the gong is up. */
 export const GG_AFTER_SWOOPER_MS = 800;
 

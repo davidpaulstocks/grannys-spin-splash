@@ -72,13 +72,15 @@ export function loom(m: Motion, b: Bounds): void {
 }
 
 /** A swing's fixed point above the screen and its rope's full length. */
-export function swingGeom(m: Motion, b: Bounds): { px: number; py: number; len: number } {
-  const len = Math.min(height(b) * 1.05, (width(b) * 0.44) / Math.sin(SWING.theta));
+export function swingGeom(m: Motion, b: Bounds, size = 0): { px: number; py: number; len: number } {
+  // The swing's far ends keep the whole body on screen (a big piece on a narrow phone swings less wide).
+  const reach = Math.max(width(b) * 0.15, width(b) * 0.44 - size * 0.5);
+  const len = Math.min(height(b) * 1.05, reach / Math.sin(SWING.theta));
   return { px: m.cx, py: b.top - len * 0.45, len };
 }
 
 export function swing(m: Motion, b: Bounds, size: number): void {
-  const g = swingGeom(m, b);
+  const g = swingGeom(m, b, size);
   const t = m.age - SWING.warn;
   const ts = t - SWING.lower;
   const total = SWING.swings * SWING.period;

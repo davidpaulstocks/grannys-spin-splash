@@ -105,7 +105,7 @@ describe('a wave has a beginning, a middle and an end', () => {
     const laps = playLap('garden', 0, 900);
     laps.forEach((w) => {
       const q = quotaFor(w.inRound, 0, themeFor('garden', w.inRound, 0));
-      expect(w.spawns).toBe(w.inRound === 3 ? q + 1 : q);
+      expect(w.spawns).toBe(q);
     });
   });
 

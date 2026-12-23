@@ -2,6 +2,7 @@
 
 import type Phaser from 'phaser';
 
+import type { VisitorId } from '../../../entities/visitor/visitor.types';
 import { SPRITE_KEYS } from '../../../assets/keys';
 import { queuePicture } from '../../../utils/onDemandArt';
 import {
@@ -90,13 +91,14 @@ const MOMENT_DEFS: readonly TargetDef[] = [
   },
 ];
 
-export const SET_PIECE_TARGETS: readonly TargetDef[] = [
-  ...SET_PIECES.flatMap((p) => [pieceDef(p), ...bitDef(p)]),
-  ...MOMENT_DEFS,
-];
-
 /** Queues the pictures of `placeId`'s set pieces (only that world's: a few small files). */
 export function queueSetPieceArt(scene: Phaser.Scene, placeId: string): void {
+  for (const id of PINATA.treats)
+    queuePicture(
+      scene,
+      SPRITE_KEYS.visitor(id as VisitorId),
+      SPRITE_KEYS.visitorPath(id as VisitorId),
+    );
   for (const p of piecesOf(placeId)) {
     const arts = [
       p.art.type === 'visitor' ? p.art.id : null,
@@ -107,3 +109,30 @@ export function queueSetPieceArt(scene: Phaser.Scene, placeId: string): void {
       if (id) queuePicture(scene, SPRITE_KEYS.visitor(id), SPRITE_KEYS.visitorPath(id));
   }
 }
+
+/** The def id of a treat the pinata throws out (it bounces, so it can be splashed for more). */
+export const pinataTreatId = (treat: string): string => `bm_t_${treat}`;
+
+const TREAT_GOLD = 40;
+const TREAT_PX = 112;
+
+/** The treats a pinata throws: the same pictures as the ordinary treats, bouncing. */
+const TREAT_DEFS: readonly TargetDef[] = [...new Set(PINATA.treats)].map((id) => ({
+  id: pinataTreatId(id),
+  art: { type: 'visitor', id: id as VisitorId },
+  kind: 'treat' as const,
+  behaviour: 'bounce' as const,
+  size: TREAT_PX,
+  hp: 1,
+  shield: 0,
+  speed: BIT.speed,
+  gold: TREAT_GOLD,
+  minWave: 99,
+  weight: 0,
+}));
+
+export const SET_PIECE_TARGETS: readonly TargetDef[] = [
+  ...SET_PIECES.flatMap((p) => [pieceDef(p), ...bitDef(p)]),
+  ...MOMENT_DEFS,
+  ...TREAT_DEFS,
+];

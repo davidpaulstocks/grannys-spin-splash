@@ -30,6 +30,7 @@ import { makeRails, spawnsHeld } from './carnival/sceneParts';
 import { waveShowFor } from './carnival/waves/waveShowFor';
 import { wrapUpFor, type WrapUp } from './carnival/win/wrapUp';
 import { nextPlaceId } from './carnival/freed/freedRules';
+import { dropStage, stageOf } from './carnival/setpiece/stageOf';
 
 const SPEED_UP_FIRST_S = 0.5;
 const SINGER_SEATS_QUIET = [1, 3, 5];
@@ -94,6 +95,7 @@ export class CarnivalScene extends CarnivalBase {
           gold: s.gold,
         });
     const spec = this._director.spec;
+    const sp = stageOf(this, () => this._pieces(), this._director);
     for (const id of spawnsHeld(this._boss, this._cage) ? [] : out.spawns) {
       const t = field.spawn(id, {
         speedScale: spec.speedScale * pace,
@@ -105,6 +107,7 @@ export class CarnivalScene extends CarnivalBase {
     waveShowFor(this, this._director, () => this._pieces()).frame(out, dtW * 1000);
     if (out.startBoss) this._startBoss();
     const ev = field.update(dtW);
+    sp.update(dtW);
     for (const t of ev.escaped) this._hits.escaped(t);
     for (const k of ev.knocks) this._hits.knock(k.by, k.victim);
     this._arcFrame(dtReal);
@@ -291,5 +294,6 @@ export class CarnivalScene extends CarnivalBase {
     this._gong = null;
     this._rails?.destroy();
     this._rails = null;
+    dropStage(this);
   }
 }

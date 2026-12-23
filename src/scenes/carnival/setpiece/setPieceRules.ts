@@ -134,6 +134,7 @@ export function featurePlan(placeId: string, round: number): Feature[] {
   if (had) return had;
   const themes: WaveTheme[] = themeSequence(placeId, round);
   const taken = new Set<number>([1]);
+  const avoid = new Set<number>();
   // A wave that already has its own big one (the bloomers) is left to it.
   themes.forEach((t, i) => {
     if (t.lead) taken.add(i + 1);
@@ -144,7 +145,11 @@ export function featurePlan(placeId: string, round: number): Feature[] {
   if (wave !== undefined) {
     taken.add(wave);
     // The Gong rings the whole screen: the wave before it is kept clear of set pieces too.
-    if (kind === 'gong') taken.add(wave - 1);
+    if (kind === 'gong') {
+      taken.add(wave - 1);
+      // The wave after it is a last resort for a piece: the Gong keeps well clear of them.
+      avoid.add(wave + 1);
+    }
     out.push({
       wave,
       kind: 'moment',
@@ -156,8 +161,10 @@ export function featurePlan(placeId: string, round: number): Feature[] {
   }
   for (const p of piecesOf(placeId)) {
     const free = ROLE_WAVES[p.role].filter((w) => w <= WAVES_PER_ROUND && !taken.has(w));
-    const liked = free.find((w) => p.themes.includes(themes[w - 1]?.id ?? ''));
-    const w = liked ?? free[0];
+    const calm = free.filter((w) => !avoid.has(w));
+    const from = calm.length > 0 ? calm : free;
+    const liked = from.find((w) => p.themes.includes(themes[w - 1]?.id ?? ''));
+    const w = liked ?? from[0];
     if (w === undefined) continue;
     taken.add(w);
     out.push({
