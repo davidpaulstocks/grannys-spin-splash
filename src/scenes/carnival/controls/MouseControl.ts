@@ -1,7 +1,9 @@
 /**
  * 'point': the mouse's scheme. A landing ring follows the cursor over the stage with a dotted arc from
  * the blaster; a click throws the bomb to the ring, holding the button throws again and again; a press
- * beside the blaster still drags back as the sling. A crosshair is the cursor.
+ * beside the blaster still drags back as the sling. A crosshair is the cursor. With auto-fire (factor
+ * `autofire`, `AutoFire.ts`) the launcher also throws by itself at its own beat while the brackets sit
+ * on what the cursor is on, so no press is needed; a click still throws at once.
  */
 
 import type Phaser from 'phaser';
@@ -13,6 +15,8 @@ import { FanRings } from '../launchers/FanRings';
 import { planLaunch } from '../launchers/planLaunch';
 import { PreviewLine } from './PreviewLine';
 import { aimsAtStage, clickSize, pressBeginsSling, holdDue, powerForDist } from './mouseRules';
+import { AutoFire } from './AutoFire';
+import { clickAllowed } from './autoFireRules';
 import { CTL } from './controls.data';
 import { claim, isClaimed, unclaim, type Scheme } from './schemeTypes';
 import { SlingControl } from './SlingControl';
@@ -21,6 +25,7 @@ export class MouseControl implements Scheme {
   private readonly _sling: SlingControl;
   private readonly _line: PreviewLine;
   private readonly _fan: FanRings;
+  private readonly _auto: AutoFire;
   private readonly _off: (() => void)[] = [];
   private _id: number | null = null;
   private _last = -1e9;
@@ -37,6 +42,7 @@ export class MouseControl implements Scheme {
     );
     this._line = new PreviewLine(_scene);
     this._fan = new FanRings(_scene);
+    this._auto = new AutoFire(_scene, _fire, this._sling);
     _scene.input.setDefaultCursor('crosshair');
     const input = _scene.input;
     const down = (p: Phaser.Input.Pointer): void => {
@@ -45,7 +51,9 @@ export class MouseControl implements Scheme {
       this._id = p.id;
       claim(p.id);
       _fire.touch = false;
-      this._throw({ x: p.worldX, y: p.worldY });
+      // With auto-fire a click still throws at once, but never twice within the minimum gap.
+      if (!this._auto.on || clickAllowed(_scene.time.now, this._last))
+        this._throw({ x: p.worldX, y: p.worldY });
     };
     const up = (p: Phaser.Input.Pointer): void => {
       if (p.id !== this._id) return;
@@ -82,8 +90,8 @@ export class MouseControl implements Scheme {
     return { lp, power, m };
   }
 
-  /** One throw at a stage point: the same bombs the sling would send, landing on the ring. */
-  private _throw(at: { x: number; y: number }): void {
+  /** One throw at a stage point: the same bombs the sling would send, landing on the ring. An automatic one does not count as a press for the tempo. */
+  private _throw(at: { x: number; y: number }, automatic = false): void {
     const m = this._fire.host.muzzle();
     if (!aimsAtStage(at, m)) return;
     const { lp, power } = this._plan(at);
@@ -103,10 +111,11 @@ export class MouseControl implements Scheme {
       });
     this._last = this._scene.time.now;
     if (lp.locks.length > 0) this._line.fired();
+    this._auto.thrown();
     fire(false);
     this._sling.twang(lp.plan.angle, power);
     for (let i = 1; i < n; i++) this._scene.time.delayedCall(i * l.burstGapMs, () => fire(false));
-    this._scene.input.emit('ctlrelease');
+    if (!automatic) this._scene.input.emit('ctlrelease');
   }
 
   update(dtMs: number): void {
@@ -131,13 +140,16 @@ export class MouseControl implements Scheme {
     );
     this._keep = lp.locks[0]?.id;
     this._fan.show(lp.rings, lp.plan.preview.hit !== null, 0.7);
-    if (this._id !== null && holdDue(this._scene.time.now, this._last)) this._throw(at);
+    const now = this._scene.time.now;
+    if (this._id !== null && holdDue(now, this._last)) return this._throw(at);
+    if (this._auto.step(now, this._last, at, lp.plan.lock, p.wasTouch)) this._throw(at, true);
   }
 
   private _hide(): void {
     this._keep = undefined;
     this._line.hide();
     this._fan.hide();
+    this._auto.letGo();
   }
 
   /** A hit on the hands drops a drag-back in progress. */
@@ -152,6 +164,7 @@ export class MouseControl implements Scheme {
 
   destroy(): void {
     this._off.forEach((f) => f());
+    this._auto.destroy();
     if (this._id !== null) unclaim(this._id);
     this._sling.destroy();
     this._line.destroy();

@@ -46,6 +46,9 @@ const UPRIGHT = {
   buttonWidth: 320,
 } as const;
 const CARD_HEIGHT = 150;
+/** The extra row keeps this much of the view's width clear at its edges, and this gap between its buttons. */
+const EXTRA_MARGIN = 24;
+const EXTRA_GAP = 14;
 
 /** The listening page's layout for this view. */
 export function listenLayout(view: ListenView): ListenLayout {
@@ -60,6 +63,15 @@ export function listenLayout(view: ListenView): ListenLayout {
     spacingY: shape.spacingY,
     buttonWidth: shape.buttonWidth,
   };
+}
+
+/** The row of three extra buttons: how far apart they stand and how wide each is, to fit a view `viewWidth` wide. */
+export function extraRow(
+  layout: ListenLayout,
+  viewWidth: number,
+): { readonly spacing: number; readonly width: number } {
+  const spacing = Math.min(layout.spacingX, (viewWidth - EXTRA_MARGIN) / 3);
+  return { spacing, width: Math.min(layout.buttonWidth, spacing - EXTRA_GAP) };
 }
 
 /** The centre line of the row of extra buttons under a grid of `count` buttons. */

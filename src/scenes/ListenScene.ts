@@ -5,7 +5,9 @@
  * musicians, half the band, everyone, the last push, Splash Frenzy and the
  * closing chord; scenes/listen/listenProgramme.ts). It exists so the music
  * can be judged by ear, on a phone or a laptop, without playing twenty-five
- * worlds to the end. Remove it with the other test links before submission.
+ * worlds to the end. The Carnival button switches the world buttons to each world's Carnival music
+ * (`listen/carnivalProgramme.ts`): the band growing from one musician, the boss's drums, the cage and
+ * the burst, played by the game's own Carnival sound. Test links only, like the page itself.
  */
 
 import Phaser from 'phaser';
@@ -24,7 +26,8 @@ import { COLOUR, COLOUR_HEX } from '../utils/colour';
 import { textStyle } from '../utils/typography';
 import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH, view } from '../utils/view';
 import { AuditionRunner } from './listen/AuditionRunner';
-import { extraRowY, gridCell, listenLayout } from './listen/listenLayout';
+import { CarnivalListen } from './listen/CarnivalListen';
+import { extraRow, extraRowY, gridCell, listenLayout } from './listen/listenLayout';
 import { BAND_STYLE, MODE_NAME } from './listen/listenNotes.data';
 import { LISTEN_STAGE_LABEL, listenMoment, type ListenStage } from './listen/listenProgramme';
 
@@ -38,6 +41,7 @@ const STAGE_OFFSET_Y = 40;
 const PAN_SPREAD = 0.8;
 const MS_PER_SECOND = 1000;
 const FADE_MS = 120;
+const CARNIVAL_ON = 'Carnival: tap a world to hear its Carnival';
 
 /** A band being auditioned. */
 interface Audition {
@@ -58,6 +62,8 @@ export class ListenScene extends Phaser.Scene {
   private _stage!: Phaser.GameObjects.Text;
   private _audition: Audition | null = null;
   private _runner!: AuditionRunner;
+  private _carnival!: CarnivalListen;
+  private _carnivalMode = false;
 
   constructor() {
     super('ListenScene');
@@ -110,38 +116,41 @@ export class ListenScene extends Phaser.Scene {
         variant: 'secondary',
         minWidth: at.buttonWidth,
         expandHitArea: false,
-        onClick: () => this._play(world.id, world.name),
+        onClick: () =>
+          this._carnivalMode
+            ? this._playCarnival(world.id, world.name)
+            : this._play(world.id, world.name),
       });
     });
 
-    // The second row: every synthesised voice in turn, and the water on each material.
+    // The second row: every synthesised voice in turn, the Carnival switch, and the water on each material.
     this._runner = new AuditionRunner(this, (text) => {
       this._name.setText(text || IDLE_NAME);
       this._style.setText(text ? '' : this._style.text);
     });
+    this._carnival = new CarnivalListen((line) => this._stage.setText(line || CARNIVAL_ON));
     const rowY = extraRowY(at, WORLD_DEFS.length);
+    const extra = extraRow(at, view.width);
     const extras: (readonly [string, number, () => void])[] = [
-      ['Synths', -1, () => this._runner.synths()],
-      ['Water', 1, () => this._runner.water()],
+      ['Synths', -1, () => this._run(() => this._runner.synths())],
+      ['Carnival', 0, () => this._toggleCarnival()],
+      ['Water', 1, () => this._run(() => this._runner.water())],
     ];
-    for (const [label, side, run] of extras) {
+    for (const [label, side, onClick] of extras) {
       createButton(this, {
-        x: GAME_WIDTH / 2 + (side * at.spacingX) / 2,
+        x: GAME_WIDTH / 2 + side * extra.spacing,
         y: rowY,
         label,
         size: 'sm',
         variant: 'primary',
-        minWidth: at.buttonWidth,
+        minWidth: extra.width,
         expandHitArea: false,
-        onClick: () => {
-          audioOrchestra.stop();
-          this._audition = null;
-          run();
-        },
+        onClick,
       });
     }
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this._carnival.stop();
       this._runner.stop();
       audioOrchestra.stop();
       this._audition = null;
@@ -154,6 +163,7 @@ export class ListenScene extends Phaser.Scene {
     audioBus.init();
     audioBus.resume();
     audioBus.fadeIn(FADE_MS);
+    this._carnival.stop();
     audioOrchestra.stop();
     this._runner.stop();
     const score = resolveScore(worldId);
@@ -175,7 +185,37 @@ export class ListenScene extends Phaser.Scene {
     this._style.setText(BAND_STYLE[worldId] ?? '');
   }
 
+  /** Runs one of the second row's auditions, alone. */
+  private _run(run: () => void): void {
+    this._carnival.stop();
+    audioOrchestra.stop();
+    this._audition = null;
+    run();
+  }
+
+  /** The world buttons play each world's Carnival music (on) or its band (off). */
+  private _toggleCarnival(): void {
+    this._carnivalMode = !this._carnivalMode;
+    this._carnival.stop();
+    audioOrchestra.stop();
+    this._audition = null;
+    this._stage.setText(this._carnivalMode ? CARNIVAL_ON : LISTEN_STAGE_LABEL.done);
+  }
+
+  /** Starts a world's Carnival programme from the top. */
+  private _playCarnival(worldId: string, name: string): void {
+    audioBus.init();
+    audioBus.resume();
+    this._runner.stop();
+    audioOrchestra.stop();
+    this._audition = null;
+    this._carnival.play(worldId, this.time.now);
+    this._name.setText(name);
+    this._style.setText(BAND_STYLE[worldId] ?? '');
+  }
+
   override update(): void {
+    if (this._carnival.running) this._carnival.update(this.time.now);
     const audition = this._audition;
     if (!audition) return;
     const seconds = (this.time.now - audition.startedAt) / MS_PER_SECOND;

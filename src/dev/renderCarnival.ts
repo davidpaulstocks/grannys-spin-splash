@@ -1,70 +1,73 @@
 /**
  * Dev-only: renders a world's Carnival music offline and measures it (`window.__renderCarnival()`).
- * A scripted minute: the band grows as the player splashes (four, then eight, then the whole earned
- * band), the splats sing on their voices, the boss is a drum duet in three phases, then the last blow's
- * crash and closing chord. Reads each window's level, the loudest sample, the share at the ceiling and
- * how much of the boss's drums survive a phone speaker's high-pass. It measures; it cannot hear.
+ * A scripted world (`carnivalRenderScript.ts`): the band grows as the player splashes, a heart is lost
+ * (the band under water), the boss is a drum duet in three phases, the last blow, the cage (a heartbeat
+ * under a muffled band, the singer pleading), the burst into the world's Splash Frenzy with the singer
+ * carrying the tune home onto the closing chord, and the roll-call. Reads each stretch's level, the
+ * loudest sample, the share at the ceiling, the tutti against the waves and the boss, and how much of the
+ * boss's drums and of the cage's heartbeat survive a phone speaker's high-pass. It measures; it cannot hear.
  */
 
 import { Conductor, seatChannel } from '../audio/orchestra/Conductor';
-import { SPRAY_CONTOUR } from '../audio/orchestra/conductorTuning';
 import { OrchestraGraph, resolveRoom } from '../audio/orchestra/OrchestraGraph';
 import { sampleBank } from '../audio/orchestra/SampleBank';
-import { playClosingChord } from '../audio/orchestra/setPieces';
 import { createCompositePlayer } from '../audio/orchestra/synth/SynthPlayer';
 import { resolveScore, SCORES } from '../audio/scores';
-import { BOSS_VOICE, type VoiceId } from '../scenes/carnival/music/music.data';
+import { seatPlan } from '../scenes/carnival/music/musicRules';
 import {
-  bandTrim,
-  bossSeats,
-  seatPlan,
-  SplatTones,
-  splatTime,
-} from '../scenes/carnival/music/musicRules';
-import { playBossHit, playSplat } from '../scenes/carnival/music/splatPlay';
+  BURST_AT,
+  CAGE_FROM,
+  HURT_AT,
+  RENDER_END,
+  ROLL_CALL_AT,
+  WINDOWS,
+  cadenceTime,
+  scheduleWorld,
+} from './carnivalRenderScript';
 
-/** One scripted window of the world: its seconds, how many play and what is happening. */
-interface Window {
-  readonly name: string;
-  readonly from: number;
-  readonly to: number;
-  readonly seats: (cap: number) => number;
-  readonly boss?: boolean;
-}
-const WINDOWS: readonly Window[] = [
-  { name: 'wave1', from: 0, to: 12, seats: () => 4 },
-  { name: 'mid', from: 12, to: 30, seats: (cap) => Math.ceil(cap * 0.55) },
-  { name: 'late', from: 30, to: 42, seats: (cap) => cap },
-  { name: 'boss1', from: 42, to: 46, seats: () => 2, boss: true },
-  { name: 'boss2', from: 46, to: 50, seats: (cap) => bossSeats(0.5, cap), boss: true },
-  { name: 'boss3', from: 50, to: 56, seats: (cap) => cap, boss: true },
-];
-const FINAL_AT = 57;
-const TAIL_S = 3;
 const SAMPLE_RATE = 44100;
-const VOICES: readonly VoiceId[] = ['soft', 'hard', 'treasure', 'air', 'sneak', 'heavy'];
-const SPLAT_EVERY_S = 0.8;
 const CLIP = 0.999;
 /** A phone speaker's high-pass, Hz. */
 const PHONE_HZ = 250;
 const DECIMALS = 1000;
+/** The stretch read for the band under water after a heart is lost, seconds after it. */
+const HURT_WINDOW = [0.06, 0.32] as const;
+/** The roll-call's stretch, seconds. */
+const ROLL_CALL_SECONDS = 1.6;
 
 export interface CarnivalReading {
   readonly id: string;
   readonly seats: number;
   readonly cap: number;
-  /** RMS of each window, then the last blow's. */
+  /** RMS of each stretch (with the band's own level, as the game sets it). */
   readonly rms: Readonly<Record<string, number>>;
-  /** The same, as the band bus's level for that many players makes it (`bandTrim`). */
-  readonly rmsTrimmed: Readonly<Record<string, number>>;
+  /** The band under water after a lost heart, against the same band just before it, dB. */
+  readonly hurtDipDb: number;
+  /** The burst's tutti against the first wave and against the boss's last phase, dB. */
+  readonly tuttiOverWave1Db: number;
+  readonly tuttiOverBossDb: number;
   readonly peak: number;
+  /** The loudest sample of each stretch. */
+  readonly peaks: Readonly<Record<string, number>>;
   readonly clipped: number;
-  /** The boss's drums alone: their level, and the share of it that is left after a 250 Hz high-pass. */
+  /** The boss's drums alone, and the cage's heartbeat alone: their level, and the share of it left after a 250 Hz high-pass. */
   readonly bossDrumRms: number;
   readonly bossDrumPhoneShare: number;
+  readonly heartRms: number;
+  readonly heartPhoneShare: number;
 }
 
 const round = (v: number): number => Math.round(v * DECIMALS) / DECIMALS;
+const db = (a: number, b: number): number =>
+  round(20 * Math.log10(Math.max(1e-9, a) / Math.max(1e-9, b)));
+
+function peakOf(data: Float32Array, from: number, to: number): number {
+  let peak = 0;
+  const b = Math.min(data.length, Math.floor(to * SAMPLE_RATE));
+  for (let i = Math.max(0, Math.floor(from * SAMPLE_RATE)); i < b; i++)
+    peak = Math.max(peak, Math.abs(data[i] ?? 0));
+  return peak;
+}
 
 function rmsOf(data: Float32Array, from: number, to: number): number {
   let sum = 0;
@@ -93,12 +96,18 @@ function highPass(data: Float32Array): Float32Array {
 async function render(
   id: string,
   drumsOnly: boolean,
-): Promise<{ data: Float32Array; seats: number; cap: number; peak: number; clipped: number }> {
+): Promise<{
+  data: Float32Array;
+  seats: number;
+  cap: number;
+  peak: number;
+  clipped: number;
+  cadence: number;
+}> {
   const score = resolveScore(id);
   const plan = seatPlan(score.lineup.length, false);
   const conductor = new Conductor(score, createCompositePlayer(), plan.total);
-  const seconds = FINAL_AT + TAIL_S;
-  const ctx = new OfflineAudioContext(2, Math.ceil(seconds * SAMPLE_RATE), SAMPLE_RATE);
+  const ctx = new OfflineAudioContext(2, Math.ceil(RENDER_END * SAMPLE_RATE), SAMPLE_RATE);
   const graph = new OrchestraGraph(ctx, ctx.destination, resolveRoom(score));
   graph.setFx(score.fx, conductor.stepSeconds);
   for (let seat = 0; seat < conductor.seatCount; seat++) {
@@ -112,70 +121,8 @@ async function render(
       conductor.seatTremolo(seat),
     );
   }
-  const stepOf = (t: number): number => Math.floor(t / conductor.stepSeconds);
-  const tones = new SplatTones();
-  const totalSteps = stepOf(FINAL_AT) + 1;
-  for (let step = 0; step < totalSteps && !drumsOnly; step++) {
-    const t = step * conductor.stepSeconds;
-    const w = WINDOWS.find((x) => t >= x.from && t < x.to);
-    const playing = w ? w.seats(plan.cap) : plan.cap;
-    const charges = Array.from({ length: conductor.seatCount }, (_, i) => (i < playing ? 0.8 : 0));
-    graph.setArc(w?.name === 'boss3' ? 0.75 : Math.min(0.6, (playing / plan.total) * 0.75));
-    conductor.scheduleStep(
-      ctx,
-      graph,
-      step,
-      conductor.timeOfStep(step, 0),
-      { charges, frenzy: false, finale: w?.name === 'boss3' },
-      () => undefined,
-    );
-  }
-  // Splats on the grid, and the boss's drums.
-  let n = 0;
-  for (let t = 0.5; t < FINAL_AT - 1; t += SPLAT_EVERY_S) {
-    const w = WINDOWS.find((x) => t >= x.from && t < x.to);
-    const step = stepOf(t) + 1;
-    const time = splatTime(
-      t,
-      conductor.timeOfStep(step - 1, 0),
-      conductor.timeOfStep(step, 0),
-      conductor.stepSeconds,
-    );
-    if (w?.boss) {
-      const kind = n % 3 === 0 ? 'body' : n % 3 === 1 ? 'weak' : 'muted';
-      const share = 1 - (t - 42) / 14;
-      const tone = BOSS_VOICE.tones[Math.min(3, Math.floor((1 - share) * 4))] ?? 0;
-      playBossHit(
-        conductor,
-        ctx,
-        graph,
-        { step, time },
-        { kind, tone, crash: kind === 'weak' && n % 12 === 1 },
-      );
-    } else if (!drumsOnly) {
-      const next = tones.next(t * 1000, SPRAY_CONTOUR);
-      playSplat(conductor, ctx, graph, {
-        voice: VOICES[n % VOICES.length] ?? 'soft',
-        tone: next.tone,
-        top: next.top,
-        step,
-        time,
-        size: 130,
-        wind: null,
-      });
-    }
-    n++;
-  }
-  if (!drumsOnly)
-    playClosingChord(
-      conductor,
-      ctx,
-      graph,
-      stepOf(FINAL_AT),
-      conductor.timeOfStep(stepOf(FINAL_AT), 0),
-    );
+  scheduleWorld({ ctx, graph, conductor, cap: plan.cap, placeId: id }, drumsOnly);
   const buffer = await ctx.startRendering();
-  const data = buffer.getChannelData(0);
   let peak = 0;
   let clipped = 0;
   for (let c = 0; c < buffer.numberOfChannels; c++)
@@ -184,15 +131,16 @@ async function render(
       if (Math.abs(s) >= CLIP) clipped++;
     }
   return {
-    data,
+    data: buffer.getChannelData(0),
     seats: conductor.seatCount,
     cap: plan.cap,
     peak,
     clipped: clipped / (buffer.length * buffer.numberOfChannels),
+    cadence: cadenceTime(conductor).time,
   };
 }
 
-/** Renders each world's scripted minute (every world unless ids are given). */
+/** Renders each world's scripted Carnival (every world unless ids are given). */
 export type RenderCarnival = (ids?: readonly string[]) => Promise<CarnivalReading[]>;
 export const renderCarnival: RenderCarnival = async (ids) => {
   await sampleBank.load();
@@ -200,25 +148,39 @@ export const renderCarnival: RenderCarnival = async (ids) => {
   for (const id of ids ?? SCORES.map((s) => s.id)) {
     const full = await render(id, false);
     const drums = await render(id, true);
+    const d = full.data;
     const rms: Record<string, number> = {};
-    for (const w of WINDOWS) rms[w.name] = round(rmsOf(full.data, w.from + 0.5, w.to));
-    rms.final = round(rmsOf(full.data, FINAL_AT, FINAL_AT + TAIL_S));
-    const rmsTrimmed: Record<string, number> = {};
-    for (const w of WINDOWS)
-      rmsTrimmed[w.name] = round((rms[w.name] ?? 0) * bandTrim(w.seats(full.cap), full.cap, false));
-    rmsTrimmed.final = round((rms.final ?? 0) * bandTrim(full.cap, full.cap, false));
-    const raw = rmsOf(drums.data, 42, 56);
-    const hp = rmsOf(highPass(drums.data), 42, 56);
+    for (const w of WINDOWS) rms[w.name] = round(rmsOf(d, w.from + 0.5, w.to));
+    rms.cage = round(rmsOf(d, CAGE_FROM + 0.8, BURST_AT));
+    rms.burst = round(rmsOf(d, BURST_AT + 0.3, full.cadence));
+    rms.final = round(rmsOf(d, full.cadence, full.cadence + 1.2));
+    rms.rollCall = round(rmsOf(d, ROLL_CALL_AT, ROLL_CALL_AT + ROLL_CALL_SECONDS));
+    const peaks: Record<string, number> = {};
+    for (const w of WINDOWS) peaks[w.name] = round(peakOf(d, w.from, w.to));
+    peaks.cage = round(peakOf(d, CAGE_FROM, BURST_AT));
+    peaks.burst = round(peakOf(d, BURST_AT, full.cadence));
+    peaks.final = round(peakOf(d, full.cadence, ROLL_CALL_AT));
+    peaks.rollCall = round(peakOf(d, ROLL_CALL_AT, RENDER_END));
+    const before = rmsOf(d, HURT_AT - 1.2, HURT_AT - 0.1);
+    const under = rmsOf(d, HURT_AT + HURT_WINDOW[0], HURT_AT + HURT_WINDOW[1]);
+    const bossRaw = rmsOf(drums.data, 42, 56);
+    const heartRaw = rmsOf(drums.data, CAGE_FROM, BURST_AT);
+    const hp = highPass(drums.data);
     out.push({
       id,
       seats: full.seats,
       cap: full.cap,
       rms,
-      rmsTrimmed,
+      hurtDipDb: db(under, before),
+      tuttiOverWave1Db: db(rms.burst ?? 0, rms.wave1 ?? 0),
+      tuttiOverBossDb: db(rms.burst ?? 0, rms.boss3 ?? 0),
       peak: round(full.peak),
+      peaks,
       clipped: round(full.clipped),
-      bossDrumRms: round(raw),
-      bossDrumPhoneShare: round(hp / Math.max(1e-9, raw)),
+      bossDrumRms: round(bossRaw),
+      bossDrumPhoneShare: round(rmsOf(hp, 42, 56) / Math.max(1e-9, bossRaw)),
+      heartRms: round(heartRaw),
+      heartPhoneShare: round(rmsOf(hp, CAGE_FROM, BURST_AT) / Math.max(1e-9, heartRaw)),
     });
   }
   return out;
@@ -226,7 +188,7 @@ export const renderCarnival: RenderCarnival = async (ids) => {
 
 declare global {
   interface Window {
-    /** Dev-only: renders a world's Carnival music (band growth, splats, boss drums, last blow) offline and reads the levels. */
+    /** Dev-only: renders a world's Carnival music (band growth, a hurt, boss drums, the cage, the burst, the roll-call) offline and reads the levels. */
     __renderCarnival?: RenderCarnival;
   }
 }

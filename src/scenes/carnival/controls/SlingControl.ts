@@ -45,6 +45,8 @@ export class SlingControl implements Scheme {
     dist: number;
   } | null = null;
   private _clock = 0;
+  /** The mouse's automatic draw is on the launcher: an idle frame leaves its pull alone. */
+  autoPull = false;
   /** Until this time the band hangs slack (Granny's hands were hit) and a release throws nothing. */
   private _slackUntil = 0;
   /** The last creak played in this pull (they rise with the power; the ready chime is one past the last). */
@@ -188,7 +190,7 @@ export class SlingControl implements Scheme {
 
   private _clear(): void {
     this._pull = null;
-    this._fire.host.pull?.(0);
+    if (!this.autoPull) this._fire.host.pull?.(0);
     this._line.hide();
     this._band.hide();
     this._fan.hide();

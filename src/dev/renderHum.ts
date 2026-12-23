@@ -14,9 +14,16 @@ import { sampleBank } from '../audio/orchestra/SampleBank';
 import { BARS_PER_FORM } from '../audio/orchestra/score.types';
 import { createCompositePlayer } from '../audio/orchestra/synth/SynthPlayer';
 import { resolveScore } from '../audio/scores';
+import type { InstrumentId } from '../audio/orchestra/score.types';
 import type { BandReading } from './renderBand';
 
-export type RenderHum = (ids?: readonly string[]) => Promise<BandReading[]>;
+/** The hum's own settings (the Carnival hums on a held "ooh", lifted on a handheld). */
+export interface HumLook {
+  readonly voice?: InstrumentId;
+  readonly holdNotes?: boolean;
+  readonly boost?: number;
+}
+export type RenderHum = (ids?: readonly string[], look?: HumLook) => Promise<BandReading[]>;
 
 const SAMPLE_RATE = 44100;
 const TAIL_SECONDS = 2;
@@ -30,7 +37,7 @@ function round(value: number): number {
   return Math.round(value * DECIMALS) / DECIMALS;
 }
 
-async function render(id: string): Promise<BandReading> {
+async function render(id: string, look: HumLook): Promise<BandReading> {
   const score = resolveScore(id);
   const player = createCompositePlayer();
   const conductor = new Conductor(score, player);
@@ -42,6 +49,7 @@ async function render(id: string): Promise<BandReading> {
   graph.setArc(0);
   const hum = new HumDirector(player);
   hum.enabled = true;
+  Object.assign(hum, look);
   hum.reset(graph, conductor, ctx);
   graph.setLevel('hum', 1);
   // The hum's fader opens at once in an offline render (a real one eases in over a moment).
@@ -84,9 +92,9 @@ async function render(id: string): Promise<BandReading> {
 }
 
 /** Renders each place's pale opening: the bed and the hum of its tune, nobody playing. */
-export const renderHum: RenderHum = async (ids) => {
+export const renderHum: RenderHum = async (ids, look = {}) => {
   await sampleBank.load();
   const readings: BandReading[] = [];
-  for (const id of ids ?? DEFAULT_IDS) readings.push(await render(id));
+  for (const id of ids ?? DEFAULT_IDS) readings.push(await render(id, look));
   return readings;
 };

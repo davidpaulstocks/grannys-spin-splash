@@ -32,6 +32,8 @@ const FILTER_Q = Math.SQRT1_2;
 export interface ChannelRoute {
   readonly bypassDuck: boolean;
   readonly delaySend: boolean;
+  /** Spared the band's duress too (the band under water) and its trim: a cue that must stay clear over a muffled band. */
+  readonly clear?: boolean;
 }
 
 /** An ordinary channel: ducked with the band, no send of its own. */

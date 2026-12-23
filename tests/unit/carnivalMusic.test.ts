@@ -157,6 +157,9 @@ function port(): OrchestraPort & { mixes: number[][]; calls: number[]; cues: num
       p.cues++;
       return false;
     },
+    ringCue: () => false,
+    onFrenzyStart: () => undefined,
+    finishAt: () => undefined,
     updateMix: (s: readonly { charge: number }[]) => {
       p.mixes.push(s.map((x) => x.charge));
     },
@@ -180,6 +183,8 @@ const WATCH: MusicWatch = {
   phase: 'waves',
   bossShare: null,
   bossVulnerable: false,
+  hearts: null,
+  ko: false,
 };
 const playingCount = (m: number[] | undefined) => (m ?? []).filter((c) => c > 0).length;
 
@@ -216,7 +221,7 @@ describe('the music over a scripted world', () => {
     frame({ ...WATCH, wave: 5, inRound: 5, beat: 'breather', phase: 'boss', bossShare: 0.2 });
     expect(playingCount(p.mixes.at(-1))).toBe(14);
   });
-  it('a hush silences everything and a silenced seat stays silent', () => {
+  it('a hush plays the band light (muffled, not gone) and a silenced seat stays silent', () => {
     const p = port();
     const m = new CarnivalMusic(p, false, () => 0);
     m.start('hush-test', 12);
@@ -224,9 +229,12 @@ describe('the music over a scripted world', () => {
       m.splat(0, { id: 'a', kind: 'plain', behaviour: 'bounce', size: 100 });
     m.update([true], false, 0, WATCH);
     expect(p.mixes.at(-1)?.[0]).toBe(0);
-    expect(playingCount(p.mixes.at(-1))).toBeGreaterThan(1);
+    const before = playingCount(p.mixes.at(-1));
+    expect(before).toBeGreaterThan(1);
     m.update([], true, 0, WATCH);
-    expect(playingCount(p.mixes.at(-1))).toBe(0);
+    expect(playingCount(p.mixes.at(-1))).toBe(before + 1);
+    expect(Math.max(...(p.mixes.at(-1) ?? [1]))).toBeLessThan(0.4);
+    expect(m.debug().charges).toMatch(/^[l0]+$/);
   });
   it('a world that restarts keeps its band; a won world does not', () => {
     const p = port();
