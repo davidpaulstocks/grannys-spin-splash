@@ -187,10 +187,17 @@ export class NameMark {
     let rot = 0;
     let alpha = 1;
     let at = this._to;
+    let sx = 0;
+    let sy = 0;
     if (this._phase === 'held') {
       const s = slamAt(this._t);
       this._scale = s.scale;
       rot = s.rot;
+      // The slam never runs off the view: past what fits it stretches the other way (squash and stretch).
+      const b = this._baked;
+      sx = Math.min(s.scale, Math.max(1, (view.width - 2 * EDGE_PX) / b.w));
+      sy = Math.min(s.scale, Math.max(1, (view.height - 2 * EDGE_PX) / b.h));
+      at = this._clamp(this._to, sx);
     } else if (this._phase === 'travel') {
       const k = Math.min(1, this._t / this._travelMs);
       const e = k * k * (3 - 2 * k);
@@ -206,7 +213,7 @@ export class NameMark {
     const d = this._d;
     this._img
       .setPosition(at.x, at.y)
-      .setScale(this._scale / d)
+      .setScale((sx || this._scale) / d, (sy || this._scale) / d)
       .setRotation(rot)
       .setAlpha(alpha);
     this._burstFrame(at, alpha);
