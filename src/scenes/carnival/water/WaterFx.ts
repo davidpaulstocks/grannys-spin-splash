@@ -1,11 +1,11 @@
-/** The water bomb's pooled effects: wobbling trail, burst (crown, droplets, a stain that stays on the target, drips) and the puddle of a miss. */
+/** The water bomb's pooled effects: its burst (crown, droplets, a stain that stays on the target, drips) and the puddle of a miss. (In flight it is drawn by projlook/.) */
 
 import Phaser from 'phaser';
 
 import { waterSound } from '../../../audio/WaterSound';
 import { LOW_POWER } from '../../../config';
 import { ART } from '../carnivalArt';
-import { BOMB, CAPS, CROWN, DROPS, PUDDLE, SPLAT } from './waterBomb.data';
+import { CAPS, CROWN, DROPS, PUDDLE, SPLAT } from './waterBomb.data';
 import {
   dropCount,
   fitStain,
@@ -55,26 +55,6 @@ export class WaterFx {
     b.ref = null;
     b.drip = 0;
     b.img.setPosition(x, y).setTint(tint).setAlpha(1).setVisible(true);
-  }
-
-  /** A drop left behind a bomb in flight, shaken sideways so the trail wobbles. */
-  trail(x: number, y: number, tint: number, size: number): void {
-    const b = this._take(this._trail);
-    if (!b) return;
-    const j = BOMB.trailJitterPx;
-    this._start(
-      b,
-      x + (Math.random() - 0.5) * j * 2,
-      y + (Math.random() - 0.5) * j * 2,
-      tint,
-      BOMB.trailLife,
-    );
-    Object.assign(b, { vx: 0, vy: 30, g: 400, s0: 0.9 * size, s1: 0.15, rot: 0, spin: 0, a0: 0.9 });
-  }
-
-  /** Minimum flight between trail drops, px. */
-  get trailGap(): number {
-    return this._low ? BOMB.trailGapLowPx : BOMB.trailGapPx;
   }
 
   /** The bomb burst at (x, y): `angle` is the way it was flying, `anchor` the target it stains. */

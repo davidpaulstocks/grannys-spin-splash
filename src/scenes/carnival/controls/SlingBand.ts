@@ -34,6 +34,7 @@ import {
   streak,
   tension,
 } from '../rig/slingFeelRules';
+import { dressPouch } from '../projlook/pouchLook';
 import { pouchSquash } from '../water/waterBombRules';
 import { WATER_ART, bakeWaterArt } from '../water/waterTextures';
 import { CTL } from './controls.data';
@@ -166,6 +167,7 @@ export class SlingBand {
       .setRotation(f.angle)
       .setScale(s * q.along * load.size, s * q.across * load.size)
       .setTint(ready ? shade(f.tint, 1.25) : f.tint);
+    dressPouch(this._pouch);
     this._limit
       .setVisible(true)
       .setPosition(f.anchor.x, f.anchor.y)

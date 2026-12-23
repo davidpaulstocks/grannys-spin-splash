@@ -1,21 +1,12 @@
-/** The water bomb's pure rules: wobble, splat size, how many droplets, how a stain fades. */
+/** The water bomb's pure rules: splat size, how many droplets, how a stain fades, the pouch's jiggle. */
 
-import { BOMB, DROPS, POUCH, SPLAT } from './waterBomb.data';
+import { DROPS, POUCH, SPLAT } from './waterBomb.data';
 
 export interface Squash {
   /** Scale along the flight. */
   along: number;
   /** Scale across it. */
   across: number;
-}
-
-/** The bomb's stretched, wobbling shape at time `ms` (`seed` keeps neighbours out of step). */
-export function bombSquash(ms: number, seed: number): Squash {
-  const w = Math.sin(ms * BOMB.wobbleRate + seed * 1.7);
-  return {
-    along: BOMB.stretch + BOMB.stretchWobble * w,
-    across: 1 - BOMB.thickWobble * w,
-  };
 }
 
 /** Splat size for a hit: grows with the chain, capped. `size` is the bolt's size multiplier. */

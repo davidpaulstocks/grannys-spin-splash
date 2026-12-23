@@ -108,11 +108,14 @@ export function releaseKick(
   return { backPx, stretch: (-backPx / Math.max(1, fwd + pulledBackPx)) * FEEL.kickStretch * f };
 }
 
+/** The streak is a plain tinted bar: kept faint, so the bomb and its own wake are what the eye follows. */
+const STREAK_ALPHA = 0.3;
+
 /** The launch streak, `ms` after the release: how long (0 to 1 of its full length) and how visible. Null when gone. */
 export function streak(ms: number): { len: number; alpha: number } | null {
   if (ms < 0 || ms >= FEEL.streakMs) return null;
   const k = ms / FEEL.streakMs;
-  return { len: Math.min(1, k * 2.2), alpha: 0.7 * (1 - k) };
+  return { len: Math.min(1, k * 2.2), alpha: STREAK_ALPHA * (1 - k) };
 }
 
 /**

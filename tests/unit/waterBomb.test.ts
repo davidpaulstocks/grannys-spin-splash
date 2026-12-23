@@ -5,7 +5,6 @@ import { previewPath } from '../../src/scenes/carnival/controls/previewRules';
 import { rangeFor, snapLanding } from '../../src/scenes/carnival/controls/slingRules';
 import { DROPS, SPLAT } from '../../src/scenes/carnival/water/waterBomb.data';
 import {
-  bombSquash,
   dropCount,
   pouchSquash,
   splatScale,
@@ -15,19 +14,6 @@ import {
 } from '../../src/scenes/carnival/water/waterBombRules';
 
 describe('water bomb rules', () => {
-  it('stretches along the flight and keeps its volume about steady', () => {
-    for (let ms = 0; ms < 400; ms += 20) {
-      const q = bombSquash(ms, 1);
-      expect(q.along).toBeGreaterThan(1.05);
-      expect(q.along * q.across).toBeGreaterThan(0.9);
-      expect(q.along * q.across).toBeLessThan(1.7);
-    }
-  });
-
-  it('wobbles over time', () => {
-    expect(bombSquash(0, 0).along).not.toBeCloseTo(bombSquash(40, 0).along, 3);
-  });
-
   it('makes bigger splats for longer chains, capped', () => {
     expect(splatScale(10)).toBeGreaterThan(splatScale(0));
     expect(splatScale(500)).toBe(splatScale(SPLAT.maxChain));
