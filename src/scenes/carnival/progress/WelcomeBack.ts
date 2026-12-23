@@ -51,7 +51,7 @@ export class WelcomeBack {
     private readonly _h: ProgressHost,
     index: number,
     done: ReadonlySet<number>,
-    private readonly _rail: ProgressRail,
+    private readonly _rail: ProgressRail | null,
   ) {
     const scene = _h.scene;
     const v = {
@@ -87,7 +87,7 @@ export class WelcomeBack {
     };
     scene.input.on('pointerdown', this._press);
     scene.input.keyboard?.on('keydown-SPACE', this._press);
-    _rail.hold(true);
+    _rail?.hold(true);
     welcomeShown();
   }
 
@@ -128,7 +128,7 @@ export class WelcomeBack {
     if (this._over) return;
     this._over = true;
     this._h.state.freezeMs = 0;
-    this._rail.hold(false);
+    this._rail?.hold(false);
     this.destroy();
   }
 
@@ -141,7 +141,7 @@ export class WelcomeBack {
     this._road.destroy();
     if (!this._over) {
       this._over = true;
-      this._rail.hold(false);
+      this._rail?.hold(false);
     }
   }
 }

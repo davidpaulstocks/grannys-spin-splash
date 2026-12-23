@@ -14,7 +14,7 @@ import { saveManager } from '../../../systems/SaveManager';
 import { setDebugHook } from '../../../utils/debugHook';
 import { view } from '../../../utils/view';
 import { isFirstLaunch } from '../resume';
-import { prizeOn } from '../verb/verbArms';
+import { prizeOn, simpleOn } from '../verb/verbArms';
 import { journeyIndex } from '../win/journeyRules';
 import type { WinLayout } from '../win/winLayout';
 import { aheadRect } from './aheadPlace';
@@ -55,22 +55,26 @@ export function attachProgress(scene: Phaser.Scene): void {
   const done = doneIndices(saveManager.load());
   const ahead = RAIL.maxAhead[view.portrait ? 'portrait' : 'landscape'];
   fetchRoadPictures(scene, roadPictures(index, ahead + 1));
-  const rail = new ProgressRail(h, index, done);
-  RAILS.set(scene, rail);
+  // The rail belongs to the cut-down HUD: with the cuts off the chain meter and the wave dots are back up there.
+  const rail = simpleOn() ? new ProgressRail(h, index, done) : null;
+  if (rail) RAILS.set(scene, rail);
   let welcome = welcomeDue(h.placeId) ? new WelcomeBack(h, index, done, rail) : null;
   // Once a session, whatever the first world was: a later world (or a turned phone) has none.
   markWelcomed();
   const tick = (_time: number, delta: number): void => {
     const dt = Math.min(delta, MAX_STEP_MS);
     if (welcome?.update(dt)) welcome = null;
-    rail.update(dt);
+    rail?.update(dt);
   };
   scene.events.on(Phaser.Scenes.Events.UPDATE, tick);
-  setDebugHook('__roadDebug', { rail: () => rail.debug, welcome: () => welcome?.debug ?? null });
+  setDebugHook('__roadDebug', {
+    rail: () => rail?.debug ?? null,
+    welcome: () => welcome?.debug ?? null,
+  });
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
     scene.events.off(Phaser.Scenes.Events.UPDATE, tick);
     welcome?.destroy();
-    rail.destroy();
+    rail?.destroy();
     RAILS.delete(scene);
   });
 }
