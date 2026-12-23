@@ -64,4 +64,10 @@ export const LAUNCHER_STATES: Readonly<Record<string, readonly [number, number]>
   aurora_blaster: [0.007, 0.5],
   oasis_soaker: [0, 0.747],
   scarab_spinner: [0, 0.504],
+  sandstorm_blower: [0, 0.5],
+  jetski_jetter: [0, 0.507],
+  anchor_launcher: [0, 0.505],
+  speedboat_spray: [0, 0.509],
+  stapler_squirter: [0, 0.501],
+  coffee_cannon: [0, 0.51],
 };

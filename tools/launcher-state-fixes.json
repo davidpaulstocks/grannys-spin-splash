@@ -135,6 +135,44 @@
     "ties": "top",
     "looked": true
   },
+  "sandstorm_blower": {
+    "open": [
+      [0.237, 0.315, "a"],
+      [0.237, 0.312, "b"],
+      [0.207, 0.255, "c"]
+    ],
+    "ties": {
+      "a": [0.27, 0.22, 0.73, 0.22],
+      "b": [0.28, 0.22, 0.74, 0.22],
+      "c": [0.26, 0.22, 0.77, 0.22]
+    },
+    "looked": true
+  },
+  "jetski_jetter": {
+    "looked": true
+  },
+  "anchor_launcher": {
+    "ties": {
+      "a": [0.19, 0.29, 0.82, 0.29],
+      "b": [0.18, 0.31, 0.84, 0.31],
+      "c": [0.13, 0.29, 0.87, 0.29]
+    },
+    "looked": true
+  },
+  "speedboat_spray": {
+    "looked": true
+  },
+  "stapler_squirter": {
+    "looked": true
+  },
+  "coffee_cannon": {
+    "ties": {
+      "a": [0.13, 0.28, 0.89, 0.28],
+      "b": [0.09, 0.31, 0.93, 0.31],
+      "c": [0.07, 0.31, 0.94, 0.31]
+    },
+    "looked": true
+  },
   "goal_getter": {
     "area": [
       [0.27, 0.09, 0.45, 0.26, "a"],
