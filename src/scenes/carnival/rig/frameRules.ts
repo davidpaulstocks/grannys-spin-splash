@@ -3,6 +3,8 @@
  * a projectile: the pure rules of which frame shows when, how they cross, and where the band is tied between them.
  */
 
+import type { ArmParts } from './armSwingRules';
+
 export type FrameId = 'a' | 'b' | 'c';
 /** Where the band is tied in a frame: [leftX, leftY, rightX, rightY] as shares of the picture. */
 export type Ties = readonly [number, number, number, number];
@@ -28,6 +30,16 @@ export interface LauncherStates {
   readonly muzzle?: (drawn: number, released: number) => Seat;
   /** A giant's tiny Granny at the controls: her point and her height against the launcher's (absent: hands hold it). */
   readonly granny?: { readonly at: Seat; readonly share: number };
+  /** A two-part rig: its arm and its body, far arm and near arm pictures (absent: the frames cross whole). */
+  readonly parts?: { readonly arm: ArmParts; readonly pics: readonly [RigPic, RigPic, RigPic] };
+  /** The width of its cup, nozzle or muzzle in the rest frame, as a share of the picture's (absent: not measured). */
+  readonly cup?: number;
+}
+
+/** A rig picture to fetch and draw: its texture key and path. */
+export interface RigPic {
+  readonly key: string;
+  readonly path: string;
 }
 
 export const FRAMES = {

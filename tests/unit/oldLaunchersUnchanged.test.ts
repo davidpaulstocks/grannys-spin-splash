@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { FULL_POSE } from '../../src/scenes/carnival/launchers/art/newArtLook.data';
+import { FULL_POSE, TODAYS_MOTION } from '../../src/scenes/carnival/launchers/art/newArtLook.data';
 import {
   newArtAmmo,
   newArtCard,
@@ -58,13 +58,18 @@ describe('the launchers whose new art is not in', () => {
           launcherStates(r.id, LAUNCHER_STATES, LAUNCHER_STATE_FORKS),
         );
         expect(spec.forks, r.id).toEqual(launcherForks(r.id, LAUNCHER_FORKS));
-        expect(spec.heightShare(true), r.id).toBe(RIG_HEIGHT_SHARE_UPRIGHT);
-        expect(spec.heightShare(false), r.id).toBe(RIG_HEIGHT_SHARE);
-        for (const h of [120, 300, 900]) {
-          expect(spec.lift(true, h), r.id).toBe(rigLift(true));
-          expect(spec.lift(false, h), r.id).toBe(rigLift(false));
+        for (const h of [360, 720, 1558]) {
+          expect(spec.stand(true, h, 1), r.id).toEqual({
+            height: h * RIG_HEIGHT_SHARE_UPRIGHT,
+            lift: rigLift(true),
+          });
+          expect(spec.stand(false, h, 1.2), r.id).toEqual({
+            height: h * RIG_HEIGHT_SHARE * 1.2,
+            lift: rigLift(false),
+          });
         }
         expect(spec.pose, r.id).toBe(FULL_POSE);
+        expect(spec.motion, r.id).toBe(TODAYS_MOTION);
         for (const f of [0, 0.3, 0.6, 1])
           expect(launcherPose(f, 0.45, spec.pose), r.id).toEqual(launcherPose(f, 0.45));
       }

@@ -2,7 +2,7 @@
 
 tools/launcherkit/out/art.json holds, for every launcher with a picture under public/sprites/launchers/,
 everything measured about it: the rig canvas's aspect (w/h), the card's aspect, frames (1 or 3), top, seat,
-seats (one a frame), ties (measure.py), granny (a giant's, from fixes.json), parts (the pivot from fixes.json
+seats (one a frame), ties (measure.py), cup (measure.py), granny (a giant's, from fixes.json), parts (the pivot from fixes.json
 and where each arm lies, from out/parts.json), ammo (true or false) and the kilobytes of each file. It is rewritten whole from the files on disk every run, so
 it never goes stale. src/scenes/carnival/launchers/art/newArt.data.ts is generated from it for ONLY the
 launchers in passed.json (the identity gate's record), in the catalogue's ladder order, then formatted with
@@ -50,6 +50,8 @@ export interface NewLauncherArt {
   readonly cardAspect: number;
   /** True when its projectile picture is cut. */
   readonly ammo: boolean;
+  /** A launcher with no band: its cup, nozzle or muzzle's width in the rest frame, as a share of the picture's. */
+  readonly cup?: number;
   /**
    * A two-part rig: the pivot and where each arm picture lies, as shares of the rig picture; the arm's tip
    * in frames a, b and c, and which way it turns from rest to drawn (1 clockwise on screen, -1 not).
@@ -125,6 +127,8 @@ def record_of(lid, parts, public=kit.PUBLIC):
         granny = measure.granny_of(fx)
         if granny:
             rec["granny"] = granny
+        if ties is None:
+            rec["cup"] = measure.cup_of(alphas[0], seats[0], fx)
     if all(p in have for p in kit.PARTS) and lid in parts:
         pivot = fx.get("pivot")
         rec["parts"] = {"pivot": [measure.clamp(v) for v in pivot] if pivot else None, **parts[lid]}
@@ -186,6 +190,8 @@ def entry(lid, rec):
     ]
     if rec.get("granny"):
         lines.append(f"    granny: {arr(rec['granny'])},")
+    if rec.get("cup") is not None:
+        lines.append(f"    cup: {rec['cup']},")
     if rec.get("parts"):
         p = rec["parts"]
         pivot = "null" if p["pivot"] is None else arr(p["pivot"])

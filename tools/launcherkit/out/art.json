@@ -29,6 +29,7 @@
     "ammo": true,
     "aspect": 0.628,
     "cardAspect": 1.137,
+    "cup": 0.191,
     "frames": 3,
     "granny": [0.598, 0.965],
     "kb": {
@@ -66,6 +67,7 @@
     "ammo": true,
     "aspect": 0.695,
     "cardAspect": 1.065,
+    "cup": 0.163,
     "frames": 3,
     "granny": [0.29, 0.97],
     "kb": {
@@ -103,6 +105,7 @@
     "ammo": true,
     "aspect": 0.71,
     "cardAspect": 1.533,
+    "cup": 0.32,
     "frames": 3,
     "kb": {
       "a": 29.5,
@@ -151,6 +154,7 @@
     "ammo": true,
     "aspect": 0.904,
     "cardAspect": 0.907,
+    "cup": 0.263,
     "frames": 3,
     "kb": {
       "a": 33.3,
@@ -199,6 +203,7 @@
     "ammo": true,
     "aspect": 0.704,
     "cardAspect": 1.538,
+    "cup": 0.373,
     "frames": 3,
     "kb": {
       "a": 32.3,

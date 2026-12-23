@@ -47,6 +47,6 @@ export function paintedAmmoFor(
   const src = scene.textures.get(pic.key).getSourceImage() as { width: number; height: number };
   return {
     key: pic.key,
-    r: paintedTexR(Math.max(src.width, src.height), SHAPES[shape].reach, BAKED_SCALE),
+    r: paintedTexR(src.width, src.height, SHAPES[shape].reach, BAKED_SCALE),
   };
 }

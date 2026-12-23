@@ -11,17 +11,21 @@ import {
   type NewLauncherArt,
 } from '../../src/scenes/carnival/launchers/art/newArt.data';
 import {
+  CLASS_MOTION,
+  DART_FLOOR,
   FULL_POSE,
-  HIDE_MAX,
+  GIANT_POSE,
   PAINTED_POSE,
   PAINTED_WOBBLE,
+  REST_FIT,
+  TODAYS_MOTION,
 } from '../../src/scenes/carnival/launchers/art/newArtLook.data';
 import {
   blendSeat,
   muzzleShare,
+  newArmParts,
   newArtAmmo,
   newArtCard,
-  newArtLift,
   newArtOf,
   newArtPlayExtras,
   newLauncherStates,
@@ -30,6 +34,7 @@ import {
   paintedTexR,
   paintedWobble,
   poseScaleOf,
+  restKeep,
   tinyGrannyOf,
   tinyGrannyPlace,
 } from '../../src/scenes/carnival/launchers/art/newArtRules';
@@ -43,7 +48,8 @@ import { launcherFrame, type Seat } from '../../src/scenes/carnival/rig/frameRul
 import { PULL_SQUASH, launcherPose } from '../../src/scenes/carnival/rig/launcherRules';
 import { rigSpecFor } from '../../src/scenes/carnival/rig/rigSpec';
 import { rigArtFor } from '../../src/scenes/show/rig/rigArt';
-import { RIG_LIFT_PX, RIG_LIFT_PX_WIDE } from '../../src/scenes/show/rig/rigRules';
+import { PLAY_LINE_SHARE } from '../../src/scenes/carnival/playArea';
+import { RIG_HEIGHT_SHARE, RIG_LIFT_PX_WIDE } from '../../src/scenes/show/rig/rigRules';
 
 const READY = Object.keys(NEW_LAUNCHER_ART);
 /** Catalogue launchers whose new art is not in today (empty once every launcher has passed). */
@@ -152,6 +158,11 @@ describe('how the code moves a picture that is painted in frames', () => {
   it('barely squashes or widens it (the frames show the motion), but still draws it back', () => {
     expect(poseScaleOf(cupArt())).toBe(PAINTED_POSE);
     expect(poseScaleOf({ ...cupArt(), frames: 1 })).toBe(FULL_POSE);
+    // A machine with no hands on it (S5, S6) barely moves at all: its arm or its frames do.
+    expect(poseScaleOf(cupArt(), 5)).toBe(GIANT_POSE);
+    expect(poseScaleOf({ ...cupArt(), frames: 1 }, 6)).toBe(GIANT_POSE);
+    expect(poseScaleOf(cupArt(), 4)).toBe(PAINTED_POSE);
+    expect(GIANT_POSE.kick).toBeLessThan(PAINTED_POSE.kick);
     const old = launcherPose(1, 1);
     const painted = launcherPose(1, 1, PAINTED_POSE);
     expect(old.squash).toBeCloseTo(1 - PULL_SQUASH);
@@ -161,18 +172,67 @@ describe('how the code moves a picture that is painted in frames', () => {
     expect(launcherPose(0.4, 0.45, FULL_POSE)).toEqual(launcherPose(0.4, 0.45));
   });
 
-  it('never sinks a new launcher more than HIDE_MAX of its height below the bottom edge', () => {
-    // Upright the usual lift already hides less than that.
-    expect(newArtLift(RIG_LIFT_PX, 440)).toBe(RIG_LIFT_PX);
-    // Sideways a pocket launcher used to lose a third of itself, hands and all.
-    expect(newArtLift(RIG_LIFT_PX_WIDE, 265)).toBeCloseTo(-HIDE_MAX * 265);
-    expect(newArtLift(RIG_LIFT_PX_WIDE, 1000)).toBe(RIG_LIFT_PX_WIDE);
-    expect(newArtLift(RIG_LIFT_PX_WIDE, -5)).toBe(-0);
+  it("keeps a giant's tiny Granny in sight as it sinks, else its hands", () => {
+    expect(restKeep({ ...cupArt(), granny: [0.6, 0.96] }, 5)).toEqual({ feet: 0.96 });
+    expect(restKeep({ ...cupArt(), granny: [0.6, 0.96] }, 4)).toEqual({ hands: true });
+    expect(restKeep(cupArt(), 6)).toEqual({ hands: true });
+  });
+});
+
+describe("a two-part rig's arm from the data", () => {
+  const parts = {
+    pivot: [0.5, 0.4] as const,
+    armFar: [0.3, 0, 0.8, 0.7] as const,
+    armNear: [0.2, 0.1, 0.8, 0.8] as const,
+    tips: [
+      [0.8, 0.02],
+      [0.3, 0.78],
+      [0.35, 0.01],
+    ] as const,
+    swing: 1 as const,
+  };
+
+  it('needs its pivot, its tips and its swing; carries the canvas and the seats of frames a and b', () => {
+    const got = newArmParts('anyid', { ...cupArt(), parts });
+    expect(got?.arm).toEqual({ ...parts, aspect: 0.7, seatFar: seats[0], seatNear: seats[1] });
+    expect(got?.pics.map((p) => p.path)).toEqual([
+      'sprites/launchers/rig/anyid_body.webp',
+      'sprites/launchers/rig/anyid_armfar.webp',
+      'sprites/launchers/rig/anyid_armnear.webp',
+    ]);
+    expect(newArmParts('x', { ...cupArt(), parts: { ...parts, pivot: null } })).toBeNull();
+    expect(newArmParts('x', cupArt())).toBeNull();
+    const t = { x: { ...cupArt(), parts } };
+    expect(newArtPlayExtras('x', t).map((p) => p.key)).toEqual([
+      'launcher_rig_x_b',
+      'launcher_rig_x_c',
+      'launcher_rig_x_body',
+      'launcher_rig_x_armfar',
+      'launcher_rig_x_armnear',
+      'launcher_ammo_x',
+    ]);
+    expect(newLauncherStates('x', { ...cupArt(), parts, cup: 0.2 }).cup).toBe(0.2);
+    expect(newLauncherStates('x', cupArt()).parts).toBeUndefined();
+  });
+
+  it('is on every launcher passed whose data names one, with three pictures', () => {
+    for (const id of READY) {
+      const art = NEW_LAUNCHER_ART[id];
+      if (!art) continue;
+      const want = !!(art.parts?.pivot && art.parts.tips && art.parts.swing);
+      expect(newLauncherStates(id, art).parts !== undefined, id).toBe(want);
+    }
   });
 });
 
 describe('the rig spec of a launcher with new art', () => {
-  it('stands at its class, with its own frames, no single-picture band, gentle squash', () => {
+  /** An upright phone's view and a 16:9 one, px. */
+  const VIEWS = [
+    { portrait: true, h: 1558 },
+    { portrait: false, h: 720 },
+  ];
+
+  it('stands at its class (trimmed to the play line, never under the floor), with its own frames and motion', () => {
     for (const id of READY) {
       const art = NEW_LAUNCHER_ART[id];
       const row = rowOf(id);
@@ -182,10 +242,19 @@ describe('the rig spec of a launcher with new art', () => {
       expect(rigArtFor(id, 'soaker', true), id).toEqual(newRigRest(id, art));
       expect(spec.forks, id).toBeNull();
       expect(spec.states?.ties, id).toBe(art.ties);
-      expect(spec.heightShare(true), id).toBe(rigHeightShare(row.scale, true));
-      expect(spec.heightShare(false), id).toBe(rigHeightShare(row.scale, false));
-      expect(spec.lift(false, 265), id).toBeCloseTo(-HIDE_MAX * 265);
-      expect(spec.pose, id).toBe(poseScaleOf(art));
+      expect(spec.pose, id).toBe(poseScaleOf(art, row.scale));
+      expect(spec.motion, id).toBe(CLASS_MOTION[row.scale]);
+      for (const v of VIEWS) {
+        const full = v.h * rigHeightShare(row.scale, v.portrait);
+        const st = spec.stand(v.portrait, v.h, 1);
+        expect(st.height, id).toBeLessThanOrEqual(full + 1e-9);
+        expect(st.height, id).toBeGreaterThanOrEqual(full * REST_FIT.floor - 1e-9);
+        // Trimmed only to bring its rest top to the play line, or to the floor.
+        const line = v.h * (v.portrait ? PLAY_LINE_SHARE.portrait : PLAY_LINE_SHARE.landscape);
+        const topY = v.h - st.lift - st.height;
+        if (st.height < full - 1e-6 && st.height > full * REST_FIT.floor + 1e-6)
+          expect(topY, id).toBeCloseTo(line, 6);
+      }
     }
   });
 
@@ -196,7 +265,11 @@ describe('the rig spec of a launcher with new art', () => {
       expect(spec.states, id).toBeNull();
       expect(spec.forks, id).toBeNull();
       expect(spec.pose, id).toBe(FULL_POSE);
-      expect(spec.lift(false, 300), id).toBe(RIG_LIFT_PX_WIDE);
+      expect(spec.motion, id).toBe(TODAYS_MOTION);
+      expect(spec.stand(false, 720, 1), id).toEqual({
+        height: 720 * RIG_HEIGHT_SHARE,
+        lift: RIG_LIFT_PX_WIDE,
+      });
     }
   });
 });
@@ -238,13 +311,23 @@ describe('what is fetched for a launcher with new art', () => {
 describe('the painted projectile', () => {
   it('spans what the baked body of its shape spans, knot and all', () => {
     // The bombs draw a body of radius r at scale (r / texR) * bakedScale: the picture's longest side is then 2 x reach x r.
-    const texR = paintedTexR(160, 1.62, 0.5);
+    const texR = paintedTexR(160, 129, 1.62, 0.5);
     const r = 30;
     const shown = 160 * (r / texR) * 0.5;
     expect(shown).toBeCloseTo(2 * 1.62 * r);
-    // A longer shape (a dart) draws the same picture smaller across, a shorter one bigger.
-    expect(paintedTexR(160, 2.3, 0.5)).toBeLessThan(paintedTexR(160, 1.4, 0.5));
-    expect(Number.isFinite(paintedTexR(0, 0, 0.5))).toBe(true);
+    expect(paintedTexR(129, 160, 1.62, 0.5)).toBe(texR);
+    // A longer shape draws the same round picture smaller across, a shorter one bigger.
+    expect(paintedTexR(160, 150, 1.8, 0.5)).toBeLessThan(paintedTexR(160, 150, 1.4, 0.5));
+    expect(Number.isFinite(paintedTexR(0, 0, 0, 0.5))).toBe(true);
+  });
+
+  it('draws a thin one (a dart) at least DART_FLOOR body diameters across', () => {
+    const r = 30;
+    const texR = paintedTexR(160, 61, 2.3, 0.5);
+    const across = 61 * (r / texR) * 0.5;
+    expect(across).toBeCloseTo(2 * DART_FLOOR * r);
+    // Longer than the long-side rule would draw it, so the dart reads.
+    expect(160 * (r / texR) * 0.5).toBeGreaterThan(2 * 2.3 * r);
   });
 
   it("keeps only a little of the water bag's wobble and rock", () => {

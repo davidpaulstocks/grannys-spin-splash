@@ -29,6 +29,8 @@ export interface NewLauncherArt {
   readonly cardAspect: number;
   /** True when its projectile picture is cut. */
   readonly ammo: boolean;
+  /** A launcher with no band: its cup, nozzle or muzzle's width in the rest frame, as a share of the picture's. */
+  readonly cup?: number;
   /**
    * A two-part rig: the pivot and where each arm picture lies, as shares of the rig picture; the arm's tip
    * in frames a, b and c, and which way it turns from rest to drawn (1 clockwise on screen, -1 not).
@@ -110,6 +112,7 @@ export const NEW_LAUNCHER_ART: Readonly<Record<string, NewLauncherArt>> = {
     aspect: 0.704,
     cardAspect: 1.538,
     ammo: true,
+    cup: 0.373,
   },
   rocking_chair_flinger: {
     frames: 3,
@@ -124,6 +127,7 @@ export const NEW_LAUNCHER_ART: Readonly<Record<string, NewLauncherArt>> = {
     aspect: 0.904,
     cardAspect: 0.907,
     ammo: true,
+    cup: 0.263,
   },
   paper_plane_launcher: {
     frames: 3,
@@ -156,6 +160,7 @@ export const NEW_LAUNCHER_ART: Readonly<Record<string, NewLauncherArt>> = {
     aspect: 0.71,
     cardAspect: 1.533,
     ammo: true,
+    cup: 0.32,
   },
   castle_crasher: {
     frames: 3,
@@ -171,6 +176,7 @@ export const NEW_LAUNCHER_ART: Readonly<Record<string, NewLauncherArt>> = {
     cardAspect: 1.137,
     ammo: true,
     granny: [0.598, 0.965],
+    cup: 0.191,
     parts: {
       pivot: [0.527, 0.414],
       armFar: [0.308, 0.022, 0.85, 0.779],
@@ -197,6 +203,7 @@ export const NEW_LAUNCHER_ART: Readonly<Record<string, NewLauncherArt>> = {
     cardAspect: 1.065,
     ammo: true,
     granny: [0.29, 0.97],
+    cup: 0.163,
     parts: {
       pivot: [0.62, 0.418],
       armFar: [0.5, 0, 0.897, 0.431],

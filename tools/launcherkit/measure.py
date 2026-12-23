@@ -10,6 +10,9 @@ Every value is a share (0 to 1) of the common rig canvas; fixes.json overrides a
   seats  the same, read in each of frames a, b and c (a launcher with no band carries its shot in the cup,
          which moves between the frames; the game blends between them as it does the ties)
   granny where a giant's tiny Granny stands at the controls, [x, y]: never measured, only named in fixes.json
+  cup    a launcher with no band: how wide its cup, nozzle or muzzle is in frame a, as a share of the
+         width: the widest solid run through the seat's column within CUP_DEPTH of the height below it;
+         fixes.json "cup" wins
   tips   a two-part rig's arm tip in frames a, b and c, [x, y] each: of the arm's solid pixels (the far arm
          picture at its box, the near arm picture at its box, frame c less the body), the farthest from the
          pivot on the side that faces that frame's seat; the game turns the arm pictures by the angles to them
@@ -25,6 +28,7 @@ import kit
 SOLID = 128  # alpha above this is the picture
 CENTRE = 0.3  # a cup, nozzle or muzzle is looked for within this share of the width either side of the middle
 LOWER = 0.2  # a band's shot sits this share of the ties' distance below their midpoint
+CUP_DEPTH = 0.06  # the cup's width is read this share of the height below its seat
 SWING_HALF_TURN = 25  # degrees: tips this near to opposite each other leave the turn's way to frame c
 BODY_GROW = 3  # px: the body is grown this much before it is taken out of frame c, so its edge is not read as arm
 
@@ -153,4 +157,26 @@ def swing_of(pivot, tips, shape, fx):
         return 1 if turn > 0 else -1
     over = (c - far + 180) % 360 - 180  # frame c past rest: the return travels this way, the pull the other
     return -1 if over > 0 else 1
+
+
+def cup_of(alpha_a, seat, fx):
+    """A bandless launcher's cup width in frame a (see the module's docstring); fixes.json "cup" wins."""
+    if fx.get("cup") is not None:
+        return clamp(fx["cup"])
+    h, w = alpha_a.shape
+    x = int(round(seat[0] * (w - 1)))
+    y0 = int(round(seat[1] * (h - 1)))
+    widest = 0
+    for y in range(y0, min(h, y0 + int(round(CUP_DEPTH * h)) + 1)):
+        row = alpha_a[y] > SOLID
+        if not row[x]:
+            continue
+        left = x
+        while left > 0 and row[left - 1]:
+            left -= 1
+        right = x
+        while right < w - 1 and row[right + 1]:
+            right += 1
+        widest = max(widest, right - left + 1)
+    return clamp(widest / w)
 
