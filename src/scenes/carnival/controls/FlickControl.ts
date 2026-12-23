@@ -9,11 +9,12 @@ import { previewPath } from './previewRules';
 import { BOLT_RADIUS } from '../carnival.data';
 import { assistStrength, tierSpec } from '../powerRules';
 import { lockForPoint, lockedPath } from './lock/lockRules';
+import { PressOwner } from './pressWatch';
 import { isClaimed, type Scheme } from './schemeTypes';
 
 export class FlickControl implements Scheme {
   private readonly _line: PreviewLine;
-  private _id: number | null = null;
+  private readonly _own = new PressOwner();
   private _at = { x: 0, y: 0 };
   private _clock = 0;
   private readonly _off: (() => void)[] = [];
@@ -29,16 +30,16 @@ export class FlickControl implements Scheme {
       this._fire.touch = p.wasTouch;
     };
     const down = (p: Phaser.Input.Pointer): void => {
-      if (this._id !== null || isClaimed(p.id)) return;
-      this._id = p.id;
+      if (this._own.id !== null || isClaimed(p.id)) return;
+      this._own.take(p.id);
       set(p);
     };
     const move = (p: Phaser.Input.Pointer): void => {
-      if (p.id === this._id) set(p);
+      if (p.id === this._own.id) set(p);
     };
     const up = (p: Phaser.Input.Pointer): void => {
-      if (p.id !== this._id) return;
-      this._id = null;
+      if (p.id !== this._own.id) return;
+      this._own.drop();
       set(p);
       this._line.fired();
       this._line.hide();
@@ -57,9 +58,14 @@ export class FlickControl implements Scheme {
     );
   }
 
+  /** A flick whose pointer has been up for `maxAgeMs` with no release heard is let go (`pressWatch.ts`). */
+  watchdog(now: number, down: (id: number) => boolean, maxAgeMs?: number): void {
+    if (this._own.dropIfStale(now, down, maxAgeMs)) this._line.hide();
+  }
+
   update(dtMs: number): void {
     this._clock += dtMs;
-    if (this._id === null) return;
+    if (this._own.id === null) return;
     const host = this._fire.host;
     const first = this._fire.shots === 0;
     const entries = host.assistTargets();

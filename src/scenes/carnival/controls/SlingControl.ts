@@ -14,17 +14,19 @@ import { POUCH } from '../water/waterBomb.data';
 import { CTL } from './controls.data';
 import { PreviewLine } from './PreviewLine';
 import { pullLimits, smoothStep } from './pullMap';
+import { PressOwner } from './pressWatch';
 import { isClaimed, type Scheme } from './schemeTypes';
 import { SlingBand } from './SlingBand';
 import { strainSound } from './slingStrain';
-import { pullFrom, type Pt, type Pull } from './slingRules';
+import { pullFrom, type Pt, type Pull, type SlingPlanReadout } from './slingRules';
 
 export class SlingControl implements Scheme {
   private readonly _line: PreviewLine;
   private readonly _band: SlingBand;
   private readonly _fan: FanRings;
   private _dripAt = 0;
-  private _id: number | null = null;
+  /** The finger (or mouse press) pulling the band back, and since when (the watchdog lets a lost one go). */
+  private readonly _own = new PressOwner();
   private _anchor: Pt = { x: 0, y: 0 };
   /** Where the finger is, and the smoothed point the pull is read from (a little jitter does not swing the shot). */
   private _finger: Pt = { x: 0, y: 0 };
@@ -34,13 +36,7 @@ export class SlingControl implements Scheme {
   /** The creature last locked on: kept a little further out so the lock does not flicker. */
   private _keep: number | undefined;
   /** The line the last frame's preview drew (read by the dev checks). */
-  lastPlan: {
-    angle: number;
-    fixed: boolean;
-    hit: string | null;
-    power: number;
-    dist: number;
-  } | null = null;
+  lastPlan: SlingPlanReadout | null = null;
   private _clock = 0;
   /** The mouse's automatic draw is on the launcher: an idle frame leaves its pull alone. */
   autoPull = false;
@@ -64,15 +60,15 @@ export class SlingControl implements Scheme {
     this._fan = new FanRings(_scene);
     const input = _scene.input;
     const down = (p: Phaser.Input.Pointer): void => {
-      if (this._id === null && !isClaimed(p.id) && this._accepts(p)) this.begin(p);
+      if (this._own.id === null && !isClaimed(p.id) && this._accepts(p)) this.begin(p);
     };
     const move = (p: Phaser.Input.Pointer): void => {
-      if (p.id !== this._id) return;
+      if (p.id !== this._own.id) return;
       this._finger = { x: p.worldX, y: p.worldY };
     };
     const up = (p: Phaser.Input.Pointer): void => {
-      if (p.id !== this._id) return;
-      this._id = null;
+      if (p.id !== this._own.id) return;
+      this._own.drop();
       if (_scene.time.now < this._slackUntil) return this._clear();
       // The release uses what the preview last showed, so the ring and the shot always agree.
       const pull = this._pull ?? this._read(this._finger);
@@ -95,7 +91,7 @@ export class SlingControl implements Scheme {
 
   /** A drag-back for `p`, pulled from `anchor` and drawn since `downAt` (the mouse hands over a press that has moved). */
   begin(p: Phaser.Input.Pointer, anchor?: Pt, downAt = this._scene.time.now): void {
-    this._id = p.id;
+    this._own.take(p.id);
     this._finger = { x: p.worldX, y: p.worldY };
     this._anchor = this._felt = anchor ?? this._finger;
     this._pull = null;
@@ -187,7 +183,7 @@ export class SlingControl implements Scheme {
 
   update(dtMs: number): void {
     this._clock += dtMs;
-    if (this._id === null) {
+    if (this._own.id === null) {
       this._clear();
       return this._band.idle(
         this._fire.host.muzzle(),
@@ -263,7 +259,7 @@ export class SlingControl implements Scheme {
 
   /** Granny's hands were hit: the band goes slack for a moment and the pull builds again from nothing (the finger keeps its drag). */
   drop(): void {
-    if (this._id === null) return;
+    if (this._own.id === null) return;
     this._downAt = this._scene.time.now;
     this._slackUntil = this._downAt + CTL.dropSlackMs;
     this._creak = 0;
@@ -272,7 +268,19 @@ export class SlingControl implements Scheme {
 
   /** A drag-back is under way (the mouse scheme hides its own ring). */
   get dragging(): boolean {
-    return this._id !== null;
+    return this._own.id !== null;
+  }
+
+  /** A drag-back whose pointer has been up for `maxAgeMs` with no release heard is let go (`pressWatch.ts`). */
+  watchdog(now: number, down: (id: number) => boolean, maxAgeMs?: number): void {
+    if (this._own.dropIfStale(now, down, maxAgeMs)) this._clear();
+  }
+
+  /** The launcher changed mid-press (a purchase): the pull is read afresh with the new one; the release still throws. */
+  launcherChanged(): void {
+    this._keep = undefined;
+    this._creak = this._slackUntil = 0;
+    this._clear();
   }
 
   cross(): boolean {

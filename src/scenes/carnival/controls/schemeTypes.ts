@@ -1,5 +1,7 @@
 /** What every control scheme looks like to the blaster. */
 
+import { PRESS_STALE_MS, pressClock, staleIds } from './pressWatch';
+
 export interface Scheme {
   /** Per frame, ms. */
   update?(dtMs: number): void;
@@ -7,11 +9,31 @@ export interface Scheme {
   cross(moved: boolean, touch: boolean): boolean;
   /** Granny's hands were hit: a shot being readied is dropped (schemes with nothing to ready leave it out). */
   drop?(): void;
+  /** The watchdog: a press whose pointer has been up for `maxAgeMs` with no release heard is let go (`pressWatch.ts`). */
+  watchdog?(now: number, down: (id: number) => boolean, maxAgeMs?: number): void;
+  /** The launcher in her hands changed: a press under way is read afresh with the new one. */
+  launcherChanged?(): void;
   destroy(): void;
 }
 
-/** Pointer ids a control (the FIRE button, the switch) has taken: no scheme treats them as a wall press. */
-const claimed = new Set<number>();
-export const claim = (id: number): void => void claimed.add(id);
+/** Pointer ids a control (the FIRE button, the switch) has taken, and when: no scheme treats them as a wall press. */
+const claimed = new Map<number, number>();
+export const claim = (id: number): void => void claimed.set(id, pressClock());
 export const unclaim = (id: number): void => void claimed.delete(id);
 export const isClaimed = (id: number): boolean => claimed.has(id);
+
+/** Lets go every claim whose pointer has been up for `maxAgeMs` (0: at once); returns the ids let go. */
+export function sweepClaims(
+  now: number,
+  down: (id: number) => boolean,
+  maxAgeMs = PRESS_STALE_MS,
+): number[] {
+  const gone = staleIds(claimed, now, down, maxAgeMs);
+  for (const id of gone) claimed.delete(id);
+  return gone;
+}
+
+/** For tests: forgets every claim. */
+export function resetClaimsForTest(): void {
+  claimed.clear();
+}
