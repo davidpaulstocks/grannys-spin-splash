@@ -5,7 +5,7 @@
 
 import Phaser from 'phaser';
 
-import { DEFAULT_GUN_ID, GUN_DEFS } from '../../entities/gun/gun.data';
+import { DEFAULT_GUN_ID } from '../../entities/gun/gun.data';
 import { drawWorldBackground } from '../../entities/world/worldBackgrounds';
 import { earlyBackdrop, queueWorldExtras } from './prefetchNext';
 import { loadRestBehind, queueCarnivalFirstArt } from './carnivalLoad';
@@ -55,6 +55,7 @@ import * as poki from '../../poki';
 import { beginPlay } from './carnivalPlay';
 import { bankedGold } from './shop/bank';
 import type { Bounds } from './behaviours';
+import { LAUNCHER_DEFS, launcherDef } from './launchers/launcherDefs';
 
 export const CARNIVAL_SCENE = 'CarnivalScene';
 export abstract class CarnivalBase extends Phaser.Scene {
@@ -106,7 +107,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
 
   create(): void {
     const save = saveManager.load();
-    const gun = GUN_DEFS.find((g) => g.id === save.selectedGunId) ?? GUN_DEFS[0];
+    const gun = launcherDef(save.selectedGunId) ?? LAUNCHER_DEFS[0];
     if (gun) this._gunId = gun.id;
     gateConcertArt(
       this,
@@ -153,7 +154,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
     this._hud = new CarnivalHud(this);
     this._fx.counter = this._hud.counterPoint;
     this._fx.onCoinArrive = () => this._hud.bump();
-    const gun = GUN_DEFS.find((g) => g.id === this._gunId);
+    const gun = launcherDef(this._gunId);
     const kind = rigKindFor(gun?.rarity ?? 'common');
     const put = (r: BarrelRig): BarrelRig => (this._rig = r);
     this._rig = rigWhenReady(this, kind, this._gunId, () => this._rig, put);

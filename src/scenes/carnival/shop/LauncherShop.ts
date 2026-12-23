@@ -9,7 +9,6 @@
  */
 
 import { audioOrchestra } from '../../../audio/AudioOrchestra';
-import { GUN_DEFS } from '../../../entities/gun/gun.data';
 import { prizeWon } from '../../../systems/funnelVerb';
 import { saveManager } from '../../../systems/SaveManager';
 import { rarityColour } from '../../../ui/gunRarity';
@@ -17,6 +16,7 @@ import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
 import type { ExtrasHost, ExtrasView } from '../CarnivalExtras';
 import { launcherStepsAsideForBoss } from '../hud/hudLayout';
+import { worldNumber } from '../jeopardy/jeopardyRules';
 import { activeJeopardy } from '../jeopardy/jeopardyRuntime';
 import type { LauncherPrize } from '../prize/LauncherPrize';
 import {
@@ -27,20 +27,35 @@ import {
   type PrizeCount,
 } from '../prize/prizeRules';
 import { bankGold } from './bank';
-import { PADLOCK_COINS } from './launcherEconomy.data';
-import { LADDER, launcherPower, padlockGold, priceOf, rarityRank } from './launcherEconomy';
+import { PADLOCK_COINS, VILLAIN_COINS } from './launcherEconomy.data';
+import {
+  LADDER,
+  launcherPower,
+  padlockGold,
+  priceOf,
+  rarityRank,
+  villainGold,
+} from './launcherEconomy';
 import { NextLauncherBar } from './NextLauncherBar';
+import { LineUpPip } from '../lineup/LineUpPip';
+import { openLineUp } from '../lineup/openLineUp';
 import { BUY } from './shop.data';
 import { barShare, buyDue } from './shopRules';
+import { launcherDef } from '../launchers/launcherDefs';
 
 /** Each rarity rank makes a hit this much bigger to see (`CarnivalHits`). */
 const PUNCH_PER_RANK = 0.06;
 
 export class LauncherShop {
   private readonly _bar: NextLauncherBar;
+  /** The way into the Line-Up, under the bar's picture. */
+  private readonly _pip: LineUpPip;
   /** The padlocks that have paid their burst, this round. */
   private _paid: PrizeCount = NO_PRIZES;
   private _fullAt = -1;
+  /** When the last purchase was made (none yet), and the round whose villain has paid its burst. */
+  private _boughtAt = Number.NEGATIVE_INFINITY;
+  private _villainPaid = -1;
   private _lastGold = -1;
   private _lastGain = Number.NEGATIVE_INFINITY;
   private _savedAt = Number.NEGATIVE_INFINITY;
@@ -53,6 +68,12 @@ export class LauncherShop {
     private readonly _prize: LauncherPrize,
   ) {
     this._bar = new NextLauncherBar(_h.scene);
+    this._pip = new LineUpPip(_h.scene, () =>
+      openLineUp(_h.scene, _h.pieces.state.gold, (id) => {
+        _prize.equip(id);
+        this._feel(id);
+      }),
+    );
     const fx = _h.fx;
     fx.coinHome = () => this._bar.coinPoint();
     const arrive = fx.onCoinArrive;
@@ -77,18 +98,34 @@ export class LauncherShop {
     const now = p.scene.time.now;
     if (s.gold > this._lastGold) this._lastGain = now;
     this._lastGold = s.gold;
-    const next = nextLauncherId(saveManager.load().unlockedGuns, LADDER);
+    const owned = saveManager.load().unlockedGuns;
+    const next = nextLauncherId(owned, LADDER);
     this._bursts(next);
+    this._villain(next);
     const price = next ? priceOf(next, view.portrait) : 0;
     const aside = this._aside();
     this._bar.show(next, next ? barShare(s.gold, price) : 0, dtMs, aside);
+    const have = LADDER.filter((id) => owned.includes(id)).length;
+    this._pip.update(
+      this._bar.picturePoint(),
+      this._bar.pictureRadius(),
+      have,
+      LADDER.length,
+      !aside && !this._busy(v),
+    );
     const full = next !== null && s.gold >= price;
     if (!full) this._fullAt = -1;
     else if (this._fullAt < 0) this._fullAt = now;
     const busy = this._busy(v) || aside;
     if (
       next &&
-      buyDue({ full, busy, sinceFullMs: now - this._fullAt, sinceSplashMs: now - this._lastGain })
+      buyDue({
+        full,
+        busy,
+        sinceFullMs: now - this._fullAt,
+        sinceSplashMs: now - this._lastGain,
+        sinceBuyMs: now - this._boughtAt,
+      })
     )
       this._buy(next, price);
     if (now - this._savedAt >= BUY.saveEveryMs) {
@@ -137,15 +174,31 @@ export class LauncherShop {
     this._paid = count;
     for (let i = 0; i < owed; i++) {
       const at = arc.lockPoint(was + i);
-      const gold = padlockGold(next, view.portrait);
-      if (gold <= 0) continue;
-      p.state.gold += gold;
-      p.state.roundGold += gold;
-      const fx = p.fx();
-      fx.coins(at.x, at.y, PADLOCK_COINS);
-      fx.ring(at.x, at.y, 2.4, COLOUR.sunnyGold);
-      fx.confetti(at.x, at.y, 16);
+      const world = worldNumber(p.placeId) - 1;
+      const gold = padlockGold({ next, gold: p.state.gold, world, portrait: view.portrait });
+      this._pay(gold, at, PADLOCK_COINS);
     }
+  }
+
+  /** A villain beaten bursts into gold toward the next launcher, once a round. */
+  private _villain(next: string | null): void {
+    const p = this._h.pieces;
+    const boss = p.boss();
+    if (!boss?.beaten || this._villainPaid === p.state.round) return;
+    this._villainPaid = p.state.round;
+    this._pay(villainGold(next, view.portrait), boss.target.m, VILLAIN_COINS);
+  }
+
+  /** `gold` added to the bank in a burst of coins from `at`. */
+  private _pay(gold: number, at: { readonly x: number; readonly y: number }, coins: number): void {
+    if (gold <= 0) return;
+    const p = this._h.pieces;
+    p.state.gold += gold;
+    p.state.roundGold += gold;
+    const fx = p.fx();
+    fx.coins(at.x, at.y, coins);
+    fx.ring(at.x, at.y, 2.4, COLOUR.sunnyGold);
+    fx.confetti(at.x, at.y, 16);
   }
 
   /** The purchase: the gold goes, the launcher is owned and in hand in the save, and its show starts. */
@@ -155,6 +208,7 @@ export class LauncherShop {
     s.gold = Math.max(0, s.gold - price);
     this._lastGold = s.gold;
     this._fullAt = -1;
+    this._boughtAt = p.scene.time.now;
     const before = saveManager.load();
     // She always holds the best launcher she owns: one bought below the one in her hands (an older
     // save with a gap in its ladder) is owned, not put in her hands.
@@ -165,7 +219,7 @@ export class LauncherShop {
     this._savedAt = p.scene.time.now;
     prizeWon();
     console.info(`[shop] bought ${id} for ${price}`);
-    const gun = GUN_DEFS.find((g) => g.id === id);
+    const gun = launcherDef(id);
     const colour = gun ? rarityColour(gun.rarity) : COLOUR.sunnyGold;
     const pic = this._bar.picturePoint();
     p.fx().coinsFromCounter(pic.x, pic.y, BUY.pourCoins);
@@ -191,5 +245,6 @@ export class LauncherShop {
     document.removeEventListener('visibilitychange', this._onHide);
     if (this._h.fx.coinHome) this._h.fx.coinHome = null;
     this._bar.destroy();
+    this._pip.destroy();
   }
 }

@@ -7,8 +7,6 @@
 
 import Phaser from 'phaser';
 
-import { SPRITE_KEYS } from '../../../assets/keys';
-import { GUN_DEFS } from '../../../entities/gun/gun.data';
 import { rarityColour } from '../../../ui/gunRarity';
 import { BAKED_SCALE, bakeGraphics, bakeGraphicsRect } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
@@ -16,6 +14,7 @@ import { view } from '../../../utils/view';
 import { ART } from '../carnivalArt';
 import { BAR } from './shop.data';
 import { barLayout, coinPoint, showsColour, type BarLayout } from './shopRules';
+import { launcherDef, sideKey } from '../launchers/launcherDefs';
 
 const KEY = {
   disc: 'shop-disc',
@@ -123,6 +122,11 @@ export class NextLauncherBar {
     return { x: this._l.ringX, y: this._l.ringY };
   }
 
+  /** The picture's ring radius (the Line-Up's pip hangs under it). */
+  pictureRadius(): number {
+    return this._l.ringR;
+  }
+
   /** A coin has landed: the bar swells a little. */
   pop(): void {
     this._pop = 1;
@@ -154,7 +158,7 @@ export class NextLauncherBar {
 
   private _setLauncher(id: string): void {
     this._id = id;
-    const gun = GUN_DEFS.find((g) => g.id === id);
+    const gun = launcherDef(id);
     const colour = gun ? rarityColour(gun.rarity) : COLOUR.softSlate;
     this._rim.setTint(colour);
     this._frame.setTint(colour);
@@ -192,7 +196,7 @@ export class NextLauncherBar {
 
   /** The launcher's picture inside the ring: a dark shape until the bar is nearly full. */
   private _picture(l: BarLayout, swell: number): void {
-    const key = this._id ? SPRITE_KEYS.gun(this._id) : '';
+    const key = this._id ? sideKey(this._id) : '';
     if (!key || !this._scene.textures.exists(key)) {
       this._pic.setVisible(false);
       return;

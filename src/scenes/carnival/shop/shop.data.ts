@@ -31,6 +31,8 @@ export const BUY = {
   /** A full bar waits for a quiet moment: no splash for this long (a chain has ended), at most `waitMaxMs`. */
   quietMs: 700,
   waitMaxMs: 2600,
+  /** Never within this long of the last purchase (docs/CARNIVAL_LAUNCHER_COLLECTION_STRATEGY.md 9.5), ms. */
+  minGapMs: 30000,
   /** The coins that pour out of the counter into the picture, and when the launcher bursts out of it, ms. */
   pourCoins: 12,
   burstAtMs: 480,

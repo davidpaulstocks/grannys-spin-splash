@@ -6,7 +6,6 @@
 
 import type Phaser from 'phaser';
 
-import { GUN_DEFS } from '../../../entities/gun/gun.data';
 import { view } from '../../../utils/view';
 import { BarrelRig } from '../../show/rig/BarrelRig';
 import { rigKindFor } from '../../show/rig/rigRules';
@@ -15,6 +14,7 @@ import type { CarnivalState } from '../carnivalState';
 import { prizeOn } from '../verb/verbArms';
 import { PRIZE } from './coldOpen.data';
 import { lendLeftMs } from './coldOpenRules';
+import { launcherDef } from '../launchers/launcherDefs';
 
 export interface LendHost {
   readonly scene: Phaser.Scene;
@@ -50,7 +50,7 @@ export class LentBlaster {
     this._startedAt = this._nowMs;
     const h = this._h;
     h.state.lendTier = PRIZE.lendTier;
-    const gun = GUN_DEFS.find((g) => g.id === PRIZE.lendGunId);
+    const gun = launcherDef(PRIZE.lendGunId);
     const kind = rigKindFor(gun?.rarity ?? 'titan');
     if (BarrelRig.ready(h.scene, kind, PRIZE.lendGunId)) {
       h.rig()?.destroy();
@@ -74,7 +74,7 @@ export class LentBlaster {
     this._over = true;
     const h = this._h;
     h.state.lendTier = 0;
-    const gun = GUN_DEFS.find((g) => g.id === h.gunId);
+    const gun = launcherDef(h.gunId);
     const kind = rigKindFor(gun?.rarity ?? 'common');
     if (BarrelRig.ready(h.scene, kind, h.gunId)) {
       h.rig()?.destroy();

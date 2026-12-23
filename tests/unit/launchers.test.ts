@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { GUN_LADDER } from '../../src/entities/gun/gun.data';
 import { RARITY_ORDER } from '../../src/entities/gun/gun.types';
 import { ammoFor, hasAmmo } from '../../src/scenes/carnival/launchers/ammo.data';
+import { CARNIVAL_LADDER } from '../../src/scenes/carnival/launchers/catalogRules';
+import { launcherDef } from '../../src/scenes/carnival/launchers/launcherDefs';
 import { ARCHETYPES, LAUNCHER_BY_GUN } from '../../src/scenes/carnival/launchers/launcher.data';
 import {
   burstCount,
@@ -16,7 +18,7 @@ import {
 import type { LauncherId } from '../../src/scenes/carnival/launchers/launcher.types';
 
 const spec = (id: string) => {
-  const g = GUN_LADDER.find((q) => q.id === id);
+  const g = launcherDef(id);
   if (!g) throw new Error(id);
   return launcherFor({
     id,
@@ -33,8 +35,8 @@ describe('launcher table', () => {
       expect(hasAmmo(g.id), g.id).toBe(true);
     }
   });
-  it('the table names no blaster that is not on the ladder or retired', () => {
-    const ids = new Set(GUN_LADDER.map((g) => g.id));
+  it('the table names no blaster that is not on the ladder, in the catalogue or retired', () => {
+    const ids = new Set([...GUN_LADDER.map((g) => g.id), ...CARNIVAL_LADDER]);
     for (const id of Object.keys(LAUNCHER_BY_GUN)) {
       expect(ids.has(id) || id === 'pistol' || id === 'hose', id).toBe(true);
     }
@@ -42,9 +44,9 @@ describe('launcher table', () => {
   it('uses all eight archetypes', () => {
     expect(new Set(Object.values(LAUNCHER_BY_GUN)).size).toBe(8);
   });
-  it('the first twelve use at least seven different launchers, each blaster different from its neighbour', () => {
-    const first = GUN_LADDER.slice(0, 12).map((g) => LAUNCHER_BY_GUN[g.id]);
-    expect(new Set(first).size).toBeGreaterThanOrEqual(7);
+  it('the first twelve of the Carnival ladder use the eight, each different from its neighbour', () => {
+    const first = CARNIVAL_LADDER.slice(0, 12).map((id) => LAUNCHER_BY_GUN[id]);
+    expect(new Set(first).size).toBe(8);
     first.slice(1).forEach((id, i) => expect(id).not.toBe(first[i]));
     expect(new Set(first.slice(0, 8)).size).toBe(8);
   });
@@ -70,20 +72,18 @@ describe('archetype rules', () => {
   });
   it('blasters higher up the ladder launch stronger, not only bigger', () => {
     expect(spec('squirter').fan).toBe(3);
-    expect(spec('supernova').fan).toBe(5);
+    expect(spec('omega_soaker').fan).toBe(5);
     expect(spec('splashjr').bounces).toBe(1);
     expect(spec('stretch_blue_blaster').bounces).toBeGreaterThan(spec('splashjr').bounces);
-    expect(spec('bubble_blitz').burst).toBeLessThan(spec('scarab_spinner').burst);
-    expect(spec('slime_slinger').puddleS).toBeLessThan(spec('coffee_cannon').puddleS);
-    expect(spec('hydro_blaster').splash).toBeLessThan(spec('iceberg_cannon').splash);
+    expect(spec('bubble_blitz').burst).toBeLessThan(spec('hot_rod_hose').burst);
+    expect(spec('slime_slinger').puddleS).toBeLessThan(spec('ghost_gusher').puddleS);
+    expect(spec('hydro_blaster').splash).toBeLessThan(spec('inferno').splash);
     expect(spec('shark_soaker').splash).toBe(0);
-    expect(spec('whistle_blaster').splash).toBeGreaterThan(0);
-    expect(spec('penguin_popper').fan).toBe(1);
-    expect(spec('whistle_blaster').fan).toBe(2);
+    expect(spec('shark_soaker').fan).toBe(1);
   });
   it('splash radius grows with POWER along a family and is capped', () => {
-    const wide = GUN_LADDER.filter((g) => LAUNCHER_BY_GUN[g.id] === 'wide').map(
-      (g) => spec(g.id).splash,
+    const wide = CARNIVAL_LADDER.filter((id) => LAUNCHER_BY_GUN[id] === 'wide').map(
+      (id) => spec(id).splash,
     );
     wide.slice(1).forEach((r, i) => expect(r).toBeGreaterThanOrEqual(wide[i] as number));
     expect(Math.max(...wide)).toBeLessThanOrEqual(260);
