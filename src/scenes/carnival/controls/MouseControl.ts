@@ -129,6 +129,7 @@ export class MouseControl implements Scheme {
     if (!aimsAtStage(at, m)) return this._hide();
     this._fire.aimAt(at.x, at.y, false);
     const { lp, power } = this._plan(at);
+    this._line.look(this._fire.bombTint, { power });
     this._line.show(
       lp.points,
       lp.end,
