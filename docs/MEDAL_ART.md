@@ -24,12 +24,12 @@ A medal with one tier (Splash, Gem, Roll, Untouchable, Comeback) wears `gold`. "
 
 All under `public/sprites/ui/medals/`, WebP with alpha, fetched on demand (not part of the start-up download: the budget rule for this folder is added with the cut). Sizes are the pictures' own pixels; the game scales them.
 
-| Kind         | Files                                                                                                                                 | Size (px)      | Most each |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------- |
-| Medal discs  | `disc_<id>.webp` for `splash`, `chain`, `launcher`, `gem`, `roll`, `rescue`, `stars`, `untouchable`, `comeback`, `sharp`, `rich`      | 128 x 128      | 8 KB      |
-| Medal frames | `frame_<metal>.webp` for `bronze`, `silver`, `gold`, `gem`, `crown`, `star`, `blank`                                                  | 176 wide, tall | 10 KB     |
-| The pass     | `pass_<rank>.webp` for ranks 0 to 5 (paper, bronze, silver, gold, gold with gems, gold with a crown): the HUD's fanned cards, painted | 160 tall       | 10 KB     |
-| Stickers     | `sticker_<art>.webp` for `stone`, `star`, `glove`, `chain`, `broken`, `heart` (the six pictures of `progress/stickers/stickerArt.ts`) | 200 tall       | 10 KB     |
+| Kind         | Files                                                                                                                                                                        | Size (px)      | Most each |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------- |
+| Medal discs  | `disc_<id>.webp` for `splash`, `chain`, `launcher`, `gem`, `roll`, `rescue`, `stars`, `untouchable`, `comeback`, `sharp`, `rich`                                             | 128 x 128      | 8 KB      |
+| Medal frames | `frame_<metal>.webp` for `bronze`, `silver`, `gold`, `gem`, `crown`, `star`, `blank`                                                                                         | 176 wide, tall | 10 KB     |
+| The pass     | `pass_<rank>.webp` and `pass_<rank>_big.webp` (section 6) for ranks 0 to 5 (paper, bronze, silver, gold, gold with gems, gold with a crown): the HUD's fanned cards, painted | 160 tall       | 10 KB     |
+| Stickers     | `sticker_<art>.webp` for `stone`, `star`, `glove`, `chain`, `broken`, `heart` (the six pictures of `progress/stickers/stickerArt.ts`)                                        | 200 tall       | 10 KB     |
 
 Thirty pictures, about 250 KB in all. The cutter (`tools/launcherkit/cut-medals.py`, to be written with the cut, on the pattern of `cut-purse.py`) also writes `src/scenes/carnival/progress/medalArt.data.ts`:
 
