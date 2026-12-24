@@ -94,7 +94,7 @@ export function purseLayout(v: HudView): {
 } {
   const l = launcherLayout(v);
   const r = purseRect(v);
-  return { y: r.y + r.h / 2, bagX: l.barLeft + 26, numberX: l.barLeft + 60, tagX: l.ringX + 2 };
+  return { y: r.y + r.h / 2, bagX: l.barLeft + 36, numberX: l.barLeft + 74, tagX: l.ringX + 2 };
 }
 
 /** The Line-Up's card icon: its centre and press zone, left of the hearts. */

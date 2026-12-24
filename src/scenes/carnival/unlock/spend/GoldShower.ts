@@ -9,6 +9,7 @@ import type Phaser from 'phaser';
 import { BAKED_SCALE } from '../../../../utils/bake';
 import { bakeCarnivalCoins } from '../../coins/carnCoinArt';
 import { BAG_DRAWN_H, PURSE_ART, bakePurseArt } from '../../purse/goldArt';
+import { PURSE_ART as PAINTED, type PurseArtFile } from '../../purse/purseArt.data';
 import { SPEND } from '../unlock.data';
 import { arcPoint, showerTimes, type PieceKind } from './spendRules';
 
@@ -24,6 +25,13 @@ interface Piece {
 /** How big each kind flies (a share of its baked picture). */
 const SIZE: Readonly<Record<PieceKind, number>> = { coin: 1, bar: 1.25, bag: 34 / BAG_DRAWN_H };
 const POOL = 16;
+/** The painted bits (when they are in) and how tall each flies, logical px. */
+const PAINTED_KIND: Readonly<Record<PieceKind, PurseArtFile>> = {
+  coin: PAINTED.coinStack,
+  bar: PAINTED.goldBar,
+  bag: PAINTED.moneyBag,
+};
+const PAINTED_PX: Readonly<Record<PieceKind, number>> = { coin: 30, bar: 28, bag: 36 };
 
 export class GoldShower {
   private readonly _pieces: Piece[] = [];
@@ -33,7 +41,8 @@ export class GoldShower {
   onLand: ((i: number, n: number) => void) | null = null;
   private _n = 0;
 
-  constructor(scene: Phaser.Scene) {
+  constructor(private readonly _scene: Phaser.Scene) {
+    const scene = _scene;
     bakePurseArt(scene);
     const coins = bakeCarnivalCoins(scene);
     this._keys = { coin: coins.frames[0] ?? coins.hud, bar: PURSE_ART.bar, bag: PURSE_ART.bag };
@@ -62,7 +71,10 @@ export class GoldShower {
       p.land = land[i] ?? 0;
       p.from = { x: from.x, y: from.y };
       p.spin = (i % 2 ? 1 : -1) * (6 + (i % 3) * 2);
-      p.img.setTexture(this._keys[kind]).setScale(BAKED_SCALE * SIZE[kind]);
+      const art = PAINTED_KIND[kind];
+      if (this._scene.textures.exists(art.key))
+        p.img.setTexture(art.key).setScale(PAINTED_PX[kind] / art.h);
+      else p.img.setTexture(this._keys[kind]).setScale(BAKED_SCALE * SIZE[kind]);
     }
   }
 

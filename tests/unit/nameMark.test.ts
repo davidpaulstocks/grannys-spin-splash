@@ -1,13 +1,20 @@
 import { describe, expect, it } from 'vitest';
 
-import { FLOURISH, NAME, NAME_TIME } from '../../src/scenes/carnival/unlock/name/name.data';
+import {
+  FLOURISH,
+  NAME,
+  NAME_COMMON,
+  NAME_TIME,
+} from '../../src/scenes/carnival/unlock/name/name.data';
 import {
   dockAlpha,
   fitName,
   flourishOf,
   lineWidth,
+  nameColour,
   nameDensity,
   nameLines,
+  namePlace,
   placeLetters,
   slamAt,
   wordBox,
@@ -107,5 +114,45 @@ describe('the slam, the dock and the tiers', () => {
     expect(nameDensity(1)).toBe(1.5);
     expect(nameDensity(1.25)).toBeCloseTo(1.5625);
     expect(nameDensity(2)).toBe(2.5);
+  });
+});
+
+describe('where the name stands while the launcher is held up', () => {
+  const pic = { x: 360, y: 700, h: 200 };
+  it('goes under the picture when that keeps it off the launcher in her hands', () => {
+    const p = namePlace(pic, 120, { rigTop: 1100, hudBottom: 300 });
+    expect(p.y).toBeCloseTo(700 + 100 + NAME.belowPicturePx + 60);
+    expect(p.scale).toBe(1);
+  });
+  it('goes above the picture when under would cover the launcher in her hands', () => {
+    const p = namePlace(pic, 120, { rigTop: 900, hudBottom: 300 });
+    expect(p.y + 60).toBeLessThanOrEqual(pic.y - pic.h / 2);
+  });
+  it('when neither side has room, shrinks on the roomier side and never covers the picture held up', () => {
+    const fits = namePlace(pic, 120, { rigTop: 900, hudBottom: 560 });
+    expect(fits.scale).toBeLessThan(1);
+    expect(fits.y - 60 * fits.scale).toBeGreaterThanOrEqual(pic.y + pic.h / 2);
+    expect(fits.y + 60 * fits.scale).toBeLessThanOrEqual(900 + 0.01);
+    const tight = namePlace(pic, 120, { rigTop: 780, hudBottom: 580 });
+    expect(tight.scale).toBe(NAME.fitMin);
+    // Squeezed both ways it may touch the launcher in hand or the HUD, never the prize.
+    const half = 60 * tight.scale;
+    const clear = tight.y - half >= pic.y + pic.h / 2 || tight.y + half <= pic.y - pic.h / 2;
+    expect(clear).toBe(true);
+  });
+  it('letters the commonest tier in warm orange, the others in their rarity colour', () => {
+    expect(nameColour('common', '#6B6F8C')).toBe(NAME_COMMON);
+    expect(nameColour('rare', '#4DB3E5')).toBe('#4DB3E5');
+  });
+});
+
+describe('the side the name takes is kept while the picture bobs', () => {
+  it('stays above once chosen, even when a bob would just make room under', () => {
+    const room = { rigTop: 930, hudBottom: 300 };
+    const first = namePlace({ x: 360, y: 700, h: 200 }, 120, room);
+    expect(first.side).toBe('above');
+    const bobbed = namePlace({ x: 360, y: 692, h: 200 }, 120, room, first.side);
+    expect(bobbed.side).toBe('above');
+    expect(namePlace({ x: 360, y: 692, h: 200 }, 120, room).side).toBe('under');
   });
 });

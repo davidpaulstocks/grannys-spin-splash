@@ -17,15 +17,21 @@ import type { LauncherPrize } from '../prize/LauncherPrize';
 import type { ScenePieces } from '../sceneHosts';
 import { NAME } from './name/name.data';
 import { NameMark } from './name/NameMark';
+import { nameColour } from './name/nameRules';
 import { fieldNow } from './openStage';
 import type { WarmView } from './ReadyGate';
 import { OPEN } from './unlock.data';
 import { rarityRank } from '../shop/launcherEconomy';
 import { tagDock } from './unlockPlace';
+import { hudRects } from '../hud/hudLayout';
 
 /** Half the launcher's width, as a share of its height, when its fork is not marked. */
 const RIG_HALF_WIDTH_SHARE = 0.3;
 const FORK_PAD_PX = 30;
+/** The name keeps this far above the launcher's top. */
+const RIG_TOP_PAD_PX = 6;
+/** With no HUD box over it, the name keeps this far under the view's top. */
+const HUD_TOP_PAD_PX = 20;
 
 export class NameDriver {
   private readonly _mark: NameMark;
@@ -55,7 +61,12 @@ export class NameDriver {
   prepare(id: string): void {
     const gun = launcherDef(id);
     if (gun && !this._mark.ready(id))
-      this._mark.prepare(id, gun.name, rarityRank(id), rarityHex(gun.rarity));
+      this._mark.prepare(
+        id,
+        gun.name,
+        rarityRank(id),
+        nameColour(gun.rarity, rarityHex(gun.rarity)),
+      );
   }
 
   /** OPEN: the name for `id` is due at REVEAL (none while a villain is out). */
@@ -86,6 +97,7 @@ export class NameDriver {
   /** One frame of real time, ms; `gate`, the READY gate's view (the bar's share and the next launcher). */
   update(dtMs: number, gate?: WarmView): void {
     if (gate?.next && (gate.ready || gate.share >= NAME.bakeAtShare)) this.prepare(gate.next);
+    this._mark.room = this._room();
     const pose = this._prize.pose();
     if (pose && (pose.phase === 'pop' || pose.phase === 'held')) this._mark.ride(pose);
     const bossOut = this._pieces.boss() !== null;
@@ -95,6 +107,21 @@ export class NameDriver {
     this._bossOut = bossOut;
     this._hearts = hearts;
     this._mark.update(dtMs);
+  }
+
+  /** The top of the launcher in Granny's hands (its muzzle or its fork tips, whichever is higher) and the HUD's bottom. */
+  private _room(): { rigTop: number; hudBottom: number } {
+    const rig = this._pieces.rig();
+    const f = rig?.forks();
+    const tops = [rig?.muzzle().y ?? view.bottom, f?.l.y ?? Infinity, f?.r.y ?? Infinity];
+    // Only the HUD boxes under the name's width count (the middle of the top is free sideways).
+    const x = this._prize.pose()?.x ?? view.centreX;
+    const half = this._mark.width / 2;
+    const under = hudRects(view)
+      .map((r) => r.rect)
+      .filter((r) => r.x < x + half && r.x + r.w > x - half);
+    const hudBottom = Math.max(view.top + HUD_TOP_PAD_PX, ...under.map((r) => r.y + r.h));
+    return { rigTop: Math.min(...tops) - RIG_TOP_PAD_PX, hudBottom };
   }
 
   private _dockScale(): number {

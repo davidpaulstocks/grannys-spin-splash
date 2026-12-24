@@ -31,6 +31,9 @@ import { bagLook, drainShare, easeToward, moneyText, readyPulse, rollDown } from
 import { PriceTag } from './PriceTag';
 import { RollingNumber } from './RollingNumber';
 import { Sparkles } from './Sparkles';
+import { CHEST_PX, PurseChest } from './PurseChest';
+import { PURSE_ART as PAINTED } from './purseArt.data';
+import { PURSE_ART_DELAY_MS, chestState, fetchPurseArt } from './purseArtLoad';
 
 /** A spend under way: when it began (the purse's clock), the number before and after, the bar's leftover. */
 interface Spend {
@@ -50,6 +53,9 @@ export class ShopPurse implements PurseLink {
   private readonly _tag: PriceTag;
   private readonly _minus: RollingNumber;
   private readonly _glints: Sparkles;
+  /** The painted chest (drawn bag until it is in), and the small chest on the "-price". */
+  private readonly _chest: PurseChest;
+  private readonly _minusIcon: Phaser.GameObjects.Image;
   private _shown: number;
   private _refresh = 0;
   private _age = 0;
@@ -90,6 +96,10 @@ export class ShopPurse implements PurseLink {
       .setVisible(false)
       .setRotation(SPEND.tilt);
     this._glints = new Sparkles(scene, 8, d + 1);
+    this._chest = new PurseChest(scene, d);
+    this._minusIcon = scene.make.image({ x: -24, y: 0, key: '__DEFAULT' }, false).setVisible(false);
+    this._minus.box.add(this._minusIcon);
+    scene.time.delayedCall(PURSE_ART_DELAY_MS, () => fetchPurseArt(scene));
     this._shown = _h.pieces.state.gold;
     const fx = _h.fx;
     fx.coinHome = () => (this._fade > 0.5 ? this.point() : null);
@@ -125,6 +135,13 @@ export class ShopPurse implements PurseLink {
     this._tagAway = staged;
     const p = purseLayout(view);
     this._minus.set(`-${moneyText(price)}`);
+    const icon = PAINTED.chestIcon;
+    if (this._h.scene.textures.exists(icon.key))
+      this._minusIcon
+        .setTexture(icon.key)
+        .setScale(30 / icon.h)
+        .setPosition(this._minus.width + 18, 0)
+        .setVisible(true);
     this._minusAt = this._age;
     this._minus.box.setVisible(true).setPosition(p.numberX, p.y).setAlpha(1);
     return staged;
@@ -141,6 +158,7 @@ export class ShopPurse implements PurseLink {
     // While it pays it stays, even for the last launcher (no next one to save for afterwards).
     const on = (next !== null || this._spend !== null) && this._fade > 0;
     for (const o of [this._bag, ...this._peek, this._num.box]) o.setVisible(on);
+    if (!on) this._chest.hide();
     if (this._tagAway && !this._prize.showing && this._age - (this._spend?.at ?? 0) > 400)
       this._tagAway = false;
     this._tag.box.setVisible(on && next !== null && !this._tagAway);
@@ -183,6 +201,17 @@ export class ShopPurse implements PurseLink {
     const pulse = ready && !s ? readyPulse(this._age) : 1;
     const base = (BAKED_SCALE * PURSE.bagPx) / BAG_DRAWN_H;
     const f = this._fade;
+    // The painted chest grows by changing state, so it takes the bag's jiggle and shake but not its bulge.
+    const still = bagLook(0, this._age, this._sinceCoin, ready && !s, pay);
+    const chestLook = { sx: still.sx * pulse, sy: still.sy * pulse, rot: still.rot };
+    const painted = this._chest.paint(
+      p.bagX,
+      p.y + CHEST_PX / 2 - 2,
+      chestState(share, ready && !s),
+      chestLook,
+      f,
+    );
+    this._bag.setVisible(!painted && f > 0);
     this._bag
       .setPosition(p.bagX, p.y + PURSE.bagPx * 0.12)
       .setScale(base * look.sx * pulse, base * look.sy * pulse)
@@ -190,7 +219,7 @@ export class ShopPurse implements PurseLink {
       .setAlpha(f);
     const mouth = p.y - PURSE.bagPx * 0.5 * look.sy;
     this._peek.forEach((c, i) => {
-      c.setVisible(look.peek && f > 0)
+      c.setVisible(look.peek && f > 0 && !painted)
         .setPosition(
           p.bagX + (i ? 7 : -6),
           mouth - (i ? 2 : 5) + Math.sin(this._age / 90 + i) * 1.5,
@@ -228,6 +257,7 @@ export class ShopPurse implements PurseLink {
     scene.events.off(Phaser.Scenes.Events.UPDATE, this._tick);
     this._shop.purse = null;
     for (const o of [this._bag, ...this._peek]) o.destroy();
+    this._chest.destroy();
     this._num.destroy();
     this._tag.destroy();
     this._minus.destroy();
