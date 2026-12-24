@@ -9,6 +9,7 @@ import { TEST_LINKS_ENABLED } from '../../systems/testSave';
 import { installCarnivalPause } from './CarnivalPause';
 import { quietWhileHidden, restartOnTurn } from './sceneGuards';
 import { resumeAfterTurn } from './turn/turnResume';
+import { releaseOtherWorlds } from './release/releaseWorlds';
 import { warmCarnival } from './warm/warmUp';
 import { attachWin } from './win/attachWin';
 import { attachProgress } from './progress/attachProgress';
@@ -22,6 +23,7 @@ export function announceReady(scene: Phaser.Scene): void {
   quietIdleScenes(scene.game);
   warmCarnival(scene);
   resumeAfterTurn(scene);
+  releaseOtherWorlds(scene, String((scene as unknown as { _placeId?: string })._placeId ?? ''));
   restartOnTurn(scene);
   quietWhileHidden(scene);
   installCarnivalPause(scene);
