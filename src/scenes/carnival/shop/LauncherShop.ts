@@ -138,6 +138,8 @@ export class LauncherShop {
     const t = this._ticker.step(s.gold, now);
     if (t.released > 0) this._bar.tick();
     const fill = next ? barShare(t.shown, price) : 0;
+    this._bar.busy = this._busy(v) || aside;
+    this._bar.nextIn = this.purse?.nextIn() ?? 1;
     this._bar.show(next, next && this.purse ? this.purse.barShare(fill, price) : fill, dtMs, aside);
     this._pip.update(collectionLayout(view), !aside && !this._busy(v));
     const full = next !== null && s.gold >= price;
@@ -236,7 +238,7 @@ export class LauncherShop {
     p.state.roundGold += gold;
     this.gate?.burst(p.scene.time.now);
     const fx = p.fx();
-    fx.coins(at.x, at.y, coins);
+    fx.coins(at.x, at.y, coins, gold);
     fx.ring(at.x, at.y, 2.4, COLOUR.sunnyGold);
     fx.confetti(at.x, at.y, 16);
   }
@@ -262,9 +264,9 @@ export class LauncherShop {
     const gun = launcherDef(id);
     const colour = gun ? rarityColour(gun.rarity) : COLOUR.sunnyGold;
     const pic = this._bar.picturePoint();
-    // With the unlock moment its own chime replaces the pour and both accents.
-    if (!open) p.fx().coinsFromCounter(pic.x, pic.y, BUY.pourCoins);
-    if (!open) audioOrchestra.accent('golden');
+    // With the unlock moment its own chime replaces the pour and both accents (the old ones until its chunk is in).
+    if (!open || !this.onUnlock) p.fx().coinsFromCounter(pic.x, pic.y, BUY.pourCoins);
+    if (!open || !this.onUnlock) audioOrchestra.accent('golden');
     if (!this.purse?.bought(id, price, !!open && !!this.onUnlock)) this._bar.spend();
     if (!upgrade) return;
     if (open && this.onUnlock) return this.onUnlock(id, open);

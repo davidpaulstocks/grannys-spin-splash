@@ -1,80 +1,48 @@
 /**
- * The next launcher, under the hearts: its picture in a ring of its rarity's colour, a dark shape until
- * the bar beside it is nearly full, and the bar, framed in the same colour, that the flying coins fill
- * with gold. Full, it glows and bobs until it is bought. Every shape is baked once; nothing is drawn per
- * frame. No words. A launcher whose new art is in shows its card (art/showcase.ts) once that is in.
+ * The next launcher, under the hearts: its picture in a ring of its rarity's colour, a dark shape that
+ * colours in from the bottom as the gold rises, and the bar, framed in the same colour and marked at a
+ * quarter, a half and three quarters, that the flying coins fill with gold. As the gold first passes
+ * each mark (and 90%) the bar and the ring swell once, glints fly from it and the ring's glow steps up
+ * (docs/CARNIVAL_ECONOMY_LOOP_STRATEGY.md 3.1 to 3.3). Full, it glows and bobs until it is bought. Every
+ * shape is baked once; nothing is drawn per frame. No words. A launcher whose new art is in shows its
+ * card (art/showcase.ts) once that is in.
  */
 
 import Phaser from 'phaser';
 
+import { LOW_POWER } from '../../../config';
 import { rarityColour } from '../../../ui/gunRarity';
-import { BAKED_SCALE, bakeGraphics, bakeGraphicsRect } from '../../../utils/bake';
+import { BAKED_SCALE } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
 import { ART } from '../carnivalArt';
-import { BAR } from './shop.data';
-import { barLayout, coinPoint, fillCrop, showsColour, type BarLayout } from './shopRules';
+import { Sparkles } from '../purse/Sparkles';
+import { BAR_KEY, FILL_INSET, RIM_R, TRACK_HALF_H, TRACK_HALF_W, bakeBarArt } from './barArt';
+import { barCues } from './barCues';
+import { colourShare, glowStep, notchSwell } from './milestoneRules';
+import { BarMilestones } from './BarMilestones';
+import { BAR, MILESTONE, type NotchStep } from './shop.data';
+import { barLayout, coinPoint, fillCrop, type BarLayout } from './shopRules';
 import { launcherDef } from '../launchers/launcherDefs';
 import { showcaseKey } from '../launchers/art/showcase';
 
-const KEY = {
-  disc: 'shop-disc',
-  rim: 'shop-rim',
-  track: 'shop-track',
-  fill: 'shop-fill',
-  frame: 'shop-frame',
-  glint: 'shop-glint',
-} as const;
-const RIM_R = 46;
 /** The baked glow's radius (`carnivalArt`). */
 const GLOW_R = 120;
-const TRACK_HALF_W = 80;
-const TRACK_HALF_H = 13;
-
-/** Bakes the bar's shapes once (white where a rarity's colour will tint them). */
-function bakeBarArt(scene: Phaser.Scene): void {
-  bakeGraphics(scene, KEY.disc, RIM_R, (g) => {
-    g.fillStyle(COLOUR.ink, 1).fillCircle(0, 0, RIM_R - 1);
-    g.fillStyle(COLOUR.cloud, 1).fillCircle(0, 0, RIM_R - 4 - BAR.rimPx);
-  });
-  bakeGraphics(scene, KEY.rim, RIM_R, (g) => {
-    g.lineStyle(BAR.rimPx, 0xffffff, 1).strokeCircle(0, 0, RIM_R - 4 - BAR.rimPx / 2);
-  });
-  const w = TRACK_HALF_W * 2;
-  const h = TRACK_HALF_H * 2;
-  bakeGraphicsRect(scene, KEY.track, TRACK_HALF_W, TRACK_HALF_H, (g) => {
-    g.fillStyle(COLOUR.ink, 0.62).fillRoundedRect(-w / 2, -h / 2, w, h, h / 2);
-  });
-  bakeGraphicsRect(scene, KEY.fill, TRACK_HALF_W, TRACK_HALF_H, (g) => {
-    g.fillStyle(COLOUR.sunnyGold, 1).fillRoundedRect(
-      -w / 2 + 4,
-      -h / 2 + 4,
-      w - 8,
-      h - 8,
-      h / 2 - 4,
-    );
-    g.fillStyle(0xffffff, 0.35).fillRoundedRect(-w / 2 + 8, -h / 2 + 5, w - 16, 4, 2);
-  });
-  bakeGraphicsRect(scene, KEY.glint, 8, TRACK_HALF_H, (g) => {
-    g.fillStyle(0xffffff, 0.55).fillRoundedRect(-8, -h / 2 + 2, 16, h - 4, 6);
-    g.fillStyle(0xffffff, 1).fillRoundedRect(-3, -h / 2 + 3, 6, h - 6, 3);
-  });
-  bakeGraphicsRect(scene, KEY.frame, TRACK_HALF_W, TRACK_HALF_H, (g) => {
-    g.lineStyle(BAR.framePx, 0xffffff, 1).strokeRoundedRect(
-      -w / 2 + BAR.framePx / 2,
-      -h / 2 + BAR.framePx / 2,
-      w - BAR.framePx,
-      h - BAR.framePx,
-      h / 2 - BAR.framePx / 2,
-    );
-  });
-}
 
 export class NextLauncherBar {
   private readonly _disc: Phaser.GameObjects.Image;
   private readonly _rim: Phaser.GameObjects.Image;
   private readonly _glow: Phaser.GameObjects.Image;
   private readonly _pic: Phaser.GameObjects.Image;
+  /** The picture in colour over the dark shape, cropped to the bar's share from the bottom up. */
+  private readonly _picCol: Phaser.GameObjects.Image;
+  private readonly _ms = new BarMilestones();
+  private readonly _glints: Sparkles;
+  private _colour: number = COLOUR.softSlate;
+  /** Something has the stage (the shop sets it each frame): a notch's pulse waits. */
+  busy = false;
+  /** The next launcher's entrance after a purchase (the shop sets it from the purse): 0 an empty ring, then its pop, 1 shown. */
+  nextIn = 1;
   private readonly _track: Phaser.GameObjects.Image;
   private readonly _fill: Phaser.GameObjects.Image;
   private readonly _frame: Phaser.GameObjects.Image;
@@ -100,21 +68,28 @@ export class NextLauncherBar {
     const add = (key: string, depth: number): Phaser.GameObjects.Image =>
       _scene.add.image(0, 0, key).setDepth(depth).setScale(BAKED_SCALE);
     this._glow = add(ART.glow, d - 1).setBlendMode(Phaser.BlendModes.ADD);
-    this._disc = add(KEY.disc, d);
+    this._disc = add(BAR_KEY.disc, d);
     this._pic = _scene.add
       .image(0, 0, '__DEFAULT')
       .setDepth(d + 1)
       .setVisible(false);
-    this._rim = add(KEY.rim, d + 2);
-    this._track = add(KEY.track, d);
-    this._fill = add(KEY.fill, d + 1).setOrigin(0, 0.5);
-    this._frame = add(KEY.frame, d + 2);
-    this._glint = add(KEY.glint, d + 2).setBlendMode(Phaser.BlendModes.ADD);
+    this._picCol = _scene.add
+      .image(0, 0, '__DEFAULT')
+      .setDepth(d + 1)
+      .setVisible(false);
+    // Room for two notches' glints at once (a burst of gold can pass two marks 120 ms apart).
+    this._glints = new Sparkles(_scene, MILESTONE.glints * 2, d + 3);
+    this._rim = add(BAR_KEY.rim, d + 2);
+    this._track = add(BAR_KEY.track, d);
+    this._fill = add(BAR_KEY.fill, d + 1).setOrigin(0, 0.5);
+    this._frame = add(BAR_KEY.frame, d + 2);
+    this._glint = add(BAR_KEY.glint, d + 2).setBlendMode(Phaser.BlendModes.ADD);
     this._all = [
       this._glint,
       this._glow,
       this._disc,
       this._pic,
+      this._picCol,
       this._rim,
       this._track,
       this._fill,
@@ -153,10 +128,12 @@ export class NextLauncherBar {
   spend(): void {
     this._spent = 1;
     this._shown = 0;
+    this._ms.reset();
   }
 
   /** Each frame: the next launcher (null when every one is owned), how full its bar is (0 to 1), and whether it steps aside. */
   show(id: string | null, share: number, dtMs: number, aside = false): void {
+    this._glints.update(dtMs);
     this._fade = Math.min(1, Math.max(0, this._fade + (aside ? -1 : 1) * (dtMs / BAR.fadeMs)));
     this._on = id !== null;
     const on = this._on && this._fade > 0;
@@ -171,13 +148,26 @@ export class NextLauncherBar {
     // The gold catches up quickly with what the counter holds (the coins in flight are on their way).
     this._shown += (share - this._shown) * Math.min(1, dtMs / 180);
     if (id !== this._id) this._setLauncher(id);
+    const notch = this._ms.step(id, share, this._shown, dtMs, this.busy || aside);
+    if (notch) this._notch(notch, id);
     this._paint();
+  }
+
+  /** The gold passed a notch: glints fly from its mark, the console hears of it, and so do the late parts. */
+  private _notch(step: NotchStep, id: string): void {
+    const l = this._l;
+    const x = l.barLeft + l.barW * fillCrop(step / 100, FILL_INSET);
+    const n = LOW_POWER ? Math.ceil(MILESTONE.glints / 2) : MILESTONE.glints;
+    this._glints.burst(x, l.barY, n, MILESTONE.glintSpeed, MILESTONE.glintSize, this._colour);
+    console.info(`[econ] notch ${step} ${id}`);
+    barCues.onNotch?.(step, id);
   }
 
   private _setLauncher(id: string): void {
     this._id = id;
     const gun = launcherDef(id);
     const colour = gun ? rarityColour(gun.rarity) : COLOUR.softSlate;
+    this._colour = colour;
     this._rim.setTint(colour);
     this._frame.setTint(colour);
     this._glow.setTint(colour);
@@ -187,7 +177,8 @@ export class NextLauncherBar {
     const l = this._l;
     const full = this._share >= 1;
     const pulse = full ? 1 + BAR.fullPulse * Math.sin(this._age * BAR.fullHz * Math.PI * 2) : 1;
-    const swell = (1 + BAR.pop * this._pop) * pulse;
+    const m = notchSwell(this._ms.sincePulse);
+    const swell = (1 + BAR.pop * this._pop) * pulse * m;
     const ringScale = (l.ringR / (RIM_R - 1)) * BAKED_SCALE * swell;
     const f = this._fade;
     for (const o of [this._disc, this._rim, this._track, this._frame, this._fill]) o.setAlpha(f);
@@ -196,46 +187,62 @@ export class NextLauncherBar {
     this._glow
       .setPosition(l.ringX, l.ringY)
       .setScale(((l.ringR * 1.5) / GLOW_R) * BAKED_SCALE * swell)
-      .setAlpha(f * (full ? 0.55 + 0.3 * Math.sin(this._age * 6) : 0.12 + 0.3 * this._spent));
+      .setAlpha(
+        f *
+          (full
+            ? 0.55 + 0.3 * Math.sin(this._age * 6)
+            : glowStep(this._ms.fired) + 0.3 * this._spent),
+      );
     this._picture(l, swell);
-    const sx = (l.barW / (TRACK_HALF_W * 2)) * BAKED_SCALE;
-    const sy = (l.barH / (TRACK_HALF_H * 2)) * BAKED_SCALE * (1 + 0.5 * BAR.pop * this._pop);
+    // A notch's pulse swells the whole bar about its middle.
+    const sx = (l.barW / (TRACK_HALF_W * 2)) * BAKED_SCALE * m;
+    const sy = (l.barH / (TRACK_HALF_H * 2)) * BAKED_SCALE * (1 + 0.5 * BAR.pop * this._pop) * m;
     const cx = l.barLeft + l.barW / 2;
     this._track.setPosition(cx, l.barY).setScale(sx, sy);
     this._frame.setPosition(cx, l.barY).setScale(sx, sy);
     const texW = this._fill.frame.realWidth;
-    const k = fillCrop(this._shown, 4 / (TRACK_HALF_W * 2));
+    const k = fillCrop(this._shown, FILL_INSET);
     this._fill
-      .setPosition(l.barLeft, l.barY)
+      .setPosition(cx - (l.barW / 2) * m, l.barY)
       .setScale(sx, sy)
       .setCrop(0, 0, texW * k, this._fill.frame.realHeight)
       .setTint(this._spent > 0 || this._tick > 0.6 ? 0xffffff : COLOUR.sunnyGold);
     this._glint
-      .setPosition(l.barLeft + l.barW * Math.max(0.02, k), l.barY)
+      .setPosition(cx + l.barW * m * (Math.max(0.02, k) - 0.5), l.barY)
       .setScale(BAKED_SCALE * (1 + 0.6 * this._tick), sy)
       .setAlpha(f * this._tick);
   }
 
-  /** The launcher's picture inside the ring: a dark shape until the bar is nearly full. */
+  /** The launcher's picture inside the ring: a dark shape, in colour from the bottom up to the gold's share. */
   private _picture(l: BarLayout, swell: number): void {
     const key = this._id ? showcaseKey(this._id, (k) => this._scene.textures.exists(k)) : '';
-    if (!key || !this._scene.textures.exists(key)) {
+    if (!key || !this._scene.textures.exists(key) || this.nextIn <= 0) {
       this._pic.setVisible(false);
+      this._picCol.setVisible(false);
       return;
     }
-    if (this._pic.texture.key !== key) this._pic.setTexture(key);
+    if (this._pic.texture.key !== key) {
+      this._pic.setTexture(key).setTintFill(COLOUR.ink);
+      this._picCol.setTexture(key);
+    }
     const fit = (l.ringR * BAR.pictureShare) / Math.max(this._pic.width, this._pic.height);
     const bob = this._share >= 1 ? Math.sin(this._age * 5) * 3 : 0;
-    this._pic
-      .setVisible(true)
-      .setPosition(l.ringX, l.ringY + bob)
-      .setScale(fit * swell)
-      .setRotation(this._share >= 1 ? Math.sin(this._age * 3) * 0.08 : 0);
-    if (showsColour(this._share)) this._pic.clearTint().setAlpha(this._fade);
-    else this._pic.setTintFill(COLOUR.ink).setAlpha(0.82 * this._fade);
+    const rot = this._share >= 1 ? Math.sin(this._age * 3) * 0.08 : 0;
+    const c = colourShare(this._share >= 1 ? 1 : this._shown);
+    const h = this._pic.height;
+    for (const p of [this._pic, this._picCol])
+      p.setPosition(l.ringX, l.ringY + bob)
+        .setScale(fit * swell * this.nextIn)
+        .setRotation(rot);
+    this._pic.setVisible(c < 1).setAlpha(0.82 * this._fade);
+    this._picCol
+      .setVisible(c > 0)
+      .setAlpha(this._fade)
+      .setCrop(0, h * (1 - c), this._pic.width, h * c);
   }
 
   destroy(): void {
     for (const o of this._all) o.destroy();
+    this._glints.destroy();
   }
 }

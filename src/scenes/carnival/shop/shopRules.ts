@@ -37,11 +37,6 @@ export function fillCrop(share: number, inset: number): number {
   return Math.min(1, inset + Math.max(s, BAR.minFill) * (1 - 2 * inset));
 }
 
-/** Whether the launcher is shown in its colours (else a dark shape): only when the bar is nearly full. */
-export function showsColour(share: number): boolean {
-  return share >= BAR.silhouetteUntil;
-}
-
 /** Where a coin lands: at the bar's gold edge (a coin into an empty bar lands at its start). */
 export function coinPoint(l: BarLayout, share: number): { x: number; y: number } {
   return { x: l.barLeft + l.barW * Math.min(1, Math.max(0.04, share)), y: l.barY };

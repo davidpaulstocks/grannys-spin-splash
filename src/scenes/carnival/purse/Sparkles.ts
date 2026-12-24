@@ -1,12 +1,16 @@
 /**
  * A small pool of glints (the baked `ART.spark`): one that twinkles where it is put (swells and fades,
- * turning) or flies out a little. Used by the purse at READY and the launcher's name. Nothing is made after the pool; a glint asked for when all are busy is dropped.
+ * turning) or flies out a little. Used by the purse at READY, the launcher's name and the bar's notches
+ * (a burst). Nothing is made after the pool; a glint asked for when all are busy is dropped.
  */
 
 import Phaser from 'phaser';
 
 import { BAKED_SCALE } from '../../../utils/bake';
 import { ART } from '../carnivalArt';
+
+/** A burst's glints live this long, ms. */
+const BURST_LIFE_MS = 520;
 
 interface Glint {
   readonly img: Phaser.GameObjects.Image;
@@ -38,6 +42,16 @@ export class Sparkles {
     if (!g) return;
     Object.assign(g, { on: true, t: 0, life: Math.max(1, lifeMs), vx, vy, size });
     g.img.setPosition(x, y).setTint(tint).setVisible(true).setScale(0).setRotation(Math.random());
+  }
+
+  /** `n` glints flying out of (x, y) at about `speed` px a second, about `size` times the spark. */
+  burst(x: number, y: number, n: number, speed: number, size: number, tint = 0xffffff): void {
+    for (let i = 0; i < n; i++) {
+      const a = (i / Math.max(1, n)) * Math.PI * 2 + Math.random() * 0.6;
+      const sp = speed * (0.6 + Math.random() * 0.6);
+      const k = 0.7 + Math.random() * 0.5;
+      this.put(x, y, size * k, BURST_LIFE_MS, tint, Math.cos(a) * sp, Math.sin(a) * sp);
+    }
   }
 
   /** One frame, real ms. */

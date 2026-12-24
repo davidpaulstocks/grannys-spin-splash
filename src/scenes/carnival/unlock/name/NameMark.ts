@@ -179,11 +179,12 @@ export class NameMark {
     this._scale = dockScale;
   }
 
-  /** Where a chip can hang under the name: its top centre and the name's scale (null while hidden). */
-  chipAnchor(): { x: number; y: number; scale: number } | null {
+  /** Where a chip can hang under the name: its top centre, the name's scale and its alpha (null while hidden). */
+  chipAnchor(): { x: number; y: number; scale: number; alpha: number } | null {
     if (this._phase === 'off' || !this._baked) return null;
     const s = this._scale;
-    return { x: this._img.x, y: this._img.y + this._baked.bottom * s + 6 * s, scale: s };
+    const y = this._img.y + this._baked.bottom * s + 6 * s;
+    return { x: this._img.x, y, scale: s, alpha: this._img.alpha };
   }
 
   /** Gone at once (a villain's warning, a heart lost). */

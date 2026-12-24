@@ -1,13 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { BAR, BUY } from '../../src/scenes/carnival/shop/shop.data';
-import {
-  barLayout,
-  barShare,
-  buyDue,
-  coinPoint,
-  showsColour,
-} from '../../src/scenes/carnival/shop/shopRules';
+import { BUY } from '../../src/scenes/carnival/shop/shop.data';
+import { barLayout, barShare, buyDue, coinPoint } from '../../src/scenes/carnival/shop/shopRules';
+import { colourShare } from '../../src/scenes/carnival/shop/milestoneRules';
 import {
   callDue,
   fillOverall,
@@ -62,9 +57,11 @@ describe('the next launcher bar', () => {
     expect(barShare(10, 0)).toBe(1);
   });
 
-  it('shows the launcher as a dark shape until it is nearly bought', () => {
-    expect(showsColour(0.2)).toBe(false);
-    expect(showsColour(BAR.silhouetteUntil)).toBe(true);
+  it('colours the launcher in from the bottom with the gold, not all at once', () => {
+    expect(colourShare(0)).toBe(0);
+    expect(colourShare(0.2)).toBeCloseTo(0.2);
+    expect(colourShare(1.4)).toBe(1);
+    expect(colourShare(-1)).toBe(0);
   });
 
   it('lands each coin at the gold edge of the bar', () => {

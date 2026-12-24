@@ -54,3 +54,43 @@ export const TAG = {
   /** Plates are baked in width steps of this many px. */
   stepPx: 12,
 } as const;
+
+/**
+ * The next target (docs/CARNIVAL_ECONOMY_LOOP_STRATEGY.md 6.2): through a staged purchase the ring is
+ * empty and the bar drains to nothing; `atMs` after the catch the next launcher's shape pops into the
+ * ring, its price tag drops onto it and swings once, and the gold left over pours from the purse into
+ * the bar (coins fly from the bag, a sparkle rides the gold's edge). All inside 600 ms of the catch.
+ */
+export const NEXT = {
+  atMs: 250,
+  /** The shape's pop (a back ease), the pour's ease, and the tag's drop and swing (radians), ms. */
+  popMs: 260,
+  pourMs: 300,
+  tagMs: 360,
+  tagDropPx: 26,
+  tagSwing: 0.2,
+  /** The show must have run this long before its end counts as the catch; after `maxWaitMs` it happens anyway. */
+  minShowMs: 400,
+  maxWaitMs: 6000,
+  /** Coins that fly from the bag to the bar as the pour starts (half on a low-power device), and a sparkle this often. */
+  coins: 6,
+  glintEveryMs: 50,
+} as const;
+
+/**
+ * Gold in three sizes (docs/CARNIVAL_ECONOMY_LOOP_STRATEGY.md section 1): a piece flying to the purse is
+ * drawn by what it is worth against the next launcher's price, so more money looks like more: under
+ * `barFrom` a coin, from it a gold bar, from `bagFrom` a money bag (the purse's own pictures).
+ */
+export const GOLD_PIECES = {
+  barFrom: 0.03,
+  bagFrom: 0.15,
+  /** A bar's and a bag's size as it flies out and as it lands: shares of its baked picture. */
+  scale: { bar: [1.35, 1.05], bag: [0.86, 0.68] } as Readonly<
+    Record<'bar' | 'bag', readonly [number, number]>
+  >,
+  /** The same with the painted bits (`purseArt.data.ts`, once they are in): how tall, logical px. */
+  paintedPx: { bar: [34, 27], bag: [44, 35] } as Readonly<
+    Record<'bar' | 'bag', readonly [number, number]>
+  >,
+} as const;
