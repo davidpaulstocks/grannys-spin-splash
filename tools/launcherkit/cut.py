@@ -25,6 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import kit  # noqa: E402  (first: it finds numpy and PIL when the tool is run as `python3 -I`)
 import cardcut  # noqa: E402
+import outline  # noqa: E402
 import record  # noqa: E402
 import rigcut  # noqa: E402
 
@@ -80,6 +81,7 @@ def cut_ammo(ids, inbox):
     a cell whose id was not asked for is skipped. Options per id come from fixes.json's "ammo" block."""
     ammo = kit.tool("cut-launcher-ammo")
     ammo.OUT = os.path.join(kit.PUBLIC, "ammo")
+    ammo.INK = outline.navy
     os.makedirs(ammo.OUT, exist_ok=True)
     sheets = kit.read_json(os.path.join(inbox, "_ammo", "sheets.json"), {})
     done = set()

@@ -90,6 +90,7 @@ export function btArms(): Record<string, string> {
   out[UNLOCK_ARM.name] = resolveUnlockArm(pageSearch(), TEST_LINKS_ENABLED);
   out[JUICE_ARM.name] = resolveJuiceArm(pageSearch(), TEST_LINKS_ENABLED);
   out[PAY_ARM.name] = resolvePayArm(pageSearch(), TEST_LINKS_ENABLED);
+  out[ENG_ARM.name] = resolveEngArm(pageSearch(), TEST_LINKS_ENABLED);
   return out;
 }
 
@@ -180,6 +181,20 @@ export const PAY_ARM: ExperimentDef = { name: 'pay', arms: ['off', 'on'] };
 export function resolvePayArm(address: string, links: boolean): string {
   const search = links ? address : '';
   return forcedArms(search, [PAY_ARM])[PAY_ARM.name] ?? 'off';
+}
+
+/**
+ * Engines you can feel and hear (docs/CARNIVAL_LAUNCHER_COLLECTION_STRATEGY.md section 3.3, E2 and E3):
+ * each of the ten engines pulls, lets go, knocks and sounds like its own machine. Settled, never dealt,
+ * so it costs no event name: OFF everywhere until someone has played and heard it; `?arm=eng:on` in a
+ * test build plays it.
+ */
+export const ENG_ARM: ExperimentDef = { name: 'eng', arms: ['off', 'on'] };
+
+/** The `eng` arm for an address (pure): a forced arm in a test build, else off. */
+export function resolveEngArm(address: string, links: boolean): string {
+  const search = links ? address : '';
+  return forcedArms(search, [ENG_ARM])[ENG_ARM.name] ?? 'off';
 }
 
 /**

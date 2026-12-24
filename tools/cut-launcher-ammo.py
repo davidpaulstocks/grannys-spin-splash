@@ -18,6 +18,7 @@ How the white goes:
   3. Small loose pieces (sparkles, speed lines) are dropped; the JSON can keep them with "loose": true.
      A pale thing whose outline leaks (a puff of steam) is marked "solid": true: for it only paper-white is
      background, so its pale inside stays paint.
+  5. Every projectile flies to the right: one painted the other way round is marked "flip": true and mirrored.
   4. Clear pixels borrow the nearest painted colour, so filtering never pulls a pale edge back in.
 """
 import json
@@ -39,6 +40,7 @@ PAPER = 236        # "solid": only pixels at least this light in every channel a
 MARK = 0           # Gemini's corner mark (Flow sheets have none) is blanked: this many px of the bottom-right corner
 OUT_PX = 160       # longest side of a cut picture
 MAX_KB = 12
+INK = None          # set by tools/launcherkit/cut.py to outline.navy; None leaves the sheet's line as painted
 FOUR = ndi.generate_binary_structure(2, 1)
 EIGHT = ndi.generate_binary_structure(2, 2)
 
@@ -56,6 +58,8 @@ def unmatte(rgb, mask):
 
 def cut_sheet(path, rows):
     im = np.array(Image.open(path).convert("RGB"))
+    if INK is not None:
+        im = INK(im)[0]  # every projectile's dark line becomes navy (tools/launcherkit/outline.py)
     h, w = im.shape[:2]
     if MARK:
         im[h - MARK:, w - MARK:] = 255
@@ -137,6 +141,9 @@ def cut_sheet(path, rows):
             _, (iy, ix) = ndi.distance_transform_edt(clear, return_indices=True)
             c[clear] = c[iy[clear], ix[clear]]
         tile = Image.fromarray(np.dstack([c, a * 255]).round().astype(np.uint8))
+        if row.get("flip"):
+            # Painted flying the wrong way (a drop point first): mirrored, so its round end leads to the right.
+            tile = tile.transpose(Image.FLIP_LEFT_RIGHT)
         s = OUT_PX / max(tile.size)
         tile = tile.resize((max(1, round(tile.width * s)), max(1, round(tile.height * s))), Image.LANCZOS)
         dest = f"{OUT}/{row['id']}.webp"
