@@ -44,6 +44,7 @@ import {
   type JeopardyCarry,
 } from './jeopardyRuntime';
 import { adEligible } from './knockoutRules';
+import { BossMercy } from './mercy/BossMercy';
 import type { Hittable } from '../controls/fire.types';
 
 /** One heart balloon is up at a time; the spare slot covers a hand-over frame. */
@@ -66,6 +67,8 @@ export class Jeopardy {
   private readonly _fx: DamageFx;
   private readonly _ko: KnockOut;
   private readonly _spawner: HeartSpawner;
+  /** The once-a-fight mercy when the villain is nearly beaten, and how a knocked-out Granny comes back. */
+  readonly mercy: BossMercy;
   private readonly _world: number;
   private _c: JeopardyCarry;
   private _slow = 1;
@@ -85,6 +88,7 @@ export class Jeopardy {
     this._hud.set(this.health.hearts, this.health.max);
     _h.hud.dropPips(this._hud.bottom + PIP_GAP_PX - (view.top + PIP_TOP_PX));
     this._fx = new DamageFx(_h);
+    this.mercy = new BossMercy(_h, this._hud, this._fx);
     this.floaters = new Floaters(_h.scene, FLOATERS_CAP);
     this.floaters.onHit = (hit) => {
       heartSplash(_h, hit.x, hit.y);
@@ -162,6 +166,7 @@ export class Jeopardy {
 
   /** One heart lost (nothing during mercy). */
   hurt(): void {
+    if (this.mercy.saves(this.health)) return;
     const r = this.health.hit();
     if (r === 'mercy') return;
     const at = this._fx.grannyAt();
@@ -209,23 +214,24 @@ export class Jeopardy {
     return adManager.playRewarded(AD_MUTE_HOOKS);
   }
 
-  /** Play goes on with full hearts: the villain's phase from its start (the free retry) or as it was (the rewarded revive). */
+  /** Play goes on with full hearts; the villain keeps what she took off him (the rewarded revive takes a head start more off). */
   private _back(keepBoss: boolean): void {
     this.health.refill();
     this._h.state.freezeMs = 0;
     startPlay(this._h.state);
-    this._h.boss()?.restartPhase(RESTART_DELAY_MS, keepBoss);
+    this.mercy.comeBack(keepBoss ? 'revive' : 'retry');
+    this._h.boss()?.restartPhase(RESTART_DELAY_MS, true);
     this._hud.set(this.health.hearts, this.health.max);
   }
 
-  /** The free retry: full hearts, this phase from its start, its bombs a little slower. Nothing else is lost. */
+  /** The free retry: full hearts, the villain as he stood, his bombs a little slower. Nothing else is lost. */
   private _retry(): void {
     funnel.reviveFree();
     this._slow = KNOCK_OUT.retrySlow;
     this._back(false);
   }
 
-  /** The rewarded revive: full hearts and the villain exactly as he was. */
+  /** The rewarded revive: full hearts and the villain as he stood, less a head start. */
   private _revive(): void {
     funnel.reviveByAd();
     this._c.adUsed = true;
