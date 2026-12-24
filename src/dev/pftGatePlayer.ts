@@ -50,7 +50,6 @@ export interface GateLog {
   throws: number;
   hits: number;
 }
-
 export interface GateOptions {
   profile: 'casual' | 'child';
   touch: boolean;
@@ -293,10 +292,9 @@ function note(log: GateLog, a: GateTick | null, b: GateTick): void {
     if (b.coldOpen !== a.coldOpen) ev(b.coldOpen ? 'coldopen-start' : 'coldopen-end', b.place);
     // A lent launcher is not one of hers (P4): it is not counted.
     if (b.launcher !== a.launcher && b.launcher && !b.lent && !a.lent) ev('launcher', b.launcher);
-    if (a.hearts !== null && b.hearts !== null && b.hearts < a.hearts)
-      ev('heart-lost', String(b.hearts));
+    if (a.hearts !== null && b.hearts !== null && b.hearts < a.hearts) ev('heart-lost', String(b.hearts));
     if (b.locks !== a.locks) ev('lock', String(b.locks));
     if (!!b.lent !== !!a.lent) ev(b.lent ? 'lend-start' : 'lend-end', b.place);
-    if (b.bossHp !== undefined && b.bossHp <= 0 && (a.bossHp ?? 1) > 0) ev('boss-beaten', b.place);
+    if ((b.bossHp ?? 1) <= 0 && (a.bossHp ?? 1) > 0) ev('boss-beaten', b.place);
   } else if (b.launcher) ev('launcher', b.launcher);
 }
