@@ -160,6 +160,20 @@ def edit(change, scale):
     return f"Edit this picture. Change only one thing: {change} " + KEEP.format(hands=hands)
 
 
+def frame_note(s, scale, frame):
+    """What the painters had to add to nearly every frame edit (their notes of 23 and 24 December)."""
+    note = " It has moved a long way: the change is plain at a glance."
+    if s.get("arm") and frame == "c":
+        # A trebuchet's arm leaned out sideways until this was said (the Castle Crasher).
+        note += (
+            " The arm stays in line with the throw, in the middle of the machine: it does not lean to the left or "
+            "to the right."
+        )
+    if frame == "b" and scale <= 4:
+        note += " Whatever is pulled back stays inside the picture, above its bottom edge."
+    return note
+
+
 def part(s, which, scale):
     arm = s.get("arm")
     if not arm:
@@ -216,9 +230,9 @@ def main(argv):
     elif view == "rig":
         print(rig(s, scale, engine))
     elif view == "b":
-        print(edit(s["drawn"], scale))
+        print(edit(s["drawn"] + frame_note(s, scale, "b"), scale))
     elif view == "c":
-        print(edit(s["released"], scale))
+        print(edit(s["released"] + frame_note(s, scale, "c"), scale))
     elif view in ("body", "armfar", "armnear"):
         print(part(s, view, scale))
     elif view == "cardedit":
