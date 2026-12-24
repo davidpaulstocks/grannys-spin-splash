@@ -21,13 +21,14 @@ import { HeartHud } from './HeartHud';
 import { HeartSpawner } from './HeartSpawner';
 import { KnockOut } from './KnockOut';
 import { heartSplash } from './FloaterEffects';
-import { GRANNY_HIT_RADIUS_PX, KNOCK_OUT } from './jeopardy.data';
+import { GRANNY_HIT_RADIUS_PX, HEALTH, KNOCK_OUT } from './jeopardy.data';
 import type { JeopardyHost } from './jeopardyHost';
 import {
   aimedFor,
   arrivalHearts,
   gentleFor,
   hurtsGranny,
+  keepsLastHeart,
   isPhew,
   planBombs,
   secondsToLine,
@@ -166,7 +167,7 @@ export class Jeopardy {
 
   /** One heart lost (nothing during mercy). */
   hurt(): void {
-    if (this.mercy.saves(this.health)) return;
+    if (this.mercy.saves(this.health) || this._spared()) return;
     const r = this.health.hit();
     if (r === 'mercy') return;
     const at = this._fx.grannyAt();
@@ -181,6 +182,15 @@ export class Jeopardy {
       this._lowReported = true;
       funnel.heartsLow();
     }
+  }
+
+  /** The taster world never takes the last heart: the hit still lands (custard, a thump, a blink), no heart goes. */
+  private _spared(): boolean {
+    if (this.health.invincible || !keepsLastHeart(this._world, this.health.hearts)) return false;
+    this.health.mercyMs = HEALTH.mercyMs;
+    this._fx.splat(1.5);
+    this._fx.hurt(false);
+    return true;
   }
 
   private _checkGentle(): void {

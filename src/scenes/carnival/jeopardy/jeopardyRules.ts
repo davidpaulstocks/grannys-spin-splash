@@ -10,6 +10,7 @@ import {
   GENTLE,
   HEALTH,
   HEART,
+  KEEP_LAST_HEART_UP_TO,
   KO_BUCKETS,
   MIN_TELEGRAPH_S,
   PHEW_S,
@@ -158,6 +159,11 @@ export function worldBucket(world: number): string {
     KO_BUCKETS.find((b) => world <= b.upTo) ??
     (KO_BUCKETS[KO_BUCKETS.length - 1] as { name: string })
   ).name;
+}
+
+/** Whether a hit on Granny with `hearts` left in world `world` is spared: the taster world never knocks her out. */
+export function keepsLastHeart(world: number, hearts: number): boolean {
+  return world <= KEEP_LAST_HEART_UP_TO && hearts <= 1;
 }
 
 /** Hearts on arriving in a new world: topped up to at least two, never above the most she can hold. */

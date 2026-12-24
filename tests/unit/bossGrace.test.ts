@@ -213,10 +213,11 @@ describe('the first throw that can hurt, in the first worlds, is slow', () => {
       for (const t of rest) expect(t.tellMs, id).toBeLessThan(BOSS_GRACE.slowTellMs);
     }
   });
-  it("slows the garden's first aimed throw too, when it comes in the boss's second phase", () => {
-    const aimed = fight('garden', 1, 15000, 26000).filter((t) => t.flight.aimed);
-    expect(aimed.length).toBeGreaterThan(0);
-    expect(aimed[0]?.flight.warnS).toBeGreaterThanOrEqual(BOSS_GRACE.slowWarnS);
+  it('never aims at Granny in the garden (the taster world), in any phase', () => {
+    for (const phase of [0, 1, 2]) {
+      const aimed = fight('garden', phase, 15000, 26000).filter((t) => t.flight.aimed);
+      expect(aimed).toHaveLength(0);
+    }
   });
   it('leaves later worlds at their own tier', () => {
     const aimed = fight('stadium', 0, FIGHT_FIRST_ATTACK_MS, 20000).filter((t) => t.flight.aimed);

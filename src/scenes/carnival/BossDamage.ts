@@ -11,6 +11,8 @@ import { COLOUR } from '../../utils/colour';
 import { ART } from './carnivalArt';
 import { targetKey } from './carnivalLoad';
 import { poseFor } from './bosses/bossPoseRules';
+import { bandedDamage, floorDue } from './bosses/rubberBand';
+import { worldNumber } from './jeopardy/jeopardyRules';
 import type { CarnivalFx } from './CarnivalFx';
 import type { CarnivalTarget } from './CarnivalTarget';
 import { playBottom } from './playArea';
@@ -63,6 +65,9 @@ export class BossDamage {
   /** His guard's lid, and the ping, thud or tink of each hit (`skill/`). */
   private readonly _guard: BossGuardLook;
   private _weak = { x: 0, y: 0, r: 1 };
+  /** The world's number (the rubber band's row) and the fight time of the last hit that took the floor. */
+  private readonly _world: number;
+  private _lastFloor = -Infinity;
 
   constructor(
     private readonly _scene: Phaser.Scene,
@@ -70,7 +75,9 @@ export class BossDamage {
     private readonly _t: CarnivalTarget,
     /** His weak point is uncovered (his guard is down after an attack). */
     private readonly _open: () => boolean = () => true,
+    placeId = 'garden',
   ) {
+    this._world = worldNumber(placeId);
     this._guard = new BossGuardLook(_scene, _fx);
     this._glow = _scene.add
       .image(0, 0, ART.glow)
@@ -89,6 +96,16 @@ export class BossDamage {
       .setTint(0xfff1b0)
       .setVisible(false);
     _t.onPlace = (img) => this._look(img);
+  }
+
+  /**
+   * What hit `r` does to him `ageMs` into the fight against `maxHp`: the rubber band
+   * (`bosses/rubberBand.ts`). A lob his guard tinked takes no floor.
+   */
+  banded(r: { damage: number; tink: boolean }, ageMs: number, maxHp: number): number {
+    const floorOk = !r.tink && floorDue(ageMs, this._lastFloor);
+    if (floorOk && r.damage > 0) this._lastFloor = ageMs;
+    return bandedDamage(r.damage, ageMs, maxHp, this._world, floorOk);
   }
 
   /** The body took a hit at (px, py) travelling (dx, dy); `weak` for the weak point. */

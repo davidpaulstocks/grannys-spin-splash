@@ -4,16 +4,18 @@
  * real guard windows, reload and damage rules, against a player profile: a tap-spammer who taps as
  * fast as a child can, or a decent drawn-back player. It counts the expected damage of every throw
  * (no dice), so the time to beat him is the same every run. It knows nothing of moving or dodging:
- * accuracy and the share of hits on the weak point stand for all of that.
+ * accuracy and the share of hits on the weak point stand for all of that. It plays the boss's rubber
+ * band (`bosses/rubberBand.ts`) unless told not to, and the first worlds' always-open weak point.
  */
 
 import { BODY_DAMAGE, type BossPhase } from '../boss.data';
 import { phaseIndex } from '../bossRules';
 import { bossRowForPlace, journeyIndexOf } from '../bosses/placeBossRules';
+import { bandedDamage, floorDue } from '../bosses/rubberBand';
 import { aimAllowed, aimedFor, attackPace, tierFor, worldNumber } from '../jeopardy/jeopardyRules';
 import type { LauncherId } from '../launchers/launcher.types';
 import {
-  guardOpen,
+  guardOpenIn,
   guardReset,
   guardThrown,
   guardWindup,
@@ -68,6 +70,39 @@ export const SKILLED: PlayerProfile = {
   perfectShare: 0.35,
   accuracy: 0.9,
   weakShare: 0.85,
+};
+
+/** A casual drawn-back player: a pull every 1.5 s, middling power, often off the weak point. */
+export const CASUAL_PULL: PlayerProfile = {
+  name: 'casual-pull',
+  everyMs: 1500,
+  pulls: true,
+  power: 0.6,
+  perfectShare: 0.1,
+  accuracy: 0.7,
+  weakShare: 0.6,
+};
+
+/** A casual player who only lobs: one quick throw every 1.2 s, 65% of them on him. */
+export const CASUAL_LOB: PlayerProfile = {
+  name: 'casual-lob',
+  everyMs: 1200,
+  pulls: false,
+  power: 0,
+  perfectShare: 0,
+  accuracy: 0.65,
+  weakShare: 0.7,
+};
+
+/** A young child lobbing: one throw every 1.8 s, half of them on him. */
+export const CHILD_LOB: PlayerProfile = {
+  name: 'child-lob',
+  everyMs: 1800,
+  pulls: false,
+  power: 0,
+  perfectShare: 0,
+  accuracy: 0.5,
+  weakShare: 0.6,
 };
 
 export interface FightResult {
@@ -125,6 +160,7 @@ export function fightBoss(
   p: PlayerProfile,
   launcher: LauncherId = 'bomb',
   capMs = 300000,
+  band = true,
 ): FightResult {
   const row = bossRowForPlace(placeId);
   const index = journeyIndexOf(placeId);
@@ -150,6 +186,7 @@ export function fightBoss(
   /** A big attack winding up: when its wind-up ends, and when it is all over. */
   let bigWindEnd = -1;
   let bigEnd = -1;
+  let lastFloor = -Infinity;
   for (let t = 0; t < capMs; t += STEP_MS) {
     const pi = phaseIndex(hp, maxHp, row.phases);
     const phase = row.phases[pi] as BossPhase;
@@ -201,8 +238,13 @@ export function fightBoss(
     while (landings.length > 0 && (landings[0] as number) + FLIGHT_MS <= t) {
       landings.shift();
       out.throws++;
-      const v = throwValue(p, guardOpen(guard, t), launcher);
-      hp -= v.dmg;
+      const open = guardOpenIn(guard, t, world);
+      const v = throwValue(p, open, launcher);
+      // The band floors each landed throw (not a lob his guard tinks) and grows with the fight's age.
+      const floorOk = band && (open || p.pulls) && floorDue(t, lastFloor);
+      if (floorOk) lastFloor = t;
+      const hit = v.dmg / Math.max(1e-6, p.accuracy);
+      hp -= band ? p.accuracy * bandedDamage(hit, t, maxHp, world, floorOk) : v.dmg;
       // A drawn-back throw landing while he winds up a big attack stops it: a counter, big damage, his weak point open.
       if (bigWindEnd >= 0 && p.pulls) {
         hp -= counterBonus(v.dmg);

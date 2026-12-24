@@ -79,8 +79,11 @@ describe('bombs and the telegraph', () => {
     { x: 900, y: 100, vx: 0, vy: 300, delayS: 0 },
   ];
   const base = { grannyX: 640, landY: 670, lineY: 430, rng: () => 0.5 };
-  it('aims one bomb in world 1, with at least 1.2 s of warning above the line', () => {
-    const out = planBombs(launches, { ...base, tier: tierFor(1, false), phase: 1 });
+  it('aims no bomb in world 1, and one in world 2 with at least 1.2 s of warning above the line', () => {
+    expect(
+      planBombs(launches, { ...base, tier: tierFor(1, false), phase: 1 }).some((l) => l.aimed),
+    ).toBe(false);
+    const out = planBombs(launches, { ...base, tier: tierFor(2, false), phase: 1 });
     expect(out.filter((l) => l.aimed)).toHaveLength(1);
     const aimed = out.find((l) => l.aimed) as (typeof out)[number];
     expect(aimed.vy).toBeGreaterThan(0);

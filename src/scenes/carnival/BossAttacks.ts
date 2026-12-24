@@ -23,7 +23,7 @@ import type { FlightSpec } from './ammo/ammo.types';
 import { aimAllowed, attackPace, landingX } from './jeopardy/jeopardyRules';
 import { activeJeopardy } from './jeopardy/jeopardyRuntime';
 import { playBottom } from './playArea';
-import { guardOpen, guardReset, guardThrown, guardWindup, openMsFor } from './skill/reloadRules';
+import { guardOpenIn, guardReset, guardThrown, guardWindup, openMsFor } from './skill/reloadRules';
 import { skillOn } from './skill/currentShot';
 import { BigAttacks } from './bigattack/BigAttacks';
 
@@ -92,7 +92,7 @@ export class BossAttacks {
 
   /** His weak point is uncovered now: quick lobs hurt him and pulled throws hurt him more. */
   get open(): boolean {
-    return !skillOn() || guardOpen(this._guard, this._ms);
+    return !skillOn() || guardOpenIn(this._guard, this._ms, this._world);
   }
 
   /** The first attack comes at `at` on the boss's clock; nothing already planned is thrown (`keepBig`: a lunge or fast shot under way goes on, as at a phase change). */

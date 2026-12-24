@@ -85,7 +85,15 @@ export function bossMinCentreY(top: number, size: number, portrait = false): num
  * progress): the health a hit takes away stays as a gold chunk for `holdMs`, then drains away at
  * `drainPerS` (shares of the bar a second), and the bar gives a small pop of `pop` of its height.
  */
-export const BOSS_TRAIL = { holdMs: 320, drainPerS: 0.8, pop: 0.35, popMs: 220 } as const;
+export const BOSS_TRAIL = { holdMs: 450, drainPerS: 0.8, pop: 0.5, popMs: 260 } as const;
+
+/** The bar is cut into this many chunks by thin notches, so each hit is seen to take a piece (PFT pass plan, bet A). */
+export const BOSS_BAR_NOTCHES = 12;
+
+/** The notches' x positions as shares of the bar (the ends are the rim, so none there). */
+export function notchShares(n = BOSS_BAR_NOTCHES): number[] {
+  return Array.from({ length: Math.max(0, n - 1) }, (_, i) => (i + 1) / n);
+}
 
 /** The chunk's state: where it reaches (a share of the bar), how long it still holds, the last health seen and the pop left (0 to 1). */
 export interface BossTrail {

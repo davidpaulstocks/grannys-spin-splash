@@ -11,12 +11,12 @@ import type { Bounds } from './behaviours';
 import {
   BODY_DAMAGE as BODY,
   BOSS_COIN_SHOWER,
-  BOSS_GIVE_UP_MS,
   BOSS_INTRO_MS,
   MISSILE_GOLD,
   RESCUE_MS,
 } from './boss.data';
 import { bossRowFor } from './bosses/placeBossRules';
+import { patienceMs } from './bosses/rubberBand';
 import { bossHp, phaseIndex, weakPoint } from './bossRules';
 import { heatUp } from './bosses/BossHeat';
 import { BossMoves } from './bosses/moves/BossMoves';
@@ -90,7 +90,7 @@ export class CarnivalBoss {
     this.target.m.entered = true;
     this.target.m.x = (b.left + b.right) / 2;
     this.target.m.y = b.top - this.target.size * INTRO_DROP_FROM;
-    this.dmg = new BossDamage(_h.scene, _h.fx, this.target, () => this.atk.open);
+    this.dmg = new BossDamage(_h.scene, _h.fx, this.target, () => this.atk.open, placeId);
     const ammo = ammoFor(placeId);
     this._moves = new BossMoves(
       this.target,
@@ -144,7 +144,7 @@ export class CarnivalBoss {
   hit(px: number, py: number, damageScale: number): boolean {
     if (!this.vulnerable) return false;
     const r = bossHit(this.weakNow(), px, py, damageScale, BODY, this.atk);
-    this.hp = Math.max(0, this.hp - r.damage);
+    this.hp = Math.max(0, this.hp - this.dmg.banded(r, this._ms, this.maxHp));
     const prev = this._phase;
     this._phase = phaseIndex(this.hp, this.maxHp, this._row.phases);
     if (this._phase > prev) this._phaseUp();
@@ -169,7 +169,7 @@ export class CarnivalBoss {
     if (this.state !== 'fight') return;
     const from = this._row.phases[this._phase]?.fromShare ?? 1;
     if (!keepHp) this.hp = Math.max(this.hp, Math.min(this.maxHp, Math.floor(this.maxHp * from)));
-    this._ms = Math.min(this._ms, BOSS_GIVE_UP_MS - RETRY_PATIENCE_MS);
+    this._ms = Math.min(this._ms, patienceMs(this._placeId) - RETRY_PATIENCE_MS);
     this.pool.clear((m) => this._h.fx.splash(m.x, m.y, 5, 1));
     this.atk.reset(this._ms + delayMs);
     this._h.hud.boss(this.name, this.hp / this.maxHp);
@@ -212,7 +212,7 @@ export class CarnivalBoss {
       this._moves.update(dt, phase.moveScale);
       this.atk.update(phase, this._phase, this._ms, dt);
       this._h.hud.boss(this.name, this.hp / this.maxHp);
-      if (this._ms > BOSS_GIVE_UP_MS) this._giveUp();
+      if (this._ms > patienceMs(this._placeId)) this._giveUp();
     } else if (this.state === 'leave') this._leave(dt);
     else if (this.state === 'defeat') this._defeatStep(dt);
     else if (this.state === 'rescue') this._rescue();

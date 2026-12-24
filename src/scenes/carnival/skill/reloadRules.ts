@@ -54,3 +54,8 @@ export function guardThrown(_g: GuardState, ms: number, openMs: number): GuardSt
 export function guardOpen(g: GuardState, ms: number): boolean {
   return ms < g.openUntil;
 }
+
+/** The guard as world number `world` (1-based) plays it: the first worlds never cover the weak point. */
+export function guardOpenIn(g: GuardState, ms: number, world: number): boolean {
+  return world <= GUARD.alwaysOpenUpTo || guardOpen(g, ms);
+}
