@@ -1,10 +1,12 @@
 /**
  * The carnival prototype's funnel events (Poki `measure`, short fixed names): carnival/run/start,
- * carnival/wave/<1..10>, carnival/boss/<1..3>, carnival/run/end.
+ * carnival/run/end. Waves and bosses are named per world by `funnelPlace.ts`; the generic
+ * `carnival/wave/<n>` and `carnival/boss/<n>` names were given up (PFT plan section 5).
  */
 
 import * as poki from '../poki';
 import {
+  bossFightEnded,
   firstPlaceBoss,
   firstPlaceWave,
   placeCompleted,
@@ -36,13 +38,11 @@ export function carnivalStarted(placeId: string): void {
 
 export function carnivalWave(n: number): void {
   milestone({ kind: 'wave', n });
-  poki.measure('carnival', 'wave', waveBucket(n));
   firstPlaceWave(n);
 }
 
 export function carnivalBoss(n: number): void {
   milestone({ kind: 'boss', n });
-  poki.measure('carnival', 'boss', bossBucket(n));
   firstPlaceBoss(n);
 }
 
@@ -50,6 +50,7 @@ export function carnivalBoss(n: number): void {
 export function carnivalEnded(placeId: string, won: boolean): void {
   milestone({ kind: 'ended', won });
   poki.measure('carnival', 'run', 'end');
+  bossFightEnded(placeId, won);
   if (won) placeCompleted(placeId);
   else placeLost(placeId);
 }

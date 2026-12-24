@@ -1,5 +1,5 @@
 /**
- * The Breakthrough session meter: one object per scene that is fed every frame and reports the arms
+ * The Breakthrough session meter: one object per page (see `breakthroughSession`) that is fed every frame and reports the arms
  * once, the survival marks, the audio probe and the first input. Phaser-free; a scene hook feeds it.
  */
 
@@ -7,8 +7,10 @@ import { audioBus } from '../audio/AudioBus';
 import { AliveMarks } from './aliveMarks';
 import { AudioProbe } from './audioProbe';
 import { installArmsReadout } from './btFactors';
+import { installLeaveMarker } from './phaseWatch';
 import {
   aliveMark,
+  leaveMark,
   audioState,
   firstInput,
   reportBreakthroughArms,
@@ -26,6 +28,7 @@ export class BreakthroughSession {
   constructor() {
     installArmsReadout();
     reportBreakthroughArms();
+    installLeaveMarker(leaveMark);
   }
 
   /** Feeds a frame; `live` is false while the player is not really there. */
@@ -36,10 +39,31 @@ export class BreakthroughSession {
     if (heard) audioState(heard);
   }
 
+  /** Live play time of the whole session so far, ms (survives scene restarts). */
+  get liveMs(): number {
+    return this._alive.liveMs;
+  }
+
   /** The first input of the session, once. */
   input(kind: InputKind): void {
     if (this._input) return;
     this._input = true;
     firstInput(kind);
   }
+}
+
+let _session: BreakthroughSession | null = null;
+
+/**
+ * The one session meter of the page. Every world is a new scene, so a meter made per scene restarted
+ * the survival clock at each world (found on build 24b); this one lives as long as the page.
+ */
+export function breakthroughSession(): BreakthroughSession {
+  _session ??= new BreakthroughSession();
+  return _session;
+}
+
+/** Forgets the shared session (tests). */
+export function resetBreakthroughSession(): void {
+  _session = null;
 }

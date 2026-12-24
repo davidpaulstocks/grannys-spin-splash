@@ -5,6 +5,7 @@
  */
 
 import * as poki from '../poki';
+import { bossKnockOut } from './funnelPlace';
 import { milestone } from './milestones';
 
 /** The buckets of a knock-out by world: `jeo/ko/<bucket>`. */
@@ -24,6 +25,7 @@ export function heartsLow(): void {
 /** A knock-out, by the world's bucket: `jeo/ko/<bucket>`. */
 export function knockedOut(bucket: string): void {
   poki.measure('jeo', 'ko', bucket);
+  bossKnockOut();
 }
 
 /** The free retry was taken (pressed or by itself): `jeo/revive/free`. */

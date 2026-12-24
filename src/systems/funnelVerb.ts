@@ -42,6 +42,9 @@ export function prizeWon(): void {
   milestone({ kind: 'prize' });
   _prizes++;
   poki.measure('prize', prizeBucket(_prizes), 'complete');
+  console.info(
+    `[pft] launcher ${_prizes} gained ${Math.round(performance.now())} ms after the page loaded`,
+  );
 }
 
 /** The first shot in world number `world` (1-based), once a session each: `world/<n>/start`. */

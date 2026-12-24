@@ -6,8 +6,13 @@ describe('AliveMarks', () => {
   it('reports each mark once, in order', () => {
     const a = new AliveMarks();
     expect(a.advance(14_900, true)).toEqual([]);
-    expect(a.advance(31_100, true)).toEqual([30]);
+    expect(a.advance(15_200, true)).toEqual([15, 30]);
     expect(a.advance(100, true)).toEqual([]);
+  });
+  it('is eleven marks, 15 s to 8 min', () => {
+    expect(ALIVE_MARKS_S).toHaveLength(11);
+    expect(ALIVE_MARKS_S[0]).toBe(15);
+    expect(ALIVE_MARKS_S[10]).toBe(480);
   });
   it('adds nothing while not live', () => {
     const a = new AliveMarks();

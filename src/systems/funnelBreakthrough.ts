@@ -9,6 +9,7 @@
 import * as poki from '../poki';
 import { BT_EXPERIMENTS } from './experiments.data';
 import { btArmOf } from './btFactors';
+import { TEST_LINKS_ENABLED } from './testSave';
 
 /** The most distinct event names this build may emit (the budget of E1). */
 export const MAX_EVENT_NAMES = 120;
@@ -20,7 +21,7 @@ export const MAX_EVENT_NAMES = 120;
 export const LOOP_KINDS = ['fuse', 'sheet', 'egg'] as const;
 /** Props that report `prop/<id>/start`. */
 export const PROP_IDS = ['ball', 'hoop', 'duck', 'seesaw'] as const;
-/** The idle ladder's rungs, seconds. */
+/** The idle ladder's rungs, seconds (the ladder still runs; the funnel no longer names them, see `stillMark`). */
 export const IDLE_RUNGS = [3, 5] as const;
 /** The first input kinds. */
 export const INPUT_KINDS = ['move', 'press', 'touch'] as const;
@@ -36,6 +37,7 @@ export type Phase = 'start' | 'complete';
 
 /** Reports a moment tagged with every Breakthrough factor's arm: `exp/open-on/alive-15` and so on. */
 export function tagged(category: string, what: string): void {
+  if (!TEST_LINKS_ENABLED) return; // a plain build deals no factor: these names would all carry the same number
   for (const def of BT_EXPERIMENTS) {
     poki.measure('exp', `${def.name}-${btArmOf(def)}`, `${category}-${what}`);
   }
@@ -51,9 +53,24 @@ export function reportBreakthroughArms(): void {
   }
 }
 
-/** Live play reached a survival mark: `exp/<factor>-<arm>/alive-<seconds>` (E2). */
+/** Live play reached a survival mark: `alive/<seconds>/start`, from the session-long clock (docs/PFT_PASS_PLAN section 5). */
 export function aliveMark(seconds: number): void {
-  tagged('alive', String(seconds));
+  poki.measure('alive', String(seconds), 'start');
+}
+
+/** The first time 3 s passed with no shot in a kind of phase: `still/<phase>/start`. */
+export function stillMark(phase: string): void {
+  poki.measure('still', phase, 'start');
+}
+
+/** The page went away (best effort), in this phase: `leave/<phase>/start`. */
+export function leaveMark(phase: string): void {
+  poki.measure('leave', phase, 'start');
+}
+
+/** The lent launcher's gift popped (`start`) or its 12 s played out (`complete`): `lend/1/<phase>`. */
+export function lendEvent(phase: Phase): void {
+  poki.measure('lend', '1', phase);
 }
 
 /** Whether the player can hear, read at 10 s of live play: `audio/10s/on|off`. */
@@ -66,9 +83,9 @@ export function firstInput(kind: InputKind): void {
   poki.measure('input', 'first', kind);
 }
 
-/** An idle rung fired (3, 5, 9 or 13 s of stillness): `idle/<s>/start`. */
-export function idleRung(seconds: (typeof IDLE_RUNGS)[number]): void {
-  poki.measure('idle', String(seconds), 'start');
+/** An idle rung fired. Not reported any more (the names `idle/3` and `idle/5` were given up for `still/<phase>`); kept so callers compile. */
+export function idleRung(_seconds: (typeof IDLE_RUNGS)[number]): void {
+  // deliberately silent
 }
 
 /** The pointer headed out of the game and whether anything turned it: `exit/intent/start|complete`. */

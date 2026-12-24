@@ -16,6 +16,7 @@ import * as fp from '../../src/systems/funnelPlace';
 import * as fv from '../../src/systems/funnelVerb';
 import * as fr from '../../src/systems/funnelRoad';
 import { ALIVE_MARKS_S } from '../../src/systems/aliveMarks';
+import { PHASES } from '../../src/systems/phaseWatch';
 
 /** Every jeopardy event name there is (13), for the budget count. */
 function jeopardyFunnelCalls(): void {
@@ -53,8 +54,24 @@ function carnivalPlaceCalls(): void {
     fp.placeLost(id);
   }
   fp.placeStarted('garden');
-  for (let n = 1; n <= 8; n++) fp.firstPlaceWave(n);
-  for (let n = 1; n <= 3; n++) fp.firstPlaceBoss(n);
+  for (const id of ['garden', 'kitchen', 'workshop']) {
+    fp.placeStarted(id);
+    for (let n = 1; n <= 8; n++) fp.firstPlaceWave(n);
+    for (let n = 1; n <= 3; n++) fp.firstPlaceBoss(n);
+    fp.bossKnockOut();
+    fp.bossFightEnded(id, true);
+    fp.firstPlaceBoss(1);
+  }
+}
+
+/** The PFT pass plan's session names: still, leave and lend. */
+function sessionMarkCalls(): void {
+  for (const ph of PHASES) {
+    fb.stillMark(ph);
+    fb.leaveMark(ph);
+  }
+  fb.lendEvent('start');
+  fb.lendEvent('complete');
 }
 
 const SEEDS = 20_000;
@@ -116,15 +133,17 @@ describe('the event names', () => {
     jeopardyFunnelCalls();
     verbFunnelCalls();
     roadFunnelCalls();
+    sessionMarkCalls();
     const names = new Set((measure.mock.calls as string[][]).map((c) => c.join('/')));
     // Each armOf deals once per factor, so the tagged arms of the other side are counted by hand.
-    const taggedBothSides = ALIVE_MARKS_S.length * BT_EXPERIMENTS.length;
+    const taggedBothSides = 0; // survival marks are plain `alive/<s>/start` now, no longer tagged by arm
     const armNames = BT_EXPERIMENTS.length * 2 - BT_EXPERIMENTS.length;
     const total = names.size + taggedBothSides + armNames;
     console.info(`distinct Breakthrough event names: ${total}`);
     expect(total).toBeLessThan(fb.MAX_EVENT_NAMES);
     // The plain build deals nothing (no tagged arms) but reports the Carnival's own run, wave and per-world names too.
     carnivalPlaceCalls();
+    sessionMarkCalls();
     fc.carnivalStarted('garden');
     for (let n = 1; n <= 12; n++) fc.carnivalWave(n);
     for (let n = 1; n <= 5; n++) fc.carnivalBoss(n);

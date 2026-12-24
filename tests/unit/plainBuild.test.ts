@@ -173,6 +173,46 @@ describe("the Carnival's per-world funnel", () => {
     expect(names).not.toContain('garden/wave-2/start');
   });
 
+  it('names the first three worlds waves and bosses (PFT plan section 5) and drops the generic carnival/wave and carnival/boss', async () => {
+    const f = await import('../../src/systems/funnelCarnival');
+    const p = await import('../../src/systems/funnelPlace');
+    const j = await import('../../src/systems/funnelJeopardy');
+    f.carnivalStarted('garden');
+    for (let n = 1; n <= 4; n++) f.carnivalWave(n);
+    f.carnivalBoss(1);
+    j.knockedOut('w1');
+    f.carnivalEnded('garden', true);
+    f.carnivalStarted('kitchen');
+    for (let n = 1; n <= 4; n++) f.carnivalWave(n);
+    f.carnivalBoss(1);
+    f.carnivalEnded('kitchen', true);
+    f.carnivalStarted('workshop');
+    f.carnivalWave(1);
+    f.carnivalBoss(1);
+    f.carnivalEnded('workshop', true);
+    for (const n of [
+      'garden/wave-1/start',
+      'garden/wave-3/start',
+      'garden/wave-1/complete',
+      'garden/wave-3/complete',
+      'garden/boss-1/start',
+      'garden/boss-1/complete',
+      'garden/boss-1/fail',
+      'kitchen/wave-3/start',
+      'kitchen/boss-1/start',
+      'kitchen/boss-1/complete',
+      'workshop/boss-1/start',
+      'workshop/boss-1/complete',
+    ])
+      expect(names, n).toContain(n);
+    expect(names).not.toContain('garden/wave-4/start');
+    expect(names.some((n) => n.startsWith('carnival/wave') || n.startsWith('carnival/boss'))).toBe(
+      false,
+    );
+    expect(names.some((n) => n.startsWith('kitchen/wave') && n.endsWith('complete'))).toBe(false);
+    p.resetPlaceFunnel();
+  });
+
   it('stays inside a short fixed list of names', async () => {
     const f = await import('../../src/systems/funnelCarnival');
     const p = await import('../../src/systems/funnelPlace');
@@ -188,7 +228,7 @@ describe("the Carnival's per-world funnel", () => {
     for (let n = 1; n <= 40; n++) f.carnivalWave(n);
     for (let n = 1; n <= 9; n++) f.carnivalBoss(n);
     const own = new Set(names.filter((n) => /^(place|garden)\//.test(n)));
-    expect(own.size).toBeLessThanOrEqual(18);
+    expect(own.size).toBeLessThanOrEqual(21); // 12 place names, garden waves 3+3, boss start and complete, plus the knock-out `fail` (not reached here)
     expect(placeBucket('beach')).toBe('later');
     expect(placeBucket('toyshop')).toBe('later');
   });

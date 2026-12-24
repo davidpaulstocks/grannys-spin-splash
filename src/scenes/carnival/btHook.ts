@@ -1,17 +1,56 @@
-/** Wires the Breakthrough session meter to a Carnival scene's first inputs (lane M). */
+/** Wires the Breakthrough session meter to a Carnival scene's first inputs, phases and idle gaps (lane M, PFT P0). */
 
 import type Phaser from 'phaser';
-import { BreakthroughSession } from '../../systems/btSession';
+import { breakthroughSession, type BreakthroughSession } from '../../systems/btSession';
+import { stillMark } from '../../systems/funnelBreakthrough';
+import {
+  StillWatch,
+  phaseFor,
+  setCurrentPhase,
+  type PhaseSnapshot,
+} from '../../systems/phaseWatch';
 import { attachJeopardy } from './jeopardy/attachJeopardy';
 import { attachBossFinish } from './jeopardy/mercy/BossFinishLook';
 
-/** Creates the session meter and reports the first pointer input by kind (touch, press or move). */
+/** One watch for the page: each kind of phase is named once a session, not once a world. */
+const still = new StillWatch();
+
+/** The scene's fields the phase is read from (protected on the scene, so reached through a cast). */
+interface PhaseProbe {
+  state: { mode: 'play' | 'results'; lendTier: number; coldOpenHolds: boolean; ownShots: number };
+  _boss: unknown;
+  _director: { stage: { phase: string } };
+  _freed: { active: boolean } | null;
+}
+
+function snapshotOf(p: PhaseProbe): PhaseSnapshot {
+  return {
+    mode: p.state.mode,
+    winActive: p._freed?.active ?? false,
+    lent: p.state.lendTier > 0,
+    open: p.state.coldOpenHolds,
+    boss: p._boss != null,
+    wavePhase: p._director.stage.phase,
+  };
+}
+
+/** Reports the first pointer input by kind and feeds the phase and stillness watch; returns the page's one session. */
 export function attachBreakthrough(scene: Phaser.Scene): BreakthroughSession {
-  const session = new BreakthroughSession();
+  const session = breakthroughSession();
   const kindOf = (p: Phaser.Input.Pointer, down: boolean) =>
     p.wasTouch ? 'touch' : down ? 'press' : 'move';
   scene.input.on('pointermove', (p: Phaser.Input.Pointer) => session.input(kindOf(p, false)));
   scene.input.on('pointerdown', (p: Phaser.Input.Pointer) => session.input(kindOf(p, true)));
+  const probe = scene as unknown as PhaseProbe;
+  const onUpdate = (_time: number, delta: number): void => {
+    if (document.hidden) return;
+    const phase = phaseFor(snapshotOf(probe));
+    setCurrentPhase(phase);
+    const named = still.frame(Math.min(delta, 1000), phase, probe.state.ownShots);
+    if (named) stillMark(named);
+  };
+  scene.events.on('update', onUpdate);
+  scene.events.once('shutdown', () => scene.events.off('update', onUpdate));
   attachJeopardy(scene);
   attachBossFinish(scene);
   return session;
