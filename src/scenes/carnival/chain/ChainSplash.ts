@@ -9,6 +9,7 @@ import type Phaser from 'phaser';
 
 import { audioOrchestra } from '../../../audio/AudioOrchestra';
 import { chainMade } from '../../../systems/funnelVerb';
+import { milestone } from '../../../systems/milestones';
 import { view } from '../../../utils/view';
 import { ART } from '../carnivalArt';
 import type { Bolt, CarnivalFire, Hittable } from '../CarnivalFire';
@@ -121,6 +122,7 @@ export class ChainSplash {
     const { link } = this._book.burst(t.id, t.x, t.y, reach, this._now);
     this.listener?.burst(t.x, t.y, t.size, link);
     if (link < CHAIN.showFrom) return;
+    milestone({ kind: 'link', n: link });
     this._h.pay(linkGold(link), t.x, t.y);
     const look = this.listener?.linkLook(link);
     const y = t.y - t.size * COUNT_LIFT;

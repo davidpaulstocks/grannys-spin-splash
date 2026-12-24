@@ -48,6 +48,7 @@ export class JourneyCard {
   private readonly _a: Pt;
   private readonly _b: Pt;
   private readonly _q: number;
+  private readonly _lit: Pt[];
   private _bloomed = 0;
   private _trailK = 0;
   /** False when the hop's picture has not arrived: the moment then plays without the card. */
@@ -67,6 +68,7 @@ export class JourneyCard {
     const colour = cardColour(_hop, freed);
     this._a = colour.from ?? { x: 0.3, y: 0.6 };
     this._b = colour.to ?? { x: 0.7, y: 0.4 };
+    this._lit = colour.lit;
     this._q = Math.min(RENDER_SCALE, PENCIL_DENSITY);
     this._box = _scene.add.container(_rect.x, _rect.y).setDepth(depth).setVisible(false);
     const map = journeyPicture(_hop).key;
@@ -226,6 +228,27 @@ export class JourneyCard {
       .setPosition(bx - b.x * scale, by - b.y * scale - (1 - p.cardIn) * SLIDE_FROM_PX)
       .setRotation((1 - p.cardIn) * -0.06)
       .setAlpha(Math.min(1, p.cardIn * 2) * this.fade);
+  }
+
+  /** The card's container: what is added to it moves, scales and fades with the card (`progress/card/`). */
+  get box(): Phaser.GameObjects.Container {
+    return this._box;
+  }
+
+  /** In the card's own px from its middle: the place just freed, the next place, where its villain hangs, the places freed before; and the card's height. */
+  get spots(): { from: Pt; to: Pt; villain: Pt; lit: Pt[]; h: number } {
+    return {
+      from: this._local(this._a),
+      to: this._local(this._b),
+      villain: this._local(villainSpot(this._b)),
+      lit: this._lit.map((p) => this._local(p)),
+      h: this._rect.h,
+    };
+  }
+
+  /** The bus on the card (null when its picture is not in). */
+  get bus(): Phaser.GameObjects.Image | null {
+    return this._bus;
   }
 
   hide(): void {

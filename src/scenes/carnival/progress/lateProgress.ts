@@ -1,0 +1,43 @@
+/**
+ * The progress and rewards layer (docs/CARNIVAL_PROGRESS_REWARDS_STRATEGY.md R1 to R3), built by the
+ * Carnival's late chunk (`late/lateCarnival.ts`) so none of it is in the start-up download: the stickers,
+ * the villain's hoard, and what the map card gains at a win. If the chunk never arrives the game plays
+ * as before (the shop pays the villain in one burst, the card is plain). `?arm=progress:off` leaves it out.
+ */
+
+import { setDebugHook } from '../../../utils/debugHook';
+import type { ExtrasHost } from '../CarnivalExtras';
+import type { LauncherPrize } from '../prize/LauncherPrize';
+import type { LauncherShop } from '../shop/LauncherShop';
+import { cardSeam } from '../win/cardSeam';
+import { buildCardDecor } from './card/CardDecor';
+import { Hoard } from './hoard/Hoard';
+import { progressOn } from './progressArm';
+import { Stickers } from './stickers/Stickers';
+
+/** Builds the layer on `h`'s scene; returns its clean-up (nothing when the arm is off). */
+export function buildProgress(
+  h: ExtrasHost,
+  prize: LauncherPrize | null,
+  shop: LauncherShop | null,
+): () => void {
+  if (!progressOn()) return () => undefined;
+  const stickers = new Stickers(h, prize);
+  // The hoard needs the shop's ladder and its gold: with the launcher shop off there is no hoard.
+  const hoard = shop ? new Hoard(h, shop) : null;
+  if (hoard) {
+    stickers.hoardPoint = () => hoard.point;
+    hoard.onLink = () => stickers.offer('super');
+  }
+  cardSeam.build = buildCardDecor;
+  setDebugHook('__progressDebug', {
+    stickers: () => stickers.debug,
+    hoard: () => hoard?.debug ?? null,
+    offer: (kind: Parameters<Stickers['offer']>[0]) => stickers.offer(kind),
+  });
+  return () => {
+    if (cardSeam.build === buildCardDecor) cardSeam.build = null;
+    hoard?.destroy();
+    stickers.destroy();
+  };
+}

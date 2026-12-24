@@ -5,6 +5,7 @@
  */
 
 import * as poki from '../poki';
+import { milestone } from './milestones';
 
 /** A chain at least this long reports once a session: `chain/<n>/start`. */
 export const CHAIN_MARKS = [3, 5, 8] as const;
@@ -29,6 +30,7 @@ export function prizeBucket(n: number): string {
 
 /** A chain of `links` pops ran out: each mark it reaches is reported the first time in a session. */
 export function chainMade(links: number): void {
+  milestone({ kind: 'chain', n: links });
   for (const m of newChainMarks(links, _chains)) {
     _chains.add(m);
     poki.measure('chain', String(m), 'start');
@@ -37,6 +39,7 @@ export function chainMade(links: number): void {
 
 /** A launcher was won at a padlock (the session's nth): `prize/<n>/complete`. */
 export function prizeWon(): void {
+  milestone({ kind: 'prize' });
   _prizes++;
   poki.measure('prize', prizeBucket(_prizes), 'complete');
 }

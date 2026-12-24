@@ -35,7 +35,11 @@ export interface LateHandle {
 }
 
 /** Asks for the late chunk once `h.scene` has drawn its first frame and builds its parts there, unless the scene is gone by then. */
-export function loadLate(h: ExtrasHost, prize: LauncherPrize, shop: LauncherShop): LateHandle {
+export function loadLate(
+  h: ExtrasHost,
+  prize: LauncherPrize | null,
+  shop: LauncherShop | null,
+): LateHandle {
   const scene = h.scene;
   let gone = false;
   let frames = 0;

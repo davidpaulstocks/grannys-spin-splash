@@ -11,6 +11,7 @@ import {
   placeLost,
   placeStarted,
 } from './funnelPlace';
+import { milestone } from './milestones';
 
 /** Waves are named one by one up to this many, then they all count as the last. */
 export const NAMED_WAVES = 10;
@@ -34,17 +35,20 @@ export function carnivalStarted(placeId: string): void {
 }
 
 export function carnivalWave(n: number): void {
+  milestone({ kind: 'wave', n });
   poki.measure('carnival', 'wave', waveBucket(n));
   firstPlaceWave(n);
 }
 
 export function carnivalBoss(n: number): void {
+  milestone({ kind: 'boss', n });
   poki.measure('carnival', 'boss', bossBucket(n));
   firstPlaceBoss(n);
 }
 
 /** A round ended in `placeId`: the villain beaten (`won`) or got away; reported as the run's end and the world's outcome. */
 export function carnivalEnded(placeId: string, won: boolean): void {
+  milestone({ kind: 'ended', won });
   poki.measure('carnival', 'run', 'end');
   if (won) placeCompleted(placeId);
   else placeLost(placeId);

@@ -18,7 +18,8 @@ import { ART } from '../carnivalArt';
 import { coldOpenOn } from '../coldopen/coldOpenArm';
 import { bakeFreedArt } from '../freed/freedArt';
 import { stepAsideForWin } from '../progress/attachProgress';
-import { clearLosses, freedCount, freedIndices, lossesIn, withFreed } from './album';
+import { clearLosses, freedCount, freedIndices, lossesIn, starsOf, withFreed } from './album';
+import { cardSeam, type CardDecor } from './cardSeam';
 import { CollectionPip } from './CollectionPip';
 import { JourneyCard } from './JourneyCard';
 import { hopWindow, journeyIndex } from './journeyRules';
@@ -50,6 +51,8 @@ interface Parts {
   hero: WinHero;
   pip: CollectionPip;
   card: JourneyCard | null;
+  /** What late code adds to the card (`cardSeam`). */
+  decor: CardDecor | null;
   hasNext: boolean;
   cardY: number;
 }
@@ -165,6 +168,14 @@ export class WinMoment {
       hero,
       pip,
       card,
+      decor: card?.ready
+        ? (cardSeam.build?.(scene, card, {
+            placeId: this._placeId,
+            index: i,
+            stars: starsOf(after, this._placeId),
+            freed: freedIndices(after),
+          }) ?? null)
+        : null,
       hasNext: !!next,
       cardY: l.card.y,
     };
@@ -197,6 +208,7 @@ export class WinMoment {
       if (f.on.has('card')) {
         const to = { x: view.centreX, y: view.centreY - view.height * 0.1 };
         p.card.update({ ...f, tMs: t }, to, p.cardY);
+        p.decor?.update(f, t);
       } else p.card.hide();
     }
     if (f.dive > 0 && !this._diving) {
@@ -241,6 +253,7 @@ export class WinMoment {
     p.fx.destroy();
     p.hero.destroy();
     p.pip.destroy();
+    p.decor?.destroy();
     p.card?.destroy();
   }
 

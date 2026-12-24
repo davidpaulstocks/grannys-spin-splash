@@ -5,6 +5,7 @@
  */
 
 import * as poki from '../poki';
+import { milestone } from './milestones';
 
 /** The buckets of a knock-out by world: `jeo/ko/<bucket>`. */
 export const KO_NAMES = ['w1', 'w2', 'w3-5', 'w6-12', 'w13'] as const;
@@ -42,6 +43,7 @@ export function gentleStarted(): void {
 
 /** A heart pickup was hit: `heart/got/complete`. */
 export function heartGot(): void {
+  milestone({ kind: 'heart' });
   poki.measure('heart', 'got', 'complete');
 }
 

@@ -47,6 +47,7 @@ import { barShare, buyDue } from './shopRules';
 import { launcherDef } from '../launchers/launcherDefs';
 import { unlockOn } from '../../../systems/btFactors';
 import { ReadyGate, type Opening } from '../unlock/ReadyGate';
+import { hoardSeam } from '../progress/hoard/hoardSeam';
 
 /** Each rarity rank makes a hit this much bigger to see (`CarnivalHits`). */
 const PUNCH_PER_RANK = 0.06;
@@ -227,7 +228,8 @@ export class LauncherShop {
     const boss = p.boss();
     if (!boss?.beaten || this._villainPaid === p.state.round) return;
     this._villainPaid = p.state.round;
-    this._pay(villainGold(next, view.portrait, p.state.coinMul), boss.target.m, VILLAIN_COINS);
+    const gold = villainGold(next, view.portrait, p.state.coinMul);
+    if (!hoardSeam.fall?.(boss.target.m, gold)) this._pay(gold, boss.target.m, VILLAIN_COINS);
   }
 
   /** `gold` added to the bank in a burst of coins from `at`. */
