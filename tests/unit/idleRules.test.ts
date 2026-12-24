@@ -52,7 +52,7 @@ describe('idle ladder', () => {
     const m = new IdleMachine();
     still(m, 7000);
     m.step({ dtMs: 16, input: true, suppressed: false });
-    expect(still(m, 8000)).toEqual(['notice', 'tiptoe']);
+    expect(still(m, 5000)).toEqual(['notice', 'tiptoe']);
     expect(m.rung).toBe('tiptoe');
     m.step({ dtMs: 16, input: true, suppressed: false });
     for (let t = 0; t < LURE_COOLDOWN_MS; t += 500)

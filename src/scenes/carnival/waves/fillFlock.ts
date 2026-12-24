@@ -1,0 +1,81 @@
+/**
+ * The flock between waves: the wash leaves the wall truly empty for the clear, breather and tease
+ * (about 3 s), so three coin balloons cross it as soon as the water has gone by and the player always has
+ * something to splash (docs/PFT_PASS_PLAN_2026-12-24.md, bet C part 2). They are ordinary one-hit
+ * balloons, so their gold goes through the usual pay (and the padlock's gold still needs the player's own
+ * shot). Never before a boss, never in the last wave's clear, never on top of a wall that is already full.
+ */
+
+import type { ScenePieces } from '../sceneHosts';
+import type { WaveDirector } from '../waveDirector';
+
+/** The balloons of one flock. */
+export const FLOCK_SIZE = 3;
+/** The def they are made from (a plain, one-hit riser). */
+export const FLOCK_DEF = 'balloons';
+/** Gap between the balloons of a flock, ms. */
+export const FLOCK_GAP_MS = 260;
+/** The flock starts once the clear has run this long, ms (the wash's sweep is over by then). */
+export const FLOCK_AFTER_MS = 650;
+/** No flock if this many are already on the wall. */
+export const FLOCK_SKIP_ALIVE = 3;
+
+/** What the rule reads of the director. */
+export interface FlockView {
+  readonly directorPhase: string;
+  readonly approaching: boolean;
+  readonly flowPhase: string;
+  readonly phaseMs: number;
+}
+
+/** Whether a flock should be sent now (pure): the clear of a wave that is not the last, past the wash. */
+export function flockDue(v: FlockView, alive: number): boolean {
+  return (
+    v.directorPhase === 'waves' &&
+    !v.approaching &&
+    v.flowPhase === 'clear' &&
+    v.phaseMs >= FLOCK_AFTER_MS &&
+    alive < FLOCK_SKIP_ALIVE
+  );
+}
+
+export class FillFlock {
+  /** Balloons still to send, and the ms to the next. */
+  private _left = 0;
+  private _gap = 0;
+  /** True once this clear has had its flock (so it is sent once). */
+  private _sent = false;
+
+  constructor(private readonly _p: ScenePieces) {}
+
+  /** One frame (`dtMs` game time), called by the wave show after the director's step. */
+  frame(director: WaveDirector, dtMs: number): void {
+    const st = director.stage;
+    if (st.phase !== 'clear' && st.phase !== 'breather' && st.phase !== 'tease') this._sent = false;
+    const field = this._p.field();
+    if (!this._sent && this._left === 0) {
+      const alive = field.count((t) => !t.isBoss && t.def.kind !== 'singer' && t.state === 'live');
+      const view = {
+        directorPhase: director.phase,
+        approaching: director.approaching,
+        flowPhase: st.phase,
+        phaseMs: st.phaseMs,
+      };
+      if (flockDue(view, alive)) {
+        this._sent = true;
+        this._left = FLOCK_SIZE;
+        this._gap = 0;
+      }
+    }
+    if (this._left === 0) return;
+    if (director.approaching) {
+      this._left = 0;
+      return;
+    }
+    this._gap -= dtMs;
+    if (this._gap > 0) return;
+    this._gap = FLOCK_GAP_MS;
+    this._left--;
+    field.spawn(FLOCK_DEF, { speedScale: 1, hpScale: 1 });
+  }
+}

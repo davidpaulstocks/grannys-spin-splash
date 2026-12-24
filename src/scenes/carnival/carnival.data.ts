@@ -135,7 +135,7 @@ export const CAGE = {
   /** One hit on the final lock frees the creature; with no hit it frees itself after `finalAutoMs`. */
   finalHitFill: 1,
   finalTapFill: 1,
-  finalAutoMs: 8000,
+  finalAutoMs: 2500,
   /** The fat hit-box of the final cage, as a multiple of its size. */
   finalHitGrow: 1.3,
   /** The final lock is drawn this much bigger than the others. */

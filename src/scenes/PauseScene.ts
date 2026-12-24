@@ -101,6 +101,8 @@ export class PauseScene extends Phaser.Scene {
     dim.on('pointerup', (pointer: Phaser.Input.Pointer) => {
       if (clickResumes(this.time.now - this._openedAt, pointer.wasTouch)) this._resume();
     });
+    // Coming back from a hidden tab: the first touch anywhere carries on (no card to find and press).
+    if (this._cause === 'away') dim.on('pointerdown', () => this._resume());
     const key = this._menus ? 'menus' : 'alone';
     createPanel(this, {
       x: CENTRE_X,
