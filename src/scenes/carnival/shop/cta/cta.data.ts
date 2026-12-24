@@ -32,7 +32,7 @@ export const CTA = {
   /** After a tap bought one, the next one's card waits this much longer once the stage is free (the name and the power chip). */
   afterBuyMs: 1800,
   /** Shown and not tapped this long: let go for this launcher in this world, and the bar opens by itself as before. */
-  ignoreMs: 20000,
+  ignoreMs: 8000,
   /** While ignored it nudges (a bounce and a note) this often. */
   nudgeEveryMs: 6000,
   /** The entrance pop and the exit fade, ms. */

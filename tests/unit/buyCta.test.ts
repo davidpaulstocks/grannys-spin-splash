@@ -108,7 +108,7 @@ describe('the big buy button: when it shows', () => {
   it('nudges while ignored, and is let go for that launcher in that world after ignoreMs', () => {
     const b = new CtaBrain();
     const out = run(b, FREE, CTA.settleMs + CTA.ignoreMs + 500);
-    expect(out.filter((o) => o.nudge).length).toBeGreaterThanOrEqual(2);
+    expect(out.filter((o) => o.nudge).length).toBeGreaterThanOrEqual(1);
     expect(out.at(-1)?.shown).toBe(false);
     expect(out.at(-1)?.hold).toBe(false);
     expect(out.filter((o) => o.gone)).toHaveLength(1);
