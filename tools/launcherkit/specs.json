@@ -353,11 +353,11 @@
       "status": "paint",
       "object": "A toy cork-cannon that is a cactus in a pot, on a stand. Its barrel is one fat, round, green barrel cactus, lying tilted so that its top points forward and up; it has soft round bumps in rows instead of spines. The top of the cactus is the muzzle: a wide round opening ringed by the big petals of one pink flower. A round see-through window in the cactus's side shows fizzy lime-green juice. The cactus rests in a terracotta flowerpot lying on its side, on a low terracotta trolley with four little wheels. Out of the bottom of the flowerpot, at the back, sticks its plunger: a thick cream coil spring round a steel rod that ends in a big round terracotta pull-knob. At the back of the trolley are two cream hand grips.",
       "works": "Pull the terracotta knob back and the spring stretches; let go and the plunger slams in and the shot pops out of the flower.",
-      "loaded": "a long lime-green water dart with soft round ends is plugged in the pink flower like a cork, and the terracotta knob is pulled back with its spring stretched.",
+      "loaded": "a long, sausage-shaped, lime-green water balloon with soft round ends is plugged in the pink flower like a cork, and the terracotta knob is pulled back with its spring stretched.",
       "behind": "From behind we see, from bottom to top: the two cream hand grips of the trolley gripped by the two hands, the big round terracotta pull-knob in the middle nearest the viewer on its cream coil spring, the bottom of the terracotta flowerpot, then the fat green cactus with its rows of soft round bumps running up the picture, the round window of fizzy lime juice in its side, and at the far end the ring of big pink petals round the muzzle. The muzzle is empty.",
       "drawn": "the big terracotta pull-knob has been pulled a long way back toward the bottom of the picture, and the cream coil spring is stretched to twice its length with its coils wide apart.",
       "released": "the terracotta pull-knob has slammed in tight against the bottom of the flowerpot with the spring's coils closed up, and the pink flower's petals at the far end have flared wide open.",
-      "ammo": "a long lime-green water dart with soft round ends and bubbles inside"
+      "ammo": "a long, sausage-shaped, lime-green water balloon with soft round ends and bubbles inside (a closed balloon, nothing sharp)"
     },
     {
       "id": "peacock_blaster",
@@ -460,11 +460,11 @@
       "band": "gold rope",
       "object": "A toy knight's lance that is a giant crossbow, on wheels. Its rail is one long jousting lance, striped pink and silver like a barber's pole, pointing forward, with a big soft round ball for a tip. Across the lance near its front are the two bow limbs: two thick, curved gold arms. At the back end of the lance is a big shield for a back plate, quartered pink and gold with one gold star. On top of the lance, in the middle, sits a round silver knight's helmet with a tall, fluffy pink plume. It all rides on a little cart with four silver wheels and a skirt of pink and gold cloth, with two gold push handles at the back.",
       "works": "Wind the rope back and the two gold arms bend; let go and the shot shoots forward along the lance.",
-      "loaded": "a thick gold rope runs between the tips of the two gold bow arms, pulled back along the lance toward the lower right, and in front of it on the lance rests a slim silver water lance.",
+      "loaded": "a thick gold rope runs between the tips of the two gold bow arms, pulled back along the lance toward the lower right, and in front of it on the lance rests a short, fat, silver foam lance with a big soft round ball for its tip.",
       "behind": "From behind we see, from bottom to top: the two gold push handles with the two hands resting on them, the little cart with its skirt of pink and gold cloth and its four silver wheels, the back of the big pink and gold shield with its star, the round silver helmet with its tall pink plume on top of the lance, the pink and silver striped lance running straight up the picture to its soft round ball tip, and the two curved gold bow arms sticking out left and right near the front.",
       "drawn": "the two curved gold bow arms now bend sharply back toward the viewer like a fully drawn bow, their tips much lower in the picture, and the helmet's visor has dropped shut.",
       "released": "the two gold bow arms have snapped straight and forward, their tips clearly higher in the picture than at rest, and the helmet's pink plume streams forward.",
-      "ammo": "a slim silver water lance with a soft round tip and a small pink pennant"
+      "ammo": "a short, fat, silver foam jousting lance made of water, thick as a pool noodle, with a big soft round ball for its tip and a small pink pennant"
     },
     {
       "id": "tiki_torrent",
@@ -612,11 +612,11 @@
       "status": "paint",
       "object": "A yellow submarine that is a toy cork-cannon, on wheels. It is a chunky, round-nosed, bright yellow submarine with three round blue portholes along each side showing water and bubbles, a short conning tower on top with a brass periscope, and a little brass propeller-guard ring at its tail. Its round nose is open: a wide muzzle with a brass rim. Out of its tail sticks its plunger: a thick silver coil spring round a steel rod that ends in a big round brass pull-knob shaped like a propeller hub. The submarine rests on a blue boat trailer with four fat wheels and two yellow push handles at the back.",
       "works": "Pull the brass knob back and the spring stretches; let go and the plunger slams in and torpedo bubbles pop out of the nose.",
-      "loaded": "a torpedo-shaped bubble with a tiny propeller is plugged in the open nose like a cork, and the brass knob is pulled back with its spring stretched.",
+      "loaded": "a long, rounded soap bubble shaped like a little toy submarine, with a tiny propeller, is plugged in the open nose like a cork, and the brass knob is pulled back with its spring stretched.",
       "behind": "From behind we see, from bottom to top: the two push handles with the two hands resting on them, the big round brass pull-knob in the middle nearest the viewer on its silver coil spring, the brass ring at the submarine's tail, the blue trailer with two fat wheels at each side, then the chunky yellow submarine running up the picture, its round blue portholes along its sides, its short conning tower and brass periscope on top, and at the far end the brass rim of its open nose. The nose is empty.",
       "drawn": "the big brass pull-knob has been pulled a long way back toward the bottom of the picture, the silver coil spring is stretched to twice its length with its coils wide apart, and the brass periscope has risen taller.",
       "released": "the brass pull-knob has slammed in tight against the submarine's tail with the spring's coils closed up, the periscope has dropped low, and bubbles fill the round blue portholes.",
-      "ammo": "a torpedo-shaped soap bubble with a tiny brass propeller, shaded pale blue so it is not pure white"
+      "ammo": "a long, rounded soap bubble shaped like a little toy submarine, with a tiny brass propeller at its back, shaded pale blue so it is not pure white"
     },
     {
       "id": "surf_soaker",
@@ -658,11 +658,11 @@
       "band": "gold rope",
       "object": "A golden trident that is a giant toy crossbow, on wheels. Its rail is one great golden trident lying pointing forward, its three prongs with soft rounded tips at the front. Across it, just behind the prongs, are the two bow limbs: two thick, curved arms of mint-green sea glass with gold tips. At the back end of the trident is a big see-through glass ball full of swirling blue-green sea water. It all rides in a chariot that is one giant scallop shell, pale navy outside and pearly pink inside, on four fat gold wheels, with a little gold winch wheel and two gold push handles at the back.",
       "works": "Wind the rope back and the two sea-glass arms bend; let go and the shot shoots forward between the trident's prongs.",
-      "loaded": "a thick gold rope runs between the gold tips of the two sea-glass arms, pulled back along the trident toward the lower right, and in front of it rest three prong-shaped darts of sea water side by side.",
+      "loaded": "a thick gold rope runs between the gold tips of the two sea-glass arms, pulled back along the trident toward the lower right, and in front of it rests one chubby little three-pronged fork of blue-green sea water with soft round ends.",
       "behind": "From behind we see, from bottom to top: the two push handles with the two hands resting on them, the little gold winch wheel, the back of the giant scallop shell chariot with its ribs, pale navy outside, on its four fat gold wheels, the big see-through glass ball of swirling sea water at the back end of the trident, the golden trident's shaft running straight up the picture, the two curved mint-green sea-glass arms with gold tips sticking out left and right, and at the far end the trident's three prongs with their soft rounded tips.",
       "drawn": "the two curved mint-green sea-glass arms now bend sharply back toward the viewer like a fully drawn bow, their gold tips much lower in the picture, and the sea water in the glass ball swirls faster.",
       "released": "the two sea-glass arms have snapped straight and forward, their gold tips clearly higher in the picture than at rest, and the scallop shell has rocked forward.",
-      "ammo": "a prong-shaped dart of blue-green sea water with a soft rounded tip and a gold ring"
+      "ammo": "a chubby little three-pronged fork of blue-green sea water, its three prongs short and fat with soft round ends, with a gold ring round its stem"
     },
     {
       "id": "whale_wallop",
