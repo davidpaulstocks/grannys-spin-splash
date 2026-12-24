@@ -2,7 +2,7 @@
 
 import type Phaser from 'phaser';
 
-import { LOW_POWER } from '../../../config';
+import { lightFx } from '../../../systems/lightFx';
 import { BAKED_SCALE } from '../../../utils/bake';
 import type { Bolt, FireHost, Hittable } from '../controls/fire.types';
 import { WATER_ART, bakeWaterArt } from '../water/waterTextures';
@@ -106,7 +106,7 @@ export class LauncherFx {
   impact(b: Bolt, x: number, y: number, things: readonly Hittable[], tint: number): boolean {
     if ((b.splash ?? 0) > 0) this.splashAt(b, x, y, things, tint, b.splash ?? 0);
     if (b.puddle) this._puddle(b, x, y, tint);
-    if (b.shake !== undefined && b.shake > 0 && !LOW_POWER)
+    if (b.shake !== undefined && b.shake > 0 && !lightFx())
       this._scene.cameras.main.shake(SHAKE_MS, b.shake * SHAKE_PER_UNIT);
     return this._pay?.impact(b, x, y, things, tint) ?? false;
   }

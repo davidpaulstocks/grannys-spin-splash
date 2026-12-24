@@ -31,8 +31,12 @@ import {
 } from './winKeys';
 import { LAUNCHER_DEFS, launcherDef } from '../launchers/launcherDefs';
 
-/** Launchers that may be won before the next world opens (one a padlock). */
-const PRIZES_AHEAD = 3;
+/**
+ * Launchers whose pictures are fetched ahead for the next world: the first one only (it may be in hand
+ * as the world opens). The prize fetches its own ahead a few seconds into a world (`LauncherPrize`), so
+ * three here only held two more launchers' pictures on a phone's graphics chip a world early.
+ */
+const PRIZES_AHEAD = 1;
 
 /** The pictures the moment at the end of `placeId` draws that the world itself does not load. */
 export function winPictures(placeId: string): Picture[] {

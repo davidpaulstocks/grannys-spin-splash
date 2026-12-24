@@ -4,6 +4,7 @@ import Phaser from 'phaser';
 
 import { waterSound } from '../../../audio/WaterSound';
 import { LOW_POWER } from '../../../config';
+import { lightFx } from '../../../systems/lightFx';
 import { ART } from '../carnivalArt';
 import { CAPS, CROWN, DROPS, PUDDLE, SPLAT } from './waterBomb.data';
 import {
@@ -80,7 +81,7 @@ export class WaterFx {
         ),
         anchor,
       );
-    const n = dropCount(chain, this._low);
+    const n = dropCount(chain, lightFx());
     const back = angle + Math.PI;
     for (let i = 0; i < n; i++) {
       const b = this._take(this._drops);
@@ -121,7 +122,7 @@ export class WaterFx {
         a0: 0.9,
       });
     }
-    for (let i = 0; i < (this._low ? 2 : 4); i++) {
+    for (let i = 0; i < (lightFx() ? 2 : 4); i++) {
       const b = this._take(this._drops);
       if (!b) break;
       this._start(b, x, y, tint, 0.45);

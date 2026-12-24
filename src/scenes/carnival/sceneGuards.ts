@@ -13,7 +13,10 @@
 import Phaser from 'phaser';
 
 import { audioBus } from '../../audio/AudioBus';
+import { CONTEXT_REBUILD } from '../../systems/gameGuards';
 import { hiddenAudioAction, turnPlan } from './sceneGuardRules';
+import { showScreenCover } from '../../utils/screenCover';
+import { turnData } from './turn/turnResume';
 
 interface CarnivalLike {
   readonly state: { gold: number; mode: string };
@@ -27,7 +30,9 @@ export function restartOnTurn(scene: Phaser.Scene): void {
   const go = (): void => {
     off();
     const data = (scene.scene.settings.data ?? {}) as Record<string, unknown>;
-    scene.scene.restart({ ...data, gold: state.gold });
+    // The same wave of the same lap, behind a cover (scene/turn/): a turn no longer costs the run.
+    showScreenCover();
+    scene.scene.restart({ ...data, ...turnData(scene), gold: state.gold });
   };
   const check = (): void => {
     const now = scene.scale.gameSize;
@@ -37,11 +42,17 @@ export function restartOnTurn(scene: Phaser.Scene): void {
     // Turned during a wrap-up: look again each frame until play is back (or the phone is turned back).
     else if (plan === 'wait') scene.events.on(Phaser.Scenes.Events.UPDATE, check);
   };
+  // The drawing context came back (systems/gameGuards.ts): the world is rebuilt on the same wave.
+  const rebuild = (): void => {
+    if (state.mode === 'play') go();
+  };
   const off = (): void => {
     scene.scale.off(Phaser.Scale.Events.RESIZE, check);
     scene.events.off(Phaser.Scenes.Events.UPDATE, check);
+    scene.game.events.off(CONTEXT_REBUILD, rebuild);
   };
   scene.scale.on(Phaser.Scale.Events.RESIZE, check);
+  scene.game.events.on(CONTEXT_REBUILD, rebuild);
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
 }
 

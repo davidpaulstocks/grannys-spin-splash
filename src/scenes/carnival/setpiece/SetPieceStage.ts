@@ -7,7 +7,7 @@
 import Phaser from 'phaser';
 
 import { BAKED_SCALE } from '../../../utils/bake';
-import { LOW_POWER } from '../../../config';
+import { lightFx } from '../../../systems/lightFx';
 import { SPRITE_KEYS } from '../../../assets/keys';
 import { BALLOON_ID, PARADE, PINATA_ID } from '../bigmoment/bigMoment.data';
 import { journeyIndex, setPieceOf, type SetPiece } from './setPieceRules';
@@ -175,7 +175,7 @@ export class SetPieceStage {
     drawRope(k, b);
     updateShield(this._scene, k);
     if (move === 'hop' || move === 'drop' || move === 'sidestep') thump(this._host, k, b);
-    if (k.piece?.role === 'critter' && (t.m.show ?? 1) > 0.5 && !LOW_POWER) {
+    if (k.piece?.role === 'critter' && (t.m.show ?? 1) > 0.5 && !lightFx()) {
       k.glitter += dtS;
       if (k.glitter >= GLITTER_EVERY_S) {
         k.glitter = 0;
