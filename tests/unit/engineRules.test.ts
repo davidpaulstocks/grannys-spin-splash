@@ -13,6 +13,7 @@ import {
   engineFeel,
   engineOf,
   knockFor,
+  knockMultiple,
   tapKickFor,
   withEngine,
 } from '../../src/scenes/carnival/launchers/engineRules';
@@ -69,14 +70,27 @@ describe('with the arm on', () => {
     expect(engineFeel('cannon', 6).drawMs).toBeGreaterThan(engineFeel('cannon', 3).drawMs);
   });
 
-  it('knocks the camera by the engine: none at 0, the sling as today, a colossus most', () => {
+  it('knocks the camera by the engine: none at 0, the sling as today, a colossus most, softly', () => {
     expect(knockFor(0.5, 0)).toBeNull();
     expect(knockFor(0.5, 1)).toEqual(knockFor(0.5, null));
+    const multiples = [1, 2, 3, 4, 5, 6, 7].map((n) => Math.round(knockMultiple(n) * 100) / 100);
+    expect(multiples).toEqual([1, 1.45, 1.9, 2.35, 2.8, 3.25, 3.7]);
     const big = knockFor(1, engineFeel('colossus', 6).camera);
     const small = knockFor(1, engineFeel('crossbow', 2).camera);
     expect(big?.strength).toBeGreaterThan(small?.strength ?? 1);
+    expect(big?.ms).toBeGreaterThan(small?.ms ?? 1e9);
     expect(big?.ms).toBeGreaterThan(KNOCK.ms);
-    expect(engineFeel('colossus', 6).camera).toBeLessThanOrEqual(7);
+  });
+
+  it('never travels past 22 px at 1280 wide, and travels the same on a 2x screen', () => {
+    const cap = KNOCK.capPx / KNOCK.refWidth;
+    for (let n = 1; n <= 12; n++)
+      expect(knockFor(1, n)?.strength ?? 0).toBeLessThanOrEqual(cap + 1e-12);
+    expect((knockFor(1, 7)?.strength ?? 0) * KNOCK.refWidth).toBeLessThan(22);
+    const one = knockFor(1, 5, 1)?.strength ?? 0;
+    expect(knockFor(1, 5, 2)?.strength ?? 0).toBeCloseTo(one / 4);
+    // Phaser travels strength x width x zoom, and the camera is zoomed by the render scale.
+    expect(((knockFor(1, 5, 2)?.strength ?? 0) * 1280 * 2 * 2) / (one * 1280)).toBeCloseTo(1);
   });
 
   it("knows every launcher's engine; a launcher it does not know is a pocket sling", () => {

@@ -48,16 +48,28 @@ export function withEngine(spec: LauncherSpec, eng: boolean): LauncherSpec {
   return { ...spec, pullScale: f.pullScale, drawMs: f.drawMs };
 }
 
-/** The release's camera knock for a pull of `power`: today's, or `camera` times it (null: none, a knock of 0). */
+/** How many times today's knock the table's camera number `n` gives (1 for the sling, 3.7 for a colossus). */
+export function knockMultiple(n: number): number {
+  return 1 + KNOCK.perStep * (n - 1);
+}
+
+/**
+ * The release's camera knock for a pull of `power`: today's (`camera` null: the arm off), none for a
+ * camera of 0, else `knockMultiple(camera)` times it, its travel capped (`KNOCK.capPx` at `refWidth`)
+ * and divided by `density` squared (the render scale), so it travels the same on every screen.
+ */
 export function knockFor(
   power: number,
   camera: number | null,
+  density = 1,
 ): { ms: number; strength: number } | null {
   const p = Math.max(0, Math.min(1, Number.isFinite(power) ? power : 0));
   const today = { ms: KNOCK.ms, strength: KNOCK.base + KNOCK.perPower * p };
   if (camera === null) return today;
   if (camera <= 0) return null;
-  return { ms: KNOCK.ms + KNOCK.msPerCamera * (camera - 1), strength: today.strength * camera };
+  const travel = Math.min(today.strength * knockMultiple(camera), KNOCK.capPx / KNOCK.refWidth);
+  const d = density > 0 ? density : 1;
+  return { ms: KNOCK.ms + KNOCK.msPerCamera * (camera - 1), strength: travel / (d * d) };
 }
 
 /** How far a plain click (no pull) kicks the rig, px: the engine's (`eng`), else today's `todayPx`. */

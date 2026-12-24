@@ -17,9 +17,11 @@ export interface Pt {
   readonly y: number;
 }
 
-/** What the release needs of its scene: the camera to knock. */
+/** What the release needs of its scene: the camera to knock, and its zoom (the render scale). */
 export interface ReleaseScene {
-  readonly cameras: { readonly main: { shake(ms: number, strength: number): unknown } };
+  readonly cameras: {
+    readonly main: { readonly zoom: number; shake(ms: number, strength: number): unknown };
+  };
 }
 
 /** Draws engine effect `fx` for launcher `gunId` at the muzzle `at`, its feet at `feet`, in its colour `tint`. */
@@ -49,8 +51,12 @@ export function playEngineRelease(
 ): void {
   const eng = engOn();
   const { engine, scale } = engineOf(gunId);
-  const k = knockFor(power, eng ? engineFeel(engine, scale).camera : null);
-  if (k && !LOW_POWER) scene.cameras.main.shake(k.ms, k.strength);
+  if (!LOW_POWER) {
+    // The camera's zoom is the render scale, which Phaser's shake travel grows with (knockFor).
+    const cam = scene.cameras.main;
+    const k = knockFor(power, eng ? engineFeel(engine, scale).camera : null, cam.zoom);
+    if (k) cam.shake(k.ms, k.strength);
+  }
   const fx = ENGINE_FX[engine];
   if (eng && fx !== 'none') fxPlayer?.(scene, fx, gunId, at, { x: at.x, y: view.bottom }, tint);
 }
