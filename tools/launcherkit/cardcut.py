@@ -4,7 +4,8 @@ made into a cut-out with no white ground, fringe or enclosed paper (matting.py),
   public/sprites/launchers/<id>/hero.webp   the same picture, longest side at most 1000 px, at most 130 KB,
                                             never grown past the raw's own size
 Fixes for the card go in the "card" block of the launcher's fixes.json entry ("open", "keep", "area",
-"loose", "shadow", "looked"), with points as shares of the finished card. Not run on its own.
+"loose", "shadow", "looked"), with points as shares of the finished card. The card's darkest line is turned
+navy first (outline.py), unless that block says "outline": false. Not run on its own.
 """
 import os
 
@@ -12,6 +13,7 @@ from PIL import Image
 
 import kit
 import matting
+import outline
 
 WIDTH = {5: 440, 6: 440}  # the card's width in px by scale class; 400 for classes 1 to 4
 CAP_KB = {5: 40, 6: 40}  # the card's cap by scale class; 32 for classes 1 to 4
@@ -33,6 +35,9 @@ def matte_card(rgb, fx):
 def cut_card(lid, path, fx, scale, public=kit.PUBLIC):
     """Cuts card.webp and hero.webp from one raw card; returns a report for the caller to print."""
     rgb, _ = matting.working(path)
+    inked = 0.0
+    if fx.get("outline", True):
+        rgb, inked = outline.navy(rgb)  # a dark plum or black line becomes the style's navy
     solid, box, report = matte_card(rgb, fx)
     full = Image.fromarray(matting.rgba(rgb, solid)).crop(box)
     w, h = full.size
@@ -56,6 +61,7 @@ def cut_card(lid, path, fx, scale, public=kit.PUBLIC):
     kit.save(os.path.join(folder, "hero.webp"), hero_blobs[0])
     report.update(
         {
+            "inked": inked,
             "box": box,
             "card": f"{card.width}x{card.height} q{q} {len(blobs[0]) / 1024:.1f} KB",
             "hero": "{}x{} q{} {:.1f} KB".format(*hero_size(hk), hq, len(hero_blobs[0]) / 1024),

@@ -34,6 +34,8 @@ KINDS = ("card", "rig", "ammo", "parts")
 def say_card(rep):
     """Prints what the card cut did."""
     print(f"  card {rep['card']}, hero {rep['hero']}")
+    if rep.get("inked", 0) > 0.005:
+        print(f"    the card's dark line was turned navy ({rep['inked'] * 100:.1f}% of its pixels; \"card\": {{\"outline\": false}} leaves it)")
     print_marks("card", rep, rep["box"])
     for x, y, px in rep["second"]:
         print(f'    look at the card: {px} px at {x}, {y} may be paper ("card": {{"open": [[{x}, {y}]]}}) or paint ("keep")')
