@@ -1,0 +1,47 @@
+# Batch P1a painter's notes (2026-12-24, from about 00:00): Splash Jr, Hydro Blaster, Snowball Slinger, Popcorn Popper
+
+Only what is new against `docs/launcher-notes/painter-routine.md`, `painter-routine-2.md` and `NOTES-P0c.md`. Everything in the Gemini app; Flow was not used. Review sheets are in `_art_inbox/launchers2/v2/_review_P1a/`.
+
+## The Gemini page has changed a little
+
+- `/image` now opens on a gallery ("Featured, Holiday, Restyle, Design, Visualise, By creators, Animate") with a "Start with an idea or photo" card; the prompt bar is the same. A **mode picker** button sits in the prompt bar ("Open mode picker, currently Auto"); it was left on Auto.
+- **The gallery's pictures count as `img` with `naturalWidth > 300`** (10 of them on `/image`). A wait loop that compares the count with a baseline taken before sending breaks at once. After sending, the page moves to `/app/<id>` and only the attachments remain (1 or 2). Wait until `location.pathname` starts with `/app/` and the count is above the number of attachments, with no Stop button.
+- The "Upload files" menu item can be found by script once the "+" menu is open: `[...document.querySelectorAll('[role=menuitem]')].find(e => /Upload files/.test(e.innerText) && e.getBoundingClientRect().width > 0)`; its centre was (652, 427) collapsed and (652, 379) expanded (clicking at x 620 works). That replaces the check screenshot.
+- In both layouts the aspect chip was at about (672 to 674, 718) once a file was attached, and the aspect menu opened with 1:1 at y 530, 9:16 567, 3:4 602, 4:3 638, 16:9 675 (x 580). Clicking the chip, waiting a second and clicking the aspect in the same batch worked every time.
+- A typed prompt can be checked exactly: compare its length and the sum of its character codes with the file's (`[...t].reduce((a, c) => a + c.charCodeAt(0), 0)`).
+
+## Splash Jr (pump, class 1 or 2)
+
+- **Card try 1 (prompt as printed plus the style sentence) read as a toy gun**: the "two round orange grips under the jar, one each side" were painted as two pistol-style handles hanging under the jar. Fixed in try 2 by adding: "The two round orange grips are short, fat, round knobs that stick straight out sideways from the lower part of the jar, one on its left side and one on its right side, like the side handles of a bicycle pump; nothing hangs down below the jar, so it can never look like the handle of a gun." The grips became one crossbar under the jar with round ends, which reads as a pump.
+- **Gemini cards come back with coloured outlines**: both tries outlined each part in a darker shade of its own colour (brown on the orange handle; dark pixels averaged RGB 85, 55, 43), although the prompt says navy twice. A one-part repair edit in the same chat fixed it and kept the design pixel-for-pixel: "Edit this picture. Change only one thing: every outline round every part is the same single colour, a very dark navy blue, exactly like the thick outlines of the blasters in the first attached picture, and as thick and even as theirs; no outline is brown, dark orange, dark green or grey. Keep everything else exactly as it is: ...". Dark pixels after it: RGB 29, 32, 53 and 2.8% of the picture (0.4% before). Check every Gemini card with a dark-pixel sample (pixels with R+G+B under 200).
+- Rig a was right on the first answer. Frame b's first send answered "I'm having a hard time fulfilling your request"; the same text again in the same chat worked. b (19.9% changed) and c (26.1%) were right first time and pixel-aligned.
+
+## Hydro Blaster (pump)
+
+- **Card try 1 (prompt as printed) hung the two grips under the pipe as two ball-knobs, one behind the other along it**, so they were not "one at each side" as the rig needs (it did not read as a gun, but the rig could not match it). The tank was half full of pale water. Try 2 added the same grips sentence as the Splash Jr (with "white pipe") and "The ball tank is filled right up to the top with bright, glowing blue water full of bubbles." Both fixed. **Suggestion for `prompt.py`:** give every pump spec the grips sentence from the start ("short, fat, round knobs that stick straight out sideways ... one on its left side and one on its right side, like the side handles of a bicycle pump; nothing hangs down below ..."): both pumps of this batch needed it.
+- The same coloured-outline fault and the same navy repair as the Splash Jr (pixel-aligned again, shift 0,0).
+- **Rig a copied the card's half-pulled handle and hung the big ring to 94% of the height**, leaving no room for frame b. A one-part edit in the same chat fixed it, pixel-aligned: "the steel rod is much shorter, so that the big orange ring handle sits close behind the back of the white pipe with only a short piece of rod showing between them; the ring is therefore higher up the picture, well above the bottom edge, with clear white space below it, and it stays exactly the same size and shape as now". The ring rose to 87% and shrank a little in spite of "the same size" (as the cannon's knob did in P0c); here the smaller ring matched the card better, so no follow-up was sent. P0c's suggestion stands: for pump, spring and cannon rigs, say in the rig prompt where the handle rests ("close behind the back of the pipe on a short piece of rod, well above the bottom edge").
+- b (24.0%) and c (15.4%) were right first time and pixel-aligned. A pump's c moves the handle only a little (from a short rod to none); the water's jump carries the rest of the change.
+
+## Snowball Slinger (wrist slingshot)
+
+- Everything on the first answer with the prompts as printed: the card (one candidate, matching every part), rig a, b (22.8%) and c (32.4%). The only repair was the outline: the card came back with a reddish-brown line (RGB 96, 41, 27), and the same navy repair fixed it, pixel-aligned. No band remnants at the gold tips in rig a.
+
+## Popcorn Popper (spring)
+
+- **Card try 1 (prompt as printed) drew a thin, short cream handle** (spec: "one fat cream handle"). Try 2 added "The cream handle is fat and long, as thick as the red collar and long enough for two small hands to hold it one above the other." It worked; its spring is a little thinner than try 1's and wraps a thin steel rod. Reddish-brown outline again, the same navy repair.
+- **Rig a try 1 filled the picture to 6.5% from the top**, leaving no room for frame c to throw the tub up. A one-part "shorter spring" edit would have broken the card's proportions (the spring is about half the tub's height in the card), so try 2 was a new chat with "The toy stands lower in the picture and a little smaller: above the top of the popcorn there is clear white space about a quarter of the picture's height tall." It came out at 19.5% from the top (asked a quarter), the same toy about 80% the size, with the part lengths in the same ratios. **Composition sentences in a new chat do work for the toy's own size and place** (P0a found they do not for the hands' size, and that edits cannot re-compose). **Suggestion for `prompt.py`:** for a spring whose `released` line throws the cup or tub up the picture, put that sentence into the rig prompt from the start.
+- b (45.0%) and c (51.0%) right first time, pixel-aligned over the hands. Frame c has five loose popcorn pieces in the air beside the tub (the spec asks for them); the manifest tells the cutter.
+
+## Projectile sheet 03
+
+- One Gemini picture (4:3, `_ammo/sheet-01.jpeg` attached, the `prompt.py ammo` text as printed): 2304x1728, three projectiles in the top row (cells x 0.06 to 0.30, 0.36 to 0.65, 0.75 to 0.94; y 0.16 to 0.41) and the popcorn kernel alone in the bottom row at the left (x 0.07 to 0.29, y 0.60 to 0.84), none touching. Its outlines came back thin and tinted per object (no pixel darker than R+G+B 200), lighter than sheets 01 and 02, so the same kind of one-part navy repair was sent ("every outline round every projectile is the same single colour, a dark navy blue, exactly like the outlines in the attached sheet ..."); pixel-aligned (shift 0,0), dark share now 1.7% against 1.5% (sheet 01) and 1.9% (sheet 02).
+- Loose bits the cutter must keep with their projectile: the snowball's few loose crumbs to its left, and the water ball's little droplets round its ring.
+- `sheets.json` now has `"3": ["splashjr", "hydro_blaster", "snowball_slinger", "popcorn_popper", "_", "_"]`.
+
+## Totals (00:00 to about 00:52 on 2026-12-24)
+
+- **Gemini app only: 27 pictures, 28 sends, 1 failed send** ("I'm having a hard time fulfilling your request", Splash Jr frame b; the same text again worked). Splash Jr 6 (card 2 + repair, rig a, b, c), Hydro Blaster 7 (card 2 + repair, rig a + rest edit, b, c), Snowball Slinger 5 (card + repair, rig a, b, c), Popcorn Popper 7 (card 2 + repair, rig a 2, b, c), projectile sheet 2 (sheet + repair). Pictures came back in about 10 to 30 s.
+- **Every Gemini card and the projectile sheet needed the navy outline repair**; every repair stayed pixel-aligned. It is cheaper to plan for it than to fight it in the prompt: the prompt already says "dark navy" twice.
+- `~/Downloads` held 328 entries before and after; every download was moved at once with `grab.py`.
+- Review sheets: `_review_P1a/P1a-overview.jpg` (card, a, b, c for all four), `<id>-card-abc.jpg`, `<id>-abc.jpg` and `<id>-diff.jpg` (frames and red difference), `<id>-card-tries.jpg`, `hydro_blaster-riga-rest-edit.jpg`, `popcorn_popper-riga-tries.jpg`, `ammo-sheet-03.jpg`.
