@@ -1,7 +1,7 @@
 /**
  * The villain's hoard (docs/CARNIVAL_PROGRESS_REWARDS_STRATEGY.md section 8): a small treasure chest
- * that stands where the villain's health bar will begin, from the moment the cold open lets go, with a
- * soft glint every six seconds. In the fight the bar is cut into three chunky parts and two gold links
+ * at the left end of the villain's health bar, shown only while his bar is on screen (his fight), with
+ * a soft glint every six seconds. In the fight the bar is cut into three chunky parts and two gold links
  * sit on it; at two thirds and at one third of his health a link snaps and a fistful of gold falls
  * from the chest into the purse (15% of his gold each). At his fall the shop hands the rest to the
  * spill (`HoardSpill.ts`). The total is the shop's own `villainGold`, to the coin. Nothing to press.
@@ -21,7 +21,15 @@ import { LADDER, villainGold } from '../../shop/launcherEconomy';
 import type { LauncherShop } from '../../shop/LauncherShop';
 import { HOARD_CHEST, HOARD_DEPTH, HOARD_LINK } from './hoard.data';
 import { HOARD_ART, bakeHoardArt } from './hoardArt';
-import { glintShare, hoardSpots, linkGold, linksSnapped, spillOwed, type Pt } from './hoardRules';
+import {
+  glintShare,
+  hoardShown,
+  hoardSpots,
+  linkGold,
+  linksSnapped,
+  spillOwed,
+  type Pt,
+} from './hoardRules';
 import { HoardSpill } from './HoardSpill';
 import { hoardSeam } from './hoardSeam';
 
@@ -105,7 +113,13 @@ export class Hoard {
     const boss = p.boss();
     const fight = boss?.state === 'fight';
     if (fight && boss) this._snapTo(linksSnapped(boss.hp / boss.maxHp, this._snapped));
-    const want = !this._spent && this._total > 0 && !s.coldOpenHolds && s.mode === 'play';
+    const want = hoardShown({
+      spent: this._spent,
+      total: this._total,
+      coldOpen: s.coldOpenHolds,
+      play: s.mode === 'play',
+      fight,
+    });
     const rate = dtMs / HOARD_CHEST.fadeMs;
     this._alpha = Math.max(0, Math.min(1, this._alpha + (want ? rate : -rate)));
     this._place(fight);

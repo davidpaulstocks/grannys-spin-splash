@@ -42,12 +42,16 @@ export class ReadyGate {
   /** The last landing since READY began, with READY's clock when it landed. */
   private _land: { x: number; y: number; at: number; readyMs: number } | null = null;
   private _forced = false;
+  private _forcedAt: { x: number; y: number } | null = null;
+  /** While this says so nothing opens by itself (the buy button is up, `shop/cta/`): only `force` opens it. */
+  hold: (() => boolean) | null = null;
   /** What the glow reads, this frame. */
   view: WarmView = { next: null, share: 0, ready: false, dimmed: false };
 
-  /** Debug: the next frame with a full bar and a free stage opens from the pouch (the 30 s gap is skipped). */
-  force(): void {
+  /** The next frame with a full bar and a free stage opens (the 30 s gap is skipped): at `at` when given (the buy button's tap), else from the pouch (debug). */
+  force(at: { x: number; y: number } | null = null): void {
     this._forced = true;
+    this._forcedAt = at;
   }
 
   /** A padlock or the villain burst into gold toward the bar at `now`. */
@@ -71,13 +75,15 @@ export class ReadyGate {
     this._lastNow = f.now;
     if (this._forced && f.full && !f.busy) {
       this._forced = false;
-      return this._reset({ by: 'wait', at: null });
+      const at = this._forcedAt;
+      this._forcedAt = null;
+      return this._reset({ by: at ? 'tap' : 'wait', at });
     }
     if (!f.full || f.sinceBuyMs < BUY.minGapMs) this._reset(null);
     else if (this._readyMs < 0) this._readyMs = 0;
     else if (!f.busy) this._readyMs += dt;
     this.view = { next: f.next, share: f.share, ready: this._readyMs >= 0, dimmed: f.busy };
-    if (this._readyMs < 0) return null;
+    if (this._readyMs < 0 || this.hold?.()) return null;
     const land = this._land && f.now - this._land.at <= READY.freshMs ? this._land : null;
     const by = readyOpens({
       full: f.full,

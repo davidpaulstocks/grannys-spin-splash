@@ -6,8 +6,8 @@
 
 import { READY } from './shared.data';
 
-/** How a prize was opened: by the player's shot, from the pouch on an empty wall, or from the pouch after the wait. */
-export type OpenedBy = 'shot' | 'empty' | 'wait';
+/** How a prize was opened: by the player's shot, from the pouch on an empty wall, from the pouch after the wait, or by a tap on the buy button. */
+export type OpenedBy = 'shot' | 'empty' | 'wait' | 'tap';
 
 /** What the READY rule reads each frame. */
 export interface ReadyAsk {

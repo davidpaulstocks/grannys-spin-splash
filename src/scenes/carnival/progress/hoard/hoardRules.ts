@@ -147,3 +147,24 @@ export function glintShare(t: number): number {
   const c = t % HOARD_CHEST.glintEveryMs;
   return c < HOARD_CHEST.glintMs ? Math.sin((c / HOARD_CHEST.glintMs) * Math.PI) : 0;
 }
+
+/** What the small chest's showing reads. */
+export interface HoardShowAsk {
+  /** It has gone into this round's spill. */
+  readonly spent: boolean;
+  /** The villain's gold (nothing when every launcher is owned). */
+  readonly total: number;
+  readonly coldOpen: boolean;
+  readonly play: boolean;
+  /** The villain is fighting, so his health bar is on screen. */
+  readonly fight: boolean;
+}
+
+/**
+ * Whether the small chest shows: only hanging from the villain's health bar, in his fight. Before
+ * that it floated alone near the top of the wall and read as a second purse (the owner, 2026-12-24:
+ * "Why this additional treasure chest top left?").
+ */
+export function hoardShown(a: HoardShowAsk): boolean {
+  return !a.spent && a.total > 0 && !a.coldOpen && a.play && a.fight;
+}

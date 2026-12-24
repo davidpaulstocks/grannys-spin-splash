@@ -17,12 +17,12 @@ import { cageSpot, heartPoint, heartSlots, hudBottom } from '../../hud/hudLayout
 import { activeJeopardy } from '../../jeopardy/jeopardyRuntime';
 import type { LauncherPrize } from '../../prize/LauncherPrize';
 import { playBottom } from '../../playArea';
-import { isGloating } from '../../win/loss/gloatHook';
 import { progressHost, type ProgressHost } from '../progressHost';
 import { stickerNote } from './stickerSound';
 import { STICKER, STICKERS, type StickerKind } from './stickers.data';
 import { StickerQueue, stageBusy, stickerSpot, type Pt } from './stickerRules';
 import { StickerStage } from './StickerStage';
+import { stageTaken } from './stageTaken';
 
 /** The session's first chain of three has had its sticker (once a session). */
 let chainSeen = false;
@@ -152,27 +152,17 @@ export class Stickers {
   }
 
   private _facts(): Parameters<typeof stageBusy>[0] {
-    const p = this._h.pieces;
-    const s = p.state;
-    const boss = p.boss();
-    const ko = activeJeopardy()?.ko.active ?? false;
-    const beaten = boss?.beaten ?? false;
-    const aimed = boss?.missiles.some((m) => m.on && m.aimed) ?? false;
     return {
       worldMs: this._t,
       sinceLinkMs: this._t - this._linkAt,
-      moment:
-        s.coldOpenHolds ||
-        s.mode !== 'play' ||
-        ko ||
-        beaten ||
-        isGloating() ||
-        (p.cage()?.active ?? false),
-      warning: boss?.state === 'intro' || aimed || (this._road.bossOut() && !boss),
-      // The unlock moment from the present's drop to the catch (READY's glow alone does not take the stage).
-      unlock: this._prize?.showing ?? false,
+      ...stageTaken(this._h, this._road, this._prize),
       showing: this._stage.showing,
     };
+  }
+
+  /** A sticker is on screen (the buy button ducks under it). */
+  get showing(): boolean {
+    return this._stage.showing;
   }
 
   private _show(kind: StickerKind): void {
