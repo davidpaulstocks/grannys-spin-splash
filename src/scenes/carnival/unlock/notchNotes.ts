@@ -24,7 +24,11 @@ export function voiceNotches(heard: (cue: string) => void = () => undefined): ()
     heard('notch');
     const score = audioOrchestra.activeScore();
     const notes = notchMidis(step, coinScale(score.tonic, score.mode));
-    const played = audioOrchestra.cue((live, at) => {
+    let played = false;
+    audioOrchestra.cue((live, at) => {
+      // Never queued on a context that is not running (it would hold the notes and play them at once later).
+      if (live.ctx.state !== 'running') return;
+      played = true;
       notes.forEach((midi, i) => {
         const s = at.step + i * NOTCH_NOTES.stepsApart;
         playCoinNote(
