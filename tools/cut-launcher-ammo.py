@@ -16,6 +16,8 @@ How the white goes:
      horseshoe's nail holes). White that belongs to the picture (teeth, eyes, an egg, a bowling pin)
      has no seed and stays.
   3. Small loose pieces (sparkles, speed lines) are dropped; the JSON can keep them with "loose": true.
+     A pale thing whose outline leaks (a puff of steam) is marked "solid": true: for it only paper-white is
+     background, so its pale inside stays paint.
   4. Clear pixels borrow the nearest painted colour, so filtering never pulls a pale edge back in.
 """
 import json
@@ -33,6 +35,7 @@ COLS, ROWS = 3, 2
 FLOOD = 150        # the border flood passes through pixels whose darkest channel is at least this
 HOLE = 232         # a seeded hole spreads through pixels at least this light
 LOOSE = 0.05       # a loose piece under this share of the cell's biggest piece is dropped
+PAPER = 236        # "solid": only pixels at least this light in every channel are paper
 MARK = 0           # Gemini's corner mark (Flow sheets have none) is blanked: this many px of the bottom-right corner
 OUT_PX = 160       # longest side of a cut picture
 MAX_KB = 12
@@ -106,6 +109,16 @@ def cut_sheet(path, rows):
         y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
         a = np.where(m, alpha, 0)[y0:y1, x0:x1]
         c = rgb[y0:y1, x0:x1].copy()
+        if row.get("solid"):
+            # A pale thing with a leaky outline (a puff of steam): the border flood got inside and cleared it.
+            # Only paper-white is background for this one: everything else inside its box is paint, holes filled.
+            body = ndi.binary_fill_holes(mn[y0:y1, x0:x1] < PAPER)
+            lab2, n2 = ndi.label(body, EIGHT)
+            if n2:
+                sizes = ndi.sum(body, lab2, np.arange(1, n2 + 1))
+                body = np.isin(lab2, np.nonzero(sizes >= LOOSE * sizes.max())[0] + 1)
+            a = np.where(body, 1.0, 0.0).astype(np.float32)
+            c = im[y0:y1, x0:x1].astype(np.float32)
         if row.get("fill"):
             # A glassy thing (a soap bubble) whose pale inside the un-matte made clear: everything inside its
             # outline keeps at least this much cover, so it still reads on a dark sky.
