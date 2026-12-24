@@ -8,6 +8,7 @@ import { COLOUR } from '../../utils/colour';
 import { view } from '../../utils/view';
 import { ART } from './carnivalArt';
 import { CoinFx } from './coins/CoinFx';
+import type { PieceKind } from './purse/goldPieces';
 import { ImpactFx } from './impact/ImpactFx';
 import { coinArrived } from './music/active';
 import { WaterFx } from './water/WaterFx';
@@ -34,6 +35,8 @@ export class CarnivalFx {
   /** Where they land instead (the launcher shop's bar), when set; coins taken still leave from the counter. */
   coinHome: (() => { x: number; y: number } | null) | null = null;
   onCoinArrive: (() => void) | null = null;
+  /** How a flying piece worth `worth` gold is drawn (the purse sets it: coin, gold bar or money bag against the next price). */
+  pieceKind: ((worth: number) => PieceKind) | null = null;
   private readonly _lowPower = LOW_POWER;
   /** What one frame's hits may start between them (`fxBudget.ts`): many hits in a frame share. */
   private readonly _budget = new FrameBudget();
@@ -136,10 +139,11 @@ export class CarnivalFx {
     this._emit(this._drops, x, y, { max: TRAIL_LIFE, s0: 1.3, s1: 0.2, tint: COLOUR.cloud });
   }
 
-  /** `n` coins burst out of (x, y) and fly to the counter. */
-  coins(x: number, y: number, n: number): void {
+  /** `n` coins burst out of (x, y) and fly to the counter; carrying `gold`, they fly as coins, gold bars or money bags by its worth. */
+  coins(x: number, y: number, n: number, gold = 0): void {
     const got = n > 0 ? this._budget.take('coins', n) : 0;
-    if (got > 0 || n <= 0) this.coinFx.burst(x, y, got);
+    const kind = gold > 0 && n > 0 && this.pieceKind ? this.pieceKind(gold / n) : 'coin';
+    if (got > 0 || n <= 0) this.coinFx.burst(x, y, got, kind);
   }
 
   /** A shower of coins falling from the top across the screen (the boss's defeat). */

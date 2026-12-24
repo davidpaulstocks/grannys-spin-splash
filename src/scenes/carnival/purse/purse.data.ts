@@ -76,3 +76,17 @@ export const NEXT = {
   coins: 6,
   glintEveryMs: 50,
 } as const;
+
+/**
+ * Gold in three sizes (docs/CARNIVAL_ECONOMY_LOOP_STRATEGY.md section 1): a piece flying to the purse is
+ * drawn by what it is worth against the next launcher's price, so more money looks like more: under
+ * `barFrom` a coin, from it a gold bar, from `bagFrom` a money bag (the purse's own pictures).
+ */
+export const GOLD_PIECES = {
+  barFrom: 0.03,
+  bagFrom: 0.15,
+  /** A bar's and a bag's size as it flies out and as it lands: shares of its baked picture. */
+  scale: { bar: [1.35, 1.05], bag: [0.86, 0.68] } as Readonly<
+    Record<'bar' | 'bag', readonly [number, number]>
+  >,
+} as const;

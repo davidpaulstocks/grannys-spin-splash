@@ -29,6 +29,7 @@ import { BAR } from '../shop/shop.data';
 import { SPEND } from '../unlock/shared.data';
 import { spendCues } from '../unlock/spendCues';
 import { BAG_DRAWN_H, PURSE_ART, bakePurseArt } from './goldArt';
+import { pieceKind } from './goldPieces';
 import { NextTarget } from './NextTarget';
 import { NEXT, PURSE, TAG } from './purse.data';
 import type { PurseLink } from './purseLink';
@@ -100,6 +101,7 @@ export class ShopPurse implements PurseLink {
     this._shown = _h.pieces.state.gold;
     const fx = _h.fx;
     fx.coinHome = () => (this._fade > 0.5 ? this.point() : null);
+    fx.pieceKind = (worth) => pieceKind(worth, this._price);
     const arrive = fx.onCoinArrive;
     fx.onCoinArrive = () => {
       arrive?.();
@@ -265,6 +267,7 @@ export class ShopPurse implements PurseLink {
     const scene = this._h.scene;
     scene.events.off(Phaser.Scenes.Events.UPDATE, this._tick);
     this._shop.purse = null;
+    if (this._h.fx.pieceKind) this._h.fx.pieceKind = null;
     for (const o of [this._bag, ...this._peek]) o.destroy();
     this._num.destroy();
     this._tag.destroy();

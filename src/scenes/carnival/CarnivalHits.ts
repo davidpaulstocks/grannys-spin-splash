@@ -82,7 +82,7 @@ export class CarnivalHits {
     s.roundGold += gold;
     const raw = gold / Math.max(1, s.coinMul);
     const n = Math.max(1, Math.min(COINS_PER_POP_MAX, Math.round(raw / GOLD_PER_COIN)));
-    if (coins) this._c.fx.coins(x, y, n);
+    if (coins) this._c.fx.coins(x, y, n, gold);
     return gold;
   }
 

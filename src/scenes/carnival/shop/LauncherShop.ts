@@ -238,7 +238,7 @@ export class LauncherShop {
     p.state.roundGold += gold;
     this.gate?.burst(p.scene.time.now);
     const fx = p.fx();
-    fx.coins(at.x, at.y, coins);
+    fx.coins(at.x, at.y, coins, gold);
     fx.ring(at.x, at.y, 2.4, COLOUR.sunnyGold);
     fx.confetti(at.x, at.y, 16);
   }
