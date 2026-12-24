@@ -9,7 +9,6 @@
 
 import type Phaser from 'phaser';
 
-import { CUP_FILL } from '../launchers/art/newArtLook.data';
 import { ArmRig } from './ArmRig';
 import { LOW_POWER } from '../../../config';
 import { armRestMs, type ArmMotion } from './armSwingRules';
@@ -18,6 +17,7 @@ import {
   blendTies,
   frameAlphas,
   launcherFrame,
+  seatSpan,
   type FrameId,
   type LauncherStates,
   type Seat,
@@ -116,14 +116,13 @@ export class LauncherFrames {
   }
 
   /**
-   * The most a seated shot's longest side may span, px, for the rig laid as `base`: `CUP_FILL` of its
-   * cup's width (an arm's cup grows as it nears); undefined when the cup is not measured.
+   * The most a seated shot's longest side may span, px, for the rig laid as `base` (`seatSpan`: `CUP_FILL`
+   * of its cup's width, never under `CUP_MIN`; an arm's cup grows as it nears); undefined when not measured.
    */
   seatMax(base: Phaser.GameObjects.Image): number | undefined {
     const cup = this._states.cup;
     if (cup === undefined) return undefined;
-    const grow = this._armLive ? (this._arm?.grow ?? 1) : 1;
-    return cup * base.displayWidth * CUP_FILL * grow;
+    return seatSpan(cup, base.displayWidth, this._armLive ? (this._arm?.grow ?? 1) : 1);
   }
 
   /** A launcher with no band to draw (its shot sits in its cup, nozzle or muzzle). */

@@ -35,6 +35,7 @@ import type { TargetField } from './TargetField';
 import { worldStarted } from '../../systems/funnelVerb';
 import { view } from '../../utils/view';
 import type { HintHand } from './FirstHand';
+import { playCharge } from './juice/juiceAudio';
 
 /** What the scene lends its hosts: live views of its parts. */
 export interface ScenePieces {
@@ -150,7 +151,10 @@ export function fireHost(p: ScenePieces): FireHost {
     caught: (x, y) => boomerangCaught(p, x, y),
     muzzle,
     shotHold: () => p.rig()?.shotHold() ?? 0,
-    pull: (f) => p.rig()?.setPull(f),
+    pull: (f) => {
+      p.rig()?.setPull(f);
+      playCharge(f);
+    },
     forks: () => p.rig()?.forks() ?? null,
     assistTargets: () => [
       ...p

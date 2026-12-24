@@ -9,7 +9,6 @@ import type Phaser from 'phaser';
 
 import { view } from '../../../utils/view';
 import {
-  RIG_KICK_PX,
   RIG_KICK_SETTLE,
   RIG_MIN_FORESHORTEN,
   RIG_MUZZLE_Y,
@@ -26,8 +25,11 @@ import { LauncherFrames } from '../../carnival/rig/LauncherFrames';
 import { launcherPose, WIDE_POSE_SHARE } from '../../carnival/rig/launcherRules';
 import { rigBand, rigForks, type RigForks, type RigNow } from '../../carnival/rig/rigForks';
 import { rigSpecFor, type RigSpec } from '../../carnival/rig/rigSpec';
-import { releaseKick, tension } from '../../carnival/rig/slingFeelRules';
+import { tension } from '../../carnival/rig/slingFeelRules';
 import { RigKnockState, handsPoint } from '../../carnival/jeopardy/RigKnockState';
+
+// The engines' release effects register themselves with engineRelease.ts when the rig is loaded.
+import '../../carnival/rig/EngineFx';
 
 export { RIG_ART, rigArtFor } from './rigArt';
 /** The one scene that shows painted launchers (the Carnival's key). */
@@ -60,6 +62,9 @@ export class BarrelRig {
   /** Extra px back along the barrel and extra height this frame (the pull's pose and the release's lunge). */
   private _back = 0;
   private _stretch = 0;
+  /** Its engine's hop on release (px up) and tremble as it charges (radians). */
+  private _hop = 0;
+  private _tremble = 0;
   /** A hit on the hands and a knocked-out Granny's slump. */
   private readonly _hands = new RigKnockState();
   private readonly _now: () => number;
@@ -138,11 +143,11 @@ export class BarrelRig {
     const back = this._back;
     // Near a full pull the frame shivers with the strain.
     const shiver = Math.sin(this._now() * 0.085) * 0.014 * tension(this._shown);
-    this._image.setRotation(this._turn + shiver + this._hands.tilt);
+    this._image.setRotation(this._turn + shiver + this._hands.tilt + this._tremble);
     // The kick pushes the picture back along its own barrel (down the screen as it turns); a hit shoves it straight down.
     this._image.setPosition(
       p.x - Math.sin(this._turn) * (this._kick + back),
-      p.y + Math.cos(this._turn) * (this._kick + back) + down,
+      p.y + Math.cos(this._turn) * (this._kick + back) + down - this._hop,
     );
     this._fade(aimX, aimY);
     this._showFrames();
@@ -195,15 +200,20 @@ export class BarrelRig {
   /** The pull as drawn (it eases to the pull asked) and, after a release, the lunge forward and its settling. */
   private _pose(): void {
     this._shown += (this._pull - this._shown) * (this._pull > this._shown ? 0.5 : 0.3);
-    // A big machine lunges less on release (its pose's `kick`): only a jolt for a giant.
-    const k = releaseKick(
+    // A big machine lunges less on release (its pose's `kick`): only a jolt for a giant. Its engine
+    // (under the `eng` arm) moves it its own way, and shows its charge (`spec.release`, `spec.charge`).
+    const k = this._spec.release(
       this._now() - this._snapAt,
       this._let.f * this._spec.pose.kick,
       launcherPose(this._let.f, this._share, this._spec.pose).backPx,
     );
     if (k) this._shown = 0;
-    this._back = k ? k.backPx : launcherPose(this._shown, this._share, this._spec.pose).backPx;
-    this._stretch = k ? k.stretch : 0;
+    const c = this._spec.charge(this._shown, this._now());
+    const back = launcherPose(this._shown, this._share, this._spec.pose).backPx + c.back;
+    [this._back, this._stretch, this._hop] = k
+      ? [k.backPx, k.stretch, k.hopPx ?? 0]
+      : [back, c.stretch, 0];
+    this._tremble = c.rot;
     // The drawn frame flexes in as the pull passes its mark and is gone the moment the band is let go.
     const now = this._now();
     const want = drawnWanted(this._shown, this._drawn) ? 1 : 0;
@@ -221,7 +231,7 @@ export class BarrelRig {
     const now = this._now();
     this._shotAt = now;
     if (now - this._let.at < 60 && this._let.f > 0) this._snapAt = now;
-    else if (now - this._snapAt > 200) this._kick = RIG_KICK_PX * this._spec.pose.kick;
+    else if (now - this._snapAt > 200) this._kick = this._spec.tapKickPx;
   }
 
   /** Something hit Granny's hands: shoved down, tip toward `side` (-1 left, 1 right), wobble back. */

@@ -7,6 +7,10 @@
 import { JuicePlayer } from '../../../audio/hits/JuicePlayer';
 import type { JuiceLayer } from '../../../audio/hits/juiceSynth';
 import { playSlingTwang } from '../../../audio/SFX';
+import { chargeSound, engineReleaseSound } from '../../../audio/engines/engineSound';
+import { engOn } from '../launchers/engArm';
+import { engineOf } from '../launchers/engineRules';
+import { launcherInHand } from '../rig/band/bandLauncher';
 import { LOW_POWER } from '../../../config';
 import { JUICE_VOICES } from './juice.data';
 import { juiceOn } from './juiceArm';
@@ -25,8 +29,19 @@ export function playJuice(layers: readonly JuiceLayer[], pan = 0): void {
   if (layers.length > 0) juicePlayer().play(layers, pan);
 }
 
-/** A throw leaves the sling with pull `power` (0 to 1): the twang, and with the juice the whoosh and thwump. */
-export function playRelease(power: number): void {
-  playSlingTwang(power);
+/**
+ * A throw leaves the sling with pull `power` (0 to 1): the twang (under the `eng` arm, launcher
+ * `gunId`'s engine's own release), and with the juice the whoosh and thwump.
+ */
+export function playRelease(power: number, gunId?: string): void {
+  const e = gunId && engOn() ? engineOf(gunId) : null;
+  if (!e || !engineReleaseSound(e.engine, e.scale, power)) playSlingTwang(power);
   if (juiceOn()) playJuice(releaseLayers(power));
+}
+
+/** The pull is at `pull` (0 to 1): under the `eng` arm, the launcher in hand's engine creaks, hums or ticks as it passes each step. */
+export function playCharge(pull: number): void {
+  if (!engOn()) return;
+  const e = engineOf(launcherInHand());
+  chargeSound(e.engine, e.scale, pull);
 }

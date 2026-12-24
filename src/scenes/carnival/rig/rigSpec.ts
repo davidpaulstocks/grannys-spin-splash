@@ -28,6 +28,7 @@ import { rigArtFor, type RigArt } from '../../show/rig/rigArt';
 import {
   RIG_HEIGHT_SHARE,
   RIG_HEIGHT_SHARE_UPRIGHT,
+  RIG_KICK_PX,
   rigLift,
   type RigKind,
 } from '../../show/rig/rigRules';
@@ -38,6 +39,11 @@ import { WIDE_POSE_SHARE, launcherForks, launcherPose, launcherStates } from './
 import { LAUNCHER_STATE_FORKS } from './launcherStateForks.data';
 import { LAUNCHER_STATES } from './launcherStates.data';
 import { restFit } from './restFit';
+import { engineCharge, engineRelease, type ReleasePose } from './engineMotionRules';
+import { releaseKick } from './slingFeelRules';
+import { engOn } from '../launchers/engArm';
+import type { EngineId } from '../launchers/catalog.types';
+import { engineOf, tapKickFor } from '../launchers/engineRules';
 
 /** How tall the launcher stands (px, its own height without the picture's headroom) and how far up its pivot is from the bottom edge (px; negative: below it). */
 export interface RigStand {
@@ -58,14 +64,46 @@ export interface RigSpec {
   readonly pose: PoseScale;
   /** How it follows the aim: its turn, its slide, its perspective. */
   readonly motion: RigMotion;
+  /** Its engine under the `eng` arm (null: the arm off, or outside the Carnival). */
+  readonly engine: EngineId | null;
+  /** Its pose `ms` after a release of pull `f`, drawn back `pulledBackPx` (`releaseKick` today). */
+  release(ms: number, f: number, pulledBackPx: number): ReleasePose | null;
+  /** How it looks as a pull drawn to `shown` charges (nothing today). */
+  charge(shown: number, nowMs: number): { rot: number; back: number; stretch: number };
+  /** How far a plain click (no pull) kicks it, px. */
+  readonly tapKickPx: number;
+}
+
+/** The release and the charge for a rig with no engine under the arm: today's. */
+const TODAY = {
+  release: releaseKick,
+  charge: () => ({ rot: 0, back: 0, stretch: 0 }),
+};
+
+/** The engine's release, charge and tap kick for launcher `gunId` under the `eng` arm, else today's. */
+function engineParts(gunId: string, eng: boolean, pose: PoseScale) {
+  const today = { ...TODAY, engine: null, tapKickPx: RIG_KICK_PX * pose.kick };
+  if (!eng) return today;
+  const { engine } = engineOf(gunId);
+  return {
+    engine,
+    release: (ms: number, f: number, back: number) => engineRelease(engine, ms, f, back),
+    charge: (shown: number, now: number) => engineCharge(engine, shown, now),
+    tapKickPx: tapKickFor(engine, true, today.tapKickPx) * pose.kick,
+  };
 }
 
 /** Today's height for every picture: one share upright, one sideways. */
 const todaysHeight = (portrait: boolean): number =>
   portrait ? RIG_HEIGHT_SHARE_UPRIGHT : RIG_HEIGHT_SHARE;
 
-/** The rig's launcher `gunId` (of rarity picture `kind`); `carnival` is false in every other scene. */
-export function rigSpecFor(gunId: string, kind: RigKind, carnival: boolean): RigSpec {
+/** The rig's launcher `gunId` (of rarity picture `kind`); `carnival` is false in every other scene; `eng` its engine under the arm. */
+export function rigSpecFor(
+  gunId: string,
+  kind: RigKind,
+  carnival: boolean,
+  eng: boolean = carnival && engOn(),
+): RigSpec {
   const fresh = carnival ? newArtOf(gunId) : undefined;
   if (fresh) {
     const scale = rowOf(gunId)?.scale ?? 1;
@@ -92,6 +130,7 @@ export function rigSpecFor(gunId: string, kind: RigKind, carnival: boolean): Rig
       },
       pose,
       motion: CLASS_MOTION[scale],
+      ...engineParts(gunId, eng, pose),
     };
   }
   return {
@@ -104,5 +143,6 @@ export function rigSpecFor(gunId: string, kind: RigKind, carnival: boolean): Rig
     }),
     pose: FULL_POSE,
     motion: TODAYS_MOTION,
+    ...engineParts(gunId, eng, FULL_POSE),
   };
 }

@@ -1,0 +1,87 @@
+/**
+ * The engines under the `eng` arm, and proof that with the arm off every launcher pulls, lets go,
+ * kicks and knocks exactly as today.
+ */
+
+import { describe, expect, it } from 'vitest';
+
+import { resolveEngArm } from '../../src/systems/btFactors';
+import { LAUNCHER_CATALOG } from '../../src/scenes/carnival/launchers/catalogRules';
+import { ENGINES } from '../../src/scenes/carnival/launchers/engine.data';
+import { KNOCK } from '../../src/scenes/carnival/launchers/engineMotion.data';
+import {
+  engineFeel,
+  engineOf,
+  knockFor,
+  tapKickFor,
+  withEngine,
+} from '../../src/scenes/carnival/launchers/engineRules';
+import { launcherFor } from '../../src/scenes/carnival/launchers/launcherRules';
+import { RARITY_ORDER } from '../../src/entities/gun/gun.types';
+import { rigSpecFor } from '../../src/scenes/carnival/rig/rigSpec';
+import { releaseKick } from '../../src/scenes/carnival/rig/slingFeelRules';
+import { RIG_KICK_PX, rigKindFor } from '../../src/scenes/show/rig/rigRules';
+
+const ROWS = LAUNCHER_CATALOG;
+const specOf = (id: string, rarity: (typeof ROWS)[number]['rarity']) =>
+  launcherFor({ id, rarityRank: RARITY_ORDER.indexOf(rarity), powerRating: 300 });
+
+describe('the eng arm', () => {
+  it('is off unless forced in a test-link build', () => {
+    expect(resolveEngArm('', true)).toBe('off');
+    expect(resolveEngArm('?arm=eng:on', true)).toBe('on');
+    expect(resolveEngArm('?arm=eng:on', false)).toBe('off');
+  });
+});
+
+describe('with the arm off, every launcher is exactly as today', () => {
+  it("pulls with its payload's length and filling time", () => {
+    for (const r of ROWS) {
+      const spec = specOf(r.id, r.rarity);
+      expect(withEngine(spec, false), r.id).toBe(spec);
+    }
+  });
+
+  it('lets go, charges, kicks on a click and knocks as today', () => {
+    for (const r of ROWS) {
+      const spec = rigSpecFor(r.id, rigKindFor(r.rarity), true, false);
+      expect(spec.engine, r.id).toBeNull();
+      for (const ms of [0, 40, 120, 300])
+        expect(spec.release(ms, 0.8, 30), r.id).toEqual(releaseKick(ms, 0.8, 30));
+      expect(spec.charge(0.9, 500), r.id).toEqual({ rot: 0, back: 0, stretch: 0 });
+      expect(spec.tapKickPx, r.id).toBeCloseTo(RIG_KICK_PX * spec.pose.kick);
+    }
+    expect(knockFor(1, null)).toEqual({ ms: KNOCK.ms, strength: KNOCK.base + KNOCK.perPower });
+    expect(tapKickFor('cannon', false, 22)).toBe(22);
+  });
+});
+
+describe('with the arm on', () => {
+  it('pulls by the engine: its length and the time a full pull takes, longer for a bigger machine', () => {
+    for (const r of ROWS) {
+      const spec = specOf(r.id, r.rarity);
+      const got = withEngine(spec, true);
+      expect(got.pullScale, r.id).toBe(ENGINES[r.engine].pullScale);
+      expect(got.drawMs, r.id).toBeGreaterThanOrEqual(ENGINES[r.engine].drawMs);
+      expect(got.speed, r.id).toBe(spec.speed);
+      expect(got.burst, r.id).toBe(spec.burst);
+    }
+    expect(engineFeel('cannon', 6).drawMs).toBeGreaterThan(engineFeel('cannon', 3).drawMs);
+  });
+
+  it('knocks the camera by the engine: none at 0, the sling as today, a colossus most', () => {
+    expect(knockFor(0.5, 0)).toBeNull();
+    expect(knockFor(0.5, 1)).toEqual(knockFor(0.5, null));
+    const big = knockFor(1, engineFeel('colossus', 6).camera);
+    const small = knockFor(1, engineFeel('crossbow', 2).camera);
+    expect(big?.strength).toBeGreaterThan(small?.strength ?? 1);
+    expect(big?.ms).toBeGreaterThan(KNOCK.ms);
+    expect(engineFeel('colossus', 6).camera).toBeLessThanOrEqual(7);
+  });
+
+  it("knows every launcher's engine; a launcher it does not know is a pocket sling", () => {
+    for (const r of ROWS)
+      expect(engineOf(r.id), r.id).toEqual({ engine: r.engine, scale: r.scale });
+    expect(engineOf('nobody')).toEqual({ engine: 'sling', scale: 1 });
+  });
+});
