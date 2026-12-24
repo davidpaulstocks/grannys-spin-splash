@@ -170,6 +170,8 @@ function analyse(cfg, log, consoleErrors, rules) {
     objectCounts: log.counts,
     errors: report.errors,
     events: ev,
+    trace: log.trace,
+    shopLines: log.shopLines,
     holds: rules.holds(report),
   };
 }

@@ -20,15 +20,24 @@ export interface PlayerModel {
   readonly goldPerS: number;
   /** Splashes a second that land on a creature: each also pays the hit's own coins (`hitpay/`). */
   readonly hitsPerS: number;
-  /** Seconds a world takes. */
+  /** Seconds a world takes (from the fourth world; prices are set from the casual one). */
   readonly worldS: number;
+  /**
+   * Seconds each of the first `OPENING_WORLDS` takes since build P2 (three short waves and a capped
+   * boss): the in-Chrome casual gate run on 24 December met the Kitchen at 48 to 58 s and the
+   * Workshop at 116 to 130 s, a world in about 60 to 70 s.
+   */
+  readonly openingS: number;
 }
 
 export const PLAYERS: Readonly<Record<Player, PlayerModel>> = {
-  child: { goldPerS: 12, hitsPerS: 0.35, worldS: 150 },
-  casual: { goldPerS: 32, hitsPerS: 0.6, worldS: 120 },
-  competent: { goldPerS: 100, hitsPerS: 1.4, worldS: 100 },
+  child: { goldPerS: 12, hitsPerS: 0.35, worldS: 150, openingS: 85 },
+  casual: { goldPerS: 32, hitsPerS: 0.6, worldS: 120, openingS: 65 },
+  competent: { goldPerS: 100, hitsPerS: 1.4, worldS: 100, openingS: 50 },
 };
+
+/** The Garden, the Kitchen and the Workshop are paced short (`PlayerModel.openingS`). */
+export const OPENING_WORLDS = 3;
 
 /**
  * What one landed splash adds through its own pay (`hitpay/hitPay.data.ts`) in the counter's sideways

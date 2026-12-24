@@ -1,0 +1,4245 @@
+{
+  "build": "d7047ce5",
+  "when": "2026-12-24T16:29:58.759Z",
+  "seconds": 240,
+  "profile": "casual",
+  "runs": [
+    {
+      "config": "phone-touch",
+      "size": "414x896",
+      "input": "touch",
+      "profile": "casual",
+      "seconds": 240,
+      "throws": 183,
+      "throwsOnTarget": 105,
+      "worlds": [
+        {
+          "place": "garden",
+          "startS": 0.1,
+          "bossStartS": 24.8,
+          "bossEndS": null,
+          "bossLengthS": null,
+          "bossFights": 1,
+          "bossGaveUp": 1,
+          "leftAtS": 58.1,
+          "waveStartsS": [
+            4.4,
+            18.2
+          ]
+        },
+        {
+          "place": "kitchen",
+          "startS": 58.1,
+          "bossStartS": 91.2,
+          "bossEndS": null,
+          "bossLengthS": null,
+          "bossFights": 1,
+          "bossGaveUp": 1,
+          "leftAtS": 130.1,
+          "waveStartsS": [
+            64.9,
+            78.3
+          ]
+        },
+        {
+          "place": "workshop",
+          "startS": 130.1,
+          "bossStartS": 172.4,
+          "bossEndS": null,
+          "bossLengthS": null,
+          "bossFights": 1,
+          "bossGaveUp": 1,
+          "leftAtS": 218.1,
+          "waveStartsS": [
+            142.7,
+            157.8
+          ]
+        },
+        {
+          "place": "toyshop",
+          "startS": 218.1,
+          "bossStartS": null,
+          "bossEndS": null,
+          "bossLengthS": null,
+          "bossFights": 0,
+          "bossGaveUp": 0,
+          "leftAtS": null,
+          "waveStartsS": [
+            226.9,
+            235.1
+          ]
+        }
+      ],
+      "firstPadlockS": 3.8,
+      "launchersByTime": [
+        {
+          "s": 0.1,
+          "id": "bomb"
+        },
+        {
+          "s": 14.9,
+          "id": "rapid"
+        },
+        {
+          "s": 58.1,
+          "id": "rapid"
+        },
+        {
+          "s": 130.1,
+          "id": "rapid"
+        },
+        {
+          "s": 218.1,
+          "id": "rapid"
+        }
+      ],
+      "heartsMin": 0,
+      "heartsLost": [
+        106.1,
+        116,
+        183.8,
+        186.5,
+        188.9,
+        201.5,
+        203.3,
+        208.4
+      ],
+      "longestGaps": [],
+      "objectCounts": [
+        {
+          "t": 30,
+          "children": 1328,
+          "textures": 685,
+          "targets": 2
+        },
+        {
+          "t": 180,
+          "children": 1232,
+          "textures": 733,
+          "targets": 1
+        }
+      ],
+      "errors": [],
+      "events": [
+        {
+          "t": 0.1,
+          "what": "world",
+          "detail": "garden"
+        },
+        {
+          "t": 0.1,
+          "what": "launcher",
+          "detail": "bomb"
+        },
+        {
+          "t": 3.8,
+          "what": "lock",
+          "detail": "1"
+        },
+        {
+          "t": 4.4,
+          "what": "wave",
+          "detail": "2"
+        },
+        {
+          "t": 14.9,
+          "what": "launcher",
+          "detail": "rapid"
+        },
+        {
+          "t": 17.4,
+          "what": "lock",
+          "detail": "2"
+        },
+        {
+          "t": 18.2,
+          "what": "wave",
+          "detail": "3"
+        },
+        {
+          "t": 24.8,
+          "what": "boss-start",
+          "detail": "garden"
+        },
+        {
+          "t": 24.8,
+          "what": "coldopen-end",
+          "detail": "garden"
+        },
+        {
+          "t": 55.2,
+          "what": "lock",
+          "detail": "3"
+        },
+        {
+          "t": 57.4,
+          "what": "ad"
+        },
+        {
+          "t": 58.1,
+          "what": "world",
+          "detail": "kitchen"
+        },
+        {
+          "t": 58.1,
+          "what": "launcher",
+          "detail": "rapid"
+        },
+        {
+          "t": 64.2,
+          "what": "lock",
+          "detail": "1"
+        },
+        {
+          "t": 64.9,
+          "what": "wave",
+          "detail": "2"
+        },
+        {
+          "t": 77.7,
+          "what": "lock",
+          "detail": "2"
+        },
+        {
+          "t": 78.3,
+          "what": "wave",
+          "detail": "5"
+        },
+        {
+          "t": 91.2,
+          "what": "boss-start",
+          "detail": "kitchen"
+        },
+        {
+          "t": 91.2,
+          "what": "coldopen-end",
+          "detail": "kitchen"
+        },
+        {
+          "t": 106.1,
+          "what": "heart-lost",
+          "detail": "2"
+        },
+        {
+          "t": 116,
+          "what": "heart-lost",
+          "detail": "2"
+        },
+        {
+          "t": 125.1,
+          "what": "lock",
+          "detail": "3"
+        },
+        {
+          "t": 128.5,
+          "what": "ad"
+        },
+        {
+          "t": 130.1,
+          "what": "world",
+          "detail": "workshop"
+        },
+        {
+          "t": 130.1,
+          "what": "launcher",
+          "detail": "rapid"
+        },
+        {
+          "t": 142,
+          "what": "lock",
+          "detail": "1"
+        },
+        {
+          "t": 142.7,
+          "what": "wave",
+          "detail": "2"
+        },
+        {
+          "t": 157.2,
+          "what": "lock",
+          "detail": "2"
+        },
+        {
+          "t": 157.8,
+          "what": "wave",
+          "detail": "5"
+        },
+        {
+          "t": 172.4,
+          "what": "boss-start",
+          "detail": "workshop"
+        },
+        {
+          "t": 172.4,
+          "what": "coldopen-end",
+          "detail": "workshop"
+        },
+        {
+          "t": 183.8,
+          "what": "heart-lost",
+          "detail": "2"
+        },
+        {
+          "t": 186.5,
+          "what": "heart-lost",
+          "detail": "1"
+        },
+        {
+          "t": 188.9,
+          "what": "heart-lost",
+          "detail": "0"
+        },
+        {
+          "t": 201.5,
+          "what": "heart-lost",
+          "detail": "3"
+        },
+        {
+          "t": 203.3,
+          "what": "heart-lost",
+          "detail": "2"
+        },
+        {
+          "t": 208.4,
+          "what": "heart-lost",
+          "detail": "2"
+        },
+        {
+          "t": 213.9,
+          "what": "lock",
+          "detail": "3"
+        },
+        {
+          "t": 217.3,
+          "what": "ad"
+        },
+        {
+          "t": 218.1,
+          "what": "world",
+          "detail": "toyshop"
+        },
+        {
+          "t": 218.1,
+          "what": "launcher",
+          "detail": "rapid"
+        },
+        {
+          "t": 226.2,
+          "what": "lock",
+          "detail": "1"
+        },
+        {
+          "t": 226.9,
+          "what": "wave",
+          "detail": "2"
+        },
+        {
+          "t": 235.1,
+          "what": "wave",
+          "detail": "3"
+        }
+      ],
+      "trace": [
+        {
+          "t": 1,
+          "gold": 3,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 2,
+          "gold": 284,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 3,
+          "gold": 471,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 4,
+          "gold": 2600,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:bubble_blitz"
+        },
+        {
+          "t": 5,
+          "gold": 2600,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:bubble_blitz"
+        },
+        {
+          "t": 6,
+          "gold": 2600,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:bubble_blitz"
+        },
+        {
+          "t": 7,
+          "gold": 2600,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:bubble_blitz"
+        },
+        {
+          "t": 8,
+          "gold": 2600,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:bubble_blitz"
+        },
+        {
+          "t": 9,
+          "gold": 2600,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:bubble_blitz"
+        },
+        {
+          "t": 10,
+          "gold": 2600,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:bubble_blitz"
+        },
+        {
+          "t": 11,
+          "gold": 2600,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:bubble_blitz"
+        },
+        {
+          "t": 12,
+          "gold": 2600,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:bubble_blitz"
+        },
+        {
+          "t": 13,
+          "gold": 2600,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:bubble_blitz"
+        },
+        {
+          "t": 14,
+          "gold": 69,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 15,
+          "gold": 69,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 16,
+          "gold": 93,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 17,
+          "gold": 93,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 18,
+          "gold": 4300,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 19,
+          "gold": 4300,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 20,
+          "gold": 4715,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 21,
+          "gold": 4956,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 22,
+          "gold": 4956,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 23,
+          "gold": 4963,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 24,
+          "gold": 5052,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 25,
+          "gold": 5470,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 26,
+          "gold": 5475,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 27,
+          "gold": 5480,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 28,
+          "gold": 5503,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 29,
+          "gold": 5526,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 30,
+          "gold": 5549,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 31,
+          "gold": 5549,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 32,
+          "gold": 5549,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 33,
+          "gold": 5549,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 34,
+          "gold": 5549,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 35,
+          "gold": 5549,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 36,
+          "gold": 5549,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 37,
+          "gold": 5549,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 38,
+          "gold": 5549,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 39,
+          "gold": 5549,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 40,
+          "gold": 5941,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 41,
+          "gold": 5953,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 42,
+          "gold": 5965,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 43,
+          "gold": 5965,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 44,
+          "gold": 5965,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 45,
+          "gold": 5965,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 46,
+          "gold": 5977,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 47,
+          "gold": 6377,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 48,
+          "gold": 6389,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 49,
+          "gold": 6393,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 50,
+          "gold": 8209,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 51,
+          "gold": 8209,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 52,
+          "gold": 8213,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 53,
+          "gold": 8213,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 54,
+          "gold": 8213,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 55,
+          "gold": 8213,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 56,
+          "gold": 10371,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 57,
+          "gold": 10374,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 58,
+          "gold": 10374,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 59,
+          "gold": 10374,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 60,
+          "gold": 10470,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 61,
+          "gold": 10470,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 62,
+          "gold": 10470,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 63,
+          "gold": 10470,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 64,
+          "gold": 10773,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 65,
+          "gold": 12931,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 66,
+          "gold": 12931,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 67,
+          "gold": 12931,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 68,
+          "gold": 12968,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 69,
+          "gold": 13021,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 70,
+          "gold": 13021,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 71,
+          "gold": 13021,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 72,
+          "gold": 13057,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 73,
+          "gold": 13179,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 74,
+          "gold": 13321,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 75,
+          "gold": 13473,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 76,
+          "gold": 13473,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 77,
+          "gold": 13487,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 78,
+          "gold": 15652,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 79,
+          "gold": 15652,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 80,
+          "gold": 15657,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 81,
+          "gold": 15662,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 82,
+          "gold": 15662,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 83,
+          "gold": 15669,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 84,
+          "gold": 15676,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 85,
+          "gold": 15698,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 86,
+          "gold": 15706,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 87,
+          "gold": 15714,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 88,
+          "gold": 15714,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 89,
+          "gold": 15714,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 90,
+          "gold": 15714,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 91,
+          "gold": 15721,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 92,
+          "gold": 15721,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 93,
+          "gold": 15721,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 94,
+          "gold": 15721,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 95,
+          "gold": 15725,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 96,
+          "gold": 15725,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 97,
+          "gold": 15729,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 98,
+          "gold": 15729,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 99,
+          "gold": 15741,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 100,
+          "gold": 15745,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 101,
+          "gold": 15745,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 102,
+          "gold": 15745,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 103,
+          "gold": 15749,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 104,
+          "gold": 16149,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 105,
+          "gold": 16153,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 106,
+          "gold": 16170,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 107,
+          "gold": 16183,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 108,
+          "gold": 16183,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 109,
+          "gold": 16186,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 110,
+          "gold": 16203,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 111,
+          "gold": 16203,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 112,
+          "gold": 16203,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 113,
+          "gold": 16595,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 114,
+          "gold": 16599,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 115,
+          "gold": 16599,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 116,
+          "gold": 16612,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 117,
+          "gold": 16625,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 118,
+          "gold": 16638,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 119,
+          "gold": 16655,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 120,
+          "gold": 16660,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 121,
+          "gold": 18166,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 122,
+          "gold": 18171,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 123,
+          "gold": 18176,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 124,
+          "gold": 18183,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 125,
+          "gold": 18183,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 126,
+          "gold": 20341,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 127,
+          "gold": 20341,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 128,
+          "gold": 20341,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 129,
+          "gold": 20341,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 130,
+          "gold": 20341,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 131,
+          "gold": 20344,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 132,
+          "gold": 20384,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 133,
+          "gold": 20384,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 134,
+          "gold": 20384,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 135,
+          "gold": 20384,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 136,
+          "gold": 20397,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 137,
+          "gold": 20410,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 138,
+          "gold": 20410,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 139,
+          "gold": 20423,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 140,
+          "gold": 20423,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 141,
+          "gold": 20423,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 142,
+          "gold": 22581,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 143,
+          "gold": 22581,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 144,
+          "gold": 22581,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 145,
+          "gold": 22629,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 146,
+          "gold": 22692,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 147,
+          "gold": 22795,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 148,
+          "gold": 22898,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 149,
+          "gold": 23058,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 150,
+          "gold": 23058,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 151,
+          "gold": 23128,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 152,
+          "gold": 23128,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 153,
+          "gold": 23135,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 154,
+          "gold": 23142,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 155,
+          "gold": 23149,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 156,
+          "gold": 23149,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 157,
+          "gold": 23487,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 158,
+          "gold": 25652,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 159,
+          "gold": 25855,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 160,
+          "gold": 25859,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 161,
+          "gold": 25859,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 162,
+          "gold": 25866,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 163,
+          "gold": 25871,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 164,
+          "gold": 25878,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 165,
+          "gold": 25881,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 166,
+          "gold": 25881,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 167,
+          "gold": 25881,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 168,
+          "gold": 25881,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 169,
+          "gold": 25888,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 170,
+          "gold": 26035,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 171,
+          "gold": 26044,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 172,
+          "gold": 26088,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 173,
+          "gold": 26088,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 174,
+          "gold": 26093,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 175,
+          "gold": 26098,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 176,
+          "gold": 26105,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 177,
+          "gold": 26112,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 178,
+          "gold": 26112,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 179,
+          "gold": 26112,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 180,
+          "gold": 26112,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 181,
+          "gold": 26116,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 182,
+          "gold": 26120,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 183,
+          "gold": 26120,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 184,
+          "gold": 26124,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 185,
+          "gold": 26128,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 186,
+          "gold": 26128,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 187,
+          "gold": 26128,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 188,
+          "gold": 26128,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 189,
+          "gold": 26128,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 190,
+          "gold": 26128,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 191,
+          "gold": 26128,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 192,
+          "gold": 26128,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 193,
+          "gold": 26128,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 194,
+          "gold": 26128,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 195,
+          "gold": 26532,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 196,
+          "gold": 26536,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 197,
+          "gold": 26553,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 198,
+          "gold": 26553,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 199,
+          "gold": 26557,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 200,
+          "gold": 26574,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 201,
+          "gold": 26574,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 202,
+          "gold": 26574,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 203,
+          "gold": 26966,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 204,
+          "gold": 26969,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 205,
+          "gold": 26973,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 206,
+          "gold": 26973,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 207,
+          "gold": 26986,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 208,
+          "gold": 26999,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 209,
+          "gold": 27004,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 210,
+          "gold": 28651,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 211,
+          "gold": 28656,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 212,
+          "gold": 28656,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 213,
+          "gold": 28661,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 214,
+          "gold": 30819,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 215,
+          "gold": 30823,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 216,
+          "gold": 30823,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 217,
+          "gold": 30823,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 218,
+          "gold": 30823,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 219,
+          "gold": 30826,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 220,
+          "gold": 30829,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 221,
+          "gold": 30895,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 222,
+          "gold": 30931,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 223,
+          "gold": 30931,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 224,
+          "gold": 30931,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 225,
+          "gold": 30931,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 226,
+          "gold": 30931,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 227,
+          "gold": 33089,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 228,
+          "gold": 33143,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 229,
+          "gold": 33143,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 230,
+          "gold": 33143,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 231,
+          "gold": 33143,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 232,
+          "gold": 33222,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 233,
+          "gold": 33318,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 234,
+          "gold": 33512,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 235,
+          "gold": 33512,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 236,
+          "gold": 33579,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 237,
+          "gold": 33672,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 238,
+          "gold": 33809,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 239,
+          "gold": 34369,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 240,
+          "gold": 34730,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        }
+      ],
+      "shopLines": [
+        {
+          "t": 3.7,
+          "line": "[unlock] ready bubble_blitz"
+        },
+        {
+          "t": 5.7,
+          "line": "[shop] cta show bubble_blitz"
+        },
+        {
+          "t": 13.7,
+          "line": "[shop] cta let-go bubble_blitz"
+        },
+        {
+          "t": 13.7,
+          "line": "[shop] bought bubble_blitz for 2600"
+        },
+        {
+          "t": 13.7,
+          "line": "[unlock] open bubble_blitz by=shot big"
+        },
+        {
+          "t": 13.7,
+          "line": "[unlock] spend bubble_blitz price=2600 left=69"
+        },
+        {
+          "t": 14.8,
+          "line": "[unlock] caught bubble_blitz ms=1067"
+        },
+        {
+          "t": 15.9,
+          "line": "[unlock] power bubble_blitz ms=900 hits=0"
+        },
+        {
+          "t": 17.1,
+          "line": "[unlock] power bubble_blitz ms=2100 hits=0"
+        },
+        {
+          "t": 44.3,
+          "line": "[unlock] ready squirter"
+        },
+        {
+          "t": 60,
+          "line": "[unlock] ready squirter"
+        },
+        {
+          "t": 60.7,
+          "line": "[shop] cta calm squirter"
+        },
+        {
+          "t": 132,
+          "line": "[unlock] ready squirter"
+        },
+        {
+          "t": 132.7,
+          "line": "[shop] cta calm squirter"
+        },
+        {
+          "t": 220,
+          "line": "[unlock] ready squirter"
+        },
+        {
+          "t": 220.7,
+          "line": "[shop] cta calm squirter"
+        }
+      ],
+      "holds": [
+        {
+          "id": "boss1-start",
+          "text": "boss 1 is met by 42 s",
+          "pass": true,
+          "seen": "24.7 s"
+        },
+        {
+          "id": "boss1-length",
+          "text": "boss 1 is beaten within 65 s of meeting him",
+          "pass": false,
+          "seen": "never beaten"
+        },
+        {
+          "id": "gap",
+          "text": "no gap with nothing to shoot over 1.5 s",
+          "pass": true,
+          "seen": "0 ms"
+        },
+        {
+          "id": "launchers",
+          "text": "five launchers by 190 s",
+          "pass": false,
+          "seen": "2"
+        },
+        {
+          "id": "knockout",
+          "text": "no knock-out in world 1",
+          "pass": true,
+          "seen": "none"
+        },
+        {
+          "id": "errors",
+          "text": "no console error",
+          "pass": true,
+          "seen": "0"
+        }
+      ]
+    },
+    {
+      "config": "desktop-mouse",
+      "size": "1280x720",
+      "input": "mouse",
+      "profile": "casual",
+      "seconds": 240,
+      "throws": 183,
+      "throwsOnTarget": 103,
+      "worlds": [
+        {
+          "place": "garden",
+          "startS": 0.1,
+          "bossStartS": 24.6,
+          "bossEndS": null,
+          "bossLengthS": null,
+          "bossFights": 1,
+          "bossGaveUp": 1,
+          "leftAtS": 48.1,
+          "waveStartsS": [
+            5.6,
+            18.9
+          ]
+        },
+        {
+          "place": "kitchen",
+          "startS": 48.1,
+          "bossStartS": 87.3,
+          "bossEndS": null,
+          "bossLengthS": null,
+          "bossFights": 1,
+          "bossGaveUp": 1,
+          "leftAtS": 116.1,
+          "waveStartsS": [
+            58.1,
+            72.6
+          ]
+        },
+        {
+          "place": "workshop",
+          "startS": 116.1,
+          "bossStartS": 152.2,
+          "bossEndS": null,
+          "bossLengthS": null,
+          "bossFights": 1,
+          "bossGaveUp": 1,
+          "leftAtS": 186.1,
+          "waveStartsS": [
+            125,
+            137.3
+          ]
+        },
+        {
+          "place": "toyshop",
+          "startS": 186.1,
+          "bossStartS": 214.6,
+          "bossEndS": null,
+          "bossLengthS": null,
+          "bossFights": 1,
+          "bossGaveUp": 1,
+          "leftAtS": null,
+          "waveStartsS": [
+            194,
+            199.6,
+            206
+          ]
+        }
+      ],
+      "firstPadlockS": 5,
+      "launchersByTime": [
+        {
+          "s": 0.1,
+          "id": "bomb"
+        },
+        {
+          "s": 16.1,
+          "id": "rapid"
+        },
+        {
+          "s": 48.1,
+          "id": "rapid"
+        },
+        {
+          "s": 116.1,
+          "id": "rapid"
+        },
+        {
+          "s": 186.1,
+          "id": "rapid"
+        }
+      ],
+      "heartsMin": 0,
+      "heartsLost": [
+        104.9,
+        165.1,
+        224.8,
+        226.8
+      ],
+      "longestGaps": [],
+      "objectCounts": [
+        {
+          "t": 30,
+          "children": 1801,
+          "textures": 718,
+          "targets": 1
+        },
+        {
+          "t": 180,
+          "children": 1857,
+          "textures": 771,
+          "targets": 3
+        }
+      ],
+      "errors": [],
+      "events": [
+        {
+          "t": 0.1,
+          "what": "world",
+          "detail": "garden"
+        },
+        {
+          "t": 0.1,
+          "what": "launcher",
+          "detail": "bomb"
+        },
+        {
+          "t": 5,
+          "what": "lock",
+          "detail": "1"
+        },
+        {
+          "t": 5.6,
+          "what": "wave",
+          "detail": "2"
+        },
+        {
+          "t": 16.1,
+          "what": "launcher",
+          "detail": "rapid"
+        },
+        {
+          "t": 18.1,
+          "what": "lock",
+          "detail": "2"
+        },
+        {
+          "t": 18.9,
+          "what": "wave",
+          "detail": "3"
+        },
+        {
+          "t": 24.6,
+          "what": "boss-start",
+          "detail": "garden"
+        },
+        {
+          "t": 24.6,
+          "what": "coldopen-end",
+          "detail": "garden"
+        },
+        {
+          "t": 45.4,
+          "what": "lock",
+          "detail": "3"
+        },
+        {
+          "t": 47.8,
+          "what": "ad"
+        },
+        {
+          "t": 48.1,
+          "what": "world",
+          "detail": "kitchen"
+        },
+        {
+          "t": 48.1,
+          "what": "launcher",
+          "detail": "rapid"
+        },
+        {
+          "t": 57.5,
+          "what": "lock",
+          "detail": "1"
+        },
+        {
+          "t": 58.1,
+          "what": "wave",
+          "detail": "2"
+        },
+        {
+          "t": 72,
+          "what": "lock",
+          "detail": "2"
+        },
+        {
+          "t": 72.6,
+          "what": "wave",
+          "detail": "5"
+        },
+        {
+          "t": 87.3,
+          "what": "boss-start",
+          "detail": "kitchen"
+        },
+        {
+          "t": 87.3,
+          "what": "coldopen-end",
+          "detail": "kitchen"
+        },
+        {
+          "t": 104.9,
+          "what": "heart-lost",
+          "detail": "2"
+        },
+        {
+          "t": 112.9,
+          "what": "lock",
+          "detail": "3"
+        },
+        {
+          "t": 115.3,
+          "what": "ad"
+        },
+        {
+          "t": 116.1,
+          "what": "world",
+          "detail": "workshop"
+        },
+        {
+          "t": 116.1,
+          "what": "launcher",
+          "detail": "rapid"
+        },
+        {
+          "t": 124.4,
+          "what": "lock",
+          "detail": "1"
+        },
+        {
+          "t": 125,
+          "what": "wave",
+          "detail": "2"
+        },
+        {
+          "t": 136.7,
+          "what": "lock",
+          "detail": "2"
+        },
+        {
+          "t": 137.3,
+          "what": "wave",
+          "detail": "5"
+        },
+        {
+          "t": 152.2,
+          "what": "boss-start",
+          "detail": "workshop"
+        },
+        {
+          "t": 152.2,
+          "what": "coldopen-end",
+          "detail": "workshop"
+        },
+        {
+          "t": 165.1,
+          "what": "heart-lost",
+          "detail": "2"
+        },
+        {
+          "t": 182.9,
+          "what": "lock",
+          "detail": "3"
+        },
+        {
+          "t": 185.2,
+          "what": "ad"
+        },
+        {
+          "t": 186.1,
+          "what": "world",
+          "detail": "toyshop"
+        },
+        {
+          "t": 186.1,
+          "what": "launcher",
+          "detail": "rapid"
+        },
+        {
+          "t": 193.3,
+          "what": "lock",
+          "detail": "1"
+        },
+        {
+          "t": 194,
+          "what": "wave",
+          "detail": "2"
+        },
+        {
+          "t": 199.6,
+          "what": "wave",
+          "detail": "3"
+        },
+        {
+          "t": 205.4,
+          "what": "lock",
+          "detail": "2"
+        },
+        {
+          "t": 206,
+          "what": "wave",
+          "detail": "5"
+        },
+        {
+          "t": 214.6,
+          "what": "boss-start",
+          "detail": "toyshop"
+        },
+        {
+          "t": 214.6,
+          "what": "coldopen-end",
+          "detail": "toyshop"
+        },
+        {
+          "t": 224.8,
+          "what": "heart-lost",
+          "detail": "1"
+        },
+        {
+          "t": 226.8,
+          "what": "heart-lost",
+          "detail": "0"
+        }
+      ],
+      "trace": [
+        {
+          "t": 1,
+          "gold": 1,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 2,
+          "gold": 156,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 3,
+          "gold": 156,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 4,
+          "gold": 175,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 5,
+          "gold": 1100,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:bubble_blitz"
+        },
+        {
+          "t": 6,
+          "gold": 1100,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:bubble_blitz"
+        },
+        {
+          "t": 7,
+          "gold": 1180,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:bubble_blitz"
+        },
+        {
+          "t": 8,
+          "gold": 1180,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:bubble_blitz"
+        },
+        {
+          "t": 9,
+          "gold": 1180,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:bubble_blitz"
+        },
+        {
+          "t": 10,
+          "gold": 1187,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:bubble_blitz"
+        },
+        {
+          "t": 11,
+          "gold": 1254,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:bubble_blitz"
+        },
+        {
+          "t": 12,
+          "gold": 1258,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:bubble_blitz"
+        },
+        {
+          "t": 13,
+          "gold": 1324,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:bubble_blitz"
+        },
+        {
+          "t": 14,
+          "gold": 1324,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:bubble_blitz"
+        },
+        {
+          "t": 15,
+          "gold": 228,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 16,
+          "gold": 228,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 17,
+          "gold": 228,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 18,
+          "gold": 278,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 19,
+          "gold": 1803,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 20,
+          "gold": 1803,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 21,
+          "gold": 1803,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 22,
+          "gold": 1803,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 23,
+          "gold": 1879,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 24,
+          "gold": 2481,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 25,
+          "gold": 2481,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 26,
+          "gold": 2481,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 27,
+          "gold": 2487,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 28,
+          "gold": 2509,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 29,
+          "gold": 2537,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 30,
+          "gold": 2586,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 31,
+          "gold": 2586,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 32,
+          "gold": 2586,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 33,
+          "gold": 2767,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 34,
+          "gold": 2789,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 35,
+          "gold": 2811,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 36,
+          "gold": 3000,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 37,
+          "gold": 3028,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 38,
+          "gold": 3028,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 39,
+          "gold": 3058,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 40,
+          "gold": 3855,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 41,
+          "gold": 4041,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 42,
+          "gold": 4049,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 43,
+          "gold": 4049,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 44,
+          "gold": 4049,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 45,
+          "gold": 4049,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 46,
+          "gold": 4948,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 47,
+          "gold": 4952,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 48,
+          "gold": 4952,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 49,
+          "gold": 4952,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 50,
+          "gold": 4952,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 51,
+          "gold": 4952,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 52,
+          "gold": 5027,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 53,
+          "gold": 5062,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 54,
+          "gold": 5067,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 55,
+          "gold": 5077,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 56,
+          "gold": 5077,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 57,
+          "gold": 5077,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 58,
+          "gold": 5976,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 59,
+          "gold": 6001,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 60,
+          "gold": 6001,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 61,
+          "gold": 6129,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 62,
+          "gold": 6186,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 63,
+          "gold": 6186,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 64,
+          "gold": 6198,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 65,
+          "gold": 6210,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 66,
+          "gold": 6210,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 67,
+          "gold": 6210,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 68,
+          "gold": 6378,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 69,
+          "gold": 6817,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 70,
+          "gold": 6817,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 71,
+          "gold": 6823,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 72,
+          "gold": 7846,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 73,
+          "gold": 8009,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 74,
+          "gold": 8019,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 75,
+          "gold": 8238,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 76,
+          "gold": 8238,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 77,
+          "gold": 8495,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 78,
+          "gold": 9227,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 79,
+          "gold": 9538,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 80,
+          "gold": 9538,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 81,
+          "gold": 9546,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 82,
+          "gold": 9550,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 83,
+          "gold": 9558,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 84,
+          "gold": 9606,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 85,
+          "gold": 9614,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 86,
+          "gold": 9646,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 87,
+          "gold": 10163,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 88,
+          "gold": 10175,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 89,
+          "gold": 10175,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 90,
+          "gold": 10175,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 91,
+          "gold": 10211,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 92,
+          "gold": 10247,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 93,
+          "gold": 10283,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 94,
+          "gold": 10297,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 95,
+          "gold": 10494,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 96,
+          "gold": 10494,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 97,
+          "gold": 10498,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 98,
+          "gold": 10498,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 99,
+          "gold": 10513,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 100,
+          "gold": 10556,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 101,
+          "gold": 10556,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 102,
+          "gold": 10556,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 103,
+          "gold": 10765,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 104,
+          "gold": 10797,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 105,
+          "gold": 10829,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 106,
+          "gold": 10866,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 107,
+          "gold": 10870,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 108,
+          "gold": 11651,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 109,
+          "gold": 11788,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 110,
+          "gold": 11792,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 111,
+          "gold": 11792,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 112,
+          "gold": 11792,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 113,
+          "gold": 12691,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 114,
+          "gold": 12695,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 115,
+          "gold": 12695,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 116,
+          "gold": 12695,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 117,
+          "gold": 12695,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 118,
+          "gold": 12744,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 119,
+          "gold": 12744,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 120,
+          "gold": 12875,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 121,
+          "gold": 12915,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 122,
+          "gold": 12925,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 123,
+          "gold": 12935,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 124,
+          "gold": 13005,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 125,
+          "gold": 13904,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 126,
+          "gold": 13904,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 127,
+          "gold": 13904,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 128,
+          "gold": 13996,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 129,
+          "gold": 14029,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 130,
+          "gold": 14058,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 131,
+          "gold": 14139,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 132,
+          "gold": 14197,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 133,
+          "gold": 14197,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 134,
+          "gold": 14197,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 135,
+          "gold": 14197,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 136,
+          "gold": 14197,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 137,
+          "gold": 15102,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 138,
+          "gold": 15108,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 139,
+          "gold": 15196,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 140,
+          "gold": 15309,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 141,
+          "gold": 15315,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 142,
+          "gold": 15333,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 143,
+          "gold": 15379,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 144,
+          "gold": 16056,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 145,
+          "gold": 16385,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 146,
+          "gold": 16607,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 147,
+          "gold": 16623,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 148,
+          "gold": 16643,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 149,
+          "gold": 16655,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 150,
+          "gold": 16659,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 151,
+          "gold": 16905,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 152,
+          "gold": 17706,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 153,
+          "gold": 17706,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 154,
+          "gold": 17714,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 155,
+          "gold": 17718,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 156,
+          "gold": 17718,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 157,
+          "gold": 17718,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 158,
+          "gold": 17735,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 159,
+          "gold": 17765,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 160,
+          "gold": 17765,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 161,
+          "gold": 17765,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 162,
+          "gold": 17768,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 163,
+          "gold": 17812,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 164,
+          "gold": 17815,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 165,
+          "gold": 17818,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 166,
+          "gold": 18007,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 167,
+          "gold": 18007,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 168,
+          "gold": 18007,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 169,
+          "gold": 18031,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 170,
+          "gold": 18047,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 171,
+          "gold": 18050,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 172,
+          "gold": 18096,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 173,
+          "gold": 18107,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 174,
+          "gold": 18300,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 175,
+          "gold": 18300,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 176,
+          "gold": 18318,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 177,
+          "gold": 18321,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 178,
+          "gold": 18962,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 179,
+          "gold": 19070,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 180,
+          "gold": 19070,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 181,
+          "gold": 19074,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 182,
+          "gold": 19076,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 183,
+          "gold": 19975,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 184,
+          "gold": 19979,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 185,
+          "gold": 19979,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 186,
+          "gold": 19979,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 187,
+          "gold": 19979,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 188,
+          "gold": 19994,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 189,
+          "gold": 20017,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 190,
+          "gold": 20017,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 191,
+          "gold": 20024,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 192,
+          "gold": 20024,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 193,
+          "gold": 20077,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 194,
+          "gold": 20976,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 195,
+          "gold": 21020,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 196,
+          "gold": 21070,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 197,
+          "gold": 21081,
+          "mode": "play",
+          "boss": "-",
+          "cta": "shown:squirter"
+        },
+        {
+          "t": 198,
+          "gold": 21118,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 199,
+          "gold": 21178,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 200,
+          "gold": 21178,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 201,
+          "gold": 21178,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 202,
+          "gold": 21178,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 203,
+          "gold": 21340,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 204,
+          "gold": 22220,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 205,
+          "gold": 22326,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 206,
+          "gold": 23225,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 207,
+          "gold": 23231,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 208,
+          "gold": 23434,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 209,
+          "gold": 24309,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 210,
+          "gold": 24486,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 211,
+          "gold": 24978,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 212,
+          "gold": 25056,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 213,
+          "gold": 25064,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 214,
+          "gold": 26367,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 215,
+          "gold": 26367,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 216,
+          "gold": 26375,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 217,
+          "gold": 26397,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 218,
+          "gold": 26397,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 219,
+          "gold": 26415,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 220,
+          "gold": 26419,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 221,
+          "gold": 26423,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 222,
+          "gold": 26427,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 223,
+          "gold": 26427,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 224,
+          "gold": 26427,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 225,
+          "gold": 26427,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 226,
+          "gold": 26427,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 227,
+          "gold": 26427,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 228,
+          "gold": 26445,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 229,
+          "gold": 26454,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 230,
+          "gold": 26463,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 231,
+          "gold": 26463,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 232,
+          "gold": 26463,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 233,
+          "gold": 26672,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 234,
+          "gold": 26690,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 235,
+          "gold": 26718,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 236,
+          "gold": 26718,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 237,
+          "gold": 26718,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 238,
+          "gold": 26736,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 239,
+          "gold": 26754,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        },
+        {
+          "t": 240,
+          "gold": 26766,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:squirter"
+        }
+      ],
+      "shopLines": [
+        {
+          "t": 4.9,
+          "line": "[unlock] ready bubble_blitz"
+        },
+        {
+          "t": 6.9,
+          "line": "[shop] cta show bubble_blitz"
+        },
+        {
+          "t": 14.9,
+          "line": "[shop] cta let-go bubble_blitz"
+        },
+        {
+          "t": 14.9,
+          "line": "[shop] bought bubble_blitz for 1100"
+        },
+        {
+          "t": 14.9,
+          "line": "[unlock] open bubble_blitz by=shot big"
+        },
+        {
+          "t": 14.9,
+          "line": "[unlock] spend bubble_blitz price=1100 left=228"
+        },
+        {
+          "t": 16,
+          "line": "[unlock] caught bubble_blitz ms=1100"
+        },
+        {
+          "t": 17,
+          "line": "[unlock] power bubble_blitz ms=900 hits=0"
+        },
+        {
+          "t": 18.3,
+          "line": "[unlock] power bubble_blitz ms=2100 hits=0"
+        },
+        {
+          "t": 50,
+          "line": "[unlock] ready squirter"
+        },
+        {
+          "t": 50.7,
+          "line": "[shop] cta calm squirter"
+        },
+        {
+          "t": 118,
+          "line": "[unlock] ready squirter"
+        },
+        {
+          "t": 118.6,
+          "line": "[shop] cta calm squirter"
+        },
+        {
+          "t": 188,
+          "line": "[unlock] ready squirter"
+        },
+        {
+          "t": 188.7,
+          "line": "[shop] cta calm squirter"
+        }
+      ],
+      "holds": [
+        {
+          "id": "boss1-start",
+          "text": "boss 1 is met by 42 s",
+          "pass": true,
+          "seen": "24.5 s"
+        },
+        {
+          "id": "boss1-length",
+          "text": "boss 1 is beaten within 65 s of meeting him",
+          "pass": false,
+          "seen": "never beaten"
+        },
+        {
+          "id": "gap",
+          "text": "no gap with nothing to shoot over 1.5 s",
+          "pass": true,
+          "seen": "0 ms"
+        },
+        {
+          "id": "launchers",
+          "text": "five launchers by 190 s",
+          "pass": false,
+          "seen": "2"
+        },
+        {
+          "id": "knockout",
+          "text": "no knock-out in world 1",
+          "pass": true,
+          "seen": "none"
+        },
+        {
+          "id": "errors",
+          "text": "no console error",
+          "pass": true,
+          "seen": "0"
+        }
+      ]
+    }
+  ]
+}

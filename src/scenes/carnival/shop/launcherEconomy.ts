@@ -10,6 +10,7 @@
 
 import { RARITY_ORDER } from '../../../entities/gun/gun.types';
 import { CARNIVAL_LADDER, isOpener, rowOf } from '../launchers/catalogRules';
+import { buyGapMs, handoverDue } from './handover';
 import {
   CASUAL_INCOME_PER_S,
   CASUAL_SECOND,
@@ -20,8 +21,10 @@ import {
   PLAYERS,
   PORTRAIT_PRICE,
   PRICE_DIGITS,
+  OPENING_WORLDS,
   WORLD_BEATS,
   type Player,
+  type PlayerModel,
 } from './launcherEconomy.data';
 
 /** The ladder, lowest first (the starter is rung 0). */
@@ -128,20 +131,34 @@ export interface BurstAsk {
    * must not grow rich (2026-12-24: 824 sideways, 1,978 upright a padlock with no input at all).
    */
   readonly ownShots?: number;
+  /** Ms of play since the last purchase (none yet, or not given: Infinity): a hand-over keeps its gap. */
+  readonly sinceBuyMs?: number;
 }
 
-/** The gold a padlock's burst pays (section 9.3, 9.4): the top-up only toward launchers 2 to 4. */
+/** `milestone`, or enough to buy `a.next` when a milestone hands it over now (`handover.ts`). */
+function withHandover(a: BurstAsk, milestone: number): number {
+  if (!a.next || !handoverDue(a.next)) return milestone;
+  return Math.max(milestone, priceOf(a.next, a.portrait) - Math.floor(a.gold));
+}
+
+/**
+ * The gold a padlock's burst pays (section 9.3, 9.4): the milestone, topped up to the next price when
+ * it hands launchers 2 to 6 over (in any world, the gap kept), and nothing for an idle tab.
+ */
 export function padlockGold(a: BurstAsk): number {
   if (!a.next || (a.ownShots !== undefined && a.ownShots <= 0)) return 0;
-  const milestone = milestoneGold(MILESTONE.padlockS, a.portrait, a.mul ?? 1);
-  // Only the first three purchases are scripted: a Garden replayed later pays the plain milestone.
-  if (a.world > 0 || LADDER.indexOf(a.next) > PACE.scriptedS.length) return milestone;
-  return Math.max(milestone, priceOf(a.next, a.portrait) - Math.floor(a.gold));
+  return withHandover(a, milestoneGold(MILESTONE.padlockS, a.portrait, a.mul ?? 1));
 }
 
 /** The gold a villain beaten pays at coin multiple `mul` (none when every launcher is owned). */
 export function villainGold(next: string | null, portrait = false, mul = 1): number {
   return next ? milestoneGold(MILESTONE.villainS, portrait, mul) : 0;
+}
+
+/** A villain's fall as the shop pays it: his gold, topped up to the next price when it hands one over. */
+export function villainBurst(a: BurstAsk): number {
+  if (!a.next) return 0;
+  return withHandover(a, villainGold(a.next, a.portrait, a.mul ?? 1));
 }
 
 /** A launcher's rarity rank (its tier): 0 common, 1 rare, up to 8 ultimate. */
@@ -175,36 +192,52 @@ export function simulateJourney(
   mulOf: (rung: number) => number = coinMultiplier,
 ): Buy[] {
   const p = PLAYERS[player];
-  const padlockAt = WORLD_BEATS.padlocks.map((f) => Math.floor(f * p.worldS));
-  const villainAt = Math.floor(WORLD_BEATS.villain * p.worldS);
   const buys: Buy[] = [];
   let gold = 0;
   let rung = 0;
   let last = -Infinity;
   for (let t = 0; t < seconds && rung + 1 < prices.length; t++) {
-    const world = Math.floor(t / p.worldS);
-    const inW = t % p.worldS;
+    const { world, inW, worldS } = worldAt(p, t);
+    const padlockAt = WORLD_BEATS.padlocks.map((f) => Math.floor(f * worldS));
+    const villainAt = Math.floor(WORLD_BEATS.villain * worldS);
     const mul = mulOf(rung);
     gold += incomeOf(p) * mul;
     let stop = inW % PACE.stopEveryS === 0;
     const next = LADDER[rung + 1] ?? null;
+    const sinceBuyMs = (t - last) * 1000;
+    const ask = { next, gold, world, portrait: false, mul, sinceBuyMs };
     for (const at of padlockAt) {
       if (inW !== at) continue;
-      gold += padlockGold({ next, gold, world, portrait: false, mul });
+      gold += padlockGold({ ...ask, gold });
       stop = true;
     }
     if (inW === villainAt) {
-      gold += villainGold(next, false, mul);
+      gold += villainBurst({ ...ask, gold });
       stop = true;
     }
     const price = prices[rung + 1] ?? Infinity;
-    if (!stop || gold < price || t - last < PACE.minGapS) continue;
+    if (!stop || gold < price || sinceBuyMs < buyGapMs(next)) continue;
     gold -= price;
     rung++;
     last = t;
     buys.push({ rung, atS: t, world });
   }
   return buys;
+}
+
+/**
+ * Which world second `t` falls in for `p`: the first `OPENING_WORLDS` take `openingS` each (build P2's
+ * paces: short Garden, Kitchen and Workshop rounds), the rest `worldS`.
+ */
+function worldAt(p: PlayerModel, t: number): { world: number; inW: number; worldS: number } {
+  const openingEnd = OPENING_WORLDS * p.openingS;
+  if (t < openingEnd) {
+    const world = Math.floor(t / p.openingS);
+    return { world, inW: t - world * p.openingS, worldS: p.openingS };
+  }
+  const later = t - openingEnd;
+  const k = Math.floor(later / p.worldS);
+  return { world: OPENING_WORLDS + k, inW: later - k * p.worldS, worldS: p.worldS };
 }
 
 /** How many launchers `buys` leaves a player owning after `seconds` (the starter counted). */

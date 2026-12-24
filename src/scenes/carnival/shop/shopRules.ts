@@ -52,6 +52,8 @@ export interface BuyAsk {
   readonly sinceSplashMs: number;
   /** Since the last purchase, ms (none yet: a large number). */
   readonly sinceBuyMs?: number;
+  /** The gap kept from the last purchase (not given: `BUY.minGapMs`; a hand-over's is shorter). */
+  readonly minGapMs?: number;
 }
 
 /**
@@ -60,6 +62,6 @@ export interface BuyAsk {
  */
 export function buyDue(a: BuyAsk): boolean {
   if (!a.full || a.busy) return false;
-  if ((a.sinceBuyMs ?? Infinity) < BUY.minGapMs) return false;
+  if ((a.sinceBuyMs ?? Infinity) < (a.minGapMs ?? BUY.minGapMs)) return false;
   return a.sinceSplashMs >= BUY.quietMs || a.sinceFullMs >= BUY.waitMaxMs;
 }

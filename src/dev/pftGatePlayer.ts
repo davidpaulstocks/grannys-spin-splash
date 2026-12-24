@@ -41,6 +41,10 @@ export interface GateLog {
   ticks: GateTick[];
   events: { t: number; what: string; detail?: string }[];
   counts: { t: number; children: number; textures: number; targets: number }[];
+  /** Once a second: gold, mode, the boss's state and the buy card (`__ctaDebug`), for reading a stall. */
+  trace: { t: number; gold: number; mode: string; boss: string; cta: string }[];
+  /** The game's own `[shop]` and `[unlock]` console lines, timed. */
+  shopLines: { t: number; line: string }[];
   errors: string[];
   done: boolean;
   throws: number;
@@ -157,6 +161,8 @@ export function startGate(o: GateOptions): GateLog {
     ticks: [],
     events: [],
     counts: [],
+    trace: [],
+    shopLines: [],
     errors: [],
     done: false,
     throws: 0,
@@ -172,6 +178,21 @@ export function startGate(o: GateOptions): GateLog {
   };
   const game = (window as unknown as { __carnivalScene: AnyScene }).__carnivalScene.game;
   let t = 0;
+  // A commercial break waits wall time while the run steps game time by hand (one wall second is about
+  // 2.5 game seconds here), so a 40 s break read as a 100 s stall: it is answered at once and logged.
+  const sdkWin = window as unknown as { PokiSDK?: { commercialBreak: (b?: () => void) => Promise<void> } };
+  if (sdkWin.PokiSDK)
+    sdkWin.PokiSDK.commercialBreak = (): Promise<void> => {
+      log.events.push({ t: t / 1000, what: 'ad' });
+      return Promise.resolve();
+    };
+  const origInfo = console.info;
+  console.info = (...a: unknown[]): void => {
+    const line = a.map(String).join(' ');
+    if (/^\[(shop|unlock|prize|handover)\]/.test(line))
+      log.shopLines.push({ t: t / 1000, line: line.slice(0, 160) });
+    origInfo(...a);
+  };
   let lastThrow = -1e9;
   let prev: GateTick | null = null;
   const marks = [30, 180];
@@ -191,6 +212,7 @@ export function startGate(o: GateOptions): GateLog {
         if (aim.onTarget) log.hits++;
         tapAt(scene, aim.x, aim.y, o.touch);
       }
+      if (t % 1000 === 0 && scene) traceOf(log, scene, t / 1000);
       for (const m of marks) {
         if (t === m * 1000 && scene) {
           log.counts.push({
@@ -207,6 +229,26 @@ export function startGate(o: GateOptions): GateLog {
   };
   setTimeout(step, 0);
   return log;
+}
+
+/** One trace line: gold, mode, the boss's state and the buy card. */
+function traceOf(log: GateLog, scene: AnyScene, t: number): void {
+  try {
+    const d = scene.debug?.().state() ?? {};
+    const boss = d.boss as { state?: string } | null | undefined;
+    const ctaHook = (window as unknown as { __ctaDebug?: () => { id: string | null; shown: boolean } })
+      .__ctaDebug;
+    const c = ctaHook?.();
+    log.trace.push({
+      t,
+      gold: Math.round(Number(d.gold ?? 0)),
+      mode: String(d.mode ?? ''),
+      boss: boss?.state ?? '-',
+      cta: c ? `${c.shown ? 'shown' : 'hidden'}:${c.id ?? '-'}` : 'none',
+    });
+  } catch {
+    /* the scene is between worlds */
+  }
 }
 
 function pickAim(

@@ -5,7 +5,7 @@
  * the clock, the last landing and the last gold burst, and what the glow needs to know.
  */
 
-import { BUY } from '../shop/shop.data';
+import { buyGapMs } from '../shop/handover';
 import { READY } from './shared.data';
 import { readyOpens, type OpenedBy } from './readyRules';
 
@@ -83,7 +83,8 @@ export class ReadyGate {
       this._forcedAt = null;
       return this._reset({ by: at ? 'tap' : 'wait', at });
     }
-    if (!f.full || f.sinceBuyMs < BUY.minGapMs) this._reset(null);
+    const minGapMs = buyGapMs(f.next); // a hand-over keeps its own gap (`shop/handover.ts`)
+    if (!f.full || f.sinceBuyMs < minGapMs) this._reset(null);
     else if (this._readyMs < 0) this._readyMs = 0;
     else if (!f.busy) this._readyMs += dt;
     const auto = f.auto ?? true;
@@ -99,7 +100,7 @@ export class ReadyGate {
       landedAfterReadyMs: land ? land.readyMs : null,
       landedAfterBurstMs: land ? land.at - this._burstAt : Number.POSITIVE_INFINITY,
       emptyWall: f.emptyWall,
-      minGapMs: BUY.minGapMs,
+      minGapMs,
     });
     if (!by) return null;
     return this._reset({ by, at: by === 'shot' && land ? { x: land.x, y: land.y } : null });
