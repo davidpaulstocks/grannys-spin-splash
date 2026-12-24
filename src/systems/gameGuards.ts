@@ -69,7 +69,9 @@ function watchFrameTime(game: Phaser.Game): void {
     const already = lightFx();
     tripLightFx();
     game.events.off(Phaser.Core.Events.STEP, onStep);
-    console.info(`[light] on (${Math.round(s.avgMs)} ms a frame${already ? ', already light' : ''})`);
+    console.info(
+      `[light] on (${Math.round(s.avgMs)} ms a frame${already ? ', already light' : ''})`,
+    );
   };
   game.events.on(Phaser.Core.Events.STEP, onStep);
 }

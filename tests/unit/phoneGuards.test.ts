@@ -66,7 +66,16 @@ describe('a lost drawing context', () => {
 });
 
 describe('a turned phone keeps the run', () => {
-  const state = { round: 0, wavesCleared: 2, waveInRound: 3, kills: 14, drenches: 2, roundMs: 41000, roundGold: 900, bossTries: 0 };
+  const state = {
+    round: 0,
+    wavesCleared: 2,
+    waveInRound: 3,
+    kills: 14,
+    drenches: 2,
+    roundMs: 41000,
+    roundGold: 900,
+    bossTries: 0,
+  };
   it('carries the wave, the padlocks and the lap counts', () => {
     const r = turnResumeFrom({ wave: 3, broken: 1, state });
     expect(r).toMatchObject({ wave: 3, broken: 1, wavesCleared: 2, kills: 14, roundGold: 900 });
