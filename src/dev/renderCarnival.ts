@@ -28,6 +28,8 @@ import { BOSS_FROM, RENDER_END, ROLL_CALL_AT } from './carnivalRenderClimax';
 import type { Splash } from './carnivalRenderPlayer';
 // The hits' own level check rides along: `window.__renderHits()`.
 import './renderHits';
+// The engines' release sounds against the twang: `window.__renderEngineSounds()`.
+import './renderEngineSounds';
 
 const SAMPLE_RATE = 44100;
 const CLIP = 0.999;

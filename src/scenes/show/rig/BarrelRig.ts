@@ -28,6 +28,9 @@ import { rigSpecFor, type RigSpec } from '../../carnival/rig/rigSpec';
 import { tension } from '../../carnival/rig/slingFeelRules';
 import { RigKnockState, handsPoint } from '../../carnival/jeopardy/RigKnockState';
 
+// The engines' release effects register themselves with engineRelease.ts when the rig is loaded.
+import '../../carnival/rig/EngineFx';
+
 export { RIG_ART, rigArtFor } from './rigArt';
 /** The one scene that shows painted launchers (the Carnival's key). */
 const CARNIVAL_KEY = 'CarnivalScene';

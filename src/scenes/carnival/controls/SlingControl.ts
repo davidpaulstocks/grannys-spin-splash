@@ -3,7 +3,6 @@
 import type Phaser from 'phaser';
 
 import { playRelease } from '../juice/juiceAudio';
-import { LOW_POWER } from '../../../config';
 
 import type { CarnivalFire } from '../CarnivalFire';
 import { view } from '../../../utils/view';
@@ -22,6 +21,7 @@ import { strainSound } from './slingStrain';
 import { pullFrom, type Pt, type Pull, type SlingPlanReadout } from './slingRules';
 import { pulledShot } from '../skill/shotRules';
 import { tapLob } from '../skill/tapLob';
+import { playEngineRelease } from '../rig/engineRelease';
 
 export class SlingControl implements Scheme {
   private readonly _line: PreviewLine;
@@ -162,8 +162,8 @@ export class SlingControl implements Scheme {
     this._band.release(angle, tint, this._scene.time.now, back);
     // Thrown forward: the burst's 'back' is the way the bomb goes.
     this._fire.water?.burst(m.x, m.y, angle + Math.PI, 0, tint, 0.5 + 0.5 * power, null);
-    playRelease(power);
-    if (!LOW_POWER) this._scene.cameras.main.shake(80, 0.0015 + 0.003 * power);
+    playRelease(power, this._fire.launcher.gunId);
+    playEngineRelease(this._scene, this._fire.launcher.gunId, m, power, tint);
   }
 
   /** A throw with no pull (a mouse click): the band still twangs and the muzzle splashes. */

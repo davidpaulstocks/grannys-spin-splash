@@ -15,7 +15,7 @@ import { BAND_THICK } from '../bandArt';
 import { BEND, EYELET_SHARE, POUCH_TIE, SHIMMER, STRIP, TIE_FIT } from './band.data';
 import type { BandStyle } from './band.types';
 import { STRIP_HALF, STRIP_LEAD, SHARED_KEYS, bakeBand, bandLive, type BandKeys } from './bakeBand';
-import { currentBandStyle } from './bandLauncher';
+import { currentBandStyle, currentTether } from './bandLauncher';
 import {
   bandBend,
   bandThickness,
@@ -65,6 +65,8 @@ function along(a: Pt, m: Pt, b: Pt, t: number): Pt {
 
 export class BandLook {
   private readonly _seg: Img[] = [];
+  /** A wrist's second band a side (tether.data.ts `twin`). */
+  private readonly _twin: Img[] = [];
   private readonly _tie: Img[] = [];
   private readonly _tail: Img[] = [];
   private readonly _glint: Img[] = [];
@@ -86,8 +88,10 @@ export class BandLook {
     this._name = styleKey(this._style);
     const mk = (key: string, d: number): Img =>
       _scene.add.image(0, 0, key).setDepth(d).setVisible(false).setScale(BAKED_SCALE);
-    for (let i = 0; i < 4; i++)
-      this._seg.push(mk(this._keys.strip, depth).setOrigin(STRIP_LEAD / (2 * STRIP_HALF.w), 0.5));
+    for (let i = 0; i < 6; i++)
+      (i < 4 ? this._seg : this._twin).push(
+        mk(this._keys.strip, depth).setOrigin(STRIP_LEAD / (2 * STRIP_HALF.w), 0.5),
+      );
     for (let i = 0; i < 2; i++) {
       this._tie.push(mk(this._keys.tie, depth + 0.2));
       this._tail.push(mk(this._keys.tail, TAIL_DEPTH));
@@ -106,7 +110,7 @@ export class BandLook {
     this._style = style;
     this._name = name;
     this._keys = bakeBand(this._scene, style);
-    for (const s of this._seg) s.setTexture(this._keys.strip);
+    for (const s of [...this._seg, ...this._twin]) s.setTexture(this._keys.strip);
     this._tie.forEach((t) => t.setTexture(this._keys.tie));
     this._tail.forEach((t) => t.setTexture(this._keys.tail));
     this._cup.setTexture(this._keys.cup);
@@ -148,15 +152,25 @@ export class BandLook {
     const len = Math.hypot(b.x - a.x, b.y - a.y);
     const seg0 = this._seg[i * 2] as Img;
     const seg1 = this._seg[i * 2 + 1] as Img;
-    const thin = bandThickness(s.kind, rest, len);
+    const tether = currentTether();
+    const thin = tether.taut ? 1 : bandThickness(s.kind, rest, len);
     // A band longer than the strip is stretched to fit rather than cut short.
     const e = Math.max(elongation(s.kind, p.strain), len / (STRIP.length - 2));
     // A band on a small launcher is slimmer, so the launcher is not swamped by it.
     const fit = Math.max(TIE_FIT.minShare, Math.min(1, (rest * 2) / TIE_FIT.spreadPx));
-    const sy = (BAKED_SCALE * BAND_THICK * thin * fit) / STRIP.width;
-    // Even a slow phone draws the sag and the shiver: one more quad a band.
-    const bend = bandBend(len, rest, p.release, i, !p.loaded);
+    const sy = (BAKED_SCALE * BAND_THICK * thin * fit * tether.thick) / STRIP.width;
+    // Even a slow phone draws the sag and the shiver: one more quad a band. A string stays straight while loaded.
+    const bend = tether.taut && p.loaded ? 0 : bandBend(len, rest, p.release, i, !p.loaded);
     const n = downNormal(a, b);
+    const twin = this._twin[i] as Img;
+    twin
+      .setVisible(tether.twin > 0)
+      .setAlpha(alpha)
+      .setTint(warm);
+    const off = { x: n.x * tether.twin, y: n.y * tether.twin };
+    const ab = Math.atan2(b.y - a.y, b.x - a.x);
+    if (tether.twin > 0)
+      this._piece(twin, { x: a.x + off.x, y: a.y + off.y }, ab, 0, len / e, e, sy);
     const m = { x: (a.x + b.x) / 2 + n.x * bend, y: (a.y + b.y) / 2 + n.y * bend };
     const rot0 = Math.atan2(m.y - a.y, m.x - a.x);
     if (Math.abs(bend) < BEND.straightPx) {
@@ -255,6 +269,7 @@ export class BandLook {
   private _all(): Img[] {
     return [
       ...this._seg,
+      ...this._twin,
       ...this._tie,
       ...this._tail,
       ...this._glint,
