@@ -17,6 +17,8 @@ import { throwRelease } from '../launchers/payloads/releaseShots';
 import { PreviewLine } from './PreviewLine';
 import { aimsAtStage, clickSize, pressBeginsSling, holdDue, powerForDist } from './mouseRules';
 import { AutoFire } from './AutoFire';
+import { DesktopHelp } from './DesktopHelp';
+import { automaticShot } from '../carnivalPlay';
 import { clickAllowed } from './autoFireRules';
 import { CTL } from './controls.data';
 import { PressSplit } from './PressSplit';
@@ -32,6 +34,7 @@ export class MouseControl implements Scheme {
   private readonly _fan: FanRings;
   private readonly _auto: AutoFire;
   private readonly _press: PressSplit;
+  private readonly _help: DesktopHelp;
   private _last = -1e9;
   /** The creature last locked on (see the sling). */
   private _keep: number | undefined;
@@ -48,6 +51,7 @@ export class MouseControl implements Scheme {
     this._fan = new FanRings(_scene);
     this._auto = new AutoFire(_scene, _fire, this._sling);
     _scene.input.setDefaultCursor('crosshair');
+    this._help = this._makeHelp();
     // A press anywhere else is read on movement: a drag is the sling's pull, a click throws, a still hold repeats.
     this._press = new PressSplit(_scene, {
       accepts: (p) =>
@@ -56,11 +60,40 @@ export class MouseControl implements Scheme {
         _fire.touch = false;
       },
       click: (at) => {
+        this._help.clicked();
         // With auto-fire a click still throws at once, but never twice within the minimum gap.
         if (!this._auto.on || clickAllowed(_scene.time.now, this._last)) this._throw(at);
       },
-      hold: (at) => this._throw(at),
+      hold: (at) => {
+        this._help.held();
+        this._throw(at);
+      },
       pull: (p, anchor, downAt) => this._sling.begin(p, anchor, downAt),
+    });
+  }
+
+  /** The desktop first-minute help (demonstration shot, mouse-button hint, Space tap; `DesktopHelp.ts`). */
+  private _makeHelp(): DesktopHelp {
+    const state = () =>
+      (this._scene as unknown as { state?: { mode?: string; coldOpenHolds?: boolean } }).state;
+    return new DesktopHelp(this._scene, {
+      stagePoint: () => {
+        const p = this._scene.input.activePointer;
+        if (p.wasTouch || p.moveTime === 0 || this._sling.dragging) return null;
+        const at = { x: p.worldX, y: p.worldY };
+        return aimsAtStage(at, this._fire.host.muzzle()) ? at : null;
+      },
+      ownShots: () => this._fire.shots,
+      playing: () => state()?.mode === 'play',
+      coldOpen: () => state()?.coldOpenHolds ?? false,
+      demo: (at) => {
+        this._fire.aimAt(at.x, at.y, false);
+        this._throw(at, true);
+      },
+      space: (at) => {
+        this._fire.aimAt(at.x, at.y, false);
+        this._throw(at);
+      },
     });
   }
 
@@ -101,7 +134,11 @@ export class MouseControl implements Scheme {
     this._auto.thrown();
     // The same bombs the sling would send: a burst's after their gaps, a volley's each to its ring.
     const how = { forgiving, size, shot: LOB, burstPower };
-    throwRelease(this._scene, this._fire, lp, this._fire.launcher, power, how);
+    const release = (): void =>
+      throwRelease(this._scene, this._fire, lp, this._fire.launcher, power, how);
+    // The demonstration shot is the game's own: it never tells Poki that play began.
+    if (automatic) automaticShot(release);
+    else release();
     this._sling.twang(lp.plan.angle, power);
     if (!automatic) this._scene.input.emit('ctlrelease');
   }
@@ -109,6 +146,7 @@ export class MouseControl implements Scheme {
   update(dtMs: number): void {
     this._clock += dtMs;
     this._press.update();
+    this._help.update();
     this._sling.update(dtMs);
     const p = this._scene.input.activePointer;
     // No ring until the mouse has actually moved over the page.
@@ -164,6 +202,7 @@ export class MouseControl implements Scheme {
 
   destroy(): void {
     this._press.destroy();
+    this._help.destroy();
     this._auto.destroy();
     this._sling.destroy();
     this._line.destroy();
