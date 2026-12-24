@@ -51,8 +51,8 @@ export const paintedKey = (art: PaintedArt): string => `sticker2-${PAINTED[art].
 export const paintedPath = (art: PaintedArt): string =>
   `sprites/ui/stickers2/${PAINTED[art].file}.webp`;
 
-/** The tick-in-a-star sticker's texture key (other screens may show it once the stickers have loaded it). */
-export const TICK_STICKER_KEY = 'sticker2-tick';
+/** The tick-in-a-star sticker's texture key, shared with the ticks in play and the Line-Up (`progress/tickSticker.ts`). */
+export { TICK_STICKER_KEY } from '../tickSticker';
 
 /** Whether `art` is a painted picture. */
 export function isPainted(art: string): art is PaintedArt {
