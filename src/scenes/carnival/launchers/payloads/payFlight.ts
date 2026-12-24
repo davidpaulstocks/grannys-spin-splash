@@ -14,6 +14,7 @@ import type { Bolt, Hittable } from '../../controls/fire.types';
 import type { WaterFx } from '../../water/WaterFx';
 import { homedAngle } from '../flightSteer';
 import { followLoop } from './boomerang';
+import { LOB } from './payload4.data';
 import { bounced, nextWall, pinballWay, wallAhead, type PinBox } from './pinball';
 import { nextPrey, seekAngle } from './seeker';
 
@@ -32,6 +33,10 @@ export type SteeredBolt = Pick<
   | 'seek'
   | 'path'
   | 'bounce'
+  | 'landing'
+  | 'burrow'
+  | 'stick'
+  | 'over'
 >;
 
 /** The field a pinball bounces in: the view's sides, the field's top (below its strip), the play line. */
@@ -65,6 +70,10 @@ export function steerBolt(
   strength: number,
   dt: number,
 ): void {
+  // A lob meets what is on its spot in its last stretch (`LOB`): never shorter than this frame's step,
+  // or a big step could carry it from before that stretch straight to its landing, meeting nothing.
+  if ((b.landing || b.burrow || b.stick) && b.over !== null && b.over !== undefined)
+    b.over = Math.max(LOB.descentPx, BOLT_SPEED * dt * (b.speed ?? 1));
   if (b.bounce) return steerPinball(b, dt);
   if (b.path) {
     const step = followLoop(b.path, b.x, b.y, dt, b.left);

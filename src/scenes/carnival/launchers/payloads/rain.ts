@@ -1,6 +1,7 @@
 /**
- * The rain (phase 3) as pure rules: where its cloud parks over the aimed spot, what stands in its column
- * of rain, and how it drifts toward the nearest creature it has not yet rained on. Unit-tested in
+ * The rain (phase 3) as pure rules: where its cloud parks over the aimed spot, how far its rain has
+ * fallen, what stands in its column of rain, and how it drifts toward the nearest creature it has not
+ * yet rained on. Unit-tested in
  * `tests/unit/payPhase3.test.ts`; drawn by `RainFx.ts`.
  */
 
@@ -23,6 +24,11 @@ export function inRain(
   width: number,
 ): boolean {
   return Math.abs(x - cx) <= width / 2 + r && y + r >= cloudY && y - r <= groundY;
+}
+
+/** How far down its rain has fallen `age` s after its cloud parked at `cloudY`: never below `groundY`. */
+export function rainReach(cloudY: number, groundY: number, age: number): number {
+  return Math.min(groundY, cloudY + RAIN.fallPxS * Math.max(0, age));
 }
 
 /** The cloud's x after `dt` s drifting from `cx` toward `targetX` (never past it). */

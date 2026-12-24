@@ -28,7 +28,7 @@ export const P3_SIZE = {
   cloudH: 70,
   rainW: 48,
   rainH: 128,
-  crestW: 70,
+  crestW: 90,
   crestH: 90,
   bandH: 90,
   bolaW: 160,
@@ -69,22 +69,46 @@ export function bakePhase3Art(scene: Phaser.Scene): void {
       g.fillRoundedRect(x, y, 3, 16, 1.5);
     }
   });
-  bakeGraphicsRect(scene, P3_ART.crest, s.crestW / 2 + 4, s.crestH / 2 + 4, (g) => {
+  bakeGraphicsRect(scene, P3_ART.crest, s.crestW / 2 + 8, s.crestH / 2 + 8, (g) => {
+    // In a box crestW by crestH facing right: a rising face, a curl over a darker tube, foam on its lip.
+    const k = s.crestH / 90;
+    const body: readonly [number, number, number][] = [
+      [-6, 6, 38],
+      [24, -20, 17],
+    ];
     g.fillStyle(INK, 0.9);
-    g.fillRoundedRect(-s.crestW / 2 - 3, -s.crestH / 2 - 3, s.crestW + 6, s.crestH + 6, 22);
-    g.fillStyle(0xdfeaf2, 1);
-    g.fillRoundedRect(-s.crestW / 2, -s.crestH / 2, s.crestW, s.crestH, 20);
-    // The curl of foam along its leading top.
+    g.fillRect(-s.crestW / 2 - 3, 2 * k, s.crestW * 0.75 + 6, s.crestH / 2 - 2 * k + 3);
+    for (const [x, y, r] of body) g.fillCircle(x * k, y * k, r * k + 3);
+    g.fillStyle(0xd3e2ec, 1);
+    g.fillRect(-s.crestW / 2, 4 * k, s.crestW * 0.75, s.crestH / 2 - 4 * k);
+    for (const [x, y, r] of body) g.fillCircle(x * k, y * k, r * k);
+    // The face's light stripe and the tube under the curl.
+    g.fillStyle(0xeef4f8, 1).fillCircle(-14 * k, 0, 22 * k);
+    g.fillStyle(0x93abbd, 1).fillCircle(13 * k, 2 * k, 12 * k);
+    g.fillStyle(0xd3e2ec, 1).fillCircle(9 * k, 9 * k, 9 * k);
+    // Foam along the top and a little spray ahead.
+    const foam: readonly [number, number, number][] = [
+      [-26, -24, 9],
+      [-11, -33, 11],
+      [6, -37, 11],
+      [23, -34, 10],
+      [36, -23, 8],
+      [44, -36, 4],
+      [47, -12, 3],
+    ];
+    g.fillStyle(INK, 0.85);
+    for (const [x, y, r] of foam) g.fillCircle(x * k, y * k, r * k + 2);
     g.fillStyle(0xffffff, 1);
-    g.fillCircle(s.crestW / 2 - 14, -s.crestH / 2 + 14, 14);
-    g.fillCircle(s.crestW / 2 - 34, -s.crestH / 2 + 10, 10);
-    g.fillRect(-s.crestW / 2 + 6, -s.crestH / 2 + 4, s.crestW - 20, 8);
+    for (const [x, y, r] of foam) g.fillCircle(x * k, y * k, r * k);
   });
   bakeGraphicsRect(scene, P3_ART.band, 32, s.bandH / 2, (g) => {
-    g.fillStyle(0xffffff, 0.35);
+    g.fillStyle(0xffffff, 0.55);
     g.fillRect(-32, -s.bandH / 2, 64, s.bandH);
-    g.fillStyle(0xffffff, 0.6);
-    g.fillRect(-32, -s.bandH / 2, 64, 6);
+    // A lighter foam line on top and a darker trough line along the bottom.
+    g.fillStyle(0xffffff, 0.95);
+    g.fillRect(-32, -s.bandH / 2, 64, 7);
+    g.fillStyle(0xb8ccd9, 0.8);
+    g.fillRect(-32, s.bandH / 2 - 6, 64, 6);
   });
   bakeGraphicsRect(scene, P3_ART.bola, s.bolaW / 2 + 16, 18, (g) => {
     g.lineStyle(7, INK, 0.9).lineBetween(-s.bolaW / 2, 0, s.bolaW / 2, 0);
@@ -96,10 +120,12 @@ export function bakePhase3Art(scene: Phaser.Scene): void {
     }
   });
   bakeGraphics(scene, P3_ART.cube, s.cubeR + 14, (g) => {
-    g.fillStyle(INK, 0.55);
-    g.fillRoundedRect(-s.cubeR - 3, -s.cubeR - 3, s.cubeR * 2 + 6, s.cubeR * 2 + 6, 14);
-    g.fillStyle(ICE, 0.55);
+    g.lineStyle(5, INK, 0.5);
+    g.strokeRoundedRect(-s.cubeR - 1, -s.cubeR - 1, s.cubeR * 2 + 2, s.cubeR * 2 + 2, 13);
+    g.fillStyle(ICE, 0.32);
     g.fillRoundedRect(-s.cubeR, -s.cubeR, s.cubeR * 2, s.cubeR * 2, 12);
+    g.lineStyle(3, 0xffffff, 0.7);
+    g.strokeRoundedRect(-s.cubeR + 2, -s.cubeR + 2, s.cubeR * 2 - 4, s.cubeR * 2 - 4, 10);
     g.fillStyle(0xffffff, 0.8);
     g.fillRoundedRect(-s.cubeR + 6, -s.cubeR + 6, s.cubeR * 0.9, 7, 3);
     g.fillRoundedRect(-s.cubeR + 6, -s.cubeR + 6, 7, s.cubeR * 0.6, 3);

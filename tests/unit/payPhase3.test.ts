@@ -8,7 +8,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { RARITY_ORDER } from '../../src/entities/gun/gun.types';
-import { BOLT_RADIUS } from '../../src/scenes/carnival/carnival.data';
+import { BOLT_RADIUS, BOLT_SPEED } from '../../src/scenes/carnival/carnival.data';
 import type { Bolt, Hittable } from '../../src/scenes/carnival/controls/fire.types';
 import { applyLauncher } from '../../src/scenes/carnival/launchers/boltSetup';
 import { rowOf } from '../../src/scenes/carnival/launchers/catalogRules';
@@ -39,7 +39,7 @@ import {
   shatterHooks,
   takeFrozen,
 } from '../../src/scenes/carnival/launchers/payloads/freezeShatter';
-import { steerPinball } from '../../src/scenes/carnival/launchers/payloads/payFlight';
+import { steerBolt, steerPinball } from '../../src/scenes/carnival/launchers/payloads/payFlight';
 import { payProgress } from '../../src/scenes/carnival/launchers/payloads/payLook';
 import {
   BOLA,
@@ -66,6 +66,7 @@ import {
   driftTarget,
   driftToward,
   inRain,
+  rainReach,
 } from '../../src/scenes/carnival/launchers/payloads/rain';
 import { ROLL_PIERCE } from '../../src/scenes/carnival/launchers/payloads/roller';
 import {
@@ -157,11 +158,14 @@ describe('the rain', () => {
     expect(driftTarget(things, 300, 100, 540, new Set([1, 2]))).toBeNull();
   });
 
-  it('grows its column as a splash grows and rains 3 s', () => {
+  it('keeps its column at every stage, rains 3 s, and its rain falls from the cloud', () => {
     const s = own('oasis_soaker');
     expect(s.id).toBe('rain');
-    expect(s.areaPx).toBeGreaterThanOrEqual(RAIN.widthPx);
+    expect(s.areaPx).toBe(RAIN.widthPx);
     expect(s.columnS).toBe(RAIN.seconds);
+    expect(rainReach(100, 400, 0)).toBe(100);
+    expect(rainReach(100, 400, 0.25)).toBe(100 + RAIN.fallPxS * 0.25);
+    expect(rainReach(100, 400, 3)).toBe(400);
   });
 });
 
@@ -169,7 +173,6 @@ describe('the pinball', () => {
   it('meets a side, the top or the bottom next, and mirrors off a side or the top', () => {
     expect(nextWall(500, 300, 0, box)).toEqual({ d: 1000 - PINBALL.padPx - 500, kind: 'side' });
     expect(nextWall(500, 300, -Math.PI / 2, box).kind).toBe('top');
-    expect(nextWall(500, 300, Math.PI / 2, box)).toEqual({ d: 300, kind: 'bottom' });
     const side = bounced(-Math.PI / 4, true); // up and right, off a side: up and left
     expect([Math.cos(side), Math.sin(side)]).toEqual([
       expect.closeTo(-Math.SQRT1_2, 9),
@@ -181,11 +184,19 @@ describe('the pinball', () => {
     expect(wallAhead(500, 300, 0, 10, box)).toBeNull();
   });
 
-  it('keeps its long way while it has bounces, and ends at the next wall when spent or draining', () => {
-    expect(pinballWay(5000, 2, { d: 300, kind: 'side' })).toBe(5000);
-    expect(pinballWay(5000, 0, { d: 300, kind: 'side' })).toBe(300);
-    expect(pinballWay(5000, 2, { d: 300, kind: 'bottom' })).toBe(300);
-    expect(pinballWay(200, 0, { d: 300, kind: 'top' })).toBe(200); // never grows
+  it('keeps its long way while it has bounces, and ends at the next wall once they are spent', () => {
+    expect(pinballWay(5000, 2, { d: 300 })).toBe(5000);
+    expect(pinballWay(5000, 0, { d: 300 })).toBe(300);
+    expect(pinballWay(200, 0, { d: 300 })).toBe(200); // never grows
+  });
+
+  it('bounces off the play line coming down, never on its way up from the launcher below it', () => {
+    expect(wallAhead(500, 575, Math.PI / 2, 10, box)).toBe('floor');
+    expect(wallAhead(500, 640, -Math.PI / 2, 10, box)).toBeNull();
+    expect(nextWall(500, 300, Math.PI / 2, box)).toEqual({
+      d: 600 - PINBALL.padPx - 300,
+      kind: 'bottom',
+    });
   });
 
   it('bounces in flight, ringing, meeting again what it met, and its way never grows', () => {
@@ -269,7 +280,9 @@ describe('the bola', () => {
   it('sweeps the width of its bar, passes through three and wraps a big one', () => {
     expect(BOLT_RADIUS * 1.2 * bolaReachMul(240, 1.2)).toBeCloseTo(120, 9);
     expect(isBig({ r: 30, ref: { isBoss: true } })).toBe(true);
+    expect(isBig({ r: 60, ref: { def: { kind: 'giant' } } })).toBe(true);
     expect(isBig({ r: BOLA.bigRadiusPx, ref: {} })).toBe(true);
+    expect(isBig({ r: 71, ref: { def: { kind: 'baddie' } } })).toBe(false); // a mop
     expect(isBig({ r: 34, ref: {} })).toBe(false);
     const s = own('saucer_spinner');
     expect(s.id).toBe('bola');
@@ -417,6 +430,18 @@ describe('the phase-3 bolts', () => {
       applyLauncher(b, own(id), tier, 1);
       expect([b.bounce, b.landing, b.bola], id).toEqual([null, null, null]);
     }
+  });
+
+  it("widen a lob's last stretch to at least a frame's step, so its last step is always swept", () => {
+    const b = bolt({ left: 300, speed: 1, over: LOB.descentPx });
+    b.landing = { kind: 'rain', r: 120, s: 3 };
+    steerBolt(b, [], 0, 0.05);
+    expect(b.over).toBeCloseTo(BOLT_SPEED * 0.05, 6);
+    steerBolt(b, [], 0, 0.001);
+    expect(b.over).toBe(LOB.descentPx);
+    const plain = bolt({ over: null });
+    steerBolt(plain, [], 0, 0.05);
+    expect(plain.over).toBeNull();
   });
 
   it('copy a bolt for later hits with its own hits and no first-shot bullseye', () => {

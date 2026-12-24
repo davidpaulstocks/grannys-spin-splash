@@ -17,11 +17,13 @@ export const LOB = { descentPx: 24 } as const;
 
 /** A cloud parks over the aimed spot and rains on a column for a while, drifting toward the nearest creature. */
 export const RAIN = {
-  /** Its column's width, px (grown as a splash is), and how long it rains, s. */
+  /** Its column's width, px (the same at every stage), and how long it rains, s. */
   widthPx: 120,
   seconds: 3,
+  /** Its rain falls from the cloud this fast, px/s: what is lower is wet a moment later. */
+  fallPxS: 520,
   /** The cloud parks this far above the aimed spot (never above the field's top), and the rain reaches this far below it, px. */
-  cloudLiftPx: 210,
+  cloudLiftPx: 170,
   belowPx: 40,
   /** It drifts toward the nearest creature not yet rained on at this speed, px/s. */
   driftPxS: 80,
@@ -29,7 +31,7 @@ export const RAIN = {
   pool: 6,
 } as const;
 
-/** A ball that bounces off the screen's sides and top, ringing, passing through what it meets. */
+/** A ball that bounces off the screen's sides and top (and the play line), ringing, passing through what it meets. */
 export const PINBALL = {
   bouncesByStage: [3, 4, 5, 5],
   maxBounces: 6,
@@ -37,8 +39,8 @@ export const PINBALL = {
   speedPxS: 1500,
   /** It bounces this far inside the field's sides and top, px. */
   padPx: 18,
-  /** Its way at the throw, px: far enough for every bounce; it ends at the wall after its last. */
-  wayPx: 5000,
+  /** Its way at the throw, px: far enough for every bounce in a tall phone's field; it ends at the wall after its last. */
+  wayPx: 8000,
   /** How far from the eye it looks all the way (it is not lobbed), 0 near to 1 far. */
   depth: 0.35,
 } as const;
@@ -58,8 +60,12 @@ export const BOLA = {
   barByStage: [160, 200, 240, 240],
   /** It passes through this many things (then the next ends it). */
   pierce: 3,
-  /** A thing at least this big (by its hit circle, px), or a boss, is wrapped: two more hits, this far apart, s. */
-  bigRadiusPx: 56,
+  /**
+   * A big one is wrapped: a boss, a giant, or a hit circle at least this big, px (a mop's is 71: most
+   * creatures are 46 to 71, and a one-hit creature wrapped would be gone before the rope came round);
+   * two more hits, this far apart, s.
+   */
+  bigRadiusPx: 110,
   wrapHits: 2,
   wrapGapS: 0.25,
   /** From this stage every thing it meets takes a small splash, as the piercer's did, px before growth. */

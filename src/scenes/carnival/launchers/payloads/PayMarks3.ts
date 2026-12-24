@@ -1,7 +1,7 @@
 /**
  * The preview's marks for the phase-3 payloads (`pay` arm), shown by `PayMarks`: a small faint cloud
- * above a rain's ring, a pinball's first two legs as dots marching the way it will fly (still on a slow
- * phone), a faint band across the screen for a wave, a snowflake in a freeze's ring and spiral arms in a
+ * above a rain's ring, a pinball's first two legs as dots marching the way it will fly (spread to reach
+ * the end of both, still on a slow phone), a faint band across the screen for a wave, a snowflake in a freeze's ring and spiral arms in a
  * vortex's. (A bola's wide lane is the roller's, drawn by `PayMarks`.) Baked pictures in small pools.
  */
 
@@ -19,9 +19,9 @@ import { P3_ART, P3_SIZE, bakePhase3Art } from './phase3Art';
 const MARKS = {
   /** The cloud is drawn at this share of the rain's column width; its alpha. */
   cloudShare: 0.7,
-  cloudAlpha: 0.55,
+  cloudAlpha: 0.85,
   /** The band's alpha; the snowflake's and spiral's. */
-  bandAlpha: 0.22,
+  bandAlpha: 0.38,
   iconAlpha: 0.75,
   /** The legs' dots: radius, gap, most, march px/s, and none this near the launcher. */
   dotPx: 4,
@@ -32,6 +32,17 @@ const MARKS = {
   /** The band texture's half width, px (`phase3Art.ts`). */
   bandHalfW: 32,
 } as const;
+
+/** The length of a line through `points`, px. */
+function pathLength(points: readonly { x: number; y: number }[]): number {
+  let d = 0;
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1];
+    const b = points[i];
+    if (a && b) d += Math.hypot(b.x - a.x, b.y - a.y);
+  }
+  return d;
+}
 
 export class PayMarks3 {
   private readonly _cloud: Phaser.GameObjects.Image;
@@ -90,7 +101,8 @@ export class PayMarks3 {
       return;
     }
     const march = (this._scene.time.now / 1000) * MARKS.marchPxS;
-    const { beads, total } = beadsAlong(m.points, MARKS.dotGapPx, -march, MARKS.dots);
+    const gap = Math.max(MARKS.dotGapPx, pathLength(m.points) / MARKS.dots);
+    const { beads, total } = beadsAlong(m.points, gap, -march, MARKS.dots);
     let i = 0;
     for (const p of beads) {
       if (p.d < MARKS.clearPx || p.d > total) continue;

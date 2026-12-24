@@ -7,6 +7,7 @@
 
 import type Phaser from 'phaser';
 
+import { LOW_POWER } from '../../../../config';
 import { BAKED_SCALE } from '../../../../utils/bake';
 import { COLOUR } from '../../../../utils/colour';
 import type { Bolt, Hittable } from '../../controls/fire.types';
@@ -24,8 +25,8 @@ const RINGS = 3;
 const RING_DEPTH = 46;
 const CROWN_HALF_PX = 60;
 /** A bounce's flash: how long, s, and how wide it grows, px. */
-const RING_S = 0.25;
-const RING_TO_PX = 46;
+const RING_S = 0.3;
+const RING_TO_PX = 72;
 
 interface Ring {
   img: Phaser.GameObjects.Image;
@@ -48,7 +49,7 @@ export class Phase3Fx {
     this._bola = new BolaFx(scene, hit);
     this._freeze = new FreezeFx(scene);
     this._vortex = new VortexFx(scene, splash, hit);
-    this._rings = Array.from({ length: RINGS }, () => ({
+    this._rings = Array.from({ length: LOW_POWER ? RINGS - 1 : RINGS }, () => ({
       img: scene.add
         .image(0, 0, WATER_ART.crown)
         .setDepth(RING_DEPTH)

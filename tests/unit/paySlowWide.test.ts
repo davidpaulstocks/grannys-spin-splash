@@ -197,7 +197,6 @@ describe('pops a second up the ladder (the strategy’s 15% check)', () => {
       'crown_jewel>steam_train_soaker',
       'speedboat_spray>neptunes_trident',
       'dragon_drencher>unicorn_sparkler',
-      'crystal_blaster>robo_rex',
       'turbo_tornado>inferno',
       'rainbow_rocket>iceberg_cannon',
       'aurora_blaster>volcano_blaster',

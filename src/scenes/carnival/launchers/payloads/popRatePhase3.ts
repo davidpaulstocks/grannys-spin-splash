@@ -1,9 +1,9 @@
 /**
  * The pops-a-second model's shot of each phase-3 payload (pure; the model and its crowd are in
- * `popRate.ts`): a rain cloud's column over its time, drifting toward the nearest creature it has not yet
- * rained on; a pinball's legs through everything, bouncing in a field the size of a desktop's; a wave's
- * band across that field at the aimed height; a bola's bar along its line, its first four things and
- * their splashes; a freeze's frozen group (shattered by the next throw, so counted as a puddle of its
+ * `popRate.ts`): a rain cloud's column over its time, its rain falling, drifting toward the nearest
+ * creature it has not yet rained on; a pinball's legs through everything, bouncing in a field the size
+ * of a desktop's (its play line included); a wave's band across that field at the aimed height; a
+ * bola's bar along its line, its first four things and their splashes; a freeze's frozen group (shattered by the next throw, so counted as a puddle of its
  * reach would be); a vortex's whirl, everything within its reach, and its burst.
  */
 
@@ -14,10 +14,10 @@ import { PIERCE_EXTRA_PX } from '../planLaunch';
 import { pinballLegs } from './pinball';
 import { BOLA, RAIN, VORTEX } from './payload4.data';
 import type { ModelShot } from './popRatePhase2';
-import { driftTarget, driftToward, inRain } from './rain';
+import { driftTarget, driftToward, inRain, rainReach } from './rain';
 
-/** The model's field round the aimed spot: a desktop's half width, and how far its top is above. */
-const FIELD = { halfWidthPx: 640, topPx: 300 } as const;
+/** The model's field round the aimed spot: a desktop's half width, how far its top is above and its play line below. */
+const FIELD = { halfWidthPx: 640, topPx: 300, belowPx: 190 } as const;
 /** A pinball is modelled thrown this far off straight up (a throw straight up would only bounce back down its own line), rad. */
 const PINBALL_TILT = 0.35;
 /** The rain is stepped this often, s. */
@@ -40,8 +40,8 @@ export function phase3Pops(spec: LauncherSpec, m: ModelShot): boolean {
     const cloudY = m.at.y - RAIN.cloudLiftPx;
     const groundY = m.at.y + RAIN.belowPx;
     for (let t = 0; t <= (spec.columnS ?? RAIN.seconds) + 1e-9; t += RAIN_STEP_S) {
-      for (const s of m.spots)
-        if (inRain(s.x, s.y, s.r, cx, cloudY, groundY, area)) m.hit.add(s.id);
+      const reach = rainReach(cloudY, groundY, t);
+      for (const s of m.spots) if (inRain(s.x, s.y, s.r, cx, cloudY, reach, area)) m.hit.add(s.id);
       const to = driftTarget(m.spots, cx, cloudY, groundY, m.hit);
       if (to !== null) cx = driftToward(cx, to, RAIN_STEP_S);
     }
@@ -52,7 +52,7 @@ export function phase3Pops(spec: LauncherSpec, m: ModelShot): boolean {
       left: m.at.x - FIELD.halfWidthPx,
       right: m.at.x + FIELD.halfWidthPx,
       top: m.at.y - FIELD.topPx,
-      bottom: m.origin.y,
+      bottom: m.at.y + FIELD.belowPx,
     };
     const rise = m.origin.y - m.at.y;
     const from = { x: m.at.x - rise * Math.tan(PINBALL_TILT), y: m.origin.y };

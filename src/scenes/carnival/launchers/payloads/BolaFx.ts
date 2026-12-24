@@ -1,12 +1,14 @@
 /**
  * A bola on screen (phase 3; rules in `bola.ts`): a baked bar (two balloons on a water-rope) spins on
- * every bola in flight, as wide as it sweeps; when it meets a big one (a boss, or a thing with a big hit
- * circle) it wraps it: the bola stops there and the bar spins round it for `BOLA.wrapHits` more hits,
- * `BOLA.wrapGapS` apart. A small pool of bars; nothing is left on screen once a wrap is done.
+ * every bola in flight, as wide as it sweeps; when it meets a big one (a boss, a giant, or a thing
+ * with a very big hit circle) it wraps it: the bola stops there and the bar spins round it for `BOLA.wrapHits` more hits,
+ * `BOLA.wrapGapS` apart. A small pool of bars (half on a slow phone); nothing is left on screen once a
+ * wrap is done.
  */
 
 import type Phaser from 'phaser';
 
+import { LOW_POWER } from '../../../../config';
 import { BAKED_SCALE } from '../../../../utils/bake';
 import type { Bolt, Hittable } from '../../controls/fire.types';
 import { cleanOff, laterBolt, type HitAt } from './areaHit';
@@ -33,7 +35,8 @@ export class BolaFx {
     private readonly _hit: HitAt,
   ) {
     bakePhase3Art(scene);
-    this._bars = Array.from({ length: BOLA.pool }, () => ({
+    const n = LOW_POWER ? Math.ceil(BOLA.pool / 2) : BOLA.pool;
+    this._bars = Array.from({ length: n }, () => ({
       img: scene.add.image(0, 0, P3_ART.bola).setDepth(DEPTH).setVisible(false),
       bolt: null,
       wrap: null,

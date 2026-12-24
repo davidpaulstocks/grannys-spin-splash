@@ -118,7 +118,7 @@ export function payGrown(spec: LauncherSpec, grow: number, floor = true): Launch
 }
 
 /**
- * Phase 3's growth (round 4): a rain's column (grown as a splash is) and its time, a pinball's bounces
+ * Phase 3's growth (round 4): a rain's column and its time (the same at every stage), a pinball's bounces
  * by stage (a catalogue count wins when higher), a wave's band (the same at every stage: it already
  * clears a row), a bola's bar by stage, its three pierces and, from the third stage, a small splash on
  * all it meets (as the piercer it stood in for), a freeze's reach (the puddle's) and time, a vortex's
@@ -129,7 +129,7 @@ function phase3Grown(
   own: number | undefined,
   r: (v: number) => number,
 ): LauncherSpec {
-  if (s.id === 'rain') return { ...s, areaPx: r(RAIN.widthPx), columnS: RAIN.seconds };
+  if (s.id === 'rain') return { ...s, areaPx: RAIN.widthPx, columnS: RAIN.seconds };
   if (s.id === 'pinball')
     return { ...s, count: countAtLeast(PINBALL.bouncesByStage, s.stage, own, PINBALL.maxBounces) };
   if (s.id === 'wave') return { ...s, areaPx: WAVE.bandPx };

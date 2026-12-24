@@ -18,11 +18,10 @@ import { columnMayHit } from './geyser';
 import { RAIN } from './payload4.data';
 import { playPaySound } from './paySound';
 import { P3_ART, P3_SIZE, bakePhase3Art } from './phase3Art';
-import { cloudSpot, driftTarget, driftToward, inRain } from './rain';
+import { cloudSpot, driftTarget, driftToward, inRain, rainReach } from './rain';
 
 const DEPTH = 29;
-/** The rain falls this fast down its strip, px/s; it fades in and out over this long, s. */
-const FALL_PX_S = 520;
+/** It fades in and out over this long, s. */
 const FADE_S = 0.25;
 /** The cloud is drawn this many times the column's width. */
 const CLOUD_PER_WIDTH = 1.3;
@@ -114,9 +113,12 @@ export class RainFx {
       const to = driftTarget(plain, c.cx, c.cloudY, c.groundY, c.wet);
       if (to !== null) c.cx = driftToward(c.cx, to, dt);
       const fade = Math.min(1, c.age / FADE_S, (c.life - c.age) / FADE_S);
-      const h = Math.max(1, c.groundY - c.cloudY);
-      c.rain.setPosition(c.cx, c.cloudY).setSize(c.width, h).setAlpha(fade);
-      c.rain.tilePositionY -= (FALL_PX_S * dt) / BAKED_SCALE;
+      const reach = rainReach(c.cloudY, c.groundY, c.age);
+      c.rain
+        .setPosition(c.cx, c.cloudY)
+        .setSize(c.width, Math.max(1, reach - c.cloudY))
+        .setAlpha(fade);
+      c.rain.tilePositionY -= (RAIN.fallPxS * dt) / BAKED_SCALE;
       const k = (c.width * CLOUD_PER_WIDTH) / P3_SIZE.cloudW;
       c.cloud
         .setPosition(c.cx, c.cloudY)
@@ -124,7 +126,7 @@ export class RainFx {
         .setAlpha(fade);
       if (!c.bolt) continue;
       for (const t of plain) {
-        if (!inRain(t.x, t.y, t.r, c.cx, c.cloudY, c.groundY, c.width)) continue;
+        if (!inRain(t.x, t.y, t.r, c.cx, c.cloudY, reach, c.width)) continue;
         if (!columnMayHit(c.seen.get(t.id), c.age)) continue;
         c.seen.set(t.id, c.age);
         c.wet.add(t.id);

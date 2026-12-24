@@ -19,7 +19,7 @@ import { crestMeets, crestsAt, waveDone } from './wave';
 
 const DEPTH = 29;
 /** The band behind a crest fades to this alpha toward where the wave rose. */
-const BAND_ALPHA = 0.45;
+const BAND_ALPHA = 0.7;
 /** The band texture's half width, px (`phase3Art.ts`). */
 const BAND_HALF_W = 32;
 
