@@ -13,12 +13,13 @@ import { view } from '../../../utils/view';
 import { RIG_HEIGHT_SHARE, RIG_HEIGHT_SHARE_UPRIGHT } from '../../show/rig/rigRules';
 import { activeJeopardy } from '../jeopardy/jeopardyRuntime';
 import { launcherDef } from '../launchers/launcherDefs';
+import { launcherName } from '../launchers/art/launcherLook';
 import type { LauncherPrize } from '../prize/LauncherPrize';
 import type { ScenePieces } from '../sceneHosts';
 import { PowerChip } from './chip/PowerChip';
 import { NAME } from './name/name.data';
 import { NameMark } from './name/NameMark';
-import { nameColour } from './name/nameRules';
+import { nameColour, nameToBake } from './name/nameRules';
 import { fieldNow } from './openStage';
 import type { WarmView } from './ReadyGate';
 import { OPEN } from './unlock.data';
@@ -67,7 +68,7 @@ export class NameDriver {
     if (gun && !this._mark.ready(id))
       this._mark.prepare(
         id,
-        gun.name,
+        launcherName(id),
         rarityRank(id),
         nameColour(gun.rarity, rarityHex(gun.rarity)),
       );
@@ -84,6 +85,8 @@ export class NameDriver {
     const due = this._due;
     const pose = this._prize.pose();
     if (!due || !pose) return;
+    // The name slammed in is always the launcher being received (the bar's next may have moved on).
+    this.prepare(due.id);
     this._mark.slam(pose, due.rank, due.colour);
   }
 
@@ -101,7 +104,10 @@ export class NameDriver {
 
   /** One frame of real time, ms; `gate`, the READY gate's view (the bar's share and the next launcher). */
   update(dtMs: number, gate?: WarmView): void {
-    if (gate?.next && (gate.ready || gate.share >= NAME.bakeAtShare)) this.prepare(gate.next);
+    // Never while a moment is due: the bar's next launcher is already the one after it, and baking its
+    // name then put the wrong name under the launcher received (artall, 2026-12-24).
+    const bake = nameToBake(this._due?.id ?? null, gate);
+    if (bake) this.prepare(bake);
     this._mark.room = this._room();
     const pose = this._prize.pose();
     if (pose && (pose.phase === 'pop' || pose.phase === 'held')) this._mark.ride(pose);
