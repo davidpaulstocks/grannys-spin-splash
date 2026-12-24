@@ -12,6 +12,7 @@ from PIL import Image
 
 import kit
 import matting
+import outline
 import register
 
 HEIGHT = {5: 600, 6: 680}  # the common canvas's height in px by scale class; 480 for classes 1 to 4
@@ -20,7 +21,9 @@ CAP_KB = {5: 60, 6: 60}  # each picture's cap by scale class; 35 for classes 1 t
 
 def gather(src, origin, fx, want_parts):
     """The pictures to cut, all moved onto frame a's canvas: ({name: rgb}, order, {name: registration})."""
+    ink = (lambda rgb: outline.navy(rgb)[0]) if fx.get("outline", True) else (lambda rgb: rgb)
     a, work = matting.working(src["a"])
+    a = ink(a)  # every view's dark line becomes the style's navy (outline.py), whatever hue it came back
     size = (a.shape[1], a.shape[0])
     pics, regs = {"a": a}, {}
     frames = "abc" if "b" in src and "c" in src else "a"
@@ -29,7 +32,7 @@ def gather(src, origin, fx, want_parts):
     forced = fx.get("register", {})
     for f in frames[1:]:
         rgb, _ = matting.working(src[f], work, size)
-        moved, *regs[f] = register.register(a, rgb, True, forced.get(f))
+        moved, *regs[f] = register.register(a, ink(rgb), True, forced.get(f))
         pics[f] = moved
     parts = []
     if want_parts and any(p in src for p in kit.PARTS):
@@ -40,7 +43,7 @@ def gather(src, origin, fx, want_parts):
     for p in parts:
         base = pics.get(origin[p], a)
         rgb, _ = matting.working(src[p], work, size)
-        moved, *regs[p] = register.register(base, rgb, p == "body", forced.get(p))
+        moved, *regs[p] = register.register(base, ink(rgb), p == "body", forced.get(p))
         pics[p] = moved
     return pics, list(frames) + parts, regs
 

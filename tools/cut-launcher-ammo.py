@@ -39,6 +39,7 @@ PAPER = 236        # "solid": only pixels at least this light in every channel a
 MARK = 0           # Gemini's corner mark (Flow sheets have none) is blanked: this many px of the bottom-right corner
 OUT_PX = 160       # longest side of a cut picture
 MAX_KB = 12
+INK = None          # set by tools/launcherkit/cut.py to outline.navy; None leaves the sheet's line as painted
 FOUR = ndi.generate_binary_structure(2, 1)
 EIGHT = ndi.generate_binary_structure(2, 2)
 
@@ -56,6 +57,8 @@ def unmatte(rgb, mask):
 
 def cut_sheet(path, rows):
     im = np.array(Image.open(path).convert("RGB"))
+    if INK is not None:
+        im = INK(im)[0]  # every projectile's dark line becomes navy (tools/launcherkit/outline.py)
     h, w = im.shape[:2]
     if MARK:
         im[h - MARK:, w - MARK:] = 255
