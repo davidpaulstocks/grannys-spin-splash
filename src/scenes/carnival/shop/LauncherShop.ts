@@ -212,13 +212,13 @@ export class LauncherShop {
     this._paid = count;
     for (let i = 0; i < owed; i++) {
       const at = arc.lockPoint(was + i);
-      const world = worldNumber(p.placeId) - 1;
       const gold = padlockGold({
         next,
         gold: p.state.gold,
-        world,
+        world: worldNumber(p.placeId) - 1,
         portrait: view.portrait,
         mul: p.state.coinMul,
+        ownShots: p.state.ownShots,
       });
       this._pay(gold, at, PADLOCK_COINS);
     }

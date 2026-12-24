@@ -27,9 +27,10 @@ export function playHeld(): boolean {
   return automatic || (activeJeopardy()?.ko?.active ?? false) || isGloating();
 }
 
-/** A shot was fired: play is live and Poki hears it once. */
-export function beginPlay(state: { live: boolean; mode: string }): void {
+/** A shot was fired: play is live, the player's own shots are counted, and Poki hears it once. */
+export function beginPlay(state: { live: boolean; mode: string; ownShots?: number }): void {
   if (state.mode !== 'play' || playHeld()) return;
   state.live = true;
+  if (state.ownShots !== undefined) state.ownShots++;
   poki.gameplayStart();
 }

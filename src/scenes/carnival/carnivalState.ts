@@ -21,6 +21,8 @@ export interface CarnivalState {
   lastFreezeAt: number;
   mode: 'play' | 'results';
   live: boolean;
+  /** Shots the player fired themselves this round (never the idle lure's): a padlock pays gold only after one. */
+  ownShots: number;
   /** A musician is quiet for a moment after a boss's missile (by instrument slot). */
   silenceLeftMs: number;
   missilesTaken: number;
@@ -63,6 +65,7 @@ export function newCarnivalState(): CarnivalState {
     lastFreezeAt: -Infinity,
     mode: 'play',
     live: false,
+    ownShots: 0,
     silenceLeftMs: 0,
     missilesTaken: 0,
     drenches: 0,
@@ -91,6 +94,7 @@ export function startNextRound(s: CarnivalState, retry = false): void {
   if (!retry) s.roundMs = 0;
   s.featureBusyAt = -1e9;
   s.drenches = 0;
+  s.ownShots = 0;
   // A lost boss replays the last wave: the earlier waves still count, so the padlocks come back quickly.
   s.wavesCleared = retry ? WAVES_PER_ROUND - 1 : 0;
 }
