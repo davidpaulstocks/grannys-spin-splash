@@ -14,7 +14,7 @@ import {
 import { momentFor, momentIds } from '../bigmoment/bigMomentRules';
 import { WAVES_PER_ROUND } from '../carnival.data';
 import type { BehaviourId, TargetArt } from '../targets.data';
-import { playsSlot } from '../waves/placePace';
+import { paceFor, playsSlot } from '../waves/placePace';
 import { themeSequence } from '../waves/waveRules';
 import type { WaveTheme } from '../waves/waveThemes.data';
 import { SMALL_PX, STAY_S } from './setPieceMotion.data';
@@ -134,8 +134,9 @@ export function featurePlan(placeId: string, round: number): Feature[] {
   const had = plans.get(key);
   if (had) return had;
   const themes: WaveTheme[] = themeSequence(placeId, round);
-  // Wave 1 never has a feature, nor a slot this world does not play (`placePace`).
-  const taken = new Set<number>([1]);
+  // Wave 1 has no feature unless the world's pace opens with its star, nor does a slot it does not play (`placePace`).
+  const pace = paceFor(placeId);
+  const taken = new Set<number>(pace.pieceIn === 1 ? [] : [1]);
   for (let w = 2; w <= WAVES_PER_ROUND; w++) if (!playsSlot(placeId, w)) taken.add(w);
   const avoid = new Set<number>();
   // A wave that already has its own big one (the bloomers) is left to it.
@@ -144,7 +145,9 @@ export function featurePlan(placeId: string, round: number): Feature[] {
   });
   const out: Feature[] = [];
   const kind = momentFor(journeyIndex(placeId), round);
-  const wave = [MOMENT_WAVE[kind], 3, 4].find((w) => !taken.has(w));
+  const wave = [pace.momentIn ?? MOMENT_WAVE[kind], MOMENT_WAVE[kind], 3, 4].find(
+    (w) => w > 1 && !taken.has(w),
+  );
   if (wave !== undefined) {
     taken.add(wave);
     // The Gong rings the whole screen: the wave before it is kept clear of set pieces too.
@@ -163,11 +166,14 @@ export function featurePlan(placeId: string, round: number): Feature[] {
     });
   }
   for (const p of piecesOf(placeId)) {
-    const free = ROLE_WAVES[p.role].filter((w) => w <= WAVES_PER_ROUND && !taken.has(w));
+    const liking = ROLE_WAVES[p.role];
+    const prefs = p.role === 'star' && pace.pieceIn ? [pace.pieceIn, ...liking] : liking;
+    const free = prefs.filter((w) => w <= WAVES_PER_ROUND && !taken.has(w));
     const calm = free.filter((w) => !avoid.has(w));
     const from = calm.length > 0 ? calm : free;
     const liked = from.find((w) => p.themes.includes(themes[w - 1]?.id ?? ''));
-    const w = liked ?? from[0];
+    const opener = p.role === 'star' && pace.pieceIn && free.includes(pace.pieceIn);
+    const w = opener ? pace.pieceIn : (liked ?? from[0]);
     if (w === undefined) continue;
     taken.add(w);
     out.push({

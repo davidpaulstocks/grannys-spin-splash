@@ -28,6 +28,13 @@ export const OPEN_TIMES: Readonly<Record<OpenKind, OpenTimes>> = {
   repeat: { arriveMs: 300, menaceMs: 350, flingMs: 350, retreatMs: 500, lingerMs: 600 },
 };
 
+/**
+ * The first wave is thrown this long before he turns to go, ms (docs/PFT_PASS_PLAN_2026-12-24.md item 14:
+ * 9% of plays never reached wave 1): its first creatures fly in behind him as the cage lands, so the
+ * world's first two seconds already hold something to splash. Never before the fling.
+ */
+export const WAVES_LEAD_MS = 500;
+
 /** The most a later world's warning may hold the stage, ms (the owner's limit), and a repeat's. */
 export const SHORT_STAGE_MAX_MS = 2500;
 export const REPEAT_STAGE_MAX_MS = 1600;

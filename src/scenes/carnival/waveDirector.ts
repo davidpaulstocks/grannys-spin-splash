@@ -10,14 +10,14 @@ import {
   BOSS_FILLER_MAX,
   INSTRUMENT_RESPAWN_MS,
   INSTRUMENT_SLOTS,
-  OPENING_BURST,
   SINGER_FROM_MS,
 } from './carnival.data';
 import type { Rng } from './behaviours';
 import { groupQuota, groupSize } from './waves/formations';
 import { WaveFlow, type FlowEvent } from './waves/WaveFlow';
-import { nextThemeFor, quotaFor, themeFor, themedSpeed } from './waves/waveRules';
-import { lastSlot, nextSlot, paceFor, waveAt } from './waves/placePace';
+import { nextThemeFor, themeFor, themedSpeed } from './waves/waveRules';
+import { paceQuota, paceSetup } from './waves/paceSetup';
+import { lastSlot, nextSlot, waveAt } from './waves/placePace';
 import { BOSS_APPROACH, type WaveTheme } from './waves/waveThemes.data';
 import { flowBeats } from './verb/simpleRules';
 import { simpleOn } from './verb/verbArms';
@@ -242,14 +242,14 @@ export class WaveDirector {
     const theme = themeFor(this._place, spec.inRound, spec.round);
     const beats = flowBeats(simpleOn());
     return new WaveFlow({
-      quota: groupQuota(quotaFor(spec.inRound, spec.round, theme, paceFor(this._place).quotaScale)),
+      quota: groupQuota(paceQuota(this._place, spec.inRound, spec.round, theme)),
       gapMs: spec.spawnGapMs,
       shape: theme.shape,
       introHoldMs: spec.inRound === 1 ? 0 : beats.introHoldMs,
       beats,
       group: groupSize(),
       lastWave: spec.inRound >= lastSlot(this._place),
-      openBurst: spec.inRound === 1 ? OPENING_BURST : 0,
+      ...paceSetup(this._place, spec.inRound, spec.round),
     });
   }
 

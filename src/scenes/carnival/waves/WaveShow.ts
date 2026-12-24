@@ -18,6 +18,7 @@ import { WaveMeter } from './WaveMeter';
 import { WaveStamp } from './WaveStamp';
 import { WaveWash } from './WaveWash';
 import { waveLayout } from './waveLayout';
+import { paceFor } from './placePace';
 import { chainHeld, clearGold, clearStars, clearWord } from './waveRules';
 import { simpleOn } from '../verb/verbArms';
 import { formatCount } from '../../../utils/formatCount';
@@ -95,6 +96,7 @@ export class WaveShow {
     this._hit = 0;
     this._escaped = 0;
     this._introMs = 0;
+    if (!st.next && paceFor(p.placeId).shadowLooms) this._shadow.foreshadow();
     // Kept simple: no number, no row of pictures; the creatures arriving are the announcement.
     if (simpleOn()) return;
     p.hud().shout(`WAVE ${st.inRound}`, st.theme.colour, INTRO_SHOW_MS);

@@ -66,7 +66,8 @@ export const FIGURE8 = {
   tall: 0.22,
 };
 /** Parade: a slow crossing along a gentle wave, every one on the same track. */
-export const PARADE = { cross: 9, wave: 0.09, cycles: 1.25 };
+/** Six seconds a crossing (it was nine): the parade's wave is cut at 8 s, and upright the last balloon must still be seen. */
+export const PARADE = { cross: 6, wave: 0.09, cycles: 1.25 };
 
 /** The longest a piece is out, start to gone, s (the wave waits this long before washing it away). */
 export const STAY_S = {

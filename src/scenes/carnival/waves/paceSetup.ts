@@ -1,0 +1,45 @@
+/**
+ * The parts of a wave's flow that follow the world's pace (pure, unit-tested; docs/PFT_PASS_PLAN_2026-12-24.md
+ * item 1): how many things it throws, how soon its clock ends it, and its opening burst. A wave that
+ * carries the golden parade is the parade with a few others; the first worlds' waves end by 14 s.
+ * Read by the wave director and by the timeline the tests hold the worlds to, so the two agree.
+ */
+
+import { OPENING_BURST } from '../carnival.data';
+import { MAP_PLACES } from '../../../entities/world/mapPlaces.data';
+import { featureFor } from '../setpiece/setPieceRules';
+import { OPENING_PACES, OPENING_WAVE_TIMEOUT_MS, PARADE_WAVE } from './placePace.data';
+import { paceFor } from './placePace';
+import { quotaFor } from './waveRules';
+import { WAVE_BEATS, type WaveTheme } from './waveThemes.data';
+
+/** Whether wave `inRound` of lap `round` in `placeId` carries the golden parade. */
+export function isParadeWave(placeId: string, inRound: number, round: number): boolean {
+  return featureFor(placeId, inRound, round)?.moment === 'parade';
+}
+
+/** Things wave `inRound` throws by its schedule (a feature's own targets come on top). */
+export function paceQuota(placeId: string, inRound: number, round: number, theme: WaveTheme): number {
+  if (isParadeWave(placeId, inRound, round)) return PARADE_WAVE.fillers;
+  return quotaFor(inRound, round, theme, paceFor(placeId).quotaScale);
+}
+
+/** How long wave `inRound` may run before its clock ends it, ms. */
+export function paceTimeoutMs(placeId: string, inRound: number, round: number): number {
+  if (isParadeWave(placeId, inRound, round)) return PARADE_WAVE.timeoutMs;
+  const i = MAP_PLACES.findIndex((p) => p.id === placeId);
+  return i >= 0 && i < OPENING_PACES.length ? OPENING_WAVE_TIMEOUT_MS : WAVE_BEATS.timeoutMs;
+}
+
+/** The flow's setup fields that follow the pace: the opening burst and the clock. */
+export function paceSetup(
+  placeId: string,
+  inRound: number,
+  round: number,
+): { openBurst: number; timeoutMs: number } {
+  return {
+    openBurst: inRound === 1 ? OPENING_BURST : 0,
+    timeoutMs: paceTimeoutMs(placeId, inRound, round),
+  };
+}
+

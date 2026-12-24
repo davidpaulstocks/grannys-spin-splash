@@ -11,6 +11,7 @@ import {
   FLINCH_MS,
   GLARE_MS,
   OPEN_TIMES,
+  WAVES_LEAD_MS,
   type OpenKind,
   type OpenTimes,
 } from './coldOpen.data';
@@ -140,9 +141,15 @@ export function hitOpen(s: OpenState): boolean {
   return true;
 }
 
-/** True until he turns to go: no wave is thrown while the warning holds the stage. */
+/** When the first wave may be thrown, ms on the warning's clock: just before he turns to go (`WAVES_LEAD_MS`), never before the fling. */
+export function wavesFromMs(t: OpenTimes): number {
+  const b = beatStarts(t);
+  return Math.max(b.fling, b.retreat - WAVES_LEAD_MS);
+}
+
+/** True until the first wave may come: no wave is thrown while the warning holds the stage. */
 export function holdsWaves(s: OpenState): boolean {
-  return s.ms < beatStarts(s.times).retreat;
+  return s.ms < wavesFromMs(s.times);
 }
 
 /**
