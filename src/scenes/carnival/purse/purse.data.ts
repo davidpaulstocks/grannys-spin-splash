@@ -89,4 +89,8 @@ export const GOLD_PIECES = {
   scale: { bar: [1.35, 1.05], bag: [0.86, 0.68] } as Readonly<
     Record<'bar' | 'bag', readonly [number, number]>
   >,
+  /** The same with the painted bits (`purseArt.data.ts`, once they are in): how tall, logical px. */
+  paintedPx: { bar: [34, 27], bag: [44, 35] } as Readonly<
+    Record<'bar' | 'bag', readonly [number, number]>
+  >,
 } as const;

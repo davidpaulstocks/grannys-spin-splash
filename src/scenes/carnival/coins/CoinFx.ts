@@ -10,6 +10,7 @@ import { BAKED_SCALE } from '../../../utils/bake';
 import { COIN_CAP } from '../carnival.data';
 import { COIN_HOME_AFTER, DEPTH_FX, makePool, type Particle } from '../fxPool';
 import { PURSE_ART, bakePurseArt } from '../purse/goldArt';
+import { PURSE_ART as PAINTED } from '../purse/purseArt.data';
 import type { PieceKind } from '../purse/goldPieces';
 import { GOLD_PIECES } from '../purse/purse.data';
 import { bakeCarnivalCoins, type CoinSet } from './carnCoinArt';
@@ -34,12 +35,13 @@ export class CoinFx {
   private readonly _home = new Map<Particle, { x: number; y: number; t: number }>();
 
   constructor(
-    scene: Phaser.Scene,
+    private readonly _scene: Phaser.Scene,
     private readonly _counter: () => { x: number; y: number },
     private readonly _arrive: () => void,
     /** Where coins taken leave from (the counter itself, when coins land somewhere else). */
     private readonly _from: () => { x: number; y: number } = _counter,
   ) {
+    const scene = _scene;
     this._set = bakeCarnivalCoins(scene);
     bakePurseArt(scene);
     const first = this._set.frames[0] ?? this._set.stack;
@@ -75,8 +77,13 @@ export class CoinFx {
     const pay = splitPayout(n);
     if (kind === 'coin') this._launch(this._coins, x, y, pay.singles, 1.15, 0.8);
     else {
-      const [s0, s1] = GOLD_PIECES.scale[kind];
-      this._launch(this._coins, x, y, pay.singles, s0, s1, PURSE_ART[kind]);
+      // The painted bar or bag once it is in (as the splurge's shower does), else the drawn one.
+      const art = kind === 'bar' ? PAINTED.goldBar : PAINTED.moneyBag;
+      const painted = this._scene.textures.exists(art.key);
+      const px = GOLD_PIECES.paintedPx[kind];
+      const k = 1 / (art.h * BAKED_SCALE);
+      const [s0, s1] = painted ? [px[0] * k, px[1] * k] : GOLD_PIECES.scale[kind];
+      this._launch(this._coins, x, y, pay.singles, s0, s1, painted ? art.key : PURSE_ART[kind]);
     }
     this._launch(this._big, x, y, pay.stacks, BIG_SCALE, BIG_SCALE * 0.8, this._set.stack);
     this._launch(this._big, x, y, pay.heaps, BIG_SCALE * 1.1, BIG_SCALE * 0.9, this._set.heap);

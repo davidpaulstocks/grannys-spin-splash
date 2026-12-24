@@ -15,7 +15,15 @@ import { view } from '../../../../utils/view';
 import { Sparkles } from '../../purse/Sparkles';
 import { bakeName, type BakedName } from './nameArt';
 import { GLINT, NAME } from './name.data';
-import { dockAlpha, flourishOf, nameDensity, slamAt, underPicture } from './nameRules';
+import {
+  dockAlpha,
+  flourishOf,
+  nameDensity,
+  namePlace,
+  slamAt,
+  type NameRoom,
+  type NameSide,
+} from './nameRules';
 
 const BURST = 'name-burst';
 const BURST_R = 200;
@@ -57,6 +65,10 @@ export class NameMark {
   private _phase: Phase = 'off';
   private _t = 0;
   private _scale = 1;
+  /** Held up, the name's size to fit beside the picture (`namePlace`). */
+  private _fit = 1;
+  /** The side of the picture chosen at the slam (kept while it is held up). */
+  private _side: NameSide | null = null;
   private _from: Pt = { x: 0, y: 0 };
   private _to: Pt = { x: 0, y: 0 };
   private _fromScale = 1;
@@ -124,6 +136,7 @@ export class NameMark {
     }
     if (!this._baked) return;
     this._phase = 'held';
+    this._side = null;
     this._t = 0;
     this._scale = 1;
     const fl = flourishOf(rank);
@@ -134,9 +147,15 @@ export class NameMark {
   }
 
   /** While held up: stays under the picture. */
+  /** What the name keeps clear of while held up (the driver sets it each frame). */
+  room: NameRoom = { rigTop: Infinity, hudBottom: -Infinity };
+
   ride(pic: { x: number; y: number; h: number }): void {
     if (this._phase !== 'held' || !this._baked) return;
-    this._to = this._clamp(underPicture(pic, this._baked.h), 1);
+    const place = namePlace(pic, this._baked.h, this.room, this._side);
+    this._side = place.side;
+    this._fit = place.scale;
+    this._to = this._clamp(place, place.scale);
   }
 
   /** The dive: shrinks to its docked size and travels to `dock` over `ms`. */
@@ -188,12 +207,12 @@ export class NameMark {
     let sy = 0;
     if (this._phase === 'held') {
       const s = slamAt(this._t);
-      this._scale = s.scale;
+      this._scale = s.scale * this._fit;
       rot = s.rot;
       // The slam never runs off the view: past what fits it stretches the other way (squash and stretch).
       const b = this._baked;
-      sx = Math.min(s.scale, Math.max(1, (view.width - 2 * EDGE_PX) / b.w));
-      sy = Math.min(s.scale, Math.max(1, (view.height - 2 * EDGE_PX) / b.h));
+      sx = Math.min(this._scale, Math.max(this._fit, (view.width - 2 * EDGE_PX) / b.w));
+      sy = Math.min(this._scale, Math.max(this._fit, (view.height - 2 * EDGE_PX) / b.h));
       at = this._clamp(this._to, sx);
     } else if (this._phase === 'travel') {
       const k = Math.min(1, this._t / this._travelMs);

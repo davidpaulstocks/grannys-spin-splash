@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { PURSE } from '../../src/scenes/carnival/purse/purse.data';
+import { CHEST_STATES, chestState } from '../../src/scenes/carnival/purse/purseArtLoad';
 import {
   bagLook,
   changedChars,
@@ -114,4 +115,24 @@ describe('the money row in the HUD', () => {
       expect(c.x + c.w).toBeLessThan(heartsRect(v, 4).x);
     });
   }
+});
+
+describe('the painted chest', () => {
+  it('swaps state by how full the bar is: shut, ajar, open, overflowing, overflowing with bars and a bag', () => {
+    expect([0, 0.19, 0.2, 0.44, 0.45, 0.69, 0.7, 0.89, 0.9, 1].map((s) => chestState(s))).toEqual([
+      0, 0, 1, 1, 2, 2, 3, 3, 4, 4,
+    ]);
+    expect(chestState(0.1, true)).toBe(CHEST_STATES.length - 1);
+  });
+  it('has five states on one canvas, so a swap never jumps', () => {
+    const sizes = new Set(CHEST_STATES.map((f) => `${f.w}x${f.h}`));
+    expect(sizes.size).toBe(1);
+    expect(CHEST_STATES.map((f) => f.key)).toEqual([
+      'purse_chest_1',
+      'purse_chest_2',
+      'purse_chest_3',
+      'purse_chest_4',
+      'purse_chest_5',
+    ]);
+  });
 });

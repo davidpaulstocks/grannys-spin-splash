@@ -5,7 +5,7 @@
  * a stand-in in the tests).
  */
 
-import { FLOURISH, NAME, NAME_TIME, type Flourish } from './name.data';
+import { FLOURISH, NAME, NAME_COMMON, NAME_TIME, type Flourish } from './name.data';
 
 /** The width of `text` set at font size `px`, with no letter spacing, logical px. */
 export type Measure = (text: string, px: number) => number;
@@ -167,6 +167,50 @@ export function underPicture(
   h: number,
 ): { x: number; y: number } {
   return { x: pic.x, y: pic.y + pic.h / 2 + NAME.belowPicturePx + h / 2 };
+}
+
+/** What the name must keep clear of while held up: the top of the launcher in Granny's hands and the HUD's bottom (y, px). */
+export interface NameRoom {
+  readonly rigTop: number;
+  readonly hudBottom: number;
+}
+
+/** Which side of the picture held up the name stands. */
+export type NameSide = 'under' | 'above';
+
+/**
+ * Where the name stands while the launcher is held up (`pic`: its centre and height), for a word `h`
+ * tall, and at what size: under the picture if that keeps it off the launcher in Granny's hands, else
+ * above the picture if that keeps it out of the HUD; when neither has room, on the roomier side, shrunk
+ * to fit (never under `NAME.fitMin`). It never covers the picture held up: that is the prize. `keep`
+ * holds the side chosen at the slam, so the picture's bob never flips it from one side to the other.
+ */
+export function namePlace(
+  pic: { readonly x: number; readonly y: number; readonly h: number },
+  h: number,
+  room: NameRoom,
+  keep: NameSide | null = null,
+): { x: number; y: number; scale: number; side: NameSide } {
+  const gap = NAME.belowPicturePx;
+  const bottom = pic.y + pic.h / 2 + gap;
+  const top = pic.y - pic.h / 2 - gap;
+  const below = room.rigTop - gap - bottom;
+  const above = top - (room.hudBottom + gap);
+  const under = keep ? keep === 'under' : below >= h || (above < h && below >= above);
+  const space = under ? below : above;
+  const scale = Math.min(1, Math.max(NAME.fitMin, space / h));
+  const half = (h * scale) / 2;
+  return {
+    x: pic.x,
+    y: under ? bottom + half : top - half,
+    scale,
+    side: under ? 'under' : 'above',
+  };
+}
+
+/** The lettering's colour for a rarity's colour `hex`: the commonest tier is warm orange (its Soft Slate read as grey). */
+export function nameColour(rarity: string, hex: string): string {
+  return rarity === 'common' ? NAME_COMMON : hex;
 }
 
 /** Its alpha `ms` after docking: whole for `stayMs`, then fading over `fadeMs`; 0 when gone. */

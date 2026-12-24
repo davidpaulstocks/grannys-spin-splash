@@ -17,6 +17,7 @@ import { PriceTag } from '../../purse/PriceTag';
 import { SPEND } from '../unlock.data';
 import { BOX_H, BOX_W, LABEL_H, LABEL_W, LID_H, PRESENT_ART, bakePresentArt } from './presentArt';
 import { dropAt, presentSwell } from './spendRules';
+import { PaintedGift } from './PaintedGift';
 
 /** A piece in flight after the burst (the lid, the bow, a shard), in the present's own px. */
 interface Flier {
@@ -38,6 +39,10 @@ export class Present {
   private readonly _pic: Phaser.GameObjects.Image;
   private readonly _shards: Phaser.GameObjects.Image[];
   private readonly _tag: PriceTag;
+  /** The painted present, when its pictures are in (else the drawn one shows). */
+  private readonly _gift: PaintedGift;
+  private readonly _drawn: Phaser.GameObjects.Image[];
+  private readonly _label: Phaser.GameObjects.Image;
   private _fliers: Flier[] = [];
   private _t = -1;
   private _burstMs = -1;
@@ -58,12 +63,9 @@ export class Present {
     const lidRibbon = img(PRESENT_ART.lidRibbon);
     this._ribbons = [bodyRibbon, lidRibbon];
     this._pic = _scene.make.image({ x: 0, y: 0, key: '__DEFAULT' }, false);
-    this._body = _scene.add.container(0, 0, [
-      img(PRESENT_ART.body),
-      bodyRibbon,
-      img(PRESENT_ART.label),
-      this._pic,
-    ]);
+    const drawnBody = img(PRESENT_ART.body);
+    this._label = img(PRESENT_ART.label);
+    this._body = _scene.add.container(0, 0, [drawnBody, bodyRibbon, this._label, this._pic]);
     const lidY = -BOX_H / 2 - LID_H / 2 + 8;
     this._lid = _scene.add.container(0, lidY, [img(PRESENT_ART.lid), lidRibbon]);
     this._bow = img(PRESENT_ART.bow).setPosition(0, lidY - LID_H / 2 - 18);
@@ -74,6 +76,8 @@ export class Present {
       .container(0, 0, [this._body, this._lid, this._bow, ...this._shards])
       .setDepth(SPEND.depth)
       .setVisible(false);
+    this._gift = new PaintedGift(_scene, this._body, this._root);
+    this._drawn = [drawnBody, bodyRibbon, this._bow];
     this._tag = new PriceTag(_scene);
     this._tag.box.setDepth(SPEND.depth + 1).setVisible(false);
   }
@@ -109,6 +113,12 @@ export class Present {
       .setAlpha(1);
     this._body.setAlpha(1).setScale(1).setPosition(0, 0);
     for (const s of this._shards) s.setTint(colour).setVisible(false);
+    const painted = this._gift.use();
+    for (const o of this._drawn) o.setVisible(!painted);
+    this._lid.setVisible(!painted);
+    const l = painted ? this._gift.labelAt : { x: 0, y: 0 };
+    this._label.setPosition(l.x, l.y);
+    this._pic.setPosition(l.x, l.y);
     if (this._scene.textures.exists(picKey)) {
       this._pic.setTexture(picKey).setVisible(true);
       const f = Math.min((LABEL_W - 18) / this._pic.width, (LABEL_H - 16) / this._pic.height);
@@ -139,10 +149,13 @@ export class Present {
     this._burstMs = 0;
     const s = this._scale;
     const top = { x: this._at.x, y: this._at.y - (BOX_H / 2) * s };
-    this._fliers = [
-      { obj: this._lid, vx: -260 - Math.random() * 120, vy: -1100, spin: -9 },
-      { obj: this._bow, vx: 320 + Math.random() * 120, vy: -1300, spin: 11 },
-    ];
+    this._gift.burst();
+    this._fliers = this._gift.on
+      ? [{ obj: this._gift.lid, vx: (Math.random() - 0.5) * 300, vy: -1250, spin: -5 }]
+      : [
+          { obj: this._lid, vx: -260 - Math.random() * 120, vy: -1100, spin: -9 },
+          { obj: this._bow, vx: 320 + Math.random() * 120, vy: -1300, spin: 11 },
+        ];
     this._shards.forEach((sh, i) => {
       const a = -Math.PI / 2 + (i - (this._shards.length - 1) / 2) * 0.5;
       sh.setVisible(true)

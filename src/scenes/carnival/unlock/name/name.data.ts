@@ -31,8 +31,10 @@ export const NAME = {
   extrudeCap: { x: 0.06, y: 0.08 },
   /** The gloss: a soft white oval at each letter's upper left. */
   glossAlpha: 0.55,
-  /** Under the launcher held up, this far below its picture. */
+  /** Under (or above) the launcher held up, this far from its picture. */
   belowPicturePx: 6,
+  /** Squeezed between the picture and the launcher in hand or the HUD, it shrinks no smaller than this. */
+  fitMin: 0.55,
   /** Docked during the dive at this share of its size (never wider than the ribbon's dock allows). */
   dockScale: 0.55,
   /** Over the picture held up (61), under the brackets (66) and the aim (70), as the ribbon was. */
@@ -107,6 +109,9 @@ export const RAINBOW: readonly string[] = [
   '#6B5BD5',
   '#B55BD5',
 ];
+
+/** The commonest tier's lettering: warm orange from a cream top (its rarity colour, Soft Slate, read as grey). */
+export const NAME_COMMON = '#FF9A3C';
 
 /** The top of every face (Cloud). */
 export const FACE_TOP = '#F5F2E8';

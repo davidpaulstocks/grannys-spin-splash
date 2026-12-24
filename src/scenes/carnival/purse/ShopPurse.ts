@@ -13,7 +13,6 @@
 
 import Phaser from 'phaser';
 
-import { LOW_POWER } from '../../../config';
 import { saveManager } from '../../../systems/SaveManager';
 import { BAKED_SCALE } from '../../../utils/bake';
 import { COLOUR_HEX } from '../../../utils/colour';
@@ -31,12 +30,16 @@ import { spendCues } from '../unlock/spendCues';
 import { BAG_DRAWN_H, PURSE_ART, bakePurseArt } from './goldArt';
 import { pieceKind } from './goldPieces';
 import { NextTarget } from './NextTarget';
-import { NEXT, PURSE, TAG } from './purse.data';
+import { PourFx } from './PourFx';
+import { PURSE, TAG } from './purse.data';
 import type { PurseLink } from './purseLink';
 import { bagLook, drainShare, easeToward, moneyText, readyPulse, rollDown } from './purseRules';
 import { PriceTag } from './PriceTag';
 import { RollingNumber } from './RollingNumber';
 import { Sparkles } from './Sparkles';
+import { CHEST_PX, PurseChest } from './PurseChest';
+import { PURSE_ART as PAINTED } from './purseArt.data';
+import { PURSE_ART_DELAY_MS, chestState, fetchPurseArt } from './purseArtLoad';
 
 /** A spend under way: when it began (the purse's clock), the number before and after, the bar's leftover. */
 interface Spend {
@@ -56,6 +59,9 @@ export class ShopPurse implements PurseLink {
   private readonly _tag: PriceTag;
   private readonly _minus: RollingNumber;
   private readonly _glints: Sparkles;
+  /** The painted chest (drawn bag until it is in), and the small chest on the "-price". */
+  private readonly _chest: PurseChest;
+  private readonly _minusIcon: Phaser.GameObjects.Image;
   private _shown: number;
   private _refresh = 0;
   private _age = 0;
@@ -65,8 +71,7 @@ export class ShopPurse implements PurseLink {
   private _spend: Spend | null = null;
   /** The next target's entrance after a staged purchase (the ring empty, then the pop, the tag, the pour). */
   private readonly _next = new NextTarget();
-  private _pouring = false;
-  private _pourGlintIn = 0;
+  private readonly _pour: PourFx;
   private _price = 0;
   /** When the last "-price" popped (the purse's clock). */
   private _minusAt = -Infinity;
@@ -98,6 +103,11 @@ export class ShopPurse implements PurseLink {
       .setVisible(false)
       .setRotation(SPEND.tilt);
     this._glints = new Sparkles(scene, 8, d + 1);
+    this._pour = new PourFx(_h.fx, this._glints);
+    this._chest = new PurseChest(scene, d);
+    this._minusIcon = scene.make.image({ x: -24, y: 0, key: '__DEFAULT' }, false).setVisible(false);
+    this._minus.box.add(this._minusIcon);
+    scene.time.delayedCall(PURSE_ART_DELAY_MS, () => fetchPurseArt(scene));
     this._shown = _h.pieces.state.gold;
     const fx = _h.fx;
     fx.coinHome = () => (this._fade > 0.5 ? this.point() : null);
@@ -140,6 +150,13 @@ export class ShopPurse implements PurseLink {
     if (staged) this._next.bought(this._age);
     const p = purseLayout(view);
     this._minus.set(`-${moneyText(price)}`);
+    const icon = PAINTED.chestIcon;
+    if (this._h.scene.textures.exists(icon.key))
+      this._minusIcon
+        .setTexture(icon.key)
+        .setScale(30 / icon.h)
+        .setPosition(this._minus.width + 18, 0)
+        .setVisible(true);
     this._minusAt = this._age;
     this._minus.box.setVisible(true).setPosition(p.numberX, p.y).setAlpha(1);
     return staged;
@@ -156,6 +173,7 @@ export class ShopPurse implements PurseLink {
     // While it pays it stays, even for the last launcher (no next one to save for afterwards).
     const on = (next !== null || this._spend !== null) && this._fade > 0;
     for (const o of [this._bag, ...this._peek, this._num.box]) o.setVisible(on);
+    if (!on) this._chest.hide();
     this._next.step(this._age, this._prize.showing);
     this._tag.box.setVisible(on && next !== null && this._next.tag(this._age).on);
     this._minusFrame();
@@ -194,13 +212,24 @@ export class ShopPurse implements PurseLink {
     const pour = this._next.pour(this._age);
     // After a purchase the bag takes its girth back as the leftover pours into the bar.
     const share = held * pour;
-    this._pourFx(dtMs, held, pour);
+    this._pour.update(dtMs, held, pour);
     const s = this._spend;
     const pay = s ? (this._age - s.at - SPEND.rollFromMs) / SPEND.rollMs : -1;
     const look = bagLook(share, this._age, this._sinceCoin, ready && !s, pay);
     const pulse = ready && !s ? readyPulse(this._age) : 1;
     const base = (BAKED_SCALE * PURSE.bagPx) / BAG_DRAWN_H;
     const f = this._fade;
+    // The painted chest grows by changing state, so it takes the bag's jiggle and shake but not its bulge.
+    const still = bagLook(0, this._age, this._sinceCoin, ready && !s, pay);
+    const chestLook = { sx: still.sx * pulse, sy: still.sy * pulse, rot: still.rot };
+    const painted = this._chest.paint(
+      p.bagX,
+      p.y + CHEST_PX / 2 - 2,
+      chestState(share, ready && !s),
+      chestLook,
+      f,
+    );
+    this._bag.setVisible(!painted && f > 0);
     this._bag
       .setPosition(p.bagX, p.y + PURSE.bagPx * 0.12)
       .setScale(base * look.sx * pulse, base * look.sy * pulse)
@@ -208,7 +237,7 @@ export class ShopPurse implements PurseLink {
       .setAlpha(f);
     const mouth = p.y - PURSE.bagPx * 0.5 * look.sy;
     this._peek.forEach((c, i) => {
-      c.setVisible(look.peek && f > 0)
+      c.setVisible(look.peek && f > 0 && !painted)
         .setPosition(
           p.bagX + (i ? 7 : -6),
           mouth - (i ? 2 : 5) + Math.sin(this._age / 90 + i) * 1.5,
@@ -232,23 +261,6 @@ export class ShopPurse implements PurseLink {
     }
   }
 
-  /** The leftover pouring into the bar: coins leave the bag as it starts, a sparkle rides the gold's edge. */
-  private _pourFx(dtMs: number, held: number, pour: number): void {
-    if (pour <= 0 || pour >= 1 || held <= 0) {
-      this._pouring = false;
-      return;
-    }
-    const l = launcherLayout(view);
-    if (!this._pouring) {
-      this._pouring = true;
-      const n = LOW_POWER ? Math.ceil(NEXT.coins / 2) : NEXT.coins;
-      this._h.fx.coinsFromCounter(l.barLeft + l.barW * held, l.barY, n);
-    }
-    if ((this._pourGlintIn -= dtMs) > 0) return;
-    this._pourGlintIn = NEXT.glintEveryMs;
-    this._glints.put(l.barLeft + l.barW * held * pour, l.barY, 1, NEXT.pourMs);
-  }
-
   /** The "-price" out of the purse: it pops, rises and is gone. */
   private _minusFrame(): void {
     const m = this._minus.box;
@@ -269,6 +281,7 @@ export class ShopPurse implements PurseLink {
     this._shop.purse = null;
     if (this._h.fx.pieceKind) this._h.fx.pieceKind = null;
     for (const o of [this._bag, ...this._peek]) o.destroy();
+    this._chest.destroy();
     this._num.destroy();
     this._tag.destroy();
     this._minus.destroy();
