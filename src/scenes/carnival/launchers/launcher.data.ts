@@ -2,7 +2,7 @@
 
 import { LAUNCHER_CATALOG, builtPayloadOf } from './catalogRules';
 import type { Archetype, LauncherId } from './launcher.types';
-import { PAY_BUILT_PAYLOADS } from './payloads/payBuilt';
+import { LAST_LAUNCHER_PAYLOAD, PAY_BUILT_PAYLOADS } from './payloads/payBuilt';
 import { PAY_ARCHETYPES } from './payloads/payloadArchetypes';
 
 export const ARCHETYPES: Readonly<Record<LauncherId, Archetype>> = {
@@ -181,12 +181,16 @@ export const LAUNCHER_BY_GUN: Readonly<Record<string, LauncherId>> = {
   ...Object.fromEntries(LAUNCHER_CATALOG.map((r) => [r.id, builtPayloadOf(r.id)])),
 };
 
-/** The same with the `pay` arm on: a volley, cluster, roller or mega launcher throws its own payload. */
+/**
+ * The same with the `pay` arm on: a launcher whose payload the arm builds throws its own, and the last
+ * launcher on the ladder (the Macaron Blaster) throws the last launcher's own payload.
+ */
 export const LAUNCHER_BY_GUN_PAY: Readonly<Record<string, LauncherId>> = {
   ...LAUNCHER_BY_GUN,
   ...Object.fromEntries(
     LAUNCHER_CATALOG.map((r) => [r.id, builtPayloadOf(r.id, PAY_BUILT_PAYLOADS)]),
   ),
+  [LAUNCHER_CATALOG[LAUNCHER_CATALOG.length - 1]?.id ?? '']: LAST_LAUNCHER_PAYLOAD,
 };
 
 /** Rarity rank (common 0 .. ultimate 8) to a stage 0..3: how far up the ladder a blaster stands. */

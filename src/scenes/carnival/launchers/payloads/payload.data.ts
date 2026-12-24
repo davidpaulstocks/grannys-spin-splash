@@ -121,10 +121,10 @@ export const AREA_ONCE_BUILT: readonly PayloadId[] = [
   'vortex',
 ];
 /**
- * Payloads that never need a slow engine's splash once built: a seeker's darts each take a creature of
- * their own, and a boomerang ends in Granny's hands.
+ * Payloads that never need a slow engine's splash once built (with the arm on): a seeker's darts each
+ * take a creature of their own, a boomerang ends in Granny's hands, and a rapid walks a line (round 3).
  */
-export const SURE_ONCE_BUILT: readonly PayloadId[] = ['seeker', 'boomerang'];
+export const SURE_ONCE_BUILT: readonly PayloadId[] = ['seeker', 'boomerang', 'rapid'];
 
 /** The landing rings the preview shows at most (a volley of nine has eight beside the reticle). */
 export const PAY_PREVIEW_RINGS = 10;

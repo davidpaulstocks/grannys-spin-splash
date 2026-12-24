@@ -1,9 +1,9 @@
 /**
  * The preview's marks for the phase-2 payloads (`pay` arm), shown by `PayMarks`: brackets on a seeker's
  * fourth and fifth creatures (the lock-on brackets the first three), a geyser's faint columns up to the
- * top of the field, a sticky blob's dashed rim as wide as it catches, and a boomerang's D-shaped loop
- * as dots marching the way it will fly (still on a slow phone). Baked pictures in small pools; nothing
- * is traced per frame.
+ * top of the field, a sticky blob's dashed rim as wide as it catches, a boomerang's D-shaped loop as
+ * dots marching the way it will fly (still on a slow phone), and (round 3) a walking rapid's short
+ * dotted line beyond the ring. Baked pictures in small pools; nothing is traced per frame.
  */
 
 import type Phaser from 'phaser';
@@ -35,6 +35,9 @@ const MARKS = {
   marchPxS: LOW_POWER ? 0 : 70,
   /** No dots this close to the launcher at either end of the loop, px (they would sit on Granny's hands). */
   clearPx: 46,
+  /** A walking rapid's line: dots this far apart, none inside the ring at its start, px. */
+  walkGapPx: 15,
+  walkClearPx: 14,
   /** A bracket's arm against its box: as the lock-on sizes them. */
   armPerHalf: 1 / 46,
   armMin: 0.8,
@@ -89,7 +92,26 @@ export class PayMarks2 {
         .setVisible(true);
       return;
     }
+    if (m.kind === 'walk') return this._walk(m.points, tint, alpha);
     this._loop(m.points, tint, alpha);
+  }
+
+  /** A walking rapid's line, from just outside the ring at the aimed spot to its last bomb. */
+  private _walk(points: readonly { x: number; y: number }[], tint: number, alpha: number): void {
+    const from = points[0];
+    const to = points[points.length - 1];
+    if (!from || !to) return;
+    const march = (this._scene.time.now / 1000) * MARKS.marchPxS;
+    const { beads } = beadsAlong([from, to], MARKS.walkGapPx, -march, MARKS.dots);
+    let i = 0;
+    for (const p of beads) {
+      if (p.d < MARKS.walkClearPx) continue;
+      this._dots[i++]
+        ?.setPosition(p.x, p.y)
+        .setTint(tint)
+        .setAlpha(MARKS.dotAlpha * alpha)
+        .setVisible(true);
+    }
   }
 
   private _brackets(extra: readonly LockTarget[], alpha: number): void {

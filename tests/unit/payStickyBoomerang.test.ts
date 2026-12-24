@@ -104,8 +104,8 @@ describe('the sticky blob', () => {
   });
 
   it('reaches 70 px grown as a splash is, flies over everything and stops where it lands', () => {
-    const early = launcherFor(facts('chicken_egg_blaster', 0), true);
-    const late = launcherFor(facts('honey_hive_hurler', 6), true);
+    const early = launcherFor(facts('chicken_egg_blaster', 0), true, false);
+    const late = launcherFor(facts('honey_hive_hurler', 6), true, false);
     expect(early.id).toBe('sticky');
     expect(early.catchPx).toBeGreaterThanOrEqual(STICKY.catchPx);
     expect(late.catchPx ?? 0).toBeGreaterThan(early.catchPx ?? 0);

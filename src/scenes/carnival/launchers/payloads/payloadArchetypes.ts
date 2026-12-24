@@ -6,6 +6,7 @@
  */
 
 import type { Archetype } from '../launcher.types';
+import { MACARON } from './payload3.data';
 
 const QUIET: Omit<Archetype, 'id' | 'label'> = {
   pullScale: 1,
@@ -84,7 +85,27 @@ export const PAY_ARCHETYPES = {
   sticky: { ...QUIET, id: 'sticky', label: 'Sticky', drawMs: 250, speed: 0.9, size: 1.1, shake: 1 },
   // Out and home on a loop through everything, caught at the launcher.
   boomerang: { ...QUIET, id: 'boomerang', label: 'Boomerang', drawMs: 150, size: 1.15 },
+  // Round 3, the last launcher's own: a volley whose every macaron bursts into small ones where it lands.
+  macaron: {
+    ...QUIET,
+    id: 'macaron',
+    label: 'Macaron',
+    pullScale: 1.1,
+    drawMs: 400,
+    speed: 0.9,
+    size: 0.9,
+    splash: MACARON.splashPx,
+    shake: 3,
+  },
 } as const satisfies Record<
-  'volley' | 'cluster' | 'roller' | 'mega' | 'seeker' | 'geyser' | 'sticky' | 'boomerang',
+  | 'volley'
+  | 'cluster'
+  | 'roller'
+  | 'mega'
+  | 'seeker'
+  | 'geyser'
+  | 'sticky'
+  | 'boomerang'
+  | 'macaron',
   Archetype
 >;

@@ -36,6 +36,8 @@ export const AUTO_CADENCE_BY_LAUNCHER: Readonly<Record<LauncherId, number>> = {
   geyser: 600,
   sticky: 560,
   boomerang: 700,
+  // The last launcher's volley of small clusters, as heavy as a mega.
+  macaron: 700,
 };
 
 /** A volley (rapid, twin bombs) must be over this long before the next automatic one begins, ms. */
@@ -55,9 +57,14 @@ export const AUTO_PULL_REST = 0.03;
 /** How far outside a creature's (or prize's, or the lit cage's) hit circle the cursor may be and still throw by itself, px. */
 export const AUTO_REACH_PAD_PX = 50;
 
-/** The automatic beat for a launcher, ms: its own rhythm, slow enough for its whole volley to land. */
-export function autoCadenceMs(spec: Pick<LauncherSpec, 'id' | 'burst' | 'burstGapMs'>): number {
-  const own = AUTO_CADENCE_BY_LAUNCHER[spec.id] ?? AUTO_CADENCE_MS;
+/**
+ * The automatic beat for a launcher, ms: its own rhythm (quicker by its reload multiple, the `pay`
+ * arm's ladder floor), slow enough for its whole volley to land.
+ */
+export function autoCadenceMs(
+  spec: Pick<LauncherSpec, 'id' | 'burst' | 'burstGapMs' | 'reloadMul'>,
+): number {
+  const own = (AUTO_CADENCE_BY_LAUNCHER[spec.id] ?? AUTO_CADENCE_MS) * (spec.reloadMul ?? 1);
   const volley = Math.max(0, spec.burst - 1) * spec.burstGapMs;
   return Math.max(own, volley > 0 ? volley + AUTO_VOLLEY_TAIL_MS : 0);
 }

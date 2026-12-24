@@ -57,6 +57,8 @@ export const FORMATION_BY_LAUNCHER: Readonly<Record<LauncherId, Row>> = {
   geyser: { shape: 'column', wide: 3, tall: 4, spacing: 1.05 },
   sticky: { shape: 'cluster', wide: 6, tall: 5, spacing: 0.95 },
   boomerang: { shape: 'row', wide: 5, tall: 4, spacing: 1.15 },
+  // The last launcher's row of small clusters wants the biggest crowd.
+  macaron: { shape: 'cluster', wide: 6, tall: 5, spacing: 0.95 },
 };
 
 /** The group for launcher `id` in an upright or a sideways view. */

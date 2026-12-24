@@ -31,7 +31,7 @@ export const BUILT_PAYLOADS: readonly LauncherId[] = [
 ];
 
 /** What a payload not yet built falls back to (section 3.6: volley to triple, cluster to wide, ...). */
-export const PAYLOAD_FALLBACK: Readonly<Record<PayloadId, LauncherId>> = {
+export const PAYLOAD_FALLBACK: Readonly<Record<PayloadId, PayloadId & LauncherId>> = {
   bomb: 'bomb',
   lobber: 'lobber',
   triple: 'triple',

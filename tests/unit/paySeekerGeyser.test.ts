@@ -112,14 +112,14 @@ describe('the seeker', () => {
     expect(single.darts).toBeUndefined();
   });
 
-  it('throws 3, 4, then 5 darts by stage (never fewer than the triple’s fan), a catalogue count only when higher', () => {
+  it('throws 3, 4, then 5 darts by stage (never fewer than the triple’s fan), a catalogue count only when higher (before the floor)', () => {
     expect(SEEKER.countByStage).toEqual([3, 4, 5, 5]);
-    expect(launcherFor(facts('snake_blaster', 0), true).count).toBe(3); // its row says 2
-    expect(launcherFor(facts('snake_blaster', 2), true).count).toBe(4);
-    expect(launcherFor(facts('rocket_ship_soaker', 0), true).count).toBe(5); // its row says 5
-    const late = launcherFor(facts('rocket_ship_soaker', 6), true);
+    expect(launcherFor(facts('snake_blaster', 0), true, false).count).toBe(3); // its row says 2
+    expect(launcherFor(facts('snake_blaster', 2), true, false).count).toBe(4);
+    expect(launcherFor(facts('rocket_ship_soaker', 0), true, false).count).toBe(5); // its row says 5
+    const late = launcherFor(facts('rocket_ship_soaker', 6), true, false);
     expect(late.splash).toBeGreaterThan(0);
-    expect(launcherFor(facts('snake_blaster', 2), true).splash).toBe(0);
+    expect(launcherFor(facts('snake_blaster', 2), true, false).splash).toBe(0);
   });
 
   it('lets its darts leave a gap apart, each with its creature, only the first with a throw’s sound', () => {
@@ -209,14 +209,23 @@ describe('the geyser', () => {
   });
 
   it('grows its columns and their time by stage, a catalogue count of three winning', () => {
-    expect(launcherFor(facts('whale_wallop', 0), true)).toMatchObject({ count: 1, columnS: 1.2 });
-    expect(launcherFor(facts('whale_wallop', 2), true)).toMatchObject({ count: 1, columnS: 1.6 });
-    expect(launcherFor(facts('whale_wallop', 6), true)).toMatchObject({ count: 3, columnS: 2 });
-    expect(launcherFor(facts('triceratops_tank', 0), true).count).toBe(3);
+    expect(launcherFor(facts('whale_wallop', 0), true, false)).toMatchObject({
+      count: 1,
+      columnS: 1.2,
+    });
+    expect(launcherFor(facts('whale_wallop', 2), true, false)).toMatchObject({
+      count: 1,
+      columnS: 1.6,
+    });
+    expect(launcherFor(facts('whale_wallop', 6), true, false)).toMatchObject({
+      count: 3,
+      columnS: 2,
+    });
+    expect(launcherFor(facts('triceratops_tank', 0), true, false).count).toBe(3);
     // Its burst at the foot is as wide as the wide splash it stands in for.
     const wide = launcherFor(facts('whale_wallop', 2), false);
     expect(wide.id).toBe('wide');
-    expect(launcherFor(facts('whale_wallop', 2), true).splash).toBe(wide.splash);
+    expect(launcherFor(facts('whale_wallop', 2), true, false).splash).toBe(wide.splash);
   });
 
   it('burrows: it flies over everything, and its splash and thump wait for the eruption', () => {

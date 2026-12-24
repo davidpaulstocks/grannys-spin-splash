@@ -20,6 +20,7 @@ import {
 } from '../../src/scenes/carnival/launchers/launcher.data';
 import { launcherFor, launcherIdFor } from '../../src/scenes/carnival/launchers/launcherRules';
 import {
+  LAST_LAUNCHER_PAYLOAD,
   PAY_BUILT_PAYLOADS,
   PAY_PAYLOADS,
   builtFor,
@@ -48,11 +49,13 @@ describe('the catalogue switches the eight payloads on behind the arm', () => {
     expect(new Set(Object.values(LAUNCHER_BY_GUN)).size).toBe(8);
   });
 
-  it('with the arm on a launcher of any of the eight throws its own', () => {
+  it('with the arm on a launcher of any of the eight throws its own, the last launcher the last’s own', () => {
     expect(PAY_BUILT_PAYLOADS).toEqual([...BUILT_PAYLOADS, ...PAY_PAYLOADS]);
+    const last = LAUNCHER_CATALOG[LAUNCHER_CATALOG.length - 1]?.id;
+    expect(last).toBe('macaron_blaster');
     for (const r of LAUNCHER_CATALOG) {
       const own = (PAY_PAYLOADS as readonly string[]).includes(r.payload);
-      const want = own ? r.payload : builtPayloadOf(r.id);
+      const want = r.id === last ? LAST_LAUNCHER_PAYLOAD : own ? r.payload : builtPayloadOf(r.id);
       expect(LAUNCHER_BY_GUN_PAY[r.id], r.id).toBe(want);
       expect(launcherIdFor(r.id, true), r.id).toBe(want);
       expect(ARCHETYPES[want as LauncherId], r.id).toBeDefined();
@@ -65,7 +68,9 @@ describe('the catalogue switches the eight payloads on behind the arm', () => {
     expect(launcherIdFor('banana_blaster', true)).toBe('boomerang');
     expect(launcherIdFor('snake_blaster', true)).toBe('seeker');
     expect(launcherIdFor('chicken_egg_blaster', true)).toBe('sticky');
-    expect(new Set(Object.values(LAUNCHER_BY_GUN_PAY)).size).toBe(16);
+    expect(launcherIdFor('macaron_blaster', true)).toBe('macaron');
+    expect(launcherIdFor('macaron_blaster')).toBe('triple'); // its volley's fallback, with the arm off
+    expect(new Set(Object.values(LAUNCHER_BY_GUN_PAY)).size).toBe(17);
   });
 
   it('keeps phase 2 on its fallbacks with the arm off', () => {
