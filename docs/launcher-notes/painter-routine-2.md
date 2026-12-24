@@ -10,12 +10,12 @@ Only what is new against `docs/launcher-notes/painter-routine.md` (batch P0a). E
 
 ## Output sizes by aspect
 
-| Aspect chosen | Input | Output |
-| --- | --- | --- |
-| 1:1 | style picture 2336x1752 | 2048x2048 |
-| 4:3 | 2048x2048 | 2304x1728 |
-| 3:4 | 1878x2112 card (rig) or a 1728x2304 rig (edit) | 1728x2304 |
-| default (not touched) | 768x864 (8:9 gate-six cell) | **1876x2112**: Gemini enlarges the input about 2.44 times and keeps its shape |
+| Aspect chosen         | Input                                          | Output                                                                        |
+| --------------------- | ---------------------------------------------- | ----------------------------------------------------------------------------- |
+| 1:1                   | style picture 2336x1752                        | 2048x2048                                                                     |
+| 4:3                   | 2048x2048                                      | 2304x1728                                                                     |
+| 3:4                   | 1878x2112 card (rig) or a 1728x2304 rig (edit) | 1728x2304                                                                     |
+| default (not touched) | 768x864 (8:9 gate-six cell)                    | **1876x2112**: Gemini enlarges the input about 2.44 times and keeps its shape |
 
 So an edit of an old 768x864 frame comes back larger than that frame. The cutter has to scale the new frames to the old one's canvas, or the old frame up to the new frames' canvas.
 

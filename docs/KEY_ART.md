@@ -6,16 +6,16 @@ The owner's request: every piece of key art that shows Granny with the OLD WATER
 
 A plain build always starts in the Carnival and can reach only the Carnival, its pause card and the Line-Up; Home, Shop, Map, Show and Results are test-link screens.
 
-| Picture | Shows the old gun? | Where it is seen | Decision |
-| --- | --- | --- | --- |
-| `thumbnails/thumbnail-square-draft.png` (1024 square) | Yes: Granny with the Rainbow Rocket | **The live Poki thumbnail** | **Repaint** (below) |
-| `public/loading/loading_wide.webp` (1680x720), `loading_tall.webp` (900x1600) | Yes: Granny with a super-soaker among the animal band | Every launch, and between worlds | **Edit**: the gun becomes the slingshot, nothing else changes |
-| `thumbnails/thumbnail-static.png`, `thumbnail-animated.webm` (512x384) | Yes: a recording of the retired gig game | Not in the game; no record of an upload | Retire; a storyboard for a new loop is below |
-| `thumbnails/candidates/D-wide-1280x720.png` | Yes (the old rear-view rig) | Never uploaded | Drop |
-| The six grannies' `front`, `back`, `back_firing` poses | No pose has a gun painted in (the gun was always a separate sprite) | The Carnival shows only `classic/front.webp` (the loading bar) and the chosen granny's `back.webp` (the tiny Granny on giants) | **No repaint** |
-| `public/sprites/guns/*/0.webp` (side-on blasters) | The gun alone | Line-Up, prize and gold bar, for launchers not yet repainted | Replaced launcher by launcher as the cards land |
-| `public/sprites/rig/*.webp` (old rear-view rigs) | Yes | No plain-build screen | Leave |
-| Wordmark, coin, hint hand, win and pause cards | No | | Leave |
+| Picture                                                                       | Shows the old gun?                                                  | Where it is seen                                                                                                               | Decision                                                      |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| `thumbnails/thumbnail-square-draft.png` (1024 square)                         | Yes: Granny with the Rainbow Rocket                                 | **The live Poki thumbnail**                                                                                                    | **Repaint** (below)                                           |
+| `public/loading/loading_wide.webp` (1680x720), `loading_tall.webp` (900x1600) | Yes: Granny with a super-soaker among the animal band               | Every launch, and between worlds                                                                                               | **Edit**: the gun becomes the slingshot, nothing else changes |
+| `thumbnails/thumbnail-static.png`, `thumbnail-animated.webm` (512x384)        | Yes: a recording of the retired gig game                            | Not in the game; no record of an upload                                                                                        | Retire; a storyboard for a new loop is below                  |
+| `thumbnails/candidates/D-wide-1280x720.png`                                   | Yes (the old rear-view rig)                                         | Never uploaded                                                                                                                 | Drop                                                          |
+| The six grannies' `front`, `back`, `back_firing` poses                        | No pose has a gun painted in (the gun was always a separate sprite) | The Carnival shows only `classic/front.webp` (the loading bar) and the chosen granny's `back.webp` (the tiny Granny on giants) | **No repaint**                                                |
+| `public/sprites/guns/*/0.webp` (side-on blasters)                             | The gun alone                                                       | Line-Up, prize and gold bar, for launchers not yet repainted                                                                   | Replaced launcher by launcher as the cards land               |
+| `public/sprites/rig/*.webp` (old rear-view rigs)                              | Yes                                                                 | No plain-build screen                                                                                                          | Leave                                                         |
+| Wordmark, coin, hint hand, win and pause cards                                | No                                                                  |                                                                                                                                | Leave                                                         |
 
 ## 1. The Poki square thumbnail
 

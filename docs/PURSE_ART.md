@@ -8,19 +8,19 @@ A fat, rounded pirate treasure chest of warm reddish-brown wood, thick polished 
 
 ## The files (all in `public/sprites/ui/purse/`, fetched on demand; the HUD keeps a baked fallback)
 
-| File | What | Size on disk | Cap |
-| --- | --- | --- | --- |
-| `chest_1.webp` | Closed and latched | all five on ONE common canvas, 320 px wide (the chest's body in the same place in each, so a swap does not jump; the canvas has room for state 5's bars and bag) | 30 KB each |
-| `chest_2.webp` | Lid ajar, a gold glow and coin edges in the gap | | |
-| `chest_3.webp` | Open and brimming with coins | | |
-| `chest_4.webp` | Overflowing: coins piled high and spilling down the front and sides | | |
-| `chest_5.webp` | Overflowing, with a stack of gold bars at its left and a money bag at its right | | |
-| `chest_icon.webp` | The same chest as a bold, simple icon (open, heaped with gold) | 96 px wide | 6 KB |
-| `coin_stack.webp` | A stack of plain gold coins with two loose ones | 128 px on its longest side | 8 KB |
-| `gold_bar.webp` | One fat gold bar | 128 px | 8 KB |
-| `money_bag.webp` | A plain cream cloth bag tied with a red cord, coins peeping out | 128 px | 8 KB |
-| `gift_closed.webp` | The splurge present: a chunky pink box, gold ribbon, a big gold bow | 256 px wide | 20 KB |
-| `gift_lid.webp`, `gift_base.webp` | The present burst open, as two pieces on the closed present's canvas scale: the lid with its bow, and the open box glowing inside | cut from one "bursting" picture | 14 KB each |
+| File                              | What                                                                                                                              | Size on disk                                                                                                                                                     | Cap        |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `chest_1.webp`                    | Closed and latched                                                                                                                | all five on ONE common canvas, 320 px wide (the chest's body in the same place in each, so a swap does not jump; the canvas has room for state 5's bars and bag) | 30 KB each |
+| `chest_2.webp`                    | Lid ajar, a gold glow and coin edges in the gap                                                                                   |                                                                                                                                                                  |            |
+| `chest_3.webp`                    | Open and brimming with coins                                                                                                      |                                                                                                                                                                  |            |
+| `chest_4.webp`                    | Overflowing: coins piled high and spilling down the front and sides                                                               |                                                                                                                                                                  |            |
+| `chest_5.webp`                    | Overflowing, with a stack of gold bars at its left and a money bag at its right                                                   |                                                                                                                                                                  |            |
+| `chest_icon.webp`                 | The same chest as a bold, simple icon (open, heaped with gold)                                                                    | 96 px wide                                                                                                                                                       | 6 KB       |
+| `coin_stack.webp`                 | A stack of plain gold coins with two loose ones                                                                                   | 128 px on its longest side                                                                                                                                       | 8 KB       |
+| `gold_bar.webp`                   | One fat gold bar                                                                                                                  | 128 px                                                                                                                                                           | 8 KB       |
+| `money_bag.webp`                  | A plain cream cloth bag tied with a red cord, coins peeping out                                                                   | 128 px                                                                                                                                                           | 8 KB       |
+| `gift_closed.webp`                | The splurge present: a chunky pink box, gold ribbon, a big gold bow                                                               | 256 px wide                                                                                                                                                      | 20 KB      |
+| `gift_lid.webp`, `gift_base.webp` | The present burst open, as two pieces on the closed present's canvas scale: the lid with its bow, and the open box glowing inside | cut from one "bursting" picture                                                                                                                                  | 14 KB each |
 
 `tools/launcherkit/out/purse.json` records each picture's pixel size, the common chest canvas, where the chest's body sits on it (so a HUD can anchor on the body, not on the canvas), and where the lid and base sit on the closed present.
 

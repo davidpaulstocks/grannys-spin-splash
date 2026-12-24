@@ -48,32 +48,148 @@ The result still has hands and forearms at about 40% of the height (the spec say
 ## Snippets that saved time (paste into `javascript_tool`)
 
 File-input catcher (once per page load; stops the native picker and lets `file_upload` hand the file over):
+
 ```js
-window.__caught = window.__caught || []; if (!window.__origClick) { window.__origClick = HTMLInputElement.prototype.click; HTMLInputElement.prototype.click = function () { if (this.type === 'file') { if (!this.isConnected) { this.style.display = 'none'; document.body.appendChild(this); } this.setAttribute('aria-label', 'caught file input ' + window.__caught.length); window.__caught.push(this); return; } return window.__origClick.call(this); }; } if (!window.__origFSP) { window.__origFSP = window.showOpenFilePicker; window.showOpenFilePicker = () => Promise.reject(new DOMException('blocked', 'AbortError')); }
+window.__caught = window.__caught || [];
+if (!window.__origClick) {
+  window.__origClick = HTMLInputElement.prototype.click;
+  HTMLInputElement.prototype.click = function () {
+    if (this.type === 'file') {
+      if (!this.isConnected) {
+        this.style.display = 'none';
+        document.body.appendChild(this);
+      }
+      this.setAttribute('aria-label', 'caught file input ' + window.__caught.length);
+      window.__caught.push(this);
+      return;
+    }
+    return window.__origClick.call(this);
+  };
+}
+if (!window.__origFSP) {
+  window.__origFSP = window.showOpenFilePicker;
+  window.showOpenFilePicker = () => Promise.reject(new DOMException('blocked', 'AbortError'));
+}
 ```
+
 Flow, wait for a generation (run twice or three times; it returns about 26 s of progress):
+
 ```js
-const pct = () => [...document.querySelectorAll('*')].filter(e => e.children.length === 0 && /^\d{1,3}%$/.test(e.textContent.trim())).map(e => e.textContent.trim()); let out = []; for (let i = 0; i < 13; i++) { const p = pct(); out.push(p.join(',') || '-'); if (i > 2 && !p.length) break; await new Promise(r => setTimeout(r, 2000)); } out.join(' | ')
+const pct = () =>
+  [...document.querySelectorAll('*')]
+    .filter((e) => e.children.length === 0 && /^\d{1,3}%$/.test(e.textContent.trim()))
+    .map((e) => e.textContent.trim());
+let out = [];
+for (let i = 0; i < 13; i++) {
+  const p = pct();
+  out.push(p.join(',') || '-');
+  if (i > 2 && !p.length) break;
+  await new Promise((r) => setTimeout(r, 2000));
+}
+out.join(' | ');
 ```
+
 Flow, show the newest four thumbnails full size (one screenshot; click the overlay or remove `#__pgrid` to close):
+
 ```js
-window.__showGrid = (t0, t1) => { document.getElementById('__pgrid')?.remove(); const imgs = [...document.querySelectorAll('img')].filter(i => { const r = i.getBoundingClientRect(); return r.top > t0 && r.top < t1 && r.width > 100; }).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left); const d = document.createElement('div'); d.id = '__pgrid'; d.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#ddd;display:grid;grid-template-columns:repeat(2,auto);gap:4px;justify-content:center;align-content:start'; imgs.forEach((im, k) => { const c = document.createElement('img'); c.src = im.src; c.style.cssText = 'width:512px;display:block;background:#fff'; d.append(c); }); d.onclick = () => d.remove(); document.body.append(d); return imgs.length; }; __showGrid(100, 260)
+window.__showGrid = (t0, t1) => {
+  document.getElementById('__pgrid')?.remove();
+  const imgs = [...document.querySelectorAll('img')]
+    .filter((i) => {
+      const r = i.getBoundingClientRect();
+      return r.top > t0 && r.top < t1 && r.width > 100;
+    })
+    .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+  const d = document.createElement('div');
+  d.id = '__pgrid';
+  d.style.cssText =
+    'position:fixed;inset:0;z-index:2147483647;background:#ddd;display:grid;grid-template-columns:repeat(2,auto);gap:4px;justify-content:center;align-content:start';
+  imgs.forEach((im, k) => {
+    const c = document.createElement('img');
+    c.src = im.src;
+    c.style.cssText = 'width:512px;display:block;background:#fff';
+    d.append(c);
+  });
+  d.onclick = () => d.remove();
+  document.body.append(d);
+  return imgs.length;
+};
+__showGrid(100, 260);
 ```
+
 Flow, the "More options" button of tile k in the top row:
+
 ```js
-window.__moreBtn = (t0, t1, k) => { const imgs = [...document.querySelectorAll('img')].filter(i => { const r = i.getBoundingClientRect(); return r.top > t0 && r.top < t1 && r.width > 100; }).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left); let p = imgs[k]; for (let i = 0; i < 8 && p; i++) { p = p.parentElement; if (p.querySelectorAll('button').length >= 3) break; } const r = [...p.querySelectorAll('button')].find(b => b.getAttribute('aria-label') === 'More options').getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; }; __moreBtn(100, 260, 0)
+window.__moreBtn = (t0, t1, k) => {
+  const imgs = [...document.querySelectorAll('img')]
+    .filter((i) => {
+      const r = i.getBoundingClientRect();
+      return r.top > t0 && r.top < t1 && r.width > 100;
+    })
+    .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+  let p = imgs[k];
+  for (let i = 0; i < 8 && p; i++) {
+    p = p.parentElement;
+    if (p.querySelectorAll('button').length >= 3) break;
+  }
+  const r = [...p.querySelectorAll('button')]
+    .find((b) => b.getAttribute('aria-label') === 'More options')
+    .getBoundingClientRect();
+  return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)];
+};
+__moreBtn(100, 260, 0);
 ```
+
 Gemini, wait for the answer (it returns when the picture is ready or an error is shown):
+
 ```js
-for (let k = 0; k < 14; k++) { const stop = !!document.querySelector('button[aria-label*="Stop" i]'); const t = document.querySelector('main')?.innerText || ''; if (!stop && /ready|hard time|error/i.test(t.slice(t.lastIndexOf('Gemini said')))) break; await new Promise(r => setTimeout(r, 2000)); } const t = document.querySelector('main')?.innerText || ''; t.slice(t.lastIndexOf('Gemini said'), t.lastIndexOf('Gemini said') + 90)
+for (let k = 0; k < 14; k++) {
+  const stop = !!document.querySelector('button[aria-label*="Stop" i]');
+  const t = document.querySelector('main')?.innerText || '';
+  if (!stop && /ready|hard time|error/i.test(t.slice(t.lastIndexOf('Gemini said')))) break;
+  await new Promise((r) => setTimeout(r, 2000));
+}
+const t = document.querySelector('main')?.innerText || '';
+t.slice(t.lastIndexOf('Gemini said'), t.lastIndexOf('Gemini said') + 90);
 ```
+
 Gemini, show the result large (the last picture in the chat), and find its "More options" button:
+
 ```js
-document.getElementById('__pgrid')?.remove(); const imgs = [...document.querySelectorAll('img')].filter(i => i.naturalWidth > 300); const d = document.createElement('div'); d.id = '__pgrid'; d.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#ccc;display:flex;justify-content:center'; const c = document.createElement('img'); c.src = imgs[imgs.length - 1].src; c.style.cssText = 'height:766px;background:#fff'; d.append(c); d.onclick = () => d.remove(); document.body.append(d);
-window.__moreFor = () => { document.getElementById('__pgrid')?.remove(); const im = [...document.querySelectorAll('img')].filter(i => i.getBoundingClientRect().width > 200 && i.naturalWidth > 300).pop(); im.scrollIntoView({block: 'center'}); let p = im, b = null; for (let i = 0; i < 10 && p && !b; i++) { p = p.parentElement; b = [...p.querySelectorAll('button')].find(x => x.getAttribute('aria-label') === 'More options'); } const r = b.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; }; __moreFor()
+document.getElementById('__pgrid')?.remove();
+const imgs = [...document.querySelectorAll('img')].filter((i) => i.naturalWidth > 300);
+const d = document.createElement('div');
+d.id = '__pgrid';
+d.style.cssText =
+  'position:fixed;inset:0;z-index:2147483647;background:#ccc;display:flex;justify-content:center';
+const c = document.createElement('img');
+c.src = imgs[imgs.length - 1].src;
+c.style.cssText = 'height:766px;background:#fff';
+d.append(c);
+d.onclick = () => d.remove();
+document.body.append(d);
+window.__moreFor = () => {
+  document.getElementById('__pgrid')?.remove();
+  const im = [...document.querySelectorAll('img')]
+    .filter((i) => i.getBoundingClientRect().width > 200 && i.naturalWidth > 300)
+    .pop();
+  im.scrollIntoView({ block: 'center' });
+  let p = im,
+    b = null;
+  for (let i = 0; i < 10 && p && !b; i++) {
+    p = p.parentElement;
+    b = [...p.querySelectorAll('button')].find(
+      (x) => x.getAttribute('aria-label') === 'More options',
+    );
+  }
+  const r = b.getBoundingClientRect();
+  return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)];
+};
+__moreFor();
 ```
 
 Checking pictures locally (`_tools/`, Python with PIL and numpy):
+
 - `python3 _tools/side.py out.jpg 1400 card.jpeg rig-a.jpeg` puts the pictures side by side at one height, for the card-vs-rig gate.
 - `python3 _tools/frames.py <prefix> rig-a.jpeg rig-b.jpeg rig-c.jpeg` writes `<prefix>-abc.jpg` (three across) and `<prefix>-diff.jpg` (red = changed against a). It prints each frame's changed share of the drawn pixels: check 7 wants a sixth or more, with no red on hands or body.
 
