@@ -10,8 +10,9 @@
  * fan or a volley one a landing (and their splashes), a bouncer one more a hop, a piercer every one on
  * its line to 150 px past the aim, a rapid burst one (its bombs land on one spot), a cluster its splash
  * and each bomblet's, a roller its lane (with its bowling splash) and its end splash, a mega its splash
- * and its aftershock, and a slow engine's splash where each bolt ends. Pops a second = the mean of the
- * row and the grid over the launcher's engine beat (`ENGINES[engine].beatMs`).
+ * and its aftershock, the phase-2 payloads as `popRatePhase2.ts` models them, and a slow engine's
+ * splash where each bolt ends. Pops a second = the mean of the row and the grid over the launcher's
+ * engine beat (`ENGINES[engine].beatMs`).
  */
 
 import { BOLT_RADIUS, MIN_HIT_RADIUS } from '../../carnival.data';
@@ -23,6 +24,7 @@ import { clusterHops } from './cluster';
 import { rollLane, inLane } from './roller';
 import { volleyLandings } from './volley';
 import { VOLLEY } from './payload.data';
+import { phase2Pops } from './popRatePhase2';
 
 /** The standard crowd. */
 export const CROWD = {
@@ -87,7 +89,17 @@ export function popsPerShot(spec: LauncherSpec, kind: CrowdKind): number {
     direct(spots, p, reach, hit);
     splash(spots, p, spec.splash, hit);
   };
-  if (spec.id === 'volley') {
+  const model = {
+    spots,
+    origin,
+    at,
+    hit,
+    ends,
+    splash: (p: Pt, r: number) => splash(spots, p, r, hit),
+  };
+  if (phase2Pops(spec, model)) {
+    // A seeker, geyser, sticky blob or boomerang (`popRatePhase2.ts`).
+  } else if (spec.id === 'volley') {
     for (const p of volleyLandings(at, up, spec.count ?? VOLLEY.countByStage[0] ?? 1)) land(p);
   } else if (spec.id === 'cluster') {
     land(at);

@@ -1,8 +1,9 @@
 /**
  * What the aim's preview adds for the `pay` arm's payloads, beside the rings `FanRings` shows: a
  * cluster's faint outer ring (how far its bomblets reach), a roller's lane (two dotted lines, where it
- * rolls and how wide it bowls), a mega's big ring breathing and its aftershock's faint ring. Baked aim
- * pictures in small pools (`controls/aim/aimArt.ts`); nothing is traced per frame.
+ * rolls and how wide it bowls), a mega's big ring breathing and its aftershock's faint ring; the
+ * phase-2 payloads' marks are `PayMarks2`'s. Baked aim pictures in small pools
+ * (`controls/aim/aimArt.ts`); nothing is traced per frame.
  */
 
 import type Phaser from 'phaser';
@@ -13,6 +14,7 @@ import { CTL } from '../../controls/controls.data';
 import { beadPic, dashedPic } from '../../controls/aim/aimArt';
 import { beadsAlong } from '../../controls/previewRules';
 import type { PayloadMarks } from './payPlan';
+import { PayMarks2 } from './PayMarks2';
 
 /** Every number of the marks. */
 const MARKS = {
@@ -35,8 +37,11 @@ export class PayMarks {
   private readonly _outer: Phaser.GameObjects.Image;
   private readonly _big: Phaser.GameObjects.Image;
   private readonly _lane: Phaser.GameObjects.Image[] = [];
+  /** The phase-2 payloads' marks. */
+  private readonly _more: PayMarks2;
 
   constructor(private readonly _scene: Phaser.Scene) {
+    this._more = new PayMarks2(_scene);
     const add = (): Phaser.GameObjects.Image =>
       _scene.add.image(0, 0, '__DEFAULT').setDepth(CTL.dotDepth).setVisible(false);
     this._outer = add();
@@ -53,6 +58,7 @@ export class PayMarks {
     const tint = hot ? COLOUR.sunnyGold : 0xffffff;
     const faint = MARKS.faintAlpha * alpha;
     if (m.kind === 'roller') return this._laneDots(m.from, m.to, m.half, tint, alpha);
+    if (m.kind !== 'cluster' && m.kind !== 'mega') return this._more.show(m, hot, alpha);
     if (m.kind === 'cluster') {
       // Its own splash as a plain ring (a lock hides the reticle's), its bomblets' reach faint around it.
       this._ring(this._big, m.x, m.y, m.inner, MARKS.bigDashes, MARKS.bigAlpha * alpha, tint);
@@ -117,12 +123,14 @@ export class PayMarks {
   }
 
   hide(): void {
+    this._more.hide();
     this._outer.setVisible(false);
     this._big.setVisible(false);
     for (const d of this._lane) d.setVisible(false);
   }
 
   destroy(): void {
+    this._more.destroy();
     this._outer.destroy();
     this._big.destroy();
     for (const d of this._lane) d.destroy();

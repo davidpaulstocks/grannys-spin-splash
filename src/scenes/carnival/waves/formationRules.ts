@@ -46,11 +46,17 @@ export const FORMATION_BY_LAUNCHER: Readonly<Record<LauncherId, Row>> = {
   rapid: { shape: 'row', wide: 3, tall: 3, spacing: 1.05 },
   // A wide splash: a wide row.
   wide: { shape: 'row', wide: 5, tall: 4, spacing: 1.15 },
-  // The four of the `pay` arm (never asked for while `formations.ts` reads the arm-off table).
+  // The `pay` arm's payloads, asked for only with the arm on (`formations.ts`).
   volley: { shape: 'row', wide: 5, tall: 4, spacing: 1.05 },
   cluster: { shape: 'cluster', wide: 6, tall: 5, spacing: 0.95 },
   roller: { shape: 'column', wide: 3, tall: 4, spacing: 1.05 },
   mega: { shape: 'cluster', wide: 6, tall: 5, spacing: 0.95 },
+  // Phase 2: darts want creatures spread out, a geyser a line up the stage, a sticky blob a crowd, a
+  // boomerang a loose row its loop can sweep.
+  seeker: { shape: 'row', wide: 5, tall: 4, spacing: 1.3 },
+  geyser: { shape: 'column', wide: 3, tall: 4, spacing: 1.05 },
+  sticky: { shape: 'cluster', wide: 6, tall: 5, spacing: 0.95 },
+  boomerang: { shape: 'row', wide: 5, tall: 4, spacing: 1.15 },
 };
 
 /** The group for launcher `id` in an upright or a sideways view. */

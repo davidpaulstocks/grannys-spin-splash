@@ -242,6 +242,10 @@ describe('a bolt flies by time only with the arm on', () => {
       cluster: 'popcorn_popper',
       roller: 'bowling_ball_blaster',
       mega: 'castle_crasher',
+      seeker: 'snake_blaster',
+      geyser: 'triceratops_tank',
+      sticky: 'chicken_egg_blaster',
+      boomerang: 'banana_blaster',
     };
     for (const id of IDS) {
       const l = launcherFor({ id: one[id], rarityRank: 1, powerRating: 500 }, true);
@@ -250,8 +254,13 @@ describe('a bolt flies by time only with the arm on', () => {
         const b = bolt({ left: d, exact: true });
         applyLauncher(b, l, tier, 1);
         const speed = BOLT_SPEED * (b.speed ?? 0);
-        // A roller flies to its touchdown, then rolls the rest of the way at the roll's speed.
-        const t = b.roll ? b.left / speed + (d - b.left) / ROLLER.speedPxS : d / speed;
+        // A roller flies to its touchdown, then rolls the rest of the way at the roll's speed; a
+        // boomerang reaches the aimed spot at half its loop's time, however far.
+        const t = b.path
+          ? b.path.s / 2
+          : b.roll
+            ? b.left / speed + (d - b.left) / ROLLER.speedPxS
+            : d / speed;
         expect(t, `${id} ${d}`).toBeCloseTo(flightSecondsFor(id, d), 6);
       }
     }

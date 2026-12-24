@@ -42,6 +42,11 @@ export const RELOAD_MS: Readonly<Record<LauncherId, number>> = {
   cluster: 450,
   roller: 450,
   mega: 600,
+  // Phase 2: a seeker's darts leave within 180 ms; a boomerang is out 900 ms, and caught it is ready at once.
+  seeker: 450,
+  geyser: 450,
+  sticky: 450,
+  boomerang: 600,
 };
 
 /** A press in the last this-many ms of a reload is kept and thrown the moment the pouch is full (never lost); earlier ones are ignored. */

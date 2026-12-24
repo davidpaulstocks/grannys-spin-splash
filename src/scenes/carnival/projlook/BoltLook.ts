@@ -36,7 +36,7 @@ import { payOn } from '../launchers/payArm';
 import { launcherIdFor } from '../launchers/launcherRules';
 import { payTraits } from '../launchers/flight/flightTimeRules';
 import { MEGA } from '../launchers/payloads/payload.data';
-import { rollTurn } from '../launchers/payloads/roller';
+import { payProgress, payTurn } from '../launchers/payloads/payLook';
 
 /** Under the bomb itself (45): its wake, then its shadow. */
 const DEPTH = { wake: 44.6, shadow: 44.2, drop: 44.8 } as const;
@@ -180,11 +180,11 @@ export class BoltLook {
     }
     f.lastLeft = b.left;
     const hop = f.hops > 0;
-    const p = 1 - Math.max(0, b.left) / f.dist;
+    const p = payProgress(b) ?? 1 - Math.max(0, b.left) / f.dist;
     const age = now - f.t0;
     const r = f.r * (hop ? 1 : perspective(p)) * launchGrowAt(age, f.grow0);
-    // A rolling roller is on the ground: no lob, and its body turns as it rolls.
-    const spin = rollTurn(b, r);
+    // A rolling roller is on the ground (no lob, its body turns as it rolls); a boomerang spins flat.
+    const spin = payTurn(b, r);
     const lift = spin !== null ? 0 : arcLift(p, f.dist, t, hop);
     const q = stretchAt(age, t);
     const rock = t.rock * Math.sin(age * t.rockRate + f.seed);

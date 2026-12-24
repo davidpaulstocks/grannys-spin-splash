@@ -1,9 +1,10 @@
 /**
  * What one release throws, shared by the sling and the mouse (pure plan, thin scheduler): today's
  * burst to the planned point (the first now, the rest a gap apart), or, with the `pay` arm on, a
- * volley's balloons each to its own ring. A new release ends a volley still leaving, so one launcher
- * never holds more balloons in flight than one volley and the presses since (the bolt pool is
- * `BOLT_CAP`; tested in `tests/unit/payVolley.test.ts`).
+ * volley's balloons each to its own ring, or a seeker's darts each at its own creature (handed to its
+ * bolt with `handDart`). A new release ends a volley or darts still leaving, so one launcher never
+ * holds more in flight than one release and the presses since (the bolt pool is `BOLT_CAP`; tested
+ * in `tests/unit/payVolley.test.ts`).
  */
 
 import type Phaser from 'phaser';
@@ -13,6 +14,8 @@ import type { Shot } from '../../skill/shotRules';
 import { burstCount, type Pt } from '../launcherRules';
 import type { LauncherSpec } from '../launcher.types';
 import { VOLLEY } from './payload.data';
+import { SEEKER } from './payload2.data';
+import { handDart, type DartAim } from './seeker';
 
 /** One bomb of a release: where it is aimed, when it leaves (ms after the release), its fan and size. */
 export interface ReleaseShot {
@@ -21,8 +24,12 @@ export interface ReleaseShot {
   readonly delayMs: number;
   readonly spread: readonly number[];
   readonly sizeMul: number;
-  /** One balloon of a volley (a later release ends the ones still waiting). */
+  /** One balloon of a volley or one dart of a seeker (a later release ends the ones still waiting). */
   readonly volley: boolean;
+  /** A dart's creature (null: the aimed spot); absent for anything but a dart. */
+  readonly dart?: number | null;
+  /** A dart after the first: no second throw sound or kick (one release, one throw). */
+  readonly quiet?: boolean;
 }
 
 /** What a release needs of its plan (`LaunchPlan`). */
@@ -31,6 +38,8 @@ export interface ReleaseLaunch {
   readonly spread: readonly number[];
   /** A volley's landings, one balloon each (none for every other payload). */
   readonly shots?: readonly Pt[];
+  /** A seeker's darts, each with its creature. */
+  readonly darts?: readonly DartAim[];
   readonly plan: { readonly fixed: boolean; readonly cageOnly: boolean };
 }
 
@@ -41,6 +50,17 @@ export function releasePlan(
   power: number,
   size: number,
 ): ReleaseShot[] {
+  if (lp.darts && lp.darts.length > 0)
+    return lp.darts.map((d, i) => ({
+      x: d.x,
+      y: d.y,
+      delayMs: i * SEEKER.gapMs,
+      spread: [0],
+      sizeMul: 1,
+      volley: true,
+      dart: d.id,
+      quiet: i > 0,
+    }));
   if (lp.shots && lp.shots.length > 1)
     return lp.shots.map((p, i) => ({
       x: p.x,
@@ -88,18 +108,21 @@ export function throwRelease(
   _waiting.delete(scene);
   const waiting: Phaser.Time.TimerEvent[] = [];
   for (const s of releasePlan(lp, spec, o.burstPower ?? power, o.size)) {
-    const go = (): void =>
+    const shoot = (): void =>
       fire.shootAt(s.x, s.y, {
         resolved: true,
-        exact: true,
+        // A dart is not exact: it may overshoot a little, chasing its creature.
+        exact: s.dart === undefined,
         fixed: lp.plan.fixed,
         cageOnly: lp.plan.cageOnly,
         forgiving: o.forgiving,
         spread: s.spread,
         sizeMul: s.sizeMul,
-        quiet: false,
+        quiet: !!s.quiet,
         ...(o.shot ? { shot: o.shot } : {}),
       });
+    const dart = s.dart;
+    const go = (): void => (dart === undefined ? shoot() : handDart(dart, shoot));
     if (s.delayMs <= 0) go();
     else {
       const t = scene.time.delayedCall(s.delayMs, go);
