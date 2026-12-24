@@ -1,0 +1,346 @@
+{
+  "build": "2f0d4730",
+  "when": "2026-12-24T16:20:45.414Z",
+  "seconds": 240,
+  "profile": "casual",
+  "runs": [
+    {
+      "config": "phone-touch",
+      "size": "414x896",
+      "input": "touch",
+      "profile": "casual",
+      "seconds": 240,
+      "throws": 183,
+      "throwsOnTarget": 104,
+      "worlds": [
+        {
+          "place": "garden",
+          "startS": 0.1,
+          "bossStartS": 37.1,
+          "bossEndS": null,
+          "bossLengthS": null,
+          "bossFights": 1,
+          "bossGaveUp": 1,
+          "leftAtS": null,
+          "waveStartsS": [
+            5.6,
+            19.3
+          ]
+        }
+      ],
+      "firstPadlockS": 5,
+      "launchersByTime": [
+        {
+          "s": 0.1,
+          "id": "bomb"
+        },
+        {
+          "s": 8.8,
+          "id": "rapid"
+        }
+      ],
+      "heartsMin": 1,
+      "heartsLost": [
+        49.4,
+        106.9,
+        112.3,
+        134.9,
+        143.1
+      ],
+      "longestGaps": [],
+      "objectCounts": [
+        {
+          "t": 30,
+          "children": 998,
+          "textures": 632,
+          "targets": 6
+        },
+        {
+          "t": 180,
+          "children": 1211,
+          "textures": 657,
+          "targets": 1
+        }
+      ],
+      "errors": [],
+      "events": [
+        {
+          "t": 0.1,
+          "what": "world",
+          "detail": "garden"
+        },
+        {
+          "t": 0.1,
+          "what": "launcher",
+          "detail": "bomb"
+        },
+        {
+          "t": 5,
+          "what": "lock",
+          "detail": "1"
+        },
+        {
+          "t": 5.6,
+          "what": "wave",
+          "detail": "2"
+        },
+        {
+          "t": 8.8,
+          "what": "launcher",
+          "detail": "rapid"
+        },
+        {
+          "t": 18.7,
+          "what": "lock",
+          "detail": "2"
+        },
+        {
+          "t": 19.3,
+          "what": "wave",
+          "detail": "3"
+        },
+        {
+          "t": 37.1,
+          "what": "boss-start",
+          "detail": "garden"
+        },
+        {
+          "t": 37.1,
+          "what": "coldopen-end",
+          "detail": "garden"
+        },
+        {
+          "t": 49.4,
+          "what": "heart-lost",
+          "detail": "2"
+        },
+        {
+          "t": 106.9,
+          "what": "heart-lost",
+          "detail": "2"
+        },
+        {
+          "t": 112.3,
+          "what": "heart-lost",
+          "detail": "1"
+        },
+        {
+          "t": 134.9,
+          "what": "heart-lost",
+          "detail": "1"
+        },
+        {
+          "t": 143.1,
+          "what": "heart-lost",
+          "detail": "1"
+        },
+        {
+          "t": 172.5,
+          "what": "lock",
+          "detail": "3"
+        }
+      ],
+      "holds": [
+        {
+          "id": "boss1-start",
+          "text": "boss 1 is met by 42 s",
+          "pass": true,
+          "seen": "37.0 s"
+        },
+        {
+          "id": "boss1-length",
+          "text": "boss 1 is beaten within 65 s of meeting him",
+          "pass": false,
+          "seen": "never beaten"
+        },
+        {
+          "id": "gap",
+          "text": "no gap with nothing to shoot over 1.5 s",
+          "pass": true,
+          "seen": "0 ms"
+        },
+        {
+          "id": "launchers",
+          "text": "five launchers by 190 s",
+          "pass": false,
+          "seen": "2"
+        },
+        {
+          "id": "knockout",
+          "text": "no knock-out in world 1",
+          "pass": true,
+          "seen": "none"
+        },
+        {
+          "id": "errors",
+          "text": "no console error",
+          "pass": true,
+          "seen": "0"
+        }
+      ]
+    },
+    {
+      "config": "desktop-mouse",
+      "size": "1280x720",
+      "input": "mouse",
+      "profile": "casual",
+      "seconds": 240,
+      "throws": 183,
+      "throwsOnTarget": 106,
+      "worlds": [
+        {
+          "place": "garden",
+          "startS": 0.1,
+          "bossStartS": 27.3,
+          "bossEndS": null,
+          "bossLengthS": null,
+          "bossFights": 1,
+          "bossGaveUp": 1,
+          "leftAtS": null,
+          "waveStartsS": [
+            5.6,
+            16.2
+          ]
+        }
+      ],
+      "firstPadlockS": 4.9,
+      "launchersByTime": [
+        {
+          "s": 0.1,
+          "id": "bomb"
+        },
+        {
+          "s": 8.9,
+          "id": "rapid"
+        }
+      ],
+      "heartsMin": 0,
+      "heartsLost": [
+        39.6,
+        61.8,
+        66.4
+      ],
+      "longestGaps": [],
+      "objectCounts": [
+        {
+          "t": 30,
+          "children": 1287,
+          "textures": 685,
+          "targets": 2
+        },
+        {
+          "t": 180,
+          "children": 1417,
+          "textures": 701,
+          "targets": 1
+        }
+      ],
+      "errors": [],
+      "events": [
+        {
+          "t": 0.1,
+          "what": "world",
+          "detail": "garden"
+        },
+        {
+          "t": 0.1,
+          "what": "launcher",
+          "detail": "bomb"
+        },
+        {
+          "t": 4.9,
+          "what": "lock",
+          "detail": "1"
+        },
+        {
+          "t": 5.6,
+          "what": "wave",
+          "detail": "2"
+        },
+        {
+          "t": 8.9,
+          "what": "launcher",
+          "detail": "rapid"
+        },
+        {
+          "t": 15.5,
+          "what": "lock",
+          "detail": "2"
+        },
+        {
+          "t": 16.2,
+          "what": "wave",
+          "detail": "3"
+        },
+        {
+          "t": 27.3,
+          "what": "boss-start",
+          "detail": "garden"
+        },
+        {
+          "t": 27.3,
+          "what": "coldopen-end",
+          "detail": "garden"
+        },
+        {
+          "t": 39.6,
+          "what": "heart-lost",
+          "detail": "2"
+        },
+        {
+          "t": 61.8,
+          "what": "heart-lost",
+          "detail": "1"
+        },
+        {
+          "t": 66.4,
+          "what": "heart-lost",
+          "detail": "0"
+        },
+        {
+          "t": 84.7,
+          "what": "lock",
+          "detail": "3"
+        }
+      ],
+      "holds": [
+        {
+          "id": "boss1-start",
+          "text": "boss 1 is met by 42 s",
+          "pass": true,
+          "seen": "27.2 s"
+        },
+        {
+          "id": "boss1-length",
+          "text": "boss 1 is beaten within 65 s of meeting him",
+          "pass": false,
+          "seen": "never beaten"
+        },
+        {
+          "id": "gap",
+          "text": "no gap with nothing to shoot over 1.5 s",
+          "pass": true,
+          "seen": "0 ms"
+        },
+        {
+          "id": "launchers",
+          "text": "five launchers by 190 s",
+          "pass": false,
+          "seen": "2"
+        },
+        {
+          "id": "knockout",
+          "text": "no knock-out in world 1",
+          "pass": false,
+          "seen": "knocked out"
+        },
+        {
+          "id": "errors",
+          "text": "no console error",
+          "pass": true,
+          "seen": "0"
+        }
+      ]
+    }
+  ]
+}
