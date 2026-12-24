@@ -23,35 +23,35 @@ The running record of the launcher collection program: what is done, what is run
 
 ## Phases
 
-| Phase | What | State (2026-12-23, 23:10) |
+| Phase | What | State (2026-12-24, 06:00) |
 | ----- | ---- | ----- |
-| **P0** | Pipeline fix; repairs (The Squirter, Slime Slinger, the paper plane); the kit (`tools/launcherkit/`); the giants gate (MEGA CANNON, Castle Crasher, Giraffe Flinger) | **Done.** Nine launchers painted and cut; five live in play, four held in the wiring branch until its tests and the giants' rig are in |
+| **P0** | Pipeline fix; repairs (The Squirter, Slime Slinger, the paper plane); the kit (`tools/launcherkit/`); the giants gate (MEGA CANNON, Castle Crasher, Giraffe Flinger) | **Done and merged to main.** |
 | **Padlock** | The premium padlock set, cut and wired (the owner: "super cheap") | **Done and merged to main** (`docs/PADLOCK_ART.md`) |
-| **Wiring** | New art in play: rig frames at class sizes, no band where the machine has none, painted projectiles, cards in the Line-Up, prize and gold bar | **Done and merged** (branch `lwire`); second round running: the giants on screen, the tiny Granny, the two-part arm swing |
-| **Purse** | The treasure-chest gold purse set for the HUD (`docs/PURSE_ART.md`) | Chest states painted; icon, bits and present being painted; then the cut (`public/sprites/ui/purse/`, data file `src/scenes/carnival/purse/purseArt.data.ts` for the econ helper) |
-| **Budget** | Give back 150 KB or more of start-up download (27.5 KB of headroom left under the 8 MB cap) | Running (the padlock engineer, branch `padlock2`) |
-| **K** | Key art: the Poki square thumbnail and the two loading pictures (`docs/KEY_ART.md`); no granny pose needs repainting | Designed; next in the Chrome queue |
-| **Badges** | Picture-only achievement medals as a kit (four blanks, one sheet of centre pictures) | Designed in `docs/KEY_ART.md` section 4; waits for the coordinator's progress design |
-| **P1** | Launchers 1 to 24 painted and wired | 8 of 24 painted (1 to 5, 7, 23, 24); the other sixteen are designed (`specs.json`) and next in the Chrome queue in four batches of four |
-| **P2** | Launchers 25 to 51 | 1 painted (38, the Giraffe Flinger); specs to write |
-| **P3** | Launchers 52 to 90 | Specs to write |
-| **Eng** | Payloads (volley, cluster, roller, mega), the area payload for slow engines, engine feel and sounds | Not started: one engineer at a time beside the painter (the machine is short of memory, and usage limits have cut helpers off three times today) |
+| **Wiring** | New art in play: rig frames at class sizes, no band where the machine has none, painted projectiles, cards in the Line-Up, prize and gold bar; the giants (tiny Granny, the two-part arm that turns or tilts, the shot held in the cup) | **Done and merged** (branch `lwire`, three rounds). Round four running: the eight launchers of P1a and P1b seen in play, a giant's full size on 16:9, the crossing stub, the sound at the held shot's leaving |
+| **Purse** | The treasure-chest gold purse set (`docs/PURSE_ART.md`) | **Painted and cut** (`public/sprites/ui/purse/`, twelve pictures, on demand; `src/scenes/carnival/purse/purseArt.data.ts`). Putting it on screen is an economy helper's job |
+| **Budget** | Give back 150 KB or more of start-up download | **Done**: 5.68 MB initial, 2.32 MB under the cap (measured 2026-12-24 05:51 on the merged tree) |
+| **K** | Key art (`docs/KEY_ART.md`) | **Done**: `thumbnails/thumbnail-square-launcher-A.png` (first choice) and `-B.png`, both loading pictures repainted with the slingshot. Nothing uploaded to Poki: the coordinator decides |
+| **Badges** | The eleven medals and the pass's rank of `docs/CARNIVAL_PROGRESS_REWARDS_STRATEGY.md` as painted pictures | After P1, and only with the progress engineer's sizes |
+| **P1** | Launchers 1 to 24 painted and wired | **16 of 24 live** (1 to 14, 23, 24). P1-c painting now; P1-d next |
+| **P2** | Launchers 25 to 51 | 1 live (38, the Giraffe Flinger); all designed |
+| **P3** | Launchers 52 to 90 | All designed |
+| **Eng** | Payloads | **Built behind the arm `pay`, off by default** (branch `lpay`, merged): every payload flies by time, volley, cluster, roller and mega throw their own way, and the twelve slow engines without an area payload hit wide. `?arm=pay:on` in a test-link build. Not on by default until it has been played on a phone (see the log, 05:50) |
+
+All ninety launchers are designed in `tools/launcherkit/specs.json` (`python3 tools/launcherkit/prompt.py list`).
 
 ## The Chrome queue (one driver at a time)
 
-1. Purse: icon, bits, present (running).
-2. Key art: thumbnail (Flow, four variants a go, twice; a Gemini alternate), loading wide and tall (Gemini edits of the shipped pictures).
-3. P1-a: `splashjr`, `hydro_blaster`, `snowball_slinger`, `popcorn_popper`.
-4. P1-b: `bowling_ball_blaster`, `whistle_blaster`, `coffee_cannon`, `spin_cycle_soaker`.
-5. P1-c: `teddy_blaster`, `stapler_squirter`, `tea_kettle_torrent`, `soaker3000`.
-6. P1-d: `windup_zapper`, `cricket_bat_blaster`, `goal_getter`, `strike_popper`, and the P1 projectile sheets.
+1. P1-c (running since 05:50): `teddy_blaster`, `stapler_squirter`, `tea_kettle_torrent`, `soaker3000`, projectile sheet 05.
+2. P1-d: `windup_zapper`, `cricket_bat_blaster` (two-part arm), `goal_getter` (its net is its band), `strike_popper`, projectile sheet 06.
+3. P2 in batches of four in ladder order (25 `triceratops_tank` onward; the seven launchers a child designed attach `_anchors/kid-<id>.jpeg`).
+4. P3 the same way; the medal set when the progress engineer has given sizes.
 
-Flow's daily allowance: about 40 of 75 native 2K pictures are used (it resets about noon on 2026-12-24). The Gemini app has carried every rig, the padlock and the purse with no limit met, so P1's cards are painted there too (two candidates a card) and Flow is kept for the thumbnail.
+A batch of four takes a painter about a hundred minutes in the Gemini app (about 37 pictures: two card tries, the navy-outline repair, rig a from the card, frames b and c as edits, one projectile sheet). Flow has not been needed since the thumbnail.
 
 ## How a batch goes (so anyone can pick it up)
 
 1. The lead writes the specs (`tools/launcherkit/specs.json`); `python3 tools/launcherkit/prompt.py list` shows what is designed and what has passed.
-2. A painter (one Chrome driver) paints card, rig a, b, c (and parts for a giant) into `_art_inbox/launchers2/v2/<id>/`, following `docs/launcher-notes/painter-routine.md` and `painter-routine-2.md`.
+2. A painter (one Chrome driver) paints card, rig a, b, c (and parts for a giant) into `_art_inbox/launchers2/v2/<id>/`, following `docs/launcher-notes/painter-brief.md` and the routines beside it (`painter-routine.md` to `painter-routine-4.md`, newest last).
 3. `python3 tools/launcherkit/cut.py <ids>` cuts and measures; `identity-sheet.py <ids> --out reports/launchers/<batch>.jpg` draws the gate's sheet.
 4. The lead scores the sheet against the ten checks of `docs/LAUNCHER_PIPELINE.md`; pins what the cutter misread in `tools/launcherkit/fixes.json` (ties per frame, seats, a giant's pivot and Granny point); adds the passes to `tools/launcherkit/passed.json`; `cut.py --write-data` ships them to the game. No code changes are needed for a new launcher.
 
@@ -67,6 +67,10 @@ Flow's daily allowance: about 40 of 75 native 2K pictures are used (it resets ab
 - **19:48.** The giants painted: MEGA CANNON, Castle Crasher and Giraffe Flinger in every view, the two trebuchets with body and arm pictures. Cut, measured, pivots and Granny points pinned. Reported the padlock milestone and the giants gate.
 - **20:20 to 23:00.** Usage limit again (the purse painter and the wiring engineer were cut off mid-job; resumed at 23:03).
 - **23:05.** Merged `main` (hit-stutter, juice, the Line-Up rework). Wrote the sixteen P1 specs and the key-art plan. The budget job started.
+- **2026-12-24 00:10.** The purse set cut (twelve pictures, on demand), the start-up diet merged (2.03 MB of headroom), the loading pictures and two square thumbnails made, the trebuchets' arms swinging in play. All ninety launchers designed.
+- **00:50.** P1-a painted (Splash Jr, Hydro Blaster, Snowball Slinger, Popcorn Popper). The usage limit cut the payload engineer off.
+- **04:02.** Resumed. Merged `main` (24f15193) and `lwire` (the tilted swing, the held shot). P1-a cut, gated and passed: thirteen live. The prompt builder learned P1-a's lessons (the navy outline spelled out, a pump's side grips, where a handle rests, room above a spring).
+- **05:50.** P1-b painted (Bowling Ball Blaster, Whistle Blaster, Cocoa Cannon, Spin Cycle Soaker), cut, gated and passed: seventeen live. The payload branch merged (`pay` arm, off by default). On the merged tree: tsc clean, 376 test files and 4,658 tests pass, build made, 2.32 MB under the cap. What the payload engineer found and I have not settled: with the arm on OMEGA SOAKER pops more a second than the Macaron Blaster above it, and neighbours on the ladder differ by more than 15% in 30 pairs (36 with the arm off), because payloads and engines alternate by design: a catalogue question for the balance pass, listed pair by pair in `tests/unit/paySlowWide.test.ts`.
 
 ## Other helpers to keep clear of
 
