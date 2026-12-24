@@ -130,6 +130,11 @@ export class LauncherFrames {
     return this._states.ties === null;
   }
 
+  /** A launcher of the new art (its states name its own pictures). */
+  get newArt(): boolean {
+    return this._states.pic !== undefined;
+  }
+
   /** Where the band is tied now, as shares of the picture: between the frames as they cross (null: no band). */
   ties(): Ties | null {
     const t = this._states.ties;
