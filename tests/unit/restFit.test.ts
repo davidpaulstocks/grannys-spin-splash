@@ -74,6 +74,39 @@ describe('a giant at rest, worked by a tiny Granny at its foot', () => {
   });
 });
 
+describe('a launcher whose shot rides its cup down to the hands', () => {
+  /** Its lowest seat's height above the bottom edge at a full pull, px. */
+  const seatAbove = (ask: FitAsk): number => {
+    const f = restFit(ask);
+    return (
+      ((1 - (ask.seatLow ?? 1)) * f.heightPx) / (1 - ask.top) - f.sinkPx - (ask.pullBackPx ?? 0)
+    );
+  };
+
+  it('keeps that seat a margin above the bottom edge sideways, standing smaller if it must', () => {
+    const ask = {
+      ...WIDE,
+      heightPx: 293,
+      top: 0.023,
+      keep: { hands: HIDE_MAX },
+      seatLow: 0.75,
+      pullBackPx: 18,
+    } as const;
+    const f = restFit(ask);
+    expect(f.heightPx).toBeLessThan(293);
+    expect(f.heightPx).toBeGreaterThanOrEqual(REST_FIT.floor * 293 - 1e-9);
+    expect(seatAbove(ask)).toBeGreaterThanOrEqual(REST_FIT.seatMargin * f.heightPx - 1e-6);
+    expect(topAbove(ask)).toBeLessThanOrEqual(WIDE.bandPx + 1e-6);
+  });
+
+  it('changes nothing where that seat is already high, or upright where there is room', () => {
+    const base = { ...WIDE, heightPx: 293, top: 0.023, keep: { hands: HIDE_MAX } } as const;
+    expect(restFit({ ...base, seatLow: 0.1, pullBackPx: 18 })).toEqual(restFit(base));
+    const tall = { ...TALL, heightPx: 483, top: 0.023, keep: { hands: HIDE_MAX } } as const;
+    expect(restFit({ ...tall, seatLow: 0.75, pullBackPx: 40 })).toEqual(restFit(tall));
+  });
+});
+
 describe('a launcher on wheels', () => {
   it('hides less of its bottom than one in the hand, so its hands on the lever show', () => {
     expect(HIDE_BY_CLASS[4]).toBeLessThan(HIDE_BY_CLASS[1]);

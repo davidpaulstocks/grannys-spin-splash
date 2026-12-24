@@ -4,8 +4,9 @@
  * under the play line (docs/CARNIVAL_LAUNCHER_COLLECTION_STRATEGY.md section 4.3, check 12). It sinks
  * at least as far as the rig always has, further if the line asks, but never so far that what must be
  * seen is lost: a held launcher's hands (`HIDE_BY_CLASS` of its height) or a giant's tiny Granny (her feet
- * stay `feetMarginPx` above the edge). If that is not enough it stands smaller, down to `REST_FIT.floor`
- * of its class's height; past that it may rise above the line (a towering machine on a short screen).
+ * stay `feetMarginPx` above the edge), and the cup its shot rides in at its lowest (`seatLow`, with the
+ * pull's draw-back). If that is not enough it stands smaller, down to `REST_FIT.floor` of its class's
+ * height; past that it may rise above the line (a towering machine on a short screen).
  */
 
 import { REST_FIT } from '../launchers/art/newArtLook.data';
@@ -26,6 +27,10 @@ export interface FitAsk {
   /** From the bottom edge up to the play line, px. */
   readonly bandPx: number;
   readonly keep: Keep;
+  /** A launcher whose shot rides its cup: its lowest seat (y share of the picture) at rest or drawn. */
+  readonly seatLow?: number;
+  /** How far the pull draws the picture back toward the hands at its fullest, px. */
+  readonly pullBackPx?: number;
 }
 
 export interface Fit {
@@ -34,25 +39,37 @@ export interface Fit {
   readonly sinkPx: number;
 }
 
-/** The most the rig may sink for a launcher `h` tall: `k * h - c` (the hands, or her feet). */
-function mostSink(ask: FitAsk): { k: number; c: number } {
-  if ('hands' in ask.keep) return { k: Math.max(0, ask.keep.hands), c: 0 };
-  const picture = 1 / Math.max(0.05, 1 - ask.top);
-  return { k: (1 - ask.keep.feet) * picture, c: REST_FIT.feetMarginPx };
+/** One limit on the sink for a launcher `h` tall: at most `k * h - c`. */
+interface Limit {
+  readonly k: number;
+  readonly c: number;
 }
 
-/** The sink for a launcher `h` tall: at least the usual and what the line asks, at most what keeps the hands or feet. */
+/** The limits on the sink: the hands or her feet, and the lowest seat. */
+function limits(ask: FitAsk): Limit[] {
+  const picture = 1 / Math.max(0.05, 1 - ask.top);
+  const keep: Limit =
+    'hands' in ask.keep
+      ? { k: Math.max(0, ask.keep.hands), c: 0 }
+      : { k: (1 - ask.keep.feet) * picture, c: REST_FIT.feetMarginPx };
+  if (ask.seatLow === undefined) return [keep];
+  const seat = { k: (1 - ask.seatLow) * picture - REST_FIT.seatMargin, c: ask.pullBackPx ?? 0 };
+  return [keep, seat];
+}
+
+/** The sink for a launcher `h` tall: at least the usual and what the line asks, at most what every limit allows. */
 function sinkFor(ask: FitAsk, h: number): number {
-  const most = mostSink(ask);
-  return Math.min(most.k * h - most.c, Math.max(ask.usualSinkPx, h - ask.bandPx));
+  const most = Math.min(...limits(ask).map((l) => l.k * h - l.c));
+  return Math.min(most, Math.max(ask.usualSinkPx, h - ask.bandPx));
 }
 
 /** How tall the launcher stands and how far it sinks (see the file's note). */
 export function restFit(ask: FitAsk): Fit {
   const full = Math.max(0, ask.heightPx);
-  const most = mostSink(ask);
-  // Its top at the line with the most sink allowed: h - band = k h - c.
-  const fits = most.k < 1 ? (ask.bandPx - most.c) / (1 - most.k) : full;
+  // Its top at the line with the most sink a limit allows: h - band = k h - c.
+  const fits = Math.min(
+    ...limits(ask).map((l) => (l.k < 1 ? (ask.bandPx - l.c) / (1 - l.k) : full)),
+  );
   const h = Math.min(full, Math.max(full * REST_FIT.floor, fits));
   return { heightPx: h, sinkPx: sinkFor(ask, h) };
 }

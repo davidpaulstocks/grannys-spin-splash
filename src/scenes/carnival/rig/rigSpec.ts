@@ -34,7 +34,7 @@ import {
 import type { Pt } from './bandArt';
 import type { LauncherStates } from './frameRules';
 import { LAUNCHER_FORKS } from './launcherForks.data';
-import { launcherForks, launcherStates } from './launcherRules';
+import { WIDE_POSE_SHARE, launcherForks, launcherPose, launcherStates } from './launcherRules';
 import { LAUNCHER_STATE_FORKS } from './launcherStateForks.data';
 import { LAUNCHER_STATES } from './launcherStates.data';
 import { restFit } from './restFit';
@@ -70,6 +70,9 @@ export function rigSpecFor(gunId: string, kind: RigKind, carnival: boolean): Rig
   if (fresh) {
     const scale = rowOf(gunId)?.scale ?? 1;
     const keep = restKeep(fresh, scale);
+    const pose = poseScaleOf(fresh, scale);
+    // A shot that rides its cup keeps its lowest seat (at rest or drawn) in sight.
+    const seatLow = fresh.ties ? undefined : Math.max(fresh.seats[0][1], fresh.seats[1][1]);
     return {
       art: newRigRest(gunId, fresh),
       states: newLauncherStates(gunId, fresh),
@@ -82,10 +85,12 @@ export function rigSpecFor(gunId: string, kind: RigKind, carnival: boolean): Rig
           usualSinkPx: -rigLift(portrait),
           bandPx: viewHeight * (1 - line),
           keep,
+          ...(seatLow === undefined ? {} : { seatLow }),
+          pullBackPx: launcherPose(1, portrait ? 1 : WIDE_POSE_SHARE, pose).backPx,
         });
         return { height: fit.heightPx, lift: -fit.sinkPx };
       },
-      pose: poseScaleOf(fresh, scale),
+      pose,
       motion: CLASS_MOTION[scale],
     };
   }

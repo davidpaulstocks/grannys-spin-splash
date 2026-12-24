@@ -20,7 +20,9 @@ import {
   armAxis,
   armPose,
   armSeat,
+  crossingSwing,
   swingAt,
+  tiltTarget,
   type ArmMotion,
   type ArmParts,
   type ArmPicturePose,
@@ -45,6 +47,10 @@ export class ArmRig {
   /** Tilted: the far and near arms' containers, each turned to its arm's axis. */
   private _boxes: [Phaser.GameObjects.Container, Phaser.GameObjects.Container] | null = null;
   private _s = 0;
+  /** A tilted arm during a pull: which side of the crossing it is on, and when and from where it last crossed. */
+  private _near = false;
+  private _crossAt = -1e9;
+  private _crossFrom = 0;
 
   constructor(
     private readonly _scene: Phaser.Scene,
@@ -83,7 +89,7 @@ export class ArmRig {
   sync(base: Img, m: ArmMotion, alpha: number): void {
     if (!this.ready) return;
     const imgs = (this._imgs ??= this._make());
-    this._s = swingAt(this._arm, m, !LOW_POWER);
+    this._s = this._swing(m);
     const [body, far, near] = imgs;
     body
       .setOrigin(base.originX, base.originY)
@@ -124,6 +130,19 @@ export class ArmRig {
     };
     lay(far, this._arm.armFar, pose.far, 0);
     lay(near, this._arm.armNear, pose.near, 1);
+  }
+
+  /** The swing this frame: a tilted arm under a pull crosses over quickly instead of resting end-on. */
+  private _swing(m: ArmMotion): number {
+    if (this._arm.mode !== 'tilt' || m.pull <= 0) {
+      this._near = false;
+      return swingAt(this._arm, m, !LOW_POWER);
+    }
+    const now = this._scene.time.now;
+    const t = tiltTarget(m.pull, this._near);
+    if (t.near !== this._near)
+      [this._near, this._crossAt, this._crossFrom] = [t.near, now, this._s];
+    return crossingSwing(this._crossFrom, t.s, now - this._crossAt);
   }
 
   /** Where the shot sits now, as shares of the rig picture: in the cup as the arm carries it. */

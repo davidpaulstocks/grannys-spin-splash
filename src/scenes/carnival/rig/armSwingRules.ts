@@ -223,6 +223,28 @@ export function armRestMs(a: ArmParts, from: number, wobble: boolean): number {
   return ARM.whipMs * Math.sqrt(f / (f - end));
 }
 
+/**
+ * A tilted arm's swing for a pull under way (`ARM.tilt`): it follows the pull on the side it is on
+ * (`near`, past the crossing) but never closer than `gap` to the crossing, and changes side only once
+ * the pull is `hold` beyond the middle (back again below it), so it is never held end-on.
+ */
+export function tiltTarget(pull: number, near: boolean): { s: number; near: boolean } {
+  const { gap, hold } = ARM.tilt;
+  const p = clamp01(pull);
+  const side = near ? p > 0.5 - hold : p >= 0.5 + hold;
+  const s = side
+    ? 0.5 + gap + (0.5 - gap) * clamp01((p - 0.5) / 0.5)
+    : (0.5 - gap) * Math.min(1, p / 0.5);
+  return { s, near: side };
+}
+
+/** The swing `ms` into a crossing from `from` to `to` (an ease in and out over `ARM.tilt.crossMs`), then `to`. */
+export function crossingSwing(from: number, to: number, ms: number): number {
+  if (!(ms < ARM.tilt.crossMs)) return to;
+  const k = Math.max(0, ms) / ARM.tilt.crossMs;
+  return from + (to - from) * k * k * (3 - 2 * k);
+}
+
 /** What the rig tells the arm each frame: the pull as drawn, ms since the last shot, the pull that shot let go of (0: a throw with no pull). */
 export interface ArmMotion {
   readonly pull: number;

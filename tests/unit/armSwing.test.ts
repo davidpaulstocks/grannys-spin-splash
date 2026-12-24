@@ -12,7 +12,9 @@ import {
   armAxis,
   armPose,
   armSeat,
+  crossingSwing,
   tiltResidual,
+  tiltTarget,
   crossWeight,
   overshootShare,
   polar,
@@ -216,6 +218,36 @@ describe('an arm tilted toward the viewer', () => {
   it('leaves a turned arm exactly as it was', () => {
     expect(armPose(ARM_A, 0.3).far.len).toBeUndefined();
     expect(armPose({ ...TILTED, mode: 'turn' }, 0.3).far.scale).not.toBe(1);
+  });
+});
+
+describe('a tilted arm under a pull', () => {
+  const { gap, hold, crossMs } = ARM.tilt;
+
+  it('follows the pull on its side, never closer to the crossing than the gap', () => {
+    expect(tiltTarget(0, false)).toEqual({ s: 0, near: false });
+    expect(tiltTarget(0.25, false).s).toBeCloseTo((0.5 - gap) * 0.5);
+    expect(tiltTarget(0.5, false)).toEqual({ s: 0.5 - gap, near: false });
+    expect(tiltTarget(1, true)).toEqual({ s: 1, near: true });
+    expect(tiltTarget(0.5, true).s).toBeCloseTo(0.5 + gap);
+  });
+
+  it('changes side only past the middle by the hold, and back only below it by the hold', () => {
+    expect(tiltTarget(0.5 + hold * 0.5, false).near).toBe(false);
+    expect(tiltTarget(0.5 + hold, false).near).toBe(true);
+    expect(tiltTarget(0.5 - hold * 0.5, true).near).toBe(true);
+    expect(tiltTarget(0.5 - hold, true).near).toBe(false);
+    // Never end-on while held: every swing it rests at is at least the gap from the crossing.
+    for (let p = 0; p <= 1.0001; p += 0.01)
+      for (const near of [false, true])
+        expect(Math.abs(tiltTarget(p, near).s - 0.5)).toBeGreaterThanOrEqual(gap - 1e-9);
+  });
+
+  it('crosses over in a moment, easing in and out', () => {
+    expect(crossingSwing(0.4, 0.6, 0)).toBeCloseTo(0.4);
+    expect(crossingSwing(0.4, 0.6, crossMs / 2)).toBeCloseTo(0.5);
+    expect(crossingSwing(0.4, 0.6, crossMs)).toBe(0.6);
+    expect(crossingSwing(0.4, 0.6, crossMs * 9)).toBe(0.6);
   });
 });
 

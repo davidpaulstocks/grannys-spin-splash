@@ -148,11 +148,17 @@ export class LauncherFrames {
     return t ? blendTies(t[0], t[1], t[2], this._drawn, this._released) : null;
   }
 
-  /** Where the shot leaves the picture now, as shares of it, for the frame on show; null keeps the rig's own muzzle. */
-  muzzle(): { x: number; y: number } | null {
+  /**
+   * Where the shot leaves the picture now, as shares of it, for the frame on show; null keeps the rig's
+   * own muzzle. `releasing` (a pull let go of this moment): the released frame's seat, the frame the
+   * eye sees next (a catapult's cup is back up, a spring's cup has risen), not the drawn one.
+   */
+  muzzle(releasing = false): { x: number; y: number } | null {
     const at: Seat | undefined = this._armLive
       ? this._arm?.seat()
-      : this._states.muzzle?.(this._drawn, this._released);
+      : releasing
+        ? this._states.muzzle?.(0, 1)
+        : this._states.muzzle?.(this._drawn, this._released);
     return at ? { x: at[0], y: at[1] } : null;
   }
 
