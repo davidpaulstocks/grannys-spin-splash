@@ -40,6 +40,8 @@ export interface ReleaseLaunch {
   readonly shots?: readonly Pt[];
   /** A seeker's darts, each with its creature. */
   readonly darts?: readonly DartAim[];
+  /** A rapid's walking line (round 3): its bombs land one after another along it. */
+  readonly walk?: readonly Pt[];
   readonly plan: { readonly fixed: boolean; readonly cageOnly: boolean };
 }
 
@@ -73,6 +75,16 @@ export function releasePlan(
   const n = burstCount(spec, power);
   // A rapid burst's small bombs are the same size however hard the pull.
   const sizeMul = n > 1 ? 1 : size;
+  // With the `pay` arm on a rapid walks: each bomb to its own landing along the line (as many as the pull throws).
+  if (lp.walk && lp.walk.length > 1 && n > 1)
+    return lp.walk.slice(0, n).map((p, i) => ({
+      x: p.x,
+      y: p.y,
+      delayMs: i * spec.burstGapMs,
+      spread: [0],
+      sizeMul,
+      volley: false,
+    }));
   return Array.from({ length: n }, (_, i) => ({
     x: lp.point.x,
     y: lp.point.y,

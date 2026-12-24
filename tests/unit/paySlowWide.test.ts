@@ -40,10 +40,12 @@ const facts = (id: string) => {
   if (!r) throw new Error(id);
   return { id, rarityRank: RARITY_ORDER.indexOf(r.rarity), powerRating: launcherPowerAt(r.order) };
 };
+/** Pops a second with the arm on or off; the ladder floor's reload multiple (arm on) quickens the beat. */
 const pps = (id: string, pay: boolean): number => {
   const r = rowOf(id);
   if (!r) throw new Error(id);
-  return popsPerSecond(launcherFor(facts(id), pay), ENGINES[r.engine].beatMs);
+  const s = launcherFor(facts(id), pay);
+  return popsPerSecond(s, ENGINES[r.engine].beatMs * (s.reloadMul ?? 1));
 };
 /** Every pair up the ladder whose pops a second fall more than 15% below the one before. */
 const drops = (pay: boolean): string[] => {
@@ -56,16 +58,15 @@ const drops = (pay: boolean): string[] => {
 };
 
 describe('slow engines hit wide', () => {
-  it('derives its eight launchers from the catalogue: a beat over 700 ms, no area payload, no seeker or boomerang', () => {
+  it('derives its seven launchers from the catalogue: a beat over 700 ms, no area payload, no seeker, boomerang or walking rapid', () => {
     const wide = LAUNCHER_CATALOG.filter((r) => hitsWide(r, PAY_BUILT_PAYLOADS)).map((r) => r.id);
-    expect(wide).toHaveLength(8);
+    expect(wide).toHaveLength(7);
     for (const id of [
       'cactus_cannon',
       'steam_train_soaker',
       'thunder_soaker',
       'alphorn_avalanche',
       'omega_soaker',
-      'ferris_flinger',
     ])
       expect(wide, id).toContain(id);
     for (const r of LAUNCHER_CATALOG.filter((q) => wide.includes(q.id))) {
@@ -96,7 +97,7 @@ describe('slow engines hit wide', () => {
     const wide = LAUNCHER_CATALOG.filter((r) => hitsWide(r, PAY_BUILT_PAYLOADS));
     let last = 0;
     for (const r of wide) {
-      const on = launcherFor(facts(r.id), true);
+      const on = launcherFor(facts(r.id), true, false);
       expect(on.landSplash, r.id).toBeGreaterThanOrEqual(SLOW_SPLASH_PX);
       expect(on.landSplash ?? 0).toBeLessThanOrEqual(GROWTH.radiusCapPx);
       expect(on.landSplash ?? 0, r.id).toBeGreaterThanOrEqual(last);
@@ -181,39 +182,27 @@ describe('pops a second up the ladder (the strategy’s 15% check)', () => {
     ]);
   });
 
-  it('breaks for these pairs with the arm on (reported, not bent)', () => {
+  it('breaks for these pairs with the arm on, ladder floor and all (reported, not bent)', () => {
     expect(drops(true)).toEqual([
-      'rocking_chair_flinger>splashjr',
       'hydro_blaster>snowball_slinger',
       'popcorn_popper>bowling_ball_blaster',
       'spin_cycle_soaker>teddy_blaster',
-      'teddy_blaster>stapler_squirter',
+      'stapler_squirter>tea_kettle_torrent',
       'tea_kettle_torrent>soaker3000',
       'windup_zapper>cricket_bat_blaster',
-      'goal_getter>strike_popper',
       'mega_cannon>castle_crasher',
       'banana_blaster>snake_blaster',
-      'peacock_blaster>coconut_cannon',
-      'pineapple_blaster>jellyfish_jet',
-      'scarab_spinner>giraffe_flinger',
       'knights_lance>tiki_torrent',
       'crown_jewel>steam_train_soaker',
-      'steam_train_soaker>hot_rod_hose',
-      'traffic_light_blaster>stretch_blue_blaster',
-      'castle_cannon>kraken_cannon',
       'speedboat_spray>neptunes_trident',
-      'mammoth_mangonel>dragon_drencher',
+      'dragon_drencher>unicorn_sparkler',
       'crystal_blaster>robo_rex',
       'turbo_tornado>inferno',
       'rainbow_rocket>iceberg_cannon',
-      'sandstorm_blower>oasis_soaker',
       'aurora_blaster>volcano_blaster',
       'saucer_spinner>hover_suck_blaster',
       'galaxy_blaster>ferris_flinger',
-      'alphorn_avalanche>honey_hive_hurler',
-      'jumbo_squirt>summit_storm',
       'supernova>omega_soaker',
-      'omega_soaker>macaron_blaster',
     ]);
   });
 });

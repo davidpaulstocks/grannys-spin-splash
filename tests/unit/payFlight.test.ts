@@ -246,6 +246,7 @@ describe('a bolt flies by time only with the arm on', () => {
       geyser: 'triceratops_tank',
       sticky: 'chicken_egg_blaster',
       boomerang: 'banana_blaster',
+      macaron: 'macaron_blaster',
     };
     for (const id of IDS) {
       const l = launcherFor({ id: one[id], rarityRank: 1, powerRating: 500 }, true);

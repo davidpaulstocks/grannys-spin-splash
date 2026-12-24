@@ -15,7 +15,7 @@ import { GEYSER, SEEKER, STICKY } from './payload2.data';
 import type { PlanParts } from './payPlan';
 import { seekerAims, seekerLocks } from './seeker';
 
-/** What the preview adds for a phase-2 payload. */
+/** What the preview adds for a phase-2 payload, or a round-3 rapid's walking line. */
 export type Phase2Marks =
   | {
       readonly kind: 'seeker';
@@ -29,7 +29,8 @@ export type Phase2Marks =
       readonly top: number;
     }
   | { readonly kind: 'sticky'; readonly x: number; readonly y: number; readonly r: number }
-  | { readonly kind: 'boomerang'; readonly points: readonly Pt[] };
+  | { readonly kind: 'boomerang'; readonly points: readonly Pt[] }
+  | { readonly kind: 'walk'; readonly points: readonly Pt[] };
 
 /** The field a plan is laid in: its top (a geyser's columns reach it) and its sides. */
 export interface PlanField {

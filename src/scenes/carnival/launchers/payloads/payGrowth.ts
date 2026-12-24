@@ -14,6 +14,9 @@ import { PAY_BUILT_PAYLOADS } from './payBuilt';
 import { PAY_ARCHETYPES } from './payloadArchetypes';
 import { CLUSTER, MEGA, ROLLER, VOLLEY } from './payload.data';
 import { GEYSER, SEEKER, STICKY } from './payload2.data';
+import { MACARON, RAPID } from './payload3.data';
+import { liftSpec } from './ladderFloor';
+import { LADDER_FLOOR } from './ladderFloor.data';
 import { hitsWide, slowSplashFloor } from './slowWide';
 
 /** A count from a stage table, or the catalogue's own when it gives one, held to `max`. */
@@ -53,8 +56,13 @@ export function megaRings(grow: number, stage: number): { splash: number; afters
  * The spec with the `pay` arm on: flight by time (`pay`), and what the four payloads and slow engines
  * add. A volley's balloons splash from stage 3 and a roller's bowled things from stage 2, as the triple
  * and the piercer they stood in for did, so switching the arm on never makes a launcher weaker in kind.
+ * Round 3: a rapid walks (its bombs land along a line, a catalogue count winning when higher, a small
+ * splash each from the second stage), a cluster grows by its count only (its splash and its
+ * bomblets' stay their size), the last launcher throws its own volley of small clusters, and last of
+ * all the ladder floor's lift (`ladderFloor.data.ts`) is applied, unless `floor` is false (the floor
+ * is derived from the specs before it).
  */
-export function payGrown(spec: LauncherSpec, grow: number): LauncherSpec {
+export function payGrown(spec: LauncherSpec, grow: number, floor = true): LauncherSpec {
   const row = rowOf(spec.gunId);
   const r = (v: number): number => Math.min(GROWTH.radiusCapPx, Math.round(v * grow));
   let s: LauncherSpec = { ...spec, pay: true };
@@ -64,11 +72,26 @@ export function payGrown(spec: LauncherSpec, grow: number): LauncherSpec {
       count: countFor(VOLLEY.countByStage, s.stage, row?.count, VOLLEY.maxCount),
       splash: s.stage >= VOLLEY.splashStage ? r(VOLLEY.splashPx) : 0,
     };
+  // Trimmed in round 3: a cluster grows by its count of bomblets only, every splash its own size.
   if (s.id === 'cluster')
     s = {
       ...s,
       count: countFor(CLUSTER.countByStage, s.stage, row?.count, CLUSTER.maxCount),
-      bomblet: r(CLUSTER.bombletSplashPx),
+      splash: PAY_ARCHETYPES.cluster.splash,
+      bomblet: CLUSTER.bombletSplashPx,
+    };
+  if (s.id === 'rapid')
+    s = {
+      ...s,
+      burst: Math.max(s.burst, Math.min(RAPID.maxBurst, row?.count ?? 0)),
+      splash: s.stage >= RAPID.splashStage ? r(RAPID.splashPx) : 0,
+    };
+  if (s.id === 'macaron')
+    s = {
+      ...s,
+      count: countFor(VOLLEY.countByStage, s.stage, row?.count, VOLLEY.maxCount),
+      bomblets: MACARON.bomblets,
+      bomblet: MACARON.bombletSplashPx,
     };
   if (s.id === 'roller')
     s = { ...s, bowl: s.stage >= ROLLER.bowlStage ? r(ROLLER.bowlSplashPx) : 0 };
@@ -88,5 +111,6 @@ export function payGrown(spec: LauncherSpec, grow: number): LauncherSpec {
   if (s.id === 'sticky') s = { ...s, catchPx: r(STICKY.catchPx) };
   if (row && hitsWide(row, PAY_BUILT_PAYLOADS))
     s = { ...s, landSplash: slowSplashFloor(grow, GROWTH.radiusCapPx) };
-  return s;
+  const lift = floor ? LADDER_FLOOR[s.gunId] : undefined;
+  return lift ? liftSpec(s, lift) : s;
 }

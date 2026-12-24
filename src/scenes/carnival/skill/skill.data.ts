@@ -47,6 +47,8 @@ export const RELOAD_MS: Readonly<Record<LauncherId, number>> = {
   geyser: 450,
   sticky: 450,
   boomerang: 600,
+  // The last launcher's volley of small clusters leaves as a volley does.
+  macaron: 600,
 };
 
 /** A press in the last this-many ms of a reload is kept and thrown the moment the pouch is full (never lost); earlier ones are ignored. */

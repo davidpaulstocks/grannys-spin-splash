@@ -96,9 +96,10 @@ export function popsPerShot(spec: LauncherSpec, kind: CrowdKind): number {
     hit,
     ends,
     splash: (p: Pt, r: number) => splash(spots, p, r, hit),
+    direct: (p: Pt) => direct(spots, p, reach, hit),
   };
   if (phase2Pops(spec, model)) {
-    // A seeker, geyser, sticky blob or boomerang (`popRatePhase2.ts`).
+    // A seeker, geyser, sticky blob, boomerang, walking rapid or Macaron row (`popRatePhase2.ts`).
   } else if (spec.id === 'volley') {
     for (const p of volleyLandings(at, up, spec.count ?? VOLLEY.countByStage[0] ?? 1)) land(p);
   } else if (spec.id === 'cluster') {

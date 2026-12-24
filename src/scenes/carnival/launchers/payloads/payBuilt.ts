@@ -23,6 +23,12 @@ export const PAY_PAYLOADS: readonly LauncherId[] = [
 /** Every payload built when the `pay` arm is on: today's eight and the arm's eight. */
 export const PAY_BUILT_PAYLOADS: readonly LauncherId[] = [...BUILT_PAYLOADS, ...PAY_PAYLOADS];
 
+/**
+ * The last launcher's own payload (round 3): the Macaron Blaster throws a volley whose every macaron
+ * bursts into small ones where it lands. Only the ladder's last launcher throws it (`launcher.data.ts`).
+ */
+export const LAST_LAUNCHER_PAYLOAD: LauncherId = 'macaron';
+
 /** The built payloads for the arm: eight with it off, sixteen with it on. */
 export function builtFor(pay: boolean): readonly LauncherId[] {
   return pay ? PAY_BUILT_PAYLOADS : BUILT_PAYLOADS;

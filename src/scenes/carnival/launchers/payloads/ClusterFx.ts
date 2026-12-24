@@ -95,7 +95,7 @@ export class ClusterFx {
     load: ClusterLoad,
   ): void {
     const box = { left: view.left, right: view.right, top: view.top, bottom: playBottom() };
-    const spots = clusterHops(x, y, load.count, b.angle, box);
+    const spots = clusterHops(x, y, load.count, b.angle, box, load.hop ?? 1);
     const shared: Bolt = {
       ...b,
       hits: new Set(b.hits),

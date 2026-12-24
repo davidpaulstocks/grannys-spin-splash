@@ -57,7 +57,7 @@ export interface Bolt {
    * into where it lands, a roller's roll, a mega's aftershock ring (px) and marker, and how much wider
    * than its body it hits (a rolling ball bowls wide).
    */
-  cluster?: { count: number; splash: number } | null;
+  cluster?: { count: number; splash: number; hop?: number } | null;
   roll?: RollState | null;
   aftershock?: number;
   mega?: boolean;

@@ -15,6 +15,8 @@ import { rollLane } from './roller';
 import { volleyLandings, volleyRings } from './volley';
 import { VOLLEY } from './payload.data';
 import { payPlan2, type Phase2Marks, type PlanField } from './payPlan2';
+import { payPlan3 } from './payPlan3';
+import { MACARON } from './payload3.data';
 import type { DartAim } from './seeker';
 
 /** What the preview adds for a payload beyond its rings. */
@@ -53,11 +55,23 @@ export interface PlanParts {
   readonly locks: readonly LockTarget[];
   readonly shots?: readonly Pt[];
   readonly darts?: readonly DartAim[];
+  /** A rapid's walking line, one bomb a landing (round 3). */
+  readonly walk?: readonly Pt[];
   readonly marks?: PayloadMarks | null;
 }
 
 /** The whole screen, for a plan laid with no field given (tests). */
 const ANY_FIELD: PlanField = { top: 0, left: -Infinity, right: Infinity };
+/** A landing is kept this far inside the field's sides, px. */
+const EDGE_PAD_PX = 30;
+
+/** Point `p` held inside the field's sides. */
+function keepIn(p: Pt, field: PlanField): Pt {
+  return {
+    x: Math.max(field.left + EDGE_PAD_PX, Math.min(field.right - EDGE_PAD_PX, p.x)),
+    y: p.y,
+  };
+}
 
 /** Reshapes plan `lp` for launcher `spec` thrown from `origin` into `field` (only the `pay` payloads change it). */
 export function payPlan<T extends PlanParts>(
@@ -70,8 +84,12 @@ export function payPlan<T extends PlanParts>(
   const angle = lp.plan.angle;
   // A shot pulled onto the cage or a fixture keeps its one point: its target is that one thing.
   const single = lp.plan.cageOnly || lp.plan.fixed;
-  if (spec.id === 'volley' && !single) {
-    const shots = volleyLandings(at, angle, spec.count ?? VOLLEY.countByStage[0], VOLLEY.spacingPx);
+  // The Macaron Blaster's row is the volley's, wider and kept on the screen (each of its macarons
+  // bursts where it lands).
+  if ((spec.id === 'volley' || spec.id === 'macaron') && !single) {
+    const n = spec.count ?? VOLLEY.countByStage[0];
+    const row = volleyLandings(at, angle, n, spec.id === 'macaron' ? MACARON.spacingPx : undefined);
+    const shots = spec.id === 'macaron' ? row.map((p) => keepIn(p, field)) : row;
     const rings = volleyRings(shots, at);
     return { ...lp, shots, rings, locks: lockSet(lp.plan.lock, rings, lp.plan.entries) };
   }
@@ -108,5 +126,5 @@ export function payPlan<T extends PlanParts>(
         after: spec.aftershock ?? 0,
       },
     };
-  return payPlan2(lp, spec, origin, field) ?? lp;
+  return payPlan2(lp, spec, origin, field) ?? payPlan3(lp, spec, origin) ?? lp;
 }

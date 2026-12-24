@@ -79,6 +79,7 @@ export class CarnivalFire {
     lockHooks.onLock = (id) => _host.onLock?.(id);
     this.reload = new ReloadGate(scene, {
       launcherId: () => this.launcher.id,
+      reloadMul: () => this.launcher.reloadMul ?? 1,
       muzzle: () => _host.muzzle(),
       tint: () => this.bombTint,
     });
