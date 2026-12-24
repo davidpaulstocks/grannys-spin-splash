@@ -10,9 +10,11 @@ import {
   releasedBlend,
   restBack,
   restPouch,
+  seatSpan,
   type Ties,
 } from '../../src/scenes/carnival/rig/frameRules';
 import { launcherArt, launcherStates } from '../../src/scenes/carnival/rig/launcherRules';
+import { CUP_FILL, CUP_MIN } from '../../src/scenes/carnival/launchers/art/newArtLook.data';
 import { LAUNCHER_ART } from '../../src/scenes/carnival/rig/launcherArt.data';
 import { LAUNCHER_STATE_FORKS } from '../../src/scenes/carnival/rig/launcherStateForks.data';
 import { LAUNCHER_STATES } from '../../src/scenes/carnival/rig/launcherStates.data';
@@ -143,5 +145,14 @@ describe('the launchers painted in frames', () => {
         expect(Math.max(t[1], t[3]), id).toBeLessThan(0.6);
       }
     }
+  });
+});
+
+describe('the largest a seated shot is drawn', () => {
+  it('is CUP_FILL of the cup, never a cup narrower than CUP_MIN', () => {
+    expect(seatSpan(0.3, 400)).toBeCloseTo(0.3 * 400 * CUP_FILL);
+    expect(seatSpan(0.018, 400)).toBeCloseTo(CUP_MIN * 400 * CUP_FILL);
+    expect(seatSpan(0.3, 400, 1.5)).toBeCloseTo(0.3 * 400 * CUP_FILL * 1.5);
+    expect(CUP_MIN).toBeLessThan(0.196);
   });
 });

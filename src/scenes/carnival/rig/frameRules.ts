@@ -4,6 +4,7 @@
  */
 
 import type { ArmParts } from './armSwingRules';
+import { CUP_FILL, CUP_MIN } from '../launchers/art/newArtLook.data';
 
 export type FrameId = 'a' | 'b' | 'c';
 /** Where the band is tied in a frame: [leftX, leftY, rightX, rightY] as shares of the picture. */
@@ -140,4 +141,12 @@ export function restPouch(
     restPx,
     angle: rot - Math.PI / 2,
   };
+}
+
+/**
+ * The most a seated shot's longest side may span, px, on a rig `width` px wide whose cup is `cup` of
+ * its width (grown `grow` with a two-part rig's arm): `CUP_FILL` of the cup, never a cup under `CUP_MIN`.
+ */
+export function seatSpan(cup: number, width: number, grow = 1): number {
+  return Math.max(cup, CUP_MIN) * width * CUP_FILL * grow;
 }

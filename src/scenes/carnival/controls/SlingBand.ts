@@ -32,6 +32,7 @@ import { SEATED_SHOT } from '../launchers/art/newArtLook.data';
 import { pouchSquash } from '../water/waterBombRules';
 import { WATER_ART, bakeWaterArt } from '../water/waterTextures';
 import { CTL } from './controls.data';
+import { eachFrameAfterUpdate } from './afterUpdate';
 import type { Pt } from './slingRules';
 
 /** The balloon in the pouch: its size slack and how much it swells by a full pull (times the baked bomb). */
@@ -94,6 +95,9 @@ export class SlingBand {
   private _snap: { at: number; angle: number; back: number; tint: number } | null = null;
   /** The pouch's last place, so a release starts where the eye left it. */
   private _back = 0;
+  /** A whip to lay after this frame's update (`idle`), and the hook that lays it. */
+  private _idleFor: { muzzle(): Pt; forks?(): BandTies | null } | null = null;
+  private readonly _offAfter: () => void;
 
   constructor(private readonly _scene: Phaser.Scene) {
     bakeBandArt(_scene);
@@ -108,6 +112,11 @@ export class SlingBand {
     this._marks = Array.from({ length: MARKS }, () => mk(BAND_ART.bar, d + 1).setAlpha(0.9));
     this._ring = mk(BAND_ART.ring, d + 2).setTint(COLOUR.sunnyGold);
     this._limit = mk(BAND_ART.limit).setAlpha(0.7);
+    this._offAfter = eachFrameAfterUpdate(_scene, () => {
+      const h = this._idleFor;
+      this._idleFor = null;
+      if (h) this._whip(h.muzzle(), h.forks?.() ?? null, _scene.time.now);
+    });
   }
 
   /** Where the two bands start: the launcher's fork tips, or a little either side of the muzzle. */
@@ -226,8 +235,19 @@ export class SlingBand {
     this._loadAt = -1;
   }
 
-  /** A frame with no pull: draws the released band's whip and the launch streak until they settle. */
-  idle(muzzle: Pt, forks: BandTies | null, ms: number): void {
+  /**
+   * A frame with no pull: the released band's whip and the launch streak, until they settle. The slack band
+   * steps aside now; the whip is laid after the scene's update, from the frame the rig shows then (a release's
+   * first frame: the released frame's ties, not the drawn frame's of a moment ago).
+   */
+  idle(host: { muzzle(): Pt; forks?(): BandTies | null }): void {
+    const sn = this._snap;
+    if (!sn) return;
+    if (snapBack(this._scene.time.now - sn.at, sn.back) !== null) takeBand(this._scene);
+    this._idleFor = host;
+  }
+
+  private _whip(muzzle: Pt, forks: BandTies | null, ms: number): void {
     const sn = this._snap;
     if (!sn) return;
     const t = ms - sn.at;
@@ -238,7 +258,6 @@ export class SlingBand {
       this._look.hide();
       return;
     }
-    takeBand(this._scene);
     const ux = Math.cos(sn.angle);
     const uy = Math.sin(sn.angle);
     const rest = back + (forks?.restPx ?? CTL.pouchRestPx);
@@ -271,6 +290,7 @@ export class SlingBand {
   }
 
   destroy(): void {
+    this._offAfter();
     for (const i of this._marks) i.destroy();
     for (const i of [this._tether, this._pouch, this._limit, this._ring, this._glow]) i.destroy();
     this._look.destroy();

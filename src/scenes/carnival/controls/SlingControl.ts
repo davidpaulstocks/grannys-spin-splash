@@ -183,11 +183,7 @@ export class SlingControl implements Scheme {
     this._clock += dtMs;
     if (this._own.id === null) {
       this._clear();
-      return this._band.idle(
-        this._fire.host.muzzle(),
-        this._fire.host.forks?.() ?? null,
-        this._scene.time.now,
-      );
+      return this._band.idle(this._fire.host);
     }
     if (this._scene.time.now < this._slackUntil) return this._clear();
     this._felt = {

@@ -109,6 +109,12 @@ export const SEATED_REF_PX = 440;
 export const CUP_FILL = 1.15;
 
 /**
+ * A cup is never taken as narrower than this share of the launcher's width: a pin between two nozzles
+ * (the Soaker 3000's measured 0.018) still seats a shot that can be seen. Real cups run 0.196 to 0.676.
+ */
+export const CUP_MIN = 0.12;
+
+/**
  * A band launcher's pouch shot spans at most this share of the gap between its band's ties at rest:
  * a round painted thing (a snowball) is drawn as wide as its whole picture, and filled the fork.
  */
