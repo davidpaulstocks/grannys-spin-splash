@@ -1,17 +1,21 @@
 /** The health row's pure rules (unit-tested): what each drop shows, and how much shield is left. */
 
-import { pipFill } from './soakRules';
+import { dropLevel } from './dropRules';
 
-/** Drop `i` of `n` after `taken` of `total` splashes, the first `shield` of them a shield's: a shield (cracked once filled) or a water drop, and how full. */
+/**
+ * Drop `i` of `n` after `taken` of `total` splashes, the first `shield` of them a shield's: a shield or a
+ * water drop, and how full it still is (1 full, 0 emptied). The row empties from the right, so the
+ * shields (taken first) are its rightmost drops.
+ */
 export function rowLook(
   i: number,
   taken: number,
   total: number,
   n: number,
   shield: number,
-): { shield: boolean; fill: number } {
-  const isShield = i < Math.round((Math.max(0, shield) * n) / Math.max(1, total));
-  return { shield: isShield, fill: pipFill(i, taken, total, n) };
+): { shield: boolean; level: number } {
+  const shields = Math.round((Math.max(0, shield) * n) / Math.max(1, total));
+  return { shield: i >= n - shields, level: dropLevel(i, taken, total, n) };
 }
 
 /** Shield splashes still to take before the body is reached (the shell shows while this is above 0). */

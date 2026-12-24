@@ -32,6 +32,7 @@ import { showExit } from './impact/showExit';
 import { impactStrength } from './impact/impactRules';
 import { showImpact } from './impact/showImpact';
 import { askHitFreeze, slowMoAllowed } from './impact/hitFreeze';
+import { afterHit } from './impact/dropRules';
 import { boostOf, finalShareOf, launch, sendOff, soakHit } from './impact/MultiHit';
 import type { TargetField } from './TargetField';
 import { floatPaid, hitPay, scaledPay } from './hitpay/hitPayRules';
@@ -113,10 +114,10 @@ export class CarnivalHits {
     }
     const chain = c.combo.hit(c.now());
     this._flair(chain);
-    const dmg = splashDamage(damageFor(q), t.maxHp + t.def.shield);
+    const dmg = splashDamage(damageFor(q), t.maxHp + t.def.shield, t.def.shield);
     const feel = {
       chain,
-      final: t.def.kind !== 'singer' && t.hp <= dmg,
+      final: t.def.kind !== 'singer' && afterHit(t.hp, dmg) <= 0,
       bullseye: q === 'bullseye',
     };
     c.audio.hitTarget(c.now(), t.def, t.id, px, view.width, feel);
@@ -134,7 +135,7 @@ export class CarnivalHits {
         (g, x, y) => this.pay(Math.max(g, hitPay(c.combo.chain)), x, y),
         () => this._freeze(HITSTOP_BIG_MS, true),
       );
-    t.hp -= dmg;
+    t.hp = afterHit(t.hp, dmg);
     if (t.hp <= 0) this._kill(t, q, dx, dy);
     else soakHit(c, t, px, py, dx, dy, paid);
   }

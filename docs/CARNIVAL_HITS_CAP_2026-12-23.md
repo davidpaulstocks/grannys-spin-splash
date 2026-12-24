@@ -440,3 +440,11 @@ Upright prices and bursts stay 2.4 times the sideways ones (`PORTRAIT_PRICE`). "
 ## Not verified
 
 No real phone or finger (touch was emulated), no sound, no human player; the bar still moves under 1% a hit against a launcher's price, by design of the pacing (the tick and the econ4 purse number are what make every hit felt); the purse's magnitude punch is econ4's to build with the helpers; the singer's row stays at the screen's edge while it bounces off; the balance bot was not re-run.
+
+## The drops are lives and they empty (2026-12-24)
+
+The owner, with a photo of a Toy Shop crab and bat each wearing a row of four drops: "as you hit them, they don't seem to deplete." Two causes, both fixed (branch `drops1`):
+
+- **The row filled instead of emptying.** A row started as four empty outlines and each splash *filled* a drop, so four drops over a creature read as four lives that never went down. Now the drops start full and empty from the right (`impact/dropRules.ts`, `dropLevel`): a partial splash drains a drop from its top (the drop's picture is cropped, so a quick lob visibly nibbles), a drop that runs dry pops, drips a droplet and shakes the row, and the last drop empties exactly as the creature dies (the outlines flash gold at the send-off). A shield's drops are the rightmost (taken first). Hits left, drops drawn and damage come from one pair of numbers (splashes taken, splashes in all), computed from the creature's hit points and shield.
+- **A quick lob doubled the cap.** A lob (every desktop click, the first taps, a short pull) counted half a splash on anything that takes more than one, so a 4-splash creature or swooper took **8** clicks, each nibbling half a drop of a row that was filling, which looked like nothing. A lob still counts less than a pulled throw, but never so little that lobs alone need more than **6** splashes (`LOB_SPLASH_MAX`, `lobShare`; a 4-splash creature now takes 2/3 a lob). Damage that leaves a crumb under 1e-6 finishes the creature (`afterHit`, `addSplash`).
+- `tests/unit/dropRules.test.ts` walks every creature kind in the data, every lap scale, both launcher cuts, lob / light pull / full pull and graze / clean / bullseye: each finishes within 4 splashes (pulled) or 6 (lobs), every splash empties the row a visible step, and the row is empty exactly at death; the same for every swooper at all 25 places.

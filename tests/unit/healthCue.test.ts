@@ -25,7 +25,7 @@ function seen(total: number, shield: number, taken: number): string {
   const n = pipCount(total);
   return Array.from({ length: n }, (_, i) => {
     const l = rowLook(i, taken, total, n, shield);
-    return `${l.shield ? 's' : 'd'}${l.fill.toFixed(2)}`;
+    return `${l.shield ? 's' : 'd'}${l.level.toFixed(2)}`;
   }).join(',');
 }
 
