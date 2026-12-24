@@ -1,6 +1,6 @@
 /** Phaser game entry point. See CLAUDE.md §7.2 (target <80 lines). */
 
-import { guardLoop } from './systems/loopGuard';
+import { guardGame } from './systems/gameGuards';
 import Phaser from 'phaser';
 
 import { audioBus } from './audio/AudioBus';
@@ -31,7 +31,6 @@ import type { ShowDebug } from './dev/showDebug';
 import { redrawNow, resizeIfChanged } from './utils/canvasRefit';
 import { ConcertLayoutWatch } from './utils/concertResize';
 import { loadFredoka } from './utils/loadFredoka';
-import { installPauseWatchdog } from './systems/pauseWatchdog';
 import { setViewSize, view } from './utils/view';
 import * as poki from './poki';
 import { BootScene } from './scenes/BootScene';
@@ -128,8 +127,7 @@ async function boot(): Promise<void> {
       PauseScene,
     ],
   });
-  guardLoop(game); // one bad frame must not freeze the game for good
-  installPauseWatchdog(game); // resumes a play scene paused with no pause screen
+  guardGame(game); // frame guard, pause watchdog, texture guard, lost context, light mode on a slow phone
 
   // Every scene's camera shows the 1280x720 logical area at the render
   // scale (see RENDER_SCALE). Hooked here, once, rather than in each scene's

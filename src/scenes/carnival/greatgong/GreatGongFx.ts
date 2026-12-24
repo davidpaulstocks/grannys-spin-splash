@@ -3,7 +3,7 @@
 import type Phaser from 'phaser';
 
 import { BAKED_SCALE } from '../../../utils/bake';
-import { LOW_POWER } from '../../../config';
+import { lightFx } from '../../../systems/lightFx';
 import { view } from '../../../utils/view';
 import { SHOCK_RING_HALF, SHOCK_RING_KEY } from './greatGongArt';
 import {
@@ -41,7 +41,7 @@ export function playShockwave(scene: Phaser.Scene, x: number, y: number): void {
       onComplete: () => ring.destroy(),
     });
   }
-  if (LOW_POWER) return;
+  if (lightFx()) return;
   const flash = scene.add
     .rectangle(view.centreX, view.centreY, view.width * 2, view.height * 2, GOLD, 1)
     .setBlendMode('ADD')

@@ -2,7 +2,7 @@
 
 import Phaser from 'phaser';
 
-import { LOW_POWER } from '../../config';
+import { lightFx, lightTripped } from '../../systems/lightFx';
 import { BAKED_SCALE } from '../../utils/bake';
 import { COLOUR } from '../../utils/colour';
 import { view } from '../../utils/view';
@@ -37,9 +37,11 @@ export class CarnivalFx {
   onCoinArrive: (() => void) | null = null;
   /** How a flying piece worth `worth` gold is drawn (the purse sets it: coin, gold bar or money bag against the next price). */
   pieceKind: ((worth: number) => PieceKind) | null = null;
-  private readonly _lowPower = LOW_POWER;
+  private get _lowPower(): boolean {
+    return lightFx();
+  }
   /** What one frame's hits may start between them (`fxBudget.ts`): many hits in a frame share. */
-  private readonly _budget = new FrameBudget();
+  private readonly _budget = new FrameBudget(undefined, lightTripped);
 
   constructor(private readonly _scene: Phaser.Scene) {
     this.water = new WaterFx(_scene);

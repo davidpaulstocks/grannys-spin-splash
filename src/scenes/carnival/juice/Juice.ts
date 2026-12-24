@@ -9,6 +9,7 @@ import type Phaser from 'phaser';
 
 import { audioOrchestra } from '../../../audio/AudioOrchestra';
 import { LOW_POWER } from '../../../config';
+import { lightFx } from '../../../systems/lightFx';
 import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
 import type { ChainListener } from '../chain/ChainSplash';
@@ -80,7 +81,7 @@ export class Juice implements ChainListener {
   burst(x: number, y: number, size: number, link: number): void {
     this._splats.leave(x, y, size, this._h.fire.bombTint);
     if (link >= 2)
-      playJuice(chimeLayers(audioOrchestra.currentChordPitches(), link, this._low), panOf(x));
+      playJuice(chimeLayers(audioOrchestra.currentChordPitches(), link, lightFx()), panOf(x));
   }
 
   /** A splash at (x0, y0) soaked the creature at (x1, y1), which may become link `link`. */
@@ -93,7 +94,7 @@ export class Juice implements ChainListener {
     playJuice(flourishLayers(audioOrchestra.currentChordPitches(), links, capped), panOf(x));
     if (links < WAVE.from) return;
     this.waves++;
-    const n = this._low ? WAVE.ringsLow : WAVE.rings.length;
+    const n = lightFx() ? WAVE.ringsLow : WAVE.rings.length;
     for (let i = 0; i < n; i++)
       this._queue(i * WAVE.gapS, x, y, WAVE.scale + WAVE.scaleStep * i, WAVE.rings[i] ?? 0xffffff);
     if (capped) {
@@ -119,7 +120,7 @@ export class Juice implements ChainListener {
     const gx = x + (near.spot.x - x) * k;
     const gy = y + (near.spot.y - y) * k;
     fx.ring(gx, gy, NEAR_MISS.ringScale, COLOUR.sunnyGold);
-    fx.splash(gx, gy, this._low ? NEAR_MISS.dropsLow : NEAR_MISS.drops, 0.5, COLOUR.sunnyGold);
+    fx.splash(gx, gy, lightFx() ? NEAR_MISS.dropsLow : NEAR_MISS.drops, 0.5, COLOUR.sunnyGold);
     playJuice(whiffLayers(), panOf(x));
   }
 
