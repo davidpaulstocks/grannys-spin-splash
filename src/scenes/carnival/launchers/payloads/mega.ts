@@ -21,6 +21,8 @@ export interface MegaMarker {
   /** The shadow's radius, px, and its darkness: small and faint at first, growing as it falls. */
   readonly shadow: number;
   readonly shadowAlpha: number;
+  /** The target on the spot: this many times its own size, closing in to 1 as it falls. */
+  readonly centre: number;
 }
 
 /** The marker of a mega at `progress` of its flight. */
@@ -33,6 +35,7 @@ export function megaMarker(progress: number, splash: number): MegaMarker {
     ringAlpha: MEGA.markerAlpha * Math.min(1, 0.35 + p),
     shadow: splash * (MEGA.shadowStart + (MEGA.shadowEnd - MEGA.shadowStart) * p),
     shadowAlpha: MEGA.shadowAlpha * (0.3 + 0.7 * p),
+    centre: MEGA.centreStartMul + (1 - MEGA.centreStartMul) * close,
   };
 }
 

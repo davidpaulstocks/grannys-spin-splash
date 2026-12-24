@@ -101,6 +101,9 @@ describe('the mega', () => {
     expect(start.ring).toBeCloseTo(220 * MEGA.markerStartMul, 6);
     expect(end.ring).toBeCloseTo(220, 6);
     expect(end.shadow).toBeGreaterThan(start.shadow);
+    // The target on the spot closes in to its own size as the balloon lands.
+    expect(start.centre).toBeCloseTo(MEGA.centreStartMul, 6);
+    expect(end.centre).toBeCloseTo(1, 6);
     expect(end.shadowAlpha).toBeGreaterThan(start.shadowAlpha);
     for (let p = 0; p < 1; p += 0.1)
       expect(megaMarker(p + 0.1, 220).ring).toBeLessThanOrEqual(megaMarker(p, 220).ring + 1e-9);

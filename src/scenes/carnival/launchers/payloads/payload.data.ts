@@ -81,10 +81,13 @@ export const MEGA = {
   markerStartMul: 1.3,
   markerAlpha: 1,
   markerDashes: 22,
+  /** The target on the spot itself (the reticle's look), px, starting this many times as wide. */
+  centrePx: 34,
+  centreStartMul: 2.2,
   /** The shadow under it grows from this share of the splash to `shadowEnd` as it falls. */
   shadowStart: 0.15,
   shadowEnd: 0.55,
-  shadowAlpha: 0.45,
+  shadowAlpha: 0.55,
   /**
    * It hangs high over everything and touches only what is in the last of its way (it comes down on
    * its marker), px; so it reaches a boss's weak point that stands on the marker.

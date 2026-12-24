@@ -12,7 +12,7 @@ import { waterSound } from '../../../../audio/WaterSound';
 import { BAKED_SCALE } from '../../../../utils/bake';
 import { DESIGN_WIDTH } from '../../../../utils/view';
 import type { Bolt, Hittable } from '../../controls/fire.types';
-import { dashedPic } from '../../controls/aim/aimArt';
+import { dashedPic, reticlePic } from '../../controls/aim/aimArt';
 import { LOOK_ART, SHADOW_PX } from '../../projlook/bakeLook';
 import { SHADOW } from '../../projlook/look.data';
 import type { SplashAt } from './ClusterFx';
@@ -21,7 +21,7 @@ import { aftershockOf, landingOf, megaMarker } from './mega';
 import { MEGA } from './payload.data';
 
 const MARKS = 3;
-const DEPTH = { marker: 29.5, shadow: 29.4 } as const;
+const DEPTH = { marker: 29.5, shadow: 29.4, centre: 29.6 } as const;
 const SHAKE_MS = 140;
 const SHAKE_PER_UNIT = 0.0008;
 /** How loud the landing's thump and the aftershock's are (the blaster's own one-shot). */
@@ -31,6 +31,8 @@ const AFTER_THUMP = 0.6;
 interface Mark {
   marker: Phaser.GameObjects.Image;
   shadow: Phaser.GameObjects.Image;
+  /** The target on the spot itself (the ring is often wider than the screen). */
+  centre: Phaser.GameObjects.Image;
   bolt: Bolt | null;
   x: number;
   y: number;
@@ -64,6 +66,7 @@ export class MegaFx {
     this._marks = Array.from({ length: MARKS }, () => ({
       marker: img('__DEFAULT', DEPTH.marker),
       shadow: img(LOOK_ART.shadow, DEPTH.shadow),
+      centre: img(reticlePic(_scene, MEGA.centrePx).key, DEPTH.centre),
       bolt: null,
       x: 0,
       y: 0,
@@ -91,6 +94,7 @@ export class MegaFx {
     });
     const pic = dashedPic(this._scene, Math.max(1, m.splash), MEGA.markerDashes);
     m.marker.setTexture(pic.key).setTint(tint);
+    m.centre.setTint(tint);
     m.shadow.setTexture(LOOK_ART.shadow);
     this._place(m, 0);
   }
@@ -116,6 +120,7 @@ export class MegaFx {
         m.bolt = null;
         m.marker.setVisible(false);
         m.shadow.setVisible(false);
+        m.centre.setVisible(false);
         continue;
       }
       this._place(m, 1 - Math.max(0, m.bolt.left) / m.total);
@@ -147,6 +152,12 @@ export class MegaFx {
       .setScale(s, s * SHADOW.flat)
       .setAlpha(k.shadowAlpha)
       .setVisible(true);
+    const c = reticlePic(this._scene, MEGA.centrePx);
+    m.centre
+      .setPosition(m.x, m.y)
+      .setScale(c.scale * k.centre)
+      .setAlpha(k.ringAlpha)
+      .setVisible(true);
   }
 
   clear(): void {
@@ -155,6 +166,7 @@ export class MegaFx {
       m.bolt = null;
       m.marker.setVisible(false);
       m.shadow.setVisible(false);
+      m.centre.setVisible(false);
     }
   }
 
@@ -162,6 +174,7 @@ export class MegaFx {
     for (const m of this._marks) {
       m.marker.destroy();
       m.shadow.destroy();
+      m.centre.destroy();
     }
   }
 }
