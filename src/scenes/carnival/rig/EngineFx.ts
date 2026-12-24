@@ -14,6 +14,7 @@ import { rarityColour } from '../../../ui/gunRarity';
 import { bakeGraphics, BAKED_SCALE } from '../../../utils/bake';
 import { view } from '../../../utils/view';
 import { rowOf } from '../launchers/catalogRules';
+import { mixColour } from '../projlook/palette';
 import type { ReleaseFx } from '../launchers/engineMotion.data';
 import { FX_ART, FX_DEPTH, FX_LOOK, POOL_SIZE } from './engineFx.data';
 import { setEngineFxPlayer } from './engineRelease';
@@ -36,10 +37,18 @@ function bakeArt(scene: Phaser.Scene): void {
   bakeGraphics(scene, FX_ART.flash, 40, (g) => {
     for (let r = 38; r > 2; r -= 4) g.fillStyle(0xffffff, 0.1).fillCircle(0, 0, r);
   });
+  // The edge strip is brightest at its left side and fades to nothing at its right (squared).
   bakeGraphics(scene, FX_ART.edge, 40, (g) => {
-    for (let x = -40; x < 40; x += 4)
-      g.fillStyle(0xffffff, 0.05 + (0.25 * (x + 40)) / 80).fillRect(x, -40, 4, 80);
+    for (let x = -40; x < 40; x += 2) {
+      const k = 1 - (x + 41) / 80;
+      g.fillStyle(0xffffff, 0.9 * k * k).fillRect(x, -40, 2, 80);
+    }
   });
+}
+
+/** A cannon's flash: the launcher's own colour, lit up but never white (`FX_LOOK.flashLift` of the way to white). */
+function flashTint(c: number): number {
+  return mixColour(c, 0xffffff, FX_LOOK.flashLift);
 }
 
 class EngineFx {
@@ -94,38 +103,41 @@ class EngineFx {
     const L = FX_LOOK;
     const puffs = LOW_POWER ? 1 : L.puffs;
     if (fx === 'puff') {
-      this._one(FX_ART.ring, at, L.mist, 0.3, 1.3, L.ringMs, 0.8);
+      this._one(FX_ART.ring, at, L.mist, 0.5, 2.2, L.ringMs, 0.85);
       for (let i = 0; i < puffs; i++)
-        this._one(FX_ART.puff, at, L.mist, 0.3, 0.9, L.puffMs, 0.5, { x: (i - 1) * 16, y: -14 });
+        this._one(FX_ART.puff, at, L.mist, 0.5, 1.6, L.puffMs, 0.6, { x: (i - 1) * 22, y: -20 });
     }
     if (fx === 'dust' || fx === 'glow')
       for (let i = 0; i < puffs + 1; i++)
-        this._one(FX_ART.puff, feet, L.dust, 0.4, 1.4, L.dustMs, 0.55, {
+        this._one(FX_ART.puff, feet, L.dust, 0.7, 2.3, L.dustMs, 0.7, {
           x: (i - puffs / 2) * 46,
           y: -10,
         });
     if (fx === 'cannon') {
-      this._one(FX_ART.flash, at, tint, 0.5, 1.2, L.flashMs, 0.95);
-      this._one(FX_ART.ring, at, L.smoke, 0.4, 1.8, L.smokeMs, 0.7, { x: 0, y: -20 });
+      this._one(FX_ART.flash, at, flashTint(tint), 0.8, 2.4, L.flashMs, 1);
+      this._one(FX_ART.ring, at, L.smoke, 0.7, 3.2, L.smokeMs, 0.8, { x: 0, y: -30 });
       for (let i = 0; i < puffs; i++)
-        this._one(FX_ART.puff, at, L.smoke, 0.5, 1.4, L.smokeMs, 0.45, { x: (i - 1) * 22, y: -28 });
+        this._one(FX_ART.puff, at, L.smoke, 0.8, 2.2, L.smokeMs, 0.55, { x: (i - 1) * 30, y: -40 });
     }
     if (fx === 'glow' && !LOW_POWER) this._edges(tier);
   }
 
   /** The screen's left and right edges glow in the tier's colour and fade. */
   private _edges(tier: number): void {
-    const k = view.height / 80;
+    const wide = view.width * FX_LOOK.edgeShare;
     for (const side of [-1, 1]) {
       const img = this._take();
       if (!img) return;
-      const x = side < 0 ? view.left + 40 * k * 0.5 : view.right - 40 * k * 0.5;
+      // Bright side out: the left strip as baked, the right one mirrored.
+      const x = side < 0 ? view.left + wide / 2 : view.right - wide / 2;
       img
         .setTexture(FX_ART.edge)
         .setTint(tier)
         .setPosition(x, view.centreY)
         .setAlpha(FX_LOOK.edgeAlpha);
-      img.setScale(BAKED_SCALE * k * 0.5 * -side, BAKED_SCALE * k).setVisible(true);
+      img
+        .setScale((BAKED_SCALE * wide * -side) / 80, (BAKED_SCALE * view.height) / 80)
+        .setVisible(true);
       this._scene.tweens.add({
         targets: img,
         alpha: 0,

@@ -23,10 +23,13 @@ export const FX_LOOK = {
   ringMs: 300,
   puffMs: 360,
   dustMs: 460,
-  flashMs: 130,
+  flashMs: 150,
+  /** The flash is the launcher's colour lifted this share of the way to white (never all the way). */
+  flashLift: 0.45,
   smokeMs: 560,
-  /** The colossus's edge glow: its strength and how long it fades. */
-  edgeAlpha: 0.55,
+  /** The colossus's edge glow: its strength, its width (share of the view's width), how long it fades. */
+  edgeAlpha: 0.6,
+  edgeShare: 0.11,
   edgeMs: 620,
   /** The dust rises this far above the screen's bottom edge, px. */
   feetPx: 18,

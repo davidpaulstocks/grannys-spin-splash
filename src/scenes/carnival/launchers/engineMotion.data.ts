@@ -1,11 +1,15 @@
 /**
  * How each engine moves, knocks and shows its release under the `eng` arm (docs/CARNIVAL_LAUNCHER_
  * COLLECTION_STRATEGY.md section 3.3, E2): read by `engineRules.ts`, `rig/engineMotionRules.ts` and
- * `rig/EngineFx.ts`. Starting values for tuning by eye; the pull's length, its filling time, the knock
- * and the tether are in `engine.data.ts`. Kept subtle where the painted released frame shows the motion.
+ * `rig/EngineFx.ts`. Starting values for tuning by eye; the pull's length, its filling time, the camera
+ * knock, the kick's px and the tether are `engine.data.ts`'s. Kept subtle where the painted released
+ * frame shows the motion.
  */
 
-import type { EngineId, ScaleClass } from './catalog.types';
+import type { EngineId } from './catalog.types';
+import { ENGINES } from './engine.data';
+
+const kick = (e: EngineId): number => ENGINES[e].kickPx;
 
 /** How the rig moves on release (px along its barrel, + back; a hop is px up). */
 export type ReleaseMotion =
@@ -33,13 +37,14 @@ export type ReleaseMotion =
 
 export const ENGINE_RELEASE: Readonly<Record<EngineId, ReleaseMotion>> = {
   sling: { kind: 'lunge', scale: 1 },
-  wrist: { kind: 'double', scale: 1.25, gapMs: 30, second: 0.55 },
-  crossbow: { kind: 'recoil', px: 12, ms: 170 },
+  wrist: { kind: 'double', scale: kick('wrist') / kick('sling'), gapMs: 30, second: 0.55 },
+  crossbow: { kind: 'recoil', px: kick('crossbow'), ms: 170 },
+  // The table gives a spring no kick: its release is the overshoot.
   spring: { kind: 'wobble', px: 14, wobbles: 3, ms: 540 },
-  pump: { kind: 'recoil', px: 18, ms: 220 },
-  ballista: { kind: 'hop', px: 10, ms: 240 },
-  catapult: { kind: 'jump', px: 20, peakMs: 70 },
-  cannon: { kind: 'roll', px: 40, outMs: 70, homeMs: 400 },
+  pump: { kind: 'recoil', px: kick('pump'), ms: 220 },
+  ballista: { kind: 'hop', px: kick('ballista'), ms: 240 },
+  catapult: { kind: 'jump', px: kick('catapult'), peakMs: 70 },
+  cannon: { kind: 'roll', px: kick('cannon'), outMs: 70, homeMs: 400 },
   trebuchet: { kind: 'thud', px: 4, atMs: 140 },
   colossus: { kind: 'thud', px: 6, atMs: 140 },
 };
@@ -100,16 +105,6 @@ export const ENGINE_TAP_KICK: Readonly<Record<EngineId, number>> = {
   cannon: 30,
   trebuchet: 4,
   colossus: 4,
-};
-
-/** The camera knock grows a little with the machine's size. */
-export const CLASS_KNOCK: Readonly<Record<ScaleClass, number>> = {
-  1: 1,
-  2: 1,
-  3: 1,
-  4: 1.1,
-  5: 1.2,
-  6: 1.3,
 };
 
 /** Today's knock (the sling's, camera 1): its length, ms, and its strength at no pull and at a full one. */

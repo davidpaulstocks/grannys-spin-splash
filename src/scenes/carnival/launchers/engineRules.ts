@@ -9,7 +9,7 @@
 import type { EngineId, ScaleClass } from './catalog.types';
 import { rowOf } from './catalogRules';
 import { ENGINES, type TetherKind } from './engine.data';
-import { CLASS_DRAW, CLASS_KNOCK, ENGINE_TAP_KICK, KNOCK } from './engineMotion.data';
+import { CLASS_DRAW, ENGINE_TAP_KICK, KNOCK } from './engineMotion.data';
 import type { LauncherSpec } from './launcher.types';
 
 /** What a launcher's engine and class make of it. */
@@ -35,7 +35,7 @@ export function engineFeel(engine: EngineId, scale: ScaleClass): EngineFeel {
     engine,
     pullScale: e.pullScale,
     drawMs: Math.round(e.drawMs * (1 + CLASS_DRAW * Math.max(0, scale - 3))),
-    camera: Math.min(7, e.camera * CLASS_KNOCK[scale]),
+    camera: e.camera,
     tether: e.tether,
   };
 }

@@ -94,8 +94,8 @@ export const ENGINE_SOUND: Readonly<Record<EngineId, EngineSound>> = {
     ],
     full: [],
     release: [
-      ['sine', 115, 44, 0.3, 0.145],
-      ['noise', 'lowpass', 520, 120, 0.24, 0.12],
+      ['sine', 115, 44, 0.3, 0.138],
+      ['noise', 'lowpass', 520, 120, 0.24, 0.114],
     ],
   },
   // A fizzing fuse, two tinks at full, a BOOM.
@@ -133,9 +133,9 @@ export const ENGINE_SOUND: Readonly<Record<EngineId, EngineSound>> = {
     ],
     full: [['sine', 196, 196, 0.4, 0.05]],
     release: [
-      ['sine', 62, 24, 0.72, 0.146],
-      ['noise', 'lowpass', 650, 80, 0.62, 0.115],
-      ['triangle', 46, 22, 0.8, 0.063],
+      ['sine', 62, 24, 0.72, 0.131],
+      ['noise', 'lowpass', 650, 80, 0.62, 0.104],
+      ['triangle', 46, 22, 0.8, 0.057],
     ],
   },
 };
