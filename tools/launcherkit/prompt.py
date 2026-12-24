@@ -47,6 +47,19 @@ VIEW = (
     "pointing straight up the picture, away from the viewer."
 )
 NEVER = "No text, no ground shadow, no sparkles, no motion lines, no thin lines."
+OUTLINE = (
+    "THE OUTLINE: one bold, even, DARK NAVY BLUE outline all round every part, the same navy everywhere, "
+    "never brown and never a darker shade of the part's own colour."
+)
+PUMP_GRIPS = (
+    " Its two grips are short, fat, round knobs that stick straight out sideways from its body, like the side "
+    "handles of a bicycle pump; nothing hangs down under it like a pistol grip."
+)
+REST_HANDLE = (
+    " At rest its pull handle sits close in to the body and ends no lower than four fifths of the way down the "
+    "picture, with clear white space below it."
+)
+ROOM_ABOVE = " Leave clear white space above it, about a fifth of the picture's height: it will throw its cup upward."
 KEEP = (
     "Keep everything else exactly as it is: the same toy, {hands}the same colours, the same position "
     "and the same size on the same pure white background. Do not add any rubber band, string, rope, "
@@ -71,8 +84,9 @@ def specs():
     return {row["id"]: row for row in data["launchers"]}
 
 
-def card(s, scale):
+def card(s, scale, engine=""):
     people = "no people" if scale < 5 else "no other people"
+    grips = PUMP_GRIPS if engine == "pump" and scale <= 4 else ""
     kid = (
         " It keeps every feature of the child's own drawing in the third attached picture: "
         f"{s['kid']}. But it is now a pull-back launcher: the drawing's trigger and pistol grip are gone."
@@ -87,19 +101,23 @@ def card(s, scale):
         f"{GRANNY.get(scale, '')} It is seen in a three-quarter view from the front and a little above, "
         "aimed up and to the left, with the end that is pulled at the lower right. It must read at once "
         "as a pull-back-and-release launcher and never as a toy gun: no trigger, no pistol grip, no gun "
-        f"stock. No hands, {people}. {NEVER}"
+        f"stock.{grips} {OUTLINE} No hands, {people}. {NEVER}"
     )
 
 
-def rig(s, scale):
+def rig(s, scale, engine=""):
     more = f" {s['hands']}" if s.get("hands") else ""
+    if engine in ("pump", "spring", "cannon") and scale <= 4:
+        more += REST_HANDLE
+    if engine == "spring":
+        more += ROOM_ABOVE
     return (
         "The first attached picture shows a toy launcher. Paint THE SAME toy again: exactly the same "
         "object, with the same parts in the same places, the same colours, the same proportions and the "
         f"same painting style ({STYLE}). {s.get('view', VIEW)} {s['behind']} It is EMPTY and at rest: "
         "there is no rubber band, no string, no rope between its tips, no loop or knot of rubber left "
-        f"round its tips, no pouch, no balloon and no projectile anywhere in the picture. {HANDS[scale]}{more} Pure white background, the whole object in "
-        f"frame with a clear white margin all round. {NEVER}"
+        f"round its tips, no pouch, no balloon and no projectile anywhere in the picture. {HANDS[scale]}{more} "
+        f"{OUTLINE} Pure white background, the whole object in frame with a clear white margin all round. {NEVER}"
     )
 
 
@@ -135,7 +153,7 @@ def ammo(ids, all_specs):
         f"{len(ids)} small toy water-bomb projectiles for a children's game, {grid} on pure "
         "white, each flying to the right, seen from the side, none touching, each with a clear white "
         "margin. The same painting style as the attached sheets: one thick, even, dark navy outline; "
-        "flat bright colour; one soft highlight. Each is shaded so that none is pure white. No faces, "
+        "flat bright colour; one soft highlight. The outline is dark navy blue on every one, never brown. Each is shaded so that none is pure white. No faces, "
         f"no text, no motion lines, no splashes, no hands. {rows}"
     )
 
@@ -157,12 +175,12 @@ def main(argv):
     if len(argv) < 3 or argv[1] not in all_specs:
         sys.exit(__doc__)
     s = all_specs[argv[1]]
-    _, _, _, scale = cat[argv[1]]
+    _, _, engine, scale = cat[argv[1]]
     view = argv[2]
     if view == "card":
-        print(card(s, scale))
+        print(card(s, scale, engine))
     elif view == "rig":
-        print(rig(s, scale))
+        print(rig(s, scale, engine))
     elif view == "b":
         print(edit(s["drawn"], scale))
     elif view == "c":
