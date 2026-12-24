@@ -3,6 +3,7 @@
  * does to the boss (with his guard up or open), to a creature and to the gold a boss hit pays.
  */
 
+import { lobShare } from '../impact/dropRules';
 import { isReady } from '../rig/slingFeelRules';
 import { GUARD, LOB_BOSS_GOLD, SHOT, SKILL_HP_SCALE } from './skill.data';
 
@@ -59,15 +60,20 @@ export function bossHitFor(
   return { damage: base * (open ? GUARD.openBonus : 1), weak, tink: false };
 }
 
-/** A splash's damage on a creature that takes `total` splashes in all: a lob counts half on a heavy one, unless the launcher cuts. */
+/**
+ * A splash's damage on a creature that takes `total` splashes in all (`shield` of them a shield's): a lob
+ * counts half on a heavy one, unless the launcher cuts, but never so little that lobs alone need more than
+ * `LOB_SPLASH_MAX` splashes (`impact/dropRules.ts`).
+ */
 export function creatureDamage(
   base: number,
   total: number,
   shot: Shot | null | undefined,
   cut: number,
+  shield = 0,
 ): number {
   if (!shot || shot.kind !== 'lob' || total <= 1 || cut > 0) return base;
-  return base * SHOT.lobMultiHit;
+  return base * lobShare(SHOT.lobMultiHit, total - shield, shield);
 }
 
 /** How much one splash counts toward a swooper's cap (the same rule). */

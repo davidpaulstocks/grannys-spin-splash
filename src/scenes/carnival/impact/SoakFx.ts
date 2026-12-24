@@ -1,6 +1,6 @@
 /**
  * What a soaking looks like on a target that takes more than one splash: the picture gets wetter (a
- * bluer tint, a sag, drips), a row of drops over its head fills (`HealthRows`: from its first splash
+ * bluer tint, a sag, drips), a row of drops over its head empties (`HealthRows`: from its first splash
  * until it leaves, one row a creature), and its send-off throws stars. Pooled, baked, lighter on a
  * slow phone.
  */
@@ -37,6 +37,7 @@ export class SoakFx {
 
   constructor(scene: Phaser.Scene) {
     this._rows = new HealthRows(scene);
+    this._rows.onEmpty = (x, y) => this._drip(x, y, false);
     this._drips = makeBits(
       scene,
       ART.droplet,

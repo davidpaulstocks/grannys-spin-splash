@@ -67,7 +67,7 @@ export function soakHit(
   const share = soakShare(k, n);
   // A quick lob counts half a splash on a heavy creature, so it pays half a splash's share too
   // (never under the hit's own coins: `pay` raises it to them).
-  const got = pay(Math.round(softGold(t.def.gold, n) * splashDamage(1, n)));
+  const got = pay(Math.round(softGold(t.def.gold, n) * splashDamage(1, n, t.def.shield)));
   floatPaid(c.fx, px, py - 34, got);
   if (clang) {
     t.hitReact(dx, dy, false, hitBoost(k, n));

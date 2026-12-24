@@ -1,11 +1,12 @@
 /**
- * The health cue of every creature that takes more than one splash (owner, 2026-12-23: "the ones IN
- * BETWEEN seem to be able to take hit after hit without anything happening"): a row of drops over its
- * head, shown from its first splash and kept until it leaves (it used to fade after 2.4 s, and only the
- * creature splashed last had one). A drop fills blue for each splash; a splash a shield took shows as a
- * shield breaking (silver, then cracked) and the creature wears a silver shell while any shield is left,
- * which flashes at each clang and shatters with the last. The whole row turns gold at the send-off.
- * Several rows at once, pooled and baked; rules in `healthRowRules.ts`.
+ * The health cue of every creature that takes more than one splash: a row of drops over its head, its
+ * lives, shown from its first splash and kept (following it) until it leaves. The drops start full and
+ * empty from the right (owner, 2026-12-24: "as you hit them, they don't seem to deplete"; they used to
+ * fill up instead): a partial splash drains a drop from its top, a drop that runs dry pops, drips and
+ * shakes the row, and the last one empties exactly as the creature goes. A shield's drops are the
+ * rightmost, silver, cracking as each clang lands, and the creature wears a silver shell while any is
+ * left. The emptied row's outlines flash gold at the send-off. Pooled and baked; the rule is
+ * `dropRules.ts` (through `healthRowRules.ts`).
  */
 
 import type Phaser from 'phaser';
@@ -14,6 +15,7 @@ import { BAKED_SCALE, bakeGraphics } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
 import { GLOW_ART } from './glowArt';
+import { drainedDrop, emptiedBetween } from './dropRules';
 import { rowLook, shellLeft } from './healthRowRules';
 import { PIPS, SOAK_GOLD } from './soak.data';
 import { pipCount } from './soakRules';
@@ -24,6 +26,8 @@ const SHIELD_KEY = 'carn_pip_shield';
 const SHELL_KEY = 'carn_shield_shell';
 const SHELL_R = 64;
 const SILVER = 0xd8dee8;
+/** A drop running dry: the row shakes this long, this far and this fast, and its droplet falls from this far below. */
+const DROP_FX = { shakeMs: 220, shakePx: 4, shakeRate: 0.09, dripPx: 8 } as const;
 
 interface Row {
   owner: Soakable;
@@ -39,6 +43,8 @@ interface Row {
   flashMs: number;
   doneMs: number;
   breakMs: number;
+  shakeMs: number;
+  emptied: number[];
   x: number;
   y: number;
 }
@@ -71,6 +77,8 @@ function bakeRowArt(scene: Phaser.Scene): void {
 export class HealthRows {
   private readonly _rows: Row[] = [];
   private readonly _free: Row[] = [];
+  /** A drop ran dry at (x, y): the soak drips a droplet out of it. */
+  onEmpty: ((x: number, y: number) => void) | null = null;
 
   constructor(private readonly _scene: Phaser.Scene) {
     bakeRowArt(_scene);
@@ -99,6 +107,8 @@ export class HealthRows {
       flashMs: 0,
       doneMs: 0,
       breakMs: 0,
+      shakeMs: 0,
+      emptied: [],
       x: owner.x,
       y: owner.y,
     };
@@ -121,8 +131,10 @@ export class HealthRows {
     row.taken = Math.max(before, taken);
     row.doneMs = row.taken >= total ? PIPS.fullMs : 0;
     if (row.taken > before) {
-      row.popI = Math.min(row.n - 1, Math.max(0, Math.ceil((row.taken * row.n) / total) - 1));
+      row.popI = drainedDrop(before, row.taken, total, row.n);
       row.popMs = PIPS.popMs;
+      row.emptied = emptiedBetween(before, row.taken, total, row.n);
+      if (row.emptied.length > 0) row.shakeMs = DROP_FX.shakeMs;
       if (before < row.shield) row.flashMs = PIPS.flashMs;
       if (before < row.shield && row.taken >= row.shield) row.breakMs = PIPS.breakMs;
     }
@@ -140,9 +152,11 @@ export class HealthRows {
         continue;
       }
       if (here) this._place(row, t);
+      this._drip(row);
       row.popMs = Math.max(0, row.popMs - ms);
       row.flashMs = Math.max(0, row.flashMs - ms);
       row.breakMs = Math.max(0, row.breakMs - ms);
+      row.shakeMs = Math.max(0, row.shakeMs - ms);
       this._paint(row, done);
     }
   }
@@ -155,6 +169,18 @@ export class HealthRows {
     row.y = above > view.top + PIPS.topClearPx ? above : below;
   }
 
+  private _dropX(row: Row, i: number): number {
+    const k = row.shakeMs / DROP_FX.shakeMs;
+    const shake = k * DROP_FX.shakePx * Math.sin(row.shakeMs * DROP_FX.shakeRate);
+    return row.x + shake + (i - (row.n - 1) / 2) * PIPS.gapPx * PIPS.scale;
+  }
+
+  /** Each drop that has just run dry drips a droplet out (once). */
+  private _drip(row: Row): void {
+    for (const i of row.emptied) this.onEmpty?.(this._dropX(row, i), row.y + DROP_FX.dripPx);
+    row.emptied = [];
+  }
+
   private _paint(row: Row, done: boolean): void {
     const t = row.owner;
     for (let i = 0; i < PIPS.max; i++) {
@@ -163,19 +189,26 @@ export class HealthRows {
       if (!e || !f) continue;
       const on = i < row.n;
       const look = rowLook(i, row.taken, row.total, row.n, row.shield);
-      const x = row.x + (i - (row.n - 1) / 2) * PIPS.gapPx * PIPS.scale;
+      const x = this._dropX(row, i);
       const pop = i === row.popI ? 1 + PIPS.pop * (row.popMs / PIPS.popMs) : 1;
       const base = BAKED_SCALE * PIPS.scale;
+      const dry = look.level <= 0;
       e.setVisible(on)
         .setTexture(look.shield ? SHIELD_KEY : GLOW_ART.pipEmpty)
-        .setTint(look.shield ? SILVER : 0xffffff)
+        .setTint(look.shield ? SILVER : done ? SOAK_GOLD : 0xffffff)
         .setPosition(x, row.y)
-        .setAlpha(look.shield && look.fill > 0 ? 0.35 : 1)
-        .setScale(base * (look.shield && look.fill > 0 ? pop : 1));
-      f.setVisible(on && !look.shield && look.fill > 0)
+        .setAlpha(look.shield && dry ? 0.35 : 1)
+        .setScale(base * (dry ? pop : 1));
+      const water = on && !look.shield && !dry;
+      f.setVisible(water);
+      if (!water) continue;
+      // Drained from the top: only the bottom `level` of the drop is drawn, so a lob visibly nibbles it.
+      const fw = f.frame.realWidth;
+      const fh = f.frame.realHeight;
+      f.setCrop(0, fh * (1 - look.level), fw, fh * look.level)
         .setPosition(x, row.y)
-        .setTint(done ? SOAK_GOLD : COLOUR.waterBlue)
-        .setScale(base * (0.35 + 0.65 * look.fill) * pop);
+        .setTint(COLOUR.waterBlue)
+        .setScale(base * pop);
     }
     const left = shellLeft(row.taken, row.shield);
     const breaking = row.breakMs > 0;
