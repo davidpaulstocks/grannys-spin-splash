@@ -1,97 +1,117 @@
 /**
  * The stickers' pictures, baked once (no download; a painted sticker kit can replace them later, see
- * `stickerScale`): a die-cut sticker, a white border with a thin ink edge and a soft shadow round an
- * ink-rimmed face tinted for its kind, with faint sun rays and a gloss, and the kind's icon
- * (`stickerIcons.ts`); and the ribbon a sticker's shout sits on. Shown at any size by scaling.
- * docs/CARNIVAL_LEGIBILITY_2026-12-24.md.
+ * `stickerScale`), in the bold sticker style (`ui/sticker/stickerStyle.ts`): each picture is a tilted,
+ * die-cut badge (an arch, a scalloped burst, a round disc or a slab with one heavy corner) with a
+ * glossy saturated face, a thick cream border with a navy edge and a solid extruded slab down and to
+ * the left, and the kind's glossy icon (`stickerIcons.ts`). The shout sits on a word plate cut the same
+ * way (`bakePlate`). Shown at any size by scaling. docs/CARNIVAL_LEGIBILITY_2026-12-24.md.
  */
 
 import type Phaser from 'phaser';
 
 import { BAKED_SCALE, bakeGraphics, bakeGraphicsRect } from '../../../../utils/bake';
-import { COLOUR, shade } from '../../../../utils/colour';
+import { COLOUR } from '../../../../utils/colour';
+import {
+  archOutline,
+  burstOutline,
+  circleOutline,
+  shift,
+  slabOutline,
+  type Outline,
+} from '../../../../ui/sticker/stickerShapes';
+import {
+  slabSticker,
+  sparkle,
+  STICKER_BERRY,
+  STICKER_HOT,
+  type SlabLook,
+} from '../../../../ui/sticker/stickerStyle';
 import { STICKER_ICONS } from './stickerIcons';
-import { mix } from './stickerRules';
-import type { StickerSpec } from './stickers.data';
+import type { StickerArt } from './stickers.data';
 
-/** The sticker's radius as baked, logical px, white border included (its texture reaches a little further for the shadow). */
+/** The sticker's radius as baked, logical px, border included (the slab and sparkles reach further). */
 export const STICKER_R = 66;
-const HALF = STICKER_R + 10;
-const FACE_R = STICKER_R - 12;
+const HALF = STICKER_R + 22;
+const F = 50;
 
-export const stickerKey = (art: StickerSpec['art']): string => `sticker-${art}`;
+export const stickerKey = (art: StickerArt): string => `sticker-${art}`;
 
-/** The ribbon under a shout: baked at this half size, stretched to the word. */
-export const RIBBON = { key: 'sticker-ribbon', halfW: 100, halfH: 30, tail: 22 } as const;
+const arch: Outline = (k) => shift(archOutline(F, 36, 16)(k), 0, 8);
+const heavy: Outline = slabOutline(F * 2, F * 2, [30, 30, 8, 30]);
+const burst: Outline = burstOutline(F - 6, 12, 7);
+const disc: Outline = circleOutline(F);
 
-/** The face's tint for each kind (its colour mixed well into cream). */
-const TINT: Record<StickerSpec['art'], number> = {
-  stone: COLOUR.mintGreen,
-  star: COLOUR.sunnyGold,
-  splash: COLOUR.waterBlue,
-  chain: COLOUR.grannyPink,
-  broken: COLOUR.heatOrange,
-  heart: COLOUR.grannyPink,
+/** Each picture's badge: its shape and its face. */
+const BADGE: Record<Exclude<StickerArt, 'word'>, { o: Outline; look: SlabLook }> = {
+  stone: { o: arch, look: { face: COLOUR.mintGreen, rays: 16 } },
+  star: { o: burst, look: { face: STICKER_HOT } },
+  splash: { o: disc, look: { face: COLOUR.sunnyGold, rays: 16 } },
+  chain: { o: heavy, look: { face: STICKER_BERRY } },
+  broken: { o: burst, look: { face: COLOUR.waterBlue } },
+  heart: { o: disc, look: { face: COLOUR.mintGreen, rays: 16 } },
+  medal: { o: burst, look: { face: STICKER_BERRY } },
+  trophy: { o: arch, look: { face: COLOUR.waterBlue, rays: 16 } },
+  flag: { o: heavy, look: { face: COLOUR.sunnyGold } },
+  crown: { o: burst, look: { face: STICKER_HOT } },
+  coins: { o: disc, look: { face: STICKER_BERRY, rays: 16 } },
+  shout: { o: burst, look: { face: COLOUR.sunnyGold, rays: 18 } },
 };
 
-function plate(g: Phaser.GameObjects.Graphics, tint: number): void {
-  const face = mix(tint, COLOUR.cloud, 0.72);
-  g.fillStyle(COLOUR.ink, 0.25).fillCircle(4, 7, STICKER_R + 1);
-  // The die-cut white border with a thin ink edge.
-  g.fillStyle(COLOUR.ink, 1).fillCircle(0, 0, STICKER_R);
-  g.fillStyle(0xffffff, 1).fillCircle(0, 0, STICKER_R - 2.5);
-  // The face: an ink rim, the tinted paper, faint sun rays and a gloss.
-  g.fillStyle(COLOUR.ink, 1).fillCircle(0, 0, FACE_R + 2);
-  g.fillStyle(face, 1).fillCircle(0, 0, FACE_R - 3);
-  g.fillStyle(shade(face, 0.93), 1);
-  for (let i = 0; i < 12; i += 2) {
-    const a0 = (i / 12) * Math.PI * 2;
-    const a1 = ((i + 1) / 12) * Math.PI * 2;
-    g.slice(0, 0, FACE_R - 3, a0, a1, false).fillPath();
-  }
-  g.fillStyle(0xffffff, 0.55).fillEllipse(-18, -FACE_R * 0.58, FACE_R * 0.9, FACE_R * 0.32);
-}
-
-/** Bakes the sticker for `art` (idempotent) and returns its key. */
-export function bakeSticker(scene: Phaser.Scene, art: StickerSpec['art']): string {
+/** Bakes the sticker picture for `art` (idempotent) and returns its key (a typographic sticker has none: its plate is the sticker). */
+export function bakeSticker(scene: Phaser.Scene, art: StickerArt): string {
   const key = stickerKey(art);
+  if (art === 'word') return key;
+  const b = BADGE[art];
   bakeGraphics(scene, key, HALF, (g) => {
-    plate(g, TINT[art]);
+    slabSticker(g, b.o, b.look);
     STICKER_ICONS[art](g);
   });
   return key;
 }
 
-/** Bakes the ribbon (idempotent): a Granny Pink band with folded tails and an ink outline. */
-export function bakeRibbon(scene: Phaser.Scene): string {
-  const { halfW: w, halfH: h, tail: t } = RIBBON;
-  bakeGraphicsRect(scene, RIBBON.key, w + 4, h + 10, (g) => {
-    const pink = COLOUR.grannyPink;
-    const tails = (grow: number, c: number): void => {
-      g.fillStyle(c, 1);
-      for (const s of [-1, 1]) {
-        g.beginPath();
-        g.moveTo(s * (w - t - grow), -h + 10 - grow);
-        g.lineTo(s * (w + grow), -h + 10 - grow);
-        g.lineTo(s * (w - t * 0.6), 4);
-        g.lineTo(s * (w + grow), h + 8 + grow);
-        g.lineTo(s * (w - t - grow), h + 8 + grow);
-        g.closePath();
-        g.fillPath();
-      }
-    };
-    tails(3, COLOUR.ink);
-    tails(0, shade(pink, 0.72));
-    g.fillStyle(COLOUR.ink, 1).fillRoundedRect(-w + t - 3, -h - 3, (w - t) * 2 + 6, h * 2 + 6, 10);
-    g.fillStyle(pink, 1).fillRoundedRect(-w + t, -h, (w - t) * 2, h * 2, 8);
-    g.fillStyle(0xffffff, 0.35).fillRoundedRect(-w + t + 6, -h + 5, (w - t) * 2 - 12, h * 0.55, 6);
+/** The plate colours a typographic sticker cycles through (the picture stickers' plates follow `plateColour`). */
+const WORD_PLATES = [STICKER_HOT, STICKER_BERRY, COLOUR.heatOrange, COLOUR.waterBlue] as const;
+
+/** The word plate's colour for a sticker: hot pink, or berry under a pink badge; a typographic one by `seed`. */
+export function plateColour(art: StickerArt, seed: number): number {
+  if (art === 'word') return WORD_PLATES[Math.abs(seed) % WORD_PLATES.length] ?? STICKER_HOT;
+  return BADGE[art].look.face === STICKER_HOT ? STICKER_BERRY : STICKER_HOT;
+}
+
+/**
+ * Bakes a word plate `w` by `h` sticker units (idempotent; one per size and colour, made when the
+ * stage is built, never in a busy frame) and returns its key. `big` adds sun rays and sparkles (a
+ * typographic sticker, where the plate is the whole sticker).
+ */
+export function bakePlate(
+  scene: Phaser.Scene,
+  w: number,
+  h: number,
+  colour: number,
+  big: boolean,
+): string {
+  const W = Math.round(w);
+  const H = Math.round(h);
+  const key = `sticker-plate-${colour.toString(16)}-${W}x${H}${big ? 'b' : ''}`;
+  const r = H * 0.42;
+  bakeGraphicsRect(scene, key, W / 2 + 26, H / 2 + 26, (g) => {
+    slabSticker(g, slabOutline(W, H, [r, r, H * 0.1, r]), {
+      face: colour,
+      border: big ? 9 : 7,
+      depth: big ? 12 : 9,
+    });
+    if (big) {
+      sparkle(g, -W / 2 + 4, -H / 2 + 2, 10);
+      sparkle(g, W / 2 - 2, H / 2 - 4, 8);
+    }
   });
-  return RIBBON.key;
+  return key;
 }
 
 /**
  * The scale that shows sticker picture `key` `heightPx` tall. The one line to change when painted
- * stickers arrive: a baked sticker is drawn at the render scale, a painted one is its own size.
+ * stickers arrive: a baked sticker (or plate, in sticker units) is drawn at the render scale, a
+ * painted one is its own size.
  */
 export function stickerScale(scene: Phaser.Scene, key: string, heightPx: number): number {
   if (key.startsWith('sticker-')) return (BAKED_SCALE * heightPx) / (STICKER_R * 2);
