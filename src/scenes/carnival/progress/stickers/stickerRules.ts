@@ -8,7 +8,9 @@ import { STICKER, STICKERS, type StickerKind } from './stickers.data';
 
 /** The order stickers are taken in when several wait: the hoard's link first, the hearts, the stones, then praise. */
 const PRIORITY: readonly StickerKind[] = [
+  'boss',
   'super',
+  'launcher',
   'heart',
   'wow',
   'stone',
@@ -134,4 +136,17 @@ export function mix(a: number, b: number, share: number): number {
   const ch = (c: number, s: number): number => (c >> s) & 0xff;
   const m = (s: number): number => Math.round(ch(a, s) + (ch(b, s) - ch(a, s)) * share);
   return (m(16) << 16) | (m(8) << 8) | m(0);
+}
+
+/** `x` moved, if it must be, so something `half` px either side of it stays `margin` px inside `left`..`right`. */
+export function keepInside(
+  x: number,
+  half: number,
+  left: number,
+  right: number,
+  margin: number,
+): number {
+  const lo = left + margin + half;
+  const hi = right - margin - half;
+  return lo > hi ? (left + right) / 2 : Math.max(lo, Math.min(hi, x));
 }

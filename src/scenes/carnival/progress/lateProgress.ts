@@ -16,6 +16,7 @@ import { buildCardDecor } from './card/CardDecor';
 import { Hoard } from './hoard/Hoard';
 import { progressOn } from './progressArm';
 import { Stickers } from './stickers/Stickers';
+import { toastIds } from './stickers/toastPool';
 
 /** Builds the layer on `h`'s scene; returns its clean-up (nothing when the arm is off). */
 export function buildProgress(
@@ -36,8 +37,9 @@ export function buildProgress(
   setDebugHook('__progressDebug', {
     stickers: () => stickers.debug,
     hoard: () => hoard?.debug ?? null,
-    offer: (kind: Parameters<Stickers['offer']>[0], count?: number) =>
-      stickers.offer(kind, count),
+    offer: (kind: Parameters<Stickers['offer']>[0], count?: number) => stickers.offer(kind, count),
+    toast: (id: string) => stickers.offerToast(id),
+    toastIds: () => toastIds(),
   });
   return () => {
     if (cardSeam.build === buildCardDecor) cardSeam.build = null;

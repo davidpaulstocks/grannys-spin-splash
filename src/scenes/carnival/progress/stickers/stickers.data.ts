@@ -6,15 +6,44 @@
  * the aim, a warning or another moment. Logical px and ms.
  */
 
-/** What a sticker can say. */
-export type StickerKind = 'stone' | 'wow' | 'nice' | 'chain' | 'cap' | 'super' | 'heart' | 'pro';
+/** What a sticker can say: the moment it marks (`toastPool.data.ts` holds the designs each may wear). */
+export type StickerKind =
+  | 'stone'
+  | 'wow'
+  | 'nice'
+  | 'chain'
+  | 'cap'
+  | 'super'
+  | 'heart'
+  | 'pro'
+  | 'launcher'
+  | 'boss';
+
+/**
+ * A sticker's picture (`stickerArt.ts`, icons in `stickerIcons.ts` and `stickerIcons2.ts`); `word` is
+ * a typographic sticker, the shout alone on a big slab.
+ */
+export type StickerArt =
+  | 'stone'
+  | 'star'
+  | 'splash'
+  | 'chain'
+  | 'broken'
+  | 'heart'
+  | 'medal'
+  | 'trophy'
+  | 'flag'
+  | 'crown'
+  | 'coins'
+  | 'shout'
+  | 'word';
 
 /** Where a sticker goes when it has been seen: to the cage (the goal), the hearts, the villain's hoard, or nowhere (it fades). */
 export type StickerHome = 'cage' | 'hearts' | 'hoard' | 'none';
 
 export interface StickerSpec {
-  /** The picture (`stickerArt.ts`). */
-  readonly art: 'stone' | 'star' | 'splash' | 'chain' | 'broken' | 'heart';
+  /** The classic picture (the first design in its pool, `toastPool.data.ts`). */
+  readonly art: StickerArt;
   /** The shout under it (none: picture only). At most five letters. */
   readonly word: string | null;
   readonly home: StickerHome;
@@ -40,7 +69,11 @@ export const STICKERS: Readonly<Record<StickerKind, StickerSpec>> = {
   /** A heart won back. */
   heart: { art: 'heart', word: null, home: 'hearts', praise: false, waitMs: 2000 },
   /** Three waves in a world cleared without losing a heart (once a world). */
-  pro: { art: 'heart', word: 'PRO!', home: 'hearts', praise: true, waitMs: 2500 },
+  pro: { art: 'medal', word: 'PRO!', home: 'hearts', praise: true, waitMs: 2500 },
+  /** A launcher bought (it waits for the unlock moment to finish). */
+  launcher: { art: 'trophy', word: null, home: 'none', praise: false, waitMs: 6000 },
+  /** The villain beaten: kept for the end-of-boss card (the win moment owns the screen in play, so it never gets the stage there). */
+  boss: { art: 'trophy', word: null, home: 'none', praise: false, waitMs: 1500 },
 };
 
 export const STICKER = {
@@ -68,8 +101,18 @@ export const STICKER = {
   sideShare: 0.27,
   aimClearPx: 120,
   /** The word's height as a share of the sticker's, and how far below the picture's middle it sits (a share of the height). */
-  wordShare: 0.42,
-  wordDrop: 0.64,
+  wordShare: 0.46,
+  wordDrop: 0.66,
+  /** A word plate is at most this share of the screen's width, and stays this far inside its edges, px. */
+  maxWordShare: 0.86,
+  edgePx: 12,
+  /** A painted picture is shown this much taller than a drawn badge (it has no border margin of its own to spare). */
+  paintedGrow: 1.12,
+  /** A typographic sticker's word, a share of the sticker's height (it is the whole sticker). */
+  bigWordShare: 0.5,
+  /** The shine sweeps across in this long, starting this far into the hold, ms. */
+  shineMs: 360,
+  shineAtMs: 90,
   /** Over the creatures, under the HUD (the floating words' depth). */
   depth: 60,
   /** A sticker shrinks to this share of itself as it lands at its home. */

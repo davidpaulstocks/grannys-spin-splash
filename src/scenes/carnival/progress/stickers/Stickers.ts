@@ -23,6 +23,8 @@ import { STICKER, STICKERS, type StickerKind } from './stickers.data';
 import { StickerQueue, stageBusy, stickerSpot, type Pt } from './stickerRules';
 import { StickerStage } from './StickerStage';
 import { stageTaken } from './stageTaken';
+import { ToastPicker, toastById } from './toastPool';
+import type { Toast } from './toastPool.data';
 
 /** The session's first chain of three has had its sticker (once a session). */
 let chainSeen = false;
@@ -36,11 +38,16 @@ const NOTE: Readonly<Record<StickerKind, number>> = {
   super: 8,
   heart: 5,
   pro: 8,
+  launcher: 8,
+  boss: 8,
 };
 
 export class Stickers {
   private readonly _stage: StickerStage;
   private readonly _queue = new StickerQueue();
+  private readonly _picker = new ToastPicker();
+  /** A design forced by the debug hook for the next sticker of its kind. */
+  private _forced: { kind: StickerKind; toast: Toast } | null = null;
   private readonly _road: ProgressHost;
   private readonly _off: () => void;
   private readonly _tick: (t: number, dt: number) => void;
@@ -61,8 +68,9 @@ export class Stickers {
   private readonly _counts: Partial<Record<StickerKind, number>> = {};
   /** Where the hoard's chest is (set by the hoard), for the Super sticker's flight. */
   hoardPoint: (() => Pt) | null = null;
-  /** Every sticker shown, in order (the dev checks). */
+  /** Every sticker shown, in order, and the design each wore (the dev checks). */
   readonly shown: StickerKind[] = [];
+  readonly toasts: string[] = [];
 
   constructor(
     private readonly _h: ExtrasHost,
@@ -103,6 +111,15 @@ export class Stickers {
     }
   };
 
+  /** The debug hook: offers the moment `id` belongs to, wearing that design. */
+  offerToast(id: string, count = 3): boolean {
+    const found = toastById(id);
+    if (!found) return false;
+    this._forced = found;
+    this.offer(found.kind, count);
+    return true;
+  }
+
   /** `kind` has been earned now; `count` is a chain's length for its middle. */
   offer(kind: StickerKind, count?: number): void {
     if (count !== undefined) this._counts[kind] = count;
@@ -112,6 +129,7 @@ export class Stickers {
   private _heard(m: Milestone): void {
     if (m.kind === 'link') this._linkAt = this._t;
     else if (m.kind === 'heart') this.offer('heart');
+    else if (m.kind === 'prize') this.offer('launcher');
     else if (m.kind === 'chain') {
       if (m.n >= maxLinksFor(view.portrait) && !this._capGiven) {
         this._capGiven = true;
@@ -173,8 +191,15 @@ export class Stickers {
     const fire = this._h.fire;
     const at = stickerSpot(view, hudBottom(view), playBottom(), { x: fire.aimX, y: fire.aimY }, h);
     if (!at) return; // it would cover the aim: dropped, never put over it
-    this._stage.show(kind, at, this._home(kind), this._counts[kind] ?? 0);
+    const forced = this._forced?.kind === kind ? this._forced.toast : null;
+    const toast = forced ?? this._picker.pick(kind);
+    if (forced) {
+      this._picker.shown(forced);
+      this._forced = null;
+    }
+    this._stage.show(kind, toast, at, this._home(kind), this._counts[kind] ?? 0);
     this.shown.push(kind);
+    this.toasts.push(toast.id);
     stickerNote(kind === 'stone' || kind === 'wow' ? Math.min(8, this._waves) : NOTE[kind]);
     console.info(`[progress] sticker ${kind}`);
   }
@@ -206,6 +231,7 @@ export class Stickers {
   get debug(): Record<string, unknown> {
     return {
       shown: [...this.shown],
+      toasts: [...this.toasts],
       waiting: this._queue.waiting,
       showing: this._stage.showing,
       run: this._run,

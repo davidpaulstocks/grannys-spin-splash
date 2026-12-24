@@ -11,6 +11,8 @@ import type Phaser from 'phaser';
 
 /** The painted tick sticker's texture key (stickers2's tick). */
 export const TICK_STICKER_KEY = 'sticker2-tick';
+/** Its file (the stickers load it in play; the Line-Up asks for it too, so its ticks wear it from a cold start). */
+export const TICK_STICKER_PATH = 'sprites/ui/stickers2/tick.webp';
 
 /** The tick's picture and scale for one drawn as `fallbackKey` at `fallbackScale`: the sticker at the same size once it is in. */
 export function tickPicture(

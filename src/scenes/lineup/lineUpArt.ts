@@ -17,6 +17,7 @@ import {
 import { newArtCard } from '../carnival/launchers/art/newArtRules';
 import { artIdOf } from '../carnival/launchers/catalogRules';
 import { sideKey } from '../carnival/launchers/launcherDefs';
+import { TICK_STICKER_KEY, TICK_STICKER_PATH } from '../carnival/progress/tickSticker';
 
 /** The best picture of `id` already loaded in `scene`, or null (never an old one once its new art is in). */
 export function pictureKey(scene: Phaser.Scene, id: string, big: boolean): string | null {
@@ -32,6 +33,7 @@ export class LineUpArt {
 
   /** Makes sure the pictures of `ids` (and the big one of `bigId`) are on their way; `onArrived` runs when some land. */
   want(ids: readonly string[], bigId: string | null, onArrived: () => void): void {
+    this._fetch({ key: TICK_STICKER_KEY, path: TICK_STICKER_PATH }, onArrived, false);
     const s = this._scene;
     const fresh = ids.filter((id) => wearsNewArt(id));
     const side = ids.filter((id) => !wearsNewArt(id) && !s.textures.exists(sideKey(id)));
