@@ -51,6 +51,25 @@ OUTLINE = (
     "THE OUTLINE: one bold, even, DARK NAVY BLUE outline all round every part, the same navy everywhere, "
     "never brown and never a darker shade of the part's own colour."
 )
+# What the painters added by hand to nearly every prompt (2026-12-24): said once, for every launcher.
+CHUNKY = (
+    "Every spring, rod, rope, wire, string and handle is thick and chunky, with the same bold dark navy outline: "
+    "nothing is drawn as a thin line or a thin wire."
+)
+NOT_WHITE = (
+    "Anything white (an animal, a tummy, a dial, a pin, a cloud) is shaded soft pale blue-grey, so that no part "
+    "of the toy is pure white."
+)
+FRIENDLY = (
+    "Any animal or face on it is friendly and smiling, with big round eyes; nothing about it is scary: no sharp "
+    "teeth, claws, spines or spikes (soft rounded bumps instead)."
+)
+STAND_GRIPS = (
+    " Its two hand grips are short, fat, round knobs that stick straight out sideways, one to the left and one to "
+    "the right, from the back corners of its base, like the side handles of a bicycle pump; nothing hangs down "
+    "like a pistol grip."
+)
+FOREARMS = " The two forearms rise from the BOTTOM edge of the picture, never from its sides."
 PUMP_GRIPS = (
     " Its two grips are short, fat, round knobs that stick straight out sideways from its body, like the side "
     "handles of a bicycle pump; nothing hangs down under it like a pistol grip."
@@ -66,8 +85,8 @@ EMPTY_OWN_POUCH = (
     "painted, hanging slack as described, and there is no ball, no balloon and no projectile anywhere in the picture."
 )
 REST_HANDLE = (
-    " At rest its pull handle sits close in to the body and ends no lower than four fifths of the way down the "
-    "picture, with clear white space below it."
+    " At rest its pull handle (its knob, ring or bar) sits close in behind the body on a short piece of rod: the "
+    "handle's lower edge is no lower than four fifths of the way down the picture, with clear white space below it."
 )
 ROOM_ABOVE = " Leave clear white space above it, about a fifth of the picture's height: it will throw its cup upward."
 KEEP = (
@@ -96,7 +115,9 @@ def specs():
 
 def card(s, scale, engine=""):
     people = "no people" if scale < 5 else "no other people"
-    grips = PUMP_GRIPS if engine == "pump" and scale <= 4 else ""
+    grips = PUMP_GRIPS if engine == "pump" and scale <= 2 else ""
+    if scale in (3, 4) and "hand grip" in s["object"]:
+        grips = STAND_GRIPS
     kid = (
         " It keeps every feature of the child's own drawing in the third attached picture: "
         f"{s['kid']}. But it is now a pull-back launcher: the drawing's trigger and pistol grip are gone."
@@ -112,12 +133,14 @@ def card(s, scale, engine=""):
         f"{GRANNY.get(scale, '')} It is seen in a three-quarter view from the front and a little above, "
         "aimed up and to the left, with the end that is pulled at the lower right. It must read at once "
         "as a pull-back-and-release launcher and never as a toy gun: no trigger, no pistol grip, no gun "
-        f"stock.{grips} {OUTLINE} No hands, {people}. {NEVER}"
+        f"stock.{grips} {CHUNKY} {NOT_WHITE} {FRIENDLY} {OUTLINE} No hands, {people}. {NEVER}"
     )
 
 
 def rig(s, scale, engine=""):
     more = f" {s['hands']}" if s.get("hands") else ""
+    if scale in (3, 4):
+        more += FOREARMS
     if engine in ("pump", "spring", "cannon") and scale <= 4:
         more += REST_HANDLE
     if engine == "spring":
@@ -127,7 +150,8 @@ def rig(s, scale, engine=""):
         "The first attached picture shows a toy launcher. Paint THE SAME toy again: exactly the same "
         "object, with the same parts in the same places, the same colours, the same proportions and the "
         f"same painting style ({STYLE}). {s.get('view', VIEW)} {s['behind']} {empty} {HANDS[scale]}{more} "
-        f"{OUTLINE} Pure white background, the whole object in frame with a clear white margin all round. {NEVER}"
+        f"{CHUNKY} {NOT_WHITE} {OUTLINE} Pure white background, the whole object in frame with a clear white margin "
+        f"all round. {NEVER}"
     )
 
 
