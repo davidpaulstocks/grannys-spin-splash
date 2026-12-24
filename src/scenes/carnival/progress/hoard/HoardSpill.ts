@@ -136,6 +136,17 @@ export class HoardSpill {
     };
   }
 
+  /** The count-up's pace (`payout/CountUp.ts`): pieces go to the purse until `share` of them have gone. */
+  release(share: number): void {
+    const n = Math.ceil(Math.max(0, Math.min(1, share)) * this._pieces.length);
+    for (const p of this._pieces.slice(0, n)) this._take(p, false);
+  }
+
+  /** Where the big chest lands. */
+  get land(): Pt {
+    return this._land;
+  }
+
   /** A bomb landed at (or passed) (x, y): a hanging piece within `reach` bursts and pays. */
   private _catch(x: number, y: number, reach: number): void {
     if (spillPhase(this._t) !== 'hang') return;
