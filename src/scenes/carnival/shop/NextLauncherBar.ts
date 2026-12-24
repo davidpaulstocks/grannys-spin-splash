@@ -41,6 +41,8 @@ export class NextLauncherBar {
   private _colour: number = COLOUR.softSlate;
   /** Something has the stage (the shop sets it each frame): a notch's pulse waits. */
   busy = false;
+  /** The next launcher's entrance after a purchase (the shop sets it from the purse): 0 an empty ring, then its pop, 1 shown. */
+  nextIn = 1;
   private readonly _track: Phaser.GameObjects.Image;
   private readonly _fill: Phaser.GameObjects.Image;
   private readonly _frame: Phaser.GameObjects.Image;
@@ -214,7 +216,7 @@ export class NextLauncherBar {
   /** The launcher's picture inside the ring: a dark shape, in colour from the bottom up to the gold's share. */
   private _picture(l: BarLayout, swell: number): void {
     const key = this._id ? showcaseKey(this._id, (k) => this._scene.textures.exists(k)) : '';
-    if (!key || !this._scene.textures.exists(key)) {
+    if (!key || !this._scene.textures.exists(key) || this.nextIn <= 0) {
       this._pic.setVisible(false);
       this._picCol.setVisible(false);
       return;
@@ -230,7 +232,7 @@ export class NextLauncherBar {
     const h = this._pic.height;
     for (const p of [this._pic, this._picCol])
       p.setPosition(l.ringX, l.ringY + bob)
-        .setScale(fit * swell)
+        .setScale(fit * swell * this.nextIn)
         .setRotation(rot);
     this._pic.setVisible(c < 1).setAlpha(0.82 * this._fade);
     this._picCol

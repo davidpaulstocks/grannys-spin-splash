@@ -5,6 +5,8 @@ export interface PurseLink {
   barShare(fill: number, price: number): number;
   /** A purchase of `id` for `price`; `staged` when the unlock moment shows it. True when the purse takes the bar's spend. */
   bought(id: string, price: number, staged: boolean): boolean;
+  /** The next launcher's shape in the ring after a staged purchase: 0 (an empty ring), then its pop, 1 when shown. */
+  nextIn(): number;
   /** The purse's money bag: every coin flies here and coins taken leave from here. */
   point(): { x: number; y: number };
 }

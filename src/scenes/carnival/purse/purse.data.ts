@@ -54,3 +54,25 @@ export const TAG = {
   /** Plates are baked in width steps of this many px. */
   stepPx: 12,
 } as const;
+
+/**
+ * The next target (docs/CARNIVAL_ECONOMY_LOOP_STRATEGY.md 6.2): through a staged purchase the ring is
+ * empty and the bar drains to nothing; `atMs` after the catch the next launcher's shape pops into the
+ * ring, its price tag drops onto it and swings once, and the gold left over pours from the purse into
+ * the bar (coins fly from the bag, a sparkle rides the gold's edge). All inside 600 ms of the catch.
+ */
+export const NEXT = {
+  atMs: 250,
+  /** The shape's pop (a back ease), the pour's ease, and the tag's drop and swing (radians), ms. */
+  popMs: 260,
+  pourMs: 300,
+  tagMs: 360,
+  tagDropPx: 26,
+  tagSwing: 0.2,
+  /** The show must have run this long before its end counts as the catch; after `maxWaitMs` it happens anyway. */
+  minShowMs: 400,
+  maxWaitMs: 6000,
+  /** Coins that fly from the bag to the bar as the pour starts (half on a low-power device), and a sparkle this often. */
+  coins: 6,
+  glintEveryMs: 50,
+} as const;
