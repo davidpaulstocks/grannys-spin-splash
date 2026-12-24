@@ -10,6 +10,7 @@
 import type Phaser from 'phaser';
 
 import { LOW_POWER } from '../../../../config';
+import { lightFx } from '../../../../systems/lightFx';
 import { BAKED_SCALE } from '../../../../utils/bake';
 import { view } from '../../../../utils/view';
 import type { Bolt, Hittable } from '../../controls/fire.types';
@@ -122,7 +123,7 @@ export class GeyserFx {
 
   private _erupt(e: Eruption, things: readonly Hittable[]): void {
     this._splash(e.bolt, e.x, e.y, things, e.tint, e.load.foot, true);
-    if (e.load.shake > 0 && !LOW_POWER)
+    if (e.load.shake > 0 && !lightFx())
       this._scene.cameras.main.shake(SHAKE_MS, e.load.shake * SHAKE_PER_UNIT);
     playPaySound('geyserGush', e.x);
     for (const x of columnXs(e.x, e.load.columns, GEYSER.spacingPx, view.left, view.right)) {

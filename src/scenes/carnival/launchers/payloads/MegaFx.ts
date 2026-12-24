@@ -7,7 +7,7 @@
 
 import type Phaser from 'phaser';
 
-import { LOW_POWER } from '../../../../config';
+import { lightFx } from '../../../../systems/lightFx';
 import { waterSound } from '../../../../audio/WaterSound';
 import { BAKED_SCALE } from '../../../../utils/bake';
 import { DESIGN_WIDTH } from '../../../../utils/view';
@@ -132,7 +132,7 @@ export class MegaFx {
       this._after.splice(i, 1);
       this._splash(a.bolt, a.x, a.y, things, a.tint, a.r, true);
       waterSound.blast(panOf(a.x), AFTER_THUMP);
-      if (a.shake > 0 && !LOW_POWER)
+      if (a.shake > 0 && !lightFx())
         this._scene.cameras.main.shake(SHAKE_MS, a.shake * SHAKE_PER_UNIT);
     }
   }

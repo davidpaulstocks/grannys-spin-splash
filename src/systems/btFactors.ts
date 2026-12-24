@@ -172,29 +172,37 @@ export function railOn(): boolean {
 /**
  * Payloads you can see (docs/CARNIVAL_LAUNCHER_COLLECTION_STRATEGY.md sections 3.4 to 3.6): flight by
  * time with visible arcs, the volley, cluster, roller and mega payloads, and slow engines that hit
- * wide. Settled, never dealt, so it costs no event name: OFF everywhere until the lead switches it
- * on, and `?arm=pay:on` in a test build plays it.
+ * wide. Settled, never dealt, so it costs no event name: ON in every build since the owner played it
+ * (2026-12-24: "These are good. Switch them on altogether"); `?arm=pay:off` in a test build switches it off.
  */
 export const PAY_ARM: ExperimentDef = { name: 'pay', arms: ['off', 'on'] };
 
-/** The `pay` arm for an address (pure): a forced arm in a test build, else off. */
-export function resolvePayArm(address: string, links: boolean): string {
-  const search = links ? address : '';
-  return forcedArms(search, [PAY_ARM])[PAY_ARM.name] ?? 'off';
+/** The `pay` arm in a build with no test links (the plain Poki build): on. */
+export const PAY_IN_PLAIN_BUILD = true;
+
+/** The `pay` arm for an address (pure): a forced arm in a test build, else `byDefault` (on). */
+export function resolvePayArm(address: string, links: boolean, byDefault = PAY_IN_PLAIN_BUILD): string {
+  const fallback = byDefault ? 'on' : 'off';
+  if (!links) return fallback;
+  return forcedArms(address, [PAY_ARM])[PAY_ARM.name] ?? fallback;
 }
 
 /**
  * Engines you can feel and hear (docs/CARNIVAL_LAUNCHER_COLLECTION_STRATEGY.md section 3.3, E2 and E3):
  * each of the ten engines pulls, lets go, knocks and sounds like its own machine. Settled, never dealt,
- * so it costs no event name: OFF everywhere until someone has played and heard it; `?arm=eng:on` in a
- * test build plays it.
+ * so it costs no event name: ON in every build since the owner played it (2026-12-24); `?arm=eng:off`
+ * in a test build switches it off. Its camera knock stays softened and is never played in the light mode.
  */
 export const ENG_ARM: ExperimentDef = { name: 'eng', arms: ['off', 'on'] };
 
-/** The `eng` arm for an address (pure): a forced arm in a test build, else off. */
-export function resolveEngArm(address: string, links: boolean): string {
-  const search = links ? address : '';
-  return forcedArms(search, [ENG_ARM])[ENG_ARM.name] ?? 'off';
+/** The `eng` arm in a build with no test links (the plain Poki build): on. */
+export const ENG_IN_PLAIN_BUILD = true;
+
+/** The `eng` arm for an address (pure): a forced arm in a test build, else `byDefault` (on). */
+export function resolveEngArm(address: string, links: boolean, byDefault = ENG_IN_PLAIN_BUILD): string {
+  const fallback = byDefault ? 'on' : 'off';
+  if (!links) return fallback;
+  return forcedArms(address, [ENG_ARM])[ENG_ARM.name] ?? fallback;
 }
 
 /**
