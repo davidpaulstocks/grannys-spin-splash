@@ -18,7 +18,9 @@ export type LauncherId =
   | 'seeker'
   | 'geyser'
   | 'sticky'
-  | 'boomerang';
+  | 'boomerang'
+  // The last launcher's own payload (round 3): a volley of small clusters, thrown by nothing else.
+  | 'macaron';
 
 /** One launcher family at its first stage; `launcherFor` grows it up the ladder. */
 export interface Archetype {
@@ -69,4 +71,8 @@ export interface LauncherSpec extends Archetype {
   readonly columnS?: number;
   /** How far round a sticky blob catches what touches it, px. */
   readonly catchPx?: number;
+  /** The small ones each of the Macaron Blaster's macarons bursts into. */
+  readonly bomblets?: number;
+  /** Its reload against its family's (the ladder floor's last lever, `payloads/ladderFloor.ts`); absent: 1. */
+  readonly reloadMul?: number;
 }

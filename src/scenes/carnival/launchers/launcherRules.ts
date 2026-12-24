@@ -45,10 +45,11 @@ export function powerFactor(rating: number): number {
 
 /**
  * The spec a blaster launches with: its archetype grown by stage (more bombs, more bounces, longer
- * puddles) and power (wider splashes). With the `pay` arm on (`pay`) its bombs fly by time and the
- * four new payloads and slow engines grow as `payGrown` says.
+ * puddles) and power (wider splashes). With the `pay` arm on (`pay`) its bombs fly by time, the new
+ * payloads and slow engines grow as `payGrown` says and the ladder floor lifts it (not when `floor`
+ * is false: the floor is derived from the specs before it).
  */
-export function launcherFor(g: BlasterFacts, pay = false): LauncherSpec {
+export function launcherFor(g: BlasterFacts, pay = false, floor = true): LauncherSpec {
   const a = ARCHETYPES[launcherIdFor(g.id, pay)];
   const stage = stageOf(g.rarityRank);
   const grow = (1 + GROWTH.perStage * stage) * powerFactor(g.powerRating);
@@ -76,7 +77,7 @@ export function launcherFor(g: BlasterFacts, pay = false): LauncherSpec {
   if (a.id === 'puddle')
     spec = { ...spec, puddleR: r(a.puddleR), puddleS: a.puddleS + GROWTH.puddleSPerStage * stage };
   if (a.id === 'rapid') spec = { ...spec, burst: a.burst + GROWTH.rapidPerStage * stage };
-  return pay ? payGrown(spec, grow) : spec;
+  return pay ? payGrown(spec, grow, floor) : spec;
 }
 
 /** The power a held pull may use: a quick pull fires at once at up to `drawFloor`, a full one needs `drawMs`. */

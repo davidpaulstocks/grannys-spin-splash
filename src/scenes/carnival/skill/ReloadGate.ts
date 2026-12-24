@@ -14,6 +14,8 @@ import { pressFate, reloadMsFor, reloadShare, type PressFate } from './reloadRul
 
 export interface ReloadHost {
   launcherId(): LauncherId;
+  /** The launcher's reload against its family's (the `pay` arm's ladder floor); absent: 1. */
+  reloadMul?(): number;
   muzzle(): { x: number; y: number };
   tint(): number;
 }
@@ -75,7 +77,7 @@ export class ReloadGate {
   /** A throw has just left: the pouch refills. */
   thrown(now = this._scene.time.now): void {
     if (!this._on) return;
-    this._ms = reloadMsFor(this._h.launcherId());
+    this._ms = reloadMsFor(this._h.launcherId()) * (this._h.reloadMul?.() ?? 1);
     this._readyAt = now + this._ms;
   }
 

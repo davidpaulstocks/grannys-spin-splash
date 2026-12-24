@@ -32,6 +32,7 @@ export interface LaunchPlan {
   /** With the `pay` arm on: a volley's landings (one balloon each), a seeker's darts, and what the preview adds. */
   readonly shots?: readonly Pt[];
   readonly darts?: readonly DartAim[];
+  readonly walk?: readonly Pt[];
   readonly marks?: PayloadMarks | null;
 }
 

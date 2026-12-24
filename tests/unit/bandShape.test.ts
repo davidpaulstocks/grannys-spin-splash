@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { BEND, STRETCH, STRIP } from '../../src/scenes/carnival/rig/band/band.data';
+import { BEND, ELASTIC_WOBBLE, STRETCH, STRIP } from '../../src/scenes/carnival/rig/band/band.data';
 import {
   bandBend,
   bandThickness,
@@ -93,5 +93,25 @@ describe('band shape', () => {
       const sp = sparkleAt(ms);
       if (sp) expect(sp.t).toBeGreaterThanOrEqual(0.2);
     }
+  });
+});
+
+describe("a tether's own shiver after a release", () => {
+  const string = { px: 3, periodMs: 70, tauMs: 70, ms: 180 };
+  it("is the rubber band's when none is given", () => {
+    for (const t of [0, 40, 130, 300])
+      expect(bandBend(160, 100, t, 0, false)).toBeCloseTo(
+        bandBend(160, 100, t, 0, false, ELASTIC_WOBBLE),
+      );
+  });
+
+  it('a string swings a few px and is still by 180 ms; a taut string does not sag', () => {
+    let most = 0;
+    for (let t = 0; t < 180; t += 5)
+      most = Math.max(most, Math.abs(bandBend(160, 100, t, 0, false, string)));
+    expect(most).toBeGreaterThan(0.5);
+    expect(most).toBeLessThanOrEqual(3);
+    expect(bandBend(160, 100, 180, 0, false, string)).toBe(0);
+    expect(bandBend(80, 100, null, 0, false, string)).toBe(0);
   });
 });

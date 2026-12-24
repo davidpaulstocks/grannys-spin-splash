@@ -12,27 +12,17 @@ import type Phaser from 'phaser';
 import { BAKED_SCALE } from '../../../utils/bake';
 import { COLOUR, shade } from '../../../utils/colour';
 import { view } from '../../../utils/view';
-import { BAND_ART, CUP_SCALE, RING_PX, bakeBandArt, bandImage } from '../rig/bandArt';
+import { BAND_ART, RING_PX, bakeBandArt, bandImage } from '../rig/bandArt';
 import { BandLook } from '../rig/band/BandLook';
-import { emptyCupAt } from '../rig/band/bandShape';
 import { takeBand } from '../rig/RestBand';
-import {
-  FEEL,
-  isReady,
-  loadPop,
-  pouchTravel,
-  readyPulse,
-  snapBack,
-  streak,
-  tension,
-} from '../rig/slingFeelRules';
+import { isReady, loadPop, pouchTravel, readyPulse, tension } from '../rig/slingFeelRules';
 import { capPouch, dressPouch } from '../projlook/pouchLook';
 import { notePouch } from '../projlook/pouchRecord';
 import { SEATED_SHOT } from '../launchers/art/newArtLook.data';
 import { pouchSquash } from '../water/waterBombRules';
 import { WATER_ART, bakeWaterArt } from '../water/waterTextures';
+import { BandWhip, bandEnds, lerp, type WhipHost } from './BandWhip';
 import { CTL } from './controls.data';
-import { eachFrameAfterUpdate } from './afterUpdate';
 import type { Pt } from './slingRules';
 
 /** The balloon in the pouch: its size slack and how much it swells by a full pull (times the baked bomb). */
@@ -73,11 +63,6 @@ export interface BandFrame {
   ms: number;
 }
 
-const lerp = (a: Pt, b: Pt, k: number): Pt => ({
-  x: a.x + (b.x - a.x) * k,
-  y: a.y + (b.y - a.y) * k,
-});
-
 export class SlingBand {
   /** The band itself: strips, ties, pouch (rig/band). */
   private readonly _look: BandLook;
@@ -87,17 +72,13 @@ export class SlingBand {
   private readonly _ring: Phaser.GameObjects.Image;
   private readonly _glow: Phaser.GameObjects.Image;
   private readonly _marks: Phaser.GameObjects.Image[];
-  private readonly _streak: Phaser.GameObjects.Image;
+  /** The release's whip and streak, laid after the scene's update (BandWhip). */
+  private readonly _whip: BandWhip;
   private _readyAt = -1;
   /** When this pull began (the balloon is loaded then), or -1 between pulls. */
   private _loadAt = -1;
-  /** The release under way: when, which way, how far back the pouch was, the colour. */
-  private _snap: { at: number; angle: number; back: number; tint: number } | null = null;
   /** The pouch's last place, so a release starts where the eye left it. */
   private _back = 0;
-  /** A whip to lay after this frame's update (`idle`), and the hook that lays it. */
-  private _idleFor: { muzzle(): Pt; forks?(): BandTies | null } | null = null;
-  private readonly _offAfter: () => void;
 
   constructor(private readonly _scene: Phaser.Scene) {
     bakeBandArt(_scene);
@@ -105,29 +86,13 @@ export class SlingBand {
     const d = CTL.dotDepth - 1;
     const mk = (key: string, depth = d): Phaser.GameObjects.Image => bandImage(_scene, key, depth);
     this._glow = mk(BAND_ART.glow, d - 1).setTint(COLOUR.sunnyGold);
-    this._streak = mk(BAND_ART.bar, d - 1).setOrigin(0, 0.5);
     this._look = new BandLook(_scene, d);
+    this._whip = new BandWhip(_scene, this._look, d - 1);
     this._tether = mk(BAND_ART.tether).setAlpha(0.45);
     this._pouch = mk(WATER_ART.bomb, d + 1);
     this._marks = Array.from({ length: MARKS }, () => mk(BAND_ART.bar, d + 1).setAlpha(0.9));
     this._ring = mk(BAND_ART.ring, d + 2).setTint(COLOUR.sunnyGold);
     this._limit = mk(BAND_ART.limit).setAlpha(0.7);
-    this._offAfter = eachFrameAfterUpdate(_scene, () => {
-      const h = this._idleFor;
-      this._idleFor = null;
-      if (h) this._whip(h.muzzle(), h.forks?.() ?? null, _scene.time.now);
-    });
-  }
-
-  /** Where the two bands start: the launcher's fork tips, or a little either side of the muzzle. */
-  private _ties(muzzle: Pt, forks: BandTies | null, angle: number): [Pt, Pt] {
-    if (forks) return [forks.l, forks.r];
-    const sx = -Math.sin(angle) * CTL.bandSpreadPx;
-    const sy = Math.cos(angle) * CTL.bandSpreadPx;
-    return [
-      { x: muzzle.x + sx, y: muzzle.y + sy },
-      { x: muzzle.x - sx, y: muzzle.y - sy },
-    ];
   }
 
   /** One frame of a pull; returns where the water balloon hangs in the pouch. */
@@ -140,7 +105,7 @@ export class SlingBand {
     const travel = pouchTravel(f.muzzle.y, view.bottom, restPx, CTL.pouchBackPx);
     const back = restPx + f.fraction * travel;
     this._back = back - restPx;
-    this._snap = null;
+    this._whip.cancel();
     if (this._loadAt < 0) this._loadAt = f.ms;
     const load = loadPop(f.ms - this._loadAt);
     // The strained band trembles sideways.
@@ -165,7 +130,7 @@ export class SlingBand {
     if (seat) this._look.hide();
     else
       this._look.lay({
-        ties: this._ties(f.muzzle, f.forks, f.angle),
+        ties: bandEnds(f.muzzle, f.forks, f.angle),
         cup: { x: pouch.x - ux * BALL_IN_CUP * cupK, y: pouch.y - uy * BALL_IN_CUP * cupK },
         angle: f.angle,
         cupScale: cupK,
@@ -222,12 +187,12 @@ export class SlingBand {
 
   /** The pull was let go as a shot: the band whips forward from where the pouch was (or from `back` px, a throw with no pull). */
   release(angle: number, tint: number, ms: number, back = this._back): void {
-    this._snap = { at: ms, angle, back, tint };
+    this._whip.release(angle, tint, ms, back);
   }
 
   /** Hides the pull (the pouch, the ring, the marks); a release's whip plays on through `idle`. */
   hide(): void {
-    if (!this._snap) this._look.hide();
+    if (!this._whip.active) this._look.hide();
     for (const m of this._marks) m.setVisible(false);
     for (const i of [this._tether, this._pouch, this._limit, this._ring, this._glow])
       i.setVisible(false);
@@ -235,65 +200,15 @@ export class SlingBand {
     this._loadAt = -1;
   }
 
-  /**
-   * A frame with no pull: the released band's whip and the launch streak, until they settle. The slack band
-   * steps aside now; the whip is laid after the scene's update, from the frame the rig shows then (a release's
-   * first frame: the released frame's ties, not the drawn frame's of a moment ago).
-   */
-  idle(host: { muzzle(): Pt; forks?(): BandTies | null }): void {
-    const sn = this._snap;
-    if (!sn) return;
-    if (snapBack(this._scene.time.now - sn.at, sn.back) !== null) takeBand(this._scene);
-    this._idleFor = host;
-  }
-
-  private _whip(muzzle: Pt, forks: BandTies | null, ms: number): void {
-    const sn = this._snap;
-    if (!sn) return;
-    const t = ms - sn.at;
-    const back = snapBack(t, sn.back);
-    if (back === null) {
-      this._snap = null;
-      this._streak.setVisible(false);
-      this._look.hide();
-      return;
-    }
-    const ux = Math.cos(sn.angle);
-    const uy = Math.sin(sn.angle);
-    const rest = back + (forks?.restPx ?? CTL.pouchRestPx);
-    let mid = { x: muzzle.x - ux * rest, y: muzzle.y - uy * rest };
-    // The empty pouch rides the whip and comes to hang where the slack band will hold it.
-    if (forks?.rest) mid = lerp(mid, forks.rest, (t / FEEL.snapMs) ** 2);
-    // No band to whip: only the streak leaves the cup.
-    const behind = forks?.seat ? 0 : sn.back * 0.5;
-    if (forks?.seat) this._look.hide();
-    else
-      this._look.lay({
-        ties: this._ties(muzzle, forks, sn.angle),
-        cup: emptyCupAt(mid, sn.angle, CUP_SCALE),
-        angle: sn.angle,
-        cupScale: CUP_SCALE,
-        strain: 0,
-        release: t,
-        loaded: false,
-        ms,
-      });
-    const st = streak(t);
-    this._streak.setVisible(!!st);
-    if (st)
-      this._streak
-        .setPosition(muzzle.x - ux * behind, muzzle.y - uy * behind)
-        .setRotation(sn.angle)
-        .setDisplaySize(behind + CTL.streakPx * st.len * (sn.back / CTL.pouchBackPx), 34)
-        .setTint(sn.tint)
-        .setAlpha(st.alpha);
+  /** A frame with no pull: the release's whip and streak play on until they settle (BandWhip). */
+  idle(host: WhipHost): void {
+    this._whip.idle(host);
   }
 
   destroy(): void {
-    this._offAfter();
+    this._whip.destroy();
     for (const i of this._marks) i.destroy();
     for (const i of [this._tether, this._pouch, this._limit, this._ring, this._glow]) i.destroy();
     this._look.destroy();
-    this._streak.destroy();
   }
 }

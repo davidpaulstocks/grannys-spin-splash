@@ -5,8 +5,8 @@
  */
 
 import { damped } from '../slingFeelRules';
-import { BEND, SHIMMER, STRETCH, STRIP } from './band.data';
-import type { BandKind } from './band.types';
+import { BEND, ELASTIC_WOBBLE, SHIMMER, STRETCH, STRIP } from './band.data';
+import type { BandKind, Wobble } from './band.types';
 
 export interface Pt {
   x: number;
@@ -34,7 +34,8 @@ export function elongation(kind: BandKind, strain: number): number {
 /**
  * How far the band's middle stands off the straight line, px: a small sag while it hangs `slack`
  * (never more than a small share of its length, gone once it is stretched `tautShare` past its rest),
- * and after a release a quick shiver that dies away. A band being drawn is never slack.
+ * and after a release a shiver that dies away (`wobble`: the rubber's, or a tether's own: a crossbow
+ * string's short and fast, a rope's slower and smaller). A band being drawn is never slack.
  * `sinceRelease` is null when no release is under way; `side` (0 or 1) puts the two bands out of step.
  */
 export function bandBend(
@@ -43,14 +44,14 @@ export function bandBend(
   sinceRelease: number | null,
   side: 0 | 1 = 0,
   slack = true,
+  wobble: Wobble = ELASTIC_WOBBLE,
 ): number {
   const over = restPx > 0 ? (lenPx - restPx) / (restPx * BEND.tautShare) : 1;
   const sag = slack ? Math.min(BEND.sagPx, lenPx * BEND.sagShare) * (1 - clamp01(over)) : 0;
-  if (sinceRelease === null || sinceRelease < 0 || sinceRelease >= BEND.wobbleMs) return sag;
-  const shiver =
-    BEND.wobblePx *
-    damped(sinceRelease + side * BEND.wobblePeriodMs * 0.25, BEND.wobblePeriodMs, BEND.wobbleTauMs);
-  return sag + shiver * Math.min(1, lenPx / 120) * (1 - sinceRelease / BEND.wobbleMs);
+  if (sinceRelease === null || sinceRelease < 0 || sinceRelease >= wobble.ms) return sag;
+  const w = wobble;
+  const shiver = w.px * damped(sinceRelease + side * w.periodMs * 0.25, w.periodMs, w.tauMs);
+  return sag + shiver * Math.min(1, lenPx / 120) * (1 - sinceRelease / w.ms);
 }
 
 /** The unit normal to `a`→`b` that points down the screen (a sag falls with gravity). */

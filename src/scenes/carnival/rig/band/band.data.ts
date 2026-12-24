@@ -124,6 +124,14 @@ export const BEND = {
   straightPx: 0.6,
 } as const;
 
+/** The rubber band's shiver after a release (`BEND`'s numbers). */
+export const ELASTIC_WOBBLE = {
+  px: BEND.wobblePx,
+  periodMs: BEND.wobblePeriodMs,
+  tauMs: BEND.wobbleTauMs,
+  ms: BEND.wobbleMs,
+} as const;
+
 /**
  * The band and its ties are drawn whole on a launcher whose forks are this far apart (px) and in
  * proportion on a smaller one (the desktop draws its launchers smaller), never under the share.

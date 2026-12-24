@@ -159,8 +159,8 @@ export class BandLook {
     // A band on a small launcher is slimmer, so the launcher is not swamped by it.
     const fit = Math.max(TIE_FIT.minShare, Math.min(1, (rest * 2) / TIE_FIT.spreadPx));
     const sy = (BAKED_SCALE * BAND_THICK * thin * fit * tether.thick) / STRIP.width;
-    // Even a slow phone draws the sag and the shiver: one more quad a band. A string stays straight while loaded.
-    const bend = tether.taut && p.loaded ? 0 : bandBend(len, rest, p.release, i, !p.loaded);
+    // Even a slow phone draws the sag and the shiver: one more quad a band. A taut string never sags.
+    const bend = bandBend(len, rest, p.release, i, !p.loaded && !tether.taut, tether.shiver);
     const n = downNormal(a, b);
     const twin = this._twin[i] as Img;
     twin

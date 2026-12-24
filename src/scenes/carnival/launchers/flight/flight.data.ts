@@ -43,6 +43,8 @@ export const FLIGHT_BY_PAYLOAD: Readonly<Record<LauncherId, FlightRow>> = {
   geyser: { ms: 310, arc: 0.065, arcMaxPx: 65 },
   sticky: { ms: 320, arc: 0.065, arcMaxPx: 65 },
   boomerang: { ms: 450, arc: 0, arcMaxPx: 0 },
+  // The last launcher's volley of small clusters flies as the volley does.
+  macaron: { ms: 420, arc: 0.075, arcMaxPx: 75 },
 };
 
 /**

@@ -14,6 +14,7 @@ import type { LauncherSpec } from '../launcher.types';
 import { loopBudget, makeLoop } from './boomerang';
 import { MEGA } from './payload.data';
 import { BOOMERANG, GEYSER, SEEKER, STICKY } from './payload2.data';
+import { MACARON } from './payload3.data';
 import { readyRoll, ROLL_PIERCE } from './roller';
 import { takeDart } from './seeker';
 
@@ -46,12 +47,17 @@ export type PayloadBolt = Pick<
 >;
 
 /** Payloads that end where they land, doing their own thing there: no power tier carries them on. */
-const LANDS_ONCE: readonly string[] = ['cluster', 'mega', 'geyser', 'sticky'];
+const LANDS_ONCE: readonly string[] = ['cluster', 'mega', 'geyser', 'sticky', 'macaron'];
 
 /** Gives bolt `b` launcher `l`'s payload: its flight-time speed and what it does where it lands. */
 export function applyPayload(b: PayloadBolt, l: LauncherSpec): void {
   const aimed = aimedDistance(b.left, !!b.exact, BOLT_OVERSHOOT);
-  b.cluster = l.id === 'cluster' ? { count: l.count ?? 0, splash: l.bomblet ?? 0 } : null;
+  b.cluster =
+    l.id === 'cluster'
+      ? { count: l.count ?? 0, splash: l.bomblet ?? 0 }
+      : l.id === 'macaron'
+        ? { count: l.bomblets ?? 0, splash: l.bomblet ?? 0, hop: MACARON.hopShare }
+        : null;
   b.aftershock = l.id === 'mega' ? (l.aftershock ?? 0) : 0;
   b.mega = l.id === 'mega';
   b.reachMul = 1;
