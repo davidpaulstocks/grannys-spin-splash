@@ -14,15 +14,16 @@ export const MOMENT_WAVE: Readonly<Record<MomentKind, number>> = {
   zeppelin: 3,
   gong: 4,
 };
+/** The parade is its wave (docs/PFT_PASS_PLAN_2026-12-24.md item 1): it comes almost at once and the wave is short. */
 export const MOMENT_AT_MS: Readonly<Record<MomentKind, number>> = {
-  parade: 3200,
+  parade: 800,
   pinata: 3200,
   zeppelin: 4500,
   gong: 3000,
 };
 /** How long the wave waits for a moment before the wash may take it, ms. */
 export const MOMENT_HOLD_MS: Readonly<Record<MomentKind, number>> = {
-  parade: 13000,
+  parade: 6000,
   pinata: 10000,
   zeppelin: 9000,
   gong: 0,

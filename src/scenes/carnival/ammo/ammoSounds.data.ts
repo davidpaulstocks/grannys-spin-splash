@@ -229,6 +229,18 @@ export const HEAT_SOUND = {
   ],
 } as const satisfies Record<string, Recipe>;
 
+/** The landing warning: a short bright tick as it starts and a deep thud as its ring closes on the impact. */
+export const WARN_SOUND = {
+  tick: [
+    ['square', 1560, 1560, 0.045, 0.05],
+    ['sine', 2340, 2340, 0.06, 0.04, 0.07],
+  ],
+  impact: [
+    ['sine', 95, 38, 0.26, 0.16],
+    ['noise', 'lowpass', 700, 160, 0.14, 0.1],
+  ],
+} as const satisfies Record<string, Recipe>;
+
 /** When a recipe's last voice ends, s. */
 export const recipeSeconds = (r: Recipe): number =>
   Math.max(...r.map((v) => (v[0] === 'noise' ? v[4] + (v[6] ?? 0) : v[3] + (v[5] ?? 0))));

@@ -1,9 +1,9 @@
 /**
- * The warning for each missile that can hurt: its own shadow on the play line where it will cross
- * (a pan's shadow for a pan, a hoop's for a hoop), inside a pulsing danger ring with a fat arrow
- * bobbing over it, pointing down at the spot, a dotted path along the curve it will fly, and a smaller arrow at Granny's hands. With
- * hearts on it is Heat Orange and only for the missiles aimed at Granny; with them off it is the
- * old red and for every missile. A harmless missile gets none.
+ * The landing warning (when, and for which missile, is `warnRules.ts`): for a missile that will
+ * really hit Granny, a ring on the spot it will hit that closes exactly as it arrives, a short dotted
+ * path from the missile to that spot, and, for the one or two most imminent only, a small arrow over
+ * the spot that pops in and fades within half a second. With hearts on it is Heat Orange; with them
+ * off the old red. A harmless missile, or one coming down outside the launcher zone, gets none.
  */
 
 import type Phaser from 'phaser';
@@ -14,68 +14,72 @@ import { BOMB_ART } from '../bossBombArt';
 import { ART } from '../carnivalArt';
 import { HEART_ART } from '../jeopardy/heartArt';
 import { linePoint } from './ammoRules';
-import type { FlightSpec } from './ammo.types';
+import { ringShare, warningsNow, type WarnInput } from './warnRules';
+import type { FlightSpec, Pt } from './ammo.types';
 
 /** What the warnings need to know of a missile in the air. */
-export interface WarnedMissile {
-  readonly on: boolean;
-  readonly threat: boolean;
-  readonly flight: FlightSpec;
-  /** Seconds since it left. */
-  readonly t: number;
+export interface WarnedMissile extends WarnInput {
   readonly x: number;
   readonly y: number;
-  /** Its size on screen at scale 1, px. */
-  readonly sizePx: number;
 }
 
-const DOTS = 6;
-const DEPTH = 21;
-const PULSE_HZ = 8;
-const SIGN_LIFT_PX = 84;
-const BOB_HZ = 2.5;
-const BOB_PX = 12;
-const RING_SCALE = 0.7;
-const DOT_SCALE = 0.55;
-/** The shadow is the missile's own picture, flattened and inked. */
-const SHADOW = { flat: 0.4, alpha: 0.32, alphaGrow: 0.36, from: 0.75, to: 1.2 } as const;
+const DOTS = 5;
+/** The dots are in the air with the missiles; the ring and arrow sit over the launcher (under the vignette, 60). */
+const DOT_DEPTH = 21;
+const RING_DEPTH = 48;
+const PULSE_HZ = 3;
+const RING_SCALE = 0.8;
+/** An ink ring just outside the coloured one, so it reads over any launcher or backdrop. */
+const OUTLINE = { grow: 1.07, alpha: 0.55 } as const;
+/** The ring is a little flatter than round: a mark on the spot. */
+const RING_FLAT = 0.78;
+const DOT_SCALE = 0.45;
+/** The arrow: smaller than before, its tip a little over the spot, dropping in as it appears. */
+const ARROW = { scale: 0.75, liftPx: 100, dropPx: 16 } as const;
 
 interface Set {
-  readonly shadow: Phaser.GameObjects.Image;
   readonly ring: Phaser.GameObjects.Image;
+  readonly ink: Phaser.GameObjects.Image;
   readonly sign: Phaser.GameObjects.Image;
-  readonly hands: Phaser.GameObjects.Image;
   readonly dots: Phaser.GameObjects.Image[];
+}
+
+/** The point `q` (0 to 1) along the rest of a flight from air share `u` to its end (the air curve, then the dive). */
+function pathPoint(f: FlightSpec, u: number, q: number): Pt {
+  // The air leg's rest takes the first two thirds of the dots, the dive the last third.
+  const air = u < 1 ? 2 / 3 : 0;
+  if (q < air) return linePoint(f, u + (q / air) * (1 - u));
+  const d = air > 0 ? (q - air) / (1 - air) : q;
+  return { x: f.entry.x + (f.to.x - f.entry.x) * d, y: f.entry.y + (f.to.y - f.entry.y) * d };
 }
 
 export class AmmoWarnings {
   private readonly _sets: Set[];
 
-  /** `texture` is the missile's picture; `hearts` is whether Granny has hearts to lose (orange) or coins (red). */
-  constructor(scene: Phaser.Scene, texture: string, hearts: boolean, sets: number) {
+  /** `hearts` is whether Granny has hearts to lose (orange) or coins (red); `light`: a slow phone (no dots, no pulse, one arrow). */
+  constructor(
+    scene: Phaser.Scene,
+    hearts: boolean,
+    sets: number,
+    private readonly _light: () => boolean,
+  ) {
     const colour = hearts ? COLOUR.heatOrange : COLOUR.danger;
     const sign = hearts ? HEART_ART.warn : BOMB_ART.warn;
-    const frame = scene.textures.getFrame(texture);
-    this._unit = 1 / Math.max(1, Math.max(frame.width, frame.height));
     this._sets = Array.from({ length: sets }, () => ({
-      shadow: scene.add
-        .image(0, 0, texture)
-        .setDepth(DEPTH)
-        .setTintFill(COLOUR.ink)
+      ring: scene.add.image(0, 0, ART.ring).setDepth(RING_DEPTH).setTint(colour).setVisible(false),
+      ink: scene.add
+        .image(0, 0, ART.ring)
+        .setDepth(RING_DEPTH - 0.5)
+        .setTint(COLOUR.ink)
         .setVisible(false),
-      ring: scene.add.image(0, 0, ART.ring).setDepth(DEPTH).setTint(colour).setVisible(false),
       sign: scene.add
         .image(0, 0, sign)
-        .setDepth(DEPTH + 1)
-        .setVisible(false),
-      hands: scene.add
-        .image(0, 0, sign)
-        .setDepth(DEPTH + 1)
+        .setDepth(RING_DEPTH + 1)
         .setVisible(false),
       dots: Array.from({ length: DOTS }, () =>
         scene.add
           .image(0, 0, ART.droplet)
-          .setDepth(DEPTH)
+          .setDepth(DOT_DEPTH)
           .setTint(colour)
           .setScale(BAKED_SCALE * DOT_SCALE)
           .setVisible(false),
@@ -83,60 +87,55 @@ export class AmmoWarnings {
     }));
   }
 
-  /** One unit of the picture's longest side, so the shadow can be sized in px. */
-  private readonly _unit: number;
-
-  /** Shows a warning for each threat in `flying` (the rest are put away); `age` is the fight's clock, s. */
-  update(flying: readonly WarnedMissile[], age: number): void {
-    const threats = flying.filter((m) => m.on && m.threat);
+  /** Shows the warnings due now (the rest are put away); `age` is the fight's clock, s. Returns how many arrows are up. */
+  update(flying: readonly WarnedMissile[], age: number): number {
+    const light = this._light();
+    const due = warningsNow(flying, light);
+    let arrows = 0;
     this._sets.forEach((set, i) => {
-      const m = threats[i];
-      if (!m) return this._hide(set);
+      const w = due[i];
+      const m = w ? flying[w.index] : undefined;
+      if (!w || !m) {
+        this._hide(set);
+        return;
+      }
       const f = m.flight;
-      const u = Math.min(1, m.t / f.warnS);
-      // It grows louder over the last second and a half of the warning.
-      const near = Math.max(0, Math.min(1, 1 - (f.warnS - m.t) / 1.5));
-      const pulse = 1 + 0.2 * Math.sin(age * PULSE_HZ * (1 + near) + i);
-      const k = 1 + 0.6 * near;
-      const size = m.sizePx * (SHADOW.from + (SHADOW.to - SHADOW.from) * near);
-      set.shadow
-        .setVisible(true)
-        .setPosition(f.entry.x, f.entry.y - 4)
-        .setScale(size * this._unit, size * this._unit * SHADOW.flat)
-        .setAlpha(SHADOW.alpha + SHADOW.alphaGrow * near);
+      const pulse = light ? 1 : 1 + 0.08 * Math.sin(age * PULSE_HZ * Math.PI * 2 + i);
+      const s = BAKED_SCALE * RING_SCALE * ringShare(w.k) * pulse;
       set.ring
         .setVisible(true)
-        .setPosition(f.entry.x, f.entry.y - 4)
-        .setAlpha(0.4 + 0.5 * near)
-        .setScale(BAKED_SCALE * RING_SCALE * (1.5 - 0.4 * near), BAKED_SCALE * RING_SCALE * 0.6);
-      // The arrow bobs down at the spot (never faster than 3 a second) and grows as it nears.
-      const bob = Math.abs(Math.sin(age * BOB_HZ * Math.PI + i)) * BOB_PX;
-      set.sign
+        .setPosition(f.to.x, f.to.y)
+        .setAlpha(0.75 + 0.25 * w.k)
+        .setScale(s, s * RING_FLAT);
+      set.ink
         .setVisible(true)
-        .setPosition(f.entry.x, f.entry.y - SIGN_LIFT_PX + bob)
-        .setAlpha(0.7 + 0.3 * near)
-        .setScale(BAKED_SCALE * k);
-      set.hands
-        .setVisible(f.aimed)
-        .setPosition(f.to.x, f.to.y - 44 + bob * 0.6)
-        .setAlpha(0.45 + 0.55 * near)
-        .setScale(BAKED_SCALE * 0.75 * (0.9 + 0.1 * pulse));
+        .setPosition(f.to.x, f.to.y)
+        .setAlpha(OUTLINE.alpha * (0.75 + 0.25 * w.k))
+        .setScale(s * OUTLINE.grow, s * RING_FLAT * OUTLINE.grow);
+      set.sign.setVisible(w.arrow > 0);
+      if (w.arrow > 0) {
+        arrows++;
+        set.sign
+          .setPosition(f.to.x, f.to.y - ARROW.liftPx - ARROW.dropPx * w.arrow * (1 - w.k))
+          .setAlpha(w.arrow)
+          .setScale(BAKED_SCALE * ARROW.scale);
+      }
+      const u = m.t < f.warnS ? Math.max(0, m.t / f.warnS) : 1;
       set.dots.forEach((d, j) => {
-        // The dots lie along the rest of its curve; none once it is through the line.
-        const q = u + ((j + 1) / (DOTS + 1)) * (1 - u);
-        const p = linePoint(f, q);
-        d.setVisible(u < 1)
-          .setPosition(p.x, p.y)
-          .setAlpha(0.85);
+        const q = (j + 1) / (DOTS + 1);
+        // Once it is diving the dots run from it to the spot.
+        const at =
+          u < 1 ? pathPoint(f, u, q) : { x: m.x + (f.to.x - m.x) * q, y: m.y + (f.to.y - m.y) * q };
+        d.setVisible(!light).setPosition(at.x, at.y).setAlpha(0.8);
       });
     });
+    return arrows;
   }
 
   private _hide(set: Set): void {
-    set.shadow.setVisible(false);
     set.ring.setVisible(false);
+    set.ink.setVisible(false);
     set.sign.setVisible(false);
-    set.hands.setVisible(false);
     for (const d of set.dots) d.setVisible(false);
   }
 
@@ -146,10 +145,9 @@ export class AmmoWarnings {
 
   destroy(): void {
     for (const s of this._sets) {
-      s.shadow.destroy();
       s.ring.destroy();
+      s.ink.destroy();
       s.sign.destroy();
-      s.hands.destroy();
       for (const d of s.dots) d.destroy();
     }
   }

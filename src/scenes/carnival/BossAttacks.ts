@@ -20,6 +20,7 @@ import { FLOOR_UP_PX, handsPoint, planFlight, probeTier, type StageBox } from '.
 import { playRecipe } from './ammo/ammoSound';
 import { HEAT_SOUND } from './ammo/ammoSounds.data';
 import type { FlightSpec } from './ammo/ammo.types';
+import { inLauncherZone } from './ammo/warnRules';
 import { aimAllowed, attackPace, landingX } from './jeopardy/jeopardyRules';
 import { activeJeopardy } from './jeopardy/jeopardyRuntime';
 import { playBottom } from './playArea';
@@ -30,8 +31,8 @@ import { BigAttacks } from './bigattack/BigAttacks';
 type Launch = MissileLaunch & { aimed?: boolean };
 
 const FIRST_ATTACK_MS = 1200;
-/** The tell's heat at the screen's edges: a little more each phase. */
-const TELL_HEAT = { base: 0.5, perPhase: 0.12 } as const;
+/** The heat at the screen's edges as a missile that will really hit leaves: a little more each phase. */
+const TELL_HEAT = { base: 0.5, perPhase: 0.12, riseMs: 120, holdMs: 140, fallMs: 380 } as const;
 /** With hearts off, a missile's warning is at least this, s (there is no tier to ask). */
 const PLAIN_TELEGRAPH_S = 0.9;
 /** A missile that is not aimed lands at least this far inside the stage's sides, px. */
@@ -45,7 +46,10 @@ export class BossAttacks {
   tellMs = 1;
   private _attackAt = FIRST_ATTACK_MS;
   private _now: BossAttack | null = null;
-  private _pending: { delayS: number; flight: FlightSpec }[] = [];
+  private _pending: { delayS: number; flight: FlightSpec; zone: boolean }[] = [];
+  /** The edge pulse of the attack under way: its strength, and whether it has gone off. */
+  private _heat = 0;
+  private _pulsed = true;
   private _clock = 0;
   private _last: BossAttack['id'] | null = null;
   private _thrown = 0;
@@ -134,14 +138,8 @@ export class BossAttacks {
       this._warnS = pace.warnS;
       this.tell = pace.tellMs;
       this.tellMs = pace.tellMs;
-      // The stage heats up and the body winds up: never a dim.
-      heatUp(this._h.scene, {
-        peak: TELL_HEAT.base + TELL_HEAT.perPhase * phaseIdx,
-        riseMs: pace.tellMs,
-        holdMs: 140,
-        fallMs: 380,
-        rumble: true,
-      });
+      // The body winds up; the stage's edges pulse only as a missile that will really hit leaves.
+      this._heat = TELL_HEAT.base + TELL_HEAT.perPhase * phaseIdx;
       playRecipe(HEAT_SOUND.windup, 1, (t.x - view.centreX) / (view.width / 2));
       this._moves.windup(pace.tellMs);
       this._attackAt = ms + phase.gapMs + pace.tellMs;
@@ -151,10 +149,17 @@ export class BossAttacks {
     for (let i = this._pending.length - 1; i >= 0; i--) {
       const l = this._pending[i];
       if (l && this._clock >= l.delayS) {
-        this._pool.launch(l.flight);
+        if (this._pool.launch(l.flight, l.zone) && !this._pulsed) this._pulse();
         this._pending.splice(i, 1);
       }
     }
+  }
+
+  /** The edge pulse, once an attack, as its first warned missile leaves (never a dim). */
+  private _pulse(): void {
+    this._pulsed = true;
+    const { riseMs, holdMs, fallMs } = TELL_HEAT;
+    heatUp(this._h.scene, { peak: this._heat, riseMs, holdMs, fallMs, rumble: true });
   }
 
   private _box(): StageBox {
@@ -207,8 +212,9 @@ export class BossAttacks {
         side: (this._thrown++ + i) % 2 === 0 ? 1 : -1,
         seed: (i * 0.37) % 1,
       });
-      return { delayS, flight };
+      return { delayS, flight, zone: inLauncherZone(to, hands, box) };
     });
+    this._pulsed = false;
     this._clock = 0;
   }
 }

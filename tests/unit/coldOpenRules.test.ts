@@ -9,6 +9,7 @@ import {
   REPEAT_STAGE_MAX_MS,
   SHORT_STAGE_MAX_MS,
   SUNSET,
+  WAVES_LEAD_MS,
   type OpenKind,
 } from '../../src/scenes/carnival/coldopen/coldOpen.data';
 import {
@@ -26,6 +27,7 @@ import {
   cageFlightK,
   hitOpen,
   holdsWaves,
+  wavesFromMs,
   lendLeftMs,
   newOpen,
   onStage,
@@ -126,13 +128,18 @@ describe('cold open: the timing of the warning', () => {
     expect(openSeen('garden')).toBe(false);
   });
 
-  it('throws no wave until he turns to go, and the waves start before he is out of sight', () => {
+  it('throws no wave before the fling, the first just before he turns to go, while he is still on the stage', () => {
     for (const kind of KINDS) {
       const s = newOpen(kind);
       const b = beatStarts(s.times);
+      const from = wavesFromMs(s.times);
+      expect(from).toBeGreaterThanOrEqual(b.fling);
+      expect(from).toBe(Math.max(b.fling, b.retreat - WAVES_LEAD_MS));
       expect(holdsWaves(s)).toBe(true);
-      s.ms = b.retreat - 1;
+      s.ms = from - 1;
       expect(holdsWaves(s)).toBe(true);
+      s.ms = from;
+      expect(holdsWaves(s)).toBe(false);
       s.ms = b.retreat;
       expect(holdsWaves(s)).toBe(false);
       expect(onStage(s)).toBe(true);

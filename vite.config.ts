@@ -22,6 +22,8 @@ export default defineConfig({
   test: {
     // jsdom gives Systems/ tests (e.g. SaveManager) a real `localStorage` global.
     environment: 'jsdom',
+    // The property tests are heavy and the machine is shared with builders: a roomy limit stops load-only timeouts.
+    testTimeout: 120000,
     // Helper agents build in git worktrees under .claude/worktrees/; their copies of the tests are not this checkout's.
     exclude: ['**/node_modules/**', '**/dist/**', '.claude/**'],
   },

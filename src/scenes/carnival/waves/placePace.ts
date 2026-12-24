@@ -2,12 +2,21 @@
 
 import { MAP_PLACES } from '../../../entities/world/mapPlaces.data';
 import { WAVES_PER_ROUND } from '../carnival.data';
-import { OPENING_PACES, PLAIN_PACE, type PlacePace } from './placePace.data';
+import {
+  MIDDLE_PACE,
+  MIDDLE_WORLDS,
+  OPENING_PACES,
+  PLAIN_PACE,
+  type PlacePace,
+} from './placePace.data';
 
 /** The round shape of `placeId` (an unknown place plays the plain five waves). */
 export function paceFor(placeId: string): PlacePace {
   const i = MAP_PLACES.findIndex((p) => p.id === placeId);
-  return (i >= 0 ? OPENING_PACES[i] : undefined) ?? PLAIN_PACE;
+  if (i < 0) return PLAIN_PACE;
+  const opening = OPENING_PACES[i];
+  if (opening) return opening;
+  return i < OPENING_PACES.length + MIDDLE_WORLDS ? MIDDLE_PACE : PLAIN_PACE;
 }
 
 /** The slot `placeId` plays after slot `inRound`, or null when `inRound` is its last (the boss comes next). */

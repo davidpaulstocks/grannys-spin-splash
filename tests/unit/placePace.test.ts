@@ -7,18 +7,40 @@ import { WaveDirector } from '../../src/scenes/carnival/waveDirector';
 import { FORMATION_BY_LAUNCHER } from '../../src/scenes/carnival/waves/formationRules';
 import { longestQuiet, paceTimeline } from '../../src/scenes/carnival/waves/paceTimeline';
 import {
+  MIDDLE_PACE,
+  MIDDLE_WORLDS,
   OPENING_PACES,
+  OPENING_WAVE_TIMEOUT_MS,
   PACE_TARGETS,
+  PARADE_WAVE,
   PLAIN_PACE,
+  SLOW_CLEAR_LAG_MS,
 } from '../../src/scenes/carnival/waves/placePace.data';
+import {
+  isParadeWave,
+  paceQuota,
+  paceTimeoutMs,
+} from '../../src/scenes/carnival/waves/paceSetup';
+import { featureFor } from '../../src/scenes/carnival/setpiece/setPieceRules';
+import { WAVE_BEATS } from '../../src/scenes/carnival/waves/waveThemes.data';
 import { lastSlot, nextSlot, paceFor } from '../../src/scenes/carnival/waves/placePace';
 import {
   gateLockProgress,
   lockLitByClear,
   nextThemeFor,
+  themeFor,
 } from '../../src/scenes/carnival/waves/waveRules';
 
 const FIRST = MAP_PLACES.slice(0, OPENING_PACES.length).map((p) => p.id);
+const MIDDLE = MAP_PLACES.slice(OPENING_PACES.length, OPENING_PACES.length + MIDDLE_WORLDS).map(
+  (p) => p.id,
+);
+const LATER = MAP_PLACES[OPENING_PACES.length + MIDDLE_WORLDS]?.id ?? '';
+/** The Garden's targets, and the climb's (the Kitchen and the Workshop). */
+const BOSS_BY = (id: string): { driven: number; slow: number } =>
+  id === 'garden'
+    ? { driven: PACE_TARGETS.bossStartMs, slow: PACE_TARGETS.bossStartSlowMs }
+    : { driven: PACE_TARGETS.climbBossStartMs, slow: PACE_TARGETS.climbBossStartSlowMs };
 /** Every group size a launcher brings, sideways and upright, and no groups at all. */
 const GROUPS = [
   1,
@@ -27,7 +49,7 @@ const GROUPS = [
 
 describe('the pace of a world', () => {
   it('every opening pace starts at slot 1, climbs, lights its padlocks on waves it plays', () => {
-    for (const p of [...OPENING_PACES, PLAIN_PACE]) {
+    for (const p of [...OPENING_PACES, MIDDLE_PACE, PLAIN_PACE]) {
       expect(p.slots[0]).toBe(1);
       p.slots.forEach((s, i) => i > 0 && expect(s).toBeGreaterThan(p.slots[i - 1] ?? 0));
       expect(p.slots[p.slots.length - 1]).toBeLessThanOrEqual(WAVES_PER_ROUND);
@@ -38,9 +60,15 @@ describe('the pace of a world', () => {
     }
   });
 
-  it('the first worlds are shorter; from the fourth on a round is the plain five waves', () => {
-    expect(paceFor('garden').slots.length).toBeLessThan(WAVES_PER_ROUND);
-    expect(paceFor(MAP_PLACES[3]?.id ?? '')).toBe(PLAIN_PACE);
+  it('the first worlds play three waves, worlds four to eight four, then the plain five', () => {
+    for (const id of FIRST) expect(paceFor(id).slots).toHaveLength(3);
+    expect(paceFor('kitchen').slots).toEqual([1, 2, 5]);
+    expect(paceFor('workshop').slots).toEqual([1, 2, 5]);
+    for (const id of MIDDLE) expect(paceFor(id)).toBe(MIDDLE_PACE);
+    expect(MIDDLE_PACE.slots).toEqual([1, 2, 3, 5]);
+    expect(MIDDLE_PACE.lockAfter).toEqual([1, 3]);
+    expect(MIDDLE_PACE.quotaScale).toBeLessThanOrEqual(0.8);
+    expect(paceFor(LATER)).toBe(PLAIN_PACE);
     expect(paceFor('nowhere')).toBe(PLAIN_PACE);
     expect(lastSlot('jungle')).toBe(5);
     expect(nextSlot('garden', 3)).toBeNull();
@@ -63,19 +91,63 @@ describe('the pace of a world', () => {
   });
 });
 
+describe('the round shape of the first worlds', () => {
+  it("the Garden's third wave is the golden parade: its balloons, four others, an 8 s clock", () => {
+    expect(isParadeWave('garden', 3, 0)).toBe(true);
+    expect(paceQuota('garden', 3, 0, themeFor('garden', 3, 0))).toBe(PARADE_WAVE.fillers);
+    expect(paceTimeoutMs('garden', 3, 0)).toBe(PARADE_WAVE.timeoutMs);
+    expect(PARADE_WAVE.timeoutMs).toBe(8000);
+  });
+
+  it('the Kitchen and the Workshop open with their star and have their big moment in the second wave', () => {
+    for (const id of ['kitchen', 'workshop']) {
+      expect(featureFor(id, 1, 0)?.kind, id).toBe('star');
+      expect(featureFor(id, 2, 0)?.kind, id).toBe('moment');
+    }
+  });
+
+  it('a wave of the first worlds ends by 14 s; later worlds keep the 22 s clock', () => {
+    expect(paceTimeoutMs('garden', 1, 0)).toBe(OPENING_WAVE_TIMEOUT_MS);
+    expect(paceTimeoutMs('kitchen', 5, 0)).toBe(OPENING_WAVE_TIMEOUT_MS);
+    expect(paceTimeoutMs(LATER, 1, 0)).toBe(WAVE_BEATS.timeoutMs);
+    expect(paceTimeoutMs('nowhere', 1, 0)).toBe(WAVE_BEATS.timeoutMs);
+  });
+});
+
 describe('a driven player in the first three worlds', () => {
-  it(`breaks the first padlock by ${PACE_TARGETS.firstPadlockMs / 1000} s and meets the boss by ${PACE_TARGETS.bossStartMs / 1000} s`, () => {
+  it(`has something to splash by ${PACE_TARGETS.firstTargetMs / 1000} s (the first wave flies in behind the villain)`, () => {
+    for (const id of FIRST)
+      expect(paceTimeline(id, 1).firstWaveMs, id).toBeLessThanOrEqual(PACE_TARGETS.firstTargetMs);
+  });
+
+  it('breaks the first padlock in time and meets the boss by 27 s in the Garden, 30 s in the Kitchen and the Workshop', () => {
     for (const id of FIRST)
       for (const g of GROUPS) {
         const t = paceTimeline(id, g);
         expect(t.firstPadlockMs, `${id} group ${g}`).toBeLessThanOrEqual(
           PACE_TARGETS.firstPadlockMs,
         );
-        expect(t.bossStartMs, `${id} group ${g}`).toBeLessThanOrEqual(PACE_TARGETS.bossStartMs);
+        expect(t.bossStartMs, `${id} group ${g}`).toBeLessThanOrEqual(BOSS_BY(id).driven);
       }
   });
 
-  it('meets something new (a padlock, a set piece, a big moment, the boss) at least every 16 s', () => {
+  it('a slow player (6 s from the last throw to the last splash) meets him by 40 s and 45 s', () => {
+    for (const id of FIRST)
+      for (const g of GROUPS) {
+        const t = paceTimeline(id, g, SLOW_CLEAR_LAG_MS);
+        expect(t.bossStartMs, `${id} group ${g}`).toBeLessThanOrEqual(BOSS_BY(id).slow);
+      }
+  });
+
+  it('worlds four to eight bring the boss by 42 s for a driven player', () => {
+    for (const id of MIDDLE)
+      for (const g of GROUPS)
+        expect(paceTimeline(id, g).bossStartMs, `${id} group ${g}`).toBeLessThanOrEqual(
+          PACE_TARGETS.middleBossStartMs,
+        );
+  });
+
+  it('meets something new (a padlock, a set piece, a big moment, the boss) at least every 15 s', () => {
     for (const id of FIRST)
       for (const g of GROUPS) {
         const q = longestQuiet(paceTimeline(id, g).beats, ['padlock', 'piece', 'moment', 'boss']);
@@ -83,15 +155,15 @@ describe('a driven player in the first three worlds', () => {
       }
   });
 
-  it('a later world keeps its full round (five waves, the boss well after a minute of waves)', () => {
-    const t = paceTimeline('jungle', 4);
+  it('a later world keeps its full round (five waves, the boss well after the middle worlds)', () => {
+    const t = paceTimeline(LATER, 4);
     expect(t.beats.filter((b) => b.what === 'wave')).toHaveLength(5);
-    expect(t.bossStartMs).toBeGreaterThan(PACE_TARGETS.bossStartMs);
+    expect(t.bossStartMs).toBeGreaterThan(PACE_TARGETS.middleBossStartMs);
   });
 });
 
 describe('the director plays only the slots a world plays', () => {
-  it('Garden: wave 1, 2, 3, then the calm and the boss; a retry replays wave 3; the next lap starts at slot 1', () => {
+  it('Garden: wave 1, 2, 3, then the boss; a retry replays wave 3; the next lap starts at slot 1', () => {
     const d = new WaveDirector(() => 0.5, 'garden');
     expect(d.wave).toBe(1);
     d.nextRound();
@@ -104,11 +176,10 @@ describe('the director plays only the slots a world plays', () => {
     expect(d.wave).toBe(6);
   });
 
-  it('Kitchen skips slot 4', () => {
+  it('Kitchen plays slots 1, 2 and 5', () => {
     const d = new WaveDirector(() => 0.5, 'kitchen');
     d.nextRound();
-    d.nextRound();
-    expect(d.wave).toBe(3);
+    expect(d.wave).toBe(2);
     d.nextRound();
     expect(d.wave).toBe(5);
   });
@@ -117,9 +188,10 @@ describe('the director plays only the slots a world plays', () => {
 // The numbers, printed for the docs.
 describe('timeline read-out', () => {
   it('prints', () => {
-    for (const id of [...FIRST, 'toyshop'])
+    for (const id of [...FIRST, 'toyshop', 'funfair'])
       for (const g of [1, 3, 4]) {
         const t = paceTimeline(id, g);
+        const slow = paceTimeline(id, g, SLOW_CLEAR_LAG_MS);
         console.info(
           id,
           g,
@@ -127,6 +199,8 @@ describe('timeline read-out', () => {
           Math.round(t.firstPadlockMs / 100) / 10,
           'boss',
           Math.round(t.bossStartMs / 100) / 10,
+          'slow',
+          Math.round(slow.bossStartMs / 100) / 10,
           t.beats.map((b) => `${b.what}@${Math.round(b.ms / 100) / 10}`).join(' '),
         );
       }

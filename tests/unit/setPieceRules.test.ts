@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { MAP_PLACES } from '../../src/entities/world/mapPlaces.data';
+import { paceFor } from '../../src/scenes/carnival/waves/placePace';
 import { MOMENT_KINDS, PARADE, PINATA } from '../../src/scenes/carnival/bigmoment/bigMoment.data';
 import {
   momentFor,
@@ -82,17 +83,20 @@ describe('set pieces: who they are', () => {
   });
 });
 
-describe('the plan of a round: at most one feature a wave, never the first', () => {
+describe('the plan of a round: at most one feature a wave, never the first unless the world opens with its star', () => {
   it('holds in every world and lap', () => {
     for (const p of MAP_PLACES)
       for (let round = 0; round < 4; round++) {
+        const opens = paceFor(p.id).pieceIn === 1;
         const waves = featurePlan(p.id, round).map((f) => f.wave);
         expect(new Set(waves).size, `${p.id}/${round}`).toBe(waves.length);
         for (const w of waves) {
-          expect(w).toBeGreaterThanOrEqual(2);
+          expect(w).toBeGreaterThanOrEqual(opens ? 1 : 2);
           expect(w).toBeLessThanOrEqual(WAVES_PER_ROUND);
         }
-        expect(featureFor(p.id, 1, round)).toBeNull();
+        const first = featureFor(p.id, 1, round);
+        if (opens) expect(first?.kind ?? 'star').toBe('star');
+        else expect(first).toBeNull();
       }
   });
 

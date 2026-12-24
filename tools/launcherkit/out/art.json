@@ -1,4 +1,29 @@
 {
+  "banana_blaster": {
+    "ammo": false,
+    "aspect": 0.767,
+    "cardAspect": 1.013,
+    "frames": 3,
+    "kb": {
+      "a": 31.2,
+      "b": 33.2,
+      "c": 33.2,
+      "card": 29.6,
+      "hero": 66.1
+    },
+    "seat": [0.498, 0.15],
+    "seats": [
+      [0.498, 0.15],
+      [0.521, 0.156],
+      [0.498, 0.268]
+    ],
+    "ties": [
+      [0.225, 0.066, 0.772, 0.066],
+      [0.331, 0.075, 0.712, 0.118],
+      [0.046, 0.129, 0.951, 0.129]
+    ],
+    "top": 0.01
+  },
   "bowling_ball_blaster": {
     "ammo": true,
     "aspect": 0.744,
@@ -48,6 +73,28 @@
     ],
     "top": 0.0
   },
+  "cactus_cannon": {
+    "ammo": false,
+    "aspect": 0.731,
+    "cardAspect": 1.521,
+    "cup": 0.459,
+    "frames": 3,
+    "kb": {
+      "a": 30.5,
+      "b": 31.7,
+      "c": 30.9,
+      "card": 29.3,
+      "hero": 77.0
+    },
+    "seat": [0.499, 0.068],
+    "seats": [
+      [0.499, 0.068],
+      [0.499, 0.068],
+      [0.499, 0.035]
+    ],
+    "ties": null,
+    "top": 0.033
+  },
   "castle_crasher": {
     "ammo": true,
     "aspect": 0.628,
@@ -86,6 +133,28 @@
     ],
     "ties": null,
     "top": 0.022
+  },
+  "chicken_egg_blaster": {
+    "ammo": false,
+    "aspect": 0.735,
+    "cardAspect": 1.12,
+    "cup": 0.218,
+    "frames": 3,
+    "kb": {
+      "a": 30.2,
+      "b": 26.8,
+      "c": 33.4,
+      "card": 29.3,
+      "hero": 104.8
+    },
+    "seat": [0.498, 0.054],
+    "seats": [
+      [0.498, 0.054],
+      [0.5, 0.66],
+      [0.499, 0.035]
+    ],
+    "ties": null,
+    "top": 0.019
   },
   "coffee_cannon": {
     "ammo": true,
@@ -267,6 +336,28 @@
     ],
     "top": 0.0
   },
+  "penguin_popper": {
+    "ammo": false,
+    "aspect": 0.579,
+    "cardAspect": 0.864,
+    "cup": 0.813,
+    "frames": 3,
+    "kb": {
+      "a": 31.6,
+      "b": 29.1,
+      "c": 33.1,
+      "card": 30.1,
+      "hero": 49.0
+    },
+    "seat": [0.496, 0.104],
+    "seats": [
+      [0.496, 0.104],
+      [0.496, 0.26],
+      [0.496, 0.035]
+    ],
+    "ties": null,
+    "top": 0.069
+  },
   "popcorn_popper": {
     "ammo": true,
     "aspect": 0.463,
@@ -361,6 +452,28 @@
     ],
     "ties": null,
     "top": 0.054
+  },
+  "snake_blaster": {
+    "ammo": false,
+    "aspect": 0.721,
+    "cardAspect": 1.17,
+    "cup": 0.353,
+    "frames": 3,
+    "kb": {
+      "a": 33.0,
+      "b": 33.2,
+      "c": 29.6,
+      "card": 29.9,
+      "hero": 87.2
+    },
+    "seat": [0.498, 0.07],
+    "seats": [
+      [0.498, 0.07],
+      [0.499, 0.158],
+      [0.499, 0.035]
+    ],
+    "ties": null,
+    "top": 0.035
   },
   "snowball_slinger": {
     "ammo": true,
@@ -580,6 +693,31 @@
       [0.052, 0.3, 0.946, 0.3]
     ],
     "top": 0.065
+  },
+  "triceratops_tank": {
+    "ammo": false,
+    "aspect": 0.729,
+    "cardAspect": 1.606,
+    "frames": 3,
+    "kb": {
+      "a": 32.5,
+      "b": 33.1,
+      "c": 32.3,
+      "card": 28.4,
+      "hero": 97.6
+    },
+    "seat": [0.498, 0.479],
+    "seats": [
+      [0.498, 0.479],
+      [0.5, 0.536],
+      [0.498, 0.107]
+    ],
+    "ties": [
+      [0.038, 0.345, 0.959, 0.345],
+      [0.17, 0.44, 0.83, 0.44],
+      [0.278, 0.043, 0.719, 0.043]
+    ],
+    "top": 0.06
   },
   "whistle_blaster": {
     "ammo": true,

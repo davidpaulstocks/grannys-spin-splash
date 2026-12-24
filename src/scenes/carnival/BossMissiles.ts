@@ -17,9 +17,11 @@ import { AMMO_ART, ammoTexture, bakeAmmoArt } from './ammo/ammoArt';
 import { bounceSquash } from './ammo/ammoMotion';
 import { flightAt, hitRadius, lookFor, sizeAt, turnAt } from './ammo/ammoRules';
 import { playRecipe, playThrow } from './ammo/ammoSound';
-import { POP_SOUND, THROW_SOUND } from './ammo/ammoSounds.data';
+import { POP_SOUND, THROW_SOUND, WARN_SOUND } from './ammo/ammoSounds.data';
 import { heldPose } from './ammo/ammoTell';
 import { AmmoWarnings } from './ammo/AmmoWarnings';
+import { loadPose, warnBegan } from './ammo/warnRules';
+import { lightFx } from '../../systems/lightFx';
 import type { AmmoDef, FlightSpec } from './ammo/ammo.types';
 import type { AmmoId } from './ammo/bossAmmo.data';
 
@@ -34,10 +36,12 @@ export interface Missile {
   vx: number;
   vy: number;
   id: number;
-  /** Aimed at Granny (jeopardy): the only kind that can hurt her and the only kind that gets a warning. */
+  /** Aimed at Granny (jeopardy): the only kind that can hurt her. */
   aimed: boolean;
   /** Can cost something if it lands: the aimed ones with hearts on, every one with them off. */
   threat: boolean;
+  /** A threat that comes down in the launcher zone: the only kind with a landing warning (`ammo/warnRules.ts`). */
+  warn: boolean;
   /** How close a bolt must come, px. */
   hitR: number;
   flight: FlightSpec;
@@ -106,6 +110,7 @@ export class BossMissiles {
       id: ID_BASE + i,
       aimed: true,
       threat: true,
+      warn: true,
       hitR: 0,
       flight: NO_FLIGHT,
       t: 0,
@@ -126,18 +131,24 @@ export class BossMissiles {
             .setTint(COLOUR.sunnyGold)
             .setVisible(false)
         : null;
-    this._warn = new AmmoWarnings(scene, this._texture, _hearts, _hearts ? 4 : 8);
+    this._warn = new AmmoWarnings(scene, _hearts, 3, lightFx);
   }
 
-  /** Puts one missile in flight (none if the pool is full) and sounds its throw. */
-  launch(flight: FlightSpec): void {
+  /** Arrows over landing spots in the last frame (the debug read-out). */
+  arrows = 0;
+  /**
+   * Puts one missile in flight (none if the pool is full) and sounds its throw; `inZone` is whether
+   * it comes down in the launcher zone. True when it is a threat that gets a landing warning.
+   */
+  launch(flight: FlightSpec, inZone = true): boolean {
     const m = this.list.find((q) => !q.on);
-    if (!m) return;
+    if (!m) return false;
     m.on = true;
     m.flight = flight;
     m.t = 0;
     m.aimed = flight.aimed;
     m.threat = flight.aimed || !this._hearts;
+    m.warn = m.threat && inZone;
     m.hitR = hitRadius(flight) * (m.threat ? 1 : 0.85);
     m.flip = this.def.facing !== null && flight.to.x < flight.from.x;
     m.x = flight.from.x;
@@ -146,6 +157,7 @@ export class BossMissiles {
     m.img.setVisible(true).setFlipX(m.flip).setDepth(DEPTH);
     const recipe = THROW_SOUND[this.def.id as AmmoId] ?? THROW_SOUND.bomb;
     playThrow(recipe, m.threat ? 1 : 0.5);
+    return m.warn;
   }
 
   /** Takes one out of play. */
@@ -178,7 +190,10 @@ export class BossMissiles {
     const trail = this.bits.trailDue(dt * 1000);
     for (const m of this.list) {
       if (!m.on) continue;
+      const was = m.t;
       m.t += dt;
+      // The warning's tick as it starts: once per missile that will really hit.
+      if (m.warn && warnBegan(m.flight, was, m.t)) playRecipe(WARN_SOUND.tick, 1);
       const p = flightAt(m.flight, this.def.motion, m.t);
       const dx = p.x - m.x;
       const dy = p.y - m.y;
@@ -212,12 +227,14 @@ export class BossMissiles {
     }
     this._fuseFrame(age);
     this.bits.update(dt);
-    this._warn.update(this.list, age);
+    this.arrows = this._warn.update(this.list, age);
   }
 
   /** It reached the end of its flight: its own mark and bits where it came down, and the game is told. */
   private _landed(m: Missile): void {
     this.remove(m);
+    // The ring closed on this moment: a distinct thud with the landing.
+    if (m.warn) playRecipe(WARN_SOUND.impact, 1);
     this.bits.burst(this.def.burst, m.x, m.y, m.threat ? 10 : 5, m.threat ? 1.1 : 0.7);
     if (!m.aimed) this.bits.mark(m.x, m.y + 8, this.def.glow, m.threat ? 1.2 : 0.9);
     this._land(m.x, m.aimed);
@@ -238,21 +255,33 @@ export class BossMissiles {
 
   /**
    * The wind-up: while `on`, the boss holds up what it is about to throw, over its shoulder, handled
-   * its own way; `w` is how far through the tell it is, `ms` the fight's clock.
+   * its own way; `w` is how far through the tell it is, `ms` the fight's clock, `leftMs` the wind-up
+   * left. Over its last 0.4 s he loads it: pulled back and up, swelling, flashing (`loadPose`).
    */
-  tell(on: boolean, w: number, boss: { x: number; y: number; size: number }, ms: number): void {
+  tell(
+    on: boolean,
+    w: number,
+    boss: { x: number; y: number; size: number },
+    ms: number,
+    leftMs = Infinity,
+  ): void {
     if (!on) {
       this._held.setVisible(false);
       return;
     }
     const h = heldPose(this.def.tell, w, ms);
-    const sc = this.def.sizePx * this._unit * h.scale;
+    const k = loadPose(leftMs);
     this._held
       .setVisible(true)
-      .setPosition(boss.x + boss.size * SHOULDER.x + h.dx, boss.y + boss.size * SHOULDER.y + h.dy)
-      .setScale(sc)
-      .setRotation(h.rot)
+      .setPosition(
+        boss.x + boss.size * SHOULDER.x + h.dx - k.backPx,
+        boss.y + boss.size * SHOULDER.y + h.dy - k.upPx,
+      )
+      .setScale(this.def.sizePx * this._unit * h.scale * k.grow)
+      .setRotation(h.rot - k.tilt)
       .setAlpha(h.alpha);
+    if (k.flash) this._held.setTintFill(0xfff4d6);
+    else this._held.clearTint();
   }
 
   destroy(): void {
