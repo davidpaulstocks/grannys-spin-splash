@@ -55,6 +55,16 @@ PUMP_GRIPS = (
     " Its two grips are short, fat, round knobs that stick straight out sideways from its body, like the side "
     "handles of a bicycle pump; nothing hangs down under it like a pistol grip."
 )
+EMPTY = (
+    "The first picture shows it loaded, with its shot and whatever is pulled back to throw it; none of that is "
+    "painted here. It is EMPTY and at rest: there is no rubber band, no string, no rope between its tips, no loop "
+    "or knot of rubber left round its tips, no pouch, no balloon and no projectile anywhere in the picture."
+)
+# A machine whose own net or sling is the thing that throws (no band is drawn in code): the net stays, empty.
+EMPTY_OWN_POUCH = (
+    "The first picture shows it loaded and pulled back; here it is EMPTY and at rest: its own net or sling is "
+    "painted, hanging slack as described, and there is no ball, no balloon and no projectile anywhere in the picture."
+)
 REST_HANDLE = (
     " At rest its pull handle sits close in to the body and ends no lower than four fifths of the way down the "
     "picture, with clear white space below it."
@@ -97,7 +107,8 @@ def card(s, scale, engine=""):
         "One toy water-balloon launcher for a children's game, alone in the middle of a pure white "
         "background, the whole object in frame with a clear white margin all round. Painted exactly in "
         f"the style of the attached sheet of toy water blasters: {STYLE}. {SIZE[scale]} "
-        f"THE TOY: {s['object']}{kid} HOW IT WORKS: {s['works']} It is shown loaded and ready: {s['loaded']}"
+        f"THE TOY: {s['object']}{kid} HOW IT WORKS: {s['works']} It is shown loaded and ready: {s['loaded']} "
+        "(Paint that shot exactly as described: it is not a plain knotted water balloon unless the words say so.)"
         f"{GRANNY.get(scale, '')} It is seen in a three-quarter view from the front and a little above, "
         "aimed up and to the left, with the end that is pulled at the lower right. It must read at once "
         "as a pull-back-and-release launcher and never as a toy gun: no trigger, no pistol grip, no gun "
@@ -111,12 +122,11 @@ def rig(s, scale, engine=""):
         more += REST_HANDLE
     if engine == "spring":
         more += ROOM_ABOVE
+    empty = EMPTY_OWN_POUCH if s.get("noBand") else EMPTY
     return (
         "The first attached picture shows a toy launcher. Paint THE SAME toy again: exactly the same "
         "object, with the same parts in the same places, the same colours, the same proportions and the "
-        f"same painting style ({STYLE}). {s.get('view', VIEW)} {s['behind']} It is EMPTY and at rest: "
-        "there is no rubber band, no string, no rope between its tips, no loop or knot of rubber left "
-        f"round its tips, no pouch, no balloon and no projectile anywhere in the picture. {HANDS[scale]}{more} "
+        f"same painting style ({STYLE}). {s.get('view', VIEW)} {s['behind']} {empty} {HANDS[scale]}{more} "
         f"{OUTLINE} Pure white background, the whole object in frame with a clear white margin all round. {NEVER}"
     )
 
