@@ -28,6 +28,7 @@ import type { MapDebug } from './dev/mapDebug';
 import type { ConcertDebug } from './dev/concertDebug';
 import type { RestoreDebug } from './dev/restoreDebug';
 import type { ShowDebug } from './dev/showDebug';
+import { keepCanvasFocused } from './utils/canvasFocus';
 import { redrawNow, resizeIfChanged } from './utils/canvasRefit';
 import { ConcertLayoutWatch } from './utils/concertResize';
 import { loadFredoka } from './utils/loadFredoka';
@@ -127,6 +128,7 @@ async function boot(): Promise<void> {
       PauseScene,
     ],
   });
+  keepCanvasFocused(game); // so Space and the keys work from the first move, in Poki's frame too
   guardGame(game); // frame guard, pause watchdog, texture guard, lost context, light mode on a slow phone
 
   // Every scene's camera shows the 1280x720 logical area at the render
