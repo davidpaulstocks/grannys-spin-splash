@@ -38,7 +38,7 @@ describe('the pay arm', () => {
   });
 });
 
-describe('the catalogue switches the eight payloads on behind the arm', () => {
+describe('the catalogue switches the fourteen payloads on behind the arm', () => {
   it('with the arm off throws exactly what it did before', () => {
     expect(builtFor(false)).toBe(BUILT_PAYLOADS);
     for (const r of LAUNCHER_CATALOG) {
@@ -49,7 +49,7 @@ describe('the catalogue switches the eight payloads on behind the arm', () => {
     expect(new Set(Object.values(LAUNCHER_BY_GUN)).size).toBe(8);
   });
 
-  it('with the arm on a launcher of any of the eight throws its own, the last launcher the last’s own', () => {
+  it('with the arm on a launcher of any of the fourteen throws its own, the last launcher the last’s own', () => {
     expect(PAY_BUILT_PAYLOADS).toEqual([...BUILT_PAYLOADS, ...PAY_PAYLOADS]);
     const last = LAUNCHER_CATALOG[LAUNCHER_CATALOG.length - 1]?.id;
     expect(last).toBe('macaron_blaster');
@@ -70,7 +70,13 @@ describe('the catalogue switches the eight payloads on behind the arm', () => {
     expect(launcherIdFor('chicken_egg_blaster', true)).toBe('sticky');
     expect(launcherIdFor('macaron_blaster', true)).toBe('macaron');
     expect(launcherIdFor('macaron_blaster')).toBe('triple'); // its volley's fallback, with the arm off
-    expect(new Set(Object.values(LAUNCHER_BY_GUN_PAY)).size).toBe(17);
+    expect(launcherIdFor('oasis_soaker', true)).toBe('rain');
+    expect(launcherIdFor('star_pony', true)).toBe('pinball');
+    expect(launcherIdFor('surf_soaker', true)).toBe('wave');
+    expect(launcherIdFor('saucer_spinner', true)).toBe('bola');
+    expect(launcherIdFor('blizzard_blaster', true)).toBe('freeze');
+    expect(launcherIdFor('turbo_tornado', true)).toBe('vortex');
+    expect(new Set(Object.values(LAUNCHER_BY_GUN_PAY)).size).toBe(23);
   });
 
   it('keeps phase 2 on its fallbacks with the arm off', () => {
@@ -80,9 +86,13 @@ describe('the catalogue switches the eight payloads on behind the arm', () => {
     expect(launcherIdFor('chicken_egg_blaster')).toBe('puddle'); // sticky
   });
 
-  it('keeps the payloads still to come on their fallbacks either way', () => {
-    expect(launcherIdFor('surf_soaker', true)).toBe('wide'); // wave
-    expect(launcherIdFor('star_pony', true)).toBe('bouncer'); // pinball
+  it('keeps phase 3 on its fallbacks with the arm off, and a retired blaster on the bomb', () => {
+    expect(launcherIdFor('oasis_soaker')).toBe('puddle'); // rain
+    expect(launcherIdFor('star_pony')).toBe('bouncer'); // pinball
+    expect(launcherIdFor('surf_soaker')).toBe('wide'); // wave
+    expect(launcherIdFor('saucer_spinner')).toBe('piercer'); // bola
+    expect(launcherIdFor('blizzard_blaster')).toBe('puddle'); // freeze
+    expect(launcherIdFor('turbo_tornado')).toBe('wide'); // vortex
     expect(launcherIdFor('pistol', true)).toBe('bomb');
   });
 

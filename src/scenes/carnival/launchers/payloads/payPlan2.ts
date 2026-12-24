@@ -37,6 +37,8 @@ export interface PlanField {
   readonly top: number;
   readonly left: number;
   readonly right: number;
+  /** The play line (a pinball drains there); absent: the launcher's height. */
+  readonly bottom?: number;
 }
 
 /** Reshapes plan `lp` for a phase-2 launcher `spec` thrown from `origin`; null for any other payload. */

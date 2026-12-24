@@ -13,7 +13,7 @@ import { BAKED_SCALE } from '../../../../utils/bake';
 import { dashedPic } from '../../controls/aim/aimArt';
 import type { Bolt, Hittable } from '../../controls/fire.types';
 import { WATER_ART } from '../../water/waterTextures';
-import { cleanOff, plainTarget, type HitAt } from './areaHit';
+import { cleanOff, laterBolt, plainTarget, type HitAt } from './areaHit';
 import type { SplashAt } from './ClusterFx';
 import { STICKY } from './payload2.data';
 import { playPaySound } from './paySound';
@@ -122,7 +122,7 @@ export class StickyFx {
     blob.dy = host ? (y - host.y) * off : 0;
     blob.x = host ? host.x + blob.dx : x;
     blob.y = host ? host.y + blob.dy : y;
-    blob.bolt = { ...b, hits: new Set() };
+    blob.bolt = laterBolt(b);
     blob.caught.clear();
     const rim = dashedPic(this._scene, blob.r, RIM_DASHES);
     blob.rim.setTexture(rim.key).setScale(rim.scale);

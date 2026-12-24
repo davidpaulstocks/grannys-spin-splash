@@ -38,6 +38,13 @@ export const AUTO_CADENCE_BY_LAUNCHER: Readonly<Record<LauncherId, number>> = {
   boomerang: 700,
   // The last launcher's volley of small clusters, as heavy as a mega.
   macaron: 700,
+  // Phase 3: a wave and a vortex are the heaviest.
+  rain: 600,
+  pinball: 520,
+  wave: 700,
+  bola: 520,
+  freeze: 600,
+  vortex: 700,
 };
 
 /** A volley (rapid, twin bombs) must be over this long before the next automatic one begins, ms. */

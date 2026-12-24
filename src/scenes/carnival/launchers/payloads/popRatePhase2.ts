@@ -16,6 +16,7 @@ import { clusterHops } from './cluster';
 import { columnXs, inColumn } from './geyser';
 import { BOOMERANG, GEYSER, SEEKER, STICKY } from './payload2.data';
 import { MACARON } from './payload3.data';
+import { phase3Pops } from './popRatePhase3';
 import { walkLandings } from './rapidWalk';
 import { touches } from './sticky';
 import { volleyLandings } from './volley';
@@ -104,5 +105,5 @@ export function phase2Pops(spec: LauncherSpec, m: ModelShot): boolean {
     }
     return true;
   }
-  return false;
+  return phase3Pops(spec, m);
 }

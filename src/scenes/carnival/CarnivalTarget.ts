@@ -7,6 +7,7 @@ import { startFlight, stepFlight, type FlightState } from './targetFlight';
 import { dyingLook, tintFor } from './targetLook';
 import { targetKey } from './carnivalLoad';
 import { TargetTransform } from './TargetTransform';
+import { isFrozen, pullX, pullY } from './launchers/payloads/creatureHold';
 import { dyingShare } from './tempo/tempoState';
 import { VISITOR_ART_FACES_LEFT } from '../../entities/visitor/visitorArt.data';
 import { BAKED_SCALE } from '../../utils/bake';
@@ -136,11 +137,11 @@ export class CarnivalTarget {
   }
 
   get x(): number {
-    return this.m.x + this._knockX;
+    return this.m.x + this._knockX + pullX(this);
   }
 
   get y(): number {
-    return this.m.y + this._knockY;
+    return this.m.y + this._knockY + pullY(this);
   }
 
   /** Whether water can hit it now: alive, live, and not a faded ghost. */
@@ -199,7 +200,7 @@ export class CarnivalTarget {
   /** Steps motion and looks. `dt` is seconds of world time. Returns true when it should be removed. */
   update(dt: number, bounds: Bounds): boolean {
     if (this.state === 'live') {
-      if (!this.isBoss)
+      if (!this.isBoss && !isFrozen(this))
         stepMotion(
           this.def.behaviour,
           this.m,

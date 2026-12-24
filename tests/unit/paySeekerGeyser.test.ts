@@ -33,6 +33,7 @@ import {
   seekerAims,
   seekerLocks,
 } from '../../src/scenes/carnival/launchers/payloads/seeker';
+import { LOB } from '../../src/scenes/carnival/launchers/payloads/payload4.data';
 
 function bolt(over: Partial<Bolt> = {}): Bolt {
   return {
@@ -228,14 +229,16 @@ describe('the geyser', () => {
     expect(launcherFor(facts('whale_wallop', 2), true, false).splash).toBe(wide.splash);
   });
 
-  it('burrows: it flies over everything, and its splash and thump wait for the eruption', () => {
-    const spec = launcherFor(facts('whale_wallop', 2), true);
+  it('burrows: it flies over everything to the spot, and its splash and thump wait for the eruption', () => {
+    const spec = launcherFor(facts('whale_wallop', 2), true, false);
     const b = bolt({ left: 500, exact: true });
     applyLauncher(b, spec, { size: 1, pierce: 2, ricochet: true }, 1);
     expect(b.burrow).toEqual({ columns: 1, seconds: 1.6, foot: spec.splash, shake: spec.shake });
     expect(b.splash).toBe(0);
     expect(b.shake).toBe(0);
-    expect(b.over).toBe(0);
+    // It meets only what is on the spot it was aimed at (a creature, the boss, a bomb), and lands there.
+    expect(b.over).toBe(LOB.descentPx);
+    expect(b.left).toBe(500);
     expect(b.pierce).toBe(0);
     expect(b.ricochets).toBe(0);
   });

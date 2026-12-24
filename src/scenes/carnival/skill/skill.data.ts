@@ -49,6 +49,13 @@ export const RELOAD_MS: Readonly<Record<LauncherId, number>> = {
   boomerang: 600,
   // The last launcher's volley of small clusters leaves as a volley does.
   macaron: 600,
+  // Phase 3: a wave and a vortex are heavy.
+  rain: 450,
+  pinball: 450,
+  wave: 600,
+  bola: 450,
+  freeze: 450,
+  vortex: 600,
 };
 
 /** A press in the last this-many ms of a reload is kept and thrown the moment the pouch is full (never lost); earlier ones are ignored. */

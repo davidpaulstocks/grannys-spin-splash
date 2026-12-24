@@ -16,6 +16,7 @@ import type { LauncherSpec } from '../launcher.types';
 import { CLUSTER, VOLLEY } from './payload.data';
 import { GEYSER, SEEKER } from './payload2.data';
 import { FLOOR, RAPID } from './payload3.data';
+import { PINBALL } from './payload4.data';
 
 /** One launcher's lift: more of what it throws, its radii times `splash`, its reload times `reload`. */
 export interface FloorLift {
@@ -35,6 +36,7 @@ export function withMore(s: LauncherSpec, k: number): LauncherSpec {
   if (s.id === 'cluster') return count(CLUSTER.maxCount);
   if (s.id === 'seeker') return count(SEEKER.maxCount);
   if (s.id === 'geyser') return count(GEYSER.maxColumns);
+  if (s.id === 'pinball') return count(PINBALL.maxBounces);
   if (s.id === 'macaron')
     return { ...s, bomblets: Math.min(MOST.macaronBomblets, (s.bomblets ?? 1) + k) };
   if (s.id === 'triple') return { ...s, fan: Math.min(MOST.fan, s.fan + 2 * k) };
@@ -54,6 +56,7 @@ const RADII = [
   'aftershock',
   'puddleR',
   'catchPx',
+  'areaPx',
 ] as const;
 
 /** Whether spec `s` has any radius for the splash lever to widen. */
@@ -163,7 +166,8 @@ export function deriveFloor(m: FloorModel): FloorRow[] {
       floor,
       after: value,
       lift,
-      short: value < floor - 1e-9,
+      // Within the slack it counts as reached (it was never lifted for so little).
+      short: value < floor * (1 - FLOOR.slack) - 1e-9,
     });
   });
   return rows;

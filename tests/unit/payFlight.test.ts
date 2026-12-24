@@ -86,7 +86,8 @@ describe('the table of flight times (section 3.4)', () => {
   });
 
   it('takes its flight time over a middling throw, the same on a phone and a desktop', () => {
-    for (const id of IDS.filter((i) => i !== 'roller')) {
+    // A roller rolls part of its way and a pinball flies at its own speed: their rows are not their times.
+    for (const id of IDS.filter((i) => i !== 'roller' && i !== 'pinball')) {
       const t = FLIGHT_BY_PAYLOAD[id].ms;
       // Any throw the floor and the cap leave alone takes exactly its time.
       const lo = ((FLIGHT_BY_PAYLOAD[id].floorPxS ?? FLIGHT_SPEED.floorPxS) * t) / 1000;
@@ -247,6 +248,12 @@ describe('a bolt flies by time only with the arm on', () => {
       sticky: 'chicken_egg_blaster',
       boomerang: 'banana_blaster',
       macaron: 'macaron_blaster',
+      rain: 'oasis_soaker',
+      pinball: 'star_pony',
+      wave: 'surf_soaker',
+      bola: 'saucer_spinner',
+      freeze: 'blizzard_blaster',
+      vortex: 'turbo_tornado',
     };
     for (const id of IDS) {
       const l = launcherFor({ id: one[id], rarityRank: 1, powerRating: 500 }, true);

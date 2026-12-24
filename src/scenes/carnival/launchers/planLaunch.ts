@@ -1,6 +1,7 @@
 /** Plans a launch: the sling's shot plan reshaped by the blaster's launcher (fan rings, a bounce's hop, a piercer's long line, the splash ring). */
 
 import { view } from '../../../utils/view';
+import { playBottom } from '../playArea';
 import { RICOCHET_RANGE } from '../power.data';
 import type { FireHost } from '../controls/fire.types';
 import { planShot, type ShotPlan } from '../controls/shotPlan';
@@ -97,6 +98,6 @@ export function planLaunch(
   };
   // The `pay` arm's payloads reshape it: a volley's row, a cluster's reach, a roller's lane, a mega's
   // rings, a seeker's darts, a geyser's columns, a sticky blob's rim, a boomerang's loop.
-  const field = { top: view.top, left: view.left, right: view.right };
+  const field = { top: view.top, left: view.left, right: view.right, bottom: playBottom() };
   return spec.pay ? payPlan(lp, spec, origin, field) : lp;
 }

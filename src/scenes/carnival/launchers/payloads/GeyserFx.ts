@@ -14,7 +14,7 @@ import { BAKED_SCALE } from '../../../../utils/bake';
 import { view } from '../../../../utils/view';
 import type { Bolt, Hittable } from '../../controls/fire.types';
 import { WATER_ART } from '../../water/waterTextures';
-import { cleanOff, plainTarget, type HitAt } from './areaHit';
+import { cleanOff, laterBolt, plainTarget, type HitAt } from './areaHit';
 import type { SplashAt } from './ClusterFx';
 import { columnMayHit, columnShare, columnXs, inColumn } from './geyser';
 import { bakeGeyserColumn, COLUMN_HALF_H, COLUMN_HALF_W, GEYSER_COLUMN } from './geyserArt';
@@ -103,7 +103,7 @@ export class GeyserFx {
       y,
       tint,
       load,
-      bolt: { ...b, hits: new Set() },
+      bolt: laterBolt(b),
     });
     playPaySound('geyserRumble', x);
   }

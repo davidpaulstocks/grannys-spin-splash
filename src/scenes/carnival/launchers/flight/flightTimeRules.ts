@@ -11,6 +11,7 @@ import type { LauncherId } from '../launcher.types';
 import { boomerangApexSeconds } from '../payloads/boomerang';
 import { ROLLER } from '../payloads/payload.data';
 import { GEYSER } from '../payloads/payload2.data';
+import { PINBALL } from '../payloads/payload4.data';
 import { FLIGHT_BY_PAYLOAD, FLIGHT_SPEED, type FlightRow } from './flight.data';
 
 /** A payload's flight row (an id not in the table flies as the plain bomb). */
@@ -18,8 +19,10 @@ export function flightOf(id: LauncherId): FlightRow {
   return FLIGHT_BY_PAYLOAD[id] ?? FLIGHT_BY_PAYLOAD.bomb;
 }
 
-/** The speed, px/s, that covers `dist` px in the payload's flight time: floored (its own floor, if any) and capped. */
+/** The speed, px/s, that covers `dist` px in the payload's flight time: floored (its own floor, if any) and capped (a pinball's own). */
 export function boltSpeedPx(id: LauncherId, dist: number): number {
+  // A pinball flies at its own speed, however far it was aimed.
+  if (id === 'pinball') return PINBALL.speedPxS;
   const row = flightOf(id);
   const natural = Math.max(0, dist) / (row.ms / 1000);
   const floor = row.floorPxS ?? FLIGHT_SPEED.floorPxS;
@@ -39,11 +42,13 @@ export function rollerTouchdown(dist: number): number {
 /**
  * Seconds a shot of payload `id` takes to reach a landing `dist` px away: its distance at its speed;
  * a roller's throw to the first third and then its roll at `ROLLER.speedPxS` to the landing; a
- * boomerang's half loop, however far (its loop is flown in a fixed time).
+ * boomerang's half loop, however far (its loop is flown in a fixed time); a pinball's way at its own
+ * speed.
  */
 export function flightSecondsFor(id: LauncherId, dist: number): number {
   const d = Math.max(0, dist);
   if (id === 'boomerang') return boomerangApexSeconds();
+  if (id === 'pinball') return d / PINBALL.speedPxS;
   if (id === 'roller') {
     const air = rollerTouchdown(d);
     return air / boltSpeedPx('roller', air) + (d - air) / ROLLER.speedPxS;

@@ -16,6 +16,7 @@ import { takeCluster } from './cluster';
 import { ClusterFx, type SplashAt } from './ClusterFx';
 import { GeyserFx } from './GeyserFx';
 import { MegaFx } from './MegaFx';
+import { Phase3Fx } from './Phase3Fx';
 import { leaveCup } from './payloadBolt';
 import { playPaySound } from './paySound';
 import { resizeRoll } from './roller';
@@ -35,6 +36,7 @@ export class PayloadFx {
   private readonly _geyser: GeyserFx;
   private readonly _sticky: StickyFx;
   private readonly _boomerang: BoomerangFx;
+  private readonly _p3: Phase3Fx;
   /** Bolts seen waiting in a cup (a two-part rig's held shot): re-timed once they are set off. */
   private readonly _waiting = new Set<Bolt>();
   /** The loops and darts already heard leaving (each is a fresh object every throw). */
@@ -53,6 +55,7 @@ export class PayloadFx {
     this._geyser = new GeyserFx(scene, _splash, host.hit);
     this._sticky = new StickyFx(scene, _splash, host.hit);
     this._boomerang = new BoomerangFx(scene, host.caught);
+    this._p3 = new Phase3Fx(scene, _splash, host.hit);
   }
 
   /**
@@ -67,6 +70,7 @@ export class PayloadFx {
     if (b.burrow) this._geyser.burrow(b, x, y, tint);
     if (b.stick) this._sticky.stick(b, x, y, things, tint);
     if (b.path && b.path.u >= 1) this._boomerang.home(b, x, y);
+    this._p3.impact(b, x, y, things, tint);
     return this._roller.landed(b, x, y, things, tint);
   }
 
@@ -79,6 +83,7 @@ export class PayloadFx {
     this._geyser.update(dt, things);
     this._sticky.update(dt, things);
     this._boomerang.update(dt);
+    this._p3.update(dt, this._bolts, things, this._tint(0));
   }
 
   /** What one bolt needs this frame: its end splash once it has ended, its marker, timing or sound in flight. */
@@ -119,6 +124,7 @@ export class PayloadFx {
     this._geyser.clear();
     this._sticky.clear();
     this._boomerang.clear();
+    this._p3.clear();
   }
 
   destroy(): void {
@@ -128,5 +134,6 @@ export class PayloadFx {
     this._geyser.destroy();
     this._sticky.destroy();
     this._boomerang.destroy();
+    this._p3.destroy();
   }
 }
