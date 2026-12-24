@@ -6,7 +6,8 @@ import { WAVES_PER_ROUND } from '../../src/scenes/carnival/carnival.data';
 import { WaveDirector, type DirectorView } from '../../src/scenes/carnival/waveDirector';
 import type { DirectorEvent } from '../../src/scenes/carnival/waveDirector';
 import { WaveFlow } from '../../src/scenes/carnival/waves/WaveFlow';
-import { quotaFor, themeFor } from '../../src/scenes/carnival/waves/waveRules';
+import { themeFor } from '../../src/scenes/carnival/waves/waveRules';
+import { paceQuota } from '../../src/scenes/carnival/waves/paceSetup';
 import { BOSS_APPROACH, WAVE_BEATS } from '../../src/scenes/carnival/waves/waveThemes.data';
 
 // These pin the older flow's plain rules (no tempo lock, no cuts); the Carnival is the default now, so name the older one.
@@ -111,12 +112,7 @@ describe('a wave has a beginning, a middle and an end', () => {
   it('throws exactly its quota (and the sub-boss in wave 3)', () => {
     const laps = playLap('garden', 0, 900);
     laps.forEach((w) => {
-      const q = quotaFor(
-        w.inRound,
-        0,
-        themeFor('garden', w.inRound, 0),
-        paceFor('garden').quotaScale,
-      );
+      const q = paceQuota('garden', w.inRound, 0, themeFor('garden', w.inRound, 0));
       expect(w.spawns).toBe(q + (featureFor('garden', w.inRound, 0)?.ids.length ?? 0));
     });
   });
@@ -134,6 +130,45 @@ describe('a wave has a beginning, a middle and an end', () => {
     for (let ms = 0; ms < WAVE_BEATS.timeoutMs + 500 && !reason; ms += 50)
       reason = d.update(50, view).clearReason;
     expect(reason).toBe('time');
+  });
+});
+
+describe('the pace sets the clock of a wave and the breather of the last', () => {
+  const setup = {
+    quota: 5,
+    gapMs: 400,
+    shape: 'trickle' as const,
+    introHoldMs: 0,
+    openBurst: 0,
+  };
+  it('a short clock ends the run at its own time', () => {
+    const f = new WaveFlow({ ...setup, lastWave: false, timeoutMs: 8000 });
+    let ms = 0;
+    let reason: string | undefined;
+    while (!reason && ms < 30_000) {
+      reason = f.step(50, 3, 0, 1).reason;
+      ms += 50;
+    }
+    expect(reason).toBe('time');
+    expect(ms).toBeGreaterThanOrEqual(8000);
+    expect(ms).toBeLessThanOrEqual(8050);
+  });
+  it('the last wave has no breather: it is done as soon as the clear has played', () => {
+    for (const lastWave of [true, false]) {
+      const f = new WaveFlow({ ...setup, lastWave });
+      let ms = 0;
+      let cleared = -1;
+      let done = -1;
+      while (done < 0 && ms < 60_000) {
+        const st = f.step(20, 0, 9, 1);
+        if (st.events.includes('clear')) cleared = ms;
+        if (st.done) done = ms;
+        ms += 20;
+      }
+      const gap = done - cleared;
+      if (lastWave) expect(gap).toBeLessThanOrEqual(WAVE_BEATS.clearMs + 60);
+      else expect(gap).toBeGreaterThanOrEqual(WAVE_BEATS.clearMs + WAVE_BEATS.breatherMs);
+    }
   });
 });
 
@@ -254,7 +289,7 @@ describe('the intro beat of a later wave holds spawning', () => {
   });
 });
 
-describe('the boss comes as the culmination, never on a busy wall', () => {
+describe('the boss comes as the culmination, straight over the last wave (no calm)', () => {
   /** Plays to the end of the last wave, then returns the director in its calm. */
   function toCalm(seed = 4): WaveDirector {
     const d = new WaveDirector(seeded(seed), 'garden');
@@ -279,46 +314,31 @@ describe('the boss comes as the culmination, never on a busy wall', () => {
     gold: 500,
   });
 
-  it('goes quiet after the last wave: a calm, not the boss', () => {
+  it('after the last wave the director passes through the calm for one step only', () => {
     const d = toCalm();
     expect(d.phase).toBe('calm');
     expect(d.approaching).toBe(true);
+    expect(BOSS_APPROACH.calmMs).toBe(0);
+    expect(BOSS_APPROACH.maxMs).toBeLessThanOrEqual(2500);
   });
 
-  it('throws nothing in the calm, not even the singers, and holds the boss while the wall is busy', () => {
-    const d = toCalm();
-    for (let ms = 0; ms < 5500; ms += 20) {
-      const o = d.update(20, view(3));
-      expect(o.spawns).toEqual([]);
-      expect(o.startBoss).toBe(false);
-    }
-    expect(d.phase).toBe('calm');
-  });
-
-  it('brings the boss after the wall has stood empty for a full second, once', () => {
-    const d = toCalm();
-    let at = -1;
-    let starts = 0;
-    for (let ms = 0; ms < 3000; ms += 20) {
-      const o = d.update(20, view(ms < 600 ? 2 : 0));
-      if (o.startBoss) {
-        starts++;
-        if (at < 0) at = ms;
+  it('lands on the next step over whatever is left, once, and throws nothing meanwhile', () => {
+    for (const alive of [0, 3]) {
+      const d = toCalm();
+      let starts = 0;
+      let at = -1;
+      for (let ms = 0; ms < 3000; ms += 20) {
+        const o = d.update(20, view(alive));
+        if (o.startBoss) {
+          starts++;
+          if (at < 0) at = ms;
+          expect(o.spawns).toEqual([]);
+        }
       }
+      expect(starts).toBe(1);
+      expect(at).toBe(0);
+      expect(d.phase).toBe('boss');
     }
-    expect(starts).toBe(1);
-    expect(at).toBeGreaterThanOrEqual(600 + BOSS_APPROACH.calmMs - 40);
-    expect(d.phase).toBe('boss');
-  });
-
-  it('a thing that wanders back resets the calm', () => {
-    const d = toCalm();
-    let boss = false;
-    for (let ms = 0; ms < 900; ms += 20) boss ||= d.update(20, view(0)).startBoss;
-    expect(boss).toBe(false);
-    d.update(20, view(1));
-    for (let ms = 0; ms < 900; ms += 20) boss ||= d.update(20, view(0)).startBoss;
-    expect(boss).toBe(false);
   });
 
   it('comes anyway after the longest wait, so a stuck thing cannot hold the round for ever', () => {

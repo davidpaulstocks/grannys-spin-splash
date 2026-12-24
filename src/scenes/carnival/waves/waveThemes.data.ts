@@ -166,12 +166,20 @@ export const CLEAR_PAY = {
   twoStarShare: 0.7,
 } as const;
 
-/** The boss comes as the culmination: after the last wave's clear the wall goes quiet and the stage heats up, and it must stay empty this long first. */
+/**
+ * The boss comes as the culmination. There is no calm any more (docs/PFT_PASS_PLAN_2026-12-24.md bet C:
+ * 27% of players left in the wait): after the last wave's clear he lands straight over whatever is left.
+ */
 export const BOSS_APPROACH = {
-  /** The wall must have stood empty this long, ms. */
-  calmMs: 1000,
+  /** The wall must have stood empty this long, ms (0: he does not wait for it). */
+  calmMs: 0,
   /** The boss comes anyway after this long, ms, whatever is left on the wall. */
-  maxMs: 6000,
+  maxMs: 2500,
+  /** How long the shadow takes to loom to its full size and the heat to rise, ms. */
+  loomMs: 900,
+  /** Over the round's last wave (where the pace says so) the shadow hangs faint: its opacity, and how long it takes to fade in, ms. */
+  foreAlpha: 0.22,
+  foreMs: 2500,
   /** How hot the screen's edges glow (0 to 1) and how long the glow holds while the boss comes down, ms. The stage is never dimmed. */
   heat: 0.9,
   heatHoldMs: 1700,

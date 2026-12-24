@@ -27,6 +27,8 @@ export interface FlowSetup {
   readonly lastWave: boolean;
   /** The first this many throws come at once (the run's first wave opens with action). */
   readonly openBurst: number;
+  /** The clock ends the run after this long, ms (default `WAVE_BEATS.timeoutMs`; the first worlds' are shorter). */
+  readonly timeoutMs?: number;
   /** How many throws arrive together as one formation (default 1: each by itself). */
   readonly group?: number;
   /** The clear, breather and tease lengths, ms (default: the ceremony's; the `simple` arm flows on). */
@@ -94,7 +96,8 @@ export class WaveFlow {
     if (this.phase === 'intro') return this.setup.introHoldMs;
     const beats = this.setup.beats ?? WAVE_BEATS;
     if (this.phase === 'clear') return beats.clearMs;
-    if (this.phase === 'breather') return beats.breatherMs;
+    // The last wave has no breather: the boss lands straight over the wash.
+    if (this.phase === 'breather') return this.setup.lastWave ? 0 : beats.breatherMs;
     return this.phase === 'tease' ? beats.teaseMs : 0;
   }
 
@@ -134,7 +137,7 @@ export class WaveFlow {
         this.runMs >= Math.max(SUB_BOSS_AT_MS, this._holdUntil);
       if (out && (clean || stragglers)) {
         reason = 'quota';
-      } else if (this.runMs >= WAVE_BEATS.timeoutMs) {
+      } else if (this.runMs >= (this.setup.timeoutMs ?? WAVE_BEATS.timeoutMs)) {
         reason = 'time';
       }
       if (reason) this._go('clear', events);

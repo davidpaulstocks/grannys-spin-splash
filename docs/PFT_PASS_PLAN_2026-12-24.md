@@ -280,3 +280,15 @@ The scripted player is not a newcomer. Every earlier bot overstated real players
 - That the build lifts both numbers clearly (18% or more at 3 minutes, 2m 20s or more average): **about 65%**.
 - That it passes both bars on the next test: **about 30%**. The 3-minute share can reach 25 to 35% if most targets in 1.2 are met; the 3-minute average needs that and a tail no shallower than today's.
 - If it misses, the new events (section 5) will say which of the three seams (boss 1, the Kitchen, 2:20 to 3:00) is still open, which no test so far has been able to say.
+
+## P2 PACE, as built (branch `pass-p2`)
+
+- **Garden:** wave 3 is the golden parade (its five balloons plus 4 others, an 8 s clock, the parade enters 0.8 s in, `MOMENT_HOLD_MS.parade` 6 s, the parade crosses in 6 s not 9 so upright the last balloon is seen); Garden quota 0.7 (was 0.8). The boss's shadow hangs faint behind the creatures through the last wave (`shadowLooms`, `BossShadow.foreshadow`).
+- **No calm:** `BOSS_APPROACH.calmMs` 0, `maxMs` 2,500; the last wave has no breather (`WaveFlow`), so he lands about 0.65 s after the last clear (the wash) over whatever is left. The shadow's loom has its own `loomMs` 900.
+- **Kitchen and Workshop:** slots `[1, 2, 5]`, the star set piece in wave 1 and the big moment in wave 2 (`pieceIn`, `momentIn` read by `featurePlan`), padlocks after waves 1 and 2. Quota: Kitchen 0.65, Workshop 0.7 (the plan said 0.7 for both; the Kitchen at 0.7 met its boss at 30.6 s with formations of four).
+- **Worlds 4 to 8:** `MIDDLE_PACE` slots `[1, 2, 3, 5]`, padlocks after 1 and 3, quota **0.65** (the plan said 0.8; at 0.8 Disco met the boss at 46.6 s, at 0.7 Bowling at 43.3 s). Plain five from world nine.
+- **Wave clock:** 14 s in worlds 1 to 3 (`OPENING_WAVE_TIMEOUT_MS`), 8 s for a parade wave, 22 s elsewhere (`waves/paceSetup.ts`, read by the director and the timeline).
+- **Cold open:** the first wave is thrown 500 ms before the villain turns to go (`WAVES_LEAD_MS`, `wavesFromMs`): first target at 1.75 s (Garden), 1.1 s (later worlds).
+- **Model change:** `paceTimeline` no longer counts a padlock's whole prize show (1.86 s) as lost; the break and the flight play over the next beats, and only the slow motion and the crack's freeze (650 ms, `DRIVEN.lockLostMs`) is counted. It takes an optional slow-player lag.
+- **Timeline gates (all launcher group sizes):** Garden boss at most 26.6 s driven, 36.0 s slow (`SLOW_CLEAR_LAG_MS` 6,000); Kitchen 27.4 / 38.6 s; Workshop 30.0 / 37.6 s; worlds 4 to 8 at most 40.8 s driven; nothing-new gap at most 15 s.
+- **Headless Chrome** (dev server, fresh profile, a bot splashing each creature 0.7 s or 2.5 s after it is on screen; the game's own clock): first target 1.75 to 1.78 s, villain turns 2.25 s; boss lands at 16.3 s (1280x720, 0.7 s), 23.9 s (1280x720, 2.5 s), 25.8 s (414x896, 0.7 s), 28.3 s (414x896, 2.5 s); last clear to boss 0.65 to 0.8 s; parade wave 3.9 to 6.9 s; no console error. Not seen: the shadow over the parade (no screenshot taken), touch, sound, a real phone, the Kitchen in Chrome.
