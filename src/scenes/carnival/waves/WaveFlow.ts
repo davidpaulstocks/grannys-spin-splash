@@ -10,6 +10,7 @@ import { groupSchedule } from './formationRules';
 import { shapeSchedule } from './waveShapes';
 import { MAX_EMPTY_MS, WAVE_BEATS, type ShapeId } from './waveThemes.data';
 import { WASH } from './waveWash.data';
+import { wallStep } from './wallClock';
 
 export type FlowPhase = 'intro' | 'run' | 'clear' | 'breather' | 'tease';
 /** A beat that has just begun (the intro beat fires even when spawning does not wait for it). */
@@ -105,7 +106,8 @@ export class WaveFlow {
    * Steps by `dtMs`. `alive` is what is on the wall, `room` how many more it may take now, `pace`
    * the tempo lock's pace (the schedule runs faster or slower with it).
    */
-  step(dtMs: number, alive: number, room: number, pace: number): FlowStep {
+  step(gameMs: number, alive: number, room: number, pace: number): FlowStep {
+    const dtMs = wallStep(gameMs, performance.now());
     const events = this._events;
     this._events = [];
     let due = 0;

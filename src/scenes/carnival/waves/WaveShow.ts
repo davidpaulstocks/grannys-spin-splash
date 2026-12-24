@@ -17,6 +17,7 @@ import { INTRO_SHOW_MS, IconRow } from './IconRow';
 import { WaveMeter } from './WaveMeter';
 import { WaveStamp } from './WaveStamp';
 import { WaveWash } from './WaveWash';
+import { FillFlock } from './fillFlock';
 import { waveLayout } from './waveLayout';
 import { paceFor } from './placePace';
 import { chainHeld, clearGold, clearStars, clearWord } from './waveRules';
@@ -34,6 +35,7 @@ export class WaveShow {
   private readonly _stamp: WaveStamp;
   private readonly _shadow: BossShadow;
   private readonly _wash: WaveWash;
+  private readonly _flock: FillFlock;
   /** Targets thrown this wave: false while open, true once splashed. */
   private readonly _tracked = new Map<CarnivalTarget, boolean>();
   private _hit = 0;
@@ -49,12 +51,14 @@ export class WaveShow {
     this._stamp = new WaveStamp(_p.scene);
     this._shadow = new BossShadow(_p.scene, view, _p.placeId);
     this._wash = new WaveWash(_p);
+    this._flock = new FillFlock(_p);
   }
 
   /** One frame, after the director's step (`dtMs` is world time). */
   frame(out: DirectorOut, dtMs: number): void {
     if (out.newWave !== null) carnivalWave(out.newWave);
     this._wash.update(dtMs);
+    this._flock.frame(this.director, dtMs);
     usherFormations(this._p.field(), dtMs / 1000);
     const st = this.director.stage;
     for (const ev of out.events ?? []) {

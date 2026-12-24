@@ -2,16 +2,16 @@
 
 /** Stillness, ms since the last input, at which each rung begins. */
 export const IDLE_RUNG_MS = {
-  notice: 1500,
-  tiptoe: 3000,
-  lure: 5000,
-  fire: 6500,
+  notice: 1000,
+  tiptoe: 2000,
+  lure: 2500,
+  fire: 4000,
 } as const;
 
 /** The pointer must travel this far, px, from where it rested to count as input (a hand's tremor is not). */
 export const STILL_PX = 6;
 /** The lure may start at most once in this long, ms. */
-export const LURE_COOLDOWN_MS = 40000;
+export const LURE_COOLDOWN_MS = 12000;
 /** The lure's shot pays this share of the usual gold, for this long after it. */
 export const LURE_PAY_SCALE = 0.5;
 export const LURE_PAY_HOLD_MS = 3500;

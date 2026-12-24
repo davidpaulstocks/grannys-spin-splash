@@ -27,6 +27,7 @@ import { WIN_DEPTH, WIN_LOOK } from './win.data';
 import { bakeWinArt } from './winArt';
 import { WinFx } from './WinFx';
 import { WinHero } from './WinHero';
+import { WinRain } from './WinRain';
 import { winHost, type WinHost } from './winHost';
 import { winLayout } from './winLayout';
 import {
@@ -48,6 +49,7 @@ interface Parts {
   world: Phaser.GameObjects.Image;
   tint: Phaser.GameObjects.Image;
   fx: WinFx;
+  rain: WinRain;
   hero: WinHero;
   pip: CollectionPip;
   card: JourneyCard | null;
@@ -65,8 +67,9 @@ export class WinMoment {
   private _f: WinFrame | null = null;
   private _ticked = false;
   private _diving = false;
-  private readonly _press = (): void => {
-    if (this.active) skipWin(this._c);
+  private readonly _press = (p?: Phaser.Input.Pointer): void => {
+    // A press on a falling coin splashes it; any other press skips (a key has no point).
+    if (this.active && !(p && this._p?.rain.press(p.worldX, p.worldY))) skipWin(this._c);
   };
 
   constructor(
@@ -160,11 +163,17 @@ export class WinMoment {
       next && hopWindow(i)
         ? new JourneyCard(scene, l.card, i, had, WIN_DEPTH.card, placeMark(i + 1))
         : null;
+    const fx = new WinFx(scene);
     this._p = {
       dim,
       world,
       tint,
-      fx: new WinFx(scene),
+      fx: fx,
+      rain: new WinRain(scene, (x, y) => {
+        fx.confetti(x, y, 6, 0.5);
+        fx.ring(x, y, 0.8);
+        winSound.stamp();
+      }),
       hero,
       pip,
       card,
@@ -220,6 +229,7 @@ export class WinMoment {
     p.world.setAlpha(there);
     p.tint.setAlpha(coldOpenOn() ? WIN_LOOK.openAlpha * there : 0);
     p.fx.update(dtMs / 1000);
+    p.rain.update(dtMs / 1000, this._c.skippedAt === null ? t : Infinity);
     return f.done;
   }
 
@@ -251,6 +261,7 @@ export class WinMoment {
     this._p = null;
     for (const o of [p.dim, p.world, p.tint]) o.destroy();
     p.fx.destroy();
+    p.rain.destroy();
     p.hero.destroy();
     p.pip.destroy();
     p.decor?.destroy();
