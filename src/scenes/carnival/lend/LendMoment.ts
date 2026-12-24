@@ -108,7 +108,7 @@ export class LendMoment {
     }
     const hands = this._hands();
     this._ring.update(dtMs, hands.x, hands.y, this._run ? this._lend.leftMs : 0);
-    this._goal.update(dtMs, !this._shop || this._shop.steppedAside || v.bossUp);
+    this._goal.update(dtMs, !this._shop || this._shop.steppedAside);
   }
 
   private _hands(): { x: number; y: number } {

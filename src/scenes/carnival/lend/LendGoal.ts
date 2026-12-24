@@ -43,7 +43,13 @@ export class LendGoal {
   }
 
   private _spot(): { x: number; y: number; size: number } {
-    return silhouettePoint(launcherLayout(view), LEND_GOAL.gapPx, LEND_GOAL.sizeShare);
+    return silhouettePoint(
+      launcherLayout(view),
+      LEND_GOAL.gapPx,
+      LEND_GOAL.sizeShare,
+      view.portrait,
+      LEND_GOAL.belowPortraitPx,
+    );
   }
 
   private _fit(size: number): void {

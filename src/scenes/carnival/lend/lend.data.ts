@@ -36,7 +36,7 @@ export const LEND_RING = {
   radiusPortraitPx: 78,
   /** Her hands are this far under the launcher's muzzle (as the prize places them). */
   handsBelowMuzzlePx: 70,
-  pipScale: 0.55,
+  pipScale: 1,
   /** The gold glow behind her hands, its scale and alpha (left out on a light device). */
   glowScale: 1.5,
   glowAlpha: 0.45,
@@ -50,8 +50,9 @@ export const LEND_GOAL = {
   flightMs: 900,
   /** The silhouette's size against the next launcher's ring radius. */
   sizeShare: 1.7,
-  /** Gap from the bar's start, px. */
+  /** Gap from the bar's start, px (sideways); below the ring past the money row, px (upright). */
   gapPx: 14,
+  belowPortraitPx: 54,
   /** Its dark fill and its lit rim. */
   shade: 0x1f2138,
   shadeAlpha: 0.88,

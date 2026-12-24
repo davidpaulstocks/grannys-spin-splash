@@ -63,12 +63,25 @@ export function lendFloorDue(ageMs: number, lastMs: number): boolean {
   return ageMs - lastMs >= LEND.floorOnceMs || ageMs < lastMs;
 }
 
-/** Where the silhouette waits: beyond the bar's start, on its line (`barLeft`, `barY`, the ring's radius). */
+/**
+ * Where the silhouette waits: sideways beyond the bar's start, on its line; upright (where the corner cage
+ * stands left of the bar) under the next launcher's ring, below the money row (`belowPx`).
+ */
 export function silhouettePoint(
-  l: { readonly barLeft: number; readonly barY: number; readonly ringR: number },
+  l: {
+    readonly barLeft: number;
+    readonly barY: number;
+    readonly ringX: number;
+    readonly ringY: number;
+    readonly ringR: number;
+  },
   gapPx: number,
   sizeShare: number,
+  portrait = false,
+  belowPx = 0,
 ): { x: number; y: number; size: number } {
   const size = l.ringR * sizeShare;
+  if (portrait)
+    return { x: l.ringX - size * 0.25, y: l.ringY + l.ringR + belowPx + size / 2, size };
   return { x: l.barLeft - gapPx - size / 2, y: l.barY, size };
 }
