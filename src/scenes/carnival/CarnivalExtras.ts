@@ -20,6 +20,7 @@ import { PauseHud } from './hud/PauseHud';
 import { LauncherShop } from './shop/LauncherShop';
 import { CageGoal } from './goal/CageGoal';
 import { loadLate, type LateHandle } from './late/lateLoader';
+import { progressOn } from './progress/progressArm';
 import { ShopPurse } from './purse/ShopPurse';
 import type { ScenePieces } from './sceneHosts';
 import { chainOn, prizeOn, simpleOn } from './verb/verbArms';
@@ -105,7 +106,8 @@ export class CarnivalExtras {
       this.seam?.bolt(x0, y0, x1, y1);
     };
     // After the landings are wired: the late chunk's unlock moment chains onto them (`?arm=unlock:off` has no gate).
-    this._late = this.prize && this.shop?.gate ? loadLate(h, this.prize, this.shop) : null;
+    const late = (this.prize && this.shop?.gate) || progressOn();
+    this._late = late ? loadLate(h, this.prize, this.shop) : null;
   }
 
   /** One frame: `dtS` world seconds, `runMs` ms of play; `dtMs` real ms (the shop's bar runs on it). */

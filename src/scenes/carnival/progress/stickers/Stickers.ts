@@ -1,0 +1,232 @@
+/**
+ * The stickers' brain (docs/CARNIVAL_PROGRESS_REWARDS_STRATEGY.md section 4): it hears what the game
+ * already counts (a wave cleared, a chain, a heart won back, a run of splashes, a link of the villain's
+ * hoard) and offers a sticker for it; the queue (`stickerRules.ts`) lets one show at a time with gaps,
+ * never while the stage is taken, and drops one that waited too long. A line for each goes to the
+ * console (`[progress] sticker <kind>`), which a playtest recording keeps.
+ */
+
+import Phaser from 'phaser';
+
+import { onMilestone, type Milestone } from '../../../../systems/milestones';
+import { COLOUR } from '../../../../utils/colour';
+import { view } from '../../../../utils/view';
+import type { ExtrasHost } from '../../CarnivalExtras';
+import { maxLinksFor } from '../../chain/chainRules';
+import { cageSpot, heartPoint, heartSlots, hudBottom } from '../../hud/hudLayout';
+import { activeJeopardy } from '../../jeopardy/jeopardyRuntime';
+import type { LauncherPrize } from '../../prize/LauncherPrize';
+import { playBottom } from '../../playArea';
+import { isGloating } from '../../win/loss/gloatHook';
+import { progressHost, type ProgressHost } from '../progressHost';
+import { stickerNote } from './stickerSound';
+import { STICKER, STICKERS, type StickerKind } from './stickers.data';
+import { StickerQueue, stageBusy, stickerSpot, type Pt } from './stickerRules';
+import { StickerStage } from './StickerStage';
+
+/** The session's first chain of three has had its sticker (once a session). */
+let chainSeen = false;
+
+const NOTE: Readonly<Record<StickerKind, number>> = {
+  stone: 1,
+  wow: 1,
+  nice: 3,
+  chain: 5,
+  cap: 8,
+  super: 8,
+  heart: 5,
+  pro: 8,
+};
+
+export class Stickers {
+  private readonly _stage: StickerStage;
+  private readonly _queue = new StickerQueue();
+  private readonly _road: ProgressHost;
+  private readonly _off: () => void;
+  private readonly _tick: (t: number, dt: number) => void;
+  private readonly _prevMiss: ((x: number, y: number) => void) | null;
+  private readonly _prevLand: ((x: number, y: number) => void) | null;
+  private _t = 0;
+  private _linkAt = Number.NEGATIVE_INFINITY;
+  private _waves = 0;
+  private _misses = 0;
+  private _missesAtClear = 0;
+  private _pendingMiss = false;
+  private _run = 0;
+  private _hearts = -1;
+  private _cleanWaves = 0;
+  private _proGiven = false;
+  private _capGiven = false;
+  /** Where the hoard's chest is (set by the hoard), for the Super sticker's flight. */
+  hoardPoint: (() => Pt) | null = null;
+  /** Every sticker shown, in order (the dev checks). */
+  readonly shown: StickerKind[] = [];
+
+  constructor(
+    private readonly _h: ExtrasHost,
+    private readonly _prize: LauncherPrize | null,
+  ) {
+    const scene = _h.scene;
+    this._road = progressHost(scene);
+    this._stage = new StickerStage(scene);
+    this._stage.onLanded = (kind) => this._landed(kind);
+    this._waves = _h.pieces.state.wavesCleared;
+    this._off = onMilestone((m) => this._heard(m));
+    const fire = _h.fire;
+    this._prevMiss = fire.onMiss;
+    this._prevLand = fire.onLand;
+    fire.onMiss = this._onMiss;
+    fire.onLand = this._onLand;
+    this._tick = (_t, dt) => this._frame(Math.min(dt, 50));
+    scene.events.on(Phaser.Scenes.Events.UPDATE, this._tick);
+  }
+
+  private readonly _onMiss = (x: number, y: number): void => {
+    this._prevMiss?.(x, y);
+    this._misses++;
+    this._pendingMiss = true;
+  };
+
+  private readonly _onLand = (x: number, y: number): void => {
+    this._prevLand?.(x, y);
+    if (this._pendingMiss) {
+      this._pendingMiss = false;
+      this._run = 0;
+      return;
+    }
+    if (this._h.pieces.state.mode !== 'play') return;
+    if (++this._run >= STICKER.niceRun) {
+      this._run = 0;
+      this.offer('nice');
+    }
+  };
+
+  /** `kind` has been earned now. */
+  offer(kind: StickerKind): void {
+    this._queue.offer(kind, this._t);
+  }
+
+  private _heard(m: Milestone): void {
+    if (m.kind === 'link') this._linkAt = this._t;
+    else if (m.kind === 'heart') this.offer('heart');
+    else if (m.kind === 'chain') {
+      if (m.n >= maxLinksFor(view.portrait) && !this._capGiven) {
+        this._capGiven = true;
+        this.offer('cap');
+      } else if (m.n >= 3 && !chainSeen) {
+        chainSeen = true;
+        this.offer('chain');
+      }
+    }
+  }
+
+  private _frame(dtMs: number): void {
+    this._t += dtMs;
+    this._watchWaves();
+    this._watchHearts();
+    const kind = this._queue.take(this._t, stageBusy(this._facts()));
+    if (kind) this._show(kind);
+    this._stage.update(dtMs);
+  }
+
+  /** A wave cleared: the stone, or with no miss since the last clear, the stone with a WOW. */
+  private _watchWaves(): void {
+    const n = this._h.pieces.state.wavesCleared;
+    if (n < this._waves) this._waves = n;
+    if (n <= this._waves) return;
+    this._waves = n;
+    const clean = this._misses === this._missesAtClear;
+    this._missesAtClear = this._misses;
+    this.offer(clean ? 'wow' : 'stone');
+    if (++this._cleanWaves >= STICKER.proWaves && !this._proGiven) {
+      this._proGiven = true;
+      this.offer('pro');
+    }
+  }
+
+  /** A heart lost starts the count of waves without one again. */
+  private _watchHearts(): void {
+    const h = activeJeopardy()?.health.hearts ?? -1;
+    if (h >= 0 && this._hearts >= 0 && h < this._hearts) this._cleanWaves = 0;
+    this._hearts = h;
+  }
+
+  private _facts(): Parameters<typeof stageBusy>[0] {
+    const p = this._h.pieces;
+    const s = p.state;
+    const boss = p.boss();
+    const ko = activeJeopardy()?.ko.active ?? false;
+    const beaten = boss?.beaten ?? false;
+    const aimed = boss?.missiles.some((m) => m.on && m.aimed) ?? false;
+    return {
+      worldMs: this._t,
+      sinceLinkMs: this._t - this._linkAt,
+      moment:
+        s.coldOpenHolds ||
+        s.mode !== 'play' ||
+        ko ||
+        beaten ||
+        isGloating() ||
+        (p.cage()?.active ?? false),
+      warning: boss?.state === 'intro' || aimed || (this._road.bossOut() && !boss),
+      // The unlock moment from the present's drop to the catch (READY's glow alone does not take the stage).
+      unlock: this._prize?.showing ?? false,
+      showing: this._stage.showing,
+    };
+  }
+
+  private _show(kind: StickerKind): void {
+    const h = StickerStage.height();
+    const fire = this._h.fire;
+    const at = stickerSpot(view, hudBottom(view), playBottom(), { x: fire.aimX, y: fire.aimY }, h);
+    if (!at) return; // it would cover the aim: dropped, never put over it
+    this._stage.show(kind, at, this._home(kind));
+    this.shown.push(kind);
+    stickerNote(kind === 'stone' || kind === 'wow' ? Math.min(8, this._waves) : NOTE[kind]);
+    console.info(`[progress] sticker ${kind}`);
+  }
+
+  /** Where a sticker's progress lives (null: it fades where it is). */
+  private _home(kind: StickerKind): Pt | null {
+    const home = STICKERS[kind].home;
+    if (home === 'cage') {
+      const c = cageSpot(view);
+      return { x: c.x, y: c.y };
+    }
+    if (home === 'hoard') return this.hoardPoint?.() ?? null;
+    if (home === 'hearts') {
+      const j = activeJeopardy();
+      if (!j) return null;
+      const n = Math.max(1, j.health.hearts);
+      return heartPoint(view, n - 1, heartSlots(n, j.health.max));
+    }
+    return null;
+  }
+
+  private _landed(kind: StickerKind): void {
+    const at = this._home(kind);
+    if (!at) return;
+    this._h.fx.ring(at.x, at.y, 1.3, COLOUR.sunnyGold);
+  }
+
+  /** For the dev checks. */
+  get debug(): Record<string, unknown> {
+    return {
+      shown: [...this.shown],
+      waiting: this._queue.waiting,
+      showing: this._stage.showing,
+      run: this._run,
+      misses: this._misses,
+      waves: this._waves,
+    };
+  }
+
+  destroy(): void {
+    this._h.scene.events.off(Phaser.Scenes.Events.UPDATE, this._tick);
+    this._off();
+    const fire = this._h.fire;
+    if (fire.onMiss === this._onMiss) fire.onMiss = this._prevMiss;
+    if (fire.onLand === this._onLand) fire.onLand = this._prevLand;
+    this._stage.destroy();
+  }
+}
