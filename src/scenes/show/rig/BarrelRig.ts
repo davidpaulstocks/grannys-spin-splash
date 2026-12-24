@@ -11,6 +11,7 @@ import { view } from '../../../utils/view';
 import {
   RIG_KICK_PX,
   RIG_KICK_SETTLE,
+  RIG_MIN_FORESHORTEN,
   RIG_MUZZLE_Y,
   muzzlePoint,
   rigSlide,
@@ -35,8 +36,6 @@ const CARNIVAL_KEY = 'CarnivalScene';
 const DEPTH = 40;
 const RIG_FADED_ALPHA = 0.55;
 const FADE_MARGIN_PX = 20;
-/** A barrel aimed at something near is drawn shorter (perspective), to this share of its height at the least. */
-const RIG_MIN_FORESHORTEN = 0.55;
 const RIG_FORESHORTEN_REACH = 1.15;
 
 export class BarrelRig {
@@ -92,12 +91,16 @@ export class BarrelRig {
 
   /** The rig's bottom-centre: just off the bottom edge so the sleeves run out of the screen. */
   private get _pivot(): { x: number; y: number } {
-    const lift = this._spec.lift(view.portrait, this._fullHeight());
-    return { x: view.centreX + this._slide, y: view.bottom - lift };
+    return { x: view.centreX + this._slide, y: view.bottom - this._stand().lift };
+  }
+
+  /** How tall the launcher stands and how far up its pivot is, for the view as it is now. */
+  private _stand(): { height: number; lift: number } {
+    return this._spec.stand(view.portrait, view.height, rigTuning.boost);
   }
 
   private _fullHeight(): number {
-    return view.height * this._spec.heightShare(view.portrait) * rigTuning.boost;
+    return this._stand().height;
   }
 
   /** The nearest the water may land to the rig: a barrel pointing at something closer is drawn shorter, down to this share of its height, and never aims back along itself. */
@@ -119,18 +122,19 @@ export class BarrelRig {
 
   /** One frame: turn toward the aim and let the kick settle. */
   update(aimX: number, aimY: number): void {
-    this._slide = rigSlide(aimX - view.centreX);
+    const m = this._spec.motion;
+    this._slide = rigSlide(aimX - view.centreX) * m.slide;
     this._pose();
     const down = this._hands.step(this._now(), this._fullHeight());
     const q = this._pivot;
     const dist = Math.hypot(aimX - q.x, q.y - aimY);
     this._foreshorten = Math.max(
-      RIG_MIN_FORESHORTEN,
+      m.foreshorten,
       Math.min(1, dist / (this._fullHeight() * RIG_FORESHORTEN_REACH)),
     );
     this._place();
     const p = this._pivot;
-    this._turn = rigTurn(aimX - p.x, p.y - aimY);
+    this._turn = rigTurn(aimX - p.x, p.y - aimY, m.turn, m.maxTurn);
     this._kick *= RIG_KICK_SETTLE;
     const back = this._back;
     // Near a full pull the frame shivers with the strain.
@@ -150,7 +154,14 @@ export class BarrelRig {
     const fr = this._frames;
     if (!fr) return;
     const alpha = this._alpha * this._blink;
-    fr.sync(this._image, this._drawn, releasedBlend(this._now() - this._shotAt), alpha);
+    const since = this._now() - this._shotAt;
+    // A two-part rig's arm follows the pull as drawn, then whips back from the pull this shot let go of.
+    const arm = {
+      pull: this._shown,
+      since,
+      letGo: this._snapAt === this._shotAt ? this._let.f : 0,
+    };
+    fr.sync(this._image, this._drawn, releasedBlend(since), alpha, arm);
     const b = this._band();
     if (b) fr.restBand([b.l, b.r], b.rest, b.angle, alpha);
   }
@@ -185,9 +196,10 @@ export class BarrelRig {
   /** The pull as drawn (it eases to the pull asked) and, after a release, the lunge forward and its settling. */
   private _pose(): void {
     this._shown += (this._pull - this._shown) * (this._pull > this._shown ? 0.5 : 0.3);
+    // A big machine lunges less on release (its pose's `kick`): only a jolt for a giant.
     const k = releaseKick(
       this._now() - this._snapAt,
-      this._let.f,
+      this._let.f * this._spec.pose.kick,
       launcherPose(this._let.f, this._share, this._spec.pose).backPx,
     );
     if (k) this._shown = 0;
@@ -205,7 +217,7 @@ export class BarrelRig {
     const now = this._now();
     this._shotAt = now;
     if (now - this._let.at < 60 && this._let.f > 0) this._snapAt = now;
-    else if (now - this._snapAt > 200) this._kick = RIG_KICK_PX;
+    else if (now - this._snapAt > 200) this._kick = RIG_KICK_PX * this._spec.pose.kick;
   }
 
   /** Something hit Granny's hands: shoved down, tip toward `side` (-1 left, 1 right), wobble back. */
@@ -242,10 +254,19 @@ export class BarrelRig {
    * Where the band is tied, on screen (null if unmarked); a bandless-painted launcher also gives its
    * slack pouch (`rest`); a launcher with no band at all gives only where its shot sits (`seat`).
    */
-  forks(): { l: Pt; r: Pt; rest?: Pt; restPx?: number; seat?: Pt; seatScale?: number } | null {
+  forks(): {
+    l: Pt;
+    r: Pt;
+    rest?: Pt;
+    restPx?: number;
+    seat?: Pt;
+    seatScale?: number;
+    seatMax?: number | undefined;
+  } | null {
     if (this._frames?.bandless) {
       const m = this.muzzle();
-      return { l: m, r: m, seat: m, seatScale: this._fullHeight() / SEATED_REF_PX };
+      const seatScale = this._fullHeight() / SEATED_REF_PX;
+      return { l: m, r: m, seat: m, seatScale, seatMax: this._frames.seatMax(this._image) };
     }
     const b = this._band();
     if (!b) return null;

@@ -161,6 +161,9 @@ def later_world_art(folder, name):
     # the play (its Dull, Gold and gems are start-up pictures and count; src/scenes/carnival/goal/padlockPictures.ts).
     if part == "padlock2" and (name == "open.webp" or name.startswith("piece_")):
         return True
+    # The HUD's gold purse (docs/PURSE_ART.md): fetched on demand by the HUD's purse, not requested at start-up.
+    if part == "purse":
+        return True
     if part == "worlds" and name.endswith("_bg.webp"):
         return name[: -len("_bg.webp")] != initial_art["world"]
     if part == "visitors" and name.endswith(".webp"):

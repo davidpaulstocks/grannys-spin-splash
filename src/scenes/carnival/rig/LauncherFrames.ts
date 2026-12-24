@@ -3,11 +3,15 @@
  * rig's own picture; these lie exactly over it (one canvas, the hands never move) and the rig crosses
  * between them. They are fetched when the rig is made and simply not shown until they are in. A launcher
  * of the new art with no band (a spring, a catapult) has no slack band: its shot rides in its cup, whose
- * place between the frames `muzzle` gives. A giant's tiny Granny stands on it here too.
+ * place between the frames `muzzle` gives. A two-part rig (a trebuchet) shows its body and its swinging
+ * arm instead of the frames once those pictures are in (`ArmRig`). A giant's tiny Granny stands on it here too.
  */
 
 import type Phaser from 'phaser';
 
+import { CUP_FILL } from '../launchers/art/newArtLook.data';
+import { ArmRig } from './ArmRig';
+import type { ArmMotion } from './armSwingRules';
 import type { Pt } from './bandArt';
 import {
   blendTies,
@@ -34,6 +38,9 @@ export class LauncherFrames {
   private _granny: TinyGranny | null = null;
   private _drawn = 0;
   private _released = 0;
+  /** A two-part rig's body and arm, and whether it is on show this frame (its pictures are in). */
+  private readonly _arm: ArmRig | null;
+  private _armLive = false;
 
   constructor(
     private readonly _scene: Phaser.Scene,
@@ -46,6 +53,8 @@ export class LauncherFrames {
     const missing = want.filter((f) => !_scene.textures.exists(f.key));
     for (const f of missing) _scene.load.image(f.key, f.path);
     if (missing.length > 0 && !_scene.load.isLoading()) _scene.load.start();
+    const parts = _states.parts;
+    this._arm = parts ? new ArmRig(_scene, parts.arm, parts.pics, _depth) : null;
   }
 
   /** The upper frame `i` (0 drawn, 1 released), made the first time its picture is in. */
@@ -60,13 +69,29 @@ export class LauncherFrames {
 
   /**
    * One frame: lays the upper frames over the rest frame `base` and shares `alpha` between the three
-   * for blends `drawn` and `released` (0 to 1; a frame not yet fetched counts as 0).
+   * for blends `drawn` and `released` (0 to 1; a frame not yet fetched counts as 0). A two-part rig
+   * whose pictures are in shows its body and arm at the swing `arm` asks instead.
    */
-  sync(base: Phaser.GameObjects.Image, drawn: number, released: number, alpha: number): void {
+  sync(
+    base: Phaser.GameObjects.Image,
+    drawn: number,
+    released: number,
+    alpha: number,
+    arm?: ArmMotion,
+  ): void {
     const b = this._frame(0);
     const c = this._frame(1);
     this._drawn = b ? drawn : 0;
     this._released = c ? released : 0;
+    this._armLive = !!(this._arm?.ready && arm);
+    if (this._armLive && arm) {
+      base.setAlpha(0);
+      b?.setVisible(false);
+      c?.setVisible(false);
+      this._arm?.sync(base, arm, alpha);
+      return this._standGranny(base, alpha);
+    }
+    this._arm?.hide();
     const k = frameAlphas(this._drawn, this._released);
     base.setAlpha(alpha * k[0]);
     [b, c].forEach((img, i) => {
@@ -80,9 +105,24 @@ export class LauncherFrames {
         .setDisplaySize(base.displayWidth, base.displayHeight)
         .setAlpha(alpha * a);
     });
+    this._standGranny(base, alpha);
+  }
+
+  private _standGranny(base: Phaser.GameObjects.Image, alpha: number): void {
     const g = this._states.granny;
     if (g) this._granny ??= new TinyGranny(this._scene, g.at, g.share, this._depth + 3);
     this._granny?.sync(base, this._states.top, alpha);
+  }
+
+  /**
+   * The most a seated shot's longest side may span, px, for the rig laid as `base`: `CUP_FILL` of its
+   * cup's width (an arm's cup grows as it nears); undefined when the cup is not measured.
+   */
+  seatMax(base: Phaser.GameObjects.Image): number | undefined {
+    const cup = this._states.cup;
+    if (cup === undefined) return undefined;
+    const grow = this._armLive ? (this._arm?.grow ?? 1) : 1;
+    return cup * base.displayWidth * CUP_FILL * grow;
   }
 
   /** A launcher with no band to draw (its shot sits in its cup, nozzle or muzzle). */
@@ -98,7 +138,9 @@ export class LauncherFrames {
 
   /** Where the shot leaves the picture now, as shares of it, for the frame on show; null keeps the rig's own muzzle. */
   muzzle(): { x: number; y: number } | null {
-    const at: Seat | undefined = this._states.muzzle?.(this._drawn, this._released);
+    const at: Seat | undefined = this._armLive
+      ? this._arm?.seat()
+      : this._states.muzzle?.(this._drawn, this._released);
     return at ? { x: at[0], y: at[1] } : null;
   }
 
@@ -107,10 +149,11 @@ export class LauncherFrames {
     this._rest.draw(ties, rest, angle, alpha);
   }
 
-  /** Takes the upper frames, the slack band and a giant's tiny Granny away with the rig. */
+  /** Takes the upper frames, the slack band, a two-part rig's body and arm and a giant's tiny Granny away with the rig. */
   destroy(): void {
     for (const i of this._upper) i?.destroy();
     this._rest.destroy();
+    this._arm?.destroy();
     this._granny?.destroy();
   }
 }

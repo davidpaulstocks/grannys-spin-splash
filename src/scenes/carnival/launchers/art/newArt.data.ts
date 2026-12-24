@@ -29,11 +29,18 @@ export interface NewLauncherArt {
   readonly cardAspect: number;
   /** True when its projectile picture is cut. */
   readonly ammo: boolean;
-  /** A two-part rig: the pivot and where each arm picture lies, as shares of the rig picture. */
+  /** A launcher with no band: its cup, nozzle or muzzle's width in the rest frame, as a share of the picture's. */
+  readonly cup?: number;
+  /**
+   * A two-part rig: the pivot and where each arm picture lies, as shares of the rig picture; the arm's tip
+   * in frames a, b and c, and which way it turns from rest to drawn (1 clockwise on screen, -1 not).
+   */
   readonly parts?: {
     readonly pivot: readonly [number, number] | null;
     readonly armFar: readonly [number, number, number, number];
     readonly armNear: readonly [number, number, number, number];
+    readonly tips?: readonly [NewSeat, NewSeat, NewSeat];
+    readonly swing?: 1 | -1;
   };
 }
 
@@ -105,6 +112,7 @@ export const NEW_LAUNCHER_ART: Readonly<Record<string, NewLauncherArt>> = {
     aspect: 0.704,
     cardAspect: 1.538,
     ammo: true,
+    cup: 0.373,
   },
   rocking_chair_flinger: {
     frames: 3,
@@ -119,5 +127,93 @@ export const NEW_LAUNCHER_ART: Readonly<Record<string, NewLauncherArt>> = {
     aspect: 0.904,
     cardAspect: 0.907,
     ammo: true,
+    cup: 0.263,
+  },
+  paper_plane_launcher: {
+    frames: 3,
+    top: 0,
+    seat: [0.498, 0.436],
+    seats: [
+      [0.498, 0.436],
+      [0.499, 0.656],
+      [0.498, 0.216],
+    ],
+    ties: [
+      [0.038, 0.302, 0.959, 0.302],
+      [0.188, 0.565, 0.81, 0.565],
+      [0.055, 0.087, 0.942, 0.087],
+    ],
+    aspect: 0.729,
+    cardAspect: 1.274,
+    ammo: true,
+  },
+  mega_cannon: {
+    frames: 3,
+    top: 0,
+    seat: [0.498, 0.035],
+    seats: [
+      [0.498, 0.035],
+      [0.498, 0.035],
+      [0.498, 0.035],
+    ],
+    ties: null,
+    aspect: 0.71,
+    cardAspect: 1.533,
+    ammo: true,
+    cup: 0.32,
+  },
+  castle_crasher: {
+    frames: 3,
+    top: 0.022,
+    seat: [0.751, 0.086],
+    seats: [
+      [0.751, 0.086],
+      [0.344, 0.708],
+      [0.378, 0.083],
+    ],
+    ties: null,
+    aspect: 0.628,
+    cardAspect: 1.137,
+    ammo: true,
+    granny: [0.56, 0.96],
+    cup: 0.191,
+    parts: {
+      pivot: [0.527, 0.414],
+      armFar: [0.308, 0.022, 0.85, 0.779],
+      armNear: [0.245, 0.039, 0.867, 0.781],
+      tips: [
+        [0.804, 0.025],
+        [0.294, 0.777],
+        [0.326, 0.003],
+      ],
+      swing: 1,
+    },
+  },
+  giraffe_flinger: {
+    frames: 3,
+    top: 0,
+    seat: [0.802, 0.318],
+    seats: [
+      [0.802, 0.318],
+      [0.098, 0.71],
+      [0.928, 0.174],
+    ],
+    ties: null,
+    aspect: 0.695,
+    cardAspect: 1.065,
+    ammo: true,
+    granny: [0.29, 0.97],
+    cup: 0.163,
+    parts: {
+      pivot: [0.62, 0.418],
+      armFar: [0.5, 0, 0.897, 0.431],
+      armNear: [0, 0.141, 0.665, 0.771],
+      tips: [
+        [0.782, 0.002],
+        [0.024, 0.743],
+        [0.722, 0.005],
+      ],
+      swing: -1,
+    },
   },
 };

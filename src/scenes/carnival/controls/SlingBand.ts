@@ -26,7 +26,7 @@ import {
   streak,
   tension,
 } from '../rig/slingFeelRules';
-import { dressPouch } from '../projlook/pouchLook';
+import { capPouch, dressPouch } from '../projlook/pouchLook';
 import { SEATED_SHOT } from '../launchers/art/newArtLook.data';
 import { pouchSquash } from '../water/waterBombRules';
 import { WATER_ART, bakeWaterArt } from '../water/waterTextures';
@@ -46,9 +46,10 @@ export interface BandTies {
   r: Pt;
   rest?: Pt;
   restPx?: number;
-  /** A launcher with no band: where its shot sits (no band or pouch is drawn), and how big against a pocket launcher upright. */
+  /** A launcher with no band: where its shot sits (no band or pouch is drawn), how big against a pocket launcher upright, and the most its longest side may span (its cup). */
   seat?: Pt;
   seatScale?: number;
+  seatMax?: number | undefined;
 }
 
 /** What one frame of a pull looks like. */
@@ -168,6 +169,7 @@ export class SlingBand {
       .setScale(s * q.along * load.size, s * q.across * load.size)
       .setTint(ready ? shade(f.tint, 1.25) : f.tint);
     dressPouch(this._pouch);
+    if (seat) capPouch(this._pouch, f.forks?.seatMax);
     this._strain(pouch, f.angle, strain, f.ms, s);
     if (!ready) this._readyAt = -1;
     else if (this._readyAt < 0) this._readyAt = f.ms;

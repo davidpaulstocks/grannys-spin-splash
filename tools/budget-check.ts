@@ -5,6 +5,14 @@
  * playing: today the large `hero.webp` gun pictures, loaded when a gun reveal
  * opens (src/ui/reveal/HeroArt.ts) and never in BootScene. Both figures are
  * printed, so the on-demand weight is never hidden.
+ *
+ * What counts is what a first-ever launch of a plain build (the zip for Poki, which always opens the
+ * Carnival) fetches before its first playable frame, plus what it fetches in the seconds after (the
+ * band's recordings, the held launcher's other frames, the Great Gong) and every file no rule names.
+ * Checked on 2026-12-23 against the requests of a cold load of `npm run preview` in headless Chrome,
+ * desktop and phone: every file fetched before the Carnival's first frame is counted (of a wide picture
+ * and its tall twin, the larger). A new picture is counted by default; a rule below may call it on
+ * demand only once a load shows it is not fetched before play.
  */
 
 import { readFileSync, statSync, readdirSync } from 'node:fs';
@@ -16,11 +24,12 @@ const DIST_DIR = 'dist';
 const EXCLUDED_SUFFIXES = ['.map'];
 /**
  * Not part of the initial download that is counted: the gun reveal's big pictures, fetched on
- * demand, and each tall picture (a world's tall backdrop, the Shop's tall frame), which a phone
- * held upright loads IN PLACE OF the wide one (every tall file is smaller than its wide one, so
- * the counted figure is the larger case).
+ * demand, and each tall picture (a world's tall backdrop, the loading screen's tall backdrop, the
+ * Shop's tall frame), which a phone held upright loads IN PLACE OF the wide one: of each pair the
+ * larger file is counted (`pairedOnDemand`), so the figure is always the larger case.
  */
-const ON_DEMAND_SUFFIXES = ['/hero.webp', '_tall.webp'];
+const ON_DEMAND_SUFFIXES = ['/hero.webp'];
+const TALL_SUFFIX = '_tall.webp';
 
 interface FileEntry {
   path: string;
@@ -64,6 +73,9 @@ const initialArt = JSON.parse(readFileSync('tools/initial-art.json', 'utf8')) as
   visitors: string[];
   guns: string[];
   launchers?: string[];
+  leaders?: string[];
+  ammo?: string[];
+  thumbs?: string[];
 };
 /** A gun's small picture and nozzle point are fetched when the Shop first shows it (since 2026-12-04), bar the guns a first launch loads. */
 const GUN_PICTURE = /\/sprites\/guns\/([a-z0-9_]+)\/(?:0\.webp|anchor\.json)$/;
@@ -74,8 +86,26 @@ const MAP_ART = /\/sprites\/map\//;
 /** The bandleaders, the Dry-lings, the new launcher art (public/sprites/launchers/, fetched on demand per docs/CARNIVAL_LAUNCHER_COLLECTION_STRATEGY.md 7.2) and the six map objects (tools/bandleader-sheets.json) are fetched by the screens that use them (since 2026-12-08). */
 const CHARACTER_ART =
   /\/sprites\/(?:bandleaders|drylings|rig|launchers|bus|paints|villains|ui\/concert)\//;
+/** The map objects; not the cage's two layers, which the Carnival's corner cage shows from its first second. */
 const MAP_OBJECT_ART =
-  /\/sprites\/ui\/(?:chest_closed|chest_open|watering_can|map_coin|map_star|signpost|cage|cage_back|cage_front|padlock)\.webp$/;
+  /\/sprites\/ui\/(?:chest_closed|chest_open|watering_can|map_coin|map_star|signpost|cage|padlock)\.webp$/;
+/**
+ * What the Carnival fetches before its first frame out of folders that are otherwise on demand
+ * (tools/initial-art.json): the first world's caged singer ("leaders"), its villain's bombs ("ammo")
+ * and the next world's tile, fetched with the first world (src/scenes/carnival/prefetchNext.ts, "thumbs").
+ */
+const LEADER_PICTURE = /\/sprites\/bandleaders\/([a-z0-9_]+)\.webp$/;
+const VILLAIN_AMMO = /\/sprites\/villains\/ammo\/([a-z0-9_]+)\.webp$/;
+const WORLD_THUMB = /\/sprites\/worlds\/([a-z0-9_]+)_thumb\.webp$/;
+/**
+ * Pictures a plain build never fetches before play: the painted instruments (only the old gigs, the Show
+ * and the Concert draw them; the Carnival draws none), every granny's poses (the Carnival draws only her
+ * back on a giant launcher, fetched behind the play; the loading screen has its own small Granny), the
+ * menus' frame, and the gigs' pause and the Show's FIRE buttons (the Carnival's FIRE button is loaded
+ * only by a test build, the one place its stick scheme can be picked).
+ */
+const NEVER_BEFORE_PLAY =
+  /\/sprites\/(?:instruments\/|grannies\/|ui\/title_flourish\.webp$|ui\/buttons\/(?:fire|pause)\.webp$)/;
 /**
  * A launcher's new rig frames and projectile (public/sprites/launchers/rig/, ammo/): fetched on demand,
  * except those of the launcher a first-ever launch holds (tools/initial-art.json "launchers"), which the
@@ -95,11 +125,24 @@ const PADLOCK_BREAK_ART = /\/sprites\/ui\/padlock2\/(?:open|piece_\d)\.webp$/;
  * purchase, so it is fetched behind the play like the padlock's Open picture and pieces, and not counted.
  */
 const LATE_CHUNK = /\/assets\/lateCarnival-[\w-]+\.js$/;
+/**
+ * The HUD's gold purse (docs/PURSE_ART.md, src/scenes/carnival/purse/purseArt.data.ts): its five chest states, icon,
+ * three bits and the present are fetched on demand by the HUD's purse, never requested at start-up, so they are not
+ * counted (if the purse ever loads them at start-up, take this rule out and the 8 MB cap will say so).
+ */
+const PURSE_ART = /\/sprites\/ui\/purse\//;
 function isLaterWorldArt(path: string): boolean {
   const launcher = NEW_LAUNCHER_PLAY_ART.exec(path);
   if (launcher) return !(initialArt.launchers ?? []).includes(launcher[1] ?? launcher[2] ?? '');
+  const leader = LEADER_PICTURE.exec(path);
+  if (leader) return !(initialArt.leaders ?? []).includes(leader[1] ?? '');
+  const ammo = VILLAIN_AMMO.exec(path);
+  if (ammo) return !(initialArt.ammo ?? []).includes(ammo[1] ?? '');
+  const thumb = WORLD_THUMB.exec(path);
+  if (thumb) return !(initialArt.thumbs ?? []).includes(thumb[1] ?? '');
+  if (NEVER_BEFORE_PLAY.test(path)) return true;
   if (MAP_ART.test(path) || CHARACTER_ART.test(path) || MAP_OBJECT_ART.test(path)) return true;
-  if (PADLOCK_BREAK_ART.test(path) || LATE_CHUNK.test(path)) return true;
+  if (PADLOCK_BREAK_ART.test(path) || PURSE_ART.test(path) || LATE_CHUNK.test(path)) return true;
   const backdrop = WORLD_BACKDROP.exec(path);
   if (backdrop) return backdrop[1] !== initialArt.world;
   const gun = GUN_PICTURE.exec(path);
@@ -109,9 +152,34 @@ function isLaterWorldArt(path: string): boolean {
 }
 
 const files = walk(DIST_DIR).sort((a, b) => b.bytes - a.bytes);
+const sizeOf = new Map(files.map((f) => [f.path.split('\\').join('/'), f.bytes]));
+const onDemandAlone = (posix: string): boolean =>
+  ON_DEMAND_SUFFIXES.some((suffix) => posix.endsWith(suffix)) || isLaterWorldArt(posix);
+/** A wide picture and the tall twin a phone held upright loads in place of it (`X.webp` or `X_wide.webp`, and `X_tall.webp`). */
+function twinsOf(posix: string): { wide: string; tall: string } | null {
+  if (posix.endsWith(TALL_SUFFIX)) {
+    const base = posix.slice(0, -TALL_SUFFIX.length);
+    const wide = [`${base}.webp`, `${base}_wide.webp`].find((p) => sizeOf.has(p));
+    return wide ? { wide, tall: posix } : null;
+  }
+  const base = posix.replace(/(?:_wide)?\.webp$/, '');
+  const tall = `${base}${TALL_SUFFIX}`;
+  return posix.endsWith('.webp') && sizeOf.has(tall) ? { wide: posix, tall } : null;
+}
+/**
+ * On demand: a file a rule above names, or the smaller of a wide picture and its tall twin (counting
+ * the larger is the worst case either way up); both, when the wide one is on demand. A tall picture
+ * with no wide twin is loaded in place of something counted, so it is not counted either.
+ */
 const isOnDemand = (path: string): boolean => {
   const posix = path.split('\\').join('/');
-  return ON_DEMAND_SUFFIXES.some((suffix) => posix.endsWith(suffix)) || isLaterWorldArt(posix);
+  if (onDemandAlone(posix)) return true;
+  const twins = twinsOf(posix);
+  if (!twins) return posix.endsWith(TALL_SUFFIX);
+  if (onDemandAlone(twins.wide)) return true;
+  const larger =
+    (sizeOf.get(twins.tall) ?? 0) > (sizeOf.get(twins.wide) ?? 0) ? twins.tall : twins.wide;
+  return posix !== larger;
 };
 const onDemand = files.filter((f) => isOnDemand(f.path)).reduce((sum, f) => sum + f.bytes, 0);
 const total = files.reduce((sum, f) => sum + f.bytes, 0) - onDemand;
