@@ -16,7 +16,14 @@ import { VOLLEY } from './payload.data';
 
 /** What the preview adds for a payload beyond its rings. */
 export type PayloadMarks =
-  | { readonly kind: 'cluster'; readonly x: number; readonly y: number; readonly outer: number }
+  | {
+      readonly kind: 'cluster';
+      readonly x: number;
+      readonly y: number;
+      /** Its own splash, and how far its bomblets reach. */
+      readonly inner: number;
+      readonly outer: number;
+    }
   | { readonly kind: 'roller'; readonly from: Pt; readonly to: Pt; readonly half: number }
   | {
       readonly kind: 'mega';
@@ -58,7 +65,13 @@ export function payPlan<T extends PlanParts>(lp: T, spec: LauncherSpec, origin: 
   if (spec.id === 'cluster')
     return {
       ...lp,
-      marks: { kind: 'cluster', x: lp.end.x, y: lp.end.y, outer: clusterReach(spec.bomblet ?? 0) },
+      marks: {
+        kind: 'cluster',
+        x: lp.end.x,
+        y: lp.end.y,
+        inner: spec.splash,
+        outer: clusterReach(spec.bomblet ?? 0),
+      },
     };
   if (spec.id === 'roller' && !single) {
     const dist = Math.hypot(at.x - origin.x, at.y - origin.y);

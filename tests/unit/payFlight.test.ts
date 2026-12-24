@@ -89,20 +89,25 @@ describe('the table of flight times (section 3.4)', () => {
     for (const id of IDS.filter((i) => i !== 'roller')) {
       const t = FLIGHT_BY_PAYLOAD[id].ms;
       // Any throw the floor and the cap leave alone takes exactly its time.
-      const lo = (FLIGHT_SPEED.floorPxS * t) / 1000;
+      const lo = ((FLIGHT_BY_PAYLOAD[id].floorPxS ?? FLIGHT_SPEED.floorPxS) * t) / 1000;
       const hi = (FLIGHT_SPEED.capPxS * t) / 1000;
       for (const d of [lo + 1, (lo + hi) / 2, hi - 1])
         expect(ms(id, d), `${id} ${d}`).toBeCloseTo(t, 6);
     }
   });
 
-  it('floors a short lob at 700 px/s and caps a long throw at today’s top speed', () => {
+  it('floors a short lob at 700 px/s (the mega at 350) and caps a long throw at today’s top speed', () => {
     expect(FLIGHT_SPEED.capPxS).toBe(BOLT_SPEED * 1.6);
-    expect(boltSpeedPx('mega', 100)).toBe(FLIGHT_SPEED.floorPxS);
+    expect(boltSpeedPx('lobber', 100)).toBe(FLIGHT_SPEED.floorPxS);
+    // The mega's own floor is lower, so it hangs even on a short throw.
+    expect(boltSpeedPx('mega', 100)).toBe(FLIGHT_BY_PAYLOAD.mega.floorPxS);
+    expect(ms('mega', 300)).toBeCloseTo(850, 6);
+    expect(ms('mega', 200)).toBeGreaterThan(560);
     expect(boltSpeedPx('piercer', 5000)).toBe(FLIGHT_SPEED.capPxS);
     for (const id of IDS)
       for (const d of [10, 200, 600, 1200, 3000]) {
-        expect(boltSpeedPx(id, d)).toBeGreaterThanOrEqual(FLIGHT_SPEED.floorPxS);
+        const floor = FLIGHT_BY_PAYLOAD[id].floorPxS ?? FLIGHT_SPEED.floorPxS;
+        expect(boltSpeedPx(id, d)).toBeGreaterThanOrEqual(floor);
         expect(boltSpeedPx(id, d)).toBeLessThanOrEqual(FLIGHT_SPEED.capPxS);
       }
     expect(speedMulFor('bomb', 600)).toBeCloseTo(600 / 0.24 / BOLT_SPEED, 6);

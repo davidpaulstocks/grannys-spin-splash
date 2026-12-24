@@ -91,6 +91,7 @@ describe('how many, and how big', () => {
       kind: 'cluster',
       x: 640,
       y: 200,
+      inner: c.splash,
       outer: clusterReach(c.bomblet ?? 0),
     });
     expect(clusterReach(46)).toBe(CLUSTER.hopMaxPx + 46);

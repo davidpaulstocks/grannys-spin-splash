@@ -12,6 +12,8 @@ export interface FlightRow {
   readonly ms: number;
   readonly arc: number;
   readonly arcMaxPx: number;
+  /** Its own speed floor, px/s, when the shared one would cut its flight short (the mega's hang). */
+  readonly floorPxS?: number;
 }
 
 /**
@@ -32,7 +34,9 @@ export const FLIGHT_BY_PAYLOAD: Readonly<Record<LauncherId, FlightRow>> = {
   wide: { ms: 420, arc: 0.075, arcMaxPx: 75 },
   volley: { ms: 420, arc: 0.075, arcMaxPx: 75 },
   lobber: { ms: 480, arc: 0.09, arcMaxPx: 90 },
-  mega: { ms: 850, arc: 0.19, arcMaxPx: 220 },
+  // The mega's hang is its whole point: its floor is half the shared one, so a 1280x720 screen's short
+  // throws (200 to 500 px, a 0.3 to 0.7 s flight at 700 px/s) still hang 0.6 to 0.85 s.
+  mega: { ms: 850, arc: 0.19, arcMaxPx: 220, floorPxS: 350 },
 };
 
 /**

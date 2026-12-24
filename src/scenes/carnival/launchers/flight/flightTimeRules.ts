@@ -16,11 +16,12 @@ export function flightOf(id: LauncherId): FlightRow {
   return FLIGHT_BY_PAYLOAD[id] ?? FLIGHT_BY_PAYLOAD.bomb;
 }
 
-/** The speed, px/s, that covers `dist` px in the payload's flight time: floored and capped. */
+/** The speed, px/s, that covers `dist` px in the payload's flight time: floored (its own floor, if any) and capped. */
 export function boltSpeedPx(id: LauncherId, dist: number): number {
-  const s = flightOf(id).ms / 1000;
-  const natural = Math.max(0, dist) / s;
-  return Math.min(FLIGHT_SPEED.capPxS, Math.max(FLIGHT_SPEED.floorPxS, natural));
+  const row = flightOf(id);
+  const natural = Math.max(0, dist) / (row.ms / 1000);
+  const floor = row.floorPxS ?? FLIGHT_SPEED.floorPxS;
+  return Math.min(FLIGHT_SPEED.capPxS, Math.max(floor, natural));
 }
 
 /** The same as a multiple of `BOLT_SPEED` (what `Bolt.speed` holds). */

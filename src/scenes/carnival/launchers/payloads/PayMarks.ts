@@ -19,16 +19,16 @@ const MARKS = {
   /** Dashes of the outer rings, and of the mega's breathing ring. */
   faintDashes: 22,
   bigDashes: 36,
-  faintAlpha: 0.38,
+  faintAlpha: 0.5,
   bigAlpha: 0.62,
   /** The mega's ring swells and settles this much, this many times a second. */
   pulse: 0.06,
   pulseHz: 1.6,
-  /** The lane's dots: their radius and gap, px, and how many a side at most (half as many on a slow phone). */
-  laneDotPx: 2.8,
-  laneGapPx: LOW_POWER ? 48 : 24,
-  laneDots: LOW_POWER ? 16 : 32,
-  laneAlpha: 0.75,
+  /** The lane's dots: their radius and gap, px, and how many a side at most (fewer on a slow phone). */
+  laneDotPx: 3.6,
+  laneGapPx: LOW_POWER ? 30 : 22,
+  laneDots: LOW_POWER ? 26 : 36,
+  laneAlpha: 0.9,
 } as const;
 
 export class PayMarks {
@@ -53,8 +53,11 @@ export class PayMarks {
     const tint = hot ? COLOUR.sunnyGold : 0xffffff;
     const faint = MARKS.faintAlpha * alpha;
     if (m.kind === 'roller') return this._laneDots(m.from, m.to, m.half, tint, alpha);
-    if (m.kind === 'cluster')
+    if (m.kind === 'cluster') {
+      // Its own splash as a plain ring (a lock hides the reticle's), its bomblets' reach faint around it.
+      this._ring(this._big, m.x, m.y, m.inner, MARKS.bigDashes, MARKS.bigAlpha * alpha, tint);
       return this._ring(this._outer, m.x, m.y, m.outer, MARKS.faintDashes, faint, tint);
+    }
     // The mega's ring breathes: it swells and brightens, then settles (still on a slow phone: no swell).
     const wave = Math.sin((this._scene.time.now / 1000) * Math.PI * 2 * MARKS.pulseHz);
     const swell = LOW_POWER ? 1 : 1 + MARKS.pulse * wave;
