@@ -27,7 +27,17 @@ export interface BigTier {
 }
 
 export const BIG_TIERS: readonly BigTier[] = [
-  // The first three worlds: one lunge a fight, a long clear wind-up, no fast shot.
+  // World 1, the taster: no big attack at all (no heart can be lost to the boss there).
+  {
+    upTo: 1,
+    lungeMs: 1400,
+    fastMs: 0,
+    firstAtMs: 8000,
+    cooldownMs: 99000,
+    max: 0,
+    pattern: ['lunge'],
+  },
+  // Worlds 2 and 3: one lunge a fight, a long clear wind-up, no fast shot.
   {
     upTo: 3,
     lungeMs: 1400,

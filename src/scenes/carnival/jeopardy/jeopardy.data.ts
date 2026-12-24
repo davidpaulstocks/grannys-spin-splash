@@ -46,13 +46,22 @@ export interface WorldTier {
   readonly aimed: readonly [number, number, number];
 }
 
+/**
+ * Jeopardy rises one notch a world (PFT pass plan 0.1): world 1 never aims at Granny (and cannot knock
+ * her out, `KEEP_LAST_HEART_UP_TO`); world 2 aims from his first phase; world 3's bombs come faster;
+ * world 4 on adds the full guard and his patience (`bosses/rubberBand.data.ts`).
+ */
 export const WORLD_TIERS: readonly WorldTier[] = [
-  { upTo: 1, telegraphS: 1.4, speed: 0.7, aimed: [0, 1, 1] },
-  { upTo: 3, telegraphS: 1.2, speed: 0.8, aimed: [1, 1, 1] },
+  { upTo: 1, telegraphS: 1.4, speed: 0.7, aimed: [0, 0, 0] },
+  { upTo: 2, telegraphS: 1.2, speed: 0.8, aimed: [1, 1, 1] },
+  { upTo: 3, telegraphS: 1.12, speed: 0.85, aimed: [1, 1, 1] },
   { upTo: 8, telegraphS: 1.05, speed: 0.9, aimed: [1, 1, 1] },
   { upTo: 16, telegraphS: 0.9, speed: 1.0, aimed: [1, 1, 2] },
   { upTo: 25, telegraphS: 0.8, speed: 1.1, aimed: [1, 2, 2] },
 ];
+
+/** Up to this world (1-based) Granny's last heart is never taken: no knock-out in the taster world. */
+export const KEEP_LAST_HEART_UP_TO = 1;
 
 /** Warning is never shorter than this, s, whatever the tier or gentle mode says. */
 export const MIN_TELEGRAPH_S = 0.75;

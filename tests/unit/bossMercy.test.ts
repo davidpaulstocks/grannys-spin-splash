@@ -63,11 +63,11 @@ describe('the boss mercy (pure rules)', () => {
     expect(MERCY.staggerMs).toBeGreaterThanOrEqual(1000);
   });
 
-  it('the nearly-beaten look shows at or under a quarter, only while he fights and still has health', () => {
-    expect(FINISH.share).toBe(0.25);
-    expect(nearlyBeaten(0.25, true)).toBe(true);
+  it('the nearly-beaten look shows at or under 40%, only while he fights and still has health', () => {
+    expect(FINISH.share).toBe(0.4);
+    expect(nearlyBeaten(0.4, true)).toBe(true);
     expect(nearlyBeaten(0.1, true)).toBe(true);
-    expect(nearlyBeaten(0.26, true)).toBe(false);
+    expect(nearlyBeaten(0.41, true)).toBe(false);
     expect(nearlyBeaten(0.1, false)).toBe(false);
     expect(nearlyBeaten(0, true)).toBe(false);
     expect(bossShare(3, 12)).toBe(0.25);

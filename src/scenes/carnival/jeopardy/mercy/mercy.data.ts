@@ -16,9 +16,9 @@ export const MERCY = {
   popScale: 2.6,
 } as const;
 
-/** The "nearly beaten" look of a villain at or under this health share. */
+/** The "nearly beaten" look of a villain at or under this health share (from 40%: the finish is in sight sooner; PFT pass plan, bet A). */
 export const FINISH = {
-  share: 0.25,
+  share: 0.4,
   /** Dizzy stars circling over his head: how many, how far out (share of his size), turns a second. */
   stars: 3,
   starOrbit: 0.32,

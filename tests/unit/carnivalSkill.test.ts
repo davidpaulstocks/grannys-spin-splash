@@ -162,14 +162,23 @@ describe('the pull hint', () => {
 describe('the boss fight model: tapping works but is slow, a drawn-back player wins in a fair time', () => {
   const launchers: LauncherId[] = ['bomb', 'piercer', 'rapid', 'triple'];
 
-  it('tap-spam takes 2.5 to 4 times as long as a skilled player on every boss and launcher', () => {
-    for (const place of PLACES)
+  it('tap-spam takes 2.5 to 4 times as long as a skilled player on every boss past the rubber band (world 9 on)', () => {
+    for (const place of PLACES.slice(8))
       for (const l of launchers) {
         const skilled = fightBoss(place, SKILLED, l);
         const spam = fightBoss(place, TAP_SPAMMER, l);
         const ratio = spam.ms / skilled.ms;
         expect(ratio, `${place} ${l} ratio ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(2.5);
         expect(ratio, `${place} ${l} ratio ${ratio.toFixed(2)}`).toBeLessThanOrEqual(4);
+      }
+  });
+
+  it('inside the rubber band (worlds 1 to 8) tapping faster never beats a skilled player by much', () => {
+    for (const place of PLACES.slice(0, 8))
+      for (const l of launchers) {
+        const skilled = fightBoss(place, SKILLED, l);
+        const spam = fightBoss(place, TAP_SPAMMER, l);
+        expect(spam.ms, `${place} ${l}`).toBeGreaterThanOrEqual(skilled.ms * 0.85);
       }
   });
 
@@ -186,7 +195,14 @@ describe('the boss fight model: tapping works but is slow, a drawn-back player w
   });
 
   it('a tap-spammer can still win, faces more aimed bombs, and earns less gold a second but not drastically', () => {
-    for (const place of PLACES) {
+    // Inside the rubber band (worlds 1 to 8) the fights are about as long, so only the rules hold there.
+    for (const place of PLACES.slice(0, 8)) {
+      const spam = fightBoss(place, TAP_SPAMMER);
+      expect(spam.ms).toBeLessThan(60000);
+      expect(spam.countered).toBe(0);
+      expect(spam.bigLanded).toBe(spam.big);
+    }
+    for (const place of PLACES.slice(8)) {
       const skilled = fightBoss(place, SKILLED);
       const spam = fightBoss(place, TAP_SPAMMER);
       expect(spam.ms).toBeLessThan(300000);
@@ -207,7 +223,8 @@ describe('the boss fight model: tapping works but is slow, a drawn-back player w
 
 describe('big attacks (lunge and fast shot)', () => {
   it('escalates by world: one lunge a fight in the first three, fast shots and more later, cooldowns of 6 s or more', () => {
-    const first = bigTierFor(1);
+    expect(bigTierFor(1).max).toBe(0);
+    const first = bigTierFor(2);
     expect(first.max).toBe(1);
     expect(first.fastMs).toBe(0);
     expect(first.pattern).toEqual(['lunge']);

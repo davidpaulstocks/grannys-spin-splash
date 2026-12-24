@@ -63,8 +63,10 @@ export const RELOAD_BUFFER_MS = 160;
 
 /** The boss's guard. */
 export const GUARD = {
-  /** After each of his attacks leaves, his weak point is open this long, ms: the first three bosses longer. */
-  openMsFirst: [1700, 1650, 1600] as readonly number[],
+  /** After each of his attacks leaves, his weak point is open this long, ms: the first three bosses longer (world 3: 3 s a cycle). */
+  openMsFirst: [1700, 1650, 3000] as readonly number[],
+  /** Up to this world (1-based) his weak point is never covered: no guard, no "tink" (PFT pass plan, bet A). */
+  alwaysOpenUpTo: 2,
   openMs: 1500,
   /** A quick lob on the guarded boss goes "tink": this share of what it would do (a sliver). */
   tink: 0.2,
