@@ -10,6 +10,7 @@
 import Phaser from 'phaser';
 
 import { LOW_POWER } from '../../../config';
+import { lightFx } from '../../../systems/lightFx';
 import { rarityColour } from '../../../ui/gunRarity';
 import { bakeGraphics, BAKED_SCALE } from '../../../utils/bake';
 import { view } from '../../../utils/view';
@@ -121,7 +122,7 @@ class EngineFx {
       for (let i = 0; i < puffs; i++)
         this._one(FX_ART.puff, at, L.smoke, 0.8, 2.2, L.smokeMs, 0.55, { x: (i - 1) * 30, y: -40 });
     }
-    if (fx === 'glow' && !LOW_POWER) this._edges(tier);
+    if (fx === 'glow' && !lightFx()) this._edges(tier);
   }
 
   /** The screen's left and right edges glow in the tier's colour and fade. */

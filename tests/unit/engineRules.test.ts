@@ -28,10 +28,19 @@ const specOf = (id: string, rarity: (typeof ROWS)[number]['rarity']) =>
   launcherFor({ id, rarityRank: RARITY_ORDER.indexOf(rarity), powerRating: 300 });
 
 describe('the eng arm', () => {
-  it('is off unless forced in a test-link build', () => {
-    expect(resolveEngArm('', true)).toBe('off');
+  it('is on by default in every build, the plain build included', () => {
+    expect(resolveEngArm('', true)).toBe('on');
+    expect(resolveEngArm('', false)).toBe('on');
+    expect(resolveEngArm('?arm=eng:off', false)).toBe('on');
+  });
+  it('is a kill switch in a test-link build', () => {
+    expect(resolveEngArm('?arm=eng:off', true)).toBe('off');
     expect(resolveEngArm('?arm=eng:on', true)).toBe('on');
-    expect(resolveEngArm('?arm=eng:on', false)).toBe('off');
+  });
+  it('with its default forced off behaves as the old off-by-default arm', () => {
+    expect(resolveEngArm('', true, false)).toBe('off');
+    expect(resolveEngArm('?arm=eng:on', true, false)).toBe('on');
+    expect(resolveEngArm('?arm=eng:on', false, false)).toBe('off');
   });
 });
 

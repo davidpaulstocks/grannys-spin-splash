@@ -1,16 +1,17 @@
 /**
  * A splash on a friendly singer: its note joins the band, it pays (at least the hit's own coins), a drop
- * of its row fills over its head, and enough splashes drench it into song for the big prize. A splash on
- * one already singing still pays the hit's coins and shows them (no splash may do nothing).
+ * of its row empties over its head, and enough splashes drench it into song for the big prize, after
+ * which it whirls, corks or cartwheels straight off the stage (`impact/singerSendOff.ts`).
  */
 
 import { COLOUR } from '../../utils/colour';
-import { DRENCH_BONUS, DRENCH_POSE_MS } from './carnival.data';
+import { DRENCH_BONUS } from './carnival.data';
 import { goldMultiplier } from './carnivalRules';
 import type { CarnivalTarget } from './CarnivalTarget';
 import type { HitCtx } from './CarnivalHits';
 import { floatPaid } from './hitpay/hitPayRules';
 import { softHitGold } from './splashRules';
+import { sendSingerOff } from './impact/singerSendOff';
 
 const WORDS = ['La!', 'Fa la!', 'Do re mi!'];
 
@@ -38,9 +39,6 @@ export function singerHit(
   if (t.hp > 0) return;
   t.drenched = true;
   c.state.drenches++;
-  if (t.tf) t.tf.onCrown = (x, y) => c.fx.confetti(x, y, 2);
-  t.m.life = t.m.age + DRENCH_POSE_MS / 1000;
-  t.m.leaving = false;
   const bonus = pay(Math.round(DRENCH_BONUS * goldMultiplier(c.combo.chain)), t.x, t.y);
   floatPaid(c.fx, t.x, t.y - t.size * 0.25, bonus, '#FFC93C', true);
   c.fx.confetti(t.x, t.y, 30);
@@ -49,4 +47,6 @@ export function singerHit(
   c.audio.accent('cheer');
   bigFreeze();
   c.fx.kick();
+  // Its last drop is empty: it leaves the stage now, in a dramatic exit (never posing under an empty row).
+  sendSingerOff(c, t);
 }

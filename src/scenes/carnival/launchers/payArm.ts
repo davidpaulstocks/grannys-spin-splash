@@ -1,7 +1,7 @@
 /**
  * Whether the payload program is on for this page (`resolvePayArm` in `systems/btFactors.ts`), worked
  * out once per address: flight by time, the volley, cluster, roller and mega payloads, and slow engines
- * that hit wide. Off by default; `?arm=pay:on` in a test-link build. Pure rules never read it: they take
+ * that hit wide. On by default in every build; `?arm=pay:off` in a test-link build switches it off. Pure rules never read it: they take
  * a `pay` flag, and the scene's pieces pass this in.
  */
 
@@ -10,7 +10,7 @@ import { TEST_LINKS_ENABLED, pageSearch } from '../../../systems/testSave';
 
 const _cache = new Map<string, boolean>();
 
-/** True when `?arm=pay:on` is forced in a test-link build. */
+/** True unless `?arm=pay:off` is forced in a test-link build. */
 export function payOn(): boolean {
   const search = pageSearch();
   let on = _cache.get(search);

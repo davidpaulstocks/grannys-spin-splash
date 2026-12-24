@@ -8,6 +8,7 @@
 import type Phaser from 'phaser';
 
 import { LOW_POWER } from '../../../../config';
+import { lightFx } from '../../../../systems/lightFx';
 import { BAKED_SCALE } from '../../../../utils/bake';
 import { BOLT_RADIUS } from '../../carnival.data';
 import type { Bolt, Hittable } from '../../controls/fire.types';
@@ -71,7 +72,7 @@ export class RollerFx {
     }
     if (b.left > 0.5) return true;
     this._splash(b, x, y, things, tint, r.endSplash, true);
-    if (r.endShake > 0 && !LOW_POWER)
+    if (r.endShake > 0 && !lightFx())
       this._scene.cameras.main.shake(SHAKE_MS, r.endShake * SHAKE_PER_UNIT);
     b.roll = null;
     return false;

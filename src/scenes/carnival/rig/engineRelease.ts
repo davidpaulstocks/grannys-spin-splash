@@ -1,11 +1,11 @@
 /**
  * A launcher's release, beyond its motion and sound: the camera knock (today's with the `eng` arm off;
- * the engine's, by class, with it; none on a slow phone) and, under the arm, the engine's effect
+ * the engine's, by class, with it; none on a phone or in the light mode) and, under the arm, the engine's effect
  * (`ENGINE_FX`), drawn by `EngineFx.ts`, which registers itself here when the rig is loaded. Free of
  * Phaser, so the sling's control can call it and still be unit-tested.
  */
 
-import { LOW_POWER } from '../../../config';
+import { lightFx } from '../../../systems/lightFx';
 import { view } from '../../../utils/view';
 import { engOn } from '../launchers/engArm';
 import { ENGINE_FX, type ReleaseFx } from '../launchers/engineMotion.data';
@@ -51,7 +51,7 @@ export function playEngineRelease(
 ): void {
   const eng = engOn();
   const { engine, scale } = engineOf(gunId);
-  if (!LOW_POWER) {
+  if (!lightFx()) {
     // The camera's zoom is the render scale, which Phaser's shake travel grows with (knockFor).
     const cam = scene.cameras.main;
     const k = knockFor(power, eng ? engineFeel(engine, scale).camera : null, cam.zoom);

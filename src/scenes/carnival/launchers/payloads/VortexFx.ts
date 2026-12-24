@@ -9,6 +9,7 @@
 import type Phaser from 'phaser';
 
 import { LOW_POWER } from '../../../../config';
+import { lightFx } from '../../../../systems/lightFx';
 import { BAKED_SCALE } from '../../../../utils/bake';
 import type { Bolt, Hittable } from '../../controls/fire.types';
 import { cleanOff, holdable, laterBolt, type HitAt } from './areaHit';
@@ -127,7 +128,7 @@ export class VortexFx {
     w.taken.clear();
     // Its centre splashes too (never again on one it has just hit).
     if (bolt) this._splash(bolt, w.cx, w.cy, things, w.tint, VORTEX.burstPx, true);
-    if (!LOW_POWER) this._scene.cameras.main.shake(SHAKE_MS, SHAKE);
+    if (!lightFx()) this._scene.cameras.main.shake(SHAKE_MS, SHAKE);
     playPaySound('vortexBurst', w.cx);
     w.on = false;
     w.bolt = null;

@@ -31,9 +31,8 @@ export const WAVE_BURST_BASE = 4;
 export const OPENING_BURST = 3;
 /** Singing characters on the wall at once (from SINGER_FROM_MS), and the wait before one replaces a lost one. */
 export const SINGER_FROM_MS = 15000;
-/** Hits that drench a singer (its showpiece), the gold that pays, and how long the pose lasts, ms. */
+/** The gold a drenched singer pays (it then leaves the stage at once: `impact/singerSendOff.ts`). */
 export const DRENCH_BONUS = 120;
-export const DRENCH_POSE_MS = 6500;
 /** Singers at the showpiece needed for the whole band to play the tune. */
 export const SINGERS_FOR_TUNE = 3;
 export const INSTRUMENT_SLOTS = 3;

@@ -28,13 +28,22 @@ import {
 import type { LauncherId } from '../../src/scenes/carnival/launchers/launcher.types';
 
 describe('the pay arm', () => {
-  it('is off unless a test link forces it on', () => {
-    expect(resolvePayArm('', true)).toBe('off');
-    expect(resolvePayArm('?verb=carnival', true)).toBe('off');
+  it('is on by default in every build, the plain build included', () => {
+    expect(resolvePayArm('', true)).toBe('on');
+    expect(resolvePayArm('?verb=carnival', true)).toBe('on');
+    expect(resolvePayArm('', false)).toBe('on');
+    // A plain build never reads the address, so it cannot be switched off there.
+    expect(resolvePayArm('?verb=carnival&arm=pay:off', false)).toBe('on');
+  });
+  it('is a kill switch in a test-link build', () => {
+    expect(resolvePayArm('?verb=carnival&arm=pay:off', true)).toBe('off');
+    expect(resolvePayArm('?arm=juice:off,pay:off', true)).toBe('off');
     expect(resolvePayArm('?verb=carnival&arm=pay:on', true)).toBe('on');
-    expect(resolvePayArm('?arm=juice:off,pay:on', true)).toBe('on');
-    // A plain build never reads the address.
-    expect(resolvePayArm('?verb=carnival&arm=pay:on', false)).toBe('off');
+  });
+  it('with its default forced off behaves as the old off-by-default arm', () => {
+    expect(resolvePayArm('', true, false)).toBe('off');
+    expect(resolvePayArm('?verb=carnival&arm=pay:on', true, false)).toBe('on');
+    expect(resolvePayArm('?verb=carnival&arm=pay:on', false, false)).toBe('off');
   });
 });
 
