@@ -82,3 +82,12 @@ Known traps (from the padlock and the launchers): an edit often returns brown ou
 - Medals (R4) and the pass (R5, R6): draw `frame_<metal>` then `disc_<id>` at `MEDAL_DISC_AT`, scaled so the disc spans `MEDAL_DISC_SHARE` of the frame. A medal sticker is the same two pictures in a container.
 - The HUD's icon: `pass_<rank>` in place of the baked fanned cards, same height; the promotion's ring takes its colour from the metal as now.
 - Nothing is fetched before the first press: the pictures are asked for when the Carnival's late chunk arrives, the stickers first.
+
+## 6. Agreed with the progress engineer (2026-12-24)
+
+The engineer who built the stickers, the hoard and the win card (R0 to R3, on `main` at 894df4ee; the medals, the rank and the pass, R4 to R6, are not built) read this contract and answered:
+
+- **Sizes hold.** A sticker is 150 px tall upright and 130 px sideways and never draws bigger (it shrinks to 0.3 of that as it flies home); the medal row is about 96 px; the HUD's pass is about 44 px. One bigger use: the pass's large badge at the top of the pass may reach about 200 px on an upright tablet 1040 wide. So the pass is cut twice: `pass_<rank>.webp` at 160 px tall for play, and `pass_<rank>_big.webp` at 360 px tall, fetched only when the pass is opened.
+- **Tiers as metals fit** the medal table, and gold for a one-tier medal is right. The promotion ring is a baked ring tinted in the new metal's colour, so `medalArt.data.ts` also carries `MEDAL_METAL_HEX`: one colour for each of bronze, silver, gold, gem, crown and star, sampled by the cutter from the frames' rings. No separate ribbon, glow or tintable white picture is needed.
+- **The stickers are wired by an engineer of the launcher program**, keeping the baked fallback. `progress/stickers/stickerArt.ts` exports `bakeSticker(scene, art)`, which returns a texture key: it returns the painted key once that texture exists, with the picture's height, and `StickerStage._place` scales by that height (today it scales by `BAKED_SCALE * h / (STICKER_R * 2)`: the one line that changes). The baked sticker already has an ink-rimmed cream plate, so the cutter's cream border matches it.
+- The hoard's chest (the purse's `chest_icon` and `chest_1` to `chest_5`) and the win card's flag and stars are used as they are; none needs painting.
