@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -12,6 +12,21 @@ const BAND_ENGINES: readonly string[] = ['sling', 'wrist', 'crossbow', 'ballista
 const ROOT = 'public/sprites/launchers';
 const entries = Object.entries(NEW_LAUNCHER_ART);
 const rows = new Map(LAUNCHER_CATALOG.map((r) => [r.id, r]));
+
+/**
+ * Launchers whose own painted net or sling is the pouch (the Goal Getter's goal net): the kit's design
+ * (`noBand` in tools/launcherkit/specs.json) paints it in every rig frame, so no band is tied in code
+ * and the shot rides the frames' seats like a cup's.
+ */
+const OWN_POUCH = new Set(
+  (
+    JSON.parse(readFileSync('tools/launcherkit/specs.json', 'utf8')) as {
+      launchers: { id: string; noBand?: boolean }[];
+    }
+  ).launchers
+    .filter((spec) => spec.noBand === true)
+    .map((spec) => spec.id),
+);
 
 /** Every share an entry holds (each must lie between 0 and 1). */
 function sharesOf(art: NewLauncherArt): number[] {
@@ -70,10 +85,16 @@ describe('the new launcher art (tools/launcherkit, passed the identity gate)', (
     }
   });
 
-  it('ties a band only on a band engine, and always on one', () => {
+  it('ties a band only on a band engine, and always on one whose pouch is not its own painted net', () => {
     for (const [id, art] of entries) {
-      const band = BAND_ENGINES.includes(rows.get(id)?.engine ?? '');
+      const band = BAND_ENGINES.includes(rows.get(id)?.engine ?? '') && !OWN_POUCH.has(id);
       expect(art.ties !== null, id).toBe(band);
+    }
+  });
+
+  it('lets only a band engine carry its shot in a painted net of its own', () => {
+    for (const id of OWN_POUCH) {
+      expect(BAND_ENGINES, id).toContain(rows.get(id)?.engine ?? '');
     }
   });
 });

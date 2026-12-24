@@ -110,6 +110,29 @@
     "ties": null,
     "top": 0.0
   },
+  "cricket_bat_blaster": {
+    "ammo": true,
+    "aspect": 0.765,
+    "cardAspect": 1.111,
+    "cup": 0.256,
+    "frames": 3,
+    "kb": {
+      "a": 29.9,
+      "ammo": 9.9,
+      "b": 30.6,
+      "c": 31.4,
+      "card": 31.4,
+      "hero": 61.2
+    },
+    "seat": [0.499, 0.035],
+    "seats": [
+      [0.499, 0.035],
+      [0.499, 0.035],
+      [0.499, 0.035]
+    ],
+    "ties": null,
+    "top": 0.0
+  },
   "giraffe_flinger": {
     "ammo": true,
     "aspect": 0.695,
@@ -145,6 +168,29 @@
       [0.802, 0.318],
       [0.098, 0.71],
       [0.928, 0.174]
+    ],
+    "ties": null,
+    "top": 0.0
+  },
+  "goal_getter": {
+    "ammo": true,
+    "aspect": 0.844,
+    "cardAspect": 1.05,
+    "cup": 0.34,
+    "frames": 3,
+    "kb": {
+      "a": 29.1,
+      "ammo": 9.3,
+      "b": 34.2,
+      "c": 26.9,
+      "card": 31.6,
+      "hero": 102.1
+    },
+    "seat": [0.5, 0.34],
+    "seats": [
+      [0.5, 0.34],
+      [0.5, 0.66],
+      [0.5, 0.2]
     ],
     "ties": null,
     "top": 0.0
@@ -464,13 +510,14 @@
     "top": 0.102
   },
   "strike_popper": {
-    "ammo": false,
+    "ammo": true,
     "aspect": 0.792,
     "cardAspect": 1.194,
     "cup": 0.247,
     "frames": 3,
     "kb": {
       "a": 29.9,
+      "ammo": 4.7,
       "b": 30.3,
       "c": 34.0,
       "card": 28.4,
@@ -558,13 +605,14 @@
     "top": 0.0
   },
   "windup_zapper": {
-    "ammo": false,
+    "ammo": true,
     "aspect": 0.746,
     "cardAspect": 1.408,
     "cup": 0.302,
     "frames": 3,
     "kb": {
       "a": 33.8,
+      "ammo": 9.7,
       "b": 32.7,
       "c": 34.8,
       "card": 31.0,
