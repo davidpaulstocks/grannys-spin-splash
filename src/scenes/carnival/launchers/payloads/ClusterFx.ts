@@ -7,9 +7,10 @@
 
 import type Phaser from 'phaser';
 
+import { waterSound } from '../../../../audio/WaterSound';
 import { LOW_POWER } from '../../../../config';
 import { BAKED_SCALE } from '../../../../utils/bake';
-import { view } from '../../../../utils/view';
+import { DESIGN_WIDTH, view } from '../../../../utils/view';
 import type { Bolt, Hittable } from '../../controls/fire.types';
 import { playBottom } from '../../playArea';
 import { WATER_ART } from '../../water/waterTextures';
@@ -131,6 +132,8 @@ export class ClusterFx {
       s.img.setVisible(false);
       if (s.bolt) this._splash(s.bolt, s.x1, s.y1, things, s.tint, s.splash, false);
       this._ring(s.x1, s.y1, s.splash, s.tint);
+      // A small splash each (the water layer spaces them out, so a burst patters rather than roars).
+      waterSound.splash((s.x1 / DESIGN_WIDTH) * 2 - 1);
     }
     for (const r of this._rings) {
       if (r.t <= 0) continue;

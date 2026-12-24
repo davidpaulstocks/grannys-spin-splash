@@ -24,10 +24,10 @@ const MARKS = {
   /** The mega's ring swells and settles this much, this many times a second. */
   pulse: 0.06,
   pulseHz: 1.6,
-  /** The lane's dots: their radius and gap, px, and how many a side at most. */
+  /** The lane's dots: their radius and gap, px, and how many a side at most (half as many on a slow phone). */
   laneDotPx: 2.8,
-  laneGapPx: 24,
-  laneDots: 32,
+  laneGapPx: LOW_POWER ? 48 : 24,
+  laneDots: LOW_POWER ? 16 : 32,
   laneAlpha: 0.75,
 } as const;
 
