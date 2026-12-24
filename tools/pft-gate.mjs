@@ -106,6 +106,8 @@ async function runConfig(browser, cfg) {
     await sleep(2000);
   }
   const log = JSON.parse(await evalJs('JSON.stringify(window.__pftGateLog)'));
+  if (process.env.GATE_DUMP) console.log('STATE', await evalJs('(()=>{const s=window.__carnivalScene;const c=(o)=>{try{return JSON.stringify(o)}catch(e){return String(e)}};return c(s.debug().state())+" cage="+c(Object.keys(s._cage||{}))+" win="+c(Object.keys(s._win||{}))+" mode="+s.state.mode+" paused="+s.scene.isPaused()+" boss="+!!s._boss})()'));
+  writeFileSync(join(tmpdir(), `gate-timeline-${cfg.name}.json`), JSON.stringify(log.ticks.filter((_, i) => i % 10 === 0).map((k) => [k.t, k.place, k.mode, k.loading, k.boss, k.targets, k.wave, k.locks])));
   await browser.send('Target.closeTarget', { targetId });
   await browser.send('Target.disposeBrowserContext', { browserContextId });
   return { log, consoleErrors };
