@@ -20,13 +20,8 @@ import type { PurseLink } from '../purse/purseLink';
 import { worldNumber } from '../jeopardy/jeopardyRules';
 import { activeJeopardy } from '../jeopardy/jeopardyRuntime';
 import type { LauncherPrize } from '../prize/LauncherPrize';
-import {
-  NO_PRIZES,
-  nextLauncherId,
-  prizesOwed,
-  withPrize,
-  type PrizeCount,
-} from '../prize/prizeRules';
+import { NO_PRIZES, prizesOwed, type PrizeCount } from '../prize/prizeRules';
+import { commitPurchase, shopNextLauncher } from './shopNext';
 import { bankGold } from './bank';
 import { PADLOCK_COINS, VILLAIN_COINS } from './launcherEconomy.data';
 import {
@@ -130,7 +125,7 @@ export class LauncherShop {
     if (s.gold > this._lastGold) this._lastGain = now;
     this._lastGold = s.gold;
     const owned = saveManager.load().unlockedGuns;
-    const next = nextLauncherId(owned, LADDER);
+    const next = shopNextLauncher(owned, LADDER);
     this._bursts(next);
     this._villain(next);
     const price = next ? priceOf(next, view.portrait) : 0;
@@ -247,21 +242,18 @@ export class LauncherShop {
     fx.confetti(at.x, at.y, 16);
   }
 
-  /** The purchase: the gold goes, the launcher is owned and in hand in the save, and its show starts. */
+  /** The purchase: the gold goes, the launcher is owned and in hand in the save (one write), and its show starts. */
   private _buy(id: string, price: number, open?: Opening): void {
     const p = this._h.pieces;
     const s = p.state;
-    s.gold = Math.max(0, s.gold - price);
+    // Never charged for one owned already: gold, owned and in her hands are written together or not at all.
+    const done = commitPurchase(saveManager.load(), id, price, s.gold);
+    if (!done) return void console.warn(`[shop] not bought ${id} (owned, or short of ${price})`);
+    s.gold = done.gold;
     this._lastGold = s.gold;
     this._fullAt = -1;
     affordSession.bought(open?.by === 'tap');
-    const before = saveManager.load();
-    // She always holds the best launcher she owns: one bought below the one in her hands (an older
-    // save with a gap in its ladder) is owned, not put in her hands.
-    const upgrade = LADDER.indexOf(id) > LADDER.indexOf(before.selectedGunId);
-    const after = withPrize(before, id);
-    const held = upgrade ? after : { ...after, selectedGunId: before.selectedGunId };
-    saveManager.save({ ...held, carnivalGold: Math.floor(s.gold) });
+    saveManager.save(done.save);
     this._savedAt = p.scene.time.now;
     prizeWon();
     console.info(`[shop] bought ${id} for ${price}`);
@@ -272,7 +264,6 @@ export class LauncherShop {
     if (!open || !this.onUnlock) p.fx().coinsFromCounter(pic.x, pic.y, BUY.pourCoins);
     if (!open || !this.onUnlock) audioOrchestra.accent('golden');
     if (!this.purse?.bought(id, price, !!open && !!this.onUnlock)) this._bar.spend();
-    if (!upgrade) return;
     if (open && this.onUnlock) return this.onUnlock(id, open);
     if (open) return this._prize.present(id, open.at ?? pic, colour, rarityRank(id));
     p.scene.time.delayedCall(BUY.burstAtMs, () => {

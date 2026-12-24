@@ -24,7 +24,7 @@ import { BarMilestones } from './BarMilestones';
 import { BAR, MILESTONE, type NotchStep } from './shop.data';
 import { barLayout, coinPoint, fillCrop, type BarLayout } from './shopRules';
 import { launcherDef } from '../launchers/launcherDefs';
-import { showcaseKey } from '../launchers/art/showcase';
+import { nextPictureKey } from './nextPicture';
 
 /** The baked glow's radius (`carnivalArt`). */
 const GLOW_R = 120;
@@ -215,7 +215,8 @@ export class NextLauncherBar {
 
   /** The launcher's picture inside the ring: a dark shape, in colour from the bottom up to the gold's share. */
   private _picture(l: BarLayout, swell: number): void {
-    const key = this._id ? showcaseKey(this._id, (k) => this._scene.textures.exists(k)) : '';
+    // Never an empty ring: its own picture, fetched the first frame it is wanted, or a stand-in meanwhile.
+    const key = this._id ? nextPictureKey(this._scene, this._id) : '';
     if (!key || !this._scene.textures.exists(key) || this.nextIn <= 0) {
       this._pic.setVisible(false);
       this._picCol.setVisible(false);

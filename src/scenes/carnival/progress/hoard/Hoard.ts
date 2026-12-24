@@ -15,7 +15,7 @@ import { BAKED_SCALE } from '../../../../utils/bake';
 import { COLOUR } from '../../../../utils/colour';
 import { view } from '../../../../utils/view';
 import type { ExtrasHost } from '../../CarnivalExtras';
-import { nextLauncherId } from '../../prize/prizeRules';
+import { shopNextLauncher } from '../../shop/shopNext';
 import { PURSE_ART as PAINTED } from '../../purse/purseArt.data';
 import { LADDER, villainGold } from '../../shop/launcherEconomy';
 import type { LauncherShop } from '../../shop/LauncherShop';
@@ -107,7 +107,7 @@ export class Hoard {
     this._pollMs -= dtMs;
     if (this._pollMs <= 0 && !this._spent) {
       this._pollMs = TOTAL_POLL_MS;
-      const next = nextLauncherId(saveManager.load().unlockedGuns, LADDER);
+      const next = shopNextLauncher(saveManager.load().unlockedGuns, LADDER);
       this._total = villainGold(next, view.portrait, s.coinMul);
     }
     const boss = p.boss();

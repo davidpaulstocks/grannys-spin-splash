@@ -13,7 +13,7 @@ import { COLOUR, COLOUR_HEX } from '../../../../utils/colour';
 import { ART } from '../../carnivalArt';
 import { bakeCarnivalCoins } from '../../coins/carnCoinArt';
 import { claim, unclaim } from '../../controls/schemeTypes';
-import { showcaseKey } from '../../launchers/art/showcase';
+import { nextPictureKey } from '../nextPicture';
 import { RollingNumber } from '../../purse/RollingNumber';
 import { moneyText } from '../../purse/purseRules';
 import { CTA } from './cta.data';
@@ -178,7 +178,7 @@ export class BuyCta {
 
   /** The launcher in colour above the pill, once its picture is in. */
   private _picture(): void {
-    const key = showcaseKey(this._id, (k) => this._scene.textures.exists(k));
+    const key = nextPictureKey(this._scene, this._id); // its own once in, a stand-in meanwhile
     if (!key || !this._scene.textures.exists(key)) return void this._pic.setVisible(false);
     if (this._pic.texture.key !== key) this._pic.setTexture(key);
     const pill = pillSize();

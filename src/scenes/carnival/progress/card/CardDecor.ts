@@ -12,7 +12,7 @@ import type Phaser from 'phaser';
 import { saveManager } from '../../../../systems/SaveManager';
 import { BAKED_SCALE } from '../../../../utils/bake';
 import { view } from '../../../../utils/view';
-import { nextLauncherId } from '../../prize/prizeRules';
+import { shopNextLauncher } from '../../shop/shopNext';
 import { PriceTag } from '../../purse/PriceTag';
 import { PURSE_ART as PAINTED } from '../../purse/purseArt.data';
 import { LADDER, villainGold } from '../../shop/launcherEconomy';
@@ -96,7 +96,7 @@ export class CardDecorView implements CardDecor {
 
   /** The next villain's hoard: the overflowing chest and its gold (none when every launcher is owned). */
   private _buildHoard(ctx: CardContext): PriceTag | null {
-    const next = nextLauncherId(saveManager.load().unlockedGuns, LADDER);
+    const next = shopNextLauncher(saveManager.load().unlockedGuns, LADDER);
     const gold = villainGold(next, view.portrait, this._coinMul());
     if (gold <= 0 || !placeAt(ctx.index + 1)) return null;
     const s = this._card.spots;

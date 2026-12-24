@@ -25,7 +25,6 @@ import {
   PADLOCK_SHOW,
   PRIZE_ART_WAIT_MS,
   PRIZE_SHOW,
-  nextLaunchers,
   popScale,
   prizeBeat,
   skipTo,
@@ -34,6 +33,7 @@ import {
 import { launcherDef } from '../launchers/launcherDefs';
 import { isShowcaseArt, prizeWaitsFor, showcaseFit, showcaseKey } from '../launchers/art/showcase';
 import { CARNIVAL_LADDER } from '../launchers/catalogRules';
+import { shopNextLaunchers } from '../shop/shopNext';
 
 export interface PrizeHost {
   readonly scene: Phaser.Scene;
@@ -136,7 +136,7 @@ export class LauncherPrize {
     const owned = saveManager.load().unlockedGuns;
     fetchPrizeArt(this._h.scene, [
       ...this._queue.map((q) => q.id),
-      ...nextLaunchers(owned, LADDER, FETCH_AHEAD),
+      ...shopNextLaunchers(owned, LADDER, FETCH_AHEAD),
     ]);
   }
 

@@ -21,7 +21,7 @@ import type { ExtrasHost } from '../CarnivalExtras';
 import { bakeCarnivalCoins } from '../coins/carnCoinArt';
 import { launcherLayout, purseLayout } from '../hud/hudLayout';
 import type { LauncherPrize } from '../prize/LauncherPrize';
-import { nextLauncherId } from '../prize/prizeRules';
+import { shopNextLauncher } from '../shop/shopNext';
 import { LADDER, priceOf } from '../shop/launcherEconomy';
 import type { LauncherShop } from '../shop/LauncherShop';
 import { BAR } from '../shop/shop.data';
@@ -167,7 +167,7 @@ export class ShopPurse implements PurseLink {
     this._sinceCoin += dtMs;
     this._h.fx.counter = this.point();
     const owned = saveManager.load().unlockedGuns;
-    const next = nextLauncherId(owned, LADDER);
+    const next = shopNextLauncher(owned, LADDER);
     const aside = this._shop.steppedAside;
     this._fade = Math.min(1, Math.max(0, this._fade + ((aside ? -1 : 1) * dtMs) / BAR.fadeMs));
     // While it pays it stays, even for the last launcher (no next one to save for afterwards).
