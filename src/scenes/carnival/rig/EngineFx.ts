@@ -7,7 +7,7 @@
  * glow, fewer puffs). It registers its player with `engineRelease.ts` when the rig loads it.
  */
 
-import type Phaser from 'phaser';
+import Phaser from 'phaser';
 
 import { LOW_POWER } from '../../../config';
 import { rarityColour } from '../../../ui/gunRarity';
@@ -81,6 +81,8 @@ class EngineFx {
     if (!img) return;
     img
       .setTexture(key)
+      // Light adds (a flash brightens what is behind it); smoke and dust cover.
+      .setBlendMode(key === FX_ART.flash ? Phaser.BlendModes.ADD : Phaser.BlendModes.NORMAL)
       .setTint(tint)
       .setPosition(at.x, at.y)
       .setAlpha(alpha)
@@ -132,6 +134,7 @@ class EngineFx {
       const x = side < 0 ? view.left + wide / 2 : view.right - wide / 2;
       img
         .setTexture(FX_ART.edge)
+        .setBlendMode(Phaser.BlendModes.ADD)
         .setTint(tier)
         .setPosition(x, view.centreY)
         .setAlpha(FX_LOOK.edgeAlpha);
