@@ -37,6 +37,11 @@ export const RELOAD_MS: Readonly<Record<LauncherId, number>> = {
   lobber: 450,
   piercer: 450,
   rapid: 360,
+  // The four of the `pay` arm: a volley's whole row leaves (up to 560 ms) before the next, the mega is heavy.
+  volley: 600,
+  cluster: 450,
+  roller: 450,
+  mega: 600,
 };
 
 /** A press in the last this-many ms of a reload is kept and thrown the moment the pouch is full (never lost); earlier ones are ignored. */

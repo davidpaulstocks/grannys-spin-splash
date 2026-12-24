@@ -2,6 +2,8 @@
 
 import { LAUNCHER_CATALOG, builtPayloadOf } from './catalogRules';
 import type { Archetype, LauncherId } from './launcher.types';
+import { PAY_BUILT_PAYLOADS } from './payloads/payBuilt';
+import { PAY_ARCHETYPES } from './payloads/payloadArchetypes';
 
 export const ARCHETYPES: Readonly<Record<LauncherId, Archetype>> = {
   // Quick light pulls, a small fast bomb.
@@ -164,6 +166,8 @@ export const ARCHETYPES: Readonly<Record<LauncherId, Archetype>> = {
     puddleR: 0,
     shake: 2,
   },
+  // Thrown only with the `pay` arm on (payloads/payloadArchetypes.ts).
+  ...PAY_ARCHETYPES,
 };
 
 /**
@@ -175,6 +179,14 @@ export const LAUNCHER_BY_GUN: Readonly<Record<string, LauncherId>> = {
   pistol: 'bomb',
   hose: 'puddle',
   ...Object.fromEntries(LAUNCHER_CATALOG.map((r) => [r.id, builtPayloadOf(r.id)])),
+};
+
+/** The same with the `pay` arm on: a volley, cluster, roller or mega launcher throws its own payload. */
+export const LAUNCHER_BY_GUN_PAY: Readonly<Record<string, LauncherId>> = {
+  ...LAUNCHER_BY_GUN,
+  ...Object.fromEntries(
+    LAUNCHER_CATALOG.map((r) => [r.id, builtPayloadOf(r.id, PAY_BUILT_PAYLOADS)]),
+  ),
 };
 
 /** Rarity rank (common 0 .. ultimate 8) to a stage 0..3: how far up the ladder a blaster stands. */

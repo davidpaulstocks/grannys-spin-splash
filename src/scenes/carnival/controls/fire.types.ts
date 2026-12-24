@@ -51,6 +51,20 @@ export interface Bolt {
   trailAcc?: number;
   /** The throw it came from: a quick lob, a pull or a PERFECT (`skill/`); null for older paths. */
   shot?: Shot | null;
+  /**
+   * Payload traits, set only with the `pay` arm on (launchers/payloads/): the bomblets a cluster bursts
+   * into where it lands, a roller's roll, a mega's aftershock ring (px) and marker, and how much wider
+   * than its body it hits (a rolling ball bowls wide).
+   */
+  cluster?: { count: number; splash: number } | null;
+  roll?: RollState | null;
+  aftershock?: number;
+  mega?: boolean;
+  reachMul?: number;
+  /** It flies over everything while more than this many px of its way are left (a thrown roller, a mega). */
+  over?: number | null;
+  /** A slow engine's splash where the bolt ends, px. */
+  landSplash?: number;
   hits: Set<number>;
   /** The shot as it sat in the pouch or cup at release, for its flight to grow from (absent: no pull). */
   seated?: SeatedLook | undefined;
@@ -74,6 +88,17 @@ export interface HeldShot {
   readonly x: number;
   readonly y: number;
   readonly off: number;
+}
+
+/** A roller's state: in the air (it touches nothing) until its touchdown, then rolling the rest of its way. */
+export interface RollState {
+  air: boolean;
+  /** Its way from the touchdown to where it stops, px. */
+  rest: number;
+  /** Its splash and thump where it stops, and the splash on every thing it bowls. */
+  endSplash: number;
+  endShake: number;
+  bowl: number;
 }
 
 export interface FireHost {

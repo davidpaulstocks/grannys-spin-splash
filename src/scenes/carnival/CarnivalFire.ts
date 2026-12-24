@@ -17,7 +17,7 @@ import { applyLauncher } from './launchers/boltSetup';
 import { homedAngle, hopToNext } from './launchers/flightSteer';
 import { setBandLauncher } from './rig/band/bandLauncher';
 import { LauncherFx } from './launchers/LauncherFx';
-import { launcherFor } from './launchers/launcherRules';
+import { launcherInPlay } from './launchers/launcherInPlay';
 import { setHitCapStage } from './hitcap/hitCapRules';
 import type { LauncherSpec } from './launchers/launcher.types';
 import { BoltLook } from './projlook/BoltLook';
@@ -53,7 +53,7 @@ export class CarnivalFire {
   /** The equipped blaster's water colour. */
   bombTint = 0x4db3e5;
   /** The equipped blaster's launcher and the effects of its landings. */
-  launcher: LauncherSpec = launcherFor({ id: 'shark_soaker', rarityRank: 0, powerRating: 200 });
+  launcher: LauncherSpec = launcherInPlay({ id: 'shark_soaker', rarityRank: 0, powerRating: 200 });
   private _lfx: LauncherFx | null = null;
   /** How the bombs are drawn (the blaster's own baked bomb, its shadow, its wake). */
   private readonly _look: BoltLook;
@@ -119,13 +119,13 @@ export class CarnivalFire {
     const gun = launcherDef(gunId);
     if (!gun) return;
     const rarityRank = RARITY_ORDER.indexOf(gun.rarity);
-    this.launcher = launcherFor({ id: gun.id, rarityRank, powerRating: gun.powerRating });
+    this.launcher = launcherInPlay({ id: gun.id, rarityRank, powerRating: gun.powerRating });
     setHitCapStage(this.launcher.stage);
     setBandLauncher(gun.id);
     // The bomb's own tuned colour is also its splash's, so the two always match.
     this.bombTint = this._look.use({ ...gun, rarityRank });
     this._lfx?.destroy();
-    this._lfx = new LauncherFx(this._scene, this._host);
+    this._lfx = new LauncherFx(this._scene, this._host, this._bolts, (t) => this._tintFor(t));
     // A press under way when the launcher changes is read afresh with the new one (never left stuck).
     this.scheme.launcherChanged();
   }
@@ -238,7 +238,7 @@ export class CarnivalFire {
       const step = Math.min(b.left, BOLT_SPEED * dt * (b.speed ?? 1));
       const dx = Math.cos(b.angle) * step;
       const dy = Math.sin(b.angle) * step;
-      const reach = BOLT_RADIUS * b.size * (this.touch ? 1 : 0.8);
+      const reach = BOLT_RADIUS * b.size * (this.touch ? 1 : 0.8) * (b.reachMul ?? 1);
       let best: { h: Hittable; off: number; t: number } | null = null;
       for (const h of things) {
         if (b.hits.has(h.id) || boltSkips(b, h)) continue;
@@ -272,10 +272,10 @@ export class CarnivalFire {
           const tint = this._tintFor(b.tier);
           this.water?.miss(b.x, b.y, tint, b.size);
           this.onMiss?.(b.x, b.y);
-          this._lfx?.impact(b, b.x, b.y, things, tint);
+          const rolls = this._lfx?.impact(b, b.x, b.y, things, tint);
           if (b.floorBounce && b.ricochets > 0 && hopToNext(b, things, BOLT_OVERSHOOT))
             b.ricochets--;
-          else b.alive = false;
+          else b.alive = !!rolls;
         }
       }
       this.onStep?.(b.prevX, b.prevY, b.x, b.y, b.angle, b.size);

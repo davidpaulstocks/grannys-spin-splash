@@ -7,6 +7,8 @@ import { BAKED_SCALE } from '../../../utils/bake';
 import type { Bolt, FireHost, Hittable } from '../controls/fire.types';
 import { WATER_ART, bakeWaterArt } from '../water/waterTextures';
 import { inRadius, PUDDLE_TICK_S, type Spot } from './launcherRules';
+import { payOn } from './payArm';
+import { PayloadFx } from './payloads/PayloadFx';
 
 const RINGS = 6;
 const PUDDLES = 4;
@@ -44,10 +46,18 @@ function plain(h: Hittable): boolean {
 export class LauncherFx {
   private readonly _rings: Ring[];
   private readonly _zones: Zone[];
+  /** The `pay` arm's payloads (a cluster's bomblets, a roller's roll, a mega's marker); null with it off. */
+  private readonly _pay: PayloadFx | null;
 
+  /**
+   * Effects for the fire's bolts (`bolts`, its pool: the `pay` arm's payloads watch them from launch to
+   * landing) on `_scene`, hitting through `_host`; `tintFor` is a bolt's water colour by its tier.
+   */
   constructor(
     private readonly _scene: Phaser.Scene,
     private readonly _host: FireHost,
+    bolts: readonly Bolt[] = [],
+    tintFor: (tier: number) => number = () => 0xffffff,
   ) {
     bakeWaterArt(_scene);
     this._rings = Array.from({ length: RINGS }, () => ({
@@ -72,29 +82,53 @@ export class LauncherFx {
       tick: 0,
       bolt: null,
     }));
+    const splash = (
+      b: Bolt,
+      x: number,
+      y: number,
+      things: readonly Hittable[],
+      tint: number,
+      r: number,
+      ring: boolean,
+    ): void => this.splashAt(b, x, y, things, tint, r, ring);
+    this._pay = payOn() ? new PayloadFx(_scene, splash, bolts, tintFor) : null;
   }
 
-  /** The bomb `b` landed at (x, y) (on `hit` or on the floor): splash around it, leave a puddle, thump. */
-  impact(b: Bolt, x: number, y: number, things: readonly Hittable[], tint: number): void {
-    if ((b.splash ?? 0) > 0) this._splash(b, x, y, things, tint);
+  /**
+   * The bomb `b` landed at (x, y) (on `hit` or on the floor): splash around it, leave a puddle, thump;
+   * then what its payload does there. True when it lives on (the `pay` arm's roller rolls on).
+   */
+  impact(b: Bolt, x: number, y: number, things: readonly Hittable[], tint: number): boolean {
+    if ((b.splash ?? 0) > 0) this.splashAt(b, x, y, things, tint, b.splash ?? 0);
     if (b.puddle) this._puddle(b, x, y, tint);
     if (b.shake !== undefined && b.shake > 0 && !LOW_POWER)
       this._scene.cameras.main.shake(SHAKE_MS, b.shake * SHAKE_PER_UNIT);
+    return this._pay?.impact(b, x, y, things, tint) ?? false;
   }
 
-  private _splash(b: Bolt, x: number, y: number, things: readonly Hittable[], tint: number): void {
+  /** Hits the targets within `radius` of (x, y) for `b` (never one it has hit), and shows a ring there when `ring`. */
+  splashAt(
+    b: Bolt,
+    x: number,
+    y: number,
+    things: readonly Hittable[],
+    tint: number,
+    radius: number,
+    ring = true,
+  ): void {
     const spots: Spot[] = things.filter(plain).map((h) => ({ x: h.x, y: h.y, r: h.r, id: h.id }));
-    for (const s of inRadius(spots, x, y, b.splash ?? 0, b.hits)) {
+    for (const s of inRadius(spots, x, y, radius, b.hits)) {
       const h = things.find((q) => q.id === s.id);
       if (!h) continue;
       b.hits.add(h.id);
       this._host.onHit(h, b, Math.hypot(s.x - x, s.y - y), h.x, h.y);
     }
-    const ring = this._rings.find((r) => r.t <= 0) ?? this._rings[0];
     if (!ring) return;
-    ring.t = RING_LIFE_S;
-    ring.radius = b.splash ?? 0;
-    ring.img.setPosition(x, y).setTint(tint).setVisible(true);
+    const r = this._rings.find((q) => q.t <= 0) ?? this._rings[0];
+    if (!r) return;
+    r.t = RING_LIFE_S;
+    r.radius = radius;
+    r.img.setPosition(x, y).setTint(tint).setVisible(true);
   }
 
   private _puddle(b: Bolt, x: number, y: number, tint: number): void {
@@ -110,8 +144,9 @@ export class LauncherFx {
     z.img.setPosition(x, y).setTint(tint).setVisible(true);
   }
 
-  /** One frame: the rings fade, the puddles hit what stands in them. `dt` seconds. */
+  /** One frame: the rings fade, the puddles hit what stands in them, the payloads play on. `dt` seconds. */
   update(dt: number, things: readonly Hittable[]): void {
+    this._pay?.update(dt, things);
     for (const r of this._rings) {
       if (r.t <= 0) continue;
       r.t -= dt;
@@ -145,6 +180,7 @@ export class LauncherFx {
   }
 
   clear(): void {
+    this._pay?.clear();
     for (const r of this._rings) {
       r.t = 0;
       r.img.setVisible(false);
@@ -156,6 +192,7 @@ export class LauncherFx {
   }
 
   destroy(): void {
+    this._pay?.destroy();
     for (const r of this._rings) r.img.destroy();
     for (const z of this._zones) z.img.destroy();
   }

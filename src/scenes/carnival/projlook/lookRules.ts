@@ -127,8 +127,11 @@ export function coreFor(thing: string): CoreId {
   return CORE_BY_THING[thing] ?? 'swirl';
 }
 
-/** Everything about a blaster's bomb: the silhouette of its launcher, the skin of its rarity, its own colours tuned. */
-export function lookFor(g: BlasterLookFacts): LookSpec {
+/**
+ * Everything about a blaster's bomb: the silhouette of its launcher, the skin of its rarity, its own
+ * colours tuned. With the `pay` arm on (`pay`) the silhouette is that of the payload it then throws.
+ */
+export function lookFor(g: BlasterLookFacts, pay = false): LookSpec {
   const skin = skinFor(g.rarityRank);
   // The macaron is mint whatever the blaster's colour; its cream takes the blaster's.
   const palette =
@@ -137,7 +140,7 @@ export function lookFor(g: BlasterLookFacts): LookSpec {
       : harmonise(g.particleColour, g.accentColour);
   return {
     gunId: g.id,
-    shape: shapeFor(launcherIdFor(g.id)),
+    shape: shapeFor(launcherIdFor(g.id, pay)),
     skin,
     core: coreFor(ammoFor(g.id, g.particleColour, g.accentColour).thing),
     palette,

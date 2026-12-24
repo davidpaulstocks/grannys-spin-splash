@@ -2,6 +2,7 @@
 
 import type { Bolt } from '../controls/fire.types';
 import type { LauncherSpec } from './launcher.types';
+import { applyPayload } from './payloads/payloadBolt';
 
 /** Hops a power-tier ricochet gives (the tier's own rule, before a launcher's bounces). */
 const TIER_RICOCHETS = 2;
@@ -21,4 +22,6 @@ export function applyLauncher(
   b.splash = l.splash;
   b.puddle = l.puddleS > 0 ? { s: l.puddleS, r: l.puddleR } : null;
   b.shake = l.shake;
+  // With the `pay` arm on: flight by time, and the four new payloads' traits.
+  if (l.pay) applyPayload(b, l);
 }

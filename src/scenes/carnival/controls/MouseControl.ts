@@ -11,9 +11,9 @@ import type Phaser from 'phaser';
 
 import { view } from '../../../utils/view';
 import type { CarnivalFire } from '../CarnivalFire';
-import { burstCount } from '../launchers/launcherRules';
 import { FanRings } from '../launchers/FanRings';
 import { planLaunch } from '../launchers/planLaunch';
+import { throwRelease } from '../launchers/payloads/releaseShots';
 import { PreviewLine } from './PreviewLine';
 import { aimsAtStage, clickSize, pressBeginsSling, holdDue, powerForDist } from './mouseRules';
 import { AutoFire } from './AutoFire';
@@ -91,30 +91,18 @@ export class MouseControl implements Scheme {
 
   private _lob(at: { x: number; y: number }, automatic: boolean): void {
     const { lp, power } = this._plan(at);
-    const l = this._fire.launcher;
     // A click is a quick lob: the bombs of a light pull, smaller (a drag-back is the strong throw).
     const skill = skillOn();
-    const n = burstCount(l, skill ? SHOT.lobPower : power);
     const size = skill ? SHOT.lobSize : clickSize(power);
     const forgiving = this._fire.shots < CTL.forgivingShots;
-    const fire = (quiet: boolean): void =>
-      this._fire.shootAt(lp.point.x, lp.point.y, {
-        resolved: true,
-        exact: true,
-        fixed: lp.plan.fixed,
-        cageOnly: lp.plan.cageOnly,
-        forgiving,
-        spread: lp.spread,
-        sizeMul: n > 1 ? 1 : size,
-        quiet,
-        shot: LOB,
-      });
+    const burstPower = skill ? SHOT.lobPower : power;
     this._last = this._scene.time.now;
     if (lp.locks.length > 0) this._line.fired();
     this._auto.thrown();
-    fire(false);
+    // The same bombs the sling would send: a burst's after their gaps, a volley's each to its ring.
+    const how = { forgiving, size, shot: LOB, burstPower };
+    throwRelease(this._scene, this._fire, lp, this._fire.launcher, power, how);
     this._sling.twang(lp.plan.angle, power);
-    for (let i = 1; i < n; i++) this._scene.time.delayedCall(i * l.burstGapMs, () => fire(false));
     if (!automatic) this._scene.input.emit('ctlrelease');
   }
 
@@ -141,7 +129,7 @@ export class MouseControl implements Scheme {
       lp.locks,
     );
     this._keep = lp.locks[0]?.id;
-    this._fan.show(lp.rings, lp.plan.preview.hit !== null, 0.7);
+    this._fan.show(lp.rings, lp.plan.preview.hit !== null, 0.7, lp.marks);
     const now = this._scene.time.now;
     if (this._press.holding && holdDue(now, this._last)) return this._throw(at);
     if (this._auto.step(now, this._last, at, lp.plan.lock, p.wasTouch)) this._throw(at, true);

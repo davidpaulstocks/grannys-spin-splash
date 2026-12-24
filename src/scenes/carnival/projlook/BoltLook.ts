@@ -32,6 +32,11 @@ import {
 } from './lookRules';
 import { launchGrowAt, launchGrowStart } from './launchGrow';
 import { setPouchArt } from './pouchLook';
+import { payOn } from '../launchers/payArm';
+import { launcherIdFor } from '../launchers/launcherRules';
+import { payTraits } from '../launchers/flight/flightTimeRules';
+import { MEGA } from '../launchers/payloads/payload.data';
+import { rollTurn } from '../launchers/payloads/roller';
 
 /** Under the bomb itself (45): its wake, then its shadow. */
 const DEPTH = { wake: 44.6, shadow: 44.2, drop: 44.8 } as const;
@@ -74,9 +79,12 @@ export class BoltLook {
 
   /** Dresses every bomb as blaster `g`'s; returns the body's colour, which its splashes are tinted. */
   use(g: BlasterLookFacts): number {
-    const spec = lookFor(g);
+    const pay = payOn();
+    const spec = lookFor(g, pay);
     this._keys = bakeLook(this._scene, spec);
-    this._traits = FLIGHT[spec.shape];
+    // With the `pay` arm on a bomb lobs as its payload does (launchers/flight/).
+    const shape = FLIGHT[spec.shape];
+    this._traits = pay ? payTraits(shape, launcherIdFor(g.id, true)) : shape;
     this._spec = spec;
     this._painted = null;
     setPouchArt(this._keys.pouch.key, this._keys.pouch.r, () => this._paintedNow());
@@ -99,7 +107,7 @@ export class BoltLook {
   private _dress(b: Bolt, f: Flight): void {
     const keys = this._keys;
     if (!keys) return;
-    f.r = drawRadius(b.size);
+    f.r = drawRadius(b.size) * (b.mega ? MEGA.drawMul : 1);
     const painted = this._paintedNow();
     f.painted = painted !== null;
     if (painted) {
@@ -175,7 +183,9 @@ export class BoltLook {
     const p = 1 - Math.max(0, b.left) / f.dist;
     const age = now - f.t0;
     const r = f.r * (hop ? 1 : perspective(p)) * launchGrowAt(age, f.grow0);
-    const lift = arcLift(p, f.dist, t, hop);
+    // A rolling roller is on the ground: no lob, and its body turns as it rolls.
+    const spin = rollTurn(b, r);
+    const lift = spin !== null ? 0 : arcLift(p, f.dist, t, hop);
     const q = stretchAt(age, t);
     const rock = t.rock * Math.sin(age * t.rockRate + f.seed);
     // A painted thing keeps only a little of the water bag's squash and rock.
@@ -190,7 +200,7 @@ export class BoltLook {
     b.img
       .setVisible(true)
       .setPosition(b.x, y)
-      .setRotation(heading + (f.painted ? paintedWobble(rock, 0) : rock))
+      .setRotation(heading + (spin ?? (f.painted ? paintedWobble(rock, 0) : rock)))
       .setScale(k * along, k * across);
     const s = shadowAt(p, lift, f.r, t, hop);
     const sk = (s.radius / SHADOW_PX) * BAKED_SCALE;

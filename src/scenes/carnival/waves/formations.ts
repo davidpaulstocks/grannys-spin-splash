@@ -8,6 +8,7 @@ import { saveManager } from '../../../systems/SaveManager';
 import { view } from '../../../utils/view';
 import type { CarnivalTarget } from '../CarnivalTarget';
 import { launcherIdFor } from '../launchers/launcherRules';
+import { payOn } from '../launchers/payArm';
 import type { SpawnOptions, TargetField } from '../TargetField';
 import { targetDef } from '../targets.data';
 import { chainOn } from '../verb/verbArms';
@@ -38,7 +39,7 @@ const groups = new WeakMap<TargetField, Group>();
 /** The group a wave brings now: by the launcher in Granny's hands (the save's selected blaster) and the view. */
 export function formationNow(): Formation {
   if (!chainOn()) return SOLO;
-  return formationFor(launcherIdFor(saveManager.load().selectedGunId), view.portrait);
+  return formationFor(launcherIdFor(saveManager.load().selectedGunId, payOn()), view.portrait);
 }
 
 /** How many of a wave's throws arrive together (the director times them so). */
