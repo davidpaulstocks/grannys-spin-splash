@@ -7,7 +7,7 @@
 
 import type Phaser from 'phaser';
 
-import { SEATED_REF_PX } from '../launchers/art/newArtLook.data';
+import { POUCH_FILL, SEATED_REF_PX } from '../launchers/art/newArtLook.data';
 import type { Pt } from './bandArt';
 import { bandPoints } from './bandPoints';
 import type { LauncherFrames } from './LauncherFrames';
@@ -46,6 +46,8 @@ export interface RigForks {
   seatMax?: number | undefined;
   /** A band launcher of the new art: its pouch shot sized with the rig, not in fixed px (absent: 1). */
   pouchScale?: number;
+  /** A band launcher of the new art: the most its pouch shot's longest side may span, px (`POUCH_FILL`). */
+  pouchMax?: number | undefined;
 }
 
 /** The band's ties on screen and, for a launcher painted without its band, where its slack pouch hangs. */
@@ -76,6 +78,8 @@ export function rigForks(n: RigNow): RigForks | null {
   const b = rigBand(n);
   if (!b) return null;
   if (!n.frames) return { l: b.l, r: b.r };
-  const pouch = n.frames.newArt ? { pouchScale: scale } : {};
+  const gap = n.frames.restTieGap;
+  const max = gap === undefined ? undefined : gap * n.image.displayWidth * POUCH_FILL;
+  const pouch = n.frames.newArt ? { pouchScale: scale, pouchMax: max } : {};
   return { l: b.l, r: b.r, rest: b.rest, restPx: b.restPx, ...pouch };
 }

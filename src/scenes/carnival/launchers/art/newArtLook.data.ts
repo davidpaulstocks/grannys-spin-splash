@@ -109,6 +109,12 @@ export const SEATED_REF_PX = 440;
 export const CUP_FILL = 1.15;
 
 /**
+ * A band launcher's pouch shot spans at most this share of the gap between its band's ties at rest:
+ * a round painted thing (a snowball) is drawn as wide as its whole picture, and filled the fork.
+ */
+export const POUCH_FILL = 0.55;
+
+/**
  * A painted projectile is drawn so its longest side spans what the baked body of its shape spans, but
  * a thin one (a dart, a rocket) at least this many body diameters across, so it does not shrink to a
  * sliver in the pouch or in the air.

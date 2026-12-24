@@ -51,8 +51,9 @@ export interface BandTies {
   seat?: Pt;
   seatScale?: number;
   seatMax?: number | undefined;
-  /** A band launcher of the new art: its pouch shot sized with the rig, not in fixed px (absent: 1). */
+  /** A band launcher of the new art: its pouch shot sized with the rig, not in fixed px (absent: 1), and the most it may span. */
   pouchScale?: number;
+  pouchMax?: number | undefined;
 }
 
 /** What one frame of a pull looks like. */
@@ -172,7 +173,7 @@ export class SlingBand {
       .setScale(s * q.along * load.size, s * q.across * load.size)
       .setTint(ready ? shade(f.tint, 1.25) : f.tint);
     dressPouch(this._pouch);
-    if (seat) capPouch(this._pouch, f.forks?.seatMax);
+    capPouch(this._pouch, seat ? f.forks?.seatMax : f.forks?.pouchMax);
     notePouch(this._pouch, f.ms);
     this._strain(pouch, f.angle, strain, f.ms, s);
     if (!ready) this._readyAt = -1;

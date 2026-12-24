@@ -137,6 +137,12 @@ export class LauncherFrames {
     return parts && this._arm?.ready ? armRestMs(parts.arm, letGo, !LOW_POWER) : 0;
   }
 
+  /** The gap between the band's ties at rest, as a share of the picture's width (undefined: no band). */
+  get restTieGap(): number | undefined {
+    const t = this._states.ties?.[0];
+    return t ? Math.abs(t[2] - t[0]) : undefined;
+  }
+
   /** A launcher of the new art (its states name its own pictures). */
   get newArt(): boolean {
     return this._states.pic !== undefined;
