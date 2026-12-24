@@ -260,7 +260,6 @@
     {
       "id": "cricket_bat_blaster",
       "status": "paint",
-      "arm": "cricket bat",
       "object": "A toy catapult made from a game of cricket, on a stand. Its base is a strip of bright green cricket pitch with white crease lines, on four short cream feet. At the far, front end of the pitch stand three cream wooden stumps with two little bails on top, and on top of the middle stump is a small round cream cup. At the near, back end of the pitch is a big red spring hinge, and fixed to it by its handle is the throwing arm: one chunky pale willow cricket bat with a red rubber grip, standing up from the hinge. At the back of the base are two cream hand grips.",
       "works": "Pull the bat back against its spring hinge; let go and the bat swings forward and whacks the shot off the stumps.",
       "loaded": "a glossy red cricket ball of water with a white seam sits in the little cup on top of the stumps, and the bat is pulled back toward the lower right, ready to swing.",
@@ -330,7 +329,6 @@
       "id": "chicken_egg_blaster",
       "status": "paint",
       "kid": "the white hen with her red comb sitting on a straw nest, the big see-through jar of golden eggs under her, the cream cup with an orange ring, and the orange, blue and mint toy body",
-      "arm": "orange throwing arm with its cream cup",
       "object": "A toy catapult with a hen on it, on a stand. Its base is a chunky toy body in orange, blue and mint with a round white dial on its side, on four short feet. On the base lies a big see-through jar on its side, full of golden eggs. On top of the jar is a straw nest, and on the nest sits a plump white hen with a red comb, facing forward. At the front end of the base is a big orange spring hinge, and standing up from it is the throwing arm: one thick orange arm that ends in a round cream cup with an orange ring. At the back of the base are two blue hand grips.",
       "works": "Pull the orange arm back and down until its cup is under the hen; let go and the arm swings forward and flings the egg.",
       "loaded": "the orange arm is pulled back and down toward the lower right so that its cream cup is just behind the hen, and in the cup sits one shiny golden egg.",
