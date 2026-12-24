@@ -5,13 +5,10 @@
  * launcher that borrows an older one's painting wears the band that suits that painting.
  */
 
-import { paintingIdOf } from '../../launchers/catalogRules';
 import { engOn } from '../../launchers/engArm';
-import { ENGINES } from '../../launchers/engine.data';
-import { engineOf } from '../../launchers/engineRules';
 import type { BandStyle } from './band.types';
-import { bandStyleFor } from './bandStyle';
-import { ELASTIC, TETHER_LOOK, type TetherLook } from './tether.data';
+import { bandFor } from './bandFor';
+import type { TetherLook } from './tether.data';
 
 let current = 'shark_soaker';
 let cached: { id: string; style: BandStyle; tether: TetherLook } | null = null;
@@ -26,13 +23,9 @@ export function launcherInHand(): string {
   return current;
 }
 
-/** The launcher in Granny's hands: its band's style and, under the `eng` arm, its engine's tether. */
+/** The launcher in Granny's hands: its band's own style and, under the `eng` arm, its engine's tether (`bandFor`). */
 function now(): { style: BandStyle; tether: TetherLook } {
-  if (!cached || cached.id !== current) {
-    const tether = engOn() ? TETHER_LOOK[ENGINES[engineOf(current).engine].tether] : ELASTIC;
-    const own = bandStyleFor(paintingIdOf(current));
-    cached = { id: current, style: tether.kind ? { ...own, kind: tether.kind } : own, tether };
-  }
+  if (!cached || cached.id !== current) cached = { id: current, ...bandFor(current, engOn()) };
   return cached;
 }
 
