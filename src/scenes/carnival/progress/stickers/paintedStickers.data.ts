@@ -1,5 +1,5 @@
 /**
- * The painted sticker pictures: a hand-picked dozen from the owner's own Tiko sticker set (another
+ * The painted sticker pictures: eleven hand-picked from the owner's own Tiko sticker set (another
  * project of his, 2026-12-24; he confirmed they may ship), recoloured to the game's one palette (navy
  * outline, warm gold, cream, Granny Pink, Heat Orange for flame) by `tools/cut-stickers2.py` and kept
  * at 256 px in `public/sprites/ui/stickers2/`. They are fetched with the stickers (the Carnival's late
@@ -15,7 +15,6 @@ export type PaintedArt =
   | 'fire'
   | 'rocket'
   | 'comet'
-  | 'arrow'
   | 'medal2'
   | 'fivestars'
   | 'megaphone'
@@ -36,7 +35,6 @@ export const PAINTED: Readonly<Record<PaintedArt, Painted>> = {
   fire: { file: 'fire', fallback: 'splash' },
   rocket: { file: 'rocket', fallback: 'trophy' },
   comet: { file: 'shootingstar', fallback: 'star' },
-  arrow: { file: 'arrow', fallback: 'flag' },
   medal2: { file: 'medal', fallback: 'medal' },
   fivestars: { file: 'fivestars', fallback: 'star' },
   megaphone: { file: 'megaphone', fallback: 'shout' },

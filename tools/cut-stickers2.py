@@ -5,10 +5,10 @@ Usage: python3 tools/cut-stickers2.py <Tiko_Stickers folder> public/sprites/ui/s
 import sys, colorsys
 from PIL import Image
 SRC=sys.argv[1].rstrip('/')+'/'
-PICK={'tick':'5 Signs/69-tick-in-a-star.png','tick2':'5 Signs/68-tick.png','lightning':'5 Signs/65-lightning.png','fire':'5 Signs/71-fire.png','rocket':'5 Signs/72-rocket.png','shootingstar':'5 Signs/70-shooting-star.png','arrow':'5 Signs/73-progress-arrow.png','medal':'2 Tiko\'s world/45-mentor-medal.png','fivestars':'2 Tiko\'s world/16-five-stars.png','megaphone':'2 Tiko\'s world/17-megaphone.png','shield':'2 Tiko\'s world/44-shield.png','coins':'3 Skills and savings/60-savings-grow.png'}
+PICK={'tick':'5 Signs/69-tick-in-a-star.png','tick2':'5 Signs/68-tick.png','lightning':'5 Signs/65-lightning.png','fire':'5 Signs/71-fire.png','rocket':'5 Signs/72-rocket.png','shootingstar':'5 Signs/70-shooting-star.png','medal':'2 Tiko\'s world/45-mentor-medal.png','fivestars':'2 Tiko\'s world/16-five-stars.png','megaphone':'2 Tiko\'s world/17-megaphone.png','shield':'2 Tiko\'s world/44-shield.png','coins':'3 Skills and savings/60-savings-grow.png'}
 INK=(0x1f,0x21,0x38)
 # per sticker: target hue for its purples/magentas, and for its corals (None: keep)
-TGT={'tick':(44,None),'tick2':(44,335),'lightning':(44,44),'fire':(None,22),'rocket':(335,22),'shootingstar':(44,44),'arrow':(335,None),'medal':(44,44),'fivestars':(44,None),'megaphone':(335,22),'shield':(44,None),'coins':(44,44)}
+TGT={'tick':(44,None),'tick2':(44,335),'lightning':(44,44),'fire':(None,22),'rocket':(335,22),'shootingstar':(44,44),'medal':(44,44),'fivestars':(44,None),'megaphone':(335,22),'shield':(44,None),'coins':(44,44)}
 # one palette for the whole game: gold 44, Granny Pink 335, Heat Orange 22 (flames and accents only); purples' darks to navy
 CUR=[None,None]
 def hue(deg,l,s,t,a):

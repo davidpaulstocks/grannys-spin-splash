@@ -27,7 +27,6 @@ export const TOASTS: Readonly<Record<StickerKind, readonly Toast[]>> = {
   stone: [
     { id: 'stone', art: 'stone', word: null },
     { id: 'tick', art: 'tick', word: null },
-    { id: 'arrow', art: 'arrow', word: null },
     { id: 'flag', art: 'flag', word: null },
     { id: 'tick2', art: 'tick2', word: null },
     { id: 'word-yay', art: 'word', word: 'YAY!' },
