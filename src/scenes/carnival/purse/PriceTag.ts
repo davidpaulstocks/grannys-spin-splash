@@ -13,6 +13,7 @@ import { TAG } from './purse.data';
 import { tagPlate } from './goldArt';
 import { moneyText } from './purseRules';
 import { RollingNumber } from './RollingNumber';
+import { wearTick } from '../progress/tickSticker';
 
 const TICK = 'purse-tick';
 /** The baked coin's half size (`carnCoinArt`'s hud coin). */
@@ -39,6 +40,8 @@ export class PriceTag {
   private readonly _num: RollingNumber;
   private _value = -1;
   private _stampMs = -1;
+  /** The tick's own scale: the baked tick's, or the tick sticker's at the same size (`progress/tickSticker.ts`). */
+  private _tickBase = BAKED_SCALE;
 
   constructor(private readonly _scene: Phaser.Scene) {
     bakeTick(_scene);
@@ -82,9 +85,10 @@ export class PriceTag {
   /** Stamps it paid: a Mint Green tick slams on and the tag squashes flat and springs back. */
   stampPaid(): void {
     this._stampMs = 0;
+    this._tickBase = wearTick(this._tick, TICK, BAKED_SCALE);
     this._tick
       .setVisible(true)
-      .setScale(BAKED_SCALE * 2.2)
+      .setScale(this._tickBase * 2.2)
       .setAlpha(0);
   }
 
@@ -94,7 +98,7 @@ export class PriceTag {
     if (this._stampMs < 0) return;
     this._stampMs += dtMs;
     const k = Math.min(1, this._stampMs / stampMs);
-    this._tick.setAlpha(1).setScale(BAKED_SCALE * (2.2 - 1.2 * Math.min(1, k * 1.6)));
+    this._tick.setAlpha(1).setScale(this._tickBase * (2.2 - 1.2 * Math.min(1, k * 1.6)));
     // Flat at the hit, then a spring back to its own shape.
     const sy = k >= 1 ? 1 : k < 0.4 ? 1 - k : 0.6 + 0.4 * Math.sin((k - 0.4) * 2.62);
     this.box.setScale(this.box.scaleX, this.box.scaleX * sy);

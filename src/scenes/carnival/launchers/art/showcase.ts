@@ -2,11 +2,13 @@
  * Which picture stands for a launcher wherever the collectible is shown (pure, unit-tested in
  * `tests/unit/showcase.test.ts`): the Line-Up's row and panel, the won-launcher moment and the gold
  * bar's next launcher. Once its new art is in, its card (the hero picture where it is shown large),
- * the same object as the rig in her hands; today's side-on picture while that loads, and always for a
- * launcher whose new art is not in.
+ * the same object as the rig in her hands; never today's side-on picture once new art exists (while the
+ * card loads the key returned is the card's, not yet loaded, so the caller hides it). Today's side
+ * picture only for a launcher whose new art is not in. The choice itself is `launcherLook.ts`'s.
  */
 
 import { sideKey } from '../launcherDefs';
+import { isNewArtKey, launcherPictureAwaited, launcherPictureKey, wearsNewArt } from './launcherLook';
 import { newArtCard, type Picture } from './newArtRules';
 
 /** Whether a picture is loaded (the scene's texture cache, or a test's set). */
@@ -14,16 +16,13 @@ export type HasPicture = (key: string) => boolean;
 
 /** The key to show for launcher `id` (`big`: the hero picture is preferred), given what is loaded. */
 export function showcaseKey(id: string, has: HasPicture, big = false): string {
-  const hero = big ? newArtCard(id, true) : null;
-  if (hero && has(hero.key)) return hero.key;
-  const card = newArtCard(id);
-  if (card && has(card.key)) return card.key;
-  return sideKey(id);
+  if (!wearsNewArt(id)) return sideKey(id);
+  return launcherPictureKey(id, big ? 'hero' : 'card', has) ?? launcherPictureAwaited(id);
 }
 
 /** True when `key` is one of launcher `id`'s new pictures (its card or hero), not today's side picture. */
 export function isShowcaseArt(id: string, key: string): boolean {
-  return key === newArtCard(id)?.key || key === newArtCard(id, true)?.key;
+  return isNewArtKey(id, key);
 }
 
 /** The new picture still to fetch for launcher `id`'s showcase (`big`: its hero), or null (none, or in already). */
@@ -34,7 +33,7 @@ export function showcaseToFetch(id: string, has: HasPicture, big = false): Pictu
 
 /** The picture a prize waits for before it is shown: its card once its new art is in, else its side picture. */
 export function prizeWaitsFor(id: string): string {
-  return newArtCard(id)?.key ?? sideKey(id);
+  return launcherPictureAwaited(id);
 }
 
 /**

@@ -104,9 +104,18 @@ describe('saving up you can see: when the notches pulse', () => {
     const m = new BarMilestones();
     run(m, 'squirter', 0.95, 100);
     // The purchase: the next launcher, the bar drained to what is left over.
-    expect(m.step('bubble_blitz', 1, 1, 16, false)).toBeNull();
+    expect(m.step('bubble_blitz', 0, 0, 16, false, 0.1)).toBeNull();
     expect(run(m, 'bubble_blitz', 0.3, MILESTONE.afterChangeMs - 40)).toEqual([]);
     expect(run(m, 'bubble_blitz', 0.3, 400)).toEqual([25]);
+  });
+
+  it('never pulses the notches the gold left over after a purchase is already past', () => {
+    const m = new BarMilestones();
+    run(m, 'squirter', 0.95, 100);
+    // A rich purse: the next launcher's bar pours back in over a share its gold already passed.
+    expect(m.step('bubble_blitz', 0, 0, 16, false, 1)).toBeNull();
+    expect(run(m, 'bubble_blitz', 1, 2000)).toEqual([]);
+    expect(m.fired).toEqual([true, true, true, true]);
   });
 
   it('follows the gold the bar draws, not the gold in the bank', () => {

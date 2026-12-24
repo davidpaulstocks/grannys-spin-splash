@@ -48,25 +48,23 @@ import { launcherDef } from '../launchers/launcherDefs';
 import { unlockOn } from '../../../systems/btFactors';
 import { ReadyGate, type Opening } from '../unlock/ReadyGate';
 import { hoardSeam } from '../progress/hoard/hoardSeam';
+import { affordSession } from './afford/affordSession';
 
 /** Each rarity rank makes a hit this much bigger to see (`CarnivalHits`). */
 const PUNCH_PER_RANK = 0.06;
 
 export class LauncherShop {
   private readonly _bar: NextLauncherBar;
-  /** The way into the Line-Up, under the bar's picture. */
+  /** The way into the Line-Up: the badge of the launcher in her hands, beside the pause button. */
   private readonly _pip: LineUpPip;
   /** The padlocks that have paid their burst, this round. */
   private _paid: PrizeCount = NO_PRIZES;
   private _fullAt = -1;
-  /** When the last purchase was made (none yet), and the round whose villain has paid its burst. */
-  private _boughtAt = Number.NEGATIVE_INFINITY;
   private _villainPaid = -1;
   private _lastGold = -1;
   private _lastGain = Number.NEGATIVE_INFINITY;
   private _savedAt = Number.NEGATIVE_INFINITY;
-  /** The bar takes each gain as its first coin lands, with a tick. */
-  private readonly _ticker = new BarTicker();
+  private readonly _ticker = new BarTicker(); // each gain lands in the bar with its first coin
   /** With the unlock moment on: READY, opened by the player's next shot (`unlock/ReadyGate.ts`). */
   readonly gate: ReadyGate | null = unlockOn() ? new ReadyGate() : null;
   /** With the gate: the unlock moment shows the purchase (none set: the prize shows it at once). */
@@ -95,6 +93,7 @@ export class LauncherShop {
         _h.fire.fireNow(_h.scene.time.now);
         _h.scene.input.emit('ctlrelease');
       },
+      () => _h.pieces.gunId(),
     );
     const fx = _h.fx;
     fx.coinHome = () => this._bar.coinPoint();
@@ -139,28 +138,31 @@ export class LauncherShop {
     const t = this._ticker.step(s.gold, now);
     if (t.released > 0) this._bar.tick();
     const fill = next ? barShare(t.shown, price) : 0;
+    const share = next ? barShare(s.gold, price) : 0;
     this._bar.busy = this._busy(v) || aside;
     this._bar.nextIn = this.purse?.nextIn() ?? 1;
-    this._bar.show(next, next && this.purse ? this.purse.barShare(fill, price) : fill, dtMs, aside);
+    const drawn = next && this.purse ? this.purse.barShare(fill, price) : fill;
+    this._bar.show(next, drawn, dtMs, aside, share);
     this._pip.update(collectionLayout(view), !aside && !this._busy(v));
     const full = next !== null && s.gold >= price;
     if (!full) this._fullAt = -1;
     else if (this._fullAt < 0) this._fullAt = now;
     const busy = this._busy(v) || aside;
-    const sinceBuyMs = now - this._boughtAt;
+    const sinceBuyMs = affordSession.frame(dtMs, next, full);
     const emptyWall = !p.boss() && !p.field().list.some((t) => t.alive);
-    const share = next ? barShare(s.gold, price) : 0;
-    const open = this.gate?.step({ next, share, full, busy, now, sinceBuyMs, emptyWall }) ?? null;
+    const auto = affordSession.auto(!!this.gate?.hold);
+    const open = this.gate?.step({ next, share, full, busy, now, sinceBuyMs, emptyWall, auto });
     if (next && open) this._buy(next, price, open);
     else if (
       next &&
       !this.gate &&
+      auto &&
       buyDue({
         full,
         busy,
         sinceFullMs: now - this._fullAt,
         sinceSplashMs: now - this._lastGain,
-        sinceBuyMs: now - this._boughtAt,
+        sinceBuyMs,
       })
     )
       this._buy(next, price);
@@ -252,7 +254,7 @@ export class LauncherShop {
     s.gold = Math.max(0, s.gold - price);
     this._lastGold = s.gold;
     this._fullAt = -1;
-    this._boughtAt = p.scene.time.now;
+    affordSession.bought(open?.by === 'tap');
     const before = saveManager.load();
     // She always holds the best launcher she owns: one bought below the one in her hands (an older
     // save with a gap in its ladder) is owned, not put in her hands.

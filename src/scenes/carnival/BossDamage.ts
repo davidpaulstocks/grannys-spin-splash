@@ -13,7 +13,9 @@ import { targetKey } from './carnivalLoad';
 import { poseFor } from './bosses/bossPoseRules';
 import type { CarnivalFx } from './CarnivalFx';
 import type { CarnivalTarget } from './CarnivalTarget';
+import { playBottom } from './playArea';
 import { BossGuardLook } from './skill/BossGuardLook';
+import type { BombLook } from './skill/ShieldRicochet';
 
 export const BOSS_LOOK = {
   /** Health stages (0 fresh to `stages` nearly beaten), the sag per stage and the wet tint. */
@@ -127,7 +129,17 @@ export class BossDamage {
     this._weak = weak;
     const open = this._open();
     this._weakPoint(on && !this.quiet, weak, open);
-    this._guard.update(dt, on && !this.quiet, open, weak);
+    this._guard.update(dt, on && !this.quiet, open, weak, this._t.size, playBottom());
+  }
+
+  /** A quick lob bounced off his closed shield at (x, y): the clang, the jolt and the ricochet (no hurt). */
+  deflect(
+    x: number,
+    y: number,
+    out: { dx: number; dy: number; flyS: number },
+    look: BombLook,
+  ): void {
+    this._guard.deflect(x, y, out, look, () => this._weak);
   }
 
   private _weakPoint(on: boolean, w: { x: number; y: number; r: number }, open = true): void {

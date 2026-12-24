@@ -262,7 +262,8 @@ export class BarrelRig {
   /** Where the water leaves: the muzzle at the barrel's far end, or the seat of a launcher's new art (in its cup, riding the pull). */
   muzzle(): Pt {
     const top = this._art.top ?? 0;
-    const at = this._frames?.muzzle() ?? {
+    const releasing = this._now() - this._let.at < 60 && this._let.f > 0;
+    const at = this._frames?.muzzle(releasing) ?? {
       x: this._art.muzzleX,
       y: top + RIG_MUZZLE_Y * (1 - top),
     };

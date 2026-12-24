@@ -27,6 +27,7 @@ export interface JeopDebug {
 /** The private parts the test hooks reach for (only here: nothing in the game reads them this way). */
 interface Inner {
   _fx: { feel: DamageFeel };
+  _hud: { set(hearts: number, max: number): void };
   _h: JeopardyHost;
 }
 interface MissilePool {
@@ -49,9 +50,11 @@ export function installJeopDebug(j: Jeopardy, spawn: () => boolean): void {
       adUsed: j.carry.adUsed,
       balloons: j.floaters.count('heart'),
       world: j.world,
+      mercyUsed: j.mercy.usedNow,
     }),
     setHearts: (n) => {
       j.health.hearts = Math.max(1, Math.min(j.health.max, n));
+      inner._hud.set(j.health.hearts, j.health.max);
     },
     hit: () => {
       j.health.mercyMs = 0;

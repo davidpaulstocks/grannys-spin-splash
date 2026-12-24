@@ -3,7 +3,9 @@
  * to high and `MILESTONE.gapMs` apart, as the gold the bar shows first passes it; never while the stage
  * is taken or the bar has stepped aside (a notch passed then waits); never within `afterChangeMs` of the
  * next launcher changing (a purchase resets them). The notches a launcher is first seen past (gold saved
- * from an earlier play) never pulse. Rules in `milestoneRules.ts`.
+ * from an earlier play, or gold left over after a purchase) never pulse: only gold that crosses a notch
+ * during play does (2026-12-24: a rich save pulsed all four after every purchase). Rules in
+ * `milestoneRules.ts`.
  */
 
 import { notchDue, passedAt } from './milestoneRules';
@@ -28,19 +30,25 @@ export class BarMilestones {
   }
 
   /**
-   * One frame: launcher `id`, the bar's true `share` and the `shown` share it draws, `blocked` while the
-   * stage is taken or the bar is aside. Returns the notch that pulses now, or null.
+   * One frame: launcher `id`, the bar's `share` and the `shown` share it draws, `blocked` while the
+   * stage is taken or the bar is aside, and `truth`, the share the bank really holds (the bar's own may
+   * still be pouring in). Returns the notch that pulses now, or null.
    */
-  step(id: string, share: number, shown: number, dtMs: number, blocked: boolean): NotchStep | null {
+  step(
+    id: string,
+    share: number,
+    shown: number,
+    dtMs: number,
+    blocked: boolean,
+    truth: number = share,
+  ): NotchStep | null {
     this.sincePulse += dtMs;
-    if (this._id === null) {
+    if (this._id === null || id !== this._id) {
+      const first = this._id === null;
       this._id = id;
-      this._fired = passedAt(share);
+      if (!first) this.reset();
+      this._fired = passedAt(Math.max(share, truth));
       return null;
-    }
-    if (id !== this._id) {
-      this._id = id;
-      this.reset();
     }
     this._waitMs = Math.max(0, this._waitMs - dtMs);
     if (blocked || this._waitMs > 0) return null;

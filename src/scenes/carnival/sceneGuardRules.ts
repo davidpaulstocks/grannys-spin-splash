@@ -9,6 +9,7 @@ export function turnPlan(
   height: number,
   mode: string,
 ): TurnPlan {
+  if (height < 8 || width < 8) return 'none'; // a hidden tab: Poki collapses the frame to e.g. 328x1
   if (height > width === builtPortrait) return 'none';
   return mode === 'play' ? 'restart' : 'wait';
 }

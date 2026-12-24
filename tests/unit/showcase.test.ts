@@ -39,16 +39,18 @@ describe('the picture that stands for a launcher on a screen', () => {
       expect(showcaseKey(id, everything)).toBe(card);
       expect(showcaseKey(id, everything, true)).toBe(`launcher_hero_${id}`);
       expect(showcaseKey(id, loaded(card), true)).toBe(card);
-      expect(showcaseKey(id, nothing)).toBe(sideKey(id));
+      // Never today's side picture while the card loads: the card's key, not yet in (the caller hides it).
+      expect(showcaseKey(id, nothing)).toBe(card);
+      expect(showcaseKey(id, loaded(sideKey(id)))).toBe(card);
     },
   );
 
   it.skipIf(BORROWER === undefined)(
-    "is a borrower's old picture while its card loads, then its own card",
+    "is never a borrower's old picture, even while its card loads",
     () => {
       const r = BORROWER;
       if (!r) return;
-      expect(showcaseKey(r.id, nothing)).toBe(sideKey(r.id));
+      expect(showcaseKey(r.id, loaded(sideKey(r.id)))).toBe(`launcher_card_${r.id}`);
       expect(sideKey(r.id)).toBe(sideKey(r.artId));
       expect(showcaseKey(r.id, everything)).toBe(`launcher_card_${r.id}`);
     },

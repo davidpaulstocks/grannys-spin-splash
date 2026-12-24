@@ -97,15 +97,23 @@ export function purseLayout(v: HudView): {
   return { y: r.y + r.h / 2, bagX: l.barLeft + 36, numberX: l.barLeft + 74, tagX: l.ringX + 2 };
 }
 
-/** The Line-Up's card icon: its centre and press zone, left of the hearts. */
-export function collectionLayout(v: HudView): { x: number; y: number; zone: number } {
-  const zone = HUD.collection.zonePx[k(v)];
-  const h = heartsRect(v, HUD.hearts.shown + 1);
-  const y = Math.max(h.y + h.h / 2, h.y + zone / 2);
-  return { x: h.x - HUD.collection.gapPx - zone / 2, y, zone };
+/**
+ * The Line-Up badge: its centre, press zone and face, beside the pause button, top-aligned with its
+ * zone. Where the cage hangs under the pause and the badge would touch it (sideways), it moves right
+ * of the cage's column instead.
+ */
+export function collectionLayout(v: HudView): { x: number; y: number; zone: number; face: number } {
+  const C = HUD.collection;
+  const zone = C.zonePx[k(v)];
+  const p = pauseRect(v);
+  const cage = cageGroupRect(v);
+  let left = p.x + p.w + C.gapPx;
+  if (p.y + zone + C.gapPx > cage.y && left < cage.x + cage.w + C.gapPx)
+    left = Math.max(left, cage.x + cage.w + C.gapPx);
+  return { x: left + zone / 2, y: p.y + zone / 2, zone, face: C.facePx[k(v)] };
 }
 
-/** The card icon's press zone as a box. */
+/** The badge's press zone as a box. */
 export function collectionRect(v: HudView): HudRect {
   const c = collectionLayout(v);
   return { x: c.x - c.zone / 2, y: c.y - c.zone / 2, w: c.zone, h: c.zone };

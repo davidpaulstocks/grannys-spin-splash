@@ -69,8 +69,10 @@ export const CLASS_MOTION: Readonly<Record<ScaleClass, RigMotion>> = {
  * COLLECTION_STRATEGY.md section 4.3, check 12): it sinks as far as what must stay in sight allows
  * (the hands, `HIDE_MAX`; a tiny Granny's feet, `feetMarginPx` above the bottom edge), then stands
  * smaller, never under `floor` of its class's height; past that floor it may rise above the line.
+ * A launcher whose shot rides its cup also keeps its lowest seat (the drawn frame's, with the pull's
+ * draw-back) `seatMargin` of its height above the bottom edge, so the shot is never cut off.
  */
-export const REST_FIT = { floor: 0.75, feetMarginPx: 12 } as const;
+export const REST_FIT = { floor: 0.75, feetMarginPx: 12, seatMargin: 0.08 } as const;
 
 /**
  * A launcher of the new art held in hands never sinks more than this share of its height below the
@@ -105,6 +107,12 @@ export const SEATED_REF_PX = 440;
 
 /** A seated shot's longest side is at most this many times the width of its cup (the kit's `cup`). */
 export const CUP_FILL = 1.15;
+
+/**
+ * A band launcher's pouch shot spans at most this share of the gap between its band's ties at rest:
+ * a round painted thing (a snowball) is drawn as wide as its whole picture, and filled the fork.
+ */
+export const POUCH_FILL = 0.55;
 
 /**
  * A painted projectile is drawn so its longest side spans what the baked body of its shape spans, but
@@ -142,6 +150,17 @@ export const ARM = {
    * length and grows back to as painted by a full pull, swelling a little past it on the way (`nearBack`,
    * an ease-out-back's overshoot: it comes toward us). Past rest after a release the far picture is
    * `overLen` longer per unit of swing (the overshoot shows as a small over-length and its wobble).
+   * During a pull it is never held end-on: it follows the pull to `gap` short of the crossing, waits
+   * there until the pull is `hold` past the middle (and back again below it), then crosses over in
+   * `crossMs`, so the short stub of the crossing only flashes by.
    */
-  tilt: { minLen: 0.12, widen: 0.15, nearBack: 1.2, overLen: 0.5 },
+  tilt: {
+    minLen: 0.12,
+    widen: 0.15,
+    nearBack: 1.2,
+    overLen: 0.5,
+    gap: 0.1,
+    hold: 0.04,
+    crossMs: 90,
+  },
 } as const;

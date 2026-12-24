@@ -93,7 +93,7 @@ describe('the money row in the HUD', () => {
     [1280, 720],
     [820, 1180],
   ] as const) {
-    it(`${w}x${h}: the bag under the bar, the price under the ring, the collection by the hearts`, () => {
+    it(`${w}x${h}: the bag under the bar, the price under the ring, the collection clear of the hearts`, () => {
       const s = viewSizeFor(w, h, true);
       const v = {
         left: (1280 - s.width) / 2,

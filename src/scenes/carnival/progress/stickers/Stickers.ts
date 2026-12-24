@@ -17,12 +17,12 @@ import { cageSpot, heartPoint, heartSlots, hudBottom } from '../../hud/hudLayout
 import { activeJeopardy } from '../../jeopardy/jeopardyRuntime';
 import type { LauncherPrize } from '../../prize/LauncherPrize';
 import { playBottom } from '../../playArea';
-import { isGloating } from '../../win/loss/gloatHook';
 import { progressHost, type ProgressHost } from '../progressHost';
 import { stickerNote } from './stickerSound';
 import { STICKER, STICKERS, type StickerKind } from './stickers.data';
 import { StickerQueue, stageBusy, stickerSpot, type Pt } from './stickerRules';
 import { StickerStage } from './StickerStage';
+import { stageTaken } from './stageTaken';
 
 /** The session's first chain of three has had its sticker (once a session). */
 let chainSeen = false;
@@ -57,6 +57,8 @@ export class Stickers {
   private _cleanWaves = 0;
   private _proGiven = false;
   private _capGiven = false;
+  /** The chain length a chain sticker shows in its middle. */
+  private readonly _counts: Partial<Record<StickerKind, number>> = {};
   /** Where the hoard's chest is (set by the hoard), for the Super sticker's flight. */
   hoardPoint: (() => Pt) | null = null;
   /** Every sticker shown, in order (the dev checks). */
@@ -101,8 +103,9 @@ export class Stickers {
     }
   };
 
-  /** `kind` has been earned now. */
-  offer(kind: StickerKind): void {
+  /** `kind` has been earned now; `count` is a chain's length for its middle. */
+  offer(kind: StickerKind, count?: number): void {
+    if (count !== undefined) this._counts[kind] = count;
     this._queue.offer(kind, this._t);
   }
 
@@ -112,10 +115,10 @@ export class Stickers {
     else if (m.kind === 'chain') {
       if (m.n >= maxLinksFor(view.portrait) && !this._capGiven) {
         this._capGiven = true;
-        this.offer('cap');
+        this.offer('cap', m.n);
       } else if (m.n >= 3 && !chainSeen) {
         chainSeen = true;
-        this.offer('chain');
+        this.offer('chain', m.n);
       }
     }
   }
@@ -152,27 +155,17 @@ export class Stickers {
   }
 
   private _facts(): Parameters<typeof stageBusy>[0] {
-    const p = this._h.pieces;
-    const s = p.state;
-    const boss = p.boss();
-    const ko = activeJeopardy()?.ko.active ?? false;
-    const beaten = boss?.beaten ?? false;
-    const aimed = boss?.missiles.some((m) => m.on && m.aimed) ?? false;
     return {
       worldMs: this._t,
       sinceLinkMs: this._t - this._linkAt,
-      moment:
-        s.coldOpenHolds ||
-        s.mode !== 'play' ||
-        ko ||
-        beaten ||
-        isGloating() ||
-        (p.cage()?.active ?? false),
-      warning: boss?.state === 'intro' || aimed || (this._road.bossOut() && !boss),
-      // The unlock moment from the present's drop to the catch (READY's glow alone does not take the stage).
-      unlock: this._prize?.showing ?? false,
+      ...stageTaken(this._h, this._road, this._prize),
       showing: this._stage.showing,
     };
+  }
+
+  /** A sticker is on screen (the buy button ducks under it). */
+  get showing(): boolean {
+    return this._stage.showing;
   }
 
   private _show(kind: StickerKind): void {
@@ -180,7 +173,7 @@ export class Stickers {
     const fire = this._h.fire;
     const at = stickerSpot(view, hudBottom(view), playBottom(), { x: fire.aimX, y: fire.aimY }, h);
     if (!at) return; // it would cover the aim: dropped, never put over it
-    this._stage.show(kind, at, this._home(kind));
+    this._stage.show(kind, at, this._home(kind), this._counts[kind] ?? 0);
     this.shown.push(kind);
     stickerNote(kind === 'stone' || kind === 'wow' ? Math.min(8, this._waves) : NOTE[kind]);
     console.info(`[progress] sticker ${kind}`);

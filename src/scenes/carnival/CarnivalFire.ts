@@ -10,7 +10,7 @@ import { firstHit } from './controls/boltSweep';
 import { settleAim } from './controls/shotAim';
 import { lockHooks } from './controls/lock/lockRegistry';
 import { createControls, type ControlScheme } from './controls/ControlScheme';
-import type { Bolt, FireHost, Hittable, ShotOptions } from './controls/fire.types';
+import type { Bolt, Deflect, FireHost, Hittable, ShotOptions } from './controls/fire.types';
 import type { WaterFx } from './water/WaterFx';
 import { applyLauncher } from './launchers/boltSetup';
 import { homedAngle, hopToNext } from './launchers/flightSteer';
@@ -207,7 +207,10 @@ export class CarnivalFire {
       const dy = Math.sin(b.angle) * step;
       const reach = BOLT_RADIUS * b.size * (this.touch ? 1 : 0.8) * (b.reachMul ?? 1);
       const best = firstHit(b, things, dx, dy, reach, this.touch);
-      if (best) {
+      const shield = best ? this._deflects(b, best.h, dx, dy) : 'no';
+      const bounced = shield === 'bounce';
+      if (bounced) b.alive = false;
+      else if (best && shield === 'no') {
         const px = b.x + dx * best.t;
         const py = b.y + dy * best.t;
         b.hits.add(best.h.id);
@@ -237,9 +240,19 @@ export class CarnivalFire {
         }
       }
       this.onStep?.(b.prevX, b.prevY, b.x, b.y, b.angle, b.size);
-      if (!b.alive) this.onLand?.(b.x, b.y);
+      if (!b.alive && !bounced) this.onLand?.(b.x, b.y);
       this._look.draw(b, this._scene.time.now);
     }
+  }
+
+  /** Asks the host whether `b`, moving (dx, dy) this frame into `h`, bounces off the boss's shield now (spent there), later (it flies on to it) or not. */
+  private _deflects(b: Bolt, h: Hittable, dx: number, dy: number): Deflect {
+    if (!this._host.deflect) return 'no';
+    setCurrentShot(b.shot);
+    const d = this._host.deflect(h, b, dx, dy);
+    setCurrentShot(null);
+    if (d === 'bounce') b.hits.add(h.id);
+    return d;
   }
 
   private _tintFor(tier: number): number {

@@ -19,6 +19,8 @@ import { textStyle } from '../../utils/typography';
 import { TIERS } from '../carnival/launchers/catalog.data';
 import { rowOf } from '../carnival/launchers/catalogRules';
 import { pictureKey } from './lineUpArt';
+import { wearTick } from '../carnival/progress/tickSticker';
+import { launcherName } from '../carnival/launchers/art/launcherLook';
 import { CARD_KEY } from './lineUpCardArt';
 import {
   ACTION_W,
@@ -98,7 +100,7 @@ export class LineUpControls {
         .text(
           l.name.x,
           l.name.y,
-          row.name,
+          launcherName(e.id),
           textStyle(l.portrait ? 'displayL' : 'displayM', COLOUR_HEX.cloud, COLOUR_HEX.ink),
         )
         .setOrigin(0.5);
@@ -198,11 +200,9 @@ export class LineUpControls {
       img.setScale(Math.min((BEST_W - 60) / img.width, (BEST_H - 24) / img.height));
       box.add(img);
     }
-    box.add(
-      this._scene.add
-        .image(BEST_W / 2 - 22, -BEST_H / 2 + 22, CARD_KEY.tick)
-        .setScale(BAKED_SCALE * 0.62),
-    );
+    const tick = this._scene.add.image(BEST_W / 2 - 22, -BEST_H / 2 + 22, CARD_KEY.tick);
+    wearTick(tick, CARD_KEY.tick, BAKED_SCALE * 0.62);
+    box.add(tick);
     const zone = this._scene.add.zone(0, 0, BEST_W, BEST_H).setInteractive({ useHandCursor: true });
     zone.on('pointerdown', () => box.setScale(0.94));
     zone.on('pointerout', () => box.setScale(1));

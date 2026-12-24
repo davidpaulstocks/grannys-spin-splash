@@ -3,6 +3,7 @@
  * Carnival's late chunk (`late/lateCarnival.ts`) so none of it is in the start-up download: the stickers,
  * the villain's hoard, and what the map card gains at a win. If the chunk never arrives the game plays
  * as before (the shop pays the villain in one burst, the card is plain). `?arm=progress:off` leaves it out.
+ * The big buy button (`shop/cta/`, its own arm `buycta`) is built here too: it ducks under the stickers.
  */
 
 import { setDebugHook } from '../../../utils/debugHook';
@@ -10,6 +11,7 @@ import type { ExtrasHost } from '../CarnivalExtras';
 import type { LauncherPrize } from '../prize/LauncherPrize';
 import type { LauncherShop } from '../shop/LauncherShop';
 import { cardSeam } from '../win/cardSeam';
+import { buildBuyCta } from '../shop/cta/buildBuyCta';
 import { buildCardDecor } from './card/CardDecor';
 import { Hoard } from './hoard/Hoard';
 import { progressOn } from './progressArm';
@@ -30,13 +32,16 @@ export function buildProgress(
     hoard.onLink = () => stickers.offer('super');
   }
   cardSeam.build = buildCardDecor;
+  const cta = buildBuyCta(h, prize, shop, () => stickers.showing);
   setDebugHook('__progressDebug', {
     stickers: () => stickers.debug,
     hoard: () => hoard?.debug ?? null,
-    offer: (kind: Parameters<Stickers['offer']>[0]) => stickers.offer(kind),
+    offer: (kind: Parameters<Stickers['offer']>[0], count?: number) =>
+      stickers.offer(kind, count),
   });
   return () => {
     if (cardSeam.build === buildCardDecor) cardSeam.build = null;
+    cta();
     hoard?.destroy();
     stickers.destroy();
   };

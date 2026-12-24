@@ -19,6 +19,7 @@ import type { WarmJob } from '../warm/warmQueue';
 import { runWarm } from '../warm/warmRun';
 import { launcherDef, sideKey, sidePath } from '../launchers/launcherDefs';
 import { newArtCard, newArtPlayExtras } from '../launchers/art/newArtRules';
+import { wearsNewArt } from '../launchers/art/launcherLook';
 
 /** The rays behind a launcher just bought: white, so they take its rarity's colour cleanly. */
 export const LAUNCHER_RAYS = 'launcher-rays';
@@ -63,7 +64,7 @@ export function fetchPrizeArt(scene: Phaser.Scene, ids: readonly string[]): void
     const rig = rigArtFor(id, rigKindFor(gun.rarity), true);
     addPictureDecoded(scene, rig.key, rig.path, () => later(rig.key, rig.path));
     const side = sideKey(id);
-    addPictureDecoded(scene, side, sidePath(id), () => later(side, sidePath(id)));
+    if (!wearsNewArt(id)) addPictureDecoded(scene, side, sidePath(id), () => later(side, sidePath(id)));
     const card = newArtCard(id);
     for (const p of card ? [...newArtPlayExtras(id), card] : [])
       addPictureDecoded(scene, p.key, p.path, () => later(p.key, p.path));

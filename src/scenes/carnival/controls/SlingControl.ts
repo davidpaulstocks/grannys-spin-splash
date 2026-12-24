@@ -146,8 +146,17 @@ export class SlingControl implements Scheme {
     this._launchFx(pull.angle, pull.power);
   }
 
-  /** The release itself: the band whips, the muzzle splashes in the blaster's colour, a twang, a small camera knock. */
+  /**
+   * The release itself: the band whips, the muzzle splashes in the blaster's colour, a twang, a small
+   * camera knock; for a shot held in its cup (a trebuchet's), when it leaves the cup.
+   */
   private _launchFx(angle: number, power: number, back?: number): void {
+    const hold = this._fire.host.shotHold?.() ?? 0;
+    if (hold <= 0) return this._launchFxNow(angle, power, back);
+    this._scene.time.delayedCall(hold, () => this._launchFxNow(angle, power, back));
+  }
+
+  private _launchFxNow(angle: number, power: number, back?: number): void {
     const m = this._fire.host.muzzle();
     const tint = this._fire.bombTint;
     this._band.release(angle, tint, this._scene.time.now, back);

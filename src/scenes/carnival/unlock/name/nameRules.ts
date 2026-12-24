@@ -218,3 +218,15 @@ export function dockAlpha(ms: number): number {
   if (ms < NAME_TIME.stayMs) return 1;
   return Math.max(0, 1 - (ms - NAME_TIME.stayMs) / NAME_TIME.fadeMs);
 }
+
+/**
+ * Whose name to bake ahead this frame: the bar's next launcher once it is nearly bought, never while a
+ * moment is due (`dueId`), when the bar's next has already moved on past the launcher being received.
+ */
+export function nameToBake(
+  dueId: string | null,
+  gate: { next?: string | null; ready?: boolean; share: number } | undefined,
+): string | null {
+  if (dueId !== null || !gate?.next) return null;
+  return gate.ready || gate.share >= NAME.bakeAtShare ? gate.next : null;
+}

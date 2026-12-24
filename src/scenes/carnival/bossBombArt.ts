@@ -1,9 +1,10 @@
-/** The boss's missile art, baked once: an angry dark-red bomb with a lit fuse, a warning sign, and an ink splat for the blaster. */
+/** The boss's missile art, baked once: an angry dark-red bomb with a lit fuse, a red "lands here" arrow, and an ink splat for the blaster. */
 
 import type Phaser from 'phaser';
 
 import { bakeGraphics } from '../../utils/bake';
 import { COLOUR, shade } from '../../utils/colour';
+import { DANGER_ARROW_HALF, drawDangerArrow } from './dangerArrow';
 
 export const BOMB_ART = {
   bomb: 'carn_bomb',
@@ -13,7 +14,6 @@ export const BOMB_ART = {
 
 /** Half size of each texture, px. */
 export const BOMB_R = 44;
-const WARN_R = 30;
 const INK_R = 150;
 const BODY_R = 27;
 const BODY_COLOUR = 0x7a1410;
@@ -37,12 +37,6 @@ function drawBomb(g: Phaser.GameObjects.Graphics): void {
   for (const x of [-9, -2, 5]) g.fillTriangle(x, 15, x + 7, 15, x + 3.5, 21);
 }
 
-function drawWarn(g: Phaser.GameObjects.Graphics): void {
-  g.fillStyle(COLOUR.ink, 1).fillCircle(0, 0, WARN_R);
-  g.fillStyle(COLOUR.danger, 1).fillCircle(0, 0, WARN_R - 4);
-  g.fillStyle(0xffffff, 1).fillRoundedRect(-4, -17, 8, 20, 3).fillCircle(0, 11, 4.5);
-}
-
 function drawInk(g: Phaser.GameObjects.Graphics): void {
   g.fillStyle(0x151326, 1).fillCircle(0, 0, 70);
   const blobs: [number, number, number][] = [
@@ -62,6 +56,6 @@ function drawInk(g: Phaser.GameObjects.Graphics): void {
 /** Bakes the three shapes (idempotent). */
 export function bakeBombArt(scene: Phaser.Scene): void {
   bakeGraphics(scene, BOMB_ART.bomb, BOMB_R, drawBomb);
-  bakeGraphics(scene, BOMB_ART.warn, WARN_R + 2, drawWarn);
+  bakeGraphics(scene, BOMB_ART.warn, DANGER_ARROW_HALF, (g) => drawDangerArrow(g, COLOUR.danger));
   bakeGraphics(scene, BOMB_ART.ink, INK_R, drawInk);
 }

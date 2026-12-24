@@ -8,6 +8,7 @@
 import type Phaser from 'phaser';
 
 import { textureIsLive } from '../../../utils/bake';
+import { paintedWobble } from '../launchers/art/newArtRules';
 import { BOMB_R } from '../water/waterTextures';
 
 /** A picture the pouch can wear and the body radius it stands for, px. */
@@ -33,7 +34,11 @@ export function dressPouch(img: Phaser.GameObjects.Image): void {
   if (!use || !textureIsLive(img.scene, use.key)) return;
   if (img.texture.key !== use.key) img.setTexture(use.key);
   const k = BOMB_R / use.r;
-  img.clearTint().setScale(img.scaleX * k, img.scaleY * k);
+  // A painted thing (a snowball, a rocket) keeps only a little of the water bag's stretch along the pull.
+  const m = use === art ? 0 : Math.sqrt(Math.abs(img.scaleX * img.scaleY));
+  const sx = m > 0 ? m * paintedWobble(img.scaleX / m, 1) : img.scaleX;
+  const sy = m > 0 ? m * paintedWobble(img.scaleY / m, 1) : img.scaleY;
+  img.clearTint().setScale(sx * k, sy * k);
 }
 
 /** A shot seated in a cup: shrinks the pouch picture so its longest side spans at most `max` px (undefined: as it is). */
