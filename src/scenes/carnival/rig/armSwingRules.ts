@@ -212,6 +212,17 @@ export function releaseSwing(
   return end * decay * Math.cos(TAU * ARM.wobbleHz * (t / 1000));
 }
 
+/**
+ * How long after a release from swing `from` the arm is back at its rest pose on its way over (ms):
+ * where its whip crosses 0 (`releaseSwing`); 0 for a throw with no pull (the arm is already there).
+ */
+export function armRestMs(a: ArmParts, from: number, wobble: boolean): number {
+  const f = clamp01(from);
+  if (f <= 0) return 0;
+  const end = wobble ? -overshootShare(a) : 0;
+  return ARM.whipMs * Math.sqrt(f / (f - end));
+}
+
 /** What the rig tells the arm each frame: the pull as drawn, ms since the last shot, the pull that shot let go of (0: a throw with no pull). */
 export interface ArmMotion {
   readonly pull: number;

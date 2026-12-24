@@ -11,7 +11,8 @@ import type Phaser from 'phaser';
 
 import { CUP_FILL } from '../launchers/art/newArtLook.data';
 import { ArmRig } from './ArmRig';
-import type { ArmMotion } from './armSwingRules';
+import { LOW_POWER } from '../../../config';
+import { armRestMs, type ArmMotion } from './armSwingRules';
 import type { Pt } from './bandArt';
 import {
   blendTies,
@@ -128,6 +129,12 @@ export class LauncherFrames {
   /** A launcher with no band to draw (its shot sits in its cup, nozzle or muzzle). */
   get bandless(): boolean {
     return this._states.ties === null;
+  }
+
+  /** How long a shot let go of from pull `letGo` waits in the cup (ms): a two-part rig's arm swinging back to rest; 0 otherwise. */
+  shotHold(letGo: number): number {
+    const parts = this._states.parts;
+    return parts && this._arm?.ready ? armRestMs(parts.arm, letGo, !LOW_POWER) : 0;
   }
 
   /** A launcher of the new art (its states name its own pictures). */

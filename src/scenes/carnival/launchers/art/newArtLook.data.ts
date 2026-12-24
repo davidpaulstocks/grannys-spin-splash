@@ -79,6 +79,20 @@ export const REST_FIT = { floor: 0.75, feetMarginPx: 12 } as const;
  */
 export const HIDE_MAX = 0.2;
 
+/**
+ * The most of its height a held launcher of each class may hide below the bottom edge: `HIDE_MAX`, but
+ * a launcher on wheels (S4) holds its hands on a lever in the bottom fifth of the picture, which hiding a
+ * fifth took away (MEGA CANNON showed only fingertips sideways).
+ */
+export const HIDE_BY_CLASS: Readonly<Record<ScaleClass, number>> = {
+  1: HIDE_MAX,
+  2: HIDE_MAX,
+  3: HIDE_MAX,
+  4: 0.06,
+  5: HIDE_MAX,
+  6: HIDE_MAX,
+};
+
 /** The shot sitting in a bandless launcher's cup, nozzle or muzzle, against the balloon in a band's pouch. */
 export const SEATED_SHOT = 0.85;
 

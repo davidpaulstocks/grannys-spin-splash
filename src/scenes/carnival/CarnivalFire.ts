@@ -21,6 +21,8 @@ import { launcherFor } from './launchers/launcherRules';
 import { setHitCapStage } from './hitcap/hitCapRules';
 import type { LauncherSpec } from './launchers/launcher.types';
 import { BoltLook } from './projlook/BoltLook';
+import { takePouch } from './projlook/pouchRecord';
+import { flushHeld, holdBolt, stepHeld } from './controls/heldShot';
 import { RARITY_ORDER } from '../../entities/gun/gun.types';
 import { launcherDef } from './launchers/launcherDefs';
 import { placeOf, withShot } from './impact/hitFreeze';
@@ -153,6 +155,10 @@ export class CarnivalFire {
     if (!press && now < this._nextAt) return;
     const spec = tierSpec(this._host.tier());
     this._nextAt = now + FIRE_INTERVAL_MS * spec.interval;
+    // A trebuchet's shot still in its cup from an earlier release goes first, so none is lost or doubled.
+    flushHeld(this._bolts, now, this._host.muzzle(), BOLT_OVERSHOOT, (b) =>
+      this._look.launch(b, now),
+    );
     const bolt = this._bolts.find((b) => !b.alive);
     if (!bolt) return;
     const first = this._shots === 0;
@@ -189,7 +195,9 @@ export class CarnivalFire {
     bolt.perfect = first;
     bolt.hits.clear();
     bolt.trailAcc = 0;
-    this._look.launch(bolt, this._scene.time.now);
+    bolt.seated = takePouch(now);
+    const aim = { x: ax, y: ay, off: o.angleOffset ?? 0 };
+    if (!holdBolt(bolt, now, this._host.shotHold?.() ?? 0, aim)) this._look.launch(bolt, now);
     this._shots++;
     if (!o.quiet) this._host.onShot(first, ax, ay, this.touch);
   }
@@ -197,8 +205,13 @@ export class CarnivalFire {
   private _fly(dt: number): void {
     const things = this._host.hittables();
     const strength = assistStrength(this._host.runMs());
+    const now = this._scene.time.now;
     for (const b of this._bolts) {
       if (!b.alive) continue;
+      if (b.held) {
+        if (stepHeld(b, now, this._host.muzzle(), BOLT_OVERSHOOT)) continue;
+        this._look.launch(b, now);
+      }
       if (!b.fixed && !b.exact) b.angle = homedAngle(b, things, strength, dt);
       b.prevX = b.x;
       b.prevY = b.y;
@@ -267,6 +280,7 @@ export class CarnivalFire {
     this._look.clear();
     for (const b of this._bolts) {
       b.alive = false;
+      b.held = undefined;
       b.img.setVisible(false);
     }
   }

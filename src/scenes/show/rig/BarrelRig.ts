@@ -211,6 +211,11 @@ export class BarrelRig {
     this._was = now;
   }
 
+  /** How long the shot just let go of waits in the cup, ms (a two-part rig's arm swinging back to rest; else 0). */
+  shotHold(): number {
+    return this._frames?.shotHold(this._now() - this._let.at < 60 ? this._let.f : 0) ?? 0;
+  }
+
   /** A blast: the rig kicks back; a sling just let go lunges forward instead and settles. */
   kick(): void {
     const now = this._now();

@@ -27,6 +27,7 @@ import {
   DART_FLOOR,
   FULL_POSE,
   GIANT_POSE,
+  HIDE_BY_CLASS,
   PAINTED_POSE,
   PAINTED_WOBBLE,
   type PoseScale,
@@ -92,7 +93,7 @@ export function poseScaleOf(art: NewLauncherArt, scale: ScaleClass = 1): PoseSca
 /** What must stay in sight as the rig sinks (`rig/restFit.ts`): a giant's tiny Granny's feet, else the hands. */
 export function restKeep(art: NewLauncherArt, scale: ScaleClass): Keep {
   const granny = tinyGrannyOf(art, scale);
-  return granny ? { feet: granny.at[1] } : { hands: true };
+  return granny ? { feet: granny.at[1] } : { hands: HIDE_BY_CLASS[scale] };
 }
 
 /** A two-part rig's arm (`rig/armSwingRules.ts`) and its three pictures, or null for a launcher without all of them. */
