@@ -91,6 +91,9 @@
     }
   },
   "tea_kettle_torrent": {
-    "seat": [0.5, 0.125]
+    "seat": [0.5, 0.125],
+    "ammo": {
+      "solid": true
+    }
   }
 }
