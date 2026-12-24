@@ -37,6 +37,12 @@ export const FLIGHT_BY_PAYLOAD: Readonly<Record<LauncherId, FlightRow>> = {
   // The mega's hang is its whole point: its floor is half the shared one, so a 1280x720 screen's short
   // throws (200 to 500 px, a 0.3 to 0.7 s flight at 700 px/s) still hang 0.6 to 0.85 s.
   mega: { ms: 850, arc: 0.19, arcMaxPx: 220, floorPxS: 350 },
+  // Phase 2: darts fly flat and quick (they home); a geyser's and a sticky's lob is a puddle's; a
+  // boomerang's row is half its loop (out to the aimed spot), flown flat by its path (`boomerang.ts`).
+  seeker: { ms: 280, arc: 0, arcMaxPx: 0 },
+  geyser: { ms: 310, arc: 0.065, arcMaxPx: 65 },
+  sticky: { ms: 320, arc: 0.065, arcMaxPx: 65 },
+  boomerang: { ms: 450, arc: 0, arcMaxPx: 0 },
 };
 
 /**

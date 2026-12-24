@@ -13,7 +13,8 @@ import { createControls, type ControlScheme } from './controls/ControlScheme';
 import type { Bolt, FireHost, Hittable, ShotOptions } from './controls/fire.types';
 import type { WaterFx } from './water/WaterFx';
 import { applyLauncher } from './launchers/boltSetup';
-import { homedAngle, hopToNext } from './launchers/flightSteer';
+import { hopToNext } from './launchers/flightSteer';
+import { landOnNothing, steerBolt } from './launchers/payloads/payFlight';
 import { setBandLauncher } from './rig/band/bandLauncher';
 import { LauncherFx } from './launchers/LauncherFx';
 import { launcherInPlay } from './launchers/launcherInPlay';
@@ -150,7 +151,7 @@ export class CarnivalFire {
     this.aimY = y;
     const now = this._scene.time.now;
     (o.spread ?? [0]).forEach((off, i) =>
-      this._fire(now, true, { ...o, angleOffset: off, quiet: i > 0 }),
+      this._fire(now, true, { ...o, angleOffset: off, quiet: !!o.quiet || i > 0 }),
     );
   }
 
@@ -199,7 +200,7 @@ export class CarnivalFire {
     const strength = assistStrength(this._host.runMs());
     for (const b of this._bolts) {
       if (!b.alive || b.held) continue;
-      if (!b.fixed && !b.exact) b.angle = homedAngle(b, things, strength, dt);
+      steerBolt(b, things, strength, dt);
       b.prevX = b.x;
       b.prevY = b.y;
       const step = Math.min(b.left, BOLT_SPEED * dt * (b.speed ?? 1));
@@ -228,8 +229,7 @@ export class CarnivalFire {
         b.left -= step;
         if (b.left <= 0.5) {
           const tint = this._tintFor(b.tier);
-          this.water?.miss(b.x, b.y, tint, b.size);
-          this.onMiss?.(b.x, b.y);
+          landOnNothing(b, tint, this.water, this.onMiss);
           const rolls = this._lfx?.impact(b, b.x, b.y, things, tint);
           if (b.floorBounce && b.ricochets > 0 && hopToNext(b, things, BOLT_OVERSHOOT))
             b.ricochets--;

@@ -24,6 +24,7 @@ import { gongAssistTargets } from './gong/gongAssist';
 import { isFloaterId } from './jeopardy/Floaters';
 import { leadPoint } from './aimLead';
 import { leadSecondsOf } from './launchers/flight/flightTimeRules';
+import { boomerangCaught } from './launchers/payloads/boomerangCatch';
 import { railAssistTargets } from './rails/railAssist';
 import { isSwooperId } from './rails/swoopRules';
 import { worldNumber } from './jeopardy/jeopardyRules';
@@ -137,6 +138,7 @@ export function fireHost(p: ScenePieces): FireHost {
   return {
     hittables: things,
     onHit: (h, b, off, px, py) => routeBolt(p, h, b, off, px, py),
+    caught: (x, y) => boomerangCaught(p, x, y),
     muzzle,
     shotHold: () => p.rig()?.shotHold() ?? 0,
     pull: (f) => p.rig()?.setPull(f),

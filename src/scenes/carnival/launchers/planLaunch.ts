@@ -9,6 +9,7 @@ import { lockSet, type LockTarget } from '../controls/lock/lockRules';
 import { fanLandings, fanOffsets, hopTarget, type Pt, type Spot } from './launcherRules';
 import type { LauncherSpec } from './launcher.types';
 import { payPlan, type PayloadMarks } from './payloads/payPlan';
+import type { DartAim } from './payloads/seeker';
 
 /** A piercer's line runs this far past the first thing it touches, so it can cross the next. */
 export const PIERCE_EXTRA_PX = 150;
@@ -28,8 +29,9 @@ export interface LaunchPlan {
   readonly points: readonly Pt[];
   /** The creatures that wear brackets: the main bomb's, then the fan's others (up to three). */
   readonly locks: readonly LockTarget[];
-  /** With the `pay` arm on: a volley's landings (one balloon each) and what the preview adds. */
+  /** With the `pay` arm on: a volley's landings (one balloon each), a seeker's darts, and what the preview adds. */
   readonly shots?: readonly Pt[];
+  readonly darts?: readonly DartAim[];
   readonly marks?: PayloadMarks | null;
 }
 
@@ -92,6 +94,8 @@ export function planLaunch(
     points,
     locks: lockSet(plan.lock, rings, plan.entries),
   };
-  // The `pay` arm's four payloads reshape it: a volley's row, a cluster's reach, a roller's lane, a mega's rings.
-  return spec.pay ? payPlan(lp, spec, origin) : lp;
+  // The `pay` arm's payloads reshape it: a volley's row, a cluster's reach, a roller's lane, a mega's
+  // rings, a seeker's darts, a geyser's columns, a sticky blob's rim, a boomerang's loop.
+  const field = { top: view.top, left: view.left, right: view.right };
+  return spec.pay ? payPlan(lp, spec, origin, field) : lp;
 }

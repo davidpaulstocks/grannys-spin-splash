@@ -46,7 +46,7 @@ function plain(h: Hittable): boolean {
 export class LauncherFx {
   private readonly _rings: Ring[];
   private readonly _zones: Zone[];
-  /** The `pay` arm's payloads (a cluster's bomblets, a roller's roll, a mega's marker); null with it off. */
+  /** The `pay` arm's payloads (a cluster's bomblets, a roller's roll, a mega's marker, a geyser, ...); null with it off. */
   private readonly _pay: PayloadFx | null;
 
   /**
@@ -91,7 +91,12 @@ export class LauncherFx {
       r: number,
       ring: boolean,
     ): void => this.splashAt(b, x, y, things, tint, r, ring);
-    this._pay = payOn() ? new PayloadFx(_scene, splash, bolts, tintFor) : null;
+    const host = {
+      hit: (h: Hittable, b: Bolt, off: number, x: number, y: number) =>
+        this._host.onHit(h, b, off, x, y),
+      caught: (x: number, y: number) => this._host.caught?.(x, y),
+    };
+    this._pay = payOn() ? new PayloadFx(_scene, splash, host, bolts, tintFor) : null;
   }
 
   /**

@@ -90,6 +90,20 @@ export class ReloadGate {
     );
   }
 
+  /** A caught boomerang: the pouch is full at once (a press waiting for it throws now). */
+  refill(now = this._scene.time.now): void {
+    if (!this._on || now >= this._readyAt) return;
+    this._readyAt = now;
+    const go = this._pending;
+    this._pending = null;
+    this._timer?.remove(false);
+    this._timer = null;
+    if (go) {
+      go();
+      this.thrown(now);
+    }
+  }
+
   /** A new round or world: nothing waits, the pouch is full. */
   clear(): void {
     this._pending = null;

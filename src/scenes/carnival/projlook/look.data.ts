@@ -191,11 +191,16 @@ export const SHAPE_BY_LAUNCHER: Readonly<Record<LauncherId, ShapeId>> = {
   puddle: 'sack',
   rapid: 'pearl',
   wide: 'ringed',
-  // The four of the `pay` arm.
+  // The `pay` arm's payloads (phase 1).
   volley: 'balloon',
   cluster: 'ringed',
   roller: 'ball',
   mega: 'heavy',
+  // Phase 2: darts, a balloon that burrows, a gloopy sack, a slim spinner.
+  seeker: 'dart',
+  geyser: 'balloon',
+  sticky: 'sack',
+  boomerang: 'slim',
 };
 
 const skin = (id: Skin['id'], glass: Skin['glass'], layers: string): Skin => ({

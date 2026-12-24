@@ -2,6 +2,7 @@
 
 import type Phaser from 'phaser';
 
+import type { BoltPath } from '../launchers/payloads/boomerang';
 import type { AssistTarget } from '../powerRules';
 import type { Shot } from '../skill/shotRules';
 
@@ -65,6 +66,14 @@ export interface Bolt {
   over?: number | null;
   /** A slow engine's splash where the bolt ends, px. */
   landSplash?: number;
+  /**
+   * The phase-2 payloads (`pay` arm): a seeker dart's own creature, a boomerang's loop, a geyser's
+   * columns (they erupt where it burrows) and a sticky blob's catch (it stays where it lands).
+   */
+  seek?: { id: number | null } | null;
+  path?: BoltPath | null;
+  burrow?: { columns: number; seconds: number; foot: number; shake: number } | null;
+  stick?: { r: number; s: number } | null;
   hits: Set<number>;
   /** The shot as it sat in the pouch or cup at release, for its flight to grow from (absent: no pull). */
   seated?: SeatedLook | undefined;
@@ -127,6 +136,8 @@ export interface FireHost {
   onLock?(id: number): void;
   /** A shot has left the muzzle. */
   onShot(first: boolean, aimX: number, aimY: number, touch: boolean): void;
+  /** A boomerang came home at (x, y) and was caught: its small bonus, and the next shot ready at once. */
+  caught?(x: number, y: number): void;
 }
 
 /** How one shot differs from a plain press at the aim. */
