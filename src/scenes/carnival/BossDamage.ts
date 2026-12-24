@@ -12,6 +12,7 @@ import { ART } from './carnivalArt';
 import { targetKey } from './carnivalLoad';
 import { poseFor } from './bosses/bossPoseRules';
 import { bandedDamage, floorDue } from './bosses/rubberBand';
+import { lentBossDamage } from './lend/lendRuntime';
 import { worldNumber } from './jeopardy/jeopardyRules';
 import type { CarnivalFx } from './CarnivalFx';
 import type { CarnivalTarget } from './CarnivalTarget';
@@ -106,7 +107,12 @@ export class BossDamage {
   banded(r: { damage: number; tink: boolean }, ageMs: number, maxHp: number): number {
     const floorOk = !r.tink && floorDue(ageMs, this._lastFloor);
     if (floorOk && r.damage > 0) this._lastFloor = ageMs;
-    return bandedDamage(r.damage, ageMs, maxHp, this._world, floorOk);
+    return lentBossDamage(
+      bandedDamage(r.damage, ageMs, maxHp, this._world, floorOk),
+      ageMs,
+      maxHp,
+      r.tink,
+    );
   }
 
   /** The body took a hit at (px, py) travelling (dx, dy); `weak` for the weak point. */

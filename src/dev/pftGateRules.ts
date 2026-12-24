@@ -69,6 +69,9 @@ export interface GateTick {
   readonly hearts: number | null;
   readonly locks: number;
   readonly loading: boolean;
+  /** The boss's health, 0 to 1 (absent with no boss), and whether a launcher is lent (P4). */
+  readonly bossHp?: number;
+  readonly lent?: boolean;
 }
 
 /** A stretch with nothing on the wall to shoot. */
