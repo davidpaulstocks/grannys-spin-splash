@@ -48,7 +48,27 @@ export interface Bolt {
   shake?: number;
   /** Flight since the last trail drop, px. */
   trailAcc?: number;
+  /**
+   * Payload traits, set only with the `pay` arm on (launchers/payloads/): the bomblets a cluster bursts
+   * into where it lands, a roller's roll, a mega's aftershock ring (px) and marker, and how much wider
+   * than its body it hits (a rolling ball bowls wide).
+   */
+  cluster?: { count: number; splash: number } | null;
+  roll?: RollState | null;
+  aftershock?: number;
+  mega?: boolean;
+  reachMul?: number;
   hits: Set<number>;
+}
+
+/** A roller's state: in the air (it touches nothing) until its touchdown, then rolling the rest of its way. */
+export interface RollState {
+  air: boolean;
+  /** Its way from the touchdown to where it stops, px. */
+  rest: number;
+  /** Its splash and thump where it stops. */
+  endSplash: number;
+  endShake: number;
 }
 
 export interface FireHost {

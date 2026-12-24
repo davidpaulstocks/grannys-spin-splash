@@ -1,0 +1,45 @@
+/**
+ * Flight you can see (docs/CARNIVAL_LAUNCHER_COLLECTION_STRATEGY.md section 3.4, item E4): each payload
+ * has a flight time, not a speed, so a shot takes the same time on a phone and on a desktop and a lob
+ * has time to rise and fall. Read only with the `pay` arm on; today's speeds stand otherwise.
+ */
+
+import { BOLT_SPEED } from '../../carnival.data';
+import type { LauncherId } from '../launcher.types';
+
+/** One payload's flight: its time, its lob as a share of the distance and the lob's cap, px. */
+export interface FlightRow {
+  readonly ms: number;
+  readonly arc: number;
+  readonly arcMaxPx: number;
+}
+
+/**
+ * The table of section 3.4. The first three a player meets (bomb, rapid, triple) stay at 260 ms or
+ * less; a roller's time and lob are its throw to the first third, a short bowl, so its lob is a larger
+ * share of that (its roll is `ROLLER.speedPxS`). The caps let
+ * every lob show in full over any throw up to 1000 px (the mega's up to its 0.22 share).
+ */
+export const FLIGHT_BY_PAYLOAD: Readonly<Record<LauncherId, FlightRow>> = {
+  piercer: { ms: 170, arc: 0, arcMaxPx: 0 },
+  rapid: { ms: 200, arc: 0.03, arcMaxPx: 30 },
+  bomb: { ms: 240, arc: 0.045, arcMaxPx: 45 },
+  roller: { ms: 240, arc: 0.15, arcMaxPx: 60 },
+  triple: { ms: 260, arc: 0.04, arcMaxPx: 40 },
+  bouncer: { ms: 290, arc: 0.04, arcMaxPx: 40 },
+  puddle: { ms: 310, arc: 0.065, arcMaxPx: 65 },
+  cluster: { ms: 360, arc: 0.06, arcMaxPx: 60 },
+  wide: { ms: 420, arc: 0.075, arcMaxPx: 75 },
+  volley: { ms: 420, arc: 0.075, arcMaxPx: 75 },
+  lobber: { ms: 480, arc: 0.09, arcMaxPx: 90 },
+  mega: { ms: 850, arc: 0.19, arcMaxPx: 220 },
+};
+
+/**
+ * A bolt's speed is its distance over its flight time, never under `floorPxS` (a short lob does not
+ * crawl) and never over `capPxS`, today's top speed (the piercer's 1.6 times `BOLT_SPEED`).
+ */
+export const FLIGHT_SPEED = {
+  floorPxS: 700,
+  capPxS: BOLT_SPEED * 1.6,
+} as const;

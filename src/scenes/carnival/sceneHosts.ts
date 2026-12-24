@@ -22,6 +22,7 @@ import { GONG_HIT_ID } from './gong/Gong';
 import { gongAssistTargets } from './gong/gongAssist';
 import { isFloaterId } from './jeopardy/Floaters';
 import { leadPoint } from './aimLead';
+import { leadSecondsOf } from './launchers/flight/flightTimeRules';
 import { railAssistTargets } from './rails/railAssist';
 import { isSwooperId } from './rails/swoopRules';
 import { worldNumber } from './jeopardy/jeopardyRules';
@@ -147,7 +148,8 @@ export function fireHost(p: ScenePieces): FireHost {
         .map((t) => {
           // A boss is aimed at its weak point (its bullseye), every other creature at its body's centre.
           const w = t.isBoss ? p.boss()?.weakNow() : undefined;
-          const at = w ?? leadPoint(t, muzzle(), p.bounds(), p.boltSpeed?.() ?? 1);
+          const clock = leadSecondsOf(p.fire()?.launcher);
+          const at = w ?? leadPoint(t, muzzle(), p.bounds(), p.boltSpeed?.() ?? 1, clock);
           const body = w ? Math.max(56, w.r * 1.7) : t.size * 0.45;
           return {
             id: t.id,

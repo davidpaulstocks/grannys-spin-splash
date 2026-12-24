@@ -1,7 +1,14 @@
 /** Pure rules of the launchers: a blaster's spec, the fan, the draw time, the splash, a bounce's hop and the puddle's tick (no Phaser, unit-tested). */
 
-import { ARCHETYPES, GROWTH, LAUNCHER_BY_GUN, STAGE_BY_RARITY_RANK } from './launcher.data';
+import {
+  ARCHETYPES,
+  GROWTH,
+  LAUNCHER_BY_GUN,
+  LAUNCHER_BY_GUN_PAY,
+  STAGE_BY_RARITY_RANK,
+} from './launcher.data';
 import type { LauncherId, LauncherSpec } from './launcher.types';
+import { payGrown } from './payloads/payGrowth';
 
 export interface Pt {
   readonly x: number;
@@ -15,9 +22,12 @@ export interface BlasterFacts {
   readonly powerRating: number;
 }
 
-/** The launcher id of a blaster (a blaster not in the table throws in tests and falls back to the plain bomb). */
-export function launcherIdFor(gunId: string): LauncherId {
-  return LAUNCHER_BY_GUN[gunId] ?? 'bomb';
+/**
+ * The launcher id of a blaster (a blaster not in the table throws in tests and falls back to the plain
+ * bomb). With the `pay` arm on (`pay`), a volley, cluster, roller or mega launcher throws its own.
+ */
+export function launcherIdFor(gunId: string, pay = false): LauncherId {
+  return (pay ? LAUNCHER_BY_GUN_PAY : LAUNCHER_BY_GUN)[gunId] ?? 'bomb';
 }
 
 /** The stage 0..3 of a rarity rank. */
@@ -33,9 +43,13 @@ export function powerFactor(rating: number): number {
   return Math.min(GROWTH.maxPowerFactor, 1 + GROWTH.perDecadeOfPower * Math.max(0, decades));
 }
 
-/** The spec a blaster launches with: its archetype grown by stage (more bombs, more bounces, longer puddles) and power (wider splashes). */
-export function launcherFor(g: BlasterFacts): LauncherSpec {
-  const a = ARCHETYPES[launcherIdFor(g.id)];
+/**
+ * The spec a blaster launches with: its archetype grown by stage (more bombs, more bounces, longer
+ * puddles) and power (wider splashes). With the `pay` arm on (`pay`) its bombs fly by time and the
+ * four new payloads and slow engines grow as `payGrown` says.
+ */
+export function launcherFor(g: BlasterFacts, pay = false): LauncherSpec {
+  const a = ARCHETYPES[launcherIdFor(g.id, pay)];
   const stage = stageOf(g.rarityRank);
   const grow = (1 + GROWTH.perStage * stage) * powerFactor(g.powerRating);
   const r = (v: number): number => Math.min(GROWTH.radiusCapPx, Math.round(v * grow));
@@ -62,7 +76,7 @@ export function launcherFor(g: BlasterFacts): LauncherSpec {
   if (a.id === 'puddle')
     spec = { ...spec, puddleR: r(a.puddleR), puddleS: a.puddleS + GROWTH.puddleSPerStage * stage };
   if (a.id === 'rapid') spec = { ...spec, burst: a.burst + GROWTH.rapidPerStage * stage };
-  return spec;
+  return pay ? payGrown(spec, grow) : spec;
 }
 
 /** The power a held pull may use: a quick pull fires at once at up to `drawFloor`, a full one needs `drawMs`. */

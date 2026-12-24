@@ -18,6 +18,7 @@ import { homedAngle, hopToNext } from './launchers/flightSteer';
 import { setBandLauncher } from './rig/band/bandLauncher';
 import { LauncherFx } from './launchers/LauncherFx';
 import { launcherFor } from './launchers/launcherRules';
+import { payOn } from './launchers/payArm';
 import { setHitCapStage } from './hitcap/hitCapRules';
 import type { LauncherSpec } from './launchers/launcher.types';
 import { BoltLook } from './projlook/BoltLook';
@@ -96,7 +97,7 @@ export class CarnivalFire {
     const gun = launcherDef(gunId);
     if (!gun) return;
     const rarityRank = RARITY_ORDER.indexOf(gun.rarity);
-    this.launcher = launcherFor({ id: gun.id, rarityRank, powerRating: gun.powerRating });
+    this.launcher = launcherFor({ id: gun.id, rarityRank, powerRating: gun.powerRating }, payOn());
     setHitCapStage(this.launcher.stage);
     setBandLauncher(gun.id);
     // The bomb's own tuned colour is also its splash's, so the two always match.
@@ -190,6 +191,7 @@ export class CarnivalFire {
     bolt.hits.clear();
     bolt.trailAcc = 0;
     this._look.launch(bolt, this._scene.time.now);
+    this._lfx?.launched(bolt);
     this._shots++;
     if (!o.quiet) this._host.onShot(first, ax, ay, this.touch);
   }
@@ -205,7 +207,7 @@ export class CarnivalFire {
       const step = Math.min(b.left, BOLT_SPEED * dt * (b.speed ?? 1));
       const dx = Math.cos(b.angle) * step;
       const dy = Math.sin(b.angle) * step;
-      const reach = BOLT_RADIUS * b.size * (this.touch ? 1 : 0.8);
+      const reach = BOLT_RADIUS * b.size * (this.touch ? 1 : 0.8) * (b.reachMul ?? 1);
       let best: { h: Hittable; off: number; t: number } | null = null;
       for (const h of things) {
         if (b.hits.has(h.id) || boltSkips(b, h)) continue;
@@ -237,10 +239,10 @@ export class CarnivalFire {
           const tint = this._tintFor(b.tier);
           this.water?.miss(b.x, b.y, tint, b.size);
           this.onMiss?.(b.x, b.y);
-          this._lfx?.impact(b, b.x, b.y, things, tint);
+          const rolls = this._lfx?.impact(b, b.x, b.y, things, tint);
           if (b.floorBounce && b.ricochets > 0 && hopToNext(b, things, BOLT_OVERSHOOT))
             b.ricochets--;
-          else b.alive = false;
+          else b.alive = !!rolls;
         }
       }
       this.onStep?.(b.prevX, b.prevY, b.x, b.y, b.angle, b.size);

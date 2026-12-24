@@ -26,6 +26,11 @@ export const AUTO_CADENCE_BY_LAUNCHER: Readonly<Record<LauncherId, number>> = {
   rapid: 600,
   wide: 560,
   lobber: 650,
+  // The four of the `pay` arm: a volley's row counts as one throw, the mega is the slowest.
+  volley: 600,
+  cluster: 560,
+  roller: 520,
+  mega: 700,
 };
 
 /** A volley (rapid, twin bombs) must be over this long before the next automatic one begins, ms. */

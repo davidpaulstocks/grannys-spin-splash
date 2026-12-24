@@ -8,7 +8,12 @@ export type LauncherId =
   | 'piercer'
   | 'puddle'
   | 'rapid'
-  | 'wide';
+  | 'wide'
+  // Built behind the `pay` arm (launchers/payloads/): thrown only with `?arm=pay:on`.
+  | 'volley'
+  | 'cluster'
+  | 'roller'
+  | 'mega';
 
 /** One launcher family at its first stage; `launcherFor` grows it up the ladder. */
 export interface Archetype {
@@ -43,4 +48,12 @@ export interface LauncherSpec extends Archetype {
   /** 0 to 3: how far up the ladder the blaster stands. */
   readonly stage: number;
   readonly gunId: string;
+  /** The payload program is on (`?arm=pay:on`): its bombs fly by time (launchers/flight/). */
+  readonly pay?: boolean;
+  /** A volley's balloons or a cluster's bomblets: the stage's number, or the catalogue row's. */
+  readonly count?: number;
+  /** A mega's aftershock ring, px (0 before its stage brings one). */
+  readonly aftershock?: number;
+  /** A cluster's bomblet splash, px. */
+  readonly bomblet?: number;
 }

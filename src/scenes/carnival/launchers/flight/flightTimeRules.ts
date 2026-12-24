@@ -1,0 +1,70 @@
+/**
+ * Flight by time as pure rules (no Phaser, unit-tested in `tests/unit/payFlight.test.ts`): how fast a
+ * bolt of each payload flies to a landing so far away, how long it takes (the lead for a moving
+ * creature uses the same answer, so a slow shot still lands on what was aimed at) and the lob it is
+ * drawn with. Read only with the `pay` arm on.
+ */
+
+import { BOLT_SPEED } from '../../carnival.data';
+import type { FlightTraits } from '../../projlook/look.types';
+import type { LauncherId } from '../launcher.types';
+import { ROLLER } from '../payloads/payload.data';
+import { FLIGHT_BY_PAYLOAD, FLIGHT_SPEED, type FlightRow } from './flight.data';
+
+/** A payload's flight row (an id not in the table flies as the plain bomb). */
+export function flightOf(id: LauncherId): FlightRow {
+  return FLIGHT_BY_PAYLOAD[id] ?? FLIGHT_BY_PAYLOAD.bomb;
+}
+
+/** The speed, px/s, that covers `dist` px in the payload's flight time: floored and capped. */
+export function boltSpeedPx(id: LauncherId, dist: number): number {
+  const s = flightOf(id).ms / 1000;
+  const natural = Math.max(0, dist) / s;
+  return Math.min(FLIGHT_SPEED.capPxS, Math.max(FLIGHT_SPEED.floorPxS, natural));
+}
+
+/** The same as a multiple of `BOLT_SPEED` (what `Bolt.speed` holds). */
+export function speedMulFor(id: LauncherId, dist: number): number {
+  return boltSpeedPx(id, dist) / BOLT_SPEED;
+}
+
+/** Where a roller first touches down on a throw of `dist` px. */
+export function rollerTouchdown(dist: number): number {
+  return Math.max(0, dist) * ROLLER.touchShare;
+}
+
+/**
+ * Seconds a shot of payload `id` takes to reach a landing `dist` px away: its distance at its speed;
+ * a roller's throw to the first third and then its roll at `ROLLER.speedPxS` to the landing.
+ */
+export function flightSecondsFor(id: LauncherId, dist: number): number {
+  const d = Math.max(0, dist);
+  if (id === 'roller') {
+    const air = rollerTouchdown(d);
+    return air / boltSpeedPx('roller', air) + (d - air) / ROLLER.speedPxS;
+  }
+  return d / boltSpeedPx(id, d);
+}
+
+/** The bolt's aimed distance from its `left` at launch: an exact shot's whole way, else less the overshoot. */
+export function aimedDistance(left: number, exact: boolean, overshoot: number): number {
+  return Math.max(1, exact ? left : left - overshoot);
+}
+
+/**
+ * The flight-time rule the aim's lead should use for the launcher in hand: its payload's own with the
+ * `pay` arm on (`pay` on the spec), else none (the lead keeps today's speed rule).
+ */
+export function leadSecondsOf(
+  spec: { readonly id: LauncherId; readonly pay?: boolean } | undefined,
+): ((dist: number) => number) | undefined {
+  if (!spec?.pay) return undefined;
+  const id = spec.id;
+  return (dist: number) => flightSecondsFor(id, dist);
+}
+
+/** The lob a bomb of payload `id` is drawn with: its shape's traits with the payload's own arc. */
+export function payTraits(base: FlightTraits, id: LauncherId): FlightTraits {
+  const row = flightOf(id);
+  return { ...base, arcShare: row.arc, arcMaxPx: row.arcMaxPx };
+}

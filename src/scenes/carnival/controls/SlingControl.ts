@@ -7,9 +7,10 @@ import { LOW_POWER } from '../../../config';
 
 import type { CarnivalFire } from '../CarnivalFire';
 import { view } from '../../../utils/view';
-import { drawnPower, burstCount } from '../launchers/launcherRules';
+import { drawnPower } from '../launchers/launcherRules';
 import { FanRings } from '../launchers/FanRings';
 import { planLaunch } from '../launchers/planLaunch';
+import { throwRelease } from '../launchers/payloads/releaseShots';
 import { POUCH } from '../water/waterBomb.data';
 import { CTL } from './controls.data';
 import { PreviewLine } from './PreviewLine';
@@ -138,22 +139,12 @@ export class SlingControl implements Scheme {
       this._keep,
     );
     const size = CTL.sizeMin + (CTL.sizeMax - CTL.sizeMin) * pull.power;
-    const n = burstCount(l, pull.power);
-    const fire = (quiet: boolean): void =>
-      this._fire.shootAt(lp.point.x, lp.point.y, {
-        resolved: true,
-        exact: true,
-        fixed: lp.plan.fixed,
-        cageOnly: lp.plan.cageOnly,
-        forgiving: this._forgiving(),
-        spread: lp.spread,
-        // A rapid burst's small bombs are the same size however hard the pull.
-        sizeMul: n > 1 ? 1 : size,
-        quiet,
-      });
-    fire(false);
+    // The first bomb now, a burst's others after their gaps, a volley's each to its own ring.
+    throwRelease(this._scene, this._fire, lp, l, pull.power, {
+      forgiving: this._forgiving(),
+      size,
+    });
     this._launchFx(pull.angle, pull.power);
-    for (let i = 1; i < n; i++) this._scene.time.delayedCall(i * l.burstGapMs, () => fire(false));
     this._scene.input.emit('ctlrelease');
   }
 
@@ -235,7 +226,7 @@ export class SlingControl implements Scheme {
     const strength = 0.4 + 0.6 * pull.power;
     this._line.look(this._fire.bombTint, pull, this._anchor, this._felt);
     this._line.show(lp.points, lp.end, hot, this._clock, strength, lp.endRadius, lp.locks);
-    this._fan.show(lp.rings, hot, 0.5 + 0.5 * strength);
+    this._fan.show(lp.rings, hot, 0.5 + 0.5 * strength, lp.marks);
     const tint = this._fire.bombTint;
     const hang = this._band.show({
       muzzle: m,

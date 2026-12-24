@@ -89,6 +89,7 @@ export function btArms(): Record<string, string> {
   out[RAIL_ARM.name] = resolveRailArm(pageSearch(), TEST_LINKS_ENABLED);
   out[UNLOCK_ARM.name] = resolveUnlockArm(pageSearch(), TEST_LINKS_ENABLED);
   out[JUICE_ARM.name] = resolveJuiceArm(pageSearch(), TEST_LINKS_ENABLED);
+  out[PAY_ARM.name] = resolvePayArm(pageSearch(), TEST_LINKS_ENABLED);
   return out;
 }
 
@@ -165,6 +166,20 @@ export function resolveRailArm(address: string, links: boolean): string {
 
 export function railOn(): boolean {
   return resolveRailArm(pageSearch(), TEST_LINKS_ENABLED) === 'on';
+}
+
+/**
+ * Payloads you can see (docs/CARNIVAL_LAUNCHER_COLLECTION_STRATEGY.md sections 3.4 to 3.6): flight by
+ * time with visible arcs, the volley, cluster, roller and mega payloads, and slow engines that hit
+ * wide. Settled, never dealt, so it costs no event name: OFF everywhere until the lead switches it
+ * on, and `?arm=pay:on` in a test build plays it.
+ */
+export const PAY_ARM: ExperimentDef = { name: 'pay', arms: ['off', 'on'] };
+
+/** The `pay` arm for an address (pure): a forced arm in a test build, else off. */
+export function resolvePayArm(address: string, links: boolean): string {
+  const search = links ? address : '';
+  return forcedArms(search, [PAY_ARM])[PAY_ARM.name] ?? 'off';
 }
 
 /**
