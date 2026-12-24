@@ -1,7 +1,7 @@
 /** Every number of the chain's juice (`?arm=juice`; docs/CARNIVAL_JUICE_STRATEGY_2026-12-23.md). */
 
 /** A plain build (the zip for Poki) plays the juice only when this is true: off until the owner has felt it. */
-export const JUICE_IN_PLAIN_BUILD = false;
+export const JUICE_IN_PLAIN_BUILD = true;
 
 /** The link colours, from the second link: gold, orange, pink, blue, mint, and round again (the palette's five hero colours). */
 export const LINK_COLOURS = [0xffc93c, 0xff8a3d, 0xff6ba8, 0x4db3e5, 0x7fd9a8] as const;

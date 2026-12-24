@@ -96,7 +96,7 @@ describe('the juice arm', () => {
   });
 
   it('is off in a plain build unless the plain-build switch is set', () => {
-    expect(JUICE_IN_PLAIN_BUILD).toBe(false);
+    expect(JUICE_IN_PLAIN_BUILD).toBe(true);
     expect(resolveJuiceArm('?arm=juice:on', false)).toBe('off');
     expect(resolveJuiceArm('', false, true)).toBe('on');
   });
