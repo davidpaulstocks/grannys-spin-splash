@@ -4,6 +4,7 @@
  * or is let go, and whether it holds the full bar from opening by itself.
  */
 
+import { AFFORD_CUE } from '../afford/affordCueRules';
 import { CTA } from './cta.data';
 
 export interface CtaRect {
@@ -51,6 +52,11 @@ export interface CtaFacts {
   /** A warning or a sticker: it ducks (shown faint, not pressable) and does not appear. */
   readonly duck: boolean;
   readonly dtMs: number;
+  /**
+   * A calm offer (`shop/afford/`: a launcher carried in, or a big cue had too recently): it never nudges
+   * and is never let go to open by itself; ignored, it hides and comes back after `AFFORD_CUE.calmAgainMs`.
+   */
+  readonly calm?: boolean;
 }
 
 export interface CtaOut {
@@ -62,6 +68,8 @@ export interface CtaOut {
   /** It has just appeared (the sound), or nudges (a bounce and a note). */
   readonly appeared: boolean;
   readonly nudge: boolean;
+  /** This appearance is a return (after a taken stage or a calm rest), not its first for this launcher. */
+  readonly again?: boolean;
   /** Ignored too long: let go this frame. */
   readonly gone?: boolean;
 }
@@ -72,6 +80,7 @@ export class CtaBrain {
   private _shownMs = 0;
   private _shown = false;
   private _tapped = '';
+  private _seen = '';
   private readonly _gone = new Set<string>();
 
   /** The card was tapped: it goes, and holds nothing back from the opening it asked for. */
@@ -99,15 +108,27 @@ export class CtaBrain {
     }
     this._settle += f.dtMs;
     let appeared = false;
+    let again = false;
     if (!this._shown && this._settle >= CTA.settleMs && !f.duck) {
       this._shown = true;
       appeared = true;
+      again = this._seen === key;
+      this._seen = key;
     }
     let nudge = false;
     if (this._shown && !f.duck) {
       const was = this._shownMs;
       this._shownMs += f.dtMs;
-      nudge = Math.floor(this._shownMs / CTA.nudgeEveryMs) > Math.floor(was / CTA.nudgeEveryMs);
+      nudge =
+        !f.calm &&
+        Math.floor(this._shownMs / CTA.nudgeEveryMs) > Math.floor(was / CTA.nudgeEveryMs);
+      if (this._shownMs >= CTA.ignoreMs && f.calm) {
+        // A calm offer rests and comes back later, still holding the bar from opening by itself.
+        this._shown = false;
+        this._shownMs = 0;
+        this._settle = -AFFORD_CUE.calmAgainMs;
+        return { shown: false, ducked: false, hold: true, appeared: false, nudge: false };
+      }
       if (this._shownMs >= CTA.ignoreMs) {
         this._gone.add(key);
         this._shown = false;
@@ -127,6 +148,7 @@ export class CtaBrain {
       hold: true,
       appeared,
       nudge: nudge && !appeared,
+      again,
     };
   }
 }

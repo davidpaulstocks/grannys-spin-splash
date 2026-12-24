@@ -21,6 +21,8 @@ export interface WarmView {
   readonly share: number;
   readonly ready: boolean;
   readonly dimmed: boolean;
+  /** READY for a launcher carried in, not earned (`shop/afford/`): no ring and no riser for it. */
+  readonly calm?: boolean;
 }
 
 /** One frame's facts for `ReadyGate.step`. */
@@ -32,6 +34,8 @@ export interface GateStep {
   readonly now: number;
   readonly sinceBuyMs: number;
   readonly emptyWall: boolean;
+  /** May a full bar open by itself (`shop/afford/affordCueRules.ts`; absent: yes)? Only `force` opens it when not. */
+  readonly auto?: boolean;
 }
 
 export class ReadyGate {
@@ -82,8 +86,10 @@ export class ReadyGate {
     if (!f.full || f.sinceBuyMs < BUY.minGapMs) this._reset(null);
     else if (this._readyMs < 0) this._readyMs = 0;
     else if (!f.busy) this._readyMs += dt;
-    this.view = { next: f.next, share: f.share, ready: this._readyMs >= 0, dimmed: f.busy };
-    if (this._readyMs < 0 || this.hold?.()) return null;
+    const auto = f.auto ?? true;
+    const ready = this._readyMs >= 0;
+    this.view = { next: f.next, share: f.share, ready, dimmed: f.busy, calm: !auto };
+    if (!ready || !auto || this.hold?.()) return null;
     const land = this._land && f.now - this._land.at <= READY.freshMs ? this._land : null;
     const by = readyOpens({
       full: f.full,
