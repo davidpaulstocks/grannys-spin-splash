@@ -4,6 +4,7 @@ import type Phaser from 'phaser';
 
 import { withBigShots } from './bigattack/bigShots';
 import { closestOnSegment } from './bossRules';
+import { shieldDeflect } from './skill/shieldDeflect';
 import { DEFEAT } from './bossDefeatRules';
 import type { Bounds } from './behaviours';
 import type { BarrelRig } from '../show/rig/BarrelRig';
@@ -137,6 +138,14 @@ export function fireHost(p: ScenePieces): FireHost {
   return {
     hittables: things,
     onHit: (h, b, off, px, py) => routeBolt(p, h, b, off, px, py),
+    deflect: (h, b, dx, dy) =>
+      shieldDeflect(
+        p.boss(),
+        p.field().list.some((t) => t.id === h.id && t.isBoss),
+        b,
+        dx,
+        dy,
+      ),
     muzzle,
     shotHold: () => p.rig()?.shotHold() ?? 0,
     pull: (f) => p.rig()?.setPull(f),
