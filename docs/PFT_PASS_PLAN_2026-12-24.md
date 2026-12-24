@@ -13,6 +13,32 @@ Three big bets: **(A) every boss in the first three worlds is a short, sure, lou
 
 Confidence (section 9): about 65% that the next test reaches 18% or more at 3 minutes and 2m 20s or more; about 30% that it passes both bars outright.
 
+## 0.1 The owner's steer (2026-12-24, after reading the numbers), and how the plan takes it
+
+His words in short: players may be bored because no exciting launcher comes fast enough; the Garden should be a FAST, high-accomplishment, feel-good taster so players feel progress and get hooked; then the climb gets harder from world two. This becomes the central bet, **"The Garden is the taster"**, and it changes three things in the sections below (where they disagree, this section wins):
+
+1. **The lent top launcher comes in the Garden, at the boss, not in the Kitchen.** As the villain lands (about 0:35) a gift drops into Granny's hands by itself (no balloon to hit, nothing to tap): a top-tier-looking launcher with a screen-filling payload (vortex or wave), a ring counting 12 s round it. The player beats the first boss with it, loudly, in 10 to 15 s. The sure win is then the launcher's doing, something the player sees and feels, not a hidden hand; the rubber band of bet A stays underneath as the net (a player who throws nothing useful still wins by 22 s). At his fall the lent launcher flies to the far end of the goal bar as a lit silhouette with its padlock count: it is now the thing to want.
+2. **The Garden ends at about 1:00 to 1:10 for a typical player (inside his 60 to 90 s) with: three waves cleared, a jackpot, two launchers of their own handed over (0:13 and at the win), a boss beaten with the big one, a singer freed, a sticker and the map.** No knock-out is possible in it.
+3. **The climb starts in world two and is visible.** Kitchen: the player is back on their own launcher (the contrast is the hook: the second and third of their own are now wanted, and the bar to the next one is on screen all the time); the villain aims at Granny from his first phase, hearts can be lost and a knock-out is possible; his weak point is open but his fight is capped at 30 s, not 22. Workshop: a real guard window (3 s open in each cycle), bombs faster, cap 34 s. World four: the full guard, patience back (60 s), four waves. Jeopardy therefore rises one notch a world (world 1 none, world 2 hearts, world 3 timing, world 4 both and a boss who can get away), so it never goes slack and never arrives all at once.
+
+**Sequence against 3:00 and 4:00:**
+
+| Clock | Beat |
+|---|---|
+| 0:00 to 0:35 | Garden: cold open, three short waves, launcher 2 handed over at 0:13, the parade jackpot |
+| 0:35 to 0:50 | boss 1 with the **lent top launcher**; he falls |
+| 0:50 to 1:05 | cage, singer freed, launcher 3 handed over as the lent one flies to the bar's end; map card shows the next villain |
+| 1:05 to 1:55 | Kitchen, three waves: own launchers, set piece, pinata, launcher 4 at about 1:40; first hearts at risk |
+| 1:55 to 2:25 | boss 2 (aimed bombs, cap 30 s); launcher 5 on his fall |
+| 2:25 to 2:35 | win card; the Workshop's villain steals the hoard chest (the cliffhanger) |
+| 2:35 to 3:10 | Workshop waves 1 and 2; the chest is burst at about 2:55 to 3:10 and **the lent launcher is inside it for a second 12 s visit**: at 3:00 the player is either a hit away from it or holding it |
+| 3:10 to 4:00 | Workshop wave 3, boss 3 (first guard window), win at about 3:55 |
+| 4:00 to 4:10 | world four opens; **the first rare launcher is won for keeps on its first padlock at about 4:20**, so 4:00 also sits just before a prize |
+
+So the "wow" is at 0:35 (well inside two minutes), it is taken away at 0:50, it is seen on the bar from then on, it comes back at about 3:00, and a rare one is kept at about 4:20. Changes to the packages: **P4 LEND** now triggers at boss 1's landing (hook in `BossShow.ts` or through `CarnivalExtras.ts`, not `CarnivalBoss.ts`) and again from the seam chest (with P7); acceptance: lent within 1 s of boss 1's landing, boss 1 beaten inside the 12 s by the casual profile in 9 of 10 seeded runs, owned launcher back at the win. **P1 BOSS** keeps world 1 as written, and uses caps of 30 / 34 s and the aimed-bomb tiers above for worlds 2 and 3 (world 2 aims from phase 1: `WORLD_TIERS` `[1, 1, 1]` stays as it is today; item 12's "rarer hearts in world 2" is dropped except the heart balloon at one heart). The row "1:10 to 1:24 the gift" in table 1.3 moves to 0:35, and the Kitchen opens straight into its first wave.
+
+Risk of this ordering: the Kitchen's first wave may feel like a come-down after the big launcher. Two covers: launcher 3 (handed over at the win) is chosen to be the most different-feeling of the common ones (triple or bouncer), and the Kitchen's set piece is in its first wave.
+
 ## 1. A model of the session
 
 ### 1.1 Where a new player's first three minutes go today (build 24b)
