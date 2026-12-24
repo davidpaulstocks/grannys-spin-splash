@@ -14,6 +14,7 @@ import {
   type AffordCue,
   type AffordMemo,
 } from './affordCueRules';
+import { buyCtaOn } from '../cta/ctaArm';
 import { BUY } from '../shop.data';
 
 let playMs = 0;
@@ -58,14 +59,14 @@ export const affordSession = {
       stageTaken,
     });
   },
-  /** Whether a full bar may open by itself (`card`: the buy card is wired). */
+  /** Whether a full bar may open by itself (`card`: the buy card is wired; its arm counts, as the card arrives with the late chunk). */
   auto(card: boolean): boolean {
     return mayOpenByItself({
       memo,
       sinceBuyMs: playMs - boughtAt,
       sinceBigCueMs: playMs - bigCueAt,
       minGapMs: BUY.minGapMs,
-      card,
+      card: card || buyCtaOn(),
     });
   },
   /** A fresh session (tests). */
