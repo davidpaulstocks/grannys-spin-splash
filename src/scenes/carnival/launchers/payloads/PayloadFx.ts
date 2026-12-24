@@ -23,9 +23,9 @@ export class PayloadFx {
     this._mega = new MegaFx(scene, splash);
   }
 
-  /** Bolt `b` has just left the muzzle (a mega's marker goes down where it will land). */
-  launched(b: Bolt): void {
-    this._mega.launched(b);
+  /** Bolt `b` has just left the muzzle (a mega's marker goes down where it will land, in `tint`). */
+  launched(b: Bolt, tint: number): void {
+    this._mega.launched(b, tint);
   }
 
   /**

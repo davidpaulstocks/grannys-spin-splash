@@ -10,7 +10,7 @@ import { GROWTH } from '../launcher.data';
 import type { LauncherSpec } from '../launcher.types';
 import { PAY_BUILT_PAYLOADS } from './payBuilt';
 import { PAY_ARCHETYPES } from './payloadArchetypes';
-import { CLUSTER, MEGA, VOLLEY } from './payload.data';
+import { CLUSTER, MEGA, ROLLER, VOLLEY } from './payload.data';
 import { hitsWide, slowSplashFloor } from './slowWide';
 
 /** A count from a stage table, or the catalogue's own when it gives one, held to `max`. */
@@ -31,20 +31,31 @@ export function megaRings(grow: number, stage: number): { splash: number; afters
   return { splash, aftershock };
 }
 
-/** The spec with the `pay` arm on: flight by time (`pay`), and what the four payloads and slow engines add. */
+/**
+ * The spec with the `pay` arm on: flight by time (`pay`), and what the four payloads and slow engines
+ * add. A volley's balloons splash from stage 3 and a roller's bowled things from stage 2, as the triple
+ * and the piercer they stood in for did, so switching the arm on never makes a launcher weaker in kind.
+ */
 export function payGrown(spec: LauncherSpec, grow: number): LauncherSpec {
   const row = rowOf(spec.gunId);
+  const r = (v: number): number => Math.min(GROWTH.radiusCapPx, Math.round(v * grow));
   let s: LauncherSpec = { ...spec, pay: true };
   if (s.id === 'volley')
-    s = { ...s, count: countFor(VOLLEY.countByStage, s.stage, row?.count, VOLLEY.maxCount) };
+    s = {
+      ...s,
+      count: countFor(VOLLEY.countByStage, s.stage, row?.count, VOLLEY.maxCount),
+      splash: s.stage >= VOLLEY.splashStage ? r(VOLLEY.splashPx) : 0,
+    };
   if (s.id === 'cluster')
     s = {
       ...s,
       count: countFor(CLUSTER.countByStage, s.stage, row?.count, CLUSTER.maxCount),
-      bomblet: Math.min(GROWTH.radiusCapPx, Math.round(CLUSTER.bombletSplashPx * grow)),
+      bomblet: r(CLUSTER.bombletSplashPx),
     };
+  if (s.id === 'roller')
+    s = { ...s, bowl: s.stage >= ROLLER.bowlStage ? r(ROLLER.bowlSplashPx) : 0 };
   if (s.id === 'mega') s = { ...s, ...megaRings(grow, s.stage) };
   if (row && hitsWide(row, PAY_BUILT_PAYLOADS))
-    s = { ...s, splash: Math.max(s.splash, slowSplashFloor(grow, GROWTH.radiusCapPx)) };
+    s = { ...s, landSplash: slowSplashFloor(grow, GROWTH.radiusCapPx) };
   return s;
 }

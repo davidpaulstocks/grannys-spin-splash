@@ -10,7 +10,6 @@ import type Phaser from 'phaser';
 import { LOW_POWER } from '../../../../config';
 import { waterSound } from '../../../../audio/WaterSound';
 import { BAKED_SCALE } from '../../../../utils/bake';
-import { COLOUR } from '../../../../utils/colour';
 import { DESIGN_WIDTH } from '../../../../utils/view';
 import type { Bolt, Hittable } from '../../controls/fire.types';
 import { dashedPic } from '../../controls/aim/aimArt';
@@ -21,7 +20,6 @@ import { aftershockOf, landingOf, megaMarker } from './mega';
 import { MEGA } from './payload.data';
 
 const MARKS = 3;
-const MARKER_DASHES = 30;
 const DEPTH = { marker: 29.5, shadow: 29.4 } as const;
 const SHAKE_MS = 140;
 const SHAKE_PER_UNIT = 0.0008;
@@ -73,8 +71,8 @@ export class MegaFx {
     }));
   }
 
-  /** Bolt `b` has just left the muzzle: a mega puts its marker down where it will land. */
-  launched(b: Bolt): void {
+  /** Bolt `b` has just left the muzzle: a mega puts its marker down where it will land, in `tint`. */
+  launched(b: Bolt, tint: number): void {
     if (!b.mega) return;
     const m = this._marks.find((q) => !q.bolt) ?? this._marks[0];
     if (!m) return;
@@ -86,8 +84,8 @@ export class MegaFx {
       total: Math.max(1, b.left),
       splash: b.splash ?? 0,
     });
-    const pic = dashedPic(this._scene, Math.max(1, m.splash), MARKER_DASHES);
-    m.marker.setTexture(pic.key).setTint(COLOUR.cloud);
+    const pic = dashedPic(this._scene, Math.max(1, m.splash), MEGA.markerDashes);
+    m.marker.setTexture(pic.key).setTint(tint);
     m.shadow.setTexture(LOOK_ART.shadow);
     this._place(m, 0);
   }
@@ -131,7 +129,7 @@ export class MegaFx {
 
   private _place(m: Mark, progress: number): void {
     const k = megaMarker(progress, m.splash);
-    const pic = dashedPic(this._scene, Math.max(1, m.splash), MARKER_DASHES);
+    const pic = dashedPic(this._scene, Math.max(1, m.splash), MEGA.markerDashes);
     m.marker
       .setPosition(m.x, m.y)
       .setScale((pic.scale * k.ring) / Math.max(1, m.splash))

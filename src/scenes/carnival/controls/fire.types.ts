@@ -58,6 +58,10 @@ export interface Bolt {
   aftershock?: number;
   mega?: boolean;
   reachMul?: number;
+  /** It flies over everything while more than this many px of its way are left (a thrown roller, a mega). */
+  over?: number | null;
+  /** A slow engine's splash where the bolt ends, px. */
+  landSplash?: number;
   hits: Set<number>;
 }
 
@@ -66,9 +70,10 @@ export interface RollState {
   air: boolean;
   /** Its way from the touchdown to where it stops, px. */
   rest: number;
-  /** Its splash and thump where it stops. */
+  /** Its splash and thump where it stops, and the splash on every thing it bowls. */
   endSplash: number;
   endShake: number;
+  bowl: number;
 }
 
 export interface FireHost {

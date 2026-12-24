@@ -83,9 +83,17 @@ export class LauncherFx {
       : null;
   }
 
-  /** Bolt `b` has just left the muzzle (with the `pay` arm on, a mega's marker goes down). */
-  launched(b: Bolt): void {
-    this._pay?.launched(b);
+  /** Bolt `b` has just left the muzzle (with the `pay` arm on, a mega's marker goes down in `tint`). */
+  launched(b: Bolt, tint: number): void {
+    this._pay?.launched(b, tint);
+  }
+
+  /** Bolt `b` has ended its flight where it stands: a slow engine's splash there (the `pay` arm), once. */
+  ended(b: Bolt, things: readonly Hittable[], tint: number): void {
+    const r = b.landSplash ?? 0;
+    if (r <= 0) return;
+    b.landSplash = 0;
+    this.splashAt(b, b.x, b.y, things, tint, r);
   }
 
   /**

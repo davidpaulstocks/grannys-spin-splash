@@ -26,23 +26,27 @@ export interface RollBolt {
   reachMul?: number;
   splash?: number;
   shake?: number;
+  over?: number | null;
   roll?: RollState | null;
 }
 
 /**
  * Readies a roller as it leaves: it flies only to its touchdown (`left` from the muzzle; `aimed` is the
- * aimed distance) and keeps the rest of its way, and its splash for where it stops.
+ * aimed distance), touching nothing on the way, and keeps the rest of its way, its splash for where it
+ * stops and the splash (`bowl`) for every thing it bowls.
  */
-export function readyRoll(b: RollBolt, aimed: number): void {
+export function readyRoll(b: RollBolt, aimed: number, bowl = 0): void {
   const air = rollerTouchdown(aimed);
   b.roll = {
     air: true,
     rest: Math.max(0, b.left - air) + ROLLER.pastPx,
     endSplash: b.splash ?? 0,
     endShake: b.shake ?? 0,
+    bowl,
   };
   b.splash = 0;
   b.shake = 0;
+  b.over = 0;
   b.left = Math.max(1, air);
 }
 
@@ -54,6 +58,8 @@ export function startRoll(b: RollBolt): void {
   b.speed = ROLLER.speedPxS / BOLT_SPEED;
   b.pierce = Math.max(b.pierce, ROLL_PIERCE);
   b.reachMul = ROLLER.widthMul;
+  b.splash = b.roll.bowl;
+  b.over = null;
   b.exact = true;
   b.ricochets = 0;
   b.floorBounce = false;

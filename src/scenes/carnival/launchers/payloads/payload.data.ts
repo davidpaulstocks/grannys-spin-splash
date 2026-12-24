@@ -13,6 +13,12 @@ export const VOLLEY = {
   spacingPx: 70,
   /** The most balloons one volley throws (a catalogue row's count is held to it). */
   maxCount: 9,
+  /**
+   * From this stage each balloon splashes this much (grown as a splash is), as the triple's bombs do
+   * at the same stage: the volley a triple launcher becomes is never weaker in kind than it was.
+   */
+  splashStage: 3,
+  splashPx: 45,
 } as const;
 
 /** One balloon that bursts where it lands into bomblets that hop outward, each a small splash. */
@@ -46,6 +52,12 @@ export const ROLLER = {
   widthMul: 1.8,
   /** The small splash where it stops, px (grown by the stage as a splash is). */
   endSplashPx: 55,
+  /**
+   * From this stage every thing it bowls takes a small splash too, as a piercer's hits do at the same
+   * stage (a roller is never weaker in kind than the piercer it stood in for).
+   */
+  bowlStage: 2,
+  bowlSplashPx: 50,
   /** A wet patch is left every this many px of the roll, fading over this long (none on a slow phone). */
   patchGapPx: 90,
   patchLifeS: 1.2,
@@ -66,12 +78,18 @@ export const MEGA = {
   /** The thump of the aftershock against the landing's. */
   aftershockShake: 0.5,
   /** The marker on the ground starts this many times the splash and tightens to it as the balloon falls. */
-  markerStartMul: 1.6,
-  markerAlpha: 0.85,
+  markerStartMul: 1.3,
+  markerAlpha: 1,
+  markerDashes: 22,
   /** The shadow under it grows from this share of the splash to `shadowEnd` as it falls. */
-  shadowStart: 0.12,
-  shadowEnd: 0.42,
-  shadowAlpha: 0.3,
+  shadowStart: 0.15,
+  shadowEnd: 0.55,
+  shadowAlpha: 0.45,
+  /**
+   * It hangs high over everything and touches only what is in the last of its way (it comes down on
+   * its marker), px; so it reaches a boss's weak point that stands on the marker.
+   */
+  descentPx: 90,
   /** The balloon is drawn this much bigger than its hit size alone would draw it (it is huge). */
   drawMul: 1.4,
 } as const;

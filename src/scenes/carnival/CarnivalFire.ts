@@ -191,7 +191,7 @@ export class CarnivalFire {
     bolt.hits.clear();
     bolt.trailAcc = 0;
     this._look.launch(bolt, this._scene.time.now);
-    this._lfx?.launched(bolt);
+    this._lfx?.launched(bolt, this._tintFor(bolt.tier));
     this._shots++;
     if (!o.quiet) this._host.onShot(first, ax, ay, this.touch);
   }
@@ -246,6 +246,7 @@ export class CarnivalFire {
         }
       }
       this.onStep?.(b.prevX, b.prevY, b.x, b.y, b.angle, b.size);
+      if (!b.alive) this._lfx?.ended(b, things, this._tintFor(b.tier));
       if (!b.alive) this.onLand?.(b.x, b.y);
       this._look.draw(b, this._scene.time.now);
     }

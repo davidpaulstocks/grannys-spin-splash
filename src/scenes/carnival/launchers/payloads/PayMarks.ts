@@ -55,18 +55,11 @@ export class PayMarks {
     if (m.kind === 'roller') return this._laneDots(m.from, m.to, m.half, tint, alpha);
     if (m.kind === 'cluster')
       return this._ring(this._outer, m.x, m.y, m.outer, MARKS.faintDashes, faint, tint);
-    const t = this._scene.time.now / 1000;
-    const swell = LOW_POWER ? 1 : 1 + MARKS.pulse * Math.sin(t * Math.PI * 2 * MARKS.pulseHz);
-    this._ring(
-      this._big,
-      m.x,
-      m.y,
-      m.r * swell,
-      MARKS.bigDashes,
-      MARKS.bigAlpha * alpha,
-      tint,
-      m.r,
-    );
+    // The mega's ring breathes: it swells and brightens, then settles (still on a slow phone: no swell).
+    const wave = Math.sin((this._scene.time.now / 1000) * Math.PI * 2 * MARKS.pulseHz);
+    const swell = LOW_POWER ? 1 : 1 + MARKS.pulse * wave;
+    const glow = MARKS.bigAlpha + (1 - MARKS.bigAlpha) * (0.5 + 0.5 * wave);
+    this._ring(this._big, m.x, m.y, m.r * swell, MARKS.bigDashes, glow * alpha, tint, m.r);
     this._ring(this._outer, m.x, m.y, m.after, MARKS.faintDashes, faint, tint);
   }
 

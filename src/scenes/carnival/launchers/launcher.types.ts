@@ -56,4 +56,8 @@ export interface LauncherSpec extends Archetype {
   readonly aftershock?: number;
   /** A cluster's bomblet splash, px. */
   readonly bomblet?: number;
+  /** A roller's splash on every thing it bowls, px (0 before its stage). */
+  readonly bowl?: number;
+  /** A slow engine's splash where its bolt ends (`payloads/slowWide.ts`), px. */
+  readonly landSplash?: number;
 }
