@@ -16,13 +16,21 @@ export const FX_FRAME_BUDGET: Readonly<Record<FxKind, number>> = {
   coins: 14,
 };
 
+/** In a boss fight a frame may start fewer (the screen is already busy and the aim must stay easy to see). */
+export const FX_BOSS_BUDGET: Readonly<Record<FxKind, number>> = {
+  drops: 20,
+  rings: 2,
+  coins: 8,
+};
+
 export class FrameBudget {
   private readonly _used: Record<FxKind, number> = { drops: 0, rings: 0, coins: 0 };
 
-  constructor(private readonly _limit: Readonly<Record<FxKind, number>> = FX_FRAME_BUDGET) {}
+  constructor(private _limit: Readonly<Record<FxKind, number>> = FX_FRAME_BUDGET) {}
 
-  /** A new frame: the whole budget again. */
-  reset(): void {
+  /** A new frame: the whole budget again (the boss fight's smaller one when `limit` is given). */
+  reset(limit?: Readonly<Record<FxKind, number>>): void {
+    if (limit) this._limit = limit;
     this._used.drops = 0;
     this._used.rings = 0;
     this._used.coins = 0;

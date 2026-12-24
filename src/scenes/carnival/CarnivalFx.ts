@@ -14,7 +14,7 @@ import { coinArrived } from './music/active';
 import { WaterFx } from './water/WaterFx';
 import { WordStage } from './words/WordStage';
 import { CONFETTI, TRAIL_LIFE, makePool, type Particle } from './fxPool';
-import { FrameBudget } from './fxBudget';
+import { FX_BOSS_BUDGET, FX_FRAME_BUDGET, FrameBudget } from './fxBudget';
 import { DROPLET_CAP, KICK_SHAKE, KICK_SHAKE_BIG, KICK_SHAKE_MS, RING_CAP } from './carnival.data';
 import { keepWord } from './verb/simpleRules';
 import { simpleOn } from './verb/verbArms';
@@ -40,6 +40,8 @@ export class CarnivalFx {
   private readonly _lowPower = LOW_POWER;
   /** What one frame's hits may start between them (`fxBudget.ts`): many hits in a frame share. */
   private readonly _budget = new FrameBudget();
+  /** A boss fight is on (the aim cursor sets it): each frame's effect budget is the smaller one. */
+  bossFight = false;
 
   constructor(private readonly _scene: Phaser.Scene) {
     this.water = new WaterFx(_scene);
@@ -173,7 +175,7 @@ export class CarnivalFx {
 
   /** Steps every particle by `dt` real seconds. */
   update(dt: number): void {
-    this._budget.reset();
+    this._budget.reset(this.bossFight ? FX_BOSS_BUDGET : FX_FRAME_BUDGET);
     this.water.update(dt);
     this._step(this._drops, dt);
     this._step(this._rings, dt);

@@ -13,3 +13,8 @@ export function setLocked(ids: Iterable<number>): void {
 }
 
 export const lockHooks: { onLock: ((id: number) => void) | null } = { onLock: null };
+
+/** Whether anything wears lock-on brackets this frame. */
+export function anyLocked(): boolean {
+  return locked.size > 0;
+}
