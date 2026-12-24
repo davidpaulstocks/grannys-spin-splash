@@ -5,8 +5,11 @@
  * mega.ts; seeker.ts, GeyserFx.ts, StickyFx.ts, boomerang.ts).
  */
 
-import type { Archetype } from '../launcher.types';
+import type { Archetype, LauncherId } from '../launcher.types';
 import { MACARON } from './payload3.data';
+
+/** Today's eight, whose rows live in `launcher.data.ts`. */
+type BuiltId = 'bomb' | 'lobber' | 'triple' | 'bouncer' | 'piercer' | 'puddle' | 'rapid' | 'wide';
 
 const QUIET: Omit<Archetype, 'id' | 'label'> = {
   pullScale: 1,
@@ -97,15 +100,19 @@ export const PAY_ARCHETYPES = {
     splash: MACARON.splashPx,
     shake: 3,
   },
-} as const satisfies Record<
-  | 'volley'
-  | 'cluster'
-  | 'roller'
-  | 'mega'
-  | 'seeker'
-  | 'geyser'
-  | 'sticky'
-  | 'boomerang'
-  | 'macaron',
-  Archetype
->;
+  // Phase 3 (round 4; payload4.data.ts): their areas are `areaPx`, set by `payGrowth.ts`.
+  rain: { ...QUIET, id: 'rain', label: 'Rain', drawMs: 300, speed: 0.85, size: 1.1 },
+  pinball: { ...QUIET, id: 'pinball', label: 'Pinball', drawMs: 150 },
+  wave: { ...QUIET, id: 'wave', label: 'Wave', drawMs: 350, speed: 0.85, size: 1.1, shake: 3 },
+  bola: { ...QUIET, id: 'bola', label: 'Bola', drawMs: 200 },
+  freeze: { ...QUIET, id: 'freeze', label: 'Freeze', drawMs: 300, speed: 0.9, size: 1.1, shake: 1 },
+  vortex: {
+    ...QUIET,
+    id: 'vortex',
+    label: 'Vortex',
+    drawMs: 350,
+    speed: 0.85,
+    size: 1.1,
+    shake: 2,
+  },
+} as const satisfies Record<Exclude<LauncherId, BuiltId>, Archetype>;

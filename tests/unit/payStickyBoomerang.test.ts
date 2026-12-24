@@ -8,7 +8,8 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { BOLT_SPEED } from '../../src/scenes/carnival/carnival.data';
+import { BOLT_OVERSHOOT, BOLT_SPEED } from '../../src/scenes/carnival/carnival.data';
+import { LOB } from '../../src/scenes/carnival/launchers/payloads/payload4.data';
 import type { Bolt } from '../../src/scenes/carnival/controls/fire.types';
 import { hitFreezeMs, placeOf } from '../../src/scenes/carnival/impact/hitFreezeRules';
 import { applyLauncher } from '../../src/scenes/carnival/launchers/boltSetup';
@@ -109,10 +110,12 @@ describe('the sticky blob', () => {
     expect(early.id).toBe('sticky');
     expect(early.catchPx).toBeGreaterThanOrEqual(STICKY.catchPx);
     expect(late.catchPx ?? 0).toBeGreaterThan(early.catchPx ?? 0);
-    const b = bolt();
+    const b = bolt({ left: 470, exact: false });
     applyLauncher(b, early, { size: 1, pierce: 2, ricochet: true }, 1);
     expect(b.stick).toEqual({ r: early.catchPx, s: STICKY.stickS });
-    expect(b.over).toBe(0);
+    // Over everything but what is on the spot it was aimed at, and no overshoot past it.
+    expect(b.over).toBe(LOB.descentPx);
+    expect(b.left).toBe(470 - BOLT_OVERSHOOT);
     expect(b.pierce).toBe(0);
     expect(b.ricochets).toBe(0);
   });

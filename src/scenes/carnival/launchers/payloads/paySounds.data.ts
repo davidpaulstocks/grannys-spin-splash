@@ -16,7 +16,15 @@ export type PaySoundId =
   | 'stickySplat'
   | 'stickyPop'
   | 'boomerangWhirr'
-  | 'boomerangCatch';
+  | 'boomerangCatch'
+  | 'rainStart'
+  | 'pinballDing'
+  | 'waveSurf'
+  | 'bolaWrap'
+  | 'freezeCrackle'
+  | 'iceShatter'
+  | 'vortexWhirl'
+  | 'vortexBurst';
 
 export const PAY_SOUND: Readonly<Record<PaySoundId, Recipe>> = {
   // A seeker's darts after the first: a thin rising zip each.
@@ -57,5 +65,49 @@ export const PAY_SOUND: Readonly<Record<PaySoundId, Recipe>> = {
     ['triangle', 880, 880, 0.09, 0.06],
     ['square', 1320, 1320, 0.06, 0.025, 0.02],
     ['noise', 'highpass', 4000, 6200, 0.04, 0.04],
+  ],
+  // Phase 3. A cloud opening: a soft rising patter of drops.
+  rainStart: [
+    ['noise', 'highpass', 2500, 4200, 0.5, 0.05],
+    ['noise', 'bandpass', 1800, 2600, 0.3, 0.04, 0.1],
+    ['sine', 1400, 1100, 0.05, 0.03, 0.2],
+  ],
+  // A pinball's bounce: a bright bell's ding.
+  pinballDing: [
+    ['triangle', 1568, 1568, 0.22, 0.06],
+    ['sine', 3136, 3136, 0.15, 0.025],
+  ],
+  // A wave rising and running out: a surf's rush.
+  waveSurf: [
+    ['noise', 'lowpass', 600, 2600, 0.5, 0.1],
+    ['noise', 'bandpass', 900, 1500, 0.35, 0.05, 0.1],
+  ],
+  // A bola wrapping: two quick rope whips.
+  bolaWrap: [
+    ['noise', 'bandpass', 1600, 2600, 0.08, 0.06],
+    ['noise', 'bandpass', 1500, 2500, 0.08, 0.05, 0.12],
+    ['sine', 520, 400, 0.12, 0.04, 0.05],
+  ],
+  // Ice forming: a crisp crackle and a cold shimmer.
+  freezeCrackle: [
+    ['noise', 'highpass', 4000, 6500, 0.2, 0.05],
+    ['sine', 2100, 2400, 0.3, 0.03, 0.05],
+    ['triangle', 3150, 3400, 0.25, 0.02, 0.1],
+  ],
+  // A frozen one shattering: a bright tinkle and a crack.
+  iceShatter: [
+    ['noise', 'highpass', 3500, 7000, 0.12, 0.08],
+    ['triangle', 2600, 1900, 0.18, 0.05, 0.02],
+    ['sine', 3900, 3500, 0.16, 0.03, 0.05],
+  ],
+  // A whirl turning: a rising swirl.
+  vortexWhirl: [
+    ['noise', 'bandpass', 400, 1400, 0.55, 0.07],
+    ['sine', 180, 360, 0.5, 0.04],
+  ],
+  // The whirl bursting on its clump: a pop and a splash.
+  vortexBurst: [
+    ['sine', 160, 70, 0.22, 0.1],
+    ['noise', 'bandpass', 700, 2200, 0.3, 0.08, 0.02],
   ],
 };

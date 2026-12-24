@@ -203,6 +203,13 @@ export const SHAPE_BY_LAUNCHER: Readonly<Record<LauncherId, ShapeId>> = {
   boomerang: 'slim',
   // The last launcher's own: round macarons.
   macaron: 'balloon',
+  // Phase 3: a cloud in a sack, a bead of a pinball, a ringed wave, a ball on a rope, an icy balloon, a heavy whirl.
+  rain: 'sack',
+  pinball: 'pearl',
+  wave: 'ringed',
+  bola: 'ball',
+  freeze: 'balloon',
+  vortex: 'heavy',
 };
 
 const skin = (id: Skin['id'], glass: Skin['glass'], layers: string): Skin => ({

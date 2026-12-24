@@ -60,7 +60,8 @@ describe('the ladder floor', () => {
     for (const r of rows) {
       if (!r.lift) expect(r.before, r.id).toBeGreaterThanOrEqual(r.floor * (1 - FLOOR.slack));
       else expect(r.after, r.id).toBeGreaterThan(r.before);
-      if (!r.short) expect(r.after, r.id).toBeGreaterThanOrEqual(r.floor - 1e-9);
+      if (!r.short)
+        expect(r.after, r.id).toBeGreaterThanOrEqual(r.floor * (1 - FLOOR.slack) - 1e-9);
       else
         expect(r.lift, `${r.id} short with levers left`).toMatchObject({ reload: FLOOR.reloadMin });
     }

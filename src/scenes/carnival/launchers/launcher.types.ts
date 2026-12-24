@@ -20,7 +20,14 @@ export type LauncherId =
   | 'sticky'
   | 'boomerang'
   // The last launcher's own payload (round 3): a volley of small clusters, thrown by nothing else.
-  | 'macaron';
+  | 'macaron'
+  // Phase 3 (round 4), behind the same arm.
+  | 'rain'
+  | 'pinball'
+  | 'wave'
+  | 'bola'
+  | 'freeze'
+  | 'vortex';
 
 /** One launcher family at its first stage; `launcherFor` grows it up the ladder. */
 export interface Archetype {
@@ -75,4 +82,9 @@ export interface LauncherSpec extends Archetype {
   readonly bomblets?: number;
   /** Its reload against its family's (the ladder floor's last lever, `payloads/ladderFloor.ts`); absent: 1. */
   readonly reloadMul?: number;
+  /**
+   * A phase-3 payload's own reach, px: a rain's column width, a wave's band, a bola's bar, a freeze's or
+   * a vortex's radius (the floor's splash lever widens it). Its time is `columnS`.
+   */
+  readonly areaPx?: number;
 }

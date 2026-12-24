@@ -7,18 +7,61 @@
  * engine's splash) is not a miss: no near-miss glint for it, and a caught boomerang makes no splash.
  */
 
-import { BOLT_SPEED } from '../../carnival.data';
+import { view } from '../../../../utils/view';
+import { BOLT_SPEED, TOP_STRIP_PX } from '../../carnival.data';
+import { playBottom } from '../../playArea';
 import type { Bolt, Hittable } from '../../controls/fire.types';
 import type { WaterFx } from '../../water/WaterFx';
 import { homedAngle } from '../flightSteer';
 import { followLoop } from './boomerang';
+import { LOB } from './payload4.data';
+import { bounced, nextWall, pinballWay, wallAhead, type PinBox } from './pinball';
 import { nextPrey, seekAngle } from './seeker';
 
 /** What `steerBolt` reads and writes on a bolt. */
 export type SteeredBolt = Pick<
   Bolt,
-  'x' | 'y' | 'angle' | 'left' | 'speed' | 'hits' | 'fixed' | 'exact' | 'onlyId' | 'seek' | 'path'
+  | 'x'
+  | 'y'
+  | 'angle'
+  | 'left'
+  | 'speed'
+  | 'hits'
+  | 'fixed'
+  | 'exact'
+  | 'onlyId'
+  | 'seek'
+  | 'path'
+  | 'bounce'
+  | 'landing'
+  | 'burrow'
+  | 'stick'
+  | 'over'
 >;
+
+/** The field a pinball bounces in: the view's sides, the field's top (below its strip), the play line. */
+function pinBox(): PinBox {
+  return { left: view.left, right: view.right, top: view.top + TOP_STRIP_PX, bottom: playBottom() };
+}
+
+/**
+ * A pinball's frame: at a side or the top it turns (and rings, and may meet again what it met), until
+ * its bounces are spent, when it ends at the next wall; heading for the play line it drains there.
+ */
+export function steerPinball(b: SteeredBolt, dt: number, box: PinBox = pinBox()): void {
+  const bounce = b.bounce;
+  if (!bounce) return;
+  const step = BOLT_SPEED * dt * (b.speed ?? 1);
+  const wall = wallAhead(b.x, b.y, b.angle, step, box);
+  if (wall && bounce.left > 0) {
+    b.angle = bounced(b.angle, wall === 'side');
+    bounce.left--;
+    bounce.dings++;
+    bounce.at = { x: b.x, y: b.y };
+    b.hits.clear();
+  }
+  b.left = pinballWay(b.left, bounce.left, nextWall(b.x, b.y, b.angle, box));
+}
 
 /** Turns bolt `b` for this frame (`dt` s): round its loop, onto its creature, or the plain homing (`strength`). */
 export function steerBolt(
@@ -27,6 +70,11 @@ export function steerBolt(
   strength: number,
   dt: number,
 ): void {
+  // A lob meets what is on its spot in its last stretch (`LOB`): never shorter than this frame's step,
+  // or a big step could carry it from before that stretch straight to its landing, meeting nothing.
+  if ((b.landing || b.burrow || b.stick) && b.over !== null && b.over !== undefined)
+    b.over = Math.max(LOB.descentPx, BOLT_SPEED * dt * (b.speed ?? 1));
+  if (b.bounce) return steerPinball(b, dt);
   if (b.path) {
     const step = followLoop(b.path, b.x, b.y, dt, b.left);
     b.angle = step.angle;
@@ -54,11 +102,14 @@ export function steerBolt(
 
 /** Whether a bolt's landing is its payload at work, not a miss. */
 export function landsWithEffect(
-  b: Pick<Bolt, 'path' | 'roll' | 'mega' | 'cluster' | 'burrow' | 'stick' | 'landSplash'>,
+  b: Pick<
+    Bolt,
+    'path' | 'roll' | 'mega' | 'cluster' | 'burrow' | 'stick' | 'landSplash' | 'landing' | 'bounce'
+  >,
 ): boolean {
-  return (
-    !!(b.path || b.roll || b.mega || b.cluster || b.burrow || b.stick) || (b.landSplash ?? 0) > 0
-  );
+  const own =
+    b.path || b.roll || b.mega || b.cluster || b.burrow || b.stick || b.landing || b.bounce;
+  return !!own || (b.landSplash ?? 0) > 0;
 }
 
 /**
