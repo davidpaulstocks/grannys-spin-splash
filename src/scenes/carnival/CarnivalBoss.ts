@@ -220,7 +220,7 @@ export class CarnivalBoss {
     this._show.update(dt, this.state === 'fight');
     const telling = this.state === 'fight' && this.atk.tell > 0;
     this._tellSign.follow(telling, t, this._ms);
-    this.pool.tell(telling, 1 - this.atk.tell / this.atk.tellMs, t, this._ms);
+    this.pool.tell(telling, 1 - this.atk.tell / this.atk.tellMs, t, this._ms, this.atk.tell);
     this.pool.step(dt, this._age);
   }
 
