@@ -122,11 +122,17 @@ export interface BurstAsk {
   readonly portrait: boolean;
   /** The coin multiple of the launcher in hand (1 when not given). */
   readonly mul?: number;
+  /**
+   * Shots the player fired themselves this round (the idle lure's is not one; counted when given).
+   * A padlock a clock-ended wave lit while nobody played still breaks, but pays nothing: an idle tab
+   * must not grow rich (2026-12-24: 824 sideways, 1,978 upright a padlock with no input at all).
+   */
+  readonly ownShots?: number;
 }
 
 /** The gold a padlock's burst pays (section 9.3, 9.4): the top-up only toward launchers 2 to 4. */
 export function padlockGold(a: BurstAsk): number {
-  if (!a.next) return 0;
+  if (!a.next || (a.ownShots !== undefined && a.ownShots <= 0)) return 0;
   const milestone = milestoneGold(MILESTONE.padlockS, a.portrait, a.mul ?? 1);
   // Only the first three purchases are scripted: a Garden replayed later pays the plain milestone.
   if (a.world > 0 || LADDER.indexOf(a.next) > PACE.scriptedS.length) return milestone;
