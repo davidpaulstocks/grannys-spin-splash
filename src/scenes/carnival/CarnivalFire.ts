@@ -22,7 +22,8 @@ import { setHitCapStage } from './hitcap/hitCapRules';
 import type { LauncherSpec } from './launchers/launcher.types';
 import { BoltLook } from './projlook/BoltLook';
 import { takePouch } from './projlook/pouchRecord';
-import { flushHeld, holdBolt, stepHeld } from './controls/heldShot';
+import { flushHeld, holdBolt, stepHeldShots } from './controls/heldShot';
+import { eachFrameAfterUpdate } from './controls/afterUpdate';
 import { RARITY_ORDER } from '../../entities/gun/gun.types';
 import { launcherDef } from './launchers/launcherDefs';
 import { placeOf, withShot } from './impact/hitFreeze';
@@ -59,6 +60,7 @@ export class CarnivalFire {
   private _nextAt = 0;
   private readonly _bolts: Bolt[];
   private readonly _space: Phaser.Input.Keyboard.Key | null;
+  private readonly _stopHeld: () => void;
 
   constructor(
     scene: Phaser.Scene,
@@ -89,6 +91,14 @@ export class CarnivalFire {
     lockHooks.onLock = (id) => _host.onLock?.(id);
     this.scheme = createControls(scene, this);
     this._space = input.keyboard?.addKey(SPACE_KEY) ?? null;
+    this._stopHeld = eachFrameAfterUpdate(scene, () => this._held());
+  }
+
+  /** After the rig has moved this frame: a trebuchet's held shot rides its cup, or leaves it (controls/heldShot.ts). */
+  private _held(): void {
+    const now = this._scene.time.now;
+    const launch = (b: Bolt): void => this._look.launch(b, now);
+    stepHeldShots(this._bolts, now, this._host.muzzle(), BOLT_OVERSHOOT, launch);
   }
 
   /** Sets where bursts are made, the blaster's water colour and its launcher (again when a new launcher is won mid-world). */
@@ -205,13 +215,8 @@ export class CarnivalFire {
   private _fly(dt: number): void {
     const things = this._host.hittables();
     const strength = assistStrength(this._host.runMs());
-    const now = this._scene.time.now;
     for (const b of this._bolts) {
-      if (!b.alive) continue;
-      if (b.held) {
-        if (stepHeld(b, now, this._host.muzzle(), BOLT_OVERSHOOT)) continue;
-        this._look.launch(b, now);
-      }
+      if (!b.alive || b.held) continue;
       if (!b.fixed && !b.exact) b.angle = homedAngle(b, things, strength, dt);
       b.prevX = b.x;
       b.prevY = b.y;
@@ -286,6 +291,7 @@ export class CarnivalFire {
   }
 
   destroy(): void {
+    this._stopHeld();
     lockHooks.onLock = null;
     this._lfx?.destroy();
     this._look.destroy();

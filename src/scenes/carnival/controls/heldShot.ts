@@ -60,6 +60,21 @@ export function stepHeld(b: Bolt, now: number, m: Pt, overshoot: number): boolea
   return false;
 }
 
+/**
+ * Each frame, after the rig has moved (the scene's post-update, so the shot is where the cup is now,
+ * not where it was a frame ago): every held bolt sits in the cup at `m`, or is set off from there once
+ * its time has come, calling `launched` for each set off.
+ */
+export function stepHeldShots(
+  bolts: readonly Bolt[],
+  now: number,
+  m: Pt,
+  overshoot: number,
+  launched: (b: Bolt) => void,
+): void {
+  for (const b of bolts) if (b.alive && b.held && !stepHeld(b, now, m, overshoot)) launched(b);
+}
+
 /** Sets off at once every bolt held from a release before `now` (a new shot is being fired), calling `launched` for each. */
 export function flushHeld(
   bolts: readonly Bolt[],

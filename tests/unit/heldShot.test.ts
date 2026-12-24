@@ -14,6 +14,7 @@ import {
   holdBolt,
   startHeld,
   stepHeld,
+  stepHeldShots,
 } from '../../src/scenes/carnival/controls/heldShot';
 import {
   armRestMs,
@@ -104,6 +105,22 @@ describe('a shot held in the cup', () => {
     startHeld(c, { x: 350, y: 400 }, 30);
     expect(c.left).toBeCloseTo(Math.hypot(150, 300) + 30);
     expect(c.angle).toBeCloseTo(Math.atan2(-300, 150) + 0.2);
+  });
+
+  it('each frame sits in the cup or leaves it, for every held bolt and only those', () => {
+    const a = bolt();
+    const b = bolt();
+    const free = bolt();
+    holdBolt(a, 1000, 130, AIM);
+    holdBolt(b, 1000, 60, AIM);
+    const launched: Bolt[] = [];
+    stepHeldShots([a, b, free], 1070, { x: 330, y: 500 }, 30, (x) => launched.push(x));
+    expect(launched).toEqual([b]);
+    expect(a.held).toBeDefined();
+    expect(a.img.laid.at).toEqual([330, 500]);
+    expect(free.img.laid.at).toBeUndefined();
+    stepHeldShots([a, b, free], 1131, { x: 340, y: 420 }, 30, (x) => launched.push(x));
+    expect(launched).toEqual([b, a]);
   });
 
   it('is set off when the next shot is fired, never lost or doubled; a fan fired together stays held', () => {
