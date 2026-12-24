@@ -13,6 +13,7 @@ import { COLOUR, shade } from '../../utils/colour';
 import { rowOf } from '../carnival/launchers/catalogRules';
 import { LAUNCHER_RAYS } from '../carnival/prize/prizeArt';
 import { pictureKey } from './lineUpArt';
+import { wearTick } from '../carnival/progress/tickSticker';
 import { BAR, CARD_KEY, CARD_PX } from './lineUpCardArt';
 import type { CardPose } from './lineUpLayout';
 import type { LineUpEntry } from './lineUpState';
@@ -73,7 +74,11 @@ export class LineUpCard {
     if (locked) this.box.add(add(CARD_KEY.lock).setPosition(0, key ? 30 : 0));
     if (e.state === 'next') this._bar(e.fill);
     if (e.equipped && e.state === 'owned')
-      this.box.add(add(CARD_KEY.tick).setPosition(CARD_PX / 2 - 34, -CARD_PX / 2 + 34));
+    {
+      const tick = add(CARD_KEY.tick).setPosition(CARD_PX / 2 - 34, -CARD_PX / 2 + 34);
+      wearTick(tick, CARD_KEY.tick, BAKED_SCALE);
+      this.box.add(tick);
+    }
   }
 
   /** Whether the picture shown is not yet the best one loaded (a big one has arrived). */

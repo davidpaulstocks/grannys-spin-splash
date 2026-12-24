@@ -4,7 +4,7 @@ import type Phaser from 'phaser';
 
 import { view } from '../../../utils/view';
 import { hudBottom } from '../hud/hudLayout';
-import { sideKey } from '../launchers/launcherDefs';
+import { launcherPictureWanted } from '../launchers/art/launcherLook';
 import { playLineFor } from '../playArea';
 import type { PrizeStage } from '../prize/prizeStage';
 import type { ScenePieces } from '../sceneHosts';
@@ -29,9 +29,9 @@ export function fieldNow(): { hudBottom: number; playLine: number } {
   };
 }
 
-/** The picture's height as a share of its width (the side picture's own, when it is in). */
+/** The picture's height as a share of its width (the picture it is shown in, `launcherLook.ts`, when it is in). */
 export function pictureAspect(scene: Phaser.Scene, id: string): number {
-  const key = sideKey(id);
+  const key = launcherPictureWanted(id, 'card').key;
   if (!scene.textures.exists(key)) return OPEN.aspectFallback;
   const f = scene.textures.getFrame(key);
   return f && f.width > 0 ? f.height / f.width : OPEN.aspectFallback;

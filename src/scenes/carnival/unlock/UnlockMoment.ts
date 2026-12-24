@@ -12,7 +12,7 @@ import { setDebugHook } from '../../../utils/debugHook';
 import { view } from '../../../utils/view';
 import type { ExtrasHost } from '../CarnivalExtras';
 import { activeJeopardy } from '../jeopardy/jeopardyRuntime';
-import { sideKey } from '../launchers/launcherDefs';
+import { launcherPictureWanted } from '../launchers/art/launcherLook';
 import type { LauncherPrize } from '../prize/LauncherPrize';
 import { fetchPrizeArt } from '../prize/prizeArt';
 import { priceOf, rarityRank } from '../shop/launcherEconomy';
@@ -28,7 +28,8 @@ import { unlockSound } from './unlockSound';
 import { ReadyCues, colourOf } from './ReadyCues';
 import type { Opening } from './ReadyGate';
 import { CATCH, LOG, OPEN } from './unlock.data';
-import { sideKey as picKeyOf } from '../launchers/launcherDefs';
+/** The picture launcher `id` wears in the moment (its new card once its art is in; `launcherLook.ts`). */
+const picKeyOf = (id: string): string => launcherPictureWanted(id, 'card').key;
 import { feelOf, type UnlockFeel } from './unlockRules';
 
 /** A moment under way: from the opening to the catch. */
@@ -240,7 +241,7 @@ export class UnlockMoment {
     const to = this._shop.steppedAside
       ? { x: view.right - CATCH.cornerInPx, y: view.top + CATCH.cornerInPx }
       : this._shop.pip.point();
-    this._old.fly(sideKey(show.oldId), from, to, () => this._shop.pip.pulse());
+    this._old.fly(picKeyOf(show.oldId), from, to, () => this._shop.pip.pulse());
   }
 
   /** The launcher reached her hands: the swell, the rings, the buzz. */

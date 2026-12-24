@@ -1,8 +1,9 @@
 /**
  * The old launcher, kept (docs/CARNIVAL_UNLOCK_MOMENT_STRATEGY.md 5.2): as the new one reaches her
  * hands, the old one's picture lifts out of them and flies in an arc to the Line-Up's pip, turning
- * once and shrinking to a third, so a child who loved it sees where it went. Its picture is always
- * the side picture (`sideKey`), never the rig's own, which has Granny's hands painted in it.
+ * once and shrinking to a third, so a child who loved it sees where it went. Its picture is the
+ * collectible's (`launchers/art/launcherLook.ts`: its new card once its art is in, else the side
+ * picture), never the rig's own, which has Granny's hands painted in it.
  */
 
 import type Phaser from 'phaser';
@@ -68,7 +69,7 @@ export class OldLauncherFlight {
       this._from.y + (this._to.y - this._from.y) * e - Math.sin(Math.PI * e) * CATCH.oldArcPx;
     const w = this._w * (1 + (CATCH.oldEndShare - 1) * e);
     const img = this._img;
-    const scale = img.width > 0 ? w / img.width : 1;
+    const scale = img.width > 0 ? w / Math.max(img.width, img.height) : 1;
     img
       .setPosition(x, y)
       .setScale(scale)
