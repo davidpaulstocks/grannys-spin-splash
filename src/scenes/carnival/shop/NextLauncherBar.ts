@@ -132,7 +132,7 @@ export class NextLauncherBar {
   }
 
   /** Each frame: the next launcher (null when every one is owned), how full its bar is (0 to 1), and whether it steps aside. */
-  show(id: string | null, share: number, dtMs: number, aside = false): void {
+  show(id: string | null, share: number, dtMs: number, aside = false, truth = share): void {
     this._glints.update(dtMs);
     this._fade = Math.min(1, Math.max(0, this._fade + (aside ? -1 : 1) * (dtMs / BAR.fadeMs)));
     this._on = id !== null;
@@ -148,7 +148,7 @@ export class NextLauncherBar {
     // The gold catches up quickly with what the counter holds (the coins in flight are on their way).
     this._shown += (share - this._shown) * Math.min(1, dtMs / 180);
     if (id !== this._id) this._setLauncher(id);
-    const notch = this._ms.step(id, share, this._shown, dtMs, this.busy || aside);
+    const notch = this._ms.step(id, share, this._shown, dtMs, this.busy || aside, truth);
     if (notch) this._notch(notch, id);
     this._paint();
   }

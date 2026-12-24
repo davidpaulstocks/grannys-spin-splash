@@ -207,7 +207,9 @@ export class ShopPurse implements PurseLink {
 
   private _paint(dtMs: number): void {
     const p = purseLayout(view);
-    const ready = this._shop.gate?.view.ready ?? false;
+    // A launcher carried in from an earlier play is offered calmly: the bag does not shake for it.
+    const g = this._shop.gate?.view;
+    const ready = !!g?.ready && !g.calm;
     const held = this._price > 0 ? Math.min(1, this._shown / this._price) : 0;
     const pour = this._next.pour(this._age);
     // After a purchase the bag takes its girth back as the leftover pours into the bar.

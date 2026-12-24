@@ -55,12 +55,14 @@ export class ReadyCues {
   update(dtMs: number, v: WarmView | undefined, c: CueState): void {
     const rig = this._pieces.rig();
     const m = rig?.muzzle();
-    if (v?.ready && v.next && v.next !== this._readyLogged) {
+    // A launcher carried in (gold from an earlier play) is offered calmly: no ring, no riser.
+    const loud = !!v?.ready && !v.calm;
+    if (loud && v?.next && v.next !== this._readyLogged) {
       this._readyLogged = v.next;
       console.info(`${LOG} ready ${v.next}`);
       if (m) this._fx.ring(m.x, m.y, WARM.readyRing, colourOf(v.next));
     }
-    const rising = !!v?.ready && !c.showing;
+    const rising = loud && !c.showing;
     if (rising && !this._rising) unlockSound.riserStart();
     if (!rising && this._rising) unlockSound.riserStop();
     this._rising = rising;
@@ -78,6 +80,7 @@ export class ReadyCues {
 function glowState(v: WarmView | undefined, c: CueState): GlowState {
   if (c.charged) return { mode: 'charge', share: 1, colour: c.chargeColour, dimmed: false };
   if (c.showing || !v?.next) return { mode: 'off', share: 0, colour: 0, dimmed: false };
-  const mode = v.share >= 1 ? 'ready' : v.share >= WARM.fromShare ? 'warm' : 'off';
+  // Carried in (not earned this session): a steady warm glow, not READY's pulse.
+  const mode = v.share >= 1 && !v.calm ? 'ready' : v.share >= WARM.fromShare ? 'warm' : 'off';
   return { mode, share: v.share, colour: colourOf(v.next), dimmed: v.dimmed };
 }
