@@ -1,8 +1,8 @@
 /**
- * Where the boss's shield is and how it leans (pure, unit-tested). Covering, it sits square over his
- * weak point. When his guard drops it swings up and off to one side like an opening door, so the open
- * weak point is seen being uncovered; it swings back down when he covers up. A quick lob that bounces
- * off pushes it back and wobbles it; a strong throw knocks it aside for a moment.
+ * How the boss's guard plate leans off its held place (pure, unit-tested). Up, it is held low in front
+ * of his belly (`guardPlate.ts`). When his guard drops it swings down and off to one side like a
+ * lowered arm, so the open stretch is seen; it swings back up when he covers up. A quick lob that
+ * bounces off pushes it back and wobbles it; a strong throw knocks it aside for a moment.
  */
 
 export interface GuardPoseIn {
@@ -14,7 +14,7 @@ export interface GuardPoseIn {
   readonly knock: number;
   /** The side it swings to, +1 right or -1 left. */
   readonly side: number;
-  /** The weak point's radius, px. */
+  /** The size it swings by (half the plate's half-width), px. */
   readonly r: number;
 }
 
@@ -51,7 +51,7 @@ export function guardPose(p: GuardPoseIn): GuardPose {
   const P = GUARD_POSE;
   return {
     dx: p.side * (e * P.swingX + p.knock * P.knockX) * p.r,
-    dy: -e * P.swingY * p.r,
+    dy: e * P.swingY * p.r,
     rot: p.side * (e * P.swingRot + p.knock * P.knockRot) + wob * P.bounceRot,
     scale: (1 - e * P.shrink) * (1 - p.wobble * P.bounceSquash),
     alpha: open <= P.fadeFrom ? 1 : clamp01(1 - (open - P.fadeFrom) / (1 - P.fadeFrom)),

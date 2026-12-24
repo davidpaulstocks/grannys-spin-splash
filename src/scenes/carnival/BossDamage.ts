@@ -16,6 +16,7 @@ import type { CarnivalTarget } from './CarnivalTarget';
 import { playBottom } from './playArea';
 import { BossGuardLook } from './skill/BossGuardLook';
 import type { BombLook } from './skill/ShieldRicochet';
+import type { Plate } from './skill/shieldRules';
 
 export const BOSS_LOOK = {
   /** Health stages (0 fresh to `stages` nearly beaten), the sag per stage and the wet tint. */
@@ -129,7 +130,15 @@ export class BossDamage {
     this._weak = weak;
     const open = this._open();
     this._weakPoint(on && !this.quiet, weak, open);
-    this._guard.update(dt, on && !this.quiet, open, weak, this._t.size, playBottom());
+    const f = this._t.image.frame;
+    const body = { x: this._t.x, y: this._t.y, size: this._t.size, key: this._t.image.texture.key };
+    const aspect = f.height / Math.max(1, f.width, f.height);
+    this._guard.update(dt, on && !this.quiet, open, weak, { ...body, aspect }, playBottom());
+  }
+
+  /** His guard plate where it stands in the line of fire, null while his guard is down. */
+  guardPlate(): Plate | null {
+    return this._guard.plate();
   }
 
   /** A quick lob bounced off his closed shield at (x, y): the clang, the jolt and the ricochet (no hurt). */

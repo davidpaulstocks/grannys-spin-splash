@@ -121,8 +121,8 @@ export interface FireHost {
   hittables(): readonly Hittable[];
   /** A bolt reached `h`; `off` px from its centre. Returns nothing: the scene resolves the hit. */
   onHit(h: Hittable, bolt: Bolt, off: number, px: number, py: number): void;
-  /** Before a bolt moving (dx, dy) this frame lands on `h`: it bounces off the boss's shield now (spent, unlanded), later (it flies on to the shield) or not. */
-  deflect?(h: Hittable, bolt: Bolt, dx: number, dy: number): Deflect;
+  /** Each frame a bolt moves (dx, dy), reaching `h` (null: nothing): it bounces off the boss's shield now (spent, unlanded), later (it flies on to the shield) or not. */
+  deflect?(h: Hittable | null, bolt: Bolt, dx: number, dy: number): Deflect;
   muzzle(): { x: number; y: number };
   /** How long the shot just let go of waits in the cup, ms: a two-part rig's arm reaching rest (absent or 0: it flies at once). */
   shotHold?(): number;
