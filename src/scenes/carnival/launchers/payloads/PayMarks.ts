@@ -15,6 +15,8 @@ import { beadPic, dashedPic } from '../../controls/aim/aimArt';
 import { beadsAlong } from '../../controls/previewRules';
 import type { PayloadMarks } from './payPlan';
 import { PayMarks2 } from './PayMarks2';
+import { PayMarks3 } from './PayMarks3';
+import { isPhase3Mark } from './payPlan4';
 
 /** Every number of the marks. */
 const MARKS = {
@@ -37,11 +39,13 @@ export class PayMarks {
   private readonly _outer: Phaser.GameObjects.Image;
   private readonly _big: Phaser.GameObjects.Image;
   private readonly _lane: Phaser.GameObjects.Image[] = [];
-  /** The phase-2 payloads' marks. */
+  /** The phase-2 payloads' marks, and phase 3's. */
   private readonly _more: PayMarks2;
+  private readonly _p3: PayMarks3;
 
   constructor(private readonly _scene: Phaser.Scene) {
     this._more = new PayMarks2(_scene);
+    this._p3 = new PayMarks3(_scene);
     const add = (): Phaser.GameObjects.Image =>
       _scene.add.image(0, 0, '__DEFAULT').setDepth(CTL.dotDepth).setVisible(false);
     this._outer = add();
@@ -58,6 +62,7 @@ export class PayMarks {
     const tint = hot ? COLOUR.sunnyGold : 0xffffff;
     const faint = MARKS.faintAlpha * alpha;
     if (m.kind === 'roller') return this._laneDots(m.from, m.to, m.half, tint, alpha);
+    if (isPhase3Mark(m)) return this._p3.show(m, hot, alpha);
     if (m.kind !== 'cluster' && m.kind !== 'mega') return this._more.show(m, hot, alpha);
     if (m.kind === 'cluster') {
       // Its own splash as a plain ring (a lock hides the reticle's), its bomblets' reach faint around it.
@@ -124,6 +129,7 @@ export class PayMarks {
 
   hide(): void {
     this._more.hide();
+    this._p3.hide();
     this._outer.setVisible(false);
     this._big.setVisible(false);
     for (const d of this._lane) d.setVisible(false);
@@ -131,6 +137,7 @@ export class PayMarks {
 
   destroy(): void {
     this._more.destroy();
+    this._p3.destroy();
     this._outer.destroy();
     this._big.destroy();
     for (const d of this._lane) d.destroy();

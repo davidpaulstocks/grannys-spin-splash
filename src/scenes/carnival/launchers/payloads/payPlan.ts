@@ -16,6 +16,7 @@ import { volleyLandings, volleyRings } from './volley';
 import { VOLLEY } from './payload.data';
 import { payPlan2, type Phase2Marks, type PlanField } from './payPlan2';
 import { payPlan3 } from './payPlan3';
+import { payPlan4, type Phase3Marks } from './payPlan4';
 import { MACARON } from './payload3.data';
 import type { DartAim } from './seeker';
 
@@ -37,7 +38,8 @@ export type PayloadMarks =
       readonly r: number;
       readonly after: number;
     }
-  | Phase2Marks;
+  | Phase2Marks
+  | Phase3Marks;
 
 /** The parts of a launch plan the payloads reshape. */
 export interface PlanParts {
@@ -126,5 +128,10 @@ export function payPlan<T extends PlanParts>(
         after: spec.aftershock ?? 0,
       },
     };
-  return payPlan2(lp, spec, origin, field) ?? payPlan3(lp, spec, origin) ?? lp;
+  return (
+    payPlan2(lp, spec, origin, field) ??
+    payPlan3(lp, spec, origin) ??
+    payPlan4(lp, spec, origin, field) ??
+    lp
+  );
 }

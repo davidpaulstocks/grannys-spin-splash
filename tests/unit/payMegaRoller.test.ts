@@ -82,7 +82,7 @@ describe('the mega', () => {
     expect(MEGA.capPx).toBeGreaterThan(GROWTH.radiusCapPx);
     // Every other splash keeps today's cap.
     expect(
-      launcherFor({ id: 'black_hole_blaster', rarityRank: 7, powerRating: 4e7 }, true).splash,
+      launcherFor({ id: 'inferno', rarityRank: 7, powerRating: 4e7 }, true, false).splash,
     ).toBe(GROWTH.radiusCapPx);
   });
 

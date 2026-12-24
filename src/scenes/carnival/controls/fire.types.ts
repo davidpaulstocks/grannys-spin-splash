@@ -74,6 +74,10 @@ export interface Bolt {
   path?: BoltPath | null;
   burrow?: { columns: number; seconds: number; foot: number; shake: number } | null;
   stick?: { r: number; s: number } | null;
+  /** Phase 3: what happens where it lands (a rain cloud, a wave, a freeze, a vortex), a pinball's bounces, a bola. */
+  landing?: { kind: 'rain' | 'wave' | 'freeze' | 'vortex'; r: number; s: number } | null;
+  bounce?: { left: number; dings: number; at: { x: number; y: number } } | null;
+  bola?: { bar: number; wrapped: boolean } | null;
   hits: Set<number>;
   /** The shot as it sat in the pouch or cup at release, for its flight to grow from (absent: no pull). */
   seated?: SeatedLook | undefined;

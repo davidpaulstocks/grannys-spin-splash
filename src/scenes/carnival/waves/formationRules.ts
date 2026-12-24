@@ -59,6 +59,13 @@ export const FORMATION_BY_LAUNCHER: Readonly<Record<LauncherId, Row>> = {
   boomerang: { shape: 'row', wide: 5, tall: 4, spacing: 1.15 },
   // The last launcher's row of small clusters wants the biggest crowd.
   macaron: { shape: 'cluster', wide: 6, tall: 5, spacing: 0.95 },
+  // Phase 3: rain, freeze and vortex want a crowd; a wave a long row; a pinball and a bola a loose row.
+  rain: { shape: 'cluster', wide: 6, tall: 5, spacing: 0.95 },
+  pinball: { shape: 'row', wide: 5, tall: 4, spacing: 1.3 },
+  wave: { shape: 'row', wide: 7, tall: 5, spacing: 1.1 },
+  bola: { shape: 'row', wide: 5, tall: 4, spacing: 1.05 },
+  freeze: { shape: 'cluster', wide: 6, tall: 5, spacing: 0.95 },
+  vortex: { shape: 'cluster', wide: 6, tall: 5, spacing: 1.1 },
 };
 
 /** The group for launcher `id` in an upright or a sideways view. */

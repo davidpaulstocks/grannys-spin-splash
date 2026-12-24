@@ -45,6 +45,14 @@ export const FLIGHT_BY_PAYLOAD: Readonly<Record<LauncherId, FlightRow>> = {
   boomerang: { ms: 450, arc: 0, arcMaxPx: 0 },
   // The last launcher's volley of small clusters flies as the volley does.
   macaron: { ms: 420, arc: 0.075, arcMaxPx: 75 },
+  // Phase 3: a rain cloud's, a freeze's and a vortex's shots are lobs; a wave's is the wide's; a
+  // pinball flies flat at its own speed (`PINBALL.speedPxS`, its row only nominal); a bola nearly flat.
+  rain: { ms: 320, arc: 0.065, arcMaxPx: 65 },
+  pinball: { ms: 300, arc: 0, arcMaxPx: 0 },
+  wave: { ms: 420, arc: 0.075, arcMaxPx: 75 },
+  bola: { ms: 240, arc: 0.02, arcMaxPx: 20 },
+  freeze: { ms: 320, arc: 0.065, arcMaxPx: 65 },
+  vortex: { ms: 380, arc: 0.07, arcMaxPx: 70 },
 };
 
 /**

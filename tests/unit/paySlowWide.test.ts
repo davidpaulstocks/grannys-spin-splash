@@ -58,9 +58,9 @@ const drops = (pay: boolean): string[] => {
 };
 
 describe('slow engines hit wide', () => {
-  it('derives its seven launchers from the catalogue: a beat over 700 ms, no area payload, no seeker, boomerang or walking rapid', () => {
+  it('derives its five launchers from the catalogue: a beat over 700 ms, no area payload, no seeker, boomerang or walking rapid', () => {
     const wide = LAUNCHER_CATALOG.filter((r) => hitsWide(r, PAY_BUILT_PAYLOADS)).map((r) => r.id);
-    expect(wide).toHaveLength(7);
+    expect(wide).toHaveLength(5);
     for (const id of [
       'cactus_cannon',
       'steam_train_soaker',
@@ -81,7 +81,8 @@ describe('slow engines hit wide', () => {
     expect(isAreaPayload('roller', PAY_BUILT_PAYLOADS)).toBe(false);
     expect(isAreaPayload('sticky', BUILT_PAYLOADS)).toBe(false);
     expect(isAreaPayload('sticky', PAY_BUILT_PAYLOADS)).toBe(true);
-    expect(isAreaPayload('wave', PAY_BUILT_PAYLOADS)).toBe(false);
+    expect(isAreaPayload('wave', BUILT_PAYLOADS)).toBe(false);
+    expect(isAreaPayload('wave', PAY_BUILT_PAYLOADS)).toBe(true);
     const kraken = rowOf('kraken_cannon');
     const submarine = rowOf('submarine_soaker');
     if (!kraken || !submarine) throw new Error('kraken, submarine');
@@ -200,8 +201,9 @@ describe('pops a second up the ladder (the strategy’s 15% check)', () => {
       'turbo_tornado>inferno',
       'rainbow_rocket>iceberg_cannon',
       'aurora_blaster>volcano_blaster',
-      'saucer_spinner>hover_suck_blaster',
+      'hover_suck_blaster>galaxy_blaster',
       'galaxy_blaster>ferris_flinger',
+      'alphorn_avalanche>honey_hive_hurler',
       'supernova>omega_soaker',
     ]);
   });

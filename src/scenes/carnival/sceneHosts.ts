@@ -26,6 +26,7 @@ import { isFloaterId } from './jeopardy/Floaters';
 import { leadPoint } from './aimLead';
 import { leadSecondsOf } from './launchers/flight/flightTimeRules';
 import { boomerangCaught } from './launchers/payloads/boomerangCatch';
+import { shatter, takeFrozen, type ShatterScene } from './launchers/payloads/freezeShatter';
 import { railAssistTargets } from './rails/railAssist';
 import { isSwooperId } from './rails/swoopRules';
 import { worldNumber } from './jeopardy/jeopardyRules';
@@ -124,7 +125,20 @@ export function routeBolt(
     hx = c.x;
     hy = c.y;
   }
+  // The `pay` arm's freeze: a frozen creature hit is let go, and shatters (its gold again, shards round it).
+  const frozen = t.state === 'live' && takeFrozen(t);
   p.hits().hitTarget(t, off, hx, hy, dx, dy, b.perfect, b.size);
+  if (frozen) shatter(shatterFor(p), t, t.id, t.def.gold, b);
+}
+
+/** What a shatter asks of the scene: its things, its pay and words, and this same hit route. */
+function shatterFor(p: ScenePieces): ShatterScene {
+  return {
+    hittables: () => p.hittables(),
+    pay: (gold, x, y) => p.hits().pay(gold, x, y),
+    float: (x, y, str, colour, big) => p.fx().float(x, y, str, colour, big),
+    hit: (h, bolt, off, x, y) => routeBolt(p, h, bolt, off, x, y),
+  };
 }
 
 /** The blaster's host. */

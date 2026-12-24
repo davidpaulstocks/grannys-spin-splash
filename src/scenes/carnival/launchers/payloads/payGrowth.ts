@@ -15,6 +15,7 @@ import { PAY_ARCHETYPES } from './payloadArchetypes';
 import { CLUSTER, MEGA, ROLLER, VOLLEY } from './payload.data';
 import { GEYSER, SEEKER, STICKY } from './payload2.data';
 import { MACARON, RAPID } from './payload3.data';
+import { BOLA, FREEZE, PINBALL, RAIN, VORTEX, WAVE } from './payload4.data';
 import { liftSpec } from './ladderFloor';
 import { LADDER_FLOOR } from './ladderFloor.data';
 import { hitsWide, slowSplashFloor } from './slowWide';
@@ -109,8 +110,38 @@ export function payGrown(spec: LauncherSpec, grow: number, floor = true): Launch
       columnS: byStage(GEYSER.secondsByStage, s.stage),
     };
   if (s.id === 'sticky') s = { ...s, catchPx: r(STICKY.catchPx) };
+  s = phase3Grown(s, row?.count, r);
   if (row && hitsWide(row, PAY_BUILT_PAYLOADS))
     s = { ...s, landSplash: slowSplashFloor(grow, GROWTH.radiusCapPx) };
   const lift = floor ? LADDER_FLOOR[s.gunId] : undefined;
   return lift ? liftSpec(s, lift) : s;
+}
+
+/**
+ * Phase 3's growth (round 4): a rain's column (grown as a splash is) and its time, a pinball's bounces
+ * by stage (a catalogue count wins when higher), a wave's band (the same at every stage: it already
+ * clears a row), a bola's bar by stage, its three pierces and, from the third stage, a small splash on
+ * all it meets (as the piercer it stood in for), a freeze's reach (the puddle's) and time, a vortex's
+ * reach (the same at every stage) and time.
+ */
+function phase3Grown(
+  s: LauncherSpec,
+  own: number | undefined,
+  r: (v: number) => number,
+): LauncherSpec {
+  if (s.id === 'rain') return { ...s, areaPx: r(RAIN.widthPx), columnS: RAIN.seconds };
+  if (s.id === 'pinball')
+    return { ...s, count: countAtLeast(PINBALL.bouncesByStage, s.stage, own, PINBALL.maxBounces) };
+  if (s.id === 'wave') return { ...s, areaPx: WAVE.bandPx };
+  if (s.id === 'bola')
+    return {
+      ...s,
+      areaPx: byStage(BOLA.barByStage, s.stage),
+      pierce: BOLA.pierce,
+      splash: s.stage >= BOLA.splashStage ? r(BOLA.splashPx) : 0,
+    };
+  if (s.id === 'freeze') return { ...s, areaPx: r(FREEZE.radiusPx), columnS: FREEZE.seconds };
+  // A whirl's reach stays its own at every stage: it already takes a whole crowd.
+  if (s.id === 'vortex') return { ...s, areaPx: VORTEX.radiusPx, columnS: VORTEX.seconds };
+  return s;
 }
