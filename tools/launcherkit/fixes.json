@@ -99,5 +99,46 @@
       ]
     },
     "loose": true
+  },
+  "coffee_cannon": {
+    "loose": true,
+    "ammo": {
+      "loose": true
+    }
+  },
+  "spin_cycle_soaker": {
+    "loose": true,
+    "ammo": {
+      "loose": true
+    }
+  },
+  "bowling_ball_blaster": {
+    "seat": {
+      "a": [
+        0.498,
+        0.085
+      ],
+      "b": [
+        0.499,
+        0.75
+      ],
+      "c": [
+        0.498,
+        0.045
+      ]
+    },
+    "ammo": {
+      "loose": true
+    }
+  },
+  "whistle_blaster": {
+    "ammo": {
+      "holes": [
+        [
+          0.499,
+          0.564
+        ]
+      ]
+    }
   }
 }
