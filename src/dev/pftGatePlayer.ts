@@ -33,7 +33,7 @@ interface AnyScene extends Phaser.Scene {
   _boss?: { weakNow(): { x: number; y: number }; hp: number; maxHp: number } | null;
   _coldOpen?: unknown;
   _fire?: { launcher: { id: string } };
-  state?: { mode: string };
+  state?: { mode: string; lendTier?: number };
   debug?: () => { state(): Record<string, unknown> };
 }
 
@@ -150,6 +150,8 @@ function observe(scene: AnyScene | undefined, t: number): GateTick {
     hearts: j?.health ? j.health.hearts : null,
     locks: Number(dbg?.locks ?? 0),
     loading: !live,
+    ...(live && scene?._boss ? { bossHp: scene._boss.hp / Math.max(1, scene._boss.maxHp) } : {}),
+    lent: live && (scene?.state?.lendTier ?? 0) > 0,
   };
 }
 
@@ -289,9 +291,12 @@ function note(log: GateLog, a: GateTick | null, b: GateTick): void {
     if (b.wave !== a.wave) ev('wave', String(b.wave));
     if (b.boss !== a.boss) ev(b.boss ? 'boss-start' : 'boss-end', b.place);
     if (b.coldOpen !== a.coldOpen) ev(b.coldOpen ? 'coldopen-start' : 'coldopen-end', b.place);
-    if (b.launcher !== a.launcher && b.launcher) ev('launcher', b.launcher);
+    // A lent launcher is not one of hers (P4): it is not counted.
+    if (b.launcher !== a.launcher && b.launcher && !b.lent && !a.lent) ev('launcher', b.launcher);
     if (a.hearts !== null && b.hearts !== null && b.hearts < a.hearts)
       ev('heart-lost', String(b.hearts));
     if (b.locks !== a.locks) ev('lock', String(b.locks));
+    if (!!b.lent !== !!a.lent) ev(b.lent ? 'lend-start' : 'lend-end', b.place);
+    if (b.bossHp !== undefined && b.bossHp <= 0 && (a.bossHp ?? 1) > 0) ev('boss-beaten', b.place);
   } else if (b.launcher) ev('launcher', b.launcher);
 }

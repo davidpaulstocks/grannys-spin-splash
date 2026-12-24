@@ -16,6 +16,7 @@ import { ChainSplash } from './chain/ChainSplash';
 import { Juice } from './juice/Juice';
 import { juiceOn } from './juice/juiceArm';
 import { LauncherPrize } from './prize/LauncherPrize';
+import { LendMoment } from './lend/LendMoment';
 import { PauseHud } from './hud/PauseHud';
 import { LauncherShop } from './shop/LauncherShop';
 import { CageGoal } from './goal/CageGoal';
@@ -71,6 +72,8 @@ export class CarnivalExtras {
   readonly shop: LauncherShop | null;
   /** Why you fight, in pictures: the singer's call for help, the sparks to the cage, the padlock's dots. */
   readonly goal: CageGoal;
+  /** The top launcher lent at the Garden's boss (P4, `lend/`). */
+  readonly lend: LendMoment;
   /** The pause button, top centre. */
   private readonly _pauseHud: PauseHud;
   private readonly _host: ExtrasHost;
@@ -98,6 +101,7 @@ export class CarnivalExtras {
     this.shop = this.prize ? new LauncherShop(h, this.prize) : null;
     this._purse = this.shop && this.prize ? new ShopPurse(h, this.shop, this.prize) : null;
     this.goal = new CageGoal(h.pieces);
+    this.lend = new LendMoment(h, this.shop);
     h.fire.onLand = (x, y) => (this._simple ? undefined : this.hidden.landed(x, y));
     h.fire.onStep = (x0, y0, x1, y1, angle, size) => {
       const now = this._scene.time.now;
@@ -120,6 +124,7 @@ export class CarnivalExtras {
     this.juice?.update(dtMs / 1000);
     this.shop?.update(dtMs, v);
     this.goal.update(dtMs, v.mode);
+    this.lend.update(dtS * 1000, v);
     // Out of the way while the stage is taken (the cage's climax, a win, a reveal).
     this._pauseHud.setVisible(
       v.mode === 'play' &&
@@ -154,6 +159,7 @@ export class CarnivalExtras {
     this.shop?.destroy();
     this.prize?.destroy();
     this.goal.destroy();
+    this.lend.destroy();
     this._pauseHud.destroy();
   }
 }

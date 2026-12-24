@@ -7,7 +7,7 @@
  * dev server so it shares the game's modules); rules in src/dev/pftGateRules.ts.
  *
  *   node tools/pft-gate.mjs [--seconds 240] [--out reports/pft-gate-baseline.json] [--only touch|mouse]
- *                           [--profile casual|child] [--port 5199] [--chrome <path>]
+ *                           [--profile casual|child] [--seed 12345] [--port 5199] [--chrome <path>]
  * Exit code 1 when a hold fails. Needs Node 22+ (global WebSocket and fetch). Never touches Poki.
  */
 
@@ -26,6 +26,7 @@ const SECONDS = Number(arg('seconds', 240));
 const PORT = Number(arg('port', 5199));
 const CDP = PORT + 1000;
 const PROFILE = arg('profile', 'casual');
+const SEED = Number(arg('seed', 12345));
 const ONLY = arg('only', '');
 const CHROME = arg('chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');
 const build = execSync('git rev-parse --short HEAD', { cwd: root }).toString().trim();
@@ -94,7 +95,7 @@ async function runConfig(browser, cfg) {
   };
   await waitFor(() => evalJs('!!window.__carnivalScene && window.__carnivalScene.sys.isActive()'), 120000, 'the carnival scene');
   await sleep(1500);
-  await evalJs(`import('/src/dev/pftGatePlayer.ts').then(m => { m.startGate(${JSON.stringify({ profile: PROFILE, touch: cfg.touch, seconds: SECONDS, seed: 12345 })}); return true; })`);
+  await evalJs(`import('/src/dev/pftGatePlayer.ts').then(m => { m.startGate(${JSON.stringify({ profile: PROFILE, touch: cfg.touch, seconds: SECONDS, seed: SEED })}); return true; })`);
   const t0 = Date.now();
   let last = '';
   for (;;) {
@@ -168,6 +169,7 @@ function analyse(cfg, log, consoleErrors, rules) {
     heartsLost: ev.filter((e) => e.what === 'heart-lost').map((e) => e.t),
     longestGaps: gaps.slice(0, 5),
     objectCounts: log.counts,
+    bossHpTrail: log.ticks.filter((k, i, a) => k.bossHp !== undefined && k.bossHp !== a[i - 1]?.bossHp).map((k) => ({ t: k.t, hp: +k.bossHp.toFixed(3), lent: !!k.lent })),
     errors: report.errors,
     events: ev,
     trace: log.trace,
@@ -217,6 +219,8 @@ async function main() {
   for (const r of runs) {
     console.log(`\n== ${r.config} (${r.size}, ${r.input}) ==`);
     for (const w of r.worlds) console.log(`  ${w.place}: from ${w.startS.toFixed(1)} s, boss ${w.bossStartS === null ? 'not met' : 'met at ' + (w.bossStartS - w.startS).toFixed(1) + ' s'}, ${w.bossLengthS === null ? 'not beaten' : 'beaten in ' + w.bossLengthS + ' s'}`);
+    const lend = r.events.filter((e) => e.what === 'lend-start' || e.what === 'lend-end' || e.what === 'boss-beaten' || e.what === 'boss-start');
+    if (lend.length) console.log(`  boss/lend: ${lend.map((e) => `${e.what}@${e.t.toFixed(1)}`).join(' ')}`);
     console.log(`  launchers: ${r.launchersByTime.map((l) => `${l.id}@${l.s.toFixed(0)}`).join(' ') || 'none'}; hearts lost at ${r.heartsLost.join(', ') || 'never'}; longest gap ${r.longestGaps[0]?.ms ?? 0} ms`);
     for (const h of r.holds) { console.log(`  ${h.pass ? 'PASS' : 'FAIL'}  ${h.text}  (${h.seen})`); if (!h.pass) failed = true; }
   }
