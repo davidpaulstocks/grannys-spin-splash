@@ -63,7 +63,7 @@ export class CarnivalBoss {
   private _phase = 0;
   private _ms = 0;
   private _age = 0;
-  private readonly _atk: BossAttacks;
+  readonly atk: BossAttacks;
   readonly dmg: BossDamage;
   private readonly _moves: BossMoves;
   private readonly _tellSign: BossTell;
@@ -90,7 +90,7 @@ export class CarnivalBoss {
     this.target.m.entered = true;
     this.target.m.x = (b.left + b.right) / 2;
     this.target.m.y = b.top - this.target.size * INTRO_DROP_FROM;
-    this.dmg = new BossDamage(_h.scene, _h.fx, this.target, () => this._atk.open);
+    this.dmg = new BossDamage(_h.scene, _h.fx, this.target, () => this.atk.open);
     const ammo = ammoFor(placeId);
     this._moves = new BossMoves(
       this.target,
@@ -120,7 +120,7 @@ export class CarnivalBoss {
       _h.missileLanded(x, aimed),
     );
     this.missiles = this.pool.list;
-    this._atk = new BossAttacks(_h, this.pool, this.target, this._moves, worldNumber(placeId));
+    this.atk = new BossAttacks(_h, this.pool, this.target, this._moves, worldNumber(placeId));
     // A painted villain announces itself with its name card instead.
     if (!villainOf(placeId)) _h.hud.shout('BOSS!', '#E5383B', BOSS_INTRO_MS - 300);
     _h.fx.kick(true);
@@ -143,7 +143,7 @@ export class CarnivalBoss {
   /** A bolt hit the body at (px, py): returns whether it was on the weak point. */
   hit(px: number, py: number, damageScale: number): boolean {
     if (!this.vulnerable) return false;
-    const r = bossHit(this.weakNow(), px, py, damageScale, BODY, this._atk);
+    const r = bossHit(this.weakNow(), px, py, damageScale, BODY, this.atk);
     this.hp = Math.max(0, this.hp - r.damage);
     const prev = this._phase;
     this._phase = phaseIndex(this.hp, this.maxHp, this._row.phases);
@@ -171,7 +171,7 @@ export class CarnivalBoss {
     if (!keepHp) this.hp = Math.max(this.hp, Math.min(this.maxHp, Math.floor(this.maxHp * from)));
     this._ms = Math.min(this._ms, BOSS_GIVE_UP_MS - RETRY_PATIENCE_MS);
     this.pool.clear((m) => this._h.fx.splash(m.x, m.y, 5, 1));
-    this._atk.reset(this._ms + delayMs);
+    this.atk.reset(this._ms + delayMs);
     this._h.hud.boss(this.name, this.hp / this.maxHp);
   }
 
@@ -179,7 +179,7 @@ export class CarnivalBoss {
     this._h.hud.shout(`PHASE ${this._phase + 1}!`, '#FF8A3D');
     this._h.fx.kick(true);
     this._h.fx.ring(this.target.x, this.target.y, 3, COLOUR.danger);
-    this._atk.reset(this._ms + 900, true);
+    this.atk.reset(this._ms + 900, true);
   }
 
   private _defeat(): void {
@@ -210,7 +210,7 @@ export class CarnivalBoss {
     if (this.state === 'intro') this._intro(b, dt);
     else if (this.state === 'fight') {
       this._moves.update(dt, phase.moveScale);
-      this._atk.update(phase, this._phase, this._ms, dt);
+      this.atk.update(phase, this._phase, this._ms, dt);
       this._h.hud.boss(this.name, this.hp / this.maxHp);
       if (this._ms > BOSS_GIVE_UP_MS) this._giveUp();
     } else if (this.state === 'leave') this._leave(dt);
@@ -218,9 +218,9 @@ export class CarnivalBoss {
     else if (this.state === 'rescue') this._rescue();
     this.dmg.update(dt, this.hp / this.maxHp, this.state === 'fight', this.weakNow());
     this._show.update(dt, this.state === 'fight');
-    const telling = this.state === 'fight' && this._atk.tell > 0;
+    const telling = this.state === 'fight' && this.atk.tell > 0;
     this._tellSign.follow(telling, t, this._ms);
-    this.pool.tell(telling, 1 - this._atk.tell / this._atk.tellMs, t, this._ms);
+    this.pool.tell(telling, 1 - this.atk.tell / this.atk.tellMs, t, this._ms);
     this.pool.step(dt, this._age);
   }
 
@@ -245,7 +245,7 @@ export class CarnivalBoss {
     if (this._ms >= BOSS_INTRO_MS) {
       this.state = 'fight';
       this._ms = 0;
-      this._atk.reset(FIRST_ATTACK_MS);
+      this.atk.reset(FIRST_ATTACK_MS);
     }
   }
 
