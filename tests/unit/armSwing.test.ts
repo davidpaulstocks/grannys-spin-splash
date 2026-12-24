@@ -9,8 +9,10 @@ import { NEW_LAUNCHER_ART } from '../../src/scenes/carnival/launchers/art/newArt
 import { ARM } from '../../src/scenes/carnival/launchers/art/newArtLook.data';
 import { newArmParts } from '../../src/scenes/carnival/launchers/art/newArtRules';
 import {
+  armAxis,
   armPose,
   armSeat,
+  tiltResidual,
   crossWeight,
   overshootShare,
   polar,
@@ -34,6 +36,7 @@ const ARM_A: ArmParts = {
   aspect: 1,
   seatFar: [0.72, 0.12],
   seatNear: [0.22, 0.9],
+  mode: 'turn',
 };
 
 /** The angle from the pivot to a point, radians, clockwise on screen. */
@@ -137,14 +140,98 @@ describe('the release', () => {
   });
 });
 
+/** The same canvas with the arm coming straight at the viewer: far tip up, near tip below, on one line through the pivot. */
+const TILTED: ArmParts = {
+  ...ARM_A,
+  tips: [
+    [0.55, 0.1],
+    [0.46, 0.92],
+    [0.5, 0.08],
+  ],
+  seatFar: [0.545, 0.13],
+  seatNear: [0.47, 0.88],
+  mode: 'tilt',
+};
+
+describe('an arm tilted toward the viewer', () => {
+  const k = ARM.tilt;
+
+  it('keeps the far picture whole at rest and the near one whole drawn', () => {
+    const rest = armPose(TILTED, 0);
+    expect(rest.far.len).toBeCloseTo(1);
+    expect(rest.far.wide).toBeCloseTo(1);
+    expect(rest.far.alpha).toBe(1);
+    expect(rest.near.alpha).toBe(0);
+    const drawn = armPose(TILTED, 1);
+    expect(drawn.near.len).toBeCloseTo(1);
+    expect(drawn.near.wide).toBeCloseTo(1);
+    expect(drawn.near.turn).toBeCloseTo(0);
+    expect(drawn.near.alpha).toBe(1);
+    expect(drawn.far.alpha).toBe(0);
+  });
+
+  it('sinks the far arm into the pivot by the middle; the near one takes over at the same squashed length', () => {
+    const mid = armPose(TILTED, 0.5);
+    expect(mid.far.len).toBeCloseTo(k.minLen);
+    expect(mid.near.len).toBeCloseTo(k.minLen);
+    expect(mid.far.wide).toBeCloseTo(1 + k.widen);
+    expect(mid.near.wide).toBeCloseTo(1 + k.widen);
+    // The far arm only shrinks on the way, the near one only grows (swelling a little past as painted).
+    let last = 2;
+    for (let s = 0; s <= 0.5; s += 0.05) {
+      const len = armPose(TILTED, s).far.len ?? 0;
+      expect(len).toBeLessThanOrEqual(last + 1e-9);
+      last = len;
+    }
+    const lens = [0.6, 0.7, 0.8, 0.9].map((s) => armPose(TILTED, s).near.len ?? 0);
+    expect(Math.max(...lens)).toBeGreaterThan(1);
+    expect(Math.max(...lens)).toBeLessThan(1.12);
+  });
+
+  it('lines the two axes up at the crossing with a small turn, not a sweep through the side', () => {
+    const mid = armPose(TILTED, 0.5);
+    const far = armAxis(TILTED, 0) + mid.far.turn;
+    const near = armAxis(TILTED, 1) + mid.near.turn;
+    expect(Math.cos(far - near)).toBeCloseTo(-1);
+    expect(Math.abs(tiltResidual(TILTED))).toBeLessThan(0.3);
+    expect(Math.abs(mid.far.turn)).toBeLessThan(0.2);
+  });
+
+  it('shows the overshoot past rest as a little extra length', () => {
+    const past = armPose(TILTED, -0.2);
+    expect(past.far.len).toBeCloseTo(1 + k.overLen * 0.2);
+    expect(past.far.alpha).toBe(1);
+  });
+
+  it('carries the shot in the cup along the same path: exact at the ends, through the pivot between', () => {
+    expect(armSeat(TILTED, 0)[0]).toBeCloseTo(TILTED.seatFar[0]);
+    expect(armSeat(TILTED, 0)[1]).toBeCloseTo(TILTED.seatFar[1]);
+    expect(armSeat(TILTED, 1)[0]).toBeCloseTo(TILTED.seatNear[0]);
+    expect(armSeat(TILTED, 1)[1]).toBeCloseTo(TILTED.seatNear[1]);
+    const mid = armSeat(TILTED, 0.5);
+    const d = Math.hypot((mid[0] - TILTED.pivot[0]) * TILTED.aspect, mid[1] - TILTED.pivot[1]);
+    expect(d).toBeLessThan(0.1);
+  });
+
+  it('leaves a turned arm exactly as it was', () => {
+    expect(armPose(ARM_A, 0.3).far.len).toBeUndefined();
+    expect(armPose({ ...TILTED, mode: 'turn' }, 0.3).far.scale).not.toBe(1);
+  });
+});
+
 describe('the arms in the data', () => {
-  it("turn well short of a full circle and carry the cup between the frames' seats", () => {
+  it("are tilted when their tips lie on about one line, and carry the cup between the frames' seats", () => {
     for (const [id, art] of Object.entries(NEW_LAUNCHER_ART)) {
       const parts = newArmParts(id, art);
       if (!parts) continue;
       const turn = Math.abs(swingTurn(parts.arm));
       expect(turn, id).toBeGreaterThan(0.3);
       expect(turn, id).toBeLessThan(2 * Math.PI - 0.3);
+      // The kit's rule: within 35 degrees of one straight line through the pivot is a tilt.
+      const apart = Math.abs(Math.cos(armAxis(parts.arm, 1) - armAxis(parts.arm, 0)));
+      const straight = Math.cos(armAxis(parts.arm, 1) - armAxis(parts.arm, 0)) < 0;
+      const tilt = straight && apart >= Math.cos((35 * Math.PI) / 180);
+      if (art.parts?.mode) expect(parts.arm.mode === 'tilt', id).toBe(tilt);
       expect(armSeat(parts.arm, 1)[1], id).toBeCloseTo(art.seats[1][1], 6);
     }
   });

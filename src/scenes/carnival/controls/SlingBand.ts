@@ -27,6 +27,7 @@ import {
   tension,
 } from '../rig/slingFeelRules';
 import { capPouch, dressPouch } from '../projlook/pouchLook';
+import { notePouch } from '../projlook/pouchRecord';
 import { SEATED_SHOT } from '../launchers/art/newArtLook.data';
 import { pouchSquash } from '../water/waterBombRules';
 import { WATER_ART, bakeWaterArt } from '../water/waterTextures';
@@ -50,6 +51,8 @@ export interface BandTies {
   seat?: Pt;
   seatScale?: number;
   seatMax?: number | undefined;
+  /** A band launcher of the new art: its pouch shot sized with the rig, not in fixed px (absent: 1). */
+  pouchScale?: number;
 }
 
 /** What one frame of a pull looks like. */
@@ -145,7 +148,7 @@ export class SlingBand {
     // A water balloon, stretched along the pull, swelling and wobbling more the harder it is pulled.
     const ready = isReady(f.power);
     const q = pouchSquash(f.ms, f.power);
-    const seated = seat ? SEATED_SHOT * (f.forks?.seatScale ?? 1) : 1;
+    const seated = seat ? SEATED_SHOT * (f.forks?.seatScale ?? 1) : (f.forks?.pouchScale ?? 1);
     const s = BAKED_SCALE * (BALLOON.base + BALLOON.swell * f.power) * seated;
     // The leather cradles the balloon from behind; the band pinches it a little across as it strains.
     const cupK = (s / BAKED_SCALE) * CUP_FIT;
@@ -170,6 +173,7 @@ export class SlingBand {
       .setTint(ready ? shade(f.tint, 1.25) : f.tint);
     dressPouch(this._pouch);
     if (seat) capPouch(this._pouch, f.forks?.seatMax);
+    notePouch(this._pouch, f.ms);
     this._strain(pouch, f.angle, strain, f.ms, s);
     if (!ready) this._readyAt = -1;
     else if (this._readyAt < 0) this._readyAt = f.ms;

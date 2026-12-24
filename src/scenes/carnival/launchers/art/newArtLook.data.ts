@@ -79,6 +79,20 @@ export const REST_FIT = { floor: 0.75, feetMarginPx: 12 } as const;
  */
 export const HIDE_MAX = 0.2;
 
+/**
+ * The most of its height a held launcher of each class may hide below the bottom edge: `HIDE_MAX`, but
+ * a launcher on wheels (S4) holds its hands on a lever in the bottom fifth of the picture, which hiding a
+ * fifth took away (MEGA CANNON showed only fingertips sideways).
+ */
+export const HIDE_BY_CLASS: Readonly<Record<ScaleClass, number>> = {
+  1: HIDE_MAX,
+  2: HIDE_MAX,
+  3: HIDE_MAX,
+  4: 0.06,
+  5: HIDE_MAX,
+  6: HIDE_MAX,
+};
+
 /** The shot sitting in a bandless launcher's cup, nozzle or muzzle, against the balloon in a band's pouch. */
 export const SEATED_SHOT = 0.85;
 
@@ -121,4 +135,13 @@ export const ARM = {
   whipMs: 140,
   settleMs: 560,
   wobbleHz: 2.6,
+  /**
+   * An arm that swings toward the viewer (`mode` "tilt", a trebuchet seen from behind) is foreshortened,
+   * not turned: the far picture shrinks along its own axis to `minLen` of its length by the middle of
+   * the pull, growing `widen` wider as a beam pointed at you does; the near picture takes over at that
+   * length and grows back to as painted by a full pull, swelling a little past it on the way (`nearBack`,
+   * an ease-out-back's overshoot: it comes toward us). Past rest after a release the far picture is
+   * `overLen` longer per unit of swing (the overshoot shows as a small over-length and its wobble).
+   */
+  tilt: { minLen: 0.12, widen: 0.15, nearBack: 1.2, overLen: 0.5 },
 } as const;

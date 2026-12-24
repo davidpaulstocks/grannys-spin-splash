@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   CLASS_MOTION,
+  HIDE_BY_CLASS,
   HIDE_MAX,
   REST_FIT,
   TODAYS_MOTION,
@@ -21,18 +22,18 @@ const topAbove = (ask: FitAsk): number => {
 
 describe('a held launcher at rest', () => {
   it('sinks as the rig always has where that already keeps it under the line', () => {
-    const f = restFit({ ...TALL, heightPx: 436, top: 0.02, keep: { hands: true } });
+    const f = restFit({ ...TALL, heightPx: 436, top: 0.02, keep: { hands: HIDE_MAX } });
     expect(f).toEqual({ heightPx: 436, sinkPx: 36 });
   });
 
   it('never sinks more than HIDE_MAX of its height, so its hands show', () => {
-    const f = restFit({ ...WIDE, heightPx: 265, top: 0, keep: { hands: true } });
+    const f = restFit({ ...WIDE, heightPx: 265, top: 0, keep: { hands: HIDE_MAX } });
     expect(f.heightPx).toBe(265);
     expect(f.sinkPx).toBeCloseTo(HIDE_MAX * 265);
   });
 
   it('stands smaller where sinking would hide its hands, its top on the line', () => {
-    const ask = { ...WIDE, heightPx: 359, top: 0, keep: { hands: true } } as const;
+    const ask = { ...WIDE, heightPx: 359, top: 0, keep: { hands: HIDE_MAX } } as const;
     const f = restFit(ask);
     expect(f.heightPx).toBeLessThan(359);
     expect(f.sinkPx).toBeCloseTo(HIDE_MAX * f.heightPx);
@@ -70,6 +71,15 @@ describe('a giant at rest, worked by a tiny Granny at its foot', () => {
     expect(
       Number.isFinite(restFit({ ...WIDE, heightPx: 400, top: 1, keep: { feet: 1 } }).sinkPx),
     ).toBe(true);
+  });
+});
+
+describe('a launcher on wheels', () => {
+  it('hides less of its bottom than one in the hand, so its hands on the lever show', () => {
+    expect(HIDE_BY_CLASS[4]).toBeLessThan(HIDE_BY_CLASS[1]);
+    const f = restFit({ ...WIDE, heightPx: 359, top: 0, keep: { hands: HIDE_BY_CLASS[4] } });
+    expect(f.sinkPx).toBeLessThanOrEqual(HIDE_BY_CLASS[4] * f.heightPx + 1e-9);
+    expect(f.heightPx).toBeGreaterThanOrEqual(REST_FIT.floor * 359 - 1e-9);
   });
 });
 
