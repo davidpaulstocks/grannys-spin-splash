@@ -47,8 +47,12 @@ export const HUD = {
    * the bulging bag may reach left of the bar.
    */
   purse: { h: 58, abovePx: 8, bagReachPx: 8 },
-  /** The Line-Up's card icon, left of the hearts (placed for four heart slots, so it never moves): its press zone and the gap. */
-  collection: { zonePx: { landscape: 64, portrait: 84 }, gapPx: 14 },
+  /**
+   * The Line-Up badge (the launcher she holds, cards fanned behind; `lineup/pip/`), beside the pause
+   * button (right of the cage's column where the cage hangs under the pause, sideways): its press zone
+   * (a finger's, 96 or more), its face's diameter and the gap.
+   */
+  collection: { zonePx: { landscape: 96, portrait: 96 }, facePx: { landscape: 70, portrait: 84 }, gapPx: 12 },
   /**
    * The pause button, tucked into the view's top-left corner (the owner, 2026-12-23: a 7-year-old tapping
    * near the top for the enemies pressed it by mistake). A small round face (36 CSS px or more) in a

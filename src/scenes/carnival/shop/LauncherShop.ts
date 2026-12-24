@@ -54,7 +54,7 @@ const PUNCH_PER_RANK = 0.06;
 
 export class LauncherShop {
   private readonly _bar: NextLauncherBar;
-  /** The way into the Line-Up, under the bar's picture. */
+  /** The way into the Line-Up: the badge of the launcher in her hands, beside the pause button. */
   private readonly _pip: LineUpPip;
   /** The padlocks that have paid their burst, this round. */
   private _paid: PrizeCount = NO_PRIZES;
@@ -95,6 +95,7 @@ export class LauncherShop {
         _h.fire.fireNow(_h.scene.time.now);
         _h.scene.input.emit('ctlrelease');
       },
+      () => _h.pieces.gunId(),
     );
     const fx = _h.fx;
     fx.coinHome = () => this._bar.coinPoint();
