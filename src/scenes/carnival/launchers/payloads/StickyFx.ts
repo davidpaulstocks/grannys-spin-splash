@@ -28,10 +28,10 @@ const SPLAT_R = 66;
 const PUDDLE_HALF_PX = 50;
 /** The blob's radius, a dab's, px; the pool's alpha; the rim's dashes and alpha. */
 const BLOB_R = 30;
-const DAB_R = 12;
+const DAB_R = 15;
 const POOL_ALPHA = 0.3;
 const RIM_DASHES = 24;
-const RIM_ALPHA = 0.55;
+const RIM_ALPHA = 0.85;
 /** A blob riding a creature sits no further from its middle than this share of its radius. */
 const RIDE_SHARE = 0.6;
 /** The blob turns slowly as it pulses, rad/s; a dab sits this share of its creature's radius above its middle. */

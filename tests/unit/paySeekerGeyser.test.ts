@@ -28,6 +28,7 @@ import { payPlan, type PlanParts } from '../../src/scenes/carnival/launchers/pay
 import { PAY_SOUND } from '../../src/scenes/carnival/launchers/payloads/paySounds.data';
 import {
   handDart,
+  nextPrey,
   seekAngle,
   seekerAims,
   seekerLocks,
@@ -158,14 +159,21 @@ describe('the seeker', () => {
     );
   });
 
-  it('steers by its creature while it lives, then flies on as a plain bolt', () => {
+  it('steers by its creature while it lives, then takes the nearest one ahead, else flies on plain', () => {
     const b = bolt({ x: 0, y: 100, angle: -Math.PI / 2, seek: { id: 5 }, onlyId: 5 });
     const things: Hittable[] = [{ x: 100, y: 0, r: 34, id: 5, kind: 'target', ref: null }];
     steerBolt(b, things, 1, 0.05);
     expect(b.angle).toBeGreaterThan(-Math.PI / 2);
-    steerBolt(b, [], 1, 0.05);
+    // Its creature popped: one ahead and in reach is taken; one behind it, or out of reach, is not.
+    const ahead: Hittable = { x: 60, y: -150, r: 34, id: 8, kind: 'target', ref: null };
+    const behind: Hittable = { x: 0, y: 300, r: 34, id: 9, kind: 'target', ref: null };
+    steerBolt(b, [behind, ahead], 1, 0.05);
+    expect(b.seek).toEqual({ id: 8 });
+    expect(b.onlyId).toBe(8);
+    steerBolt(b, [behind], 1, 0.05);
     expect(b.seek).toEqual({ id: null });
     expect(b.onlyId).toBeUndefined();
+    expect(nextPrey({ ...b, left: 100 }, [ahead])).toBeNull();
   });
 });
 

@@ -12,7 +12,7 @@ import type { Bolt, Hittable } from '../../controls/fire.types';
 import type { WaterFx } from '../../water/WaterFx';
 import { homedAngle } from '../flightSteer';
 import { followLoop } from './boomerang';
-import { seekAngle } from './seeker';
+import { nextPrey, seekAngle } from './seeker';
 
 /** What `steerBolt` reads and writes on a bolt. */
 export type SteeredBolt = Pick<
@@ -43,9 +43,11 @@ export function steerBolt(
       b.angle = seekAngle(b, h.x, h.y, dt);
       return;
     }
-    // Its creature is gone (another shot had it): it flies on as a plain bolt.
-    b.seek.id = null;
-    b.onlyId = undefined;
+    // Its creature is gone (another shot had it): it takes the nearest one ahead, else flies on plain.
+    const prey = nextPrey(b, things);
+    b.seek.id = prey?.id ?? null;
+    b.onlyId = prey?.id;
+    if (prey) return void (b.angle = seekAngle(b, prey.x, prey.y, dt));
   }
   if (!b.fixed && !b.exact) b.angle = homedAngle(b, things, strength, dt);
 }

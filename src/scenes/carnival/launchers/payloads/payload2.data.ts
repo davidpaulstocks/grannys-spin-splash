@@ -17,6 +17,11 @@ export const SEEKER = {
   turnRadS: 9,
   /** A dart hunting a creature may fly this many times its aimed way before it gives up and lands. */
   chaseMul: 1.6,
+  /**
+   * A dart whose creature is popped before it arrives (a Chain Splash often has it) takes the nearest
+   * other creature within this turn of its heading, rad, and within its way left; else it flies on plain.
+   */
+  retargetAheadRad: 1.1,
   /** From this stage each dart splashes as the triple's bombs did, px before growth. */
   splashStage: 3,
   splashPx: 45,
@@ -67,10 +72,12 @@ export const BOOMERANG = {
   /**
    * Its loop is a D on its back: up one side, straight across the aimed spot (the D's flat side) and
    * down the other side into Granny's hands (its round side). Each side stands this share of half the
-   * way out from the throw's line, never under `minWidePx`; `flatness` squares the top's corners.
+   * way out from the throw's line, held between `minWidePx` (a short desk throw still reads as a loop)
+   * and `maxWidePx` (a long phone throw still fits the screen); `flatness` squares the top's corners.
    */
-  widthShare: 0.6,
-  minWidePx: 70,
+  widthShare: 0.75,
+  minWidePx: 100,
+  maxWidePx: 130,
   flatness: 4,
   /** The loop is measured (and the preview's dots laid) in this many straight pieces. */
   pieces: 48,

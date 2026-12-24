@@ -23,15 +23,15 @@ import type { Phase2Marks } from './payPlan2';
 /** Every number of the marks. */
 const MARKS = {
   /** A faint column's alpha. */
-  columnAlpha: 0.2,
+  columnAlpha: 0.32,
   /** The sticky rim's dashes and alpha. */
   rimDashes: 24,
   rimAlpha: 0.75,
   /** The loop's dots: radius, least gap and most dots (fewer on a slow phone), their alpha, their march, px/s. */
-  dotPx: 3.4,
-  dotGapPx: LOW_POWER ? 34 : 24,
-  dots: LOW_POWER ? 28 : 44,
-  dotAlpha: 0.9,
+  dotPx: 4.2,
+  dotGapPx: LOW_POWER ? 30 : 21,
+  dots: LOW_POWER ? 30 : 48,
+  dotAlpha: 1,
   marchPxS: LOW_POWER ? 0 : 70,
   /** No dots this close to the launcher at either end of the loop, px (they would sit on Granny's hands). */
   clearPx: 46,

@@ -131,7 +131,8 @@ describe('the boomerang', () => {
 
   it('flies a loop from Granny through the aimed spot and home, out on one side and back on the other', () => {
     const p = makeLoop(o, at);
-    expect(p.wide).toBe(Math.max(BOOMERANG.minWidePx, 250 * BOOMERANG.widthShare));
+    expect(p.wide).toBe(BOOMERANG.maxWidePx); // 250 px out each side would be too wide
+    expect(makeLoop(o, { x: 640, y: 420 }).wide).toBe(BOOMERANG.minWidePx); // a short throw stays a loop
     const start = loopPoint(p, 0);
     const apex = loopPoint(p, 0.5);
     const end = loopPoint(p, 1);

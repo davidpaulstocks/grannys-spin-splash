@@ -67,6 +67,39 @@ export function seekAngle(
   return b.angle + Math.max(-most, Math.min(most, diff));
 }
 
+/** What a dart needs to pick a new creature: where it is and heads, its way left and what it has hit. */
+export interface Hunter {
+  readonly x: number;
+  readonly y: number;
+  readonly angle: number;
+  readonly left: number;
+  readonly hits: ReadonlySet<number>;
+}
+
+/**
+ * The creature a dart takes when its own is gone: the nearest creature it has not hit, within
+ * `SEEKER.retargetAheadRad` of its heading and within its way left (null: none, it flies on plain).
+ */
+export function nextPrey<T extends { x: number; y: number; id: number; kind: string }>(
+  b: Hunter,
+  things: readonly T[],
+): T | null {
+  let best: T | null = null;
+  let bestD = Infinity;
+  for (const t of things) {
+    if (t.kind !== 'target' || b.hits.has(t.id)) continue;
+    const d = Math.hypot(t.x - b.x, t.y - b.y);
+    if (d > b.left || d >= bestD) continue;
+    let turn = Math.atan2(t.y - b.y, t.x - b.x) - b.angle;
+    while (turn > Math.PI) turn -= Math.PI * 2;
+    while (turn < -Math.PI) turn += Math.PI * 2;
+    if (Math.abs(turn) > SEEKER.retargetAheadRad) continue;
+    best = t;
+    bestD = d;
+  }
+  return best;
+}
+
 let handed: number | null | undefined;
 
 /** Runs `fire` (one dart leaving) with its creature `id` handed to the bolt it sets up (`takeDart`). */

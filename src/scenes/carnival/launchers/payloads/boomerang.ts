@@ -62,7 +62,10 @@ export function makeLoop(o: Pt, at: Pt): BoltPath {
   const uy = (at.y - o.y) / d;
   const side = ux > 0 ? -1 : 1;
   const half = d / 2;
-  const wide = Math.max(BOOMERANG.minWidePx, half * BOOMERANG.widthShare);
+  const wide = Math.min(
+    BOOMERANG.maxWidePx,
+    Math.max(BOOMERANG.minWidePx, half * BOOMERANG.widthShare),
+  );
   const loop = { ox: o.x, oy: o.y, ux, uy, nx: -uy * side, ny: ux * side, half, wide };
   let length = 0;
   let last = loopPoint(loop, 0);
