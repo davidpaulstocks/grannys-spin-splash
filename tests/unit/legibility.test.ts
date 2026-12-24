@@ -7,14 +7,14 @@ import { STICKERS } from '../../src/scenes/carnival/progress/stickers/stickers.d
 const base = { wobble: 0, knock: 0, side: 1, r: 40 };
 
 describe('the boss shield', () => {
-  it('sits square over the weak point while covering', () => {
+  it('sits square on its held place while covering', () => {
     const p = guardPose({ ...base, shown: 1 });
-    expect(p).toEqual({ dx: 0, dy: -0, rot: 0, scale: 1, alpha: 1 });
+    expect(p).toEqual({ dx: 0, dy: 0, rot: 0, scale: 1, alpha: 1 });
   });
 
-  it('swings up and off to its side as it opens, and is still seen half way', () => {
+  it('swings down and off to its side as it opens, and is still seen half way', () => {
     const half = guardPose({ ...base, shown: 0.5 });
-    expect(half.dy).toBeLessThan(-20);
+    expect(half.dy).toBeGreaterThan(20);
     expect(half.dx).toBeGreaterThan(10);
     expect(half.rot).toBeGreaterThan(0.5);
     expect(half.alpha).toBe(1);

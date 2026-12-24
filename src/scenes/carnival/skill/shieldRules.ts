@@ -1,18 +1,20 @@
 /**
- * The boss's held shield and the ricochet off it (pure, unit-tested). Owner, 2026-12-24: "put the
- * shield kind of like in between the boss and the shooter so that your shot just like bounces off the
- * shield and flies off stage". While his guard is closed he holds a big plate in front of himself,
- * a little below his weak point (it covers the weak point and his chest, sized from the weak point
- * and his size, never reaching the blaster's band). A quick lob that meets the plate bounces off: its
- * way is mirrored about the plate's face at the point it struck (the face is domed, so it glances off
- * to the side it hit, and a ricochet always rises), then it flies a gentle arc off the side or top
- * of the stage. It is only a picture: it hurts, pays and counts nothing.
+ * The ricochet off the boss's guard plate (pure, unit-tested). Owner, 2026-12-24: "put the shield kind
+ * of like in between the boss and the shooter so that your shot just like bounces off the shield and
+ * flies off stage", then "underneath the character and actively deflecting the player's projectiles".
+ * Where the plate is held is `guardPlate.ts` (low, in front of his belly, never over his face). A
+ * quick lob that meets the plate bounces off: its way is mirrored about the plate's face at the point
+ * it struck (the face is domed, so it glances off to the side it hit, and a ricochet always rises),
+ * then it flies a gentle arc off the side or top of the stage. It is only a picture: it hurts, pays
+ * and counts nothing.
  */
 
+/** The plate: an oval, its middle, half-width `r` and half-height `ry` (a circle when `ry` is absent). */
 export interface Plate {
   readonly x: number;
   readonly y: number;
   readonly r: number;
+  readonly ry?: number;
 }
 
 export interface Stage {
@@ -22,22 +24,6 @@ export interface Stage {
   /** The play line: the blaster's band starts here and a ricochet never comes down into it. */
   readonly bottom: number;
 }
-
-export const SHIELD_HOLD = {
-  /** The plate's radius in weak-point radii, at least this share of his size and this many px... */
-  perWeak: 1.35,
-  minShare: 0.15,
-  minPx: 46,
-  /** ...and at most this share of his size. */
-  maxShare: 0.22,
-  /** Its centre sits this many plate radii below the weak point (lower than it, still covering it). */
-  drop: 0.25,
-  /** It stays this far above the play line, px. */
-  lineGap: 12,
-  /** The hold-bob: a share of the plate's radius, and its rate in Hz. */
-  bob: 0.035,
-  bobHz: 1.3,
-} as const;
 
 export const RICOCHET = {
   /** The face's lean at its middle and at its rim, radians from facing the shooter. */
@@ -54,26 +40,6 @@ export const RICOCHET = {
   maxS: 1.6,
 } as const;
 
-/** Where he holds the shield for a weak point `w` on a boss of `size`, kept above the play line `line`. */
-export function heldShield(
-  w: { x: number; y: number; r: number },
-  size: number,
-  line: number,
-): Plate {
-  const H = SHIELD_HOLD;
-  const r = Math.min(
-    Math.max(w.r * H.perWeak, size * H.minShare, H.minPx),
-    Math.max(H.minPx, size * H.maxShare),
-  );
-  const y = Math.min(w.y + r * H.drop, line - H.lineGap - r);
-  return { x: w.x, y, r };
-}
-
-/** The hold-bob's vertical offset at `t` seconds for a plate of radius `r`. */
-export function holdBob(t: number, r: number): number {
-  return Math.sin(t * Math.PI * 2 * SHIELD_HOLD.bobHz) * SHIELD_HOLD.bob * r;
-}
-
 /**
  * Where a bomb going from (x0, y0) along the unit way (dx, dy) for `len` px first meets the plate,
  * or null when it misses it (a start already inside meets it where it is).
@@ -86,14 +52,18 @@ export function plateContact(
   len: number,
   p: Plate,
 ): { x: number; y: number } | null {
+  // The oval is a circle once heights are stretched by r / ry.
+  const k = p.r / (p.ry ?? p.r);
   const fx = x0 - p.x;
-  const fy = y0 - p.y;
+  const fy = (y0 - p.y) * k;
+  const ky = dy * k;
   const c = fx * fx + fy * fy - p.r * p.r;
   if (c <= 0) return { x: x0, y: y0 };
-  const b = fx * dx + fy * dy;
-  const disc = b * b - c;
-  if (disc < 0) return null;
-  const t = -b - Math.sqrt(disc);
+  const a = dx * dx + ky * ky;
+  const b = fx * dx + fy * ky;
+  const disc = b * b - a * c;
+  if (disc < 0 || a <= 0) return null;
+  const t = (-b - Math.sqrt(disc)) / a;
   if (t < 0 || t > len) return null;
   return { x: x0 + dx * t, y: y0 + dy * t };
 }

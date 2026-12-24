@@ -209,7 +209,7 @@ export class CarnivalFire {
       const dy = Math.sin(b.angle) * step;
       const reach = BOLT_RADIUS * b.size * (this.touch ? 1 : 0.8) * (b.reachMul ?? 1);
       const best = firstHit(b, things, dx, dy, reach, this.touch);
-      const shield = best ? this._deflects(b, best.h, dx, dy) : 'no';
+      const shield = this._deflects(b, best?.h ?? null, dx, dy);
       const bounced = shield === 'bounce';
       if (bounced) b.alive = false;
       else if (best && shield === 'no') {
@@ -247,12 +247,12 @@ export class CarnivalFire {
   }
 
   /** Asks the host whether `b`, moving (dx, dy) this frame into `h`, bounces off the boss's shield now (spent there), later (it flies on to it) or not. */
-  private _deflects(b: Bolt, h: Hittable, dx: number, dy: number): Deflect {
+  private _deflects(b: Bolt, h: Hittable | null, dx: number, dy: number): Deflect {
     if (!this._host.deflect) return 'no';
     setCurrentShot(b.shot);
     const d = this._host.deflect(h, b, dx, dy);
     setCurrentShot(null);
-    if (d === 'bounce') b.hits.add(h.id);
+    if (d === 'bounce' && h) b.hits.add(h.id);
     return d;
   }
 

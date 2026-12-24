@@ -157,7 +157,7 @@ export function fireHost(p: ScenePieces): FireHost {
     deflect: (h, b, dx, dy) =>
       shieldDeflect(
         p.boss(),
-        p.field().list.some((t) => t.id === h.id && t.isBoss),
+        !!h && p.field().list.some((t) => t.id === h.id && t.isBoss),
         b,
         dx,
         dy,
