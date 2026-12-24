@@ -107,8 +107,23 @@ export const ENGINE_TAP_KICK: Readonly<Record<EngineId, number>> = {
   colossus: 4,
 };
 
-/** Today's knock (the sling's, camera 1): its length, ms, and its strength at no pull and at a full one. */
-export const KNOCK = { ms: 80, base: 0.0015, perPower: 0.003, msPerCamera: 14 } as const;
+/**
+ * Today's knock (the sling's, camera 1): its length, ms, and its strength at no pull and at a full one.
+ * Under the `eng` arm the table's camera number n makes it `1 + perStep x (n - 1)` times stronger (a
+ * colossus 3.7) and `msPerCamera` longer a step, its travel never past `capPx` on a view `refWidth`
+ * wide. Phaser's shake travels `strength x width x zoom` and this game's camera is zoomed by the render
+ * scale, so today's knock travels 5.8 px at a full pull on a 1x screen and 23 px on a 2x one; under the
+ * arm the strength is divided by the render scale squared, so every screen sees the 1x travel.
+ */
+export const KNOCK = {
+  ms: 80,
+  base: 0.0015,
+  perPower: 0.003,
+  msPerCamera: 14,
+  perStep: 0.45,
+  capPx: 22,
+  refWidth: 1280,
+} as const;
 
 /** A machine draws a full pull this much longer per class above 3. */
 export const CLASS_DRAW = 0.08;

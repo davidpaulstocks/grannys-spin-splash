@@ -5,7 +5,7 @@
  * Phaser, so the sling's control can call it and still be unit-tested.
  */
 
-import { LOW_POWER } from '../../../config';
+import { LOW_POWER, RENDER_SCALE } from '../../../config';
 import { view } from '../../../utils/view';
 import { engOn } from '../launchers/engArm';
 import { ENGINE_FX, type ReleaseFx } from '../launchers/engineMotion.data';
@@ -49,7 +49,7 @@ export function playEngineRelease(
 ): void {
   const eng = engOn();
   const { engine, scale } = engineOf(gunId);
-  const k = knockFor(power, eng ? engineFeel(engine, scale).camera : null);
+  const k = knockFor(power, eng ? engineFeel(engine, scale).camera : null, RENDER_SCALE);
   if (k && !LOW_POWER) scene.cameras.main.shake(k.ms, k.strength);
   const fx = ENGINE_FX[engine];
   if (eng && fx !== 'none') fxPlayer?.(scene, fx, gunId, at, { x: at.x, y: view.bottom }, tint);

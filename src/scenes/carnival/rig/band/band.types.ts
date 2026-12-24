@@ -46,5 +46,13 @@ export interface BandStyle {
   readonly sparkle: boolean;
 }
 
+/** How a band shivers after a release: px at its middle, the period and fade of the swing, ms, how long it lasts, ms. */
+export interface Wobble {
+  readonly px: number;
+  readonly periodMs: number;
+  readonly tauMs: number;
+  readonly ms: number;
+}
+
 /** A per-launcher override: any of the style's fields, the rest derived. */
 export type BandOverride = Partial<BandStyle>;
