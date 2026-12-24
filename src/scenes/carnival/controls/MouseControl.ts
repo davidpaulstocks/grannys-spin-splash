@@ -22,6 +22,9 @@ import { CTL } from './controls.data';
 import { PressSplit } from './PressSplit';
 import type { Scheme } from './schemeTypes';
 import { SlingControl } from './SlingControl';
+import { skillOn } from '../skill/currentShot';
+import { SHOT } from '../skill/skill.data';
+import { LOB } from '../skill/shotRules';
 
 export class MouseControl implements Scheme {
   private readonly _sling: SlingControl;
@@ -80,18 +83,25 @@ export class MouseControl implements Scheme {
     return { lp, power, m };
   }
 
-  /** One throw at a stage point: the same bombs the sling would send, landing on the ring. An automatic one does not count as a press for the tempo. */
+  /** One throw at a stage point once the pouch has refilled: a quick lob landing on the ring. An automatic one does not count as a press for the tempo. */
   private _throw(at: { x: number; y: number }, automatic = false): void {
-    const m = this._fire.host.muzzle();
-    if (!aimsAtStage(at, m)) return;
+    if (!aimsAtStage(at, this._fire.host.muzzle())) return;
+    this._fire.reload.request(() => this._lob(at, automatic));
+  }
+
+  private _lob(at: { x: number; y: number }, automatic: boolean): void {
     const { lp, power } = this._plan(at);
+    // A click is a quick lob: the bombs of a light pull, smaller (a drag-back is the strong throw).
+    const skill = skillOn();
+    const size = skill ? SHOT.lobSize : clickSize(power);
     const forgiving = this._fire.shots < CTL.forgivingShots;
+    const burstPower = skill ? SHOT.lobPower : power;
     this._last = this._scene.time.now;
     if (lp.locks.length > 0) this._line.fired();
     this._auto.thrown();
     // The same bombs the sling would send: a burst's after their gaps, a volley's each to its ring.
-    const size = clickSize(power);
-    throwRelease(this._scene, this._fire, lp, this._fire.launcher, power, { forgiving, size });
+    const how = { forgiving, size, shot: LOB, burstPower };
+    throwRelease(this._scene, this._fire, lp, this._fire.launcher, power, how);
     this._sling.twang(lp.plan.angle, power);
     if (!automatic) this._scene.input.emit('ctlrelease');
   }

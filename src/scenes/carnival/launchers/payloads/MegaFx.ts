@@ -16,6 +16,7 @@ import { dashedPic } from '../../controls/aim/aimArt';
 import { LOOK_ART, SHADOW_PX } from '../../projlook/bakeLook';
 import { SHADOW } from '../../projlook/look.data';
 import type { SplashAt } from './ClusterFx';
+import { speedMulFor } from '../flight/flightTimeRules';
 import { aftershockOf, landingOf, megaMarker } from './mega';
 import { MEGA } from './payload.data';
 
@@ -71,9 +72,13 @@ export class MegaFx {
     }));
   }
 
-  /** Bolt `b` has just left the muzzle: a mega puts its marker down where it will land, in `tint`. */
-  launched(b: Bolt, tint: number): void {
-    if (!b.mega) return;
+  /**
+   * Bolt `b` is in flight: a mega not yet marked puts its marker down where it will land, in `tint`
+   * (`fromCup`: set off late from a trebuchet's cup, it is timed again from there for its 850 ms).
+   */
+  watch(b: Bolt, tint: number, fromCup: boolean): void {
+    if (!b.mega || this._marks.some((q) => q.bolt === b)) return;
+    if (fromCup) b.speed = speedMulFor('mega', b.left);
     const m = this._marks.find((q) => !q.bolt) ?? this._marks[0];
     if (!m) return;
     const at = landingOf(b.x, b.y, b.angle, b.left);

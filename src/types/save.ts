@@ -116,6 +116,8 @@ export interface SaveData {
   carnivalFreed?: Record<string, number>;
   /** The Carnival's gold, kept between plays: what the next launcher is bought with (scenes/carnival/shop/). Absent from older saves; read as 0. Apart from `vault`, whose coins were earned in the older games at their prices. */
   carnivalGold?: number;
+  /** The economy `carnivalGold` is counted in: absent (1) before every launcher multiplied its gold, 2 since (an older save's gold is scaled up once, scenes/carnival/shop/bankMigration.ts). */
+  carnivalEconomy?: number;
   /** Random seed that deals this player's experiment arms (0 until dealt). Absent from older saves; read as 0. */
   experimentSeed: number;
   /** The arm dealt for each experiment, kept for good (systems/experiments.ts). Absent from older saves; the default-merge fills in `{}`. */

@@ -15,6 +15,8 @@ import {
   DART_FLOOR,
   FULL_POSE,
   GIANT_POSE,
+  HIDE_BY_CLASS,
+  HIDE_MAX,
   PAINTED_POSE,
   PAINTED_WOBBLE,
   REST_FIT,
@@ -174,8 +176,9 @@ describe('how the code moves a picture that is painted in frames', () => {
 
   it("keeps a giant's tiny Granny in sight as it sinks, else its hands", () => {
     expect(restKeep({ ...cupArt(), granny: [0.6, 0.96] }, 5)).toEqual({ feet: 0.96 });
-    expect(restKeep({ ...cupArt(), granny: [0.6, 0.96] }, 4)).toEqual({ hands: true });
-    expect(restKeep(cupArt(), 6)).toEqual({ hands: true });
+    expect(restKeep({ ...cupArt(), granny: [0.6, 0.96] }, 4)).toEqual({ hands: HIDE_BY_CLASS[4] });
+    expect(restKeep(cupArt(), 6)).toEqual({ hands: HIDE_BY_CLASS[6] });
+    expect(restKeep(cupArt(), 1)).toEqual({ hands: HIDE_MAX });
   });
 });
 
@@ -194,7 +197,16 @@ describe("a two-part rig's arm from the data", () => {
 
   it('needs its pivot, its tips and its swing; carries the canvas and the seats of frames a and b', () => {
     const got = newArmParts('anyid', { ...cupArt(), parts });
-    expect(got?.arm).toEqual({ ...parts, aspect: 0.7, seatFar: seats[0], seatNear: seats[1] });
+    expect(got?.arm).toEqual({
+      ...parts,
+      aspect: 0.7,
+      seatFar: seats[0],
+      seatNear: seats[1],
+      mode: 'turn',
+    });
+    expect(newArmParts('x', { ...cupArt(), parts: { ...parts, mode: 'tilt' } })?.arm.mode).toBe(
+      'tilt',
+    );
     expect(got?.pics.map((p) => p.path)).toEqual([
       'sprites/launchers/rig/anyid_body.webp',
       'sprites/launchers/rig/anyid_armfar.webp',

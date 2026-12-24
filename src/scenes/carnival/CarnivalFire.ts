@@ -17,13 +17,19 @@ import { applyLauncher } from './launchers/boltSetup';
 import { homedAngle, hopToNext } from './launchers/flightSteer';
 import { setBandLauncher } from './rig/band/bandLauncher';
 import { LauncherFx } from './launchers/LauncherFx';
-import { launcherFor } from './launchers/launcherRules';
-import { payOn } from './launchers/payArm';
+import { launcherInPlay } from './launchers/launcherInPlay';
 import { setHitCapStage } from './hitcap/hitCapRules';
 import type { LauncherSpec } from './launchers/launcher.types';
 import { BoltLook } from './projlook/BoltLook';
+import { takePouch } from './projlook/pouchRecord';
+import { flushHeld, holdBolt, stepHeldShots } from './controls/heldShot';
+import { eachFrameAfterUpdate } from './controls/afterUpdate';
 import { RARITY_ORDER } from '../../entities/gun/gun.types';
 import { launcherDef } from './launchers/launcherDefs';
+import { setCurrentShot, skillOn } from './skill/currentShot';
+import { SHOT } from './skill/skill.data';
+import { ReloadGate } from './skill/ReloadGate';
+import { LOB, type Shot } from './skill/shotRules';
 import { placeOf, withShot } from './impact/hitFreeze';
 
 export type { Bolt, FireHost, Hittable, ShotOptions };
@@ -47,17 +53,20 @@ export class CarnivalFire {
   /** The equipped blaster's water colour. */
   bombTint = 0x4db3e5;
   /** The equipped blaster's launcher and the effects of its landings. */
-  launcher: LauncherSpec = launcherFor({ id: 'shark_soaker', rarityRank: 0, powerRating: 200 });
+  launcher: LauncherSpec = launcherInPlay({ id: 'shark_soaker', rarityRank: 0, powerRating: 200 });
   private _lfx: LauncherFx | null = null;
   /** How the bombs are drawn (the blaster's own baked bomb, its shadow, its wake). */
   private readonly _look: BoltLook;
   /** The control scheme in use (tap, sling, stick or flick). */
   readonly scheme: ControlScheme;
+  /** The reload after every throw (`skill/`): spamming throws no faster than it. */
+  readonly reload: ReloadGate;
   private readonly _scene: Phaser.Scene;
   private _shots = 0;
   private _nextAt = 0;
   private readonly _bolts: Bolt[];
   private readonly _space: Phaser.Input.Keyboard.Key | null;
+  private readonly _stopHeld: () => void;
 
   constructor(
     scene: Phaser.Scene,
@@ -86,8 +95,21 @@ export class CarnivalFire {
     this._scene = scene;
     this._look = new BoltLook(scene);
     lockHooks.onLock = (id) => _host.onLock?.(id);
+    this.reload = new ReloadGate(scene, {
+      launcherId: () => this.launcher.id,
+      muzzle: () => _host.muzzle(),
+      tint: () => this.bombTint,
+    });
     this.scheme = createControls(scene, this);
     this._space = input.keyboard?.addKey(SPACE_KEY) ?? null;
+    this._stopHeld = eachFrameAfterUpdate(scene, () => this._held());
+  }
+
+  /** After the rig has moved this frame: a trebuchet's held shot rides its cup, or leaves it (controls/heldShot.ts). */
+  private _held(): void {
+    const now = this._scene.time.now;
+    const launch = (b: Bolt): void => this._look.launch(b, now);
+    stepHeldShots(this._bolts, now, this._host.muzzle(), BOLT_OVERSHOOT, launch);
   }
 
   /** Sets where bursts are made, the blaster's water colour and its launcher (again when a new launcher is won mid-world). */
@@ -97,13 +119,13 @@ export class CarnivalFire {
     const gun = launcherDef(gunId);
     if (!gun) return;
     const rarityRank = RARITY_ORDER.indexOf(gun.rarity);
-    this.launcher = launcherFor({ id: gun.id, rarityRank, powerRating: gun.powerRating }, payOn());
+    this.launcher = launcherInPlay({ id: gun.id, rarityRank, powerRating: gun.powerRating });
     setHitCapStage(this.launcher.stage);
     setBandLauncher(gun.id);
     // The bomb's own tuned colour is also its splash's, so the two always match.
     this.bombTint = this._look.use({ ...gun, rarityRank });
     this._lfx?.destroy();
-    this._lfx = new LauncherFx(this._scene, this._host);
+    this._lfx = new LauncherFx(this._scene, this._host, this._bolts, (t) => this._tintFor(t));
     // A press under way when the launcher changes is read afresh with the new one (never left stuck).
     this.scheme.launcherChanged();
   }
@@ -128,15 +150,17 @@ export class CarnivalFire {
   /** One frame: stream while held, then fly the bolts. `dt` is world seconds. */
   update(dt: number, now: number): void {
     const held = this.down || (this._space?.isDown ?? false);
-    if (held) this._fire(now, false);
+    // A held stream is quick lobs, one a reload.
+    if (held && this.reload.ready(now)) this._fire(now, false, { shot: LOB });
+    this.reload.update(now);
     this._fly(dt);
     this._lfx?.update(dt, this._host.hittables());
     this._look.update(dt);
   }
 
-  /** A shot at the aim point now, as if pressed. */
-  fireNow(now: number): void {
-    this._fire(now, true);
+  /** A shot at the aim point now, as if pressed (`shot`: what kind of throw it was). */
+  fireNow(now: number, shot?: Shot): void {
+    this._fire(now, true, { shot, sizeMul: shot?.kind === 'lob' && skillOn() ? SHOT.lobSize : 1 });
   }
 
   /** One press at (x, y): a bolt (or a fan of them, `o.spread` angle offsets) now. */
@@ -152,8 +176,13 @@ export class CarnivalFire {
   /** Shoots now if the cool-down allows (a fresh press always does). */
   private _fire(now: number, press: boolean, o: ShotOptions = {}): void {
     if (!press && now < this._nextAt) return;
+    if (!press) this.reload.thrown(now);
     const spec = tierSpec(this._host.tier());
     this._nextAt = now + FIRE_INTERVAL_MS * spec.interval;
+    // A trebuchet's shot still in its cup from an earlier release goes first, so none is lost or doubled.
+    flushHeld(this._bolts, now, this._host.muzzle(), BOLT_OVERSHOOT, (b) =>
+      this._look.launch(b, now),
+    );
     const bolt = this._bolts.find((b) => !b.alive);
     if (!bolt) return;
     const first = this._shots === 0;
@@ -188,10 +217,12 @@ export class CarnivalFire {
     applyLauncher(bolt, this.launcher, spec, o.sizeMul ?? 1);
     bolt.tier = this._host.tier();
     bolt.perfect = first;
+    bolt.shot = o.shot ?? null;
     bolt.hits.clear();
     bolt.trailAcc = 0;
-    this._look.launch(bolt, this._scene.time.now);
-    this._lfx?.launched(bolt, this._tintFor(bolt.tier));
+    bolt.seated = takePouch(now);
+    const aim = { x: ax, y: ay, off: o.angleOffset ?? 0 };
+    if (!holdBolt(bolt, now, this._host.shotHold?.() ?? 0, aim)) this._look.launch(bolt, now);
     this._shots++;
     if (!o.quiet) this._host.onShot(first, ax, ay, this.touch);
   }
@@ -200,7 +231,7 @@ export class CarnivalFire {
     const things = this._host.hittables();
     const strength = assistStrength(this._host.runMs());
     for (const b of this._bolts) {
-      if (!b.alive) continue;
+      if (!b.alive || b.held) continue;
       if (!b.fixed && !b.exact) b.angle = homedAngle(b, things, strength, dt);
       b.prevX = b.x;
       b.prevY = b.y;
@@ -224,7 +255,9 @@ export class CarnivalFire {
         b.onlyId = undefined;
         this._burst(b, best.h, px, py);
         const hit = best;
+        setCurrentShot(b.shot);
         withShot(placeOf(b), () => this._host.onHit(hit.h, b, hit.off, px, py));
+        setCurrentShot(null);
         b.x = px;
         b.y = py;
         this._lfx?.impact(b, px, py, things, this._tintFor(b.tier));
@@ -246,7 +279,6 @@ export class CarnivalFire {
         }
       }
       this.onStep?.(b.prevX, b.prevY, b.x, b.y, b.angle, b.size);
-      if (!b.alive) this._lfx?.ended(b, things, this._tintFor(b.tier));
       if (!b.alive) this.onLand?.(b.x, b.y);
       this._look.draw(b, this._scene.time.now);
     }
@@ -265,17 +297,21 @@ export class CarnivalFire {
 
   /** Hides every bolt. */
   clear(): void {
+    this.reload.clear();
     this.water?.clear();
     this._lfx?.clear();
     this._look.clear();
     for (const b of this._bolts) {
       b.alive = false;
+      b.held = undefined;
       b.img.setVisible(false);
     }
   }
 
   destroy(): void {
+    this._stopHeld();
     lockHooks.onLock = null;
+    this.reload.destroy();
     this._lfx?.destroy();
     this._look.destroy();
     for (const b of this._bolts) b.img.destroy();

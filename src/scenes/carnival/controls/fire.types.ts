@@ -3,6 +3,7 @@
 import type Phaser from 'phaser';
 
 import type { AssistTarget } from '../powerRules';
+import type { Shot } from '../skill/shotRules';
 
 /** Something a bolt can hit this frame: a target or a boss missile. */
 export interface Hittable {
@@ -48,6 +49,8 @@ export interface Bolt {
   shake?: number;
   /** Flight since the last trail drop, px. */
   trailAcc?: number;
+  /** The throw it came from: a quick lob, a pull or a PERFECT (`skill/`); null for older paths. */
+  shot?: Shot | null;
   /**
    * Payload traits, set only with the `pay` arm on (launchers/payloads/): the bomblets a cluster bursts
    * into where it lands, a roller's roll, a mega's aftershock ring (px) and marker, and how much wider
@@ -63,6 +66,28 @@ export interface Bolt {
   /** A slow engine's splash where the bolt ends, px. */
   landSplash?: number;
   hits: Set<number>;
+  /** The shot as it sat in the pouch or cup at release, for its flight to grow from (absent: no pull). */
+  seated?: SeatedLook | undefined;
+  /** A two-part rig's shot waiting in the cup until the arm swings back to rest (controls/heldShot.ts). */
+  held?: HeldShot | undefined;
+}
+
+/** How the shot in the pouch or cup was drawn: its picture, its size on screen (px), its turn, and when. */
+export interface SeatedLook {
+  readonly key: string;
+  readonly w: number;
+  readonly h: number;
+  readonly rotation: number;
+  readonly at: number;
+}
+
+/** A shot held in the cup: released at `at`, it flies at `until` toward the point aimed at, turned `off`. */
+export interface HeldShot {
+  readonly at: number;
+  readonly until: number;
+  readonly x: number;
+  readonly y: number;
+  readonly off: number;
 }
 
 /** A roller's state: in the air (it touches nothing) until its touchdown, then rolling the rest of its way. */
@@ -81,6 +106,8 @@ export interface FireHost {
   /** A bolt reached `h`; `off` px from its centre. Returns nothing: the scene resolves the hit. */
   onHit(h: Hittable, bolt: Bolt, off: number, px: number, py: number): void;
   muzzle(): { x: number; y: number };
+  /** How long the shot just let go of waits in the cup, ms: a two-part rig's arm reaching rest (absent or 0: it flies at once). */
+  shotHold?(): number;
   /** The sling is drawn back this far (0 to 1); the launcher picture follows. */
   pull?(fraction: number): void;
   /** Where the launcher's band is tied, on screen (null: none marked, the band is drawn beside the muzzle). */
@@ -122,4 +149,6 @@ export interface ShotOptions {
   exact?: boolean;
   /** No sound, kick or begin: a bolt of a fan beyond the first. */
   quiet?: boolean;
+  /** The kind of throw (`skill/shotRules.ts`). */
+  shot?: Shot | undefined;
 }

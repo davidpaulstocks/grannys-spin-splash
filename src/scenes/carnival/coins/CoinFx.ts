@@ -1,16 +1,23 @@
-/** The carnival's flying coins: painted spinning coins, stacks and heaps for big payouts, mini glints; all pooled. */
+/**
+ * The carnival's flying coins: painted spinning coins, stacks and heaps for big payouts, mini glints; all
+ * pooled. A burst worth a lot against the next launcher's price flies as gold bars or money bags (the
+ * purse's pictures; `purse/goldPieces.ts`) in place of its coins.
+ */
 
 import type Phaser from 'phaser';
 
 import { BAKED_SCALE } from '../../../utils/bake';
 import { COIN_CAP } from '../carnival.data';
-import { COIN_HOME_AFTER, COIN_HOME_PULL, DEPTH_FX, makePool, type Particle } from '../fxPool';
+import { COIN_HOME_AFTER, DEPTH_FX, makePool, type Particle } from '../fxPool';
+import { PURSE_ART, bakePurseArt } from '../purse/goldArt';
+import { PURSE_ART as PAINTED } from '../purse/purseArt.data';
+import type { PieceKind } from '../purse/goldPieces';
+import { GOLD_PIECES } from '../purse/purse.data';
 import { bakeCarnivalCoins, type CoinSet } from './carnCoinArt';
-import { spinFrame, splitPayout } from './coinRules';
+import { homePoint, spinFrame, splitPayout } from './coinRules';
 
 const BIG_CAP = 8;
 const GLINT_CAP = 14;
-const ARRIVE_PX = 36;
 /** A big piece lands this much bigger than a coin. */
 const BIG_SCALE = 1.1;
 /** One coin in this many of a boss's rain is a stack. */
@@ -22,15 +29,21 @@ export class CoinFx {
   private readonly _big: Particle[];
   private readonly _glints: Particle[];
   private readonly _phase = new WeakMap<Particle, number>();
+  /** Coins flying as a gold bar or a money bag: they keep that picture instead of the coin's spin. */
+  private readonly _dressed = new WeakSet<Particle>();
+  /** Where each homing coin set off from and how long it has been flying home. */
+  private readonly _home = new Map<Particle, { x: number; y: number; t: number }>();
 
   constructor(
-    scene: Phaser.Scene,
+    private readonly _scene: Phaser.Scene,
     private readonly _counter: () => { x: number; y: number },
     private readonly _arrive: () => void,
     /** Where coins taken leave from (the counter itself, when coins land somewhere else). */
     private readonly _from: () => { x: number; y: number } = _counter,
   ) {
+    const scene = _scene;
     this._set = bakeCarnivalCoins(scene);
+    bakePurseArt(scene);
     const first = this._set.frames[0] ?? this._set.stack;
     this._coins = makePool(scene, first, COIN_CAP, BAKED_SCALE);
     this._big = makePool(scene, this._set.stack, BIG_CAP, BAKED_SCALE);
@@ -44,6 +57,7 @@ export class CoinFx {
   private _emit(pool: Particle[], x: number, y: number, o: Partial<Particle>): Particle | null {
     const p = pool.find((q) => !q.on);
     if (!p) return null;
+    if (this._dressed.delete(p)) p.img.setTexture(this._set.frames[0] ?? this._set.stack);
     p.on = true;
     p.vx = o.vx ?? 0;
     p.vy = o.vy ?? 0;
@@ -58,10 +72,19 @@ export class CoinFx {
     return p;
   }
 
-  /** `n` coins burst out of (x, y) and fly to the counter; a big payout sends a stack or a heap too. */
-  burst(x: number, y: number, n: number): void {
+  /** `n` coins burst out of (x, y) and fly to the counter, drawn as `kind`; a big payout sends a stack or a heap too. */
+  burst(x: number, y: number, n: number, kind: PieceKind = 'coin'): void {
     const pay = splitPayout(n);
-    this._launch(this._coins, x, y, pay.singles, 1.15, 0.8);
+    if (kind === 'coin') this._launch(this._coins, x, y, pay.singles, 1.15, 0.8);
+    else {
+      // The painted bar or bag once it is in (as the splurge's shower does), else the drawn one.
+      const art = kind === 'bar' ? PAINTED.goldBar : PAINTED.moneyBag;
+      const painted = this._scene.textures.exists(art.key);
+      const px = GOLD_PIECES.paintedPx[kind];
+      const k = 1 / (art.h * BAKED_SCALE);
+      const [s0, s1] = painted ? [px[0] * k, px[1] * k] : GOLD_PIECES.scale[kind];
+      this._launch(this._coins, x, y, pay.singles, s0, s1, painted ? art.key : PURSE_ART[kind]);
+    }
     this._launch(this._big, x, y, pay.stacks, BIG_SCALE, BIG_SCALE * 0.8, this._set.stack);
     this._launch(this._big, x, y, pay.heaps, BIG_SCALE * 1.1, BIG_SCALE * 0.9, this._set.heap);
     if (n >= 3) this._glint(x, y, Math.min(3, Math.ceil(n / 4)));
@@ -89,7 +112,9 @@ export class CoinFx {
         spin: 6,
         homeAt: COIN_HOME_AFTER + i * 0.025,
       });
-      if (p && key) p.img.setTexture(key);
+      if (!p || !key) continue;
+      p.img.setTexture(key);
+      if (pool === this._coins) this._dressed.add(p);
     }
   }
 
@@ -160,36 +185,38 @@ export class CoinFx {
       if (!p.on) continue;
       p.life += dt;
       if (flies && p.life >= p.homeAt) {
-        const dx = c.x - p.img.x;
-        const dy = c.y - p.img.y;
-        const d = Math.hypot(dx, dy) || 1;
-        p.vx += (dx / d) * COIN_HOME_PULL * dt;
-        p.vy += (dy / d) * COIN_HOME_PULL * dt;
-        p.vx *= 0.9;
-        p.vy *= 0.9;
-        if (d < ARRIVE_PX) {
+        // Home in a fixed time, whatever the frame rate and however far (a coin used to run out of
+        // life on its way to a far bar and vanish, so nothing ever landed).
+        let h = this._home.get(p);
+        if (!h) this._home.set(p, (h = { x: p.img.x, y: p.img.y, t: 0 }));
+        h.t += dt;
+        const at = homePoint(h, c, h.t);
+        p.img.setPosition(at.x, at.y);
+        if (at.done) {
+          this._home.delete(p);
           this._off(p);
           this._arrive();
           continue;
         }
       } else {
         p.vy += p.g * dt;
+        p.img.x += p.vx * dt;
+        p.img.y += p.vy * dt;
       }
-      p.img.x += p.vx * dt;
-      p.img.y += p.vy * dt;
       p.img.rotation += p.spin * dt;
       const k = Math.min(1, p.life / p.max);
       p.img.setScale((p.s0 + (p.s1 - p.s0) * k) * BAKED_SCALE);
       if (!flies) p.img.setAlpha(1 - k * k);
-      else if (pool === this._coins && this._set.painted)
+      else if (pool === this._coins && this._set.painted && !this._dressed.has(p))
         p.img.setTexture(
           this._set.frames[spinFrame(p.life, this._phase.get(p) ?? 0)] ?? this._set.frames[0] ?? '',
         );
-      if (p.life >= p.max) this._off(p);
+      if (p.life >= p.max && !this._home.has(p)) this._off(p);
     }
   }
 
   private _off(p: Particle): void {
+    this._home.delete(p);
     p.on = false;
     p.img.setVisible(false);
   }

@@ -33,7 +33,8 @@ export interface NewLauncherArt {
   readonly cup?: number;
   /**
    * A two-part rig: the pivot and where each arm picture lies, as shares of the rig picture; the arm's tip
-   * in frames a, b and c, and which way it turns from rest to drawn (1 clockwise on screen, -1 not).
+   * in frames a, b and c, which way it turns from rest to drawn (1 clockwise on screen, -1 not), and
+   * how the swing is shown: turned about the pivot, or tilted toward the viewer (foreshortened).
    */
   readonly parts?: {
     readonly pivot: readonly [number, number] | null;
@@ -41,6 +42,7 @@ export interface NewLauncherArt {
     readonly armNear: readonly [number, number, number, number];
     readonly tips?: readonly [NewSeat, NewSeat, NewSeat];
     readonly swing?: 1 | -1;
+    readonly mode?: 'tilt' | 'turn';
   };
 }
 
@@ -187,6 +189,7 @@ export const NEW_LAUNCHER_ART: Readonly<Record<string, NewLauncherArt>> = {
         [0.326, 0.003],
       ],
       swing: 1,
+      mode: 'tilt',
     },
   },
   giraffe_flinger: {
@@ -214,6 +217,7 @@ export const NEW_LAUNCHER_ART: Readonly<Record<string, NewLauncherArt>> = {
         [0.722, 0.005],
       ],
       swing: -1,
+      mode: 'turn',
     },
   },
 };

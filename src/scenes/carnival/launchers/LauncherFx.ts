@@ -49,9 +49,15 @@ export class LauncherFx {
   /** The `pay` arm's payloads (a cluster's bomblets, a roller's roll, a mega's marker); null with it off. */
   private readonly _pay: PayloadFx | null;
 
+  /**
+   * Effects for the fire's bolts (`bolts`, its pool: the `pay` arm's payloads watch them from launch to
+   * landing) on `_scene`, hitting through `_host`; `tintFor` is a bolt's water colour by its tier.
+   */
   constructor(
     private readonly _scene: Phaser.Scene,
     private readonly _host: FireHost,
+    bolts: readonly Bolt[] = [],
+    tintFor: (tier: number) => number = () => 0xffffff,
   ) {
     bakeWaterArt(_scene);
     this._rings = Array.from({ length: RINGS }, () => ({
@@ -76,24 +82,16 @@ export class LauncherFx {
       tick: 0,
       bolt: null,
     }));
-    this._pay = payOn()
-      ? new PayloadFx(_scene, (b, x, y, things, tint, r, ring) =>
-          this.splashAt(b, x, y, things, tint, r, ring),
-        )
-      : null;
-  }
-
-  /** Bolt `b` has just left the muzzle (with the `pay` arm on, a mega's marker goes down in `tint`). */
-  launched(b: Bolt, tint: number): void {
-    this._pay?.launched(b, tint);
-  }
-
-  /** Bolt `b` has ended its flight where it stands: a slow engine's splash there (the `pay` arm), once. */
-  ended(b: Bolt, things: readonly Hittable[], tint: number): void {
-    const r = b.landSplash ?? 0;
-    if (r <= 0) return;
-    b.landSplash = 0;
-    this.splashAt(b, b.x, b.y, things, tint, r);
+    const splash = (
+      b: Bolt,
+      x: number,
+      y: number,
+      things: readonly Hittable[],
+      tint: number,
+      r: number,
+      ring: boolean,
+    ): void => this.splashAt(b, x, y, things, tint, r, ring);
+    this._pay = payOn() ? new PayloadFx(_scene, splash, bolts, tintFor) : null;
   }
 
   /**

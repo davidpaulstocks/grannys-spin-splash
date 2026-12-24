@@ -3,15 +3,18 @@
  * unit-tested in `tests/unit/restFit.test.ts`). Its scale class sets its height; at rest its top stays
  * under the play line (docs/CARNIVAL_LAUNCHER_COLLECTION_STRATEGY.md section 4.3, check 12). It sinks
  * at least as far as the rig always has, further if the line asks, but never so far that what must be
- * seen is lost: a held launcher's hands (`HIDE_MAX` of its height) or a giant's tiny Granny (her feet
+ * seen is lost: a held launcher's hands (`HIDE_BY_CLASS` of its height) or a giant's tiny Granny (her feet
  * stay `feetMarginPx` above the edge). If that is not enough it stands smaller, down to `REST_FIT.floor`
  * of its class's height; past that it may rise above the line (a towering machine on a short screen).
  */
 
-import { HIDE_MAX, REST_FIT } from '../launchers/art/newArtLook.data';
+import { REST_FIT } from '../launchers/art/newArtLook.data';
 
-/** What must stay in sight as the rig sinks: a held launcher's hands, or the y share of a giant's tiny Granny's feet. */
-export type Keep = { readonly hands: true } | { readonly feet: number };
+/**
+ * What must stay in sight as the rig sinks: a held launcher's hands (the most of its height it may
+ * hide, `HIDE_BY_CLASS`), or the y share of a giant's tiny Granny's feet.
+ */
+export type Keep = { readonly hands: number } | { readonly feet: number };
 
 export interface FitAsk {
   /** The launcher's own height at its class, px (the picture is drawn taller by its headroom). */
@@ -33,7 +36,7 @@ export interface Fit {
 
 /** The most the rig may sink for a launcher `h` tall: `k * h - c` (the hands, or her feet). */
 function mostSink(ask: FitAsk): { k: number; c: number } {
-  if ('hands' in ask.keep) return { k: HIDE_MAX, c: 0 };
+  if ('hands' in ask.keep) return { k: Math.max(0, ask.keep.hands), c: 0 };
   const picture = 1 / Math.max(0.05, 1 - ask.top);
   return { k: (1 - ask.keep.feet) * picture, c: REST_FIT.feetMarginPx };
 }

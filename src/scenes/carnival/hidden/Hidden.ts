@@ -17,6 +17,7 @@ import { BAKED_SCALE, bakeGraphics } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
 import { loadPictures } from '../../../utils/onDemandArt';
 import { view } from '../../../utils/view';
+import { payWord } from '../hitpay/hitPayRules';
 import { ART } from '../carnivalArt';
 import type { CarnivalFx } from '../CarnivalFx';
 import {
@@ -76,7 +77,7 @@ export interface HiddenHost {
   readonly fx: CarnivalFx;
   readonly bounds: Box;
   readonly placeId: string;
-  pay(gold: number, x: number, y: number): void;
+  pay(gold: number, x: number, y: number): number;
   shout(text: string): void;
 }
 
@@ -236,8 +237,8 @@ export class Hidden {
     const { fx, scene } = this._h;
     fx.ring(c.x, c.y, 1.7, COLOUR.sunnyGold);
     fx.confetti(c.x, c.y, 14);
-    this._h.pay(FIND_PAY, c.x, c.y);
-    fx.float(c.x, c.y - 56, `FOUND! +${FIND_PAY}`, '#FFC93C');
+    const paid = this._h.pay(FIND_PAY, c.x, c.y);
+    fx.float(c.x, c.y - 56, `FOUND! ${payWord(paid) ?? ''}`, '#FFC93C');
     this._h.shout(
       n === CRITTERS_PER_PLACE ? 'ALL FIVE FOUND!' : `FOUND ${n}/${CRITTERS_PER_PLACE}`,
     );

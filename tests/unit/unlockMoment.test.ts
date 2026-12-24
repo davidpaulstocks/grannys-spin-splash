@@ -124,13 +124,13 @@ describe('WARM', () => {
 });
 
 describe('the moment by rank', () => {
-  it('holds and swells by rank as section 3 says', () => {
-    expect(holdMs(0)).toBe(420);
-    expect(holdMs(6)).toBe(780);
-    expect(holdMs(8)).toBe(780);
-    expect(holdMs(0, true)).toBe(920);
-    expect(feelOf(0).catchMs).toBe(960);
-    expect(feelOf(6).catchMs).toBe(1320);
+  it('holds from REVEAL and swells by rank (the spend comes first: open to caught 1,390 ms for a common)', () => {
+    expect(holdMs(0)).toBe(520);
+    expect(holdMs(6)).toBe(880);
+    expect(holdMs(8)).toBe(880);
+    expect(holdMs(0, true)).toBe(1020);
+    expect(feelOf(0).catchMs).toBe(1390);
+    expect(feelOf(6).catchMs).toBe(1750);
     expect(feelOf(0).swellPeak).toBeCloseTo(1.3);
     expect(feelOf(7).swellPeak).toBeCloseTo(1.44);
     expect(feelOf(8).swellPeak).toBeCloseTo(1.45);
@@ -285,7 +285,9 @@ describe('the switch', () => {
 
   it('adds no funnel name: nothing in the moment talks to the funnel', () => {
     const dir = join(__dirname, '../../src/scenes/carnival/unlock');
-    for (const file of readdirSync(dir)) {
+    const files = (readdirSync(dir, { recursive: true }) as string[]).filter((f) => f.endsWith('.ts'));
+    expect(files.length).toBeGreaterThan(10);
+    for (const file of [...files, '../purse/ShopPurse.ts']) {
       const src = readFileSync(join(dir, file), 'utf8');
       expect(src).not.toMatch(/from '[^']*funnel|PokiSDK|\.measure\(/);
     }
@@ -360,7 +362,7 @@ describe("the shop's READY gate", () => {
 });
 
 describe("the prize's stage", () => {
-  it('pops at once, holds for the rank, dives, and a press from 250 ms sends it on', () => {
+  it('pops at once (behind the present), holds for the rank, dives, and a press from 700 ms (once the name is seen) sends it on', () => {
     const f = feelOf(0);
     const show = stagedShow({
       held: { x: 0, y: 0, w: 300 },
@@ -377,8 +379,8 @@ describe("the prize's stage", () => {
     expect(prizeBeat(OPEN.popMs + 10, show).phase).toBe('held');
     expect(prizeBeat(f.flyAtMs + 10, show).phase).toBe('fly');
     expect(prizeBeat(f.catchMs, show).phase).toBe('landed');
-    expect(skipTo(200, show)).toBe(200);
-    expect(skipTo(300, show)).toBe(f.flyAtMs);
+    expect(skipTo(600, show)).toBe(600);
+    expect(skipTo(800, show)).toBe(f.flyAtMs);
   });
 });
 

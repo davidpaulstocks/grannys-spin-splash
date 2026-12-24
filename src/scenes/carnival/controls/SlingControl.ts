@@ -20,6 +20,8 @@ import { isClaimed, type Scheme } from './schemeTypes';
 import { SlingBand } from './SlingBand';
 import { strainSound } from './slingStrain';
 import { pullFrom, type Pt, type Pull, type SlingPlanReadout } from './slingRules';
+import { pulledShot } from '../skill/shotRules';
+import { tapLob } from '../skill/tapLob';
 
 export class SlingControl implements Scheme {
   private readonly _line: PreviewLine;
@@ -75,8 +77,10 @@ export class SlingControl implements Scheme {
       const pull = this._pull ?? this._read(this._finger);
       if (pull.active) this._line.fired();
       this._clear();
-      if (pull.active) this._release(pull);
-      else this._tapped(p);
+      // A pull throws once the pouch has refilled (never lost); a press that never became one is a quick lob.
+      if (pull.active) this._fire.reload.request(() => this._throw(pull), true);
+      else tapLob(this._fire, p.worldX, p.worldY, p.wasTouch);
+      this._scene.input.emit('ctlrelease');
     };
     input.on('pointerdown', down);
     input.on('pointermove', move);
@@ -119,14 +123,7 @@ export class SlingControl implements Scheme {
     return { ...p, power: drawnPower(p.power, held, l) };
   }
 
-  /** A press that never became a pull: it always throws to where it was (a tap fires; a drag back is the stronger shot). */
-  private _tapped(p: Phaser.Input.Pointer): void {
-    this._fire.aimAt(p.worldX, p.worldY, p.wasTouch);
-    this._fire.fireNow(this._scene.time.now);
-    this._scene.input.emit('ctlrelease');
-  }
-
-  private _release(pull: Pull): void {
+  private _throw(pull: Pull): void {
     const l = this._fire.launcher;
     const lp = planLaunch(
       this._fire.host,
@@ -140,12 +137,13 @@ export class SlingControl implements Scheme {
     );
     const size = CTL.sizeMin + (CTL.sizeMax - CTL.sizeMin) * pull.power;
     // The first bomb now, a burst's others after their gaps, a volley's each to its own ring.
+    const shot = pulledShot(pull.power);
     throwRelease(this._scene, this._fire, lp, l, pull.power, {
       forgiving: this._forgiving(),
       size,
+      shot,
     });
     this._launchFx(pull.angle, pull.power);
-    this._scene.input.emit('ctlrelease');
   }
 
   /** The release itself: the band whips, the muzzle splashes in the blaster's colour, a twang, a small camera knock. */

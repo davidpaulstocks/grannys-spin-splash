@@ -3,6 +3,24 @@ import { describe, expect, it, vi } from 'vitest';
 // The heat at the screen's edges and the wind-up's sound need a scene and an audio context: not here.
 vi.mock('../../src/scenes/carnival/bosses/BossHeat', () => ({ heatUp: () => undefined }));
 vi.mock('../../src/scenes/carnival/ammo/ammoSound', () => ({ playRecipe: () => undefined }));
+// The lunge and the fast shot draw pictures; this test drives only the plain bomb rhythm.
+vi.mock('../../src/scenes/carnival/bigattack/BigAttacks', () => ({
+  BigAttacks: class {
+    busy = false;
+    due(): null {
+      return null;
+    }
+    update(): null {
+      return null;
+    }
+    counter(): number {
+      return 0;
+    }
+    cancel(): void {
+      this.busy = false;
+    }
+  },
+}));
 
 import { MAP_PLACES } from '../../src/entities/world/mapPlaces.data';
 import { ammoFor } from '../../src/scenes/carnival/ammo/bossAmmo.data';

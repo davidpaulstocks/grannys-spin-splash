@@ -47,6 +47,7 @@ import {
 import { LentBlaster } from './LentBlaster';
 import { markOpenSeen, openSeen } from './openSeen';
 import { VillainActor } from './VillainActor';
+import { formatCount } from '../../../utils/formatCount';
 
 export interface ColdOpenHost {
   readonly scene: Phaser.Scene;
@@ -169,7 +170,7 @@ export class ColdOpen {
     const fx = this._h.fx;
     fx.splash(x, y, 14, 1.3);
     fx.ring(x, y, 1.4, COLOUR.cloud);
-    fx.float(x, y - 40, `+${this._h.pay(SOAK_HIT_GOLD, x, y)}`);
+    fx.float(x, y - 40, `+${formatCount(this._h.pay(SOAK_HIT_GOLD, x, y), 6)}`);
     fx.kick(false);
     this._h.audio.splashOn('heavy', VILLAIN_VOICE_PX, x, view.width);
   }

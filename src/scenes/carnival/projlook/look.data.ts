@@ -242,3 +242,11 @@ export const CORE_BY_THING: Readonly<Record<string, CoreId>> = {
   flower: 'star',
   lance: 'star',
 };
+
+/**
+ * A painted projectile leaves the pouch or cup at the size it sat there and grows to its flight size
+ * in its first `ms` (a lobbed balloon used to jump from cup-sized to its huge self at the release),
+ * starting no smaller than `min` of it; the pouch's look counts only if drawn within `freshMs` of the
+ * release (a throw with no pull starts at its flight size).
+ */
+export const LAUNCH_GROW = { ms: 120, min: 0.15, freshMs: 120 } as const;

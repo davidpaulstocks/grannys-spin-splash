@@ -9,7 +9,7 @@
 import { BOLT_RADIUS, BOLT_SPEED } from '../../carnival.data';
 import type { RollState } from '../../controls/fire.types';
 import type { Pt } from '../launcherRules';
-import { rollerTouchdown } from '../flight/flightTimeRules';
+import { rollerTouchdown, speedMulFor } from '../flight/flightTimeRules';
 import { ROLLER } from './payload.data';
 
 /** A rolling bolt passes through this many things. */
@@ -48,6 +48,19 @@ export function readyRoll(b: RollBolt, aimed: number, bowl = 0): void {
   b.shake = 0;
   b.over = 0;
   b.left = Math.max(1, air);
+}
+
+/**
+ * A roller set off late from a cup (a two-part rig holds its shot, then starts it with its whole way
+ * from the cup): its throw is sized again from there, a third to its touchdown and the rest rolled.
+ */
+export function resizeRoll(b: RollBolt): void {
+  const r = b.roll;
+  if (!r?.air) return;
+  const air = rollerTouchdown(b.left);
+  r.rest = Math.max(0, b.left - air) + ROLLER.pastPx;
+  b.left = Math.max(1, air);
+  b.speed = speedMulFor('roller', b.left);
 }
 
 /** It has touched down: from here it rolls on along its line through everything, at the roll's speed. */

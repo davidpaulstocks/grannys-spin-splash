@@ -1,8 +1,8 @@
 /**
  * Everything that says "the next launcher is coming" before it opens (docs/CARNIVAL_UNLOCK_MOMENT_
  * STRATEGY.md section 4), and the charge after the catch: the glow and its sparks (`WarmGlow`), the
- * cue as the bar crosses 90%, the ring from the muzzle and the riser while READY, and the console's
- * `ready` line. It reads the shop's gate each frame.
+ * ring from the muzzle and the riser while READY, and the console's `ready` line. It reads the shop's
+ * gate each frame. The cue as the bar crosses 90% is now the band's (`notchNotes.ts`).
  */
 
 import type Phaser from 'phaser';
@@ -34,9 +34,8 @@ export interface CueState {
 
 export class ReadyCues {
   private readonly _glow: WarmGlow;
-  /** The launcher whose READY was written to the console, whose 90% cue has sounded; the riser. */
+  /** The launcher whose READY was written to the console; the riser. */
   private _readyLogged: string | null = null;
-  private _cued: string | null = null;
   private _rising = false;
 
   constructor(
@@ -60,10 +59,6 @@ export class ReadyCues {
       this._readyLogged = v.next;
       console.info(`${LOG} ready ${v.next}`);
       if (m) this._fx.ring(m.x, m.y, WARM.readyRing, colourOf(v.next));
-    }
-    if (v?.next && v.share >= WARM.sparksFrom && v.next !== this._cued) {
-      this._cued = v.next;
-      unlockSound.cue();
     }
     const rising = !!v?.ready && !c.showing;
     if (rising && !this._rising) unlockSound.riserStart();

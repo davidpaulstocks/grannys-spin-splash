@@ -22,11 +22,13 @@ import { CatchFx } from './CatchFx';
 import { OldLauncherFlight } from './OldLauncherFlight';
 import { bigMoment, openStage } from './openStage';
 import { PowerShot } from './PowerShot';
-import { TagDriver } from './TagDriver';
+import { NameDriver } from './NameDriver';
+import { SpendBeat } from './spend/SpendBeat';
 import { unlockSound } from './unlockSound';
 import { ReadyCues, colourOf } from './ReadyCues';
 import type { Opening } from './ReadyGate';
 import { CATCH, LOG, OPEN } from './unlock.data';
+import { sideKey as picKeyOf } from '../launchers/launcherDefs';
 import { feelOf, type UnlockFeel } from './unlockRules';
 
 /** A moment under way: from the opening to the catch. */
@@ -42,6 +44,10 @@ interface Show {
   readonly t0: number;
   oldAt: number;
   oldGone: boolean;
+  /** Where it is held up (the present drops there), and what was paid and is left. */
+  readonly held: { readonly x: number; readonly y: number; readonly w: number };
+  readonly price: number;
+  readonly left: number;
 }
 
 export class UnlockMoment {
@@ -53,7 +59,8 @@ export class UnlockMoment {
   private readonly _old: OldLauncherFlight;
   private readonly _power: PowerShot;
   private readonly _cues: ReadyCues;
-  private readonly _tag: TagDriver;
+  private readonly _tag: NameDriver;
+  private readonly _spend: SpendBeat;
   /** The caught launcher's colour, while its power shot is loaded. */
   private _chargeColour = 0;
   /** The rig's top (the muzzle's y) at rest and at the swell's peak, for the debug read-out. */
@@ -71,7 +78,9 @@ export class UnlockMoment {
     this._old = new OldLauncherFlight(scene);
     this._power = new PowerShot(_h.fire, _h.pieces);
     this._cues = new ReadyCues(scene, _h.fx, _h.pieces);
-    this._tag = new TagDriver(scene, _h.pieces, _prize);
+    this._tag = new NameDriver(scene, _h.pieces, _prize);
+    this._spend = new SpendBeat(scene, _h.fx);
+    this._spend.onReveal = () => this._revealed();
     this._power.onMega = () => {
       this._catch.hop();
       unlockSound.boom();
@@ -132,7 +141,9 @@ export class UnlockMoment {
     this._catch.update(deltaMs);
     this._old.update(deltaMs);
     this._power.update(deltaMs);
-    this._tag.update(deltaMs);
+    this._spend.update(deltaMs);
+    this._spend.cover(this._prize, this._show !== null);
+    this._tag.update(deltaMs, this._shop.gate?.view);
     this._cues.update(deltaMs, this._shop.gate?.view, {
       showing: this._show !== null,
       charged: this._power.armed,
@@ -164,20 +175,53 @@ export class UnlockMoment {
     const feel = feelOf(rank, big);
     const oldId = p.gunId();
     const t0 = this._clock;
-    this._show = { id, oldId, rank, colour, feel, big, t0, oldAt: -1, oldGone: false };
+    const stage = openStage(p, id, open, feel, big);
+    const price = priceOf(id, view.portrait);
+    const left = Math.floor(p.state.gold);
+    this._show = {
+      id,
+      oldId,
+      rank,
+      colour,
+      feel,
+      big,
+      t0,
+      oldAt: -1,
+      oldGone: false,
+      held: stage.held,
+      price,
+      left,
+    };
     fetchPrizeArt(p.scene, [oldId]);
     const from = open.at ?? this._h.fire.host.muzzle();
-    this._prize.present(id, from, colour, rank, openStage(p, id, open, feel, big));
+    this._prize.present(id, from, colour, rank, stage);
     console.info(`${LOG} open ${id} by=${open.by}${big ? ' big' : ''}`);
   }
 
-  /** The prize's picture pops out: the edges glow, the creatures hop. */
+  /** The prize's show begins (t0): the present drops in and the gold pours (SPEND). */
   private _begun(id: string): void {
     const show = this._show;
     if (!show || show.id !== id) return;
+    this._tag.open(id, show.rank, show.colour);
+    const from = this._shop.purse?.point() ?? this._shop.picture;
+    const a = {
+      id,
+      price: show.price,
+      left: show.left,
+      rank: show.rank,
+      colour: show.colour,
+      picKey: picKeyOf(id),
+    };
+    this._spend.start(a, show.held, from);
+  }
+
+  /** REVEAL: the present bursts, the launcher springs out over its rays, the edges glow, the creatures hop, its name slams in. */
+  private _revealed(): void {
+    const show = this._show;
+    if (!show) return;
     this._catch.open(show.colour, show.feel, show.big);
     unlockSound.chime(show.rank, show.feel.shimmer, show.big);
-    this._tag.open(id, show.rank, show.colour);
+    this._tag.reveal();
   }
 
   /** It starts its dive: the old launcher lifts `CATCH.oldLeadMs` before the new one lands. */
@@ -210,7 +254,7 @@ export class UnlockMoment {
     this._top = { rest: this._top.rest, peak: Number.POSITIVE_INFINITY, caughtMs: ms };
     this._catch.catch(hands, show.rank, show.colour, show.feel);
     unlockSound.tada(show.feel.boom, show.feel.cymbal);
-    this._tag.caught(show.big);
+    this._tag.caught(show.oldId);
     this._power.arm(id, show.colour, show.feel.powerShots);
     this._chargeColour = show.colour;
     this._show = null;
@@ -242,5 +286,6 @@ export class UnlockMoment {
     this._power.destroy();
     this._cues.destroy();
     this._tag.destroy();
+    this._spend.destroy();
   }
 }

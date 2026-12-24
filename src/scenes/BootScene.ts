@@ -113,6 +113,7 @@ export class BootScene extends Phaser.Scene {
     if (!plan.audioAfterArt) audioOrchestra.preload();
 
     // Every granny's portrait (the pickers show them all); the playing poses only for the one in use.
+    // The Carnival shows only her back (a giant launcher's tiny Granny, TinyGranny.ts).
     if (plan.grannyFronts) for (const g of GRANNY_DEFS) queueGrannyPoses(this, g.id, ['front']);
     if (plan.grannyPoses) queueGrannyPoses(this, saveManager.load().selectedGrannyId);
     // Only the guns the player owns and the next few to save for: the rest of the eighty are

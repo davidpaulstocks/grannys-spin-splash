@@ -30,6 +30,7 @@ import {
   texIndexFor,
   wakeLength,
 } from './lookRules';
+import { launchGrowAt, launchGrowStart } from './launchGrow';
 import { setPouchArt } from './pouchLook';
 import { payOn } from '../launchers/payArm';
 import { launcherIdFor } from '../launchers/launcherRules';
@@ -59,6 +60,8 @@ interface Flight {
   shedAcc: number;
   /** It wears the launcher's painted projectile (it barely wobbles). */
   painted: boolean;
+  /** The share of its size it left the pouch or cup at, growing to 1 in its first moments (launchGrow.ts). */
+  grow0: number;
 }
 
 export class BoltLook {
@@ -138,6 +141,7 @@ export class BoltLook {
         seed: 0,
         shedAcc: 0,
         painted: false,
+        grow0: 1,
       };
       this._flights.set(b, f);
     }
@@ -150,6 +154,10 @@ export class BoltLook {
       shedAcc: 0,
     });
     this._dress(b, f);
+    // A painted shot starts at the size it sat in the pouch or cup, not its whole flight size at once.
+    const flight =
+      Math.max(b.img.width, b.img.height) * (f.r / f.texR) * perspective(0) * BAKED_SCALE;
+    f.grow0 = f.painted && b.seated ? launchGrowStart(Math.max(b.seated.w, b.seated.h), flight) : 1;
     this.draw(b, now);
   }
 
@@ -168,15 +176,16 @@ export class BoltLook {
       f.hops++;
       f.t0 = now;
       f.dist = Math.max(1, b.left);
+      f.grow0 = 1;
     }
     f.lastLeft = b.left;
     const hop = f.hops > 0;
     const p = 1 - Math.max(0, b.left) / f.dist;
-    const r = f.r * (hop ? 1 : perspective(p));
+    const age = now - f.t0;
+    const r = f.r * (hop ? 1 : perspective(p)) * launchGrowAt(age, f.grow0);
     // A rolling roller is on the ground: no lob, and its body turns as it rolls.
     const spin = rollTurn(b, r);
     const lift = spin !== null ? 0 : arcLift(p, f.dist, t, hop);
-    const age = now - f.t0;
     const q = stretchAt(age, t);
     const rock = t.rock * Math.sin(age * t.rockRate + f.seed);
     // A painted thing keeps only a little of the water bag's squash and rock.

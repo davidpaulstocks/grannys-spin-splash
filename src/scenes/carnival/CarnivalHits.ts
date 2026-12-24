@@ -2,7 +2,7 @@
 
 import { COLOUR } from '../../utils/colour';
 import { view } from '../../utils/view';
-import { BOSS_BODY_GOLD, BOSS_COIN_SHOWER, HITSTOP_BODY_MS } from './boss.data';
+import { BOSS_BODY_GOLD, HITSTOP_BODY_MS } from './boss.data';
 import type { CarnivalAudio } from './CarnivalAudio';
 import type { CarnivalBoss, Missile } from './CarnivalBoss';
 import type { CarnivalFx } from './CarnivalFx';
@@ -19,10 +19,9 @@ import {
   KILL_DROPLETS,
   THIEF_RETURN_BONUS,
 } from './carnival.data';
-import { Combo, chainWord, goldMultiplier, payOrientation } from './carnivalRules';
+import { Combo, goldMultiplier, payOrientation } from './carnivalRules';
 import type { CarnivalState } from './carnivalState';
 import { SLOWMO_MS } from './power.data';
-import { powerTier } from './powerRules';
 import { damageFor, isFlight, qualityOf, reactionFor } from './reactions';
 import { REACTION_WORDS, type Quality, type Reaction } from './reactions.data';
 import { COMEBACK_WORDS, SOAK_HIT_GOLD } from './splash.data';
@@ -35,6 +34,9 @@ import { showImpact } from './impact/showImpact';
 import { askHitFreeze, slowMoAllowed } from './impact/hitFreeze';
 import { boostOf, finalShareOf, launch, sendOff, soakHit } from './impact/MultiHit';
 import type { TargetField } from './TargetField';
+import { floatPaid, hitPay, scaledPay } from './hitpay/hitPayRules';
+import { chainFlair } from './chain/chainFlair';
+import { bossShotGold, splashDamage } from './skill/skillHits';
 
 export interface HitCtx {
   readonly state: CarnivalState;
@@ -61,21 +63,26 @@ export class CarnivalHits {
     this._losses = new CarnivalLosses(_c);
   }
 
+  private _flair(chain: number): void {
+    chainFlair(this._c, chain);
+  }
+
   /** Only a `big` hit may hold the world, and only as `impact/hitFreeze.ts` allows (an ordinary hit never stalls a bomb). */
   private _freeze(ms: number, big = false): void {
     if (big) askHitFreeze(this._c.state, ms, this._c.now());
   }
 
-  /** Adds gold (and counts it toward the round); returns what the counter really gained, for the "+N" shown. */
+  /** Adds gold (times the launcher's coin multiple; counted toward the round); returns what the counter really gained, for the "+N" shown. */
   pay(gold: number, x: number, y: number, coins = true): number {
     if (gold > 0 && this.payScale !== 1) gold = Math.max(1, Math.round(gold * this.payScale));
-    if (gold <= 0) return 0;
     const s = this._c.state;
-    gold = Math.round(gold * s.payMul * payOrientation(view.portrait));
+    gold = scaledPay(gold, s.payMul, payOrientation(view.portrait), s.coinMul);
+    if (gold <= 0) return 0;
     s.gold += gold;
     s.roundGold += gold;
-    const n = Math.max(1, Math.min(COINS_PER_POP_MAX, Math.round(gold / GOLD_PER_COIN)));
-    if (coins) this._c.fx.coins(x, y, n);
+    const raw = gold / Math.max(1, s.coinMul);
+    const n = Math.max(1, Math.min(COINS_PER_POP_MAX, Math.round(raw / GOLD_PER_COIN)));
+    if (coins) this._c.fx.coins(x, y, n, gold);
     return gold;
   }
 
@@ -95,19 +102,21 @@ export class CarnivalHits {
     if (t.isBoss && boss) return this._hitBoss(boss, px, py, dx, dy, perfect);
     if (!t.isBoss && t.state !== 'live') return; // already spinning off: nothing more, never paid twice
     const q: Quality = perfect ? 'bullseye' : qualityOf(off, t.hitRadius);
-    const paid = (g: number): number => this.pay(g, px, py);
+    // Every splash pays at least the hit's own coins (`hitpay/`), with the chain it extends.
+    const paid = (g: number): number => this.pay(Math.max(g, hitPay(c.combo.chain)), px, py);
     if (t.shield > 0) {
       t.shield--;
-      this._chainFlair(c.combo.hit(c.now()));
+      this._flair(c.combo.hit(c.now()));
       c.audio.shield(px, view.width);
       soakHit(c, t, px, py, dx, dy, paid, true);
       return this._freeze(HITSTOP_HIT_MS);
     }
     const chain = c.combo.hit(c.now());
-    this._chainFlair(chain);
+    this._flair(chain);
+    const dmg = splashDamage(damageFor(q), t.maxHp + t.def.shield);
     const feel = {
       chain,
-      final: t.def.kind !== 'singer' && t.hp <= damageFor(q),
+      final: t.def.kind !== 'singer' && t.hp <= dmg,
       bullseye: q === 'bullseye',
     };
     c.audio.hitTarget(c.now(), t.def, t.id, px, view.width, feel);
@@ -122,10 +131,10 @@ export class CarnivalHits {
         t,
         px,
         py,
-        (g, x, y) => this.pay(g, x, y),
+        (g, x, y) => this.pay(Math.max(g, hitPay(c.combo.chain)), x, y),
         () => this._freeze(HITSTOP_BIG_MS, true),
       );
-    t.hp -= damageFor(q);
+    t.hp -= dmg;
     if (t.hp <= 0) this._kill(t, q, dx, dy);
     else soakHit(c, t, px, py, dx, dy, paid);
   }
@@ -134,7 +143,7 @@ export class CarnivalHits {
   railHit(seat: number | null, px: number, py: number): number {
     const c = this._c;
     const chain = c.combo.hit(c.now());
-    this._chainFlair(chain);
+    this._flair(chain);
     c.audio.hit(c.now(), seat, px, view.width);
     c.fx.splash(px, py, HIT_DROPLETS, 1);
     this._freeze(HITSTOP_HIT_MS);
@@ -145,7 +154,8 @@ export class CarnivalHits {
     const c = this._c;
     const s = c.state;
     const base = t.def.gold;
-    const gold = finishGold(base, t.def.kind, c.combo.chain, q) * finalShareOf(t);
+    const gold =
+      finishGold(base, t.def.kind, c.combo.chain, q) * finalShareOf(t) + hitPay(c.combo.chain);
     s.kills++;
     c.killed?.(t.def.kind);
     const exit =
@@ -156,10 +166,11 @@ export class CarnivalHits {
       showExit(c.fx, exit, t.x, t.y, dx, dy);
     }
     const paid = this.pay(gold, t.x, t.y, reaction !== 'coinburst');
-    c.fx.float(
+    floatPaid(
+      c.fx,
       t.x,
       t.y - t.size * 0.55,
-      `+${paid}`,
+      paid,
       q === 'bullseye' ? '#FFC93C' : '#F5F2E8',
       q === 'bullseye',
     );
@@ -204,10 +215,15 @@ export class CarnivalHits {
   ): void {
     const c = this._c;
     if (!boss.vulnerable) {
-      this._chainFlair(c.combo.hit(c.now()));
+      this._flair(c.combo.hit(c.now()));
       c.audio.bossHit('muted', boss, px, view.width);
       c.fx.splash(px, py, 6, 1);
-      this.pay(SOAK_HIT_GOLD, px, py);
+      floatPaid(
+        c.fx,
+        px,
+        py - 20,
+        this.pay(Math.max(SOAK_HIT_GOLD, hitPay(c.combo.chain)), px, py),
+      );
       return;
     }
     const weak = boss.hit(px, py, perfect ? 2 : 1);
@@ -215,35 +231,20 @@ export class CarnivalHits {
     boss.dmg.onHit(px, py, dx, weak);
     if (weak) {
       const chain = c.combo.hit(c.now());
-      this._chainFlair(chain);
+      this._flair(chain);
       c.audio.bossHit('weak', boss, px, view.width, chain);
       c.fx.splash(px, py, 10, 1.4, COLOUR.sunnyGold);
       c.fx.ring(px, py, 1, COLOUR.sunnyGold);
       c.fx.float(px, py - 40, 'BULLSEYE!', '#FFC93C');
-      this.pay(Math.round(30 * goldMultiplier(c.combo.chain)), px, py, false);
+      this.pay(Math.round(30 * goldMultiplier(c.combo.chain) * bossShotGold()), px, py, false);
       this._freeze(HITSTOP_KILL_MS, true);
       c.fx.kick();
     } else {
-      this._chainFlair(c.combo.hit(c.now()));
-      c.fx.float(px, py - 20, `+${this.pay(BOSS_BODY_GOLD, px, py, false)}`, '#FFC93C');
+      this._flair(c.combo.hit(c.now()));
+      const gold = Math.max(BOSS_BODY_GOLD, hitPay(c.combo.chain));
+      floatPaid(c.fx, px, py - 20, this.pay(gold, px, py), '#FFC93C');
       this._freeze(HITSTOP_BODY_MS);
       c.audio.bossHit('body', boss, px, view.width);
-    }
-  }
-
-  private _chainFlair(chain: number): void {
-    const c = this._c;
-    const word = chainWord(chain);
-    if (word) {
-      c.hud.shout(word, '#FF6BA8', 700);
-      c.audio.accent('combo', Math.min(5, 1 + Math.floor(chain / 6)));
-      c.fx.kick();
-    }
-    const prev = powerTier(chain - 1, c.state.runMs);
-    const now = powerTier(chain, c.state.runMs);
-    if (now > prev) {
-      c.hud.shout('BIGGER SPLASH!', '#4DB3E5', 800);
-      c.audio.accent('powerup');
     }
   }
 
@@ -279,16 +280,16 @@ export class CarnivalHits {
   /** A missile was shot down. */
   shootMissile(boss: CarnivalBoss, m: Missile): void {
     const c = this._c;
-    this._chainFlair(c.combo.hit(c.now()));
+    this._flair(c.combo.hit(c.now()));
     c.audio.hit(c.now(), null, m.x, view.width);
     boss.shootDown(m);
+    floatPaid(c.fx, m.x, m.y - 30, this.pay(hitPay(c.combo.chain), m.x, m.y));
     c.audio.accent('cheer');
     this._freeze(HITSTOP_HIT_MS);
   }
 
   /** The boss fell: the show of it. */
   bossDown(): void {
-    void BOSS_COIN_SHOWER;
     this._c.state.slowMs = SLOWMO_MS * 2;
   }
 }

@@ -43,6 +43,8 @@ export interface CarnivalState {
   featureBusyAt: number;
   /** How big a hit looks: 1 with the starter, more with a rarer launcher (the shop sets it). */
   punch: number;
+  /** The coin multiple of the launcher in hand: every payment is multiplied by it (the shop sets it; `shop/launcherEconomy.ts`). */
+  coinMul: number;
 }
 
 export function newCarnivalState(): CarnivalState {
@@ -73,6 +75,7 @@ export function newCarnivalState(): CarnivalState {
     waveInRound: 0,
     featureBusyAt: -1e9,
     punch: 1,
+    coinMul: 1,
   };
 }
 

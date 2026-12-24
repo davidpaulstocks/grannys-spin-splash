@@ -39,6 +39,12 @@ export default defineConfig({
       },
     },
   },
+  /**
+   * Phaser keeps a licence block on every one of its 1,500-odd modules (about 270 KB of the same few
+   * lines). `eof` gathers them at the end of the file and keeps each distinct notice once, so the MIT
+   * notices still ship with the code.
+   */
+  esbuild: { legalComments: 'eof' },
   optimizeDeps: {
     include: ['phaser'],
   },

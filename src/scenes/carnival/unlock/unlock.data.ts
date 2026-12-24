@@ -6,21 +6,8 @@
  * and the next shot is a power shot (FEEL). Starting values, for tuning by eye and ear.
  */
 
-/** When a full bar opens (`readyOpens`). */
-export const READY = {
-  /** A shot must land at least this long after READY began, ms. */
-  minMs: 400,
-  /** ... and this long after a padlock's or villain's gold burst, so the coins are seen to arrive first, ms. */
-  afterBurstMs: 900,
-  /** With nothing solid on the wall it opens from the pouch this long after READY began, ms. */
-  emptyMs: 900,
-  /** With no shot landing it opens from the pouch this long after READY began (today's `BUY.waitMaxMs`), ms. */
-  waitMaxMs: 2600,
-  /** A landing still opens the prize this long after it came (a hit-stop it caused may hold the stage), ms. */
-  freshMs: 1200,
-  /** While something has the stage the glow drops to this share of its strength. */
-  dimShare: 0.4,
-} as const;
+/** READY and SPEND are read at start-up (the shop's gate, the purse): they live in `shared.data.ts`. */
+export { READY, SPEND } from './shared.data';
 
 /** The glow behind the launcher (WARM, READY, and the charge before the power shot). */
 export const WARM = {
@@ -67,15 +54,15 @@ export const WARM = {
 export const OPEN = {
   popMs: 220,
   /** Held up this long, plus this much a rank (to `holdRankCap`), plus `bigExtraMs` for a tier's first or the first ever, ms. */
-  holdBaseMs: 420,
+  holdBaseMs: 520,
   holdPerRankMs: 60,
   holdRankCap: 6,
   bigExtraMs: 500,
   flyMs: 320,
   /** The world runs slow this long as it opens (a held breath), ms. */
   slowMs: 300,
-  /** A press from here sends it on its way, ms. */
-  skipFromMs: 250,
+  /** A press from here sends it on its way (never before the name is seen), ms. */
+  skipFromMs: 700,
   /** It hangs this far above the landing point, px. */
   liftPx: 90,
   /** The picture's width: a share of the view's short side, and its limits, px. */
@@ -179,38 +166,16 @@ export const POWER = {
   releaseRing: 1.8,
 } as const;
 
-/** The ribbon: the tier's pips and the launcher's name, under the launcher at OPEN, docked at the catch. */
+/** Where the launcher's name docks (where the ribbon docked; `unlockPlace.tagDock`): its height, its widest, its place. */
 export const TAG = {
   heightPx: 84,
   /** At most this share of the view's width; never narrower than `minPx`. */
   maxShare: 0.78,
   minPx: 240,
-  sidePadPx: 28,
-  pipGapPx: 18,
-  /** Text sizes upright and sideways, px (never under the menus' 26). */
-  fontPx: { portrait: 34, landscape: 28 },
-  minFontPx: 26,
-  /** One pip a tier (rank + 1), a crown for the last tier; their size and spacing, px. */
-  pipR: 9,
-  pipStepPx: 24,
-  crownPx: 26,
   /** Upright its middle is this far above the play line; sideways it stands this far right of the rig, this far up from the bottom. */
   aboveLinePx: 50,
   besideRigPx: 24,
   aboveBottomPx: 120,
-  /** It rises this far with a small overshoot, stays, then fades, ms. */
-  risePx: 24,
-  riseMs: 260,
-  /** The rise's overshoot (a back ease's strength); a big moment's pips pop in from this size. */
-  overshoot: 1.2,
-  pipsPop: 1.8,
-  stayMs: 2000,
-  fadeMs: 300,
-  depth: 65,
-  /** Widths are baked in steps of this many px. */
-  bakeStepPx: 16,
-  /** The band's rim. */
-  rimPx: 4,
 } as const;
 
 /** The sounds' notes and levels (section 10). */

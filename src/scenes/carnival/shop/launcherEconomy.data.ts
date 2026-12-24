@@ -16,20 +16,33 @@ export type Player = 'child' | 'casual' | 'competent';
 
 /** A player as the model sees them. */
 export interface PlayerModel {
-  /** Gold a second from splashing creatures (skill gold). */
+  /** Gold a second from splashing creatures (skill gold), with the starter in hand, as measured before every hit paid. */
   readonly goldPerS: number;
+  /** Splashes a second that land on a creature: each also pays the hit's own coins (`hitpay/`). */
+  readonly hitsPerS: number;
   /** Seconds a world takes. */
   readonly worldS: number;
 }
 
 export const PLAYERS: Readonly<Record<Player, PlayerModel>> = {
-  child: { goldPerS: 12, worldS: 150 },
-  casual: { goldPerS: 32, worldS: 120 },
-  competent: { goldPerS: 100, worldS: 100 },
+  child: { goldPerS: 12, hitsPerS: 0.35, worldS: 150 },
+  casual: { goldPerS: 32, hitsPerS: 0.6, worldS: 120 },
+  competent: { goldPerS: 100, hitsPerS: 1.4, worldS: 100 },
 };
 
+/**
+ * What one landed splash adds through its own pay (`hitpay/hitPay.data.ts`) in the counter's sideways
+ * gold with the starter in hand: the base and an average chain bonus, at the sideways pay share.
+ */
+export const HIT_PAY_MODEL = 1.6;
+
+/** Gold a second `m` earns with the starter: its skill gold and its hits' own pay. */
+export function incomeOf(m: PlayerModel): number {
+  return m.goldPerS + m.hitsPerS * HIT_PAY_MODEL;
+}
+
 /** The casual player's skill gold a second: one "casual-second" (G in the spec). */
-export const CASUAL_SECOND = PLAYERS.casual.goldPerS;
+export const CASUAL_SECOND = incomeOf(PLAYERS.casual);
 
 /** Milestone bursts, in casual-seconds: a padlock broken and a villain beaten. */
 export const MILESTONE = { padlockS: 25, villainS: 30 } as const;
@@ -77,3 +90,28 @@ export const PRICE_DIGITS = 2;
  * against 2,770), so the bar fills at the same pace either way. The price is never shown.
  */
 export const PORTRAIT_PRICE = 2.4;
+
+/**
+ * Every launcher multiplies the gold it earns (owner, 2026-12-23: "really big numbers... 7,000 or
+ * 500,000 or 1 million or 1 billion, that's big, exciting spending"), like the Show's ladder's coin
+ * boosts: knots of [rung, multiple], rising geometrically between them (log-linear), so a hit pays a
+ * coin or two at the start and tens of thousands at the top. Rung `n`'s price is the curve's price
+ * times the multiple of rung `n - 1` (the one in hand while saving for it), and padlocks and villains
+ * pay by the multiple in hand, so the seconds to each launcher are exactly what they were. Landmarks:
+ * the first launcher about 1,000, the first tier opener about 7,000, mid-ladder about 500,000, rung 60
+ * about 1,000,000, the titan tier from about 27,000,000 and the Macaron Blaster about 1,000,000,000.
+ */
+export const COIN_MULT_KNOTS: readonly (readonly [number, number])[] = [
+  [0, 1],
+  [3, 1.3],
+  [13, 3],
+  [24, 8],
+  [44, 28],
+  [59, 55],
+  [79, 1000],
+  [88, 37000],
+  [89, 55000],
+];
+
+/** The economy the saved gold is in: 2 since the multiplied ladder (an older save's gold is scaled up once, `bank.ts`). */
+export const CARNIVAL_ECONOMY = 2;

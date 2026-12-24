@@ -77,6 +77,40 @@ export function launcherLayout(v: HudView): LauncherLayout {
   return { ringX, ringY, ringR, barLeft, barW, barH: L.barH, barY: ringY };
 }
 
+/** The money row under the bar and the ring: the bag and the gold under the bar, the price tag under the ring. */
+export function purseRect(v: HudView): HudRect {
+  const l = launcherLayout(v);
+  const P = HUD.purse;
+  const x = l.barLeft - P.bagReachPx;
+  return { x, y: l.ringY + l.ringR + P.abovePx, w: v.right - 4 - x, h: P.h };
+}
+
+/** The middle of the money row (y), and where its bag stands and its price tag hangs (x). */
+export function purseLayout(v: HudView): {
+  y: number;
+  bagX: number;
+  numberX: number;
+  tagX: number;
+} {
+  const l = launcherLayout(v);
+  const r = purseRect(v);
+  return { y: r.y + r.h / 2, bagX: l.barLeft + 36, numberX: l.barLeft + 74, tagX: l.ringX + 2 };
+}
+
+/** The Line-Up's card icon: its centre and press zone, left of the hearts. */
+export function collectionLayout(v: HudView): { x: number; y: number; zone: number } {
+  const zone = HUD.collection.zonePx[k(v)];
+  const h = heartsRect(v, HUD.hearts.shown + 1);
+  const y = Math.max(h.y + h.h / 2, h.y + zone / 2);
+  return { x: h.x - HUD.collection.gapPx - zone / 2, y, zone };
+}
+
+/** The card icon's press zone as a box. */
+export function collectionRect(v: HudView): HudRect {
+  const c = collectionLayout(v);
+  return { x: c.x - c.zone / 2, y: c.y - c.zone / 2, w: c.zone, h: c.zone };
+}
+
 /** The pause button's centre (of its face and its press zone), face size and press zone: the view's top-left corner. */
 export function pauseLayout(v: HudView): { x: number; y: number; size: number; zone: number } {
   const zone = HUD.pause.zonePx[k(v)];
@@ -160,7 +194,12 @@ export function hudRects(
     { name: 'hearts', rect: heartsRect(v, slots) },
     { name: 'pause', rect: pauseRect(v) },
   ];
-  if (!boss || !launcherStepsAsideForBoss(v)) out.push({ name: 'launcher', rect: launcherRect(v) });
+  if (!boss || !launcherStepsAsideForBoss(v))
+    out.push(
+      { name: 'launcher', rect: launcherRect(v) },
+      { name: 'purse', rect: purseRect(v) },
+      { name: 'collection', rect: collectionRect(v) },
+    );
   if (boss) {
     const b = bossRects(v);
     out.push({ name: 'bossName', rect: b.name }, { name: 'bossBar', rect: b.bar });

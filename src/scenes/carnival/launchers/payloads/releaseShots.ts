@@ -9,6 +9,7 @@
 import type Phaser from 'phaser';
 
 import type { ShotOptions } from '../../controls/fire.types';
+import type { Shot } from '../../skill/shotRules';
 import { burstCount, type Pt } from '../launcherRules';
 import type { LauncherSpec } from '../launcher.types';
 import { VOLLEY } from './payload.data';
@@ -65,6 +66,15 @@ export function releasePlan(
 /** The volley balloons still to leave, by scene. */
 const _waiting = new WeakMap<Phaser.Scene, Phaser.Time.TimerEvent[]>();
 
+/** How one release is thrown: its bombs' size, the first shots' help, the kind of throw (`skill/`). */
+export interface ReleaseHow {
+  readonly forgiving: boolean;
+  readonly size: number;
+  readonly shot?: Shot | null;
+  /** The power a burst's count is read at (a mouse's quick lob counts as a light pull); else the throw's. */
+  readonly burstPower?: number;
+}
+
 /** Throws a release: the first bomb now, the rest after their gaps; balloons of a volley still waiting are dropped. */
 export function throwRelease(
   scene: Phaser.Scene,
@@ -72,12 +82,12 @@ export function throwRelease(
   lp: ReleaseLaunch,
   spec: Pick<LauncherSpec, 'burst' | 'burstGapMs'>,
   power: number,
-  o: { readonly forgiving: boolean; readonly size: number },
+  o: ReleaseHow,
 ): void {
   for (const t of _waiting.get(scene) ?? []) t.remove(false);
   _waiting.delete(scene);
   const waiting: Phaser.Time.TimerEvent[] = [];
-  for (const s of releasePlan(lp, spec, power, o.size)) {
+  for (const s of releasePlan(lp, spec, o.burstPower ?? power, o.size)) {
     const go = (): void =>
       fire.shootAt(s.x, s.y, {
         resolved: true,
@@ -88,6 +98,7 @@ export function throwRelease(
         spread: s.spread,
         sizeMul: s.sizeMul,
         quiet: false,
+        ...(o.shot ? { shot: o.shot } : {}),
       });
     if (s.delayMs <= 0) go();
     else {

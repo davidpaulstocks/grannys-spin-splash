@@ -2,6 +2,7 @@
 
 import type Phaser from 'phaser';
 
+import { withBigShots } from './bigattack/bigShots';
 import { closestOnSegment } from './bossRules';
 import { DEFEAT } from './bossDefeatRules';
 import type { Bounds } from './behaviours';
@@ -129,7 +130,7 @@ export function fireHost(p: ScenePieces): FireHost {
     p.rig()?.muzzle() ?? { x: view.centreX, y: view.bottom - MUZZLE_FALLBACK_PX };
   /** Everything the water can reach: the scene's things, the heart balloon, the opening's villain. */
   const things = (): Hittable[] => {
-    const base = withJeopardy(p.hittables());
+    const base = withBigShots(withJeopardy(p.hittables()));
     const villain = p.openingHittable?.();
     return villain ? [...base, villain] : base;
   };
@@ -137,6 +138,7 @@ export function fireHost(p: ScenePieces): FireHost {
     hittables: things,
     onHit: (h, b, off, px, py) => routeBolt(p, h, b, off, px, py),
     muzzle,
+    shotHold: () => p.rig()?.shotHold() ?? 0,
     pull: (f) => p.rig()?.setPull(f),
     forks: () => p.rig()?.forks() ?? null,
     assistTargets: () => [

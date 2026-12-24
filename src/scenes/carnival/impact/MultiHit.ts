@@ -5,6 +5,7 @@
  */
 
 import { LOW_POWER } from '../../../config';
+import { splashDamage } from '../skill/skillHits';
 import { view } from '../../../utils/view';
 import type { HitCtx } from '../CarnivalHits';
 import type { CarnivalTarget } from '../CarnivalTarget';
@@ -12,6 +13,7 @@ import type { Reaction } from '../reactions.data';
 import type { FlightState } from '../targetFlight';
 import { IMPACT_TINT } from './impact.data';
 import { bonk } from './bonk';
+import { floatPaid } from '../hitpay/hitPayRules';
 import { askHitFreeze } from './hitFreeze';
 import { SENDOFF, SOAK_GOLD } from './soak.data';
 import {
@@ -24,6 +26,10 @@ import {
   softGold,
   type SendOff,
 } from './soakRules';
+
+/** The shards a shield throws as it breaks, and their colour. */
+const SHELL_SHARDS = 14;
+const SHELL_SILVER = 0xd8dee8;
 
 const pan = (x: number): number =>
   Math.max(-1, Math.min(1, ((x - view.left) / view.width) * 2 - 1));
@@ -59,15 +65,19 @@ export function soakHit(
   const n = total(t);
   const k = taken(t);
   const share = soakShare(k, n);
-  const got = pay(softGold(t.def.gold, n));
-  if (got > 0) c.fx.float(px, py - 34, `+${got}`, '#F5F2E8');
+  // A quick lob counts half a splash on a heavy creature, so it pays half a splash's share too
+  // (never under the hit's own coins: `pay` raises it to them).
+  const got = pay(Math.round(softGold(t.def.gold, n) * splashDamage(1, n)));
+  floatPaid(c.fx, px, py - 34, got);
   if (clang) {
     t.hitReact(dx, dy, false, hitBoost(k, n));
     c.fx.ring(px, py, 0.7, SOAK_GOLD);
+    // The last of its shield: the shell shatters into silver (the row's shell bursts with it).
+    if (t.shield <= 0) c.fx.splash(px, py, SHELL_SHARDS, 1.3, SHELL_SILVER);
   }
   c.fx.splash(px, py, soakDrops(share, false), 0.7 + 0.4 * share, IMPACT_TINT);
   c.fx.impact.soak.wet(t, share);
-  c.fx.impact.soak.pips(t, k, n);
+  c.fx.impact.soak.pips(t, k, n, t.def.shield);
   bonk(bonkStep(k, n), pan(px), false);
 }
 
@@ -85,7 +95,7 @@ export function sendOff(c: HitCtx, t: CarnivalTarget): Reaction | null {
   plans.set(t, s);
   const soak = c.fx.impact.soak;
   soak.wet(t, 1);
-  soak.pips(t, n, n);
+  soak.pips(t, n, n, t.def.shield);
   soak.stars(t.x, t.y, s.stars, 0.8 + 0.6 * s.weight);
   c.fx.ring(t.x, t.y, s.ring, SOAK_GOLD);
   c.fx.splash(t.x, t.y, s.drops, 1.2 + 0.5 * s.weight, IMPACT_TINT);

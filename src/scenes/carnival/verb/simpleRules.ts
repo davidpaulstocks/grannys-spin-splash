@@ -8,7 +8,7 @@ import { WAVE_BEATS } from '../waves/waveThemes.data';
 import { WASH } from '../waves/waveWash.data';
 
 /** A coin pop or a chain count: '+12', '-30', 'x7'. Everything else that floats is an English word. */
-const NUMBER = /^[+\-x]\d[\d,]*$/;
+const NUMBER = /^[+\-x]\d[\d,]*(\.\d)?[KMBT]?$/;
 /**
  * The one word that survives: FREE!, the celebration of the goal reached. PERFECT!, BOSS DOWN! and
  * "It got away!" went too (the owner, 2026-12-22: all of the design's cuts): a villain falling off
