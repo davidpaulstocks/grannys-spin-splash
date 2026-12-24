@@ -32,6 +32,7 @@ import {
 } from './hoardRules';
 import { HoardSpill } from './HoardSpill';
 import { hoardSeam } from './hoardSeam';
+import type { PayoutLink } from '../../payout/payoutLink';
 
 const LINKS = 2;
 const TOTAL_POLL_MS = 500;
@@ -60,6 +61,8 @@ export class Hoard {
   /** The chest has gone into this round's spill (it comes back with the next round). */
   private _spent = false;
   private _painted = false;
+  /** The count-up (`payout/`): cuts his gold by how the fight went and counts it up (none: the plain total). */
+  payout: PayoutLink | null = null;
   /** A link snapped: the Super sticker is offered (index 0 or 1, the chest's place). */
   onLink: ((index: number, at: Pt) => void) | null = null;
   private readonly _tick: (t: number, dt: number) => void;
@@ -239,13 +242,15 @@ export class Hoard {
   /** The villain fell: the rest of his gold spills from the chest (true), unless there is no hoard this round. */
   private _fall(at: Pt, total: number): boolean {
     if (this._spent || total <= 0 || this._spill) return false;
-    const owed = spillOwed(total, this._paid);
+    const plan = this.payout?.plan(total) ?? null;
+    const owed = spillOwed(plan?.total ?? total, this._paid);
     this._spent = true;
     const from = this._alpha > 0.01 ? this.point : at;
     this._spill = new HoardSpill(this._h, from, owed, this._painted, (gold) => {
       this._paid += gold;
       this._shop?.gate?.burst(this._h.scene.time.now);
     });
+    if (plan) this.payout?.start(plan, this._spill);
     this._alpha = 0;
     this._hideAll();
     console.info(`[progress] fall total=${total} paid=${this._paid} spill=${owed}`);

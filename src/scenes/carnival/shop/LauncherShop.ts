@@ -43,6 +43,7 @@ import { launcherDef } from '../launchers/launcherDefs';
 import { unlockOn } from '../../../systems/btFactors';
 import { ReadyGate, type Opening } from '../unlock/ReadyGate';
 import { hoardSeam } from '../progress/hoard/hoardSeam';
+import { payoutSeam } from '../payout/payoutSeam';
 import { affordSession } from './afford/affordSession';
 
 /** Each rarity rank makes a hit this much bigger to see (`CarnivalHits`). */
@@ -216,6 +217,7 @@ export class LauncherShop {
         ownShots: p.state.ownShots,
       });
       this._pay(gold, at, PADLOCK_COINS);
+      payoutSeam.padlock?.(gold, at);
     }
   }
 

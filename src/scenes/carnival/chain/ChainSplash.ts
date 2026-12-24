@@ -7,6 +7,7 @@
 
 import type Phaser from 'phaser';
 
+import { payoutSeam } from '../payout/payoutSeam';
 import { audioOrchestra } from '../../../audio/AudioOrchestra';
 import { chainMade } from '../../../systems/funnelVerb';
 import { milestone } from '../../../systems/milestones';
@@ -168,6 +169,7 @@ export class ChainSplash {
   /** A chain has run out: a long one gets the band's flourish, and a line a playtest recording keeps. */
   private _end(e: ChainEnd): void {
     this.best = Math.max(this.best, e.links);
+    payoutSeam.chain?.(e.links);
     chainMade(e.links);
     this.listener?.end(e.links, e.x, e.y, e.links >= this._cap);
     if (e.links < CHAIN.bigFrom) return;

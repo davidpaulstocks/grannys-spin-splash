@@ -14,6 +14,7 @@ import { cardSeam } from '../win/cardSeam';
 import { buildBuyCta } from '../shop/cta/buildBuyCta';
 import { buildCardDecor } from './card/CardDecor';
 import { Hoard } from './hoard/Hoard';
+import { Payout } from '../payout/Payout';
 import { progressOn } from './progressArm';
 import { Stickers } from './stickers/Stickers';
 import { toastIds } from './stickers/toastPool';
@@ -28,7 +29,9 @@ export function buildProgress(
   const stickers = new Stickers(h, prize);
   // The hoard needs the shop's ladder and its gold: with the launcher shop off there is no hoard.
   const hoard = shop ? new Hoard(h, shop) : null;
+  const payout = hoard ? new Payout(h) : null;
   if (hoard) {
+    hoard.payout = payout;
     stickers.hoardPoint = () => hoard.point;
     hoard.onLink = () => stickers.offer('super');
   }
@@ -44,6 +47,7 @@ export function buildProgress(
   return () => {
     if (cardSeam.build === buildCardDecor) cardSeam.build = null;
     cta();
+    payout?.destroy();
     hoard?.destroy();
     stickers.destroy();
   };
