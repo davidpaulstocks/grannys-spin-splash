@@ -69,8 +69,8 @@ export const ENGINE_SOUND: Readonly<Record<EngineId, EngineSound>> = {
     charge: [['noise', 'bandpass', 1100, 1900, 0.08, 0.05]],
     full: [],
     release: [
-      ['noise', 'highpass', 3200, 1400, 0.14, 0.2],
-      ['sine', 640, 150, 0.09, 0.15, 0.1],
+      ['noise', 'highpass', 3200, 1400, 0.14, 0.19],
+      ['sine', 640, 150, 0.09, 0.14, 0.1],
     ],
   },
   // Ratchet clicks and a THUNK.
@@ -81,8 +81,8 @@ export const ENGINE_SOUND: Readonly<Record<EngineId, EngineSound>> = {
     ],
     full: [],
     release: [
-      ['triangle', 150, 58, 0.17, 0.19],
-      ['noise', 'lowpass', 900, 220, 0.11, 0.2],
+      ['triangle', 150, 58, 0.17, 0.18],
+      ['noise', 'lowpass', 900, 220, 0.11, 0.19],
       ['square', 320, 280, 0.025, 0.05],
     ],
   },
@@ -94,8 +94,8 @@ export const ENGINE_SOUND: Readonly<Record<EngineId, EngineSound>> = {
     ],
     full: [],
     release: [
-      ['sine', 115, 44, 0.3, 0.24],
-      ['noise', 'lowpass', 520, 120, 0.24, 0.2],
+      ['sine', 115, 44, 0.3, 0.145],
+      ['noise', 'lowpass', 520, 120, 0.24, 0.12],
     ],
   },
   // A fizzing fuse, two tinks at full, a BOOM.
@@ -106,9 +106,9 @@ export const ENGINE_SOUND: Readonly<Record<EngineId, EngineSound>> = {
       ['sine', 2600, 2600, 0.05, 0.05, 0.09],
     ],
     release: [
-      ['sine', 95, 34, 0.46, 0.26],
-      ['noise', 'lowpass', 1300, 140, 0.42, 0.22],
-      ['triangle', 62, 30, 0.5, 0.12],
+      ['sine', 95, 34, 0.46, 0.136],
+      ['noise', 'lowpass', 1300, 140, 0.42, 0.115],
+      ['triangle', 62, 30, 0.5, 0.063],
     ],
   },
   // A deep timber creak, a held low note at full, a long whoosh with a crack.
@@ -133,9 +133,9 @@ export const ENGINE_SOUND: Readonly<Record<EngineId, EngineSound>> = {
     ],
     full: [['sine', 196, 196, 0.4, 0.05]],
     release: [
-      ['sine', 62, 24, 0.72, 0.28],
-      ['noise', 'lowpass', 650, 80, 0.62, 0.22],
-      ['triangle', 46, 22, 0.8, 0.12],
+      ['sine', 62, 24, 0.72, 0.146],
+      ['noise', 'lowpass', 650, 80, 0.62, 0.115],
+      ['triangle', 46, 22, 0.8, 0.063],
     ],
   },
 };
