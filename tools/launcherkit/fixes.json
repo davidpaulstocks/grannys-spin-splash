@@ -110,7 +110,11 @@
     "loose": true,
     "ammo": {
       "loose": true
-    }
+    },
+    "seat": [
+      0.499,
+      0.035
+    ]
   },
   "bowling_ball_blaster": {
     "seat": {

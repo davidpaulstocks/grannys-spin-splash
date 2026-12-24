@@ -3,12 +3,11 @@
 import Phaser from 'phaser';
 
 import { shade } from '../../utils/colour';
-import { WATER_ART } from './water/waterTextures';
-import { BOLT_CAP, BOLT_OVERSHOOT, BOLT_RADIUS, BOLT_SPEED } from './carnival.data';
-import { FIRE_INTERVAL_MS, TOUCH_HIT_SCALE } from './carnival.data';
+import { BOLT_OVERSHOOT, BOLT_RADIUS, BOLT_SPEED, FIRE_INTERVAL_MS } from './carnival.data';
 import { assistStrength, tierSpec } from './powerRules';
-import { insideAny, prizeAt, resolveTapAim } from './controls/aimRules';
-import { boltSkips } from './controls/boltFilter';
+import { makeBolts } from './controls/boltPool';
+import { firstHit } from './controls/boltSweep';
+import { settleAim } from './controls/shotAim';
 import { lockHooks } from './controls/lock/lockRegistry';
 import { createControls, type ControlScheme } from './controls/ControlScheme';
 import type { Bolt, FireHost, Hittable, ShotOptions } from './controls/fire.types';
@@ -72,25 +71,7 @@ export class CarnivalFire {
     scene: Phaser.Scene,
     private readonly _host: FireHost,
   ) {
-    this._bolts = Array.from({ length: BOLT_CAP }, () => ({
-      img: scene.add.image(0, 0, WATER_ART.bomb).setDepth(45).setVisible(false),
-      alive: false,
-      x: 0,
-      y: 0,
-      prevX: 0,
-      prevY: 0,
-      angle: 0,
-      left: 0,
-      size: 1,
-      pierce: 0,
-      ricochets: 0,
-      tier: 0,
-      perfect: false,
-      fixed: false,
-      press: false,
-      cageOnly: false,
-      hits: new Set<number>(),
-    }));
+    this._bolts = makeBolts(scene);
     const input = scene.input;
     this._scene = scene;
     this._look = new BoltLook(scene);
@@ -187,26 +168,12 @@ export class CarnivalFire {
     if (!bolt) return;
     const first = this._shots === 0;
     if (first) this._host.beforeFirstShot(this.aimX, this.aimY);
-    const strength = first || o.forgiving ? 1 : assistStrength(this._host.runMs());
-    const entries = o.resolved ? [] : this._host.assistTargets();
-    const r = o.resolved
-      ? { x: this.aimX, y: this.aimY, fixed: o.fixed ?? false }
-      : resolveTapAim(this.aimX, this.aimY, entries, {
-          first,
-          strength,
-          touch: this.touch || !!o.forgiving,
-        });
-    let { x: ax, y: ay } = r;
-    // The lit cage takes a press near it, but never one that is on a creature, a prop or the Gong:
-    // the bottom props stand within the cage's pull, which used to swallow every tap on them.
-    const onThing = r.fixed || insideAny(this.aimX, this.aimY, entries) !== null;
-    const caged = first || o.resolved || onThing ? null : this._host.cageAim?.(ax, ay);
-    if (caged) ({ x: ax, y: ay } = caged);
+    const settled = settleAim(this._host, this.aimX, this.aimY, o, first, this.touch);
+    const { x: ax, y: ay } = settled;
     bolt.press = press;
-    bolt.cageOnly = !!caged || !!o.cageOnly;
-    bolt.fixed = r.fixed && !caged;
-    bolt.onlyId =
-      r.prizeId ?? (o.resolved ? prizeAt(ax, ay, this._host.assistTargets())?.id : undefined);
+    bolt.cageOnly = settled.cageOnly;
+    bolt.fixed = settled.fixed;
+    bolt.onlyId = settled.onlyId;
     const m = this._host.muzzle();
     bolt.alive = true;
     bolt.x = m.x;
@@ -239,24 +206,15 @@ export class CarnivalFire {
       const dx = Math.cos(b.angle) * step;
       const dy = Math.sin(b.angle) * step;
       const reach = BOLT_RADIUS * b.size * (this.touch ? 1 : 0.8) * (b.reachMul ?? 1);
-      let best: { h: Hittable; off: number; t: number } | null = null;
-      for (const h of things) {
-        if (b.hits.has(h.id) || boltSkips(b, h)) continue;
-        const len2 = dx * dx + dy * dy || 1;
-        const t = Math.max(0, Math.min(1, ((h.x - b.x) * dx + (h.y - b.y) * dy) / len2));
-        const off = Math.hypot(h.x - (b.x + dx * t), h.y - (b.y + dy * t));
-        const rr = h.r * (this.touch && h.kind === 'target' ? TOUCH_HIT_SCALE : 1) + reach;
-        if (off <= rr && (!best || t < best.t)) best = { h, off, t };
-      }
+      const best = firstHit(b, things, dx, dy, reach, this.touch);
       if (best) {
         const px = b.x + dx * best.t;
         const py = b.y + dy * best.t;
         b.hits.add(best.h.id);
         b.onlyId = undefined;
         this._burst(b, best.h, px, py);
-        const hit = best;
         setCurrentShot(b.shot);
-        withShot(placeOf(b), () => this._host.onHit(hit.h, b, hit.off, px, py));
+        withShot(placeOf(b), () => this._host.onHit(best.h, b, best.off, px, py));
         setCurrentShot(null);
         b.x = px;
         b.y = py;
