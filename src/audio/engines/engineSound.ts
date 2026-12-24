@@ -2,7 +2,7 @@
  * Plays the engines' sounds under the `eng` arm (`engineSounds.data.ts`): a charge at each step of the
  * pull, rising, a sound at full, and the release as the shot leaves; through the master bus, as the
  * sling's twang is, so mute and the ads' fade cover them. A bigger machine is lower and louder. The
- * pure parts (`stepsCrossed`, `classed`) are unit-tested; with the arm off nothing here plays.
+ * pure parts (`stepsCrossed`, `stepToSound`, `classed`) are unit-tested; with the arm off nothing here plays.
  */
 
 import { audioBus } from '../AudioBus';
@@ -15,6 +15,11 @@ import { CHARGE_STEPS, CLASS_SOUND, ENGINE_SOUND, STEP_RISE } from './engineSoun
 export function stepsCrossed(from: number, to: number): number[] {
   if (!(to > from)) return [];
   return CHARGE_STEPS.flatMap((s, i) => (from < s && to >= s ? [i] : []));
+}
+
+/** The one step to sound going from `from` to `to`: the highest crossed (a quick flick sounds once, not four times at once), or null. */
+export function stepToSound(from: number, to: number): number | null {
+  return stepsCrossed(from, to).pop() ?? null;
 }
 
 /** Recipe `r` with every pitch times `pitch` (a step higher, a bigger machine lower). */
@@ -45,10 +50,10 @@ export function chargeSound(engine: EngineId, scale: ScaleClass, pull: number): 
   lastPull = pull;
   const s = ENGINE_SOUND[engine];
   const c = CLASS_SOUND[scale];
-  for (const i of stepsCrossed(from, pull)) {
-    play(classed(s.charge, c.pitch * (1 + STEP_RISE * i)), c.level);
-    if (CHARGE_STEPS[i] === 1) play(classed(s.full, c.pitch), c.level);
-  }
+  const i = stepToSound(from, pull);
+  if (i === null) return;
+  play(classed(s.charge, c.pitch * (1 + STEP_RISE * i)), c.level);
+  if (CHARGE_STEPS[i] === 1) play(classed(s.full, c.pitch), c.level);
 }
 
 /** The shot leaves a launcher of engine `engine`, class `scale`, with pull `power`: false for a sling (its twang plays). */

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { CHARGE_STEPS, CLASS_SOUND, ENGINE_SOUND } from '../../src/audio/engines/engineSounds.data';
-import { classed, stepsCrossed } from '../../src/audio/engines/engineSound';
+import { classed, stepToSound, stepsCrossed } from '../../src/audio/engines/engineSound';
 import type { EngineId } from '../../src/scenes/carnival/launchers/catalog.types';
 import { ENGINES } from '../../src/scenes/carnival/launchers/engine.data';
 import { ELASTIC, TETHER_LOOK } from '../../src/scenes/carnival/rig/band/tether.data';
@@ -40,6 +40,13 @@ describe('the engines’ sounds', () => {
     expect(stepsCrossed(0.9, 0.2)).toEqual([]);
     expect(stepsCrossed(1, 1)).toEqual([]);
     expect(CHARGE_STEPS[CHARGE_STEPS.length - 1]).toBe(1);
+  });
+
+  it('sounds only the highest step a quick flick passes, once', () => {
+    expect(stepToSound(0, 1)).toBe(CHARGE_STEPS.length - 1);
+    expect(stepToSound(0.2, 0.6)).toBe(1);
+    expect(stepToSound(0.6, 0.7)).toBeNull();
+    expect(stepToSound(1, 0)).toBeNull();
   });
 
   it('sounds lower and a little louder for a bigger machine', () => {
