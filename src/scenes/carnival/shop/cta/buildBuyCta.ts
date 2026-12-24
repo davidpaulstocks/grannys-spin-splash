@@ -25,6 +25,7 @@ import { stickerNote } from '../../progress/stickers/stickerSound';
 import type { LauncherShop } from '../LauncherShop';
 import { affordSession } from '../afford/affordSession';
 import { priceOf } from '../launcherEconomy';
+import { isHandover } from '../handover';
 import { BUY } from '../shop.data';
 import { BuyCta } from './BuyCta';
 import { buyCtaOn } from './ctaArm';
@@ -59,9 +60,10 @@ export function buildBuyCta(
   const tick = (_t: number, delta: number): void => {
     const dtMs = Math.min(delta, 50);
     const g = gate.view;
-    // After a purchase the next card waits for the purchase gap (one launcher a show, never a stream).
+    // After a purchase the next card waits for the purchase gap (one launcher a show, never a stream);
+    // launchers 2 to 6 are handed over with no card at all (`shop/handover.ts`): it shows from the seventh.
     const gapOver = affordSession.sinceBuy() >= BUY.minGapMs;
-    id = g.next !== null && g.share >= 1 && gapOver ? g.next : null;
+    id = g.next !== null && g.share >= 1 && gapOver && !isHandover(g.next) ? g.next : null;
     const taken = stageTaken(h, road, prize);
     const rect = ctaRect(view, hudBottom(view), playBottom());
     // A hit-stop alone never hides it (it used to pop back in, chiming, after each one); the calm and

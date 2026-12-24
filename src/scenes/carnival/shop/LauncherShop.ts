@@ -31,8 +31,10 @@ import {
   padlockGold,
   priceOf,
   rarityRank,
-  villainGold,
+  villainBurst,
+  type BurstAsk,
 } from './launcherEconomy';
+import { buyGapMs, handoverOpens, isHandover } from './handover';
 import { NextLauncherBar } from './NextLauncherBar';
 import { BarTicker } from './BarTicker';
 import { LineUpPip } from '../lineup/LineUpPip';
@@ -146,7 +148,9 @@ export class LauncherShop {
     const busy = this._busy(v) || aside;
     const sinceBuyMs = affordSession.frame(dtMs, next, full);
     const emptyWall = !p.boss() && !p.field().list.some((t) => t.alive);
-    const auto = affordSession.auto(!!this.gate?.hold);
+    // Launchers 2 to 6 are handed over: no card, their own gap (`handover.ts`); later ones as before.
+    const auto =
+      handoverOpens(next, full, sinceBuyMs, !!p.boss()) ?? affordSession.auto(!!this.gate?.hold);
     const open = this.gate?.step({ next, share, full, busy, now, sinceBuyMs, emptyWall, auto });
     if (next && open) this._buy(next, price, open);
     else if (
@@ -159,6 +163,7 @@ export class LauncherShop {
         sinceFullMs: now - this._fullAt,
         sinceSplashMs: now - this._lastGain,
         sinceBuyMs,
+        minGapMs: buyGapMs(next),
       })
     )
       this._buy(next, price);
@@ -208,17 +213,18 @@ export class LauncherShop {
     this._paid = count;
     for (let i = 0; i < owed; i++) {
       const at = arc.lockPoint(was + i);
-      const gold = padlockGold({
-        next,
-        gold: p.state.gold,
-        world: worldNumber(p.placeId) - 1,
-        portrait: view.portrait,
-        mul: p.state.coinMul,
-        ownShots: p.state.ownShots,
-      });
+      const gold = padlockGold({ ...this._ask(next), ownShots: p.state.ownShots });
       this._pay(gold, at, PADLOCK_COINS);
       payoutSeam.padlock?.(gold, at);
     }
+  }
+
+  /** What a burst toward `next` reads now (a hand-over keeps its gap from the last purchase). */
+  private _ask(next: string | null): BurstAsk {
+    const s = this._h.pieces.state;
+    const world = worldNumber(this._h.pieces.placeId) - 1;
+    const sinceBuyMs = affordSession.sinceBuy();
+    return { next, gold: s.gold, world, portrait: view.portrait, mul: s.coinMul, sinceBuyMs };
   }
 
   /** A villain beaten bursts into gold toward the next launcher, once a round. */
@@ -227,7 +233,7 @@ export class LauncherShop {
     const boss = p.boss();
     if (!boss?.beaten || this._villainPaid === p.state.round) return;
     this._villainPaid = p.state.round;
-    const gold = villainGold(next, view.portrait, p.state.coinMul);
+    const gold = villainBurst(this._ask(next));
     if (!hoardSeam.fall?.(boss.target.m, gold)) this._pay(gold, boss.target.m, VILLAIN_COINS);
   }
 
@@ -258,7 +264,7 @@ export class LauncherShop {
     saveManager.save(done.save);
     this._savedAt = p.scene.time.now;
     prizeWon();
-    console.info(`[shop] bought ${id} for ${price}`);
+    console.info(`[shop] bought ${id} for ${price}${isHandover(id) ? ' (handover)' : ''}`);
     const gun = launcherDef(id);
     const colour = gun ? rarityColour(gun.rarity) : COLOUR.sunnyGold;
     const pic = this._bar.picturePoint();

@@ -150,7 +150,7 @@ export class Stickers {
     this._stage.update(dtMs);
   }
 
-  /** A wave cleared: the stone, or with no miss since the last clear, the stone with a WOW. */
+  /** A wave cleared with no miss since the last clear: the stone with a WOW. */
   private _watchWaves(): void {
     const n = this._h.pieces.state.wavesCleared;
     if (n < this._waves) this._waves = n;
@@ -158,7 +158,9 @@ export class Stickers {
     this._waves = n;
     const clean = this._misses === this._missesAtClear;
     this._missesAtClear = this._misses;
-    this.offer(clean ? 'wow' : 'stone');
+    // The tick stone on every wave cleared is gone (P3: shown to all ten playtesters, understood by
+    // none; the padlocks already mark the step); a clean wave still gets its WOW.
+    if (clean) this.offer('wow');
     if (++this._cleanWaves >= STICKER.proWaves && !this._proGiven) {
       this._proGiven = true;
       this.offer('pro');

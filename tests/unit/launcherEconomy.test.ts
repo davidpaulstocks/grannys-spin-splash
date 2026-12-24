@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { LAUNCHER_CATALOG } from '../../src/scenes/carnival/launchers/catalogRules';
+import { buyGapMs } from '../../src/scenes/carnival/shop/handover';
+import { HANDOVER } from '../../src/scenes/carnival/shop/handover.data';
 import {
   LADDER,
   coinMultiplier,
@@ -72,8 +74,9 @@ describe('launcher prices', () => {
 });
 
 describe('milestone gold', () => {
-  const next = LADDER[5] ?? '';
-  it('a padlock pays 25 casual-seconds after the first world, a villain 30', () => {
+  // The first launcher past the hand-overs (`handover.ts`): its milestones are never topped up.
+  const next = LADDER[HANDOVER.lastRung + 1] ?? '';
+  it('a padlock pays 25 casual-seconds once the hand-overs are done, a villain 30', () => {
     expect(padlockGold({ next, gold: 0, world: 3, portrait: false })).toBe(
       Math.round(MILESTONE.padlockS * CASUAL_SECOND),
     );
@@ -111,10 +114,16 @@ describe('ranks', () => {
   });
 });
 
-/** The spec's table (section 9.4): launchers owned at 2, 5, 15, 30 and 60 minutes. */
+/**
+ * The spec's table (section 9.4): launchers owned at 2, 5, 15, 30 and 60 minutes. The first two rows were
+ * raised on 2026-12-24 (P3, docs/PFT_PASS_PLAN_2026-12-24.md bet B): launchers 2 to 6 are handed over
+ * at milestones and the first three worlds are short since P2, so a slow player now owns five by two
+ * minutes (it was three: on build 24b only 11% of real players ever got a second), and the casual
+ * player five by two minutes and seven by five (they were four and six); from 15 minutes nothing moved.
+ */
 const TARGETS: Readonly<Record<Player, readonly number[]>> = {
-  child: [3, 4, 8, 12, 20],
-  casual: [4, 6, 12, 19, 30],
+  child: [5, 7, 11, 15, 22],
+  casual: [5, 7, 13, 20, 30],
   competent: [4, 9, 20, 31, 46],
 };
 const MINUTES = [2, 5, 15, 30, 60];
@@ -146,9 +155,22 @@ describe('the simulated journey: three players against the pacing spec', () => {
       expect(runs[p][0]?.atS ?? Infinity, p).toBeLessThanOrEqual(45);
   });
 
-  it('every player who clears the Garden owns four launchers', () => {
+  it('every player who clears the Garden owns three launchers (two handed over in it)', () => {
     for (const p of ['child', 'casual', 'competent'] as const)
-      expect(runs[p].filter((b) => b.world === 0).length, p).toBeGreaterThanOrEqual(3);
+      expect(runs[p].filter((b) => b.world === 0).length, p).toBeGreaterThanOrEqual(2);
+  });
+
+  it('hands the casual player launchers 2 to 6 on the plan of bet B (2 by 15 s ... 6 by 190 s)', () => {
+    const want: readonly (readonly [number, number])[] = [
+      [15, 2],
+      [65, 3],
+      [105, 4],
+      [145, 5],
+      [190, 6],
+    ];
+    for (const [s, n] of want)
+      expect(ownedAfter(runs.casual, s), `${s} s`).toBeGreaterThanOrEqual(n);
+    expect(ownedAfter(runs.child, 130), 'child at 130 s').toBeGreaterThanOrEqual(4);
   });
 
   it('never makes a child wait more than twice the casual target for a launcher (after the Garden)', () => {
@@ -164,7 +186,8 @@ describe('the simulated journey: three players against the pacing spec', () => {
     for (const buys of Object.values(runs))
       buys.forEach((b, i) => {
         expect(b.rung).toBe(i + 1);
-        if (i > 0) expect(b.atS - (buys[i - 1]?.atS ?? 0)).toBeGreaterThanOrEqual(PACE.minGapS);
+        const gapS = buyGapMs(LADDER[b.rung] ?? null) / 1000;
+        if (i > 0) expect(b.atS - (buys[i - 1]?.atS ?? 0)).toBeGreaterThanOrEqual(gapS);
       });
   });
 
@@ -209,10 +232,12 @@ describe('the coin multiple: big numbers, the same pace', () => {
       expect(n, pl).toBeGreaterThan(20);
       for (let i = 0; i < n; i++) {
         const want = a[i]?.atS ?? 0;
-        // Two-figure prices and the gold left over shift a buy to the next natural stop (15 s) at most.
-        expect(Math.abs((b[i]?.atS ?? 0) - want), `${pl} buy ${i + 1}`).toBeLessThanOrEqual(
-          Math.max(PACE.stopEveryS * 2, want * 0.06),
-        );
+        // Two-figure prices and the gold left over shift a buy to the next natural stop (15 s) at most;
+        // the few just after the hand-overs, whose gold carried over is worth a different share of
+        // the next price with and without the multiple, by up to three hand-over gaps (seen: 57 s at the seventh, 72 s at the thirteenth).
+        const near = i < HANDOVER.lastRung + 12 ? (3 * HANDOVER.gapMs) / 1000 : 0;
+        const slack = Math.max(near, PACE.stopEveryS * 2, want * 0.06);
+        expect(Math.abs((b[i]?.atS ?? 0) - want), `${pl} buy ${i + 1}`).toBeLessThanOrEqual(slack);
       }
     }
   });
