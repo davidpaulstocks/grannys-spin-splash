@@ -13,7 +13,12 @@ export type LauncherId =
   | 'volley'
   | 'cluster'
   | 'roller'
-  | 'mega';
+  | 'mega'
+  // Phase 2, behind the same arm.
+  | 'seeker'
+  | 'geyser'
+  | 'sticky'
+  | 'boomerang';
 
 /** One launcher family at its first stage; `launcherFor` grows it up the ladder. */
 export interface Archetype {
@@ -60,4 +65,8 @@ export interface LauncherSpec extends Archetype {
   readonly bowl?: number;
   /** A slow engine's splash where its bolt ends (`payloads/slowWide.ts`), px. */
   readonly landSplash?: number;
+  /** How long a geyser's columns stand, s (its columns are `count`, its burst at their foot `splash`). */
+  readonly columnS?: number;
+  /** How far round a sticky blob catches what touches it, px. */
+  readonly catchPx?: number;
 }

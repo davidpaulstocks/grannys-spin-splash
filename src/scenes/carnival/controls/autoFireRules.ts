@@ -31,6 +31,11 @@ export const AUTO_CADENCE_BY_LAUNCHER: Readonly<Record<LauncherId, number>> = {
   cluster: 560,
   roller: 520,
   mega: 700,
+  // Phase 2: a seeker's darts count as one throw; a boomerang is thrown as quickly as a mega.
+  seeker: 520,
+  geyser: 600,
+  sticky: 560,
+  boomerang: 700,
 };
 
 /** A volley (rapid, twin bombs) must be over this long before the next automatic one begins, ms. */

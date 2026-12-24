@@ -1,7 +1,8 @@
 /**
  * The `pay` arm and the catalogue (docs/CARNIVAL_LAUNCHER_COLLECTION_STRATEGY.md section 3.6): off by
  * default and only a test link turns it on; with it on, a launcher whose catalogue payload is a volley,
- * cluster, roller or mega throws it, and every payload still to come keeps its fallback.
+ * cluster, roller or mega (phase 1) or a seeker, geyser, sticky or boomerang (phase 2) throws it, and
+ * every payload still to come keeps its fallback.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -36,7 +37,7 @@ describe('the pay arm', () => {
   });
 });
 
-describe('the catalogue switches the four payloads on behind the arm', () => {
+describe('the catalogue switches the eight payloads on behind the arm', () => {
   it('with the arm off throws exactly what it did before', () => {
     expect(builtFor(false)).toBe(BUILT_PAYLOADS);
     for (const r of LAUNCHER_CATALOG) {
@@ -47,7 +48,7 @@ describe('the catalogue switches the four payloads on behind the arm', () => {
     expect(new Set(Object.values(LAUNCHER_BY_GUN)).size).toBe(8);
   });
 
-  it('with the arm on a volley, cluster, roller or mega launcher throws its own', () => {
+  it('with the arm on a launcher of any of the eight throws its own', () => {
     expect(PAY_BUILT_PAYLOADS).toEqual([...BUILT_PAYLOADS, ...PAY_PAYLOADS]);
     for (const r of LAUNCHER_CATALOG) {
       const own = (PAY_PAYLOADS as readonly string[]).includes(r.payload);
@@ -60,14 +61,21 @@ describe('the catalogue switches the four payloads on behind the arm', () => {
     expect(launcherIdFor('popcorn_popper', true)).toBe('cluster');
     expect(launcherIdFor('bowling_ball_blaster', true)).toBe('roller');
     expect(launcherIdFor('castle_crasher', true)).toBe('mega');
-    expect(new Set(Object.values(LAUNCHER_BY_GUN_PAY)).size).toBe(12);
+    expect(launcherIdFor('triceratops_tank', true)).toBe('geyser');
+    expect(launcherIdFor('banana_blaster', true)).toBe('boomerang');
+    expect(launcherIdFor('snake_blaster', true)).toBe('seeker');
+    expect(launcherIdFor('chicken_egg_blaster', true)).toBe('sticky');
+    expect(new Set(Object.values(LAUNCHER_BY_GUN_PAY)).size).toBe(16);
+  });
+
+  it('keeps phase 2 on its fallbacks with the arm off', () => {
+    expect(launcherIdFor('triceratops_tank')).toBe('wide'); // geyser
+    expect(launcherIdFor('banana_blaster')).toBe('bouncer'); // boomerang
+    expect(launcherIdFor('snake_blaster')).toBe('triple'); // seeker
+    expect(launcherIdFor('chicken_egg_blaster')).toBe('puddle'); // sticky
   });
 
   it('keeps the payloads still to come on their fallbacks either way', () => {
-    expect(launcherIdFor('triceratops_tank', true)).toBe('wide'); // geyser
-    expect(launcherIdFor('banana_blaster', true)).toBe('bouncer'); // boomerang
-    expect(launcherIdFor('snake_blaster', true)).toBe('triple'); // seeker
-    expect(launcherIdFor('chicken_egg_blaster', true)).toBe('puddle'); // sticky
     expect(launcherIdFor('surf_soaker', true)).toBe('wide'); // wave
     expect(launcherIdFor('star_pony', true)).toBe('bouncer'); // pinball
     expect(launcherIdFor('pistol', true)).toBe('bomb');

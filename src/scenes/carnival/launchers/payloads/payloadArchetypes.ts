@@ -1,7 +1,8 @@
 /**
- * The four payloads built behind the `pay` arm as archetype rows (docs/CARNIVAL_LAUNCHER_COLLECTION_STRATEGY.md
+ * The eight payloads built behind the `pay` arm as archetype rows (docs/CARNIVAL_LAUNCHER_COLLECTION_STRATEGY.md
  * section 3.5): thrown only with `?arm=pay:on`, so with the arm off no launcher ever reads them. What
- * each does beyond these numbers lives beside it in this folder (volley.ts, cluster.ts, roller.ts, mega.ts).
+ * each does beyond these numbers lives beside it in this folder (volley.ts, cluster.ts, roller.ts,
+ * mega.ts; seeker.ts, GeyserFx.ts, StickyFx.ts, boomerang.ts).
  */
 
 import type { Archetype } from '../launcher.types';
@@ -64,4 +65,26 @@ export const PAY_ARCHETYPES = {
     splash: 220,
     shake: 9,
   },
-} as const satisfies Record<'volley' | 'cluster' | 'roller' | 'mega', Archetype>;
+  // Phase 2 (payload2.data.ts). Slim darts, each with a creature of its own (their number by stage).
+  seeker: { ...QUIET, id: 'seeker', label: 'Seeker', drawMs: 200, size: 0.85 },
+  // A lob that burrows: its splash is the burst at the foot of the column, as wide as the wide's.
+  geyser: {
+    ...QUIET,
+    id: 'geyser',
+    label: 'Geyser',
+    pullScale: 1.05,
+    rangeCurve: 1.9,
+    drawMs: 300,
+    speed: 0.85,
+    size: 1.1,
+    splash: 165,
+    shake: 3,
+  },
+  // A gloopy blob that stays where it lands, then pops on everything it caught.
+  sticky: { ...QUIET, id: 'sticky', label: 'Sticky', drawMs: 250, speed: 0.9, size: 1.1, shake: 1 },
+  // Out and home on a loop through everything, caught at the launcher.
+  boomerang: { ...QUIET, id: 'boomerang', label: 'Boomerang', drawMs: 150, size: 1.15 },
+} as const satisfies Record<
+  'volley' | 'cluster' | 'roller' | 'mega' | 'seeker' | 'geyser' | 'sticky' | 'boomerang',
+  Archetype
+>;

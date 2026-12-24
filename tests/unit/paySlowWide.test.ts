@@ -12,7 +12,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { RARITY_ORDER } from '../../src/entities/gun/gun.types';
-import { LAUNCHER_CATALOG, rowOf } from '../../src/scenes/carnival/launchers/catalogRules';
+import {
+  BUILT_PAYLOADS,
+  LAUNCHER_CATALOG,
+  rowOf,
+} from '../../src/scenes/carnival/launchers/catalogRules';
 import { ENGINES } from '../../src/scenes/carnival/launchers/engine.data';
 import { GROWTH } from '../../src/scenes/carnival/launchers/launcher.data';
 import { launcherPowerAt } from '../../src/scenes/carnival/launchers/launcherDefs';
@@ -52,17 +56,15 @@ const drops = (pay: boolean): string[] => {
 };
 
 describe('slow engines hit wide', () => {
-  it('derives its twelve launchers from the catalogue: a beat over 700 ms and no area payload', () => {
+  it('derives its eight launchers from the catalogue: a beat over 700 ms, no area payload, no seeker or boomerang', () => {
     const wide = LAUNCHER_CATALOG.filter((r) => hitsWide(r, PAY_BUILT_PAYLOADS)).map((r) => r.id);
-    expect(wide).toHaveLength(12);
+    expect(wide).toHaveLength(8);
     for (const id of [
       'cactus_cannon',
       'steam_train_soaker',
-      'submarine_soaker',
       'thunder_soaker',
       'alphorn_avalanche',
       'omega_soaker',
-      'kraken_cannon',
       'ferris_flinger',
     ])
       expect(wide, id).toContain(id);
@@ -76,12 +78,18 @@ describe('slow engines hit wide', () => {
     expect(isAreaPayload('wide', PAY_BUILT_PAYLOADS)).toBe(true);
     expect(isAreaPayload('volley', PAY_BUILT_PAYLOADS)).toBe(true);
     expect(isAreaPayload('roller', PAY_BUILT_PAYLOADS)).toBe(false);
-    expect(isAreaPayload('sticky', PAY_BUILT_PAYLOADS)).toBe(false);
-    expect(isAreaPayload('sticky', [...PAY_BUILT_PAYLOADS, 'sticky'])).toBe(true);
+    expect(isAreaPayload('sticky', BUILT_PAYLOADS)).toBe(false);
+    expect(isAreaPayload('sticky', PAY_BUILT_PAYLOADS)).toBe(true);
+    expect(isAreaPayload('wave', PAY_BUILT_PAYLOADS)).toBe(false);
     const kraken = rowOf('kraken_cannon');
-    if (!kraken) throw new Error('kraken');
-    expect(hitsWide(kraken, PAY_BUILT_PAYLOADS)).toBe(true);
-    expect(hitsWide(kraken, [...PAY_BUILT_PAYLOADS, 'sticky'])).toBe(false);
+    const submarine = rowOf('submarine_soaker');
+    if (!kraken || !submarine) throw new Error('kraken, submarine');
+    expect(hitsWide(kraken, BUILT_PAYLOADS)).toBe(true);
+    expect(hitsWide(kraken, PAY_BUILT_PAYLOADS)).toBe(false);
+    // A seeker's darts each take a creature: once built it needs no splash, though it is no area.
+    expect(isAreaPayload('seeker', PAY_BUILT_PAYLOADS)).toBe(false);
+    expect(hitsWide(submarine, BUILT_PAYLOADS)).toBe(true);
+    expect(hitsWide(submarine, PAY_BUILT_PAYLOADS)).toBe(false);
   });
 
   it('gives each a splash of at least 105 px where its bolt ends, grown by stage as the bomb’s is', () => {
@@ -184,7 +192,7 @@ describe('pops a second up the ladder (the strategy’s 15% check)', () => {
       'windup_zapper>cricket_bat_blaster',
       'goal_getter>strike_popper',
       'mega_cannon>castle_crasher',
-      'triceratops_tank>banana_blaster',
+      'banana_blaster>snake_blaster',
       'peacock_blaster>coconut_cannon',
       'pineapple_blaster>jellyfish_jet',
       'scarab_spinner>giraffe_flinger',
@@ -192,13 +200,14 @@ describe('pops a second up the ladder (the strategy’s 15% check)', () => {
       'crown_jewel>steam_train_soaker',
       'steam_train_soaker>hot_rod_hose',
       'traffic_light_blaster>stretch_blue_blaster',
-      'submarine_soaker>surf_soaker',
+      'castle_cannon>kraken_cannon',
       'speedboat_spray>neptunes_trident',
       'mammoth_mangonel>dragon_drencher',
       'crystal_blaster>robo_rex',
       'turbo_tornado>inferno',
       'rainbow_rocket>iceberg_cannon',
       'sandstorm_blower>oasis_soaker',
+      'aurora_blaster>volcano_blaster',
       'saucer_spinner>hover_suck_blaster',
       'galaxy_blaster>ferris_flinger',
       'alphorn_avalanche>honey_hive_hurler',

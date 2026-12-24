@@ -8,7 +8,9 @@
 import { BOLT_SPEED } from '../../carnival.data';
 import type { FlightTraits } from '../../projlook/look.types';
 import type { LauncherId } from '../launcher.types';
+import { boomerangApexSeconds } from '../payloads/boomerang';
 import { ROLLER } from '../payloads/payload.data';
+import { GEYSER } from '../payloads/payload2.data';
 import { FLIGHT_BY_PAYLOAD, FLIGHT_SPEED, type FlightRow } from './flight.data';
 
 /** A payload's flight row (an id not in the table flies as the plain bomb). */
@@ -36,10 +38,12 @@ export function rollerTouchdown(dist: number): number {
 
 /**
  * Seconds a shot of payload `id` takes to reach a landing `dist` px away: its distance at its speed;
- * a roller's throw to the first third and then its roll at `ROLLER.speedPxS` to the landing.
+ * a roller's throw to the first third and then its roll at `ROLLER.speedPxS` to the landing; a
+ * boomerang's half loop, however far (its loop is flown in a fixed time).
  */
 export function flightSecondsFor(id: LauncherId, dist: number): number {
   const d = Math.max(0, dist);
+  if (id === 'boomerang') return boomerangApexSeconds();
   if (id === 'roller') {
     const air = rollerTouchdown(d);
     return air / boltSpeedPx('roller', air) + (d - air) / ROLLER.speedPxS;
@@ -54,14 +58,16 @@ export function aimedDistance(left: number, exact: boolean, overshoot: number): 
 
 /**
  * The flight-time rule the aim's lead should use for the launcher in hand: its payload's own with the
- * `pay` arm on (`pay` on the spec), else none (the lead keeps today's speed rule).
+ * `pay` arm on (`pay` on the spec), else none (the lead keeps today's speed rule). A geyser is led for
+ * the moment its column rises, its eruption's delay after it lands.
  */
 export function leadSecondsOf(
   spec: { readonly id: LauncherId; readonly pay?: boolean } | undefined,
 ): ((dist: number) => number) | undefined {
   if (!spec?.pay) return undefined;
   const id = spec.id;
-  return (dist: number) => flightSecondsFor(id, dist);
+  const extra = id === 'geyser' ? GEYSER.delayMs / 1000 : 0;
+  return (dist: number) => flightSecondsFor(id, dist) + extra;
 }
 
 /** The lob a bomb of payload `id` is drawn with: its shape's traits with the payload's own arc. */

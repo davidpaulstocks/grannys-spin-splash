@@ -1,8 +1,9 @@
 /**
- * The launch plan of the four `pay` payloads (pure, unit-tested): `planLaunch` builds today's plan and
- * this reshapes it, so what the preview shows is what the bombs will do. A volley gets its row of
- * landings (one balloon each, a ring each); a cluster its faint outer ring (how far its bomblets
- * reach); a roller its lane and the ring where it stops; a mega its big pulsing ring and aftershock.
+ * The launch plan of the `pay` payloads (pure, unit-tested): `planLaunch` builds today's plan and this
+ * reshapes it, so what the preview shows is what the bombs will do. A volley gets its row of landings
+ * (one balloon each, a ring each); a cluster its faint outer ring (how far its bomblets reach); a
+ * roller its lane and the ring where it stops; a mega its big pulsing ring and aftershock; the four of
+ * phase 2 what `payPlan2.ts` gives them.
  */
 
 import type { AimEntry } from '../../controls/aimRules';
@@ -13,6 +14,8 @@ import { clusterReach } from './cluster';
 import { rollLane } from './roller';
 import { volleyLandings, volleyRings } from './volley';
 import { VOLLEY } from './payload.data';
+import { payPlan2, type Phase2Marks, type PlanField } from './payPlan2';
+import type { DartAim } from './seeker';
 
 /** What the preview adds for a payload beyond its rings. */
 export type PayloadMarks =
@@ -31,7 +34,8 @@ export type PayloadMarks =
       readonly y: number;
       readonly r: number;
       readonly after: number;
-    };
+    }
+  | Phase2Marks;
 
 /** The parts of a launch plan the payloads reshape. */
 export interface PlanParts {
@@ -48,11 +52,20 @@ export interface PlanParts {
   readonly end: Pt;
   readonly locks: readonly LockTarget[];
   readonly shots?: readonly Pt[];
+  readonly darts?: readonly DartAim[];
   readonly marks?: PayloadMarks | null;
 }
 
-/** Reshapes plan `lp` for launcher `spec` thrown from `origin` (only the four payloads change it). */
-export function payPlan<T extends PlanParts>(lp: T, spec: LauncherSpec, origin: Pt): T {
+/** The whole screen, for a plan laid with no field given (tests). */
+const ANY_FIELD: PlanField = { top: 0, left: -Infinity, right: Infinity };
+
+/** Reshapes plan `lp` for launcher `spec` thrown from `origin` into `field` (only the `pay` payloads change it). */
+export function payPlan<T extends PlanParts>(
+  lp: T,
+  spec: LauncherSpec,
+  origin: Pt,
+  field: PlanField = ANY_FIELD,
+): T {
   const at = lp.point;
   const angle = lp.plan.angle;
   // A shot pulled onto the cage or a fixture keeps its one point: its target is that one thing.
@@ -95,5 +108,5 @@ export function payPlan<T extends PlanParts>(lp: T, spec: LauncherSpec, origin: 
         after: spec.aftershock ?? 0,
       },
     };
-  return lp;
+  return payPlan2(lp, spec, origin, field) ?? lp;
 }
