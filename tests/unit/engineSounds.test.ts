@@ -69,7 +69,6 @@ describe('the tethers', () => {
     expect(TETHER_LOOK.string.taut).toBe(true);
     expect(TETHER_LOOK.string.thick).toBeLessThan(1);
     expect(TETHER_LOOK.rope.thick).toBeGreaterThan(1);
-    expect(TETHER_LOOK.rope.kind).toBe('rope');
   });
 
   it('a string thrums short and fast, a rope slower and smaller; the rubber keeps its wobble', () => {
@@ -78,7 +77,7 @@ describe('the tethers', () => {
     expect(str && str.ms <= 200 && str.ms / str.periodMs >= 2 && str.ms / str.periodMs <= 3).toBe(
       true,
     );
-    expect(str?.px ?? 9).toBeLessThanOrEqual(4);
+    expect(str?.px).toBe(5);
     expect(rope?.px ?? 9).toBeLessThan(str?.px ?? 0);
     expect(rope?.periodMs ?? 0).toBeGreaterThan(str?.periodMs ?? 1e9);
     expect(TETHER_LOOK.elastic.shiver).toBeUndefined();

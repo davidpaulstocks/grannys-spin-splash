@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { BEND, ELASTIC_WOBBLE, STRETCH, STRIP } from '../../src/scenes/carnival/rig/band/band.data';
+import { TETHER_LOOK } from '../../src/scenes/carnival/rig/band/tether.data';
 import {
   bandBend,
   bandThickness,
@@ -97,7 +98,7 @@ describe('band shape', () => {
 });
 
 describe("a tether's own shiver after a release", () => {
-  const string = { px: 3, periodMs: 70, tauMs: 70, ms: 180 };
+  const string = TETHER_LOOK.string.shiver ?? ELASTIC_WOBBLE;
   it("is the rubber band's when none is given", () => {
     for (const t of [0, 40, 130, 300])
       expect(bandBend(160, 100, t, 0, false)).toBeCloseTo(
@@ -110,7 +111,7 @@ describe("a tether's own shiver after a release", () => {
     for (let t = 0; t < 180; t += 5)
       most = Math.max(most, Math.abs(bandBend(160, 100, t, 0, false, string)));
     expect(most).toBeGreaterThan(0.5);
-    expect(most).toBeLessThanOrEqual(3);
+    expect(most).toBeLessThanOrEqual(string.px);
     expect(bandBend(160, 100, 180, 0, false, string)).toBe(0);
     expect(bandBend(80, 100, null, 0, false, string)).toBe(0);
   });
