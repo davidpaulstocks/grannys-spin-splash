@@ -88,6 +88,9 @@
   "stapler_squirter": {
     "ties": {
       "b": [0.164, 0.385, 0.797, 0.385]
+    },
+    "ammo": {
+      "flip": true
     }
   },
   "tea_kettle_torrent": {
