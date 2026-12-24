@@ -23,6 +23,7 @@ describe('fill flock', () => {
   it('is sent in a clear that is not the last, after the wash', () => {
     expect(flockDue(base, 0)).toBe(true);
     expect(flockDue({ ...base, phaseMs: FLOCK_AFTER_MS - 1 }, 0)).toBe(false);
+    expect(flockDue({ ...base, flowPhase: 'breather', phaseMs: 0 }, 0)).toBe(true);
   });
   it('is not sent before a boss, in a run, or onto a busy wall', () => {
     expect(flockDue({ ...base, approaching: true }, 0)).toBe(false);

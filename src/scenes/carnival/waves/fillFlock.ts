@@ -15,8 +15,8 @@ export const FLOCK_SIZE = 3;
 export const FLOCK_DEF = 'balloons';
 /** Gap between the balloons of a flock, ms. */
 export const FLOCK_GAP_MS = 260;
-/** The flock starts once the clear has run this long, ms (the wash's sweep is over by then). */
-export const FLOCK_AFTER_MS = 650;
+/** The flock starts once the clear has run this long, ms (the wash's sweep, 500 ms, is nearly over and the balloons take time to rise). */
+export const FLOCK_AFTER_MS = 450;
 /** No flock if this many are already on the wall. */
 export const FLOCK_SKIP_ALIVE = 3;
 
@@ -33,8 +33,10 @@ export function flockDue(v: FlockView, alive: number): boolean {
   return (
     v.directorPhase === 'waves' &&
     !v.approaching &&
-    v.flowPhase === 'clear' &&
-    v.phaseMs >= FLOCK_AFTER_MS &&
+    // The simple beats are short (the clear is about 0.7 s): a flock not sent by then goes with the breather or tease.
+    (v.flowPhase === 'breather' ||
+      v.flowPhase === 'tease' ||
+      (v.flowPhase === 'clear' && v.phaseMs >= FLOCK_AFTER_MS)) &&
     alive < FLOCK_SKIP_ALIVE
   );
 }
