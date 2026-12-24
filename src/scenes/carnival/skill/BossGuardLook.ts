@@ -1,37 +1,45 @@
 /**
- * The boss's guard, shown in pictures: a riveted steel lid over his weak point while it is covered; it
- * pops off with a gold ring when he has thrown (the weak point open and glowing); quick lobs on the lid
- * go "tink" (grey sparks, a metal tink), quick lobs on him land with a soft thud, and pulled throws ring
- * out with a bright ping and gold. After a few quick lobs, once ever, the hand shows the drag-back.
+ * The boss's guard, shown in pictures: a shield (the painted knight's shield, a baked pot-lid shield
+ * until it is in) held over his weak point while it is covered. When he has thrown it swings up and
+ * off like an opening door (the weak point open and glowing, a gold ring); it swings back when he
+ * covers up. A quick lob on it bounces off with a white "clang" star, a jolt and a metal tink; a quick
+ * lob on him lands with a soft thud; a pulled throw knocks the shield aside and rings out with a bright
+ * ping and gold. After a few quick lobs, once ever, the hand shows the drag-back.
  */
 
 import type Phaser from 'phaser';
 
 import { playGuardTink, playLobThud, playShotPing } from '../../../audio/SFX';
 import { saveManager } from '../../../systems/SaveManager';
-import { BAKED_SCALE, bakeGraphics } from '../../../utils/bake';
+import { BAKED_SCALE } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
 import type { CarnivalFx } from '../CarnivalFx';
 import { currentShot, skillOn } from './currentShot';
+import { GUARD_ART, prepareGuardArt, shieldTexture } from './guardArt';
+import { guardPose } from './guardPose';
 import { PullHint } from './PullHint';
 import { hintDue } from './pullHintRules';
 import { HINT } from './skill.data';
 
-const LID = 'skill-lid';
-const LID_R = 56;
 const DEPTH = 13;
-const STEEL = 0xb8c0cc;
-const TINK_GREY = 0xdde3ea;
-/** The lid's show and hide, a share a second. */
-const LID_SPEED = 7;
+/** The shield is this much wider than the weak point. */
+const COVER = 1.15;
+/** It opens at this share a second (slow enough to be seen) and closes at that one. */
+const OPEN_SPEED = 3.2;
+const CLOSE_SPEED = 5;
+const CLANG_MS = 240;
 
 let hintShown = false;
 
 export class BossGuardLook {
   private readonly _lid: Phaser.GameObjects.Image;
+  private readonly _clang: Phaser.GameObjects.Image;
   private _shown = 0;
   private _wasOpen = true;
   private _wobble = 0;
+  private _knock = 0;
+  private _side = 1;
+  private _clangMs = 0;
   private _lobs = 0;
   private readonly _on = skillOn();
 
@@ -39,20 +47,12 @@ export class BossGuardLook {
     private readonly _scene: Phaser.Scene,
     private readonly _fx: CarnivalFx,
   ) {
-    bakeGraphics(_scene, LID, LID_R + 4, (g) => {
-      g.fillStyle(COLOUR.ink, 0.95).fillCircle(0, 0, LID_R);
-      g.fillStyle(STEEL, 1).fillCircle(0, 0, LID_R - 6);
-      g.fillStyle(0xe8edf3, 0.9).fillCircle(-14, -16, 16);
-      g.lineStyle(5, COLOUR.ink, 0.7).lineBetween(-LID_R + 10, 6, LID_R - 10, 6);
-      for (const [x, y] of [
-        [-32, -24],
-        [32, -24],
-        [-32, 30],
-        [32, 30],
-      ] as const)
-        g.fillStyle(COLOUR.ink, 0.85).fillCircle(x, y, 5);
-    });
-    this._lid = _scene.add.image(0, 0, LID).setDepth(DEPTH).setVisible(false);
+    prepareGuardArt(_scene);
+    this._lid = _scene.add.image(0, 0, GUARD_ART.lid).setDepth(DEPTH).setVisible(false);
+    this._clang = _scene.add
+      .image(0, 0, GUARD_ART.clang)
+      .setDepth(DEPTH + 1)
+      .setVisible(false);
   }
 
   /** Per frame: `on` while he can be hurt, `open` his guard down, `w` his weak point. */
@@ -60,20 +60,39 @@ export class BossGuardLook {
     if (!this._on) return;
     const covered = on && !open;
     if (on && open && !this._wasOpen) {
-      // The lid pops off: the weak point is open.
+      // The shield swings away: the weak point is open.
+      this._side = -this._side;
       this._fx.ring(w.x, w.y, 1.6, COLOUR.sunnyGold);
       this._fx.splash(w.x, w.y, 6, 0.8, COLOUR.sunnyGold);
     }
     this._wasOpen = !on || open;
-    this._shown = Math.max(0, Math.min(1, this._shown + (covered ? 1 : -1) * LID_SPEED * dt));
-    this._wobble = Math.max(0, this._wobble - dt * 4);
-    const wob = Math.sin(this._wobble * 40) * this._wobble * 0.35;
+    const speed = covered ? CLOSE_SPEED : -OPEN_SPEED;
+    this._shown = Math.max(0, Math.min(1, this._shown + speed * dt));
+    this._wobble = Math.max(0, this._wobble - dt * 3.5);
+    this._knock = Math.max(0, this._knock - dt * 3);
+    const tex = shieldTexture(this._scene);
+    if (this._lid.texture.key !== tex.key) this._lid.setTexture(tex.key);
+    const p = guardPose({
+      shown: this._shown,
+      wobble: this._wobble,
+      knock: this._knock,
+      side: this._side,
+      r: w.r,
+    });
+    const size = ((w.r * COVER) / tex.r) * p.scale;
     this._lid
-      .setVisible(this._shown > 0.01)
-      .setPosition(w.x, w.y - (1 - this._shown) * w.r * 0.8)
-      .setAlpha(this._shown)
-      .setRotation(wob)
-      .setScale(BAKED_SCALE * (w.r / LID_R) * 1.12 * (0.85 + 0.15 * this._shown));
+      .setVisible(on && this._shown > 0.01 && p.alpha > 0.01)
+      .setPosition(w.x + p.dx, w.y + p.dy)
+      .setAlpha(p.alpha)
+      .setRotation(p.rot)
+      .setScale(tex.baked ? BAKED_SCALE * size : size);
+    this._clangMs = Math.max(0, this._clangMs - dt * 1000);
+    const k = this._clangMs / CLANG_MS;
+    this._clang
+      .setVisible(k > 0)
+      .setAlpha(Math.min(1, k * 2))
+      .setScale(BAKED_SCALE * (0.7 + (1 - k) * 0.6))
+      .setRotation((1 - k) * 0.6);
   }
 
   /** A bomb hit him at (px, py) with his guard `open`; `goal` is where the hint's drop flies. */
@@ -85,6 +104,7 @@ export class BossGuardLook {
       playShotPing(perfect ? 1 : shot.power * 0.7);
       this._fx.ring(px, py, perfect ? 1.9 : 1.2, COLOUR.sunnyGold);
       if (perfect) this._fx.ring(px, py, 2.6, COLOUR.cloud);
+      if (!open) this._knock = 1;
       return;
     }
     this._lobs++;
@@ -92,8 +112,10 @@ export class BossGuardLook {
     else {
       playGuardTink();
       this._wobble = 1;
-      this._fx.ring(px, py, 0.55, TINK_GREY);
-      this._fx.splash(px, py, 4, 0.5, TINK_GREY);
+      this._clangMs = CLANG_MS;
+      this._clang.setPosition(px, py);
+      // The drop bounces back off the shield.
+      this._fx.splash(px, py - 10, 5, 0.6, COLOUR.waterBlue);
     }
     this._maybeHint(goal);
   }
@@ -110,5 +132,6 @@ export class BossGuardLook {
 
   destroy(): void {
     this._lid.destroy();
+    this._clang.destroy();
   }
 }

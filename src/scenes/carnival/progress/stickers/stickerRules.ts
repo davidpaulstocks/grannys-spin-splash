@@ -116,3 +116,22 @@ export function stickerSpot(
 export function wordLetters(word: string): number {
   return (word.match(/[A-Z]/gi) ?? []).length;
 }
+
+/**
+ * A sticker's spring as it lands, `k` 0..1 through its way in: its scale rises from `from` past 1 and
+ * settles on 1 (a damped bounce), and it turns from a swing the other way onto its `tilt`. Pure.
+ */
+export function stickerSpring(k: number, from: number, tilt: number): { s: number; rot: number } {
+  const u = Math.max(0, Math.min(1, k));
+  // A damped cosine: 1 at the start, exactly 0 at the end.
+  const wave = (d: number, w: number): number =>
+    Math.exp(-d * u) * Math.cos(w * u) - Math.exp(-d) * Math.cos(w) * u;
+  return { s: 1 - (1 - from) * wave(4.5, 11), rot: tilt - tilt * 4 * wave(5, 9) };
+}
+
+/** Colour `a` mixed `share` of the way to `b` (0xRRGGBB). */
+export function mix(a: number, b: number, share: number): number {
+  const ch = (c: number, s: number): number => (c >> s) & 0xff;
+  const m = (s: number): number => Math.round(ch(a, s) + (ch(b, s) - ch(a, s)) * share);
+  return (m(16) << 16) | (m(8) << 8) | m(0);
+}

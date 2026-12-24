@@ -36,7 +36,8 @@ export function buildProgress(
   setDebugHook('__progressDebug', {
     stickers: () => stickers.debug,
     hoard: () => hoard?.debug ?? null,
-    offer: (kind: Parameters<Stickers['offer']>[0]) => stickers.offer(kind),
+    offer: (kind: Parameters<Stickers['offer']>[0], count?: number) =>
+      stickers.offer(kind, count),
   });
   return () => {
     if (cardSeam.build === buildCardDecor) cardSeam.build = null;
