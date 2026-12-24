@@ -18,6 +18,7 @@ import {
 } from '../../src/scenes/carnival/controls/autoFireRules';
 import type { AimEntry } from '../../src/scenes/carnival/controls/aimRules';
 import { HOLD_THROW_MS } from '../../src/scenes/carnival/controls/mouseRules';
+import { RELOAD_MS } from '../../src/scenes/carnival/skill/skill.data';
 import { ARCHETYPES } from '../../src/scenes/carnival/launchers/launcher.data';
 import { resolveAutofireArm } from '../../src/systems/btFactors';
 
@@ -116,7 +117,8 @@ describe('a click with auto-fire', () => {
     expect(clickAllowed(1000, 880)).toBe(true);
     // Faster than the automatic beat: a click is how a keen player bursts.
     expect(CLICK_MIN_GAP_MS).toBeLessThan(AUTO_CADENCE_MS);
-    expect(AUTO_CADENCE_MS).toBeLessThan(HOLD_THROW_MS);
+    // A held button throws once a reload (and never closer than HOLD_THROW_MS): the automatic beat is no slower.
+    expect(AUTO_CADENCE_MS).toBeLessThan(Math.max(HOLD_THROW_MS, RELOAD_MS.bomb));
   });
 });
 

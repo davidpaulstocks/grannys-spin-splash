@@ -66,3 +66,32 @@ export function cursorPulse(ms: number, state: CursorState): number {
   const amp = weak ? 0.08 : 0.04;
   return STATE_SCALE[state] * (1 + amp * Math.sin((ms / 1000) * hz * Math.PI * 2));
 }
+
+/** The reload ring round the cursor is baked in this many steps (one picture each). */
+export const RELOAD_STEPS = 8;
+
+/**
+ * Which reload-ring picture shows for a pouch `share` full (0 just thrown, 1 ready): 0..RELOAD_STEPS-1,
+ * or -1 when the pouch is full and the ring is hidden. The eye is on the cursor, not on the launcher,
+ * so the "not yet" lives there too (desk2 review: fast clicks went nowhere with no sign at the aim).
+ */
+export function reloadStep(share: number): number {
+  if (share >= 1) return -1;
+  return Math.max(0, Math.min(RELOAD_STEPS - 1, Math.floor(share * RELOAD_STEPS)));
+}
+
+/** A throw kicks the cursor: this much bigger, easing back over `PUNCH_MS`. */
+export const PUNCH = 0.32;
+export const PUNCH_MS = 150;
+
+/** The cursor's scale factor `sinceMs` after a throw left (1 when long past). */
+export function throwPunch(sinceMs: number): number {
+  if (sinceMs < 0 || sinceMs >= PUNCH_MS) return 1;
+  const t = 1 - sinceMs / PUNCH_MS;
+  return 1 + PUNCH * t * t;
+}
+
+/** Whether the pouch emptied between two frames (a throw left): its share fell. */
+export function threwBetween(before: number, now: number): boolean {
+  return now < before - 0.05;
+}

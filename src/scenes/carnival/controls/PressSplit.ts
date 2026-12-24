@@ -2,13 +2,15 @@
  * The mouse scheme's press from anywhere on the stage (rules in `dragRules.ts`): it is decided on
  * movement, so there is no zone to hit. A press dragged past a few px is handed to the sling as a
  * drag-back from the press point (the band, pouch, gauge and lock-on are the sling's own, as on touch);
- * a press let go first is a click at the press point; a press held still repeats. A press the sling owns
+ * a press dragged any other way is a sweep that throws at the cursor again and again (`dragRules.ts`);
+ * a press let go first is a click at the press point; a press held still repeats. A press already on a
+ * locked target may throw at once (`instant`), so a click on a creature feels as quick as the press. A press the sling owns
  * already (beside the blaster, or a finger) and a press a HUD button has claimed are not seen here.
  */
 
 import type Phaser from 'phaser';
 
-import { decidePress, releaseIsClick, type PressKind } from './dragRules';
+import { decidePress, releaseIsClick, repeats, type PressKind } from './dragRules';
 import { PRESS_STALE_MS, isStale, pressClock } from './pressWatch';
 import { claim, isClaimed, unclaim } from './schemeTypes';
 import type { Pt } from './slingRules';
@@ -19,6 +21,8 @@ export interface PressHandlers {
   accepts(p: Phaser.Input.Pointer): boolean;
   /** The press went down (the scheme's bookkeeping: not a throw). */
   pressed(): void;
+  /** Optional: throw at once on the press at `at`; true when it threw (its release is then no click). */
+  instant?(at: Pt): boolean;
   /** Let go without moving: a click at `at`, the press point. */
   click(at: Pt): void;
   /** Held still: the first throw of a hold, at the pointer. */
@@ -35,6 +39,8 @@ export class PressSplit {
   private _at: Pt = { x: 0, y: 0 };
   private _downAt = 0;
   private _kind: PressKind = 'pending';
+  /** The press threw on the way down (`instant`): letting go is not a second throw. */
+  private _fired = false;
   private readonly _off: (() => void)[] = [];
 
   constructor(
@@ -51,6 +57,7 @@ export class PressSplit {
       this._downAt = _scene.time.now;
       this._kind = 'pending';
       _h.pressed();
+      this._fired = _h.instant?.(this._press) ?? false;
     };
     const move = (p: Phaser.Input.Pointer): void => {
       if (p.id !== this._id) return;
@@ -60,7 +67,7 @@ export class PressSplit {
     const up = (p: Phaser.Input.Pointer): void => {
       if (p.id !== this._id) return;
       const at = { x: p.worldX, y: p.worldY };
-      const click = this._kind === 'pending' && releaseIsClick(this._press, at);
+      const click = this._kind === 'pending' && !this._fired && releaseIsClick(this._press, at);
       this._end();
       if (click) _h.click(this._press);
     };
@@ -76,9 +83,9 @@ export class PressSplit {
     );
   }
 
-  /** A hold is under way (the scheme repeats its throws). */
+  /** A hold or a sweep is under way (the scheme repeats its throws at the cursor). */
   get holding(): boolean {
-    return this._id !== null && this._kind === 'hold';
+    return this._id !== null && repeats(this._kind);
   }
 
   /** Per frame: a press held still long enough becomes a hold even with no move to report. */
@@ -97,7 +104,7 @@ export class PressSplit {
     const was = this._kind;
     this._kind = decidePress(was, this._press, this._at, this._scene.time.now - this._downAt);
     if (this._kind === was) return;
-    if (this._kind === 'hold') return this._h.hold(this._at);
+    if (repeats(this._kind)) return was === 'pending' ? this._h.hold(this._at) : undefined;
     // A pull: the sling takes the pointer from here (its own move and release listeners follow it).
     const anchor = this._press;
     const downAt = this._downAt;
@@ -109,6 +116,7 @@ export class PressSplit {
     if (this._id !== null) unclaim(this._id);
     this._id = null;
     this._kind = 'pending';
+    this._fired = false;
   }
 
   destroy(): void {

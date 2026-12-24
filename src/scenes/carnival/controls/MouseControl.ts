@@ -1,6 +1,7 @@
 /**
  * 'point': the mouse's scheme. A landing ring follows the cursor over the stage with a dotted arc from
- * the blaster; a click throws the bomb to the ring, holding the button still throws again and again. A
+ * the blaster; a click throws the bomb to the ring (at once on the press when the brackets are on a
+ * target), holding the button, still or swept across the stage, throws again and again, once a reload. A
  * press anywhere that is dragged a few px is the sling's drag-back from where it went down (`PressSplit`,
  * `dragRules.ts`), as a press beside the blaster always was. A crosshair is the cursor. With auto-fire
  * (factor `autofire`, `AutoFire.ts`) the launcher also throws by itself at its own beat while the
@@ -15,7 +16,15 @@ import { FanRings } from '../launchers/FanRings';
 import { planLaunch } from '../launchers/planLaunch';
 import { throwRelease } from '../launchers/payloads/releaseShots';
 import { PreviewLine } from './PreviewLine';
-import { aimsAtStage, clickSize, pressBeginsSling, holdDue, powerForDist } from './mouseRules';
+import {
+  aimsAtStage,
+  clickSize,
+  pressBeginsSling,
+  holdDue,
+  powerForDist,
+  mouseMagnet,
+  throwsOnPress,
+} from './mouseRules';
 import { AutoFire } from './AutoFire';
 import { DesktopHelp } from './DesktopHelp';
 import { automaticShot } from '../carnivalPlay';
@@ -59,17 +68,26 @@ export class MouseControl implements Scheme {
       pressed: () => {
         _fire.touch = false;
       },
-      click: (at) => {
-        this._help.clicked();
-        // With auto-fire a click still throws at once, but never twice within the minimum gap.
-        if (!this._auto.on || clickAllowed(_scene.time.now, this._last)) this._throw(at);
+      // A press on a target the brackets already sit on throws on the way down, not on release.
+      instant: (at) => {
+        if (!throwsOnPress(this._keep !== undefined, false)) return false;
+        this._click(at);
+        return true;
       },
+      click: (at) => this._click(at),
       hold: (at) => {
         this._help.held();
-        this._throw(at);
+        this._throw(at, false, true);
       },
       pull: (p, anchor, downAt) => this._sling.begin(p, anchor, downAt),
     });
+  }
+
+  /** A click (or a press on a locked target): thrown now, or kept and thrown the instant the pouch refills. */
+  private _click(at: { x: number; y: number }): void {
+    this._help.clicked();
+    // With auto-fire a click still throws at once, but never twice within the minimum gap.
+    if (!this._auto.on || clickAllowed(this._scene.time.now, this._last)) this._throw(at, false, true);
   }
 
   /** The desktop first-minute help (demonstration shot, mouse-button hint, Space tap; `DesktopHelp.ts`). */
@@ -97,8 +115,10 @@ export class MouseControl implements Scheme {
     });
   }
 
-  private _plan(at: { x: number; y: number }) {
+  private _plan(cursor: { x: number; y: number }) {
     const m = this._fire.host.muzzle();
+    // The mouse's magnet: a cursor near a target aims at it, led for its motion (`mouseMagnet`).
+    const at = mouseMagnet(cursor, this._fire.host.assistTargets(), this._keep);
     const reach = Math.max(m.y - view.top, CTL.rangeMinPx);
     const dist = Math.hypot(at.x - m.x, at.y - m.y);
     const power = powerForDist(dist, reach);
@@ -116,10 +136,13 @@ export class MouseControl implements Scheme {
     return { lp, power, m };
   }
 
-  /** One throw at a stage point once the pouch has refilled: a quick lob landing on the ring. An automatic one does not count as a press for the tempo. */
-  private _throw(at: { x: number; y: number }, automatic = false): void {
+  /**
+   * One throw at a stage point once the pouch has refilled: a quick lob landing on the ring. An automatic one does not
+   * count as a press for the tempo. A click is never lost (`keep`): one during the reload throws the moment it is full.
+   */
+  private _throw(at: { x: number; y: number }, automatic = false, keep = false): void {
     if (!aimsAtStage(at, this._fire.host.muzzle())) return;
-    this._fire.reload.request(() => this._lob(at, automatic));
+    this._fire.reload.request(() => this._lob(at, automatic), keep);
   }
 
   private _lob(at: { x: number; y: number }, automatic: boolean): void {
@@ -169,7 +192,10 @@ export class MouseControl implements Scheme {
     this._keep = lp.locks[0]?.id;
     this._fan.show(lp.rings, lp.plan.preview.hit !== null, 0.7, lp.marks);
     const now = this._scene.time.now;
-    if (this._press.holding && holdDue(now, this._last)) return this._throw(at);
+    // A held button (still or swept) throws at the cursor each time the pouch is full again.
+    if (this._press.holding && holdDue(now, this._last, this._fire.reload.ready(now))) {
+      return this._throw(at);
+    }
     if (this._auto.step(now, this._last, at, lp.plan.lock, p.wasTouch)) this._throw(at, true);
   }
 

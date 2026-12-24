@@ -21,8 +21,10 @@ describe('mouse press: decided on movement, from anywhere', () => {
     const press = { x: 120, y: 110 };
     expect(pressBeginsSling(false, press, muzzle)).toBe(false);
     expect(decidePress('pending', press, { x: 120, y: 110 + DRAG_START_PX }, 40)).toBe('pull');
-    // Any direction counts: the decision is the distance, not where the press landed.
-    expect(decidePress('pending', press, { x: 120 + DRAG_START_PX, y: 110 }, 40)).toBe('pull');
+    // Down and to the side toward the blaster is still a drag back (desk2: within 45 degrees of straight down).
+    expect(decidePress('pending', press, { x: 132, y: 124 }, 40)).toBe('pull');
+    // Across or up the stage is a sweep, not a backwards pull (desk2).
+    expect(decidePress('pending', press, { x: 120 + DRAG_START_PX, y: 110 }, 40)).toBe('sweep');
   });
 
   it('movement under the threshold is still a click', () => {

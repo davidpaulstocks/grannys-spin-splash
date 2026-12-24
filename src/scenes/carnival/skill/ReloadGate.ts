@@ -45,6 +45,16 @@ export class ReloadGate {
     return !this._on || now >= this._readyAt;
   }
 
+  /** How full the pouch is (0 just thrown, 1 ready); the desktop cursor's reload ring reads it. */
+  share(now = this._scene.time.now): number {
+    return this._on ? reloadShare(now, this._readyAt, this._ms) : 1;
+  }
+
+  /** Whether a press is waiting for the pouch (it throws the instant it is full). */
+  get waiting(): boolean {
+    return this._pending !== null;
+  }
+
   /** A press wants to throw `fn`: now, when the pouch is full (`keep` always waits rather than ignore), or not at all. */
   request(fn: () => void, keep = false): PressFate {
     const now = this._scene.time.now;

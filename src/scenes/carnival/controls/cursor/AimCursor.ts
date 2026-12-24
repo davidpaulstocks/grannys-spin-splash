@@ -3,7 +3,9 @@
  * over every effect and overlay, so the aim can be found in the busiest boss fight. The OS cursor is
  * hidden only while it shows (a mouse that has moved over the game); otherwise the scheme's own
  * cursor is put back. Smaller inside lock-on brackets, gold with diagonal ticks on the boss's weak
- * point. A finger never sees it. It also runs the boss fight's declutter and effect cap.
+ * point. A thin ring round it fills as the pouch refills after a throw (gold while a click waits for
+ * it), and each throw kicks it a little bigger. A finger never sees it. It also runs the boss fight's
+ * declutter and effect cap.
  */
 
 import Phaser from 'phaser';
@@ -14,11 +16,23 @@ import type { CarnivalFire } from '../../CarnivalFire';
 import type { CarnivalFx } from '../../CarnivalFx';
 import { anyLocked } from '../lock/lockRegistry';
 import { AimDeclutter } from './AimDeclutter';
-import { CURSOR_ART, bakeCursorArt } from './cursorArt';
-import { AIM_CURSOR_DEPTH, cursorPulse, cursorState, onWeakPoint } from './cursorRules';
+import { CURSOR_ART, bakeCursorArt, reloadArtKey } from './cursorArt';
+import {
+  AIM_CURSOR_DEPTH,
+  RELOAD_STEPS,
+  cursorPulse,
+  cursorState,
+  onWeakPoint,
+  reloadStep,
+  threwBetween,
+  throwPunch,
+} from './cursorRules';
 
 export class AimCursor {
   private readonly _img: Phaser.GameObjects.Image;
+  private readonly _ring: Phaser.GameObjects.Image;
+  private _share = 1;
+  private _threwAt = -1e9;
   private readonly _declutter: AimDeclutter;
   private _shown = false;
 
@@ -28,7 +42,12 @@ export class AimCursor {
     private readonly _boss: () => CarnivalBoss | null,
     private readonly _fx: () => CarnivalFx | undefined,
   ) {
-    bakeCursorArt(_scene);
+    bakeCursorArt(_scene, RELOAD_STEPS);
+    this._ring = _scene.add
+      .image(0, 0, reloadArtKey(0, false))
+      .setDepth(AIM_CURSOR_DEPTH)
+      .setScale(BAKED_SCALE)
+      .setVisible(false);
     this._img = _scene.add
       .image(0, 0, CURSOR_ART.free)
       .setDepth(AIM_CURSOR_DEPTH)
@@ -52,11 +71,19 @@ export class AimCursor {
     const x = p.worldX;
     const y = p.worldY;
     const state = cursorState(onWeakPoint(x, y, weak), anyLocked());
+    const now = this._scene.time.now;
+    const reload = this._fire.reload;
+    const share = reload.share(now);
+    if (threwBetween(this._share, share)) this._threwAt = now;
+    this._share = share;
     this._img
       .setTexture(state === 'weak' ? CURSOR_ART.weak : CURSOR_ART.free)
       .setPosition(x, y)
-      .setScale(BAKED_SCALE * cursorPulse(this._scene.time.now, state))
+      .setScale(BAKED_SCALE * cursorPulse(now, state) * throwPunch(now - this._threwAt))
       .setVisible(true);
+    const step = reloadStep(share);
+    this._ring.setVisible(step >= 0).setPosition(x, y);
+    if (step >= 0) this._ring.setTexture(reloadArtKey(step, reload.waiting));
     this._declutter.aim = fight ? { x, y } : null;
     const fx = this._fx();
     if (fx) fx.bossFight = fight;
@@ -66,6 +93,7 @@ export class AimCursor {
 
   private _hide(): void {
     this._img.setVisible(false);
+    this._ring.setVisible(false);
     this._declutter.aim = null;
     const fx = this._fx();
     if (fx) fx.bossFight = false;
@@ -81,6 +109,7 @@ export class AimCursor {
     ev.off(Phaser.Scenes.Events.PAUSE, this._hide, this);
     this._declutter.destroy();
     this._img.destroy();
+    this._ring.destroy();
   }
 }
 
