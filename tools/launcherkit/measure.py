@@ -19,6 +19,10 @@ Every value is a share (0 to 1) of the common rig canvas; fixes.json overrides a
   swing  which way the arm turns from rest to drawn about the pivot, 1 (clockwise on screen) or -1: the
          shorter way, but when the two tips are within SWING_HALF_TURN of a half turn apart (the arm comes
          straight at the viewer) the way that makes frame c's tip an overshoot past rest; fixes.json "swing"
+         1 or -1 forces it (and the turn)
+  mode   how the game shows the swing: "tilt" when the far and near tips lie within TILT_WITHIN degrees of
+         one straight line through the pivot (the arm swings toward the viewer, as a trebuchet seen from
+         behind: it is foreshortened, not turned), else "turn"; fixes.json "swing" "tilt" or "turn" forces it
 Not run on its own.
 """
 import numpy as np
@@ -30,6 +34,7 @@ CENTRE = 0.3  # a cup, nozzle or muzzle is looked for within this share of the w
 LOWER = 0.2  # a band's shot sits this share of the ties' distance below their midpoint
 CUP_DEPTH = 0.06  # the cup's width is read this share of the height below its seat
 SWING_HALF_TURN = 25  # degrees: tips this near to opposite each other leave the turn's way to frame c
+TILT_WITHIN = 35  # degrees: tips this near to one straight line through the pivot swing toward the viewer
 BODY_GROW = 3  # px: the body is grown this much before it is taken out of frame c, so its edge is not read as arm
 
 
@@ -144,6 +149,18 @@ def angle_of(pivot, tip, shape):
     """The angle (degrees, clockwise on screen) from `pivot` to `tip` on a canvas of `shape`."""
     h, w = shape
     return float(np.degrees(np.arctan2((tip[1] - pivot[1]) * h, (tip[0] - pivot[0]) * w)))
+
+
+def mode_of(pivot, tips, shape, fx):
+    """How the swing is shown, "tilt" or "turn" (see the module's docstring); fixes.json "swing" wins."""
+    named = fx.get("swing")
+    if named in ("tilt", "turn"):
+        return named
+    if named in (1, -1):
+        return "turn"
+    far, near = (angle_of(pivot, t, shape) for t in tips[:2])
+    apart = abs((near - far + 180) % 360 - 180)  # 0 to 180: 180 is one straight line through the pivot
+    return "tilt" if apart >= 180 - TILT_WITHIN else "turn"
 
 
 def swing_of(pivot, tips, shape, fx):

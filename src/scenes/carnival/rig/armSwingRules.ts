@@ -2,10 +2,14 @@
  * A two-part rig's arm as rules (pure, unit-tested in `tests/unit/armSwing.test.ts`; the strategy's
  * E10). The machine is a body picture and two pictures of its arm: as painted at rest (far, up and
  * away) and as painted drawn (near, pulled down toward the viewer), each with its box on the common
- * canvas, a pivot, and the arm's tip in frames a, b and c. As the pull grows the far picture turns
- * about the pivot toward the near one's angle while the near one turns in from the far one's, the two
- * crossing over in the middle, so each is exact at its own end; on release the arm whips back past
- * rest by frame c's overshoot and settles. All angles are in radians, clockwise on screen.
+ * canvas, a pivot, and the arm's tip in frames a, b and c. The swing is shown one of two ways (the
+ * kit's `mode`). Turn: as the pull grows the far picture turns about the pivot toward the near one's
+ * angle while the near one turns in from the far one's, crossing over in the middle. Tilt (the far
+ * and near arms lie on about one line through the pivot: the arm comes toward the viewer): the far
+ * picture shrinks along its own axis toward the pivot, the near one takes over at that squashed
+ * length and grows back out on the other side. Either way each picture is exact at its own end, and
+ * on release the arm whips back past rest by frame c's overshoot and settles. Angles are in radians,
+ * clockwise on screen.
  */
 
 import { ARM } from '../launchers/art/newArtLook.data';
@@ -26,13 +30,20 @@ export interface ArmParts {
   readonly aspect: number;
   readonly seatFar: Seat;
   readonly seatNear: Seat;
+  /** How the swing is shown: turned about the pivot, or tilted toward the viewer (foreshortened). */
+  readonly mode: 'turn' | 'tilt';
 }
 
-/** One arm picture's pose about the pivot: its turn from as painted, its scale, its alpha. */
+/**
+ * One arm picture's pose about the pivot: its turn from as painted, its scale and its alpha; tilted,
+ * also its length along its own axis and its width across it (1: as painted).
+ */
 export interface ArmPicturePose {
   readonly turn: number;
   readonly scale: number;
   readonly alpha: number;
+  readonly len?: number;
+  readonly wide?: number;
 }
 
 const TAU = Math.PI * 2;
@@ -78,6 +89,7 @@ export function crossWeight(s: number): number {
  * angle; one is always whole as they cross (the upper comes fully in before the lower goes).
  */
 export function armPose(a: ArmParts, s: number): { far: ArmPicturePose; near: ArmPicturePose } {
+  if (a.mode === 'tilt') return tiltPose(a, s);
   const turn = swingTurn(a);
   const rf = polar(a.pivot, a.tips[0], a.aspect).reach;
   const rn = polar(a.pivot, a.tips[1], a.aspect).reach;
@@ -105,10 +117,76 @@ function carry(a: ArmParts, p: Seat, turn: number, scale: number): Seat {
  */
 export function armSeat(a: ArmParts, s: number): Seat {
   const pose = armPose(a, s);
-  const f = carry(a, a.seatFar, pose.far.turn, pose.far.scale);
-  const n = carry(a, a.seatNear, pose.near.turn, pose.near.scale);
+  const tilt = a.mode === 'tilt';
+  const f = tilt
+    ? carryAlong(a, a.seatFar, armAxis(a, 0), pose.far)
+    : carry(a, a.seatFar, pose.far.turn, pose.far.scale);
+  const n = tilt
+    ? carryAlong(a, a.seatNear, armAxis(a, 1), pose.near)
+    : carry(a, a.seatNear, pose.near.turn, pose.near.scale);
   const w = crossWeight(s);
   return [f[0] + (n[0] - f[0]) * w, f[1] + (n[1] - f[1]) * w];
+}
+
+/** The axis of arm picture `i` (0 far, 1 near): the angle from the pivot to its tip. */
+export function armAxis(a: ArmParts, i: 0 | 1): number {
+  return polar(a.pivot, a.tips[i], a.aspect).angle;
+}
+
+/** How far a tilted arm's two axes miss one straight line through the pivot (the small turn it makes). */
+export function tiltResidual(a: ArmParts): number {
+  return wrap(armAxis(a, 1) - armAxis(a, 0) - Math.PI);
+}
+
+/** An ease-out-back: 0 to 1, overshooting by about `c` / 20 on the way (0: a plain cubic ease-out). */
+const backOut = (t: number, c: number): number => 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2;
+
+/**
+ * A tilted arm at swing `s` (`ARM.tilt`): the far picture shrinks along its axis to `minLen` by the
+ * middle (a cosine: slow at first, as the projection of an arm swinging toward the eye), widening a
+ * little; the near one takes over at the same length and grows back out, swelling past as painted on
+ * the way; past rest the far one is longer. A residual turn lines the two axes up at the crossing.
+ */
+function tiltPose(a: ArmParts, s: number): { far: ArmPicturePose; near: ArmPicturePose } {
+  const k = ARM.tilt;
+  const span = 1 - k.minLen;
+  const wideAt = (len: number): number => 1 + k.widen * (1 - clamp01((len - k.minLen) / span));
+  const farLen = s < 0 ? 1 - k.overLen * s : k.minLen + span * Math.cos(Math.PI * Math.min(s, 0.5));
+  const nearLen = k.minLen + span * backOut(clamp01((s - 0.5) / 0.5), k.nearBack);
+  const res = tiltResidual(a);
+  const w = crossWeight(s);
+  return {
+    far: {
+      turn: res * s,
+      scale: 1,
+      len: farLen,
+      wide: wideAt(farLen),
+      alpha: clamp01(2 * (1 - w)),
+    },
+    near: {
+      turn: res * (s - 1),
+      scale: 1,
+      len: nearLen,
+      wide: wideAt(nearLen),
+      alpha: clamp01(2 * w),
+    },
+  };
+}
+
+/** Point `p` (shares) carried by a tilted pose about the pivot: scaled along and across `axis`, then turned. */
+function carryAlong(a: ArmParts, p: Seat, axis: number, pose: ArmPicturePose): Seat {
+  const dx = (p[0] - a.pivot[0]) * a.aspect;
+  const dy = p[1] - a.pivot[1];
+  const ca = Math.cos(axis);
+  const sa = Math.sin(axis);
+  const u = (dx * ca + dy * sa) * (pose.len ?? 1);
+  const v = (dy * ca - dx * sa) * (pose.wide ?? 1);
+  return carry(
+    a,
+    [a.pivot[0] + (u * ca - v * sa) / a.aspect, a.pivot[1] + u * sa + v * ca],
+    pose.turn,
+    1,
+  );
 }
 
 /**

@@ -194,7 +194,16 @@ describe("a two-part rig's arm from the data", () => {
 
   it('needs its pivot, its tips and its swing; carries the canvas and the seats of frames a and b', () => {
     const got = newArmParts('anyid', { ...cupArt(), parts });
-    expect(got?.arm).toEqual({ ...parts, aspect: 0.7, seatFar: seats[0], seatNear: seats[1] });
+    expect(got?.arm).toEqual({
+      ...parts,
+      aspect: 0.7,
+      seatFar: seats[0],
+      seatNear: seats[1],
+      mode: 'turn',
+    });
+    expect(newArmParts('x', { ...cupArt(), parts: { ...parts, mode: 'tilt' } })?.arm.mode).toBe(
+      'tilt',
+    );
     expect(got?.pics.map((p) => p.path)).toEqual([
       'sprites/launchers/rig/anyid_body.webp',
       'sprites/launchers/rig/anyid_armfar.webp',

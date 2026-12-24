@@ -115,6 +115,7 @@ export function newArmParts(
     aspect: art.aspect,
     seatFar: art.seats[0],
     seatNear: art.seats[1],
+    mode: p.mode ?? 'turn',
   };
   return { arm, pics: [pic('body'), pic('armfar'), pic('armnear')] };
 }

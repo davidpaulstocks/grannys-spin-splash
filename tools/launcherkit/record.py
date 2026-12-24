@@ -54,7 +54,8 @@ export interface NewLauncherArt {
   readonly cup?: number;
   /**
    * A two-part rig: the pivot and where each arm picture lies, as shares of the rig picture; the arm's tip
-   * in frames a, b and c, and which way it turns from rest to drawn (1 clockwise on screen, -1 not).
+   * in frames a, b and c, which way it turns from rest to drawn (1 clockwise on screen, -1 not), and
+   * how the swing is shown: turned about the pivot, or tilted toward the viewer (foreshortened).
    */
   readonly parts?: {
     readonly pivot: readonly [number, number] | null;
@@ -62,6 +63,7 @@ export interface NewLauncherArt {
     readonly armNear: readonly [number, number, number, number];
     readonly tips?: readonly [NewSeat, NewSeat, NewSeat];
     readonly swing?: 1 | -1;
+    readonly mode?: 'tilt' | 'turn';
   };
 }
 
@@ -148,7 +150,11 @@ def arm_motion(have, rec, boxes, pivot, fx):
         measure.arm_in(alpha(have["c"]), alpha(have["body"])),
     ]
     tips = [measure.arm_tip(arm, pivot, seat) for arm, seat in zip(arms, rec["seats"])]
-    return {"tips": tips, "swing": measure.swing_of(pivot, tips, a.shape, fx)}
+    return {
+        "tips": tips,
+        "swing": measure.swing_of(pivot, tips, a.shape, fx),
+        "mode": measure.mode_of(pivot, tips, a.shape, fx),
+    }
 
 
 def write_art(public=kit.PUBLIC):
@@ -197,7 +203,7 @@ def entry(lid, rec):
         pivot = "null" if p["pivot"] is None else arr(p["pivot"])
         extra = ""
         if p.get("tips"):
-            extra = f", tips: [{', '.join(arr(t) for t in p['tips'])}], swing: {p['swing']}"
+            extra = f", tips: [{', '.join(arr(t) for t in p['tips'])}], swing: {p['swing']}, mode: '{p['mode']}'"
         lines.append(f"    parts: {{ pivot: {pivot}, armFar: {arr(p['armFar'])}, armNear: {arr(p['armNear'])}{extra} }},")
     return "\n".join(lines + ["  },"])
 
