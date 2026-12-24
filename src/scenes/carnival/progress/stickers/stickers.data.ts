@@ -14,7 +14,7 @@ export type StickerHome = 'cage' | 'hearts' | 'hoard' | 'none';
 
 export interface StickerSpec {
   /** The picture (`stickerArt.ts`). */
-  readonly art: 'stone' | 'star' | 'glove' | 'chain' | 'broken' | 'heart';
+  readonly art: 'stone' | 'star' | 'splash' | 'chain' | 'broken' | 'heart';
   /** The shout under it (none: picture only). At most five letters. */
   readonly word: string | null;
   readonly home: StickerHome;
@@ -30,7 +30,7 @@ export const STICKERS: Readonly<Record<StickerKind, StickerSpec>> = {
   /** A wave cleared without a miss: the stone, with a shout. */
   wow: { art: 'star', word: 'WOW!', home: 'cage', praise: true, waitMs: 2500 },
   /** Five throws in a row that each splashed something. */
-  nice: { art: 'glove', word: 'NICE!', home: 'none', praise: true, waitMs: 1500 },
+  nice: { art: 'splash', word: 'NICE!', home: 'none', praise: true, waitMs: 1500 },
   /** The session's first chain of three. */
   chain: { art: 'chain', word: 'COOL!', home: 'none', praise: true, waitMs: 3000 },
   /** A chain as long as this screen allows (once a world). */
@@ -52,13 +52,15 @@ export const STICKER = {
   worldQuietMs: 3000,
   /** None this soon after a chain link's counter (the chain has its own celebration), ms. */
   afterChainMs: 1500,
-  /** In, hold and out, ms. */
-  inMs: 160,
-  holdMs: 500,
+  /** In (a spring that overshoots and settles), hold and out, ms. */
+  inMs: 320,
+  holdMs: 650,
   flyMs: 320,
   fadeMs: 200,
   /** It springs in from this share of its size. */
-  fromScale: 0.6,
+  fromScale: 0.35,
+  /** It settles at this tilt, radians (the side alternates). */
+  tilt: 0.09,
   /** Its height, px, upright and sideways. */
   hPx: { portrait: 150, landscape: 130 },
   /** It stands this far down the play area (a share), on the side away from the aim, and never closer to the reticle than this, px. */
@@ -67,7 +69,7 @@ export const STICKER = {
   aimClearPx: 120,
   /** The word's height as a share of the sticker's, and how far below the picture's middle it sits (a share of the height). */
   wordShare: 0.42,
-  wordDrop: 0.5,
+  wordDrop: 0.64,
   /** Over the creatures, under the HUD (the floating words' depth). */
   depth: 60,
   /** A sticker shrinks to this share of itself as it lands at its home. */

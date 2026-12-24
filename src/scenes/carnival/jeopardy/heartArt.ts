@@ -1,16 +1,17 @@
-/** The jeopardy's pictures, baked once: hearts (red with a white glint), the empty and cracked heart, the heart balloon, the orange danger sign, the custard and the edge glow. */
+/** The jeopardy's pictures, baked once: hearts (red with a white glint), the empty and cracked heart, the heart balloon, the orange "lands here" arrow, the custard and the edge glow. */
 
 import type Phaser from 'phaser';
 
 import { bakeGraphics, bakeGraphicsRect } from '../../../utils/bake';
 import { COLOUR, shade } from '../../../utils/colour';
+import { DANGER_ARROW_HALF, drawDangerArrow } from '../dangerArrow';
 
 export const HEART_ART = {
   full: 'jeop_heart',
   empty: 'jeop_heart_empty',
   cracked: 'jeop_heart_cracked',
   balloon: 'jeop_balloon',
-  /** The orange "danger" sign of a bomb aimed at Granny. */
+  /** The orange arrow pointing at where a bomb aimed at Granny will land. */
   warn: 'jeop_warn',
   /** A custard splat (the pie that hits the blaster). */
   custard: 'jeop_custard',
@@ -21,8 +22,6 @@ export const HEART_ART = {
 /** Half the baked heart's size, px (the heart itself is about this wide). */
 export const HEART_HALF = 34;
 const BALLOON_HALF = 90;
-const WARN_HALF = 34;
-const WARN_R = 30;
 const CUSTARD_HALF = 70;
 const EDGE_W = 160;
 const EDGE_H = 90;
@@ -92,11 +91,9 @@ export function bakeHeartArt(scene: Phaser.Scene): void {
     fullHeart(g, 48, 4);
     g.fillStyle(COLOUR.ink, 1).fillTriangle(-6, 40, 6, 40, 0, 32);
   });
-  bakeGraphics(scene, HEART_ART.warn, WARN_HALF, (g) => {
-    g.fillStyle(COLOUR.ink, 1).fillCircle(0, 0, WARN_R);
-    g.fillStyle(COLOUR.heatOrange, 1).fillCircle(0, 0, WARN_R - 4);
-    g.fillStyle(COLOUR.ink, 1).fillRoundedRect(-4, -17, 8, 20, 3).fillCircle(0, 11, 4.5);
-  });
+  bakeGraphics(scene, HEART_ART.warn, DANGER_ARROW_HALF, (g) =>
+    drawDangerArrow(g, COLOUR.heatOrange),
+  );
   bakeGraphics(scene, HEART_ART.custard, CUSTARD_HALF, (g) => {
     const blobs = [
       [0, 0, 44],

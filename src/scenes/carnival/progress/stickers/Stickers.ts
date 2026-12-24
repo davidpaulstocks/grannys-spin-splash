@@ -57,6 +57,8 @@ export class Stickers {
   private _cleanWaves = 0;
   private _proGiven = false;
   private _capGiven = false;
+  /** The chain length a chain sticker shows in its middle. */
+  private readonly _counts: Partial<Record<StickerKind, number>> = {};
   /** Where the hoard's chest is (set by the hoard), for the Super sticker's flight. */
   hoardPoint: (() => Pt) | null = null;
   /** Every sticker shown, in order (the dev checks). */
@@ -101,8 +103,9 @@ export class Stickers {
     }
   };
 
-  /** `kind` has been earned now. */
-  offer(kind: StickerKind): void {
+  /** `kind` has been earned now; `count` is a chain's length for its middle. */
+  offer(kind: StickerKind, count?: number): void {
+    if (count !== undefined) this._counts[kind] = count;
     this._queue.offer(kind, this._t);
   }
 
@@ -112,10 +115,10 @@ export class Stickers {
     else if (m.kind === 'chain') {
       if (m.n >= maxLinksFor(view.portrait) && !this._capGiven) {
         this._capGiven = true;
-        this.offer('cap');
+        this.offer('cap', m.n);
       } else if (m.n >= 3 && !chainSeen) {
         chainSeen = true;
-        this.offer('chain');
+        this.offer('chain', m.n);
       }
     }
   }
@@ -180,7 +183,7 @@ export class Stickers {
     const fire = this._h.fire;
     const at = stickerSpot(view, hudBottom(view), playBottom(), { x: fire.aimX, y: fire.aimY }, h);
     if (!at) return; // it would cover the aim: dropped, never put over it
-    this._stage.show(kind, at, this._home(kind));
+    this._stage.show(kind, at, this._home(kind), this._counts[kind] ?? 0);
     this.shown.push(kind);
     stickerNote(kind === 'stone' || kind === 'wow' ? Math.min(8, this._waves) : NOTE[kind]);
     console.info(`[progress] sticker ${kind}`);

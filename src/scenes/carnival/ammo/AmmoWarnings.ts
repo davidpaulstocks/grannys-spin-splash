@@ -1,7 +1,7 @@
 /**
  * The warning for each missile that can hurt: its own shadow on the play line where it will cross
- * (a pan's shadow for a pan, a hoop's for a hoop), inside a pulsing danger ring with the "!" sign
- * over it, a dotted path along the curve it will fly, and a smaller sign at Granny's hands. With
+ * (a pan's shadow for a pan, a hoop's for a hoop), inside a pulsing danger ring with a fat arrow
+ * bobbing over it, pointing down at the spot, a dotted path along the curve it will fly, and a smaller arrow at Granny's hands. With
  * hearts on it is Heat Orange and only for the missiles aimed at Granny; with them off it is the
  * old red and for every missile. A harmless missile gets none.
  */
@@ -32,7 +32,9 @@ export interface WarnedMissile {
 const DOTS = 6;
 const DEPTH = 21;
 const PULSE_HZ = 8;
-const SIGN_LIFT_PX = 74;
+const SIGN_LIFT_PX = 84;
+const BOB_HZ = 2.5;
+const BOB_PX = 12;
 const RING_SCALE = 0.7;
 const DOT_SCALE = 0.55;
 /** The shadow is the missile's own picture, flattened and inked. */
@@ -107,16 +109,18 @@ export class AmmoWarnings {
         .setPosition(f.entry.x, f.entry.y - 4)
         .setAlpha(0.4 + 0.5 * near)
         .setScale(BAKED_SCALE * RING_SCALE * (1.5 - 0.4 * near), BAKED_SCALE * RING_SCALE * 0.6);
+      // The arrow bobs down at the spot (never faster than 3 a second) and grows as it nears.
+      const bob = Math.abs(Math.sin(age * BOB_HZ * Math.PI + i)) * BOB_PX;
       set.sign
         .setVisible(true)
-        .setPosition(f.entry.x, f.entry.y - SIGN_LIFT_PX)
-        .setAlpha(0.6 + 0.4 * near)
-        .setScale(BAKED_SCALE * pulse * k);
+        .setPosition(f.entry.x, f.entry.y - SIGN_LIFT_PX + bob)
+        .setAlpha(0.7 + 0.3 * near)
+        .setScale(BAKED_SCALE * k);
       set.hands
         .setVisible(f.aimed)
-        .setPosition(f.to.x, f.to.y - 30)
+        .setPosition(f.to.x, f.to.y - 44 + bob * 0.6)
         .setAlpha(0.45 + 0.55 * near)
-        .setScale(BAKED_SCALE * pulse * 0.8);
+        .setScale(BAKED_SCALE * 0.75 * (0.9 + 0.1 * pulse));
       set.dots.forEach((d, j) => {
         // The dots lie along the rest of its curve; none once it is through the line.
         const q = u + ((j + 1) / (DOTS + 1)) * (1 - u);

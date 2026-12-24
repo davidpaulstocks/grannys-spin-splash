@@ -121,6 +121,11 @@ export class WordFace {
     return this;
   }
 
+  setRotation(r: number): this {
+    this._box.setRotation(r);
+    return this;
+  }
+
   setAlpha(a: number): this {
     this._box.setAlpha(a);
     return this;
