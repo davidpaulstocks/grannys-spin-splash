@@ -17,6 +17,7 @@ import { attachBossFinish } from './jeopardy/mercy/BossFinishLook';
 import { attachFirst10 } from './first10/attachFirst10';
 import { attachFeel } from './feel/attachFeel';
 import { attachChargeLesson } from './charge/attachChargeLesson';
+import { attachGolden } from './golden/attachGolden';
 
 /** One watch for the page: each kind of phase is named once a session, not once a world. */
 const still = new StillWatch();
@@ -64,5 +65,6 @@ export function attachBreakthrough(scene: Phaser.Scene): BreakthroughSession {
   attachFirst10(scene);
   attachFeel(scene);
   attachChargeLesson(scene);
+  attachGolden(scene);
   return session;
 }

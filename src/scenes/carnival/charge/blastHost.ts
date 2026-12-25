@@ -60,7 +60,15 @@ function fakeBolt(o: BlastOrder): Bolt {
   } as unknown as Bolt;
 }
 
-function popOne(p: ScenePieces, h: Hittable, o: BlastOrder, i: number): number {
+/** A blast that is not a charge (GOLDEN FRENZY's throws): its own pop cap, pay per pop, chain growth, no boss. */
+export interface BlastOpts {
+  readonly max?: number;
+  readonly payScale?: (i: number) => number;
+  readonly chainAdd?: number;
+  readonly boss?: boolean;
+}
+
+function popOne(p: ScenePieces, h: Hittable, o: BlastOrder, scale: number): number {
   const hits = p.hits();
   if (h.kind === 'target') {
     const t = p.field().list.find((q) => q.id === h.id);
@@ -71,7 +79,7 @@ function popOne(p: ScenePieces, h: Hittable, o: BlastOrder, i: number): number {
   }
   const before = p.state.gold;
   const was = hits.payScale;
-  hits.payScale = was * popPayScale(i);
+  hits.payScale = was * scale;
   try {
     const off = h.kind === 'target' ? h.r * CLEAN_OFF : 0;
     withShot('none', () => routeBolt(p, h, fakeBolt(o), off, h.x, h.y));
@@ -102,21 +110,29 @@ function hitBoss(p: ScenePieces, o: BlastOrder): void {
 }
 
 /** Resolves blast `o`; `onPop` hears each pop's pay (for the stamp). Returns the number of things it will pop. */
-export function runBlast(p: ScenePieces, o: BlastOrder, onPop: (gold: number) => void): number {
+export function runBlast(
+  p: ScenePieces,
+  o: BlastOrder,
+  onPop: (gold: number) => void,
+  opts: BlastOpts = {},
+): number {
   if (o.shape.full && !LOW_POWER) p.state.freezeMs = Math.max(p.state.freezeMs, BLAST.hitStopMs);
   const things = o.things.filter((h) => canPop(p, h));
-  const max = LOW_POWER ? BLAST.maxPopsLow : BLAST.maxPops;
+  const max = opts.max ?? (LOW_POWER ? BLAST.maxPopsLow : BLAST.maxPops);
   const pops = pickPops(things, o.muzzle, o.angle, o.shape, max);
   const chainBefore = p.combo.chain;
   let done = 0;
   pops.forEach((pp, i) => {
     p.scene.time.delayedCall(pp.delayMs, () => {
-      onPop(popOne(p, pp.thing, o, i));
+      onPop(popOne(p, pp.thing, o, (opts.payScale ?? popPayScale)(i)));
       if (++done === pops.length)
-        p.combo.chain = Math.min(p.combo.chain, chainAfter(chainBefore, pops.length));
+        p.combo.chain = Math.min(
+          p.combo.chain,
+          chainAfter(chainBefore, Math.min(pops.length, opts.chainAdd ?? pops.length)),
+        );
     });
   });
-  hitBoss(p, o);
+  if (opts.boss !== false) hitBoss(p, o);
   if (o.shape.full) p.fx().coinRain(lightFx() ? COIN_RAIN_LOW : COIN_RAIN);
   return pops.length;
 }
