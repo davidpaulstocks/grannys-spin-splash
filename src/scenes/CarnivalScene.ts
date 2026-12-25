@@ -56,7 +56,7 @@ export class CarnivalScene extends CarnivalBase {
       dtW = 0;
     } else if (s.slowMs > 0) {
       s.slowMs -= delta;
-      dtW *= SPEED_UP_FIRST_S * 0.6;
+      dtW *= s.slowScale || SPEED_UP_FIRST_S * 0.6;
     }
     if (s.mode === 'results') this._drama?.update(delta);
     if (this._loop && this._arc && this._drama) {

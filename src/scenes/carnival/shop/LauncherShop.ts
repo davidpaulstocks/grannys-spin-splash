@@ -47,6 +47,7 @@ import { ReadyGate, type Opening } from '../unlock/ReadyGate';
 import { hoardSeam } from '../progress/hoard/hoardSeam';
 import { payoutSeam } from '../payout/payoutSeam';
 import { affordSession } from './afford/affordSession';
+import { offerPick } from '../pick/offerPick';
 
 /** Each rarity rank makes a hit this much bigger to see (`CarnivalHits`). */
 const PUNCH_PER_RANK = 0.06;
@@ -152,7 +153,7 @@ export class LauncherShop {
     const auto =
       handoverOpens(next, full, sinceBuyMs, !!p.boss()) ?? affordSession.auto(!!this.gate?.hold);
     const open = this.gate?.step({ next, share, full, busy, now, sinceBuyMs, emptyWall, auto });
-    if (next && open) this._buy(next, price, open);
+    if (next && open) offerPick(this._h, next, (id) => this._buy(id, price, open));
     else if (
       next &&
       !this.gate &&
@@ -166,7 +167,7 @@ export class LauncherShop {
         minGapMs: buyGapMs(next),
       })
     )
-      this._buy(next, price);
+      offerPick(this._h, next, (id) => this._buy(id, price));
     if (now - this._savedAt >= BUY.saveEveryMs) {
       this._savedAt = now;
       bankGold(s.gold);

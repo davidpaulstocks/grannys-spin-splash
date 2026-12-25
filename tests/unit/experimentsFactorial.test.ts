@@ -16,6 +16,7 @@ import * as fp from '../../src/systems/funnelPlace';
 import * as fv from '../../src/systems/funnelVerb';
 import * as fr from '../../src/systems/funnelRoad';
 import { ALIVE_MARKS_S } from '../../src/systems/aliveMarks';
+import { pickSettled, resetPickFunnel } from '../../src/scenes/carnival/pick/pickFunnel';
 import { PHASES } from '../../src/systems/phaseWatch';
 
 /** Every jeopardy event name there is (13), for the budget count. */
@@ -72,6 +73,9 @@ function sessionMarkCalls(): void {
   }
   fb.lendEvent('start');
   fb.lendEvent('complete');
+  resetPickFunnel();
+  pickSettled('tap');
+  pickSettled('auto');
 }
 
 const SEEDS = 20_000;
