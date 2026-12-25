@@ -14,6 +14,7 @@ import {
   closeUpAt,
   closeUpDelayMs,
   pipPop,
+  pipSmash,
   pipsBroken,
 } from '../../src/scenes/carnival/purpose/closeUpRules';
 import { pipSpot } from '../../src/scenes/carnival/purpose/pipLayout';
@@ -86,5 +87,29 @@ describe('FREE THE BAND pips and band', () => {
   it('shows the newest freed and counts the rest', () => {
     expect(bandFaces(['a', 'b', 'c', 'd', 'e'], 3)).toEqual({ shown: ['c', 'd', 'e'], more: 2 });
     expect(bandFaces(['a'], 3)).toEqual({ shown: ['a'], more: 0 });
+  });
+});
+
+describe('a broken padlock smashes away (owner, 2026-12-25)', () => {
+  it('a locked pip is whole; a broken one jolts and is then gone for good', () => {
+    expect(pipSmash(-1, PIPS.smashMs, PIPS.smashPeak)).toBe(1);
+    const mid = pipSmash(PIPS.smashMs / 2, PIPS.smashMs, PIPS.smashPeak);
+    expect(mid).toBeGreaterThan(1);
+    expect(mid).toBeLessThanOrEqual(PIPS.smashPeak);
+    expect(pipSmash(PIPS.smashMs, PIPS.smashMs, PIPS.smashPeak)).toBeNull();
+    expect(pipSmash(60000, PIPS.smashMs, PIPS.smashPeak)).toBeNull();
+  });
+});
+
+describe('the drawn padlock hangs looser as locks go', () => {
+  it('tilts and drops more with each lock broken', async () => {
+    const { looseHang } = await import('../../src/scenes/carnival/arcLocks');
+    const a = looseHang(0, 0);
+    const b = looseHang(1, 0);
+    const c = looseHang(2, 0);
+    expect(a.angle).toBe(0);
+    expect(a.drop).toBe(0);
+    expect(b.angle).toBeLessThan(c.angle);
+    expect(b.drop).toBeLessThan(c.drop);
   });
 });

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { LEND } from '../../src/scenes/carnival/lend/lend.data';
+import { LEND, LEND_ON } from '../../src/scenes/carnival/lend/lend.data';
 import { LEND_CASUAL, LEND_CHILD, lendFight } from '../../src/scenes/carnival/lend/lendModel';
 import {
   lendDue,
@@ -30,6 +30,13 @@ const DUE: LendScene = {
   coldOpen: false,
   card: false,
 };
+
+describe('the boss loan is off (owner, 2026-12-25: two swaps in the Garden)', () => {
+  it('never lends with the switch as shipped: the chest is the only hand-over in a place', () => {
+    expect(LEND_ON).toBe(false);
+    expect(lendDue({ ...DUE, on: LEND_ON })).toBe(false);
+  });
+});
 
 describe('lendDue: only boss 1 of the Garden, once, never over an opening or a card', () => {
   it('lends at the landing', () => {

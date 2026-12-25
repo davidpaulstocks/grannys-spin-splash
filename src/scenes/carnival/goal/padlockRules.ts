@@ -50,6 +50,11 @@ export function gemsSet(done: number): number {
   return Math.min(GEMS, Math.max(0, Math.floor(done)));
 }
 
+/** How many gems are still in the padlock: one for each lock still holding the singer (3 to 0). */
+export function gemsLeft(broken: number): number {
+  return GEMS - gemsSet(broken);
+}
+
 /** A gem's scale `ms` after it was set: it pops in, swells past its size and settles at 1. */
 export function gemPop(ms: number): number {
   const t = clamp01(ms / PADLOCK.gemPopMs);

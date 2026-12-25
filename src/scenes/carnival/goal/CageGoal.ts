@@ -2,8 +2,8 @@
  * The picture-only answer to "why am I fighting?" (the owner, 2026-12-23). The singer in the cage
  * calls for help as each wave begins and once the cage lands in its corner (the cage steps forward, the
  * singer trembles and tears fly); every creature splashed sends a spark to the cage; and the one
- * big padlock fills with gold from the bottom as the fight goes (`LockFill`: the painted Gold over the
- * painted Dull, in three steps with a gem set at each milestone), stands open and bursts at the climax
+ * big padlock, gold and whole, holds a gem for each lock left and loses one at each lock broken
+ * (`LockFill`), stands open and bursts at the climax
  * (`CageController.padlockBeat`). Rules in `goalRules.ts` and `padlockRules.ts`, numbers in `goal.data.ts`.
  * No words.
  */
@@ -12,14 +12,11 @@ import type Phaser from 'phaser';
 
 import { BAKED_SCALE } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
-import { lockProgress } from '../arcRules';
 import { ART } from '../carnivalArt';
 import type { CarnivalTarget } from '../CarnivalTarget';
 import type { ScenePieces } from '../sceneHosts';
-import { paceFor } from '../waves/placePace';
-import { gateLockProgress } from '../waves/waveRules';
 import { CALL, SPARKS } from './goal.data';
-import { callDue, fillOverall, lockShare, sparkLock, sparkPoint } from './goalRules';
+import { callDue, sparkLock, sparkPoint } from './goalRules';
 import { LockFill, asImage } from './LockFill';
 
 /** The padlock the sparks fly to: the one drawn, the cage's last. */
@@ -61,7 +58,6 @@ export class CageGoal {
     const p = this._p;
     const arc = p.arc();
     const cage = p.cage();
-    const s = p.state;
     if (!arc || !cage || mode !== 'play') return this._hideAll();
     const lit = cage.lit;
     const lock = arc.isCaged ? sparkLock(arc.broken, cage.active) : null;
@@ -70,24 +66,14 @@ export class CageGoal {
     const at = arc.lockPoint(BIG_LOCK);
     const img = asImage(at);
     if (lock === null) {
-      this._fill.update(dtMs, arc.isCaged ? img : null, 1, 3, cage.padlockBeat);
+      // The climax: the last gem goes with the padlock's own burst.
+      this._fill.update(dtMs, arc.isCaged ? img : null, arc.broken, cage.padlockBeat);
       this._flights(dtMs, null);
       return;
     }
-    const progress = gateLockProgress(
-      lockProgress(s.kills, s.drenches, s.roundMs),
-      s.round,
-      s.wavesCleared,
-      paceFor(arc.placeId).lockAfter,
-    );
     if (arc.broken > this._done) this._fill.bump(1.6);
     this._done = arc.broken;
-    this._fill.update(
-      dtMs,
-      img,
-      fillOverall(arc.broken, lockShare(lock, progress, s.round)),
-      arc.broken,
-    );
+    this._fill.update(dtMs, img, arc.broken);
     if (this._flights(dtMs, at) > 0) this._fill.bump();
   }
 

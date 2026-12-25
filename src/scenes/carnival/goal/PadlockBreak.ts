@@ -14,12 +14,22 @@ import { PADLOCK_GEM_SHARE, PADLOCK_PIECES, PADLOCK_SOCKETS } from './padlockArt
 import { PADLOCK_ART, breakReady } from './padlockPictures';
 import { burstFlights, flightAt, type BurstPart, type Flight, type LockPose } from './padlockRules';
 
+/** How a burst is timed: by its own tween (the big padlock), or stepped by its owner each frame for `ms` (a pip). */
+export interface BreakTiming {
+  readonly ms: number;
+}
+
 export class PadlockBreak {
   private readonly _pieces: Phaser.GameObjects.Image[];
   private readonly _gems: Phaser.GameObjects.Image[];
   private _tween: Phaser.Tweens.Tween | null = null;
+  /** A stepped burst in the air: its pictures, flights and how far through (0 to 1). */
+  private _run: { imgs: Phaser.GameObjects.Image[]; flights: Flight[]; t: number } | null = null;
 
-  constructor(private readonly _scene: Phaser.Scene) {
+  constructor(
+    private readonly _scene: Phaser.Scene,
+    private readonly _stepped: BreakTiming | null = null,
+  ) {
     const mk = (): Phaser.GameObjects.Image =>
       _scene.add.image(0, 0, '__DEFAULT').setVisible(false).setDepth(PADLOCK.breakDepth);
     this._pieces = PADLOCK_ART.pieces.map(mk);
@@ -28,7 +38,16 @@ export class PadlockBreak {
 
   /** True while pieces are in the air. */
   get flying(): boolean {
-    return this._tween !== null;
+    return this._tween !== null || this._run !== null;
+  }
+
+  /** Moves a stepped burst on by `dtMs` (real ms); nothing for a tweened one. */
+  step(dtMs: number): void {
+    const r = this._run;
+    if (!r || !this._stepped) return;
+    r.t += dtMs / this._stepped.ms;
+    if (r.t >= 1) return this._hideAll();
+    this._place(r.imgs, r.flights, r.t);
   }
 
   /**
@@ -59,6 +78,10 @@ export class PadlockBreak {
     }
     const flights = burstFlights(pose, parts, LOW_POWER);
     this._place(imgs, flights, 0);
+    if (this._stepped) {
+      this._run = { imgs, flights, t: 0 };
+      return true;
+    }
     this._tween = this._scene.tweens.addCounter({
       from: 0,
       to: 1,
@@ -91,6 +114,7 @@ export class PadlockBreak {
 
   private _hideAll(): void {
     this._tween = null;
+    this._run = null;
     for (const img of [...this._pieces, ...this._gems]) img.setVisible(false);
   }
 
@@ -98,6 +122,7 @@ export class PadlockBreak {
   destroy(): void {
     this._tween?.stop();
     this._tween = null;
+    this._run = null;
     for (const img of [...this._pieces, ...this._gems]) img.destroy();
   }
 }
