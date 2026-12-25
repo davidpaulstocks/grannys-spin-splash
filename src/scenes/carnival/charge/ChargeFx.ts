@@ -11,7 +11,7 @@ import Phaser from 'phaser';
 import { lightFx } from '../../../systems/lightFx';
 import { view } from '../../../utils/view';
 import { CHG } from './chargeArt';
-import { RING } from './charge.data';
+import { BLAST_REFINED, REFINED, RING } from './charge.data';
 
 const RING_DEPTH = 71;
 const GLOW_DEPTH = 69.6;
@@ -21,6 +21,14 @@ const WHITE = 0xffffff;
 const GOLD = 0xffc93c;
 const HOT = 0xff8a3d;
 const COOL = 0x9fd6f2;
+/** The pouch glow and the screen edges at full pressure: softer with the refined blast (no washed screen). */
+const SOFT = BLAST_REFINED
+  ? {
+      glow: REFINED.glowScaleMax / 3.4,
+      alpha: REFINED.glowAlphaMax / 0.95,
+      vig: REFINED.vignetteMax / 0.44,
+    }
+  : { glow: 1, alpha: 1, vig: 1 };
 
 /** White to gold to orange as `s` goes 0 to 1. */
 export function heatTint(s: number): number {
@@ -103,8 +111,8 @@ export class ChargeFx {
       .setVisible(true)
       .setPosition(pouch.x + this.jitter.x, pouch.y + this.jitter.y)
       .setTint(hot)
-      .setScale(0.6 + 2.4 * share + 0.5 * throb)
-      .setAlpha(0.3 + 0.65 * share);
+      .setScale((0.6 + 2.4 * share + 0.5 * throb) * SOFT.glow)
+      .setAlpha((0.3 + 0.65 * share) * SOFT.alpha);
     this._core
       .setVisible(true)
       .setPosition(pouch.x + this.jitter.x, pouch.y + this.jitter.y)
@@ -116,7 +124,7 @@ export class ChargeFx {
       const w = view.width * 1.25;
       const h = view.height * 1.25;
       this._vig.setPosition(view.centreX, view.centreY).setDisplaySize(w, h).setTint(hot);
-      this._vig.setAlpha(0.36 * share * share + 0.08 * throb);
+      this._vig.setAlpha((0.36 * share * share + 0.08 * throb) * SOFT.vig);
     }
     // Steam from the muzzle, faster as the pressure rises.
     const gap = (light ? 260 : 180) - 120 * share;

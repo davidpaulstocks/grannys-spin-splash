@@ -87,3 +87,43 @@ export const RING = {
   /** Camera micro-shake intensity at full pressure. */
   camShake: 0.0032,
 } as const;
+
+/**
+ * The refined look of a blast (the owner: the full blast was "too opaque... this big white and orange
+ * line, which doesn't look like shooting"): a translucent water jet behind the creatures, a thin core,
+ * ripples, edge droplets, a short bloom in place of the full-screen flash. `false` brings back the old
+ * solid sheet. Times in ms, alphas 0 to 1.
+ */
+export const BLAST_REFINED = true;
+
+export const REFINED = {
+  /** The jet reaches its far end (pops follow `BLAST.sweepMs`, 170 ms, plus its 30 ms lead). */
+  shootMs: 200,
+  holdMs: 130,
+  fadeMs: 430,
+  /** The jet's body sits just behind the creatures (they are at depth 10); spray in front. */
+  bodyDepth: 9.4,
+  sprayDepth: 11,
+  /** The core's alpha and the share of the jet's top width it spans. */
+  coreAlpha: 0.5,
+  coreWidth: 0.42,
+  /** How much of the blaster's colour washes into the jet (0: pure water blue). */
+  tintMix: 0.18,
+  /** Ripples travelling up, droplets off the edges, foam flecks inside, foam at the crest (a phone: the second number). */
+  ripples: [5, 3],
+  drops: [40, 16],
+  flecks: [20, 8],
+  crest: [10, 5],
+  /** A ripple is never wider than this, px (a wide desktop jet would make whirlpools). */
+  rippleMaxPx: 300,
+  /** The bloom at the muzzle on release, ms and the size it swells to (x its 128 px picture). */
+  bloomMs: 120,
+  bloomScale: 3.2,
+  /** Camera shake of a full release (a phone: the second pair). */
+  shake: [220, 0.009],
+  shakeLow: [140, 0.006],
+  /** The pressure glow on the pouch and the warm screen edges while charging, at most (alpha). */
+  glowAlphaMax: 0.55,
+  glowScaleMax: 2.2,
+  vignetteMax: 0.2,
+} as const;

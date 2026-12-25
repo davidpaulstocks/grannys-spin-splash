@@ -1,10 +1,6 @@
 /**
- * The blast, seen. A full one: a white flash, a geyser that shoots from the launcher to past the top of
- * the screen in a sixth of a second and fans out to 40% of the width, a white core inside it, a spray of
- * droplets racing up it, a crest of foam bursting along its top and falling, a shock ring and a hard
- * camera kick; then a stamp counting the pops ("x12") and the coins they paid ("+340"). A partial one is
- * the same in small: one streak and a big end splash at a quarter, a fan of five streaks past half.
- * Pooled droplets and foam; the sheet and streaks are a few pictures made per blast and freed after it.
+ * The blast, seen: with `BLAST_REFINED` a translucent water jet (`RefinedBlast.ts`), else the old solid
+ * white sheet; a full one ends in a stamp counting the pops ("x12") and the coins they paid ("+340").
  */
 
 import Phaser from 'phaser';
@@ -12,8 +8,10 @@ import Phaser from 'phaser';
 import { lightFx } from '../../../systems/lightFx';
 import { FONT_FAMILY } from '../../../utils/typography';
 import { view } from '../../../utils/view';
+import { BLAST_REFINED } from './charge.data';
 import { CHG } from './chargeArt';
 import type { BlastShape, Pt } from './chargeRules';
+import { RefinedBlast } from './RefinedBlast';
 
 const SHEET_DEPTH = 50;
 const SPRAY_DEPTH = 51;
@@ -32,17 +30,24 @@ export class BlastFx {
   private _sum: Phaser.GameObjects.Text | null = null;
   private _pops = 0;
   private _gold = 0;
+  private readonly _refined: RefinedBlast | null;
 
   constructor(private readonly _scene: Phaser.Scene) {
+    this._refined = BLAST_REFINED ? new RefinedBlast(_scene) : null;
     const low = lightFx();
-    for (let i = 0; i < (low ? POOL.dropsLow : POOL.drops); i++)
+    const old = this._refined ? 0 : 1;
+    for (let i = 0; i < old * (low ? POOL.dropsLow : POOL.drops); i++)
       this._drops.push(_scene.add.image(0, 0, CHG.drop).setDepth(SPRAY_DEPTH).setVisible(false));
-    for (let i = 0; i < (low ? POOL.foamLow : POOL.foam); i++)
+    for (let i = 0; i < old * (low ? POOL.foamLow : POOL.foam); i++)
       this._foam.push(_scene.add.image(0, 0, CHG.steam).setDepth(SPRAY_DEPTH).setVisible(false));
   }
 
   /** Plays a blast of shape `s` from `m` along `angle` in the blaster's colour `tint`. */
   play(m: Pt, angle: number, s: BlastShape, tint: number): void {
+    if (this._refined) {
+      this._refined.play(m, angle, s, tint);
+      return void (s.full ? this._startStamp() : this._clearStamp());
+    }
     const sc = this._scene;
     const low = lightFx();
     const rot = angle + Math.PI / 2;
@@ -96,8 +101,7 @@ export class BlastFx {
     sc.time.delayedCall(SHOOT_MS * 0.8, () =>
       this._crest(crest, angle, s.full ? s.halfEnd * 0.9 : s.popRadius, s.full),
     );
-    if (s.full) this._startStamp();
-    else this._clearStamp();
+    void (s.full ? this._startStamp() : this._clearStamp());
   }
 
   /** A pop landed: the stamp counts it and the coins it paid. */
@@ -129,11 +133,7 @@ export class BlastFx {
       .setOrigin(0.5, 1)
       .setRotation(rot)
       .setDepth(SHEET_DEPTH);
-    img
-      .setBlendMode(blend)
-      .setTint(tint)
-      .setAlpha(alpha)
-      .setDisplaySize(w * 0.35, 1);
+    img.setBlendMode(blend).setTint(tint).setAlpha(alpha);
     const sx = (w * 0.35) / img.width;
     const fx = w / img.width;
     const fy = h / img.height;
@@ -293,6 +293,7 @@ export class BlastFx {
 
   destroy(): void {
     this._clearStamp();
+    this._refined?.destroy();
     this._drops.forEach((d) => d.destroy());
     this._foam.forEach((d) => d.destroy());
   }
