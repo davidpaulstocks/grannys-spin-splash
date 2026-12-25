@@ -14,6 +14,7 @@ import { attachJeopardy } from './jeopardy/attachJeopardy';
 import { attachRush } from './rush/attachRush';
 import { attachBossFinish } from './jeopardy/mercy/BossFinishLook';
 import { attachFirst10 } from './first10/attachFirst10';
+import { attachChargeLesson } from './charge/attachChargeLesson';
 
 /** One watch for the page: each kind of phase is named once a session, not once a world. */
 const still = new StillWatch();
@@ -58,5 +59,6 @@ export function attachBreakthrough(scene: Phaser.Scene): BreakthroughSession {
   attachRush(scene);
   attachBossFinish(scene);
   attachFirst10(scene);
+  attachChargeLesson(scene);
   return session;
 }

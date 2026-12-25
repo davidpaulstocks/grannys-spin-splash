@@ -12,6 +12,7 @@ import { lightFx } from '../../../systems/lightFx';
 import { view } from '../../../utils/view';
 import { CHG } from './chargeArt';
 import { RING } from './charge.data';
+import { CHARGE_TEACH_ON, GHOST_RING } from './chargeLesson.data';
 
 const RING_DEPTH = 71;
 const GLOW_DEPTH = 69.6;
@@ -177,6 +178,18 @@ export class ChargeFx {
       this._pumps = pump + 1;
       this._puff(muzzle.x, muzzle.y - 6, 1.1);
     }
+  }
+
+  /**
+   * A pull is held but the pressure has not begun: the ring waits round the launcher at 0%, faint and
+   * softly pulsing, so a player who keeps holding sees it start to fill (`chargeLesson.data.ts`).
+   */
+  ghost(muzzle: { x: number; y: number }, now: number): void {
+    this._hidePull();
+    this._shown = 0;
+    const pulse = 0.5 + 0.5 * Math.sin((now / GHOST_RING.pulseMs) * Math.PI);
+    const a = CHARGE_TEACH_ON ? GHOST_RING.alpha + GHOST_RING.pulse * pulse : 0;
+    this._ring(muzzle.x, muzzle.y, 0, WHITE, a / 0.35, 1);
   }
 
   /** Nothing pulled and nothing cooling. */

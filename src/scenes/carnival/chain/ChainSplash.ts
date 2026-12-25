@@ -7,6 +7,7 @@
 
 import type Phaser from 'phaser';
 
+import { heldForLesson } from '../charge/packGuard';
 import { payoutSeam } from '../payout/payoutSeam';
 import { first10ChainEnd } from '../first10/first10State';
 import { audioOrchestra } from '../../../audio/AudioOrchestra';
@@ -143,7 +144,7 @@ export class ChainSplash {
     const live = things.filter((h) => {
       const t = creatureOf(h);
       const seen = h.x >= view.left && h.x <= view.right && h.y >= view.top;
-      return t !== null && t.solid && !t.isBoss && seen;
+      return t !== null && t.solid && !t.isBoss && seen && !heldForLesson(t);
     });
     const hit = soaked(r.x, r.y, r.reach, live);
     if (hit.length > 0 && bandReachMul() > 1) perkCue('percussion', r.x, r.y, r.reach);
