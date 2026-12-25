@@ -9,6 +9,7 @@ import {
   setCurrentPhase,
   type PhaseSnapshot,
 } from '../../systems/phaseWatch';
+import { attachBandPower } from './bandpower/attachBandPower';
 import { attachJeopardy } from './jeopardy/attachJeopardy';
 import { attachRush } from './rush/attachRush';
 import { attachBossFinish } from './jeopardy/mercy/BossFinishLook';
@@ -52,7 +53,7 @@ export function attachBreakthrough(scene: Phaser.Scene): BreakthroughSession {
   };
   scene.events.on('update', onUpdate);
   scene.events.once('shutdown', () => scene.events.off('update', onUpdate));
-  attachJeopardy(scene);
+  attachBandPower(scene, attachJeopardy(scene));
   attachRush(scene);
   attachBossFinish(scene);
   return session;

@@ -1,6 +1,7 @@
 /** The pay of one hit as pure rules (unit-tested): the hit's own coins, and how any payment is scaled for the counter. */
 
 import { formatCount } from '../../../utils/formatCount';
+import { bandPayMul } from '../bandpower/perkState';
 import { HIT_PAY } from './hitPay.data';
 
 /** A "+N" keeps its whole digits up to this many characters ("+99,999"), then is compact ("+125K", "+3.4M"). */
@@ -28,7 +29,7 @@ export function scaledPay(
   coinMul: number,
 ): number {
   if (!(gold > 0)) return 0;
-  return Math.max(1, Math.round(gold * payMul * orientation * Math.max(1, coinMul)));
+  return Math.max(1, Math.round(gold * payMul * orientation * Math.max(1, coinMul) * bandPayMul()));
 }
 
 /** The text shown for a payment: what the counter gained, whole up to 99,999 then compact like the purse (nothing for nothing). */

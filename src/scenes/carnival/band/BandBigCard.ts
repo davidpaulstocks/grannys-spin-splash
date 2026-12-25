@@ -18,6 +18,8 @@ import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH } from '../../../utils
 import { PICK_BOLT, PICK_SPARK, PICK_SPOT } from '../pick/pickArt';
 import { LAUNCHER_RAYS, bakeLauncherRays } from '../prize/prizeArt';
 import { singerPicture } from '../win/winKeys';
+import { BANDPOWER_ON } from '../bandpower/bandpower.data';
+import { perkChip } from '../bandpower/LineupBar';
 import { BAND_LOOK, RARITY_GEMS } from './band.data';
 import {
   BAND_PLATE,
@@ -101,6 +103,8 @@ export class BandBigCard {
     this._root.add(this._power(c.power, rowY));
     // The instrument it plays, as a badge astride the top-left corner (the star takes the other).
     this._root.add(this._instrument(c, -w / 2 + 30, -h / 2 + 30));
+    if (BANDPOWER_ON)
+      this._root.add(perkChip(s, c.placeId, w / 2 - 52, picY + this._box / 2 - 40, 34));
     if (c.shiny) {
       this._root.add(s.add.image(w / 2 - 30, -h / 2 + 30, BAND_STAR).setScale(BAKED_SCALE * 1.4));
       // The sheen crosses the card only: a mask the card's shape.

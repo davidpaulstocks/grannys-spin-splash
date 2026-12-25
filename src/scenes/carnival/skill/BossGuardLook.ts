@@ -38,6 +38,7 @@ import { PullHint } from './PullHint';
 import { hintDue } from './pullHintRules';
 import { SHIELD_ART, SHIELD_HH, SHIELD_HW, prepareShieldArt } from './shieldArt';
 import { HINT, SHIELD, SHIELD_CLEAR } from './skill.data';
+import { bandShieldOpenMs } from '../bandpower/perkState';
 
 const DEPTH = 13;
 /** A ricochet's shove: the plate is pushed back (up, toward him) this share of its half-height. */
@@ -235,7 +236,7 @@ export class BossGuardLook {
     if (hard) {
       // A hard throw is still stopped, but knocks the shield aside: the next throw gets past.
       this._knock = 1;
-      this._knockOpenMs = SHIELD.knockOpenMs;
+      this._knockOpenMs = SHIELD.knockOpenMs + bandShieldOpenMs();
     }
     this._jolt = 1;
     this._flashMs = FLASH_MS;

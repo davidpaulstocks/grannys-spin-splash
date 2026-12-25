@@ -31,7 +31,7 @@ import { chooseExit } from './impact/exitRules';
 import { showExit } from './impact/showExit';
 import { impactStrength } from './impact/impactRules';
 import { showImpact } from './impact/showImpact';
-import { askHitFreeze, slowMoAllowed } from './impact/hitFreeze';
+import { askHitFreeze, perfectSlowMs, slowMoAllowed } from './impact/hitFreeze';
 import { afterHit } from './impact/dropRules';
 import { boostOf, finalShareOf, launch, sendOff, soakHit } from './impact/MultiHit';
 import type { TargetField } from './TargetField';
@@ -196,7 +196,7 @@ export class CarnivalHits {
     this._freeze(q === 'bullseye' ? HITSTOP_BIG_MS : HITSTOP_KILL_MS, true);
     if (q === 'bullseye') {
       s.perfects++;
-      if (slowMoAllowed()) s.slowMs = SLOWMO_MS;
+      if (slowMoAllowed()) s.slowMs = perfectSlowMs();
       c.hud.shout('PERFECT!', '#FFC93C', 520);
       c.audio.accent('full');
     }
