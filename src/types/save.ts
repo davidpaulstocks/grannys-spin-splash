@@ -114,6 +114,8 @@ export interface SaveData {
   propBests?: { hoop?: number; duck?: number; seesaw?: number };
   /** The Carnival's band album: the stars (1 to 3) each freed singer was won with, by place id (scenes/carnival/win/album.ts). Absent from older saves; read as none. */
   carnivalFreed?: Record<string, number>;
+  /** The Carnival's line-up: up to three freed singers who stand beside Granny and give their perks (scenes/carnival/bandpower/). Absent: the three most recently freed. */
+  carnivalLineup?: string[];
   /** The Carnival's gold, kept between plays: what the next launcher is bought with (scenes/carnival/shop/). Absent from older saves; read as 0. Apart from `vault`, whose coins were earned in the older games at their prices. */
   carnivalGold?: number;
   /** The economy `carnivalGold` is counted in: absent (1) before every launcher multiplied its gold, 2 since (an older save's gold is scaled up once, scenes/carnival/shop/bankMigration.ts). */

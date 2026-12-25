@@ -13,6 +13,7 @@ import { EntranceDirector } from './orchestra/EntranceDirector';
 import { HumDirector } from './orchestra/HumDirector';
 import { scheduleGuestSolo } from './orchestra/guestSoloPlayer';
 import type { InstrumentPlayer } from './orchestra/instrumentPlayer';
+import type { InstrumentId } from './orchestra/score.types';
 import { CUE_MIN_LEAD_SECONDS, OrchestraCore, type Live } from './orchestra/OrchestraCore';
 import { NoteQueue } from './orchestra/NoteQueue';
 import { OrchestraGraph } from './orchestra/OrchestraGraph';
@@ -243,6 +244,15 @@ export class AudioOrchestra extends OrchestraCore {
     if (!live) return;
     const at = live.ctx.currentTime + CUE_MIN_LEAD_SECONDS;
     playCountdownTick(live.conductor, live.ctx, live.graph, this._clock.step, at, final);
+  }
+
+  /** One note of a guest instrument on the next step (a chord tone from `floor`, or unpitched with `tone` null). */
+  guestNote(instrument: InstrumentId, tone: number | null, gain: number, floor = 67): void {
+    const live = this._live();
+    if (!live) return;
+    const { step, time } = this._at(live);
+    const o = tone === null ? { gain } : { tone, floor, gain };
+    live.conductor.stinger(live.ctx, live.graph, instrument, step, time, o);
   }
 
   /** Notes that have sounded since the last call, for the wall to react to; call once per frame. */

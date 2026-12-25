@@ -8,6 +8,7 @@
 import { swarmCtx } from '../waves/openingSwarm';
 import { SWARM, SWARM_ON } from '../waves/swarm.data';
 import { levelCapBonus, levelReach } from '../level/levelState';
+import { bandReachMul } from '../bandpower/perkState';
 import { CHAIN } from './chain.data';
 
 /** A creature a splash could soak: its centre and hit radius. */
@@ -37,7 +38,7 @@ export interface ChainEnd {
 /** How far a burst creature drawn `size` px across splashes, from its centre, px. */
 export function reachOf(size: number, portrait: boolean): number {
   const base = (size * CHAIN.reachShare + CHAIN.reachPx) * (portrait ? CHAIN.portraitScale : 1);
-  return base * levelReach();
+  return base * levelReach() * bandReachMul();
 }
 
 /** The most pops one shot's chain can reach in an upright or a sideways view. */

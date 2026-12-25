@@ -37,6 +37,8 @@ import { BAND_LOOK } from './band.data';
 import { BandBigCard } from './BandBigCard';
 import { bandCards, bandLayout, freedTotal, type BandCard, type BandLayout } from './bandRules';
 import { drawBandTile } from './BandTile';
+import { BANDPOWER_ON } from '../bandpower/bandpower.data';
+import { LineupBar, lineupRoom } from '../bandpower/LineupBar';
 
 export const BAND_KEY = 'BandScene';
 
@@ -55,6 +57,7 @@ export class BandScene extends Phaser.Scene {
   private _l!: BandLayout;
   private _grid: SwipeGrid | null = null;
   private _big: BandBigCard | null = null;
+  private _lineup: LineupBar | null = null;
   private readonly _popped = new Set<number>();
   private _closed = false;
   private _armAt = 0;
@@ -73,10 +76,12 @@ export class BandScene extends Phaser.Scene {
     fitCameraToLogicalSize(this);
     this._cards = bandCards(saveManager.load());
     this._next = this._cards.findIndex((c) => !c.freed);
-    this._l = bandLayout(
-      view,
-      view.portrait ? TOP_CLEAR_UPRIGHT : TOP_CLEAR_SIDEWAYS,
-      view.portrait ? BOTTOM_CLEAR_UPRIGHT : MENU_EDGE / 2,
+    this._l = lineupRoom(
+      bandLayout(
+        view,
+        view.portrait ? TOP_CLEAR_UPRIGHT : TOP_CLEAR_SIDEWAYS,
+        view.portrait ? BOTTOM_CLEAR_UPRIGHT : MENU_EDGE / 2,
+      ),
     );
     const dim = this.add
       .rectangle(COVER_LEFT, COVER_TOP, COVER_WIDTH, COVER_HEIGHT, COLOUR.ink, BAND_LOOK.dimAlpha)
@@ -86,6 +91,8 @@ export class BandScene extends Phaser.Scene {
     this.tweens.add({ targets: dim, alpha: 1, duration: 220 });
     this._header();
     this._buildGrid();
+    if (BANDPOWER_ON)
+      this._lineup = new LineupBar(this, this._l, this._cards, (c, at) => this._openBig(c, at));
     if (this._next > 0) this._grid?.scrollTo(this._next, false);
     // The finger that opened it is still down: nothing answers until it has let go.
     this.input.enabled = false;
@@ -98,6 +105,7 @@ export class BandScene extends Phaser.Scene {
       this._big = null;
       this._grid?.destroy();
       this._grid = null;
+      this._lineup?.destroy();
     });
   }
 
@@ -158,6 +166,7 @@ export class BandScene extends Phaser.Scene {
   private _tile(i: number): Phaser.GameObjects.Container {
     const c = this._cards[i] as BandCard;
     const tile = drawBandTile(this, c, this._l.grid.tileW, this._l.grid.tileH, i === this._next);
+    this._lineup?.decorate(tile, c, this._l.grid.tileW, this._l.grid.tileH);
     if (!this._popped.has(i)) {
       // The first time a card is built it pops in, one after another.
       this._popped.add(i);
@@ -195,9 +204,14 @@ export class BandScene extends Phaser.Scene {
     const c = this._cards[i];
     if (!c?.freed || this._big) return;
     const p = this.input.activePointer;
-    this._big = new BandBigCard(this, c, this._l.big, { x: p.worldX, y: p.worldY }, () => {
-      this._big = null;
-    });
+    if (!this._lineup) return this._openBig(c, { x: p.worldX, y: p.worldY });
+    const changed = this._lineup.toggle(c, { x: p.worldX, y: p.worldY });
+    for (const id of changed) this._grid?.refresh(this._cards.findIndex((x) => x.placeId === id));
+  }
+
+  private _openBig(c: BandCard, from: { x: number; y: number }): void {
+    if (this._big) return;
+    this._big = new BandBigCard(this, c, this._l.big, from, () => (this._big = null));
   }
 
   /** ESC: the big card goes first, then the screen. */
