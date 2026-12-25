@@ -46,7 +46,11 @@ export function reachOf(size: number, portrait: boolean): number {
 export function maxLinksFor(portrait: boolean): number {
   const base = portrait ? CHAIN.maxLinks.portrait : CHAIN.maxLinks.landscape;
   // The swarm's one extra link (a slow phone keeps the old cap), plus the level's.
-  return (SWARM_ON && !swarmCtx().light ? base + SWARM.capBonus : base) + levelCapBonus() + first10CapBonus();
+  return (
+    (SWARM_ON && !swarmCtx().light ? base + SWARM.capBonus : base) +
+    levelCapBonus() +
+    first10CapBonus()
+  );
 }
 
 /** The creatures a splash of `reach` at (x, y) soaks: every one whose body the ring touches, nearest first. */
