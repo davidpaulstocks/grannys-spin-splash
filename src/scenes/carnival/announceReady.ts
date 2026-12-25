@@ -13,6 +13,7 @@ import { releaseOtherWorlds } from './release/releaseWorlds';
 import { warmCarnival } from './warm/warmUp';
 import { attachWin } from './win/attachWin';
 import { attachProgress } from './progress/attachProgress';
+import { attachPurpose } from './purpose/attachPurpose';
 import { setDebugHook } from '../../utils/debugHook';
 
 export function announceReady(scene: Phaser.Scene): void {
@@ -29,6 +30,7 @@ export function announceReady(scene: Phaser.Scene): void {
   installCarnivalPause(scene);
   attachWin(scene);
   attachProgress(scene);
+  attachPurpose(scene);
   setDebugHook('__carnivalScene', scene);
   // The performance read-out, `__carnivalPerf()`: development and test-link builds only.
   if (import.meta.env.DEV || TEST_LINKS_ENABLED)

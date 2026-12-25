@@ -33,6 +33,8 @@ export interface OpenState {
   glareMs: number;
   /** Times he has been splashed. */
   hits: number;
+  /** The caged singer's close-up between his fling and the corner (`purpose/`), ms: the corner cage, the slam and the first wave wait this much longer. */
+  readonly cageDelayMs: number;
 }
 
 /** Which warning a world gets: the first world's in full, a later world's short, one already seen this session shorter still. */
@@ -41,8 +43,17 @@ export function openKind(worldIndex: number, seenThisSession: boolean): OpenKind
   return worldIndex <= 0 ? 'full' : 'short';
 }
 
-export function newOpen(kind: OpenKind = 'full'): OpenState {
-  return { kind, times: OPEN_TIMES[kind], ms: 0, hurried: false, flinchMs: 0, glareMs: 0, hits: 0 };
+export function newOpen(kind: OpenKind = 'full', cageDelayMs = 0): OpenState {
+  return {
+    kind,
+    times: OPEN_TIMES[kind],
+    ms: 0,
+    hurried: false,
+    flinchMs: 0,
+    glareMs: 0,
+    hits: 0,
+    cageDelayMs,
+  };
 }
 
 /** When each beat after the arrival begins, ms on the warning's clock. */
@@ -149,7 +160,7 @@ export function wavesFromMs(t: OpenTimes): number {
 
 /** True until the first wave may come: no wave is thrown while the warning holds the stage. */
 export function holdsWaves(s: OpenState): boolean {
-  return s.ms < wavesFromMs(s.times);
+  return s.ms < wavesFromMs(s.times) + s.cageDelayMs;
 }
 
 /**
@@ -157,7 +168,7 @@ export function holdsWaves(s: OpenState): boolean {
  * the fling's length to reach its corner, and from then the corner cage is simply there.
  */
 export function arcClockMs(s: OpenState): number {
-  const since = s.ms - beatStarts(s.times).fling;
+  const since = s.ms - beatStarts(s.times).fling - s.cageDelayMs;
   if (since < 0) return 0;
   const fly = s.times.flingMs;
   if (since >= fly) return ARC.dropAtMs + ARC.dropMs + (since - fly);
@@ -171,8 +182,8 @@ export function cageFlightK(s: OpenState): number {
 }
 
 /** What the rig plays from the fling on: the cage slams into its corner, the bars glint, the music and the colour drain. */
-export function afterFlingRows(t: OpenTimes): DramaRow[] {
-  const land = t.flingMs;
+export function afterFlingRows(t: OpenTimes, cageDelayMs = 0): DramaRow[] {
+  const land = t.flingMs + cageDelayMs;
   return [
     { t: land, action: 'slam' },
     { t: land, action: 'hitstop', p: { ms: AFTER_LANDING.hitstopMs } },

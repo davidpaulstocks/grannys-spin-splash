@@ -129,6 +129,18 @@ export class VillainActor {
     for (const c of this._carried) c.setPosition(x, y).setVisible(k < 1);
   }
 
+  /** Where the cage under his arm is on screen now (the close-up takes it from here). */
+  carriedPoint(): { x: number; y: number } {
+    return this.box
+      .getWorldTransformMatrix()
+      .transformPoint(CARRIED.x * this._w, CARRIED.y * this._h);
+  }
+
+  /** The cage under his arm is put away (the close-up draws it from the fling on). */
+  hideCarried(): void {
+    for (const c of this._carried) c.setVisible(false);
+  }
+
   /** His dark shape leaning in over the edge he left by, at `alpha` (0 hides it); `ageMs` makes it sway a little, `out` (0 to 1) draws it back past the edge. */
   shadow(alpha: number, ageMs: number, out: number): void {
     if (!this._shadow) return;
