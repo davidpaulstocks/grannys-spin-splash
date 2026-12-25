@@ -10,6 +10,7 @@ import { setDebugHook } from '../../../utils/debugHook';
 import type { ScenePieces } from '../sceneHosts';
 import { First10, type DeferredOpen } from './First10';
 import { first10Pending } from './first10Gate';
+import { startOpening } from '../opening/startOpening';
 
 interface Parts {
   _placeId: string;
@@ -35,6 +36,7 @@ export function attachFirst10(scene: Phaser.Scene): void {
   s._coldOpen.defer();
   const run = new First10({
     pieces: s._pieces(),
+    story: startOpening(s._pieces()),
     open: () => s._coldOpen,
     stage: () => s._director.stage,
     refill: (n, holdMs) => {

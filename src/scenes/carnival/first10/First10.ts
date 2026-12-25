@@ -41,12 +41,21 @@ export interface DeferredOpen {
   go(): void;
 }
 
+/** The villain from second 0 as this sees it (`OpeningStory`). */
+export interface OpeningPayoff {
+  readonly begun: boolean;
+  readonly released: boolean;
+  payoff(hold: { holdWaves(on: boolean): void }): void;
+}
+
 /** What it reads of the scene. */
 export interface First10Scene {
   readonly pieces: ScenePieces;
   open(): DeferredOpen | null;
   /** Wave 1's beat: its number, what it has thrown of its quota. */
   stage(): { wave: number; phase: string; thrown: number; quota: number };
+  /** The villain from second 0 (`opening/`): when set, wave 1's end plays his payoff instead of the warning. */
+  readonly story?: OpeningPayoff | null;
   /** Throws `n` more of wave 1's own kinds now, counted by the wave (it stays open until they are gone). */
   refill(n: number, holdMs: number): void;
 }
@@ -181,12 +190,21 @@ export class First10 {
       this._villainGone = true;
       return;
     }
+    const story = this._s.story;
+    if (story?.released) {
+      // His payoff has let wave 2 go; the warning itself stays put off for good.
+      this._villainGone = true;
+      return;
+    }
     if (open.deferred) {
       // Wave 1 is over: nothing more is thrown until he has been.
-      if (this._clearedAt !== null) open.holdWaves(true);
+      if (this._clearedAt !== null && !story?.begun) open.holdWaves(true);
       // A level-up's badge on its way into the launcher finishes first (under 1.2 s).
       const due = villainDue(t, this._clearedAt, this._wash.pending > 0, this._levelUpAt);
-      if (due && !levelBadgeUp()) open.go();
+      if (due && !levelBadgeUp() && !story?.begun) {
+        if (story) story.payoff(open);
+        else open.go();
+      }
       return;
     }
     if (!open.holdsWaves) this._villainGone = true;
