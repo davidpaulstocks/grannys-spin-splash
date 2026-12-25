@@ -4,6 +4,7 @@ import type { ArcStage } from './ArcStage';
 import type { CageController } from './CageController';
 import { lockProgress } from './arcRules';
 import type { CarnivalState } from './carnivalState';
+import { openingArcClock } from './opening/openingClock';
 import type { DramaRig } from './rig/DramaRig';
 import { paceFor } from './waves/placePace';
 import { gateLockProgress } from './waves/waveRules';
@@ -35,6 +36,6 @@ export function arcFrame(
     paceFor(arc.placeId).lockAfter,
   );
   p.cage?.update(dt, quiet ? -1 : progress, s.round);
-  arc.update(dt, coldClockMs ?? s.roundMs, arc.broken);
+  arc.update(dt, openingArcClock(s) ?? coldClockMs ?? s.roundMs, arc.broken);
   p.drama?.update(dt * 1000);
 }
