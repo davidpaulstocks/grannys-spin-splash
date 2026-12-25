@@ -1,113 +1,163 @@
 /**
- * The two cards: the whole left and right halves of the screen are the tap zones, each card is the
- * launcher's own painted picture over a soft panel, with its name. Drawn in code over a dim wash;
- * nothing here animates every frame except the rise (a tween), so light mode gets no heavier.
+ * The pick on screen: a dim wash over the slowed world, turning rays in each launcher's rarity colour,
+ * the two cards (`PickCard`), sparkles, a draining bar toward the automatic pick and, on a session's
+ * first pick, a pointing hand. One zone over the whole screen catches every press while the cards are up
+ * (so no press throws or reaches the HUD), and hands it to `PickPresses`, which chooses only on a
+ * deliberate tap on a card after the grace (`pickRules.ts`).
  */
 
 import type Phaser from 'phaser';
 
-import { COLOUR, COLOUR_HEX } from '../../../utils/colour';
-import { textStyle } from '../../../utils/typography';
-import { view } from '../../../utils/view';
-import { launcherDef } from '../launchers/launcherDefs';
-import { nextPictureKey } from '../shop/nextPicture';
+import { BAKED_SCALE } from '../../../utils/bake';
+import { COLOUR } from '../../../utils/colour';
+import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH, view } from '../../../utils/view';
+import { claim, unclaim } from '../controls/schemeTypes';
+import { LAUNCHER_RAYS, bakeLauncherRays } from '../prize/prizeArt';
 import { PICK } from './pick.data';
-import { cardBox, type Side } from './pickRules';
+import { PickCard } from './PickCard';
+import { cardAt, pickLayout, type PickLayout } from './pickLayout';
+import { PickPresses, timeLeftShare, type Side } from './pickRules';
+import { addSparkles, addTapHand, popNew, shatterCard } from './pickFx';
 
 export class PickCards {
+  readonly layout: PickLayout;
+  readonly cards: readonly [PickCard, PickCard];
   private readonly _root: Phaser.GameObjects.Container;
-  /** A press on a half: its pointer id (to claim) and side. */
-  onPress: ((side: Side, pointerId: number) => void) | null = null;
-  private _bar: Phaser.GameObjects.Rectangle | null = null;
-  onRelease: ((pointerId: number) => void) | null = null;
+  private readonly _wash: Phaser.GameObjects.Rectangle;
+  private readonly _rays: Phaser.GameObjects.Image[] = [];
+  private readonly _bar: Phaser.GameObjects.Rectangle;
+  private readonly _barBack: Phaser.GameObjects.Rectangle;
+  private readonly _hand: Phaser.GameObjects.Image | null;
+  private readonly _presses = new PickPresses();
+  private readonly _mine = new Set<number>();
+  private _open = true;
+  /** A deliberate tap chose this side (read by the run each frame). */
+  chosen: Side | null = null;
 
   constructor(
     private readonly _scene: Phaser.Scene,
     ids: readonly [string, string],
+    heldPower: number,
+    withHand: boolean,
+    private readonly _elapsed: () => number,
   ) {
-    const left = view.left;
-    const w = view.width;
-    const midX = left + w / 2;
-    const cy = view.centreY;
-    this._root = _scene.add.container(0, 0).setDepth(PICK.depth);
-    const wash = _scene.add.rectangle(left + w / 2, cy, w, view.height, COLOUR.ink, 0.5);
-    this._root.add(wash);
-    this._half(left, midX, ids[0], 'left');
-    this._half(midX, left + w, ids[1], 'right');
-    this._cue(left, w);
-    this._root.setAlpha(0);
-    _scene.tweens.add({ targets: this._root, alpha: 1, duration: PICK.riseMs, ease: 'Quad.Out' });
-  }
-
-  /** A tiny "TAP ONE" over the cards and a thin bar under them that drains toward the automatic pick. */
-  private _cue(left: number, w: number): void {
-    const s = this._scene;
-    const cx = left + w / 2;
-    const cy = view.centreY;
-    const box = cardBox(view.portrait, w / 2);
-    const half = (box + 110) / 2;
-    const text = s.add
-      .text(cx, cy - half - 14, PICK.cueText, textStyle('menuBody', COLOUR_HEX.cloud, COLOUR_HEX.ink))
-      .setOrigin(0.5, 1);
-    const barW = Math.min(PICK.timerW, w * 0.7);
-    const y = cy + half + PICK.timerGap;
-    const back = s.add.rectangle(cx, y, barW, PICK.timerH, COLOUR.ink, 0.6);
-    this._bar = s.add.rectangle(cx - barW / 2, y, barW, PICK.timerH, COLOUR.sunnyGold, 1).setOrigin(0, 0.5);
-    this._root.add([text, back, this._bar]);
-  }
-
-  /** The timer bar shows `share` (0 to 1) of the wait left. */
-  setLeft(share: number): void {
-    this._bar?.setScale(Math.max(0, Math.min(1, share)), 1);
-  }
-
-  private _half(x0: number, x1: number, id: string, side: Side): void {
-    const s = this._scene;
-    const cx = (x0 + x1) / 2;
-    const cy = view.centreY;
-    const box = cardBox(view.portrait, x1 - x0);
-    const panel = s.add.rectangle(cx, cy, box + 40, box + 110, COLOUR.cloud, 0.92);
-    panel.setStrokeStyle(6, COLOUR.sunnyGold);
-    const key = nextPictureKey(s, id);
-    const pic = s.add.image(cx, cy - 20, key);
-    pic.setScale(box / Math.max(1, pic.width, pic.height));
-    const name = s.add
-      .text(
-        cx,
-        cy + box / 2 + 10,
-        launcherDef(id)?.name ?? '',
-        textStyle('menuBody', COLOUR_HEX.ink, COLOUR_HEX.cloud),
-      )
-      .setOrigin(0.5, 0);
-    name.setWordWrapWidth(box + 30);
-    const zone = s.add.zone((x0 + x1) / 2, cy, x1 - x0, view.height).setInteractive();
-    zone.on('pointerdown', (p: Phaser.Input.Pointer) => this.onPress?.(side, p.id));
-    zone.on('pointerup', (p: Phaser.Input.Pointer) => this.onRelease?.(p.id));
-    this._root.add([panel, pic, name, zone]);
-    // A picture still being fetched is swapped in as it lands (the stand-in until then).
-    s.load.once('complete', () => {
-      if (pic.scene && s.textures.exists(nextPictureKey(s, id))) {
-        pic.setTexture(nextPictureKey(s, id));
-        pic.setScale(box / Math.max(1, pic.width, pic.height));
-      }
-    });
-  }
-
-  /** The cards leave (a short fade), then are destroyed; `done` runs when they are gone. */
-  leave(done: () => void): void {
-    const s = this._scene;
+    const s = _scene;
+    this.layout = pickLayout(view);
+    this._root = s.add.container(0, 0).setDepth(PICK.depth);
+    this._wash = s.add
+      .rectangle(COVER_LEFT, COVER_TOP, COVER_WIDTH, COVER_HEIGHT, COLOUR.ink, PICK.washAlpha)
+      .setOrigin(0, 0)
+      .setAlpha(0);
+    this._root.add(this._wash);
+    bakeLauncherRays(s);
+    const [l, r] = this.layout.cards;
+    this.cards = [
+      new PickCard(s, ids[0], l, 0, heldPower),
+      new PickCard(s, ids[1], r, 1, heldPower),
+    ];
+    for (const c of this.cards) {
+      const ray = s.add.image(c.cx, c.cy, LAUNCHER_RAYS).setTint(c.shine).setAlpha(0);
+      ray.setScale((BAKED_SCALE * Math.max(l.w, l.h) * 1.7) / 440);
+      this._rays.push(ray);
+      this._root.add(ray);
+    }
+    addSparkles(s, this._root, this.cards);
+    this._root.add(this.cards.map((c) => c.root));
+    const t = this.layout.timer;
+    this._barBack = s.add
+      .rectangle(t.x - 3, t.y - 3, t.w + 6, t.h + 6, COLOUR.ink, 0.75)
+      .setOrigin(0, 0);
+    this._bar = s.add.rectangle(t.x, t.y, t.w, t.h, COLOUR.sunnyGold, 1).setOrigin(0, 0);
+    this._barBack.setAlpha(0);
+    this._bar.setAlpha(0);
+    this._root.add([this._barBack, this._bar]);
+    this._hand = withHand ? addTapHand(s, this._root, this.cards) : null;
+    s.tweens.add({ targets: this._wash, alpha: 1, duration: PICK.washMs });
     s.tweens.add({
-      targets: this._root,
+      targets: [...this._rays, this._bar, this._barBack],
+      alpha: 1,
+      duration: PICK.washMs,
+      delay: 120,
+    });
+    this._zone();
+  }
+
+  /** The zone over everything: every press is claimed; only a deliberate tap on a card chooses. */
+  private _zone(): void {
+    const z = this._scene.add
+      .zone(COVER_LEFT, COVER_TOP, COVER_WIDTH, COVER_HEIGHT)
+      .setOrigin(0, 0);
+    z.setInteractive();
+    this._root.add(z);
+    const hit = (p: Phaser.Input.Pointer): 0 | 1 | null =>
+      cardAt(this.layout.cards, p.worldX, p.worldY);
+    z.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      claim(p.id);
+      this._mine.add(p.id);
+      if (!this._open) return;
+      const on = this._presses.down(p.id, this._elapsed(), hit(p));
+      if (on !== null) this.cards[on].press(true);
+    });
+    const up = (p: Phaser.Input.Pointer): void => {
+      if (this._mine.delete(p.id)) unclaim(p.id);
+      if (!this._open) return;
+      const side = this._presses.up(p.id, hit(p));
+      for (const c of this.cards) c.press(false);
+      const held = this._presses.held();
+      if (held !== null) this.cards[held].press(true);
+      if (side) this.chosen = side;
+    };
+    z.on('pointerup', up);
+    z.on('pointerupoutside', up);
+  }
+
+  /** Each frame while open: the bob, the rays' turn and the draining bar. */
+  update(tMs: number): void {
+    for (const c of this.cards) c.idle(tMs);
+    for (let i = 0; i < this._rays.length; i++)
+      this._rays[i].setRotation((tMs / 1000) * (i ? -0.25 : 0.25));
+    const share = timeLeftShare(tMs);
+    this._bar.setScale(share, 1);
+    if (share < 0.25) this._bar.setFillStyle(COLOUR.heatOrange, 1);
+  }
+
+  /**
+   * The pick is made: the chosen card swells and flies to `hands`, the other breaks, the rest fades.
+   * `onFly` runs as it leaves the stage, `onLand` as it reaches her hands (the purchase then).
+   */
+  settle(
+    side: Side,
+    hands: () => { x: number; y: number },
+    onFly: () => void,
+    onLand: () => void,
+  ): void {
+    this._open = false;
+    const i = side === 'left' ? 0 : 1;
+    const card = this.cards[i];
+    shatterCard(this._scene, this._root, this.cards[1 - i]);
+    this._root.bringToTop(card.root);
+    this._hand?.setVisible(false);
+    if (this._hand) this._scene.tweens.killTweensOf(this._hand);
+    const fade = [this._wash, this._bar, this._barBack, ...this._rays];
+    this._scene.tweens.add({
+      targets: fade,
       alpha: 0,
-      duration: PICK.leaveMs,
-      onComplete: () => {
-        this._root.destroy();
-        done();
-      },
+      duration: PICK.swellMs + PICK.flyMs,
+      delay: PICK.swellMs,
+    });
+    this._scene.tweens.add({ targets: this._rays[1 - i], scale: 0, duration: 200 });
+    card.choose(hands, onFly, (at) => {
+      popNew(this._scene, at, card.colour);
+      onLand();
+      this.destroy();
     });
   }
 
   destroy(): void {
+    for (const id of this._mine) unclaim(id);
+    this._mine.clear();
+    this._open = false;
+    for (const c of this.cards) c.destroy();
     this._root.destroy();
   }
 }

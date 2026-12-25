@@ -19,7 +19,7 @@ import { bakeFreedArt } from '../freed/freedArt';
 import type { ScenePieces } from '../sceneHosts';
 import { LAUNCHER_RAYS, bakeLauncherRays, fetchPrizeArt, swapRig } from './prizeArt';
 import { PrizePulse } from './PrizePulse';
-import { heldSpot } from './prizeSpot';
+import { heldSpot, takePickLanding } from './prizeSpot';
 import { stagedShow, type PrizePose, type PrizeStage, type Pt } from './prizeStage';
 import {
   PADLOCK_SHOW,
@@ -163,11 +163,11 @@ export class LauncherPrize {
     this._t = 0;
     this._landed = false;
     this._flown = false;
-    this.onBegin?.(prize.id);
+    const picked = takePickLanding(prize.id); // flown in by the pick's card already: land it, as late art is
     const scene = this._h.scene;
     const key = showcaseKey(prize.id, (k) => scene.textures.exists(k));
-    // Late art: nothing to show, so the launcher is simply in her hands.
-    if (!scene.textures.exists(key)) return this._land(prize);
+    if (!picked) this.onBegin?.(prize.id); // a pick's card needs no present, no pour
+    if (picked || !scene.textures.exists(key)) return this._land(prize, picked);
     const depth = prize.stage?.depth ?? DEPTH;
     this._img.setTexture(key).setVisible(true).setScale(0).setRotation(0).setDepth(depth);
     this._rays

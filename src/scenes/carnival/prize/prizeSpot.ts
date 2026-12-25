@@ -2,6 +2,9 @@
 
 import { PADLOCK_SHOW, PRIZE_SHOW } from './prizeRules';
 
+/** A launcher the pick's card has already flown into her hands (`pick/pickHandoff.ts`). */
+export { takePickLanding } from '../pick/pickHandoff';
+
 interface ViewLike {
   readonly portrait: boolean;
   readonly centreX: number;

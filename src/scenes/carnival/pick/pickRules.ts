@@ -1,12 +1,16 @@
 /**
  * The pure rules of PICK (unit-tested in `tests/unit/pickRules.test.ts`): which two launchers are
- * offered, whether an offer may open now, and which one a press or the clock takes.
+ * offered, whether an offer may open now, which press is a choice, and the world's speed as it ends.
  *
  * The cards are the next two launchers above the best one owned (`shopNextLaunchers`). Taking the left
  * (lower) one leaves the right one as the next offer's left card, so "the one not taken is the left card
  * next time" holds; taking the right (higher) one passes the left by, because the shop never sells a
  * rung below the best one owned (`shopNext.ts`: it would be a downgrade in her hands). Either way the
  * price is the bar's, the lower one's: the player is never charged more for the better card.
+ *
+ * A choice is a deliberate tap (`PickPresses`): a press that BEGINS after the grace, inside a card, and
+ * lets go inside the same card. A press begun earlier (a player tapping at creatures as the cards rose),
+ * a press outside the cards, and a press dragged off a card choose nothing and never hurry the clock.
  */
 
 import { shopNextLaunchers } from '../shop/shopNext';
@@ -41,25 +45,58 @@ export function pickAllowed(c: PickContext): boolean {
   return !(c.boss || c.bossUp || c.cardUp || c.coldOpen || c.finale || c.winMoment);
 }
 
-/** The half of the screen a press at logical `x` is in, given the middle `midX`. */
-export function sideOf(x: number, midX: number): Side {
-  return x < midX ? 'left' : 'right';
-}
-
 /**
- * What a press at `elapsedMs` on `side` decides, or the clock: the side taken and how ('tap' / 'auto'),
- * or null while the choice is still open (a press in the first `ignoreMs` is not a choice).
+ * What decides the pick at `elapsedMs`: a card chosen by a deliberate tap, else the clock (the left card
+ * at `autoMs`), else null while the choice is open.
  */
 export function pickResult(
   elapsedMs: number,
-  press: Side | null,
+  chosen: Side | null,
 ): { side: Side; how: 'tap' | 'auto' } | null {
-  if (press && elapsedMs >= PICK.ignoreMs) return { side: press, how: 'tap' };
+  if (chosen) return { side: chosen, how: 'tap' };
   if (elapsedMs >= PICK.autoMs) return { side: 'left', how: 'auto' };
   return null;
 }
 
-/** The picture box of a card: the design size, never wider than 0.86 of its half of the screen. */
-export function cardBox(portrait: boolean, halfWidth: number): number {
-  return Math.min(portrait ? PICK.boxUpright : PICK.boxSideways, halfWidth * 0.86);
+/** Which card a press is on: 0 left, 1 right, null neither. */
+export type CardHit = 0 | 1 | null;
+
+/** Tracks presses on the cards and says when one is a choice (see the file's note). */
+export class PickPresses {
+  /** Pointer id to the card its press began on, for presses that may still choose. */
+  private readonly _down = new Map<number, 0 | 1>();
+
+  /** A press began at `elapsedMs` (since the cards rose) on `hit`. Returns the card pressed, to show it sink. */
+  down(id: number, elapsedMs: number, hit: CardHit): CardHit {
+    this._down.delete(id);
+    if (elapsedMs < PICK.graceMs || hit === null) return null;
+    this._down.set(id, hit);
+    return hit;
+  }
+
+  /** A press let go on `hit`: the side chosen, or null. */
+  up(id: number, hit: CardHit): Side | null {
+    const began = this._down.get(id);
+    this._down.delete(id);
+    if (began === undefined || began !== hit) return null;
+    return began === 0 ? 'left' : 'right';
+  }
+
+  /** The card a live press is holding down (the first one), or null. */
+  held(): CardHit {
+    for (const c of this._down.values()) return c;
+    return null;
+  }
+}
+
+/** The world's speed `msSinceFlight` after the chosen card began its flight: eased from slow back to full. */
+export function easeOutScale(msSinceFlight: number): number {
+  const k = Math.min(1, Math.max(0, msSinceFlight / PICK.easeOutMs));
+  const e = k * k * (3 - 2 * k);
+  return PICK.slowScale + (1 - PICK.slowScale) * e;
+}
+
+/** The share of the wait left at `elapsedMs` (1 at the rise, 0 at the automatic pick). */
+export function timeLeftShare(elapsedMs: number): number {
+  return Math.max(0, Math.min(1, 1 - elapsedMs / PICK.autoMs));
 }
