@@ -5,6 +5,7 @@
  */
 
 import { audioBus } from '../../../audio/AudioBus';
+import { feelBlast, feelCharge } from '../feel/feelHooks';
 
 const BUS = 'setpiece';
 const WHINE_LO = 180;
@@ -39,6 +40,7 @@ export class ChargeAudio {
 
   /** The whine at charge `share` (it starts on the first call). */
   set(share: number, full: boolean): void {
+    feelCharge(share);
     const e = env();
     if (!e) return;
     const { ctx } = e;
@@ -100,6 +102,7 @@ export class ChargeAudio {
 
   /** The blast: a sub boom falling in pitch, a crack and a long roar of water; `power` 0 to 1. */
   blast(power: number): void {
+    feelBlast(power);
     const e = env();
     if (!e) return;
     const { ctx, dest } = e;
