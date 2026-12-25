@@ -15,6 +15,7 @@ import * as fc from '../../src/systems/funnelCarnival';
 import * as fp from '../../src/systems/funnelPlace';
 import * as fv from '../../src/systems/funnelVerb';
 import * as fr from '../../src/systems/funnelRoad';
+import * as frush from '../../src/scenes/carnival/rush/rushFunnel';
 import { ALIVE_MARKS_S } from '../../src/systems/aliveMarks';
 import { PHASES } from '../../src/systems/phaseWatch';
 
@@ -43,6 +44,13 @@ function verbFunnelCalls(): void {
 function roadFunnelCalls(): void {
   fr.welcomeShown();
   fr.bandCompleted();
+}
+
+/** Every RUSH event name there is (5): the two tagged survival marks for each arm, the first heart lost to a wave bomb. */
+function rushFunnelCalls(): void {
+  frush.resetRushFunnel();
+  for (const arm of ['on', 'off'] as const) for (const s of [60, 180]) frush.rushAlive(arm, s);
+  frush.rushHit();
 }
 
 /** The per-world funnel: four buckets of start, complete and fail, and the first world's waves and bosses. */
@@ -133,6 +141,7 @@ describe('the event names', () => {
     jeopardyFunnelCalls();
     verbFunnelCalls();
     roadFunnelCalls();
+    rushFunnelCalls();
     sessionMarkCalls();
     const names = new Set((measure.mock.calls as string[][]).map((c) => c.join('/')));
     // Each armOf deals once per factor, so the tagged arms of the other side are counted by hand.
