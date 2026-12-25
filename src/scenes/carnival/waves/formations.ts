@@ -12,6 +12,8 @@ import { payOn } from '../launchers/payArm';
 import type { SpawnOptions, TargetField } from '../TargetField';
 import { targetDef } from '../targets.data';
 import { chainOn } from '../verb/verbArms';
+import { activeSwarm } from './openingSwarm';
+import { SWARM } from './swarm.data';
 import {
   SOLO,
   USHER,
@@ -34,11 +36,15 @@ interface Group {
   ushering: boolean;
 }
 
-const groups = new WeakMap<TargetField, Group>();
+/** The groups of a field, newest last: only the newest takes newcomers; every one still coming in is hurried in. */
+const groups = new WeakMap<TargetField, Group[]>();
 
 /** The group a wave brings now: by the launcher in Granny's hands (the save's selected blaster) and the view. */
 export function formationNow(): Formation {
   if (!chainOn()) return SOLO;
+  // A swarm wave: tight crowds of its own size, wherever the launcher would put a row.
+  const sw = activeSwarm();
+  if (sw) return { shape: 'cluster', size: sw.group, spacing: SWARM.spacing };
   return formationFor(launcherIdFor(saveManager.load().selectedGunId, payOn()), view.portrait);
 }
 
@@ -65,7 +71,7 @@ export function formed(
   const f = formationNow();
   const def = targetDef(defId);
   if (f.size <= 1 || !formable(def.kind, def.hp, def.shield)) return field.spawn(defId, opt);
-  const g = groups.get(field);
+  const g = groups.get(field)?.at(-1);
   const lead = g?.leader;
   const open =
     g &&
@@ -76,7 +82,11 @@ export function formed(
     g.members.length < f.size;
   if (!g || !lead || !open) {
     const t = field.spawn(defId, opt);
-    if (t) groups.set(field, { leader: t, members: [t], usherS: 0, ushering: true });
+    if (t)
+      groups.set(field, [
+        ...(groups.get(field) ?? []).filter((o) => o.ushering),
+        { leader: t, members: [t], usherS: 0, ushering: true },
+      ]);
     return t;
   }
   const t = field.spawn(lead.def.id, opt);
@@ -104,8 +114,11 @@ export function formed(
  * one by one was picked off one by one, and never chained).
  */
 export function usherFormations(field: TargetField, dtS: number): void {
-  const g = groups.get(field);
-  if (!g || !g.ushering) return;
+  for (const g of groups.get(field) ?? []) if (g.ushering) usherGroup(field, g, dtS);
+}
+
+/** One group's hurry along its way in (see `usherFormations`). */
+function usherGroup(field: TargetField, g: Group, dtS: number): void {
   const lead = g.leader;
   const live = g.members.filter((t) => t.alive && t.state === 'live');
   const sx = Math.sign(lead.m.vx);

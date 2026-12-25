@@ -10,6 +10,7 @@ import { ART } from './carnivalArt';
 import { CoinFx } from './coins/CoinFx';
 import type { PieceKind } from './purse/goldPieces';
 import { ImpactFx } from './impact/ImpactFx';
+import { bindSwarmLight } from './waves/openingSwarm';
 import { coinArrived } from './music/active';
 import { WaterFx } from './water/WaterFx';
 import { WordStage } from './words/WordStage';
@@ -18,6 +19,9 @@ import { FX_BOSS_BUDGET, FX_FRAME_BUDGET, FrameBudget } from './fxBudget';
 import { DROPLET_CAP, KICK_SHAKE, KICK_SHAKE_BIG, KICK_SHAKE_MS, RING_CAP } from './carnival.data';
 import { keepWord } from './verb/simpleRules';
 import { simpleOn } from './verb/verbArms';
+
+/** The swarm sizes its wall by the session's light mode (a slow phone gets two thirds of the extra creatures and the old chain cap). */
+bindSwarmLight(lightFx);
 
 export class CarnivalFx {
   /** The water bombs' burst, stain and puddle effects. */

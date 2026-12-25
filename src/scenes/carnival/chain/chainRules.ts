@@ -5,6 +5,8 @@
  * bursts when, and when a chain is over. Nothing here is ever a penalty.
  */
 
+import { swarmCtx } from '../waves/openingSwarm';
+import { SWARM, SWARM_ON } from '../waves/swarm.data';
 import { CHAIN } from './chain.data';
 
 /** A creature a splash could soak: its centre and hit radius. */
@@ -38,7 +40,9 @@ export function reachOf(size: number, portrait: boolean): number {
 
 /** The most pops one shot's chain can reach in an upright or a sideways view. */
 export function maxLinksFor(portrait: boolean): number {
-  return portrait ? CHAIN.maxLinks.portrait : CHAIN.maxLinks.landscape;
+  const base = portrait ? CHAIN.maxLinks.portrait : CHAIN.maxLinks.landscape;
+  // The swarm's one extra link; a slow phone keeps the old cap.
+  return SWARM_ON && !swarmCtx().light ? base + SWARM.capBonus : base;
 }
 
 /** The creatures a splash of `reach` at (x, y) soaks: every one whose body the ring touches, nearest first. */

@@ -110,8 +110,8 @@ describe('chain splash: the book', () => {
   });
 
   it('caps a chain at seven sideways and five upright, and a row of that many pops whole', () => {
-    expect(maxLinksFor(false)).toBe(7);
-    expect(maxLinksFor(true)).toBe(5);
+    expect(maxLinksFor(false)).toBe(8);
+    expect(maxLinksFor(true)).toBe(6);
     expect(maxLinksFor(true)).toBeLessThan(maxLinksFor(false));
     for (const portrait of [true, false]) {
       const cap = maxLinksFor(portrait);

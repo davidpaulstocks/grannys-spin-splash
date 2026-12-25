@@ -15,6 +15,7 @@ import { flowBeats } from '../verb/simpleRules';
 import { groupedQuota, groupSchedule } from './formationRules';
 import { DRIVEN } from './placePace.data';
 import { paceFor, waveAt } from './placePace';
+import { swarmFlow } from './openingSwarm';
 import { paceQuota, paceTimeoutMs } from './paceSetup';
 import { themeFor } from './waveRules';
 import { shapeSchedule } from './waveShapes';
@@ -56,11 +57,12 @@ export function paceTimeline(
     beats.push({ ms: t, what: 'wave' });
     const spec = waveSpec(waveAt(0, slot));
     const theme = themeFor(placeId, slot, 0);
-    const quota = groupedQuota(paceQuota(placeId, slot, 0, theme), group);
-    const times = groupSchedule(
-      shapeSchedule(theme.shape, quota, spec.spawnGapMs, slot === 1 ? OPENING_BURST : 0),
-      group,
-    );
+    // The swarm's worlds bring their own bunches and count (`openingSwarm.ts`); the rest follow the launcher's group.
+    const sw = swarmFlow(placeId, slot, 0);
+    const size = sw?.group ?? group;
+    const quota = sw?.quota ?? groupedQuota(paceQuota(placeId, slot, 0, theme), group);
+    const burst = sw ? sw.openBurst : slot === 1 ? OPENING_BURST : 0;
+    const times = groupSchedule(shapeSchedule(theme.shape, quota, spec.spawnGapMs, burst), size);
     let run = (times[times.length - 1] ?? 0) + lagMs;
     const f = featureFor(placeId, slot, 0);
     if (f) {

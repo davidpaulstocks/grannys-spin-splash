@@ -32,6 +32,8 @@ export interface FlowSetup {
   readonly timeoutMs?: number;
   /** How many throws arrive together as one formation (default 1: each by itself). */
   readonly group?: number;
+  /** The swarm: the next throw comes at once whenever fewer than this are alive (default 1: only an empty wall is pulled forward). */
+  readonly minAlive?: number;
   /** The clear, breather and tease lengths, ms (default: the ceremony's; the `simple` arm flows on). */
   readonly beats?: {
     readonly clearMs: number;
@@ -123,10 +125,20 @@ export class WaveFlow {
         this._pending++;
         this._idx++;
       }
-      // An empty wall is pulled toward its next throw: it never stands empty for long.
-      if (alive === 0 && this._pending === 0 && this._idx < this._times.length)
-        this._clock = Math.max(this._clock, (this._times[this._idx] ?? 0) - MAX_EMPTY_MS);
+      // An empty wall is pulled toward its next throw: it never stands empty for long (a swarm's wall, never thin).
+      if (
+        alive < (this.setup.minAlive ?? 1) &&
+        this._pending === 0 &&
+        this._idx < this._times.length
+      )
+        this._clock = Math.max(
+          this._clock,
+          (this._times[this._idx] ?? 0) - (this.setup.minAlive ? 0 : MAX_EMPTY_MS),
+        );
       due = Math.min(this._pending, Math.max(0, room));
+      // A swarm throws whole bunches (a crowd thrown a creature at a time never chains): what does not fit waits.
+      const bunch = this.setup.minAlive ? (this.setup.group ?? 1) : 1;
+      if (bunch > 1 && due < this._pending) due -= due % bunch;
       this._pending -= due;
       this.thrown += due;
       this._since = due > 0 ? 0 : this._since + dtMs;

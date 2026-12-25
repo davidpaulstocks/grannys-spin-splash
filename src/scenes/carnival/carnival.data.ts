@@ -1,5 +1,7 @@
 /** Every number of the carnival prototype (`?verb=carnival`): waves, firing, combo, effects. */
 
+import { SWARM, SWARM_ON } from './waves/swarm.data';
+
 /** A wave's nominal length, ms (the economy model's); a real wave ends when its things are cleared (`waves/`). */
 export const WAVE_MS = 14000;
 export const WAVES_PER_ROUND = 5;
@@ -18,7 +20,7 @@ export const RESULTS_HOLD_MS = 4200;
 export const SUB_BOSS_AT_MS = 4500;
 
 /** Targets alive at once: the director's ceiling for wave 1 and for the last wave. */
-export const MAX_ALIVE_FIRST = 9;
+export const MAX_ALIVE_FIRST = SWARM_ON ? SWARM.maxAliveFirst : 9;
 export const MAX_ALIVE_LAST = 22;
 /** Hard cap on live target objects (pooling and frame cost). */
 export const TARGET_CAP = 28;

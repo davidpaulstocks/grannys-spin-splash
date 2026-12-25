@@ -11,6 +11,7 @@ import { featureFor } from '../setpiece/setPieceRules';
 import { OPENING_PACES, OPENING_WAVE_TIMEOUT_MS, PARADE_WAVE } from './placePace.data';
 import { paceFor } from './placePace';
 import { quotaFor } from './waveRules';
+import { setActiveSwarm, swarmFlow, type SwarmFlow } from './openingSwarm';
 import { WAVE_BEATS, type WaveTheme } from './waveThemes.data';
 
 /** Whether wave `inRound` of lap `round` in `placeId` carries the golden parade. */
@@ -19,7 +20,12 @@ export function isParadeWave(placeId: string, inRound: number, round: number): b
 }
 
 /** Things wave `inRound` throws by its schedule (a feature's own targets come on top). */
-export function paceQuota(placeId: string, inRound: number, round: number, theme: WaveTheme): number {
+export function paceQuota(
+  placeId: string,
+  inRound: number,
+  round: number,
+  theme: WaveTheme,
+): number {
   if (isParadeWave(placeId, inRound, round)) return PARADE_WAVE.fillers;
   return quotaFor(inRound, round, theme, paceFor(placeId).quotaScale);
 }
@@ -31,15 +37,26 @@ export function paceTimeoutMs(placeId: string, inRound: number, round: number): 
   return i >= 0 && i < OPENING_PACES.length ? OPENING_WAVE_TIMEOUT_MS : WAVE_BEATS.timeoutMs;
 }
 
-/** The flow's setup fields that follow the pace: the opening burst and the clock. */
+/** The flow's setup fields that follow the pace: the opening burst and the clock (and, in the swarm worlds, the crowds' size, the count and the wall's floor). */
 export function paceSetup(
   placeId: string,
   inRound: number,
   round: number,
-): { openBurst: number; timeoutMs: number } {
-  return {
+): { openBurst: number; timeoutMs: number } & Partial<
+  Pick<SwarmFlow, 'quota' | 'group' | 'minAlive'>
+> {
+  const sw = swarmFlow(placeId, inRound, round);
+  setActiveSwarm(sw);
+  const base = {
     openBurst: inRound === 1 ? OPENING_BURST : 0,
     timeoutMs: paceTimeoutMs(placeId, inRound, round),
   };
+  if (!sw) return base;
+  return {
+    ...base,
+    openBurst: sw.openBurst,
+    quota: sw.quota,
+    group: sw.group,
+    minAlive: sw.minAlive,
+  };
 }
-

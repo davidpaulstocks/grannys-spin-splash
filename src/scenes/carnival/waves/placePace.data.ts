@@ -86,10 +86,14 @@ export const DRIVEN = {
 /** What the timeline must meet in the first three worlds, ms from the world's first frame. */
 export const PACE_TARGETS = {
   firstPadlockMs: 25000,
-  /** The Garden's boss, driven and slow (`SLOW_CLEAR_LAG_MS`); the Kitchen's and the Workshop's. */
-  bossStartMs: 27000,
+  /**
+   * The Garden's boss, driven and slow (`SLOW_CLEAR_LAG_MS`); the Kitchen's and the Workshop's. Raised
+   * from 27 s and 30 s with SWARM (docs/UPLIFT_2026-12-25.md): a full wall throws about twice the creatures,
+   * so the driven model meets him at about 29 s and 33 s (the plan's gate window is 28 to 42 s).
+   */
+  bossStartMs: 31000,
   bossStartSlowMs: 40000,
-  climbBossStartMs: 30000,
+  climbBossStartMs: 35000,
   climbBossStartSlowMs: 45000,
   /** Worlds four to eight, driven. */
   middleBossStartMs: 42000,

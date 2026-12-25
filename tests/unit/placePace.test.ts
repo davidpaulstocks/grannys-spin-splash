@@ -120,7 +120,7 @@ describe('a driven player in the first three worlds', () => {
       expect(paceTimeline(id, 1).firstWaveMs, id).toBeLessThanOrEqual(PACE_TARGETS.firstTargetMs);
   });
 
-  it('breaks the first padlock in time and meets the boss by 27 s in the Garden, 30 s in the Kitchen and the Workshop', () => {
+  it('breaks the first padlock in time and meets the boss by 31 s in the Garden, 35 s in the Kitchen and the Workshop', () => {
     for (const id of FIRST)
       for (const g of GROUPS) {
         const t = paceTimeline(id, g);

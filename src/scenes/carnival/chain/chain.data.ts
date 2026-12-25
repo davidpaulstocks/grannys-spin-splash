@@ -1,9 +1,11 @@
+import { SWARM, SWARM_ON } from '../waves/swarm.data';
+
 /** Every number of Chain Splash (`?arm=chain:on`): a soaked creature bursts into a splash of its own that soaks the ones beside it. */
 
 export const CHAIN = {
   /** A burst creature's own splash reaches this far from its centre: a share of its size plus a few px. */
   reachShare: 0.7,
-  reachPx: 56,
+  reachPx: SWARM_ON ? SWARM.reachPx : 56,
   /** Upright the creatures are drawn smaller and stand closer: the reach is scaled like them. */
   portraitScale: 0.9,
   /** Each link bursts this long after the one that soaked it, ms: a ripple the eye can follow. */
