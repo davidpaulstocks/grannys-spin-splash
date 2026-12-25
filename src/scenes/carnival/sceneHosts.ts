@@ -32,7 +32,7 @@ import { railAssistTargets } from './rails/railAssist';
 import { isSwooperId } from './rails/swoopRules';
 import { worldNumber } from './jeopardy/jeopardyRules';
 import { activeJeopardy, withJeopardy } from './jeopardy/jeopardyRuntime';
-import { powerTier } from './powerRules';
+import { hostTier } from './level/levelState';
 import type { TargetField } from './TargetField';
 import { worldStarted } from '../../systems/funnelVerb';
 import { view } from '../../utils/view';
@@ -219,7 +219,7 @@ export function fireHost(p: ScenePieces): FireHost {
     },
     runMs: () => p.state.runMs,
     chain: () => p.combo.chain,
-    tier: () => Math.max(p.state.lendTier, powerTier(p.combo.chain, p.state.runMs)),
+    tier: () => hostTier(p.state.lendTier, p.combo.chain, p.state.runMs),
     beforeFirstShot: (x, y) => {
       const f = p.field();
       if (p.state.coldOpenHolds || p.boss() || p.cage()?.active) return;

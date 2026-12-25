@@ -64,8 +64,7 @@ const HIT_OFF_SHARE = 0.4;
 const COUNT_LIFT = 0.7;
 
 export class ChainSplash {
-  private readonly _cap = maxLinksFor(view.portrait);
-  private readonly _book = new ChainBook(this._cap);
+  private readonly _book = new ChainBook(() => maxLinksFor(view.portrait));
   private readonly _watch = new Map<number, Creature>();
   private readonly _bolt: Bolt;
   private _now = 0;
@@ -171,7 +170,7 @@ export class ChainSplash {
     this.best = Math.max(this.best, e.links);
     payoutSeam.chain?.(e.links);
     chainMade(e.links);
-    this.listener?.end(e.links, e.x, e.y, e.links >= this._cap);
+    this.listener?.end(e.links, e.x, e.y, e.links >= maxLinksFor(view.portrait));
     if (e.links < CHAIN.bigFrom) return;
     this._h.fx.kick(false);
     audioOrchestra.accent('combo', Math.min(5, e.links - CHAIN.bigFrom + 1));

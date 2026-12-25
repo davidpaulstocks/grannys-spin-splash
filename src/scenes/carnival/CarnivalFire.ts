@@ -4,7 +4,7 @@ import Phaser from 'phaser';
 
 import { shade } from '../../utils/colour';
 import { BOLT_OVERSHOOT, BOLT_RADIUS, BOLT_SPEED, FIRE_INTERVAL_MS } from './carnival.data';
-import { assistStrength, tierSpec } from './powerRules';
+import { assistStrength, shotSpec } from './level/levelShot';
 import { makeBolts } from './controls/boltPool';
 import { firstHit } from './controls/boltSweep';
 import { settleAim } from './controls/shotAim';
@@ -160,7 +160,7 @@ export class CarnivalFire {
   private _fire(now: number, press: boolean, o: ShotOptions = {}): void {
     if (!press && now < this._nextAt) return;
     if (!press) this.reload.thrown(now);
-    const spec = tierSpec(this._host.tier());
+    const spec = shotSpec(this._host.tier());
     this._nextAt = now + FIRE_INTERVAL_MS * spec.interval;
     // A trebuchet's shot still in its cup from an earlier release goes first, so none is lost or doubled.
     flushHeld(this._bolts, now, this._host.muzzle(), BOLT_OVERSHOOT, (b) =>

@@ -23,7 +23,7 @@ export interface BannerAsk {
 /** How much a banner matters: the boss's and the round's news and the Great Gong first, a lucky shot next, chain words last. */
 export function bannerRank(text: string): number {
   if (/^(BOSS|PHASE|It got away|FREE|GONG)/.test(text)) return 3;
-  if (/^(PERFECT|BIGGER SPLASH|FOUND|WAVE)/.test(text)) return 2;
+  if (/^(PERFECT|BIGGER SPLASH|FOUND|WAVE|LEVEL)/.test(text)) return 2;
   return 1;
 }
 

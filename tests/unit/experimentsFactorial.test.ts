@@ -18,6 +18,7 @@ import * as fr from '../../src/systems/funnelRoad';
 import * as frush from '../../src/scenes/carnival/rush/rushFunnel';
 import { ALIVE_MARKS_S } from '../../src/systems/aliveMarks';
 import { PHASES } from '../../src/systems/phaseWatch';
+import * as fl from '../../src/scenes/carnival/level/levelFunnel';
 
 /** Every jeopardy event name there is (13), for the budget count. */
 function jeopardyFunnelCalls(): void {
@@ -70,6 +71,12 @@ function carnivalPlaceCalls(): void {
     fp.bossFightEnded(id, true);
     fp.firstPlaceBoss(1);
   }
+}
+
+/** The level's names (3): `lvl/3`, `lvl/6`, `lvl/9` (docs/UPLIFT_2026-12-25.md package 2). */
+function levelFunnelCalls(): void {
+  fl.resetLevelFunnel();
+  for (let l = 1; l <= 20; l++) fl.levelReached(l);
 }
 
 /** The PFT pass plan's session names: still, leave and lend. */
@@ -142,6 +149,7 @@ describe('the event names', () => {
     verbFunnelCalls();
     roadFunnelCalls();
     rushFunnelCalls();
+    levelFunnelCalls();
     sessionMarkCalls();
     const names = new Set((measure.mock.calls as string[][]).map((c) => c.join('/')));
     // Each armOf deals once per factor, so the tagged arms of the other side are counted by hand.

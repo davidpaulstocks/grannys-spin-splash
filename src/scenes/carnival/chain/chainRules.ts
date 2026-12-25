@@ -7,6 +7,7 @@
 
 import { swarmCtx } from '../waves/openingSwarm';
 import { SWARM, SWARM_ON } from '../waves/swarm.data';
+import { levelCapBonus, levelReach } from '../level/levelState';
 import { CHAIN } from './chain.data';
 
 /** A creature a splash could soak: its centre and hit radius. */
@@ -35,14 +36,15 @@ export interface ChainEnd {
 
 /** How far a burst creature drawn `size` px across splashes, from its centre, px. */
 export function reachOf(size: number, portrait: boolean): number {
-  return (size * CHAIN.reachShare + CHAIN.reachPx) * (portrait ? CHAIN.portraitScale : 1);
+  const base = (size * CHAIN.reachShare + CHAIN.reachPx) * (portrait ? CHAIN.portraitScale : 1);
+  return base * levelReach();
 }
 
 /** The most pops one shot's chain can reach in an upright or a sideways view. */
 export function maxLinksFor(portrait: boolean): number {
   const base = portrait ? CHAIN.maxLinks.portrait : CHAIN.maxLinks.landscape;
-  // The swarm's one extra link; a slow phone keeps the old cap.
-  return SWARM_ON && !swarmCtx().light ? base + SWARM.capBonus : base;
+  // The swarm's one extra link (a slow phone keeps the old cap), plus the level's.
+  return (SWARM_ON && !swarmCtx().light ? base + SWARM.capBonus : base) + levelCapBonus();
 }
 
 /** The creatures a splash of `reach` at (x, y) soaks: every one whose body the ring touches, nearest first. */
@@ -75,8 +77,8 @@ interface Chain {
 export class ChainBook {
   private _nextChain = 1;
 
-  /** `_cap` is the most links a chain may reach (the view's: `maxLinksFor`). */
-  constructor(private readonly _cap: number = CHAIN.maxLinks.landscape) {}
+  /** `_cap` is the most links a chain may reach (the view's: `maxLinksFor`), or a way to read it as it grows (LEVEL). */
+  constructor(private readonly _cap: number | (() => number) = CHAIN.maxLinks.landscape) {}
 
   private readonly _chains = new Map<number, Chain>();
   private _ripples: Ripple[] = [];
@@ -103,7 +105,7 @@ export class ChainBook {
     c.y = y;
     c.lastAt = now;
     this._chains.set(chain, c);
-    if (c.links < this._cap) {
+    if (c.links < (typeof this._cap === 'number' ? this._cap : this._cap())) {
       this._ripples.push({ at: now + CHAIN.linkDelayMs, x, y, reach, chain });
       c.ripples++;
     }

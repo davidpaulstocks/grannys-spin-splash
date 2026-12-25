@@ -14,6 +14,7 @@ import { targetDef } from '../targets.data';
 import { chainOn } from '../verb/verbArms';
 import { activeSwarm } from './openingSwarm';
 import { SWARM } from './swarm.data';
+import { levelQuota } from '../level/levelState';
 import {
   SOLO,
   USHER,
@@ -55,7 +56,7 @@ export function groupSize(): number {
 
 /** A wave's count when its creatures come in groups (more of them, whole groups); the plain count otherwise. */
 export function groupQuota(quota: number): number {
-  return groupedQuota(quota, groupSize());
+  return groupedQuota(levelQuota(quota), groupSize());
 }
 
 /**

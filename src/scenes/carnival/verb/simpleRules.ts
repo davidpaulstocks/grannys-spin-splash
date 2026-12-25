@@ -14,7 +14,8 @@ const NUMBER = /^[+\-x]\d[\d,]*(\.\d)?[KMBT]?$/;
  * "It got away!" went too (the owner, 2026-12-22: all of the design's cuts): a villain falling off
  * the stage and a cage still locked are pictures, and nothing here needs reading to be played.
  */
-const KEPT_BANNERS = /^FREE/;
+/** LEVEL n stays (docs/UPLIFT_2026-12-25.md package 2): a level-up is the player's own milestone, a number is all it says. */
+const KEPT_BANNERS = /^(FREE|LEVEL \d)/;
 
 /** Whether a floating word still shows when the screen is kept simple. */
 export function keepWord(text: string): boolean {
