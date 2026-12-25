@@ -18,6 +18,8 @@ export interface CarnivalState {
   /** Milliseconds the world stands still (a hit-stop), and the slow-mo that follows a perfect. */
   freezeMs: number;
   slowMs: number;
+  /** The world's speed while a pick holds it slow (0: the usual slow-mo). */
+  slowScale: number;
   lastFreezeAt: number;
   mode: 'play' | 'results';
   live: boolean;
@@ -62,6 +64,7 @@ export function newCarnivalState(): CarnivalState {
     best: 0,
     freezeMs: 0,
     slowMs: 0,
+    slowScale: 0,
     lastFreezeAt: -Infinity,
     mode: 'play',
     live: false,

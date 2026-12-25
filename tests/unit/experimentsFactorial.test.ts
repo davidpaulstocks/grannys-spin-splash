@@ -17,6 +17,7 @@ import * as fv from '../../src/systems/funnelVerb';
 import * as fr from '../../src/systems/funnelRoad';
 import * as frush from '../../src/scenes/carnival/rush/rushFunnel';
 import { ALIVE_MARKS_S } from '../../src/systems/aliveMarks';
+import { pickSettled, resetPickFunnel } from '../../src/scenes/carnival/pick/pickFunnel';
 import { PHASES } from '../../src/systems/phaseWatch';
 import * as fl from '../../src/scenes/carnival/level/levelFunnel';
 
@@ -87,6 +88,9 @@ function sessionMarkCalls(): void {
   }
   fb.lendEvent('start');
   fb.lendEvent('complete');
+  resetPickFunnel();
+  pickSettled('tap');
+  pickSettled('auto');
 }
 
 const SEEDS = 20_000;
