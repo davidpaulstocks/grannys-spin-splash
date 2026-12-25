@@ -95,6 +95,13 @@ export class ControlScheme {
     this._impl.launcherChanged?.();
   }
 
+  /** A press the band strip took became a drag: the scheme reads it as a pull from `anchor`; false when it has no pull. */
+  beginPull(p: Phaser.Input.Pointer, anchor: { x: number; y: number }, downAt: number): boolean {
+    if (!this._impl.begin) return false;
+    this._impl.begin(p, anchor, downAt);
+    return true;
+  }
+
   /** Granny's hands were hit: a shot being readied is dropped. */
   drop(): void {
     this._impl.drop?.();

@@ -15,7 +15,7 @@ import { shoutBanner } from '../words/bannerShout';
 import { CageCloseUp } from './CageCloseUp';
 import { closeUpDelayMs } from './closeUpRules';
 import { BANNER, PURPOSE_ON } from './purpose.data';
-import { holdCage, noteLanded } from './signals';
+import { holdCage, noteBanner, noteLanded } from './signals';
 
 export class CloseUpRun {
   private readonly _view: CageCloseUp;
@@ -59,6 +59,7 @@ export class CloseUpRun {
     noteLanded(scene);
     if (this._kind !== 'full' || placeIndexOf(this._h.placeId) > 0) return;
     shoutBanner(BANNER.text, BANNER.colour, BANNER.ms);
+    noteBanner(scene, scene.time.now);
     const home = cornerCageSpot(this._h.bounds);
     this._hand.show(home.x, home.y + home.h * 0.35);
     // The warning may be over before the hand is: the scene's clock puts it away.
