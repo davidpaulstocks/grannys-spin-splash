@@ -13,6 +13,7 @@ import { RUSH_ALIVE_MARKS_S, RUSH_ON } from './rush.data';
 import { rushArm } from './rushArm';
 import { RushDirector } from './RushDirector';
 import { rushAlive } from './rushFunnel';
+import { calmShooters } from '../shooters/shooterCalm';
 import { marksCrossed } from './rushRules';
 
 let active: RushDirector | null = null;
@@ -26,12 +27,14 @@ export function withRush(base: Hittable[]): Hittable[] {
 /** Holds the rush for `ms` (a pick or a level-up wash): no bomb is thrown meanwhile. */
 export function holdRush(ms: number): void {
   active?.hold(ms);
+  calmShooters(ms, false);
 }
 
 /** A wash or a pick: the bombs in the air are popped (no pay, no heart) and none is thrown for `ms`. */
 export function calmRush(ms: number): void {
   active?.clearBombs();
   active?.hold(ms);
+  calmShooters(ms, true);
 }
 
 /** The rush's live director (debug), or null. */

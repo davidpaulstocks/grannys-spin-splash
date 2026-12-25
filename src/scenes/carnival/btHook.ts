@@ -12,6 +12,7 @@ import {
 import { attachBandPower } from './bandpower/attachBandPower';
 import { attachJeopardy } from './jeopardy/attachJeopardy';
 import { attachRush } from './rush/attachRush';
+import { attachShooters } from './shooters/attachShooters';
 import { attachBossFinish } from './jeopardy/mercy/BossFinishLook';
 import { attachFirst10 } from './first10/attachFirst10';
 
@@ -56,6 +57,7 @@ export function attachBreakthrough(scene: Phaser.Scene): BreakthroughSession {
   scene.events.once('shutdown', () => scene.events.off('update', onUpdate));
   attachBandPower(scene, attachJeopardy(scene));
   attachRush(scene);
+  attachShooters(scene);
   attachBossFinish(scene);
   attachFirst10(scene);
   return session;
