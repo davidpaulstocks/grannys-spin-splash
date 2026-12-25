@@ -33,6 +33,7 @@ import {
   type StripGeom,
 } from './bandStripRules';
 import { rememberFreed, seenFreed } from './bandStripSeen';
+import type { FaceSpot } from '../encore/stripFaces';
 
 const N = MAP_PLACES.length;
 const L = STRIP_LOOK;
@@ -99,6 +100,38 @@ export class BandStripFull {
       asked = true;
     }
     if (asked && !s.load.isLoading()) s.load.start();
+  }
+
+  /** Where the face of place `placeId` is now (the Encore's meter and show, `encore/stripFaces.ts`). */
+  faceOf(placeId: string): FaceSpot | null {
+    const slot = this._slots[MAP_PLACES.findIndex((p) => p.id === placeId)];
+    if (!slot) return null;
+    const b = slot.box;
+    if (b.visible && b.alpha > 0.3)
+      return { x: b.x, y: b.y, size: this._g.face * b.scaleX, shown: !this._hidden };
+    // Beyond the window: the "+N" pill on its side stands in for it.
+    const pill = slot.i < this._base.v ? this._pre.box : this._post.box;
+    return {
+      x: pill.x,
+      y: pill.y,
+      size: this._g.pill * pill.scaleX,
+      shown: pill.visible && !this._hidden,
+    };
+  }
+
+  /** The face of place `placeId` hops (a perk of its musician has just done its work). */
+  hop(placeId: string, scale: number = STRIP_POP.hopScale): void {
+    const slot = this._slots[MAP_PLACES.findIndex((p) => p.id === placeId)];
+    if (!slot || slot.caged) return;
+    this._scene.tweens.killTweensOf(slot.hop);
+    slot.hop.s = 1;
+    this._scene.tweens.add({
+      targets: slot.hop,
+      s: scale,
+      duration: 140,
+      yoyo: true,
+      ease: 'Quad.Out',
+    });
   }
 
   /** The first show's wave up the band (once; wordless). */

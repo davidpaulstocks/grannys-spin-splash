@@ -196,7 +196,7 @@ export class CarnivalHits {
     this._freeze(q === 'bullseye' ? HITSTOP_BIG_MS : HITSTOP_KILL_MS, true);
     if (q === 'bullseye') {
       s.perfects++;
-      if (slowMoAllowed()) s.slowMs = perfectSlowMs();
+      if (slowMoAllowed()) s.slowMs = perfectSlowMs(t.x, t.y);
       c.hud.shout('PERFECT!', '#FFC93C', 520);
       c.audio.accent('full');
     }

@@ -19,7 +19,10 @@ import type { CarnivalHits } from '../CarnivalHits';
 import type { CarnivalState } from '../carnivalState';
 import type { Jeopardy } from '../jeopardy/Jeopardy';
 import type { TargetField } from '../TargetField';
-import { BANDPOWER_ON, LIGHT_STAGE_SIZE, LINEUP_SIZE } from './bandpower.data';
+import { BANDPOWER_ON, BANDPOWER_STAGE_ON, LIGHT_STAGE_SIZE, LINEUP_SIZE } from './bandpower.data';
+import { attachEncore } from '../encore/attachEncore';
+import { perkCue } from '../encore/perkCue';
+import { stripFaces } from '../encore/stripFaces';
 import {
   familyOf,
   freedInOrder,
@@ -65,6 +68,8 @@ export function attachBandPower(scene: Phaser.Scene, jeop: Jeopardy | null): voi
   const lineup = stageOf(lineupOf(save), s._placeId, LINEUP_SIZE);
   const perks = perksFor(lineup);
   setBandPerks(perks);
+  attachEncore(scene, lineup, perks.payMul > 1);
+  if (!BANDPOWER_STAGE_ON) return attachRegen(scene, s, jeop, lineup, perks.regenMs);
   const ids = lineup.slice(0, lightFx() ? LIGHT_STAGE_SIZE : LINEUP_SIZE);
   const joined = new Set(lastStage ? ids.filter((id) => !lastStage?.includes(id)) : []);
   lastStage = ids;
@@ -131,4 +136,44 @@ function joinNewlyFreed() {
   const next = { ...save, carnivalLineup: [...saved, ...fresh].slice(0, LINEUP_SIZE) };
   saveManager.save(next);
   return next;
+}
+
+/** The woodwind's heart coming back, without the stage: it flies in from the woodwind's face in the band strip. */
+function attachRegen(
+  scene: Phaser.Scene,
+  s: Parts,
+  jeop: Jeopardy | null,
+  lineup: readonly string[],
+  regenMs: number,
+): void {
+  const clear = (): void => setBandPerks(null);
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, clear);
+  if (!jeop || regenMs <= 0) return;
+  const wood = lineup.find((id) => familyOf(id) === 'woodwind') ?? '';
+  let regen: RegenState = { ms: 0, hearts: jeop.health.hearts };
+  const tick = (_t: number, delta: number): void => {
+    if (!s.state.live) return;
+    const r = regenStep(
+      regen,
+      Math.min(delta, MAX_STEP_MS),
+      jeop.health.hearts,
+      jeop.health.max,
+      regenMs,
+    );
+    regen = r.state;
+    if (!r.heal || jeop.health.heal() !== 'heart') return;
+    const face = stripFaces()?.faceOf(wood);
+    const at = face ?? { x: view.right - 80, y: view.bottom - 80 };
+    perkCue('woodwind');
+    (jeop as unknown as { _hud: HeartHudLike })._hud.gain(jeop.health.hearts, at.x, at.y);
+    regen = { ms: 0, hearts: jeop.health.hearts };
+  };
+  scene.events.on(Phaser.Scenes.Events.UPDATE, tick);
+  setDebugHook('__bandPowerDebug', {
+    state: () => ({ lineup, regenMs }),
+    regenSoon: () => (regen = { ...regen, ms: regenMs - 100 }),
+  });
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
+    scene.events.off(Phaser.Scenes.Events.UPDATE, tick),
+  );
 }

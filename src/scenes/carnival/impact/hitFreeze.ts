@@ -2,6 +2,7 @@
 
 import { LOW_POWER } from '../../../config';
 import { bandSlowMoMul } from '../bandpower/perkState';
+import { perkCue } from '../encore/perkCue';
 import { SLOWMO_MS } from '../power.data';
 import { askHitFreezeOn, type FreezeClock } from './hitFreezeRules';
 
@@ -13,6 +14,7 @@ export function askHitFreeze(s: FreezeClock, ms: number, nowMs: number): void {
 }
 
 /** The slow-mo after a PERFECT, ms (the band's strings make it longer: `bandpower/`). */
-export function perfectSlowMs(): number {
+export function perfectSlowMs(x?: number, y?: number): number {
+  if (bandSlowMoMul() > 1) perkCue('strings', x, y);
   return SLOWMO_MS * bandSlowMoMul();
 }

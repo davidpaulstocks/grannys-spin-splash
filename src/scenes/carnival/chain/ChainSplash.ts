@@ -16,6 +16,8 @@ import { ART } from '../carnivalArt';
 import type { Bolt, CarnivalFire, Hittable } from '../CarnivalFire';
 import type { CarnivalFx } from '../CarnivalFx';
 import { CHAIN } from './chain.data';
+import { bandReachMul } from '../bandpower/perkState';
+import { perkCue } from '../encore/perkCue';
 import {
   ChainBook,
   linkGold,
@@ -143,6 +145,7 @@ export class ChainSplash {
       return t !== null && t.solid && !t.isBoss && seen;
     });
     const hit = soaked(r.x, r.y, r.reach, live);
+    if (hit.length > 0 && bandReachMul() > 1) perkCue('percussion', r.x, r.y, r.reach);
     this._book.soakedBy(
       r.chain,
       hit.map((s) => s.id),
