@@ -80,6 +80,9 @@ export interface Bolt {
   bounce?: { left: number; dings: number; at: { x: number; y: number } } | null;
   bola?: { bar: number; wrapped: boolean } | null;
   hits: Set<number>;
+  /** Side-wall bounces made this flight, and how many it may make (`wallbounce/`; set at every launch). */
+  walls?: number;
+  wallMax?: number;
   /** The shot as it sat in the pouch or cup at release, for its flight to grow from (absent: no pull). */
   seated?: SeatedLook | undefined;
   /** A two-part rig's shot waiting in the cup until the arm swings back to rest (controls/heldShot.ts). */

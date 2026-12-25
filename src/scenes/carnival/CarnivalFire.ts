@@ -14,7 +14,7 @@ import type { Bolt, Deflect, FireHost, Hittable, ShotOptions } from './controls/
 import type { WaterFx } from './water/WaterFx';
 import { applyLauncher } from './launchers/boltSetup';
 import { hopToNext } from './launchers/flightSteer';
-import { landOnNothing, steerBolt } from './launchers/payloads/payFlight';
+import { landOnNothing, steerBolt } from './wallbounce/wallFlight';
 import { setBandLauncher } from './rig/band/bandLauncher';
 import { LauncherFx } from './launchers/LauncherFx';
 import { launcherInPlay } from './launchers/launcherInPlay';

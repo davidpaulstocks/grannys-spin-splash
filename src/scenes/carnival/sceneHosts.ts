@@ -41,6 +41,7 @@ import type { HintHand } from './FirstHand';
 import { playCharge } from './juice/juiceAudio';
 import { chestSeam } from './chest/chestSeam';
 import { runBlast } from './charge/blastHost';
+import { bankShot } from './wallbounce/bankShot';
 
 /** What the scene lends its hosts: live views of its parts. */
 export interface ScenePieces {
@@ -157,7 +158,7 @@ export function fireHost(p: ScenePieces): FireHost {
   };
   return {
     hittables: things,
-    onHit: (h, b, off, px, py) => routeBolt(p, h, b, off, px, py),
+    onHit: (h, b, off, px, py) => bankShot(p, h, b, () => routeBolt(p, h, b, off, px, py)),
     deflect: (h, b, dx, dy) =>
       shieldDeflect(
         p.boss(),

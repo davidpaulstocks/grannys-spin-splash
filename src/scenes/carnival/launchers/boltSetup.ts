@@ -3,6 +3,7 @@
 import type { Bolt } from '../controls/fire.types';
 import type { LauncherSpec } from './launcher.types';
 import { applyPayload } from './payloads/payloadBolt';
+import { wallMaxFor } from '../wallbounce/wallRules';
 
 /** Hops a power-tier ricochet gives (the tier's own rule, before a launcher's bounces). */
 const TIER_RICOCHETS = 2;
@@ -22,6 +23,9 @@ export function applyLauncher(
   b.splash = l.splash;
   b.puddle = l.puddleS > 0 ? { s: l.puddleS, r: l.puddleR } : null;
   b.shake = l.shake;
+  // Side walls (`wallbounce/`): a fresh count every launch, so a pooled bolt never keeps its last flight's.
+  b.walls = 0;
+  b.wallMax = wallMaxFor(l.id, tier.ricochet, b.fixed);
   // With the `pay` arm on: flight by time, and the four new payloads' traits.
   if (l.pay) applyPayload(b, l);
 }

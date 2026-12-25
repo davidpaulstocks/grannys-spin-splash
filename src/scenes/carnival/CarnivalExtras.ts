@@ -28,6 +28,7 @@ import { chainOn, prizeOn, simpleOn } from './verb/verbArms';
 import { Level } from './level/Level';
 import { LEVEL_ON } from './level/level.data';
 import { Chest } from './chest/Chest';
+import { attachWallBounce } from './wallbounce/attachWallBounce';
 
 /** What the extras watch each frame, read off the scene: the round, the cage's burst. */
 export interface ExtrasView {
@@ -96,6 +97,7 @@ export class CarnivalExtras {
     this._scene = h.scene;
     this._host = h;
     this._pauseHud = new PauseHud(h.scene);
+    attachWallBounce(h.scene, () => h.fire.host.muzzle());
     this.hidden = new Hidden(h);
     this.ball = new Ball(h);
     this.props = propsOn() ? new PropSet(h) : null;
