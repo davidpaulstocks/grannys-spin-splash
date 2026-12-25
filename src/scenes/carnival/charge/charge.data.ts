@@ -49,7 +49,7 @@ export const BLAST = {
   /** The world holds still at a full release, ms (not on a phone). */
   hitStopMs: 90,
   /** An open boss in the way loses this share of his health to a full blast (a partial one, less). */
-  bossShare: 0.3,
+  bossShare: 0.35,
   /** His shield is knocked aside this long, ms. */
   shieldKnockMs: 1500,
   /** The chain may grow by at most this many links from one blast. */

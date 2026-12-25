@@ -136,7 +136,7 @@ export function blastShape(
     halfEnd,
     popRadius,
     streaks: full ? 0 : 1 + 2 * steps,
-    bossShare: BLAST.bossShare * share * share,
+    bossShare: BLAST.bossShare * (full ? 1 : share),
   };
 }
 
