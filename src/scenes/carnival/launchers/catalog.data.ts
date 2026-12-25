@@ -15,6 +15,7 @@
 
 import type { GunRarity } from '../../../entities/gun/gun.types';
 import { COLOUR } from '../../../utils/colour';
+import { LADDER_EXCITING, LADDER_SWAPS, swapTable } from './ladderExciting.data';
 
 /** One tier of the ladder: its rarity in code, its name, and the last launcher in it (1-based). */
 export interface Tier {
@@ -48,7 +49,7 @@ export const NAMED_COLOURS: Readonly<Record<string, number>> = {
   cloud: COLOUR.cloud,
 };
 
-export const CATALOG_TABLE = `
+const BASE_TABLE = `
 shark_soaker | Shark Soaker | sling 1 | bomb - | water | blue cloud pink | -
 bubble_blitz | Bubble Blitz | sling 1 | rapid 3 | bubble | pink blue c8a2ff | -
 squirter | The Squirter | wrist 1 | triple - | water | pink blue gold | -
@@ -140,3 +141,6 @@ supernova | SUPERNOVA | ballista 6 | mega - | glitter | gold pink blue | -
 omega_soaker | OMEGA SOAKER | trebuchet 6 | triple 5 | water | gold 2d4fb5 pink | -
 macaron_blaster | Macaron Blaster | colossus 6 | volley 9 | candy | 9fe3c4 c8a2ff pink | -
 `;
+
+/** The catalogue as played: the base table with the exciting early launchers on the early rungs. */
+export const CATALOG_TABLE = LADDER_EXCITING ? swapTable(BASE_TABLE, LADDER_SWAPS) : BASE_TABLE;

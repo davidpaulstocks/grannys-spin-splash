@@ -144,7 +144,7 @@ describe('the pops model', () => {
 describe('pops a second up the ladder (the strategy’s 15% check)', () => {
   it('breaks for these pairs with the arm off (reported, not bent)', () => {
     expect(drops(false)).toEqual([
-      'rocking_chair_flinger>splashjr',
+      'penguin_popper>splashjr',
       'hydro_blaster>snowball_slinger',
       'popcorn_popper>bowling_ball_blaster',
       'spin_cycle_soaker>teddy_blaster',
@@ -154,8 +154,8 @@ describe('pops a second up the ladder (the strategy’s 15% check)', () => {
       'goal_getter>strike_popper',
       'mega_cannon>castle_crasher',
       'triceratops_tank>banana_blaster',
-      'chicken_egg_blaster>penguin_popper',
-      'penguin_popper>cactus_cannon',
+      'chicken_egg_blaster>rocking_chair_flinger',
+      'rocking_chair_flinger>cactus_cannon',
       'peacock_blaster>coconut_cannon',
       'vine_whipper>pineapple_blaster',
       'jellyfish_jet>scarab_spinner',

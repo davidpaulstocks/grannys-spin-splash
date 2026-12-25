@@ -235,7 +235,7 @@ describe('a bolt flies by time only with the arm on', () => {
       rapid: 'bubble_blitz',
       triple: 'squirter',
       puddle: 'slime_slinger',
-      lobber: 'rocking_chair_flinger',
+      lobber: 'penguin_popper',
       bouncer: 'splashjr',
       piercer: 'paper_plane_launcher',
       wide: 'hydro_blaster',

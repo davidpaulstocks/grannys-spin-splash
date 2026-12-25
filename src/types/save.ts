@@ -118,6 +118,8 @@ export interface SaveData {
   carnivalGold?: number;
   /** The economy `carnivalGold` is counted in: absent (1) before every launcher multiplied its gold, 2 since (an older save's gold is scaled up once, scenes/carnival/shop/bankMigration.ts). */
   carnivalEconomy?: number;
+  /** The launcher order the owned ids were written in: 1 once the exciting early ladder's swaps are applied (scenes/carnival/launchers/ladderExciting.data.ts). Absent from older saves, which are swapped once on read. */
+  carnivalLadder?: number;
   /** Random seed that deals this player's experiment arms (0 until dealt). Absent from older saves; read as 0. */
   experimentSeed: number;
   /** The arm dealt for each experiment, kept for good (systems/experiments.ts). Absent from older saves; the default-merge fills in `{}`. */

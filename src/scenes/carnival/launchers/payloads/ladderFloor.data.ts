@@ -22,7 +22,7 @@ export const LADDER_FLOOR: Readonly<Record<string, FloorLift>> = {
   castle_crasher: { more: 0, splash: 1.5, reload: 0.75 },
   snake_blaster: { more: 2, splash: 1, reload: 0.95 },
   chicken_egg_blaster: { more: 0, splash: 1.5, reload: 0.7 },
-  penguin_popper: { more: 0, splash: 1.05, reload: 1 },
+  rocking_chair_flinger: { more: 0, splash: 1.05, reload: 1 },
   cactus_cannon: { more: 0, splash: 1.45, reload: 1 },
   peacock_blaster: { more: 0, splash: 1, reload: 0.7 },
   coconut_cannon: { more: 2, splash: 1, reload: 0.65 },

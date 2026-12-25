@@ -16,6 +16,7 @@
 
 import { DEFAULT_GRANNY_ID, GRANNY_DEFS } from '../entities/granny/granny.data';
 import { DEFAULT_GUN_ID, GUN_DEFS, RETIRED_GUN_IDS } from '../entities/gun/gun.data';
+import { LADDER_EXCITING, swapOwned } from '../scenes/carnival/launchers/ladderExciting.data';
 import { DEFAULT_PAINT } from '../entities/waterParticle/paints.data';
 import { GIGS_PER_VENUE } from '../entities/world/gigs.data';
 import {
@@ -91,6 +92,10 @@ export class SaveManager {
         // A save with no Concert stamp predates the Concert: it is migrated once, not read as already done.
         concertMigrated: parsed.concertMigrated ?? false,
       };
+      // An older save's launchers trade rungs once, so each keeps the rung it held (the exciting early ladder).
+      if (LADDER_EXCITING && parsed.carnivalLadder === undefined) {
+        Object.assign(merged, swapOwned(merged), { carnivalLadder: 1 });
+      }
       if (parsed.openedPlaces === undefined) {
         merged.openedPlaces = legacyOpenedPlaces(merged.showStars);
       }
@@ -161,6 +166,7 @@ export class SaveManager {
         : {},
       openedPlaces: everything ? MAP_PLACES.map((p) => p.id) : [],
       economyVersion: ECONOMY_VERSION,
+      carnivalLadder: 1,
       purchaseLockShows: 0,
       purchaseLockArmed: false,
       mapCoins: { serial: 0, count: 0, value: 0, taken: [] },
