@@ -10,6 +10,7 @@ import {
   type PhaseSnapshot,
 } from '../../systems/phaseWatch';
 import { attachJeopardy } from './jeopardy/attachJeopardy';
+import { attachRush } from './rush/attachRush';
 import { attachBossFinish } from './jeopardy/mercy/BossFinishLook';
 
 /** One watch for the page: each kind of phase is named once a session, not once a world. */
@@ -52,6 +53,7 @@ export function attachBreakthrough(scene: Phaser.Scene): BreakthroughSession {
   scene.events.on('update', onUpdate);
   scene.events.once('shutdown', () => scene.events.off('update', onUpdate));
   attachJeopardy(scene);
+  attachRush(scene);
   attachBossFinish(scene);
   return session;
 }
