@@ -48,6 +48,8 @@ import { LentBlaster } from './LentBlaster';
 import { markOpenSeen, openSeen } from './openSeen';
 import { VillainActor } from './VillainActor';
 import { formatCount } from '../../../utils/formatCount';
+import { makeCloseUp } from '../purpose/makeCloseUp';
+import type { CloseUpRun } from '../purpose/makeCloseUp';
 
 export interface ColdOpenHost {
   readonly scene: Phaser.Scene;
@@ -84,11 +86,14 @@ export class ColdOpen {
   private _over = false;
   private _gifted = false;
   private _sinceLeftMs = 0;
+  private readonly _closeUp: CloseUpRun | null;
 
   constructor(private readonly _h: ColdOpenHost) {
     const scene = _h.scene;
     const boss = bossRowFor(_h.placeId, _h.state.round);
-    this._s = newOpen(openKind(placeIndexOf(_h.placeId), openSeen(_h.placeId)));
+    const kind = openKind(placeIndexOf(_h.placeId), openSeen(_h.placeId));
+    this._closeUp = makeCloseUp(_h, kind);
+    this._s = newOpen(kind, this._closeUp?.delayMs ?? 0);
     this._actor = new VillainActor(
       scene,
       _h.placeId,
@@ -179,11 +184,12 @@ export class ColdOpen {
     const h = this._h;
     this._lend.update(dtMs);
     if (!holdsWaves(this._s)) this._giftCheck(dtMs);
+    if (this._closeUp && !this._over) this._closeUp.step(this._s, dtMs, this._actor);
     if (this._over) return;
     const ev = stepOpen(this._s, dtMs, this._pressed, h.state.freezeMs > 0);
     this._pressed = false;
     if (ev.landed) this._thud();
-    if (ev.flung) h.drama()?.play(afterFlingRows(this._s.times));
+    if (ev.flung) h.drama()?.play(afterFlingRows(this._s.times, this._s.cageDelayMs));
     if (ev.retreating) h.state.coldOpenHolds = false;
     if (ev.done) return this._end();
     this._paint();
@@ -195,7 +201,7 @@ export class ColdOpen {
     const actor = this._actor;
     actor.place(pose);
     const k = cageFlightK(s);
-    if (k > 0) actor.carryAway(k);
+    if (k > 0 && !this._closeUp) actor.carryAway(k);
     actor.shadow(shadowAlpha(s), s.ms, shadowOut(s));
     this._sunset.setAlpha(sunsetAlpha(s));
     const feet = actor.box.y + (actor.height * pose.scale) / 2;
@@ -235,6 +241,7 @@ export class ColdOpen {
     this._h.state.coldOpenHolds = false;
     this._h.state.lendTier = 0;
     this._lend.destroy();
+    this._closeUp?.destroy();
     this._end();
   }
 }
