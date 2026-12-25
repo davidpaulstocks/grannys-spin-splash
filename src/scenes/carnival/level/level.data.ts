@@ -33,6 +33,18 @@ export const LEVEL_CURVE = {
 /** What a level-up gives, kept for the session (the icon at the bar's end shows the next one). */
 export type LevelGift = 'size' | 'reload' | 'pierce' | 'ricochet' | 'reach';
 
+/** The two or three words the level-up banner shows under "LEVEL n" for what the level gave. */
+export const GIFT_NAME: Readonly<Record<LevelGift, string>> = {
+  size: 'BIGGER SPLASH',
+  reload: 'FASTER THROW',
+  pierce: 'PIERCING SHOT',
+  ricochet: 'BOUNCY SHOT',
+  reach: 'LONGER CHAIN',
+};
+
+/** The bar's fill while a level-up is earned and waiting for an open stage (Mint Green: ready, not lost). */
+export const WAITING_TINT = 0x7fd9a8;
+
 /** The power held at a level: bolt size, reload and hold-fire interval, pass-through, ricochet, chain reach and cap. */
 export interface LevelPower {
   readonly size: number;

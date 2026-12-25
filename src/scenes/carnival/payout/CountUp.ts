@@ -70,7 +70,7 @@ export class CountUp {
     const ceiling = bossBarLayout(view.left, view.right, view.top, view.portrait).rimBottom;
     const cx = (b.left + b.right) / 2;
     const cy = Math.max(
-      ceiling + PLATE_HALF.h + 12,
+      ceiling + PLATE_HALF.h * COUNT_LOOK.stampSwell + 20,
       b.top + (b.bottom - b.top) * COUNT_LOOK.numberAt[view.portrait ? 'portrait' : 'landscape'],
     );
     this._box = scene.add.container(cx, cy).setDepth(COUNT_LOOK.depth).setVisible(false);

@@ -18,6 +18,7 @@ export class PickCards {
   private readonly _root: Phaser.GameObjects.Container;
   /** A press on a half: its pointer id (to claim) and side. */
   onPress: ((side: Side, pointerId: number) => void) | null = null;
+  private _bar: Phaser.GameObjects.Rectangle | null = null;
   onRelease: ((pointerId: number) => void) | null = null;
 
   constructor(
@@ -33,8 +34,31 @@ export class PickCards {
     this._root.add(wash);
     this._half(left, midX, ids[0], 'left');
     this._half(midX, left + w, ids[1], 'right');
+    this._cue(left, w);
     this._root.setAlpha(0);
     _scene.tweens.add({ targets: this._root, alpha: 1, duration: PICK.riseMs, ease: 'Quad.Out' });
+  }
+
+  /** A tiny "TAP ONE" over the cards and a thin bar under them that drains toward the automatic pick. */
+  private _cue(left: number, w: number): void {
+    const s = this._scene;
+    const cx = left + w / 2;
+    const cy = view.centreY;
+    const box = cardBox(view.portrait, w / 2);
+    const half = (box + 110) / 2;
+    const text = s.add
+      .text(cx, cy - half - 14, PICK.cueText, textStyle('menuBody', COLOUR_HEX.cloud, COLOUR_HEX.ink))
+      .setOrigin(0.5, 1);
+    const barW = Math.min(PICK.timerW, w * 0.7);
+    const y = cy + half + PICK.timerGap;
+    const back = s.add.rectangle(cx, y, barW, PICK.timerH, COLOUR.ink, 0.6);
+    this._bar = s.add.rectangle(cx - barW / 2, y, barW, PICK.timerH, COLOUR.sunnyGold, 1).setOrigin(0, 0.5);
+    this._root.add([text, back, this._bar]);
+  }
+
+  /** The timer bar shows `share` (0 to 1) of the wait left. */
+  setLeft(share: number): void {
+    this._bar?.setScale(Math.max(0, Math.min(1, share)), 1);
   }
 
   private _half(x0: number, x1: number, id: string, side: Side): void {

@@ -82,6 +82,11 @@ export class RushDirector {
     this._holdMs = Math.max(this._holdMs, ms);
   }
 
+  /** Pops every bomb in the air with no pay and no heart (a level-up's wash, a pick opening). */
+  clearBombs(): void {
+    this._clearAir();
+  }
+
   /** What the water can reach: the bombs in the air. */
   hittables(): Hittable[] {
     const out: Hittable[] = [];

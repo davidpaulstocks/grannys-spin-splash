@@ -256,6 +256,9 @@ export class ShopPurse implements PurseLink {
       .setScale(pulse)
       .setAlpha(f);
     this._tag.update(dtMs, SPEND.stampMs);
+    // Bank and price reading the same figure say it once: the price tag keeps it.
+    if (this._tag.box.visible && moneyText(this._shown) === moneyText(this._price))
+      this._num.box.setVisible(false);
     if (ready && !s && (this._glintIn -= dtMs) <= 0) {
       this._glintIn = PURSE.glintMs;
       const a = Math.random() * Math.PI * 2;

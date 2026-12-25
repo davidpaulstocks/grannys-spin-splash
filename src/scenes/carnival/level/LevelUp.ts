@@ -7,10 +7,13 @@
 import { lightFx } from '../../../systems/lightFx';
 import { BAKED_SCALE } from '../../../utils/bake';
 import type { ScenePieces } from '../sceneHosts';
+import { calmRush } from '../rush/attachRush';
+import { POLISH_HOLD_S } from '../rush/rush.data';
 import { WaveWash } from '../waves/WaveWash';
-import { LEVEL_BAR, LEVEL_UP } from './level.data';
+import { GIFT_NAME, LEVEL_BAR, LEVEL_UP } from './level.data';
 import { sparkKey } from './levelArt';
 import type { LevelHud } from './LevelHud';
+import { giftOf } from './levelRules';
 
 export class LevelUp {
   private readonly _wash: WaveWash;
@@ -28,8 +31,9 @@ export class LevelUp {
     const s = p.scene;
     const lay = this._hud.layout;
     this._hud.pop();
-    p.hud().shout(`${LEVEL_UP.word} ${level}`, LEVEL_UP.colour, LEVEL_UP.ms);
+    p.hud().shout(`${LEVEL_UP.word} ${level}\n${GIFT_NAME[giftOf(level)]}`, LEVEL_UP.colour, LEVEL_UP.ms);
     p.audio.accent('full', 5);
+    calmRush(POLISH_HOLD_S * 1000 + LEVEL_UP.ms);
     this._wash.start();
     this._throwGift();
     if (lightFx()) return;

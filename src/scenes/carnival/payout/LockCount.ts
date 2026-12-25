@@ -15,18 +15,22 @@ import { COUNT_LOOK, LOCK_COUNT } from './payout.data';
 import { lockShown } from './payoutRules';
 
 const EDGE_PX = 90;
+const POP_MAX = 1.25;
+const EDGE_GAP_PX = 8;
 
 export class LockCount {
   private readonly _num: RollingNumber;
   private readonly _box: Phaser.GameObjects.Container;
   private _t = 0;
   private _step = -1;
+  private readonly _at: { x: number; y: number };
 
   constructor(
     scene: Phaser.Scene,
     private readonly _gold: number,
     at: { readonly x: number; readonly y: number },
   ) {
+    this._at = { x: at.x, y: at.y };
     const x = Math.max(view.left + EDGE_PX, Math.min(view.right - EDGE_PX, at.x));
     const y = Math.max(view.top + EDGE_PX, at.y - LOCK_COUNT.liftPx);
     this._box = scene.add.container(x, y).setDepth(COUNT_LOOK.depth);
@@ -38,6 +42,9 @@ export class LockCount {
   private _set(v: number): void {
     this._num.set(`+${formatCount(v, 7)}`);
     this._num.box.setX(-this._num.width / 2);
+    // Keep the whole number (at its pop swell) inside the screen whatever its length.
+    const half = (this._num.width / 2) * POP_MAX + EDGE_GAP_PX;
+    this._box.setX(Math.max(view.left + half, Math.min(view.right - half, this._at.x)));
   }
 
   /** Per frame; true when it is over. */

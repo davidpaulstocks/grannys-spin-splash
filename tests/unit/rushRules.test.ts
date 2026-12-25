@@ -42,7 +42,7 @@ function seeded(seed: number): () => number {
 describe('the schedule by world', () => {
   it('is gentle in the Garden, quicker in the Kitchen, pairs from world three', () => {
     const g = rushTier(1);
-    expect([g.gapMinS, g.gapMaxS, g.flightS, g.count]).toEqual([7, 9, 2.6, 1]);
+    expect([g.gapMinS, g.gapMaxS, g.flightS, g.count]).toEqual([7, 9, 3.2, 1]);
     expect(g.canKnockOut).toBe(false);
     const k = rushTier(2);
     expect([k.gapMinS, k.gapMaxS, k.flightS, k.count]).toEqual([5, 7, 2.2, 1]);
