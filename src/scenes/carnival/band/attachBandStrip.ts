@@ -16,6 +16,7 @@ import { BAND_STRIP_FULL, STRIP_TOUR } from './bandStrip.data';
 import { BandStripFull } from './BandStripFull';
 import { BandStripTap, type PullTaker } from './BandStripTap';
 import { openBand } from './openBand';
+import { setStripFaces } from '../encore/stripFaces';
 
 export interface StripRun {
   update(dtMs: number, hidden: boolean): void;
@@ -35,6 +36,7 @@ export function attachBandStrip(
     ? new BandStripTap(scene, strip.geom, (at) => openBand(scene, at), taker)
     : null;
   setDebugHook('__bandStripDebug', { tour: () => strip.tour(), state: () => strip.debug });
+  setStripFaces(strip);
   return {
     update(dtMs, hidden) {
       const b = bannerAt(scene);
@@ -44,6 +46,7 @@ export function attachBandStrip(
     },
     destroy() {
       tap?.destroy();
+      setStripFaces(null);
       strip.destroy();
     },
   };

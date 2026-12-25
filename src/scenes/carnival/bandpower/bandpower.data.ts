@@ -12,6 +12,13 @@ import type { InstrumentId } from '../../../audio/orchestra/score.types';
 
 export const BANDPOWER_ON = true;
 
+/**
+ * The musicians standing beside the launcher and tossing drops by themselves: OFF (the owner, 2026-12-25:
+ * "facing the wrong direction, not obviously firing... takes away from the role of the actual player").
+ * The line-up now gives its perks and fires the Encore (`encore/`); true puts the stage helpers back.
+ */
+export const BANDPOWER_STAGE_ON = false;
+
 /** The five families a perk comes from. */
 export type PerkFamily = 'percussion' | 'brass' | 'strings' | 'woodwind' | 'keys';
 
