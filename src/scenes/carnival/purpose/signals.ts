@@ -24,3 +24,15 @@ export function noteLanded(scene: Phaser.Scene): void {
 export function landings(scene: Phaser.Scene): number {
   return landed.get(scene) ?? 0;
 }
+
+const bannered = new WeakMap<Phaser.Scene, number>();
+
+/** The FREE THE BAND! banner went up in this scene at scene time `at` (the band strip tours the band after it). */
+export function noteBanner(scene: Phaser.Scene, at: number): void {
+  bannered.set(scene, at);
+}
+
+/** When the banner went up in this scene (scene time), or null. */
+export function bannerAt(scene: Phaser.Scene): number | null {
+  return bannered.get(scene) ?? null;
+}

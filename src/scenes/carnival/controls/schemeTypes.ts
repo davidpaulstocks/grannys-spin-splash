@@ -1,5 +1,7 @@
 /** What every control scheme looks like to the blaster. */
 
+import type Phaser from 'phaser';
+
 import { PRESS_STALE_MS, pressClock, staleIds } from './pressWatch';
 
 export interface Scheme {
@@ -11,6 +13,8 @@ export interface Scheme {
   drop?(): void;
   /** The watchdog: a press whose pointer has been up for `maxAgeMs` with no release heard is let go (`pressWatch.ts`). */
   watchdog?(now: number, down: (id: number) => boolean, maxAgeMs?: number): void;
+  /** A press another control took (the band strip) became a drag: read it as a pull begun at `anchor` at `downAt`. */
+  begin?(p: Phaser.Input.Pointer, anchor?: { x: number; y: number }, downAt?: number): void;
   /** The launcher in her hands changed: a press under way is read afresh with the new one. */
   launcherChanged?(): void;
   destroy(): void;

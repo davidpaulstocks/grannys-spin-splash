@@ -101,8 +101,9 @@ export const BAND_LOOK = {
   raySpin: 0.25,
   /** The silhouette of a singer not yet freed. */
   shadowTint: 0x14162b,
-  shadowAlpha: 0.78,
-  /** The face of a card not yet freed. */
-  lockedFace: 0x30334f,
+  shadowAlpha: 0.85,
+  /** The face of a card not yet freed, and how see-through the whole card is. */
+  lockedFace: 0x8a8db0,
+  lockedCardAlpha: 0.55,
   depth: { grid: 10, big: 100 },
 } as const;

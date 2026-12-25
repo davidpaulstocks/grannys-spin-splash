@@ -87,7 +87,8 @@ export class MouseControl implements Scheme {
   private _click(at: { x: number; y: number }): void {
     this._help.clicked();
     // With auto-fire a click still throws at once, but never twice within the minimum gap.
-    if (!this._auto.on || clickAllowed(this._scene.time.now, this._last)) this._throw(at, false, true);
+    if (!this._auto.on || clickAllowed(this._scene.time.now, this._last))
+      this._throw(at, false, true);
   }
 
   /** The desktop first-minute help (demonstration shot, mouse-button hint, Space tap; `DesktopHelp.ts`). */
@@ -209,6 +210,11 @@ export class MouseControl implements Scheme {
   /** A hit on the hands drops a drag-back in progress. */
   drop(): void {
     this._sling.drop();
+  }
+
+  /** A press the band strip took became a drag: the sling's pull, as a drag anywhere else is. */
+  begin(p: Phaser.Input.Pointer, anchor?: { x: number; y: number }, downAt?: number): void {
+    this._sling.begin(p, anchor, downAt);
   }
 
   /** The watchdog reaches the press split and the sling's drag-back alike. */

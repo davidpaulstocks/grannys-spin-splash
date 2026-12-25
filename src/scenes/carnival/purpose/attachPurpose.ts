@@ -7,13 +7,14 @@
 
 import Phaser from 'phaser';
 
-import { saveManager } from '../../../systems/SaveManager';
 import { setDebugHook } from '../../../utils/debugHook';
+import { attachBandStrip } from '../band/attachBandStrip';
 import type { ArcStage } from '../ArcStage';
 import type { CageController } from '../CageController';
 import type { CarnivalFx } from '../CarnivalFx';
+import type { CarnivalFire } from '../CarnivalFire';
 import type { CarnivalState } from '../carnivalState';
-import { BandStrip } from './BandStrip';
+import type { WrapUp } from '../win/wrapUp';
 import { CagePips } from './CagePips';
 import { PURPOSE_ON } from './purpose.data';
 import { cageHeld, landings } from './signals';
@@ -26,6 +27,8 @@ interface Parts {
   _cage: CageController | null;
   _boss: unknown;
   _fx: CarnivalFx;
+  _fire?: CarnivalFire;
+  _freed?: WrapUp | null;
 }
 
 const MAX_STEP_MS = 50;
@@ -49,7 +52,7 @@ export function attachPurpose(scene: Phaser.Scene): void {
     },
     () => peek.show('upset'),
   );
-  const band = new BandStrip(scene, saveManager.load(), s._placeId);
+  const band = attachBandStrip(scene, s._placeId, s._fx, () => s._fire?.scheme ?? null);
   let seenLandings = 0;
   const tick = (_t: number, delta: number): void => {
     const dt = Math.min(delta, MAX_STEP_MS);
@@ -60,7 +63,7 @@ export function attachPurpose(scene: Phaser.Scene): void {
     pips.update(dt);
     const c = s._arc?.isCaged ? s._arc.cageCentre() : null;
     peek.update(dt, c ? { x: c.x, y: c.y, h: c.r / 0.55 } : null, away());
-    band.update(dt, s.state.mode === 'results');
+    band.update(dt, s.state.mode === 'results' || (s._freed?.active ?? false));
   };
   scene.events.on(Phaser.Scenes.Events.UPDATE, tick);
   setDebugHook('__purposeDebug', { peek: (m: 'gloat' | 'upset') => peek.show(m) });

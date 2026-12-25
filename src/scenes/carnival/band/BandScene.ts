@@ -1,8 +1,8 @@
 /**
  * The Band screen: Granny's band as a wallet of cards (FREE THE BAND). A dark overlay over the paused
  * game: a back button, a note and "N / 25", and a grid of the 25 singers that scrolls by swiping (4
- * columns upright, 6 sideways). Freed singers are in colour in their rarity's frame; the rest are dark
- * silhouettes with a padlock. A tap on a freed card opens its big card (`BandBigCard.ts`). The cards pop
+ * columns upright, 6 sideways). Freed singers are in colour in their rarity's frame; the rest are see-through
+ * caged silhouettes with a padlock, the next to free in colour behind bars in gold, opened scrolled to it. A tap on a freed card opens its big card (`BandBigCard.ts`). The cards pop
  * in one after another as it opens. No words but names and the count. Registered on demand
  * (`openBand.ts`), never in main.ts.
  */
@@ -58,6 +58,8 @@ export class BandScene extends Phaser.Scene {
   private readonly _popped = new Set<number>();
   private _closed = false;
   private _armAt = 0;
+  /** The next singer to free (the first not yet freed), highlighted as the forward pull; -1 when all are. */
+  private _next = -1;
 
   constructor() {
     super(BAND_KEY);
@@ -70,6 +72,7 @@ export class BandScene extends Phaser.Scene {
     this._popped.clear();
     fitCameraToLogicalSize(this);
     this._cards = bandCards(saveManager.load());
+    this._next = this._cards.findIndex((c) => !c.freed);
     this._l = bandLayout(
       view,
       view.portrait ? TOP_CLEAR_UPRIGHT : TOP_CLEAR_SIDEWAYS,
@@ -83,6 +86,7 @@ export class BandScene extends Phaser.Scene {
     this.tweens.add({ targets: dim, alpha: 1, duration: 220 });
     this._header();
     this._buildGrid();
+    if (this._next > 0) this._grid?.scrollTo(this._next, false);
     // The finger that opened it is still down: nothing answers until it has let go.
     this.input.enabled = false;
     this._armAt = this.time.now + 250;
@@ -153,7 +157,7 @@ export class BandScene extends Phaser.Scene {
 
   private _tile(i: number): Phaser.GameObjects.Container {
     const c = this._cards[i] as BandCard;
-    const tile = drawBandTile(this, c, this._l.grid.tileW, this._l.grid.tileH);
+    const tile = drawBandTile(this, c, this._l.grid.tileW, this._l.grid.tileH, i === this._next);
     if (!this._popped.has(i)) {
       // The first time a card is built it pops in, one after another.
       this._popped.add(i);
