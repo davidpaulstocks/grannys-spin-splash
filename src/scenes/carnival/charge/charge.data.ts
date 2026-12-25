@@ -31,7 +31,7 @@ export const BLAST = {
   /** A bomb's radius on screen for the shapes above, px. */
   bombRadiusPx: 30,
   /** The full blast is this share of the screen's width where it meets the top of the screen. */
-  topWidthShare: 0.4,
+  topWidthShare: 0.65,
   /** The full blast's width as it leaves the launcher, px. */
   baseHalfPx: 46,
   /** How far past the top of the screen the full blast reaches (so the whole height is covered), share of the height. */

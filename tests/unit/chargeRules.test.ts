@@ -113,12 +113,12 @@ describe('shapes', () => {
     expect(f.streaks).toBe(0);
   });
 
-  it('the full blast covers 40% of the width at the top and the whole height', () => {
+  it('the full blast covers 65% of the width at the top and the whole height', () => {
     const rise = 560;
     const f = shape(1, 300, rise);
     expect(f.length).toBeGreaterThan(rise);
-    expect(reachAlong(M.x + 1280 * 0.19, M.y - rise, 0, M, UP, f)).not.toBeNull();
-    expect(reachAlong(M.x + 1280 * 0.26, M.y - rise, 0, M, UP, f)).toBeNull();
+    expect(reachAlong(M.x + 1280 * 0.31, M.y - rise, 0, M, UP, f)).not.toBeNull();
+    expect(reachAlong(M.x + 1280 * 0.40, M.y - rise, 0, M, UP, f)).toBeNull();
   });
 });
 
