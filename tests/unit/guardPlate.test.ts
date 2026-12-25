@@ -14,6 +14,7 @@ import {
   plateAnchor,
   sweepAt,
 } from '../../src/scenes/carnival/skill/guardPlate';
+import { SHIELD_CLEAR } from '../../src/scenes/carnival/skill/skill.data';
 
 /** A phone held upright and a desktop: the stage's sides, the play line and the launcher's muzzle. */
 const SCREENS = [
@@ -65,8 +66,12 @@ describe('the guard plate is held low, never over the face', () => {
             );
             expect(a.y + a.hh).toBeLessThanOrEqual(floor + 1e-6);
             expect(a.y + a.hh).toBeLessThan(s.muzzle.y - 40);
-            // About 70% of his body's width (half-width a quarter of his size), wider than tall.
-            expect(a.hw).toBeGreaterThan(a.hh * 1.5);
+            // A heater shield (SHIELD_CLEAR): a touch taller than wide, never squashed flat;
+            // the old oval plate was much wider than tall.
+            if (SHIELD_CLEAR) {
+              expect(a.hh).toBeGreaterThan(a.hw * 0.95);
+              expect(a.hh).toBeLessThan(a.hw * 1.35);
+            } else expect(a.hw).toBeGreaterThan(a.hh * 1.5);
           }
         }
       }

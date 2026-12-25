@@ -12,6 +12,7 @@ import {
 import type { CarnivalBoss } from '../../src/scenes/carnival/CarnivalBoss';
 import type { Bolt } from '../../src/scenes/carnival/controls/fire.types';
 import { shieldDeflect } from '../../src/scenes/carnival/skill/shieldDeflect';
+import { SHIELD_CLEAR } from '../../src/scenes/carnival/skill/skill.data';
 
 const PHONE = { left: 0, right: 414, top: 0, bottom: 538 };
 const DESK = { left: 0, right: 1280, top: 0, bottom: 490 };
@@ -119,7 +120,7 @@ describe('shield deflect (the hook)', () => {
     };
     return { boss: boss as unknown as CarnivalBoss, calls };
   };
-  const bolt = (kind: 'lob' | 'pull', x = 200) =>
+  const bolt = (kind: 'lob' | 'pull' | 'perfect', x = 200) =>
     ({
       shot: { kind, power: 0.4 },
       x,
@@ -157,12 +158,16 @@ describe('shield deflect (the hook)', () => {
     expect(shieldDeflect(boss, true, fromAbove, 0, -60)).toBe('no');
   });
 
-  it('lets a pulled throw or an open guard through', () => {
+  it('stops a pulled throw too with the clear shield (only a lob without it), and lets an open guard through', () => {
     const a = make(false);
-    expect(shieldDeflect(a.boss, true, bolt('pull'), 0, -260)).toBe('no');
+    expect(shieldDeflect(a.boss, true, bolt('pull'), 0, -260)).toBe(SHIELD_CLEAR ? 'bounce' : 'no');
+    expect(shieldDeflect(make(false).boss, true, bolt('perfect'), 0, -260)).toBe(
+      SHIELD_CLEAR ? 'bounce' : 'no',
+    );
     const b = make(true);
+    expect(shieldDeflect(b.boss, true, bolt('pull'), 0, -260)).toBe('no');
     expect(shieldDeflect(b.boss, true, bolt('lob'), 0, -260)).toBe('no');
-    expect(a.calls.deflect + b.calls.deflect).toBe(0);
+    expect(b.calls.deflect).toBe(0);
   });
 
   it('lets a lob through that misses the plate or falls short of it', () => {

@@ -1,7 +1,7 @@
 /**
  * The blaster's one-line question each frame a bomb flies while a boss is out: does it bounce off his
- * guard plate? Only a quick lob, only while he can be hurt and his guard is up, and only if its path
- * meets the plate held low in front of him (`guardPlate.ts`) on its way to him. Then the bomb is spent
+ * guard plate? Any throw with the clear shield (`SHIELD_CLEAR`; only a quick lob without it), only
+ * while he can be hurt and his guard is up, and only if its path meets the plate held low in front of him (`guardPlate.ts`) on its way to him. Then the bomb is spent
  * there: he takes nothing, nothing is paid, the chain and the miss count are untouched, and the bounce
  * is a picture flying off stage. A lob during a big attack's wind-up still makes him flinch, as a lob
  * on him always did. A lob that passes beside or above the plate flies on to him under the old rules.
@@ -13,6 +13,7 @@ import type { Bolt, Deflect } from '../controls/fire.types';
 import { playBottom } from '../playArea';
 import { skillOn } from './currentShot';
 import { plateContact, ricochet } from './shieldRules';
+import { SHIELD_CLEAR } from './skill.data';
 
 /** The lob comes down onto the plate's face, not its rim: the bounce is shown this share of the way from where its line meets the plate toward the plate's middle height. */
 const FACE_PULL = 0.4;
@@ -34,7 +35,9 @@ export function shieldDeflect(
   dx: number,
   dy: number,
 ): Deflect {
-  if (!boss || !skillOn() || b.shot?.kind !== 'lob') return 'no';
+  if (!boss || !skillOn() || !b.shot) return 'no';
+  // The clear shield stops every throw that meets it; the old plate only quick lobs.
+  if (!SHIELD_CLEAR && b.shot.kind !== 'lob') return 'no';
   if (!boss.vulnerable || boss.atk.open || boss.dmg.quiet) return 'no';
   const plate = boss.dmg.guardPlate();
   if (!plate) return 'no';

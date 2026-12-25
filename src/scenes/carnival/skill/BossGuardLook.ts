@@ -36,7 +36,8 @@ import type { Plate } from './shieldRules';
 import { ShieldRicochet, type BombLook } from './ShieldRicochet';
 import { PullHint } from './PullHint';
 import { hintDue } from './pullHintRules';
-import { HINT } from './skill.data';
+import { SHIELD_ART, SHIELD_HH, SHIELD_HW, prepareShieldArt } from './shieldArt';
+import { HINT, SHIELD, SHIELD_CLEAR } from './skill.data';
 
 const DEPTH = 13;
 /** A ricochet's shove: the plate is pushed back (up, toward him) this share of its half-height. */
@@ -46,7 +47,8 @@ const OPEN_SPEED = 3.2;
 const CLOSE_SPEED = 5;
 const CLANG_MS = 240;
 /** The white flash on a deflect, ms; the tip toward the hit, rad; the lean with the sweep, rad per half-width a second. */
-const FLASH_MS = 90;
+const FLASH_MS = 150;
+const FLASH_ALPHA = 0.6;
 const TIP_RAD = 0.3;
 const LEAN = 0.03;
 /** The launcher's muzzle as the plate's lean sees it: this share down the band below the play line. */
@@ -54,11 +56,18 @@ const MUZZLE_SHARE = 0.55;
 /** Where his body reaches below the play line the plate may follow it down this share of the band. */
 const BELOW_SHARE = 0.3;
 
+/** The picture the guard wears and its baked half-size: the clear shield, or the old oval plate. */
+const ART = SHIELD_CLEAR
+  ? { key: SHIELD_ART.key, hw: SHIELD_HW, hh: SHIELD_HH }
+  : { key: GUARD_ART.plate, hw: PLATE_HW, hh: PLATE_HH };
+
 let hintShown = false;
 
 export class BossGuardLook {
   private readonly _lid: Phaser.GameObjects.Image;
   private readonly _clang: Phaser.GameObjects.Image;
+  /** The flash of a bounce: the same picture filled white over it, fading (it brightens, never blanks). */
+  private readonly _shine: Phaser.GameObjects.Image;
   private _shown = 0;
   private _wasOpen = true;
   private _wobble = 0;
@@ -71,6 +80,9 @@ export class BossGuardLook {
   private _flashMs = 0;
   private _age = 0;
   private _follow = 0;
+  /** The dent of a bounce, 1 just struck, decaying to 0; and how long a hard knock leaves it stopping nothing, ms. */
+  private _dent = 0;
+  private _knockOpenMs = 0;
   /** The plate as it stands on the line of fire this frame, null while his guard is down. */
   private _plate: Plate | null = null;
   private readonly _on = skillOn();
@@ -81,7 +93,13 @@ export class BossGuardLook {
     private readonly _fx: CarnivalFx,
   ) {
     prepareGuardArt(_scene);
-    this._lid = _scene.add.image(0, 0, GUARD_ART.plate).setDepth(DEPTH).setVisible(false);
+    if (SHIELD_CLEAR) prepareShieldArt(_scene);
+    this._lid = _scene.add.image(0, 0, ART.key).setDepth(DEPTH).setVisible(false);
+    this._shine = _scene.add
+      .image(0, 0, ART.key)
+      .setDepth(DEPTH)
+      .setTintFill(0xffffff)
+      .setVisible(false);
     this._clang = _scene.add
       .image(0, 0, GUARD_ART.clang)
       .setDepth(DEPTH + 1)
@@ -112,20 +130,26 @@ export class BossGuardLook {
     this._wobble = Math.max(0, this._wobble - dt * 3.5);
     this._knock = Math.max(0, this._knock - dt * 3);
     this._jolt = Math.max(0, this._jolt - dt * 6);
+    this._dent = Math.max(0, this._dent - dt * 7);
+    this._knockOpenMs = Math.max(0, this._knockOpenMs - dt * 1000);
     this._flashMs = Math.max(0, this._flashMs - dt * 1000);
     this._clangMs = Math.max(0, this._clangMs - dt * 1000);
     this._drawClang();
-    const a = plateAnchor(body, w, line, (view.bottom - line) * BELOW_SHARE);
+    // The clear shield never drops below the play line: there it would stand on the launcher.
+    const below = SHIELD_CLEAR ? 0 : (view.bottom - line) * BELOW_SHARE;
+    const a = plateAnchor(body, w, line, below);
     if (!a) {
       this._plate = null;
       this._lid.setVisible(false);
+      this._shine.setVisible(false);
       return;
     }
     const muzzle = { x: view.centreX, y: line + (view.bottom - line) * MUZZLE_SHARE };
     const want = lineXAt(muzzle, w, a.y) - (a.x + sweepAt(this._age, a.hw));
     this._follow = followStep(this._follow, want, a.hw, dt);
     const held = guardPlate(a, this._age, this._follow);
-    this._plate = covered ? held : null;
+    // Knocked aside by a hard throw, it stops nothing until it swings back.
+    this._plate = covered && this._knockOpenMs <= 0 ? held : null;
     const p = guardPose({
       shown: this._shown,
       wobble: this._wobble,
@@ -135,14 +159,24 @@ export class BossGuardLook {
     });
     const swing = (sweepAt(this._age + 0.05, a.hw) - sweepAt(this._age, a.hw)) / 0.05 / a.hw;
     const k = p.scale;
+    // The dent: a quick squash flat and wide that springs back with a little overshoot.
+    const d = SHIELD_CLEAR ? Math.sin(this._dent * Math.PI) * SHIELD.dent : 0;
     this._lid
       .setVisible(on && this._shown > 0.01 && p.alpha > 0.01)
       .setPosition(held.x + p.dx, held.y + p.dy - this._jolt * JOLT_PUSH * a.hh)
       .setAlpha(p.alpha)
       .setRotation(p.rot + swing * LEAN * this._shown + this._tip * this._jolt * TIP_RAD)
-      .setScale(BAKED_SCALE * (a.hw / PLATE_HW) * k, BAKED_SCALE * (a.hh / PLATE_HH) * k);
-    if (this._flashMs > 0) this._lid.setTintFill(0xffffff);
-    else this._lid.clearTint();
+      .setScale(
+        BAKED_SCALE * (a.hw / ART.hw) * k * (1 + d),
+        BAKED_SCALE * (a.hh / ART.hh) * k * (1 - d),
+      );
+    const f = this._flashMs / FLASH_MS;
+    this._shine
+      .setVisible(this._lid.visible && f > 0)
+      .setPosition(this._lid.x, this._lid.y)
+      .setRotation(this._lid.rotation)
+      .setScale(this._lid.scaleX, this._lid.scaleY)
+      .setAlpha(f * FLASH_ALPHA * p.alpha);
   }
 
   private _drawClang(): void {
@@ -163,7 +197,8 @@ export class BossGuardLook {
       playShotPing(perfect ? 1 : shot.power * 0.7);
       this._fx.ring(px, py, perfect ? 1.9 : 1.2, COLOUR.sunnyGold);
       if (perfect) this._fx.ring(px, py, 2.6, COLOUR.cloud);
-      if (!open) this._knock = 1;
+      // With the clear shield a hard throw only knocks it when it meets it (`deflect`).
+      if (!open && !SHIELD_CLEAR) this._knock = 1;
       return;
     }
     this._lobs++;
@@ -190,19 +225,29 @@ export class BossGuardLook {
     goal: () => { x: number; y: number },
   ): void {
     if (!this._on) return;
+    const shot = currentShot();
+    const hard = SHIELD_CLEAR && !!shot && shot.kind !== 'lob';
     playGuardTink();
-    waterSound.impact('metal', (x - view.centreX) / (view.width / 2), 0.6);
+    if (hard) playShotPing(0.5);
+    waterSound.impact('metal', (x - view.centreX) / (view.width / 2), hard ? 0.9 : 0.6);
     this._wobble = 1;
+    this._dent = 1;
+    if (hard) {
+      // A hard throw is still stopped, but knocks the shield aside: the next throw gets past.
+      this._knock = 1;
+      this._knockOpenMs = SHIELD.knockOpenMs;
+    }
     this._jolt = 1;
     this._flashMs = FLASH_MS;
     this._tip = this._plate ? Math.sign(x - this._plate.x) || 1 : 1;
     this._clangMs = CLANG_MS;
     this._clang.setPosition(x, y);
-    this._fx.ring(x, y, 1.1, COLOUR.sunnyGold);
+    this._fx.ring(x, y, hard ? 1.5 : 1.1, COLOUR.sunnyGold);
+    if (SHIELD_CLEAR) this._fx.ring(x, y, hard ? 1.9 : 1.5, COLOUR.cloud);
     this._fx.splash(x, y, 6, 0.7, COLOUR.sunnyGold);
     this._fx.splash(x, y, 3, 0.5, COLOUR.cloud);
     this._ricochet.launch(look, x, y, out.dx, out.dy, out.flyS);
-    this._lobs++;
+    if (!hard) this._lobs++;
     this._maybeHint(goal);
   }
 
@@ -218,6 +263,7 @@ export class BossGuardLook {
 
   destroy(): void {
     this._lid.destroy();
+    this._shine.destroy();
     this._clang.destroy();
     this._ricochet.destroy();
   }

@@ -87,3 +87,19 @@ export const LOB_BOSS_GOLD = 0.35;
 
 /** The pull hint: after this many lobs on the boss in one fight, the painted hand shows a drag-back once (ever). */
 export const HINT = { afterLobs: 3, loops: 2, teachKey: 'carnivalBossPull' } as const;
+
+/**
+ * The boss's guard as a clear shield (owner, 2026-12-25, on his phone at the Toy Shop: "The shield is
+ * still ambiguous, a weird shape and doesn't deflect or obviously block the projectile you fire"). On:
+ * a classic heater shield held in front of him, and EVERY throw that meets it while his guard is up
+ * bounces off (a pulled one also knocks it aside for `knockOpenMs`, so the next throw gets past). Off:
+ * the wide oval plate that only quick lobs bounced off. docs/CARNIVAL_LEGIBILITY_2026-12-24.md.
+ */
+export const SHIELD_CLEAR = true;
+
+export const SHIELD = {
+  /** A pulled throw that bounces off knocks the shield aside and it stops nothing for this long, ms. */
+  knockOpenMs: 750,
+  /** The dent on a bounce: the shield squashes this share flat (and as much wider) and springs back. */
+  dent: 0.16,
+} as const;

@@ -12,6 +12,7 @@
  */
 
 import type { Plate } from './shieldRules';
+import { SHIELD_CLEAR } from './skill.data';
 
 /** The boss as the plate sees it: his centre, his longest side and his picture's height over that side. */
 export interface PlateBody {
@@ -37,7 +38,7 @@ export interface PlateOverride {
   readonly halfH?: number;
 }
 
-export const GUARD_PLATE = {
+const OVAL_PLATE = {
   /** The plate's middle sits this share of his picture's height down from its top (his belly). */
   belly: 0.62,
   /** Half its width and height, as shares of his size, never under these px. */
@@ -61,6 +62,23 @@ export const GUARD_PLATE = {
   /** The sweep's reach beyond half-width + the lean cap, in half-widths (the gap at its ends). */
   sweepMargin: 0.15,
 } as const;
+
+/**
+ * The clear shield (`SHIELD_CLEAR`): a heater shield a little taller than wide, held a touch lower and
+ * narrower, so it reads as a shield in his hands rather than a flat disc beside him.
+ */
+const HEATER_SHIELD = {
+  ...OVAL_PLATE,
+  belly: 0.6,
+  halfW: 0.165,
+  halfH: 0.19,
+  minHalfW: 30,
+  minHalfH: 34,
+} as const;
+
+export const GUARD_PLATE: Readonly<Record<keyof typeof OVAL_PLATE, number>> = SHIELD_CLEAR
+  ? HEATER_SHIELD
+  : OVAL_PLATE;
 
 /** Per-boss corrections by picture key (empty while the rule fits them all). */
 export const PLATE_OVERRIDES: Readonly<Record<string, PlateOverride>> = {};
@@ -86,15 +104,18 @@ export function plateAnchor(
 ): PlateAnchor | null {
   const G = GUARD_PLATE;
   const h = body.size * Math.max(0.3, Math.min(1, body.aspect));
-  const hw = Math.max(G.minHalfW, body.size * (over.halfW ?? G.halfW));
+  let hw = Math.max(G.minHalfW, body.size * (over.halfW ?? G.halfW));
   let hh = Math.max(G.minHalfH, body.size * (over.halfH ?? G.halfH));
   const top = body.y - h / 2;
   const clearY = w.y + w.r * G.weakRing + G.weakGapPx;
   const floor = Math.max(line - G.lineGap, Math.min(top + h, line + below));
   let y = Math.max(top + h * (over.belly ?? G.belly), clearY + hh);
   if (y + hh > floor) {
-    // Squeezed between his face and the band: thinner first, then no plate at all.
-    hh = Math.max(G.minHalfH, (floor - clearY) / 2);
+    // Squeezed between his face and the band: smaller first (the shield keeps its shape, the oval
+    // only thins), then no plate at all.
+    const fit = Math.max(G.minHalfH, (floor - clearY) / 2);
+    if (SHIELD_CLEAR) hw = Math.max(G.minHalfW, hw * (fit / hh));
+    hh = fit;
     y = clearY + hh;
     if (y + hh > floor + 0.001) return null;
   }
