@@ -1,88 +1,170 @@
 /**
- * A level-up's moment (about 1.2 s; play goes on through it): the bar swells and throws sparks,
- * "LEVEL n" on the stage, the band's `full` accent, the new power's picture flies from the bar to
- * Granny's launcher, and a wash sweeps the wall and pops (and pays) everything on it.
+ * A level-up's moment (about 1.1 s; play goes on through it), with no words (the owner, 2026-12-25:
+ * "less words to show the upgrade: plus and a big number counting up"): the meter's steps flash and
+ * burst and its numeral swells to the new level; the new power's big icon flies up from the meter's
+ * end over turning rays, lands with a ring burst and a climbing chime, "+30%" counts up under it; the
+ * wash runs out from it as a ring of water, popping the wall; then the icon drops into its slot in the
+ * row of powers held. Light mode: no rays, confetti or flash.
  */
 
 import { lightFx } from '../../../systems/lightFx';
 import { BAKED_SCALE } from '../../../utils/bake';
+import { COLOUR } from '../../../utils/colour';
+import { textStyle } from '../../../utils/typography';
+import { view } from '../../../utils/view';
+import { playBottom } from '../playArea';
 import type { ScenePieces } from '../sceneHosts';
 import { calmRush } from '../rush/attachRush';
 import { POLISH_HOLD_S } from '../rush/rush.data';
-import { WaveWash } from '../waves/WaveWash';
-import { GIFT_NAME, LEVEL_BAR, LEVEL_UP } from './level.data';
-import { sparkKey } from './levelArt';
+import { LEVEL_UP } from './level.data';
+import { gainText, giftGain } from './levelGain';
 import type { LevelHud } from './LevelHud';
-import { giftOf } from './levelRules';
+import { giftKey, raysKey } from './levelIconArt';
+import { LevelWash } from './LevelWash';
+
+const DEPTH = 80;
 
 export class LevelUp {
-  private readonly _wash: WaveWash;
+  private readonly _wash: LevelWash;
 
   constructor(
     private readonly _p: ScenePieces,
     private readonly _hud: LevelHud,
   ) {
-    this._wash = new WaveWash(_p);
+    this._wash = new LevelWash(_p);
   }
 
   /** Plays the moment for reaching `level`. */
   play(level: number): void {
     const p = this._p;
     const s = p.scene;
-    const lay = this._hud.layout;
-    this._hud.pop();
-    p.hud().shout(`${LEVEL_UP.word} ${level}\n${GIFT_NAME[giftOf(level)]}`, LEVEL_UP.colour, LEVEL_UP.ms);
-    p.audio.accent('full', 5);
+    const g = giftGain(level);
+    const r = LEVEL_UP.iconR[view.portrait ? 'portrait' : 'landscape'];
+    const from = this._hud.giftPoint();
+    const spot = {
+      x: (view.left + view.right) / 2,
+      y: view.top + (playBottom() - view.top) * LEVEL_UP.spotShare,
+    };
+    this._hud.celebrate(level);
+    p.audio.accent('full');
     calmRush(POLISH_HOLD_S * 1000 + LEVEL_UP.ms);
-    this._wash.start();
-    this._throwGift();
-    if (lightFx()) return;
-    const key = sparkKey(s);
-    const cx = lay.rect.x + lay.rect.w / 2;
-    for (let i = 0; i < LEVEL_UP.sparks; i++) {
-      const a = (i / LEVEL_UP.sparks) * Math.PI * 2;
-      const img = s.add
-        .image(cx + Math.cos(a) * lay.rect.w * 0.3, lay.y, key)
-        .setScale(BAKED_SCALE)
-        .setDepth(LEVEL_BAR.depth + 5);
+    const light = lightFx();
+    const up = LEVEL_UP.flyUpMs;
+    const landAt = up + LEVEL_UP.holdMs;
+
+    const rays = light
+      ? null
+      : s.add
+          .image(spot.x, spot.y, raysKey(s, r * 2.7, LEVEL_UP.rays))
+          .setScale(0)
+          .setDepth(DEPTH);
+    if (rays) {
       s.tweens.add({
-        targets: img,
-        x: img.x + Math.cos(a) * LEVEL_UP.sparkPx,
-        y: img.y + Math.sin(a) * LEVEL_UP.sparkPx * 0.7,
+        targets: rays,
+        scale: BAKED_SCALE,
+        delay: up - 80,
+        duration: 260,
+        ease: 'Back.easeOut',
+      });
+      s.tweens.add({ targets: rays, angle: 50, duration: landAt + 200, ease: 'Linear' });
+      s.tweens.add({
+        targets: rays,
         alpha: 0,
-        duration: 520,
-        ease: 'Quad.easeOut',
-        onComplete: () => img.destroy(),
+        delay: landAt - 60,
+        duration: 220,
+        onComplete: () => rays.destroy(),
       });
     }
-  }
 
-  /** The new power's picture flies from the bar's end to the launcher's muzzle and is gone. */
-  private _throwGift(): void {
-    const s = this._p.scene;
-    const g = this._hud.giftPicture();
-    const m = this._p.fire().host.muzzle();
-    const img = s.add.image(g.x, g.y, g.key).setScale(BAKED_SCALE).setDepth(75);
+    const icon = s.add
+      .image(from.x, from.y, giftKey(s, g.gift, r))
+      .setScale(BAKED_SCALE * 0.32)
+      .setDepth(DEPTH + 1);
     s.tweens.add({
-      targets: img,
-      x: m.x,
-      y: m.y,
-      scale: BAKED_SCALE * 1.8,
-      duration: 650,
-      ease: 'Quad.easeIn',
+      targets: icon,
+      x: spot.x,
+      y: spot.y,
+      scale: BAKED_SCALE,
+      duration: up,
+      ease: 'Back.easeOut',
+      onComplete: () => this._landed(spot, r, level),
+    });
+    s.tweens.add({
+      targets: icon,
+      angle: { from: -14, to: 0 },
+      duration: up,
+      ease: 'Quad.easeOut',
+    });
+
+    const counts = g.value >= LEVEL_UP.countFrom;
+    const big = LEVEL_UP.numberScale;
+    const num = s.add
+      .text(
+        spot.x,
+        spot.y + r + 46,
+        gainText(g, counts ? 0 : 1),
+        textStyle('displayXL', LEVEL_UP.colour, '#1F2138'),
+      )
+      .setOrigin(0.5)
+      .setScale(0)
+      .setDepth(DEPTH + 2);
+    const count = { k: 0 };
+    s.tweens.add({ targets: num, scale: big, delay: up - 40, duration: 200, ease: 'Back.easeOut' });
+    s.tweens.add({
+      targets: count,
+      k: 1,
+      delay: up,
+      duration: counts ? LEVEL_UP.countMs : 1,
+      ease: 'Quad.easeOut',
+      onUpdate: () => num.setText(gainText(g, counts ? count.k : 1)),
       onComplete: () => {
+        num.setText(gainText(g, 1));
         s.tweens.add({
-          targets: img,
-          scale: BAKED_SCALE * 2.6,
-          alpha: 0,
-          duration: 220,
-          onComplete: () => img.destroy(),
+          targets: num,
+          scale: big * 1.2,
+          duration: 110,
+          yoyo: true,
+          ease: 'Quad.easeOut',
         });
       },
     });
+    s.tweens.add({
+      targets: num,
+      alpha: 0,
+      y: num.y - 16,
+      delay: landAt,
+      duration: 220,
+      onComplete: () => num.destroy(),
+    });
+
+    const home = this._hud.rowPoint(g.gift, level);
+    s.tweens.add({
+      targets: icon,
+      x: home.x,
+      y: home.y,
+      scale: BAKED_SCALE * (15 / r),
+      delay: landAt,
+      duration: LEVEL_UP.flyDownMs,
+      ease: 'Quad.easeIn',
+      onComplete: () => {
+        icon.destroy();
+        this._hud.landGift(g.gift, level);
+      },
+    });
+    this._wash.start(spot.x, spot.y, up);
   }
 
-  /** Per frame (world ms): the wash's sweep. */
+  /** The big icon has arrived: a ring burst, confetti (not in light mode) and the chime that climbs with the level. */
+  private _landed(spot: { x: number; y: number }, r: number, level: number): void {
+    const p = this._p;
+    const fx = p.fx();
+    fx.ring(spot.x, spot.y, r / 22, COLOUR.sunnyGold);
+    fx.ring(spot.x, spot.y, r / 34, COLOUR.cloud);
+    p.audio.accent('combo', Math.max(1, Math.min(5, level - 1)));
+    if (!lightFx()) fx.confetti(spot.x, spot.y, LEVEL_UP.confetti);
+  }
+
+  /** Per frame (world ms): the wash's ring. */
   update(dtMs: number): void {
     this._wash.update(dtMs);
   }

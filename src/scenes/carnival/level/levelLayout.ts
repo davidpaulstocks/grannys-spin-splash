@@ -18,6 +18,8 @@ export interface LevelBarLayout {
   readonly fillLeft: number;
   readonly fillW: number;
   readonly iconX: number;
+  /** Whether the next power's icon has room at the end (not on a narrow upright row: the steps need it). */
+  readonly showIcon: boolean;
   readonly y: number;
 }
 
@@ -32,7 +34,7 @@ export function levelBarLayout(v: HudView, slots: number): LevelBarLayout {
   const k = v.portrait ? 'portrait' : 'landscape';
   const h = LEVEL_BAR.h[k];
   const air = LEVEL_BAR.airPx;
-  const badgeR = h / 2 + 6;
+  const badgeR = h / 2 + 9;
   const others = hudRects(v, slots).filter((r) => r.name !== 'hearts');
   const hearts = heartsRect(v, slots);
   const all = [...others.map((r) => r.rect), hearts];
@@ -54,8 +56,55 @@ export function levelBarLayout(v: HudView, slots: number): LevelBarLayout {
   const x = Math.min(maxX - w, Math.max(minX, centre - w / 2));
   const y = top + badgeR;
   const badgeX = x + badgeR;
+  const showIcon = w >= LEVEL_BAR.iconFromW;
   const iconX = x + w - LEVEL_BAR.iconR;
-  const fillLeft = badgeX + badgeR - 4;
-  const fillW = Math.max(20, iconX - LEVEL_BAR.iconR - 4 - fillLeft);
-  return { rect: { x, y: top, w, h: badgeR * 2 }, badgeX, badgeR, fillLeft, fillW, iconX, y };
+  const fillLeft = badgeX + badgeR + 6;
+  const fillEnd = showIcon ? iconX - LEVEL_BAR.iconR - 6 : x + w - 8;
+  const fillW = Math.max(20, fillEnd - fillLeft);
+  const rect = { x, y: top, w, h: badgeR * 2 };
+  return { rect, badgeX, badgeR, fillLeft, fillW, iconX, showIcon, y };
+}
+
+/** One step of the meter: its centre x and width (all share the bar's y and the segment height). */
+export interface SegmentSpan {
+  readonly x: number;
+  readonly w: number;
+}
+
+/** The meter's `LEVEL_BAR.segments` steps, evenly across the fill's span with a gap between each. */
+export function segmentSpans(L: LevelBarLayout): SegmentSpan[] {
+  const n = LEVEL_BAR.segments;
+  const gap = LEVEL_BAR.segGapPx;
+  const w = (L.fillW - gap * (n - 1)) / n;
+  return Array.from({ length: n }, (_, i) => ({ x: L.fillLeft + w / 2 + i * (w + gap), w }));
+}
+
+/** The segments' height: a little under the bar's. */
+export function segmentHeight(L: LevelBarLayout): number {
+  return Math.round(L.rect.h * 0.52);
+}
+
+/** The row's icon radius and gap for this bar (narrower on an upright row). */
+export function giftRowSize(L: LevelBarLayout): { r: number; gap: number } {
+  return L.showIcon
+    ? { r: LEVEL_BAR.rowR, gap: LEVEL_BAR.rowGapPx }
+    : { r: LEVEL_BAR.rowRNarrow, gap: LEVEL_BAR.rowGapNarrow };
+}
+
+/** The row of powers held, under the bar: icon `i`'s centre of `n`, centred under the steps but kept within the bar's span. */
+export function giftRowPoint(L: LevelBarLayout, i: number, n: number): { x: number; y: number } {
+  const { r, gap } = giftRowSize(L);
+  const step = r * 2 + gap;
+  const width = step * (n - 1) + r * 2 + 6;
+  const mid = L.fillLeft + L.fillW / 2;
+  const left = Math.max(L.rect.x, Math.min(L.rect.x + L.rect.w - width, mid - width / 2));
+  return { x: left + r + i * step, y: L.rect.y + L.rect.h + LEVEL_BAR.rowTopPx + r };
+}
+
+/** The row of `n` icons as a box (with room for each icon's count plate). */
+export function giftRowRect(L: LevelBarLayout, n: number): HudRect {
+  const { r } = giftRowSize(L);
+  const a = giftRowPoint(L, 0, n);
+  const b = giftRowPoint(L, n - 1, n);
+  return { x: a.x - r, y: a.y - r, w: b.x - a.x + r * 2 + 6, h: r * 2 + 6 };
 }

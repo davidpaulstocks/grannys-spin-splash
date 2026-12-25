@@ -1,95 +1,120 @@
 /**
- * The level bar, top centre (docs/UPLIFT_2026-12-25.md, package 2): a pink badge with the level's
- * number, a gold fill of the pops toward the next level, and at its right end a picture of what the
- * next level gives. Full and glowing while a level-up waits for an open stage. All baked pictures.
+ * The level meter, top centre (docs/UPLIFT_2026-12-25.md, package 2; redesigned 2026-12-25 on the
+ * owner's word: "better as steps... less words"): a gold-ringed pink badge with the level's numeral,
+ * five chunky steps lit gold one by one by the player's pops (the step being filled breathes; each one
+ * lit pops with a spark and a tap that climbs), the next power's icon at the end, and under it the row
+ * of powers held. Full, Mint Green and glowing while a level-up waits for an open stage. All baked.
  */
 
 import type Phaser from 'phaser';
 
+import { lightFx } from '../../../systems/lightFx';
 import { BAKED_SCALE } from '../../../utils/bake';
 import { textStyle } from '../../../utils/typography';
 import { view } from '../../../utils/view';
-import { LEVEL_BAR, LEVEL_UP, WAITING_TINT } from './level.data';
-import { backKey, badgeKey, fillKey, giftKey, glowKey } from './levelArt';
-import { levelBarLayout, type LevelBarLayout } from './levelLayout';
+import { LEVEL_BAR, LEVEL_UP, type LevelGift } from './level.data';
+import { backKey, badgeKey, glowKey, segEmptyKey, segFillKey, sparkKey } from './levelArt';
+import { segmentFill } from './levelGain';
+import { LevelGiftRow } from './LevelGiftRow';
+import { giftKey } from './levelIconArt';
+import { levelBarLayout, segmentHeight, segmentSpans, type LevelBarLayout } from './levelLayout';
 import { giftOf } from './levelRules';
 
 const D = LEVEL_BAR.depth;
 /** How quickly the shown fill catches up with the real one, a share a second. */
 const EASE_PER_S = 2.4;
+/** While the steps empty after a level-up, ms: the meter holds still. */
+const RESET_MS = 420;
+
+type Img = Phaser.GameObjects.Image;
 
 export class LevelHud {
-  private readonly _glow: Phaser.GameObjects.Image;
-  private readonly _back: Phaser.GameObjects.Image;
-  private readonly _fill: Phaser.GameObjects.Image;
-  private readonly _badge: Phaser.GameObjects.Image;
+  private readonly _glow: Img;
+  private readonly _back: Img;
+  private readonly _cursor: Img;
+  private readonly _empty: Img[] = [];
+  private readonly _fill: Img[] = [];
+  private readonly _badge: Img;
   private readonly _num: Phaser.GameObjects.Text;
-  private readonly _gift: Phaser.GameObjects.Image;
-  private readonly _all: (Phaser.GameObjects.Image | Phaser.GameObjects.Text)[];
+  private readonly _gift: Img;
+  private readonly _row: LevelGiftRow;
+  private readonly _all: (Img | Phaser.GameObjects.Text)[];
   private _lay: LevelBarLayout;
   private _slots = -1;
   private _level = 0;
+  private _rowLevel = 0;
   private _shown = 0;
+  private _lit = 0;
   private _alpha = 1;
   private _t = 0;
+  private _resetMs = 0;
+  /** A step was lit (its index, 0 to 4): the scene plays a tap. */
+  onStep: ((i: number) => void) | null = null;
 
   constructor(
     private readonly _scene: Phaser.Scene,
     slots: number,
+    level: number,
   ) {
     const s = _scene;
+    const img = (d: number): Img => s.add.image(0, 0, '__WHITE').setScale(BAKED_SCALE).setDepth(d);
     this._lay = levelBarLayout(view, slots);
-    this._glow = s.add.image(0, 0, '__WHITE').setScale(BAKED_SCALE).setDepth(D).setAlpha(0);
-    this._back = s.add
-      .image(0, 0, '__WHITE')
-      .setScale(BAKED_SCALE)
-      .setDepth(D + 1);
-    this._fill = s.add
-      .image(0, 0, '__WHITE')
-      .setScale(BAKED_SCALE)
-      .setOrigin(0, 0.5)
-      .setDepth(D + 2);
-    this._badge = s.add
-      .image(0, 0, '__WHITE')
-      .setScale(BAKED_SCALE)
-      .setDepth(D + 3);
+    this._glow = img(D).setAlpha(0);
+    this._back = img(D + 1);
+    for (let i = 0; i < LEVEL_BAR.segments; i++) {
+      this._empty.push(img(D + 2));
+      this._fill.push(img(D + 3));
+    }
+    this._cursor = img(D + 3);
+    this._badge = img(D + 4);
     this._num = s.add
-      .text(0, 0, '1', textStyle(view.portrait ? 'buttonM' : 'buttonS', '#F5F2E8', '#1F2138'))
-      .setOrigin(0.5)
-      .setDepth(D + 4);
-    this._gift = s.add
-      .image(0, 0, '__WHITE')
-      .setScale(BAKED_SCALE)
-      .setDepth(D + 3);
-    this._all = [this._glow, this._back, this._fill, this._badge, this._num, this._gift];
+      .text(0, 0, '1', textStyle('buttonL', '#F5F2E8', '#1F2138'))
+      .setOrigin(0.5, 0.52)
+      .setDepth(D + 5);
+    this._gift = img(D + 4);
+    this._row = new LevelGiftRow(s, this._lay);
+    this._all = [this._glow, this._back, ...this._empty, this._badge, this._num];
+    this._all.push(this._gift);
+    this._rowLevel = level;
     this._layout(slots);
   }
 
-  /** Where it is (for the sparks and the gift's flight). */
+  /** Where it is (for the level-up's flights). */
   get layout(): LevelBarLayout {
     return this._lay;
   }
 
-  /** Re-lays the bar when the heart slots change. */
+  /** Re-lays the meter when the heart slots change. */
   private _layout(slots: number): void {
     if (slots === this._slots) return;
     this._slots = slots;
     const L = levelBarLayout(view, slots);
     this._lay = L;
     const s = this._scene;
-    const h = L.rect.h - 12;
+    const backW = L.rect.w - L.badgeR;
+    const backH = L.rect.h - 16;
     this._back
-      .setTexture(backKey(s, L.rect.w - L.badgeR, h))
-      .setPosition(L.rect.x + L.badgeR + (L.rect.w - L.badgeR) / 2, L.y);
+      .setTexture(backKey(s, backW, backH))
+      .setPosition(L.rect.x + L.badgeR + backW / 2, L.y);
     this._glow.setTexture(glowKey(s, L.rect.w, L.rect.h)).setPosition(L.rect.x + L.rect.w / 2, L.y);
-    this._fill.setTexture(fillKey(s, L.fillW, h - 8)).setPosition(L.fillLeft, L.y);
+    const h = segmentHeight(L);
+    segmentSpans(L).forEach((sp, i) => {
+      this._empty[i]?.setTexture(segEmptyKey(s, sp.w, h)).setPosition(sp.x, L.y);
+      this._fill[i]
+        ?.setTexture(segFillKey(s, sp.w, h))
+        .setOrigin(0, 0.5)
+        .setPosition(sp.x - sp.w / 2, L.y);
+    });
+    const first = segmentSpans(L)[0];
+    if (first) this._cursor.setTexture(segFillKey(s, first.w, h)).setAlpha(0);
     this._badge.setTexture(badgeKey(s, L.badgeR)).setPosition(L.badgeX, L.y);
     this._num.setPosition(L.badgeX, L.y);
-    this._gift.setPosition(L.iconX, L.y);
+    this._gift.setPosition(L.iconX, L.y).setVisible(L.showIcon);
+    this._row.relay(L);
     this._level = 0;
   }
 
-  /** One frame: level `level`, `share` of the bar full, `owed` a level-up waits, `hidden` while the stage is taken. */
+  /** One frame: level `level`, `share` of the way to the next, `owed` a level-up waits, `hidden` while the stage is taken. */
   update(
     dtS: number,
     level: number,
@@ -103,50 +128,158 @@ export class LevelHud {
     this._t += dtS;
     if (level !== this._level) {
       this._level = level;
-      this._num.setText(String(level));
+      this._rowLevel = level;
+      this._setNumeral(level);
       this._gift.setTexture(giftKey(this._scene, giftOf(level + 1), LEVEL_BAR.iconR));
       this._shown = Math.min(this._shown, share);
     }
-    const want = owed ? 1 : share;
-    this._shown +=
-      Math.sign(want - this._shown) * Math.min(Math.abs(want - this._shown), EASE_PER_S * dtS);
-    const frameW = this._fill.frame.realWidth;
-    const frameH = this._fill.frame.realHeight;
-    this._fill.setCrop(0, 0, Math.max(1, frameW * this._shown), frameH);
-    this._fill.setVisible(this._shown > 0.005);
-    if (waiting) this._fill.setTint(WAITING_TINT);
-    else this._fill.clearTint();
+    this._row.show(this._rowLevel);
+    this._resetMs = Math.max(0, this._resetMs - dtS * 1000);
+    if (this._resetMs <= 0) this._steps(dtS, owed ? 1 : share, waiting);
     const target = hidden ? 0 : 1;
     this._alpha +=
       Math.sign(target - this._alpha) * Math.min(Math.abs(target - this._alpha), dtS * 4);
     for (const o of this._all) o.setAlpha(this._alpha);
+    this._row.setAlpha(this._alpha);
     if (owed) this._glow.setAlpha(this._alpha * (0.55 + 0.45 * Math.sin(this._t * 8)));
     else this._glow.setAlpha(0);
   }
 
-  /** The level-up's swell: the badge and the number pop, the fill empties from full. */
-  pop(): void {
-    const s = this._scene;
-    for (const o of [this._badge, this._num]) {
-      const base = o === this._num ? 1 : BAKED_SCALE;
-      s.tweens.add({
-        targets: o,
-        scale: base * LEVEL_UP.pop,
-        duration: 160,
-        yoyo: true,
-        ease: 'Back.easeOut',
-        onComplete: () => o.setScale(base),
-      });
+  /** The steps: lit ones full, the one being filled cropped to its share, a breathing glow on it. */
+  private _steps(dtS: number, want: number, waiting: boolean): void {
+    this._shown +=
+      Math.sign(want - this._shown) * Math.min(Math.abs(want - this._shown), EASE_PER_S * dtS);
+    const n = LEVEL_BAR.segments;
+    const { lit, part } = segmentFill(this._shown, n);
+    const spans = segmentSpans(this._lay);
+    const segH = segmentHeight(this._lay);
+    for (let i = 0; i < n; i++) {
+      const f = this._fill[i];
+      if (!f) continue;
+      const share = i < lit ? 1 : i === lit ? part : 0;
+      const fw = f.frame.realWidth;
+      f.setCrop(0, 0, Math.max(1, fw * share), f.frame.realHeight);
+      f.setVisible(share > 0.01).setAlpha(this._alpha);
+      const sp = spans[i];
+      const key = sp && segFillKey(this._scene, sp.w, segH, waiting);
+      if (key && f.texture.key !== key) f.setTexture(key);
     }
-    this._shown = 0;
+    if (lit > this._lit) for (let i = this._lit; i < lit; i++) this._stepLit(i);
+    this._lit = lit;
+    const cur = spans[lit];
+    this._cursor.setVisible(cur !== undefined && !waiting);
+    if (cur) {
+      this._cursor
+        .setPosition(cur.x, this._lay.y)
+        .setAlpha(this._alpha * (0.14 + 0.16 * (0.5 + 0.5 * Math.sin(this._t * 6))));
+    }
   }
 
-  /** The gift icon's picture key and place (the level-up throws a copy of it to Granny). */
-  giftPicture(): { key: string; x: number; y: number } {
-    return { key: this._gift.texture.key, x: this._lay.iconX, y: this._lay.y };
+  /** Step `i` has just lit: it pops, and throws a spark (none in light mode). */
+  private _stepLit(i: number): void {
+    const f = this._fill[i];
+    const sp = segmentSpans(this._lay)[i];
+    if (!f || !sp) return;
+    const s = this._scene;
+    s.tweens.add({
+      targets: f,
+      scaleY: BAKED_SCALE * 1.45,
+      duration: 110,
+      yoyo: true,
+      ease: 'Quad.easeOut',
+      onComplete: () => f.setScale(BAKED_SCALE),
+    });
+    if (this._alpha > 0.5) this.onStep?.(i);
+    if (lightFx()) return;
+    const key = sparkKey(s);
+    for (const dir of [-1, 1]) {
+      const img = s.add
+        .image(sp.x, this._lay.y, key)
+        .setScale(BAKED_SCALE * 0.8)
+        .setDepth(D + 6);
+      s.tweens.add({
+        targets: img,
+        x: sp.x + dir * 14,
+        y: this._lay.y + 20,
+        alpha: 0,
+        duration: 380,
+        ease: 'Quad.easeOut',
+        onComplete: () => img.destroy(),
+      });
+    }
+  }
+
+  private _setNumeral(level: number): void {
+    this._num.setText(String(level)).setScale(1);
+    const room = (this._lay.badgeR - 5) * 2;
+    if (this._num.width > room) this._num.setScale(room / this._num.width);
+  }
+
+  /** The level-up on the meter: every step flashes white and bursts, the numeral swells to the new level, the steps come back empty. */
+  celebrate(level: number): void {
+    const s = this._scene;
+    this._resetMs = RESET_MS;
+    this._level = level;
+    this._setNumeral(level);
+    this._gift.setTexture(giftKey(s, giftOf(level + 1), LEVEL_BAR.iconR));
+    const base = this._num.scale;
+    s.tweens.add({
+      targets: this._num,
+      scale: base * LEVEL_UP.pop,
+      duration: 170,
+      yoyo: true,
+      ease: 'Back.easeOut',
+      onComplete: () => this._num.setScale(base),
+    });
+    s.tweens.add({
+      targets: this._badge,
+      scale: BAKED_SCALE * 1.3,
+      duration: 170,
+      yoyo: true,
+      ease: 'Back.easeOut',
+      onComplete: () => this._badge.setScale(BAKED_SCALE),
+    });
+    this._cursor.setVisible(false);
+    this._fill.forEach((f, i) => {
+      f.setCrop().setVisible(true).setTintFill(0xffffff);
+      s.tweens.add({
+        targets: f,
+        scaleY: BAKED_SCALE * 1.7,
+        alpha: 0,
+        delay: i * 35,
+        duration: 260,
+        ease: 'Quad.easeOut',
+        onComplete: () => {
+          f.clearTint().setScale(BAKED_SCALE).setVisible(false);
+        },
+      });
+    });
+    this._shown = 0;
+    this._lit = 0;
+  }
+
+  /** The next power's icon at the meter's end (the level-up throws it up the screen). */
+  giftPoint(): { x: number; y: number } {
+    const L = this._lay;
+    return { x: L.showIcon ? L.iconX : L.badgeX, y: L.y };
+  }
+
+  /** Where `gift`'s slot in the row is once `level`'s powers are held. */
+  rowPoint(gift: LevelGift, level: number): { x: number; y: number } {
+    return this._row.pointFor(gift, level);
+  }
+
+  /** The level-up's icon has landed in the row: `level`'s powers show and its slot pops. */
+  landGift(gift: LevelGift, level: number): void {
+    this._rowLevel = level;
+    this._row.show(level);
+    this._row.pop(gift);
   }
 
   destroy(): void {
     for (const o of this._all) o.destroy();
+    for (const f of this._fill) f.destroy();
+    this._cursor.destroy();
+    this._row.destroy();
   }
 }

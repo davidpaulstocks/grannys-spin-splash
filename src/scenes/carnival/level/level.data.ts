@@ -33,18 +33,6 @@ export const LEVEL_CURVE = {
 /** What a level-up gives, kept for the session (the icon at the bar's end shows the next one). */
 export type LevelGift = 'size' | 'reload' | 'pierce' | 'ricochet' | 'reach';
 
-/** The two or three words the level-up banner shows under "LEVEL n" for what the level gave. */
-export const GIFT_NAME: Readonly<Record<LevelGift, string>> = {
-  size: 'BIGGER SPLASH',
-  reload: 'FASTER THROW',
-  pierce: 'PIERCING SHOT',
-  ricochet: 'BOUNCY SHOT',
-  reach: 'LONGER CHAIN',
-};
-
-/** The bar's fill while a level-up is earned and waiting for an open stage (Mint Green: ready, not lost). */
-export const WAITING_TINT = 0x7fd9a8;
-
 /** The power held at a level: bolt size, reload and hold-fire interval, pass-through, ricochet, chain reach and cap. */
 export interface LevelPower {
   readonly size: number;
@@ -103,20 +91,44 @@ export const LEVEL_FEED = {
   washQuietMs: 1200,
 } as const;
 
-/** The level-up moment. */
+/** The level-up moment: no words, a big picture of the power and a "+30%" counted up under it. */
 export const LEVEL_UP = {
   /** How long the moment lasts, ms (play goes on through it). */
-  ms: 1200,
+  ms: 1100,
   /** Two level-ups owed are never closer than this, ms. */
   gapMs: 1600,
-  /** The word on the stage (a number is all a non-English player needs). */
-  word: 'LEVEL',
+  /** The badge's numeral swells by this much as it changes. */
+  pop: 1.6,
+  /** The big icon: radius (logical px), the flight up from the bar, the hold, the flight down into its row. */
+  iconR: { landscape: 76, portrait: 92 },
+  flyUpMs: 320,
+  holdMs: 520,
+  flyDownMs: 280,
+  /** The count-up of "+30%", ms, starting as the icon lands. */
+  countMs: 380,
+  /** Where the icon stands: centred, this share of the way down from the view's top to the play line. */
+  spotShare: 0.42,
+  /** The rays behind it (none in light mode). */
+  rays: 16,
+  /** Confetti from it as it lands (none in light mode). */
+  confetti: 14,
   colour: '#FFC93C',
-  /** The bar swells by this much. */
-  pop: 1.35,
-  /** Sparks from the bar (none in light mode). */
-  sparks: 10,
-  sparkPx: 70,
+  /** The "+30%" swells to this scale (it must outshine the coin numbers the wash throws). */
+  numberScale: 1.35,
+  /** A gain this small or smaller shows at once (no count-up from +0 to +1). */
+  countFrom: 4,
+} as const;
+
+/** The wash a level-up sets off: a ring of water running out from the big icon, popping what it reaches. */
+export const LEVEL_WASH = {
+  /** px a second the ring runs out at. */
+  speedPxS: 1500,
+  /** The last pop is never later than this after the ring starts, ms. */
+  maxMs: 650,
+  /** The screen's white flash, ms and strength 0 to 1 (none in light mode). */
+  flashMs: 140,
+  flash: 0.35,
+  depth: 41,
 } as const;
 
 /**
@@ -124,14 +136,28 @@ export const LEVEL_UP = {
  * px. Narrower if the room between them is less.
  */
 export const LEVEL_BAR = {
-  w: { landscape: 300, portrait: 200 },
-  h: { landscape: 30, portrait: 32 },
+  w: { landscape: 300, portrait: 210 },
+  h: { landscape: 34, portrait: 34 },
   /** Its top under the view's top, sideways (upright it stands a row lower: `levelLayout.ts`). */
-  topPx: { landscape: 22 },
+  topPx: { landscape: 20 },
   /** Air kept off its neighbours. */
-  airPx: 14,
-  /** The "LV n" plate's width at the bar's left, and the icon's circle at its right. */
-  plateW: 64,
-  iconR: 20,
+  airPx: 12,
+  /** The next power's icon circle at its right. */
+  iconR: 17,
+  /** ...shown only on a bar at least this wide (a narrow upright one gives its room to the steps). */
+  iconFromW: 240,
+  /** The steps of one level: chunky segments lit gold one by one. */
+  segments: 5,
+  segGapPx: 5,
+  /** The row of powers held under the bar: icon radius, gap, and the air above it. */
+  rowR: 17,
+  rowGapPx: 8,
+  /** Upright, where the row has under 180 px: smaller icons close together. */
+  rowRNarrow: 16,
+  rowGapNarrow: 2,
+  /** The count on each icon's pink plate. */
+  countR: 11,
+  countPx: 17,
+  rowTopPx: 6,
   depth: 60,
 } as const;

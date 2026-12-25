@@ -44,7 +44,8 @@ export class Level {
     private readonly _p: ScenePieces,
     private readonly _cardUp: () => boolean,
   ) {
-    this._hud = new LevelHud(_p.scene, this._slots());
+    this._hud = new LevelHud(_p.scene, this._slots(), levelNow());
+    this._hud.onStep = (i) => _p.audio.accent('combo', Math.min(4, i + 1));
     this._up = new LevelUp(_p, this._hud);
     setDebugHook('__levelDebug', {
       state: () => ({
