@@ -18,6 +18,7 @@ import { CHARGE, CHARGE_ON } from './charge.data';
 import { ChargeFx } from './ChargeFx';
 import { ChargeMeter, blastShape, type Pt } from './chargeRules';
 import { ChargeTeach } from './ChargeTeach';
+import { noteFullBlast, noteHoldStarted, noteHolding } from './lessonState';
 
 /** What the sling hands over at release: the aimed line (after the lock-on) and how far it reaches. */
 export interface AimedLine {
@@ -33,6 +34,7 @@ export class ChargeHook {
   private readonly _teach: ChargeTeach | null;
   private _fedFrame = -10;
   private _wasFull = false;
+  private _wasBuilding = false;
   private _pump = 0;
   private readonly _tick: () => void;
 
@@ -61,6 +63,12 @@ export class ChargeHook {
     this._fedFrame = this._scene.game.loop.frame;
     const m = this._fire.host.muzzle();
     const full = share >= CHARGE.fullShare;
+    noteHolding(true);
+    if (this._meter.building && !this._wasBuilding) noteHoldStarted();
+    this._wasBuilding = this._meter.building;
+    // A pull held but no pressure yet: the ring waits faintly round the launcher, to be filled.
+    if (!this._meter.building && !first10Live() && this._meter.cooldown(now) >= 1)
+      this._fx.ghost(m, now);
     if (this._meter.building) {
       this._fx.charging(share, m, pouch, full, now);
       this._audio.set(share, full);
@@ -89,6 +97,7 @@ export class ChargeHook {
     this._blast.play(m, line.angle, shape, this._fire.bombTint);
     this._audio.blast(shape.full ? 1 : 0.4 + 0.5 * share);
     if (shape.full) this._teach?.done();
+    if (shape.full) noteFullBlast();
     const host = this._fire.host;
     host.blast?.({ muzzle: m, angle: line.angle, shape, things: host.hittables() }, (g) =>
       this._blast?.popped(g),
@@ -106,6 +115,8 @@ export class ChargeHook {
   private _stopCharge(): void {
     this._audio.stop();
     this._wasFull = false;
+    this._wasBuilding = false;
+    noteHolding(false);
     this._teach?.hide();
   }
 
@@ -133,7 +144,7 @@ export class ChargeHook {
       this._fx.cooling(1, this._fire.host.muzzle());
       this._audio.ready();
     }
-    if (!fed || !this._meter.building) this._fx.idle();
+    if (!fed || (!this._meter.building && first10Live())) this._fx.idle();
   }
 
   destroy(): void {

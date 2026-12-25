@@ -14,6 +14,7 @@ import { playBottom } from '../playArea';
 import type { ScenePieces } from '../sceneHosts';
 import { WASH } from '../waves/waveWash.data';
 import { washGold, washable } from '../waves/waveWashRules';
+import { heldForLesson } from '../charge/packGuard';
 import { LEVEL_WASH } from './level.data';
 import { washRingKey } from './levelIconArt';
 import { rippleDelays, rippleReach } from './levelWashRules';
@@ -39,8 +40,10 @@ export class LevelWash {
   start(x: number, y: number, delayMs: number): void {
     const list = this._p
       .field()
-      .list.filter((t) =>
-        washable({ alive: t.alive, state: t.state, isBoss: t.isBoss, kind: t.def.kind, x: t.x }),
+      .list.filter(
+        (t) =>
+          !heldForLesson(t) &&
+          washable({ alive: t.alive, state: t.state, isBoss: t.isBoss, kind: t.def.kind, x: t.x }),
       );
     const origin = { x, y };
     const delays = rippleDelays(list, origin, LEVEL_WASH.speedPxS, LEVEL_WASH.maxMs);

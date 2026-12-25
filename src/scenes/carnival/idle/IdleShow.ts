@@ -6,6 +6,7 @@
  */
 
 import { automaticShot } from '../carnivalPlay';
+import { lessonPackOut } from '../charge/packGuard';
 import type Phaser from 'phaser';
 
 import { COLOUR } from '../../../utils/colour';
@@ -102,7 +103,7 @@ export class IdleShow {
     const out = this.machine.step({
       dtMs,
       input: this._input,
-      suppressed: !h.active() || h.bossWeak(),
+      suppressed: !h.active() || h.bossWeak() || lessonPackOut(),
     });
     this._input = false;
     if (out.cancelled !== null) this._cancel(out.cancelled !== 'fire');

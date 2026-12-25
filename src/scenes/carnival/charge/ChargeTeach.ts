@@ -2,7 +2,8 @@
  * Teaching the charge without a word: the first times a player holds a pull still for 0.4 s, the painted
  * hand appears beside the launcher's ring, pressed down and holding, pulsing gently while the ring fills,
  * so "keep holding" reads at a glance. It goes when the pull is let go; after the first full blast of the
- * session it never shows again (and at most `MAX_SHOWS` times a session before that).
+ * session (or ever, by the save's `chargeFirstBlast`) it never shows again (and at most `MAX_SHOWS` times a
+ * session before that). The looping demo of a pack is `ChargeDemo`.
  */
 
 import type Phaser from 'phaser';
@@ -10,6 +11,7 @@ import type Phaser from 'phaser';
 import { SPRITE_KEYS } from '../../../assets/keys';
 import { HAND_DISPLAY_HEIGHT } from '../../../ui/hand.data';
 import { RING } from './charge.data';
+import { fullBlastsEver } from './lessonState';
 
 const SHOW_AFTER_MS = 400;
 const MAX_SHOWS = 3;
@@ -27,7 +29,12 @@ export class ChargeTeach {
 
   /** The pull has been held still `stillMs` with the ring at `m` and the charge at `share`. */
   held(stillMs: number, m: { x: number; y: number }, share: number): void {
-    if (learned || stillMs < SHOW_AFTER_MS || !this._scene.textures.exists(SPRITE_KEYS.hintHand))
+    if (
+      learned ||
+      fullBlastsEver() > 0 ||
+      stillMs < SHOW_AFTER_MS ||
+      !this._scene.textures.exists(SPRITE_KEYS.hintHand)
+    )
       return;
     if (!this._img) {
       if (shows >= MAX_SHOWS) return;
