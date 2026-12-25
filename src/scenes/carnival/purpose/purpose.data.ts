@@ -63,6 +63,16 @@ export const PIPS = {
   breathePerS: 1.3,
   popMs: 420,
   popPeak: 1.9,
+  /**
+   * A padlock breaking (owner, 2026-12-25: "it's weird the cages gain padlocks... They should smash
+   * away"): its pip jolts up to `smashPeak` over `smashMs`, then is gone, bursting into its painted pieces
+   * and a spray of gold; its slot stays empty, so fewer locks are left as the place goes.
+   */
+  smashMs: 120,
+  smashPeak: 1.7,
+  smashShards: 9,
+  /** How long its pieces fly, ms (stepped by the pips, so a hit-stop elsewhere never freezes them mid-air). */
+  burstMs: 650,
   /** The pips sit on a soft dark plate so they read over a bright sky. */
   plateAlpha: 0.42,
 } as const;

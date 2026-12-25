@@ -1,4 +1,9 @@
-/** The padlock pictures the purpose draws: the painted premium padlock (Dull shut, Gold broken), or a baked stand-in when it is not loaded. */
+/**
+ * The padlock pictures the purpose draws: the painted premium padlock, Gold and whole while it is locked
+ * (owner, 2026-12-25: a padlock that turned gold as it broke read as a lock being added), Open once
+ * broken, or a baked stand-in when it is not loaded. A broken padlock is normally not drawn at all: it
+ * smashes and is gone.
+ */
 
 import type Phaser from 'phaser';
 
@@ -22,12 +27,12 @@ function bake(scene: Phaser.Scene, key: string, body: number, open: boolean): vo
   });
 }
 
-/** The key of a padlock picture, shut or broken (open), painted when it can be. */
+/** The key of a padlock picture: locked (whole, gold) or broken (open), painted when it can be. */
 export function lockKey(scene: Phaser.Scene, broken: boolean): string {
-  const painted = broken ? PADLOCK_ART.gold : PADLOCK_ART.dull;
+  const painted = broken ? PADLOCK_ART.open : PADLOCK_ART.gold;
   if (scene.textures.exists(painted)) return painted;
   const key = broken ? BAKED.open : BAKED.shut;
-  bake(scene, key, broken ? COLOUR.sunnyGold : 0x9aa0b4, broken);
+  bake(scene, key, broken ? 0x9aa0b4 : COLOUR.sunnyGold, broken);
   return key;
 }
 

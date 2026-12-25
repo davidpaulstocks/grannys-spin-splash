@@ -6,8 +6,13 @@
  * launcher comes back. Once a session, never saved. `LEND_ON` switches the whole package off.
  */
 
-/** The package's switch (the plan's fallback: one constant if it misbehaves). */
-export const LEND_ON = true;
+/**
+ * The package's switch (the plan's fallback: one constant if it misbehaves). Off since 2026-12-25: on his
+ * iPhone the owner saw the Garden swap launchers twice "without understanding why" (OMEGA SOAKER as the
+ * villain landed, his own back a few seconds later at the fall, then the chest's). A launcher is now only
+ * handed over by the chest after the villain falls, and it stays.
+ */
+export const LEND_ON = false;
 
 export const LEND = {
   /** The launcher lent: OMEGA SOAKER, the titan tier's top (a fan of five bombs, its own painted rig). */

@@ -1,22 +1,22 @@
 /**
  * The one big padlock (the owner, 2026-12-23: "This padlock looks super cheap. You probably want to paint
- * a better one"), now the painted premium padlock (docs/PADLOCK_ART.md). The padlock on the cage is the
- * Dull picture; the Gold picture lies exactly over it, cropped from the bottom to how far the fight has
- * come, with a bright line riding its top; each milestone sets a gem in its socket (`LockGems`); a spark
- * landing or a milestone swells the whole padlock a little. At the end it stands Open for a beat and then
- * bursts into its six pieces (`PadlockBreak`). Should the painted set not be loaded, a gold tint of the
- * cage's own padlock picture rises instead. Pictures only, no per-frame Graphics.
+ * a better one"), now the painted premium padlock (docs/PADLOCK_ART.md). It is gold and whole from the
+ * start (the Gold picture over the cage's Dull one) with a gem in each socket, one for each lock still
+ * holding the singer; each lock broken knocks its gem flying out (`LockGems`), so it holds fewer as the
+ * place goes (owner, 2026-12-25: a padlock that filled with gold and gained gems read as locks being
+ * added). A spark landing or a lock breaking swells it a little. At the end it stands Open for a beat and
+ * then bursts into its six pieces (`PadlockBreak`). Should the painted set not be loaded, a gold tint of
+ * the cage's own padlock picture covers it instead. Pictures only, no per-frame Graphics.
  */
 
 import Phaser from 'phaser';
 
 import { COLOUR } from '../../../utils/colour';
 import { PADLOCK, SLOTS } from './goal.data';
-import { riseTo } from './goalRules';
 import { LockGems } from './LockGems';
 import { PadlockBreak } from './PadlockBreak';
 import { PADLOCK_ART, padlockReady } from './padlockPictures';
-import { edgeRows, gemsSet, goldRows, type LockPose, type PadlockBeat } from './padlockRules';
+import { edgeRows, gemsLeft, goldRows, type LockPose, type PadlockBeat } from './padlockRules';
 
 type Img = Phaser.GameObjects.Image;
 
@@ -60,22 +60,16 @@ export class LockFill {
   }
 
   /**
-   * One frame. `lock` is the cage's padlock picture (null: hide), `target` 0..1 the whole fight's fill,
-   * `done` the milestones passed, `beat` where the last padlock stands (it springs open, then bursts).
+   * One frame. `lock` is the cage's padlock picture (null: hide), `done` the locks broken so far, `beat`
+   * where the last padlock stands (it springs open, then bursts).
    */
-  update(
-    dtMs: number,
-    lock: Img | null,
-    target: number,
-    done: number,
-    beat: PadlockBeat = 'shut',
-  ): void {
+  update(dtMs: number, lock: Img | null, done: number, beat: PadlockBeat = 'shut'): void {
     const was = this._beat;
     this._beat = beat;
     if (beat === 'burst' && was !== 'burst' && this._pose) this._break.play(this._pose, this._set);
     if (beat === 'open' && was === 'shut') this.bump(PADLOCK.openJolt);
     if (!lock || !lock.visible) return this.hide();
-    this._shown = riseTo(this._shown, target, SLOTS.riseRate, dtMs);
+    this._shown = 1; // whole and gold from the start: it never fills up
     this._pulse = Math.max(0, this._pulse - dtMs / SLOTS.pulseMs);
     const swell = 1 + SLOTS.pulse * this._pulse;
     if (lock.texture.key !== PADLOCK_ART.dull || !padlockReady(this._scene)) {
@@ -91,7 +85,7 @@ export class LockFill {
       angle: lock.rotation,
     };
     this._pose = pose;
-    this._set = gemsSet(done);
+    this._set = gemsLeft(done);
     const open = beat === 'open' && this._scene.textures.exists(PADLOCK_ART.open);
     const shut = beat === 'shut' || (beat === 'open' && !open);
     const w = lock.frame.realWidth;

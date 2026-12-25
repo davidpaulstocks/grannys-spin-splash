@@ -14,6 +14,7 @@ import {
   edgeRows,
   flightAt,
   gemPop,
+  gemsLeft,
   gemsSet,
   goldRows,
   onLock,
@@ -178,5 +179,12 @@ describe('the premium padlock: the gold, the gems and the burst', () => {
       expect(f.spin).toBe(0);
       expect(flightAt(f, 0.7).angle).toBe(POSE.angle);
     }
+  });
+});
+
+describe('the big padlock holds a gem per lock left (owner, 2026-12-25)', () => {
+  it('starts with three and loses one at each lock broken, never gaining', () => {
+    expect([0, 1, 2, 3, 4].map(gemsLeft)).toEqual([3, 2, 1, 0, 0]);
+    expect(gemsLeft(-1)).toBe(3);
   });
 });

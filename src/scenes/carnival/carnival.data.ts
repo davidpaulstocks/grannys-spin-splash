@@ -167,6 +167,11 @@ export const CAGE = {
   /** The final ring's line width, and the lit final lock's pulse. */
   ringWidth: 12,
   pulseHz: 2.4,
+  /** The drawn padlock hangs looser for each lock broken: tilt and swing (degrees), swing rate, drop (share of the cage's height). */
+  looseTiltDeg: 9,
+  looseSwingDeg: 3,
+  looseSwingHz: 0.7,
+  looseDrop: 0.025,
 } as const;
 
 /**

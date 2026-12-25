@@ -54,6 +54,13 @@ export const STRIP_POP = {
   barsMs: 460,
   slideDelayMs: 380,
   slideMs: 520,
+  /** The captive's padlock smashing: its jolt (scale, ms), the gold shards, then its fall (face heights, ms, spin). */
+  lockJolt: 1.5,
+  lockJoltMs: 110,
+  lockShards: 8,
+  lockFall: 0.9,
+  lockFallMs: 380,
+  lockSpinDeg: 70,
 } as const;
 
 /**

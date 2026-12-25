@@ -71,6 +71,17 @@ export function pipPop(ms: number, popMs: number, peak: number): number {
   return 1 + (peak - 1) * Math.pow(1 - (k - 0.3) / 0.7, 2);
 }
 
+/**
+ * A pip `ms` after its padlock broke (-1: still shut): its scale while it jolts (rising to `peak` over
+ * `smashMs`), or null once it has smashed and is gone. A shut pip is 1.
+ */
+export function pipSmash(ms: number, smashMs: number, peak: number): number | null {
+  if (ms < 0) return 1;
+  if (ms >= smashMs) return null;
+  const k = ms / Math.max(1, smashMs);
+  return 1 + (peak - 1) * (1 - (1 - k) * (1 - k));
+}
+
 /** The band strip's faces: the newest `max` freed (journey order kept), and how many more there are. */
 export function bandFaces<T>(freed: readonly T[], max: number): { shown: T[]; more: number } {
   const shown = freed.slice(-max);
