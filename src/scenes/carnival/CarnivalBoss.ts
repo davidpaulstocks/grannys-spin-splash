@@ -141,10 +141,10 @@ export class CarnivalBoss {
   }
 
   /** A bolt hit the body at (px, py): returns whether it was on the weak point. */
-  hit(px: number, py: number, damageScale: number): boolean {
+  hit(px: number, py: number, damageScale: number, chunk?: number): boolean {
     if (!this.vulnerable) return false;
     const r = bossHit(this.weakNow(), px, py, damageScale, BODY, this.atk);
-    this.hp = Math.max(0, this.hp - this.dmg.banded(r, this._ms, this.maxHp));
+    this.hp = Math.max(0, this.hp - (chunk ?? this.dmg.banded(r, this._ms, this.maxHp)));
     const prev = this._phase;
     this._phase = phaseIndex(this.hp, this.maxHp, this._row.phases);
     if (this._phase > prev) this._phaseUp();

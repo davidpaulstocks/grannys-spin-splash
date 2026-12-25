@@ -1,0 +1,122 @@
+/**
+ * The blast's effect on the scene: everything in its path (creatures, bunnies, balloons, coins, coin
+ * thieves, boss bombs, props) pops as the wave reaches it, through the very route a bomb's hit takes, so
+ * chains, perks, levels and pay all count it as a normal pop. The caged singer, the cage and the gong are
+ * never touched; an open boss in the way has his shield knocked aside and loses a capped chunk of health.
+ * Pay is scaled by `popPayScale` and the chain's growth is capped (`charge.data.ts`).
+ */
+
+import { LOW_POWER } from '../../../config';
+import { lightFx } from '../../../systems/lightFx';
+import type { Bolt, Hittable } from '../controls/fire.types';
+import { withShot } from '../impact/hitFreeze';
+import { routeBolt, type ScenePieces } from '../sceneHosts';
+import { BLAST } from './charge.data';
+import {
+  chainAfter,
+  pickPops,
+  popPayScale,
+  reachAlong,
+  type BlastShape,
+  type Pt,
+} from './chargeRules';
+import { knockShield } from './shieldKnock';
+
+/** A blast to resolve: where from, which way, how big, and what the water can reach now. */
+export interface BlastOrder {
+  readonly muzzle: Pt;
+  readonly angle: number;
+  readonly shape: BlastShape;
+  readonly things: readonly Hittable[];
+}
+
+/** How far from a creature's centre the blast counts as landing (a clean hit, never a PERFECT). */
+const CLEAN_OFF = 0.5;
+const COIN_RAIN = 26;
+const COIN_RAIN_LOW = 8;
+
+function canPop(p: ScenePieces, h: Hittable): boolean {
+  if (h.kind === 'cage' || h.kind === 'gong') return false;
+  if (h.kind !== 'target') return true;
+  const t = p.field().list.find((q) => q.id === h.id);
+  return !!t && !t.isBoss && t.def.kind !== 'singer' && t.state === 'live';
+}
+
+function fakeBolt(o: BlastOrder): Bolt {
+  return {
+    angle: o.angle,
+    prevX: o.muzzle.x,
+    prevY: o.muzzle.y,
+    x: o.muzzle.x,
+    y: o.muzzle.y,
+    left: o.shape.length,
+    perfect: false,
+    press: false,
+    size: 1.4,
+    pierce: 0,
+    ricochets: 0,
+    shot: null,
+    hits: new Set<number>(),
+  } as unknown as Bolt;
+}
+
+function popOne(p: ScenePieces, h: Hittable, o: BlastOrder, i: number): number {
+  const hits = p.hits();
+  if (h.kind === 'target') {
+    const t = p.field().list.find((q) => q.id === h.id);
+    if (!t || t.state !== 'live') return 0;
+    // The wave pops it outright, whatever its toughness or shield.
+    t.shield = 0;
+    t.hp = Math.min(t.hp, 0.001);
+  }
+  const before = p.state.gold;
+  const was = hits.payScale;
+  hits.payScale = was * popPayScale(i);
+  try {
+    const off = h.kind === 'target' ? h.r * CLEAN_OFF : 0;
+    withShot('none', () => routeBolt(p, h, fakeBolt(o), off, h.x, h.y));
+  } finally {
+    hits.payScale = was;
+  }
+  return Math.max(0, p.state.gold - before);
+}
+
+function hitBoss(p: ScenePieces, o: BlastOrder): void {
+  const boss = p.boss();
+  if (!boss || boss.beaten) return;
+  const t = boss.target;
+  const at = reachAlong(t.x, t.y, t.hitRadius, o.muzzle, o.angle, o.shape);
+  if (at === null) return;
+  knockShield(BLAST.shieldKnockMs * o.shape.share);
+  if (!boss.vulnerable) return;
+  const delay = BLAST.sweepLeadMs + (BLAST.sweepMs * at) / o.shape.length;
+  p.scene.time.delayedCall(delay, () => {
+    if (!boss.vulnerable) return;
+    const w = boss.weakNow();
+    const dx = Math.cos(o.angle);
+    boss.hit(w.x, w.y, 1, boss.maxHp * o.shape.bossShare);
+    boss.target.hitReact(dx, Math.sin(o.angle), true);
+    boss.dmg.onHit(w.x, w.y, dx, true);
+    p.fx().kick(true);
+  });
+}
+
+/** Resolves blast `o`; `onPop` hears each pop's pay (for the stamp). Returns the number of things it will pop. */
+export function runBlast(p: ScenePieces, o: BlastOrder, onPop: (gold: number) => void): number {
+  if (o.shape.full && !LOW_POWER) p.state.freezeMs = Math.max(p.state.freezeMs, BLAST.hitStopMs);
+  const things = o.things.filter((h) => canPop(p, h));
+  const max = LOW_POWER ? BLAST.maxPopsLow : BLAST.maxPops;
+  const pops = pickPops(things, o.muzzle, o.angle, o.shape, max);
+  const chainBefore = p.combo.chain;
+  let done = 0;
+  pops.forEach((pp, i) => {
+    p.scene.time.delayedCall(pp.delayMs, () => {
+      onPop(popOne(p, pp.thing, o, i));
+      if (++done === pops.length)
+        p.combo.chain = Math.min(p.combo.chain, chainAfter(chainBefore, pops.length));
+    });
+  });
+  hitBoss(p, o);
+  if (o.shape.full) p.fx().coinRain(lightFx() ? COIN_RAIN_LOW : COIN_RAIN);
+  return pops.length;
+}

@@ -14,6 +14,7 @@ import { playBottom } from '../playArea';
 import { skillOn } from './currentShot';
 import { plateContact, ricochet } from './shieldRules';
 import { SHIELD_CLEAR } from './skill.data';
+import { shieldKnocked } from '../charge/shieldKnock';
 
 /** The lob comes down onto the plate's face, not its rim: the bounce is shown this share of the way from where its line meets the plate toward the plate's middle height. */
 const FACE_PULL = 0.4;
@@ -38,7 +39,7 @@ export function shieldDeflect(
   if (!boss || !skillOn() || !b.shot) return 'no';
   // The clear shield stops every throw that meets it; the old plate only quick lobs.
   if (!SHIELD_CLEAR && b.shot.kind !== 'lob') return 'no';
-  if (!boss.vulnerable || boss.atk.open || boss.dmg.quiet) return 'no';
+  if (!boss.vulnerable || boss.atk.open || shieldKnocked() || boss.dmg.quiet) return 'no';
   const plate = boss.dmg.guardPlate();
   if (!plate) return 'no';
   const step = Math.hypot(dx, dy) || 1;

@@ -33,6 +33,23 @@ vi.mock('../../src/scenes/carnival/controls/PreviewLine', () => ({
     }
   },
 }));
+// The charged blast's pictures need a real canvas; its rules are tested in chargeRules.test.ts.
+vi.mock('../../src/scenes/carnival/charge/ChargeHook', () => ({
+  ChargeHook: class {
+    feed(): void {
+      /* no pressure in a test */
+    }
+    shake(p: { x: number; y: number }): { x: number; y: number } {
+      return p;
+    }
+    release(): boolean {
+      return false;
+    }
+    destroy(): void {
+      /* nothing made */
+    }
+  },
+}));
 vi.mock('../../src/scenes/carnival/controls/SlingBand', () => ({
   SlingBand: class {
     idle(): void {

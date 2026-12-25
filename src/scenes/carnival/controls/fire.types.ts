@@ -5,6 +5,7 @@ import type Phaser from 'phaser';
 import type { BoltPath } from '../launchers/payloads/boomerang';
 import type { AssistTarget } from '../powerRules';
 import type { Shot } from '../skill/shotRules';
+import type { BlastOrder } from '../charge/blastHost';
 
 /** Something a bolt can hit this frame: a target or a boss missile. */
 export interface Hittable {
@@ -147,6 +148,8 @@ export interface FireHost {
   onShot(first: boolean, aimX: number, aimY: number, touch: boolean): void;
   /** A boomerang came home at (x, y) and was caught: its small bonus, and the next shot ready at once. */
   caught?(x: number, y: number): void;
+  /** A charged blast (`charge/`): everything in its path pops; `onPop` hears each pop's pay. */
+  blast?(o: BlastOrder, onPop: (gold: number) => void): number;
 }
 
 /** How one shot differs from a plain press at the aim. */

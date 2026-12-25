@@ -39,6 +39,7 @@ import { view } from '../../utils/view';
 import type { HintHand } from './FirstHand';
 import { playCharge } from './juice/juiceAudio';
 import { chestSeam } from './chest/chestSeam';
+import { runBlast } from './charge/blastHost';
 
 /** What the scene lends its hosts: live views of its parts. */
 export interface ScenePieces {
@@ -165,6 +166,7 @@ export function fireHost(p: ScenePieces): FireHost {
         dy,
       ),
     caught: (x, y) => boomerangCaught(p, x, y),
+    blast: (o, onPop) => runBlast(p, o, onPop),
     muzzle,
     shotHold: () => p.rig()?.shotHold() ?? 0,
     pull: (f) => {

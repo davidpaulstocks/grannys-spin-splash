@@ -20,6 +20,7 @@ import { playBottom } from './playArea';
 import { BossGuardLook } from './skill/BossGuardLook';
 import type { BombLook } from './skill/ShieldRicochet';
 import type { Plate } from './skill/shieldRules';
+import { shieldKnocked } from './charge/shieldKnock';
 
 export const BOSS_LOOK = {
   /** Health stages (0 fresh to `stages` nearly beaten), the sag per stage and the wet tint. */
@@ -121,7 +122,7 @@ export class BossDamage {
     this._hurtMs = BOSS_LOOK.hurtMs;
     this._fx.splash(px, py, weak ? 14 : 9, weak ? 1.5 : 1.1, weak ? GOLD : COLOUR.waterBlue);
     this._fx.ring(px, py, weak ? 1.6 : 0.9, weak ? GOLD : COLOUR.cloud);
-    this._guard.hit(px, py, this._open(), () => this._weak);
+    this._guard.hit(px, py, this._isOpen(), () => this._weak);
   }
 
   /** Per frame (world seconds): the weak point's glow, the swing, drips and pegs. `share` is health 0..1. */
@@ -151,12 +152,17 @@ export class BossDamage {
       }
     }
     this._weak = weak;
-    const open = this._open();
+    const open = this._isOpen();
     this._weakPoint(on && !this.quiet, weak, open);
     const f = this._t.image.frame;
     const body = { x: this._t.x, y: this._t.y, size: this._t.size, key: this._t.image.texture.key };
     const aspect = f.height / Math.max(1, f.width, f.height);
     this._guard.update(dt, on && !this.quiet, open, weak, { ...body, aspect }, playBottom());
+  }
+
+  /** His guard is down: after his attack, or knocked aside by a charged blast (`charge/`). */
+  private _isOpen(): boolean {
+    return this._open() || shieldKnocked();
   }
 
   /** His guard plate where it stands in the line of fire, null while his guard is down. */
