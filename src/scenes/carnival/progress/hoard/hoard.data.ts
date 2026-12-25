@@ -30,7 +30,7 @@ export const HOARD_CHEST = {
 } as const;
 
 /** The two chain links on the bar: their size, px. */
-export const HOARD_LINK = { wPx: 22, hPx: 30 } as const;
+export const HOARD_LINK = { wPx: 26, hPx: 34 } as const;
 
 /** The spill at the villain's fall (ms after the frame he is beaten): it ends before the cage comes (2,600). */
 export const SPILL = {

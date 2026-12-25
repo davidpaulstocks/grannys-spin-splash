@@ -1,8 +1,8 @@
 /**
  * The villain's hoard (docs/CARNIVAL_PROGRESS_REWARDS_STRATEGY.md section 8): a small treasure chest
  * at the left end of the villain's health bar, shown only while his bar is on screen (his fight), with
- * a soft glint every six seconds. In the fight the bar is cut into three chunky parts and two gold links
- * sit on it; at two thirds and at one third of his health a link snaps and a fistful of gold falls
+ * a soft glint every six seconds. In the fight the bar is cut into three chunky parts and two gold padlocks
+ * sit on it; at two thirds and at one third of his health a padlock smashes and a fistful of gold falls
  * from the chest into the purse (15% of his gold each). At his fall the shop hands the rest to the
  * spill (`HoardSpill.ts`). The total is the shop's own `villainGold`, to the coin. Nothing to press.
  */
@@ -31,6 +31,7 @@ import {
   type Pt,
 } from './hoardRules';
 import { HoardSpill } from './HoardSpill';
+import { fitHeight, lockKey } from '../../purpose/padlockPip';
 import { hoardSeam } from './hoardSeam';
 import type { PayoutLink } from '../../payout/payoutLink';
 
@@ -77,7 +78,7 @@ export class Hoard {
     this._glint = scene.add.image(0, 0, HOARD_ART.glint).setDepth(HOARD_DEPTH.bar + 2);
     for (let i = 0; i < LINKS; i++) {
       this._notches.push(scene.add.image(0, 0, HOARD_ART.notch).setDepth(HOARD_DEPTH.bar));
-      this._links.push(scene.add.image(0, 0, HOARD_ART.link).setDepth(HOARD_DEPTH.bar + 1));
+      this._links.push(scene.add.image(0, 0, lockKey(scene, false)).setDepth(HOARD_DEPTH.bar + 1));
     }
     this._hideAll();
     hoardSeam.fall = (at, total) => this._fall(at, total);
@@ -170,10 +171,12 @@ export class Hoard {
     at.links.forEach((l, i) => {
       const shown = on && fight;
       this._notches[i]?.setVisible(shown).setPosition(l.x, l.y).setScale(BAKED_SCALE).setAlpha(0.8);
-      this._links[i]
-        ?.setVisible(shown && i >= this._snapped)
-        .setPosition(l.x, l.y - HOARD_LINK.hPx * 0.05)
-        .setScale(BAKED_SCALE);
+      const lock = this._links[i];
+      if (!lock) return;
+      const key = lockKey(this._h.scene, false);
+      if (lock.texture.key !== key) lock.setTexture(key);
+      fitHeight(lock, HOARD_LINK.hPx);
+      lock.setVisible(shown && i >= this._snapped).setPosition(l.x, l.y - HOARD_LINK.hPx * 0.05);
     });
   }
 
@@ -193,13 +196,16 @@ export class Hoard {
 
   private _snapFx(at: Pt): void {
     const scene = this._h.scene;
-    const half = (): Phaser.GameObjects.Image =>
-      scene.add
-        .image(at.x, at.y, HOARD_ART.half)
-        .setDepth(HOARD_DEPTH.bar + 2)
-        .setScale(BAKED_SCALE);
-    const a = half();
-    const b = half().setFlipY(true);
+    // The padlock smashes: its top and bottom halves fly apart (cropped from the same picture).
+    const key = lockKey(scene, false);
+    const half = (top: boolean): Phaser.GameObjects.Image => {
+      const img = scene.add.image(at.x, at.y, key).setDepth(HOARD_DEPTH.bar + 2);
+      fitHeight(img, HOARD_LINK.hPx);
+      const h = img.height / 2;
+      return img.setCrop(0, top ? 0 : h, img.width, h);
+    };
+    const a = half(true);
+    const b = half(false);
     this._snaps.push({ halves: [a, b], at, t: 0 });
     const fx = this._h.fx;
     fx.ring(at.x, at.y, 1.4, COLOUR.sunnyGold);
