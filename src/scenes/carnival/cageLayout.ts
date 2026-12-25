@@ -1,6 +1,7 @@
 /** Where the caged creature stands (pure, unit-tested): the goal in the HUD's top-left corner, and a mid-sky spot for the climax. */
 
 import { TOP_STRIP_PX } from './carnival.data';
+import { FINALE_CLEAR } from './finale/finale.data';
 import { HUD } from './hud/hud.data';
 
 export interface CageSpot {
@@ -21,6 +22,12 @@ export interface CageFrame {
 export const HOME_H = HUD.cage.h;
 /** The climax cage is this much bigger than the corner cage (and only that: a comfortable shooting size). */
 export const FINAL_SCALE = 1.6;
+
+/** The climax cage's scale against the corner cage: bigger upright when the finale is made clear (`FINALE_CLEAR`). */
+export function finalScale(portrait: boolean): number {
+  if (!FINALE_CLEAR.on) return FINAL_SCALE;
+  return portrait ? FINALE_CLEAR.scale.portrait : FINALE_CLEAR.scale.landscape;
+}
 /** While a padlock is lit the cage swells a little (the old 1.6 made it the biggest thing on the stage). */
 export const LIT_SCALE = 1.22;
 const TOP_GAP_PX = 30;
@@ -45,8 +52,9 @@ export function homeSpot(f: CageFrame): CageSpot {
 /** The climax spot: upper-middle, never lower than the middle of the field. */
 export function finalSpot(f: CageFrame): CageSpot {
   const home = homeSpot(f);
-  const h = home.h * FINAL_SCALE;
-  const y = f.top + TOP_GAP_PX + (f.bottom - f.top) * FINAL_TOP_SHARE + h / 2;
+  const h = home.h * finalScale(f.portrait);
+  const share = FINALE_CLEAR.on && f.portrait ? FINALE_CLEAR.portraitTopShare : FINAL_TOP_SHARE;
+  const y = f.top + TOP_GAP_PX + (f.bottom - f.top) * share + h / 2;
   return { x: f.centreX, y, h };
 }
 
@@ -57,7 +65,12 @@ export function finalBottom(f: CageFrame): number {
 }
 
 /** Eased 0..1 focus: how far the cage has travelled from its corner to the climax spot. */
-export function stepFocus(focus: number, on: boolean, dtS: number, perS = 1.6): number {
+export function stepFocus(
+  focus: number,
+  on: boolean,
+  dtS: number,
+  perS = FINALE_CLEAR.on ? FINALE_CLEAR.focusPerS : 1.6,
+): number {
   const goal = on ? 1 : 0;
   const d = goal - focus;
   const step = perS * dtS;

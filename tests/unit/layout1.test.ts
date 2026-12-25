@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  FINAL_SCALE,
+  finalScale,
   HOME_H,
   LIT_SCALE,
   finalBottom,
@@ -42,7 +42,7 @@ describe('cage layout', () => {
     for (const f of [land, port]) {
       const s = finalSpot(f);
       expect(s.x).toBe(f.centreX);
-      expect(s.h).toBeCloseTo(homeSpot(f).h * FINAL_SCALE);
+      expect(s.h).toBeCloseTo(homeSpot(f).h * finalScale(f.portrait));
       expect(finalBottom(f)).toBeLessThan(f.top + (f.bottom - f.top) * 0.6);
     }
   });

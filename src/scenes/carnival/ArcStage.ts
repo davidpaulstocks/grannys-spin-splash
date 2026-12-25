@@ -21,7 +21,7 @@ import { buildCagePictures, cageBoxOf } from './arcPictures';
 import { ArcWarden } from './ArcWarden';
 import { dropK, drainK, swoopK } from './arcRules';
 import {
-  FINAL_SCALE,
+  finalScale,
   LIT_SCALE,
   finalSpot,
   focusEase,
@@ -141,7 +141,7 @@ export class ArcStage {
 
   private get _m(): number {
     const lit = 1 + (LIT_SCALE - 1) * this._pres;
-    return lerp(lit, FINAL_SCALE, focusEase(this._focusK));
+    return lerp(lit, finalScale(view.portrait), focusEase(this._focusK));
   }
 
   /** How far forward the cage stands (0 to 1). */

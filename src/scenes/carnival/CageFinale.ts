@@ -16,6 +16,8 @@ import { CAGE } from './carnival.data';
 import { climaxShake, crackStage, decayFill, heartbeatGap } from './cageRules';
 import { PADLOCK } from './goal/goal.data';
 import type { PadlockBeat } from './goal/padlockRules';
+import { FinaleAssist } from './finale/FinaleAssist';
+import { FINALE_CLEAR } from './finale/finale.data';
 import { CAGE_BURST, CAGE_PUSH } from './rig/drama.data';
 import { burstHoldMs } from './win/winHold';
 
@@ -33,6 +35,10 @@ const RAISE_DEPTH = 40;
 const DAMAGE_BREAK_GAP_MS = 380;
 const SHAKE_MAX_PX = 11;
 const DIM_FADE_MS = 700;
+/** The clear finale (`FINALE_CLEAR`): a bright world, a short damage beat, a cue and a throw that comes by itself. */
+const CLEAR = FINALE_CLEAR.on;
+const DAMAGE_MS = CLEAR ? FINALE_CLEAR.damageMs : CAGE.damageMs;
+const BREAK_GAP_MS = CLEAR ? FINALE_CLEAR.breakGapMs : DAMAGE_BREAK_GAP_MS;
 const UNDIM_MS = 500;
 
 export class CageFinale {
@@ -42,12 +48,15 @@ export class CageFinale {
   private _beat = 0;
   private _broke = 0;
   shakePx = 0;
+  private readonly _assist: FinaleAssist;
 
   constructor(
     private readonly _h: CageHost,
     private readonly _vis: CageFx,
     private readonly _link: FinaleLink,
-  ) {}
+  ) {
+    this._assist = new FinaleAssist(_h.scene);
+  }
 
   get active(): boolean {
     return this._phase !== 'off';
@@ -84,7 +93,8 @@ export class CageFinale {
     this._vis.raise();
     this._h.audio.hush = true;
     audioOrchestra.setFullness(0);
-    this._h.drama()?.play(CAGE_PUSH);
+    // The clear finale keeps the whole stage in view (no push onto the cage).
+    if (!CLEAR) this._h.drama()?.play(CAGE_PUSH);
     this._h.fx.kick(true);
     // The cage lands with a clang.
     waterSound.impact('metal', 0, 1);
@@ -105,9 +115,10 @@ export class CageFinale {
   }
 
   private _damage(arc: ArcStage): void {
-    this._vis.setDim(this._t / DIM_FADE_MS);
+    // A dimmed world read as "the game is over" (playtest 25d): the clear finale keeps its light.
+    if (!CLEAR) this._vis.setDim(this._t / DIM_FADE_MS);
     arc.setCower(Math.min(1, this._t / 600));
-    if (this._broke < 2 && this._t >= (this._broke + 1) * DAMAGE_BREAK_GAP_MS) {
+    if (this._broke < 2 && this._t >= (this._broke + 1) * BREAK_GAP_MS) {
       const idx = this._broke;
       arc.setBroken(idx + 1, (x, y) => {
         this._h.fx.confetti(x, y, 22);
@@ -121,7 +132,7 @@ export class CageFinale {
       this._h.state.freezeMs = Math.max(this._h.state.freezeMs, CAGE.crackStopMs);
     }
     this.shakePx = 6;
-    if (this._t >= CAGE.damageMs) {
+    if (this._t >= DAMAGE_MS) {
       this._phase = 'fill';
       this._t = 0;
       this._link.setFill(0);
@@ -129,29 +140,30 @@ export class CageFinale {
       const lock = arc.lockPoint(2);
       this._vis.show(lock.x, lock.y, CAGE.lockHitRadius, 1, 0);
       this._beat = 0;
-      if (!this._h.state.cageTaught) this._link.showHand(lock.x, lock.y);
+      if (CLEAR) this._assist.start();
+      else if (!this._h.state.cageTaught) this._link.showHand(lock.x, lock.y);
     }
   }
 
   private _fillStep(dtS: number, arc: ArcStage, c: { x: number; y: number; r: number }): void {
-    // A hit fills it at once; nobody gets stuck: it frees itself if never hit.
-    const fill =
-      this._t >= CAGE.finalAutoMs ? 1 : decayFill(this._link.fill(), this._link.idle(), dtS);
+    // A hit fills it at once; nobody gets stuck: it frees itself if never hit (clear: the launcher throws first).
+    const auto = CLEAR
+      ? this._assist.update(dtS * 1000, c) === 'free'
+      : this._t >= CAGE.finalAutoMs;
+    const fill = auto ? 1 : decayFill(this._link.fill(), this._link.idle(), dtS);
     this._link.setFill(fill);
     const lock = arc.lockPoint(2);
-    this._vis.show(
-      lock.x,
-      lock.y,
-      CAGE.lockHitRadius * 1.1,
-      Math.max(0, 1 - this._t / CAGE.finalAutoMs),
-      this._t / 1000,
-    );
+    const ringAt = CLEAR ? c : { ...lock, r: CAGE.lockHitRadius * 1.1 };
+    const ringR = CLEAR ? c.r * 1.25 : ringAt.r;
+    const autoMs = CLEAR ? FINALE_CLEAR.autoThrowMs : CAGE.finalAutoMs;
+    this._vis.show(ringAt.x, ringAt.y, ringR, Math.max(0, 1 - this._t / autoMs), this._t / 1000);
     const stage = crackStage(fill);
     if (stage > this._stage) this._stageUp(stage);
     this._stage = Math.min(this._stage, stage);
     this._vis.setCracks(c.x, c.y, c.r * 1.6, c.r * 2, stage);
     const k = climaxShake(fill);
-    this.shakePx = SHAKE_MAX_PX * k;
+    const rattle = CLEAR && this._t % FINALE_CLEAR.rattleEveryMs < 140 ? FINALE_CLEAR.rattlePx : 0;
+    this.shakePx = Math.max(SHAKE_MAX_PX * k, rattle);
     arc.setCower(1);
     const band = this._h.audio.cage(Math.max(fill, this._t / CAGE.finalAutoMs));
     this._beat -= dtS * 1000;
@@ -167,6 +179,7 @@ export class CageFinale {
   private _open(): void {
     this._phase = 'open';
     this._t = 0;
+    this._assist.stop();
     this._vis.hide();
     this.shakePx = 0;
     waterSound.impact('metal', 0, 1);
@@ -215,6 +228,7 @@ export class CageFinale {
     this._broke = 0;
     this.shakePx = 0;
     this._h.audio.hush = false;
+    this._assist.reset();
     this._vis.reset();
   }
 }
