@@ -4,7 +4,8 @@
  * burst and its numeral swells to the new level; the new power's big icon flies up from the meter's
  * end over turning rays, lands with a ring burst and a climbing chime, "+30%" counts up under it; the
  * wash runs out from it as a ring of water, popping the wall; then the icon drops into its slot in the
- * row of powers held. Light mode: no rays, confetti or flash.
+ * row of powers held. Light mode: no rays, confetti or flash. With `LEVEL_LITERAL` (the default) the
+ * moment is `LevelUpLiteral.ts` instead: a picture of the effect, diving into Granny's launcher.
  */
 
 import { lightFx } from '../../../systems/lightFx';
@@ -21,21 +22,30 @@ import { gainText, giftGain } from './levelGain';
 import type { LevelHud } from './LevelHud';
 import { giftKey, raysKey } from './levelIconArt';
 import { LevelWash } from './LevelWash';
+import { LevelEcho } from './LevelEcho';
+import { LEVEL_LITERAL } from './levelLiteral.data';
+import { playLiteral } from './LevelUpLiteral';
 
 const DEPTH = 80;
 
 export class LevelUp {
   private readonly _wash: LevelWash;
+  private readonly _echo: LevelEcho;
 
   constructor(
     private readonly _p: ScenePieces,
     private readonly _hud: LevelHud,
   ) {
     this._wash = new LevelWash(_p);
+    this._echo = new LevelEcho(_p);
   }
 
-  /** Plays the moment for reaching `level`. */
-  play(level: number): void {
+  /** Plays the moment for reaching `level` (`badge` false: no picture in the middle, the launcher only). */
+  play(level: number, badge = true): void {
+    if (LEVEL_LITERAL) {
+      playLiteral(this._p, this._hud, this._wash, this._echo, level, badge);
+      return;
+    }
     const p = this._p;
     const s = p.scene;
     const g = giftGain(level);
@@ -167,6 +177,11 @@ export class LevelUp {
   /** Per frame (world ms): the wash's ring. */
   update(dtMs: number): void {
     this._wash.update(dtMs);
+    this._echo.update(dtMs);
+  }
+
+  destroy(): void {
+    this._echo.destroy();
   }
 
   /** Creatures still waiting for this moment's wash. */

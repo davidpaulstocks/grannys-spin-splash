@@ -64,7 +64,7 @@ export class CarnivalFire {
   private readonly _scene: Phaser.Scene;
   private _shots = 0;
   private _nextAt = 0;
-  private readonly _bolts: Bolt[];
+  readonly _bolts: Bolt[];
   private readonly _space: Phaser.Input.Keyboard.Key | null;
   private readonly _stopHeld: () => void;
 

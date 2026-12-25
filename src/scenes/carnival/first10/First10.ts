@@ -15,6 +15,7 @@ import { LendRing } from '../lend/LendRing';
 import { LEND, LEND_RING } from '../lend/lend.data';
 import { levelNow } from '../level/levelState';
 import { LevelWash } from '../level/LevelWash';
+import { levelBadgeUp, setOpenDeferred, setStampUp } from '../level/levelBadgeGate';
 import type { ScenePieces } from '../sceneHosts';
 import { FIRST10 } from './first10.data';
 import {
@@ -85,6 +86,7 @@ export class First10 {
   /** One frame: `dtMs` real ms. */
   update(dtMs: number): void {
     this._stamp.update(dtMs);
+    setStampUp(this._stamp.busy);
     if (this._over) return;
     const p = this._s.pieces;
     const st = p.state;
@@ -174,6 +176,7 @@ export class First10 {
   /** The villain's warning, once wave 1 has been cleared (or at the latest time). */
   private _villainWatch(t: number): void {
     const open = this._s.open();
+    setOpenDeferred(open?.deferred ?? false);
     if (!open) {
       this._villainGone = true;
       return;
@@ -181,7 +184,9 @@ export class First10 {
     if (open.deferred) {
       // Wave 1 is over: nothing more is thrown until he has been.
       if (this._clearedAt !== null) open.holdWaves(true);
-      if (villainDue(t, this._clearedAt, this._wash.pending > 0, this._levelUpAt)) open.go();
+      // A level-up's badge on its way into the launcher finishes first (under 1.2 s).
+      const due = villainDue(t, this._clearedAt, this._wash.pending > 0, this._levelUpAt);
+      if (due && !levelBadgeUp()) open.go();
       return;
     }
     if (!open.holdsWaves) this._villainGone = true;
@@ -209,11 +214,13 @@ export class First10 {
     if (this._tierSet) this._s.pieces.state.lendTier = 0;
     this._tierSet = false;
     this._ring.update(0, 0, 0, 0);
+    setOpenDeferred(false);
     first10Stop();
   }
 
   destroy(): void {
     this._stop();
+    setStampUp(false);
     this._stamp.destroy();
     this._ring.destroy();
   }

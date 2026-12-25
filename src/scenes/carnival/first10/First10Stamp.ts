@@ -9,6 +9,7 @@ import type Phaser from 'phaser';
 import { formatCount } from '../../../utils/formatCount';
 import { textStyle } from '../../../utils/typography';
 import { view } from '../../../utils/view';
+import { levelBadgeUp } from '../level/levelBadgeGate';
 import { playBottom } from '../playArea';
 import { FIRST10 } from './first10.data';
 import { stampLook } from './first10Rules';
@@ -28,6 +29,8 @@ export class First10Stamp {
   private _y = 0;
   private _gold = 0;
   private _scale = 1;
+  /** A stamp held back while a level-up's badge is up (shown the moment it has gone). */
+  private _held: readonly [number, number, number, number] | null = null;
 
   constructor(scene: Phaser.Scene) {
     this._big = scene.add
@@ -44,11 +47,16 @@ export class First10Stamp {
 
   /** True while a stamp is on screen. */
   get busy(): boolean {
-    return this._age >= 0;
+    return this._age >= 0 || this._held !== null;
   }
 
   /** Shows "x`mult`" over (x, y) with "+`gold`" counting up under it (replacing any stamp still up). */
   show(x: number, y: number, mult: number, gold: number): void {
+    if (levelBadgeUp()) {
+      this._held = [x, y, mult, gold];
+      return;
+    }
+    this._held = null;
     const st = FIRST10.stamp;
     this._x = Math.min(view.right - MARGIN_PX, Math.max(view.left + MARGIN_PX, x));
     this._y = Math.min(playBottom() - 140, Math.max(view.top + 170, y - st.liftPx));
@@ -61,6 +69,7 @@ export class First10Stamp {
 
   /** One frame, `dtMs` real ms. */
   update(dtMs: number): void {
+    if (this._held && !levelBadgeUp()) this.show(...this._held);
     if (this._age < 0) return;
     this._age += dtMs;
     const k = stampLook(this._age);

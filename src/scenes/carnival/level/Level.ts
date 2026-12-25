@@ -20,6 +20,9 @@ import { addLevelXp, giveLevel, levelEarned, levelNow, levelXp, setLevelState } 
 import { LevelUp } from './LevelUp';
 import { first10Pending } from '../first10/first10Gate';
 import { levelAt } from '../first10/first10Rules';
+import { badgeBlock, resetBadgeGate } from './levelBadgeGate';
+import { LEVEL_LITERAL, LITERAL } from './levelLiteral.data';
+import { badgeChoice } from './levelLiteralRules';
 
 /** What the scene shows that the level must step aside for. */
 export interface LevelView {
@@ -41,12 +44,15 @@ export class Level {
   private _clock = 0;
   /** The last frame's stage, for the debug read-out. */
   private _flags: Record<string, boolean> = {};
+  /** When a level-up owed began waiting for a chain stamp or the banner to go (null: not waiting). */
+  private _waitFrom: number | null = null;
 
   constructor(
     private readonly _p: ScenePieces,
     private readonly _cardUp: () => boolean,
   ) {
     this._nextUpAt = levelAt(first10Pending(_p.placeId));
+    resetBadgeGate();
     this._hud = new LevelHud(_p.scene, this._slots(), levelNow());
     this._hud.onStep = (i) => _p.audio.accent('combo', Math.min(4, i + 1));
     this._up = new LevelUp(_p, this._hud);
@@ -61,7 +67,7 @@ export class Level {
       }),
       give: (n: number) => addLevelXp(n),
       set: (xp: number, level: number) => setLevelState(xp, level),
-      up: () => this._levelUp(this._clock),
+      up: () => this._levelUp(this._clock, true),
     });
   }
 
@@ -88,7 +94,16 @@ export class Level {
     this._flags = flags;
     const open = stageOpen(flags);
     const owed = levelEarned() > levelNow();
-    if (owed && open && now >= this._nextUpAt) this._levelUp(now);
+    if (owed && open && now >= this._nextUpAt) {
+      this._waitFrom ??= now;
+      const block = LEVEL_LITERAL ? badgeBlock(p.scene) : null;
+      const max = block === 'scene' ? LITERAL.sceneWaitMaxMs : LITERAL.waitMaxMs;
+      const c = badgeChoice(block === null, now - this._waitFrom, max);
+      if (c !== 'wait') {
+        this._waitFrom = null;
+        this._levelUp(now, c === 'badge');
+      }
+    } else this._waitFrom = null;
     const level = levelNow();
     const hidden = !flags.play || flags.boss || flags.coldOpen || flags.cage || flags.win;
     this._hud.update(
@@ -120,15 +135,16 @@ export class Level {
     if (own && !lured && now >= this._quietUntil && !this._up.washing) addLevelXp(got);
   }
 
-  private _levelUp(now: number): void {
+  private _levelUp(now: number, badge: boolean): void {
     const level = giveLevel();
     this._nextUpAt = now + LEVEL_UP.gapMs;
     this._quietUntil = now + LEVEL_FEED.washQuietMs;
-    this._up.play(level);
+    this._up.play(level, badge);
     levelReached(level);
   }
 
   destroy(): void {
+    this._up.destroy();
     this._hud.destroy();
   }
 }
