@@ -22,6 +22,7 @@ import { pullFrom, type Pt, type Pull, type SlingPlanReadout } from './slingRule
 import { pulledShot } from '../skill/shotRules';
 import { tapLob } from '../skill/tapLob';
 import { playEngineRelease } from '../rig/engineRelease';
+import { ChargeHook } from '../charge/ChargeHook';
 
 export class SlingControl implements Scheme {
   private readonly _line: PreviewLine;
@@ -50,6 +51,8 @@ export class SlingControl implements Scheme {
   /** Where the muzzle stood before any pull: the rig's look point is measured from here. */
   private readonly _restY: number;
   private readonly _off: (() => void)[] = [];
+  /** Holding a pull still builds pressure for a charged blast (`charge/`). */
+  private readonly _charge: ChargeHook;
 
   constructor(
     private readonly _scene: Phaser.Scene,
@@ -61,6 +64,7 @@ export class SlingControl implements Scheme {
     this._line = new PreviewLine(_scene);
     this._band = new SlingBand(_scene);
     this._fan = new FanRings(_scene);
+    this._charge = new ChargeHook(_scene, _fire);
     const input = _scene.input;
     const down = (p: Phaser.Input.Pointer): void => {
       if (this._own.id === null && !isClaimed(p.id) && this._accepts(p)) this.begin(p);
@@ -76,9 +80,11 @@ export class SlingControl implements Scheme {
       // The release uses what the preview last showed, so the ring and the shot always agree.
       const pull = this._pull ?? this._read(this._finger);
       if (pull.active) this._line.fired();
+      const blast = pull.active && this._charge.release(this.lastPlan);
       this._clear();
       // A pull throws once the pouch has refilled (never lost); a press that never became one is a quick lob.
-      if (pull.active) this._fire.reload.request(() => this._throw(pull), true);
+      if (blast) this._launchFx(this.lastPlan?.angle ?? pull.angle, 1);
+      else if (pull.active) this._fire.reload.request(() => this._throw(pull), true);
       else tapLob(this._fire, p.worldX, p.worldY, p.wasTouch);
       this._scene.input.emit('ctlrelease');
     };
@@ -234,7 +240,7 @@ export class SlingControl implements Scheme {
     const hang = this._band.show({
       muzzle: m,
       anchor: this._anchor,
-      finger: this._finger,
+      finger: this._charge.shake(this._finger),
       forks: this._fire.host.forks?.() ?? null,
       angle: plan.angle,
       power: pull.power,
@@ -244,6 +250,7 @@ export class SlingControl implements Scheme {
       ms: this._scene.time.now,
     });
     this._creak = strainSound(pull.power, this._creak);
+    this._charge.feed(this._finger, true, hang);
     // The balloon is wet: now and then a drop falls from it.
     if (this._clock - this._dripAt > POUCH.dripGapMs) {
       this._dripAt = this._clock;
@@ -283,6 +290,7 @@ export class SlingControl implements Scheme {
 
   destroy(): void {
     this._off.forEach((f) => f());
+    this._charge.destroy();
     this._line.destroy();
     this._band.destroy();
     this._fan.destroy();
