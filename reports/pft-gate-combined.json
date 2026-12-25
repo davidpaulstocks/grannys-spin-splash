@@ -1,0 +1,4863 @@
+{
+  "build": "c1c5c165",
+  "when": "2026-12-25T08:44:18.588Z",
+  "seconds": 240,
+  "profile": "casual",
+  "runs": [
+    {
+      "config": "phone-touch",
+      "size": "414x896",
+      "input": "touch",
+      "profile": "casual",
+      "seconds": 240,
+      "throws": 183,
+      "throwsOnTarget": 105,
+      "worlds": [
+        {
+          "place": "garden",
+          "startS": 0.1,
+          "bossStartS": 23.9,
+          "bossEndS": null,
+          "bossLengthS": null,
+          "bossFights": 1,
+          "bossGaveUp": 1,
+          "leftAtS": 40.1,
+          "waveStartsS": [
+            3.4,
+            17.2
+          ]
+        },
+        {
+          "place": "kitchen",
+          "startS": 40.1,
+          "bossStartS": 76.5,
+          "bossEndS": null,
+          "bossLengthS": null,
+          "bossFights": 1,
+          "bossGaveUp": 1,
+          "leftAtS": 136.1,
+          "waveStartsS": [
+            52.8,
+            66.6
+          ]
+        },
+        {
+          "place": "workshop",
+          "startS": 136.1,
+          "bossStartS": 161.8,
+          "bossEndS": null,
+          "bossLengthS": null,
+          "bossFights": 1,
+          "bossGaveUp": 1,
+          "leftAtS": 208.1,
+          "waveStartsS": [
+            141.5,
+            151.1
+          ]
+        },
+        {
+          "place": "toyshop",
+          "startS": 208.1,
+          "bossStartS": null,
+          "bossEndS": null,
+          "bossLengthS": null,
+          "bossFights": 0,
+          "bossGaveUp": 0,
+          "leftAtS": null,
+          "waveStartsS": [
+            212.1,
+            219,
+            229.1,
+            237.8
+          ]
+        }
+      ],
+      "firstPadlockS": 2.8,
+      "launchersByTime": [
+        {
+          "s": 0.1,
+          "id": "bomb"
+        },
+        {
+          "s": 5.3,
+          "id": "rapid"
+        },
+        {
+          "s": 40.1,
+          "id": "rapid"
+        },
+        {
+          "s": 54.7,
+          "id": "triple"
+        },
+        {
+          "s": 136.1,
+          "id": "triple"
+        },
+        {
+          "s": 166,
+          "id": "lobber"
+        },
+        {
+          "s": 208.1,
+          "id": "lobber"
+        }
+      ],
+      "heartsMin": 0,
+      "heartsLost": [
+        10,
+        18.7,
+        48.1,
+        66,
+        75.1,
+        89.8,
+        92.7,
+        107.1,
+        147.3,
+        178.6,
+        184.7,
+        190.3,
+        219.1
+      ],
+      "longestGaps": [
+        {
+          "fromS": 208.1,
+          "ms": 4000,
+          "place": "toyshop",
+          "wave": 5
+        }
+      ],
+      "objectCounts": [
+        {
+          "t": 30,
+          "children": 1476,
+          "textures": 729,
+          "targets": 1
+        },
+        {
+          "t": 180,
+          "children": 1358,
+          "textures": 802,
+          "targets": 1
+        }
+      ],
+      "bossHpTrail": [
+        {
+          "t": 23.9,
+          "hp": 1,
+          "lent": false
+        },
+        {
+          "t": 27.5,
+          "hp": 0.667,
+          "lent": true
+        },
+        {
+          "t": 28.6,
+          "hp": 0.333,
+          "lent": true
+        },
+        {
+          "t": 29.9,
+          "hp": 0,
+          "lent": false
+        },
+        {
+          "t": 76.5,
+          "hp": 1,
+          "lent": false
+        },
+        {
+          "t": 86.9,
+          "hp": 0.929,
+          "lent": false
+        },
+        {
+          "t": 90.2,
+          "hp": 0.857,
+          "lent": false
+        },
+        {
+          "t": 98.7,
+          "hp": 0.777,
+          "lent": false
+        },
+        {
+          "t": 99.8,
+          "hp": 0.702,
+          "lent": false
+        },
+        {
+          "t": 102.3,
+          "hp": 0.609,
+          "lent": false
+        },
+        {
+          "t": 103.5,
+          "hp": 0.505,
+          "lent": false
+        },
+        {
+          "t": 104.6,
+          "hp": 0.393,
+          "lent": false
+        },
+        {
+          "t": 107,
+          "hp": 0.262,
+          "lent": false
+        },
+        {
+          "t": 114,
+          "hp": 0.076,
+          "lent": false
+        },
+        {
+          "t": 124.8,
+          "hp": 0,
+          "lent": false
+        },
+        {
+          "t": 161.8,
+          "hp": 1,
+          "lent": false
+        },
+        {
+          "t": 167.2,
+          "hp": 0.938,
+          "lent": false
+        },
+        {
+          "t": 171.1,
+          "hp": 0.875,
+          "lent": false
+        },
+        {
+          "t": 174.6,
+          "hp": 0.813,
+          "lent": false
+        },
+        {
+          "t": 177.1,
+          "hp": 0.809,
+          "lent": false
+        },
+        {
+          "t": 180.4,
+          "hp": 0.734,
+          "lent": false
+        },
+        {
+          "t": 186.3,
+          "hp": 0.613,
+          "lent": false
+        },
+        {
+          "t": 187.5,
+          "hp": 0.607,
+          "lent": false
+        },
+        {
+          "t": 188.5,
+          "hp": 0.468,
+          "lent": false
+        },
+        {
+          "t": 191,
+          "hp": 0.311,
+          "lent": false
+        },
+        {
+          "t": 193.4,
+          "hp": 0.136,
+          "lent": false
+        },
+        {
+          "t": 194.9,
+          "hp": 0,
+          "lent": false
+        }
+      ],
+      "errors": [],
+      "events": [
+        {
+          "t": 0.1,
+          "what": "world",
+          "detail": "garden"
+        },
+        {
+          "t": 0.1,
+          "what": "launcher",
+          "detail": "bomb"
+        },
+        {
+          "t": 2.8,
+          "what": "lock",
+          "detail": "1"
+        },
+        {
+          "t": 3.4,
+          "what": "wave",
+          "detail": "2"
+        },
+        {
+          "t": 5.3,
+          "what": "launcher",
+          "detail": "rapid"
+        },
+        {
+          "t": 10,
+          "what": "heart-lost",
+          "detail": "2"
+        },
+        {
+          "t": 16.6,
+          "what": "lock",
+          "detail": "2"
+        },
+        {
+          "t": 17.2,
+          "what": "wave",
+          "detail": "3"
+        },
+        {
+          "t": 18.7,
+          "what": "heart-lost",
+          "detail": "2"
+        },
+        {
+          "t": 23.9,
+          "what": "boss-start",
+          "detail": "garden"
+        },
+        {
+          "t": 23.9,
+          "what": "coldopen-end",
+          "detail": "garden"
+        },
+        {
+          "t": 25.2,
+          "what": "lend-start",
+          "detail": "garden"
+        },
+        {
+          "t": 29.9,
+          "what": "lend-end",
+          "detail": "garden"
+        },
+        {
+          "t": 29.9,
+          "what": "boss-beaten",
+          "detail": "garden"
+        },
+        {
+          "t": 37.3,
+          "what": "lock",
+          "detail": "3"
+        },
+        {
+          "t": 39.7,
+          "what": "ad"
+        },
+        {
+          "t": 40.1,
+          "what": "world",
+          "detail": "kitchen"
+        },
+        {
+          "t": 40.1,
+          "what": "launcher",
+          "detail": "rapid"
+        },
+        {
+          "t": 48.1,
+          "what": "heart-lost",
+          "detail": "1"
+        },
+        {
+          "t": 52.1,
+          "what": "lock",
+          "detail": "1"
+        },
+        {
+          "t": 52.8,
+          "what": "wave",
+          "detail": "2"
+        },
+        {
+          "t": 54.7,
+          "what": "launcher",
+          "detail": "triple"
+        },
+        {
+          "t": 66,
+          "what": "heart-lost",
+          "detail": "1"
+        },
+        {
+          "t": 66,
+          "what": "lock",
+          "detail": "2"
+        },
+        {
+          "t": 66.6,
+          "what": "wave",
+          "detail": "5"
+        },
+        {
+          "t": 75.1,
+          "what": "heart-lost",
+          "detail": "1"
+        },
+        {
+          "t": 76.5,
+          "what": "boss-start",
+          "detail": "kitchen"
+        },
+        {
+          "t": 76.5,
+          "what": "coldopen-end",
+          "detail": "kitchen"
+        },
+        {
+          "t": 89.8,
+          "what": "heart-lost",
+          "detail": "1"
+        },
+        {
+          "t": 92.7,
+          "what": "heart-lost",
+          "detail": "0"
+        },
+        {
+          "t": 107.1,
+          "what": "heart-lost",
+          "detail": "3"
+        },
+        {
+          "t": 124.8,
+          "what": "boss-beaten",
+          "detail": "kitchen"
+        },
+        {
+          "t": 129.9,
+          "what": "lock",
+          "detail": "3"
+        },
+        {
+          "t": 135,
+          "what": "ad"
+        },
+        {
+          "t": 136.1,
+          "what": "world",
+          "detail": "workshop"
+        },
+        {
+          "t": 136.1,
+          "what": "launcher",
+          "detail": "triple"
+        },
+        {
+          "t": 139.1,
+          "what": "lock",
+          "detail": "1"
+        },
+        {
+          "t": 141.5,
+          "what": "wave",
+          "detail": "2"
+        },
+        {
+          "t": 147.3,
+          "what": "heart-lost",
+          "detail": "2"
+        },
+        {
+          "t": 150.5,
+          "what": "lock",
+          "detail": "2"
+        },
+        {
+          "t": 151.1,
+          "what": "wave",
+          "detail": "5"
+        },
+        {
+          "t": 161.8,
+          "what": "boss-start",
+          "detail": "workshop"
+        },
+        {
+          "t": 161.8,
+          "what": "coldopen-end",
+          "detail": "workshop"
+        },
+        {
+          "t": 166,
+          "what": "launcher",
+          "detail": "lobber"
+        },
+        {
+          "t": 178.6,
+          "what": "heart-lost",
+          "detail": "2"
+        },
+        {
+          "t": 184.7,
+          "what": "heart-lost",
+          "detail": "1"
+        },
+        {
+          "t": 190.3,
+          "what": "heart-lost",
+          "detail": "1"
+        },
+        {
+          "t": 194.9,
+          "what": "boss-beaten",
+          "detail": "workshop"
+        },
+        {
+          "t": 202.3,
+          "what": "lock",
+          "detail": "3"
+        },
+        {
+          "t": 206.5,
+          "what": "ad"
+        },
+        {
+          "t": 208.1,
+          "what": "world",
+          "detail": "toyshop"
+        },
+        {
+          "t": 208.1,
+          "what": "launcher",
+          "detail": "lobber"
+        },
+        {
+          "t": 212.1,
+          "what": "wave",
+          "detail": "1"
+        },
+        {
+          "t": 212.1,
+          "what": "coldopen-start",
+          "detail": "toyshop"
+        },
+        {
+          "t": 212.1,
+          "what": "lock",
+          "detail": "0"
+        },
+        {
+          "t": 218.3,
+          "what": "lock",
+          "detail": "1"
+        },
+        {
+          "t": 219,
+          "what": "wave",
+          "detail": "2"
+        },
+        {
+          "t": 219.1,
+          "what": "heart-lost",
+          "detail": "1"
+        },
+        {
+          "t": 229.1,
+          "what": "wave",
+          "detail": "3"
+        },
+        {
+          "t": 237,
+          "what": "lock",
+          "detail": "2"
+        },
+        {
+          "t": 237.8,
+          "what": "wave",
+          "detail": "5"
+        }
+      ],
+      "trace": [
+        {
+          "t": 1,
+          "gold": 3,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 2,
+          "gold": 470,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 3,
+          "gold": 2600,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 4,
+          "gold": 25,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 5,
+          "gold": 421,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 6,
+          "gold": 421,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 7,
+          "gold": 449,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 8,
+          "gold": 449,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 9,
+          "gold": 449,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 10,
+          "gold": 449,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 11,
+          "gold": 449,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 12,
+          "gold": 449,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 13,
+          "gold": 449,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 14,
+          "gold": 452,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 15,
+          "gold": 452,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 16,
+          "gold": 452,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 17,
+          "gold": 4314,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 18,
+          "gold": 4336,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 19,
+          "gold": 4343,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 20,
+          "gold": 4388,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 21,
+          "gold": 4388,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 22,
+          "gold": 4388,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 23,
+          "gold": 4515,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 24,
+          "gold": 5272,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 25,
+          "gold": 5272,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 26,
+          "gold": 5277,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 27,
+          "gold": 5282,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 28,
+          "gold": 5693,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 29,
+          "gold": 6088,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 30,
+          "gold": 6111,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 31,
+          "gold": 8120,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 32,
+          "gold": 8120,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 33,
+          "gold": 8120,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 34,
+          "gold": 8120,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 35,
+          "gold": 8120,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 36,
+          "gold": 8120,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 37,
+          "gold": 8120,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 38,
+          "gold": 10278,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 39,
+          "gold": 10278,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 40,
+          "gold": 10278,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 41,
+          "gold": 10278,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 42,
+          "gold": 10278,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 43,
+          "gold": 10278,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 44,
+          "gold": 10278,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 45,
+          "gold": 10278,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 46,
+          "gold": 10278,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 47,
+          "gold": 10278,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 48,
+          "gold": 10278,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 49,
+          "gold": 10278,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 50,
+          "gold": 10278,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 51,
+          "gold": 10278,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 52,
+          "gold": 10278,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 53,
+          "gold": 12450,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 54,
+          "gold": 8164,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 55,
+          "gold": 8251,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 56,
+          "gold": 8251,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 57,
+          "gold": 8482,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 58,
+          "gold": 8482,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 59,
+          "gold": 8482,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 60,
+          "gold": 8482,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 61,
+          "gold": 8489,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 62,
+          "gold": 8489,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 63,
+          "gold": 8496,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 64,
+          "gold": 8511,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 65,
+          "gold": 8518,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 66,
+          "gold": 10874,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 67,
+          "gold": 10874,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 68,
+          "gold": 10878,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 69,
+          "gold": 10885,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 70,
+          "gold": 10885,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 71,
+          "gold": 10890,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 72,
+          "gold": 10911,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 73,
+          "gold": 10918,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 74,
+          "gold": 10925,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 75,
+          "gold": 10925,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 76,
+          "gold": 10965,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 77,
+          "gold": 10965,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 78,
+          "gold": 10970,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 79,
+          "gold": 10974,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 80,
+          "gold": 10974,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 81,
+          "gold": 10974,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 82,
+          "gold": 10974,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 83,
+          "gold": 10988,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 84,
+          "gold": 10988,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 85,
+          "gold": 10988,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 86,
+          "gold": 11002,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 87,
+          "gold": 11015,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 88,
+          "gold": 11015,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 89,
+          "gold": 11015,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 90,
+          "gold": 11015,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 91,
+          "gold": 11028,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 92,
+          "gold": 11028,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 93,
+          "gold": 11028,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 94,
+          "gold": 11028,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 95,
+          "gold": 11028,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 96,
+          "gold": 11028,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 97,
+          "gold": 11028,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 98,
+          "gold": 11028,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 99,
+          "gold": 11038,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 100,
+          "gold": 11043,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 101,
+          "gold": 11043,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 102,
+          "gold": 11043,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 103,
+          "gold": 11472,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 104,
+          "gold": 11477,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 105,
+          "gold": 11490,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 106,
+          "gold": 11505,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 107,
+          "gold": 11934,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 108,
+          "gold": 11934,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 109,
+          "gold": 11934,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 110,
+          "gold": 11949,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 111,
+          "gold": 11949,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 112,
+          "gold": 11949,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 113,
+          "gold": 11963,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 114,
+          "gold": 11968,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 115,
+          "gold": 11968,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 116,
+          "gold": 11983,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 117,
+          "gold": 11998,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 118,
+          "gold": 12013,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 119,
+          "gold": 12028,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 120,
+          "gold": 12044,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 121,
+          "gold": 12044,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 122,
+          "gold": 12060,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 123,
+          "gold": 12060,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 124,
+          "gold": 12060,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 125,
+          "gold": 12065,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 126,
+          "gold": 13412,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 127,
+          "gold": 13412,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 128,
+          "gold": 13412,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 129,
+          "gold": 13412,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 130,
+          "gold": 15768,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 131,
+          "gold": 15768,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 132,
+          "gold": 15768,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 133,
+          "gold": 15768,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 134,
+          "gold": 15768,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 135,
+          "gold": 15768,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 136,
+          "gold": 15768,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 137,
+          "gold": 15772,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 138,
+          "gold": 16426,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 139,
+          "gold": 16513,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 140,
+          "gold": 18869,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 141,
+          "gold": 18899,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 142,
+          "gold": 18899,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 143,
+          "gold": 18899,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 144,
+          "gold": 18899,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 145,
+          "gold": 18899,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 146,
+          "gold": 18899,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 147,
+          "gold": 18899,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 148,
+          "gold": 18899,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 149,
+          "gold": 18899,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 150,
+          "gold": 18899,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 151,
+          "gold": 21255,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 152,
+          "gold": 21255,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 153,
+          "gold": 21255,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 154,
+          "gold": 21291,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 155,
+          "gold": 21291,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 156,
+          "gold": 21291,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 157,
+          "gold": 21291,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 158,
+          "gold": 21291,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 159,
+          "gold": 21291,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 160,
+          "gold": 21291,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 161,
+          "gold": 21298,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 162,
+          "gold": 21298,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 163,
+          "gold": 21298,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 164,
+          "gold": 21298,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 165,
+          "gold": 14298,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 166,
+          "gold": 14298,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 167,
+          "gold": 14298,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 168,
+          "gold": 14329,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 169,
+          "gold": 14361,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 170,
+          "gold": 14378,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 171,
+          "gold": 14378,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 172,
+          "gold": 14398,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 173,
+          "gold": 14415,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 174,
+          "gold": 14415,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 175,
+          "gold": 14421,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 176,
+          "gold": 14455,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 177,
+          "gold": 14455,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 178,
+          "gold": 14461,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 179,
+          "gold": 14461,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 180,
+          "gold": 14461,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 181,
+          "gold": 14467,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 182,
+          "gold": 14467,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 183,
+          "gold": 14467,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 184,
+          "gold": 14497,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 185,
+          "gold": 14497,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 186,
+          "gold": 14497,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 187,
+          "gold": 15016,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 188,
+          "gold": 15026,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 189,
+          "gold": 15049,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 190,
+          "gold": 15066,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 191,
+          "gold": 15073,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 192,
+          "gold": 15576,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 193,
+          "gold": 15576,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 194,
+          "gold": 15603,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 195,
+          "gold": 15655,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 196,
+          "gold": 17171,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 197,
+          "gold": 17178,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 198,
+          "gold": 17178,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 199,
+          "gold": 17185,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 200,
+          "gold": 17185,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 201,
+          "gold": 17185,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 202,
+          "gold": 17185,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 203,
+          "gold": 20025,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 204,
+          "gold": 20025,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 205,
+          "gold": 20025,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 206,
+          "gold": 20025,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 207,
+          "gold": 20025,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 208,
+          "gold": 20025,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 209,
+          "gold": 20025,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 210,
+          "gold": 20025,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 211,
+          "gold": 20025,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 212,
+          "gold": 20025,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 213,
+          "gold": 20029,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 214,
+          "gold": 20131,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 215,
+          "gold": 20131,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 216,
+          "gold": 20131,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 217,
+          "gold": 20344,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 218,
+          "gold": 20344,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 219,
+          "gold": 23139,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 220,
+          "gold": 23139,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 221,
+          "gold": 23426,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 222,
+          "gold": 23426,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 223,
+          "gold": 23426,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 224,
+          "gold": 23426,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 225,
+          "gold": 23426,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 226,
+          "gold": 23426,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 227,
+          "gold": 23426,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 228,
+          "gold": 23488,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 229,
+          "gold": 23574,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 230,
+          "gold": 23852,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 231,
+          "gold": 23852,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 232,
+          "gold": 23852,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 233,
+          "gold": 24519,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 234,
+          "gold": 24519,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 235,
+          "gold": 24519,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 236,
+          "gold": 24519,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 237,
+          "gold": 29579,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 238,
+          "gold": 29775,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 239,
+          "gold": 29775,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 240,
+          "gold": 29775,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        }
+      ],
+      "shopLines": [
+        {
+          "t": 2.7,
+          "line": "[unlock] ready bubble_blitz"
+        },
+        {
+          "t": 3.7,
+          "line": "[shop] bought bubble_blitz for 2600 (handover)"
+        },
+        {
+          "t": 3.7,
+          "line": "[unlock] open bubble_blitz by=shot big"
+        },
+        {
+          "t": 3.8,
+          "line": "[unlock] spend bubble_blitz price=2600 left=25"
+        },
+        {
+          "t": 5.2,
+          "line": "[unlock] caught bubble_blitz ms=1417"
+        },
+        {
+          "t": 6.2,
+          "line": "[unlock] power bubble_blitz ms=900 hits=1"
+        },
+        {
+          "t": 7.5,
+          "line": "[unlock] power bubble_blitz ms=2100 hits=0"
+        },
+        {
+          "t": 42,
+          "line": "[unlock] ready squirter"
+        },
+        {
+          "t": 53.2,
+          "line": "[shop] bought squirter for 4300 (handover)"
+        },
+        {
+          "t": 53.2,
+          "line": "[unlock] open squirter by=wait"
+        },
+        {
+          "t": 53.2,
+          "line": "[unlock] spend squirter price=4300 left=8150"
+        },
+        {
+          "t": 54.6,
+          "line": "[unlock] caught squirter ms=1400"
+        },
+        {
+          "t": 56,
+          "line": "[unlock] power squirter ms=1217 hits=1"
+        },
+        {
+          "t": 138,
+          "line": "[unlock] ready slime_slinger"
+        },
+        {
+          "t": 164,
+          "line": "[shop] bought rocking_chair_flinger for 7000 (handover)"
+        },
+        {
+          "t": 164,
+          "line": "[unlock] open rocking_chair_flinger by=empty big"
+        },
+        {
+          "t": 164,
+          "line": "[unlock] spend rocking_chair_flinger price=17000 left=14298"
+        },
+        {
+          "t": 165.9,
+          "line": "[unlock] caught rocking_chair_flinger ms=1967"
+        },
+        {
+          "t": 167.2,
+          "line": "[unlock] power rocking_chair_flinger ms=1150 hits=0"
+        },
+        {
+          "t": 168.5,
+          "line": "[unlock] power rocking_chair_flinger ms=2350 hits=0"
+        },
+        {
+          "t": 214,
+          "line": "[unlock] ready splashjr"
+        }
+      ],
+      "holds": [
+        {
+          "id": "boss1-start",
+          "text": "boss 1 is met by 42 s",
+          "pass": true,
+          "seen": "23.8 s"
+        },
+        {
+          "id": "boss1-length",
+          "text": "boss 1 is beaten within 65 s of meeting him",
+          "pass": false,
+          "seen": "never beaten"
+        },
+        {
+          "id": "gap",
+          "text": "no gap with nothing to shoot over 1.5 s",
+          "pass": false,
+          "seen": "4000 ms"
+        },
+        {
+          "id": "launchers",
+          "text": "five launchers by 190 s",
+          "pass": false,
+          "seen": "4"
+        },
+        {
+          "id": "knockout",
+          "text": "no knock-out in world 1",
+          "pass": true,
+          "seen": "none"
+        },
+        {
+          "id": "errors",
+          "text": "no console error",
+          "pass": true,
+          "seen": "0"
+        }
+      ]
+    },
+    {
+      "config": "desktop-mouse",
+      "size": "1280x720",
+      "input": "mouse",
+      "profile": "casual",
+      "seconds": 240,
+      "throws": 183,
+      "throwsOnTarget": 102,
+      "worlds": [
+        {
+          "place": "garden",
+          "startS": 0.1,
+          "bossStartS": 25.8,
+          "bossEndS": null,
+          "bossLengthS": null,
+          "bossFights": 1,
+          "bossGaveUp": 1,
+          "leftAtS": 40.1,
+          "waveStartsS": [
+            4.7,
+            18.8
+          ]
+        },
+        {
+          "place": "kitchen",
+          "startS": 40.1,
+          "bossStartS": 71.5,
+          "bossEndS": null,
+          "bossLengthS": null,
+          "bossFights": 1,
+          "bossGaveUp": 1,
+          "leftAtS": 104.1,
+          "waveStartsS": [
+            43.8,
+            58.7
+          ]
+        },
+        {
+          "place": "workshop",
+          "startS": 104.1,
+          "bossStartS": 139.5,
+          "bossEndS": null,
+          "bossLengthS": null,
+          "bossFights": 1,
+          "bossGaveUp": 1,
+          "leftAtS": 176.1,
+          "waveStartsS": [
+            109.2,
+            124.5
+          ]
+        },
+        {
+          "place": "toyshop",
+          "startS": 176.1,
+          "bossStartS": 221.6,
+          "bossEndS": null,
+          "bossLengthS": null,
+          "bossFights": 1,
+          "bossGaveUp": 1,
+          "leftAtS": null,
+          "waveStartsS": [
+            182.1,
+            196.1,
+            205.7,
+            213.4
+          ]
+        }
+      ],
+      "firstPadlockS": 4.1,
+      "launchersByTime": [
+        {
+          "s": 0.1,
+          "id": "bomb"
+        },
+        {
+          "s": 6.5,
+          "id": "rapid"
+        },
+        {
+          "s": 40.1,
+          "id": "rapid"
+        },
+        {
+          "s": 56.2,
+          "id": "puddle"
+        },
+        {
+          "s": 104.1,
+          "id": "puddle"
+        },
+        {
+          "s": 121.3,
+          "id": "lobber"
+        },
+        {
+          "s": 176.1,
+          "id": "lobber"
+        },
+        {
+          "s": 205.1,
+          "id": "bouncer"
+        }
+      ],
+      "heartsMin": 0,
+      "heartsLost": [
+        89.5,
+        132,
+        152.4,
+        160.7,
+        203.3,
+        231.7,
+        233.9
+      ],
+      "longestGaps": [
+        {
+          "fromS": 176.1,
+          "ms": 6000,
+          "place": "toyshop",
+          "wave": 5
+        }
+      ],
+      "objectCounts": [
+        {
+          "t": 30,
+          "children": 1979,
+          "textures": 763,
+          "targets": 3
+        },
+        {
+          "t": 180,
+          "children": 1,
+          "textures": 843,
+          "targets": 0
+        }
+      ],
+      "bossHpTrail": [
+        {
+          "t": 25.8,
+          "hp": 1,
+          "lent": false
+        },
+        {
+          "t": 28.6,
+          "hp": 0.463,
+          "lent": true
+        },
+        {
+          "t": 31,
+          "hp": 0,
+          "lent": false
+        },
+        {
+          "t": 71.5,
+          "hp": 1,
+          "lent": false
+        },
+        {
+          "t": 74.8,
+          "hp": 0.929,
+          "lent": false
+        },
+        {
+          "t": 76,
+          "hp": 0.857,
+          "lent": false
+        },
+        {
+          "t": 77.2,
+          "hp": 0.786,
+          "lent": false
+        },
+        {
+          "t": 78.4,
+          "hp": 0.714,
+          "lent": false
+        },
+        {
+          "t": 79.6,
+          "hp": 0.643,
+          "lent": false
+        },
+        {
+          "t": 82,
+          "hp": 0.571,
+          "lent": false
+        },
+        {
+          "t": 83.2,
+          "hp": 0.5,
+          "lent": false
+        },
+        {
+          "t": 84.6,
+          "hp": 0.429,
+          "lent": false
+        },
+        {
+          "t": 85.7,
+          "hp": 0.357,
+          "lent": false
+        },
+        {
+          "t": 86.8,
+          "hp": 0.286,
+          "lent": false
+        },
+        {
+          "t": 90.2,
+          "hp": 0.205,
+          "lent": false
+        },
+        {
+          "t": 91.3,
+          "hp": 0.116,
+          "lent": false
+        },
+        {
+          "t": 94.9,
+          "hp": 0,
+          "lent": false
+        },
+        {
+          "t": 139.5,
+          "hp": 1,
+          "lent": false
+        },
+        {
+          "t": 142.3,
+          "hp": 0.938,
+          "lent": false
+        },
+        {
+          "t": 144.7,
+          "hp": 0.875,
+          "lent": false
+        },
+        {
+          "t": 145.9,
+          "hp": 0.813,
+          "lent": false
+        },
+        {
+          "t": 147.2,
+          "hp": 0.809,
+          "lent": false
+        },
+        {
+          "t": 148.3,
+          "hp": 0.747,
+          "lent": false
+        },
+        {
+          "t": 149.5,
+          "hp": 0.684,
+          "lent": false
+        },
+        {
+          "t": 150.7,
+          "hp": 0.681,
+          "lent": false
+        },
+        {
+          "t": 154.4,
+          "hp": 0.619,
+          "lent": false
+        },
+        {
+          "t": 157.6,
+          "hp": 0.544,
+          "lent": false
+        },
+        {
+          "t": 158.8,
+          "hp": 0.461,
+          "lent": false
+        },
+        {
+          "t": 160,
+          "hp": 0.368,
+          "lent": false
+        },
+        {
+          "t": 162.5,
+          "hp": 0.256,
+          "lent": false
+        },
+        {
+          "t": 163.6,
+          "hp": 0.25,
+          "lent": false
+        },
+        {
+          "t": 164.8,
+          "hp": 0.121,
+          "lent": false
+        },
+        {
+          "t": 166,
+          "hp": 0,
+          "lent": false
+        },
+        {
+          "t": 221.6,
+          "hp": 1,
+          "lent": false
+        },
+        {
+          "t": 225.1,
+          "hp": 0.944,
+          "lent": false
+        },
+        {
+          "t": 226.3,
+          "hp": 0.889,
+          "lent": false
+        },
+        {
+          "t": 227.5,
+          "hp": 0.833,
+          "lent": false
+        },
+        {
+          "t": 229.9,
+          "hp": 0.778,
+          "lent": false
+        },
+        {
+          "t": 232.3,
+          "hp": 0.775,
+          "lent": false
+        },
+        {
+          "t": 235.9,
+          "hp": 0.719,
+          "lent": false
+        },
+        {
+          "t": 237.1,
+          "hp": 0.705,
+          "lent": false
+        },
+        {
+          "t": 238.3,
+          "hp": 0.691,
+          "lent": false
+        },
+        {
+          "t": 239.7,
+          "hp": 0.663,
+          "lent": false
+        }
+      ],
+      "errors": [],
+      "events": [
+        {
+          "t": 0.1,
+          "what": "world",
+          "detail": "garden"
+        },
+        {
+          "t": 0.1,
+          "what": "launcher",
+          "detail": "bomb"
+        },
+        {
+          "t": 4.1,
+          "what": "lock",
+          "detail": "1"
+        },
+        {
+          "t": 4.7,
+          "what": "wave",
+          "detail": "2"
+        },
+        {
+          "t": 6.5,
+          "what": "launcher",
+          "detail": "rapid"
+        },
+        {
+          "t": 18.1,
+          "what": "lock",
+          "detail": "2"
+        },
+        {
+          "t": 18.8,
+          "what": "wave",
+          "detail": "3"
+        },
+        {
+          "t": 25.8,
+          "what": "boss-start",
+          "detail": "garden"
+        },
+        {
+          "t": 25.8,
+          "what": "coldopen-end",
+          "detail": "garden"
+        },
+        {
+          "t": 27.1,
+          "what": "lend-start",
+          "detail": "garden"
+        },
+        {
+          "t": 31,
+          "what": "lend-end",
+          "detail": "garden"
+        },
+        {
+          "t": 31,
+          "what": "boss-beaten",
+          "detail": "garden"
+        },
+        {
+          "t": 36.1,
+          "what": "lock",
+          "detail": "3"
+        },
+        {
+          "t": 39.7,
+          "what": "ad"
+        },
+        {
+          "t": 40.1,
+          "what": "world",
+          "detail": "kitchen"
+        },
+        {
+          "t": 40.1,
+          "what": "launcher",
+          "detail": "rapid"
+        },
+        {
+          "t": 43.2,
+          "what": "lock",
+          "detail": "1"
+        },
+        {
+          "t": 43.8,
+          "what": "wave",
+          "detail": "2"
+        },
+        {
+          "t": 56.2,
+          "what": "launcher",
+          "detail": "puddle"
+        },
+        {
+          "t": 58,
+          "what": "lock",
+          "detail": "2"
+        },
+        {
+          "t": 58.7,
+          "what": "wave",
+          "detail": "5"
+        },
+        {
+          "t": 71.5,
+          "what": "boss-start",
+          "detail": "kitchen"
+        },
+        {
+          "t": 71.5,
+          "what": "coldopen-end",
+          "detail": "kitchen"
+        },
+        {
+          "t": 89.5,
+          "what": "heart-lost",
+          "detail": "2"
+        },
+        {
+          "t": 94.9,
+          "what": "boss-beaten",
+          "detail": "kitchen"
+        },
+        {
+          "t": 100.1,
+          "what": "lock",
+          "detail": "3"
+        },
+        {
+          "t": 103.6,
+          "what": "ad"
+        },
+        {
+          "t": 104.1,
+          "what": "world",
+          "detail": "workshop"
+        },
+        {
+          "t": 104.1,
+          "what": "launcher",
+          "detail": "puddle"
+        },
+        {
+          "t": 108.6,
+          "what": "lock",
+          "detail": "1"
+        },
+        {
+          "t": 109.2,
+          "what": "wave",
+          "detail": "2"
+        },
+        {
+          "t": 121.3,
+          "what": "launcher",
+          "detail": "lobber"
+        },
+        {
+          "t": 123.8,
+          "what": "lock",
+          "detail": "2"
+        },
+        {
+          "t": 124.5,
+          "what": "wave",
+          "detail": "5"
+        },
+        {
+          "t": 132,
+          "what": "heart-lost",
+          "detail": "2"
+        },
+        {
+          "t": 139.5,
+          "what": "boss-start",
+          "detail": "workshop"
+        },
+        {
+          "t": 139.5,
+          "what": "coldopen-end",
+          "detail": "workshop"
+        },
+        {
+          "t": 152.4,
+          "what": "heart-lost",
+          "detail": "2"
+        },
+        {
+          "t": 160.7,
+          "what": "heart-lost",
+          "detail": "1"
+        },
+        {
+          "t": 166,
+          "what": "boss-beaten",
+          "detail": "workshop"
+        },
+        {
+          "t": 171.2,
+          "what": "lock",
+          "detail": "3"
+        },
+        {
+          "t": 174.7,
+          "what": "ad"
+        },
+        {
+          "t": 176.1,
+          "what": "world",
+          "detail": "toyshop"
+        },
+        {
+          "t": 176.1,
+          "what": "launcher",
+          "detail": "lobber"
+        },
+        {
+          "t": 182.1,
+          "what": "wave",
+          "detail": "1"
+        },
+        {
+          "t": 182.1,
+          "what": "coldopen-start",
+          "detail": "toyshop"
+        },
+        {
+          "t": 182.1,
+          "what": "lock",
+          "detail": "0"
+        },
+        {
+          "t": 195.4,
+          "what": "lock",
+          "detail": "1"
+        },
+        {
+          "t": 196.1,
+          "what": "wave",
+          "detail": "2"
+        },
+        {
+          "t": 203.3,
+          "what": "heart-lost",
+          "detail": "1"
+        },
+        {
+          "t": 205.1,
+          "what": "launcher",
+          "detail": "bouncer"
+        },
+        {
+          "t": 205.7,
+          "what": "wave",
+          "detail": "3"
+        },
+        {
+          "t": 212.7,
+          "what": "lock",
+          "detail": "2"
+        },
+        {
+          "t": 213.4,
+          "what": "wave",
+          "detail": "5"
+        },
+        {
+          "t": 221.6,
+          "what": "boss-start",
+          "detail": "toyshop"
+        },
+        {
+          "t": 221.6,
+          "what": "coldopen-end",
+          "detail": "toyshop"
+        },
+        {
+          "t": 231.7,
+          "what": "heart-lost",
+          "detail": "1"
+        },
+        {
+          "t": 233.9,
+          "what": "heart-lost",
+          "detail": "0"
+        }
+      ],
+      "trace": [
+        {
+          "t": 1,
+          "gold": 1,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 2,
+          "gold": 1,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 3,
+          "gold": 446,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 4,
+          "gold": 626,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 5,
+          "gold": 1465,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 6,
+          "gold": 365,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 7,
+          "gold": 380,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 8,
+          "gold": 500,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 9,
+          "gold": 500,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 10,
+          "gold": 500,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 11,
+          "gold": 558,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 12,
+          "gold": 582,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 13,
+          "gold": 592,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 14,
+          "gold": 592,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 15,
+          "gold": 592,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 16,
+          "gold": 602,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 17,
+          "gold": 602,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 18,
+          "gold": 680,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 19,
+          "gold": 1830,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 20,
+          "gold": 2041,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 21,
+          "gold": 2044,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 22,
+          "gold": 2044,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 23,
+          "gold": 2710,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 24,
+          "gold": 2722,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 25,
+          "gold": 2722,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 26,
+          "gold": 3087,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 27,
+          "gold": 3095,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 28,
+          "gold": 3115,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 29,
+          "gold": 3352,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 30,
+          "gold": 3352,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 31,
+          "gold": 3398,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 32,
+          "gold": 4231,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 33,
+          "gold": 4571,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 34,
+          "gold": 4579,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 35,
+          "gold": 4583,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 36,
+          "gold": 4583,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 37,
+          "gold": 5488,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 38,
+          "gold": 5488,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 39,
+          "gold": 5488,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 40,
+          "gold": 5488,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 41,
+          "gold": 5490,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 42,
+          "gold": 5743,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 43,
+          "gold": 5876,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 44,
+          "gold": 6775,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 45,
+          "gold": 6775,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 46,
+          "gold": 6775,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 47,
+          "gold": 6775,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 48,
+          "gold": 6775,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 49,
+          "gold": 6775,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 50,
+          "gold": 6775,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 51,
+          "gold": 6775,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 52,
+          "gold": 6775,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 53,
+          "gold": 6775,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 54,
+          "gold": 6775,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 55,
+          "gold": 6775,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 56,
+          "gold": 4993,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 57,
+          "gold": 5010,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 58,
+          "gold": 7200,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 59,
+          "gold": 7218,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 60,
+          "gold": 7408,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 61,
+          "gold": 7793,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 62,
+          "gold": 7918,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 63,
+          "gold": 8322,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 64,
+          "gold": 9324,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 65,
+          "gold": 9733,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 66,
+          "gold": 9733,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 67,
+          "gold": 9733,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 68,
+          "gold": 9733,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 69,
+          "gold": 9805,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 70,
+          "gold": 9875,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 71,
+          "gold": 11749,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 72,
+          "gold": 12009,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 73,
+          "gold": 12014,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 74,
+          "gold": 12019,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 75,
+          "gold": 12041,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 76,
+          "gold": 12063,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 77,
+          "gold": 12063,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 78,
+          "gold": 12085,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 79,
+          "gold": 12107,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 80,
+          "gold": 12304,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 81,
+          "gold": 12304,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 82,
+          "gold": 12326,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 83,
+          "gold": 12335,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 84,
+          "gold": 12366,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 85,
+          "gold": 12401,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 86,
+          "gold": 12423,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 87,
+          "gold": 12637,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 88,
+          "gold": 12637,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 89,
+          "gold": 12637,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 90,
+          "gold": 12637,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 91,
+          "gold": 12650,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 92,
+          "gold": 12661,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 93,
+          "gold": 12682,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 94,
+          "gold": 12682,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 95,
+          "gold": 12685,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 96,
+          "gold": 13797,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 97,
+          "gold": 13918,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 98,
+          "gold": 13921,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 99,
+          "gold": 13924,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 100,
+          "gold": 13924,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 101,
+          "gold": 14995,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 102,
+          "gold": 14995,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 103,
+          "gold": 14995,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 104,
+          "gold": 14995,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 105,
+          "gold": 14995,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 106,
+          "gold": 15320,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 107,
+          "gold": 15443,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 108,
+          "gold": 15737,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 109,
+          "gold": 16808,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 110,
+          "gold": 16808,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 111,
+          "gold": 16808,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 112,
+          "gold": 16808,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 113,
+          "gold": 16808,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 114,
+          "gold": 16808,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 115,
+          "gold": 16808,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 116,
+          "gold": 16808,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 117,
+          "gold": 16808,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 118,
+          "gold": 16808,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 119,
+          "gold": 16808,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 120,
+          "gold": 9608,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 121,
+          "gold": 9608,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 122,
+          "gold": 9608,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 123,
+          "gold": 9655,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 124,
+          "gold": 10866,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 125,
+          "gold": 10953,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 126,
+          "gold": 11006,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 127,
+          "gold": 11009,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 128,
+          "gold": 11235,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 129,
+          "gold": 12271,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 130,
+          "gold": 12301,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 131,
+          "gold": 12321,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 132,
+          "gold": 12398,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 133,
+          "gold": 12698,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 134,
+          "gold": 12698,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 135,
+          "gold": 12698,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 136,
+          "gold": 13065,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 137,
+          "gold": 13348,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 138,
+          "gold": 13363,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 139,
+          "gold": 13387,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 140,
+          "gold": 13435,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 141,
+          "gold": 13435,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 142,
+          "gold": 13440,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 143,
+          "gold": 13464,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 144,
+          "gold": 13464,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 145,
+          "gold": 13512,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 146,
+          "gold": 13533,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 147,
+          "gold": 13533,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 148,
+          "gold": 13538,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 149,
+          "gold": 13592,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 150,
+          "gold": 13626,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 151,
+          "gold": 13631,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 152,
+          "gold": 13631,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 153,
+          "gold": 13631,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 154,
+          "gold": 13631,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 155,
+          "gold": 13852,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 156,
+          "gold": 13852,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 157,
+          "gold": 13852,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 158,
+          "gold": 13869,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 159,
+          "gold": 13878,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 160,
+          "gold": 13887,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 161,
+          "gold": 13887,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 162,
+          "gold": 13887,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 163,
+          "gold": 14109,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 164,
+          "gold": 14113,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 165,
+          "gold": 14124,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 166,
+          "gold": 14127,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 167,
+          "gold": 14863,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 168,
+          "gold": 14989,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 169,
+          "gold": 14992,
+          "mode": "play",
+          "boss": "defeat",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 170,
+          "gold": 14995,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 171,
+          "gold": 14995,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 172,
+          "gold": 16162,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 173,
+          "gold": 16162,
+          "mode": "play",
+          "boss": "rescue",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 174,
+          "gold": 16162,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 175,
+          "gold": 16162,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 176,
+          "gold": 16162,
+          "mode": "results",
+          "boss": "done",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 177,
+          "gold": 16162,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 178,
+          "gold": 16162,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 179,
+          "gold": 16162,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 180,
+          "gold": 16162,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 181,
+          "gold": 16162,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 182,
+          "gold": 16162,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 183,
+          "gold": 16164,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 184,
+          "gold": 16341,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 185,
+          "gold": 16341,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 186,
+          "gold": 16341,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 187,
+          "gold": 16341,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 188,
+          "gold": 16341,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 189,
+          "gold": 16341,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 190,
+          "gold": 16341,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 191,
+          "gold": 16341,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 192,
+          "gold": 16341,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 193,
+          "gold": 16341,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 194,
+          "gold": 16341,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 195,
+          "gold": 16357,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 196,
+          "gold": 17522,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 197,
+          "gold": 17522,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 198,
+          "gold": 17522,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 199,
+          "gold": 17522,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 200,
+          "gold": 17522,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 201,
+          "gold": 17522,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 202,
+          "gold": 17522,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 203,
+          "gold": 17522,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 204,
+          "gold": 11422,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 205,
+          "gold": 11580,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 206,
+          "gold": 11592,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 207,
+          "gold": 11919,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 208,
+          "gold": 12514,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 209,
+          "gold": 13154,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 210,
+          "gold": 13461,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 211,
+          "gold": 13461,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 212,
+          "gold": 14167,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 213,
+          "gold": 15460,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 214,
+          "gold": 15771,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 215,
+          "gold": 15777,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 216,
+          "gold": 15864,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 217,
+          "gold": 17408,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 218,
+          "gold": 17497,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 219,
+          "gold": 18861,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 220,
+          "gold": 18873,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 221,
+          "gold": 19260,
+          "mode": "play",
+          "boss": "-",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 222,
+          "gold": 19278,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 223,
+          "gold": 19278,
+          "mode": "play",
+          "boss": "intro",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 224,
+          "gold": 19278,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 225,
+          "gold": 19278,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 226,
+          "gold": 19304,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 227,
+          "gold": 19341,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 228,
+          "gold": 19389,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 229,
+          "gold": 19389,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 230,
+          "gold": 19415,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 231,
+          "gold": 19415,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 232,
+          "gold": 19415,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 233,
+          "gold": 19421,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 234,
+          "gold": 19421,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 235,
+          "gold": 19421,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 236,
+          "gold": 19431,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 237,
+          "gold": 19431,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 238,
+          "gold": 19441,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 239,
+          "gold": 19451,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:-"
+        },
+        {
+          "t": 240,
+          "gold": 19704,
+          "mode": "play",
+          "boss": "fight",
+          "cta": "hidden:paper_plane_launcher"
+        }
+      ],
+      "shopLines": [
+        {
+          "t": 4,
+          "line": "[unlock] ready bubble_blitz"
+        },
+        {
+          "t": 5.1,
+          "line": "[shop] bought bubble_blitz for 1100 (handover)"
+        },
+        {
+          "t": 5.1,
+          "line": "[unlock] open bubble_blitz by=shot big"
+        },
+        {
+          "t": 5.1,
+          "line": "[unlock] spend bubble_blitz price=1100 left=365"
+        },
+        {
+          "t": 6.4,
+          "line": "[unlock] caught bubble_blitz ms=1233"
+        },
+        {
+          "t": 7.5,
+          "line": "[unlock] power bubble_blitz ms=900 hits=5"
+        },
+        {
+          "t": 8.6,
+          "line": "[unlock] power bubble_blitz ms=2100 hits=0"
+        },
+        {
+          "t": 42,
+          "line": "[unlock] ready squirter"
+        },
+        {
+          "t": 55,
+          "line": "[shop] bought slime_slinger for 1800 (handover)"
+        },
+        {
+          "t": 55,
+          "line": "[unlock] open slime_slinger by=wait"
+        },
+        {
+          "t": 55,
+          "line": "[unlock] spend slime_slinger price=2900 left=4975"
+        },
+        {
+          "t": 56.1,
+          "line": "[unlock] caught slime_slinger ms=1100"
+        },
+        {
+          "t": 57.2,
+          "line": "[unlock] power slime_slinger ms=900 hits=1"
+        },
+        {
+          "t": 106,
+          "line": "[unlock] ready rocking_chair_flinger"
+        },
+        {
+          "t": 119.7,
+          "line": "[shop] bought rocking_chair_flinger for 7200 (handover)"
+        },
+        {
+          "t": 119.7,
+          "line": "[unlock] open rocking_chair_flinger by=shot big"
+        },
+        {
+          "t": 119.7,
+          "line": "[unlock] spend rocking_chair_flinger price=7200 left=9608"
+        },
+        {
+          "t": 121.2,
+          "line": "[unlock] caught rocking_chair_flinger ms=1483"
+        },
+        {
+          "t": 122.4,
+          "line": "[unlock] power rocking_chair_flinger ms=900 hits=1"
+        },
+        {
+          "t": 123.9,
+          "line": "[unlock] power rocking_chair_flinger ms=2100 hits=0"
+        },
+        {
+          "t": 184,
+          "line": "[unlock] ready splashjr"
+        },
+        {
+          "t": 203.5,
+          "line": "[shop] bought splashjr for 6100 (handover)"
+        },
+        {
+          "t": 203.5,
+          "line": "[unlock] open splashjr by=shot"
+        },
+        {
+          "t": 203.5,
+          "line": "[unlock] spend splashjr price=6100 left=11422"
+        },
+        {
+          "t": 205,
+          "line": "[unlock] caught splashjr ms=1467"
+        },
+        {
+          "t": 206.4,
+          "line": "[unlock] power splashjr ms=1067 hits=1"
+        }
+      ],
+      "holds": [
+        {
+          "id": "boss1-start",
+          "text": "boss 1 is met by 42 s",
+          "pass": true,
+          "seen": "25.7 s"
+        },
+        {
+          "id": "boss1-length",
+          "text": "boss 1 is beaten within 65 s of meeting him",
+          "pass": false,
+          "seen": "never beaten"
+        },
+        {
+          "id": "gap",
+          "text": "no gap with nothing to shoot over 1.5 s",
+          "pass": false,
+          "seen": "6000 ms"
+        },
+        {
+          "id": "launchers",
+          "text": "five launchers by 190 s",
+          "pass": false,
+          "seen": "4"
+        },
+        {
+          "id": "knockout",
+          "text": "no knock-out in world 1",
+          "pass": true,
+          "seen": "none"
+        },
+        {
+          "id": "errors",
+          "text": "no console error",
+          "pass": true,
+          "seen": "0"
+        }
+      ]
+    }
+  ]
+}
