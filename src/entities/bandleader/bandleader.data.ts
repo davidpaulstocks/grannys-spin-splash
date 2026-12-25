@@ -12,6 +12,8 @@ export interface BandleaderDef {
   readonly worldId: string;
   /** A short, warm, alliterative first name with the animal. */
   readonly name: string;
+  /** The short name a banner can shout ("FREE FERN!"): one easy word. */
+  readonly short: string;
   readonly spriteKey: string;
   readonly path: string;
   /** The sad picture, shown while the leader is locked in its cage. */
@@ -19,38 +21,39 @@ export interface BandleaderDef {
   readonly sadPath: string;
 }
 
-const BANDLEADER_ROWS: readonly (readonly [worldId: string, name: string])[] = [
-  ['garden', 'Frogzilla Fern'],
-  ['kitchen', 'Chester Chops'],
-  ['workshop', 'Buzzsaw Barney'],
-  ['toyshop', 'Teddy Thunder'],
-  ['funfair', 'Mayhem Max'],
-  ['disco', 'Fierce Flora'],
-  ['bowling', 'Bruiser Bruno'],
-  ['office', 'Ozzy Hoot'],
-  ['stadium', 'King Leo Roar'],
-  ['cricket', 'Clive Chirp'],
-  ['car', 'Shaggy Sadie'],
-  ['train', 'Bandit Basil'],
-  ['saloon', 'Dusty Ada'],
-  ['desert', 'Sandstorm Cora'],
-  ['jungle', 'Tropic Tilly'],
-  ['dino', 'Rex Rumble'],
-  ['beach', 'Clawsome Cleo'],
-  ['speedboat', 'Slick Sully'],
-  ['ship', 'Captain Squawk'],
-  ['sea', 'Inkster Olive'],
-  ['castle', 'Sir Spikealot'],
-  ['haunted', 'Vamp Bertie'],
-  ['mountains', 'Gruff Gus'],
-  ['antarctica', 'Frostbite Pippa'],
-  ['space', 'Robo Rebel'],
+const BANDLEADER_ROWS: readonly (readonly [worldId: string, name: string, short: string])[] = [
+  ['garden', 'Frogzilla Fern', 'Fern'],
+  ['kitchen', 'Chester Chops', 'Chester'],
+  ['workshop', 'Buzzsaw Barney', 'Barney'],
+  ['toyshop', 'Teddy Thunder', 'Teddy'],
+  ['funfair', 'Mayhem Max', 'Max'],
+  ['disco', 'Fierce Flora', 'Flora'],
+  ['bowling', 'Bruiser Bruno', 'Bruno'],
+  ['office', 'Ozzy Hoot', 'Ozzy'],
+  ['stadium', 'King Leo Roar', 'Leo'],
+  ['cricket', 'Clive Chirp', 'Clive'],
+  ['car', 'Shaggy Sadie', 'Sadie'],
+  ['train', 'Bandit Basil', 'Basil'],
+  ['saloon', 'Dusty Ada', 'Ada'],
+  ['desert', 'Sandstorm Cora', 'Cora'],
+  ['jungle', 'Tropic Tilly', 'Tilly'],
+  ['dino', 'Rex Rumble', 'Rex'],
+  ['beach', 'Clawsome Cleo', 'Cleo'],
+  ['speedboat', 'Slick Sully', 'Sully'],
+  ['ship', 'Captain Squawk', 'Squawk'],
+  ['sea', 'Inkster Olive', 'Olive'],
+  ['castle', 'Sir Spikealot', 'Spike'],
+  ['haunted', 'Vamp Bertie', 'Bertie'],
+  ['mountains', 'Gruff Gus', 'Gus'],
+  ['antarctica', 'Frostbite Pippa', 'Pippa'],
+  ['space', 'Robo Rebel', 'Robo'],
 ];
 
 /** Every world's band leader, by world id. */
-export const BANDLEADERS: readonly BandleaderDef[] = BANDLEADER_ROWS.map(([worldId, name]) => ({
+export const BANDLEADERS: readonly BandleaderDef[] = BANDLEADER_ROWS.map(([worldId, name, short]) => ({
   worldId,
   name,
+  short,
   spriteKey: SPRITE_KEYS.bandleader(worldId),
   path: SPRITE_KEYS.bandleaderPath(worldId),
   sadKey: SPRITE_KEYS.bandleaderSad(worldId),

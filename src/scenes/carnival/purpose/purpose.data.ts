@@ -114,7 +114,7 @@ export const BAND = {
 
 /** The first place only, once a session: the one banner, and the hand pointing at the cage. */
 export const BANNER = {
-  text: 'FREE THE BAND!',
+  text: 'FREE YOUR FRIENDS!',
   ms: 2100,
   colour: '#FFC93C',
   handMs: 2400,

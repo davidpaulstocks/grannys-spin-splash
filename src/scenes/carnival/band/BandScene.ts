@@ -1,6 +1,6 @@
 /**
- * The Band screen: Granny's band as a wallet of cards (FREE THE BAND). A dark overlay over the paused
- * game: a back button, a note and "N / 25", and a grid of the 25 singers that scrolls by swiping (4
+ * The friends' collection (the Band screen in code): Granny's friends as a wallet of cards (FREE YOUR FRIENDS). A dark overlay over the paused
+ * game: a back button, two friends, FRIENDS and "N / 25", and a grid of the 25 friends that scrolls by swiping (4
  * columns upright, 6 sideways). Freed singers are in colour in their rarity's frame; the rest are see-through
  * caged silhouettes with a padlock, the next to free in colour behind bars in gold, opened scrolled to it. A tap on a freed card opens its big card (`BandBigCard.ts`). The cards pop
  * in one after another as it opens. No words but names and the count. Registered on demand
@@ -12,7 +12,7 @@ import Phaser from 'phaser';
 import { fitCameraToLogicalSize } from '../../../config';
 import { saveManager } from '../../../systems/SaveManager';
 import { createIconButton } from '../../../ui/IconButton';
-import { drawBackIcon, drawNoteIcon } from '../../../ui/icons';
+import { drawBackIcon, drawFriendsIcon } from '../../../ui/icons';
 import {
   BOTTOM_CLEAR_UPRIGHT,
   MENU_EDGE,
@@ -49,7 +49,7 @@ export interface BandData {
   readonly onClose: () => void;
 }
 
-const NOTE_KEY = 'band-note';
+const NOTE_KEY = 'band-friends';
 
 export class BandScene extends Phaser.Scene {
   private _data!: BandData;
@@ -109,7 +109,7 @@ export class BandScene extends Phaser.Scene {
     });
   }
 
-  /** The back button and the count: a note and "N / 25". */
+  /** The back button and the title: two friends, FRIENDS and "N / 25". */
   private _header(): void {
     const l = this._l;
     const back = createIconButton(this, {
@@ -120,15 +120,15 @@ export class BandScene extends Phaser.Scene {
       onClick: () => this._close(),
     });
     const text = this.add
-      .text(0, 0, `${freedTotal(this._cards)} / ${this._cards.length}`, {
+      .text(0, 0, `FRIENDS  ${freedTotal(this._cards)} / ${this._cards.length}`, {
         ...textStyle('displayL', COLOUR_HEX.cloud, COLOUR_HEX.ink),
       })
       .setOrigin(0, 0.5);
     bakeGraphics(this, NOTE_KEY, 30, (g) => {
       g.translateCanvas(2, 3);
-      drawNoteIcon(g, 50, COLOUR.ink);
+      drawFriendsIcon(g, 50, COLOUR.ink);
       g.translateCanvas(-3, -4);
-      drawNoteIcon(g, 46, COLOUR.sunnyGold);
+      drawFriendsIcon(g, 46, COLOUR.sunnyGold);
     });
     const note = addBaked(this, NOTE_KEY);
     const gap = 14;
@@ -136,12 +136,15 @@ export class BandScene extends Phaser.Scene {
     note.setPosition(-total / 2 + 26, 0);
     text.setPosition(-total / 2 + 52 + gap, 2);
     const head = this.add.container(l.count.x, l.count.y, [note, text]);
-    for (const [o, delay] of [
-      [back, 60],
-      [head, 0],
+    // On a narrow screen the title shrinks to stay clear of the back button (both sides kept even).
+    const room = 2 * Math.abs(l.count.x - l.back.x) - l.back.d - 24;
+    const headScale = Math.min(1, room / total);
+    for (const [o, delay, to] of [
+      [back, 60, 1],
+      [head, 0, headScale],
     ] as const) {
       o.setScale(0);
-      this.tweens.add({ targets: o, scale: 1, delay, duration: 320, ease: 'Back.Out' });
+      this.tweens.add({ targets: o, scale: to, delay, duration: 320, ease: 'Back.Out' });
     }
   }
 

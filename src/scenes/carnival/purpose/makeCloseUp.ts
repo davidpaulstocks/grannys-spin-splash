@@ -1,5 +1,5 @@
 /**
- * The cold open's close-up from its host (null when FREE THE BAND is off or a world met again skips it):
+ * The cold open's close-up from its host (null when FREE YOUR FRIENDS is off or a world met again skips it):
  * it puts away the cage under his arm at the fling, draws the close-up until the corner cage takes over,
  * and, in the first place on the session's first warning, shows the one banner and points at the cage.
  */
@@ -11,9 +11,9 @@ import { cornerCageSpot } from '../coldopen/coldOpenHome';
 import { beatStarts, type OpenState } from '../coldopen/coldOpenRules';
 import type { VillainActor } from '../coldopen/VillainActor';
 import { placeIndexOf } from '../rails/railIcons';
-import { shoutBanner } from '../words/bannerShout';
 import { CageCloseUp } from './CageCloseUp';
 import { closeUpDelayMs } from './closeUpRules';
+import { shoutFree } from './freeBanner';
 import { BANNER, PURPOSE_ON } from './purpose.data';
 import { holdCage, noteBanner, noteLanded } from './signals';
 
@@ -58,7 +58,7 @@ export class CloseUpRun {
     holdCage(scene, false);
     noteLanded(scene);
     if (this._kind !== 'full' || placeIndexOf(this._h.placeId) > 0) return;
-    shoutBanner(BANNER.text, BANNER.colour, BANNER.ms);
+    shoutFree(this._h.placeId, false);
     noteBanner(scene, scene.time.now);
     const home = cornerCageSpot(this._h.bounds);
     this._hand.show(home.x, home.y + home.h * 0.35);

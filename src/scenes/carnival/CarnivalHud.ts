@@ -21,6 +21,7 @@ import { BannerQueue, bannerRank, type BannerAsk } from './words/bannerRules';
 import { setBannerBand } from './words/bannerBand';
 import { keepBanner } from './verb/simpleRules';
 import { setBannerShout } from './words/bannerShout';
+import { BannerFace } from './words/BannerFace';
 import { prizeOn, simpleOn } from './verb/verbArms';
 import { launcherLayout } from './hud/hudLayout';
 
@@ -58,6 +59,7 @@ export class CarnivalHud {
   private _lastText = 0;
   /** One banner at a time, by importance (words/bannerRules.ts). */
   private readonly _banner = new BannerQueue();
+  private readonly _face: BannerFace;
   private _pop = 0;
   private _chainShown = 0;
   private _bossUp = false;
@@ -137,6 +139,7 @@ export class CarnivalHud {
       .setOrigin(0.5)
       .setDepth(DEPTH + 2)
       .setVisible(false);
+    this._face = new BannerFace(scene, DEPTH + 2);
   }
 
   /** Moves the wave dots down by `dy` px (the heart row takes their place at the top right). */
@@ -164,7 +167,8 @@ export class CarnivalHud {
 
   private _show(text: string, colour: string): void {
     setTextOnce(this._shout, text, colour);
-    this._shout.setVisible(true).setAlpha(1).setScale(1.2);
+    this._face.show(this._shout);
+    this._shout.setVisible(true).setAlpha(1).setScale(1.2 * this._face.fit);
     const w = this._shout.displayWidth;
     const h = this._shout.displayHeight;
     setBannerBand({ x: this._shout.x, y: this._shout.y, w, h });
@@ -183,7 +187,7 @@ export class CarnivalHud {
       return;
     }
     const k = this._banner.shownMs / cur.ms;
-    this._shout.setScale(Math.min(1.2, 0.4 + k * 6));
+    this._shout.setScale(Math.min(1.2, 0.4 + k * 6) * this._face.fit);
     this._shout.setAlpha(Math.min(1, (cur.ms - this._banner.shownMs) / 300));
   }
 
@@ -258,12 +262,14 @@ export class CarnivalHud {
         );
       });
     this._bannerFrame(dtMs);
+    this._face.frame(this._shout);
   }
 
   destroy(): void {
     setBannerShout(null);
     setBannerBand(null);
     this._bossTrail.destroy();
+    this._face.destroy();
     for (const o of [
       this._coin,
       this._gold,

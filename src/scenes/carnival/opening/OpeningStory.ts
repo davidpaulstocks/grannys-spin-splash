@@ -244,7 +244,7 @@ export class OpeningStory {
     const late = this._payT >= PAYOFF.bannerAtMs + PAYOFF.bannerWaitMs;
     if (p.banner && !this._bannered && (!levelBadgeUp() || late)) {
       this._bannered = true;
-      freeTheBand(this._p.scene, this._hand, this._home);
+      freeTheBand(this._p.scene, this._hand, this._home, this._p.placeId);
     }
     if (p.released && !this._released) {
       this._released = true;

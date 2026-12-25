@@ -1,4 +1,4 @@
-/** The payoff's pieces (`OpeningStory`): where he is at each moment, his bang on the cage, and FREE THE BAND! with the hand. */
+/** The payoff's pieces (`OpeningStory`): where he is at each moment, his bang on the cage, and FREE <NAME>! with the hand. */
 
 import type Phaser from 'phaser';
 
@@ -7,9 +7,9 @@ import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
 import type { CageHand } from '../CageHand';
 import { BANNER } from '../purpose/purpose.data';
+import { shoutFree } from '../purpose/freeBanner';
 import { noteBanner } from '../purpose/signals';
 import type { ScenePieces } from '../sceneHosts';
-import { shoutBanner } from '../words/bannerShout';
 import { ACTOR, PAYOFF } from './opening.data';
 import type { Look } from './OpeningActor';
 import { smooth, type PayoffAt } from './openingRules';
@@ -70,9 +70,9 @@ export function bangCage(pieces: ScenePieces, home: Spot, i: number): void {
     ]);
 }
 
-/** FREE THE BAND! and the hand on the cage (the level badge waits for the banner: `levelBadgeGate`). */
-export function freeTheBand(scene: Phaser.Scene, hand: CageHand, home: Spot): void {
-  shoutBanner(BANNER.text, BANNER.colour, BANNER.ms);
+/** FREE <NAME>! with the caged friend's face, and the hand on the cage (the level badge waits for the banner: `levelBadgeGate`). */
+export function freeTheBand(scene: Phaser.Scene, hand: CageHand, home: Spot, placeId: string): void {
+  shoutFree(placeId, true);
   noteBanner(scene, scene.time.now);
   hand.show(home.x, home.y + home.h * 0.35);
   scene.time.delayedCall(BANNER.handMs, () => hand.hide());

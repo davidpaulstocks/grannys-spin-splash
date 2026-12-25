@@ -277,3 +277,20 @@ export function drawBoltIcon(g: Phaser.GameObjects.Graphics, size: number, colou
     true,
   );
 }
+
+/** Two friends side by side (heads and shoulders): your friends, the ones to free, without the word. */
+export function drawFriendsIcon(g: Phaser.GameObjects.Graphics, size: number, colour: number): void {
+  const half = size / 2;
+  g.fillStyle(colour, 1);
+  for (const [dx, k] of [
+    [-0.42, 0.82],
+    [0.36, 1],
+  ] as const) {
+    const x = dx * half;
+    const r = half * 0.3 * k;
+    g.fillCircle(x, -half * 0.42 + (1 - k) * half * 0.3, r);
+    const w = half * 0.95 * k;
+    const top = -half * 0.02 + (1 - k) * half * 0.3;
+    g.fillRoundedRect(x - w / 2, top, w, half - top, { tl: w * 0.45, tr: w * 0.45, bl: 2, br: 2 });
+  }
+}
