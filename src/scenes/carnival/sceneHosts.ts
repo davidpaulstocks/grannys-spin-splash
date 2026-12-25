@@ -42,6 +42,13 @@ import { playCharge } from './juice/juiceAudio';
 import { chestSeam } from './chest/chestSeam';
 import { runBlast } from './charge/blastHost';
 import { bankShot } from './wallbounce/bankShot';
+import {
+  goldenAssistTargets,
+  goldenShot,
+  isGoldenId,
+  noteChargeBlast,
+  withGolden,
+} from './golden/attachGolden';
 
 /** What the scene lends its hosts: live views of its parts. */
 export interface ScenePieces {
@@ -152,7 +159,7 @@ export function fireHost(p: ScenePieces): FireHost {
     p.rig()?.muzzle() ?? { x: view.centreX, y: view.bottom - MUZZLE_FALLBACK_PX };
   /** Everything the water can reach: the scene's things, the heart balloon, the opening's villain. */
   const things = (): Hittable[] => {
-    const base = withShooters(withRush(withBigShots(withJeopardy(p.hittables()))));
+    const base = withGolden(withShooters(withRush(withBigShots(withJeopardy(p.hittables())))));
     const villain = p.openingHittable?.();
     return villain ? [...base, villain] : base;
   };
@@ -168,7 +175,7 @@ export function fireHost(p: ScenePieces): FireHost {
         dy,
       ),
     caught: (x, y) => boomerangCaught(p, x, y),
-    blast: (o, onPop) => runBlast(p, o, onPop),
+    blast: (o, onPop) => (noteChargeBlast(), runBlast(p, o, onPop)),
     muzzle,
     shotHold: () => p.rig()?.shotHold() ?? 0,
     pull: (f) => {
@@ -206,11 +213,12 @@ export function fireHost(p: ScenePieces): FireHost {
         t: { ...e.t, fixed: true, prize: e.id === GONG_HIT_ID },
       })),
       ...things()
-        .filter((h) => h.kind === 'prop' && !isSwooperId(h.id))
+        .filter((h) => h.kind === 'prop' && !isSwooperId(h.id) && !isGoldenId(h.id))
         .map((h) => ({
           id: h.id,
           t: { x: h.x, y: h.y, r: h.r, fixed: true, prize: isFloaterId(h.id) },
         })),
+      ...goldenAssistTargets(),
     ],
     cageAim: (x, y) => {
       const c = p.cage();
@@ -235,7 +243,8 @@ export function fireHost(p: ScenePieces): FireHost {
       const t = p.field().list.find((q) => q.id === id);
       if (t) t.squash = Math.max(t.squash, LOCK_POP);
     },
-    onShot: (first, _ax, _ay, touch) => {
+    onShot: (first, ax, ay, touch) => {
+      goldenShot(ax, ay);
       p.audio.shot(touch, first);
       p.rig()?.kick();
       p.shotFired?.();
