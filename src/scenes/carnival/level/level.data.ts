@@ -144,8 +144,11 @@ export const LEVEL_BAR = {
   airPx: 12,
   /** The next power's icon circle at its right. */
   iconR: 17,
-  /** ...shown only on a bar at least this wide (a narrow upright one gives its room to the steps). */
-  iconFromW: 240,
+  /**
+   * ...shown only on a bar at least this wide. Never since 2026-12-25 (the owner: the little power
+   * icons were unclear and "a lot going on"): the level-up's own pop shows what the level gave.
+   */
+  iconFromW: Number.POSITIVE_INFINITY,
   /** The steps of one level: chunky segments lit gold one by one. */
   segments: 5,
   segGapPx: 5,

@@ -113,8 +113,8 @@ export const STICKER = {
   /** The shine sweeps across in this long, starting this far into the hold, ms. */
   shineMs: 360,
   shineAtMs: 90,
-  /** Over the creatures, under the HUD (the floating words' depth). */
-  depth: 60,
+  /** Over the HUD's top strip, on its award ribbon (`stickerBanner.ts`): an award, not a thing in play. */
+  depth: 89,
   /** A sticker shrinks to this share of itself as it lands at its home. */
   landScale: 0.3,
   /** Five splashes in a row make a Nice. */

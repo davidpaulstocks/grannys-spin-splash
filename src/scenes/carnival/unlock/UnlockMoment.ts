@@ -9,6 +9,7 @@
 import Phaser from 'phaser';
 
 import { setDebugHook } from '../../../utils/debugHook';
+import { PIP_IN_PLAY } from '../lineup/LineUpPip';
 import { view } from '../../../utils/view';
 import type { ExtrasHost } from '../CarnivalExtras';
 import { activeJeopardy } from '../jeopardy/jeopardyRuntime';
@@ -233,14 +234,15 @@ export class UnlockMoment {
     this._tag.dive();
   }
 
-  /** The old launcher flies from her hands to the pip (to the top-right corner while the bar is aside). */
+  /** The old launcher flies from her hands to the pip (to the top-right corner while the bar is aside or the pip is off). */
   private _sendOld(show: Show): void {
     show.oldGone = true;
     const rig = this._h.pieces.rig();
     const from = rig?.hands() ?? this._h.fire.host.muzzle();
-    const to = this._shop.steppedAside
-      ? { x: view.right - CATCH.cornerInPx, y: view.top + CATCH.cornerInPx }
-      : this._shop.pip.point();
+    const to =
+      this._shop.steppedAside || !PIP_IN_PLAY
+        ? { x: view.right - CATCH.cornerInPx, y: view.top + CATCH.cornerInPx }
+        : this._shop.pip.point();
     this._old.fly(picKeyOf(show.oldId), from, to, () => this._shop.pip.pulse());
   }
 

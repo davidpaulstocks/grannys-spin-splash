@@ -7,7 +7,6 @@ import {
   segmentFill,
 } from '../../src/scenes/carnival/level/levelGain';
 import {
-  giftRowRect,
   levelBarLayout,
   segmentSpans,
 } from '../../src/scenes/carnival/level/levelLayout';
@@ -73,7 +72,7 @@ describe('the wash runs out from the icon', () => {
   });
 });
 
-describe('the steps and the row on screen', () => {
+describe('the steps on screen', () => {
   for (const [w, h] of [
     [414, 896],
     [390, 844],
@@ -93,9 +92,10 @@ describe('the steps and the row on screen', () => {
       for (const slots of [3, 4]) {
         const bar = levelBarLayout(v, slots);
         for (const sp of segmentSpans(bar)) expect(sp.w).toBeGreaterThan(12);
-        const row = giftRowRect(bar, 5);
+        // The row of powers held under the bar is gone (2026-12-25): the bar itself must stay clear.
         for (const r of hudRects(v, slots))
-          expect(overlap(row, r.rect), `${r.name} at ${w}x${h}`).toBe(false);
+          expect(overlap(bar.rect, r.rect), `${r.name} at ${w}x${h}`).toBe(false);
+        expect(bar.showIcon).toBe(false);
       }
     });
   }

@@ -2,16 +2,19 @@
  * The one sticker on screen (docs/CARNIVAL_PROGRESS_REWARDS_STRATEGY.md section 4,
  * docs/CARNIVAL_LEGIBILITY_2026-12-24.md "Stickers, the bold style"): a die-cut picture (drawn, or one
  * of the painted ones once loaded) and, when it has one, a shout in chunky extruded letters on a word
- * plate (`StickerWord`); a typographic sticker is the plate alone, bigger. A chain sticker carries the
- * chain's length in its middle. It springs in where the player is looking (overshoots, settles on a
- * slight tilt), wobbles gently while a shine sweeps across it and sparkles twinkle (`StickerFlair`),
- * then flies to where that progress lives (the cage, the hearts, the villain's hoard), shrinking as it
- * lands, or fades where it is. Nothing to press.
+ * plate (`StickerWord`); a typographic sticker is the plate alone. A chain sticker carries the chain's
+ * length in its middle. Since 2026-12-25 it rides a flat gold award ribbon that slides down over the
+ * top strip of the HUD (`stickerBanner.ts`), never in the play field among the creatures (the owner:
+ * they "feel like things you can hit"); the picture is a rosette at the ribbon's left end, the word on
+ * the right. A shine sweeps the rosette and sparkles twinkle (`StickerFlair`), then the rosette flies to
+ * where that progress lives (the cage, the hearts, the villain's hoard) as the ribbon fades, or the
+ * ribbon slides back up. Nothing to press, and nothing a throw can touch.
  */
 
 import type Phaser from 'phaser';
 
 import { LOW_POWER } from '../../../../config';
+import { BAKED_SCALE } from '../../../../utils/bake';
 import { COLOUR_HEX } from '../../../../utils/colour';
 import { loadPictures } from '../../../../utils/onDemandArt';
 import { view } from '../../../../utils/view';
@@ -27,13 +30,21 @@ import {
   type PaintedArt,
 } from './paintedStickers.data';
 import { STICKER, type StickerArt, type StickerKind } from './stickers.data';
-import { keepInside, stickerSpring, type Pt } from './stickerRules';
+import type { Pt } from './stickerRules';
+import { bakeBanner } from './stickerBanner';
+import {
+  BANNER,
+  bannerParts,
+  bannerSpot,
+  bannerWidth,
+  type BannerSpot,
+} from './stickerBannerRules';
 import type { Toast } from './toastPool.data';
 
 interface Live {
   readonly kind: StickerKind;
   readonly toast: Toast;
-  readonly at: Pt;
+  readonly at: BannerSpot;
   readonly home: Pt | null;
   readonly tilt: number;
   readonly painted: boolean;
@@ -48,6 +59,8 @@ const SHINE_R = { drawn: 0.4, painted: 0.3 } as const;
 
 export class StickerStage {
   private readonly _box: Phaser.GameObjects.Container;
+  /** The gold award ribbon under the sticker (`stickerBanner.ts`). */
+  private readonly _ribbon: Phaser.GameObjects.Image;
   private readonly _img: Phaser.GameObjects.Image;
   private readonly _word: StickerWord;
   private readonly _count: WordFace;
@@ -59,7 +72,15 @@ export class StickerStage {
   onLanded: ((kind: StickerKind) => void) | null = null;
 
   constructor(private readonly _scene: Phaser.Scene) {
-    this._box = _scene.add.container(0, 0).setDepth(STICKER.depth).setVisible(false);
+    const r = bannerSpot(view);
+    this._ribbon = _scene.add
+      .image(0, 0, bakeBanner(_scene, r.w, r.h))
+      .setDepth(STICKER.depth - 1)
+      .setVisible(false);
+    this._box = _scene.add
+      .container(0, 0)
+      .setDepth(STICKER.depth + 2)
+      .setVisible(false);
     this._img = _scene.add.image(0, 0, bakeSticker(_scene, 'stone'));
     this._box.add(this._img);
     this._word = new StickerWord(_scene, STICKER.depth + 1);
@@ -103,8 +124,8 @@ export class StickerStage {
     return { key: bakeSticker(this._scene, art as StickerArt), painted: false };
   }
 
-  /** Shows `kind` wearing `toast` at `at`; it flies to `home` (null: it fades); `count` is a chain's length for its middle. */
-  show(kind: StickerKind, toast: Toast, at: Pt, home: Pt | null, count = 0): void {
+  /** Shows `kind` wearing `toast` on a ribbon at `at`; it flies to `home` (null: it fades); `count` is a chain's length for its middle. */
+  show(kind: StickerKind, toast: Toast, spot: BannerSpot, home: Pt | null, count = 0): void {
     const tex = this._texture(toast.art);
     const big = toast.art === 'word';
     this._img.setTexture(tex.key).setVisible(!big);
@@ -114,6 +135,11 @@ export class StickerStage {
       isPainted(toast.art) ? 'trophy' : (toast.art as StickerArt),
       toast.id.length,
     );
+    // The ribbon is as long as what it carries (a medal alone is a short ribbon).
+    const unit = (spot.h * BANNER.wordUnitShare) / (STICKER_R * 2);
+    const wordPx = toast.word ? this._word.fit(unit, 1e6).half * 2 : 0;
+    const at = { ...spot, w: bannerWidth(spot, !big, wordPx, view.portrait) };
+    this._ribbon.setTexture(bakeBanner(this._scene, at.w, at.h));
     const showCount = count > 0 && toast.art === 'chain';
     this._count.setWord(showCount ? `x${count}` : '', COUNT_COLOUR);
     this._side = -this._side;
@@ -137,6 +163,7 @@ export class StickerStage {
     if (this._place(l)) {
       this._live = null;
       this._box.setVisible(false);
+      this._ribbon.setVisible(false);
       this._word.hide();
       this._count.setVisible(false);
       this._flair.hide();
@@ -147,73 +174,85 @@ export class StickerStage {
 
   /** Lays the sticker out at its age; true when it is over. */
   private _place(l: Live): boolean {
-    const h = StickerStage.height();
+    const spot = l.at;
     const big = l.toast.art === 'word';
+    const parts = bannerParts(spot, !big, l.toast.word !== null);
+    const h = spot.h * BANNER.rosetteShare;
     const base =
       stickerScale(this._scene, this._img.texture.key, h) * (l.painted ? STICKER.paintedGrow : 1);
     const inEnd = STICKER.inMs;
     const holdEnd = inEnd + STICKER.holdMs;
     const outMs = l.home ? STICKER.flyMs : STICKER.fadeMs;
     if (l.t >= holdEnd + outMs) return true;
-    let x = l.at.x;
-    let y = l.at.y;
-    let s: number;
+    // The ribbon slides down from above the top edge with a little overshoot, holds, then leaves.
+    let dy = 0;
     let a = 1;
-    // The hold's wobble: a small swing about the tilt and a breath of scale.
-    let rot = l.tilt + Math.sin(l.t / 120) * 0.035 * Math.exp(-(l.t - inEnd) / 500);
+    let s = 1;
+    let fly = 0;
     if (l.t < inEnd) {
-      const sp = stickerSpring(l.t / inEnd, STICKER.fromScale, l.tilt);
-      s = sp.s;
-      rot = sp.rot;
+      const k = l.t / inEnd;
+      dy = -BANNER.dropPx * (1 - k) * (1 - k) + Math.sin(k * Math.PI) * 6;
+      s = 0.9 + 0.1 * k;
     } else if (l.t >= holdEnd) {
       const k = (l.t - holdEnd) / outMs;
-      if (l.home) {
-        const e = k * k * (3 - 2 * k);
-        x = l.at.x + (l.home.x - l.at.x) * e;
-        y = l.at.y + (l.home.y - l.at.y) * e - Math.sin(k * Math.PI) * 40;
-        s = 1 + (STICKER.landScale - 1) * e;
-      } else {
+      if (l.home) fly = k * k * (3 - 2 * k);
+      else {
+        dy = -BANNER.dropPx * 0.5 * k * k;
         a = 1 - k;
-        s = 1 + 0.08 * k;
       }
-    } else s = 1 + 0.025 * Math.sin((l.t - inEnd) / 90) * Math.exp(-(l.t - inEnd) / 300);
+    }
+    const y = spot.y + dy;
+    // The ribbon itself fades as the rosette flies home.
+    this._ribbon
+      .setVisible(true)
+      .setPosition(spot.x, y)
+      .setScale(BAKED_SCALE * s)
+      .setAlpha(a * (1 - fly));
+    // The rosette: on the ribbon, or on its way home (shrinking, over a little arc).
+    let px = parts.picX;
+    let py = y;
+    let ps = s;
+    if (l.home && fly > 0) {
+      px = parts.picX + (l.home.x - parts.picX) * fly;
+      py = y + (l.home.y - y) * fly - Math.sin(fly * Math.PI) * 40;
+      ps = 1 + (STICKER.landScale - 1) * fly;
+    }
+    const rot =
+      l.tilt * 0.4 + Math.sin(l.t / 140) * 0.03 * Math.exp(-Math.max(0, l.t - inEnd) / 500);
     this._box
       .setVisible(!big)
-      .setPosition(x, y)
-      .setScale(base * s)
+      .setPosition(px, py)
+      .setScale(base * ps)
       .setRotation(rot)
       .setAlpha(a);
+    const wa = a * (1 - fly);
     const fit = this._word.fit(
-      (h * s) / (STICKER_R * 2),
-      (view.right - view.left) * STICKER.maxWordShare * s,
+      (spot.h * BANNER.wordUnitShare * s) / (STICKER_R * 2),
+      Math.max(1, parts.wordMaxW),
     );
-    const wx = keepInside(x, fit.half, view.left, view.right, STICKER.edgePx);
-    if (big) x = wx;
-    const wy = big ? y : y + h * STICKER.wordDrop * s;
-    this._word.lay(wx, wy, fit.unit, big ? rot : -rot * 0.6, a);
-    const shineR = big ? 0 : h * (l.painted ? SHINE_R.painted : SHINE_R.drawn) * s;
-    this._flair.lay(x, y, h * s, rot, l.t < holdEnd ? l.t - inEnd : -1, shineR, a);
-    const cs = (h * COUNT_SHARE * s) / Math.max(1, this._count.height);
+    this._word.lay(parts.wordX, y + 2, fit.unit, 0, wa);
+    const shineR = big ? 0 : h * (l.painted ? SHINE_R.painted : SHINE_R.drawn) * ps;
+    this._flair.lay(px, py, h * ps, rot, l.t < holdEnd ? l.t - inEnd : -1, shineR, a);
+    const cs = (h * COUNT_SHARE * ps) / Math.max(1, this._count.height);
     this._count
       .setVisible(this._count.text !== '' && a > 0.01)
-      .setPosition(x, y)
+      .setPosition(px, py)
       .setScale(cs)
       .setRotation(rot)
       .setAlpha(a);
-    const flying = l.home !== null && l.t >= holdEnd;
     if (this._trail) {
-      const k = flying ? (l.t - holdEnd) / outMs : 0;
       this._trail
-        .setVisible(flying && k > 0.15 && !big)
-        .setPosition(l.at.x + (x - l.at.x) * 0.7, l.at.y + (y - l.at.y) * 0.7)
-        .setScale(base * s * 0.9)
-        .setAlpha(0.35 * (1 - k));
+        .setVisible(fly > 0.15 && !big)
+        .setPosition(parts.picX + (px - parts.picX) * 0.7, y + (py - y) * 0.7)
+        .setScale(base * ps * 0.9)
+        .setAlpha(0.35 * (1 - fly));
     }
     return false;
   }
 
   destroy(): void {
     this._box.destroy();
+    this._ribbon.destroy();
     this._word.destroy();
     this._count.destroy();
     this._flair.destroy();

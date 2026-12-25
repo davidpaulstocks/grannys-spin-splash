@@ -8,6 +8,7 @@ import {
   type HudRect,
   type HudView,
 } from '../hud/hudLayout';
+import { HUD } from '../hud/hud.data';
 import { LEVEL_BAR } from './level.data';
 
 /** The bar's parts, logical px: the whole box, the level badge's centre and radius, the fill's span and the icon's centre. */
@@ -38,9 +39,13 @@ export function levelBarLayout(v: HudView, slots: number): LevelBarLayout {
   const others = hudRects(v, slots).filter((r) => r.name !== 'hearts');
   const hearts = heartsRect(v, slots);
   const all = [...others.map((r) => r.rect), hearts];
-  const top = v.portrait
-    ? Math.max(pauseRect(v).y + pauseRect(v).h, collectionRect(v).y + collectionRect(v).h) + air
-    : v.top + LEVEL_BAR.topPx.landscape;
+  // Upright it shares the hearts' row (between the pause and the hearts) now the Line-Up badge is out of
+  // play, so it never sits beside the next launcher's gold bar; with the badge it stands a row lower.
+  const top = !v.portrait
+    ? v.top + LEVEL_BAR.topPx.landscape
+    : HUD.collection.inPlay
+      ? Math.max(pauseRect(v).y + pauseRect(v).h, collectionRect(v).y + collectionRect(v).h) + air
+      : hearts.y + hearts.h / 2 - badgeR;
   const centre = (v.left + v.right) / 2;
   const box = { top, h: badgeR * 2 };
   const near = all.filter((r) => overlapsY(r, box.top, box.h));

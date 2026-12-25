@@ -13,14 +13,14 @@ import { COLOUR } from '../../../../utils/colour';
 import { view } from '../../../../utils/view';
 import type { ExtrasHost } from '../../CarnivalExtras';
 import { maxLinksFor } from '../../chain/chainRules';
-import { cageSpot, heartPoint, heartSlots, hudBottom } from '../../hud/hudLayout';
+import { cageSpot, heartPoint, heartSlots } from '../../hud/hudLayout';
 import { activeJeopardy } from '../../jeopardy/jeopardyRuntime';
 import type { LauncherPrize } from '../../prize/LauncherPrize';
-import { playBottom } from '../../playArea';
 import { progressHost, type ProgressHost } from '../progressHost';
 import { stickerNote } from './stickerSound';
 import { STICKER, STICKERS, type StickerKind } from './stickers.data';
-import { StickerQueue, stageBusy, stickerSpot, type Pt } from './stickerRules';
+import { StickerQueue, stageBusy, type Pt } from './stickerRules';
+import { bannerSpot } from './stickerBannerRules';
 import { StickerStage } from './StickerStage';
 import { stageTaken } from './stageTaken';
 import { ToastPicker, toastById } from './toastPool';
@@ -189,10 +189,8 @@ export class Stickers {
   }
 
   private _show(kind: StickerKind): void {
-    const h = StickerStage.height();
-    const fire = this._h.fire;
-    const at = stickerSpot(view, hudBottom(view), playBottom(), { x: fire.aimX, y: fire.aimY }, h);
-    if (!at) return; // it would cover the aim: dropped, never put over it
+    // On the award ribbon over the top strip: never in the play field, so it never covers the aim.
+    const at = bannerSpot(view, this._heartSlots());
     const forced = this._forced?.kind === kind ? this._forced.toast : null;
     const toast = forced ?? this._picker.pick(kind);
     if (forced) {
@@ -204,6 +202,12 @@ export class Stickers {
     this.toasts.push(toast.id);
     stickerNote(kind === 'stone' || kind === 'wow' ? Math.min(8, this._waves) : NOTE[kind]);
     console.info(`[progress] sticker ${kind}`);
+  }
+
+  /** The heart slots shown now (the ribbon keeps clear of them upright). */
+  private _heartSlots(): number {
+    const j = activeJeopardy();
+    return j ? heartSlots(j.health.hearts, j.health.max) : 3;
   }
 
   /** Where a sticker's progress lives (null: it fades where it is). */
