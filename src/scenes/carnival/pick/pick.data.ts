@@ -21,6 +21,11 @@ export const PICK = {
   boxSideways: 240,
   /** The first hand-over of a session is never a pick: this many go through before the first offer. */
   freeHandovers: 1,
+  /** The cue over the cards, and the thin timer bar under them (logical px). */
+  cueText: 'TAP ONE',
+  timerW: 360,
+  timerH: 10,
+  timerGap: 24,
   /** Drawn over the wall, under nothing. */
   depth: 9000,
 } as const;

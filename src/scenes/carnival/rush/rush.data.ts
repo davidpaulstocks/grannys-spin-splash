@@ -26,10 +26,10 @@ export interface RushTier {
 
 /**
  * By world number (1-based); the last row holds for every world after it. World one is gentle for a
- * newcomer: one bomb every 7 to 9 s, 2.6 s of flight, at most two hearts, never the third.
+ * newcomer: one bomb every 7 to 9 s, 3.2 s of flight (about 3 s from first sight to the hands), at most two hearts, never the third.
  */
 export const RUSH_TIERS: readonly RushTier[] = [
-  { gapMinS: 7, gapMaxS: 9, flightS: 2.6, count: 1, maxHits: 2, canKnockOut: false },
+  { gapMinS: 7, gapMaxS: 9, flightS: 3.2, count: 1, maxHits: 2, canKnockOut: false },
   { gapMinS: 5, gapMaxS: 7, flightS: 2.2, count: 1, maxHits: Infinity, canKnockOut: true },
   { gapMinS: 5, gapMaxS: 7, flightS: 2.1, count: 2, maxHits: Infinity, canKnockOut: true },
 ];
@@ -58,3 +58,6 @@ export const RUSH_SHARE = 0.5;
 export const RUSH_ALIVE_MARKS_S: readonly number[] = [60, 180];
 /** Hittable ids for the rush's bombs (clear of the boss pool's 100000 up and the fixtures' negatives). */
 export const RUSH_ID_BASE = -20000;
+
+/** After a level-up's wash or a pick, bombs wait this long, s (the wash also clears the ones in the air). */
+export const POLISH_HOLD_S = 2;

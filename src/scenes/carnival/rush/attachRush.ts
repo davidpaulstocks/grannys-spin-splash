@@ -28,6 +28,12 @@ export function holdRush(ms: number): void {
   active?.hold(ms);
 }
 
+/** A wash or a pick: the bombs in the air are popped (no pay, no heart) and none is thrown for `ms`. */
+export function calmRush(ms: number): void {
+  active?.clearBombs();
+  active?.hold(ms);
+}
+
 /** The rush's live director (debug), or null. */
 export function activeRush(): RushDirector | null {
   return active;

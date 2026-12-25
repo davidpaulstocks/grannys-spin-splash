@@ -9,7 +9,7 @@ import type Phaser from 'phaser';
 import { BAKED_SCALE } from '../../../utils/bake';
 import { textStyle } from '../../../utils/typography';
 import { view } from '../../../utils/view';
-import { LEVEL_BAR, LEVEL_UP } from './level.data';
+import { LEVEL_BAR, LEVEL_UP, WAITING_TINT } from './level.data';
 import { backKey, badgeKey, fillKey, giftKey, glowKey } from './levelArt';
 import { levelBarLayout, type LevelBarLayout } from './levelLayout';
 import { giftOf } from './levelRules';
@@ -97,6 +97,7 @@ export class LevelHud {
     owed: boolean,
     hidden: boolean,
     slots: number,
+    waiting = false,
   ): void {
     this._layout(slots);
     this._t += dtS;
@@ -113,6 +114,8 @@ export class LevelHud {
     const frameH = this._fill.frame.realHeight;
     this._fill.setCrop(0, 0, Math.max(1, frameW * this._shown), frameH);
     this._fill.setVisible(this._shown > 0.005);
+    if (waiting) this._fill.setTint(WAITING_TINT);
+    else this._fill.clearTint();
     const target = hidden ? 0 : 1;
     this._alpha +=
       Math.sign(target - this._alpha) * Math.min(Math.abs(target - this._alpha), dtS * 4);

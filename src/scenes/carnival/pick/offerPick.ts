@@ -13,6 +13,8 @@ import type { ExtrasHost } from '../CarnivalExtras';
 import { LADDER } from '../shop/launcherEconomy';
 import { isHandover } from '../shop/handover';
 import { saveManager } from '../../../systems/SaveManager';
+import { calmRush, holdRush } from '../rush/attachRush';
+import { POLISH_HOLD_S } from '../rush/rush.data';
 import { PICK, PICK_ON } from './pick.data';
 import { PickCards } from './PickCards';
 import { pickSettled } from './pickFunnel';
@@ -36,9 +38,11 @@ class PickRun {
   ) {
     this._t0 = _scene.time.now;
     this._cards = new PickCards(_scene, _ids);
+    calmRush(POLISH_HOLD_S * 1000 * 2);
     this._cards.onPress = (side, id) => {
-      if (_scene.time.now - this._t0 < PICK.ignoreMs) return;
+      // Every press on the cards is claimed, so no scheme turns it into a throw; only a late one chooses.
       claim(id);
+      if (_scene.time.now - this._t0 < PICK.ignoreMs) return;
       this._press = side;
     };
     this._cards.onRelease = (id) => unclaim(id);
@@ -51,12 +55,14 @@ class PickRun {
     const s = this._h.pieces.state;
     s.slowScale = PICK.slowScale;
     s.slowMs = Math.max(s.slowMs, 200);
+    this._cards.setLeft(1 - (this._scene.time.now - this._t0) / PICK.autoMs);
     const r = pickResult(this._scene.time.now - this._t0, this._press);
     if (!r) return;
     this._done = true;
     s.slowScale = 0;
     s.slowMs = 0;
     pickSettled(r.how);
+    holdRush(POLISH_HOLD_S * 1000);
     this._scene.events.off('update', this._tick);
     const id = this._ids[r.side === 'left' ? 0 : 1];
     this._cards.leave(() => {

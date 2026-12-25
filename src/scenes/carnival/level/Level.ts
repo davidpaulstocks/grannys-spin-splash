@@ -94,6 +94,7 @@ export class Level {
       levelEarned() > level,
       hidden,
       this._slots(),
+      owed && !open,
     );
   }
 
