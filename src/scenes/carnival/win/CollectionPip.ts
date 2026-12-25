@@ -7,6 +7,7 @@
 
 import type Phaser from 'phaser';
 
+import { MIN_TAP } from '../../../ui/menu/menuFrame';
 import { MAP_PLACES } from '../../../entities/world/mapPlaces.data';
 import { BAKED_SCALE } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
@@ -84,6 +85,14 @@ export class CollectionPip {
     this._ticked = true;
     this._setFace('colour');
     this._setCount(this._after);
+  }
+
+  /** True when (x, y) is on the pip while it is up (at least a finger's height, for the Band screen). */
+  hit(x: number, y: number): boolean {
+    if (!this._box.visible || this._box.alpha < 0.5) return false;
+    const b = this._box.getBounds();
+    const grow = Math.max(0, (MIN_TAP - b.height) / 2);
+    return x >= b.x - grow && x <= b.right + grow && y >= b.y - grow && y <= b.bottom + grow;
   }
 
   /** Per frame. */

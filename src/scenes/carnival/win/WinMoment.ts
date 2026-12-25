@@ -18,6 +18,7 @@ import { ART } from '../carnivalArt';
 import { coldOpenOn } from '../coldopen/coldOpenArm';
 import { bakeFreedArt } from '../freed/freedArt';
 import { stepAsideForWin } from '../progress/attachProgress';
+import { openBand } from '../band/openBand';
 import { clearLosses, freedCount, freedIndices, lossesIn, starsOf, withFreed } from './album';
 import { cardSeam, type CardDecor } from './cardSeam';
 import { CollectionPip } from './CollectionPip';
@@ -68,7 +69,10 @@ export class WinMoment {
   private _ticked = false;
   private _diving = false;
   private readonly _press = (p?: Phaser.Input.Pointer): void => {
-    // A press on a falling coin splashes it; any other press skips (a key has no point).
+    // A press on the band's pip opens the Band; on a falling coin splashes it; any other skips.
+    if (p && this.active && this._p?.pip.hit(p.worldX, p.worldY)) {
+      if (openBand(this._scene, { x: p.worldX, y: p.worldY })) return;
+    }
     if (this.active && !(p && this._p?.rain.press(p.worldX, p.worldY))) skipWin(this._c);
   };
 
