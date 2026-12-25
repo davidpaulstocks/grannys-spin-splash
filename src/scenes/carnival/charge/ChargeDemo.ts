@@ -251,7 +251,7 @@ export class ChargeDemo {
     const c = this._column;
     const len = Math.max(200, (m.y - view.top) * DEMO.blastReach);
     const w = Math.min(view.width * 0.6, 520);
-    c.setVisible(true).setPosition(m.x, m.y).setAlpha(0.75);
+    c.setVisible(true).setPosition(m.x, m.y).setAlpha(0.95);
     c.setDisplaySize(w, len * 0.2);
     this._scene.tweens.add({
       targets: c,
