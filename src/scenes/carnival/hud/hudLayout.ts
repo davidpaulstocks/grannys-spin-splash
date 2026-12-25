@@ -206,7 +206,7 @@ export function hudRects(
     out.push(
       { name: 'launcher', rect: launcherRect(v) },
       { name: 'purse', rect: purseRect(v) },
-      { name: 'collection', rect: collectionRect(v) },
+      ...(HUD.collection.inPlay ? [{ name: 'collection', rect: collectionRect(v) }] : []),
     );
   if (boss) {
     const b = bossRects(v);

@@ -52,7 +52,16 @@ export const HUD = {
    * button (right of the cage's column where the cage hangs under the pause, sideways): its press zone
    * (a finger's, 96 or more), its face's diameter and the gap.
    */
-  collection: { zonePx: { landscape: 96, portrait: 96 }, facePx: { landscape: 70, portrait: 84 }, gapPx: 12 },
+  collection: {
+    zonePx: { landscape: 96, portrait: 96 },
+    facePx: { landscape: 70, portrait: 84 },
+    gapPx: 12,
+    /**
+     * Shown in play? Off since 2026-12-25 (the owner could not tell what it was for: "two cards sat
+     * behind an icon in the middle, one red, one blue"); its row then goes to the level meter upright.
+     */
+    inPlay: false,
+  },
   /**
    * The pause button, tucked into the view's top-left corner (the owner, 2026-12-23: a 7-year-old tapping
    * near the top for the enemies pressed it by mistake). A small round face (36 CSS px or more) in a

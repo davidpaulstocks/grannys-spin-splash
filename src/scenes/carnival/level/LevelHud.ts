@@ -42,19 +42,20 @@ export class LevelHud {
   private _lay: LevelBarLayout;
   private _slots = -1;
   private _level = 0;
-  private _rowLevel = 0;
   private _shown = 0;
   private _lit = 0;
   private _alpha = 1;
   private _t = 0;
   private _resetMs = 0;
+  /** The numeral's resting scale (a long number is shrunk to fit the badge). */
+  private _numBase = 1;
   /** A step was lit (its index, 0 to 4): the scene plays a tap. */
   onStep: ((i: number) => void) | null = null;
 
   constructor(
     private readonly _scene: Phaser.Scene,
     slots: number,
-    level: number,
+    _level: number,
   ) {
     const s = _scene;
     const img = (d: number): Img => s.add.image(0, 0, '__WHITE').setScale(BAKED_SCALE).setDepth(d);
@@ -72,10 +73,13 @@ export class LevelHud {
       .setOrigin(0.5, 0.52)
       .setDepth(D + 5);
     this._gift = img(D + 4);
-    this._row = new LevelGiftRow(s, this._lay);
+    this._row = new LevelGiftRow(s, this._lay, () => ({
+      baked: this._badge,
+      num: this._num,
+      numBase: this._numBase,
+    }));
     this._all = [this._glow, this._back, ...this._empty, this._badge, this._num];
     this._all.push(this._gift);
-    this._rowLevel = level;
     this._layout(slots);
   }
 
@@ -128,19 +132,16 @@ export class LevelHud {
     this._t += dtS;
     if (level !== this._level) {
       this._level = level;
-      this._rowLevel = level;
       this._setNumeral(level);
       this._gift.setTexture(giftKey(this._scene, giftOf(level + 1), LEVEL_BAR.iconR));
       this._shown = Math.min(this._shown, share);
     }
-    this._row.show(this._rowLevel);
     this._resetMs = Math.max(0, this._resetMs - dtS * 1000);
     if (this._resetMs <= 0) this._steps(dtS, owed ? 1 : share, waiting);
     const target = hidden ? 0 : 1;
     this._alpha +=
       Math.sign(target - this._alpha) * Math.min(Math.abs(target - this._alpha), dtS * 4);
     for (const o of this._all) o.setAlpha(this._alpha);
-    this._row.setAlpha(this._alpha);
     if (owed) this._glow.setAlpha(this._alpha * (0.55 + 0.45 * Math.sin(this._t * 8)));
     else this._glow.setAlpha(0);
   }
@@ -213,6 +214,7 @@ export class LevelHud {
     this._num.setText(String(level)).setScale(1);
     const room = (this._lay.badgeR - 5) * 2;
     if (this._num.width > room) this._num.setScale(room / this._num.width);
+    this._numBase = this._num.scale;
   }
 
   /** The level-up on the meter: every step flashes white and bursts, the numeral swells to the new level, the steps come back empty. */
@@ -264,15 +266,13 @@ export class LevelHud {
     return { x: L.showIcon ? L.iconX : L.badgeX, y: L.y };
   }
 
-  /** Where `gift`'s slot in the row is once `level`'s powers are held. */
+  /** Where a level-up's icon lands: the level badge. */
   rowPoint(gift: LevelGift, level: number): { x: number; y: number } {
     return this._row.pointFor(gift, level);
   }
 
-  /** The level-up's icon has landed in the row: `level`'s powers show and its slot pops. */
-  landGift(gift: LevelGift, level: number): void {
-    this._rowLevel = level;
-    this._row.show(level);
+  /** The level-up's icon has landed in the level badge, which pops. */
+  landGift(gift: LevelGift, _level: number): void {
     this._row.pop(gift);
   }
 
@@ -280,6 +280,5 @@ export class LevelHud {
     for (const o of this._all) o.destroy();
     for (const f of this._fill) f.destroy();
     this._cursor.destroy();
-    this._row.destroy();
   }
 }

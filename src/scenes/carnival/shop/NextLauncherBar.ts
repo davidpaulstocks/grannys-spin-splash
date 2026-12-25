@@ -1,11 +1,13 @@
 /**
- * The next launcher, under the hearts: its picture in a ring of its rarity's colour, a dark shape that
- * colours in from the bottom as the gold rises, and the bar, framed in the same colour and marked at a
- * quarter, a half and three quarters, that the flying coins fill with gold. As the gold first passes
- * each mark (and 90%) the bar and the ring swell once, glints fly from it and the ring's glow steps up
- * (docs/CARNIVAL_ECONOMY_LOOP_STRATEGY.md 3.1 to 3.3). Full, it glows and bobs until it is bought. Every
- * shape is baked once; nothing is drawn per frame. No words. A launcher whose new art is in shows its
- * card (art/showcase.ts) once that is in.
+ * The next launcher, under the hearts: its picture in colour in a ring of its rarity's colour, and the
+ * money bar beside it: a gold frame with a coin at its start, filled by the flying coins with gold (a
+ * row of little coins). It is unmistakably money, never like the level meter's steps (the owner,
+ * 2026-12-25: two progress bars that look alike). It is CALM until the launcher can be had: no swell,
+ * no glow, no bob; a coin landing only flashes the gold's edge, and glints fly from the gold as it
+ * passes a quarter, a half, three quarters and 90% (docs/CARNIVAL_ECONOMY_LOOP_STRATEGY.md 3.1 to 3.3).
+ * Only when full does it glow and bob (the owner: "it pulses even when it isn't" ready); it is never a
+ * button, the launcher is handed over by itself at the next quiet moment. Every shape is baked once;
+ * nothing is drawn per frame. No words.
  */
 
 import Phaser from 'phaser';
@@ -19,15 +21,17 @@ import { ART } from '../carnivalArt';
 import { Sparkles } from '../purse/Sparkles';
 import { BAR_KEY, FILL_INSET, RIM_R, TRACK_HALF_H, TRACK_HALF_W, bakeBarArt } from './barArt';
 import { barCues } from './barCues';
-import { colourShare, glowStep, notchSwell } from './milestoneRules';
 import { BarMilestones } from './BarMilestones';
 import { BAR, MILESTONE, type NotchStep } from './shop.data';
 import { barLayout, coinPoint, fillCrop, type BarLayout } from './shopRules';
 import { launcherDef } from '../launchers/launcherDefs';
 import { nextPictureKey } from './nextPicture';
+import { bakeCarnivalCoins } from '../coins/carnCoinArt';
 
 /** The baked glow's radius (`carnivalArt`). */
 const GLOW_R = 120;
+/** The coin at the bar's start, its diameter as a share of the bar's thickness (the baked hud coin is 36 px). */
+const COIN_SHARE = 1.5;
 
 export class NextLauncherBar {
   private readonly _disc: Phaser.GameObjects.Image;
@@ -48,6 +52,8 @@ export class NextLauncherBar {
   private readonly _frame: Phaser.GameObjects.Image;
   /** The bright slice at the gold's edge as a gain lands (every hit's tick). */
   private readonly _glint: Phaser.GameObjects.Image;
+  /** The coin at the bar's start: this bar is money. */
+  private readonly _coin: Phaser.GameObjects.Image;
   private _tick = 0;
   private readonly _all: Phaser.GameObjects.Image[];
   private _l: BarLayout;
@@ -84,7 +90,9 @@ export class NextLauncherBar {
     this._fill = add(BAR_KEY.fill, d + 1).setOrigin(0, 0.5);
     this._frame = add(BAR_KEY.frame, d + 2);
     this._glint = add(BAR_KEY.glint, d + 2).setBlendMode(Phaser.BlendModes.ADD);
+    this._coin = add(bakeCarnivalCoins(_scene).hud, d + 3);
     this._all = [
+      this._coin,
       this._glint,
       this._glow,
       this._disc,
@@ -169,7 +177,9 @@ export class NextLauncherBar {
     const colour = gun ? rarityColour(gun.rarity) : COLOUR.softSlate;
     this._colour = colour;
     this._rim.setTint(colour);
-    this._frame.setTint(colour);
+    this._frame.setTint(COLOUR.sunnyGold);
+    // The painted coin may have arrived since the bar was made.
+    this._coin.setTexture(bakeCarnivalCoins(this._scene).hud);
     this._glow.setTint(colour);
   }
 
@@ -177,8 +187,9 @@ export class NextLauncherBar {
     const l = this._l;
     const full = this._share >= 1;
     const pulse = full ? 1 + BAR.fullPulse * Math.sin(this._age * BAR.fullHz * Math.PI * 2) : 1;
-    const m = notchSwell(this._ms.sincePulse);
-    const swell = (1 + BAR.pop * this._pop) * pulse * m;
+    // Calm until full: no swell for a coin or a notch (it must never look ready, or pressable, when it is not).
+    const m = 1;
+    const swell = pulse;
     const ringScale = (l.ringR / (RIM_R - 1)) * BAKED_SCALE * swell;
     const f = this._fade;
     for (const o of [this._disc, this._rim, this._track, this._frame, this._fill]) o.setAlpha(f);
@@ -187,16 +198,12 @@ export class NextLauncherBar {
     this._glow
       .setPosition(l.ringX, l.ringY)
       .setScale(((l.ringR * 1.5) / GLOW_R) * BAKED_SCALE * swell)
-      .setAlpha(
-        f *
-          (full
-            ? 0.55 + 0.3 * Math.sin(this._age * 6)
-            : glowStep(this._ms.fired) + 0.3 * this._spent),
-      );
+      .setVisible(full || this._spent > 0)
+      .setAlpha(f * (full ? 0.55 + 0.3 * Math.sin(this._age * 6) : 0.3 * this._spent));
     this._picture(l, swell);
     // A notch's pulse swells the whole bar about its middle.
     const sx = (l.barW / (TRACK_HALF_W * 2)) * BAKED_SCALE * m;
-    const sy = (l.barH / (TRACK_HALF_H * 2)) * BAKED_SCALE * (1 + 0.5 * BAR.pop * this._pop) * m;
+    const sy = (l.barH / (TRACK_HALF_H * 2)) * BAKED_SCALE * m;
     const cx = l.barLeft + l.barW / 2;
     this._track.setPosition(cx, l.barY).setScale(sx, sy);
     this._frame.setPosition(cx, l.barY).setScale(sx, sy);
@@ -206,7 +213,11 @@ export class NextLauncherBar {
       .setPosition(cx - (l.barW / 2) * m, l.barY)
       .setScale(sx, sy)
       .setCrop(0, 0, texW * k, this._fill.frame.realHeight)
-      .setTint(this._spent > 0 || this._tick > 0.6 ? 0xffffff : COLOUR.sunnyGold);
+      .setTint(this._spent > 0 || this._tick > 0.6 ? 0xfff4c8 : 0xffffff);
+    this._coin
+      .setPosition(l.barLeft + 2, l.barY)
+      .setScale(((l.barH * COIN_SHARE) / 36) * BAKED_SCALE * (full ? pulse : 1))
+      .setAlpha(f);
     this._glint
       .setPosition(cx + l.barW * m * (Math.max(0.02, k) - 0.5), l.barY)
       .setScale(BAKED_SCALE * (1 + 0.6 * this._tick), sy)
@@ -229,7 +240,8 @@ export class NextLauncherBar {
     const fit = (l.ringR * BAR.pictureShare) / Math.max(this._pic.width, this._pic.height);
     const bob = this._share >= 1 ? Math.sin(this._age * 5) * 3 : 0;
     const rot = this._share >= 1 ? Math.sin(this._age * 3) * 0.08 : 0;
-    const c = colourShare(this._share >= 1 ? 1 : this._shown);
+    // Always in colour: the bar already says how far there is to go (a silhouette colouring in was a third gauge).
+    const c = 1;
     const h = this._pic.height;
     for (const p of [this._pic, this._picCol])
       p.setPosition(l.ringX, l.ringY + bob)

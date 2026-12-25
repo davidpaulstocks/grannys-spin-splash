@@ -23,10 +23,19 @@ import {
   type Hold,
 } from '../../../ui/hold/pressHold';
 import { claim, unclaim } from '../controls/schemeTypes';
+import { HUD } from '../hud/hud.data';
 import { LADDER } from '../shop/launcherEconomy';
 import { PipBadge } from './pip/PipBadge';
 import { PipHand } from './pip/PipHand';
 import { newGlowOn } from './pip/pipRules';
+
+/**
+ * Whether the badge shows in play at all. Off since 2026-12-25: the owner, on his phone, read it as "two
+ * cards sat behind an icon in the middle, one red, one blue... I don't know what they're for". The
+ * newest launcher is put in her hands by itself, so play needs no way into the Line-Up; the class stays
+ * for a screen between worlds to use.
+ */
+export const PIP_IN_PLAY: boolean = HUD.collection.inPlay;
 
 const DEPTH = 69;
 /** A hold survives the pip hiding for this long, ms. */

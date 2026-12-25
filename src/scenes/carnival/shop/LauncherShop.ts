@@ -37,7 +37,7 @@ import {
 import { buyGapMs, handoverOpens, isHandover } from './handover';
 import { NextLauncherBar } from './NextLauncherBar';
 import { BarTicker } from './BarTicker';
-import { LineUpPip } from '../lineup/LineUpPip';
+import { LineUpPip, PIP_IN_PLAY } from '../lineup/LineUpPip';
 import { openLineUp } from '../lineup/openLineUp';
 import { BUY } from './shop.data';
 import { barShare, buyDue } from './shopRules';
@@ -142,7 +142,7 @@ export class LauncherShop {
     this._bar.nextIn = this.purse?.nextIn() ?? 1;
     const drawn = next && this.purse ? this.purse.barShare(fill, price) : fill;
     this._bar.show(next, drawn, dtMs, aside, share);
-    this._pip.update(collectionLayout(view), !aside && !this._busy(v));
+    this._pip.update(collectionLayout(view), PIP_IN_PLAY && !aside && !this._busy(v));
     const full = next !== null && s.gold >= price;
     if (!full) this._fullAt = -1;
     else if (this._fullAt < 0) this._fullAt = now;
