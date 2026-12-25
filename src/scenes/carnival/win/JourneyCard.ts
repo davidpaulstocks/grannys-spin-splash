@@ -29,6 +29,7 @@ import {
 } from './winKeys';
 import type { Rect } from './winLayout';
 import { diveScale } from './winRules';
+import { addNextPrize } from '../chest/nextPrizeOnCard';
 
 const SLIDE_FROM_PX = 520;
 const ROAD_STEPS = 9;
@@ -154,6 +155,7 @@ export class JourneyCard {
     const front = add(CAGE_FRONT, cx, cy + ch / 2, ch, 1);
     for (const c of [back, singer, front]) if (c) this._cage.push(c);
     if (pic) add(pic.key, 0, 0, vh);
+    addNextPrize(scene, this._villain, vh); // the next prize in his claws (`chest/`)
     this._villain.setVisible(false);
   }
 

@@ -85,21 +85,21 @@ describe('milestone gold', () => {
   });
   it('in the Garden a padlock tops the bank up to the next price', () => {
     const price = priceOf(LADDER[1] ?? '');
-    expect(padlockGold({ next: LADDER[1] ?? '', gold: 100, world: 0, portrait: false })).toBe(
+    expect(padlockGold({ next: LADDER[1] ?? '', gold: 100, world: 0, portrait: false, chest: false })).toBe(
       price - 100,
     );
     // Never less than the milestone.
-    expect(padlockGold({ next: LADDER[1] ?? '', gold: 5000, world: 0, portrait: false })).toBe(
+    expect(padlockGold({ next: LADDER[1] ?? '', gold: 5000, world: 0, portrait: false, chest: false })).toBe(
       Math.round(MILESTONE.padlockS * CASUAL_SECOND),
     );
   });
   it('tops up only toward launchers 2 to 4: a Garden replayed later pays the milestone', () => {
-    expect(padlockGold({ next: LADDER[8] ?? '', gold: 0, world: 0, portrait: false })).toBe(
+    expect(padlockGold({ next: LADDER[8] ?? '', gold: 0, world: 0, portrait: false, chest: false })).toBe(
       Math.round(MILESTONE.padlockS * CASUAL_SECOND),
     );
   });
   it('pays nothing once every launcher is owned', () => {
-    expect(padlockGold({ next: null, gold: 0, world: 0, portrait: false })).toBe(0);
+    expect(padlockGold({ next: null, gold: 0, world: 0, portrait: false, chest: false })).toBe(0);
     expect(villainGold(null)).toBe(0);
   });
 });
@@ -130,9 +130,9 @@ const MINUTES = [2, 5, 15, 30, 60];
 
 describe('the simulated journey: three players against the pacing spec', () => {
   const runs: Record<Player, Buy[]> = {
-    child: simulateJourney('child', 8 * HOURS),
-    casual: simulateJourney('casual', 8 * HOURS),
-    competent: simulateJourney('competent', 8 * HOURS),
+    child: simulateJourney('child', 8 * HOURS, launcherPrices(), coinMultiplier, false),
+    casual: simulateJourney('casual', 8 * HOURS, launcherPrices(), coinMultiplier, false),
+    competent: simulateJourney('competent', 8 * HOURS, launcherPrices(), coinMultiplier, false),
   };
 
   for (const player of ['child', 'casual', 'competent'] as const) {
@@ -226,8 +226,8 @@ describe('the coin multiple: big numbers, the same pace', () => {
   it('keeps the seconds to every launcher as they were without it (prices and pay scale together)', () => {
     const flat = (): number => 1;
     for (const pl of ['child', 'casual', 'competent'] as const) {
-      const a = simulateJourney(pl, 3 * HOURS, derivePrices(LADDER, flat), flat);
-      const b = simulateJourney(pl, 3 * HOURS);
+      const a = simulateJourney(pl, 3 * HOURS, derivePrices(LADDER, flat), flat, false);
+      const b = simulateJourney(pl, 3 * HOURS, launcherPrices(), coinMultiplier, false);
       const n = Math.min(a.length, b.length, 60);
       expect(n, pl).toBeGreaterThan(20);
       for (let i = 0; i < n; i++) {

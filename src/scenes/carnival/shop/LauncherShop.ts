@@ -48,9 +48,9 @@ import { hoardSeam } from '../progress/hoard/hoardSeam';
 import { payoutSeam } from '../payout/payoutSeam';
 import { affordSession } from './afford/affordSession';
 import { offerPick } from '../pick/offerPick';
+import { chestBarShare, chestHoldsAt } from '../chest/chestBar';
 
-/** Each rarity rank makes a hit this much bigger to see (`CarnivalHits`). */
-const PUNCH_PER_RANK = 0.06;
+const PUNCH_PER_RANK = 0.06; // each rarity rank makes a hit this much bigger to see (`CarnivalHits`)
 
 export class LauncherShop {
   private readonly _bar: NextLauncherBar;
@@ -136,14 +136,14 @@ export class LauncherShop {
     const aside = this._aside();
     const t = this._ticker.step(s.gold, now);
     if (t.released > 0) this._bar.tick();
-    const fill = next ? barShare(t.shown, price) : 0;
-    const share = next ? barShare(s.gold, price) : 0;
+    const fill = next ? chestBarShare(p, barShare(t.shown, price), next, price) : 0; // by stage in a chest place
+    const share = next ? chestBarShare(p, barShare(s.gold, price), next, price) : 0;
     this._bar.busy = this._busy(v) || aside;
     this._bar.nextIn = this.purse?.nextIn() ?? 1;
     const drawn = next && this.purse ? this.purse.barShare(fill, price) : fill;
     this._bar.show(next, drawn, dtMs, aside, share);
     this._pip.update(collectionLayout(view), PIP_IN_PLAY && !aside && !this._busy(v));
-    const full = next !== null && s.gold >= price;
+    const full = next !== null && s.gold >= price && !chestHoldsAt(p.placeId, next); // the chest hands it over
     if (!full) this._fullAt = -1;
     else if (this._fullAt < 0) this._fullAt = now;
     const busy = this._busy(v) || aside;
@@ -214,7 +214,7 @@ export class LauncherShop {
     this._paid = count;
     for (let i = 0; i < owed; i++) {
       const at = arc.lockPoint(was + i);
-      const gold = padlockGold({ ...this._ask(next), ownShots: p.state.ownShots });
+      const gold = padlockGold({ ...this._ask(next), ownShots: p.state.ownShots, lock: was + i });
       this._pay(gold, at, PADLOCK_COINS);
       payoutSeam.padlock?.(gold, at);
     }

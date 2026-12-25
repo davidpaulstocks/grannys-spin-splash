@@ -121,8 +121,21 @@ class PickRun {
   }
 }
 
-/** Offers the pick for hand-over `next`, or buys it as before; see the file's note. */
-export function offerPick(h: ExtrasHost, next: string, buy: (id: string) => void): void {
+/** True while a pick's cards are up or the chosen card is in flight (the chest waits for it). */
+export function pickOpen(): boolean {
+  return _active !== null;
+}
+
+/**
+ * Offers the pick for hand-over `next`, or buys it as before; see the file's note. `fromChest`: the
+ * villain's chest opens it (`chest/`), after his fall, so the scene's own checks give way to the chest's.
+ */
+export function offerPick(
+  h: ExtrasHost,
+  next: string,
+  buy: (id: string) => void,
+  fromChest = false,
+): void {
   if (_active) return;
   const p = h.pieces;
   const s = p.state;
@@ -132,7 +145,8 @@ export function offerPick(h: ExtrasHost, next: string, buy: (id: string) => void
   if (handover) _handovers++;
   const ok =
     two !== null &&
-    pickAllowed({
+    (fromChest ||
+      pickAllowed({
       handoversBefore: before,
       boss: !!p.boss(),
       bossUp: false,
@@ -140,7 +154,7 @@ export function offerPick(h: ExtrasHost, next: string, buy: (id: string) => void
       coldOpen: s.coldOpenHolds || s.freezeMs > 0,
       finale: h.placeId === 'finale',
       winMoment: !!p.cage()?.active,
-    });
+      }));
   if (!ok || !two) return buy(next);
   _active = new PickRun(h.scene, h, two, buy);
   setDebugHook('__pickDebug', pickDebug);

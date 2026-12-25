@@ -27,6 +27,7 @@ import type { ScenePieces } from './sceneHosts';
 import { chainOn, prizeOn, simpleOn } from './verb/verbArms';
 import { Level } from './level/Level';
 import { LEVEL_ON } from './level/level.data';
+import { Chest } from './chest/Chest';
 
 /** What the extras watch each frame, read off the scene: the round, the cage's burst. */
 export interface ExtrasView {
@@ -78,6 +79,8 @@ export class CarnivalExtras {
   readonly lend: LendMoment;
   /** The session's level bar and its level-ups (docs/UPLIFT_2026-12-25.md package 2). */
   readonly level: Level | null;
+  /** One launcher a place, out of the villain's chest (docs/UPLIFT2_2026-12-25.md bet 2). */
+  readonly chest: Chest | null;
   /** The pause button, top centre. */
   private readonly _pauseHud: PauseHud;
   private readonly _host: ExtrasHost;
@@ -107,6 +110,7 @@ export class CarnivalExtras {
     this.goal = new CageGoal(h.pieces);
     this.lend = new LendMoment(h, this.shop);
     this.level = LEVEL_ON ? new Level(h.pieces, () => this.prize?.showing ?? false) : null;
+    this.chest = this.prize ? new Chest(h, this.prize, this.shop) : null;
     h.fire.onLand = (x, y) => (this._simple ? undefined : this.hidden.landed(x, y));
     h.fire.onStep = (x0, y0, x1, y1, angle, size) => {
       const now = this._scene.time.now;
@@ -167,6 +171,7 @@ export class CarnivalExtras {
     this.goal.destroy();
     this.lend.destroy();
     this.level?.destroy();
+    this.chest?.destroy();
     this._pauseHud.destroy();
   }
 }
