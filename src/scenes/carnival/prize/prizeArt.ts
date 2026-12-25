@@ -6,6 +6,8 @@
 
 import type Phaser from 'phaser';
 
+import { queueGunArt } from '../../../entities/gun/gunArtLoader';
+
 import { RARITY_ORDER } from '../../../entities/gun/gun.types';
 import { bakeGraphics } from '../../../utils/bake';
 import { addPictureDecoded } from '../../../utils/decodeAhead';
@@ -18,6 +20,8 @@ import type { ScenePieces } from '../sceneHosts';
 import type { WarmJob } from '../warm/warmQueue';
 import { runWarm } from '../warm/warmRun';
 import { launcherDef, sideKey, sidePath } from '../launchers/launcherDefs';
+import { artIdOf } from '../launchers/catalogRules';
+import { PRIZE_GUN_ART_AHEAD } from './prizeArt.data';
 import { newArtCard, newArtPlayExtras } from '../launchers/art/newArtRules';
 import { wearsNewArt } from '../launchers/art/launcherLook';
 
@@ -65,6 +69,8 @@ export function fetchPrizeArt(scene: Phaser.Scene, ids: readonly string[]): void
     addPictureDecoded(scene, rig.key, rig.path, () => later(rig.key, rig.path));
     const side = sideKey(id);
     if (!wearsNewArt(id)) addPictureDecoded(scene, side, sidePath(id), () => later(side, sidePath(id)));
+    // The picture the next world's first frame asks for, so its art gate has nothing to wait for.
+    if (PRIZE_GUN_ART_AHEAD && queueGunArt(scene, [artIdOf(id)]) > 0) queued = true;
     const card = newArtCard(id);
     for (const p of card ? [...newArtPlayExtras(id), card] : [])
       addPictureDecoded(scene, p.key, p.path, () => later(p.key, p.path));
