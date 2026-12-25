@@ -9,7 +9,7 @@ import { CTL } from './controls.data';
 import { FireBtn } from './FireBtn';
 import { PreviewLine } from './PreviewLine';
 import { BOLT_RADIUS } from '../carnival.data';
-import { tierSpec } from '../powerRules';
+import { shotSpec } from '../level/levelShot';
 import { previewPath } from './previewRules';
 import { lockForPoint, lockedPath } from './lock/lockRules';
 import { isClaimed, type Scheme } from './schemeTypes';
@@ -98,7 +98,7 @@ export class StickControl implements Scheme {
       host.hittables(),
       {
         reach: BOLT_RADIUS,
-        ricochet: tierSpec(host.tier()).ricochet,
+        ricochet: shotSpec(host.tier()).ricochet,
       },
     );
     const locks = lockForPoint({ x: this._fire.aimX, y: this._fire.aimY }, host.assistTargets());

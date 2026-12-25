@@ -2,7 +2,7 @@
 
 import { view } from '../../../utils/view';
 import { BOLT_RADIUS } from '../carnival.data';
-import { assistStrength, tierSpec } from '../powerRules';
+import { assistStrength, shotSpec } from '../level/levelShot';
 import type { AimEntry } from './aimRules';
 import type { FireHost } from './fire.types';
 import { cageEntry, cagePreview } from './cagePreview';
@@ -54,7 +54,7 @@ export function planShot(
   const cage = host.cageTarget?.() ?? null;
   const caged = cage ? cagePull(origin, line.angle, cage, entries) : null;
   if (caged !== null) line = { angle: caged, fixed: false, entry: null };
-  const spec = tierSpec(host.tier());
+  const spec = shotSpec(host.tier());
   const edge = rayToBox(origin, line.angle, view);
   // How far it lands comes from the pull (the lightest still clears the play line); a landing on or beside a target is drawn onto it.
   const reach = minReach(origin, line.angle, playBottom());

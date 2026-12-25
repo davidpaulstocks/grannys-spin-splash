@@ -7,7 +7,7 @@ import { resolveTapAim } from './aimRules';
 import { PreviewLine } from './PreviewLine';
 import { previewPath } from './previewRules';
 import { BOLT_RADIUS } from '../carnival.data';
-import { assistStrength, tierSpec } from '../powerRules';
+import { assistStrength, shotSpec } from '../level/levelShot';
 import { lockForPoint, lockedPath } from './lock/lockRules';
 import { PressOwner } from './pressWatch';
 import { isClaimed, type Scheme } from './schemeTypes';
@@ -77,7 +77,7 @@ export class FlickControl implements Scheme {
     const m = host.muzzle();
     const plan = previewPath(m, Math.atan2(r.y - m.y, r.x - m.x), host.hittables(), {
       reach: BOLT_RADIUS,
-      ricochet: tierSpec(host.tier()).ricochet && !r.fixed,
+      ricochet: shotSpec(host.tier()).ricochet && !r.fixed,
     });
     // The rig turns toward the finger.
     this._fire.aimAt(this._at.x, this._at.y, this._fire.touch);

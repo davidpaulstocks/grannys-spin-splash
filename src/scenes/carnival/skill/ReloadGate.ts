@@ -8,6 +8,7 @@
 import type Phaser from 'phaser';
 
 import type { LauncherId } from '../launchers/launcher.types';
+import { levelReload } from '../level/levelState';
 import { skillOn } from './currentShot';
 import { ReloadCue } from './ReloadCue';
 import { pressFate, reloadMsFor, reloadShare, type PressFate } from './reloadRules';
@@ -87,7 +88,7 @@ export class ReloadGate {
   /** A throw has just left: the pouch refills. */
   thrown(now = this._scene.time.now): void {
     if (!this._on) return;
-    this._ms = reloadMsFor(this._h.launcherId()) * (this._h.reloadMul?.() ?? 1);
+    this._ms = reloadMsFor(this._h.launcherId()) * (this._h.reloadMul?.() ?? 1) * levelReload();
     this._readyAt = now + this._ms;
   }
 

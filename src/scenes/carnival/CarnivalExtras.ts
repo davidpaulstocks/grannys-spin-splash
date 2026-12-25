@@ -25,6 +25,8 @@ import { progressOn } from './progress/progressArm';
 import { ShopPurse } from './purse/ShopPurse';
 import type { ScenePieces } from './sceneHosts';
 import { chainOn, prizeOn, simpleOn } from './verb/verbArms';
+import { Level } from './level/Level';
+import { LEVEL_ON } from './level/level.data';
 
 /** What the extras watch each frame, read off the scene: the round, the cage's burst. */
 export interface ExtrasView {
@@ -74,6 +76,8 @@ export class CarnivalExtras {
   readonly goal: CageGoal;
   /** The top launcher lent at the Garden's boss (P4, `lend/`). */
   readonly lend: LendMoment;
+  /** The session's level bar and its level-ups (docs/UPLIFT_2026-12-25.md package 2). */
+  readonly level: Level | null;
   /** The pause button, top centre. */
   private readonly _pauseHud: PauseHud;
   private readonly _host: ExtrasHost;
@@ -102,6 +106,7 @@ export class CarnivalExtras {
     this._purse = this.shop && this.prize ? new ShopPurse(h, this.shop, this.prize) : null;
     this.goal = new CageGoal(h.pieces);
     this.lend = new LendMoment(h, this.shop);
+    this.level = LEVEL_ON ? new Level(h.pieces, () => this.prize?.showing ?? false) : null;
     h.fire.onLand = (x, y) => (this._simple ? undefined : this.hidden.landed(x, y));
     h.fire.onStep = (x0, y0, x1, y1, angle, size) => {
       const now = this._scene.time.now;
@@ -125,6 +130,7 @@ export class CarnivalExtras {
     this.shop?.update(dtMs, v);
     this.goal.update(dtMs, v.mode);
     this.lend.update(dtS * 1000, v);
+    this.level?.update(dtS * 1000, v);
     // Out of the way while the stage is taken (the cage's climax, a win, a reveal).
     this._pauseHud.setVisible(
       v.mode === 'play' &&
@@ -160,6 +166,7 @@ export class CarnivalExtras {
     this.prize?.destroy();
     this.goal.destroy();
     this.lend.destroy();
+    this.level?.destroy();
     this._pauseHud.destroy();
   }
 }
