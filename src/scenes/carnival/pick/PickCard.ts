@@ -17,6 +17,7 @@ import { nextPictureKey } from '../shop/nextPicture';
 import { rarityColour } from '../../../ui/gunRarity';
 import { GLOW_PAD, PICK_BOLT, PICK_CHEVRON, PICK_SPOT, bakePickArt, cardKeys } from './pickArt';
 import { PICK } from './pick.data';
+import { chestSeam } from '../chest/chestSeam';
 
 const NAME_MAX_PX = 40;
 const NAME_MIN_PX = 22;
@@ -127,10 +128,13 @@ export class PickCard {
       .setScale(0.2)
       .setRotation(tilt * PICK.enterTilt)
       .setAlpha(0);
-    this.root.y = this.cy + 80;
+    const from = chestSeam.cardsFrom; // out of the villain's chest (`chest/`), else from below
+    this.root.y = from ? from.y : this.cy + 80;
+    if (from) this.root.setPosition(from.x, from.y).setScale(0.08);
     this._scene.tweens.add({
       targets: this.root,
       scale: 1,
+      x: this.cx,
       y: this.cy,
       alpha: 1,
       rotation: tilt * PICK.restTilt,

@@ -11,6 +11,8 @@
 import { RARITY_ORDER } from '../../../entities/gun/gun.types';
 import { CARNIVAL_LADDER, isOpener, rowOf } from '../launchers/catalogRules';
 import { buyGapMs, handoverDue } from './handover';
+import { CHEST_ON } from '../chest/chest.data';
+import { chestHolds, chestPadlockGold } from '../chest/chestRules';
 import {
   CASUAL_INCOME_PER_S,
   CASUAL_SECOND,
@@ -133,6 +135,10 @@ export interface BurstAsk {
   readonly ownShots?: number;
   /** Ms of play since the last purchase (none yet, or not given: Infinity): a hand-over keeps its gap. */
   readonly sinceBuyMs?: number;
+  /** Which padlock this is (0, 1, 2): in a chest place it lifts the bar to its share (`chest/`). */
+  readonly lock?: number;
+  /** The chest package's switch (default `CHEST_ON`; the tests of 25b's rule pass false). */
+  readonly chest?: boolean;
 }
 
 /** `milestone`, or enough to buy `a.next` when a milestone hands it over now (`handover.ts`). */
@@ -147,7 +153,10 @@ function withHandover(a: BurstAsk, milestone: number): number {
  */
 export function padlockGold(a: BurstAsk): number {
   if (!a.next || (a.ownShots !== undefined && a.ownShots <= 0)) return 0;
-  return withHandover(a, milestoneGold(MILESTONE.padlockS, a.portrait, a.mul ?? 1));
+  const milestone = milestoneGold(MILESTONE.padlockS, a.portrait, a.mul ?? 1);
+  if (chestHolds(a.world, a.next, a.chest ?? CHEST_ON))
+    return chestPadlockGold(a.lock ?? 0, a.gold, priceOf(a.next, a.portrait), milestone);
+  return withHandover(a, milestone);
 }
 
 /** The gold a villain beaten pays at coin multiple `mul` (none when every launcher is owned). */
@@ -190,6 +199,7 @@ export function simulateJourney(
   seconds: number,
   prices = launcherPrices(),
   mulOf: (rung: number) => number = coinMultiplier,
+  chest: boolean = CHEST_ON,
 ): Buy[] {
   const p = PLAYERS[player];
   const buys: Buy[] = [];
@@ -205,17 +215,19 @@ export function simulateJourney(
     let stop = inW % PACE.stopEveryS === 0;
     const next = LADDER[rung + 1] ?? null;
     const sinceBuyMs = (t - last) * 1000;
-    const ask = { next, gold, world, portrait: false, mul, sinceBuyMs };
-    for (const at of padlockAt) {
-      if (inW !== at) continue;
-      gold += padlockGold({ ...ask, gold });
+    const ask = { next, gold, world, portrait: false, mul, sinceBuyMs, chest };
+    padlockAt.forEach((at, lock) => {
+      if (inW !== at) return;
+      gold += padlockGold({ ...ask, gold, lock });
       stop = true;
-    }
+    });
     if (inW === villainAt) {
       gold += villainBurst({ ...ask, gold });
       stop = true;
     }
     const price = prices[rung + 1] ?? Infinity;
+    // In a chest place the launcher comes out of the villain's chest, at his fall and only then.
+    if (chestHolds(world, next, chest) && inW !== villainAt) continue;
     if (!stop || gold < price || sinceBuyMs < buyGapMs(next)) continue;
     gold -= price;
     rung++;

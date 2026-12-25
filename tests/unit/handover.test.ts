@@ -48,13 +48,13 @@ describe('launchers 2 to 6 are handed over (P3)', () => {
 
   it('tops a padlock or a villain up to the next price in any world, else pays the milestone', () => {
     for (const world of [0, 1, 4]) {
-      const ask = { next: second, gold: 100, world, portrait: false, ownShots: 3 };
+      const ask = { next: second, gold: 100, world, portrait: false, ownShots: 3, chest: false };
       expect(padlockGold(ask)).toBe(
         Math.max(priceOf(second) - 100, padlockGold({ ...ask, next: seventh })),
       );
     }
     // Inside the gap the bar is still filled; the opening waits for the gap (`handoverOpens`).
-    const inGap = { next: second, gold: 0, world: 0, portrait: false, sinceBuyMs: 1000 };
+    const inGap = { next: second, gold: 0, world: 0, portrait: false, sinceBuyMs: 1000, chest: false };
     expect(padlockGold(inGap)).toBe(priceOf(second));
     expect(padlockGold({ ...inGap, ownShots: 0 })).toBe(0);
     const v = { next: sixth, gold: 0, world: 1, portrait: true };

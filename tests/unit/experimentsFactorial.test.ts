@@ -20,6 +20,7 @@ import { ALIVE_MARKS_S } from '../../src/systems/aliveMarks';
 import { pickSettled, resetPickFunnel } from '../../src/scenes/carnival/pick/pickFunnel';
 import { PHASES } from '../../src/systems/phaseWatch';
 import * as fl from '../../src/scenes/carnival/level/levelFunnel';
+import { chestEvent, resetChestFunnel } from '../../src/scenes/carnival/chest/chestFunnel';
 
 /** Every jeopardy event name there is (13), for the budget count. */
 function jeopardyFunnelCalls(): void {
@@ -91,6 +92,8 @@ function sessionMarkCalls(): void {
   resetPickFunnel();
   pickSettled('tap');
   pickSettled('auto');
+  resetChestFunnel();
+  for (let n = 1; n <= 3; n++) for (const a of ['start', 'complete'] as const) chestEvent(n, a);
 }
 
 const SEEDS = 20_000;

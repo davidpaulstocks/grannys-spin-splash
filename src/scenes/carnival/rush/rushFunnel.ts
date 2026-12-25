@@ -7,10 +7,15 @@ import * as poki from '../../../poki';
 import type { RushArm } from './rushRules';
 
 const sent = new Set<string>();
+const RUSH_ALIVE_RETIRED = true;
 let hitSent = false;
 
-/** A survival mark for the session's arm (once each). */
+/**
+ * A survival mark for the session's arm: RETIRED 2026-12-25 (docs/UPLIFT2_2026-12-25.md section 3: RUSH
+ * was neutral, and its four names make room for the heist's). Sends nothing; kept so callers need no edit.
+ */
 export function rushAlive(arm: RushArm, seconds: number): void {
+  if (RUSH_ALIVE_RETIRED) return;
   const name = `alive-${seconds}`;
   const key = `${arm}/${name}`;
   if (sent.has(key)) return;
