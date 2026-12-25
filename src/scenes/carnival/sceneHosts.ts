@@ -4,6 +4,7 @@ import type Phaser from 'phaser';
 
 import { withBigShots } from './bigattack/bigShots';
 import { withRush } from './rush/attachRush';
+import { withShooters } from './shooters/attachShooters';
 import { closestOnSegment } from './bossRules';
 import { shieldDeflect } from './skill/shieldDeflect';
 import { DEFEAT } from './bossDefeatRules';
@@ -150,7 +151,7 @@ export function fireHost(p: ScenePieces): FireHost {
     p.rig()?.muzzle() ?? { x: view.centreX, y: view.bottom - MUZZLE_FALLBACK_PX };
   /** Everything the water can reach: the scene's things, the heart balloon, the opening's villain. */
   const things = (): Hittable[] => {
-    const base = withRush(withBigShots(withJeopardy(p.hittables())));
+    const base = withShooters(withRush(withBigShots(withJeopardy(p.hittables()))));
     const villain = p.openingHittable?.();
     return villain ? [...base, villain] : base;
   };
