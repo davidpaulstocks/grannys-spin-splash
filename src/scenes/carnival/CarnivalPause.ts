@@ -14,6 +14,7 @@ import * as poki from '../../poki';
 import { adIsRunning } from '../../systems/AdManager';
 import { watchAwayPause } from '../../systems/awayPause';
 import { PAUSE_FADE_MS } from '../concert/concertPlay.data';
+import { BAND_ON } from './band/band.data';
 
 /** The scene the pause screen resumes. */
 const SCENE_KEY = 'CarnivalScene';
@@ -27,7 +28,12 @@ export function pauseCarnival(scene: Phaser.Scene): void {
   audioBus.fadeOut(PAUSE_FADE_MS);
   audioOrchestra.stop();
   scene.scene.pause();
-  scene.scene.launch('PauseScene', { gameplayLive: wasLive, sceneKey: SCENE_KEY, menus: false });
+  scene.scene.launch('PauseScene', {
+    gameplayLive: wasLive,
+    sceneKey: SCENE_KEY,
+    menus: false,
+    band: BAND_ON,
+  });
 }
 
 /** Wires ESC and the lost window to `pauseCarnival` for this scene's life. */

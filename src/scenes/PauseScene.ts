@@ -32,6 +32,8 @@ import {
   reenterResumes,
 } from './pauseResumeRules';
 import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH } from '../utils/view';
+import { addBandButton } from './carnival/band/bandPauseButton';
+import { showBand } from './carnival/band/openBand';
 
 const DIM_ALPHA = 0.7;
 
@@ -60,6 +62,8 @@ const BADGE_DY = { menus: -150, alone: -140 } as const;
 const RESUME_DY = { menus: 4, alone: 60 } as const;
 const QUIT_DY = 150;
 const BUTTON_MIN_WIDTH = 320;
+/** The Band button's centre sits this far in from the card's right edge. */
+const BAND_BUTTON_INSET = 84;
 
 export class PauseScene extends Phaser.Scene {
   /** False when paused during the count-in, before gameplay has started: resuming must not announce it. */
@@ -72,13 +76,18 @@ export class PauseScene extends Phaser.Scene {
   private _resumed = false;
   private _leftDuringPause = false;
   private _openedAt = 0;
+  /** The Carnival's card offers the Band screen; while it is open nothing here resumes. */
+  private _band = false;
+  private _bandOpen = false;
 
   constructor() {
     super('PauseScene');
   }
 
-  init(data: { gameplayLive?: boolean; sceneKey?: string; menus?: boolean }): void {
+  init(data: { gameplayLive?: boolean; sceneKey?: string; menus?: boolean; band?: boolean }): void {
     this._menus = data.menus ?? true;
+    this._band = data.band ?? false;
+    this._bandOpen = false;
     this._gameplayLive = data.gameplayLive ?? true;
     this._resumeKey = data.sceneKey ?? 'GameScene';
     this._cause = takePauseCause();
@@ -133,6 +142,10 @@ export class PauseScene extends Phaser.Scene {
         repeat: -1,
         ease: 'Sine.InOut',
       });
+      if (this._band) {
+        const x = CENTRE_X + PANEL_WIDTH_ALONE / 2 - BAND_BUTTON_INSET;
+        addBandButton(this, x, CENTRE_Y + BADGE_DY.alone, () => this._openBand());
+      }
       // Any key carries on (on release, so the key that paused cannot also resume).
       this.input.keyboard?.on('keyup', () => {
         if (this.time.now - this._openedAt >= CLICK_RESUME_DELAY_MS.mouse) this._resume();
@@ -213,9 +226,22 @@ export class PauseScene extends Phaser.Scene {
     });
   }
 
+  /** The Band screen over this card; when it closes (and its last press has passed) the card answers again. */
+  private _openBand(): void {
+    if (this._bandOpen) return;
+    this._bandOpen = showBand(this, undefined, () => {
+      this.time.delayedCall(CLICK_RESUME_DELAY_MS.mouse, () => {
+        this._bandOpen = false;
+        this.input.enabled = true;
+        this._openedAt = this.time.now;
+      });
+    });
+    if (this._bandOpen) this.input.enabled = false;
+  }
+
   private _resume(): void {
     // One resume, however many inputs arrive together: gameplayStart must not fire twice.
-    if (this._resumed) return;
+    if (this._resumed || this._bandOpen) return;
     this._resumed = true;
     this.scene.resume(this._resumeKey);
     menuMusic.release(DURATION.stateChange);
