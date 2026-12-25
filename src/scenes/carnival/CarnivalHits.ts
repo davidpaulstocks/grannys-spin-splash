@@ -37,6 +37,7 @@ import { boostOf, finalShareOf, launch, sendOff, soakHit } from './impact/MultiH
 import type { TargetField } from './TargetField';
 import { floatPaid, hitPay, scaledPay } from './hitpay/hitPayRules';
 import { chainFlair } from './chain/chainFlair';
+import { feelPop } from './feel/feelHooks';
 import { bossShotGold, splashDamage } from './skill/skillHits';
 
 export interface HitCtx {
@@ -159,6 +160,7 @@ export class CarnivalHits {
       finishGold(base, t.def.kind, c.combo.chain, q) * finalShareOf(t) + hitPay(c.combo.chain);
     s.kills++;
     c.killed?.(t.def.kind);
+    feelPop(c.combo.chain, t.x, t.y);
     const exit =
       sendOff(c, t) ?? chooseExit(t.def.kind, q === 'bullseye', this._lastExit, Math.random());
     const reaction = exit ?? reactionFor(t.def.kind, q);

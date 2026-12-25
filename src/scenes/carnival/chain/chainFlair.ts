@@ -3,6 +3,7 @@
 import type { HitCtx } from '../CarnivalHits';
 import { chainWord } from '../carnivalRules';
 import { powerTier } from '../powerRules';
+import { feelCombo } from '../feel/feelHooks';
 
 /** Link `chain` of the chain was just made. */
 export function chainFlair(c: HitCtx, chain: number): void {
@@ -12,6 +13,7 @@ export function chainFlair(c: HitCtx, chain: number): void {
     c.audio.accent('combo', Math.min(5, 1 + Math.floor(chain / 6)));
     c.fx.kick();
   }
+  feelCombo(chain);
   const prev = powerTier(chain - 1, c.state.runMs);
   const now = powerTier(chain, c.state.runMs);
   if (now > prev) {
