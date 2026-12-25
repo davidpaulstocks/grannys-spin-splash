@@ -10,6 +10,7 @@ import type { CarnivalHits } from '../CarnivalHits';
 import type { Combo } from '../carnivalRules';
 import type { CarnivalState } from '../carnivalState';
 import type { WaveDirector } from '../waveDirector';
+import { first10Quiet } from '../first10/first10State';
 
 export interface RushScene {
   readonly placeId: string;
@@ -68,6 +69,7 @@ export function readRushScene(scene: Phaser.Scene): RushScene {
       (s._cage?.active ?? false) ||
       (s._coldOpen?.holdsWaves ?? false) ||
       s.state.coldOpenHolds ||
+      first10Quiet() ||
       (s._extras?.prize?.showing ?? false),
     restartWave: () => {
       const d = s._director as unknown as FlowParts;

@@ -18,6 +18,8 @@ import { LevelHud } from './LevelHud';
 import { barShare, stageOpen, xpFor } from './levelRules';
 import { addLevelXp, giveLevel, levelEarned, levelNow, levelXp, setLevelState } from './levelState';
 import { LevelUp } from './LevelUp';
+import { first10Pending } from '../first10/first10Gate';
+import { levelAt } from '../first10/first10Rules';
 
 /** What the scene shows that the level must step aside for. */
 export interface LevelView {
@@ -34,7 +36,7 @@ export class Level {
   private _kills = -1;
   private _ownAt = -Infinity;
   private _quietUntil = -Infinity;
-  private _nextUpAt = 0;
+  private _nextUpAt: number;
   /** World ms since this scene's level began (its own clock: the scene's may be stepped by hand). */
   private _clock = 0;
   /** The last frame's stage, for the debug read-out. */
@@ -44,6 +46,7 @@ export class Level {
     private readonly _p: ScenePieces,
     private readonly _cardUp: () => boolean,
   ) {
+    this._nextUpAt = levelAt(first10Pending(_p.placeId));
     this._hud = new LevelHud(_p.scene, this._slots(), levelNow());
     this._hud.onStep = (i) => _p.audio.accent('combo', Math.min(4, i + 1));
     this._up = new LevelUp(_p, this._hud);

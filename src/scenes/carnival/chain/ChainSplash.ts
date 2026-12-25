@@ -8,6 +8,7 @@
 import type Phaser from 'phaser';
 
 import { payoutSeam } from '../payout/payoutSeam';
+import { first10ChainEnd } from '../first10/first10State';
 import { audioOrchestra } from '../../../audio/AudioOrchestra';
 import { chainMade } from '../../../systems/funnelVerb';
 import { milestone } from '../../../systems/milestones';
@@ -172,6 +173,7 @@ export class ChainSplash {
   private _end(e: ChainEnd): void {
     this.best = Math.max(this.best, e.links);
     payoutSeam.chain?.(e.links);
+    first10ChainEnd(e.links, e.x, e.y);
     chainMade(e.links);
     this.listener?.end(e.links, e.x, e.y, e.links >= maxLinksFor(view.portrait));
     if (e.links < CHAIN.bigFrom) return;

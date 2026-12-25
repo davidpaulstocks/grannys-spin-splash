@@ -87,6 +87,9 @@ export class ColdOpen {
   private _gifted = false;
   private _sinceLeftMs = 0;
   private readonly _closeUp: CloseUpRun | null;
+  /** Put off (`first10/`): wave 1 plays first; the warning waits off stage until `go`. */
+  private _deferred = false;
+  private _waitHold = false;
 
   constructor(private readonly _h: ColdOpenHost) {
     const scene = _h.scene;
@@ -139,9 +142,37 @@ export class ColdOpen {
     return this._actor.ready;
   }
 
-  /** No wave is thrown until he turns to go. */
+  /** No wave is thrown until he turns to go (a warning put off holds nothing). */
   get holdsWaves(): boolean {
-    return holdsWaves(this._s);
+    return this._deferred ? this._waitHold : holdsWaves(this._s);
+  }
+
+  get deferred(): boolean {
+    return this._deferred;
+  }
+
+  /** Puts the warning off: nothing of his shows and the waves run until `go`. */
+  defer(): void {
+    this._deferred = true;
+    this._h.state.coldOpenHolds = false;
+    this._actor.box.setVisible(false);
+    this._actor.shadow(0, 0, 0);
+    this._sunset.setVisible(false);
+  }
+
+  /** While put off, the waves wait for it (wave 1 is over and he is about to come). */
+  holdWaves(on: boolean): void {
+    this._waitHold = on;
+  }
+
+  /** The warning begins now, hurried (he lands and goes straight to the snatch). */
+  go(): void {
+    if (!this._deferred) return;
+    this._deferred = false;
+    this._s.hurried = true;
+    this._h.state.coldOpenHolds = true;
+    this._sunset.setVisible(true);
+    this._paint();
   }
 
   /** The round's story clock for the cage: it waits for the fling. */
@@ -151,7 +182,7 @@ export class ColdOpen {
 
   /** While he is on the stage the water can reach him (he flinches and glares, no more); null once he has gone. */
   hittable(): Hittable | null {
-    if (this._over || !onStage(this._s)) return null;
+    if (this._over || this._deferred || !onStage(this._s)) return null;
     const box = this._actor.box;
     this._hit.x = box.x;
     this._hit.y = box.y;
@@ -183,6 +214,7 @@ export class ColdOpen {
   update(dtMs: number): void {
     const h = this._h;
     this._lend.update(dtMs);
+    if (this._deferred) return void (this._pressed = false);
     if (!holdsWaves(this._s)) this._giftCheck(dtMs);
     if (this._closeUp && !this._over) this._closeUp.step(this._s, dtMs, this._actor);
     if (this._over) return;

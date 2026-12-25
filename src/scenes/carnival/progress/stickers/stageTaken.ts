@@ -10,6 +10,7 @@ import { activeJeopardy } from '../../jeopardy/jeopardyRuntime';
 import type { LauncherPrize } from '../../prize/LauncherPrize';
 import { isGloating } from '../../win/loss/gloatHook';
 import type { ProgressHost } from '../progressHost';
+import { first10Quiet } from '../../first10/first10State';
 
 export interface StageTaken {
   readonly moment: boolean;
@@ -31,6 +32,7 @@ export function stageTaken(
   return {
     moment:
       s.coldOpenHolds ||
+      first10Quiet() ||
       s.mode !== 'play' ||
       ko ||
       beaten ||

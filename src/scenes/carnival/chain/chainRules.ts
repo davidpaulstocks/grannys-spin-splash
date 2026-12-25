@@ -10,6 +10,7 @@ import { SWARM, SWARM_ON } from '../waves/swarm.data';
 import { levelCapBonus, levelReach } from '../level/levelState';
 import { bandReachMul } from '../bandpower/perkState';
 import { CHAIN } from './chain.data';
+import { first10CapBonus, first10ReachMul } from '../first10/first10State';
 
 /** A creature a splash could soak: its centre and hit radius. */
 export interface Spot {
@@ -38,14 +39,14 @@ export interface ChainEnd {
 /** How far a burst creature drawn `size` px across splashes, from its centre, px. */
 export function reachOf(size: number, portrait: boolean): number {
   const base = (size * CHAIN.reachShare + CHAIN.reachPx) * (portrait ? CHAIN.portraitScale : 1);
-  return base * levelReach() * bandReachMul();
+  return base * levelReach() * bandReachMul() * first10ReachMul();
 }
 
 /** The most pops one shot's chain can reach in an upright or a sideways view. */
 export function maxLinksFor(portrait: boolean): number {
   const base = portrait ? CHAIN.maxLinks.portrait : CHAIN.maxLinks.landscape;
   // The swarm's one extra link (a slow phone keeps the old cap), plus the level's.
-  return (SWARM_ON && !swarmCtx().light ? base + SWARM.capBonus : base) + levelCapBonus();
+  return (SWARM_ON && !swarmCtx().light ? base + SWARM.capBonus : base) + levelCapBonus() + first10CapBonus();
 }
 
 /** The creatures a splash of `reach` at (x, y) soaks: every one whose body the ring touches, nearest first. */

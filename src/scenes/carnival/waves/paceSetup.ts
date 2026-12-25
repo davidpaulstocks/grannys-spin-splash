@@ -13,6 +13,7 @@ import { paceFor } from './placePace';
 import { quotaFor } from './waveRules';
 import { setActiveSwarm, swarmFlow, type SwarmFlow } from './openingSwarm';
 import { WAVE_BEATS, type WaveTheme } from './waveThemes.data';
+import { first10Quota } from '../first10/first10Gate';
 
 /** Whether wave `inRound` of lap `round` in `placeId` carries the golden parade. */
 export function isParadeWave(placeId: string, inRound: number, round: number): boolean {
@@ -55,7 +56,7 @@ export function paceSetup(
   return {
     ...base,
     openBurst: sw.openBurst,
-    quota: sw.quota,
+    quota: first10Quota(placeId, inRound, round, sw.quota),
     group: sw.group,
     minAlive: sw.minAlive,
   };
