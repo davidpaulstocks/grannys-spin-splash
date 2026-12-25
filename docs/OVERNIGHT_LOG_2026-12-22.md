@@ -37,3 +37,4 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 - 16:10 UTC 2026-12-25: OWNER IDEA (build after fix-locks merges): launcher unlock as a CHOICE with stakes: chest opens with two cards: SAFE (next rung, covered by banked gold, no extra cost) vs BIG (several rungs up, costs most/all banked gold, visible gold drain, big card only when affordable); still exactly one launcher a place; rerun pricing/journey sims; touches chest/, pick/, shop/handover.ts (conflicts with fix-locks until merged).
+- 17:12 UTC: merged fix-locks, fp-bandpower (stage helpers now OFF), fix-bossbar (hoard links = padlocks that smash), fp-encore (auto-fire band Encore; tuned to 35 pops, max 6 pops). Main 8eeb9e2b. Not uploaded. 25c PFT and 25d mobile playtest still to read. Queue: launcher choice (chest two cards), fp-snatch, shield balance, Encore timing vs prize reveal.
