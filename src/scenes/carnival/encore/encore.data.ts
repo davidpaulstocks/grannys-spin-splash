@@ -12,7 +12,7 @@ export const ENCORE_ON = true;
 
 /** The charge: pops of the player's own (chains included) to fill the meter, and the spacing of Encores. */
 export const CHARGE = {
-  pops: 25,
+  pops: 35,
   /** Never two Encores closer than this, ms. */
   gapMs: 12_000,
   /** A full meter waits for a pick, a level-up or the boss's wind-up to end, but never longer than this, ms. */
@@ -66,7 +66,7 @@ export const NOTES = {
   /** One musician alone throws more, so a band of one still feels big. */
   perMusicianSolo: 7,
   lightPerMusician: 3,
-  maxPops: 12,
+  maxPops: 6,
   /** A note pops any creature it passes within this share of the creature's hit radius (plus `touchPx`). */
   touchPx: 26,
   /** A note's size, logical px. */
