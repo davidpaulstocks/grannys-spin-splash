@@ -11,6 +11,7 @@ import { shapeSchedule } from './waveShapes';
 import { MAX_EMPTY_MS, WAVE_BEATS, type ShapeId } from './waveThemes.data';
 import { WASH } from './waveWash.data';
 import { wallStep } from './wallClock';
+import { earnedOn, lastWaveClear } from '../earned/earnedRules';
 
 export type FlowPhase = 'intro' | 'run' | 'clear' | 'breather' | 'tease';
 /** A beat that has just begun (the intro beat fires even when spawning does not wait for it). */
@@ -149,7 +150,12 @@ export class WaveFlow {
         alive <= WASH.maxLeft &&
         this._since >= WASH.straggleMs &&
         this.runMs >= Math.max(SUB_BOSS_AT_MS, this._holdUntil);
-      if (out && (clean || stragglers)) {
+      if (earnedOn(this.setup.lastWave)) {
+        // The earned boss: the last wave ends only when the player has emptied the field.
+        if (this.runMs >= (this.setup.timeoutMs ?? WAVE_BEATS.timeoutMs)) this._stopThrowing();
+        const settleMs = WAVE_BEATS.settleMs;
+        if (lastWaveClear({ out, alive, sinceMs: this._since, settleMs })) reason = 'quota';
+      } else if (out && (clean || stragglers)) {
         reason = 'quota';
       } else if (this.runMs >= (this.setup.timeoutMs ?? WAVE_BEATS.timeoutMs)) {
         reason = 'time';
@@ -161,6 +167,22 @@ export class WaveFlow {
       else done = true;
     }
     return { due, events, done, ...(reason ? { reason } : {}) };
+  }
+
+  /** The earned last wave is down to popping what is left (nothing more is thrown): the boss is on his way. */
+  get lastOnes(): boolean {
+    return earnedOn(this.setup.lastWave) && this.phase === 'run' && this.allOut;
+  }
+
+  /** Everything has been thrown (the schedule is out and nothing waits). */
+  get allOut(): boolean {
+    return this._idx >= this._times.length && this._pending === 0;
+  }
+
+  /** The clock has run out on the earned last wave: nothing more is thrown, what is left must be popped. */
+  private _stopThrowing(): void {
+    this._idx = this._times.length;
+    this._pending = 0;
   }
 
   private _go(phase: FlowPhase, events: FlowEvent[]): void {

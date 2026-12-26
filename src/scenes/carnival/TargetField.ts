@@ -12,6 +12,7 @@ import { KNOCK_DAMAGE } from './reactions.data';
 import { TargetMark } from './TargetMark';
 import { targetDef } from './targets.data';
 import { outstayed } from './hitcap/hitCapRules';
+import { lingering } from './earned/lingerState';
 
 export interface SpawnOptions {
   readonly speedScale: number;
@@ -123,7 +124,8 @@ export class TargetField {
     this._attract = null;
     for (const t of this.list) {
       if (!t.alive) continue;
-      if (t.state === 'live' && !t.m.leaving && outstayed(t.m.age, t.isBoss)) this._timeOut(t);
+      if (t.state === 'live' && !t.m.leaving && outstayed(t.m.age, t.isBoss) && !lingering())
+        this._timeOut(t);
       if (t.host && t.state === 'live') this._sit(t);
       const px = t.m.x;
       const py = t.m.y;
