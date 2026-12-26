@@ -14,9 +14,10 @@ import { playBottom } from '../playArea';
 import { finishGold } from '../splashRules';
 import type { ScenePieces } from '../sceneHosts';
 import { goldenCopy, warmGoldenArt } from './goldenArt';
+import { loadGoldenPictures, paintedGoldenFor } from './goldenPictures';
 import { GoldenCreature } from './GoldenCreature';
 import { GoldenFrenzy } from './GoldenFrenzy';
-import { GOLDEN_PAY, GOLDEN_SCHEDULE } from './golden.data';
+import { GOLDEN_PAINTED_FETCH_MS, GOLDEN_PAY, GOLDEN_SCHEDULE } from './golden.data';
 import {
   GoldenClock,
   frenzyMustEnd,
@@ -50,6 +51,7 @@ export class GoldenDirector {
     warmGoldenArt(_scene);
     this._clock = new GoldenClock(seedOf(placeId));
     this._frenzy = new GoldenFrenzy(_scene, _p);
+    _scene.time.delayedCall(GOLDEN_PAINTED_FETCH_MS, () => loadGoldenPictures(_scene));
   }
 
   /** The golden creature in flight, or null. */
@@ -109,7 +111,8 @@ export class GoldenDirector {
     if (src.length === 0) return false;
     const pick = src[Math.floor(this._clock.next() * src.length) % src.length];
     const key = pick
-      ? goldenCopy(this._scene, pick.image.texture.key, pick.image.frame.name)
+      ? (paintedGoldenFor(this._scene, pick.image.texture.key) ??
+        goldenCopy(this._scene, pick.image.texture.key, pick.image.frame.name))
       : null;
     if (!pick || !key) return false;
     const path = swoopPath(

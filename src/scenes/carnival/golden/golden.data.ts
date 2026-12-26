@@ -8,6 +8,12 @@
 /** The kill switch. */
 export const GOLDEN_ON = true;
 
+/** Painted golden twins for the commonest creatures (`goldenPictures.ts`); false keeps the baked gold tint for all. */
+export const GOLDEN_PAINTED_ON = true;
+
+/** The painted twins are fetched this long after the scene opens (the first golden creature is due at 22 s), ms. */
+export const GOLDEN_PAINTED_FETCH_MS = 6_000;
+
 /** When one comes. */
 export const GOLDEN_SCHEDULE = {
   /** The first one waits at least this long of open play after the scene starts, ms. */

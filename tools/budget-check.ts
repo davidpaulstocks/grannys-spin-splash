@@ -85,7 +85,7 @@ const VISITOR_PICTURE = /\/sprites\/visitors\/([a-z_]+)\.webp$/;
 const MAP_ART = /\/sprites\/map\//;
 /** The painted sticker pictures (ui/stickers2/, loaded by the stickers in the Carnival's late chunk), the bandleaders, the Dry-lings, the new launcher art (public/sprites/launchers/, fetched on demand per docs/CARNIVAL_LAUNCHER_COLLECTION_STRATEGY.md 7.2) and the six map objects (tools/bandleader-sheets.json) are fetched by the screens that use them (since 2026-12-08). */
 const CHARACTER_ART =
-  /\/sprites\/(?:bandleaders|drylings|rig|launchers|bus|paints|villains|ui\/concert|ui\/stickers2)\//;
+  /\/sprites\/(?:bandleaders|drylings|golden|rig|launchers|bus|paints|villains|ui\/concert|ui\/stickers2)\//;
 /** The map objects; not the cage's two layers, which the Carnival's corner cage shows from its first second. */
 const MAP_OBJECT_ART =
   /\/sprites\/ui\/(?:chest_closed|chest_open|watering_can|map_coin|map_star|signpost|cage|padlock)\.webp$/;
