@@ -107,7 +107,7 @@ export class WaveDirector {
     return (
       this.phase === 'waves' &&
       this._flow.setup.lastWave &&
-      (this._flow.phase === 'clear' || this._flow.phase === 'breather')
+      (this._flow.phase === 'clear' || this._flow.phase === 'breather' || this._flow.lastOnes)
     );
   }
 

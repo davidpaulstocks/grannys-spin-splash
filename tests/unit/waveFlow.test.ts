@@ -9,6 +9,7 @@ import { WaveFlow } from '../../src/scenes/carnival/waves/WaveFlow';
 import { themeFor } from '../../src/scenes/carnival/waves/waveRules';
 import { paceQuota } from '../../src/scenes/carnival/waves/paceSetup';
 import { BOSS_APPROACH, WAVE_BEATS } from '../../src/scenes/carnival/waves/waveThemes.data';
+import { BOSS_EARNED_ON, EARNED } from '../../src/scenes/carnival/earned/earned.data';
 
 // These pin the older flow's plain rules (no tempo lock, no cuts); the Carnival is the default now, so name the older one.
 window.history.replaceState({}, '', '/?verb=concert');
@@ -318,11 +319,12 @@ describe('the boss comes as the culmination, straight over the last wave (no cal
     const d = toCalm();
     expect(d.phase).toBe('calm');
     expect(d.approaching).toBe(true);
-    expect(BOSS_APPROACH.calmMs).toBe(0);
+    // The earned boss (2026-12-26): the calm is a short beat on an empty wall (it was 0 ms).
+    expect(BOSS_APPROACH.calmMs).toBe(BOSS_EARNED_ON ? EARNED.beatMs : 0);
     expect(BOSS_APPROACH.maxMs).toBeLessThanOrEqual(2500);
   });
 
-  it('lands on the next step over whatever is left, once, and throws nothing meanwhile', () => {
+  it('lands after the beat on an empty wall (or after the longest wait), once, and throws nothing meanwhile', () => {
     for (const alive of [0, 3]) {
       const d = toCalm();
       let starts = 0;
@@ -336,7 +338,8 @@ describe('the boss comes as the culmination, straight over the last wave (no cal
         }
       }
       expect(starts).toBe(1);
-      expect(at).toBe(0);
+      if (alive === 0) expect(at).toBeLessThanOrEqual(BOSS_APPROACH.calmMs);
+      else expect(at).toBeLessThanOrEqual(BOSS_APPROACH.maxMs);
       expect(d.phase).toBe('boss');
     }
   });

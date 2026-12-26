@@ -19,6 +19,7 @@ import { attachFeel } from './feel/attachFeel';
 import { attachChargeLesson } from './charge/attachChargeLesson';
 import { attachGolden } from './golden/attachGolden';
 import { attachNudge } from './nudge/attachNudge';
+import { attachEarned } from './earned/attachEarned';
 
 /** One watch for the page: each kind of phase is named once a session, not once a world. */
 const still = new StillWatch();
@@ -68,5 +69,6 @@ export function attachBreakthrough(scene: Phaser.Scene): BreakthroughSession {
   attachChargeLesson(scene);
   attachGolden(scene);
   attachNudge(scene);
+  attachEarned(scene);
   return session;
 }

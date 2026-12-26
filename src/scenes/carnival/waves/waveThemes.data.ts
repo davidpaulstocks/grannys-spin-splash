@@ -4,6 +4,8 @@
  * wave's icon, so a child reads the wave from the pictures and never from a word.
  */
 
+import { BOSS_EARNED_ON, EARNED } from '../earned/earned.data';
+
 export type ShapeId = 'trickle' | 'burst' | 'twoLane' | 'lineUp';
 
 export interface WaveTheme {
@@ -172,7 +174,7 @@ export const CLEAR_PAY = {
  */
 export const BOSS_APPROACH = {
   /** The wall must have stood empty this long, ms (0: he does not wait for it). */
-  calmMs: 0,
+  calmMs: BOSS_EARNED_ON ? EARNED.beatMs : 0,
   /** The boss comes anyway after this long, ms, whatever is left on the wall. */
   maxMs: 2500,
   /** How long the shadow takes to loom to its full size and the heat to rise, ms. */

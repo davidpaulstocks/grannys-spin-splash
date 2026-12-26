@@ -22,6 +22,9 @@ import { bakeEncore } from './encoreArt';
 import { chargeAfter, shouldFire } from './encoreRules';
 import { EncoreMeter } from './EncoreMeter';
 import { EncoreShow } from './EncoreShow';
+import { EncoreCharge } from './clear/EncoreCharge';
+import { ENCORE_CLEAR_ON } from './clear/encoreClear.data';
+import { FriendShow } from './clear/FriendShow';
 import { PerkCues } from './PerkCues';
 import { perkCue } from './perkCue';
 
@@ -49,6 +52,7 @@ export function attachEncore(scene: Phaser.Scene, ids: readonly string[], keysPe
   const on = ENCORE_ON && ids.length > 0;
   if (on) bakeEncore(scene);
   const meter = on ? new EncoreMeter(scene, ids) : null;
+  const clear = on && ENCORE_CLEAR_ON ? new EncoreCharge(scene, s._fx, ids, light) : null;
   let charge = 0;
   let kills = s.state.kills;
   let gold = s.state.gold;
@@ -56,7 +60,7 @@ export function attachEncore(scene: Phaser.Scene, ids: readonly string[], keysPe
   let held = 0;
   let level = levelNow();
   let levelMs = 0;
-  let show: EncoreShow | null = null;
+  let show: EncoreShow | FriendShow | null = null;
   let fired = 0;
   const stopped = (): boolean =>
     !s.state.live ||
@@ -65,11 +69,8 @@ export function attachEncore(scene: Phaser.Scene, ids: readonly string[], keysPe
     (s._coldOpen?.holdsWaves ?? false) ||
     (s._freed?.active ?? false);
   const fire = (): void => {
-    show = new EncoreShow(
-      { scene, field: s._field, hits: s._hits, fx: s._fx, boss: () => s._boss },
-      ids,
-      light,
-    );
+    const host = { scene, field: s._field, hits: s._hits, fx: s._fx, boss: () => s._boss };
+    show = clear ? new FriendShow(host, ids, light) : new EncoreShow(host, ids, light);
     charge = 0;
     since = 0;
     held = 0;
@@ -99,7 +100,10 @@ export function attachEncore(scene: Phaser.Scene, ids: readonly string[], keysPe
       !!(boss?.atk as unknown as WindUp | undefined)?._big?.windingUp;
     const blocked = show !== null || stopped() || pickOpen();
     held = charge >= 1 && !blocked ? held + dt : 0;
-    if (shouldFire({ charge, sinceMs: since, heldMs: held, blocked, busy })) fire();
+    const may = shouldFire({ charge, sinceMs: since, heldMs: held, blocked, busy });
+    // Made clear: a full meter shows READY (through any wait) for at least a beat before it fires.
+    clear?.update(dt, charge, charge >= 1 && !blocked, show !== null || s.state.mode !== 'play');
+    if (may && (!clear || clear.readyDone)) fire();
     meter.update(dt, charge, show !== null || s.state.mode !== 'play');
   };
   scene.events.on(Phaser.Scenes.Events.UPDATE, tick);
@@ -113,6 +117,8 @@ export function attachEncore(scene: Phaser.Scene, ids: readonly string[], keysPe
       showing: show !== null,
       pops: show?.pops ?? 0,
       cues: cues.shown,
+      readies: clear?.readies ?? 0,
+      readyMs: clear?.readyMs ?? 0,
     }),
     charge: (c: number) => (charge = Math.max(0, Math.min(1, c))),
     fire: () => (show ? false : (fire(), true)),
@@ -122,6 +128,7 @@ export function attachEncore(scene: Phaser.Scene, ids: readonly string[], keysPe
     scene.events.off(Phaser.Scenes.Events.UPDATE, tick);
     show?.destroy();
     meter?.destroy();
+    clear?.destroy();
     cues.destroy();
   });
 }
