@@ -11,7 +11,7 @@ import Phaser from 'phaser';
 import { SPRITE_KEYS } from '../../../assets/keys';
 import { lightFx } from '../../../systems/lightFx';
 import { HAND_DISPLAY_HEIGHT } from '../../../ui/hand.data';
-import { view } from '../../../utils/view';
+import { safeFoot, view } from '../bottomsafe/bottomSafe';
 import type { CarnivalTarget } from '../CarnivalTarget';
 import { BOMB_R, WATER_ART, bakeWaterArt } from '../water/waterTextures';
 import { ChargeAudio } from './chargeAudio';
@@ -141,7 +141,7 @@ export class ChargeDemo {
       handA = 1 - f.p;
     } else handA = 0;
     // Never past the screen's foot (a short sideways view has little room under the launcher).
-    const pullPx = Math.max(DEMO.minPullPx, Math.min(want, view.bottom - rest.y - DEMO.footPx));
+    const pullPx = Math.max(DEMO.minPullPx, Math.min(want, safeFoot() - rest.y - DEMO.footPx));
     const pouch = { x: rest.x, y: rest.y + pull * pullPx };
     this._drawHand(pouch, handA, press, f.beat === 'hold' ? f.p : 0);
     this._drawTrail(rest, pullPx, f.beat === 'pull' ? f.p : -1);

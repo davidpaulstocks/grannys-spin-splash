@@ -14,6 +14,8 @@ export const BLOCKED_DEFAULTS: readonly string[] = [
   'gestureend',
   'dragstart',
   'selectstart',
+  // A drag on the page must never scroll it, bounce it or slide a browser bar (owner's iPhone, 2026-12-26).
+  'touchmove',
 ];
 
 /** What a page offers for listening: `document` in a browser, a stub in a test. */
