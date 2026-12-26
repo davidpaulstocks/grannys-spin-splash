@@ -42,21 +42,21 @@ export const PAYOUT_MID = {
   midShare: 0.45,
 } as const;
 
-/** The count-up's beats, ms after the villain is beaten (his fall takes 2,600 before the cage comes: never longer). */
+/** The count-up's beats, ms after the villain is beaten (his fall takes 2,000 before the cage comes: never longer; compressed after playtest 25f). */
 export const COUNT = {
   /** The card swells in here, as his chest lands. */
-  inAtMs: 420,
+  inAtMs: 300,
   inMs: 160,
   /** The base counts up from 0 over this long. */
-  baseMs: 520,
+  baseMs: 420,
   /** Each part's row pops in and its gold adds over this long. */
-  rowMs: 240,
+  rowMs: 180,
   /** The stamp lands this long after the last row; the card holds, then fades. */
   stampGapMs: 80,
-  holdMs: 330,
-  fadeMs: 200,
+  holdMs: 240,
+  fadeMs: 160,
   /** The whole thing never runs past this (the skip ends it sooner). */
-  maxMs: 2200,
+  maxMs: 1700,
   /** The base's count steps (a tick each; the parts add in one step each). */
   baseSteps: 6,
 } as const;

@@ -21,6 +21,9 @@ import { BossGuardLook } from './skill/BossGuardLook';
 import type { BombLook } from './skill/ShieldRicochet';
 import type { Plate } from './skill/shieldRules';
 import { shieldKnocked } from './charge/shieldKnock';
+import { BossPace } from './bosspace/BossPace';
+import { weakPoint } from './bossRules';
+import type { BossDefRow } from './boss.data';
 
 export const BOSS_LOOK = {
   /** Health stages (0 fresh to `stages` nearly beaten), the sag per stage and the wet tint. */
@@ -71,6 +74,8 @@ export class BossDamage {
   /** The world's number (the rubber band's row) and the fight time of the last hit that took the floor. */
   private readonly _world: number;
   private _lastFloor = -Infinity;
+  /** The first bosses' pace (`bosspace/`): a hit counts more, a bigger weak point, the hit window. */
+  private readonly _pace: BossPace;
 
   constructor(
     private readonly _scene: Phaser.Scene,
@@ -81,6 +86,7 @@ export class BossDamage {
     placeId = 'garden',
   ) {
     this._world = worldNumber(placeId);
+    this._pace = new BossPace(this._world, _fx, _t);
     this._guard = new BossGuardLook(_scene, _fx);
     this._glow = _scene.add
       .image(0, 0, ART.glow)
@@ -108,12 +114,8 @@ export class BossDamage {
   banded(r: { damage: number; tink: boolean }, ageMs: number, maxHp: number): number {
     const floorOk = !r.tink && floorDue(ageMs, this._lastFloor);
     if (floorOk && r.damage > 0) this._lastFloor = ageMs;
-    return lentBossDamage(
-      bandedDamage(r.damage, ageMs, maxHp, this._world, floorOk),
-      ageMs,
-      maxHp,
-      r.tink,
-    );
+    const d = bandedDamage(r.damage, ageMs, maxHp, this._world, floorOk);
+    return this._pace.hit(lentBossDamage(d, ageMs, maxHp, r.tink), ageMs);
   }
 
   /** The body took a hit at (px, py) travelling (dx, dy); `weak` for the weak point. */
@@ -128,6 +130,7 @@ export class BossDamage {
   /** Per frame (world seconds): the weak point's glow, the swing, drips and pegs. `share` is health 0..1. */
   update(dt: number, share: number, on: boolean, weak: { x: number; y: number; r: number }): void {
     this._age += dt;
+    this._pace.step(this._age * 1000, on);
     this._share = clamp01(share);
     this._hurtMs = Math.max(0, this._hurtMs - dt * 1000);
     this._laughMs = Math.max(0, this._laughMs - dt * 1000);
@@ -158,6 +161,16 @@ export class BossDamage {
     const body = { x: this._t.x, y: this._t.y, size: this._t.size, key: this._t.image.texture.key };
     const aspect = f.height / Math.max(1, f.width, f.height);
     this._guard.update(dt, on && !this.quiet, open, weak, { ...body, aspect }, playBottom());
+  }
+
+  /** His moves' speed (the pace's hit window holds him nearly still). */
+  get moveScale(): number {
+    return this._pace.moveScale;
+  }
+
+  /** His weak point now, as the pace draws and counts it. */
+  weakOf(row: BossDefRow, t: CarnivalTarget): { x: number; y: number; r: number } {
+    return this._pace.weak(weakPoint(row, t.x, t.y, t.size));
   }
 
   /** His guard is down: after his attack, or knocked aside by a charged blast (`charge/`). */

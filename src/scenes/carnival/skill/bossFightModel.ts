@@ -35,6 +35,7 @@ import {
 } from '../bigattack/bigAttackRules';
 import { ARCHETYPES } from '../launchers/launcher.data';
 import { burstCount } from '../launchers/launcherRules';
+import { HitWindow, hasWindow, paceHpScale } from '../bosspace/bossPaceRules';
 
 export interface PlayerProfile {
   readonly name: string;
@@ -161,6 +162,7 @@ export function fightBoss(
   launcher: LauncherId = 'bomb',
   capMs = 300000,
   band = true,
+  pace = true,
 ): FightResult {
   const row = bossRowForPlace(placeId);
   const index = journeyIndexOf(placeId);
@@ -187,6 +189,10 @@ export function fightBoss(
   let bigWindEnd = -1;
   let bigEnd = -1;
   let lastFloor = -Infinity;
+  // The first bosses' pace (`bosspace/`): a hit counts 1 / hpScale, and the hit window when hits are few.
+  const hpK = pace ? paceHpScale(world) : 1;
+  const win = new HitWindow(pace && hasWindow(world));
+  let hitAcc = 0;
   for (let t = 0; t < capMs; t += STEP_MS) {
     const pi = phaseIndex(hp, maxHp, row.phases);
     const phase = row.phases[pi] as BossPhase;
@@ -244,7 +250,13 @@ export function fightBoss(
       const floorOk = band && (open || p.pulls) && floorDue(t, lastFloor);
       if (floorOk) lastFloor = t;
       const hit = v.dmg / Math.max(1e-6, p.accuracy);
-      hp -= band ? p.accuracy * bandedDamage(hit, t, maxHp, world, floorOk) : v.dmg;
+      const dealt = band ? p.accuracy * bandedDamage(hit, t, maxHp, world, floorOk) : v.dmg;
+      hp -= (dealt / hpK) * win.damageMul(t);
+      hitAcc += p.accuracy;
+      if (hitAcc >= 1) {
+        hitAcc -= 1;
+        win.hit(t);
+      }
       // A drawn-back throw landing while he winds up a big attack stops it: a counter, big damage, his weak point open.
       if (bigWindEnd >= 0 && p.pulls) {
         hp -= counterBonus(v.dmg);
@@ -257,6 +269,7 @@ export function fightBoss(
       }
       out.gold += v.gold;
     }
+    win.step(t, true);
     if (hp <= 0) return { ms: t, ...out, gold: Math.round(out.gold), hp: maxHp };
   }
   return { ms: capMs, ...out, gold: Math.round(out.gold), hp: maxHp };

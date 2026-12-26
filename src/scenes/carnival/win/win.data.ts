@@ -8,7 +8,8 @@
  *     bus drives on to the next place, where the next villain waits with the next singer caged; the
  *     pip ticks and pulses once beside it;
  *  3. go: the card is flown into and the next world is there.
- * Never two progress pictures at once (`beatRules.mostAtOnce`), 3.2 s at most, a press skips to the
+ * Never two progress pictures at once (`beatRules.mostAtOnce`), 2.4 s at most (it was 3.2 s; playtest 25f:
+ * a player left during the end of a place, so the beats were compressed by about a quarter), a press skips to the
  * flight, nothing waits for a press. The welcome back is the same card alone.
  */
 
@@ -29,52 +30,52 @@ export const PART_KIND: Readonly<Record<WinPart, PartKind>> = {
 
 /** The end of a place: three beats. */
 export const WIN_BEATS: readonly BeatSpec<WinPart>[] = [
-  { id: 'freed', ms: 1000, shows: ['burst', 'singer', 'coin', 'pip'] },
-  { id: 'next', ms: 1500, shows: ['card', 'pip'] },
-  { id: 'go', ms: 700, shows: ['card', 'world'] },
+  { id: 'freed', ms: 800, shows: ['burst', 'singer', 'coin', 'pip'] },
+  { id: 'next', ms: 1100, shows: ['card', 'pip'] },
+  { id: 'go', ms: 500, shows: ['card', 'world'] },
 ];
 
 /** At the journey's end there is no next place and no card: the singer is freed, then it all closes. */
 export const LAST_BEATS: readonly BeatSpec<WinPart>[] = [
-  { id: 'freed', ms: 1000, shows: ['burst', 'singer', 'coin', 'pip'] },
-  { id: 'close', ms: 900, shows: ['pip'] },
+  { id: 'freed', ms: 800, shows: ['burst', 'singer', 'coin', 'pip'] },
+  { id: 'close', ms: 700, shows: ['pip'] },
 ];
 
 /** The cues inside the beats (ms from their beat's start). */
 export const WIN_CUES = {
   /** The singer swells from the cage's place to the middle of the stage; the star behind it flashes and fades. */
-  pop: { beat: 'freed', at: 0, ms: 380 },
-  flash: { beat: 'freed', at: 0, ms: 900 },
+  pop: { beat: 'freed', at: 0, ms: 300 },
+  flash: { beat: 'freed', at: 0, ms: 700 },
   /** It hops for joy. */
-  hop: { beat: 'freed', at: 380, ms: 320 },
+  hop: { beat: 'freed', at: 300, ms: 260 },
   /** One coin spins out of the burst to the counter, landing with the closing chord. */
-  coin: { beat: 'freed', at: 250, ms: 600 },
+  coin: { beat: 'freed', at: 200, ms: 480 },
   /** The pip pops up under the singer, which then drops into it. */
-  pipIn: { beat: 'freed', at: 560, ms: 180 },
-  toPip: { beat: 'freed', at: 700, ms: 300 },
+  pipIn: { beat: 'freed', at: 450, ms: 150 },
+  toPip: { beat: 'freed', at: 560, ms: 240 },
   /** The pip ticks to the new count and pulses, once. */
-  pulse: { beat: 'next', at: 0, ms: 380 },
+  pulse: { beat: 'next', at: 0, ms: 300 },
   /** The map card comes in, the next villain on it with the next singer caged. */
-  cardIn: { beat: 'next', at: 0, ms: 340 },
-  villain: { beat: 'next', at: 160, ms: 300 },
+  cardIn: { beat: 'next', at: 0, ms: 280 },
+  villain: { beat: 'next', at: 120, ms: 240 },
   /** Colour floods the place just freed; Granny's bus drives the road to the next place. */
-  bloom: { beat: 'next', at: 260, ms: 420 },
-  bus: { beat: 'next', at: 440, ms: 960 },
+  bloom: { beat: 'next', at: 200, ms: 340 },
+  bus: { beat: 'next', at: 340, ms: 700 },
   /** The card is flown into until the next world fills the screen; the pip leaves as it begins. */
-  dive: { beat: 'go', at: 0, ms: 700 },
-  pipOut: { beat: 'go', at: 0, ms: 200 },
+  dive: { beat: 'go', at: 0, ms: 500 },
+  pipOut: { beat: 'go', at: 0, ms: 160 },
   /** At the journey's end: everything fades together. */
-  close: { beat: 'close', at: 580, ms: 320 },
+  close: { beat: 'close', at: 420, ms: 280 },
 } as const satisfies Record<string, CueSpec>;
 
 /** How long a part takes to leave after its last beat (the pip goes as the flight begins). */
 export const WIN_FADE_OUT: Partial<Record<WinPart, number>> = { pip: WIN_CUES.pipOut.ms };
 
 /** A press before the guard is the last shot's own; a skipped moment's last beat takes this long. */
-export const WIN_SKIP = { guardMs: 300, goMs: 420 } as const;
+export const WIN_SKIP = { guardMs: 300, goMs: 350 } as const;
 
 /** The longest the end of a place may take (the owner's "simpler" includes "shorter"). */
-export const WIN_CAP_MS = 3200;
+export const WIN_CAP_MS = 2400;
 
 /** The welcome back, once a session to a returning player: the card of the hop into the place, then the flight. */
 export const WELCOME_BEATS: readonly BeatSpec<WinPart>[] = [
@@ -97,7 +98,7 @@ export const WELCOME_DIM = 0.45;
 /** Timings other parts of the game read. */
 export const WIN = {
   /** The cage's burst is held this long before the moment begins (it was 3,600 ms before the moment existed). */
-  burstHoldMs: 1400,
+  burstHoldMs: 900,
   /** The whole moment. */
   totalMs: totalMs(WIN_BEATS),
 } as const;
@@ -155,3 +156,6 @@ export const WIN_LOOK = {
 
 /** How long into a world the moment's pictures are fetched (the world's own, and the next backdrop, go first), ms. */
 export const WIN_PREFETCH_MS = 5200;
+
+/** A press on the band's pip during the end of a place opens the Band screen (off since playtest 25f: the moment is short and a throw must never open a screen). */
+export const WIN_PIP_OPENS_BAND = false;

@@ -73,7 +73,7 @@ describe("the listening page's Carnival programme", () => {
       2,
     );
     expect((at('end')[0]?.at ?? 0) - burst).toBeCloseTo((WIN.burstHoldMs + WIN.totalMs) / 1000, 2);
-    expect((at('end')[0]?.at ?? 0) - burst).toBeCloseTo(4.6, 2);
+    expect((at('end')[0]?.at ?? 0) - burst).toBeCloseTo(3.3, 2); // 4.6 s before the end of a place was compressed (playtest 25f)
   });
   it('names each stage and runs the cage from calm to racing', () => {
     const s = stageStarts(GARDEN_BAR);

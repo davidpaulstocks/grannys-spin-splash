@@ -105,3 +105,6 @@ export const FIREWORK_COLOURS: readonly number[] = [0xffc93c, 0xff6ba8, 0x4db3e5
 
 /** Where the freeing list starts in play: the boss is down, so the padlock rows are behind it. */
 export const FREEING_START_MS = 2300;
+
+/** The shot lists' camera zooms (the cage push, the burst's pull-back): off since playtest 25f, so the camera never leaves the launcher at the end of a place. */
+export const DRAMA_CAMERA_ZOOM = false;

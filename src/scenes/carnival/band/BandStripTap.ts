@@ -12,6 +12,7 @@ import type Phaser from 'phaser';
 import { HOLD_SLOP_PX } from '../../../ui/hold/pressHold';
 import { claim, unclaim } from '../controls/schemeTypes';
 import type { StripGeom } from './bandStripRules';
+import { tapOpens } from './stripTapGate';
 
 /** What the tap needs of the blaster: hand over a press that became a pull. */
 export interface PullTaker {
@@ -31,6 +32,7 @@ interface Press {
 export class BandStripTap {
   private readonly _zone: Phaser.GameObjects.Zone;
   private _press: Press | null = null;
+  private readonly _zoneRect: StripGeom['zone'];
   private readonly _move = (p: Phaser.Input.Pointer): void => {
     const h = this._press;
     if (!h || p.id !== h.id) return;
@@ -45,7 +47,10 @@ export class BandStripTap {
     if (!h || p.id !== h.id) return;
     this._press = null;
     unclaim(p.id);
-    if (this._scene.time.now - h.at <= TAP_MAX_MS) this._open({ x: h.x, y: h.y });
+    const z = this._zoneRect;
+    const inZone =
+      p.worldX >= z.x && p.worldX <= z.x + z.w && p.worldY >= z.y && p.worldY <= z.y + z.h;
+    if (tapOpens(this._scene.time.now - h.at, inZone, TAP_MAX_MS)) this._open({ x: h.x, y: h.y });
   };
 
   constructor(
@@ -55,6 +60,7 @@ export class BandStripTap {
     private readonly _taker: () => PullTaker | null,
   ) {
     const z = g.zone;
+    this._zoneRect = z;
     this._zone = _scene.add
       .zone(z.x + z.w / 2, z.y + z.h / 2, z.w, z.h)
       .setDepth(41)

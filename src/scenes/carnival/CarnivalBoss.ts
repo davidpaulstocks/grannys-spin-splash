@@ -17,7 +17,7 @@ import {
 } from './boss.data';
 import { bossRowFor } from './bosses/placeBossRules';
 import { patienceMs } from './bosses/rubberBand';
-import { bossHp, phaseIndex, weakPoint } from './bossRules';
+import { bossHp, phaseIndex } from './bossRules';
 import { heatUp } from './bosses/BossHeat';
 import { BossMoves } from './bosses/moves/BossMoves';
 import { bodyBeat, bossStage, restY } from './bosses/moves/bossStage';
@@ -137,7 +137,7 @@ export class CarnivalBoss {
 
   /** Where the weak point is right now. */
   weakNow(): { x: number; y: number; r: number } {
-    return weakPoint(this._row, this.target.x, this.target.y, this.target.size);
+    return this.dmg.weakOf(this._row, this.target);
   }
 
   /** A bolt hit the body at (px, py): returns whether it was on the weak point. */
@@ -209,7 +209,7 @@ export class CarnivalBoss {
     if (!phase) return;
     if (this.state === 'intro') this._intro(b, dt);
     else if (this.state === 'fight') {
-      this._moves.update(dt, phase.moveScale);
+      this._moves.update(dt, phase.moveScale * this.dmg.moveScale);
       this.atk.update(phase, this._phase, this._ms, dt);
       this._h.hud.boss(this.name, this.hp / this.maxHp);
       if (this._ms > patienceMs(this._placeId)) this._giveUp();

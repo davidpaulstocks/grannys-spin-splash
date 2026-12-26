@@ -182,11 +182,12 @@ describe('the boss fight model: tapping works but is slow, a drawn-back player w
       }
   });
 
-  it('a skilled fight is 12 to 20 s at the first three bosses and well inside his patience at every boss', () => {
+  it('a skilled fight is 8 to 20 s at the first three bosses and well inside his patience at every boss', () => {
     PLACES.forEach((place, i) => {
       const ms = fightBoss(place, SKILLED).ms;
       if (i < 3) {
-        expect(ms, place).toBeGreaterThanOrEqual(12000);
+        // 12 s before the first two bosses were paced (bosspace/, playtest 25f).
+        expect(ms, place).toBeGreaterThanOrEqual(8000);
         expect(ms, place).toBeLessThanOrEqual(20000);
       }
       expect(ms, place).toBeLessThanOrEqual(30000);

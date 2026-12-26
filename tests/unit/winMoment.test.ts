@@ -149,15 +149,16 @@ describe('the end of a place: one idea a beat', () => {
     const card = partWindows(WIN_BEATS).find((w) => w.part === 'card');
     expect(RAIL.hideMs).toBeLessThanOrEqual(card?.from ?? 0);
     expect(beatAt(WIN_BEATS, card?.from ?? 0).beat.id).toBe('next');
-    expect(at(999).on.has('card')).toBe(false);
-    expect(at(1000).on.has('card')).toBe(true);
-    expect(at(1000).on.has('singer')).toBe(false);
-    expect(at(1200).on.has('pip')).toBe(true);
-    expect(at(2600).on.has('pip')).toBe(true);
-    expect(at(2800).on.has('pip')).toBe(false);
-    expect(at(2600).on.has('world')).toBe(true);
-    expect(at(1999).beat).toBe('next');
-    expect(at(2500).beat).toBe('go');
+    // Beats compressed after playtest 25f: freed 800 ms, next 1,100, go 500.
+    expect(at(799).on.has('card')).toBe(false);
+    expect(at(800).on.has('card')).toBe(true);
+    expect(at(800).on.has('singer')).toBe(false);
+    expect(at(1000).on.has('pip')).toBe(true);
+    expect(at(1980).on.has('pip')).toBe(true);
+    expect(at(2100).on.has('pip')).toBe(false);
+    expect(at(1980).on.has('world')).toBe(true);
+    expect(at(1899).beat).toBe('next');
+    expect(at(1900).beat).toBe('go');
   });
 
   it('plays in order: pop, hop, coin home, into the pip, the pulse, the card, the bus, the dive', () => {
@@ -173,10 +174,10 @@ describe('the end of a place: one idea a beat', () => {
     expect(at(STAMP_AT_MS).pulse).toBe(0);
     expect(at(STAMP_AT_MS + WIN_CUES.pulse.ms).pulse).toBe(1);
     expect(at(STAMP_AT_MS + WIN_CUES.cardIn.ms).cardIn).toBe(1);
-    expect(at(1000 + WIN_CUES.bus.at + WIN_CUES.bus.ms).bus).toBe(1);
-    expect(at(2500).dive).toBe(0);
-    expect(at(2500 + WIN_CUES.dive.ms / 2).dive).toBeCloseTo(0.5);
-    expect(at(2500 + WIN_CUES.dive.ms).dive).toBe(1);
+    expect(at(800 + WIN_CUES.bus.at + WIN_CUES.bus.ms).bus).toBe(1);
+    expect(at(1900).dive).toBe(0);
+    expect(at(1900 + WIN_CUES.dive.ms / 2).dive).toBeCloseTo(0.5);
+    expect(at(1900 + WIN_CUES.dive.ms).dive).toBe(1);
   });
 
   it('a press skips to a short flight with everything before it finished, but not in the first moments', () => {

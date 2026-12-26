@@ -18,6 +18,7 @@ import { CHARGE, CHARGE_ON } from './charge.data';
 import { ChargeFx } from './ChargeFx';
 import { ChargeMeter, blastShape, type Pt } from './chargeRules';
 import { ChargeTeach } from './ChargeTeach';
+import { chargeHeld } from './chargeFunnel';
 import { noteFullBlast, noteHoldStarted, noteHolding } from './lessonState';
 
 /** What the sling hands over at release: the aimed line (after the lock-on) and how far it reaches. */
@@ -76,6 +77,7 @@ export class ChargeHook {
     }
     this._wasFull = full;
     this._teach?.held(this._meter.stillFor(now), m, share);
+    chargeHeld(this._meter.stillFor(now));
   }
 
   /** The band and ring shake with the pressure: `p` moved by this frame's jitter. */

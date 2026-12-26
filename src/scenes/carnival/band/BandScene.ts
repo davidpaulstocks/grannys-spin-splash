@@ -33,7 +33,7 @@ import {
   view,
 } from '../../../utils/view';
 import { singerPicture } from '../win/winKeys';
-import { BAND_LOOK } from './band.data';
+import { BAND_LOOK, BAND_TAP_OUT_CLOSES } from './band.data';
 import { BandBigCard } from './BandBigCard';
 import { bandCards, bandLayout, freedTotal, type BandCard, type BandLayout } from './bandRules';
 import { drawBandTile } from './BandTile';
@@ -89,6 +89,13 @@ export class BandScene extends Phaser.Scene {
       .setAlpha(0)
       .setInteractive();
     this.tweens.add({ targets: dim, alpha: 1, duration: 220 });
+    // A tap that starts and ends on the dark around the cards closes it (BAND_TAP_OUT_CLOSES).
+    let downOnDim = false;
+    dim.on('pointerdown', () => (downOnDim = BAND_TAP_OUT_CLOSES));
+    dim.on('pointerup', () => {
+      if (downOnDim && !this._big) this._close();
+      downOnDim = false;
+    });
     this._header();
     this._buildGrid();
     if (BANDPOWER_ON)

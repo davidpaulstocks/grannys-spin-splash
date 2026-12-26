@@ -18,7 +18,8 @@ export const MAX_EVENT_NAMES = 120;
  * calls is listed (the `boss` and `curtain` loops, the `jar` and `pigeon` props and the 9 and 13 s
  * idle rungs were reserved and never built; their names went to the verb's events, `funnelVerb.ts`).
  */
-export const LOOP_KINDS = ['fuse', 'sheet', 'egg'] as const;
+/** (`egg` was retired 2026-12-26 for the charged blast's `charge/hold/start`, `chargeFunnel.ts`.) */
+export const LOOP_KINDS = ['fuse', 'sheet'] as const;
 /** Props that report `prop/<id>/start`. */
 export const PROP_IDS = ['ball', 'hoop', 'duck', 'seesaw'] as const;
 /** The idle ladder's rungs, seconds (the ladder still runs; the funnel no longer names them, see `stillMark`). */

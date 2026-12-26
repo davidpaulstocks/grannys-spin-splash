@@ -81,3 +81,18 @@ export const STRIP_TOUR = {
 
 /** The tap that opens the Band: the press zone's thickness at least (the strip's faces are thinner). */
 export const STRIP_TAP = { minPx: 104 } as const;
+
+/**
+ * Guards on the tap into the Band (playtest of build 25f, recording 2: the FRIENDS grid covered play two
+ * seconds in and the player threw at it for 20 s). `on = false` puts back the plain tap above.
+ *  - `tapMaxMs`: only a quick tap opens it (a press held longer is a pull or a hesitation);
+ *  - `belowPlayLine`: the press zone is cut to below the play line, so a tap at a creature by the right
+ *    edge (a first-ever player's first throws are taps) can never land on it;
+ *  - `firstRunLockMs`: a first-ever player's first world cannot open it at all for this long, ms.
+ */
+export const STRIP_TAP_GUARD = {
+  on: true,
+  tapMaxMs: 400,
+  belowPlayLine: true,
+  firstRunLockMs: 30000,
+} as const;

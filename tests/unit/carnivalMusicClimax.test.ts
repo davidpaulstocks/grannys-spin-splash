@@ -46,7 +46,7 @@ describe('the cadence', () => {
     for (const at of [0, 5, 17, 33]) expect(cadenceStep(at, 2250, 0.11, 4) % 4).toBe(0);
   });
   it("lands with the end-of-place moment's tally, or the old FREE! screen's", () => {
-    expect(cadenceMsFor(true)).toBe(2250);
+    expect(cadenceMsFor(true)).toBe(1580); // 900 ms burst hold + 680 ms coin (compressed after playtest 25f)
     expect(cadenceMsFor(false)).toBe(5600);
   });
 });

@@ -21,6 +21,7 @@ import { pickSettled, resetPickFunnel } from '../../src/scenes/carnival/pick/pic
 import { PHASES } from '../../src/systems/phaseWatch';
 import * as fl from '../../src/scenes/carnival/level/levelFunnel';
 import { chestEvent, resetChestFunnel } from '../../src/scenes/carnival/chest/chestFunnel';
+import { chargeHeld, resetChargeFunnel } from '../../src/scenes/carnival/charge/chargeFunnel';
 
 /** Every jeopardy event name there is (13), for the budget count. */
 function jeopardyFunnelCalls(): void {
@@ -94,6 +95,8 @@ function sessionMarkCalls(): void {
   pickSettled('auto');
   resetChestFunnel();
   for (let n = 1; n <= 3; n++) for (const a of ['start', 'complete'] as const) chestEvent(n, a);
+  resetChargeFunnel();
+  chargeHeld(400);
 }
 
 const SEEDS = 20_000;

@@ -17,6 +17,9 @@ import { BandStripFull } from './BandStripFull';
 import { BandStripTap, type PullTaker } from './BandStripTap';
 import { openBand } from './openBand';
 import { setStripFaces } from '../encore/stripFaces';
+import { playBottom } from '../playArea';
+import { isFirstLaunch } from '../resume';
+import { tapAllowed, zoneBelowLine } from './stripTapGate';
 
 export interface StripRun {
   update(dtMs: number, hidden: boolean): void;
@@ -32,9 +35,11 @@ export function attachBandStrip(
   const save = saveManager.load();
   if (!BAND_STRIP_FULL) return new BandStrip(scene, save, placeId);
   const strip = new BandStripFull(scene, fx, save, placeId);
-  const tap = BAND_ON
-    ? new BandStripTap(scene, strip.geom, (at) => openBand(scene, at), taker)
-    : null;
+  // The press zone stops at the play line: a tap at a creature by the edge never opens the Band.
+  const geom = { ...strip.geom, zone: zoneBelowLine(strip.geom.zone, playBottom()) };
+  const tap = BAND_ON ? new BandStripTap(scene, geom, (at) => openBand(scene, at), taker) : null;
+  const firstEver = isFirstLaunch(save);
+  let played = 0;
   setDebugHook('__bandStripDebug', { tour: () => strip.tour(), state: () => strip.debug });
   setStripFaces(strip);
   return {
@@ -42,7 +47,8 @@ export function attachBandStrip(
       const b = bannerAt(scene);
       if (b !== null && scene.time.now - b >= STRIP_TOUR.afterBannerMs) strip.tour();
       strip.update(dtMs, hidden);
-      tap?.setEnabled(!hidden && !strip.touring);
+      played += dtMs;
+      tap?.setEnabled(!hidden && !strip.touring && tapAllowed(played, firstEver));
     },
     destroy() {
       tap?.destroy();

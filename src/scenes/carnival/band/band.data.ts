@@ -107,3 +107,6 @@ export const BAND_LOOK = {
   lockedCardAlpha: 0.55,
   depth: { grid: 10, big: 100 },
 } as const;
+
+/** A tap on the dark around the cards closes the Band screen (playtest 25f: a player could not find the way out). */
+export const BAND_TAP_OUT_CLOSES = true;

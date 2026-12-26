@@ -47,8 +47,10 @@ export const BOSS_MERCY_FLOOR = 0.5;
 /** A hit off the weak point still hurts (half a bullseye, so every splash moves his bar), with big feedback. */
 export const BODY_DAMAGE = 0.5;
 /** Tell, intro and defeat timings, ms. */
-export const BOSS_INTRO_MS = 2400;
-export const BOSS_DEFEAT_MS = 2600;
+/** The boss's entrance (he cannot be hurt yet; throws at him still splash and pay): 2,400 until playtest 25f, where a player left as the boss came in; at most 2.5 s for ages 4 to 8. */
+export const BOSS_INTRO_MS = 1800;
+/** His fall after the last hit (2,600 until playtest 25f, where a player left in the 8 s from his fall to the next world). */
+export const BOSS_DEFEAT_MS = 2000;
 export const RESCUE_MS = 2600;
 /** A boss that is not beaten in this long gives up and floats away, ms. */
 export const BOSS_GIVE_UP_MS = 42000;

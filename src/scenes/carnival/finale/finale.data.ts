@@ -18,8 +18,8 @@ export const FINALE_CLEAR = {
   scale: { portrait: 2.1, landscape: 1.6 },
   /** Upright, the climax cage's top sits this share of the field below its top (clear of the HUD). */
   portraitTopShare: 0.2,
-  /** With no throw by then the launcher throws by itself, ms after the cage becomes the target. */
-  autoThrowMs: 3000,
+  /** With no throw by then the launcher throws by itself, ms after the cage becomes the target (3,000 until playtest 25f). */
+  autoThrowMs: 2000,
   /** The aim line shows this long before that throw, ms. */
   aimLineMs: 450,
   /** If the auto-throw has somehow not freed the singer this long after it, the cage frees itself, ms. */

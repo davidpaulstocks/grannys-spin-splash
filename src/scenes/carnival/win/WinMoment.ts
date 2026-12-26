@@ -24,7 +24,7 @@ import { cardSeam, type CardDecor } from './cardSeam';
 import { CollectionPip } from './CollectionPip';
 import { JourneyCard } from './JourneyCard';
 import { hopWindow, journeyIndex } from './journeyRules';
-import { WIN_DEPTH, WIN_LOOK } from './win.data';
+import { WIN_DEPTH, WIN_LOOK, WIN_PIP_OPENS_BAND } from './win.data';
 import { bakeWinArt } from './winArt';
 import { WinFx } from './WinFx';
 import { WinHero } from './WinHero';
@@ -70,7 +70,7 @@ export class WinMoment {
   private _diving = false;
   private readonly _press = (p?: Phaser.Input.Pointer): void => {
     // A press on the band's pip opens the Band; on a falling coin splashes it; any other skips.
-    if (p && this.active && this._p?.pip.hit(p.worldX, p.worldY)) {
+    if (WIN_PIP_OPENS_BAND && p && this.active && this._p?.pip.hit(p.worldX, p.worldY)) {
       if (openBand(this._scene, { x: p.worldX, y: p.worldY })) return;
     }
     if (this.active && !(p && this._p?.rain.press(p.worldX, p.worldY))) skipWin(this._c);

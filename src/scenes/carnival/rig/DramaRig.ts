@@ -12,7 +12,13 @@ import type { ArcStage } from '../ArcStage';
 import { ART } from '../carnivalArt';
 import type { CarnivalFx } from '../CarnivalFx';
 import type { CarnivalState } from '../carnivalState';
-import { FIREWORK_COLOURS, SHADOW_ALPHA, VIGNETTE_ALPHA, type DramaRow } from './drama.data';
+import {
+  DRAMA_CAMERA_ZOOM,
+  FIREWORK_COLOURS,
+  SHADOW_ALPHA,
+  VIGNETTE_ALPHA,
+  type DramaRow,
+} from './drama.data';
 import { advance, createRunner, isDone, type Runner } from './scriptRunner';
 
 export interface DramaHost {
@@ -170,7 +176,8 @@ export class DramaRig {
         }
         break;
       case 'zoom':
-        this._tween(scene.cameras.main, { zoom: this._base * (p.k ?? 1) }, p.ms ?? 400);
+        if (DRAMA_CAMERA_ZOOM)
+          this._tween(scene.cameras.main, { zoom: this._base * (p.k ?? 1) }, p.ms ?? 400);
         break;
       case 'shake':
         fx.kick(!!p.big);
