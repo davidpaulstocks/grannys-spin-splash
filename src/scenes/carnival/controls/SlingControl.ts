@@ -18,7 +18,7 @@ import { PressOwner } from './pressWatch';
 import { isClaimed, type Scheme } from './schemeTypes';
 import { SlingBand } from './SlingBand';
 import { strainSound } from './slingStrain';
-import { pullFrom, type Pt, type Pull, type SlingPlanReadout } from './slingRules';
+import { safePullFrom, type Pt, type Pull, type SlingPlanReadout } from '../bottomsafe/safePull';
 import { pulledShot } from '../skill/shotRules';
 import { tapLob } from '../skill/tapLob';
 import { playEngineRelease } from '../rig/engineRelease';
@@ -119,7 +119,7 @@ export class SlingControl implements Scheme {
   /** The pull for a finger point, with the launcher's feel (a long heavy pull or a quick light one) and the drawing time. */
   private _read(pt: Pt): Pull {
     const l = this._fire.launcher;
-    const p = pullFrom(
+    const p = safePullFrom(
       this._anchor,
       pt,
       this._forgiving(),

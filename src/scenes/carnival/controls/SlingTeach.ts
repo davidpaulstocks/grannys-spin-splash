@@ -10,6 +10,7 @@ import { SPRITE_KEYS } from '../../../assets/keys';
 import { HAND_DISPLAY_HEIGHT, HAND_TIP } from '../../../ui/hand.data';
 import { BAKED_SCALE, bakeGraphics } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
+import { bottomSafeBand } from '../bottomsafe/bottomSafe';
 import { view } from '../../../utils/view';
 import type { CarnivalFire } from '../CarnivalFire';
 import type { CarnivalState } from '../carnivalState';
@@ -165,7 +166,11 @@ export class SlingTeach {
     }
     this._t += dtMs;
     const f = teachFrame(this._t);
-    this._geo = teachGeometry(this._fire.host.muzzle(), this._target(), view.bottom);
+    this._geo = teachGeometry(
+      this._fire.host.muzzle(),
+      this._target(),
+      view.bottom - bottomSafeBand(),
+    );
     this._draw(f);
   }
 

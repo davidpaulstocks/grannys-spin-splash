@@ -26,6 +26,9 @@
         margin: 0;
         padding: 0;
         height: 100%;
+        /* Pinned: a finger's drag can never move the page under it (iOS rubber-band, Chrome's bottom bar). */
+        position: fixed;
+        inset: 0;
         background: #1f2138;
         overflow: hidden;
         /* A finger belongs to the game: no page scroll, pull-to-refresh, pinch or double-tap zoom, text
