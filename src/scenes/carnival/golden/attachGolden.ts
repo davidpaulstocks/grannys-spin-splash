@@ -19,24 +19,26 @@ import { pickOpen } from '../pick/offerPick';
 import { GoldenDirector } from './GoldenDirector';
 import { GOLDEN_ID } from './GoldenCreature';
 import { GOLDEN_ON } from './golden.data';
+import { isPulseId, pulseAssist, pulseHittables, pulseShot } from '../pulse/pulseSeam';
 import type { GoldenMoment } from './goldenRules';
 
 let active: GoldenDirector | null = null;
 let chargeAt = -1;
 
-/** `id` is the golden creature's. */
-export const isGoldenId = (id: number): boolean => id === GOLDEN_ID;
+/** `id` is the golden creature's (or the pulse's present, aimed at the same way: ahead of it, a prize). */
+export const isGoldenId = (id: number): boolean => id === GOLDEN_ID || isPulseId(id);
 
 /** What the blaster may hit: `base` with the golden creature in flight. */
 export function withGolden(base: Hittable[]): Hittable[] {
-  const extra = active?.hittables();
-  return extra && extra.length > 0 ? [...base, ...extra] : base;
+  const extra = [...(active?.hittables() ?? []), ...pulseHittables()];
+  return extra.length > 0 ? [...base, ...extra] : base;
 }
 
 /** The lock-on's targets for the golden creature (aimed ahead of it, a prize, the bomb homes on it). */
 export function goldenAssistTargets(): { id: number; t: AssistTarget }[] {
   const a = active?.assist();
-  return a ? [{ id: a.id, t: { x: a.x, y: a.y, r: a.r, prize: true, body: a.r * 0.8 } }] : [];
+  const own = a ? [{ id: a.id, t: { x: a.x, y: a.y, r: a.r, prize: true, body: a.r * 0.8 } }] : [];
+  return [...own, ...pulseAssist()];
 }
 
 /** A charged blast is being released (the throw that follows it is not also a frenzy blast). */
@@ -46,7 +48,9 @@ export function noteChargeBlast(): void {
 
 /** A throw was made at (ax, ay): during GOLDEN FRENZY it is also a golden blast. */
 export function goldenShot(ax: number, ay: number): void {
-  if (!active || performance.now() - chargeAt < 50) return;
+  if (performance.now() - chargeAt < 50) return;
+  pulseShot(ax, ay);
+  if (!active) return;
   active.thrown(ax, ay);
 }
 
