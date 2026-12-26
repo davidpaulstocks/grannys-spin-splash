@@ -51,3 +51,7 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 - 14:45 UTC 2026-12-26 (upload helper): plain `npm run build` of main 5f692a96 (no test-link build), zip _poki/granny-spin-splash-poki-2026-12-26b.zip (54,719,112 bytes, SHA-256 8bc3f6665dd038d6b406b44db86aca0f8a82c1964f4ebf951a9b602fa5f65ed5, verified in page after the 7-part upload). Uploaded as version 73267ee5-81ee-4ecd-96f7-800b02c31494 (Bug Fixes). Inspector SDK Basics 7 of 7 ticked (init, URL params, loading finished, gameplay start, stop, ESC pause/resume twice with start/stop alternating, no duplicates, no warnings); funnel seen: exp/*, carnival/run/start, place/later/start, road/welcome/start, alive/15, chain/3|5. Player Fit Test started on 26b at 14:45 UTC (Any device, Both orientations, 500 gameplays requested). No playtest started. Not done: Add Game, settings, thumbnails; nothing read yet.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+- 15:00 UTC 2026-12-26 (Poki helper): on the owner's choice, square thumbnail replaced with thumbnails/candidates/2026-12-26-B2.png (1024x1024, no text) in Settings > General and saved; reload shows the new image (img.poki-cdn.com/acf84370842...). Only the Thumbnail slot changed; animated slot untouched, no other setting, version or PFT touched.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
