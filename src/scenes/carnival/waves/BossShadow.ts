@@ -10,6 +10,7 @@ import { audioOrchestra } from '../../../audio/AudioOrchestra';
 import { COLOUR, shade } from '../../../utils/colour';
 import { ART } from '../carnivalArt';
 import { heatUp } from '../bosses/BossHeat';
+import { BOSS_LIVE_ENTRY_ON } from '../bossentry/bossEntry.data';
 import { bossDefIdFor } from '../bosses/placeBossRules';
 import { shadowLayout, type ViewBox } from './waveLayout';
 import { setPicture } from './wavePicture';
@@ -56,7 +57,16 @@ export class BossShadow {
   begin(): void {
     const sc = this._scene;
     const b = BOSS_APPROACH;
-    heatUp(sc, { peak: b.heat, riseMs: b.loomMs, holdMs: b.heatHoldMs, fallMs: 700, rumble: true });
+    // Gold with the live entrance (`bossentry/`): the boss coming is a party, not a warning.
+    const gold = BOSS_LIVE_ENTRY_ON;
+    heatUp(sc, {
+      peak: b.heat,
+      riseMs: b.loomMs,
+      holdMs: b.heatHoldMs,
+      fallMs: 700,
+      rumble: true,
+      gold,
+    });
     audioOrchestra.onFrenzyNear();
     const img = this._shadow ?? this._make();
     sc.tweens.killTweensOf(img);

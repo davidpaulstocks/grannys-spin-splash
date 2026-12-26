@@ -10,6 +10,7 @@ import { BOSS_BAR_RIM_PX, BOSS_NAME_H, BOSS_NAME_MAX_W, bossBarLayout } from '..
 import { LIT_SCALE, homeSpot } from '../cageLayout';
 import { TOP_STRIP_PX } from '../carnival.data';
 import { HUD } from './hud.data';
+import { BOSS_LIVE_ENTRY_ON } from '../bossentry/bossEntry.data';
 
 /** The view, as the HUD needs it. */
 export interface HudView {
@@ -188,7 +189,8 @@ export function bossRects(v: HudView, nameW = BOSS_NAME_MAX_W): { name: HudRect;
 
 /** Upright, the boss bar takes the launcher's place while a villain is out: the launcher steps aside. */
 export function launcherStepsAsideForBoss(v: HudView): boolean {
-  return v.portrait;
+  // With the live entrance the bar stands lower and the launcher stays (`bossentry/`).
+  return v.portrait && !BOSS_LIVE_ENTRY_ON;
 }
 
 /** Every HUD box on screen, named (`boss`: a villain is out). */

@@ -5,6 +5,7 @@
  */
 
 import { HUD } from './hud/hud.data';
+import { BOSS_LIVE_ENTRY_ON } from './bossentry/bossEntry.data';
 
 /** Bar height in px: chunky enough to read at a glance on a phone. */
 export const BOSS_BAR_H = 30;
@@ -44,6 +45,18 @@ const PORTRAIT_BAR_TOP_PX =
   BOSS_BAR_RIM_PX +
   BOSS_BAR_H / 2;
 
+/**
+ * With the live entrance the HUD stays while a villain is out (`bossentry/`): upright the bar stands under
+ * the next launcher and the money row, sideways under the level bar, so nothing has to step aside.
+ */
+const LIVE_SHIFT_PX = BOSS_LIVE_ENTRY_ON
+  ? {
+      portrait:
+        HUD.launcher.belowHeartsPx + HUD.launcher.ringR.portrait * 2 + HUD.purse.abovePx + HUD.purse.h,
+      landscape: 24,
+    }
+  : { portrait: 0, landscape: 0 };
+
 /** The bar's place for a view spanning `left`..`right` from `top` (`portrait`: an upright screen). */
 export function bossBarLayout(
   left: number,
@@ -56,7 +69,11 @@ export function bossBarLayout(
   const spanRight = portrait ? right - HUD.sidePx : right;
   const side = portrait ? 0 : BOSS_BAR_SIDE_PX;
   const width = Math.min(BOSS_BAR_MAX_W, spanRight - spanLeft - side * 2);
-  const barY = top + (portrait ? PORTRAIT_BAR_TOP_PX : BOSS_BAR_TOP_PX);
+  const barY =
+    top +
+    (portrait
+      ? PORTRAIT_BAR_TOP_PX + LIVE_SHIFT_PX.portrait
+      : BOSS_BAR_TOP_PX + LIVE_SHIFT_PX.landscape);
   const nameY = barY - BOSS_BAR_H / 2 - BOSS_BAR_RIM_PX - BOSS_NAME_GAP_PX - BOSS_NAME_H / 2;
   return {
     cx: (spanLeft + spanRight) / 2,

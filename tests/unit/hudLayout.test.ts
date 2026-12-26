@@ -88,9 +88,9 @@ describe('the Carnival HUD: three groups, nothing touching', () => {
     });
   }
 
-  it('upright, a boss puts the launcher away and takes its place beside the cage', () => {
+  it('upright, a boss keeps the launcher (live entrance, 2026-12-26) and his bar stands beside the cage', () => {
     const v = viewOf(414, 896);
-    expect(hudRects(v, 3, true).map((r) => r.name)).not.toContain('launcher');
+    expect(hudRects(v, 3, true).map((r) => r.name)).toContain('launcher');
     const bar = bossRects(v).bar;
     expect(bar.x).toBeGreaterThan(cageGroupRect(v).x + cageGroupRect(v).w);
     const land = viewOf(1280, 720);

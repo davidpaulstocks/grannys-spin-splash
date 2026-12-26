@@ -14,6 +14,7 @@ import type { TargetField } from '../TargetField';
 import { bakeWallArt, WALL_ART } from './wallArt';
 import { isBankShot, waveKey } from './wallRules';
 import { WALL } from './wallBounce.data';
+import { featUsed } from '../../../systems/funnelFeat';
 
 const STAMP_DEPTH = 88;
 const STAMP_RISE_PX = 46;
@@ -47,6 +48,7 @@ export function bankShot(p: BankPieces, h: Hittable, b: Bolt, run: () => void): 
     hits.payScale = before;
   }
   stamp(p.scene, h.x, h.y - STAMP_LIFT_PX);
+  featUsed('bounce');
 }
 
 /** The gold ricochet stamp at (x, y): it pops, rises a little and fades (three pooled a scene). */

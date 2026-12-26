@@ -18,7 +18,7 @@ import {
 import { bossRowFor } from './bosses/placeBossRules';
 import { patienceMs } from './bosses/rubberBand';
 import { bossHp, phaseIndex } from './bossRules';
-import { heatUp } from './bosses/BossHeat';
+import { bossArrives, liveHittable } from './bossentry/bossArrival';
 import { BossMoves } from './bosses/moves/BossMoves';
 import { bodyBeat, bossStage, restY } from './bosses/moves/bossStage';
 import type { CarnivalTarget } from './CarnivalTarget';
@@ -105,7 +105,7 @@ export class CarnivalBoss {
       look?.(img);
       this._moves.dress(img);
     };
-    heatUp(_h.scene, INTRO_HEAT);
+    bossArrives(_h, INTRO_HEAT, this);
     this._show = new BossShow(
       _h.scene,
       placeId,
@@ -132,7 +132,7 @@ export class CarnivalBoss {
   }
 
   get vulnerable(): boolean {
-    return this.state === 'fight';
+    return this.state === 'fight' || liveHittable(this.state, this._ms);
   }
 
   /** Where the weak point is right now. */

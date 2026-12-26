@@ -40,6 +40,7 @@ import {
   type SurpriseKind,
 } from './surpriseRules';
 import { congaBar, congaCheer, congaPop, congaTada, giantPop } from './surpriseSound';
+import { featUsed } from '../../../systems/funnelFeat';
 
 export class SurpriseDirector {
   readonly clock: SurpriseClock;
@@ -246,6 +247,7 @@ export class SurpriseDirector {
     const p = this._p();
     const fx = p.fx();
     this.giantsPopped++;
+    featUsed('rainbow');
     fx.ring(x, y, 1.5, 0x7fd9a8);
     fx.ring(x, y, 1.0, 0xffc93c);
     fx.confetti(x, y, lightFx() ? 8 : 18);

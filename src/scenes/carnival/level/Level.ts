@@ -9,6 +9,7 @@
 import { setDebugHook } from '../../../utils/debugHook';
 import { heartSlots } from '../hud/hudLayout';
 import { HUD } from '../hud/hud.data';
+import { BOSS_LIVE_ENTRY_ON } from '../bossentry/bossEntry.data';
 import { playHeld } from '../carnivalPlay';
 import { activeJeopardy } from '../jeopardy/jeopardyRuntime';
 import type { ScenePieces } from '../sceneHosts';
@@ -105,7 +106,9 @@ export class Level {
       }
     } else this._waitFrom = null;
     const level = levelNow();
-    const hidden = !flags.play || flags.boss || flags.coldOpen || flags.cage || flags.win;
+    // With the live entrance the bar stays through a boss fight (`bossentry/`); its moments still wait.
+    const boss = flags.boss && !BOSS_LIVE_ENTRY_ON;
+    const hidden = !flags.play || boss || flags.coldOpen || flags.cage || flags.win;
     this._hud.update(
       dtMs / 1000,
       level,

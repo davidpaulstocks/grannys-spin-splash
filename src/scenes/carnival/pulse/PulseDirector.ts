@@ -41,6 +41,7 @@ import {
   type PulseMoment,
   type TrailView,
 } from './pulseRules';
+import { featUsed } from '../../../systems/funnelFeat';
 
 /** The session's play clock: it carries across worlds (the page session, nothing saved). */
 const session = new MilestoneClock();
@@ -204,6 +205,7 @@ export class PulseDirector {
 
   /** A present was popped at (x, y): its burst, and one surprise (`force` picks it, for the debug hooks). */
   private _opened(x: number, y: number, force?: Surprise): void {
+    featUsed('gift');
     const p = this._p();
     const fx = p.fx();
     fx.ring(x, y, 1.5, 0xff6ba8);

@@ -37,6 +37,8 @@ export const AMMO_ART = {
   mark: 'carn_ammo_mark',
   /** A warm glow round the screen's edge, hollow in the middle. */
   heat: 'carn_ammo_heat',
+  /** The same glow in Sunny Gold: the boss's arrival as a celebration. */
+  heatGold: 'carn_ammo_heat_gold',
 } as const;
 
 const BIT_R = 12;
@@ -47,6 +49,7 @@ const HEAT_STEPS = 11;
 const HEAT_BAND = 5;
 /** The heat's outer rings: Heat Orange a little deeper. */
 const HEAT_EDGE = shade(COLOUR.heatOrange, 0.88);
+const GOLD_EDGE = shade(COLOUR.sunnyGold, 0.9);
 const WHITE = 0xffffff;
 
 const BITS: Readonly<Record<BitId, (g: Phaser.GameObjects.Graphics) => void>> = {
@@ -115,7 +118,8 @@ export function ammoArtBakes(scene: Phaser.Scene): (() => void)[] {
     (id) => () => bakeGraphics(scene, AMMO_ART.bit(id), BIT_R, BITS[id]),
   );
   jobs.push(() => bakeAmmoGlows(scene));
-  jobs.push(() => bakeHeat(scene));
+  jobs.push(() => bakeHeat(scene, AMMO_ART.heat, COLOUR.heatOrange, HEAT_EDGE));
+  jobs.push(() => bakeHeat(scene, AMMO_ART.heatGold, COLOUR.sunnyGold, GOLD_EDGE));
   return jobs;
 }
 
@@ -130,13 +134,13 @@ function bakeAmmoGlows(scene: Phaser.Scene): void {
   });
 }
 
-function bakeHeat(scene: Phaser.Scene): void {
-  bakeGraphicsRect(scene, AMMO_ART.heat, HEAT_W, HEAT_H, (g) => {
+function bakeHeat(scene: Phaser.Scene, key: string, colour: number, edge: number): void {
+  bakeGraphicsRect(scene, key, HEAT_W, HEAT_H, (g) => {
     for (let i = 0; i < HEAT_STEPS; i++) {
       const inset = i * HEAT_BAND;
       const k = 1 - i / HEAT_STEPS;
       // A deeper orange at the very edge, warming inward: heat, never dark, and never red (red is a lost heart).
-      g.lineStyle(HEAT_BAND + 0.5, i < 3 ? HEAT_EDGE : COLOUR.heatOrange, 0.95 * k * k);
+      g.lineStyle(HEAT_BAND + 0.5, i < 3 ? edge : colour, 0.95 * k * k);
       g.strokeRect(
         -HEAT_W + inset + HEAT_BAND / 2,
         -HEAT_H + inset + HEAT_BAND / 2,

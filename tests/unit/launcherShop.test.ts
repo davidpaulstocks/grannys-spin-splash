@@ -36,7 +36,7 @@ describe('the next launcher bar', () => {
     expect(tall.barLeft).toBeGreaterThan(720 / 3);
   });
 
-  it('never crosses the boss bar: sideways it sits beside it, upright it steps aside for it', () => {
+  it('never crosses the boss bar: sideways it sits beside it, upright the bar stands under it', () => {
     for (const v of [
       { left: 0, right: 1280, top: 0, portrait: false },
       { left: -140, right: 1420, top: 0, portrait: false },
@@ -46,7 +46,9 @@ describe('the next launcher bar', () => {
       const l = barLayout(v);
       const boss = bossBarLayout(v.left, v.right, v.top, v.portrait);
       const beside = boss.cx + boss.width / 2 < l.barLeft;
-      expect(beside || launcherStepsAsideForBoss(v)).toBe(true);
+      // With the live boss entrance (2026-12-26) the bar stands under the launcher instead.
+      const below = boss.nameTop > l.ringY + l.ringR;
+      expect(beside || below || launcherStepsAsideForBoss(v)).toBe(true);
     }
   });
 

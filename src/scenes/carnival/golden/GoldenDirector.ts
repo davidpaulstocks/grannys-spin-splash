@@ -27,6 +27,7 @@ import {
   type GoldenMoment,
 } from './goldenRules';
 import { goldenPopSound } from './goldenSound';
+import { featUsed } from '../../../systems/funnelFeat';
 
 /** How far ahead of a golden creature the lock-on aims, ms (its flight is fast; the bomb homes the rest). */
 const AIM_AHEAD_MS = 260;
@@ -140,6 +141,7 @@ export class GoldenDirector {
   private _popped(x: number, y: number, gold: number): void {
     const p = this._p();
     this.popped++;
+    featUsed('golden');
     const fx = p.fx();
     fx.ring(x, y, 1.6, 0xffc93c);
     fx.ring(x, y, 1.0, 0xfff1a8);

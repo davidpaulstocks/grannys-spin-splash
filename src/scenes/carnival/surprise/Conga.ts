@@ -13,6 +13,7 @@ import type { Hittable } from '../controls/fire.types';
 import { CONGA, CONGA_ID_BASE } from './surprise.data';
 import { SURPRISE_ART } from './surpriseArt';
 import { congaAt, congaDance, congaDone, type CongaPath, type Pt } from './surpriseRules';
+import { featUsed } from '../../../systems/funnelFeat';
 
 type Img = Phaser.GameObjects.Image;
 
@@ -142,6 +143,7 @@ export class Conga {
     const m = this._m[i];
     if (!m || m.popped || m.left) return;
     m.popped = true;
+    featUsed('conga');
     const s = this._scene;
     s.tweens.add({
       targets: m.body,

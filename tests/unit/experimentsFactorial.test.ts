@@ -22,6 +22,7 @@ import { PHASES } from '../../src/systems/phaseWatch';
 import * as fl from '../../src/scenes/carnival/level/levelFunnel';
 import { chestEvent, resetChestFunnel } from '../../src/scenes/carnival/chest/chestFunnel';
 import { chargeHeld, resetChargeFunnel } from '../../src/scenes/carnival/charge/chargeFunnel';
+import { FEAT_IDS, featUsed, resetFeatFunnel } from '../../src/systems/funnelFeat';
 
 /** Every jeopardy event name there is (13), for the budget count. */
 function jeopardyFunnelCalls(): void {
@@ -97,6 +98,8 @@ function sessionMarkCalls(): void {
   for (let n = 1; n <= 3; n++) for (const a of ['start', 'complete'] as const) chestEvent(n, a);
   resetChargeFunnel();
   chargeHeld(400);
+  resetFeatFunnel();
+  for (const id of FEAT_IDS) featUsed(id);
 }
 
 const SEEDS = 20_000;

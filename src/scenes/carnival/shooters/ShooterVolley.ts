@@ -26,6 +26,7 @@ import { markShooterTaught } from './shooterCalm';
 import { ShooterTeach } from './ShooterTeach';
 import { CANCEL_GOLDS, SHOOTER_ID_BASE, SHOT_DOWN_GOLDS, TEACH } from './shooters.data';
 import type { Body } from './ShooterMarks';
+import { featUsed } from '../../../systems/funnelFeat';
 
 /** The angry bomb, spinning as it floats so it reads as thrown, not dropped. */
 const SHOOTER_AMMO: AmmoDef = { ...BOMB_AMMO, name: 'Angry bomb (thrown)', spin: 3.2, sizePx: 150 };
@@ -176,6 +177,7 @@ export class ShooterVolley {
     const { x, y } = m;
     const now = this._scene.time.now;
     if (m === this._teach) this._dropTeach();
+    featUsed('shooter');
     p.combo.hit(now);
     p.audio.hit(now, null, x, view.width);
     this._pool.pop(m);

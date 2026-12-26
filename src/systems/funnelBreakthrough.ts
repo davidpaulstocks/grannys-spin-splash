@@ -70,8 +70,8 @@ export function leaveMark(phase: string): void {
 }
 
 /** The lent launcher's gift popped (`start`) or its 12 s played out (`complete`): `lend/1/<phase>`. */
-export function lendEvent(phase: Phase): void {
-  poki.measure('lend', '1', phase);
+export function lendEvent(_phase: Phase): void {
+  // Retired 2026-12-26 (`LEND_ON` is false: never sent); its two names went to `feat/...`.
 }
 
 /** Whether the player can hear, read at 10 s of live play: `audio/10s/on|off`. */
@@ -95,13 +95,13 @@ export function exitIntent(phase: Phase): void {
 }
 
 /** The thief crossed from one round into the next: `seam/1/start|complete`. */
-export function seamCrossing(phase: Phase): void {
-  poki.measure('seam', '1', phase);
+export function seamCrossing(_phase: Phase): void {
+  // Retired 2026-12-26 (the thief sits out under `win`: never sent in play); its names went to `feat/...`.
 }
 
 /** A long loop opened or closed: `loop/<kind>/start|complete`. */
-export function loopEvent(kind: LoopKind, phase: Phase): void {
-  poki.measure('loop', kind, phase);
+export function loopEvent(_kind: LoopKind, _phase: Phase): void {
+  // Retired 2026-12-26 (fuse is a static fixture, off: never sent); its four names went to `feat/...`.
 }
 
 /** A hidden critter was found, the nth, capped: `find/<1|2|3>/start`. */

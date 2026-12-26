@@ -24,6 +24,8 @@ export interface HeatAsk {
   readonly fallMs?: number;
   /** A rumble with it: a low synthesised roll and a small shake of the camera. */
   readonly rumble?: boolean;
+  /** Gold, not orange: a celebration (the live boss entrance), never a warning. */
+  readonly gold?: boolean;
 }
 
 const DEPTH = 58;
@@ -56,6 +58,7 @@ class BossHeat {
     // A swell that takes over from a glow already showing carries on from that level.
     this._ms = heatStartMs(ask, now);
     this._ask = ask;
+    this._img.setTexture(a.gold ? AMMO_ART.heatGold : AMMO_ART.heat);
     if (!a.rumble) return;
     playRecipe(HEAT_SOUND.rumble, Math.min(1, a.peak * 1.4));
     if (!LOW_POWER) this._scene.cameras.main.shake(a.riseMs, SHAKE * a.peak);
