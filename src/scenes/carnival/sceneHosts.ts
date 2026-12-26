@@ -47,8 +47,8 @@ import {
   goldenShot,
   isGoldenId,
   noteChargeBlast,
-  withGolden,
 } from './golden/attachGolden';
+import { withExtras } from './surprise/attachSurprise';
 
 /** What the scene lends its hosts: live views of its parts. */
 export interface ScenePieces {
@@ -159,7 +159,7 @@ export function fireHost(p: ScenePieces): FireHost {
     p.rig()?.muzzle() ?? { x: view.centreX, y: view.bottom - MUZZLE_FALLBACK_PX };
   /** Everything the water can reach: the scene's things, the heart balloon, the opening's villain. */
   const things = (): Hittable[] => {
-    const base = withGolden(withShooters(withRush(withBigShots(withJeopardy(p.hittables())))));
+    const base = withExtras(withShooters(withRush(withBigShots(withJeopardy(p.hittables())))));
     const villain = p.openingHittable?.();
     return villain ? [...base, villain] : base;
   };
