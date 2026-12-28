@@ -25,6 +25,8 @@ export interface LauncherModel {
   readonly body: BufferGeometry;
   readonly ink: BufferGeometry;
   readonly muzzle: P3;
+  /** Where the shot waits on a launcher with no band. */
+  readonly seat: P3;
   readonly hold: Hold;
   readonly parts: readonly MovingPart[];
   readonly ammo: ShotShape | null;
@@ -59,6 +61,7 @@ export function asLauncher(id: ModelId, shape: ModelShape): LauncherModel {
     body: shape.body,
     ink: shape.ink,
     muzzle: at('muzzle'),
+    seat: shape.points.get('seat') ?? at('muzzle'),
     hold: holdOf(shape.points),
     parts: shape.parts,
     ammo: shape.ammo,

@@ -75,8 +75,7 @@ def mammoth_mangonel(m):
         m.hoop((cx, y, z - 8), 17, 17, 3, '#a06c48', 10, 4, 74)
     m.cup((cx, 26, 14), 36, 28, skin, '#a06c48', 44, '#e0ac84', 14)
     m.part('body')
-    m.handles(424, cx - 158, cx - 100, 12, WOOD, GOLD, 40)
-    m.bars(424, 128, 12, 40)
+    m.cradle(372, 84)
     m.ammo()
     m.ball((0, 4, 0), 86, lambda i, j: ice if (i + j) % 3 else '#ffffff~wet', 9, 6)
     for k in range(7):
@@ -126,7 +125,7 @@ def dragon_drencher(m):
         for k in range(3):
             m.spike((cx + s * 42 + (k - 1) * 10, 350, 30), (cx + s * 42 + (k - 1) * 13, 368, 38), 5, horn, 4)
     m.tied(cx - 145, 172)
-    m.cradle(284, 55)
+    m.cradle(326, 44)
     m.ammo()
     m.ball((0, 14, 0), (82, 78, 80), skin, 11, 7)
     m.ball((0, 34, 62), (46, 32, 40), web, 9, 5)

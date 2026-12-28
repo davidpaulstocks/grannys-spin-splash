@@ -52,6 +52,8 @@ export interface LauncherBody {
   readonly ink?: BufferGeometry;
   /** Null: a launcher with no band, whose shot waits at its muzzle. */
   readonly tip?: P3 | null;
+  /** Where that shot waits (none given: at the muzzle). */
+  readonly seat?: P3;
   /** What works on it, in the order the shape's `aMove` numbers them; and how it is held. */
   readonly parts?: readonly MovingPart[];
   readonly hold?: Hold;
@@ -70,6 +72,7 @@ export class Launcher3d {
   private _hands: Mesh[] = [];
   private _held: Hold | null = null;
   private _tip: P3 = TIP;
+  private _seat: P3 = SEAT;
   private _parts: readonly MovingPart[] = [];
 
   constructor(
@@ -107,6 +110,7 @@ export class Launcher3d {
     this._grip(body?.hold ?? SLING_HOLD);
     const { geometry: g, ink } = this._smooth(body?.geometry ?? launcherGeometry(), body?.ink);
     this._tip = body?.tip ?? TIP;
+    this._seat = body?.seat ?? SEAT;
     this._parts = body?.parts ?? [];
     this._uni.moves.value.forEach((m) => m.identity());
     const tied = body?.tip !== null;
@@ -183,7 +187,7 @@ export class Launcher3d {
     this._shadow.position.set(at.x, at.y, at.z);
     this._shadow.scale.set(under.width, under.height, 1);
     if (this._cup.visible) return p;
-    const seat = toWorld(p, this._with('seat', SEAT));
+    const seat = toWorld(p, this._with('seat', this._seat));
     return { ...p, balloon: seat, opens: mul(sub(seat, p.at), 1 / p.scale) };
   }
 

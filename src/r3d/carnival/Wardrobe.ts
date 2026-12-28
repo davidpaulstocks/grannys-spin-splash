@@ -32,6 +32,7 @@ export class Wardrobe {
           geometry: m.body,
           ink: m.ink,
           tip: m.ties?.right ?? null,
+          seat: m.seat,
           parts: m.parts,
           hold: m.hold,
         },

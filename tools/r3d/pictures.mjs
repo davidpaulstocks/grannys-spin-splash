@@ -19,6 +19,8 @@ await build({
     contents: `export { CATALOG_TABLE } from '${carnival}/launchers/catalog.data';
       export { NEW_LAUNCHER_ART } from '${carnival}/launchers/art/newArt.data';
       export { NEW_ART_TABLE } from '${carnival}/launchers/art/newArt.data';
+      export { LAUNCHER_STATES } from '${carnival}/rig/launcherStates.data';
+      export { RIG_MUZZLE_Y } from '${carnival}/../show/rig/rigRules';
       export { LAUNCHER_ART } from '${carnival}/rig/launcherArt.data';
       export { LAUNCHER_STATE_FORKS } from '${carnival}/rig/launcherStateForks.data';`,
     resolveDir: root,
@@ -60,6 +62,9 @@ rows.forEach(([id, name, , payload, , , art], i) => {
   const seat = isNew
     ? fresh.get(from)?.seat.slice(0, 2)
     : [data.LAUNCHER_ART[from], Math.max(0.035, tie ? (tie[1] + tie[3]) / 2 : 0.035)];
+  // The game sizes a launcher by its rig's muzzle: a new painting's own seat, an old one's nearly at the top.
+  const top = data.LAUNCHER_STATES[from]?.[0] ?? 0;
+  const muzzle = isNew ? seat[1] : top + data.RIG_MUZZLE_Y * (1 - top);
   const width = Math.round((480 * w) / h);
   const px = (p) => p.map((v, k) => +(v * (k % 2 ? 480 : width)).toFixed(1));
   pictures[id] = {
@@ -70,6 +75,7 @@ rows.forEach(([id, name, , payload, , , art], i) => {
     own,
     width,
     seat: px(seat),
+    muzzle: +(muzzle * 480).toFixed(1),
     // Two ties close together are a launcher with a cup, not a band.
     ties: tie && tie[2] - tie[0] > 0.2 ? px(tie) : null,
   };

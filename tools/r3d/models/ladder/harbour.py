@@ -171,7 +171,7 @@ def submarine_soaker(m):
     m.part('body')
     m.rod((cx, 336, 6), (cx, 366, 20), 9, SILVER_DK, 7)
     m.tied(cx - 180, 146)
-    m.cradle(268, 50)
+    m.cradle(312, 38)
     m.ammo()
     m.lathe(0, [(-112, 0), (-100, 34), (-56, 58), (20, 60), (72, 36), (92, 0)], hull, 12)
     m.disc_wheel((0, -24, 58), 34, 14, brass, glass)

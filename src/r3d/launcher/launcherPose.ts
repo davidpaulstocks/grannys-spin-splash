@@ -38,7 +38,8 @@ export interface RigSnap {
 /** A release under way: how long ago, and where the pouch was let go, in the launcher's own space. */
 export interface Loosed {
   readonly ms: number;
-  readonly from: P3;
+  /** Null: a release with no pull, whose pouch flings from a little behind its rest. */
+  readonly from: P3 | null;
 }
 
 export interface LauncherPose {
@@ -76,6 +77,11 @@ export function forkTip(side: number, flex: number, bend: number, tip: P3 = TIP)
   return { x: tip.x * side * (1 - flex), y: tip.y, z: tip.z + bend };
 }
 
+/** Where the slack pouch hangs: as far behind the ties as the sling's own (a crossbow's limbs sit well below its nose). */
+export function restOf(tip: P3): P3 {
+  return { ...BAND.rest, y: BAND.rest.y + tip.y - TIP.y, z: BAND.rest.z + tip.z };
+}
+
 /** The whole pose for an eye `d` from the play plane; `tip` is where this body's right arm ties the band. */
 export function poseLauncher(
   s: RigSnap,
@@ -106,7 +112,7 @@ export function poseLauncher(
   const drawn = Math.max(s.pull * (0.55 + 0.45 * strain), 0) + spring;
   const flex = FLEX.in * drawn;
   const bend = FLEX.back * drawn;
-  const pouch = pouchAt(s, loosed, base, d);
+  const pouch = pouchAt(s, loosed, base, d, restOf(tip));
   const tips: [P3, P3] = [
     toWorld(base, forkTip(-1, flex, bend, tip)),
     toWorld(base, forkTip(1, flex, bend, tip)),
@@ -133,17 +139,19 @@ function pouchAt(
   loosed: Loosed | null,
   base: Pick<LauncherPose, 'at' | 'scale' | 'rx' | 'ry' | 'rz'>,
   d: number,
+  rest: P3,
 ): P3 {
   if (s.pouch) {
     // It comes toward the eye as it is drawn, and shows on the painted pouch's pixel.
     const z = (DEPTHS.launcher + DEPTHS.pouchPull * s.pull) * d;
     const pulled = toSpace(s.pouch, z, d);
     const k = Math.min(1, s.pull / BAND.pickUp);
-    return mix(toWorld(base, BAND.rest), pulled, k);
+    return mix(toWorld(base, rest), pulled, k);
   }
-  if (!loosed || loosed.ms >= FEEL.snapMs) return toWorld(base, BAND.rest);
+  if (!loosed || loosed.ms >= FEEL.snapMs) return toWorld(base, rest);
   const k = damped(loosed.ms, FEEL.snapPeriodMs, FEEL.snapTauMs);
-  return toWorld(base, mix(BAND.rest, loosed.from, k));
+  const from = loosed.from ?? { ...rest, y: rest.y - BAND.tapBack, z: rest.z + BAND.tapBack };
+  return toWorld(base, mix(rest, from, k));
 }
 
 /** One side's band from its tip to the pouch: the joints of its pieces and how thick it is (own units, `scale` px a unit). */

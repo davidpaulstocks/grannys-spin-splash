@@ -54,6 +54,7 @@ def triceratops_tank(m):
     m.rod((cx + 80, 312, 66), (cx + 80, 290, 66), 5, orange, 6)
     m.part('body')
     m.bars(370, 66, 10, 20)
+    m.tied(cx - 161, 166, z=62)
     m.ammo()
     m.ball((0, 6, 0), (88, 84, 84), skin, 10, 6)
     m.puff([(x * 1.35, (y - 120) * 1.15) for x, y in out[::1]], (0, -36, -30), 18, '#9ad8b6')
@@ -86,6 +87,7 @@ def banana_blaster(m):
     m.tube(spline([(cx + 40, 382, 20, 8), (cx + 76, 372, 14, 8), (cx + 84, 330, 6, 8), (cx + 78, 292, 0, 8), (cx + 98, 270, 0, 8), (cx + 120, 286, 0, 7), (cx + 112, 306, 0, 6), (cx + 98, 298, 0, 5)], 16), '#96603a~fur', 6)
     m.part('body')
     m.cradle(366, 56)
+    m.tied(cx - 101, 32)
     m.ammo()
     m.tube(spline([(-58, -96, 0, 10), (-46, -80, 0, 17), (2, -40, 0, 38), (14, 10, 0, 43), (-14, 62, 0, 34), (-56, 92, 0, 13)], 11), lambda i, j: '#7a4a22' if i in (0, 1) else yel if j % 3 else '#fbe05c', 8)
     m.eye((8, -12, 40), 15)
@@ -320,6 +322,7 @@ def peacock_blaster(m):
         m.ball((x, 9, 10), 5, teal, 6, 4)
     m.part('body')
     m.cradle(392, 28)
+    m.tied(cx - 174, 205)
     m.ammo()
     for k in range(4):
         a = (k - 1.5) * .72

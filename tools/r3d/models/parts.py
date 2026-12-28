@@ -40,10 +40,10 @@ class Kit(Model):
         cx = self.muzzle[0]
         self.grip('bars', (cx - out, y, z), (cx + out, y, z), girth)
 
-    def tied(self, lx, ly, rx=None, ry=None):
+    def tied(self, lx, ly, rx=None, ry=None, z=0.0):
         rx = 2 * self.muzzle[0] - lx if rx is None else rx
-        self.point('tie_l', lx, ly)
-        self.point('tie_r', rx, ly if ry is None else ry)
+        self.point('tie_l', lx, ly, z)
+        self.point('tie_r', rx, ly if ry is None else ry, z)
 
     def moving(self, kind, x, y, z=0.0):
         """What is added next works, hung on this point. `kind`, or `kind_name` for a second one."""
@@ -284,6 +284,7 @@ def run():
     """Draws the launcher build-models.mjs asked for (`... -- out.glb id`) over its painting."""
     ident = sys.argv[sys.argv.index('--') + 2]
     pic = PICTURES[ident]
-    model = Kit(ident, pic['width'], (pic['seat'][0] / pic['width'], pic['seat'][1] / PIC_H))
+    model = Kit(ident, pic['width'], (pic['seat'][0] / pic['width'], pic['muzzle'] / PIC_H))
+    model.point('seat', *pic['seat'])
     _DRAWN[ident](model)
     finish(model)

@@ -43,9 +43,9 @@ function snap(pull: number, turned: number, ms: number): RigSnap {
 }
 
 async function row(id: string): Promise<void> {
-  const pic = (pictures as Record<string, { file: string; seat: number[]; archetype: string; rung: number }>)[id];
+  const pic = (pictures as Record<string, { file: string; muzzle: number; archetype: string; rung: number }>)[id];
   if (!pic) throw new Error(`no such launcher: ${id}`);
-  reach = 300 * (1 - (pic.seat[1] ?? 0) / 480);
+  reach = 300 * (1 - pic.muzzle / 480);
   const box = document.createElement('div');
   box.innerHTML = `<b>${pic.rung} ${id} (${pic.archetype})</b><img src="/${pic.file}" />`;
   document.body.append(box);
@@ -60,6 +60,7 @@ async function row(id: string): Promise<void> {
     geometry: m.body,
     ink: m.ink,
     tip: m.ties?.right ?? null,
+    seat: m.seat,
     parts: m.parts,
     hold: m.hold,
   };

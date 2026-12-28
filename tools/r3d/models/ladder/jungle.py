@@ -69,6 +69,7 @@ def vine_whipper(m):
         m.flower((cx + x, y, 34), 17, '#f58fb0', GOLD)
     m.part('body')
     m.cradle(336, 33)
+    m.tied(cx - 162, 135)
     m.ammo()
     m.ball((0, 14, 0), (82, 76, 78), leafc, 11, 7)
     for k in range(5):
@@ -146,6 +147,7 @@ def jellyfish_jet(m):
         m.tube(spline([(cx + x, 174, 26 - abs(x) * .3, r), (cx + x * .8 - 8, 240, 36, r), (cx + x * .9 + 8, 310, 30, r * .9), (cx + x - 6 + dx * .5, 370, 24, r * .7), (cx + x + dx, y1, 18, 3)], 10), arm if k % 2 else bell_lt, 6, .7)
     m.part('body')
     m.cradle(300, 48)
+    m.tied(cx - 136, 38)
     m.ammo()
     m.lathe(0, [(-92, 0), (-84, 42), (-56, 76), (-14, 92), (10, 88), (4, 60), (4, 0)], lambda i, j: bell_lt if i < 1 or j % 3 == 0 else bell, 13)
     for k in range(5):
