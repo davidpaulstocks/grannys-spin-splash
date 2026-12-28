@@ -1,0 +1,30 @@
+{
+  "profile": "phone-low",
+  "arm": "off",
+  "url": "http://localhost:5290/?verb=carnival",
+  "when": "2026-12-28T15:34:24.380Z",
+  "viewport": {
+    "w": 414,
+    "h": 896,
+    "deviceScale": 1.25,
+    "cpuThrottle": 6,
+    "touch": true
+  },
+  "note": "CPU throttling does not slow the GPU process: CPU and draw-call numbers, not phone fill-rate.",
+  "seconds": 21.3,
+  "pulls": 18,
+  "frames": 471,
+  "frameMs": {
+    "median": 33.4,
+    "p95": 83.3,
+    "max": 799.9
+  },
+  "shareOver33ms": 0.9321,
+  "jsHeapMB": 136.1,
+  "phaserCpuMs": {
+    "update": 7.5,
+    "render": 2.7
+  },
+  "overlay": null,
+  "errors": []
+}
