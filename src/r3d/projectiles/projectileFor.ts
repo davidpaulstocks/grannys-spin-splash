@@ -1,0 +1,27 @@
+/**
+ * The 3D shots, for the integrator. One call: `projectileFor(archetype)`.
+ *
+ *   const batch = projectileFor('bomb').create(scene, LOW_POWER);
+ * and each frame, in place of `Bomb3d`:
+ *   batch.begin(dtS); for each bolt batch.shot({ id, at, r, dir }, d); batch.end();
+ * with `at` from `bombAt`. In the frame the game's own impact plays, `batch.land(id, at, r)`: the bits
+ * fly toward the eye for under half a second while the painted splash carries on. Two launchers that
+ * share a shot (`spec.id`) can share a batch.
+ */
+
+import type { Scene } from 'three';
+
+import type { LauncherId } from '../../scenes/carnival/launchers/launcher.types';
+import { PROJECTILES, PROJECTILE_BY_LAUNCHER } from './projectile.data';
+import type { ProjectileSpec } from './projectile.types';
+import { ProjectileBatch } from './ProjectileBatch';
+
+export interface Projectile {
+  readonly spec: ProjectileSpec;
+  create(scene: Scene, lowPower: boolean): ProjectileBatch;
+}
+
+export function projectileFor(archetype: LauncherId): Projectile {
+  const spec = PROJECTILES[PROJECTILE_BY_LAUNCHER[archetype]];
+  return { spec, create: (scene, lowPower) => new ProjectileBatch(spec, scene, lowPower) };
+}
