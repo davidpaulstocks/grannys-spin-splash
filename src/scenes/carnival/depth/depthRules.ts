@@ -1,6 +1,7 @@
-/** Pure rules of the depth stage (unit-tested): the deal, the sizes, the shadows, the tumble, the backdrop's slide. */
+/** Pure rules of the depth stage (unit-tested): the deal, the sizes, the tumble, the backdrop's slide. */
 
-import { BODY, DEPTH_SHARE, LAYERS, SHADOW, SIZE, TUMBLE } from './depth.data';
+import { BODY, DEPTH_SHARE, LAYERS, SIZE, TUMBLE } from './depth.data';
+import type { Field } from './shadowRules';
 
 export type DepthArm = 'off' | 'on';
 
@@ -20,11 +21,6 @@ export function resolveDepthArm(
 
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 const mix = (a: number, b: number, k: number): number => a + (b - a) * k;
-
-export interface Field {
-  readonly top: number;
-  readonly bottom: number;
-}
 
 /** 0 at the top of the field (far), 1 at its bottom line (near). */
 export function nearness(y: number, f: Field): number {
@@ -54,30 +50,6 @@ export function bodyLook(vx: number, vy: number, ageS: number, phase: number): B
 export function tumbleWidth(t: number): number {
   const c = Math.cos(t * TUMBLE.hz * Math.PI * 2);
   return TUMBLE.thinnest + (1 - TUMBLE.thinnest) * c * c;
-}
-
-/** How much of the shadow on the wall behind is left at height `y`: the top of the wall is mostly sky. */
-export function wallShadowShare(y: number, f: Field): number {
-  return mix(SHADOW.skyAlpha, 1, Math.min(1, nearness(y, f) * 2.5));
-}
-
-export interface FloorShadow {
-  readonly y: number;
-  readonly width: number;
-  readonly height: number;
-  readonly alpha: number;
-}
-
-/** The shadow on the floor under a body of `size` at height `y`: small and faint when it is high up. */
-export function floorShadow(y: number, size: number, f: Field): FloorShadow {
-  const n = nearness(y, f);
-  const width = size * SHADOW.floor.wide * mix(SHADOW.highWide, 1, n);
-  return {
-    y: Math.max(f.bottom + SHADOW.floorBelow, y + size * 0.5),
-    width,
-    height: width * SHADOW.floor.tall,
-    alpha: SHADOW.floor.alpha * mix(SHADOW.highAlpha, 1, n * n),
-  };
 }
 
 export interface Lean {
