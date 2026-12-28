@@ -9,6 +9,7 @@ import Phaser from 'phaser';
 
 import { TEST_LINKS_ENABLED } from '../../../systems/testSave';
 import type { Hittable } from '../controls/fire.types';
+import { withMoments } from '../moments/momentSeam';
 import type { ScenePieces } from '../sceneHosts';
 import { chestSeam } from '../chest/chestSeam';
 import { lessonPackOut } from '../charge/packGuard';
@@ -24,7 +25,7 @@ let active: SurpriseDirector | null = null;
 
 /** What the blaster may hit: `base` with the golden creature and the surprise alive. */
 export function withExtras(base: Hittable[]): Hittable[] {
-  const withG = withGolden(base);
+  const withG = withGolden(withMoments(base));
   const extra = active?.hittables();
   return extra && extra.length > 0 ? [...withG, ...extra] : withG;
 }
