@@ -10,6 +10,7 @@
 import type Phaser from 'phaser';
 
 import { activeJeopardy } from '../scenes/carnival/jeopardy/jeopardyRuntime';
+import { diveToShoot, noteHold, traceOf } from './pftGateNotes';
 import {
   CASUAL,
   CHILD,
@@ -27,7 +28,7 @@ const DRAW_EVERY = 6;
 const PLAY_X = [0.12, 0.88] as const;
 const PLAY_Y = [0.2, 0.6] as const;
 
-interface AnyScene extends Phaser.Scene {
+export interface AnyScene extends Phaser.Scene {
   _placeId?: string;
   _field?: { list: { alive: boolean; solid: boolean; x: number; y: number }[] };
   _boss?: { weakNow(): { x: number; y: number }; hp: number; maxHp: number } | null;
@@ -205,6 +206,7 @@ export function startGate(o: GateOptions): GateLog {
       const k = observe(scene, t / 1000);
       log.ticks.push(k);
       note(log, prev, k);
+      noteHold(log, k.t);
       prev = k;
       if (scene && !k.loading && wantsThrow(profile, t, lastThrow) && !paused(profile, t)) {
         lastThrow = t;
@@ -232,26 +234,6 @@ export function startGate(o: GateOptions): GateLog {
   return log;
 }
 
-/** One trace line: gold, mode, the boss's state and the buy card. */
-function traceOf(log: GateLog, scene: AnyScene, t: number): void {
-  try {
-    const d = scene.debug?.().state() ?? {};
-    const boss = d.boss as { state?: string } | null | undefined;
-    const ctaHook = (window as unknown as { __ctaDebug?: () => { id: string | null; shown: boolean } })
-      .__ctaDebug;
-    const c = ctaHook?.();
-    log.trace.push({
-      t,
-      gold: Math.round(Number(d.gold ?? 0)),
-      mode: String(d.mode ?? ''),
-      boss: boss?.state ?? '-',
-      cta: c ? `${c.shown ? 'shown' : 'hidden'}:${c.id ?? '-'}` : 'none',
-    });
-  } catch {
-    /* the scene is between worlds */
-  }
-}
-
 function pickAim(
   scene: AnyScene,
   rand: () => number,
@@ -260,6 +242,8 @@ function pickAim(
   const w = scene.scale.width;
   const h = scene.scale.height;
   if (rand() < onTarget) {
+    const dive = diveToShoot();
+    if (dive) return { ...dive, onTarget: true };
     const boss = scene._boss;
     if (boss) {
       const p = boss.weakNow();

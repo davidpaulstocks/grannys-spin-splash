@@ -21,6 +21,7 @@ import { coinsCanBeLost } from './jeopardy/jeopardyRules';
 import { activeJeopardy } from './jeopardy/jeopardyRuntime';
 import { waterSound } from '../../audio/WaterSound';
 import { THIEF_ESCAPE_WORDS } from './reactions.data';
+import { noteEscaper } from './hold/holdState';
 import type { HitCtx } from './CarnivalHits';
 
 const pick = <T>(xs: readonly T[]): T => xs[Math.floor(Math.random() * xs.length)] as T;
@@ -52,6 +53,7 @@ export class CarnivalLosses {
 
   /** A target left the wall alive. A thief gets away with it, comically. */
   escaped(t: CarnivalTarget): void {
+    noteEscaper(t);
     if (t.loot > 0) {
       this._c.fx.float(
         Math.min(view.right - 80, Math.max(view.left + 80, t.x)),

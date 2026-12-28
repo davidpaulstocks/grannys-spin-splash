@@ -1,17 +1,16 @@
 /**
  * The Breakthrough session meter: one object per page (see `breakthroughSession`) that is fed every frame and reports the arms
- * once, the survival marks, the audio probe and the first input. Phaser-free; a scene hook feeds it.
+ * once, the survival marks, who is playing (`funnelEnv.ts`) and the first input. Phaser-free; a scene hook feeds it.
  */
 
 import { audioBus } from '../audio/AudioBus';
 import { AliveMarks } from './aliveMarks';
-import { AudioProbe } from './audioProbe';
 import { installArmsReadout } from './btFactors';
+import { EnvMarks } from './funnelEnv';
 import { installLeaveMarker } from './phaseWatch';
 import {
   aliveMark,
   leaveMark,
-  audioState,
   firstInput,
   reportBreakthroughArms,
   type InputKind,
@@ -22,7 +21,7 @@ export const MAX_FRAME_MS = 1000;
 
 export class BreakthroughSession {
   private readonly _alive = new AliveMarks();
-  private readonly _probe = new AudioProbe();
+  private readonly _env = new EnvMarks();
   private _input = false;
 
   constructor() {
@@ -35,8 +34,7 @@ export class BreakthroughSession {
   frame(deltaMs: number, live: boolean): void {
     const dt = Math.min(deltaMs, MAX_FRAME_MS);
     for (const mark of this._alive.advance(dt, live)) aliveMark(mark);
-    const heard = this._probe.advance(dt, live, () => audioBus.context?.state);
-    if (heard) audioState(heard);
+    this._env.frame(dt, () => audioBus.context?.state);
   }
 
   /** Live play time of the whole session so far, ms (survives scene restarts). */
@@ -46,6 +44,7 @@ export class BreakthroughSession {
 
   /** The first input of the session, once. */
   input(kind: InputKind): void {
+    if (kind !== 'move') this._env.press();
     if (this._input) return;
     this._input = true;
     firstInput(kind);

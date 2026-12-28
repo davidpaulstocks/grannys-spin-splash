@@ -6,6 +6,7 @@ import type { Hittable } from '../controls/fire.types';
 import type { TargetField } from '../TargetField';
 import { jeopOn } from '../jeopardy/jeopardyArm';
 import { TEST_LINKS_ENABLED } from '../../../systems/testSave';
+import { holdOn } from '../hold/holdState';
 import { setShooterCalm } from './shooterCalm';
 import { ShooterDirector } from './ShooterDirector';
 import { SHOOTERS_ON } from './shooters.data';
@@ -24,7 +25,7 @@ export function activeShooters(): ShooterDirector | null {
 }
 
 export function attachShooters(scene: Phaser.Scene): void {
-  if (!SHOOTERS_ON || !jeopOn()) return;
+  if (!SHOOTERS_ON || !jeopOn() || holdOn()) return;
   const field = (): TargetField => (scene as unknown as { _field: TargetField })._field;
   const director = new ShooterDirector(scene, field);
   active = director;

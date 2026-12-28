@@ -1,5 +1,7 @@
 /** The knock-out's flow (pure, unit-tested): the splat, the card with its countdown, the retry and the one rewarded revive. */
 
+import { KO_RETRY_MS } from '../hold/hold.data';
+import { holdOn } from '../hold/holdState';
 import { KNOCK_OUT } from './jeopardy.data';
 
 export type KoPhase = 'none' | 'splat' | 'card' | 'ad';
@@ -20,6 +22,9 @@ export function koStart(): KoState {
   return { phase: 'splat', ms: 0, touched: false };
 }
 
+/** How long the card waits before its retry presses itself, ms. */
+export const autoRetryMs = (): number => (holdOn() ? KO_RETRY_MS : KNOCK_OUT.autoRetryMs);
+
 /** Steps the flow; returns `'retry'` on the frame the countdown ends by itself. */
 export function koTick(s: KoState, dtMs: number): KoOutcome {
   if (s.phase === 'none' || s.phase === 'ad') return null;
@@ -29,13 +34,13 @@ export function koTick(s: KoState, dtMs: number): KoOutcome {
     s.ms = 0;
     return null;
   }
-  if (s.phase === 'card' && !s.touched && s.ms >= KNOCK_OUT.autoRetryMs) return 'retry';
+  if (s.phase === 'card' && !s.touched && s.ms >= autoRetryMs()) return 'retry';
   return null;
 }
 
 /** Share of the countdown still to run, 1 to 0 (1 while it is off). */
 export function koCountdownLeft(s: KoState): number {
-  return s.phase !== 'card' || s.touched ? 1 : Math.max(0, 1 - s.ms / KNOCK_OUT.autoRetryMs);
+  return s.phase !== 'card' || s.touched ? 1 : Math.max(0, 1 - s.ms / autoRetryMs());
 }
 
 /** The retry pressed: only while the card is up (or the video was not shown and the card is back). */
