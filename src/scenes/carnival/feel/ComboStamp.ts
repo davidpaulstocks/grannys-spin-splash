@@ -11,6 +11,7 @@ import { BAKED_SCALE, bakeGraphics } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
 import { textStyle } from '../../../utils/typography';
 import { view } from '../../../utils/view';
+import { hudLean } from '../hud/hudLeanState';
 import { first10Live } from '../first10/first10State';
 import { levelBadgeUp, setStampUp } from '../level/levelBadgeGate';
 import { playBottom } from '../playArea';
@@ -75,8 +76,13 @@ export class ComboStamp {
       .setScale(0)
       .setAlpha(1)
       .setAngle(-20)
-      .setVisible(true);
-    this._num.setText(String(count)).setPosition(px, py).setScale(0).setAlpha(1).setVisible(true);
+      .setVisible(!hudLean());
+    this._num
+      .setText(String(count))
+      .setPosition(px, py)
+      .setScale(0)
+      .setAlpha(1)
+      .setVisible(!hudLean());
     s.tweens.add({
       targets: this._burst,
       scale: k,

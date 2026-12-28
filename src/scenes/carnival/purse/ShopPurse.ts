@@ -20,6 +20,8 @@ import { view } from '../../../utils/view';
 import type { ExtrasHost } from '../CarnivalExtras';
 import { bakeCarnivalCoins } from '../coins/carnCoinArt';
 import { launcherLayout, purseLayout } from '../hud/hudLayout';
+import { hudLean } from '../hud/hudLeanState';
+import { coinHome, hideRow } from '../hud/leanPurse';
 import type { LauncherPrize } from '../prize/LauncherPrize';
 import { shopNextLauncher } from '../shop/shopNext';
 import { LADDER, priceOf } from '../shop/launcherEconomy';
@@ -122,10 +124,9 @@ export class ShopPurse implements PurseLink {
     scene.events.on(Phaser.Scenes.Events.UPDATE, this._tick);
   }
 
-  /** The money bag's middle: every coin flies here, and coins taken leave from here. */
+  /** The money bag's middle (the bar's start in the lean HUD): coins fly here and leave from here. */
   point(): { x: number; y: number } {
-    const p = purseLayout(view);
-    return { x: p.bagX, y: p.y };
+    return coinHome(view);
   }
 
   barShare(fill: number, price: number): number {
@@ -182,6 +183,7 @@ export class ShopPurse implements PurseLink {
     this._price = next ? priceOf(next, view.portrait) : 0;
     this._count(dtMs);
     this._paint(dtMs);
+    if (hudLean()) hideRow([this._bag, ...this._peek, this._num.box, this._tag.box], this._chest);
   }
 
   /** The shown number: it rolls down through a spend, else eases toward the gold held. */
@@ -259,7 +261,7 @@ export class ShopPurse implements PurseLink {
     // Bank and price reading the same figure say it once: the price tag keeps it.
     if (this._tag.box.visible && moneyText(this._shown) === moneyText(this._price))
       this._num.box.setVisible(false);
-    if (ready && !s && (this._glintIn -= dtMs) <= 0) {
+    if (ready && !s && !hudLean() && (this._glintIn -= dtMs) <= 0) {
       this._glintIn = PURSE.glintMs;
       const a = Math.random() * Math.PI * 2;
       this._glints.put(p.bagX + Math.cos(a) * 30, p.y + Math.sin(a) * 26, 1.2, 420);

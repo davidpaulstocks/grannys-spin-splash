@@ -22,6 +22,8 @@ import { comboRun } from '../feel/feelSong';
 import { runCameo } from './friendCameo';
 import { MILESTONE_PAY, SURPRISE_PAY } from './pulse.data';
 import { PULSE_ART, glyphKey, type Glyph } from './pulseArt';
+import { hudLean } from '../hud/hudLeanState';
+import { COLOUR } from '../../../utils/colour';
 
 type Img = Phaser.GameObjects.Image;
 const WATER = 0x7fd0ff;
@@ -81,6 +83,7 @@ export class Gifts {
 
   /** The pictogram for what was won, in a little cloud, rising from (x, y). */
   show(glyph: Glyph, x: number, y: number, key?: string): void {
+    if (hudLean()) return this._p().fx().ring(x, y, 1.3, COLOUR.sunnyGold);
     const slot = this._bubbles[this._bubbleNext++ % this._bubbles.length];
     if (!slot) return;
     const s = this._scene;

@@ -25,6 +25,7 @@ import { StickerStage } from './StickerStage';
 import { stageTaken } from './stageTaken';
 import { ToastPicker, toastById } from './toastPool';
 import type { Toast } from './toastPool.data';
+import { hudLean } from '../../hud/hudLeanState';
 
 /** The session's first chain of three has had its sticker (once a session). */
 let chainSeen = false;
@@ -197,7 +198,8 @@ export class Stickers {
       this._picker.shown(forced);
       this._forced = null;
     }
-    this._stage.show(kind, toast, at, this._home(kind), this._counts[kind] ?? 0);
+    if (hudLean()) this._landed(kind);
+    else this._stage.show(kind, toast, at, this._home(kind), this._counts[kind] ?? 0);
     this.shown.push(kind);
     this.toasts.push(toast.id);
     stickerNote(kind === 'stone' || kind === 'wow' ? Math.min(8, this._waves) : NOTE[kind]);

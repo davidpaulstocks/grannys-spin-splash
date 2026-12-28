@@ -17,10 +17,11 @@ import * as fv from '../../src/systems/funnelVerb';
 import * as fr from '../../src/systems/funnelRoad';
 import * as frush from '../../src/scenes/carnival/rush/rushFunnel';
 import * as fh from '../../src/scenes/carnival/hold/holdFunnel';
+import * as fhud from '../../src/scenes/carnival/hud/hudLeanFunnel';
 import { HOLD_ALIVE_MARKS_S } from '../../src/scenes/carnival/hold/hold.data';
 import { ALIVE_MARKS_S } from '../../src/systems/aliveMarks';
 import { pickSettled, resetPickFunnel } from '../../src/scenes/carnival/pick/pickFunnel';
-import { PHASES } from '../../src/systems/phaseWatch';
+import { PHASES, STILL_PHASES } from '../../src/systems/phaseWatch';
 import * as fl from '../../src/scenes/carnival/level/levelFunnel';
 import { chestEvent, resetChestFunnel } from '../../src/scenes/carnival/chest/chestFunnel';
 import { chargeHeld, resetChargeFunnel } from '../../src/scenes/carnival/charge/chargeFunnel';
@@ -53,7 +54,7 @@ function roadFunnelCalls(): void {
   fr.bandCompleted();
 }
 
-/** Every RUSH event name there is (5): the two tagged survival marks for each arm, the first heart lost to a wave bomb. */
+/** Every RUSH event name: all retired while it is off, so these add nothing. */
 function rushFunnelCalls(): void {
   frush.resetRushFunnel();
   for (const arm of ['on', 'off'] as const) for (const s of [60, 180]) frush.rushAlive(arm, s);
@@ -69,6 +70,15 @@ function holdFunnelCalls(): void {
   for (const o of ['portrait', 'landscape']) measure('env', 'orient', o);
   for (const d of ['phone', 'tablet', 'desktop']) measure('env', 'device', d);
   for (const h of ['on', 'off']) measure('env', 'sound', h);
+}
+
+/** The HUD arm's names (3): lean sessions, and each arm's 60 s mark. */
+function hudFunnelCalls(): void {
+  fhud.resetHudFunnel();
+  for (const arm of ['lean', 'full'] as const) {
+    fhud.hudDealt(arm);
+    fhud.hudAlive(arm);
+  }
 }
 
 /** The per-world funnel: four buckets of start, complete and fail, and the first world's waves and bosses. */
@@ -98,10 +108,9 @@ function levelFunnelCalls(): void {
 
 /** The PFT pass plan's session names: still, leave and lend. */
 function sessionMarkCalls(): void {
-  for (const ph of PHASES) {
-    fb.stillMark(ph);
-    fb.leaveMark(ph);
-  }
+  // Only these phases can ever be named still (`StillWatch`); every phase can be left.
+  for (const ph of STILL_PHASES) fb.stillMark(ph);
+  for (const ph of PHASES) fb.leaveMark(ph);
   fb.lendEvent('start');
   fb.lendEvent('complete');
   resetPickFunnel();
@@ -177,6 +186,7 @@ describe('the event names', () => {
     rushFunnelCalls();
     levelFunnelCalls();
     holdFunnelCalls();
+    hudFunnelCalls();
     sessionMarkCalls();
     const names = new Set((measure.mock.calls as string[][]).map((c) => c.join('/')));
     // Each armOf deals once per factor, so the tagged arms of the other side are counted by hand.

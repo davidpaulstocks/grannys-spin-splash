@@ -19,6 +19,7 @@ import { LevelGiftRow } from './LevelGiftRow';
 import { giftKey } from './levelIconArt';
 import { levelBarLayout, segmentHeight, segmentSpans, type LevelBarLayout } from './levelLayout';
 import { giftOf } from './levelRules';
+import { hudLean } from '../hud/hudLeanState';
 
 const D = LEVEL_BAR.depth;
 /** How quickly the shown fill catches up with the real one, a share a second. */
@@ -44,7 +45,7 @@ export class LevelHud {
   private _level = 0;
   private _shown = 0;
   private _lit = 0;
-  private _alpha = 1;
+  private _alpha = hudLean() ? 0 : 1;
   private _t = 0;
   private _resetMs = 0;
   /** The numeral's resting scale (a long number is shrunk to fit the badge). */
@@ -190,7 +191,8 @@ export class LevelHud {
       ease: 'Quad.easeOut',
       onComplete: () => f.setScale(BAKED_SCALE),
     });
-    if (this._alpha > 0.5) this.onStep?.(i);
+    if (this._alpha <= 0.5) return;
+    this.onStep?.(i);
     if (lightFx()) return;
     const key = sparkKey(s);
     for (const dir of [-1, 1]) {

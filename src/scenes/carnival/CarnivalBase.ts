@@ -52,6 +52,7 @@ import { rigKindFor } from '../show/rig/rigRules';
 import { gateConcertArt } from '../concert/concertGate';
 import { BreakthroughSession } from '../../systems/btSession';
 import { attachBreakthrough } from './btHook';
+import { hudArm } from './hud/hudLeanArm';
 import * as poki from '../../poki';
 import { beginPlay } from './carnivalPlay';
 import { bankedGold } from './shop/bank';
@@ -124,6 +125,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
 
   protected _build(): void {
     bakeCarnivalArt(this);
+    hudArm(); // dealt before anything asks where the HUD stands
     drawWorldBackground(this, this._placeId);
     this._bounds = {
       left: view.left,

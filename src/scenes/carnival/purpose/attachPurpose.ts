@@ -14,6 +14,7 @@ import type { CageController } from '../CageController';
 import type { CarnivalFx } from '../CarnivalFx';
 import type { CarnivalFire } from '../CarnivalFire';
 import type { CarnivalState } from '../carnivalState';
+import { hudLean } from '../hud/hudLeanState';
 import type { WrapUp } from '../win/wrapUp';
 import { CagePips } from './CagePips';
 import { PURPOSE_ON } from './purpose.data';
@@ -39,7 +40,7 @@ export function attachPurpose(scene: Phaser.Scene): void {
   if (!s._fx || !s.state) return;
   const ended = (): boolean => s.state.mode === 'results' || !s._arc?.isCaged;
   const away = (): boolean =>
-    cageHeld(scene) || ended() || (s._cage?.active ?? false) || s._boss !== null;
+    hudLean() || cageHeld(scene) || ended() || (s._cage?.active ?? false) || s._boss !== null;
   const peek = new VillainPeek(scene, s._placeId, s.state.round);
   const pips = new CagePips(
     scene,
@@ -48,7 +49,7 @@ export function attachPurpose(scene: Phaser.Scene): void {
       centre: () => (s._arc?.isCaged ? s._arc.cageCentre() : null),
       broken: () => s._arc?.broken ?? 0,
       finaleBurst: () => s._cage?.bursting ?? false,
-      away: () => cageHeld(scene) || ended() || (s._cage?.active ?? false),
+      away: () => hudLean() || cageHeld(scene) || ended() || (s._cage?.active ?? false),
     },
     () => peek.show('upset'),
   );

@@ -12,12 +12,12 @@ import {
   STRIKES,
   handOf,
   restTurn,
-  roamPose,
   strikePose,
   windupPose,
   type BodyPose,
   type BossStage,
 } from './bossMoveRules';
+import { roamOn } from '../../hud/leanField';
 
 type Mode = 'roam' | 'windup' | 'strike' | 'recover';
 
@@ -55,7 +55,7 @@ export class BossMoves {
   ) {
     this._size0 = _t.size;
     this._scale0 = _t.baseScale;
-    this._pose = roamPose(_roam, 0, this._stageNow());
+    this._pose = roamOn(_roam, 0, this._stageNow());
   }
 
   private _stageNow(): BossStage {
@@ -110,7 +110,7 @@ export class BossMoves {
     this._ms += dt * 1000;
     if (this._mode === 'roam') {
       this._roamT += dt * pace;
-      this._pose = roamPose(this._roam, this._roamT, s);
+      this._pose = roamOn(this._roam, this._roamT, s);
     } else if (this._mode === 'windup') {
       const w = Math.min(1, this._ms / this._windMs);
       this._pose = windupPose(this._strike, w, this._from, this._dir, s);
@@ -131,7 +131,7 @@ export class BossMoves {
       this._roamT += dt * pace;
       const k = smooth(this._ms / t.recoverMs);
       const a = this._end ?? this._pose;
-      const b = roamPose(this._roam, this._roamT, s);
+      const b = roamOn(this._roam, this._roamT, s);
       const rest = restTurn(a.rot);
       this._pose = {
         x: a.x + (b.x - a.x) * k,
