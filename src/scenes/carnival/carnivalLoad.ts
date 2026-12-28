@@ -29,6 +29,7 @@ import { placeIndexOf } from './rails/railIcons';
 import { swoopCast } from './rails/swoopCast';
 import { queueSeamArt } from './seam/seamLoad';
 import { queueSetPieceArt } from './setpiece/setPieceTargets';
+import { queueStandIns } from './standins/standInPictures';
 import { queuePlaceCastArt } from './waves/placeCastTargets';
 import { themeFor } from './waves/waveRules';
 import {
@@ -94,6 +95,7 @@ export function queueCarnivalArt(scene: Phaser.Scene, placeId: string, gun: GunD
   queueCarnivalFirstArt(scene, placeId, gun);
   queueSeamArt(scene);
   queueSetPieceArt(scene, placeId);
+  queueStandIns(scene);
   queuePadlockBreak(scene);
   // The cage's old padlock picture (the stand-in if the premium one failed, and the villain-got-away card's).
   for (const p of CAGE_PICTURES.slice(2)) queuePicture(scene, p.key, p.path);

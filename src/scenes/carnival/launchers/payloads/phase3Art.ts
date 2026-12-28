@@ -8,6 +8,7 @@
 import type Phaser from 'phaser';
 
 import { bakeGraphics, bakeGraphicsRect } from '../../../../utils/bake';
+import { paintPayloads } from '../../standins/paintedPayloads';
 import { COLOUR } from '../../../../utils/colour';
 
 export const P3_ART = {
@@ -44,6 +45,11 @@ const ICE = 0xbfe6ff;
 /** Bakes every phase-3 picture (each only once). */
 export function bakePhase3Art(scene: Phaser.Scene): void {
   const s = P3_SIZE;
+  paintPayloads(
+    scene,
+    { key: P3_ART.cloud, w: s.cloudW, h: s.cloudH },
+    { key: P3_ART.crest, w: s.crestW, h: s.crestH },
+  );
   bakeGraphicsRect(scene, P3_ART.cloud, s.cloudW / 2 + 4, s.cloudH / 2 + 4, (g) => {
     const puffs: readonly [number, number, number][] = [
       [-40, 8, 26],

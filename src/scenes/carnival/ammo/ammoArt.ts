@@ -10,6 +10,7 @@ import { bakeGraphics, bakeGraphicsRect } from '../../../utils/bake';
 import { COLOUR, shade } from '../../../utils/colour';
 import { queuePicture } from '../../../utils/onDemandArt';
 import { BOMB_ART } from '../bossBombArt';
+import { paintAmmoHalo, paintHeat } from '../standins/paintedLight';
 import type { AmmoDef, BitId } from './ammo.types';
 import { ammoFor } from './bossAmmo.data';
 
@@ -124,6 +125,7 @@ export function ammoArtBakes(scene: Phaser.Scene): (() => void)[] {
 }
 
 function bakeAmmoGlows(scene: Phaser.Scene): void {
+  paintAmmoHalo(scene, AMMO_ART.halo, HALO_R);
   bakeGraphics(scene, AMMO_ART.halo, HALO_R, (g) => {
     for (let i = 8; i >= 1; i--) g.fillStyle(WHITE, 0.1).fillCircle(0, 0, (HALO_R * i) / 8);
     g.lineStyle(5, WHITE, 0.9).strokeCircle(0, 0, HALO_R * 0.72);
@@ -135,6 +137,7 @@ function bakeAmmoGlows(scene: Phaser.Scene): void {
 }
 
 function bakeHeat(scene: Phaser.Scene, key: string, colour: number, edge: number): void {
+  paintHeat(scene, key, { w: HEAT_W, h: HEAT_H, deep: HEAT_STEPS * HEAT_BAND }, colour, edge);
   bakeGraphicsRect(scene, key, HEAT_W, HEAT_H, (g) => {
     for (let i = 0; i < HEAT_STEPS; i++) {
       const inset = i * HEAT_BAND;

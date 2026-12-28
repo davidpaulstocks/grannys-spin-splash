@@ -5,6 +5,8 @@ import type Phaser from 'phaser';
 import { bakeGraphics } from '../../utils/bake';
 import { COLOUR, shade } from '../../utils/colour';
 import { bakeBombArt } from './bossBombArt';
+import { paintGlowAndVignette } from './standins/paintedLight';
+import { paintSplash } from './standins/paintedWater';
 
 export const ART = {
   droplet: 'carn_droplet',
@@ -37,6 +39,7 @@ const HALO_R = 100;
 
 /** Bakes every shape (idempotent). */
 export function bakeCarnivalArt(scene: Phaser.Scene): void {
+  paintSplash(scene, { key: ART.droplet, r: DROPLET_R }, RING_R);
   bakeGraphics(scene, ART.droplet, DROPLET_R + 2, (g) => {
     g.fillStyle(COLOUR.ink, 0.9).fillCircle(0, 0, DROPLET_R + 1);
     g.fillStyle(0xffffff, 1).fillCircle(0, 0, DROPLET_R - 1);
@@ -108,6 +111,7 @@ export function bakeCarnivalArt(scene: Phaser.Scene): void {
     }
     g.fillStyle(0xffffff, 0.6).fillCircle(0, 0, HALO_R * 0.5);
   });
+  paintGlowAndVignette(scene, { key: ART.glow, r: 120 }, { key: ART.vignette, r: 320 });
   bakeGraphics(scene, ART.vignette, 320, (g) => {
     const bands = 12;
     for (let i = 0; i < bands; i++) {

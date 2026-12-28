@@ -4,6 +4,7 @@ import type Phaser from 'phaser';
 
 import { bakeGraphics } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
+import { paintStandIns } from '../standins/standInPictures';
 import { BALLOON_KEY, PARADE, PINATA, PINATA_KEY } from '../bigmoment/bigMoment.data';
 
 export const SWOOSH_KEY = 'sp-swoosh';
@@ -85,4 +86,5 @@ export function bakeSetPieceArt(scene: Phaser.Scene): void {
   bakeGraphics(scene, SWOOSH_KEY, SWOOSH_HALF, drawSwoosh);
   bakeGraphics(scene, BALLOON_KEY, PARADE.sizePx * 0.6, drawBalloon);
   bakeGraphics(scene, PINATA_KEY, PINATA.sizePx * 0.55, drawPinata);
+  paintStandIns(scene);
 }
