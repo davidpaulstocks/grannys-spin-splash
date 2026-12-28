@@ -9,6 +9,7 @@ import {
   FULL_PARTS,
   LAYERS,
   LIGHT_PARTS,
+  FLOORED,
   SHADOW,
   SIZE,
   TUMBLE,
@@ -22,7 +23,6 @@ import {
 import {
   bodyLook,
   dealDepth,
-  floorShadow,
   leanFor,
   nearness,
   resolveDepthArm,
@@ -31,6 +31,8 @@ import {
   spareScale,
   tumbleWidth,
 } from '../../src/scenes/carnival/depth/depthRules';
+import { contactShadow, haloFor, hasFloor } from '../../src/scenes/carnival/depth/shadowRules';
+import { WORLD_DEFS } from '../../src/entities/world/world.data';
 import { tripLightFx } from '../../src/systems/lightFx';
 
 const field = { top: 100, bottom: 600 };
@@ -92,12 +94,49 @@ describe('the looks', () => {
       expect(tumbleWidth(t)).toBeGreaterThanOrEqual(TUMBLE.thinnest);
     expect(tumbleWidth(0)).toBe(1);
   });
-  it('shrinks and fades the floor shadow with height', () => {
-    const high = floorShadow(120, 100, field);
-    const low = floorShadow(590, 100, field);
-    expect(high.width).toBeLessThan(low.width);
-    expect(high.alpha).toBeLessThan(low.alpha);
-    expect(high.y).toBe(field.bottom + SHADOW.floorBelow);
+});
+
+describe('the shadows', () => {
+  const sizes = [74, 120, 200, 520];
+  it('keep close to the body, down and right of it', () => {
+    for (const size of sizes) {
+      const h = haloFor(350, size, field);
+      expect(h.dx).toBeGreaterThan(0);
+      expect(h.dy).toBeGreaterThan(0);
+      expect(Math.hypot(h.dx, h.dy)).toBeLessThanOrEqual(SHADOW.haloOffset.max * 1.25);
+      expect(Math.hypot(h.dx, h.dy)).toBeLessThan(size * 0.12);
+      expect(h.alpha).toBeCloseTo(SHADOW.haloAlpha);
+    }
+  });
+  it('give a boss a darker one, still close', () => {
+    const b = haloFor(300, 374, field, true);
+    expect(b.alpha).toBeGreaterThan(SHADOW.haloAlpha);
+    expect(Math.hypot(b.dx, b.dy)).toBeLessThan(374 * 0.12);
+  });
+  it('are not drawn in the sky or in the band of the blaster', () => {
+    expect(haloFor(field.top, 120, field).alpha).toBe(0);
+    expect(haloFor(field.bottom, 120, field).alpha).toBe(0);
+    expect(haloFor(field.bottom + 200, 120, field).alpha).toBe(0);
+    expect(contactShadow(field.bottom + 1, 120, field)).toBeNull();
+  });
+  it('touch the feet only of a body on the floor, and are gone half a body above it', () => {
+    for (const size of sizes) {
+      const down = contactShadow(field.bottom - size / 2, size, field);
+      expect(down?.alpha).toBeCloseTo(SHADOW.contact.alpha);
+      expect(contactShadow(field.bottom - size, size, field)).toBeNull();
+      for (let y = field.top; y <= field.bottom; y += 5) {
+        const c = contactShadow(y, size, field);
+        if (!c) continue;
+        expect(c.y + c.height / 2).toBeLessThanOrEqual(field.bottom);
+        expect(c.y - y).toBeLessThanOrEqual(size);
+      }
+    }
+  });
+  it('fall on a floor only where one is painted at the play line', () => {
+    expect(hasFloor('stadium', true)).toBe(false);
+    expect(hasFloor('bowling', true)).toBe(true);
+    const ids: string[] = WORLD_DEFS.map((w) => w.id);
+    for (const id of [...FLOORED.tall, ...FLOORED.wide]) expect(ids).toContain(id);
   });
 });
 

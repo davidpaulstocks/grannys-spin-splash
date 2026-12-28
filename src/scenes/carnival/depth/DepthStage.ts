@@ -6,23 +6,23 @@
 
 import Phaser from 'phaser';
 
-import { BAKED_SCALE, bakeGraphics } from '../../../utils/bake';
 import { view } from '../../../utils/view';
 import type { CarnivalFire } from '../CarnivalFire';
 import type { CarnivalTarget } from '../CarnivalTarget';
 import type { TargetField } from '../TargetField';
 import { BackdropLayers, findBackdrop } from './backdropLayers';
-import { BODY, HAZE, LAYERS, SHADOW } from './depth.data';
+import { BODY, HAZE, LAYERS } from './depth.data';
 import { depthParts } from './depthArm';
-import { bodyLook, floorShadow, leanFor, sizeAt, tumbleWidth, wallShadowShare } from './depthRules';
+import { bodyLook, leanFor, sizeAt, tumbleWidth } from './depthRules';
 import { bakeHaze } from './hazeArt';
+import { ShadowLayer } from './ShadowLayer';
 import { VolumeBake } from './volumeBake';
 
-const FLOOR_KEY = 'depth_floor_shadow';
 type Img = Phaser.GameObjects.Image;
 
 /** The scene's own fields this reads (protected there). */
 interface Probe {
+  _placeId?: string;
   _field?: TargetField;
   _fire?: CarnivalFire;
   _coldOpen?: { _actor?: { _body: Img | null } } | null;
@@ -51,8 +51,7 @@ interface Was {
 export class DepthStage {
   private readonly _p: Probe;
   private readonly _life = new WeakMap<CarnivalTarget, Life>();
-  private readonly _wall: Img[] = [];
-  private readonly _floor: Img[] = [];
+  private readonly _shadows: ShadowLayer;
   private readonly _was: Was[] = [];
   private readonly _bake: VolumeBake;
   private readonly _layers = new BackdropLayers();
@@ -65,13 +64,7 @@ export class DepthStage {
   constructor(private readonly _scene: Phaser.Scene) {
     this._p = _scene as unknown as Probe;
     this._bake = new VolumeBake(_scene);
-    bakeGraphics(_scene, FLOOR_KEY, SHADOW.halfPx, (g) => {
-      const rings = 14;
-      for (let i = 0; i < rings; i++) {
-        g.fillStyle(SHADOW.colour, 0.13);
-        g.fillCircle(0, 0, SHADOW.halfPx * (1 - i / rings) * 0.96);
-      }
-    });
+    this._shadows = new ShadowLayer(_scene);
     const e = Phaser.Scenes.Events;
     _scene.events.on(e.POST_UPDATE, this._step, this);
     _scene.events.on(e.PRE_RENDER, this._dress, this);
@@ -84,7 +77,7 @@ export class DepthStage {
     this._shown = on;
     if (on) return;
     this._layers.release();
-    for (const s of [...this._wall, ...this._floor]) s.setVisible(false);
+    this._shadows.hide();
     this._haze?.setVisible(false);
   }
 
@@ -92,7 +85,7 @@ export class DepthStage {
   info(): Record<string, unknown> {
     return {
       parts: this._parts,
-      shadows: this._floor.filter((s) => s.visible).length,
+      shadows: this._shadows.shown,
       baked: this._bake.count,
       bakeMs: Math.round(this._bake.spentMs * 10) / 10,
       lean: this._layers.lean,
@@ -161,18 +154,14 @@ export class DepthStage {
   private _dress(): void {
     if (!this._shown) return;
     this._bake.frame();
-    let n = 0;
-    for (const t of this._p._field?.list ?? [])
-      if (t.alive && t.image.visible && n < SHADOW.max) this._body(t, n++);
-    for (let i = n; i < this._floor.length; i++) {
-      this._floor[i]?.setVisible(false);
-      this._wall[i]?.setVisible(false);
-    }
+    this._shadows.begin(this._p._placeId ?? '');
+    for (const t of this._p._field?.list ?? []) if (t.alive && t.image.visible) this._body(t);
+    this._shadows.end();
     const villain = this._p._coldOpen?._actor?._body;
     if (villain?.active) this._light(villain, villain.texture.key, true);
   }
 
-  private _body(t: CarnivalTarget, i: number): void {
+  private _body(t: CarnivalTarget): void {
     const img = t.image;
     const f = this._p._field?.bounds;
     const l = this._life.get(t);
@@ -197,39 +186,7 @@ export class DepthStage {
       if (!flying) rot += look.rot;
     }
     img.setScale(sx, sy).setRotation(rot);
-    this._shadows(t, i, key, sx, sy, rot);
-  }
-
-  private _shadows(t: CarnivalTarget, i: number, key: string, sx: number, sy: number, rot: number) {
-    const img = t.image;
-    const f = this._p._field?.bounds;
-    const wall = (this._wall[i] ??= this._add(key, SHADOW.wallDepth));
-    const floor = (this._floor[i] ??= this._add(FLOOR_KEY, SHADOW.floorDepth));
-    if (!f) return;
-    const w = t.isBoss ? SHADOW.bossWall : SHADOW.wall;
-    if (wall.texture.key !== key) wall.setTexture(key);
-    wall
-      .setVisible(true)
-      .setFlipX(img.flipX)
-      .setPosition(img.x + t.size * w.x, img.y + t.size * w.y)
-      .setScale(sx * w.grow, sy * w.grow)
-      .setRotation(rot)
-      .setAlpha(w.alpha * img.alpha * wallShadowShare(img.y, f));
-    const s = floorShadow(img.y, t.size, f);
-    floor
-      .setVisible(t.state === 'live')
-      .setPosition(img.x, s.y)
-      .setScale(
-        (BAKED_SCALE * s.width) / (2 * SHADOW.halfPx),
-        (BAKED_SCALE * s.height) / (2 * SHADOW.halfPx),
-      )
-      .setAlpha(s.alpha * img.alpha);
-  }
-
-  private _add(key: string, depth: number): Img {
-    const img = this._scene.add.image(0, 0, key).setDepth(depth);
-    if (key !== FLOOR_KEY) img.setTintFill(SHADOW.colour);
-    return img;
+    this._shadows.add(t, key, f);
   }
 
   /** Notes `img` as it is, and gives it its lit picture when it has one. */
@@ -256,7 +213,7 @@ export class DepthStage {
     this._undress();
     this._layers.release();
     this._haze?.destroy();
-    for (const s of [...this._wall, ...this._floor]) s.destroy();
+    this._shadows.destroy();
     this._bake.destroy();
   }
 }

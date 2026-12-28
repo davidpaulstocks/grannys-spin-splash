@@ -33,25 +33,33 @@ export const BODY = {
 /** A hit body turning in the air: turns a second round its upright axis, and the narrowest it gets (thinner than this and it looks like the card it is). */
 export const TUMBLE = { hz: 1.5, thinnest: 0.6 } as const;
 
-/** The shadow thrown on the wall behind (down and right, away from the light) and the one on the floor. */
+/** The creatures' shadows: a soft dark close behind each, and a small one at the feet of what lands on a painted floor. */
 export const SHADOW = {
   colour: COLOUR.ink,
   max: 26,
-  wallDepth: 6,
-  /** Offset as shares of its size: x, y; how much larger; how dark. */
-  wall: { x: 0.12, y: 0.16, grow: 1.04, alpha: 0.28 },
-  bossWall: { x: 0.11, y: 0.13, grow: 1.05, alpha: 0.28 },
-  floorDepth: 3,
-  /** The floor line under the play line; a creature lower than it carries its floor with it. */
-  floorBelow: 46,
-  floor: { wide: 0.86, tall: 0.2, alpha: 0.55 },
-  /** What is left of the floor shadow's width and darkness right at the top of the field. */
-  highWide: 0.5,
-  highAlpha: 0.4,
+  haloDepth: 6,
+  haloAlpha: 0.34,
+  /** A boss is a large dark body with a glow behind him: darker, further off, and his soft picture made this many times finer (so the blur stays narrow). */
+  boss: { alpha: 0.6, max: 30, fine: 2 },
+  /** How far down and right it sits: a share of the size, within these px. */
+  haloOffset: { share: 0.07, min: 4, max: 16, x: 0.7, y: 1 },
+  /** The top share of the field over which it fades to nothing: up there is mostly sky. */
+  skyShare: 0.16,
+  /** It fades to nothing over the last half of a body (at most this size, px) above the play line. */
+  lowFrom: 150,
+  /** The soft picture: its side, the body's longest side in it, the blur's reach, how it is built up (px of its own). */
+  soft: { side: 96, body: 64, blur: 11, rings: 3, spokes: 12, thin: 0.36 },
+  contactDepth: 3,
+  /** Shares of the size: how wide, how flat, how far right; and how far off the floor it is still seen. */
+  contact: { wide: 0.7, tall: 0.2, right: 0.04, reach: 0.5, alpha: 0.5 },
   halfPx: 64,
-  /** What is left of the wall shadow at the very top, where the wall is mostly sky. */
-  skyAlpha: 0.45,
 } as const;
+
+/** The worlds whose painted floor is where creatures land (the play line), read off the paintings by eye; in the rest that line is up on the wall. */
+export const FLOORED: Readonly<Record<'tall' | 'wide', readonly string[]>> = {
+  tall: ['bowling', 'garden', 'haunted', 'jungle', 'office'],
+  wide: ['bowling', 'cricket', 'desert', 'disco', 'office', 'saloon', 'sea', 'toyshop'],
+};
 
 /** The baked light on a painting. Lengths are for a 256 px picture; strengths 0 to 1. */
 export const VOLUME = {
