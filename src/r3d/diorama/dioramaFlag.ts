@@ -16,6 +16,9 @@ export function dioramaAsked(
   return on && links && new URLSearchParams(search).get(PARAM) === '1';
 }
 
+/** How far the stage has faded in (0: the painted Garden shows), for what must lie on whichever lawn is seen. */
+export const stageShown = { share: 0 };
+
 /** Whether this scene gets the stage. */
 export function dioramaWanted(placeId: string | undefined, asked = dioramaAsked()): boolean {
   return asked && gone === '' && (placeId ?? DIORAMA_PLACE) === DIORAMA_PLACE;

@@ -135,6 +135,8 @@ const PURSE_ART = /\/sprites\/ui\/purse\//;
 const DIORAMA_ART = /\/r3d\/diorama\//;
 /** A launcher's 3D model (src/r3d/models/loadModel.ts): fetched when it is put in Granny's hands, so only the one a first launch holds is counted (tools/initial-art.json "launchers"). */
 const LAUNCHER_MODEL = /\/r3d\/models\/([a-z0-9_]+)\.glb$/;
+/** The Garden's modelled creatures (src/r3d/creatures/, `?creatures3d=1` in test-link builds only): fetched with the diorama. */
+const CREATURE_MODELS = /\/r3d\/creatures\//;
 function isLaterWorldArt(path: string): boolean {
   const model = LAUNCHER_MODEL.exec(path);
   if (model) return !(initialArt.launchers ?? []).includes(model[1] ?? '');
@@ -147,6 +149,7 @@ function isLaterWorldArt(path: string): boolean {
   const thumb = WORLD_THUMB.exec(path);
   if (thumb) return !(initialArt.thumbs ?? []).includes(thumb[1] ?? '');
   if (NEVER_BEFORE_PLAY.test(path) || DIORAMA_ART.test(path)) return true;
+  if (CREATURE_MODELS.test(path)) return true;
   if (MAP_ART.test(path) || CHARACTER_ART.test(path) || MAP_OBJECT_ART.test(path)) return true;
   if (PADLOCK_BREAK_ART.test(path) || PURSE_ART.test(path) || LATE_CHUNK.test(path)) return true;
   const backdrop = WORLD_BACKDROP.exec(path);

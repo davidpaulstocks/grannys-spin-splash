@@ -17,11 +17,14 @@ import { MID, eyeDistance } from '../project';
 import { LAYER } from '../r3d.data';
 import { R3dPerf, SlowWatch } from '../r3dPerf';
 import { deviceSays, sharpWanted } from '../sharpness';
+import { Creatures3d } from '../creatures/Creatures3d';
+import { creaturesAsked, creaturesGone } from '../creatures/creaturesFlag';
 import { ActorDress } from './ActorDress';
 import { EYE, STAGE_LAYER } from './diorama.data';
-import { dioramaGone } from './dioramaFlag';
+import { dioramaGone, stageShown } from './dioramaFlag';
 import { eyeSlide, stageFor, type Stage } from './dioramaRules';
 import { occludersFor, type Occluders } from './Occluders';
+import { PushIn } from './PushIn';
 import { loadStageArt } from './stageArt';
 import { StageLayer } from './StageLayer';
 import { aimStage } from './stageLens';
@@ -40,6 +43,8 @@ export class DioramaHost {
   private _dress: ActorDress | null = null;
   private _stage: Stage | null = null;
   private _covers: Occluders | null = null;
+  private _cast: Creatures3d | null = null;
+  private readonly _pushIn: PushIn;
   private _shape = '';
   private _slide = { x: 0, y: 0 };
   private _ageS = 0;
@@ -50,6 +55,7 @@ export class DioramaHost {
 
   constructor(private readonly _scene: Phaser.Scene) {
     const e = Phaser.Scenes.Events;
+    this._pushIn = new PushIn(_scene);
     _scene.events.on(e.POST_UPDATE, this._tick, this);
     _scene.events.once(e.SHUTDOWN, this.destroy, this);
     setDebugHook('__dioramaPerf', (o?: { reset?: boolean }) => this.perf.report(o));
@@ -58,14 +64,19 @@ export class DioramaHost {
     art.then(
       (a) => {
         if (this._over) return;
+        const sharp = sharpWanted(LOW_POWER, deviceSays());
+        // A weak phone keeps the stickers: bodies would cost it more than it has.
+        const bodies = sharp && creaturesAsked();
         this._layer = new StageLayer(
           _scene.game.canvas,
           a,
-          sharpWanted(LOW_POWER, deviceSays()),
+          sharp,
           () => this._leave('context lost'),
+          bodies,
         );
         this._dress = new ActorDress(_scene, this._layer, () => this._in._field);
         this._covers = occludersFor(_scene);
+        if (bodies) this._cast = this._stand(this._layer);
         this._glows(true);
         this._watch();
       },
@@ -79,6 +90,27 @@ export class DioramaHost {
 
   private get _in(): Inside {
     return this._scene as unknown as Inside;
+  }
+
+  /** The modelled creatures (`?creatures3d=1`). */
+  private _stand(layer: StageLayer): Creatures3d {
+    return new Creatures3d(
+      this._scene,
+      layer.world,
+      layer.sharp,
+      () => this._in._field,
+      () => this._covers?.pictures ?? [],
+      () => layer.warm(),
+    );
+  }
+
+  /** Back to the stickers: the first thing a slow device gives up. False when they are already. */
+  private _unstand(why: string): boolean {
+    if (!this._cast) return false;
+    creaturesGone(why);
+    this._cast.destroy();
+    this._cast = null;
+    return true;
   }
 
   private _watch(): void {
@@ -116,6 +148,7 @@ export class DioramaHost {
     }
     this.perf.frame(performance.now() - t0);
     if (!this.perf.watch.frame(this._scene.game.loop.rawDelta)) return;
+    if (this._unstand('slow')) return this._watch();
     if (!layer.soften()) return this._leave('slow');
     this._shape = '';
     this._watch();
@@ -142,10 +175,12 @@ export class DioramaHost {
       x: this._slide.x + (want.x - this._slide.x) * k,
       y: this._slide.y + (want.y - this._slide.y) * k,
     };
-    aimStage(layer.camera, this._stage, seenBy(this._scene.cameras.main), dollyNow(), this._slide);
+    const dolly = dollyNow() + this._pushIn.step(dt);
+    aimStage(layer.camera, this._stage, seenBy(this._scene.cameras.main), dolly, this._slide);
     this._covers?.step(this._stage, layer.camera.position, dt);
     this._dress?.step(this._stage, dt);
-    const { calls, triangles } = layer.render();
+    this._cast?.step(layer.camera.position, f ?? null, dt);
+    const { calls, triangles } = layer.render(this._ageS);
     this.perf.drew(calls, triangles);
     this._hideBackdrop(dt);
   }
@@ -158,7 +193,7 @@ export class DioramaHost {
       this._fill = cam.backgroundColor;
       cam.setBackgroundColor();
     }
-    this._shown = Math.min(1, this._shown + dt / STAGE_LAYER.fadeMs);
+    this._shown = stageShown.share = Math.min(1, this._shown + dt / STAGE_LAYER.fadeMs);
     const back = findBackdrop(this._scene);
     if (back !== this._back) this._giveBack();
     this._back = back;
@@ -178,6 +213,7 @@ export class DioramaHost {
   destroy(): void {
     if (this._over) return;
     this._over = true;
+    stageShown.share = 0;
     this.perf.on = false;
     const e = Phaser.Scenes.Events;
     this._scene.events.off(e.POST_UPDATE, this._tick, this);
@@ -185,10 +221,11 @@ export class DioramaHost {
     this._giveBack();
     this._giveFill();
     if (this._layer) this._glows(false);
+    this._cast?.destroy();
     this._covers?.destroy();
     this._dress?.destroy();
     this._layer?.destroy();
-    this._layer = this._dress = this._covers = null;
+    this._layer = this._dress = this._covers = this._cast = null;
   }
 }
 

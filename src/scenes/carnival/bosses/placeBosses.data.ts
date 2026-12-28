@@ -6,6 +6,7 @@
  */
 
 import type { VisitorId } from '../../../entities/visitor/visitor.types';
+import { GARDEN_BALANCE_ON } from '../waves/swarm.data';
 import { asVisitorId, villainOf, type BossPoses } from './villains.data';
 
 /** How a boss fights: which attacks lead each phase. */
@@ -199,6 +200,7 @@ export const BOSS_HP = { first: 14, perPlace: 0.6 } as const;
  * The first three places' bosses have this share of that (Poki phone playtest, 2026-12-23: the two
  * players who met the Garden's villain fought 45 to 70 s with his bar barely moving and left).
  */
-export const NEWCOMER_BOSS_HP: readonly number[] = [0.65, 0.8, 0.9];
+// GARDEN BALANCE 2026-12-29: the Garden's share was 0.65 (docs/GARDEN_BALANCE_2026-12-29.md); kill switch `GARDEN_BALANCE_ON`.
+export const NEWCOMER_BOSS_HP: readonly number[] = [GARDEN_BALANCE_ON ? 0.8 : 0.65, 0.8, 0.9];
 /** Attack counts grow by one per this many places; speeds by this much per place. */
 export const BOSS_SCALING = { countEveryPlaces: 6, speedPerPlace: 4 } as const;

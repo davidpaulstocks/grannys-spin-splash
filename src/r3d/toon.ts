@@ -137,13 +137,14 @@ function patch(
     s.uniforms.uBend = u.bend;
     s.uniforms.uInk = u.ink;
     s.uniforms.uMoves = u.moves;
+    // The first line break: a caller may put its own lines in front (creatureMaterial), and a #define needs its own.
     s.vertexShader =
-      `#define R3D_NORMAL ${o.moves ? 'r3dOwnN' : 'normal'}\n${o.moves ? MOVES_HEAD : ''}\nuniform float uFlex;\nuniform float uBend;\nuniform vec2 uInk;\n${o.lit ? PAINT_VERTEX_HEAD : INK_VERTEX_HEAD}\n` +
+      `\n#define R3D_NORMAL ${o.moves ? 'r3dOwnN' : 'normal'}\n${o.moves ? MOVES_HEAD : ''}\nuniform float uFlex;\nuniform float uBend;\nuniform vec2 uInk;\n${o.lit ? PAINT_VERTEX_HEAD : INK_VERTEX_HEAD}\n` +
       s.vertexShader
         .replace('#include <uv_vertex>', `#include <uv_vertex>${o.moves ? MOVES_NORMAL : ''}`)
         .replace(
           '#include <beginnormal_vertex>',
-          '#include <beginnormal_vertex>\nobjectNormal = R3D_NORMAL;',
+          `#include <beginnormal_vertex>${o.moves ? '\nobjectNormal = R3D_NORMAL;' : ''}`,
         )
         .replace(
           '#include <begin_vertex>',

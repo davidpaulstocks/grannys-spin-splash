@@ -1,0 +1,33 @@
+<!doctype html>
+<!--
+  The 3D creatures beside their paintings, drawn as the game draws them.
+  npm run dev, then /tools/r3d/creature-viewer.html
+    ?px=200   how large each is drawn; &flat=1 the small screens' plain toon; &ids=gnome,cat only these
+  Columns: painting, front, three-quarter each way, side, back, splashed, and the front at 80 px.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <base href="/" />
+    <title>3D creatures</title>
+    <style>
+      body {
+        margin: 0;
+        background: #9ccf7a;
+      }
+      canvas {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+      img {
+        position: absolute;
+        left: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas></canvas>
+    <script type="module" src="/tools/r3d/creature-viewer.ts"></script>
+  </body>
+</html>

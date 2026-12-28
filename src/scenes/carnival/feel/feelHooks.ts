@@ -9,6 +9,7 @@ import { FEEL_ON } from './feel.data';
 import type { Feel } from './Feel';
 import { tierAt } from './feelRules';
 import { blastChord, popNote } from './feelSong';
+import { momentChain, momentPop } from '../moments/momentSeam';
 
 let active: Feel | null = null;
 
@@ -19,6 +20,7 @@ export function setActiveFeel(f: Feel | null): void {
 
 /** A creature popped at (x, y) while the combo is `chain` long: its note and the phone's tick. */
 export function feelPop(chain: number, x: number, y: number): void {
+  momentPop(x, y);
   if (!FEEL_ON) return;
   if (active) {
     active.lastX = x;
@@ -30,6 +32,7 @@ export function feelPop(chain: number, x: number, y: number): void {
 
 /** The combo has just reached `chain`: a step's extras when it is one. */
 export function feelCombo(chain: number): void {
+  momentChain(chain);
   if (!FEEL_ON) return;
   const t = tierAt(chain);
   if (t) active?.combo(t);

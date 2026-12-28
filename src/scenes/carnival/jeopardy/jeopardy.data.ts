@@ -5,6 +5,8 @@
  * and Ink; a heart is red with a white glint.
  */
 
+import { GARDEN_BALANCE_ON } from '../waves/swarm.data';
+
 export const HEALTH = {
   /** Whole hearts; the gentle slot is a fourth. */
   hearts: 3,
@@ -52,7 +54,8 @@ export interface WorldTier {
  * world 4 on adds the full guard and his patience (`bosses/rubberBand.data.ts`).
  */
 export const WORLD_TIERS: readonly WorldTier[] = [
-  { upTo: 1, telegraphS: 1.4, speed: 0.7, aimed: [0, 0, 0] },
+  // GARDEN BALANCE 2026-12-29: the Garden's boss aimed nothing at Granny ([0, 0, 0]); now one bomb a throw from his second phase.
+  { upTo: 1, telegraphS: 1.4, speed: 0.7, aimed: GARDEN_BALANCE_ON ? [0, 1, 1] : [0, 0, 0] },
   { upTo: 2, telegraphS: 1.2, speed: 0.8, aimed: [1, 1, 1] },
   { upTo: 3, telegraphS: 1.12, speed: 0.85, aimed: [1, 1, 1] },
   { upTo: 8, telegraphS: 1.05, speed: 0.9, aimed: [1, 1, 1] },
@@ -61,7 +64,7 @@ export const WORLD_TIERS: readonly WorldTier[] = [
 ];
 
 /** Up to this world (1-based) Granny's last heart is never taken: no knock-out in the taster world. */
-export const KEEP_LAST_HEART_UP_TO = 1;
+export const KEEP_LAST_HEART_UP_TO = GARDEN_BALANCE_ON ? 0 : 1;
 
 /** Warning is never shorter than this, s, whatever the tier or gentle mode says. */
 export const MIN_TELEGRAPH_S = 0.75;

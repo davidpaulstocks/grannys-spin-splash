@@ -17,9 +17,12 @@ const MAX_BYTES = 60 * 1024;
 const MAX_TRIANGLES = 4000;
 /** The most a launcher's own shot may have. */
 const MAX_SHOT = 600;
-const HELPERS = new Set(['common.py', 'kit.py', 'parts.py', 'preview.py']);
+const HELPERS = new Set(['common.py', 'kit.py', 'parts.py', 'preview.py', 'creature.py']);
 /** Models that are not launchers, and where they go. */
 const ELSEWHERE = { garden_stage: '../../public/r3d/diorama' };
+/** A creature's script is `c_<id>.py`; it goes to `public/r3d/creatures/<id>.glb` and is held to fewer triangles (many stand on the wall at once). */
+const CREATURE = /^c_/;
+const CREATURE_TRIANGLES = 1500;
 const AT_ONCE = 4;
 const BLENDER = process.env.BLENDER ?? '/Applications/Blender.app/Contents/MacOS/Blender';
 const here = dirname(fileURLToPath(import.meta.url));
@@ -28,8 +31,9 @@ const run = promisify(execFile);
 
 /** Which file draws each id. */
 const scripts = new Map();
-for (const f of (await readdir(join(here, 'models')))
-  .filter((n) => n.endsWith('.py') && !HELPERS.has(n)))
+for (const f of (await readdir(join(here, 'models'))).filter(
+  (n) => n.endsWith('.py') && !HELPERS.has(n),
+))
   scripts.set(f.slice(0, -3), join(here, 'models', f));
 for (const f of (await readdir(join(here, 'models/ladder'))).filter((n) => n.endsWith('.py'))) {
   const text = await readFile(join(here, 'models/ladder', f), 'utf8');
@@ -50,17 +54,30 @@ async function build(id) {
   if (!script) throw new Error(`nothing draws ${id}`);
   await run(
     BLENDER,
-    ['--background', '--factory-startup', '--python-exit-code', '1', '--python', script, '--', raw, id],
+    [
+      '--background',
+      '--factory-startup',
+      '--python-exit-code',
+      '1',
+      '--python',
+      script,
+      '--',
+      raw,
+      id,
+    ],
     {
       env: { ...process.env, PYTHONHASHSEED: '0', PYTHONDONTWRITEBYTECODE: '1' },
       maxBuffer: 1 << 24,
     },
   );
   const { glb, triangles, inked, shot, faults } = await pack(await readFile(raw), id);
-  const dir = ELSEWHERE[id] ? join(here, ELSEWHERE[id]) : outDir;
+  const creature = CREATURE.test(id);
+  const elsewhere = creature ? '../../public/r3d/creatures' : ELSEWHERE[id];
+  const dir = elsewhere ? join(here, elsewhere) : outDir;
   await mkdir(dir, { recursive: true });
-  await writeFile(join(dir, `${id}.glb`), glb);
-  const over = glb.length > MAX_BYTES || triangles > MAX_TRIANGLES || shot > MAX_SHOT || faults.bad > 0;
+  await writeFile(join(dir, `${id.replace(CREATURE, '')}.glb`), glb);
+  const most = creature ? CREATURE_TRIANGLES : MAX_TRIANGLES;
+  const over = glb.length > MAX_BYTES || triangles > most || shot > MAX_SHOT || faults.bad > 0;
   if (over) failed = true;
   const hash = createHash('sha256').update(glb).digest('hex').slice(0, 16);
   console.info(

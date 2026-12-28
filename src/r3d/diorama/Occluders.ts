@@ -101,6 +101,10 @@ export class Occluders {
     }));
   }
 
+  get pictures(): CoverFlats['pictures'] {
+    return this._flats.pictures;
+  }
+
   step(s: Stage, eye: { x: number; y: number; z: number }, dtMs: number): void {
     const dt = Math.min(dtMs, 50);
     this._now += dt;

@@ -34,6 +34,14 @@ export interface ModelShape {
   readonly ammo: { readonly body: BufferGeometry; readonly ink: BufferGeometry } | null;
   /** The named empties: `muzzle`, `grip`, `grip_l`, `grip_r`, and `tie_l`, `tie_r` where a band is tied. */
   readonly points: ReadonlyMap<string, P3>;
+  /** Which vertices belong to which named mesh (a creature's ears and wings move by themselves). */
+  readonly pieces: readonly ModelPiece[];
+}
+
+export interface ModelPiece {
+  readonly name: string;
+  readonly first: number;
+  readonly count: number;
 }
 
 interface Packed {
@@ -93,13 +101,15 @@ export function readModel(file: ArrayBuffer, decoder: Decoder): ModelShape {
   const launcher = new Pile();
   const shot = new Pile();
   const parts: MovingPart[] = [];
+  const pieces: ModelPiece[] = [];
   for (const node of json.nodes) {
     const mesh = node.mesh === undefined ? undefined : json.meshes[node.mesh];
     if (!mesh) continue;
     const pile = node.name === 'ammo' ? shot : launcher;
     const part = partCalled(node.name, (of) => points.get(of) ?? NOWHERE);
     if (part) parts.push(part);
-    for (const p of mesh.primitives)
+    for (const p of mesh.primitives) {
+      const first = pile.count;
       pile.add(
         unpack(p.indices).data,
         p.extras.ink,
@@ -109,9 +119,17 @@ export function readModel(file: ArrayBuffer, decoder: Decoder): ModelShape {
         unpack(p.attributes.COLOR_0),
         part ? parts.length : 0,
       );
+      if (pile === launcher) pieces.push({ name: node.name, first, count: pile.count - first });
+    }
   }
   if (parts.length > MOST_PARTS) throw new Error('too many working parts');
-  return { ...launcher.shapes(), parts, ammo: shot.empty ? null : shot.shapes(), points };
+  return {
+    ...launcher.shapes(),
+    parts,
+    pieces,
+    ammo: shot.count === 0 ? null : shot.shapes(),
+    points,
+  };
 }
 
 const NOWHERE: P3 = { x: 0, y: 0, z: 0 };
@@ -132,8 +150,9 @@ class Pile {
   private readonly _inked: number[] = [];
   private readonly _plain: number[] = [];
 
-  get empty(): boolean {
-    return this._move.length === 0;
+  /** How many vertices so far. */
+  get count(): number {
+    return this._move.length;
   }
 
   add(
