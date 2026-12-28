@@ -44,10 +44,10 @@ export class Bomb3d {
     const drop = new SphereGeometry(1, 5, 3);
     this._balls = new InstancedMesh(
       g,
-      toonMaterial(this._uni, { colour: 0xffffff, gloss: true }),
+      toonMaterial(this._uni, { colour: 0xffffff, shine: 'wet' }),
       BOMB.max,
     );
-    this._ink = new InstancedMesh(g, outlineMaterial(this._uni, { swell: false }), BOMB.max);
+    this._ink = new InstancedMesh(g, outlineMaterial(this._uni, { ink: false }), BOMB.max);
     this._drops = new InstancedMesh(drop, toonMaterial(this._uni, { colour: 0xffffff }), this._max);
     for (const m of [this._balls, this._ink, this._drops]) {
       m.setColorAt(0, this._colour);
