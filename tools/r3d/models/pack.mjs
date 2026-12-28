@@ -53,12 +53,14 @@ function quantise(part, tris, extent) {
     const q = p.map((v) => Math.round((v / extent) * 32767));
     const n = part.nor[i].map((v) => Math.round(v * 127));
     const c = part.col[i].slice(0, 3).map((v) => Math.round(Math.min(1, Math.max(0, v)) * 65535));
-    const key = [q, n, c].join();
+    // Its look (LOOKS in kit.py) rides in the spare fourth number: three.js never reads it.
+    const look = Math.round((part.col[i][3] ?? 0) * 100);
+    const key = [q, n, c, look].join();
     if (!seen.has(key)) {
       seen.set(key, seen.size);
       pos.push(...q, 0);
       nor.push(...n, 0);
-      col.push(...c, 0);
+      col.push(...c, look);
     }
     return seen.get(key);
   });
@@ -175,10 +177,12 @@ export async function pack(buffer, name) {
   };
   let triangles = 0;
   let inked = 0;
+  let shot = 0;
   const primitive = (part, ink) => {
     const q = quantise(part, ink ? part.ink : part.plain, extent);
-    triangles += q.idx.length / 3;
-    if (ink) inked += q.idx.length / 3;
+    if (part.name === 'ammo') shot += q.idx.length / 3;
+    else triangles += q.idx.length / 3;
+    if (ink && part.name !== 'ammo') inked += q.idx.length / 3;
     return {
       extras: { ink },
       indices: add(q.idx, q.idx.length, 2, 'TRIANGLES', { componentType: 5123, type: 'SCALAR' }),
@@ -232,6 +236,7 @@ export async function pack(buffer, name) {
     glb: assemble(out, chunks, size),
     triangles,
     inked,
+    shot,
     parts: parts.map((p) => p.name),
     points: points.map((p) => p.name),
     faults,

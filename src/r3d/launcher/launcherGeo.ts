@@ -4,7 +4,7 @@ import { LatheGeometry, Vector2, type BufferGeometry } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 import { BAND, PAINT } from '../r3d.data';
-import { handParts } from './handGeo';
+import { handParts, type Hold } from './handGeo';
 import { TIP } from './launcherPose';
 import { ball, ring, sweep, v, type Knot } from './sweep';
 
@@ -54,8 +54,16 @@ export function launcherGeometry(): BufferGeometry {
   ]);
 }
 
-export function handsGeometry(): BufferGeometry {
-  return merged(handParts());
+/** The wooden sling's own hold: one fist above the other on its handle. */
+export const SLING_HOLD: Hold = {
+  style: 'stack',
+  left: { x: 0, y: 0.115, z: 0 },
+  right: { x: 0, y: 0.43, z: 0 },
+  girth: 0.07,
+};
+
+export function handsGeometry(hold: Hold = SLING_HOLD): BufferGeometry {
+  return merged(handParts(hold));
 }
 
 /** The pouch: a leather cup with a rolled lip, open along +y, that the balloon sits in. */

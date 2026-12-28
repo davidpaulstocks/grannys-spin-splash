@@ -3,6 +3,7 @@
 import {
   BackSide,
   Color,
+  Matrix4,
   MeshBasicMaterial,
   MeshToonMaterial,
   Vector2,
@@ -11,6 +12,7 @@ import {
 } from 'three';
 
 import { COLOUR } from '../utils/colour';
+import { MOST_PARTS } from './launcher/moves.data';
 import type { Look } from './paint/paint.data';
 import {
   INK_FRAGMENT,
@@ -32,10 +34,17 @@ export interface ToonUniforms {
   readonly bend: { value: number };
   /** How far the outline stands off, as a share of the half view each way (see `inkShare`). */
   readonly ink: { value: Vector2 };
+  /** Where a launcher's working parts stand (`launcher/moves.ts`); the first is the still body. */
+  readonly moves: { value: Matrix4[] };
 }
 
 export function toonUniforms(): ToonUniforms {
-  return { flex: { value: 0 }, bend: { value: 0 }, ink: { value: new Vector2() } };
+  return {
+    flex: { value: 0 },
+    bend: { value: 0 },
+    ink: { value: new Vector2() },
+    moves: { value: Array.from({ length: MOST_PARTS + 1 }, () => new Matrix4()) },
+  };
 }
 
 /** An outline `px` logical px wide, as the shader wants it. */
@@ -55,6 +64,16 @@ const FLEX_CHUNK = `
   float r3dArm = smoothstep(${FLEX_FROM.toFixed(2)}, ${FLEX_TO.toFixed(2)}, position.y);
   transformed.x *= 1.0 - uFlex * r3dArm;
   transformed.z += uBend * r3dArm * r3dArm;`;
+
+/** Each vertex says which working part it belongs to; that part's matrix carries it. */
+const MOVES_HEAD = `
+  uniform mat4 uMoves[${MOST_PARTS + 1}];
+  attribute float aMove;`;
+const MOVES_NORMAL = `
+  mat3 r3dMove = mat3(uMoves[int(aMove + 0.5)]);
+  vec3 r3dOwnN = r3dMove * normal;`;
+const MOVES_POINT = `
+  transformed = (uMoves[int(aMove + 0.5)] * vec4(transformed, 1.0)).xyz;`;
 
 const RIM_CHUNK = `
   float r3dRim = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
@@ -85,7 +104,7 @@ const RAMP_CHUNK = `
 
 /** The outline stands off in screen pixels: the point slides along its normal as seen, by the same width near or far. */
 const INK_CHUNK = `
-  vec3 r3dN = normal;
+  vec3 r3dN = R3D_NORMAL;
   #ifdef USE_INSTANCING
     mat3 r3dI = mat3(instanceMatrix);
     r3dN = r3dI * (r3dN / vec3(dot(r3dI[0], r3dI[0]), dot(r3dI[1], r3dI[1]), dot(r3dI[2], r3dI[2])));
@@ -100,7 +119,14 @@ const INK_EVEN = `
 function patch(
   m: Material,
   u: ToonUniforms,
-  o: { flex: boolean; lit: boolean; ink: boolean; look: Look; shine?: keyof typeof SHINE },
+  o: {
+    flex: boolean;
+    moves: boolean;
+    lit: boolean;
+    ink: boolean;
+    look: Look;
+    shine?: keyof typeof SHINE;
+  },
 ) {
   mixPaint();
   m.onBeforeCompile = (s) => {
@@ -110,12 +136,18 @@ function patch(
     s.uniforms.uFlex = u.flex;
     s.uniforms.uBend = u.bend;
     s.uniforms.uInk = u.ink;
+    s.uniforms.uMoves = u.moves;
     s.vertexShader =
-      `uniform float uFlex;\nuniform float uBend;\nuniform vec2 uInk;\n${o.lit ? PAINT_VERTEX_HEAD : INK_VERTEX_HEAD}\n` +
+      `#define R3D_NORMAL ${o.moves ? 'r3dOwnN' : 'normal'}\n${o.moves ? MOVES_HEAD : ''}\nuniform float uFlex;\nuniform float uBend;\nuniform vec2 uInk;\n${o.lit ? PAINT_VERTEX_HEAD : INK_VERTEX_HEAD}\n` +
       s.vertexShader
+        .replace('#include <uv_vertex>', `#include <uv_vertex>${o.moves ? MOVES_NORMAL : ''}`)
+        .replace(
+          '#include <beginnormal_vertex>',
+          '#include <beginnormal_vertex>\nobjectNormal = R3D_NORMAL;',
+        )
         .replace(
           '#include <begin_vertex>',
-          `#include <begin_vertex>${o.flex ? FLEX_CHUNK : ''}${o.lit ? PAINT_VERTEX : ''}`,
+          `#include <begin_vertex>${o.moves ? MOVES_POINT : ''}${o.flex ? FLEX_CHUNK : ''}${o.lit ? PAINT_VERTEX : ''}`,
         )
         .replace(
           '#include <project_vertex>',
@@ -133,7 +165,8 @@ function patch(
         )
         .replace('#include <opaque_fragment>', `${paint}\n#include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `r3d-${o.flex}-${o.lit}-${o.ink}-${o.look}-${o.shine === 'wet'}`;
+  m.customProgramCacheKey = () =>
+    `r3d-${o.flex}-${o.moves}-${o.lit}-${o.ink}-${o.look}-${o.shine === 'wet'}`;
 }
 
 /** A toon-shaded material: `colour`, a painting laid on the shape (`map`), or the shape's own point colours when neither is given; `look` is what a shape that does not say is made of. */
@@ -143,6 +176,7 @@ export function toonMaterial(
     colour?: number;
     map?: Texture;
     flex?: boolean;
+    moves?: boolean;
     shine?: keyof typeof SHINE;
     look?: Look;
   } = {},
@@ -154,6 +188,7 @@ export function toonMaterial(
   });
   patch(m, u, {
     flex: !!o.flex,
+    moves: !!o.moves,
     lit: true,
     ink: false,
     look: o.look ?? (o.shine === 'wet' ? 'wet' : 'plain'),
@@ -165,9 +200,9 @@ export function toonMaterial(
 /** The outline: the same shape's back faces in Ink, standing off by the uniform's width (`ink: false`: the shape is already swollen). */
 export function outlineMaterial(
   u: ToonUniforms,
-  o: { flex?: boolean; ink?: boolean } = {},
+  o: { flex?: boolean; moves?: boolean; ink?: boolean } = {},
 ): MeshBasicMaterial {
   const m = new MeshBasicMaterial({ color: new Color(COLOUR.ink), side: BackSide });
-  patch(m, u, { flex: !!o.flex, lit: false, ink: o.ink ?? true, look: 'plain' });
+  patch(m, u, { flex: !!o.flex, moves: !!o.moves, lit: false, ink: o.ink ?? true, look: 'plain' });
   return m;
 }

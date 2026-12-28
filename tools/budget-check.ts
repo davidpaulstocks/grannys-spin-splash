@@ -133,7 +133,11 @@ const LATE_CHUNK = /\/assets\/lateCarnival-[\w-]+\.js$/;
 const PURSE_ART = /\/sprites\/ui\/purse\//;
 /** The Garden diorama (src/r3d/diorama/, `?diorama=1` in test-link builds only): fetched when its stage plays, never at start-up. */
 const DIORAMA_ART = /\/r3d\/diorama\//;
+/** A launcher's 3D model (src/r3d/models/loadModel.ts): fetched when it is put in Granny's hands, so only the one a first launch holds is counted (tools/initial-art.json "launchers"). */
+const LAUNCHER_MODEL = /\/r3d\/models\/([a-z0-9_]+)\.glb$/;
 function isLaterWorldArt(path: string): boolean {
+  const model = LAUNCHER_MODEL.exec(path);
+  if (model) return !(initialArt.launchers ?? []).includes(model[1] ?? '');
   const launcher = NEW_LAUNCHER_PLAY_ART.exec(path);
   if (launcher) return !(initialArt.launchers ?? []).includes(launcher[1] ?? launcher[2] ?? '');
   const leader = LEADER_PICTURE.exec(path);

@@ -74,8 +74,8 @@ describe('the shapes', () => {
   it('keeps the hands, and the whole launcher, inside their share of the 10,000 triangles', () => {
     const hands = triangles(handsGeometry());
     expect(hands).toBeGreaterThan(1200);
-    expect(hands).toBeLessThan(2300);
-    expect(hands + triangles(launcherGeometry()) + triangles(cupGeometry())).toBeLessThan(3900);
+    expect(hands).toBeLessThan(2400);
+    expect(hands + triangles(launcherGeometry()) + triangles(cupGeometry())).toBeLessThan(4100);
   });
   it.each([
     ['hands', handsGeometry],

@@ -255,6 +255,11 @@ class Model:
                    (x + math.sin(a) * r * 0.52, y - math.cos(a) * r * 0.52, z - 2), r * 0.11, RED)
         self.ball((x, y, z - 2), (r * 0.14, r * 0.14, r * 0.12), RED, 6, 4)
 
+    # -- the shot --------------------------------------------------------------------------------
+    def ammo(self):
+        """What is added next is the shot itself: 100 px are its radius, its middle is (0, 0), nose up."""
+        return self.part('ammo')
+
     # -- out -------------------------------------------------------------------------------------
     def _own(self, p):
         """A picture point in Blender's axes (z up) of the launcher's own space."""
@@ -268,7 +273,8 @@ class Model:
         mat = bpy.data.materials.new('toon')
         for name, (verts, faces, cols) in self.parts.items():
             me = bpy.data.meshes.new(name)
-            me.from_pydata([self._own(v) for v in verts], [], faces)
+            own = (lambda p: (p[0] / 100, -p[2] / 100, -p[1] / 100)) if name == 'ammo' else self._own
+            me.from_pydata([own(v) for v in verts], [], faces)
             me.validate()
             me.update()
             attr = me.color_attributes.new('Color', 'FLOAT_COLOR', 'CORNER')
@@ -291,6 +297,9 @@ class Model:
                                   export_normals=True, export_texcoords=False, export_materials='NONE',
                                   export_vertex_color='ACTIVE', export_animations=False, export_skins=False,
                                   export_morph=False, export_cameras=False, export_lights=False)
+        if os.environ.get('R3D_LOOK'):
+            import preview
+            preview.shoot(self, os.environ['R3D_LOOK'])
 
 def finish(model):
     """Writes the raw GLB where build-models.mjs asked (`blender -b --python x.py -- out.glb`)."""

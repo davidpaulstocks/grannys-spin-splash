@@ -7,8 +7,6 @@
 
 import Phaser from 'phaser';
 
-import { LOW_POWER } from '../../config';
-import type { LauncherId } from '../../scenes/carnival/launchers/launcher.types';
 import { drawRadius } from '../../scenes/carnival/projlook/lookRules';
 import { pickOpen } from '../../scenes/carnival/pick/offerPick';
 import { setDebugHook } from '../../utils/debugHook';
@@ -18,11 +16,9 @@ import { CamRig } from '../CamRig';
 import { HintHand3d } from '../HintHand3d';
 import { Launcher3d } from '../launcher/Launcher3d';
 import type { LauncherPose, RigSnap } from '../launcher/launcherPose';
-import { hasModel, loadModelFor } from '../models/loadModel';
 import { PAINT_MIN_FPS } from '../paint/paint.data';
 import { dropPaint, lightPlace, painted, paintUniforms } from '../paint/paintUniforms';
 import { eyeDistance, type P2 } from '../project';
-import { projectileFor } from '../projectiles/projectileFor';
 import { BAND, LAYER, LEAN } from '../r3d.data';
 import { R3dLayer } from '../R3dLayer';
 import { R3dPerf, SlowWatch } from '../r3dPerf';
@@ -31,6 +27,7 @@ import { BombsInAir } from './bombsInAir';
 import { Hidden2d } from './Hidden2d';
 import { SpareBackdrop, demoPull, mouseAim } from './readAim';
 import { picturesIn, rigInside, sceneInside, slingOf, type RigInside } from './sceneProbe';
+import { Wardrobe } from './Wardrobe';
 
 /** Once taken away for being slow or broken it stays away for the session. */
 let gone = '';
@@ -54,8 +51,7 @@ export class R3dCarnivalHost {
   private _over = false;
   /** Its shaders are made (null: not asked for yet); the paintings play until then. */
   private _ready: boolean | null = null;
-  /** The blaster whose model and shots are in use. */
-  private _worn = '';
+  private readonly _wardrobe: Wardrobe;
 
   constructor(private readonly _scene: Phaser.Scene) {
     lightPlace(sceneInside(_scene)._placeId);
@@ -64,6 +60,7 @@ export class R3dCarnivalHost {
     this._bombs = new Bomb3d(this._layer.scene);
     this._hand = new HintHand3d(this._layer.scene);
     this._air = new BombsInAir(this._bombs);
+    this._wardrobe = new Wardrobe(this._layer.scene, this._launcher, this._air);
     this._hidden = new Hidden2d(_scene.cameras.main);
     this._cam = new CamRig(_scene.cameras.main);
     this._heard().forEach(([name, then]) => _scene.events.on(name, then, this));
@@ -124,7 +121,7 @@ export class R3dCarnivalHost {
     const { _fire } = sceneInside(this._scene);
     if (!_fire || this._ready !== null) return;
     this._ready = false;
-    this._wear(_fire.launcher);
+    this._wardrobe.wear(_fire.launcher);
     void this._layer.warm().finally(() => (this._ready = true));
   }
 
@@ -149,7 +146,7 @@ export class R3dCarnivalHost {
       this._hidden.add([_pouch, ...picturesIn(_look), ...picturesIn(_whip)]);
     if (lesson?._hand) this._hidden.add([lesson._hand]);
     const dragging = !!sling?.dragging;
-    if (!dragging) this._wear(fire.launcher);
+    if (!dragging) this._wardrobe.wear(fire.launcher);
     const pointer = this._scene.input.activePointer;
     this._cam.step(
       {
@@ -178,18 +175,6 @@ export class R3dCarnivalHost {
     const flying = this._throw(fire, held, full, dt);
     const lively = dragging || teaching || flying || this._loose.lively(now) || r._shown > 0.01;
     this._draw(lively, now);
-  }
-
-  /** Puts the blaster in play in her hands: its own model where it has one, and what it throws. */
-  private _wear({ gunId, id }: { readonly gunId: string; readonly id: LauncherId }): void {
-    if (gunId === this._worn) return;
-    this._worn = gunId;
-    this._air.shots?.destroy();
-    this._air.shots = projectileFor(id).create(this._layer.scene, LOW_POWER);
-    void loadModelFor(gunId).then((m) => {
-      if (this._over || this._worn !== gunId) return;
-      this._launcher.wear(m && { geometry: m.body, ink: m.ink, tip: m.ties?.right ?? null });
-    });
   }
 
   /** Stands the launcher where the painted one is. */
@@ -232,7 +217,7 @@ export class R3dCarnivalHost {
     this._bombs.begin();
     const { shots } = this._air;
     // A blaster with no model of its own colours its shots, as the game does.
-    this._air.tint = hasModel(this._worn) ? undefined : fire.bombTint;
+    this._air.tint = this._wardrobe.tint(fire.bombTint);
     shots?.begin(dt / 1000, view);
     if (held > 0)
       shots?.shot({
@@ -282,7 +267,7 @@ export class R3dCarnivalHost {
     }
     this._launcher.destroy();
     this._bombs.destroy();
-    this._air.shots?.destroy();
+    this._wardrobe.destroy();
     this._hand.destroy();
     this._layer.destroy();
   }

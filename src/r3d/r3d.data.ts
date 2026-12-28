@@ -68,18 +68,6 @@ export const PAINT = {
   sleeve: COLOUR.grannyPink,
 } as const;
 
-/** The gloves, in the launcher's own units: a finger's thickness, points round, how far apart they lie, how thick each is and where its tip ends (first finger first), the tufts of the trim, and how high each fist holds. */
-export const HAND = {
-  finger: 0.0345,
-  sides: 7,
-  spread: 0.077,
-  thick: [1, 1.05, 1, 0.9],
-  tips: [-0.03, -0.005, -0.01, -0.03],
-  tufts: 10,
-  upper: 0.43,
-  lower: 0.115,
-} as const;
-
 /** Where things stand, as shares of the eye's distance to the play plane (0 on the plane, 1 at the eye). */
 export const DEPTHS = { launcher: 0.3, pouchPull: 0.14, shadow: 0.2 } as const;
 

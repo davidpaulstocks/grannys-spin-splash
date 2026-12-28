@@ -4,11 +4,11 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import *  # noqa: E402,F403
+from parts import *  # noqa: E402,F403
 
 CX = 174.5
-m = Model('paper_plane_launcher', 350, (0.498, 0.436))
-PAPER, FOLD, RULE, PEN, WOOD, WOOD_DK, BROWN = '#fbf8ec', '#c5cbe0', '#a9cfe6', '#8f97bd', '#efc060', '#a8742a', '#b9824f'
+m = Kit('paper_plane_launcher', 350, (0.498, 0.436))
+PAPER, FOLD, RULE, PEN, WOOD, WOOD_DK, BROWN = '#fbf8ec', '#c5cbe0', '#a9cfe6', '#8f97bd', '#efc060~wood', '#a8742a', '#b9824f~wood'
 
 m.part('body')
 m.plate([(174.5, 1, 14), (168, 26, 15), (118, 250, 12), (164, 250, 24), (170, 100, 22)], 6, PAPER, 1.6, mirror=CX)
@@ -41,6 +41,7 @@ m.plate([(376, 14, 2), (384, 20, 2), (418, 19, 2), (420, 12, 2)], 4, FOLD, 1.0, 
 
 m.part('bow')
 def ruler(s):  # noqa: E302
+    m.moving('flapr_tie' if s > 0 else 'flapl_tie', CX + s * 26, 94)
     mid = spline([(CX, 92), (CX + s * 40, 95), (CX + s * 85, 105), (CX + s * 128, 122), (CX + s * 166, 141)], 10)
     rows = []
     for i, (x, y) in enumerate(mid):
@@ -63,12 +64,11 @@ def ruler(s):  # noqa: E302
     m.ball((CX + s * 160, 138, -1.5), (3.4, 3.4, 1.6), WOOD_DK, 7, 4)
 ruler(-1)
 ruler(1)
+m.part('body')
 for s in (-1, 1):
     m.box((CX + s * 26, 94, 0), (15, 37, 22), BROWN, 3)
 
-m.point('grip', CX, 400)
-m.point('grip_l', 156, 400)
-m.point('grip_r', 193, 400)
 m.point('tie_l', 0.038 * 350, 0.302 * PIC_H)
 m.point('tie_r', 0.959 * 350, 0.302 * PIC_H)
+m.grip('cradle', (CX - 1, 405), (CX + 1, 405), 21)
 finish(m)

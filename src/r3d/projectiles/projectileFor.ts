@@ -14,14 +14,22 @@ import type { Scene } from 'three';
 import type { LauncherId } from '../../scenes/carnival/launchers/launcher.types';
 import { PROJECTILES, PROJECTILE_BY_LAUNCHER } from './projectile.data';
 import type { ProjectileSpec } from './projectile.types';
-import { ProjectileBatch } from './ProjectileBatch';
+import { ProjectileBatch, type ShotShape } from './ProjectileBatch';
 
 export interface Projectile {
   readonly spec: ProjectileSpec;
   create(scene: Scene, lowPower: boolean): ProjectileBatch;
 }
 
-export function projectileFor(archetype: LauncherId): Projectile {
-  const spec = PROJECTILES[PROJECTILE_BY_LAUNCHER[archetype]];
-  return { spec, create: (scene, lowPower) => new ProjectileBatch(spec, scene, lowPower) };
+/** `own`: a launcher's own shot, its shape and what sets it apart; the archetype gives the rest. */
+export function projectileFor(
+  archetype: LauncherId,
+  own?: { readonly shape: ShotShape } & Partial<ProjectileSpec>,
+): Projectile {
+  const { shape = null, ...ways } = own ?? {};
+  const spec = { ...PROJECTILES[PROJECTILE_BY_LAUNCHER[archetype]], ...ways };
+  return {
+    spec,
+    create: (scene, lowPower) => new ProjectileBatch(spec, scene, lowPower, Math.random, shape),
+  };
 }

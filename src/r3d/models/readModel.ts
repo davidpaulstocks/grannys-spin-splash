@@ -7,6 +7,8 @@
 
 import { BufferAttribute, BufferGeometry } from 'three';
 
+import { MOST_PARTS } from '../launcher/moves.data';
+import { partCalled, type MovingPart } from '../launcher/moves';
 import type { P3 } from '../project';
 
 /** The part of meshoptimizer's decoder this needs. */
@@ -26,6 +28,10 @@ export interface ModelShape {
   readonly body: BufferGeometry;
   /** The same vertices, the outlined shells only: bubbles, shines and painted lines wear no Ink. */
   readonly ink: BufferGeometry;
+  /** Its working parts, in the order `aMove` numbers them (from 1; 0 is the still body). */
+  readonly parts: readonly MovingPart[];
+  /** Its own shot, if the file has one: radius 1, nose to +y. */
+  readonly ammo: { readonly body: BufferGeometry; readonly ink: BufferGeometry } | null;
   /** The named empties: `muzzle`, `grip`, `grip_l`, `grip_r`, and `tie_l`, `tie_r` where a band is tied. */
   readonly points: ReadonlyMap<string, P3>;
 }
@@ -81,45 +87,96 @@ export function readModel(file: ArrayBuffer, decoder: Decoder): ModelShape {
       full: FULL[a.componentType] ?? 1,
     };
   };
-  /** Three numbers a vertex, out of rows of four. */
-  const rows = (index: number, scale: number, to: number[]): number => {
-    const { data, count, full } = unpack(index);
-    for (let i = 0; i < count; i++)
-      for (let c = 0; c < 3; c++) to.push(((data[i * 4 + c] ?? 0) / full) * scale);
-    return count;
-  };
-
-  const position: number[] = [];
-  const normal: number[] = [];
-  const colour: number[] = [];
-  const inked: number[] = [];
-  const plain: number[] = [];
   const points = new Map<string, P3>();
-  let first = 0;
+  for (const { name, mesh, translation: t } of json.nodes)
+    if (mesh === undefined && t) points.set(name, { x: t[0] ?? 0, y: t[1] ?? 0, z: t[2] ?? 0 });
+  const launcher = new Pile();
+  const shot = new Pile();
+  const parts: MovingPart[] = [];
   for (const node of json.nodes) {
     const mesh = node.mesh === undefined ? undefined : json.meshes[node.mesh];
-    if (!mesh) {
-      const [x = 0, y = 0, z = 0] = node.translation ?? [];
-      if (node.translation) points.set(node.name, { x, y, z });
-      continue;
-    }
-    for (const p of mesh.primitives) {
-      const list = p.extras.ink ? inked : plain;
-      for (const i of unpack(p.indices).data) list.push(i + first);
-      first += rows(p.attributes.POSITION, node.scale?.[0] ?? 1, position);
-      rows(p.attributes.NORMAL, 1, normal);
-      rows(p.attributes.COLOR_0, 1, colour);
+    if (!mesh) continue;
+    const pile = node.name === 'ammo' ? shot : launcher;
+    const part = partCalled(node.name, (of) => points.get(of) ?? NOWHERE);
+    if (part) parts.push(part);
+    for (const p of mesh.primitives)
+      pile.add(
+        unpack(p.indices).data,
+        p.extras.ink,
+        unpack(p.attributes.POSITION),
+        node.scale?.[0] ?? 1,
+        unpack(p.attributes.NORMAL),
+        unpack(p.attributes.COLOR_0),
+        part ? parts.length : 0,
+      );
+  }
+  if (parts.length > MOST_PARTS) throw new Error('too many working parts');
+  return { ...launcher.shapes(), parts, ammo: shot.empty ? null : shot.shapes(), points };
+}
+
+const NOWHERE: P3 = { x: 0, y: 0, z: 0 };
+
+interface Rows {
+  readonly data: ArrayLike<number>;
+  readonly count: number;
+  readonly full: number;
+}
+
+/** Primitives poured together into one shape and its outlined share. */
+class Pile {
+  private readonly _position: number[] = [];
+  private readonly _normal: number[] = [];
+  private readonly _colour: number[] = [];
+  private readonly _stroke: number[] = [];
+  private readonly _move: number[] = [];
+  private readonly _inked: number[] = [];
+  private readonly _plain: number[] = [];
+
+  get empty(): boolean {
+    return this._move.length === 0;
+  }
+
+  add(
+    index: ArrayLike<number>,
+    ink: boolean,
+    position: Rows,
+    scale: number,
+    normal: Rows,
+    colour: Rows,
+    move: number,
+  ): void {
+    const first = this._move.length;
+    const list = ink ? this._inked : this._plain;
+    for (const i of Array.from(index)) list.push(i + first);
+    three(position, scale, this._position);
+    three(normal, 1, this._normal);
+    three(colour, 1, this._colour);
+    for (let i = 0; i < position.count; i++) {
+      // The look rides in the colour's spare number.
+      this._stroke.push(1, 0, 0, colour.data[i * 4 + 3] ?? 0);
+      this._move.push(move);
     }
   }
 
-  const body = new BufferGeometry();
-  body.setAttribute('position', new BufferAttribute(new Float32Array(position), 3));
-  body.setAttribute('normal', new BufferAttribute(new Float32Array(normal), 3));
-  body.setAttribute('color', new BufferAttribute(new Float32Array(colour), 3));
-  body.setIndex([...inked, ...plain]);
-  const ink = new BufferGeometry();
-  ink.setAttribute('position', body.getAttribute('position'));
-  ink.setAttribute('normal', body.getAttribute('normal'));
-  ink.setIndex(inked);
-  return { body, ink, points };
+  shapes(): { body: BufferGeometry; ink: BufferGeometry } {
+    const body = new BufferGeometry();
+    const put = (name: string, of: readonly number[], n: number): void =>
+      void body.setAttribute(name, new BufferAttribute(new Float32Array(of), n));
+    put('position', this._position, 3);
+    put('normal', this._normal, 3);
+    put('color', this._colour, 3);
+    put('aStroke', this._stroke, 4);
+    put('aMove', this._move, 1);
+    body.setIndex([...this._inked, ...this._plain]);
+    const ink = new BufferGeometry();
+    for (const n of ['position', 'normal', 'aMove']) ink.setAttribute(n, body.getAttribute(n));
+    ink.setIndex(this._inked);
+    return { body, ink };
+  }
+}
+
+/** Three numbers a vertex, out of rows of four. */
+function three({ data, count, full }: Rows, scale: number, to: number[]): void {
+  for (let i = 0; i < count; i++)
+    for (let c = 0; c < 3; c++) to.push(((data[i * 4 + c] ?? 0) / full) * scale);
 }
