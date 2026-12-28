@@ -154,7 +154,7 @@ export class ChestRunner {
     const got = p.hits().pay(chestGold(this._gold, R.hitPay), x, y);
     p.fx().float(x, y - 50, `+${formatCount(got, 7)}`, COLOUR_HEX.sunnyGold);
     this._stun = R.stunMs;
-    if (this._hits < R.hits) return;
+    if (this._hits < R.hits[view.portrait ? 1 : 0]) return;
     this._fly = {
       x: this._body.x,
       y: this._body.y,
@@ -211,12 +211,16 @@ export class ChestRunner {
     const cy = rest - this._h * 0.6;
     // Kept on the screen whole, whichever edge it was dropped at.
     this._x = Math.max(view.left + 130, Math.min(view.right - 130, this._x));
-    this._chest.setX(this._x).setRotation(0);
+    // Over whatever crowd it fell into, so the prize is seen.
+    this._chest
+      .setX(this._x)
+      .setRotation(0)
+      .setDepth(MOMENT_DEPTH.word - 0.1);
     this._shade.setX(this._x);
     const wide = view.right - view.left;
     this._fx.shock(this._x, cy, wide * 0.6, COLOUR.sunnyGold, 520);
     this._fx.shock(this._x, cy, wide * 0.36, COLOUR.cloud, 360, 60);
-    this._fx.rays(this._x, cy, this._h * 5, R.standMs, MOMENT_DEPTH.runner - 0.2);
+    this._fx.rays(this._x, cy, this._h * 5, R.standMs, MOMENT_DEPTH.word - 0.2);
     const up = { aim: -Math.PI / 2, fan: 1.7, speed: 1150, lifeS: 1.2 };
     this._fx.stars(this._x, cy, pickLight(R.stars), up);
     const fx = p.fx();

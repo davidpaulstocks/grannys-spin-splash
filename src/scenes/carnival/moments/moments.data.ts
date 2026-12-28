@@ -151,10 +151,11 @@ export const RUNNER = {
   /** The first one runs this long after the first padlock breaks (the wall is empty then), ms. */
   afterLockMs: 700,
   /** Later ones: this much open play apart, ms. */
-  gapMs: 42_000,
+  gapMs: 24_000,
   retryMs: 500,
   /** Splashes it takes. */
-  hits: 3,
+  /** Splashes it takes to drop the chest (sideways / upright: a phone is slower on the trigger). */
+  hits: [3, 2] as readonly [number, number],
   crossMs: 5_600,
   /** The creature's height and the chest's, px (sideways / upright). */
   heightPx: [116, 150] as readonly [number, number],
@@ -168,7 +169,7 @@ export const RUNNER = {
   stunMs: 340,
   /** What a splash and the chest pay, in clean pops of the creature it copies (no chain multiple on the chest). */
   hitPay: 1,
-  chestPay: 8,
+  chestPay: 32,
   /** The chest: drops, rattles, opens, stands, ms. */
   dropMs: 260,
   rattleMs: 330,
