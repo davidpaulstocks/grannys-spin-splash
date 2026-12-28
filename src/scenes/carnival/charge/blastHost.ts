@@ -43,7 +43,8 @@ const CLEAN_OFF = 0.5;
 const COIN_RAIN = 26;
 const COIN_RAIN_LOW = 8;
 
-function canPop(p: ScenePieces, h: Hittable): boolean {
+/** Whether a blast may pop `h` (never the cage, the gong, the singer or the boss). */
+export function canPop(p: ScenePieces, h: Hittable): boolean {
   if (h.kind === 'cage' || h.kind === 'gong') return false;
   if (h.kind !== 'target') return true;
   const t = p.field().list.find((q) => q.id === h.id);
@@ -76,7 +77,8 @@ export interface BlastOpts {
   readonly boss?: boolean;
 }
 
-function popOne(p: ScenePieces, h: Hittable, o: BlastOrder, scale: number): number {
+/** Pops `h` outright by a hit's own route at `scale` of its pay; returns the gold paid. */
+export function popOne(p: ScenePieces, h: Hittable, o: BlastOrder, scale: number): number {
   const hits = p.hits();
   if (h.kind === 'target') {
     const t = p.field().list.find((q) => q.id === h.id);

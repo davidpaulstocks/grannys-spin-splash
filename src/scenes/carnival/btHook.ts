@@ -25,6 +25,7 @@ import { attachSurprise } from './surprise/attachSurprise';
 import { attachEarned } from './earned/attachEarned';
 import { attachDepth } from './depth/attachDepth';
 import { attachHudLean } from './hud/attachHudLean';
+import { attachMoments } from './moments/attachMoments';
 
 /** One watch for the page: each kind of phase is named once a session, not once a world. */
 const still = new StillWatch();
@@ -81,5 +82,6 @@ export function attachBreakthrough(scene: Phaser.Scene): BreakthroughSession {
   attachEarned(scene);
   attachDepth(scene);
   attachHudLean(scene);
+  attachMoments(scene);
   return session;
 }
