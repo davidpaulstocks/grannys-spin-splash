@@ -17,7 +17,7 @@ import { HOLD_ALIVE_MARKS_S, HOLD_ON } from './hold.data';
 import { HoldDirector } from './HoldDirector';
 import { holdArm } from './holdArm';
 import { holdAlive } from './holdFunnel';
-import { setEscaperSink } from './holdState';
+import { setDiveThreats, setEscaperSink } from './holdState';
 
 let active: HoldDirector | null = null;
 
@@ -46,6 +46,7 @@ export function attachHold(scene: Phaser.Scene): void {
   active = director;
   if (director) {
     setEscaperSink((t) => director.escaped(t));
+    setDiveThreats(() => director.threats);
     setShooterCalm((ms, clear) => active?.calm(ms, clear));
   }
   if (TEST_LINKS_ENABLED) installDebug(scene, arm, director);
@@ -58,7 +59,10 @@ export function attachHold(scene: Phaser.Scene): void {
   scene.events.on(Phaser.Scenes.Events.UPDATE, onUpdate);
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
     scene.events.off(Phaser.Scenes.Events.UPDATE, onUpdate);
-    if (director) setEscaperSink(null);
+    if (director) {
+      setEscaperSink(null);
+      setDiveThreats(null);
+    }
     director?.destroy();
     if (active === director) active = null;
   });

@@ -78,9 +78,9 @@ describe('who may dive', () => {
 
 describe('when dives may begin', () => {
   const garden = holdTier(1);
-  it('not before 10 s of the session in the Garden, nor in a newcomer first wave', () => {
+  it('not before 16 s of the session in the Garden, nor in a newcomer first wave', () => {
     expect(divesAllowed(view, garden)).toBe(true);
-    expect(divesAllowed({ ...view, sessionS: 9.9 }, garden)).toBe(false);
+    expect(divesAllowed({ ...view, sessionS: 15.9 }, garden)).toBe(false);
     expect(divesAllowed({ ...view, wave: 1 }, garden)).toBe(false);
     expect(divesAllowed({ ...view, wave: 1, newcomer: false }, garden)).toBe(true);
   });

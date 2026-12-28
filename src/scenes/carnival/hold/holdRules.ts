@@ -86,6 +86,16 @@ export interface DiveState {
   readonly lastS: number;
 }
 
+/** Whether the budget has room for a dive now: the number in the air, and the gap since the last. */
+export function hasRoom(s: DiveState, nowS: number, tier: HoldTier, pace: number): boolean {
+  return s.inAir < tier.maxInAir && nowS - s.lastS >= tier.gapS / pace;
+}
+
+/** Whether a creature is one of the share that dive (rolled once for each). */
+export function wantsDive(tier: HoldTier, pace: number, rng: () => number): boolean {
+  return rng() < Math.min(1, tier.share * pace);
+}
+
 /** Whether the creature that has just got away dives: room, the gap since the last, then the tier's share. */
 export function mayDive(
   s: DiveState,
@@ -94,9 +104,7 @@ export function mayDive(
   pace: number,
   rng: () => number,
 ): boolean {
-  if (s.inAir >= tier.maxInAir) return false;
-  if (nowS - s.lastS < tier.gapS / pace) return false;
-  return rng() < Math.min(1, tier.share * pace);
+  return hasRoom(s, nowS, tier, pace) && wantsDive(tier, pace, rng);
 }
 
 /** The landing warning of a dive that takes `flightS` at pace 1, s: never under the floor. */

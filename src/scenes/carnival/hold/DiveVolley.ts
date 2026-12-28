@@ -1,5 +1,5 @@
 /**
- * The dives in the air: a creature that got away comes back as itself, with the angry creatures' red ring
+ * The dives in the air: a creature left unsplashed turns and flies at Granny as itself, with the angry creatures' red ring
  * and badge, through the boss's own missile pool, so it has the bombs' landing ring, arrow, tick and
  * charge. Splashed, it pops for more than it was worth and counts in the chain; landed, the jeopardy's
  * own hit takes the heart. The session's first is a near miss with a tapping hand.
@@ -47,6 +47,8 @@ export interface Runaway {
   readonly size: number;
   readonly flipX: boolean;
   readonly gold: number;
+  /** It turned on the wall and dives from where it is (false: it got away and comes back in). */
+  readonly onWall: boolean;
 }
 
 interface Dive {
@@ -92,6 +94,11 @@ export class DiveVolley {
       r: DIVE_LOOK.hitPx,
       ref: { hitAt: () => this._shoot(m) },
     }));
+  }
+
+  /** The pool's own missiles, for the slam's stand-in. */
+  get threats(): readonly Missile[] {
+    return this._pool.list;
   }
 
   get inAir(): number {
@@ -177,8 +184,12 @@ export class DiveVolley {
       seed: (this.thrown * 0.41) % 1,
     });
     // One that dropped off the bottom jumps back up from there; any other comes in from its own edge.
-    const fell = who.y > line;
-    const from: Pt = fell ? { x: who.x, y: line + who.size / 2 } : f.from;
+    const fell = !who.onWall && who.y > line;
+    const from: Pt = fell
+      ? { x: who.x, y: line + who.size / 2 }
+      : who.onWall
+        ? { x: who.x, y: who.y }
+        : f.from;
     const via: Pt = {
       x: (from.x + f.entry.x) / 2,
       y: fell
@@ -204,7 +215,9 @@ export class DiveVolley {
 
   /** The pool sizes a picture by its own; the creature's is put right, with its ring and badge round it. */
   private _dress(d: Dive, ageS: number): void {
-    const px = d.sizePx * (d.m.sizePx / DIVE_AMMO.sizePx);
+    const grown = d.who.onWall ? Math.min(1, d.m.t / DIVE_LOOK.growS) : 1;
+    const own = d.who.size + (d.sizePx - d.who.size) * grown;
+    const px = own * (d.m.sizePx / DIVE_AMMO.sizePx);
     d.m.img.setScale(px * d.unit);
     if (d.mark) this._marks.drawMark(d.mark, { x: d.m.x, y: d.m.y, size: px }, ageS, true, 0);
   }

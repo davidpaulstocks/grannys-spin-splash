@@ -1,6 +1,6 @@
 /**
  * HOLD THE LINE (docs/STRUCTURAL_EXPERIMENTS_2026-12-28.md section 2), every number of it: a creature that
- * leaves the wall unsplashed may come back as a dive at Granny, a pace scalar keeps the player near their
+ * is left unsplashed may dive off the wall at Granny (or come back as a dive, if it got away first), a pace scalar keeps the player near their
  * limit, and a knock-out costs the place. Dealt to half the sessions (`holdArm.ts`).
  */
 
@@ -27,14 +27,14 @@ export interface HoldTier {
   readonly gapS: number;
   /** From the edge to Granny's hands, s (divided by the pace). */
   readonly flightS: number;
-  /** The share of the creatures that got away that dive (times the pace, at most 1). */
+  /** The share of the creatures left unsplashed that dive (times the pace, at most 1). */
   readonly share: number;
 }
 
 export const HOLD_TIERS: readonly HoldTier[] = [
-  { upTo: 1, sessionFromS: 10, placeFromS: 0, maxInAir: 1, gapS: 3.5, flightS: 2.6, share: 0.5 },
-  { upTo: 2, sessionFromS: 0, placeFromS: 4, maxInAir: 2, gapS: 2.5, flightS: 2.2, share: 0.65 },
-  { upTo: 25, sessionFromS: 0, placeFromS: 4, maxInAir: 3, gapS: 2, flightS: 1.9, share: 0.8 },
+  { upTo: 1, sessionFromS: 16, placeFromS: 0, maxInAir: 1, gapS: 4.5, flightS: 3, share: 0.65 },
+  { upTo: 2, sessionFromS: 0, placeFromS: 4, maxInAir: 2, gapS: 4, flightS: 2.8, share: 0.65 },
+  { upTo: 25, sessionFromS: 0, placeFromS: 4, maxInAir: 3, gapS: 3, flightS: 2.4, share: 0.8 },
 ];
 
 /** The first wave a first-ever player may meet a dive in, in world one. */
@@ -57,7 +57,9 @@ export const KO_RETRY_MS = 1500;
 export const MIN_WARNING_S = 1.2;
 /** A dive splashed in the air pays its creature's gold this many times. */
 export const DIVE_PAY = 2;
-/** It is gone this long before it comes back, s. */
+/** A creature left unsplashed on the wall this long turns and dives, s (the lead's change of 2026-12-28: almost none ever get away). */
+export const OUTSTAY_S = 4;
+/** One that got away is gone this long before it comes back, s. */
 export const RETURN_AFTER_S = 0.5;
 
 /** The look and reach of a dive. */
@@ -67,10 +69,12 @@ export const DIVE_LOOK = {
   /** Never bigger than this, px (it swells as it charges). */
   maxPx: 190,
   /** What a shot must come within: at least this, px, or this share of its size. */
-  hitPx: 52,
-  hitShare: 0.42,
+  hitPx: 70,
+  hitShare: 0.5,
   /** A creature that fell off the bottom jumps back this high above the play line, as a share of the stage. */
   jumpShare: 0.55,
+  /** One that turns on the wall grows to its diving size over this long, s. */
+  growS: 0.3,
   /** Its curve lifts this far above the straight line, px. */
   liftPx: 70,
 } as const;

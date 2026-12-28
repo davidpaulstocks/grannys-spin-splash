@@ -5,6 +5,7 @@
  */
 
 import type { CarnivalTarget } from '../CarnivalTarget';
+import type { ThreatLike } from '../jeopardy/MinionSlam';
 import { PACE } from './hold.data';
 import type { HoldArm } from './holdRules';
 
@@ -12,6 +13,7 @@ let arm: HoldArm | null = null;
 let pace: number = PACE.start;
 let taught = false;
 let restarted = false;
+let threats: (() => readonly ThreatLike[]) | null = null;
 let sink: ((t: CarnivalTarget) => void) | null = null;
 
 /** Whether this session plays HOLD: false until the arm has been dealt. */
@@ -42,6 +44,14 @@ export function setPlaceRestarted(on: boolean): void {
   restarted = on;
 }
 
+const NO_THREATS: readonly ThreatLike[] = [];
+
+/** The dives in the air, for the picture of one looming and slamming into her hands (`MinionSlam`); empty with the arm off. */
+export const diveThreats = (): readonly ThreatLike[] => threats?.() ?? NO_THREATS;
+export function setDiveThreats(fn: (() => readonly ThreatLike[]) | null): void {
+  threats = fn;
+}
+
 /** Who is told of a creature that left the wall alive (null: nobody). */
 export function setEscaperSink(fn: ((t: CarnivalTarget) => void) | null): void {
   sink = fn;
@@ -58,4 +68,5 @@ export function resetHoldState(): void {
   pace = PACE.start;
   taught = restarted = false;
   sink = null;
+  threats = null;
 }
