@@ -26,11 +26,15 @@ import {
   TIP,
   bandLine,
   poseLauncher,
+  toWorld,
   type LauncherPose,
   type Loosed,
   type RigSnap,
 } from './launcherPose';
+import { mul, sub } from './vec';
 
+/** The muzzle, in the launcher's own space. */
+const SEAT: P3 = { x: 0, y: 1, z: 0 };
 const UP = new Vector3(0, 1, 0);
 const SHADOW_TEX = 64;
 
@@ -42,8 +46,12 @@ const SHADOW_TEX = 64;
  */
 export interface LauncherBody {
   readonly geometry: BufferGeometry;
-  readonly map: Texture;
-  readonly tip?: P3;
+  /** None: the shape's own point colours. */
+  readonly map?: Texture;
+  /** The part of it that is outlined, when not all of it is. */
+  readonly ink?: BufferGeometry;
+  /** Null: a launcher with no band, whose shot waits at its muzzle. */
+  readonly tip?: P3 | null;
 }
 
 export class Launcher3d {
@@ -68,7 +76,6 @@ export class Launcher3d {
       new Mesh(hands, outlineMaterial(this._uni)),
     );
     this._root.rotation.order = 'ZYX';
-    this.wear(body);
     const cup = cupGeometry();
     this._cup.add(
       new Mesh(cup, toonMaterial(this._thin, { colour: PAINT.leather })),
@@ -79,6 +86,7 @@ export class Launcher3d {
       outlineMaterial(this._thin),
     );
     this._shadow = blob();
+    this.wear(body);
     for (const o of this._parts()) {
       o.traverse((c) => (c.frustumCulled = false));
       _scene.add(o);
@@ -91,12 +99,18 @@ export class Launcher3d {
     drop(this._body);
     const g = body?.geometry ?? launcherGeometry();
     this._tip = body?.tip ?? TIP;
+    const tied = body?.tip !== null;
+    this._cup.visible = this._band.visible = tied;
     this._body = [
       new Mesh(
         g,
-        toonMaterial(this._uni, { flex: true, ...(body ? { map: body.map } : { shine: 'sheen' }) }),
+        toonMaterial(this._uni, {
+          flex: tied,
+          ...(body?.map ? { map: body.map } : {}),
+          ...(body ? {} : { shine: 'sheen' }),
+        }),
       ),
-      new Mesh(g, outlineMaterial(this._uni, { flex: true })),
+      new Mesh(body?.ink ?? g, outlineMaterial(this._uni, { flex: tied })),
     ];
     this._body.forEach((m) => (m.frustumCulled = false));
     this._root.add(...this._body);
@@ -124,7 +138,9 @@ export class Launcher3d {
     const under = toSpace({ x: s.pivot.x, y: s.pivot.y }, DEPTHS.shadow * d, d);
     this._shadow.position.set(under.x, under.y, under.z);
     this._shadow.scale.set(p.scale * 1.7, p.scale * 0.85, 1);
-    return p;
+    if (this._cup.visible) return p;
+    const seat = toWorld(p, SEAT);
+    return { ...p, balloon: seat, opens: mul(sub(seat, p.at), 1 / p.scale) };
   }
 
   private _layBand(p: LauncherPose, slack: number): void {

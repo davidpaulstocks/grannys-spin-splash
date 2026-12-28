@@ -46,7 +46,9 @@ export interface ShotView {
   /** Longer along its flight by this much (1 is its own shape). */
   readonly stretch?: number;
   /** Colours the body in place of its own; trims keep theirs. */
-  readonly tint?: number;
+  readonly tint?: number | undefined;
+  /** Still in the launcher: it leaves no trail. */
+  readonly held?: boolean;
 }
 
 interface Flight {
@@ -198,7 +200,7 @@ export class ProjectileBatch {
     );
     const k = this._dtS > 0 ? 1 / this._dtS : 0;
     const v = { x: step.x * k, y: step.y * k, z: step.z * k };
-    const more = Array.from({ length: n }, (_, i) => {
+    const more = Array.from({ length: s.held ? 0 : n }, (_, i) => {
       const back = (i + 1) / n;
       const at = {
         x: s.at.x - step.x * back,
