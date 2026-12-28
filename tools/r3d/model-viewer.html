@@ -1,0 +1,48 @@
+<!doctype html>
+<!--
+  The 3D launchers and shots beside their paintings, in the game's own toon look.
+  npm run dev, then /tools/r3d/model-viewer.html
+    ?id=shark_soaker   one launcher; drag to turn, wheel to come closer
+    ?id=...&sheet=1    painting, then the game's lean, front, side, three-quarter and back
+    ?shots=1           the eight shots in flight and landing (&still=1 for one frozen frame)
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>3D launchers</title>
+    <style>
+      body {
+        margin: 0;
+        background: #cfe3d2;
+        font:
+          15px system-ui,
+          sans-serif;
+        color: #1f2138;
+      }
+      nav {
+        padding: 8px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      main {
+        display: flex;
+      }
+      #art {
+        width: 300px;
+        height: 460px;
+        object-fit: contain;
+      }
+      .sheet nav,
+      .shots #art {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <nav></nav>
+    <main><img id="art" alt="" /><canvas></canvas></main>
+    <script type="module" src="./model-viewer.ts"></script>
+  </body>
+</html>

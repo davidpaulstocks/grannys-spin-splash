@@ -1,0 +1,67 @@
+/**
+ * Builds every launcher model: runs each `tools/r3d/models/<id>.py` in Blender, packs the result and
+ * writes `public/r3d/models/<id>.glb`. Usage: `node tools/r3d/build-models.mjs [id ...]`; BLENDER
+ * names another Blender. Fails if a model is over budget or has a shell that is inside out.
+ */
+import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import { pack } from './models/pack.mjs';
+
+const MAX_BYTES = 60 * 1024;
+const MAX_TRIANGLES = 4000;
+const HELPERS = new Set(['common.py', 'kit.py']);
+const AT_ONCE = 4;
+const BLENDER = process.env.BLENDER ?? '/Applications/Blender.app/Contents/MacOS/Blender';
+const here = dirname(fileURLToPath(import.meta.url));
+const outDir = join(here, '../../public/r3d/models');
+const run = promisify(execFile);
+
+const all = (await readdir(join(here, 'models')))
+  .filter((f) => f.endsWith('.py') && !HELPERS.has(f))
+  .map((f) => f.slice(0, -3))
+  .sort();
+const asked = process.argv.slice(2);
+const queue = asked.length > 0 ? asked : all;
+const began = Date.now();
+const scratch = await mkdtemp(join(tmpdir(), 'r3d-models-'));
+await mkdir(outDir, { recursive: true });
+let failed = false;
+
+async function build(id) {
+  const raw = join(scratch, `${id}.glb`);
+  const script = join(here, 'models', `${id}.py`);
+  await run(
+    BLENDER,
+    ['--background', '--factory-startup', '--python-exit-code', '1', '--python', script, '--', raw],
+    {
+      env: { ...process.env, PYTHONHASHSEED: '0', PYTHONDONTWRITEBYTECODE: '1' },
+      maxBuffer: 1 << 24,
+    },
+  );
+  const { glb, triangles, inked, faults } = await pack(await readFile(raw), id);
+  await writeFile(join(outDir, `${id}.glb`), glb);
+  const over = glb.length > MAX_BYTES || triangles > MAX_TRIANGLES || faults.bad > 0;
+  if (over) failed = true;
+  const hash = createHash('sha256').update(glb).digest('hex').slice(0, 16);
+  console.info(
+    `${over ? 'FAIL' : 'ok  '} ${id.padEnd(22)} ${String(triangles).padStart(5)} tris (+${inked} outlined) ${String(glb.length).padStart(6)} bytes  shells ${faults.shells} (open ${faults.open}, inside out ${faults.bad})  ${hash}`,
+  );
+}
+
+try {
+  const waiting = [...queue];
+  await Promise.all(
+    Array.from({ length: AT_ONCE }, async () => {
+      for (let id = waiting.shift(); id !== undefined; id = waiting.shift()) await build(id);
+    }),
+  );
+} finally {
+  await rm(scratch, { recursive: true, force: true });
+}
+console.info(`${queue.length} models in ${((Date.now() - began) / 1000).toFixed(1)} s`);
+if (failed) process.exitCode = 1;
