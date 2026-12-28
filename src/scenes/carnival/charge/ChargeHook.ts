@@ -20,6 +20,8 @@ import { ChargeMeter, blastShape, type Pt } from './chargeRules';
 import { ChargeTeach } from './ChargeTeach';
 import { chargeHeld } from './chargeFunnel';
 import { noteFullBlast, noteHoldStarted, noteHolding } from './lessonState';
+import { notePressure } from './salvo/pressure';
+import { SalvoHook } from './salvo/SalvoHook';
 
 /** What the sling hands over at release: the aimed line (after the lock-on) and how far it reaches. */
 export interface AimedLine {
@@ -31,6 +33,9 @@ export class ChargeHook {
   private readonly _meter = new ChargeMeter();
   private readonly _fx: ChargeFx | null;
   private readonly _blast: BlastFx | null;
+  private readonly _salvo: SalvoHook | null;
+  /** Where the pouch's balloon last hung (the salvo's lead bomb leaves from there). */
+  private _pouch: Pt | null = null;
   private readonly _audio = new ChargeAudio();
   private readonly _teach: ChargeTeach | null;
   private _fedFrame = -10;
@@ -46,6 +51,7 @@ export class ChargeHook {
     if (CHARGE_ON) warmChargeArt(_scene);
     this._fx = CHARGE_ON ? new ChargeFx(_scene) : null;
     this._blast = CHARGE_ON ? new BlastFx(_scene) : null;
+    this._salvo = CHARGE_ON ? new SalvoHook(_scene, _fire) : null;
     this._teach = CHARGE_ON ? new ChargeTeach(_scene) : null;
     this._tick = () => this._frame();
     _scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this._tick);
@@ -62,6 +68,8 @@ export class ChargeHook {
     const now = this._scene.time.now;
     const share = this._meter.feed(now, finger, active, !first10Live());
     this._fedFrame = this._scene.game.loop.frame;
+    this._pouch = pouch;
+    notePressure(share);
     const m = this._fire.host.muzzle();
     const full = share >= CHARGE.fullShare;
     noteHolding(true);
@@ -96,12 +104,13 @@ export class ChargeHook {
     const m = this._fire.host.muzzle();
     const shape = blastShape(share, line.dist, m.y - view.top, view.width, view.height);
     if (!shape) return false;
-    this._blast.play(m, line.angle, shape, this._fire.bombTint);
+    const plan = this._salvo?.plan(m, this._pouch ?? m, line.angle, shape);
+    this._blast.play(m, line.angle, shape, this._fire.bombTint, !!plan);
     this._audio.blast(shape.full ? 1 : 0.4 + 0.5 * share);
     if (shape.full) this._teach?.done();
     if (shape.full) noteFullBlast();
     const host = this._fire.host;
-    host.blast?.({ muzzle: m, angle: line.angle, shape, things: host.hittables() }, (g) =>
+    host.blast?.({ muzzle: m, angle: line.angle, shape, things: host.hittables(), plan }, (g) =>
       this._blast?.popped(g),
     );
     const end = {
@@ -116,6 +125,7 @@ export class ChargeHook {
 
   private _stopCharge(): void {
     this._audio.stop();
+    notePressure(0);
     this._wasFull = false;
     this._wasBuilding = false;
     noteHolding(false);
@@ -154,6 +164,8 @@ export class ChargeHook {
     this._audio.stop();
     this._fx?.destroy();
     this._blast?.destroy();
+    this._salvo?.destroy();
+    notePressure(0);
     this._teach?.destroy();
   }
 }

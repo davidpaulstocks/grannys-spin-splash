@@ -13,6 +13,7 @@ import { BLA, warmBlastArt } from './blastArt';
 import { REFINED as R } from './charge.data';
 import { CHG } from './chargeArt';
 import type { BlastShape, Pt } from './chargeRules';
+import { SALVO_WASH as W } from './salvo/salvo.data';
 
 const JETS = 5;
 type Img = Phaser.GameObjects.Image;
@@ -26,6 +27,8 @@ export class RefinedBlast {
   private readonly _crest: Img[] = [];
   private readonly _bloom: Img;
   private readonly _ring: Img;
+  /** The jet's alpha this time (1, or the wash's behind a salvo). */
+  private _soft = 1;
 
   constructor(private readonly _scene: Phaser.Scene) {
     warmBlastArt(_scene);
@@ -56,8 +59,10 @@ export class RefinedBlast {
     this._ring.setVisible(false);
   }
 
-  /** Plays a blast of shape `s` from `m` along `angle` in the blaster's colour `tint`. */
-  play(m: Pt, angle: number, s: BlastShape, tint: number): void {
+  /** Plays a blast of shape `s` from `m` along `angle` in the blaster's colour `tint` (`soft`: a faint wash behind a salvo of bombs). */
+  play(m: Pt, angle: number, full: BlastShape, tint: number, soft = false): void {
+    const s = soft ? { ...full, length: full.length * W.length } : full;
+    this._soft = soft ? W.alpha : 1;
     const low = lightFx();
     const cam = this._scene.cameras.main;
     const [ms, amt] = low ? R.shakeLow : R.shake;
@@ -67,19 +72,19 @@ export class RefinedBlast {
     const wash = mix(0xffffff, tint, R.tintMix);
     const half = Math.atan2(s.halfEnd, s.length);
     const jets = s.full ? 1 : s.streaks;
-    const w = s.full ? s.halfEnd * 2.1 : Math.max(60, s.halfBase * 3);
+    const w = (s.full ? s.halfEnd * 2.1 : Math.max(60, s.halfBase * 3)) * (soft ? W.width : 1);
     for (let i = 0; i < jets; i++) {
       const off = jets === 1 ? 0 : -half + (2 * half * i) / (jets - 1);
       this._jet(i, m, angle + off, w, s.length / Math.cos(off), wash);
     }
-    const share = s.full ? 1 : 0.3 + 0.4 * s.share;
+    const share = (s.full ? 1 : 0.3 + 0.4 * s.share) * (soft ? W.extras : 1);
     const hw = (t: number): number => (w / 2) * (0.22 + 0.78 * t);
-    this._ripple(m, angle, s.length, hw, s.full ? this._ripples.length : 1);
+    this._ripple(m, angle, s.length, hw, s.full && !soft ? this._ripples.length : 1);
     this._edges(m, angle, s.length, hw, share);
     const top = s.full ? Math.min(s.length, m.y - view.top + 30) : s.length;
     const crest = { x: m.x + Math.cos(angle) * top, y: m.y + Math.sin(angle) * top };
     this._scene.time.delayedCall(R.shootMs * 0.85, () =>
-      this._foam(crest, angle, s.full ? hw(top / s.length) : s.popRadius, s.full),
+      this._foam(crest, angle, s.full ? hw(top / s.length) : s.popRadius, s.full && !soft),
     );
   }
 
@@ -111,8 +116,8 @@ export class RefinedBlast {
     const sc = this._scene;
     const rot = angle + Math.PI / 2;
     for (const [img, width, alpha] of [
-      [this._bodies[i], w, 1],
-      [this._cores[i], w * R.coreWidth, R.coreAlpha],
+      [this._bodies[i], w, this._soft],
+      [this._cores[i], w * R.coreWidth, R.coreAlpha * this._soft],
     ] as const) {
       sc.tweens.killTweensOf(img);
       const fx = width / img.width;
@@ -279,7 +284,7 @@ export class RefinedBlast {
 }
 
 /** `a` moved `k` of the way to `b`, per channel. */
-function mix(a: number, b: number, k: number): number {
+export function mix(a: number, b: number, k: number): number {
   const ch = (s: number): number => {
     const x = (a >> s) & 255;
     return Math.round(x + (((b >> s) & 255) - x) * k) << s;

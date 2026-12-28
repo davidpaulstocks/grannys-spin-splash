@@ -18,6 +18,7 @@ import { takeBand } from '../rig/RestBand';
 import { isReady, loadPop, pouchTravel, readyPulse, tension } from '../rig/slingFeelRules';
 import { capPouch, dressPouch } from '../projlook/pouchLook';
 import { notePouch } from '../projlook/pouchRecord';
+import { swellPouch } from '../charge/salvo/pressure';
 import { SEATED_SHOT } from '../launchers/art/newArtLook.data';
 import { pouchSquash } from '../water/waterBombRules';
 import { WATER_ART, bakeWaterArt } from '../water/waterTextures';
@@ -148,6 +149,7 @@ export class SlingBand {
       .setTint(ready ? shade(f.tint, 1.25) : f.tint);
     dressPouch(this._pouch);
     capPouch(this._pouch, seat ? f.forks?.seatMax : f.forks?.pouchMax);
+    swellPouch(this._pouch, f.ms);
     notePouch(this._pouch, f.ms);
     this._strain(pouch, f.angle, strain, f.ms, s);
     if (!ready) this._readyAt = -1;
