@@ -31,3 +31,16 @@ export const SWARM = {
   reachPx: 70,
   capBonus: 1,
 } as const;
+
+/**
+ * GARDEN BALANCE 2026-12-29 (docs/GARDEN_BALANCE_2026-12-29.md): the Garden is a five-wave place (it was three) so a
+ * casual player's whole first world lasts about three minutes. The kill switch: false is the old Garden everywhere
+ * (waves, boss hit points, bombs, knock-out rule).
+ */
+export const GARDEN_BALANCE_ON = true;
+
+/** What the Garden's waves throw in all, by wave slot (3 is the golden parade). Old: [20, 20, 25] sideways, [15, 15, 20] upright. */
+export const GARDEN_WAVES = {
+  landscape: [50, 60, 0, 75, 85],
+  portrait: [40, 45, 0, 55, 65],
+} as const;

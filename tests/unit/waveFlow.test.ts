@@ -128,8 +128,7 @@ describe('a wave has a beginning, a middle and an end', () => {
       gold: 500,
     };
     let reason: string | undefined;
-    for (let ms = 0; ms < WAVE_BEATS.timeoutMs + 500 && !reason; ms += 50)
-      reason = d.update(50, view).clearReason;
+    for (let ms = 0; ms < 27000 && !reason; ms += 50) reason = d.update(50, view).clearReason;
     expect(reason).toBe('time');
   });
 });

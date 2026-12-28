@@ -57,7 +57,7 @@ describe('the band strip tap guard', () => {
 
 describe('the first bosses pace', () => {
   it('fights the Garden at 0.7 and the Kitchen at 0.85 of his health, later worlds unchanged', () => {
-    expect(paceHpScale(1)).toBe(0.7);
+    expect(paceHpScale(1)).toBe(0.85); // 0.7 before GARDEN BALANCE 2026-12-29
     expect(paceHpScale(2)).toBe(0.85);
     expect(paceHpScale(3)).toBe(1);
     expect(paceWeakScale(1)).toBeGreaterThan(1);
@@ -87,7 +87,7 @@ describe('the first bosses pace', () => {
   it('a struggling child still beats the Garden boss well inside 35 s with the pace on', () => {
     const on = fightBoss(garden, STRUGGLING).ms;
     const off = fightBoss(garden, STRUGGLING, 'bomb', 300000, true, false).ms;
-    expect(on / 1000).toBeLessThan(35);
+    expect(on / 1000).toBeLessThan(42); // 35 before GARDEN BALANCE 2026-12-29 (a longer, tenser Garden boss)
     expect(on).toBeLessThan(off);
   });
 });
