@@ -64,7 +64,7 @@ export class ShapeKit {
     tail: number,
     paint: Paint,
     tint = 1,
-    segs = 12,
+    segs = 18,
   ): this {
     this._skin(
       rings.length,

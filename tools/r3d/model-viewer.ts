@@ -46,7 +46,7 @@ async function launcher(id: ModelId, high: number, tall: number): Promise<Group>
 }
 
 async function showModel(id: ModelId): Promise<void> {
-  const [w, h, tall] = [300, 460, 1.42];
+  const [w, h, tall] = [300, 460, 1.62];
   const eye = tall / 2 / Math.tan((LENS.fovDeg / 2) * (Math.PI / 180));
   const cam = new PerspectiveCamera(LENS.fovDeg, w / h, 0.05, 50);
   art.src = `/sprites/launchers/rig/${id}_a.webp`;
@@ -54,7 +54,7 @@ async function showModel(id: ModelId): Promise<void> {
   const g = await launcher(id, h, tall);
   const stand = new Group();
   // The paper plane's nose goes past its muzzle, so every model hangs by its own middle.
-  g.position.y = id === 'paper_plane_launcher' ? -0.82 : -0.55;
+  g.position.y = id === 'paper_plane_launcher' ? -0.82 : -0.57;
   const scale = id === 'paper_plane_launcher' ? 0.72 : 1;
   stand.scale.setScalar(scale);
   stand.add(g);
@@ -105,6 +105,7 @@ function showShots(): void {
   const batches: ProjectileBatch[] = kinds.map((k) => projectileFor(k).create(scene, false));
   let t = 0;
   let trip = -1;
+  // The lanes at the sides lean in the lens; the game's shots do too.
   const FLIGHT = 0.62;
   const REST = 0.5;
   const step = (dt: number): void => {
@@ -139,7 +140,7 @@ function showShots(): void {
 
 const nav = document.querySelector('nav') as HTMLElement;
 for (const id of Object.keys(LAUNCHER_MODELS))
-  nav.insertAdjacentHTML('beforeend', `<a href="?id=${id}">${id}</a>`);
-nav.insertAdjacentHTML('beforeend', '<a href="?shots=1">shots</a>');
+  nav.insertAdjacentHTML('beforeend', `<a href="${location.pathname}?id=${id}">${id}</a>`);
+nav.insertAdjacentHTML('beforeend', `<a href="${location.pathname}?shots=1">shots</a>`);
 if (ask.has('shots')) showShots();
 else await showModel((ask.get('id') ?? 'shark_soaker') as ModelId);

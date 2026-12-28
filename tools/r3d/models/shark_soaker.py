@@ -45,6 +45,9 @@ for pts, col, thick in (
         ([(205, 58, 4), (219, 70, 4), (229, 68, 4), (236, 56, 4)], SKIN_DK, 8),
         ([(249, 54, 4.5), (275, 74, 4.5), (300, 80, 4.5), (345, 68, 4.5), (384, 50, 4.5), (340, 48, 4.5), (290, 48, 4.5)], SKIN_DK, 9)):
     m.plate(pts, thick, col, 1.6, swap=spine)
+# Each fin swells into the back: seen from behind it is a leaf, as painted.
+for y, z, tall, wide in ((141, 60, 40, 10), (220, 57, 16, 6.5), (322, 48, 58, 9)):
+    m.ball((CX, y, z), (wide, tall, 14), SKIN_DK, 10, 8)
 m.plate([(152, 154, 40), (126, 166, 37), (108, 184, 33), (97, 201, 29), (100, 206, 29), (120, 199, 32), (152, 197, 38)],
         9, SKIN, 2.4, mirror=CX)
 for s in (-1, 1):

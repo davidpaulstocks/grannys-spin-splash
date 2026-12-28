@@ -29,8 +29,8 @@ for x, l in ((66, 11), (90, 7), (208, 12), (170, 6)):
 m.tube(spline([(84, 108, 6, 10), (66, 122, 14, 10), (50, 134, 18, 14), (42, 139, 19, 13)], 5), ICE, 9, 0.55)
 
 m.part('barrel')
-turns, per = 4, 10
-m.tube([(CX + math.sin(2 * math.pi * i / per) * 30, 120 + i / (turns * per) * 50, math.cos(2 * math.pi * i / per) * 30, 4.2)
+turns, per = 3, 12
+m.tube([(CX + math.sin(2 * math.pi * i / per) * 30, 120 + i / (turns * per) * 50, math.cos(2 * math.pi * i / per) * 30, 3.6)
         for i in range(turns * per + 1)], STEEL, 6)
 
 m.part('body')

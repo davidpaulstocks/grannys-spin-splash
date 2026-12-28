@@ -14,23 +14,20 @@ const PAPER = 0xfbf8ec;
 const FOLD = 0xc5cbe0;
 const FILM = [0xf7dcef, 0xe9edfa, 0xd9f3ee, 0xfbf3d4, 0xf9e0e6] as const;
 
-const BALL = [
-  [0.92, 0.38],
-  [0.71, 0.71],
-  [0.38, 0.92],
-  [0, 1],
-  [-0.38, 0.92],
-  [-0.71, 0.71],
-  [-0.92, 0.38],
-] as const;
+/** Down a round body: (y, radius), a ring every 20 degrees. */
+const BALL = [20, 40, 60, 80, 100, 120, 140, 160].map((deg) => {
+  const a = (deg * Math.PI) / 180;
+  return [Math.cos(a), Math.sin(a)] as const;
+});
 const BALLOON = [
-  [0.98, 0.36],
-  [0.78, 0.68],
-  [0.42, 0.94],
-  [0.04, 1],
-  [-0.36, 0.88],
-  [-0.7, 0.54],
-  [-0.92, 0.22],
+  [1.02, 0.28],
+  [0.88, 0.58],
+  [0.64, 0.83],
+  [0.32, 0.97],
+  [-0.02, 1],
+  [-0.36, 0.89],
+  [-0.66, 0.62],
+  [-0.87, 0.3],
 ] as const;
 
 /** A water balloon's tied neck. */
@@ -64,8 +61,8 @@ const BUILD: Readonly<Record<ProjectileId, () => ShapeKit>> = {
         [1.2, -0.42],
         [0.76, -0.5],
       ],
-      0.9,
-      0.12,
+      1.25,
+      0.14,
       BLUE_DK,
     ),
   bubble: () =>
@@ -262,7 +259,7 @@ export const buildProjectile = (id: ProjectileId): BufferGeometry => BUILD[id]()
 
 export function buildBit(shape: BitShape): BufferGeometry {
   if (shape === 'chip') return new OctahedronGeometry(1, 0);
-  if (shape === 'drop') return new SphereGeometry(1, 6, 4);
+  if (shape === 'drop') return new SphereGeometry(1, 8, 6);
   return new ShapeKit()
     .blade(
       [

@@ -22,7 +22,7 @@ m.horn(CX, bowl([(-10, 0), (-6, 51), (5, 54), (12, 47), (17, 30), (19, 0)]), lam
 m.ball((CX - 14, 58, 19), (15, 6, 4), '#e2fbb4', 7, 4, -14)
 m.ball((CX + 20, 78, 27), (5, 4, 4), '#e2fbb4', 6, 4)
 t = math.radians(T)
-for a, h, r in ((-0.85, 40, 8), (-0.42, 16, 7), (0.05, 7, 7), (0.5, 12, 7), (0.95, 36, 7.5)):
+for a, h, r in ((-0.95, 42, 8), (-0.45, 14, 7.5), (0.42, 5, 8), (0.9, 30, 7.5)):
     # Over the lip and down.
     def lip(rad, up, a=a):
         return (CX + math.sin(a) * rad, 72 - up * math.cos(t) + math.cos(a) * rad * math.sin(t),
@@ -34,8 +34,8 @@ m.lathe(CX, [(108, 0), (108, 13), (112, 16), (130, 16), (134, 13), (134, 0)], la
 
 m.part('barrel')
 m.lathe(CX, [(130, 0), (130, 9.5), (345, 9.5), (345, 0)], lambda i, j: STEEL if j % 6 < 4 else '#e6eaf2', 12)
-turns, per = 6, 8
-m.tube([(CX + math.sin(2 * math.pi * i / per) * 23, 142 + i / (turns * per) * 98, math.cos(2 * math.pi * i / per) * 23, 4)
+turns, per = 5, 9
+m.tube([(CX + math.sin(2 * math.pi * i / per) * 23, 142 + i / (turns * per) * 98, math.cos(2 * math.pi * i / per) * 24, 3.2)
         for i in range(turns * per + 1)], '#4f7fc4', 5)
 m.lathe(CX, [(232, 0), (232, 24), (236, 28), (256, 28), (264, 20), (264, 0)], NAVY, 14)
 
