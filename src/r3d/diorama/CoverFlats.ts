@@ -32,6 +32,7 @@ export class CoverFlats {
   private readonly _leaves: Leaf[] = [];
   private _over = false;
   private _at: readonly Cover[] = [];
+  private _clock = 0;
 
   constructor(private readonly _scene: Phaser.Scene) {
     loadPictures(_scene, [{ key: KEY, path: COVER_ART }], () => this._put());
@@ -64,6 +65,7 @@ export class CoverFlats {
 
   step(covers: readonly Cover[], dt: number): void {
     this._at = covers;
+    this._clock += dt;
     for (const f of this._flats) {
       const c = covers.find((o) => o.id === f.id);
       f.img.setVisible(!!c);
@@ -71,10 +73,15 @@ export class CoverFlats {
       f.ms = Math.min(RUSTLE.ms, f.ms + dt);
       const k = (1 - f.ms / RUSTLE.ms) * f.force;
       const rock = Math.sin(f.ms / 38) * k;
+      // The wind: a slow lean, the tree's a little less than the bush's.
+      const wind =
+        Math.sin(this._clock / 900 + (f.id === 'tree' ? 1.7 : 0)) * 0.012 * gust(this._clock);
       f.img
         .setPosition(MID.x + c.footX, MID.y + c.footY)
         .setDisplaySize(c.w * (1 + rock * 0.03), c.h * (1 - rock * 0.03))
-        .setRotation(rock * RUSTLE.tilt * (f.id === 'tree' ? 0.45 : 1));
+        .setRotation(
+          rock * RUSTLE.tilt * (f.id === 'tree' ? 0.45 : 1) + wind * (f.id === 'tree' ? 0.6 : 1),
+        );
     }
     for (const l of this._leaves) {
       if (l.ms <= 0) continue;
@@ -120,6 +127,9 @@ export class CoverFlats {
     this._flats = [];
   }
 }
+
+/** The gusts: a slow swell on the wind (0.4 to 1.4). */
+const gust = (ms: number): number => 0.9 + 0.5 * Math.sin(ms / 2300);
 
 /** Two short breaths of high noise: leaves. */
 function swish(force: number, pan: number): void {
