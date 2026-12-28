@@ -20,7 +20,7 @@ import type { LauncherPose, Loosed, RigSnap } from '../launcher/launcherPose';
 import { eyeDistance, type P2, type P3 } from '../project';
 import { BAND, LAYER, LEAN } from '../r3d.data';
 import { R3dLayer } from '../R3dLayer';
-import { R3dPerf } from '../r3dPerf';
+import { R3dPerf, SlowWatch } from '../r3dPerf';
 import { BombsInAir } from './bombsInAir';
 import { Hidden2d } from './Hidden2d';
 import { SpareBackdrop, demoPull, mouseAim } from './readAim';
@@ -69,6 +69,7 @@ export class R3dCarnivalHost {
     _scene.events.once(e.SHUTDOWN, this.destroy, this);
     this.perf.on = true;
     this.perf.why = 'playing';
+    this._watch();
     setDebugHook('__r3dPerf', (o?: { reset?: boolean }) => this.perf.report(o));
     setDebugHook('__r3d', this);
   }
@@ -99,7 +100,15 @@ export class R3dCarnivalHost {
       return this._leave('error');
     }
     this.perf.frame(performance.now() - t0);
-    if (this.perf.watch.frame(this._scene.game.loop.rawDelta)) this._leave('slow');
+    if (!this.perf.watch.frame(this._scene.game.loop.rawDelta)) return;
+    // Too slow: first with fewer pixels, then not at all.
+    if (this._layer.soften()) this._watch();
+    else this._leave('slow');
+  }
+
+  private _watch(): void {
+    this.perf.sharp = this._layer.sharp;
+    this.perf.watch = new SlowWatch(this._layer.sharp ? LAYER.sharpFps : LAYER.minFps);
   }
 
   private _frame(dt: number): void {
@@ -122,8 +131,8 @@ export class R3dCarnivalHost {
       {
         aim: playing ? mouseAim(this._scene) : null,
         charge: dragging ? r._shown : 0,
-        // Nor while a bomb flies, so it lands on the very pixel it was aimed at.
-        held: dragging || pointer.isDown || fire._bolts.some((b) => b.alive),
+        // Nor while a click waits for the pouch or a bomb flies, so it lands on the very pixel it was aimed at.
+        held: dragging || pointer.isDown || fire.reload.waiting || fire._bolts.some((b) => b.alive),
         spare: this._back.keep(this._scene),
       },
       dt,
@@ -133,9 +142,16 @@ export class R3dCarnivalHost {
     const demo = !dragging && lesson?._band?._pouch.visible ? lesson._band : null;
     const pull = demo ? demoPull(demo._back, rig.muzzle().y) : r._shown;
     const band = dragging ? sling?._band : demo;
-    this._stand(r, rig.muzzle(), band?._pouch ?? null, pull, now);
+    const full = fire.reload.share(now);
+    const held =
+      dragging || full > 0.05
+        ? drawRadius(1) *
+          (BAND.balloonFrom + (BAND.balloonTo - BAND.balloonFrom) * pull) *
+          (dragging ? 1 : full)
+        : 0;
+    this._stand(r, rig.muzzle(), band?._pouch ?? null, pull, held, now);
     const teaching = this._hand.show(lesson?._hand);
-    const flying = this._throw(fire, dragging, pull, now, dt);
+    const flying = this._throw(fire, held, full, dt);
     const lively =
       dragging || teaching || flying || now - this._loose.at < FEEL.snapMs || r._shown > 0.01;
     this._draw(lively, now);
@@ -147,6 +163,7 @@ export class R3dCarnivalHost {
     muzzle: P2,
     pouch: Phaser.GameObjects.Image | null,
     pull: number,
+    held: number,
     now: number,
   ): void {
     if (r._shotAt !== this._shotAt) {
@@ -167,9 +184,10 @@ export class R3dCarnivalHost {
       stretch: r._stretch,
       pouch: pouch?.visible ? { x: pouch.x, y: pouch.y } : null,
       nowMs: now,
+      held,
     };
     this._where = [r._turn, muzzle.x, muzzle.y];
-    this._pose = this._launcher.pose(snap, loosed, view.height);
+    this._pose = this._launcher.pose(snap, loosed, view);
     if (snap.pouch) this._drawnFrom = this._pose.pouchOwn;
     this._layer.canvas.style.opacity = r._blink < 1 ? String(r._blink) : '';
   }
@@ -177,26 +195,16 @@ export class R3dCarnivalHost {
   /** The bomb in the pouch and those in the air; true while anything flies. */
   private _throw(
     fire: NonNullable<ReturnType<typeof sceneInside>['_fire']>,
-    dragging: boolean,
-    pull: number,
-    now: number,
+    held: number,
+    full: number,
     dt: number,
   ): boolean {
     const p = this._pose;
     if (!p) return false;
     const d = eyeDistance(view.height);
     this._bombs.begin();
-    const full = fire.reload.share(now);
-    const size = drawRadius(1) * (BAND.balloonFrom + (BAND.balloonTo - BAND.balloonFrom) * pull);
-    const [l, t] = p.tips;
-    const up = {
-      x: (l.x + t.x) / 2 - p.pouch.x,
-      y: (l.y + t.y) / 2 - p.pouch.y,
-      z: (l.z + t.z) / 2 - p.pouch.z,
-    };
-    if (dragging || full > 0.05)
-      this._bombs.ball(p.pouch, size * (dragging ? 1 : full), up, 1, fire.bombTint, d);
-    const flying = this._air.draw(fire._bolts, p.pouch, fire.bombTint, d);
+    if (held > 0) this._bombs.ball(p.balloon, held, p.opens, 1, fire.bombTint, d);
+    const flying = this._air.draw(fire._bolts, p.balloon, fire.bombTint, d);
     return this._bombs.end(dt / 1000) || flying || full < 1;
   }
 

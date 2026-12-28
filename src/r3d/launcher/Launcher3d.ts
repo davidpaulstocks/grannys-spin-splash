@@ -1,25 +1,29 @@
-/** Granny's launcher in true 3D: the sling, her two gloves, the band in short pieces, the pouch, and a soft shadow under it all. It only draws the pose `launcherPose.ts` works out. */
+/**
+ * Granny's launcher in true 3D: the body, her two gloves, the band, the pouch, and a soft shadow under it
+ * all. It only draws the pose `launcherPose.ts` works out. The body is the wooden sling until `wear` puts
+ * another in its place (a blaster's own relief model); hands, band, pouch and every move stay the same.
+ */
 
 import {
   CanvasTexture,
   Group,
-  InstancedMesh,
-  Matrix4,
   Mesh,
   MeshBasicMaterial,
   PlaneGeometry,
-  Quaternion,
   Vector3,
   type BufferGeometry,
   type Scene,
+  type Texture,
 } from 'three';
 
-import { COLOUR, shade } from '../../utils/colour';
-import { eyeDistance, spanAt, toSpace, type P3 } from '../project';
-import { BAND, DEPTHS, TOON } from '../r3d.data';
-import { outlineMaterial, toonMaterial, toonUniforms, type ToonUniforms } from '../toon';
-import { cupGeometry, handsGeometry, launcherGeometry, pieceGeometry } from './launcherGeo';
+import { COLOUR } from '../../utils/colour';
+import { eyeDistance, toSpace, type P3 } from '../project';
+import { BAND, DEPTHS, PAINT, TOON } from '../r3d.data';
+import { inkShare, outlineMaterial, toonMaterial, toonUniforms, type ToonUniforms } from '../toon';
+import { BandTube } from './BandTube';
+import { cupGeometry, handsGeometry, launcherGeometry } from './launcherGeo';
 import {
+  TIP,
   bandLine,
   poseLauncher,
   type LauncherPose,
@@ -30,127 +34,130 @@ import {
 const UP = new Vector3(0, 1, 0);
 const SHADOW_TEX = 64;
 
-export class Launcher3d {
-  private readonly _body = new Group();
-  private readonly _uni: ToonUniforms = toonUniforms();
-  private readonly _cupUni: ToonUniforms = toonUniforms();
-  private readonly _cup = new Group();
-  private readonly _band: InstancedMesh;
-  private readonly _bandInk: InstancedMesh;
-  private readonly _shadow: Mesh;
-  private readonly _m = new Matrix4();
-  private readonly _q = new Quaternion();
-  private readonly _dir = new Vector3();
-  private readonly _mid = new Vector3();
-  private readonly _size = new Vector3();
+/**
+ * A body to wear in place of the wooden sling: the geometry out of a relief GLB, with smooth normals and
+ * its painting as `map` (sRGB, `flipY` as the GLB's uvs want). Its own space must be the launcher's: the
+ * grip at 0, the muzzle (midway between the band's ties) at y = 1, +z toward the eye. `tip` is where the
+ * right arm ties the band; the left is its mirror. Between y 0.62 and 1.05 the arms bend with the pull.
+ */
+export interface LauncherBody {
+  readonly geometry: BufferGeometry;
+  readonly map: Texture;
+  readonly tip?: P3;
+}
 
-  constructor(private readonly _scene: Scene) {
-    const solid = (g: BufferGeometry, flex: boolean): Mesh[] => [
-      new Mesh(g, toonMaterial(this._uni, { flex })),
-      new Mesh(g, outlineMaterial(this._uni, { flex })),
-    ];
-    this._body.add(...solid(launcherGeometry(), true), ...solid(handsGeometry(), false));
-    this._body.rotation.order = 'ZYX';
+export class Launcher3d {
+  private readonly _root = new Group();
+  private readonly _uni: ToonUniforms = toonUniforms();
+  private readonly _thin: ToonUniforms = toonUniforms();
+  private readonly _cup = new Group();
+  private readonly _band: BandTube;
+  private readonly _shadow: Mesh;
+  private readonly _dir = new Vector3();
+  private readonly _tie = new Vector3();
+  private _body: Mesh[] = [];
+  private _tip: P3 = TIP;
+
+  constructor(
+    private readonly _scene: Scene,
+    body: LauncherBody | null = null,
+  ) {
+    const hands = handsGeometry();
+    this._root.add(
+      new Mesh(hands, toonMaterial(this._uni)),
+      new Mesh(hands, outlineMaterial(this._uni)),
+    );
+    this._root.rotation.order = 'ZYX';
+    this.wear(body);
     const cup = cupGeometry();
     this._cup.add(
-      new Mesh(
-        cup,
-        toonMaterial(this._cupUni, { colour: shade(COLOUR.heatOrange, 0.55), open: true }),
-      ),
-      new Mesh(cup, outlineMaterial(this._cupUni)),
+      new Mesh(cup, toonMaterial(this._thin, { colour: PAINT.leather })),
+      new Mesh(cup, outlineMaterial(this._thin)),
     );
-    const n = BAND.segments * 2;
-    const piece = pieceGeometry();
-    this._band = new InstancedMesh(
-      piece,
-      toonMaterial(this._cupUni, { colour: COLOUR.grannyPink }),
-      n,
+    this._band = new BandTube(
+      toonMaterial(this._thin, { colour: PAINT.band }),
+      outlineMaterial(this._thin),
     );
-    this._bandInk = new InstancedMesh(piece, outlineMaterial(this._cupUni, { swell: false }), n);
     this._shadow = blob();
-    for (const o of [this._shadow, this._body, this._cup, this._band, this._bandInk]) {
+    for (const o of this._parts()) {
       o.traverse((c) => (c.frustumCulled = false));
       _scene.add(o);
     }
   }
 
+  /** Puts `body` in the hands, or the wooden sling again (null). Call it between pulls. */
+  wear(body: LauncherBody | null): void {
+    this._body.forEach((m) => this._root.remove(m));
+    drop(this._body);
+    const g = body?.geometry ?? launcherGeometry();
+    this._tip = body?.tip ?? TIP;
+    this._body = [
+      new Mesh(
+        g,
+        toonMaterial(this._uni, { flex: true, ...(body ? { map: body.map } : { shine: 'sheen' }) }),
+      ),
+      new Mesh(g, outlineMaterial(this._uni, { flex: true })),
+    ];
+    this._body.forEach((m) => (m.frustumCulled = false));
+    this._root.add(...this._body);
+  }
+
   /** Lays the launcher out for this frame; returns the pose, for the shot that leaves it. */
-  pose(s: RigSnap, loosed: Loosed | null, viewHeight: number): LauncherPose {
-    const d = eyeDistance(viewHeight);
-    const p = poseLauncher(s, loosed, d);
-    this._body.position.set(p.at.x, p.at.y, p.at.z);
-    this._body.rotation.set(p.rx, p.ry, p.rz);
-    this._body.scale.setScalar(p.scale);
-    const px = spanAt(p.at.z, d);
+  pose(
+    s: RigSnap,
+    loosed: Loosed | null,
+    view: { readonly width: number; readonly height: number },
+  ): LauncherPose {
+    const d = eyeDistance(view.height);
+    const p = poseLauncher(s, loosed, d, this._tip);
+    this._root.position.set(p.at.x, p.at.y, p.at.z);
+    this._root.rotation.set(p.rx, p.ry, p.rz);
+    this._root.scale.setScalar(p.scale);
     this._uni.flex.value = p.flex;
     this._uni.bend.value = p.bend;
-    this._uni.swell.value = TOON.outlinePx / px / p.scale;
-    this._layCup(p, px);
-    this._layBand(p, px, s.pouch ? 0 : 1);
+    inkShare(this._uni, TOON.outlinePx, view);
+    inkShare(this._thin, TOON.thinOutlinePx, view);
+    this._cup.position.set(p.pouch.x, p.pouch.y, p.pouch.z);
+    this._cup.scale.setScalar(p.cup);
+    this._cup.quaternion.setFromUnitVectors(UP, this._dir.set(p.opens.x, p.opens.y, p.opens.z));
+    this._layBand(p, s.pouch ? 0 : 1);
     const under = toSpace({ x: s.pivot.x, y: s.pivot.y }, DEPTHS.shadow * d, d);
     this._shadow.position.set(under.x, under.y, under.z);
     this._shadow.scale.set(p.scale * 1.7, p.scale * 0.85, 1);
     return p;
   }
 
-  private _layCup(p: LauncherPose, px: number): void {
-    const r = BAND.cupRadius * p.scale;
-    this._cup.position.set(p.pouch.x, p.pouch.y, p.pouch.z);
-    this._cup.scale.setScalar(r);
-    // It opens toward the middle of the fork.
-    const [l, t] = p.tips;
-    this._dir.set(
-      (l.x + t.x) / 2 - p.pouch.x,
-      (l.y + t.y) / 2 - p.pouch.y,
-      (l.z + t.z) / 2 - p.pouch.z,
-    );
-    if (this._dir.lengthSq() > 1)
-      this._cup.quaternion.setFromUnitVectors(UP, this._dir.normalize());
-    this._cupUni.swell.value = TOON.thinOutlinePx / px / r;
-  }
-
-  private _layBand(p: LauncherPose, px: number, slack: number): void {
-    const r = BAND.cupRadius * p.scale;
-    const ink = TOON.thinOutlinePx / px;
+  private _layBand(p: LauncherPose, slack: number): void {
     p.tips.forEach((tip, side) => {
-      // Tied at the pouch's own edge, on its side.
-      this._mid.set(side ? r : -r, r * 0.12, 0).applyQuaternion(this._cup.quaternion);
-      const end = {
-        x: p.pouch.x + this._mid.x,
-        y: p.pouch.y + this._mid.y,
-        z: p.pouch.z + this._mid.z,
-      };
-      const { points, radius } = bandLine(tip, end, p.scale, slack);
-      for (let i = 0; i < BAND.segments; i++) {
-        const k = side * BAND.segments + i;
-        this._piece(this._band, k, points[i] as P3, points[i + 1] as P3, radius);
-        this._piece(this._bandInk, k, points[i] as P3, points[i + 1] as P3, radius + ink);
-      }
+      // Tied through the pouch's own lip, on its side.
+      this._tie
+        .set((side ? 1 : -1) * p.cup * Math.cos(BAND.lip), p.cup * Math.sin(BAND.lip), 0)
+        .applyQuaternion(this._cup.quaternion)
+        .add(this._cup.position);
+      const { points, radius } = bandLine(tip, this._tie, p.scale, slack);
+      this._band.lay(side, points, radius);
     });
-    this._band.instanceMatrix.needsUpdate = true;
-    this._bandInk.instanceMatrix.needsUpdate = true;
   }
 
-  private _piece(mesh: InstancedMesh, i: number, a: P3, b: P3, r: number): void {
-    this._dir.set(b.x - a.x, b.y - a.y, b.z - a.z);
-    const len = Math.max(0.01, this._dir.length());
-    this._q.setFromUnitVectors(UP, this._dir.normalize());
-    this._mid.set((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
-    this._size.set(r, len / 2, r);
-    mesh.setMatrixAt(i, this._m.compose(this._mid, this._q, this._size));
+  private _parts(): (Mesh | Group)[] {
+    return [this._shadow, this._root, this._cup, this._band];
   }
 
   destroy(): void {
-    for (const o of [this._shadow, this._body, this._cup, this._band, this._bandInk]) {
+    for (const o of this._parts()) {
       this._scene.remove(o);
-      o.traverse((c) => {
-        if (!(c instanceof Mesh)) return;
-        c.geometry.dispose();
-        (c.material as MeshBasicMaterial).dispose();
-      });
+      const meshes: Mesh[] = [];
+      o.traverse((c) => c instanceof Mesh && meshes.push(c));
+      drop(meshes);
     }
-    this._band.dispose();
-    this._bandInk.dispose();
+  }
+}
+
+/** Frees what these drew with (never a painting: that is its owner's). */
+function drop(meshes: readonly Mesh[]): void {
+  for (const m of meshes) {
+    m.geometry.dispose();
+    (m.material as MeshBasicMaterial).dispose();
   }
 }
 

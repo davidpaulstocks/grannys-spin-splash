@@ -3,13 +3,11 @@
 import {
   BackSide,
   Color,
-  DataTexture,
-  DoubleSide,
   MeshBasicMaterial,
   MeshToonMaterial,
-  NearestFilter,
-  RedFormat,
+  Vector2,
   type Material,
+  type Texture,
 } from 'three';
 
 import { COLOUR } from '../utils/colour';
@@ -20,12 +18,21 @@ export interface ToonUniforms {
   /** How far the fork's arms are drawn in, and back toward the eye (own units). */
   readonly flex: { value: number };
   readonly bend: { value: number };
-  /** How far the outline stands off the shape (own units). */
-  readonly swell: { value: number };
+  /** How far the outline stands off, as a share of the half view each way (see `inkShare`). */
+  readonly ink: { value: Vector2 };
 }
 
 export function toonUniforms(): ToonUniforms {
-  return { flex: { value: 0 }, bend: { value: 0 }, swell: { value: 0 } };
+  return { flex: { value: 0 }, bend: { value: 0 }, ink: { value: new Vector2() } };
+}
+
+/** An outline `px` logical px wide, as the shader wants it. */
+export function inkShare(
+  u: ToonUniforms,
+  px: number,
+  view: { readonly width: number; readonly height: number },
+): void {
+  u.ink.value.set((2 * px) / view.width, (2 * px) / view.height);
 }
 
 /** Where up the launcher its arms start and stop bending (shared with `launcherPose.forkTip`). */
@@ -40,73 +47,80 @@ const FLEX_CHUNK = `
 const RIM_CHUNK = `
   float r3dRim = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
   outgoingLight += diffuseColor.rgb * ${TOON.rimGain.toFixed(2)}
-    * step(${TOON.rimFrom.toFixed(2)}, r3dRim) * step(0.15, normal.y);`;
+    * r3dStep(${TOON.rimFrom.toFixed(2)}, r3dRim) * r3dStep(0.15, normal.y);`;
 
 const L = TOON.light;
 const GLOSS_CHUNK = `
   vec3 r3dHalf = normalize(normalize(vec3(${L.x.toFixed(2)}, ${L.y.toFixed(2)}, ${L.z.toFixed(2)})) + normalize(vViewPosition));
-  outgoingLight += ${TOON.glossGain.toFixed(2)} * step(${TOON.glossFrom.toFixed(2)}, dot(normal, r3dHalf));`;
+  float r3dShine = dot(normal, r3dHalf);`;
 
-let ramp: DataTexture | null = null;
+/** A balloon's wet highlight is white; wood's sheen is a lighter streak of its own colour. */
+const SHINE = {
+  wet: `\n  outgoingLight += ${TOON.glossGain.toFixed(2)} * r3dStep(${TOON.glossFrom.toFixed(2)}, r3dShine);`,
+  sheen: `\n  outgoingLight += diffuseColor.rgb * ${TOON.sheenGain.toFixed(2)} * r3dStep(${TOON.sheenFrom.toFixed(3)}, r3dShine);`,
+} as const;
 
-/** The ramp: a row of dark steps then lit ones, never blended. */
-function twoStep(): DataTexture {
-  if (ramp) return ramp;
-  const from = TOON.steps - TOON.litSteps;
-  const px = Uint8Array.from({ length: TOON.steps }, (_, i) =>
-    Math.round(255 * (i < from ? TOON.shade : 1)),
-  );
-  ramp = new DataTexture(px, TOON.steps, 1, RedFormat);
-  ramp.minFilter = ramp.magFilter = NearestFilter;
-  ramp.needsUpdate = true;
-  return ramp;
-}
+/** The two steps, in place of three.js's own ramp: the edge between them is one pixel soft, so it is never a staircase. */
+const RAMP_CHUNK = `
+  float r3dStep(float at, float x) {
+    float w = max(fwidth(x), 1e-4);
+    return smoothstep(at - w, at + w, x);
+  }
+  vec3 getGradientIrradiance(vec3 normal, vec3 lightDirection) {
+    float lit = r3dStep(${TOON.edge.toFixed(2)}, dot(normal, lightDirection));
+    return mix(vec3(${TOON.shade.map((n) => n.toFixed(2)).join(', ')}), vec3(1.0), lit);
+  }`;
+
+/** The outline stands off in screen pixels: the point slides along its normal as seen, by the same width near or far. */
+const INK_CHUNK = `
+  vec3 r3dOut = normalize(normalMatrix * normal);
+  gl_Position.xy += r3dOut.xy * uInk * gl_Position.w;`;
 
 function patch(
   m: Material,
   u: ToonUniforms,
-  o: { flex: boolean; rim: boolean; swell: boolean; gloss?: boolean },
+  o: { flex: boolean; lit: boolean; ink: boolean; shine?: keyof typeof SHINE },
 ) {
   m.onBeforeCompile = (s) => {
     s.uniforms.uFlex = u.flex;
     s.uniforms.uBend = u.bend;
-    s.uniforms.uSwell = u.swell;
-    const body =
-      (o.swell ? '\n  transformed += normalize(normal) * uSwell;' : '') +
-      (o.flex ? FLEX_CHUNK : '');
+    s.uniforms.uInk = u.ink;
     s.vertexShader =
-      'uniform float uFlex;\nuniform float uBend;\nuniform float uSwell;\n' +
-      s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>${body}`);
-    if (o.rim)
-      s.fragmentShader = s.fragmentShader.replace(
-        '#include <opaque_fragment>',
-        `${RIM_CHUNK}${o.gloss ? GLOSS_CHUNK : ''}\n#include <opaque_fragment>`,
-      );
+      'uniform float uFlex;\nuniform float uBend;\nuniform vec2 uInk;\n' +
+      s.vertexShader
+        .replace('#include <begin_vertex>', `#include <begin_vertex>${o.flex ? FLEX_CHUNK : ''}`)
+        .replace('#include <project_vertex>', `#include <project_vertex>${o.ink ? INK_CHUNK : ''}`);
+    if (o.lit)
+      s.fragmentShader = s.fragmentShader
+        .replace('#include <gradientmap_pars_fragment>', RAMP_CHUNK)
+        .replace(
+          '#include <opaque_fragment>',
+          `${RIM_CHUNK}${o.shine ? GLOSS_CHUNK + SHINE[o.shine] : ''}\n#include <opaque_fragment>`,
+        );
   };
-  m.customProgramCacheKey = () => `r3d-${o.flex}-${o.rim}-${o.swell}-${!!o.gloss}`;
+  m.customProgramCacheKey = () => `r3d-${o.flex}-${o.lit}-${o.ink}-${o.shine}`;
 }
 
-/** A toon-shaded material: `colour`, or the shape's own vertex colours when none is given. */
+/** A toon-shaded material: `colour`, a painting laid on the shape (`map`), or the shape's own point colours when neither is given. */
 export function toonMaterial(
   u: ToonUniforms,
-  o: { colour?: number; flex?: boolean; open?: boolean; gloss?: boolean } = {},
+  o: { colour?: number; map?: Texture; flex?: boolean; shine?: keyof typeof SHINE } = {},
 ): MeshToonMaterial {
   const m = new MeshToonMaterial({
-    gradientMap: twoStep(),
-    vertexColors: o.colour === undefined,
+    vertexColors: o.colour === undefined && !o.map,
     color: new Color(o.colour ?? 0xffffff),
-    ...(o.open ? { side: DoubleSide } : {}),
+    ...(o.map ? { map: o.map } : {}),
   });
-  patch(m, u, { flex: !!o.flex, rim: true, swell: false, gloss: !!o.gloss });
+  patch(m, u, { flex: !!o.flex, lit: true, ink: false, ...(o.shine ? { shine: o.shine } : {}) });
   return m;
 }
 
-/** The outline: the same shape's back faces, swollen along its normals, in Ink. */
+/** The outline: the same shape's back faces in Ink, standing off by the uniform's width (`ink: false`: the shape is already swollen). */
 export function outlineMaterial(
   u: ToonUniforms,
-  o: { flex?: boolean; swell?: boolean } = {},
+  o: { flex?: boolean; ink?: boolean } = {},
 ): MeshBasicMaterial {
   const m = new MeshBasicMaterial({ color: new Color(COLOUR.ink), side: BackSide });
-  patch(m, u, { flex: !!o.flex, rim: false, swell: o.swell ?? true });
+  patch(m, u, { flex: !!o.flex, lit: false, ink: o.ink ?? true });
   return m;
 }

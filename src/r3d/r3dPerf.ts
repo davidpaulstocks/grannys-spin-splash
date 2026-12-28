@@ -9,6 +9,8 @@ export class SlowWatch {
   private _frames = 0;
   private _fps = 0;
 
+  constructor(private readonly _floor: number = LAYER.minFps) {}
+
   /** One frame of `dtMs`; true when the window just closed too slow. */
   frame(dtMs: number): boolean {
     if (!(dtMs > 0) || dtMs > LAYER.gapMs) return false;
@@ -19,7 +21,7 @@ export class SlowWatch {
     if (this._ms < LAYER.watchMs) return false;
     this._fps = (this._frames * 1000) / this._ms;
     this._ms = this._frames = 0;
-    return this._fps < LAYER.minFps;
+    return this._fps < this._floor;
   }
 
   /** The last whole window's frame rate (0 before the first). */
@@ -31,6 +33,8 @@ export class SlowWatch {
 export interface R3dReport {
   on: boolean;
   why: string;
+  /** Drawing at full sharpness. */
+  sharp: boolean;
   frames: number;
   renders: number;
   calls: number;
@@ -48,7 +52,7 @@ const KEEP = 1200;
 
 /** Collects the overlay's cost a frame and what it draws. */
 export class R3dPerf {
-  readonly watch = new SlowWatch();
+  watch = new SlowWatch();
   private _ms: number[] = [];
   private _renders = 0;
   private _calls = 0;
@@ -57,6 +61,7 @@ export class R3dPerf {
   private _maxTris = 0;
   on = false;
   why = 'not started';
+  sharp = false;
 
   frame(ms: number): void {
     this._ms.push(ms);
@@ -80,6 +85,7 @@ export class R3dPerf {
     const out: R3dReport = {
       on: this.on,
       why: this.why,
+      sharp: this.sharp,
       frames: sorted.length,
       renders: this._renders,
       calls: this._calls,

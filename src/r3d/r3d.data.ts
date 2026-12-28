@@ -1,5 +1,7 @@
 /** Every number of the 3D overlay: the lens, the camera's moves, the look, the budgets. Lengths are logical px unless said. */
 
+import { COLOUR, shade } from '../utils/colour';
+
 /** The lens: the play plane fills the view exactly at this upright field of view, degrees. */
 export const LENS = { fovDeg: 40, near: 20, far: 6000 } as const;
 
@@ -18,33 +20,64 @@ export const CAM = {
 
 /** The canvas: device pixels a CSS pixel, at most; how often a still launcher is redrawn; how a slow phone is spotted. */
 export const LAYER = {
-  pixelRatio: 1.25,
-  pixelRatioLow: 1,
+  pixelRatio: 2,
+  pixelRatioLow: 1.25,
   idleFps: 15,
   zIndex: 1,
   /** The overlay goes away for the session when the average over this long falls under this many frames a second. */
   watchMs: 3000,
   minFps: 26,
+  /** While it draws sharp, this floor counts first: under it the pixels are cut and the overlay stays. A phone saving power runs at 30. */
+  sharpFps: 28,
+  /** What an Android phone must say it has to start sharp (the most a browser admits to is 8 GB). */
+  sharpMemoryGb: 8,
+  sharpCores: 8,
   /** Frames right after it starts are not counted (its shaders are being made), nor a gap this long (a hidden tab). */
   graceMs: 2000,
   gapMs: 1000,
 } as const;
 
-/** The toon look. `shade` is what the dark step keeps of the colour (linear light); its edge is where the light grazes by `edge`. */
+/** The toon look. `shade` is what the dark step keeps of red, green and blue (cool, as the paintings' shadows are); it starts where the light meets the shape at this cosine. */
 export const TOON = {
-  shade: 0.42,
-  steps: 8,
-  litSteps: 3,
+  shade: [0.5, 0.42, 0.56],
+  edge: 0.12,
   /** Light from the upper left, a little toward the eye. */
   light: { x: -0.55, y: 0.75, z: 0.55 },
   /** The rim: a band this wide (0 to 1) along the upper edges, this strong. */
-  rimFrom: 0.66,
-  rimGain: 0.3,
+  rimFrom: 0.62,
+  rimGain: 0.34,
   /** The shine on a balloon: how tight, how strong. */
   glossFrom: 0.93,
   glossGain: 0.6,
+  /** The sheen on turned wood: a lighter streak of its own colour. */
+  sheenFrom: 0.955,
+  sheenGain: 0.42,
   outlinePx: 5,
   thinOutlinePx: 3.5,
+} as const;
+
+/** What the launcher and the hands are painted, from the game's palette. */
+export const PAINT = {
+  wood: shade(COLOUR.heatOrange, 0.68),
+  woodEnd: shade(COLOUR.heatOrange, 1.35),
+  leather: shade(COLOUR.heatOrange, 0.42),
+  band: COLOUR.grannyPink,
+  glove: COLOUR.cloud,
+  gloveBand: COLOUR.heatOrange,
+  fur: COLOUR.cloud,
+  sleeve: COLOUR.grannyPink,
+} as const;
+
+/** The gloves, in the launcher's own units: a finger's thickness and points round, how far apart they lie, how thick each is and where its tip ends (first finger first), the tufts of the trim, and how high each fist holds. */
+export const HAND = {
+  finger: 0.0345,
+  sides: 7,
+  spread: 0.077,
+  thick: [1, 1.05, 1, 0.9],
+  tips: [-0.03, -0.005, -0.01, -0.03],
+  tufts: 10,
+  upper: 0.43,
+  lower: 0.115,
 } as const;
 
 /** Where things stand, as shares of the eye's distance to the play plane (0 on the plane, 1 at the eye). */
@@ -65,9 +98,19 @@ export const LEAN = {
 
 /** The band, pouch and balloon. Shares of the launcher's own height unless said. */
 export const BAND = {
-  segments: 4,
-  radius: 0.021,
-  cupRadius: 0.092,
+  segments: 8,
+  radius: 0.027,
+  /** How much thinner it is half way along. */
+  neck: 0.25,
+  /** The pouch is this much wider than the balloon in it, and never smaller than this. */
+  cupRadius: 0.088,
+  cupFit: 1.1,
+  /** Where the pouch's lip is, as an angle up from its middle. */
+  lip: -0.2,
+  /** The balloon sits this far out of the pouch (its own radii), so both show. */
+  balloonOut: 0.16,
+  /** The pouch opens this share as far away from the eye as the band really pulls, so what is in it stays in sight. */
+  openAway: 0.3,
   /** The slack pouch hangs here in the launcher's own space. */
   rest: { x: 0, y: 0.83, z: 0.1 },
   sag: 0.05,
@@ -83,7 +126,7 @@ export const BAND = {
 } as const;
 
 /** The bomb in flight: the most drawn, its shape, how its depth closes on the play plane, and how soon it is on the 2D bomb's line. */
-export const BOMB = { max: 5, depthEase: 1.35, joinBy: 0.35, sides: 14, rings: 9 } as const;
+export const BOMB = { max: 5, depthEase: 1.35, joinBy: 0.35, sides: 16, rings: 9 } as const;
 
 /** Droplets: one instanced draw. Speeds px/s, gravity px/s2. */
 export const DROPS = {

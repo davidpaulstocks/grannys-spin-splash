@@ -31,6 +31,8 @@ export interface RigSnap {
   /** Where the painted pouch hangs during a pull (null: none). */
   readonly pouch: P2 | null;
   readonly nowMs: number;
+  /** How round the balloon in the pouch is, in space (0: none yet). */
+  readonly held?: number;
 }
 
 /** A release under way: how long ago, and where the pouch was let go, in the launcher's own space. */
@@ -52,6 +54,10 @@ export interface LauncherPose {
   readonly pouch: P3;
   /** The same pouch in the launcher's own space. */
   readonly pouchOwn: P3;
+  /** The way the pouch opens (toward the fork's middle, one unit long), its size, and where the balloon sits in it. */
+  readonly opens: P3;
+  readonly cup: number;
+  readonly balloon: P3;
 }
 
 /** A point of the launcher's own space, in space. */
@@ -66,12 +72,17 @@ export function toOwn(p: Pick<LauncherPose, 'at' | 'scale' | 'rx' | 'ry' | 'rz'>
 }
 
 /** A fork tip (`side` -1 or 1) with the arms drawn in by `flex` and back by `bend`. */
-export function forkTip(side: number, flex: number, bend: number): P3 {
-  return { x: TIP.x * side * (1 - flex), y: TIP.y, z: TIP.z + bend };
+export function forkTip(side: number, flex: number, bend: number, tip: P3 = TIP): P3 {
+  return { x: tip.x * side * (1 - flex), y: tip.y, z: tip.z + bend };
 }
 
-/** The whole pose for an eye `d` from the play plane. */
-export function poseLauncher(s: RigSnap, loosed: Loosed | null, d: number): LauncherPose {
+/** The whole pose for an eye `d` from the play plane; `tip` is where this body's right arm ties the band. */
+export function poseLauncher(
+  s: RigSnap,
+  loosed: Loosed | null,
+  d: number,
+  tip: P3 = TIP,
+): LauncherPose {
   const z = DEPTHS.launcher * d;
   const strain = tension(s.pull);
   const breath = Math.sin((s.nowMs / LEAN.breathMs) * Math.PI * 2) * LEAN.breath * (1 - s.pull);
@@ -96,11 +107,22 @@ export function poseLauncher(s: RigSnap, loosed: Loosed | null, d: number): Laun
   const flex = FLEX.in * drawn;
   const bend = FLEX.back * drawn;
   const pouch = pouchAt(s, loosed, base, d);
+  const tips: [P3, P3] = [
+    toWorld(base, forkTip(-1, flex, bend, tip)),
+    toWorld(base, forkTip(1, flex, bend, tip)),
+  ];
+  const to = sub(mix(tips[0], tips[1], 0.5), pouch);
+  const way = { ...to, z: to.z * BAND.openAway };
+  const opens = size(way) > 1 ? mul(way, 1 / size(way)) : { x: 0, y: 1, z: 0 };
+  const held = s.held ?? 0;
   return {
     ...base,
     flex,
     bend,
-    tips: [toWorld(base, forkTip(-1, flex, bend)), toWorld(base, forkTip(1, flex, bend))],
+    tips,
+    opens,
+    cup: Math.max(BAND.cupRadius * scale, held * BAND.cupFit),
+    balloon: add(pouch, mul(opens, held * BAND.balloonOut)),
     pouch,
     pouchOwn: toOwn(base, pouch),
   };
