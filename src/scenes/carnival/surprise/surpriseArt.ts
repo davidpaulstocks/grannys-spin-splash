@@ -6,6 +6,8 @@
 
 import type Phaser from 'phaser';
 
+import { paintStandIns } from '../standins/standInPictures';
+
 export const SURPRISE_ART = {
   hat: 'surprise_hat',
   crown: 'surprise_crown',
@@ -138,6 +140,7 @@ function crown(c: Ctx): void {
 export function warmSurpriseArt(scene: Phaser.Scene): void {
   canvas(scene, SURPRISE_ART.hat, 64, 64, hat);
   canvas(scene, SURPRISE_ART.crown, 80, 64, crown);
+  paintStandIns(scene);
   canvas(scene, SURPRISE_ART.arc, 512, 270, (c) => {
     // Soft: drawn with a blur so the bands melt into each other at the edges.
     c.filter = 'blur(3px)';

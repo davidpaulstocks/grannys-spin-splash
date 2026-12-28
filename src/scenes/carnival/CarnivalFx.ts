@@ -12,6 +12,7 @@ import type { PieceKind } from './purse/goldPieces';
 import { ImpactFx } from './impact/ImpactFx';
 import { bindSwarmLight } from './waves/openingSwarm';
 import { coinArrived } from './music/active';
+import { asDroplet, asPaper, flutter, splashRing } from './standins/paintedWater';
 import { WaterFx } from './water/WaterFx';
 import { WordStage } from './words/WordStage';
 import { CONFETTI, TRAIL_LIFE, makePool, type Particle } from './fxPool';
@@ -52,7 +53,7 @@ export class CarnivalFx {
   constructor(private readonly _scene: Phaser.Scene) {
     this.water = new WaterFx(_scene);
     this._drops = makePool(_scene, ART.droplet, DROPLET_CAP, BAKED_SCALE);
-    this._rings = makePool(_scene, ART.ring, RING_CAP, BAKED_SCALE);
+    this._rings = makePool(_scene, splashRing(ART.ring), RING_CAP, BAKED_SCALE);
     this.impact = new ImpactFx(_scene);
     this.coinFx = new CoinFx(
       _scene,
@@ -123,7 +124,7 @@ export class CarnivalFx {
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2;
       const sp = 220 + Math.random() * 420;
-      this._emit(this._drops, x, y, {
+      const p = this._emit(this._drops, x, y, {
         vx: Math.cos(a) * sp,
         vy: Math.sin(a) * sp - 220,
         g: 700,
@@ -133,6 +134,7 @@ export class CarnivalFx {
         spin: (Math.random() - 0.5) * 14,
         tint: CONFETTI[i % CONFETTI.length],
       });
+      asPaper(p?.img, i);
     }
   }
 
@@ -201,6 +203,7 @@ export class CarnivalFx {
       const k = Math.min(1, p.life / p.max);
       const s = (p.s0 + (p.s1 - p.s0) * k) * BAKED_SCALE;
       p.img.setScale(s);
+      flutter(p.img, s, p.life);
       p.img.setAlpha(1 - k * k);
       if (p.life >= p.max) this._kill(p);
     }
@@ -208,7 +211,7 @@ export class CarnivalFx {
 
   private _kill(p: Particle): void {
     p.on = false;
-    p.img.setVisible(false);
+    asDroplet(p.img.setVisible(false), ART.droplet);
   }
 
   destroy(): void {

@@ -38,3 +38,17 @@ No AI service, no network, no bought or downloaded part. Licence: ours. Loaded o
 | garden_grass.webp | stage picture | drawn by hand-written code in `tools/r3d/diorama/cut_garden.py`                                                | 11392  | b5ba12e3bdc8f98e  |
 | garden_stage.glb  | stage flats   | `tools/r3d/models/garden_stage.py` (Blender 5.2, 1,481 triangles), outlines from `outline.py`                  | 40488  | ebf11cf21278a7ad  |
 | garden_cover.webp | bush and tree | drawn by hand-written code, `tools/r3d/diorama/paint_cover.py`                                                 | 38046  | 31d40ad198629792  |
+
+Route S (rendered sprites, 2026-12-28): modelled and rendered by our own Blender script `tools/standins/render_standins.py` (Blender 5.2.2 LTS, Cycles) and finished by `tools/standins/finish.py` (grain, Ink line, WebP); rebuild with `tools/standins/build.sh`. No AI service, no network, no bought or downloaded part. Licence: ours. Files in `public/sprites/carnival/standins/`, drawn as ordinary sprites.
+
+| asset | kind | bytes | sha256 (first 16) |
+|---|---|---|---|
+| balloon | set piece | 5728 | 82b05415ea48fdc2 |
+| cloud_a | cloud | 7552 | 9014f3725bc9d11a |
+| cloud_b | cloud | 7498 | e52e9f05c21b51d6 |
+| cloud_c | cloud | 7932 | 8fe77bdcdfc81e4a |
+| crown | conga | 5716 | 59de6cb41f22f602 |
+| hat | conga | 3760 | af376309322949f6 |
+| pinata | set piece | 16176 | 227f71d30ba5d31d |
+| rain_a | cloud | 7742 | 67455a15b790cb40 |
+| rain_b | cloud | 7540 | a660040977445f4f |

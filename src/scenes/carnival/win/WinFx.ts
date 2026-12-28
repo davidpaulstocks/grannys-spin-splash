@@ -5,6 +5,7 @@ import type Phaser from 'phaser';
 import { BAKED_SCALE } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
 import { ART } from '../carnivalArt';
+import { splashRing } from '../standins/paintedWater';
 import { WIN_DEPTH } from './win.data';
 
 const CONFETTI_CAP = 44;
@@ -41,7 +42,7 @@ export class WinFx {
       });
     for (let i = 0; i < RING_CAP; i++)
       this._rings.push({
-        img: scene.add.image(0, 0, ART.ring).setDepth(WIN_DEPTH.fx).setVisible(false),
+        img: scene.add.image(0, 0, splashRing(ART.ring)).setDepth(WIN_DEPTH.fx).setVisible(false),
         t: 0,
         to: 0,
       });

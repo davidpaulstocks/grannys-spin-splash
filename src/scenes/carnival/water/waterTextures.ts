@@ -4,6 +4,7 @@ import type Phaser from 'phaser';
 
 import { bakeGraphics, bakeGraphicsRect } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
+import { paintBombSplash } from '../standins/paintedWater';
 import { SPLAT } from './waterBomb.data';
 
 export const WATER_ART = {
@@ -60,6 +61,8 @@ function bakeSplat(scene: Phaser.Scene, i: number): void {
 
 /** Bakes every water shape (idempotent). */
 export function bakeWaterArt(scene: Phaser.Scene): void {
+  const stains = { key: WATER_ART.splat, r: SPLAT_R, count: SPLAT.variants };
+  paintBombSplash(scene, { key: WATER_ART.crown, r: CROWN_R }, stains, OUTLINE);
   bakeGraphics(scene, WATER_ART.bomb, BOMB_R + OUTLINE, (g) => {
     g.fillStyle(COLOUR.ink, 1).fillCircle(0, 0, BOMB_R + OUTLINE * 0.6);
     g.fillTriangle(-BOMB_R - 8, -7, -BOMB_R - 8, 7, -BOMB_R + 6, 0);

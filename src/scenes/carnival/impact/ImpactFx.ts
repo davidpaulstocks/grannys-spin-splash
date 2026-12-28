@@ -9,6 +9,7 @@ import Phaser from 'phaser';
 import { LOW_POWER } from '../../../config';
 import { ART } from '../carnivalArt';
 import { makeBits, moveBits, type Bit } from '../water/waterBits';
+import { splashRing } from '../standins/paintedWater';
 import { bakeGlowArt, CORE_R, GLOW_ART, GLOW_R, STREAK_R } from './glowArt';
 import { CAPS, IMPACT_TINT, LIGHT, LIGHT_TINT, NUDGE, SHOCK, SPRAY } from './impact.data';
 import { killGlowPx, nudgeAmount, sprayCount } from './impactRules';
@@ -39,7 +40,7 @@ export class ImpactFx {
       return pool;
     };
     this._spray = makeBits(_scene, ART.droplet, this._low ? CAPS.sprayLow : CAPS.spray, DEPTH);
-    this._rings = makeBits(_scene, ART.ring, CAPS.rings, DEPTH - 1);
+    this._rings = makeBits(_scene, splashRing(ART.ring), CAPS.rings, DEPTH - 1);
     this._glows = lit(GLOW_ART.glow);
     this._cores = lit(GLOW_ART.core);
     this._streaks = lit(GLOW_ART.streaks);

@@ -13,6 +13,7 @@ import { COLOUR } from '../../../../utils/colour';
 import { beadPic } from '../../controls/aim/aimArt';
 import { CTL } from '../../controls/controls.data';
 import { beadsAlong } from '../../controls/previewRules';
+import { wantClouds } from '../../standins/standInPictures';
 import type { Phase3Marks } from './payPlan4';
 import { P3_ART, P3_SIZE, bakePhase3Art } from './phase3Art';
 
@@ -66,6 +67,7 @@ export class PayMarks3 {
     this.hide();
     const tint = hot ? COLOUR.sunnyGold : 0xffffff;
     if (m.kind === 'cloud') {
+      wantClouds(this._scene);
       const k = (m.w * MARKS.cloudShare) / P3_SIZE.cloudW;
       this._cloud
         .setPosition(m.x, m.y)
