@@ -19,6 +19,7 @@ export interface BossStage {
   readonly lineY: number;
   /** The boss's size at scale 1, px. */
   readonly size: number;
+  readonly roam?: number; // how far either side it roams, a share of the width (0.3)
   /** Where it rests: the middle of the stage at its resting height. */
   readonly home: Pt;
 }
@@ -57,7 +58,7 @@ export const STRIKES: Readonly<Record<StrikeId, StrikeTiming>> = {
 export const LUNGE_SCALE = 1.36;
 const MIN_DIP_PX = 40;
 /** The lowest a boss's centre may go: this share of its size above the play line. */
-const LOW_SHARE = 0.34;
+export const LOW_SHARE = 0.34;
 /** Sideways, the centre keeps this share of its size inside the stage. */
 const SIDE_KEEP = 0.3;
 const TAU = Math.PI * 2;
@@ -77,8 +78,8 @@ export const topY = (s: BossStage, scale = 1): number => s.headTop + s.size * HE
 export const lowY = (s: BossStage): number =>
   Math.max(s.home.y + MIN_DIP_PX, s.lineY - s.size * LOW_SHARE);
 /** How far either side of the middle its centre may travel. */
-export const span = (s: BossStage): number =>
-  Math.max(40, Math.min((s.right - s.left) / 2 - s.size * SIDE_KEEP, (s.right - s.left) * 0.3));
+export const span = ({ left, right, size, roam = 0.3 }: BossStage): number =>
+  Math.max(40, Math.min((right - left) / 2 - size * SIDE_KEEP, (right - left) * roam));
 
 /** Keeps a pose on the stage: its head under the bar (a big pose is shrunk to fit), its centre between the sides and above the ground. */
 export function fitPose(p: BodyPose, s: BossStage): BodyPose {

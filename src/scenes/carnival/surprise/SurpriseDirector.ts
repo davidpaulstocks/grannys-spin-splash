@@ -41,6 +41,7 @@ import {
 } from './surpriseRules';
 import { congaBar, congaCheer, congaPop, congaTada, giantPop } from './surpriseSound';
 import { featUsed } from '../../../systems/funnelFeat';
+import { hudLean } from '../hud/hudLeanState';
 
 export class SurpriseDirector {
   readonly clock: SurpriseClock;
@@ -63,7 +64,7 @@ export class SurpriseDirector {
   ) {
     warmSurpriseArt(_scene);
     this.clock = new SurpriseClock(seedOf(`surprise-${placeId}`), CONGA_ON, RAINBOW_ON);
-    this._cue = COUNTDOWN_ON ? new CountdownCue(_scene) : null;
+    this._cue = COUNTDOWN_ON && !hudLean() ? new CountdownCue(_scene) : null;
   }
 
   get conga(): Conga | null {

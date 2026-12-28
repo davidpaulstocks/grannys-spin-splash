@@ -34,6 +34,8 @@ import {
 } from './bandStripRules';
 import { rememberFreed, seenFreed } from './bandStripSeen';
 import type { FaceSpot } from '../encore/stripFaces';
+import { hudLean } from '../hud/hudLeanState';
+import { leanGeom, leanShown, leanStart } from '../hud/leanStrip';
 
 const N = MAP_PLACES.length;
 const L = STRIP_LOOK;
@@ -49,6 +51,8 @@ export class BandStripFull {
   /** The window's first journey index (fractional while it slides). */
   private readonly _base: { v: number };
   private _ms = 0;
+  /** The lean HUD: the friends already freed and nothing else (`hud/leanStrip.ts`). */
+  private readonly _lean = hudLean();
   private _tourAt = -1;
   private _popped = false;
   private _hidden = false;
@@ -61,18 +65,19 @@ export class BandStripFull {
     placeId: string,
   ) {
     bakeStripArt(_scene);
-    this._g = stripGeom(view);
     this._current = Math.max(
       0,
       MAP_PLACES.findIndex((p) => p.id === placeId),
     );
     this._freed = freedIndices(save);
+    const geom = stripGeom(view);
+    this._g = this._lean ? leanGeom(geom, leanShown(this._current, this._freed)) : geom;
     this._fresh = newlyFreed(seenFreed(), this._freed).filter((i) => i !== this._current);
     rememberFreed(this._freed);
     // With someone just freed, the window opens where it last stood (that one in the middle) and slides on after the pop.
     const last = this._fresh.at(-1);
     const from = last === undefined ? this._current : Math.min(this._current, last);
-    this._base = { v: windowStart(N, from, this._g.window) };
+    this._base = { v: this._start(from) };
     for (let i = 0; i < N; i++) {
       const st = slotState(i, this._current, this._freed);
       this._slots.push(makeSlot(_scene, i, this._g.face, st, this._fresh.includes(i)));
@@ -87,11 +92,17 @@ export class BandStripFull {
     return this._g;
   }
 
+  private _start(current: number): number {
+    return this._lean
+      ? leanStart(this._current, this._freed)
+      : windowStart(N, current, this._g.window);
+  }
+
   /** Fetches the pictures of the faces in (or next to) the window; they are put in as they arrive (`update`). */
   private _fetch(): void {
     const s = this._scene;
     const lo = Math.max(0, Math.floor(this._base.v) - 1);
-    const hi = Math.min(N - 1, windowStart(N, this._current, this._g.window) + this._g.window);
+    const hi = Math.min(N - 1, this._start(this._current) + this._g.window);
     let asked = false;
     for (let i = lo; i <= hi; i++) {
       const id = MAP_PLACES[i]?.id ?? '';
@@ -189,12 +200,12 @@ export class BandStripFull {
     const start = Math.round(this._base.v);
     const after = N - start - W;
     const a = hidden ? 0 : 1;
-    this._pre.box.setVisible(start > 0 && a > 0).setAlpha(a);
+    this._pre.box.setVisible(start > 0 && a > 0 && !this._lean).setAlpha(a);
     this._pre.text.setText(`+${start}`);
     const swell = (tour?.pill ?? 0) * STRIP_TOUR.pillSwell;
     const far = this._g.post;
     this._post.box
-      .setVisible(after > 0 && a > 0)
+      .setVisible(after > 0 && a > 0 && !this._lean)
       .setAlpha(a * Math.min(1, lockedAlpha(2) + swell))
       .setScale(zoom * (1 + swell))
       .setPosition(anchor.x + (far.x - anchor.x) * zoom, anchor.y + (far.y - anchor.y) * zoom);
@@ -209,11 +220,12 @@ export class BandStripFull {
   ): void {
     const W = this._g.window;
     const k = slot.i - this._base.v;
-    const fade = this._hidden ? 0 : windowFade(k, W);
+    const state = slotState(slot.i, this._current, this._freed);
+    const off = this._hidden || (this._lean && state !== 'freed');
+    const fade = off ? 0 : windowFade(k, W);
     slot.box.setVisible(fade > 0);
     if (fade <= 0) return;
     const p = slotAt(this._g, k);
-    const state = slotState(slot.i, this._current, this._freed);
     const t = this._ms;
     // Faces hop in one after another as the strip opens.
     const hopT = t - (slot.i - Math.floor(this._base.v)) * L.hopStaggerMs;
@@ -263,7 +275,7 @@ export class BandStripFull {
           light,
         );
     }
-    const to = windowStart(N, this._current, this._g.window);
+    const to = this._start(this._current);
     if (to === this._base.v) return;
     this._scene.tweens.add({
       targets: this._base,

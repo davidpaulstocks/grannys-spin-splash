@@ -12,7 +12,7 @@ import { paintedWobble } from '../launchers/art/newArtRules';
 import { BOMB_R } from '../water/waterTextures';
 
 /** A picture the pouch can wear and the body radius it stands for, px. */
-interface PouchArt {
+export interface PouchArt {
   readonly key: string;
   readonly r: number;
 }
@@ -25,6 +25,13 @@ let painted: (() => PouchArt | null) | null = null;
 export function setPouchArt(key: string, r: number, paintedNow?: () => PouchArt | null): void {
   art = { key, r };
   painted = paintedNow ?? null;
+}
+
+/** What the pouch's bomb is drawn with now (a charged salvo throws the same), or null before any blaster is dressed. */
+export function pouchDress(scene: Phaser.Scene): PouchArt | null {
+  const p = painted?.() ?? null;
+  const use = p && textureIsLive(scene, p.key) ? p : art;
+  return use && textureIsLive(scene, use.key) ? use : null;
 }
 
 /** Call after the pouch picture has been placed, turned and scaled for the plain bomb: it becomes the blaster's own bomb. */

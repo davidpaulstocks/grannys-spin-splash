@@ -13,6 +13,7 @@ import { view } from '../../../utils/view';
 import { CHG } from './chargeArt';
 import { BLAST_REFINED, REFINED, RING } from './charge.data';
 import { CHARGE_TEACH_ON, GHOST_RING } from './chargeLesson.data';
+import { BLAST_SALVO_ON, POUCH_SWELL } from './salvo/salvo.data';
 
 const RING_DEPTH = 71;
 const GLOW_DEPTH = 69.6;
@@ -30,6 +31,9 @@ const SOFT = BLAST_REFINED
       vig: REFINED.vignetteMax / 0.44,
     }
   : { glow: 1, alpha: 1, vig: 1 };
+
+/** With the salvo the balloon itself swells in the pouch: its glow steps back so the balloon is seen. */
+const DIM = BLAST_SALVO_ON ? POUCH_SWELL.glow : 1;
 
 /** White to gold to orange as `s` goes 0 to 1. */
 export function heatTint(s: number): number {
@@ -113,13 +117,13 @@ export class ChargeFx {
       .setPosition(pouch.x + this.jitter.x, pouch.y + this.jitter.y)
       .setTint(hot)
       .setScale((0.6 + 2.4 * share + 0.5 * throb) * SOFT.glow)
-      .setAlpha((0.3 + 0.65 * share) * SOFT.alpha);
+      .setAlpha((0.3 + 0.65 * share) * SOFT.alpha * DIM);
     this._core
       .setVisible(true)
       .setPosition(pouch.x + this.jitter.x, pouch.y + this.jitter.y)
       .setTint(WHITE)
       .setScale(0.3 + 0.9 * share + 0.25 * throb)
-      .setAlpha(0.35 + 0.6 * share);
+      .setAlpha((0.35 + 0.6 * share) * DIM);
     this._vig.setVisible(!light && share > 0.05);
     if (!light) {
       const w = view.width * 1.25;

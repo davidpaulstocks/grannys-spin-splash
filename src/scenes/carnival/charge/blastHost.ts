@@ -28,7 +28,15 @@ export interface BlastOrder {
   readonly angle: number;
   readonly shape: BlastShape;
   readonly things: readonly Hittable[];
+  /** When its pops and the boss's hit land (a salvo's bombs); absent: as the wave reaches them. */
+  readonly plan?: BlastPlan | undefined;
 }
+
+/** Given what will pop (nearest first) and the open boss in the way, says when each does, ms after the release (never out of order). */
+export type BlastPlan = (
+  hits: readonly { readonly x: number; readonly y: number; readonly at: number }[],
+  boss: { readonly x: number; readonly y: number; readonly r: number; readonly at: number } | null,
+) => { readonly pops: readonly number[]; readonly boss: number };
 
 /** How far from a creature's centre the blast counts as landing (a clean hit, never a PERFECT). */
 const CLEAN_OFF = 0.5;
@@ -89,15 +97,24 @@ function popOne(p: ScenePieces, h: Hittable, o: BlastOrder, scale: number): numb
   return Math.max(0, p.state.gold - before);
 }
 
-function hitBoss(p: ScenePieces, o: BlastOrder): void {
+/** The boss when the blast reaches him: where he is and how far along. */
+function bossInWay(
+  p: ScenePieces,
+  o: BlastOrder,
+): { x: number; y: number; r: number; at: number } | null {
   const boss = p.boss();
-  if (!boss || boss.beaten) return;
-  const t = boss.target;
-  const at = reachAlong(t.x, t.y, t.hitRadius, o.muzzle, o.angle, o.shape);
-  if (at === null) return;
+  if (!boss || boss.beaten) return null;
+  const { x, y, hitRadius: r } = boss.target;
+  const at = reachAlong(x, y, r, o.muzzle, o.angle, o.shape);
+  return at === null ? null : { x, y, r, at };
+}
+
+function hitBoss(p: ScenePieces, o: BlastOrder, at: number, planned?: number): void {
+  const boss = p.boss();
+  if (!boss) return;
   knockShield(BLAST.shieldKnockMs * o.shape.share);
   if (!boss.vulnerable) return;
-  const delay = BLAST.sweepLeadMs + (BLAST.sweepMs * at) / o.shape.length;
+  const delay = planned ?? BLAST.sweepLeadMs + (BLAST.sweepMs * at) / o.shape.length;
   p.scene.time.delayedCall(delay, () => {
     if (!boss.vulnerable) return;
     const w = boss.weakNow();
@@ -120,10 +137,15 @@ export function runBlast(
   const things = o.things.filter((h) => canPop(p, h));
   const max = opts.max ?? (LOW_POWER ? BLAST.maxPopsLow : BLAST.maxPops);
   const pops = pickPops(things, o.muzzle, o.angle, o.shape, max);
+  const boss = opts.boss === false ? null : bossInWay(p, o);
+  const plan = o.plan?.(
+    pops.map((pp) => ({ x: pp.thing.x, y: pp.thing.y, at: pp.at })),
+    boss,
+  );
   const chainBefore = p.combo.chain;
   let done = 0;
   pops.forEach((pp, i) => {
-    p.scene.time.delayedCall(pp.delayMs, () => {
+    p.scene.time.delayedCall(plan?.pops[i] ?? pp.delayMs, () => {
       onPop(popOne(p, pp.thing, o, (opts.payScale ?? popPayScale)(i)));
       if (++done === pops.length)
         p.combo.chain = Math.min(
@@ -132,7 +154,7 @@ export function runBlast(
         );
     });
   });
-  if (opts.boss !== false) hitBoss(p, o);
+  if (boss) hitBoss(p, o, boss.at, plan?.boss);
   if (o.shape.full) p.fx().coinRain(lightFx() ? COIN_RAIN_LOW : COIN_RAIN);
   return pops.length;
 }

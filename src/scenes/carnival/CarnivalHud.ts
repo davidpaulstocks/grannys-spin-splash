@@ -14,7 +14,7 @@ import { textStyle } from '../../utils/typography';
 import { view } from '../../utils/view';
 import { ART } from './carnivalArt';
 import { bakeCarnivalCoins } from './coins/carnCoinArt';
-import { BOSS_BAR_H, BOSS_BAR_RIM_PX, BOSS_NAME_MAX_W, bossBarLayout } from './bossBarRules';
+import { BOSS_BAR_H, BOSS_BAR_RIM_PX, BOSS_NAME_H, bossBarLayout } from './bossBarRules';
 import { BossBarTrail } from './BossBarTrail';
 import { WAVES_PER_ROUND } from './carnival.data';
 import { BannerQueue, bannerRank, type BannerAsk } from './words/bannerRules';
@@ -214,10 +214,10 @@ export class CarnivalHud {
     this._bossBar.setPosition(l.cx - l.width / 2, l.barY);
     this._bossShare = share;
     this._bossTrail.show(l, share);
-    this._bossName.setPosition(l.cx, l.nameY).setText(name).setScale(1);
+    this._bossName.setPosition(l.nameX, l.nameY).setText(name).setScale(1);
     // A long name is shrunk to fit over the bar (upright the bar is narrower: it sits beside the cage).
-    const fit = Math.min(BOSS_NAME_MAX_W, l.width) / Math.max(1, this._bossName.width);
-    if (fit < 1) this._bossName.setScale(fit);
+    const fit = l.nameMaxW / Math.max(1, this._bossName.width);
+    this._bossName.setScale(Math.min(1, fit, l.nameH / BOSS_NAME_H));
   }
 
   /** The bar's health and its pop: drawn each frame so a hit's chunk drains and the bar jumps. */

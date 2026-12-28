@@ -42,10 +42,10 @@ export class BlastFx {
       this._foam.push(_scene.add.image(0, 0, CHG.steam).setDepth(SPRAY_DEPTH).setVisible(false));
   }
 
-  /** Plays a blast of shape `s` from `m` along `angle` in the blaster's colour `tint`. */
-  play(m: Pt, angle: number, s: BlastShape, tint: number): void {
+  /** Plays a blast of shape `s` from `m` along `angle` in the blaster's colour `tint` (`wash`: a salvo's faint jet). */
+  play(m: Pt, angle: number, s: BlastShape, tint: number, wash = false): void {
     if (this._refined) {
-      this._refined.play(m, angle, s, tint);
+      this._refined.play(m, angle, s, tint, wash);
       return void (s.full ? this._startStamp() : this._clearStamp());
     }
     const sc = this._scene;

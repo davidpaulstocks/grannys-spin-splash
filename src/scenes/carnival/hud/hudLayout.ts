@@ -6,10 +6,12 @@
  */
 
 import { CAGE_ASPECT } from '../arc.data';
-import { BOSS_BAR_RIM_PX, BOSS_NAME_H, BOSS_NAME_MAX_W, bossBarLayout } from '../bossBarRules';
+import { BOSS_BAR_RIM_PX, BOSS_NAME_MAX_W, bossBarLayout } from '../bossBarRules';
 import { LIT_SCALE, homeSpot } from '../cageLayout';
 import { TOP_STRIP_PX } from '../carnival.data';
 import { HUD } from './hud.data';
+import { hudLean } from './hudLeanState';
+import { hudSize } from './hudSize';
 import { BOSS_LIVE_ENTRY_ON } from '../bossentry/bossEntry.data';
 
 /** The view, as the HUD needs it. */
@@ -44,18 +46,22 @@ const k = (v: { readonly portrait: boolean }): 'portrait' | 'landscape' =>
 
 /** Heart slots shown for `hearts` held of `max`: always three, a fourth only while it holds a heart. */
 export function heartSlots(hearts: number, max: number): number {
-  return Math.max(1, Math.min(max, Math.max(HUD.hearts.shown, hearts)));
+  return Math.max(1, Math.min(max, Math.max(hudSize().hearts.shown, hearts)));
 }
 
 /** The hearts' size and the row's top edge. */
 export function heartRow(v: HudView): { size: number; gap: number; top: number } {
-  return { size: HUD.hearts.sizePx[k(v)], gap: HUD.hearts.gapPx, top: v.top + HUD.topPx[k(v)] };
+  return {
+    size: hudSize().hearts.sizePx[k(v)],
+    gap: hudSize().hearts.gapPx,
+    top: v.top + hudSize().topPx[k(v)],
+  };
 }
 
 /** Heart slot `i`'s centre of `slots` shown: they fill from the left and the row hugs the right edge. */
 export function heartPoint(v: HudView, i: number, slots: number): { x: number; y: number } {
   const r = heartRow(v);
-  const x = v.right - HUD.sidePx - r.size / 2 - (slots - 1 - i) * (r.size + r.gap);
+  const x = v.right - hudSize().sidePx - r.size / 2 - (slots - 1 - i) * (r.size + r.gap);
   return { x, y: r.top + r.size / 2 };
 }
 
@@ -63,16 +69,16 @@ export function heartPoint(v: HudView, i: number, slots: number): { x: number; y
 export function heartsRect(v: HudView, slots: number): HudRect {
   const r = heartRow(v);
   const w = slots * r.size + (slots - 1) * r.gap;
-  return { x: v.right - HUD.sidePx - w, y: r.top, w, h: r.size };
+  return { x: v.right - hudSize().sidePx - w, y: r.top, w, h: r.size };
 }
 
 /** The next launcher under the hearts (three heart slots' bottom), right-aligned, the bar to its left. */
 export function launcherLayout(v: HudView): LauncherLayout {
-  const L = HUD.launcher;
+  const L = hudSize().launcher;
   const ringR = L.ringR[k(v)];
   const barW = L.barW[k(v)];
   const r = heartRow(v);
-  const ringX = v.right - HUD.sidePx - ringR;
+  const ringX = v.right - hudSize().sidePx - ringR;
   const ringY = r.top + r.size + L.belowHeartsPx + ringR;
   const barLeft = ringX - ringR - L.gapPx - barW;
   return { ringX, ringY, ringR, barLeft, barW, barH: L.barH, barY: ringY };
@@ -178,11 +184,11 @@ export function cageBodyRect(v: HudView): HudRect {
 /** The boss's name and bar as two boxes (the name no wider than `nameW` nor the bar: `CarnivalHud` shrinks a long one). */
 export function bossRects(v: HudView, nameW = BOSS_NAME_MAX_W): { name: HudRect; bar: HudRect } {
   const b = bossBarLayout(v.left, v.right, v.top, v.portrait);
-  const w = Math.min(nameW, b.width);
+  const w = Math.min(nameW, b.nameMaxW);
   const half = b.rimBottom - b.barY;
   const barW = b.width + 4 + BOSS_BAR_RIM_PX * 2;
   return {
-    name: { x: b.cx - w / 2, y: b.nameTop, w, h: BOSS_NAME_H },
+    name: { x: b.nameX - w / 2, y: b.nameTop, w, h: b.nameH },
     bar: { x: b.cx - barW / 2, y: b.barY - half, w: barW, h: half * 2 },
   };
 }
@@ -207,7 +213,7 @@ export function hudRects(
   if (!boss || !launcherStepsAsideForBoss(v))
     out.push(
       { name: 'launcher', rect: launcherRect(v) },
-      { name: 'purse', rect: purseRect(v) },
+      ...(hudLean() ? [] : [{ name: 'purse', rect: purseRect(v) }]),
       ...(HUD.collection.inPlay ? [{ name: 'collection', rect: collectionRect(v) }] : []),
     );
   if (boss) {

@@ -3,6 +3,7 @@
 import { TOP_STRIP_PX } from './carnival.data';
 import { FINALE_CLEAR } from './finale/finale.data';
 import { HUD } from './hud/hud.data';
+import { hudSize } from './hud/hudSize';
 
 export interface CageSpot {
   readonly x: number;
@@ -25,8 +26,10 @@ export const FINAL_SCALE = 1.6;
 
 /** The climax cage's scale against the corner cage: bigger upright when the finale is made clear (`FINALE_CLEAR`). */
 export function finalScale(portrait: boolean): number {
-  if (!FINALE_CLEAR.on) return FINAL_SCALE;
-  return portrait ? FINALE_CLEAR.scale.portrait : FINALE_CLEAR.scale.landscape;
+  const k = portrait ? 'portrait' : 'landscape';
+  // The climax cage is as big as ever however small the corner one is (the lean HUD).
+  const grow = HOME_H[k] / hudSize().cage.h[k];
+  return (FINALE_CLEAR.on ? FINALE_CLEAR.scale[k] : FINAL_SCALE) * grow;
 }
 /** While a padlock is lit the cage swells a little (the old 1.6 made it the biggest thing on the stage). */
 export const LIT_SCALE = 1.22;
@@ -40,11 +43,12 @@ const FINAL_TOP_SHARE = 0;
  */
 export function homeSpot(f: CageFrame): CageSpot {
   const k = f.portrait ? 'portrait' : 'landscape';
-  const h = HOME_H[k];
+  const H = hudSize();
+  const h = H.cage.h[k];
   const viewTop = f.top - TOP_STRIP_PX;
   return {
-    x: f.left + HUD.sidePx + HUD.cage.columnPx / 2,
-    y: viewTop + HUD.topPx[k] + HUD.cage.dropPx[k] + (h * LIT_SCALE) / 2,
+    x: f.left + H.cage.leftPx[k] + H.cage.columnPx / 2,
+    y: viewTop + H.topPx[k] + H.cage.dropPx[k] + (h * LIT_SCALE) / 2,
     h,
   };
 }
