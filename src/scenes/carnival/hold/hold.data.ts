@@ -32,7 +32,7 @@ export interface HoldTier {
 }
 
 export const HOLD_TIERS: readonly HoldTier[] = [
-  { upTo: 1, sessionFromS: 16, placeFromS: 0, maxInAir: 1, gapS: 4.5, flightS: 3, share: 0.65 },
+  { upTo: 1, sessionFromS: 16, placeFromS: 0, maxInAir: 1, gapS: 5, flightS: 3.3, share: 0.65 },
   { upTo: 2, sessionFromS: 0, placeFromS: 4, maxInAir: 2, gapS: 4, flightS: 2.8, share: 0.65 },
   { upTo: 25, sessionFromS: 0, placeFromS: 4, maxInAir: 3, gapS: 3, flightS: 2.4, share: 0.8 },
 ];

@@ -1,0 +1,226 @@
+/**
+ * One big button of the buy bar: a picture, a coin and a price, and a fill bar of how much of the
+ * price the bank holds. Greyed (faded) while short, bouncing and green while it can be afforded.
+ * Everything that sits on screen is baked (a plate, a coin, a pixel for the bars) and only
+ * positions and scales change from frame to frame.
+ */
+
+import Phaser from 'phaser';
+
+import type { InputManager } from '../../systems/InputManager';
+import { drawCoinIcon, drawNoteIcon } from '../../ui/icons';
+import { addBaked, bakeGraphics, bakeGraphicsRect, textureIsLive } from '../../utils/bake';
+import { COLOUR, COLOUR_HEX, shade } from '../../utils/colour';
+import { formatCount } from '../../utils/formatCount';
+import { textStyle } from '../../utils/typography';
+import {
+  BAR_DEPTH,
+  BOUNCE_MS,
+  BOUNCE_SCALE,
+  COIN_RADIUS,
+  FILL_BAR_HEIGHT,
+  FILL_BAR_INSET,
+  PICTURE_BOX,
+  PLATE_LIP,
+  PLATE_OUTLINE,
+  PLATE_RADIUS,
+  POP_IN_MS,
+  PRESS_SCALE,
+  SHORT_ALPHA,
+} from './buyBar.data';
+import type { BuyRect } from './buyBarLayout';
+
+const PIXEL_KEY = 'buybar-pixel';
+const COIN_KEY = 'buybar-coin';
+const NOTE_KEY = 'buybar-note';
+const NOTE_SIZE = 44;
+const PIXEL_HALF = 2;
+const TRACK_ALPHA = 0.3;
+const PICTURE_TOP = 12;
+const PRICE_ROW_FROM_TOP = 84;
+const BAR_FROM_BOTTOM = 14;
+const COIN_GAP = 6;
+const LIP_SHADE = 0.72;
+
+/** What a button shows. */
+export interface BuyButtonState {
+  /** The price, or null when nothing is left to buy (the button is hidden then). */
+  readonly price: number | null;
+  readonly coins: number;
+  /** A pour or a reveal is under way: no bouncing, no second purchase. */
+  readonly busy: boolean;
+}
+
+export class BuyButton extends Phaser.GameObjects.Container {
+  private readonly _w: number;
+  private readonly _h: number;
+  private readonly _plates: { short: Phaser.GameObjects.Image; ready: Phaser.GameObjects.Image };
+  private readonly _fill: Phaser.GameObjects.Image;
+  private readonly _price: Phaser.GameObjects.Text;
+  private readonly _coin: Phaser.GameObjects.Image;
+  private _picture: Phaser.GameObjects.Image | null = null;
+  private _pictureKey: string | null = null;
+  private _ready = false;
+  private _bounce: Phaser.Tweens.Tween | null = null;
+  private _shown = false;
+  private _popping = false;
+  private _priceShown = -1;
+
+  /**
+   * @param rect the button's slot (a top-left corner and a size)
+   * @param input the scene's input, so a press here is not also a blast
+   * @param onPress a tap on the button
+   */
+  constructor(
+    scene: Phaser.Scene,
+    rect: BuyRect,
+    input: InputManager,
+    private readonly _onPress: () => void,
+  ) {
+    super(scene, rect.x + rect.width / 2, rect.y + rect.height / 2);
+    this._w = rect.width;
+    this._h = rect.height;
+    this.setDepth(BAR_DEPTH).setVisible(false).setScale(0);
+    this._plates = {
+      short: this._plate(COLOUR.cloud),
+      ready: this._plate(COLOUR.mintGreen),
+    };
+    this._plates.ready.setVisible(false);
+    ensureBits(scene);
+    const barW = this._w - FILL_BAR_INSET * 2;
+    const barY = this._h / 2 - BAR_FROM_BOTTOM;
+    const track = scene.add
+      .image(0, barY, PIXEL_KEY)
+      .setTint(COLOUR.ink)
+      .setAlpha(TRACK_ALPHA)
+      .setDisplaySize(barW, FILL_BAR_HEIGHT);
+    this._fill = scene.add
+      .image(-barW / 2, barY, PIXEL_KEY)
+      .setOrigin(0, 0.5)
+      .setTint(COLOUR.sunnyGold)
+      .setDisplaySize(0, FILL_BAR_HEIGHT);
+    this._coin = addBaked(scene, COIN_KEY);
+    this._price = scene.add
+      .text(0, 0, '', textStyle('bodyL', COLOUR_HEX.ink, COLOUR_HEX.cloud))
+      .setOrigin(0, 0.5);
+    this.add([...Object.values(this._plates), track, this._fill, this._coin, this._price]);
+    const zone = scene.add.zone(0, 0, this._w, this._h).setInteractive({ useHandCursor: true });
+    this.add(zone);
+    zone.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      input.claimPointer(pointer.id);
+      this.setScale(PRESS_SCALE);
+    });
+    zone.on('pointerup', () => {
+      this.setScale(this._ready ? BOUNCE_SCALE : 1);
+      this._onPress();
+    });
+    zone.on('pointerout', (pointer: Phaser.Input.Pointer) => {
+      input.releasePointer(pointer.id);
+      this.setScale(1);
+    });
+    scene.add.existing(this);
+  }
+
+  /** The button's centre, in the scene (a pour flies its coins here). */
+  get point(): { x: number; y: number } {
+    return { x: this.x, y: this.y - this._h / 2 + PICTURE_TOP + PICTURE_BOX / 2 };
+  }
+
+  /** Shows `textureKey` as the button's picture (an instrument, a blaster, a face); null shows a note. */
+  setPicture(textureKey: string | null): void {
+    const key = textureKey && this.scene.textures.exists(textureKey) ? textureKey : NOTE_KEY;
+    if (key === this._pictureKey) return;
+    this._pictureKey = key;
+    this._picture?.destroy();
+    const image = this.scene.add.image(0, -this._h / 2 + PICTURE_TOP + PICTURE_BOX / 2, key);
+    image.setScale(Math.min(PICTURE_BOX / image.width, PICTURE_BOX / image.height));
+    this._picture = image;
+    this.add(image);
+  }
+
+  /** One refresh: the price and the fill bar, and whether it is affordable (green and bouncing) or short (faded). */
+  refresh(s: BuyButtonState): void {
+    const shown = s.price !== null;
+    this._setShown(shown);
+    if (s.price === null) return;
+    const share = Math.min(1, s.coins / Math.max(1, s.price));
+    this._fill.setDisplaySize((this._w - FILL_BAR_INSET * 2) * share, FILL_BAR_HEIGHT);
+    this._fill.setTint(share >= 1 ? COLOUR.mintGreen : COLOUR.sunnyGold);
+    if (s.price !== this._priceShown) {
+      this._priceShown = s.price;
+      this._price.setText(formatCount(s.price, 7));
+      const total = COIN_RADIUS * 2 + COIN_GAP + this._price.width;
+      this._coin.setPosition(-total / 2 + COIN_RADIUS, -this._h / 2 + PRICE_ROW_FROM_TOP);
+      this._price.setPosition(-total / 2 + COIN_RADIUS * 2 + COIN_GAP, this._coin.y);
+    }
+    const ready = share >= 1 && !s.busy;
+    if (!this._popping && ready !== this._ready) this._setReady(ready);
+    this.setAlpha(share >= 1 ? 1 : SHORT_ALPHA);
+  }
+
+  private _plate(face: number): Phaser.GameObjects.Image {
+    const w = this._w;
+    const h = this._h;
+    const key = `buybar-plate|${Math.round(w)}x${Math.round(h)}|${face}`;
+    bakeGraphicsRect(this.scene, key, w / 2 + 2, h / 2 + PLATE_LIP, (g) => {
+      const x = -w / 2;
+      const y = -h / 2;
+      g.fillStyle(shade(face, LIP_SHADE), 1).fillRoundedRect(x, y + PLATE_LIP, w, h, PLATE_RADIUS);
+      g.fillStyle(face, 1).fillRoundedRect(x, y, w, h, PLATE_RADIUS);
+      g.lineStyle(PLATE_OUTLINE, COLOUR.ink, 1).strokeRoundedRect(x, y, w, h, PLATE_RADIUS);
+    });
+    return addBaked(this.scene, key);
+  }
+
+  private _setReady(ready: boolean): void {
+    this._ready = ready;
+    this._plates.ready.setVisible(ready);
+    this._plates.short.setVisible(!ready);
+    this._bounce?.stop();
+    this._bounce = null;
+    this.setScale(1);
+    if (!ready) return;
+    this._bounce = this.scene.tweens.add({
+      targets: this,
+      scale: BOUNCE_SCALE,
+      duration: BOUNCE_MS,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
+  }
+
+  private _setShown(on: boolean): void {
+    if (on === this._shown) return;
+    this._shown = on;
+    this.setVisible(on);
+    this.scene.tweens.killTweensOf(this);
+    this._bounce = null;
+    this._ready = false;
+    if (!on) return;
+    this.setScale(0);
+    this._popping = true;
+    this.scene.tweens.add({
+      targets: this,
+      scale: 1,
+      duration: POP_IN_MS,
+      ease: 'Back.easeOut',
+      onComplete: () => {
+        this._popping = false;
+      },
+    });
+  }
+}
+
+/** Bakes the coin, the pixel the bars are made of and the note a picture-less button shows. */
+function ensureBits(scene: Phaser.Scene): void {
+  if (!textureIsLive(scene, COIN_KEY)) {
+    bakeGraphics(scene, COIN_KEY, COIN_RADIUS + 2, (g) => {
+      drawCoinIcon(g, COIN_RADIUS, COLOUR.sunnyGold, shade(COLOUR.sunnyGold, LIP_SHADE));
+    });
+  }
+  bakeGraphics(scene, PIXEL_KEY, PIXEL_HALF, (g) => {
+    g.fillStyle(0xffffff, 1).fillRect(-PIXEL_HALF, -PIXEL_HALF, PIXEL_HALF * 2, PIXEL_HALF * 2);
+  });
+  bakeGraphics(scene, NOTE_KEY, NOTE_SIZE, (g) => drawNoteIcon(g, NOTE_SIZE, COLOUR.ink));
+}

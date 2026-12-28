@@ -1,6 +1,5 @@
 /** What the free retry costs with HOLD on: the place begins again from its first wave (hearts full, the gold, launcher and level kept). */
 
-import { showScreenCover } from '../../../utils/screenCover';
 import { stopPlay } from '../../show/showState';
 import type { JeopardyHost } from '../jeopardy/jeopardyHost';
 import { stepPace } from './holdRules';
@@ -12,6 +11,5 @@ export function holdRetry(h: JeopardyHost): void {
   setHoldPace(stepPace(holdPace(), 'restart'));
   setPlaceRestarted(true);
   stopPlay(h.state);
-  showScreenCover();
   h.scene.scene.restart({ placeId: h.placeId, gold: h.state.gold });
 }
