@@ -19,7 +19,6 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *  # noqa: E402,F403
 
-
 class Model:
     def __init__(self, ident, width, seat):
         """`width` of the painting, `seat` = the shot's place in it, as shares (newArt.data.ts)."""
@@ -27,18 +26,15 @@ class Model:
         self.muzzle = (seat[0] * width, seat[1] * PIC_H, 0.0)
         self.parts, self.points = {}, {}
         self._in = 'body'
-
     # -- where things go -------------------------------------------------------------------------
     def part(self, name):
         """What is added next belongs to this named part."""
         self._in = name
         self.parts.setdefault(name, ([], [], []))
         return self
-
     def point(self, name, x, y, z=0.0):
         """A named empty at a picture point."""
         self.points[name] = (x, y, z)
-
     def raw(self, verts, faces, colours, closed=True):
         """Adds a mesh: `colours` one hex, or one a face. A closed one is turned to face outward."""
         if isinstance(colours, str):
@@ -55,7 +51,6 @@ class Model:
             faces = [[v.index for v in f.verts] for f in fs]
             bm.free()
         self._add(verts, faces, colours)
-
     def _add(self, verts, faces, colours):
         self.parts.setdefault(self._in, ([], [], []))
         v, f, c = self.parts[self._in]
@@ -296,7 +291,6 @@ class Model:
                                   export_normals=True, export_texcoords=False, export_materials='NONE',
                                   export_vertex_color='ACTIVE', export_animations=False, export_skins=False,
                                   export_morph=False, export_cameras=False, export_lights=False)
-
 
 def finish(model):
     """Writes the raw GLB where build-models.mjs asked (`blender -b --python x.py -- out.glb`)."""
