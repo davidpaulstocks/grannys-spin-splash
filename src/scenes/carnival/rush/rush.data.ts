@@ -4,7 +4,7 @@
  */
 
 /** The kill switch: false deals nobody in (no bomb, no tagged mark). */
-export const RUSH_ON = true;
+export const RUSH_ON = false;
 
 /** The test link's factor name: `?arm=rush:on|off` forces the arm where test links work. */
 export const RUSH_FACTOR = 'rush';

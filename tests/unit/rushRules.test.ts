@@ -114,7 +114,7 @@ describe('the dealer', () => {
     expect(resolveRushArm(true, 'off', () => 'on')).toBe('off');
     expect(resolveRushArm(true, 'on', () => 'off')).toBe('on');
     expect(resolveRushArm(true, undefined, () => 'on')).toBe('on');
-    expect(RUSH_ON).toBe(true);
+    expect(RUSH_ON).toBe(false); // off for the hold test (2026-12-28), so the arms compare cleanly
   });
 });
 
