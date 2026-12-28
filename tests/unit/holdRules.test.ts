@@ -4,7 +4,7 @@ const measure = vi.fn();
 vi.mock('../../src/poki', () => ({ measure: (...a: string[]) => measure(...a) }));
 
 import { gentleFor, keepsLastHeart } from '../../src/scenes/carnival/jeopardy/jeopardyRules';
-import { KNOCK_OUT } from '../../src/scenes/carnival/jeopardy/jeopardy.data';
+import { KEEP_LAST_HEART_UP_TO, KNOCK_OUT } from '../../src/scenes/carnival/jeopardy/jeopardy.data';
 import { autoRetryMs, koStart, koTick } from '../../src/scenes/carnival/jeopardy/knockoutRules';
 import {
   HOLD_ALIVE_MARKS_S,
@@ -187,7 +187,7 @@ describe('what the arm changes in the jeopardy', () => {
   const history = { world: 1, koInWorld: 3, hitTimes: [0, 1, 2] };
   it('off: the first world keeps the last heart, gentle mode comes, the card waits five seconds', () => {
     setHoldArm('off');
-    expect(keepsLastHeart(1, 1)).toBe(true);
+    expect(keepsLastHeart(1, 1)).toBe(KEEP_LAST_HEART_UP_TO >= 1); // false since GARDEN BALANCE 2026-12-29
     expect(gentleFor(history, 10)).toBe(true);
     expect(autoRetryMs()).toBe(KNOCK_OUT.autoRetryMs);
   });

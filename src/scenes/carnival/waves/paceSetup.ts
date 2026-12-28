@@ -34,6 +34,8 @@ export function paceQuota(
 /** How long wave `inRound` may run before its clock ends it, ms. */
 export function paceTimeoutMs(placeId: string, inRound: number, round: number): number {
   if (isParadeWave(placeId, inRound, round)) return PARADE_WAVE.timeoutMs;
+  const own = paceFor(placeId).timeoutMs;
+  if (own) return own;
   const i = MAP_PLACES.findIndex((p) => p.id === placeId);
   return i >= 0 && i < OPENING_PACES.length ? OPENING_WAVE_TIMEOUT_MS : WAVE_BEATS.timeoutMs;
 }

@@ -1,4 +1,4 @@
-/** Fetches the stage's model and its two pictures (about 180 KB, asked for only when the stage plays). */
+/** Fetches the stage's model and its two pictures (about 330 KB, asked for only when the stage plays). */
 
 import {
   LinearFilter,
@@ -10,11 +10,13 @@ import {
 
 import { ART, type PartName } from './diorama.data';
 import { flatsOf, type Flat } from './flats';
+import { PROP_ART } from './props.data';
 
 export interface StageArt {
   readonly flats: ReadonlyMap<PartName, Flat>;
   readonly atlas: Texture;
   readonly grass: Texture;
+  readonly props: Texture;
 }
 
 async function picture(path: string): Promise<Texture> {
@@ -32,12 +34,13 @@ async function picture(path: string): Promise<Texture> {
 }
 
 export async function loadStageArt(): Promise<StageArt> {
-  const [file, atlas, grass, { MeshoptDecoder }, { readModel }] = await Promise.all([
+  const [file, atlas, grass, props, { MeshoptDecoder }, { readModel }] = await Promise.all([
     fetch(ART.model).then((r) =>
       r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.statusText)),
     ),
     picture(ART.atlas),
     picture(ART.grass),
+    picture(PROP_ART),
     import('three/examples/jsm/libs/meshopt_decoder.module.js'),
     import('../models/readModel'),
   ]);
@@ -48,5 +51,5 @@ export async function loadStageArt(): Promise<StageArt> {
   const flats = flatsOf(body);
   body.dispose();
   ink.dispose();
-  return { flats, atlas, grass };
+  return { flats, atlas, grass, props };
 }

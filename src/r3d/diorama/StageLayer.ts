@@ -4,6 +4,7 @@ import { BufferAttribute, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from '
 import type { ShaderMaterial } from 'three';
 
 import { ACTORS, STAGE_LAYER } from './diorama.data';
+import { MOTION } from './props.data';
 import type { Stage } from './dioramaRules';
 import type { StageArt } from './stageArt';
 import { stageMaterial } from './stageMaterial';
@@ -38,7 +39,7 @@ export class StageLayer {
     });
     this._gl.setClearColor(0xbfe6f5, 1);
     this._canvas.addEventListener('webglcontextlost', onLost);
-    this._paint = stageMaterial(_art.atlas, _art.grass);
+    this._paint = stageMaterial(_art.atlas, _art.grass, _art.props);
     this._still = new Mesh(undefined, this._paint);
     const b = new Builder();
     for (let i = 0; i < ACTORS.max; i++) blob(b, [0, 0, 0], 0, 0, 0);
@@ -59,6 +60,10 @@ export class StageLayer {
   build(s: Stage): number {
     this._still.geometry.dispose();
     this._still.geometry = stageGeometry(s, this._art.flats, this._sharp);
+    const u = this._paint.uniforms;
+    // The wind's reach, and the field the specks and leaves wrap round (all as seen on the play plane).
+    u.uAmp = { value: MOTION.windShare * s.height };
+    u.uBox = { value: [s.floorY, s.height * 0.9, (s.width / 2) * 1.1, s.d] };
     return (this._still.geometry.getIndex()?.count ?? 0) / 3;
   }
 
@@ -108,7 +113,10 @@ export class StageLayer {
     this._drops.visible = this._drop > 0;
   }
 
-  render(): { calls: number; triangles: number } {
+  /** Draws the stage; `timeS` is the stage's own age, which the wind, the specks and the clouds run on. */
+  render(timeS: number): { calls: number; triangles: number } {
+    const t = this._paint.uniforms.uTime;
+    if (t) t.value = timeS;
     this._gl.render(this._scene, this.camera);
     return { calls: this._gl.info.render.calls, triangles: this._gl.info.render.triangles };
   }

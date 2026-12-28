@@ -14,9 +14,12 @@
 
 export const BOSS_PACE_ON = true;
 
+import { GARDEN_BALANCE_ON } from '../waves/swarm.data';
+
 export const BOSS_PACE = {
   /** By world number, 1-based (the Garden, the Kitchen); later worlds are unchanged. */
-  hpScale: [0.7, 0.85] as readonly number[],
+  // The Garden's was 0.7 before GARDEN BALANCE 2026-12-29.
+  hpScale: [GARDEN_BALANCE_ON ? 0.85 : 0.7, 0.85] as readonly number[],
   weakScale: [1.4, 1.25] as readonly number[],
   window: {
     /** Not before this far into the fight, ms (the first throws are the player's own). */

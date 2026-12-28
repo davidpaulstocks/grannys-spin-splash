@@ -44,11 +44,11 @@ export const STAGE_LAYER = {
 export const EYE = {
   up: { tall: 0.3, wide: 0.34 },
   /** Slide at the screen's edge, as a share of the eye's distance. */
-  swayX: 0.07,
-  swayY: 0.03,
-  tauMs: 420,
-  drift: 0.3,
-  driftS: 11,
+  swayX: 0.11,
+  swayY: 0.05,
+  tauMs: 330,
+  drift: 0.32,
+  driftS: 9,
 } as const;
 
 /** The lawn: how far under the play line it lies, where the fence stands and how near it comes (shares of the eye's distance). */
@@ -74,7 +74,7 @@ export const AIR = {
   /** A shadow falls this far right and this far toward the eye for each px of height. */
   falls: { x: 0.5, z: 0.8 },
   ray: [1, 0.93, 0.66],
-  rays: 0.17,
+  rays: 0.2,
 } as const;
 
 /** One flat's place: `x` in half-widths of the view as seen at rest, `z` as a share of the eye's distance, `h` its height as seen, as a share of the view's height, `turn` in degrees. */
