@@ -24,6 +24,7 @@ import { levelAt } from '../first10/first10Rules';
 import { badgeBlock, resetBadgeGate } from './levelBadgeGate';
 import { LEVEL_LITERAL, LITERAL } from './levelLiteral.data';
 import { badgeChoice } from './levelLiteralRules';
+import { hudLean } from '../hud/hudLeanState';
 
 /** What the scene shows that the level must step aside for. */
 export interface LevelView {
@@ -108,7 +109,8 @@ export class Level {
     const level = levelNow();
     // With the live entrance the bar stays through a boss fight (`bossentry/`); its moments still wait.
     const boss = flags.boss && !BOSS_LIVE_ENTRY_ON;
-    const hidden = !flags.play || boss || flags.coldOpen || flags.cage || flags.win;
+    const taken = boss || flags.coldOpen || flags.cage || flags.win;
+    const hidden = hudLean() || !flags.play || taken;
     this._hud.update(
       dtMs / 1000,
       level,

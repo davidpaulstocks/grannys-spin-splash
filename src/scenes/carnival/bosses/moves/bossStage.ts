@@ -7,17 +7,18 @@ import type { Bounds } from '../../behaviours';
 import { bossMinCentreY } from '../../bossBarRules';
 import type { CarnivalFx } from '../../CarnivalFx';
 import { playBottom } from '../../playArea';
-import type { BossStage } from './bossMoveRules';
+import { hudLean } from '../../hud/hudLeanState';
+import { LEAN_FIELD, leanRest } from '../../hud/leanField';
+import { LOW_SHARE, type BossStage } from './bossMoveRules';
 
 /** A resting boss's centre sits this share of the way down the stage (lower if its head would touch the bar). */
 const REST_SHARE = 0.36;
 
 /** The height a boss of `size` rests at. */
 export function restY(b: Bounds, size: number): number {
-  return Math.max(
-    b.top + (b.bottom - b.top) * REST_SHARE,
-    bossMinCentreY(view.top, size, view.portrait),
-  );
+  const min = bossMinCentreY(view.top, size, view.portrait);
+  if (hudLean()) return leanRest(min, playBottom() - size * LOW_SHARE);
+  return Math.max(b.top + (b.bottom - b.top) * REST_SHARE, min);
 }
 
 /** The stage for a boss of `size`: the field's sides, its head under the bar, the play line, and where it rests. */
@@ -28,6 +29,7 @@ export function bossStage(b: Bounds, size: number): BossStage {
     headTop: bossMinCentreY(view.top, 0, view.portrait),
     lineY: playBottom(),
     size,
+    ...(hudLean() ? { roam: LEAN_FIELD.span } : {}),
     home: { x: (b.left + b.right) / 2, y: restY(b, size) },
   };
 }

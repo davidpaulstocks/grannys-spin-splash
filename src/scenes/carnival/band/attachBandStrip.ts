@@ -37,7 +37,10 @@ export function attachBandStrip(
   const strip = new BandStripFull(scene, fx, save, placeId);
   // The press zone stops at the play line: a tap at a creature by the edge never opens the Band.
   const geom = { ...strip.geom, zone: zoneBelowLine(strip.geom.zone, playBottom()) };
-  const tap = BAND_ON ? new BandStripTap(scene, geom, (at) => openBand(scene, at), taker) : null;
+  const tap =
+    BAND_ON && geom.zone.w > 0
+      ? new BandStripTap(scene, geom, (at) => openBand(scene, at), taker)
+      : null;
   const firstEver = isFirstLaunch(save);
   let played = 0;
   setDebugHook('__bandStripDebug', { tour: () => strip.tour(), state: () => strip.debug });

@@ -9,6 +9,7 @@ import type Phaser from 'phaser';
 import { audioOrchestra } from '../../../audio/AudioOrchestra';
 import { BAKED_SCALE } from '../../../utils/bake';
 import { view } from '../../../utils/view';
+import { hudLean } from '../hud/hudLeanState';
 import type { CarnivalTarget } from '../CarnivalTarget';
 import { EARNED } from './earned.data';
 import { bakeEarned, LAST_RING, LAST_RING_R, PIP_OFF, PIP_ON, PIP_R } from './earnedArt';
@@ -75,7 +76,7 @@ export class LastOnesCue {
       p.setTexture(on ? PIP_ON : PIP_OFF)
         .setPosition(xs[i] ?? view.centreX, y)
         .setScale(sc * beat)
-        .setVisible(i < n);
+        .setVisible(i < n && !hudLean());
     });
   }
 

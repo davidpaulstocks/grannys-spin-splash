@@ -17,7 +17,9 @@ import { playBottom } from '../playArea';
 import type { ScenePieces } from '../sceneHosts';
 import { calmRush } from '../rush/attachRush';
 import { POLISH_HOLD_S } from '../rush/rush.data';
-import { LEVEL_UP } from './level.data';
+import { hudLean } from '../hud/hudLeanState';
+import { playLeanLevelUp } from '../hud/leanLevelUp';
+import { LEVEL_UP, type LevelGift } from './level.data';
 import { setLevelBadgeUp } from './levelBadgeGate';
 import type { LevelEcho } from './LevelEcho';
 import { gainText, giftGain } from './levelGain';
@@ -58,6 +60,13 @@ export function playLiteral(
     echo.arrive(g.gift);
     p.audio.accent('combo', Math.max(1, Math.min(5, level - 1)));
     wash.start(m.x, m.y, 0);
+    return;
+  }
+  if (hudLean()) {
+    const landMs = LITERAL.flyUpMs;
+    const arrive = (gift: LevelGift): void => echo.arrive(gift);
+    playLeanLevelUp(p, { gift: g.gift, level, landMs, arriveMs: LITERAL_MS, arrive });
+    wash.start(spot.x, spot.y, landMs);
     return;
   }
   setLevelBadgeUp(true);

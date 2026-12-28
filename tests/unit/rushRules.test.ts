@@ -119,7 +119,7 @@ describe('the dealer', () => {
 });
 
 describe('the funnel', () => {
-  it('sends one name now, once: the survival marks are retired (docs/UPLIFT2_2026-12-25.md)', () => {
+  it('sends nothing now: every name is retired while RUSH is off', () => {
     resetRushFunnel();
     measure.mockClear();
     for (let n = 0; n < 3; n++) {
@@ -127,7 +127,7 @@ describe('the funnel', () => {
       rushHit();
     }
     const names = (measure.mock.calls as string[][]).map((c) => c.join('/'));
-    expect(names).toEqual(['rush/hit/start']);
+    expect(names).toEqual([]);
   });
 
   it('names the marks a frame crossed', () => {

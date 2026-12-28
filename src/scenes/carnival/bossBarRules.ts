@@ -5,6 +5,8 @@
  */
 
 import { HUD } from './hud/hud.data';
+import { hudLean } from './hud/hudLeanState';
+import { SLIM_BOSS } from './hud/hudSize';
 import { BOSS_LIVE_ENTRY_ON } from './bossentry/bossEntry.data';
 
 /** Bar height in px: chunky enough to read at a glance on a phone. */
@@ -29,8 +31,11 @@ export interface BossBarLayout {
   readonly width: number;
   readonly barY: number;
   readonly nameY: number;
-  /** Top of the name text. */
+  /** Top of the name text, its middle (x), its height and the widest it is drawn. */
   readonly nameTop: number;
+  readonly nameX: number;
+  readonly nameH: number;
+  readonly nameMaxW: number;
   /** Bottom of the bar's rim. */
   readonly rimBottom: number;
 }
@@ -52,10 +57,34 @@ const PORTRAIT_BAR_TOP_PX =
 const LIVE_SHIFT_PX = BOSS_LIVE_ENTRY_ON
   ? {
       portrait:
-        HUD.launcher.belowHeartsPx + HUD.launcher.ringR.portrait * 2 + HUD.purse.abovePx + HUD.purse.h,
+        HUD.launcher.belowHeartsPx +
+        HUD.launcher.ringR.portrait * 2 +
+        HUD.purse.abovePx +
+        HUD.purse.h,
       landscape: 24,
     }
   : { portrait: 0, landscape: 0 };
+
+/** The lean HUD's bar: one slim line (upright under the cage and the launcher, sideways level with the hearts), its name small over or under it. */
+function slimBar(left: number, right: number, top: number, portrait: boolean): BossBarLayout {
+  const k = portrait ? 'portrait' : 'landscape';
+  const spanLeft = portrait ? left + HUD.sidePx + SLIM_BOSS.chestPx : left;
+  const spanRight = portrait ? right - HUD.sidePx : right;
+  const cx = (spanLeft + spanRight) / 2;
+  const barY = top + SLIM_BOSS.barTop[k];
+  const nameY = top + SLIM_BOSS.nameTop[k];
+  return {
+    cx,
+    width: portrait ? spanRight - spanLeft : Math.min(BOSS_BAR_MAX_W, spanRight - spanLeft),
+    barY,
+    nameY,
+    nameTop: nameY - SLIM_BOSS.nameH / 2,
+    nameX: portrait ? left + SLIM_BOSS.nameX : cx,
+    nameH: SLIM_BOSS.nameH,
+    nameMaxW: SLIM_BOSS.nameMaxW[k],
+    rimBottom: barY + BOSS_BAR_H / 2 + BOSS_BAR_RIM_PX,
+  };
+}
 
 /** The bar's place for a view spanning `left`..`right` from `top` (`portrait`: an upright screen). */
 export function bossBarLayout(
@@ -64,6 +93,7 @@ export function bossBarLayout(
   top: number,
   portrait = false,
 ): BossBarLayout {
+  if (hudLean()) return slimBar(left, right, top, portrait);
   // Upright the bar keeps right of the cage's column; sideways it is centred.
   const spanLeft = portrait ? left + HUD.sidePx + HUD.cage.columnPx + HUD.bossGapPx : left;
   const spanRight = portrait ? right - HUD.sidePx : right;
@@ -81,6 +111,9 @@ export function bossBarLayout(
     barY,
     nameY,
     nameTop: nameY - BOSS_NAME_H / 2,
+    nameX: (spanLeft + spanRight) / 2,
+    nameH: BOSS_NAME_H,
+    nameMaxW: Math.min(BOSS_NAME_MAX_W, width),
     rimBottom: barY + BOSS_BAR_H / 2 + BOSS_BAR_RIM_PX,
   };
 }

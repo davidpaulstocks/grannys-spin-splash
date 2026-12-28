@@ -42,6 +42,7 @@ import {
   type TrailView,
 } from './pulseRules';
 import { featUsed } from '../../../systems/funnelFeat';
+import { hudLean } from '../hud/hudLeanState';
 
 /** The session's play clock: it carries across worlds (the page session, nothing saved). */
 const session = new MilestoneClock();
@@ -91,8 +92,9 @@ export class PulseDirector {
   ) {
     warmPulseArt(_scene);
     this._gifts = new Gifts(_scene, _p);
-    this._medal = TIME_MILESTONES_ON ? new Medal(_scene) : null;
-    this._trail = FRIEND_TRAIL_ON ? new FriendTrail(_scene, placeId, pipsOf(_trailView())) : null;
+    this._medal = TIME_MILESTONES_ON && !hudLean() ? new Medal(_scene) : null;
+    this._trail =
+      FRIEND_TRAIL_ON && !hudLean() ? new FriendTrail(_scene, placeId, pipsOf(_trailView())) : null;
     this._clock = new GiftClock(seedOf(placeId));
   }
 
