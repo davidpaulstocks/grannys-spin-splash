@@ -24,7 +24,7 @@ RED = '#d8434e'
 
 # What a face is made of, written after its colour ('#8a5a2b~wood'): the paint's own looks (LOOKS in
 # src/r3d/paint/paint.data.ts), carried to the game in the colour's spare fourth number.
-LOOKS = {'plain': 2, 'gold': 5, 'fur': 6, 'wood': 8, 'leather': 9, 'rubber': 10, 'wet': 11}
+LOOKS = {'plain': 2, 'gold': 12, 'fur': 6, 'wood': 8, 'leather': 9, 'rubber': 10, 'wet': 11}
 
 
 def look(hexa, name):

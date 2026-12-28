@@ -46,10 +46,10 @@ function hand(s: number, at: P3, girth: number, row: HoldRow): BufferGeometry[] 
     // The knuckle stands proud, each joint is a little fatter than the bone between, the tip is a soft pad.
     return sweep(
       [
-        round(-14, y * 0.92, r * 1.12, 1.15),
-        round(end * 0.14, y, r * 1.16, 1.35),
+        round(-14, y * 0.92, r * 1.06, 1.1),
+        round(end * 0.14, y, r * 1.1, 1.25),
         round(end * 0.36, y * 1.02, r * 0.97),
-        round(end * 0.55, y * 1.03, r * 1.1),
+        round(end * 0.55, y * 1.03, r * 1.05),
         round(end * 0.76, y * 1.02, r * 0.95),
         round(end, y, r * 0.86, 0.9),
       ],

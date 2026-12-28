@@ -19,6 +19,8 @@ const CROP = { x: 640 - 135, y: 720 - 372, w: 270, h: 372 };
 const SHOWN = { w: 240, h: 330 };
 const PIVOT = { x: MID.x, y: 740 };
 const MUZZLE = { x: MID.x, y: 470 };
+/** How far the muzzle is up from the pivot: the launcher now drawn's own share of the picture, as in the game. */
+let reach = 270;
 const d = eyeDistance(VIEW.height);
 
 const gl = new WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -29,20 +31,21 @@ gl.setPixelRatio(1.5);
 function snap(pull: number, turned: number, ms: number): RigSnap {
   return {
     pivot: PIVOT,
-    muzzle: { x: MUZZLE.x + Math.sin(turned) * 270, y: PIVOT.y - Math.cos(turned) * 270 },
+    muzzle: { x: MUZZLE.x + Math.sin(turned) * reach, y: PIVOT.y - Math.cos(turned) * reach },
     turn: turned,
     side: turned / 0.6,
     pull,
     stretch: 0,
-    pouch: pull > 0 ? { x: MID.x, y: MUZZLE.y + 30 + pull * 165 } : null,
+    pouch: pull > 0 ? { x: MID.x, y: PIVOT.y - reach + 30 + pull * 165 } : null,
     nowMs: ms,
     held: drawRadius(1) * (BAND.balloonFrom + (BAND.balloonTo - BAND.balloonFrom) * pull),
   };
 }
 
 async function row(id: string): Promise<void> {
-  const pic = (pictures as Record<string, { file: string; archetype: string; rung: number }>)[id];
+  const pic = (pictures as Record<string, { file: string; seat: number[]; archetype: string; rung: number }>)[id];
   if (!pic) throw new Error(`no such launcher: ${id}`);
+  reach = 300 * (1 - (pic.seat[1] ?? 0) / 480);
   const box = document.createElement('div');
   box.innerHTML = `<b>${pic.rung} ${id} (${pic.archetype})</b><img src="/${pic.file}" />`;
   document.body.append(box);
