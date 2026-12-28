@@ -11,6 +11,7 @@ import { fanLandings, fanOffsets, hopTarget, type Pt, type Spot } from './launch
 import type { LauncherSpec } from './launcher.types';
 import { payPlan, type PayloadMarks } from './payloads/payPlan';
 import type { DartAim } from './payloads/seeker';
+import { depthFire, depthRange } from '../depthfire/DepthFire';
 
 /** A piercer's line runs this far past the first thing it touches, so it can cross the next. */
 export const PIERCE_EXTRA_PX = 150;
@@ -61,7 +62,8 @@ export function planLaunch(
   if (spec.pierce > 0 && plan.preview.hit && !plan.cageOnly) {
     const d = Math.hypot(point.x - origin.x, point.y - origin.y);
     const edge = rayToBox(origin, plan.angle, view);
-    const long = Math.min(edge, d + PIERCE_EXTRA_PX);
+    const past = d + PIERCE_EXTRA_PX;
+    const long = Math.min(edge, Math.max(d, depthRange(host, plan.angle, 1, d, past, past)));
     point = {
       x: origin.x + Math.cos(plan.angle) * long,
       y: origin.y + Math.sin(plan.angle) * long,
@@ -99,5 +101,6 @@ export function planLaunch(
   // The `pay` arm's payloads reshape it: a volley's row, a cluster's reach, a roller's lane, a mega's
   // rings, a seeker's darts, a geyser's columns, a sticky blob's rim, a boomerang's loop.
   const field = { top: view.top, left: view.left, right: view.right, bottom: playBottom() };
-  return spec.pay ? payPlan(lp, spec, origin, field) : lp;
+  const done = spec.pay ? payPlan(lp, spec, origin, field) : lp;
+  return depthFire.live?.bend(done, origin, spec) ?? done;
 }

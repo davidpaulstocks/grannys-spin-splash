@@ -63,6 +63,12 @@ export const V2_EXPERIMENT: ExperimentDef = { name: 'v2', arms: ['off', 'on'] };
 export const V2_FACTORS: readonly string[] = ['chain', 'prize', 'simple'];
 /** Hearts, knock-outs and heart balloons in the carnival (docs/CARNIVAL_JEOPARDY_DESIGN.md); `on` is the survival game (the only loss is a heart), `off` is the old coin losses. */
 export const JEOP_EXPERIMENT: ExperimentDef = { name: 'jeop', arms: ['off', 'on'] };
+/**
+ * Depth firing in the Garden (docs/DEPTH_FIRING_DESIGN_2026-12-28.md): dealt 50/50 by `armOf` and kept
+ * in the save, but not in `LIVE_EXPERIMENTS`, which would tag every mark (the name budget holds one more
+ * name, `depthfire/on/start`). Its kill switch is `DEPTHFIRE_ON` in `carnival/depthfire/depthfire.data.ts`.
+ */
+export const DEPTHFIRE_EXPERIMENT: ExperimentDef = { name: 'depthfire', arms: ['off', 'on'] };
 /** The Gong lost its place in the factorial to `jeop`; it stays forceable with `?arm=gong:on`. */
 export const GONG_EXPERIMENT: ExperimentDef = { name: 'gong', arms: ['off', 'on'] };
 
@@ -114,6 +120,7 @@ export const FORCEABLE_EXPERIMENTS: readonly ExperimentDef[] = [
   ...BT_FACTOR_DEFS,
   V2_EXPERIMENT,
   GONG_EXPERIMENT,
+  DEPTHFIRE_EXPERIMENT,
   OPENING_EXPERIMENT,
   CONTROL_EXPERIMENT,
   RETURN_EXPERIMENT,
