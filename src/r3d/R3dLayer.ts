@@ -5,6 +5,7 @@ import { DirectionalLight, PerspectiveCamera, Scene, SRGBColorSpace, WebGLRender
 import { LOW_POWER } from '../config';
 import { LAYER, LENS, TOON } from './r3d.data';
 import { deviceSays, sharpWanted } from './sharpness';
+import { warmUp } from './warmUp';
 
 export class R3dLayer {
   readonly scene = new Scene();
@@ -31,7 +32,9 @@ export class R3dLayer {
     // Lambert light divides by pi, so a light of pi shows a colour as it is.
     const sun = new DirectionalLight(0xffffff, Math.PI);
     sun.position.set(TOON.light.x, TOON.light.y, TOON.light.z);
+    sun.layers.enableAll();
     this.scene.add(sun);
+    this.shown = false;
     document.body.appendChild(this._canvas);
     this._watch =
       typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => this.fit());
@@ -70,9 +73,9 @@ export class R3dLayer {
     this._canvas.style.display = on ? 'block' : 'none';
   }
 
-  /** Makes every shader now, so the first shot does not wait for one. */
-  warm(): void {
-    this._gl.compile(this.scene, this.camera);
+  /** Settled when everything in the scene is ready to draw without a wait. */
+  warm(): Promise<void> {
+    return warmUp(this._gl, this.scene, this.camera, () => this._canvas.isConnected);
   }
 
   /** Draws, and says what it took. */

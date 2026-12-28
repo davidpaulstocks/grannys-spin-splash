@@ -1,4 +1,4 @@
-/** The painted look for true 3D things: a two-step toon ramp with a rim of light, and an Ink outline made by a swollen back face. No PBR, no shadow maps, no passes. */
+/** The look of true 3D things: painted washes (`paint/`), or a flat two-step toon ramp where the paint is off, and an Ink outline made by a swollen back face. No PBR, no shadow maps, no passes. */
 
 import {
   BackSide,
@@ -11,6 +11,18 @@ import {
 } from 'three';
 
 import { COLOUR } from '../utils/colour';
+import type { Look } from './paint/paint.data';
+import {
+  INK_FRAGMENT,
+  INK_FRAGMENT_HEAD,
+  INK_VERTEX_HEAD,
+  INK_WIDTH,
+  PAINT_FRAGMENT_HEAD,
+  PAINT_VERTEX,
+  PAINT_VERTEX_HEAD,
+  paintFragment,
+} from './paint/paintShader';
+import { mixPaint, paintUniforms } from './paint/paintUniforms';
 import { TOON } from './r3d.data';
 
 /** What a material's shader is told each frame. */
@@ -57,7 +69,7 @@ const GLOSS_CHUNK = `
 /** A balloon's wet highlight is white; wood's sheen is a lighter streak of its own colour. */
 const SHINE = {
   wet: `\n  outgoingLight += ${TOON.glossGain.toFixed(2)} * r3dStep(${TOON.glossFrom.toFixed(2)}, r3dShine);`,
-  sheen: `\n  outgoingLight += diffuseColor.rgb * ${TOON.sheenGain.toFixed(2)} * r3dStep(${TOON.sheenFrom.toFixed(3)}, r3dShine);`,
+  sheen: `\n  outgoingLight += uSheen * diffuseColor.rgb * ${TOON.sheenGain.toFixed(2)} * r3dStep(${TOON.sheenFrom.toFixed(3)}, r3dShine);`,
 } as const;
 
 /** The two steps, in place of three.js's own ramp: the edge between them is one pixel soft, so it is never a staircase. */
@@ -79,44 +91,74 @@ const INK_CHUNK = `
     r3dN = r3dI * (r3dN / vec3(dot(r3dI[0], r3dI[0]), dot(r3dI[1], r3dI[1]), dot(r3dI[2], r3dI[2])));
   #endif
   vec3 r3dOut = normalize(normalMatrix * r3dN);
-  gl_Position.xy += r3dOut.xy * uInk * gl_Position.w;`;
+${INK_WIDTH}`;
+
+/** A shape swollen already still says how its edge is lit. */
+const INK_EVEN = `
+  vInkLit = smoothstep(-0.5, 0.8, dot(normalize(normalMatrix * normal), uKey));`;
 
 function patch(
   m: Material,
   u: ToonUniforms,
-  o: { flex: boolean; lit: boolean; ink: boolean; shine?: keyof typeof SHINE },
+  o: { flex: boolean; lit: boolean; ink: boolean; look: Look; shine?: keyof typeof SHINE },
 ) {
+  mixPaint();
   m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, paintUniforms);
+    // Wood and plain share one program: a new launcher in the hands waits for no shader.
+    s.uniforms.uSheen = { value: o.shine === 'sheen' ? 1 : 0 };
     s.uniforms.uFlex = u.flex;
     s.uniforms.uBend = u.bend;
     s.uniforms.uInk = u.ink;
     s.vertexShader =
-      'uniform float uFlex;\nuniform float uBend;\nuniform vec2 uInk;\n' +
+      `uniform float uFlex;\nuniform float uBend;\nuniform vec2 uInk;\n${o.lit ? PAINT_VERTEX_HEAD : INK_VERTEX_HEAD}\n` +
       s.vertexShader
-        .replace('#include <begin_vertex>', `#include <begin_vertex>${o.flex ? FLEX_CHUNK : ''}`)
-        .replace('#include <project_vertex>', `#include <project_vertex>${o.ink ? INK_CHUNK : ''}`);
-    if (o.lit)
-      s.fragmentShader = s.fragmentShader
-        .replace('#include <gradientmap_pars_fragment>', RAMP_CHUNK)
         .replace(
-          '#include <opaque_fragment>',
-          `${RIM_CHUNK}${o.shine ? GLOSS_CHUNK + SHINE[o.shine] : ''}\n#include <opaque_fragment>`,
+          '#include <begin_vertex>',
+          `#include <begin_vertex>${o.flex ? FLEX_CHUNK : ''}${o.lit ? PAINT_VERTEX : ''}`,
+        )
+        .replace(
+          '#include <project_vertex>',
+          `#include <project_vertex>${o.lit ? '' : o.ink ? INK_CHUNK : INK_EVEN}`,
         );
+    const paint = o.lit
+      ? `${RIM_CHUNK}${GLOSS_CHUNK}${SHINE[o.shine === 'wet' ? 'wet' : 'sheen']}${paintFragment(o.look)}`
+      : INK_FRAGMENT;
+    s.fragmentShader =
+      `${o.lit ? '' : INK_FRAGMENT_HEAD}\n` +
+      s.fragmentShader
+        .replace(
+          '#include <gradientmap_pars_fragment>',
+          `uniform float uSheen;${RAMP_CHUNK}${PAINT_FRAGMENT_HEAD}`,
+        )
+        .replace('#include <opaque_fragment>', `${paint}\n#include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `r3d-${o.flex}-${o.lit}-${o.ink}-${o.shine}`;
+  m.customProgramCacheKey = () => `r3d-${o.flex}-${o.lit}-${o.ink}-${o.look}-${o.shine === 'wet'}`;
 }
 
-/** A toon-shaded material: `colour`, a painting laid on the shape (`map`), or the shape's own point colours when neither is given. */
+/** A toon-shaded material: `colour`, a painting laid on the shape (`map`), or the shape's own point colours when neither is given; `look` is what a shape that does not say is made of. */
 export function toonMaterial(
   u: ToonUniforms,
-  o: { colour?: number; map?: Texture; flex?: boolean; shine?: keyof typeof SHINE } = {},
+  o: {
+    colour?: number;
+    map?: Texture;
+    flex?: boolean;
+    shine?: keyof typeof SHINE;
+    look?: Look;
+  } = {},
 ): MeshToonMaterial {
   const m = new MeshToonMaterial({
     vertexColors: o.colour === undefined && !o.map,
     color: new Color(o.colour ?? 0xffffff),
     ...(o.map ? { map: o.map } : {}),
   });
-  patch(m, u, { flex: !!o.flex, lit: true, ink: false, ...(o.shine ? { shine: o.shine } : {}) });
+  patch(m, u, {
+    flex: !!o.flex,
+    lit: true,
+    ink: false,
+    look: o.look ?? (o.shine === 'wet' ? 'wet' : 'plain'),
+    ...(o.shine ? { shine: o.shine } : {}),
+  });
   return m;
 }
 
@@ -126,6 +168,6 @@ export function outlineMaterial(
   o: { flex?: boolean; ink?: boolean } = {},
 ): MeshBasicMaterial {
   const m = new MeshBasicMaterial({ color: new Color(COLOUR.ink), side: BackSide });
-  patch(m, u, { flex: !!o.flex, lit: false, ink: o.ink ?? true });
+  patch(m, u, { flex: !!o.flex, lit: false, ink: o.ink ?? true, look: 'plain' });
   return m;
 }

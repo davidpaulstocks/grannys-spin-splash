@@ -1,5 +1,6 @@
 /** What the overlay costs, and the switch that takes it away on a device that cannot carry it (the rule is pure, unit-tested). */
 
+import { painted } from './paint/paintUniforms';
 import { LAYER } from './r3d.data';
 
 /** Averages the frame rate over the last few seconds; `slow` once a whole window averaged under the floor. */
@@ -35,6 +36,8 @@ export interface R3dReport {
   why: string;
   /** Drawing at full sharpness. */
   sharp: boolean;
+  /** Painted, not flat. */
+  painted: boolean;
   frames: number;
   renders: number;
   calls: number;
@@ -86,6 +89,7 @@ export class R3dPerf {
       on: this.on,
       why: this.why,
       sharp: this.sharp,
+      painted: painted(),
       frames: sorted.length,
       renders: this._renders,
       calls: this._calls,

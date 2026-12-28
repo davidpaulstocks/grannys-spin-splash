@@ -5,18 +5,17 @@
  */
 
 import {
-  CanvasTexture,
   Group,
   Mesh,
-  MeshBasicMaterial,
-  PlaneGeometry,
   Vector3,
   type BufferGeometry,
+  type Material,
   type Scene,
   type Texture,
 } from 'three';
 
-import { COLOUR } from '../../utils/colour';
+import { groundShadow, shadowSpot } from '../paint/groundShadow';
+import { rounded, type Rounded } from '../paint/rounder';
 import { eyeDistance, toSpace, type P3 } from '../project';
 import { BAND, DEPTHS, PAINT, TOON } from '../r3d.data';
 import { inkShare, outlineMaterial, toonMaterial, toonUniforms, type ToonUniforms } from '../toon';
@@ -36,7 +35,6 @@ import { mul, sub } from './vec';
 /** The muzzle, in the launcher's own space. */
 const SEAT: P3 = { x: 0, y: 1, z: 0 };
 const UP = new Vector3(0, 1, 0);
-const SHADOW_TEX = 64;
 
 /**
  * A body to wear in place of the wooden sling: the geometry out of a relief GLB, with smooth normals and
@@ -69,23 +67,25 @@ export class Launcher3d {
   constructor(
     private readonly _scene: Scene,
     body: LauncherBody | null = null,
+    /** Coarse shapes are rounded off (a device that draws sharp). */
+    private readonly _round = false,
   ) {
-    const hands = handsGeometry();
+    const hands = this._smooth(handsGeometry()).geometry;
     this._root.add(
       new Mesh(hands, toonMaterial(this._uni)),
       new Mesh(hands, outlineMaterial(this._uni)),
     );
     this._root.rotation.order = 'ZYX';
-    const cup = cupGeometry();
+    const cup = this._smooth(cupGeometry()).geometry;
     this._cup.add(
-      new Mesh(cup, toonMaterial(this._thin, { colour: PAINT.leather })),
+      new Mesh(cup, toonMaterial(this._thin, { colour: PAINT.leather, look: 'leather' })),
       new Mesh(cup, outlineMaterial(this._thin)),
     );
     this._band = new BandTube(
       toonMaterial(this._thin, { colour: PAINT.band }),
       outlineMaterial(this._thin),
     );
-    this._shadow = blob();
+    this._shadow = groundShadow();
     this.wear(body);
     for (const o of this._parts()) {
       o.traverse((c) => (c.frustumCulled = false));
@@ -93,11 +93,15 @@ export class Launcher3d {
     }
   }
 
+  private _smooth(geometry: BufferGeometry, ink = geometry): Rounded {
+    return this._round ? rounded(geometry, ink) : { geometry, ink };
+  }
+
   /** Puts `body` in the hands, or the wooden sling again (null). Call it between pulls. */
   wear(body: LauncherBody | null): void {
     this._body.forEach((m) => this._root.remove(m));
     drop(this._body);
-    const g = body?.geometry ?? launcherGeometry();
+    const { geometry: g, ink } = this._smooth(body?.geometry ?? launcherGeometry(), body?.ink);
     this._tip = body?.tip ?? TIP;
     const tied = body?.tip !== null;
     this._cup.visible = this._band.visible = tied;
@@ -110,7 +114,7 @@ export class Launcher3d {
           ...(body ? {} : { shine: 'sheen' }),
         }),
       ),
-      new Mesh(body?.ink ?? g, outlineMaterial(this._uni, { flex: tied })),
+      new Mesh(ink, outlineMaterial(this._uni, { flex: tied })),
     ];
     this._body.forEach((m) => (m.frustumCulled = false));
     this._root.add(...this._body);
@@ -135,9 +139,10 @@ export class Launcher3d {
     this._cup.scale.setScalar(p.cup);
     this._cup.quaternion.setFromUnitVectors(UP, this._dir.set(p.opens.x, p.opens.y, p.opens.z));
     this._layBand(p, s.pouch ? 0 : 1);
-    const under = toSpace({ x: s.pivot.x, y: s.pivot.y }, DEPTHS.shadow * d, d);
-    this._shadow.position.set(under.x, under.y, under.z);
-    this._shadow.scale.set(p.scale * 1.7, p.scale * 0.85, 1);
+    const under = shadowSpot(s.pivot, p.scale);
+    const at = toSpace(under.at, DEPTHS.shadow * d, d);
+    this._shadow.position.set(at.x, at.y, at.z);
+    this._shadow.scale.set(under.width, under.height, 1);
     if (this._cup.visible) return p;
     const seat = toWorld(p, SEAT);
     return { ...p, balloon: seat, opens: mul(sub(seat, p.at), 1 / p.scale) };
@@ -173,31 +178,6 @@ export class Launcher3d {
 function drop(meshes: readonly Mesh[]): void {
   for (const m of meshes) {
     m.geometry.dispose();
-    (m.material as MeshBasicMaterial).dispose();
+    (m.material as Material).dispose();
   }
-}
-
-/** A soft dark oval: the only shadow there is. */
-function blob(): Mesh {
-  const c = document.createElement('canvas');
-  c.width = c.height = SHADOW_TEX;
-  const g = c.getContext('2d');
-  if (g) {
-    const half = SHADOW_TEX / 2;
-    const fade = g.createRadialGradient(half, half, 0, half, half, half);
-    fade.addColorStop(0, 'rgba(255,255,255,0.45)');
-    fade.addColorStop(0.55, 'rgba(255,255,255,0.28)');
-    fade.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = fade;
-    g.fillRect(0, 0, SHADOW_TEX, SHADOW_TEX);
-  }
-  const m = new MeshBasicMaterial({
-    map: new CanvasTexture(c),
-    color: COLOUR.ink,
-    transparent: true,
-    depthWrite: false,
-  });
-  const mesh = new Mesh(new PlaneGeometry(1, 1), m);
-  mesh.renderOrder = -1;
-  return mesh;
 }

@@ -31,13 +31,14 @@ export function launcherGeometry(): BufferGeometry {
       r: 0.041,
       thick: 0.031,
       colour: PAINT.band,
+      look: 'rubber',
       sides: 6,
     }),
     // The sawn end, paler than the bark.
     ball(v(s * (x + 0.014), y + 0.108, -0.008), v(0.043, 0.024, 0.043), PAINT.woodEnd, s * -0.1),
   ];
   return merged([
-    sweep(bow, { colour: wood, sides: 12, rings: 30 }),
+    sweep(bow, { colour: wood, look: 'wood', sides: 12, rings: 30 }),
     sweep(
       [
         [0, y - 0.43, 0, 0.074],
@@ -46,7 +47,7 @@ export function launcherGeometry(): BufferGeometry {
         [0, y - 0.96, 0, 0.07],
         [0, 0, 0, 0.084],
       ],
-      { colour: wood, sides: 11, rings: 5, round: 2 },
+      { colour: wood, look: 'wood', sides: 11, rings: 5, round: 2 },
     ),
     ...neck(-1),
     ...neck(1),

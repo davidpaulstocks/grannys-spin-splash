@@ -11,20 +11,22 @@ import { LOW_POWER } from '../../config';
 import type { LauncherId } from '../../scenes/carnival/launchers/launcher.types';
 import { drawRadius } from '../../scenes/carnival/projlook/lookRules';
 import { pickOpen } from '../../scenes/carnival/pick/offerPick';
-import { FEEL } from '../../scenes/carnival/rig/slingFeelRules';
 import { setDebugHook } from '../../utils/debugHook';
 import { view } from '../../utils/view';
 import { Bomb3d } from '../bomb/Bomb3d';
 import { CamRig } from '../CamRig';
 import { HintHand3d } from '../HintHand3d';
 import { Launcher3d } from '../launcher/Launcher3d';
-import type { LauncherPose, Loosed, RigSnap } from '../launcher/launcherPose';
+import type { LauncherPose, RigSnap } from '../launcher/launcherPose';
 import { hasModel, loadModelFor } from '../models/loadModel';
-import { eyeDistance, type P2, type P3 } from '../project';
+import { PAINT_MIN_FPS } from '../paint/paint.data';
+import { dropPaint, lightPlace, painted, paintUniforms } from '../paint/paintUniforms';
+import { eyeDistance, type P2 } from '../project';
 import { projectileFor } from '../projectiles/projectileFor';
 import { BAND, LAYER, LEAN } from '../r3d.data';
 import { R3dLayer } from '../R3dLayer';
 import { R3dPerf, SlowWatch } from '../r3dPerf';
+import { BandLoose } from './BandLoose';
 import { BombsInAir } from './bombsInAir';
 import { Hidden2d } from './Hidden2d';
 import { SpareBackdrop, demoPull, mouseAim } from './readAim';
@@ -32,9 +34,6 @@ import { picturesIn, rigInside, sceneInside, slingOf, type RigInside } from './s
 
 /** Once taken away for being slow or broken it stays away for the session. */
 let gone = '';
-
-/** A release with no pull flings the pouch from here. */
-const TAP_FROM: P3 = { x: 0, y: BAND.rest.y - BAND.tapBack, z: BAND.rest.z + BAND.tapBack };
 
 export class R3dCarnivalHost {
   private readonly _layer: R3dLayer;
@@ -46,38 +45,45 @@ export class R3dCarnivalHost {
   private readonly _hand: HintHand3d;
   private readonly _back = new SpareBackdrop();
   readonly perf = new R3dPerf();
-  private _loose: { at: number; from: P3 } = { at: -1e9, from: BAND.rest };
-  private _drawnFrom: P3 = BAND.rest;
-  private _shotAt = -1e9;
+  private readonly _loose = new BandLoose();
   private _drawnAt = -1e9;
   private _still = '';
   /** The painted launcher's turn and muzzle, to tell when it moved. */
   private _where: number[] = [];
   private _pose: LauncherPose | null = null;
   private _over = false;
+  /** Its shaders are made (null: not asked for yet); the paintings play until then. */
+  private _ready: boolean | null = null;
   /** The blaster whose model and shots are in use. */
   private _worn = '';
 
   constructor(private readonly _scene: Phaser.Scene) {
+    lightPlace(sceneInside(_scene)._placeId);
     this._layer = new R3dLayer(_scene.game.canvas, () => this._leave('context lost'));
-    this._launcher = new Launcher3d(this._layer.scene);
+    this._launcher = new Launcher3d(this._layer.scene, null, this._layer.sharp && painted());
     this._bombs = new Bomb3d(this._layer.scene);
     this._hand = new HintHand3d(this._layer.scene);
     this._air = new BombsInAir(this._bombs);
     this._hidden = new Hidden2d(_scene.cameras.main);
     this._cam = new CamRig(_scene.cameras.main);
-    this._layer.warm();
-    const e = Phaser.Scenes.Events;
-    _scene.events.on(e.POST_UPDATE, this._tick, this);
-    _scene.events.on(e.PRE_UPDATE, this._reread, this);
-    _scene.events.on(e.PAUSE, this._cover, this);
-    _scene.events.on(e.SLEEP, this._cover, this);
-    _scene.events.once(e.SHUTDOWN, this.destroy, this);
+    this._heard().forEach(([name, then]) => _scene.events.on(name, then, this));
     this.perf.on = true;
     this.perf.why = 'playing';
     this._watch();
     setDebugHook('__r3dPerf', (o?: { reset?: boolean }) => this.perf.report(o));
     setDebugHook('__r3d', this);
+  }
+
+  /** What it listens for on the scene. */
+  private _heard(): [string, (...a: never[]) => void][] {
+    const e = Phaser.Scenes.Events;
+    return [
+      [e.POST_UPDATE, this._tick],
+      [e.PRE_UPDATE, this._reread],
+      [e.PAUSE, this._cover],
+      [e.SLEEP, this._cover],
+      [e.SHUTDOWN, this.destroy],
+    ];
   }
 
   /** Another screen is over the game: the canvas above must not cover it. */
@@ -87,8 +93,8 @@ export class R3dCarnivalHost {
 
   /** The view leaned under a resting mouse: its place in the world is read again, from the camera as last drawn. */
   private _reread(): void {
-    const pointer = this._scene.input.activePointer;
-    if (!pointer.wasTouch) pointer.updateWorldPoint(this._scene.cameras.main);
+    const p = this._scene.input.activePointer;
+    if (!p.wasTouch) p.updateWorldPoint(this._scene.cameras.main);
   }
 
   private _leave(why: string): void {
@@ -98,6 +104,7 @@ export class R3dCarnivalHost {
   }
 
   private _tick(_time: number, dt: number): void {
+    if (!this._ready) return this._prepare();
     const t0 = performance.now();
     try {
       this._frame(dt);
@@ -107,14 +114,24 @@ export class R3dCarnivalHost {
     }
     this.perf.frame(performance.now() - t0);
     if (!this.perf.watch.frame(this._scene.game.loop.rawDelta)) return;
-    // Too slow: first with fewer pixels, then not at all.
-    if (this._layer.soften()) this._watch();
+    // Too slow: first without the paint, then with fewer pixels, then not at all.
+    if (dropPaint() || this._layer.soften()) this._watch();
     else this._leave('slow');
+  }
+
+  /** Everything it draws with is made before it takes over, so its first frame is no longer than any other. */
+  private _prepare(): void {
+    const { _fire } = sceneInside(this._scene);
+    if (!_fire || this._ready !== null) return;
+    this._ready = false;
+    this._wear(_fire.launcher);
+    void this._layer.warm().finally(() => (this._ready = true));
   }
 
   private _watch(): void {
     this.perf.sharp = this._layer.sharp;
-    this.perf.watch = new SlowWatch(this._layer.sharp ? LAYER.sharpFps : LAYER.minFps);
+    const bare = this._layer.sharp ? LAYER.sharpFps : LAYER.minFps;
+    this.perf.watch = new SlowWatch(painted() ? PAINT_MIN_FPS : bare);
   }
 
   private _frame(dt: number): void {
@@ -159,8 +176,7 @@ export class R3dCarnivalHost {
     this._stand(r, rig.muzzle(), band?._pouch ?? null, pull, held, now);
     const teaching = this._hand.show(lesson?._hand);
     const flying = this._throw(fire, held, full, dt);
-    const lively =
-      dragging || teaching || flying || now - this._loose.at < FEEL.snapMs || r._shown > 0.01;
+    const lively = dragging || teaching || flying || this._loose.lively(now) || r._shown > 0.01;
     this._draw(lively, now);
   }
 
@@ -185,15 +201,7 @@ export class R3dCarnivalHost {
     held: number,
     now: number,
   ): void {
-    if (r._shotAt !== this._shotAt) {
-      // A shot has just left: from a pull the band flies from where it was held, from a click from a short way back.
-      if (this._shotAt > -1e9 || r._shotAt > 0)
-        this._loose = { at: r._shotAt, from: r._snapAt === r._shotAt ? this._drawnFrom : TAP_FROM };
-      this._shotAt = r._shotAt;
-    }
-    const since = now - this._loose.at;
-    const loosed: Loosed | null =
-      !pouch && since >= 0 && since < FEEL.snapMs ? { ms: since, from: this._loose.from } : null;
+    const loosed = this._loose.step(r, !pouch, now);
     const snap: RigSnap = {
       pivot: r._pivot,
       muzzle: { x: muzzle.x, y: muzzle.y },
@@ -207,7 +215,7 @@ export class R3dCarnivalHost {
     };
     this._where = [r._turn, muzzle.x, muzzle.y];
     this._pose = this._launcher.pose(snap, loosed, view);
-    if (snap.pouch) this._drawnFrom = this._pose.pouchOwn;
+    if (snap.pouch) this._loose.drawnFrom = this._pose.pouchOwn;
     this._layer.canvas.style.opacity = r._blink < 1 ? String(r._blink) : '';
   }
 
@@ -250,6 +258,7 @@ export class R3dCarnivalHost {
     if (!lively && !fitted && !due && still === this._still) return;
     this._still = still;
     this._drawnAt = now;
+    paintUniforms.uTime.value = now;
     this._cam.aim(this._layer.camera);
     const { calls, triangles } = this._layer.render();
     this.perf.drew(calls, triangles);
@@ -265,12 +274,7 @@ export class R3dCarnivalHost {
     if (this._over) return;
     this._over = true;
     this.perf.on = false;
-    const e = Phaser.Scenes.Events;
-    this._scene.events.off(e.POST_UPDATE, this._tick, this);
-    this._scene.events.off(e.PRE_UPDATE, this._reread, this);
-    this._scene.events.off(e.PAUSE, this._cover, this);
-    this._scene.events.off(e.SLEEP, this._cover, this);
-    this._scene.events.off(e.SHUTDOWN, this.destroy, this);
+    this._heard().forEach(([name, then]) => this._scene.events.off(name, then, this));
     if (this._scene.cameras?.main) {
       this._hidden.restore();
       this._cam.release();

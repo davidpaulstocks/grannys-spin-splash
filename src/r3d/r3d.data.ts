@@ -68,7 +68,7 @@ export const PAINT = {
   sleeve: COLOUR.grannyPink,
 } as const;
 
-/** The gloves, in the launcher's own units: a finger's thickness and points round, how far apart they lie, how thick each is and where its tip ends (first finger first), the tufts of the trim, and how high each fist holds. */
+/** The gloves, in the launcher's own units: a finger's thickness, points round, how far apart they lie, how thick each is and where its tip ends (first finger first), the tufts of the trim, and how high each fist holds. */
 export const HAND = {
   finger: 0.0345,
   sides: 7,

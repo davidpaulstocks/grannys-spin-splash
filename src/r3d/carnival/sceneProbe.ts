@@ -49,6 +49,7 @@ interface SceneInside {
   readonly _rig: BarrelRig | null;
   readonly _fire: CarnivalFire | null;
   readonly _hand?: LessonInside | null;
+  readonly _placeId?: string;
   readonly state?: { readonly mode?: string };
 }
 

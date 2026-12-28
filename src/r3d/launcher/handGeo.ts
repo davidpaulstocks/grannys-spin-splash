@@ -23,7 +23,7 @@ function fist(s: number, c: number): BufferGeometry[] {
         k(-0.095, y - 0.004, 0.075, r * 1.1),
         k(tip, y - 0.01, 0.108, r * 0.88),
       ],
-      { colour: PAINT.glove, sides: HAND.sides, rings: 5 },
+      { colour: PAINT.glove, look: 'finger', sides: HAND.sides, rings: 5 },
     );
   });
   const wrist = v(s * 0.275, c - 0.165, 0.085);
@@ -41,7 +41,14 @@ function fist(s: number, c: number): BufferGeometry[] {
         k(0.165, 0.005, 0.045, 0.112),
         k(0.135, 0.09, 0.01, 0.09),
       ],
-      { colour: PAINT.glove, sides: 9, rings: 4, flat: 0.8, flatAlong: v(s * 0.35, 0, 1) },
+      {
+        colour: PAINT.glove,
+        look: 'glove',
+        sides: 9,
+        rings: 4,
+        flat: 0.8,
+        flatAlong: v(s * 0.35, 0, 1),
+      },
     ),
     // The thumb, from its fat root over the fingertips.
     sweep(
@@ -52,14 +59,21 @@ function fist(s: number, c: number): BufferGeometry[] {
         k(-0.03, 0.105, 0.17, 0.05),
         k(-0.08, 0.115, 0.15, 0.04),
       ],
-      { colour: PAINT.glove, sides: 8, rings: 6, round: 2 },
+      { colour: PAINT.glove, look: 'finger', sides: 8, rings: 6, round: 2 },
     ),
     ...fingers,
-    ring(out(0.005), along, { r: 0.07, thick: 0.02, colour: PAINT.gloveBand, around: 10 }),
+    ring(out(0.005), along, {
+      r: 0.07,
+      thick: 0.02,
+      colour: PAINT.gloveBand,
+      look: 'bangle',
+      around: 10,
+    }),
     ring(trim, along, {
       r: 0.092,
       thick: 0.036,
       colour: PAINT.fur,
+      look: 'fur',
       tufts: HAND.tufts,
       around: HAND.tufts * 2,
       sides: 5,
@@ -70,7 +84,7 @@ function fist(s: number, c: number): BufferGeometry[] {
         [(sleeve.x + elbow.x) / 2, (sleeve.y + elbow.y) / 2, (sleeve.z + elbow.z) / 2, 0.112],
         [elbow.x, elbow.y, elbow.z, 0.122],
       ],
-      { colour: PAINT.sleeve, sides: 11, rings: 1 },
+      { colour: PAINT.sleeve, look: 'sleeve', sides: 11, rings: 1 },
     ),
   ];
 }

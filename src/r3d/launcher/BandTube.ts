@@ -12,6 +12,7 @@ import {
 
 import type { P3 } from '../project';
 import { BAND } from '../r3d.data';
+import { LOOKS } from '../paint/paint.data';
 import { tubeIndex } from './sweep';
 
 const SIDES = 8;
@@ -32,6 +33,7 @@ export class BandTube extends Group {
     this._nor.setUsage(DynamicDrawUsage);
     this._g.setAttribute('position', this._pos);
     this._g.setAttribute('normal', this._nor);
+    this._g.setAttribute('aStroke', strokes());
     this._g.setIndex([...tubeIndex(SIDES, LOOPS), ...tubeIndex(SIDES, LOOPS, undefined, PER_SIDE)]);
     this.add(new Mesh(this._g, look), new Mesh(this._g, ink));
   }
@@ -62,4 +64,15 @@ export class BandTube extends Group {
     this._pos.needsUpdate = true;
     this._nor.needsUpdate = true;
   }
+}
+
+/** Each point's way round and place along, for the paint: they never change. */
+function strokes(): Float32BufferAttribute {
+  const out: number[] = [];
+  for (let i = 0; i < PER_SIDE * 2; i++) {
+    const a = ((i % SIDES) / SIDES) * Math.PI * 2;
+    const loop = Math.floor((i % PER_SIDE) / SIDES);
+    out.push(Math.cos(a), Math.sin(a), loop / (LOOPS - 1), LOOKS.rubber);
+  }
+  return new Float32BufferAttribute(out, 4);
 }
