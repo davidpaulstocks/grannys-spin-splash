@@ -52,3 +52,30 @@ Route S (rendered sprites, 2026-12-28): modelled and rendered by our own Blender
 | pinata | set piece | 16176 | 227f71d30ba5d31d |
 | rain_a | cloud | 7742 | 67455a15b790cb40 |
 | rain_b | cloud | 7540 | a660040977445f4f |
+
+Route D (diorama props, 2026-12-29): the Garden diorama's bush, tree, hedge, bird bath, wheelbarrow, stepping stones and far tree line are modelled by our own Blender script `tools/r3d/props/garden_props.py` (Blender 5.2.2 LTS; clumps of leaves, a tapered trunk, turned bowls, built by code), shaded as a three-tone toon in the painted Garden's colours and inked by a swollen back-face shell, rendered to transparent sprites from the eye's height, and packed (with a few ink leaf marks drawn by `tools/r3d/props/pack_props.py`) into `public/r3d/diorama/garden_cover.webp` (the bush and tree creatures hide behind) and `garden_props.webp` (the rest). No AI service, no scan, no download, no texture file: the materials are procedural. Licence: ours. The packed boxes are written to `src/r3d/diorama/propsAtlas.data.ts`. Re-make: `blender -b -P tools/r3d/props/garden_props.py -- <dir>` then `python3 tools/r3d/props/pack_props.py <dir> public/r3d/diorama src/r3d/diorama/propsAtlas.data.ts`.
+
+| asset                 | kind          | source file                         | script version | size (px)   | bytes (webp, shared atlas) |
+| --------------------- | ------------- | ----------------------------------- | -------------- | ----------- | -------------------------- |
+| bush (cover)          | diorama prop  | `tools/r3d/props/garden_props.py`   | v1             | 560 x 337   | atlas 52 KB with the tree  |
+| tree (cover)          | diorama prop  | `tools/r3d/props/garden_props.py`   | v1             | 440 x 506   | (same atlas)               |
+| bush_b, bush_c        | diorama prop  | `tools/r3d/props/garden_props.py`   | v1             | 520 / 380   | atlas 98 KB (all below)    |
+| hedge, fartrees       | diorama prop  | `tools/r3d/props/garden_props.py`   | v1             | 640 wide    |                            |
+| birdbath, barrow      | diorama prop  | `tools/r3d/props/garden_props.py`   | v1             | 220 / 300   |                            |
+| stones                | diorama prop  | `tools/r3d/props/garden_props.py`   | v1             | 240 wide    |                            |
+
+## Garden creatures (`public/r3d/creatures/`)
+
+Modelled by hand-written Blender 5.2.2 scripts after the game's own pictures of the same creatures; built by `node tools/r3d/build-models.mjs c_<id>`. No AI service, no network, no bought or downloaded part. Licence: ours. Loaded only with the diorama and `?creatures3d=1`.
+
+| file | made from | triangles | bytes | sha256 (first 16) |
+|---|---|---|---|---|
+| ball_of_wool.glb | `tools/r3d/models/c_ball_of_wool.py`, kit `creature.py` | 1490 | 23400 | a8ef6946ce1f9d7a |
+| balloons.glb | `tools/r3d/models/c_balloons.py`, kit `creature.py` | 1410 | 10840 | 3720d0b7e48ee66f |
+| bumblebee.glb | `tools/r3d/models/c_bumblebee.py`, kit `creature.py` | 1438 | 20188 | 600e6ce2bcd12a2e |
+| cat.glb | `tools/r3d/models/c_cat.py`, kit `creature.py` | 1274 | 18176 | fd2e8bbb07eb16c2 |
+| dust_bunny.glb | `tools/r3d/models/c_dust_bunny.py`, kit `creature.py` | 1494 | 25468 | e8a1e559ebda1b50 |
+| gnome.glb | `tools/r3d/models/c_gnome.py`, kit `creature.py` | 1482 | 19968 | 4c7ff156bdd8ffbd |
+| rubber_duck.glb | `tools/r3d/models/c_rubber_duck.py`, kit `creature.py` | 1286 | 14188 | d263da7435f10a50 |
+| seagull.glb | `tools/r3d/models/c_seagull.py`, kit `creature.py` | 1322 | 18912 | b9e20a3df8c3f335 |
+| sock_puppet.glb | `tools/r3d/models/c_sock_puppet.py`, kit `creature.py` | 1332 | 16768 | 4627cde04b2783b1 |

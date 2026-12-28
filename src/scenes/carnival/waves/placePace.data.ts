@@ -7,6 +7,7 @@
  */
 
 import { CAGE } from '../carnival.data';
+import { GARDEN_BALANCE_ON } from './swarm.data';
 
 /** One world's round. */
 export interface PlacePace {
@@ -22,6 +23,8 @@ export interface PlacePace {
   readonly pieceIn?: number;
   /** The boss's shadow looms over the round's last wave, not only after it (he lands straight over it). */
   readonly shadowLooms?: boolean;
+  /** This world's wave clock, ms (omitted: the opening worlds' `OPENING_WAVE_TIMEOUT_MS`). */
+  readonly timeoutMs?: number;
 }
 
 /** A round as the ladder was written: five waves, the padlocks after waves 2 and 4. */
@@ -34,7 +37,18 @@ export const PLAIN_PACE: PlacePace = { slots: [1, 2, 3, 4, 5], lockAfter: [2, 4]
  * moment in the second) and the boss's. The boss lands over the last wave's stragglers.
  */
 export const OPENING_PACES: readonly PlacePace[] = [
-  { slots: [1, 2, 3], lockAfter: [1, 2], quotaScale: 0.7, shadowLooms: true },
+  // GARDEN BALANCE 2026-12-29 (docs/GARDEN_BALANCE_2026-12-29.md). Before: slots [1, 2, 3], lockAfter [1, 2], no own clock
+  // (a 45 to 65 s place). Now a five-wave place of about 2.5 to 3.5 minutes for a casual player with a padlock every
+  // 20 to 25 s; `GARDEN_BALANCE_ON = false` in `swarm.data.ts` restores the old numbers.
+  GARDEN_BALANCE_ON
+    ? {
+        slots: [1, 2, 3, 4, 5],
+        lockAfter: [1, 3],
+        quotaScale: 0.7,
+        shadowLooms: true,
+        timeoutMs: 26000,
+      }
+    : { slots: [1, 2, 3], lockAfter: [1, 2], quotaScale: 0.7, shadowLooms: true },
   {
     slots: [1, 2, 5],
     lockAfter: [1, 2],

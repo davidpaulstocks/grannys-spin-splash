@@ -80,8 +80,9 @@ describe('bombs and the telegraph', () => {
   ];
   const base = { grannyX: 640, landY: 670, lineY: 430, rng: () => 0.5 };
   it('aims no bomb in world 1, and one in world 2 with at least 1.2 s of warning above the line', () => {
+    // World 1's boss aimed nothing before GARDEN BALANCE 2026-12-29; now nothing in phase 0 and one from phase 1.
     expect(
-      planBombs(launches, { ...base, tier: tierFor(1, false), phase: 1 }).some((l) => l.aimed),
+      planBombs(launches, { ...base, tier: tierFor(1, false), phase: 0 }).some((l) => l.aimed),
     ).toBe(false);
     const out = planBombs(launches, { ...base, tier: tierFor(2, false), phase: 1 });
     expect(out.filter((l) => l.aimed)).toHaveLength(1);

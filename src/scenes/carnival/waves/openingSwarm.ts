@@ -9,7 +9,7 @@ import { view } from '../../../utils/view';
 import { featureFor } from '../setpiece/setPieceRules';
 import { chainOn } from '../verb/verbArms';
 import { paceFor } from './placePace';
-import { SWARM, SWARM_ON } from './swarm.data';
+import { GARDEN_BALANCE_ON, GARDEN_WAVES, SWARM, SWARM_ON } from './swarm.data';
 
 /** What a wave of the swarm changes about the plain flow. */
 export interface SwarmFlow {
@@ -72,8 +72,14 @@ export function swarmFlow(
   if (!SWARM_ON || !chainOn() || !isSwarmWorld(placeId)) return null;
   if (featureFor(placeId, inRound, round)?.moment === 'parade') return null;
   const nth = Math.max(0, paceFor(placeId).slots.indexOf(inRound));
-  const row = ctx.portrait ? SWARM.waves.portrait : SWARM.waves.landscape;
-  const full = row[Math.min(nth, row.length - 1)] ?? 20;
+  const garden = GARDEN_BALANCE_ON && placeId === 'garden';
+  const gw = ctx.portrait ? GARDEN_WAVES.portrait : GARDEN_WAVES.landscape;
+  const row: readonly number[] = garden
+    ? gw
+    : ctx.portrait
+      ? SWARM.waves.portrait
+      : SWARM.waves.landscape;
+  const full = (garden ? row[nth] : row[Math.min(nth, row.length - 1)]) || 20;
   const openBurst = nth === 0 ? openCount(ctx) : 0;
   const total = ctx.light ? Math.ceil(full * SWARM.lightScale) : full;
   return {

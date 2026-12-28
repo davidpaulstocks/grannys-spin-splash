@@ -1,0 +1,114 @@
+/** The still ground of the stage: sky, lawn, the rails behind the boards and the sunbeams. */
+
+import { AIR, ATLAS_PX, FENCE, FLOOR, SKY_BOX } from './diorama.data';
+import { seenAt, type Stage, type Stand } from './dioramaRules';
+import { Builder, WHITE, hazeAt } from './stageBuilder';
+import { KIND } from './stageMaterial';
+
+export function sky(b: Builder, s: Stage): void {
+  const z = -2.2;
+  const k = seenAt(z);
+  const w = s.width / 2 / k + s.d * 0.3;
+  const top = s.eyeY + (s.height / 2 - s.eyeY) / k + s.d * 0.1;
+  const low = s.floorY - s.d * 0.4;
+  const u = (x: number): number => (SKY_BOX.x + 2 + x * (SKY_BOX.w - 4)) / ATLAS_PX;
+  const v = (y: number): number => (SKY_BOX.y + 2 + y * (SKY_BOX.h - 4)) / ATLAS_PX;
+  const p = (x: number, y: number, tu: number, tv: number): number =>
+    b.point([x, y, z * s.d], u(tu), v(tv), WHITE, 1, KIND.paint, 0);
+  b.quad(p(-w, top, 0, 0), p(w, top, 1, 0), p(w, low, 1, 1), p(-w, low, 0, 1));
+}
+
+/** The lawn in strips, darker toward the eye and at the sides, sunlit in the middle. */
+export function lawn(b: Builder, s: Stage): void {
+  const far = (s.tall ? FLOOR.fence.tall : FLOOR.fence.wide) - 0.9;
+  const rows = 9;
+  const cols = 6;
+  const ids: number[][] = [];
+  for (let r = 0; r <= rows; r++) {
+    const z = far + (FLOOR.near - far) * (r / rows);
+    const half = s.width / 2 / seenAt(z) + s.d * 0.16;
+    ids.push([]);
+    for (let c = 0; c <= cols; c++) {
+      const x = (c / cols) * 2 - 1;
+      const near = Math.max(0, z / FLOOR.near);
+      const sun = 1.1 - 0.3 * near - 0.24 * x * x;
+      const rgb = [sun * 1.02, sun, sun * (0.92 + 0.08 * near)];
+      const px = x * half;
+      const pz = z * s.d;
+      ids[r]?.push(
+        b.point(
+          [px, s.floorY, pz],
+          px / FLOOR.tile + 0.25,
+          pz / FLOOR.tile,
+          rgb,
+          1,
+          KIND.grass,
+          hazeAt(s, z) * 1.4,
+        ),
+      );
+    }
+  }
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++)
+      b.quad(
+        ids[r]?.[c] ?? 0,
+        ids[r]?.[c + 1] ?? 0,
+        ids[r + 1]?.[c + 1] ?? 0,
+        ids[r + 1]?.[c] ?? 0,
+      );
+}
+
+/** The two rails behind the boards. */
+export function rails(b: Builder, s: Stage, boards: readonly Stand[]): void {
+  const one = boards[0];
+  if (!one) return;
+  const h = one.h;
+  const x = Math.abs(one.x) + h;
+  const haze = hazeAt(s, one.z / s.d);
+  for (const [y, t] of [
+    [0.74, 0.055],
+    [0.2, 0.055],
+  ] as const) {
+    const p = (px: number, py: number, lit: number): number =>
+      b.point(
+        [px, one.y + py * h, one.z - h * 0.03],
+        0,
+        0,
+        FENCE.rail.map((v) => v * lit),
+        1,
+        KIND.plain,
+        haze,
+      );
+    b.quad(p(-x, y + t, 1.1), p(x, y + t, 1.1), p(x, y - t, 0.8), p(-x, y - t, 0.8));
+  }
+}
+
+/** Sunbeams from the upper left, between the fence and the play plane. */
+export function rays(b: Builder, s: Stage): void {
+  for (const [i, [x, z, w, a]] of (
+    [
+      [-0.75, -0.5, 0.2, 1],
+      [-0.55, -0.42, 0.09, 0.6],
+      [-0.3, -0.34, 0.13, 0.75],
+      [0.2, -0.2, 0.24, 0.6],
+      [0.62, -0.3, 0.14, 0.5],
+    ] as const
+  ).entries()) {
+    const k = seenAt(z);
+    const top = s.eyeY + (s.height * 0.62 - s.eyeY) / k;
+    const half = (w * s.width) / 2 / k;
+    const cx = (x * s.width) / 2 / k;
+    const lean = (top - s.floorY) * 0.42;
+    const p = (px: number, y: number, u: number, v: number): number =>
+      b.point([px, y, z * s.d], u, v, AIR.ray, AIR.rays * a, KIND.ray, 0, 0, i * 1.9);
+    const mid = (l: number, r: number, lu: number, ru: number): void =>
+      b.quad(
+        p(cx + l * half * 0.6, top, lu, 1),
+        p(cx + r * half * 0.6, top, ru, 1),
+        p(cx + lean + r * half * 1.5, s.floorY, ru, 0),
+        p(cx + lean + l * half * 1.5, s.floorY, lu, 0),
+      );
+    mid(-1, 0, -1, 0);
+    mid(0, 1, 0, 1);
+  }
+}

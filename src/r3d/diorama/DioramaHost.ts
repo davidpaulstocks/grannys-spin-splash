@@ -24,6 +24,7 @@ import { EYE, STAGE_LAYER } from './diorama.data';
 import { dioramaGone } from './dioramaFlag';
 import { eyeSlide, stageFor, type Stage } from './dioramaRules';
 import { occludersFor, type Occluders } from './Occluders';
+import { PushIn } from './PushIn';
 import { loadStageArt } from './stageArt';
 import { StageLayer } from './StageLayer';
 import { aimStage } from './stageLens';
@@ -43,6 +44,7 @@ export class DioramaHost {
   private _stage: Stage | null = null;
   private _covers: Occluders | null = null;
   private _cast: Creatures3d | null = null;
+  private readonly _pushIn: PushIn;
   private _shape = '';
   private _slide = { x: 0, y: 0 };
   private _ageS = 0;
@@ -53,6 +55,7 @@ export class DioramaHost {
 
   constructor(private readonly _scene: Phaser.Scene) {
     const e = Phaser.Scenes.Events;
+    this._pushIn = new PushIn(_scene);
     _scene.events.on(e.POST_UPDATE, this._tick, this);
     _scene.events.once(e.SHUTDOWN, this.destroy, this);
     setDebugHook('__dioramaPerf', (o?: { reset?: boolean }) => this.perf.report(o));
@@ -61,16 +64,19 @@ export class DioramaHost {
     art.then(
       (a) => {
         if (this._over) return;
+        const sharp = sharpWanted(LOW_POWER, deviceSays());
+        // A weak phone keeps the stickers: bodies would cost it more than it has.
+        const bodies = sharp && creaturesAsked();
         this._layer = new StageLayer(
           _scene.game.canvas,
           a,
-          sharpWanted(LOW_POWER, deviceSays()),
+          sharp,
           () => this._leave('context lost'),
-          creaturesAsked(),
+          bodies,
         );
         this._dress = new ActorDress(_scene, this._layer, () => this._in._field);
         this._covers = occludersFor(_scene);
-        if (creaturesAsked()) this._cast = this._stand(this._layer);
+        if (bodies) this._cast = this._stand(this._layer);
         this._glows(true);
         this._watch();
       },
@@ -169,11 +175,12 @@ export class DioramaHost {
       x: this._slide.x + (want.x - this._slide.x) * k,
       y: this._slide.y + (want.y - this._slide.y) * k,
     };
-    aimStage(layer.camera, this._stage, seenBy(this._scene.cameras.main), dollyNow(), this._slide);
+    const dolly = dollyNow() + this._pushIn.step(dt);
+    aimStage(layer.camera, this._stage, seenBy(this._scene.cameras.main), dolly, this._slide);
     this._covers?.step(this._stage, layer.camera.position, dt);
     this._dress?.step(this._stage, dt);
     this._cast?.step(layer.camera.position, f ?? null, dt);
-    const { calls, triangles } = layer.render();
+    const { calls, triangles } = layer.render(this._ageS);
     this.perf.drew(calls, triangles);
     this._hideBackdrop(dt);
   }

@@ -133,6 +133,8 @@ const LATE_CHUNK = /\/assets\/lateCarnival-[\w-]+\.js$/;
 const PURSE_ART = /\/sprites\/ui\/purse\//;
 /** The Garden diorama (src/r3d/diorama/, `?diorama=1` in test-link builds only): fetched when its stage plays, never at start-up. */
 const DIORAMA_ART = /\/r3d\/diorama\//;
+/** The Garden's modelled creatures (src/r3d/creatures/, `?creatures3d=1` in test-link builds only): fetched with the diorama. */
+const CREATURE_MODELS = /\/r3d\/creatures\//;
 function isLaterWorldArt(path: string): boolean {
   const launcher = NEW_LAUNCHER_PLAY_ART.exec(path);
   if (launcher) return !(initialArt.launchers ?? []).includes(launcher[1] ?? launcher[2] ?? '');
@@ -143,6 +145,7 @@ function isLaterWorldArt(path: string): boolean {
   const thumb = WORLD_THUMB.exec(path);
   if (thumb) return !(initialArt.thumbs ?? []).includes(thumb[1] ?? '');
   if (NEVER_BEFORE_PLAY.test(path) || DIORAMA_ART.test(path)) return true;
+  if (CREATURE_MODELS.test(path)) return true;
   if (MAP_ART.test(path) || CHARACTER_ART.test(path) || MAP_OBJECT_ART.test(path)) return true;
   if (PADLOCK_BREAK_ART.test(path) || PURSE_ART.test(path) || LATE_CHUNK.test(path)) return true;
   const backdrop = WORLD_BACKDROP.exec(path);

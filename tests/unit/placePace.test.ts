@@ -16,11 +16,7 @@ import {
   PLAIN_PACE,
   SLOW_CLEAR_LAG_MS,
 } from '../../src/scenes/carnival/waves/placePace.data';
-import {
-  isParadeWave,
-  paceQuota,
-  paceTimeoutMs,
-} from '../../src/scenes/carnival/waves/paceSetup';
+import { isParadeWave, paceQuota, paceTimeoutMs } from '../../src/scenes/carnival/waves/paceSetup';
 import { featureFor } from '../../src/scenes/carnival/setpiece/setPieceRules';
 import { WAVE_BEATS } from '../../src/scenes/carnival/waves/waveThemes.data';
 import { lastSlot, nextSlot, paceFor } from '../../src/scenes/carnival/waves/placePace';
@@ -39,7 +35,8 @@ const LATER = MAP_PLACES[OPENING_PACES.length + MIDDLE_WORLDS]?.id ?? '';
 /** The Garden's targets, and the climb's (the Kitchen and the Workshop). */
 const BOSS_BY = (id: string): { driven: number; slow: number } =>
   id === 'garden'
-    ? { driven: PACE_TARGETS.bossStartMs, slow: PACE_TARGETS.bossStartSlowMs }
+    ? // The Garden is a five-wave place of about two minutes (GARDEN BALANCE 2026-12-29); it was 31 s and 40 s.
+      { driven: 125000, slow: 140000 }
     : { driven: PACE_TARGETS.climbBossStartMs, slow: PACE_TARGETS.climbBossStartSlowMs };
 /** Every group size a launcher brings, sideways and upright, and no groups at all. */
 const GROUPS = [
@@ -61,7 +58,9 @@ describe('the pace of a world', () => {
   });
 
   it('the first worlds play three waves, worlds four to eight four, then the plain five', () => {
-    for (const id of FIRST) expect(paceFor(id).slots).toHaveLength(3);
+    expect(paceFor('garden').slots).toEqual([1, 2, 3, 4, 5]); // three before GARDEN BALANCE 2026-12-29
+    expect(paceFor('garden').lockAfter).toEqual([1, 3]);
+    for (const id of FIRST.filter((f) => f !== 'garden')) expect(paceFor(id).slots).toHaveLength(3);
     expect(paceFor('kitchen').slots).toEqual([1, 2, 5]);
     expect(paceFor('workshop').slots).toEqual([1, 2, 5]);
     for (const id of MIDDLE) expect(paceFor(id)).toBe(MIDDLE_PACE);
@@ -71,8 +70,8 @@ describe('the pace of a world', () => {
     expect(paceFor(LATER)).toBe(PLAIN_PACE);
     expect(paceFor('nowhere')).toBe(PLAIN_PACE);
     expect(lastSlot('jungle')).toBe(5);
-    expect(nextSlot('garden', 3)).toBeNull();
-    expect(nextThemeFor('garden', 3, 0)).toBeNull();
+    expect(nextSlot('garden', 5)).toBeNull();
+    expect(nextThemeFor('garden', 5, 0)).toBeNull();
   });
 
   it('padlocks light at the clears the world names', () => {
@@ -107,7 +106,7 @@ describe('the round shape of the first worlds', () => {
   });
 
   it('a wave of the first worlds ends by 14 s; later worlds keep the 22 s clock', () => {
-    expect(paceTimeoutMs('garden', 1, 0)).toBe(OPENING_WAVE_TIMEOUT_MS);
+    expect(paceTimeoutMs('garden', 1, 0)).toBe(26000); // the Garden's own clock (GARDEN BALANCE)
     expect(paceTimeoutMs('kitchen', 5, 0)).toBe(OPENING_WAVE_TIMEOUT_MS);
     expect(paceTimeoutMs(LATER, 1, 0)).toBe(WAVE_BEATS.timeoutMs);
     expect(paceTimeoutMs('nowhere', 1, 0)).toBe(WAVE_BEATS.timeoutMs);
@@ -125,7 +124,7 @@ describe('a driven player in the first three worlds', () => {
       for (const g of GROUPS) {
         const t = paceTimeline(id, g);
         expect(t.firstPadlockMs, `${id} group ${g}`).toBeLessThanOrEqual(
-          PACE_TARGETS.firstPadlockMs,
+          id === 'garden' ? 32000 : PACE_TARGETS.firstPadlockMs,
         );
         expect(t.bossStartMs, `${id} group ${g}`).toBeLessThanOrEqual(BOSS_BY(id).driven);
       }
@@ -151,7 +150,9 @@ describe('a driven player in the first three worlds', () => {
     for (const id of FIRST)
       for (const g of GROUPS) {
         const q = longestQuiet(paceTimeline(id, g).beats, ['padlock', 'piece', 'moment', 'boss']);
-        expect(q, `${id} group ${g}`).toBeLessThanOrEqual(PACE_TARGETS.newEveryMs);
+        expect(q, `${id} group ${g}`).toBeLessThanOrEqual(
+          id === 'garden' ? 30000 : PACE_TARGETS.newEveryMs, // the Garden's was 15 s
+        );
       }
   });
 
@@ -163,15 +164,15 @@ describe('a driven player in the first three worlds', () => {
 });
 
 describe('the director plays only the slots a world plays', () => {
-  it('Garden: wave 1, 2, 3, then the boss; a retry replays wave 3; the next lap starts at slot 1', () => {
+  it('Garden: waves 1 to 5, then the boss; a retry replays wave 5; the next lap starts at slot 1', () => {
     const d = new WaveDirector(() => 0.5, 'garden');
     expect(d.wave).toBe(1);
-    d.nextRound();
-    expect(d.wave).toBe(2);
-    d.nextRound();
-    expect(d.wave).toBe(3);
+    for (const w of [2, 3, 4, 5]) {
+      d.nextRound();
+      expect(d.wave).toBe(w);
+    }
     d.retryRound();
-    expect(d.wave).toBe(3);
+    expect(d.wave).toBe(5);
     d.nextRound();
     expect(d.wave).toBe(6);
   });

@@ -216,12 +216,20 @@ describe("the diorama's cover", () => {
     const s = all[0] as Stage;
     const covers = coversFor(s, eyeAt(s));
     const tree = covers[1] as Cover;
-    const m = { x: 60, y: tree.y, behaviour: 'bounce', vx: 200, size: 90, entered: true };
+    // In the open, a little way from the leaves, heading for them.
+    const m = {
+      x: tree.x - tree.rx - 70,
+      y: tree.y,
+      behaviour: 'bounce',
+      vx: 300,
+      size: 90,
+      entered: true,
+    };
     expect(emergeFrom(covers, m, s.width)?.id).toBe('tree');
     expect(emergeFrom(covers, { ...m, behaviour: 'hover' }, s.width)).toBeNull();
     expect(vanishBehind(covers, m, s.width)?.id).toBe('tree');
     // Heading the other way, already behind it, or with a long way still to go.
-    expect(vanishBehind(covers, { ...m, vx: -200 }, s.width)).toBeNull();
+    expect(vanishBehind(covers, { ...m, vx: -300 }, s.width)).toBeNull();
     expect(vanishBehind(covers, { ...m, x: tree.x - 20 }, s.width)).toBeNull();
     expect(vanishBehind(covers, { ...m, vx: 60 }, s.width)).toBeNull();
     expect(duckBehind(covers, { ...m, behaviour: 'orbit' }, s.width)?.id).toBe('tree');
