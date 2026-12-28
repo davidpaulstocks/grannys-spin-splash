@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>relief preview</title>
+<style>body{margin:0;background:#cfc7b0;font:12px sans-serif}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Each relief, painted texture reused, under a two-step toon ramp, at -30, 0 and +30 degrees (rows). Serve the repo root: python3 -m http.server
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+const ASSETS = [
+  ['shark_soaker', 'public/sprites/rig/launchers/shark_soaker.webp'], ['squirter', 'public/sprites/rig/launchers/squirter.webp'],
+  ['slime_slinger', 'public/sprites/rig/launchers/slime_slinger.webp'], ['crow_bar_idle', 'public/sprites/visitors/crow_bar_idle.webp'],
+  ['dust_bunny', 'public/sprites/visitors/dust_bunny.webp'], ['plug_imp', 'public/sprites/visitors/plug_imp.webp'],
+  ['mime_pigeon', 'public/sprites/visitors/mime_pigeon.webp'], ['mop', 'public/sprites/visitors/mop.webp'],
+];
+const ANGLES = [-30, 0, 30], CELL = 220, DEG = Math.PI / 180;
+const canvas = document.createElement('canvas'); canvas.width = CELL * ASSETS.length; canvas.height = CELL * ANGLES.length; document.body.append(canvas);
+const r = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }); r.setScissorTest(true); r.setClearColor(0xcfc7b0);
+const ramp = new THREE.DataTexture(new Uint8Array([150, 150, 150, 255, 255, 255, 255, 255]), 2, 1, THREE.RGBAFormat); ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), tex = new THREE.TextureLoader();
+const scene = new THREE.Scene(), light = new THREE.DirectionalLight(0xffffff, 2.2); light.position.set(-1, 2, 3); scene.add(light, new THREE.AmbientLight(0xffffff, 1.2));
+const cam = new THREE.PerspectiveCamera(20, 1, 0.1, 50); cam.position.set(0, 0, 6);
+const report = [];
+for (const [i, [id, img]] of ASSETS.entries()) {
+  const [gltf, map] = await Promise.all([loader.loadAsync(`/public/r3d/relief/${id}.glb`), tex.loadAsync('/' + img)]);
+  map.flipY = false; map.colorSpace = THREE.SRGBColorSpace;
+  const root = gltf.scene, pieces = [];
+  root.traverse((o) => { if (o.isMesh) pieces.push(o); });
+  pieces.forEach((m, k) => { const painting = k === 0; m.material = new THREE.MeshToonMaterial(painting ? { map, alphaTest: 0.5, gradientMap: ramp, color: 0xffffff } : { color: 0x1f2138, gradientMap: ramp }); });
+  const box = new THREE.Box3().setFromObject(root), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+  const fit = 1.55 / Math.max(size.x, size.y); root.scale.multiplyScalar(fit); root.position.sub(c.multiplyScalar(fit));
+  const pivot = new THREE.Group(); pivot.add(root); scene.add(pivot);
+  ANGLES.forEach((a, row) => {
+    pivot.rotation.y = a * DEG; pivot.rotation.x = row === 1 ? 0 : 8 * DEG * Math.sign(a);
+    r.setViewport(i * CELL, (ANGLES.length - 1 - row) * CELL, CELL, CELL); r.setScissor(i * CELL, (ANGLES.length - 1 - row) * CELL, CELL, CELL); r.render(scene, cam);
+  });
+  scene.remove(pivot); report.push(id);
+}
+document.title = 'done ' + report.length; window.__done = true;
+</script>
