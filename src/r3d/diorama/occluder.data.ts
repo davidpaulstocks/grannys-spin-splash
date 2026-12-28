@@ -1,6 +1,7 @@
 /** Every number of the diorama's cover: the bush and the tree creatures come out from behind, duck behind and vanish behind. Lengths are logical px unless said. */
 
 import type { BehaviourId } from '../../scenes/carnival/targets.data';
+import { COVER_BOXES } from './propsAtlas.data';
 
 /** The kill switch: false and the stage has no cover (it never has any with the diorama off). */
 export const OCCLUDERS_ON = true;
@@ -11,7 +12,7 @@ export type CoverId = 'bush' | 'tree';
 
 /** Where each lies in the picture, and the round of leaves that hides things (shares of the box, from its top left). */
 export interface CoverPic {
-  readonly box: readonly [number, number, number, number];
+  readonly box: readonly number[];
   readonly leaves: {
     readonly x: number;
     readonly y: number;
@@ -20,19 +21,19 @@ export interface CoverPic {
   };
 }
 export const COVER_PICS: Readonly<Record<CoverId, CoverPic>> = {
-  bush: { box: [0, 350, 420, 278], leaves: { x: 0.5, y: 0.52, rx: 0.46, ry: 0.46 } },
-  tree: { box: [440, 0, 328, 628], leaves: { x: 0.5, y: 0.268, rx: 0.46, ry: 0.245 } },
+  bush: { box: COVER_BOXES.bush, leaves: { x: 0.5, y: 0.5, rx: 0.46, ry: 0.44 } },
+  tree: { box: COVER_BOXES.tree, leaves: { x: 0.5, y: 0.3, rx: 0.45, ry: 0.26 } },
 };
 
 /** Where they stand: `x` in half-widths as seen at rest, `z` a share of the eye's distance, `h` a share of the view's height as seen. */
 export const COVER_PLACES = {
   tall: [
-    { id: 'bush', x: -0.78, z: 0.05, h: 0.115 },
-    { id: 'tree', x: 0.8, z: 0.02, h: 0.31 },
+    { id: 'bush', x: -0.72, z: 0.05, h: 0.115 },
+    { id: 'tree', x: 0.5, z: 0.02, h: 0.25 },
   ],
   wide: [
-    { id: 'bush', x: -0.72, z: 0.05, h: 0.24 },
-    { id: 'tree', x: 0.8, z: 0.02, h: 0.47 },
+    { id: 'bush', x: -0.72, z: 0.05, h: 0.26 },
+    { id: 'tree', x: 0.66, z: 0.02, h: 0.36 },
   ],
 } as const;
 
