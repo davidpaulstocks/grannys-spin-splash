@@ -3,7 +3,7 @@
  *
  *   const batch = projectileFor('bomb').create(scene, LOW_POWER);
  * and each frame, in place of `Bomb3d`:
- *   batch.begin(dtS); for each bolt batch.shot({ id, at, r, dir }, d); batch.end();
+ *   batch.begin(dtS, view); for each bolt batch.shot({ id, at, r, dir }); batch.end();
  * with `at` from `bombAt`. In the frame the game's own impact plays, `batch.land(id, at, r)`: the bits
  * fly toward the eye for under half a second while the painted splash carries on. Two launchers that
  * share a shot (`spec.id`) can share a batch.

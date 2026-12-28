@@ -14,8 +14,8 @@ import {
   type Scene,
 } from 'three';
 
-import { spanAt, type P3 } from '../project';
-import { outlineMaterial, toonMaterial, toonUniforms } from '../toon';
+import type { P3 } from '../project';
+import { inkShare, outlineMaterial, toonMaterial, toonUniforms } from '../toon';
 import { BIT, SHOT_INK_PX } from './projectile.data';
 import type { ProjectileSpec } from './projectile.types';
 import {
@@ -102,7 +102,7 @@ export class ProjectileBatch {
     const shape = buildProjectile(spec.id);
     this._shots = new InstancedMesh(
       shape,
-      tintBodies(toonMaterial(this._uni, { gloss: true })),
+      tintBodies(toonMaterial(this._uni, { shine: 'wet' })),
       this._caps.shots,
     );
     this._ink = new InstancedMesh(shape, outlineMaterial(this._uni), this._caps.shots);
@@ -119,15 +119,16 @@ export class ProjectileBatch {
     }
   }
 
-  /** Starts a frame `dtS` seconds after the last. */
-  begin(dtS: number): void {
+  /** Starts a frame `dtS` seconds after the last, for a view this big (logical px: the outline's width hangs on it). */
+  begin(dtS: number, view: { readonly width: number; readonly height: number }): void {
+    inkShare(this._uni, SHOT_INK_PX, view);
     this._n = 0;
     this._dtS = dtS;
     for (const f of this._flights.values()) f.seen = false;
   }
 
-  /** Shows one shot, for an eye `d` from the play plane; its trail is shed by how far it has come. */
-  shot(s: ShotView, d: number): void {
+  /** Shows one shot; its trail is shed by how far it has come. */
+  shot(s: ShotView): void {
     if (this._n >= this._caps.shots) return;
     const f = this._fly(s);
     const { along, across } = wobbleAt(this.spec, f.ageS, s.stretch ?? 1);
@@ -142,7 +143,6 @@ export class ProjectileBatch {
     if (s.tint === undefined) this._colour.setRGB(-1, 0, 0);
     else this._colour.set(s.tint);
     this._shots.setColorAt(this._n, this._colour);
-    this._uni.swell.value = SHOT_INK_PX / spanAt(s.at.z, d) / s.r;
     this._n++;
   }
 

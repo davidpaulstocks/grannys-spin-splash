@@ -73,7 +73,12 @@ const RAMP_CHUNK = `
 
 /** The outline stands off in screen pixels: the point slides along its normal as seen, by the same width near or far. */
 const INK_CHUNK = `
-  vec3 r3dOut = normalize(normalMatrix * normal);
+  vec3 r3dN = normal;
+  #ifdef USE_INSTANCING
+    mat3 r3dI = mat3(instanceMatrix);
+    r3dN = r3dI * (r3dN / vec3(dot(r3dI[0], r3dI[0]), dot(r3dI[1], r3dI[1]), dot(r3dI[2], r3dI[2])));
+  #endif
+  vec3 r3dOut = normalize(normalMatrix * r3dN);
   gl_Position.xy += r3dOut.xy * uInk * gl_Position.w;`;
 
 function patch(

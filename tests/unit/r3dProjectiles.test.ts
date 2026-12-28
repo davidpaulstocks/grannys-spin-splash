@@ -24,6 +24,7 @@ import { buildProjectile } from '../../src/r3d/projectiles/projectileShapes';
 
 const SPECS = Object.values(PROJECTILES);
 const HERE = { x: 0, y: 0, z: 0 };
+const VIEW = { width: 1280, height: 720 };
 const half = () => 0.5;
 
 /** Six times the volume a closed shape holds: under zero when its faces look inwards. */
@@ -137,9 +138,9 @@ describe('a batch', () => {
     const scene = new Scene();
     const batch = new ProjectileBatch(PROJECTILES.water_planet, scene, low, half);
     for (let f = 0; f < 40; f++) {
-      batch.begin(1 / 60);
+      batch.begin(1 / 60, VIEW);
       for (let id = 0; id < 40; id++)
-        batch.shot({ id, at: { x: id, y: f * 20, z: 0 }, r: 20, dir: { x: 0, y: 1, z: 0 } }, 900);
+        batch.shot({ id, at: { x: id, y: f * 20, z: 0 }, r: 20, dir: { x: 0, y: 1, z: 0 } });
       batch.land(100 + f, HERE, 20);
       expect(batch.end()).toBe(true);
       expect(batch.drawn).toBeLessThanOrEqual(cap);
@@ -150,10 +151,10 @@ describe('a batch', () => {
 
   it('rests once the last bit has gone', () => {
     const batch = new ProjectileBatch(PROJECTILES.jelly, new Scene(), false, half);
-    batch.begin(1 / 60);
+    batch.begin(1 / 60, VIEW);
     batch.land(1, HERE, 20);
     expect(batch.end()).toBe(true);
-    batch.begin(1);
+    batch.begin(1, VIEW);
     expect(batch.end()).toBe(false);
     batch.destroy();
   });

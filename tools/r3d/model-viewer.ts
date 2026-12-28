@@ -17,7 +17,7 @@ import { loadModelFor } from '../../src/r3d/models/loadModel';
 import type { ProjectileBatch } from '../../src/r3d/projectiles/ProjectileBatch';
 import { projectileFor } from '../../src/r3d/projectiles/projectileFor';
 import { LEAN, LENS, TOON } from '../../src/r3d/r3d.data';
-import { outlineMaterial, toonMaterial, toonUniforms } from '../../src/r3d/toon';
+import { inkShare, outlineMaterial, toonMaterial, toonUniforms } from '../../src/r3d/toon';
 
 const ask = new URLSearchParams(location.search);
 const canvas = document.querySelector('canvas') as HTMLCanvasElement;
@@ -35,11 +35,11 @@ const done = (): void => {
 };
 
 /** The launcher as the game draws it, `tall` own units filling `high` px. */
-async function launcher(id: ModelId, high: number, tall: number): Promise<Group> {
+async function launcher(id: ModelId, px: { width: number; height: number }): Promise<Group> {
   const model = await loadModelFor(id);
   if (!model) throw new Error(`no model ${id}`);
   const u = toonUniforms();
-  u.swell.value = (TOON.outlinePx * 0.8 * tall) / high;
+  inkShare(u, TOON.outlinePx * 0.8, px);
   const g = new Group();
   g.add(new Mesh(model.body, toonMaterial(u, {})), new Mesh(model.ink, outlineMaterial(u, {})));
   return g;
@@ -51,7 +51,7 @@ async function showModel(id: ModelId): Promise<void> {
   const cam = new PerspectiveCamera(LENS.fovDeg, w / h, 0.05, 50);
   art.src = `/sprites/launchers/rig/${id}_a.webp`;
   await art.decode();
-  const g = await launcher(id, h, tall);
+  const g = await launcher(id, { width: w, height: h });
   const stand = new Group();
   // The paper plane's nose goes past its muzzle, so every model hangs by its own middle.
   g.position.y = id === 'paper_plane_launcher' ? -0.82 : -0.57;
@@ -81,8 +81,7 @@ async function showModel(id: ModelId): Promise<void> {
     done();
     return;
   }
-  gl.setSize(700, 700);
-  cam.aspect = 1;
+  gl.setSize(w * 1.6, h * 1.6);
   cam.updateProjectionMatrix();
   cam.position.set(0, 0.3, eye);
   const orbit = new OrbitControls(cam, canvas);
@@ -114,10 +113,9 @@ function showShots(): void {
     const p = (t - now * (FLIGHT + REST)) / FLIGHT;
     batches.forEach((b, i) => {
       const x = (i + 0.5) * lane - w / 2;
-      b.begin(dt);
+      b.begin(dt, { width: w, height: h });
       const at = (k: number) => ({ x: x - 34 + 68 * k, y: -170 + 320 * k, z: 60 * (1 - k) });
-      if (p < 1)
-        b.shot({ id: now, at: at(p), r, dir: { x: 68, y: 320, z: -60 }, stretch: 1.06 }, d);
+      if (p < 1) b.shot({ id: now, at: at(p), r, dir: { x: 68, y: 320, z: -60 }, stretch: 1.06 });
       else if (trip !== now) b.land(now, at(1), r);
       b.end();
     });

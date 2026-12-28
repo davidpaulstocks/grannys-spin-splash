@@ -1,6 +1,6 @@
 /**
  * Small closed shapes put together into one vertex-coloured geometry. Every shape shares its vertices
- * all the way round, so its normals are smooth and the swollen outline never splits. Nose toward +y,
+ * all the way round, so its normals are smooth and the outline never splits. Nose toward +y,
  * radius 1. `aTint` is 1 where a caller's tint colours the shape and 0 on its trims.
  */
 
