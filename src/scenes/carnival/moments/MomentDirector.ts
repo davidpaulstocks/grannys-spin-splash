@@ -157,8 +157,11 @@ export class MomentDirector {
     if (open) this._openMs += dt;
     this._meter.step(open ? dt : 0, p.combo.chain);
     this._words(dt);
-    if (ON.rainbow && open && !busy && this._meter.due(p.combo.chain) && p.field().list.length > 2)
-      this.startRainbow();
+    // A child on a roll in the very first wave gets one too.
+    const early = p.combo.chain >= RAINBOW_SPLASH.openingAt;
+    const bow = open || (goldenAllowed({ ...m, opening: false, busy: false }) && early);
+    if (ON.rainbow && bow && !busy && this._meter.due(p.combo.chain))
+      if (this._rainbow.crowd() >= RAINBOW_SPLASH.crowd) this.startRainbow();
     this._padlock(p);
     this._runnerStep(dt, m, open && !busy);
     if (m.freed) this._word.hide();

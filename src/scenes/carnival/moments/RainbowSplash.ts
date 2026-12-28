@@ -12,6 +12,7 @@ import { view } from '../../../utils/view';
 import { canPop, popOne, type BlastOrder } from '../charge/blastHost';
 import { playBottom } from '../playArea';
 import type { ScenePieces } from '../sceneHosts';
+import type { Hittable } from '../controls/fire.types';
 import { MOMENT_ART, WEDGE } from './momentArt';
 import type { MomentFx } from './MomentFx';
 import { letterPop, passMs, sweepK } from './momentRules';
@@ -30,6 +31,9 @@ export class RainbowSplash {
   private _ry = 1;
   /** Things popped by the last one (debug). */
   popped = 0;
+  private _added = 0;
+  /** Each thing is popped once by one rainbow, whatever becomes of it. */
+  private readonly _done = new Set<number>();
 
   constructor(
     private readonly _p: () => ScenePieces,
@@ -62,7 +66,6 @@ export class RainbowSplash {
 
   /** It starts now; what is on the wall is what it pops. */
   start(): void {
-    const p = this._p();
     const w = view.right - view.left;
     const h = playBottom() - view.top;
     this._rx = w * (view.portrait ? 0.56 : 0.47);
@@ -75,33 +78,51 @@ export class RainbowSplash {
     this._ms = 0;
     this._drip = 0;
     this.popped = 0;
-    this._popAll(p);
+    this._added = 0;
+    this._done.clear();
   }
 
-  private _popAll(p: ScenePieces): void {
-    const things = p
+  /** How many creatures on the wall a rainbow would reach now: it waits for a crowd worth it. */
+  crowd(): number {
+    return this._reach(this._p()).length;
+  }
+
+  /** The live creatures on the screen (never a prop, a gong, the singer or the villain). */
+  private _reach(p: ScenePieces): Hittable[] {
+    return p
       .hittables()
-      .filter((t) => canPop(p, t) && t.x > view.left - 20 && t.x < view.right + 20)
-      .map((t) => ({ t, at: passMs(t.x, view.centreX, this._rx) }))
-      .sort((a, b) => a.at - b.at)
-      .slice(0, R.maxPops);
-    const before = p.combo.chain;
+      .filter(
+        (t) => t.kind === 'target' && t.x > view.left - 20 && t.x < view.right + 20 && canPop(p, t),
+      );
+  }
+
+  /** Whatever the arc's head has gone past, and whatever walks under it while it stands, pops. */
+  private _popPassed(): void {
+    if (this.popped >= R.maxPops) return;
+    const p = this._p();
     const order = {
       muzzle: { x: view.centreX, y: playBottom() },
       angle: -Math.PI / 4,
       shape: { length: 1 },
       things: [],
     } as unknown as BlastOrder;
-    things.forEach(({ t, at }, i) => {
-      p.scene.time.delayedCall(at, () => {
-        if (popOne(p, t, order, R.payScale) <= 0) return;
-        this.popped++;
-        this._fx.drops(t.x, t.y, 4, { speed: 460, lifeS: 0.6 });
-        this._fx.shock(t.x, t.y, 90, 0xffffff, 300);
-        // The rainbow's own pops never run the chain away: it grows by `chainAdd` in all.
-        p.combo.chain = Math.min(p.combo.chain, before + Math.min(i + 1, R.chainAdd));
-      });
-    });
+    let now = 0;
+    for (const t of this._reach(p)) {
+      if (now >= R.popsAFrame || this.popped >= R.maxPops) return;
+      if (this._done.has(t.id) || passMs(t.x, view.centreX, this._rx) > this._ms) continue;
+      this._done.add(t.id);
+      const before = p.combo.chain;
+      popOne(p, t, order, R.payScale);
+      // The rainbow's own pops never run the chain away: it grows by `chainAdd` in all.
+      const grew = Math.max(0, p.combo.chain - before);
+      const keep = Math.min(grew, R.chainAdd - this._added);
+      p.combo.chain = before + keep;
+      this._added += keep;
+      now++;
+      this.popped++;
+      this._fx.drops(t.x, t.y, 4, { speed: 460, lifeS: 0.6 });
+      this._fx.shock(t.x, t.y, 90, 0xffffff, 300);
+    }
   }
 
   update(dtMs: number): void {
@@ -139,6 +160,7 @@ export class RainbowSplash {
         this._fx.stars(x, y, 1, { speed: 260, lifeS: 0.7 });
       }
     }
+    if (this._ms < R.sweepMs + R.standMs) this._popPassed();
     if (out >= 1) this.stop();
   }
 

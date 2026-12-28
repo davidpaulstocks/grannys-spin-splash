@@ -21,7 +21,7 @@ Read from bot runs filmed every 100 ms, upright 414x896 and sideways 1280x720:
 |---|---|---|
 | **First pop** | A beat of slow motion, the camera leans in, two rings, a burst of water and stars, a chord. The first pop at the very edge of the screen is left to the next one. Once a session. | `MomentDirector` |
 | **Chain callouts** | NICE! at 5, WOW! at 10, SUPER! at 20, AMAZING! at 35, SPLASHTASTIC! at 50. Each letter springs in, bigger and more colourful each step, with a run up the band's key. A mark comes back only after the chain has fallen below half of it. | `CallWord`, `CalloutLadder` |
-| **The chain's rainbow** | At a chain of 15 (then every 30 more links, 24 s apart at least) a rainbow sweeps over the lawn from cloud to cloud and pops ordinary creatures it passes: 14 at most, at half pay, adding at most 2 links. | `RainbowSplash` |
+| **The chain's rainbow** | At a chain of 15 (20 in a first player's opening; then every 30 more links, 24 s apart at least), once at least 5 creatures are out, a rainbow sweeps over the lawn from cloud to cloud and pops the creatures it passes, tough ones too: 14 at most, at half pay, adding at most 2 links. It popped 11, 14 and 14 in the last films. | `RainbowSplash` |
 | **Padlock** | It leaps from the corner cage to the middle, strains, springs open with rays, stars and bells, and falls away. The padlock's own coins and launcher prize are unchanged. | `LockMoment` |
 | **The chest runner** | A golden bunny with a treasure chest on its head hops across the empty lawn after the first padlock, then every 24 s of open play. Three splashes (two on a phone) make it drop the chest, which rattles and opens: JACKPOT!, a coin shower and a count-up. Missing it costs nothing. | `ChestRunner` |
 | **Villain lands** | Two rings, rolling dust, a camera punch and a low boom as he touches down. | `FinaleMoments` |
@@ -41,5 +41,6 @@ Bot runs in headless Chrome after merging the new Garden balance and diorama fro
 - **Not played by a person, not heard, not on a real phone.** Loudness and the frame rate of the bursts on a slow phone are unmeasured.
 - The bot taps about once a second at a real target, so its chains are long. A new player will meet the rainbow later; `RAINBOW_SPLASH.firstAt` is the number to lower.
 - A rainbow and a padlock can land together. It reads as one celebration but it is busy.
+- A few creatures that leave un-popped make the first wave wait for its clock, so the lawn can still stand empty for about 3 s before the first padlock (wave code, not touched).
 - The runner can cross a crowd late in its run and is then harder to pick out.
 - The opening (the villain and his cage) and the change of world (a cross-fade through the map card) are as they were. The Kitchen's first frame is still a bare wall for a moment.

@@ -125,6 +125,11 @@ export const RAINBOW_SPLASH = {
   maxPops: 14,
   payScale: 0.5,
   chainAdd: 2,
+  /** Pops in one frame at most, and the crowd it waits for. */
+  popsAFrame: 1,
+  crowd: 5,
+  /** In a first-ever player's opening it asks for this chain. */
+  openingAt: 20,
   notes: 6,
 } as const;
 
