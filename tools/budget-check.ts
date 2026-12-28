@@ -131,6 +131,8 @@ const LATE_CHUNK = /\/assets\/lateCarnival-[\w-]+\.js$/;
  * counted (if the purse ever loads them at start-up, take this rule out and the 8 MB cap will say so).
  */
 const PURSE_ART = /\/sprites\/ui\/purse\//;
+/** The Garden diorama (src/r3d/diorama/, `?diorama=1` in test-link builds only): fetched when its stage plays, never at start-up. */
+const DIORAMA_ART = /\/r3d\/diorama\//;
 function isLaterWorldArt(path: string): boolean {
   const launcher = NEW_LAUNCHER_PLAY_ART.exec(path);
   if (launcher) return !(initialArt.launchers ?? []).includes(launcher[1] ?? launcher[2] ?? '');
@@ -140,7 +142,7 @@ function isLaterWorldArt(path: string): boolean {
   if (ammo) return !(initialArt.ammo ?? []).includes(ammo[1] ?? '');
   const thumb = WORLD_THUMB.exec(path);
   if (thumb) return !(initialArt.thumbs ?? []).includes(thumb[1] ?? '');
-  if (NEVER_BEFORE_PLAY.test(path)) return true;
+  if (NEVER_BEFORE_PLAY.test(path) || DIORAMA_ART.test(path)) return true;
   if (MAP_ART.test(path) || CHARACTER_ART.test(path) || MAP_OBJECT_ART.test(path)) return true;
   if (PADLOCK_BREAK_ART.test(path) || PURSE_ART.test(path) || LATE_CHUNK.test(path)) return true;
   const backdrop = WORLD_BACKDROP.exec(path);

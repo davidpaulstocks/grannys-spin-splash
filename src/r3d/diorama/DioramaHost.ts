@@ -21,6 +21,7 @@ import { ActorDress } from './ActorDress';
 import { EYE, STAGE_LAYER } from './diorama.data';
 import { dioramaGone } from './dioramaFlag';
 import { eyeSlide, stageFor, type Stage } from './dioramaRules';
+import { occludersFor, type Occluders } from './Occluders';
 import { loadStageArt } from './stageArt';
 import { StageLayer } from './StageLayer';
 import { aimStage } from './stageLens';
@@ -38,11 +39,13 @@ export class DioramaHost {
   private _layer: StageLayer | null = null;
   private _dress: ActorDress | null = null;
   private _stage: Stage | null = null;
+  private _covers: Occluders | null = null;
   private _shape = '';
   private _slide = { x: 0, y: 0 };
   private _ageS = 0;
   private _shown = 0;
   private _back: Phaser.GameObjects.Image | null = null;
+  private _fill: Phaser.Display.Color | null = null;
   private _over = false;
 
   constructor(private readonly _scene: Phaser.Scene) {
@@ -62,6 +65,7 @@ export class DioramaHost {
           () => this._leave('context lost'),
         );
         this._dress = new ActorDress(_scene, this._layer, () => this._in._field);
+        this._covers = occludersFor(_scene);
         this._glows(true);
         this._watch();
       },
@@ -139,6 +143,7 @@ export class DioramaHost {
       y: this._slide.y + (want.y - this._slide.y) * k,
     };
     aimStage(layer.camera, this._stage, seenBy(this._scene.cameras.main), dollyNow(), this._slide);
+    this._covers?.step(this._stage, layer.camera.position, dt);
     this._dress?.step(this._stage, dt);
     const { calls, triangles } = layer.render();
     this.perf.drew(calls, triangles);
@@ -147,6 +152,12 @@ export class DioramaHost {
 
   /** The painting fades off the stage, and a new one the scene puts up is hidden as well. */
   private _hideBackdrop(dt: number): void {
+    // A camera filled with a colour (a scene come back to) would paint over the stage.
+    const cam = this._scene.cameras.main;
+    if (!cam.transparent) {
+      this._fill = cam.backgroundColor;
+      cam.setBackgroundColor();
+    }
     this._shown = Math.min(1, this._shown + dt / STAGE_LAYER.fadeMs);
     const back = findBackdrop(this._scene);
     if (back !== this._back) this._giveBack();
@@ -159,6 +170,11 @@ export class DioramaHost {
     this._back = null;
   }
 
+  private _giveFill(): void {
+    if (this._fill) this._scene.cameras.main?.setBackgroundColor(this._fill.rgba);
+    this._fill = null;
+  }
+
   destroy(): void {
     if (this._over) return;
     this._over = true;
@@ -167,10 +183,12 @@ export class DioramaHost {
     this._scene.events.off(e.POST_UPDATE, this._tick, this);
     this._scene.events.off(e.SHUTDOWN, this.destroy, this);
     this._giveBack();
+    this._giveFill();
     if (this._layer) this._glows(false);
+    this._covers?.destroy();
     this._dress?.destroy();
     this._layer?.destroy();
-    this._layer = this._dress = null;
+    this._layer = this._dress = this._covers = null;
   }
 }
 

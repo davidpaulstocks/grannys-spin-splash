@@ -2,28 +2,39 @@
 
 Route R (relief): tool is our script `tools/r3d/relief-build.mjs`; source is the owner's painting. No AI service, no network. Geometry only: the game reuses the painting as the texture.
 
-| asset | kind | source file | script version | triangles | bytes |
-|---|---|---|---|---|---|
-| shark_soaker | launcher | `public/sprites/rig/launchers/shark_soaker.webp` | relief-build v1 | 792 | 14276 |
-| squirter | launcher | `public/sprites/rig/launchers/squirter.webp` | relief-build v1 | 810 | 14184 |
-| slime_slinger | launcher | `public/sprites/rig/launchers/slime_slinger.webp` | relief-build v1 | 798 | 14060 |
-| crow_bar_idle | villain | `public/sprites/visitors/crow_bar_idle.webp` | relief-build v1 | 812 | 11992 |
-| dust_bunny | creature | `public/sprites/visitors/dust_bunny.webp` | relief-build v1 | 790 | 12144 |
-| plug_imp | creature | `public/sprites/visitors/plug_imp.webp` | relief-build v1 | 809 | 11848 |
-| mime_pigeon | creature | `public/sprites/visitors/mime_pigeon.webp` | relief-build v1 | 913 | 13148 |
-| mop | creature | `public/sprites/visitors/mop.webp` | relief-build v1 | 798 | 11852 |
+| asset         | kind     | source file                                       | script version  | triangles | bytes |
+| ------------- | -------- | ------------------------------------------------- | --------------- | --------- | ----- |
+| shark_soaker  | launcher | `public/sprites/rig/launchers/shark_soaker.webp`  | relief-build v1 | 792       | 14276 |
+| squirter      | launcher | `public/sprites/rig/launchers/squirter.webp`      | relief-build v1 | 810       | 14184 |
+| slime_slinger | launcher | `public/sprites/rig/launchers/slime_slinger.webp` | relief-build v1 | 798       | 14060 |
+| crow_bar_idle | villain  | `public/sprites/visitors/crow_bar_idle.webp`      | relief-build v1 | 812       | 11992 |
+| dust_bunny    | creature | `public/sprites/visitors/dust_bunny.webp`         | relief-build v1 | 790       | 12144 |
+| plug_imp      | creature | `public/sprites/visitors/plug_imp.webp`           | relief-build v1 | 809       | 11848 |
+| mime_pigeon   | creature | `public/sprites/visitors/mime_pigeon.webp`        | relief-build v1 | 913       | 13148 |
+| mop           | creature | `public/sprites/visitors/mop.webp`                | relief-build v1 | 798       | 11852 |
 
 Route P (procedural): each launcher is drawn by our own Blender script, `tools/r3d/models/<id>.py` (Blender 5.2.2 LTS), and packed by `node tools/r3d/build-models.mjs`. No AI service, no network, no bought or downloaded part. Licence: ours. Modelled by eye on the owner's painting `public/sprites/launchers/rig/<id>_a.webp`. No textures: vertex colours only. "Outlined" is how many of the triangles are drawn a second time for the Ink line.
 
-| asset | kind | archetype | source file | script version | triangles | outlined | bytes | sha256 (first 16) |
-|---|---|---|---|---|---|---|---|---|
-| bubble_blitz | launcher | rapid | `tools/r3d/models/bubble_blitz.py` | v1 | 3792 | 2600 | 34496 | a04733fba436d89e |
-| hydro_blaster | launcher | wide | `tools/r3d/models/hydro_blaster.py` | v1 | 3472 | 2888 | 30844 | aaff6729b1dcd129 |
-| paper_plane_launcher | launcher | piercer | `tools/r3d/models/paper_plane_launcher.py` | v1 | 1268 | 1008 | 20660 | 23b84fe7a00d3305 |
-| penguin_popper | launcher | lobber | `tools/r3d/models/penguin_popper.py` | v1 | 3660 | 3224 | 35292 | 23025d3f42c260ba |
-| shark_soaker | launcher | bomb | `tools/r3d/models/shark_soaker.py` | v1 | 3720 | 2884 | 28260 | 4cb62a3f4a824d54 |
-| slime_slinger | launcher | puddle | `tools/r3d/models/slime_slinger.py` | v1 | 3744 | 2988 | 34932 | a3142ed2a615bc65 |
-| splashjr | launcher | bouncer | `tools/r3d/models/splashjr.py` | v1 | 3982 | 3760 | 36900 | f94dd1363c3454ac |
-| squirter | launcher | triple | `tools/r3d/models/squirter.py` | v1 | 3210 | 2426 | 27620 | 5566b02563f6e2b3 |
+| asset                | kind     | archetype | source file                                | script version | triangles | outlined | bytes | sha256 (first 16) |
+| -------------------- | -------- | --------- | ------------------------------------------ | -------------- | --------- | -------- | ----- | ----------------- |
+| bubble_blitz         | launcher | rapid     | `tools/r3d/models/bubble_blitz.py`         | v1             | 3792      | 2600     | 34496 | a04733fba436d89e  |
+| hydro_blaster        | launcher | wide      | `tools/r3d/models/hydro_blaster.py`        | v1             | 3472      | 2888     | 30844 | aaff6729b1dcd129  |
+| paper_plane_launcher | launcher | piercer   | `tools/r3d/models/paper_plane_launcher.py` | v1             | 1268      | 1008     | 20660 | 23b84fe7a00d3305  |
+| penguin_popper       | launcher | lobber    | `tools/r3d/models/penguin_popper.py`       | v1             | 3660      | 3224     | 35292 | 23025d3f42c260ba  |
+| shark_soaker         | launcher | bomb      | `tools/r3d/models/shark_soaker.py`         | v1             | 3720      | 2884     | 28260 | 4cb62a3f4a824d54  |
+| slime_slinger        | launcher | puddle    | `tools/r3d/models/slime_slinger.py`        | v1             | 3744      | 2988     | 34932 | a3142ed2a615bc65  |
+| splashjr             | launcher | bouncer   | `tools/r3d/models/splashjr.py`             | v1             | 3982      | 3760     | 36900 | f94dd1363c3454ac  |
+| squirter             | launcher | triple    | `tools/r3d/models/squirter.py`             | v1             | 3210      | 2426     | 27620 | 5566b02563f6e2b3  |
 
 The eight 3D shots (`src/r3d/projectiles/`) are built in code at run time: no files.
+
+## Garden diorama (`public/r3d/diorama/`)
+
+No AI service, no network, no bought or downloaded part. Licence: ours. Loaded only when the stage plays.
+
+| file              | kind          | made from                                                                                                      | bytes  | sha256 (first 16) |
+| ----------------- | ------------- | -------------------------------------------------------------------------------------------------------------- | ------ | ----------------- |
+| garden_atlas.webp | stage picture | the owner's Garden paintings in `public/sprites/worlds/`, cut and cleaned by `tools/r3d/diorama/cut_garden.py` | 143078 | 3f32065a60e371d8  |
+| garden_grass.webp | stage picture | drawn by hand-written code in `tools/r3d/diorama/cut_garden.py`                                                | 11392  | b5ba12e3bdc8f98e  |
+| garden_stage.glb  | stage flats   | `tools/r3d/models/garden_stage.py` (Blender 5.2, 1,481 triangles), outlines from `outline.py`                  | 40488  | ebf11cf21278a7ad  |
+| garden_cover.webp | bush and tree | drawn by hand-written code, `tools/r3d/diorama/paint_cover.py`                                                 | 38046  | 31d40ad198629792  |

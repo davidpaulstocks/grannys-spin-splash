@@ -7,7 +7,7 @@ import { startFlight, stepFlight, type FlightState } from './targetFlight';
 import { dyingLook, tintFor } from './targetLook';
 import { targetKey } from './carnivalLoad';
 import { TargetTransform } from './TargetTransform';
-import { isFrozen, pullX, pullY } from './launchers/payloads/creatureHold';
+import { isCovered, isFrozen, pullX, pullY, setHide } from './launchers/payloads/creatureHold';
 import { dyingShare } from './tempo/tempoState';
 import { VISITOR_ART_FACES_LEFT } from '../../entities/visitor/visitorArt.data';
 import { BAKED_SCALE } from '../../utils/bake';
@@ -146,9 +146,8 @@ export class CarnivalTarget {
 
   /** Whether water can hit it now: alive, live, and not a faded ghost. */
   get solid(): boolean {
-    return (
-      this.alive && this.state === 'live' && ghostAlpha(this.def.behaviour, this.m) >= GHOST_SOLID
-    );
+    const seen = isCovered(this) ? 0 : ghostAlpha(this.def.behaviour, this.m);
+    return this.alive && this.state === 'live' && seen >= GHOST_SOLID;
   }
 
   /** Counts a hit toward the transform (dormant, activated, showpiece) and swaps the picture if it changed. */
@@ -188,8 +187,8 @@ export class CarnivalTarget {
       if (this.def.flung) this._swap(this.def.flung);
       this.m.x = this.x;
       this.m.y = this.y;
-      this._knockX = 0;
-      this._knockY = 0;
+      this._knockX = this._knockY = 0;
+      setHide(this, null);
     } else {
       this.state = 'dying';
     }

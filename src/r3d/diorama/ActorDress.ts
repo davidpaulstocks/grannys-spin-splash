@@ -10,6 +10,7 @@ import type { CarnivalTarget } from '../../scenes/carnival/CarnivalTarget';
 import type { TargetField } from '../../scenes/carnival/TargetField';
 import { bodyLook, nearness } from '../../scenes/carnival/depth/depthRules';
 import { VolumeBake } from '../../scenes/carnival/depth/volumeBake';
+import { isCovered } from '../../scenes/carnival/launchers/payloads/creatureHold';
 import { view } from '../../utils/view';
 import { MID } from '../project';
 import { DIMS } from './diorama.data';
@@ -62,6 +63,7 @@ export class ActorDress {
     for (const t of field?.list ?? []) {
       this._follow(t, dt, k);
       if (!field || !t.alive || !t.image.visible || t.state !== 'live') continue;
+      if (isCovered(t)) continue;
       const feet = MID.y - (t.image.y + t.size / 2);
       const tall = field.bounds.bottom - field.bounds.top;
       const d = dropFor(t.size, Math.max(0, feet - s.floorY), tall);

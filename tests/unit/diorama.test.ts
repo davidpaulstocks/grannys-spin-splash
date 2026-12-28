@@ -21,8 +21,26 @@ import {
   seenY,
   stageFor,
   standAt,
+  type Stage,
 } from '../../src/r3d/diorama/dioramaRules';
+import { BEATS, MAX_HIDDEN_MS } from '../../src/r3d/diorama/occluder.data';
+import {
+  actPose,
+  coveredShare,
+  coversFor,
+  duckBehind,
+  emergeFrom,
+  isHidden,
+  vanishBehind,
+  type Cover,
+} from '../../src/r3d/diorama/occluderRules';
 import { aimStage } from '../../src/r3d/diorama/stageLens';
+import {
+  isCovered,
+  pullX,
+  pullY,
+  setHide,
+} from '../../src/scenes/carnival/launchers/payloads/creatureHold';
 import { MID, eyeDistance, onScreen, type CamView } from '../../src/r3d/project';
 
 const VIEWS = [
@@ -135,5 +153,86 @@ describe('creatures on the stage', () => {
     expect(actorSize(0)).toBeCloseTo(ACTORS.far);
     expect(actorSize(1)).toBeCloseTo(ACTORS.near);
     expect(actorSize(0.5)).toBeGreaterThan(actorSize(0.4));
+  });
+});
+
+describe("the diorama's cover", () => {
+  const eyeAt = (s: Stage, x = 0) => ({ x: x * s.d, y: s.eyeY, z: s.d });
+  const all = VIEWS.map((v) => stage(v));
+
+  it('stands on the lawn inside the view, one on each side, and slides less than the fence as the eye does', () => {
+    for (const s of all) {
+      const rest = coversFor(s, eyeAt(s));
+      expect(rest.map((c) => Math.sign(c.x))).toEqual([-1, 1]);
+      const slid = coversFor(s, eyeAt(s, 0.07));
+      rest.forEach((c, i) => {
+        expect(Math.abs(c.x)).toBeLessThan(s.width / 2);
+        expect(c.footY).toBeGreaterThan(-s.floorY - 1);
+        expect(c.footY).toBeLessThan(-s.floorY + s.height * 0.05);
+        const moved = Math.abs((slid[i]?.x ?? 0) - c.x);
+        expect(moved).toBeGreaterThan(0);
+        expect(moved).toBeLessThan(0.07 * s.d * 0.1);
+      });
+    }
+  });
+
+  it('hides a creature only when its middle and most of it are behind the leaves', () => {
+    const c = coversFor(all[0] as Stage, eyeAt(all[0] as Stage))[0] as Cover;
+    expect(isHidden(c, c.x, c.y, 40)).toBe(true);
+    expect(coveredShare(c, c.x, c.y - c.ry * 3, 40)).toBe(0);
+    expect(isHidden(c, c.x, c.y - c.ry * 1.05, 40)).toBe(false);
+    expect(isHidden(c, c.x + c.rx * 0.97, c.y, 60)).toBe(false);
+  });
+
+  it('never keeps one out of reach longer than allowed, and gives it back to its own path', () => {
+    for (const s of all)
+      for (const c of coversFor(s, eyeAt(s)))
+        for (const kind of ['emerge', 'duck', 'vanish'] as const)
+          for (const order of [0, BEATS.groupMax - 1, 40]) {
+            const own = { x: 10, y: -60 };
+            let hidden = 0;
+            let ms = 0;
+            let p = actPose(kind, order, 0, own, c, 90);
+            for (; !p.done && ms < 5000; ms += 10) {
+              p = actPose(kind, order, ms, own, c, 90);
+              if (isHidden(c, p.x, p.y, 45)) hidden += 10;
+            }
+            expect(p.done).toBe(true);
+            expect(hidden).toBeLessThan(MAX_HIDDEN_MS);
+            if (kind === 'vanish') continue;
+            expect(p.x).toBeCloseTo(own.x);
+            expect(p.y).toBeCloseTo(own.y);
+          }
+  });
+
+  it('starts a duck where the creature is, with no jump', () => {
+    const s = all[0] as Stage;
+    const c = coversFor(s, eyeAt(s))[1] as Cover;
+    const own = { x: 40, y: -90 };
+    expect(actPose('duck', 0, 0, own, c, 90)).toMatchObject(own);
+  });
+
+  it('is offered to movers that suit it, near enough, and in the open', () => {
+    const s = all[0] as Stage;
+    const covers = coversFor(s, eyeAt(s));
+    const tree = covers[1] as Cover;
+    const m = { x: 60, y: tree.y, behaviour: 'bounce', vx: 200, size: 90, entered: true };
+    expect(emergeFrom(covers, m, s.width)?.id).toBe('tree');
+    expect(emergeFrom(covers, { ...m, behaviour: 'hover' }, s.width)).toBeNull();
+    expect(vanishBehind(covers, m, s.width)?.id).toBe('tree');
+    // Heading the other way, already behind it, or with a long way still to go.
+    expect(vanishBehind(covers, { ...m, vx: -200 }, s.width)).toBeNull();
+    expect(vanishBehind(covers, { ...m, x: tree.x - 20 }, s.width)).toBeNull();
+    expect(vanishBehind(covers, { ...m, vx: 60 }, s.width)).toBeNull();
+    expect(duckBehind(covers, { ...m, behaviour: 'orbit' }, s.width)?.id).toBe('tree');
+    expect(duckBehind(covers, { ...m, x: 60, y: 900 }, s.width)).toBeNull();
+  });
+
+  it('a covered creature is out of reach and drawn at its offset, until it is let go', () => {
+    const t = {};
+    setHide(t, { x: 12, y: -7, covered: true });
+    expect([isCovered(t), pullX(t), pullY(t)]).toEqual([true, 12, -7]);
+    setHide(t, null);
+    expect([isCovered(t), pullX(t), pullY(t)]).toEqual([false, 0, 0]);
   });
 });

@@ -1,5 +1,6 @@
 /** Stands the flats, the lawn, the sky and their shadows on the stage as one geometry, farthest first. */
 
+import { COVER_PLACES, OCCLUDERS_ON } from './occluder.data';
 import { BufferAttribute, BufferGeometry } from 'three';
 
 import {
@@ -286,6 +287,12 @@ export function stageGeometry(
     if (!p.part.startsWith('slat'))
       blob(b, [p.x, s.floorY, p.z + p.h * 0.05], p.h * 0.5, p.h * 0.22, AIR.blob);
   }
+  if (OCCLUDERS_ON)
+    for (const c of s.tall ? COVER_PLACES.tall : COVER_PLACES.wide) {
+      const at = standAt(s, c);
+      const wide = c.id === 'bush' ? 0.8 : 0.2;
+      blob(b, [at.x + at.h * 0.06, s.floorY, at.z + 10], at.h * wide, at.h * 0.16, AIR.blob * 1.3);
+    }
   draw(front);
   if (full) rays(b, s);
   return b.done();
