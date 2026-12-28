@@ -10,6 +10,7 @@
 import type Phaser from 'phaser';
 
 import { activeJeopardy } from '../scenes/carnival/jeopardy/jeopardyRuntime';
+import { handClock } from './handClock';
 import { diveToShoot, noteHold, traceOf } from './pftGateNotes';
 import {
   CASUAL,
@@ -75,6 +76,7 @@ function stepFrames(game: Phaser.Game, ms: number): void {
     loop.sleep();
     clock = loop.time + 100;
     drawStep = loop.callback;
+    handClock.take(clock);
   }
   const head = (game as unknown as { headlessStep(t: number, d: number): void }).headlessStep.bind(
     game,
@@ -82,6 +84,7 @@ function stepFrames(game: Phaser.Game, ms: number): void {
   for (let e = 0; e < ms; e += FRAME_MS) {
     clock += FRAME_MS;
     loop.callback = ++frameNo % DRAW_EVERY === 0 ? drawStep : head;
+    handClock.now = clock;
     loop.step(clock);
   }
 }
@@ -199,6 +202,7 @@ export function startGate(o: GateOptions): GateLog {
   let prev: GateTick | null = null;
   const marks = [30, 180];
   const step = (): void => {
+    const wall = handClock.wall();
     for (let n = 0; n < 20 && t < o.seconds * 1000; n++) {
       const scene = (window as unknown as { __carnivalScene?: AnyScene }).__carnivalScene;
       stepFrames(game, TICK_MS);
@@ -228,7 +232,7 @@ export function startGate(o: GateOptions): GateLog {
       }
     }
     if (t >= o.seconds * 1000) log.done = true;
-    else setTimeout(step, 0);
+    else setTimeout(step, handClock.restMs(20 * TICK_MS, wall));
   };
   setTimeout(step, 0);
   return log;

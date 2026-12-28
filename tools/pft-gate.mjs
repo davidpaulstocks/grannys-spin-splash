@@ -88,6 +88,8 @@ async function runConfig(browser, cfg) {
   await s('Page.enable');
   await s('Emulation.setDeviceMetricsOverride', { width: cfg.w, height: cfg.h, deviceScaleFactor: 1, mobile: cfg.mobile });
   if (cfg.touch) await s('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  // The game's own chance follows the seed too, so a run can be repeated.
+  await s('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { let a = ${SEED} >>> 0; Math.random = () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })()` });
   await s('Page.navigate', { url: `http://localhost:${PORT}/?verb=carnival${ARM ? `&arm=${ARM}` : ''}` });
   const evalJs = async (expression) => {
     const r = await s('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
