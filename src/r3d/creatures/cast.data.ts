@@ -1,0 +1,205 @@
+/** The Garden's modelled cast: what each is made of, how its parts swing and how far it turns. */
+
+import type { Look } from '../paint/paint.data';
+
+/** How a part swings about its own point: the axis it turns on, how far (radians, the sign says which way first), and what it adds in full flight. */
+export interface Limb {
+  readonly axis: 'x' | 'y' | 'z';
+  readonly swing: number;
+}
+
+/** The faces a model may wear; its parts named `ok_`, `hit_`, `sad_` and `wind_` show with their own, `nosad_` with all but the sad one. */
+export const FACES = { ok: 0, hit: 1, sad: 2, wind: 3 } as const;
+export type Face = keyof typeof FACES;
+
+/** What a face adds to the way a body holds itself: its limbs held out (in swings), a nod, a lean, and how much quicker it moves. */
+export interface FacePose {
+  readonly raise?: number;
+  readonly pitch?: number;
+  readonly roll?: number;
+  readonly quick?: number;
+}
+
+export type Rgb = readonly [number, number, number];
+
+export interface CreatureKind {
+  /** What it is made of where its colours say nothing. */
+  readonly look: Look;
+  /** Swings a second while it goes about its day, and how much more when it hurries. */
+  readonly hz: number;
+  /** How far it turns to the way it travels, radians (a duck shows its side, a gnome on a swing hardly turns). */
+  readonly turn: number;
+  /** A creature that hardly moves stands turned this far, so its depth is seen. */
+  readonly rest: number;
+  readonly limbs: Readonly<Record<string, Limb>>;
+  /** What a splash multiplies its colour by: red, green, blue. */
+  readonly wet: Rgb;
+  /** How it holds itself for each face it has (none: only the happy one and the splashed one). */
+  readonly poses?: Readonly<Partial<Record<Face, FacePose>>>;
+}
+
+/** What the singers share: they sway where they stand and hardly turn, so the face and the instrument are always seen. */
+const singer = (limbs: CreatureKind['limbs']): CreatureKind => ({
+  look: 'plain',
+  hz: 1.1,
+  turn: 0.35,
+  rest: 0.26,
+  limbs,
+  wet: [1, 1, 1],
+  poses: { ok: {}, sad: { pitch: 0.1, quick: 0.45 } },
+});
+const crow = (hz: number): CreatureKind => ({
+  look: 'plain',
+  hz,
+  turn: 0.8,
+  rest: 0.4,
+  limbs: { wing_l: { axis: 'z', swing: -0.45 }, wing_r: { axis: 'z', swing: 0.45 } },
+  wet: [0.8, 0.9, 1.2],
+});
+
+/** By the creature's picture id (`public/sprites/visitors/<id>.webp`); the model is `public/r3d/creatures/<id>.glb`. */
+export const CREATURES = {
+  dust_bunny: {
+    look: 'fur',
+    hz: 1.5,
+    turn: 0.62,
+    rest: 0.24,
+    limbs: {
+      ear_l: { axis: 'z', swing: 0.2 },
+      ear_r: { axis: 'z', swing: -0.2 },
+      arm_l: { axis: 'z', swing: 0.28 },
+      arm_r: { axis: 'z', swing: -0.28 },
+    },
+    wet: [1.12, 0.96, 1.08],
+  },
+  rubber_duck: {
+    look: 'rubber',
+    hz: 1.3,
+    turn: 0.95,
+    rest: 0.6,
+    limbs: { wing_l: { axis: 'z', swing: -0.3 }, wing_r: { axis: 'z', swing: 0.3 } },
+    wet: [1, 1, 1.4],
+  },
+  gnome: {
+    look: 'plain',
+    hz: 0.8,
+    turn: 0.3,
+    rest: 0.3,
+    limbs: { leg_l: { axis: 'x', swing: 0.4 }, leg_r: { axis: 'x', swing: -0.4 } },
+    wet: [0.9, 1, 1.15],
+  },
+  balloons: { look: 'rubber', hz: 0.6, turn: 0.35, rest: 0.25, limbs: {}, wet: [1, 1, 1] },
+  seagull: {
+    look: 'plain',
+    hz: 2.2,
+    turn: 0.85,
+    rest: 0.45,
+    limbs: { wing_l: { axis: 'z', swing: -0.55 }, wing_r: { axis: 'z', swing: 0.55 } },
+    wet: [0.75, 0.95, 1.1],
+  },
+  bumblebee: {
+    look: 'plain',
+    hz: 9,
+    turn: 0.8,
+    rest: 0.5,
+    limbs: { wing_l: { axis: 'z', swing: -0.5 }, wing_r: { axis: 'z', swing: 0.5 } },
+    wet: [0.9, 0.95, 1.2],
+  },
+  cat: {
+    look: 'plain',
+    hz: 0.7,
+    turn: 0.45,
+    rest: 0.3,
+    limbs: { tail: { axis: 'y', swing: 0.09 } },
+    wet: [0.85, 0.9, 1.2],
+  },
+  ball_of_wool: {
+    look: 'plain',
+    hz: 2.4,
+    turn: 0.55,
+    rest: 0.3,
+    limbs: {
+      leg_l: { axis: 'x', swing: 0.7 },
+      leg_r: { axis: 'x', swing: -0.7 },
+      tail: { axis: 'y', swing: 0.5 },
+    },
+    wet: [1.1, 1.6, 2],
+  },
+  sock_puppet: {
+    look: 'plain',
+    hz: 1.7,
+    turn: 0.6,
+    rest: 0.35,
+    limbs: { arm_l: { axis: 'z', swing: -0.5 }, arm_r: { axis: 'z', swing: 0.5 } },
+    wet: [1.2, 0.9, 1.1],
+  },
+  singer_garden: singer({ flute: { axis: 'z', swing: 0.07 } }),
+  singer_kitchen: singer({ sax: { axis: 'z', swing: 0.08 }, tail: { axis: 'z', swing: 0.22 } }),
+  singer_jungle: singer({ box: { axis: 'z', swing: 0.07 } }),
+  singer_funfair: singer({
+    arm_l: { axis: 'z', swing: 0.22 },
+    arm_r: { axis: 'z', swing: -0.22 },
+    tail: { axis: 'z', swing: 0.16 },
+  }),
+  singer_disco: singer({ keytar: { axis: 'z', swing: 0.07 } }),
+  singer_beach: singer({
+    arm_l: { axis: 'z', swing: 0.2 },
+    arm_r: { axis: 'z', swing: 0.2 },
+  }),
+  singer_castle: singer({ pipe: { axis: 'z', swing: 0.07 }, plume: { axis: 'z', swing: 0.14 } }),
+  singer_haunted: singer({
+    ear_l: { axis: 'z', swing: 0.1 },
+    ear_r: { axis: 'z', swing: -0.1 },
+    arm_r: { axis: 'z', swing: -0.14 },
+  }),
+  crow_bar: {
+    look: 'plain',
+    hz: 0.55,
+    turn: 0.2,
+    rest: 0.16,
+    limbs: { arm_l: { axis: 'z', swing: -0.22 }, arm_r: { axis: 'z', swing: 0.22 } },
+    wet: [0.8, 0.9, 1.2],
+    poses: {
+      ok: {},
+      // Both arms thrown up, leaning at the player; then flopping; then hanging from the post.
+      wind: { raise: 2.6, pitch: 0.16, roll: 0.06, quick: 3 },
+      hit: { raise: -2.9, pitch: -0.18, roll: -0.09, quick: 4 },
+      sad: { raise: -5.2, pitch: 0.12, quick: 0.5 },
+    },
+  },
+  crow_dive: crow(2.6),
+  crow_cage: crow(2.3),
+  pigeon: {
+    look: 'plain',
+    hz: 1.2,
+    turn: 0.9,
+    rest: 0.55,
+    limbs: { wing_l: { axis: 'z', swing: 0.16 }, wing_r: { axis: 'z', swing: -0.16 } },
+    wet: [0.85, 0.95, 1.15],
+  },
+  bananas: { look: 'plain', hz: 0.7, turn: 0.5, rest: 0.35, limbs: {}, wet: [1, 1, 1.1] },
+  moth_squad: {
+    look: 'plain',
+    hz: 5,
+    turn: 0.45,
+    rest: 0.2,
+    limbs: { wings_l: { axis: 'y', swing: 0.34 }, wings_r: { axis: 'y', swing: -0.34 } },
+    wet: [0.8, 0.9, 1.15],
+  },
+  balloon_dog: {
+    look: 'rubber',
+    hz: 1.4,
+    turn: 0.95,
+    rest: 0.65,
+    limbs: {
+      ear_l: { axis: 'z', swing: 0.12 },
+      ear_r: { axis: 'z', swing: -0.12 },
+      tail: { axis: 'z', swing: 0.4 },
+    },
+    wet: [1, 1, 1],
+  },
+  bm_balloon: { look: 'rubber', hz: 0.5, turn: 0.4, rest: 0.3, limbs: {}, wet: [1, 1, 1] },
+} satisfies Readonly<Record<string, CreatureKind>>;
+export type CreatureId = keyof typeof CREATURES;
+
+export const creaturePath = (id: CreatureId): string => `r3d/creatures/${id}.glb`;

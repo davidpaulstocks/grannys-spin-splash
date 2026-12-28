@@ -14,12 +14,15 @@ import { pack } from './models/pack.mjs';
 
 const MAX_BYTES = 60 * 1024;
 const MAX_TRIANGLES = 4000;
-const HELPERS = new Set(['common.py', 'kit.py', 'creature.py']);
+const HELPERS = new Set(['common.py', 'kit.py', 'creature.py', 'singer.py', 'crow.py']);
 /** Models that are not launchers, and where they go. */
 const ELSEWHERE = { garden_stage: '../../public/r3d/diorama' };
 /** A creature's script is `c_<id>.py`; it goes to `public/r3d/creatures/<id>.glb` and is held to fewer triangles (many stand on the wall at once). */
 const CREATURE = /^c_/;
 const CREATURE_TRIANGLES = 1500;
+/** The singers, the villain and his crow with the cage come one or two at a time, and the moths are five in one: they may have more. */
+const STAR = /^c_(singer_|crow_bar$|crow_cage$|moth_squad$)/;
+const STAR_TRIANGLES = 3600;
 const AT_ONCE = 4;
 const BLENDER = process.env.BLENDER ?? '/Applications/Blender.app/Contents/MacOS/Blender';
 const here = dirname(fileURLToPath(import.meta.url));
@@ -54,7 +57,7 @@ async function build(id) {
   const dir = elsewhere ? join(here, elsewhere) : outDir;
   await mkdir(dir, { recursive: true });
   await writeFile(join(dir, `${id.replace(CREATURE, '')}.glb`), glb);
-  const most = creature ? CREATURE_TRIANGLES : MAX_TRIANGLES;
+  const most = STAR.test(id) ? STAR_TRIANGLES : creature ? CREATURE_TRIANGLES : MAX_TRIANGLES;
   const over = glb.length > MAX_BYTES || triangles > most || faults.bad > 0;
   if (over) failed = true;
   const hash = createHash('sha256').update(glb).digest('hex').slice(0, 16);

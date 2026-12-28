@@ -5,11 +5,11 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from creature import *  # noqa: E402,F403
 
-FUR, PALE, DARK, SKIN = '#bcbbc5', '#e2e1e8', '#a8a7b4', '#f6b0b4'
+FUR, PALE, SKIN = '#c3c1cc', '#e4e2ea', '#f6b0b4'
 m = Creature('dust_bunny').part('body')
-body = m.egg((128, 150, 0), (74, 82, 66), lambda i, j: PALE if i >= 4 and j in (0, 1, 10, 11) else FUR, 12, 8)
-m.tufts(body, 32, 30, 31, lambda i, ny: (FUR, PALE, FUR, DARK)[i % 4],
-        skip=lambda x, y, z: (z > 0.5 and -0.75 < y < 0.42) or y > 0.86)
+body = m.egg((128, 150, 0), (74, 82, 66), mix(FUR, PALE, 0.3), 12, 8)
+m.tufts(body, 33, 24, 27, lambda i, ny: mix(FUR, PALE, 0.15 + 0.5 * ((i * 3) % 5) / 4),
+        skip=lambda x, y, z: (z > 0.45 and -0.8 < y < 0.46) or y > 0.84, lift=0.24)
 for dx, dz, h in ((-7, 8, 44), (7, 6, 42)):
     m.tube([(128 + dx, 78, dz, 10), (128 + dx * 2.2, h + 8, dz + 5, 3)], PALE, 4)
 for s in (-1, 1):

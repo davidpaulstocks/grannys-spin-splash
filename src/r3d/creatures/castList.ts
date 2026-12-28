@@ -1,0 +1,115 @@
+/** Everyone the stage stands up this frame: the field's creatures, and the pictures the scene flies about beside them (the villain's crows, the villain as he makes his entrance). */
+
+import Phaser from 'phaser';
+
+import type { CarnivalTarget } from '../../scenes/carnival/CarnivalTarget';
+import type { TargetField } from '../../scenes/carnival/TargetField';
+import { ART } from '../../scenes/carnival/carnivalArt';
+import { nearness } from '../../scenes/carnival/depth/depthRules';
+import { actorSize } from '../diorama/dioramaRules';
+import { COVER_DEPTH } from '../diorama/occluder.data';
+import { FIELD_DEPTH, FLOCK_DEPTH, LIFTED_DEPTH } from './creatures.data';
+import type { Seen } from './creatureLife';
+import { bodyOf, type Body } from './pictures';
+import { canLay } from './StickerQuads';
+
+export type Img = Phaser.GameObjects.Image;
+
+export interface Actor extends Seen {
+  readonly img: Img;
+  /** The model that stands in for it, null for a picture that stays one. */
+  readonly body: Body | null;
+  readonly target: CarnivalTarget | null;
+  /** Its longest side as drawn, before it stretches and squashes. */
+  readonly size: number;
+  /** How the scene has stretched it this frame. */
+  readonly sx: number;
+  readonly sy: number;
+  /** It breathes and leans as it goes (the villain and his kind keep their own size). */
+  readonly lively: boolean;
+}
+
+export interface Gathered {
+  readonly actors: Actor[];
+  /** Glows behind the singers. */
+  readonly halos: Img[];
+  /** Soft lights drawn under the field (the villain's warm glow). */
+  readonly glows: Img[];
+  /** Pictures of a creature drawn above the field, wherever they are. */
+  readonly above: { img: Img; body: Body }[];
+}
+
+function ofField(t: CarnivalTarget, field: TargetField): Actor | null {
+  const img = t.image;
+  if (!t.alive || !img.visible || img.depth > LIFTED_DEPTH) return null;
+  const read = bodyOf(img.texture.key);
+  const body = read && (t.isBoss || t.state === 'live') ? read : read && { ...read, face: 'hit' };
+  if (!body && !canLay(img)) return null;
+  return {
+    img,
+    body: body as Body | null,
+    target: t,
+    x: img.x,
+    y: img.y,
+    squash: t.squash,
+    flung: t.state === 'flung',
+    behind: img.depth < COVER_DEPTH,
+    size: t.size * (t.isBoss ? 1 : actorSize(nearness(img.y, field.bounds))),
+    sx: img.scaleX / t.baseScale,
+    sy: img.scaleY / t.baseScale,
+    lively: !t.isBoss,
+  };
+}
+
+function loose(img: Img, body: Body): Actor {
+  const size = Math.max(img.width, img.height);
+  return {
+    img,
+    body,
+    target: null,
+    x: img.x + (0.5 - img.originX) * img.displayWidth,
+    y: img.y + (0.5 - img.originY) * img.displayHeight,
+    squash: 0,
+    flung: false,
+    behind: false,
+    size: size * img.scaleY,
+    sx: img.scaleX / img.scaleY,
+    sy: 1,
+    lively: false,
+  };
+}
+
+/** Reads the scene as it is now. */
+export function gather(scene: Phaser.Scene, field: TargetField | undefined): Gathered {
+  const out: Gathered = { actors: [], halos: [], glows: [], above: [] };
+  const taken = new Set<Img>();
+  for (const t of field?.list ?? []) {
+    taken.add(t.image);
+    const a = field && ofField(t, field);
+    if (a) out.actors.push(a);
+  }
+  const look = (o: Phaser.GameObjects.GameObject, inside: boolean): void => {
+    if (o instanceof Phaser.GameObjects.Container) {
+      if (o.visible && o.alpha > 0) for (const c of o.list) look(c, true);
+      return;
+    }
+    if (!(o instanceof Phaser.GameObjects.Image) || !o.visible || o.alpha <= 0) return;
+    if (o.texture.key === ART.halo) {
+      if (!inside && canLay(o)) out.halos.push(o);
+      return;
+    }
+    if (o.texture.key === ART.glow) {
+      if (!inside && o.depth >= COVER_DEPTH && o.depth < FIELD_DEPTH && canLay(o))
+        out.glows.push(o);
+      return;
+    }
+    const body = bodyOf(o.texture.key);
+    if (!body || taken.has(o) || o.tintFill || o.isCropped) return;
+    const flock = body.id === 'crow_dive' || body.id === 'crow_cage';
+    if (!inside && !body.gold && o.depth <= (flock ? FLOCK_DEPTH : LIFTED_DEPTH))
+      out.actors.push(loose(o, body));
+    else out.above.push({ img: o, body });
+  };
+  for (const o of scene.children.list) look(o, false);
+  return out;
+}

@@ -1,6 +1,7 @@
 /** How a modelled creature holds itself this frame (pure, unit-tested): which way it faces, how it bobs, rocks from a hit and tumbles away. */
 
-import { POSE, SLOT, type CreatureKind } from './creatures.data';
+import type { CreatureKind, Face } from './cast.data';
+import { POSE, SLOT } from './creatures.data';
 
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
 
@@ -42,8 +43,10 @@ export function yawFor(kind: CreatureKind, p: PoseIn): number {
 }
 
 /** `yaw` is the eased turn (see `yawFor`). */
-export function poseFor(kind: CreatureKind, p: PoseIn, yaw: number): Pose {
+export function poseFor(kind: CreatureKind, p: PoseIn, yaw: number, face: Face = 'ok'): Pose {
   const w = Math.PI * 2;
+  const own = kind.poses?.[face] ?? {};
+  const quick = own.quick ?? 1;
   if (p.flungS > 0) {
     const side = p.vx < 0 ? 1 : -1;
     return {
@@ -55,17 +58,17 @@ export function poseFor(kind: CreatureKind, p: PoseIn, yaw: number): Pose {
       swing: Math.sin(p.flungS * POSE.flailHz * w) * POSE.flail,
     };
   }
-  const beat = (p.ageS * kind.hz + p.phase) * w;
+  const beat = (p.ageS * kind.hz * quick + p.phase) * w;
   const slow = (p.ageS * Math.min(kind.hz, 1.5) + p.phase) * w;
   const look = p.aim ? POSE.aimPitch * clamp(p.aim.y / POSE.aimAt, -1, 1) : 0;
   const hurry = 1 + POSE.hurry * clamp(Math.hypot(p.vx, p.vy) / 260, 0, 1);
   return {
     yaw,
-    pitch: look + Math.sin(slow) * POSE.nod - p.squash * POSE.hitPitch,
-    roll: Math.sin(slow * 0.5 + 1) * POSE.sway,
+    pitch: (own.pitch ?? 0) + look + Math.sin(slow) * POSE.nod - p.squash * POSE.hitPitch,
+    roll: (own.roll ?? 0) + Math.sin(slow * 0.5 + 1) * POSE.sway,
     rise: Math.abs(Math.sin(slow * 0.5)) * POSE.rise,
     deep: 1 + p.squash * POSE.hitDeep,
-    swing: Math.sin(beat) * hurry * (1 + p.squash),
+    swing: (own.raise ?? 0) + Math.sin(beat) * hurry * (1 + p.squash),
   };
 }
 

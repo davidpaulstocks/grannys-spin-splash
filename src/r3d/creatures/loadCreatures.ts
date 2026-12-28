@@ -1,11 +1,9 @@
 /** Fetches the creatures' models, each once, when the stage first plays (about 10 to 25 KB each). */
 
-import { CREATURES, creaturePath, type CreatureId } from './creatures.data';
+import { CREATURES, creaturePath, type CreatureId } from './cast.data';
 import type { CreatureShape } from './creatureShape';
 
 const kept = new Map<CreatureId, Promise<CreatureShape | null>>();
-
-export const hasCreature = (id: string): id is CreatureId => Object.hasOwn(CREATURES, id);
 
 async function fetchCreature(id: CreatureId): Promise<CreatureShape | null> {
   try {

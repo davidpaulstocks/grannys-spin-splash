@@ -5,7 +5,7 @@ import type { Material, MeshBasicMaterial, MeshToonMaterial } from 'three';
 import type { Look } from '../paint/paint.data';
 import { outlineMaterial, toonMaterial, type ToonUniforms } from '../toon';
 
-/** `aMood`: the swing, 0 or 1 splashed, how solid (0 to 1). `aWet`: what its colour is multiplied by. */
+/** `aMood`: the swing, which face (`FACES`), how solid (0 to 1). `aWet`: what its colour is multiplied by; under 0, it is cast in gold. */
 const HEAD = `
   attribute vec3 aPivot;
   attribute vec3 aLimb;
@@ -27,7 +27,16 @@ const MOVE = `
   vWet = aWet;
   transformed = r3dSwing(transformed - aPivot) + aPivot;
   // The face it is not wearing shrinks to nothing inside its head.
-  if (aLimb.z > 0.5 && abs(aLimb.z - 1.0 - aMood.y) > 0.5) transformed = vec3(0.0);`;
+  bool r3dOther = aLimb.z > 4.5 ? abs(aMood.y - 2.0) < 0.5 : abs(aLimb.z - 1.0 - aMood.y) > 0.5;
+  if (aLimb.z > 0.5 && r3dOther) transformed = vec3(0.0);`;
+
+/** Gold keeps how light each colour is: bronze in the darks, pale in the whites; the Ink goes to a deep brown. */
+const COLOUR = `
+  if (vWet.x < 0.0) {
+    float l = sqrt(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)));
+    diffuseColor.rgb = l < 0.2 ? vec3(0.13, 0.045, 0.01) : mix(vec3(0.5, 0.2, 0.02), vec3(1.0, 0.72, 0.16), smoothstep(0.15, 0.85, l));
+  } else diffuseColor.rgb *= vWet;
+  diffuseColor.a *= vSolid;`;
 
 function teach<M extends Material>(m: M, flat: boolean): M {
   const before = m.onBeforeCompile.bind(m);
@@ -46,10 +55,7 @@ function teach<M extends Material>(m: M, flat: boolean): M {
         .replace('#include <begin_vertex>', `#include <begin_vertex>${MOVE}`);
     s.fragmentShader =
       'varying float vSolid;\nvarying vec3 vWet;\n' +
-      s.fragmentShader.replace(
-        '#include <color_fragment>',
-        '#include <color_fragment>\n  diffuseColor.rgb *= vWet;\n  diffuseColor.a *= vSolid;',
-      );
+      s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>${COLOUR}`);
   };
   m.customProgramCacheKey = () => `${key}-creature`;
   m.transparent = true;

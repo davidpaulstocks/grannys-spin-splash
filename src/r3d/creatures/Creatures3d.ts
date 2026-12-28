@@ -1,81 +1,76 @@
 /**
  * The Garden's creatures as modelled bodies on the diorama's stage. The game's own creature stays the
  * body that moves, is aimed at and is hit; this only draws a model where its picture is and keeps the
- * picture out of that one drawing. Anyone with no model (yet) goes on as a sticker, and all of them do
- * if the device is slow.
+ * picture out of that one drawing. Anyone with no model (yet) is laid on the same stage as a picture,
+ * at its own depth, so nobody is ever drawn over someone they stand behind; and all of them go back to
+ * stickers if the device is slow.
  */
 
 import Phaser from 'phaser';
-import { DirectionalLight, type Scene } from 'three';
+import { DirectionalLight, type Scene, type WebGLRenderer } from 'three';
 
-import type { CarnivalTarget } from '../../scenes/carnival/CarnivalTarget';
 import type { TargetField } from '../../scenes/carnival/TargetField';
-import { bodyLook, nearness } from '../../scenes/carnival/depth/depthRules';
+import { bodyLook } from '../../scenes/carnival/depth/depthRules';
 import { view } from '../../utils/view';
-import { actorSize } from '../diorama/dioramaRules';
-import { COVER_DEPTH } from '../diorama/occluder.data';
 import { MID } from '../project';
 import { TOON } from '../r3d.data';
+import { CREATURES, type CreatureId, type Rgb } from './cast.data';
+import { gather, type Actor, type Img } from './castList';
 import { CreatureBatch } from './CreatureBatch';
-import {
-  CREATURES,
-  LIFTED_DEPTH,
-  POSE,
-  type CreatureId,
-  type CreatureKind,
-  type Rgb,
-} from './creatures.data';
-import { CoverQuads } from './CoverQuads';
-import { poseFor, slotsFor, yawFor } from './creaturePose';
-import { hasCreature, loadCreature } from './loadCreatures';
+import { live, newLife, poseIn, type Aim, type Life } from './creatureLife';
+import { poseFor, slotsFor } from './creaturePose';
+import { CROWD, POSE } from './creatures.data';
+import type { CreatureShape } from './creatureShape';
+import { easeCrowd, inkFor, type Eased } from './crowd';
+import { loadCreature } from './loadCreatures';
+import { portraitFrame } from './portraitRules';
+import { Portraits, Worn } from './Portraits';
+import { StickerQuads } from './StickerQuads';
 
-type Img = Phaser.GameObjects.Image;
-interface Life {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  ageS: number;
-  yaw: number;
-  flungS: number;
-  /** 0 before the bushes, 1 behind them, eased. */
-  back: number;
-}
 interface Eye {
   readonly x: number;
   readonly y: number;
   readonly z: number;
 }
-interface Aim {
-  readonly aimX: number;
-  readonly aimY: number;
+interface Slot {
+  readonly z: number;
+  readonly k: number;
 }
 
-const FOLLOW_MS = 110;
-const isBehind = (t: CarnivalTarget): number => (t.image.depth < COVER_DEPTH ? 1 : 0);
-const PLAIN: Rgb = [1, 1, 1];
 /** A sticker's tint (0xRRGGBB as seen) as the light it lets through. */
 const lightOf = (hex: number): Rgb => {
   const [r, g, b] = [hex >> 16, hex >> 8, hex].map((v) => ((v & 255) / 255) ** 2.2);
   return [r ?? 1, g ?? 1, b ?? 1];
 };
+const shaded = (c: Rgb, crowd: number): Rgb => {
+  const [r, g, b] = CROWD.shade.map((s) => 1 + (s - 1) * crowd);
+  return [c[0] * (r ?? 1), c[1] * (g ?? 1), c[2] * (b ?? 1)];
+};
 
 export class Creatures3d {
-  /** How many were drawn last frame (the test hook reads it). */
+  /** How many models were drawn last frame, and how many pictures were laid among them (the test hook reads them). */
   shown = 0;
+  laid = 0;
   private readonly _batches = new Map<CreatureId, CreatureBatch>();
-  private readonly _life = new WeakMap<CarnivalTarget, Life>();
+  private readonly _shapes = new Map<CreatureId, CreatureShape>();
+  private readonly _life = new WeakMap<Img, Life>();
+  private _born = 0;
   private readonly _light = new DirectionalLight(0xffffff, Math.PI);
-  private readonly _quads: CoverQuads;
-  /** The pictures the models stand in for, and those of them put out of this drawing. */
+  private readonly _quads: StickerQuads;
+  private readonly _portraits: Portraits;
+  private readonly _worn = new Worn();
+  private _above: { img: Img; key: string; turn: number }[] = [];
+  /** The pictures drawn on the stage instead, and those of them put out of this drawing. */
   private readonly _mine: Img[] = [];
   private readonly _out: Img[] = [];
+  private _ms = 0;
   private _over = false;
 
   constructor(
     private readonly _game: Phaser.Scene,
     private readonly _stage: Scene,
-    sharp: boolean,
+    gl: WebGLRenderer,
+    private readonly _sharp: boolean,
     private readonly _field: () => TargetField | undefined,
     private readonly _covers: () => readonly Img[],
     /** Called when a new body has arrived: its shaders are made before it is wanted. */
@@ -83,11 +78,13 @@ export class Creatures3d {
   ) {
     this._light.position.set(TOON.light.x, TOON.light.y, TOON.light.z);
     _stage.add(this._light);
-    this._quads = new CoverQuads(_stage);
+    this._quads = new StickerQuads(_stage);
+    this._portraits = new Portraits(_game, gl, (id) => this._shapes.get(id));
     for (const id of Object.keys(CREATURES) as CreatureId[])
       void loadCreature(id).then((shape) => {
         if (!shape || this._over) return;
-        this._batches.set(id, new CreatureBatch(CREATURES[id], shape, _stage, sharp));
+        this._shapes.set(id, shape);
+        this._batches.set(id, new CreatureBatch(CREATURES[id], shape, _stage, _sharp));
         onBody();
       });
     const e = Phaser.Scenes.Events;
@@ -95,127 +92,155 @@ export class Creatures3d {
     _game.events.on(e.RENDER, this._unhide, this);
   }
 
-  private _batchOf(t: CarnivalTarget): CreatureBatch | undefined {
-    const { art } = t.def;
-    if (t.isBoss || (art.type !== 'visitor' && art.type !== 'regular')) return undefined;
-    if (!hasCreature(art.id)) return undefined;
-    return t.image.depth > LIFTED_DEPTH ? undefined : this._batches.get(art.id);
-  }
-
   /** Stands everyone up for this frame; before the stage is drawn. */
   step(eye: Eye, aim: Aim | null, dtMs: number): void {
     const dt = Math.min(dtMs, 50) / 1000;
+    this._ms += dtMs;
     this._mine.length = 0;
-    this.shown = 0;
-    for (const b of this._batches.values()) b.begin(view);
-    const field = this._field();
-    const line: { t: CarnivalTarget; b: CreatureBatch; life: Life; behind: boolean }[] = [];
-    for (const t of field?.list ?? []) {
-      const b = this._batchOf(t);
-      if (!b || !t.alive || !t.image.visible) continue;
-      const life = this._follow(t, b.kind, aim, dt);
-      line.push({ t, b, life, behind: isBehind(t) === 1 });
-    }
+    this.shown = this.laid = 0;
+    const { actors, halos, glows, above } = gather(this._game, this._field());
+    const ink = inkFor(actors.length, this._sharp);
+    for (const b of this._batches.values()) b.begin(view, ink);
+    this._quads.begin();
+
     // Nearest first: those before the bushes, then those behind; lower on the wall is nearer.
-    line.sort((a, b) => Number(a.behind) - Number(b.behind) || b.t.image.y - a.t.image.y);
-    const front = line.filter((l) => !l.behind).length;
-    const sizes = line.map((l) => l.t.size);
+    actors.sort((a, b) => Number(a.behind) - Number(b.behind) || b.y - a.y);
+    const lives = actors.map((a) => this._follow(a, aim, dt));
+    const front = actors.filter((a) => !a.behind).length;
+    const sizes = actors.map((a) => (this._batchOf(a) ? a.size * Math.max(a.sx, a.sy) : 4));
     sizes.splice(front, 0, 0);
     const slots = slotsFor(sizes, eye.z);
-    const cover = slots[front] ?? { z: 0, k: 1 };
-    this._quads.step(this._covers(), eye, cover);
-    line.forEach((l, i) => {
-      const slot = slots[i < front ? i : i + 1] ?? cover;
-      if (field && this._draw(l.t, l.b, l.life, field, eye, slot, aim)) this._mine.push(l.t.image);
-    });
+    const eased = easeCrowd(actors);
+    this._under(glows, eye, slots.at(-1));
+    // Farthest first, as what is half clear must be.
+    for (let i = actors.length; i >= 0; i--) {
+      if (i === front) this._cover(eye, slots[i]);
+      const a = actors[i];
+      const l = lives[i];
+      const slot = slots[i < front ? i : i + 1];
+      const e = eased[i];
+      if (!a || !l || !slot || !e) continue;
+      this._halo(a, halos, eye, slot);
+      if (this._stand(a, l, e, eye, slot, aim)) this._mine.push(a.img);
+    }
     for (const b of this._batches.values()) b.end();
-    this.shown = this._mine.length;
+    this._quads.end();
+    this._portraits.step();
+    this._above = above.flatMap(({ img, body }, i) => {
+      const key = this._portraits.keyFor(body);
+      return key ? [{ img, key, turn: portraitFrame(this._ms, i * 0.27) }] : [];
+    });
   }
 
-  private _aimFrom(t: CarnivalTarget, aim: Aim | null): { x: number; y: number } | null {
-    return aim ? { x: aim.aimX - t.image.x, y: aim.aimY - t.image.y } : null;
+  private _batchOf(a: Actor): CreatureBatch | undefined {
+    return a.body ? this._batches.get(a.body.id) : undefined;
   }
 
-  private _poseIn(t: CarnivalTarget, l: Life, aim: Aim | null) {
-    return {
-      vx: l.vx,
-      vy: l.vy,
-      ageS: l.ageS,
-      phase: (t.id * 0.37) % 1,
-      aim: this._aimFrom(t, aim),
-      squash: t.squash,
-      flungS: l.flungS,
-    };
-  }
-
-  private _follow(t: CarnivalTarget, kind: CreatureKind, aim: Aim | null, dt: number): Life {
-    let l = this._life.get(t);
-    if (!l) {
-      l = { x: t.x, y: t.y, vx: t.m.vx, vy: t.m.vy, ageS: 0, yaw: 0, flungS: 0, back: isBehind(t) };
-      l.yaw = yawFor(kind, this._poseIn(t, l, aim));
-      this._life.set(t, l);
-    }
-    if (dt > 0) {
-      const k = 1 - Math.exp((-dt * 1000) / FOLLOW_MS);
-      l.vx += ((t.x - l.x) / dt - l.vx) * k;
-      l.vy += ((t.y - l.y) / dt - l.vy) * k;
-      l.ageS += dt;
-      l.back += (isBehind(t) - l.back) * (1 - Math.exp((-dt * 1000) / POSE.easeMs));
-      if (t.state === 'flung') l.flungS += dt;
-      else
-        l.yaw +=
-          (yawFor(kind, this._poseIn(t, l, aim)) - l.yaw) *
-          (1 - Math.exp((-dt * 1000) / POSE.easeMs));
-    }
-    l.x = t.x;
-    l.y = t.y;
+  private _follow(a: Actor, aim: Aim | null, dt: number): Life {
+    let l = this._life.get(a.img);
+    if (!l) this._life.set(a.img, (l = newLife(a, (this._born++ * 0.37) % 1)));
+    live(l, a, this._batchOf(a)?.kind ?? null, aim, dt);
     return l;
   }
 
-  private _draw(
-    t: CarnivalTarget,
-    b: CreatureBatch,
-    l: Life,
-    field: TargetField,
-    eye: Eye,
-    slot: { readonly z: number; readonly k: number },
-    aim: Aim | null,
-  ): boolean {
-    const img = t.image;
-    const p = poseFor(b.kind, this._poseIn(t, l, aim), l.yaw);
-    const flung = t.state === 'flung';
-    const body = flung ? { sx: 1, sy: 1, rot: 0 } : bodyLook(l.vx, l.vy, l.ageS, (t.id * 0.37) % 1);
-    // As big as its sticker is made by the stage, squash and all.
-    const size =
-      t.size * actorSize(nearness(img.y, field.bounds)) * slot.k * (1 - (1 - POSE.behind) * l.back);
-    const wide = (size * img.scaleX * body.sx) / t.baseScale;
-    const tall = (size * img.scaleY * body.sy) / t.baseScale;
-    const x = img.x - MID.x;
-    const y = MID.y - img.y + p.rise * t.size;
-    return b.add({
+  /** The bush and the tree stand on their feet, the pictures' bottom middle. */
+  private _cover(eye: Eye, slot: Slot | undefined): void {
+    if (!slot) return;
+    for (const img of this._covers()) {
+      if (!img.visible) continue;
+      this._lay(img, eye, slot, img.x, img.y - img.displayHeight / 2, 1);
+      this._mine.push(img);
+    }
+  }
+
+  /** A singer's glow, just behind it. */
+  private _halo(a: Actor, halos: readonly Img[], eye: Eye, slot: Slot): void {
+    if (!a.target?.tf) return;
+    for (const h of halos) {
+      if (Math.abs(h.x - a.target.x) > 2 || Math.abs(h.y - a.target.y) > 2) continue;
+      const z = slot.z - a.size * 0.45;
+      this._lay(h, eye, { z, k: (eye.z - z) / eye.z }, h.x, h.y, 1);
+      this._mine.push(h);
+    }
+  }
+
+  /** The lights under the field, behind everyone. */
+  private _under(glows: readonly Img[], eye: Eye, last: Slot | undefined): void {
+    if (!last) return;
+    for (const g of glows) {
+      this._lay(g, eye, last, g.x, g.y, 1);
+      this._mine.push(g);
+    }
+  }
+
+  private _lay(img: Img, eye: Eye, slot: Slot, x: number, y: number, grow: number, shade?: Rgb) {
+    const [px, py] = [x - MID.x, MID.y - y];
+    // The stage's lit copy of the picture, when there is one.
+    const lit = `${img.texture.key}__vol`;
+    const frame = this._game.textures.exists(lit) ? this._game.textures.getFrame(lit) : img.frame;
+    this._quads.lay(
+      img,
+      {
+        x: eye.x + (px - eye.x) * slot.k,
+        y: eye.y + (py - eye.y) * slot.k,
+        z: slot.z,
+        wide: img.displayWidth * grow * slot.k,
+        tall: img.displayHeight * grow * slot.k,
+        rotation: img.rotation,
+        ...(shade && { shade }),
+      },
+      frame,
+    );
+    this.laid++;
+  }
+
+  private _stand(a: Actor, l: Life, e: Eased, eye: Eye, slot: Slot, aim: Aim | null): boolean {
+    const { img, body } = a;
+    const shy = (1 - (1 - POSE.behind) * l.back) * (1 - CROWD.smaller * e.crowd);
+    const tint = img.isTinted ? lightOf(img.tintTopLeft) : ([1, 1, 1] as const);
+    const b = this._batchOf(a);
+    const look =
+      a.lively && !a.flung ? bodyLook(l.vx, l.vy, l.ageS, l.phase) : { sx: 1, sy: 1, rot: 0 };
+    if (!b || !body) {
+      if (!a.target) return false;
+      const grow = (a.size / a.target.size) * shy;
+      this._lay(img, eye, slot, a.x + e.dx, a.y + e.dy, grow, shaded([1, 1, 1], e.crowd));
+      return true;
+    }
+    const p = poseFor(b.kind, poseIn(a, l, aim), l.yaw, body.face);
+    const size = a.size * slot.k * shy;
+    const wide = size * a.sx * look.sx;
+    const tall = size * a.sy * look.sy;
+    const x = a.x + e.dx - MID.x;
+    const y = MID.y - a.y - e.dy + p.rise * a.size;
+    const drawn = b.add({
       at: { x: eye.x + (x - eye.x) * slot.k, y: eye.y + (y - eye.y) * slot.k, z: slot.z },
       wide,
       tall,
       deep: Math.min(wide, tall) * p.deep,
       yaw: p.yaw,
       pitch: p.pitch,
-      roll: p.roll - img.rotation - body.rot,
+      roll: p.roll - img.rotation - look.rot,
       swing: p.swing,
-      splashed: t.state !== 'live',
+      face: body.face,
       solid: img.alpha,
-      tint: flung ? b.kind.wet : img.isTinted ? lightOf(img.tintTopLeft) : PLAIN,
+      tint: shaded(a.flung ? b.kind.wet : tint, e.crowd),
     });
+    if (drawn) this.shown++;
+    return drawn;
   }
 
   private _hide(): void {
-    for (const img of [...this._mine, ...this._covers()]) {
+    for (const img of this._mine) {
       if (!img.active || !img.visible) continue;
       img.setVisible(false);
       this._out.push(img);
     }
+    for (const { img, key, turn } of this._above) if (img.active) this._worn.put(img, key, turn);
   }
 
   private _unhide(): void {
+    this._worn.off();
     for (const img of this._out) if (img.active) img.setVisible(true);
     this._out.length = 0;
   }
@@ -226,8 +251,9 @@ export class Creatures3d {
     this._game.events.off(e.PRE_RENDER, this._hide, this);
     this._game.events.off(e.RENDER, this._unhide, this);
     this._unhide();
-    this._mine.length = 0;
+    this._mine.length = this._above.length = 0;
     this._quads.destroy();
+    this._portraits.destroy();
     for (const b of this._batches.values()) b.destroy();
     this._batches.clear();
     this._stage.remove(this._light);

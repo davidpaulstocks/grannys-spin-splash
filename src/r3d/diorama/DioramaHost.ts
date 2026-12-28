@@ -97,6 +97,7 @@ export class DioramaHost {
     return new Creatures3d(
       this._scene,
       layer.world,
+      layer.renderer,
       layer.sharp,
       () => this._in._field,
       () => this._covers?.pictures ?? [],

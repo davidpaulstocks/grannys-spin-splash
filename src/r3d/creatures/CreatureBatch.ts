@@ -1,6 +1,7 @@
 /** Everyone of one kind on the wall: two instanced draws, the bodies and their Ink. */
 
 import {
+  BufferGeometry,
   Euler,
   InstancedBufferAttribute,
   InstancedMesh,
@@ -12,13 +13,8 @@ import {
 } from 'three';
 
 import { inkShare, toonUniforms } from '../toon';
-import {
-  CREATURE_INK_PX,
-  MAX_OF_A_KIND,
-  ORDER,
-  type CreatureKind,
-  type Rgb,
-} from './creatures.data';
+import { FACES, type CreatureKind, type Face, type Rgb } from './cast.data';
+import { MAX_OF_A_KIND, ORDER } from './creatures.data';
 import { creatureBody, creatureInk } from './creatureMaterial';
 import type { CreatureShape } from './creatureShape';
 
@@ -32,10 +28,19 @@ export interface CreatureView {
   readonly pitch: number;
   readonly roll: number;
   readonly swing: number;
-  readonly splashed: boolean;
+  readonly face: Face;
   readonly solid: number;
-  /** What its colour is multiplied by. */
+  /** What its colour is multiplied by (`CAST_IN_GOLD`: it is gold all over). */
   readonly tint: Rgb;
+}
+
+export const CAST_IN_GOLD: Rgb = [-1, 0, 0];
+
+/** The model's own points under a batch's own instances: two batches may show one model. */
+function share(g: BufferGeometry): BufferGeometry {
+  const own = new BufferGeometry().setIndex(g.getIndex());
+  for (const [name, a] of Object.entries(g.attributes)) own.setAttribute(name, a);
+  return own;
 }
 
 export class CreatureBatch {
@@ -58,24 +63,24 @@ export class CreatureBatch {
     readonly kind: CreatureKind,
     shape: CreatureShape,
     private readonly _scene: Scene,
-    private readonly _sharp: boolean,
+    sharp: boolean,
   ) {
-    for (const g of [shape.body, shape.ink])
-      g.setAttribute('aMood', this._mood).setAttribute('aWet', this._wet);
     const make = (g: CreatureShape['body'], m: Material, order: number): InstancedMesh => {
-      const mesh = new InstancedMesh(g, m, MAX_OF_A_KIND);
+      const own = share(g).setAttribute('aMood', this._mood).setAttribute('aWet', this._wet);
+      const mesh = new InstancedMesh(own, m, MAX_OF_A_KIND);
       mesh.count = 0;
       mesh.frustumCulled = false;
       mesh.renderOrder = order;
       _scene.add(mesh);
       return mesh;
     };
-    this._body = make(shape.body, creatureBody(this._uni, kind.look, !_sharp), ORDER.body);
-    this._ink = make(shape.ink, creatureInk(this._uni, !_sharp), ORDER.ink);
+    this._body = make(shape.body, creatureBody(this._uni, kind.look, !sharp), ORDER.body);
+    this._ink = make(shape.ink, creatureInk(this._uni, !sharp), ORDER.ink);
   }
 
-  begin(view: { readonly width: number; readonly height: number }): void {
-    inkShare(this._uni, this._sharp ? CREATURE_INK_PX.near : CREATURE_INK_PX.low, view);
+  /** `ink`: how wide the line is, in the view's own px. */
+  begin(view: { readonly width: number; readonly height: number }, ink: number): void {
+    inkShare(this._uni, ink, view);
     this._n = 0;
   }
 
@@ -95,7 +100,7 @@ export class CreatureBatch {
     const i = this._n++;
     this._body.setMatrixAt(i, this._m);
     this._ink.setMatrixAt(i, this._m);
-    this._mood.setXYZ(i, v.swing, v.splashed ? 1 : 0, v.solid);
+    this._mood.setXYZ(i, v.swing, FACES[v.face], v.solid);
     this._wet.setXYZ(i, ...v.tint);
     return true;
   }

@@ -3,7 +3,7 @@
 import { BufferAttribute, type BufferGeometry } from 'three';
 
 import type { ModelShape } from '../models/readModel';
-import type { CreatureKind, Limb } from './creatures.data';
+import type { CreatureKind, Limb } from './cast.data';
 
 export interface CreatureShape {
   readonly body: BufferGeometry;
@@ -11,9 +11,12 @@ export interface CreatureShape {
 }
 
 const AXIS = { x: 0, y: 1, z: 2 } as const;
-/** `aFace`: always there, only while happy, only once splashed. */
-const faceOf = (part: string): number =>
-  part.startsWith('ok_') ? 1 : part.startsWith('hit_') ? 2 : 0;
+/** Which faces a part shows with: 0 all of them, 1 to 4 its own only (`FACES`, and one), 5 all but the sad one. */
+const SHOWN = { ok_: 1, hit_: 2, sad_: 3, wind_: 4, nosad_: 5 } as const;
+export function faceOf(part: string): number {
+  for (const [name, n] of Object.entries(SHOWN)) if (part.startsWith(name)) return n;
+  return 0;
+}
 
 export function asCreature(kind: CreatureKind, shape: ModelShape): CreatureShape {
   const n = shape.body.getAttribute('position').count;

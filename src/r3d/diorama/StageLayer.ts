@@ -58,6 +58,11 @@ export class StageLayer {
     return this._sharp;
   }
 
+  /** The stage's own renderer: the creatures' portraits are baked on it. */
+  get renderer(): WebGLRenderer {
+    return this._gl;
+  }
+
   /** Stands the stage up for a view of this shape. */
   build(s: Stage): number {
     this._still.geometry.dispose();

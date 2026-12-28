@@ -7,15 +7,17 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import {
   CREATURES,
-  POSE,
-  SLOT,
   creaturePath,
   type CreatureId,
   type CreatureKind,
-} from '../../src/r3d/creatures/creatures.data';
+} from '../../src/r3d/creatures/cast.data';
+import { CROWD, POSE, SLOT } from '../../src/r3d/creatures/creatures.data';
 import { creaturesAsked, creaturesGone } from '../../src/r3d/creatures/creaturesFlag';
 import { poseFor, slotsFor, yawFor, type PoseIn } from '../../src/r3d/creatures/creaturePose';
-import { asCreature } from '../../src/r3d/creatures/creatureShape';
+import { asCreature, faceOf } from '../../src/r3d/creatures/creatureShape';
+import { easeCrowd, inkFor } from '../../src/r3d/creatures/crowd';
+import { readKey } from '../../src/r3d/creatures/pictures';
+import { portraitFrame } from '../../src/r3d/creatures/portraitRules';
 import { readModel } from '../../src/r3d/models/readModel';
 
 const IDS = Object.keys(CREATURES) as CreatureId[];
@@ -31,7 +33,9 @@ describe.each(IDS)('the %s', (id) => {
 
   it('is within its budget', () => {
     expect(statSync(file(id)).size).toBeLessThanOrEqual(60 * 1024);
-    expect(triangles(read(id).body)).toBeLessThanOrEqual(1500);
+    expect(triangles(read(id).body)).toBeLessThanOrEqual(
+      /^(singer_|crow_bar|crow_cage|moth_squad)/.test(id) ? 3600 : 1500,
+    );
   });
 
   it('fills its painting and no more, round the middle', () => {
@@ -123,4 +127,73 @@ describe('the depth slots', () => {
   it('show everything exactly where and as large as on the play plane', () => {
     for (const s of slots) expect(s.k / (1 - s.z / eye)).toBeCloseTo(1, 9);
   });
+});
+
+describe('which model a picture stands for', () => {
+  it('reads the visitors, the singers, the villain and the golden copies', () => {
+    expect(readKey('visitor_cat')).toEqual({ id: 'cat', face: 'ok', gold: false });
+    expect(readKey('carn_reg_dust_bunny_flung')?.face).toBe('hit');
+    expect(readKey('carn_leader_garden')).toMatchObject({ id: 'singer_garden', face: 'ok' });
+    expect(readKey('carn_leader_sad_garden')?.face).toBe('sad');
+    expect(readKey('visitor_crow_bar_windup')).toMatchObject({ id: 'crow_bar', face: 'wind' });
+    expect(readKey('visitor_crow_bar_defeated')?.face).toBe('sad');
+    expect(readKey('bm-balloon')?.id).toBe('bm_balloon');
+    expect(readKey('golden_painted_pigeon')).toMatchObject({ id: 'pigeon', gold: true });
+    expect(readKey('golden:visitor_cat:__BASE')).toMatchObject({ id: 'cat', gold: true });
+  });
+
+  it('leaves every other picture alone', () => {
+    for (const k of [
+      'carn_leader_office',
+      'visitor_cupcake',
+      'carn_halo',
+      'visitor_crow_bar_x',
+      '',
+    ])
+      expect(readKey(k)).toBeNull();
+  });
+
+  it('knows which faces a part shows with', () => {
+    expect(['body', 'ok_a', 'hit_a', 'sad_a', 'wind_a', 'nosad_a'].map(faceOf)).toEqual([
+      0, 1, 2, 3, 4, 5,
+    ]);
+  });
+});
+
+describe('a bunch', () => {
+  const at = (x: number, y: number) => ({ x, y, size: 100 });
+
+  it('leaves the front one and the loners be, and eases the rest a little aside', () => {
+    const [front, back, far] = easeCrowd([at(0, 0), at(30, 0), at(500, 0)]);
+    expect(front).toEqual({ crowd: 0, dx: 0, dy: 0 });
+    expect(far?.crowd).toBe(0);
+    expect(back?.dx).toBeGreaterThan(0);
+    expect(back?.dx).toBeLessThanOrEqual(100 * CROWD.aside + 1e-9);
+  });
+
+  it('eases smoothly to nothing at its reach', () => {
+    const just = easeCrowd([at(0, 0), at(100 * CROWD.near - 0.01, 0)])[1];
+    expect(just?.crowd).toBeLessThan(0.001);
+    expect(just?.dx).toBeLessThan(0.01);
+  });
+
+  it('thins the Ink as it grows', () => {
+    expect(inkFor(1, true)).toBeGreaterThan(inkFor(30, true));
+    expect(inkFor(1, false)).toBe(inkFor(30, false));
+  });
+});
+
+describe('the villain', () => {
+  it('raises his arms to throw and lets them hang when hurt and beaten', () => {
+    const swing = (face: 'ok' | 'wind' | 'hit' | 'sad') =>
+      poseFor(CREATURES.crow_bar, still, 0, face).swing;
+    expect(swing('wind')).toBeGreaterThan(swing('ok') + 1);
+    expect(swing('hit')).toBeLessThan(swing('ok') - 1);
+    expect(swing('sad')).toBeLessThan(swing('hit'));
+  });
+});
+
+it('a baked turn goes there and back over all its pictures', () => {
+  const seen = new Set(Array.from({ length: 200 }, (_, i) => portraitFrame(i * 40, 0)));
+  expect([...seen].sort()).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
 });

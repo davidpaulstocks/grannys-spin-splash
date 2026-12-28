@@ -1,0 +1,71 @@
+/** What the stage remembers of each creature from frame to frame: how it has been moving, which way it is turned, how long it has been in flight. */
+
+import type { CreatureKind } from './cast.data';
+import { yawFor, type PoseIn } from './creaturePose';
+import { POSE } from './creatures.data';
+
+export interface Life {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  ageS: number;
+  yaw: number;
+  flungS: number;
+  /** 0 before the bushes, 1 behind them, eased. */
+  back: number;
+  /** 0 to 1, its own: a crowd is never in step. */
+  phase: number;
+}
+
+export interface Seen {
+  readonly x: number;
+  readonly y: number;
+  readonly squash: number;
+  readonly flung: boolean;
+  readonly behind: boolean;
+}
+
+export interface Aim {
+  readonly aimX: number;
+  readonly aimY: number;
+}
+
+const FOLLOW_MS = 110;
+
+export function poseIn(s: Seen, l: Life, aim: Aim | null): PoseIn {
+  return {
+    vx: l.vx,
+    vy: l.vy,
+    ageS: l.ageS,
+    phase: l.phase,
+    aim: aim ? { x: aim.aimX - s.x, y: aim.aimY - s.y } : null,
+    squash: s.squash,
+    flungS: l.flungS,
+  };
+}
+
+export function newLife(s: Seen, phase: number): Life {
+  const back = s.behind ? 1 : 0;
+  return { x: s.x, y: s.y, vx: 0, vy: 0, ageS: 0, yaw: Number.NaN, flungS: 0, back, phase };
+}
+
+/** One frame on. `kind` is null for a picture with no model: it has no way to face. */
+export function live(l: Life, s: Seen, kind: CreatureKind | null, aim: Aim | null, dt: number) {
+  if (dt > 0) {
+    const k = 1 - Math.exp((-dt * 1000) / FOLLOW_MS);
+    const ease = 1 - Math.exp((-dt * 1000) / POSE.easeMs);
+    l.vx += ((s.x - l.x) / dt - l.vx) * k;
+    l.vy += ((s.y - l.y) / dt - l.vy) * k;
+    l.ageS += dt;
+    l.back += ((s.behind ? 1 : 0) - l.back) * ease;
+    if (s.flung) l.flungS += dt;
+    else if (kind) {
+      const want = yawFor(kind, poseIn(s, l, aim));
+      l.yaw = Number.isNaN(l.yaw) ? want : l.yaw + (want - l.yaw) * ease;
+    }
+  }
+  if (Number.isNaN(l.yaw)) l.yaw = 0;
+  l.x = s.x;
+  l.y = s.y;
+}

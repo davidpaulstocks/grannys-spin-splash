@@ -1,0 +1,51 @@
+/** Which model stands in for a picture, by the picture's key alone (pure, unit-tested). */
+
+import { CREATURES, type CreatureId, type Face } from './cast.data';
+
+export interface Body {
+  readonly id: CreatureId;
+  readonly face: Face;
+  readonly gold: boolean;
+}
+
+const BOSS_FACE: Readonly<Record<string, Face>> = {
+  idle: 'ok',
+  laugh: 'ok',
+  windup: 'wind',
+  hurt: 'hit',
+  defeated: 'sad',
+};
+
+const known = (id: string): id is CreatureId => Object.hasOwn(CREATURES, id);
+const body = (id: string, face: Face = 'ok'): Body | null =>
+  known(id) ? { id, face, gold: false } : null;
+
+/** Reads a texture key: a visitor's, a regular's, a singer's (weeping or not), the villain's four poses, the parade balloon's, or a golden copy of one. */
+export function readKey(key: string): Body | null {
+  const gold = /^golden(?::(.+):[^:]*|_painted_(.+))$/.exec(key);
+  if (gold) {
+    const of = gold[1] ? readKey(gold[1]) : body(gold[2] ?? '');
+    return of && { ...of, gold: true };
+  }
+  if (key === 'bm-balloon') return body('bm_balloon');
+  const leader = /^carn_leader_(sad_)?(.+)$/.exec(key);
+  if (leader) return body(`singer_${leader[2] ?? ''}`, leader[1] ? 'sad' : 'ok');
+  const own = /^(?:visitor|carn_reg)_(.+?)(_flung)?$/.exec(key);
+  if (!own) return null;
+  const id = own[1] ?? '';
+  const villain = /^(crow_bar)_(\w+)$/.exec(id);
+  if (villain) {
+    const face = BOSS_FACE[villain[2] ?? ''];
+    return face ? body('crow_bar', face) : null;
+  }
+  return body(id, own[2] ? 'hit' : 'ok');
+}
+
+const read = new Map<string, Body | null>();
+
+/** `readKey`, remembered: it is asked of every picture in the scene, every frame. */
+export function bodyOf(key: string): Body | null {
+  let b = read.get(key);
+  if (b === undefined) read.set(key, (b = readKey(key)));
+  return b;
+}
