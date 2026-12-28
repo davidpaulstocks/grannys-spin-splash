@@ -71,11 +71,27 @@ Modelled by hand-written Blender 5.2.2 scripts after the game's own pictures of 
 | file | made from | triangles | bytes | sha256 (first 16) |
 |---|---|---|---|---|
 | ball_of_wool.glb | `tools/r3d/models/c_ball_of_wool.py`, kit `creature.py` | 1490 | 23400 | a8ef6946ce1f9d7a |
+| balloon_dog.glb | `tools/r3d/models/c_balloon_dog.py`, kit `creature.py` | 1496 | 25628 | 11b4e023067a0bc9 |
 | balloons.glb | `tools/r3d/models/c_balloons.py`, kit `creature.py` | 1410 | 10840 | 3720d0b7e48ee66f |
+| bananas.glb | `tools/r3d/models/c_bananas.py`, kit `creature.py` | 620 | 7820 | 047312cee0e7c26e |
+| bm_balloon.glb | `tools/r3d/models/c_bm_balloon.py`, kit `creature.py` | 868 | 8064 | e02cfc961dc57ac6 |
 | bumblebee.glb | `tools/r3d/models/c_bumblebee.py`, kit `creature.py` | 1438 | 20188 | 600e6ce2bcd12a2e |
 | cat.glb | `tools/r3d/models/c_cat.py`, kit `creature.py` | 1274 | 18176 | fd2e8bbb07eb16c2 |
-| dust_bunny.glb | `tools/r3d/models/c_dust_bunny.py`, kit `creature.py` | 1494 | 25468 | e8a1e559ebda1b50 |
+| crow_bar.glb | `tools/r3d/models/c_crow_bar.py`, kit `creature.py` | 2975 | 43140 | 0dfda6c12eef0edf |
+| crow_cage.glb | `tools/r3d/models/c_crow_cage.py`, kit `creature.py`, `crow.py` | 2038 | 18572 | 5eef306b16ecd3b7 |
+| crow_dive.glb | `tools/r3d/models/c_crow_dive.py`, kit `creature.py`, `crow.py` | 1466 | 15348 | 7a8e271dd2ea718d |
+| dust_bunny.glb | `tools/r3d/models/c_dust_bunny.py`, kit `creature.py` | 1494 | 25324 | 08886b4270bfaa4c |
 | gnome.glb | `tools/r3d/models/c_gnome.py`, kit `creature.py` | 1482 | 19968 | 4c7ff156bdd8ffbd |
+| moth_squad.glb | `tools/r3d/models/c_moth_squad.py`, kit `creature.py` | 2830 | 26396 | 46c1d56f2a19e6e4 |
+| pigeon.glb | `tools/r3d/models/c_pigeon.py`, kit `creature.py` | 1496 | 22124 | a478dedb8d148bc9 |
 | rubber_duck.glb | `tools/r3d/models/c_rubber_duck.py`, kit `creature.py` | 1286 | 14188 | d263da7435f10a50 |
 | seagull.glb | `tools/r3d/models/c_seagull.py`, kit `creature.py` | 1322 | 18912 | b9e20a3df8c3f335 |
+| singer_beach.glb | `tools/r3d/models/c_singer_beach.py`, kit `creature.py`, `singer.py` | 3040 | 32612 | 71c6fc8b6b2434d9 |
+| singer_castle.glb | `tools/r3d/models/c_singer_castle.py`, kit `creature.py`, `singer.py` | 3066 | 32760 | 5ea3c9ad4ab49072 |
+| singer_disco.glb | `tools/r3d/models/c_singer_disco.py`, kit `creature.py`, `singer.py` | 2800 | 29264 | f21949919bc27ed8 |
+| singer_funfair.glb | `tools/r3d/models/c_singer_funfair.py`, kit `creature.py`, `singer.py` | 3368 | 35044 | f419a64e7863416b |
+| singer_garden.glb | `tools/r3d/models/c_singer_garden.py`, kit `creature.py`, `singer.py` | 3378 | 32112 | 7d4f612f64bbc4f7 |
+| singer_haunted.glb | `tools/r3d/models/c_singer_haunted.py`, kit `creature.py`, `singer.py` | 2962 | 33696 | 416eca5d627e2ee8 |
+| singer_jungle.glb | `tools/r3d/models/c_singer_jungle.py`, kit `creature.py`, `singer.py` | 2952 | 29140 | 2d8bbd441ac2edfa |
+| singer_kitchen.glb | `tools/r3d/models/c_singer_kitchen.py`, kit `creature.py`, `singer.py` | 2804 | 31440 | 84b5384e6efeb8f1 |
 | sock_puppet.glb | `tools/r3d/models/c_sock_puppet.py`, kit `creature.py` | 1332 | 16768 | 4627cde04b2783b1 |

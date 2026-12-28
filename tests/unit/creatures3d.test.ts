@@ -11,7 +11,7 @@ import {
   type CreatureId,
   type CreatureKind,
 } from '../../src/r3d/creatures/cast.data';
-import { CROWD, POSE, SLOT } from '../../src/r3d/creatures/creatures.data';
+import { CROWD, POSE, SLOT, SLOT_FAR } from '../../src/r3d/creatures/creatures.data';
 import { creaturesAsked, creaturesGone } from '../../src/r3d/creatures/creaturesFlag';
 import { poseFor, slotsFor, yawFor, type PoseIn } from '../../src/r3d/creatures/creaturePose';
 import { asCreature, faceOf } from '../../src/r3d/creatures/creatureShape';
@@ -126,6 +126,13 @@ describe('the depth slots', () => {
 
   it('show everything exactly where and as large as on the play plane', () => {
     for (const s of slots) expect(s.k / (1 - s.z / eye)).toBeCloseTo(1, 9);
+  });
+
+  it('keep a long line inside the lens, showing it the same', () => {
+    const long = slotsFor(new Array<number>(30).fill(140), eye);
+    expect(long.at(-1)?.k).toBeCloseTo(SLOT_FAR, 9);
+    for (const s of long) expect(s.k / (1 - s.z / eye)).toBeCloseTo(1, 9);
+    expect(long[0]?.z).toBeLessThan(eye * 0.95);
   });
 });
 

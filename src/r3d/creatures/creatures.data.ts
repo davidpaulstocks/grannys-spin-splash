@@ -49,6 +49,8 @@ export const CROWD = {
 
 /** How deep a creature's own slot is, as a share of its size: nothing in one slot can cut into another. */
 export const SLOT = 1.15;
+/** The furthest a slot may stand, in distances from the eye to the play plane. */
+export const SLOT_FAR = 1.5;
 
 /** Drawn between the shadows and nothing: bodies, their Ink, then the bush and the tree over what is behind them. */
 export const ORDER = { body: 3, ink: 4, cover: 5 } as const;

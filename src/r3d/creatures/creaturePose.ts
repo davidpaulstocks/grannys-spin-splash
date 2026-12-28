@@ -1,7 +1,7 @@
 /** How a modelled creature holds itself this frame (pure, unit-tested): which way it faces, how it bobs, rocks from a hit and tumbles away. */
 
 import type { CreatureKind, Face } from './cast.data';
-import { POSE, SLOT } from './creatures.data';
+import { POSE, SLOT, SLOT_FAR } from './creatures.data';
 
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
 
@@ -82,7 +82,7 @@ export function slotsFor(
   eyeZ: number,
 ): readonly { z: number; k: number }[] {
   let z = 0;
-  return sizes.map((size) => {
+  const line = sizes.map((size) => {
     // Half its depth before it and half behind, both as large as the scaling makes them.
     const half = (size * SLOT) / 2;
     const at = (z - half) / (1 - half / eyeZ);
@@ -90,4 +90,8 @@ export function slotsFor(
     z = at - half * k;
     return { z: at, k };
   });
+  // A long line is drawn up toward the eye as one: it still shows the same, and its last stays inside the lens.
+  const last = line.at(-1)?.k ?? 1;
+  const c = Math.min(1, SLOT_FAR / last);
+  return line.map((s) => ({ z: eyeZ - c * (eyeZ - s.z), k: c * s.k }));
 }
