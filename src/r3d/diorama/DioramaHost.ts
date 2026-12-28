@@ -17,6 +17,8 @@ import { MID, eyeDistance } from '../project';
 import { LAYER } from '../r3d.data';
 import { R3dPerf, SlowWatch } from '../r3dPerf';
 import { deviceSays, sharpWanted } from '../sharpness';
+import { Creatures3d } from '../creatures/Creatures3d';
+import { creaturesAsked, creaturesGone } from '../creatures/creaturesFlag';
 import { ActorDress } from './ActorDress';
 import { EYE, STAGE_LAYER } from './diorama.data';
 import { dioramaGone } from './dioramaFlag';
@@ -40,6 +42,7 @@ export class DioramaHost {
   private _dress: ActorDress | null = null;
   private _stage: Stage | null = null;
   private _covers: Occluders | null = null;
+  private _cast: Creatures3d | null = null;
   private _shape = '';
   private _slide = { x: 0, y: 0 };
   private _ageS = 0;
@@ -63,9 +66,11 @@ export class DioramaHost {
           a,
           sharpWanted(LOW_POWER, deviceSays()),
           () => this._leave('context lost'),
+          creaturesAsked(),
         );
         this._dress = new ActorDress(_scene, this._layer, () => this._in._field);
         this._covers = occludersFor(_scene);
+        if (creaturesAsked()) this._cast = this._stand(this._layer);
         this._glows(true);
         this._watch();
       },
@@ -79,6 +84,27 @@ export class DioramaHost {
 
   private get _in(): Inside {
     return this._scene as unknown as Inside;
+  }
+
+  /** The modelled creatures (`?creatures3d=1`). */
+  private _stand(layer: StageLayer): Creatures3d {
+    return new Creatures3d(
+      this._scene,
+      layer.world,
+      layer.sharp,
+      () => this._in._field,
+      () => this._covers?.pictures ?? [],
+      () => layer.warm(),
+    );
+  }
+
+  /** Back to the stickers: the first thing a slow device gives up. False when they are already. */
+  private _unstand(why: string): boolean {
+    if (!this._cast) return false;
+    creaturesGone(why);
+    this._cast.destroy();
+    this._cast = null;
+    return true;
   }
 
   private _watch(): void {
@@ -116,6 +142,7 @@ export class DioramaHost {
     }
     this.perf.frame(performance.now() - t0);
     if (!this.perf.watch.frame(this._scene.game.loop.rawDelta)) return;
+    if (this._unstand('slow')) return this._watch();
     if (!layer.soften()) return this._leave('slow');
     this._shape = '';
     this._watch();
@@ -145,6 +172,7 @@ export class DioramaHost {
     aimStage(layer.camera, this._stage, seenBy(this._scene.cameras.main), dollyNow(), this._slide);
     this._covers?.step(this._stage, layer.camera.position, dt);
     this._dress?.step(this._stage, dt);
+    this._cast?.step(layer.camera.position, f ?? null, dt);
     const { calls, triangles } = layer.render();
     this.perf.drew(calls, triangles);
     this._hideBackdrop(dt);
@@ -185,10 +213,11 @@ export class DioramaHost {
     this._giveBack();
     this._giveFill();
     if (this._layer) this._glows(false);
+    this._cast?.destroy();
     this._covers?.destroy();
     this._dress?.destroy();
     this._layer?.destroy();
-    this._layer = this._dress = this._covers = null;
+    this._layer = this._dress = this._covers = this._cast = null;
   }
 }
 

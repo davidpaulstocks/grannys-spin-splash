@@ -41,6 +41,11 @@ export class CoverFlats {
     return this._flats.length > 0;
   }
 
+  /** The covers' own pictures (the modelled creatures draw them on the stage instead). */
+  get pictures(): readonly Phaser.GameObjects.Image[] {
+    return this._flats.map((f) => f.img);
+  }
+
   private _put(): void {
     const s = this._scene;
     if (this._over || this.ready || !s.textures.exists(KEY)) return;

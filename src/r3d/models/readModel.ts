@@ -28,6 +28,14 @@ export interface ModelShape {
   readonly ink: BufferGeometry;
   /** The named empties: `muzzle`, `grip`, `grip_l`, `grip_r`, and `tie_l`, `tie_r` where a band is tied. */
   readonly points: ReadonlyMap<string, P3>;
+  /** Which vertices belong to which named part (a creature's ears and wings move by themselves). */
+  readonly parts: readonly ModelPart[];
+}
+
+export interface ModelPart {
+  readonly name: string;
+  readonly first: number;
+  readonly count: number;
 }
 
 interface Packed {
@@ -95,6 +103,7 @@ export function readModel(file: ArrayBuffer, decoder: Decoder): ModelShape {
   const inked: number[] = [];
   const plain: number[] = [];
   const points = new Map<string, P3>();
+  const parts: ModelPart[] = [];
   let first = 0;
   for (const node of json.nodes) {
     const mesh = node.mesh === undefined ? undefined : json.meshes[node.mesh];
@@ -106,7 +115,9 @@ export function readModel(file: ArrayBuffer, decoder: Decoder): ModelShape {
     for (const p of mesh.primitives) {
       const list = p.extras.ink ? inked : plain;
       for (const i of unpack(p.indices).data) list.push(i + first);
-      first += rows(p.attributes.POSITION, node.scale?.[0] ?? 1, position);
+      const count = rows(p.attributes.POSITION, node.scale?.[0] ?? 1, position);
+      parts.push({ name: node.name, first, count });
+      first += count;
       rows(p.attributes.NORMAL, 1, normal);
       rows(p.attributes.COLOR_0, 1, colour);
     }
@@ -121,5 +132,5 @@ export function readModel(file: ArrayBuffer, decoder: Decoder): ModelShape {
   ink.setAttribute('position', body.getAttribute('position'));
   ink.setAttribute('normal', body.getAttribute('normal'));
   ink.setIndex(inked);
-  return { body, ink, points };
+  return { body, ink, points, parts };
 }

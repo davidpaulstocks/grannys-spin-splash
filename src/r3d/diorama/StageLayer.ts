@@ -11,7 +11,7 @@ import { Builder, blob, stageGeometry } from './stageMesh';
 
 export class StageLayer {
   readonly camera = new PerspectiveCamera();
-  private readonly _scene = new Scene();
+  readonly world = new Scene();
   private readonly _canvas = document.createElement('canvas');
   private readonly _gl: WebGLRenderer;
   private readonly _paint: ShaderMaterial;
@@ -25,6 +25,8 @@ export class StageLayer {
     private readonly _art: StageArt,
     private _sharp: boolean,
     onLost: () => void,
+    /** Bodies stand on the stage as well as flats: it needs a depth of its own. */
+    solid = false,
   ) {
     const c = this._canvas.style;
     c.position = 'fixed';
@@ -34,7 +36,7 @@ export class StageLayer {
       canvas: this._canvas,
       alpha: false,
       antialias: _sharp,
-      depth: false,
+      depth: solid,
     });
     this._gl.setClearColor(0xbfe6f5, 1);
     this._canvas.addEventListener('webglcontextlost', onLost);
@@ -45,7 +47,7 @@ export class StageLayer {
     this._drops = new Mesh(b.done(), this._paint);
     for (const m of [this._still, this._drops]) {
       m.frustumCulled = false;
-      this._scene.add(m);
+      this.world.add(m);
     }
     this._drops.renderOrder = 1;
     document.body.appendChild(this._canvas);
@@ -108,8 +110,13 @@ export class StageLayer {
     this._drops.visible = this._drop > 0;
   }
 
+  /** Makes the shaders of what is in the world now, before any of it is seen. */
+  warm(): void {
+    void this._gl.compileAsync(this.world, this.camera);
+  }
+
   render(): { calls: number; triangles: number } {
-    this._gl.render(this._scene, this.camera);
+    this._gl.render(this.world, this.camera);
     return { calls: this._gl.info.render.calls, triangles: this._gl.info.render.triangles };
   }
 
