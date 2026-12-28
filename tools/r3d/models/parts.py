@@ -7,7 +7,7 @@ src/r3d/launcher/moves.data.ts. The shot is drawn after `m.ammo()`, 100 px to it
 import json
 
 from common import *  # noqa: F401,F403
-from common import Model, finish
+from common import Model, Vector, finish
 from kit import *  # noqa: F401,F403
 
 PAPER = '#fbf8ec'
@@ -191,7 +191,23 @@ class Kit(Model):
     def cone(self, a, b, r, colour, sides=8):
         """A spike from `a` (its foot, radius r) to the point `b`."""
         (x0, y0, z0), (x1, y1, z1) = a, b
+        if sides <= 4:
+            self.spike(a, b, r, colour, sides)
+            return
         self.tube([(*a, r), (x0 + (x1 - x0) * 0.5, y0 + (y1 - y0) * 0.5, z0 + (z1 - z0) * 0.5, r * 0.55), (*b, r * 0.1)], colour, sides)
+
+    def spike(self, a, b, r, colour, sides=4, belly=0.0):
+        """The cheapest spike: flat-sided, straight from `a` to its point. `belly`: a crystal, widest that share of the way along."""
+        p, q = Vector(a), Vector(b)
+        d = (q - p).normalized()
+        u = d.cross(Vector((0, 0, 1)) if abs(d.z) < 0.9 else Vector((1, 0, 0))).normalized()
+        v = d.cross(u)
+        def ring(at, k):  # noqa: E306
+            return [tuple(at + u * math.cos(TAU * j / sides) * k + v * math.sin(TAU * j / sides) * k) for j in range(sides)]
+        rows = [[tuple(p)], ring(p, r)]
+        if belly:
+            rows = [[tuple(p)], ring(p, r * 0.7), ring(p + (q - p) * belly, r)]
+        self.rings([*rows, [tuple(q)]], colour)
 
     def fork(self, pts, colour, sides=9, n=8, bands=(), band=GOLD, tip=None):
         """A sling's two arms along `pts` of the left one (x, y, z, r), foot last; `bands` of (y, how tall, radius) round them."""
@@ -224,6 +240,25 @@ class Kit(Model):
         r1 = r if r1 is None else r1
         self.tube([(x0 + math.sin(TAU * i / per) * (r + (r1 - r) * i / n), y0 + (y1 - y0) * i / n, cz + math.cos(TAU * i / per) * (r + (r1 - r) * i / n), wire)
                    for i in range(n + 1)], colour, sides)
+
+    def flame(self, at, tall, wide, colours=('#f0562a', '#f8a23a', '#ffe07a'), lean=0.0, down=False):
+        """A lick of fire standing on `at` (hanging from it if `down`): tongues of each colour, one before the other."""
+        x, y, z = at
+        way = 1 if down else -1
+        for k, c in enumerate(colours):
+            h, w = tall * (1 - k * 0.27), wide * (1 - k * 0.3)
+            self.leaf([(x, y - way * w * 0.2, z + k * wide * 0.34), (x + lean * 0.2, y + way * h * 0.4, z + k * wide * 0.4), (x + lean, y + way * h, z + k * wide * 0.2)], w, c)
+
+    def orbit(self, at, r, wire, colour, tilt, lean=0.0, n=18, sides=5, flat=1.0):
+        """A ring round something, tipped to the eye by `tilt` degrees and leaned by `lean` on the picture."""
+        x, y, z = at
+        t, q = math.radians(tilt), math.radians(lean)
+        pts = []
+        for k in range(n):
+            a = TAU * k / n
+            px, py, pz = math.sin(a) * r, math.cos(a) * r * math.sin(t), math.cos(a) * r * math.cos(t)
+            pts.append((x + px * math.cos(q) - py * math.sin(q), y + px * math.sin(q) + py * math.cos(q), z + pz, wire))
+        self.tube(pts, colour, sides, flat, True)
 
     # -- shots -----------------------------------------------------------------------------------
     # A shot may have 600 triangles: ball(segs, rows) is 2 * segs * (rows - 1), an eye about 100.

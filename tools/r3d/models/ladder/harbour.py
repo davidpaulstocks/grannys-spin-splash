@@ -28,7 +28,6 @@ def stretch_blue_blaster(m):
         m.tube([(X(cx - 46), 62, 0, 7), (X(cx - 104), 66, 0, 7), (X(cx - 158), 96, 0, 6)], cop_dk, 6)
         m.lathe(X(cx - 169), [(66, 0), (66, 14), (76, 15), (78, 11), (84, 13), (90, 11), (96, 13), (100, 11), (104, 14), (108, 0)], lambda i, j: cop if i < 2 or i > 7 else blue, 9)
     m.both(limb)
-    m.moving('spinz_b', cx + 44, 344, 44)
     m.disc_wheel((cx + 44, 344, 44), 23, 9, cop, cop_dk, 8)
     m.moving('crank', cx, 304, 44)
     m.disc_wheel((cx, 304, 46), 42, 11, cop, cop_dk, 11)
@@ -59,7 +58,7 @@ def castle_cannon(m):
     m.lathe(cx, [(212, 0), (222, 50), (212, 52), (212, 66), (246, 66), (258, 56), (258, 0)], lambda i, j: stone_dk if i < 1 else brick(i, j), 18)
     for k in range(9):
         a = TAU * k / 9
-        m.box((cx + math.sin(a) * 59, 204, math.cos(a) * 59), (24, 22, 15), stone if k % 2 else stone_lt, 2.5, (0, -math.degrees(a) if False else math.degrees(a), 0))
+        m.box((cx + math.sin(a) * 59, 204, math.cos(a) * 59), (24, 22, 15), stone if k % 2 else stone_lt, 2.5, (0, math.degrees(a), 0))
     m.lathe(cx, [(326, 0), (326, 36), (350, 32), (372, 30), (394, 30), (406, 38), (440, 40), (440, 0)], brick, 14)
     m.plate([(cx - 13, 322, 52), (cx - 13, 298, 55), (cx, 286, 57), (cx + 13, 298, 55), (cx + 13, 322, 52)], 9, WOOD, 2)
     m.studs([(cx + 6, 308, 56)], 3)

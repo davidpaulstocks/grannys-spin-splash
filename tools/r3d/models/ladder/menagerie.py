@@ -271,12 +271,12 @@ def cactus_cannon(m):
     m.part('body')
     m.bars(376, 118, 11, 54)
     m.ammo()
-    m.ball((0, 6, 0), (80, 88, 80), lambda i, j: green if j % 2 else '#94cb58', 14, 8)
+    m.ball((0, 6, 0), (80, 88, 80), lambda i, j: green if j % 2 else '#94cb58', 12, 7)
     for k in range(10):
         a, y = TAU * k / 10, (k % 3 - 1) * 40 + 6
         r = 80 * math.sqrt(1 - ((y - 6) / 88) ** 2)
         m.cone((math.sin(a) * r, y, math.cos(a) * r), (math.sin(a) * (r + 26), y, math.cos(a) * (r + 26)), 7, CREAM, 4)
-    m.flower((10, -92, 0), 36, PINK, GOLD, 5)
+    m.flower((10, -92, 0), 36, PINK, GOLD, 3)
     m.eye((-22, 0, 72), 16)
     m.eye((22, 0, 72), 16)
 
