@@ -31,6 +31,7 @@ import { SHOT } from './skill/skill.data';
 import { ReloadGate } from './skill/ReloadGate';
 import { LOB, type Shot } from './skill/shotRules';
 import { placeOf, withShot } from './impact/hitFreeze';
+import { depthFire } from './depthfire/DepthFire';
 
 export type { Bolt, FireHost, Hittable, ShotOptions };
 
@@ -190,6 +191,7 @@ export class CarnivalFire {
     bolt.hits.clear();
     bolt.trailAcc = 0;
     bolt.seated = takePouch(now);
+    depthFire.live?.launch(bolt, this.launcher, this._shots, this._host.hittables());
     const aim = { x: ax, y: ay, off: o.angleOffset ?? 0 };
     if (!holdBolt(bolt, now, this._host.shotHold?.() ?? 0, aim)) this._look.launch(bolt, now);
     this._shots++;
