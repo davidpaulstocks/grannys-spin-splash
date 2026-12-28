@@ -13,6 +13,7 @@ import { RUSH_ALIVE_MARKS_S, RUSH_ON } from './rush.data';
 import { rushArm } from './rushArm';
 import { RushDirector } from './RushDirector';
 import { rushAlive } from './rushFunnel';
+import { holdOn } from '../hold/holdState';
 import { calmShooters } from '../shooters/shooterCalm';
 import { marksCrossed } from './rushRules';
 
@@ -43,7 +44,7 @@ export function activeRush(): RushDirector | null {
 }
 
 export function attachRush(scene: Phaser.Scene): void {
-  if (!RUSH_ON || !jeopOn()) return;
+  if (!RUSH_ON || !jeopOn() || holdOn()) return;
   const arm = rushArm();
   const session = breakthroughSession();
   let seen = session.liveMs;

@@ -46,6 +46,7 @@ import {
 } from './jeopardyRuntime';
 import { adEligible } from './knockoutRules';
 import { BossMercy } from './mercy/BossMercy';
+import { holdRetry } from '../hold/holdRetry';
 import type { Hittable } from '../controls/fire.types';
 
 /** One heart balloon is up at a time; the spare slot covers a hand-over frame. */
@@ -239,6 +240,7 @@ export class Jeopardy {
     funnel.reviveFree();
     this._slow = KNOCK_OUT.retrySlow;
     this._back(false);
+    holdRetry(this._h);
   }
 
   /** The rewarded revive: full hearts and the villain as he stood, less a head start. */

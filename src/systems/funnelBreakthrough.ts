@@ -7,7 +7,7 @@
  */
 
 import * as poki from '../poki';
-import { BT_EXPERIMENTS } from './experiments.data';
+import { BT_EXPERIMENTS, BT_TEST } from './experiments.data';
 import { btArmOf } from './btFactors';
 import { TEST_LINKS_ENABLED } from './testSave';
 
@@ -44,9 +44,10 @@ export function tagged(category: string, what: string): void {
   }
 }
 
-/** Reports each factor's arm once a session: `exp/<factor>/<arm>`. */
+/** Reports each factor's arm once a session: `exp/<factor>/<arm>`. Silent since 2026-12-28 where nothing is dealt (a plain build): the four names carried the same number. */
 const _dealt = new Set<string>();
 export function reportBreakthroughArms(): void {
+  if (!TEST_LINKS_ENABLED && !BT_TEST) return;
   for (const def of BT_EXPERIMENTS) {
     if (_dealt.has(def.name)) continue;
     _dealt.add(def.name);
@@ -75,8 +76,8 @@ export function lendEvent(_phase: Phase): void {
 }
 
 /** Whether the player can hear, read at 10 s of live play: `audio/10s/on|off`. */
-export function audioState(heard: 'on' | 'off'): void {
-  poki.measure('audio', '10s', heard);
+export function audioState(_heard: 'on' | 'off'): void {
+  // Retired 2026-12-28: `env/sound/on|off` reads it a second after the first press.
 }
 
 /** The session's first input, by kind: `input/first/move|press|touch`. */
@@ -105,13 +106,13 @@ export function loopEvent(_kind: LoopKind, _phase: Phase): void {
 }
 
 /** A hidden critter was found, the nth, capped: `find/<1|2|3>/start`. */
-export function findFound(n: number): void {
-  poki.measure('find', String(Math.min(COUNT_CAP, Math.max(1, n))), 'start');
+export function findFound(_n: number): void {
+  // Retired 2026-12-28: never read; its three names went to `hold` and `env/...`.
 }
 
 /** A prop was used: `prop/<id>/start`. */
-export function propUsed(id: PropId): void {
-  poki.measure('prop', id, 'start');
+export function propUsed(_id: PropId): void {
+  // Retired 2026-12-28: never read; its four names went to `hold` and `env/...`.
 }
 
 /** The pace band a pace falls in. */
@@ -121,6 +122,6 @@ export function tempoBandFor(pace: number): 'slow' | 'mid' | 'fast' {
 }
 
 /** The player's pace at 30 s of live play, the covariate that says who is who: `tempo/<band>/at30`. */
-export function tempoAt30(pace: number): void {
-  poki.measure('tempo', tempoBandFor(pace), 'at30');
+export function tempoAt30(_pace: number): void {
+  // Retired 2026-12-28: never read; its three names went to `hold` and `env/...`.
 }

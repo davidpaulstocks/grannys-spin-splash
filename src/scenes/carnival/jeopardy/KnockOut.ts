@@ -16,6 +16,7 @@ import { claim, unclaim } from '../controls/schemeTypes';
 import { ART } from '../carnivalArt';
 import {
   adEligible,
+  autoRetryMs,
   koAdResult,
   koEnd,
   koIdle,
@@ -25,7 +26,6 @@ import {
   koTick,
   type KoState,
 } from './knockoutRules';
-import { KNOCK_OUT } from './jeopardy.data';
 
 const DEPTH_DIM = 100;
 const DEPTH_UI = 105;
@@ -137,7 +137,7 @@ export class KnockOut {
       this._parts.push(clap);
     }
     this._bar = new CountdownBar(scene, view.centreX - dx, y + BAR_DROP_PX, BAR_W, DEPTH_UI);
-    this._bar.start(KNOCK_OUT.autoRetryMs);
+    this._bar.start(autoRetryMs());
     this._parts.push(...this._bar.parts);
   }
 

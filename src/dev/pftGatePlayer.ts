@@ -10,6 +10,8 @@
 import type Phaser from 'phaser';
 
 import { activeJeopardy } from '../scenes/carnival/jeopardy/jeopardyRuntime';
+import { handClock } from './handClock';
+import { diveToShoot, noteHold, traceOf } from './pftGateNotes';
 import {
   CASUAL,
   CHILD,
@@ -27,7 +29,7 @@ const DRAW_EVERY = 6;
 const PLAY_X = [0.12, 0.88] as const;
 const PLAY_Y = [0.2, 0.6] as const;
 
-interface AnyScene extends Phaser.Scene {
+export interface AnyScene extends Phaser.Scene {
   _placeId?: string;
   _field?: { list: { alive: boolean; solid: boolean; x: number; y: number }[] };
   _boss?: { weakNow(): { x: number; y: number }; hp: number; maxHp: number } | null;
@@ -74,6 +76,7 @@ function stepFrames(game: Phaser.Game, ms: number): void {
     loop.sleep();
     clock = loop.time + 100;
     drawStep = loop.callback;
+    handClock.take(clock);
   }
   const head = (game as unknown as { headlessStep(t: number, d: number): void }).headlessStep.bind(
     game,
@@ -81,6 +84,7 @@ function stepFrames(game: Phaser.Game, ms: number): void {
   for (let e = 0; e < ms; e += FRAME_MS) {
     clock += FRAME_MS;
     loop.callback = ++frameNo % DRAW_EVERY === 0 ? drawStep : head;
+    handClock.now = clock;
     loop.step(clock);
   }
 }
@@ -198,6 +202,7 @@ export function startGate(o: GateOptions): GateLog {
   let prev: GateTick | null = null;
   const marks = [30, 180];
   const step = (): void => {
+    const wall = handClock.wall();
     for (let n = 0; n < 20 && t < o.seconds * 1000; n++) {
       const scene = (window as unknown as { __carnivalScene?: AnyScene }).__carnivalScene;
       stepFrames(game, TICK_MS);
@@ -205,6 +210,7 @@ export function startGate(o: GateOptions): GateLog {
       const k = observe(scene, t / 1000);
       log.ticks.push(k);
       note(log, prev, k);
+      noteHold(log, k.t);
       prev = k;
       if (scene && !k.loading && wantsThrow(profile, t, lastThrow) && !paused(profile, t)) {
         lastThrow = t;
@@ -226,30 +232,10 @@ export function startGate(o: GateOptions): GateLog {
       }
     }
     if (t >= o.seconds * 1000) log.done = true;
-    else setTimeout(step, 0);
+    else setTimeout(step, handClock.restMs(20 * TICK_MS, wall));
   };
   setTimeout(step, 0);
   return log;
-}
-
-/** One trace line: gold, mode, the boss's state and the buy card. */
-function traceOf(log: GateLog, scene: AnyScene, t: number): void {
-  try {
-    const d = scene.debug?.().state() ?? {};
-    const boss = d.boss as { state?: string } | null | undefined;
-    const ctaHook = (window as unknown as { __ctaDebug?: () => { id: string | null; shown: boolean } })
-      .__ctaDebug;
-    const c = ctaHook?.();
-    log.trace.push({
-      t,
-      gold: Math.round(Number(d.gold ?? 0)),
-      mode: String(d.mode ?? ''),
-      boss: boss?.state ?? '-',
-      cta: c ? `${c.shown ? 'shown' : 'hidden'}:${c.id ?? '-'}` : 'none',
-    });
-  } catch {
-    /* the scene is between worlds */
-  }
 }
 
 function pickAim(
@@ -260,6 +246,8 @@ function pickAim(
   const w = scene.scale.width;
   const h = scene.scale.height;
   if (rand() < onTarget) {
+    const dive = diveToShoot();
+    if (dive) return { ...dive, onTarget: true };
     const boss = scene._boss;
     if (boss) {
       const p = boss.weakNow();

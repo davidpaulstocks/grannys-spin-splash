@@ -7,7 +7,7 @@
  * dev server so it shares the game's modules); rules in src/dev/pftGateRules.ts.
  *
  *   node tools/pft-gate.mjs [--seconds 240] [--out reports/pft-gate-baseline.json] [--only touch|mouse]
- *                           [--profile casual|child] [--seed 12345] [--port 5199] [--chrome <path>]
+ *                           [--profile casual|child] [--seed 12345] [--port 5199] [--arm hold:on] [--chrome <path>]
  * Exit code 1 when a hold fails. Needs Node 22+ (global WebSocket and fetch). Never touches Poki.
  */
 
@@ -28,6 +28,7 @@ const CDP = PORT + 1000;
 const PROFILE = arg('profile', 'casual');
 const SEED = Number(arg('seed', 12345));
 const ONLY = arg('only', '');
+const ARM = arg('arm', '');
 const CHROME = arg('chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');
 const build = execSync('git rev-parse --short HEAD', { cwd: root }).toString().trim();
 const OUT = resolve(root, arg('out', `reports/pft-gate-${build}.json`));
@@ -87,7 +88,9 @@ async function runConfig(browser, cfg) {
   await s('Page.enable');
   await s('Emulation.setDeviceMetricsOverride', { width: cfg.w, height: cfg.h, deviceScaleFactor: 1, mobile: cfg.mobile });
   if (cfg.touch) await s('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
-  await s('Page.navigate', { url: `http://localhost:${PORT}/?verb=carnival` });
+  // The game's own chance follows the seed too, so a run can be repeated.
+  await s('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { let a = ${SEED} >>> 0; Math.random = () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })()` });
+  await s('Page.navigate', { url: `http://localhost:${PORT}/?verb=carnival${ARM ? `&arm=${ARM}` : ''}` });
   const evalJs = async (expression) => {
     const r = await s('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
@@ -158,7 +161,7 @@ function analyse(cfg, log, consoleErrors, rules) {
     config: cfg.name,
     size: `${cfg.w}x${cfg.h}`,
     input: cfg.touch ? 'touch' : 'mouse',
-    profile: PROFILE,
+    profile: PROFILE, seed: SEED, arm: ARM,
     seconds: SECONDS,
     throws: log.throws,
     throwsOnTarget: log.hits,
@@ -205,7 +208,7 @@ async function main() {
       console.log(`[${cfg.name}] starting`);
       const { log, consoleErrors } = await runConfig(browser, cfg);
       runs.push(analyse(cfg, log, consoleErrors, rules));
-      writeFileSync(OUT, JSON.stringify({ build, when: new Date().toISOString(), seconds: SECONDS, profile: PROFILE, partial: true, runs }, null, 2) + '\n');
+      writeFileSync(OUT, JSON.stringify({ build, when: new Date().toISOString(), seconds: SECONDS, profile: PROFILE, seed: SEED, arm: ARM, partial: true, runs }, null, 2) + '\n');
     }
   } finally {
     try { await browser.send('Browser.close'); } catch { /* closed */ }
@@ -213,7 +216,7 @@ async function main() {
     cleanup();
     rmSync(tmp, { recursive: true, force: true });
   }
-  const report = { build, when: new Date().toISOString(), seconds: SECONDS, profile: PROFILE, runs };
+  const report = { build, when: new Date().toISOString(), seconds: SECONDS, profile: PROFILE, seed: SEED, arm: ARM, runs };
   writeFileSync(OUT, JSON.stringify(report, null, 2) + '\n');
   let failed = false;
   for (const r of runs) {

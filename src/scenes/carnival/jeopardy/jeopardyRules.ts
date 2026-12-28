@@ -1,6 +1,7 @@
 /** Pure rules of the carnival's jeopardy (unit-tested): the world tiers, aimed bombs, the heart rubber band, gentle mode, and that a heart is the only thing ever lost. */
 
 import { MAP_PLACES } from '../../../entities/world/mapPlaces.data';
+import { holdOn } from '../hold/holdState';
 import type { Rng } from '../behaviours';
 import type { MissileLaunch } from '../bossRules';
 import {
@@ -163,7 +164,7 @@ export function worldBucket(world: number): string {
 
 /** Whether a hit on Granny with `hearts` left in world `world` is spared: the taster world never knocks her out. */
 export function keepsLastHeart(world: number, hearts: number): boolean {
-  return world <= KEEP_LAST_HEART_UP_TO && hearts <= 1;
+  return !holdOn() && world <= KEEP_LAST_HEART_UP_TO && hearts <= 1;
 }
 
 /** Hearts on arriving in a new world: topped up to at least two, never above the most she can hold. */
@@ -180,6 +181,7 @@ export interface GentleHistory {
 
 /** Whether gentle mode (silent help) is on for this history. */
 export function gentleFor(h: GentleHistory, nowMs: number): boolean {
+  if (holdOn()) return false;
   if (h.koInWorld >= GENTLE.koInWorld) return true;
   if (h.world === 1 && h.koInWorld >= GENTLE.koInFirstWorld) return true;
   return h.hitTimes.filter((t) => nowMs - t <= GENTLE.hitsWindowMs).length >= GENTLE.hitsInWindow;

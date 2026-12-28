@@ -16,6 +16,8 @@ import * as fp from '../../src/systems/funnelPlace';
 import * as fv from '../../src/systems/funnelVerb';
 import * as fr from '../../src/systems/funnelRoad';
 import * as frush from '../../src/scenes/carnival/rush/rushFunnel';
+import * as fh from '../../src/scenes/carnival/hold/holdFunnel';
+import { HOLD_ALIVE_MARKS_S } from '../../src/scenes/carnival/hold/hold.data';
 import { ALIVE_MARKS_S } from '../../src/systems/aliveMarks';
 import { pickSettled, resetPickFunnel } from '../../src/scenes/carnival/pick/pickFunnel';
 import { PHASES } from '../../src/systems/phaseWatch';
@@ -56,6 +58,17 @@ function rushFunnelCalls(): void {
   frush.resetRushFunnel();
   for (const arm of ['on', 'off'] as const) for (const s of [60, 180]) frush.rushAlive(arm, s);
   frush.rushHit();
+}
+
+/** HOLD's names (12) and the session facts (7: orientation, device, sound), all of them by hand for the facts. */
+function holdFunnelCalls(): void {
+  fh.resetHoldFunnel();
+  for (const arm of ['on', 'off'] as const)
+    for (const s of HOLD_ALIVE_MARKS_S) fh.holdAlive(arm, s);
+  for (const e of fh.HOLD_EVENTS) fh.holdEvent(e);
+  for (const o of ['portrait', 'landscape']) measure('env', 'orient', o);
+  for (const d of ['phone', 'tablet', 'desktop']) measure('env', 'device', d);
+  for (const h of ['on', 'off']) measure('env', 'sound', h);
 }
 
 /** The per-world funnel: four buckets of start, complete and fail, and the first world's waves and bosses. */
@@ -163,6 +176,7 @@ describe('the event names', () => {
     roadFunnelCalls();
     rushFunnelCalls();
     levelFunnelCalls();
+    holdFunnelCalls();
     sessionMarkCalls();
     const names = new Set((measure.mock.calls as string[][]).map((c) => c.join('/')));
     // Each armOf deals once per factor, so the tagged arms of the other side are counted by hand.
@@ -178,7 +192,12 @@ describe('the event names', () => {
     for (let n = 1; n <= 12; n++) fc.carnivalWave(n);
     for (let n = 1; n <= 5; n++) fc.carnivalBoss(n);
     fc.carnivalEnded('garden', true);
-    const plain = new Set((measure.mock.calls as string[][]).map((c) => c.join('/')));
+    // The factors' own arms (`exp/...`) are sent only where something is dealt, never in a plain build.
+    const plain = new Set(
+      (measure.mock.calls as string[][])
+        .map((c) => c.join('/'))
+        .filter((n) => !n.startsWith('exp/')),
+    );
     console.info(`distinct event names in a plain build: ${plain.size}`);
     expect(plain.size).toBeLessThan(fb.MAX_EVENT_NAMES);
   });

@@ -30,6 +30,7 @@ import { FlashGate, feelOverride, impactKind, lowEdgeAlpha, motionScale } from '
 import { EdgeVignette } from './EdgeVignette';
 import { bakeFeelArt } from './feelArt';
 import { ImpactDecal } from './ImpactDecal';
+import { diveThreats } from '../hold/holdState';
 import type { JeopardyHost } from './jeopardyHost';
 import { MinionSlam, type ThreatLike } from './MinionSlam';
 import { ScreenShake } from './ScreenShake';
@@ -39,7 +40,6 @@ interface Pt {
   y: number;
 }
 
-const NONE: readonly ThreatLike[] = [];
 /** With no rig to read, Granny's hands are taken to be this far above the bottom edge, px. */
 const HANDS_FALLBACK_PX = 110;
 const GLOW_TEX_PX = 240;
@@ -109,7 +109,7 @@ export class DamageFeel {
 
   private _missiles(): readonly ThreatLike[] {
     const boss = this._h.boss();
-    return boss && boss.state === 'fight' ? boss.missiles : NONE;
+    return boss && boss.state === 'fight' ? boss.missiles : diveThreats();
   }
 
   /** After the frame's flying is done: the aimed missiles below the play line loom. */
