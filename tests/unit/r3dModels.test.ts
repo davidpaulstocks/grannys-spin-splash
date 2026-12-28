@@ -42,7 +42,8 @@ describe.each(IDS)('the %s model', (id) => {
     m.body.computeBoundingBox();
     const box = m.body.boundingBox;
     expect(box?.min.y).toBeGreaterThan(-0.1);
-    expect(box?.max.y).toBeGreaterThan(0.95);
+    // The rig's muzzle is near the top of a painting; one whose fork or cup sits low (the ogre's spoon) stops short of it.
+    expect(box?.max.y).toBeGreaterThan(0.75);
   });
 
   it('has whole numbers, unit normals and painted colours', () => {

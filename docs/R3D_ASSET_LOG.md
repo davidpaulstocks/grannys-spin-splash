@@ -19,7 +19,7 @@ Route P (procedural): each launcher is drawn by our own Blender script, `tools/r
 
 | rung | launcher | archetype | source file | triangles | outlined | shot | working parts | bytes | sha256 (first 16) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | shark_soaker | bomb | `tools/r3d/models/shark_soaker.py` | 3160 | 2324 | 436 | 1 | 29552 | 238dc17d02889201 |
+| 1 | shark_soaker | bomb | `tools/r3d/models/shark_soaker.py` | 3160 | 2324 | 436 | 1 | 29564 | 15512a795a21872c |
 | 2 | bubble_blitz | rapid | `tools/r3d/models/bubble_blitz.py` | 3152 | 2016 | 562 | 1 | 42724 | 0d6061a1cf3961a0 |
 | 3 | squirter | triple | `tools/r3d/models/squirter.py` | 2958 | 2174 | its archetype’s | 1 | 26424 | e14049850cd59e66 |
 | 4 | slime_slinger | puddle | `tools/r3d/models/slime_slinger.py` | 3340 | 2552 | 538 | 3 | 39256 | 005dd028596af78c |

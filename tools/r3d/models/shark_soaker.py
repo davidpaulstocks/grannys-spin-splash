@@ -57,8 +57,8 @@ for s in (-1, 1):
         y = 126 + k * 9
         m.tube([(CX + s * 53, y - 6, 38, 1.3), (CX + s * 46.5, y + 2, 47.5, 1.3)], INK, 4)
 
-m.point('tie_l', 0.221 * 403, 0.148 * PIC_H)
-m.point('tie_r', 0.774 * 403, 0.145 * PIC_H)
+m.point('tie_l', 0.221 * 403, 0.148 * PIC_H, 34)
+m.point('tie_r', 0.774 * 403, 0.145 * PIC_H, 34)
 m.cradle(352, 43)
 
 # The shot: a round little shark.
