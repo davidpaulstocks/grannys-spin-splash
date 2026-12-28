@@ -14,6 +14,7 @@ import { warmCarnival } from './warm/warmUp';
 import { attachWin } from './win/attachWin';
 import { attachProgress } from './progress/attachProgress';
 import { attachPurpose } from './purpose/attachPurpose';
+import { R3D_ON, r3dWanted } from '../../r3d/r3dFlag';
 import { setDebugHook } from '../../utils/debugHook';
 
 export function announceReady(scene: Phaser.Scene): void {
@@ -35,4 +36,7 @@ export function announceReady(scene: Phaser.Scene): void {
   // The performance read-out, `__carnivalPerf()`: development and test-link builds only.
   if (import.meta.env.DEV || TEST_LINKS_ENABLED)
     void import('../../dev/carnivalPerf').then((m) => m.installCarnivalPerf(scene));
+  // The 3D launcher (`?r3d=1`): nothing of it, three.js included, is fetched without it.
+  if ((R3D_ON || TEST_LINKS_ENABLED) && r3dWanted())
+    void import('../../r3d/carnival/R3dCarnivalHost').then((m) => m.attachR3d(scene));
 }

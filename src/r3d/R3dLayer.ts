@@ -1,0 +1,79 @@
+/** The transparent canvas above Phaser's: its renderer, scene and lens. It never takes a press, follows the game canvas's box, and goes dark for good if its context is lost. */
+
+import { DirectionalLight, PerspectiveCamera, Scene, SRGBColorSpace, WebGLRenderer } from 'three';
+
+import { LOW_POWER } from '../config';
+import { LAYER, LENS, TOON } from './r3d.data';
+
+export class R3dLayer {
+  readonly scene = new Scene();
+  readonly camera = new PerspectiveCamera(LENS.fovDeg, 1, LENS.near, LENS.far);
+  private readonly _canvas = document.createElement('canvas');
+  private readonly _gl: WebGLRenderer;
+  private readonly _watch: ResizeObserver | null;
+  private _box = '';
+
+  constructor(
+    private readonly _under: HTMLCanvasElement,
+    onLost: () => void,
+  ) {
+    const s = this._canvas.style;
+    s.position = 'fixed';
+    s.pointerEvents = 'none';
+    s.zIndex = String(LAYER.zIndex);
+    this._gl = new WebGLRenderer({ canvas: this._canvas, alpha: true, antialias: !LOW_POWER });
+    this._gl.outputColorSpace = SRGBColorSpace;
+    this._gl.setClearColor(0, 0);
+    this._canvas.addEventListener('webglcontextlost', onLost);
+    // Lambert light divides by pi, so a light of pi shows a colour as it is.
+    const sun = new DirectionalLight(0xffffff, Math.PI);
+    sun.position.set(TOON.light.x, TOON.light.y, TOON.light.z);
+    this.scene.add(sun);
+    document.body.appendChild(this._canvas);
+    this._watch =
+      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => this.fit());
+    this._watch?.observe(_under);
+    this.fit();
+  }
+
+  /** Lays the canvas exactly over the game's; true when its box changed. */
+  fit(): boolean {
+    const r = this._under.getBoundingClientRect();
+    const box = `${r.left},${r.top},${r.width},${r.height}`;
+    if (box === this._box || r.width <= 0 || r.height <= 0) return false;
+    this._box = box;
+    this._canvas.style.left = `${r.left}px`;
+    this._canvas.style.top = `${r.top}px`;
+    const cap = LOW_POWER ? LAYER.pixelRatioLow : LAYER.pixelRatio;
+    this._gl.setPixelRatio(Math.min(cap, window.devicePixelRatio || 1));
+    this._gl.setSize(r.width, r.height);
+    return true;
+  }
+
+  set shown(on: boolean) {
+    this._canvas.style.display = on ? 'block' : 'none';
+  }
+
+  /** Makes every shader now, so the first shot does not wait for one. */
+  warm(): void {
+    this._gl.compile(this.scene, this.camera);
+  }
+
+  /** Draws, and says what it took. */
+  render(): { calls: number; triangles: number } {
+    this._gl.render(this.scene, this.camera);
+    const { calls, triangles } = this._gl.info.render;
+    return { calls, triangles };
+  }
+
+  /** The renderer's own canvas (read by the dev checks). */
+  get canvas(): HTMLCanvasElement {
+    return this._canvas;
+  }
+
+  destroy(): void {
+    this._watch?.disconnect();
+    this._gl.dispose();
+    this._canvas.remove();
+  }
+}
