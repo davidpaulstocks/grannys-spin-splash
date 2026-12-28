@@ -3,6 +3,7 @@
 import Phaser from 'phaser';
 
 import { breakthroughSession } from '../../../systems/btSession';
+import { dioramaWanted } from '../../../r3d/diorama/dioramaFlag';
 import { setDebugHook } from '../../../utils/debugHook';
 import { marksCrossed } from '../rush/rushRules';
 import { DEPTH_ALIVE_MARKS_S, DEPTH_ON } from './depth.data';
@@ -12,7 +13,9 @@ import { DepthStage } from './DepthStage';
 export function attachDepth(scene: Phaser.Scene): void {
   if (!DEPTH_ON) return;
   const arm = depthArm();
-  const stage = arm === 'on' ? new DepthStage(scene) : null;
+  // The Garden diorama has its own floor, shadows and sizes (src/r3d/diorama/).
+  const place = (scene as unknown as { _placeId?: string })._placeId;
+  const stage = arm === 'on' && !dioramaWanted(place) ? new DepthStage(scene) : null;
   setDebugHook('__depthDebug', (show?: boolean) => {
     if (show !== undefined) stage?.show(show);
     return { arm, ...stage?.info() };

@@ -1,0 +1,52 @@
+/** Fetches the stage's model and its two pictures (about 180 KB, asked for only when the stage plays). */
+
+import {
+  LinearFilter,
+  LinearMipmapLinearFilter,
+  NoColorSpace,
+  RepeatWrapping,
+  Texture,
+} from 'three';
+
+import { ART, type PartName } from './diorama.data';
+import { flatsOf, type Flat } from './flats';
+
+export interface StageArt {
+  readonly flats: ReadonlyMap<PartName, Flat>;
+  readonly atlas: Texture;
+  readonly grass: Texture;
+}
+
+async function picture(path: string): Promise<Texture> {
+  const img = new Image();
+  img.src = path;
+  await img.decode();
+  const t = new Texture(img);
+  // Painted colours go straight through: no light is worked out on them.
+  t.colorSpace = NoColorSpace;
+  t.flipY = false;
+  t.minFilter = LinearMipmapLinearFilter;
+  t.magFilter = LinearFilter;
+  t.needsUpdate = true;
+  return t;
+}
+
+export async function loadStageArt(): Promise<StageArt> {
+  const [file, atlas, grass, { MeshoptDecoder }, { readModel }] = await Promise.all([
+    fetch(ART.model).then((r) =>
+      r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.statusText)),
+    ),
+    picture(ART.atlas),
+    picture(ART.grass),
+    import('three/examples/jsm/libs/meshopt_decoder.module.js'),
+    import('../models/readModel'),
+  ]);
+  await MeshoptDecoder.ready;
+  grass.wrapS = grass.wrapT = RepeatWrapping;
+  grass.anisotropy = 4;
+  const { body, ink } = readModel(file, MeshoptDecoder);
+  const flats = flatsOf(body);
+  body.dispose();
+  ink.dispose();
+  return { flats, atlas, grass };
+}

@@ -51,6 +51,7 @@ import { MapScene } from './scenes/MapScene';
 import { PauseScene } from './scenes/PauseScene';
 import { ShopScene } from './scenes/ShopScene';
 import { TourScene } from './scenes/TourScene';
+import { clearCanvas } from './r3d/diorama/dioramaFlag';
 
 declare global {
   interface Window {
@@ -102,7 +103,7 @@ async function boot(): Promise<void> {
   // BootScene boots first and preloads the launch art; HUDScene is launched by the scene that needs it.
   const game = new Phaser.Game({
     type: Phaser.AUTO,
-    backgroundColor: BACKGROUND_COLOUR,
+    ...{ backgroundColor: BACKGROUND_COLOUR, ...clearCanvas() },
     scale: SCALE_CONFIG,
     // 4 concurrent touch pointers: Phaser's default of 1 cannot see a second finger, and 2 was too
     // few (spec audit, 2026-09-12): a thumb resting on the letterbox bar beside the canvas ate a

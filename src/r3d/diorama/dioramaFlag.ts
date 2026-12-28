@@ -1,0 +1,31 @@
+/** Whether the diorama plays: `?diorama=1` where test links work, in its one place (pure over its inputs, unit-tested). */
+
+import { TEST_LINKS_ENABLED, pageSearch } from '../../systems/testSave';
+import { DIORAMA_ON, DIORAMA_PLACE } from './diorama.data';
+
+const PARAM = 'diorama';
+
+/** Why it left for good this session ('' while it may play). */
+let gone = '';
+
+export function dioramaAsked(
+  search: string = pageSearch(),
+  links: boolean = TEST_LINKS_ENABLED,
+  on: boolean = DIORAMA_ON,
+): boolean {
+  return on && links && new URLSearchParams(search).get(PARAM) === '1';
+}
+
+/** Whether this scene gets the stage. */
+export function dioramaWanted(placeId: string | undefined, asked = dioramaAsked()): boolean {
+  return asked && gone === '' && (placeId ?? DIORAMA_PLACE) === DIORAMA_PLACE;
+}
+
+/** Takes it away for the session (too slow, broken, no WebGL 2). */
+export function dioramaGone(why: string): void {
+  gone = why;
+}
+
+/** The game's canvas must let what is under it show: asked once, when the game is made. */
+export const clearCanvas = (): { transparent?: boolean } =>
+  dioramaAsked() ? { transparent: true } : {};

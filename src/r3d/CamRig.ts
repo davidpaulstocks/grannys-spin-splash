@@ -26,6 +26,22 @@ interface ShakeOffsets {
   readonly _offsetY: number;
 }
 
+let dolly = 0;
+/** How far the eye has drawn back on a charge, as a share: the stage behind reads it. */
+export const dollyNow = (): number => dolly;
+
+/** What Phaser's camera shows this frame, its shake included. */
+export function seenBy(c: Phaser.Cameras.Scene2D.Camera): CamView {
+  const shake = c.shakeEffect as unknown as ShakeOffsets;
+  const on = shake.isRunning ? 1 : 0;
+  return {
+    midX: c.scrollX + c.width / 2 - shake._offsetX * on,
+    midY: c.scrollY + c.height / 2 - shake._offsetY * on,
+    zoom: c.zoom / RENDER_SCALE,
+    roll: (c as unknown as Turning).rotation,
+  };
+}
+
 export class CamRig {
   private _state: CamState = STILL;
   private _runX: NudgeRun;
@@ -49,6 +65,7 @@ export class CamRig {
   }
 
   private _lay(s: CamState): void {
+    dolly = s.dolly;
     if (!setNudge(this._cam, this._runX, 1, 0, s.x)) {
       this._runX = beginNudge(this._cam);
       setNudge(this._cam, this._runX, 1, 0, s.x);
@@ -65,15 +82,7 @@ export class CamRig {
 
   /** What Phaser's camera shows this frame, its shake included. */
   seen(): CamView {
-    const c = this._cam;
-    const shake = c.shakeEffect as unknown as ShakeOffsets;
-    const on = shake.isRunning ? 1 : 0;
-    return {
-      midX: c.scrollX + c.width / 2 - shake._offsetX * on,
-      midY: c.scrollY + c.height / 2 - shake._offsetY * on,
-      zoom: c.zoom / RENDER_SCALE,
-      roll: (c as unknown as Turning).rotation,
-    };
+    return seenBy(this._cam);
   }
 
   /** Points three.js's camera at the same picture. */

@@ -15,6 +15,8 @@ import { pack } from './models/pack.mjs';
 const MAX_BYTES = 60 * 1024;
 const MAX_TRIANGLES = 4000;
 const HELPERS = new Set(['common.py', 'kit.py']);
+/** Models that are not launchers, and where they go. */
+const ELSEWHERE = { garden_stage: '../../public/r3d/diorama' };
 const AT_ONCE = 4;
 const BLENDER = process.env.BLENDER ?? '/Applications/Blender.app/Contents/MacOS/Blender';
 const here = dirname(fileURLToPath(import.meta.url));
@@ -44,7 +46,9 @@ async function build(id) {
     },
   );
   const { glb, triangles, inked, faults } = await pack(await readFile(raw), id);
-  await writeFile(join(outDir, `${id}.glb`), glb);
+  const dir = ELSEWHERE[id] ? join(here, ELSEWHERE[id]) : outDir;
+  await mkdir(dir, { recursive: true });
+  await writeFile(join(dir, `${id}.glb`), glb);
   const over = glb.length > MAX_BYTES || triangles > MAX_TRIANGLES || faults.bad > 0;
   if (over) failed = true;
   const hash = createHash('sha256').update(glb).digest('hex').slice(0, 16);

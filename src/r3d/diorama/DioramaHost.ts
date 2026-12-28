@@ -1,0 +1,179 @@
+/**
+ * The Garden diorama on the running Carnival: a real stage on a canvas under the game's, seen through
+ * Phaser's own camera. It takes the painted backdrop's place once it is ready and gives it back when it
+ * leaves (another place, a slow device, a lost context, an error). No rule, aim or hit passes through here.
+ */
+
+import Phaser from 'phaser';
+
+import { LOW_POWER } from '../../config';
+import { findBackdrop } from '../../scenes/carnival/depth/backdropLayers';
+import { playBottom } from '../../scenes/carnival/playArea';
+import type { TargetField } from '../../scenes/carnival/TargetField';
+import { setDebugHook } from '../../utils/debugHook';
+import { view } from '../../utils/view';
+import { dollyNow, seenBy } from '../CamRig';
+import { MID, eyeDistance } from '../project';
+import { LAYER } from '../r3d.data';
+import { R3dPerf, SlowWatch } from '../r3dPerf';
+import { deviceSays, sharpWanted } from '../sharpness';
+import { ActorDress } from './ActorDress';
+import { EYE, STAGE_LAYER } from './diorama.data';
+import { dioramaGone } from './dioramaFlag';
+import { eyeSlide, stageFor, type Stage } from './dioramaRules';
+import { loadStageArt } from './stageArt';
+import { StageLayer } from './StageLayer';
+import { aimStage } from './stageLens';
+
+interface Inside {
+  readonly _field?: TargetField;
+  readonly _fire?: { readonly aimX: number; readonly aimY: number } | null;
+}
+
+/** The art is fetched once and kept: the Garden comes round again. */
+let art: ReturnType<typeof loadStageArt> | null = null;
+
+export class DioramaHost {
+  readonly perf = new R3dPerf();
+  private _layer: StageLayer | null = null;
+  private _dress: ActorDress | null = null;
+  private _stage: Stage | null = null;
+  private _shape = '';
+  private _slide = { x: 0, y: 0 };
+  private _ageS = 0;
+  private _shown = 0;
+  private _back: Phaser.GameObjects.Image | null = null;
+  private _over = false;
+
+  constructor(private readonly _scene: Phaser.Scene) {
+    const e = Phaser.Scenes.Events;
+    _scene.events.on(e.POST_UPDATE, this._tick, this);
+    _scene.events.once(e.SHUTDOWN, this.destroy, this);
+    setDebugHook('__dioramaPerf', (o?: { reset?: boolean }) => this.perf.report(o));
+    setDebugHook('__diorama', this);
+    art ??= loadStageArt();
+    art.then(
+      (a) => {
+        if (this._over) return;
+        this._layer = new StageLayer(
+          _scene.game.canvas,
+          a,
+          sharpWanted(LOW_POWER, deviceSays()),
+          () => this._leave('context lost'),
+        );
+        this._dress = new ActorDress(_scene, this._layer, () => this._in._field);
+        this._glows(true);
+        this._watch();
+      },
+      (err: unknown) => {
+        art = null;
+        console.warn('[diorama] stays off:', err);
+        this._leave('no art');
+      },
+    );
+  }
+
+  private get _in(): Inside {
+    return this._scene as unknown as Inside;
+  }
+
+  private _watch(): void {
+    this.perf.on = true;
+    this.perf.why = 'playing';
+    this.perf.sharp = !!this._layer?.sharp;
+    this.perf.watch = new SlowWatch(LAYER.minFps);
+  }
+
+  /** On a clear canvas an added glow must add and nothing more: Phaser's own sum also wipes out what is half clear under it. */
+  private _glows(clear: boolean): void {
+    const r = this._scene.game.renderer;
+    if (!(r instanceof Phaser.Renderer.WebGL.WebGLRenderer)) return;
+    const { ONE, ZERO, DST_ALPHA } = r.gl;
+    // Phaser types the pair of factors as a function; it is a list.
+    const sum = (clear ? [ONE, ONE, ZERO, ONE] : [ONE, DST_ALPHA]) as unknown as () => void;
+    r.updateBlendMode(Phaser.BlendModes.ADD, sum, r.gl.FUNC_ADD as unknown as () => void);
+  }
+
+  private _leave(why: string): void {
+    dioramaGone(why);
+    this.perf.why = why;
+    this.destroy();
+  }
+
+  private _tick(_time: number, dt: number): void {
+    const layer = this._layer;
+    if (!layer) return;
+    const t0 = performance.now();
+    try {
+      this._frame(layer, dt);
+    } catch (err) {
+      console.error('[diorama]', err);
+      return this._leave('error');
+    }
+    this.perf.frame(performance.now() - t0);
+    if (!this.perf.watch.frame(this._scene.game.loop.rawDelta)) return;
+    if (!layer.soften()) return this._leave('slow');
+    this._shape = '';
+    this._watch();
+  }
+
+  private _frame(layer: StageLayer, dt: number): void {
+    this._ageS += Math.min(dt, 50) / 1000;
+    const play = playBottom();
+    const shape = [view.width, view.height, play].join();
+    if (shape !== this._shape || !this._stage) {
+      this._shape = shape;
+      this._stage = stageFor(view.width, view.height, eyeDistance(view.height), MID.y - play);
+      layer.build(this._stage);
+    }
+    layer.fit();
+    const f = this._in._fire;
+    const want = eyeSlide(
+      f ? (f.aimX - view.centreX) / (view.width / 2) : 0,
+      f ? (f.aimY - view.centreY) / (view.height / 2) : 0,
+      this._ageS,
+    );
+    const k = 1 - Math.exp(-dt / EYE.tauMs);
+    this._slide = {
+      x: this._slide.x + (want.x - this._slide.x) * k,
+      y: this._slide.y + (want.y - this._slide.y) * k,
+    };
+    aimStage(layer.camera, this._stage, seenBy(this._scene.cameras.main), dollyNow(), this._slide);
+    this._dress?.step(this._stage, dt);
+    const { calls, triangles } = layer.render();
+    this.perf.drew(calls, triangles);
+    this._hideBackdrop(dt);
+  }
+
+  /** The painting fades off the stage, and a new one the scene puts up is hidden as well. */
+  private _hideBackdrop(dt: number): void {
+    this._shown = Math.min(1, this._shown + dt / STAGE_LAYER.fadeMs);
+    const back = findBackdrop(this._scene);
+    if (back !== this._back) this._giveBack();
+    this._back = back;
+    back?.setAlpha(1 - this._shown);
+  }
+
+  private _giveBack(): void {
+    if (this._back?.active) this._back.setAlpha(1);
+    this._back = null;
+  }
+
+  destroy(): void {
+    if (this._over) return;
+    this._over = true;
+    this.perf.on = false;
+    const e = Phaser.Scenes.Events;
+    this._scene.events.off(e.POST_UPDATE, this._tick, this);
+    this._scene.events.off(e.SHUTDOWN, this.destroy, this);
+    this._giveBack();
+    if (this._layer) this._glows(false);
+    this._dress?.destroy();
+    this._layer?.destroy();
+    this._layer = this._dress = null;
+  }
+}
+
+export function attachDiorama(scene: Phaser.Scene): void {
+  if (scene.sys.isActive()) new DioramaHost(scene);
+}

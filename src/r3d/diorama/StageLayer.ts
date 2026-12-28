@@ -1,0 +1,123 @@
+/** The canvas under Phaser's: the still stage in one draw and the creatures' shadows in another. */
+
+import { BufferAttribute, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
+import type { ShaderMaterial } from 'three';
+
+import { ACTORS, STAGE_LAYER } from './diorama.data';
+import type { Stage } from './dioramaRules';
+import type { StageArt } from './stageArt';
+import { stageMaterial } from './stageMaterial';
+import { Builder, blob, stageGeometry } from './stageMesh';
+
+export class StageLayer {
+  readonly camera = new PerspectiveCamera();
+  private readonly _scene = new Scene();
+  private readonly _canvas = document.createElement('canvas');
+  private readonly _gl: WebGLRenderer;
+  private readonly _paint: ShaderMaterial;
+  private readonly _still: Mesh;
+  private readonly _drops: Mesh;
+  private _box = '';
+  private _drop = 0;
+
+  constructor(
+    private readonly _under: HTMLCanvasElement,
+    private readonly _art: StageArt,
+    private _sharp: boolean,
+    onLost: () => void,
+  ) {
+    const c = this._canvas.style;
+    c.position = 'fixed';
+    c.pointerEvents = 'none';
+    c.zIndex = String(STAGE_LAYER.zIndex);
+    this._gl = new WebGLRenderer({
+      canvas: this._canvas,
+      alpha: false,
+      antialias: _sharp,
+      depth: false,
+    });
+    this._gl.setClearColor(0xbfe6f5, 1);
+    this._canvas.addEventListener('webglcontextlost', onLost);
+    this._paint = stageMaterial(_art.atlas, _art.grass);
+    this._still = new Mesh(undefined, this._paint);
+    const b = new Builder();
+    for (let i = 0; i < ACTORS.max; i++) blob(b, [0, 0, 0], 0, 0, 0);
+    this._drops = new Mesh(b.done(), this._paint);
+    for (const m of [this._still, this._drops]) {
+      m.frustumCulled = false;
+      this._scene.add(m);
+    }
+    this._drops.renderOrder = 1;
+    document.body.appendChild(this._canvas);
+  }
+
+  get sharp(): boolean {
+    return this._sharp;
+  }
+
+  /** Stands the stage up for a view of this shape. */
+  build(s: Stage): number {
+    this._still.geometry.dispose();
+    this._still.geometry = stageGeometry(s, this._art.flats, this._sharp);
+    return (this._still.geometry.getIndex()?.count ?? 0) / 3;
+  }
+
+  /** Fewer pixels and fewer flats from here on (then `build` again); false when it already draws the few. */
+  soften(): boolean {
+    if (!this._sharp) return false;
+    this._sharp = false;
+    this._box = '';
+    return true;
+  }
+
+  /** Lays the canvas exactly under the game's. */
+  fit(): void {
+    const r = this._under.getBoundingClientRect();
+    const box = `${r.left},${r.top},${r.width},${r.height}`;
+    if (box === this._box || r.width <= 0 || r.height <= 0) return;
+    this._box = box;
+    this._canvas.style.left = `${r.left}px`;
+    this._canvas.style.top = `${r.top}px`;
+    const cap = this._sharp ? STAGE_LAYER.pixelRatio : STAGE_LAYER.pixelRatioLow;
+    this._gl.setPixelRatio(Math.min(cap, window.devicePixelRatio || 1));
+    this._gl.setSize(r.width, r.height);
+  }
+
+  beginDrops(): void {
+    this._drop = 0;
+  }
+
+  /** One creature's shadow on the lawn. */
+  drop(x: number, y: number, halfW: number, halfD: number, dark: number): void {
+    if (this._drop >= ACTORS.max || dark <= 0.01) return;
+    const g = this._drops.geometry;
+    const at = g.getAttribute('position') as BufferAttribute;
+    const tint = g.getAttribute('tint') as BufferAttribute;
+    const i = this._drop++ * 4;
+    for (let c = 0; c < 4; c++) {
+      at.setXYZ(i + c, x + (c === 0 || c === 3 ? -halfW : halfW), y, c < 2 ? -halfD : halfD);
+      tint.setW(i + c, dark);
+    }
+  }
+
+  endDrops(): void {
+    const g = this._drops.geometry;
+    g.setDrawRange(0, this._drop * 6);
+    g.getAttribute('position').needsUpdate = true;
+    g.getAttribute('tint').needsUpdate = true;
+    this._drops.visible = this._drop > 0;
+  }
+
+  render(): { calls: number; triangles: number } {
+    this._gl.render(this._scene, this.camera);
+    return { calls: this._gl.info.render.calls, triangles: this._gl.info.render.triangles };
+  }
+
+  destroy(): void {
+    this._still.geometry.dispose();
+    this._drops.geometry.dispose();
+    this._paint.dispose();
+    this._gl.dispose();
+    this._canvas.remove();
+  }
+}
