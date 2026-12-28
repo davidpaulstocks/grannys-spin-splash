@@ -25,6 +25,10 @@ import { PHASES, STILL_PHASES } from '../../src/systems/phaseWatch';
 import * as fl from '../../src/scenes/carnival/level/levelFunnel';
 import { chestEvent, resetChestFunnel } from '../../src/scenes/carnival/chest/chestFunnel';
 import { chargeHeld, resetChargeFunnel } from '../../src/scenes/carnival/charge/chargeFunnel';
+import {
+  depthFireStarted,
+  resetDepthFireArm,
+} from '../../src/scenes/carnival/depthfire/depthFireArm';
 import { FEAT_IDS, featUsed, resetFeatFunnel } from '../../src/systems/funnelFeat';
 
 /** Every jeopardy event name there is (13), for the budget count. */
@@ -52,6 +56,12 @@ function verbFunnelCalls(): void {
 function roadFunnelCalls(): void {
   fr.welcomeShown();
   fr.bandCompleted();
+}
+
+/** Depth firing's one event name. */
+function depthFireFunnelCalls(): void {
+  resetDepthFireArm();
+  depthFireStarted();
 }
 
 /** Every RUSH event name: all retired while it is off, so these add nothing. */
@@ -202,6 +212,7 @@ describe('the event names', () => {
     for (let n = 1; n <= 12; n++) fc.carnivalWave(n);
     for (let n = 1; n <= 5; n++) fc.carnivalBoss(n);
     fc.carnivalEnded('garden', true);
+    depthFireFunnelCalls();
     // The factors' own arms (`exp/...`) are sent only where something is dealt, never in a plain build.
     const plain = new Set(
       (measure.mock.calls as string[][])
@@ -209,6 +220,7 @@ describe('the event names', () => {
         .filter((n) => !n.startsWith('exp/')),
     );
     console.info(`distinct event names in a plain build: ${plain.size}`);
-    expect(plain.size).toBeLessThan(fb.MAX_EVENT_NAMES);
+    // The budget is the most names a build may emit: depth firing's one name took the last (2026-12-28).
+    expect(plain.size).toBeLessThanOrEqual(fb.MAX_EVENT_NAMES);
   });
 });

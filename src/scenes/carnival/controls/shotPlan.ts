@@ -9,6 +9,7 @@ import { cageEntry, cagePreview } from './cagePreview';
 import { CTL } from './controls.data';
 import { previewPath, type Preview } from './previewRules';
 import { playBottom } from '../playArea';
+import { depthFire, depthRange } from '../depthfire/DepthFire';
 import {
   assistLine,
   cagePull,
@@ -47,6 +48,8 @@ export function planShot(
   const origin = host.muzzle();
   // A landing point named by the player (the mouse's ring) is never replaced by the first shot's help.
   const first = shots === 0 && launch.dist === undefined;
+  // Depth firing's arc for this pull sets the lead the targets are asked with.
+  depthFire.live?.planning(power, launch.dist !== undefined, shots);
   const strength = first || forgiving ? 1 : assistStrength(host.runMs());
   const entries = host.assistTargets();
   let line = assistLine(origin, angle, entries, { first, strength, forgiving });
@@ -58,11 +61,11 @@ export function planShot(
   const edge = rayToBox(origin, line.angle, view);
   // How far it lands comes from the pull (the lightest still clears the play line); a landing on or beside a target is drawn onto it.
   const reach = minReach(origin, line.angle, playBottom());
-  let dist = Math.min(
-    edge,
-    rangeFor(power, Math.max(origin.y - view.top, CTL.rangeMinPx), launch.curve, reach),
-  );
-  if (launch.dist !== undefined) dist = Math.min(edge, Math.max(0, launch.dist));
+  const was = rangeFor(power, Math.max(origin.y - view.top, CTL.rangeMinPx), launch.curve, reach);
+  const named = launch.dist === undefined ? undefined : Math.max(0, launch.dist);
+  const on = line.entry?.t;
+  const sky = on && Math.hypot(on.x - origin.x, on.y - origin.y);
+  let dist = Math.min(edge, depthRange(host, line.angle, power, reach, was, named, sky));
   if (caged !== null && cage) dist = Math.hypot(cage.x - origin.x, cage.y - origin.y);
   else if (first && line.entry)
     dist = Math.hypot(line.entry.t.x - origin.x, line.entry.t.y - origin.y);

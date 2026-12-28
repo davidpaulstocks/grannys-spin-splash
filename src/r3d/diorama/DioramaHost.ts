@@ -21,7 +21,7 @@ import { Creatures3d } from '../creatures/Creatures3d';
 import { creaturesAsked, creaturesGone } from '../creatures/creaturesFlag';
 import { ActorDress } from './ActorDress';
 import { EYE, STAGE_LAYER } from './diorama.data';
-import { dioramaGone } from './dioramaFlag';
+import { dioramaGone, stageShown } from './dioramaFlag';
 import { eyeSlide, stageFor, type Stage } from './dioramaRules';
 import { occludersFor, type Occluders } from './Occluders';
 import { PushIn } from './PushIn';
@@ -194,7 +194,7 @@ export class DioramaHost {
       this._fill = cam.backgroundColor;
       cam.setBackgroundColor();
     }
-    this._shown = Math.min(1, this._shown + dt / STAGE_LAYER.fadeMs);
+    this._shown = stageShown.share = Math.min(1, this._shown + dt / STAGE_LAYER.fadeMs);
     const back = findBackdrop(this._scene);
     if (back !== this._back) this._giveBack();
     this._back = back;
@@ -214,6 +214,7 @@ export class DioramaHost {
   destroy(): void {
     if (this._over) return;
     this._over = true;
+    stageShown.share = 0;
     this.perf.on = false;
     const e = Phaser.Scenes.Events;
     this._scene.events.off(e.POST_UPDATE, this._tick, this);

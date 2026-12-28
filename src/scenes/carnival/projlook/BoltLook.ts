@@ -37,6 +37,8 @@ import { launcherIdFor } from '../launchers/launcherRules';
 import { payTraits } from '../launchers/flight/flightTimeRules';
 import { MEGA } from '../launchers/payloads/payload.data';
 import { payProgress, payTurn } from '../launchers/payloads/payLook';
+import { depthFire } from '../depthfire/DepthFire';
+import { LAWN_SHADOW } from '../depthfire/depthfire.data';
 
 /** Under the bomb itself (45): its wake, then its shadow. */
 const DEPTH = { wake: 44.6, shadow: 44.2, drop: 44.8 } as const;
@@ -171,7 +173,8 @@ export class BoltLook {
       return;
     }
     const t = this._traits;
-    if (b.left > f.lastLeft + HOP_JUMP_PX) {
+    const deep = depthFire.live;
+    if (b.left > f.lastLeft + HOP_JUMP_PX && !deep?.carriesOn(b)) {
       // It bounced: a fresh leg, hopping high and already far from the eye.
       f.hops++;
       f.t0 = now;
@@ -182,10 +185,10 @@ export class BoltLook {
     const hop = f.hops > 0;
     const p = payProgress(b) ?? 1 - Math.max(0, b.left) / f.dist;
     const age = now - f.t0;
-    const r = f.r * (hop ? 1 : perspective(p)) * launchGrowAt(age, f.grow0);
+    const r = f.r * (hop ? 1 : perspective(p)) * launchGrowAt(age, f.grow0) * (deep?.scale(b) ?? 1);
     // A rolling roller is on the ground (no lob, its body turns as it rolls); a boomerang spins flat.
     const spin = payTurn(b, r);
-    const lift = spin !== null ? 0 : arcLift(p, f.dist, t, hop);
+    const lift = deep?.lift(b) ?? (spin !== null ? 0 : arcLift(p, f.dist, t, hop));
     const q = stretchAt(age, t);
     const rock = t.rock * Math.sin(age * t.rockRate + f.seed);
     // A painted thing keeps only a little of the water bag's squash and rock.
@@ -193,7 +196,7 @@ export class BoltLook {
     const across = f.painted ? paintedWobble(q.across, 1) : q.across;
     // It points where it is really going: along its line, tipped by the lob (up the screen is -y).
     const hx = Math.cos(b.angle);
-    const hy = Math.sin(b.angle) - arcSlope(p, f.dist, t, hop);
+    const hy = Math.sin(b.angle) - (deep?.slope(b) ?? arcSlope(p, f.dist, t, hop));
     const heading = Math.atan2(hy, hx);
     const k = (r / f.texR) * BAKED_SCALE;
     const y = b.y - lift;
@@ -202,12 +205,14 @@ export class BoltLook {
       .setPosition(b.x, y)
       .setRotation(heading + (spin ?? (f.painted ? paintedWobble(rock, 0) : rock)))
       .setScale(k * along, k * across);
-    const s = shadowAt(p, lift, f.r, t, hop);
+    const low = deep?.shadow(b, f.r);
+    const shade = shadowAt(p, lift, f.r, t, hop);
+    const s = low ?? shade;
     const sk = (s.radius / SHADOW_PX) * BAKED_SCALE;
     f.shadow
       .setVisible(true)
-      .setPosition(b.x + s.dx, b.y + s.dy)
-      .setScale(sk, sk * SHADOW.flat)
+      .setPosition(low?.x ?? b.x + shade.dx, low?.y ?? b.y + shade.dy)
+      .setScale(sk, sk * (low ? LAWN_SHADOW.flat : SHADOW.flat))
       .setAlpha(s.alpha);
     this._wake(b, f, r, y, heading, age);
     if (t.dropGapPx > 0 && this._drops.length > 0) this._shed(b, f, r, y, heading);

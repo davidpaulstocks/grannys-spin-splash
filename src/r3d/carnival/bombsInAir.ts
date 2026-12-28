@@ -8,6 +8,7 @@ import { sub } from '../launcher/vec';
 import { toSpace, type P3 } from '../project';
 import type { ProjectileBatch } from '../projectiles/ProjectileBatch';
 import { DROPS } from '../r3d.data';
+import { depthFire } from '../../scenes/carnival/depthfire/DepthFire';
 
 interface Flight {
   readonly id: number;
@@ -61,7 +62,7 @@ export class BombsInAir {
     const at = leg.bounced ? f.from : bombAt(leg.progress, f.from, shown, d);
     const along = b.img.scaleX / Math.max(1e-6, b.img.scaleY);
     const stretch = Math.min(1.7, Math.max(0.7, Math.pow(Math.abs(along), 2 / 3)));
-    const r = drawRadius(b.size);
+    const r = drawRadius(b.size) * (depthFire.live?.scale(b) ?? 1);
     const dir = sub(at, f.at);
     if (this.shots) this.shots.shot({ id: f.id, at, r, dir, stretch, tint: this.tint });
     else this._bombs.ball(at, r, dir, stretch, tint, d);
