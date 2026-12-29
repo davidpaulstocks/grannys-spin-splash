@@ -1,0 +1,49 @@
+/** Every number of the skinned creatures (docs/STRATEGY_VILLAINS_2026-12-29.md, the prototype gate): who is rigged, how many bodies may be at once, and how the clips are chosen. */
+
+import type { CreatureId } from '../creatures/cast.data';
+
+/** The kill switch. False: every creature is the instanced model it was. `?rigged=0` in a test-link build does the same. */
+export const RIGGED_ON = true;
+export const RIGGED_PARAM = 'rigged';
+
+/** The most skinned bodies at once (each is a skeleton and two draws: three.js cannot instance a skinned mesh). The rest of a crowd stay the instanced model. */
+export const RIGGED_CAP = 6;
+/** On a device the stage already runs lighter on (it gets no models at all today): the cap if it ever does. */
+export const RIGGED_CAP_LOW = 3;
+
+export type RigId = 'crowling';
+
+/** Every rig file in `public/r3d/creatures/` that is not a static model. */
+export const RIG_IDS: readonly RigId[] = ['crowling'];
+export type RigMotion = 'fly' | 'ground';
+
+/** Which rig stands in for which creature's model, and how that creature moves when its own way says nothing. */
+export const RIGGED_KINDS: Partial<Readonly<Record<CreatureId, { rig: RigId; motion: RigMotion }>>> = {
+  crow_dive: { rig: 'crowling', motion: 'fly' },
+  crow_cage: { rig: 'crowling', motion: 'fly' },
+};
+
+export const RIG_PATH = (id: RigId): string => `r3d/creatures/${id}.glb`;
+
+export type ClipName = 'idle' | 'walk' | 'fly' | 'hit' | 'defeat' | 'attack';
+/** Clips that play once and hold their last pose (`defeat`), or play once and give way (`hit`, `attack`). */
+export const ONCE: readonly ClipName[] = ['hit', 'defeat', 'attack'];
+
+export const CLIPS = {
+  /** A fresh hit: squash above this starts the hit clip; below the re-arm mark it may start again. */
+  hitOn: 0.7,
+  hitRearm: 0.2,
+  /** Seconds a hit or an attack holds the body before it goes back to moving. */
+  hitS: 0.46,
+  attackS: 0.8,
+  /** Under this speed (px/s) it stands; the walk's stride is this fast at rate 1, and its rate stays within these bounds. */
+  still: 14,
+  stridePx: 110,
+  rateMin: 0.6,
+  rateMax: 2.2,
+  /** Seconds of crossfade between two clips. */
+  fade: 0.14,
+  /** Its yaw is turned this much further than a model's own (a hopping body shows its side), up to this many radians. */
+  turnBoost: 1.45,
+  maxYaw: 1.3,
+} as const;
