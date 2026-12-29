@@ -1,13 +1,13 @@
 /**
  * THE ENGAGEMENT PULSE (build 25f's fit test: a steady bleed, 57% alive at 30 s, 38% at 60 s, 21% at 120 s):
  * something good happens on a rhythm, wordless. Time milestones (a medal and a small gift at 30, 60, 90,
- * 120 and 180 s of play), a mystery present drifting across now and then, and a short trail at the top
+ * 120 and 180 s of play), a mystery treasure chest drifting across now and then, and a short trail at the top
  * that shows how near the caged friend is. Every number is here; each part has its own kill switch.
  */
 
 /** Medals and gifts at play-time milestones. */
 export const TIME_MILESTONES_ON = true;
-/** The wrapped present that drifts across and pops into a surprise. */
+/** The treasure chest that drifts across and pops into a surprise. */
 export const MYSTERY_GIFTS_ON = true;
 /** The pips at the top leading to the caged friend's face. */
 export const FRIEND_TRAIL_ON = true;

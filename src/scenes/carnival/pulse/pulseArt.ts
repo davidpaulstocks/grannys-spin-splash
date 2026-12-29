@@ -1,17 +1,19 @@
 /**
  * The pulse's pictures, each painted once into a canvas texture and reused: the milestone medal and its
- * pips, the wrapped present, the wordless pictograms (coin, lightning, water burst, heart, confetti,
- * golden star, present), the bubble a pictogram rides in, the surge's ring and the trail's face frame.
+ * pips, the treasure chest, the wordless pictograms (coin, lightning, water burst, heart, confetti,
+ * golden star, treasure chest), the bubble a pictogram rides in, the surge's ring and the trail's face frame.
  * Ink outlines, light from the top left, palette colours only.
  */
 
 import type Phaser from 'phaser';
 
+import { drawChest, paintedChest } from './chestIcon';
+
 export const PULSE_ART = {
   medal: 'pulse_medal',
   pipOff: 'pulse_pip_off',
   pipOn: 'pulse_pip_on',
-  gift: 'pulse_gift',
+  chest: 'pulse_chest',
   bubble: 'pulse_bubble',
   aura: 'pulse_aura',
   frame: 'pulse_frame',
@@ -19,7 +21,7 @@ export const PULSE_ART = {
 } as const;
 
 /** The pictograms (wordless "what you got"). */
-export type Glyph = 'coin' | 'bolt' | 'burst' | 'heart' | 'confetti' | 'star' | 'gift';
+export type Glyph = 'coin' | 'bolt' | 'burst' | 'heart' | 'confetti' | 'star' | 'chest';
 export const glyphKey = (g: Glyph): string => `pulse_glyph_${g}`;
 
 type Ctx = CanvasRenderingContext2D;
@@ -96,37 +98,6 @@ function heartPath(c: Ctx, x: number, y: number, s: number): void {
   c.closePath();
 }
 
-function present(c: Ctx, cx: number, cy: number, s: number, box: string, band: string): void {
-  // The box, its lid, the ribbon's cross and a two-loop bow.
-  const w = s * 0.8;
-  const h = s * 0.62;
-  const top = cy - h * 0.25;
-  c.lineWidth = s * 0.06;
-  c.strokeStyle = INK;
-  c.fillStyle = box;
-  c.beginPath();
-  c.roundRect(cx - w / 2, top, w, h, s * 0.06);
-  c.fill();
-  c.stroke();
-  c.fillStyle = box;
-  c.beginPath();
-  c.roundRect(cx - w * 0.58, top - s * 0.16, w * 1.16, s * 0.2, s * 0.05);
-  c.fill();
-  c.stroke();
-  c.fillStyle = 'rgba(255,255,255,0.28)';
-  c.fillRect(cx - w * 0.46, top + s * 0.06, w * 0.18, h * 0.7);
-  c.fillStyle = band;
-  c.fillRect(cx - s * 0.08, top - s * 0.16, s * 0.16, h + s * 0.16);
-  c.strokeRect(cx - s * 0.08, top - s * 0.16, s * 0.16, h + s * 0.16);
-  for (const d of [-1, 1]) {
-    c.beginPath();
-    c.ellipse(cx + d * s * 0.17, top - s * 0.26, s * 0.17, s * 0.11, d * -0.5, 0, Math.PI * 2);
-    c.fill();
-    c.stroke();
-  }
-  disc(c, cx, top - s * 0.2, s * 0.07, band, s * 0.05);
-}
-
 /** Paints every pulse picture (once a game). */
 export function warmPulseArt(scene: Phaser.Scene): void {
   paint(scene, PULSE_ART.glow, 128, 128, (c) => {
@@ -169,7 +140,8 @@ export function warmPulseArt(scene: Phaser.Scene): void {
     disc(c, 32, 32, 26, goldFill(c, 32, 32, 26), 5);
     disc(c, 24, 23, 6, 'rgba(255,255,245,0.9)');
   });
-  paint(scene, PULSE_ART.gift, 256, 256, (c) => present(c, 128, 140, 210, PINK, GOLD));
+  paint(scene, PULSE_ART.chest, 256, 256, (c) => drawChest(c, 128, 132, 216));
+  paintedChest(scene, PULSE_ART.chest, 256, 128, 132, 216);
   paint(scene, PULSE_ART.bubble, 160, 160, (c) => {
     disc(c, 80, 76, 62, CLOUD, 6);
     c.fillStyle = CLOUD;
@@ -270,5 +242,6 @@ function warmGlyphs(scene: Phaser.Scene): void {
     c.strokeStyle = INK;
     c.stroke();
   });
-  g('gift', (c) => present(c, 64, 70, 104, PINK, GOLD));
+  g('chest', (c) => drawChest(c, 64, 66, 108));
+  paintedChest(scene, glyphKey('chest'), 128, 64, 66, 108);
 }
