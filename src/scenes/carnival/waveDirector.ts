@@ -1,10 +1,4 @@
-/**
- * The wave director (pure, unit-tested): what to throw onto the wall and when. A round is five
- * waves, each its own little challenge (`waves/`: a theme, a count, a pacing shape, an intro, a
- * clear and a breather), then the boss ends the round; the next round (after the results beat) is
- * the same shape and harder. The director only says WHAT to spawn; the scene places it.
- */
-
+/** The wave director (pure, unit-tested): what to throw and when; the scene places it (`waves/`). */
 import { BOSS_FILLER_GAP_SCALE, INSTRUMENT_RESPAWN_MS, SINGER_FROM_MS } from './carnival.data';
 import type { Rng } from './behaviours';
 import { groupQuota, groupSize } from './waves/formations';
@@ -23,7 +17,6 @@ import { throwsSingers } from './gang/gangRules';
 import { waveSpec, type WaveSpec, type WaveStage } from './waves/waveSpec';
 import { drawDef, eligible, familyPool } from './waves/wavePools';
 import { FeatureFeed, featuredTheme } from './setpiece/setPieceRules';
-
 export { drawDef, eligible, familyPool, waveSpec };
 export type { WaveSpec, WaveStage };
 
