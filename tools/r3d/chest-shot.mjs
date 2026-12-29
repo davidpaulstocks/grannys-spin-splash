@@ -107,14 +107,16 @@ async function shoot(browser, name, p) {
   // Hold the stage still (no bot, no waves) so the chest stays in view: pause the scene's own clock is not needed,
   // the chest crosses in 7.5 s; send it fresh until it is in play, then shoot it twice.
   let got = false;
-  for (let i = 0; i < 8 && !got; i++) {
-    const ok = await ev('window.__pulse.spawnGift()');
-    await sleep(2600);
-    got = await ev('!!(window.__pulse.gift && window.__pulse.gift.inPlay)');
-    console.log(name, 'spawn', ok, 'inPlay', got, JSON.stringify(await ev('window.__pulse.gift ? window.__pulse.gift.at : null')));
+  for (let i = 0; i < 6 && !got; i++) {
+    const ok = await ev('!!window.__pulse && window.__pulse.spawnGift()');
+    for (let k = 0; k < 25 && !got; k++) {
+      await sleep(120);
+      got = await ev('!!(window.__pulse && window.__pulse.gift && window.__pulse.gift.t > 0.25 && window.__pulse.gift.inPlay)');
+    }
+    console.log(name, 'spawn', ok, 'inPlay', got);
   }
-  await snap('gift');
-  await ev("window.__pulse.celebrate(2, 'mystery')");
+  if (got) await snap('gift');
+  await ev("window.__pulse && window.__pulse.celebrate(2, 'mystery')");
   await sleep(700); await snap('medal');
   const key = flag('chestkey', 'pulse_chest');
   const url = await ev(`(() => { const t = window.__carnivalScene.textures; return t.exists('${key}') ? t.get('${key}').getSourceImage().toDataURL() : null; })()`);
