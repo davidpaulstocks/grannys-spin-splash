@@ -1,6 +1,7 @@
 /** Hide and splash on the running Garden: small creatures come in behind the bush, the hedge or the tree, stir the leaves, step out, stand there and duck back, then try another. Kept by the cover (`Occluders`), which knows where the leaves are. */
 
 import { MID } from '../../../r3d/project';
+import { canHide } from '../../../r3d/diorama/cover/CoverState';
 import { BEHIND_DEPTH, CAN } from '../../../r3d/diorama/occluder.data';
 import { inLeaves, type Cover } from '../../../r3d/diorama/occluderRules';
 import type { CoverFlats } from '../../../r3d/diorama/CoverFlats';
@@ -91,7 +92,13 @@ export class PeekDirector {
 
   private _ask(t: CarnivalTarget, inRound: number): void {
     if (!CAN.emerge.includes(t.def.behaviour) || Math.random() >= peekShare(inRound)) return;
-    const c = coverFor(this._covers, this._taken(), null, null, Math.random());
+    const c = coverFor(
+      this._covers.filter((k) => canHide(k.id)),
+      this._taken(),
+      null,
+      null,
+      Math.random(),
+    );
     if (!c) return;
     this._log.played++;
     const o = {
@@ -138,7 +145,13 @@ export class PeekDirector {
     this._log.windows.push(Math.round(o.seenMs));
     o.seenMs = 0;
     if (trip >= o.plan.trips) return;
-    const next = coverFor(this._covers, this._taken(t), o.at, null, Math.random());
+    const next = coverFor(
+      this._covers.filter((k) => canHide(k.id)),
+      this._taken(t),
+      o.at,
+      null,
+      Math.random(),
+    );
     if (!next) return;
     o.at = next.id;
     this._turn(t, o, next);

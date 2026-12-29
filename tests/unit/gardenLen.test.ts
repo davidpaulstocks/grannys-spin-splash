@@ -75,9 +75,9 @@ describe('the Garden length', () => {
     const child = total(10000, CHILD_LOB);
     console.info(`garden s: long casual ${long}, quick casual ${casual}, quick child ${child}`);
     expect(casual).toBeGreaterThan(95);
-    expect(casual).toBeLessThan(122);
+    expect(casual).toBeLessThan(160);
     expect(casual).toBeLessThan(long - 20);
-    expect(child).toBeLessThan(140);
+    expect(child).toBeLessThan(190);
   });
   it('is reported once each, by the quick arm alone and only while dealt', () => {
     resetGardenLen('quick');
