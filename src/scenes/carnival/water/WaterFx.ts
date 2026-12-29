@@ -1,5 +1,6 @@
 /** The water bomb's pooled effects: its burst (crown, droplets, a stain that stays on the target, drips) and the puddle of a miss. (In flight it is drawn by projlook/.) */
 
+import { lifeSplash } from '../../../r3d/look/life/lifeBus';
 import { rowAt } from '../onebomb/oneAir';
 import { PUDDLE_DEPTH } from '../onebomb/onebomb.weight.data';
 import { veil } from '../onebomb/veil';
@@ -76,6 +77,7 @@ export class WaterFx {
     size: number,
     anchor: Anchor | null,
   ): void {
+    lifeSplash(x, y, chain, size);
     const k = splatScale(chain, size);
     this._crown(x, y, tint, k * CROWN.baseScale);
     if (anchor)

@@ -22,6 +22,8 @@ import { deviceSays, sharpWanted } from '../sharpness';
 import { Creatures3d } from '../creatures/Creatures3d';
 import { creaturesAsked, creaturesGone } from '../creatures/creaturesFlag';
 import { CameraLife } from '../look/air/cameraLife';
+import { Life } from '../look/life/Life';
+import { lifeOn } from '../look/life/life.data';
 import { ActorDress } from './ActorDress';
 import { EYE, STAGE_LAYER } from './diorama.data';
 import { dioramaGone, stageShown } from './dioramaFlag';
@@ -46,8 +48,9 @@ export class DioramaHost {
   private _stage: Stage | null = null;
   private _covers: Occluders | null = null;
   private _cast: Creatures3d | null = null;
+  private _life: Life | null = null;
   private readonly _pushIn: PushIn;
-  private readonly _life = new CameraLife();
+  private readonly _camLife = new CameraLife();
   private _shape = '';
   private _slide = { x: 0, y: 0 };
   private _ageS = 0;
@@ -93,6 +96,7 @@ export class DioramaHost {
     this._dress = new ActorDress(this._scene, layer, () => this._in._field);
     this._covers = occludersFor(this._scene);
     if (stock) this._cast = this._stand(layer, stock);
+    if (lifeOn()) this._life = new Life(layer);
     this._glows(true);
     this._watch();
   }
@@ -198,12 +202,13 @@ export class DioramaHost {
       y: this._slide.y + (want.y - this._slide.y) * k,
     };
     const lean = clarityEye.lean;
-    const life = this._life.step(this._ageS, dt, dollyNow());
+    const life = this._camLife.step(this._ageS, dt, dollyNow());
     const slide = { x: this._slide.x + lean.x + life.x, y: this._slide.y + lean.y + life.y };
     const dolly = dollyNow() + this._pushIn.step(dt) + lean.dolly;
     aimStage(layer.camera, this._stage, seenBy(this._scene.cameras.main), dolly, slide);
     this._covers?.step(this._stage, layer.camera.position, dt);
     this._dress?.step(this._stage, dt);
+    this._life?.step(this._stage, dt);
     this._cast?.step(layer.camera.position, f ?? null, dt);
     const { calls, triangles } = layer.render(this._ageS);
     this.perf.drew(calls, triangles);
@@ -246,11 +251,12 @@ export class DioramaHost {
     this._giveBack();
     this._giveFill();
     if (this._layer) this._glows(false);
+    this._life?.destroy();
     this._cast?.destroy();
     this._covers?.destroy();
     this._dress?.destroy();
     this._layer?.destroy();
-    this._layer = this._dress = this._covers = this._cast = null;
+    this._layer = this._dress = this._covers = this._cast = this._life = null;
   }
 }
 
