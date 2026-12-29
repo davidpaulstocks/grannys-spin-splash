@@ -76,3 +76,6 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 - 21:40 UTC 2026-12-29 OWNER MANDATE (overnight): optimise touch (bottom targets need delicate press, iPhone portrait), fix mixed old/new characters and gang blending into trees, build next 3-4 worlds (Kitchen, Workshop, Toy Shop, Funfair) to Garden 3D grade, playtests + ONE new PFT, morning briefing. Helpers running: touchfix, cast2, w-kitchen, w-workshop, w-toyshop, w-funfair. Plan: merge in order touchfix, cast2, kitchen, then others (one push); after 07:00 GMT upload plain build, SDK basics, playtest, PFT (quiet hours 01:00-07:00 respected). Briefing to write at docs/MORNING_BRIEFING_2026-12-30.md.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+- 21:50 UTC 2026-12-29: owner LIFTED the Poki quiet-hours rule (01:00-07:00). Uploads/playtests/PFT may run any hour. Other Poki rules stand.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
