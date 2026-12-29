@@ -93,7 +93,7 @@ export class DepthFire {
   landing: Landing | null = null;
   onThrow: ((f: DepthFlight) => void) | null = null;
   onLand: ((b: Bolt, f: DepthFlight, u: number) => void) | null = null;
-  private _power = 0;
+  _power = 0; // last plan's pull power (the depth line reads it)
   private _tap = true;
   private _shots = 0;
 

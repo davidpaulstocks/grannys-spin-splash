@@ -13,6 +13,7 @@ import { timeLeft } from '../onebomb/weightRules';
 import { ONE_LIVE_PX } from '../onebomb/onebomb.weight.data';
 import { oneBombNow, oneOr } from '../onebomb/onebombRules';
 import type { DepthFlight } from './DepthFire';
+import { feel } from '../pullfeel/depthFeelHook';
 
 /** Where thing `h` will be in `seconds` (where it is, when nobody can say). */
 export type Foresee = (h: Hittable, seconds: number) => { x: number; y: number };
@@ -80,7 +81,7 @@ export function chaseStep(
   const h = c.id === null ? undefined : things.find((t) => t.id === c.id);
   if (h) {
     const at = foresee(h, comesIn(f.meet, c, pace));
-    b.angle = turn(b.angle, Math.atan2(at.y - b.y, at.x - b.x), CALM_FLIGHT.turnPerS * dt);
+    b.angle = turn(b.angle, Math.atan2(at.y - b.y, at.x - b.x), (feel()?.turnPerS ?? CALM_FLIGHT.turnPerS) * dt);
     const reach = (h.r + BOLT_RADIUS * b.size) * 0.9;
     const want = c.flown + Math.max(1, Math.hypot(at.x - b.x, at.y - b.y) - reach);
     const lo = c.first * (1 - CALM_FLIGHT.stretch);

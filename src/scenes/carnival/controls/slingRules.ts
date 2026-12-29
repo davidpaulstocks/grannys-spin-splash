@@ -4,6 +4,7 @@ import { ASSIST_BASE_PX, ASSIST_BONUS_PX, ASSIST_PULL, ASSIST_TOUCH_SCALE } from
 import { CTL } from './controls.data';
 import { PRIZE_CAPTURE, gapTo, prizeAt, type AimEntry } from './aimRules';
 import { shapedAngle, type PullLimits } from './pullMap';
+import { feel, snapExtraAt } from '../pullfeel/depthFeelHook';
 
 export interface Pt {
   readonly x: number;
@@ -47,7 +48,7 @@ export function pullFrom(
   const length = Math.min(len, limits.fullPx);
   const raw = Math.max(0, (length - limits.minPx) / (limits.fullPx - limits.minPx));
   const power = forgiving
-    ? Math.max(CTL.forgivingFloor, Math.min(1, raw / CTL.forgivingFullAt))
+    ? Math.max(feel()?.forgivingFloor ?? CTL.forgivingFloor, Math.min(1, raw / CTL.forgivingFullAt))
     : raw;
   return {
     active: len >= limits.minPx,
@@ -85,7 +86,10 @@ export function rangeFor(
 export function minReach(origin: Pt, angle: number, lineY: number): number {
   const up = -Math.sin(angle);
   if (up <= 0.1) return CTL.rangeMinPx;
-  return Math.max(CTL.rangeMinPx, (origin.y - (lineY - CTL.minLandAbovePx)) / up);
+  return Math.max(
+    CTL.rangeMinPx,
+    (origin.y - (lineY - (feel()?.nearAbovePx ?? CTL.minLandAbovePx))) / up,
+  );
 }
 
 /**
@@ -105,7 +109,7 @@ export function snapLanding(
   for (const e of entries) {
     const gap = gapTo(e, land.x, land.y);
     // The one already locked is kept a little further out, so a jittering finger does not flicker.
-    const pad = CTL.snapPadPx + (e.id === keepId ? CTL.snapKeepExtraPx : 0);
+    const pad = CTL.snapPadPx + (e.id === keepId ? CTL.snapKeepExtraPx : 0) + snapExtraAt(e.t.y);
     if (gap <= pad && gap < bestGap) {
       bestGap = gap;
       best = e;

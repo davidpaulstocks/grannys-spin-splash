@@ -15,6 +15,7 @@ import {
   FLIGHT_CAP_S,
   type ArcBand,
 } from './depthfire.data';
+import { feel } from '../pullfeel/depthFeelHook';
 
 export interface Pt {
   readonly x: number;
@@ -46,7 +47,7 @@ export function spanFor(fieldTop: number, playLineY: number, strikeY = 0): Depth
 }
 
 /** How deep a pull of `power` lands. */
-export const depthFor = (power: number): number => Math.pow(unit(power), DEPTH_CURVE);
+export const depthFor = (power: number): number => Math.pow(unit(power), feel()?.curve ?? DEPTH_CURVE);
 
 /** How deep screen height `y` stands. */
 export function depthAt(y: number, s: DepthSpan): number {
