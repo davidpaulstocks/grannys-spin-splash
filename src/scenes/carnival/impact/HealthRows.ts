@@ -23,7 +23,7 @@ import { pipCount } from './soakRules';
 import type { Soakable } from './SoakFx';
 
 const DEPTH = 49;
-const SHIELD_KEY = 'carn_pip_shield';
+export const SHIELD_KEY = 'carn_pip_shield';
 const SHELL_KEY = 'carn_shield_shell';
 const SHELL_R = 64;
 const SILVER = 0xd8dee8;

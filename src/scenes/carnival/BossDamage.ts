@@ -75,7 +75,7 @@ export class BossDamage {
   private readonly _world: number;
   private _lastFloor = -Infinity;
   /** The first bosses' pace (`bosspace/`): a hit counts more, a bigger weak point, the hit window. */
-  private readonly _pace: BossPace;
+  readonly pace: BossPace;
 
   constructor(
     private readonly _scene: Phaser.Scene,
@@ -86,7 +86,7 @@ export class BossDamage {
     placeId = 'garden',
   ) {
     this._world = worldNumber(placeId);
-    this._pace = new BossPace(this._world, _fx, _t);
+    this.pace = new BossPace(this._world, _fx, _t, placeId);
     this._guard = new BossGuardLook(_scene, _fx);
     this._glow = _scene.add
       .image(0, 0, ART.glow)
@@ -115,7 +115,7 @@ export class BossDamage {
     const floorOk = !r.tink && floorDue(ageMs, this._lastFloor);
     if (floorOk && r.damage > 0) this._lastFloor = ageMs;
     const d = bandedDamage(r.damage, ageMs, maxHp, this._world, floorOk);
-    return this._pace.hit(lentBossDamage(d, ageMs, maxHp, r.tink), ageMs);
+    return this.pace.hit(lentBossDamage(d, ageMs, maxHp, r.tink), ageMs);
   }
 
   /** The body took a hit at (px, py) travelling (dx, dy); `weak` for the weak point. */
@@ -130,7 +130,7 @@ export class BossDamage {
   /** Per frame (world seconds): the weak point's glow, the swing, drips and pegs. `share` is health 0..1. */
   update(dt: number, share: number, on: boolean, weak: { x: number; y: number; r: number }): void {
     this._age += dt;
-    this._pace.step(this._age * 1000, on);
+    this.pace.step(this._age * 1000, on);
     this._share = clamp01(share);
     this._hurtMs = Math.max(0, this._hurtMs - dt * 1000);
     this._laughMs = Math.max(0, this._laughMs - dt * 1000);
@@ -165,12 +165,12 @@ export class BossDamage {
 
   /** His moves' speed (the pace's hit window holds him nearly still). */
   get moveScale(): number {
-    return this._pace.moveScale;
+    return this.pace.moveScale;
   }
 
   /** His weak point now, as the pace draws and counts it. */
   weakOf(row: BossDefRow, t: CarnivalTarget): { x: number; y: number; r: number } {
-    return this._pace.weak(weakPoint(row, t.x, t.y, t.size));
+    return this.pace.weak(weakPoint(row, t.x, t.y, t.size));
   }
 
   /** His guard is down: after his attack, or knocked aside by a charged blast (`charge/`). */
@@ -294,6 +294,7 @@ export class BossDamage {
   destroy(): void {
     this._t.onPlace = null;
     this._guard.destroy();
+    this.pace.destroy();
     for (const o of [this._glow, this._ring, this._spark]) o.destroy();
   }
 }

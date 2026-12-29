@@ -1,0 +1,59 @@
+/** The first bosses' stands as pure rules (unit-tested): when one begins, how many throws it takes and when it is over. */
+
+import { STAND, STAND_ON } from './bossStand.data';
+
+/** How many henchmen close in on a player who reaches a gate `earlyMs` before its par time (0: no stand). */
+export function standHits(earlyMs: number): number {
+  if (earlyMs < STAND.graceMs) return 0;
+  return Math.max(STAND.minHits, Math.min(STAND.maxHits, Math.ceil(earlyMs / STAND.msPerHit)));
+}
+
+/** What a hit did to a stand: nothing to it, knocked one henchman off, or ended it. */
+export type StandHit = 'none' | 'held' | 'off' | 'broken';
+
+export class StandClock {
+  /** Henchmen still up, and when their par time lets him go. */
+  left = 0;
+  private _untilMs = 0;
+  private _next = 0;
+  private _lastHit = -Infinity;
+
+  constructor(private readonly _on: boolean) {}
+
+  /** The clock for the boss of world `world` (1-based). */
+  static forWorld(world: number, on = STAND_ON): StandClock {
+    return new StandClock(on && world <= STAND.upToWorld);
+  }
+
+  get up(): boolean {
+    return this.left > 0;
+  }
+
+  /** `damage` at `ms` into the fight against `hp` of `maxHp`: his health after it, and what it did to a stand. */
+  take(hp: number, damage: number, ms: number, maxHp: number): { hp: number; hit: StandHit } {
+    if (!this._on) return { hp: Math.max(0, hp - damage), hit: 'none' };
+    if (this.up) {
+      if (damage <= 0 || ms - this._lastHit < STAND.hitGapMs) return { hp, hit: 'held' };
+      this._lastHit = ms;
+      this.left--;
+      return { hp, hit: this.up ? 'off' : 'broken' };
+    }
+    const after = Math.max(0, hp - damage);
+    const gate = STAND.gates[this._next];
+    if (!gate || after > maxHp * gate.share) return { hp: after, hit: 'none' };
+    this._next++;
+    const hits = standHits(gate.parMs - ms);
+    if (hits === 0) return this.take(hp, damage, ms, maxHp);
+    this.left = hits;
+    this._untilMs = gate.parMs;
+    this._lastHit = ms;
+    return { hp: maxHp * gate.share, hit: 'none' };
+  }
+
+  /** Steps to `ms` into the fight; true on the frame a stand's par time ends it. */
+  step(ms: number): boolean {
+    if (!this.up || ms < this._untilMs) return false;
+    this.left = 0;
+    return true;
+  }
+}
