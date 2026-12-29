@@ -6,6 +6,7 @@ import { waterSound } from '../../../audio/WaterSound';
 import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
 import type { CageHand } from '../CageHand';
+import { goalbarActive } from '../goalbar/goalbarActive';
 import { BANNER } from '../purpose/purpose.data';
 import { shoutFree } from '../purpose/freeBanner';
 import { noteBanner } from '../purpose/signals';
@@ -71,9 +72,14 @@ export function bangCage(pieces: ScenePieces, home: Spot, i: number): void {
 }
 
 /** FREE <NAME>! with the caged friend's face, and the hand on the cage (the level badge waits for the banner: `levelBadgeGate`). */
-export function freeTheBand(scene: Phaser.Scene, hand: CageHand, home: Spot, placeId: string): void {
+export function freeTheBand(
+  scene: Phaser.Scene,
+  hand: CageHand,
+  home: Spot,
+  placeId: string,
+): void {
   shoutFree(placeId, true);
   noteBanner(scene, scene.time.now);
-  hand.show(home.x, home.y + home.h * 0.35);
+  if (!goalbarActive()) hand.show(home.x, home.y + home.h * 0.35);
   scene.time.delayedCall(BANNER.handMs, () => hand.hide());
 }

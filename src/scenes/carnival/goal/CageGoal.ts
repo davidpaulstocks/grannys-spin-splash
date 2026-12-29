@@ -15,6 +15,7 @@ import { COLOUR } from '../../../utils/colour';
 import { ART } from '../carnivalArt';
 import type { CarnivalTarget } from '../CarnivalTarget';
 import type { ScenePieces } from '../sceneHosts';
+import { goalbarActive } from '../goalbar/goalbarActive';
 import { CALL, SPARKS } from './goal.data';
 import { callDue, sparkLock, sparkPoint } from './goalRules';
 import { LockFill, asImage } from './LockFill';
@@ -82,7 +83,7 @@ export class CageGoal {
     for (const t of this._p.field().list) {
       if (t.state === 'live' || this._seen.has(t)) continue;
       this._seen.add(t);
-      if (lock === null || t.def.kind === 'singer') continue;
+      if (lock === null || t.def.kind === 'singer' || goalbarActive()) continue;
       const k = this._sparks.find((q) => !q.on);
       if (!k) continue;
       k.on = true;
