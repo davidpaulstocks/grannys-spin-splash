@@ -14,10 +14,10 @@ const out = (n) => join(root, 'reports', `chest-${TAG}-${prof}-${n}.jpg`);
 await withBrowser('chestfix', PORT, async (b) => {
   const pg = await openPage(b, PROFILES[prof], url);
   await waitFor(() => pg.ev('window.__carnivalScene.debug().state().mode === "play" && !!window.__clarity'), 120000, 'play');
-  await sleep(4000);
+  await sleep(prof === 'phone' ? 9000 : 4000);
   const put = await waitFor(() => pg.ev('window.__clarity.chest()'), 20000, 'chest picture');
   await sleep(1500);
-  const where = () => pg.ev(`(() => { const s = window.__carnivalScene; const l = window.__clarity.d.ledge; if (!l) return null; const m = l.middle(); const r = s.game.canvas.getBoundingClientRect(); const p = s.cameras.main.matrix.transformPoint(m.x, m.y, {x:0,y:0}); return { x: r.left + p.x / s.scale.width * r.width, y: r.top + p.y / s.scale.height * r.height, stage: l.stage, hits: l._hits, inPlay: l.inPlay, hit: l.hit, things: window.__clarity.d.things().length, paid: l.paid }; })()`);
+  const where = () => pg.ev(`(() => { const s = window.__carnivalScene; const l = window.__clarity.d.ledge; if (!l) return null; const m = l.middle(); const r = s.game.canvas.getBoundingClientRect(); const v = s.cameras.main.worldView; const p = { x: (m.x - v.x) / v.width * s.scale.width, y: (m.y - v.y) / v.height * s.scale.height }; return { x: r.left + p.x / s.scale.width * r.width, y: r.top + p.y / s.scale.height * r.height, stage: l.stage, hits: l._hits, inPlay: l.inPlay, hit: l.hit, things: window.__clarity.d.things().length, paid: l.paid }; })()`);
   const log = [await where()];
   await pg.shot(out(0));
   {
