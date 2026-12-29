@@ -20,12 +20,15 @@ import { REST_PX } from './setPieceMotion.data';
 import { sfxWarn } from './setPieceSound';
 import { restX } from './moveKit';
 import type { Bounds } from '../behaviours';
+import { SwingRope } from './SwingRope';
+import { SWING_ROPE } from './swingRope.data';
 import { drawRope, thump, updateShield, type Track } from './setPieceBits';
 import type { CarnivalState } from '../carnivalState';
 import type { CarnivalTarget } from '../CarnivalTarget';
 
 const DEPTH_CUE = 12;
 const DEPTH_ROPE = 9;
+const DEFAULT_ROPE = 0x6b4a2e;
 const SHIELD_SHARE = 0.62;
 const GLITTER_EVERY_S = 0.09;
 
@@ -124,6 +127,7 @@ export class SetPieceStage {
       nominal: t.size,
       cue,
       rope: null,
+      line: null,
       shield: null,
       tally: kind === 'balloon' ? this._tally : null,
       cueOn: false,
@@ -132,7 +136,11 @@ export class SetPieceStage {
       done: false,
     };
     const roped = piece?.extras.rope !== undefined || kind === 'pinata';
-    if (roped) k.rope = this._scene.add.graphics().setDepth(DEPTH_ROPE);
+    if (roped) {
+      if (SWING_ROPE.on)
+        k.rope = new SwingRope(this._scene, piece?.extras.rope ?? DEFAULT_ROPE, DEPTH_ROPE);
+      else k.line = this._scene.add.graphics().setDepth(DEPTH_ROPE);
+    }
     if (piece?.extras.shield) k.shield = this._shieldImage(piece, t);
     const spin = piece?.extras.spin ?? 0;
     const loom = t.def.behaviour === 'loom';
@@ -229,6 +237,7 @@ export class SetPieceStage {
   private _hideBits(k: Track): void {
     k.cue.setVisible(false);
     k.rope?.clear();
+    k.line?.clear();
     if (k.shield) {
       k.shield.destroy();
       k.shield = null;
@@ -238,6 +247,7 @@ export class SetPieceStage {
   private _drop(t: CarnivalTarget, k: Track): void {
     k.cue.destroy();
     k.rope?.destroy();
+    k.line?.destroy();
     k.shield?.destroy();
     this._tracks.delete(t);
   }

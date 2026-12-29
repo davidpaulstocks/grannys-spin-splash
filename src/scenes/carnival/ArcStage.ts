@@ -17,6 +17,7 @@ import {
 import { dropAway, swellAway } from './arcMotion';
 import { ArcCreature } from './ArcCreature';
 import { litBoostFor, placeLocks } from './arcLocks';
+import { cageAlpha, cornerShrink } from './hud/cageBadgeRules';
 import { buildCagePictures, cageBoxOf } from './arcPictures';
 import { ArcWarden } from './ArcWarden';
 import { dropK, drainK, swoopK } from './arcRules';
@@ -58,8 +59,7 @@ export class ArcStage {
   private _lit = -1;
   private _pres = 0;
   private _flashMs = 0;
-  private _cageSX = 1;
-  private _cageSY = 1;
+  private readonly _cageS: { x: number; y: number };
   private _lockDepth: number = D.lock;
   private _shake = 0;
   private _cower = 0;
@@ -94,8 +94,7 @@ export class ArcStage {
     const parts = buildCagePictures(_scene, this._h, D);
     this._back = parts.back;
     this._front = parts.front;
-    this._cageSX = this._back?.scaleX ?? 1;
-    this._cageSY = this._back?.scaleY ?? 1;
+    this._cageS = { x: this._back?.scaleX ?? 1, y: this._back?.scaleY ?? 1 };
     this._creature = new ArcCreature(_scene, placeId, this._h, CREATURE_SHARE, D.creature);
     this._locks.push(...parts.locks);
     const art = targetDef(bossDef).art;
@@ -141,7 +140,7 @@ export class ArcStage {
 
   private get _m(): number {
     const lit = 1 + (LIT_SCALE - 1) * this._pres;
-    return lerp(lit, finalScale(view.portrait), focusEase(this._focusK));
+    return lerp(lit * cornerShrink(), finalScale(view.portrait), focusEase(this._focusK));
   }
 
   /** How far forward the cage stands (0 to 1). */
@@ -258,7 +257,8 @@ export class ArcStage {
       img
         ?.setVisible(caged)
         .setPosition(this._cx + jx, cageY + jy)
-        .setScale(this._cageSX * m, this._cageSY * m);
+        .setScale(this._cageS.x * m, this._cageS.y * m)
+        .setAlpha(this._broken >= 3 ? 0 : cageAlpha(this._focusK));
     this._flashMs = Math.max(0, this._flashMs - dt * 1000);
     if (this._flashMs > 0) this._front?.setTint(FLASH_TINT);
     else this._front?.clearTint();

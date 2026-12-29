@@ -9,6 +9,8 @@ import type { FlairHost, ParadeTally } from './PieceFlair';
 import type { SetPiece } from './setPieceRules';
 import { beatOf, swingGeom } from './setPieceMotion';
 import { sfxClink, sfxThump } from './setPieceSound';
+import { SWING_ROPE } from './swingRope.data';
+import type { SwingRope } from './SwingRope';
 
 const ROPE_COLOUR = 0x6b4a2e;
 const ROPE_W = 5;
@@ -21,7 +23,9 @@ export interface Track {
   readonly kind: 'piece' | 'balloon' | 'pinata';
   readonly nominal: number;
   readonly cue: Phaser.GameObjects.Image;
-  rope: Phaser.GameObjects.Graphics | null;
+  rope: SwingRope | null;
+  /** The old single line, only when the rope art is off. */
+  line: Phaser.GameObjects.Graphics | null;
   shield: Phaser.GameObjects.Image | null;
   readonly tally: ParadeTally | null;
   cueOn: boolean;
@@ -31,15 +35,21 @@ export interface Track {
 }
 
 export function drawRope(k: Track, b: Bounds): void {
-  const g = k.rope;
-  if (!g) return;
-  g.clear();
+  k.rope?.clear();
+  const g = k.line;
+  g?.clear();
   const t = k.t;
   if ((t.m.show ?? 1) <= 0) return;
   const geo = swingGeom(t.m, b, k.nominal);
+  const topY = Math.min(geo.py, b.top - 10);
+  if (SWING_ROPE.on && k.rope) {
+    k.rope.draw(geo.px, topY, t.x, t.y, t.size);
+    return;
+  }
+  if (!g) return;
   g.lineStyle(ROPE_W, k.piece?.extras.rope ?? ROPE_COLOUR, 1);
   g.beginPath();
-  g.moveTo(geo.px, Math.min(geo.py, b.top - 10));
+  g.moveTo(geo.px, topY);
   g.lineTo(t.x, t.y - t.size * 0.42);
   g.strokePath();
 }
