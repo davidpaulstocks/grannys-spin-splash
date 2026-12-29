@@ -16,6 +16,8 @@ import { lawnY, type Lawn } from '../depthfire/depthFireRules';
 import { CUE } from './depthcue.data';
 import { breathAt, cueState, fadeStep, innerShare, markHalf, type CueState } from './cueRules';
 import { bakeMark } from './markArt';
+import { shadowShare } from '../aimread/aimReadRules';
+import { AIMREAD } from '../aimread/aimread.data';
 import { powerMeterOn } from '../powermeter/meterRules';
 import { heatHook } from '../meterheat/heatHook';
 import { HEAT } from '../meterheat/meterheat.data';
@@ -60,7 +62,7 @@ export class LandingMark {
       this._at = {
         x,
         y,
-        half: markHalf(at.splash, at.u),
+        half: markHalf(at.splash, at.u) * shadowShare(),
         power,
         state: cueState(at.locked, power),
       };
@@ -74,7 +76,7 @@ export class LandingMark {
     const { x, y, half, power, state } = this._at;
     const ready = state === 'ready';
     const breath = breathAt(this._scene.time.now, ready, LOW_POWER);
-    const a = CUE.alpha * this._share;
+    const a = CUE.alpha * this._share * (shadowShare() < 1 ? AIMREAD.shadowAlpha : 1);
     const outer = (half / CUE.bakePx) * BAKED_SCALE * breath.outer * swell;
     const heat = heatHook.colour;
     this._puddle

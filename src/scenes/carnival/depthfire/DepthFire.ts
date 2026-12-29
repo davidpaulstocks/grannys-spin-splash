@@ -18,10 +18,10 @@ import {
   FIRST_SHOTS,
   LAWN_SHADOW,
   PLAIN_ENGINES,
-  SKY_FROM,
   ZINGER_CARRY,
   type ArcBand,
 } from './depthfire.data';
+import { skyRange } from '../aimread/aimReadRules';
 import { calmNow, pick } from '../calm/calmRules';
 import { CALM_FLIGHT } from '../calm/calm.data';
 import { chaseFor, chaseStep, stays, type Chase, type Foresee } from './calmFlight';
@@ -112,7 +112,7 @@ export class DepthFire {
     const near = Math.min(least, far);
     const u = depthFor(power);
     // A creature flying above the fence, on the line of a strong pull, is reached.
-    if (sky !== undefined && sky > far && u >= SKY_FROM) return sky;
+    if (sky !== undefined && sky > far) return skyRange(near, far, sky, u);
     return near + (far - near) * u;
   }
 
