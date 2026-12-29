@@ -13,6 +13,8 @@ import type { ArcStage } from './ArcStage';
 import { CageFinale } from './CageFinale';
 import { CageFx } from './CageFx';
 import { CageHand } from './CageHand';
+import { CageBadge } from './hud/CageBadge';
+import { CAGE_BADGE } from './hud/cageBadge.data';
 import type { CarnivalAudio } from './CarnivalAudio';
 import type { CarnivalFx } from './CarnivalFx';
 import type { CarnivalState } from './carnivalState';
@@ -49,6 +51,7 @@ const PRESENCE_RATE = 6;
 export class CageController {
   private readonly _vis: CageFx;
   private readonly _hand: CageHand;
+  private readonly _badge: CageBadge | null;
   private readonly _finale: CageFinale;
   private _lit = -1;
   private _fill = 0;
@@ -67,6 +70,7 @@ export class CageController {
     freshBudget();
     this._vis = new CageFx(_h.scene);
     this._hand = new CageHand(_h.scene);
+    this._badge = CAGE_BADGE.on ? new CageBadge(_h.scene) : null;
     this._finale = new CageFinale(_h, this._vis, {
       fill: () => this._fill,
       setFill: (v) => (this._fill = v),
@@ -148,6 +152,7 @@ export class CageController {
     const arc = this._h.arc();
     if (!arc) return;
     this._idleMs += dtS * 1000;
+    this._badge?.update(dtS, arc, !this._finale.active);
     this._shake *= SHAKE_DECAY;
     const finale = this._finale.active;
     const goal = this._lit >= 0 || finale || this.pleading ? 1 : 0;
@@ -231,5 +236,6 @@ export class CageController {
     this._hand.hide();
     this._finale.reset();
     this._vis.destroy();
+    this._badge?.destroy();
   }
 }
