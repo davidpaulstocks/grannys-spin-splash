@@ -16,7 +16,7 @@ import { BOSS_APPROACH, type WaveTheme } from './waves/waveThemes.data';
 import { flowBeats } from './verb/simpleRules';
 import { simpleOn } from './verb/verbArms';
 import { bossFillers, roomNow, singerSlots } from './waves/crowdRules';
-import { SINGER_DEF_IDS } from './targets.data';
+import { pickSinger } from './fern/singerIds';
 import { waveSpec, type WaveSpec, type WaveStage } from './waves/waveSpec';
 import { drawDef, eligible, familyPool } from './waves/wavePools';
 import { FeatureFeed, featuredTheme } from './setpiece/setPieceRules';
@@ -288,7 +288,7 @@ export class WaveDirector {
     this._instClock += dtMs;
     if (this._instClock >= INSTRUMENT_RESPAWN_MS) {
       this._instClock = 0;
-      const next = SINGER_DEF_IDS[Math.floor(this._rng() * SINGER_DEF_IDS.length)];
+      const next = pickSinger(this._place, this._rng());
       if (next) out.push(next);
     }
   }
