@@ -14,6 +14,7 @@ import { view } from '../../../utils/view';
 import { leaderKey } from '../carnivalLoad';
 import type { ScenePieces } from '../sceneHosts';
 import { cageHeld } from '../purpose/signals';
+import { pulseIncoming, withFull } from '../barfull/incoming';
 import { GoalPieces } from './GoalPieces';
 import { GB_KEYS, bakeBar, bakeParts, barKeys } from './goalbarArt';
 import { GOALBAR as G } from './goalbar.data';
@@ -147,7 +148,7 @@ export class GoalBar {
       return;
     }
     const { progress, round } = goalProgress();
-    const seg = segmentOf(progress, round, arc.broken);
+    const seg = withFull(segmentOf(progress, round, arc.broken), progress, round);
     if (this._introOn && on) {
       this._intro(dtMs);
       return;
@@ -166,6 +167,7 @@ export class GoalBar {
       this._bounce - this._bounce * Math.min(1, (G.bounce.decay * dtMs) / 1000),
     );
     this._root.setScale(1 + this._bounce * 0.12, 1 + this._bounce);
+    pulseIncoming(this._root, this._locks[2], progress, round, this._p.scene.time.now);
   }
 
   /** Every creature splashed this frame sends a star in the singer's colour to the bar. */

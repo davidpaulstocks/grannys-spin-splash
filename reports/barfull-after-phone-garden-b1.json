@@ -1,0 +1,1054 @@
+{
+  "summary": {
+    "profile": "phone",
+    "barfull": "1",
+    "place": "garden",
+    "fullAt": 112.714,
+    "bossAt": 117.892,
+    "fullToBossS": 5.2,
+    "aliveGrowthAfterFull": 3,
+    "errors": []
+  },
+  "log": [
+    {
+      "t": 1.1,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 1,
+      "locks": 0,
+      "alive": 2,
+      "progress": 1,
+      "full": false
+    },
+    {
+      "t": 2.3,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 1,
+      "locks": 0,
+      "alive": 3,
+      "progress": 1,
+      "full": false
+    },
+    {
+      "t": 3.4,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 1,
+      "locks": 0,
+      "alive": 3,
+      "progress": 1,
+      "full": false
+    },
+    {
+      "t": 4.5,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 2,
+      "locks": 0,
+      "alive": 3,
+      "progress": 2,
+      "full": false
+    },
+    {
+      "t": 5.7,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 2,
+      "locks": 0,
+      "alive": 4,
+      "progress": 2,
+      "full": false
+    },
+    {
+      "t": 6.8,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 4,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 7.9,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 4,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 9.1,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 4,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 10.2,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 4,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 11.3,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 4,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 12.5,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 4,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 13.6,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 4,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 14.7,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 4,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 15.9,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 4,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 17,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 4,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 18.1,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 4,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 19.3,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 20.4,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 21.5,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 22.7,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 23.8,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 4,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 24.9,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 4,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 26.1,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 4,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 27.2,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 4,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 28.3,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 4,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 29.5,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 30.6,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 31.7,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 32.9,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 34,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 35.2,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 4,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 36.3,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 37.4,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 38.6,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 39.7,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 40.8,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 42,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 43.1,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 44.2,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 45.4,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 46.5,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 3,
+      "full": false
+    },
+    {
+      "t": 47.6,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 4.4,
+      "full": false
+    },
+    {
+      "t": 48.8,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 6.2,
+      "full": false
+    },
+    {
+      "t": 49.9,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 8,
+      "full": false
+    },
+    {
+      "t": 51,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 9.8,
+      "full": false
+    },
+    {
+      "t": 52.2,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 11.6,
+      "full": false
+    },
+    {
+      "t": 53.3,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 12,
+      "full": false
+    },
+    {
+      "t": 54.4,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 12,
+      "full": false
+    },
+    {
+      "t": 55.6,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 12,
+      "full": false
+    },
+    {
+      "t": 56.7,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 12,
+      "full": false
+    },
+    {
+      "t": 57.8,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 12,
+      "full": false
+    },
+    {
+      "t": 59,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 12,
+      "full": false
+    },
+    {
+      "t": 60.1,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 12,
+      "full": false
+    },
+    {
+      "t": 61.2,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 12,
+      "full": false
+    },
+    {
+      "t": 62.4,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 0,
+      "alive": 3,
+      "progress": 12,
+      "full": false
+    },
+    {
+      "t": 63.4,
+      "wave": 1,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 1,
+      "alive": 1,
+      "progress": 29.6,
+      "full": false
+    },
+    {
+      "t": 64.6,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 1,
+      "alive": 2,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 65.7,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 1,
+      "alive": 2,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 66.8,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 1,
+      "alive": 3,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 68,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 1,
+      "alive": 4,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 69.1,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 1,
+      "alive": 4,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 70.2,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 3,
+      "locks": 1,
+      "alive": 4,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 71.4,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 3,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 72.5,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 3,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 73.6,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 3,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 74.8,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 3,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 75.9,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 3,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 77,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 3,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 78.3,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 3,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 79.4,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 3,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 80.6,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 3,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 81.8,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 3,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 82.9,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 3,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 84.1,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 3,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 85.3,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 3,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 86.4,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 3,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 87.5,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 3,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 88.8,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 3,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 89.9,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 3,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 91,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 3,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 92.2,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 3,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 93.3,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 3,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 94.5,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 3,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 95.6,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 3,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 96.8,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 3,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 98,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 4,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 99.1,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 3,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 100.3,
+      "wave": 2,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 1,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 101.5,
+      "wave": 3,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 2,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 102.6,
+      "wave": 3,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 7,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 103.8,
+      "wave": 3,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 7,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 104.9,
+      "wave": 3,
+      "phase": "waves",
+      "kills": 4,
+      "locks": 1,
+      "alive": 7,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 106.1,
+      "wave": 3,
+      "phase": "waves",
+      "kills": 5,
+      "locks": 1,
+      "alive": 6,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 107.2,
+      "wave": 3,
+      "phase": "waves",
+      "kills": 5,
+      "locks": 1,
+      "alive": 6,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 108.4,
+      "wave": 3,
+      "phase": "waves",
+      "kills": 5,
+      "locks": 1,
+      "alive": 6,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 109.5,
+      "wave": 3,
+      "phase": "waves",
+      "kills": 5,
+      "locks": 1,
+      "alive": 5,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 110.7,
+      "wave": 3,
+      "phase": "waves",
+      "kills": 5,
+      "locks": 1,
+      "alive": 4,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 111.9,
+      "wave": 3,
+      "phase": "waves",
+      "kills": 5,
+      "locks": 1,
+      "alive": 3,
+      "progress": 30,
+      "full": false
+    },
+    {
+      "t": 113.8,
+      "wave": 3,
+      "phase": "calm",
+      "kills": 5,
+      "locks": 2,
+      "alive": 0,
+      "progress": 117.3,
+      "full": true
+    },
+    {
+      "t": 114.8,
+      "wave": 3,
+      "phase": "calm",
+      "kills": 5,
+      "locks": 2,
+      "alive": 0,
+      "progress": 118.1,
+      "full": true
+    },
+    {
+      "t": 116.1,
+      "wave": 3,
+      "phase": "calm",
+      "kills": 5,
+      "locks": 2,
+      "alive": 0,
+      "progress": 118.8,
+      "full": true
+    },
+    {
+      "t": 117.5,
+      "wave": 3,
+      "phase": "calm",
+      "kills": 5,
+      "locks": 2,
+      "alive": 0,
+      "progress": 119.5,
+      "full": true
+    },
+    {
+      "t": 119,
+      "wave": 3,
+      "phase": "boss",
+      "kills": 5,
+      "locks": 2,
+      "alive": 3,
+      "progress": 120.8,
+      "full": true
+    },
+    {
+      "t": 120,
+      "wave": 3,
+      "phase": "boss",
+      "kills": 5,
+      "locks": 2,
+      "alive": 3,
+      "progress": 122.4,
+      "full": true
+    }
+  ]
+}
