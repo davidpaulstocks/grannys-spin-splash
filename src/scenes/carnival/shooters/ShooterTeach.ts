@@ -4,6 +4,7 @@ import type Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../../../assets/keys';
 import { HAND_DISPLAY_HEIGHT, HAND_TIP } from '../../../ui/hand.data';
+import { soloHand } from '../soloHand';
 
 const DEPTH = 85;
 const BELOW_PX = 46;
@@ -22,6 +23,7 @@ export class ShooterTeach {
       const h = this._scene.add.image(x, y, SPRITE_KEYS.hintHand).setDepth(DEPTH);
       h.setOrigin(HAND_TIP.x, HAND_TIP.y).setScale(HAND_DISPLAY_HEIGHT / h.height);
       this._img = h;
+      soloHand(this._scene, h);
     }
     const tap = Math.abs(Math.sin(s * TAP_HZ * Math.PI)) * TAP_PX;
     this._img.setPosition(x, y + BELOW_PX + tap);

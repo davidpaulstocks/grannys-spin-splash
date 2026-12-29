@@ -17,9 +17,9 @@ export const DRENCH_PROGRESS = 6;
 export const MERCY_FROM_MS = 50000;
 export const MERCY_PER_S = 1.6;
 
-/** The grey that drains the place: tint and the alpha it reaches when fully drained. */
+/** The grey that drains the place: tint and the alpha it reaches when fully drained (0.6 turned the Kitchen's bright wall to slate for the whole world; a hint is enough). */
 export const DRAIN_TINT = 0x9aa0b4;
-export const DRAIN_ALPHA = 0.6;
+export const DRAIN_ALPHA = 0.14;
 
 /** Cage and creature layout: height share of the field, creature height inside it, and where the three padlocks hang. */
 export const CREATURE_SHARE = 0.74;

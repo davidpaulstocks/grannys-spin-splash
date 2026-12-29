@@ -100,7 +100,7 @@ export const DRAMA_CAST: readonly DramaCast[] = [
 export const RIG_HOLD_CAGED_MS = 1800;
 export const RIG_HOLD_FREE_MS = 2600;
 export const SHADOW_ALPHA = 0.55;
-export const VIGNETTE_ALPHA = 0.8;
+export const VIGNETTE_ALPHA = 0.4;
 export const FIREWORK_COLOURS: readonly number[] = [0xffc93c, 0xff6ba8, 0x4db3e5, 0x7fd9a8];
 
 /** Where the freeing list starts in play: the boss is down, so the padlock rows are behind it. */

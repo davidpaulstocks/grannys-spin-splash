@@ -4,6 +4,7 @@ import type Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../../assets/keys';
 import { HAND_DISPLAY_HEIGHT, HAND_TIP } from '../../ui/hand.data';
+import { soloHand } from './soloHand';
 
 const DEPTH = 85;
 const BELOW_PX = 70;
@@ -35,6 +36,7 @@ export class CageHand {
       repeat: -1,
     });
     this._img = h;
+    soloHand(this._scene, h);
   }
 
   hide(): void {
