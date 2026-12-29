@@ -21,6 +21,7 @@ import { HeartHud } from './HeartHud';
 import { HeartSpawner } from './HeartSpawner';
 import { KnockOut } from './KnockOut';
 import { heartSplash } from './FloaterEffects';
+import { nearMiss, type HitInfo } from '../hitlayer/jeopHooks';
 import { GRANNY_HIT_RADIUS_PX, HEALTH, KNOCK_OUT } from './jeopardy.data';
 import type { JeopardyHost } from './jeopardyHost';
 import {
@@ -148,13 +149,13 @@ export class Jeopardy {
   }
 
   /** A bomb reached the floor. */
-  missileLanded(x: number, aimed: boolean): void {
+  missileLanded(x: number, aimed: boolean, info?: HitInfo): void {
     const y = view.bottom - FLOOR_INSET_PX;
     if (!hurtsGranny(aimed, x, this.grannyX(), GRANNY_HIT_RADIUS_PX)) {
-      this._h.fx.splash(x, y, 8, 1, 0xff8a3d);
+      nearMiss(this._h.fx, x, y);
       return;
     }
-    this._fx.feel.slam(x, y, this.health.invincible, () => this.hurt());
+    this._fx.feel.slam(x, y, this.health.invincible, () => this.hurt(), info);
   }
 
   /** A shot-down bomb pays coins; an aimed one saved at the last moment pays double with a "Phew!". */

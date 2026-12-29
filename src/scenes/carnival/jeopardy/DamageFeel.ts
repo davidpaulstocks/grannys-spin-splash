@@ -36,6 +36,10 @@ import { MinionSlam, type ThreatLike } from './MinionSlam';
 import { ScreenShake } from './ScreenShake';
 import { BossBlow } from '../bosshit/BossBlow';
 import { bossHitOn, setActiveBlow } from '../bosshit/bossHitRuntime';
+import { HitLayer } from '../hitlayer/HitLayer';
+import { heartLossOn } from '../hitlayer/hitLayerRuntime';
+import { infoOr, type HitInfo } from '../hitlayer/hitSources';
+import { allThreats } from '../hitlayer/threatRegistry';
 
 interface Pt {
   x: number;
@@ -61,12 +65,13 @@ export class DamageFeel {
   private readonly _gate = new FlashGate();
   /** The boss's fist, warning and heart-loss moment (`bosshit/`); null when switched off. */
   private readonly _blow: BossBlow | null;
+  private readonly _layer: HitLayer | null;
   private readonly _glow: Phaser.GameObjects.Image;
   private readonly _tunnel: Phaser.GameObjects.Image | null;
   /** What all movement is multiplied by (a phone's is smaller; reduced motion a quarter). */
   readonly motion: number;
   /** A minion's slam is landing: the hit that follows is its. */
-  private _staged: { kind: ImpactKind; from: Pt } | null = null;
+  private _staged: { kind: ImpactKind; from: Pt; info: HitInfo } | null = null;
   private _clock = 0;
   private _hearts = -1;
   private _ko = false;
@@ -93,6 +98,7 @@ export class DamageFeel {
     this._slam = new MinionSlam(scene);
     this._blow = bossHitOn() ? new BossBlow(_h) : null;
     setActiveBlow(this._blow);
+    this._layer = heartLossOn() ? new HitLayer(_h) : null;
     this._glow = scene.add
       .image(0, 0, ART.glow)
       .setDepth(HEAL.handsGlowDepth)
@@ -115,7 +121,7 @@ export class DamageFeel {
 
   private _missiles(): readonly ThreatLike[] {
     const boss = this._h.boss();
-    return boss && boss.state === 'fight' ? boss.missiles : diveThreats();
+    return allThreats(boss && boss.state === 'fight' ? boss.missiles : diveThreats());
   }
 
   /** After the frame's flying is done: the aimed missiles below the play line loom. */
@@ -128,7 +134,7 @@ export class DamageFeel {
    * A thrown thing that can hurt reached the floor at (x, y): it slams onto the hands and `hit` is
    * called at the moment of impact. While Granny cannot be hurt (`mercy`) it is flung off instead.
    */
-  slam(x: number, y: number, mercy: boolean, hit: () => void): void {
+  slam(x: number, y: number, mercy: boolean, hit: () => void, info?: HitInfo): void {
     const busy = mercy || this._slam.slamming;
     if (busy) this._h.fx.splash(x, y, 8, 1, COLOUR.heatOrange);
     this._slam.land(x, y, this._missiles(), {
@@ -140,6 +146,7 @@ export class DamageFeel {
         this._staged = {
           kind: this._h.boss()?.state === 'fight' ? 'boss' : 'minion',
           from: { x, y },
+          info: infoOr(info, this._h.boss()?.state === 'fight'),
         };
         hit();
         this._staged = null;
@@ -160,6 +167,7 @@ export class DamageFeel {
     this._slam.holdFor(spec.hitStopMs);
     this._blow?.hit(at, this._h.boss() !== null, ko);
     this._blow?.popHeart();
+    this._layer?.hit(this._staged?.info ?? null, at, ko);
     this._shake.hit(spec.trauma, spec.punchPx, at.x - from.x, Math.max(1, at.y - from.y));
     if (this._gate.allow(this._clock)) this._edge.pulse(at.x, at.y, spec.edgeAlpha, spec.edgeMs);
     this._decal.show(at.x, at.y, spec.decal, spec.shards);
@@ -183,6 +191,7 @@ export class DamageFeel {
     this._decal.update(dtMs);
     this._slam.update(dtMs, this.hands());
     this._blow?.drive(dtMs, this._h.boss(), this._missiles(), this._slam.spots(), playBottom());
+    this._layer?.update(dtMs);
     this._stepGlow(dtMs);
     this._stepTunnel(dtMs);
   }
@@ -218,6 +227,7 @@ export class DamageFeel {
     if (!on) return;
     this._slam.cancel();
     this._blow?.cancel();
+    this._layer?.cancel();
     playKoDrop();
   }
 
@@ -282,6 +292,7 @@ export class DamageFeel {
     this._slam.destroy();
     setActiveBlow(null);
     this._blow?.destroy();
+    this._layer?.destroy();
     this._glow.destroy();
     this._tunnel?.destroy();
   }

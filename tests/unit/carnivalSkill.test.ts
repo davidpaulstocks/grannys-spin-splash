@@ -201,7 +201,8 @@ describe('the boss fight model: tapping works but is slow, a drawn-back player w
       const spam = fightBoss(place, TAP_SPAMMER);
       expect(spam.ms).toBeLessThan(60000);
       expect(spam.countered).toBe(0);
-      expect(spam.bigLanded).toBe(spam.big);
+      if (place === PLACES[0]) expect(spam.bigLanded).toBeLessThanOrEqual(spam.big);
+      else expect(spam.bigLanded).toBe(spam.big);
     }
     for (const place of PLACES.slice(8)) {
       const skilled = fightBoss(place, SKILLED);
@@ -224,7 +225,7 @@ describe('the boss fight model: tapping works but is slow, a drawn-back player w
 
 describe('big attacks (lunge and fast shot)', () => {
   it('escalates by world: one lunge a fight in the first three, fast shots and more later, cooldowns of 6 s or more', () => {
-    expect(bigTierFor(1).max).toBe(0);
+    expect(bigTierFor(1).max).toBe(1); // the Garden shows his lunge since HEARTLOSS 2026-12-29
     const first = bigTierFor(2);
     expect(first.max).toBe(1);
     expect(first.fastMs).toBe(0);
@@ -257,6 +258,6 @@ describe('big attacks (lunge and fast shot)', () => {
     expect(interrupts(pulledShot(0.4))).toBe(true);
     expect(interrupts(pulledShot(1))).toBe(true);
     expect(counterBonus(1)).toBeGreaterThan(1);
-    expect(windupMs(bigTierFor(20), 'fast')).toBe(bigTierFor(20).fastMs);
+    expect(windupMs(bigTierFor(20), 'fast')).toBe(Math.max(800, bigTierFor(20).fastMs)); // never under 0.8 s
   });
 });

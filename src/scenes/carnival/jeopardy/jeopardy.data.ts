@@ -55,7 +55,7 @@ export interface WorldTier {
  */
 export const WORLD_TIERS: readonly WorldTier[] = [
   // GARDEN BALANCE 2026-12-29: the Garden's boss aimed nothing at Granny ([0, 0, 0]); now one bomb a throw from his second phase.
-  { upTo: 1, telegraphS: 1.4, speed: 0.7, aimed: GARDEN_BALANCE_ON ? [0, 1, 1] : [0, 0, 0] },
+  { upTo: 1, telegraphS: 1.4, speed: 0.7, aimed: GARDEN_BALANCE_ON ? [1, 1, 1] : [0, 0, 0] },
   { upTo: 2, telegraphS: 1.2, speed: 0.8, aimed: [1, 1, 1] },
   { upTo: 3, telegraphS: 1.12, speed: 0.85, aimed: [1, 1, 1] },
   { upTo: 8, telegraphS: 1.05, speed: 0.9, aimed: [1, 1, 1] },
@@ -65,6 +65,13 @@ export const WORLD_TIERS: readonly WorldTier[] = [
 
 /** Up to this world (1-based) Granny's last heart is never taken: no knock-out in the taster world. */
 export const KEEP_LAST_HEART_UP_TO = GARDEN_BALANCE_ON ? 0 : 1;
+
+/**
+ * The Garden's boss aims at Granny from his FIRST phase (HEARTLOSS 2026-12-29: a player who only waited was
+ * never hit, because aimed bombs began in his second phase, which a player who does not attack never reaches),
+ * but one aimed attack at most this far apart, ms, so it comes every 5 to 8 s whatever his gap.
+ */
+export const AIM_EVERY_MS = { world1: 5500 } as const;
 
 /** Warning is never shorter than this, s, whatever the tier or gentle mode says. */
 export const MIN_TELEGRAPH_S = 0.75;

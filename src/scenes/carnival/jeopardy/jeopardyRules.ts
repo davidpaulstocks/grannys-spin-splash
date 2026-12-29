@@ -13,6 +13,7 @@ import {
   HEART,
   KEEP_LAST_HEART_UP_TO,
   KO_BUCKETS,
+  AIM_EVERY_MS,
   MIN_TELEGRAPH_S,
   PHEW_S,
   WIDE_MIN_PX,
@@ -72,6 +73,11 @@ export type PlannedLaunch = MissileLaunch & { aimed: boolean };
 /** Whether an attack whose bombs leave `launchMs` into the fight may aim at Granny (never in its opening). */
 export function aimAllowed(launchMs: number): boolean {
   return launchMs >= BOSS_GRACE.aimFromMs;
+}
+
+/** Whether an attack starting at fight time `ms` is far enough from the last aimed one (`lastMs`, -1: none); only the first world spaces them. */
+export function aimSpaced(world: number, ms: number, lastMs: number): boolean {
+  return world > 1 || lastMs < 0 || ms - lastMs >= AIM_EVERY_MS.world1;
 }
 
 /** An attack's wind-up, ms, and the least warning its bombs give, s (0: the tier's own). */

@@ -185,8 +185,7 @@ describe('the opening of a boss fight is safe', () => {
   it('still throws at her after the opening (from the second world; the garden waits for phase two)', () => {
     for (const p of MAP_PLACES) {
       const aimed = fight(p.id, 0, FIGHT_FIRST_ATTACK_MS, 14000).filter((t) => t.flight.aimed);
-      if (worldNumber(p.id) === 1) expect(aimed, p.id).toHaveLength(0);
-      else expect(aimed.length, p.id).toBeGreaterThan(0);
+      expect(aimed.length, p.id).toBeGreaterThan(0); // the garden too since HEARTLOSS 2026-12-29
     }
   });
 });
@@ -213,10 +212,9 @@ describe('the first throw that can hurt, in the first worlds, is slow', () => {
       for (const t of rest) expect(t.tellMs, id).toBeLessThan(BOSS_GRACE.slowTellMs);
     }
   });
-  it('aims at Granny in the garden only from his second phase (nothing in his first)', () => {
-    // Before GARDEN BALANCE 2026-12-29 nothing was aimed in any phase.
-    expect(fight('garden', 0, 15000, 26000).filter((t) => t.flight.aimed)).toHaveLength(0);
-    for (const phase of [1, 2])
+  it('aims at Granny in the garden from his first phase (a player who waits is attacked)', () => {
+    // Before HEARTLOSS 2026-12-29 nothing was aimed in his first phase, which a player who never hits him never leaves.
+    for (const phase of [0, 1, 2])
       expect(
         fight('garden', phase, 15000, 26000).filter((t) => t.flight.aimed).length,
       ).toBeGreaterThan(0);

@@ -21,7 +21,7 @@ import { playRecipe } from './ammo/ammoSound';
 import { HEAT_SOUND } from './ammo/ammoSounds.data';
 import type { FlightSpec } from './ammo/ammo.types';
 import { inLauncherZone } from './ammo/warnRules';
-import { aimAllowed, attackPace, landingX } from './jeopardy/jeopardyRules';
+import { aimAllowed, aimSpaced, attackPace, landingX } from './jeopardy/jeopardyRules';
 import { activeJeopardy } from './jeopardy/jeopardyRuntime';
 import { playBottom } from './playArea';
 import { guardOpenIn, guardReset, guardThrown, guardWindup, openMsFor } from './skill/reloadRules';
@@ -59,6 +59,8 @@ export class BossAttacks {
   private _warnS = 0;
   /** A bomb has been aimed at Granny in this fight. */
   private _aimedYet = false;
+  /** The fight time the last aimed attack began, ms (-1: none yet). */
+  private _lastAimMs = -1;
   /** His guard (`skill/`): his weak point is open until his first wind-up and for a while after each attack. */
   private _guard = guardReset(FIRST_ATTACK_MS);
   private _ms = 0;
@@ -134,7 +136,12 @@ export class BossAttacks {
       const j = activeJeopardy();
       this._now = a;
       this._last = a.id;
-      this._aimNow = !!j && j.aimedIn(phaseIdx) > 0 && aimAllowed(ms + phase.tellMs);
+      this._aimNow =
+        !!j &&
+        j.aimedIn(phaseIdx) > 0 &&
+        aimAllowed(ms + phase.tellMs) &&
+        aimSpaced(this._world, ms, this._lastAimMs);
+      if (this._aimNow) this._lastAimMs = ms;
       const pace = attackPace(this._world, phase.tellMs, this._aimNow && !this._aimedYet);
       this._warnS = pace.warnS;
       this.tell = pace.tellMs;

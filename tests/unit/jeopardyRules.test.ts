@@ -79,11 +79,10 @@ describe('bombs and the telegraph', () => {
     { x: 900, y: 100, vx: 0, vy: 300, delayS: 0 },
   ];
   const base = { grannyX: 640, landY: 670, lineY: 430, rng: () => 0.5 };
-  it('aims no bomb in world 1, and one in world 2 with at least 1.2 s of warning above the line', () => {
-    // World 1's boss aimed nothing before GARDEN BALANCE 2026-12-29; now nothing in phase 0 and one from phase 1.
+  it('aims one bomb in world 1 from phase 0, and one in world 2 with at least 1.2 s of warning above the line', () => {
     expect(
       planBombs(launches, { ...base, tier: tierFor(1, false), phase: 0 }).some((l) => l.aimed),
-    ).toBe(false);
+    ).toBe(true);
     const out = planBombs(launches, { ...base, tier: tierFor(2, false), phase: 1 });
     expect(out.filter((l) => l.aimed)).toHaveLength(1);
     const aimed = out.find((l) => l.aimed) as (typeof out)[number];
@@ -97,10 +96,10 @@ describe('bombs and the telegraph', () => {
       expect(Math.abs(x - base.grannyX)).toBeGreaterThanOrEqual(190 - 1e-6);
     }
   });
-  it('world 1 has no aimed bomb in the first phase; later worlds have two in the last', () => {
+  it('world 1 aims one bomb from the first phase; later worlds have two in the last', () => {
     expect(
-      planBombs(launches, { ...base, tier: tierFor(1, false), phase: 0 }).some((l) => l.aimed),
-    ).toBe(false);
+      planBombs(launches, { ...base, tier: tierFor(1, false), phase: 0 }).filter((l) => l.aimed),
+    ).toHaveLength(1);
     expect(
       planBombs(launches, { ...base, tier: tierFor(20, false), phase: 2 }).filter((l) => l.aimed),
     ).toHaveLength(2);

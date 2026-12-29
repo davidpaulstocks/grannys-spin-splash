@@ -1,5 +1,6 @@
 /** The big attacks as pure rules (unit-tested): the tier of a world, when the next is due, and what a hit during a wind-up does. */
 
+import { leadMs } from '../hitlayer/hitSources';
 import type { Shot } from '../skill/shotRules';
 import { BIG_TIERS, COUNTER_MUL, type BigKind, type BigTier } from './bigAttack.data';
 
@@ -26,7 +27,7 @@ export function bigDue(tier: BigTier, log: BigLog, ms: number): BigKind | null {
 
 /** How long the wind-up of `kind` lasts in `tier`, ms. */
 export function windupMs(tier: BigTier, kind: BigKind): number {
-  return kind === 'fast' ? tier.fastMs : tier.lungeMs;
+  return leadMs(kind === 'fast' ? tier.fastMs : tier.lungeMs);
 }
 
 /** Whether a hit of `shot` landing on him during a wind-up stops it (a strong, drawn-back throw does; a quick lob only flinches). */

@@ -27,6 +27,9 @@ import { ShooterTeach } from './ShooterTeach';
 import { CANCEL_GOLDS, SHOOTER_ID_BASE, SHOT_DOWN_GOLDS, TEACH } from './shooters.data';
 import type { Body } from './ShooterMarks';
 import { featUsed } from '../../../systems/funnelFeat';
+import { infoFor } from '../hitlayer/hitSources';
+import { throwTell } from '../hitlayer/throwTell';
+import { registerThreats } from '../hitlayer/threatRegistry';
 
 /** The angry bomb, spinning as it floats so it reads as thrown, not dropped. */
 const SHOOTER_AMMO: AmmoDef = { ...BOMB_AMMO, name: 'Angry bomb (thrown)', spin: 3.2, sizePx: 150 };
@@ -63,6 +66,7 @@ export class ShooterVolley {
       ref: { hitAt: () => this._shoot(m) },
     }));
     this._hand = new ShooterTeach(_scene);
+    registerThreats('shooter', () => this._pool.list, _scene);
   }
 
   /** Bombs in the air now. */
@@ -125,6 +129,7 @@ export class ShooterVolley {
     this._pool.launch(flight, true);
     if (this.inAir === before) return false;
     this._thrown++;
+    throwTell(this._p.fx, b.x, b.y);
     if (teach) {
       this._teach = this._pool.list.find((m) => m.on && m.flight === flight) ?? null;
       markShooterTaught();
@@ -167,7 +172,7 @@ export class ShooterVolley {
       this._p.fx.kick();
       return;
     }
-    j?.missileLanded(x, true);
+    j?.missileLanded(x, true, infoFor('shooter', this._pool.list, x));
   }
 
   /** Water knocked one down: a big splatter, a bright tick, coins and a link in the chain. */
