@@ -68,4 +68,4 @@ The cover picture (`public/r3d/diorama/garden_cover.webp`, 53 KB) used to be tes
 
 ## Pictures
 
-`reports/garden-calm-phone.jpg`, `reports/garden-calm-phone-3d.jpg`, `reports/garden-calm-desk.jpg`, `reports/garden-calm-desk-3d.jpg`: a creature hidden, warning, coming out, in the open and ducking, then two full pulls onto the fence.
+`reports/garden-calm-phone.jpg`, `reports/garden-calm-phone-3d.jpg`, `reports/garden-calm-desk.jpg`, `reports/garden-calm-desk-3d.jpg`: a creature hidden, warning, coming out, in the open and ducking, then two full pulls at the fence (in the desktop sets the first one met a creature on its way, so only the second leaves a splat). The warning before a creature comes out from behind the desktop's tree is small and easy to miss.
