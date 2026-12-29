@@ -4,6 +4,7 @@
  */
 
 import { lobShare } from '../impact/dropRules';
+import { lobFull } from '../rapidfire/rapidRules';
 import { isReady } from '../rig/slingFeelRules';
 import { GUARD, LOB_BOSS_GOLD, SHOT, SKILL_HP_SCALE } from './skill.data';
 
@@ -72,7 +73,7 @@ export function creatureDamage(
   cut: number,
   shield = 0,
 ): number {
-  if (!shot || shot.kind !== 'lob' || total <= 1 || cut > 0) return base;
+  if (!shot || shot.kind !== 'lob' || total <= 1 || cut > 0 || lobFull()) return base;
   return base * lobShare(SHOT.lobMultiHit, total - shield, shield);
 }
 

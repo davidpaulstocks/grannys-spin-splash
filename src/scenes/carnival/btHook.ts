@@ -1,6 +1,7 @@
 /** Wires the Breakthrough session meter to a Carnival scene's first inputs, phases and idle gaps (lane M, PFT P0). */
 
 import { attachOneBomb } from './onebomb/attachOneBomb';
+import { attachRapid } from './rapidfire/attachRapid';
 import type Phaser from 'phaser';
 import { breakthroughSession, type BreakthroughSession } from '../../systems/btSession';
 import { stillMark } from '../../systems/funnelBreakthrough';
@@ -95,5 +96,6 @@ export function attachBreakthrough(scene: Phaser.Scene): BreakthroughSession {
   attachMoments(scene);
   attachPeek(scene);
   attachOneBomb(scene);
+  attachRapid(scene);
   return session;
 }

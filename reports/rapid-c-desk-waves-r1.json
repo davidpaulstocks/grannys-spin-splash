@@ -1,0 +1,45 @@
+{
+  "profile": "desk",
+  "rapid": "1",
+  "waves": {
+    "log": [
+      {
+        "at": 0,
+        "wave": 1,
+        "kills": 0,
+        "gold": 0,
+        "locks": 0
+      },
+      {
+        "at": 32,
+        "wave": 2,
+        "kills": 20,
+        "gold": 4605,
+        "locks": 1
+      },
+      {
+        "at": 55.9,
+        "wave": 3,
+        "kills": 39,
+        "gold": 8982,
+        "locks": 1
+      },
+      {
+        "at": 64.6,
+        "wave": 4,
+        "kills": 47,
+        "gold": 11300,
+        "locks": 2
+      }
+    ],
+    "end": {
+      "kills": 61,
+      "gold": 13804,
+      "locks": 2,
+      "boss": null,
+      "wave": 4
+    },
+    "presses": 411
+  },
+  "errors": []
+}
