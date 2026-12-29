@@ -23,7 +23,7 @@ export function asCreature(kind: CreatureKind, shape: ModelShape): CreatureShape
   const pivot = new Float32Array(n * 3);
   const limb = new Float32Array(n * 3);
   const limbs: Readonly<Record<string, Limb>> = kind.limbs;
-  for (const p of shape.parts) {
+  for (const p of shape.pieces) {
     const at = shape.points.get(`limb_${p.name}`);
     const l = limbs[p.name];
     for (let i = p.first; i < p.first + p.count; i++) {

@@ -1,0 +1,1562 @@
+{
+ "shark_soaker": {
+  "rung": 1,
+  "name": "Shark Soaker",
+  "archetype": "bomb",
+  "file": "sprites/launchers/rig/shark_soaker_a.webp",
+  "own": true,
+  "width": 403,
+  "seat": [
+   200.3,
+   114.7
+  ],
+  "muzzle": 114.7,
+  "ties": [
+   89.1,
+   71,
+   311.9,
+   69.6
+  ]
+ },
+ "bubble_blitz": {
+  "rung": 2,
+  "name": "Bubble Blitz",
+  "archetype": "rapid",
+  "file": "sprites/launchers/rig/bubble_blitz_a.webp",
+  "own": true,
+  "width": 340,
+  "seat": [
+   168.6,
+   95.5
+  ],
+  "muzzle": 95.5,
+  "ties": [
+   37.1,
+   43.7,
+   300.2,
+   41.8
+  ]
+ },
+ "squirter": {
+  "rung": 3,
+  "name": "The Squirter",
+  "archetype": "triple",
+  "file": "sprites/launchers/rig/squirter_a.webp",
+  "own": true,
+  "width": 350,
+  "seat": [
+   175,
+   72.5
+  ],
+  "muzzle": 72.5,
+  "ties": [
+   71.4,
+   30.7,
+   278.6,
+   31.7
+  ]
+ },
+ "slime_slinger": {
+  "rung": 4,
+  "name": "Slime Slinger",
+  "archetype": "puddle",
+  "file": "sprites/launchers/rig/slime_slinger_a.webp",
+  "own": true,
+  "width": 338,
+  "seat": [
+   168.7,
+   42.7
+  ],
+  "muzzle": 42.7,
+  "ties": null
+ },
+ "penguin_popper": {
+  "rung": 5,
+  "name": "Penguin Popper",
+  "archetype": "lobber",
+  "file": "sprites/launchers/rig/penguin_popper_a.webp",
+  "own": true,
+  "width": 278,
+  "seat": [
+   137.9,
+   49.9
+  ],
+  "muzzle": 49.9,
+  "ties": null
+ },
+ "splashjr": {
+  "rung": 6,
+  "name": "Splash Jr",
+  "archetype": "bouncer",
+  "file": "sprites/launchers/rig/splashjr_a.webp",
+  "own": true,
+  "width": 367,
+  "seat": [
+   182.8,
+   25.9
+  ],
+  "muzzle": 25.9,
+  "ties": null
+ },
+ "paper_plane_launcher": {
+  "rung": 7,
+  "name": "Paper Plane Launcher",
+  "archetype": "piercer",
+  "file": "sprites/launchers/rig/paper_plane_launcher_a.webp",
+  "own": true,
+  "width": 350,
+  "seat": [
+   174.3,
+   209.3
+  ],
+  "muzzle": 209.3,
+  "ties": [
+   13.3,
+   145,
+   335.6,
+   145
+  ]
+ },
+ "hydro_blaster": {
+  "rung": 8,
+  "name": "Hydro Blaster",
+  "archetype": "wide",
+  "file": "sprites/launchers/rig/hydro_blaster_a.webp",
+  "own": true,
+  "width": 327,
+  "seat": [
+   163.5,
+   16.8
+  ],
+  "muzzle": 16.8,
+  "ties": null
+ },
+ "snowball_slinger": {
+  "rung": 9,
+  "name": "Snowball Slinger",
+  "archetype": "volley",
+  "file": "sprites/launchers/rig/snowball_slinger_a.webp",
+  "own": true,
+  "width": 361,
+  "seat": [
+   179.8,
+   88.3
+  ],
+  "muzzle": 88.3,
+  "ties": [
+   81.6,
+   49,
+   278.3,
+   49
+  ]
+ },
+ "popcorn_popper": {
+  "rung": 10,
+  "name": "Popcorn Popper",
+  "archetype": "cluster",
+  "file": "sprites/launchers/rig/popcorn_popper_a.webp",
+  "own": true,
+  "width": 222,
+  "seat": [
+   111,
+   97
+  ],
+  "muzzle": 97,
+  "ties": null
+ },
+ "bowling_ball_blaster": {
+  "rung": 11,
+  "name": "Bowling Ball Blaster",
+  "archetype": "roller",
+  "file": "sprites/launchers/rig/bowling_ball_blaster_a.webp",
+  "own": true,
+  "width": 357,
+  "seat": [
+   177.8,
+   40.8
+  ],
+  "muzzle": 40.8,
+  "ties": null
+ },
+ "whistle_blaster": {
+  "rung": 12,
+  "name": "Whistle Blaster",
+  "archetype": "triple",
+  "file": "sprites/launchers/rig/whistle_blaster_a.webp",
+  "own": true,
+  "width": 384,
+  "seat": [
+   191.6,
+   16.8
+  ],
+  "muzzle": 16.8,
+  "ties": null
+ },
+ "coffee_cannon": {
+  "rung": 13,
+  "name": "Cocoa Cannon",
+  "archetype": "puddle",
+  "file": "sprites/launchers/rig/coffee_cannon_a.webp",
+  "own": true,
+  "width": 276,
+  "seat": [
+   137.7,
+   16.8
+  ],
+  "muzzle": 16.8,
+  "ties": null
+ },
+ "spin_cycle_soaker": {
+  "rung": 14,
+  "name": "Spin Cycle Soaker",
+  "archetype": "wide",
+  "file": "sprites/launchers/rig/spin_cycle_soaker_a.webp",
+  "own": true,
+  "width": 419,
+  "seat": [
+   209.1,
+   16.8
+  ],
+  "muzzle": 16.8,
+  "ties": null
+ },
+ "teddy_blaster": {
+  "rung": 15,
+  "name": "Teddy Blaster",
+  "archetype": "bouncer",
+  "file": "sprites/launchers/rig/teddy_blaster_a.webp",
+  "own": true,
+  "width": 363,
+  "seat": [
+   181.9,
+   108.5
+  ],
+  "muzzle": 108.5,
+  "ties": [
+   56.6,
+   56.6,
+   307.5,
+   60
+  ]
+ },
+ "stapler_squirter": {
+  "rung": 16,
+  "name": "Stapler Squirter",
+  "archetype": "rapid",
+  "file": "sprites/launchers/rig/stapler_squirter_a.webp",
+  "own": true,
+  "width": 360,
+  "seat": [
+   178.9,
+   180
+  ],
+  "muzzle": 180,
+  "ties": [
+   14.8,
+   114.7,
+   343.4,
+   113.8
+  ]
+ },
+ "tea_kettle_torrent": {
+  "rung": 17,
+  "name": "Tea Kettle Torrent",
+  "archetype": "puddle",
+  "file": "sprites/launchers/rig/tea_kettle_torrent_a.webp",
+  "own": true,
+  "width": 354,
+  "seat": [
+   177,
+   60
+  ],
+  "muzzle": 60,
+  "ties": null
+ },
+ "soaker3000": {
+  "rung": 18,
+  "name": "Soaker 3000",
+  "archetype": "triple",
+  "file": "sprites/launchers/rig/soaker3000_a.webp",
+  "own": true,
+  "width": 391,
+  "seat": [
+   194.7,
+   16.8
+  ],
+  "muzzle": 16.8,
+  "ties": null
+ },
+ "windup_zapper": {
+  "rung": 19,
+  "name": "Wind-Up Zapper",
+  "archetype": "bouncer",
+  "file": "sprites/launchers/rig/windup_zapper_a.webp",
+  "own": true,
+  "width": 358,
+  "seat": [
+   178.3,
+   64.8
+  ],
+  "muzzle": 64.8,
+  "ties": null
+ },
+ "cricket_bat_blaster": {
+  "rung": 20,
+  "name": "Cricket Bat Blaster",
+  "archetype": "piercer",
+  "file": "sprites/launchers/rig/cricket_bat_blaster_a.webp",
+  "own": true,
+  "width": 367,
+  "seat": [
+   183.1,
+   16.8
+  ],
+  "muzzle": 16.8,
+  "ties": null
+ },
+ "goal_getter": {
+  "rung": 21,
+  "name": "Goal Getter",
+  "archetype": "volley",
+  "file": "sprites/launchers/rig/goal_getter_a.webp",
+  "own": true,
+  "width": 405,
+  "seat": [
+   202.5,
+   168
+  ],
+  "muzzle": 168,
+  "ties": null
+ },
+ "strike_popper": {
+  "rung": 22,
+  "name": "Strike Popper",
+  "archetype": "rapid",
+  "file": "sprites/launchers/rig/strike_popper_a.webp",
+  "own": true,
+  "width": 380,
+  "seat": [
+   189.6,
+   71
+  ],
+  "muzzle": 71,
+  "ties": null
+ },
+ "mega_cannon": {
+  "rung": 23,
+  "name": "MEGA CANNON",
+  "archetype": "cluster",
+  "file": "sprites/launchers/rig/mega_cannon_a.webp",
+  "own": true,
+  "width": 341,
+  "seat": [
+   169.8,
+   16.8
+  ],
+  "muzzle": 16.8,
+  "ties": null
+ },
+ "castle_crasher": {
+  "rung": 24,
+  "name": "Castle Crasher",
+  "archetype": "mega",
+  "file": "sprites/launchers/rig/castle_crasher_a.webp",
+  "own": true,
+  "width": 302,
+  "seat": [
+   226.8,
+   41.3
+  ],
+  "muzzle": 41.3,
+  "ties": null
+ },
+ "triceratops_tank": {
+  "rung": 25,
+  "name": "Tricera-Tank",
+  "archetype": "geyser",
+  "file": "sprites/launchers/rig/triceratops_tank_a.webp",
+  "own": true,
+  "width": 350,
+  "seat": [
+   174.3,
+   229.9
+  ],
+  "muzzle": 229.9,
+  "ties": [
+   13.3,
+   165.6,
+   335.6,
+   165.6
+  ]
+ },
+ "banana_blaster": {
+  "rung": 26,
+  "name": "Banana Blaster",
+  "archetype": "boomerang",
+  "file": "sprites/launchers/rig/banana_blaster_a.webp",
+  "own": true,
+  "width": 368,
+  "seat": [
+   183.3,
+   72
+  ],
+  "muzzle": 72,
+  "ties": [
+   82.8,
+   31.7,
+   284.1,
+   31.7
+  ]
+ },
+ "snake_blaster": {
+  "rung": 27,
+  "name": "Snake Blaster",
+  "archetype": "seeker",
+  "file": "sprites/launchers/rig/snake_blaster_a.webp",
+  "own": true,
+  "width": 346,
+  "seat": [
+   172.3,
+   33.6
+  ],
+  "muzzle": 33.6,
+  "ties": null
+ },
+ "chicken_egg_blaster": {
+  "rung": 28,
+  "name": "Chicken Egg Blaster",
+  "archetype": "sticky",
+  "file": "sprites/launchers/rig/chicken_egg_blaster_a.webp",
+  "own": true,
+  "width": 353,
+  "seat": [
+   175.8,
+   25.9
+  ],
+  "muzzle": 25.9,
+  "ties": null
+ },
+ "rocking_chair_flinger": {
+  "rung": 29,
+  "name": "Rocking Chair Flinger",
+  "archetype": "roller",
+  "file": "sprites/launchers/rig/rocking_chair_flinger_a.webp",
+  "own": true,
+  "width": 434,
+  "seat": [
+   164.9,
+   47
+  ],
+  "muzzle": 47,
+  "ties": null
+ },
+ "cactus_cannon": {
+  "rung": 30,
+  "name": "Cactus Cannon",
+  "archetype": "piercer",
+  "file": "sprites/launchers/rig/cactus_cannon_a.webp",
+  "own": true,
+  "width": 351,
+  "seat": [
+   175.1,
+   32.6
+  ],
+  "muzzle": 32.6,
+  "ties": null
+ },
+ "peacock_blaster": {
+  "rung": 31,
+  "name": "Peacock Blaster",
+  "archetype": "triple",
+  "file": "sprites/rig/launchers/peacock_blaster_a.webp",
+  "own": true,
+  "width": 390,
+  "seat": [
+   194.2,
+   205.7
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   20.7,
+   205,
+   367.8,
+   206.4
+  ]
+ },
+ "coconut_cannon": {
+  "rung": 32,
+  "name": "Coconut Cannon",
+  "archetype": "bouncer",
+  "file": "sprites/rig/launchers/coconut_cannon_a.webp",
+  "own": true,
+  "width": 389,
+  "seat": [
+   194.5,
+   63.8
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   30.3,
+   63.8,
+   359.8,
+   63.8
+  ]
+ },
+ "seal_splasher": {
+  "rung": 33,
+  "name": "Seal Splasher",
+  "archetype": "volley",
+  "file": "sprites/rig/launchers/seal_splasher_a.webp",
+  "own": true,
+  "width": 512,
+  "seat": [
+   269.8,
+   16.8
+  ],
+  "muzzle": 9.6,
+  "ties": null
+ },
+ "vine_whipper": {
+  "rung": 34,
+  "name": "Vine Whipper",
+  "archetype": "puddle",
+  "file": "sprites/rig/launchers/vine_whipper_a.webp",
+  "own": true,
+  "width": 382,
+  "seat": [
+   192.1,
+   136.1
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   29,
+   135.4,
+   353,
+   136.8
+  ]
+ },
+ "pineapple_blaster": {
+  "rung": 35,
+  "name": "Pineapple Blaster",
+  "archetype": "cluster",
+  "file": "sprites/rig/launchers/pineapple_blaster_a.webp",
+  "own": true,
+  "width": 368,
+  "seat": [
+   187.3,
+   35.5
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   148.3,
+   35.5,
+   225.2,
+   35.5
+  ]
+ },
+ "jellyfish_jet": {
+  "rung": 36,
+  "name": "Jellyfish Jet",
+  "archetype": "wide",
+  "file": "sprites/rig/launchers/jellyfish_jet_a.webp",
+  "own": true,
+  "width": 401,
+  "seat": [
+   199.3,
+   30
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   57.3,
+   38.4,
+   329.2,
+   21.6
+  ]
+ },
+ "scarab_spinner": {
+  "rung": 37,
+  "name": "Scarab Spinner",
+  "archetype": "roller",
+  "file": "sprites/rig/launchers/scarab_spinner_a.webp",
+  "own": true,
+  "width": 445,
+  "seat": [
+   223.8,
+   23.5
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   121,
+   24,
+   327.5,
+   23
+  ]
+ },
+ "giraffe_flinger": {
+  "rung": 38,
+  "name": "Giraffe Flinger",
+  "archetype": "mega",
+  "file": "sprites/launchers/rig/giraffe_flinger_a.webp",
+  "own": true,
+  "width": 334,
+  "seat": [
+   267.9,
+   152.6
+  ],
+  "muzzle": 152.6,
+  "ties": null
+ },
+ "ogre_spoon": {
+  "rung": 39,
+  "name": "Ogre's Big Spoon",
+  "archetype": "volley",
+  "file": "sprites/rig/launchers/anchor_launcher_a.webp",
+  "own": false,
+  "width": 403,
+  "seat": [
+   204.7,
+   139.2
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   76.6,
+   139.2,
+   330.5,
+   139.2
+  ]
+ },
+ "knights_lance": {
+  "rung": 40,
+  "name": "Knight's Lance",
+  "archetype": "piercer",
+  "file": "sprites/rig/launchers/knights_lance_a.webp",
+  "own": true,
+  "width": 363,
+  "seat": [
+   183,
+   149.8
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   26.9,
+   149.8,
+   340.1,
+   149.8
+  ]
+ },
+ "tiki_torrent": {
+  "rung": 41,
+  "name": "Tiki Torrent",
+  "archetype": "rapid",
+  "file": "sprites/rig/launchers/tiki_torrent_a.webp",
+  "own": true,
+  "width": 379,
+  "seat": [
+   192.2,
+   26.9
+  ],
+  "muzzle": 10.1,
+  "ties": [
+   80.3,
+   26.4,
+   303.6,
+   27.4
+  ]
+ },
+ "lasso_looper": {
+  "rung": 42,
+  "name": "Lasso Looper",
+  "archetype": "seeker",
+  "file": "sprites/rig/launchers/lasso_looper_a.webp",
+  "own": true,
+  "width": 358,
+  "seat": [
+   179,
+   60.7
+  ],
+  "muzzle": 10.1,
+  "ties": [
+   63,
+   61.4,
+   293.9,
+   60
+  ]
+ },
+ "ghost_gusher": {
+  "rung": 43,
+  "name": "Ghost Gusher",
+  "archetype": "puddle",
+  "file": "sprites/rig/launchers/ghost_gusher_a.webp",
+  "own": true,
+  "width": 368,
+  "seat": [
+   185.1,
+   42.5
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   69.6,
+   43.2,
+   298.4,
+   41.8
+  ]
+ },
+ "pumpkin_pumper": {
+  "rung": 44,
+  "name": "Pumpkin Pumper",
+  "archetype": "lobber",
+  "file": "sprites/rig/launchers/pumpkin_pumper_a.webp",
+  "own": true,
+  "width": 354,
+  "seat": [
+   209.9,
+   57.6
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   106.2,
+   57.6,
+   251.3,
+   57.6
+  ]
+ },
+ "anchor_launcher": {
+  "rung": 45,
+  "name": "Anchor Launcher",
+  "archetype": "roller",
+  "file": "sprites/rig/launchers/anchor_launcher_a.webp",
+  "own": true,
+  "width": 403,
+  "seat": [
+   204.7,
+   139.2
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   76.6,
+   139.2,
+   330.5,
+   139.2
+  ]
+ },
+ "crown_jewel": {
+  "rung": 46,
+  "name": "Crown Jewel",
+  "archetype": "cluster",
+  "file": "sprites/rig/launchers/crown_jewel_a.webp",
+  "own": true,
+  "width": 364,
+  "seat": [
+   181.3,
+   65.3
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   75,
+   65.8,
+   287.9,
+   64.8
+  ]
+ },
+ "steam_train_soaker": {
+  "rung": 47,
+  "name": "Steam Train Soaker",
+  "archetype": "piercer",
+  "file": "sprites/rig/launchers/steam_train_soaker_a.webp",
+  "own": true,
+  "width": 398,
+  "seat": [
+   199,
+   130.1
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   21.1,
+   129.6,
+   378.1,
+   130.6
+  ]
+ },
+ "hot_rod_hose": {
+  "rung": 48,
+  "name": "Hot Rod Hose",
+  "archetype": "rapid",
+  "file": "sprites/rig/launchers/hot_rod_hose_a.webp",
+  "own": true,
+  "width": 401,
+  "seat": [
+   205.3,
+   106.6
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   99,
+   106.1,
+   308.4,
+   107
+  ]
+ },
+ "traffic_light_blaster": {
+  "rung": 49,
+  "name": "Traffic Light Blaster",
+  "archetype": "triple",
+  "file": "sprites/rig/launchers/traffic_light_blaster_a.webp",
+  "own": true,
+  "width": 404,
+  "seat": [
+   202,
+   36
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   103.8,
+   35.5,
+   302.6,
+   36.5
+  ]
+ },
+ "stretch_blue_blaster": {
+  "rung": 50,
+  "name": "Stretch Blue Blaster",
+  "archetype": "bouncer",
+  "file": "sprites/rig/launchers/stretch_blue_blaster_a.webp",
+  "own": true,
+  "width": 368,
+  "seat": [
+   183.3,
+   85.7
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   14,
+   85,
+   354,
+   86.4
+  ]
+ },
+ "castle_cannon": {
+  "rung": 51,
+  "name": "Castle Cannon",
+  "archetype": "wide",
+  "file": "sprites/rig/launchers/castle_cannon_a.webp",
+  "own": true,
+  "width": 363,
+  "seat": [
+   186.2,
+   37
+  ],
+  "muzzle": 14.3,
+  "ties": null
+ },
+ "kraken_cannon": {
+  "rung": 52,
+  "name": "Kraken Cannon",
+  "archetype": "sticky",
+  "file": "sprites/rig/launchers/kraken_cannon_a.webp",
+  "own": true,
+  "width": 396,
+  "seat": [
+   198.8,
+   49.2
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   53.5,
+   50.4,
+   342.5,
+   48
+  ]
+ },
+ "submarine_soaker": {
+  "rung": 53,
+  "name": "Submarine Soaker",
+  "archetype": "seeker",
+  "file": "sprites/rig/launchers/submarine_soaker_a.webp",
+  "own": true,
+  "width": 389,
+  "seat": [
+   194.9,
+   155.5
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   15.9,
+   155.5,
+   374.2,
+   155.5
+  ]
+ },
+ "surf_soaker": {
+  "rung": 54,
+  "name": "Surf Soaker",
+  "archetype": "wave",
+  "file": "sprites/rig/launchers/surf_soaker_a.webp",
+  "own": true,
+  "width": 368,
+  "seat": [
+   197.2,
+   45.1
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   142.8,
+   44.6,
+   250.2,
+   45.6
+  ]
+ },
+ "jetski_jetter": {
+  "rung": 55,
+  "name": "Jet-Ski Jetter",
+  "archetype": "piercer",
+  "file": "sprites/rig/launchers/jetski_jetter_a.webp",
+  "own": true,
+  "width": 419,
+  "seat": [
+   212.4,
+   171.1
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   41.1,
+   170.4,
+   383.8,
+   171.8
+  ]
+ },
+ "speedboat_spray": {
+  "rung": 56,
+  "name": "Speedboat Spray",
+  "archetype": "roller",
+  "file": "sprites/rig/launchers/speedboat_spray_a.webp",
+  "own": true,
+  "width": 363,
+  "seat": [
+   185.1,
+   78.5
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   96.6,
+   77.8,
+   273,
+   79.2
+  ]
+ },
+ "neptunes_trident": {
+  "rung": 57,
+  "name": "Neptune's Trident",
+  "archetype": "triple",
+  "file": "sprites/rig/launchers/neptunes_trident_a.webp",
+  "own": true,
+  "width": 397,
+  "seat": [
+   198.1,
+   206.2
+  ],
+  "muzzle": 10.1,
+  "ties": [
+   20.2,
+   207.4,
+   373.2,
+   205
+  ]
+ },
+ "whale_wallop": {
+  "rung": 58,
+  "name": "Whale Wallop",
+  "archetype": "geyser",
+  "file": "sprites/rig/launchers/surf_soaker_a.webp",
+  "own": false,
+  "width": 368,
+  "seat": [
+   197.2,
+   45.1
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   142.8,
+   44.6,
+   250.2,
+   45.6
+  ]
+ },
+ "mammoth_mangonel": {
+  "rung": 59,
+  "name": "Mammoth Mangonel",
+  "archetype": "freeze",
+  "file": "sprites/rig/launchers/iceberg_cannon_a.webp",
+  "own": false,
+  "width": 407,
+  "seat": [
+   237.3,
+   16.8
+  ],
+  "muzzle": 9.6,
+  "ties": null
+ },
+ "dragon_drencher": {
+  "rung": 60,
+  "name": "Dragon Drencher",
+  "archetype": "rapid",
+  "file": "sprites/rig/launchers/dragon_drencher_a.webp",
+  "own": true,
+  "width": 398,
+  "seat": [
+   199,
+   180
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   53.3,
+   182.4,
+   339.9,
+   177.6
+  ]
+ },
+ "unicorn_sparkler": {
+  "rung": 61,
+  "name": "Unicorn Sparkler",
+  "archetype": "bouncer",
+  "file": "sprites/rig/launchers/unicorn_sparkler_a.webp",
+  "own": true,
+  "width": 372,
+  "seat": [
+   186,
+   177.6
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   22.7,
+   177.1,
+   349.3,
+   178.1
+  ]
+ },
+ "star_pony": {
+  "rung": 62,
+  "name": "Star Pony",
+  "archetype": "pinball",
+  "file": "sprites/rig/launchers/star_pony_a.webp",
+  "own": true,
+  "width": 399,
+  "seat": [
+   198.7,
+   115.2
+  ],
+  "muzzle": 10.1,
+  "ties": [
+   61.8,
+   114.7,
+   336,
+   115.7
+  ]
+ },
+ "phoenix_fury": {
+  "rung": 63,
+  "name": "Phoenix Fury",
+  "archetype": "cluster",
+  "file": "sprites/rig/launchers/phoenix_fury_a.webp",
+  "own": true,
+  "width": 431,
+  "seat": [
+   215.5,
+   20.2
+  ],
+  "muzzle": 12,
+  "ties": [
+   32.3,
+   20.6,
+   398.7,
+   19.7
+  ]
+ },
+ "crystal_blaster": {
+  "rung": 64,
+  "name": "Crystal Blaster",
+  "archetype": "piercer",
+  "file": "sprites/rig/launchers/crystal_blaster_a.webp",
+  "own": true,
+  "width": 365,
+  "seat": [
+   175.2,
+   130.8
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   48.9,
+   135.4,
+   302.9,
+   126.2
+  ]
+ },
+ "robo_rex": {
+  "rung": 65,
+  "name": "Robo-Rex",
+  "archetype": "mega",
+  "file": "sprites/rig/launchers/robo_rex_a.webp",
+  "own": true,
+  "width": 410,
+  "seat": [
+   204.2,
+   146.4
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   19.3,
+   146.4,
+   389.5,
+   146.4
+  ]
+ },
+ "thunder_soaker": {
+  "rung": 66,
+  "name": "Thunder Soaker",
+  "archetype": "bouncer",
+  "file": "sprites/rig/launchers/thunder_soaker_a.webp",
+  "own": true,
+  "width": 359,
+  "seat": [
+   179.5,
+   79.7
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   83.6,
+   80.2,
+   274.3,
+   79.2
+  ]
+ },
+ "blizzard_blaster": {
+  "rung": 67,
+  "name": "Blizzard Blaster",
+  "archetype": "freeze",
+  "file": "sprites/rig/launchers/blizzard_blaster_a.webp",
+  "own": true,
+  "width": 384,
+  "seat": [
+   191.2,
+   167.5
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   26.5,
+   167.5,
+   356.4,
+   167.5
+  ]
+ },
+ "turbo_tornado": {
+  "rung": 68,
+  "name": "Turbo Tornado",
+  "archetype": "vortex",
+  "file": "sprites/rig/launchers/turbo_tornado_a.webp",
+  "own": true,
+  "width": 371,
+  "seat": [
+   186.6,
+   24
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   77.9,
+   24,
+   294.9,
+   24
+  ]
+ },
+ "inferno": {
+  "rung": 69,
+  "name": "Inferno",
+  "archetype": "wide",
+  "file": "sprites/rig/launchers/inferno_a.webp",
+  "own": true,
+  "width": 359,
+  "seat": [
+   179.5,
+   75.8
+  ],
+  "muzzle": 12.4,
+  "ties": [
+   92.3,
+   76.3,
+   267.8,
+   75.4
+  ]
+ },
+ "rainbow_rocket": {
+  "rung": 70,
+  "name": "Rainbow Rocket",
+  "archetype": "volley",
+  "file": "sprites/rig/launchers/rainbow_rocket_a.webp",
+  "own": true,
+  "width": 358,
+  "seat": [
+   182.6,
+   91.2
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   78.4,
+   91.7,
+   284.6,
+   90.7
+  ]
+ },
+ "iceberg_cannon": {
+  "rung": 71,
+  "name": "Iceberg Cannon",
+  "archetype": "lobber",
+  "file": "sprites/rig/launchers/iceberg_cannon_a.webp",
+  "own": true,
+  "width": 407,
+  "seat": [
+   237.3,
+   16.8
+  ],
+  "muzzle": 9.6,
+  "ties": null
+ },
+ "sandstorm_blower": {
+  "rung": 72,
+  "name": "Sandstorm Blower",
+  "archetype": "wave",
+  "file": "sprites/rig/launchers/sandstorm_blower_a.webp",
+  "own": true,
+  "width": 406,
+  "seat": [
+   204.6,
+   105.6
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   109.6,
+   105.6,
+   296.4,
+   105.6
+  ]
+ },
+ "oasis_soaker": {
+  "rung": 73,
+  "name": "Oasis Soaker",
+  "archetype": "rain",
+  "file": "sprites/rig/launchers/oasis_soaker_a.webp",
+  "own": true,
+  "width": 427,
+  "seat": [
+   235.3,
+   16.8
+  ],
+  "muzzle": 9.6,
+  "ties": null
+ },
+ "aurora_blaster": {
+  "rung": 74,
+  "name": "Aurora Blaster",
+  "archetype": "boomerang",
+  "file": "sprites/rig/launchers/aurora_blaster_a.webp",
+  "own": true,
+  "width": 477,
+  "seat": [
+   240.4,
+   28.1
+  ],
+  "muzzle": 12.9,
+  "ties": [
+   121.6,
+   29.8,
+   355.4,
+   26.4
+  ]
+ },
+ "volcano_blaster": {
+  "rung": 75,
+  "name": "Volcano Blaster",
+  "archetype": "geyser",
+  "file": "sprites/rig/launchers/volcano_blaster_a.webp",
+  "own": true,
+  "width": 375,
+  "seat": [
+   210,
+   55.2
+  ],
+  "muzzle": 9.6,
+  "ties": null
+ },
+ "meteor_blaster": {
+  "rung": 76,
+  "name": "Meteor Blaster",
+  "archetype": "mega",
+  "file": "sprites/rig/launchers/meteor_blaster_a.webp",
+  "own": true,
+  "width": 393,
+  "seat": [
+   196.1,
+   45.1
+  ],
+  "muzzle": 9.6,
+  "ties": null
+ },
+ "rocket_ship_soaker": {
+  "rung": 77,
+  "name": "Rocket Ship Soaker",
+  "archetype": "seeker",
+  "file": "sprites/rig/launchers/rocket_ship_soaker_a.webp",
+  "own": true,
+  "width": 391,
+  "seat": [
+   194.7,
+   141.1
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   14.9,
+   141.1,
+   374.2,
+   141.1
+  ]
+ },
+ "saucer_spinner": {
+  "rung": 78,
+  "name": "Saucer Spinner",
+  "archetype": "bola",
+  "file": "sprites/rig/launchers/saucer_spinner_a.webp",
+  "own": true,
+  "width": 391,
+  "seat": [
+   195.5,
+   99.1
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   45.4,
+   98.4,
+   348.8,
+   99.8
+  ]
+ },
+ "hover_suck_blaster": {
+  "rung": 79,
+  "name": "Hover Suck Blaster",
+  "archetype": "vortex",
+  "file": "sprites/rig/launchers/hover_suck_blaster_a.webp",
+  "own": true,
+  "width": 352,
+  "seat": [
+   177.4,
+   22.3
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   76.7,
+   23.5,
+   276.3,
+   21.1
+  ]
+ },
+ "galaxy_blaster": {
+  "rung": 80,
+  "name": "Galaxy Blaster",
+  "archetype": "cluster",
+  "file": "sprites/rig/launchers/galaxy_blaster_a.webp",
+  "own": true,
+  "width": 384,
+  "seat": [
+   223.9,
+   38.4
+  ],
+  "muzzle": 21.4,
+  "ties": [
+   84.5,
+   43.2,
+   291.8,
+   33.6
+  ]
+ },
+ "ferris_flinger": {
+  "rung": 81,
+  "name": "Ferris Flinger",
+  "archetype": "rapid",
+  "file": "sprites/rig/launchers/star_pony_a.webp",
+  "own": false,
+  "width": 399,
+  "seat": [
+   198.7,
+   115.2
+  ],
+  "muzzle": 10.1,
+  "ties": [
+   61.8,
+   114.7,
+   336,
+   115.7
+  ]
+ },
+ "alphorn_avalanche": {
+  "rung": 82,
+  "name": "Alphorn Avalanche",
+  "archetype": "roller",
+  "file": "sprites/rig/launchers/alphorn_avalanche_a.webp",
+  "own": true,
+  "width": 401,
+  "seat": [
+   202.9,
+   85.9
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   100.7,
+   81.6,
+   307.6,
+   90.2
+  ]
+ },
+ "honey_hive_hurler": {
+  "rung": 83,
+  "name": "Honey Hive Hurler",
+  "archetype": "sticky",
+  "file": "sprites/rig/launchers/scarab_spinner_a.webp",
+  "own": false,
+  "width": 445,
+  "seat": [
+   223.8,
+   23.5
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   121,
+   24,
+   327.5,
+   23
+  ]
+ },
+ "jumbo_squirt": {
+  "rung": 84,
+  "name": "Jumbo Squirt",
+  "archetype": "wave",
+  "file": "sprites/rig/launchers/alphorn_avalanche_a.webp",
+  "own": false,
+  "width": 401,
+  "seat": [
+   202.9,
+   85.9
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   100.7,
+   81.6,
+   307.6,
+   90.2
+  ]
+ },
+ "summit_storm": {
+  "rung": 85,
+  "name": "Summit Storm",
+  "archetype": "rain",
+  "file": "sprites/rig/launchers/summit_storm_a.webp",
+  "own": true,
+  "width": 388,
+  "seat": [
+   194,
+   62.4
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   65.2,
+   62.4,
+   322.8,
+   62.4
+  ]
+ },
+ "tower_of_showers": {
+  "rung": 86,
+  "name": "Tower of Showers",
+  "archetype": "volley",
+  "file": "sprites/launchers/rig/goal_getter_a.webp",
+  "own": false,
+  "width": 405,
+  "seat": [
+   202.5,
+   168
+  ],
+  "muzzle": 168,
+  "ties": null
+ },
+ "black_hole_blaster": {
+  "rung": 87,
+  "name": "Black Hole Blaster",
+  "archetype": "vortex",
+  "file": "sprites/rig/launchers/black_hole_blaster_a.webp",
+  "own": true,
+  "width": 402,
+  "seat": [
+   206.2,
+   96.7
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   63.1,
+   92.6,
+   351.8,
+   100.8
+  ]
+ },
+ "supernova": {
+  "rung": 88,
+  "name": "SUPERNOVA",
+  "archetype": "mega",
+  "file": "sprites/rig/launchers/supernova_a.webp",
+  "own": true,
+  "width": 394,
+  "seat": [
+   196.2,
+   72.5
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   87.1,
+   72,
+   306.9,
+   73
+  ]
+ },
+ "omega_soaker": {
+  "rung": 89,
+  "name": "OMEGA SOAKER",
+  "archetype": "triple",
+  "file": "sprites/rig/launchers/omega_soaker_a.webp",
+  "own": true,
+  "width": 424,
+  "seat": [
+   210.7,
+   52.8
+  ],
+  "muzzle": 9.6,
+  "ties": [
+   128,
+   52.8,
+   296.8,
+   52.8
+  ]
+ },
+ "macaron_blaster": {
+  "rung": 90,
+  "name": "Macaron Blaster",
+  "archetype": "volley",
+  "file": "sprites/rig/launchers/macaron_blaster_a.webp",
+  "own": true,
+  "width": 378,
+  "seat": [
+   190.5,
+   39.8
+  ],
+  "muzzle": 11,
+  "ties": [
+   52.5,
+   39.8,
+   325.5,
+   39.8
+  ]
+ }
+}

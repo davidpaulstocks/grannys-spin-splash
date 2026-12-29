@@ -5,6 +5,7 @@
  */
 
 import {
+  type BufferGeometry,
   Color,
   InstancedMesh,
   Matrix4,
@@ -49,6 +50,12 @@ export interface ShotView {
   readonly tint?: number | undefined;
   /** Still in the launcher: it leaves no trail. */
   readonly held?: boolean;
+}
+
+/** A shot's shape, and the part of it that is outlined. */
+export interface ShotShape {
+  readonly body: BufferGeometry;
+  readonly ink: BufferGeometry;
 }
 
 interface Flight {
@@ -99,15 +106,18 @@ export class ProjectileBatch {
     private readonly _scene: Scene,
     lowPower: boolean,
     private readonly _rand: Rand = Math.random,
+    /** A launcher's own shot (shared and kept by its model); none: the spec's. */
+    own: ShotShape | null = null,
   ) {
     this._caps = capsFor(lowPower);
-    const shape = buildProjectile(spec.id);
+    const made = own ? null : buildProjectile(spec.id);
+    const shape = own ?? { body: made as BufferGeometry, ink: made as BufferGeometry };
     this._shots = new InstancedMesh(
-      shape,
+      shape.body,
       tintBodies(toonMaterial(this._uni, { shine: 'wet' })),
       this._caps.shots,
     );
-    this._ink = new InstancedMesh(shape, outlineMaterial(this._uni), this._caps.shots);
+    this._ink = new InstancedMesh(shape.ink, outlineMaterial(this._uni), this._caps.shots);
     this._bitMesh = new InstancedMesh(
       buildBit(spec.bit),
       toonMaterial(this._uni, { colour: 0xffffff }),

@@ -58,3 +58,4 @@ _poki/
 
 # Helper agents' git worktrees
 .claude/worktrees/
+tools/r3d/models/**/__pycache__/

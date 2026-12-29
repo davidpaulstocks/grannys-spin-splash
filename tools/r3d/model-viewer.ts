@@ -12,8 +12,9 @@ import {
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 import type { LauncherId } from '../../src/scenes/carnival/launchers/launcher.types';
-import { LAUNCHER_MODELS, type ModelId } from '../../src/r3d/models/launcherModels.data';
+import { MODEL_IDS, type ModelId } from '../../src/r3d/models/launcherModels.data';
 import { loadModelFor } from '../../src/r3d/models/loadModel';
+import { PROJECTILE_BY_LAUNCHER } from '../../src/r3d/projectiles/projectile.data';
 import type { ProjectileBatch } from '../../src/r3d/projectiles/ProjectileBatch';
 import { projectileFor } from '../../src/r3d/projectiles/projectileFor';
 import { LEAN, LENS, TOON } from '../../src/r3d/r3d.data';
@@ -95,7 +96,7 @@ async function showModel(id: ModelId): Promise<void> {
 /** Eight lanes: each shot flies up its lane, lands at the top and flies again. */
 function showShots(): void {
   document.body.classList.add('shots');
-  const kinds = Object.values(LAUNCHER_MODELS).map((m) => m.archetype as LauncherId);
+  const kinds = Object.keys(PROJECTILE_BY_LAUNCHER).slice(0, 8) as LauncherId[];
   const [w, h, lane, r] = [1500, 460, 1500 / 8, 34];
   const d = h / 2 / Math.tan((LENS.fovDeg / 2) * (Math.PI / 180));
   const cam = new PerspectiveCamera(LENS.fovDeg, w / h, 10, 4000);
@@ -137,7 +138,7 @@ function showShots(): void {
 }
 
 const nav = document.querySelector('nav') as HTMLElement;
-for (const id of Object.keys(LAUNCHER_MODELS))
+for (const id of MODEL_IDS)
   nav.insertAdjacentHTML('beforeend', `<a href="${location.pathname}?id=${id}">${id}</a>`);
 nav.insertAdjacentHTML('beforeend', `<a href="${location.pathname}?shots=1">shots</a>`);
 if (ask.has('shots')) showShots();

@@ -20,6 +20,7 @@ export const LOOKS = {
   leather: 9,
   rubber: 10,
   wet: 11,
+  metal: 12,
 } as const;
 export type Look = keyof typeof LOOKS;
 
@@ -102,6 +103,14 @@ export const WASHES: Readonly<Record<Look, Wash>> = {
     [0.6, 0.98, 0.98, 1],
     [0.8, 1.08, 1.05, 1.01],
     [1, 1.26, 1.18, 1.06],
+  ],
+  metal: [
+    [0, 0.54, 0.45, 0.6],
+    [0.4, 0.68, 0.57, 0.66],
+    [0.47, 0.64, 0.53, 0.6],
+    [0.57, 0.96, 0.92, 0.88],
+    [0.8, 1.1, 1.1, 1.06],
+    [1, 1.32, 1.34, 1.46],
   ],
 };
 

@@ -1,0 +1,39 @@
+<!doctype html>
+<!--
+  Launchers as the game draws them (Launcher3d, hands, band and shot), a row each beside its painting:
+  at rest, drawn, just let go, and its shot. tools/r3d/contact-sheet.mjs photographs it.
+    /tools/r3d/contact-sheet.html?ids=shark_soaker,squirter   (&turn=1 adds a side and a front view)
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <base href="/" />
+    <title>3D launchers</title>
+    <style>
+      body {
+        margin: 0;
+        background: #a9d3b0;
+        font: 13px system-ui;
+        color: #1f2138;
+      }
+      div {
+        display: inline-flex;
+        align-items: center;
+        position: relative;
+      }
+      b {
+        position: absolute;
+        left: 4px;
+        top: 2px;
+      }
+      img {
+        width: 230px;
+        height: 330px;
+        object-fit: contain;
+      }
+    </style>
+  </head>
+  <body>
+    <script type="module" src="/tools/r3d/contact-sheet.ts"></script>
+  </body>
+</html>

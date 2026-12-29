@@ -52,7 +52,7 @@ describe.each(IDS)('the %s', (id) => {
 
   it('has a point for every limb that swings, and says so on its vertices', () => {
     const model = read(id);
-    const names = model.parts.map((p) => p.name);
+    const names = model.pieces.map((p) => p.name);
     for (const limb of Object.keys(kind.limbs)) {
       expect(names).toContain(limb);
       expect(model.points.has(`limb_${limb}`)).toBe(true);
@@ -61,7 +61,7 @@ describe.each(IDS)('the %s', (id) => {
     const limb = body.getAttribute('aLimb');
     const moving = Array.from({ length: limb.count }, (_, i) => limb.getY(i)).some((v) => v !== 0);
     expect(moving).toBe(Object.keys(kind.limbs).length > 0);
-    expect(model.parts.reduce((n, p) => n + p.count, 0)).toBe(limb.count);
+    expect(model.pieces.reduce((n, p) => n + p.count, 0)).toBe(limb.count);
   });
 });
 

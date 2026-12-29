@@ -15,16 +15,104 @@ Route R (relief): tool is our script `tools/r3d/relief-build.mjs`; source is the
 
 Route P (procedural): each launcher is drawn by our own Blender script, `tools/r3d/models/<id>.py` (Blender 5.2.2 LTS), and packed by `node tools/r3d/build-models.mjs`. No AI service, no network, no bought or downloaded part. Licence: ours. Modelled by eye on the owner's painting `public/sprites/launchers/rig/<id>_a.webp`. No textures: vertex colours only. "Outlined" is how many of the triangles are drawn a second time for the Ink line.
 
-| asset                | kind     | archetype | source file                                | script version | triangles | outlined | bytes | sha256 (first 16) |
-| -------------------- | -------- | --------- | ------------------------------------------ | -------------- | --------- | -------- | ----- | ----------------- |
-| bubble_blitz         | launcher | rapid     | `tools/r3d/models/bubble_blitz.py`         | v1             | 3792      | 2600     | 34496 | a04733fba436d89e  |
-| hydro_blaster        | launcher | wide      | `tools/r3d/models/hydro_blaster.py`        | v1             | 3472      | 2888     | 30844 | aaff6729b1dcd129  |
-| paper_plane_launcher | launcher | piercer   | `tools/r3d/models/paper_plane_launcher.py` | v1             | 1268      | 1008     | 20660 | 23b84fe7a00d3305  |
-| penguin_popper       | launcher | lobber    | `tools/r3d/models/penguin_popper.py`       | v1             | 3660      | 3224     | 35292 | 23025d3f42c260ba  |
-| shark_soaker         | launcher | bomb      | `tools/r3d/models/shark_soaker.py`         | v1             | 3720      | 2884     | 28260 | 4cb62a3f4a824d54  |
-| slime_slinger        | launcher | puddle    | `tools/r3d/models/slime_slinger.py`        | v1             | 3744      | 2988     | 34932 | a3142ed2a615bc65  |
-| splashjr             | launcher | bouncer   | `tools/r3d/models/splashjr.py`             | v1             | 3982      | 3760     | 36900 | f94dd1363c3454ac  |
-| squirter             | launcher | triple    | `tools/r3d/models/squirter.py`             | v1             | 3210      | 2426     | 27620 | 5566b02563f6e2b3  |
+<!-- launchers -->
+
+| rung | launcher | archetype | source file | triangles | outlined | shot | working parts | bytes | sha256 (first 16) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | shark_soaker | bomb | `tools/r3d/models/shark_soaker.py` | 3160 | 2324 | 436 | 1 | 29564 | 15512a795a21872c |
+| 2 | bubble_blitz | rapid | `tools/r3d/models/bubble_blitz.py` | 3152 | 2016 | 562 | 1 | 42724 | 0d6061a1cf3961a0 |
+| 3 | squirter | triple | `tools/r3d/models/squirter.py` | 2958 | 2174 | its archetype’s | 1 | 26424 | e14049850cd59e66 |
+| 4 | slime_slinger | puddle | `tools/r3d/models/slime_slinger.py` | 3340 | 2552 | 538 | 3 | 39256 | 005dd028596af78c |
+| 5 | penguin_popper | lobber | `tools/r3d/models/penguin_popper.py` | 3012 | 2576 | 468 | 2 | 35020 | 1661d88a33df3f0b |
+| 6 | splashjr | bouncer | `tools/r3d/models/splashjr.py` | 2850 | 2628 | 330 | 2 | 35972 | fb7a90826b92a516 |
+| 7 | paper_plane_launcher | piercer | `tools/r3d/models/paper_plane_launcher.py` | 1268 | 1008 | its archetype’s | 2 | 23800 | 0479d84d761501e7 |
+| 8 | hydro_blaster | wide | `tools/r3d/models/hydro_blaster.py` | 3076 | 2492 | its archetype’s | 2 | 28752 | 1b0180de9bdeeb28 |
+| 9 | snowball_slinger | volley | `tools/r3d/models/ladder/backyard.py` | 2056 | 1858 | 414 | 1 | 21444 | 425fbc233cd7fdb9 |
+| 10 | popcorn_popper | cluster | `tools/r3d/models/ladder/backyard.py` | 2564 | 2126 | 548 | 2 | 26236 | ef9080aa27d43460 |
+| 11 | bowling_ball_blaster | roller | `tools/r3d/models/ladder/backyard.py` | 1524 | 1352 | 420 | 1 | 19180 | da3593937a51a691 |
+| 12 | whistle_blaster | triple | `tools/r3d/models/ladder/backyard.py` | 1610 | 1468 | 524 | 2 | 21368 | 28739772661e8c61 |
+| 13 | coffee_cannon | puddle | `tools/r3d/models/ladder/backyard.py` | 2742 | 2090 | 488 | 2 | 29728 | 126c4b155143b650 |
+| 14 | spin_cycle_soaker | wide | `tools/r3d/models/ladder/backyard.py` | 2546 | 1700 | 476 | 3 | 31328 | acbe8233a0f67893 |
+| 15 | teddy_blaster | bouncer | `tools/r3d/models/ladder/backyard.py` | 3008 | 2592 | 504 | 2 | 28456 | 1a8adc4f45c53356 |
+| 16 | stapler_squirter | rapid | `tools/r3d/models/ladder/backyard.py` | 1588 | 1328 | 404 | 3 | 22532 | 1b9aa446b600a02e |
+| 17 | tea_kettle_torrent | puddle | `tools/r3d/models/ladder/workshop.py` | 2028 | 2028 | 520 | 3 | 22080 | a6f7653e2726dd2c |
+| 18 | soaker3000 | triple | `tools/r3d/models/ladder/workshop.py` | 2960 | 2484 | 436 | 1 | 26280 | 0c8d6ef017d1eb8b |
+| 19 | windup_zapper | bouncer | `tools/r3d/models/ladder/workshop.py` | 3356 | 2504 | 508 | 5 | 36536 | 5f38bdffbcf50515 |
+| 20 | cricket_bat_blaster | piercer | `tools/r3d/models/ladder/workshop.py` | 1898 | 1182 | 560 | 1 | 21660 | 0ef8013f4b1b78c9 |
+| 21 | goal_getter | volley | `tools/r3d/models/ladder/workshop.py` | 1996 | 1568 | 494 | 1 | 21588 | 7c34d19f477d2eda |
+| 22 | strike_popper | rapid | `tools/r3d/models/ladder/workshop.py` | 2162 | 1842 | 424 | 2 | 28888 | 946405fa5f81d044 |
+| 23 | mega_cannon | cluster | `tools/r3d/models/ladder/workshop.py` | 3722 | 2954 | 598 | 2 | 32404 | 91b6cdffcda39566 |
+| 24 | castle_crasher | mega | `tools/r3d/models/ladder/workshop.py` | 3378 | 2164 | 346 | 2 | 30868 | 2bf33b1f767ddd89 |
+| 25 | triceratops_tank | geyser | `tools/r3d/models/ladder/menagerie.py` | 3976 | 3548 | 558 | 5 | 41560 | d916301985bfa8c8 |
+| 26 | banana_blaster | boomerang | `tools/r3d/models/ladder/menagerie.py` | 2140 | 1896 | 428 | 1 | 22920 | 3d00f5ff19afea7f |
+| 27 | snake_blaster | seeker | `tools/r3d/models/ladder/menagerie.py` | 3366 | 3126 | 452 | 4 | 36652 | 70d6a5fa13f0a8c9 |
+| 28 | chicken_egg_blaster | sticky | `tools/r3d/models/ladder/menagerie.py` | 3842 | 2976 | 478 | 2 | 32636 | feaa2eb39dcf2871 |
+| 29 | rocking_chair_flinger | roller | `tools/r3d/models/ladder/menagerie.py` | 3244 | 2992 | 582 | 3 | 33680 | 3f749efc140f0c4e |
+| 30 | cactus_cannon | piercer | `tools/r3d/models/ladder/menagerie.py` | 3686 | 3008 | 556 | 2 | 33076 | f090da3427e18fa5 |
+| 31 | peacock_blaster | triple | `tools/r3d/models/ladder/menagerie.py` | 3980 | 2416 | 590 | 4 | 43880 | 207e5835f3f2c6e5 |
+| 32 | coconut_cannon | bouncer | `tools/r3d/models/ladder/menagerie.py` | 2926 | 2800 | 470 | 1 | 26148 | 275ff33769a35373 |
+| 33 | seal_splasher | volley | `tools/r3d/models/ladder/jungle.py` | 1774 | 1046 | 488 | 3 | 23440 | 21d61ec5dc142822 |
+| 34 | vine_whipper | puddle | `tools/r3d/models/ladder/jungle.py` | 3374 | 1916 | 586 | 3 | 35460 | b6f666bbf16f3461 |
+| 35 | pineapple_blaster | cluster | `tools/r3d/models/ladder/jungle.py` | 2394 | 2080 | 588 | 1 | 27304 | 0539f52f4a704071 |
+| 36 | jellyfish_jet | wide | `tools/r3d/models/ladder/jungle.py` | 2500 | 2048 | 544 | 2 | 27180 | 18140cda2858b7c4 |
+| 37 | scarab_spinner | roller | `tools/r3d/models/ladder/jungle.py` | 3046 | 2456 | 492 | 5 | 39816 | 0cb3ab7defea1db7 |
+| 38 | giraffe_flinger | mega | `tools/r3d/models/ladder/jungle.py` | 3640 | 2944 | 568 | 3 | 35884 | a41a9cf86fb042dd |
+| 39 | ogre_spoon | volley | `tools/r3d/models/ladder/jungle.py` | 2292 | 1746 | 568 | 1 | 23780 | 394bf79a80b1bb5b |
+| 40 | knights_lance | piercer | `tools/r3d/models/ladder/jungle.py` | 2136 | 1844 | 468 | 5 | 33484 | cd86db5c4329f331 |
+| 41 | tiki_torrent | rapid | `tools/r3d/models/ladder/parade.py` | 3944 | 2756 | 378 | 1 | 33552 | 463db423af8a0481 |
+| 42 | lasso_looper | seeker | `tools/r3d/models/ladder/parade.py` | 3888 | 3490 | 586 | 4 | 40600 | 3e6dfdc4bfc8f759 |
+| 43 | ghost_gusher | puddle | `tools/r3d/models/ladder/parade.py` | 2064 | 1696 | 502 | 2 | 24404 | 2420ab6eb18e5801 |
+| 44 | pumpkin_pumper | lobber | `tools/r3d/models/ladder/parade.py` | 3066 | 2318 | 482 | 2 | 28776 | b51dd76c0d461438 |
+| 45 | anchor_launcher | roller | `tools/r3d/models/ladder/parade.py` | 3578 | 3166 | 504 | 3 | 32768 | da1bf04ba3b9f91c |
+| 46 | crown_jewel | cluster | `tools/r3d/models/ladder/parade.py` | 2760 | 1258 | 332 | 1 | 25940 | 3b0e6a471db86f19 |
+| 47 | steam_train_soaker | piercer | `tools/r3d/models/ladder/parade.py` | 4000 | 2722 | 600 | 5 | 41580 | c3a27d8c0a5eec7b |
+| 48 | hot_rod_hose | rapid | `tools/r3d/models/ladder/parade.py` | 3088 | 2004 | 544 | 2 | 29760 | 0a202220acd8e1c8 |
+| 49 | traffic_light_blaster | triple | `tools/r3d/models/ladder/parade.py` | 3108 | 2502 | 452 | 1 | 25944 | 07b3583da16ab6c3 |
+| 50 | stretch_blue_blaster | bouncer | `tools/r3d/models/ladder/harbour.py` | 3760 | 3612 | 554 | 6 | 41808 | 914d356a130b6e41 |
+| 51 | castle_cannon | wide | `tools/r3d/models/ladder/harbour.py` | 2142 | 1512 | 384 | 2 | 27164 | 7b12433782846771 |
+| 52 | kraken_cannon | sticky | `tools/r3d/models/ladder/harbour.py` | 3380 | 2328 | 560 | 1 | 28812 | 896ee5d4c33e44e1 |
+| 53 | submarine_soaker | seeker | `tools/r3d/models/ladder/harbour.py` | 3670 | 2464 | 454 | 5 | 36256 | f5b9eac56045ebae |
+| 54 | surf_soaker | wave | `tools/r3d/models/ladder/harbour.py` | 2978 | 1200 | 572 | 1 | 28176 | a8c94c2232110a5f |
+| 55 | jetski_jetter | piercer | `tools/r3d/models/ladder/harbour.py` | 2618 | 2388 | 530 | 3 | 31296 | 6adfca9411a178c7 |
+| 56 | speedboat_spray | roller | `tools/r3d/models/ladder/harbour.py` | 1702 | 1198 | 382 | 2 | 24880 | 491126a6ad738ed0 |
+| 57 | neptunes_trident | triple | `tools/r3d/models/ladder/harbour.py` | 3668 | 2610 | 578 | 4 | 37100 | 4327d71b5d3130fa |
+| 58 | whale_wallop | geyser | `tools/r3d/models/ladder/legends.py` | 2258 | 1790 | 516 | 4 | 29180 | d60960f50dd6a7e1 |
+| 59 | mammoth_mangonel | freeze | `tools/r3d/models/ladder/legends.py` | 3114 | 2628 | 396 | 2 | 29580 | dc6261577b9929a7 |
+| 60 | dragon_drencher | rapid | `tools/r3d/models/ladder/legends.py` | 2400 | 2068 | 552 | 4 | 35660 | 6f3bd1d7ccd5c7e1 |
+| 61 | unicorn_sparkler | bouncer | `tools/r3d/models/ladder/legends.py` | 4000 | 2872 | 574 | 4 | 40420 | 851f229d7831e742 |
+| 62 | star_pony | pinball | `tools/r3d/models/ladder/legends.py` | 3752 | 2120 | 594 | 2 | 34264 | 97ba7f4f72c0a2e1 |
+| 63 | phoenix_fury | cluster | `tools/r3d/models/ladder/legends.py` | 3922 | 3226 | 594 | 5 | 41072 | 3fc3e899a21d14d0 |
+| 64 | crystal_blaster | piercer | `tools/r3d/models/ladder/legends.py` | 1212 | 808 | 372 | 3 | 29864 | d5293e687bb960c0 |
+| 65 | robo_rex | mega | `tools/r3d/models/ladder/legends.py` | 3348 | 2724 | 358 | 6 | 39204 | 1cd3eb19bb7aed96 |
+| 66 | thunder_soaker | bouncer | `tools/r3d/models/ladder/legends.py` | 1940 | 1784 | 600 | 2 | 23104 | 942ae12bd24719da |
+| 67 | blizzard_blaster | freeze | `tools/r3d/models/ladder/storm.py` | 1696 | 1328 | 480 | 4 | 33896 | cc5a34a2abf60f81 |
+| 68 | turbo_tornado | vortex | `tools/r3d/models/ladder/storm.py` | 2864 | 2562 | 492 | 2 | 29736 | b6040ad7474b4845 |
+| 69 | inferno | wide | `tools/r3d/models/ladder/storm.py` | 3856 | 2744 | 568 | 3 | 36236 | 16fa2a0babaffcbd |
+| 70 | rainbow_rocket | volley | `tools/r3d/models/ladder/storm.py` | 2496 | 2316 | 536 | 4 | 30368 | ff7a14397b275408 |
+| 71 | iceberg_cannon | lobber | `tools/r3d/models/ladder/storm.py` | 1514 | 1128 | 372 | 1 | 23916 | 61d3992c674fa342 |
+| 72 | sandstorm_blower | wave | `tools/r3d/models/ladder/storm.py` | 3004 | 2596 | 506 | 2 | 28148 | 5c1afbbc1e8003af |
+| 73 | oasis_soaker | rain | `tools/r3d/models/ladder/storm.py` | 3198 | 2004 | 576 | 2 | 32888 | d25f48e0e386c918 |
+| 74 | aurora_blaster | boomerang | `tools/r3d/models/ladder/storm.py` | 3260 | 2208 | 596 | 2 | 29540 | a1e8c5ef87036839 |
+| 75 | volcano_blaster | geyser | `tools/r3d/models/ladder/storm.py` | 2174 | 1720 | 596 | 1 | 27412 | 2b0544f1535a5960 |
+| 76 | meteor_blaster | mega | `tools/r3d/models/ladder/storm.py` | 3354 | 2916 | 594 | 3 | 36996 | 89cc74fc0393320d |
+| 77 | rocket_ship_soaker | seeker | `tools/r3d/models/ladder/storm.py` | 2894 | 1730 | 464 | 4 | 36188 | 4d69f76652ef2691 |
+| 78 | saucer_spinner | bola | `tools/r3d/models/ladder/cosmos.py` | 2284 | 1684 | 456 | 4 | 28524 | 9e393c701099bb0d |
+| 79 | hover_suck_blaster | vortex | `tools/r3d/models/ladder/cosmos.py` | 3270 | 2940 | 508 | 3 | 30516 | 6a7b0e5ceaed25e9 |
+| 80 | galaxy_blaster | cluster | `tools/r3d/models/ladder/cosmos.py` | 3742 | 2528 | 436 | 4 | 34948 | b4e6e259a0f38d63 |
+| 81 | ferris_flinger | rapid | `tools/r3d/models/ladder/cosmos.py` | 3808 | 2794 | 436 | 2 | 32252 | 6bd32b1556a84bee |
+| 82 | alphorn_avalanche | roller | `tools/r3d/models/ladder/cosmos.py` | 2414 | 2326 | 496 | 1 | 24364 | 9c32f4db58bdd098 |
+| 83 | honey_hive_hurler | sticky | `tools/r3d/models/ladder/cosmos.py` | 3076 | 2530 | 418 | 3 | 27720 | 77d7a208fb2caacb |
+| 84 | jumbo_squirt | wave | `tools/r3d/models/ladder/cosmos.py` | 2596 | 1642 | 492 | 4 | 31004 | 70650e931e2b1acc |
+| 85 | summit_storm | rain | `tools/r3d/models/ladder/cosmos.py` | 1696 | 1492 | 456 | 4 | 29080 | da795cf3843e8740 |
+| 86 | tower_of_showers | volley | `tools/r3d/models/ladder/cosmos.py` | 3090 | 2000 | 520 | 5 | 42556 | 78d9f7f07708f675 |
+| 87 | black_hole_blaster | vortex | `tools/r3d/models/ladder/cosmos.py` | 3396 | 2524 | 552 | 4 | 36108 | 486124f4b3ca77d5 |
+| 88 | supernova | mega | `tools/r3d/models/ladder/cosmos.py` | 2550 | 2164 | 384 | 4 | 27056 | 09400c6ca18f2cb3 |
+| 89 | omega_soaker | triple | `tools/r3d/models/ladder/cosmos.py` | 3760 | 2364 | 596 | 5 | 41620 | e0979803ea49293e |
+| 90 | macaron_blaster | volley | `tools/r3d/models/ladder/cosmos.py` | 3840 | 3504 | 564 | 3 | 37152 | 8472680a520f0ae9 |
+
+<!-- /launchers -->
+
+The rungs from 9 up are drawn in `tools/r3d/models/ladder/*.py`, several to a file, with the shared bits of `parts.py`; the table is written by `node tools/r3d/log-models.mjs`. A launcher's own shot is the part called `ammo` in its file; where there is none it throws its archetype's.
 
 The eight 3D shots (`src/r3d/projectiles/`) are built in code at run time: no files.
 

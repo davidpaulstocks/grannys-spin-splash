@@ -6,14 +6,11 @@ import type { P3 } from '../project';
 import { BAND } from '../r3d.data';
 import type { RigInside } from './sceneProbe';
 
-/** A release with no pull flings the pouch from here. */
-const TAP_FROM: P3 = { x: 0, y: BAND.rest.y - BAND.tapBack, z: BAND.rest.z + BAND.tapBack };
-
 export class BandLoose {
   /** Where the pouch was last drawn to, in the launcher's own space. */
   drawnFrom: P3 = BAND.rest;
   private _at = -1e9;
-  private _from: P3 = BAND.rest;
+  private _from: P3 | null = null;
   private _shotAt = -1e9;
 
   /** This frame's release under way, if the pouch is not in hand (`free`). */
@@ -22,7 +19,7 @@ export class BandLoose {
       // A shot has just left: from a pull the band flies from where it was held, from a click from a short way back.
       if (this._shotAt > -1e9 || r._shotAt > 0) {
         this._at = r._shotAt;
-        this._from = r._snapAt === r._shotAt ? this.drawnFrom : TAP_FROM;
+        this._from = r._snapAt === r._shotAt ? this.drawnFrom : null;
       }
       this._shotAt = r._shotAt;
     }

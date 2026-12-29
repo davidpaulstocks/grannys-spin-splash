@@ -1,5 +1,6 @@
 /**
- * Builds every launcher model: runs each `tools/r3d/models/<id>.py` in Blender, packs the result and
+ * Builds every launcher model: draws each in Blender (`tools/r3d/models/<id>.py`, or the function of its
+ * name under `@launcher` in one of `tools/r3d/models/ladder/*.py`), packs the result and
  * writes `public/r3d/models/<id>.glb`. Usage: `node tools/r3d/build-models.mjs [id ...]`; BLENDER
  * names another Blender. Fails if a model is over budget or has a shell that is inside out.
  */
@@ -14,7 +15,9 @@ import { pack } from './models/pack.mjs';
 
 const MAX_BYTES = 60 * 1024;
 const MAX_TRIANGLES = 4000;
-const HELPERS = new Set(['common.py', 'kit.py', 'creature.py', 'singer.py', 'crow.py']);
+/** The most a launcher's own shot may have. */
+const MAX_SHOT = 600;
+const HELPERS = new Set(['common.py', 'kit.py', 'parts.py', 'preview.py', 'creature.py', 'singer.py', 'crow.py']);
 /** Models that are not launchers, and where they go. */
 const ELSEWHERE = { garden_stage: '../../public/r3d/diorama' };
 /** A creature's script is `c_<id>.py`; it goes to `public/r3d/creatures/<id>.glb` and is held to fewer triangles (many stand on the wall at once). */
@@ -29,10 +32,18 @@ const here = dirname(fileURLToPath(import.meta.url));
 const outDir = join(here, '../../public/r3d/models');
 const run = promisify(execFile);
 
-const all = (await readdir(join(here, 'models')))
-  .filter((f) => f.endsWith('.py') && !HELPERS.has(f))
-  .map((f) => f.slice(0, -3))
-  .sort();
+/** Which file draws each id. */
+const scripts = new Map();
+for (const f of (await readdir(join(here, 'models'))).filter(
+  (n) => n.endsWith('.py') && !HELPERS.has(n),
+))
+  scripts.set(f.slice(0, -3), join(here, 'models', f));
+for (const f of (await readdir(join(here, 'models/ladder'))).filter((n) => n.endsWith('.py'))) {
+  const text = await readFile(join(here, 'models/ladder', f), 'utf8');
+  for (const [, id] of text.matchAll(/^@launcher\ndef (\w+)\(m\)/gm))
+    scripts.set(id, join(here, 'models/ladder', f));
+}
+const all = [...scripts.keys()].sort();
 const asked = process.argv.slice(2);
 const queue = asked.length > 0 ? asked : all;
 const began = Date.now();
@@ -42,27 +53,38 @@ let failed = false;
 
 async function build(id) {
   const raw = join(scratch, `${id}.glb`);
-  const script = join(here, 'models', `${id}.py`);
+  const script = scripts.get(id);
+  if (!script) throw new Error(`nothing draws ${id}`);
   await run(
     BLENDER,
-    ['--background', '--factory-startup', '--python-exit-code', '1', '--python', script, '--', raw],
+    [
+      '--background',
+      '--factory-startup',
+      '--python-exit-code',
+      '1',
+      '--python',
+      script,
+      '--',
+      raw,
+      id,
+    ],
     {
       env: { ...process.env, PYTHONHASHSEED: '0', PYTHONDONTWRITEBYTECODE: '1' },
       maxBuffer: 1 << 24,
     },
   );
-  const { glb, triangles, inked, faults } = await pack(await readFile(raw), id);
+  const { glb, triangles, inked, shot, faults } = await pack(await readFile(raw), id);
   const creature = CREATURE.test(id);
   const elsewhere = creature ? '../../public/r3d/creatures' : ELSEWHERE[id];
   const dir = elsewhere ? join(here, elsewhere) : outDir;
   await mkdir(dir, { recursive: true });
   await writeFile(join(dir, `${id.replace(CREATURE, '')}.glb`), glb);
   const most = STAR.test(id) ? STAR_TRIANGLES : creature ? CREATURE_TRIANGLES : MAX_TRIANGLES;
-  const over = glb.length > MAX_BYTES || triangles > most || faults.bad > 0;
+  const over = glb.length > MAX_BYTES || triangles > most || shot > MAX_SHOT || faults.bad > 0;
   if (over) failed = true;
   const hash = createHash('sha256').update(glb).digest('hex').slice(0, 16);
   console.info(
-    `${over ? 'FAIL' : 'ok  '} ${id.padEnd(22)} ${String(triangles).padStart(5)} tris (+${inked} outlined) ${String(glb.length).padStart(6)} bytes  shells ${faults.shells} (open ${faults.open}, inside out ${faults.bad})  ${hash}`,
+    `${over ? 'FAIL' : 'ok  '} ${id.padEnd(22)} ${String(triangles).padStart(5)} tris (+${inked} outlined) shot ${String(shot).padStart(3)} ${String(glb.length).padStart(6)} bytes  shells ${faults.shells} (open ${faults.open}, inside out ${faults.bad})  ${hash}`,
   );
 }
 
