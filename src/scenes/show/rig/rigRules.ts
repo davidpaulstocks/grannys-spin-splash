@@ -25,6 +25,14 @@ export const RIG_SLIDE_MAX_PX = 260;
 export function rigSlide(dx: number): number {
   return Math.max(-RIG_SLIDE_MAX_PX, Math.min(RIG_SLIDE_MAX_PX, dx * RIG_SLIDE_SHARE));
 }
+/** The barrel's end keeps at least this share of the picture's width between it and the screen's side. */
+export const RIG_EDGE_SHARE = 0.36;
+
+/** How far to move the rig in (px, signed) so its muzzle at `x` keeps clear of both sides of the view: 0 while it does. */
+export function keepIn(x: number, left: number, right: number, width: number): number {
+  const room = Math.min(width * RIG_EDGE_SHARE, (right - left) / 4);
+  return Math.max(0, left + room - x) + Math.min(0, right - room - x);
+}
 /** A blast kicks the rig back this many px along the barrel; it settles by this much each frame. */
 export const RIG_KICK_PX = 22;
 export const RIG_KICK_SETTLE = 0.8;

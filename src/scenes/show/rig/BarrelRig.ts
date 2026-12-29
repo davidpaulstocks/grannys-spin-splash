@@ -12,6 +12,7 @@ import {
   RIG_KICK_SETTLE,
   RIG_MIN_FORESHORTEN,
   RIG_MUZZLE_Y,
+  keepIn,
   muzzlePoint,
   rigSlide,
   rigTuning,
@@ -137,8 +138,11 @@ export class BarrelRig {
       Math.min(1, dist / (this._fullHeight() * RIG_FORESHORTEN_REACH)),
     );
     this._place();
+    this._turn = rigTurn(aimX - q.x, q.y - aimY, m.turn, m.maxTurn);
+    // A hard aim to the side would lay it off the screen: it is moved in until its arms show.
+    this._slide += keepIn(this.muzzle().x, view.left, view.right, this._image.displayWidth);
+    this._place();
     const p = this._pivot;
-    this._turn = rigTurn(aimX - p.x, p.y - aimY, m.turn, m.maxTurn);
     this._kick *= RIG_KICK_SETTLE;
     const back = this._back;
     // Near a full pull the frame shivers with the strain.

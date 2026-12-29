@@ -47,5 +47,7 @@ export function standRig(rig: BarrelRig | null, f: AimSource, nowMs: number): vo
   }
   const k = restShare(nowMs - l.at);
   const restY = view.top + view.height * REST_AIM.lookDown;
-  rig.update(f.aimX + (view.centreX - f.aimX) * k, f.aimY + (restY - f.aimY) * k);
+  // An aim past the screen's side turns it no further than one at the side does.
+  const aimX = clamp(f.aimX, view.left, view.right);
+  rig.update(aimX + (view.centreX - aimX) * k, f.aimY + (restY - f.aimY) * k);
 }
