@@ -1,6 +1,13 @@
 /** desk2: the mouse's sweep, held-button rate, throw on press, magnet and the cursor's reload ring (pure rules). */
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+// These pin the legacy assist rules; free aim (the default) has its own tests in freeaim.test.ts.
+vi.mock('../../src/scenes/carnival/freeaim/freeaim.data', async (orig) => ({
+  ...(await orig<typeof import('../../src/scenes/carnival/freeaim/freeaim.data')>()),
+  FREEAIM_ON: false,
+  FIXES_ON: false,
+}));
 
 import type { AimEntry } from '../../src/scenes/carnival/controls/aimRules';
 import {
@@ -79,7 +86,10 @@ describe('a press on a locked target throws on the way down (desk2)', () => {
 describe('the mouse magnet (desk2)', () => {
   it('a cursor near a creature aims at its led spot; far away it aims at itself', () => {
     const e = entry(1, 500, 300);
-    expect(mouseMagnet({ x: 500 + 30 + MOUSE_MAGNET_PX - 1, y: 300 }, [e])).toEqual({ x: 500, y: 300 });
+    expect(mouseMagnet({ x: 500 + 30 + MOUSE_MAGNET_PX - 1, y: 300 }, [e])).toEqual({
+      x: 500,
+      y: 300,
+    });
     const far = { x: 500 + 30 + MOUSE_MAGNET_PX + 2, y: 300 };
     expect(mouseMagnet(far, [e])).toEqual(far);
   });

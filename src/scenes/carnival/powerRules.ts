@@ -13,6 +13,8 @@ import {
   POWER_TIERS,
   POWER_TIME_TIER_MS,
 } from './power.data';
+import { FREEAIM } from './freeaim/freeaim.data';
+import { freeAimOn, kindNow, kindOf, pullWeight } from './freeaim/freeaimRules';
 
 /** The stream's tier (0 to 3): the chain's, or at least 1 once the run is a few seconds old. */
 export function powerTier(chain: number, runMs: number): number {
@@ -65,7 +67,9 @@ export function assistedAim(
   strength: number,
   touch: boolean,
 ): AssistedAim {
-  const reach = (ASSIST_BASE_PX + ASSIST_BONUS_PX * strength) * (touch ? ASSIST_TOUCH_SCALE : 1);
+  const reach = freeAimOn()
+    ? Infinity
+    : (ASSIST_BASE_PX + ASSIST_BONUS_PX * strength) * (touch ? ASSIST_TOUCH_SCALE : 1);
   let best = -1;
   let bestGap = Infinity;
   targets.forEach((t, i) => {
@@ -78,8 +82,25 @@ export function assistedAim(
   const t = targets[best];
   if (!t || bestGap > reach) return { x: ax, y: ay, target: -1 };
   if (bestGap <= 0) return { x: ax, y: ay, target: best };
+  if (freeAimOn()) return softTap(ax, ay, targets, best, bestGap, strength, touch);
   const pull = Math.min(1, ASSIST_PULL * strength * (1.15 - bestGap / reach));
   return { x: ax + (t.x - ax) * pull, y: ay + (t.y - ay) * pull, target: best };
+}
+
+/** Free aim's tap assist: the point is drawn toward the nearest creature by a smooth weight that fades a short way off. */
+function softTap(
+  ax: number,
+  ay: number,
+  targets: readonly AssistTarget[],
+  best: number,
+  gap: number,
+  strength: number,
+  touch: boolean,
+): AssistedAim {
+  const t = targets[best] as AssistTarget;
+  const kind = kindOf(touch, kindNow() === 'stick');
+  const w = pullWeight(gap, FREEAIM[kind].point, false, 1, strength);
+  return { x: ax + (t.x - ax) * w, y: ay + (t.y - ay) * w, target: w >= 0.25 ? best : -1 };
 }
 
 /** Turns `angle` toward `want` by at most the homing rate for `dt` seconds at `strength`. */

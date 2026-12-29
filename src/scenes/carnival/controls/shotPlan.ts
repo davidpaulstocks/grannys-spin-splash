@@ -9,6 +9,7 @@ import { cageEntry, cagePreview } from './cagePreview';
 import { CTL } from './controls.data';
 import { previewPath, type Preview } from './previewRules';
 import { straightTo } from '../onebomb/onebombRules';
+import { skyCeiling } from '../freeaim/freeaimRules';
 import { playBottom } from '../playArea';
 import { depthFire, depthRange } from '../depthfire/DepthFire';
 import {
@@ -67,7 +68,7 @@ export function planShot(
   const was = rangeFor(power, Math.max(origin.y - view.top, CTL.rangeMinPx), launch.curve, reach);
   const named = launch.dist === undefined ? undefined : Math.max(0, launch.dist);
   const on = line.entry?.t;
-  const sky = on && Math.hypot(on.x - origin.x, on.y - origin.y);
+  const sky = on ? Math.hypot(on.x - origin.x, on.y - origin.y) : skyCeiling(origin, line.angle, entries);
   let dist = Math.min(edge, depthRange(host, line.angle, power, reach, was, named, sky));
   if (caged !== null && cage) dist = Math.hypot(cage.x - origin.x, cage.y - origin.y);
   else if (first && line.entry)

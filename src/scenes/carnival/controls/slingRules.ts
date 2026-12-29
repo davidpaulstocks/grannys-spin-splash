@@ -5,6 +5,8 @@ import { CTL } from './controls.data';
 import { PRIZE_CAPTURE, gapTo, prizeAt, type AimEntry } from './aimRules';
 import { shapedAngle, type PullLimits } from './pullMap';
 import { feel, snapExtraAt } from '../pullfeel/depthFeelHook';
+import { FREEAIM, LINE_ENTRY_MIN } from '../freeaim/freeaim.data';
+import { freeAimOn, kindNow, pullWeight, snapPadFor, widenFor } from '../freeaim/freeaimRules';
 
 export interface Pt {
   readonly x: number;
@@ -110,7 +112,10 @@ export function snapLanding(
   for (const e of entries) {
     const gap = gapTo(e, land.x, land.y);
     // The one already locked is kept a little further out, so a jittering finger does not flicker.
-    const pad = CTL.snapPadPx + (e.id === keepId ? CTL.snapKeepExtraPx : 0) + snapExtraAt(e.t.y);
+    const pad = snapPadFor(
+      e.id === keepId,
+      CTL.snapPadPx + (e.id === keepId ? CTL.snapKeepExtraPx : 0) + snapExtraAt(e.t.y),
+    );
     if (gap <= pad && gap < bestGap) {
       bestGap = gap;
       best = e;
@@ -189,6 +194,7 @@ export function assistLine(
     if (live) return { angle: toward(live), fixed: false, entry: live };
   }
   if (!best) return { angle, fixed: false, entry: null };
+  if (freeAimOn()) return softLine(origin, angle, best, bestGap, o);
   const reach =
     (ASSIST_BASE_PX + ASSIST_BONUS_PX * o.strength) *
     ASSIST_TOUCH_SCALE *
@@ -197,6 +203,26 @@ export function assistLine(
   const pull = Math.min(1, ASSIST_PULL * o.strength * (1.15 - bestGap / reach));
   const bent = angle + wrap(toward(best) - angle) * pull;
   return { angle: bent, fixed: !!best.t.fixed && pull > 0.9, entry: best };
+}
+
+/** Free aim's line assist: the line turns toward the creature by a smooth weight that falls to nothing a short way off (never the old wide reach). */
+function softLine(
+  origin: Pt,
+  angle: number,
+  best: AimEntry,
+  gap: number,
+  o: { strength: number; forgiving: boolean },
+): LineAim {
+  const kind = kindNow();
+  const w = pullWeight(gap, FREEAIM[kind].line, false, widenFor(o.forgiving, kind), o.strength);
+  if (w <= 0) return { angle, fixed: false, entry: null };
+  const toward = Math.atan2(best.t.y - origin.y, best.t.x - origin.x);
+  // A faint bend is only a nudge: it does not name the creature as the target (no sky climb, no brackets).
+  return {
+    angle: angle + wrap(toward - angle) * w,
+    fixed: !!best.t.fixed && w > 0.9,
+    entry: w >= LINE_ENTRY_MIN ? best : null,
+  };
 }
 
 /** The creature (not a fixture) nearest the origin, ahead or not. */

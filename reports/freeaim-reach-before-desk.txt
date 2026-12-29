@@ -1,0 +1,15 @@
+
+== desk 1280x720 muzzle y=550 fence y=95 top=0 (room above muzzle 550)
+mouse: cursor reaches y=28; clean landing highest y=95 (fence 95)
+mouse clean landing vs cursor: mean 14 px, max 82 px
+  creature mid: 12% of grid cursors displaced >12px, max 198 px
+    sweep right: displaced up to d=100px from centre (body r=50); devs 8,25,44,65,85,105,0,0,0,0,0,0,0
+    sweep left: displaced up to d=100px from centre (body r=50); devs 6,16,38,58,78,99,0,0,0,0,0,0,0
+    sweep up: displaced up to d=240px from centre (body r=50); devs 5,24,44,65,86,106,127,154,172,180,180,180,180
+    sweep down: displaced up to d=100px from centre (body r=50); devs 8,16,37,58,79,99,0,0,0,0
+  creature high: 12% of grid cursors displaced >12px, max 98 px
+    sweep right: displaced up to d=100px from centre (body r=50); devs 41,47,58,73,91,108,0,0,0,0,0,0,0
+    sweep left: displaced up to d=100px from centre (body r=50); devs 41,42,53,67,84,101,0,0,0,0,0,0,0
+    sweep up: displaced up to d=40px from centre (body r=50); devs 40,40,41
+    sweep down: displaced up to d=100px from centre (body r=50); devs 40,40,40,51,72,93,0,0,0,0,0,0,0
+errors []

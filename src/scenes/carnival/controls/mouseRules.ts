@@ -5,6 +5,8 @@ import { gapTo } from './aimRules';
 import { CTL } from './controls.data';
 import { rapidHold } from '../rapidfire/rapidFeel';
 import type { Pt } from './slingRules';
+import { FREEAIM } from '../freeaim/freeaim.data';
+import { drawnToward, freeAimOn, pullWeight } from '../freeaim/freeaimRules';
 
 /** A press this close to the blaster (px) goes straight to the sling; a press anywhere else becomes one once dragged (`dragRules.ts`). */
 export const SLING_ZONE_PX = 130;
@@ -79,6 +81,7 @@ export function mouseMagnet(
   keepId?: number,
   padPx = MOUSE_MAGNET_PX,
 ): Pt {
+  if (freeAimOn()) return softMagnet(at, entries, keepId);
   let best: AimEntry | null = null;
   let bestScore = Infinity;
   for (const e of entries) {
@@ -93,4 +96,33 @@ export function mouseMagnet(
     }
   }
   return best ? { x: best.t.x, y: best.t.y } : at;
+}
+
+/**
+ * Free aim: the cursor is drawn toward the creature it is nearest by a smooth weight (small capture, fading, never full), so
+ * the landing always follows the hand. A cursor on a mover's seen body also takes its lead (where the bomb will meet it), in
+ * step with how engaged it is; a cursor already nearer the led spot is simply drawn toward that.
+ */
+function softMagnet(at: Pt, entries: readonly AimEntry[], keepId?: number): Pt {
+  const shape = FREEAIM.mouse.point;
+  let best: AimEntry | null = null;
+  let bestW = 0;
+  for (const e of entries) {
+    if (e.t.fixed) continue;
+    const w = pullWeight(gapTo(e, at.x, at.y), shape, e.id === keepId);
+    // A prize under the cursor beats a creature beside it.
+    const score = w + (e.t.prize ? 1 : 0);
+    if (w > 0 && score > bestW) {
+      bestW = score;
+      best = e;
+    }
+  }
+  if (!best) return at;
+  const w = pullWeight(gapTo(best, at.x, at.y), shape, best.id === keepId);
+  const led = best.t;
+  const seen = best.seen ?? led;
+  const ahead = Math.hypot(at.x - led.x, at.y - led.y) <= Math.hypot(at.x - seen.x, at.y - seen.y);
+  const drawn = drawnToward(at, ahead ? led : seen, w);
+  const lead = ahead ? 0 : w / shape.wmax;
+  return { x: drawn.x + (led.x - seen.x) * lead, y: drawn.y + (led.y - seen.y) * lead };
 }

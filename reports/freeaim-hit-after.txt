@@ -1,0 +1,1 @@
+desk after hit rate by fraction of drawn half size: 0: 19/29  1: 21/25  0.5: 17/27  0.8: 10/22

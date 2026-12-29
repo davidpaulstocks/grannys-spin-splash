@@ -54,8 +54,8 @@ export const BOLT_CAP = 40;
 export const TOUCH_HIT_SCALE = 1.25;
 /** The smallest hit radius any target has, px. */
 export const MIN_HIT_RADIUS = 34;
-/** A target's hit circle is this share of its drawn size. */
-export const HIT_SHARE = 0.42;
+/** A target's hit circle is this share of its drawn size (0.42 before free aim: the drawn body reaches 0.5, so its outer rim was a visible hit that missed). */
+export const HIT_SHARE = 0.48;
 
 /** Hit feeling. */
 export const SQUASH_AMOUNT = 0.32;
