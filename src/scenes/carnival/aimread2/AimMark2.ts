@@ -137,6 +137,8 @@ export class AimMark2 {
       if (t.state === 'live' && !t.isBoss && t.def.kind !== 'singer')
         crowd.push({ x: t.x, y: t.y, half: t.hitRadius });
     const { strong, faint } = pickHighlights({ x: at.x, y: at.y }, aimed, crowd);
+    this._seen.strong = strong.map((s) => [Math.round(s.x), Math.round(s.y)]);
+    this._seen.locks = aimFeed.locks.map((l) => l.id);
     const pulse = LOW_POWER
       ? 1
       : 1 + AIM2.strongPulse * Math.sin((Math.PI * 2 * now) / AIM2.breathMs);

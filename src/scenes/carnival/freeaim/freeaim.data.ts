@@ -116,3 +116,17 @@ export const SLOWMO = { maxMs: 320, minMs: 200, speed: 0.5, easeIn: 0.4, easeOut
 export const ONE_ARC = true;
 /** A flier higher than the fence is reached by a full pull in its direction, never steered to: this many px under the screen's top is the highest a landing goes. */
 export const SKY_TOP_MARGIN_PX = 24;
+
+/**
+ * Depth-aware cue (the owner: "I still get stuck on a nearby enemy... it's locked on the enemy at the front, but then it blasts the
+ * back"): a creature takes the highlight, the lock or the bomb only when the LANDING is on it or within `padPx` px of its body, never
+ * for merely standing on the ray in front of the landing. false (or `?cuepick=0` in a test build) is the old rule.
+ */
+export const CUEPICK_ON = true;
+export const CUEPICK_PARAM = 'cuepick';
+export const CUEPICK = {
+  /** A creature further than this (px outside its body) from the landing is flown over: no cue, no hit. */
+  padPx: 40,
+  /** Option c's snap (the owner likes it, "power assisted... you have freedom still"): full inside `core` px of a body, gliding to nothing by `release` px. No hold: leaving it is instant. */
+  snap: { core: 8, release: 34, wmax: 1 },
+} as const;

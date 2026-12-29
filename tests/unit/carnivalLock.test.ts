@@ -219,10 +219,17 @@ describe('the sling plan locks on the centre of the creature', () => {
     expect(plan.lock).toBeNull();
   });
 
-  it('a line through a creature in the way locks that one, at its centre', () => {
+  it('a line through a creature in the way does not lock it when the landing is far behind it (the cue follows the landing)', () => {
     const near = entry(1, 360, 900);
     const far = entry(2, 360, 400);
     const plan = planShot(host([near, far]), 5, -Math.PI / 2, false, 1, { dist: 1000 });
+    expect(plan.lock?.id).not.toBe(1);
+  });
+
+  it('a line through a creature locks it, at its centre, when the landing is on it', () => {
+    const near = entry(1, 360, 900);
+    const far = entry(2, 360, 400);
+    const plan = planShot(host([near, far]), 5, -Math.PI / 2, false, 1, { dist: 400 });
     expect(plan.lock?.id).toBe(1);
     expect(plan.preview.end).toEqual({ x: 360, y: 900 });
   });
@@ -230,11 +237,15 @@ describe('the sling plan locks on the centre of the creature', () => {
   it('a triple launcher locks three creatures', () => {
     const spec = launcherFor({ id: 'triple_test', rarityRank: 0, powerRating: 200 });
     const entries = [entry(1, 360, 500), entry(2, 160, 520), entry(3, 560, 520)];
-    const lp = planLaunch(host(entries), 5, -Math.PI / 2, false, 1, {
-      ...spec,
-      fan: 3,
-      fanStep: 0.45,
-    });
+    const lp = planLaunch(
+      host(entries),
+      5,
+      -Math.PI / 2,
+      false,
+      1,
+      { ...spec, fan: 3, fanStep: 0.45 },
+      800,
+    );
     expect(lp.locks.length).toBeGreaterThanOrEqual(1);
     expect(lp.locks.length).toBeLessThanOrEqual(LOCK.maxSlots);
     expect(lp.locks[0]?.id).toBe(1);
