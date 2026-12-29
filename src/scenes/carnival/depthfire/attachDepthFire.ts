@@ -10,10 +10,11 @@ import { CTL } from '../controls/controls.data';
 import { rangeFor } from '../controls/slingRules';
 import { TOP_STRIP_PX } from '../carnival.data';
 import { playBottom } from '../playArea';
+import { gardenSound } from '../../../audio/garden/gardenSound';
 import { DepthFire, depthFire } from './DepthFire';
 import { depthFireOn, depthFireStarted } from './depthFireArm';
 import { DEPTHFIRE_ON, DEPTHFIRE_PLACE, LAWN, TOP_KEEP_PX } from './depthfire.data';
-import { spanFor, type DepthSpan, type Lawn } from './depthFireRules';
+import { flightSeconds, spanFor, type DepthSpan, type Lawn } from './depthFireRules';
 import { DepthFireLog } from './DepthFireLog';
 import { LawnRing } from './LawnRing';
 
@@ -51,6 +52,7 @@ export function attachDepthFire(scene: Phaser.Scene): void {
   const ring = new LawnRing(scene);
   const log = new DepthFireLog();
   live.onThrow = (f) => {
+    gardenSound.thrown(f.band, f.u, f.power, flightSeconds(f.band, f.u, false, false));
     const was = rangeFor(f.power ?? 0, f.from.y - view.top, CTL.rangeCurve);
     log.thrown(f, f.power !== null && was > f.from.y - live.place.span.backY);
   };

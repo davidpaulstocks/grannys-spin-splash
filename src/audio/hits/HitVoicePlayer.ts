@@ -97,8 +97,12 @@ export class HitVoicePlayer {
     if (ctx) this._buffersFor(ctx);
   }
 
-  /** Plays a hit's layers now at `pan` (-1 left to 1 right). False when muted, before sound may start, or dropped by the cap. */
-  play(layers: readonly HitLayer[], pan: number): boolean {
+  /** Plays a hit's layers now at `pan` (-1 left to 1 right), by default on the hits' bus (`via`: another node and a level, for a far hit). False when muted, before sound may start, or dropped by the cap. */
+  play(
+    layers: readonly HitLayer[],
+    pan: number,
+    via?: { readonly dest: AudioNode; readonly level: number },
+  ): boolean {
     if (!audioBus.ready || layers.length === 0) return false;
     const ctx = audioBus.context;
     const dest = audioBus.bus(HIT_BUS);
@@ -106,7 +110,15 @@ export class HitVoicePlayer {
     const t0 = ctx.currentTime + HIT_LEAD_S;
     const gain = this._gate.admit(t0, hitLength(layers));
     if (gain === null) return false;
-    scheduleHit(ctx, dest, this._buffersFor(ctx), layers, pan, t0, HIT_LEVEL * gain);
+    scheduleHit(
+      ctx,
+      via?.dest ?? dest,
+      this._buffersFor(ctx),
+      layers,
+      pan,
+      t0,
+      HIT_LEVEL * gain * (via?.level ?? 1),
+    );
     return true;
   }
 

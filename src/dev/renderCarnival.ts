@@ -30,6 +30,8 @@ import type { Splash } from './carnivalRenderPlayer';
 import './renderHits';
 // The engines' release sounds against the twang: `window.__renderEngineSounds()`.
 import './renderEngineSounds';
+// The Garden's extra sound: `window.__renderGarden()`.
+import './renderGarden';
 
 const SAMPLE_RATE = 44100;
 const CLIP = 0.999;
