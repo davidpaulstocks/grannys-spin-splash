@@ -17,6 +17,8 @@ import { bakeCarnivalCoins } from './coins/carnCoinArt';
 import { bakeBossFrame } from './bossBarArt';
 import { BOSS_BAR_H, BOSS_NAME_H, BOSS_NAME_STROKE_PX, bossBarLayout } from './bossBarRules';
 import { BossBarTrail } from './BossBarTrail';
+import { BossHearts } from './bosshit/BossHearts';
+import { bossHeartsOn } from './bosshit/bossHitRuntime';
 import { CALM_QUIET } from './calm/calm.data';
 import { calmNow } from './calm/calmRules';
 import { WAVES_PER_ROUND } from './carnival.data';
@@ -56,6 +58,8 @@ export class CarnivalHud {
   /** The gold chunk a hit leaves on the bar, and the bar's pop. */
   private readonly _bossTrail: BossBarTrail;
   private _bossShare = 1;
+  /** The boss's health as hearts (`bosshit/`), in place of the bar; null brings the bar back (`?bossheart=0`). */
+  private readonly _bossHearts: BossHearts | null;
   private readonly _shout: Phaser.GameObjects.Text;
   private _shownGold = 0;
   private _lastText = 0;
@@ -122,6 +126,7 @@ export class CarnivalHud {
       .setTint(COLOUR.danger)
       .setVisible(false);
     this._bossTrail = new BossBarTrail(scene);
+    this._bossHearts = bossHeartsOn() ? new BossHearts(scene) : null;
     this._bossName = scene.add
       .text(cx, 0, '', textStyle('displayM', '#F5F2E8', '#1F2138'))
       .setStroke('#1F2138', BOSS_NAME_STROKE_PX)
@@ -198,20 +203,27 @@ export class CarnivalHud {
   /** The one boss bar: name above a chunky bar (hide with `share < 0`). The wave dots step aside while it shows. */
   boss(name: string, share: number): void {
     const on = share >= 0;
-    this._bossRim.setVisible(on);
-    this._bossBar.setVisible(on);
+    const hearts = this._bossHearts;
+    this._bossRim.setVisible(on && !hearts);
+    this._bossBar.setVisible(on && !hearts);
     this._bossName.setVisible(on);
     this._bossUp = on;
     for (const p of this._pips) p.setVisible(!on && !this._clear && !this._simple);
-    if (!on) return this._bossTrail.hide();
+    if (!on) {
+      hearts?.hide();
+      return this._bossTrail.hide();
+    }
     const l = bossBarLayout(view.left, view.right, view.top, view.portrait);
-    this._bossRim
-      .setTexture(bakeBossFrame(this._bossRim.scene, l.width))
-      .setPosition(l.cx, l.barY)
-      .setScale(BAKED_SCALE);
-    this._bossBar.setPosition(l.cx - l.width / 2, l.barY);
-    this._bossShare = share;
-    this._bossTrail.show(l, share);
+    if (hearts) hearts.show(l, share);
+    else {
+      this._bossRim
+        .setTexture(bakeBossFrame(this._bossRim.scene, l.width))
+        .setPosition(l.cx, l.barY)
+        .setScale(BAKED_SCALE);
+      this._bossBar.setPosition(l.cx - l.width / 2, l.barY);
+      this._bossShare = share;
+      this._bossTrail.show(l, share);
+    }
     this._bossName.setPosition(l.nameX, l.nameY).setText(name).setScale(1);
     // A long name is shrunk to fit over the bar (upright the bar is narrower: it sits beside the cage).
     const fit = l.nameMaxW / Math.max(1, this._bossName.width);
@@ -221,6 +233,7 @@ export class CarnivalHud {
   /** The bar's health and its pop: drawn each frame so a hit's chunk drains and the bar jumps. */
   private _bossFrame(dtMs: number): void {
     if (!this._bossUp) return;
+    if (this._bossHearts) return this._bossHearts.update(dtMs);
     const pop = this._bossTrail.update(dtMs);
     const w = bossBarLayout(view.left, view.right, view.top, view.portrait).width;
     this._bossBar.setDisplaySize(Math.max(1, w * this._bossShare), (BOSS_BAR_H - 6) * (1 + pop));
@@ -267,6 +280,7 @@ export class CarnivalHud {
     setBannerShout(null);
     setBannerBand(null);
     this._bossTrail.destroy();
+    this._bossHearts?.destroy();
     this._face.destroy();
     for (const o of [
       this._coin,

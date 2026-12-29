@@ -61,6 +61,8 @@ const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
 
 export class MinionSlam {
   private readonly _proxies: Proxy[];
+  /** A picture that stands in for what is thrown, `px` across (the boss's fist), or null: the missile's own. */
+  skin: { key: string; px: number } | null = null;
 
   constructor(private readonly _scene: Phaser.Scene) {
     this._proxies = Array.from({ length: LOOM.cap }, () => ({
@@ -90,6 +92,13 @@ export class MinionSlam {
     return this._proxies.filter((p) => p.state !== 'idle').length;
   }
 
+  /** What is looming or slamming now, where it is and how wide it is drawn (the boss's fist and its sleeve follow these). */
+  spots(): { key: object; x: number; y: number; w: number }[] {
+    return this._proxies
+      .filter((p) => (p.state === 'loom' || p.state === 'slam') && p.img.visible)
+      .map((p) => ({ key: p, x: p.img.x, y: p.img.y, w: p.img.displayWidth }));
+  }
+
   private _free(): Proxy | null {
     return this._proxies.find((p) => p.state === 'idle') ?? null;
   }
@@ -105,6 +114,11 @@ export class MinionSlam {
   /** The stand-in wears the missile's own picture, or the bomb when it has none to read. */
   private _dress(p: Proxy, m: ThreatLike | null): void {
     const key = m?.img?.texture?.key;
+    if (this.skin && this._scene.textures.exists(this.skin.key)) {
+      p.img.setTexture(this.skin.key);
+      p.sx = p.sy = this.skin.px / Math.max(1, p.img.frame.realWidth);
+      return;
+    }
     if (key && this._scene.textures.exists(key)) {
       p.img.setTexture(key, m?.img?.frame?.name);
       p.sx = m?.img?.scaleX ?? BAKED_SCALE;
@@ -144,15 +158,17 @@ export class MinionSlam {
       }
       const k = loomProgress(m.y, lineY, landY);
       const grow = loomScale(k);
-      p.sx = m.img?.scaleX ?? p.sx;
-      p.sy = m.img?.scaleY ?? p.sy;
+      if (!this.skin) {
+        p.sx = m.img?.scaleX ?? p.sx;
+        p.sy = m.img?.scaleY ?? p.sy;
+      }
       m.img?.setVisible(false);
       m.spark?.setVisible(false);
       p.img
         .setVisible(true)
         .setAlpha(1)
         .setPosition(m.x, m.y)
-        .setRotation(m.img?.rotation ?? 0)
+        .setRotation(this.skin ? 0 : (m.img?.rotation ?? 0))
         .setScale(p.sx * grow, p.sy * grow);
       this._shade(p, lerp(m.x, hands.x, k), hands.y, k);
     }
