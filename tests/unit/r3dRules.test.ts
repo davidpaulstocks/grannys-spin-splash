@@ -160,7 +160,7 @@ describe('the slow watch', () => {
   });
   it('knows a crawl, which skips the lighter tries', () => {
     for (const [fps, crawl] of [
-      [8, true],
+      [6, true],
       [20, false],
     ] as const) {
       const w = new SlowWatch();

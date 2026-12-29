@@ -56,13 +56,13 @@ export function assignArm(seed: number, def: ExperimentDef): string {
   return def.arms[mixHash(hashString(`${seed}${KEY_SEPARATOR}${def.name}`)) % def.arms.length];
 }
 
-/** Parses `?arm=opening:faded` (several allowed, comma-separated) into name to arm, ignoring unknown names or arms. */
+/** Parses `?arm=opening:faded` (several allowed: comma-separated, or `arm=` given more than once) into name to arm, ignoring unknown names or arms. */
 export function forcedArms(
   search: string,
   defs: readonly ExperimentDef[] = FORCEABLE_EXPERIMENTS,
 ): Record<string, string> {
   const out: Record<string, string> = {};
-  const raw = new URLSearchParams(search).get(ARM_PARAM);
+  const raw = new URLSearchParams(search).getAll(ARM_PARAM).join(',');
   if (!raw) return out;
   for (const pair of raw.split(',')) {
     const [name, arm] = pair.split(KEY_SEPARATOR);

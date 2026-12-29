@@ -176,6 +176,12 @@ describe('the four factors', () => {
       chain: 'off',
     });
   });
+  it('reads every arm of a link that gives `arm=` more than once', () => {
+    expect(forcedArms('?arm=open:on&x=1&arm=fuse:off', BT_FACTOR_DEFS)).toEqual({
+      open: 'on',
+      fuse: 'off',
+    });
+  });
   it('deals exactly four: chain, prize, simple and jeop (the name budget holds no more)', () => {
     expect(BT_EXPERIMENTS.map((d) => d.name)).toEqual(['chain', 'prize', 'simple', 'jeop']);
   });
