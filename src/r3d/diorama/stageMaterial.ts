@@ -12,6 +12,8 @@ import {
 
 import { PLAIN_STAGE } from '../light/lightRules';
 import type { StageLight } from '../light/lightRows.data';
+import { GRADE } from '../look/air/air.data';
+import { NO_GRADE, type StageGrade } from '../look/air/gradeRules';
 import { PAPER } from '../theatre/theatre.data';
 
 export const KIND = {
@@ -90,6 +92,11 @@ uniform vec3 uSky;
 uniform vec3 uRay;
 uniform float uRim;
 uniform float uTime;
+// The film's colour (look/air): x is on (1) or off (0), y the saturation kept, z..w the luma the lights begin and end at.
+uniform vec4 uGrade;
+uniform vec3 uGradeLight;
+uniform vec3 uGradeDark;
+uniform vec3 uFar;
 varying vec2 vUv;
 varying vec4 vTint;
 varying vec4 vWhat;
@@ -171,7 +178,12 @@ void main() {
     vec3 col = mix(vec3(0.78, 0.86, 0.95), vec3(1.0, 0.99, 0.94), smoothstep(-0.02, 0.07, lit - d + 0.045));
     c = vec4(min(col * uSky, 1.0), a);
   }
-  c.rgb = mix(c.rgb, uHaze, vWhat.y);
+  if (uGrade.x > 0.0 && k != 4 && k != 8) {
+    float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+    c.rgb = mix(c.rgb, c.rgb * c.rgb * (3.0 - 2.0 * c.rgb), ${GRADE.contrast.toFixed(2)});
+    c.rgb = mix(vec3(l), c.rgb, uGrade.y) * mix(uGradeDark, uGradeLight, smoothstep(uGrade.z, uGrade.w, l));
+  }
+  c.rgb = mix(c.rgb, uHaze * uFar, vWhat.y);
   gl_FragColor = vec4(c.rgb * c.a, c.a);
 }`;
 
@@ -180,6 +192,7 @@ export function stageMaterial(
   grass: Texture,
   props: Texture,
   light: StageLight = PLAIN_STAGE,
+  grade: StageGrade = NO_GRADE,
 ): ShaderMaterial {
   return new ShaderMaterial({
     vertexShader: VERTEX,
@@ -193,6 +206,10 @@ export function stageMaterial(
       uSun: { value: light.sun },
       uSky: { value: light.sky },
       uRay: { value: light.ray },
+      uGrade: { value: grade.on },
+      uGradeLight: { value: grade.light },
+      uGradeDark: { value: grade.dark },
+      uFar: { value: grade.far },
       uRim: { value: 0 },
       uSway: { value: 0 },
       uTime: { value: 0 },

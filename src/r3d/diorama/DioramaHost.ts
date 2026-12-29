@@ -21,6 +21,7 @@ import { R3dPerf, SlowWatch } from '../r3dPerf';
 import { deviceSays, sharpWanted } from '../sharpness';
 import { Creatures3d } from '../creatures/Creatures3d';
 import { creaturesAsked, creaturesGone } from '../creatures/creaturesFlag';
+import { CameraLife } from '../look/air/cameraLife';
 import { ActorDress } from './ActorDress';
 import { EYE, STAGE_LAYER } from './diorama.data';
 import { dioramaGone, stageShown } from './dioramaFlag';
@@ -46,6 +47,7 @@ export class DioramaHost {
   private _covers: Occluders | null = null;
   private _cast: Creatures3d | null = null;
   private readonly _pushIn: PushIn;
+  private readonly _life = new CameraLife();
   private _shape = '';
   private _slide = { x: 0, y: 0 };
   private _ageS = 0;
@@ -196,7 +198,8 @@ export class DioramaHost {
       y: this._slide.y + (want.y - this._slide.y) * k,
     };
     const lean = clarityEye.lean;
-    const slide = { x: this._slide.x + lean.x, y: this._slide.y + lean.y };
+    const life = this._life.step(this._ageS, dt, dollyNow());
+    const slide = { x: this._slide.x + lean.x + life.x, y: this._slide.y + lean.y + life.y };
     const dolly = dollyNow() + this._pushIn.step(dt) + lean.dolly;
     aimStage(layer.camera, this._stage, seenBy(this._scene.cameras.main), dolly, slide);
     this._covers?.step(this._stage, layer.camera.position, dt);

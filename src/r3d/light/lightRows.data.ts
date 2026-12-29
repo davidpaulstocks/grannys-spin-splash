@@ -6,6 +6,7 @@
  * `near` half already lights the 3D launcher there).
  */
 
+import { airOn } from '../look/air/air.data';
 import type { PlaceLight } from '../paint/paint.data';
 
 /** The kill switch: false (or `?light=0` in a test link) gives every world the plain Garden light of before. */
@@ -32,7 +33,7 @@ export interface LightRow {
 }
 
 /** The Garden late in the afternoon: a low warm sun from the left, long cool shadows, honey in the air. */
-const GARDEN: LightRow = {
+const GARDEN_PLAIN: LightRow = {
   time: 'golden',
   near: {
     key: { x: -0.7, y: 0.5, z: 0.6 },
@@ -54,6 +55,22 @@ const GARDEN: LightRow = {
     ray: [1.25, 1.02, 0.72],
   },
 };
+
+/** The Garden's golden hour as the air lays it (look/air): a lower, warmer sun, a cooler fill, a deeper teal shadow. */
+const GARDEN_GOLDEN: LightRow = {
+  ...GARDEN_PLAIN,
+  near: {
+    ...GARDEN_PLAIN.near,
+    key: { x: -0.78, y: 0.4, z: 0.6 },
+    keyColour: 0xffe2a8,
+    fill: 0xbccdf0,
+    rim: 0xffb85a,
+    shadow: 0x2a4860,
+  },
+  stage: { ...GARDEN_PLAIN.stage, sun: [1.06, 1.0, 0.88] },
+};
+
+const GARDEN: LightRow = airOn() ? GARDEN_GOLDEN : GARDEN_PLAIN;
 
 /** The Kitchen: a bright morning window. */
 const KITCHEN: LightRow = {

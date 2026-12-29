@@ -6,6 +6,7 @@ import { AIR, TALL, WIDE, WILD, type PartName, type Place } from './diorama.data
 import { fenceOf, standAt, type Stage, type Stand } from './dioramaRules';
 import type { Flat } from './flats';
 import { coverPlaces, OCCLUDERS_ON } from './occluder.data';
+import { airOn } from '../look/air/air.data';
 import { MOTION } from './props.data';
 import { Builder, WHITE, blob, hazeAt } from './stageBuilder';
 import { lawn, rails, rays, sky } from './stageGround';
@@ -160,7 +161,7 @@ export function stageGeometry(
     }
   draw(front);
   if (full) {
-    rays(b, s);
+    if (!airOn()) rays(b, s);
     blades(b, s);
     drifters(b, s);
   }
