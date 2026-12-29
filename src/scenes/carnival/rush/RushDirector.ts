@@ -30,6 +30,9 @@ import {
   SHOT_GOLD,
 } from './rush.data';
 import { mayThrow, nextGapMs, rushTier, type RushView } from './rushRules';
+import { infoFor } from '../hitlayer/hitSources';
+import { throwTell } from '../hitlayer/throwTell';
+import { registerThreats } from '../hitlayer/threatRegistry';
 import { rushHit } from './rushFunnel';
 import { readRushScene, type RushScene } from './rushScene';
 
@@ -66,6 +69,7 @@ export class RushDirector {
     this._p = readRushScene(_scene);
     this._world = worldNumber(this._p.placeId);
     this._pool = new BossMissiles(_scene, ammoFor(this._p.placeId), true, (x) => this._landed(x));
+    registerThreats('rush', () => this._pool.list, _scene);
     this._slots = this._pool.list.map((m, i) => ({
       id: RUSH_ID_BASE - i,
       kind: 'prop' as const,
@@ -192,13 +196,16 @@ export class RushDirector {
     });
     // The air leg is stretched so the whole flight takes the tier's time (slow enough to shoot down).
     const flight = { ...f, warnS: Math.max(0.6, tier.flightS - DIVE_S) };
-    if (this._pool.launch(flight, true)) this.thrown++;
+    if (this._pool.launch(flight, true)) {
+      this.thrown++;
+      throwTell(this._p.fx, cage.x, cage.y);
+    }
   }
 
   /** A bomb reached Granny's hands: the jeopardy's own hit decides what it costs. */
   private _landed(x: number): void {
     this._lastLandMs = this._clockMs;
-    activeJeopardy()?.missileLanded(x, true);
+    activeJeopardy()?.missileLanded(x, true, infoFor('rush', this._pool.list, x));
   }
 
   /** Water knocked one down: its pop, its pay and a link in the chain. */

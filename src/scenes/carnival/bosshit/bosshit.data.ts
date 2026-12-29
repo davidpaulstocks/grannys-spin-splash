@@ -63,7 +63,7 @@ export const BLOW = {
   /** The boss's cackle after a hit lands: a short laugh. */
   cackleDelayMs: 280,
   /** Everything above is a smaller version for a hit from another source (a minion), as a share. */
-  minionShare: 0.6,
+  minionShare: 0.85,
 } as const;
 
 /** The boss's hearts: an equal slice of its health each, half hearts for a part slice. */
