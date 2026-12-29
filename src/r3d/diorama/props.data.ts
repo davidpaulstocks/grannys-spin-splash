@@ -59,10 +59,10 @@ export const MOTION = {
   blades: {
     count: 54,
     /** As seen: share of the view's height; and its width, a share of its height. */
-    rise: [0.09, 0.17],
+    rise: [0.1, 0.18],
     wide: [0.085, 0.13],
     /** Rooted this far (share of the eye's distance) nearer than the screen's foot, within this much depth. */
-    rootUnder: 0.02,
+    rootUnder: 0.05,
     deep: 0.05,
     half: 1.08,
     /** The middle left clear for the launcher, as a share of the half width. */

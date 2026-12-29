@@ -16,6 +16,8 @@ import type { ScenePieces } from './sceneHosts';
 import { RailSet } from './rails/RailSet';
 import { railZones } from './rails/railZones';
 
+export { standRig } from './rig/restAim';
+
 export function makeRails(p: ScenePieces, pace: () => number, arc: () => ArcStage | null): RailSet {
   return new RailSet({
     scene: p.scene,

@@ -25,7 +25,7 @@ import type { RailSet } from './carnival/rails/RailSet';
 import { railsOn } from './carnival/rails/railsArm';
 import { railsRetreat } from './carnival/waves/waveBetween';
 import { arcFrame } from './carnival/arcFrame';
-import { makeRails, spawnsHeld } from './carnival/sceneParts';
+import { makeRails, spawnsHeld, standRig } from './carnival/sceneParts';
 import { formed } from './carnival/waves/formations';
 import { waveShowFor } from './carnival/waves/waveShowFor';
 import { wrapUpFor, type WrapUp } from './carnival/win/wrapUp';
@@ -163,7 +163,7 @@ export class CarnivalScene extends CarnivalBase {
 
   protected _aimVisuals(): void {
     const f = this._fire;
-    this._rig?.update(f.aimX, f.aimY);
+    standRig(this._rig, f, this.time.now);
     const show = f.scheme.showCross(f.moved, f.touch);
     this._cross.setVisible(show).setPosition(f.aimX, f.aimY);
     this._cross.setScale(BAKED_SCALE * (1 + 0.08 * assistStrength(this.state.runMs)));

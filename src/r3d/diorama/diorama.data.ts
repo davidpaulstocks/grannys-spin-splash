@@ -115,10 +115,11 @@ export const TALL: readonly Place[] = [
   { part: 'can', x: 0.84, z: -0.28, h: 0.105, turn: -14 },
   { part: 'marigolds', x: -1.02, z: -0.06, h: 0.19, turn: 14, flip: true },
   { part: 'tulips', x: 1, z: -0.02, h: 0.2, turn: -12 },
-  { part: 'blades', x: -0.8, z: 0.5, h: 0.2, turn: 6, lit: 0.8 },
-  { part: 'blades', x: 0.84, z: 0.53, h: 0.21, turn: -6, flip: true, lit: 0.76 },
+  { part: 'blades', x: -0.8, z: 0.62, h: 0.2, turn: 6, lit: 0.8 },
+  { part: 'blades', x: 0.84, z: 0.64, h: 0.21, turn: -6, flip: true, lit: 0.76 },
 ];
 
+/** The foreground blades stand nearer than the screen's foot even with the eye at its lowest, so their cut foot is never seen (it was, sideways, with the aim low). */
 export const WIDE: readonly Place[] = [
   { part: 'bush', x: 0.8, z: -1.1, h: 0.62 },
   { part: 'shrub', x: 0.1, z: -1, h: 0.36, extra: true },
@@ -129,8 +130,8 @@ export const WIDE: readonly Place[] = [
   { part: 'can', x: 0.76, z: -0.34, h: 0.17, turn: -14 },
   { part: 'marigolds', x: -1, z: -0.1, h: 0.32, turn: 14, flip: true },
   { part: 'tulips', x: 0.98, z: -0.06, h: 0.33, turn: -12 },
-  { part: 'blades', x: -0.8, z: 0.42, h: 0.34, turn: 6, lit: 0.8 },
-  { part: 'blades', x: 0.84, z: 0.45, h: 0.36, turn: -6, flip: true, lit: 0.76 },
+  { part: 'blades', x: -0.8, z: 0.51, h: 0.34, turn: 6, lit: 0.8 },
+  { part: 'blades', x: 0.84, z: 0.53, h: 0.36, turn: -6, flip: true, lit: 0.76 },
 ];
 
 /** Little wild flowers standing all over the lawn: x (half-widths), z (share of the eye's distance), height (share of `h`). */

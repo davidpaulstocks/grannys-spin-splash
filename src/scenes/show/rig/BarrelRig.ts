@@ -187,6 +187,11 @@ export class BarrelRig {
     this._blink = k;
   }
 
+  /** The sling is held drawn. */
+  get pulled(): boolean {
+    return this._pull > 0;
+  }
+
   /** The sling is drawn back this far (0 to 1): the picture sinks toward the hands. */
   setPull(fraction: number): void {
     if (fraction <= 0 && this._pull > 0) this._let = { f: this._pull, at: this._now() };
