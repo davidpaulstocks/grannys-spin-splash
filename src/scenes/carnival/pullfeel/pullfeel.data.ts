@@ -34,3 +34,6 @@ export const DEPTH_LINE = {
   /** Above the painting, under the ring (6) and every creature. */
   depth: 5,
 } as const;
+
+/** The blue depth bar is not drawn (owner: confusing and distracting); the ring on the lawn is the one cue. */
+export const DEPTH_LINE_SHOWN = false;

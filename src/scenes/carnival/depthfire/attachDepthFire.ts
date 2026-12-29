@@ -29,6 +29,7 @@ import { fenceSplatOn, splatEarned } from './fenceSplatRules';
 import { oneSides } from '../onebomb/oneAir';
 import { LawnRing } from './LawnRing';
 import { DepthLine } from '../pullfeel/DepthLine';
+import { DEPTH_LINE_SHOWN } from '../pullfeel/pullfeel.data';
 import { feelState } from '../pullfeel/depthFeelHook';
 import { pullFeelOn } from '../pullfeel/pullFeelRules';
 
@@ -117,7 +118,7 @@ export function attachDepthFire(scene: Phaser.Scene): void {
       Object.assign(live.place, placeNow(stage));
     }
     ring.show(live.landing, live.place.lawn);
-    if (feelState.on) line.show(live.landing, live.place.span, live._power);
+    if (feelState.on && DEPTH_LINE_SHOWN) line.show(live.landing, live.place.span, live._power);
     live.landing = null;
   };
   const onHide = (): void => {
