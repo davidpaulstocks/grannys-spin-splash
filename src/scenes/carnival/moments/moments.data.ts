@@ -103,7 +103,10 @@ export const CALLOUT = {
   liftPx: 90,
   maxWidthShare: 0.86,
   /** Kept this far under the top of the view (the HUD's rows), sideways / upright, px. */
-  topPx: [150, 300] as readonly [number, number],
+  topPx: [212, 330] as readonly [number, number],
+  /** Kept this far from the sides, and how much of the pop's distance from the middle it follows. */
+  sidePx: 36,
+  follow: 0.55,
 } as const;
 
 /** RAINBOW SPLASH: a long chain bends a rainbow over the wall that pops everything it passes. */
@@ -158,13 +161,16 @@ export const RUNNER = {
   /** Later ones: this much open play apart, ms. */
   gapMs: 24_000,
   retryMs: 500,
-  /** Splashes it takes. */
   /** Splashes it takes to drop the chest (sideways / upright: a phone is slower on the trigger). */
   hits: [3, 2] as readonly [number, number],
   crossMs: 5_600,
+  /** The villain (or anything else that takes the stage) is coming: it bolts, this many times as fast. */
+  bolt: 2.6,
   /** The creature's height and the chest's, px (sideways / upright). */
   heightPx: [116, 150] as readonly [number, number],
   chestShare: 0.78,
+  /** The open chest is kept this far from the sides, px. */
+  keepPx: 190,
   hopPx: 34,
   hopsPerS: 2.6,
   /** Where it runs: share of the play area's height from the top (its feet). */

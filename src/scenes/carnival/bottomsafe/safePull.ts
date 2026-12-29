@@ -2,13 +2,16 @@
 
 import { pullFrom, type Pt, type Pull } from '../controls/slingRules';
 import type { PullLimits } from '../controls/pullMap';
-import { bottomSafeTop } from './bottomSafe';
-import { safePull } from './bottomSafeRules';
+import { bottomSafeTop, view } from './bottomSafe';
+import { edgeLimits, safePull } from './bottomSafeRules';
 
 export type { Pt, Pull, SlingPlanReadout } from '../controls/slingRules';
 
 /** `pullFrom(anchor, pt, forgiving, limits)`, with no part of a full pull needing a finger in the band. */
 export function safePullFrom(anchor: Pt, pt: Pt, forgiving: boolean, limits: PullLimits): Pull {
-  const s = safePull(anchor, pt, limits, bottomSafeTop());
+  const top = bottomSafeTop();
+  if (top === null)
+    return pullFrom(anchor, pt, forgiving, edgeLimits(anchor.y, view.bottom, limits));
+  const s = safePull(anchor, pt, limits, top);
   return pullFrom(s.anchor, s.pt, forgiving, s.limits);
 }

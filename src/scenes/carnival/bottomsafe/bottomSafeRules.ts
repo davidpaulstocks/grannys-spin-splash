@@ -45,6 +45,16 @@ export function safePull(anchor: Pt, pt: Pt, limits: PullLimits, bandTop: number
   };
 }
 
+/**
+ * With no band: a press near the screen's foot (beside the launcher, on a sideways screen) has less room
+ * below it than a full pull, so the full pull is the room there is. The mouse could only reach two thirds.
+ */
+export function edgeLimits(anchorY: number, bottom: number, limits: PullLimits): PullLimits {
+  const room = Math.max(BOTTOM_SAFE.shortestFullPx, bottom - BOTTOM_SAFE.edgePadPx - anchorY);
+  if (room >= limits.fullPx) return limits;
+  return { minPx: Math.min(limits.minPx, room * BOTTOM_SAFE.deadShare), fullPx: room };
+}
+
 /** How far up to raise the launcher's pivot for a band of `bandPx` (upright only). */
 export function liftFor(bandPx: number, portrait: boolean): number {
   return portrait ? bandPx * BOTTOM_SAFE.liftShare : 0;

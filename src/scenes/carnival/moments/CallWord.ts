@@ -65,13 +65,15 @@ export class CallWord {
       this._box.add(img);
       this._letters.push({ img, x: lx });
     }
-    const half = (w * this._scale) / 2 + 8;
+    const half = (w * this._scale) / 2 + CALLOUT.sidePx;
+    // Drawn in from the edges, where the HUD stands and a leaning camera would cut it.
+    const at = view.centreX + (x - view.centreX) * CALLOUT.follow;
     this._y = Math.max(
       view.top + CALLOUT.topPx[p],
       Math.min(playBottom() - 40, y - CALLOUT.liftPx),
     );
     this._box
-      .setPosition(Math.max(view.left + half, Math.min(view.right - half, x)), this._y)
+      .setPosition(Math.max(view.left + half, Math.min(view.right - half, at)), this._y)
       .setScale(this._scale)
       .setAlpha(1)
       .setVisible(true);

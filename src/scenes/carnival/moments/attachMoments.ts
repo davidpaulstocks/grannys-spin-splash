@@ -22,7 +22,7 @@ interface Probe {
   _pieces(): ScenePieces;
   _placeId: string;
   _rigId?: string | null;
-  _director: { phase: string };
+  _director: { phase: string; approaching: boolean };
   _freed: { active: boolean } | null;
 }
 
@@ -41,6 +41,8 @@ function momentOf(s: Probe): ReturnType<ConstructorParameters<typeof MomentDirec
     lessonPack: lessonPackOut(),
     held: p.state.coldOpenHolds || freed,
     freed,
+    // The last few of the last wave, and the calm after it: the villain is next.
+    ending: s._director.approaching,
   };
 }
 

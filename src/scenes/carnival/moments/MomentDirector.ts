@@ -59,7 +59,10 @@ export class MomentDirector {
   constructor(
     scene: Phaser.Scene,
     private readonly _p: () => ScenePieces,
-    private readonly _moment: () => Omit<GoldenMoment, 'busy'> & { freed: boolean },
+    private readonly _moment: () => Omit<GoldenMoment, 'busy'> & {
+      freed: boolean;
+      ending: boolean;
+    },
   ) {
     this.fx = new MomentFx(scene);
     this._word = new CallWord(scene);
@@ -164,7 +167,8 @@ export class MomentDirector {
       if (this._rainbow.crowd() >= RAINBOW_SPLASH.crowd) this.startRainbow();
     this._padlock(p);
     this._runnerStep(dt, m, open && !busy);
-    if (m.freed) this._word.hide();
+    // The chain's own big "x2" and a freed friend take the middle: one word at a time.
+    if (m.freed || badgeBlock(p.scene) === 'stamp') this._word.hide();
     this._finale.update(dt, p, m.freed);
     this._rainbow.update(dt);
     this._lock.update(dt);
@@ -215,9 +219,14 @@ export class MomentDirector {
     if (n === 1) this._runnerIn = RUNNER.afterLockMs;
   }
 
-  private _runnerStep(dt: number, m: Omit<GoldenMoment, 'busy'>, open: boolean): void {
+  private _runnerStep(
+    dt: number,
+    m: Omit<GoldenMoment, 'busy'> & { ending: boolean },
+    open: boolean,
+  ): void {
+    const wanted = m.boss || m.cage || m.ending;
     if (this._runner) {
-      this._runner.update(dt);
+      this._runner.update(dt, wanted);
       if (this._runner.gone) {
         this._runner.destroy();
         this._runner = null;
@@ -227,10 +236,10 @@ export class MomentDirector {
     if (this._runnerIn >= 0) {
       this._runnerIn -= dt;
       // The first one fills the empty wall after the first padlock, opening or not.
-      if (this._runnerIn < 0 && !m.boss && !m.cage) this.sendRunner();
+      if (this._runnerIn < 0 && !wanted) this.sendRunner();
       return;
     }
-    if (open && this._openMs >= RUNNER.gapMs && !this.sendRunner())
+    if (open && !wanted && this._openMs >= RUNNER.gapMs && !this.sendRunner())
       this._openMs = RUNNER.gapMs - RUNNER.retryMs;
   }
 

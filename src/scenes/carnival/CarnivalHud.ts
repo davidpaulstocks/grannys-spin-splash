@@ -14,7 +14,8 @@ import { textStyle } from '../../utils/typography';
 import { view } from '../../utils/view';
 import { ART } from './carnivalArt';
 import { bakeCarnivalCoins } from './coins/carnCoinArt';
-import { BOSS_BAR_H, BOSS_BAR_RIM_PX, BOSS_NAME_H, bossBarLayout } from './bossBarRules';
+import { bakeBossFrame } from './bossBarArt';
+import { BOSS_BAR_H, BOSS_NAME_H, bossBarLayout } from './bossBarRules';
 import { BossBarTrail } from './BossBarTrail';
 import { WAVES_PER_ROUND } from './carnival.data';
 import { BannerQueue, bannerRank, type BannerAsk } from './words/bannerRules';
@@ -48,7 +49,6 @@ export class CarnivalHud {
   private readonly _chainBar: Phaser.GameObjects.Image;
   private readonly _pips: Phaser.GameObjects.Image[] = [];
   private readonly _bossRim: Phaser.GameObjects.Image;
-  private readonly _bossBack: Phaser.GameObjects.Image;
   private readonly _bossBar: Phaser.GameObjects.Image;
   private readonly _bossName: Phaser.GameObjects.Text;
   /** The gold chunk a hit leaves on the bar, and the bar's pop. */
@@ -112,16 +112,7 @@ export class CarnivalHud {
           .setVisible(!this._simple),
       );
     }
-    this._bossRim = scene.add
-      .image(cx, 0, ART.white)
-      .setDepth(DEPTH)
-      .setTint(COLOUR.cloud)
-      .setVisible(false);
-    this._bossBack = scene.add
-      .image(cx, 0, ART.dim)
-      .setDepth(DEPTH)
-      .setTint(COLOUR.ink)
-      .setVisible(false);
+    this._bossRim = scene.add.image(cx, 0, ART.white).setDepth(DEPTH).setVisible(false);
     this._bossBar = scene.add
       .image(0, 0, ART.white)
       .setOrigin(0, 0.5)
@@ -168,7 +159,10 @@ export class CarnivalHud {
   private _show(text: string, colour: string): void {
     setTextOnce(this._shout, text, colour);
     this._face.show(this._shout);
-    this._shout.setVisible(true).setAlpha(1).setScale(1.2 * this._face.fit);
+    this._shout
+      .setVisible(true)
+      .setAlpha(1)
+      .setScale(1.2 * this._face.fit);
     const w = this._shout.displayWidth;
     const h = this._shout.displayHeight;
     setBannerBand({ x: this._shout.x, y: this._shout.y, w, h });
@@ -201,16 +195,16 @@ export class CarnivalHud {
   boss(name: string, share: number): void {
     const on = share >= 0;
     this._bossRim.setVisible(on);
-    this._bossBack.setVisible(on);
     this._bossBar.setVisible(on);
     this._bossName.setVisible(on);
     this._bossUp = on;
     for (const p of this._pips) p.setVisible(!on && !this._clear && !this._simple);
     if (!on) return this._bossTrail.hide();
     const l = bossBarLayout(view.left, view.right, view.top, view.portrait);
-    const rim = BOSS_BAR_RIM_PX * 2;
-    this._bossRim.setPosition(l.cx, l.barY).setDisplaySize(l.width + 4 + rim, BOSS_BAR_H + rim);
-    this._bossBack.setPosition(l.cx, l.barY).setDisplaySize(l.width + 4, BOSS_BAR_H);
+    this._bossRim
+      .setTexture(bakeBossFrame(this._bossRim.scene, l.width))
+      .setPosition(l.cx, l.barY)
+      .setScale(BAKED_SCALE);
     this._bossBar.setPosition(l.cx - l.width / 2, l.barY);
     this._bossShare = share;
     this._bossTrail.show(l, share);
@@ -277,7 +271,6 @@ export class CarnivalHud {
       this._chainBack,
       this._chainBar,
       this._bossRim,
-      this._bossBack,
       this._bossBar,
       this._bossName,
       this._shout,

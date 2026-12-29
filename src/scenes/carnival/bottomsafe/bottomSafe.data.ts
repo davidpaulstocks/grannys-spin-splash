@@ -19,4 +19,7 @@ export const BOTTOM_SAFE = {
   deadShare: 0.3,
   /** Share of the band the launcher is raised by, upright (its rest point and pouch leave the edge). */
   liftShare: 1,
+  /** With no band (a mouse), a full pull never asks for more room than there is under the press, less this margin; nor is it ever shorter than this. */
+  edgePadPx: 10,
+  shortestFullPx: 96,
 } as const;

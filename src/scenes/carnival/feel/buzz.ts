@@ -35,6 +35,8 @@ export function holdBuzz(on: boolean): void {
 function buzz(pattern: number | readonly number[], gapMs?: number, g = gate): void {
   if (!supported() || held || adIsRunning()) return;
   if (typeof document !== 'undefined' && document.hidden) return;
+  // Before the first press the browser refuses, and says so in the console.
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
   if (!g.take(nowMs(), gapMs)) return;
   try {
     navigator.vibrate(typeof pattern === 'number' ? pattern : [...pattern]);

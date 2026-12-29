@@ -98,9 +98,10 @@ export class ChestRunner {
     return `${this._stage}:${this._hits}`;
   }
 
-  update(dt: number): void {
+  /** One frame; `bolt`: the stage is wanted, so a runner still running makes off fast. */
+  update(dt: number, bolt = false): void {
     this._ms += dt;
-    if (this._stage === 'run') this._runStep(dt);
+    if (this._stage === 'run') this._runStep(bolt ? dt * R.bolt : dt);
     else if (this._stage !== 'gone') this._prizeStep(dt);
   }
 
@@ -210,7 +211,7 @@ export class ChestRunner {
     if (tex.exists(PURSE_ART.chest3.key)) this._chest.setTexture(PURSE_ART.chest3.key);
     const cy = rest - this._h * 0.6;
     // Kept on the screen whole, whichever edge it was dropped at.
-    this._x = Math.max(view.left + 130, Math.min(view.right - 130, this._x));
+    this._x = Math.max(view.left + R.keepPx, Math.min(view.right - R.keepPx, this._x));
     // Over whatever crowd it fell into, so the prize is seen.
     this._chest
       .setX(this._x)
@@ -231,7 +232,9 @@ export class ChestRunner {
     p.state.slowMs = Math.max(p.state.slowMs, 160);
     zoomKick(p.scene, this._x, cy, { zoom: 0.06, lean: 0.14, inMs: 80, outMs: 360 });
     momentSound.jackpot();
-    this._word.show('JACKPOT!', this._x, cy - this._h * 0.75, 1.5, ['#FFC93C', '#FF8A3D']);
+    // A villain on the stage keeps the middle: the gold still counts up over the chest.
+    if (!p.boss())
+      this._word.show('JACKPOT!', this._x, cy - this._h * 0.75, 1.5, ['#FFC93C', '#FF8A3D']);
   }
 
   private _openStep(t: number): void {

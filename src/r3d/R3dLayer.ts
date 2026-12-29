@@ -8,7 +8,8 @@ import { deviceSays, sharpWanted } from './sharpness';
 import { warmUp } from './warmUp';
 
 export class R3dLayer {
-  readonly scene = new Scene();
+  /** What it draws; a new one for each world (`renew`). */
+  scene = new Scene();
   readonly camera = new PerspectiveCamera(LENS.fovDeg, 1, LENS.near, LENS.far);
   private readonly _canvas = document.createElement('canvas');
   private readonly _gl: WebGLRenderer;
@@ -19,7 +20,7 @@ export class R3dLayer {
 
   constructor(
     private readonly _under: HTMLCanvasElement,
-    onLost: () => void,
+    private _onLost: () => void,
   ) {
     const s = this._canvas.style;
     s.position = 'fixed';
@@ -28,17 +29,30 @@ export class R3dLayer {
     this._gl = new WebGLRenderer({ canvas: this._canvas, alpha: true, antialias: this._sharp });
     this._gl.outputColorSpace = SRGBColorSpace;
     this._gl.setClearColor(0, 0);
-    this._canvas.addEventListener('webglcontextlost', onLost);
-    // Lambert light divides by pi, so a light of pi shows a colour as it is.
-    const sun = new DirectionalLight(0xffffff, Math.PI);
-    sun.position.set(TOON.light.x, TOON.light.y, TOON.light.z);
-    sun.layers.enableAll();
-    this.scene.add(sun);
+    this._canvas.addEventListener('webglcontextlost', () => this._onLost());
+    this._light();
     this.shown = false;
     document.body.appendChild(this._canvas);
     this._watch =
       typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => this.fit());
     this._watch?.observe(_under);
+    this.fit();
+  }
+
+  private _light(): void {
+    // Lambert light divides by pi, so a light of pi shows a colour as it is.
+    const sun = new DirectionalLight(0xffffff, Math.PI);
+    sun.position.set(TOON.light.x, TOON.light.y, TOON.light.z);
+    sun.layers.enableAll();
+    this.scene.add(sun);
+  }
+
+  /** The same canvas and shaders for another world, with nothing in it yet. */
+  renew(onLost: () => void): void {
+    this._onLost = onLost;
+    this.scene = new Scene();
+    this._light();
+    this._canvas.style.opacity = '';
     this.fit();
   }
 

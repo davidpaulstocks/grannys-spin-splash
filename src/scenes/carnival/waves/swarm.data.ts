@@ -39,8 +39,11 @@ export const SWARM = {
  */
 export const GARDEN_BALANCE_ON = true;
 
-/** What the Garden's waves throw in all, by wave slot (3 is the golden parade). Old: [20, 20, 25] sideways, [15, 15, 20] upright. */
+/** What the Garden's waves throw in all, by wave slot (3 is the golden parade). Old: [20, 20, 25] sideways, [15, 15, 20] upright.
+ * Raised the same day (docs/GARDEN_QA_2026-12-29.md): driven for real, with chains and rainbows, 50/60/75/85 and
+ * 40/45/55/65 were over in half the time the model said (the villain at 53 to 81 s for a casual bot).
+ */
 export const GARDEN_WAVES = {
-  landscape: [50, 60, 0, 75, 85],
-  portrait: [40, 45, 0, 55, 65],
+  landscape: [70, 95, 0, 125, 145],
+  portrait: [60, 80, 0, 105, 125],
 } as const;

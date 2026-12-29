@@ -277,6 +277,7 @@ function inside(m: Motion, bounds: Bounds, margin: number): boolean {
 /** True once it has been on the field and is now past its edge by the margin (or is hopelessly old). */
 export function isGone(m: Motion, size: number, bounds: Bounds): boolean {
   if (m.age > HARD_AGE_S) return true;
-  if (m.age < ENTER_GRACE || !m.entered) return false;
+  // One that runs off before it ever came right in is gone too (a singer at the very edge flew on for ever, its drops pinned to the screen's side).
+  if (m.age < ENTER_GRACE || !(m.entered || m.leaving)) return false;
   return !inside(m, bounds, OFFSCREEN_MARGIN_PX / 2 + size / 2);
 }

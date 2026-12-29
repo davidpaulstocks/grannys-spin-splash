@@ -50,15 +50,15 @@ export const FAR_SCALE = 0.64;
 /** A pull at least this deep reaches a creature flying above the back line on its line. */
 export const SKY_FROM = 0.75;
 
-/** The lawn on the screen, as shares of its height: its near edge, the foot of the fence and the height on the fence a full pull strikes (the back line), for the painted Garden and the 3D stage, tall and wide. */
+/** The lawn on the screen, as shares of its height: its near edge, the foot of the fence and the height on the fence a full pull strikes (the back line), for the painted Garden and the 3D stage, tall and wide. Sideways the near edge is drawn no lower than the launcher's top, which stands over anything behind it (the shadow and ring of a short pull were hidden). */
 export const LAWN = {
   painted: {
     tall: { near: 0.69, foot: 0.612, strike: 0.35 },
-    wide: { near: 0.85, foot: 0.74, strike: 0.25 },
+    wide: { near: 0.8, foot: 0.72, strike: 0.25 },
   },
   stage: {
     tall: { near: 0.68, foot: 0.45, strike: 0.3 },
-    wide: { near: 0.84, foot: 0.56, strike: 0.25 },
+    wide: { near: 0.72, foot: 0.54, strike: 0.25 },
   },
 } as const;
 

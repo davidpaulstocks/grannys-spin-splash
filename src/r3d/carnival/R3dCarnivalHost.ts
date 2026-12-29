@@ -20,7 +20,8 @@ import { PAINT_MIN_FPS } from '../paint/paint.data';
 import { dropPaint, lightPlace, painted, paintUniforms } from '../paint/paintUniforms';
 import { eyeDistance, type P2 } from '../project';
 import { BAND, LAYER, LEAN } from '../r3d.data';
-import { R3dLayer } from '../R3dLayer';
+import { keepLayer, takeLayer } from '../keptLayer';
+import type { R3dLayer } from '../R3dLayer';
 import { R3dPerf, SlowWatch } from '../r3dPerf';
 import { BandLoose } from './BandLoose';
 import { BombsInAir } from './bombsInAir';
@@ -34,6 +35,8 @@ let gone = '';
 
 export class R3dCarnivalHost {
   private readonly _layer: R3dLayer;
+  /** The canvas came from the last world, its shaders made; `_settled` lets that world's things go. */
+  private readonly _settled: () => void;
   private readonly _launcher: Launcher3d;
   private readonly _bombs: Bomb3d;
   private readonly _air: BombsInAir;
@@ -55,7 +58,9 @@ export class R3dCarnivalHost {
 
   constructor(private readonly _scene: Phaser.Scene) {
     lightPlace(sceneInside(_scene)._placeId);
-    this._layer = new R3dLayer(_scene.game.canvas, () => this._leave('context lost'));
+    const l = takeLayer(_scene.game.canvas, () => this._leave('context lost'));
+    this._layer = l.layer;
+    this._settled = l.settled;
     this._launcher = new Launcher3d(this._layer.scene, null, this._layer.sharp && painted());
     this._bombs = new Bomb3d(this._layer.scene);
     this._hand = new HintHand3d(this._layer.scene);
@@ -122,7 +127,10 @@ export class R3dCarnivalHost {
     if (!_fire || this._ready !== null) return;
     this._ready = false;
     this._wardrobe.wear(_fire.launcher);
-    void this._layer.warm().finally(() => (this._ready = true));
+    void this._layer.warm().finally(() => {
+      this._ready = true;
+      this._settled();
+    });
   }
 
   private _watch(): void {
@@ -265,10 +273,13 @@ export class R3dCarnivalHost {
       this._cam.release();
       this._back.restore();
     }
-    this._launcher.destroy();
-    this._bombs.destroy();
-    this._wardrobe.destroy();
-    this._hand.destroy();
+    if (!this._ready) this._settled();
+    this._wardrobe.stop();
+    const drop = (): void => {
+      for (const o of [this._launcher, this._bombs, this._wardrobe, this._hand]) o.destroy();
+    };
+    if (!gone) return keepLayer(this._layer, drop);
+    drop();
     this._layer.destroy();
   }
 }

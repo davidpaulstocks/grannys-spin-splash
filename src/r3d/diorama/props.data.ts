@@ -56,7 +56,20 @@ export const MOTION = {
       { y: 0.8, z: -2.15, alpha: 0.7, speed: 0.0085 },
     ],
   },
-  blades: { count: 70, rise: [0.06, 0.12], z: [0.36, 0.46], half: 1.14 },
+  blades: {
+    count: 54,
+    /** As seen: share of the view's height; and its width, a share of its height. */
+    rise: [0.09, 0.17],
+    wide: [0.085, 0.13],
+    /** Rooted this far (share of the eye's distance) nearer than the screen's foot, within this much depth. */
+    rootUnder: 0.02,
+    deep: 0.05,
+    half: 1.08,
+    /** The middle left clear for the launcher, as a share of the half width. */
+    clear: 0.34,
+    inkPx: 2.2,
+    rows: 6,
+  },
   motes: { count: 70, size: [2.6, 7], rise: [14, 34], z: [-0.55, 0.3] },
   leaves: { count: 10, size: [15, 24], fall: [26, 52], z: [-0.5, 0.15] },
   moteColour: [1, 0.95, 0.68],
@@ -67,11 +80,11 @@ export const MOTION = {
     [0.74, 0.5, 0.26],
   ],
   bladeColours: [
-    [0.3, 0.5, 0.42],
-    [0.4, 0.6, 0.46],
-    [0.22, 0.4, 0.36],
+    [0.36, 0.56, 0.34],
+    [0.47, 0.67, 0.38],
+    [0.28, 0.47, 0.32],
   ],
-  bladeInk: [0.08, 0.13, 0.22],
+  bladeInk: [0.12, 0.21, 0.2],
 } as const;
 
 /** The eye's push-in (a share of its distance) when something arrives or lands, and how fast it eases back, ms. */

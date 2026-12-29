@@ -54,8 +54,13 @@ export class Wardrobe {
     );
   }
 
-  destroy(): void {
+  /** No blaster still loading is put on any more. */
+  stop(): void {
     this._over = true;
+  }
+
+  destroy(): void {
+    this.stop();
     this._air.shots?.destroy();
   }
 }

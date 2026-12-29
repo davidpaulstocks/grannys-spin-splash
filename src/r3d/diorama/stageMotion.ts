@@ -19,41 +19,57 @@ export function dice(seed: number): () => number {
 
 const between = (r: () => number, [a, b]: readonly [number, number]): number => a + (b - a) * r();
 
-/** Blades of grass in front of everything, thick at the two sides and thin in the middle where the launcher stands. Each is drawn twice, an ink one a little wider under the green one. */
+/** How deep the lawn meets the foot of the screen for the eye at rest: a blade standing nearer than this has its root out of sight. */
+export function footShare(s: Stage): number {
+  const k = (s.height / 2 + s.eyeY) / Math.max(1, s.eyeY - s.floorY);
+  return 1 - 1 / Math.max(1.05, k);
+}
+
+/** Blades of grass in front of everything, thick at the two sides and thin in the middle where the launcher stands, each rooted under the screen's foot. A blade is a curved, tapering ribbon, drawn twice: an ink one a little wider under the green one. */
 export function blades(b: Builder, s: Stage): void {
   const r = dice(7);
   const m = MOTION.blades;
-  for (let i = 0; i < m.count; i++) {
-    const z = between(r, m.z);
+  const foot = footShare(s) + m.rootUnder;
+  const depths = Array.from({ length: m.count }, () => foot + r() * m.deep).sort((p, q) => p - q);
+  depths.forEach((z, i) => {
     const k = seenAt(z);
     // More toward the sides: the middle's thinned by squaring a signed draw.
     const u = r() * 2 - 1;
-    const x = (Math.sign(u) * (0.2 + 0.8 * Math.abs(u) ** 0.7) * m.half * s.width) / 2 / k;
-    const h = (between(r, m.rise) * s.height) / k;
-    const w = h * between(r, [0.09, 0.14]);
-    const lean = (r() - 0.5) * h * 0.28;
+    const side = m.clear + (1 - m.clear) * Math.abs(u) ** 0.7;
+    const x = (Math.sign(u) * side * m.half * s.width) / 2 / k;
+    const h = (between(r, m.rise) * (0.55 + 0.45 * side) * s.height) / k;
+    const w = h * between(r, m.wide);
+    const lean = (Math.sign(u) * 0.12 + (r() - 0.5) * 0.5) * h;
     const phase = r() * 6.283;
     const c = MOTION.bladeColours[i % MOTION.bladeColours.length] ?? [0.3, 0.55, 0.3];
-    for (const [grow, rgb, back] of [
-      [1.55, MOTION.bladeInk, 0.4],
-      [1, c, 0],
-    ] as const) {
-      const hw = (w / 2) * grow;
-      const y0 = s.floorY - h * 0.04 * back;
-      const zz = z * s.d + back * 4;
-      const p = (px: number, py: number, sway: number): number =>
-        b.point([x + px, y0 + py, zz], 0, 0, rgb, 1, KIND.blade, 0, sway, phase);
-      const base = [p(-hw, 0, 0), p(hw, 0, 0)];
-      const mid = [
-        p(-hw * 0.72 + lean * 0.35, h * 0.52, 0.45),
-        p(hw * 0.72 + lean * 0.35, h * 0.52, 0.45),
-      ];
-      const tip = p(lean + hw * 0.1, h * grow * 0.98 + h * 0.02 * back, 1);
-      const [b0 = 0, b1 = 0] = base;
-      const [m0 = 0, m1 = 0] = mid;
-      b.quad(b0, b1, m1, m0);
-      b.index.push(m0, m1, tip);
-    }
+    const ink = m.inkPx * (s.height / 1280);
+    ribbon(b, [x, s.floorY, z * s.d - 1], h + ink * 1.6, w / 2 + ink, lean, phase, MOTION.bladeInk);
+    ribbon(b, [x, s.floorY, z * s.d], h, w / 2, lean, phase, c);
+  });
+}
+
+/** One curved blade: dark at the root, lit toward the tip. */
+function ribbon(
+  b: Builder,
+  [x, y, z]: readonly [number, number, number],
+  h: number,
+  hw: number,
+  lean: number,
+  phase: number,
+  rgb: readonly number[],
+): void {
+  const n = MOTION.blades.rows;
+  let last: [number, number] | null = null;
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const half = hw * (1 - t ** 1.7) * (0.8 + 0.45 * Math.sin(Math.PI * Math.min(1, t * 1.4)));
+    const lit = rgb === MOTION.bladeInk ? 1 : 0.72 + 0.42 * t;
+    const tint = rgb.map((v) => v * lit);
+    const p = (px: number): number =>
+      b.point([x + lean * t * t + px, y + h * t, z], 0, 0, tint, 1, KIND.blade, 0, t ** 1.5, phase);
+    const now: [number, number] = [p(-half), p(half)];
+    if (last) b.quad(last[0], last[1], now[1], now[0]);
+    last = now;
   }
 }
 
