@@ -33,3 +33,6 @@ Per super throw the hit pays 1.5x, the splash neighbours 1.5x, and each chain le
 
 ## Not verified
 A real phone, touch feel, any sound, the frame cost on a slow device (all new bits are pooled or baked; `lightFx()` and `LOW_POWER` cut particles, the flash, the vignette, the shake and the hold), landscape beyond one capture, a first-time hint (the existing charge lesson is off in the Garden; the ring itself is the only teaching), the driven-model pay.
+
+## Captures
+`reports/bigcharge-phone.jpg` (414x896 touch: hold, ring at about 25 / 50 / 75 %, ready, release, flight, landing, chain) and `reports/bigcharge-desk.jpg` (1280x720 mouse). **The sideways mouse run did not charge** (the scripted pull never reached the super hold, phase stayed idle), so the big charge is seen upright only; sideways is unverified. The chain was read in the upright run (5 creatures leapt to, `__bigCharge().chain`).
