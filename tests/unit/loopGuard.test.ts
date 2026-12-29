@@ -1,18 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { describeError, guardLoop } from '../../src/systems/loopGuard';
+import { guardLoop, stackSummary } from '../../src/systems/loopGuard';
 
 describe('the loop guard', () => {
-  it('names an error in one short line with where it came from', () => {
+  it('names an error in one line with where it came from', () => {
     const error = new TypeError("Cannot read properties of undefined (reading 'x')");
     error.stack = `TypeError: boom\n    at bankGig (https://example.test/assets/index-abc.js:10:5)\n    at later`;
-    const line = describeError(error);
-    expect(line.startsWith("TypeError: Cannot read properties of undefined (reading 'x') @ ")).toBe(
-      true,
-    );
+    const line = stackSummary(error);
+    expect(line.startsWith('TypeError: ')).toBe(true);
     expect(line).toContain('bankGig');
-    expect(line.length).toBeLessThanOrEqual(110);
-    expect(describeError('plain')).toBe('plain');
+    expect(stackSummary('plain')).toBe('plain');
   });
 
   it('lets the next frame run after one that throws', () => {

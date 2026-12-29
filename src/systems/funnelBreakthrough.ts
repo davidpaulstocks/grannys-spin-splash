@@ -65,9 +65,9 @@ export function stillMark(phase: string): void {
   poki.measure('still', phase, 'start');
 }
 
-/** The page went away (best effort), in this phase: `leave/<phase>/start`. */
+/** The page went away (best effort), in this phase: `leave/<phase>/start` (a lent launcher's few seconds are part of the wave they are in). */
 export function leaveMark(phase: string): void {
-  poki.measure('leave', phase, 'start');
+  poki.measure('leave', phase === 'lent' ? 'wave' : phase, 'start');
 }
 
 /** The lent launcher's gift popped (`start`) or its 12 s played out (`complete`): `lend/1/<phase>`. */
@@ -92,7 +92,7 @@ export function idleRung(_seconds: (typeof IDLE_RUNGS)[number]): void {
 
 /** The pointer headed out of the game and whether anything turned it: `exit/intent/start|complete`. */
 export function exitIntent(phase: Phase): void {
-  poki.measure('exit', 'intent', phase);
+  if (phase === 'start') poki.measure('exit', 'intent', phase);
 }
 
 /** The thief crossed from one round into the next: `seam/1/start|complete`. */

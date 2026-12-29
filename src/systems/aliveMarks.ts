@@ -3,8 +3,8 @@
  * which a player is counted as still alive, and a pure clock that names the marks a frame crossed.
  */
 
-/** Seconds of live play at which `alive/<s>/start` is reported (eleven names; comparable with Poki's playtime histogram). */
-export const ALIVE_MARKS_S: readonly number[] = [15, 30, 45, 60, 90, 120, 150, 180, 240, 300, 480];
+/** Seconds of live play at which `alive/<s>/start` is reported (eight names: 45, 150 and 480 were let go on 2026-12-29 for the name budget; comparable with Poki's playtime histogram). */
+export const ALIVE_MARKS_S: readonly number[] = [15, 30, 60, 90, 120, 180, 240, 300];
 
 const MS_PER_S = 1000;
 

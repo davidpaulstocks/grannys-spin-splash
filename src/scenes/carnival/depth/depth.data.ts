@@ -7,7 +7,7 @@ export const DEPTH_ON = true;
 export const DEPTH_FACTOR = 'depth';
 /** The share of sessions dealt the depth stage. */
 export const DEPTH_SHARE = 0.5;
-export const DEPTH_ALIVE_MARKS_S = [30, 60, 120, 180] as const;
+export const DEPTH_ALIVE_MARKS_S = [60, 180] as const;
 
 /** What a slow device or a phone (`lightFx`) gets: shadows, size and lean only. `?depthfull=1` (test links) shows a phone all of it. */
 export const LIGHT_PARTS = { volume: false, layers: false, haze: false } as const;

@@ -68,7 +68,7 @@ export const MOTION = {
     /** The middle left clear for the launcher, as a share of the half width. */
     clear: 0.34,
     inkPx: 2.2,
-    rows: 6,
+    rows: 5,
   },
   motes: { count: 70, size: [2.6, 7], rise: [14, 34], z: [-0.55, 0.3] },
   leaves: { count: 10, size: [15, 24], fall: [26, 52], z: [-0.5, 0.15] },

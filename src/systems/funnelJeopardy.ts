@@ -9,7 +9,7 @@ import { bossKnockOut } from './funnelPlace';
 import { milestone } from './milestones';
 
 /** The buckets of a knock-out by world: `jeo/ko/<bucket>`. */
-export const KO_NAMES = ['w1', 'w2', 'w3-5', 'w6-12', 'w13'] as const;
+export const KO_NAMES = ['w1', 'w2', 'later'] as const;
 export type KoBucket = (typeof KO_NAMES)[number];
 
 /** A heart was lost in a wave or a boss fight: `jeo/hit/wave|boss`. */
@@ -47,9 +47,4 @@ export function gentleStarted(): void {
 export function heartGot(): void {
   milestone({ kind: 'heart' });
   poki.measure('heart', 'got', 'complete');
-}
-
-/** A heart balloon got away while hearts were below full: `heart/missed/complete`. */
-export function heartMissed(): void {
-  poki.measure('heart', 'missed', 'complete');
 }

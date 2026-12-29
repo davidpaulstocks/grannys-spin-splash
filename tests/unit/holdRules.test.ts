@@ -203,13 +203,13 @@ describe('what the arm changes in the jeopardy', () => {
 });
 
 describe('the events', () => {
-  it('twelve names, each once', () => {
+  it('eight names, each once', () => {
     for (let n = 0; n < 2; n++) {
       for (const arm of ['on', 'off'] as const)
         for (const s of HOLD_ALIVE_MARKS_S) holdAlive(arm, s);
       for (const e of HOLD_EVENTS) holdEvent(e);
     }
-    expect(measure).toHaveBeenCalledTimes(12);
+    expect(measure).toHaveBeenCalledTimes(8);
   });
   it('the session facts go once, the sound a second after the first press', () => {
     const env = new EnvMarks();

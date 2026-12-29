@@ -128,7 +128,5 @@ export const HEART = {
 export const KO_BUCKETS = [
   { upTo: 1, name: 'w1' },
   { upTo: 2, name: 'w2' },
-  { upTo: 5, name: 'w3-5' },
-  { upTo: 12, name: 'w6-12' },
-  { upTo: 99, name: 'w13' },
+  { upTo: 99, name: 'later' },
 ] as const;

@@ -205,7 +205,7 @@ describe("the Carnival's per-world funnel", () => {
       'workshop/boss-1/complete',
     ])
       expect(names, n).toContain(n);
-    expect(names).not.toContain('garden/wave-4/start');
+    expect(names).not.toContain('garden/wave-6/start');
     expect(names.some((n) => n.startsWith('carnival/wave') || n.startsWith('carnival/boss'))).toBe(
       false,
     );
@@ -228,7 +228,7 @@ describe("the Carnival's per-world funnel", () => {
     for (let n = 1; n <= 40; n++) f.carnivalWave(n);
     for (let n = 1; n <= 9; n++) f.carnivalBoss(n);
     const own = new Set(names.filter((n) => /^(place|garden)\//.test(n)));
-    expect(own.size).toBeLessThanOrEqual(21); // 12 place names, garden waves 3+3, boss start and complete, plus the knock-out `fail` (not reached here)
+    expect(own.size).toBeLessThanOrEqual(25); // 12 place names, garden waves 5+5, boss start and complete, plus the knock-out `fail` (not reached here)
     expect(placeBucket('beach')).toBe('later');
     expect(placeBucket('toyshop')).toBe('later');
   });

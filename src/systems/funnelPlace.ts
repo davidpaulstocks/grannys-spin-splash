@@ -1,7 +1,7 @@
 /**
  * The Carnival's per-world funnel, in the actions Poki's Game Events table counts (start, complete,
  * fail): `place/<bucket>/start|complete|fail` for the first three worlds and "later" (twelve
- * names; a boss that got away is the `fail`, so it is the "almost"), the Garden's `wave-<1..3>/start|complete`
+ * names; a boss that got away is the `fail`, so it is the "almost"), the Garden's `wave-<1..5>/start|complete`
  * and `boss-1/start|complete|fail`, the Kitchen's `wave-<1..3>/start` and `boss-1/start|complete` and the
  * Workshop's `boss-1/start|complete`, so the table shows where a new player stops in the first minutes.
  * Names are counted and kept inside `MAX_EVENT_NAMES` with the rest
@@ -14,10 +14,8 @@ import * as poki from '../poki';
 const FIRST_PLACE = 'garden';
 /** Worlds reported by name; every other world is "later". */
 const NAMED_PLACES = ['garden', 'kitchen', 'workshop'];
-/** Waves named one by one (`<place>/wave-<n>/start`): the Garden has three, so the later ones have no name. */
-const WAVES_NAMED = 3;
-/** Worlds whose waves are named, and the first world also reports each wave's clear. */
-const WAVE_PLACES = ['garden', 'kitchen'];
+/** Waves named one by one (`<place>/wave-<n>/start`): the Garden has five, the Kitchen three. */
+const WAVES_NAMED: Readonly<Record<string, number>> = { garden: 5, kitchen: 3 };
 /** Only the first boss of a world is named. */
 const FIRST_BOSS_NAMED = 1;
 
@@ -51,10 +49,10 @@ let _lastWave = 0;
 let _bossN = 0;
 let _bossAt = 0;
 
-/** A wave began (1-based): `garden|kitchen/wave-<1..3>/start`; the one before it is reported as cleared in the Garden. */
+/** A wave began (1-based): `garden/wave-<1..5>/start`, `kitchen/wave-<1..3>/start`; the one before it is reported as cleared in the Garden. */
 export function firstPlaceWave(n: number): void {
   const wave = Math.floor(n);
-  if (!WAVE_PLACES.includes(_current) || wave < 1 || wave > WAVES_NAMED) return;
+  if (wave < 1 || wave > (WAVES_NAMED[_current] ?? 0)) return;
   _lastWave = wave;
   poki.measure(_current, `wave-${wave}`, 'start');
   if (_current === FIRST_PLACE && wave > 1)
@@ -63,7 +61,7 @@ export function firstPlaceWave(n: number): void {
 
 /** A boss came out (1-based): `garden|kitchen|workshop/boss-1/start`; the last named wave of the Garden is cleared. */
 export function firstPlaceBoss(n: number): void {
-  if (_current === FIRST_PLACE && _lastWave >= 1 && _lastWave <= WAVES_NAMED)
+  if (_current === FIRST_PLACE && _lastWave >= 1)
     poki.measure(FIRST_PLACE, `wave-${_lastWave}`, 'complete');
   _lastWave = 0;
   _bossN = n;

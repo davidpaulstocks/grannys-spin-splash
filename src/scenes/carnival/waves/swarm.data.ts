@@ -44,6 +44,6 @@ export const GARDEN_BALANCE_ON = true;
  * 40/45/55/65 were over in half the time the model said (the villain at 53 to 81 s for a casual bot).
  */
 export const GARDEN_WAVES = {
-  landscape: [70, 95, 0, 125, 145],
-  portrait: [60, 80, 0, 105, 125],
+  landscape: [80, 110, 0, 135, 150],
+  portrait: [65, 90, 0, 110, 125],
 } as const;

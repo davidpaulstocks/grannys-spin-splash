@@ -96,9 +96,6 @@ export class Jeopardy {
       heartSplash(_h, hit.x, hit.y);
       this._heartHit(hit.x, hit.y);
     };
-    this.floaters.onGone = () => {
-      if (this.health.hearts < this.health.max) funnel.heartMissed();
-    };
     this._spawner = new HeartSpawner(_h, this.floaters, this.health);
     this._ko = new KnockOut(_h.scene, {
       onRetry: () => this._retry(),

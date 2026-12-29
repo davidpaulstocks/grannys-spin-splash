@@ -20,22 +20,8 @@ import * as poki from '../poki';
 
 /** No more than this many errors are reported in one session: a fault that repeats every frame must not flood anything. */
 const MAX_REPORTS = 3;
-/** How much of an error's message the one-line description keeps. */
 /** How many stack lines the console report keeps. */
 const STACK_LINES = 3;
-const NOTE = { chars: 110 } as const;
-
-/** One line naming an error: its message and the first place in the game's own code it passed through. */
-export function describeError(error: unknown): string {
-  if (!(error instanceof Error)) return String(error).slice(0, NOTE.chars);
-  const where = (error.stack ?? '')
-    .split('\n')
-    .slice(1)
-    .map((line) => line.trim().replace(/^at /, ''))
-    .find((line) => line !== '');
-  const place = where ? ` @ ${where.replace(/\(?https?:\/\/[^)\s]*\/([^/)\s]+)\)?/, '$1')}` : '';
-  return `${error.name}: ${error.message}${place}`.slice(0, NOTE.chars);
-}
 
 /** Wraps the game's frame so an error in one frame cannot stop the next. Call once, right after the game is made. */
 export function guardLoop(game: Phaser.Game): void {
@@ -65,7 +51,7 @@ export function stackSummary(error: unknown): string {
 }
 
 function report(error: unknown): void {
-  const line = describeError(error);
   console.error('[loop guard]', stackSummary(error), error);
-  poki.measure('error', 'frame', line.split(':')[0] ?? 'Error');
+  // One name for every kind (the name budget); the console line and Poki's Errors page say which.
+  poki.measure('error', 'frame', 'Error');
 }

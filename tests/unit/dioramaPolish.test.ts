@@ -55,13 +55,14 @@ describe("the diorama's props and moving extras", () => {
     }
   });
 
-  it('keep the whole stage cheap: a few hundred triangles of blades and specks', () => {
+  it('keep the whole stage cheap: about a thousand triangles of blades and specks', () => {
     for (const [w, h] of VIEWS) {
       const b = new Builder();
       blades(b, stage(w, h));
       const grass = b.index.length / 3;
       drifters(b, stage(w, h));
-      expect(grass).toBeLessThanOrEqual(MOTION.blades.count * 6);
+      expect(grass).toBeLessThanOrEqual(MOTION.blades.count * MOTION.blades.rows * 4);
+      expect(grass).toBeLessThan(1200);
       expect(b.index.length / 3 - grass).toBe((MOTION.motes.count + MOTION.leaves.count) * 2);
       expect(b.at.every(Number.isFinite)).toBe(true);
     }

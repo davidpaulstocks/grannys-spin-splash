@@ -61,8 +61,8 @@ export const SLIM: HudSizes = {
 
 /** The slim boss bar: its centre and its name's centre under the view's top, the name's height and room, px. */
 export const SLIM_BOSS = {
-  barTop: { landscape: 34, portrait: 222 },
-  nameTop: { landscape: 72, portrait: 181 },
+  barTop: { landscape: 34, portrait: 217 },
+  nameTop: { landscape: 72, portrait: 178 },
   nameH: 28,
   nameMaxW: { landscape: 360, portrait: 300 },
   /** Upright, the name's middle from the view's left: the gap between the cage and the launcher's ring. */

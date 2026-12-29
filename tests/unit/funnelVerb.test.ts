@@ -29,8 +29,8 @@ describe("the verb's funnel", () => {
     chainMade(4);
     chainMade(4);
     chainMade(9);
-    expect(names()).toEqual(['chain/3/start', 'chain/5/start', 'chain/8/start']);
-    expect(CHAIN_MARKS).toEqual([3, 5, 8]);
+    expect(names()).toEqual(['chain/5/start']);
+    expect(CHAIN_MARKS).toEqual([5]);
   });
 
   it('names the launchers won one by one, the last name standing for "that many or more"', () => {
@@ -41,8 +41,8 @@ describe("the verb's funnel", () => {
     expect(names()[0]).toBe('prize/1/complete');
   });
 
-  it('reports the first shot of worlds two, three and four, once each', () => {
+  it('names no world by its first shot any more: `place/<bucket>/start` says it (the name budget)', () => {
     for (const w of [1, 2, 2, 3, 4, 4, 5]) worldStarted(w);
-    expect(names()).toEqual(['world/2/start', 'world/3/start', 'world/4/start']);
+    expect(names()).toEqual([]);
   });
 });

@@ -11,7 +11,7 @@ export const HOLD_FACTOR = 'hold';
 /** The share of sessions dealt the arm. */
 export const HOLD_SHARE = 0.5;
 /** The session's survival marks tagged with the arm, seconds of live play. */
-export const HOLD_ALIVE_MARKS_S = [30, 60, 120, 180] as const;
+export const HOLD_ALIVE_MARKS_S = [60, 180] as const;
 
 /** How dives behave in one stretch of the journey. */
 export interface HoldTier {

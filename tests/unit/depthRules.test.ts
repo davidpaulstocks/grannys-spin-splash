@@ -69,9 +69,9 @@ describe('the depth arm', () => {
     expect(depthParts()).toEqual(FULL_PARTS);
   });
   it('sends each survival mark once', () => {
-    depthAlive('on', 30);
-    depthAlive('on', 30);
-    expect(measure.mock.calls).toEqual([['depth-on', 'alive-30', 'start']]);
+    depthAlive('on', 60);
+    depthAlive('on', 60);
+    expect(measure.mock.calls).toEqual([['depth-on', 'alive-60', 'start']]);
   });
 });
 

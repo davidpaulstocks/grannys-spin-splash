@@ -8,11 +8,11 @@ import * as poki from '../poki';
 import { milestone } from './milestones';
 
 /** A chain at least this long reports once a session: `chain/<n>/start`. */
-export const CHAIN_MARKS = [3, 5, 8] as const;
-/** Launchers won are named one by one up to this many (the last name is "this many or more"): two worlds of padlocks. */
-export const PRIZES_NAMED = 6;
-/** Worlds whose first shot is reported: `world/<n>/start`. */
-export const WORLD_MARKS = [2, 3, 4] as const;
+export const CHAIN_MARKS = [5] as const;
+/** Launchers won are named one by one up to this many (the last name is "this many or more"): a world of padlocks and one more. */
+export const PRIZES_NAMED = 4;
+/** Worlds whose first shot is reported (`world/<n>/start`): none now, as `place/<bucket>/start` says the same (the name budget). */
+export const WORLD_MARKS: readonly number[] = [];
 
 const _chains = new Set<number>();
 const _worlds = new Set<number>();
@@ -49,7 +49,7 @@ export function prizeWon(): void {
 
 /** The first shot in world number `world` (1-based), once a session each: `world/<n>/start`. */
 export function worldStarted(world: number): void {
-  if (!(WORLD_MARKS as readonly number[]).includes(world) || _worlds.has(world)) return;
+  if (!WORLD_MARKS.includes(world) || _worlds.has(world)) return;
   _worlds.add(world);
   poki.measure('world', String(world), 'start');
 }

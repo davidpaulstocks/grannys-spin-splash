@@ -205,12 +205,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
     });
     this._audio.start(this._placeId);
     this.input.setDefaultCursor(this._fire.scheme.variant === 'point' ? 'crosshair' : 'none');
-    attachAimCursor(
-      this,
-      this._fire,
-      () => this._boss,
-      () => this._fx,
-    );
+    attachAimCursor(this, this._fire, () => this._boss, () => this._fx);
     if (this._rigId) this._loop = new RigLoop(this._drama, () => (this._arc = this._remakeArc()));
     else this._startOpening();
     if (!this._rigId) this._hand = makeHand(this, this._fire, this.state, this._coldOpen);

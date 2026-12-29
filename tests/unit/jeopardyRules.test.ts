@@ -132,8 +132,8 @@ describe('bombs and the telegraph', () => {
   it('knows its worlds', () => {
     expect(worldNumber('garden')).toBe(1);
     expect(worldBucket(1)).toBe('w1');
-    expect(worldBucket(4)).toBe('w3-5');
-    expect(worldBucket(20)).toBe('w13');
+    expect(worldBucket(4)).toBe('later');
+    expect(worldBucket(20)).toBe('later');
   });
 });
 

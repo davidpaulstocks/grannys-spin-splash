@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 const measure = vi.fn();
 vi.mock('../../src/poki', () => ({ measure: (...a: string[]) => measure(...a) }));
+vi.mock('../../src/config', () => ({ LOW_POWER: false }));
 
 import {
   BT_EXPERIMENTS,
@@ -19,6 +20,8 @@ import * as frush from '../../src/scenes/carnival/rush/rushFunnel';
 import * as fh from '../../src/scenes/carnival/hold/holdFunnel';
 import * as fhud from '../../src/scenes/carnival/hud/hudLeanFunnel';
 import { HOLD_ALIVE_MARKS_S } from '../../src/scenes/carnival/hold/hold.data';
+import { depthAlive, resetDepthArm } from '../../src/scenes/carnival/depth/depthArm';
+import { DEPTH_ALIVE_MARKS_S } from '../../src/scenes/carnival/depth/depth.data';
 import { ALIVE_MARKS_S } from '../../src/systems/aliveMarks';
 import { pickSettled, resetPickFunnel } from '../../src/scenes/carnival/pick/pickFunnel';
 import { PHASES, STILL_PHASES } from '../../src/systems/phaseWatch';
@@ -41,7 +44,6 @@ function jeopardyFunnelCalls(): void {
   fj.reviveByAd();
   fj.gentleStarted();
   fj.heartGot();
-  fj.heartMissed();
 }
 
 /** Every verb event name there is (12), for the budget count. */
@@ -56,6 +58,13 @@ function verbFunnelCalls(): void {
 function roadFunnelCalls(): void {
   fr.welcomeShown();
   fr.bandCompleted();
+}
+
+/** The DEPTH arm's survival marks (each arm's), and the loop guard's one name. */
+function depthFunnelCalls(): void {
+  resetDepthArm();
+  for (const arm of ['on', 'off'] as const) for (const s of DEPTH_ALIVE_MARKS_S) depthAlive(arm, s);
+  measure('error', 'frame', 'Error');
 }
 
 /** Depth firing's one event name. */
@@ -104,9 +113,9 @@ function carnivalPlaceCalls(): void {
     fp.placeStarted(id);
     for (let n = 1; n <= 8; n++) fp.firstPlaceWave(n);
     for (let n = 1; n <= 3; n++) fp.firstPlaceBoss(n);
+    fp.firstPlaceBoss(1);
     fp.bossKnockOut();
     fp.bossFightEnded(id, true);
-    fp.firstPlaceBoss(1);
   }
 }
 
@@ -213,6 +222,7 @@ describe('the event names', () => {
     for (let n = 1; n <= 5; n++) fc.carnivalBoss(n);
     fc.carnivalEnded('garden', true);
     depthFireFunnelCalls();
+    depthFunnelCalls();
     // The factors' own arms (`exp/...`) are sent only where something is dealt, never in a plain build.
     const plain = new Set(
       (measure.mock.calls as string[][])
@@ -220,7 +230,7 @@ describe('the event names', () => {
         .filter((n) => !n.startsWith('exp/')),
     );
     console.info(`distinct event names in a plain build: ${plain.size}`);
-    // The budget is the most names a build may emit: depth firing's one name took the last (2026-12-28).
-    expect(plain.size).toBeLessThanOrEqual(fb.MAX_EVENT_NAMES);
+    // The most names a build may emit is MAX_EVENT_NAMES; five are kept free for the next idea (2026-12-29).
+    expect(plain.size).toBeLessThanOrEqual(fb.MAX_EVENT_NAMES - 5);
   });
 });

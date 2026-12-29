@@ -10,9 +10,9 @@ describe('AliveMarks', () => {
     expect(a.advance(100, true)).toEqual([]);
   });
   it('is eleven marks, 15 s to 8 min', () => {
-    expect(ALIVE_MARKS_S).toHaveLength(11);
+    expect(ALIVE_MARKS_S).toHaveLength(8);
     expect(ALIVE_MARKS_S[0]).toBe(15);
-    expect(ALIVE_MARKS_S[10]).toBe(480);
+    expect(ALIVE_MARKS_S[7]).toBe(300);
   });
   it('adds nothing while not live', () => {
     const a = new AliveMarks();
