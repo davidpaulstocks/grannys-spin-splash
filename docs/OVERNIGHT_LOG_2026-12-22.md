@@ -59,3 +59,7 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 - 19:12 UTC 2026-12-28 (upload helper): plain build of main 90b81d58 (no test links), zip _poki/granny-spin-splash-poki-2026-12-28a.zip (54,904,211 bytes, SHA-256 66b4be9c820d364c... verified in page after the 7-part upload). Uploaded as version 8a322c12-a469-4aa9-a075-03d4e18e358a (Bug Fixes + Content Update). Inspector SDK Basics 7 of 7 ticked (init, URL params, loading finished, gameplay start, stop, ESC pause/resume twice alternating, no duplicates; no warnings). Player Fit Test started on 28a at about 19:12 UTC (Any device, Both orientations, 500 gameplays requested). No playtest started. Not done: Add Game, settings, thumbnails; nothing read yet.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+- 07:20 UTC 2026-12-29 (heartbeat): Player Fit Test on 28a completed, 500 plays, average 1m 48s (26b: 1m 40s), about 15% at 3 min+ (bars estimated, same as 26b; bar is 25%). No pass. Funnel: Garden wave 1 94% started/81% completed, boss 51% started, Kitchen 36%, Workshop 20%. Hold arm: hold-off kept slightly more players at 60/120/180 s than hold-on (97/58/38 vs 88/48/26); hold/ko 11 (2.1% of plays). Merged this window (not yet in any Poki build): gardenbalance, dioramapolish, creatures3d, gardenmoments, depthfire, blasters3d, gardensound, gardenqa 1 and 2 (main ce0105ec). Poki not touched beyond reading.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
