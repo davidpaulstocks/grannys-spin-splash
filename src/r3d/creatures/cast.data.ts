@@ -203,3 +203,8 @@ export const CREATURES = {
 export type CreatureId = keyof typeof CREATURES;
 
 export const creaturePath = (id: CreatureId): string => `r3d/creatures/${id}.glb`;
+
+/** The worlds whose singer has a model. */
+export const MODELLED_SINGERS: readonly string[] = Object.keys(CREATURES)
+  .filter((id) => id.startsWith('singer_'))
+  .map((id) => id.slice('singer_'.length));

@@ -18,6 +18,12 @@ describe('swoop cast', () => {
     });
   });
 
+  it('keeps to the singers it is given', () => {
+    const some = ['castle', 'disco', 'garden'];
+    const ids = swoopCast('garden', 0, SWOOP_CAST_COUNT, some).map((c) => c.id);
+    expect(ids.sort()).toEqual(['castle', 'disco']);
+  });
+
   it('picks only known motions', () => {
     let n = 0;
     const rng = (): number => (n += 0.137) % 1;

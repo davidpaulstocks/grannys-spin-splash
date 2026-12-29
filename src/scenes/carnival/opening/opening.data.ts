@@ -49,15 +49,15 @@ export const PAYOFF = {
   tapMs: 140,
   rattlePx: 6,
   rattleMs: 190,
-  /** FREE THE BAND! and the hand pointing at the cage. */
-  bannerAtMs: 500,
+  /** FREE THE BAND! and the hand pointing at the cage, once the padlock that popped has burst and cleared the middle. */
+  bannerAtMs: 850,
   /** ...held back while a level-up badge is still up, by no more than this, ms. */
   bannerWaitMs: 800,
   /** He flaps up and out. */
   exitFromMs: 900,
   exitToMs: 1400,
-  /** Wave 2 may come from here on. */
-  releaseAtMs: 1150,
+  /** Wave 2 may come from here on: it is on its way in as he bangs on the cage, so the lawn is not empty while he does. */
+  releaseAtMs: 420,
 } as const;
 
 /** Where and how big he is. Shares of the view (x) and of his own height (offsets). */

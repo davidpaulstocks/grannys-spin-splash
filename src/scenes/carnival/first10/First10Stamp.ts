@@ -19,7 +19,12 @@ const INK = '#1F2138';
 const GOLD = '#FFC93C';
 const CLOUD = '#F5F2E8';
 const SUM_GAP_PX = 62;
-const MARGIN_PX = 90;
+/** Air kept at the view's side, px. */
+const MARGIN_PX = 16;
+/** How far past its size the number swells as it lands. */
+const SWELL = 1.15;
+
+const sumText = (n: number): string => `+${formatCount(Math.round(n), 6)}`;
 
 export class First10Stamp {
   private readonly _big: Phaser.GameObjects.Text;
@@ -58,11 +63,14 @@ export class First10Stamp {
     }
     this._held = null;
     const st = FIRST10.stamp;
-    this._x = Math.min(view.right - MARGIN_PX, Math.max(view.left + MARGIN_PX, x));
     this._y = Math.min(playBottom() - 140, Math.max(view.top + 170, y - st.liftPx));
     this._gold = gold;
     this._scale = st.scale * (1 + 0.1 * (mult - 2));
     this._big.setText(`x${mult}`);
+    // Its widest: the number swollen, or the sum at its full count.
+    this._sum.setText(sumText(gold));
+    const half = Math.max(this._big.width * this._scale * SWELL, this._sum.width) / 2 + MARGIN_PX;
+    this._x = Math.min(view.right - half, Math.max(view.left + half, x));
     this._age = 0;
     this.update(0);
   }
@@ -88,7 +96,7 @@ export class First10Stamp {
       .setVisible(true)
       .setPosition(this._x, this._y + SUM_GAP_PX * this._scale * 0.7 - k.rise)
       .setAlpha(k.alpha)
-      .setText(`+${formatCount(Math.round(this._gold * k.count), 6)}`);
+      .setText(sumText(this._gold * k.count));
   }
 
   destroy(): void {
