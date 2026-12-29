@@ -147,7 +147,8 @@ export class R3dCarnivalHost {
   private _frame(dt: number): void {
     const { _rig: rig, _fire: fire, _hand: lesson, state } = sceneInside(this._scene);
     const playing = !!rig && !!fire && state?.mode === 'play' && !pickOpen();
-    this._layer.shown = playing;
+    const here = playing || (!!rig && state?.mode === 'results' && !pickOpen()); // held through the win and into the next world
+    this._layer.shown = here;
     if (!rig || !fire) return;
     const now = this._scene.time.now;
     const r = rigInside(rig);
@@ -171,7 +172,7 @@ export class R3dCarnivalHost {
       },
       dt,
     );
-    if (!playing) return this._air.clear();
+    if (!here) return this._air.clear();
     // A real pull, or the lesson's demonstration of one: the 3D band follows either.
     const demo = !dragging && lesson?._band?._pouch.visible ? lesson._band : null;
     const pull = demo ? demoPull(demo._back, rig.muzzle().y) : r._shown;
