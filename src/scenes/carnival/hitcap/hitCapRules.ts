@@ -5,6 +5,7 @@
  */
 
 import { hitsNeeded } from '../rails/swoopRules';
+import { hitMax } from '../rapidfire/rapidRules';
 import { HIT_CAP } from './hitCap.data';
 
 /** The share of a creature's gold paid across the splashes before its last (the exit pays the rest). */
@@ -24,7 +25,7 @@ export function capCut(stage: number): number {
 export function hitCap(hp: number, shield: number, scale = 1, cut = 0): number {
   const s = Math.max(0, Math.floor(shield));
   const body = hp <= 1 ? 1 : Math.ceil(hp * Math.max(0, scale));
-  const base = Math.min(HIT_CAP.max, Math.max(1, body) + s);
+  const base = Math.min(hitMax(HIT_CAP.max), Math.max(1, body) + s);
   if (base <= 1) return 1;
   return Math.max(1, s + 1, Math.min(base, base - Math.max(0, cut)));
 }

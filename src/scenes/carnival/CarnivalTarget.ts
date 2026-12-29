@@ -34,6 +34,7 @@ import { FLIGHT, TRAIL_EVERY_S, type Reaction } from './reactions.data';
 import { recoilFor, wobbleRot } from './impact/impactRules';
 import { capHp } from './impact/soakRules';
 import { hitCapCut } from './hitcap/hitCapRules';
+import { rapidRadius } from './rapidfire/graceState';
 import type { TargetDef } from './targets.data';
 
 export type TargetState = 'live' | 'flung' | 'dying';
@@ -133,7 +134,7 @@ export class CarnivalTarget {
 
   /** The hit circle's radius, px: a share of the size, never tiny. */
   get hitRadius(): number {
-    return Math.max(MIN_HIT_RADIUS, this.size * HIT_SHARE);
+    return rapidRadius(this, Math.max(MIN_HIT_RADIUS, this.size * HIT_SHARE));
   }
 
   get x(): number {

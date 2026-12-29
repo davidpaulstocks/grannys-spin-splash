@@ -1,0 +1,16 @@
+{
+  "profile": "desk",
+  "rapid": "1",
+  "swing": {
+    "idleMs": 4525,
+    "waveStart": 1,
+    "waveEnd": 1,
+    "ages": [
+      0.5,
+      1.7,
+      2.92,
+      4.17
+    ]
+  },
+  "errors": []
+}

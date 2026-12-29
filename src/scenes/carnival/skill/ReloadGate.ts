@@ -8,8 +8,7 @@
 import type Phaser from 'phaser';
 
 import type { LauncherId } from '../launchers/launcher.types';
-import { airMs } from '../onebomb/oneAir';
-import { oneBombNow, readyAfter } from '../onebomb/onebombRules';
+import { gateActive, gateAirMs, gateBuffer, gateReadyAfter, gateReload } from '../rapidfire/rapidGate';
 import { levelReload } from '../level/levelState';
 import { skillOn } from './currentShot';
 import { ReloadCue } from './ReloadCue';
@@ -48,7 +47,7 @@ export class ReloadGate {
 
   /** Whether a throw may leave now (the stream asks this every frame). */
   ready(now = this._scene.time.now): boolean {
-    return !this._on || (now >= this._readyAt && airMs() === 0);
+    return !this._on || (now >= this._readyAt && gateAirMs() === 0);
   }
 
   /** How full the pouch is (0 just thrown, 1 ready); the desktop cursor's reload ring reads it. */
@@ -68,7 +67,7 @@ export class ReloadGate {
       fn();
       return 'throw';
     }
-    let fate = pressFate(now, Math.max(this._readyAt, now + airMs()));
+    let fate = pressFate(now, Math.max(this._readyAt, now + gateAirMs()), gateBuffer());
     if (fate === 'ignore' && keep) fate = 'buffer';
     if (fate === 'throw') {
       this._pending = null;
@@ -80,7 +79,7 @@ export class ReloadGate {
       this._timer = this._scene.time.delayedCall(Math.max(0, this._readyAt - now), () => {
         this._timer = null;
         // The bomb is still up: `update` lets the press go when it is down.
-        if (airMs() > 0) return;
+        if (gateAirMs() > 0) return;
         const go = this._pending;
         this._pending = null;
         if (go) {
@@ -95,9 +94,9 @@ export class ReloadGate {
   /** A throw has just left: the pouch refills. */
   thrown(now = this._scene.time.now): void {
     if (!this._on) return;
-    this._reload = reloadMsFor(this._h.launcherId()) * (this._h.reloadMul?.() ?? 1) * levelReload();
+    this._reload = gateReload(reloadMsFor(this._h.launcherId()) * (this._h.reloadMul?.() ?? 1) * levelReload());
     this._thrownAt = now;
-    this._readyAt = readyAfter(now, this._reload, airMs());
+    this._readyAt = gateReadyAfter(now, this._reload, gateAirMs());
     this._ms = this._readyAt - now;
   }
 
@@ -115,7 +114,7 @@ export class ReloadGate {
 
   /** One bomb a throw: the pouch waits for the bomb in the air, and no longer than that. */
   private _down(now: number): void {
-    if (!oneBombNow() || airMs() > 0) return;
+    if (!gateActive() || gateAirMs() > 0) return;
     if (this._thrownAt + this._reload < this._readyAt)
       this._readyAt = Math.max(now, this._thrownAt + this._reload);
     if (!this._pending || now < this._readyAt) return;

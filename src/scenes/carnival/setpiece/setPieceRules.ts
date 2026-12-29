@@ -17,6 +17,7 @@ import type { BehaviourId, TargetArt } from '../targets.data';
 import { paceFor, playsSlot } from '../waves/placePace';
 import { themeSequence } from '../waves/waveRules';
 import type { WaveTheme } from '../waves/waveThemes.data';
+import { rapidNow, swingStayMs } from '../rapidfire/rapidRules';
 import { SMALL_PX, STAY_S } from './setPieceMotion.data';
 import { isSetPieceMove } from './setPieceMoves';
 import {
@@ -87,6 +88,7 @@ export function piecesOf(placeId: string): SetPiece[] {
 
 /** How long a piece may be out, ms: its move's whole stay and a little over. */
 export function stayMs(move: BehaviourId): number {
+  if (move === 'swing' && rapidNow()) return swingStayMs();
   return (isSetPieceMove(move) ? STAY_S[move] : 10) * 1000 + 500;
 }
 

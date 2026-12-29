@@ -10,6 +10,7 @@ import { BAKED_SCALE } from '../../../utils/bake';
 import { lightFx } from '../../../systems/lightFx';
 import { SPRITE_KEYS } from '../../../assets/keys';
 import { BALLOON_ID, PARADE, PINATA_ID } from '../bigmoment/bigMoment.data';
+import { swingKeep } from '../rapidfire/swingAgain';
 import { journeyIndex, setPieceOf, type SetPiece } from './setPieceRules';
 import { bakeSetPieceArt, SWOOSH_KEY } from './setPieceArt';
 import type { FlairHost } from './PieceFlair';
@@ -179,6 +180,7 @@ export class SetPieceStage {
     const b = this._host.field().bounds;
     const move = t.def.behaviour;
     if (move === 'loom') t.size = k.nominal * loomScale(t.m.age);
+    swingKeep(t);
     if (isSetPieceMove(move)) this._cue(k, b);
     drawRope(k, b);
     updateShield(this._scene, k);

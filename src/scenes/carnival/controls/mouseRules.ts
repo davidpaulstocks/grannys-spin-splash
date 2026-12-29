@@ -3,6 +3,7 @@
 import type { AimEntry } from './aimRules';
 import { gapTo } from './aimRules';
 import { CTL } from './controls.data';
+import { rapidHold } from '../rapidfire/rapidFeel';
 import type { Pt } from './slingRules';
 
 /** A press this close to the blaster (px) goes straight to the sling; a press anywhere else becomes one once dragged (`dragRules.ts`). */
@@ -32,7 +33,7 @@ export function powerForDist(dist: number, reach: number): number {
 
 /** Whether a held button may throw again at `now`, the last throw at `last`, with the pouch `ready` (refilled). */
 export function holdDue(now: number, last: number, ready = true): boolean {
-  return ready && now - last >= HOLD_THROW_MS;
+  return ready && now - last >= rapidHold(HOLD_THROW_MS);
 }
 
 /**
