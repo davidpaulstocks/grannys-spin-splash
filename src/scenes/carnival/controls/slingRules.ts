@@ -48,7 +48,7 @@ export function pullFrom(
   const length = Math.min(len, limits.fullPx);
   const raw = Math.max(0, (length - limits.minPx) / (limits.fullPx - limits.minPx));
   const power = forgiving
-    ? Math.max(feel()?.forgivingFloor ?? CTL.forgivingFloor, Math.min(1, raw / CTL.forgivingFullAt))
+    ? Math.max(feel()?.forgivingFloor ?? CTL.forgivingFloor, Math.min(1, raw / (feel()?.forgivingFullAt ?? CTL.forgivingFullAt)))
     : raw;
   return {
     active: len >= limits.minPx,

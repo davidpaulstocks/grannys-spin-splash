@@ -28,6 +28,8 @@ import {
   sweetSpot,
 } from './meterRules';
 import { METER } from './powermeter.data';
+import { HeatBridge } from '../meterheat/HeatBridge';
+import { meterHeatOn } from '../meterheat/heatRules';
 
 /** What the scene tells the meter about the field. */
 export interface MeterField {
@@ -57,9 +59,11 @@ export class PowerMeter {
   private readonly _knob: Phaser.GameObjects.Image;
   private readonly _arrow: Phaser.GameObjects.Image;
   private readonly _all: Phaser.GameObjects.Image[];
+  private readonly _heat: HeatBridge | null;
   private _share = 0;
   private _shown = 0;
   private _last = 0;
+  private _dt = 0;
   private _readySince = -1;
   private _anchorX: number | null = null;
   private _side: -1 | 1 = 1;
@@ -79,6 +83,7 @@ export class PowerMeter {
     private readonly _field: MeterField,
   ) {
     bakeMeter(_scene);
+    this._heat = meterHeatOn() ? new HeatBridge(_scene, METER.depth) : null;
     const k = this._keys;
     const add = (key: string, d: number): Phaser.GameObjects.Image =>
       _scene.add
@@ -130,6 +135,7 @@ export class PowerMeter {
     const now = this._scene.time.now;
     const dt = Math.min(100, now - this._last);
     this._last = now;
+    this._dt = dt;
     const pulling = this._anchorX !== null;
     if (pulling && this._share <= 0) {
       this._side = sideAway(this._anchorX ?? 0, this._field.sides().centre);
@@ -149,7 +155,10 @@ export class PowerMeter {
   private _draw(now: number, pulling: boolean, ready: boolean): void {
     const f = this._field;
     const s = f.sides();
-    const x = barX(f.muzzle().x, this._side, s.left, s.right);
+    const lane = f.lanes();
+    const ticks = rowTicks(lane.top, lane.bottom, f.depthOf);
+    const heat = this._heat?.look(this._shown, ticks, ready, now);
+    const x = barX(f.muzzle().x, this._side, s.left, s.right) + (heat?.shake ?? 0);
     const bottom = this._foot - METER.liftPx;
     const wall = METER.inkPx + METER.rimPx;
     const foot = bottom - wall;
@@ -176,9 +185,25 @@ export class PowerMeter {
       .setPosition(x, foot - fp)
       .setAlpha(a);
     this._fill.setScale(BAKED_SCALE * (ready ? beat : 1), body / this._fill.frame.realHeight);
+    if (heat) {
+      this._fill.setTint(heat.colour);
+      this._cap.setTint(heat.colour);
+      this._heat?.step(
+        {
+          now,
+          dtMs: this._dt,
+          x,
+          footY: foot - fp,
+          topY: foot - lifted,
+          stage: heat.stage,
+          room: 10,
+          alpha: a,
+        },
+        level,
+        pulling,
+      );
+    }
     // The row ticks, each with 1, 2 or 3 pips on the outer side.
-    const lane = f.lanes();
-    const ticks = rowTicks(lane.top, lane.bottom, f.depthOf);
     let pip = 0;
     ticks.forEach((u, i) => {
       place(this._ticks[i] as Phaser.GameObjects.Image, x, at(u));
@@ -214,14 +239,20 @@ export class PowerMeter {
       this._arrow.setVisible(false);
     }
     // The handle at the current level.
-    place(this._level, x, at(level), a);
-    this._level.setScale(BAKED_SCALE * ((TICK_HALF.w + 4) / TICK_HALF.w), BAKED_SCALE * 1.15);
+    // The handle stays inside the bar's top and no wider than the bar itself, so a full pull never overhangs it.
+    const handleY = Math.max(at(1) + TICK_HALF.h * 1.15, at(level));
+    place(this._level, x, handleY, a);
+    this._level.setScale(
+      BAKED_SCALE * ((METER.widthPx + 8) / (TICK_HALF.w * 2)),
+      BAKED_SCALE * 1.15,
+    );
     place(this._knob, x + inward * (METER.widthPx / 2 + TICK_HALF.h + 22), at(level), a);
     this._knob.setScale(BAKED_SCALE * (ready ? beat : 1));
     if (lit) this._knob.setTint(COLOUR.mintGreen);
     else this._knob.clearTint();
     // A full pull: the glow, and a short flash as it fills.
     const glow = ready ? METER.haloAlpha * (0.75 + 0.25 * Math.sin(now / 90)) : 0;
+    if (heat) this._halo.setTint(heat.colour);
     this._halo
       .setVisible(glow > 0)
       .setPosition(x, bottom - this._h / 2)
@@ -236,11 +267,13 @@ export class PowerMeter {
 
   private _hide(): void {
     for (const i of this._all) i.setVisible(false);
+    this._heat?.hide();
     this._readySince = -1;
     this._shown = 0;
   }
 
   destroy(): void {
+    this._heat?.destroy();
     for (const i of this._all) i.destroy();
   }
 }

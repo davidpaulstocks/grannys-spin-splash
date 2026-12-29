@@ -124,7 +124,7 @@ export class SlingControl implements Scheme {
       this._anchor,
       pt,
       this._forgiving(),
-      pullLimits(view.width, view.height, l.pullScale),
+      pullLimits(view.width, view.height, l.pullScale, this._fire.touch),
     );
     const held = this._scene.time.now - this._downAt;
     return { ...p, power: drawnPower(p.power, held, l) };

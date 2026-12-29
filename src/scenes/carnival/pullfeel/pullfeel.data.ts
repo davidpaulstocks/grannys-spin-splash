@@ -14,6 +14,8 @@ export const PULLFEEL = {
   nearAbovePx: 14,
   /** The first shots' floor on power (was 0.55, which made every light pull the same mid-depth throw). */
   forgivingFloor: 0.12,
+  /** A forgiving pull reaches full at this share of the full pull (was CTL's 0.55, which made a flick of the first three shots full; 1 = no early full). */
+  forgivingFullAt: 1,
   /** A creature in the near band (this far above the play line) is snapped to from this much further (px past its body). */
   nearBandPx: 260,
   nearSnapExtraPx: 12,
@@ -37,3 +39,11 @@ export const DEPTH_LINE = {
 
 /** The blue depth bar is not drawn (owner: confusing and distracting); the ring on the lawn is the one cue. */
 export const DEPTH_LINE_SHOWN = false;
+
+/**
+ * A finger (or a phone-sized upright view) needs this many times the pull travel for full power: the owner found a small flick
+ * charged it fully, and asked for about half the sensitivity. Applied inside the pull feel, so `?pullfeel=0` takes it away.
+ */
+export const TOUCH_TRAVEL_SCALE = 1.9;
+/** An upright view this narrow (logical px) or less is a phone (a tablet's is wider). */
+export const PHONE_MAX_WIDTH = 760;

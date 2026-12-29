@@ -5,6 +5,7 @@ import type Phaser from 'phaser';
 import { bakeGraphicsRect } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
 import { CUE } from './depthcue.data';
+import { HEAT } from '../meterheat/meterheat.data';
 import type { CueState } from './cueRules';
 
 const W = CUE.bakePx;
@@ -21,9 +22,8 @@ const WASH: Record<CueState, number> = {
 /** Half the texture's width and height, logical px at the baked size. */
 export const MARK_HALF = { w: W * REACH, h: H * REACH + 8 } as const;
 
-function bakePuddle(scene: Phaser.Scene, state: CueState): void {
-  const colour = WASH[state];
-  bakeGraphicsRect(scene, CUE.keys[state], MARK_HALF.w, MARK_HALF.h, (g) => {
+function bakePuddle(scene: Phaser.Scene, key: string, colour: number): void {
+  bakeGraphicsRect(scene, key, MARK_HALF.w, MARK_HALF.h, (g) => {
     g.fillStyle(COLOUR.ink, 0.28).fillEllipse(0, 6, W * 2.04, H * 2.04);
     g.fillStyle(colour, 0.78).fillEllipse(0, 0, W * 2, H * 2);
     g.fillStyle(COLOUR.cloud, 0.22).fillEllipse(0, -H * 0.18, W * 1.5, H * 1.05);
@@ -42,7 +42,9 @@ function bakePuddle(scene: Phaser.Scene, state: CueState): void {
 
 /** Bakes every picture of the mark (asks are free once they exist). */
 export function bakeMark(scene: Phaser.Scene): void {
-  (Object.keys(WASH) as CueState[]).forEach((s) => bakePuddle(scene, s));
+  (Object.keys(WASH) as CueState[]).forEach((s) => bakePuddle(scene, CUE.keys[s], WASH[s]));
+  // The same puddle with a pale wash, tinted per frame by the meter's heat.
+  bakePuddle(scene, HEAT.keys.puddle, 0xffffff);
   bakeGraphicsRect(scene, CUE.keys.inner, W, H + 4, (g) => {
     g.lineStyle(9 + CUE.inkPx * 2, COLOUR.ink, 0.7).strokeEllipse(0, 0, W * 2, H * 2);
     g.lineStyle(9, 0xffffff, 1).strokeEllipse(0, 0, W * 2, H * 2);

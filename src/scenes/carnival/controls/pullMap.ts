@@ -2,6 +2,7 @@
 
 import { CTL } from './controls.data';
 import { feel } from '../pullfeel/depthFeelHook';
+import { PHONE_MAX_WIDTH, TOUCH_TRAVEL_SCALE } from '../pullfeel/pullfeel.data';
 
 export interface PullLimits {
   /** The drag that does nothing, logical px. */
@@ -11,12 +12,13 @@ export interface PullLimits {
 }
 
 /** The limits for a view of `w` x `h` logical px, scaled by a launcher's `scale`: full power at about 43% of the shorter side. */
-export function pullLimits(w: number, h: number, scale = 1): PullLimits {
+export function pullLimits(w: number, h: number, scale = 1, touch = false): PullLimits {
   const side = Math.min(w, h);
   const f = feel();
+  const finger = f && (touch || (h > w && w <= PHONE_MAX_WIDTH)) ? TOUCH_TRAVEL_SCALE : 1;
   return {
     minPx: Math.max(f ? 16 : 24, side * (f?.deadFrac ?? CTL.pullDeadFrac)) * Math.min(1, scale),
-    fullPx: Math.max(120, side * (f?.fullFrac ?? CTL.pullFullFrac) * scale),
+    fullPx: Math.max(120, side * (f?.fullFrac ?? CTL.pullFullFrac) * scale * finger),
   };
 }
 

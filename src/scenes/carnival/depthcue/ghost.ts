@@ -5,6 +5,7 @@ import { LOCK_SCALE } from '../controls/lock/lockArt';
 import { depthFire } from '../depthfire/DepthFire';
 import { CUE } from './depthcue.data';
 import { depthCueOn, ghostScale } from './cueRules';
+import { heatHook } from '../meterheat/heatHook';
 
 /** Its look at `end`, or null when the cue is off or this is not depth firing (a creature lock keeps its own bomb). */
 export function ghostAt(
@@ -16,6 +17,6 @@ export function ghostAt(
   return {
     scale: LOCK_SCALE * 1.9 * ghostScale(at.u),
     alpha: CUE.ghostAlpha,
-    tint: hot ? COLOUR.sunnyGold : 0xffffff,
+    tint: heatHook.colour ?? (hot ? COLOUR.sunnyGold : 0xffffff),
   };
 }

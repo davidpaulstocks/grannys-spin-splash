@@ -6,6 +6,7 @@ import { view } from '../../../utils/view';
 import { bakeGraphicsRect } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
 import { METER } from './powermeter.data';
+import { meterHeatOn } from '../meterheat/heatRules';
 
 const W = METER.widthPx;
 const WALL = METER.inkPx + METER.rimPx;
@@ -69,7 +70,10 @@ function bakeFill(scene: Phaser.Scene, h: number): void {
     const steps = 24;
     for (let i = 0; i < steps; i++) {
       const k = i / (steps - 1);
-      const colour = mix(COLOUR.sunnyGold, COLOUR.heatOrange, k);
+      // With the heat the liquid is tinted per frame, so it is baked pale and a touch shaded toward the top.
+      const colour = meterHeatOn()
+        ? mix(0xffffff, 0xe6e6e6, k)
+        : mix(COLOUR.sunnyGold, COLOUR.heatOrange, k);
       g.fillStyle(colour, 1).fillRect(
         -w / 2,
         run / 2 - (run * (i + 1)) / steps - 0.6,
@@ -80,7 +84,13 @@ function bakeFill(scene: Phaser.Scene, h: number): void {
     g.fillStyle(0xffffff, 0.38).fillRoundedRect(-w / 2 + 5, -run / 2 + 6, 6, run - 12, 3);
   });
   bakeGraphicsRect(scene, KEYS.foot, w / 2, METER.footPx / 2, (g) => {
-    g.fillStyle(COLOUR.sunnyGold, 1).fillRoundedRect(-w / 2, -METER.footPx / 2, w, METER.footPx, 5);
+    g.fillStyle(meterHeatOn() ? 0xffffff : COLOUR.sunnyGold, 1).fillRoundedRect(
+      -w / 2,
+      -METER.footPx / 2,
+      w,
+      METER.footPx,
+      5,
+    );
     g.fillStyle(0xffffff, 0.38).fillRoundedRect(
       -w / 2 + 5,
       -METER.footPx / 2 + 3,

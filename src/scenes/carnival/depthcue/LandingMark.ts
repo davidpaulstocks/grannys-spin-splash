@@ -17,6 +17,8 @@ import { CUE } from './depthcue.data';
 import { breathAt, cueState, fadeStep, innerShare, markHalf, type CueState } from './cueRules';
 import { bakeMark } from './markArt';
 import { powerMeterOn } from '../powermeter/meterRules';
+import { heatHook } from '../meterheat/heatHook';
+import { HEAT } from '../meterheat/meterheat.data';
 
 export class LandingMark {
   private readonly _puddle: Phaser.GameObjects.Image;
@@ -74,8 +76,10 @@ export class LandingMark {
     const breath = breathAt(this._scene.time.now, ready, LOW_POWER);
     const a = CUE.alpha * this._share;
     const outer = (half / CUE.bakePx) * BAKED_SCALE * breath.outer * swell;
+    const heat = heatHook.colour;
     this._puddle
-      .setTexture(CUE.keys[state])
+      .setTexture(heat === null ? CUE.keys[state] : HEAT.keys.puddle)
+      .setTint(heat ?? 0xffffff)
       .setVisible(true)
       .setPosition(x, y)
       .setScale(outer)
@@ -86,14 +90,14 @@ export class LandingMark {
       .setVisible(!this._meter)
       .setPosition(x, y)
       .setScale(inner)
-      .setTint(state === 'calm' ? 0xffffff : 0xffc93c)
+      .setTint(heat ?? (state === 'calm' ? 0xffffff : 0xffc93c))
       .setAlpha(a);
     const glow = CUE.glowAlpha[state];
     this._glow
       .setVisible(glow > 0)
       .setPosition(x, y)
       .setScale((half / (CUE.bakePx * 1.5)) * 1.7 * BAKED_SCALE * swell)
-      .setTint(state === 'ready' ? 0xffc93c : 0xff8a3d)
+      .setTint(heat ?? (state === 'ready' ? 0xffc93c : 0xff8a3d))
       .setAlpha(glow * this._share * breath.outer);
   }
 
