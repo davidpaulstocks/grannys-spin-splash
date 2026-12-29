@@ -47,3 +47,11 @@ export const DEPTH_LINE_SHOWN = false;
 export const TOUCH_TRAVEL_SCALE = 1.9;
 /** An upright view this narrow (logical px) or less is a phone (a tablet's is wider). */
 export const PHONE_MAX_WIDTH = 760;
+
+/**
+ * A finger pressed low on a wide sideways screen (the child's thumb sits on the launcher) has only a little glass below it, and the
+ * old edge rule made that little the whole pull (a 96 px flick was full power). Now the full pull is at least this share of the view's
+ * shorter side (but never more than `maxRoomMul` times the room a press has, so a press on the launcher still reaches about 60% power), so a press that low tops out below full unless it starts higher, and a pull that is short of its full length is
+ * eased: power = share ^ `curve` (1 = linear).
+ */
+export const TOUCH_ROOM = { on: true, minFullFrac: 0.18, curve: 1.3, maxRoomMul: 1.6 } as const;

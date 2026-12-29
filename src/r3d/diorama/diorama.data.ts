@@ -1,5 +1,11 @@
 /** Every number of the Garden diorama: the switches, the eye, the floor, the flats and where they stand. Lengths are logical px on the play plane unless said. */
 
+import { DEEP, deepGardenOn } from './deepGarden.data';
+import { deepenPlaces } from './deepGardenRules';
+
+/** Whether the deeper Garden is on (see deepGarden.data.ts). */
+const DEEPER = deepGardenOn();
+
 /** The kill switch: false and no link shows it. It plays only behind `?diorama=1` in test-link builds, and is never dealt. */
 export const DIORAMA_ON = true;
 export const DIORAMA_PLACE = 'garden';
@@ -48,9 +54,9 @@ export const STAGE_LAYER = {
 
 /** The eye: how far above the play plane's middle it stands (share of the view's height), and how far it slides with the aim and by itself. */
 export const EYE = {
-  up: { tall: 0.3, wide: 0.34 },
+  up: DEEPER ? DEEP.eyeUp : { tall: 0.3, wide: 0.34 },
   /** Slide at the screen's edge, as a share of the eye's distance. */
-  swayX: 0.11,
+  swayX: DEEPER ? DEEP.swayX : 0.11,
   swayY: 0.05,
   tauMs: 330,
   drift: 0.32,
@@ -60,7 +66,7 @@ export const EYE = {
 /** The lawn: how far under the play line it lies, where the fence stands and how near it comes (shares of the eye's distance). */
 export const FLOOR = {
   under: 6,
-  fence: { tall: -0.62, wide: -0.7 },
+  fence: DEEPER ? DEEP.fenceZ : { tall: -0.62, wide: -0.7 },
   near: 0.62,
   /** One tile of grass (a light and a dark stripe) on the ground. */
   tile: 430,
@@ -70,8 +76,8 @@ export const FLOOR = {
 export const AIR = {
   haze: [0.86, 0.93, 0.84],
   /** The share of haze at the fence and behind it. */
-  atFence: 0.1,
-  behind: 0.26,
+  atFence: DEEPER ? DEEP.airAtFence : 0.1,
+  behind: DEEPER ? DEEP.airBehind : 0.26,
   shadow: [0.1, 0.24, 0.24],
   cast: 0.62,
   blob: 0.42,
@@ -101,8 +107,8 @@ export interface Place {
 
 export const FENCE = {
   /** The seen height (share of the view's height) and the width of a board to its height. */
-  tall: { h: 0.27, gap: 0.16 },
-  wide: { h: 0.42, gap: 0.16 },
+  tall: { h: DEEPER ? DEEP.fenceH.tall : 0.27, gap: 0.16 },
+  wide: { h: DEEPER ? DEEP.fenceH.wide : 0.42, gap: 0.16 },
   parts: ['slat_a', 'slat_d', 'slat_b', 'slat_c', 'slat_a', 'slat_c', 'slat_d', 'slat_b'],
   /** Each board's own height, turn (degrees) and light, in turn. */
   heights: [1, 1.05, 0.97, 1.02, 0.94, 1.03, 1.08, 0.98, 1.01, 0.95],
@@ -111,7 +117,7 @@ export const FENCE = {
   rail: [0.62, 0.4, 0.33],
 } as const;
 
-export const TALL: readonly Place[] = [
+const TALL_BASE: readonly Place[] = [
   { part: 'bush', x: 0.72, z: -0.95, h: 0.42 },
   { part: 'shrub', x: 0.02, z: -0.9, h: 0.3, extra: true },
   { part: 'crown', x: -0.72, z: -0.78, h: 0.6 },
@@ -126,7 +132,7 @@ export const TALL: readonly Place[] = [
 ];
 
 /** The foreground blades stand nearer than the screen's foot even with the eye at its lowest, so their cut foot is never seen (it was, sideways, with the aim low). */
-export const WIDE: readonly Place[] = [
+const WIDE_BASE: readonly Place[] = [
   { part: 'bush', x: 0.8, z: -1.1, h: 0.62 },
   { part: 'shrub', x: 0.1, z: -1, h: 0.36, extra: true },
   { part: 'crown', x: -0.8, z: -0.9, h: 0.92 },
@@ -139,6 +145,9 @@ export const WIDE: readonly Place[] = [
   { part: 'blades', x: -0.8, z: 0.51, h: 0.34, turn: 6, lit: 0.8 },
   { part: 'blades', x: 0.84, z: 0.53, h: 0.36, turn: -6, flip: true, lit: 0.76 },
 ];
+
+export const TALL: readonly Place[] = DEEPER ? deepenPlaces(TALL_BASE, true) : TALL_BASE;
+export const WIDE: readonly Place[] = DEEPER ? deepenPlaces(WIDE_BASE, false) : WIDE_BASE;
 
 /** Little wild flowers standing all over the lawn: x (half-widths), z (share of the eye's distance), height (share of `h`). */
 export const WILD = {
@@ -165,7 +174,7 @@ export const DIMS = { carn_dim: 0.14, carn_vignette: 0.35 } as const;
 /** Creatures on the stage: their size at the far top and at the play line, and the small shadow they drop on the lawn. */
 export const ACTORS = {
   max: 26,
-  far: 0.84,
+  far: DEEPER ? DEEP.actorFar : 0.84,
   near: 1.1,
   /** A shadow is gone when its owner's feet are this share of the field above the lawn. */
   fadeBy: 0.16,
