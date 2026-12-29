@@ -1,0 +1,12 @@
+
+== phone 720x1558 muzzle y=744 fence y=-122 top=-419 (room above muzzle 1163)
+finger thumbOnLauncher: highest clean landing y=-113 (fence -122) at deg -35 L=390; max power 1.00; max depth u 0.99
+   creature mid: 94% of pulls displaced >12px, max 362 px
+   creature high: 97% of pulls displaced >12px, max 247 px
+finger thumbLow: highest clean landing y=401 (fence -122) at deg -35 L=110; max power 0.25; max depth u 0.18
+   creature mid: 100% of pulls displaced >12px, max 43 px
+   creature high: 100% of pulls displaced >12px, max 53 px
+finger thumbHigh: highest clean landing y=-122 (fence -122) at deg 0 L=430; max power 1.00; max depth u 1.00
+   creature mid: 96% of pulls displaced >12px, max 337 px
+   creature high: 85% of pulls displaced >12px, max 226 px
+errors []
