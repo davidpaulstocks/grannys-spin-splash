@@ -12,7 +12,7 @@ export const GOALBAR = {
   faceD: { landscape: 62, portrait: 70 },
   lockPx: { landscape: 38, portrait: 42 },
   /** The widest the bar grows, px. */
-  maxW: 560,
+  maxW: 900,
   /** The air between the bar and the pause button, and the hearts, px. */
   gapPx: 14,
   /** Counter text size, px. */

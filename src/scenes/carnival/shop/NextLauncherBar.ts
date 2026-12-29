@@ -28,6 +28,10 @@ import { launcherDef } from '../launchers/launcherDefs';
 import { postPrize } from '../clarity/PostPrize';
 import { nextPictureKey } from './nextPicture';
 import { bakeCarnivalCoins } from '../coins/carnCoinArt';
+import { onebarActive } from '../goalbar/onebarActive';
+import { moneyBarShown } from '../goalbar/onebarRules';
+import { slotState } from '../goalbar/onebarState';
+import { ONEBAR } from '../goalbar/onebar.data';
 
 /** The baked glow's radius (`carnivalArt`). */
 const GLOW_R = 120;
@@ -57,6 +61,8 @@ export class NextLauncherBar {
   private readonly _coin: Phaser.GameObjects.Image;
   private _tick = 0;
   private readonly _all: Phaser.GameObjects.Image[];
+  /** The second bar's own pieces: the track, fill, frame, edge flash and coin (never drawn in the one bar). */
+  private readonly _money: Phaser.GameObjects.Image[];
   private _l: BarLayout;
   private _id: string | null = null;
   private _share = 0;
@@ -104,6 +110,7 @@ export class NextLauncherBar {
       this._fill,
       this._frame,
     ];
+    this._money = [this._coin, this._glint, this._track, this._fill, this._frame];
     this._l = barLayout(view);
   }
 
@@ -138,6 +145,7 @@ export class NextLauncherBar {
   spend(): void {
     this._spent = 1;
     this._shown = 0;
+    slotState.openMs = ONEBAR.openMs;
     this._ms.reset();
   }
 
@@ -153,7 +161,13 @@ export class NextLauncherBar {
     );
     this._on = id !== null;
     const on = this._on && this._fade > 0;
-    for (const o of this._all) o.setVisible(on);
+    const one = onebarActive();
+    slotState.fade = on ? this._fade : 0;
+    slotState.share = share;
+    for (const o of this._all)
+      o.setVisible(
+        on && (moneyBarShown(one) || !this._money.includes(o)) && !(one && slotState.hold),
+      );
     if (!(on || post) || id === null) return;
     this._l = barLayout(view);
     this._age += dtMs / 1000;
@@ -188,6 +202,8 @@ export class NextLauncherBar {
   }
 
   private _setLauncher(id: string): void {
+    // A new next launcher after one was bought: the one bar's chest stands open for a moment.
+    if (this._id !== null) slotState.openMs = ONEBAR.openMs;
     this._id = id;
     const gun = launcherDef(id);
     const colour = gun ? rarityColour(gun.rarity) : COLOUR.softSlate;

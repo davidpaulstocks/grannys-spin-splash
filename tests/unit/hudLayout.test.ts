@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { forceOnebar } from '../../src/scenes/carnival/goalbar/onebarActive';
 
 import { HUD } from '../../src/scenes/carnival/hud/hud.data';
 import {
@@ -54,6 +56,10 @@ function overlaps(a: HudRect, b: HudRect, air = 0): boolean {
     a.x < b.x + b.w + air && b.x < a.x + a.w + air && a.y < b.y + b.h + air && b.y < a.y + a.h + air
   );
 }
+
+// These pin the second bar's layout (the gold bar under the hearts): the one bar is off for them.
+beforeAll(() => forceOnebar(false));
+afterAll(() => forceOnebar(null));
 
 describe('the Carnival HUD: three groups, nothing touching', () => {
   for (const [w, h] of SCREENS) {

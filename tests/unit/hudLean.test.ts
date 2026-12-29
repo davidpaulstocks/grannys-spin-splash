@@ -1,4 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+
+import { forceOnebar } from '../../src/scenes/carnival/goalbar/onebarActive';
 
 const measure = vi.fn();
 vi.mock('../../src/poki', () => ({ measure: (...a: string[]) => measure(...a) }));
@@ -48,6 +50,10 @@ const overlap = (a: R, b: R): boolean =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 afterEach(() => setHudArm(null));
+
+// These pin the second bar's layout (the gold bar under the hearts): the one bar is off for them.
+beforeAll(() => forceOnebar(false));
+afterAll(() => forceOnebar(null));
 
 describe('the hud arm', () => {
   it('is the full HUD until dealt', () => {
