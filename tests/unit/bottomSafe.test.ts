@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { BOTTOM_SAFE } from '../../src/scenes/carnival/bottomsafe/bottomSafe.data';
-import { bandPxFor, liftFor, safePull } from '../../src/scenes/carnival/bottomsafe/bottomSafeRules';
+import {
+  bandPxFor,
+  edgeLimits,
+  liftFor,
+  safePull,
+} from '../../src/scenes/carnival/bottomsafe/bottomSafeRules';
 import { pullLimits } from '../../src/scenes/carnival/controls/pullMap';
 import { pullFrom } from '../../src/scenes/carnival/controls/slingRules';
 import { viewSizeFor } from '../../src/utils/view';
@@ -72,5 +77,13 @@ describe('bottom gesture-safe band', () => {
     const limits = pullLimits(720, 1280);
     const s = safePull({ x: 360, y: 500 }, { x: 360, y: 600 }, limits, 1150);
     expect(s.limits).toEqual(limits);
+  });
+  it('lets a mouse reach the full pull at 1280x720, where the press has little room under it', () => {
+    const limits = pullLimits(1280, 720);
+    const near = edgeLimits(600, 720, limits);
+    expect(near.fullPx).toBe(Math.min(limits.fullPx, 720 - BOTTOM_SAFE.edgePadPx - 600));
+    expect(near.minPx).toBeLessThan(near.fullPx / 2);
+    expect(edgeLimits(100, 720, limits)).toBe(limits);
+    expect(edgeLimits(715, 720, limits).fullPx).toBe(BOTTOM_SAFE.shortestFullPx);
   });
 });

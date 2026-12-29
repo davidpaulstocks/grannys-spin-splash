@@ -35,7 +35,7 @@ export { RIG_ART, rigArtFor } from './rigArt';
 /** The one scene that shows painted launchers (the Carnival's key). */
 const CARNIVAL_KEY = 'CarnivalScene';
 const DEPTH = 40;
-const RIG_FADED_ALPHA = 0.55;
+const RIG_FADED_ALPHA = 0.85;
 const FADE_MARGIN_PX = 20;
 const RIG_FORESHORTEN_REACH = 1.15;
 

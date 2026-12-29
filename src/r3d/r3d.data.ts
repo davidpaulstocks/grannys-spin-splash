@@ -27,6 +27,8 @@ export const LAYER = {
   /** The overlay goes away for the session when the average over this long falls under this many frames a second. */
   watchMs: 3000,
   minFps: 26,
+  /** Under this there is no point in trying it lighter first: it goes at once (each lighter try costs another 3 s of a game that hardly moves). */
+  crawlFps: 14,
   /** While it draws sharp, this floor counts first: under it the pixels are cut and the overlay stays. A phone saving power runs at 30. */
   sharpFps: 28,
   /** What an Android phone must say it has to start sharp (the most a browser admits to is 8 GB). */

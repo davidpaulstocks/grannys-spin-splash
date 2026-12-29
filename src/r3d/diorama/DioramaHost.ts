@@ -149,6 +149,7 @@ export class DioramaHost {
     }
     this.perf.frame(performance.now() - t0);
     if (!this.perf.watch.frame(this._scene.game.loop.rawDelta)) return;
+    if (this.perf.watch.crawling) return this._leave('slow');
     if (this._unstand('slow')) return this._watch();
     if (!layer.soften()) return this._leave('slow');
     this._shape = '';

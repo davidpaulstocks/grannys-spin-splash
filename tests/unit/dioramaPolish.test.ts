@@ -5,7 +5,7 @@ import { stageFor } from '../../src/r3d/diorama/dioramaRules';
 import { easePush, kickFor, kickPush } from '../../src/r3d/diorama/pushRules';
 import { PROP_BOXES } from '../../src/r3d/diorama/propsAtlas.data';
 import { Builder } from '../../src/r3d/diorama/stageBuilder';
-import { blades, dice, drifters } from '../../src/r3d/diorama/stageMotion';
+import { blades, dice, drifters, footShare } from '../../src/r3d/diorama/stageMotion';
 import { propPlaces } from '../../src/r3d/diorama/stageProps';
 import { eyeDistance } from '../../src/r3d/project';
 
@@ -65,6 +65,14 @@ describe("the diorama's props and moving extras", () => {
       expect(grass).toBeLessThan(1200);
       expect(b.index.length / 3 - grass).toBe((MOTION.motes.count + MOTION.leaves.count) * 2);
       expect(b.at.every(Number.isFinite)).toBe(true);
+    }
+  });
+
+  it('finds where the lawn meets the foot of the screen, between the eye and the stage', () => {
+    for (const [w, h] of VIEWS) {
+      const share = footShare(stage(w, h));
+      expect(share).toBeGreaterThan(0);
+      expect(share).toBeLessThan(1);
     }
   });
 

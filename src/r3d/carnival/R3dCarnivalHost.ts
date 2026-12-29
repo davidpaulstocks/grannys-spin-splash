@@ -117,7 +117,7 @@ export class R3dCarnivalHost {
     this.perf.frame(performance.now() - t0);
     if (!this.perf.watch.frame(this._scene.game.loop.rawDelta)) return;
     // Too slow: first without the paint, then with fewer pixels, then not at all.
-    if (dropPaint() || this._layer.soften()) this._watch();
+    if (!this.perf.watch.crawling && (dropPaint() || this._layer.soften())) this._watch();
     else this._leave('slow');
   }
 

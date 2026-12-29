@@ -158,4 +158,14 @@ describe('the slow watch', () => {
     expect(run(1000 / 24, LAYER.graceMs + 2500)).toBe(false);
     expect(run(1000 / 28, whole * 3)).toBe(false);
   });
+  it('knows a crawl, which skips the lighter tries', () => {
+    for (const [fps, crawl] of [
+      [8, true],
+      [20, false],
+    ] as const) {
+      const w = new SlowWatch();
+      while (!w.frame(1000 / fps));
+      expect(w.crawling).toBe(crawl);
+    }
+  });
 });

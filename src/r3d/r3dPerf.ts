@@ -25,6 +25,11 @@ export class SlowWatch {
     return this._fps < this._floor;
   }
 
+  /** The window just closed was so slow that nothing lighter will save it. */
+  get crawling(): boolean {
+    return this._fps < LAYER.crawlFps;
+  }
+
   /** The last whole window's frame rate (0 before the first). */
   get fps(): number {
     return this._fps;

@@ -75,6 +75,13 @@ describe('behaviours', () => {
       expect(gone, id).toBe(true);
     }
   });
+  it('one that runs off before it ever came right in is gone too', () => {
+    const m = spawnMotion('straight', 100, 100, bounds, seeded());
+    Object.assign(m, { age: 2, x: 3000, entered: false, leaving: false });
+    expect(isGone(m, 120, bounds)).toBe(false);
+    m.leaving = true;
+    expect(isGone(m, 120, bounds)).toBe(true);
+  });
   it('only a ghost fades', () => {
     const m = spawnMotion('ghost', 100, 100, bounds, seeded());
     m.age = 0.9;
