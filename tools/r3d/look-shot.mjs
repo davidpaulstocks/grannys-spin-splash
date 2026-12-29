@@ -88,7 +88,7 @@ async function shoot(browser, name, p) {
   const { sessionId } = await browser.send('Target.attachToTarget', { targetId, flatten: true });
   const s = (m, q) => browser.send(m, q, sessionId);
   const errors = [];
-  browser.on((d) => { if (d.sessionId === sessionId && d.method === 'Runtime.exceptionThrown') errors.push((d.params.exceptionDetails.exception?.description ?? d.params.exceptionDetails.text).slice(0, 300)); if (d.sessionId === sessionId && d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') errors.push('console: ' + d.params.args.map((a) => a.value ?? a.description).join(' ').slice(0, 300)); });
+  browser.on((d) => { if (d.sessionId === sessionId && d.method === 'Runtime.exceptionThrown') errors.push((d.params.exceptionDetails.exception?.description ?? d.params.exceptionDetails.text).slice(0, 300)); if (d.sessionId === sessionId && d.method === 'Runtime.consoleAPICalled' && (d.params.type === 'error' || (flag('warn', '') && d.params.type === 'warning'))) errors.push('console: ' + d.params.args.map((a) => a.value ?? a.description).join(' ').slice(0, 300)); });
   const ev = async (expression) => {
     const r = await s('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);

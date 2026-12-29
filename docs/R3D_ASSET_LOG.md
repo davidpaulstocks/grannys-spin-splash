@@ -192,3 +192,27 @@ Route K (rigged): modelled, rigged and animated by our own Blender scripts, `too
 | asset | script | triangles | bones | clips | bytes | sha256 (first 16) |
 |---|---|---|---|---|---|---|
 | crowling.glb | `tools/r3d/rig/crowling.py`, kit `rigkit.py`, `creature.py` | 1564 | 8 (body, head, jaw, wing_l, wing_r, leg_l, leg_r, tail) | idle, walk, fly, hit, defeat, attack | 39552 | 5e7afd763159f7b6 |
+
+## Workshop stage and creatures (2026-12-30, branch `w-workshop`; docs/WORLD_WORKSHOP_2026-12-30.md)
+
+Everything here is drawn by our own scripts: no AI picture, no scan, no download, no bought part. Blender 5.2.2 LTS (`/opt/homebrew/bin/blender`; set `BLENDER` for `build-models.mjs`). Licence: ours. The painted Workshop backdrop (`worlds/workshop_bg*.webp`) is not used by the stage; it stays the still shown before the stage fades in.
+
+**Props atlas** (`public/r3d/diorama/workshop_props.webp`, 1024 x 1748, about 140 KB): fourteen props modelled from primitives in `tools/r3d/props/workshop_props.py` (kit helpers copied from the Garden's `garden_props.py` into `tools/r3d/props/props_kit.py`: three-tone toon shading in the painted Workshop's colours, an inked back-face shell, an orthographic render from the eye's height onto transparent), packed with the clear pixels in Ink colour by `tools/r3d/props/pack_workshop.py`: pegboard with tools and cogs, shelf with tins and jars, workbench with vice, crates, barrel, tyre stack, anvil, toolbox, cogs, pendant lamp, sawhorse, paint cans, ladder, window. Where each lies: `src/r3d/worlds/workshopAtlas.data.ts` (written by the pack script).
+
+**Wall and floor** (`workshop_atlas.webp` 1024 x 1024 about 65 KB, `workshop_floor.webp` 512 x 512 about 14 KB): drawn by `pack_workshop.py` with numpy and Pillow: plank boards with staggered joints, nails, knots and periodic grain (seamless in x for the floor), a pale wash where the lamp falls, oil stains and sawdust specks on the floor. Nothing is sampled from any picture.
+
+**Creatures** (`public/r3d/creatures/`, scripts `tools/r3d/models/c_<id>.py`, kit `creature.py`; modelled after the 256 px painted pictures of the Workshop gang, in the pictures' own space):
+
+| asset | script | triangles | bytes | sha256 (first 16) |
+|---|---|---|---|---|
+| plug_imp.glb | `c_plug_imp.py` | 1274 | 18256 | adb8b5de8dbb1a47 |
+| windup_mouse.glb | `c_windup_mouse.py` | 1494 | 19256 | 54f3e3256505c234 |
+| chatter_teeth.glb | `c_chatter_teeth.py` | 1300 | 15576 | 1a3b54576a9c0fe4 |
+| peg_crab.glb | `c_peg_crab.py` | 1232 | 13584 | 01b639949992ed58 |
+| robot_vacuum.glb | `c_robot_vacuum.py` | 1358 | 12556 | eb898743344bbb2a |
+| robot.glb | `c_robot.py` | 1458 | 19024 | 134bec13f613455c |
+| penny_pincher.glb | `c_penny_pincher.py` | 1496 | 18144 | fac5f1bed3ce68f0 |
+| sponge_knight.glb | `c_sponge_knight.py` | 1366 | 22148 | c0e08e99d41736fb |
+| tumble_dryer.glb | `c_tumble_dryer.py` | 1432 | 19060 | 917afc43e8f6edae |
+| hairdryer_hornet.glb | `c_hairdryer_hornet.py` | 1346 | 17432 | 822ba3213e87faff |
+| singer_workshop.glb | `c_singer_workshop.py`, kit `singer.py` | 2988 | 27660 | c1602ea572bd73ea |

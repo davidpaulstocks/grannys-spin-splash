@@ -11,9 +11,11 @@ import { BODY_EVERY } from './creatures.data';
 import { loadCreature } from './loadCreatures';
 import { RiggedPool } from '../rigged/RiggedPool';
 import { riggedAsked } from '../rigged/riggedFlag';
+import { modelWantedHere } from '../worlds/creaturePlaces';
 
 /** Only the scarecrow model in use is fetched: the smooth one, or the first one when the kill switch is off. */
-const wanted = (id: CreatureId): boolean => !id.startsWith('crow_bar') || id === bossModelId();
+const wanted = (id: CreatureId): boolean =>
+  (!id.startsWith('crow_bar') || id === bossModelId()) && modelWantedHere(id);
 
 export class CreatureStock {
   readonly batches = new Map<CreatureId, CreatureBatch>();

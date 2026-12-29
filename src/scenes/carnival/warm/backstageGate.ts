@@ -7,9 +7,9 @@
 import type Phaser from 'phaser';
 
 import { dressWorld } from '../../../entities/world/worldBackgrounds';
-import { STILLS } from '../../../r3d/diorama/diorama.data';
 import { dioramaWanted, stageShown } from '../../../r3d/diorama/dioramaFlag';
 import { R3D_ON, r3dWanted } from '../../../r3d/r3dFlag';
+import { activeKit } from '../../../r3d/worlds/stageKit';
 import { saveManager } from '../../../systems/SaveManager';
 import { TEST_LINKS_ENABLED } from '../../../systems/testSave';
 import { launcherDef } from '../launchers/launcherDefs';
@@ -28,8 +28,9 @@ export function startBackstage(game: Phaser.Game, placeId: string): void {
   if (!BACKSTAGE_ON || making || !(R3D_ON || TEST_LINKS_ENABLED)) return;
   const stage = dioramaWanted(placeId);
   if (!r3dWanted() && !stage) return;
-  if (stage) {
-    dressWorld(placeId, STILLS.wide, STILLS.tall);
+  const stills = stage ? activeKit().stills : null;
+  if (stills) {
+    dressWorld(placeId, stills.wide, stills.tall);
     stageShown.still = true;
   }
   const gun = launcherDef(saveManager.load().selectedGunId) ?? launcherDef('shark_soaker');

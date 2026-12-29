@@ -5,8 +5,8 @@ import type Phaser from 'phaser';
 import { BAKED_SCALE } from '../../../utils/bake';
 import type { CarnivalTarget } from '../CarnivalTarget';
 import { MARK_DEPTH, MARKS_MAX } from './gang.data';
-import { GANG_ART, bakeGangArt } from './gangArt';
-import { GANG_IDS } from './gangDefs';
+import { rowOf } from '../worlds/gangRows';
+import { bakeGangArt, gangArtKeys } from './gangArt';
 import { marksFor } from './marksRules';
 
 interface Pair {
@@ -17,13 +17,17 @@ interface Pair {
 export class GangMarks {
   private readonly _pairs: Pair[];
 
-  constructor(scene: Phaser.Scene) {
-    bakeGangArt(scene);
+  private readonly _ids: readonly string[];
+
+  constructor(scene: Phaser.Scene, place: string) {
+    bakeGangArt(scene, place);
+    const keys = gangArtKeys(place);
+    this._ids = rowOf(place)?.members.map((m) => m.id) ?? [];
     const img = (key: string, d: number) =>
       scene.add.image(0, 0, key).setDepth(d).setVisible(false);
     this._pairs = Array.from({ length: MARKS_MAX }, () => ({
-      scarf: img(GANG_ART.scarf, MARK_DEPTH),
-      brow: img(GANG_ART.brow, MARK_DEPTH + 0.1),
+      scarf: img(keys.scarf, MARK_DEPTH),
+      brow: img(keys.brow, MARK_DEPTH + 0.1),
     }));
   }
 
@@ -31,7 +35,7 @@ export class GangMarks {
   update(list: readonly CarnivalTarget[]): void {
     let n = 0;
     for (const t of list) {
-      if (!t.alive || !t.solid || !GANG_IDS.includes(t.def.id)) continue;
+      if (!t.alive || !t.solid || !this._ids.includes(t.def.id)) continue;
       const pair = this._pairs[n];
       if (!pair) break;
       n++;

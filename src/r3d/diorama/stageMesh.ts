@@ -8,6 +8,7 @@ import type { Flat } from './flats';
 import { coverPlaces, OCCLUDERS_ON } from './occluder.data';
 import { airOn } from '../look/air/air.data';
 import { MOTION } from './props.data';
+import { activeKit } from '../worlds/stageKit';
 import { groundOn } from '../look/ground/ground.data';
 import { weatherBoards } from '../look/ground/fenceLook';
 import { swapFoliage } from '../look/ground/foliage';
@@ -107,7 +108,8 @@ export function stageGeometry(
   full: boolean,
 ): BufferGeometry {
   const b = new Builder();
-  const places: Standing[] = (s.tall ? TALL : WIDE)
+  const kit = activeKit();
+  const places: Standing[] = (!kit.flats ? [] : s.tall ? TALL : WIDE)
     .filter((p: Place) => full || !p.extra)
     .map((p) => ({
       ...standAt(s, p),
@@ -116,7 +118,7 @@ export function stageGeometry(
       flip: !!p.flip,
       lit: p.lit ?? 1,
     }));
-  if (full)
+  if (full && kit.flats)
     WILD.at.forEach(([x, z, k], i) => {
       const h = (s.tall ? WILD.h.tall : WILD.h.wide) * k;
       places.push({
@@ -140,7 +142,7 @@ export function stageGeometry(
     ...props,
     ...extras,
   ].sort((p, q) => p.z - q.z);
-  const fenceZ = boards[0]?.z ?? 0;
+  const fenceZ = boards[0]?.z ?? (kit.shadowFrom ?? 0) * s.d;
   const draw = (list: readonly (Standing | PropStanding | LookItem)[]): void => {
     for (const p of list) {
       if ('look' in p) {
@@ -156,7 +158,7 @@ export function stageGeometry(
     }
   };
   sky(b, s);
-  if (full) for (const d of MOTION.clouds.decks) cloud(b, s, d.y, d.z, d.alpha, d.speed);
+  if (full && kit.air) for (const d of MOTION.clouds.decks) cloud(b, s, d.y, d.z, d.alpha, d.speed);
   lawn(b, s);
   if (ground) groundDecals(b, s, full);
   draw(all.filter((p) => p.z < fenceZ));
@@ -177,7 +179,7 @@ export function stageGeometry(
     if (!p.part.startsWith('slat'))
       blob(b, [p.x, s.floorY, p.z + p.h * 0.05], p.h * 0.5, p.h * 0.22, AIR.blob);
   }
-  if (OCCLUDERS_ON)
+  if (OCCLUDERS_ON && kit.cover)
     for (const c of coverPlaces(s.tall)) {
       const at = standAt(s, c);
       const wide = c.id === 'tree' ? 0.2 : 0.8;
@@ -186,7 +188,7 @@ export function stageGeometry(
   draw(front);
   if (full) {
     if (!airOn()) rays(b, s);
-    blades(b, s);
+    if (kit.blades) blades(b, s);
     drifters(b, s);
   }
   return b.done();

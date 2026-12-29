@@ -2,7 +2,7 @@
 
 import { TARGET_DEFS, type TargetDef } from '../targets.data';
 import type { PoolView } from '../waves/wavePools';
-import { GARDEN_EARLY, GARDEN_LOOT } from './gang.data';
+import { rowOf } from '../worlds/gangRows';
 import { GANG_TARGETS } from './gangDefs';
 import { gangFor } from './gangSwitch';
 
@@ -14,11 +14,13 @@ export function gangFiller(
   early: boolean,
   on: boolean = gangFor(placeId),
 ): TargetDef[] | null {
-  if (!on) return null;
-  const loot = TARGET_DEFS.filter((d) => GARDEN_LOOT.includes(d.id));
-  return [...GANG_TARGETS.filter((d) => d.weight > 0), ...loot].filter(
+  const row = on ? rowOf(placeId) : undefined;
+  if (!row) return null;
+  const loot = TARGET_DEFS.filter((d) => row.loot.includes(d.id));
+  const mine = GANG_TARGETS.filter((d) => row.members.some((m) => m.id === d.id));
+  return [...mine.filter((d) => d.weight > 0), ...loot].filter(
     (d) =>
-      (early ? GARDEN_EARLY.includes(d.id) : d.minWave <= inRound) &&
+      (early ? row.early.includes(d.id) : d.minWave <= inRound) &&
       !(d.kind === 'blocker' && view.instrumentsFree === 0) &&
       !(d.kind === 'thief' && view.gold < 40),
   );

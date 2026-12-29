@@ -1,6 +1,7 @@
 /** The still ground of the stage: sky, lawn, the rails behind the boards and the sunbeams. */
 
-import { AIR, ATLAS_PX, FENCE, FLOOR, SKY_BOX } from './diorama.data';
+import { AIR, FENCE, FLOOR } from './diorama.data';
+import { activeKit } from '../worlds/stageKit';
 import { seenAt, type Stage, type Stand } from './dioramaRules';
 import { Builder, hazeAt } from './stageBuilder';
 import { skyStops, skyTint } from '../look/air/gradeRules';
@@ -15,6 +16,7 @@ export function sky(b: Builder, s: Stage): void {
   const w = s.width / 2 / k + s.d * 0.3;
   const top = s.eyeY + (s.height / 2 - s.eyeY) / k + s.d * 0.1;
   const low = s.floorY - s.d * 0.4;
+  const { skyBox: SKY_BOX, atlasPx: ATLAS_PX } = activeKit();
   const u = (x: number): number => (SKY_BOX.x + 2 + x * (SKY_BOX.w - 4)) / ATLAS_PX;
   const v = (y: number): number => (SKY_BOX.y + 2 + y * (SKY_BOX.h - 4)) / ATLAS_PX;
   // Bands from the top of the dome to its foot: each carries the tint of the sky's light there (look/air; all white with it off).
@@ -39,9 +41,15 @@ export function sky(b: Builder, s: Stage): void {
 
 /** The lawn in strips, darker toward the eye and at the sides, sunlit in the middle. */
 export function lawn(b: Builder, s: Stage): void {
-  const far = (s.tall ? FLOOR.fence.tall : FLOOR.fence.wide) - 0.9;
+  const own = activeKit().floorFar;
+  const far = own
+    ? s.tall
+      ? own.tall
+      : own.wide
+    : (s.tall ? FLOOR.fence.tall : FLOOR.fence.wide) - 0.9;
   const rows = Math.max(9, Math.ceil((FLOOR.near - far) * 4));
   const cols = 6;
+  const tile = activeKit().tile;
   const ids: number[][] = [];
   for (let r = 0; r <= rows; r++) {
     const z = far + (FLOOR.near - far) * (r / rows);
@@ -57,8 +65,8 @@ export function lawn(b: Builder, s: Stage): void {
       ids[r]?.push(
         b.point(
           [px, s.floorY, pz],
-          px / FLOOR.tile + 0.25,
-          pz / FLOOR.tile,
+          px / tile + 0.25,
+          pz / tile,
           rgb,
           1,
           KIND.grass,

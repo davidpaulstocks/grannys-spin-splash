@@ -8,12 +8,12 @@ import {
   Texture,
 } from 'three';
 
-import { ART, type PartName } from './diorama.data';
+import type { PartName } from './diorama.data';
+import { activeKit, type StageKit } from '../worlds/stageKit';
 import { flatsOf, type Flat } from './flats';
 import { groundOn } from '../look/ground/ground.data';
 import { bakeLawnTexture } from '../look/ground/lawnBake';
 import { bakeLookTexture } from '../look/ground/lookAtlas';
-import { PROP_ART } from './props.data';
 
 export interface StageArt {
   readonly flats: ReadonlyMap<PartName, Flat>;
@@ -38,37 +38,47 @@ async function picture(path: string): Promise<Texture> {
   return t;
 }
 
-let kept: Promise<StageArt> | null = null;
+const kept = new Map<string, Promise<StageArt>>();
 
-/** Fetched once and kept: the Garden comes round again. One that failed is asked for again next time. */
+/** Fetched once per place and kept: the Garden comes round again. One that failed is asked for again next time. */
 export function stageArt(): Promise<StageArt> {
-  kept ??= loadStageArt().catch((err: unknown) => {
-    kept = null;
-    throw err;
-  });
-  return kept;
+  const kit = activeKit();
+  let one = kept.get(kit.id);
+  if (!one) {
+    one = loadStageArt(kit).catch((err: unknown) => {
+      kept.delete(kit.id);
+      throw err;
+    });
+    kept.set(kit.id, one);
+  }
+  return one;
 }
 
-async function loadStageArt(): Promise<StageArt> {
-  const [file, atlas, grass, props, { MeshoptDecoder }, { readModel }] = await Promise.all([
-    fetch(ART.model).then((r) =>
-      r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.statusText)),
-    ),
-    picture(ART.atlas),
-    picture(ART.grass),
-    picture(PROP_ART),
+async function loadModel(file: string): Promise<ReadonlyMap<PartName, Flat>> {
+  const [buf, { MeshoptDecoder }, { readModel }] = await Promise.all([
+    fetch(file).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.statusText)))),
     import('three/examples/jsm/libs/meshopt_decoder.module.js'),
     import('../models/readModel'),
   ]);
   await MeshoptDecoder.ready;
+  const { body, ink } = readModel(buf, MeshoptDecoder);
+  const flats = flatsOf(body);
+  body.dispose();
+  ink.dispose();
+  return flats;
+}
+
+async function loadStageArt(kit: StageKit): Promise<StageArt> {
+  const [flats, atlas, grass, props] = await Promise.all([
+    kit.art.model ? loadModel(kit.art.model) : Promise.resolve(new Map<PartName, Flat>()),
+    picture(kit.art.atlas),
+    picture(kit.art.grass),
+    picture(kit.art.props),
+  ]);
   grass.wrapS = grass.wrapT = RepeatWrapping;
   grass.anisotropy = 4;
   const look = groundOn() ? bakeLookTexture() : null;
   // The ground look bakes its own lawn over the painted tile.
   const lawn = look ? bakeLawnTexture() : null;
-  const { body, ink } = readModel(file, MeshoptDecoder);
-  const flats = flatsOf(body);
-  body.dispose();
-  ink.dispose();
   return { flats, atlas, grass: lawn ?? grass, props, look };
 }

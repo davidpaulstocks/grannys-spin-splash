@@ -4,12 +4,13 @@
  */
 
 import { featureOn } from '../../../systems/featureSwitch';
+import { activeKit } from '../../worlds/stageKit';
 
 /** The kill switch: false and the stage is exactly as it was. */
 export const AIR_ON = true;
 export const AIR_PARAM = 'air';
 
-export const airOn = (): boolean => featureOn(AIR_PARAM, AIR_ON);
+export const airOn = (): boolean => featureOn(AIR_PARAM, AIR_ON) && activeKit().air;
 
 type Rgb = readonly [number, number, number];
 

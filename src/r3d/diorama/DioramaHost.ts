@@ -24,6 +24,7 @@ import { creaturesAsked, creaturesGone } from '../creatures/creaturesFlag';
 import { CameraLife } from '../look/air/cameraLife';
 import { Life } from '../look/life/Life';
 import { lifeOn } from '../look/life/life.data';
+import { activeKit } from '../worlds/stageKit';
 import { ActorDress } from './ActorDress';
 import { EYE, STAGE_LAYER } from './diorama.data';
 import { dioramaGone, stageShown } from './dioramaFlag';
@@ -96,7 +97,7 @@ export class DioramaHost {
     this._dress = new ActorDress(this._scene, layer, () => this._in._field);
     this._covers = occludersFor(this._scene);
     if (stock) this._cast = this._stand(layer, stock);
-    if (lifeOn()) this._life = new Life(layer);
+    if (lifeOn() && activeKit().life) this._life = new Life(layer);
     this._glows(true);
     this._watch();
   }

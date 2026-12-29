@@ -14,7 +14,7 @@ interface Probe {
 export function attachGang(scene: Phaser.Scene): void {
   const p = (scene as unknown as Probe)._pieces();
   if (!gangFor(p.placeId)) return;
-  const marks = new GangMarks(scene);
+  const marks = new GangMarks(scene, p.placeId);
   const onUpdate = (): void => marks.update(p.field().list);
   scene.events.on(Phaser.Scenes.Events.POST_UPDATE, onUpdate);
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -24,7 +24,7 @@ export function attachGang(scene: Phaser.Scene): void {
   setDebugHook('__gang', () => ({
     members: p
       .field()
-      .list.filter((t) => t.alive && t.def.id.startsWith('gang_'))
+      .list.filter((t) => t.alive && (t.def.id.startsWith('gang_') || t.def.id.startsWith('wk_')))
       .map((t) => ({ id: t.def.id, hits: t.hits, hp: t.hp })),
   }));
 }

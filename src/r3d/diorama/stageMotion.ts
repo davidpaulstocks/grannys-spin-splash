@@ -3,6 +3,7 @@
 import { seenAt, type Stage } from './dioramaRules';
 import { MOTION } from './props.data';
 import { Builder } from './stageBuilder';
+import { activeKit } from '../worlds/stageKit';
 import { KIND } from './stageMaterial';
 
 /** A small repeatable dice. */
@@ -105,12 +106,13 @@ export function drifters(b: Builder, s: Stage): void {
     () => m.moteColour,
     (i) => 0.45 + 0.4 * ((i * 0.37) % 1),
   );
-  put(
-    KIND.leaf,
-    m.leaves.count,
-    m.leaves.z,
-    m.leaves.size,
-    (i) => m.leafColours[i % m.leafColours.length] ?? m.moteColour,
-    () => 0.95,
-  );
+  if (activeKit().leaves)
+    put(
+      KIND.leaf,
+      m.leaves.count,
+      m.leaves.z,
+      m.leaves.size,
+      (i) => m.leafColours[i % m.leafColours.length] ?? m.moteColour,
+      () => 0.95,
+    );
 }

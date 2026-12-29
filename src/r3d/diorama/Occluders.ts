@@ -19,6 +19,7 @@ import type { TargetField } from '../../scenes/carnival/TargetField';
 import type { WaveDirector } from '../../scenes/carnival/waveDirector';
 import { setDebugHook } from '../../utils/debugHook';
 import { view } from '../../utils/view';
+import { activeKit } from '../worlds/stageKit';
 import { MID } from '../project';
 import { wornCovers } from './cover/CoverState';
 import { CoverFlats } from './CoverFlats';
@@ -264,5 +265,5 @@ export class Occluders {
 }
 
 export function occludersFor(scene: Phaser.Scene): Occluders | null {
-  return OCCLUDERS_ON ? new Occluders(scene) : null;
+  return OCCLUDERS_ON && activeKit().cover ? new Occluders(scene) : null;
 }

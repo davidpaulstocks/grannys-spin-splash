@@ -2,6 +2,7 @@
 
 import type { Look } from '../paint/paint.data';
 import { BOSSLOOK } from './bossLook.data';
+import { WORKSHOP_CREATURES } from '../worlds/workshop.cast';
 
 /** How a part swings about its own point: the axis it turns on, how far (radians, the sign says which way first), and what it adds in full flight. */
 export interface Limb {
@@ -214,6 +215,7 @@ export const CREATURES = {
     wet: [1, 1, 1],
   },
   bm_balloon: { look: 'rubber', hz: 0.5, turn: 0.4, rest: 0.3, limbs: {}, wet: [1, 1, 1] },
+  ...WORKSHOP_CREATURES,
 } satisfies Readonly<Record<string, CreatureKind>>;
 export type CreatureId = keyof typeof CREATURES;
 

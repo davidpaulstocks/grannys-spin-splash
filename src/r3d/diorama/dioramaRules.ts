@@ -1,6 +1,7 @@
 /** Pure rules of the diorama (unit-tested): the raised eye's window, where a flat stands, the fence, a creature's shadow. */
 
 import { ACTORS, EYE, FENCE, FLOOR, type Place } from './diorama.data';
+import { activeKit } from '../worlds/stageKit';
 
 export interface Stage {
   readonly width: number;
@@ -63,6 +64,7 @@ const BOARD = 0.142;
 
 /** Boards from beyond one side of the view to beyond the other. */
 export function fenceOf(s: Stage): Board[] {
+  if (!activeKit().flats) return [];
   const z = s.tall ? FLOOR.fence.tall : FLOOR.fence.wide;
   const look = s.tall ? FENCE.tall : FENCE.wide;
   const base = standAt(s, { x: 0, z, h: look.h });

@@ -9,7 +9,7 @@
 export const GANG_ON = true;
 export const GANG_PARAM = 'gang';
 /** The places that have a gang (the others are untouched until their own row exists). */
-export const GANG_PLACES: readonly string[] = ['garden'];
+export const GANG_PLACES: readonly string[] = ['garden', 'workshop'];
 
 export type GangRole =
   | 'fodder'

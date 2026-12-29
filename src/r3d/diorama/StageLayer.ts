@@ -8,7 +8,8 @@ import { airOn } from '../look/air/air.data';
 import { AirLayer } from '../look/air/AirLayer';
 import { gradeFor } from '../look/air/gradeRules';
 import { paperFor } from '../theatre/paperRules';
-import { ACTORS, DIORAMA_PLACE, STAGE_LAYER } from './diorama.data';
+import { ACTORS, STAGE_LAYER } from './diorama.data';
+import { activeKit } from '../worlds/stageKit';
 import { MOTION } from './props.data';
 import type { Stage } from './dioramaRules';
 import type { StageArt } from './stageArt';
@@ -46,13 +47,13 @@ export class StageLayer {
       antialias: _sharp,
       depth: solid,
     });
-    this._gl.setClearColor(0xbfe6f5, 1);
+    this._gl.setClearColor(activeKit().clear, 1);
     this._canvas.addEventListener('webglcontextlost', () => this.onLost());
     this._paint = stageMaterial(
       _art.atlas,
       _art.grass,
       _art.props,
-      stageLight(DIORAMA_PLACE),
+      stageLight(activeKit().id),
       gradeFor(),
       _art.look ?? _art.props,
     );

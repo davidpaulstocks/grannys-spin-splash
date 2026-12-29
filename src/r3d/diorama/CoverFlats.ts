@@ -11,7 +11,7 @@ import { mulTint, stageLight } from '../light/lightRules';
 import { swapCoverTexture } from '../look/ground/coverBake';
 import { groundOn } from '../look/ground/ground.data';
 import { MID } from '../project';
-import { DIORAMA_PLACE } from './diorama.data';
+import { activeKit } from '../worlds/stageKit';
 import { noteCovers } from './coverSpots';
 import { coverBoard } from './cover/CoverState';
 import { COVER_ART, COVER_DEPTH, COVER_PICS, RUSTLE, type CoverId } from './occluder.data';
@@ -64,7 +64,7 @@ export class CoverFlats {
       const [x, y, w, h] = COVER_PICS[id].box;
       if (!tex.has(id)) tex.add(id, 0, x, y, w, h);
       const img = s.add.image(0, 0, KEY, id).setOrigin(0.5, 1).setDepth(COVER_DEPTH).setAlpha(0);
-      img.setTint(mulTint(stageLight(DIORAMA_PLACE).sun));
+      img.setTint(mulTint(stageLight(activeKit().id).sun));
       s.tweens.add({ targets: img, alpha: 1, duration: 260 });
       this._flats.push({ img, id, ms: RUSTLE.ms, force: 0 });
     }

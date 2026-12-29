@@ -2,26 +2,26 @@
 
 import { AIR } from './diorama.data';
 import { seenAt, standAt, type Stage, type Stand } from './dioramaRules';
-import { PROP_BOXES, PROPS_SIZE } from './propsAtlas.data';
-import { PROPS_TALL, PROPS_WIDE, type PropName } from './props.data';
+import { activeKit } from '../worlds/stageKit';
 import { Builder, WHITE, blob, hazeAt } from './stageBuilder';
 import { KIND } from './stageMaterial';
 
 /** A prop as it stands: its foot's middle and its real height. */
 export interface PropStanding extends Stand {
-  readonly prop: PropName;
+  readonly prop: string;
   readonly flip: boolean;
   readonly lit: number;
   readonly sway: number;
 }
 
 /** A stepping stone lies on the lawn rather than standing. */
-const isFlat = (p: PropName): boolean => p === 'stones';
+const isFlat = (p: string): boolean => activeKit().flatProps.includes(p);
 /** The inset that keeps a neighbour's colour out of a prop's edge pixels. */
 const INSET = 1;
 
 export function propPlaces(s: Stage, full: boolean): PropStanding[] {
-  return (s.tall ? PROPS_TALL : PROPS_WIDE)
+  const kit = activeKit();
+  return (s.tall ? kit.propsTall : kit.propsWide)
     .filter((p) => full || !p.extra)
     .map((p) => ({
       ...standAt(s, p),
@@ -34,12 +34,13 @@ export function propPlaces(s: Stage, full: boolean): PropStanding[] {
 
 /** One prop, standing (or lying) on the lawn. */
 export function drawProp(b: Builder, s: Stage, p: PropStanding): void {
-  const [bx, by, bw, bh] = PROP_BOXES[p.prop];
+  const { propBoxes, propsSize } = activeKit();
+  const [bx, by, bw, bh] = propBoxes[p.prop] ?? [0, 0, 1, 1];
   const w = (p.h * bw) / bh;
-  const u0 = (bx + INSET) / PROPS_SIZE.w;
-  const u1 = (bx + bw - INSET) / PROPS_SIZE.w;
-  const v0 = (by + INSET) / PROPS_SIZE.h;
-  const v1 = (by + bh - INSET) / PROPS_SIZE.h;
+  const u0 = (bx + INSET) / propsSize.w;
+  const u1 = (bx + bw - INSET) / propsSize.w;
+  const v0 = (by + INSET) / propsSize.h;
+  const v1 = (by + bh - INSET) / propsSize.h;
   const l = p.flip ? u1 : u0;
   const r = p.flip ? u0 : u1;
   const haze = hazeAt(s, p.z / s.d);
@@ -70,7 +71,7 @@ export function drawProp(b: Builder, s: Stage, p: PropStanding): void {
 /** The soft dark under a prop. */
 export function propShadow(b: Builder, s: Stage, p: PropStanding): void {
   if (isFlat(p.prop)) return;
-  const [, , bw, bh] = PROP_BOXES[p.prop];
+  const [, , bw, bh] = activeKit().propBoxes[p.prop] ?? [0, 0, 1, 1];
   const w = (p.h * bw) / bh;
   blob(
     b,
