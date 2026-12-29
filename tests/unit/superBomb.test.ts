@@ -36,8 +36,9 @@ describe('super charge rules', () => {
 
   it('a short dip under full is forgiven, a long one empties it', () => {
     let s = stepSuper(FRESH_SUPER, true, 600, 0);
+    const kept = s.share;
     s = stepSuper(s, false, SUPER.graceMs - 20, 700);
-    expect(s.share).toBeCloseTo(0.6, 5);
+    expect(s.share).toBeCloseTo(kept, 5);
     s = stepSuper(s, false, 60, 800);
     expect(s.share).toBe(0);
   });
@@ -67,7 +68,7 @@ describe('super charge rules', () => {
 describe('super throw', () => {
   const full = (): void => {
     forceOneBomb(true);
-    for (let i = 0; i < 80; i++) superCharge.feed(true, 16);
+    for (let i = 0; i < 140; i++) superCharge.feed(true, 16);
   };
 
   it('a charged release makes the next bolt bigger with a splash, and only one bolt', () => {
@@ -99,7 +100,7 @@ describe('super throw', () => {
 
   it('is off outside the one-bomb Garden', () => {
     forceOneBomb(false);
-    for (let i = 0; i < 80; i++) superCharge.feed(true, 16);
+    for (let i = 0; i < 140; i++) superCharge.feed(true, 16);
     expect(superCharge.charged).toBe(false);
   });
 

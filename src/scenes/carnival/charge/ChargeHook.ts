@@ -11,6 +11,7 @@ import Phaser from 'phaser';
 
 import { view } from '../../../utils/view';
 import type { CarnivalFire } from '../CarnivalFire';
+import { notePouch, pouchSeam } from '../bigcharge/pouchSeam';
 import { first10Live } from '../first10/first10State';
 import { BlastFx } from './BlastFx';
 import { ChargeAudio } from './chargeAudio';
@@ -65,6 +66,7 @@ export class ChargeHook {
 
   /** One held frame: the finger at `finger`, the pull past its minimum (`active`), the pouch at `pouch`. */
   feed(finger: Pt, active: boolean, pouch: Pt): void {
+    notePouch(pouch, this._scene.game.loop.frame);
     // One bomb a throw: a pull held is a pull, never a blast.
     if (!this._fx || oneBombNow()) return;
     const now = this._scene.time.now;
@@ -92,7 +94,7 @@ export class ChargeHook {
 
   /** The band and ring shake with the pressure: `p` moved by this frame's jitter. */
   shake(p: Pt): Pt {
-    const j = this._fx?.jitter;
+    const j = pouchSeam.jitter.x || pouchSeam.jitter.y ? pouchSeam.jitter : this._fx?.jitter;
     return j ? { x: p.x + j.x, y: p.y + j.y } : p;
   }
 
