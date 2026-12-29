@@ -7,10 +7,16 @@
 
 import { audioBus } from '../../../audio/AudioBus';
 import { audioOrchestra } from '../../../audio/AudioOrchestra';
+import { STINGER_TRIM } from '../../../audio/garden/garden.data';
+import { gardenSound } from '../../../audio/garden/gardenSound';
 import { waterSound } from '../../../audio/WaterSound';
 import { comboRun, finishStinger } from '../feel/feelSong';
 
 const BUS = 'setpiece';
+/** Where a moment's synth plays: the Garden's limiter when its sound is on, else the set-piece bus. */
+const outFor = (): AudioNode | null => gardenSound.momentOut() ?? audioBus.bus(BUS);
+/** The big ones dip the garden's ambience while they play. */
+const big = (): void => gardenSound.duck();
 
 function tone(
   type: OscillatorType,
@@ -22,8 +28,8 @@ function tone(
 ): void {
   if (!audioBus.ready) return;
   const ctx = audioBus.context;
-  const dest = audioBus.bus(BUS);
-  if (!ctx || !dest) return;
+  const dest = outFor();
+  if (!ctx || !dest || !gardenSound.admitVoice(len + at)) return;
   const t = ctx.currentTime + at;
   const g = ctx.createGain();
   g.gain.setValueAtTime(0, t);
@@ -42,8 +48,8 @@ function tone(
 function rush(len: number, gain: number): void {
   if (!audioBus.ready) return;
   const ctx = audioBus.context;
-  const dest = audioBus.bus(BUS);
-  if (!ctx || !dest) return;
+  const dest = outFor();
+  if (!ctx || !dest || !gardenSound.admitVoice(len)) return;
   const n = Math.floor(ctx.sampleRate * len);
   const buf = ctx.createBuffer(1, n, ctx.sampleRate);
   const d = buf.getChannelData(0);
@@ -69,13 +75,17 @@ export const momentSound = {
   /** The band's chime climbs its home chord: `notes` of it. */
   bells: (notes: number, gain: number): void => comboRun(notes, gain),
   /** A soft low boom under a big hit. */
-  boom: (gain = 0.16): void => tone('sine', 150, 42, 0, 0.42, gain),
+  boom: (gain = 0.16): void => {
+    big();
+    tone('sine', 150, 42, 0, 0.42, gain * STINGER_TRIM.boom);
+  },
   firstPop(): void {
     tone('sine', 190, 60, 0, 0.3, 0.16);
     waterSound.impact('metal', 0, 0.35);
   },
   rainbow(notes: number): void {
-    rush(0.95, 0.12);
+    big();
+    rush(0.95, 0.12 * STINGER_TRIM.rainbow);
     finishStinger();
     comboRun(notes, 0.34);
   },
@@ -84,8 +94,9 @@ export const momentSound = {
     for (let i = 0; i < 4; i++) tone('square', 300 + i * 60, 260, i * 0.05, 0.05, 0.02);
   },
   lockSpring(notes: number, gain: number): void {
+    big();
     waterSound.impact('metal', 0, 1);
-    tone('sine', 150, 40, 0, 0.5, 0.18);
+    tone('sine', 150, 40, 0, 0.5, 0.18 * STINGER_TRIM.lockSpring);
     tone('triangle', 620, 1500, 0.02, 0.14, 0.06);
     audioOrchestra.guestNote('crash', null, 0.3);
     comboRun(notes, gain);
@@ -97,13 +108,15 @@ export const momentSound = {
     for (let i = 0; i < 5; i++) tone('triangle', 210 + (i % 2) * 70, 160, i * 0.06, 0.06, 0.06);
   },
   jackpot(): void {
-    tone('sine', 140, 40, 0, 0.55, 0.18);
+    big();
+    tone('sine', 140, 40, 0, 0.55, 0.18 * STINGER_TRIM.jackpot);
     audioOrchestra.guestNote('crash', null, 0.34);
     finishStinger();
     comboRun(6, 0.38);
   },
   landing(): void {
-    tone('sine', 110, 34, 0, 0.6, 0.22);
+    big();
+    tone('sine', 110, 34, 0, 0.6, 0.22 * STINGER_TRIM.landing);
     audioOrchestra.guestNote('bass_drum', null, 0.5);
   },
   firework(r: number): void {

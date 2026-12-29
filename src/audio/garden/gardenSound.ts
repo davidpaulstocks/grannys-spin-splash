@@ -1,0 +1,190 @@
+/**
+ * The Garden's extra sound, as one facade the game calls with one-line hooks (docs/GARDEN_SOUND_2026-12-29.md):
+ * the ambience bed, a whoosh for each throw, depth-aware impacts (a far bomb is softer, duller and wetter,
+ * the back line's splash a thump), each creature's own pop, and the limiter and voice budget the big
+ * moments' synth passes through. Does nothing outside the Garden, with the kill switch off
+ * (`GARDEN_SOUND_ON`, `?sound=0`), before sound may start, or while muted.
+ */
+
+import { LOW_POWER } from '../../config';
+import { pageSearch } from '../../systems/testSave';
+import { audioBus } from '../AudioBus';
+import { HIT_BUS } from '../hits/hitVoices.data';
+import { AmbienceBed } from './AmbienceBed';
+import {
+  BUS_LEVEL,
+  DEPTH_MIX,
+  GARDEN_BUS,
+  GARDEN_SOUND_ON,
+  GARDEN_SOUND_PLACE,
+  LIMITER,
+  MOMENT_DUCK_MS,
+  VOICE_CAP,
+  VOICE_CAP_LOW_POWER,
+} from './garden.data';
+import {
+  cricketShare,
+  creatureVoiceOf,
+  depthMix,
+  LandingQueue,
+  soundSwitchedOff,
+  VoiceBudget,
+  whooshFor,
+  type ArcBand,
+} from './gardenRules';
+import { makeTail, playCreature, playThump, playWhoosh } from './gardenVoices';
+
+const AMBIENCE_TICK_MS = 4000;
+const AMBIENCE_AHEAD_S = 10;
+
+/** Where a hit is sent: through the far chain (`dest`), at `level`; `done` plays its extras. */
+export interface HitRoute {
+  readonly dest: AudioNode;
+  readonly level: number;
+  readonly done: () => void;
+}
+
+interface Graph {
+  readonly ctx: AudioContext;
+  /** One-shots enter here: a limiter in front of the garden bus. */
+  readonly oneShots: AudioNode;
+  /** Far hits enter here (a low-pass whose cutoff is set per hit), and a send to the tail. */
+  readonly farIn: BiquadFilterNode;
+  readonly wet: GainNode;
+}
+
+class GardenSound {
+  private _graph: Graph | null = null;
+  private _bed: AmbienceBed | null = null;
+  private _timer: ReturnType<typeof setInterval> | null = null;
+  private _on = false;
+  private _hits = 0;
+  private readonly _landings = new LandingQueue();
+  private readonly _budget = new VoiceBudget(LOW_POWER ? VOICE_CAP_LOW_POWER : VOICE_CAP);
+
+  /** Whether the Garden's sound is wanted in `placeId` at all. */
+  enabled(placeId: string): boolean {
+    return GARDEN_SOUND_ON && placeId === GARDEN_SOUND_PLACE && !soundSwitchedOff(pageSearch());
+  }
+
+  get active(): boolean {
+    return this._on;
+  }
+
+  /** The world opens: the bed fades in (it only sounds once the browser lets sound start, from the first press). */
+  start(placeId: string): void {
+    this.stop();
+    if (!this.enabled(placeId)) return;
+    this._on = true;
+    this._hits = 0;
+    this._budget.reset();
+    const g = this._graphFor();
+    if (!g) return;
+    this._bed = new AmbienceBed(g.ctx, audioBus.bus(GARDEN_BUS) ?? g.oneShots);
+    this._bed.fadeIn(g.ctx.currentTime);
+    const tick = (): void => this._bed?.scheduleUntil(g.ctx.currentTime + AMBIENCE_AHEAD_S);
+    tick();
+    this._timer = setInterval(tick, AMBIENCE_TICK_MS);
+  }
+
+  stop(): void {
+    this._on = false;
+    if (this._timer !== null) clearInterval(this._timer);
+    this._timer = null;
+    this._bed?.stop();
+    this._bed = null;
+  }
+
+  /** A bomb has been thrown: its whoosh, and where it will land. `flightS` is its flight; `power` the pull (null for a tap). */
+  thrown(band: ArcBand, u: number, power: number | null, flightS: number): void {
+    const g = this._ready();
+    if (!g) return;
+    const w = whooshFor(band, flightS, power);
+    const t = g.ctx.currentTime;
+    this._landings.push(u, t + flightS);
+    if (this._budget.admit(t, w.lenS, 1)) playWhoosh(g.ctx, g.oneShots, t, w);
+  }
+
+  /** A splash is about to play: how to route it by how deep it landed (null: leave it be). Counts it for the crickets. */
+  route(): HitRoute | null {
+    const g = this._ready();
+    if (!g) return null;
+    this._hits++;
+    this._bed?.setCrickets(cricketShare(this._hits), g.ctx.currentTime);
+    const u = this._landings.take(g.ctx.currentTime);
+    if (u === null) return null;
+    const mix = depthMix(u);
+    if (!mix.far) return null;
+    const t = g.ctx.currentTime;
+    g.farIn.frequency.setValueAtTime(mix.lowpassHz, t);
+    g.wet.gain.setValueAtTime(mix.wet, t);
+    return {
+      dest: g.farIn,
+      level: mix.gain,
+      done: () => {
+        if (mix.thump && this._budget.admit(t, DEPTH_MIX.thump.lenS, 3))
+          playThump(g.ctx, g.oneShots, t + 0.01);
+      },
+    };
+  }
+
+  /** A creature was splashed: its own pop, if it has one. */
+  creature(id: string, pitch = 1): void {
+    const v = creatureVoiceOf(id);
+    const g = this._ready();
+    if (!v || !g) return;
+    const t = g.ctx.currentTime;
+    if (this._budget.admit(t, 0.3, 2)) playCreature(g.ctx, g.oneShots, t + 0.005, v, pitch);
+  }
+
+  /** A big moment plays: the bed ducks under it. */
+  duck(ms = MOMENT_DUCK_MS): void {
+    const g = this._ready();
+    if (g) this._bed?.duck(g.ctx.currentTime, ms / 1000);
+  }
+
+  /** Where the moments' synth plays (the limiter in front of the garden bus), or null when the Garden's sound is off. */
+  momentOut(): AudioNode | null {
+    return this._ready()?.oneShots ?? null;
+  }
+
+  /** May a moment voice of `lenS` seconds start now (the cap; louder `priority` sounds displace quiet ones)? */
+  admitVoice(lenS: number, priority = 2): boolean {
+    const g = this._ready();
+    return g ? this._budget.admit(g.ctx.currentTime, lenS, priority) : true;
+  }
+
+  private _ready(): Graph | null {
+    if (!this._on || !audioBus.ready) return null;
+    return this._graphFor();
+  }
+
+  private _graphFor(): Graph | null {
+    const ctx = audioBus.context;
+    const bus = audioBus.bus(GARDEN_BUS);
+    const hit = audioBus.bus(HIT_BUS);
+    if (!ctx || !bus || !hit) return null;
+    if (this._graph?.ctx === ctx) return this._graph;
+    bus.gain.value = BUS_LEVEL;
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = LIMITER.threshold;
+    comp.knee.value = LIMITER.knee;
+    comp.ratio.value = LIMITER.ratio;
+    comp.attack.value = LIMITER.attackS;
+    comp.release.value = LIMITER.releaseS;
+    comp.connect(bus);
+    const farIn = ctx.createBiquadFilter();
+    farIn.type = 'lowpass';
+    farIn.frequency.value = DEPTH_MIX.nearHz;
+    const wet = ctx.createGain();
+    wet.gain.value = 0;
+    const verb = ctx.createConvolver();
+    verb.buffer = makeTail(ctx, DEPTH_MIX.tailS);
+    farIn.connect(hit);
+    farIn.connect(wet).connect(verb).connect(hit);
+    this._graph = { ctx, oneShots: comp, farIn, wet };
+    return this._graph;
+  }
+}
+
+export const gardenSound = new GardenSound();

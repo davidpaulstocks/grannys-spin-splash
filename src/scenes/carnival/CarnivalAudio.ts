@@ -10,6 +10,7 @@
 import { audioBus } from '../../audio/AudioBus';
 import { audioOrchestra, BAND_BUS } from '../../audio/AudioOrchestra';
 import { HitVoicePlayer } from '../../audio/hits/HitVoicePlayer';
+import { gardenSound } from '../../audio/garden/gardenSound';
 import { HIT_GATE } from '../../audio/hits/hitVoices.data';
 import { HUM_INSTRUMENT } from '../../audio/orchestra/HumDirector';
 import { sampleBank } from '../../audio/orchestra/SampleBank';
@@ -97,6 +98,7 @@ export class CarnivalAudio {
     if (import.meta.env.DEV || TEST_LINKS_ENABLED)
       void import('./music/musicDebug').then((m) => m.installMusicDebug(this._music));
     this._on = true;
+    gardenSound.start(worldId);
     // Seating the band (voices, effects) is several ms: done in the task after the world's build, not in it.
     this._starting = setTimeout(() => {
       this._starting = null;
@@ -125,6 +127,7 @@ export class CarnivalAudio {
     const material = source === GENERIC ? 'plain' : voiceFor(source);
     if (!this.splashOn(material, source.size, x, width, feel, note))
       waterSound.splash(panOf(x, width));
+    gardenSound.creature(source.id);
   }
 
   /** A splash on a target of the wave (a singer plays its own seat). */
@@ -158,7 +161,10 @@ export class CarnivalAudio {
       ...feel,
       ...(note === null ? {} : { note }),
     };
-    return hitVoices.play(planHit(ask), panOf(x, width));
+    const route = gardenSound.route();
+    const played = hitVoices.play(planHit(ask), panOf(x, width), route ?? undefined);
+    if (played) route?.done();
+    return played;
   }
 
   /** The launcher in Granny's hands changed: `power` 0 (the starter) to 1 (the ladder's top). */
@@ -241,6 +247,7 @@ export class CarnivalAudio {
   stop(): void {
     const won = this._music.won;
     this._on = false;
+    gardenSound.stop();
     if (this._starting !== null) clearTimeout(this._starting);
     this._starting = null;
     this._music.stop();
