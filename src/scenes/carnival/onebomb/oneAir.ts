@@ -16,6 +16,8 @@ import {
 import type { LauncherId } from '../launchers/launcher.types';
 import { ONE, ONE_MISS } from './onebomb.data';
 import { oneBombNow } from './onebombRules';
+import { arcOnce } from '../freeaim/arcRules';
+import { paceFor } from '../freeaim/slowmoRules';
 import { paceAt } from './weightRules';
 
 /** The scene's bolts, while a scene plays one bomb a throw. */
@@ -61,7 +63,17 @@ export function oneStep(
   if (!oneBombNow()) return;
   // A throw at nothing ends where the ring lies, no further on.
   if (c.id === null && c.flown === 0) b.left = c.first;
-  b.speed = c.speed * paceAt(c.flown / Math.max(1, meet));
+  const left = Math.max(0, meet - c.flown);
+  const rate = BOLT_SPEED * c.speed;
+  b.speed =
+    c.speed *
+    paceFor(
+      c.id,
+      !!end?.meets,
+      (left / rate) * 1000,
+      (meet / rate) * 1000,
+      paceAt(c.flown / Math.max(1, meet)),
+    );
   c.endY = end?.meets ? end.y : b.y + Math.sin(b.angle) * Math.max(0, meet - c.flown);
   const by = dt / ONE_MISS.leanS;
   c.lean = unit((c.lean ?? (end ? 0 : 1)) + (end?.meets ? -by : by));
@@ -90,8 +102,8 @@ export function landLift(
   place: Pick<DepthPlace, 'span' | 'lawn'>,
 ): number {
   const lean = f.chase?.lean ?? 0;
-  if (lean <= 0 || !oneBombNow()) return up;
-  return up - dropTo(f.chase?.endY ?? b.y, place) * lean * p * p;
+  if (lean <= 0 || !oneBombNow()) return arcOnce(f, up);
+  return arcOnce(f, up - dropTo(f.chase?.endY ?? b.y, place) * lean * p * p);
 }
 
 /** The previewed arc of a throw at nothing comes down on the lawn too, in the ring. */

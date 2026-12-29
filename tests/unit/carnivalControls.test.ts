@@ -1,4 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+// These pin the legacy assist rules; free aim (the default) has its own tests in freeaim.test.ts.
+vi.mock('../../src/scenes/carnival/freeaim/freeaim.data', async (orig) => ({
+  ...(await orig<typeof import('../../src/scenes/carnival/freeaim/freeaim.data')>()),
+  FREEAIM_ON: false,
+  FIXES_ON: false,
+}));
 
 import { cageAssist } from '../../src/scenes/carnival/cageRules';
 import { assistedAim } from '../../src/scenes/carnival/powerRules';

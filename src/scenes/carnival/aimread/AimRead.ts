@@ -10,6 +10,7 @@ import Phaser from 'phaser';
 import { LOW_POWER } from '../../../config';
 import { BAKED_SCALE, bakeGraphics } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
+import { blockedAt } from '../peek/coverFeedback';
 import type { Landing } from '../depthfire/DepthFire';
 import { lawnY, type Lawn } from '../depthfire/depthFireRules';
 import { cueState, fadeStep, markHalf } from '../depthcue/cueRules';
@@ -74,7 +75,7 @@ export class AimRead {
     if (!at || this._share <= 0) return this._hide();
     const power = this._power();
     const state = cueState(at.locked, power);
-    const tint = heatHook.colour ?? TINT[state];
+    const tint = blockedAt(at.x, at.y) ? COLOUR.softSlate : (heatHook.colour ?? TINT[state]);
     const w = LOW_POWER ? 0 : Math.sin((Math.PI * 2 * now) / AIMREAD.breathMs);
     const half = ringHalf(at.splash, at.u);
     const a = AIMREAD.alpha * this._share;

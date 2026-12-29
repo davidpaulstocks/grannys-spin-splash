@@ -3,6 +3,8 @@
 import type { PullLimits } from '../controls/pullMap';
 import { BOTTOM_SAFE } from './bottomSafe.data';
 import { TOUCH_ROOM } from '../pullfeel/pullfeel.data';
+import { REACH } from '../freeaim/freeaim.data';
+import { fingerFullPull, fixesOn } from '../freeaim/freeaimRules';
 
 /**
  * The limits for a finger pressed at `anchorY` with the view `bottom` below it and `side` its shorter side. A press with room for the
@@ -19,14 +21,16 @@ export function touchEdgeLimits(
   if (!on) return limits;
   const room = Math.max(BOTTOM_SAFE.shortestFullPx, bottom - BOTTOM_SAFE.edgePadPx - anchorY);
   if (room >= limits.fullPx) return limits;
-  const fullPx = Math.min(
-    limits.fullPx,
-    Math.min(room * TOUCH_ROOM.maxRoomMul, Math.max(room, side * TOUCH_ROOM.minFullFrac)),
-  );
+  const fullPx = fixesOn()
+    ? fingerFullPull(room, side, limits.fullPx)
+    : Math.min(
+        limits.fullPx,
+        Math.min(room * TOUCH_ROOM.maxRoomMul, Math.max(room, side * TOUCH_ROOM.minFullFrac)),
+      );
   return {
     minPx: Math.min(limits.minPx, fullPx * BOTTOM_SAFE.deadShare),
     fullPx,
-    curve: TOUCH_ROOM.curve,
+    curve: fixesOn() ? REACH.touchCurve : TOUCH_ROOM.curve,
   };
 }
 
@@ -38,16 +42,18 @@ export function touchBandLimits(
   on: boolean = TOUCH_ROOM.on,
 ): PullLimits {
   if (!on || limits.fullPx >= fullAsked) return limits;
-  const fullPx = Math.min(
-    fullAsked,
-    Math.min(
-      limits.fullPx * TOUCH_ROOM.maxRoomMul,
-      Math.max(limits.fullPx, side * TOUCH_ROOM.minFullFrac),
-    ),
-  );
+  const fullPx = fixesOn()
+    ? fingerFullPull(limits.fullPx, side, fullAsked)
+    : Math.min(
+        fullAsked,
+        Math.min(
+          limits.fullPx * TOUCH_ROOM.maxRoomMul,
+          Math.max(limits.fullPx, side * TOUCH_ROOM.minFullFrac),
+        ),
+      );
   return {
     minPx: Math.min(limits.minPx, fullPx * BOTTOM_SAFE.deadShare),
     fullPx,
-    curve: TOUCH_ROOM.curve,
+    curve: fixesOn() ? REACH.touchCurve : TOUCH_ROOM.curve,
   };
 }

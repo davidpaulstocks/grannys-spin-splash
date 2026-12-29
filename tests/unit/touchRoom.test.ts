@@ -1,4 +1,11 @@
-import { describe, expect, it, afterEach } from 'vitest';
+import { describe, expect, it, afterEach, vi } from 'vitest';
+
+// These pin the legacy assist rules; free aim (the default) has its own tests in freeaim.test.ts.
+vi.mock('../../src/scenes/carnival/freeaim/freeaim.data', async (orig) => ({
+  ...(await orig<typeof import('../../src/scenes/carnival/freeaim/freeaim.data')>()),
+  FREEAIM_ON: false,
+  FIXES_ON: false,
+}));
 import { pullFrom } from '../../src/scenes/carnival/controls/slingRules';
 import { pullLimits } from '../../src/scenes/carnival/controls/pullMap';
 import { edgeLimits } from '../../src/scenes/carnival/bottomsafe/bottomSafeRules';

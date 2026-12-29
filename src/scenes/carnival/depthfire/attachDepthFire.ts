@@ -37,6 +37,7 @@ import { aimReadOn } from '../aimread/aimReadRules';
 import { feelState } from '../pullfeel/depthFeelHook';
 import { pullFeelOn } from '../pullfeel/pullFeelRules';
 import { attachMeter } from '../powermeter/attachMeter';
+import { attachFreeAim } from '../freeaim/attachFreeAim';
 
 /** The scene's own fields this reads (protected there). */
 interface Probe {
@@ -86,6 +87,7 @@ export function attachDepthFire(scene: Phaser.Scene): void {
   feelState.on = false;
   const p = scene as unknown as Probe;
   const place = p._placeId ?? DEPTHFIRE_PLACE;
+  attachFreeAim(p._fire, (f) => scene.events.once(Phaser.Scenes.Events.SHUTDOWN, f));
   if (!DEPTHFIRE_ON || place !== DEPTHFIRE_PLACE || !(depthFireOn() || calmFor(place))) return;
   if (depthFireOn()) depthFireStarted();
   let stage = onStage();
@@ -149,6 +151,7 @@ export function attachDepthFire(scene: Phaser.Scene): void {
     feelState.on = false;
     feelState.place = null;
   });
+  setDebugHook('__depthFireLive', () => live);
   setDebugHook('__depthFireDebug', () => ({
     ...live.place,
     stage,

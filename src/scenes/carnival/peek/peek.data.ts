@@ -33,3 +33,14 @@ export const HEDGE = {
   tall: { id: 'hedge', x: -0.12, z: -0.34, h: 0.1 },
   wide: { id: 'hedge', x: -0.14, z: -0.34, h: 0.2 },
 } as const;
+
+/**
+ * COVER FEEDBACK (the owner: a creature behind a tree or bush is not hit, and nothing says why). The rule the code has always had:
+ * a creature behind leaves is untouchable until it steps out, and a bomb on the leaves only shakes them. Now the leaves say so:
+ * a harder shake, a burst of drops and a knock when a bomb lands on them, a "Hiding!" mark while somebody is behind them, and the
+ * aim's ring turns grey over leaves with a creature behind. false, or `?cover=0` in a test build, is the old quiet shake.
+ */
+export const COVER_FEEDBACK_ON = true;
+export const COVER_PARAM = 'cover';
+/** How hard a bomb on hiding leaves shakes them (a miss on empty leaves is 1.2), how many drops it throws, and how long between "Hiding!" marks on one cover, ms. */
+export const COVER_HIT = { shake: 2.2, drops: 14, markGapMs: 3500 } as const;

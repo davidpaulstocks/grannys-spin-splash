@@ -10,10 +10,12 @@ import { view } from '../../../utils/view';
 import type { CarnivalFx } from '../CarnivalFx';
 import type { CarnivalTarget } from '../CarnivalTarget';
 import { BOLT_OVERSHOOT } from '../carnival.data';
+import { COVER_HIT } from './peek.data';
 import type { Bolt } from '../controls/fire.types';
 import { depthFire } from '../depthfire/DepthFire';
 import { isFrozen, setHide, setPosted } from '../launchers/payloads/creatureHold';
 import { leavesOver } from '../onebomb/veil';
+import { coverFeedbackOn, setHiding } from './coverFeedback';
 import { hideable } from './hideable';
 import {
   canHit,
@@ -50,6 +52,7 @@ export class PeekDirector {
   private readonly _all = new Map<CarnivalTarget, Player>();
   private readonly _asked = new WeakSet<CarnivalTarget>();
   private readonly _wet = new WeakSet<Bolt>();
+  private readonly _marked = new Map<string, number>();
   private _covers: readonly Cover[] = [];
   /** For the read-out: how many played, came out, slipped away, bombs on empty leaves, and every turn in the open. */
   private readonly _log = { played: 0, out: 0, gone: 0, plops: 0, windows: [] as number[] };
@@ -85,6 +88,11 @@ export class PeekDirector {
       if (inRound > 0 && t.m.age < NEW_S && hideable(t)) this._ask(t, inRound);
     }
     for (const [t, o] of this._all) this._play(t, o, dt);
+    setHiding(
+      [...this._all.values()]
+        .filter((o) => o.p.phase === 'hidden' || o.p.phase === 'tell' || o.p.phase === 'duck')
+        .map((o) => o.at),
+    );
   }
 
   private _taken(but?: CarnivalTarget): Set<string> {
@@ -215,10 +223,28 @@ export class PeekDirector {
       this._wet.add(b);
       b.left = Math.min(b.left, 1);
       this._log.plops++;
-      this._flats.rustle(c.id, 1.2);
-      fx?.splash(b.x, b.y, DROPS * 2, 0.8);
+      const blocked = coverFeedbackOn() && this._hidingAt(c.id);
+      this._flats.rustle(c.id, blocked ? COVER_HIT.shake : 1.2);
+      fx?.splash(b.x, b.y, blocked ? COVER_HIT.drops : DROPS * 2, blocked ? 1.2 : 0.8);
+      if (blocked) this._mark(c, fx);
       gardenSound.plop();
     }
+  }
+
+  private _hidingAt(id: string): boolean {
+    for (const o of this._all.values())
+      if (o.at === id && (o.p.phase === 'hidden' || o.p.phase === 'tell' || o.p.phase === 'duck'))
+        return true;
+    return false;
+  }
+
+  /** The leaves took the hit: a knock, and a word that somebody is hiding there (not again for a while). */
+  private _mark(c: Cover, fx: CarnivalFx | undefined): void {
+    const now = performance.now();
+    if (now - (this._marked.get(c.id) ?? -1e9) < COVER_HIT.markGapMs) return;
+    this._marked.set(c.id, now);
+    fx?.float(MID.x + c.x, MID.y + c.y - c.ry, 'Hiding!', '#F5F2E8', false);
+    gardenSound.plop();
   }
 
   destroy(): void {
