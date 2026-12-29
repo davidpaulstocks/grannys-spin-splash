@@ -7,6 +7,7 @@ import { BAKED_SCALE, bakeGraphics } from '../../utils/bake';
 import { loadPictures } from '../../utils/onDemandArt';
 import { view } from '../../utils/view';
 import { MID } from '../project';
+import { coverBoard } from './cover/CoverState';
 import { COVER_ART, COVER_DEPTH, COVER_PICS, RUSTLE, type CoverId } from './occluder.data';
 import type { Cover } from './occluderRules';
 
@@ -35,6 +36,7 @@ export class CoverFlats {
   private _clock = 0;
 
   constructor(private readonly _scene: Phaser.Scene) {
+    coverBoard.flats = this;
     loadPictures(_scene, [{ key: KEY, path: COVER_ART }], () => this._put());
   }
 
@@ -127,6 +129,7 @@ export class CoverFlats {
 
   destroy(): void {
     this._over = true;
+    if (coverBoard.flats === this) Object.assign(coverBoard, { flats: null, covers: [] });
     for (const f of this._flats) f.img.destroy();
     for (const l of this._leaves) l.img.destroy();
     this._flats = [];

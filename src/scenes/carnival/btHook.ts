@@ -25,6 +25,7 @@ import { attachSurprise } from './surprise/attachSurprise';
 import { attachEarned } from './earned/attachEarned';
 import { attachDepth } from './depth/attachDepth';
 import { attachDepthFire } from './depthfire/attachDepthFire';
+import { attachClarity } from './clarity/attachClarity';
 import { attachHudLean } from './hud/attachHudLean';
 import { attachMoments } from './moments/attachMoments';
 
@@ -83,6 +84,7 @@ export function attachBreakthrough(scene: Phaser.Scene): BreakthroughSession {
   attachEarned(scene);
   attachDepth(scene);
   attachDepthFire(scene);
+  attachClarity(scene);
   attachHudLean(scene);
   attachMoments(scene);
   return session;

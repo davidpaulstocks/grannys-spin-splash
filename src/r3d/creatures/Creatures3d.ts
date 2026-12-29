@@ -10,6 +10,7 @@ import Phaser from 'phaser';
 import type { Scene, WebGLRenderer } from 'three';
 
 import type { TargetField } from '../../scenes/carnival/TargetField';
+import { worldPictures } from '../../scenes/carnival/clarity/inWorld';
 import { bodyLook } from '../../scenes/carnival/depth/depthRules';
 import { view } from '../../utils/view';
 import { MID } from '../project';
@@ -161,7 +162,7 @@ export class Creatures3d {
   /** The lights under the field, behind everyone. */
   private _under(glows: readonly Img[], eye: Eye, last: Slot | undefined): void {
     if (!last) return;
-    for (const g of glows) {
+    for (const g of [...worldPictures(), ...glows]) {
       this._lay(g, eye, last, g.x, g.y, 1);
       this._mine.push(g);
     }

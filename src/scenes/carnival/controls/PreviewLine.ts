@@ -22,6 +22,7 @@ import { LockOn } from './lock/LockOn';
 import type { LockTarget } from './lock/lockRules';
 import { beadsAlong } from './previewRules';
 import type { Pt } from './slingRules';
+import { previewShare } from '../clarity/previewFade';
 import { powerAim } from '../unlock/powerAim';
 
 export const RING_KEY = 'ctl-end';
@@ -143,7 +144,7 @@ export class PreviewLine {
         .setVisible(true)
         .setPosition(p.x, p.y)
         .setTint(hot ? mixColour(0xffffff, COLOUR.sunnyGold, 0.35 + 0.65 * f) : 0xffffff)
-        .setAlpha(b.alpha * strength);
+        .setAlpha(b.alpha * strength * previewShare(f));
     });
   }
 

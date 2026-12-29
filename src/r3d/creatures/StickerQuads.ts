@@ -94,6 +94,10 @@ export class StickerQuads {
       t.needsUpdate = true;
       this._maps.set(source, t);
     }
+    // A canvas painted again says so with a new stamp.
+    const { stamp } = source as { stamp?: number };
+    if (t.userData.stamp !== stamp) t.needsUpdate = true;
+    t.userData.stamp = stamp;
     return t;
   }
 
