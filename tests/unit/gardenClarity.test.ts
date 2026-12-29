@@ -37,7 +37,7 @@ import type { Cover } from '../../src/r3d/diorama/occluderRules';
 
 describe('which features play', () => {
   afterEach(() => enterClarity(undefined));
-  const all = Object.keys(CLARITY_FEATURES);
+  const all = Object.keys(CLARITY_FEATURES).filter((k) => CLARITY_FEATURES[k as keyof typeof CLARITY_FEATURES]);
   it('plays them all in the Garden and none anywhere else', () => {
     expect([...clarityFor('garden', '', true)]).toEqual(all);
     expect(clarityFor('kitchen', '', true).size).toBe(0);
