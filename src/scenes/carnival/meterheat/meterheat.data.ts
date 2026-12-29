@@ -5,22 +5,29 @@ export const METERHEAT_ON = true;
 export const METERHEAT_PARAM = 'meterheat';
 
 export const HEAT = {
-  keys: { bubble: 'mh_bubble', steam: 'mh_steam', puddle: 'dc_mark_heat' },
+  keys: {
+    bubble: 'mh_bubble',
+    steam: 'mh_steam',
+    puddle: 'dc_mark_heat',
+    lock: 'dc_mark_heat_lock',
+  },
   /** The colour at the bar's foot, at each of the first two row ticks, at the third (the top) and at a full pull. */
   cool: 0x4fc3f7,
   warm: 0xffe066,
   hot: 0xff8a3d,
   red: 0xff3b30,
   /** A full pull flickers between these two (boiling) this many times a second. */
-  boilA: 0xff4a2e,
-  boilB: 0xffd27a,
+  boilA: 0xff3b30,
+  boilB: 0xffb02e,
   boilHz: 5,
   /** Per stage (tepid, warm, hot, boiling): bubbles born a second, how fast they rise (px/s) and how big they are (share of the baked size). */
   bubblesPerS: [1.5, 4, 8, 16],
   riseSpeed: [38, 66, 105, 160],
   bubbleSize: [0.7, 0.8, 0.95, 1.1],
-  /** The most bubbles alive at once, and the baked bubble's half size, px. LOW_POWER draws none. */
+  /** The most bubbles alive at once, and the baked bubble's half size, px. LOW_POWER draws `bubbleMaxLow`. */
   bubbleMax: 8,
+  /** A slow device draws this few (a handful of images; the motion is a cue that is not colour). */
+  bubbleMaxLow: 3,
   bubblePx: 9,
   /** The steam wisp: from this stage up, it rises this far (px) above the liquid and fades; opacity per stage from the hot one. */
   steamFromStage: 2,

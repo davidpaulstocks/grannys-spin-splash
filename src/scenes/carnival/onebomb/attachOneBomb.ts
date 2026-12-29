@@ -19,6 +19,7 @@ import { recoilSeam } from './recoil';
 import { ReleasePush } from './ReleasePush';
 import { RowShadows } from './RowShadows';
 import { StreakCount } from './StreakCount';
+import { attachSuper } from '../superbomb/attachSuper';
 
 /** The scene's own piece this reads (protected there). */
 interface Probe {
@@ -61,6 +62,7 @@ export function attachOneBomb(scene: Phaser.Scene): void {
       gardenSound.landed(u, hit);
       down = { hit, x: b.x, row: live.shadow(b, 1)?.y ?? 0, of: rowAt(aimedY)?.y ?? null };
     };
+  attachSuper(scene, p, bolts);
   const after = (_t: number, dt: number): void => {
     let up = 0;
     for (const b of bolts()) {

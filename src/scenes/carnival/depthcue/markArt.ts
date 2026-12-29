@@ -6,6 +6,7 @@ import { bakeGraphicsRect } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
 import { CUE } from './depthcue.data';
 import { HEAT } from '../meterheat/meterheat.data';
+import { bakeReticle } from './reticleArt';
 import type { CueState } from './cueRules';
 
 const W = CUE.bakePx;
@@ -43,8 +44,8 @@ function bakePuddle(scene: Phaser.Scene, key: string, colour: number): void {
 /** Bakes every picture of the mark (asks are free once they exist). */
 export function bakeMark(scene: Phaser.Scene): void {
   (Object.keys(WASH) as CueState[]).forEach((s) => bakePuddle(scene, CUE.keys[s], WASH[s]));
-  // The same puddle with a pale wash, tinted per frame by the meter's heat.
-  bakePuddle(scene, HEAT.keys.puddle, 0xffffff);
+  // The crisp reticle, pale so the meter's heat tints it per frame.
+  bakeReticle(scene, HEAT.keys.puddle, HEAT.keys.lock);
   bakeGraphicsRect(scene, CUE.keys.inner, W, H + 4, (g) => {
     g.lineStyle(9 + CUE.inkPx * 2, COLOUR.ink, 0.7).strokeEllipse(0, 0, W * 2, H * 2);
     g.lineStyle(9, 0xffffff, 1).strokeEllipse(0, 0, W * 2, H * 2);

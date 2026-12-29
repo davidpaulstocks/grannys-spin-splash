@@ -1,6 +1,7 @@
 /** 'sling': press anywhere, drag back, release to fire along the opposite line (Angry Birds); the blaster's launcher decides what flies. */
 
 import { pouchWater } from '../onebomb/onebombRules';
+import { armed } from '../superbomb/superState';
 import type Phaser from 'phaser';
 
 import { playRelease } from '../juice/juiceAudio';
@@ -85,7 +86,7 @@ export class SlingControl implements Scheme {
       this._clear();
       // A pull throws once the pouch has refilled (never lost); a press that never became one is a quick lob.
       if (blast) this._launchFx(this.lastPlan?.angle ?? pull.angle, 1);
-      else if (pull.active) this._fire.reload.request(() => this._throw(pull), true);
+      else if (pull.active) this._fire.reload.request(armed(this._throw.bind(this), pull), true);
       else tapLob(this._fire, p.worldX, p.worldY, p.wasTouch);
       this._scene.input.emit('ctlrelease');
     };

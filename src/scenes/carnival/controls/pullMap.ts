@@ -2,6 +2,8 @@
 
 import { CTL } from './controls.data';
 import { feel } from '../pullfeel/depthFeelHook';
+import { coneFor } from '../aimcone/coneRules';
+import { view } from '../../../utils/view';
 import { PHONE_MAX_WIDTH, TOUCH_TRAVEL_SCALE } from '../pullfeel/pullfeel.data';
 
 export interface PullLimits {
@@ -28,11 +30,13 @@ export function pullLimits(w: number, h: number, scale = 1, touch = false): Pull
  * the shot on a curve, so fine control sits near straight-up and the widest angle needs the edge of
  * the pull circle.  The widest angle needs a full sideways drag.
  */
-export function shapedAngle(dx: number, fullPx: number): number {
+export function shapedAngle(dx: number, fullPx: number, portrait: boolean = view.portrait): number {
   const dead = fullPx * CTL.angleDeadFrac;
   const side = Math.max(0, Math.abs(dx) - dead) / Math.max(1, fullPx - dead);
-  const shaped = Math.pow(Math.min(1, side), CTL.angleCurve);
-  const dev = CTL.maxAngleRad * shaped;
+  // The aim cone: never nearer sideways than its edge, and an easier curve toward it.
+  const cone = coneFor(portrait);
+  const shaped = Math.pow(Math.min(1, side), cone?.curve ?? CTL.angleCurve);
+  const dev = (cone?.max ?? CTL.maxAngleRad) * shaped;
   return -Math.PI / 2 + Math.sign(dx) * dev;
 }
 

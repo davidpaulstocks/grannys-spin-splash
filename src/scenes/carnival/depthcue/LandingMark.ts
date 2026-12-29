@@ -78,7 +78,9 @@ export class LandingMark {
     const outer = (half / CUE.bakePx) * BAKED_SCALE * breath.outer * swell;
     const heat = heatHook.colour;
     this._puddle
-      .setTexture(heat === null ? CUE.keys[state] : HEAT.keys.puddle)
+      .setTexture(
+        heat === null ? CUE.keys[state] : state === 'hot' ? HEAT.keys.lock : HEAT.keys.puddle,
+      )
       .setTint(heat ?? 0xffffff)
       .setVisible(true)
       .setPosition(x, y)

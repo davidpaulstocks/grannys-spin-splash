@@ -47,10 +47,11 @@ export function bubblesBorn(
   carry: number,
   alive: number,
   still: boolean,
+  cap: number = HEAT.bubbleMax,
 ): { born: number; carry: number } {
   if (still) return { born: 0, carry: 0 };
   const owed = carry + ((HEAT.bubblesPerS[stage] ?? 0) * Math.max(0, dtMs)) / 1000;
-  const born = Math.max(0, Math.min(Math.floor(owed), HEAT.bubbleMax - alive));
+  const born = Math.max(0, Math.min(Math.floor(owed), cap - alive));
   return { born, carry: owed - Math.floor(owed) };
 }
 

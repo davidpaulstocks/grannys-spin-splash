@@ -38,8 +38,7 @@ export class HeatFx {
 
   constructor(scene: Phaser.Scene, depth: number) {
     bakeHeat(scene);
-    if (LOW_POWER) return;
-    for (let i = 0; i < HEAT.bubbleMax; i++) {
+    for (let i = 0; i < (LOW_POWER ? HEAT.bubbleMaxLow : HEAT.bubbleMax); i++) {
       const img = scene.add
         .image(0, 0, HEAT.keys.bubble)
         .setScale(BAKED_SCALE)
@@ -47,7 +46,7 @@ export class HeatFx {
         .setVisible(false);
       this._bubbles.push({ img, on: false, dx: 0, rise: 0, wob: 0 });
     }
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < (LOW_POWER ? 0 : 2); i++) {
       this._steam.push(
         scene.add
           .image(0, 0, HEAT.keys.steam)
@@ -59,10 +58,16 @@ export class HeatFx {
   }
 
   update(f: HeatFrame): void {
-    if (LOW_POWER) return;
     const height = Math.max(0, f.footY - f.topY);
     const alive = this._bubbles.filter((b) => b.on).length;
-    const born = bubblesBorn(f.stage, f.dtMs, this._carry, alive, height < 24);
+    const born = bubblesBorn(
+      f.stage,
+      f.dtMs,
+      this._carry,
+      alive,
+      height < 24,
+      this._bubbles.length,
+    );
     this._carry = born.carry;
     let spawn = born.born;
     const speed = HEAT.riseSpeed[f.stage] ?? 40;

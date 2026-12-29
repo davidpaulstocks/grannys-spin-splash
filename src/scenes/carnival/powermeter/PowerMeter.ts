@@ -28,6 +28,8 @@ import {
   sweetSpot,
 } from './meterRules';
 import { METER } from './powermeter.data';
+import { ChargeRing } from '../superbomb/ChargeRing';
+import { superCharge } from '../superbomb/superState';
 import { HeatBridge } from '../meterheat/HeatBridge';
 import { meterHeatOn } from '../meterheat/heatRules';
 
@@ -60,6 +62,7 @@ export class PowerMeter {
   private readonly _arrow: Phaser.GameObjects.Image;
   private readonly _all: Phaser.GameObjects.Image[];
   private readonly _heat: HeatBridge | null;
+  private readonly _ring: ChargeRing;
   private _share = 0;
   private _shown = 0;
   private _last = 0;
@@ -83,6 +86,7 @@ export class PowerMeter {
     private readonly _field: MeterField,
   ) {
     bakeMeter(_scene);
+    this._ring = new ChargeRing(_scene, METER.depth + 6);
     this._heat = meterHeatOn() ? new HeatBridge(_scene, METER.depth) : null;
     const k = this._keys;
     const add = (key: string, d: number): Phaser.GameObjects.Image =>
@@ -143,6 +147,8 @@ export class PowerMeter {
     }
     this._target = pulling ? fillShare(depthFor(this._live._power)) : 0;
     this._anchorX = null;
+    // A full pull held fills the charge ring; it is only ever fed from here.
+    superCharge.feed(pulling && isReady(this._live._power), dt);
     this._share = meterFade(this._share, pulling, dt);
     this._shown = levelStep(this._shown, this._target, dt);
     if (this._share <= 0) return this._hide();
@@ -248,10 +254,13 @@ export class PowerMeter {
     );
     place(this._knob, x + inward * (METER.widthPx / 2 + TICK_HALF.h + 22), at(level), a);
     this._knob.setScale(BAKED_SCALE * (ready ? beat : 1));
+    this._ring.show(this._knob.x, this._knob.y, superCharge.share, superCharge.charged, now, a);
     if (lit) this._knob.setTint(COLOUR.mintGreen);
     else this._knob.clearTint();
     // A full pull: the glow, and a short flash as it fills.
-    const glow = ready ? METER.haloAlpha * (0.75 + 0.25 * Math.sin(now / 90)) : 0;
+    const glow = ready
+      ? METER.haloAlpha * (0.75 + 0.25 * Math.sin(now / 90)) * (superCharge.charged ? 1.3 : 1)
+      : 0;
     if (heat) this._halo.setTint(heat.colour);
     this._halo
       .setVisible(glow > 0)
@@ -268,12 +277,14 @@ export class PowerMeter {
   private _hide(): void {
     for (const i of this._all) i.setVisible(false);
     this._heat?.hide();
+    this._ring.hide();
     this._readySince = -1;
     this._shown = 0;
   }
 
   destroy(): void {
     this._heat?.destroy();
+    this._ring.destroy();
     for (const i of this._all) i.destroy();
   }
 }

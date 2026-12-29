@@ -34,10 +34,13 @@ describe('shaped angle', () => {
   });
   it('is gentle near straight up and reaches the maximum only at the edge', () => {
     const at = (s: number): number => Math.abs(shapedAngle(s * full, full) - UP);
-    expect(at(0.25)).toBeLessThan(CTL.maxAngleRad * 0.15);
-    expect(at(0.5)).toBeLessThan(CTL.maxAngleRad * 0.4);
-    expect(at(1)).toBeCloseTo(CTL.maxAngleRad);
-    expect(at(0.9)).toBeLessThan(CTL.maxAngleRad);
+    // The widest turn is the aim cone's edge (docs/GARDEN_METERHEAT_2026-12-29.md), however far the drag goes.
+    const max = at(3);
+    expect(max).toBeLessThanOrEqual(CTL.maxAngleRad);
+    expect(at(0.25)).toBeLessThan(max * 0.15);
+    expect(at(0.5)).toBeLessThan(max * 0.4);
+    expect(at(1)).toBeCloseTo(max);
+    expect(at(0.9)).toBeLessThan(max);
   });
   it('is symmetric and monotonic', () => {
     expect(shapedAngle(-120, full) - UP).toBeCloseTo(-(shapedAngle(120, full) - UP));
