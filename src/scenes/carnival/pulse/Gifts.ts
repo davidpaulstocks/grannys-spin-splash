@@ -6,6 +6,8 @@
  * in `pulse.data.ts`.
  */
 
+import { giveGift } from '../onebomb/onePay';
+import { oneBombNow } from '../onebomb/onebombRules';
 import Phaser from 'phaser';
 
 import { lightFx } from '../../../systems/lightFx';
@@ -158,6 +160,7 @@ export class Gifts {
   thrown(ax: number, ay: number): void {
     if (!this._armed || activeGolden()?.frenzy.active) return;
     this._armed = false;
+    if (oneBombNow()) return giveGift();
     const p = this._p();
     const host = p.fire().host;
     const m = host.muzzle();

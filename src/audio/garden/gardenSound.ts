@@ -8,6 +8,9 @@
 
 import { LOW_POWER } from '../../config';
 import { pageSearch, TEST_LINKS_ENABLED } from '../../systems/testSave';
+import { RELEASE } from '../../scenes/carnival/onebomb/onebomb.weight.data';
+import { oneBombNow } from '../../scenes/carnival/onebomb/onebombRules';
+import { thumpFor, whooshPitch } from '../../scenes/carnival/onebomb/weightRules';
 import { audioBus } from '../AudioBus';
 import { HIT_BUS } from '../hits/hitVoices.data';
 import { AmbienceBed } from './AmbienceBed';
@@ -102,9 +105,13 @@ class GardenSound {
     const g = this._ready();
     if (!g) return;
     const w = whooshFor(band, flightS, power);
+    const one = oneBombNow() ? whooshPitch(power) : 1;
     const t = g.ctx.currentTime;
     this._landings.push(u, t + flightS);
-    if (this._budget.admit(t, w.lenS, 1)) playWhoosh(g.ctx, g.oneShots, t, w);
+    if (this._budget.admit(t, w.lenS, 1))
+      playWhoosh(g.ctx, g.oneShots, t, { ...w, f0: w.f0 * one, f1: w.f1 * one });
+    if (oneBombNow() && this._budget.admit(t, DEPTH_MIX.thump.lenS, 1))
+      playThump(g.ctx, g.oneShots, t, RELEASE.knock, RELEASE.knockPitch);
   }
 
   /** A splash is about to play: how to route it by how deep it landed (null: leave it be). Counts it for the crickets. */
@@ -137,6 +144,16 @@ class GardenSound {
     const t = g.ctx.currentTime;
     if (this._budget.admit(t, DEPTH_MIX.thump.lenS, 3))
       playThump(g.ctx, g.oneShots, t, FENCE_THUMP);
+  }
+
+  /** One bomb a throw comes down at depth `u`: a weighty thump, lower and softer far away. */
+  landed(u: number, hit: boolean): void {
+    const g = this._ready();
+    if (!g) return;
+    const t = g.ctx.currentTime;
+    const k = thumpFor(u, hit);
+    if (this._budget.admit(t, DEPTH_MIX.thump.lenS, 2))
+      playThump(g.ctx, g.oneShots, t, k.gain, k.pitch);
   }
 
   /** Water comes down on a bush with nobody out: a small plop. */

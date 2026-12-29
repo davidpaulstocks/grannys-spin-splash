@@ -1,5 +1,6 @@
 /** 'sling': press anywhere, drag back, release to fire along the opposite line (Angry Birds); the blaster's launcher decides what flies. */
 
+import { pouchWater } from '../onebomb/onebombRules';
 import type Phaser from 'phaser';
 
 import { playRelease } from '../juice/juiceAudio';
@@ -167,7 +168,7 @@ export class SlingControl implements Scheme {
     const tint = this._fire.bombTint;
     this._band.release(angle, tint, this._scene.time.now, back);
     // Thrown forward: the burst's 'back' is the way the bomb goes.
-    this._fire.water?.burst(m.x, m.y, angle + Math.PI, 0, tint, 0.5 + 0.5 * power, null);
+    pouchWater(this._fire)?.burst(m.x, m.y, angle + Math.PI, 0, tint, 0.5 + 0.5 * power, null);
     playRelease(power, this._fire.launcher.gunId);
     playEngineRelease(this._scene, this._fire.launcher.gunId, m, power, tint);
   }

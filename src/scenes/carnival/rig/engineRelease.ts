@@ -5,6 +5,7 @@
  * Phaser, so the sling's control can call it and still be unit-tested.
  */
 
+import { oneBombNow } from '../onebomb/onebombRules';
 import { lightFx } from '../../../systems/lightFx';
 import { view } from '../../../utils/view';
 import { engOn } from '../launchers/engArm';
@@ -49,6 +50,8 @@ export function playEngineRelease(
   power: number,
   tint: number,
 ): void {
+  // One bomb a throw: the band's twang and the recoil are the release, nothing bursts round the launcher.
+  if (oneBombNow()) return;
   const eng = engOn();
   const { engine, scale } = engineOf(gunId);
   if (!lightFx()) {

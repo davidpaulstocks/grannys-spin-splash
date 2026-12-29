@@ -4,6 +4,7 @@
  * and a camera nudge. A slow phone gets a smaller ring and no light. All pooled and baked.
  */
 
+import { oneBombNow } from '../onebomb/onebombRules';
 import Phaser from 'phaser';
 
 import { LOW_POWER } from '../../../config';
@@ -106,6 +107,8 @@ export class ImpactFx {
    * target in that direction, and a camera nudge.
    */
   hit(x: number, y: number, dx: number, dy: number, strength: number, tint: number): void {
+    // One bomb a throw: the bomb's own splash is the hit; no light, ring or spray over it.
+    if (oneBombNow()) return;
     this._light(x, y, LIGHT.hitPx * strength, this._lightTint(tint), false);
     const end = SHOCK.endScale * strength * (this._low ? SHOCK.lowRing : 1);
     this._start(
@@ -144,7 +147,7 @@ export class ImpactFx {
   /** A target `size` px across was finished at (x, y) with the chain at `chain` (`gold` for a bullseye): its light, sized to it, and a shockwave around it. */
   kill(x: number, y: number, size: number, chain: number, gold = false): void {
     const tint = gold ? SOAK_GOLD : IMPACT_TINT;
-    this._light(x, y, killGlowPx(size, chain), this._lightTint(tint), true);
+    if (!oneBombNow()) this._light(x, y, killGlowPx(size, chain), this._lightTint(tint), true);
     const end = ((size * LIGHT.ringShare) / (RING_R * 2)) * (this._low ? SHOCK.lowRing : 1);
     this._start(
       this._rings,

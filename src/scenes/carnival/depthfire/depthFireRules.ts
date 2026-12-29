@@ -24,6 +24,8 @@ export interface Pt {
 export interface DepthSpan {
   readonly nearY: number;
   readonly backY: number;
+  /** The sides a throw may not leave by, left and right (none: it may). */
+  readonly sides?: readonly [number, number];
 }
 /** The lawn's near edge and the fence's foot, screen y. */
 export interface Lawn {
@@ -55,7 +57,10 @@ export function depthAt(y: number, s: DepthSpan): number {
 export function backReach(origin: Pt, angle: number, s: DepthSpan): number {
   const deep = Math.max(0, origin.y - s.backY);
   const up = -Math.sin(angle);
-  return up * FLAT_RANGE_MUL <= 1 ? deep * FLAT_RANGE_MUL : deep / up;
+  const far = up * FLAT_RANGE_MUL <= 1 ? deep * FLAT_RANGE_MUL : deep / up;
+  const out = Math.cos(angle);
+  if (!s.sides || Math.abs(out) < 1e-6) return far;
+  return Math.min(far, Math.max(0, (s.sides[out > 0 ? 1 : 0] - origin.x) / out));
 }
 
 /** The arc of a throw: a tap or click is a throw, a lobber always lobs, a piercer always zings, the rest go by the pull. */

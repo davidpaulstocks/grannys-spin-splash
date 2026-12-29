@@ -4,6 +4,8 @@
  * landing and fall and the singer freed are `FinaleMoments.ts`). It owns the pictures; the rules are in `momentRules.ts`.
  */
 
+import { ONE_FX, ONE_RAINBOW } from '../onebomb/onebomb.data';
+import { oneBombNow, oneFew, oneOr } from '../onebomb/onebombRules';
 import type Phaser from 'phaser';
 
 import { lightFx } from '../../../systems/lightFx';
@@ -117,12 +119,15 @@ export class MomentDirector {
     const F = FIRST_POP;
     const light = lightFx();
     const p = this._p();
-    p.state.slowMs = Math.max(p.state.slowMs, F.slowMs);
+    p.state.slowMs = Math.max(p.state.slowMs, oneOr<number>(F.slowMs, 0));
     zoomKick(p.scene, x, y, { zoom: F.zoom, lean: F.lean, inMs: F.inMs, outMs: F.outMs });
-    this.fx.shock(x, y, view.width * 0.42, COLOUR.waterBlue, 460);
-    this.fx.shock(x, y, view.width * 0.26, COLOUR.cloud, 340, 50);
-    this.fx.drops(x, y, light ? F.drops / 2 : F.drops, { speed: 820, size: 1.2 });
-    this.fx.stars(x, y, light ? 4 : F.stars, { speed: 640 });
+    // One bomb a throw: its own splash is the hit, with a few stars and the bells for the first.
+    if (!oneBombNow()) {
+      this.fx.shock(x, y, view.width * 0.42, COLOUR.waterBlue, 460);
+      this.fx.shock(x, y, view.width * 0.26, COLOUR.cloud, 340, 50);
+      this.fx.drops(x, y, light ? F.drops / 2 : F.drops, { speed: 820, size: 1.2 });
+    }
+    this.fx.stars(x, y, oneFew(light ? 4 : F.stars, ONE_FX.firstPop), { speed: 640 });
     momentSound.firstPop();
     momentSound.bells(F.notes, F.gain);
   }
@@ -169,7 +174,7 @@ export class MomentDirector {
     this._meter.step(open ? dt : 0, p.combo.chain);
     this._words(dt);
     // A child on a roll in the very first wave gets one too.
-    const early = p.combo.chain >= RAINBOW_SPLASH.openingAt;
+    const early = p.combo.chain >= oneOr<number>(RAINBOW_SPLASH.openingAt, ONE_RAINBOW.opening);
     const bow = open || (goldenAllowed({ ...m, opening: false, busy: false }) && early);
     if (ON.rainbow && bow && !busy && this._meter.due(p.combo.chain) && mayStart('rainbow'))
       if (this._rainbow.crowd() >= pick(RAINBOW_SPLASH.crowd, CALM_WAVES.rainbowCrowd))

@@ -8,6 +8,7 @@ import type { FireHost } from './fire.types';
 import { cageEntry, cagePreview } from './cagePreview';
 import { CTL } from './controls.data';
 import { previewPath, type Preview } from './previewRules';
+import { straightTo } from '../onebomb/onebombRules';
 import { playBottom } from '../playArea';
 import { depthFire, depthRange } from '../depthfire/DepthFire';
 import {
@@ -53,6 +54,8 @@ export function planShot(
   const strength = first || forgiving ? 1 : assistStrength(host.runMs());
   const entries = host.assistTargets();
   let line = assistLine(origin, angle, entries, { first, strength, forgiving });
+  // One bomb a throw: a click lands where it points; only what is under the landing draws it (below).
+  if (straightTo(launch.dist, line.entry)) line = { angle, fixed: false, entry: null };
   // A lit cage takes the line even on the very first shot.
   const cage = host.cageTarget?.() ?? null;
   const caged = cage ? cagePull(origin, line.angle, cage, entries) : null;

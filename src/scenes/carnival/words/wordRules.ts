@@ -5,6 +5,8 @@
  * chains and splutters at once reads as one tidy line, not a pile.
  */
 
+import { ONE_FX } from '../onebomb/onebomb.data';
+import { oneOr } from '../onebomb/onebombRules';
 import { CALM_FX } from '../calm/calm.data';
 import { pick } from '../calm/calmRules';
 
@@ -141,7 +143,7 @@ export function planWord(ask: WordAsk, live: readonly LiveWord[], area: WordArea
   )
     return { act: 'skip' };
   const evict: number[] = [];
-  if (live.length >= pick(WORDS.cap, CALM_FX.words)) {
+  if (live.length >= oneOr(pick(WORDS.cap, CALM_FX.words), ONE_FX.words)) {
     const weakest = [...live]
       .filter((w) => RANK[w.cls] < RANK[ask.cls] || (ask.cls === 'big' && w.cls !== 'big'))
       .sort((a, b) => RANK[a.cls] - RANK[b.cls] || b.age - a.age)[0];

@@ -5,6 +5,7 @@
  * left on the wall, and the glint of a near miss. It pays nothing, freezes nothing and is pooled.
  */
 
+import { oneBombNow } from '../onebomb/onebombRules';
 import type Phaser from 'phaser';
 
 import { audioOrchestra } from '../../../audio/AudioOrchestra';
@@ -79,7 +80,7 @@ export class Juice implements ChainListener {
 
   /** A creature burst at (x, y) as link `link` of its chain: its splat on the wall, and from the second link the chime. */
   burst(x: number, y: number, size: number, link: number): void {
-    this._splats.leave(x, y, size, this._h.fire.bombTint);
+    if (!oneBombNow()) this._splats.leave(x, y, size, this._h.fire.bombTint);
     if (link >= 2)
       playJuice(chimeLayers(audioOrchestra.currentChordPitches(), link, lightFx()), panOf(x));
   }
@@ -105,6 +106,8 @@ export class Juice implements ChainListener {
 
   /** A bomb landed at (x, y) and hit nothing: a near miss throws a glint toward the creature it nearly had. */
   missed(x: number, y: number): void {
+    // One bomb a throw: a miss is the plop on the lawn, and the creature it missed never stirs.
+    if (oneBombNow()) return;
     if (this._clock * 1000 - this._missAt < NEAR_MISS.gapMs) return;
     const spots: (MissSpot & { readonly ref: unknown })[] = [];
     for (const h of this._h.fire.host.hittables()) if (h.kind === 'target') spots.push(h);

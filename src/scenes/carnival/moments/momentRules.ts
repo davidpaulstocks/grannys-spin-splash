@@ -1,5 +1,7 @@
 /** The Garden's moments as pure rules (no Phaser, unit-tested): which callout, when a rainbow is earned, the rainbow's sweep, the runner's hop, a letter's bounce. */
 
+import { ONE_CALLOUTS, ONE_RAINBOW } from '../onebomb/onebomb.data';
+import { markAt, oneOr } from '../onebomb/onebombRules';
 import {
   CALLOUT,
   CALLOUTS,
@@ -22,6 +24,9 @@ export function momentsFor(
 
 const clamp01 = (k: number): number => Math.min(1, Math.max(0, k));
 
+/** The chain that shouts callout `i`. */
+const calloutAt = (i: number): number => markAt(ONE_CALLOUTS, i, CALLOUTS[i]?.at ?? Infinity);
+
 /**
  * Which callout a chain earns. Each is shouted once as the chain climbs past it; a chain that falls to
  * under half of a mark arms it again.
@@ -31,9 +36,9 @@ export class CalloutLadder {
 
   /** The chain is now `chain` long: the callout just reached (the biggest, if several were passed at once), or null. */
   reach(chain: number): Callout | null {
-    while (this._next > 0 && chain < (CALLOUTS[this._next - 1]?.at ?? 0) / 2) this._next--;
+    while (this._next > 0 && chain < calloutAt(this._next - 1) / 2) this._next--;
     let got: Callout | null = null;
-    while (this._next < CALLOUTS.length && chain >= (CALLOUTS[this._next]?.at ?? Infinity)) {
+    while (this._next < CALLOUTS.length && chain >= calloutAt(this._next)) {
       got = CALLOUTS[this._next] ?? null;
       this._next++;
     }
@@ -57,7 +62,9 @@ export class RainbowMeter {
 
   /** Links the next one asks for. */
   get asks(): number {
-    return this.count === 0 ? RAINBOW_SPLASH.firstAt : RAINBOW_SPLASH.laterAt;
+    return this.count === 0
+      ? oneOr<number>(RAINBOW_SPLASH.firstAt, ONE_RAINBOW.first)
+      : oneOr<number>(RAINBOW_SPLASH.laterAt, ONE_RAINBOW.later);
   }
 
   due(chain: number): boolean {

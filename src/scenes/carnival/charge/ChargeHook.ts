@@ -6,6 +6,7 @@
  * never touched. Off during the first ten seconds' opening, and entirely with `CHARGE_ON = false`.
  */
 
+import { oneBombNow } from '../onebomb/onebombRules';
 import Phaser from 'phaser';
 
 import { view } from '../../../utils/view';
@@ -64,7 +65,8 @@ export class ChargeHook {
 
   /** One held frame: the finger at `finger`, the pull past its minimum (`active`), the pouch at `pouch`. */
   feed(finger: Pt, active: boolean, pouch: Pt): void {
-    if (!this._fx) return;
+    // One bomb a throw: a pull held is a pull, never a blast.
+    if (!this._fx || oneBombNow()) return;
     const now = this._scene.time.now;
     const share = this._meter.feed(now, finger, active, !first10Live());
     this._fedFrame = this._scene.game.loop.frame;
@@ -96,7 +98,7 @@ export class ChargeHook {
 
   /** The pull is let go along `line`: true when it became a blast (the sling throws nothing then). */
   release(line: AimedLine | null): boolean {
-    if (!this._fx || !this._blast) return false;
+    if (!this._fx || !this._blast || oneBombNow()) return false;
     const now = this._scene.time.now;
     const share = this._meter.release(now);
     this._stopCharge();

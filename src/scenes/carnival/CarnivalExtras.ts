@@ -1,5 +1,6 @@
 /** The carnival's extras, kept apart so the scene needs only a few lines to host them: the toys inside the toy (soak-to-find, the beach ball, the props) and core loop v2's parts (Chain Splash, the launcher prize). */
 
+import { missEnds } from './onebomb/streak';
 import type Phaser from 'phaser';
 
 import type { CarnivalFire } from './CarnivalFire';
@@ -105,7 +106,7 @@ export class CarnivalExtras {
     this.chain = chainOn() ? new ChainSplash(h) : null;
     this.juice = this.chain && juiceOn() ? new Juice(h) : null;
     if (this.chain) this.chain.listener = this.juice;
-    h.fire.onMiss = this.juice ? (x, y) => this.juice?.missed(x, y) : null;
+    h.fire.onMiss = missEnds(h.pieces, (x, y) => this.juice?.missed(x, y));
     this.prize = prizeOn() ? new LauncherPrize(h) : null;
     this.shop = this.prize ? new LauncherShop(h, this.prize) : null;
     this._purse = this.shop && this.prize ? new ShopPurse(h, this.shop, this.prize) : null;

@@ -26,6 +26,7 @@ import { DepthFireLog } from './DepthFireLog';
 import type { CarnivalFx } from '../CarnivalFx';
 import { FenceSplat } from './FenceSplat';
 import { fenceSplatOn, splatEarned } from './fenceSplatRules';
+import { oneSides } from '../onebomb/oneAir';
 import { LawnRing } from './LawnRing';
 
 /** The scene's own fields this reads (protected there). */
@@ -59,7 +60,10 @@ function placeNow(stage: boolean): { lawn: Lawn; span: DepthSpan } {
   const at = (share: number): number => view.top + view.height * share;
   return {
     lawn: { nearY: at(s.near), footY: at(s.foot) },
-    span: spanFor(view.top + TOP_STRIP_PX, playBottom(), at(s.strike)),
+    span: {
+      ...spanFor(view.top + TOP_STRIP_PX, playBottom(), at(s.strike)),
+      ...oneSides(view.left, view.right),
+    },
   };
 }
 

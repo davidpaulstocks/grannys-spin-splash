@@ -5,6 +5,7 @@ import { throwsIn, type PlayerModel } from '../shooters/shooterRules';
 import { MERCY_S } from '../shooters/shooters.data';
 import { CALM_HOLD } from '../calm/calm.data';
 import { calmNow } from '../calm/calmRules';
+import { oneTier } from '../onebomb/onebombRules';
 import type { TargetKind } from '../targets.data';
 import {
   HOLD_SHARE,
@@ -37,7 +38,7 @@ export function resolveHoldArm(
 export function holdTier(world: number): HoldTier {
   const row = HOLD_TIERS.find((t) => world <= t.upTo) ?? (HOLD_TIERS.at(-1) as HoldTier);
   if (!calmNow()) return row;
-  return { ...row, sessionFromS: CALM_HOLD.sessionFromS, gapS: CALM_HOLD.gapS };
+  return oneTier({ ...row, sessionFromS: CALM_HOLD.sessionFromS, gapS: CALM_HOLD.gapS });
 }
 
 /** What a creature that got away was. */

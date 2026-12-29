@@ -12,6 +12,9 @@
  * Phaser): `hitFreeze.ts` asks it with the device's own `LOW_POWER`.
  */
 
+import { HOLD_MS } from '../onebomb/onebomb.weight.data';
+import { oneBombNow, oneOr } from '../onebomb/onebombRules';
+
 export const HIT_FREEZE = {
   /** The longest a hit may hold the world, ms. */
   maxMs: 40,
@@ -40,9 +43,9 @@ export interface FreezeAsk {
 
 /** The hold granted to a big hit, ms (pure): 0 unless it ends a shot, on a desk, with the world running and none lately. */
 export function hitFreezeMs(a: FreezeAsk): number {
-  if (a.ms <= 0 || a.low || a.place !== 'last') return 0;
+  if (a.ms <= 0 || (a.low && !oneBombNow()) || a.place !== 'last') return 0;
   if (a.frozenMs > 0 || a.sinceLastMs < HIT_FREEZE.gapMs) return 0;
-  return Math.min(a.ms, HIT_FREEZE.maxMs);
+  return Math.min(a.ms, oneOr<number>(HIT_FREEZE.maxMs, HOLD_MS));
 }
 
 let place: ShotPlace = 'none';

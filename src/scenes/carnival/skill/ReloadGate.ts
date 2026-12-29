@@ -8,6 +8,8 @@
 import type Phaser from 'phaser';
 
 import type { LauncherId } from '../launchers/launcher.types';
+import { airMs } from '../onebomb/oneAir';
+import { oneBombNow, readyAfter } from '../onebomb/onebombRules';
 import { levelReload } from '../level/levelState';
 import { skillOn } from './currentShot';
 import { ReloadCue } from './ReloadCue';
@@ -24,6 +26,9 @@ export interface ReloadHost {
 export class ReloadGate {
   private _readyAt = 0;
   private _ms = 0;
+  /** The last throw, and the pouch's own refill after it, ms. */
+  private _thrownAt = 0;
+  private _reload = 0;
   private _pending: (() => void) | null = null;
   private _timer: Phaser.Time.TimerEvent | null = null;
   private readonly _cue: ReloadCue;
@@ -43,7 +48,7 @@ export class ReloadGate {
 
   /** Whether a throw may leave now (the stream asks this every frame). */
   ready(now = this._scene.time.now): boolean {
-    return !this._on || now >= this._readyAt;
+    return !this._on || (now >= this._readyAt && airMs() === 0);
   }
 
   /** How full the pouch is (0 just thrown, 1 ready); the desktop cursor's reload ring reads it. */
@@ -63,7 +68,7 @@ export class ReloadGate {
       fn();
       return 'throw';
     }
-    let fate = pressFate(now, this._readyAt);
+    let fate = pressFate(now, Math.max(this._readyAt, now + airMs()));
     if (fate === 'ignore' && keep) fate = 'buffer';
     if (fate === 'throw') {
       this._pending = null;
@@ -73,9 +78,11 @@ export class ReloadGate {
       this._pending = fn;
       this._timer?.remove(false);
       this._timer = this._scene.time.delayedCall(Math.max(0, this._readyAt - now), () => {
+        this._timer = null;
+        // The bomb is still up: `update` lets the press go when it is down.
+        if (airMs() > 0) return;
         const go = this._pending;
         this._pending = null;
-        this._timer = null;
         if (go) {
           go();
           this.thrown(this._scene.time.now);
@@ -88,19 +95,32 @@ export class ReloadGate {
   /** A throw has just left: the pouch refills. */
   thrown(now = this._scene.time.now): void {
     if (!this._on) return;
-    this._ms = reloadMsFor(this._h.launcherId()) * (this._h.reloadMul?.() ?? 1) * levelReload();
-    this._readyAt = now + this._ms;
+    this._reload = reloadMsFor(this._h.launcherId()) * (this._h.reloadMul?.() ?? 1) * levelReload();
+    this._thrownAt = now;
+    this._readyAt = readyAfter(now, this._reload, airMs());
+    this._ms = this._readyAt - now;
   }
 
   /** Per frame: the pouch's refilling picture. */
   update(now: number): void {
     if (!this._on) return;
+    this._down(now);
     this._cue.show(
       this._h.muzzle(),
       this._h.tint(),
       reloadShare(now, this._readyAt, this._ms),
       now,
     );
+  }
+
+  /** One bomb a throw: the pouch waits for the bomb in the air, and no longer than that. */
+  private _down(now: number): void {
+    if (!oneBombNow() || airMs() > 0) return;
+    if (this._thrownAt + this._reload < this._readyAt)
+      this._readyAt = Math.max(now, this._thrownAt + this._reload);
+    if (!this._pending || now < this._readyAt) return;
+    this._readyAt = now + 1;
+    this.refill(now);
   }
 
   /** A caught boomerang: the pouch is full at once (a press waiting for it throws now). */

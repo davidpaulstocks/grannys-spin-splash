@@ -104,10 +104,16 @@ export function playWhoosh(
 }
 
 /** The thump under the back line's big splash. */
-export function playThump(ctx: BaseAudioContext, dest: AudioNode, at: number, gain = 1): void {
+export function playThump(
+  ctx: BaseAudioContext,
+  dest: AudioNode,
+  at: number,
+  gain = 1,
+  pitch = 1,
+): void {
   const t = DEPTH_MIX.thump;
-  tone(ctx, dest, at, 'sine', t.hz0, t.hz1, t.lenS, t.gain * gain);
-  burst(ctx, dest, at, 0.12, 'lowpass', 600, 120, 0.7, t.gain * 0.5 * gain, 0.004);
+  tone(ctx, dest, at, 'sine', t.hz0 * pitch, t.hz1 * pitch, t.lenS / pitch, t.gain * gain);
+  burst(ctx, dest, at, 0.12, 'lowpass', 600 * pitch, 120 * pitch, 0.7, t.gain * 0.5 * gain, 0.004);
 }
 
 /** A small round plop: water into leaves. */

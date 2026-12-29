@@ -1,5 +1,6 @@
 /** The puddle ring lying on the lawn where the shot will land: it slides back, shrinks and turns gold on a lock. Two baked pictures, one shown at a time. */
 
+import { veil } from '../onebomb/veil';
 import type Phaser from 'phaser';
 
 import { BAKED_SCALE, bakeGraphicsRect } from '../../../utils/bake';
@@ -38,6 +39,6 @@ export class LawnRing {
       .setVisible(true)
       .setPosition(at.x, lawnY(at.u, lawn))
       .setScale((half / LAWN_RING.bakePx) * BAKED_SCALE)
-      .setAlpha(LAWN_RING.alpha);
+      .setAlpha(LAWN_RING.alpha * veil(at.x, lawnY(at.u, lawn)));
   }
 }

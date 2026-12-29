@@ -1,5 +1,6 @@
 /** Aim and fire: a press or tap shoots at once, holding streams, one thumb is enough; bolts curve toward near targets. */
 
+import { rowBomb } from './onebomb/oneAir';
 import Phaser from 'phaser';
 
 import { shade } from '../../utils/colour';
@@ -266,7 +267,8 @@ export class CarnivalFire {
   private _burst(b: Bolt, h: Hittable, px: number, py: number): void {
     const t = h.ref as { id: number; x: number; y: number } | null;
     const anchor = h.kind === 'target' && t ? t : null;
-    this.water?.burst(px, py, b.angle, this._host.chain(), this._tintFor(b.tier), b.size, anchor);
+    const tint = this._tintFor(b.tier);
+    this.water?.burst(px, py, b.angle, this._host.chain(), tint, rowBomb(b), anchor);
   }
 
   /** Hides every bolt. */

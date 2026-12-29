@@ -7,6 +7,7 @@
  * sits in its cup and rides with the picture, and the strain, the ready pulse and the streak play there.
  */
 
+import { oneBombNow } from '../onebomb/onebombRules';
 import type Phaser from 'phaser';
 
 import { BAKED_SCALE } from '../../../utils/bake';
@@ -154,7 +155,7 @@ export class SlingBand {
     this._strain(pouch, f.angle, strain, f.ms, s);
     if (!ready) this._readyAt = -1;
     else if (this._readyAt < 0) this._readyAt = f.ms;
-    const p = ready ? readyPulse(f.ms - this._readyAt) : null;
+    const p = ready && !oneBombNow() ? readyPulse(f.ms - this._readyAt) : null;
     this._ring.setVisible(!!p);
     this._glow.setVisible(!!p);
     if (p) {
@@ -174,7 +175,7 @@ export class SlingBand {
   /** Short strain marks flicker behind the pouch as the pull nears full. */
   private _strain(pouch: Pt, angle: number, strain: number, ms: number, s: number): void {
     this._marks.forEach((m, i) => {
-      const on = strain > 0.05 && Math.floor(ms / 70 + i * 1.7) % 3 !== 0;
+      const on = !oneBombNow() && strain > 0.05 && Math.floor(ms / 70 + i * 1.7) % 3 !== 0;
       m.setVisible(on);
       if (!on) return;
       const a = angle + Math.PI + (i - (MARKS - 1) / 2) * 0.5;

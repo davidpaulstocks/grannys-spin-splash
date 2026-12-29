@@ -5,6 +5,8 @@
  * exactly as if a bomb had reached it. The rules and the book-keeping are in `chainRules.ts`.
  */
 
+import { inARow } from '../onebomb/streak';
+import { oneBombNow } from '../onebomb/onebombRules';
 import type Phaser from 'phaser';
 
 import { heldForLesson } from '../charge/packGuard';
@@ -122,6 +124,11 @@ export class ChainSplash {
   /** A creature has burst: its place in the chain shows and pays, and its own splash is booked. */
   private _burst(t: Creature): void {
     if (t.def.kind === 'singer') return;
+    if (oneBombNow()) {
+      const n = inARow(this._h.fire.host.chain(), t.x, t.y);
+      this.best = Math.max(this.best, n);
+      return this.listener?.burst(t.x, t.y, t.size, n);
+    }
     const reach = reachOf(t.size, view.portrait);
     const { link } = this._book.burst(t.id, t.x, t.y, reach, this._now);
     this.listener?.burst(t.x, t.y, t.size, link);

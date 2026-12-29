@@ -82,6 +82,8 @@ export interface LauncherSpec extends Archetype {
   readonly bomblets?: number;
   /** Its reload against its family's (the ladder floor's last lever, `payloads/ladderFloor.ts`); absent: 1. */
   readonly reloadMul?: number;
+  /** Where a throw is one bomb (`onebomb/`): what a hit pays against the plain bomb's; absent: 1. */
+  readonly hitPay?: number;
   /**
    * A phase-3 payload's own reach, px: a rain's column width, a wave's band, a bola's bar, a freeze's or
    * a vortex's radius (the floor's splash lever widens it). Its time is `columnS`.

@@ -8,6 +8,7 @@
 import Phaser from 'phaser';
 
 import { drawRadius } from '../../scenes/carnival/projlook/lookRules';
+import { recoiled } from '../../scenes/carnival/onebomb/recoil';
 import { pickOpen } from '../../scenes/carnival/pick/offerPick';
 import { setDebugHook } from '../../utils/debugHook';
 import { view } from '../../utils/view';
@@ -48,7 +49,6 @@ export class R3dCarnivalHost {
   private readonly _loose = new BandLoose();
   private _drawnAt = -1e9;
   private _still = '';
-  /** The painted launcher's turn and muzzle, to tell when it moved. */
   private _where: number[] = [];
   private _pose: LauncherPose | null = null;
   private _over = false;
@@ -202,7 +202,7 @@ export class R3dCarnivalHost {
   ): void {
     const loosed = this._loose.step(r, !pouch, now);
     const snap: RigSnap = {
-      pivot: r._pivot,
+      pivot: recoiled(r._pivot),
       muzzle: { x: muzzle.x, y: muzzle.y },
       turn: r._turn,
       side: Phaser.Math.Clamp(r._turn / LEAN.sideAt, -1, 1),

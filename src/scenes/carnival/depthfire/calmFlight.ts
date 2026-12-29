@@ -8,13 +8,17 @@
 import type { Bolt, Hittable } from '../controls/fire.types';
 import { BOLT_RADIUS, BOLT_SPEED } from '../carnival.data';
 import { CALM_FLIGHT } from '../calm/calm.data';
+import { aimPx, oneStep, type OneFlight } from '../onebomb/oneAir';
+import { timeLeft } from '../onebomb/weightRules';
+import { ONE_LIVE_PX } from '../onebomb/onebomb.weight.data';
+import { oneBombNow, oneOr } from '../onebomb/onebombRules';
 import type { DepthFlight } from './DepthFire';
 
 /** Where thing `h` will be in `seconds` (where it is, when nobody can say). */
 export type Foresee = (h: Hittable, seconds: number) => { x: number; y: number };
 export const stays: Foresee = (h) => h;
 
-export interface Chase {
+export interface Chase extends OneFlight {
   /** What it was aimed at, or null. */
   id: number | null;
   /** The way flown, and the way at first. */
@@ -32,6 +36,7 @@ export function chaseFor(
 ): number | null {
   let best: number | null = null;
   let least = Infinity;
+  const near = oneOr<number>(CALM_FLIGHT.chasePx, aimPx());
   for (const h of things) {
     const then = foresee(h, seconds);
     const off =
@@ -39,7 +44,7 @@ export function chaseFor(
         Math.hypot(then.x - spot.x, then.y - spot.y),
         Math.hypot(h.x - spot.x, h.y - spot.y),
       ) - h.r;
-    if (off < CALM_FLIGHT.chasePx && off < least) {
+    if (off < near && off < least) {
       least = off;
       best = h.id;
     }
@@ -51,6 +56,12 @@ const turn = (from: number, to: number, most: number): number => {
   const d = Math.atan2(Math.sin(to - from), Math.cos(to - from));
   return from + Math.max(-most, Math.min(most, d));
 };
+
+/** Seconds until it is down. */
+const comesIn = (meet: number, c: Chase, pace: number): number =>
+  oneBombNow()
+    ? (timeLeft(c.flown / Math.max(1, meet)) * meet) / (BOLT_SPEED * c.speed)
+    : Math.max(0, meet - c.flown) / pace;
 
 type Flier = Pick<Bolt, 'x' | 'y' | 'angle' | 'left' | 'speed' | 'size' | 'high'>;
 
@@ -65,9 +76,10 @@ export function chaseStep(
 ): void {
   const pace = BOLT_SPEED * (b.speed ?? 1);
   const step = pace * dt;
+  let end: { y: number; meets: boolean } | null = null;
   const h = c.id === null ? undefined : things.find((t) => t.id === c.id);
   if (h) {
-    const at = foresee(h, Math.max(0, f.meet - c.flown) / pace);
+    const at = foresee(h, comesIn(f.meet, c, pace));
     b.angle = turn(b.angle, Math.atan2(at.y - b.y, at.x - b.x), CALM_FLIGHT.turnPerS * dt);
     const reach = (h.r + BOLT_RADIUS * b.size) * 0.9;
     const want = c.flown + Math.max(1, Math.hypot(at.x - b.x, at.y - b.y) - reach);
@@ -77,7 +89,17 @@ export function chaseStep(
     const by = Math.max(-step / 2, Math.min(step / 2, Math.max(lo, Math.min(hi, want)) - f.meet));
     f.meet += by;
     b.left = Math.max(b.left + by, f.meet - c.flown + reach);
+    const on = f.meet - c.flown;
+    const off = Math.hypot(
+      at.x - b.x - Math.cos(b.angle) * on,
+      at.y - b.y - Math.sin(b.angle) * on,
+    );
+    end = { y: at.y, meets: off <= reach / 0.9 + 1 };
   }
-  b.high = f.meet - c.flown > Math.max(CALM_FLIGHT.livePx, step * 1.5);
+  oneStep(b, f.meet, c, end, dt);
+  // Thrown at nothing it touches nothing: a miss is plainly a miss.
+  b.high =
+    (oneBombNow() && !h) ||
+    f.meet - c.flown > Math.max(oneOr<number>(CALM_FLIGHT.livePx, ONE_LIVE_PX), step * 1.5);
   c.flown += step;
 }

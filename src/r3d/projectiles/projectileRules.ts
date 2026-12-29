@@ -1,5 +1,7 @@
 /** The 3D shots' pure rules: the wobble, what a shot sheds as it flies, how a bit moves and dies. No three.js. Unit-tested. */
 
+import { ONE_FX } from '../../scenes/carnival/onebomb/onebomb.data';
+import { oneOr } from '../../scenes/carnival/onebomb/onebombRules';
 import type { P3 } from '../project';
 import { BIT, PROJECTILE_CAPS } from './projectile.data';
 import type { ProjectileSpec } from './projectile.types';
@@ -75,7 +77,9 @@ export function trailBit(
   i: number,
   rand: Rand,
 ): Bit {
-  const { size, lifeS, keep, stray } = spec.trail;
+  const { size, keep, stray } = spec.trail;
+  // Where a throw is one bomb its trail is short and soft.
+  const lifeS = Math.min(spec.trail.lifeS, oneOr<number>(Infinity, ONE_FX.trailLifeS));
   const side = (): number => (rand() * 2 - 1) * stray;
   const loose = (): number => (rand() * 2 - 1) * r * 0.4;
   return bit(

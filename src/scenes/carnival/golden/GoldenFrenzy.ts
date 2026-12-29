@@ -6,6 +6,7 @@
  * pause stops it where it is. Pictures pooled, nothing drawn per frame.
  */
 
+import { oneBombNow } from '../onebomb/onebombRules';
 import Phaser from 'phaser';
 
 import { lightFx } from '../../../systems/lightFx';
@@ -107,7 +108,8 @@ export class GoldenFrenzy {
 
   /** A throw at (ax, ay): a golden blast along it. */
   throwAt(ax: number, ay: number): void {
-    if (this._left <= FRENZY.fadeMs * 0.5) return;
+    // One bomb a throw: no blast goes with it; its hits pay golden instead (`onebomb/onePay.ts`).
+    if (this._left <= FRENZY.fadeMs * 0.5 || oneBombNow()) return;
     const p = this._p();
     const host = p.fire().host;
     const m = host.muzzle();

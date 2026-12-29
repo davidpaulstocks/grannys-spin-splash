@@ -1,5 +1,7 @@
 /** Follows the Carnival's own bolts through space: one 3D bomb a flying bolt, from the pouch to its landing. */
 
+import { ONE_FX } from '../../scenes/carnival/onebomb/onebomb.data';
+import { oneBombNow, oneOr } from '../../scenes/carnival/onebomb/onebombRules';
 import type { Bolt } from '../../scenes/carnival/controls/fire.types';
 import { drawRadius } from '../../scenes/carnival/projlook/lookRules';
 import type { Bomb3d } from '../bomb/Bomb3d';
@@ -49,7 +51,7 @@ export class BombsInAir {
       at: pouch,
     };
     this._flights.set(b, f);
-    this._bombs.burst(pouch, DROPS.atMuzzle, tint);
+    if (!oneBombNow()) this._bombs.burst(pouch, DROPS.atMuzzle, tint);
     return f;
   }
 
@@ -74,7 +76,7 @@ export class BombsInAir {
     // The game's own burst, stain and sound happen here; the 3D adds a few drops thrown at the eye.
     const at = toSpace({ x: b.x, y: b.y }, 0, d);
     if (this.shots) this.shots.land(id, at, drawRadius(b.size));
-    else this._bombs.burst(at, DROPS.atLanding, tint);
+    else this._bombs.burst(at, oneOr<number>(DROPS.atLanding, ONE_FX.landing3d), tint);
   }
 
   clear(): void {

@@ -4,6 +4,7 @@
  * and puts them back just after, so the aim, the hits and the pops never see any of it.
  */
 
+import { oneBombNow } from '../../scenes/carnival/onebomb/onebombRules';
 import Phaser from 'phaser';
 
 import type { CarnivalTarget } from '../../scenes/carnival/CarnivalTarget';
@@ -63,7 +64,8 @@ export class ActorDress {
     for (const t of field?.list ?? []) {
       this._follow(t, dt, k);
       if (!field || !t.alive || !t.image.visible || t.state !== 'live') continue;
-      if (isCovered(t)) continue;
+      // Where a throw is one bomb each shadow lies on its own row (`onebomb/RowShadows.ts`).
+      if (isCovered(t) || oneBombNow()) continue;
       const feet = MID.y - (t.image.y + t.size / 2);
       const tall = field.bounds.bottom - field.bounds.top;
       const d = dropFor(t.size, Math.max(0, feet - s.floorY), tall);

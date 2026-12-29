@@ -7,6 +7,7 @@
  * engine's splash) is not a miss: no near-miss glint for it, and a caught boomerang makes no splash.
  */
 
+import { rowAt, rowSize } from '../../onebomb/oneAir';
 import { view } from '../../../../utils/view';
 import { BOLT_SPEED, TOP_STRIP_PX } from '../../carnival.data';
 import { playBottom } from '../../playArea';
@@ -14,6 +15,7 @@ import type { Bolt, Hittable } from '../../controls/fire.types';
 import type { WaterFx } from '../../water/WaterFx';
 import { homedAngle } from '../flightSteer';
 import { depthFire } from '../../depthfire/DepthFire';
+import { oneBombNow } from '../../onebomb/onebombRules';
 import { followLoop } from './boomerang';
 import { LOB } from './payload4.data';
 import { bounced, nextWall, pinballWay, wallAhead, type PinBox } from './pinball';
@@ -125,6 +127,17 @@ export function landOnNothing(
   water: WaterFx | null,
   glint: ((x: number, y: number) => void) | null,
 ): void {
+  // One bomb a throw: it comes down where it is drawn, on the lawn, and that splash is all.
+  if (oneBombNow()) {
+    water?.miss(
+      b.x,
+      b.y - (depthFire.live?.lift(b) ?? 0),
+      tint,
+      b.size * rowSize(b.y),
+      rowAt(b.y)?.fence,
+    );
+    return glint?.(b.x, b.y);
+  }
   if (!b.path) water?.miss(b.x, b.y, tint, b.size * (depthFire.live?.splash(b) ?? 1));
   if (!landsWithEffect(b)) glint?.(b.x, b.y);
 }

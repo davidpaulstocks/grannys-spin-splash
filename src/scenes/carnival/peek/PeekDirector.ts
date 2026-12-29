@@ -13,6 +13,7 @@ import { BOLT_OVERSHOOT } from '../carnival.data';
 import type { Bolt } from '../controls/fire.types';
 import { depthFire } from '../depthfire/DepthFire';
 import { isFrozen, setHide, setPosted } from '../launchers/payloads/creatureHold';
+import { leavesOver } from '../onebomb/veil';
 import { hideable } from './hideable';
 import {
   canHit,
@@ -158,6 +159,8 @@ export class PeekDirector {
   }
 
   private _put(t: CarnivalTarget, o: Player, c: Cover): void {
+    // Said every frame: a change of blaster lets every hold go, and a bomb would then lead one that stands still.
+    setPosted(t, true);
     const at = peekPose(c, o.side, t.size, outShare(o.p, tellOut(c, o.side, t.size)));
     // A little life while it stands there.
     const bob = o.p.phase === 'exposed' ? Math.sin(o.p.ms / 170) * t.size * 0.025 : 0;
@@ -193,7 +196,17 @@ export class PeekDirector {
   /** Water that comes down on leaves with nobody out there: they shake, a plop, a few drops, and no harm. */
   splash(bolts: readonly Bolt[], fx: CarnivalFx | undefined): void {
     for (const b of bolts) {
-      if (!b.alive || b.held || b.high || this._wet.has(b)) continue;
+      // Bolts are pooled: one that has landed is dry again for its next throw.
+      if (!b.alive) this._wet.delete(b);
+      if (!b.alive || b.held || this._wet.has(b)) continue;
+      const over = leavesOver(b);
+      if (over) {
+        // One bomb a throw: a miss behind the leaves stirs them; its own splash is on the lawn there.
+        this._wet.add(b);
+        this._log.plops++;
+        this._flats.rustle(over.id as Cover['id'], 1.2);
+      }
+      if (b.high) continue;
       const c = this._covers.find((o) => inLeaves(o, b.x - MID.x, b.y - MID.y));
       if (!c || depthFire.live?.flights.get(b)?.chase?.id) continue;
       const on = Math.max(0, b.left - (b.exact ? 0 : BOLT_OVERSHOOT));

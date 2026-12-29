@@ -7,6 +7,7 @@
  * heading and barely wobbling; the baked bomb stays while the picture is on its way.
  */
 
+import { oneBombNow, plainLob } from '../onebomb/onebombRules';
 import type Phaser from 'phaser';
 
 import { LOW_POWER } from '../../../config';
@@ -86,7 +87,7 @@ export class BoltLook {
     this._keys = bakeLook(this._scene, spec);
     // With the `pay` arm on a bomb lobs as its payload does (launchers/flight/).
     const shape = FLIGHT[spec.shape];
-    this._traits = pay ? payTraits(shape, launcherIdFor(g.id, true)) : shape;
+    this._traits = pay ? payTraits(shape, plainLob(launcherIdFor(g.id, true))) : shape;
     this._spec = spec;
     this._painted = null;
     setPouchArt(this._keys.pouch.key, this._keys.pouch.r, () => this._paintedNow());
@@ -215,7 +216,7 @@ export class BoltLook {
       .setScale(sk, sk * (low ? LAWN_SHADOW.flat : SHADOW.flat))
       .setAlpha(s.alpha);
     this._wake(b, f, r, y, heading, age);
-    if (t.dropGapPx > 0 && this._drops.length > 0) this._shed(b, f, r, y, heading);
+    if (!oneBombNow() && t.dropGapPx > 0 && this._drops.length > 0) this._shed(b, f, r, y, heading);
   }
 
   private _wake(b: Bolt, f: Flight, r: number, y: number, heading: number, age: number): void {

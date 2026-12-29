@@ -7,6 +7,7 @@
 
 import type { FireHost, Bolt, Hittable } from '../controls/fire.types';
 import type { LaunchPlan } from '../launchers/planLaunch';
+import { landLift, landPoints, mayCarry, oneDepth, staysUp } from '../onebomb/oneAir';
 import type { LauncherSpec } from '../launchers/launcher.types';
 import { BOLT_OVERSHOOT, BOLT_RADIUS, BOLT_SPEED } from '../carnival.data';
 import { boltSkips } from '../controls/boltFilter';
@@ -15,7 +16,6 @@ import {
   ARC_PIECES,
   FIRST_SHOTS,
   LAWN_SHADOW,
-  NO_CARRY,
   PLAIN_ENGINES,
   SKY_FROM,
   ZINGER_CARRY,
@@ -58,9 +58,7 @@ export interface DepthFlight {
   /** A zinger that may carry on past its first hit, and whether it has. */
   readonly carries: boolean;
   carried: boolean;
-  /** It hopped (a bounce): its arc is over. */
   hopped: boolean;
-  /** It has come down. */
   landed: boolean;
   /** Its hit has been counted (the playtest line). */
   counted: boolean;
@@ -137,7 +135,8 @@ export class DepthFire {
     this.landing = { x: lp.end.x, u, locked: lp.locks.length > 0, splash: lp.endRadius };
     if (!PLAIN_ENGINES.includes(l.id) || lp.points.length !== 2) return lp;
     const band = bandFor(this._power, this._tap, l.id);
-    return { ...lp, points: arcPoints(origin, lp.end, band, ARC_PIECES, this.place.topY) };
+    const arc = arcPoints(origin, lp.end, band, ARC_PIECES, this.place.topY);
+    return { ...lp, points: landPoints(arc, lp.locks.length > 0, this.place) };
   }
 
   /** Bolt `b` has just been set off (`shots` thrown before it): its band, its time and its arc. */
@@ -165,7 +164,7 @@ export class DepthFire {
       meet,
       uMeet: at(meet),
       u: at(way),
-      carries: band === 'zinger' && !b.fixed && b.ricochets === 0 && !NO_CARRY.includes(l.id),
+      carries: band === 'zinger' && !b.fixed && b.ricochets === 0 && mayCarry(l.id),
       carried: false,
       hopped: false,
       landed: false,
@@ -179,7 +178,7 @@ export class DepthFire {
     this.onThrow?.(f);
   }
 
-  /** One frame of a calm flight: true while it steers itself (nothing else may turn it). */
+  /** One frame of a calm flight: true while it steers itself. */
   steer(b: Bolt, things: readonly Hittable[], dt: number): boolean {
     const f = this.flights.get(b);
     if (!f?.chase || f.hopped || b.hits.size > 0) return (b.high = false);
@@ -210,13 +209,15 @@ export class DepthFire {
   }
 
   private _u(b: Bolt, f: DepthFlight, p: number): number {
-    return p >= 1 ? depthAt(b.y, this.place.span) : f.uMeet * p;
+    const s = this.place.span;
+    return oneDepth(f, p, s) ?? (p >= 1 ? depthAt(b.y, s) : f.uMeet * p);
   }
 
   lift(b: Bolt): number | null {
     const f = this.flights.get(b);
     if (!f || f.hopped) return null;
-    return keepLift(liftAt(f.band, this._p(b, f), f.meet), b.y, this.place.topY);
+    const p = this._p(b, f);
+    return landLift(b, f, p, keepLift(liftAt(f.band, p, f.meet), b.y, this.place.topY), this.place);
   }
 
   slope(b: Bolt): number | null {
@@ -257,7 +258,7 @@ export class DepthFire {
   carriesOn(b: Bolt): boolean {
     const f = this.flights.get(b);
     if (!f) return false;
-    if (f.carried) return true;
+    if (f.carried || staysUp(f.chase)) return true;
     f.hopped = true;
     return false;
   }

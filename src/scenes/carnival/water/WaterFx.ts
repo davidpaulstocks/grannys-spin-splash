@@ -1,5 +1,11 @@
 /** The water bomb's pooled effects: its burst (crown, droplets, a stain that stays on the target, drips) and the puddle of a miss. (In flight it is drawn by projlook/.) */
 
+import { rowAt } from '../onebomb/oneAir';
+import { PUDDLE_DEPTH } from '../onebomb/onebomb.weight.data';
+import { veil } from '../onebomb/veil';
+import { gardenSound } from '../../../audio/garden/gardenSound';
+import { ONE_FX, ONE_MISS } from '../onebomb/onebomb.data';
+import { oneBombNow, oneFew } from '../onebomb/onebombRules';
 import { CALM_FX } from '../calm/calm.data';
 import { fewer } from '../calm/calmRules';
 import Phaser from 'phaser';
@@ -83,7 +89,9 @@ export class WaterFx {
         ),
         anchor,
       );
-    const n = fewer(dropCount(chain, lightFx()), CALM_FX.drops);
+    const row = anchor && rowAt(anchor.y);
+    if (row && !row.fence) this._puddle(x, row.y, tint, size);
+    const n = oneFew(fewer(dropCount(chain, lightFx()), CALM_FX.drops), ONE_FX.drops);
     const back = angle + Math.PI;
     for (let i = 0; i < n; i++) {
       const b = this._take(this._drops);
@@ -108,9 +116,11 @@ export class WaterFx {
   }
 
   /** A bomb that hit nothing: a small crown and a puddle ring where it burst, and a soft splash. */
-  miss(x: number, y: number, tint: number, size: number): void {
-    this._crown(x, y, tint, 0.6 * size);
-    const p = this._take(this._puddles);
+  miss(x: number, y: number, tint: number, size: number, fence = false): void {
+    const one = oneBombNow();
+    this._crown(x, y, tint, (one ? ONE_MISS.crown : 0.6) * size);
+    if (one && !fence) this._puddle(x, y, tint, size);
+    const p = one ? null : this._take(this._puddles);
     if (p) {
       this._start(p, x, y + 8, tint, PUDDLE.lifeS);
       Object.assign(p, {
@@ -124,7 +134,8 @@ export class WaterFx {
         a0: 0.9,
       });
     }
-    for (let i = 0; i < (lightFx() ? 2 : 4); i++) {
+    const drops = one ? (lightFx() ? ONE_MISS.dropsLow : ONE_MISS.drops) : lightFx() ? 2 : 4;
+    for (let i = 0; i < drops; i++) {
       const b = this._take(this._drops);
       if (!b) break;
       this._start(b, x, y, tint, 0.45);
@@ -140,6 +151,25 @@ export class WaterFx {
       });
     }
     waterSound.splash((x / 1280) * 2 - 1);
+    if (one && !fence) gardenSound.plop();
+  }
+
+  /** One bomb a throw: the water lies on the lawn, on the row the bomb came down on. */
+  private _puddle(x: number, y: number, tint: number, size: number): void {
+    const p = this._take(this._puddles);
+    if (!p) return;
+    this._start(p, x, y, tint, ONE_MISS.lifeS);
+    p.img.setDepth(PUDDLE_DEPTH);
+    Object.assign(p, {
+      vx: 0,
+      vy: 0,
+      g: 0,
+      s0: PUDDLE.startScale * PUDDLE.missScale,
+      s1: PUDDLE.endScale * PUDDLE.missScale * ONE_MISS.ring * size,
+      rot: 0,
+      spin: 0,
+      a0: 0.9 * veil(x, y),
+    });
   }
 
   /** A single drop shed by the pouch balloon. */

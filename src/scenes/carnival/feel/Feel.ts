@@ -6,6 +6,7 @@
  * a bigger chime run). The pops' notes and the phone's buzz are module calls (`feelHooks.ts`).
  */
 
+import { oneBombNow } from '../onebomb/onebombRules';
 import Phaser from 'phaser';
 
 import { LOW_POWER } from '../../../config';
@@ -139,6 +140,8 @@ export class Feel {
 
   /** The combo just reached step `t`. */
   combo(t: ComboTier): void {
+    // One bomb a throw: the count beside the launcher and the callouts say it (`onebomb/`).
+    if (oneBombNow()) return comboRun(t.runNotes, t.runGain);
     const scene = this._p.scene;
     const s = this._p.state;
     const fx = this._p.fx();

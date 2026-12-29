@@ -42,6 +42,8 @@ import { view } from '../../utils/view';
 import type { HintHand } from './FirstHand';
 import { playCharge } from './juice/juiceAudio';
 import { chestSeam } from './chest/chestSeam';
+import { enterOneBomb } from './onebomb/onebombRules';
+import { onePay } from './onebomb/onePay';
 import { runBlast } from './charge/blastHost';
 import { bankShot } from './wallbounce/bankShot';
 import {
@@ -157,6 +159,7 @@ function shatterFor(p: ScenePieces): ShatterScene {
 
 /** The blaster's host. */
 export function fireHost(p: ScenePieces): FireHost {
+  enterOneBomb(p.placeId);
   const muzzle = (): { x: number; y: number } =>
     p.rig()?.muzzle() ?? { x: view.centreX, y: view.bottom - MUZZLE_FALLBACK_PX };
   /** Everything the water can reach: the scene's things, the heart balloon, the opening's villain. */
@@ -169,7 +172,8 @@ export function fireHost(p: ScenePieces): FireHost {
   };
   return {
     hittables: things,
-    onHit: (h, b, off, px, py) => bankShot(p, h, b, () => routeBolt(p, h, b, off, px, py)),
+    onHit: (h, b, off, px, py) =>
+      onePay(p, () => bankShot(p, h, b, () => routeBolt(p, h, b, off, px, py))),
     deflect: (h, b, dx, dy) =>
       shieldDeflect(
         p.boss(),

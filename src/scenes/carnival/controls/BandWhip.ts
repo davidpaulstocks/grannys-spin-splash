@@ -6,6 +6,7 @@
  * where the released frame ties it, not where the drawn frame did a moment ago.
  */
 
+import { oneBombNow } from '../onebomb/onebombRules';
 import type Phaser from 'phaser';
 
 import { BAND_ART, CUP_SCALE, bandImage } from '../rig/bandArt';
@@ -116,7 +117,7 @@ export class BandWhip {
         loaded: false,
         ms,
       });
-    const st = streak(t);
+    const st = oneBombNow() ? null : streak(t);
     this._streak.setVisible(!!st);
     if (st)
       this._streak

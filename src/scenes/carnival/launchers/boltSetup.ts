@@ -3,6 +3,7 @@
 import type { Bolt } from '../controls/fire.types';
 import type { LauncherSpec } from './launcher.types';
 import { applyPayload } from './payloads/payloadBolt';
+import { oneBolt } from '../onebomb/onebombRules';
 import { wallMaxFor } from '../wallbounce/wallRules';
 
 /** Hops a power-tier ricochet gives (the tier's own rule, before a launcher's bounces). */
@@ -28,4 +29,5 @@ export function applyLauncher(
   b.wallMax = wallMaxFor(l.id, tier.ricochet, b.fixed);
   // With the `pay` arm on: flight by time, and the four new payloads' traits.
   if (l.pay) applyPayload(b, l);
+  oneBolt(b);
 }

@@ -5,6 +5,8 @@
  * twice, nothing drawn over another word, the HUD, the cage corner, the blaster or the banner.
  */
 
+import { ONE_FX } from '../onebomb/onebomb.data';
+import { oneOr } from '../onebomb/onebombRules';
 import type Phaser from 'phaser';
 
 import { view } from '../../../utils/view';
@@ -115,7 +117,9 @@ export class WordStage {
       size = { w: lay.w, h: lay.h };
       this._sizes.set(str, size);
     }
-    const k = SCALE[cls] * grow;
+    // One bomb a throw: a smaller number, clear of the creature's face.
+    const k = SCALE[cls] * grow * oneOr(1, ONE_FX.word);
+    y -= oneOr(0, ONE_FX.wordLiftPx);
     const ask = { cls, text: str, x, y, w: size.w * k, h: size.h * k };
     const plan = planWord(ask, this._live(), this._area());
     if (plan.act === 'skip') return;

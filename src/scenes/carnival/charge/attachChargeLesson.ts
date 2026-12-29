@@ -4,6 +4,7 @@
  * the charge and its lesson switched on. Nothing at all otherwise.
  */
 
+import { oneBombNow } from '../onebomb/onebombRules';
 import type Phaser from 'phaser';
 
 import { saveManager } from '../../../systems/SaveManager';
@@ -25,7 +26,7 @@ interface Parts {
 
 export function attachChargeLesson(scene: Phaser.Scene): void {
   const s = scene as unknown as Parts;
-  if (!CHARGE_ON || !CHARGE_TEACH_ON || s._rigId) return;
+  if (oneBombNow() || !CHARGE_ON || !CHARGE_TEACH_ON || s._rigId) return;
   if (!LESSON_PLACES.includes(s._placeId) || lessonLearned(fullBlastsEver())) return;
   const lesson = new ChargeLesson(
     scene,

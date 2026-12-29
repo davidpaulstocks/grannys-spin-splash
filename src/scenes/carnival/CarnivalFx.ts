@@ -1,5 +1,7 @@
 /** The carnival's pooled effects: droplets, confetti, rings, flying coins, floating words, camera kicks. */
 
+import { ONE_FX } from './onebomb/onebomb.data';
+import { oneBombNow, oneCoins, oneFew } from './onebomb/onebombRules';
 import { CALM_FX } from './calm/calm.data';
 import { calmNow, fewer } from './calm/calmRules';
 import Phaser from 'phaser';
@@ -104,7 +106,7 @@ export class CarnivalFx {
 
   /** A burst of water droplets from (x, y); `power` scales how many, how far, how big. */
   splash(x: number, y: number, count: number, power = 1, tint?: number): void {
-    const want = fewer(count, CALM_FX.splash);
+    const want = oneFew(fewer(count, CALM_FX.splash), ONE_FX.splash);
     const n = this._budget.take('drops', this._lowPower ? Math.ceil(want / 2) : want);
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2;
@@ -123,7 +125,7 @@ export class CarnivalFx {
 
   /** Coloured paper. */
   confetti(x: number, y: number, count: number): void {
-    const want = fewer(count, CALM_FX.confetti);
+    const want = oneFew(fewer(count, CALM_FX.confetti), ONE_FX.confetti);
     const n = this._budget.take('drops', this._lowPower ? Math.ceil(want / 2) : want);
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2;
@@ -144,6 +146,8 @@ export class CarnivalFx {
 
   /** A ring that swells and fades. */
   ring(x: number, y: number, scale = 1, tint: number = COLOUR.cloud): void {
+    // One bomb a throw: a pop has its own ring, so none is drawn over another (a warning always is).
+    if (oneBombNow() && tint !== COLOUR.danger) return;
     if (this._budget.take('rings', 1) === 0) return;
     this._emit(this._rings, x, y, { max: 0.38, s0: 0.2 * scale, s1: 1.6 * scale, tint });
   }
@@ -155,6 +159,7 @@ export class CarnivalFx {
 
   /** `n` coins burst out of (x, y) and fly to the counter; carrying `gold`, they fly as coins, gold bars or money bags by its worth. */
   coins(x: number, y: number, n: number, gold = 0): void {
+    n = oneCoins(n);
     const got = n > 0 ? this._budget.take('coins', n) : 0;
     const kind = gold > 0 && n > 0 && this.pieceKind ? this.pieceKind(gold / n) : 'coin';
     if (got > 0 || n <= 0) this.coinFx.burst(x, y, got, kind);
