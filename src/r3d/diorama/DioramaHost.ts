@@ -73,7 +73,7 @@ export class DioramaHost {
       this._set(ready);
       return;
     }
-    stageArt().then(
+    stageArt(this._placeId()).then(
       (a) => {
         if (this._over) return;
         const sharp = tierNow() === 'full' && sharpWanted(LOW_POWER, deviceSays());
@@ -94,11 +94,16 @@ export class DioramaHost {
     layer.onLost = () => this._leave('context lost');
     this._layer = layer;
     this._dress = new ActorDress(this._scene, layer, () => this._in._field);
-    this._covers = occludersFor(this._scene);
+    this._covers = layer.art.spec?.covers === false ? null : occludersFor(this._scene);
     if (stock) this._cast = this._stand(layer, stock);
-    if (lifeOn()) this._life = new Life(layer);
+    if (lifeOn() && layer.art.spec?.life !== false) this._life = new Life(layer);
     this._glows(true);
     this._watch();
+  }
+
+  /** The place this scene plays (the Garden when it says nothing). */
+  private _placeId(): string {
+    return (this._scene.scene.settings.data as { placeId?: string } | undefined)?.placeId ?? 'garden';
   }
 
   private get _in(): Inside {

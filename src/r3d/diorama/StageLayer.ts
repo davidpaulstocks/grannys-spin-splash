@@ -52,7 +52,7 @@ export class StageLayer {
       _art.atlas,
       _art.grass,
       _art.props,
-      stageLight(DIORAMA_PLACE),
+      stageLight(_art.place ?? DIORAMA_PLACE),
       gradeFor(),
       _art.look ?? _art.props,
     );
@@ -65,8 +65,13 @@ export class StageLayer {
       this.world.add(m);
     }
     this._drops.renderOrder = 1;
-    this._air = airOn() ? new AirLayer(this.world) : null;
+    this._air = airOn() ? new AirLayer(this.world, _art.spec?.air) : null;
     document.body.appendChild(this._canvas);
+  }
+
+  /** The art this stage stands on (its place's rules ride with it). */
+  get art(): StageArt {
+    return this._art;
   }
 
   get sharp(): boolean {
@@ -81,7 +86,8 @@ export class StageLayer {
   /** Stands the stage up for a view of this shape. */
   build(s: Stage): number {
     this._still.geometry.dispose();
-    this._still.geometry = stageGeometry(s, this._art.flats, this._sharp);
+    this._still.geometry =
+      this._art.spec?.geometry(s, this._sharp) ?? stageGeometry(s, this._art.flats, this._sharp);
     const u = this._paint.uniforms;
     // The wind's reach, and the field the specks and leaves wrap round (all as seen on the play plane).
     u.uAmp = { value: MOTION.windShare * s.height };

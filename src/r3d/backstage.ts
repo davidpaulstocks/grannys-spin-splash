@@ -69,8 +69,8 @@ async function launcherReady(game: Phaser.Game, w: Wanted): Promise<void> {
   keepLayer(layer, () => [launcher, bombs, wardrobe].forEach((o) => o.destroy()));
 }
 
-async function stageReady(game: Phaser.Game): Promise<void> {
-  const art = await stageArt();
+async function stageReady(game: Phaser.Game, placeId: string): Promise<void> {
+  const art = await stageArt(placeId);
   const sharp = tierNow() === 'full' && sharpWanted(LOW_POWER, deviceSays());
   const bodies = sharp && creaturesAsked();
   const layer = new StageLayer(game.canvas, art, sharp, () => undefined, bodies);
@@ -94,7 +94,7 @@ async function stageReady(game: Phaser.Game): Promise<void> {
 
 /** Settles when all of it is ready; whatever fails is left for the scene to try in its own time. */
 export async function makeReady(game: Phaser.Game, w: Wanted): Promise<void> {
-  const parts = [launcherReady(game, w), ...(w.stage ? [stageReady(game)] : [])];
+  const parts = [launcherReady(game, w), ...(w.stage ? [stageReady(game, w.placeId)] : [])];
   for (const r of await Promise.allSettled(parts))
     if (r.status === 'rejected') console.warn('[r3d] not ready ahead:', r.reason);
 }

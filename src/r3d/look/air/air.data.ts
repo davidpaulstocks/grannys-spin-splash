@@ -111,3 +111,35 @@ export const LIFE = {
   /** A charge (the eye drawn back by more than this share) stills it. */
   stillAt: 0.02,
 } as const;
+
+/** The air of one place: its sun, mist, floating specks and screen edge (`null` dapple: no shade on the floor). The Garden's is above; a place may bring its own (`src/r3d/worlds/`). */
+export interface AirLook {
+  readonly SUN: {
+    readonly colour: Rgb;
+    readonly glow: { readonly x: number; readonly y: number; readonly size: number; readonly alpha: number; readonly z: number };
+    readonly beams: readonly { readonly x: number; readonly w: number; readonly z: number; readonly a: number; readonly lean: number }[];
+    readonly alpha: number;
+    readonly topShare: number;
+  };
+  readonly DAPPLE: typeof DAPPLE | null;
+  readonly MIST: {
+    readonly cards: readonly { readonly z: number; readonly h: number; readonly a: number; readonly speed: number }[];
+    readonly colour: Rgb;
+  };
+  readonly FLOATERS: {
+    readonly motes: { readonly full: number; readonly low: number; readonly size: readonly [number, number] };
+    readonly petals: { readonly full: number; readonly low: number; readonly size: readonly [number, number] };
+    readonly moteColour: Rgb;
+    readonly petalColours: readonly Rgb[];
+  };
+  readonly SCREEN: {
+    readonly edge: number;
+    readonly shade: Rgb;
+    readonly warm: Rgb;
+    readonly warmAmount: number;
+    readonly coolAmount: number;
+    readonly grain: number;
+  };
+}
+
+export const GARDEN_AIR: AirLook = { SUN, DAPPLE, MIST, FLOATERS, SCREEN };

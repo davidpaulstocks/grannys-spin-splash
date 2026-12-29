@@ -7,7 +7,7 @@
 import type Phaser from 'phaser';
 
 import { dressWorld } from '../../../entities/world/worldBackgrounds';
-import { STILLS } from '../../../r3d/diorama/diorama.data';
+import { DIORAMA_PLACE, STILLS } from '../../../r3d/diorama/diorama.data';
 import { dioramaWanted, stageShown } from '../../../r3d/diorama/dioramaFlag';
 import { R3D_ON, r3dWanted } from '../../../r3d/r3dFlag';
 import { saveManager } from '../../../systems/SaveManager';
@@ -28,7 +28,8 @@ export function startBackstage(game: Phaser.Game, placeId: string): void {
   if (!BACKSTAGE_ON || making || !(R3D_ON || TEST_LINKS_ENABLED)) return;
   const stage = dioramaWanted(placeId);
   if (!r3dWanted() && !stage) return;
-  if (stage) {
+  // Only the Garden has a still of its stage; a place with a stage of its own keeps its painting until the stage is up.
+  if (stage && placeId === DIORAMA_PLACE) {
     dressWorld(placeId, STILLS.wide, STILLS.tall);
     stageShown.still = true;
   }

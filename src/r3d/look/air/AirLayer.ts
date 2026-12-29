@@ -27,7 +27,7 @@ import { MOTION } from '../../diorama/props.data';
 import { seenAt, type Stage } from '../../diorama/dioramaRules';
 import { atSeen } from '../../diorama/stageProps';
 import { Builder } from '../../diorama/stageBuilder';
-import { DAPPLE, FLOATERS, MIST, SCREEN, SUN } from './air.data';
+import { GARDEN_AIR, type AirLook } from './air.data';
 import { floaterCounts, noisePixels } from './airRules';
 import {
   FLOATER_FRAGMENT,
@@ -74,7 +74,11 @@ export class AirLayer {
   private readonly _floaters: Mesh;
   private readonly _screen: Mesh;
 
-  constructor(private readonly _world: Scene) {
+  constructor(
+    private readonly _world: Scene,
+    private readonly _look: AirLook = GARDEN_AIR,
+  ) {
+    const { SUN, SCREEN } = this._look;
     this._tex = new DataTexture(noisePixels(NOISE_PX, 7), NOISE_PX, NOISE_PX);
     this._tex.wrapS = this._tex.wrapT = RepeatWrapping;
     this._tex.magFilter = this._tex.minFilter = LinearFilter;
@@ -131,6 +135,7 @@ export class AirLayer {
 
   /** Lays the air out for this view; `sharp` false (a weaker picture) gets fewer of everything. */
   build(s: Stage, sharp: boolean): void {
+    const { SCREEN } = this._look;
     const weak = LOW_POWER || !sharp;
     this._light.geometry.dispose();
     this._light.geometry = this._lightGeometry(s, weak);
@@ -143,6 +148,7 @@ export class AirLayer {
   }
 
   private _lightGeometry(s: Stage, weak: boolean): BufferGeometry {
+    const { SUN, MIST, DAPPLE } = this._look;
     const b = new Builder();
     // The sun's glow, up in the sky on the left.
     {
@@ -187,7 +193,7 @@ export class AirLayer {
       );
     }
     // Dappled shade on the lawn near the eye, kept off the middle.
-    if (!weak) {
+    if (!weak && DAPPLE) {
       const z0 = DAPPLE.zFrom * s.d;
       const z1 = DAPPLE.zTo * s.d;
       const h0 = (s.width / 2 / seenAt(DAPPLE.zFrom)) * 1.1;
@@ -211,7 +217,8 @@ export class AirLayer {
   }
 
   private _floaterGeometry(weak: boolean): BufferGeometry {
-    const n = floaterCounts(weak);
+    const { FLOATERS } = this._look;
+    const n = floaterCounts(weak, FLOATERS);
     const rnd = seeded(23);
     const b = new Builder();
     const quad = (kind: number, size: number, rgb: readonly number[], a: number): void => {
