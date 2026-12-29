@@ -10,6 +10,9 @@ import {
 
 import { ART, type PartName } from './diorama.data';
 import { flatsOf, type Flat } from './flats';
+import { groundOn } from '../look/ground/ground.data';
+import { bakeLawnTexture } from '../look/ground/lawnBake';
+import { bakeLookTexture } from '../look/ground/lookAtlas';
 import { PROP_ART } from './props.data';
 
 export interface StageArt {
@@ -17,6 +20,8 @@ export interface StageArt {
   readonly atlas: Texture;
   readonly grass: Texture;
   readonly props: Texture;
+  /** The ground look's baked sheet (null with it off). */
+  readonly look: Texture | null;
 }
 
 async function picture(path: string): Promise<Texture> {
@@ -58,9 +63,12 @@ async function loadStageArt(): Promise<StageArt> {
   await MeshoptDecoder.ready;
   grass.wrapS = grass.wrapT = RepeatWrapping;
   grass.anisotropy = 4;
+  const look = groundOn() ? bakeLookTexture() : null;
+  // The ground look bakes its own lawn over the painted tile.
+  const lawn = look ? bakeLawnTexture() : null;
   const { body, ink } = readModel(file, MeshoptDecoder);
   const flats = flatsOf(body);
   body.dispose();
   ink.dispose();
-  return { flats, atlas, grass, props };
+  return { flats, atlas, grass: lawn ?? grass, props, look };
 }

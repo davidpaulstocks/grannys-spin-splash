@@ -44,7 +44,13 @@ export class StageLayer {
     });
     this._gl.setClearColor(0xbfe6f5, 1);
     this._canvas.addEventListener('webglcontextlost', () => this.onLost());
-    this._paint = stageMaterial(_art.atlas, _art.grass, _art.props, stageLight(DIORAMA_PLACE));
+    this._paint = stageMaterial(
+      _art.atlas,
+      _art.grass,
+      _art.props,
+      stageLight(DIORAMA_PLACE),
+      _art.look ?? _art.props,
+    );
     this._still = new Mesh(undefined, this._paint);
     const b = new Builder();
     for (let i = 0; i < ACTORS.max; i++) blob(b, [0, 0, 0], 0, 0, 0);

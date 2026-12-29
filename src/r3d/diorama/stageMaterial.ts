@@ -26,6 +26,8 @@ export const KIND = {
   mote: 8,
   leaf: 9,
   cloud: 10,
+  /** The ground look's baked sheet (plants, stones, fence weathering, decals): src/r3d/look/ground/. */
+  look: 11,
 } as const;
 
 const VERTEX = /* glsl */ `
@@ -52,6 +54,8 @@ void main() {
   } else if (k == 7) {
     p.x += sin(uTime * 1.8 + what.w + p.x * 0.004) * what.z * uAmp * 1.6 * gust;
     p.y -= abs(sin(uTime * 1.8 + what.w)) * what.z * uAmp * 0.12;
+  } else if (k == 11) {
+    p.x += sin(uTime * 1.35 + what.w + p.x * 0.005) * what.z * uAmp * gust;
   } else if (k == 4) {
     p.x += sin(uTime * 0.17 + what.w) * uAmp * 2.4;
   } else if (k == 8 || k == 9) {
@@ -83,6 +87,7 @@ const FRAGMENT = /* glsl */ `
 uniform sampler2D uAtlas;
 uniform sampler2D uGrass;
 uniform sampler2D uProps;
+uniform sampler2D uLook;
 uniform vec3 uHaze;
 uniform vec3 uShadow;
 uniform vec3 uSun;
@@ -161,6 +166,9 @@ void main() {
     vec3 col = mix(vTint.rgb, vTint.rgb * 0.72, step(0.0, vUv.y));
     c = vec4(mix(col, vec3(0.2, 0.3, 0.28), smoothstep(0.78, 0.92, d)), smoothstep(1.0, 0.82, d) * vTint.a * vFade);
     c.rgb = mix(c.rgb, c.rgb * 0.8, vein * 0.5);
+  } else if (k == 11) {
+    c = texture2D(uLook, vUv);
+    c = vec4(min(c.rgb * vTint.rgb * uSun, 1.0), c.a * vTint.a);
   } else {
     // Clouds: slow, soft towers with a shaded underside. 'what.w' is the deck's speed.
     vec2 q = vec2(vUv.x * 2.2 + uTime * vWhat.w * 0.004, vUv.y * 1.5);
@@ -180,6 +188,7 @@ export function stageMaterial(
   grass: Texture,
   props: Texture,
   light: StageLight = PLAIN_STAGE,
+  look: Texture = props,
 ): ShaderMaterial {
   return new ShaderMaterial({
     vertexShader: VERTEX,
@@ -188,6 +197,7 @@ export function stageMaterial(
       uAtlas: { value: atlas },
       uGrass: { value: grass },
       uProps: { value: props },
+      uLook: { value: look },
       uHaze: { value: light.haze },
       uShadow: { value: light.shadow },
       uSun: { value: light.sun },
