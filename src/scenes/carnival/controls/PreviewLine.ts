@@ -24,6 +24,7 @@ import { beadsAlong } from './previewRules';
 import type { Pt } from './slingRules';
 import { previewShare } from '../clarity/previewFade';
 import { powerAim } from '../unlock/powerAim';
+import { ghostAt } from '../depthcue/ghost';
 
 export const RING_KEY = 'ctl-end';
 /** Radius of the small baked ring the fan's other landings wear, px. */
@@ -104,8 +105,13 @@ export class PreviewLine {
     const main = locks[0];
     const onBody = !!main && Math.hypot(end.x - main.x, end.y - main.y) < 8;
     this._lock.set(locks);
-    this._bomb.setVisible(onBody).setPosition(end.x, end.y);
-    if (onBody && !powerAim.zoneOnLock) this._reticle.hide();
+    // With the depth cue the lawn's mark is the target: the arc ends in a ghost of the bomb itself.
+    const ghost = ghostAt(hot, onBody);
+    this._bomb.setVisible(onBody || !!ghost).setPosition(end.x, end.y);
+    if (ghost) this._bomb.setScale(ghost.scale).setAlpha(ghost.alpha).setTint(ghost.tint);
+    else this._bomb.setScale(LOCK_SCALE).setAlpha(1).clearTint();
+    if (ghost) this._reticle.hide();
+    else if (onBody && !powerAim.zoneOnLock) this._reticle.hide();
     else
       this._reticle[onBody ? 'zoneOnly' : 'show']({
         x: end.x,
@@ -118,7 +124,7 @@ export class PreviewLine {
         alpha: 0.6 + 0.4 * strength,
         ms: timeMs,
       });
-    this._beads(points, end, hot, timeMs, strength, onBody ? 14 : this._reticle.radius);
+    this._beads(points, end, hot, timeMs, strength, onBody || ghost ? 14 : this._reticle.radius);
     this._drawGauge(look, ready);
   }
 

@@ -18,7 +18,7 @@ import type { CarnivalTarget } from '../CarnivalTarget';
 import { isPosted } from '../launchers/payloads/creatureHold';
 import type { TargetField } from '../TargetField';
 import type { Foresee } from './calmFlight';
-import { DepthFire, depthFire } from './DepthFire';
+import { DepthFire, depthFire, type Landing } from './DepthFire';
 import { depthFireOn, depthFireStarted } from './depthFireArm';
 import { DEPTHFIRE_ON, DEPTHFIRE_PLACE, LAWN, TOP_KEEP_PX } from './depthfire.data';
 import { flightSeconds, spanFor, type DepthSpan, type Lawn } from './depthFireRules';
@@ -28,8 +28,8 @@ import { FenceSplat } from './FenceSplat';
 import { fenceSplatOn, splatEarned } from './fenceSplatRules';
 import { oneSides } from '../onebomb/oneAir';
 import { LawnRing } from './LawnRing';
-import { DepthLine } from '../pullfeel/DepthLine';
-import { DEPTH_LINE_SHOWN } from '../pullfeel/pullfeel.data';
+import { LandingMark } from '../depthcue/LandingMark';
+import { depthCueOn } from '../depthcue/cueRules';
 import { feelState } from '../pullfeel/depthFeelHook';
 import { pullFeelOn } from '../pullfeel/pullFeelRules';
 
@@ -91,8 +91,9 @@ export function attachDepthFire(scene: Phaser.Scene): void {
   depthFire.live = live;
   feelState.on = pullFeelOn();
   feelState.place = live.place;
-  const ring = new LawnRing(scene);
-  const line = new DepthLine(scene);
+  const ring: { show(at: Landing | null, lawn: Lawn): void } = depthCueOn()
+    ? new LandingMark(scene, () => live._power)
+    : new LawnRing(scene);
   const log = new DepthFireLog();
   live.onThrow = (f) => {
     gardenSound.thrown(f.band, f.u, f.power, flightSeconds(f.band, f.u, false, false));
@@ -118,7 +119,6 @@ export function attachDepthFire(scene: Phaser.Scene): void {
       Object.assign(live.place, placeNow(stage));
     }
     ring.show(live.landing, live.place.lawn);
-    if (feelState.on && DEPTH_LINE_SHOWN) line.show(live.landing, live.place.span, live._power);
     live.landing = null;
   };
   const onHide = (): void => {

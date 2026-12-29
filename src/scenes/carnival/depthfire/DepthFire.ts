@@ -7,6 +7,7 @@
 
 import type { FireHost, Bolt, Hittable } from '../controls/fire.types';
 import type { LaunchPlan } from '../launchers/planLaunch';
+import { landingOf } from '../depthcue/landingOf';
 import { landLift, landPoints, mayCarry, oneDepth, staysUp } from '../onebomb/oneAir';
 import type { LauncherSpec } from '../launchers/launcher.types';
 import { BOLT_OVERSHOOT, BOLT_RADIUS, BOLT_SPEED } from '../carnival.data';
@@ -44,7 +45,6 @@ import {
   type Lawn,
   type Pt,
 } from './depthFireRules';
-
 /** One bomb's flight. */
 export interface DepthFlight {
   readonly band: ArcBand;
@@ -71,6 +71,7 @@ export interface DepthFlight {
 /** Where the next throw would land, for the ring on the lawn. */
 export interface Landing {
   readonly x: number;
+  readonly y: number;
   readonly u: number;
   readonly locked: boolean;
   readonly splash: number;
@@ -96,7 +97,6 @@ export class DepthFire {
   _power = 0; // last plan's pull power (the depth line reads it)
   private _tap = true;
   private _shots = 0;
-
   constructor(readonly place: DepthPlace) {}
 
   /** A plan starts: its pull (a click lands where it points) decides the arc, and with it the lead. */
@@ -132,7 +132,7 @@ export class DepthFire {
   bend(lp: LaunchPlan, origin: Pt, l: LauncherSpec): LaunchPlan {
     if (lp.plan.cageOnly) return lp;
     const u = depthAt(lp.end.y, this.place.span);
-    this.landing = { x: lp.end.x, u, locked: lp.locks.length > 0, splash: lp.endRadius };
+    this.landing = landingOf(lp, u);
     if (!PLAIN_ENGINES.includes(l.id) || lp.points.length !== 2) return lp;
     const band = bandFor(this._power, this._tap, l.id);
     const arc = arcPoints(origin, lp.end, band, ARC_PIECES, this.place.topY);
