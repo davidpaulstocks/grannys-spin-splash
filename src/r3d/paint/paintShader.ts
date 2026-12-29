@@ -2,6 +2,7 @@
 
 import {
   EDGE,
+  FRONT_FILL,
   INK_LINE,
   LOOKS,
   MARKS,
@@ -133,6 +134,9 @@ export function paintFragment(home: Look): string {
 
     float push = ${f(STROKE.edgeWash)} * (wash.r - 0.5) + ${f(STROKE.edgeStroke)} * (wash.g - 0.5);
     float lit = dot(N, uKey);
+    #ifdef R3D_FRONTLIT
+    lit = max(lit, ${f(FRONT_FILL.lit)} * smoothstep(${f(FRONT_FILL.from)}, ${f(FRONT_FILL.to)}, N.z));
+    #endif
     bool pale = ${is('glove')} || ${is('finger')} || ${is('fur')};
     if (pale) push *= 0.55;
     float shade = clamp(0.5 + 0.5 * lit + 0.5 * push - (pale ? ${f(TURN_AWAY)} : 0.0), 0.01, 0.99);

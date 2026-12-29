@@ -2,7 +2,7 @@
 
 import type { Material, MeshBasicMaterial, MeshToonMaterial } from 'three';
 
-import type { Look } from '../paint/paint.data';
+import { frontLitOn, type Look } from '../paint/paint.data';
 import { outlineMaterial, toonMaterial, type ToonUniforms } from '../toon';
 
 /** `aMood`: the swing, which face (`FACES`), how solid (0 to 1). `aWet`: what its colour is multiplied by; under 0, it is cast in gold. */
@@ -59,6 +59,8 @@ function teach<M extends Material>(m: M, flat: boolean): M {
   };
   m.customProgramCacheKey = () => `${key}-creature`;
   m.transparent = true;
+  // Whoever faces the eye is lit there: a face is never smudged by the key's shade (`FRONT_FILL`).
+  if (frontLitOn()) m.defines = { ...m.defines, R3D_FRONTLIT: 1 };
   return m;
 }
 

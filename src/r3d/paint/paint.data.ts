@@ -1,5 +1,6 @@
 /** Every number of the painted look: the washes, the brush, the ink line and each place's light. Colours are multipliers or 0xRRGGBB as a painter sees them (sRGB). */
 
+import { featureOn } from '../../systems/featureSwitch';
 import { COLOUR } from '../../utils/colour';
 import { lightRow } from '../light/lightRules';
 
@@ -151,6 +152,17 @@ export const STROKE = {
   paperPx: 256,
   paper: 0.035,
 } as const;
+
+/**
+ * A creature's front is never in shadow: what faces the eye is lit at least this much (`lit`, a cosine to the key), fully from `to`
+ * and not at all below `from` (the cosine of its normal to the eye), so the sides and the underneath keep their form. Without it the
+ * muzzle and cheeks of a creature facing the player sat on the edge of the key's shade and smudged (the owner's front bunny).
+ * `?frontlit=0` in a test-link build puts it back as it was.
+ */
+export const FRONT_FILL = { lit: 0.7, from: 0.4, to: 0.8 } as const;
+export const FRONTLIT_ON = true;
+export const FRONTLIT_PARAM = 'frontlit';
+export const frontLitOn = (): boolean => featureOn(FRONTLIT_PARAM, FRONTLIT_ON);
 
 /** Pale cloth takes the shadow sooner, or it has no shape. */
 export const TURN_AWAY = 0.13;

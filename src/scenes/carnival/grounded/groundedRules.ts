@@ -237,7 +237,8 @@ export function shadowOf(s: ShadowIn): ShadowOut {
       : s.cls === 'hover'
         ? HOVER.shadowGap * s.size
         : clamp(s.lawn.nearY - s.feetY, 0, s.size * SHADOW.mixedGap);
-  const y = clamp(s.feetY + gap, top, s.lawn.nearY);
+  // Never above the feet: a creature below the lawn's near edge would else have its shadow laid across its own body.
+  const y = Math.max(s.feetY, clamp(s.feetY + gap, top, s.lawn.nearY));
   const up = Math.max(0, y - s.feetY);
   const k = clamp(up / (s.size * SHADOW.far), 0, 1);
   return { y, wide: 1 - SHADOW.shrink * k, alpha: 1 - SHADOW.fade * k };
