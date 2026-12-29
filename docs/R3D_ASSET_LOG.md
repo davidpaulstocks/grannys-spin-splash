@@ -184,3 +184,11 @@ Modelled by hand-written Blender 5.2.2 scripts after the game's own pictures of 
 | singer_jungle.glb | `tools/r3d/models/c_singer_jungle.py`, kit `creature.py`, `singer.py` | 2952 | 29140 | 2d8bbd441ac2edfa |
 | singer_kitchen.glb | `tools/r3d/models/c_singer_kitchen.py`, kit `creature.py`, `singer.py` | 2804 | 31440 | 84b5384e6efeb8f1 |
 | sock_puppet.glb | `tools/r3d/models/c_sock_puppet.py`, kit `creature.py` | 1332 | 16768 | 4627cde04b2783b1 |
+
+## Skinned creatures (`public/r3d/creatures/`, prototype gate of 2026-12-29)
+
+Route K (rigged): modelled, rigged and animated by our own Blender scripts, `tools/r3d/rig/rigkit.py` (joins the creature kit's solids into one mesh, builds the armature, keys the clips from tables, exports the skin and the animations) and `tools/r3d/rig/<id>.py` (the model and its clips); packed by `node tools/r3d/rig/build-rig.mjs <id>` (`pack-rig.mjs`: quantised, one bone and weight 1 for every vertex, clips cut to the keys that matter, meshopt). Blender 5.2.2 LTS, run with `BLENDER=/opt/homebrew/bin/blender`. No AI service, no network, no bought or downloaded part, no texture: vertex colours only. Licence: ours. Drawn from the strategy's brief (docs/STRATEGY_VILLAINS_2026-12-29.md), not after any picture. Loaded only with the diorama and `?creatures3d=1`, and only when `RIGGED_ON` and not `?rigged=0`.
+
+| asset | script | triangles | bones | clips | bytes | sha256 (first 16) |
+|---|---|---|---|---|---|---|
+| crowling.glb | `tools/r3d/rig/crowling.py`, kit `rigkit.py`, `creature.py` | 1564 | 8 (body, head, jaw, wing_l, wing_r, leg_l, leg_r, tail) | idle, walk, fly, hit, defeat, attack | 39552 | 5e7afd763159f7b6 |

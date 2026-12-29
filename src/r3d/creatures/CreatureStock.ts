@@ -9,6 +9,8 @@ import { CreatureBatch } from './CreatureBatch';
 import type { CreatureShape } from './creatureShape';
 import { BODY_EVERY } from './creatures.data';
 import { loadCreature } from './loadCreatures';
+import { RiggedPool } from '../rigged/RiggedPool';
+import { riggedAsked } from '../rigged/riggedFlag';
 
 /** Only the scarecrow model in use is fetched: the smooth one, or the first one when the kill switch is off. */
 const wanted = (id: CreatureId): boolean => !id.startsWith('crow_bar') || id === bossModelId();
@@ -16,6 +18,8 @@ const wanted = (id: CreatureId): boolean => !id.startsWith('crow_bar') || id ===
 export class CreatureStock {
   readonly batches = new Map<CreatureId, CreatureBatch>();
   readonly shapes = new Map<CreatureId, CreatureShape>();
+  /** The few skinned bodies (`?rigged=0` leaves them out). */
+  readonly rigs: RiggedPool | null;
   /** Settles when every model has arrived (or never will). */
   readonly arrived: Promise<unknown>;
   private readonly _light = new DirectionalLight(0xffffff, Math.PI);
@@ -27,6 +31,7 @@ export class CreatureStock {
     private readonly _stage: Scene,
     private readonly _sharp: boolean,
   ) {
+    this.rigs = riggedAsked() ? new RiggedPool(_stage) : null;
     this._light.position.set(TOON.light.x, TOON.light.y, TOON.light.z);
     _stage.add(this._light);
     this.arrived = Promise.all(
@@ -40,6 +45,7 @@ export class CreatureStock {
 
   /** Stands up the next one that has arrived, one every few frames; true when it did. */
   step(): boolean {
+    if (this.rigs?.step()) return true;
     if (this._rest > 0) this._rest--;
     else if (this.standNext()) {
       this._rest = BODY_EVERY;
@@ -60,6 +66,7 @@ export class CreatureStock {
 
   destroy(): void {
     this._over = true;
+    this.rigs?.destroy();
     for (const b of this.batches.values()) b.destroy();
     this.batches.clear();
     this._stage.remove(this._light);

@@ -18,7 +18,7 @@ import { MID } from '../project';
 import { cutoutWobble } from '../theatre/paperRules';
 import type { Rgb } from './cast.data';
 import { gather, type Actor, type Img } from './castList';
-import type { CreatureBatch } from './CreatureBatch';
+import type { CreatureBatch, CreatureView } from './CreatureBatch';
 import { live, newLife, poseIn, type Aim, type Life } from './creatureLife';
 import { poseFor, slotsFor } from './creaturePose';
 import { CROWD, POSE } from './creatures.data';
@@ -98,10 +98,12 @@ export class Creatures3d {
     const { actors, halos, glows, above } = gather(this._game, this._field());
     const ink = inkFor(actors.length, this._sharp);
     for (const b of batches.values()) b.begin(view, ink * (b.kind.ink ?? 1));
+    this._stock.rigs?.begin(view, ink, dt);
     this._quads.begin();
 
     // Nearest first: those before the bushes, then those behind; lower on the wall is nearer.
     actors.sort((a, b) => Number(a.behind) - Number(b.behind) || b.y - a.y);
+    this._stock.rigs?.choose(actors);
     const lives = actors.map((a) => this._follow(a, aim, dt));
     const front = actors.filter((a) => !a.behind).length;
     const sizes = actors.map((a) => (this._batchOf(a) ? a.size * Math.max(a.sx, a.sy) : 4));
@@ -121,6 +123,7 @@ export class Creatures3d {
       if (this._stand(a, l, e, eye, slot, aim)) this._mine.push(a.img);
     }
     for (const b of batches.values()) b.end();
+    this._stock.rigs?.end();
     this._quads.end();
     this._portraits.step();
     this._above = above.flatMap(({ img, body }, i) => {
@@ -228,7 +231,7 @@ export class Creatures3d {
     const tall = size * a.sy * look.sy;
     const x = a.x + e.dx - MID.x;
     const y = MID.y - a.y - e.dy + p.rise * a.size * look.riseMul + look.lift;
-    const drawn = b.add({
+    const v: CreatureView = {
       at: { x: eye.x + (x - eye.x) * slot.k, y: eye.y + (y - eye.y) * slot.k, z: slot.z },
       wide,
       tall,
@@ -240,7 +243,8 @@ export class Creatures3d {
       face: body.face,
       solid: img.alpha,
       tint: shaded(a.flung ? b.kind.wet : dyed(tint, b.kind.dye), e.crowd),
-    });
+    };
+    const drawn = (this._stock.rigs?.put(a, l, v) ?? false) || b.add(v);
     if (drawn) this.shown++;
     return drawn;
   }

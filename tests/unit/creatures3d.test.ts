@@ -20,6 +20,8 @@ import { readKey } from '../../src/r3d/creatures/pictures';
 import { portraitFrame } from '../../src/r3d/creatures/portraitRules';
 import { readModel } from '../../src/r3d/models/readModel';
 
+import { RIG_IDS } from '../../src/r3d/rigged/rigged.data';
+
 const IDS = Object.keys(CREATURES) as CreatureId[];
 const file = (id: CreatureId) => resolve('public', creaturePath(id));
 const read = (id: CreatureId) =>
@@ -67,7 +69,9 @@ describe.each(IDS)('the %s', (id) => {
 
 describe('the creatures', () => {
   it('have a file each and no file without a creature', () => {
-    const files = readdirSync(resolve('public/r3d/creatures')).map((f) => f.replace('.glb', ''));
+    const files = readdirSync(resolve('public/r3d/creatures'))
+      .map((f) => f.replace('.glb', ''))
+      .filter((f) => !(RIG_IDS as readonly string[]).includes(f));
     expect(files.sort()).toEqual([...IDS].sort());
   });
 

@@ -16,7 +16,7 @@ const READERS = {
   5125: [4, (v, o) => v.getUint32(o, true), 1],
   5126: [4, (v, o) => v.getFloat32(o, true), 1],
 };
-const WIDTH = { SCALAR: 1, VEC3: 3, VEC4: 4 };
+const WIDTH = { SCALAR: 1, VEC3: 3, VEC4: 4, MAT4: 16 };
 
 /** Splits a GLB into its JSON and a function that reads one accessor as rows of numbers. */
 export function readGlb(buffer) {
