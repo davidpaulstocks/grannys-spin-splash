@@ -13,6 +13,8 @@ import {
   type WaveTheme,
 } from './waveThemes.data';
 import { themeForPlace } from './placeCastTargets';
+import { calmNow, calmSpeed, pick } from '../calm/calmRules';
+import { CALM_WAVES } from '../calm/calm.data';
 import { nextSlot, paceFor } from './placePace';
 
 /** A small stable number from a place's id, so each place shuffles the slots its own way. */
@@ -55,6 +57,7 @@ export function quotaFor(inRound: number, round: number, theme: WaveTheme, scale
 
 /** The wave's speed multiplier from its theme and the gentle first wave. */
 export function themedSpeed(inRound: number, round: number, theme: WaveTheme): number {
+  if (calmNow()) return theme.speedScale * calmSpeed(inRound);
   return theme.speedScale * (inRound === 1 && round === 0 ? GENTLE_SPEED : 1);
 }
 
@@ -62,8 +65,10 @@ export type Stars = 1 | 2 | 3;
 
 /** One to three stars: three for every one hit with none gone, two for most, one otherwise. */
 export function clearStars(hit: number, escaped: number, quota: number): Stars {
-  if (quota > 0 && escaped === 0 && hit >= quota) return 3;
-  return quota > 0 && hit / quota >= CLEAR_PAY.twoStarShare ? 2 : 1;
+  const spare = pick(0, CALM_WAVES.threeStarGone);
+  if (quota > 0 && escaped <= spare && hit >= quota - spare) return 3;
+  const two = pick(CLEAR_PAY.twoStarShare, CALM_WAVES.twoStarShare);
+  return quota > 0 && hit / quota >= two ? 2 : 1;
 }
 
 /** The gold a clear pays: more for a later wave, more for more stars. */

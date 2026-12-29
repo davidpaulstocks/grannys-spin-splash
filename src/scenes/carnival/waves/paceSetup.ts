@@ -5,6 +5,8 @@
  * Read by the wave director and by the timeline the tests hold the worlds to, so the two agree.
  */
 
+import { calmFlow, calmNow, enterCalm } from '../calm/calmRules';
+import { view } from '../../../utils/view';
 import { OPENING_BURST } from '../carnival.data';
 import { MAP_PLACES } from '../../../entities/world/mapPlaces.data';
 import { featureFor } from '../setpiece/setPieceRules';
@@ -12,7 +14,7 @@ import { OPENING_PACES, OPENING_WAVE_TIMEOUT_MS, PARADE_WAVE } from './placePace
 import { paceFor } from './placePace';
 import { quotaFor } from './waveRules';
 import { setActiveSwarm, swarmFlow, type SwarmFlow } from './openingSwarm';
-import { WAVE_BEATS, type WaveTheme } from './waveThemes.data';
+import { WAVE_BEATS, type ShapeId, type WaveTheme } from './waveThemes.data';
 import { first10Quota } from '../first10/first10Gate';
 
 /** Whether wave `inRound` of lap `round` in `placeId` carries the golden parade. */
@@ -47,8 +49,15 @@ export function paceSetup(
   round: number,
 ): { openBurst: number; timeoutMs: number } & Partial<
   Pick<SwarmFlow, 'quota' | 'group' | 'minAlive'>
-> {
+> & { gapMs?: number; shape?: ShapeId } {
+  enterCalm(placeId);
   const sw = swarmFlow(placeId, inRound, round);
+  // The calm Garden: one or two at a time, a clear gap between, nothing hurried in.
+  if (calmNow()) {
+    const flow = calmFlow(inRound, isParadeWave(placeId, inRound, round), view.portrait);
+    setActiveSwarm({ ...flow, minAlive: 1 });
+    return { ...flow, shape: 'trickle' };
+  }
   setActiveSwarm(sw);
   const base = {
     openBurst: inRound === 1 ? OPENING_BURST : 0,

@@ -7,7 +7,7 @@ import { startFlight, stepFlight, type FlightState } from './targetFlight';
 import { dyingLook, tintFor } from './targetLook';
 import { targetKey } from './carnivalLoad';
 import { TargetTransform } from './TargetTransform';
-import { isCovered, isFrozen, pullX, pullY, setHide } from './launchers/payloads/creatureHold';
+import { isCovered, isStill, pullX, pullY, setHide } from './launchers/payloads/creatureHold';
 import { dyingShare } from './tempo/tempoState';
 import { VISITOR_ART_FACES_LEFT } from '../../entities/visitor/visitorArt.data';
 import { BAKED_SCALE } from '../../utils/bake';
@@ -199,7 +199,7 @@ export class CarnivalTarget {
   /** Steps motion and looks. `dt` is seconds of world time. Returns true when it should be removed. */
   update(dt: number, bounds: Bounds): boolean {
     if (this.state === 'live') {
-      if (!this.isBoss && !isFrozen(this))
+      if (!this.isBoss && !isStill(this))
         stepMotion(
           this.def.behaviour,
           this.m,

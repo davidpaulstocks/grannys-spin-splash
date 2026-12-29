@@ -19,6 +19,8 @@ import type { CarnivalState } from './carnivalState';
 import { CAGE } from './carnival.data';
 import { autoBreakShare, cageHandWanted, cageMoment, hitFill, litLock } from './cageRules';
 import type { DramaRig } from './rig/DramaRig';
+import { calmNow } from './calm/calmRules';
+import { bigStarted, busyNow, freshBudget } from './moments/busyBudget';
 import { CALL } from './goal/goal.data';
 import type { PadlockBeat } from './goal/padlockRules';
 
@@ -53,6 +55,8 @@ export class CageController {
   private _idleMs = 0;
   /** How long the earned padlock has waited to pop, ms. */
   private _litMs = 0;
+  /** How long it has waited for its turn on the stage, ms (the calm Garden). */
+  private _waitMs = 0;
   private _shake = 0;
   private _pres = 0;
   private _raised = false;
@@ -60,6 +64,7 @@ export class CageController {
   pleading = false;
 
   constructor(private readonly _h: CageHost) {
+    freshBudget();
     this._vis = new CageFx(_h.scene);
     this._hand = new CageHand(_h.scene);
     this._finale = new CageFinale(_h, this._vis, {
@@ -139,6 +144,7 @@ export class CageController {
 
   /** One frame (real seconds). `progress` is the story's lock progress (a negative one lights nothing: the villain is making his entrance). */
   update(dtS: number, progress: number, round: number): void {
+    busyNow().step(dtS * 1000);
     const arc = this._h.arc();
     if (!arc) return;
     this._idleMs += dtS * 1000;
@@ -160,7 +166,10 @@ export class CageController {
     let rattle = this.pleading ? CALL.rattlePx : 0;
     if (this._lit >= 0) {
       // The earned padlock pops by itself: the cage rattles harder until it cracks.
-      this._litMs += dtS * 1000;
+      this._waitMs += dtS * 1000;
+      if (!calmNow() || this._litMs > 0 || busyNow().lockTurn(this._waitMs))
+        this._litMs += dtS * 1000;
+      else busyNow().lockSoon = true;
       const k = autoBreakShare(this._litMs);
       rattle = Math.max(rattle, CAGE.autoRattlePx * k);
       if (k >= 1) this._crack(arc);
@@ -185,13 +194,14 @@ export class CageController {
   /** A wave's clear has earned padlock `want`: no glow, no ring, no hand; it pops by itself. */
   private _light(want: number): void {
     this._lit = want;
-    this._litMs = 0;
+    this._litMs = this._waitMs = 0;
     this._h.audio.accent('powerup', 1);
   }
 
   private _crack(arc: ArcStage): void {
     const idx = this._lit;
     const { fx, state, audio } = this._h;
+    bigStarted('lock');
     state.freezeMs = Math.max(state.freezeMs, CAGE.crackStopMs);
     arc.setBroken(idx + 1, (x, y) => {
       fx.confetti(x, y, 30);
@@ -199,7 +209,7 @@ export class CageController {
       fx.ring(x, y, 3, COLOUR.cloud);
       fx.splash(x, y, 14, 1.4);
     });
-    fx.kick(true);
+    if (!calmNow()) fx.kick(true);
     audio.accent('combo', 3 + idx);
     waterSound.impact('metal', 0, 1);
     this._lit = -1;

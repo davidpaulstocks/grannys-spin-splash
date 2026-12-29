@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { forceCalm } from '../../src/scenes/carnival/calm/calmRules';
 import { WaveDirector, waveSpec } from '../../src/scenes/carnival/waveDirector';
 import {
   TempoModel,
@@ -23,6 +24,10 @@ function drive(gap: number, forMs: number, m = new TempoModel(), startMs = 0): T
   }
   return m;
 }
+
+// The engine's rules at the old pace; the calm Garden has its own tests (`calmGarden.test.ts`).
+beforeAll(() => forceCalm(false));
+afterAll(() => forceCalm(null));
 
 describe('tempo lock', () => {
   it('maps gaps onto the floor and ceiling', () => {

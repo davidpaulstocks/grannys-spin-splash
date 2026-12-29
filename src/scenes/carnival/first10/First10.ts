@@ -17,6 +17,8 @@ import { levelNow } from '../level/levelState';
 import { LevelWash } from '../level/LevelWash';
 import { levelBadgeUp, setOpenDeferred, setStampUp } from '../level/levelBadgeGate';
 import type { ScenePieces } from '../sceneHosts';
+import { CALM_FIRST10 } from '../calm/calm.data';
+import { pick } from '../calm/calmRules';
 import { FIRST10 } from './first10.data';
 import {
   chainBoost,
@@ -119,7 +121,10 @@ export class First10 {
       surgeUntil: this._surgeUntil,
     });
     setFirst10Frame(boost, quietAt(t, this._villainGone));
-    if (t >= FIRST10.endMs || (this._villainGone && t >= FIRST10.quietMs && t >= this._surgeUntil))
+    if (
+      t >= pick(FIRST10.endMs, CALM_FIRST10.endMs) ||
+      (this._villainGone && t >= FIRST10.quietMs && t >= this._surgeUntil)
+    )
       this._stop();
   }
 
@@ -127,7 +132,7 @@ export class First10 {
   private _levelWatch(t: number): void {
     const now = levelNow();
     if (now > this._level && this._surgeUntil === 0) {
-      this._surgeUntil = t + FIRST10.surge.ms;
+      this._surgeUntil = t + pick<number>(FIRST10.surge.ms, 1);
       this._levelUpAt = t;
       audioOrchestra.accent('full', 5);
     }

@@ -5,12 +5,7 @@
  * the same shape and harder. The director only says WHAT to spawn; the scene places it.
  */
 
-import {
-  BOSS_FILLER_GAP_SCALE,
-  BOSS_FILLER_MAX,
-  INSTRUMENT_RESPAWN_MS,
-  SINGER_FROM_MS,
-} from './carnival.data';
+import { BOSS_FILLER_GAP_SCALE, INSTRUMENT_RESPAWN_MS, SINGER_FROM_MS } from './carnival.data';
 import type { Rng } from './behaviours';
 import { groupQuota, groupSize } from './waves/formations';
 import { WaveFlow, type FlowEvent } from './waves/WaveFlow';
@@ -20,7 +15,7 @@ import { lastSlot, nextSlot, waveAt } from './waves/placePace';
 import { BOSS_APPROACH, type WaveTheme } from './waves/waveThemes.data';
 import { flowBeats } from './verb/simpleRules';
 import { simpleOn } from './verb/verbArms';
-import { roomNow, singerSlots } from './waves/crowdRules';
+import { bossFillers, roomNow, singerSlots } from './waves/crowdRules';
 import { SINGER_DEF_IDS } from './targets.data';
 import { waveSpec, type WaveSpec, type WaveStage } from './waves/waveSpec';
 import { drawDef, eligible, familyPool } from './waves/wavePools';
@@ -186,7 +181,7 @@ export class WaveDirector {
       const gap = (waveSpec(this._wave).spawnGapMs * BOSS_FILLER_GAP_SCALE) / this._pace;
       while (this._fillerClock >= gap) {
         this._fillerClock -= gap;
-        if (view.alive + spawns.length < BOSS_FILLER_MAX) this._pushFiller(spawns, view);
+        if (view.alive + spawns.length < bossFillers()) this._pushFiller(spawns, view);
       }
     }
     this._instruments(dtMs, view, spawns);

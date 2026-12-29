@@ -1,5 +1,7 @@
 /** The water bomb's pooled effects: its burst (crown, droplets, a stain that stays on the target, drips) and the puddle of a miss. (In flight it is drawn by projlook/.) */
 
+import { CALM_FX } from '../calm/calm.data';
+import { fewer } from '../calm/calmRules';
 import Phaser from 'phaser';
 
 import { waterSound } from '../../../audio/WaterSound';
@@ -81,7 +83,7 @@ export class WaterFx {
         ),
         anchor,
       );
-    const n = dropCount(chain, lightFx());
+    const n = fewer(dropCount(chain, lightFx()), CALM_FX.drops);
     const back = angle + Math.PI;
     for (let i = 0; i < n; i++) {
       const b = this._take(this._drops);

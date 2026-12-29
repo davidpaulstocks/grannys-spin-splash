@@ -1,5 +1,7 @@
 /** The big bonus moments' pure rules (unit-tested): which moment a world has, what it throws, and what it pays. */
 
+import { CALM_WAVES } from '../calm/calm.data';
+import { pick } from '../calm/calmRules';
 import {
   BALLOON_ID,
   MOMENT_KINDS,
@@ -17,9 +19,12 @@ export function momentFor(placeIndex: number, round = 0): MomentKind {
   return MOMENT_KINDS[(((placeIndex + round) % n) + n) % n] ?? 'parade';
 }
 
+/** Balloons in a parade. */
+export const paradeSize = (): number => pick<number>(PARADE.count, CALM_WAVES.parade.balloons);
+
 /** The target defs a moment throws onto the wall (none for the Gong: its own director flies it). */
 export function momentIds(kind: MomentKind): string[] {
-  if (kind === 'parade') return Array.from({ length: PARADE.count }, () => BALLOON_ID);
+  if (kind === 'parade') return Array.from({ length: paradeSize() }, () => BALLOON_ID);
   if (kind === 'pinata') return [PINATA_ID];
   return kind === 'zeppelin' ? [ZEPPELIN_ID] : [];
 }
@@ -34,7 +39,7 @@ export function paradeStep(n: number, placeIndex = 0): number {
 }
 
 /** Whether a parade of which `popped` were splashed and `gone` got away has paid out its jackpot: every one popped. */
-export function paradeWon(popped: number, gone: number, count: number = PARADE.count): boolean {
+export function paradeWon(popped: number, gone: number, count: number = paradeSize()): boolean {
   return gone === 0 && popped >= count;
 }
 

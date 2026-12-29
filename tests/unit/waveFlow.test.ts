@@ -1,5 +1,6 @@
 import { featureFor } from '../../src/scenes/carnival/setpiece/setPieceRules';
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { forceCalm } from '../../src/scenes/carnival/calm/calmRules';
 import { lastSlot, paceFor } from '../../src/scenes/carnival/waves/placePace';
 
 import { WAVES_PER_ROUND } from '../../src/scenes/carnival/carnival.data';
@@ -85,6 +86,10 @@ function playLap(place: string, round: number, lifeMs: number, seed = 3): WaveLo
   }
   return logs;
 }
+
+// The engine's rules at the old pace; the calm Garden has its own tests (`calmGarden.test.ts`).
+beforeAll(() => forceCalm(false));
+afterAll(() => forceCalm(null));
 
 describe('a wave has a beginning, a middle and an end', () => {
   it('goes intro, run, clear, breather, tease in order, and the last wave skips the tease', () => {

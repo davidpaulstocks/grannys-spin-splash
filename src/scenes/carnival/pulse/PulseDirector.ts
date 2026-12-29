@@ -6,6 +6,7 @@
 
 import type Phaser from 'phaser';
 
+import { bigStarted, mayStart } from '../moments/busyBudget';
 import { view } from '../../../utils/view';
 import type { Hittable } from '../controls/fire.types';
 import type { AssistTarget } from '../powerRules';
@@ -148,13 +149,21 @@ export class PulseDirector {
     }
     if (TIME_MILESTONES_ON) {
       const g = session.step(dt, m);
-      if (g) this.celebrate(session.done - 1, g);
+      if (g) this._owed.push([session.done - 1, g]);
+      const next = mayStart('gift') ? this._owed.shift() : undefined;
+      if (next) {
+        bigStarted('gift');
+        this.celebrate(...next);
+      }
     }
-    if (!MYSTERY_GIFTS_ON || !this._clock.step(dt, giftAllowed(m))) return;
+    if (!MYSTERY_GIFTS_ON || !this._clock.step(dt, giftAllowed(m) && mayStart('gift'))) return;
     this._retry -= dt;
     if (this._retry > 0) return;
     if (!this.spawnGift()) this._retry = GIFT_SCHEDULE.retryMs;
   }
+
+  /** Milestones waiting for their turn on the stage. */
+  private readonly _owed: [number, MilestoneGift][] = [];
 
   /** Milestone `index` reached: the medal, then its gift. */
   celebrate(index: number, gift: MilestoneGift): void {
@@ -202,6 +211,7 @@ export class PulseDirector {
       (x, y) => this._opened(x, y),
     );
     this._clock.came();
+    bigStarted('gift');
     return true;
   }
 

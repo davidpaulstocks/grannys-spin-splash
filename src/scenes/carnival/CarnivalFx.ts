@@ -1,5 +1,7 @@
 /** The carnival's pooled effects: droplets, confetti, rings, flying coins, floating words, camera kicks. */
 
+import { CALM_FX } from './calm/calm.data';
+import { calmNow, fewer } from './calm/calmRules';
 import Phaser from 'phaser';
 
 import { lightFx, lightTripped } from '../../systems/lightFx';
@@ -102,7 +104,8 @@ export class CarnivalFx {
 
   /** A burst of water droplets from (x, y); `power` scales how many, how far, how big. */
   splash(x: number, y: number, count: number, power = 1, tint?: number): void {
-    const n = this._budget.take('drops', this._lowPower ? Math.ceil(count / 2) : count);
+    const want = fewer(count, CALM_FX.splash);
+    const n = this._budget.take('drops', this._lowPower ? Math.ceil(want / 2) : want);
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2;
       const sp = (160 + Math.random() * 380) * power;
@@ -120,7 +123,8 @@ export class CarnivalFx {
 
   /** Coloured paper. */
   confetti(x: number, y: number, count: number): void {
-    const n = this._budget.take('drops', this._lowPower ? Math.ceil(count / 2) : count);
+    const want = fewer(count, CALM_FX.confetti);
+    const n = this._budget.take('drops', this._lowPower ? Math.ceil(want / 2) : want);
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2;
       const sp = 220 + Math.random() * 420;
@@ -174,7 +178,7 @@ export class CarnivalFx {
 
   /** A small camera kick; `big` for a boss-sized one. */
   kick(big = false): void {
-    if (this._lowPower) return;
+    if (this._lowPower || (calmNow() && !big)) return;
     this._scene.cameras.main.shake(
       KICK_SHAKE_MS * (big ? 2.5 : 1),
       big ? KICK_SHAKE_BIG : KICK_SHAKE,

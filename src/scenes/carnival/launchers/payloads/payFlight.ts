@@ -38,6 +38,7 @@ export type SteeredBolt = Pick<
   | 'burrow'
   | 'stick'
   | 'over'
+  | 'high'
 >;
 
 /** The field a pinball bounces in: the view's sides, the field's top (below its strip), the play line. */
@@ -98,6 +99,7 @@ export function steerBolt(
     b.onlyId = prey?.id;
     if (prey) return void (b.angle = seekAngle(b, prey.x, prey.y, dt));
   }
+  if (depthFire.live?.steer(b as Bolt, things, dt)) return;
   if (!b.fixed && !b.exact) b.angle = homedAngle(b, things, strength, dt);
 }
 

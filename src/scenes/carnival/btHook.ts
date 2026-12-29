@@ -26,6 +26,7 @@ import { attachEarned } from './earned/attachEarned';
 import { attachDepth } from './depth/attachDepth';
 import { attachDepthFire } from './depthfire/attachDepthFire';
 import { attachHudLean } from './hud/attachHudLean';
+import { attachPeek } from './peek/attachPeek';
 import { attachMoments } from './moments/attachMoments';
 
 /** One watch for the page: each kind of phase is named once a session, not once a world. */
@@ -85,5 +86,6 @@ export function attachBreakthrough(scene: Phaser.Scene): BreakthroughSession {
   attachDepthFire(scene);
   attachHudLean(scene);
   attachMoments(scene);
+  attachPeek(scene);
   return session;
 }

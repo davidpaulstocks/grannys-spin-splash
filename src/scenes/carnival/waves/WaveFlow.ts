@@ -5,6 +5,8 @@
  * things to throw each step and which beat just began; it never draws.
  */
 
+import { CALM_WAVES } from '../calm/calm.data';
+import { pick } from '../calm/calmRules';
 import { SUB_BOSS_AT_MS } from '../carnival.data';
 import { groupSchedule } from './formationRules';
 import { shapeSchedule } from './waveShapes';
@@ -134,7 +136,8 @@ export class WaveFlow {
       )
         this._clock = Math.max(
           this._clock,
-          (this._times[this._idx] ?? 0) - (this.setup.minAlive ? 0 : MAX_EMPTY_MS),
+          (this._times[this._idx] ?? 0) -
+            (this.setup.minAlive ? 0 : pick<number>(MAX_EMPTY_MS, CALM_WAVES.emptyMs)),
         );
       due = Math.min(this._pending, Math.max(0, room));
       // A swarm throws whole bunches (a crowd thrown a creature at a time never chains): what does not fit waits.

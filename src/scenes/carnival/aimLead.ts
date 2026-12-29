@@ -6,7 +6,10 @@
  */
 
 import { stepMotion, type Bounds, type Motion } from './behaviours';
+import { CALM_FLIGHT } from './calm/calm.data';
+import { pick } from './calm/calmRules';
 import { BOLT_SPEED } from './carnival.data';
+import { isPosted } from './launchers/payloads/creatureHold';
 import type { BehaviourId } from './targets.data';
 
 /** No lead beyond this flight, s (a bomb to the far corner takes well under it). */
@@ -77,11 +80,11 @@ export function leadPoint(
   speedMul = 1,
   seconds?: (dist: number) => number,
 ): Pt {
-  if (t.isBoss) return { x: t.x, y: t.y };
+  if (t.isBoss || isPosted(t)) return { x: t.x, y: t.y };
   const kx = t.x - t.m.x;
   const ky = t.y - t.m.y;
   const speed = t.def.speed * t.speedScale;
-  const maxS = seconds ? LEAD_MAX_PAY_S : LEAD_MAX_S;
+  const maxS = seconds ? pick(LEAD_MAX_PAY_S, CALM_FLIGHT.leadMaxS) : LEAD_MAX_S;
   let at: Pt = { x: t.x, y: t.y };
   for (let i = 0; i < LEAD_PASSES; i++) {
     const d = Math.hypot(at.x - origin.x, at.y - origin.y);

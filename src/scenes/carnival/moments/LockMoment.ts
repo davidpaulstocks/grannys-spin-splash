@@ -9,6 +9,8 @@ import type Phaser from 'phaser';
 
 import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
+import { CALM_FX } from '../calm/calm.data';
+import { calmNow, fewer, pick } from '../calm/calmRules';
 import { zoomKick } from '../feel/zoomKick';
 import { PADLOCK_ART } from '../goal/padlockPictures';
 import { playBottom } from '../playArea';
@@ -47,7 +49,8 @@ export class LockMoment {
     this._from = { x, y };
     this._to = { x: view.centreX, y: view.top + h * L.yShare };
     this._img.setTexture(PADLOCK_ART.gold).setAlpha(1).setVisible(true);
-    this._scale = L.heightPx[view.portrait ? 1 : 0] / Math.max(1, this._img.height);
+    this._scale =
+      (L.heightPx[view.portrait ? 1 : 0] * pick(1, CALM_FX.lock)) / Math.max(1, this._img.height);
     this._ms = 0;
     this._strained = this._opened = false;
     momentSound.lockFly();
@@ -101,15 +104,25 @@ export class LockMoment {
     const p = this._p();
     const { x, y } = this._to;
     if (p.scene.textures.exists(PADLOCK_ART.open)) this._img.setTexture(PADLOCK_ART.open);
-    const wide = view.right - view.left;
+    const wide = (view.right - view.left) * pick(1, CALM_FX.lock);
     this._fx.shock(x, y, wide * 0.62, COLOUR.sunnyGold, 520);
-    this._fx.shock(x, y, wide * 0.4, COLOUR.cloud, 380, 70);
-    this._fx.rays(x, y, L.heightPx[view.portrait ? 1 : 0] * 3.1, 620, MOMENT_DEPTH.lock - 0.1);
-    this._fx.stars(x, y, pickLight(L.stars), { speed: 860, size: 1.25, lifeS: 1.05 });
+    if (!calmNow()) this._fx.shock(x, y, wide * 0.4, COLOUR.cloud, 380, 70);
+    this._fx.rays(
+      x,
+      y,
+      L.heightPx[view.portrait ? 1 : 0] * 3.1 * pick(1, CALM_FX.lock),
+      620,
+      MOMENT_DEPTH.lock - 0.1,
+    );
+    this._fx.stars(x, y, fewer(pickLight(L.stars), CALM_FX.lockBits), {
+      speed: 860,
+      size: 1.25,
+      lifeS: 1.05,
+    });
     const fx = p.fx();
-    fx.confetti(x, y, 24);
-    fx.coins(x, y, pickLight(L.coins));
-    fx.kick(true);
+    if (!calmNow()) fx.confetti(x, y, 24);
+    fx.coins(x, y, fewer(pickLight(L.coins), CALM_FX.lockBits));
+    if (!calmNow()) fx.kick(true);
     p.state.slowMs = Math.max(p.state.slowMs, L.slowMs);
     zoomKick(p.scene, x, y, { zoom: L.zoom, lean: 0.1, inMs: 80, outMs: 340 });
     momentSound.lockSpring(L.notes, L.gain);

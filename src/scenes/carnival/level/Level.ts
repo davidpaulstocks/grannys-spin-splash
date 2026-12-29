@@ -6,6 +6,7 @@
  * is never built.
  */
 
+import { bigStarted, mayStart } from '../moments/busyBudget';
 import { setDebugHook } from '../../../utils/debugHook';
 import { heartSlots } from '../hud/hudLayout';
 import { HUD } from '../hud/hud.data';
@@ -96,7 +97,7 @@ export class Level {
     this._flags = flags;
     const open = stageOpen(flags);
     const owed = levelEarned() > levelNow();
-    if (owed && open && now >= this._nextUpAt) {
+    if (owed && open && now >= this._nextUpAt && mayStart('level')) {
       this._waitFrom ??= now;
       const block = LEVEL_LITERAL ? badgeBlock(p.scene) : null;
       const max = block === 'scene' ? LITERAL.sceneWaitMaxMs : LITERAL.waitMaxMs;
@@ -142,6 +143,7 @@ export class Level {
 
   private _levelUp(now: number, badge: boolean): void {
     const level = giveLevel();
+    bigStarted('level');
     this._nextUpAt = now + LEVEL_UP.gapMs;
     this._quietUntil = now + LEVEL_FEED.washQuietMs;
     this._up.play(level, badge);

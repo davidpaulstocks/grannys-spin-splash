@@ -19,6 +19,7 @@ import {
   GARDEN_SOUND_PLACE,
   LIMITER,
   MOMENT_DUCK_MS,
+  FENCE_THUMP,
   VOICE_CAP,
   VOICE_CAP_LOW_POWER,
 } from './garden.data';
@@ -32,7 +33,7 @@ import {
   whooshFor,
   type ArcBand,
 } from './gardenRules';
-import { makeTail, playCreature, playThump, playWhoosh } from './gardenVoices';
+import { makeTail, playCreature, playPlop, playThump, playWhoosh } from './gardenVoices';
 
 const AMBIENCE_TICK_MS = 4000;
 const AMBIENCE_AHEAD_S = 10;
@@ -127,6 +128,23 @@ class GardenSound {
           playThump(g.ctx, g.oneShots, t + 0.01);
       },
     };
+  }
+
+  /** A full pull slaps the back fence: a deep thump under a wet slap. */
+  fence(): void {
+    const g = this._ready();
+    if (!g) return;
+    const t = g.ctx.currentTime;
+    if (this._budget.admit(t, DEPTH_MIX.thump.lenS, 3))
+      playThump(g.ctx, g.oneShots, t, FENCE_THUMP);
+  }
+
+  /** Water comes down on a bush with nobody out: a small plop. */
+  plop(): void {
+    const g = this._ready();
+    if (!g) return;
+    const t = g.ctx.currentTime;
+    if (this._budget.admit(t, 0.16, 1)) playPlop(g.ctx, g.oneShots, t);
   }
 
   /** A creature was splashed: its own pop, if it has one. */

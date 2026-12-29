@@ -40,6 +40,7 @@ import {
   type SurpriseKind,
 } from './surpriseRules';
 import { congaBar, congaCheer, congaPop, congaTada, giantPop } from './surpriseSound';
+import { bigStarted, mayStart } from '../moments/busyBudget';
 import { featUsed } from '../../../systems/funnelFeat';
 import { hudLean } from '../hud/hudLeanState';
 
@@ -89,7 +90,7 @@ export class SurpriseDirector {
     const m = { ...this._moment(), busy: this.busy || this._goldenBusy() };
     if (this.busy && surpriseMustEnd(m)) this._callOff();
     this._tickEvents(dt);
-    const open = surpriseAllowed(m);
+    const open = surpriseAllowed(m) && mayStart('surprise');
     const due = this.clock.step(dt, open);
     const next = this.clock.next();
     if (this._cue) {
@@ -136,6 +137,7 @@ export class SurpriseDirector {
     this._cue?.pop();
     if (kind === 'conga') this._startConga(src);
     else this._startRain();
+    bigStarted('surprise');
     this.clock.came(kind);
     return true;
   }

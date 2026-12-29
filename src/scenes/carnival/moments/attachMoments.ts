@@ -14,6 +14,9 @@ import { first10Live } from '../first10/first10State';
 import { levelBadgeUp } from '../level/levelBadgeGate';
 import { pickOpen } from '../pick/offerPick';
 import type { ScenePieces } from '../sceneHosts';
+import type { WaveDirector } from '../waveDirector';
+import { paceFor } from '../waves/placePace';
+import { busyNow, lockIsSoon } from './busyBudget';
 import { MomentDirector } from './MomentDirector';
 import { momentsFor } from './momentRules';
 import { setActiveMoments } from './momentSeam';
@@ -22,7 +25,7 @@ interface Probe {
   _pieces(): ScenePieces;
   _placeId: string;
   _rigId?: string | null;
-  _director: { phase: string; approaching: boolean };
+  _director: Pick<WaveDirector, 'phase' | 'approaching' | 'stage'>;
   _freed: { active: boolean } | null;
 }
 
@@ -43,6 +46,8 @@ function momentOf(s: Probe): ReturnType<ConstructorParameters<typeof MomentDirec
     freed,
     // The last few of the last wave, and the calm after it: the villain is next.
     ending: s._director.approaching,
+    lockSoon:
+      s._director.phase === 'waves' && lockIsSoon(s._director.stage, paceFor(s._placeId).lockAfter),
   };
 }
 
@@ -67,5 +72,6 @@ export function attachMoments(scene: Phaser.Scene): void {
     state: () => d.state(),
     runner: () => d.sendRunner(),
     rainbow: () => d.startRainbow(),
+    big: () => busyNow().log,
   });
 }

@@ -11,6 +11,9 @@ import { COLOUR } from '../../../utils/colour';
 import { loadPictures } from '../../../utils/onDemandArt';
 import { view } from '../../../utils/view';
 import type { Hittable } from '../controls/fire.types';
+import { calmNow, fewer, pick } from '../calm/calmRules';
+import { CALM_FX, CALM_WAVES } from '../calm/calm.data';
+import { bigStarted, busyNow, mayStart } from './busyBudget';
 import { zoomKick } from '../feel/zoomKick';
 import { goldenKey } from '../golden/goldenPictures';
 import { goldenAllowed, type GoldenMoment } from '../golden/goldenRules';
@@ -62,6 +65,7 @@ export class MomentDirector {
     private readonly _moment: () => Omit<GoldenMoment, 'busy'> & {
       freed: boolean;
       ending: boolean;
+      lockSoon: boolean;
     },
   ) {
     this.fx = new MomentFx(scene);
@@ -109,6 +113,7 @@ export class MomentDirector {
     if (!ON.firstPop || firstPopDone || !seen) return;
     firstPopDone = true;
     this._note('firstPop');
+    bigStarted('pop');
     const F = FIRST_POP;
     const light = lightFx();
     const p = this._p();
@@ -138,6 +143,7 @@ export class MomentDirector {
     const fromLeft = (this.played.runner ?? 0) % 2 === 1;
     this._runner = new ChestRunner(this._p, this.fx, this._word, gold, fromLeft);
     this._note('runner');
+    bigStarted('runner');
     this._openMs = 0;
     return true;
   }
@@ -146,6 +152,7 @@ export class MomentDirector {
   startRainbow(): void {
     this._meter.fired(this._p().combo.chain);
     this._note('rainbow');
+    bigStarted('rainbow');
     const s = this._p().state;
     if (!lightFx()) s.freezeMs = Math.max(s.freezeMs, RAINBOW_SPLASH.holdMs);
     this._rainbow.sound();
@@ -155,6 +162,7 @@ export class MomentDirector {
   update(dt: number): void {
     const p = this._p();
     const m = this._moment();
+    if (m.lockSoon) busyNow().lockSoon = true;
     const busy = !!this._runner || this._rainbow.active || this._lock.active;
     const open = goldenAllowed({ ...m, busy: false });
     if (open) this._openMs += dt;
@@ -163,8 +171,9 @@ export class MomentDirector {
     // A child on a roll in the very first wave gets one too.
     const early = p.combo.chain >= RAINBOW_SPLASH.openingAt;
     const bow = open || (goldenAllowed({ ...m, opening: false, busy: false }) && early);
-    if (ON.rainbow && bow && !busy && this._meter.due(p.combo.chain))
-      if (this._rainbow.crowd() >= RAINBOW_SPLASH.crowd) this.startRainbow();
+    if (ON.rainbow && bow && !busy && this._meter.due(p.combo.chain) && mayStart('rainbow'))
+      if (this._rainbow.crowd() >= pick(RAINBOW_SPLASH.crowd, CALM_WAVES.rainbowCrowd))
+        this.startRainbow();
     this._padlock(p);
     this._runnerStep(dt, m, open && !busy);
     // The chain's own big "x2" and a freed friend take the middle: one word at a time.
@@ -185,6 +194,7 @@ export class MomentDirector {
     const blocked =
       this._word.showing ||
       this._sinceWord < CALLOUT.gapMs ||
+      !mayStart('word') ||
       badgeBlock(this._p().scene) !== null ||
       (boss !== null && boss.state !== 'fight');
     if (blocked) {
@@ -194,9 +204,11 @@ export class MomentDirector {
     this._pending = null;
     this._sinceWord = 0;
     this._note('word');
+    bigStarted('word');
     const { x, y } = this._last;
     this._word.show(w.c.word, x, y, w.c.size, w.c.colours);
-    this.fx.stars(x, y - CALLOUT.liftPx, lightFx() ? Math.ceil(w.c.stars / 2) : w.c.stars, {
+    const stars = fewer(w.c.stars, CALM_FX.confetti);
+    this.fx.stars(x, y - CALLOUT.liftPx, lightFx() ? Math.ceil(stars / 2) : stars, {
       speed: 560,
     });
     momentSound.bells(w.c.notes, 0.24);
@@ -216,7 +228,7 @@ export class MomentDirector {
       this._word.hide();
       this._lock.start(c.x, c.y);
     }
-    if (n === 1) this._runnerIn = RUNNER.afterLockMs;
+    if (n === 1 && !calmNow()) this._runnerIn = RUNNER.afterLockMs;
   }
 
   private _runnerStep(
@@ -239,6 +251,7 @@ export class MomentDirector {
       if (this._runnerIn < 0 && !wanted) this.sendRunner();
       return;
     }
+    if (!mayStart('runner')) return;
     if (open && !wanted && this._openMs >= RUNNER.gapMs && !this.sendRunner())
       this._openMs = RUNNER.gapMs - RUNNER.retryMs;
   }

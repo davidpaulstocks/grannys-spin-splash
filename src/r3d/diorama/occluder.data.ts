@@ -1,6 +1,8 @@
 /** Every number of the diorama's cover: the bush and the tree creatures come out from behind, duck behind and vanish behind. Lengths are logical px unless said. */
 
 import type { BehaviourId } from '../../scenes/carnival/targets.data';
+import { HEDGE } from '../../scenes/carnival/peek/peek.data';
+import { peekOn } from '../../scenes/carnival/peek/peekRules';
 import { COVER_BOXES } from './propsAtlas.data';
 
 /** The kill switch: false and the stage has no cover (it never has any with the diorama off). */
@@ -8,7 +10,7 @@ export const OCCLUDERS_ON = true;
 
 export const COVER_ART = 'r3d/diorama/garden_cover.webp';
 
-export type CoverId = 'bush' | 'tree';
+export type CoverId = 'bush' | 'tree' | 'hedge';
 
 /** Where each lies in the picture, and the round of leaves that hides things (shares of the box, from its top left). */
 export interface CoverPic {
@@ -22,6 +24,8 @@ export interface CoverPic {
 }
 export const COVER_PICS: Readonly<Record<CoverId, CoverPic>> = {
   bush: { box: COVER_BOXES.bush, leaves: { x: 0.5, y: 0.5, rx: 0.46, ry: 0.44 } },
+  /** Hide and splash's third (`peek/`): the bush's picture again. */
+  hedge: { box: COVER_BOXES.bush, leaves: { x: 0.5, y: 0.5, rx: 0.46, ry: 0.44 } },
   tree: { box: COVER_BOXES.tree, leaves: { x: 0.5, y: 0.3, rx: 0.45, ry: 0.26 } },
 };
 
@@ -36,6 +40,15 @@ export const COVER_PLACES = {
     { id: 'tree', x: 0.66, z: 0.02, h: 0.36 },
   ],
 } as const;
+
+/** Every cover that stands on the lawn now. */
+export function coverPlaces(
+  tall: boolean,
+  peek = peekOn(),
+): readonly { id: CoverId; x: number; z: number; h: number }[] {
+  const own = tall ? COVER_PLACES.tall : COVER_PLACES.wide;
+  return peek ? [...own, tall ? HEDGE.tall : HEDGE.wide] : own;
+}
 
 /** Drawn over the painted world and under the creatures; one that is behind is drawn just under the leaves. */
 export const COVER_DEPTH = 8.9;

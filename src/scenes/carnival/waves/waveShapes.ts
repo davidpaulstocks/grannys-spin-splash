@@ -1,5 +1,6 @@
 /** When a wave throws its things (pure, unit-tested): four pacing shapes, none leaving the wall empty for long. */
 
+import { pick } from '../calm/calmRules';
 import type { ShapeId } from './waveThemes.data';
 
 /** The most any shape leaves between two throws, ms (a quiet wall is never longer than this). */
@@ -24,7 +25,8 @@ export function shapeSchedule(
   const out: number[] = [];
   const gap = Math.max(120, gapMs);
   if (shape === 'trickle') {
-    for (let i = 0; i < count; i++) out.push(Math.round(i * Math.min(gap, SHAPE_MAX_GAP_MS)));
+    for (let i = 0; i < count; i++)
+      out.push(Math.round(i * Math.min(gap, pick(SHAPE_MAX_GAP_MS, gap))));
   } else if (shape === 'lineUp') {
     const step = Math.min(gap * 0.55, FLOCK_GAP_MAX_MS);
     for (let i = 0; i < count; i++) out.push(Math.round(i * step));

@@ -5,6 +5,9 @@
  * chains and splutters at once reads as one tidy line, not a pile.
  */
 
+import { CALM_FX } from '../calm/calm.data';
+import { pick } from '../calm/calmRules';
+
 export type WordClass = 'chain' | 'pop' | 'word' | 'big';
 
 export const WORDS = {
@@ -138,7 +141,7 @@ export function planWord(ask: WordAsk, live: readonly LiveWord[], area: WordArea
   )
     return { act: 'skip' };
   const evict: number[] = [];
-  if (live.length >= WORDS.cap) {
+  if (live.length >= pick(WORDS.cap, CALM_FX.words)) {
     const weakest = [...live]
       .filter((w) => RANK[w.cls] < RANK[ask.cls] || (ask.cls === 'big' && w.cls !== 'big'))
       .sort((a, b) => RANK[a.cls] - RANK[b.cls] || b.age - a.age)[0];

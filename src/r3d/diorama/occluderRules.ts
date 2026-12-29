@@ -4,7 +4,7 @@ import {
   BEATS,
   CAN,
   COVER_PICS,
-  COVER_PLACES,
+  coverPlaces,
   HIDDEN_SHARE,
   REACH,
   type CoverId,
@@ -32,8 +32,12 @@ export interface Cover {
 }
 
 /** Every flat, seen from an eye at (`eye.x`, `eye.y`) up from the plane's middle and `eye.z` from it: it sways as the stage does. */
-export function coversFor(s: Stage, eye: { x: number; y: number; z: number }): Cover[] {
-  return (s.tall ? COVER_PLACES.tall : COVER_PLACES.wide).map((p) => {
+export function coversFor(
+  s: Stage,
+  eye: { x: number; y: number; z: number },
+  peek?: boolean,
+): Cover[] {
+  return coverPlaces(s.tall, peek).map((p) => {
     const at = standAt(s, p);
     const k = eye.z / (eye.z - at.z);
     const pic = COVER_PICS[p.id];

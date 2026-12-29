@@ -162,9 +162,9 @@ describe("the diorama's cover", () => {
 
   it('stands on the lawn inside the view, one on each side, and slides less than the fence as the eye does', () => {
     for (const s of all) {
-      const rest = coversFor(s, eyeAt(s));
+      const rest = coversFor(s, eyeAt(s), false);
       expect(rest.map((c) => Math.sign(c.x))).toEqual([-1, 1]);
-      const slid = coversFor(s, eyeAt(s, 0.07));
+      const slid = coversFor(s, eyeAt(s, 0.07), false);
       rest.forEach((c, i) => {
         expect(Math.abs(c.x)).toBeLessThan(s.width / 2);
         expect(c.footY).toBeGreaterThan(-s.floorY - 1);
@@ -177,7 +177,7 @@ describe("the diorama's cover", () => {
   });
 
   it('hides a creature only when its middle and most of it are behind the leaves', () => {
-    const c = coversFor(all[0] as Stage, eyeAt(all[0] as Stage))[0] as Cover;
+    const c = coversFor(all[0] as Stage, eyeAt(all[0] as Stage), false)[0] as Cover;
     expect(isHidden(c, c.x, c.y, 40)).toBe(true);
     expect(coveredShare(c, c.x, c.y - c.ry * 3, 40)).toBe(0);
     expect(isHidden(c, c.x, c.y - c.ry * 1.05, 40)).toBe(false);
@@ -186,7 +186,7 @@ describe("the diorama's cover", () => {
 
   it('never keeps one out of reach longer than allowed, and gives it back to its own path', () => {
     for (const s of all)
-      for (const c of coversFor(s, eyeAt(s)))
+      for (const c of coversFor(s, eyeAt(s), false))
         for (const kind of ['emerge', 'duck', 'vanish'] as const)
           for (const order of [0, BEATS.groupMax - 1, 40]) {
             const own = { x: 10, y: -60 };
@@ -207,14 +207,14 @@ describe("the diorama's cover", () => {
 
   it('starts a duck where the creature is, with no jump', () => {
     const s = all[0] as Stage;
-    const c = coversFor(s, eyeAt(s))[1] as Cover;
+    const c = coversFor(s, eyeAt(s), false)[1] as Cover;
     const own = { x: 40, y: -90 };
     expect(actPose('duck', 0, 0, own, c, 90)).toMatchObject(own);
   });
 
   it('is offered to movers that suit it, near enough, and in the open', () => {
     const s = all[0] as Stage;
-    const covers = coversFor(s, eyeAt(s));
+    const covers = coversFor(s, eyeAt(s), false);
     const tree = covers[1] as Cover;
     // In the open, a little way from the leaves, heading for them.
     const m = {

@@ -5,6 +5,7 @@ import Phaser from 'phaser';
 import type { CarnivalTarget } from '../../scenes/carnival/CarnivalTarget';
 import type { TargetField } from '../../scenes/carnival/TargetField';
 import { ART } from '../../scenes/carnival/carnivalArt';
+import { SPLAT_KEY } from '../../scenes/carnival/depthfire/fenceSplat.data';
 import { nearness } from '../../scenes/carnival/depth/depthRules';
 import { actorSize } from '../diorama/dioramaRules';
 import { COVER_DEPTH } from '../diorama/occluder.data';
@@ -96,6 +97,10 @@ export function gather(scene: Phaser.Scene, field: TargetField | undefined): Gat
     if (!(o instanceof Phaser.GameObjects.Image) || !o.visible || o.alpha <= 0) return;
     if (o.texture.key === ART.halo) {
       if (!inside && canLay(o)) out.halos.push(o);
+      return;
+    }
+    if (o.texture.key.startsWith(SPLAT_KEY)) {
+      if (canLay(o)) out.glows.push(o);
       return;
     }
     if (o.texture.key === ART.glow) {

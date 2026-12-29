@@ -27,6 +27,7 @@ import {
   type GoldenMoment,
 } from './goldenRules';
 import { goldenPopSound } from './goldenSound';
+import { bigStarted, mayStart } from '../moments/busyBudget';
 import { featUsed } from '../../../systems/funnelFeat';
 
 /** How far ahead of a golden creature the lock-on aims, ms (its flight is fast; the bomb homes the rest). */
@@ -94,10 +95,11 @@ export class GoldenDirector {
       if (this._live.update(dt)) this._escape(this._live);
       if (this._live?.gone) this._drop();
     }
-    if (!this._clock.step(dt, goldenAllowed(m))) return;
+    if (!this._clock.step(dt, goldenAllowed(m) && mayStart('golden'))) return;
     this._retry -= dt;
     if (this._retry > 0) return;
     if (!this.spawn()) this._retry = GOLDEN_SCHEDULE.retryMs;
+    else bigStarted('golden');
   }
 
   /** Sends one now (when a creature on the field can be copied); true when it came. */

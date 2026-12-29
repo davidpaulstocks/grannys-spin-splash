@@ -1,5 +1,7 @@
 /** The carnival's pure rules: the chain of hits, gold, thefts, penalties and how big the band is. */
 
+import { CALM_WAVES } from './calm/calm.data';
+import { pick } from './calm/calmRules';
 import {
   BADDIE_BONUS,
   COMBO_MULT_EVERY,
@@ -28,6 +30,9 @@ export function chainWord(chain: number): string | null {
   return COMBO_WORDS.find((w) => w.at === chain)?.word ?? null;
 }
 
+/** How long a chain waits for its next hit. */
+const windowMs = (): number => pick(COMBO_WINDOW_MS, CALM_WAVES.comboMs);
+
 /** The chain of hits: grows with each hit; a pause only halves it (a miss is never harsh), and no hit ever breaks it. */
 export class Combo {
   chain = 0;
@@ -43,7 +48,7 @@ export class Combo {
 
   /** Eases a stale chain down by half (once per quiet window); returns true on the frame it eases. */
   tick(nowMs: number): boolean {
-    if (this.chain > 0 && nowMs - this._last > COMBO_WINDOW_MS) {
+    if (this.chain > 0 && nowMs - this._last > windowMs()) {
       this.chain = Math.floor(this.chain / 2);
       this._last = nowMs;
       return true;
@@ -59,7 +64,7 @@ export class Combo {
   /** 1 just after a hit, falling to 0 as the window closes. */
   fill(nowMs: number): number {
     if (this.chain === 0) return 0;
-    return Math.max(0, 1 - (nowMs - this._last) / COMBO_WINDOW_MS);
+    return Math.max(0, 1 - (nowMs - this._last) / windowMs());
   }
 }
 
@@ -71,7 +76,10 @@ export function goldFor(
   qualityScale: number,
 ): number {
   const bonus = kind === 'baddie' || kind === 'thief' || kind === 'blocker' ? BADDIE_BONUS : 1;
-  return Math.max(1, Math.round(base * bonus * goldMultiplier(chain) * qualityScale));
+  return Math.max(
+    1,
+    Math.round(base * bonus * goldMultiplier(chain) * qualityScale * pick(1, CALM_WAVES.gold)),
+  );
 }
 
 /** What a thief takes from a counter holding `gold`: a share, at least the floor, never more than there is. */

@@ -221,7 +221,8 @@ export class BoltLook {
   private _wake(b: Bolt, f: Flight, r: number, y: number, heading: number, age: number): void {
     const t = this._traits;
     if (!this._keys?.wake) return void f.wake.setVisible(false);
-    const len = wakeLength(BOLT_SPEED * (b.speed ?? 1), r, t);
+    const own = wakeLength(BOLT_SPEED * (b.speed ?? 1), r, t);
+    const len = depthFire.live?.trail(b, own) ?? own;
     const back = r * 0.45;
     // A spear's spiral flips over and over, so it reads as turning about the line of flight.
     const turn = t.wake === 'spiral' ? Math.cos((age / 1000) * WAKE.spinHz * Math.PI * 2) : 1;

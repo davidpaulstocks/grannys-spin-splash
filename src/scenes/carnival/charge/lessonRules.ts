@@ -3,6 +3,9 @@
  * plays and where it is in its loop, where each pack member stands, and when the lesson is over for good.
  */
 
+import { CALM_WAVES } from '../calm/calm.data';
+import { calmNow, pick } from '../calm/calmRules';
+import { view } from '../../../utils/view';
 import { CHARGE_TEACH_ON, DEMO, LESSON_PLACES, PACK, PACK_WHEN } from './chargeLesson.data';
 
 /** What the pack trigger reads at a wave's run. */
@@ -54,6 +57,17 @@ export function packDue(c: PackCtx, on = CHARGE_TEACH_ON): PackReason {
   return null;
 }
 
+/** The calm Garden's pack waits for the stage to thin out, though not for long; everywhere else it comes at once. */
+export function packHasRoom(
+  list: readonly { readonly alive: boolean }[],
+  runMs: number,
+  portrait: boolean = view.portrait,
+): boolean {
+  if (!calmNow() || runMs >= CALM_WAVES.packWaitMs) return true;
+  const { landscape, portrait: tall } = CALM_WAVES.packRoom;
+  return list.filter((t) => t.alive).length <= (portrait ? tall : landscape);
+}
+
 /** What the demo reads each frame. */
 export interface DemoCtx {
   readonly alive: number;
@@ -70,7 +84,7 @@ export interface DemoCtx {
 /** Whether the demo hand should be playing now. */
 export function demoWanted(c: DemoCtx, on = CHARGE_TEACH_ON): boolean {
   if (lessonLearned(c.blasts, on) || c.blastSincePack || c.holding) return false;
-  if (c.alive < DEMO.minAlive && !c.triedHere) return false;
+  if (c.alive < pick<number>(DEMO.minAlive, CALM_WAVES.packDemo) && !c.triedHere) return false;
   if (c.alive === 0) return false;
   return c.sincePackMs >= DEMO.afterMs;
 }

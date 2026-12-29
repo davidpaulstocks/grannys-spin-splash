@@ -6,6 +6,8 @@
  * the field steps (a swaying creature with its sway and fall zeroed, so its own motion leaves them be).
  */
 
+import { CALM_WAVES } from '../calm/calm.data';
+import { pick } from '../calm/calmRules';
 import { view } from '../../../utils/view';
 import type { CarnivalTarget } from '../CarnivalTarget';
 import type { TargetField } from '../TargetField';
@@ -31,7 +33,10 @@ export class LessonPack {
   /** Throws the pack onto `field` over the launcher at x `muzzleX`; returns how many came. */
   constructor(field: TargetField, muzzleX: number) {
     const portrait = view.portrait;
-    const grid = portrait ? PACK.portrait : PACK.landscape;
+    const grid = pick<{ cols: number; rows: number }>(
+      portrait ? PACK.portrait : PACK.landscape,
+      CALM_WAVES.pack,
+    );
     const size = targetDef(PACK.defId).size * (portrait ? PORTRAIT_SIZE_SCALE : 1);
     const b = field.bounds;
     const slots = packSlots(grid.cols, grid.rows, size);
