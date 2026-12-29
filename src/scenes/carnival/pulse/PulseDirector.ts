@@ -51,7 +51,7 @@ const session = new MilestoneClock();
 const MILESTONE_GLYPH: Record<MilestoneGift, Glyph> = {
   coins: 'coin',
   surge: 'bolt',
-  mystery: 'gift',
+  mystery: 'chest',
   blast: 'burst',
   golden: 'star',
 };

@@ -10,6 +10,7 @@ import { CTL } from './controls.data';
 import { previewPath, type Preview } from './previewRules';
 import { straightTo } from '../onebomb/onebombRules';
 import { skyCeiling } from '../freeaim/freeaimRules';
+import { cuePickOn, entryStays, glide, meetable } from '../freeaim/depthPick';
 import { playBottom } from '../playArea';
 import { depthFire, depthRange } from '../depthfire/DepthFire';
 import {
@@ -89,9 +90,19 @@ export function planShot(
       dist = Math.hypot(snap.t.x - origin.x, snap.t.y - origin.y);
     }
   }
+  // The cue follows the landing: a creature the line merely passes in front of is flown over, and option c's snap glides onto one at the landing.
+  if (cuePickOn() && !first && caged === null) {
+    const at = { x: origin.x + Math.cos(line.angle) * dist, y: origin.y + Math.sin(line.angle) * dist };
+    const g = glide(at, entries);
+    if (g.entry) {
+      line = { angle: Math.atan2(g.at.y - origin.y, g.at.x - origin.x), fixed: false, entry: g.entry };
+      dist = Math.hypot(g.at.x - origin.x, g.at.y - origin.y);
+    } else if (!entryStays(at, line.entry)) line = { angle: line.angle, fixed: false, entry: null };
+  }
   // A line on a prize is tested only against it: no creature on the way absorbs the bomb.
   const prizeId = line.entry?.t.prize ? line.entry.id : undefined;
-  const things = host.hittables();
+  const things0 = host.hittables();
+  const things = cuePickOn() && !first ? meetable(things0, { x: origin.x + Math.cos(line.angle) * dist, y: origin.y + Math.sin(line.angle) * dist }) : things0;
   const preview = previewPath(
     origin,
     line.angle,

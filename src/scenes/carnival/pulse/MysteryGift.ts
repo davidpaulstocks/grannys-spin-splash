@@ -1,5 +1,5 @@
 /**
- * The mystery present: a wrapped box with a bow drifting slowly across the play area under a soft glow,
+ * The mystery treasure chest: a painted chest drifting slowly across the play area under a soft glow,
  * rocking as it bobs. A prop the water can reach: popped, it calls back with where; missed, it simply
  * floats off (nothing is lost). Moved by the scene's update, so a pause stops it where it is.
  */
@@ -49,7 +49,7 @@ export class MysteryGift {
       .setBlendMode(Phaser.BlendModes.ADD)
       .setScale((size * 2.1) / 128);
     this._box = scene.add
-      .image(0, 0, PULSE_ART.gift)
+      .image(0, 0, PULSE_ART.chest)
       .setDepth(L.depth)
       .setScale(size / 210);
     this.hit = {
