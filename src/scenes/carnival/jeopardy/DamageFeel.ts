@@ -34,6 +34,8 @@ import { diveThreats } from '../hold/holdState';
 import type { JeopardyHost } from './jeopardyHost';
 import { MinionSlam, type ThreatLike } from './MinionSlam';
 import { ScreenShake } from './ScreenShake';
+import { BossBlow } from '../bosshit/BossBlow';
+import { bossHitOn, setActiveBlow } from '../bosshit/bossHitRuntime';
 
 interface Pt {
   x: number;
@@ -57,6 +59,8 @@ export class DamageFeel {
   private readonly _decal: ImpactDecal;
   private readonly _slam: MinionSlam;
   private readonly _gate = new FlashGate();
+  /** The boss's fist, warning and heart-loss moment (`bosshit/`); null when switched off. */
+  private readonly _blow: BossBlow | null;
   private readonly _glow: Phaser.GameObjects.Image;
   private readonly _tunnel: Phaser.GameObjects.Image | null;
   /** What all movement is multiplied by (a phone's is smaller; reduced motion a quarter). */
@@ -87,6 +91,8 @@ export class DamageFeel {
     this._edge = new EdgeVignette(scene, LOW_POWER);
     this._decal = new ImpactDecal(scene, LOW_POWER);
     this._slam = new MinionSlam(scene);
+    this._blow = bossHitOn() ? new BossBlow(_h) : null;
+    setActiveBlow(this._blow);
     this._glow = scene.add
       .image(0, 0, ART.glow)
       .setDepth(HEAL.handsGlowDepth)
@@ -114,6 +120,7 @@ export class DamageFeel {
 
   /** After the frame's flying is done: the aimed missiles below the play line loom. */
   private _post(): void {
+    if (this._blow) this._slam.skin = this._blow.skin(this._h.boss());
     this._slam.track(this._missiles(), playBottom(), view.bottom - LOOM.floorInsetPx, this.hands());
   }
 
@@ -130,7 +137,10 @@ export class DamageFeel {
       hit: () => {
         // The stage may have changed during the lunge: a hit never lands on a results beat or a beaten villain.
         if (this._ko || this._h.state.mode !== 'play' || this._h.boss()?.beaten) return;
-        this._staged = { kind: 'minion', from: { x, y } };
+        this._staged = {
+          kind: this._h.boss()?.state === 'fight' ? 'boss' : 'minion',
+          from: { x, y },
+        };
         hit();
         this._staged = null;
       },
@@ -148,6 +158,8 @@ export class DamageFeel {
     s.freezeMs = Math.max(s.freezeMs, spec.hitStopMs);
     if (ko) s.slowMs = Math.max(s.slowMs, KO_BEAT.slowMs);
     this._slam.holdFor(spec.hitStopMs);
+    this._blow?.hit(at, this._h.boss() !== null, ko);
+    this._blow?.popHeart();
     this._shake.hit(spec.trauma, spec.punchPx, at.x - from.x, Math.max(1, at.y - from.y));
     if (this._gate.allow(this._clock)) this._edge.pulse(at.x, at.y, spec.edgeAlpha, spec.edgeMs);
     this._decal.show(at.x, at.y, spec.decal, spec.shards);
@@ -170,6 +182,7 @@ export class DamageFeel {
     this._edge.update(dtMs);
     this._decal.update(dtMs);
     this._slam.update(dtMs, this.hands());
+    this._blow?.drive(dtMs, this._h.boss(), this._missiles(), this._slam.spots(), playBottom());
     this._stepGlow(dtMs);
     this._stepTunnel(dtMs);
   }
@@ -204,6 +217,7 @@ export class DamageFeel {
     this._h.rig()?.setSlump(on);
     if (!on) return;
     this._slam.cancel();
+    this._blow?.cancel();
     playKoDrop();
   }
 
@@ -266,6 +280,8 @@ export class DamageFeel {
     this._edge.destroy();
     this._decal.destroy();
     this._slam.destroy();
+    setActiveBlow(null);
+    this._blow?.destroy();
     this._glow.destroy();
     this._tunnel?.destroy();
   }

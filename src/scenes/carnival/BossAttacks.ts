@@ -27,6 +27,7 @@ import { playBottom } from './playArea';
 import { guardOpenIn, guardReset, guardThrown, guardWindup, openMsFor } from './skill/reloadRules';
 import { skillOn } from './skill/currentShot';
 import { BigAttacks } from './bigattack/BigAttacks';
+import { bossHitWindup } from './bosshit/bossHitRuntime';
 
 type Launch = MissileLaunch & { aimed?: boolean };
 
@@ -142,6 +143,7 @@ export class BossAttacks {
       this._heat = TELL_HEAT.base + TELL_HEAT.perPhase * phaseIdx;
       playRecipe(HEAT_SOUND.windup, 1, (t.x - view.centreX) / (view.width / 2));
       this._moves.windup(pace.tellMs);
+      if (this._aimNow) bossHitWindup(t.x, t.y, pace.tellMs);
       this._attackAt = ms + phase.gapMs + pace.tellMs;
       this._guard = guardWindup(this._guard, ms);
     }
