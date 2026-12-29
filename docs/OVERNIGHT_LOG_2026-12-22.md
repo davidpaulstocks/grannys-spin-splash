@@ -73,3 +73,6 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 - 21:15 UTC 2026-12-29 (heartbeat): main 9303ac99 (crowling merged and pushed). No new helper branches (5 old one-commit branches left as before). Usage 5h 4%, weekly 23%. Poki pipeline still paused for the owner's Garden verdict; nothing uploaded.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+- 21:40 UTC 2026-12-29 OWNER MANDATE (overnight): optimise touch (bottom targets need delicate press, iPhone portrait), fix mixed old/new characters and gang blending into trees, build next 3-4 worlds (Kitchen, Workshop, Toy Shop, Funfair) to Garden 3D grade, playtests + ONE new PFT, morning briefing. Helpers running: touchfix, cast2, w-kitchen, w-workshop, w-toyshop, w-funfair. Plan: merge in order touchfix, cast2, kitchen, then others (one push); after 07:00 GMT upload plain build, SDK basics, playtest, PFT (quiet hours 01:00-07:00 respected). Briefing to write at docs/MORNING_BRIEFING_2026-12-30.md.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
