@@ -17,7 +17,13 @@ export const VOICE_CAP = 40;
 export const VOICE_CAP_LOW_POWER = 24;
 
 /** The limiter every one-shot passes (a compressor set hard), so stacked moments never exceed the Frenzy's peak. */
-export const LIMITER = { threshold: -12, knee: 6, ratio: 12, attackS: 0.002, releaseS: 0.12 } as const;
+export const LIMITER = {
+  threshold: -12,
+  knee: 6,
+  ratio: 12,
+  attackS: 0.002,
+  releaseS: 0.12,
+} as const;
 /** The bus's own level: one-shots sit this far under full scale (the Frenzy peaks about 0.9). */
 export const BUS_LEVEL = 0.8;
 
@@ -58,6 +64,11 @@ export const DEPTH_MIX = {
   backGain: 1.3,
   thump: { hz0: 96, hz1: 36, lenS: 0.5, gain: 0.3 },
 } as const;
+
+/** The fence splat's thump, times the back line's own. */
+export const FENCE_THUMP = 1.5;
+/** The plop of water on an empty bush: its pitch sweep (Hz), length and level. */
+export const PLOP = { hz0: 520, hz1: 170, lenS: 0.14, gain: 0.12 } as const;
 
 /** The throw's whoosh by arc: pitch sweep (Hz), band width, and level; its length is the flight's. */
 export const WHOOSH = {

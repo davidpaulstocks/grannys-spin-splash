@@ -1,4 +1,4 @@
-/** The Garden's balance on paper (docs/GARDEN_BALANCE_2026-12-29.md): length, padlock cadence, boss fight and jeopardy per player profile. The hearts-lost column assumes a per-bomb hurt chance per profile, not a measurement. */
+/** The Garden's balance on paper (docs/GARDEN_BALANCE_2026-12-29.md, and the calm Garden's docs/GARDEN_CALM_2026-12-29.md): length, padlock cadence, boss fight and jeopardy per player profile. The hearts-lost column assumes a per-bomb hurt chance per profile, not a measurement. */
 import { expect, it } from 'vitest';
 import { CASUAL_PULL } from '../../src/dev/sessionModel';
 import {
@@ -48,9 +48,9 @@ it('gb', () => {
     const total = t.bossStartMs / 1000 + f.ms / 1000 + afterBossS();
     const heartsLost = f.aimedBombs * pHurt;
     const ko = binomGE(f.aimedBombs, pHurt, 3);
-    expect(t.firstPadlockMs / 1000, n).toBeLessThanOrEqual(32);
-    expect(total, n).toBeGreaterThan(105);
-    expect(total, n).toBeLessThan(200);
+    expect(t.firstPadlockMs / 1000, n).toBeLessThanOrEqual(46);
+    expect(total, n).toBeGreaterThan(140);
+    expect(total, n).toBeLessThan(250);
     expect(f.aimedBombs, n).toBeGreaterThan(0);
     out.push({
       n,

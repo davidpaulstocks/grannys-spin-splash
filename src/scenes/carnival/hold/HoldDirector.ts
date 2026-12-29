@@ -18,6 +18,9 @@ import { isSetPieceMove } from '../setpiece/setPieceMoves';
 import { bakeShooterArt } from '../shooters/shooterArt';
 import { DiveVolley, type Runaway } from './DiveVolley';
 import type { TargetField } from '../TargetField';
+import { CALM_HOLD } from '../calm/calm.data';
+import { pick } from '../calm/calmRules';
+import { isPosted } from '../launchers/payloads/creatureHold';
 import { HOLD_HIT_WINDOW_S, OUTSTAY_S, RETURN_AFTER_S } from './hold.data';
 import { holdEvent } from './holdFunnel';
 import {
@@ -147,11 +150,11 @@ export class HoldDirector {
     let longest = 0;
     for (const t of this._field().list) {
       if (!t.alive || t.state !== 'live' || !t.m.entered || t.hits > 0 || t.loot > 0) continue;
-      if (t.m.leaving || !ordinary(t)) continue;
+      if (t.m.leaving || isPosted(t) || !ordinary(t)) continue;
       const stay = this._stay.get(t) ?? { s: 0, dives: null };
       stay.s += dt;
       this._stay.set(t, stay);
-      if (stay.s < OUTSTAY_S || !this._allowed) continue;
+      if (stay.s < pick(OUTSTAY_S, CALM_HOLD.outstayS) || !this._allowed) continue;
       stay.dives ??= wantsDive(tier, holdPace(), Math.random);
       if (!stay.dives || stay.s <= longest) continue;
       longest = stay.s;

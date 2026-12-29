@@ -36,7 +36,7 @@ const LATER = MAP_PLACES[OPENING_PACES.length + MIDDLE_WORLDS]?.id ?? '';
 const BOSS_BY = (id: string): { driven: number; slow: number } =>
   id === 'garden'
     ? // The Garden is a five-wave place of about two minutes (GARDEN BALANCE 2026-12-29); it was 31 s and 40 s.
-      { driven: 125000, slow: 140000 }
+      { driven: 150000, slow: 170000 }
     : { driven: PACE_TARGETS.climbBossStartMs, slow: PACE_TARGETS.climbBossStartSlowMs };
 /** Every group size a launcher brings, sideways and upright, and no groups at all. */
 const GROUPS = [
@@ -151,7 +151,7 @@ describe('a driven player in the first three worlds', () => {
       for (const g of GROUPS) {
         const q = longestQuiet(paceTimeline(id, g).beats, ['padlock', 'piece', 'moment', 'boss']);
         expect(q, `${id} group ${g}`).toBeLessThanOrEqual(
-          id === 'garden' ? 30000 : PACE_TARGETS.newEveryMs, // the Garden's was 15 s
+          id === 'garden' ? 36000 : PACE_TARGETS.newEveryMs, // calm on purpose (GARDEN_CALM_2026-12-29); it was 15 s, then 30 s
         );
       }
   });

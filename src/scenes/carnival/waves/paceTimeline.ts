@@ -16,11 +16,15 @@ import { groupedQuota, groupSchedule } from './formationRules';
 import { DRIVEN } from './placePace.data';
 import { paceFor, waveAt } from './placePace';
 import { swarmFlow } from './openingSwarm';
-import { paceQuota, paceTimeoutMs } from './paceSetup';
+import { isParadeWave, paceQuota, paceTimeoutMs } from './paceSetup';
+import { calmFlow, calmFor } from '../calm/calmRules';
 import { themeFor } from './waveRules';
 import { shapeSchedule } from './waveShapes';
 import { waveSpec } from './waveSpec';
 import { BOSS_APPROACH, WAVE_BEATS } from './waveThemes.data';
+
+/** The timeline is a phone's. */
+const CALM_UPRIGHT = true;
 
 /** Something new on the stage: a wave, a padlock, a feature, the boss. */
 export interface PaceBeat {
@@ -62,7 +66,16 @@ export function paceTimeline(
     const size = sw?.group ?? group;
     const quota = sw?.quota ?? groupedQuota(paceQuota(placeId, slot, 0, theme), group);
     const burst = sw ? sw.openBurst : slot === 1 ? OPENING_BURST : 0;
-    const times = groupSchedule(shapeSchedule(theme.shape, quota, spec.spawnGapMs, burst), size);
+    // The calm Garden's own even trickle (`calm/`), upright.
+    const calm = calmFor(placeId)
+      ? calmFlow(slot, isParadeWave(placeId, slot, 0), CALM_UPRIGHT)
+      : null;
+    const times = calm
+      ? Array.from(
+          { length: Math.ceil(calm.quota / calm.group) },
+          (_, k) => k * calm.gapMs * calm.group,
+        )
+      : groupSchedule(shapeSchedule(theme.shape, quota, spec.spawnGapMs, burst), size);
     let run = (times[times.length - 1] ?? 0) + lagMs;
     const f = featureFor(placeId, slot, 0);
     if (f) {
@@ -73,7 +86,7 @@ export function paceTimeline(
       );
     }
     // The wave's clock ends it whatever is left (the wash takes the rest).
-    t += Math.min(run + WAVE_BEATS.settleMs, paceTimeoutMs(placeId, slot, 0));
+    t += Math.min(run + WAVE_BEATS.settleMs, calm?.timeoutMs ?? paceTimeoutMs(placeId, slot, 0));
     if (pace.lockAfter.includes(slot)) {
       const broken = t + DRIVEN.lockBreakMs;
       beats.push({ ms: broken, what: 'padlock' });

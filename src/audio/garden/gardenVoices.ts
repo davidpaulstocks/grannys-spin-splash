@@ -4,7 +4,7 @@
  * They only schedule nodes at a time and release them when done.
  */
 
-import { CREATURE_LEVEL, DEPTH_MIX, type CreatureVoice } from './garden.data';
+import { CREATURE_LEVEL, DEPTH_MIX, PLOP, type CreatureVoice } from './garden.data';
 import type { DepthMix } from './gardenRules';
 
 let noiseCache: { ctx: BaseAudioContext; buf: AudioBuffer } | null = null;
@@ -34,7 +34,7 @@ export function makeTail(ctx: BaseAudioContext, lenS: number): AudioBuffer {
     let lp = 0;
     for (let i = 0; i < n; i++) {
       seed = (seed * 1664525 + 1013904223) >>> 0;
-      lp += 0.35 * ((seed / 2147483648 - 1) - lp);
+      lp += 0.35 * (seed / 2147483648 - 1 - lp);
       d[i] = lp * Math.pow(1 - i / n, 3);
     }
   }
@@ -108,6 +108,11 @@ export function playThump(ctx: BaseAudioContext, dest: AudioNode, at: number, ga
   const t = DEPTH_MIX.thump;
   tone(ctx, dest, at, 'sine', t.hz0, t.hz1, t.lenS, t.gain * gain);
   burst(ctx, dest, at, 0.12, 'lowpass', 600, 120, 0.7, t.gain * 0.5 * gain, 0.004);
+}
+
+/** A small round plop: water into leaves. */
+export function playPlop(ctx: BaseAudioContext, dest: AudioNode, at: number): void {
+  tone(ctx, dest, at, 'sine', PLOP.hz0, PLOP.hz1, PLOP.lenS, PLOP.gain);
 }
 
 /** A creature's own pop at `at`. */

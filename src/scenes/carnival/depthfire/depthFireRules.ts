@@ -1,6 +1,8 @@
 /** Depth firing as pure rules (no Phaser, unit-tested): how deep a pull lands, which arc it flies, for how long, how big it looks and where its shadow lies. */
 
 import type { LauncherId } from '../launchers/launcher.types';
+import { calmNow, pick } from '../calm/calmRules';
+import { CALM_ARCS, CALM_FLIGHT } from '../calm/calm.data';
 import {
   ARCS,
   BACK_FROM,
@@ -28,6 +30,9 @@ export interface Lawn {
   readonly nearY: number;
   readonly footY: number;
 }
+
+/** The arcs flown now. */
+const arcs = (): typeof ARCS => pick(ARCS, CALM_ARCS);
 
 export const unit = (v: number): number => Math.max(0, Math.min(1, v));
 const mix = (a: number, b: number, k: number): number => a + (b - a) * k;
@@ -64,12 +69,9 @@ export function bandFor(power: number, tap: boolean, engine: LauncherId): ArcBan
 
 /** Seconds a throw of `band` takes to land at depth `u`. */
 export function flightSeconds(band: ArcBand, u: number, first: boolean, boss: boolean): number {
-  const row = ARCS[band];
-  const cap = Math.min(
-    FLIGHT_CAP_S.any,
-    boss ? FLIGHT_CAP_S.boss : Infinity,
-    first ? FLIGHT_CAP_S.first : Infinity,
-  );
+  const row = arcs()[band];
+  const most = calmNow() ? CALM_FLIGHT.capS : FLIGHT_CAP_S;
+  const cap = Math.min(most.any, boss ? most.boss : Infinity, first ? most.first : Infinity);
   return Math.min(cap, row.s + row.perU * unit(u));
 }
 
@@ -82,23 +84,24 @@ export function depthOfWay(dist: number, originY: number, s: DepthSpan): number 
 /** The arc's height above the straight line at `p` of a way of `dist` px. */
 export function liftAt(band: ArcBand, p: number, dist: number): number {
   const q = unit(p);
-  return ARCS[band].apex * Math.max(0, dist) * 4 * q * (1 - q);
+  return arcs()[band].apex * Math.max(0, dist) * 4 * q * (1 - q);
 }
 
 /** Its slope there: px of lift per px flown. */
 export function slopeAt(band: ArcBand, p: number): number {
-  return p >= 1 ? 0 : ARCS[band].apex * 4 * (1 - 2 * unit(p));
+  return p >= 1 ? 0 : arcs()[band].apex * 4 * (1 - 2 * unit(p));
 }
 
 /** How big a thing is drawn at depth `u`. */
-export const scaleAt = (u: number): number => mix(1, FAR_SCALE, unit(u));
+export const scaleAt = (u: number): number =>
+  mix(1, pick(FAR_SCALE, CALM_FLIGHT.farScale), unit(u));
 
 /** Where on the lawn depth `u` is. */
 export const lawnY = (u: number, l: Lawn): number => mix(l.nearY, l.footY, unit(u));
 
 /** The splash of a landing, times the launcher's own. */
 export function splashMul(band: ArcBand, u: number): number {
-  return Math.max(ARCS[band].splash, u >= BACK_FROM ? BACK_SPLASH : 1);
+  return Math.max(arcs()[band].splash, u >= BACK_FROM ? BACK_SPLASH : 1);
 }
 
 /** The previewed arc from `from` to `to`, never above `topY`. */

@@ -131,8 +131,8 @@ const LATE_CHUNK = /\/assets\/lateCarnival-[\w-]+\.js$/;
  * counted (if the purse ever loads them at start-up, take this rule out and the 8 MB cap will say so).
  */
 const PURSE_ART = /\/sprites\/ui\/purse\//;
-/** The Garden diorama (src/r3d/diorama/, `?diorama=1` in test-link builds only): fetched when its stage plays, never at start-up. */
-const DIORAMA_ART = /\/r3d\/diorama\//;
+/** The Garden diorama (src/r3d/diorama/, `?diorama=1` in test-link builds only): fetched when its stage plays, never at start-up. Its cover picture (bush and tree) is counted: every player's first Garden plays hide and splash with it. */
+const DIORAMA_ART = /\/r3d\/diorama\/(?!garden_cover)/;
 /** A launcher's 3D model (src/r3d/models/loadModel.ts): fetched when it is put in Granny's hands, so only the one a first launch holds is counted (tools/initial-art.json "launchers"). */
 const LAUNCHER_MODEL = /\/r3d\/models\/([a-z0-9_]+)\.glb$/;
 /** The Garden's modelled creatures (src/r3d/creatures/, `?creatures3d=1` in test-link builds only): fetched with the diorama. */

@@ -5,7 +5,7 @@ import type { BufferGeometry } from 'three';
 import { AIR, TALL, WIDE, WILD, type PartName, type Place } from './diorama.data';
 import { fenceOf, standAt, type Stage, type Stand } from './dioramaRules';
 import type { Flat } from './flats';
-import { COVER_PLACES, OCCLUDERS_ON } from './occluder.data';
+import { coverPlaces, OCCLUDERS_ON } from './occluder.data';
 import { MOTION } from './props.data';
 import { Builder, WHITE, blob, hazeAt } from './stageBuilder';
 import { lawn, rails, rays, sky } from './stageGround';
@@ -153,9 +153,9 @@ export function stageGeometry(
       blob(b, [p.x, s.floorY, p.z + p.h * 0.05], p.h * 0.5, p.h * 0.22, AIR.blob);
   }
   if (OCCLUDERS_ON)
-    for (const c of s.tall ? COVER_PLACES.tall : COVER_PLACES.wide) {
+    for (const c of coverPlaces(s.tall)) {
       const at = standAt(s, c);
-      const wide = c.id === 'bush' ? 0.8 : 0.2;
+      const wide = c.id === 'tree' ? 0.2 : 0.8;
       blob(b, [at.x + at.h * 0.06, s.floorY, at.z + 10], at.h * wide, at.h * 0.16, AIR.blob * 1.3);
     }
   draw(front);

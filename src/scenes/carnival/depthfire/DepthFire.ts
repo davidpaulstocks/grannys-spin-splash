@@ -21,6 +21,9 @@ import {
   ZINGER_CARRY,
   type ArcBand,
 } from './depthfire.data';
+import { calmNow, pick } from '../calm/calmRules';
+import { CALM_FLIGHT } from '../calm/calm.data';
+import { chaseFor, chaseStep, stays, type Chase, type Foresee } from './calmFlight';
 import {
   arcPoints,
   backReach,
@@ -48,7 +51,7 @@ export interface DepthFlight {
   readonly from: Pt;
   /** The whole way aimed, and the way to the first thing on it (where its arc comes down). */
   readonly way: number;
-  readonly meet: number;
+  meet: number;
   /** How deep its arc comes down, and how deep it was aimed. */
   readonly uMeet: number;
   readonly u: number;
@@ -57,10 +60,14 @@ export interface DepthFlight {
   carried: boolean;
   /** It hopped (a bounce): its arc is over. */
   hopped: boolean;
+  /** It has come down. */
+  landed: boolean;
   /** Its hit has been counted (the playtest line). */
   counted: boolean;
   /** 0 to 1, or null for a tap or click. */
   readonly power: number | null;
+  /** What it follows, in the calm Garden. */
+  readonly chase?: Chase;
 }
 
 /** Where the next throw would land, for the ring on the lawn. */
@@ -78,6 +85,8 @@ export interface DepthPlace {
   /** The highest the bomb is drawn. */
   readonly topY: number;
   readonly boss: () => boolean;
+  /** Where a thing will be (the calm Garden's long flights look ahead). */
+  readonly foresee?: Foresee;
 }
 
 export class DepthFire {
@@ -85,6 +94,7 @@ export class DepthFire {
   /** Set by a plan this frame, read and cleared by the ring. */
   landing: Landing | null = null;
   onThrow: ((f: DepthFlight) => void) | null = null;
+  onLand: ((b: Bolt, f: DepthFlight, u: number) => void) | null = null;
   private _power = 0;
   private _tap = true;
   private _shots = 0;
@@ -133,15 +143,20 @@ export class DepthFire {
   /** Bolt `b` has just been set off (`shots` thrown before it): its band, its time and its arc. */
   launch(b: Bolt, l: LauncherSpec, shots: number, things: readonly Hittable[]): void {
     this.flights.delete(b);
+    b.high = false;
     if (!PLAIN_ENGINES.includes(l.id) || b.cageOnly) return;
     const tap = !b.shot || b.shot.kind === 'lob';
     const power = b.shot?.power ?? 0;
     const band = bandFor(power, tap, l.id);
     const from = { x: b.x, y: b.y };
     const way = aimedDistance(b.left, !!b.exact, BOLT_OVERSHOOT);
-    b.speed = way / this._seconds(band, way, from.y, shots) / BOLT_SPEED;
+    const secs = this._seconds(band, way, from.y, shots);
+    b.speed = way / secs / BOLT_SPEED;
     const on = things.filter((h) => !boltSkips(b, h));
-    const meet = firstMeet(from, b.angle, way, on, BOLT_RADIUS * b.size);
+    const calm = calmNow();
+    const meet = calm ? way : firstMeet(from, b.angle, way, on, BOLT_RADIUS * b.size);
+    const spot = { x: from.x + Math.cos(b.angle) * way, y: from.y + Math.sin(b.angle) * way };
+    const id = calm ? chaseFor(spot, secs, on, this.place.foresee ?? stays) : null;
     const at = (d: number): number => depthAt(from.y + Math.sin(b.angle) * d, this.place.span);
     const f: DepthFlight = {
       band,
@@ -153,8 +168,10 @@ export class DepthFire {
       carries: band === 'zinger' && !b.fixed && b.ricochets === 0 && !NO_CARRY.includes(l.id),
       carried: false,
       hopped: false,
+      landed: false,
       counted: false,
       power: tap ? null : power,
+      ...(calm && { chase: { id, flown: 0, first: way, speed: b.speed } }),
     };
     if (f.carries) b.pierce = Math.max(b.pierce, 1);
     b.splash = (b.splash ?? 0) * splashMul(band, f.u);
@@ -162,9 +179,21 @@ export class DepthFire {
     this.onThrow?.(f);
   }
 
+  /** One frame of a calm flight: true while it steers itself (nothing else may turn it). */
+  steer(b: Bolt, things: readonly Hittable[], dt: number): boolean {
+    const f = this.flights.get(b);
+    if (!f?.chase || f.hopped || b.hits.size > 0) return (b.high = false);
+    chaseStep(b, f, f.chase, things, dt, this.place.foresee ?? stays);
+    return true;
+  }
+
   /** After the bolts have moved: a zinger that has hit something carries on a little deeper. */
   afterMove(): void {
     for (const [b, f] of this.flights) {
+      if (!b.alive && !f.landed) {
+        f.landed = true;
+        this.onLand?.(b, f, depthAt(b.y, this.place.span));
+      }
       if (!b.alive || !f.carries || f.carried || b.hits.size === 0) continue;
       f.carried = true;
       const up = -Math.sin(b.angle);
@@ -197,7 +226,15 @@ export class DepthFire {
 
   scale(b: Bolt): number {
     const f = this.flights.get(b);
-    return f ? scaleAt(this._u(b, f, this._p(b, f))) : 1;
+    return f ? scaleAt(this._u(b, f, this._p(b, f))) * pick(1, CALM_FLIGHT.drawn) : 1;
+  }
+
+  /** How long its trail is drawn, px (`own`: by its speed alone). */
+  trail(b: Bolt, own: number): number {
+    const c = this.flights.get(b)?.chase;
+    if (!c) return own;
+    const full = Math.max(CALM_FLIGHT.trailMinPx, c.speed * BOLT_SPEED * CALM_FLIGHT.trailS);
+    return Math.max(own, Math.min(full, c.flown));
   }
 
   /** The bomb's shadow on the lawn: where, how wide (half, px) and how dark. */

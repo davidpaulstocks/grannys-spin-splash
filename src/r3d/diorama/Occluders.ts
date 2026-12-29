@@ -11,11 +11,10 @@ import type { Bolt } from '../../scenes/carnival/controls/fire.types';
 import { BOLT_OVERSHOOT } from '../../scenes/carnival/carnival.data';
 import type { CarnivalFx } from '../../scenes/carnival/CarnivalFx';
 import type { CarnivalTarget } from '../../scenes/carnival/CarnivalTarget';
-import {
-  isCovered,
-  isFrozen,
-  setHide,
-} from '../../scenes/carnival/launchers/payloads/creatureHold';
+import { isCovered, setHide } from '../../scenes/carnival/launchers/payloads/creatureHold';
+import { hideable } from '../../scenes/carnival/peek/hideable';
+import { PeekDirector } from '../../scenes/carnival/peek/PeekDirector';
+import { peekOn } from '../../scenes/carnival/peek/peekRules';
 import type { TargetField } from '../../scenes/carnival/TargetField';
 import type { WaveDirector } from '../../scenes/carnival/waveDirector';
 import { setDebugHook } from '../../utils/debugHook';
@@ -68,12 +67,11 @@ interface Act {
 
 /** One first seen younger than this has only now come on. */
 const NEW_S = 0.7;
-/** A tougher one keeps to the open (and a big flock of ducks keeps its ranks). */
-const MAX_HP = 1;
-const HIDEABLE = ['plain', 'baddie', 'treat'];
 
 export class Occluders {
   private readonly _flats: CoverFlats;
+  /** Hide and splash, which takes the place of the acts below while it is on. */
+  private readonly _peek: PeekDirector | null;
   private readonly _acts = new Map<CarnivalTarget, Act>();
   private readonly _lastDuck = new WeakMap<CarnivalTarget, number>();
   private readonly _seen = new WeakSet<CarnivalTarget>();
@@ -87,6 +85,7 @@ export class Occluders {
 
   constructor(private readonly _scene: Phaser.Scene) {
     this._flats = new CoverFlats(_scene);
+    this._peek = peekOn() ? new PeekDirector(this._flats) : null;
     setDebugHook('__occluders', () => ({
       ...this._count,
       now: [...this._acts].map(([t, a]) => ({
@@ -99,6 +98,7 @@ export class Occluders {
         y: t.y,
       })),
       covers: this._covers,
+      peek: this._peek?.state(),
     }));
   }
 
@@ -118,10 +118,14 @@ export class Occluders {
     const me = this._scene as unknown as Inside;
     const field = me._field;
     if (!field || !this._flats.ready) return;
-    this._play(dt);
     const d = me._director;
-    const open =
-      d && d.stage.wave >= FROM_WAVE && d.phase === 'waves' && !d.approaching && !me._boss;
+    const on = d && d.phase === 'waves' && !me._boss;
+    if (this._peek) {
+      this._peek.step(this._covers, field.list, on ? d.stage.inRound : 0, dt);
+      return this._peek.splash(me._fire?._bolts ?? [], me._fx);
+    }
+    this._play(dt);
+    const open = on && d.stage.wave >= FROM_WAVE && !d.approaching;
     for (const t of field.list) {
       const fresh = !this._seen.has(t);
       if (fresh) this._seen.add(t);
@@ -132,20 +136,7 @@ export class Occluders {
 
   /** Whether `t` can be asked at all: small, plain, on its own, carrying nothing away. */
   private _free(t: CarnivalTarget): boolean {
-    return (
-      t.alive &&
-      t.state === 'live' &&
-      !t.isBoss &&
-      !t.tf &&
-      !t.host &&
-      !t.loot &&
-      t.maxHp <= MAX_HP &&
-      t.shield === 0 &&
-      t.m.show === undefined &&
-      HIDEABLE.includes(t.def.kind) &&
-      !this._acts.has(t) &&
-      !isFrozen(t)
-    );
+    return hideable(t) && !this._acts.has(t);
   }
 
   private _offer(t: CarnivalTarget, fresh: boolean): void {
@@ -266,6 +257,7 @@ export class Occluders {
   }
 
   destroy(): void {
+    this._peek?.destroy();
     for (const t of [...this._acts.keys()]) this._end(t);
     this._flats.destroy();
   }

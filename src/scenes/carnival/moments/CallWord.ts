@@ -12,6 +12,8 @@ import { view } from '../../../utils/view';
 import { playBottom } from '../playArea';
 import { WORD_STROKE } from '../words/WordFace';
 import { letterPop } from './momentRules';
+import { CALM_FX } from '../calm/calm.data';
+import { pick } from '../calm/calmRules';
 import { CALLOUT, MOMENT_DEPTH } from './moments.data';
 
 const TIER = 'displayXL';
@@ -57,7 +59,7 @@ export class CallWord {
     });
     const p = view.portrait ? 1 : 0;
     const max = ((view.right - view.left) * CALLOUT.maxWidthShare) / Math.max(1, w);
-    this._scale = Math.min(CALLOUT.scale[p] * size, max);
+    this._scale = Math.min(CALLOUT.scale[p] * size * pick(1, CALM_FX.word), max);
     for (const k of keys) {
       const img = this._scene.make.image({ x: 0, y: 0, key: k.key }, false).setScale(0);
       const lx = k.x - w / 2 + (img.width * BAKED_SCALE) / 2;
@@ -92,7 +94,7 @@ export class CallWord {
         .setY(t > 0 ? wave : 0)
         .setRotation((i % 2 ? 1 : -1) * TILT);
     });
-    const out = (this._ms - inMs - CALLOUT.holdMs) / CALLOUT.outMs;
+    const out = (this._ms - inMs - CALLOUT.holdMs * pick(1, CALM_FX.wordMs)) / CALLOUT.outMs;
     if (out <= 0) return;
     this._box
       .setAlpha(Math.max(0, 1 - out))

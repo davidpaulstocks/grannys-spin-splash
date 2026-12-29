@@ -11,11 +11,21 @@ import { rangeFor } from '../controls/slingRules';
 import { TOP_STRIP_PX } from '../carnival.data';
 import { playBottom } from '../playArea';
 import { gardenSound } from '../../../audio/garden/gardenSound';
+import { predictMotion } from '../aimLead';
+import { CALM_FLIGHT } from '../calm/calm.data';
+import { calmFor } from '../calm/calmRules';
+import type { CarnivalTarget } from '../CarnivalTarget';
+import { isPosted } from '../launchers/payloads/creatureHold';
+import type { TargetField } from '../TargetField';
+import type { Foresee } from './calmFlight';
 import { DepthFire, depthFire } from './DepthFire';
 import { depthFireOn, depthFireStarted } from './depthFireArm';
 import { DEPTHFIRE_ON, DEPTHFIRE_PLACE, LAWN, TOP_KEEP_PX } from './depthfire.data';
 import { flightSeconds, spanFor, type DepthSpan, type Lawn } from './depthFireRules';
 import { DepthFireLog } from './DepthFireLog';
+import type { CarnivalFx } from '../CarnivalFx';
+import { FenceSplat } from './FenceSplat';
+import { fenceSplatOn, splatEarned } from './fenceSplatRules';
 import { LawnRing } from './LawnRing';
 
 /** The scene's own fields this reads (protected there). */
@@ -23,7 +33,21 @@ interface Probe {
   _placeId?: string;
   _fire?: CarnivalFire;
   _boss?: unknown;
+  _field?: TargetField;
+  _fx?: CarnivalFx;
 }
+
+/** Where a creature will be, by its own way of moving; anything else stays where it is. */
+const foreseeIn =
+  (p: Probe): Foresee =>
+  (h, s) => {
+    const t = h.kind === 'target' ? (h.ref as CarnivalTarget | null) : null;
+    if (!t?.m || !p._field || t.isBoss || isPosted(t)) return h;
+    const speed = t.def.speed * t.speedScale;
+    const b = p._field.lanes;
+    const at = predictMotion(t.def.behaviour, t.m, s, b, speed, t.size, CALM_FLIGHT.leadMaxS);
+    return { x: h.x + at.x - t.m.x, y: h.y + at.y - t.m.y };
+  };
 
 /** Whether the lawn seen is the 3D stage's: its own, or its still. */
 const onStage = (): boolean => stageShown.still || stageShown.share > 0;
@@ -39,17 +63,21 @@ function placeNow(stage: boolean): { lawn: Lawn; span: DepthSpan } {
   };
 }
 
+/** The water's own colour, until a launcher says. */
+const WATER = 0x4db3e5;
+
 export function attachDepthFire(scene: Phaser.Scene): void {
   depthFire.live = null;
   const p = scene as unknown as Probe;
   const place = p._placeId ?? DEPTHFIRE_PLACE;
-  if (!DEPTHFIRE_ON || place !== DEPTHFIRE_PLACE || !depthFireOn()) return;
-  depthFireStarted();
+  if (!DEPTHFIRE_ON || place !== DEPTHFIRE_PLACE || !(depthFireOn() || calmFor(place))) return;
+  if (depthFireOn()) depthFireStarted();
   let stage = onStage();
   const live = new DepthFire({
     ...placeNow(stage),
     topY: view.top + TOP_KEEP_PX,
     boss: () => !!p._boss,
+    foresee: foreseeIn(p),
   });
   depthFire.live = live;
   const ring = new LawnRing(scene);
@@ -59,6 +87,10 @@ export function attachDepthFire(scene: Phaser.Scene): void {
     const was = rangeFor(f.power ?? 0, f.from.y - view.top, CTL.rangeCurve);
     log.thrown(f, f.power !== null && was > f.from.y - live.place.span.backY);
   };
+  const splat = fenceSplatOn() ? new FenceSplat(scene, () => p._fx, WATER) : null;
+  live.onLand = (b, f, u) => {
+    if (splat && splatEarned(f.power, u)) splat.hit(b.x, b.y, p._fire?.bombTint ?? WATER);
+  };
   let said = false;
   const say = (): void => {
     if (said || log.shots === 0) return;
@@ -67,6 +99,7 @@ export function attachDepthFire(scene: Phaser.Scene): void {
   };
   const onAfter = (_t: number, dt: number): void => {
     live.afterMove();
+    splat?.update(dt);
     log.step(dt, live.flights);
     if (stage !== onStage()) {
       stage = !stage;
@@ -83,6 +116,7 @@ export function attachDepthFire(scene: Phaser.Scene): void {
   document.addEventListener('visibilitychange', onHide);
   scene.events.once(E.SHUTDOWN, () => {
     say();
+    splat?.destroy();
     scene.events.off(E.POST_UPDATE, onAfter);
     document.removeEventListener('visibilitychange', onHide);
     if (depthFire.live === live) depthFire.live = null;
@@ -90,6 +124,7 @@ export function attachDepthFire(scene: Phaser.Scene): void {
   setDebugHook('__depthFireDebug', () => ({
     ...live.place,
     stage,
+    splats: [splat?.showing ?? 0, splat?.thrown ?? 0],
     flights: [...live.flights].filter(([b]) => b.alive).map(([, f]) => f),
     log: log.line(),
   }));

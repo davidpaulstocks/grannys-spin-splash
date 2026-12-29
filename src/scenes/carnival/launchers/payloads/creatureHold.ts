@@ -17,6 +17,19 @@ interface Hide {
   readonly covered: boolean;
 }
 const hides = new Map<object, Hide>();
+/** Creatures playing hide and seek (`peek/`): their place is given them, their own path stands still. */
+const posted = new Set<object>();
+
+/** Whether creature `t` is at a hiding place (its own path stands still, no lead). */
+export const isPosted = (t: object): boolean => posted.size > 0 && posted.has(t);
+/** Whether creature `t`'s own path stands still now. */
+export const isStill = (t: object): boolean => isFrozen(t) || isPosted(t);
+
+/** Gives creature `t` to hide and seek (`on`) or back to its own path. */
+export function setPosted(t: object, on: boolean): void {
+  if (on) posted.add(t);
+  else posted.delete(t);
+}
 
 /** Whether creature `t` is frozen (its motion is held still). */
 export function isFrozen(t: object): boolean {
@@ -61,4 +74,5 @@ export function clearHolds(): void {
   frozen.clear();
   pulls.clear();
   hides.clear();
+  posted.clear();
 }

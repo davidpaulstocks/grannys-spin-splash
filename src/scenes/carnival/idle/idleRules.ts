@@ -4,6 +4,8 @@
  * nothing fires while a boss is weak (the boss fight is not a moment to be bored in).
  */
 
+import { CALM_WAVES } from '../calm/calm.data';
+import { pick } from '../calm/calmRules';
 import { IDLE_RUNG_MS, LURE_COOLDOWN_MS } from './idle.data';
 
 export type IdleRung = 'none' | 'notice' | 'tiptoe' | 'lure' | 'fire';
@@ -15,8 +17,9 @@ export function rungRank(r: IdleRung): number {
   return ORDER.indexOf(r);
 }
 
-/** The rung a stillness of `stillMs` reaches, ignoring the lure's cool-down. */
-export function rungFor(stillMs: number): IdleRung {
+/** The rung a stillness of `ms` reaches, ignoring the lure's cool-down. */
+export function rungFor(ms: number): IdleRung {
+  const stillMs = ms / pick(1, CALM_WAVES.idle.slower);
   if (stillMs >= IDLE_RUNG_MS.fire) return 'fire';
   if (stillMs >= IDLE_RUNG_MS.lure) return 'lure';
   if (stillMs >= IDLE_RUNG_MS.tiptoe) return 'tiptoe';

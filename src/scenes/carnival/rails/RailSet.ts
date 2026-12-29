@@ -6,6 +6,8 @@
  * one and calls `update` per frame and `hittables` when it builds what a bolt may hit.
  */
 
+import { calmNow } from '../calm/calmRules';
+import { bigStarted, mayStart } from '../moments/busyBudget';
 import type Phaser from 'phaser';
 import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
@@ -181,6 +183,7 @@ export class RailSet {
     }
     this._gapLeft -= dtMs;
     if (this._gapLeft > 0 || this._swoopers.length > 0 || this._great.busy) return;
+    if (!mayStart('swoop')) return;
     this._spawn();
   }
 
@@ -221,9 +224,10 @@ export class RailSet {
     );
     this._swoopers.push(sw);
     this._announce(sw);
+    bigStarted('swoop');
     if (!second) {
       this._gapLeft = nextGapMs(this._rng);
-      this._secondLeft = wantsSecond(this._idx, this._rng) ? SECOND_DELAY_MS : -1;
+      this._secondLeft = !calmNow() && wantsSecond(this._idx, this._rng) ? SECOND_DELAY_MS : -1;
     }
   }
 

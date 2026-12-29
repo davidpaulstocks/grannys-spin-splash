@@ -7,10 +7,11 @@
 import type { Bolt, Hittable } from './fire.types';
 
 export function boltSkips(
-  b: Pick<Bolt, 'cageOnly' | 'onlyId' | 'over'> & Partial<Pick<Bolt, 'left'>>,
+  b: Pick<Bolt, 'cageOnly' | 'onlyId' | 'over'> & Partial<Pick<Bolt, 'left' | 'high'>>,
   h: Hittable,
 ): boolean {
   return (
+    !!b.high ||
     (b.over !== undefined && b.over !== null && (b.left ?? 0) > b.over) ||
     (b.cageOnly && h.kind !== 'cage') ||
     (b.onlyId !== undefined && h.id !== b.onlyId)

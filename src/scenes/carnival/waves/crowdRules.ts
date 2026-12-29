@@ -4,8 +4,10 @@
  */
 
 import { view } from '../../../utils/view';
+import { calmNow, calmRoom, pick } from '../calm/calmRules';
+import { CALM_WAVES } from '../calm/calm.data';
 import type { Bounds } from '../behaviours';
-import { INSTRUMENT_SLOTS, PORTRAIT_SIZE_SCALE } from '../carnival.data';
+import { BOSS_FILLER_MAX, INSTRUMENT_SLOTS, PORTRAIT_SIZE_SCALE } from '../carnival.data';
 import { PIPS } from '../impact/soak.data';
 import { CROWD_ON, HUD_CLEAR_PX, STAGE_ROOM } from './crowd.data';
 
@@ -31,6 +33,7 @@ export function topFade(y: number, size: number, laneTop: number): number {
 
 /** Friendly singers that may be out at once. */
 export function singerSlots(): number {
+  if (calmNow()) return CALM_WAVES.singers;
   return CROWD_ON ? STAGE_ROOM.singers[side(view.portrait)] : INSTRUMENT_SLOTS;
 }
 
@@ -39,11 +42,20 @@ export function rowsAtOnce(portrait: boolean): number {
   return CROWD_ON ? STAGE_ROOM.dropRows[side(portrait)] : PIPS.rowsMax;
 }
 
+/** The most beside the villain. */
+export const bossFillers = (): number => pick(BOSS_FILLER_MAX, CALM_WAVES.bossMost);
+
 let room = Infinity;
+let keep = false;
+/** No more creatures this frame: something with its own creatures waits for room (the lesson pack). */
+export const keepRoom = (): void => void (keep = true);
 
 /** The field's count this frame. */
 export function noteRoom(sizes: readonly number[], b: Bounds): void {
   room = CROWD_ON ? roomFor(sizes, b, view.portrait) : Infinity;
+  if (keep) room = 0;
+  keep = false;
+  if (calmNow()) room = Math.min(room, calmRoom(sizes.length, view.portrait));
 }
 
 /** How many more creatures fit now (Infinity before a field has counted). */

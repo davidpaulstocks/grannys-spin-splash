@@ -1,0 +1,83 @@
+/**
+ * The calm Garden's long flight (pure over the bolt, unit-tested): a bomb a second in the air would miss
+ * whatever moves, so it follows, gently, the one thing it was aimed at. It flies over everything else
+ * and can touch only in its last stretch, where its arc comes down. A throw at nothing follows nothing:
+ * it lands where it was aimed, so a miss is a miss.
+ */
+
+import type { Bolt, Hittable } from '../controls/fire.types';
+import { BOLT_RADIUS, BOLT_SPEED } from '../carnival.data';
+import { CALM_FLIGHT } from '../calm/calm.data';
+import type { DepthFlight } from './DepthFire';
+
+/** Where thing `h` will be in `seconds` (where it is, when nobody can say). */
+export type Foresee = (h: Hittable, seconds: number) => { x: number; y: number };
+export const stays: Foresee = (h) => h;
+
+export interface Chase {
+  /** What it was aimed at, or null. */
+  id: number | null;
+  /** The way flown, and the way at first. */
+  flown: number;
+  readonly first: number;
+  readonly speed: number;
+}
+
+/** The thing a throw at `spot` is meant for: the nearest whose body (now, or by the landing) is under it. */
+export function chaseFor(
+  spot: { x: number; y: number },
+  seconds: number,
+  things: readonly Hittable[],
+  foresee: Foresee,
+): number | null {
+  let best: number | null = null;
+  let least = Infinity;
+  for (const h of things) {
+    const then = foresee(h, seconds);
+    const off =
+      Math.min(
+        Math.hypot(then.x - spot.x, then.y - spot.y),
+        Math.hypot(h.x - spot.x, h.y - spot.y),
+      ) - h.r;
+    if (off < CALM_FLIGHT.chasePx && off < least) {
+      least = off;
+      best = h.id;
+    }
+  }
+  return best;
+}
+
+const turn = (from: number, to: number, most: number): number => {
+  const d = Math.atan2(Math.sin(to - from), Math.cos(to - from));
+  return from + Math.max(-most, Math.min(most, d));
+};
+
+type Flier = Pick<Bolt, 'x' | 'y' | 'angle' | 'left' | 'speed' | 'size' | 'high'>;
+
+/** One frame of `b`'s flight, before it moves: turned toward its thing, its way stretched or cut to it, and whether it is low enough to touch. */
+export function chaseStep(
+  b: Flier,
+  f: Pick<DepthFlight, 'meet'> & { meet: number },
+  c: Chase,
+  things: readonly Hittable[],
+  dt: number,
+  foresee: Foresee,
+): void {
+  const pace = BOLT_SPEED * (b.speed ?? 1);
+  const step = pace * dt;
+  const h = c.id === null ? undefined : things.find((t) => t.id === c.id);
+  if (h) {
+    const at = foresee(h, Math.max(0, f.meet - c.flown) / pace);
+    b.angle = turn(b.angle, Math.atan2(at.y - b.y, at.x - b.x), CALM_FLIGHT.turnPerS * dt);
+    const reach = (h.r + BOLT_RADIUS * b.size) * 0.9;
+    const want = c.flown + Math.max(1, Math.hypot(at.x - b.x, at.y - b.y) - reach);
+    const lo = c.first * (1 - CALM_FLIGHT.stretch);
+    const hi = c.first * (1 + CALM_FLIGHT.stretch);
+    // Never more than half a step a frame, so its way only ever shortens.
+    const by = Math.max(-step / 2, Math.min(step / 2, Math.max(lo, Math.min(hi, want)) - f.meet));
+    f.meet += by;
+    b.left = Math.max(b.left + by, f.meet - c.flown + reach);
+  }
+  b.high = f.meet - c.flown > Math.max(CALM_FLIGHT.livePx, step * 1.5);
+  c.flown += step;
+}

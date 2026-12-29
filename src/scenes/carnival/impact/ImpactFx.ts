@@ -12,6 +12,8 @@ import { makeBits, moveBits, type Bit } from '../water/waterBits';
 import { splashRing } from '../standins/paintedWater';
 import { bakeGlowArt, CORE_R, GLOW_ART, GLOW_R, STREAK_R } from './glowArt';
 import { CAPS, IMPACT_TINT, LIGHT, LIGHT_TINT, NUDGE, SHOCK, SPRAY } from './impact.data';
+import { CALM_FX } from '../calm/calm.data';
+import { fewer } from '../calm/calmRules';
 import { killGlowPx, nudgeAmount, sprayCount } from './impactRules';
 import { SOAK_GOLD } from './soak.data';
 import { SoakFx } from './SoakFx';
@@ -118,7 +120,7 @@ export class ImpactFx {
     );
     const len = Math.hypot(dx, dy) || 1;
     const base = Math.atan2(dy / len, dx / len);
-    for (let i = 0; i < sprayCount(strength, this._low); i++) {
+    for (let i = 0; i < fewer(sprayCount(strength, this._low), CALM_FX.spray); i++) {
       const a = base + (Math.random() - 0.5) * 2 * SPRAY.spread;
       const sp =
         (SPRAY.speedMin + Math.random() * (SPRAY.speedMax - SPRAY.speedMin)) * Math.sqrt(strength);

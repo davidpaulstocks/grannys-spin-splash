@@ -1,5 +1,7 @@
 /** FIRST TEN SECONDS as pure rules (unit-tested by `tests/unit/first10Rules.test.ts`): who gets it, the schedule, the chain boosts. */
 
+import { CALM_FIRST10 } from '../calm/calm.data';
+import { calmNow, pick } from '../calm/calmRules';
 import { FIRST10, FIRST10_ON, FIRST10_PLACE } from './first10.data';
 
 /** Whether a scene of `placeId` opens the first-ten way: the kill switch, the Garden, a first-ever player, once a session. */
@@ -31,7 +33,7 @@ export interface ChainBoost {
 
 /** True while a throw now would be one of the MEGA ones. */
 export function megaThrow(shots: number, t: number): boolean {
-  return shots < FIRST10.mega.throws && t < FIRST10.mega.untilMs;
+  return !calmNow() && shots < FIRST10.mega.throws && t < FIRST10.mega.untilMs;
 }
 
 /** The chain's boost now: the MEGA throws' (and their chains' grace after the last), and the surge's, combined. */
@@ -48,7 +50,9 @@ export function chainBoost(v: First10View): ChainBoost {
 
 /** Wave 1's quota when the first ten seconds run (the opening lap's first wave only). */
 export function wave1Quota(quota: number, inRound: number, round: number, active: boolean): number {
-  return active && inRound === 1 && round === 0 ? Math.round(quota * FIRST10.wave1QuotaMul) : quota;
+  return !calmNow() && active && inRound === 1 && round === 0
+    ? Math.round(quota * FIRST10.wave1QuotaMul)
+    : quota;
 }
 
 /** When the first level-up may play, ms of the level's clock (0: no wait). */
@@ -63,7 +67,7 @@ export function villainDue(
   washing: boolean,
   levelUpAt: number | null = null,
 ): boolean {
-  if (t >= FIRST10.villainLatestMs) return true;
+  if (t >= pick(FIRST10.villainLatestMs, CALM_FIRST10.villainLatestMs)) return true;
   if (levelUpAt !== null && t - levelUpAt < FIRST10.levelMomentMs) return false;
   if (levelUpAt === null && t < FIRST10.levelAtMs + FIRST10.levelMomentMs) return false;
   return clearedAt !== null && !washing && t - clearedAt >= FIRST10.villainAfterClearMs;
@@ -77,7 +81,7 @@ export function stampMult(n: number): number {
 /** Whether a chain of `links` ended at `t` earns a stamp. */
 export function stampable(links: number, t: number, sinceOwnShotMs: number): boolean {
   const s = FIRST10.stamp;
-  return links >= s.minLinks && t < s.untilMs && sinceOwnShotMs <= s.ownWindowMs;
+  return !calmNow() && links >= s.minLinks && t < s.untilMs && sinceOwnShotMs <= s.ownWindowMs;
 }
 
 /** The bonus gold of a stamped chain. */
@@ -104,6 +108,7 @@ export function refillDue(
 ): boolean {
   const r = FIRST10.refill;
   return (
+    !calmNow() &&
     wave === 1 &&
     phase === 'run' &&
     t < r.untilMs &&
@@ -124,13 +129,19 @@ export function wowDue(
 ): boolean {
   const w = FIRST10.wow;
   return (
-    !done && wave === 1 && t >= w.afterMs && thrown >= quota && alive > 0 && alive <= w.aliveMax
+    !calmNow() &&
+    !done &&
+    wave === 1 &&
+    t >= w.afterMs &&
+    thrown >= quota &&
+    alive > 0 &&
+    alive <= w.aliveMax
   );
 }
 
 /** Whether the stretch is protected (no rush, no hand-over, no stickers) at `t`, until the villain's warning has played. */
 export function quietAt(t: number, villainDone: boolean): boolean {
-  return t < FIRST10.quietMs || (!villainDone && t < FIRST10.endMs);
+  return t < FIRST10.quietMs || (!villainDone && t < pick(FIRST10.endMs, CALM_FIRST10.endMs));
 }
 
 /** How the stamp looks `ageMs` into its life (null once it is over): scale, alpha, rise (px) and the count-up's share. */

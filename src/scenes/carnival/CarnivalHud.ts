@@ -17,6 +17,8 @@ import { bakeCarnivalCoins } from './coins/carnCoinArt';
 import { bakeBossFrame } from './bossBarArt';
 import { BOSS_BAR_H, BOSS_NAME_H, BOSS_NAME_STROKE_PX, bossBarLayout } from './bossBarRules';
 import { BossBarTrail } from './BossBarTrail';
+import { CALM_QUIET } from './calm/calm.data';
+import { calmNow } from './calm/calmRules';
 import { WAVES_PER_ROUND } from './carnival.data';
 import { BannerQueue, bannerRank, type BannerAsk } from './words/bannerRules';
 import { setBannerBand } from './words/bannerBand';
@@ -154,6 +156,7 @@ export class CarnivalHud {
   /** The one big word on the stage. */
   shout(text: string, colour = '#FFC93C', ms = SHOUT_MS): void {
     if (this._simple && !keepBanner(text)) return;
+    if (calmNow() && CALM_QUIET.includes(text)) return;
     if (this._banner.offer({ text, colour, ms, rank: bannerRank(text) })) this._show(text, colour);
   }
 

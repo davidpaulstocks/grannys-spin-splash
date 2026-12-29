@@ -4,6 +4,8 @@
  * Everything random comes from the injected `rng` so tests are exact.
  */
 
+import { CALM_WAVES } from './calm/calm.data';
+import { pick } from './calm/calmRules';
 import { OFFSCREEN_MARGIN_PX } from './carnival.data';
 import { spawnSetPiece, stepSetPiece } from './setpiece/setPieceMotion';
 import { isSetPieceMove } from './setpiece/setPieceMoves';
@@ -43,6 +45,8 @@ export interface Motion {
 export type Rng = () => number;
 
 const GRAVITY = 900;
+/** Slower speeds along the same arc: gravity goes by the square. */
+const gravity = (): number => GRAVITY * pick(1, CALM_WAVES.hang ** 2);
 const BOUNCE_G = 820;
 const TRI = 2 / Math.PI;
 const LEAVE_BOOST = 2.4;
@@ -112,7 +116,7 @@ export function spawnMotion(
       if (b === 'arc') {
         m.y = bounds.bottom + half;
         const apex = height * between(rng, 0.5, 0.85);
-        m.vy = -Math.sqrt(2 * GRAVITY * apex);
+        m.vy = -Math.sqrt(2 * gravity() * apex);
         m.vx = (rng() - 0.5) * speed * 0.9;
       } else if (b === 'rise') {
         m.y = bounds.bottom + half;
@@ -200,7 +204,7 @@ export function stepMotion(
       m.y = m.cy + tri(m.age * 2.6 + m.phase) * m.amp;
       break;
     case 'arc':
-      m.vy += GRAVITY * dt;
+      m.vy += gravity() * dt;
       m.x += m.vx * dt;
       m.y += m.vy * dt;
       break;

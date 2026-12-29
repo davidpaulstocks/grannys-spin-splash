@@ -5,6 +5,8 @@
  * they scatter. The rungs and their clock are in `idleRules.ts`; this class only acts them out.
  */
 
+import { CALM_WAVES } from '../calm/calm.data';
+import { pick } from '../calm/calmRules';
 import { automaticShot } from '../carnivalPlay';
 import { lessonPackOut } from '../charge/packGuard';
 import type Phaser from 'phaser';
@@ -250,7 +252,11 @@ export class IdleShow {
   /** Brings guests in from the edges until the pile is worth a shot. */
   private _topUp(): void {
     const f = this._h.field();
-    for (let n = f.lurable().length, i = 0; n < LURE_MIN_PILE; n++, i++) {
+    for (
+      let n = f.lurable().length, i = 0;
+      n < pick(LURE_MIN_PILE, CALM_WAVES.idle.pile);
+      n++, i++
+    ) {
       const id = LURE_GUEST_IDS[i % LURE_GUEST_IDS.length] as string;
       f.spawn(id, { speedScale: 1, hpScale: 1 });
     }

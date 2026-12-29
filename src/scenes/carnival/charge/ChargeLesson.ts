@@ -7,15 +7,17 @@
  * (`FirstBlast`). Popping the pack with plain throws is fine: the lesson simply passes that player by.
  */
 
+import { calmNow } from '../calm/calmRules';
 import type Phaser from 'phaser';
 
 import { first10Live } from '../first10/first10State';
 import type { ScenePieces } from '../sceneHosts';
+import { keepRoom } from '../waves/crowdRules';
 import { LessonPack } from '../waves/lessonPack';
 import { ChargeDemo } from './ChargeDemo';
 import { CHARGE_SCHEMES, PACK } from './chargeLesson.data';
 import { FirstBlast } from './FirstBlast';
-import { demoWanted, lessonLearned, packDue, type PackReason } from './lessonRules';
+import { demoWanted, lessonLearned, packDue, packHasRoom, type PackReason } from './lessonRules';
 import { fullBlastsEver, holdingPull, setLessonListener } from './lessonState';
 
 /** The wave director as the lesson reads it (a cast: its flow is private). */
@@ -147,16 +149,24 @@ export class ChargeLesson {
     };
     this.lastCtx = ctx;
     const reason = packDue(ctx);
-    if (reason) this._throwPack(d, reason);
+    if (!reason) return;
+    if (packHasRoom(this._p.field().list, d._flow.runMs)) this._throwPack(d, reason);
+    else keepRoom();
   }
 
   /** The wave's planned throws are dropped and the pack is the wave: it stays open until they are gone. */
   private _throwPack(d: LessonDirector, reason: PackReason): void {
     this._seen.add(d.stage.wave);
     const flow = d._flow;
-    flow._idx = flow._times.length;
-    flow._pending = 0;
-    flow.setup = { ...flow.setup, timeoutMs: Math.max(flow.runMs + PACK.waveMs, 0) };
+    // The calm Garden's few come on after it: its pack is a small one.
+    if (!calmNow()) {
+      flow._idx = flow._times.length;
+      flow._pending = 0;
+    }
+    flow.setup = {
+      ...flow.setup,
+      timeoutMs: flow.runMs + PACK.waveMs + (calmNow() ? (flow.setup.timeoutMs ?? 0) : 0),
+    };
     const pack = new LessonPack(this._p.field(), this._p.fire().host.muzzle().x);
     for (let i = 0; i < pack.count; i++) flow.noteExtra(PACK.arriveMs + 2000);
     this._pack = pack;
