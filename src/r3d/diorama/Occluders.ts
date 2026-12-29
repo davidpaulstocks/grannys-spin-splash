@@ -21,6 +21,7 @@ import type { WaveDirector } from '../../scenes/carnival/waveDirector';
 import { setDebugHook } from '../../utils/debugHook';
 import { view } from '../../utils/view';
 import { MID } from '../project';
+import { wornCovers } from './cover/CoverState';
 import { CoverFlats } from './CoverFlats';
 import type { Stage } from './dioramaRules';
 import {
@@ -112,7 +113,7 @@ export class Occluders {
     const cam = this._scene.cameras.main;
     const midX = cam.midPoint.x - MID.x;
     const midY = MID.y - cam.midPoint.y;
-    this._covers = coversFor(s, { x: eye.x - midX, y: eye.y - midY, z: s.d });
+    this._covers = wornCovers(coversFor(s, { x: eye.x - midX, y: eye.y - midY, z: s.d }));
     this._flats.step(this._covers, dt);
     const me = this._scene as unknown as Inside;
     const field = me._field;

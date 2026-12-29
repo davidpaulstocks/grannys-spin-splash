@@ -25,6 +25,7 @@ import { BarMilestones } from './BarMilestones';
 import { BAR, MILESTONE, type NotchStep } from './shop.data';
 import { barLayout, coinPoint, fillCrop, type BarLayout } from './shopRules';
 import { launcherDef } from '../launchers/launcherDefs';
+import { postPrize } from '../clarity/PostPrize';
 import { nextPictureKey } from './nextPicture';
 import { bakeCarnivalCoins } from '../coins/carnCoinArt';
 
@@ -108,12 +109,13 @@ export class NextLauncherBar {
 
   /** Where a coin lands now: the gold edge of the bar (null while it has stepped aside: the counter takes them). */
   coinPoint(): { x: number; y: number } | null {
+    if (this._on && postPrize.live) return postPrize.live.point();
     return !this._on || this._fade < 0.5 ? null : coinPoint(this._l, this._shown);
   }
 
   /** Where the picture is (the bought launcher bursts out of it). */
   picturePoint(): { x: number; y: number } {
-    return { x: this._l.ringX, y: this._l.ringY };
+    return postPrize.live?.point() ?? { x: this._l.ringX, y: this._l.ringY };
   }
 
   /** The picture's ring radius (the Line-Up's pip hangs under it). */
@@ -142,11 +144,17 @@ export class NextLauncherBar {
   /** Each frame: the next launcher (null when every one is owned), how full its bar is (0 to 1), and whether it steps aside. */
   show(id: string | null, share: number, dtMs: number, aside = false, truth = share): void {
     this._glints.update(dtMs);
-    this._fade = Math.min(1, Math.max(0, this._fade + (aside ? -1 : 1) * (dtMs / BAR.fadeMs)));
+    // Out on the fence instead, where that is on: this plate steps aside and goes on counting.
+    const post = postPrize.live;
+    post?.show(id, share, dtMs);
+    this._fade = Math.min(
+      1,
+      Math.max(0, this._fade + (aside || post ? -1 : 1) * (dtMs / BAR.fadeMs)),
+    );
     this._on = id !== null;
     const on = this._on && this._fade > 0;
     for (const o of this._all) o.setVisible(on);
-    if (!on || id === null) return;
+    if (!(on || post) || id === null) return;
     this._l = barLayout(view);
     this._age += dtMs / 1000;
     this._pop = Math.max(0, this._pop - dtMs / BAR.popMs);
@@ -158,15 +166,23 @@ export class NextLauncherBar {
     if (id !== this._id) this._setLauncher(id);
     const notch = this._ms.step(id, share, this._shown, dtMs, this.busy || aside, truth);
     if (notch) this._notch(notch, id);
-    this._paint();
+    if (on) this._paint();
   }
 
   /** The gold passed a notch: glints fly from its mark, the console hears of it, and so do the late parts. */
   private _notch(step: NotchStep, id: string): void {
     const l = this._l;
-    const x = l.barLeft + l.barW * fillCrop(step / 100, FILL_INSET);
+    const post = postPrize.live?.point();
+    const x = post?.x ?? l.barLeft + l.barW * fillCrop(step / 100, FILL_INSET);
     const n = LOW_POWER ? Math.ceil(MILESTONE.glints / 2) : MILESTONE.glints;
-    this._glints.burst(x, l.barY, n, MILESTONE.glintSpeed, MILESTONE.glintSize, this._colour);
+    this._glints.burst(
+      x,
+      post?.y ?? l.barY,
+      n,
+      MILESTONE.glintSpeed,
+      MILESTONE.glintSize,
+      this._colour,
+    );
     console.info(`[econ] notch ${step} ${id}`);
     barCues.onNotch?.(step, id);
   }

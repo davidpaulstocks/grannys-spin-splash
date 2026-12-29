@@ -7,6 +7,7 @@
 import Phaser from 'phaser';
 
 import { LOW_POWER } from '../../config';
+import { clarityEye } from '../../scenes/carnival/clarity/ClarityEye';
 import { findBackdrop } from '../../scenes/carnival/depth/backdropLayers';
 import { playBottom } from '../../scenes/carnival/playArea';
 import type { TargetField } from '../../scenes/carnival/TargetField';
@@ -194,8 +195,10 @@ export class DioramaHost {
       x: this._slide.x + (want.x - this._slide.x) * k,
       y: this._slide.y + (want.y - this._slide.y) * k,
     };
-    const dolly = dollyNow() + this._pushIn.step(dt);
-    aimStage(layer.camera, this._stage, seenBy(this._scene.cameras.main), dolly, this._slide);
+    const lean = clarityEye.lean;
+    const slide = { x: this._slide.x + lean.x, y: this._slide.y + lean.y };
+    const dolly = dollyNow() + this._pushIn.step(dt) + lean.dolly;
+    aimStage(layer.camera, this._stage, seenBy(this._scene.cameras.main), dolly, slide);
     this._covers?.step(this._stage, layer.camera.position, dt);
     this._dress?.step(this._stage, dt);
     this._cast?.step(layer.camera.position, f ?? null, dt);
