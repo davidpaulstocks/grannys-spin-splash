@@ -13,7 +13,7 @@ import {
 
 import { COLOUR } from '../utils/colour';
 import { MOST_PARTS } from './launcher/moves.data';
-import type { Look } from './paint/paint.data';
+import { FRONT_FILL, type Look } from './paint/paint.data';
 import {
   INK_FRAGMENT,
   INK_FRAGMENT_HEAD,
@@ -98,7 +98,11 @@ const RAMP_CHUNK = `
     return smoothstep(at - w, at + w, x);
   }
   vec3 getGradientIrradiance(vec3 normal, vec3 lightDirection) {
-    float lit = r3dStep(${TOON.edge.toFixed(2)}, dot(normal, lightDirection));
+    float d = dot(normal, lightDirection);
+    #ifdef R3D_FRONTLIT
+    d = max(d, ${FRONT_FILL.lit.toFixed(2)} * smoothstep(${FRONT_FILL.from.toFixed(2)}, ${FRONT_FILL.to.toFixed(2)}, normal.z));
+    #endif
+    float lit = r3dStep(${TOON.edge.toFixed(2)}, d);
     return mix(vec3(${TOON.shade.map((n) => n.toFixed(2)).join(', ')}), vec3(1.0), lit);
   }`;
 
