@@ -5,6 +5,7 @@ import Phaser from 'phaser';
 import { LOW_POWER } from '../../../config';
 import { BAKED_SCALE, bakeGraphicsRect } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
+import { bigOn } from '../bigcharge/bigRules';
 import { SUPER } from './superbomb.data';
 import { ringFrame } from './superRules';
 
@@ -44,7 +45,7 @@ export class ChargeRing {
 
   /** Round (x, y), `share` of the way filled; `charged` glows and beats. */
   show(x: number, y: number, share: number, charged: boolean, now: number, alpha: number): void {
-    if (share <= 0) return this.hide();
+    if (share <= 0 || bigOn()) return this.hide();
     const beat = charged && !LOW_POWER ? 1 + 0.1 * Math.sin(now / 80) : 1;
     this._ring
       .setTexture(key(ringFrame(share)))
