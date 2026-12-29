@@ -96,6 +96,9 @@ const MARKED = `
       vec3 bloom = mod(id.x + id.y, 2.0) < 0.5 ? ${rgb(MARKS.petal)} : ${rgb(MARKS.petalAlt)};
       c = mix(c, bloom * (0.92 + 0.16 * wash.r), 0.85 * (1.0 - smoothstep(petals - soft, petals + soft, far)));
       c = mix(c, ${rgb(MARKS.heart)}, 0.9 * (1.0 - smoothstep(0.07 - soft, 0.07 + soft, far)));
+    } else if (${is('straw')}) {
+      // Burlap: a fine weave of the brush's own grain, never a hard pattern.
+      c *= 0.93 + 0.14 * texture2D(uBrush, vOwn.xy * 6.0 + vOwn.z * 2.0).b;
     } else if (${is('fur')}) {
       c *= 0.94 + 0.12 * wash.g;
     } else if (${is('leather')}) {
@@ -135,7 +138,7 @@ export function paintFragment(home: Look): string {
     float shade = clamp(0.5 + 0.5 * lit + 0.5 * push - (pale ? ${f(TURN_AWAY)} : 0.0), 0.01, 0.99);
     vec3 ramp = texture2D(uRamp, vec2(shade, (float(look) + 0.5) / ${f(RAMP_ROWS)})).rgb * ${f(RAMP.top)};
     c *= ramp * mix(uFill, uKeyColour, smoothstep(0.35, 0.7, shade));
-    float even = pale || ${is('wet')} ? ${f(STROKE.smooth)} : (${is('plain')} ? 0.6 : 1.0);
+    float even = pale || ${is('wet')} ? ${f(STROKE.smooth)} : (${is('plain')} || ${is('straw')} ? 0.6 : 1.0);
     c *= 1.0 + even * (${f(STROKE.mottle)} * (wash.a - 0.5) + ${f(STROKE.streak)} * (wash.g - 0.5));
 
     c = max(mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, ${f(STROKE.rich)}), 0.0);

@@ -3,11 +3,15 @@
 import { DirectionalLight, type Scene } from 'three';
 
 import { TOON } from '../r3d.data';
+import { bossModelId } from './bossLook';
 import { CREATURES, type CreatureId } from './cast.data';
 import { CreatureBatch } from './CreatureBatch';
 import type { CreatureShape } from './creatureShape';
 import { BODY_EVERY } from './creatures.data';
 import { loadCreature } from './loadCreatures';
+
+/** Only the scarecrow model in use is fetched: the smooth one, or the first one when the kill switch is off. */
+const wanted = (id: CreatureId): boolean => !id.startsWith('crow_bar') || id === bossModelId();
 
 export class CreatureStock {
   readonly batches = new Map<CreatureId, CreatureBatch>();
@@ -26,7 +30,7 @@ export class CreatureStock {
     this._light.position.set(TOON.light.x, TOON.light.y, TOON.light.z);
     _stage.add(this._light);
     this.arrived = Promise.all(
-      (Object.keys(CREATURES) as CreatureId[]).map((id) =>
+      (Object.keys(CREATURES) as CreatureId[]).filter(wanted).map((id) =>
         loadCreature(id).then((shape) => {
           if (shape && !this._over) this._waiting.push([id, shape]);
         }),

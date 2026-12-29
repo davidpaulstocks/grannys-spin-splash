@@ -25,6 +25,9 @@ const CREATURE = /^c_/;
 const CREATURE_TRIANGLES = 1500;
 /** The singers, the villain and his crow with the cage come one or two at a time, and the moths are five in one: they may have more. */
 const STAR = /^c_(singer_|crow_bar$|crow_cage$|moth_squad$)/;
+const BOSS = /^c_crow_bar$/;
+const BOSS_TRIANGLES = 9500;
+const BOSS_BYTES = 130 * 1024;
 const STAR_TRIANGLES = 3600;
 const AT_ONCE = 4;
 const BLENDER = process.env.BLENDER ?? '/Applications/Blender.app/Contents/MacOS/Blender';
@@ -79,8 +82,8 @@ async function build(id) {
   const dir = elsewhere ? join(here, elsewhere) : outDir;
   await mkdir(dir, { recursive: true });
   await writeFile(join(dir, `${id.replace(CREATURE, '')}.glb`), glb);
-  const most = STAR.test(id) ? STAR_TRIANGLES : creature ? CREATURE_TRIANGLES : MAX_TRIANGLES;
-  const over = glb.length > MAX_BYTES || triangles > most || shot > MAX_SHOT || faults.bad > 0;
+  const most = BOSS.test(id) ? BOSS_TRIANGLES : STAR.test(id) ? STAR_TRIANGLES : creature ? CREATURE_TRIANGLES : MAX_TRIANGLES;
+  const over = glb.length > (BOSS.test(id) ? BOSS_BYTES : MAX_BYTES) || triangles > most || shot > MAX_SHOT || faults.bad > 0;
   if (over) failed = true;
   const hash = createHash('sha256').update(glb).digest('hex').slice(0, 16);
   console.info(

@@ -96,7 +96,7 @@ export class Creatures3d {
     this.shown = this.laid = 0;
     const { actors, halos, glows, above } = gather(this._game, this._field());
     const ink = inkFor(actors.length, this._sharp);
-    for (const b of batches.values()) b.begin(view, ink);
+    for (const b of batches.values()) b.begin(view, ink * (b.kind.ink ?? 1));
     this._quads.begin();
 
     // Nearest first: those before the bushes, then those behind; lower on the wall is nearer.

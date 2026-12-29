@@ -1,5 +1,6 @@
 /** How a modelled creature holds itself this frame (pure, unit-tested): which way it faces, how it bobs, rocks from a hit and tumbles away. */
 
+import { joltRoll } from './bossLook';
 import type { CreatureKind, Face } from './cast.data';
 import { POSE, SLOT, SLOT_FAR } from './creatures.data';
 
@@ -60,13 +61,17 @@ export function poseFor(kind: CreatureKind, p: PoseIn, yaw: number, face: Face =
   }
   const beat = (p.ageS * kind.hz * quick + p.phase) * w;
   const slow = (p.ageS * Math.min(kind.hz, 1.5) + p.phase) * w;
+  const idle = kind.idle ?? { nod: POSE.nod, sway: POSE.sway, rise: POSE.rise };
   const look = p.aim ? POSE.aimPitch * clamp(p.aim.y / POSE.aimAt, -1, 1) : 0;
   const hurry = 1 + POSE.hurry * clamp(Math.hypot(p.vx, p.vy) / 260, 0, 1);
   return {
     yaw,
-    pitch: (own.pitch ?? 0) + look + Math.sin(slow) * POSE.nod - p.squash * POSE.hitPitch,
-    roll: (own.roll ?? 0) + Math.sin(slow * 0.5 + 1) * POSE.sway,
-    rise: Math.abs(Math.sin(slow * 0.5)) * POSE.rise,
+    pitch: (own.pitch ?? 0) + look + Math.sin(slow) * idle.nod - p.squash * POSE.hitPitch,
+    roll:
+      (own.roll ?? 0) +
+      Math.sin(slow * 0.5 + 1) * idle.sway +
+      (kind.jolt ? joltRoll(p.squash, p.ageS, kind.jolt.hz, kind.jolt.roll) : 0),
+    rise: Math.abs(Math.sin(slow * 0.5)) * idle.rise,
     deep: 1 + p.squash * POSE.hitDeep,
     swing: (own.raise ?? 0) + Math.sin(beat) * hurry * (1 + p.squash),
   };

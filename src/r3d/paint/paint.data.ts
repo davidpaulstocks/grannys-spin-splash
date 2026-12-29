@@ -22,6 +22,8 @@ export const LOOKS = {
   rubber: 10,
   wet: 11,
   metal: 12,
+  /** The Garden's scarecrow: burlap and pumpkin under a soft, many-stepped wash, so a big body reads rounded and painted, not cut. */
+  straw: 13,
 } as const;
 export type Look = keyof typeof LOOKS;
 
@@ -105,6 +107,14 @@ export const WASHES: Readonly<Record<Look, Wash>> = {
     [0.8, 1.08, 1.05, 1.01],
     [1, 1.26, 1.18, 1.06],
   ],
+  straw: [
+    [0, 0.6, 0.53, 0.82],
+    [0.26, 0.7, 0.63, 0.88],
+    [0.44, 0.8, 0.74, 0.92],
+    [0.6, 0.94, 0.9, 0.97],
+    [0.78, 1.02, 1.0, 1.0],
+    [1, 1.12, 1.1, 1.05],
+  ],
   metal: [
     [0, 0.54, 0.45, 0.6],
     [0.4, 0.68, 0.57, 0.66],
@@ -158,6 +168,7 @@ export const EDGE = {
 export const SHINE_AT = {
   plain: { from: 0.95, soft: 0.03, gain: 0.34 },
   wood: { from: 0.955, soft: 0.03, gain: 0.26 },
+  straw: { from: 0.92, soft: 0.06, gain: 0.2 },
   leather: { from: 0.93, soft: 0.05, gain: 0.3 },
   rubber: { from: 0.9, soft: 0.03, gain: 0.6 },
   wet: { from: 0.945, soft: 0.02, gain: 0.85 },

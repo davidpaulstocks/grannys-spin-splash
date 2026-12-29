@@ -11,8 +11,8 @@ COAL, COAL_DK, SHEEN, BILL = '#4a5070', '#353a57', '#6a7298', '#8b93ad'
 def crow(ident, y=0.0, k=1.0, open_=True):
     m = Singer(ident).part('body')
     P = lambda x, py, z: (128 + (x - 128) * k, y + py * k, z * k)
-    m.egg(P(128, 150, -8), (38 * k, 38 * k, 56 * k), COAL, 11, 7)
-    head = m.egg(P(128, 118, 40), (32 * k, 30 * k, 32 * k), COAL, 11, 7)
+    m.egg(P(128, 150, -8), (38 * k, 38 * k, 56 * k), COAL, 14, 6)
+    head = m.egg(P(128, 118, 40), (32 * k, 30 * k, 32 * k), COAL, 12, 6)
     m.plate([P(112, 150, -56), P(144, 150, -56), P(166, 160, -108), P(128, 168, -112), P(90, 160, -108)], 9 * k, COAL_DK, 0)
     top = [P(128, 122, 62), P(128, 122, 90), P(128, 134, 112)]
     m.tube([(*p, r * k) for p, r in zip(top, (15, 11, 3))], BILL, 7)
@@ -29,10 +29,10 @@ def crow(ident, y=0.0, k=1.0, open_=True):
             m.tube([P(128 + s * 18, 184, 6) + (5 * k,), P(128 + s * 18 + t * 9, 200, 22 - abs(t) * 6) + (2.6 * k,)], BILL, 4)
     for s, n in ((-1, 'wing_l'), (1, 'wing_r')):
         m.limb(n, *P(128 + s * 26, 136, -8))
-        m.tube([(*P(128 + s * a, b, c), r * k) for a, b, c, r in spline([(22, 138, -6, 19), (62, 96, -16, 25), (92, 60, -24, 20)], 4)], SHEEN, 7, 0.34)
+        m.tube([(*P(128 + s * a, b, c), r * k) for a, b, c, r in spline([(22, 138, -6, 19), (62, 96, -16, 25), (92, 60, -24, 20)], 4)], SHEEN, 8, 0.4)
         for i in range(5):
             a, b = 64 + i * 9, 92 - i * 12
-            m.tube([P(128 + s * a, b, -20) + (10 * k,), P(128 + s * (a + 34 - i * 5), b + 34 - i * 21, -28) + (3 * k,)],
-                   COAL_DK if i % 2 else COAL, 5, 0.4)
+            m.tube([P(128 + s * a, b, -20) + (10 * k,), P(128 + s * (a + 32 - i * 5), b + 32 - i * 21, -28) + (4.2 * k,)],
+                   COAL_DK if i % 2 else COAL, 5, 0.5)
     m.part('body')
     return m, P
