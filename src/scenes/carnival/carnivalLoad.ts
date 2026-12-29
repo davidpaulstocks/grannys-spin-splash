@@ -30,6 +30,7 @@ import { swoopCast } from './rails/swoopCast';
 import { queueSeamArt } from './seam/seamLoad';
 import { queueSetPieceArt } from './setpiece/setPieceTargets';
 import { queueStandIns } from './standins/standInPictures';
+import { queueGangArt } from './gang/gangDefs';
 import { queuePlaceCastArt } from './waves/placeCastTargets';
 import { themeFor } from './waves/waveRules';
 import {
@@ -105,6 +106,7 @@ export function queueCarnivalArt(scene: Phaser.Scene, placeId: string, gun: GunD
   if (art.type === 'visitor')
     queuePicture(scene, SPRITE_KEYS.visitor(art.id), SPRITE_KEYS.visitorPath(art.id));
   for (const d of TARGET_DEFS) queueTargetArt(scene, d);
+  queueGangArt(scene, placeId);
   for (const c of swoopCast(placeId, placeIndexOf(placeId))) {
     queuePicture(scene, leaderKey(c.id), `sprites/bandleaders/${c.id}.webp`);
     queuePicture(scene, leaderSketchKey(c.id), `sprites/bandleaders/${c.id}_sad.webp`);

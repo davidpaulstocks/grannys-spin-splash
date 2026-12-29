@@ -7,6 +7,7 @@
  * (`FirstBlast`). Popping the pack with plain throws is fine: the lesson simply passes that player by.
  */
 
+import { lessonDef } from '../gang/gangRules';
 import { calmNow } from '../calm/calmRules';
 import type Phaser from 'phaser';
 
@@ -167,7 +168,11 @@ export class ChargeLesson {
       ...flow.setup,
       timeoutMs: flow.runMs + PACK.waveMs + (calmNow() ? (flow.setup.timeoutMs ?? 0) : 0),
     };
-    const pack = new LessonPack(this._p.field(), this._p.fire().host.muzzle().x);
+    const pack = new LessonPack(
+      this._p.field(),
+      this._p.fire().host.muzzle().x,
+      lessonDef(PACK.defId, this._p.placeId),
+    );
     for (let i = 0; i < pack.count; i++) flow.noteExtra(PACK.arriveMs + 2000);
     this._pack = pack;
     this._packs++;

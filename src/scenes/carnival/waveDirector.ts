@@ -17,6 +17,8 @@ import { flowBeats } from './verb/simpleRules';
 import { simpleOn } from './verb/verbArms';
 import { bossFillers, roomNow, singerSlots } from './waves/crowdRules';
 import { pickSinger } from './fern/singerIds';
+import { gangFiller } from './gang/gangFiller';
+import { throwsSingers } from './gang/gangRules';
 import { waveSpec, type WaveSpec, type WaveStage } from './waves/waveSpec';
 import { drawDef, eligible, familyPool } from './waves/wavePools';
 import { FeatureFeed, featuredTheme } from './setpiece/setPieceRules';
@@ -271,15 +273,17 @@ export class WaveDirector {
   }
 
   private _pushFiller(out: string[], view: DirectorView): void {
+    const round = waveSpec(this._wave).inRound;
+    const early = this._runMs < SINGER_FROM_MS;
     const def = drawDef(
-      eligible(waveSpec(this._wave).inRound, view, this._runMs < SINGER_FROM_MS),
+      gangFiller(this._place, round, view, early) ?? eligible(round, view, early),
       this._rng,
     );
     if (def) out.push(def.id);
   }
 
   private _instruments(dtMs: number, view: DirectorView, out: string[]): void {
-    if (this._runMs < SINGER_FROM_MS) return;
+    if (this._runMs < SINGER_FROM_MS || !throwsSingers(this._place)) return;
     const missing = singerSlots() - view.instrumentsAlive;
     if (missing <= 0) {
       this._instClock = INSTRUMENT_RESPAWN_MS;

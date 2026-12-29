@@ -3,6 +3,7 @@
 import { attachOneBomb } from './onebomb/attachOneBomb';
 import { attachRapid } from './rapidfire/attachRapid';
 import { attachGrounded } from './grounded/attachGrounded';
+import { attachGang } from './gang/attachGang';
 import type Phaser from 'phaser';
 import { breakthroughSession, type BreakthroughSession } from '../../systems/btSession';
 import { stillMark } from '../../systems/funnelBreakthrough';
@@ -99,5 +100,6 @@ export function attachBreakthrough(scene: Phaser.Scene): BreakthroughSession {
   attachOneBomb(scene);
   attachRapid(scene);
   attachGrounded(scene);
+  attachGang(scene);
   return session;
 }

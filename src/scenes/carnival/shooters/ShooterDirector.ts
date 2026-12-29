@@ -22,7 +22,7 @@ import { activeRush } from '../rush/attachRush';
 import { readRushScene, type RushScene } from '../rush/rushScene';
 import type { Hittable } from '../controls/fire.types';
 import { shooterTaught } from './shooterCalm';
-import { eligibleAngry, inAimZone } from './shooterPick';
+import { eligibleAngry, inAimZone, setPickPlace } from './shooterPick';
 import { bakeShooterArt } from './shooterArt';
 import { ShooterMarks, type AimLine, type Mark } from './ShooterMarks';
 import { ShooterVolley } from './ShooterVolley';
@@ -82,6 +82,7 @@ export class ShooterDirector {
     bakeShooterArt(scene);
     this._p = readRushScene(scene);
     this._world = worldNumber(this._p.placeId);
+    setPickPlace(this._p.placeId);
     this._rng = seeded(this._world * 1013 + 7);
     const light = lightFx();
     const tier = shooterTier(this._world);

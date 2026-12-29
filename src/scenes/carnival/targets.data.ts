@@ -9,6 +9,7 @@ import type { VisitorId } from '../../entities/visitor/visitor.types';
 import { PLACE_BOSS_TARGETS } from './bosses/placeBossTargets';
 import { SET_PIECE_MOVES } from './setpiece/setPieceMoves';
 import { SET_PIECE_TARGETS } from './setpiece/setPieceTargets';
+import { GANG_TARGETS } from './gang/gangDefs';
 import { PLACE_CAST_TARGETS } from './waves/placeCastTargets';
 import { bossHurtKey, regularFlungKey } from './regulars';
 import { BIGGER_ROWS } from './targets.bigger.data';
@@ -203,9 +204,13 @@ export const BOSS_DEF_IDS: readonly string[] = [
 ];
 
 const BY_ID = new Map(
-  [...TARGET_DEFS, ...PLACE_BOSS_TARGETS, ...SET_PIECE_TARGETS, ...PLACE_CAST_TARGETS].map(
-    (d) => [d.id, d] as const,
-  ),
+  [
+    ...TARGET_DEFS,
+    ...PLACE_BOSS_TARGETS,
+    ...SET_PIECE_TARGETS,
+    ...PLACE_CAST_TARGETS,
+    ...GANG_TARGETS,
+  ].map((d) => [d.id, d] as const),
 );
 
 /** The def called `id`; throws on a typo so a bad table fails at once. */

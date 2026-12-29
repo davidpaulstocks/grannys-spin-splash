@@ -8,6 +8,7 @@ import {
   bigOneId,
   bouncyId,
 } from '../../src/scenes/carnival/waves/placeCast.data';
+import { gangFor } from '../../src/scenes/carnival/gang/gangSwitch';
 import { themeSequence } from '../../src/scenes/carnival/waves/waveRules';
 import { piecesOf } from '../../src/scenes/carnival/setpiece/setPieceRules';
 import { targetDef } from '../../src/scenes/carnival/targets.data';
@@ -55,6 +56,8 @@ describe('each world has its own big one and bouncer', () => {
         for (const t of themeSequence(p, round)) {
           expect(t.lead ?? '').not.toBe('bloomers');
           expect(t.pool).not.toContain('tumble_dryer');
+          // A place with a gang throws its gang instead (`gang.test.ts`).
+          if (gangFor(p)) continue;
           if (t.id === 'bigone') expect(t.lead).toBe(bigOneId(p));
           if (t.id === 'bouncy') expect(t.pool).toContain(bouncyId(p));
         }

@@ -46,8 +46,8 @@ const THREAD = 0xd8d8e4;
 
 export const PIECE_ROWS: readonly PieceRow[] = [
   ['garden', 'star', v('gnome'), 'swing', 2.3, 3, ['bouncy', 'stampede'], { rope: ROPE }],
-  ['garden', 'costar', v('rubber_duck'), 'loom', 2.5, 3, ['flyers', 'treats']],
-  ['garden', 'critter', v('bumblebee'), 'dart', 0.72, 1, ['treats']],
+  ['garden', 'costar', r('crow_dive'), 'loom', 2.5, 3, ['flyers', 'treats']],
+  ['garden', 'critter', v('trophy'), 'dart', 0.72, 1, ['treats']],
   ['kitchen', 'star', r('jelly'), 'drop', 2.2, 3, ['bouncy']],
   ['kitchen', 'costar', r('tea_cosy_ghost'), 'boomerang', 1.9, 2, ['flyers']],
   ['kitchen', 'critter', r('tea_tray_saucer'), 'zoom', 0.8, 1, ['treats']],

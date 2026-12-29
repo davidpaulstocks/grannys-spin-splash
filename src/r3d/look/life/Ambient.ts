@@ -10,6 +10,8 @@ import { Drift } from './Drift';
 import { sprite } from './lifeSprite';
 import { atSeen, onLawn, shownAt } from './lifePlace';
 import { figureEight, flap, flight, hop, stepBird, type Bird } from './lifeRules';
+import { gangFor } from '../../../scenes/carnival/gang/gangSwitch';
+import { SleepingCat } from './SleepingCat';
 import type { Sparks } from './Sparks';
 
 const TAU = Math.PI * 2;
@@ -46,6 +48,7 @@ export class Ambient {
   private readonly _perches: Perch[] = [];
   private readonly _bee: Mesh;
   private readonly _drift: Drift;
+  private readonly _cat: SleepingCat | null;
   private _fence: { x: number; y: number; z: number; k: number; h: number } | null = null;
   private _shape = '';
 
@@ -98,6 +101,8 @@ export class Ambient {
     this._bee = sprite(_scene, bee(), AMBIENT.bee.z);
     this._all.push(this._bee);
     this._drift = new Drift(_scene, _sparks, _low);
+    // A friend in the Garden's scenery: Marmalade asleep (with the gang off, the cat is as she was, a target).
+    this._cat = gangFor('garden') ? new SleepingCat(_scene) : null;
   }
 
   private _fenceTop(s: Stage): { x: number; y: number; z: number; k: number; h: number } {
@@ -129,6 +134,7 @@ export class Ambient {
 
   /** A bomb burst at logic (x, y): near birds take off. */
   scare(s: Stage, x: number, y: number): void {
+    this._cat?.scare(s, x, y);
     for (const p of this._perches)
       if (p.bird.mode === 'perch' && this._near(s, p, x, y)) p.bird.hopIn = -1e9;
   }
@@ -139,6 +145,7 @@ export class Ambient {
     this._birds(s, dt, t);
     this._beeStep(s, t);
     this._drift.step(s, dt, t);
+    this._cat?.step(s, dt, t);
   }
 
   private _butterflies(s: Stage, t: number): void {
@@ -225,6 +232,7 @@ export class Ambient {
 
   destroy(): void {
     this._drift.destroy();
+    this._cat?.destroy();
     for (const m of this._all) {
       this._scene.remove(m);
       (m.material as MeshBasicMaterial).map?.dispose();

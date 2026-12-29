@@ -43,6 +43,17 @@ export const CLASS_OF: Readonly<Record<string, MotionClass>> = {
   sponge_knight: 'ground',
   flamingo: 'ground',
   bananas: 'ground',
+  // The Garden's gang (`gang/gang.data.ts`).
+  gang_pip: 'ground',
+  gang_slug: 'ground',
+  gang_rat: 'ground',
+  gang_snail: 'ground',
+  gang_gnome: 'mixed',
+  gang_mole: 'mixed',
+  gang_crowling: 'fly',
+  gang_magpie: 'fly',
+  gang_wasp: 'fly',
+  gang_sergeant: 'hover',
   // Fly: wings and buzzing.
   seagull: 'fly',
   pigeon: 'fly',

@@ -4,6 +4,7 @@ import type Phaser from 'phaser';
 
 import { leaderKey, leaderSketchKey } from './carnivalLoad';
 import { TargetTransform } from './TargetTransform';
+import { GANG_IDS } from './gang/gangDefs';
 import type { TargetDef } from './targets.data';
 
 /** The painted per-state pictures: a def's own `states`, else a bandleader's sketch then colour; none for other art. */
@@ -22,5 +23,5 @@ export function makeTransform(
 ): TargetTransform | null {
   const singer = def.kind === 'singer';
   if (!singer && maxHp < 2) return null;
-  return new TargetTransform(scene, key, statesFor(def), maxHp, singer);
+  return new TargetTransform(scene, key, statesFor(def), maxHp, singer, GANG_IDS.includes(def.id));
 }
