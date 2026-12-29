@@ -26,6 +26,7 @@ import { previewShare } from '../clarity/previewFade';
 import { powerAim } from '../unlock/powerAim';
 import { ghostAt } from '../depthcue/ghost';
 import { meterHook } from '../powermeter/meterHook';
+import { aimFeed } from '../aimread2/aimFeed';
 
 export const RING_KEY = 'ctl-end';
 /** Radius of the small baked ring the fan's other landings wear, px. */
@@ -125,6 +126,7 @@ export class PreviewLine {
         alpha: 0.6 + 0.4 * strength,
         ms: timeMs,
       });
+    Object.assign(aimFeed, { points, end, locks });
     this._beads(points, end, hot, timeMs, strength, onBody || ghost ? 14 : this._reticle.radius);
     this._drawGauge(look, ready);
   }
@@ -137,6 +139,7 @@ export class PreviewLine {
     strength: number,
     clear: number,
   ): void {
+    if (aimFeed.owns) return void this._dots.forEach((d) => d.setVisible(false));
     const march = LOW_POWER ? 0 : (timeMs / 1000) * AIM_LOOK.marchPxS;
     const { beads, total } = beadsAlong(points, CTL.dotGapPx, march, CTL.dotMax);
     const stopAt = clear + AIM_LOOK.beadClearPx;
