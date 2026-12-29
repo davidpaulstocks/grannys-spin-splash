@@ -9,6 +9,7 @@ import type Phaser from 'phaser';
 import { COLOUR } from '../../../utils/colour';
 import { textStyle } from '../../../utils/typography';
 import { ART } from '../carnivalArt';
+import { playBottom } from '../playArea';
 
 const PAD_X = 22;
 const PAD_Y = 8;
@@ -37,12 +38,13 @@ export class NamePlate {
       .setVisible(false);
   }
 
-  /** Shows the plate centred on (x, y) at size `k` (0 hides it), kept between `left` and `right`. */
-  show(x: number, y: number, k: number, left: number, right: number): void {
+  /** Shows the plate centred on (x, y) at size `k` (0 hides it), kept between `left` and `right` and clear of the launcher below the play line. */
+  show(x: number, atY: number, k: number, left: number, right: number): void {
     const on = k > 0.01;
     this._back.setVisible(on);
     this._text.setVisible(on);
     if (!on) return;
+    const y = Math.min(atY, playBottom() - this._h / 2 - EDGE_PX);
     const half = this._w / 2 + EDGE_PX;
     const cx = Math.min(right - half, Math.max(left + half, x));
     this._back
