@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { forceOnebar } from '../../src/scenes/carnival/goalbar/onebarActive';
 
 import { PURSE } from '../../src/scenes/carnival/purse/purse.data';
 import { CHEST_STATES, chestState } from '../../src/scenes/carnival/purse/purseArtLoad';
@@ -20,6 +22,10 @@ import {
   heartsRect,
 } from '../../src/scenes/carnival/hud/hudLayout';
 import { viewSizeFor } from '../../src/utils/view';
+
+// These pin the second bar's layout (the gold bar under the hearts): the one bar is off for them.
+beforeAll(() => forceOnebar(false));
+afterAll(() => forceOnebar(null));
 
 describe('money is never more than five characters', () => {
   it('writes small sums whole and big ones compactly', () => {

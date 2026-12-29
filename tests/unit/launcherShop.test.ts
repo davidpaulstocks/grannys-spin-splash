@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { forceOnebar } from '../../src/scenes/carnival/goalbar/onebarActive';
 
 import { BUY } from '../../src/scenes/carnival/shop/shop.data';
 import { barLayout, barShare, buyDue, coinPoint } from '../../src/scenes/carnival/shop/shopRules';
@@ -22,6 +24,10 @@ const HEARTS_BOTTOM = {
   landscape: HUD.topPx.landscape + HUD.hearts.sizePx.landscape,
   portrait: HUD.topPx.portrait + HUD.hearts.sizePx.portrait,
 };
+
+// These pin the second bar's layout (the gold bar under the hearts): the one bar is off for them.
+beforeAll(() => forceOnebar(false));
+afterAll(() => forceOnebar(null));
 
 describe('the next launcher bar', () => {
   it('sits under the hearts at the top right, clear of the bottom 40%, in both shapes of screen', () => {

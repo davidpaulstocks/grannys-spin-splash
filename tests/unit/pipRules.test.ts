@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { forceOnebar } from '../../src/scenes/carnival/goalbar/onebarActive';
 
 import {
   cageGroupRect,
@@ -9,7 +11,13 @@ import {
   pauseRect,
   type HudRect,
 } from '../../src/scenes/carnival/hud/hudLayout';
-import { FACE, HAND, NEW_MS, PICTURE_SHARE, RING } from '../../src/scenes/carnival/lineup/pip/pip.data';
+import {
+  FACE,
+  HAND,
+  NEW_MS,
+  PICTURE_SHARE,
+  RING,
+} from '../../src/scenes/carnival/lineup/pip/pip.data';
 import {
   HAND_CYCLE_MS,
   badgeScale,
@@ -40,7 +48,14 @@ function viewOf(w: number, h: number) {
 }
 
 const apart = (a: HudRect, b: HudRect, air: number): boolean =>
-  a.x >= b.x + b.w + air || b.x >= a.x + a.w + air || a.y >= b.y + b.h + air || b.y >= a.y + a.h + air;
+  a.x >= b.x + b.w + air ||
+  b.x >= a.x + a.w + air ||
+  a.y >= b.y + b.h + air ||
+  b.y >= a.y + a.h + air;
+
+// These pin the second bar's layout (the gold bar under the hearts): the one bar is off for them.
+beforeAll(() => forceOnebar(false));
+afterAll(() => forceOnebar(null));
 
 describe('the Line-Up badge in the HUD', () => {
   for (const [w, h] of SCREENS) {

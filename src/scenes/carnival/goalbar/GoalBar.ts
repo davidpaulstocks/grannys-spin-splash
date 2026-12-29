@@ -29,6 +29,8 @@ import {
   shownFill,
 } from './goalbarRules';
 import { goalProgress } from './goalbarState';
+import { OnebarChest } from './OnebarChest';
+import { slotState } from './onebarState';
 
 export class GoalBar {
   private readonly _root: Phaser.GameObjects.Container;
@@ -40,6 +42,7 @@ export class GoalBar {
   private readonly _bars: Phaser.GameObjects.Image;
   private readonly _count: Phaser.GameObjects.Text;
   private readonly _pieces: GoalPieces;
+  private readonly _chest: OnebarChest | null;
   private readonly _seen = new WeakSet<object>();
   private readonly _tint: number;
   private readonly _cx: number;
@@ -92,12 +95,12 @@ export class GoalBar {
     for (const m of lay.locks)
       this._locks.push(at(scene.add.image(0, 0, GB_KEYS.lockShut), m.x, m.y));
     this._count = scene.add
-      .text(rel(lay.count.x), 0, '', {
+      .text(rel(lay.count.x), lay.count.y - lay.bar.y, '', {
         ...textStyle('bodyM', '#F5F2E8', '#1F2138'),
         fontSize: `${lay.count.px}px`,
         fontStyle: '700',
       })
-      .setOrigin(0, 0.5);
+      .setOrigin(0.5, 0);
     this._root = scene.add
       .container(this._cx, this._cy, [
         back,
@@ -112,6 +115,7 @@ export class GoalBar {
       .setAlpha(0)
       .setVisible(false);
     this._pieces = new GoalPieces(scene, this._tint);
+    this._chest = lay.slot ? new OnebarChest(scene, lay.slot) : null;
     this._tickLocks(0);
   }
 
@@ -142,6 +146,7 @@ export class GoalBar {
     );
     const vis = this._alpha > 0.02;
     this._root.setVisible(vis).setAlpha(this._alpha);
+    this._chest?.update(dtMs, this._chestPose(), this._alpha);
     if (!vis || !arc) {
       this._pieces.hide();
       return;
@@ -166,6 +171,13 @@ export class GoalBar {
       this._bounce - this._bounce * Math.min(1, (G.bounce.decay * dtMs) / 1000),
     );
     this._root.setScale(1 + this._bounce * 0.12, 1 + this._bounce);
+  }
+
+  /** Where the chest stands now, relative to its resting place (the lesson moves and scales the bar). */
+  private _chestPose(): { dx: number; dy: number; s: number } {
+    const r = this._root;
+    const s = r.scaleX;
+    return { dx: r.x - this._cx * s, dy: r.y - this._cy * s, s };
   }
 
   /** Every creature splashed this frame sends a star in the singer's colour to the bar. */
@@ -207,6 +219,7 @@ export class GoalBar {
     const l = this._locks[broken - 1];
     if (!l) return;
     this._bounce = G.bounce.add * 2;
+    slotState.hops += 1;
     this._p.scene.tweens.add({
       targets: l,
       scale: { from: BAKED_SCALE * 2.2, to: BAKED_SCALE },
@@ -225,6 +238,7 @@ export class GoalBar {
   /** The first-ever picture lesson: a creature is splashed, a star flies to the bar, the bar fills, the cage opens. */
   private _intro(dtMs: number): void {
     this._introMs += dtMs;
+    slotState.hold = true;
     const f = introFrame(this._introMs);
     this._pose(f.held);
     this._shown = f.demo * (milestones()[2] ?? 1);
@@ -247,6 +261,7 @@ export class GoalBar {
     );
     if (f.done) {
       this._introOn = false;
+      slotState.hold = false;
       this._shown = 0;
       this._bars.setAlpha(1);
       this._pose(0);
@@ -256,6 +271,7 @@ export class GoalBar {
   private _sent = 0;
 
   destroy(): void {
+    this._chest?.destroy();
     this._root.destroy();
     this._pieces.destroy();
   }

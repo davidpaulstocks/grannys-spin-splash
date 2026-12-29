@@ -13,6 +13,8 @@ import { HUD } from './hud.data';
 import { hudLean } from './hudLeanState';
 import { hudSize } from './hudSize';
 import { BOSS_LIVE_ENTRY_ON } from '../bossentry/bossEntry.data';
+import { onebarActive } from '../goalbar/onebarActive';
+import { slotOf } from '../goalbar/onebarRules';
 
 /** The view, as the HUD needs it. */
 export interface HudView {
@@ -74,6 +76,23 @@ export function heartsRect(v: HudView, slots: number): HudRect {
 
 /** The next launcher under the hearts (three heart slots' bottom), right-aligned, the bar to its left. */
 export function launcherLayout(v: HudView): LauncherLayout {
+  if (onebarActive()) {
+    // The one bar: the launcher is the prize at the goal bar's right end, left of the hearts, with no gold bar of its own.
+    const s = slotOf(
+      heartsRect(v, HUD.hearts.shown).x,
+      heartRow(v).top + heartRow(v).size / 2,
+      v.portrait,
+    );
+    return {
+      ringX: s.ringX,
+      ringY: s.ringY,
+      ringR: s.ringR,
+      barLeft: s.ringX,
+      barW: 0,
+      barH: 0,
+      barY: s.ringY,
+    };
+  }
   const L = hudSize().launcher;
   const ringR = L.ringR[k(v)];
   const barW = L.barW[k(v)];
