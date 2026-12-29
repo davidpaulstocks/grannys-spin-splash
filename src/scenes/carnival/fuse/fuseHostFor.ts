@@ -8,7 +8,7 @@ import type { CarnivalHits } from '../CarnivalHits';
 import type { CarnivalHud } from '../CarnivalHud';
 import type { CarnivalState } from '../carnivalState';
 import type { TargetField } from '../TargetField';
-import { SINGER_DEF_IDS } from '../targets.data';
+import { fuseSingerFor } from '../fern/singerIds';
 import type { FuseHost } from './fuseHost.types';
 
 export interface FuseHostParts {
@@ -31,8 +31,7 @@ export function fuseHostFor(p: FuseHostParts): FuseHost {
     hud: p.hud,
     pay: (g, x, y) => p.hits().pay(g, x, y, true),
     spawnSinger: (x, y) => {
-      const own = `singer_${p.placeId}`;
-      const id = SINGER_DEF_IDS.includes(own) ? own : 'singer_garden';
+      const id = fuseSingerFor(p.placeId);
       p.field().spawn(id, { speedScale: 1, hpScale: 1, at: { x, y } });
     },
   };
