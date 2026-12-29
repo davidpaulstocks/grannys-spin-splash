@@ -65,6 +65,8 @@ export interface Bolt {
   reachMul?: number;
   /** It flies over everything while more than this many px of its way are left (a thrown roller, a mega). */
   over?: number | null;
+  /** Where the throw lands (depth-aware cue): creatures not at it are flown over, so what the cue showed is what the bomb hits. */
+  landAt?: { x: number; y: number };
   /** The calm Garden's long flight: still too high to touch anything. */
   high?: boolean;
   /** A slow engine's splash where the bolt ends, px. */

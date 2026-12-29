@@ -1,0 +1,7 @@
+# Garden aim: the cue follows the landing (2026-12-29, branch `cstick`)
+
+Owner: "I often get stuck on a nearby enemy and can't move past it to get to the back of the garden. And when I go, it goes full power, but still locked on the enemy at the front, but then it does blast it to the back." Then: keep option c's intelligent snap, but let go of it easily.
+
+Root cause (`planShot`, `assistLine`): a line that passed through ANY creature on the ray (`bestGap <= 0`) named it the target, and `previewPath` stopped the preview on it, whatever the landing depth. Measured before (desk and phone, creature in front, cursor/pull 15% to 100%): the lock, highlight and ring stayed on the front creature at every step while the bomb came down at the back (probe: `tools/freeaim/cstick-probe.mjs`, `reports/cstick-before-*.json`).
+
+Fix (switch `?cuepick=0`, `CUEPICK_ON`, every number in `freeaim.data.ts` `CUEPICK`; rules in `freeaim/depthPick.ts`): the cue, planned landing and bomb all answer to the landing. A creature is highlighted, locked or hit only if the landing is on it or within `padPx` (40) of its body; creatures on the ray in front are flown over (preview and bolt: `Bolt.landAt`, `boltSkips`, `attachLandAt`). Option c's snap glides the landing toward a creature at the landing (full within 8 px of its body, smooth to nothing by 34 px, no hold, no latch: the weight only falls as the landing moves on). Options a and b keep their own snaps but are depth-aware by the same gate.
