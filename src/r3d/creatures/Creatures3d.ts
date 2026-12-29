@@ -11,7 +11,8 @@ import type { Scene, WebGLRenderer } from 'three';
 
 import type { TargetField } from '../../scenes/carnival/TargetField';
 import { worldPictures } from '../../scenes/carnival/clarity/inWorld';
-import { bodyLook } from '../../scenes/carnival/depth/depthRules';
+import { holdPose } from '../../scenes/carnival/grounded/heading';
+import { lookFor, NO_LOOK } from '../../scenes/carnival/grounded/groundedLook';
 import { view } from '../../utils/view';
 import { MID } from '../project';
 import { cutoutWobble } from '../theatre/paperRules';
@@ -204,21 +205,29 @@ export class Creatures3d {
     const shy = (1 - (1 - POSE.behind) * l.back) * (1 - CROWD.smaller * e.crowd);
     const tint = img.isTinted ? lightOf(img.tintTopLeft) : ([1, 1, 1] as const);
     const b = this._batchOf(a);
-    const look =
-      a.lively && !a.flung ? bodyLook(l.vx, l.vy, l.ageS, l.phase) : { sx: 1, sy: 1, rot: 0 };
+    const look = a.lively && !a.flung ? lookFor(a, l) : NO_LOOK;
     const rock = cutoutWobble(a.squash, l.flungS);
     if (!b || !body) {
       if (!a.target) return false;
       const grow = (a.size / a.target.size) * shy;
-      this._lay(img, eye, slot, a.x + e.dx, a.y + e.dy, grow, shaded([1, 1, 1], e.crowd), rock);
+      this._lay(
+        img,
+        eye,
+        slot,
+        a.x + e.dx,
+        a.y + e.dy - look.lift,
+        grow,
+        shaded([1, 1, 1], e.crowd),
+        rock,
+      );
       return true;
     }
-    const p = poseFor(b.kind, poseIn(a, l, aim), l.yaw, body.face);
+    const p = holdPose(poseFor(b.kind, poseIn(a, l, aim), l.yaw, body.face), a, l);
     const size = a.size * slot.k * shy;
     const wide = size * a.sx * look.sx;
     const tall = size * a.sy * look.sy;
     const x = a.x + e.dx - MID.x;
-    const y = MID.y - a.y - e.dy + p.rise * a.size;
+    const y = MID.y - a.y - e.dy + p.rise * a.size * look.riseMul + look.lift;
     const drawn = b.add({
       at: { x: eye.x + (x - eye.x) * slot.k, y: eye.y + (y - eye.y) * slot.k, z: slot.z },
       wide,

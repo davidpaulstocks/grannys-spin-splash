@@ -1,7 +1,9 @@
 /** What the stage remembers of each creature from frame to frame: how it has been moving, which way it is turned, how long it has been in flight. */
 
 import type { CreatureKind } from './cast.data';
+import type { Actor } from './castList';
 import { yawFor, type PoseIn } from './creaturePose';
+import { headWant, stepYaw } from '../../scenes/carnival/grounded/heading';
 import { POSE } from './creatures.data';
 
 export interface Life {
@@ -11,6 +13,8 @@ export interface Life {
   vy: number;
   ageS: number;
   yaw: number;
+  /** What is left to turn, radians (banking leans into it). */
+  turn: number;
   flungS: number;
   /** 0 before the bushes, 1 behind them, eased. */
   back: number;
@@ -47,7 +51,18 @@ export function poseIn(s: Seen, l: Life, aim: Aim | null): PoseIn {
 
 export function newLife(s: Seen, phase: number): Life {
   const back = s.behind ? 1 : 0;
-  return { x: s.x, y: s.y, vx: 0, vy: 0, ageS: 0, yaw: Number.NaN, flungS: 0, back, phase };
+  return {
+    x: s.x,
+    y: s.y,
+    vx: 0,
+    vy: 0,
+    ageS: 0,
+    yaw: Number.NaN,
+    turn: 0,
+    flungS: 0,
+    back,
+    phase,
+  };
 }
 
 /** One frame on. `kind` is null for a picture with no model: it has no way to face. */
@@ -61,8 +76,14 @@ export function live(l: Life, s: Seen, kind: CreatureKind | null, aim: Aim | nul
     l.back += ((s.behind ? 1 : 0) - l.back) * ease;
     if (s.flung) l.flungS += dt;
     else if (kind) {
-      const want = yawFor(kind, poseIn(s, l, aim));
-      l.yaw = Number.isNaN(l.yaw) ? want : l.yaw + (want - l.yaw) * ease;
+      const own = 'img' in s ? headWant(s as Actor, l, aim, kind) : null;
+      const want = own ?? yawFor(kind, poseIn(s, l, aim));
+      l.yaw = Number.isNaN(l.yaw)
+        ? want
+        : own === null
+          ? l.yaw + (want - l.yaw) * ease
+          : stepYaw(l.yaw, want, dt, ease);
+      l.turn = want - l.yaw;
     }
   }
   if (Number.isNaN(l.yaw)) l.yaw = 0;

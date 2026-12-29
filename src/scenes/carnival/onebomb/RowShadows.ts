@@ -11,6 +11,7 @@ import type { TargetField } from '../TargetField';
 import { rowAt } from './oneAir';
 import { ROW_SHADOW as S } from './onebomb.weight.data';
 import { veil } from './veil';
+import { shadowFor } from '../grounded/shadowRow';
 
 const KEY = 'onebomb-row';
 const PX = 40;
@@ -33,15 +34,16 @@ export class RowShadows {
       const img = this._imgs[n];
       if (!img) break;
       if (!t.alive || t.isBoss || t.state !== 'live' || !t.image.visible) continue;
-      const row = rowAt(t.y);
+      const own = shadowFor(t);
+      const row = own ?? rowAt(t.y);
       if (!row) break;
       n++;
       const k = ((t.size * S.half * row.scale) / PX) * BAKED_SCALE;
       img
         .setVisible(true)
         .setPosition(t.x, row.y)
-        .setScale(k, k * S.flat)
-        .setAlpha((S.alpha / 0.34) * t.image.alpha * veil(t.x, row.y) * 0.8);
+        .setScale(k * (own?.wide ?? 1), k * S.flat * (own?.wide ?? 1))
+        .setAlpha((S.alpha / 0.34) * t.image.alpha * veil(t.x, row.y) * 0.8 * (own?.alpha ?? 1));
     }
     for (; n < this._imgs.length; n++) this._imgs[n]?.setVisible(false);
   }

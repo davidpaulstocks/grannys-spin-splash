@@ -36,6 +36,7 @@ import { capHp } from './impact/soakRules';
 import { hitCapCut } from './hitcap/hitCapRules';
 import { rapidRadius } from './rapidfire/graceState';
 import type { TargetDef } from './targets.data';
+import { groundDy } from './grounded/groundedState';
 
 export type TargetState = 'live' | 'flung' | 'dying';
 
@@ -142,7 +143,7 @@ export class CarnivalTarget {
   }
 
   get y(): number {
-    return this.m.y + this._knockY + pullY(this);
+    return this.m.y + this._knockY + pullY(this) + groundDy(this);
   }
 
   /** Whether water can hit it now: alive, live, and not a faded ghost. */
