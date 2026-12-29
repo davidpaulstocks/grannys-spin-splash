@@ -28,7 +28,7 @@ export const CLARITY_FEATURES = {
   /** A golden pigeon along the fence, worth double to a full pull. */
   fencerun: true,
   /** The next launcher hangs on the fence and its plaque fills with gold. */
-  postprize: true,
+  postprize: false,
   /** A golden chest on a high shelf, knocked off by a lob. */
   ledge: true,
 } as const;
