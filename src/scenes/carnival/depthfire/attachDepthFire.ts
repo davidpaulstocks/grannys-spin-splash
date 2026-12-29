@@ -32,6 +32,7 @@ import { LandingMark } from '../depthcue/LandingMark';
 import { depthCueOn } from '../depthcue/cueRules';
 import { feelState } from '../pullfeel/depthFeelHook';
 import { pullFeelOn } from '../pullfeel/pullFeelRules';
+import { attachMeter } from '../powermeter/attachMeter';
 
 /** The scene's own fields this reads (protected there). */
 interface Probe {
@@ -94,6 +95,7 @@ export function attachDepthFire(scene: Phaser.Scene): void {
   const ring: { show(at: Landing | null, lawn: Lawn): void } = depthCueOn()
     ? new LandingMark(scene, () => live._power)
     : new LawnRing(scene);
+  const meter = attachMeter(scene, live);
   const log = new DepthFireLog();
   live.onThrow = (f) => {
     gardenSound.thrown(f.band, f.u, f.power, flightSeconds(f.band, f.u, false, false));
@@ -119,6 +121,7 @@ export function attachDepthFire(scene: Phaser.Scene): void {
       Object.assign(live.place, placeNow(stage));
     }
     ring.show(live.landing, live.place.lawn);
+    meter?.update();
     live.landing = null;
   };
   const onHide = (): void => {
@@ -130,6 +133,7 @@ export function attachDepthFire(scene: Phaser.Scene): void {
   scene.events.once(E.SHUTDOWN, () => {
     say();
     splat?.destroy();
+    meter?.destroy();
     scene.events.off(E.POST_UPDATE, onAfter);
     document.removeEventListener('visibilitychange', onHide);
     if (depthFire.live === live) depthFire.live = null;

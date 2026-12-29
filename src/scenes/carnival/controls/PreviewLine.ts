@@ -25,6 +25,7 @@ import type { Pt } from './slingRules';
 import { previewShare } from '../clarity/previewFade';
 import { powerAim } from '../unlock/powerAim';
 import { ghostAt } from '../depthcue/ghost';
+import { meterHook } from '../powermeter/meterHook';
 
 export const RING_KEY = 'ctl-end';
 /** Radius of the small baked ring the fan's other landings wear, px. */
@@ -157,6 +158,7 @@ export class PreviewLine {
   private _drawGauge(look: Look, ready: boolean): void {
     const g = look.gauge;
     if (!g) return this._gauge.hide();
+    meterHook.live?.pulling(g.anchor.x);
     this._gauge.show({
       x: g.anchor.x,
       y: g.anchor.y,

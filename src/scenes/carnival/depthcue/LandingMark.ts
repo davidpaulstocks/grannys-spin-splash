@@ -16,11 +16,13 @@ import { lawnY, type Lawn } from '../depthfire/depthFireRules';
 import { CUE } from './depthcue.data';
 import { breathAt, cueState, fadeStep, innerShare, markHalf, type CueState } from './cueRules';
 import { bakeMark } from './markArt';
+import { powerMeterOn } from '../powermeter/meterRules';
 
 export class LandingMark {
   private readonly _puddle: Phaser.GameObjects.Image;
   private readonly _glow: Phaser.GameObjects.Image;
   private readonly _inner: Phaser.GameObjects.Image;
+  private readonly _meter = powerMeterOn();
   private _share = 0;
   private _last = 0;
   private _at: { x: number; y: number; half: number; power: number; state: CueState } = {
@@ -78,9 +80,10 @@ export class LandingMark {
       .setPosition(x, y)
       .setScale(outer)
       .setAlpha(a);
+    // The power meter says how hard the pull is, so the mark's closing inner ring is only there without it.
     const inner = outer * innerShare(power) * breath.inner;
     this._inner
-      .setVisible(true)
+      .setVisible(!this._meter)
       .setPosition(x, y)
       .setScale(inner)
       .setTint(state === 'calm' ? 0xffffff : 0xffc93c)
