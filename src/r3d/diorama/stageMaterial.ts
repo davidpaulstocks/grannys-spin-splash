@@ -12,6 +12,8 @@ import {
 
 import { PLAIN_STAGE } from '../light/lightRules';
 import type { StageLight } from '../light/lightRows.data';
+import { GRADE } from '../look/air/air.data';
+import { NO_GRADE, type StageGrade } from '../look/air/gradeRules';
 import { PAPER } from '../theatre/theatre.data';
 
 export const KIND = {
@@ -26,6 +28,8 @@ export const KIND = {
   mote: 8,
   leaf: 9,
   cloud: 10,
+  /** The ground look's baked sheet (plants, stones, fence weathering, decals): src/r3d/look/ground/. */
+  look: 11,
 } as const;
 
 const VERTEX = /* glsl */ `
@@ -52,6 +56,8 @@ void main() {
   } else if (k == 7) {
     p.x += sin(uTime * 1.8 + what.w + p.x * 0.004) * what.z * uAmp * 1.6 * gust;
     p.y -= abs(sin(uTime * 1.8 + what.w)) * what.z * uAmp * 0.12;
+  } else if (k == 11) {
+    p.x += sin(uTime * 1.35 + what.w + p.x * 0.005) * what.z * uAmp * gust;
   } else if (k == 4) {
     p.x += sin(uTime * 0.17 + what.w) * uAmp * 2.4;
   } else if (k == 8 || k == 9) {
@@ -83,6 +89,7 @@ const FRAGMENT = /* glsl */ `
 uniform sampler2D uAtlas;
 uniform sampler2D uGrass;
 uniform sampler2D uProps;
+uniform sampler2D uLook;
 uniform vec3 uHaze;
 uniform vec3 uShadow;
 uniform vec3 uSun;
@@ -90,6 +97,11 @@ uniform vec3 uSky;
 uniform vec3 uRay;
 uniform float uRim;
 uniform float uTime;
+// The film's colour (look/air): x is on (1) or off (0), y the saturation kept, z..w the luma the lights begin and end at.
+uniform vec4 uGrade;
+uniform vec3 uGradeLight;
+uniform vec3 uGradeDark;
+uniform vec3 uFar;
 varying vec2 vUv;
 varying vec4 vTint;
 varying vec4 vWhat;
@@ -161,6 +173,9 @@ void main() {
     vec3 col = mix(vTint.rgb, vTint.rgb * 0.72, step(0.0, vUv.y));
     c = vec4(mix(col, vec3(0.2, 0.3, 0.28), smoothstep(0.78, 0.92, d)), smoothstep(1.0, 0.82, d) * vTint.a * vFade);
     c.rgb = mix(c.rgb, c.rgb * 0.8, vein * 0.5);
+  } else if (k == 11) {
+    c = texture2D(uLook, vUv);
+    c = vec4(min(c.rgb * vTint.rgb * uSun, 1.0), c.a * vTint.a);
   } else {
     // Clouds: slow, soft towers with a shaded underside. 'what.w' is the deck's speed.
     vec2 q = vec2(vUv.x * 2.2 + uTime * vWhat.w * 0.004, vUv.y * 1.5);
@@ -171,7 +186,12 @@ void main() {
     vec3 col = mix(vec3(0.78, 0.86, 0.95), vec3(1.0, 0.99, 0.94), smoothstep(-0.02, 0.07, lit - d + 0.045));
     c = vec4(min(col * uSky, 1.0), a);
   }
-  c.rgb = mix(c.rgb, uHaze, vWhat.y);
+  if (uGrade.x > 0.0 && k != 4 && k != 8) {
+    float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+    c.rgb = mix(c.rgb, c.rgb * c.rgb * (3.0 - 2.0 * c.rgb), ${GRADE.contrast.toFixed(2)});
+    c.rgb = mix(vec3(l), c.rgb, uGrade.y) * mix(uGradeDark, uGradeLight, smoothstep(uGrade.z, uGrade.w, l));
+  }
+  c.rgb = mix(c.rgb, uHaze * uFar, vWhat.y);
   gl_FragColor = vec4(c.rgb * c.a, c.a);
 }`;
 
@@ -180,6 +200,8 @@ export function stageMaterial(
   grass: Texture,
   props: Texture,
   light: StageLight = PLAIN_STAGE,
+  grade: StageGrade = NO_GRADE,
+  look: Texture = props,
 ): ShaderMaterial {
   return new ShaderMaterial({
     vertexShader: VERTEX,
@@ -188,11 +210,16 @@ export function stageMaterial(
       uAtlas: { value: atlas },
       uGrass: { value: grass },
       uProps: { value: props },
+      uLook: { value: look },
       uHaze: { value: light.haze },
       uShadow: { value: light.shadow },
       uSun: { value: light.sun },
       uSky: { value: light.sky },
       uRay: { value: light.ray },
+      uGrade: { value: grade.on },
+      uGradeLight: { value: grade.light },
+      uGradeDark: { value: grade.dark },
+      uFar: { value: grade.far },
       uRim: { value: 0 },
       uSway: { value: 0 },
       uTime: { value: 0 },

@@ -16,12 +16,14 @@ import { depthFire } from '../depthfire/DepthFire';
 import { drawRadius } from '../projlook/lookRules';
 import type { ScenePieces } from '../sceneHosts';
 import { SUPER } from './superbomb.data';
+import { attachBigCharge } from '../bigcharge/attachBigCharge';
+import { bigOn } from '../bigcharge/bigRules';
 import { superPayMul } from './superRules';
 import { isSuperBolt, superCharge, superInFlight, superLanded, sinceSuperLand } from './superState';
 
 export function attachSuper(
   scene: Phaser.Scene,
-  p: Pick<ScenePieces, 'fx' | 'hits'>,
+  p: Pick<ScenePieces, 'fx' | 'hits' | 'fire' | 'state'>,
   bolts: () => readonly Bolt[],
 ): void {
   superCharge.reset();
@@ -35,6 +37,7 @@ export function attachSuper(
     .setTint(SUPER.tint)
     .setDepth(SUPER.depth)
     .setVisible(false);
+  const big = bigOn() ? attachBigCharge(scene, p, bolts) : null;
   let landed = 0;
   let paid = false;
   const live = depthFire.live;
@@ -46,6 +49,10 @@ export function attachSuper(
       superLanded(b);
       gardenSound.superBoom();
       landed++;
+      if (big) {
+        big(b);
+        return poki.measure('charge', 'super', 'land');
+      }
       const fx = p.fx();
       for (let i = 0; i < SUPER.rings; i++)
         scene.time.delayedCall(i * 110, () => fx.ring(b.x, b.y, 1.6 + i * 0.7, SUPER.tint));
@@ -67,7 +74,7 @@ export function attachSuper(
       hits.payScale /= SUPER.payMul;
     }
     const b = up ? bolts().find((q) => q.alive && isSuperBolt(q)) : undefined;
-    if (!b) return void glow.setVisible(false);
+    if (!b || big) return void glow.setVisible(false);
     const t = scene.time.now;
     glow
       .setVisible(b.img.visible)

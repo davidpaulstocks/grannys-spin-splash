@@ -13,6 +13,7 @@ import type { VillainActor } from '../coldopen/VillainActor';
 import { placeIndexOf } from '../rails/railIcons';
 import { CageCloseUp } from './CageCloseUp';
 import { closeUpDelayMs } from './closeUpRules';
+import { goalbarActive } from '../goalbar/goalbarActive';
 import { shoutFree } from './freeBanner';
 import { BANNER, PURPOSE_ON } from './purpose.data';
 import { holdCage, noteBanner, noteLanded } from './signals';
@@ -61,7 +62,7 @@ export class CloseUpRun {
     shoutFree(this._h.placeId, false);
     noteBanner(scene, scene.time.now);
     const home = cornerCageSpot(this._h.bounds);
-    this._hand.show(home.x, home.y + home.h * 0.35);
+    if (!goalbarActive()) this._hand.show(home.x, home.y + home.h * 0.35);
     // The warning may be over before the hand is: the scene's clock puts it away.
     scene.time.delayedCall(BANNER.handMs, () => this._hand.hide());
   }

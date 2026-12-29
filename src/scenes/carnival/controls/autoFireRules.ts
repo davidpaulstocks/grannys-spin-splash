@@ -9,6 +9,7 @@
 import type { AimEntry } from './aimRules';
 import { gapTo } from './aimRules';
 import type { LauncherId, LauncherSpec } from '../launchers/launcher.types';
+import { rapidCadence } from '../rapidfire/rapidFeel';
 
 /** The plain beat, ms between automatic throws (about 2.5 a second: slower than a keen clicker). */
 export const AUTO_CADENCE_MS = 400;
@@ -73,7 +74,7 @@ export function autoCadenceMs(
 ): number {
   const own = (AUTO_CADENCE_BY_LAUNCHER[spec.id] ?? AUTO_CADENCE_MS) * (spec.reloadMul ?? 1);
   const volley = Math.max(0, spec.burst - 1) * spec.burstGapMs;
-  return Math.max(own, volley > 0 ? volley + AUTO_VOLLEY_TAIL_MS : 0);
+  return rapidCadence(Math.max(own, volley > 0 ? volley + AUTO_VOLLEY_TAIL_MS : 0));
 }
 
 /** Everything that may hold the automatic throw back this frame. */

@@ -33,6 +33,8 @@ import { LawnRing } from './LawnRing';
 import { LandingMark } from '../depthcue/LandingMark';
 import { depthCueOn } from '../depthcue/cueRules';
 import { AimRead } from '../aimread/AimRead';
+import { AimMark2 } from '../aimread2/AimMark2';
+import { aim2On } from '../aimread2/aim2Rules';
 import { aimReadOn } from '../aimread/aimReadRules';
 import { feelState } from '../pullfeel/depthFeelHook';
 import { pullFeelOn } from '../pullfeel/pullFeelRules';
@@ -100,10 +102,13 @@ export function attachDepthFire(scene: Phaser.Scene): void {
   depthFire.live = live;
   feelState.on = pullFeelOn();
   feelState.place = live.place;
-  const ring: { show(at: Landing | null, lawn: Lawn): void } = depthCueOn()
-    ? new LandingMark(scene, () => live._power)
-    : new LawnRing(scene);
-  const read = depthCueOn() && aimReadOn() ? new AimRead(scene, () => live._power) : null;
+  const joined = depthCueOn() && aim2On() ? new AimMark2(scene, () => live._power) : null;
+  const ring: { show(at: Landing | null, lawn: Lawn): void } = joined
+    ? joined
+    : depthCueOn()
+      ? new LandingMark(scene, () => live._power)
+      : new LawnRing(scene);
+  const read = !joined && depthCueOn() && aimReadOn() ? new AimRead(scene, () => live._power) : null;
   const meter = attachMeter(scene, live);
   const log = new DepthFireLog();
   live.onThrow = (f) => {
@@ -145,6 +150,7 @@ export function attachDepthFire(scene: Phaser.Scene): void {
     splat?.destroy();
     meter?.destroy();
     read?.destroy();
+    joined?.destroy();
     scene.events.off(E.POST_UPDATE, onAfter);
     document.removeEventListener('visibilitychange', onHide);
     if (depthFire.live === live) depthFire.live = null;

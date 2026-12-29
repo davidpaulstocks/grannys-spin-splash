@@ -13,6 +13,7 @@ import { TargetMark } from './TargetMark';
 import { targetDef } from './targets.data';
 import { outstayed } from './hitcap/hitCapRules';
 import { lingering } from './earned/lingerState';
+import { rapidDef } from './rapidfire/rapidRules';
 import { lanesOf, noteRoom, topFade } from './waves/crowdRules';
 import { view } from '../../utils/view';
 
@@ -66,7 +67,7 @@ export class TargetField {
   /** Throws a `defId` target onto the wall; null when the wall is full or a blocker has nothing to sit on. */
   spawn(defId: string, opt: SpawnOptions): CarnivalTarget | null {
     if (this.list.length >= TARGET_CAP) return null;
-    const def = targetDef(defId);
+    const def = rapidDef(targetDef(defId));
     let host: CarnivalTarget | null = null;
     if (def.kind === 'blocker') {
       host = this.freeInstruments()[0] ?? null;

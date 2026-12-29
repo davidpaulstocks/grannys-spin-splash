@@ -1,6 +1,7 @@
 /** The set pieces' moves, first half: the dash across, the loom toward the camera, the swing, the hop and the sidestep (pure). */
 
 import type { Bounds, Motion } from '../behaviours';
+import { swingPhase, swingSpec } from '../rapidfire/rapidRules';
 import {
   clamp01,
   fitY,
@@ -81,14 +82,15 @@ export function swingGeom(m: Motion, b: Bounds, size = 0): { px: number; py: num
 
 export function swing(m: Motion, b: Bounds, size: number): void {
   const g = swingGeom(m, b, size);
-  const t = m.age - SWING.warn;
-  const ts = t - SWING.lower;
-  const total = SWING.swings * SWING.period;
-  const out = (ts - total) / SWING.raise;
-  const rope = g.len * (ts < 0 ? smooth(t / SWING.lower) : 1 - smooth(out));
-  const th = -m.dir * SWING.theta * Math.cos((Math.PI * 2 * Math.max(0, ts)) / SWING.period);
+  const S = swingSpec(SWING);
+  const t = m.age - S.warn;
+  const ts = t - S.lower;
+  const total = S.swings * S.period;
+  const out = (ts - total) / S.raise;
+  const rope = g.len * (ts < 0 ? smooth(t / S.lower) : 1 - smooth(out));
+  const th = -m.dir * S.theta * Math.cos(swingPhase(ts, S.period, 'dwell' in S ? S.dwell : 0));
   m.x = g.px + rope * Math.sin(th);
-  m.y = g.py + rope * Math.cos(th) - Math.max(0, out - 1) * SWING.raise * 1200;
+  m.y = g.py + rope * Math.cos(th) - Math.max(0, out - 1) * S.raise * 1200;
   m.show = fromAbove(m.y, b, size);
 }
 

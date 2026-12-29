@@ -21,6 +21,8 @@ import { LendMoment } from './lend/LendMoment';
 import { PauseHud } from './hud/PauseHud';
 import { LauncherShop } from './shop/LauncherShop';
 import { CageGoal } from './goal/CageGoal';
+import { makeGoalBar } from './goalbar/makeGoalBar';
+import type { GoalBar } from './goalbar/GoalBar';
 import { loadLate, type LateHandle } from './late/lateLoader';
 import { progressOn } from './progress/progressArm';
 import { ShopPurse } from './purse/ShopPurse';
@@ -77,6 +79,8 @@ export class CarnivalExtras {
   readonly shop: LauncherShop | null;
   /** Why you fight, in pictures: the singer's call for help, the sparks to the cage, the padlock's dots. */
   readonly goal: CageGoal;
+  /** The one goal bar at the top (`goalbar/`); null with its switch off. */
+  readonly goalBar: GoalBar | null;
   /** The top launcher lent at the Garden's boss (P4, `lend/`). */
   readonly lend: LendMoment;
   /** The session's level bar and its level-ups (docs/UPLIFT_2026-12-25.md package 2). */
@@ -111,6 +115,7 @@ export class CarnivalExtras {
     this.shop = this.prize ? new LauncherShop(h, this.prize) : null;
     this._purse = this.shop && this.prize ? new ShopPurse(h, this.shop, this.prize) : null;
     this.goal = new CageGoal(h.pieces);
+    this.goalBar = makeGoalBar(h.pieces);
     this.lend = new LendMoment(h, this.shop);
     this.level = LEVEL_ON ? new Level(h.pieces, () => this.prize?.showing ?? false) : null;
     this.chest = this.prize ? new Chest(h, this.prize, this.shop) : null;
@@ -136,6 +141,7 @@ export class CarnivalExtras {
     this.juice?.update(dtMs / 1000);
     this.shop?.update(dtMs, v);
     this.goal.update(dtMs, v.mode);
+    this.goalBar?.update(dtMs, v.mode);
     this.lend.update(dtS * 1000, v);
     this.level?.update(dtS * 1000, v);
     // Out of the way while the stage is taken (the cage's climax, a win, a reveal).
@@ -172,6 +178,7 @@ export class CarnivalExtras {
     this.shop?.destroy();
     this.prize?.destroy();
     this.goal.destroy();
+    this.goalBar?.destroy();
     this.lend.destroy();
     this.level?.destroy();
     this.chest?.destroy();

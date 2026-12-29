@@ -58,8 +58,8 @@ describe('the boss rubber band (pure)', () => {
 
 describe('jeopardy rises a notch a world', () => {
   it('world 1: no aimed bomb, no big attack, the last heart kept; world 2 aims from phase 1', () => {
-    expect(tierFor(1, false).aimed).toEqual([0, 1, 1]); // [0, 0, 0] before GARDEN BALANCE 2026-12-29
-    expect(bigTierFor(1).max).toBe(0);
+    expect(tierFor(1, false).aimed).toEqual([1, 1, 1]); // [0, 1, 1] before HEARTLOSS 2026-12-29
+    expect(bigTierFor(1).max).toBeGreaterThan(0); // the Garden's boss shows his lunge
     expect(keepsLastHeart(1, 1)).toBe(false); // true before GARDEN BALANCE 2026-12-29: a knock-out is possible in the Garden
     expect(keepsLastHeart(1, 2)).toBe(false);
     expect(keepsLastHeart(2, 1)).toBe(false);
@@ -91,7 +91,7 @@ describe('the fight model gates (PFT pass plan, bet A and item 4)', () => {
     for (const p of [SKILLED, TAP_SPAMMER, CASUAL_PULL, CASUAL_LOB, CHILD_LOB]) {
       const f = fightBoss(garden as string, p);
       expect(f.aimedBombs, p.name).toBeLessThanOrEqual(8); // 0 before GARDEN BALANCE 2026-12-29
-      expect(f.big, p.name).toBe(0);
+      expect(f.big, p.name).toBeLessThanOrEqual(1); // 0 before HEARTLOSS 2026-12-29
     }
   });
 

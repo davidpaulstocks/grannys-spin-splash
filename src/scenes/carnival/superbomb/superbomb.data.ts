@@ -10,18 +10,20 @@ export const CHARGEBLAST_PARAM = 'chargeblast';
 
 export const SUPER = {
   /** A pull held at full this long charges the shot, ms (a flick or a part pull never does). */
-  holdMs: 1000,
+  holdMs: 1700,
+  /** Of that, the deliberate beat before the ring starts, ms: a flick or an aiming drag never reaches it. */
+  delayMs: 500,
   /** A pull may dip under full this long without losing the charge, ms (a thumb's jitter). */
   graceMs: 160,
   /** After a super throw the next charge cannot start for this long, ms: the money stays bounded. */
-  cooldownMs: 1500,
+  cooldownMs: 2500,
   /** The bomb is this much bigger than the plain one, and splashes this far (px, upright and sideways), a splash the plain bomb lacks. */
-  sizeMul: 1.8,
-  splashPx: { upright: 120, sideways: 100 },
+  sizeMul: 2.6,
+  splashPx: { upright: 110, sideways: 95 },
   /** Every hit in flight and in the splash pays this much more than a plain bomb's (bounded: one bomb, one cooldown). */
-  payMul: 1.35,
+  payMul: 1.5,
   /** The pay stays raised this long after the landing, ms (the splash's hits come a moment later). */
-  payTailMs: 350,
+  payTailMs: 1400,
   /** How long a charged release may wait for its bomb to leave the muzzle, ms. */
   armMs: 900,
   /** Looks: the glow under the flying bomb (x its radius), the landing's rings and droplets, the camera kick. */

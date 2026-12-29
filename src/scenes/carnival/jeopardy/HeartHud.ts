@@ -14,6 +14,7 @@ import { heartbeat, rowShake } from './damageFeelRules';
 import { bakeFeelArt } from './feelArt';
 import { HeartBreak } from './HeartBreak';
 import { HEART_ART, bakeHeartArt } from './heartArt';
+import { minusOne } from '../hitlayer/MinusOne';
 import { heartPoint, heartRow, heartSlots } from '../hud/hudLayout';
 
 const DEPTH = 71;
@@ -129,6 +130,7 @@ export class HeartHud {
     const slot = Math.max(0, hearts);
     // Where the heart was, before a fourth slot it leaves goes (the row then settles to three).
     const was = this.slotPoint(slot);
+    minusOne(this._scene, was);
     this._hearts = hearts;
     this._layout();
     const at = { x: fromX, y: Math.min(fromY, view.bottom - BREAK.bigLiftPx) };

@@ -1,6 +1,7 @@
 /** The bomb in the air: one flies at a time, its shadow runs to the row its landing is on, and a throw at nothing comes down on the lawn there. */
 
 import { view } from '../../../utils/view';
+import { chainLeftMs } from '../bigcharge/chainSeam';
 import { BOLT_SPEED } from '../carnival.data';
 import type { Bolt } from '../controls/fire.types';
 import type { DepthPlace } from '../depthfire/DepthFire';
@@ -29,7 +30,7 @@ export function airMs(bolts: readonly Bolt[] = oneAir.bolts?.() ?? []): number {
   let most = 0;
   for (const b of bolts)
     if (b.alive) most = Math.max(most, 1 + (b.left / (BOLT_SPEED * (b.speed ?? 1))) * 1000);
-  return most;
+  return Math.max(most, chainLeftMs());
 }
 
 /** A zinger may carry on into one more creature (never where a bomb ends at its first hit). */

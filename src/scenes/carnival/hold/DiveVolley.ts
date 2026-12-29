@@ -5,6 +5,7 @@
  * own hit takes the heart. The session's first is a near miss with a tapping hand.
  */
 
+import { infoFor } from '../hitlayer/hitSources';
 import type Phaser from 'phaser';
 
 import { view } from '../../../utils/view';
@@ -243,7 +244,7 @@ export class DiveVolley {
     const j = activeJeopardy();
     if (!d?.teach) {
       this._lastLandMs = this._clockMs;
-      j?.missileLanded(x, true);
+      j?.missileLanded(x, true, infoFor('dive', this._pool.list, x));
       return;
     }
     const y = view.bottom - 60;

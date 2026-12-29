@@ -1,6 +1,9 @@
 /** `window.__jeopDebug` (test-link builds): read and drive the jeopardy from a browser console. */
 
 import { view } from '../../../utils/view';
+import { FLOOR_UP_PX } from '../ammo/ammoRules';
+import type { FlightSpec } from '../ammo/ammo.types';
+import { playBottom } from '../playArea';
 import type { DamageFeel } from './DamageFeel';
 import type { Jeopardy } from './Jeopardy';
 import type { JeopardyHost } from './jeopardyHost';
@@ -19,7 +22,7 @@ export interface JeopDebug {
   /** A minion lands on Granny now (the slam and, when she can be hurt, the hit). */
   slam(): void;
   /** Throws one real aimed missile at Granny from the top of the stage (a villain must be up); false when there is none. */
-  minion(speed?: number): boolean;
+  minion(warnS?: number): boolean;
   /** What the damage feel is doing now: trauma, the red's alpha, what is looming. */
   feel(): Record<string, number | string | boolean>;
 }
@@ -31,11 +34,10 @@ interface Inner {
   _h: JeopardyHost;
 }
 interface MissilePool {
-  launch(x: number, y: number, vx: number, vy: number, aimed?: boolean): void;
+  launch(flight: FlightSpec, zone: boolean): boolean;
 }
-/** A test minion starts this far under the top edge and falls this fast, px and px/s. */
-const MINION_FROM_PX = 140;
-const MINION_SPEED = 420;
+/** A test minion's warning (leaving the villain to crossing the play line), s. */
+const MINION_WARN_S = 1.2;
 
 export function installJeopDebug(j: Jeopardy, spawn: () => boolean): void {
   const inner = j as unknown as Inner;
@@ -76,17 +78,25 @@ export function installJeopDebug(j: Jeopardy, spawn: () => boolean): void {
       j.forceAd = r;
     },
     slam: () => j.missileLanded(j.grannyX(), true),
-    minion: (speed = MINION_SPEED) => {
+    minion: (warnS = MINION_WARN_S) => {
       const boss = inner._h.boss();
       if (!boss || boss.state !== 'fight') return false;
-      (boss as unknown as { pool: MissilePool }).pool.launch(
-        j.grannyX(),
-        view.top + MINION_FROM_PX,
-        0,
-        speed,
-        true,
-      );
-      return true;
+      const to = { x: j.grannyX(), y: view.bottom - FLOOR_UP_PX };
+      const from = { x: boss.target.x, y: boss.target.y };
+      const entry = { x: to.x + 30, y: playBottom() };
+      const flight: FlightSpec = {
+        from,
+        via: { x: (from.x + entry.x) / 2, y: from.y + 30 },
+        entry,
+        to,
+        warnS,
+        diveS: 0.45,
+        aimed: true,
+        reachPx: 0,
+        side: 1,
+        seed: 0,
+      };
+      return (boss as unknown as { pool: MissilePool }).pool.launch(flight, false);
     },
     feel: () => inner._fx.feel.state(),
   };

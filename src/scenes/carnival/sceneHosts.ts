@@ -6,6 +6,7 @@ import { withBigShots } from './bigattack/bigShots';
 import { withRush } from './rush/attachRush';
 import { withShooters } from './shooters/attachShooters';
 import { withHold } from './hold/attachHold';
+import { enterRapid } from './rapidfire/rapidRules';
 import { closestOnSegment } from './bossRules';
 import { shieldDeflect } from './skill/shieldDeflect';
 import { DEFEAT } from './bossDefeatRules';
@@ -160,6 +161,7 @@ function shatterFor(p: ScenePieces): ShatterScene {
 /** The blaster's host. */
 export function fireHost(p: ScenePieces): FireHost {
   enterOneBomb(p.placeId);
+  enterRapid(p.placeId);
   const muzzle = (): { x: number; y: number } =>
     p.rig()?.muzzle() ?? { x: view.centreX, y: view.bottom - MUZZLE_FALLBACK_PX };
   /** Everything the water can reach: the scene's things, the heart balloon, the opening's villain. */

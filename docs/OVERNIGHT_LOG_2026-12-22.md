@@ -63,3 +63,7 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 - 07:20 UTC 2026-12-29 (heartbeat): Player Fit Test on 28a completed, 500 plays, average 1m 48s (26b: 1m 40s), about 15% at 3 min+ (bars estimated, same as 26b; bar is 25%). No pass. Funnel: Garden wave 1 94% started/81% completed, boss 51% started, Kitchen 36%, Workshop 20%. Hold arm: hold-off kept slightly more players at 60/120/180 s than hold-on (97/58/38 vs 88/48/26); hold/ko 11 (2.1% of plays). Merged this window (not yet in any Poki build): gardenbalance, dioramapolish, creatures3d, gardenmoments, depthfire, blasters3d, gardensound, gardenqa 1 and 2 (main ce0105ec). Poki not touched beyond reading.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+- 17:20 UTC 2026-12-29 (heartbeat): main b65891f4 pushed (aimread, bosshit, look air+ground+life, bigcharge, aimread2 merged). Helpers still running: freeaim, rapidfire, heartloss, fernfix, goalbar. Usage 5h 24%, weekly 21%. Poki pipeline paused for the owner Garden verdict; nothing uploaded or started.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

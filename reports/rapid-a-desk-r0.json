@@ -1,0 +1,63 @@
+{
+  "profile": "desk",
+  "rapid": "0",
+  "burst": {
+    "presses": 19,
+    "throws": 3,
+    "perSecond": 1.25,
+    "airMax": 1
+  },
+  "gnome": {
+    "id": "gnome",
+    "throws": 16,
+    "ms": 3375,
+    "last": {
+      "hits": 1,
+      "hp": 1.5,
+      "max": 2,
+      "sh": 0,
+      "live": true,
+      "x": 1398.5164985430217,
+      "y": 285.13120443151786
+    }
+  },
+  "knight": {
+    "id": "sponge_knight",
+    "throws": 38,
+    "ms": 6482,
+    "last": {
+      "hits": 2,
+      "hp": 1,
+      "max": 2,
+      "sh": 0,
+      "live": true,
+      "x": 1407.6973748960158,
+      "y": 219.76403580915502
+    }
+  },
+  "swinger": {
+    "onScreenMs": 8792,
+    "throws": 18,
+    "hits": 6,
+    "splashesNeeded": 3,
+    "gone": true
+  },
+  "boss": {
+    "hpBefore": 18,
+    "hpAfter": 5.1557264705882355,
+    "state": "fight"
+  },
+  "errors": [],
+  "onebomb": {
+    "peak": 1,
+    "airMs": 690.0677684285349,
+    "chain": 24,
+    "down": {
+      "hit": true,
+      "x": 954.9394374693059,
+      "row": 389.5835579449977,
+      "of": 383.5732661715265
+    }
+  },
+  "rapidHook": null
+}
