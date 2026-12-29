@@ -17,6 +17,7 @@ import {
 import {
   CLASS_MOTION,
   FULL_POSE,
+  HAND_MOTION,
   TODAYS_MOTION,
   type PoseScale,
   type RigMotion,
@@ -143,7 +144,7 @@ export function rigSpecFor(
       lift: rigLift(portrait) + (carnival ? bottomSafeLift(portrait) : 0),
     }),
     pose: FULL_POSE,
-    motion: TODAYS_MOTION,
+    motion: carnival ? HAND_MOTION : TODAYS_MOTION,
     ...engineParts(gunId, eng, FULL_POSE),
   };
 }

@@ -118,8 +118,8 @@ describe('a launcher on wheels', () => {
 
 describe('how a launcher follows the aim by its class', () => {
   it('turns as it always did up to S3, less on wheels, barely as a giant', () => {
-    expect(CLASS_MOTION[1]).toBe(TODAYS_MOTION);
-    expect(CLASS_MOTION[3]).toBe(TODAYS_MOTION);
+    expect(CLASS_MOTION[1]).toEqual({ ...TODAYS_MOTION, foreshorten: 0.8 });
+    expect(CLASS_MOTION[3]).toEqual(CLASS_MOTION[1]);
     expect(rigTurn(500, 100)).toBe(RIG_MAX_TURN);
     for (const scale of [4, 5, 6] as const) {
       const m = CLASS_MOTION[scale];

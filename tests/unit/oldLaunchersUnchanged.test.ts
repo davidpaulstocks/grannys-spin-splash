@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { FULL_POSE, TODAYS_MOTION } from '../../src/scenes/carnival/launchers/art/newArtLook.data';
+import { FULL_POSE, HAND_MOTION } from '../../src/scenes/carnival/launchers/art/newArtLook.data';
 import {
   newArtAmmo,
   newArtCard,
@@ -69,7 +69,7 @@ describe('the launchers whose new art is not in', () => {
           });
         }
         expect(spec.pose, r.id).toBe(FULL_POSE);
-        expect(spec.motion, r.id).toBe(TODAYS_MOTION);
+        expect(spec.motion, r.id).toBe(HAND_MOTION);
         for (const f of [0, 0.3, 0.6, 1])
           expect(launcherPose(f, 0.45, spec.pose), r.id).toEqual(launcherPose(f, 0.45));
       }

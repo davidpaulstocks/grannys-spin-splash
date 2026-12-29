@@ -35,6 +35,12 @@ interface Slot {
   readonly k: number;
 }
 
+/** `tint` taken only in part. */
+const dyed = (tint: Rgb, share = 1): Rgb =>
+  share === 1
+    ? tint
+    : [1 + (tint[0] - 1) * share, 1 + (tint[1] - 1) * share, 1 + (tint[2] - 1) * share];
+
 /** A sticker's tint (0xRRGGBB as seen) as the light it lets through. */
 const lightOf = (hex: number): Rgb => {
   const [r, g, b] = [hex >> 16, hex >> 8, hex].map((v) => ((v & 255) / 255) ** 2.2);
@@ -212,7 +218,7 @@ export class Creatures3d {
       swing: p.swing,
       face: body.face,
       solid: img.alpha,
-      tint: shaded(a.flung ? b.kind.wet : tint, e.crowd),
+      tint: shaded(a.flung ? b.kind.wet : dyed(tint, b.kind.dye), e.crowd),
     });
     if (drawn) this.shown++;
     return drawn;

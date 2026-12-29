@@ -54,11 +54,14 @@ export const TODAYS_MOTION: RigMotion = {
   foreshorten: RIG_MIN_FORESHORTEN,
 };
 
+/** In the Carnival a short throw never draws the launcher at half its size: that read as a glitch. */
+export const HAND_MOTION: RigMotion = { ...TODAYS_MOTION, foreshorten: 0.8 };
+
 /** A launcher of the new art by scale class: up to S3 as today; a launcher on wheels turns less, a house-sized one barely. */
 export const CLASS_MOTION: Readonly<Record<ScaleClass, RigMotion>> = {
-  1: TODAYS_MOTION,
-  2: TODAYS_MOTION,
-  3: TODAYS_MOTION,
+  1: HAND_MOTION,
+  2: HAND_MOTION,
+  3: HAND_MOTION,
   4: { turn: 0.6, maxTurn: 0.45, slide: 0.6, foreshorten: 0.8 },
   5: { turn: 0.25, maxTurn: 0.16, slide: 0.3, foreshorten: 1 },
   6: { turn: 0.15, maxTurn: 0.1, slide: 0.2, foreshorten: 1 },

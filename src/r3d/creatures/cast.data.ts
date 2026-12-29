@@ -34,6 +34,8 @@ export interface CreatureKind {
   readonly limbs: Readonly<Record<string, Limb>>;
   /** What a splash multiplies its colour by: red, green, blue. */
   readonly wet: Rgb;
+  /** The share of a splash's blue it takes while it stands (1 when left out): blue over yellow is olive, which hides a duck in a tree. */
+  readonly dye?: number;
   /** How it holds itself for each face it has (none: only the happy one and the splashed one). */
   readonly poses?: Readonly<Partial<Record<Face, FacePose>>>;
 }
@@ -79,6 +81,7 @@ export const CREATURES = {
     rest: 0.6,
     limbs: { wing_l: { axis: 'z', swing: -0.3 }, wing_r: { axis: 'z', swing: 0.3 } },
     wet: [1, 1, 1.4],
+    dye: 0.35,
   },
   gnome: {
     look: 'plain',
