@@ -17,6 +17,7 @@ import { view } from '../../../utils/view';
 import { GLOW_ART } from './glowArt';
 import { drainedDrop, emptiedBetween } from './dropRules';
 import { rowLook, shellLeft } from './healthRowRules';
+import { rowsAtOnce } from '../waves/crowdRules';
 import { PIPS, SOAK_GOLD } from './soak.data';
 import { pipCount } from './soakRules';
 import type { Soakable } from './SoakFx';
@@ -119,7 +120,7 @@ export class HealthRows {
     let row = this._rows.find((r) => r.owner === t);
     const before = row ? row.taken : 0;
     if (!row) {
-      if (this._rows.length >= PIPS.rowsMax) this._release(this._rows[0] as Row);
+      if (this._rows.length >= rowsAtOnce(view.portrait)) this._release(this._rows[0] as Row);
       row = this._free.pop() ?? this._make(t);
       row.owner = t;
       row.breakMs = 0;
@@ -166,7 +167,10 @@ export class HealthRows {
     row.x = Math.max(view.left + half, Math.min(view.right - half, t.x));
     const above = t.y - t.size * PIPS.dropShare - PIPS.dropPx;
     const below = Math.min(view.bottom - 20, t.y + t.size * PIPS.dropShare + PIPS.dropPx);
-    row.y = above > view.top + PIPS.topClearPx ? above : below;
+    row.y =
+      above > view.top + PIPS.topClearPx + (view.portrait ? PIPS.uprightClearPx : 0)
+        ? above
+        : below;
   }
 
   private _dropX(row: Row, i: number): number {

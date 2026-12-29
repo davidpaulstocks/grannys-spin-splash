@@ -13,6 +13,8 @@ import { TargetMark } from './TargetMark';
 import { targetDef } from './targets.data';
 import { outstayed } from './hitcap/hitCapRules';
 import { lingering } from './earned/lingerState';
+import { lanesOf, noteRoom, topFade } from './waves/crowdRules';
+import { view } from '../../utils/view';
 
 export interface SpawnOptions {
   readonly speedScale: number;
@@ -56,6 +58,11 @@ export class TargetField {
     public bounds: Bounds,
   ) {}
 
+  /** Where creatures move: the stage under the HUD (a boss has the whole of it). */
+  get lanes(): Bounds {
+    return lanesOf(this.bounds, view.portrait);
+  }
+
   /** Throws a `defId` target onto the wall; null when the wall is full or a blocker has nothing to sit on. */
   spawn(defId: string, opt: SpawnOptions): CarnivalTarget | null {
     if (this.list.length >= TARGET_CAP) return null;
@@ -68,7 +75,7 @@ export class TargetField {
     const t = new CarnivalTarget(
       this._scene,
       def,
-      this.bounds,
+      def.boss ? this.bounds : this.lanes,
       this._rng,
       opt.speedScale * (opt.at ? GIFT_SPEED_SCALE : 1),
       opt.hpScale,
@@ -121,6 +128,7 @@ export class TargetField {
     const escaped: CarnivalTarget[] = [];
     const knocks: { by: CarnivalTarget; victim: CarnivalTarget }[] = [];
     const pull = this._attract;
+    const lanes = this.lanes;
     this._attract = null;
     for (const t of this.list) {
       if (!t.alive) continue;
@@ -129,7 +137,7 @@ export class TargetField {
       if (t.host && t.state === 'live') this._sit(t);
       const px = t.m.x;
       const py = t.m.y;
-      if (t.update(dt, this.bounds)) {
+      if (t.update(dt, t.isBoss ? this.bounds : lanes)) {
         t.alive = false;
         continue;
       }
@@ -138,13 +146,15 @@ export class TargetField {
         !t.isBoss &&
         // An anchor never wanders off, but once it is leaving (its instrument gone, or timed out) it must go.
         (t.def.behaviour !== 'anchor' || t.m.leaving) &&
-        isGone(t.m, t.size, this.bounds)
+        isGone(t.m, t.size, lanes)
       ) {
         t.alive = false;
         escaped.push(t);
       }
       if (t.state === 'flung') this._knock(t, knocks);
       if (pull && t.state === 'live') this._pull(t, pull, px, py, dt);
+      if (t.state === 'live' && !t.isBoss && t.y < lanes.top)
+        t.image.setAlpha(t.image.alpha * topFade(t.y, t.size, lanes.top));
       this._marks.get(t)?.update(t, dt);
     }
     for (let i = this.list.length - 1; i >= 0; i--) {
@@ -157,6 +167,10 @@ export class TargetField {
         this.list.splice(i, 1);
       }
     }
+    noteRoom(
+      this.list.filter((t) => !t.isBoss && !t.host && t.state === 'live').map((t) => t.size),
+      lanes,
+    );
     return { escaped, knocks };
   }
 

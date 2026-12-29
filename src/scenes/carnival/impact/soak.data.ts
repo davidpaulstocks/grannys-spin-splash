@@ -38,6 +38,8 @@ export const PIPS = {
   shellShare: 0.62,
   /** The row goes under the body instead when over it would come nearer the top edge (and the HUD) than this, px. */
   topClearPx: 150,
+  /** Upright the HUD has a second row: this much more. */
+  uprightClearPx: 60,
   gapPx: 26,
   /** Off the body's centre by this share of its size, plus px. */
   dropShare: 0.5,

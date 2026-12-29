@@ -9,7 +9,6 @@ import {
   BOSS_FILLER_GAP_SCALE,
   BOSS_FILLER_MAX,
   INSTRUMENT_RESPAWN_MS,
-  INSTRUMENT_SLOTS,
   SINGER_FROM_MS,
 } from './carnival.data';
 import type { Rng } from './behaviours';
@@ -21,6 +20,7 @@ import { lastSlot, nextSlot, waveAt } from './waves/placePace';
 import { BOSS_APPROACH, type WaveTheme } from './waves/waveThemes.data';
 import { flowBeats } from './verb/simpleRules';
 import { simpleOn } from './verb/verbArms';
+import { roomNow, singerSlots } from './waves/crowdRules';
 import { SINGER_DEF_IDS } from './targets.data';
 import { waveSpec, type WaveSpec, type WaveStage } from './waves/waveSpec';
 import { drawDef, eligible, familyPool } from './waves/wavePools';
@@ -144,7 +144,8 @@ export class WaveDirector {
 
     if (this.phase === 'waves') {
       const spec = this.spec;
-      const room = Math.min(spec.maxAlive, this._feed.cap(this._flow.runMs)) - view.alive;
+      const cap = Math.min(spec.maxAlive, this._feed.cap(this._flow.runMs));
+      const room = Math.min(cap - view.alive, roomNow());
       const step = this._flow.step(dtMs, view.alive, room, this._pace);
       events = step.events;
       clearReason = step.reason;
@@ -284,7 +285,7 @@ export class WaveDirector {
 
   private _instruments(dtMs: number, view: DirectorView, out: string[]): void {
     if (this._runMs < SINGER_FROM_MS) return;
-    const missing = INSTRUMENT_SLOTS - view.instrumentsAlive;
+    const missing = singerSlots() - view.instrumentsAlive;
     if (missing <= 0) {
       this._instClock = INSTRUMENT_RESPAWN_MS;
       return;

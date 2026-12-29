@@ -96,7 +96,7 @@ export function formed(
   g.members.push(t);
   const dx = off.dx * lead.size;
   const half = t.size / 2;
-  const b = field.bounds;
+  const b = field.lanes;
   // Kept on the stage's height: a member that would stand past its top or bottom is tucked in.
   const y = Math.min(b.bottom - half, Math.max(b.top + half, lead.m.cy + off.dy * lead.size));
   const dy = y - lead.m.cy;

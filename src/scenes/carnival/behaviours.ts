@@ -46,6 +46,8 @@ const GRAVITY = 900;
 const BOUNCE_G = 820;
 const TRI = 2 / Math.PI;
 const LEAVE_BOOST = 2.4;
+/** A swayer drops in this many times faster until it is wholly on the stage (it hung about over the HUD). */
+const SWAY_ENTER = 4;
 const HARD_AGE_S = 45;
 const ENTER_GRACE = 0.4;
 const HOVER_ENTER_S = 1.4;
@@ -208,7 +210,10 @@ export function stepMotion(
       break;
     case 'sway':
       // It floats down from the top and settles on the play line: nothing to shoot lives below it.
-      m.y = Math.min(m.y + m.vy * dt, bounds.bottom - size / 2);
+      m.y = Math.min(
+        m.y + m.vy * dt * (m.y < bounds.top + size / 2 ? SWAY_ENTER : 1),
+        bounds.bottom - size / 2,
+      );
       m.x = m.cx + Math.sin(m.age * 1.6 + m.phase) * m.amp;
       break;
     case 'bounce': {
