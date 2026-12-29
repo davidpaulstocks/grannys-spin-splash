@@ -30,6 +30,8 @@ import { oneSides } from '../onebomb/oneAir';
 import { LawnRing } from './LawnRing';
 import { LandingMark } from '../depthcue/LandingMark';
 import { depthCueOn } from '../depthcue/cueRules';
+import { AimRead } from '../aimread/AimRead';
+import { aimReadOn } from '../aimread/aimReadRules';
 import { feelState } from '../pullfeel/depthFeelHook';
 import { pullFeelOn } from '../pullfeel/pullFeelRules';
 import { attachMeter } from '../powermeter/attachMeter';
@@ -95,6 +97,7 @@ export function attachDepthFire(scene: Phaser.Scene): void {
   const ring: { show(at: Landing | null, lawn: Lawn): void } = depthCueOn()
     ? new LandingMark(scene, () => live._power)
     : new LawnRing(scene);
+  const read = depthCueOn() && aimReadOn() ? new AimRead(scene, () => live._power) : null;
   const meter = attachMeter(scene, live);
   const log = new DepthFireLog();
   live.onThrow = (f) => {
@@ -120,6 +123,7 @@ export function attachDepthFire(scene: Phaser.Scene): void {
       stage = !stage;
       Object.assign(live.place, placeNow(stage));
     }
+    read?.show(live.landing, live.place.lawn);
     ring.show(live.landing, live.place.lawn);
     meter?.update();
     live.landing = null;
@@ -134,6 +138,7 @@ export function attachDepthFire(scene: Phaser.Scene): void {
     say();
     splat?.destroy();
     meter?.destroy();
+    read?.destroy();
     scene.events.off(E.POST_UPDATE, onAfter);
     document.removeEventListener('visibilitychange', onHide);
     if (depthFire.live === live) depthFire.live = null;
