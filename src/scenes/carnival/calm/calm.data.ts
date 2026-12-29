@@ -13,13 +13,13 @@ export const CALM_PARAM = 'calm';
 
 /** The bomb's flight: longer, higher arcs. */
 export const CALM_ARCS: Readonly<Record<ArcBand, ArcRow>> = {
-  lob: { apex: 0.6, s: 0.95, perU: 0.45, splash: 1.3 },
-  throw: { apex: 0.42, s: 0.85, perU: 0.4, splash: 1 },
-  zinger: { apex: 0.26, s: 0.9, perU: 0.4, splash: 1 },
+  lob: { apex: 0.6, s: 0.8, perU: 0.45, splash: 1.3 },
+  throw: { apex: 0.42, s: 0.72, perU: 0.4, splash: 1 },
+  zinger: { apex: 0.26, s: 0.76, perU: 0.4, splash: 1 },
 };
 export const CALM_FLIGHT = {
   /** No flight is longer: any, on the boss, the first shots of a session, s. */
-  capS: { any: 1.45, boss: 0.85, first: 0.8 },
+  capS: { any: 1.2, boss: 0.75, first: 0.7 },
   /** The furthest ahead a moving creature is led, s. */
   leadMaxS: 1.6,
   /** The bomb's size on the back line against at the pouch, and how much larger it is drawn throughout. */

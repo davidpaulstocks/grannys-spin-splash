@@ -3,6 +3,9 @@
 import { LAUNCHER_CATALOG, builtPayloadOf } from './catalogRules';
 import type { Archetype, LauncherId } from './launcher.types';
 import { LAST_LAUNCHER_PAYLOAD, PAY_BUILT_PAYLOADS } from './payloads/payBuilt';
+
+/** The owner: the boomerang flies out and back, so its impact is hard to see; it is not ready, and its two blasters (Banana, Aurora) throw a bouncer instead. Set true to bring it back (the unit tests keep testing its mechanics, so they run with it on). */
+export const BOOMERANG_READY: boolean = import.meta.env.MODE === 'test';
 import { PAY_ARCHETYPES } from './payloads/payloadArchetypes';
 
 export const ARCHETYPES: Readonly<Record<LauncherId, Archetype>> = {
@@ -188,7 +191,10 @@ export const LAUNCHER_BY_GUN: Readonly<Record<string, LauncherId>> = {
 export const LAUNCHER_BY_GUN_PAY: Readonly<Record<string, LauncherId>> = {
   ...LAUNCHER_BY_GUN,
   ...Object.fromEntries(
-    LAUNCHER_CATALOG.map((r) => [r.id, builtPayloadOf(r.id, PAY_BUILT_PAYLOADS)]),
+    LAUNCHER_CATALOG.map((r) => {
+      const own = builtPayloadOf(r.id, PAY_BUILT_PAYLOADS);
+      return [r.id, own === 'boomerang' && !BOOMERANG_READY ? 'bouncer' : own];
+    }),
   ),
   [LAUNCHER_CATALOG[LAUNCHER_CATALOG.length - 1]?.id ?? '']: LAST_LAUNCHER_PAYLOAD,
 };

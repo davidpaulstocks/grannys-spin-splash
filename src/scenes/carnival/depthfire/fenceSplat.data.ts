@@ -14,9 +14,9 @@ export const FENCE_SPLAT = {
   /** Splats on the fence at once (a slow phone: the second figure); past it the oldest gives way. */
   cap: [6, 3] as readonly [number, number],
   /** Its width as a share of the view's shorter side. */
-  widthShare: 0.5,
+  widthShare: 0.32,
   /** Its middle stays this far under the screen's top (share of its width). */
-  topRoom: 0.56,
+  topRoom: 0.3,
   /** Slapped on with a bounce, stands, then dries off. */
   popMs: 190,
   holdMs: 3200,
