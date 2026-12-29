@@ -14,6 +14,7 @@ import type { CageController } from '../CageController';
 import type { CarnivalFx } from '../CarnivalFx';
 import type { CarnivalFire } from '../CarnivalFire';
 import type { CarnivalState } from '../carnivalState';
+import { goalbarActive } from '../goalbar/goalbarActive';
 import { hudLean } from '../hud/hudLeanState';
 import type { WrapUp } from '../win/wrapUp';
 import { CagePips } from './CagePips';
@@ -42,17 +43,20 @@ export function attachPurpose(scene: Phaser.Scene): void {
   const away = (): boolean =>
     hudLean() || cageHeld(scene) || ended() || (s._cage?.active ?? false) || s._boss !== null;
   const peek = new VillainPeek(scene, s._placeId, s.state.round);
-  const pips = new CagePips(
-    scene,
-    s._fx,
-    {
-      centre: () => (s._arc?.isCaged ? s._arc.cageCentre() : null),
-      broken: () => s._arc?.broken ?? 0,
-      finaleBurst: () => s._cage?.bursting ?? false,
-      away: () => hudLean() || cageHeld(scene) || ended() || (s._cage?.active ?? false),
-    },
-    () => peek.show('upset'),
-  );
+  // The goal bar's milestones replace the pips under the corner cage.
+  const pips = goalbarActive()
+    ? null
+    : new CagePips(
+        scene,
+        s._fx,
+        {
+          centre: () => (s._arc?.isCaged ? s._arc.cageCentre() : null),
+          broken: () => s._arc?.broken ?? 0,
+          finaleBurst: () => s._cage?.bursting ?? false,
+          away: () => hudLean() || cageHeld(scene) || ended() || (s._cage?.active ?? false),
+        },
+        () => peek.show('upset'),
+      );
   const band = attachBandStrip(scene, s._placeId, s._fx, () => s._fire?.scheme ?? null);
   let seenLandings = 0;
   const tick = (_t: number, delta: number): void => {
@@ -61,7 +65,7 @@ export function attachPurpose(scene: Phaser.Scene): void {
       seenLandings = landings(scene);
       peek.show('gloat');
     }
-    pips.update(dt);
+    pips?.update(dt);
     const c = s._arc?.isCaged ? s._arc.cageCentre() : null;
     peek.update(dt, c ? { x: c.x, y: c.y, h: c.r / 0.55 } : null, away());
     band.update(dt, s.state.mode === 'results' || (s._freed?.active ?? false));
@@ -70,7 +74,7 @@ export function attachPurpose(scene: Phaser.Scene): void {
   setDebugHook('__purposeDebug', { peek: (m: 'gloat' | 'upset') => peek.show(m) });
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
     scene.events.off(Phaser.Scenes.Events.UPDATE, tick);
-    pips.destroy();
+    pips?.destroy();
     peek.destroy();
     band.destroy();
   });

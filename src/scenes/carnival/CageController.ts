@@ -13,6 +13,7 @@ import type { ArcStage } from './ArcStage';
 import { CageFinale } from './CageFinale';
 import { CageFx } from './CageFx';
 import { CageHand } from './CageHand';
+import { goalbarActive } from './goalbar/goalbarActive';
 import { CageBadge } from './hud/CageBadge';
 import { CAGE_BADGE } from './hud/cageBadge.data';
 import type { CarnivalAudio } from './CarnivalAudio';
@@ -70,7 +71,7 @@ export class CageController {
     freshBudget();
     this._vis = new CageFx(_h.scene);
     this._hand = new CageHand(_h.scene);
-    this._badge = CAGE_BADGE.on ? new CageBadge(_h.scene) : null;
+    this._badge = CAGE_BADGE.on && !goalbarActive() ? new CageBadge(_h.scene) : null;
     this._finale = new CageFinale(_h, this._vis, {
       fill: () => this._fill,
       setFill: (v) => (this._fill = v),
