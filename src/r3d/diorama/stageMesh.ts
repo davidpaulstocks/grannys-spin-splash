@@ -8,6 +8,11 @@ import type { Flat } from './flats';
 import { coverPlaces, OCCLUDERS_ON } from './occluder.data';
 import { airOn } from '../look/air/air.data';
 import { MOTION } from './props.data';
+import { groundOn } from '../look/ground/ground.data';
+import { weatherBoards } from '../look/ground/fenceLook';
+import { swapFoliage } from '../look/ground/foliage';
+import { groundDecals, groundItems } from '../look/ground/groundPlan';
+import type { LookItem } from '../look/ground/lookDraw';
 import { Builder, WHITE, blob, hazeAt } from './stageBuilder';
 import { lawn, rails, rays, sky } from './stageGround';
 import { blades, drifters } from './stageMotion';
@@ -21,6 +26,8 @@ interface Standing extends Stand {
   readonly turn: number;
   readonly flip: boolean;
   readonly lit: number;
+  /** A board that leans: its top is this far across, a share of its height. */
+  readonly roll?: number;
 }
 
 const RAD = Math.PI / 180;
@@ -52,7 +59,7 @@ function stand(b: Builder, s: Stage, f: Flat, p: Standing): void {
     // Grass and flowers bend with the wind, more toward their tips.
     const bend = (SWAY[p.part] ?? 0) * Math.min(1, y / p.h) ** 1.6;
     b.point(
-      [p.x + x * c + z * n, p.y + y, p.z - x * n + z * c],
+      [p.x + x * c + z * n + y * (p.roll ?? 0), p.y + y, p.z - x * n + z * c],
       f.uv[i * 2] ?? 0,
       f.uv[i * 2 + 1] ?? 0,
       e ? card.map((v) => v * lit) : [lit, lit, lit],
@@ -120,14 +127,26 @@ export function stageGeometry(
         lit: 1.2,
       });
     });
-  const boards: Standing[] = fenceOf(s);
-  const props: PropStanding[] = propPlaces(s, full);
-  const all: (Standing | PropStanding)[] = [...places, ...boards, ...props].sort(
-    (p, q) => p.z - q.z,
-  );
+  const ground = groundOn();
+  const worn = weatherBoards(fenceOf(s), s);
+  const boards: Standing[] = ground ? worn : fenceOf(s);
+  // The painted blob bushes and crowns are swapped for leafy ones built from clustered cards.
+  const leafy = ground ? swapFoliage(s, full, places, propPlaces(s, full)) : null;
+  const props: PropStanding[] = leafy?.props ?? propPlaces(s, full);
+  const extras: LookItem[] = leafy ? [...groundItems(s, full, worn), ...leafy.items] : [];
+  const all: (Standing | PropStanding | LookItem)[] = [
+    ...(leafy?.flats ?? places),
+    ...boards,
+    ...props,
+    ...extras,
+  ].sort((p, q) => p.z - q.z);
   const fenceZ = boards[0]?.z ?? 0;
-  const draw = (list: readonly (Standing | PropStanding)[]): void => {
+  const draw = (list: readonly (Standing | PropStanding | LookItem)[]): void => {
     for (const p of list) {
+      if ('look' in p) {
+        p.draw(b);
+        continue;
+      }
       if ('prop' in p) {
         drawProp(b, s, p);
         continue;
@@ -139,11 +158,16 @@ export function stageGeometry(
   sky(b, s);
   if (full) for (const d of MOTION.clouds.decks) cloud(b, s, d.y, d.z, d.alpha, d.speed);
   lawn(b, s);
+  if (ground) groundDecals(b, s, full);
   draw(all.filter((p) => p.z < fenceZ));
   rails(b, s, boards);
   // Every shadow lies on the lawn before anything in front of the fence stands on it.
   const front = all.filter((p) => p.z >= fenceZ);
   for (const p of front) {
+    if ('look' in p) {
+      p.shade?.(b);
+      continue;
+    }
     if ('prop' in p) {
       propShadow(b, s, p);
       continue;

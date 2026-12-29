@@ -8,6 +8,8 @@ import { BAKED_SCALE, bakeGraphics } from '../../utils/bake';
 import { loadPictures } from '../../utils/onDemandArt';
 import { view } from '../../utils/view';
 import { mulTint, stageLight } from '../light/lightRules';
+import { swapCoverTexture } from '../look/ground/coverBake';
+import { groundOn } from '../look/ground/ground.data';
 import { MID } from '../project';
 import { DIORAMA_PLACE } from './diorama.data';
 import { noteCovers } from './coverSpots';
@@ -56,6 +58,7 @@ export class CoverFlats {
   private _put(): void {
     const s = this._scene;
     if (this._over || this.ready || !s.textures.exists(KEY)) return;
+    if (groundOn()) swapCoverTexture(s.textures, KEY);
     const tex = s.textures.get(KEY);
     for (const id of Object.keys(COVER_PICS) as CoverId[]) {
       const [x, y, w, h] = COVER_PICS[id].box;

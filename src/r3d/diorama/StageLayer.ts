@@ -54,6 +54,7 @@ export class StageLayer {
       _art.props,
       stageLight(DIORAMA_PLACE),
       gradeFor(),
+      _art.look ?? _art.props,
     );
     this._still = new Mesh(undefined, this._paint);
     const b = new Builder();
