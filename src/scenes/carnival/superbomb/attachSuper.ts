@@ -6,6 +6,7 @@
 
 import Phaser from 'phaser';
 
+import { gardenSound } from '../../../audio/garden/gardenSound';
 import { setDebugHook } from '../../../utils/debugHook';
 import { BAKED_SCALE, bakeGraphics } from '../../../utils/bake';
 import { lightFx } from '../../../systems/lightFx';
@@ -43,6 +44,7 @@ export function attachSuper(
       prev?.(b, f, u);
       if (!isSuperBolt(b)) return;
       superLanded(b);
+      gardenSound.superBoom();
       landed++;
       const fx = p.fx();
       for (let i = 0; i < SUPER.rings; i++)

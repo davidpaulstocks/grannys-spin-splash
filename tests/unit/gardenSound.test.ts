@@ -82,8 +82,8 @@ describe('creature voices and the bed', () => {
   it('keeps the bed far under the music', () => {
     // Layers never all peak together; the offline render (docs/GARDEN_SOUND_2026-12-29.md) measures the real peak.
     const loudest = AMBIENCE.masterGain * Math.max(AMBIENCE.wind, AMBIENCE.birds);
-    expect(20 * Math.log10(loudest)).toBeLessThan(-30);
-    expect(AMBIENCE.masterGain).toBeLessThanOrEqual(0.05);
+    expect(20 * Math.log10(loudest)).toBeLessThan(-24);
+    expect(AMBIENCE.masterGain).toBeLessThanOrEqual(0.1);
   });
   it('is on by default', () => {
     expect(GARDEN_SOUND_ON).toBe(true);

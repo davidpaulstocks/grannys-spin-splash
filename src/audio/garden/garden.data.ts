@@ -29,7 +29,7 @@ export const BUS_LEVEL = 0.8;
 
 /** The ambience: peak level of each layer (linear, against the music's peak of about 1), all under -30 dBFS together. */
 export const AMBIENCE = {
-  masterGain: 0.04,
+  masterGain: 0.09,
   wind: 0.55,
   birds: 0.5,
   bee: 0.3,

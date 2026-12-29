@@ -37,6 +37,16 @@ import {
   type ArcBand,
 } from './gardenRules';
 import { makeTail, playCreature, playPlop, playThump, playWhoosh } from './gardenVoices';
+import { AmbienceExtras } from './ambience/AmbienceExtras';
+import { CHAIN, GARDENAUDIO_ON } from './ambience/ambience.data';
+import {
+  bandFade,
+  chainPipHz,
+  gardenAudioSwitchedOff,
+  layerOn,
+  vocalFor,
+} from './ambience/ambienceRules';
+import { playBoom, playFlourish, playPip, playVocal } from './ambience/voices';
 
 const AMBIENCE_TICK_MS = 4000;
 const AMBIENCE_AHEAD_S = 10;
@@ -60,6 +70,7 @@ interface Graph {
 class GardenSound {
   private _graph: Graph | null = null;
   private _bed: AmbienceBed | null = null;
+  private _extras: AmbienceExtras | null = null;
   private _timer: ReturnType<typeof setInterval> | null = null;
   private _on = false;
   private _hits = 0;
@@ -68,7 +79,13 @@ class GardenSound {
 
   /** Whether the Garden's sound is wanted in `placeId` at all. */
   enabled(placeId: string): boolean {
-    return GARDEN_SOUND_ON && placeId === GARDEN_SOUND_PLACE && !soundSwitchedOff(pageSearch());
+    return (
+      GARDEN_SOUND_ON &&
+      GARDENAUDIO_ON &&
+      placeId === GARDEN_SOUND_PLACE &&
+      !soundSwitchedOff(pageSearch()) &&
+      !gardenAudioSwitchedOff(pageSearch())
+    );
   }
 
   get active(): boolean {
@@ -87,7 +104,11 @@ class GardenSound {
     if (!g) return;
     this._bed = new AmbienceBed(g.ctx, audioBus.bus(GARDEN_BUS) ?? g.oneShots);
     this._bed.fadeIn(g.ctx.currentTime);
-    const tick = (): void => this._bed?.scheduleUntil(g.ctx.currentTime + AMBIENCE_AHEAD_S);
+    this._extras = new AmbienceExtras(g.ctx, this._bed.out, pageSearch());
+    const tick = (): void => {
+      this._bed?.scheduleUntil(g.ctx.currentTime + AMBIENCE_AHEAD_S);
+      this._extras?.scheduleUntil(g.ctx.currentTime + AMBIENCE_AHEAD_S);
+    };
     tick();
     this._timer = setInterval(tick, AMBIENCE_TICK_MS);
   }
@@ -98,6 +119,7 @@ class GardenSound {
     this._timer = null;
     this._bed?.stop();
     this._bed = null;
+    this._extras = null;
   }
 
   /** A bomb has been thrown: its whoosh, and where it will land. `flightS` is its flight; `power` the pull (null for a tap). */
@@ -119,6 +141,7 @@ class GardenSound {
     const g = this._ready();
     if (!g) return null;
     this._hits++;
+    this._extras?.splash(g.ctx.currentTime);
     this._bed?.setCrickets(cricketShare(this._hits), g.ctx.currentTime);
     const u = this._landings.take(g.ctx.currentTime);
     if (u === null) return null;
@@ -168,9 +191,47 @@ class GardenSound {
   creature(id: string, pitch = 1): void {
     const v = creatureVoiceOf(id);
     const g = this._ready();
-    if (!v || !g) return;
+    if (!g) return;
     const t = g.ctx.currentTime;
-    if (this._budget.admit(t, 0.3, 2)) playCreature(g.ctx, g.oneShots, t + 0.005, v, pitch);
+    if (v && this._budget.admit(t, 0.3, 2)) playCreature(g.ctx, g.oneShots, t + 0.005, v, pitch);
+    if (layerOn('vocal', pageSearch()) && this._budget.admit(t, 0.4, 1)) {
+      const voc = vocalFor(id);
+      playVocal(g.ctx, g.oneShots, t + 0.03, voc.kind, voc.pitch * pitch);
+    }
+  }
+
+  /** A hit in a chain of `chain` links: a soft bell pip, a step higher each time (none for the first). */
+  chainPip(chain: number): void {
+    const hz = chainPipHz(chain);
+    const g = this._ready();
+    if (hz === null || !g || !layerOn('chain', pageSearch())) return;
+    const t = g.ctx.currentTime;
+    if (this._budget.admit(t, CHAIN.lenS, 1))
+      playPip(g.ctx, g.oneShots, t + 0.01, hz, CHAIN.gain, CHAIN.lenS);
+  }
+
+  /** A bandleader joins the collection: a bright flourish in the Garden's key. */
+  freed(): void {
+    const g = this._ready();
+    if (!g || !layerOn('fanfare', pageSearch())) return;
+    this.duck(1600);
+    const t = g.ctx.currentTime;
+    if (this._budget.admit(t, 0.9, 3)) playFlourish(g.ctx, g.oneShots, t + 0.02);
+  }
+
+  /** The charged bomb lands: a deep boom. */
+  superBoom(): void {
+    const g = this._ready();
+    if (!g || !layerOn('charge', pageSearch())) return;
+    this.duck(1400);
+    const t = g.ctx.currentTime;
+    if (this._budget.admit(t, 0.9, 3)) playBoom(g.ctx, g.oneShots, t);
+  }
+
+  /** How full the band is (0 silent to 1 whole): the air under it thins as it fills and returns when it quiets. */
+  bandShare(share: number): void {
+    const g = this._ready();
+    if (g) this._bed?.setBand(bandFade(share), g.ctx.currentTime);
   }
 
   /** A big moment plays: the bed ducks under it. */

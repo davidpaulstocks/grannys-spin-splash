@@ -13,6 +13,8 @@ type Rand = () => number;
 export class AmbienceBed {
   /** Everything of the bed passes this fader (duck and fade-in). */
   readonly out: GainNode;
+  /** The band's share of the room: the bed thins as the band fills (after fade-in and duck). */
+  private readonly _band: GainNode;
   private readonly _crickets: GainNode;
   private _cursor = 0;
   private _stopped = false;
@@ -25,7 +27,8 @@ export class AmbienceBed {
   ) {
     this.out = _ctx.createGain();
     this.out.gain.value = 0;
-    this.out.connect(dest);
+    this._band = _ctx.createGain();
+    this.out.connect(this._band).connect(dest);
     this._buildWind();
     this._crickets = this._buildCrickets();
   }
@@ -44,6 +47,11 @@ export class AmbienceBed {
     g.cancelScheduledValues(at);
     g.setTargetAtTime(full * AMBIENCE.duckTo, at, AMBIENCE.duckAttackS);
     g.setTargetAtTime(full, at + holdS, AMBIENCE.duckReleaseS / 3);
+  }
+
+  /** The band's fader: 1 with no band, lower as it fills (slow, so the air breathes rather than pumps). */
+  setBand(gain: number, at: number): void {
+    this._band.gain.setTargetAtTime(gain, at, 1.2);
   }
 
   /** The crickets' level, 0 to 1. */

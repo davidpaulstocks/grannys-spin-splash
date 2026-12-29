@@ -11,6 +11,7 @@ import { audioBus } from '../../audio/AudioBus';
 import { audioOrchestra, BAND_BUS } from '../../audio/AudioOrchestra';
 import { HitVoicePlayer } from '../../audio/hits/HitVoicePlayer';
 import { gardenSound } from '../../audio/garden/gardenSound';
+import { BAND_FULL_LAYERS } from '../../audio/garden/ambience/ambience.data';
 import { HIT_GATE } from '../../audio/hits/hitVoices.data';
 import { HUM_INSTRUMENT } from '../../audio/orchestra/HumDirector';
 import { sampleBank } from '../../audio/orchestra/SampleBank';
@@ -128,6 +129,7 @@ export class CarnivalAudio {
     if (!this.splashOn(material, source.size, x, width, feel, note))
       waterSound.splash(panOf(x, width));
     gardenSound.creature(source.id);
+    gardenSound.chainPip(feel.chain);
   }
 
   /** A splash on a target of the wave (a singer plays its own seat). */
@@ -214,6 +216,7 @@ export class CarnivalAudio {
   /** The singer joins the collection: everyone freed so far plays one note in turn, ending on the new one (`places` overrides the album). */
   rollCall(places?: readonly string[]): void {
     const order = places ?? rollCallPlaces(saveManager.load(), this._placeId);
+    gardenSound.freed();
     if (!this._music.climax.rollCall(order)) this.accent('full', 5);
   }
 
@@ -232,6 +235,7 @@ export class CarnivalAudio {
     }
     const forced = forcedWatch();
     this._music.update(silencedSeats, this.hush, singing, forced ? { ...watch, ...forced } : watch);
+    gardenSound.bandShare(this._music.layersPlaying / BAND_FULL_LAYERS);
     if (!this._tuneTaken && this._music.layersPlaying > 0) {
       this._tuneTaken = true;
       audioOrchestra.hum.boost = 0;

@@ -32,6 +32,7 @@ import './renderHits';
 import './renderEngineSounds';
 // The Garden's extra sound: `window.__renderGarden()`.
 import './renderGarden';
+import './gardenAudioDebug';
 
 const SAMPLE_RATE = 44100;
 const CLIP = 0.999;

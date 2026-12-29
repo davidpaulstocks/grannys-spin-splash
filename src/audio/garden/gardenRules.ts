@@ -1,12 +1,6 @@
 /** The Garden's sound as pure rules (unit-tested): depth to filter, gain and reverb, the whoosh's length, the creature's voice, the voice budget, the cricket count. */
 
-import {
-  AMBIENCE,
-  CREATURE_VOICES,
-  DEPTH_MIX,
-  WHOOSH,
-  type CreatureVoice,
-} from './garden.data';
+import { AMBIENCE, CREATURE_VOICES, DEPTH_MIX, WHOOSH, type CreatureVoice } from './garden.data';
 
 export type ArcBand = 'lob' | 'throw' | 'zinger';
 

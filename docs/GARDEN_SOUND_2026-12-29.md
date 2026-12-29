@@ -39,3 +39,48 @@ Unit tests (depth maps are monotone and clamped, whoosh by arc and pull, creatur
 ## Not done / not verified
 
 Nothing was heard. The moment stingers that play on the band were not re-levelled. Crickets follow splashes, not waves. Only the Garden is wired; other worlds are unchanged. The reverb tail and low-pass are sent per hit with one shared filter, so two far hits within a few milliseconds share the later one's settings (the hit gate already refuses hits closer than that).
+
+
+## Addendum: the living soundscape (later 2026-12-29, branch `gardensound`)
+
+### What already existed (read first, not rebuilt)
+
+The Carnival already drives the real orchestra (`docs/CARNIVAL_MUSIC_BUILD_2026-12-23.md`, `src/scenes/carnival/music/`): the world opens humming its tune; every splash plays the next note of Granny's theme on the place's lead instrument (the hit's pop is tuned to it); each bar with a splash brings a **layer** (a seat of the world's score, in lineup order: bass, harmony, tune first) in on the next bar line, the layers leave within two or three bars when splashing stops, each wave cleared keeps a layer, an instrument that is hit joins by being hit, the boss is a drum duet, the cage a heartbeat and its burst the world's Splash Frenzy onto the closing chord, then the roll call. It is keyed by world id, so all 25 worlds use their own scores; nothing was missing per world from this side. I did not build a second band mechanic. This branch adds only the sound around it.
+
+### What plays when (new, all in `src/audio/garden/ambience/`, all synthesised, Garden only)
+
+| When | Sound | Hook |
+|---|---|---|
+| World open | bed: wind, old birds and bee, crickets with splashes; new: four bird kinds (robin, wren, dove, finch; never the same kind twice, fewer while the player is busy), leaf gusts, a gnat drifting across | `gardenSound.start`, `AmbienceExtras` |
+| Band fills | the bed thins to 35% as band layers reach 6 and returns when it quiets (`bandFade`, slow 1.2 s) | `CarnivalAudio.update` -> `gardenSound.bandShare` |
+| Pulling the sling | continuous creak (stick-slip noise and a low tone; pitch, level and slip rate follow the pull; no steps, so the meter's ticks stay the only ticks) | `HeatBridge.step` -> `pullSound.update` |
+| Full pull held | rising hum with a shimmer, by the charge share | same |
+| Release | elastic snap (click and twang, by pull; none for a nudge); the existing whoosh and knock follow | `HeatBridge.hide` -> `pullSound.release` |
+| Each hit | the existing material impact and tune note, plus a soft bell pip climbing the G major pentatonic by chain link (none for link 1), and the creature's small voice (giggle, boing, hoot or squeal chosen by a hash of its id; the Garden's named pops stay as they were) | `CarnivalAudio.hit` |
+| Miss | the existing soft landing thump and bush plop (not changed) | |
+| Charged bomb lands | deep boom, ambience ducks | `attachSuper` |
+| Bandleader freed (roll call) | bright G major arpeggio flourish over the band's own roll call | `CarnivalAudio.rollCall` |
+| Padlock, cage break, boss | unchanged: the band's accents and Frenzy, the padlock's clang | |
+
+### Switches
+
+`GARDENAUDIO_ON` in `ambience.data.ts` (all of the Garden's sound), `?gardenaudio=0` (test-link builds), per-layer switches in `LAYERS` and `?gardenoff=birds,leaves,insects,pull,snap,chain,vocal,charge,fanfare`. The bed's own level is `AMBIENCE.masterGain`, raised from 0.04 to 0.09 so it can be heard under the band (it was 30 dB under it).
+
+### Levels (offline, `window.__gardenAudioDebug.levels()` and `__renderGarden()`, master 0.65 as in the game)
+
+| Sound | Peak | RMS | dBFS |
+|---|---|---|---|
+| Bed + birds, leaves, gnat, crickets 0 / full | 0.032 / 0.042 | 0.0050 / 0.0076 | -30.0 / -27.5 |
+| Snap (full pull) | 0.124 | 0.0049 | -18.1 |
+| Chain pip link 2 / 9 | 0.050 / 0.054 | 0.004 | -26.1 / -25.3 |
+| Creature voice giggle / boing / hoot / squeal | 0.055 / 0.054 / 0.062 / 0.041 | 0.002 to 0.008 | -25 to -28 |
+| Flourish | 0.145 | 0.020 | -16.8 |
+| Charged boom | 0.253 | 0.034 | -11.9 |
+| Reference: whoosh throw / material hit near / creature duck | 0.058 / 0.386 / 0.083 | | -24.7 / -8.3 / -21.7 |
+| Reference: Garden band, opening four / Frenzy | 0.73 / 0.83 | 0.144 / 0.201 | |
+
+The bed's peak is about 25% of a whoosh or pip; action effects sit 15 to 20 dB under a hit and the band is the hero. The creak and charge hum are continuous and live-only; they were not rendered offline (their gains are `CREAK.gain` 0.035 and `CHARGE.gain` 0.06, about the pip's level). All one-shots pass the limiter and the garden bus.
+
+### Not heard by a person, not verified
+
+Nobody has heard any of it. Not tried by touch or on a phone; the creak, charge hum and snap were checked only by unit tests of their rules and the build running without errors, never in a played gig; `bandShare` thins the bed on layers of the live band and was not read against a real session; the gnat and leaves are a first guess at taste; the per-hash creature voices are arbitrary, not matched to the characters. No instrument-pip HUD or per-creature instrument badge was added (the existing note fountain and the band's own layers carry that); other worlds get none of the ambience (Garden only).

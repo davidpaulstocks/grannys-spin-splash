@@ -3,6 +3,8 @@
 import type Phaser from 'phaser';
 
 import { LOW_POWER } from '../../../config';
+import { pullSound } from '../../../audio/garden/ambience/PullSound';
+import { superCharge } from '../superbomb/superState';
 import { HeatFx, type HeatFrame } from './HeatFx';
 import { heatHook } from './heatHook';
 import { buzzFor, heatColour, shakeAt, stageOf, tickHz, tickSteps, type Ticks } from './heatRules';
@@ -33,6 +35,7 @@ export class HeatBridge {
   /** Bubbles and steam, and the sounds on the way up (only while pulling). */
   step(f: HeatFrame, level: number, pulling: boolean): void {
     this._fx.update(f);
+    pullSound.update(level, pulling, superCharge.share);
     if (pulling) {
       const steps = tickSteps(this._level, level);
       if (f.stage > this._stage) {
@@ -46,6 +49,7 @@ export class HeatBridge {
 
   hide(): void {
     this._fx.hide();
+    pullSound.release();
     heatHook.colour = null;
     this._stage = 0;
     this._level = 0;

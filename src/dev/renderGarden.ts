@@ -39,7 +39,7 @@ interface BusInternals {
 }
 
 /** Runs `go` (building and scheduling synchronously) with the shared audio bus pointed at a fresh offline context, then renders `seconds` and returns the samples. */
-async function withOffline(
+export async function withOffline(
   seconds: number,
   go: (ctx: OfflineAudioContext) => void,
 ): Promise<Float32Array> {
@@ -65,7 +65,7 @@ async function withOffline(
   return out.getChannelData(0).slice();
 }
 
-const read = (name: string, d: Float32Array): GardenReading => {
+export const read = (name: string, d: Float32Array): GardenReading => {
   const peak = peakOf(d);
   const at = d.findIndex((v) => Math.abs(v) >= peak);
   return {
