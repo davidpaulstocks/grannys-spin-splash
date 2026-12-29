@@ -61,3 +61,20 @@ export function tumble(k: number): { down: number; turn: number } {
   const b = (t - hit) / (1 - hit);
   return { down: 1 - 0.16 * 4 * b * (1 - b), turn: Math.PI * 2 };
 }
+
+/** Where the target chest is after `hits` hits (never past the number that cracks it), and whether that opens it. */
+export function crack(hits: number): { hits: number; open: boolean } {
+  const n = Math.max(0, Math.min(LEDGE.hits, Math.floor(hits)));
+  return { hits: n, open: n >= LEDGE.hits };
+}
+
+/** The chest's glow, 0 to 1, `ms` into its life: it breathes, and each hit already taken makes it keener. */
+export function chestGlow(ms: number, hits: number): number {
+  const [lo, hi] = LEDGE.glowAlpha;
+  const breath = 0.5 + 0.5 * Math.sin((ms / LEDGE.glowMs) * Math.PI * 2);
+  return Math.min(1, lo + (hi - lo) * breath + 0.1 * Math.max(0, hits));
+}
+
+/** Whether a hit counts now: only while it stands, ready (faded in) and the stage is open. */
+export const chestReady = (stage: string, alpha: number, open: boolean): boolean =>
+  stage === 'up' && alpha >= 0.9 && open;

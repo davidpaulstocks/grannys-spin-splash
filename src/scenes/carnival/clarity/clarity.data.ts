@@ -31,6 +31,8 @@ export const CLARITY_FEATURES = {
   postprize: false,
   /** A golden chest on a high shelf, knocked off by a lob. */
   ledge: true,
+  /** The chest is a real target (`?chest=0` puts back the old one a lob or two stray shakes could knock down): it stands in the open, glows and points at itself, and opens after `LEDGE.hits` hits. */
+  chest: true,
 } as const;
 export type ClarityFeature = keyof typeof CLARITY_FEATURES;
 
@@ -167,8 +169,21 @@ export const LEDGE = {
   gold: 0xffc93c,
   /** Put up at this wave of the round; it stays until it is knocked down. */
   fromWave: 2,
-  /** A lob sends it down at once; other throws only shake it until this many have. */
+  /** A lob sends it down at once; other throws only shake it until this many have (the old chest, `?chest=0`). */
   shakes: 2,
+  /** The target chest: hits to crack it open, its hit circle (times its height) and how long it shakes per hit, ms. */
+  hits: 3,
+  hitShare: 0.8,
+  hitShakeMs: 360,
+  /** Where it stands as a target: out in the open lawn, clear of the bushes (shares of the view). */
+  open: { tall: { x: 0.52, y: 0.365 }, wide: { x: 0.55, y: 0.46 } },
+  /** The cue: a gold glow breathing round it (a share of its height wider, how strong, its period ms) and the arrow over it. */
+  glow: 2.2,
+  glowAlpha: [0.3, 0.7],
+  glowMs: 1100,
+  arrowPx: 34,
+  arrowBobPx: 9,
+  pipPx: 16,
   /** The bomb's picture passing within this of the chest's middle touches it, times its height. */
   touch: 0.85,
   shakeMs: 520,
