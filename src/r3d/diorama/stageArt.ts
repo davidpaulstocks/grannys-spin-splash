@@ -11,9 +11,9 @@ import {
 import { ART, type PartName } from './diorama.data';
 import { flatsOf, type Flat } from './flats';
 import { groundOn } from '../look/ground/ground.data';
+import { setStagePlace } from '../worlds/stagePlace';
 import { bakeLawnTexture } from '../look/ground/lawnBake';
 import { bakeLookTexture } from '../look/ground/lookAtlas';
-import { PROP_ART } from './props.data';
 
 export interface StageArt {
   readonly flats: ReadonlyMap<PartName, Flat>;
@@ -38,15 +38,20 @@ async function picture(path: string): Promise<Texture> {
   return t;
 }
 
-let kept: Promise<StageArt> | null = null;
+const kept = new Map<string, Promise<StageArt>>();
 
-/** Fetched once and kept: the Garden comes round again. One that failed is asked for again next time. */
-export function stageArt(): Promise<StageArt> {
-  kept ??= loadStageArt().catch((err: unknown) => {
-    kept = null;
-    throw err;
-  });
-  return kept;
+/** Fetched once for each place and kept: a place comes round again. One that failed is asked for again next time. Standing a place up also puts its numbers in the data the stage reads. */
+export function stageArt(place?: string): Promise<StageArt> {
+  const id = setStagePlace(place);
+  let own = kept.get(id);
+  if (!own) {
+    own = loadStageArt().catch((err: unknown) => {
+      kept.delete(id);
+      throw err;
+    });
+    kept.set(id, own);
+  }
+  return own;
 }
 
 async function loadStageArt(): Promise<StageArt> {
@@ -56,7 +61,7 @@ async function loadStageArt(): Promise<StageArt> {
     ),
     picture(ART.atlas),
     picture(ART.grass),
-    picture(PROP_ART),
+    picture(ART.props),
     import('three/examples/jsm/libs/meshopt_decoder.module.js'),
     import('../models/readModel'),
   ]);

@@ -8,7 +8,8 @@ import { airOn } from '../look/air/air.data';
 import { AirLayer } from '../look/air/AirLayer';
 import { gradeFor } from '../look/air/gradeRules';
 import { paperFor } from '../theatre/paperRules';
-import { ACTORS, DIORAMA_PLACE, STAGE_LAYER } from './diorama.data';
+import { stagePlace } from '../worlds/stagePlace';
+import { ACTORS, STAGE_LAYER } from './diorama.data';
 import { MOTION } from './props.data';
 import type { Stage } from './dioramaRules';
 import type { StageArt } from './stageArt';
@@ -52,7 +53,7 @@ export class StageLayer {
       _art.atlas,
       _art.grass,
       _art.props,
-      stageLight(DIORAMA_PLACE),
+      stageLight(stagePlace()),
       gradeFor(),
       _art.look ?? _art.props,
     );

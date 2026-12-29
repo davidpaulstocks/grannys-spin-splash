@@ -1,13 +1,6 @@
 /** What a gang place throws and how its members react (pure, unit-tested; the hooks in the director and the hit code call these). */
 
-import {
-  BADDIE_RECIPES,
-  GANG_EXITS,
-  GANG_SHOOTERS,
-  GARDEN_GANG,
-  GARDEN_LOOT,
-  GARDEN_THEMES,
-} from './gang.data';
+import { BADDIE_RECIPES, GANG_EXITS, GANG_SETS, type GangSet } from './gang.data';
 import { GANG_IDS } from './gangDefs';
 import { gangFor } from './gangSwitch';
 import type { Reaction } from '../reactions.data';
@@ -16,13 +9,17 @@ import type { WaveTheme } from '../waves/waveThemes.data';
 
 export { gangFor };
 
+/** The gang of `placeId` (undefined for a place with none). */
+export const gangSetOf = (placeId: string | undefined): GangSet | undefined =>
+  placeId !== undefined && Object.hasOwn(GANG_SETS, placeId) ? GANG_SETS[placeId] : undefined;
+
 /** `theme` as a gang place plays it: the gang's pool, picture and lead in the theme's own pace and shape (null for a place with no gang). */
 export function gangTheme(
   theme: WaveTheme,
   placeId: string,
   on: boolean = gangFor(placeId),
 ): WaveTheme | null {
-  const row = on ? GARDEN_THEMES[theme.id] : undefined;
+  const row = on ? gangSetOf(placeId)?.themes[theme.id] : undefined;
   if (!row) return null;
   const { lead: _lead, star: _star, ...rest } = theme;
   return { ...rest, icon: row.icon, pool: row.pool, ...(row.lead ? { lead: row.lead } : {}) };
@@ -32,11 +29,16 @@ export function gangTheme(
 export const throwsSingers = (placeId: string, on: boolean = gangFor(placeId)): boolean => !on;
 
 /** Every id a gang place may throw: its gang, its loot, and the set pieces and boss it brings (for the cast test). */
-export const gangCast = (): readonly string[] => [...GANG_IDS, ...GARDEN_LOOT];
+export const gangCast = (): readonly string[] => [
+  ...GANG_IDS,
+  ...Object.values(GANG_SETS).flatMap((g) => g.loot),
+];
 
 /** The exits of `def` when it is a gang member: comic and bloodless (null: the kind's own exits). */
 export function gangExits(defId: string | undefined, kind: string): readonly Reaction[] | null {
-  const m = GARDEN_GANG.find((g) => g.id === defId);
+  const m = Object.values(GANG_SETS)
+    .flatMap((g) => g.members)
+    .find((g) => g.id === defId);
   if (!m) return null;
   const table =
     m.role === 'miniboss'
@@ -53,7 +55,7 @@ export function mayShoot(
   placeId: string,
   on: boolean = gangFor(placeId),
 ): boolean | null {
-  return on ? GANG_SHOOTERS.includes(defId) : null;
+  return on ? (gangSetOf(placeId)?.shooters.includes(defId) ?? false) : null;
 }
 
 /** How a character looks in `state`: a gang member that is struck goes soggy and dizzy (never gold, haloed or crowned); a friend keeps the old look. */

@@ -4,7 +4,8 @@ import type { LauncherId } from '../launchers/launcher.types';
 
 /** The kill switch: false and nobody is dealt the arm. */
 export const DEPTHFIRE_ON = true;
-/** The one place it plays in for now. */
+/** The places it plays in (each needs its depth stage's lawn). */
+export const DEPTHFIRE_PLACES: readonly string[] = ['garden', 'funfair'];
 export const DEPTHFIRE_PLACE = 'garden';
 
 /** Depth from the pull: `u = power ^ curve` (0 at the play line, 1 on the back line). */

@@ -86,6 +86,56 @@ const crowBar = (look: Look, styled: boolean): CreatureKind => ({
 });
 
 export const CREATURES = {
+  // The Funfair's gang (`scenes/carnival/worlds/funfair.gang.ts`): Ringmaster Grimm's Crew.
+  chatter_teeth: {
+    look: 'plain',
+    hz: 2.4,
+    turn: 0.7,
+    rest: 0.3,
+    limbs: {
+      leg_l: { axis: 'x', swing: 0.5 },
+      leg_r: { axis: 'x', swing: -0.5 },
+      key: { axis: 'x', swing: 0.9 },
+    },
+    wet: [1, 1.04, 1.18],
+  },
+  windup_mouse: {
+    look: 'fur',
+    hz: 3,
+    turn: 0.75,
+    rest: 0.3,
+    limbs: {
+      ear_l: { axis: 'z', swing: 0.2 },
+      ear_r: { axis: 'z', swing: -0.2 },
+      key: { axis: 'x', swing: 1.1 },
+    },
+    wet: [0.95, 1, 1.2],
+  },
+  rubber_chicken: {
+    look: 'rubber',
+    hz: 2.8,
+    turn: 0.85,
+    rest: 0.4,
+    limbs: { wing_l: { axis: 'z', swing: -0.5 }, wing_r: { axis: 'z', swing: 0.5 } },
+    wet: [1, 1, 1.3],
+    dye: 0.5,
+  },
+  dodgem: {
+    look: 'plain',
+    hz: 1.2,
+    turn: 0.55,
+    rest: 0.3,
+    limbs: { pole: { axis: 'z', swing: 0.14 } },
+    wet: [0.95, 1.05, 1.15],
+  },
+  plug_imp: {
+    look: 'plain',
+    hz: 1.6,
+    turn: 0.6,
+    rest: 0.3,
+    limbs: { arm_l: { axis: 'z', swing: -0.15 }, arm_r: { axis: 'z', swing: 0.15 } },
+    wet: [1, 1.04, 1.16],
+  },
   dust_bunny: {
     look: 'fur',
     hz: 1.5,

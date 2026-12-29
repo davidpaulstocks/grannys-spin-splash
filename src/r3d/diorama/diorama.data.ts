@@ -14,6 +14,8 @@ export const ART = {
   model: 'r3d/diorama/garden_stage.glb',
   atlas: 'r3d/diorama/garden_atlas.webp',
   grass: 'r3d/diorama/garden_grass.webp',
+  props: 'r3d/diorama/garden_props.webp',
+  cover: 'r3d/diorama/garden_cover.webp',
 } as const;
 
 /** The stage at rest as a picture, shown until it plays and where it cannot: the same garden either way. */

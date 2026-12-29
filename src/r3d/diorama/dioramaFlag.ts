@@ -2,6 +2,7 @@
 
 import { TEST_LINKS_ENABLED, pageSearch } from '../../systems/testSave';
 import { tierNow } from '../quality/tierNow';
+import { hasStage } from '../worlds/stagePlace';
 import { DIORAMA_ON, DIORAMA_PLACE } from './diorama.data';
 
 const PARAM = 'diorama';
@@ -23,7 +24,7 @@ export const stageShown = { share: 0, still: false };
 /** Whether this scene gets the stage. */
 export function dioramaWanted(placeId: string | undefined, asked = dioramaAsked()): boolean {
   return (
-    asked && gone === '' && tierNow() !== 'flat' && (placeId ?? DIORAMA_PLACE) === DIORAMA_PLACE
+    asked && gone === '' && tierNow() !== 'flat' && hasStage(placeId ?? DIORAMA_PLACE)
   );
 }
 

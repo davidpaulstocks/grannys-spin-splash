@@ -14,7 +14,7 @@ interface Probe {
 export function attachGang(scene: Phaser.Scene): void {
   const p = (scene as unknown as Probe)._pieces();
   if (!gangFor(p.placeId)) return;
-  const marks = new GangMarks(scene);
+  const marks = new GangMarks(scene, p.placeId);
   const onUpdate = (): void => marks.update(p.field().list);
   scene.events.on(Phaser.Scenes.Events.POST_UPDATE, onUpdate);
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {

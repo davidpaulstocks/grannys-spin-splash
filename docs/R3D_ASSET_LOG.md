@@ -192,3 +192,25 @@ Route K (rigged): modelled, rigged and animated by our own Blender scripts, `too
 | asset | script | triangles | bones | clips | bytes | sha256 (first 16) |
 |---|---|---|---|---|---|---|
 | crowling.glb | `tools/r3d/rig/crowling.py`, kit `rigkit.py`, `creature.py` | 1564 | 8 (body, head, jaw, wing_l, wing_r, leg_l, leg_r, tail) | idle, walk, fly, hit, defeat, attack | 39552 | 5e7afd763159f7b6 |
+
+## The Funfair (2026-12-30, branch `w-funfair`; docs/WORLD_FUNFAIR_2026-12-30.md)
+
+All drawn or modelled by our own scripts; no AI picture, scan or download is in any of them. The flats, props, cover, sky and sand are drawn in code (PIL, 4x supersampled, hand-washed mottle, a warm light edge and a cool shade) by `tools/r3d/worlds/fairdraw.py`; the stage glb is built from their cut outlines by `tools/r3d/models/funfair_stage.py` (a copy of `garden_stage.py` reading `funfair_cuts.json`) through `node tools/r3d/build-models.mjs funfair_stage`.
+
+| asset | script | notes | bytes | sha256 (first 16) |
+|---|---|---|---|---|
+| funfair_atlas.webp | `tools/r3d/worlds/make_funfair.py` | the flats (canvas strips `slat_a..d`, poles, bunting, balloons, ring, lamp, plinth, ball, popcorn, ticket, streamer) and the roof's sky, one 1024 sheet | 94560 | 4af85e060582f456 |
+| funfair_sand.webp | `tools/r3d/worlds/make_funfair.py` | the floor's tile: raked sand, sawdust, confetti, ticket stubs | 15190 | 45bad31134a7d363 |
+| funfair_stage.glb | `tools/r3d/models/funfair_stage.py` | 1051 triangles (+1051 outlined), 23 shells | 38088 | c5efcd56172f3903 |
+| funfair_props.webp | `tools/r3d/worlds/make_funfair_props.py` | far canvas panels, popcorn cart, crates, drum, stool (writes `src/r3d/worlds/funfair/propsAtlas.data.ts`) | 42116 | 795530e6acf00dd0 |
+| funfair_cover.webp | `tools/r3d/worlds/make_funfair_props.py` | the ticket booth (the bush's slot) and the striped tent stall (the tree's) | 32142 | 2fbc456aabfa0305 |
+
+The Funfair gang's five modelled bodies (`public/r3d/creatures/`, kit `creature.py`; each is built to the picture it wears, the other five members wear their painted sticker as the Garden's mole and raccoon do):
+
+| asset | script | triangles | bytes | sha256 (first 16) |
+|---|---|---|---|---|
+| chatter_teeth.glb | `tools/r3d/models/c_chatter_teeth.py` | 1100 | 17612 | b8ffd58ab6bb7904 |
+| windup_mouse.glb | `tools/r3d/models/c_windup_mouse.py` | 1384 | 20624 | c68df4dd3f3da9fb |
+| rubber_chicken.glb | `tools/r3d/models/c_rubber_chicken.py` | 1490 | 18260 | 03d5e655c8d44348 |
+| dodgem.glb | `tools/r3d/models/c_dodgem.py` | 1292 | 15444 | e097c5ed37c79c4e |
+| plug_imp.glb | `tools/r3d/models/c_plug_imp.py` | 1402 | 20576 | 473eeb72d4e28be4 |

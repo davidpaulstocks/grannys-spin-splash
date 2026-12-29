@@ -35,6 +35,7 @@ import { CreatureStock } from '../creatures/CreatureStock';
 import { stageArt } from './stageArt';
 import { StageLayer } from './StageLayer';
 import { aimStage } from './stageLens';
+import { setStagePlace } from '../worlds/stagePlace';
 
 interface Inside {
   readonly _field?: TargetField;
@@ -60,6 +61,7 @@ export class DioramaHost {
   private _over = false;
 
   constructor(private readonly _scene: Phaser.Scene) {
+    const place = setStagePlace((_scene as unknown as { _placeId?: string })._placeId);
     const e = Phaser.Scenes.Events;
     this._pushIn = new PushIn(_scene);
     _scene.events.on(e.POST_UPDATE, this._tick, this);
@@ -67,20 +69,20 @@ export class DioramaHost {
     setDebugHook('__dioramaPerf', (o?: { reset?: boolean }) => this.perf.report(o));
     setDebugHook('__diorama', this);
     // Made ready behind the loading screen it is there at once, with nothing to fade in.
-    const ready = takeStage();
+    const ready = takeStage(place);
     if (ready) {
       this._shown = 1;
       this._set(ready);
       return;
     }
-    stageArt().then(
+    stageArt(place).then(
       (a) => {
         if (this._over) return;
         const sharp = tierNow() === 'full' && sharpWanted(LOW_POWER, deviceSays());
         // A weak phone keeps the stickers: bodies would cost it more than it has.
         const bodies = sharp && creaturesAsked();
         const layer = new StageLayer(_scene.game.canvas, a, sharp, () => undefined, bodies);
-        this._set({ layer, stock: bodies ? new CreatureStock(layer.world, sharp) : null });
+        this._set({ place, layer, stock: bodies ? new CreatureStock(layer.world, sharp) : null });
       },
       (err: unknown) => {
         console.warn('[diorama] stays off:', err);

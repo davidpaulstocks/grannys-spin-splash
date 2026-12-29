@@ -1,6 +1,6 @@
 /** Where a gang member's marks go and how big they are (pure, unit-tested). */
 
-import { BROW_R, GARDEN_GANG, MARK_AT, MARK_SIZE, SCARF_R } from './gang.data';
+import { BROW_R, GANG_SETS, MARK_AT, MARK_SIZE, SCARF_R } from './gang.data';
 
 export interface MarkPlace {
   readonly x: number;
@@ -15,7 +15,9 @@ export function marksFor(
   y: number,
   size: number,
 ): { brow: MarkPlace; scarf: MarkPlace } {
-  const m = GARDEN_GANG.find((g) => g.id === id);
+  const m = Object.values(GANG_SETS)
+    .flatMap((g) => g.members)
+    .find((g) => g.id === id);
   const b = m?.brow ?? MARK_AT.brow;
   const s = m?.scarf ?? MARK_AT.scarf;
   const k = m?.markScale ?? 1;

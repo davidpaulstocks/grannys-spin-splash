@@ -11,14 +11,16 @@ import { mulTint, stageLight } from '../light/lightRules';
 import { swapCoverTexture } from '../look/ground/coverBake';
 import { groundOn } from '../look/ground/ground.data';
 import { MID } from '../project';
-import { DIORAMA_PLACE } from './diorama.data';
+import { ART } from './diorama.data';
+import { stagePlace } from '../worlds/stagePlace';
 import { noteCovers } from './coverSpots';
 import { coverBoard } from './cover/CoverState';
-import { COVER_ART, COVER_DEPTH, COVER_PICS, RUSTLE, type CoverId } from './occluder.data';
+import { COVER_DEPTH, COVER_PICS, RUSTLE, type CoverId } from './occluder.data';
 import type { Cover } from './occluderRules';
 
-const KEY = 'diorama_cover';
-const LEAF = 'diorama_leaf';
+/** A picture key for each place (a Phaser texture outlives its scene, and a place's covers are its own). */
+const keyOf = (): string => `diorama_cover_${stagePlace()}`;
+const leafOf = (): string => `diorama_leaf_${stagePlace()}`;
 
 interface Flat {
   readonly img: Phaser.GameObjects.Image;
@@ -40,10 +42,14 @@ export class CoverFlats {
   private _over = false;
   private _at: readonly Cover[] = [];
   private _clock = 0;
+  private readonly _key: string;
+  private readonly _leaf: string;
 
   constructor(private readonly _scene: Phaser.Scene) {
     coverBoard.flats = this;
-    loadPictures(_scene, [{ key: KEY, path: COVER_ART }], () => this._put());
+    this._key = keyOf();
+    this._leaf = leafOf();
+    loadPictures(_scene, [{ key: this._key, path: ART.cover }], () => this._put());
   }
 
   get ready(): boolean {
@@ -57,23 +63,23 @@ export class CoverFlats {
 
   private _put(): void {
     const s = this._scene;
-    if (this._over || this.ready || !s.textures.exists(KEY)) return;
-    if (groundOn()) swapCoverTexture(s.textures, KEY);
-    const tex = s.textures.get(KEY);
+    if (this._over || this.ready || !s.textures.exists(this._key)) return;
+    if (groundOn()) swapCoverTexture(s.textures, this._key);
+    const tex = s.textures.get(this._key);
     for (const id of Object.keys(COVER_PICS) as CoverId[]) {
       const [x, y, w, h] = COVER_PICS[id].box;
       if (!tex.has(id)) tex.add(id, 0, x, y, w, h);
-      const img = s.add.image(0, 0, KEY, id).setOrigin(0.5, 1).setDepth(COVER_DEPTH).setAlpha(0);
-      img.setTint(mulTint(stageLight(DIORAMA_PLACE).sun));
+      const img = s.add.image(0, 0, this._key, id).setOrigin(0.5, 1).setDepth(COVER_DEPTH).setAlpha(0);
+      img.setTint(mulTint(stageLight(stagePlace()).sun));
       s.tweens.add({ targets: img, alpha: 1, duration: 260 });
       this._flats.push({ img, id, ms: RUSTLE.ms, force: 0 });
     }
-    bakeGraphics(s, LEAF, 10, (g) => {
-      g.fillStyle(0x72b486).lineStyle(2, 0x1f2138);
+    bakeGraphics(s, this._leaf, 10, (g) => {
+      g.fillStyle(RUSTLE.leafColour).lineStyle(2, 0x1f2138);
       g.fillEllipse(0, 0, 15, 8).strokeEllipse(0, 0, 15, 8);
     });
     for (let i = 0; i < RUSTLE.max; i++) {
-      const img = s.add.image(0, 0, LEAF).setDepth(COVER_DEPTH + 0.05);
+      const img = s.add.image(0, 0, this._leaf).setDepth(COVER_DEPTH + 0.05);
       this._leaves.push({ img: img.setVisible(false), vx: 0, vy: 0, spin: 0, ms: 0 });
     }
   }

@@ -1,12 +1,15 @@
 /** Every number of the Garden's ground look (docs/GARDEN_LOOK_BRIEF_2026-12-29.md, the ground lane): lawn, grass, trees, undergrowth, fence, contact shade. One switch takes all of it away. */
 
 import { featureOn } from '../../../systems/featureSwitch';
+import { overlayPlace } from '../../worlds/overlay';
 
 /** The kill switch: false and the diorama is exactly as it was. `?ground=0` does the same in a test-link build. */
 export const GROUND_ON = true;
 export const GROUND_PARAM = 'ground';
 
-export const groundOn = (): boolean => featureOn(GROUND_PARAM, GROUND_ON);
+/** The Garden's ground look: only the Garden's stage wears it (every other place has its own ground in its own picture). */
+export const groundOn = (): boolean =>
+  (overlayPlace() === '' || overlayPlace() === 'garden') && featureOn(GROUND_PARAM, GROUND_ON);
 
 /** How much of everything a full device and a slow one stand up (the slow one is the stage's `full` false). */
 export const COUNT = {

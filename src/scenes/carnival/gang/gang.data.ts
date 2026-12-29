@@ -5,29 +5,24 @@
  * 3D model, where there is one), renamed and given the role and hits of the doc. Every number is here.
  */
 
+import type { GangColours, GangMember, GangSet } from './gang.types';
+import { FUNFAIR_GANG } from '../worlds/funfair.gang';
+
+export type { GangColours, GangMember, GangRole, GangSet } from './gang.types';
+
 /** The kill switch: false and every place throws what it threw. `?gang=0` does the same in a test-link build. */
 export const GANG_ON = true;
 export const GANG_PARAM = 'gang';
 /** The places that have a gang (the others are untouched until their own row exists). */
-export const GANG_PLACES: readonly string[] = ['garden'];
 
-export type GangRole =
-  | 'fodder'
-  | 'flyer'
-  | 'sneak'
-  | 'shooter'
-  | 'thief'
-  | 'bruiser'
-  | 'carrier'
-  | 'miniboss';
 
 /** The Garden's colours: crow purple for the neckerchief, pumpkin orange for its patch, Ink for the brow. */
-export const GANG_COLOURS = {
+export const GANG_COLOURS: GangColours = {
   cloth: 0x7b3fa0,
   patch: 0xff8a2b,
   brow: 0x1f2138,
   edge: 0xf5f2e8,
-} as const;
+};
 
 /** Where on a body the gang's marks sit, as shares of its size from its middle (down is positive); each member may move them. */
 export const MARK_AT = { brow: { x: 0, y: -0.12 }, scarf: { x: 0, y: 0.26 } } as const;
@@ -39,30 +34,6 @@ export const SCARF_R = 44;
 /** Hidden below this share of its full opacity, so a faded or ghosted body wears nothing. */
 export const MARK_DEPTH = 11.5;
 export const MARKS_MAX = 24;
-
-export interface GangMember {
-  readonly id: string;
-  /** What the doc calls it (debug read-out and the funnel; never drawn at a child). */
-  readonly name: string;
-  readonly role: GangRole;
-  /** The painted picture it wears for now: a visitor or a regular, by id. */
-  readonly art: { readonly type: 'visitor' | 'regular'; readonly id: string };
-  readonly kind: 'plain' | 'treat' | 'baddie' | 'thief' | 'blocker' | 'giant';
-  readonly behaviour: string;
-  readonly size: number;
-  readonly hp: number;
-  readonly speed: number;
-  readonly gold: number;
-  readonly minWave: number;
-  readonly weight: number;
-  /** How it is on the lawn (`grounded`). */
-  readonly motion: 'ground' | 'hover' | 'fly' | 'mixed' | 'still';
-  /** Its marks sit here instead of `MARK_AT` (shares of size). */
-  readonly brow?: { readonly x: number; readonly y: number };
-  readonly scarf?: { readonly x: number; readonly y: number };
-  /** Its marks are drawn this much of the usual size (a giant's are already big). */
-  readonly markScale?: number;
-}
 
 export const GARDEN_GANG: readonly GangMember[] = [
   {
@@ -288,3 +259,18 @@ export const BADDIE_RECIPES = {
   dormant: { scale: 1, sway: 0.04, swaySpeed: 2.2, pulse: 0.02, pulseSpeed: 3 },
   activated: { scale: 0.94, sway: 0.16, swaySpeed: 8, pulse: 0.035, pulseSpeed: 7 },
 } as const;
+
+/** Every place's gang: one row each (a world's own file in `../worlds/`). A place with no row has no gang. */
+export const GANG_SETS: Readonly<Record<string, GangSet>> = {
+  garden: {
+    members: GARDEN_GANG,
+    loot: GARDEN_LOOT,
+    themes: GARDEN_THEMES,
+    early: GARDEN_EARLY,
+    shooters: GANG_SHOOTERS,
+    colours: GANG_COLOURS,
+  },
+  funfair: FUNFAIR_GANG,
+};
+/** The places that have a gang. */
+export const GANG_PLACES: readonly string[] = Object.keys(GANG_SETS);
