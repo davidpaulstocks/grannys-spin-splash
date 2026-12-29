@@ -59,6 +59,14 @@ export interface LauncherBody {
   readonly hold?: Hold;
 }
 
+/** The shapes built in code, each made once: the launcher is stood up again in every world. */
+const made = new Map<unknown, BufferGeometry>();
+function once(key: unknown, make: () => BufferGeometry): BufferGeometry {
+  const old = made.get(key) ?? make();
+  made.set(key, old);
+  return old;
+}
+
 export class Launcher3d {
   private readonly _root = new Group();
   private readonly _uni: ToonUniforms = toonUniforms();
@@ -82,7 +90,7 @@ export class Launcher3d {
     private readonly _round = false,
   ) {
     this._root.rotation.order = 'ZYX';
-    const cup = this._smooth(cupGeometry()).geometry;
+    const cup = this._smooth(once('cup', cupGeometry)).geometry;
     this._cup.add(
       new Mesh(cup, toonMaterial(this._thin, { colour: PAINT.leather, look: 'leather' })),
       new Mesh(cup, outlineMaterial(this._thin)),
@@ -108,7 +116,10 @@ export class Launcher3d {
     this._body.forEach((m) => this._root.remove(m));
     drop(this._body);
     this._grip(body?.hold ?? SLING_HOLD);
-    const { geometry: g, ink } = this._smooth(body?.geometry ?? launcherGeometry(), body?.ink);
+    const { geometry: g, ink } = this._smooth(
+      body?.geometry ?? once('sling', launcherGeometry),
+      body?.ink,
+    );
     this._tip = body?.tip ?? TIP;
     this._seat = body?.seat ?? SEAT;
     this._parts = body?.parts ?? [];
@@ -137,7 +148,7 @@ export class Launcher3d {
     this._held = hold;
     this._hands.forEach((m) => this._root.remove(m));
     drop(this._hands);
-    const g = this._smooth(handsGeometry(hold)).geometry;
+    const g = this._smooth(once(hold, () => handsGeometry(hold))).geometry;
     this._hands = [new Mesh(g, toonMaterial(this._uni)), new Mesh(g, outlineMaterial(this._uni))];
     this._hands.forEach((m) => (m.frustumCulled = false));
     this._root.add(...this._hands);

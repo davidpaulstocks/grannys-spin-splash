@@ -7,22 +7,20 @@
  */
 
 import Phaser from 'phaser';
-import { DirectionalLight, type Scene, type WebGLRenderer } from 'three';
+import type { Scene, WebGLRenderer } from 'three';
 
 import type { TargetField } from '../../scenes/carnival/TargetField';
 import { bodyLook } from '../../scenes/carnival/depth/depthRules';
 import { view } from '../../utils/view';
 import { MID } from '../project';
-import { TOON } from '../r3d.data';
-import { CREATURES, type CreatureId, type Rgb } from './cast.data';
+import type { Rgb } from './cast.data';
 import { gather, type Actor, type Img } from './castList';
-import { CreatureBatch } from './CreatureBatch';
+import type { CreatureBatch } from './CreatureBatch';
 import { live, newLife, poseIn, type Aim, type Life } from './creatureLife';
 import { poseFor, slotsFor } from './creaturePose';
 import { CROWD, POSE } from './creatures.data';
-import type { CreatureShape } from './creatureShape';
+import type { CreatureStock } from './CreatureStock';
 import { easeCrowd, inkFor, type Eased } from './crowd';
-import { loadCreature } from './loadCreatures';
 import { portraitFrame } from './portraitRules';
 import { Portraits, Worn } from './Portraits';
 import { StickerQuads } from './StickerQuads';
@@ -51,11 +49,8 @@ export class Creatures3d {
   /** How many models were drawn last frame, and how many pictures were laid among them (the test hook reads them). */
   shown = 0;
   laid = 0;
-  private readonly _batches = new Map<CreatureId, CreatureBatch>();
-  private readonly _shapes = new Map<CreatureId, CreatureShape>();
   private readonly _life = new WeakMap<Img, Life>();
   private _born = 0;
-  private readonly _light = new DirectionalLight(0xffffff, Math.PI);
   private readonly _quads: StickerQuads;
   private readonly _portraits: Portraits;
   private readonly _worn = new Worn();
@@ -64,29 +59,20 @@ export class Creatures3d {
   private readonly _mine: Img[] = [];
   private readonly _out: Img[] = [];
   private _ms = 0;
-  private _over = false;
 
   constructor(
     private readonly _game: Phaser.Scene,
-    private readonly _stage: Scene,
+    stage: Scene,
     gl: WebGLRenderer,
+    private readonly _stock: CreatureStock,
     private readonly _sharp: boolean,
     private readonly _field: () => TargetField | undefined,
     private readonly _covers: () => readonly Img[],
-    /** Called when a new body has arrived: its shaders are made before it is wanted. */
-    onBody: () => void,
+    /** Called when a new body has been stood up: its shaders are made before it is wanted. */
+    private readonly _onBody: () => void,
   ) {
-    this._light.position.set(TOON.light.x, TOON.light.y, TOON.light.z);
-    _stage.add(this._light);
-    this._quads = new StickerQuads(_stage);
-    this._portraits = new Portraits(_game, gl, (id) => this._shapes.get(id));
-    for (const id of Object.keys(CREATURES) as CreatureId[])
-      void loadCreature(id).then((shape) => {
-        if (!shape || this._over) return;
-        this._shapes.set(id, shape);
-        this._batches.set(id, new CreatureBatch(CREATURES[id], shape, _stage, _sharp));
-        onBody();
-      });
+    this._quads = new StickerQuads(stage);
+    this._portraits = new Portraits(_game, gl, (id) => _stock.shapes.get(id));
     const e = Phaser.Scenes.Events;
     _game.events.on(e.PRE_RENDER, this._hide, this);
     _game.events.on(e.RENDER, this._unhide, this);
@@ -96,11 +82,13 @@ export class Creatures3d {
   step(eye: Eye, aim: Aim | null, dtMs: number): void {
     const dt = Math.min(dtMs, 50) / 1000;
     this._ms += dtMs;
+    if (this._stock.step()) this._onBody();
+    const { batches } = this._stock;
     this._mine.length = 0;
     this.shown = this.laid = 0;
     const { actors, halos, glows, above } = gather(this._game, this._field());
     const ink = inkFor(actors.length, this._sharp);
-    for (const b of this._batches.values()) b.begin(view, ink);
+    for (const b of batches.values()) b.begin(view, ink);
     this._quads.begin();
 
     // Nearest first: those before the bushes, then those behind; lower on the wall is nearer.
@@ -123,7 +111,7 @@ export class Creatures3d {
       this._halo(a, halos, eye, slot);
       if (this._stand(a, l, e, eye, slot, aim)) this._mine.push(a.img);
     }
-    for (const b of this._batches.values()) b.end();
+    for (const b of batches.values()) b.end();
     this._quads.end();
     this._portraits.step();
     this._above = above.flatMap(({ img, body }, i) => {
@@ -133,7 +121,7 @@ export class Creatures3d {
   }
 
   private _batchOf(a: Actor): CreatureBatch | undefined {
-    return a.body ? this._batches.get(a.body.id) : undefined;
+    return a.body ? this._stock.batches.get(a.body.id) : undefined;
   }
 
   private _follow(a: Actor, aim: Aim | null, dt: number): Life {
@@ -246,7 +234,6 @@ export class Creatures3d {
   }
 
   destroy(): void {
-    this._over = true;
     const e = Phaser.Scenes.Events;
     this._game.events.off(e.PRE_RENDER, this._hide, this);
     this._game.events.off(e.RENDER, this._unhide, this);
@@ -254,8 +241,6 @@ export class Creatures3d {
     this._mine.length = this._above.length = 0;
     this._quads.destroy();
     this._portraits.destroy();
-    for (const b of this._batches.values()) b.destroy();
-    this._batches.clear();
-    this._stage.remove(this._light);
+    this._stock.destroy();
   }
 }

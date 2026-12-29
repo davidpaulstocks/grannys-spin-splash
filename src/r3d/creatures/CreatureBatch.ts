@@ -105,6 +105,25 @@ export class CreatureBatch {
     return true;
   }
 
+  /** One of it for a single drawing nobody sees, so that all it draws with is made. */
+  rehearse(): void {
+    this.begin({ width: 1, height: 1 }, 0);
+    this.add({
+      at: { x: 0, y: 0, z: 0 },
+      wide: 1e-3,
+      tall: 1e-3,
+      deep: 1e-3,
+      yaw: 0,
+      pitch: 0,
+      roll: 0,
+      swing: 0,
+      face: 'ok',
+      solid: 1,
+      tint: [1, 1, 1],
+    });
+    this.end();
+  }
+
   end(): void {
     for (const m of [this._body, this._ink]) {
       m.count = this._n;

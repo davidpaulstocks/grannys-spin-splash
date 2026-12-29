@@ -56,7 +56,11 @@ export class R3dCarnivalHost {
   private _ready: boolean | null = null;
   private readonly _wardrobe: Wardrobe;
 
-  constructor(private readonly _scene: Phaser.Scene) {
+  constructor(
+    private readonly _scene: Phaser.Scene,
+    /** Called once it has everything it draws with. */
+    private readonly _up: () => void,
+  ) {
     lightPlace(sceneInside(_scene)._placeId);
     const l = takeLayer(_scene.game.canvas, () => this._leave('context lost'));
     this._layer = l.layer;
@@ -88,7 +92,7 @@ export class R3dCarnivalHost {
     ];
   }
 
-  /** Another screen is over the game: the canvas above must not cover it. */
+  /** Another screen is over the game: this canvas must not cover it. */
   private _cover(): void {
     this._layer.shown = false;
   }
@@ -130,6 +134,7 @@ export class R3dCarnivalHost {
     void this._layer.warm().finally(() => {
       this._ready = true;
       this._settled();
+      this._up();
     });
   }
 
@@ -284,13 +289,11 @@ export class R3dCarnivalHost {
   }
 }
 
-/** Puts the overlay on a Carnival scene that has just been built (nothing happens where it cannot run). */
-export function attachR3d(scene: Phaser.Scene): void {
-  if (gone || !scene.sys.isActive()) return;
-  try {
-    new R3dCarnivalHost(scene);
-  } catch (err) {
+/** Puts the overlay on a Carnival scene just built (nothing happens where it cannot run); settles when it takes over. */
+export function attachR3d(scene: Phaser.Scene): Promise<void> {
+  if (gone || !scene.sys.isActive()) return Promise.resolve();
+  return new Promise<void>((up) => new R3dCarnivalHost(scene, up)).catch((err: unknown) => {
     gone = 'no WebGL';
     console.warn('[r3d] stays off:', err);
-  }
+  });
 }

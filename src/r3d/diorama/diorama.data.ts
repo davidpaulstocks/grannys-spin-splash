@@ -10,6 +10,12 @@ export const ART = {
   grass: 'r3d/diorama/garden_grass.webp',
 } as const;
 
+/** The stage at rest as a picture, shown until it plays and where it cannot: the same garden either way. */
+export const STILLS = {
+  wide: { key: 'diorama_still', path: 'r3d/diorama/garden_still_wide.webp' },
+  tall: { key: 'diorama_still_tall', path: 'r3d/diorama/garden_still_tall.webp' },
+} as const;
+
 /** The order `tools/r3d/models/garden_stage.py` numbers the flats in (by name). */
 export const PARTS = [
   'blades',

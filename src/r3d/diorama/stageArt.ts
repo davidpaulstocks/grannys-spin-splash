@@ -33,7 +33,18 @@ async function picture(path: string): Promise<Texture> {
   return t;
 }
 
-export async function loadStageArt(): Promise<StageArt> {
+let kept: Promise<StageArt> | null = null;
+
+/** Fetched once and kept: the Garden comes round again. One that failed is asked for again next time. */
+export function stageArt(): Promise<StageArt> {
+  kept ??= loadStageArt().catch((err: unknown) => {
+    kept = null;
+    throw err;
+  });
+  return kept;
+}
+
+async function loadStageArt(): Promise<StageArt> {
   const [file, atlas, grass, props, { MeshoptDecoder }, { readModel }] = await Promise.all([
     fetch(ART.model).then((r) =>
       r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.statusText)),

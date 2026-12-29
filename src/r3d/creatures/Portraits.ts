@@ -31,6 +31,8 @@ export const portraitKey = (b: Body): string => `r3d_${b.id}_${b.face}${b.gold ?
 
 const SMALL = '_s';
 
+const nextFrame = (): Promise<unknown> => new Promise((r) => requestAnimationFrame(r));
+
 /** Half floats as the renderer leaves them (linear) to the byte a screen shows. */
 let shown: Uint8ClampedArray | null = null;
 function byteOf(): Uint8ClampedArray {
@@ -126,20 +128,19 @@ export class Portraits {
       this._gl.setClearAlpha(was);
       const half = new Uint16Array(W * H * 4);
       await this._gl.readRenderTargetPixelsAsync(this._target, 0, 0, W, H, half);
-      if (!this._over) this._keep(key, half);
+      if (!this._over) await this._keep(key, half);
     } finally {
       batch.destroy();
     }
   }
 
   /** The sheet as one of the game's own textures. */
-  private _keep(key: string, half: Uint16Array): void {
-    const tex = this._game.textures.createCanvas(key, W, H);
-    if (!tex) return;
+  private async _keep(key: string, half: Uint16Array): Promise<void> {
     const byte = byteOf();
-    const c = tex.getContext();
-    const out = c.createImageData(W, H);
-    for (let y = 0; y < H; y++)
+    const out = new ImageData(W, H);
+    for (let y = 0; y < H; y++) {
+      // A few rows a frame: all at once is a frame a slow phone would show.
+      if (y % P.rowsAFrame === P.rowsAFrame - 1) await nextFrame();
       for (let x = 0; x < W; x++) {
         const from = ((H - 1 - y) * W + x) * 4;
         const to = (y * W + x) * 4;
@@ -153,6 +154,11 @@ export class Portraits {
         }
         out.data[to + 3] = Math.min(1, solid) * 255;
       }
+    }
+    if (this._over) return;
+    const tex = this._game.textures.createCanvas(key, W, H);
+    if (!tex) return;
+    const c = tex.getContext();
     c.putImageData(out, 0, 0);
     this._cut(tex, P.cellPx);
     // Half as large for where it is shown small: a picture shrunk by the screen itself glitters.

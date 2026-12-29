@@ -8,7 +8,7 @@ import Phaser from 'phaser';
 import { attachAimCursor } from './controls/cursor/AimCursor';
 import { DEFAULT_GUN_ID } from '../../entities/gun/gun.data';
 import { drawWorldBackground } from '../../entities/world/worldBackgrounds';
-import { earlyBackdrop, queueWorldExtras } from './prefetchNext';
+import { earlyBackdrop, queueWorldExtras, whenBackstage } from './prefetchNext';
 import { loadRestBehind, queueCarnivalFirstArt } from './carnivalLoad';
 import { rigWhenReady } from './lateRig';
 import { queueWelcomeArt } from './progress/attachProgress';
@@ -118,7 +118,7 @@ export abstract class CarnivalBase extends Phaser.Scene {
         queueWorldExtras(this, nextPlaceId(this._placeId) ?? '');
         queueWelcomeArt(this, this._placeId);
       },
-      () => this._build(),
+      () => whenBackstage(this, () => this._build()),
       earlyBackdrop(this, this._placeId),
     );
   }

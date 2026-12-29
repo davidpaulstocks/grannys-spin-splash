@@ -2,7 +2,7 @@
  * A sticker's shout in the bold style: chunky cream letters with a navy outline, lifted off a solid
  * navy extrusion (two copies stepped down and to the left), on a die-cut word plate (`bakePlate`).
  * The letters are the big display type's baked glyphs (`ui/GlyphRow.ts`), drawn once a session; every
- * word and plate a toast can show is made when the stage is built, so a new sticker only swaps
+ * word and plate a toast can show is made in the frames after the stage is built, so a new sticker only swaps
  * pictures. Sizes are in sticker units (a sticker is `STICKER_R * 2` units tall).
  */
 
@@ -13,6 +13,7 @@ import { layGlyphs } from '../../../../ui/glyphRowRules';
 import { BAKED_SCALE } from '../../../../utils/bake';
 import { COLOUR_HEX } from '../../../../utils/colour';
 import { textStyle } from '../../../../utils/typography';
+import { runWarm } from '../../warm/warmRun';
 import { bakePlate, plateColour, STICKER_R } from './stickerArt';
 import { STICKER, type StickerArt } from './stickers.data';
 import { isPainted } from './paintedStickers.data';
@@ -57,10 +58,14 @@ export class StickerWord {
         .setVisible(false);
       return { box, imgs: [] };
     });
-    // Every word and plate any toast can wear, made now (never in a busy frame).
-    for (const pool of Object.values(TOASTS))
-      for (const t of pool)
-        if (t.word && !isPainted(t.art)) this._platesFor(t.word, t.art, t.id.length);
+    // Every word and plate any toast can wear, made ahead a few a frame (one wanted sooner is made then).
+    const jobs = Object.values(TOASTS)
+      .flat()
+      .flatMap(({ word, art, id }) => {
+        if (!word || isPainted(art)) return [];
+        return [{ name: `sticker ${word}`, run: () => this._platesFor(word, art, id.length) }];
+      });
+    runWarm(_scene, jobs, 0);
   }
 
   private _lay(word: string, fill: string): { keys: string[]; xs: number[]; w: number; h: number } {

@@ -25,7 +25,9 @@ import { dioramaGone, stageShown } from './dioramaFlag';
 import { eyeSlide, stageFor, type Stage } from './dioramaRules';
 import { occludersFor, type Occluders } from './Occluders';
 import { PushIn } from './PushIn';
-import { loadStageArt } from './stageArt';
+import { takeStage, type ReadyStage } from '../backstage';
+import { CreatureStock } from '../creatures/CreatureStock';
+import { stageArt } from './stageArt';
 import { StageLayer } from './StageLayer';
 import { aimStage } from './stageLens';
 
@@ -33,9 +35,6 @@ interface Inside {
   readonly _field?: TargetField;
   readonly _fire?: { readonly aimX: number; readonly aimY: number } | null;
 }
-
-/** The art is fetched once and kept: the Garden comes round again. */
-let art: ReturnType<typeof loadStageArt> | null = null;
 
 export class DioramaHost {
   readonly perf = new R3dPerf();
@@ -60,32 +59,38 @@ export class DioramaHost {
     _scene.events.once(e.SHUTDOWN, this.destroy, this);
     setDebugHook('__dioramaPerf', (o?: { reset?: boolean }) => this.perf.report(o));
     setDebugHook('__diorama', this);
-    art ??= loadStageArt();
-    art.then(
+    // Made ready behind the loading screen it is there at once, with nothing to fade in.
+    const ready = takeStage();
+    if (ready) {
+      this._shown = 1;
+      this._set(ready);
+      return;
+    }
+    stageArt().then(
       (a) => {
         if (this._over) return;
         const sharp = sharpWanted(LOW_POWER, deviceSays());
         // A weak phone keeps the stickers: bodies would cost it more than it has.
         const bodies = sharp && creaturesAsked();
-        this._layer = new StageLayer(
-          _scene.game.canvas,
-          a,
-          sharp,
-          () => this._leave('context lost'),
-          bodies,
-        );
-        this._dress = new ActorDress(_scene, this._layer, () => this._in._field);
-        this._covers = occludersFor(_scene);
-        if (bodies) this._cast = this._stand(this._layer);
-        this._glows(true);
-        this._watch();
+        const layer = new StageLayer(_scene.game.canvas, a, sharp, () => undefined, bodies);
+        this._set({ layer, stock: bodies ? new CreatureStock(layer.world, sharp) : null });
       },
       (err: unknown) => {
-        art = null;
         console.warn('[diorama] stays off:', err);
         this._leave('no art');
       },
     );
+  }
+
+  /** Takes a stage up: from here on this scene plays on it. */
+  private _set({ layer, stock }: ReadyStage): void {
+    layer.onLost = () => this._leave('context lost');
+    this._layer = layer;
+    this._dress = new ActorDress(this._scene, layer, () => this._in._field);
+    this._covers = occludersFor(this._scene);
+    if (stock) this._cast = this._stand(layer, stock);
+    this._glows(true);
+    this._watch();
   }
 
   private get _in(): Inside {
@@ -93,15 +98,16 @@ export class DioramaHost {
   }
 
   /** The modelled creatures (`?creatures3d=1`). */
-  private _stand(layer: StageLayer): Creatures3d {
+  private _stand(layer: StageLayer, stock: CreatureStock): Creatures3d {
     return new Creatures3d(
       this._scene,
       layer.world,
       layer.renderer,
+      stock,
       layer.sharp,
       () => this._in._field,
       () => this._covers?.pictures ?? [],
-      () => layer.warm(),
+      () => void layer.warm(),
     );
   }
 

@@ -14,6 +14,8 @@ import {
 import { coldOpenOn } from './coldopen/coldOpenArm';
 import { queueColdOpenArt } from './coldopen/coldOpenLoad';
 
+export { whenBackstage } from './warm/backstageGate';
+
 /** How long into a world the next one's backdrop starts to be fetched (the world's own pictures go first), ms. */
 export const PREFETCH_DELAY_MS = 2500;
 

@@ -6,6 +6,9 @@ export const CREATURES3D_ON = true;
 /** The most of one kind drawn at once: past it the rest stay stickers. */
 export const MAX_OF_A_KIND = 26;
 
+/** Frames between two models stood up on a stage that already plays. */
+export const BODY_EVERY = 4;
+
 export const POSE = {
   /** Speed at which a body is turned all the way to its travel, px/s, and how slowly it comes round. */
   turnAt: 130,
@@ -69,6 +72,8 @@ export const PORTRAIT = {
   inkAt: 150,
   /** The most kept at once, and frames between two bakes. */
   most: 16,
+  /** Rows of a baked sheet turned into a picture in one frame. */
+  rowsAFrame: 40,
   every: 12,
 } as const;
 

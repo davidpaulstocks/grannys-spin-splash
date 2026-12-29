@@ -84,7 +84,17 @@ export function standInTileFill(worldId: string): number | undefined {
   return STAND_IN_TILE_FILL[worldId];
 }
 
+/** Worlds that show another picture for this page (the Garden, a still of its 3D stage). */
+const DRESSED = new Map<string, { readonly wide: PictureAsset; readonly tall: PictureAsset }>();
+
+/** Gives a world other pictures, wide and tall, for as long as the page lives: call it before the world is loaded. */
+export function dressWorld(worldId: string, wide: PictureAsset, tall: PictureAsset): void {
+  DRESSED.set(worldId, { wide, tall });
+}
+
 function readyAsset(worldId: string): PictureAsset | undefined {
+  const dressed = DRESSED.get(worldId);
+  if (dressed) return dressed.wide;
   return WORLD_BG_READY.has(worldId) ? WORLD_BG_ASSETS[worldId] : undefined;
 }
 
@@ -95,6 +105,8 @@ function readyAsset(worldId: string): PictureAsset | undefined {
  * turned later; until it arrives the wide painting is shown, cropped.
  */
 function tallAsset(worldId: string): PictureAsset | undefined {
+  const dressed = DRESSED.get(worldId);
+  if (dressed) return dressed.tall;
   if (!WORLD_BG_TALL_READY.has(worldId)) return undefined;
   return { key: `world_${worldId}_bg_tall`, path: `sprites/worlds/${worldId}_bg_tall.webp` };
 }

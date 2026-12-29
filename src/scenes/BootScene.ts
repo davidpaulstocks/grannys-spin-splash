@@ -10,6 +10,7 @@
  */
 
 import { resumePlace } from './carnival/resume';
+import { startBackstage } from './carnival/warm/backstageGate';
 import Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../assets/keys';
@@ -122,6 +123,7 @@ export class BootScene extends Phaser.Scene {
     // Every world's small picture (the tiles), but only the backdrop and the visitors of the world
     // the player lands in: the rest are fetched when their world is opened (worldBackgrounds.ts).
     const firstWorld = firstWorldId();
+    if (carnivalLaunch(pageSearch())) startBackstage(this.game, firstWorld);
     if (plan.worldThumbs) for (const w of WORLD_DEFS) preloadWorldThumb(this, w.id);
     preloadWorldBackground(this, firstWorld);
     if (plan.gigVisitors) queueVisitorArt(this, firstWorld);

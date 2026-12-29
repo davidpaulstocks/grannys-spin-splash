@@ -1,0 +1,63 @@
+/** The creatures' bodies on one stage: every model that has arrived, stood up one at a time so no frame waits for them all, and kept through a loading screen for the scene that comes after it. */
+
+import { DirectionalLight, type Scene } from 'three';
+
+import { TOON } from '../r3d.data';
+import { CREATURES, type CreatureId } from './cast.data';
+import { CreatureBatch } from './CreatureBatch';
+import type { CreatureShape } from './creatureShape';
+import { BODY_EVERY } from './creatures.data';
+import { loadCreature } from './loadCreatures';
+
+export class CreatureStock {
+  readonly batches = new Map<CreatureId, CreatureBatch>();
+  readonly shapes = new Map<CreatureId, CreatureShape>();
+  /** Settles when every model has arrived (or never will). */
+  readonly arrived: Promise<unknown>;
+  private readonly _light = new DirectionalLight(0xffffff, Math.PI);
+  private readonly _waiting: [CreatureId, CreatureShape][] = [];
+  private _rest = 0;
+  private _over = false;
+
+  constructor(
+    private readonly _stage: Scene,
+    private readonly _sharp: boolean,
+  ) {
+    this._light.position.set(TOON.light.x, TOON.light.y, TOON.light.z);
+    _stage.add(this._light);
+    this.arrived = Promise.all(
+      (Object.keys(CREATURES) as CreatureId[]).map((id) =>
+        loadCreature(id).then((shape) => {
+          if (shape && !this._over) this._waiting.push([id, shape]);
+        }),
+      ),
+    );
+  }
+
+  /** Stands up the next one that has arrived, one every few frames; true when it did. */
+  step(): boolean {
+    if (this._rest > 0) this._rest--;
+    else if (this.standNext()) {
+      this._rest = BODY_EVERY;
+      return true;
+    }
+    return false;
+  }
+
+  /** Stands the next one up now; false when none is waiting. */
+  standNext(): boolean {
+    const next = this._waiting.shift();
+    if (!next) return false;
+    const [id, shape] = next;
+    this.shapes.set(id, shape);
+    this.batches.set(id, new CreatureBatch(CREATURES[id], shape, this._stage, this._sharp));
+    return true;
+  }
+
+  destroy(): void {
+    this._over = true;
+    for (const b of this.batches.values()) b.destroy();
+    this.batches.clear();
+    this._stage.remove(this._light);
+  }
+}

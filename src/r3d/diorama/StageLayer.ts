@@ -25,7 +25,8 @@ export class StageLayer {
     private readonly _under: HTMLCanvasElement,
     private readonly _art: StageArt,
     private _sharp: boolean,
-    onLost: () => void,
+    /** What to do when the context is lost (the scene that takes the layer up says). */
+    public onLost: () => void,
     /** Bodies stand on the stage as well as flats: it needs a depth of its own. */
     solid = false,
   ) {
@@ -40,7 +41,7 @@ export class StageLayer {
       depth: solid,
     });
     this._gl.setClearColor(0xbfe6f5, 1);
-    this._canvas.addEventListener('webglcontextlost', onLost);
+    this._canvas.addEventListener('webglcontextlost', () => this.onLost());
     this._paint = stageMaterial(_art.atlas, _art.grass, _art.props);
     this._still = new Mesh(undefined, this._paint);
     const b = new Builder();
@@ -121,8 +122,8 @@ export class StageLayer {
   }
 
   /** Makes the shaders of what is in the world now, before any of it is seen. */
-  warm(): void {
-    void this._gl.compileAsync(this.world, this.camera);
+  warm(): Promise<unknown> {
+    return this._gl.compileAsync(this.world, this.camera);
   }
 
   /** Draws the stage; `timeS` is the stage's own age, which the wind, the specks and the clouds run on. */

@@ -25,6 +25,9 @@ interface Probe {
   _boss?: unknown;
 }
 
+/** Whether the lawn seen is the 3D stage's: its own, or its still. */
+const onStage = (): boolean => stageShown.still || stageShown.share > 0;
+
 /** The lawn and the depth of whichever Garden is seen: the painted one, or the 3D stage once it has faded in. */
 function placeNow(stage: boolean): { lawn: Lawn; span: DepthSpan } {
   const set = LAWN[stage ? 'stage' : 'painted'];
@@ -42,7 +45,7 @@ export function attachDepthFire(scene: Phaser.Scene): void {
   const place = p._placeId ?? DEPTHFIRE_PLACE;
   if (!DEPTHFIRE_ON || place !== DEPTHFIRE_PLACE || !depthFireOn()) return;
   depthFireStarted();
-  let stage = stageShown.share > 0;
+  let stage = onStage();
   const live = new DepthFire({
     ...placeNow(stage),
     topY: view.top + TOP_KEEP_PX,
@@ -65,7 +68,7 @@ export function attachDepthFire(scene: Phaser.Scene): void {
   const onAfter = (_t: number, dt: number): void => {
     live.afterMove();
     log.step(dt, live.flights);
-    if (stage !== stageShown.share > 0) {
+    if (stage !== onStage()) {
       stage = !stage;
       Object.assign(live.place, placeNow(stage));
     }
