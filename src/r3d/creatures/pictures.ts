@@ -1,5 +1,6 @@
 /** Which model stands in for a picture, by the picture's key alone (pure, unit-tested). */
 
+import { bossModelId } from './bossLook';
 import { CREATURES, type CreatureId, type Face } from './cast.data';
 
 export interface Body {
@@ -36,7 +37,7 @@ export function readKey(key: string): Body | null {
   const villain = /^(crow_bar)_(\w+)$/.exec(id);
   if (villain) {
     const face = BOSS_FACE[villain[2] ?? ''];
-    return face ? body('crow_bar', face) : null;
+    return face ? body(bossModelId(), face) : null;
   }
   return body(id, own[2] ? 'hit' : 'ok');
 }

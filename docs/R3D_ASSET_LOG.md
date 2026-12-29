@@ -165,9 +165,10 @@ Modelled by hand-written Blender 5.2.2 scripts after the game's own pictures of 
 | bm_balloon.glb | `tools/r3d/models/c_bm_balloon.py`, kit `creature.py` | 868 | 8064 | e02cfc961dc57ac6 |
 | bumblebee.glb | `tools/r3d/models/c_bumblebee.py`, kit `creature.py` | 1438 | 20188 | 600e6ce2bcd12a2e |
 | cat.glb | `tools/r3d/models/c_cat.py`, kit `creature.py` | 1274 | 18176 | fd2e8bbb07eb16c2 |
-| crow_bar.glb | `tools/r3d/models/c_crow_bar.py`, kit `creature.py` | 2975 | 43140 | 0dfda6c12eef0edf |
-| crow_cage.glb | `tools/r3d/models/c_crow_cage.py`, kit `creature.py`, `crow.py` | 2038 | 18572 | 5eef306b16ecd3b7 |
-| crow_dive.glb | `tools/r3d/models/c_crow_dive.py`, kit `creature.py`, `crow.py` | 1466 | 15348 | 7a8e271dd2ea718d |
+| crow_bar.glb | `tools/r3d/models/c_crow_bar.py`, kit `creature.py` (rebuilt 2026-12-29, smooth model) | 9050 | 74444 | 7f8637abaa5c11eb |
+| crow_bar_v1.glb | the first Baron model, kept for the `?bosslook=0` kill switch (same script as before 2026-12-29, no new source) | 2975 | 43140 | 0dfda6c12eef0edf |
+| crow_cage.glb | `tools/r3d/models/c_crow_cage.py`, kit `creature.py`, `crow.py` | 2062 | 18676 | c7f9083716dbe8d5 |
+| crow_dive.glb | `tools/r3d/models/c_crow_dive.py`, kit `creature.py`, `crow.py` | 1490 | 15472 | 02ddfdcee184d671 |
 | dust_bunny.glb | `tools/r3d/models/c_dust_bunny.py`, kit `creature.py` | 1494 | 25324 | 08886b4270bfaa4c |
 | gnome.glb | `tools/r3d/models/c_gnome.py`, kit `creature.py` | 1482 | 19968 | 4c7ff156bdd8ffbd |
 | moth_squad.glb | `tools/r3d/models/c_moth_squad.py`, kit `creature.py` | 2830 | 26396 | 46c1d56f2a19e6e4 |

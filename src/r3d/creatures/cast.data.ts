@@ -1,6 +1,7 @@
 /** The Garden's modelled cast: what each is made of, how its parts swing and how far it turns. */
 
 import type { Look } from '../paint/paint.data';
+import { BOSSLOOK } from './bossLook.data';
 
 /** How a part swings about its own point: the axis it turns on, how far (radians, the sign says which way first), and what it adds in full flight. */
 export interface Limb {
@@ -38,6 +39,12 @@ export interface CreatureKind {
   readonly dye?: number;
   /** How it holds itself for each face it has (none: only the happy one and the splashed one). */
   readonly poses?: Readonly<Partial<Record<Face, FacePose>>>;
+  /** The Ink's width as a share of the creatures' (a big body wears a bolder line). */
+  readonly ink?: number;
+  /** How it nods, leans and rises at rest, in place of everyone's (`POSE`). */
+  readonly idle?: { readonly nod: number; readonly sway: number; readonly rise: number };
+  /** A hit rocks its lean: radians at a full hit, and rocks a second. */
+  readonly jolt?: { readonly roll: number; readonly hz: number };
 }
 
 /** What the singers share: they sway where they stand and hardly turn, so the face and the instrument are always seen. */
@@ -60,6 +67,24 @@ const crow = (hz: number): CreatureKind => ({
 });
 
 /** By the creature's picture id (`public/sprites/visitors/<id>.webp`); the model is `public/r3d/creatures/<id>.glb`. */
+/** Baron Crow-Bar: the smooth model wears the soft straw wash, a bolder line and a post's sway; the first model (the kill switch) keeps the plain look. */
+const crowBar = (look: Look, styled: boolean): CreatureKind => ({
+  look,
+  hz: 0.55,
+  turn: 0.2,
+  rest: 0.16,
+  limbs: { arm_l: { axis: 'z', swing: -0.22 }, arm_r: { axis: 'z', swing: 0.22 } },
+  wet: [0.8, 0.9, 1.2],
+  poses: {
+    ok: {},
+    // Both arms thrown up, leaning at the player; then flopping; then hanging from the post.
+    wind: { raise: 2.6, pitch: 0.16, roll: 0.06, quick: 3 },
+    hit: { raise: -2.9, pitch: -0.18, roll: -0.09, quick: 4 },
+    sad: { raise: -5.2, pitch: 0.12, quick: 0.5 },
+  },
+  ...(styled && { ink: BOSSLOOK.ink, idle: BOSSLOOK.idle, jolt: BOSSLOOK.jolt }),
+});
+
 export const CREATURES = {
   dust_bunny: {
     look: 'fur',
@@ -155,21 +180,8 @@ export const CREATURES = {
     ear_r: { axis: 'z', swing: -0.1 },
     arm_r: { axis: 'z', swing: -0.14 },
   }),
-  crow_bar: {
-    look: 'plain',
-    hz: 0.55,
-    turn: 0.2,
-    rest: 0.16,
-    limbs: { arm_l: { axis: 'z', swing: -0.22 }, arm_r: { axis: 'z', swing: 0.22 } },
-    wet: [0.8, 0.9, 1.2],
-    poses: {
-      ok: {},
-      // Both arms thrown up, leaning at the player; then flopping; then hanging from the post.
-      wind: { raise: 2.6, pitch: 0.16, roll: 0.06, quick: 3 },
-      hit: { raise: -2.9, pitch: -0.18, roll: -0.09, quick: 4 },
-      sad: { raise: -5.2, pitch: 0.12, quick: 0.5 },
-    },
-  },
+  crow_bar: crowBar('straw', true),
+  crow_bar_v1: crowBar('plain', false),
   crow_dive: crow(2.6),
   crow_cage: crow(2.3),
   pigeon: {

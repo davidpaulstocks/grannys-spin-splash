@@ -32,9 +32,9 @@ describe.each(IDS)('the %s', (id) => {
   const kind: CreatureKind = CREATURES[id];
 
   it('is within its budget', () => {
-    expect(statSync(file(id)).size).toBeLessThanOrEqual(60 * 1024);
+    expect(statSync(file(id)).size).toBeLessThanOrEqual((id === 'crow_bar' ? 130 : 60) * 1024);
     expect(triangles(read(id).body)).toBeLessThanOrEqual(
-      /^(singer_|crow_bar|crow_cage|moth_squad)/.test(id) ? 3600 : 1500,
+      id === 'crow_bar' ? 9500 : /^(singer_|crow_bar|crow_cage|moth_squad)/.test(id) ? 3600 : 1500,
     );
   });
 
