@@ -13,6 +13,7 @@ import { villainOf } from '../../src/scenes/carnival/bosses/villains.data';
 import { nextPlaceId } from '../../src/scenes/carnival/freed/freedRules';
 import { targetDef } from '../../src/scenes/carnival/targets.data';
 import { BIG_ONE_PICTURE, BOUNCY_PICTURE } from '../../src/scenes/carnival/waves/placeCast.data';
+import { gangFor } from '../../src/scenes/carnival/gang/gangSwitch';
 import { themeFor } from '../../src/scenes/carnival/waves/waveRules';
 
 /**
@@ -38,7 +39,8 @@ function firstVisitorPictures(world: string): string[] {
   const villain = villainOf(world);
   for (const file of [...Object.values(villain?.poses ?? {}), ...(villain?.retinue?.files ?? [])])
     out.add(file);
-  for (const id of [BIG_ONE_PICTURE[world], BOUNCY_PICTURE[world]]) if (id) out.add(id);
+  if (!gangFor(world))
+    for (const id of [BIG_ONE_PICTURE[world], BOUNCY_PICTURE[world]]) if (id) out.add(id);
   const first = themeFor(world, 1, 0);
   for (const id of new Set([first.icon, ...first.pool, ...(first.lead ? [first.lead] : [])])) {
     const d = targetDef(id);

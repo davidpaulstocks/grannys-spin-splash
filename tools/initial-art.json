@@ -8,10 +8,9 @@
     "crow_bar_defeated",
     "crow_dive",
     "crow_cage",
-    "watering_can",
-    "cat",
-    "dust_bunny",
-    "dust_bunny_flung"
+    "pumpkin",
+    "sock_puppet",
+    "sock_puppet_flung"
   ],
   "guns": ["shark_soaker", "bubble_blitz", "squirter", "slime_slinger"],
   "launchers": ["shark_soaker"],

@@ -31,13 +31,17 @@ export class LessonPack {
   private _cy = 0;
 
   /** Throws the pack onto `field` over the launcher at x `muzzleX`; returns how many came. */
-  constructor(field: TargetField, muzzleX: number) {
+  constructor(
+    field: TargetField,
+    muzzleX: number,
+    private readonly _def: string = PACK.defId,
+  ) {
     const portrait = view.portrait;
     const grid = pick<{ cols: number; rows: number }>(
       portrait ? PACK.portrait : PACK.landscape,
       CALM_WAVES.pack,
     );
-    const size = targetDef(PACK.defId).size * (portrait ? PORTRAIT_SIZE_SCALE : 1);
+    const size = targetDef(this._def).size * (portrait ? PORTRAIT_SIZE_SCALE : 1);
     const b = field.bounds;
     const slots = packSlots(grid.cols, grid.rows, size);
     const halfW = Math.max(...slots.map((s) => Math.abs(s.dx))) + size / 2;
@@ -45,7 +49,7 @@ export class LessonPack {
     this._cy = b.top + (b.bottom - b.top) * PACK.centreShare;
     slots.forEach((s, i) => {
       const at = { x: this._cx + s.dx, y: this._cy + s.dy - view.height };
-      const t = field.spawn(PACK.defId, { speedScale: 0, hpScale: 1, hp: PACK.hp, at });
+      const t = field.spawn(this._def, { speedScale: 0, hpScale: 1, hp: PACK.hp, at });
       if (!t) return;
       holdForLesson(t, true);
       this._members.push({ t, dx: s.dx, dy: s.dy, phase: i * 1.7 });

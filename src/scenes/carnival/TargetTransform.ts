@@ -4,14 +4,9 @@ import type Phaser from 'phaser';
 
 import { BAKED_SCALE } from '../../utils/bake';
 import { ART } from './carnivalArt';
+import { recipeFor } from './gang/gangRules';
 import { pictureFor, popScale, stateFor } from './transform';
-import {
-  CROWN_EVERY_S,
-  HALO_SIZE,
-  STATE_RECIPES,
-  type StateRecipe,
-  type TState,
-} from './transform.data';
+import { CROWN_EVERY_S, HALO_SIZE, type StateRecipe, type TState } from './transform.data';
 
 const HALO_DEPTH = 9;
 
@@ -30,12 +25,13 @@ export class TargetTransform {
     private readonly _states: readonly string[] | undefined,
     private readonly _needed: number,
     private readonly _hasShowpiece: boolean,
+    private readonly _gang = false,
   ) {
     this._halo = scene.add.image(0, 0, ART.halo).setDepth(HALO_DEPTH).setVisible(false);
   }
 
   get recipe(): StateRecipe {
-    return STATE_RECIPES[this.state];
+    return recipeFor(this.state, this._hasShowpiece, this._gang);
   }
 
   /** A hit landed: `hits` is how many it has taken. Returns the new texture key when the look changed. */

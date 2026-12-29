@@ -1,6 +1,7 @@
 /** Which dramatic exit a one-hit target takes: by its kind, never the same twice in a row (pure). */
 
 import type { Reaction } from '../reactions.data';
+import { gangExits } from '../gang/gangRules';
 import type { TargetKind } from '../targets.data';
 
 /** Kinds that take a dramatic exit (treats spill coins, blockers deflate, giants and singers have their own). */
@@ -19,8 +20,9 @@ export function chooseExit(
   bullseye: boolean,
   last: Reaction | null,
   r: number,
+  defId?: string,
 ): Reaction | null {
-  const all = EXITS[kind];
+  const all = gangExits(defId, kind) ?? EXITS[kind];
   if (!all) return null;
   let pool = all.filter((e) => e !== last);
   if (bullseye) {

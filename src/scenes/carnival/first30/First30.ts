@@ -1,5 +1,6 @@
 /** Runs the three lessons on a first-ever player's Garden: puts each creature where it teaches, answers its splash, and lets everything go when it is done or interrupted. */
 
+import { lessonDef } from '../gang/gangRules';
 import { audioOrchestra } from '../../../audio/AudioOrchestra';
 import { rustleBeforePeek } from '../../../audio/garden/rustleSound';
 import { BEHIND_DEPTH } from '../../../r3d/diorama/occluder.data';
@@ -102,7 +103,9 @@ export class First30 {
     if (!l) return;
     this._bush = l.id === 'peek' ? coverSpot('bush') : null;
     const at = lessonSpot(l, 0, 100, this._ground());
-    const t = this._s.pieces.field().spawn(l.def, { speedScale: 1, hpScale: 0, hp: 1, at });
+    const t = this._s.pieces
+      .field()
+      .spawn(lessonDef(l.def, this._s.pieces.placeId), { speedScale: 1, hpScale: 0, hp: 1, at });
     if (!t) {
       this._clock.out = false; // the wall is full: it comes in a moment
       return;

@@ -2,6 +2,7 @@
 
 import type { Rng } from '../behaviours';
 import { EARLY_IDS, TARGET_DEFS, type TargetDef } from '../targets.data';
+import { GANG_TARGETS } from '../gang/gangDefs';
 import { PLACE_CAST_TARGETS } from './placeCastTargets';
 
 /** What the pools ask of the wall: whether a blocker has an instrument to sit on and a thief gold to take. */
@@ -23,7 +24,9 @@ export function eligible(inRound: number, view: PoolView, early = false): Target
 
 /** The defs of a jumped-to family that may be thrown now (a blocker needs a free instrument, a thief gold). */
 export function familyPool(ids: readonly string[], view: PoolView): TargetDef[] {
-  const defs = [...TARGET_DEFS, ...PLACE_CAST_TARGETS].filter((d) => ids.includes(d.id) && !d.boss);
+  const defs = [...TARGET_DEFS, ...PLACE_CAST_TARGETS, ...GANG_TARGETS].filter(
+    (d) => ids.includes(d.id) && !d.boss,
+  );
   const ok = defs.filter(
     (d) =>
       !(d.kind === 'blocker' && view.instrumentsFree === 0) &&

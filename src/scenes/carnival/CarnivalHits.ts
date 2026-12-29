@@ -162,7 +162,8 @@ export class CarnivalHits {
     c.killed?.(t.def.kind);
     feelPop(c.combo.chain, t.x, t.y);
     const exit =
-      sendOff(c, t) ?? chooseExit(t.def.kind, q === 'bullseye', this._lastExit, Math.random());
+      sendOff(c, t) ??
+      chooseExit(t.def.kind, q === 'bullseye', this._lastExit, Math.random(), t.def.id);
     const reaction = exit ?? reactionFor(t.def.kind, q);
     if (exit) {
       this._lastExit = exit;
