@@ -6,6 +6,7 @@
  * the creature (the padlock's pictures are drawn by `goal/LockFill`, which reads `beat`).
  */
 
+import { lifeFreed } from '../../r3d/look/life/lifeBus';
 import { audioOrchestra } from '../../audio/AudioOrchestra';
 import { waterSound } from '../../audio/WaterSound';
 import { COLOUR } from '../../utils/colour';
@@ -207,6 +208,7 @@ export class CageFinale {
     this._vis.setCracks(c.x, c.y, c.r * 1.6, c.r * 2, 0);
     this.shakePx = 0;
     this._h.audio.burst();
+    lifeFreed(c.x, c.y);
     this._h.drama()?.play(CAGE_BURST);
     this._h.scene.tweens.addCounter({
       from: 1,
