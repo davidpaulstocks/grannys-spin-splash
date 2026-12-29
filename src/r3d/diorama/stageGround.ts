@@ -2,7 +2,8 @@
 
 import { AIR, ATLAS_PX, FENCE, FLOOR, SKY_BOX } from './diorama.data';
 import { seenAt, type Stage, type Stand } from './dioramaRules';
-import { Builder, WHITE, hazeAt } from './stageBuilder';
+import { Builder, hazeAt } from './stageBuilder';
+import { skyStops, skyTint } from '../look/air/gradeRules';
 import { KIND } from './stageMaterial';
 
 /** What tells the shader that this paint is the open sky (`what.z` below 0): it takes the sky's light, no cut edge and no lean. */
@@ -16,9 +17,24 @@ export function sky(b: Builder, s: Stage): void {
   const low = s.floorY - s.d * 0.4;
   const u = (x: number): number => (SKY_BOX.x + 2 + x * (SKY_BOX.w - 4)) / ATLAS_PX;
   const v = (y: number): number => (SKY_BOX.y + 2 + y * (SKY_BOX.h - 4)) / ATLAS_PX;
-  const p = (x: number, y: number, tu: number, tv: number): number =>
-    b.point([x, y, z * s.d], u(tu), v(tv), WHITE, 1, KIND.paint, 0, OPEN_SKY);
-  b.quad(p(-w, top, 0, 0), p(w, top, 1, 0), p(w, low, 1, 1), p(-w, low, 0, 1));
+  // Bands from the top of the dome to its foot: each carries the tint of the sky's light there (look/air; all white with it off).
+  const stops = skyStops();
+  const p = (x: number, t: number, tu: number): number =>
+    b.point(
+      [x, top + (low - top) * t, z * s.d],
+      u(tu),
+      v(t),
+      skyTint(t),
+      1,
+      KIND.paint,
+      0,
+      OPEN_SKY,
+    );
+  for (let i = 1; i < stops.length; i++) {
+    const t0 = stops[i - 1] ?? 0;
+    const t1 = stops[i] ?? 1;
+    b.quad(p(-w, t0, 0), p(w, t0, 1), p(w, t1, 1), p(-w, t1, 0));
+  }
 }
 
 /** The lawn in strips, darker toward the eye and at the sides, sunlit in the middle. */

@@ -4,6 +4,9 @@ import { BufferAttribute, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from '
 import type { ShaderMaterial } from 'three';
 
 import { stageLight } from '../light/lightRules';
+import { airOn } from '../look/air/air.data';
+import { AirLayer } from '../look/air/AirLayer';
+import { gradeFor } from '../look/air/gradeRules';
 import { paperFor } from '../theatre/paperRules';
 import { ACTORS, DIORAMA_PLACE, STAGE_LAYER } from './diorama.data';
 import { MOTION } from './props.data';
@@ -20,6 +23,7 @@ export class StageLayer {
   private readonly _paint: ShaderMaterial;
   private readonly _still: Mesh;
   private readonly _drops: Mesh;
+  private readonly _air: AirLayer | null;
   private _box = '';
   private _drop = 0;
 
@@ -44,7 +48,13 @@ export class StageLayer {
     });
     this._gl.setClearColor(0xbfe6f5, 1);
     this._canvas.addEventListener('webglcontextlost', () => this.onLost());
-    this._paint = stageMaterial(_art.atlas, _art.grass, _art.props, stageLight(DIORAMA_PLACE));
+    this._paint = stageMaterial(
+      _art.atlas,
+      _art.grass,
+      _art.props,
+      stageLight(DIORAMA_PLACE),
+      gradeFor(),
+    );
     this._still = new Mesh(undefined, this._paint);
     const b = new Builder();
     for (let i = 0; i < ACTORS.max; i++) blob(b, [0, 0, 0], 0, 0, 0);
@@ -54,6 +64,7 @@ export class StageLayer {
       this.world.add(m);
     }
     this._drops.renderOrder = 1;
+    this._air = airOn() ? new AirLayer(this.world) : null;
     document.body.appendChild(this._canvas);
   }
 
@@ -77,6 +88,7 @@ export class StageLayer {
     u.uRim = { value: paper.rim };
     u.uSway = { value: paper.sway };
     u.uBox = { value: [s.floorY, s.height * 0.9, (s.width / 2) * 1.1, s.d] };
+    this._air?.build(s, this._sharp);
     return (this._still.geometry.getIndex()?.count ?? 0) / 3;
   }
 
@@ -135,6 +147,7 @@ export class StageLayer {
   render(timeS: number): { calls: number; triangles: number } {
     const t = this._paint.uniforms.uTime;
     if (t) t.value = timeS;
+    this._air?.step(timeS);
     this._gl.render(this.world, this.camera);
     return { calls: this._gl.info.render.calls, triangles: this._gl.info.render.triangles };
   }
@@ -142,6 +155,7 @@ export class StageLayer {
   destroy(): void {
     this._still.geometry.dispose();
     this._drops.geometry.dispose();
+    this._air?.destroy();
     this._paint.dispose();
     this._gl.dispose();
     this._canvas.remove();
