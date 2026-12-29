@@ -69,6 +69,12 @@ export const JEOP_EXPERIMENT: ExperimentDef = { name: 'jeop', arms: ['off', 'on'
  * name, `depthfire/on/start`). Its kill switch is `DEPTHFIRE_ON` in `carnival/depthfire/depthfire.data.ts`.
  */
 export const DEPTHFIRE_EXPERIMENT: ExperimentDef = { name: 'depthfire', arms: ['off', 'on'] };
+/**
+ * The Garden's length (docs/GARDEN_FIRST30_2026-12-29.md): five waves or three before the villain. Dealt
+ * by `armOf` only while `GARDENLEN_DEALT` is true (`carnival/gardenlen/gardenLen.data.ts`), and not in
+ * `LIVE_EXPERIMENTS`: its two names are `gardenlen/quick/start|complete`.
+ */
+export const GARDENLEN_EXPERIMENT: ExperimentDef = { name: 'gardenlen', arms: ['long', 'quick'] };
 /** The Gong lost its place in the factorial to `jeop`; it stays forceable with `?arm=gong:on`. */
 export const GONG_EXPERIMENT: ExperimentDef = { name: 'gong', arms: ['off', 'on'] };
 
@@ -121,6 +127,7 @@ export const FORCEABLE_EXPERIMENTS: readonly ExperimentDef[] = [
   V2_EXPERIMENT,
   GONG_EXPERIMENT,
   DEPTHFIRE_EXPERIMENT,
+  GARDENLEN_EXPERIMENT,
   OPENING_EXPERIMENT,
   CONTROL_EXPERIMENT,
   RETURN_EXPERIMENT,

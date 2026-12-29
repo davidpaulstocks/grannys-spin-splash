@@ -5,6 +5,9 @@ import { seenAt, type Stage, type Stand } from './dioramaRules';
 import { Builder, WHITE, hazeAt } from './stageBuilder';
 import { KIND } from './stageMaterial';
 
+/** What tells the shader that this paint is the open sky (`what.z` below 0): it takes the sky's light, no cut edge and no lean. */
+const OPEN_SKY = -1;
+
 export function sky(b: Builder, s: Stage): void {
   const z = -2.2;
   const k = seenAt(z);
@@ -14,7 +17,7 @@ export function sky(b: Builder, s: Stage): void {
   const u = (x: number): number => (SKY_BOX.x + 2 + x * (SKY_BOX.w - 4)) / ATLAS_PX;
   const v = (y: number): number => (SKY_BOX.y + 2 + y * (SKY_BOX.h - 4)) / ATLAS_PX;
   const p = (x: number, y: number, tu: number, tv: number): number =>
-    b.point([x, y, z * s.d], u(tu), v(tv), WHITE, 1, KIND.paint, 0);
+    b.point([x, y, z * s.d], u(tu), v(tv), WHITE, 1, KIND.paint, 0, OPEN_SKY);
   b.quad(p(-w, top, 0, 0), p(w, top, 1, 0), p(w, low, 1, 1), p(-w, low, 0, 1));
 }
 

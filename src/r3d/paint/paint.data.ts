@@ -1,6 +1,7 @@
 /** Every number of the painted look: the washes, the brush, the ink line and each place's light. Colours are multipliers or 0xRRGGBB as a painter sees them (sRGB). */
 
 import { COLOUR } from '../../utils/colour';
+import { lightRow } from '../light/lightRules';
 
 /** The kill switch: false draws the flat two-step toon as before. */
 export const R3D_PAINT_ON = true;
@@ -219,8 +220,6 @@ const GARDEN: PlaceLight = {
   inkDeep: 0x231f45,
 };
 
-/** One row a place; a place with none has the Garden's. */
-const LIGHTS: Readonly<Record<string, PlaceLight>> = { garden: GARDEN };
-
+/** The light of `placeId`: its row's (`light/lightRows.data.ts`), or this plain Garden's with the rows switched off. */
 export const lightOf = (placeId: string | undefined): PlaceLight =>
-  (placeId !== undefined && Object.hasOwn(LIGHTS, placeId) ? LIGHTS[placeId] : undefined) ?? GARDEN;
+  lightRow(placeId)?.near ?? GARDEN;

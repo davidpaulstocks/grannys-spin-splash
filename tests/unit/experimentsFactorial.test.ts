@@ -32,6 +32,7 @@ import {
   depthFireStarted,
   resetDepthFireArm,
 } from '../../src/scenes/carnival/depthfire/depthFireArm';
+import { gardenLenMark, resetGardenLen } from '../../src/scenes/carnival/gardenlen/gardenLen';
 import { FEAT_IDS, featUsed, resetFeatFunnel } from '../../src/systems/funnelFeat';
 
 /** Every jeopardy event name there is (13), for the budget count. */
@@ -67,6 +68,14 @@ function depthFunnelCalls(): void {
   measure('error', 'frame', 'Error');
 }
 
+/** The Garden's length arm (2), as it is while dealt. */
+function gardenLenCalls(): void {
+  resetGardenLen('quick');
+  gardenLenMark('garden', 'start', true);
+  gardenLenMark('garden', 'complete', true);
+  resetGardenLen();
+}
+
 /** Depth firing's one event name. */
 function depthFireFunnelCalls(): void {
   resetDepthFireArm();
@@ -80,7 +89,7 @@ function rushFunnelCalls(): void {
   frush.rushHit();
 }
 
-/** HOLD's names (12) and the session facts (7: orientation, device, sound), all of them by hand for the facts. */
+/** HOLD's names (10) and the session facts (7: orientation, device, sound), all of them by hand for the facts. */
 function holdFunnelCalls(): void {
   fh.resetHoldFunnel();
   for (const arm of ['on', 'off'] as const)
@@ -229,6 +238,7 @@ describe('the event names', () => {
     fc.carnivalEnded('garden', true);
     depthFireFunnelCalls();
     depthFunnelCalls();
+    gardenLenCalls();
     // The factors' own arms (`exp/...`) are sent only where something is dealt, never in a plain build.
     const plain = new Set(
       (measure.mock.calls as string[][])

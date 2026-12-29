@@ -4,6 +4,7 @@ import { DirectionalLight, PerspectiveCamera, Scene, SRGBColorSpace, WebGLRender
 
 import { LOW_POWER } from '../config';
 import { LAYER, LENS, TOON } from './r3d.data';
+import { tierNow } from './quality/tierNow';
 import { deviceSays, sharpWanted } from './sharpness';
 import { warmUp } from './warmUp';
 
@@ -16,7 +17,7 @@ export class R3dLayer {
   private readonly _watch: ResizeObserver | null;
   private _box = '';
   /** Full pixels and smoothed edges; a slow device gives the pixels up (`soften`). */
-  private _sharp = sharpWanted(LOW_POWER, deviceSays());
+  private _sharp = tierNow() === 'full' && sharpWanted(LOW_POWER, deviceSays());
 
   constructor(
     private readonly _under: HTMLCanvasElement,

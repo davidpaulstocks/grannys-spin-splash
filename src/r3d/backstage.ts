@@ -26,6 +26,7 @@ import { loadModelFor } from './models/loadModel';
 import { lightPlace, painted } from './paint/paintUniforms';
 import { MID, eyeDistance } from './project';
 import { R3dLayer } from './R3dLayer';
+import { tierNow } from './quality/tierNow';
 import { deviceSays, sharpWanted } from './sharpness';
 
 export interface Wanted {
@@ -70,7 +71,7 @@ async function launcherReady(game: Phaser.Game, w: Wanted): Promise<void> {
 
 async function stageReady(game: Phaser.Game): Promise<void> {
   const art = await stageArt();
-  const sharp = sharpWanted(LOW_POWER, deviceSays());
+  const sharp = tierNow() === 'full' && sharpWanted(LOW_POWER, deviceSays());
   const bodies = sharp && creaturesAsked();
   const layer = new StageLayer(game.canvas, art, sharp, () => undefined, bodies);
   await breathe();

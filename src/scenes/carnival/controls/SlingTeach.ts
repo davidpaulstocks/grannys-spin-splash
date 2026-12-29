@@ -14,11 +14,13 @@ import { bottomSafeBand } from '../bottomsafe/bottomSafe';
 import { view } from '../../../utils/view';
 import type { CarnivalFire } from '../CarnivalFire';
 import type { CarnivalState } from '../carnivalState';
+import { lessonHand, lessonHurry, lessonPull } from '../first30/first30State';
 import { CTL } from './controls.data';
 import { PreviewLine } from './PreviewLine';
 import { SlingBand } from './SlingBand';
 import {
   fingerAt,
+  TEACH,
   shouldTeach,
   teachFrame,
   teachGeometry,
@@ -127,6 +129,8 @@ export class SlingTeach {
   private _target(): { x: number; y: number } | null {
     const lit = this._fire.host.cageTarget?.();
     if (lit) return { x: lit.x, y: lit.y };
+    const lesson = lessonHand();
+    if (lesson) return lesson;
     const m = this._fire.host.muzzle();
     let best: { x: number; y: number } | null = null;
     let bestScore = Infinity;
@@ -150,7 +154,7 @@ export class SlingTeach {
       !this._state.coldOpenHolds &&
       shouldTeach({
         shots: this._fire.shots,
-        idleMs: this._idle,
+        idleMs: this._idle * lessonHurry(),
         pressing: this._pressing,
         cageWaiting: !!this._fire.host.cageTarget?.(),
         reminders: this._reminders,
@@ -170,6 +174,7 @@ export class SlingTeach {
       this._fire.host.muzzle(),
       this._target(),
       view.bottom - bottomSafeBand(),
+      lessonPull(TEACH.pullPx),
     );
     this._draw(f);
   }

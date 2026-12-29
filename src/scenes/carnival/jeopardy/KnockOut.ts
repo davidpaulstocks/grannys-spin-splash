@@ -41,6 +41,8 @@ export interface KnockOutHooks {
   onRevive(): void;
   /** Plays the rewarded video: true only when one was shown. */
   askAd(): Promise<boolean>;
+  /** No card this time: the splat goes straight on to the retry. */
+  instant(): boolean;
   /** Whether the rewarded revive may be offered now. */
   adOffered(): boolean;
 }
@@ -78,7 +80,10 @@ export class KnockOut {
   update(dtMs: number): void {
     const before = this._s.phase;
     const outcome = koTick(this._s, dtMs);
-    if (before === 'splat' && this._s.phase === 'card') this._showCard();
+    if (before === 'splat' && this._s.phase === 'card') {
+      if (this._hooks.instant()) return this._retry();
+      this._showCard();
+    }
     if (outcome === 'retry') this._retry();
   }
 

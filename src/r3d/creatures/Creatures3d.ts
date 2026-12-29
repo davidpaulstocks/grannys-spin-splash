@@ -13,6 +13,7 @@ import type { TargetField } from '../../scenes/carnival/TargetField';
 import { bodyLook } from '../../scenes/carnival/depth/depthRules';
 import { view } from '../../utils/view';
 import { MID } from '../project';
+import { cutoutWobble } from '../theatre/paperRules';
 import type { Rgb } from './cast.data';
 import { gather, type Actor, type Img } from './castList';
 import type { CreatureBatch } from './CreatureBatch';
@@ -167,7 +168,16 @@ export class Creatures3d {
     }
   }
 
-  private _lay(img: Img, eye: Eye, slot: Slot, x: number, y: number, grow: number, shade?: Rgb) {
+  private _lay(
+    img: Img,
+    eye: Eye,
+    slot: Slot,
+    x: number,
+    y: number,
+    grow: number,
+    shade?: Rgb,
+    lean = 0,
+  ) {
     const [px, py] = [x - MID.x, MID.y - y];
     // The stage's lit copy of the picture, when there is one.
     const lit = `${img.texture.key}__vol`;
@@ -180,7 +190,7 @@ export class Creatures3d {
         z: slot.z,
         wide: img.displayWidth * grow * slot.k,
         tall: img.displayHeight * grow * slot.k,
-        rotation: img.rotation,
+        rotation: img.rotation + lean,
         ...(shade && { shade }),
       },
       frame,
@@ -195,10 +205,11 @@ export class Creatures3d {
     const b = this._batchOf(a);
     const look =
       a.lively && !a.flung ? bodyLook(l.vx, l.vy, l.ageS, l.phase) : { sx: 1, sy: 1, rot: 0 };
+    const rock = cutoutWobble(a.squash, l.flungS);
     if (!b || !body) {
       if (!a.target) return false;
       const grow = (a.size / a.target.size) * shy;
-      this._lay(img, eye, slot, a.x + e.dx, a.y + e.dy, grow, shaded([1, 1, 1], e.crowd));
+      this._lay(img, eye, slot, a.x + e.dx, a.y + e.dy, grow, shaded([1, 1, 1], e.crowd), rock);
       return true;
     }
     const p = poseFor(b.kind, poseIn(a, l, aim), l.yaw, body.face);
@@ -214,7 +225,7 @@ export class Creatures3d {
       deep: Math.min(wide, tall) * p.deep,
       yaw: p.yaw,
       pitch: p.pitch,
-      roll: p.roll - img.rotation - look.rot,
+      roll: p.roll - img.rotation - look.rot - rock,
       swing: p.swing,
       face: body.face,
       solid: img.alpha,

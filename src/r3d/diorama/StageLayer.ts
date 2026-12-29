@@ -3,7 +3,9 @@
 import { BufferAttribute, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import type { ShaderMaterial } from 'three';
 
-import { ACTORS, STAGE_LAYER } from './diorama.data';
+import { stageLight } from '../light/lightRules';
+import { paperFor } from '../theatre/paperRules';
+import { ACTORS, DIORAMA_PLACE, STAGE_LAYER } from './diorama.data';
 import { MOTION } from './props.data';
 import type { Stage } from './dioramaRules';
 import type { StageArt } from './stageArt';
@@ -42,7 +44,7 @@ export class StageLayer {
     });
     this._gl.setClearColor(0xbfe6f5, 1);
     this._canvas.addEventListener('webglcontextlost', () => this.onLost());
-    this._paint = stageMaterial(_art.atlas, _art.grass, _art.props);
+    this._paint = stageMaterial(_art.atlas, _art.grass, _art.props, stageLight(DIORAMA_PLACE));
     this._still = new Mesh(undefined, this._paint);
     const b = new Builder();
     for (let i = 0; i < ACTORS.max; i++) blob(b, [0, 0, 0], 0, 0, 0);
@@ -71,6 +73,9 @@ export class StageLayer {
     const u = this._paint.uniforms;
     // The wind's reach, and the field the specks and leaves wrap round (all as seen on the play plane).
     u.uAmp = { value: MOTION.windShare * s.height };
+    const paper = paperFor(this._sharp, s.height);
+    u.uRim = { value: paper.rim };
+    u.uSway = { value: paper.sway };
     u.uBox = { value: [s.floorY, s.height * 0.9, (s.width / 2) * 1.1, s.d] };
     return (this._still.geometry.getIndex()?.count ?? 0) / 3;
   }

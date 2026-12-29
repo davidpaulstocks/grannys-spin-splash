@@ -97,12 +97,17 @@ export interface TeachGeometry {
 }
 
 /** Where the finger goes down and drags to, so the water flies at `target` (or straight up with none), all inside the view. */
-export function teachGeometry(muzzle: Pt, target: Pt | null, bottom: number): TeachGeometry {
+export function teachGeometry(
+  muzzle: Pt,
+  target: Pt | null,
+  bottom: number,
+  pullPx: number = TEACH.pullPx,
+): TeachGeometry {
   const angle = target ? Math.atan2(target.y - muzzle.y, target.x - muzzle.x) : -Math.PI / 2;
   const dx = Math.cos(angle);
   const dy = Math.sin(angle);
   let anchor = { x: muzzle.x, y: muzzle.y - TEACH.anchorAboveMuzzlePx };
-  let end = { x: anchor.x - dx * TEACH.pullPx, y: anchor.y - dy * TEACH.pullPx };
+  let end = { x: anchor.x - dx * pullPx, y: anchor.y - dy * pullPx };
   const limit = bottom - TEACH.floorPx;
   if (end.y > limit) {
     const up = end.y - limit;

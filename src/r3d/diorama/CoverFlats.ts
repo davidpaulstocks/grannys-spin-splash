@@ -3,10 +3,14 @@
 import Phaser from 'phaser';
 
 import { audioBus } from '../../audio/AudioBus';
+import { gardenRustle } from '../../audio/garden/rustleSound';
 import { BAKED_SCALE, bakeGraphics } from '../../utils/bake';
 import { loadPictures } from '../../utils/onDemandArt';
 import { view } from '../../utils/view';
+import { mulTint, stageLight } from '../light/lightRules';
 import { MID } from '../project';
+import { DIORAMA_PLACE } from './diorama.data';
+import { noteCovers } from './coverSpots';
 import { COVER_ART, COVER_DEPTH, COVER_PICS, RUSTLE, type CoverId } from './occluder.data';
 import type { Cover } from './occluderRules';
 
@@ -55,6 +59,7 @@ export class CoverFlats {
       const [x, y, w, h] = COVER_PICS[id].box;
       if (!tex.has(id)) tex.add(id, 0, x, y, w, h);
       const img = s.add.image(0, 0, KEY, id).setOrigin(0.5, 1).setDepth(COVER_DEPTH).setAlpha(0);
+      img.setTint(mulTint(stageLight(DIORAMA_PLACE).sun));
       s.tweens.add({ targets: img, alpha: 1, duration: 260 });
       this._flats.push({ img, id, ms: RUSTLE.ms, force: 0 });
     }
@@ -69,7 +74,7 @@ export class CoverFlats {
   }
 
   step(covers: readonly Cover[], dt: number): void {
-    this._at = covers;
+    noteCovers((this._at = covers));
     this._clock += dt;
     for (const f of this._flats) {
       const c = covers.find((o) => o.id === f.id);
@@ -122,11 +127,13 @@ export class CoverFlats {
       l.spin = (Math.random() - 0.5) * 12;
       l.ms = RUSTLE.lifeMs * (0.7 + Math.random() * 0.3);
     }
-    swish(force, (c.x / view.width) * 1.6);
+    const pan = (c.x / view.width) * 1.6;
+    if (!gardenRustle(id, force, pan)) swish(force, pan);
   }
 
   destroy(): void {
     this._over = true;
+    noteCovers([]);
     for (const f of this._flats) f.img.destroy();
     for (const l of this._leaves) l.img.destroy();
     this._flats = [];

@@ -14,6 +14,7 @@ import { setDebugHook } from '../../utils/debugHook';
 import { view } from '../../utils/view';
 import { dollyNow, seenBy } from '../CamRig';
 import { MID, eyeDistance } from '../project';
+import { keepTier, probe, tierNow } from '../quality/tierNow';
 import { LAYER } from '../r3d.data';
 import { R3dPerf, SlowWatch } from '../r3dPerf';
 import { deviceSays, sharpWanted } from '../sharpness';
@@ -69,7 +70,7 @@ export class DioramaHost {
     stageArt().then(
       (a) => {
         if (this._over) return;
-        const sharp = sharpWanted(LOW_POWER, deviceSays());
+        const sharp = tierNow() === 'full' && sharpWanted(LOW_POWER, deviceSays());
         // A weak phone keeps the stickers: bodies would cost it more than it has.
         const bodies = sharp && creaturesAsked();
         const layer = new StageLayer(_scene.game.canvas, a, sharp, () => undefined, bodies);
@@ -154,12 +155,22 @@ export class DioramaHost {
       return this._leave('error');
     }
     this.perf.frame(performance.now() - t0);
-    if (!this.perf.watch.frame(this._scene.game.loop.rawDelta)) return;
-    if (this.perf.watch.crawling) return this._leave('slow');
-    if (this._unstand('slow')) return this._watch();
-    if (!layer.soften()) return this._leave('slow');
+    const slow = this.perf.watch.frame(this._scene.game.loop.rawDelta);
+    // The first window is the probe: it goes straight to the picture this device can carry.
+    const said = this.perf.watch.fps > 0 ? probe(this.perf.watch.fps) : null;
+    if (!slow) return;
+    if (this.perf.watch.crawling || said === 'flat') return this._tooSlow();
+    const stood = this._unstand('slow');
+    if (stood && said !== 'reduced') return this._watch();
+    if (!layer.soften() && !stood) return this._tooSlow();
+    keepTier('reduced');
     this._shape = '';
     this._watch();
+  }
+
+  private _tooSlow(): void {
+    keepTier('flat');
+    this._leave('slow');
   }
 
   private _frame(layer: StageLayer, dt: number): void {

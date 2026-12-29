@@ -2,6 +2,7 @@
 
 import { MAP_PLACES } from '../../../entities/world/mapPlaces.data';
 import { WAVES_PER_ROUND } from '../carnival.data';
+import { quickPace } from '../gardenlen/gardenLen';
 import {
   MIDDLE_PACE,
   MIDDLE_WORLDS,
@@ -12,6 +13,8 @@ import {
 
 /** The round shape of `placeId` (an unknown place plays the plain five waves). */
 export function paceFor(placeId: string): PlacePace {
+  const quick = quickPace(placeId);
+  if (quick) return quick;
   const i = MAP_PLACES.findIndex((p) => p.id === placeId);
   if (i < 0) return PLAIN_PACE;
   const opening = OPENING_PACES[i];

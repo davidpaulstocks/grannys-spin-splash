@@ -8,8 +8,9 @@
 import * as poki from '../../../poki';
 import type { HoldArm } from './holdRules';
 
-export const HOLD_EVENTS = ['dive', 'hit', 'ko', 'again'] as const;
-export type HoldEvent = (typeof HOLD_EVENTS)[number];
+export const HOLD_EVENTS = ['dive', 'hit'] as const;
+/** `ko` (every knock-out is `jeop/ko-...` already) and `again` made room for `gardenlen/quick/start|complete`: still said, never sent. */
+export type HoldEvent = (typeof HOLD_EVENTS)[number] | 'ko' | 'again';
 
 const sent = new Set<string>();
 
@@ -26,7 +27,7 @@ export function holdAlive(arm: HoldArm, seconds: number): void {
 }
 
 export function holdEvent(what: HoldEvent): void {
-  once('hold', what);
+  if ((HOLD_EVENTS as readonly HoldEvent[]).includes(what)) once('hold', what);
 }
 
 /** Forgets what was sent (tests). */

@@ -1,6 +1,7 @@
 /** Whether the diorama plays: `?diorama=1` where test links work, in its one place (pure over its inputs, unit-tested). */
 
 import { TEST_LINKS_ENABLED, pageSearch } from '../../systems/testSave';
+import { tierNow } from '../quality/tierNow';
 import { DIORAMA_ON, DIORAMA_PLACE } from './diorama.data';
 
 const PARAM = 'diorama';
@@ -21,7 +22,9 @@ export const stageShown = { share: 0, still: false };
 
 /** Whether this scene gets the stage. */
 export function dioramaWanted(placeId: string | undefined, asked = dioramaAsked()): boolean {
-  return asked && gone === '' && (placeId ?? DIORAMA_PLACE) === DIORAMA_PLACE;
+  return (
+    asked && gone === '' && tierNow() !== 'flat' && (placeId ?? DIORAMA_PLACE) === DIORAMA_PLACE
+  );
 }
 
 /** Takes it away for the session (too slow, broken, no WebGL 2). */

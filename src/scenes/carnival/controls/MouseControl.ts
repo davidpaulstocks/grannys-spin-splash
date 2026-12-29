@@ -29,6 +29,7 @@ import { AutoFire } from './AutoFire';
 import { DesktopHelp } from './DesktopHelp';
 import { automaticShot } from '../carnivalPlay';
 import { clickAllowed } from './autoFireRules';
+import { lessonClick } from '../first30/first30State';
 import { CTL } from './controls.data';
 import { PressSplit } from './PressSplit';
 import type { Scheme } from './schemeTypes';
@@ -156,6 +157,7 @@ export class MouseControl implements Scheme {
     this._last = this._scene.time.now;
     if (lp.locks.length > 0) this._line.fired();
     this._auto.thrown();
+    lessonClick(at);
     // The same bombs the sling would send: a burst's after their gaps, a volley's each to its ring.
     const how = { forgiving, size, shot: LOB, burstPower };
     const release = (): void =>
