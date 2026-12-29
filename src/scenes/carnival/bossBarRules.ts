@@ -21,6 +21,10 @@ export const BOSS_NAME_GAP_PX = 6;
 export const BOSS_BAR_TOP_PX = 128;
 /** Outline around the bar, px each side. */
 export const BOSS_BAR_RIM_PX = 5;
+/** The outline of the name, px: thick, so it reads over a fence, a sky or a tree. */
+export const BOSS_NAME_STROKE_PX = 10;
+/** Upright, the full HUD's bar starts this much further right, so the villain's chest over its end is clear of the padlock row. */
+const CHEST_CLEAR_PX = 22;
 /** Height the name text takes, px (displayM). */
 export const BOSS_NAME_H = 38;
 /** Widest the name is drawn, px: a longer one is shrunk to fit (`CarnivalHud`). */
@@ -95,7 +99,9 @@ export function bossBarLayout(
 ): BossBarLayout {
   if (hudLean()) return slimBar(left, right, top, portrait);
   // Upright the bar keeps right of the cage's column; sideways it is centred.
-  const spanLeft = portrait ? left + HUD.sidePx + HUD.cage.columnPx + HUD.bossGapPx : left;
+  const spanLeft = portrait
+    ? left + HUD.sidePx + HUD.cage.columnPx + HUD.bossGapPx + CHEST_CLEAR_PX
+    : left;
   const spanRight = portrait ? right - HUD.sidePx : right;
   const side = portrait ? 0 : BOSS_BAR_SIDE_PX;
   const width = Math.min(BOSS_BAR_MAX_W, spanRight - spanLeft - side * 2);

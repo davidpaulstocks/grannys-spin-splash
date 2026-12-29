@@ -15,7 +15,7 @@ import { view } from '../../utils/view';
 import { ART } from './carnivalArt';
 import { bakeCarnivalCoins } from './coins/carnCoinArt';
 import { bakeBossFrame } from './bossBarArt';
-import { BOSS_BAR_H, BOSS_NAME_H, bossBarLayout } from './bossBarRules';
+import { BOSS_BAR_H, BOSS_NAME_H, BOSS_NAME_STROKE_PX, bossBarLayout } from './bossBarRules';
 import { BossBarTrail } from './BossBarTrail';
 import { WAVES_PER_ROUND } from './carnival.data';
 import { BannerQueue, bannerRank, type BannerAsk } from './words/bannerRules';
@@ -122,6 +122,7 @@ export class CarnivalHud {
     this._bossTrail = new BossBarTrail(scene);
     this._bossName = scene.add
       .text(cx, 0, '', textStyle('displayM', '#F5F2E8', '#1F2138'))
+      .setStroke('#1F2138', BOSS_NAME_STROKE_PX)
       .setOrigin(0.5)
       .setDepth(DEPTH)
       .setVisible(false);
