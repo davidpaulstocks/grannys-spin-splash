@@ -108,6 +108,10 @@ export class VoiceBudget {
 export class LandingQueue {
   private _q: { u: number; at: number }[] = [];
 
+  clear(): void {
+    this._q = [];
+  }
+
   /** A throw whose bomb will land at audio-clock second `at`, depth `u`. */
   push(u: number, at: number): void {
     this._q.push({ u: clamp01(u), at });

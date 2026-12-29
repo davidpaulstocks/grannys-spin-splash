@@ -7,7 +7,7 @@
  */
 
 import { LOW_POWER } from '../../config';
-import { pageSearch } from '../../systems/testSave';
+import { pageSearch, TEST_LINKS_ENABLED } from '../../systems/testSave';
 import { audioBus } from '../AudioBus';
 import { HIT_BUS } from '../hits/hitVoices.data';
 import { AmbienceBed } from './AmbienceBed';
@@ -78,6 +78,7 @@ class GardenSound {
     this._on = true;
     this._hits = 0;
     this._budget.reset();
+    this._landings.clear();
     const g = this._graphFor();
     if (!g) return;
     this._bed = new AmbienceBed(g.ctx, audioBus.bus(GARDEN_BUS) ?? g.oneShots);
@@ -188,3 +189,11 @@ class GardenSound {
 }
 
 export const gardenSound = new GardenSound();
+
+declare global {
+  interface Window {
+    /** Test builds only: the Garden's sound, for the level checks and QA. */
+    __gardenSound?: GardenSound;
+  }
+}
+if (TEST_LINKS_ENABLED && typeof window !== 'undefined') window.__gardenSound = gardenSound;

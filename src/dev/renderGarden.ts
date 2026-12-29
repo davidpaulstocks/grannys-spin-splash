@@ -28,6 +28,8 @@ export interface GardenReading {
   readonly peak: number;
   readonly rms: number;
   readonly peakDbfs: number;
+  /** Seconds in at which the loudest sample falls. */
+  readonly peakAtS: number;
 }
 
 interface BusInternals {
@@ -36,7 +38,7 @@ interface BusInternals {
   _buses: Map<string, GainNode>;
 }
 
-/** Runs `go` with the shared audio bus pointed at a fresh offline context, renders `seconds`, and returns the samples. */
+/** Runs `go` (building and scheduling synchronously) with the shared audio bus pointed at a fresh offline context, then renders `seconds` and returns the samples. */
 async function withOffline(
   seconds: number,
   go: (ctx: OfflineAudioContext) => void,
@@ -52,19 +54,27 @@ async function withOffline(
   bus._buses = new Map();
   try {
     go(ctx);
-    const out = await ctx.startRendering();
-    return out.getChannelData(0).slice();
   } finally {
+    // Put the real bus back before the (asynchronous) render: a running game must not write into this context.
     gardenSound.stop();
     bus._ctx = was.c;
     bus._master = was.m;
     bus._buses = was.b;
   }
+  const out = await ctx.startRendering();
+  return out.getChannelData(0).slice();
 }
 
 const read = (name: string, d: Float32Array): GardenReading => {
   const peak = peakOf(d);
-  return { name, peak: round(peak), rms: round(rmsOf(d)), peakDbfs: dbfs(peak) };
+  const at = d.findIndex((v) => Math.abs(v) >= peak);
+  return {
+    name,
+    peak: round(peak),
+    rms: round(rmsOf(d)),
+    peakDbfs: dbfs(peak),
+    peakAtS: round(at / RATE),
+  };
 };
 
 /** The ambience alone: its peak is the number that must sit 30 dB under the band. */
