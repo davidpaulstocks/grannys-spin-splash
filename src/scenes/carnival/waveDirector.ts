@@ -12,7 +12,8 @@ import { WaveFlow, type FlowEvent } from './waves/WaveFlow';
 import { nextThemeFor, themeFor, themedSpeed } from './waves/waveRules';
 import { paceQuota, paceSetup } from './waves/paceSetup';
 import { lastSlot, nextSlot, waveAt } from './waves/placePace';
-import { BOSS_APPROACH, type WaveTheme } from './waves/waveThemes.data';
+import type { WaveTheme } from './waves/waveThemes.data';
+import { BarFullGate } from './barfull/BarFullGate';
 import { flowBeats } from './verb/simpleRules';
 import { simpleOn } from './verb/verbArms';
 import { bossFillers, roomNow, singerSlots } from './waves/crowdRules';
@@ -25,7 +26,7 @@ export { drawDef, eligible, familyPool, waveSpec };
 export type { WaveSpec, WaveStage };
 
 export interface DirectorView {
-  /** Live non-instrument, non-boss, non-projectile targets. */
+  /** Live targets (no instruments, boss or projectiles). */
   readonly alive: number;
   readonly instrumentsAlive: number;
   /** Instruments with no blocker on them (blockers need one). */
@@ -38,9 +39,9 @@ export interface DirectorOut {
   readonly spawns: readonly string[];
   /** Set on the frame a wave begins. */
   readonly newWave: number | null;
-  /** True once, when the waves are over and the boss should come. */
+  /** True once, when the boss should come. */
   readonly startBoss: boolean;
-  /** The beats that began this step (the wave's intro, run, clear, breather, tease). */
+  /** The beats that began this step. */
   readonly events?: readonly DirectorEvent[];
   /** How the run ended, with the 'clear' event. */
   readonly clearReason?: 'quota' | 'time';
@@ -58,7 +59,7 @@ export class WaveDirector {
   private _instClock = INSTRUMENT_RESPAWN_MS;
   private _runMs = 0;
   private _bossSent = false;
-  /** Each wave's feature (a set piece or the world's big moment), dealt once at its moment. */
+  /** Each wave's feature (a set piece or big moment), dealt once. */
   private readonly _feed = new FeatureFeed();
   private _fillerClock = 0;
   private _calmMs = 0;
@@ -66,8 +67,9 @@ export class WaveDirector {
   /** Set by `jumpTo`: the only defs thrown until the wave changes. */
   private _family: readonly string[] | null = null;
   private _jumpBurst = 0;
-  /** The tempo lock's pace: spawn gaps are divided by it (1 leaves them as authored). */
+  /** The tempo lock's pace: spawn gaps are divided by it. */
   private _pace = 1;
+  private readonly _gate = new BarFullGate();
 
   constructor(
     private readonly _rng: Rng,
@@ -93,12 +95,9 @@ export class WaveDirector {
     };
   }
 
-  /**
-   * The boss is on its way or out: the last wave is clearing out, the wall is going quiet for it, or it is here. Whatever
-   * else throws things (the extras, the rails, the gong) holds off while this is true.
-   */
+  /** The boss is on its way or out (last wave clearing, the bar full, the calm, or here): the extras, rails and gong hold off. */
   get approaching(): boolean {
-    if (this.phase === 'calm' || this.phase === 'boss') return true;
+    if (this.phase === 'calm' || this.phase === 'boss' || this._gate.draining) return true;
     return (
       this.phase === 'waves' &&
       this._flow.setup.lastWave &&
@@ -138,6 +137,13 @@ export class WaveDirector {
     if (this.phase === 'results') return { spawns, newWave, startBoss };
 
     if (this.phase === 'waves') {
+      const g = this._gate.step(dtMs, view.alive);
+      if (g === 'drain') return { spawns, newWave, startBoss };
+      if (g === 'calm') {
+        this.phase = 'calm';
+        this._calmMs = this._emptyMs = 0;
+        return { spawns, newWave, startBoss, events: ['calm'] };
+      }
       const spec = this.spec;
       const cap = Math.min(spec.maxAlive, this._feed.cap(this._flow.runMs));
       const room = Math.min(cap - view.alive, roomNow());
@@ -166,10 +172,9 @@ export class WaveDirector {
         }
       }
     } else if (this.phase === 'calm') {
-      // The culmination: nothing is thrown; the boss comes once the wall has stood empty for a beat.
       this._calmMs += dtMs;
       this._emptyMs = view.alive === 0 ? this._emptyMs + dtMs : 0;
-      if (this._emptyMs >= BOSS_APPROACH.calmMs || this._calmMs >= BOSS_APPROACH.maxMs) {
+      if (this._gate.bossDue(this._calmMs, this._emptyMs)) {
         this.phase = 'boss';
         startBoss = !this._bossSent;
         this._bossSent = true;
@@ -207,7 +212,6 @@ export class WaveDirector {
     this._restart();
   }
 
-  /** The family the wave is switched to, or null. */
   get family(): readonly string[] | null {
     return this._family;
   }
@@ -255,6 +259,7 @@ export class WaveDirector {
     this._family = null;
     this._jumpBurst = this._fillerClock = 0;
     this.phase = 'waves';
+    this._gate.reset();
     this._flow = this._newFlow();
   }
 
