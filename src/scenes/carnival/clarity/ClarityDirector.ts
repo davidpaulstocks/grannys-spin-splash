@@ -69,7 +69,9 @@ export class ClarityDirector {
 
   /** What the water can reach. */
   things(): Hittable[] {
-    return this.runner?.inPlay ? [this.runner.hit] : [];
+    const out: Hittable[] = this.runner?.inPlay ? [this.runner.hit] : [];
+    if (this.ledge?.inPlay) out.push(this.ledge.hit);
+    return out;
   }
 
   /** Before the world moves this frame. */
@@ -155,7 +157,7 @@ export class ClarityDirector {
       if (n.open && n.inRound >= LEDGE.fromWave) this.putChest();
       return;
     }
-    this.ledge.update(dt, this.watch.coming, n.open);
+    this.ledge.update(dt, this.watch.coming, n.open || (n.playing && clear('chest')));
     if (this.ledge.done) emptied.add(this._place);
   }
 

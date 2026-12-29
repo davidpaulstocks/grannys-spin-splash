@@ -149,3 +149,39 @@ export function goldChestKey(scene: Phaser.Scene, from: string, gold: number): s
   t.refresh();
   return key;
 }
+
+/** The small gold arrow over the target chest (pointing down), and the dot of a hit counter. */
+export const ARROW = { w: 40, h: 44 } as const;
+export function arrowKey(scene: Phaser.Scene): string {
+  const key = 'clarity_chest_arrow';
+  bakeGraphics(scene, key, ARROW.h / 2 + 4, (g) => {
+    g.fillStyle(COLOUR.ink).fillTriangle(
+      -ARROW.w / 2 - 3,
+      -12,
+      ARROW.w / 2 + 3,
+      -12,
+      0,
+      ARROW.h / 2 + 4,
+    );
+    g.fillStyle(COLOUR.ink).fillRoundedRect(-9, -ARROW.h / 2 - 3, 18, 22, 4);
+    g.fillStyle(COLOUR.sunnyGold).fillTriangle(
+      -ARROW.w / 2 + 3,
+      -9,
+      ARROW.w / 2 - 3,
+      -9,
+      0,
+      ARROW.h / 2 - 3,
+    );
+    g.fillStyle(COLOUR.sunnyGold).fillRoundedRect(-6, -ARROW.h / 2, 12, 18, 3);
+  });
+  return key;
+}
+export function pipKey(scene: Phaser.Scene): string {
+  const key = 'clarity_chest_pip';
+  bakeGraphics(scene, key, 12, (g) => {
+    g.fillStyle(COLOUR.ink).fillCircle(0, 0, 11);
+    g.fillStyle(COLOUR.sunnyGold).fillCircle(0, 0, 8);
+    g.fillStyle(0xffffff, 0.6).fillCircle(-2.5, -2.5, 3);
+  });
+  return key;
+}

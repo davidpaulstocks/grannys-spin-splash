@@ -5,7 +5,9 @@
  * lock and stops no bomb. Once in a place.
  */
 
-import type Phaser from 'phaser';
+import Phaser from 'phaser';
+
+import type { Hittable } from '../controls/fire.types';
 
 import { BAKED_SCALE } from '../../../utils/bake';
 import { COLOUR, COLOUR_HEX } from '../../../utils/colour';
@@ -20,10 +22,13 @@ import { playBottom } from '../playArea';
 import { PURSE_ART } from '../purse/purseArt.data';
 import type { ScenePieces } from '../sceneHosts';
 import { LEDGE as L } from './clarity.data';
+import { clear } from './clarityFlag';
 import type { Incoming } from './flightWatch';
 import { putInWorld, takeFromWorld } from './inWorld';
-import { goldChestKey, SHELF, shelfKey } from './propArt';
-import { knock, tumble } from './propRules';
+import { arrowKey, goldChestKey, pipKey, rimKey, SHELF, shelfKey } from './propArt';
+import { chestGlow, chestReady, crack, knock, tumble } from './propRules';
+
+const CHEST_ID = -73_012;
 
 type Stage = 'up' | 'fall' | 'rattle' | 'open' | 'gone';
 /** Over the creatures once it is open. */
@@ -40,6 +45,14 @@ export class LedgeChest {
   /** Where it stood on the shelf when it was knocked. */
   private _from = 0;
   paid = 0;
+  /** The target chest (`?chest=0`: the old one): what the water can aim at and hit, while it stands ready. */
+  readonly hit: Hittable;
+  private readonly _target = clear('chest');
+  private readonly _glow: Phaser.GameObjects.Image | null = null;
+  private readonly _arrow: Phaser.GameObjects.Image | null = null;
+  private readonly _pips: Phaser.GameObjects.Image[] = [];
+  private _hits = 0;
+  private _stageOpen = false;
 
   constructor(
     private readonly _p: () => ScenePieces,
@@ -53,7 +66,33 @@ export class LedgeChest {
     putInWorld(this._shelf, this._chest);
     for (const o of [this._shelf, this._chest]) o.setAlpha(0);
     scene.tweens.add({ targets: [this._shelf, this._chest], alpha: 1, duration: 260 });
+    this.hit = {
+      id: CHEST_ID,
+      kind: 'prop',
+      x: 0,
+      y: 0,
+      r: 0,
+      ref: { hitAt: (x: number, y: number) => this._struck(x, y) },
+    };
+    if (this._target) {
+      this._glow = scene.add
+        .image(0, 0, rimKey(scene))
+        .setDepth(L.depth - 0.05)
+        .setTint(COLOUR.sunnyGold)
+        .setBlendMode(Phaser.BlendModes.ADD);
+      this._arrow = scene.add.image(0, 0, arrowKey(scene)).setDepth(L.depth + 0.2);
+      for (let i = 0; i < L.hits; i++)
+        this._pips.push(scene.add.image(0, 0, pipKey(scene)).setDepth(L.depth + 0.2));
+      // The glow goes under the chest and shelf (drawn in the order they were put in the world).
+      takeFromWorld(this._shelf, this._chest);
+      putInWorld(this._glow, this._shelf, this._chest, this._arrow, ...this._pips);
+    }
     this._stand();
+  }
+
+  /** Something the water can aim at now: only the target chest, only while it stands ready. */
+  get inPlay(): boolean {
+    return this._target && chestReady(this._stage, this._chest.alpha, this._stageOpen);
   }
 
   get stage(): Stage {
@@ -70,7 +109,13 @@ export class LedgeChest {
 
   /** The middle of the chest on its shelf, px. */
   middle(): { x: number; y: number } {
-    const at = view.portrait ? L.at.tall : L.at.wide;
+    const at = this._target
+      ? view.portrait
+        ? L.open.tall
+        : L.open.wide
+      : view.portrait
+        ? L.at.tall
+        : L.at.wide;
     return {
       x: view.left + view.width * at.x,
       y: view.top + view.height * at.y - this._h / 2,
@@ -80,8 +125,9 @@ export class LedgeChest {
   /** `open`: it may be knocked down now. */
   update(dt: number, coming: readonly Incoming[], open: boolean): void {
     this._ms += dt;
+    this._stageOpen = open;
     if (this._stage === 'up') {
-      if (open) this._touched(coming);
+      if (open && !this._target) this._touched(coming);
       this._shakeMs = Math.max(0, this._shakeMs - dt);
       this._stand();
     } else if (this._stage !== 'gone') this._prize();
@@ -122,9 +168,52 @@ export class LedgeChest {
       )
       .setScale(base)
       .setRotation(Math.sin(this._shakeMs * 0.045) * 0.16 * k);
+    this._cue(x, y, this._chest.y);
+  }
+
+  /** The target chest's cue: a gold glow breathing round it, an arrow bobbing over it and a dot for each hit it has taken. */
+  private _cue(x: number, y: number, chestY: number): void {
+    const [glow, arrow] = [this._glow, this._arrow];
+    if (!glow || !arrow) return;
+    const on = this._stage === 'up' && this._chest.alpha >= 0.9;
+    this.hit.x = x;
+    this.hit.y = y;
+    this.hit.r = this._h * L.hitShare;
+    glow
+      .setVisible(on)
+      .setPosition(x, y)
+      .setScale((BAKED_SCALE * this._h * L.glow) / 200)
+      .setAlpha(chestGlow(this._ms, this._hits));
+    const bob = Math.abs(Math.sin(this._ms / 260)) * L.arrowBobPx;
+    arrow
+      .setVisible(on && this._hits < L.hits)
+      .setPosition(x, chestY - this._h * 0.75 - bob)
+      .setScale(BAKED_SCALE * (L.arrowPx / 40));
+    this._pips.forEach((p, i) =>
+      p
+        .setVisible(on)
+        .setPosition(x + (i - (L.hits - 1) / 2) * L.pipPx * 1.5, chestY + this._h * 0.62)
+        .setScale(BAKED_SCALE * (L.pipPx / 24))
+        .setAlpha(i < this._hits ? 1 : 0.55),
+    );
+  }
+
+  /** A throw reached the target chest: it jumps, a dot lights, and the last hit cracks it open. */
+  private _struck(x: number, y: number): void {
+    if (!this.inPlay) return;
+    const c = crack(this._hits + 1);
+    this._hits = c.hits;
+    const p = this._p();
+    p.fx().splash(x, y, 8, 1);
+    waterSound.impact('wood', 0, 0.8);
+    activeMoments()?.fx.stars(x, y, c.open ? 6 : 3, { speed: 380 });
+    if (c.open) return this._knocked();
+    this._shakeMs = L.hitShakeMs;
+    momentSound.chestRattle();
   }
 
   private _knocked(): void {
+    for (const o of [this._glow, this._arrow, ...this._pips]) o?.setVisible(false);
     this._stage = 'fall';
     this._ms = 0;
     this._from = this._chest.y;
@@ -185,7 +274,11 @@ export class LedgeChest {
   }
 
   destroy(): void {
-    takeFromWorld(this._shelf, this._chest);
+    const cue = [this._glow, this._arrow, ...this._pips].filter(
+      (o): o is Phaser.GameObjects.Image => !!o,
+    );
+    takeFromWorld(this._shelf, this._chest, ...cue);
+    for (const o of cue) o.destroy();
     this._p().scene.tweens?.killTweensOf([this._shelf, this._chest]);
     this._shelf.destroy();
     this._chest.destroy();
