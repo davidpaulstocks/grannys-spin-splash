@@ -67,7 +67,7 @@ export function fenceOf(s: Stage): Board[] {
   const look = s.tall ? FENCE.tall : FENCE.wide;
   const base = standAt(s, { x: 0, z, h: look.h });
   const step = base.h * BOARD * (1 + look.gap);
-  const half = s.width / 2 / seenAt(z) + s.d * EYE.swayX * 1.3;
+  const half = s.width / 2 / seenAt(z) + s.d * EYE.swayX * Math.max(1.3, -z * 1.05);
   const n = Math.ceil(half / step);
   const out: Board[] = [];
   for (let i = -n; i <= n; i++) {

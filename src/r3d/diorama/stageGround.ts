@@ -24,12 +24,12 @@ export function sky(b: Builder, s: Stage): void {
 /** The lawn in strips, darker toward the eye and at the sides, sunlit in the middle. */
 export function lawn(b: Builder, s: Stage): void {
   const far = (s.tall ? FLOOR.fence.tall : FLOOR.fence.wide) - 0.9;
-  const rows = 9;
+  const rows = Math.max(9, Math.ceil((FLOOR.near - far) * 4));
   const cols = 6;
   const ids: number[][] = [];
   for (let r = 0; r <= rows; r++) {
     const z = far + (FLOOR.near - far) * (r / rows);
-    const half = s.width / 2 / seenAt(z) + s.d * 0.16;
+    const half = s.width / 2 / seenAt(z) + s.d * Math.max(0.16, -z * 0.14);
     ids.push([]);
     for (let c = 0; c <= cols; c++) {
       const x = (c / cols) * 2 - 1;

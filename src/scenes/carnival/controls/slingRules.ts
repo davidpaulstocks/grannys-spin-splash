@@ -46,7 +46,8 @@ export function pullFrom(
   const dy = anchor.y - pt.y;
   const len = Math.hypot(dx, dy);
   const length = Math.min(len, limits.fullPx);
-  const raw = Math.max(0, (length - limits.minPx) / (limits.fullPx - limits.minPx));
+  const lin = Math.max(0, (length - limits.minPx) / (limits.fullPx - limits.minPx));
+  const raw = limits.curve ? Math.pow(lin, limits.curve) : lin;
   const power = forgiving
     ? Math.max(feel()?.forgivingFloor ?? CTL.forgivingFloor, Math.min(1, raw / (feel()?.forgivingFullAt ?? CTL.forgivingFullAt)))
     : raw;

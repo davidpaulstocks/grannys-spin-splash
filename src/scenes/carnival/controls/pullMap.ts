@@ -11,6 +11,8 @@ export interface PullLimits {
   readonly minPx: number;
   /** The drag that is full power, logical px. */
   readonly fullPx: number;
+  /** Eases a pull that cannot be long: power = share ^ curve (absent = 1). */
+  readonly curve?: number;
 }
 
 /** The limits for a view of `w` x `h` logical px, scaled by a launcher's `scale`: full power at about 43% of the shorter side. */

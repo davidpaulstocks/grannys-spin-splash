@@ -20,6 +20,8 @@ import type { TargetField } from '../TargetField';
 import type { Foresee } from './calmFlight';
 import { DepthFire, depthFire, type Landing } from './DepthFire';
 import { depthFireOn, depthFireStarted } from './depthFireArm';
+import { deepGardenOn } from '../../../r3d/diorama/deepGarden.data';
+import { lawnShares } from '../../../r3d/diorama/lawnShares';
 import { DEPTHFIRE_ON, DEPTHFIRE_PLACE, LAWN, TOP_KEEP_PX } from './depthfire.data';
 import { flightSeconds, spanFor, type DepthSpan, type Lawn } from './depthFireRules';
 import { DepthFireLog } from './DepthFireLog';
@@ -63,10 +65,12 @@ function placeNow(stage: boolean): { lawn: Lawn; span: DepthSpan } {
   const set = LAWN[stage ? 'stage' : 'painted'];
   const s = view.height > view.width ? set.tall : set.wide;
   const at = (share: number): number => view.top + view.height * share;
+  const deep =
+    stage && deepGardenOn() ? lawnShares(view.width, view.height, view.top, playBottom()) : s;
   return {
-    lawn: { nearY: at(s.near), footY: at(s.foot) },
+    lawn: { nearY: at(s.near), footY: at(deep.foot) },
     span: {
-      ...spanFor(view.top + TOP_STRIP_PX, playBottom(), at(s.strike)),
+      ...spanFor(view.top + TOP_STRIP_PX, playBottom(), at(deep.strike)),
       ...oneSides(view.left, view.right),
     },
   };

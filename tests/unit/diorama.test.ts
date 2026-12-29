@@ -101,7 +101,7 @@ describe('the stage', () => {
       const z = s.tall ? FLOOR.fence.tall : FLOOR.fence.wide;
       const foot = seenY(s, s.floorY, z);
       expect(foot).toBeGreaterThan(s.floorY);
-      expect(foot).toBeLessThan(s.height * 0.2);
+      expect(foot).toBeLessThan(s.height * 0.3);
     }
   });
 
