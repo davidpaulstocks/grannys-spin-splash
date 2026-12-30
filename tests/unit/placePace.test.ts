@@ -27,6 +27,10 @@ import {
   themeFor,
 } from '../../src/scenes/carnival/waves/waveRules';
 
+import { resetGardenLen } from '../../src/scenes/carnival/gardenlen/gardenLen';
+// The Garden's length is dealt (quick or long) in a plain build: these tests describe the long Garden, so say so.
+resetGardenLen('long');
+
 const FIRST = MAP_PLACES.slice(0, OPENING_PACES.length).map((p) => p.id);
 const MIDDLE = MAP_PLACES.slice(OPENING_PACES.length, OPENING_PACES.length + MIDDLE_WORLDS).map(
   (p) => p.id,
