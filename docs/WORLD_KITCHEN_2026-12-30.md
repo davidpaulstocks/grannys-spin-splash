@@ -25,3 +25,7 @@ Second place on the journey, built to the Garden's standard by data rows, so the
 - Garden-only lists left alone: RAPID, ONEBOMB, MOMENT, CALM, PEEK, FIRST10/30, DEPTHFIRE, headings, cover and occluders, stills (`STILL_PLACES`), the `Ambient` cat.
 - Models were checked in Blender's flat preview and by the size tests, and the stage by screenshots (see frames); nothing on a real phone. Perf on a slow device is not measured.
 - No sound, no player.
+
+## Frames and numbers
+
+`reports/k2-phone-{a,b}.png` (414x896), `reports/k2-desk-{a,b}.png` (1280x720), `reports/k2-tablet-*` if present, Garden baseline `reports/k-base-garden-phone-a.png`. Headless Chrome, software GL: diorama 12-15 calls, 30-38k triangles, 0.3 ms median, no page errors. The Garden's bushes and trees are Garden-only (`COVER_PLACES`). Only the opening wave (Rubber Chickens) was seen; the other nine models were seen only in Blender's flat preview and have not been seen in a wave, contrast against the backdrop is unchecked for them.
