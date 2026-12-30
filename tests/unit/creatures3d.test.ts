@@ -20,9 +20,11 @@ import { readKey } from '../../src/r3d/creatures/pictures';
 import { portraitFrame } from '../../src/r3d/creatures/portraitRules';
 import { readModel } from '../../src/r3d/models/readModel';
 
+import { isBossRig } from '../../src/r3d/rigged/boss/bossRig';
 import { RIG_IDS } from '../../src/r3d/rigged/rigged.data';
 
-const IDS = Object.keys(CREATURES) as CreatureId[];
+/** The villains with a skeleton have their own test (`boss3d.test.ts`). */
+const IDS = (Object.keys(CREATURES) as CreatureId[]).filter((id) => !isBossRig(id));
 const file = (id: CreatureId) => resolve('public', creaturePath(id));
 const read = (id: CreatureId) =>
   readModel(new Uint8Array(readFileSync(file(id))).buffer, MeshoptDecoder);

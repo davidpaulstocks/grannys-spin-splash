@@ -1,7 +1,7 @@
 /** Watches the stage's frame rate and steps the picture down one tier at a time (docs/LOWEND_TIERS_2026-12-30.md); with the kill switch off, the old one-step-at-a-time watch. */
 
 import { setDebugHook } from '../../utils/debugHook';
-import { keepTier, tierNow, tiersOn } from '../quality/tierNow';
+import { keepTier, planOf, tierNow, tiersOn } from '../quality/tierNow';
 import { TIER, type Tier } from '../quality/quality.data';
 import { TierWatch } from '../quality/tierRules';
 import type { R3dPerf } from '../r3dPerf';
@@ -49,16 +49,20 @@ export class TierGovernor {
     const tier = tierNow();
     const v = this._w.frame(raw, tier);
     if (v === 'stay') return;
-    if (v === 'off') return this._h.leave('slow');
+    if (v === 'off') {
+      // The last bodies go before the stage does (one canvas keeps a few even at the lowest tier).
+      if (!planOf(tier).bodies || !this._h.unstand('slow')) return this._h.leave('slow');
+      return this.reset();
+    }
     const to = this._w.target;
     // Real time, and not at all at a crawl: a hopeless frame rate cannot wait for a villain to leave.
-    if (to === 'reduced' && this._w.fps >= TIER.skipFps && this._h.villain() && (this._defer += raw) < DEFER_MS) return;
+    if (!planOf(to).bodies && this._w.fps >= TIER.skipFps && this._h.villain() && (this._defer += raw) < DEFER_MS) return;
     this._defer = 0;
     this._to(to, tier);
   }
 
   private _to(to: Tier, from: Tier): void {
-    if (to === 'reduced' || to === 'flat') this._h.unstand('slow');
+    if (!planOf(to).bodies) this._h.unstand('slow');
     if (from === 'full') this._h.soften();
     keepTier(to);
     this._h.changed();

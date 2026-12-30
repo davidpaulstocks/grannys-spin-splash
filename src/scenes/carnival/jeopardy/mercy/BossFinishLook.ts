@@ -7,6 +7,7 @@
 import Phaser from 'phaser';
 
 import { LOW_POWER } from '../../../../config';
+import { dazes } from '../../../../r3d/rigged/boss/bossSeam';
 import { BAKED_SCALE } from '../../../../utils/bake';
 import { COLOUR } from '../../../../utils/colour';
 import { view } from '../../../../utils/view';
@@ -87,6 +88,8 @@ export class BossFinishLook {
         .setAlpha(near ? 1 : 0.65)
         .setRotation(this._t * 3);
     });
+    // A model that is dazed wears stars of its own.
+    if (dazes(t)) for (const s of this._stars) s.setVisible(false);
     this._sweat -= delta;
     if (this._sweat <= 0 && !LOW_POWER && !bossClearOn()) {
       this._sweat = FINISH.sweatEveryMs;

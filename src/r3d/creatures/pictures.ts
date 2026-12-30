@@ -1,5 +1,6 @@
 /** Which model stands in for a picture, by the picture's key alone (pure, unit-tested). */
 
+import { boss3dOn, isBossRig, readBossPicture } from '../rigged/boss/bossRig';
 import { bossModelId } from './bossLook';
 import { portraitsOn } from './portraits/portraitsFlag';
 import { CREATURES, type CreatureId, type Face } from './cast.data';
@@ -44,8 +45,13 @@ export function readKey(key: string): Body | null {
     const face = BOSS_FACE[villain[2] ?? ''];
     return face ? body(bossModelId(), face) : null;
   }
+  const boss = readBossPicture(id);
+  if (boss) return boss3dOn() ? body(boss.id, BOSS_FACE[boss.pose]) : null;
   return body(id, own[2] ? 'hit' : 'ok');
 }
+
+/** Whether this model is a villain: the stage does not give its bodies up under him. */
+export const isVillain = (id: string): boolean => id.startsWith('crow_bar') || isBossRig(id);
 
 const read = new Map<string, Body | null>();
 

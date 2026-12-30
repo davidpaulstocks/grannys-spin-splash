@@ -2,6 +2,7 @@
 
 import type { Look } from '../paint/paint.data';
 import { BOSSLOOK } from './bossLook.data';
+import { BOSS_CREATURES } from './cast.bossa.data';
 import { KITCHEN_CREATURES } from './cast.kitchen.data';
 import { FUNFAIR_CREATURES } from './cast.funfair.data';
 import { LOOT_CREATURES } from './cast.loot.data';
@@ -259,12 +260,16 @@ export const CREATURES = {
   ...WORKSHOP_CREATURES,
   // The Funfair's own crew (`cast.funfair.data.ts`).
   ...FUNFAIR_CREATURES,
+  // The Kitchen's and the Workshop's villains (`cast.bossa.data.ts`).
+  ...BOSS_CREATURES,
   // The loot of every world (`cast.loot.data.ts`).
   ...LOOT_CREATURES,
 } satisfies Readonly<Record<string, CreatureKind>>;
 export type CreatureId = keyof typeof CREATURES;
 
-export const creaturePath = (id: CreatureId): string => `r3d/creatures/${id}.glb`;
+/** Its file: a villain's is his skeleton's. */
+export const creaturePath = (id: CreatureId): string =>
+  `r3d/creatures/${id in BOSS_CREATURES ? `${id}_rig` : id}.glb`;
 
 /** The worlds whose singer has a model. */
 export const MODELLED_SINGERS: readonly string[] = Object.keys(CREATURES)
