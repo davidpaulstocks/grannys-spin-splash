@@ -22,7 +22,7 @@ export const LANDMARKS: Readonly<Record<string, LandmarkRow>> = {
   workshop: { kit: 'gear', nx: 0.66, w: 0.3, tint: '#7d7873' },
   toyshop: { kit: 'blocks', nx: -0.7, w: 0.2, tint: '#d19ab4', z: -1.5 },
   funfair: { kit: 'wheel', nx: 0.62, w: 0.3, tint: '#c58fb8', z: -0.6 },
-  disco: { kit: 'discoball', nx: -0.62, w: 0.26, tint: '#a58fd0' },
+  // The Disco's row is left out too: its own stage hangs a real, turning mirror ball (`worlds/disco/discoLife.ts`), and a flat one behind the speakers only showed as a pale scrap.
   ship: { kit: 'mast', nx: 0.64, w: 0.32, tint: '#7f9fb4' },
   jungle: { kit: 'temple', nx: -0.64, w: 0.32, tint: '#7fa98a' },
   castle: { kit: 'castle', nx: 0.62, w: 0.34, tint: '#a2a7c4' },

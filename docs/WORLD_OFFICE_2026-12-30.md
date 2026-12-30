@@ -47,5 +47,5 @@ A real phone, touch, sound, a person playing it, a tablet. The boss's gloat afte
 
 ## Size, and merging the next worlds
 
-- The counted start-up size grows by about 20 KB, all of it code: 11.6 KB is the stage's painters, a file fetched only in the Office but still counted by `npm run budget`. With the Bowling Alley and the Office both in, 271 KB is left under the cap. All models and the boss load on demand.
-- `grounded.data.ts` is at 297 of its 300 lines. The Office's ten rows live in `worlds/office.classes.data.ts` and are spread in; the next gang should do the same.
+- The counted start-up size grows by about 20 KB, all of it code: 11.6 KB is the stage's painters, a file fetched only in the Office but still counted by `npm run budget`. With the Bowling Alley, the Disco and the Office all in, HEADROOM KB is left under the cap. All models and the boss load on demand.
+- The Office's movement rows are in `src/scenes/carnival/grounded/grounded.later.data.ts` with the other later worlds'.

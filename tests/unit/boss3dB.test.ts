@@ -35,7 +35,7 @@ describe('whose body it is', () => {
       expect(readBoss(k)).toBeNull();
   });
   it('knows every painted pose of both', () => {
-    for (const place of ['toyshop', 'funfair']) {
+    for (const place of ['toyshop', 'funfair', 'disco']) {
       const poses = Object.values(
         VILLAINS.find((v) => v.placeId === place)?.poses ?? {},
       ) as string[];
