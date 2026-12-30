@@ -8,6 +8,7 @@
 import type Phaser from 'phaser';
 
 import { BAKED_SCALE, bakeGraphics } from '../../../utils/bake';
+import { glassOn } from '../../../ui/glass/glassOn';
 import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
 import { LEVEL_RING } from './hudtruth.data';
@@ -17,6 +18,33 @@ const HALF_PAD = 6;
 
 function key(kind: 'track' | 'gold' | 'mint' | 'burst', step: number, r: number): string {
   return `hudtruth_ring_${kind}_${step}_${r}`;
+}
+
+/** The ring on glass: a dark groove with a thin lit rim, and a slim fill with round ends and a light along it. */
+function glassRing(
+  g: Phaser.GameObjects.Graphics,
+  kind: 'track' | 'gold' | 'mint' | 'burst',
+  r: number,
+  start: number,
+  end: number,
+  full: number,
+): void {
+  const S = LEVEL_RING.strokePx;
+  const arc = (at: number, w: number, colour: number, alpha: number, to: number): void => {
+    g.lineStyle(w, colour, alpha).beginPath();
+    g.arc(0, 0, at, start, to, false).strokePath();
+  };
+  if (kind === 'track') {
+    arc(r, S + 3, COLOUR.ink, 0.46, full);
+    arc(r + (S + 3) / 2, 1.5, 0xffffff, 0.45, full);
+    arc(r - (S + 3) / 2, 1.5, 0xffffff, 0.16, full);
+    return;
+  }
+  const colour = kind === 'mint' ? COLOUR.mintGreen : COLOUR.sunnyGold;
+  arc(r, S - 2, colour, 1, end);
+  g.fillStyle(colour, 1);
+  for (const a of [start, end]) g.fillCircle(Math.cos(a) * r, Math.sin(a) * r, (S - 2) / 2);
+  arc(r + 1.5, 1.5, 0xffffff, 0.55, end);
 }
 
 /** Bakes ring picture (`kind`, `step`) at radius `r` if it is not there. */
@@ -38,6 +66,7 @@ function bake(
       g.strokePath();
     };
     const full = start + Math.PI * 2 - 0.0001;
+    if (glassOn()) return glassRing(g, kind, r, start, kind === 'burst' ? full : end, full);
     if (kind === 'track') {
       stroke(S + 4, COLOUR.ink, LEVEL_RING.trackAlpha, full);
       stroke(S, COLOUR.cloud, LEVEL_RING.trackAlpha + 0.1, full);

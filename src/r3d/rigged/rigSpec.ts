@@ -24,11 +24,12 @@ export const NO_SPECS: ReadonlyMap<string, RigSpec> = new Map();
 
 /** `gang`: whether the whole gang is rigged (`?rigall=0` leaves only the crows). `pictures`: `specsByPicture` of the place, or none. */
 export function specOf(
-  a: Pick<Actor, 'body'> & { readonly target: { readonly def: { readonly id: string } } | null },
+  a: Pick<Actor, 'body' | 'boss'> & { readonly target: { readonly def: { readonly id: string } } | null },
   gang: boolean,
   picture = '',
   pictures: ReadonlyMap<string, RigSpec> = NO_SPECS,
 ): RigSpec | null {
+  if (a.boss) return a.boss.spec;
   const own = a.target && gang ? RIG_OF_GANG[a.target.def.id] : undefined;
   if (own) return own;
   const crow = a.body && RIGGED_KINDS[a.body.id];

@@ -17,6 +17,10 @@ import * as poki from '../poki';
 import { takePauseCause, type PauseCause } from '../systems/pauseCause';
 import { drySpellActive } from '../systems/testSave';
 import { createButton } from '../ui/Button';
+import { frostBehind } from '../ui/glass/frost';
+import { PLATE } from '../ui/glass/glass.data';
+import { glassOn } from '../ui/glass/glassOn';
+import { bakePlate } from '../ui/glass/glassPaint';
 import { createPanel } from '../ui/Panel';
 import { addBaked, bakeGraphics } from '../utils/bake';
 import { COLOUR } from '../utils/colour';
@@ -37,6 +41,8 @@ import { showBand } from './carnival/band/openBand';
 import { addMuteButton, pauseMuteOn } from './carnival/hudtruth/MuteButton';
 
 const DIM_ALPHA = 0.7;
+/** Glass lets more of the held world show round the card. */
+const DIM_ALPHA_GLASS = 0.42;
 
 /**
  * Layout. One card in the middle of the dimmed game: a round badge with two bars (paused, said
@@ -103,7 +109,14 @@ export class PauseScene extends Phaser.Scene {
     this._openedAt = this.time.now;
     this._listenForResume();
     const dim = this.add
-      .rectangle(COVER_LEFT, COVER_TOP, COVER_WIDTH, COVER_HEIGHT, COLOUR.ink, DIM_ALPHA)
+      .rectangle(
+        COVER_LEFT,
+        COVER_TOP,
+        COVER_WIDTH,
+        COVER_HEIGHT,
+        COLOUR.ink,
+        glassOn() ? DIM_ALPHA_GLASS : DIM_ALPHA,
+      )
       .setOrigin(0)
       .setInteractive();
     // A click or tap on the dimmed game carries on playing, so an accidental pause is one press
@@ -114,12 +127,15 @@ export class PauseScene extends Phaser.Scene {
     // Coming back from a hidden tab: the first touch anywhere carries on (no card to find and press).
     if (this._cause === 'away') dim.on('pointerdown', () => this._resume());
     const key = this._menus ? 'menus' : 'alone';
-    createPanel(this, {
-      x: CENTRE_X,
-      y: CENTRE_Y,
-      width: this._menus ? PANEL_WIDTH : PANEL_WIDTH_ALONE,
-      height: this._menus ? PANEL_HEIGHT : PANEL_HEIGHT_ALONE,
-    });
+    const width = this._menus ? PANEL_WIDTH : PANEL_WIDTH_ALONE;
+    const height = this._menus ? PANEL_HEIGHT : PANEL_HEIGHT_ALONE;
+    if (glassOn()) {
+      const frost = frostBehind(CENTRE_X, CENTRE_Y);
+      const plate = bakePlate(this, 'card', width, height, PLATE.cardRadius, frost);
+      addBaked(this, plate).setPosition(CENTRE_X, CENTRE_Y);
+      // A frosted card is of this one pause: its picture goes with it.
+      if (frost) this.events.once('shutdown', () => this.textures.remove(plate));
+    } else createPanel(this, { x: CENTRE_X, y: CENTRE_Y, width, height });
     this._addBadge(CENTRE_Y + BADGE_DY[key]);
 
     const resume = createButton(this, {
@@ -172,9 +188,12 @@ export class PauseScene extends Phaser.Scene {
   /** The paused pictogram: two bars in a round Cloud badge with an Ink rim. */
   private _addBadge(y: number): void {
     bakeGraphics(this, BADGE_KEY, BADGE_RADIUS + 6, (g) => {
-      g.fillStyle(COLOUR.ink, 1).fillCircle(0, 0, BADGE_RADIUS + 5);
-      g.fillStyle(COLOUR.cloud, 1).fillCircle(0, 0, BADGE_RADIUS);
-      g.fillStyle(COLOUR.ink, 1);
+      if (!glassOn()) {
+        g.fillStyle(COLOUR.ink, 1).fillCircle(0, 0, BADGE_RADIUS + 5);
+        g.fillStyle(COLOUR.cloud, 1).fillCircle(0, 0, BADGE_RADIUS);
+      }
+      // On glass the two bars stand alone: a disc there would read as a third button.
+      g.fillStyle(glassOn() ? COLOUR.cloud : COLOUR.ink, 1);
       const x = BADGE_BAR.gap / 2;
       g.fillRoundedRect(
         -x - BADGE_BAR.width,

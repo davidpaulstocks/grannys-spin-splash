@@ -12,6 +12,8 @@ import { GLOW_KEY } from '../../scenes/carnival/cast2/cast2.data';
 import { COVER_DEPTH } from '../diorama/occluder.data';
 import { FIELD_DEPTH, FLOCK_DEPTH, LIFTED_DEPTH } from './creatures.data';
 import type { Seen } from './creatureLife';
+import { BOSS_CLIP } from '../bossrig/bossB.data';
+import { bossOf, type BossRead } from '../bossrig/bossB';
 import { bodyOf, type Body } from './pictures';
 import type { Wear } from './portraits/Worn';
 import { canLay } from './StickerQuads';
@@ -22,6 +24,10 @@ export interface Actor extends Seen {
   readonly img: Img;
   /** The model that stands in for it, null for a picture that stays one. */
   readonly body: Body | null;
+  /** One of the two villains with a rig and no other model (`bossrig/`), and what his picture shows him at. */
+  readonly boss?: BossRead | null;
+  /** How far the picture is turned on the screen when it hangs in a turning box (else its own turn). */
+  readonly rot?: number;
   readonly target: CarnivalTarget | null;
   /** Its longest side as drawn, before it stretches and squashes. */
   readonly size: number;
@@ -49,10 +55,12 @@ function ofField(t: CarnivalTarget, field: TargetField): Actor | null {
   if (!t.alive || !img.visible || img.depth > LIFTED_DEPTH) return null;
   const read = bodyOf(img.texture.key);
   const body = read && (t.isBoss || t.state === 'live') ? read : read && { ...read, face: 'hit' };
-  if (!body && !canLay(img) && !t.struck) return null;
+  const boss = bossOf(img.texture.key);
+  if (!body && !boss && !canLay(img) && !t.struck) return null;
   return {
     img,
     body: body as Body | null,
+    boss,
     target: t,
     x: img.x,
     y: img.y,
@@ -67,7 +75,7 @@ function ofField(t: CarnivalTarget, field: TargetField): Actor | null {
   };
 }
 
-function loose(img: Img, body: Body): Actor {
+function loose(img: Img, body: Body | null): Actor {
   const size = Math.max(img.width, img.height);
   return {
     img,
@@ -85,6 +93,13 @@ function loose(img: Img, body: Body): Actor {
   };
 }
 
+/** A villain's picture wherever it hangs (the cold open holds it in a box): stood where it is seen. */
+function looseBoss(img: Img, boss: BossRead): Actor {
+  const m = img.getWorldTransformMatrix();
+  const own = loose(img, null);
+  return { ...own, boss, x: m.tx, y: m.ty, size: Math.max(img.width, img.height) * m.scaleY, rot: m.rotation };
+}
+
 /** Reads the scene as it is now. */
 export function gather(
   scene: Phaser.Scene,
@@ -98,9 +113,9 @@ export function gather(
     const a = field && ofField(t, field);
     if (a) out.actors.push(a);
   }
-  const look = (o: Phaser.GameObjects.GameObject, inside: boolean): void => {
+  const look = (o: Phaser.GameObjects.GameObject, inside: boolean, depth: number): void => {
     if (o instanceof Phaser.GameObjects.Container) {
-      if (o.visible && o.alpha > 0) for (const c of o.list) look(c, true);
+      if (o.visible && o.alpha > 0) for (const c of o.list) look(c, true, depth);
       return;
     }
     if (!(o instanceof Phaser.GameObjects.Image) || !o.visible || o.alpha <= 0) return;
@@ -118,6 +133,11 @@ export function gather(
       return;
     }
     if (taken.has(o) || o.tintFill || o.isCropped) return;
+    const boss = depth <= BOSS_CLIP.stageDepth ? bossOf(o.texture.key) : null;
+    if (boss) {
+      out.actors.push(looseBoss(o, boss));
+      return;
+    }
     const wear = wearOf(o.texture.key);
     if (wear) {
       out.flat.push({ img: o, wear });
@@ -130,6 +150,6 @@ export function gather(
       out.actors.push(loose(o, body));
     else out.above.push({ img: o, body });
   };
-  for (const o of scene.children.list) look(o, false);
+  for (const o of scene.children.list) look(o, false, (o as Img).depth);
   return out;
 }

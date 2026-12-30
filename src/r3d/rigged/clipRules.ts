@@ -1,5 +1,6 @@
 /** Which clip a skinned creature plays this frame (pure, unit-tested): a hit and a defeat are the body's own news, a walk is as quick as the ground it covers, a flier flaps, the rest stand and breathe. */
 
+import { stepBoss, type BossDrive } from '../bossrig/bossClips';
 import { CLIPS, type ClipName, type RigMotion } from './rigged.data';
 
 export interface DriveIn {
@@ -14,6 +15,8 @@ export interface DriveIn {
   readonly attacking: boolean;
   /** It has taken a hit and is still standing: after the hit clip it reels (the dizzy clip). */
   readonly wounded?: boolean;
+  /** A place's villain: he plays what his picture says he is at (`bossrig/bossClips.ts`). */
+  readonly boss?: BossDrive | null;
 }
 
 export interface ClipState {
@@ -40,6 +43,8 @@ const KIN: Readonly<Record<ClipName, readonly ClipName[]>> = {
   defeat: ['hit', 'idle'],
   attack: ['hit', 'idle'],
   pop: ['idle'],
+  throw: ['attack', 'idle'],
+  gloat: ['idle'],
   idle: [],
 };
 export function resolveClip(clip: ClipName, has: (c: ClipName) => boolean): ClipName | null {
@@ -71,6 +76,7 @@ export function locomotion(i: DriveIn): ClipName {
 
 /** One frame on. */
 export function stepClip(s: ClipState, i: DriveIn, dtS: number): ClipOut {
+  if (i.boss) return stepBoss(s, i.boss, i.squash, dtS);
   const armed = s.armed || i.squash < CLIPS.hitRearm;
   const age = s.ageS + dtS;
   const pick = (clip: ClipName, keepArmed: boolean): ClipOut => {

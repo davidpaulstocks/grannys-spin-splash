@@ -40,7 +40,7 @@ export function watch(actors: readonly Actor[], dt: number): void {
       squash: a.squash,
       flung: a.flung,
       boss,
-      winding: boss && (a.body?.face === 'wind' || isAiming(a.target)),
+      winding: boss && ((a.body ?? a.boss)?.face === 'wind' || isAiming(a.target)),
     });
   }
   crowd.update(list, dt);

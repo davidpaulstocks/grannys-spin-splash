@@ -89,10 +89,8 @@ export class Creatures3d {
     const { batches } = this._stock;
     this._mine.length = 0;
     this.shown = this.laid = 0;
-    const { actors, halos, glows, above, flat } = gather(this._game, this._field(), (k) =>
-      this._stills.wearOf(k),
-    );
-    this.villain = actors.some((a) => a.target?.isBoss || a.body?.id.startsWith('crow_bar'));
+    const { actors, halos, glows, above, flat } = gather(this._game, this._field(), (k) => this._stills.wearOf(k));
+    this.villain = actors.some((a) => a.boss || a.target?.isBoss || a.body?.id.startsWith('crow_bar'));
     const ink = inkFor(actors.length, this._sharp);
     for (const b of batches.values()) b.begin(view, ink * (b.kind.ink ?? 1));
     this._stock.rigs?.begin(view, ink, dt);
@@ -215,7 +213,7 @@ export class Creatures3d {
     const kind = this._kindOf(a);
     const look = a.lively && !a.flung ? lookFor(a, l) : NO_LOOK;
     const rock = cutoutWobble(a.squash, l.flungS);
-    const face = body?.face ?? (isAiming(a.target) ? 'wind' : 'ok');
+    const face = body?.face ?? a.boss?.face ?? (isAiming(a.target) ? 'wind' : 'ok');
     if (!kind) return this._held(a) || this._sticker(a, l, e, eye, slot, look.lift, rock);
     const p = holdPose(poseFor(kind, poseIn(a, l, aim), l.yaw, face), a, l);
     const come =
@@ -237,7 +235,7 @@ export class Creatures3d {
       deep: Math.min(wide, tall) * p.deep,
       yaw: p.yaw,
       pitch: p.pitch,
-      roll: p.roll - img.rotation - look.rot - rock,
+      roll: p.roll - (a.rot ?? img.rotation) - look.rot - rock,
       swing: p.swing,
       face,
       solid: img.alpha * (come?.solid ?? 1),

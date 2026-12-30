@@ -7,6 +7,7 @@
 import type Phaser from 'phaser';
 
 import { bakeGraphics, bakeGraphicsRect } from '../../../utils/bake';
+import { glassOn } from '../../../ui/glass/glassOn';
 import { COLOUR } from '../../../utils/colour';
 import { BAR } from './shop.data';
 
@@ -31,7 +32,8 @@ export const FILL_INSET = FILL_INSET_PX / (TRACK_HALF_W * 2);
 /** Bakes the bar's shapes once (white where a rarity's colour will tint them). */
 export function bakeBarArt(scene: Phaser.Scene): void {
   bakeGraphics(scene, BAR_KEY.disc, RIM_R, (g) => {
-    g.fillStyle(COLOUR.ink, 1).fillCircle(0, 0, RIM_R - 1);
+    // Glass has no thick ink edge: a soft dark one keeps the disc off a pale world.
+    g.fillStyle(COLOUR.ink, glassOn() ? 0.3 : 1).fillCircle(0, 0, RIM_R - 1);
     g.fillStyle(COLOUR.cloud, 1).fillCircle(0, 0, RIM_R - 4 - BAR.rimPx);
   });
   bakeGraphics(scene, BAR_KEY.rim, RIM_R, (g) => {
