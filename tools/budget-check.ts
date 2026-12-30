@@ -137,6 +137,8 @@ const DIORAMA_ART = /\/r3d\/diorama\/(?!garden_cover)/;
 const LAUNCHER_MODEL = /\/r3d\/models\/([a-z0-9_]+)\.glb$/;
 /** The modelled creatures (src/r3d/creatures/) and the cage, padlock and chest (src/r3d/props3d/): fetched with a 3D stage, never at start-up. */
 const CREATURE_MODELS = /\/r3d\/(?:creatures|props)\//;
+/** A later place's 3D set (src/r3d/worlds/stadium/stadiumStage.ts): code imported when that place is played, never at start-up. */
+const PLACE_SET = /\/assets\/stadiumSet-[\w-]+\.js$/;
 function isLaterWorldArt(path: string): boolean {
   const model = LAUNCHER_MODEL.exec(path);
   if (model) return !(initialArt.launchers ?? []).includes(model[1] ?? '');
@@ -149,7 +151,7 @@ function isLaterWorldArt(path: string): boolean {
   const thumb = WORLD_THUMB.exec(path);
   if (thumb) return !(initialArt.thumbs ?? []).includes(thumb[1] ?? '');
   if (NEVER_BEFORE_PLAY.test(path) || DIORAMA_ART.test(path)) return true;
-  if (CREATURE_MODELS.test(path)) return true;
+  if (CREATURE_MODELS.test(path) || PLACE_SET.test(path)) return true;
   if (MAP_ART.test(path) || CHARACTER_ART.test(path) || MAP_OBJECT_ART.test(path)) return true;
   if (PADLOCK_BREAK_ART.test(path) || PURSE_ART.test(path) || LATE_CHUNK.test(path)) return true;
   const backdrop = WORLD_BACKDROP.exec(path);

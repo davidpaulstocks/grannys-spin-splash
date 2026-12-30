@@ -9,6 +9,7 @@ import { featureOn } from '../../systems/featureSwitch';
 import { BOWLING_PARAM } from './bowling/bowling.data';
 import { DISCO_STAGE_PARAM } from './disco/disco.data';
 import { KITCHEN_PARAM } from './kitchen/kitchen.data';
+import { STADIUM_PARAM, STADIUM_STAGE_ON } from './stadium/stadiumGate.data';
 import { TOYSTAGE_PARAM } from './toyshop/toyshop.data';
 import { STAGE_WORLDS_PARAM } from './stageWorlds.data';
 import { WORKSHOP_PARAM } from './workshop/workshop.data';
@@ -22,6 +23,7 @@ export const STAGE_SWITCH: Readonly<Record<string, string | null>> = {
   funfair: STAGE_WORLDS_PARAM,
   bowling: BOWLING_PARAM,
   disco: DISCO_STAGE_PARAM,
+  ...(STADIUM_STAGE_ON ? { stadium: STADIUM_PARAM } : {}),
 };
 
 export const STAGE_PLACES: readonly string[] = Object.keys(STAGE_SWITCH);

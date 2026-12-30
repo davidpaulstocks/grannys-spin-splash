@@ -6,6 +6,7 @@
  */
 
 import { LATER_CLASS_OF } from './grounded.later.data';
+import { STADIUM_MOTION, STADIUM_SIDEWAYS } from '../worlds/stadium.motion';
 
 /** The kill switch: false and every creature moves and is drawn as it was. `?grounded=0` in a test-link build. */
 export const GROUNDED_ON = true;
@@ -19,6 +20,7 @@ export const GROUNDED_PLACES: readonly string[] = [
   'funfair',
   'bowling',
   'disco',
+  'stadium',
 ];
 
 /**
@@ -109,6 +111,7 @@ export const CLASS_OF: Readonly<Record<string, MotionClass>> = {
   gang_ff_toucan: 'fly',
   gang_ff_pin: 'hover',
   ...LATER_CLASS_OF,
+  ...STADIUM_MOTION,
   // Fly: wings and buzzing.
   seagull: 'fly',
   pigeon: 'fly',
@@ -291,4 +294,4 @@ export const HEAD = {
 } as const;
 
 /** These go sideways: they face the camera and scuttle. */
-export const SIDEWAYS: readonly string[] = ['crab', 'peg_crab'];
+export const SIDEWAYS: readonly string[] = ['crab', 'peg_crab', ...STADIUM_SIDEWAYS];
