@@ -32,7 +32,7 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const URL_ =
   place === 'viewer'
     ? `http://localhost:${PORT}/tools/r3d/creature-viewer.html?px=200&ids=${flag('ids', '')}`
-    : `http://localhost:${PORT}/?verb=carnival&r3d=1&diorama=1&creatures3d=1&place=${place}&arm=depth:on&arm=depthfire:on&depthfull=1`;
+    : `http://localhost:${PORT}/?verb=carnival&r3d=1&diorama=1&creatures3d=1&place=${place}&arm=depth:on&arm=depthfire:on&depthfull=1${flag('extra', '')}`;
 const common = execSync('git rev-parse --path-format=absolute --git-common-dir', { cwd: root })
   .toString()
   .trim();

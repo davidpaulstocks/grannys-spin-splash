@@ -31,6 +31,7 @@ import { attachSurprise } from './surprise/attachSurprise';
 import { attachEarned } from './earned/attachEarned';
 import { attachDepth } from './depth/attachDepth';
 import { attachWorld3d } from './world3d/attachWorld3d';
+import { attachLook } from '../../r3d/look/glow/attachLook';
 import { attachDepthFire } from './depthfire/attachDepthFire';
 import { attachClarity } from './clarity/attachClarity';
 import { attachHudLean } from './hud/attachHudLean';
@@ -94,6 +95,7 @@ export function attachBreakthrough(scene: Phaser.Scene): BreakthroughSession {
   attachEarned(scene);
   attachWorld3d(scene);
   attachDepth(scene);
+  attachLook(scene);
   attachDepthFire(scene);
   attachClarity(scene);
   attachHudLean(scene);

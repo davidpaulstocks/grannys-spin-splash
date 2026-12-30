@@ -30,6 +30,10 @@ import { atSeen } from '../../diorama/stageProps';
 import { Builder } from '../../diorama/stageBuilder';
 import { GARDEN_AIR, type AirSpec } from '../../worlds/airSpec';
 import { floaterCounts, noisePixels } from './airRules';
+import { gradePlace } from './gradeRules';
+import { driftLights, lookProgress } from './lookDrift';
+import { v1LookOn } from './lookSwitch';
+import { driftTint } from './placeLookRules';
 import {
   FLOATER_FRAGMENT,
   FLOATER_VERTEX,
@@ -263,6 +267,7 @@ export class AirLayer {
 
   /** The air's own clock (the stage's age, s). */
   step(timeS: number): void {
+    if (v1LookOn()) driftLights(driftTint(gradePlace(), lookProgress()));
     for (const m of [this._lightMat, this._floatMat, this._screenMat]) {
       const t = m.uniforms.uTime;
       if (t) t.value = timeS;
