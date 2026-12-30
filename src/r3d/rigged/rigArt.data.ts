@@ -6,6 +6,7 @@
 import { BOSS_CREATURES } from '../creatures/cast.bossa.data';
 import type { CreatureKind } from '../creatures/cast.data';
 import { BOSS_KINDS_B } from '../bossrig/bossB.data';
+import { BOWL_RIG_KINDS, BOWL_RIG_OF_GANG } from '../worlds/bowling/bowlingRigs.data';
 import type { RigId, RigMotion } from './rigged.data';
 import { OFFICE_HOPPERS, OFFICE_RIG_KINDS, OFFICE_RIG_OF_GANG } from '../worlds/office/office.rigs.data';
 
@@ -31,6 +32,7 @@ export const RIG_OF_GANG: Readonly<Record<string, RigSpec>> = {
   gang_snail: { rig: 'snail', motion: 'ground' },
   gang_sergeant: { rig: 'sergeant', motion: 'ground' },
   ...OFFICE_RIG_OF_GANG,
+  ...BOWL_RIG_OF_GANG,
 };
 
 const kind = (hz: number, turn: number, rest: number, wet: CreatureKind['wet']): CreatureKind => ({
@@ -58,6 +60,7 @@ export const RIG_KINDS: Readonly<Record<RigId, CreatureKind>> = {
   rivet_rig: BOSS_CREATURES.rivet,
   ...BOSS_KINDS_B,
   ...OFFICE_RIG_KINDS,
+  ...BOWL_RIG_KINDS,
 };
 
 /** The ones that hop: their stride is a leap, so they squash on landing and stretch in the air. */

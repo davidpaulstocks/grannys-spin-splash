@@ -7,6 +7,7 @@
  */
 
 import { airOn } from '../look/air/air.data';
+import { BOWLING_LIGHT } from '../worlds/bowling/bowling.data';
 import type { PlaceLight } from '../paint/paint.data';
 import { OFFICE_LIGHT } from '../worlds/office/office.light.data';
 
@@ -202,4 +203,5 @@ export const LIGHT_ROWS: Readonly<Record<string, LightRow>> = {
   funfair: FUNFAIR,
   disco: DISCO,
   office: OFFICE_LIGHT,
+  bowling: BOWLING_LIGHT,
 };

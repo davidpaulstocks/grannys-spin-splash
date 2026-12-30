@@ -5,11 +5,13 @@
  * four ways of being in the world, and every number of what that means is here.
  */
 
+import { OFFICE_CLASS } from '../worlds/office.classes.data';
+
 /** The kill switch: false and every creature moves and is drawn as it was. `?grounded=0` in a test-link build. */
 export const GROUNDED_ON = true;
 export const GROUNDED_PARAM = 'grounded';
 /** Where it plays (a place joins by its id; it needs the depth stage's lawn there). */
-export const GROUNDED_PLACES: readonly string[] = ['garden', 'kitchen', 'toyshop', 'workshop', 'funfair', 'office'];
+export const GROUNDED_PLACES: readonly string[] = ['garden', 'kitchen', 'toyshop', 'workshop', 'funfair', 'office', 'bowling'];
 
 /**
  * ground: walks, scuttles or hops along the lawn, its feet on the row it stands on.
@@ -98,17 +100,18 @@ export const CLASS_OF: Readonly<Record<string, MotionClass>> = {
   gang_ff_hen: 'fly',
   gang_ff_toucan: 'fly',
   gang_ff_pin: 'hover',
-  // The Office's gang (`worlds/office.gang.ts`).
-  gang_of_mouse: 'ground',
-  gang_of_stapler: 'ground',
-  gang_of_plane: 'fly',
-  gang_of_tape: 'ground',
-  gang_of_cash: 'ground',
-  gang_of_pencil: 'ground',
-  gang_of_lamp: 'ground',
-  gang_of_chair: 'ground',
-  gang_of_cabinet: 'ground',
-  gang_of_copier: 'hover',
+  ...OFFICE_CLASS,
+  // The Bowling Alley's gang (`worlds/bowling.gang.ts`).
+  gang_bw_pin: 'ground',
+  gang_bw_ball: 'ground',
+  gang_bw_shoe: 'mixed',
+  gang_bw_moth: 'fly',
+  gang_bw_soda: 'fly',
+  gang_bw_hamster: 'ground',
+  gang_bw_glove: 'ground',
+  gang_bw_rack: 'ground',
+  gang_bw_sweeper: 'ground',
+  gang_bw_king: 'hover',
   // Fly: wings and buzzing.
   seagull: 'fly',
   pigeon: 'fly',

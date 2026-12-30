@@ -16,6 +16,7 @@ import {
 } from '../gang/gang.data';
 import { KITCHEN_SET } from './kitchenGang.data';
 import { TOY_SET } from './toyshop/gang.toy.data';
+import { BOWLING_SET } from './bowling.gang';
 import { FUNFAIR_GANG } from './funfair.gang';
 import { OFFICE_SET } from './office.gang';
 import { WORKSHOP_SET } from './workshop.gang';
@@ -66,6 +67,7 @@ export const GANG_SETS: Readonly<Record<string, GangSet>> = {
   workshop: WORKSHOP_SET,
   funfair: FUNFAIR_GANG,
   office: OFFICE_SET,
+  bowling: BOWLING_SET,
 };
 
 export const GANG_PLACE_IDS: readonly string[] = Object.keys(GANG_SETS);

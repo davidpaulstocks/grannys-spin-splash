@@ -21,6 +21,7 @@ import { attachJeopardy } from './jeopardy/attachJeopardy';
 import { attachRush } from './rush/attachRush';
 import { attachShooters } from './shooters/attachShooters';
 import { attachHold, dealHoldArm } from './hold/attachHold';
+import { attachBossClear } from './bossread2/attachBossClear';
 import { attachBossFinish } from './jeopardy/mercy/BossFinishLook';
 import { attachFirst10 } from './first10/attachFirst10';
 import { attachFirst30 } from './first30/attachFirst30';
@@ -87,6 +88,7 @@ export function attachBreakthrough(scene: Phaser.Scene): BreakthroughSession {
   attachShooters(scene);
   attachHold(scene);
   attachBossFinish(scene);
+  attachBossClear(scene);
   attachFirst10(scene);
   attachFirst30(scene);
   attachFirstmin(scene);

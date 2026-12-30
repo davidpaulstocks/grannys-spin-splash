@@ -44,3 +44,8 @@ Sheets: `reports/office-stage-gang.jpg`, `reports/office-boss.jpg`, `reports/off
 ## Not checked
 
 A real phone, touch, sound, a person playing it, a tablet. The boss's gloat after a lost round was only seen in Blender. Red Tape fills the early duck-parade wave, so it is by far the commonest creature there.
+
+## Size, and merging the next worlds
+
+- The counted start-up size grows by about 20 KB, all of it code: 11.6 KB is the stage's painters, a file fetched only in the Office but still counted by `npm run budget`. With the Bowling Alley and the Office both in, 271 KB is left under the cap. All models and the boss load on demand.
+- `grounded.data.ts` is at 297 of its 300 lines. The Office's ten rows live in `worlds/office.classes.data.ts` and are spread in; the next gang should do the same.

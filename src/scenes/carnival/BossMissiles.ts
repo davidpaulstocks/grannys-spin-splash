@@ -17,13 +17,12 @@ import { ART } from './carnivalArt';
 import { AmmoBits } from './ammo/AmmoBits';
 import { AMMO_ART, ammoTexture, bakeAmmoArt } from './ammo/ammoArt';
 import { bounceSquash } from './ammo/ammoMotion';
-import { flightAt, hitRadius, lookFor, sizeAt, turnAt } from './ammo/ammoRules';
+import { flightAt, freeSlot, hitRadius, lookFor, sizeAt, turnAt } from './ammo/ammoRules';
 import { playRecipe, playThrow } from './ammo/ammoSound';
 import { POP_SOUND, THROW_SOUND, WARN_SOUND } from './ammo/ammoSounds.data';
 import { heldPose } from './ammo/ammoTell';
-import { AmmoWarnings } from './ammo/AmmoWarnings';
+import { landingWarnings, type Warnings } from './ammo/LandingMarks';
 import { loadPose, warnBegan } from './ammo/warnRules';
-import { lightFx } from '../../systems/lightFx';
 import type { AmmoDef, FlightSpec } from './ammo/ammo.types';
 import type { AmmoId } from './ammo/bossAmmo.data';
 
@@ -79,7 +78,7 @@ const NO_FLIGHT: FlightSpec = {
 export class BossMissiles {
   readonly list: Missile[];
   readonly bits: AmmoBits;
-  private readonly _warn: AmmoWarnings;
+  private readonly _warn: Warnings;
   private readonly _texture: string;
   private readonly _unit: number;
   private readonly _held: Phaser.GameObjects.Image;
@@ -133,7 +132,7 @@ export class BossMissiles {
             .setTint(COLOUR.sunnyGold)
             .setVisible(false)
         : null;
-    this._warn = new AmmoWarnings(scene, _hearts, 3, lightFx);
+    this._warn = landingWarnings(scene, _hearts);
   }
 
   /** Arrows over landing spots in the last frame (the debug read-out). */
@@ -143,7 +142,7 @@ export class BossMissiles {
    * it comes down in the launcher zone. True when it is a threat that gets a landing warning.
    */
   launch(flight: FlightSpec, inZone = true): boolean {
-    const m = this.list.find((q) => !q.on);
+    const m = freeSlot(this.list, flight.aimed || !this._hearts);
     if (!m) return false;
     m.on = true;
     m.flight = flight;
