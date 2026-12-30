@@ -1,5 +1,5 @@
 /** What a hit means: damage, gold, notes, the reaction, the chain and the show of it all. */
-
+import { spectacleChain } from './spectacle/spectacleChain';
 import { COLOUR } from '../../utils/colour';
 import { view } from '../../utils/view';
 import { BOSS_BODY_GOLD, HITSTOP_BODY_MS } from './boss.data';
@@ -65,8 +65,9 @@ export class CarnivalHits {
     this._losses = new CarnivalLosses(_c);
   }
 
-  private _flair(chain: number): void {
+  private _flair(chain: number, x = 0, y = 0): void {
     chainFlair(this._c, chain);
+    if (y) spectacleChain(this._c.fx, chain, x, y);
   }
 
   /** Only a `big` hit may hold the world, and only as `impact/hitFreeze.ts` allows (an ordinary hit never stalls a bomb). */
@@ -114,7 +115,7 @@ export class CarnivalHits {
       return this._freeze(HITSTOP_HIT_MS);
     }
     const chain = c.combo.hit(c.now());
-    this._flair(chain);
+    this._flair(chain, px, py);
     const dmg = splashDamage(damageFor(q), t.maxHp + t.def.shield, t.def.shield);
     const feel = {
       chain,

@@ -6,6 +6,8 @@
  * shot). Never before a boss, never in the last wave's clear, never on top of a wall that is already full.
  */
 
+import { SPECTACLE } from '../spectacle/spectacle.data';
+import { spectacleNow } from '../spectacle/spectacleRules';
 import { CALM_WAVES } from '../calm/calm.data';
 import { pick } from '../calm/calmRules';
 import type { ScenePieces } from '../sceneHosts';
@@ -74,7 +76,7 @@ export class FillFlock {
       };
       if (flockDue(view, alive)) {
         this._sent = true;
-        this._left = pick(FLOCK_SIZE, CALM_WAVES.flock.size);
+        this._left = spectacleNow() ? SPECTACLE.flockSize : pick(FLOCK_SIZE, CALM_WAVES.flock.size);
         this._gap = 0;
       }
     }

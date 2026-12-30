@@ -13,6 +13,7 @@ import { simpleOn } from './verb/verbArms';
 import { bossFillers, roomNow, singerSlots } from './waves/crowdRules';
 import { pickSinger } from './fern/singerIds';
 import { gangFiller } from './gang/gangFiller';
+import { funSwap } from './spectacle/funFodder';
 import { throwsSingers } from './gang/gangRules';
 import { waveSpec, type WaveSpec, type WaveStage } from './waves/waveSpec';
 import { drawDef, eligible, familyPool } from './waves/wavePools';
@@ -267,7 +268,7 @@ export class WaveDirector {
     }
     const pool = familyPool(this._family ?? theme.pool, view);
     const def = drawDef(pool, this._rng);
-    if (def) out.push(def.id);
+    if (def) out.push(funSwap(def.id, this._place, waveSpec(this._wave).inRound, this._rng));
   }
 
   private _pushFiller(out: string[], view: DirectorView): void {

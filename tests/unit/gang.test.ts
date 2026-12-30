@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { forceSpectacle } from '../../src/scenes/carnival/spectacle/spectacleRules';
 
 import {
   BADDIE_RECIPES,
@@ -71,7 +72,9 @@ describe('the Garden gang cast', () => {
   });
 });
 
-describe('the Garden pools', () => {
+describe('the Garden pools (gang only: the fun fodder is off)', () => {
+  beforeEach(() => forceSpectacle(false));
+  afterEach(() => forceSpectacle(null));
   it('throw only gang members and faceless gold in every theme and the filler', () => {
     const ok = new Set([...GANG_IDS, ...GARDEN_LOOT]);
     for (const row of Object.values(GARDEN_THEMES)) {

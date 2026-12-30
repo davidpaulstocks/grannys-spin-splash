@@ -1,5 +1,6 @@
 /** One thing on the carnival wall: a painted visitor or instrument with a behaviour, health and juice. */
 
+import { targetSize } from './spectacle/targetSize';
 import Phaser from 'phaser';
 
 import { makeTransform } from './transformFor';
@@ -11,13 +12,11 @@ import { isCovered, isStill, pullX, pullY, setHide } from './launchers/payloads/
 import { dyingShare } from './tempo/tempoState';
 import { VISITOR_ART_FACES_LEFT } from '../../entities/visitor/visitorArt.data';
 import { BAKED_SCALE } from '../../utils/bake';
-import { view } from '../../utils/view';
 import { ART } from './carnivalArt';
 import {
   FLASH_MS,
   HIT_SHARE,
   MIN_HIT_RADIUS,
-  PORTRAIT_SIZE_SCALE,
   SQUASH_AMOUNT,
   SQUASH_DECAY_PER_S,
 } from './carnival.data';
@@ -108,7 +107,7 @@ export class CarnivalTarget {
     hpScale: number,
     hpOverride?: number,
   ) {
-    this.size = def.size * (view.portrait ? PORTRAIT_SIZE_SCALE : 1);
+    this.size = targetSize(def);
     const key = targetKey(def.art);
     const have = scene.textures.exists(key);
     this.image = scene.add.image(0, 0, have ? key : ART.blades).setDepth(DEPTH);

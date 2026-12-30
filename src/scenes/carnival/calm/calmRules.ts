@@ -1,6 +1,7 @@
 /** Whether the calm Garden plays, and its small rules (pure over their inputs, unit-tested). */
 
 import { TEST_LINKS_ENABLED, pageSearch } from '../../../systems/testSave';
+import { spectacleNow, spectacleRoom, spectacleSpeed } from '../spectacle/spectacleRules';
 import { CALM_PARAM, CALM_PLACE, CALM_WAVES, GARDEN_CALM_ON } from './calm.data';
 
 /** Set by the tests that hold the old Garden's numbers. */
@@ -58,8 +59,12 @@ export function calmFlow(inRound: number, parade: boolean, portrait: boolean): C
 
 /** How fast creatures move in wave `inRound`, times their usual. */
 export const calmSpeed = (inRound: number): number =>
-  CALM_WAVES.speed[Math.max(0, Math.min(CALM_WAVES.speed.length - 1, inRound - 1))] ?? 1;
+  spectacleNow()
+    ? spectacleSpeed(inRound)
+    : (CALM_WAVES.speed[Math.max(0, Math.min(CALM_WAVES.speed.length - 1, inRound - 1))] ?? 1);
 
 /** How many more may come on with `out` on the stage. */
 export const calmRoom = (out: number, portrait: boolean): number =>
-  Math.max(0, (portrait ? CALM_WAVES.most.portrait : CALM_WAVES.most.landscape) - out);
+  spectacleNow()
+    ? spectacleRoom(out, portrait)
+    : Math.max(0, (portrait ? CALM_WAVES.most.portrait : CALM_WAVES.most.landscape) - out);

@@ -13,8 +13,9 @@ import { featureFor } from '../setpiece/setPieceRules';
 import { OPENING_PACES, OPENING_WAVE_TIMEOUT_MS, PARADE_WAVE } from './placePace.data';
 import { paceFor } from './placePace';
 import { quotaFor } from './waveRules';
-import { setActiveSwarm, swarmFlow, type SwarmFlow } from './openingSwarm';
+import { setActiveSwarm, swarmCtx, swarmFlow, type SwarmFlow } from './openingSwarm';
 import { WAVE_BEATS, type ShapeId, type WaveTheme } from './waveThemes.data';
+import { enterSpectacle, spectacleFlow, spectacleNow } from '../spectacle/spectacleRules';
 import { first10Quota } from '../first10/first10Gate';
 
 /** Whether wave `inRound` of lap `round` in `placeId` carries the golden parade. */
@@ -51,10 +52,18 @@ export function paceSetup(
   Pick<SwarmFlow, 'quota' | 'group' | 'minAlive'>
 > & { gapMs?: number; shape?: ShapeId } {
   enterCalm(placeId);
+  enterSpectacle(placeId);
   const sw = swarmFlow(placeId, inRound, round);
   // The calm Garden: one or two at a time, a clear gap between, nothing hurried in.
   if (calmNow()) {
-    const flow = calmFlow(inRound, isParadeWave(placeId, inRound, round), view.portrait);
+    const parade = isParadeWave(placeId, inRound, round);
+    if (spectacleNow()) {
+      const lively = spectacleFlow(inRound, parade, view.portrait, swarmCtx().light);
+      const t = calmFlow(inRound, parade, view.portrait).timeoutMs;
+      setActiveSwarm(lively);
+      return { ...lively, timeoutMs: t, shape: 'trickle' };
+    }
+    const flow = calmFlow(inRound, parade, view.portrait);
     setActiveSwarm({ ...flow, minAlive: 1 });
     return { ...flow, shape: 'trickle' };
   }
