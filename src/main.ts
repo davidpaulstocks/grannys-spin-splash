@@ -35,22 +35,10 @@ import { loadFredoka } from './utils/loadFredoka';
 import { setViewSize, view } from './utils/view';
 import * as poki from './poki';
 import { BootScene } from './scenes/BootScene';
-import { ConcertScene } from './scenes/ConcertScene';
 import { CarnivalScene } from './scenes/CarnivalScene';
-import { RestoreScene } from './scenes/RestoreScene';
-import { TourBus } from './scenes/concert/TourBus';
-import { LiveHandover } from './scenes/concert/live/LiveHandover';
-import { ResultsScene } from './scenes/ResultsScene';
-import { GranniesScene } from './scenes/GranniesScene';
-import { GameScene } from './scenes/GameScene';
-import { HomeScene } from './scenes/HomeScene';
-import { HUDScene } from './scenes/HUDScene';
-import { ShowScene } from './scenes/ShowScene';
-import { ListenScene } from './scenes/ListenScene';
-import { MapScene } from './scenes/MapScene';
 import { PauseScene } from './scenes/PauseScene';
-import { ShopScene } from './scenes/ShopScene';
-import { TourScene } from './scenes/TourScene';
+import { LAZY_RETIRED_SCENES } from './scenes/retiredScenes.flag';
+import { carnivalLaunch, pageSearch } from './systems/testSave';
 import { clearCanvas } from './r3d/diorama/dioramaFlag';
 
 declare global {
@@ -100,6 +88,13 @@ async function boot(): Promise<void> {
   // call regardless of platform.
   poki.movePill(0, 24);
 
+  // The scenes of the retired games (Home, the Show, the Concert and the rest) are a separate script
+  // that a Carnival launch never fetches (WP4: it was 8 scenes' worth of the 1.1 MB main script).
+  const retired =
+    LAZY_RETIRED_SCENES && carnivalLaunch(pageSearch())
+      ? []
+      : (await import('./scenes/retiredScenes')).RETIRED_SCENES;
+
   // BootScene boots first and preloads the launch art; HUDScene is launched by the scene that needs it.
   const game = new Phaser.Game({
     type: Phaser.AUTO,
@@ -109,25 +104,7 @@ async function boot(): Promise<void> {
     // few (spec audit, 2026-09-12): a thumb resting on the letterbox bar beside the canvas ate a
     // slot, so "hold move button + tap to fire" dropped the fire tap. Spare pointers are cheap.
     input: { activePointers: 4 },
-    scene: [
-      BootScene,
-      HomeScene,
-      TourScene,
-      ShopScene,
-      GranniesScene,
-      GameScene,
-      ShowScene,
-      ConcertScene,
-      RestoreScene,
-      CarnivalScene,
-      TourBus,
-      LiveHandover,
-      MapScene,
-      ListenScene,
-      HUDScene,
-      ResultsScene,
-      PauseScene,
-    ],
+    scene: [BootScene, CarnivalScene, ...retired, PauseScene],
   });
   keepCanvasFocused(game); // so Space and the keys work from the first move, in Poki's frame too
   guardGame(game); // frame guard, pause watchdog, texture guard, lost context, light mode on a slow phone

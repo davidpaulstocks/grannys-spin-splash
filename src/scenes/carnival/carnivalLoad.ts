@@ -16,6 +16,8 @@ import { artIdOf } from './launchers/catalogRules';
 import { newArtAmmo } from './launchers/art/newArtRules';
 import type { GunDef } from '../../entities/gun/gun.types';
 import { preloadWorldBackground } from '../../entities/world/worldBackgrounds';
+import { featureOn } from '../../systems/featureSwitch';
+import { whenLoadingScreenGone } from '../../systems/loadingScreen';
 import { saveManager } from '../../systems/SaveManager';
 import { TEST_LINKS_ENABLED } from '../../systems/testSave';
 import { queueCoinArt } from '../../ui/coinArt';
@@ -114,12 +116,27 @@ export function queueCarnivalArt(scene: Phaser.Scene, placeId: string, gun: GunD
   }
 }
 
-/** Once the world is built: the rest of its pictures are fetched behind the play. */
+/** The kill switch: false fetches the rest as soon as the world is built, as before (`?restlate=0` where test links work). */
+export const REST_AFTER_LOADING_SCREEN = true;
+/** The longest the rest waits for the loading screen to go, ms. */
+const REST_WAIT_CAP_MS = 4000;
+
+/**
+ * Once the world is built: the rest of its pictures are fetched behind the play. They wait for the
+ * loading screen to go (WP4): until then the 3D's last files (the cover, the late chunk) are on the
+ * critical path, and a megabyte of pictures nobody has asked for yet must not share the line with them.
+ */
 export function loadRestBehind(
   scene: Phaser.Scene,
   placeId: string,
   gun: GunDef | undefined,
 ): void {
-  if (gun) queueCarnivalArt(scene, placeId, gun);
-  if (scene.load.list.size > 0 && !scene.load.isLoading()) scene.load.start();
+  const go = (): void => {
+    // The scene may have gone (a turned phone restarts it) while the loading screen was up.
+    if (!scene.sys.isActive() && !scene.sys.isPaused()) return;
+    if (gun) queueCarnivalArt(scene, placeId, gun);
+    if (scene.load.list.size > 0 && !scene.load.isLoading()) scene.load.start();
+  };
+  if (!featureOn('restlate', REST_AFTER_LOADING_SCREEN)) go();
+  else whenLoadingScreenGone(go, REST_WAIT_CAP_MS);
 }

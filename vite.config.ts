@@ -10,6 +10,8 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 
+import { preload3d } from './tools/vite/preload3d';
+
 export default defineConfig({
   /**
    * Relative asset URLs. Required for GitHub Pages, which serves a project
@@ -18,6 +20,7 @@ export default defineConfig({
    * should assume it lives at `/`.
    */
   base: './',
+  plugins: [preload3d()],
   server: { port: 5173, strictPort: false },
   test: {
     // jsdom gives Systems/ tests (e.g. SaveManager) a real `localStorage` global.

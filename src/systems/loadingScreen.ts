@@ -48,3 +48,13 @@ export function loadingScreenUp(): boolean {
   const screen = document.getElementById(SCREEN_ID);
   return screen !== null && !screen.classList.contains(GONE_CLASS);
 }
+
+/** Runs `then` once the page's loading screen has gone (at once when it has), or after `maxMs` whatever it is doing. */
+export function whenLoadingScreenGone(then: () => void, maxMs: number, pollMs = 100): void {
+  const t0 = performance.now();
+  const check = (): void => {
+    if (!loadingScreenUp() || performance.now() - t0 >= maxMs) then();
+    else window.setTimeout(check, pollMs);
+  };
+  check();
+}

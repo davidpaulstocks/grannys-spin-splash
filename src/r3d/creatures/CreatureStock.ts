@@ -10,12 +10,28 @@ import { CreatureBatch } from './CreatureBatch';
 import type { CreatureShape } from './creatureShape';
 import { BODY_EVERY } from './creatures.data';
 import { loadCreature } from './loadCreatures';
+import { earlyIdsFor, splitModels } from './firstScreen';
+import { whenLoadingScreenGone } from '../../systems/loadingScreen';
 import { RiggedPool } from '../rigged/RiggedPool';
 import { riggedAsked } from '../rigged/riggedFlag';
+
+/** The longest the rest of the cast waits for the loading screen to go, ms. */
+const REST_WAIT_CAP_MS = 6000;
 
 /** Only the scarecrow model in use is fetched: the smooth one, or the first one when the kill switch is off. */
 const wanted = (id: CreatureId, place: string): boolean =>
   (!id.startsWith('crow_bar') || id === bossModelId()) && creatureHere(id, place);
+
+/** The models a place may use, split into the ones its first screen waits for and the rest (`firstScreen.ts`). */
+function modelsFor(place: string): { first: readonly string[]; rest: readonly string[] } {
+  const all = (Object.keys(CREATURES) as CreatureId[]).filter((id) => wanted(id, place));
+  return splitModels(all, { place, early: earlyIdsFor(place), villain: bossModelId() });
+}
+
+/** Starts the first screen's models downloading now (the stock is made later, once the stage's pictures are in); `loadCreature` keeps each. */
+export function prefetchFirstScreen(place: string): void {
+  for (const id of modelsFor(place).first) void loadCreature(id as CreatureId);
+}
 
 export class CreatureStock {
   readonly batches = new Map<CreatureId, CreatureBatch>();
@@ -24,6 +40,8 @@ export class CreatureStock {
   readonly rigs: RiggedPool | null;
   /** Settles when every model has arrived (or never will). */
   readonly arrived: Promise<unknown>;
+  /** Settles when the models the first screen needs have arrived (the rest are fetched after them and stand up as they come). */
+  readonly ready: Promise<unknown>;
   private readonly _light = new DirectionalLight(0xffffff, Math.PI);
   private readonly _waiting: [CreatureId, CreatureShape][] = [];
   private _rest = 0;
@@ -41,15 +59,21 @@ export class CreatureStock {
     this._light.position.set(TOON.light.x, TOON.light.y, TOON.light.z);
     _stage.add(this._light);
     this._place = place;
-    this.arrived = Promise.all(
-      (Object.keys(CREATURES) as CreatureId[])
-        .filter((id) => wanted(id, place))
-        .map((id) =>
+    const { first, rest } = modelsFor(place);
+    const grab = (ids: readonly string[]): Promise<unknown> =>
+      Promise.all(
+        (ids as CreatureId[]).map((id) =>
           loadCreature(id).then((shape) => {
             if (shape && !this._over) this._waiting.push([id, shape]);
           }),
         ),
-    ).then((all) => {
+      );
+    this.ready = grab(first);
+    // The rest are asked for only once the first screen's models are in and the loading screen has gone,
+    // so they do not share the line with what the first frame still needs (WP4).
+    const after = (): Promise<void> =>
+      new Promise((go) => whenLoadingScreenGone(() => go(), REST_WAIT_CAP_MS));
+    this.arrived = this.ready.then(after).then(() => grab(rest)).then((all) => {
       this._done = true;
       return all;
     });
