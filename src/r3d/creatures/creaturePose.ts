@@ -74,8 +74,13 @@ export function poseFor(kind: CreatureKind, p: PoseIn, yaw: number, face: Face =
   const hurry = 1 + POSE.hurry * clamp(Math.hypot(p.vx, p.vy) / 260, 0, 1);
   const x = p.extra;
   return {
-    yaw: yaw + (x?.yaw ?? 0),
-    pitch: (x?.pitch ?? 0) + (own.pitch ?? 0) + look + Math.sin(slow) * idle.nod - p.squash * POSE.hitPitch,
+    yaw: yaw + (x?.yaw ?? 0) + (kind.spin ? (p.ageS * kind.spin + p.phase * w) % w : 0),
+    pitch:
+      (x?.pitch ?? 0) +
+      (own.pitch ?? 0) +
+      look +
+      Math.sin(slow) * idle.nod -
+      p.squash * POSE.hitPitch,
     roll:
       (x?.roll ?? 0) +
       (own.roll ?? 0) +

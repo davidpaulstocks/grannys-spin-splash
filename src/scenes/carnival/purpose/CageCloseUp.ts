@@ -12,6 +12,8 @@ import { lightFx } from '../../../systems/lightFx';
 import { bakeGraphics } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
+import { turnCage } from '../../../r3d/props3d/propSeam';
+import { CAGE_KEYS } from '../arcPictures';
 import { CAGE_PICTURES } from '../../show/cageArt';
 import type { Bounds } from '../behaviours';
 import type { CageSpot } from '../cageLayout';
@@ -53,6 +55,9 @@ export class CageCloseUp {
   private _tearNext = 0;
   private _done = false;
 
+  /** The cage's far and near layers: they turn together as it hangs. */
+  private readonly _bars: (Phaser.GameObjects.Image | null)[] = [];
+
   constructor(private readonly _h: CloseUpHost) {
     const scene = _h.scene;
     const fieldH = _h.bounds.bottom - _h.bounds.top;
@@ -67,12 +72,12 @@ export class CageCloseUp {
       this._box.add(img);
       return img;
     };
-    if (has(back?.key)) add(back.key, 1);
+    this._bars[0] = has(back?.key) ? add(back.key, 1) : null;
     const singer = leaderKey(_h.placeId);
     if (has(singer)) {
       this._singer = add(singer, SINGER.share).setOrigin(0.5, 1);
     }
-    if (has(front?.key)) add(front.key, 1);
+    this._bars[1] = has(front?.key) ? add(front.key, 1) : null;
     for (const x of LOCKS_ON_CAGE.xs) {
       const l = add(lockKey(scene, false), LOCKS_ON_CAGE.size);
       l.setPosition(x * this._bigH, LOCKS_ON_CAGE.y * this._bigH).setVisible(false);
@@ -136,6 +141,7 @@ export class CageCloseUp {
     const pleading = at.beat === 'plead';
     const shake = pleading ? Math.sin((sinceFlingMs / 1000) * PLEAD.trembleHz * Math.PI * 2) : 0;
     this._box.setVisible(true).setPosition(x, y).setScale(scale);
+    turnCage(this._bars, CAGE_KEYS, sinceFlingMs / 1000, 0, 1);
     this._singer
       ?.setPosition(shake * PLEAD.tremblePx, SINGER.feetY * this._bigH)
       .setRotation(shake * 0.03);

@@ -18,6 +18,8 @@ import type { CreatureId } from '../cast.data';
 import type { Actor } from '../castList';
 import type { CreatureStock } from '../CreatureStock';
 import { bodyOf } from '../pictures';
+import { unify3dOn } from '../unify3d';
+import { Props3d } from '../../props3d/Props3d';
 import { STILL } from './portraits.data';
 import { Press } from './Press';
 import { modelOnSheet, rigOnSheet, type OnSheet } from './stillBodies';
@@ -43,6 +45,8 @@ export class Stills {
   private readonly _failed = new Set<Who>();
   /** The last one stood up: kept until the next is made, so its shaders are not made again. */
   private _last: OnSheet | null = null;
+  /** The cage and the chest are printed as the creatures are. */
+  private readonly _props: Props3d;
   private _busy = false;
   private _wait: number = STILL.every;
 
@@ -53,6 +57,7 @@ export class Stills {
     place: string,
   ) {
     this._rigOf = rigsByPicture(place, this._gang);
+    this._props = new Props3d(_game, gl);
     this._press = portraitsOn()
       ? new Press(_game, gl, POSES.length, 1, this._cell, STILL.rowsAFrame)
       : null;
@@ -70,7 +75,9 @@ export class Stills {
   /** Whose model `t` wears when it wears `key`; null when it has none here. */
   private _who(key: string, t: CarnivalTarget | null): Who | null {
     const body = bodyOf(key);
-    const rig = this._stock.rigs ? (specOf({ body, target: t }, this._gang)?.rig ?? null) : null;
+    const own = this._stock.rigs && specOf({ body, target: t }, this._gang)?.rig;
+    const worn = this._stock.rigs && unify3dOn() ? this._rigOf.get(key) : undefined;
+    const rig = own || worn || null;
     const who = whoOf(rig, body);
     if (who?.startsWith('rig:')) return who;
     return body && this._stock.has(body.id) ? who : null;
@@ -116,6 +123,7 @@ export class Stills {
 
   /** Once a frame: asks for everyone on the stage, and takes the next that can be taken. */
   step(actors: readonly Actor[]): void {
+    this._props.step();
     const press = this._press;
     if (!press) return;
     for (const a of actors) if (a.target && !a.target.isBoss) this.of(a.target, 'still');
@@ -185,6 +193,7 @@ export class Stills {
 
   destroy(): void {
     dropStills(this);
+    this._props.destroy();
     this._press?.destroy();
     if (!this._busy) this._forget();
   }
