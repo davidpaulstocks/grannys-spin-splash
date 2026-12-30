@@ -1,5 +1,6 @@
 /** Which defs a gang place may throw (pure over its inputs, unit-tested); the field asks it once on every spawn. */
 
+import { isFun, spectacleNow } from '../spectacle/spectacleRules';
 import { TEST_LINKS_ENABLED, pageSearch } from '../../../systems/testSave';
 import { GARDEN_LOOT } from '../gang/gang.data';
 import { GANG_IDS } from '../gang/gangDefs';
@@ -30,7 +31,12 @@ export const guardPlace = (): string | null => guarded;
 /** True when `id` may be on a gang place's field as it is. */
 export function mayStand(id: string, isBoss: boolean, isSinger: boolean): boolean {
   return (
-    isBoss || isSinger || GANG_IDS.includes(id) || FIELD_OK.includes(id) || GARDEN_LOOT.includes(id)
+    (spectacleNow() && isFun(id)) ||
+    isBoss ||
+    isSinger ||
+    GANG_IDS.includes(id) ||
+    FIELD_OK.includes(id) ||
+    GARDEN_LOOT.includes(id)
   );
 }
 

@@ -1,5 +1,6 @@
 /** Every live target on the wall: spawning, stepping, blockers on instruments, flung bodies knocking others. */
 
+import { spectacleNow, streakSpeed } from './spectacle/spectacleRules';
 import type Phaser from 'phaser';
 
 import type { Bounds, Rng } from './behaviours';
@@ -10,7 +11,7 @@ import { ATTRACT_MAX_PX_S } from './idle/idle.data';
 import { CarnivalTarget } from './CarnivalTarget';
 import { KNOCK_DAMAGE } from './reactions.data';
 import { TargetMark } from './TargetMark';
-import { targetDef } from './targets.data';
+import { targetDef, type TargetDef } from './targets.data';
 import { guardId } from './cast2/castGuard';
 import { outstayed } from './hitcap/hitCapRules';
 import { lingering } from './earned/lingerState';
@@ -65,6 +66,15 @@ export class TargetField {
     return lanesOf(this.bounds, view.portrait);
   }
 
+  private _thrown = 0;
+
+  /** Now and then a fresh arrival is a streaker (the lively Garden). */
+  private _streak(def: TargetDef): number {
+    if (!spectacleNow() || def.boss || def.kind === 'singer' || def.behaviour === 'anchor')
+      return 1;
+    return streakSpeed(this._thrown++, this._rng());
+  }
+
   /** Throws a `defId` target onto the wall; null when the wall is full or a blocker has nothing to sit on. */
   spawn(defId: string, opt: SpawnOptions): CarnivalTarget | null {
     if (this.list.length >= TARGET_CAP) return null;
@@ -79,7 +89,7 @@ export class TargetField {
       def,
       def.boss ? this.bounds : this.lanes,
       this._rng,
-      opt.speedScale * (opt.at ? GIFT_SPEED_SCALE : 1),
+      opt.speedScale * (opt.at ? GIFT_SPEED_SCALE : 1) * this._streak(def),
       opt.hpScale,
       opt.hp,
     );

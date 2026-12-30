@@ -3,6 +3,7 @@
  * cover too much of it, the lanes they keep to under the HUD, and how one leaving past the top fades.
  */
 
+import { spectacleNow, stageShareFor } from '../spectacle/spectacleRules';
 import { view } from '../../../utils/view';
 import { calmNow, calmRoom, pick } from '../calm/calmRules';
 import { CALM_WAVES } from '../calm/calm.data';
@@ -16,7 +17,8 @@ const side = (portrait: boolean): 'portrait' | 'landscape' => (portrait ? 'portr
 
 /** How many more creatures fit on stage `b` with creatures of `sizes` px on it. */
 export function roomFor(sizes: readonly number[], b: Bounds, portrait: boolean): number {
-  const stage = (b.right - b.left) * (b.bottom - b.top) * STAGE_ROOM.share[side(portrait)];
+  const share = spectacleNow() ? stageShareFor(portrait) : STAGE_ROOM.share[side(portrait)];
+  const stage = (b.right - b.left) * (b.bottom - b.top) * share;
   const next = STAGE_ROOM.nextPx * (portrait ? PORTRAIT_SIZE_SCALE : 1);
   const used = sizes.reduce((sum, s) => sum + s * s, 0);
   return Math.max(0, Math.floor((stage - used) / (next * next)));

@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { forceSpectacle } from '../../src/scenes/carnival/spectacle/spectacleRules';
 
 import { FIELD_OK, LIFT, MARK_ALIAS, SUBSTITUTE } from '../../src/scenes/carnival/cast2/cast2.data';
 import {
@@ -22,6 +23,7 @@ import { swoopCast } from '../../src/scenes/carnival/rails/swoopCast';
 import { TARGET_DEFS, targetDef } from '../../src/scenes/carnival/targets.data';
 
 describe('the Garden cast, second pass', () => {
+  afterEach(() => forceSpectacle(null));
   it('is on for the Garden only, and ?cast2=0 turns it off where test links work', () => {
     expect(cast2For('garden', '', true)).toBe(true);
     expect(cast2For('garden', '?cast2=0', true)).toBe(false);
@@ -82,6 +84,7 @@ describe('the Garden cast, second pass', () => {
     expect(hiddenCast('garden')).not.toContain('cat');
     expect(swoopCast('garden', 0)).toEqual([]);
     expect(swoopCast('kitchen', 7).length).toBeGreaterThan(0);
+    forceSpectacle(false);
     const fetched = artDefs('garden').map((d) => d.id);
     expect(fetched.every((id) => FIELD_OK.includes(id) || GARDEN_LOOT.includes(id))).toBe(true);
     expect(fetched.some((id) => id.startsWith('singer') || id === 'rubber_duck')).toBe(false);

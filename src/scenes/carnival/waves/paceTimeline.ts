@@ -7,6 +7,7 @@
  * world time it slows is counted as lost (`DRIVEN.lockLostMs`).
  */
 
+import { spectacleFlow, spectacleFor } from '../spectacle/spectacleRules';
 import { OPENING_BURST } from '../carnival.data';
 import { OPEN_TIMES } from '../coldopen/coldOpen.data';
 import { openKind, wavesFromMs } from '../coldopen/coldOpenRules';
@@ -67,8 +68,12 @@ export function paceTimeline(
     const quota = sw?.quota ?? groupedQuota(paceQuota(placeId, slot, 0, theme), group);
     const burst = sw ? sw.openBurst : slot === 1 ? OPENING_BURST : 0;
     // The calm Garden's own even trickle (`calm/`), upright.
+    const parade = isParadeWave(placeId, slot, 0);
     const calm = calmFor(placeId)
-      ? calmFlow(slot, isParadeWave(placeId, slot, 0), CALM_UPRIGHT)
+      ? {
+          ...calmFlow(slot, parade, CALM_UPRIGHT),
+          ...(spectacleFor(placeId) ? spectacleFlow(slot, parade, CALM_UPRIGHT, false) : null),
+        }
       : null;
     const times = calm
       ? Array.from(

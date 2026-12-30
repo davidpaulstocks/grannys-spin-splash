@@ -1,0 +1,50 @@
+{
+  "profile": "phone-mid",
+  "arm": "off",
+  "url": "http://localhost:5931/?verb=carnival&r3d=1&diorama=1&creatures3d=1&arm=hud:lean&arm=depth:on&arm=depthfire:on&depthfull=1&place=garden&spectacle=0",
+  "when": "2026-12-30T09:02:51.191Z",
+  "viewport": {
+    "w": 414,
+    "h": 896,
+    "deviceScale": 2,
+    "cpuThrottle": 4,
+    "touch": true
+  },
+  "note": "CPU throttling does not slow the GPU process: CPU and draw-call numbers, not phone fill-rate.",
+  "seconds": 25.3,
+  "pulls": 26,
+  "frames": 835,
+  "frameMs": {
+    "median": 33.3,
+    "p95": 50,
+    "max": 183.4
+  },
+  "shareOver33ms": 0.6623,
+  "jsHeapMB": 186.5,
+  "phaserCpuMs": {
+    "update": 6.6,
+    "render": 1.4
+  },
+  "overlay": {
+    "drawCalls": 11,
+    "triangles": 25038,
+    "ms": null,
+    "raw": {
+      "on": false,
+      "why": "slow",
+      "sharp": true,
+      "painted": true,
+      "frames": 30,
+      "renders": 30,
+      "calls": 11,
+      "triangles": 25038,
+      "maxCalls": 12,
+      "maxTriangles": 25040,
+      "medianMs": 1.2,
+      "p95Ms": 1.8,
+      "maxMs": 2.7,
+      "fps": 7.6
+    }
+  },
+  "errors": []
+}

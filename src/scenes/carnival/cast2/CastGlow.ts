@@ -1,5 +1,6 @@
 /** A soft warm glow behind each gang member in play (baked once, pooled): the 3D stage lays it behind the body like a singer's halo, so a bush or a trunk in front still covers both. */
 
+import { isFun, spectacleNow } from '../spectacle/spectacleRules';
 import type Phaser from 'phaser';
 
 import { BAKED_SCALE, bakeGraphics } from '../../../utils/bake';
@@ -32,7 +33,8 @@ export class CastGlow {
   update(list: readonly CarnivalTarget[]): void {
     let n = 0;
     for (const t of list) {
-      if (!t.alive || !t.solid || !markIdOf(t.def.id)) continue;
+      if (!t.alive || !t.solid || !(markIdOf(t.def.id) || (spectacleNow() && isFun(t.def.id))))
+        continue;
       const g = this._pool[n];
       if (!g) break;
       n++;
