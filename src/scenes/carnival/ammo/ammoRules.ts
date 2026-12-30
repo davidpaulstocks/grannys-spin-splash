@@ -12,6 +12,8 @@
  * Only the missile aimed at Granny charges at her hands; the others fall wide, smaller and paler.
  */
 
+import { DECOYS } from '../bossread2/bossClear.data';
+import { bossClearOn } from '../bossread2/bossClearOn';
 import { MIN_TELEGRAPH_S } from '../jeopardy/jeopardy.data';
 import { MOTION, reachFor, strayAt } from './ammoMotion';
 import type { AmmoDef, FlightPoint, FlightSpec, MotionId, Pt } from './ammo.types';
@@ -194,11 +196,29 @@ export interface AmmoLookNow {
 
 export const AIMED_LOOK: AmmoLookNow = { scale: 1, alpha: 1, halo: true, trailEvery: 1 };
 export const DECOY_LOOK: AmmoLookNow = { scale: 0.66, alpha: 0.7, halo: false, trailEvery: 3 };
+/** The same with the clear boss look on: smaller, fainter, nothing trailing. */
+export const CLEAR_DECOY_LOOK: AmmoLookNow = {
+  scale: DECOYS.scale,
+  alpha: DECOYS.alpha,
+  halo: false,
+  trailEvery: Infinity,
+};
 /** An aimed missile swells to this as it charges at Granny's hands. */
 export const DIVE_GROW = 1.6;
 
 /** The look of an aimed missile or a harmless one. */
-export const lookFor = (aimed: boolean): AmmoLookNow => (aimed ? AIMED_LOOK : DECOY_LOOK);
+export const lookFor = (aimed: boolean): AmmoLookNow =>
+  aimed ? AIMED_LOOK : bossClearOn() ? CLEAR_DECOY_LOOK : DECOY_LOOK;
+
+/** A free place in the pool, or none: harmless missiles never fill the air (`DECOYS.cap`), so one that matters is seen coming. */
+export function freeSlot<M extends { on: boolean; threat: boolean }>(
+  list: readonly M[],
+  threat: boolean,
+): M | undefined {
+  if (!threat && bossClearOn() && list.filter((m) => m.on && !m.threat).length >= DECOYS.cap)
+    return undefined;
+  return list.find((m) => !m.on);
+}
 
 /** The size share of a missile at this point of its flight: a snowball grows on the way, an aimed one swells in the charge. */
 export function sizeAt(def: AmmoDef, aimed: boolean, p: FlightPoint): number {

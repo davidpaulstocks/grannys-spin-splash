@@ -23,6 +23,7 @@ import type { Plate } from './skill/shieldRules';
 import { shieldKnocked } from './charge/shieldKnock';
 import { BossPace } from './bosspace/BossPace';
 import { weakPoint } from './bossRules';
+import { bossClearOn } from './bossread2/bossClearOn';
 import type { BossDefRow } from './boss.data';
 
 export const BOSS_LOOK = {
@@ -49,7 +50,6 @@ const WEAK_LOOK = { glowScale: 0.75, glowAlpha: 0.28, sparkShare: 0.3 } as const
 
 const D = { glow: 11, weak: 12, peg: 13 } as const;
 const GOLD = 0xffd34d;
-
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 
 export class BossDamage {
@@ -156,7 +156,7 @@ export class BossDamage {
     }
     this._weak = weak;
     const open = this._isOpen();
-    this._weakPoint(on && !this.quiet, weak, open);
+    this._weakPoint(on && !this.quiet && !this.pace.stand.covered, weak, open);
     const f = this._t.image.frame;
     const body = { x: this._t.x, y: this._t.y, size: this._t.size, key: this._t.image.texture.key };
     const aspect = f.height / Math.max(1, f.width, f.height);
@@ -206,7 +206,7 @@ export class BossDamage {
       .setPosition(w.x, w.y)
       .setScale((w.r / 60) * (1 + 0.12 * pulse));
     this._spark
-      .setVisible(on)
+      .setVisible(on && !bossClearOn())
       .setPosition(w.x, w.y)
       .setRotation(this._age * 2.4)
       .setScale((w.r / 14) * WEAK_LOOK.sparkShare * (0.9 + 0.3 * pulse));

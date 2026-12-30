@@ -1,7 +1,7 @@
 /**
  * A stand on the stage: the villain's henchmen (his own crows in the Garden, silver shields for a villain
- * with none) sweep in and circle him, one spins off with each throw that lands, and the last one's going
- * lets him be hurt again. The rules are `bossStandRules.ts`; this draws them.
+ * with none and the clear look off) sweep in and circle him, one spins off with each throw that lands, and the last one's going
+ * lets him be hurt again. With the clear look a villain with none stands in one bubble (`StandBubble`). The rules are `bossStandRules.ts`; this draws them.
  */
 
 import type Phaser from 'phaser';
@@ -10,6 +10,8 @@ import { SPRITE_KEYS } from '../../../assets/keys';
 import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
 import { asVisitorId, villainOf } from '../bosses/villains.data';
+import { bossClearOn } from '../bossread2/bossClearOn';
+import { StandBubble } from '../bossread2/StandBubble';
 import type { CarnivalFx } from '../CarnivalFx';
 import type { CarnivalTarget } from '../CarnivalTarget';
 import { activeJeopardy } from '../jeopardy/jeopardyRuntime';
@@ -30,6 +32,7 @@ interface Henchman {
 export class BossStand {
   private readonly _clock: StandClock;
   private _gang: Henchman[] = [];
+  private _bubble: StandBubble | null = null;
   private _size = 1;
   private _turn = 0;
   /** Ms since he came on. */
@@ -59,6 +62,16 @@ export class BossStand {
     return (activeJeopardy()?.health.hearts ?? Infinity) <= STAND.mercyHearts;
   }
 
+  /** He is making a stand: nothing hurts him. */
+  get up(): boolean {
+    return this._clock.up;
+  }
+
+  /** He is inside his bubble: his weak point says nothing until it bursts. */
+  get covered(): boolean {
+    return this._clock.up && this._bubble !== null;
+  }
+
   /** His moves' speed now. */
   get moveScale(): number {
     return this._clock.up ? STAND.moveScale : 1;
@@ -68,6 +81,7 @@ export class BossStand {
   update(dt: number, ms: number): void {
     this._ms = ms;
     if (this._clock.step(this._mercy() ? Infinity : ms)) this._open();
+    if (this._bubble && !this._bubble.update(dt)) this._dropBubble();
     if (this._gang.length === 0) return;
     this._turn += dt * L.turnPerS;
     for (const h of this._gang) this._place(h, dt);
@@ -81,6 +95,12 @@ export class BossStand {
   private _gather(): void {
     const { scene } = this._t;
     const files = villainOf(this._placeId)?.retinue?.files ?? [];
+    this._fx.ring(this._t.x, this._t.y, 3.2, COLOUR.danger);
+    if (files.length === 0 && bossClearOn()) {
+      this._dropBubble();
+      this._bubble = new StandBubble(this._t, this._fx, this._clock.left);
+      return;
+    }
     this._size = L.sizePx[view.portrait ? 'portrait' : 'landscape'];
     for (let i = 0; i < this._clock.left; i++) {
       const f = files[i % Math.max(1, files.length)];
@@ -90,7 +110,6 @@ export class BossStand {
       img.setScale(this._size / Math.max(img.width, img.height));
       this._gang.push({ img, slot: i / this._clock.left, come: 0, off: -1, dir: 1 });
     }
-    this._fx.ring(this._t.x, this._t.y, 3.2, COLOUR.danger);
   }
 
   private _place(h: Henchman, dt: number): void {
@@ -117,6 +136,7 @@ export class BossStand {
 
   /** The one nearest the front goes: a splash, a few coins and a tumble off the stage. */
   private _knockOff(): void {
+    this._bubble?.hit();
     const up = this._gang.filter((h) => h.off < 0);
     const h = up.sort((a, b) => b.img.y - a.img.y)[0];
     if (!h) return;
@@ -128,6 +148,7 @@ export class BossStand {
 
   /** The stand is over: whoever is left scatters and he can be hurt again. */
   private _open(): void {
+    this._bubble?.pop();
     for (const h of this._gang) {
       if (h.off >= 0) continue;
       h.off = 0;
@@ -137,7 +158,13 @@ export class BossStand {
     this._fx.kick(true);
   }
 
+  private _dropBubble(): void {
+    this._bubble?.destroy();
+    this._bubble = null;
+  }
+
   destroy(): void {
+    this._dropBubble();
     for (const h of this._gang) h.img.destroy();
     this._gang = [];
   }
