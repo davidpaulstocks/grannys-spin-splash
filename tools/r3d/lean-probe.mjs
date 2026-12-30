@@ -24,6 +24,9 @@ const argv = process.argv.slice(2);
 const flag = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : d; };
 const DIR = resolve(flag('dir', join(root, 'dist')));
 const TAG = flag('tag', 'run');
+/** Turns the phone at this many seconds. */
+const TURN = Number(flag('turn', 0));
+let turned = false;
 const MODE = flag('mode', 'count');
 const OUT = resolve(flag('out', join(root, 'reports')));
 const GL = flag('gl', 'swiftshader');
@@ -199,6 +202,10 @@ async function main() {
   let pulls = 0;
   while (age() < TO && at() < 150) {
     if (up === null) { if (await ev('!!(window.__carnivalScene && window.__carnivalScene.sys.isActive())').catch(() => false)) up = at(); await sleep(100); continue; }
+    if (TURN && !turned && age() > TURN) {
+      turned = true;
+      await s('Emulation.setDeviceMetricsOverride', { width: H, height: W, deviceScaleFactor: DPR, mobile: !DESK });
+    }
     if (EVAL && !evd && age() > Number(flag('evalat', 5))) { evd = true; console.error('eval', await ev(EVAL).catch(String)); }
     if (!on && age() >= FROM) { on = true; await ev('window.__gpu.on = true'); a0 = await ev('window.__lf.ts.length'); }
     if (shots.length && age() >= shots[0]) { const n = shots.shift(); const r = await s('Page.captureScreenshot', { format: 'jpeg', quality: 88 }); writeFileSync(join(OUT, `${TAG}-${n}s.jpg`), Buffer.from(r.data, 'base64')); }
