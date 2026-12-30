@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { CREATURES } from '../../src/r3d/creatures/cast.data';
 import { readKey } from '../../src/r3d/creatures/pictures';
 import { cutClose, rigsByPicture, whoOf } from '../../src/r3d/creatures/portraits/stillRules';
 import {
@@ -9,6 +10,9 @@ import {
   toGild,
   type StillSource,
 } from '../../src/r3d/creatures/portraits/stillSeam';
+import { RIG_OF_GANG } from '../../src/r3d/rigged/rigArt.data';
+import { creatureHere } from '../../src/r3d/worlds/creatureOwners.data';
+import { GANG_SETS } from '../../src/scenes/carnival/worlds/gangSets';
 
 describe('whose model a flat picture is taken from', () => {
   it('is its skeleton first, then its plain model, else nobody', () => {
@@ -59,5 +63,17 @@ describe('a still', () => {
     expect(toGild(stillOfPicture('x', 'still'))).toBeNull();
     dropStills(b);
     expect(stillOfPicture('x', 'still')).toBe('none');
+  });
+});
+
+describe('a gang member whose picture has a model', () => {
+  it('has it fetched in every place it plays in', () => {
+    const missing = Object.entries(GANG_SETS).flatMap(([place, set]) =>
+      set.members
+        .filter((m) => !RIG_OF_GANG[m.id] && Object.hasOwn(CREATURES, m.art.id))
+        .filter((m) => !creatureHere(m.art.id, place))
+        .map((m) => `${place}: ${m.id} (${m.art.id})`),
+    );
+    expect(missing).toEqual([]);
   });
 });
