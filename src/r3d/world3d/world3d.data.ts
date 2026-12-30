@@ -3,6 +3,9 @@
 /** The kill switch: false and nobody is dealt the arm (every player plays the 2D game, nothing is reported). */
 export const WORLD3D_ON = true;
 
+/** Owner's call (30 Dec): the 3D game is for everyone. True: every capable device plays 3D (the 50/50 deal and a saved 'off' are ignored); false: the dealt 50/50 arm again. */
+export const WORLD3D_FOR_EVERYONE = true;
+
 /** The factor's name in a funnel tag: `world3d-on/...`, `world3d-off/...`. */
 export const WORLD3D_TAG = 'world3d';
 

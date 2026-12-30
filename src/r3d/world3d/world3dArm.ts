@@ -7,7 +7,7 @@
 import { armOf, forcedArms } from '../../systems/experiments';
 import { TEST_LINKS_ENABLED, pageSearch } from '../../systems/testSave';
 import { WORLD3D_EXPERIMENT } from '../../systems/experiments.data';
-import { WORLD3D_ON } from './world3d.data';
+import { WORLD3D_FOR_EVERYONE, WORLD3D_ON } from './world3d.data';
 import { capable, resolveWorld3d, type CapabilityFacts, type World3dArm } from './world3dRules';
 
 let arm: World3dArm | null = null;
@@ -39,7 +39,7 @@ export function world3dArm(): World3dArm {
         WORLD3D_ON,
         forced,
         () => capable(deviceFacts()),
-        () => armOf(WORLD3D_EXPERIMENT),
+        () => (WORLD3D_FOR_EVERYONE ? 'on' : armOf(WORLD3D_EXPERIMENT)),
       )
     : 'off';
   return arm;
