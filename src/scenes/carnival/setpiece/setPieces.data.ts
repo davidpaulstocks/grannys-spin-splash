@@ -74,7 +74,7 @@ export const PIECE_ROWS: readonly PieceRow[] = [
     { split: { art: 'grinning_pin', count: 3 } },
   ],
   ['bowling', 'costar', v('bowling_ball'), 'hop', 1.8, 3, ['bouncy'], { spin: 5 }],
-  ['bowling', 'critter', v('golden_pin'), 'dart', 0.75, 1, ['treats']],
+  ['bowling', 'critter', v('trophy'), 'dart', 0.75, 1, ['treats']],
   ['office', 'star', v('robot_vacuum'), 'sidestep', 2.0, 3, ['thieves']],
   ['office', 'costar', v('swivel_chair'), 'zoom', 1.8, 2, ['stampede'], { spin: 6 }],
   ['office', 'critter', v('golden_stapler'), 'hop', 0.8, 1, ['treats']],

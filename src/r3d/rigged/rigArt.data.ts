@@ -6,6 +6,7 @@
 import { BOSS_CREATURES } from '../creatures/cast.bossa.data';
 import type { CreatureKind } from '../creatures/cast.data';
 import { BOSS_KINDS_B } from '../bossrig/bossB.data';
+import { BOWL_RIG_KINDS, BOWL_RIG_OF_GANG } from '../worlds/bowling/bowlingRigs.data';
 import type { RigId, RigMotion } from './rigged.data';
 
 /** The kill switch of the whole gang's skeletons (`?rigall=0` in a test-link build leaves only the crows as they were). */
@@ -29,6 +30,7 @@ export const RIG_OF_GANG: Readonly<Record<string, RigSpec>> = {
   gang_gnome: { rig: 'gnome_rig', motion: 'ground' },
   gang_snail: { rig: 'snail', motion: 'ground' },
   gang_sergeant: { rig: 'sergeant', motion: 'ground' },
+  ...BOWL_RIG_OF_GANG,
 };
 
 const kind = (hz: number, turn: number, rest: number, wet: CreatureKind['wet']): CreatureKind => ({
@@ -55,6 +57,7 @@ export const RIG_KINDS: Readonly<Record<RigId, CreatureKind>> = {
   chef_rig: BOSS_CREATURES.chef,
   rivet_rig: BOSS_CREATURES.rivet,
   ...BOSS_KINDS_B,
+  ...BOWL_RIG_KINDS,
 };
 
 /** The ones that hop: their stride is a leap, so they squash on landing and stretch in the air. */

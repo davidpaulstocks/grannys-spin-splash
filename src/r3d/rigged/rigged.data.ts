@@ -1,6 +1,7 @@
 /** Every number of the skinned creatures (docs/STRATEGY_VILLAINS_2026-12-29.md, the prototype gate): who is rigged, how many bodies may be at once, and how the clips are chosen. */
 
 import type { CreatureId } from '../creatures/cast.data';
+import { BOWL_RIG_IDS, type BowlRig } from '../worlds/bowling/bowlingRigs.data';
 
 /** The kill switch. False: every creature is the instanced model it was. `?rigged=0` in a test-link build does the same. */
 export const RIGGED_ON = true;
@@ -25,7 +26,9 @@ export type RigId =
   | 'chef_rig'
   | 'rivet_rig'
   | 'jack_rig'
-  | 'grimm_rig';
+  | 'grimm_rig'
+  | 'gutter_rig'
+  | BowlRig;
 
 /** Every rig file in `public/r3d/creatures/` that is not a static model (tools/r3d/rig/<id>.py; the rest of the table is `rigArt.data.ts`). */
 export const RIG_IDS: readonly RigId[] = [
@@ -43,6 +46,8 @@ export const RIG_IDS: readonly RigId[] = [
   'rivet_rig',
   'jack_rig',
   'grimm_rig',
+  'gutter_rig',
+  ...BOWL_RIG_IDS,
 ];
 export type RigMotion = 'fly' | 'ground';
 
