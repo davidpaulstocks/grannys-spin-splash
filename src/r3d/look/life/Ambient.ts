@@ -13,7 +13,7 @@ import { figureEight, flap, flight, hop, stepBird, type Bird } from './lifeRules
 import { gangFor } from '../../../scenes/carnival/gang/gangSwitch';
 import { SleepingCat } from './SleepingCat';
 import type { Sparks } from './Sparks';
-import { stagePlace } from '../../worlds/stagePlace';
+import { stagePlace } from '../../worlds/overlay';
 
 const TAU = Math.PI * 2;
 

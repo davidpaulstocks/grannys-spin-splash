@@ -27,6 +27,7 @@
     "verbatimModuleSyntax": false,
 
     "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
     "noEmit": true
   },
   "include": ["src/**/*.ts", "tests/**/*.ts", "tools/**/*.ts"],

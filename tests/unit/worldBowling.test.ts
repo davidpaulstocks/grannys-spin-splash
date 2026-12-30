@@ -15,7 +15,6 @@ import {
   BOWL_TALL,
   BOWL_WIDE,
   BOWLING_AIR,
-  BOWLING_PARAM,
   TEN_PINS,
 } from '../../src/r3d/worlds/bowling/bowling.data';
 import { BOWL_RIG_IDS } from '../../src/r3d/worlds/bowling/bowlingRigs.data';
@@ -54,7 +53,7 @@ describe("the Bowling Alley's stage", () => {
   });
   it('is in the registry with its own switch and its own air', () => {
     expect(PLACE_STAGES.bowling).toBeDefined();
-    expect(STAGE_SWITCH.bowling).toBe(BOWLING_PARAM);
+    expect(STAGE_SWITCH.bowling).toBe('bowlingstage');
     expect(inStagePlaces('bowling')).toBe(true);
     expect(BOWLING_AIR).not.toBe(GARDEN_AIR);
     expect(BOWLING_AIR.DAPPLE).toBeNull();

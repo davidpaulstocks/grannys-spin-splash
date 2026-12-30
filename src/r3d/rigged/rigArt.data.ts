@@ -6,11 +6,7 @@
 import { BOSS_CREATURES } from '../creatures/cast.bossa.data';
 import type { CreatureKind } from '../creatures/cast.data';
 import { BOSS_KINDS_B } from '../bossrig/bossB.data';
-import { BOWL_RIG_KINDS, BOWL_RIG_OF_GANG } from '../worlds/bowling/bowlingRigs.data';
-import { STADIUM_HOPPERS, STADIUM_RIG_KINDS, STADIUM_RIG_OF_GANG } from '../worlds/stadium/stadiumRigs.data';
-import type { RigId, RigMotion } from './rigged.data';
-import { OFFICE_HOPPERS, OFFICE_RIG_KINDS, OFFICE_RIG_OF_GANG } from '../worlds/office/office.rigs.data';
-import { DISCO_RIG_KINDS, DISCO_RIG_OF } from './rigs.disco.data';
+import { RIG_IDS, type RigId, type RigMotion } from './rigged.data';
 
 /** The kill switch of the whole gang's skeletons (`?rigall=0` in a test-link build leaves only the crows as they were). */
 export const RIGALL_ON = true;
@@ -21,7 +17,7 @@ export interface RigSpec {
   readonly motion: RigMotion;
 }
 
-/** By the gang member's id (`gang/gang.data.ts`): the body it wears, whatever picture it is dressed in. */
+/** By the gang member's id (`gang/gang.data.ts`): the body it wears, whatever picture it is dressed in. A later place's join from its pack (`addRigs`). */
 export const RIG_OF_GANG: Readonly<Record<string, RigSpec>> = {
   gang_crowling: { rig: 'crowling', motion: 'fly' },
   gang_pip: { rig: 'pip', motion: 'ground' },
@@ -33,10 +29,6 @@ export const RIG_OF_GANG: Readonly<Record<string, RigSpec>> = {
   gang_gnome: { rig: 'gnome_rig', motion: 'ground' },
   gang_snail: { rig: 'snail', motion: 'ground' },
   gang_sergeant: { rig: 'sergeant', motion: 'ground' },
-  ...OFFICE_RIG_OF_GANG,
-  ...BOWL_RIG_OF_GANG,
-  ...DISCO_RIG_OF,
-  ...STADIUM_RIG_OF_GANG,
 };
 
 const kind = (hz: number, turn: number, rest: number, wet: CreatureKind['wet']): CreatureKind => ({
@@ -48,8 +40,8 @@ const kind = (hz: number, turn: number, rest: number, wet: CreatureKind['wet']):
   wet,
 });
 
-/** What the stage reads of a body that has a rig and no model of its own: how it turns and what a splash does to its colour. */
-export const RIG_KINDS: Readonly<Record<RigId, CreatureKind>> = {
+/** What the stage reads of a body that has a rig and no model of its own: how it turns and what a splash does to its colour. A later place's join from its pack, before anything there is drawn, so the table is read as whole. */
+export const RIG_KINDS = {
   crowling: kind(2.6, 0.8, 0.4, [0.8, 0.9, 1.2]),
   magpie: kind(2.6, 0.8, 0.4, [0.8, 0.9, 1.2]),
   pip: kind(1.7, 0.7, 0.3, [1, 1.1, 1.5]),
@@ -60,17 +52,28 @@ export const RIG_KINDS: Readonly<Record<RigId, CreatureKind>> = {
   wasp: kind(6, 0.75, 0.4, [0.9, 1, 1.3]),
   gnome_rig: kind(1.2, 0.7, 0.3, [0.9, 1, 1.3]),
   sergeant: kind(0.9, 0.6, 0.3, [0.9, 1, 1.3]),
-  ...DISCO_RIG_KINDS,
   chef_rig: BOSS_CREATURES.chef,
   rivet_rig: BOSS_CREATURES.rivet,
   ...BOSS_KINDS_B,
-  ...OFFICE_RIG_KINDS,
-  ...BOWL_RIG_KINDS,
-  ...STADIUM_RIG_KINDS,
-};
+} as Readonly<Record<RigId, CreatureKind>>;
 
 /** The ones that hop: their stride is a leap, so they squash on landing and stretch in the air. */
-export const HOPPERS: readonly RigId[] = ['pip', 'd_lava', ...OFFICE_HOPPERS, ...STADIUM_HOPPERS];
+export const HOPPERS: readonly RigId[] = ['pip'];
+
+/** What a place's pack says of its gang's skeletons: who wears which, how each stands on the stage, and which of them hop. */
+export interface PlaceRigs {
+  readonly of: Readonly<Record<string, RigSpec>>;
+  readonly kinds: Readonly<Partial<Record<RigId, CreatureKind>>>;
+  readonly hoppers?: readonly RigId[];
+}
+
+/** Adds a place's skeletons to the tables above (its pack has arrived). */
+export function addRigs(rigs: PlaceRigs): void {
+  Object.assign(RIG_OF_GANG, rigs.of);
+  Object.assign(RIG_KINDS, rigs.kinds);
+  (RIG_IDS as RigId[]).push(...(Object.keys(rigs.kinds) as RigId[]));
+  (HOPPERS as RigId[]).push(...(rigs.hoppers ?? []));
+}
 
 /** How the gang is thrown about on the stage. Angles are radians, rates radians a second. */
 export const DRAMA = {

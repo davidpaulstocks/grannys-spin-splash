@@ -1,10 +1,10 @@
 /** Every number of the skinned creatures (docs/STRATEGY_VILLAINS_2026-12-29.md, the prototype gate): who is rigged, how many bodies may be at once, and how the clips are chosen. */
 
 import type { CreatureId } from '../creatures/cast.data';
-import { OFFICE_RIG_IDS, type OfficeRigId } from '../worlds/office/office.rigs.data';
-import { BOWL_RIG_IDS, type BowlRig } from '../worlds/bowling/bowlingRigs.data';
-import { DISCO_RIGS, type DiscoRig } from './rigs.disco.data';
-import { STADIUM_RIG_KINDS, type StadiumRig } from '../worlds/stadium/stadiumRigs.data';
+import type { OfficeRigId } from '../worlds/office/office.rigs.data';
+import type { BowlRig } from '../worlds/bowling/bowlingRigs.data';
+import type { DiscoRig } from './rigs.disco.data';
+import type { StadiumRig } from '../worlds/stadium/stadiumRigs.data';
 
 /** The kill switch. False: every creature is the instanced model it was. `?rigged=0` in a test-link build does the same. */
 export const RIGGED_ON = true;
@@ -39,7 +39,7 @@ export type RigId =
   | 'referee_rig'
   | StadiumRig;
 
-/** Every rig file in `public/r3d/creatures/` that is not a static model (tools/r3d/rig/<id>.py; the rest of the table is `rigArt.data.ts`). */
+/** Every rig file in `public/r3d/creatures/` that is not a static model (tools/r3d/rig/<id>.py; the rest of the table is `rigArt.data.ts`): the Garden's, the villains', and those of each place whose pack is in (`addRigs`). */
 export const RIG_IDS: readonly RigId[] = [
   'crowling',
   'magpie',
@@ -56,13 +56,9 @@ export const RIG_IDS: readonly RigId[] = [
   'jack_rig',
   'grimm_rig',
   'shred_rig',
-  ...OFFICE_RIG_IDS,
   'gutter_rig',
-  ...BOWL_RIG_IDS,
   'glitter_rig',
-  ...DISCO_RIGS,
   'referee_rig',
-  ...(Object.keys(STADIUM_RIG_KINDS) as StadiumRig[]),
 ];
 export type RigMotion = 'fly' | 'ground';
 

@@ -14,6 +14,7 @@ import { STILL_PLACES } from '../../../r3d/worlds/stagePlaces.data';
 import { r3dAvailable, r3dWanted } from '../../../r3d/r3dFlag';
 import { saveManager } from '../../../systems/SaveManager';
 import { launcherDef } from '../launchers/launcherDefs';
+import { loadPack } from '../worlds/worldPacks';
 import { launcherInPlay } from '../launchers/launcherInPlay';
 import { RARITY_ORDER } from '../../../entities/gun/gun.types';
 
@@ -24,8 +25,9 @@ export const BACKSTAGE_CAP_MS = 7000;
 
 let making: Promise<unknown> | null = null;
 
-/** Starts on it (called as the game boots, once it is known where it opens). */
+/** Starts on it (called as the game boots, once it is known where it opens), and on the place's own code: its gang's pack, and its stage. */
 export function startBackstage(game: Phaser.Game, placeId: string): void {
+  const pack = loadPack(placeId);
   if (!BACKSTAGE_ON || making || !r3dAvailable()) return;
   const stage = dioramaWanted(placeId);
   if (!r3dWanted() && !stage) return;
@@ -41,10 +43,17 @@ export function startBackstage(game: Phaser.Game, placeId: string): void {
       rarityRank: RARITY_ORDER.indexOf(gun.rarity),
       powerRating: gun.powerRating,
     }).id;
-  const wanted = { placeId, gun: gun && id ? { gunId: gun.id, id } : null, stage };
-  making = import('../../../r3d/backstage')
-    .then((m) => m.makeReady(game, wanted))
+  const hands = { placeId, gun: gun && id ? { gunId: gun.id, id } : null };
+  // Which bodies the first screen needs is in the place's pack; without it the place is the painted one.
+  making = Promise.all([import('../../../r3d/backstage'), pack])
+    .then(([m, gangIn]) => m.makeReady(game, { ...hands, stage: stage && gangIn }))
     .catch((err: unknown) => console.warn('[r3d] not ready ahead:', err));
+}
+
+/** Fetches the code of `placeId`'s stage ahead of time, where the 3D plays (nothing for the Garden; one that fails is asked for again with its pictures). Asked of the 3D's own chunk, so what the stages share stays in it. */
+export function fetchStage(placeId: string): void {
+  if (!r3dAvailable() || !dioramaWanted(placeId)) return;
+  void import('../../../r3d/backstage').then((m) => m.fetchStageCode(placeId)).catch(() => undefined);
 }
 
 /** Settles when nothing is being made any more (at once when nothing was asked for). */

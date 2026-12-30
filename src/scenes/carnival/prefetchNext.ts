@@ -14,17 +14,22 @@ import {
 import { coldOpenOn } from './coldopen/coldOpenArm';
 import { queueColdOpenArt } from './coldopen/coldOpenLoad';
 
+import { fetchStage } from './warm/backstageGate';
+import { loadPack } from './worlds/worldPacks';
+
 export { whenBackstage } from './warm/backstageGate';
 
 /** How long into a world the next one's backdrop starts to be fetched (the world's own pictures go first), ms. */
 export const PREFETCH_DELAY_MS = 2500;
 
-/** Queues the next world's small picture now and, a little later, fetches its backdrop (a no-op with no next world). */
+/** Queues the next world's small picture now and, a little later, fetches its backdrop and its code (its gang's pack, and its stage where the 3D plays; a no-op with no next world). */
 export function prefetchNextWorld(scene: Phaser.Scene, nextId: string): void {
   if (!nextId) return;
   preloadWorldThumb(scene, nextId);
   scene.time.delayedCall(PREFETCH_DELAY_MS, () => {
     if (!scene.sys.isActive()) return;
+    void loadPack(nextId);
+    fetchStage(nextId);
     // Decoded off the game's thread (the loader's way stalls a frame of the wave being played).
     const asset = backdropPicture(nextId, view.portrait);
     if (asset)

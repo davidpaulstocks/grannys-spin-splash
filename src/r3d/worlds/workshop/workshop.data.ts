@@ -4,13 +4,8 @@
  * stood on the floor. Lengths are shares as in `diorama/diorama.data.ts`. One switch takes it away (`?workshop=0` in a test-link build).
  */
 
-import { featureOn } from '../../../systems/featureSwitch';
 import type { AirSpec } from '../airSpec';
 import type { SetProp } from '../propSet';
-
-export const WORKSHOP_3D_ON = true;
-export const WORKSHOP_PARAM = 'workshop';
-export const workshopOn = (): boolean => featureOn(WORKSHOP_PARAM, WORKSHOP_3D_ON);
 
 export const WORKSHOP_ART = {
   atlas: 'r3d/diorama/workshop_atlas.webp',

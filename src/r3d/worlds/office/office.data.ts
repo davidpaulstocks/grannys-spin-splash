@@ -1,14 +1,11 @@
 /**
- * Every number of the Office's diorama (docs/WORLD_OFFICE_2026-12-30.md): the switch, the atlas of painted props, where each stands, the row of
+ * Every number of the Office's diorama (docs/WORLD_OFFICE_2026-12-30.md): the atlas of painted props, where each stands, the row of
  * cubicle screens that takes the fence's place, the carpet, the wall and the room's air. Placed as the Garden's flats are: `x` in half-widths of
  * the view at rest, `z` a share of the eye's distance, `h` the seen height as a share of the view's height, `lift` the foot's height in its own heights.
  */
 
 import type { AirSpec } from '../airSpec';
 import type { SetProp } from '../propSet';
-
-/** The kill switch: `?officestage=0` in a test-link build puts the Office back to its painted backdrop. */
-export const OFFICE_PARAM = 'officestage';
 
 /** The atlas of props: where each is painted, [x, y, w, h] in px of `OFFICE_SIZE`. */
 export const OFFICE_SIZE = { w: 1536, h: 1024 } as const;

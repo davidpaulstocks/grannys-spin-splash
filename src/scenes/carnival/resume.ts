@@ -13,6 +13,7 @@ import { nextPlace, recordShow } from '../../systems/Journey';
 import { saveManager } from '../../systems/SaveManager';
 import type { SaveData } from '../../types/save';
 import { raiseWorldCurtain } from '../../worldflash/worldCurtain';
+import { withPack } from './worlds/worldPacks';
 
 /** The stars a freed world is kept at (all of its padlocks). */
 export const FREED_STARS = 3;
@@ -53,9 +54,13 @@ export async function betweenWorlds(go: () => void, nextId?: string): Promise<vo
       await adManager.playCommercialBreak(AD_MUTE_HOOKS);
   } catch {
     // A failed break never gates play.
-  } finally {
-    busy = false;
   }
-  raiseWorldCurtain(nextId);
-  go();
+  const cross = (): void => {
+    busy = false;
+    raiseWorldCurtain(nextId);
+    go();
+  };
+  // The next world's gang was fetched while this one played, so this is at once; if it is still on its way the last picture stays up.
+  if (nextId) withPack(nextId, cross);
+  else cross();
 }

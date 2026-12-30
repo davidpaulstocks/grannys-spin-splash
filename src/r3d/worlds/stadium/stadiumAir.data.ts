@@ -1,10 +1,6 @@
-/** What the game knows of the Stadium's stage before it is played: the kill switch and the evening's air. The rest comes with the place (`stadiumSet.ts`). */
+/** The evening's air of the Stadium's stage. */
 
 import type { AirSpec } from '../airSpec';
-
-/** The kill switch: false and the Stadium keeps its painted backdrop. `?stadiumstage=0` does the same in a test-link build. */
-export const STADIUM_STAGE_ON = true;
-export const STADIUM_PARAM = 'stadiumstage';
 
 /** The evening's air: the low sun on the left, the lamps' white beams, a thin haze on the grass, ticker tape. */
 export const STADIUM_AIR: AirSpec = {

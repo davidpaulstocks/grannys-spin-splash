@@ -6,7 +6,7 @@ import { MOTION, PROPS_TALL, PROPS_WIDE } from '../diorama/props.data';
 import { COVER_BOXES, PROP_BOXES, PROPS_SIZE } from '../diorama/propsAtlas.data';
 import { DAPPLE, FLOATERS, GRADE, MIST, SCREEN, SKY_BANDS, SUN } from '../look/air/air.data';
 import { PALETTE } from '../look/life/life.data';
-import { applyOverlay, overlayPlace, type Slots } from './overlay';
+import { applyOverlay, type Slots } from './overlay';
 import { STAGE_WORLDS } from './stageWorlds.data';
 
 /** Everything a place's row may replace (the data objects the stage reads). */
@@ -28,5 +28,4 @@ export function setStagePlace(placeId: string | undefined): string {
 /** Gives the Garden's own numbers back (a no-op when they were never replaced). */
 export const restoreGarden = (): void => void setStagePlace('garden');
 
-/** The place stood up now (the Garden before any call). */
-export const stagePlace = (): string => overlayPlace() || 'garden';
+export { stagePlace } from './overlay';

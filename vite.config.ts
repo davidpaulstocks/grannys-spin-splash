@@ -10,6 +10,7 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 
+import { chunkFileNames } from './tools/vite/placeChunks';
 import { preload3d } from './tools/vite/preload3d';
 
 export default defineConfig({
@@ -25,6 +26,8 @@ export default defineConfig({
   test: {
     // jsdom gives Systems/ tests (e.g. SaveManager) a real `localStorage` global.
     environment: 'jsdom',
+    // The later worlds' gangs are fetched with their place in the game; the tests of the tables want them all in.
+    setupFiles: ['tests/setup/allPacks.ts'],
     // The property tests are heavy and the machine is shared with builders: a roomy limit stops load-only timeouts.
     testTimeout: 120000,
     // Helper agents build in git worktrees under .claude/worktrees/; their copies of the tests are not this checkout's.
@@ -41,6 +44,8 @@ export default defineConfig({
       output: {
         // Phaser in its own file: it downloads beside the game's code and stays cached across releases.
         manualChunks: (id: string) => (id.includes('node_modules/phaser') ? 'phaser' : undefined),
+        // A later world's own code is named `place-...`, which the size check knows as fetched where it is played.
+        chunkFileNames,
       },
     },
   },

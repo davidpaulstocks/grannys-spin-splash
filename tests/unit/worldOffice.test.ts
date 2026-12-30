@@ -8,7 +8,6 @@ import { specsByPicture } from '../../src/r3d/rigged/rigSpec';
 import {
   OFFICE_BOXES,
   OFFICE_FLAT,
-  OFFICE_PARAM,
   OFFICE_SCREENS,
   OFFICE_SIZE,
   OFFICE_TALL,
@@ -64,8 +63,8 @@ describe("the Office's stage", () => {
   });
 
   it('has its row in every table, and its own switch', () => {
-    expect(STAGE_SWITCH.office).toBe(OFFICE_PARAM);
-    expect(Object.values(STAGE_SWITCH).filter((v) => v === OFFICE_PARAM)).toHaveLength(1);
+    expect(STAGE_SWITCH.office).toBe('officestage');
+    expect(Object.values(STAGE_SWITCH).filter((v) => v === 'officestage')).toHaveLength(1);
     expect(inStagePlaces('office')).toBe(true);
     expect(PLACE_STAGES.office?.id).toBe('office');
     expect(LIGHT_ROWS.office?.time).toBe('morning');

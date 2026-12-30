@@ -12,7 +12,7 @@ import { swapCoverTexture } from '../look/ground/coverBake';
 import { groundOn } from '../look/ground/ground.data';
 import { MID } from '../project';
 import { ART } from './diorama.data';
-import { stagePlace } from '../worlds/stagePlace';
+import { stagePlace } from '../worlds/overlay';
 import { noteCovers } from './coverSpots';
 import { coverBoard } from './cover/CoverState';
 import { COVER_DEPTH, COVER_PICS, RUSTLE, type CoverId } from './occluder.data';

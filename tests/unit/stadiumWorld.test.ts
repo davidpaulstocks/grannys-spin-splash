@@ -15,7 +15,7 @@ import {
   THINGS_TALL,
   THINGS_WIDE,
 } from '../../src/r3d/worlds/stadium/stadium.data';
-import { STADIUM_AIR } from '../../src/r3d/worlds/stadium/stadiumGate.data';
+import { STADIUM_AIR } from '../../src/r3d/worlds/stadium/stadiumAir.data';
 import { stadiumGeometry } from '../../src/r3d/worlds/stadium/stadiumSet';
 import { STADIUM_RIG_OF_GANG } from '../../src/r3d/worlds/stadium/stadiumRigs.data';
 import { inStagePlaces } from '../../src/r3d/worlds/stagePlaces.data';

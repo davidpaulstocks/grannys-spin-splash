@@ -12,6 +12,7 @@
 import { resumePlace } from './carnival/resume';
 import { lateAudioOn } from './carnival/warm/lateAudio';
 import { startBackstage } from './carnival/warm/backstageGate';
+import { withPack } from './carnival/worlds/worldPacks';
 import Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../assets/keys';
@@ -198,7 +199,8 @@ export class BootScene extends Phaser.Scene {
       // hand, a returning player resumes at their next world; a `?place=` test link names its own.
       const { placeLinked, ...data } = carnival;
       const place = placeLinked ? carnival.placeId : resumePlace(save);
-      this.scene.start('CarnivalScene', { ...data, placeId: place });
+      // Its gang's pack was asked for with the start-up art; the loading screen stays up for it.
+      withPack(place, () => this.scene.start('CarnivalScene', { ...data, placeId: place }));
       return;
     }
     if (restoreActive()) {

@@ -55,3 +55,6 @@ export function resetOverlay(): void {
   originals.clear();
   current = '';
 }
+
+/** The place stood up now (the Garden before any call). Here, not beside the rows, so asking does not fetch any place's row. */
+export const stagePlace = (): string => overlayPlace() || 'garden';

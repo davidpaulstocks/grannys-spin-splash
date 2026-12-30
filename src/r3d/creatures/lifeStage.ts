@@ -16,14 +16,16 @@ export const crowd = new CrowdMood(LOW_POWER);
 export const probe = new MotionProbe();
 
 const STYLES = new WeakMap<CreatureKind, IdleStyle>();
-for (const [rig, kind] of Object.entries(RIG_KINDS)) {
-  const style = IDLE_OF_RIG[rig];
-  if (style) STYLES.set(kind, style);
-}
 
-/** The idle a species has (the sway for a modelled creature that has none of its own). */
+/** The idle a species has (the sway for a modelled creature that has none of its own). Looked up once a species: the table of rigs grows as places are played. */
 export function styleOf(kind: CreatureKind): IdleStyle {
-  return STYLES.get(kind) ?? 'sway';
+  let style = STYLES.get(kind);
+  if (!style) {
+    const rig = Object.entries(RIG_KINDS).find(([, k]) => k === kind)?.[0];
+    style = (rig && IDLE_OF_RIG[rig]) || 'sway';
+    STYLES.set(kind, style);
+  }
+  return style;
 }
 
 const list: Watched[] = [];

@@ -19,6 +19,8 @@ import { readFileSync, statSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import process from 'node:process';
 
+import { importedOutright, PLACE_CHUNK } from './vite/placeChunks.ts';
+
 const BUDGET_BYTES = 8 * 1024 * 1024;
 const DIST_DIR = 'dist';
 const EXCLUDED_SUFFIXES = ['.map'];
@@ -137,8 +139,15 @@ const DIORAMA_ART = /\/r3d\/diorama\/(?!garden_cover)/;
 const LAUNCHER_MODEL = /\/r3d\/models\/([a-z0-9_]+)\.glb$/;
 /** The modelled creatures (src/r3d/creatures/) and the cage, padlock and chest (src/r3d/props3d/): fetched with a 3D stage, never at start-up. */
 const CREATURE_MODELS = /\/r3d\/(?:creatures|props)\//;
-/** A later place's 3D set (src/r3d/worlds/stadium/stadiumStage.ts): code imported when that place is played, never at start-up. */
-const PLACE_SET = /\/assets\/stadiumSet-[\w-]+\.js$/;
+/**
+ * The code of every world but the first (docs/LAZY_WORLDS_2026-12-30.md): its gang's pack, its stage, and what only such stages share,
+ * imported when that world is about to be played (src/scenes/carnival/worlds/packLoaders.ts, src/r3d/worlds/placeStages.ts), never by a
+ * first-ever launch, which opens in the Garden. The build names those files `place-...` (tools/vite/placeChunks.ts). One that a counted
+ * file imports outright would be fetched with it, so it is counted all the same (`outright`, below).
+ */
+const outright = new Set<string>();
+const isLaterPlaceCode = (path: string): boolean =>
+  PLACE_CHUNK.test(path) && !outright.has(path.slice(path.lastIndexOf('/') + 1));
 function isLaterWorldArt(path: string): boolean {
   const model = LAUNCHER_MODEL.exec(path);
   if (model) return !(initialArt.launchers ?? []).includes(model[1] ?? '');
@@ -151,7 +160,7 @@ function isLaterWorldArt(path: string): boolean {
   const thumb = WORLD_THUMB.exec(path);
   if (thumb) return !(initialArt.thumbs ?? []).includes(thumb[1] ?? '');
   if (NEVER_BEFORE_PLAY.test(path) || DIORAMA_ART.test(path)) return true;
-  if (CREATURE_MODELS.test(path) || PLACE_SET.test(path)) return true;
+  if (CREATURE_MODELS.test(path) || isLaterPlaceCode(path)) return true;
   if (MAP_ART.test(path) || CHARACTER_ART.test(path) || MAP_OBJECT_ART.test(path)) return true;
   if (PADLOCK_BREAK_ART.test(path) || PURSE_ART.test(path) || LATE_CHUNK.test(path)) return true;
   const backdrop = WORLD_BACKDROP.exec(path);
@@ -163,6 +172,9 @@ function isLaterWorldArt(path: string): boolean {
 }
 
 const files = walk(DIST_DIR).sort((a, b) => b.bytes - a.bytes);
+for (const f of files)
+  if (f.path.endsWith('.js') && !PLACE_CHUNK.test(f.path.split('\\').join('/')))
+    for (const name of importedOutright(readFileSync(f.path, 'utf8'))) outright.add(name);
 const sizeOf = new Map(files.map((f) => [f.path.split('\\').join('/'), f.bytes]));
 const onDemandAlone = (posix: string): boolean =>
   ON_DEMAND_SUFFIXES.some((suffix) => posix.endsWith(suffix)) || isLaterWorldArt(posix);
@@ -205,10 +217,16 @@ for (const f of files) {
 console.log(`  ${'-'.repeat(10)}`);
 console.log(`  ${format(total).padStart(10)}  initial download`);
 console.log(
-  `  ${format(onDemand).padStart(10)}  fetched on demand or in place of a counted file (gun reveal pictures, tall pictures, the art of every world but the first, the Carnival's late chunk), not counted`,
+  `  ${format(onDemand).padStart(10)}  fetched on demand or in place of a counted file (gun reveal pictures, tall pictures, the art of every world but the first, the code of every world but the first, the Carnival's late chunk), not counted`,
 );
 console.log(
   `  ${format(late).padStart(10)}  of which the Carnival's late chunk (assets/lateCarnival-*.js)`,
+);
+const places = files
+  .filter((f) => isLaterPlaceCode(f.path.split('\\').join('/')))
+  .reduce((sum, f) => sum + f.bytes, 0);
+console.log(
+  `  ${format(places).padStart(10)}  of which the code of the later worlds (assets/place-*.js)`,
 );
 console.log(`  ${format(BUDGET_BYTES).padStart(10)}  budget (Poki 8 MB cap)`);
 
