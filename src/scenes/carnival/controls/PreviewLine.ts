@@ -25,6 +25,7 @@ import type { Pt } from './slingRules';
 import { previewShare } from '../clarity/previewFade';
 import { powerAim } from '../unlock/powerAim';
 import { ghostAt } from '../depthcue/ghost';
+import { marksLean } from '../hitfeel/throw/throwRules';
 import { meterHook } from '../powermeter/meterHook';
 import { aimFeed } from '../aimread2/aimFeed';
 
@@ -159,7 +160,7 @@ export class PreviewLine {
   }
 
   private _drawGauge(look: Look, ready: boolean): void {
-    const g = look.gauge;
+    const g = marksLean() ? undefined : look.gauge;
     if (!g) return this._gauge.hide();
     meterHook.live?.pulling(g.anchor.x);
     this._gauge.show({

@@ -4,6 +4,7 @@ import type Phaser from 'phaser';
 
 import { SPRITE_KEYS } from '../../../assets/keys';
 import type { VisitorId } from '../../../entities/visitor/visitor.types';
+import { stillOfPicture, toGild } from '../../../r3d/creatures/portraits/stillSeam';
 import { goldenKey } from '../golden/goldenPictures';
 import { goldenCopy } from '../golden/goldenArt';
 import { regularKey } from '../regulars';
@@ -24,5 +25,8 @@ const GANG_SOURCE: Readonly<Record<Runner, string>> = {
 /** The texture key the runner wears; '' when it is not ready yet (the caller waits, as it does for a picture still loading). */
 export function runnerKey(scene: Phaser.Scene, placeId: string, which: Runner): string {
   if (!cast2For(placeId)) return OLD[which];
-  return goldenCopy(scene, GANG_SOURCE[which]) ?? '';
+  const s = stillOfPicture(GANG_SOURCE[which], 'still');
+  if (s === 'late') return '';
+  const own = toGild(s);
+  return (own ? goldenCopy(scene, own.key, own.frame) : goldenCopy(scene, GANG_SOURCE[which])) ?? '';
 }

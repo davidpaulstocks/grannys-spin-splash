@@ -182,6 +182,9 @@ await withBrowser('combatfeel-' + TAG, PORT, async (browser, port) => {
   };
   const results = {};
 
+  // `--plan=<file>`: that file's own scenarios instead of the ones below.
+  if (FLAG('plan')) { await (await import(join(root, FLAG('plan')))).default({ cap, ev, mark, live, tapAt, cssOf, slowTarget, P, DESK, frames }); await save('plan'); console.log('plan done; errors', errors.length, errors.slice(0, 3)); await browser.send('Target.closeTarget', { targetId }); return; }
+
   // ---- Scenario 1: the first throw of a first-ever session (tap on the first creature)
   results.first = await tapHit('s1first', 'first throw of the session: tap', () => true, null, 90, 1);
   // two more throws spend the forgiving first shots (not recorded frame by frame)

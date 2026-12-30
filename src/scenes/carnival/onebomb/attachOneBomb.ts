@@ -12,12 +12,15 @@ import type { Bolt } from '../controls/fire.types';
 import { depthFire } from '../depthfire/DepthFire';
 import { drawRadius } from '../projlook/lookRules';
 import type { ScenePieces } from '../sceneHosts';
+import { shownBomb } from '../hitfeel/throw/shownBomb';
 import { BombHalo } from './BombHalo';
 import { airMs, oneAir, oneRow, rowAt } from './oneAir';
 import { oneBombNow } from './onebombRules';
 import { recoilSeam } from './recoil';
 import { ReleasePush } from './ReleasePush';
 import { RowShadows } from './RowShadows';
+import { glassOn } from '../../../ui/glass/glassOn';
+import { StreakPill } from '../glasshud/StreakPill';
 import { StreakCount } from './StreakCount';
 import { attachSuper } from '../superbomb/attachSuper';
 
@@ -47,7 +50,7 @@ export function attachOneBomb(scene: Phaser.Scene): void {
   const shadows = new RowShadows(scene);
   const push = new ReleasePush(scene);
   recoilSeam.px = () => push.recoil;
-  const count = new StreakCount(scene, () => p.fire().host.muzzle());
+  const count = new (glassOn() ? StreakPill : StreakCount)(scene, () => p.fire().host.muzzle());
   let peak = 0;
   let shots = 0;
   /** Where the creature a bomb is on its way to was a frame ago. */
@@ -71,7 +74,7 @@ export function attachOneBomb(scene: Phaser.Scene): void {
       const c = live?.flights.get(b)?.chase;
       aimedY = p.field().list.find((t) => t.id === c?.id)?.y ?? NaN;
       const way = c ? c.flown / Math.max(1, live?.flights.get(b)?.meet ?? 1) : 0;
-      halo.show(b.img, drawRadius(b.size) * (live?.scale(b) ?? 1), way);
+      halo.show(b.img, shownBomb(drawRadius(b.size) * (live?.scale(b) ?? 1)), way, p.combo.chain);
     }
     peak = Math.max(peak, up);
     if (up === 0) halo.hide();
@@ -94,5 +97,11 @@ export function attachOneBomb(scene: Phaser.Scene): void {
     oneRow.place = null;
     recoilSeam.px = null;
   });
-  setDebugHook('__onebomb', () => ({ peak, airMs: airMs(), chain: p.combo.chain, down }));
+  setDebugHook('__onebomb', () => ({
+    peak,
+    airMs: airMs(),
+    chain: p.combo.chain,
+    down,
+    count: count.at,
+  }));
 }

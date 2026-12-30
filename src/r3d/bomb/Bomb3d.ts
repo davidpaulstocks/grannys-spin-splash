@@ -10,7 +10,8 @@ import {
   type Scene,
 } from 'three';
 
-import { lowFeel } from '../../systems/feelTier';
+import { feelTier, lowFeel } from '../../systems/feelTier';
+import { bombFeelOn } from '../../scenes/carnival/hitfeel/throw/throwRules';
 import { spanAt, type P3 } from '../project';
 import { BOMB, DROPS, TOON } from '../r3d.data';
 import { STREAK } from '../stage/shot.data';
@@ -34,6 +35,8 @@ export class Bomb3d {
   private readonly _streaks: SpeedStreaks;
   private readonly _bits: Drop[] = [];
   private readonly _max = lowFeel() ? DROPS.maxLow : DROPS.max;
+  /** No smear: the least feel (any light one, with the throw's feel off). */
+  private readonly _plain = bombFeelOn() ? feelTier() === 'min' : lowFeel();
   private readonly _m = new Matrix4();
   private readonly _q = new Quaternion();
   private readonly _at = new Vector3();
@@ -72,8 +75,8 @@ export class Bomb3d {
     if (this._n >= BOMB.max) return;
     this._at.set(at.x, at.y, at.z);
     const len = this._streaks.add(at, r, dir, tint);
-    // A fast bomb is smeared a little longer than its shape (skipped on a weak device).
-    if (len > 0 && !lowFeel()) along *= 1 + STREAK.smear * Math.min(1, len / STREAK.maxLen);
+    // A fast bomb is smeared a little longer than its shape (skipped on the weakest).
+    if (len > 0 && !this._plain) along *= 1 + STREAK.smear * Math.min(1, len / STREAK.maxLen);
     this._dir.set(dir.x, dir.y, dir.z);
     if (this._dir.lengthSq() < 1e-6) this._dir.copy(UP);
     this._q.setFromUnitVectors(UP, this._dir.normalize());

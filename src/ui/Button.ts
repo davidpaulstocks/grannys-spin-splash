@@ -22,9 +22,11 @@ import Phaser from 'phaser';
 import { COLOUR, COLOUR_HEX, shade } from '../utils/colour';
 import { paintedCoin } from './coinArt';
 import { guardPointers } from './pointerGuard';
-import { pillRadius } from '../utils/math';
 import { DURATION, EASE } from '../utils/tween';
 import { textStyle, type TYPE_SCALE } from '../utils/typography';
+import { classicBody, HIGHLIGHT_ALPHA, OUTLINE_PX, SHADOW_ALPHA, SHADOW_DROP } from './buttonPaint';
+import { buttonSkin } from './glass/glassButton';
+import { glassOn } from './glass/glassOn';
 import {
   drawClapperIcon,
   drawCoinIcon,
@@ -138,12 +140,6 @@ const VARIANTS: Readonly<Record<Exclude<ButtonVariant, 'tertiary'>, VariantSpec>
   reward: { face: COLOUR.sunnyGold, lipShade: 0.74, text: COLOUR_HEX.ink },
 };
 
-const OUTLINE_PX = 4;
-const SHADOW_ALPHA = 0.2;
-const SHADOW_DROP = 6;
-const HIGHLIGHT_ALPHA = 0.28;
-const HIGHLIGHT_INSET = 7;
-const HIGHLIGHT_HEIGHT_FRACTION = 0.4;
 const ICON_GAP = 12;
 const HOVER_SCALE = 1.03;
 /**
@@ -176,36 +172,12 @@ export function createButton(
     .setOrigin(0.5);
   const width = Math.max(config.minWidth ?? 0, label.width + iconSpace + size.paddingX * 2);
   const { height, lip } = size;
-  const radius = pillRadius(width, height);
-  const left = -width / 2;
-  const top = -height / 2;
 
-  // Underneath: the shadow, then the lip the face sits on.
-  const base = scene.add.graphics();
-  base.fillStyle(COLOUR.ink, SHADOW_ALPHA);
-  base.fillRoundedRect(left, top + lip + SHADOW_DROP, width, height, radius);
-  base.fillStyle(shade(variant.face, variant.lipShade), 1);
-  base.fillRoundedRect(left, top + lip, width, height, radius);
-  base.lineStyle(OUTLINE_PX, COLOUR.ink, 1);
-  base.strokeRoundedRect(left, top + lip, width, height, radius);
-
-  // On top: the face, its highlight, and what is written on it. These move together when pressed.
-  const faceGfx = scene.add.graphics();
-  faceGfx.fillStyle(variant.face, 1);
-  faceGfx.fillRoundedRect(left, top, width, height, radius);
-  const highlightHeight = height * HIGHLIGHT_HEIGHT_FRACTION;
-  faceGfx.fillStyle(0xffffff, HIGHLIGHT_ALPHA);
-  faceGfx.fillRoundedRect(
-    left + HIGHLIGHT_INSET,
-    top + HIGHLIGHT_INSET,
-    width - HIGHLIGHT_INSET * 2,
-    highlightHeight,
-    pillRadius(width - HIGHLIGHT_INSET * 2, highlightHeight),
-  );
-  faceGfx.lineStyle(OUTLINE_PX, COLOUR.ink, 1);
-  faceGfx.strokeRoundedRect(left, top, width, height, radius);
-
-  const faceParts: Phaser.GameObjects.GameObject[] = [faceGfx, label];
+  // Underneath: the shadow and the lip. On top: the face and what is written on it, which move together when pressed.
+  const body = glassOn()
+    ? buttonSkin(scene, width, height, variant.face)
+    : classicBody(scene, width, height, variant.face, lip, variant.lipShade);
+  const faceParts: Phaser.GameObjects.GameObject[] = [body.face, label];
   if (iconName) {
     const iconX = hasWords ? label.x - label.width / 2 - ICON_GAP - iconRadius : 0;
     // The painted coin when it is loaded, else the drawn icon.
@@ -219,7 +191,7 @@ export function createButton(
   }
   const face = scene.add.container(0, 0, faceParts);
 
-  const container = scene.add.container(config.x, config.y, [base, face]);
+  const container = scene.add.container(config.x, config.y, [body.lip, face]);
   container.setSize(width, height + lip);
   attachPress(scene, container, config, width, height + lip, lip / 2, (pressed) =>
     face.setY(pressed ? lip - 2 : 0),

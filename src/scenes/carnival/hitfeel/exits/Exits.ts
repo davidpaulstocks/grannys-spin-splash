@@ -12,6 +12,7 @@ import { COLOUR } from '../../../../utils/colour';
 import { waterSound } from '../../../../audio/WaterSound';
 import { view } from '../../../../utils/view';
 import { actorSize } from '../../../../r3d/diorama/dioramaRules';
+import { stillOf } from '../../../../r3d/creatures/portraits/stillSeam';
 import type { CarnivalTarget } from '../../CarnivalTarget';
 import type { CarnivalBoss } from '../../CarnivalBoss';
 import type { TargetField } from '../../TargetField';
@@ -110,6 +111,8 @@ export class Exits {
       this.force === 'glass' ||
       (this.force !== 'class' &&
         this._splatOn &&
+        // Its model's still is not taken yet: it goes by its class, never as a painting of someone else.
+        stillOf(t, 'splat') !== 'late' &&
         feelTier() !== 'min' &&
         !this.glass.busy &&
         splatsNow({
@@ -144,9 +147,10 @@ export class Exits {
     const f = this._p._field;
     if (!f) return;
     const waitMs = t.struck ? Math.max(0, t.struck.until - now) : 0;
+    const s = stillOf(t, 'splat');
     this.glass.start(
       {
-        key: t.image.texture.key,
+        ...(typeof s === 'string' ? { key: t.image.texture.key } : { key: s.key, frame: s.frame }),
         flip: t.image.flipX,
         x: t.image.x,
         y: t.image.y,

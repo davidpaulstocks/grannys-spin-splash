@@ -8,13 +8,13 @@
 
 import Phaser from 'phaser';
 
-import { textStyle } from '../../../utils/typography';
 import { BAKED_SCALE } from '../../../utils/bake';
 import { view } from '../../../utils/view';
 import { leaderKey } from '../carnivalLoad';
 import type { ScenePieces } from '../sceneHosts';
 import { cageHeld } from '../purpose/signals';
 import { pulseIncoming, withFull } from '../barfull/incoming';
+import { GoalCount } from '../glasshud/GoalCount';
 import { GoalPieces } from './GoalPieces';
 import { GB_KEYS, bakeBar, bakeParts, barKeys } from './goalbarArt';
 import { GOALBAR as G } from './goalbar.data';
@@ -41,7 +41,7 @@ export class GoalBar {
   private readonly _locks: Phaser.GameObjects.Image[] = [];
   private readonly _face: Phaser.GameObjects.Image | null;
   private readonly _bars: Phaser.GameObjects.Image;
-  private readonly _count: Phaser.GameObjects.Text;
+  private readonly _count: GoalCount;
   private readonly _pieces: GoalPieces;
   private readonly _chest: OnebarChest | null;
   private readonly _seen = new WeakSet<object>();
@@ -52,7 +52,6 @@ export class GoalBar {
   private _shown = 0;
   private _broken = 0;
   private _bounce = 0;
-  private _countText = '';
   private _introMs = 0;
   private _introOn: boolean;
 
@@ -95,13 +94,7 @@ export class GoalBar {
     this._bars = at(scene.add.image(0, 0, GB_KEYS.bars), lay.face.x, lay.face.y);
     for (const m of lay.locks)
       this._locks.push(at(scene.add.image(0, 0, GB_KEYS.lockShut), m.x, m.y));
-    this._count = scene.add
-      .text(rel(lay.count.x), lay.count.y - lay.bar.y, '', {
-        ...textStyle('bodyM', '#F5F2E8', '#1F2138'),
-        fontSize: `${lay.count.px}px`,
-        fontStyle: '700',
-      })
-      .setOrigin(0.5, 0);
+    this._count = new GoalCount(scene, rel(lay.count.x), lay.count.y - lay.bar.y, lay.count.px);
     this._root = scene.add
       .container(this._cx, this._cy, [
         back,
@@ -110,7 +103,7 @@ export class GoalBar {
         ...(this._face ? [this._face] : []),
         this._bars,
         ...this._locks,
-        this._count,
+        this._count.root,
       ])
       .setDepth(G.depth)
       .setAlpha(0)
@@ -161,7 +154,8 @@ export class GoalBar {
     this._pose(0);
     this._shown = shownFill(this._shown, seg.fill, dtMs);
     this._setFill(this._shown);
-    this._setCount(`${seg.hits} / ${seg.goal}`);
+    this._count.set(seg.hits, seg.goal);
+    this._count.update(dtMs);
     if (seg.broken > this._broken) this._crack(seg.broken);
     this._broken = seg.broken;
     this._tickLocks(seg.broken);
@@ -199,12 +193,6 @@ export class GoalBar {
   private _setFill(f: number): void {
     const fr = this._fill.frame;
     this._fill.setCrop(0, 0, Math.max(0, fr.width * Math.min(1, f)), fr.height);
-  }
-
-  private _setCount(text: string): void {
-    if (text === this._countText) return;
-    this._countText = text;
-    this._count.setText(text);
   }
 
   /** Padlocks passed are open (a milestone shows shut until its padlock breaks). */
@@ -245,7 +233,7 @@ export class GoalBar {
     this._pose(f.held);
     this._shown = f.demo * (milestones()[2] ?? 1);
     this._setFill(this._shown);
-    this._setCount('');
+    this._count.set(0, 0);
     this._bars.setAlpha(f.open ? 0 : 1);
     this._tickLocks(f.open ? G.locks : Math.floor(f.demo * G.locks));
     const lay = this._lay;

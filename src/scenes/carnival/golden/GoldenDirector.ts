@@ -8,6 +8,7 @@
 import type Phaser from 'phaser';
 
 import { view } from '../../../utils/view';
+import { stillOf, toGild } from '../../../r3d/creatures/portraits/stillSeam';
 import type { Hittable } from '../controls/fire.types';
 import { hitPay } from '../hitpay/hitPayRules';
 import { playBottom } from '../playArea';
@@ -113,8 +114,10 @@ export class GoldenDirector {
       );
     if (src.length === 0) return false;
     const pick = src[Math.floor(this._clock.next() * src.length) % src.length];
+    const own = pick ? toGild(stillOf(pick, 'still')) : null;
     const key = pick
-      ? (paintedGoldenFor(this._scene, pick.image.texture.key) ??
+      ? ((own && goldenCopy(this._scene, own.key, own.frame)) ??
+        paintedGoldenFor(this._scene, pick.image.texture.key) ??
         goldenCopy(this._scene, pick.image.texture.key, pick.image.frame.name))
       : null;
     if (!pick || !key) return false;

@@ -16,6 +16,7 @@ import { view } from '../../../utils/view';
 import type { ChainListener } from '../chain/ChainSplash';
 import type { CarnivalFire } from '../CarnivalFire';
 import type { CarnivalFx } from '../CarnivalFx';
+import { softMiss } from '../hitfeel/miss/softMiss';
 import { ChainThread } from './ChainThread';
 import { NEAR_MISS, SPLATS, THREAD, WAVE } from './juice.data';
 import { bakeJuiceArt } from './juiceArt';
@@ -30,6 +31,7 @@ export interface JuiceHost {
   readonly scene: Phaser.Scene;
   readonly fx: CarnivalFx;
   readonly fire: CarnivalFire;
+  pay?(gold: number, x: number, y: number): number;
 }
 
 /** A ring of the wave waiting for its moment. */
@@ -109,8 +111,8 @@ export class Juice implements ChainListener {
 
   /** A bomb landed at (x, y) and hit nothing: a near miss throws a glint toward the creature it nearly had. */
   missed(x: number, y: number): void {
-    // One bomb a throw: a miss is the plop on the lawn, and the creature it missed never stirs.
-    if (oneBombNow()) return;
+    // One bomb a throw: a miss is the plop on the lawn, and a creature it only just missed ducks.
+    if (oneBombNow()) return softMiss(this._h, x, y, panOf(x));
     if (this._clock * 1000 - this._missAt < NEAR_MISS.gapMs) return;
     const spots: (MissSpot & { readonly ref: unknown })[] = [];
     for (const h of this._h.fire.host.hittables()) if (h.kind === 'target') spots.push(h);

@@ -3,6 +3,8 @@
 import { COLOUR } from '../../../utils/colour';
 import { ammoFor } from '../launchers/ammo.data';
 import type { LauncherId } from '../launchers/launcher.types';
+import { SIZE_POWER } from '../hitfeel/throw/throw.data';
+import { bombFeelOn } from '../hitfeel/throw/throwRules';
 import { launcherIdFor } from '../launchers/launcherRules';
 import {
   CORE_BY_THING,
@@ -21,7 +23,8 @@ const unit = (v: number): number => clamp(v, 0, 1);
 
 /** The radius a bomb of hit size `size` is drawn at where it lands, px: grows with the root of the size, capped. */
 export function drawRadius(size: number): number {
-  return clamp(DRAW.baseR * Math.pow(Math.max(0, size), DRAW.power), DRAW.minR, DRAW.maxR);
+  const power = bombFeelOn() ? SIZE_POWER : DRAW.power;
+  return clamp(DRAW.baseR * Math.pow(Math.max(0, size), power), DRAW.minR, DRAW.maxR);
 }
 
 /** How much bigger a bomb is drawn at `progress` (0 at the pouch, 1 where it lands): it leaves near the eye and flies away. */

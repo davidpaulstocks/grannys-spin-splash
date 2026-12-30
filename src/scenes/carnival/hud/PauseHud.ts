@@ -9,6 +9,8 @@
 import Phaser from 'phaser';
 
 import { BAKED_SCALE, bakeGraphicsRect } from '../../../utils/bake';
+import { bakePlateAs } from '../../../ui/glass/glassPaint';
+import { glassOn } from '../../../ui/glass/glassOn';
 import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
 import { pauseCarnival } from '../CarnivalPause';
@@ -29,6 +31,8 @@ const RING_ALPHA = 0.95;
 
 export class PauseHud {
   private readonly _face: Phaser.GameObjects.Image;
+  /** The glass under the bars. */
+  private _disc: Phaser.GameObjects.Image | null = null;
   private readonly _zone: Phaser.GameObjects.Zone;
   private readonly _ring: Phaser.GameObjects.Graphics;
   private readonly _layout = pauseLayout(view);
@@ -73,19 +77,29 @@ export class PauseHud {
     const L = this._layout;
     const key = `pause-hud-${L.size}`;
     const r = L.size / 2;
+    const glass = glassOn();
     bakeGraphicsRect(_scene, key, r + 2, r + 2, (g) => {
       const rim = L.size * RIM_SHARE;
-      g.fillStyle(COLOUR.ink, 0.25).fillCircle(0, 3, r);
-      g.fillStyle(COLOUR.ink, 1).fillCircle(0, 0, r);
-      g.fillStyle(COLOUR.cloud, 1).fillCircle(0, 0, r - rim);
+      if (!glass) {
+        g.fillStyle(COLOUR.ink, 0.25).fillCircle(0, 3, r);
+        g.fillStyle(COLOUR.ink, 1).fillCircle(0, 0, r);
+        g.fillStyle(COLOUR.cloud, 1).fillCircle(0, 0, r - rim);
+      }
       const w = L.size * BAR_W_SHARE;
       const h = L.size * BAR_H_SHARE;
       const off = (L.size * BAR_GAP_SHARE + w) / 2;
-      g.fillStyle(COLOUR.ink, 1);
+      g.fillStyle(glass ? COLOUR.cloud : COLOUR.ink, 1);
       g.fillRoundedRect(-off - w / 2, -h / 2, w, h, w / 2);
       g.fillRoundedRect(off - w / 2, -h / 2, w, h, w / 2);
     });
     this._face = _scene.add.image(L.x, L.y, key).setScale(BAKED_SCALE).setDepth(DEPTH);
+    if (glass) {
+      const plate = bakePlateAs(_scene, `pause-glass-${L.size}`, 'dark', L.size, L.size, r);
+      this._disc = _scene.add
+        .image(L.x, L.y, plate)
+        .setScale(BAKED_SCALE)
+        .setDepth(DEPTH - 0.1);
+    }
     this._ring = _scene.add.graphics().setDepth(DEPTH + 1);
     this._zone = _scene.add.zone(L.x, L.y, L.zone, L.zone).setDepth(DEPTH).setInteractive();
     this._zone.on('pointerdown', (p: Phaser.Input.Pointer) => {
@@ -102,6 +116,7 @@ export class PauseHud {
   /** Shows or hides it (and its press zone). */
   setVisible(on: boolean): void {
     this._face.setVisible(on);
+    this._disc?.setVisible(on);
     if (!on && this._down >= 0) this._release();
     if (this._zone.input) this._zone.input.enabled = on;
   }
@@ -112,6 +127,7 @@ export class PauseHud {
     this._scene.input.off('pointerupoutside', this._up);
     this._ring.destroy();
     this._face.destroy();
+    this._disc?.destroy();
     this._zone.destroy();
   }
 }

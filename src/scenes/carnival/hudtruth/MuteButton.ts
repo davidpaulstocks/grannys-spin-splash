@@ -9,6 +9,8 @@ import type Phaser from 'phaser';
 import { audioBus } from '../../../audio/AudioBus';
 import { featureOn } from '../../../systems/featureSwitch';
 import { createIconButton, type IconDrawer } from '../../../ui/IconButton';
+import { mutedIcon, soundIcon } from '../../../ui/glass/glassIcons';
+import { glassOn } from '../../../ui/glass/glassOn';
 import { drawSpeakerIcon } from '../../../ui/icons';
 import { MIN_TAP } from '../../../ui/menu/menuFrame';
 import { PAUSE_MUTE_ON, PAUSE_MUTE_PARAM } from './hudtruth.data';
@@ -28,13 +30,14 @@ export const pauseMuteOn = (): boolean => featureOn(PAUSE_MUTE_PARAM, PAUSE_MUTE
 /** Adds the toggle at (x, y) on `scene`. */
 export function addMuteButton(scene: Phaser.Scene, x: number, y: number): void {
   let button: Phaser.GameObjects.Container | null = null;
+  const [off, on] = glassOn() ? [mutedIcon, soundIcon] : [drawMutedIcon, drawSpeakerIcon];
   const build = (): void => {
     button?.destroy();
     button = createIconButton(scene, {
       x,
       y,
-      icon: audioBus.playerMuted ? drawMutedIcon : drawSpeakerIcon,
-      variant: audioBus.playerMuted ? 'primary' : 'secondary',
+      icon: audioBus.playerMuted ? off : on,
+      variant: audioBus.playerMuted ? (glassOn() ? 'reward' : 'primary') : 'secondary',
       diameter: MIN_TAP,
       onClick: () => {
         audioBus.setPlayerMute(!audioBus.playerMuted);

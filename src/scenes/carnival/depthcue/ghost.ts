@@ -2,6 +2,7 @@
 
 import { COLOUR } from '../../../utils/colour';
 import { LOCK_SCALE } from '../controls/lock/lockArt';
+import { marksLean } from '../hitfeel/throw/throwRules';
 import { depthFire } from '../depthfire/DepthFire';
 import { CUE } from './depthcue.data';
 import { depthCueOn, ghostScale } from './cueRules';
@@ -16,7 +17,7 @@ export function ghostAt(
   if (!at || onBody || !depthCueOn()) return null;
   return {
     scale: LOCK_SCALE * 1.9 * ghostScale(at.u),
-    alpha: CUE.ghostAlpha,
+    alpha: marksLean() ? 0 : CUE.ghostAlpha,
     tint: heatHook.colour ?? (hot ? COLOUR.sunnyGold : 0xffffff),
   };
 }
