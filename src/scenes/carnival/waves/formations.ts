@@ -15,6 +15,7 @@ import { chainOn } from '../verb/verbArms';
 import { activeSwarm } from './openingSwarm';
 import { SWARM } from './swarm.data';
 import { levelQuota } from '../level/levelState';
+import { armedSize, bunchFormation, noteBunchMember, takeBunchSlot } from './bunchHold';
 import {
   SOLO,
   USHER,
@@ -69,10 +70,12 @@ export function formed(
   defId: string,
   opt: SpawnOptions,
 ): CarnivalTarget | null {
-  const f = formationNow();
+  const bs = armedSize();
+  const slot = takeBunchSlot();
+  const f = slot ? bunchFormation(bs) : formationNow();
   const def = targetDef(defId);
   if (f.size <= 1 || !formable(def.kind, def.hp, def.shield)) return field.spawn(defId, opt);
-  const g = groups.get(field)?.at(-1);
+  const g = slot === 'first' ? undefined : groups.get(field)?.at(-1);
   const lead = g?.leader;
   const open =
     g &&
@@ -88,12 +91,14 @@ export function formed(
         ...(groups.get(field) ?? []).filter((o) => o.ushering),
         { leader: t, members: [t], usherS: 0, ushering: true },
       ]);
+    if (t && slot) noteBunchMember(t, true);
     return t;
   }
   const t = field.spawn(lead.def.id, opt);
   if (!t) return null;
   const off = slotOffset(f, g.members.length, { x: Math.sign(lead.m.vx), y: Math.sign(lead.m.vy) });
   g.members.push(t);
+  if (slot) noteBunchMember(t, false);
   const dx = off.dx * lead.size;
   const half = t.size / 2;
   const b = field.lanes;

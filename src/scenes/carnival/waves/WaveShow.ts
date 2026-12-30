@@ -12,6 +12,7 @@ import type { ScenePieces } from '../sceneHosts';
 import type { DirectorOut, WaveDirector } from '../waveDirector';
 import { sendBandOff } from './bandOff';
 import { usherFormations } from './formations';
+import { tickWaveFlow } from './tickWaveFlow';
 import { BossShadow } from './BossShadow';
 import { INTRO_SHOW_MS, IconRow } from './IconRow';
 import { WaveMeter } from './WaveMeter';
@@ -60,6 +61,7 @@ export class WaveShow {
     this._wash.update(dtMs);
     this._flock.frame(this.director, dtMs);
     usherFormations(this._p.field(), dtMs / 1000);
+    tickWaveFlow(this._p.scene, this._p.field(), dtMs);
     const st = this.director.stage;
     for (const ev of out.events ?? []) {
       if (ev === 'intro') this._intro();
