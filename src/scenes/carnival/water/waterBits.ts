@@ -76,3 +76,22 @@ export function moveBits(pool: Bit[], dt: number): void {
       .setAlpha(b.a0 * (1 - k * k));
   }
 }
+
+/** A bit of `pool` that is free. */
+export const takeBit = (pool: readonly Bit[]): Bit | null => pool.find((b) => !b.on) ?? null;
+
+/** Shows `b` at (x, y) for `max` seconds. */
+export function startBit(b: Bit, x: number, y: number, tint: number, max: number): void {
+  b.on = true;
+  b.t = 0;
+  b.max = max;
+  b.ref = null;
+  b.drip = 0;
+  b.img.setPosition(x, y).setTint(tint).setAlpha(1).setVisible(true);
+}
+
+export function stopBit(b: Bit): void {
+  b.on = false;
+  b.ref = null;
+  b.img.setVisible(false);
+}

@@ -5,6 +5,7 @@
  */
 
 import { ONE_FX, ONE_RAINBOW } from '../onebomb/onebomb.data';
+import { afterBlow } from '../hitfeel/hitState';
 import { oneBombNow, oneFew, oneOr } from '../onebomb/onebombRules';
 import type Phaser from 'phaser';
 
@@ -128,7 +129,8 @@ export class MomentDirector {
       this.fx.shock(x, y, view.width * 0.26, COLOUR.cloud, 340, 50);
       this.fx.drops(x, y, light ? F.drops / 2 : F.drops, { speed: 820, size: 1.2 });
     }
-    this.fx.stars(x, y, oneFew(light ? 4 : F.stars, ONE_FX.firstPop), { speed: 640 });
+    const stars = oneFew(light ? 4 : F.stars, ONE_FX.firstPop);
+    afterBlow(p.fx(), () => this.fx.stars(x, y, stars, { speed: 640 }));
     momentSound.firstPop();
     momentSound.bells(F.notes, F.gain);
   }

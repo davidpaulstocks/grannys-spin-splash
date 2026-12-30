@@ -13,6 +13,8 @@ import { view } from '../../utils/view';
 import { ART } from './carnivalArt';
 import { CoinFx } from './coins/CoinFx';
 import type { PieceKind } from './purse/goldPieces';
+import { HitFeel } from './hitfeel/HitFeel';
+import { inHit } from './hitfeel/hitState';
 import { ImpactFx } from './impact/ImpactFx';
 import { bindSwarmLight } from './waves/openingSwarm';
 import { coinArrived } from './music/active';
@@ -33,6 +35,8 @@ export class CarnivalFx {
   readonly water: WaterFx;
   /** The hit's flash, shockwave, spray and camera nudge. */
   readonly impact: ImpactFx;
+  /** The blow itself: the struck body's hold, the one splat, what waits for it. */
+  readonly blow: HitFeel;
   /** The painted flying coins. */
   readonly coinFx: CoinFx;
   private readonly _drops: Particle[];
@@ -59,6 +63,7 @@ export class CarnivalFx {
     this._drops = makePool(_scene, ART.droplet, DROPLET_CAP, BAKED_SCALE);
     this._rings = makePool(_scene, splashRing(ART.ring), RING_CAP, BAKED_SCALE);
     this.impact = new ImpactFx(_scene);
+    this.blow = new HitFeel(_scene, (id) => this.water.takeBurst(id));
     this.coinFx = new CoinFx(
       _scene,
       () => this.coinHome?.() ?? this.counter,
@@ -183,16 +188,23 @@ export class CarnivalFx {
 
   /** A small camera kick; `big` for a boss-sized one. */
   kick(big = false): void {
-    if (this._lowPower || (calmNow() && !big)) return;
+    // A hit's own kick is the page's, along the throw (`hitfeel/`).
+    if (this._lowPower || inHit() || (calmNow() && !big)) return;
     this._scene.cameras.main.shake(
       KICK_SHAKE_MS * (big ? 2.5 : 1),
       big ? KICK_SHAKE_BIG : KICK_SHAKE,
     );
   }
 
+  /** Runs `run` in `ms`, real time; never once the effects are gone. */
+  after(ms: number, run: () => void): void {
+    this.blow.after(ms, run);
+  }
+
   /** Steps every particle by `dt` real seconds. */
   update(dt: number): void {
     this._budget.reset(this.bossFight ? FX_BOSS_BUDGET : FX_FRAME_BUDGET);
+    this.blow.update(dt);
     this.water.update(dt);
     this._step(this._drops, dt);
     this._step(this._rings, dt);
@@ -224,6 +236,7 @@ export class CarnivalFx {
   }
 
   destroy(): void {
+    this.blow.destroy();
     this.water.destroy();
     this.impact.destroy();
     this.coinFx.destroy();

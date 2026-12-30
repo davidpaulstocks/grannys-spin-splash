@@ -5,6 +5,7 @@ import type { CarnivalFx } from '../CarnivalFx';
 import { audioOrchestra } from '../../../audio/AudioOrchestra';
 import { COLOUR } from '../../../utils/colour';
 import { FIRSTMIN } from './firstmin.data';
+import { afterBlow } from '../hitfeel/hitState';
 import { firstminOn } from './firstminRules';
 
 let seen = false;
@@ -46,7 +47,8 @@ export function firstHitPop(x: number, y: number): void {
   popAt = performance.now();
   const f = FIRSTMIN.firstHit;
   bound.fx.ring(x, y, f.ring, COLOUR.sunnyGold);
-  bound.fx.coins(x, y, f.coins, f.gold);
+  const { fx } = bound;
+  afterBlow(fx, () => fx.coins(x, y, f.coins, f.gold));
   bound.freeze();
   audioOrchestra.accent('combo', f.accentStep);
 }

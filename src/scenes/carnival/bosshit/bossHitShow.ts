@@ -7,6 +7,7 @@ import { HITSTOP_KILL_MS } from '../carnival.data';
 import type { CarnivalBoss } from '../CarnivalBoss';
 import type { HitCtx } from '../CarnivalHits';
 import { goldMultiplier } from '../carnivalRules';
+import { afterBlow } from '../hitfeel/hitState';
 import { impacted } from '../hitfeel/hooks';
 import { floatPaid, hitPay } from '../hitpay/hitPayRules';
 import { askHitFreeze } from '../impact/hitFreeze';
@@ -29,6 +30,13 @@ export interface BossHit {
 export function bossHitShow(c: HitCtx, h: BossHit, pay: Pay): void {
   const { boss, land, px, py, dx, dy, chain } = h;
   const t = boss.target;
+  if (land !== 'muted')
+    c.fx.blow.strike(
+      t,
+      land === 'weak' ? 'bossWeak' : 'bossBody',
+      { x: px, y: py, dx, dy },
+      c.field.bounds,
+    );
   if (land === 'muted') {
     c.audio.bossHit('muted', boss, px, view.width);
     c.fx.splash(px, py, 6, 1);
@@ -37,7 +45,7 @@ export function bossHitShow(c: HitCtx, h: BossHit, pay: Pay): void {
     c.audio.bossHit('weak', boss, px, view.width, chain);
     c.fx.splash(px, py, 10, 1.4, COLOUR.sunnyGold);
     c.fx.ring(px, py, 1, COLOUR.sunnyGold);
-    c.fx.float(px, py - 40, 'BULLSEYE!', '#FFC93C');
+    afterBlow(c.fx, () => c.fx.float(px, py - 40, 'BULLSEYE!', '#FFC93C'));
     pay(Math.round(30 * goldMultiplier(c.combo.chain) * bossShotGold()), px, py, false);
     askHitFreeze(c.state, HITSTOP_KILL_MS, c.now());
     c.fx.kick();

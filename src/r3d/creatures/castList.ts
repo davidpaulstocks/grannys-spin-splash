@@ -46,7 +46,7 @@ function ofField(t: CarnivalTarget, field: TargetField): Actor | null {
   if (!t.alive || !img.visible || img.depth > LIFTED_DEPTH) return null;
   const read = bodyOf(img.texture.key);
   const body = read && (t.isBoss || t.state === 'live') ? read : read && { ...read, face: 'hit' };
-  if (!body && !canLay(img)) return null;
+  if (!body && !canLay(img) && !t.struck) return null;
   return {
     img,
     body: body as Body | null,
@@ -54,7 +54,8 @@ function ofField(t: CarnivalTarget, field: TargetField): Actor | null {
     x: img.x,
     y: img.y,
     squash: t.squash,
-    flung: t.state === 'flung',
+    // Under the blow it is still itself: it tumbles when it is let go.
+    flung: t.state === 'flung' && !t.held,
     behind: img.depth < COVER_DEPTH,
     size: t.size * (t.isBoss ? 1 : actorSize(nearness(img.y, field.bounds))),
     sx: img.scaleX / t.baseScale,

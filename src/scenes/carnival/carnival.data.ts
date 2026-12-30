@@ -60,7 +60,6 @@ export const HIT_SHARE = 0.48;
 /** Hit feeling. */
 export const SQUASH_AMOUNT = 0.32;
 export const SQUASH_DECAY_PER_S = 9;
-export const FLASH_MS = 40;
 export const KNOCK_PX = 16;
 export const HITSTOP_KILL_MS = 70;
 export const HITSTOP_BIG_MS = 110;

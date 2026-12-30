@@ -5,6 +5,7 @@ import Phaser from 'phaser';
 
 import { makeTransform } from './transformFor';
 import { fitScale, swapPicture } from './targetPicture';
+import { isHeld, poseAt, type Strike } from './hitfeel/strikeRules';
 import { startFlight, stepFlight, type FlightState } from './targetFlight';
 import { dyingLook, tintFor } from './targetLook';
 import { targetKey } from './carnivalLoad';
@@ -14,13 +15,7 @@ import { dyingShare } from './tempo/tempoState';
 import { VISITOR_ART_FACES_LEFT } from '../../entities/visitor/visitorArt.data';
 import { BAKED_SCALE } from '../../utils/bake';
 import { ART } from './carnivalArt';
-import {
-  FLASH_MS,
-  HIT_SHARE,
-  MIN_HIT_RADIUS,
-  SQUASH_AMOUNT,
-  SQUASH_DECAY_PER_S,
-} from './carnival.data';
+import { HIT_SHARE, MIN_HIT_RADIUS, SQUASH_AMOUNT, SQUASH_DECAY_PER_S } from './carnival.data';
 import {
   GHOST_SOLID,
   ghostAlpha,
@@ -77,9 +72,10 @@ export class CarnivalTarget {
   hits = 0;
   /** The picture it wears (`targetPicture.ts` changes it). */
   picture: string;
+  /** The blow it is wearing (`hitfeel/`): held, white, springing back. */
+  struck: Strike | null = null;
   squash = 0; // 1 = biggest squash (a hit sets it, a lock-on nudges it)
   private _wobAmp = 0.25;
-  private _flash = 0;
   private _wobble = 0;
   private _knockX = 0;
   private _knockY = 0;
@@ -138,11 +134,16 @@ export class CarnivalTarget {
   }
 
   get x(): number {
-    return this.m.x + this._knockX + pullX(this);
+    return this.m.x + (this.held ? 0 : this._knockX) + pullX(this);
   }
 
   get y(): number {
-    return this.m.y + this._knockY + pullY(this) + groundDy(this);
+    return this.m.y + (this.held ? 0 : this._knockY) + pullY(this) + groundDy(this);
+  }
+
+  /** It stands still under a blow. */
+  get held(): boolean {
+    return this.struck !== null && isHeld(this.struck, performance.now());
   }
 
   /** Whether water can hit it now: alive, live, and not a faded ghost. */
@@ -151,11 +152,10 @@ export class CarnivalTarget {
     return this.alive && this.state === 'live' && seen >= GHOST_SOLID;
   }
 
-  /** A press of water: squash and stretch, a flash, a knock along (dx, dy) and a wobble, all scaled by `force`. */
+  /** A press of water: squash and stretch, a knock along (dx, dy) and a wobble, all scaled by `force`. */
   hitReact(dx: number, dy: number, big: boolean, force = 1): void {
     const r = recoilFor(force, big, this.size);
     this.squash = r.squash;
-    this._flash = r.flashMs;
     this._wobble = WOBBLE_MS;
     this._wobAmp = r.spin;
     const len = Math.hypot(dx, dy) || 1;
@@ -179,12 +179,15 @@ export class CarnivalTarget {
     } else {
       this.state = 'dying';
     }
-    this._flash = FLASH_MS;
     if (this.bag) this.bag.setVisible(false);
   }
 
   /** Steps motion and looks. `dt` is seconds of world time. Returns true when it should be removed. */
   update(dt: number, bounds: Bounds): boolean {
+    if (this.held && !this.isBoss) {
+      this.place();
+      return false;
+    }
     if (this.state === 'live') {
       if (!this.isBoss && !isStill(this))
         stepMotion(
@@ -207,7 +210,6 @@ export class CarnivalTarget {
       this._stateMs += dt * 1000;
       if (dyingShare(this._stateMs) >= 1) return true;
     }
-    this._flash = Math.max(0, this._flash - dt * 1000);
     this.tf?.update(dt, this.x, this.y, this.size);
     this.place();
     return false;
@@ -224,7 +226,6 @@ export class CarnivalTarget {
       this.onTrail?.(this.m.x, this.m.y);
     }
     this.squash = Math.max(0, this.squash - SQUASH_DECAY_PER_S * dt);
-    this._flash = Math.max(0, this._flash - dt * 1000);
     this.place();
     this.image.setAlpha(Math.max(0.2, 1 - Math.max(0, f.t - f.max + 0.25) * 4));
     return f.t >= f.max;
@@ -237,7 +238,9 @@ export class CarnivalTarget {
 
   /** Paints position, scale, spin, tint and fade. */
   place(): void {
-    const sq = this.squash * SQUASH_AMOUNT;
+    const blow = this.struck && poseAt(this.struck, performance.now());
+    if (!blow) this.struck = null;
+    const sq = blow ? 0 : this.squash * SQUASH_AMOUNT;
     const mul = this.tf ? this.tf.scaleMul() : 1;
     let sx = this.baseScale * mul * (1 + sq);
     let sy = this.baseScale * mul * (1 - sq);
@@ -258,7 +261,7 @@ export class CarnivalTarget {
     }
     this.image
       .setPosition(this.x, this.y + yDrop)
-      .setScale(sx, sy)
+      .setScale(sx * (blow?.sx ?? 1), sy * (blow?.sy ?? 1))
       .setRotation(rot)
       .setAlpha(alpha);
     const still = this.def.kind === 'singer' || !!this.def.poses;
@@ -271,6 +274,7 @@ export class CarnivalTarget {
     if (tint === null) this.image.clearTint();
     else this.image.setTint(tint);
     this.onPlace?.(this.image);
+    if (blow?.white) this.image.setTintFill(0xffffff);
     if (this.bag && this.loot > 0 && this.state === 'live') {
       this.bag.setVisible(true).setPosition(this.x + this.size * 0.3, this.y - this.size * 0.4);
     }

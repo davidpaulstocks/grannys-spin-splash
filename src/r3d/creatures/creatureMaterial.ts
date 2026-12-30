@@ -32,7 +32,8 @@ const MOVE = `
 
 /** Gold keeps how light each colour is: bronze in the darks, pale in the whites; the Ink goes to a deep brown. */
 const COLOUR = `
-  if (vWet.x < 0.0) {
+  if (vWet.x > 4.0) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), 0.9);
+  else if (vWet.x < 0.0) {
     float l = sqrt(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)));
     diffuseColor.rgb = l < 0.2 ? vec3(0.13, 0.045, 0.01) : mix(vec3(0.5, 0.2, 0.02), vec3(1.0, 0.72, 0.16), smoothstep(0.15, 0.85, l));
   } else diffuseColor.rgb *= vWet;

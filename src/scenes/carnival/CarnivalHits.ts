@@ -24,6 +24,9 @@ import { damageFor, qualityOf } from './reactions';
 import type { Quality, Reaction } from './reactions.data';
 import { finishGold } from './splashRules';
 import { singerHit } from './SingerHit';
+import { HITFEEL, MIN_COINS } from './hitfeel/hitfeel.data';
+import { leastFeel } from './hitfeel/HitFeel';
+import { afterBlow, asHit } from './hitfeel/hitState';
 import { impacted } from './hitfeel/hooks';
 import { chooseExit } from './impact/exitRules';
 import { killShow } from './impact/killShow';
@@ -64,7 +67,8 @@ export class CarnivalHits {
 
   private _flair(chain: number, x = 0, y = 0): void {
     chainFlair(this._c, chain);
-    if (y) spectacleChain(this._c.fx, chain, x, y);
+    const { fx } = this._c;
+    if (y) afterBlow(fx, () => spectacleChain(fx, chain, x, y));
   }
 
   /** Only a `big` hit may hold the world, and only as `impact/hitFreeze.ts` allows (an ordinary hit never stalls a bomb). */
@@ -82,7 +86,8 @@ export class CarnivalHits {
     s.roundGold += gold;
     const raw = gold / Math.max(1, s.coinMul);
     const n = Math.max(1, Math.min(COINS_PER_POP_MAX, Math.round(raw / GOLD_PER_COIN)));
-    if (coins) this._c.fx.coins(x, y, n, gold);
+    const { fx } = this._c;
+    if (coins) afterBlow(fx, () => fx.coins(x, y, leastFeel() ? Math.min(n, MIN_COINS) : n, gold));
     return gold;
   }
 
@@ -97,6 +102,23 @@ export class CarnivalHits {
     perfect: boolean,
     size = 1,
   ): void {
+    asHit(() => this._hit(t, off, px, py, dx, dy, perfect, size));
+    // The frame of contact shows the blow: the field has already placed everyone.
+    if (!t.struck || !t.alive) return;
+    t.squash = Math.max(t.squash, HITFEEL.held);
+    t.place();
+  }
+
+  private _hit(
+    t: CarnivalTarget,
+    off: number,
+    px: number,
+    py: number,
+    dx: number,
+    dy: number,
+    perfect: boolean,
+    size: number,
+  ): void {
     const c = this._c;
     const boss = c.boss();
     if (t.isBoss && boss) return this._hitBoss(boss, px, py, dx, dy, perfect);
@@ -108,6 +130,7 @@ export class CarnivalHits {
       t.shield--;
       this._flair(c.combo.hit(c.now()));
       c.audio.shield(px, view.width);
+      c.fx.blow?.strike(t, 'hit', { x: px, y: py, dx, dy }, c.field.bounds);
       soakHit(c, t, px, py, dx, dy, paid, true);
       return this._freeze(HITSTOP_HIT_MS);
     }
@@ -119,6 +142,8 @@ export class CarnivalHits {
       final: t.def.kind !== 'singer' && afterHit(t.hp, dmg) <= 0,
       bullseye: q === 'bullseye',
     };
+    const kind = !feel.final ? 'hit' : feel.bullseye ? 'bullseye' : 'kill';
+    c.fx.blow?.strike(t, kind, { x: px, y: py, dx, dy }, c.field.bounds);
     c.audio.hitTarget(c.now(), t.def, t.id, px, view.width, feel);
     noteHit(t);
     const power = impactStrength(size, chain, q) * c.state.punch;

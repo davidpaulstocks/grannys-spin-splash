@@ -13,6 +13,13 @@ export function liftOf(defId: string | undefined): number {
   return (m && LIFT[m]) || 1;
 }
 
+/** The white of a body under a blow, as a tint: over 4 the models' shaders paint it white (`creatureMaterial.ts`), and a picture multiplied by it is as good as. */
+const WHITE: Rgb3 = [6, 6, 6];
+
+/** `tint`, or white while `t` is struck. */
+export const flashed = (t: { image: { tintFill: boolean } } | null, tint: Rgb3): Rgb3 =>
+  t?.image.tintFill ? WHITE : tint;
+
 /** `tint` multiplied by the member's lift. */
 export function lifted(defId: string | undefined, tint: Rgb3): Rgb3 {
   const k = liftOf(defId);

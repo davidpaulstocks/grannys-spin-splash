@@ -2,6 +2,7 @@
 
 import type Phaser from 'phaser';
 
+import { hitfeelOn } from '../hitfeel/hitState';
 import type { ScenePieces } from '../sceneHosts';
 import { FIRSTMIN } from './firstmin.data';
 import { bindFirstmin } from './firstminState';
@@ -13,6 +14,7 @@ export function attachFirstmin(scene: Phaser.Scene): void {
   bindFirstmin({
     fx: p.fx(),
     freeze: () => {
+      if (hitfeelOn()) return;
       p.state.freezeMs = Math.max(p.state.freezeMs, FIRSTMIN.firstHit.freezeMs);
     },
   });

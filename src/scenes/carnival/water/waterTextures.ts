@@ -16,7 +16,8 @@ export const WATER_ART = {
 
 /** Radius of the plain baked bomb, px (the sling's pouch is laid out for it). */
 export const BOMB_R = 22;
-const CROWN_R = 60;
+/** Radius of the splash crown, px. */
+export const CROWN_R = 60;
 const SPLAT_R = 66;
 const OUTLINE = 3.5;
 

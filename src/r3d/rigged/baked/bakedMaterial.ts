@@ -44,7 +44,7 @@ const POINT = `
   transformed = (r3dM * vec4(transformed, 1.0)).xyz;`;
 
 const COLOUR = `
-  diffuseColor.rgb *= vWet;
+  diffuseColor.rgb = vWet.x > 4.0 ? mix(diffuseColor.rgb, vec3(1.0), 0.9) : diffuseColor.rgb * vWet;
   diffuseColor.a *= vSolid;`;
 
 function bake<M extends Material>(m: M, bones: DataTexture, ink: boolean): M {
@@ -57,8 +57,14 @@ function bake<M extends Material>(m: M, bones: DataTexture, ink: boolean): M {
       HEAD +
       s.vertexShader
         .replace('#define R3D_NORMAL normal', `#define R3D_NORMAL ${ink ? 'r3dObjN' : 'normal'}`)
-        .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>${ink ? '' : NORMAL}`)
-        .replace('#include <begin_vertex>', `${ink ? INK_NORMAL : ''}\n#include <begin_vertex>${POINT}`);
+        .replace(
+          '#include <beginnormal_vertex>',
+          `#include <beginnormal_vertex>${ink ? '' : NORMAL}`,
+        )
+        .replace(
+          '#include <begin_vertex>',
+          `${ink ? INK_NORMAL : ''}\n#include <begin_vertex>${POINT}`,
+        );
     s.fragmentShader =
       'varying float vSolid;\nvarying vec3 vWet;\n' +
       s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>${COLOUR}`);

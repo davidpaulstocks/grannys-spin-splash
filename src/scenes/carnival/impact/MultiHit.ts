@@ -4,6 +4,7 @@
  * last one sends it off the stage. One-hit targets pass straight through. Rules in `soakRules.ts`.
  */
 
+import { afterBlow, hitfeelOn, inHit } from '../hitfeel/hitState';
 import { lowFeel } from '../../../systems/feelTier';
 import { splashDamage } from '../skill/skillHits';
 import { view } from '../../../utils/view';
@@ -75,7 +76,7 @@ export function soakHit(
     // The last of its shield: the shell shatters into silver (the row's shell bursts with it).
     if (t.shield <= 0) c.fx.splash(px, py, SHELL_SHARDS, 1.3, SHELL_SILVER);
   }
-  c.fx.splash(px, py, soakDrops(share, false), 0.7 + 0.4 * share, IMPACT_TINT);
+  if (!inHit()) c.fx.splash(px, py, soakDrops(share, false), 0.7 + 0.4 * share, IMPACT_TINT);
   c.fx.impact.soak.wet(t, share);
   c.fx.impact.soak.pips(t, k, n, t.def.shield);
   bonk(bonkStep(k, n), pan(px), false);
@@ -96,9 +97,12 @@ export function sendOff(c: HitCtx, t: CarnivalTarget): Reaction | null {
   const soak = c.fx.impact.soak;
   soak.wet(t, 1);
   soak.pips(t, n, n, t.def.shield);
-  soak.stars(t.x, t.y, s.stars, 0.8 + 0.6 * s.weight);
-  c.fx.ring(t.x, t.y, s.ring, SOAK_GOLD);
-  c.fx.splash(t.x, t.y, s.drops, 1.2 + 0.5 * s.weight, IMPACT_TINT);
+  const { x, y } = t;
+  afterBlow(c.fx, () => {
+    soak.stars(x, y, s.stars, 0.8 + 0.6 * s.weight);
+    c.fx.ring(x, y, s.ring, SOAK_GOLD);
+    if (!hitfeelOn()) c.fx.splash(x, y, s.drops, 1.2 + 0.5 * s.weight, IMPACT_TINT);
+  });
   if (s.bigKick) c.fx.kick(true);
   askHitFreeze(c.state, s.stopMs, c.now());
   bonk(bonkStep(n, n), pan(t.x), true);

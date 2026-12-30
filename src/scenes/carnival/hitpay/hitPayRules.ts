@@ -1,5 +1,6 @@
 /** The pay of one hit as pure rules (unit-tested): the hit's own coins, and how any payment is scaled for the counter. */
 
+import { afterBlow } from '../hitfeel/hitState';
 import { formatCount } from '../../../utils/formatCount';
 import { bandPayMul } from '../bandpower/perkState';
 import { HIT_PAY } from './hitPay.data';
@@ -52,7 +53,7 @@ export function floatPaid(
   big = false,
 ): void {
   const word = payWord(paid);
-  if (word) fx.float(x, y, word, colour, big);
+  if (word) afterBlow(fx, () => fx.float(x, y, word, colour, big));
 }
 
 /** The size of a number for the purse and the price tag (econ4's): 0 under a thousand, 1 thousands, 2 millions, 3 billions. */

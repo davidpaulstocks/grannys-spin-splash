@@ -8,7 +8,7 @@ import Phaser from 'phaser';
 import type { Scene, WebGLRenderer } from 'three';
 
 import type { TargetField } from '../../scenes/carnival/TargetField';
-import { lifted } from '../../scenes/carnival/cast2/castLift';
+import { flashed, lifted } from '../../scenes/carnival/cast2/castLift';
 import { worldPictures } from '../../scenes/carnival/clarity/inWorld';
 import { holdPose } from '../../scenes/carnival/grounded/heading';
 import { lookFor, NO_LOOK } from '../../scenes/carnival/grounded/groundedLook';
@@ -140,7 +140,8 @@ export class Creatures3d {
 
   /** How it holds itself: its model's, or its skeleton's where it has no model (the gang). */
   private _kindOf(a: Actor): CreatureKind | null {
-    return this._stock.beyond(a) ? null : (this._batchOf(a)?.kind ?? this._stock.rigs?.kindOf(a) ?? null);
+    if (this._stock.beyond(a)) return null;
+    return this._batchOf(a)?.kind ?? this._stock.rigs?.kindOf(a) ?? null;
   }
 
   private _follow(a: Actor, aim: Aim | null, dt: number): Life {
@@ -210,10 +211,8 @@ export class Creatures3d {
   private _stand(a: Actor, l: Life, e: Eased, eye: Eye, slot: Slot, aim: Aim | null): boolean {
     const { img, body } = a;
     const shy = (1 - (1 - POSE.behind) * l.back) * (1 - CROWD.smaller * e.crowd);
-    const tint = lifted(
-      a.target?.def.id,
-      img.isTinted ? lightOf(img.tintTopLeft) : ([1, 1, 1] as const),
-    );
+    const worn = img.isTinted ? lightOf(img.tintTopLeft) : ([1, 1, 1] as const);
+    const tint = lifted(a.target?.def.id, worn);
     const b = this._batchOf(a);
     const kind = this._kindOf(a);
     const look = a.lively && !a.flung ? lookFor(a, l) : NO_LOOK;
@@ -244,7 +243,7 @@ export class Creatures3d {
       swing: p.swing,
       face,
       solid: img.alpha * (come?.solid ?? 1),
-      tint: shaded(a.flung ? kind.wet : dyed(tint, kind.dye), e.crowd),
+      tint: flashed(a.target, shaded(a.flung ? kind.wet : dyed(tint, kind.dye), e.crowd)),
     };
     const drawn = (this._stock.rigs?.put(a, l, v) ?? false) || (b?.add(v) ?? false);
     if (drawn) this.shown++;
@@ -268,7 +267,8 @@ export class Creatures3d {
     if (!a.target) return false;
     const shy = (1 - (1 - POSE.behind) * l.back) * (1 - CROWD.smaller * e.crowd);
     const grow = (a.size / a.target.size) * shy;
-    this._lay(a.img, eye, slot, a.x + e.dx, a.y + e.dy - lift, grow, shaded([1, 1, 1], e.crowd), rock);
+    const shade = flashed(a.target, shaded([1, 1, 1], e.crowd));
+    this._lay(a.img, eye, slot, a.x + e.dx, a.y + e.dy - lift, grow, shade, rock);
     return true;
   }
 

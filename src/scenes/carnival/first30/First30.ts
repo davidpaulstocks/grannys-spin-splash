@@ -1,5 +1,7 @@
 /** Runs the three lessons on a first-ever player's Garden: puts each creature where it teaches, answers its splash, and lets everything go when it is done or interrupted. */
 
+import { HITFEEL } from '../hitfeel/hitfeel.data';
+import { hitfeelOn } from '../hitfeel/hitState';
 import { lessonDef } from '../gang/gangRules';
 import { audioOrchestra } from '../../../audio/AudioOrchestra';
 import { rustleBeforePeek } from '../../../audio/garden/rustleSound';
@@ -172,9 +174,16 @@ export class First30 {
     if (firstHitRecent(400)) return;
     const p = this._s.pieces;
     const { x, y } = this._at;
-    p.fx().ring(x, y, 1.4, COLOUR.sunnyGold);
-    p.fx().coins(x, y, FIRST30.coins[step] ?? 3, FIRST30.gold[step] ?? 0);
-    p.state.freezeMs = Math.max(p.state.freezeMs, FIRST30.freezeMs);
+    const pay = (): void => {
+      p.fx().ring(x, y, 1.4, COLOUR.sunnyGold);
+      p.fx().coins(x, y, FIRST30.coins[step] ?? 3, FIRST30.gold[step] ?? 0);
+    };
+    // The blow first: its body holds itself, the world runs on, and the coins come after it (`hitfeel/`).
+    if (hitfeelOn()) p.fx().after(HITFEEL.rewardMs, pay);
+    else {
+      pay();
+      p.state.freezeMs = Math.max(p.state.freezeMs, FIRST30.freezeMs);
+    }
     audioOrchestra.accent('combo', step + 2);
   }
 

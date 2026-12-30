@@ -4,6 +4,7 @@
  * which it whirls, corks or cartwheels straight off the stage (`impact/singerSendOff.ts`).
  */
 
+import { afterBlow } from './hitfeel/hitState';
 import { COLOUR } from '../../utils/colour';
 import { DRENCH_BONUS } from './carnival.data';
 import { goldMultiplier } from './carnivalRules';
@@ -33,7 +34,8 @@ export function singerHit(
   }
   t.charge = Math.min(1, t.charge + 0.34);
   t.hp -= 1;
-  c.fx.float(px, py - 70, WORDS[Math.floor(Math.random() * WORDS.length)] as string, '#FF6BA8');
+  const word = WORDS[Math.floor(Math.random() * WORDS.length)] as string;
+  afterBlow(c.fx, () => c.fx.float(px, py - 70, word, '#FF6BA8'));
   floatPaid(c.fx, px, py - 34, pay(softHitGold('singer'), px, py));
   soak.pips(t, t.maxHp - Math.max(0, t.hp), t.maxHp);
   if (t.hp > 0) return;
@@ -41,9 +43,12 @@ export function singerHit(
   c.state.drenches++;
   const bonus = pay(Math.round(DRENCH_BONUS * goldMultiplier(c.combo.chain)), t.x, t.y);
   floatPaid(c.fx, t.x, t.y - t.size * 0.25, bonus, '#FFC93C', true);
-  c.fx.confetti(t.x, t.y, 30);
-  c.fx.ring(t.x, t.y, 2.5, COLOUR.sunnyGold);
-  c.fx.float(t.x, t.y - t.size * 0.6, 'SINGING!', '#FFC93C', true);
+  const { x, y } = t;
+  afterBlow(c.fx, () => {
+    c.fx.confetti(x, y, 30);
+    c.fx.ring(x, y, 2.5, COLOUR.sunnyGold);
+    c.fx.float(x, y - t.size * 0.6, 'SINGING!', '#FFC93C', true);
+  });
   c.audio.accent('cheer');
   bigFreeze();
   c.fx.kick();
