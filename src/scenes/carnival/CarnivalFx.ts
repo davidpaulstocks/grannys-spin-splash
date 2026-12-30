@@ -63,7 +63,11 @@ export class CarnivalFx {
     this._drops = makePool(_scene, ART.droplet, DROPLET_CAP, BAKED_SCALE);
     this._rings = makePool(_scene, splashRing(ART.ring), RING_CAP, BAKED_SCALE);
     this.impact = new ImpactFx(_scene);
-    this.blow = new HitFeel(_scene, (id) => this.water.takeBurst(id));
+    this.blow = new HitFeel(
+      _scene,
+      (id) => this.water.takeBurst(id),
+      () => this,
+    );
     this.coinFx = new CoinFx(
       _scene,
       () => this.coinHome?.() ?? this.counter,

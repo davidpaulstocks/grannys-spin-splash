@@ -57,6 +57,10 @@ export const HIT_SPLAT = {
   swell: 1.12,
   fadeMs: 110,
   alpha: 0.95,
+  /** The painted one: a frame of its hold lasts this long, its burst's first frame is drawn this much bigger, and the paint fills this share of its cell. */
+  frameMs: 17,
+  first: 1.6,
+  fills: 0.88,
 } as const;
 
 /** Droplets the splat breaks into, by feel tier. */
@@ -69,3 +73,5 @@ export const BULLSEYE_SLOW = { ms: 120, scale: 0.5 } as const;
 export const MISS_CROWN = 0.6;
 /** A "+N" stands this far over the creature's middle (shares of its size), clear of the splat. */
 export const PAID_LIFT = 0.95;
+/** The wet mark a hit leaves on the lawn: how wide for a bomb of size 1 (px), from what share of it it spreads, how long it lies, how strong. */
+export const MARK = { wide: 120, from: 0.7, lifeS: 1.1, alpha: 0.8 } as const;

@@ -75,8 +75,8 @@ export class SoakFx {
       if (this._clock < rec.next) return;
       rec.next = this._clock + (flying ? SOAK.dripFlyS : look.dripEveryS);
       this._drip(
-        t.x + (Math.random() - 0.5) * t.size * 0.6,
-        t.y + t.size * (flying ? 0 : 0.25),
+        (flying ? img.x : t.x) + (Math.random() - 0.5) * t.size * 0.6,
+        flying ? img.y : t.y + t.size * 0.25,
         flying,
       );
     };
