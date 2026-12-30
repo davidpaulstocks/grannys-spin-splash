@@ -15,6 +15,9 @@ import { view } from '../../../utils/view';
 import type { CarnivalFire } from '../CarnivalFire';
 import type { CarnivalState } from '../carnivalState';
 import { lessonHand, lessonHurry, lessonPull } from '../first30/first30State';
+import { TAP_TEACH } from '../tapfirst/tapfirst.data';
+import { tapFrame } from '../tapfirst/tapfirstRules';
+import { TapfirstLesson } from '../tapfirst/TapfirstLesson';
 import { CTL } from './controls.data';
 import { PreviewLine } from './PreviewLine';
 import { SlingBand } from './SlingBand';
@@ -48,6 +51,8 @@ export class SlingTeach {
   private _reminders = 0;
   private _off: (() => void)[] = [];
   private _clock = 0;
+  private readonly _tf: TapfirstLesson;
+  private _kind: 'tap' | 'pull' = 'pull';
 
   constructor(
     _scene: Phaser.Scene,
@@ -68,6 +73,7 @@ export class SlingTeach {
       g.fillStyle(COLOUR.waterBlue, 1).fillCircle(0, 0, 8);
       g.fillStyle(0xffffff, 0.8).fillCircle(-3, -3, 3);
     });
+    this._tf = new TapfirstLesson(_scene, _fire);
     this._line = new PreviewLine(_scene);
     this._band = new SlingBand(_scene);
     const mk = (key: string, depth: number): Phaser.GameObjects.Image =>
@@ -119,6 +125,8 @@ export class SlingTeach {
 
   private _stop(): void {
     if (this._showing && this._fire.shots > 0) this._reminders++;
+    // The pull's one showing is spent however it ended (a press, the cycle's end).
+    if (this._showing && this._kind === 'pull' && this._tf.active) this._tf.pullDone();
     this._showing = false;
     this._hand?.setVisible(false);
     this._line.hide();
@@ -132,6 +140,8 @@ export class SlingTeach {
     const lesson = lessonHand();
     if (lesson) return lesson;
     const m = this._fire.host.muzzle();
+    const still = this._kind === 'pull' && this._tf.pullDue() ? this._tf.stillTarget(m) : null;
+    if (still) return still;
     let best: { x: number; y: number } | null = null;
     let bestScore = Infinity;
     for (const { t } of this._fire.host.assistTargets()) {
@@ -147,28 +157,40 @@ export class SlingTeach {
 
   private _update(dtMs: number): void {
     this._clock += dtMs;
+    if (this._state.mode === 'play') this._tf.frame(dtMs);
     if (!this._pressing) this._idle += dtMs;
     // The villain's warning has the stage to itself: the lesson waits for the first creatures.
+    // `tapfirst`: the pull's one showing, 20 s in, on a creature that stands still.
+    const pullNow = this._tf.pullDue() && !this._pressing && this._tf.pullReady(this._tf.playMs);
     const want =
       this._state.mode === 'play' &&
       !this._state.coldOpenHolds &&
-      shouldTeach({
+      (pullNow || shouldTeach({
         shots: this._fire.shots,
         idleMs: this._idle * lessonHurry(),
         pressing: this._pressing,
         cageWaiting: !!this._fire.host.cageTarget?.(),
         reminders: this._reminders,
-      });
+      }));
     if (!want) {
       if (this._showing) this._stop();
       return;
     }
+    // A tap lesson already out gives way to the pull's one showing.
+    if (this._showing && this._kind === 'tap' && pullNow) this._showing = false;
     if (!this._showing) {
       this._showing = true;
       this._t = 0;
       this._geo = null;
+      this._kind = this._tf.kind();
     }
     this._t += dtMs;
+    if (this._kind === 'pull' && this._tf.active && this._t >= TEACH.cycleMs) {
+      this._tf.pullDone();
+      this._stop();
+      return;
+    }
+    if (this._kind === 'tap') return this._drawTap(tapFrame(this._t));
     const f = teachFrame(this._t);
     this._geo = teachGeometry(
       this._fire.host.muzzle(),
@@ -177,6 +199,27 @@ export class SlingTeach {
       lessonPull(TEACH.pullPx),
     );
     this._draw(f);
+  }
+
+  /** The tap lesson: the hand rises under the creature, presses it, a drop flies, the creature flashes. */
+  private _drawTap(f: ReturnType<typeof tapFrame>): void {
+    const tip = this._target();
+    if (!tip || !this._hand) return;
+    const m = this._fire.host.muzzle();
+    const at = { x: tip.x, y: tip.y + TAP_TEACH.startBelowPx * (1 - f.rise) };
+    this._ring
+      .setVisible(f.hand > 0 || f.flash > 0)
+      .setPosition(tip.x, tip.y)
+      .setScale(BAKED_SCALE * (1 + 0.1 * Math.sin(this._clock / 160) + 0.5 * f.flash))
+      .setAlpha(Math.max(f.hand, f.flash));
+    this._drop
+      .setVisible(f.bolt >= 0)
+      .setPosition(m.x + (tip.x - m.x) * f.bolt, m.y + (tip.y - m.y) * f.bolt);
+    this._hand
+      .setVisible(f.hand > 0)
+      .setAlpha(f.hand)
+      .setPosition(at.x, at.y)
+      .setScale((HAND_DISPLAY_HEIGHT / this._hand.height) * (f.down ? 0.88 : 1));
   }
 
   private _draw(f: ReturnType<typeof teachFrame>): void {
@@ -231,5 +274,6 @@ export class SlingTeach {
     for (const o of [this._hand, this._glow, this._ring, this._drop]) o?.destroy();
     this._line.destroy();
     this._band.destroy();
+    this._tf.destroy();
   }
 }
