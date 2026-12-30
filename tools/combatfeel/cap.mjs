@@ -45,6 +45,7 @@ const INPAGE = `(() => {
     const QUIET = ['update', 'trail', '_step', '_take', '_emit', '_kill', 'destroy', 'clear', '_start', '_light', '_lightTint', '_ringTint'];
     wrapObj(s._fx, 'fx', QUIET); if (s._fx) { wrapObj(s._fx.impact, 'impact', QUIET); wrapObj(s._fx.water, 'water', [...QUIET, 'drip', 'stain', '_bit', '_one', '_move', '_stains']); wrapObj(s._fx.words, 'words', [...QUIET, '_place', '_layout']); wrapObj(s._fx.coinFx, 'coinFx', [...QUIET, '_fly', '_land', '_off', '_launch', '_glint']); }
     wrapObj(s._audio, 'audio', ['update', 'destroy', 'start', 'stop']);
+    if (s._hits && !s._hits.__capHit) { s._hits.__capHit = true; const f = s._hits.hitTarget; s._hits.hitTarget = function (t, ...a) { note('hit.id', [t.id, !!t.isBoss, frame, t.def && t.def.id]); if (!struck.some(q => q.t === t)) struck.push({ t, f: frame }); return f.call(this, t, ...a); }; }
     wrapObj(s._hits, 'hits', ['destroy']);
     const cam = s.cameras && s.cameras.main; if (cam && !cam.__capW) { cam.__capW = true; for (const n of ['shake', 'flash', 'zoomTo', 'fade', 'pan']) { const f = cam[n]; cam[n] = function (...a) { note('cam.' + n, a.map(brief).slice(0, 4)); return f.apply(this, a); }; } }
     if (s._boss) { wrapObj(s._boss.dmg, 'bossDmg', ['update', 'destroy', 'banded', '_look', '_poseKey', 'weakOf', '_isOpen', '_weakPoint', 'guardPlate']); }
@@ -55,12 +56,23 @@ const INPAGE = `(() => {
   for (const C of [window.AudioScheduledSourceNode, window.AudioBufferSourceNode]) { if (!C || Object.prototype.hasOwnProperty.call(C.prototype, '__capW') || !Object.prototype.hasOwnProperty.call(C.prototype, 'start')) continue; const st = C.prototype.start; C.prototype.start = function (when, ...r) { try { note('audio.node', [this.constructor.name, Math.round(((when || this.context.currentTime) - this.context.currentTime) * 1000), this.buffer ? Math.round(this.buffer.duration * 1000) : 0]); } catch {} return st.call(this, when, ...r); }; C.prototype.__capW = true; }
   const sc = (x, y) => { const s = S(), r = s.game.canvas.getBoundingClientRect(), c = s.cameras.main; return { x: r.left + ((x - c.worldView.x) * c.zoom / s.scale.width) * r.width, y: r.top + ((y - c.worldView.y) * c.zoom / s.scale.height) * r.height }; };
   const targets = () => { const s = S(); const host = s._fire.host; return host.hittables().filter(h => h.kind === 'target' && h.ref).map(h => ({ id: h.id, x: h.x, y: h.y, r: h.r, kind: h.ref.def && h.ref.def.id, hp: h.ref.hp, maxHp: h.ref.maxHp, solid: !!h.ref.solid, state: h.ref.state, boss: !!h.ref.isBoss, size: h.ref.size, vx: h.ref.m ? h.ref.m.vx : 0, squash: h.ref.squash })); };
+  // Bodies a hit has landed on (by reference: a finished one leaves the list of targets, its picture flies on).
+  const struck = [];
+  const bodies = () => { const o = {}; for (const { t } of struck) { if (!t.alive || !t.image || !t.image.active) continue; const im = t.image, base = t.baseScale * (t.tf ? t.tf.scaleMul() : 1); o[t.id] = { x: +im.x.toFixed(1), y: +im.y.toFixed(1), dsx: +(Math.abs(im.scaleX) / base - 1).toFixed(3), dsy: +(Math.abs(im.scaleY) / base - 1).toFixed(3), held: !!t.held, white: !!im.tintFill, vis: im.visible && im.alpha > 0.05, state: t.state }; } while (struck.length && struck[0].f < frame - 90) struck.shift(); return o; };
+  // The page's own animations (the screen punch's kick, flash and dim) run on the browser's clock; here they are paused and set by the
+  // hand clock, or a picture that takes 100 ms to photograph would show them long over.
+  const mine = new Map();
+  const pageAnims = () => {
+    const live = document.getAnimations().filter(a => { const e = a.effect && a.effect.target; return e && (e.tagName === 'CANVAS' || (e.classList && e.classList.contains('punch'))); });
+    for (const a of mine.keys()) if (!live.includes(a)) mine.delete(a);
+    for (const a of live) { if (!mine.has(a)) { mine.set(a, clock); a.pause(); if (a.effect.target === S().game.canvas) { const kf = a.effect.getKeyframes().map(k => /translate3d\\(([-\\d.]+)px, ([-\\d.]+)px/.exec(k.transform || '')).filter(Boolean); note('punch.plan', [Math.max(0, ...kf.map(m => Math.hypot(+m[1], +m[2]))), a.effect.getComputedTiming().endTime]); } } const t = clock - mine.get(a); if (t >= a.effect.getComputedTiming().endTime) { mine.delete(a); a.finish(); } else a.currentTime = t; }
+  };
   const api = {
     instrument,
     step(n = 1) {
       const s = S(); const loop = s.game.loop;
       if (!taken) { loop.sleep(); clock = loop.time + 100; const d0 = Date.now() - clock; const p0 = realNow() - clock; Date.now = () => Math.round(d0 + clock); performance.now = () => p0 + clock; taken = true; }
-      for (let i = 0; i < n; i++) { clock += ${STEP_MS}; frame++; loop.step(clock); }
+      for (let i = 0; i < n; i++) { clock += ${STEP_MS}; frame++; pageAnims(); loop.step(clock); pageAnims(); }
       return frame;
     },
     frame: () => frame,
@@ -92,7 +104,7 @@ const INPAGE = `(() => {
       const bolts = s._fire._bolts.filter(b => b.alive).map(b => ({ x: Math.round(b.x), y: Math.round(b.y), size: +(b.size || 1).toFixed(2), left: Math.round(b.left) }));
       const t = id == null ? null : targets().find(q => q.id === id) || null;
       const boss = s._boss ? { state: s._boss.state, hp: +s._boss.hp.toFixed(2), max: s._boss.maxHp, vul: s._boss.vulnerable, sq: s._boss.target ? +(s._boss.target.squash || 0).toFixed(2) : 0 } : null;
-      return { f: frame, freeze: Math.round(st.freezeMs || 0), slow: Math.round(st.slowMs || 0), bolts, t: t ? { x: Math.round(t.x), y: Math.round(t.y), sq: +(t.squash || 0).toFixed(2), state: t.state, hp: t.hp } : null, cam: { z: +cam.zoom.toFixed(4), sx: +cam.scrollX.toFixed(1), sy: +cam.scrollY.toFixed(1), shake: !!(cam.shakeEffect && cam.shakeEffect.isRunning), flash: !!(cam.flashEffect && cam.flashEffect.isRunning) }, d3: d3 ? { dolly: +d3.dolly.x.toFixed(4), jx: +d3.jx.x.toFixed(4), jy: +d3.jy.x.toFixed(4), charge: +d3.charge.toFixed(2) } : null, boss, canvasT: [...document.querySelectorAll('canvas')].map(c => c.style.transform || getComputedStyle(c).transform).slice(0, 3), gold: st.gold, chain: s._combo && s._combo.chain, n: s._field ? s._field.list.filter(q => q.alive).length : 0 };
+      return { f: frame, freeze: Math.round(st.freezeMs || 0), slow: Math.round(st.slowMs || 0), bolts, t: t ? { x: Math.round(t.x), y: Math.round(t.y), sq: +(t.squash || 0).toFixed(2), state: t.state, hp: t.hp } : null, cam: { z: +cam.zoom.toFixed(4), sx: +cam.scrollX.toFixed(1), sy: +cam.scrollY.toFixed(1), shake: !!(cam.shakeEffect && cam.shakeEffect.isRunning), flash: !!(cam.flashEffect && cam.flashEffect.isRunning) }, d3: d3 ? { dolly: +d3.dolly.x.toFixed(4), jx: +d3.jx.x.toFixed(4), jy: +d3.jy.x.toFixed(4), charge: +d3.charge.toFixed(2) } : null, boss, canvasT: [...document.querySelectorAll('canvas')].map(c => c.style.transform || getComputedStyle(c).transform).slice(0, 3), punch: (() => { const e = document.getElementById('punch-flash'), d = document.getElementById('punch-dim'); return [e ? +getComputedStyle(e).opacity : null, d ? +getComputedStyle(d).opacity : null]; })(), hs: bodies(), gold: st.gold, chain: s._combo && s._combo.chain, n: s._field ? s._field.list.filter(q => q.alive).length : 0 };
     },
     takeLog() { const l = log.splice(0, log.length); return l; },
     boss: () => { const b = S()._boss; if (!b) return null; const w = b.weakNow(); return { state: b.state, hp: b.hp, max: b.maxHp, vul: b.vulnerable, weak: w, weakCss: sc(w.x, w.y), body: { x: b.target.x, y: b.target.y, size: b.target.size }, bodyCss: sc(b.target.x, b.target.y) }; },
@@ -166,7 +178,8 @@ await withBrowser('combatfeel-' + TAG, PORT, async (browser, port) => {
     await ev(`window.__cap.touch('touchend', ${css.x}, ${css.y})`); await mark(sc, 'release');
     await cap(sc, framesAfter, 1, label);
   };
-  const wasHit = (sc, kind) => frames.some(f => f.sc === sc && f.log.some(e => e.what === 'hits.hitTarget' && e.a[0] === 'T:' + kind && e.a[5] !== undefined && Math.abs(e.a[5]) <= 1.01));
+  const wasHitId = (sc, id) => frames.some(f => f.sc === sc && f.log.some(e => e.what === 'hit.id')) && frames.filter(f => f.sc === sc).flatMap(f => f.log).find(e => e.what === 'hit.id').a[0] === id;
+  const wasHit = (sc, kind, id) => wasHitId(sc, id) || frames.some(f => f.sc === sc && f.log.some(e => e.what === 'hits.hitTarget' && e.a[0] === 'T:' + kind && e.a[5] !== undefined && Math.abs(e.a[5]) <= 1.01));
   /** Tap a slow creature and record it; tries again (a new scenario name) until the bomb's own hit lands on it. */
   const tapHit = async (base, label, want, spawn = null, framesAfter = 84, tries = 4) => {
     for (let k = 1; k <= tries; k++) {
@@ -175,7 +188,7 @@ await withBrowser('combatfeel-' + TAG, PORT, async (browser, port) => {
       const cur = (await ev('window.__cap.targets()')).find(q => q.id === t.id) || t; const css = await cssOf(cur.x, cur.y);
       await mark(sc, 'target', { t: cur });
       await tapAt(sc, { x: css.x, y: css.y + 10 }, framesAfter, label);
-      const ok = wasHit(sc, cur.kind); console.log(sc, cur.kind, 'hit', ok); if (ok) return { sc, t: cur };
+      const ok = wasHitId(sc, t.id); console.log(sc, cur.kind, 'hit', ok); if (ok) return { sc, t: cur };
       await cap('sx', 30, 10, 'gap');
     }
     return null;
@@ -224,7 +237,7 @@ await withBrowser('combatfeel-' + TAG, PORT, async (browser, port) => {
     await cap(sc, 5, 1, 'pull held');
     await ev(`window.__cap.touch('touchend', ${f.x}, ${f.y})`); await mark(sc, 'release');
     await cap(sc, 96, 1, 'pulled throw');
-    const hit = wasHit(sc, t.kind); console.log(sc, t.kind, 'steps', steps, 'hit', hit); results.pull = { sc, hit };
+    const hit = wasHit(sc, t.kind, t.id); console.log(sc, t.kind, 'steps', steps, 'hit', hit); results.pull = { sc, hit };
     if (hit) break; await cap('sx', 30, 10, 'gap');
   }
   await cap('sx', 30, 10, 'gap');
