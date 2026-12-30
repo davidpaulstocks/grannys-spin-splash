@@ -18,7 +18,7 @@ export function attachGang(scene: Phaser.Scene): void {
   const p = (scene as unknown as Probe)._pieces();
   if (!gangFor(p.placeId)) return;
   setGuardPlace(p.placeId);
-  const marks = new GangMarks(scene);
+  const marks = new GangMarks(scene, p.placeId);
   const glow = cast2For(p.placeId) ? new CastGlow(scene) : null;
   const dizzy = cast2For(p.placeId) ? new CastDizzy(scene) : null;
   const onUpdate = (): void => {
@@ -37,7 +37,7 @@ export function attachGang(scene: Phaser.Scene): void {
   setDebugHook('__gang', () => ({
     members: p
       .field()
-      .list.filter((t) => t.alive && t.def.id.startsWith('gang_'))
+      .list.filter((t) => t.alive && (t.def.id.startsWith('gang_') || t.def.id.startsWith('wk_')))
       .map((t) => ({ id: t.def.id, hits: t.hits, hp: t.hp })),
   }));
 }

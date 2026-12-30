@@ -4,6 +4,7 @@ import { DirectionalLight, type Scene } from 'three';
 
 import { TOON } from '../r3d.data';
 import { bossModelId } from './bossLook';
+import { creatureHere } from '../worlds/creatureOwners.data';
 import { CREATURES, type CreatureId } from './cast.data';
 import { CreatureBatch } from './CreatureBatch';
 import type { CreatureShape } from './creatureShape';
@@ -13,7 +14,8 @@ import { RiggedPool } from '../rigged/RiggedPool';
 import { riggedAsked } from '../rigged/riggedFlag';
 
 /** Only the scarecrow model in use is fetched: the smooth one, or the first one when the kill switch is off. */
-const wanted = (id: CreatureId): boolean => !id.startsWith('crow_bar') || id === bossModelId();
+const wanted = (id: CreatureId, place: string): boolean =>
+  (!id.startsWith('crow_bar') || id === bossModelId()) && creatureHere(id, place);
 
 export class CreatureStock {
   readonly batches = new Map<CreatureId, CreatureBatch>();
@@ -30,16 +32,19 @@ export class CreatureStock {
   constructor(
     private readonly _stage: Scene,
     private readonly _sharp: boolean,
+    place = 'garden',
   ) {
     this.rigs = riggedAsked() ? new RiggedPool(_stage) : null;
     this._light.position.set(TOON.light.x, TOON.light.y, TOON.light.z);
     _stage.add(this._light);
     this.arrived = Promise.all(
-      (Object.keys(CREATURES) as CreatureId[]).filter(wanted).map((id) =>
-        loadCreature(id).then((shape) => {
-          if (shape && !this._over) this._waiting.push([id, shape]);
-        }),
-      ),
+      (Object.keys(CREATURES) as CreatureId[])
+        .filter((id) => wanted(id, place))
+        .map((id) =>
+          loadCreature(id).then((shape) => {
+            if (shape && !this._over) this._waiting.push([id, shape]);
+          }),
+        ),
     );
   }
 

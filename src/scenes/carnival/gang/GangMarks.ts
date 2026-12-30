@@ -6,7 +6,8 @@ import { isModelled } from '../../../r3d/rigged/aimSeam';
 import { BAKED_SCALE } from '../../../utils/bake';
 import type { CarnivalTarget } from '../CarnivalTarget';
 import { MARK_DEPTH, MARKS_MAX } from './gang.data';
-import { GANG_ART, bakeGangArt } from './gangArt';
+import { bakeGangArt } from './gangArt';
+import { gangArtKeys } from './gangArtKeys';
 import { behindCover, browSquash } from '../cast2/browRules';
 import { markIdOf } from '../cast2/markAlias';
 import { marksFor } from './marksRules';
@@ -19,13 +20,14 @@ interface Pair {
 export class GangMarks {
   private readonly _pairs: Pair[];
 
-  constructor(scene: Phaser.Scene) {
-    bakeGangArt(scene);
+  constructor(scene: Phaser.Scene, placeId = 'garden') {
+    bakeGangArt(scene, placeId);
+    const keys = gangArtKeys(placeId);
     const img = (key: string, d: number) =>
       scene.add.image(0, 0, key).setDepth(d).setVisible(false);
     this._pairs = Array.from({ length: MARKS_MAX }, () => ({
-      scarf: img(GANG_ART.scarf, MARK_DEPTH),
-      brow: img(GANG_ART.brow, MARK_DEPTH + 0.1),
+      scarf: img(keys.scarf, MARK_DEPTH),
+      brow: img(keys.brow, MARK_DEPTH + 0.1),
     }));
   }
 

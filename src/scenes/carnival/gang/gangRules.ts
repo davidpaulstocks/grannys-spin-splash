@@ -1,13 +1,7 @@
 /** What a gang place throws and how its members react (pure, unit-tested; the hooks in the director and the hit code call these). */
 
-import {
-  BADDIE_RECIPES,
-  GANG_EXITS,
-  GANG_SHOOTERS,
-  GARDEN_GANG,
-  GARDEN_LOOT,
-  GARDEN_THEMES,
-} from './gang.data';
+import { BADDIE_RECIPES, GANG_EXITS } from './gang.data';
+import { ALL_LOOT, memberOf, setOf } from '../worlds/gangSets';
 import { GANG_IDS } from './gangDefs';
 import { gangFor } from './gangSwitch';
 import type { Reaction } from '../reactions.data';
@@ -22,7 +16,7 @@ export function gangTheme(
   placeId: string,
   on: boolean = gangFor(placeId),
 ): WaveTheme | null {
-  const row = on ? GARDEN_THEMES[theme.id] : undefined;
+  const row = on ? setOf(placeId)?.themes[theme.id] : undefined;
   if (!row) return null;
   const { lead: _lead, star: _star, ...rest } = theme;
   return { ...rest, icon: row.icon, pool: row.pool, ...(row.lead ? { lead: row.lead } : {}) };
@@ -32,11 +26,11 @@ export function gangTheme(
 export const throwsSingers = (placeId: string, on: boolean = gangFor(placeId)): boolean => !on;
 
 /** Every id a gang place may throw: its gang, its loot, and the set pieces and boss it brings (for the cast test). */
-export const gangCast = (): readonly string[] => [...GANG_IDS, ...GARDEN_LOOT];
+export const gangCast = (): readonly string[] => [...GANG_IDS, ...ALL_LOOT];
 
 /** The exits of `def` when it is a gang member: comic and bloodless (null: the kind's own exits). */
 export function gangExits(defId: string | undefined, kind: string): readonly Reaction[] | null {
-  const m = GARDEN_GANG.find((g) => g.id === defId);
+  const m = memberOf(defId);
   if (!m) return null;
   const table =
     m.role === 'miniboss'
@@ -53,7 +47,7 @@ export function mayShoot(
   placeId: string,
   on: boolean = gangFor(placeId),
 ): boolean | null {
-  return on ? GANG_SHOOTERS.includes(defId) : null;
+  return on ? (setOf(placeId)?.shooters.includes(defId) ?? false) : null;
 }
 
 /** How a character looks in `state`: a gang member that is struck goes soggy and dizzy (never gold, haloed or crowned); a friend keeps the old look. */
@@ -69,13 +63,7 @@ export function recipeFor(state: TState, friend: boolean, gang: boolean): StateR
   };
 }
 
-/** The creatures the first-run lessons use in place of the duck and the gull when the place has a gang (the Mole Miner sways, the Crowling flies). */
-const LESSON_STAND_IN: Readonly<Record<string, string>> = {
-  rubber_duck: 'gang_mole',
-  seagull: 'gang_crowling',
-};
-
 /** The def a first-run lesson throws in `placeId`: the gang's stand-in there, the plain def elsewhere. */
 export function lessonDef(defId: string, placeId: string, on: boolean = gangFor(placeId)): string {
-  return (on && LESSON_STAND_IN[defId]) || defId;
+  return (on && setOf(placeId)?.standIn[defId]) || defId;
 }

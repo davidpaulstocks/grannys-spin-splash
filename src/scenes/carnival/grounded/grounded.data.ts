@@ -9,7 +9,7 @@
 export const GROUNDED_ON = true;
 export const GROUNDED_PARAM = 'grounded';
 /** Where it plays (a place joins by its id; it needs the depth stage's lawn there). */
-export const GROUNDED_PLACES: readonly string[] = ['garden'];
+export const GROUNDED_PLACES: readonly string[] = ['garden', 'kitchen', 'toyshop', 'workshop', 'funfair'];
 
 /**
  * ground: walks, scuttles or hops along the lawn, its feet on the row it stands on.
@@ -54,6 +54,50 @@ export const CLASS_OF: Readonly<Record<string, MotionClass>> = {
   gang_magpie: 'fly',
   gang_wasp: 'fly',
   gang_sergeant: 'hover',
+  // The Kitchen's crew (`worlds/kitchenGang.data.ts`).
+  gang_k_pot: 'ground',
+  gang_k_chicken: 'mixed',
+  gang_k_teeth: 'ground',
+  gang_k_tray: 'fly',
+  gang_k_plug: 'mixed',
+  gang_k_vacuum: 'ground',
+  gang_k_pincher: 'ground',
+  gang_k_sponge: 'ground',
+  gang_k_dryer: 'ground',
+  gang_k_mop: 'hover',
+  // The Toy Shop's gang (`worlds/toyshop/gang.toy.data.ts`).
+  gang_toy_mouse: 'ground',
+  gang_toy_teeth: 'ground',
+  gang_toy_vac: 'ground',
+  gang_toy_ted: 'ground',
+  gang_toy_robot: 'ground',
+  gang_toy_tower: 'ground',
+  gang_toy_top: 'mixed',
+  gang_toy_chick: 'mixed',
+  gang_toy_kite: 'fly',
+  gang_toy_big: 'hover',
+  // The Workshop's gang (`worlds/workshop.gang.ts`).
+  gang_wk_plug: 'ground',
+  gang_wk_mouse: 'ground',
+  gang_wk_teeth: 'ground',
+  gang_wk_crab: 'mixed',
+  gang_wk_vac: 'ground',
+  gang_wk_bot: 'fly',
+  gang_wk_hornet: 'fly',
+  gang_wk_penny: 'ground',
+  gang_wk_colander: 'ground',
+  gang_wk_dryer: 'hover',
+  // The Funfair's gang (`worlds/funfair.gang.ts`).
+  gang_ff_chomp: 'ground',
+  gang_ff_mouse: 'ground',
+  gang_ff_teddy: 'ground',
+  gang_ff_pincher: 'ground',
+  gang_ff_dodgem: 'ground',
+  gang_ff_wig: 'mixed',
+  gang_ff_plug: 'mixed',
+  gang_ff_hen: 'fly',
+  gang_ff_toucan: 'fly',
+  gang_ff_pin: 'hover',
   // Fly: wings and buzzing.
   seagull: 'fly',
   pigeon: 'fly',

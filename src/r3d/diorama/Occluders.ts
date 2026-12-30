@@ -9,6 +9,7 @@ import Phaser from 'phaser';
 
 import type { Bolt } from '../../scenes/carnival/controls/fire.types';
 import { BOLT_OVERSHOOT } from '../../scenes/carnival/carnival.data';
+import { COVER_PLACES } from '../worlds/stagePlaces.data';
 import type { CarnivalFx } from '../../scenes/carnival/CarnivalFx';
 import type { CarnivalTarget } from '../../scenes/carnival/CarnivalTarget';
 import { isCovered, setHide } from '../../scenes/carnival/launchers/payloads/creatureHold';
@@ -263,6 +264,6 @@ export class Occluders {
   }
 }
 
-export function occludersFor(scene: Phaser.Scene): Occluders | null {
-  return OCCLUDERS_ON ? new Occluders(scene) : null;
+export function occludersFor(scene: Phaser.Scene, place = 'garden'): Occluders | null {
+  return OCCLUDERS_ON && COVER_PLACES.includes(place) ? new Occluders(scene) : null;
 }

@@ -8,8 +8,6 @@ import { COVER_BOXES } from './propsAtlas.data';
 /** The kill switch: false and the stage has no cover (it never has any with the diorama off). */
 export const OCCLUDERS_ON = true;
 
-export const COVER_ART = 'r3d/diorama/garden_cover.webp';
-
 export type CoverId = 'bush' | 'tree' | 'hedge';
 
 /** Where each lies in the picture, and the round of leaves that hides things (shares of the box, from its top left). */
@@ -101,6 +99,8 @@ export const CAN: Readonly<Record<'emerge' | 'duck' | 'vanish', readonly Behavio
 
 /** Leaves shaken off, and how the cover rocks. */
 export const RUSTLE = {
+  /** The bits shaken off (leaves in the Garden, confetti at the fair). */
+  leafColour: 0x72b486,
   ms: 620,
   tilt: 0.055,
   leaves: 7,

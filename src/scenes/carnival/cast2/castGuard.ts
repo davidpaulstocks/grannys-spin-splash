@@ -13,7 +13,8 @@ export function cast2For(
   search: string = pageSearch(),
   links: boolean = TEST_LINKS_ENABLED,
 ): boolean {
-  if (!CAST2_ON || !gangFor(place, search, links)) return false;
+  // The second pass maps the Garden's cast (its substitutes, loot and field list): the other worlds have their own gangs and no mapping yet.
+  if (!CAST2_ON || place !== 'garden' || !gangFor(place, search, links)) return false;
   return !(links && new URLSearchParams(search).get(CAST2_PARAM) === '0');
 }
 
@@ -22,6 +23,9 @@ let guarded: string | null = null;
 export function setGuardPlace(place: string | null): void {
   guarded = place;
 }
+
+/** The place whose spawns are guarded now (the scene's place for any gang place), or null. */
+export const guardPlace = (): string | null => guarded;
 
 /** True when `id` may be on a gang place's field as it is. */
 export function mayStand(id: string, isBoss: boolean, isSinger: boolean): boolean {

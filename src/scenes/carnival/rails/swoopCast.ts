@@ -1,7 +1,7 @@
 /** Which bandleader characters swoop in a place, and the band seat each one's notes come from. */
 
 import { BANDLEADERS } from '../../../entities/bandleader/bandleader.data';
-import { DIORAMA_PLACE } from '../../../r3d/diorama/diorama.data';
+import { inStagePlaces } from '../../../r3d/worlds/stagePlaces.data';
 import { MODELLED_SINGERS } from '../../../r3d/creatures/cast.data';
 import { creaturesAsked } from '../../../r3d/creatures/creaturesFlag';
 import { cast2For } from '../cast2/castGuard';
@@ -17,7 +17,7 @@ export interface SwoopCharacter {
 
 /** Where the creatures are modelled, only the singers with a model swoop, so none is a flat picture among them (null: anyone). */
 function modelledOnly(placeId: string): readonly string[] | null {
-  return placeId === DIORAMA_PLACE && creaturesAsked() ? MODELLED_SINGERS : null;
+  return inStagePlaces(placeId) && creaturesAsked() ? MODELLED_SINGERS : null;
 }
 
 /**

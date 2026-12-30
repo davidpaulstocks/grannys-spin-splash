@@ -8,8 +8,7 @@
 /** The kill switch: false and every place throws what it threw. `?gang=0` does the same in a test-link build. */
 export const GANG_ON = true;
 export const GANG_PARAM = 'gang';
-/** The places that have a gang (the others are untouched until their own row exists). */
-export const GANG_PLACES: readonly string[] = ['garden'];
+/** The places that have a gang are the rows of `worlds/gangSets.ts`. */
 
 export type GangRole =
   | 'fodder'

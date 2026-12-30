@@ -184,6 +184,16 @@ Modelled by hand-written Blender 5.2.2 scripts after the game's own pictures of 
 | singer_jungle.glb | `tools/r3d/models/c_singer_jungle.py`, kit `creature.py`, `singer.py` | 2952 | 29140 | 2d8bbd441ac2edfa |
 | singer_kitchen.glb | `tools/r3d/models/c_singer_kitchen.py`, kit `creature.py`, `singer.py` | 2804 | 31440 | 84b5384e6efeb8f1 |
 | sock_puppet.glb | `tools/r3d/models/c_sock_puppet.py`, kit `creature.py` | 1332 | 16768 | 4627cde04b2783b1 |
+| chatter_teeth.glb | `tools/r3d/models/c_chatter_teeth.py`, kit `creature.py` (the Kitchen's crew, 2026-12-30) | 1176 | 20668 | a96caf6e60b4c692 |
+| grumpy_pot.glb | `tools/r3d/models/c_grumpy_pot.py`, kit `creature.py` (the Kitchen's crew, 2026-12-30) | 1492 | 24364 | d03071127dd6318f |
+| mop.glb | `tools/r3d/models/c_mop.py`, kit `creature.py` (the Kitchen's crew, 2026-12-30) | 1498 | 23432 | 05de39c4bed72a37 |
+| penny_pincher.glb | `tools/r3d/models/c_penny_pincher.py`, kit `creature.py` (the Kitchen's crew, 2026-12-30) | 1500 | 27884 | f1708b796be5b8c8 |
+| plug_imp.glb | `tools/r3d/models/c_plug_imp.py`, kit `creature.py` (the Kitchen's crew, 2026-12-30) | 1266 | 25380 | 79583ab4ab4acbb6 |
+| robot_vacuum.glb | `tools/r3d/models/c_robot_vacuum.py`, kit `creature.py` (the Kitchen's crew, 2026-12-30) | 1320 | 18636 | 01125f55117ec3d3 |
+| rubber_chicken.glb | `tools/r3d/models/c_rubber_chicken.py`, kit `creature.py` (the Kitchen's crew, 2026-12-30) | 1462 | 21180 | c9fc68557e90b9ec |
+| sponge_knight.glb | `tools/r3d/models/c_sponge_knight.py`, kit `creature.py` (the Kitchen's crew, 2026-12-30) | 1404 | 23732 | 57073bdd0ac24210 |
+| tea_tray_saucer.glb | `tools/r3d/models/c_tea_tray_saucer.py`, kit `creature.py` (the Kitchen's crew, 2026-12-30) | 1218 | 14848 | 8cea76dc738792e3 |
+| tumble_dryer.glb | `tools/r3d/models/c_tumble_dryer.py`, kit `creature.py` (the Kitchen's crew, 2026-12-30) | 1446 | 22272 | 52fe8d6deec36062 |
 
 ## Skinned creatures (`public/r3d/creatures/`, prototype gate of 2026-12-29)
 
@@ -193,6 +203,71 @@ Route K (rigged): modelled, rigged and animated by our own Blender scripts, `too
 |---|---|---|---|---|---|---|
 | crowling.glb | `tools/r3d/rig/crowling.py`, kit `rigkit.py`, `creature.py` | 1564 | 8 (body, head, jaw, wing_l, wing_r, leg_l, leg_r, tail) | idle, walk, fly, hit, defeat, attack | 39552 | 5e7afd763159f7b6 |
 
+## The Kitchen's 3D set (2026-12-30, `src/r3d/worlds/kitchen/`)
+
+No file: every picture of the Kitchen's stage (cabinets, wall units, the window, the tiled wall and lino floor, the kettle, jars, pots, the stool and the rest, the mouse and the steam) is painted at load on a canvas by our own code (`src/r3d/worlds/kitchen/paint/`, `kitchenArt.ts`) and made into textures. Nothing is downloaded, traced, copied or generated; no AI image is used in it. Licence: ours. The ten creature models above (rows dated 2026-12-30) are drawn by our own Blender scripts from the painted kitchen pictures' shapes (not traced; the pictures were the brief) and loaded only where the Kitchen is played (`src/r3d/worlds/creatureOwners.data.ts`).
+## The Toy Shop (2026-12-30, branch `w-toyshop`)
+
+Everything is ours: drawn in code or modelled in Blender, no AI image output, no downloads, no licence to carry.
+
+**The stage's pictures** are painted on a canvas when the Toy Shop's stage loads (`src/r3d/worlds/toyshop/toyDraw.ts`, `toyMini.ts`, `toyProps1.ts`, `toyProps2.ts`, baked by `toyBake.ts`): an atlas of 21 props (two shelves of mini toys, a window, bunting, fairy lights, a light beam, letter blocks, a rocking horse, a teddy, presents, balloons, a beach ball, a top, a drum, a train, a brick, a wooden track, a rug, a jack-in-the-box, a mobile, a toy soldier), a floorboard tile and a wallpaper-and-panelling tile. No file is shipped for them: they cost nothing in the download.
+
+**Creature models** (`public/r3d/creatures/`; Route A, the creature kit `tools/r3d/models/creature.py`; built with `BLENDER=/opt/homebrew/bin/blender node tools/r3d/build-models.mjs c_<id>`; each wears the picture of the same name):
+
+| asset | script | triangles | bytes | sha256 (first 16) |
+|---|---|---|---|---|
+| spinning_top.glb | `tools/r3d/models/c_spinning_top.py`, kit `creature.py` | 876 | 14996 | f944bdd334b73122 |
+| block_tower.glb | `tools/r3d/models/c_block_tower.py`, kit `creature.py` | 1226 | 13196 | c3caac3df2a4b2d0 |
+| windup_mouse.glb | `tools/r3d/models/c_windup_mouse.py`, kit `creature.py` | 1354 | 18812 | 0da646b5dd665d99 |
+| chatter_teeth.glb | `tools/r3d/models/c_chatter_teeth.py`, kit `creature.py` | 1160 | 20756 | 24316650e4a84ec6 |
+| robot_vacuum.glb | `tools/r3d/models/c_robot_vacuum.py`, kit `creature.py` | 1426 | 14376 | 1175dd2871c260ad |
+| kite.glb | `tools/r3d/models/c_kite.py`, kit `creature.py` | 840 | 11616 | 07d984560baf2508 |
+| bandit_teddy.glb | `tools/r3d/models/c_bandit_teddy.py`, kit `creature.py` | 1414 | 22640 | 0fc7b7315d07000d |
+## Workshop stage and creatures (2026-12-30, branch `w-workshop`; docs/WORLD_WORKSHOP_2026-12-30.md)
+
+Everything here is drawn by our own scripts: no AI picture, no scan, no download, no bought part. Blender 5.2.2 LTS (`/opt/homebrew/bin/blender`; set `BLENDER` for `build-models.mjs`). Licence: ours. The painted Workshop backdrop (`worlds/workshop_bg*.webp`) is not used by the stage; it stays the still shown before the stage fades in.
+
+**Props atlas** (`public/r3d/diorama/workshop_props.webp`, 1024 x 1748, about 140 KB): fourteen props modelled from primitives in `tools/r3d/props/workshop_props.py` (kit helpers copied from the Garden's `garden_props.py` into `tools/r3d/props/props_kit.py`: three-tone toon shading in the painted Workshop's colours, an inked back-face shell, an orthographic render from the eye's height onto transparent), packed with the clear pixels in Ink colour by `tools/r3d/props/pack_workshop.py`: pegboard with tools and cogs, shelf with tins and jars, workbench with vice, crates, barrel, tyre stack, anvil, toolbox, cogs, pendant lamp, sawhorse, paint cans, ladder, window. Where each lies: `src/r3d/worlds/workshopAtlas.data.ts` (written by the pack script).
+
+**Wall and floor** (`workshop_atlas.webp` 1024 x 1024 about 65 KB, `workshop_floor.webp` 512 x 512 about 14 KB): drawn by `pack_workshop.py` with numpy and Pillow: plank boards with staggered joints, nails, knots and periodic grain (seamless in x for the floor), a pale wash where the lamp falls, oil stains and sawdust specks on the floor. Nothing is sampled from any picture.
+
+**Creatures** (`public/r3d/creatures/`, scripts `tools/r3d/models/c_<id>.py`, kit `creature.py`; modelled after the 256 px painted pictures of the Workshop gang, in the pictures' own space):
+
+| asset | script | triangles | bytes | sha256 (first 16) |
+|---|---|---|---|---|
+| plug_imp.glb | `c_plug_imp.py` | 1274 | 18256 | adb8b5de8dbb1a47 |
+| windup_mouse.glb | `c_windup_mouse.py` | 1494 | 19256 | 54f3e3256505c234 |
+| chatter_teeth.glb | `c_chatter_teeth.py` | 1300 | 15576 | 1a3b54576a9c0fe4 |
+| peg_crab.glb | `c_peg_crab.py` | 1232 | 13584 | 01b639949992ed58 |
+| robot_vacuum.glb | `c_robot_vacuum.py` | 1358 | 12556 | eb898743344bbb2a |
+| robot.glb | `c_robot.py` | 1458 | 19024 | 134bec13f613455c |
+| penny_pincher.glb | `c_penny_pincher.py` | 1496 | 18144 | fac5f1bed3ce68f0 |
+| sponge_knight.glb | `c_sponge_knight.py` | 1366 | 22148 | c0e08e99d41736fb |
+| tumble_dryer.glb | `c_tumble_dryer.py` | 1432 | 19060 | 917afc43e8f6edae |
+| hairdryer_hornet.glb | `c_hairdryer_hornet.py` | 1346 | 17432 | 822ba3213e87faff |
+| singer_workshop.glb | `c_singer_workshop.py`, kit `singer.py` | 2988 | 27660 | c1602ea572bd73ea |
+>>>>>>> w-workshop
+## The Funfair (2026-12-30, branch `w-funfair`; docs/WORLD_FUNFAIR_2026-12-30.md)
+
+All drawn or modelled by our own scripts; no AI picture, scan or download is in any of them. The flats, props, cover, sky and sand are drawn in code (PIL, 4x supersampled, hand-washed mottle, a warm light edge and a cool shade) by `tools/r3d/worlds/fairdraw.py`; the stage glb is built from their cut outlines by `tools/r3d/models/funfair_stage.py` (a copy of `garden_stage.py` reading `funfair_cuts.json`) through `node tools/r3d/build-models.mjs funfair_stage`.
+
+| asset | script | notes | bytes | sha256 (first 16) |
+|---|---|---|---|---|
+| funfair_atlas.webp | `tools/r3d/worlds/make_funfair.py` | the flats (canvas strips `slat_a..d`, poles, bunting, balloons, ring, lamp, plinth, ball, popcorn, ticket, streamer) and the roof's sky, one 1024 sheet | 94560 | 4af85e060582f456 |
+| funfair_sand.webp | `tools/r3d/worlds/make_funfair.py` | the floor's tile: raked sand, sawdust, confetti, ticket stubs | 15190 | 45bad31134a7d363 |
+| funfair_stage.glb | `tools/r3d/models/funfair_stage.py` | 1051 triangles (+1051 outlined), 23 shells | 38088 | c5efcd56172f3903 |
+| funfair_props.webp | `tools/r3d/worlds/make_funfair_props.py` | far canvas panels, popcorn cart, crates, drum, stool (writes `src/r3d/worlds/funfair/propsAtlas.data.ts`) | 42116 | 795530e6acf00dd0 |
+| funfair_cover.webp | `tools/r3d/worlds/make_funfair_props.py` | the ticket booth (the bush's slot) and the striped tent stall (the tree's) | 32142 | 2fbc456aabfa0305 |
+
+The Funfair gang's five modelled bodies (`public/r3d/creatures/`, kit `creature.py`; each is built to the picture it wears, the other five members wear their painted sticker as the Garden's mole and raccoon do):
+
+| asset | script | triangles | bytes | sha256 (first 16) |
+|---|---|---|---|---|
+| chatter_teeth.glb | `tools/r3d/models/c_chatter_teeth.py` | 1100 | 17612 | b8ffd58ab6bb7904 |
+| windup_mouse.glb | `tools/r3d/models/c_windup_mouse.py` | 1384 | 20624 | c68df4dd3f3da9fb |
+| rubber_chicken.glb | `tools/r3d/models/c_rubber_chicken.py` | 1490 | 18260 | 03d5e655c8d44348 |
+| dodgem.glb | `tools/r3d/models/c_dodgem.py` | 1292 | 15444 | e097c5ed37c79c4e |
+| plug_imp.glb | `tools/r3d/models/c_plug_imp.py` | 1402 | 20576 | 473eeb72d4e28be4 |
 ## Garden cast, second pass (2026-12-30, branch `cast2`)
 
 No file was added and nothing was fetched. Two small textures are drawn in code at run time and baked once (`src/utils/bake.ts`): the gang's soft warm glow (`cast2_glow`: fourteen stacked white discs, tinted Cream Gold 0xffe6b0 in the scene, `src/scenes/carnival/cast2/CastGlow.ts`) and the dizzy spiral (`cast2_dizzy`: a two-and-a-half-turn spiral in Water Blue on a Cloud rim, `CastDizzy.ts`). Licence: ours; procedural only; no AI image output, no model, no download.

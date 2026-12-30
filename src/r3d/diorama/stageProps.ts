@@ -1,6 +1,7 @@
 /** The hand-modelled props standing on the stage (bushes, a hedge, a bird bath, a wheelbarrow, stepping stones, a far tree line) as quads of the props atlas, with the soft shadow each leaves on the lawn. */
 
 import { foregroundProps } from '../stage/foreground';
+import { overlayPlace } from '../worlds/overlay';
 import { AIR } from './diorama.data';
 import { seenAt, standAt, type Stage, type Stand } from './dioramaRules';
 import { PROP_BOXES, PROPS_SIZE } from './propsAtlas.data';
@@ -22,7 +23,10 @@ const isFlat = (p: PropName): boolean => p === 'stones';
 const INSET = 1;
 
 export function propPlaces(s: Stage, full: boolean): PropStanding[] {
-  return [...(s.tall ? PROPS_TALL : PROPS_WIDE), ...foregroundProps(s.tall, full)]
+  return [
+    ...(s.tall ? PROPS_TALL : PROPS_WIDE),
+    ...(overlayPlace() === '' || overlayPlace() === 'garden' ? foregroundProps(s.tall, full) : []),
+  ]
     .filter((p) => full || !p.extra)
     .map((p) => ({
       ...standAt(s, p),

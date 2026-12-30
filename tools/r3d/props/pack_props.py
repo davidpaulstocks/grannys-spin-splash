@@ -88,6 +88,6 @@ props, pb = shelf([(k, prep(k, w)) for k, w in PROPS.items()], 1024)
 save(props, 'garden_props.webp')
 with open(DATA, 'w') as f:
     f.write('/** Where each hand-modelled prop lies in its atlas, px (written by tools/r3d/props/pack_props.py: do not edit). */\n\n')
-    f.write(f'export const COVER_BOXES = {json.dumps(cb)} as const;\n')
-    f.write(f'export const PROP_BOXES = {json.dumps(pb)} as const;\n')
+    f.write(f'export const COVER_BOXES: Record<string, readonly number[]> = {json.dumps(cb)};\n')
+    f.write(f'export const PROP_BOXES: Record<string, readonly number[]> = {json.dumps(pb)};\n')
     f.write(f'export const PROPS_SIZE = {{ w: {props.width}, h: {props.height} }} as const;\n')
