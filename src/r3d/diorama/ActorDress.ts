@@ -88,15 +88,25 @@ export class ActorDress {
 
   /** The game's darkening over the backdrop, held down for the drawing of this frame. */
   private _lighten(): void {
+    const dark = { carn_dim: 0, carn_vignette: 0 };
+    let tint = 0xffffff;
     for (const o of this._scene.children.list) {
       if (!(o instanceof Phaser.GameObjects.Image) || !o.visible) continue;
-      const most = DIMS[o.texture.key as keyof typeof DIMS];
+      const key = o.texture.key as keyof typeof DIMS;
+      const most = DIMS[key];
       // Under the creatures or over the edges only: a whole screen's own dimming (a card, a win) is let be.
-      if (most === undefined || o.alpha <= most || o.displayWidth < view.width) continue;
-      if (o.texture.key === 'carn_dim' && o.depth > UNDER) continue;
+      if (most === undefined || o.displayWidth < view.width) continue;
+      if (key === 'carn_dim' && o.depth > UNDER) continue;
+      const shade = Math.min(o.alpha, most);
+      // On a lean device the still stage takes them (not red corners: a hit's must be seen over everything); otherwise they are only held down.
+      const taken = this._layer.plated && (key === 'carn_dim' || !o.isTinted);
+      if (key === 'carn_dim') tint = o.tintTopLeft;
+      if (taken) dark[key] = Math.max(dark[key], shade);
+      else if (o.alpha <= most) continue;
       this._dims.push([o, o.alpha]);
-      o.setAlpha(most);
+      o.setAlpha(taken ? 0 : shade);
     }
+    this._layer.darken(dark.carn_dim, tint, dark.carn_vignette);
   }
 
   private _dress(): void {

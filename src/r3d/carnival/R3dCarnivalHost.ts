@@ -215,7 +215,7 @@ export class R3dCarnivalHost {
     this._where = [r._turn, muzzle.x, muzzle.y, snap.pivot.y];
     this._pose = this._launcher.pose(snap, loosed, view);
     if (snap.pouch) this._loose.drawnFrom = this._pose.pouchOwn;
-    this._layer.canvas.style.opacity = r._blink < 1 ? String(r._blink) : '';
+    this._layer.fade = r._blink;
   }
 
   /** The bomb in the pouch and those in the air; true while anything flies. */
