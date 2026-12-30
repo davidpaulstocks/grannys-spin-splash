@@ -17,13 +17,14 @@ import { drawRadius } from '../projlook/lookRules';
 import type { ScenePieces } from '../sceneHosts';
 import { SUPER } from './superbomb.data';
 import { attachBigCharge } from '../bigcharge/attachBigCharge';
+import { attachBigFire } from '../bigfire/attachBigFire';
 import { bigOn } from '../bigcharge/bigRules';
 import { superPayMul } from './superRules';
 import { isSuperBolt, superCharge, superInFlight, superLanded, sinceSuperLand } from './superState';
 
 export function attachSuper(
   scene: Phaser.Scene,
-  p: Pick<ScenePieces, 'fx' | 'hits' | 'fire' | 'state'>,
+  p: Pick<ScenePieces, 'fx' | 'hits' | 'fire' | 'state' | 'boss'>,
   bolts: () => readonly Bolt[],
 ): void {
   superCharge.reset();
@@ -38,6 +39,7 @@ export function attachSuper(
     .setDepth(SUPER.depth)
     .setVisible(false);
   const big = bigOn() ? attachBigCharge(scene, p, bolts) : null;
+  attachBigFire(scene, p);
   let landed = 0;
   let paid = false;
   const live = depthFire.live;

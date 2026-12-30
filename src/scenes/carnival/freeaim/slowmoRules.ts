@@ -1,5 +1,7 @@
 /** When a flight slows (pure, unit-tested): only a bomb predicted to hit a creature, in its last stretch, eased in and out. */
 
+import { SLOWMO_CUT } from '../fastfirst/fastfirst.data';
+import { directNow } from '../fastfirst/fastFirst';
 import { SLOWMO, SLOWMO_HIT_ONLY } from './freeaim.data';
 import { fixesOn } from './freeaimRules';
 
@@ -21,7 +23,7 @@ export function slowShare(remainingMs: number, flightMs: number): number {
   if (remainingMs <= 0 || remainingMs >= window) return 1;
   const t = 1 - remainingMs / window;
   const dip = smooth(t / SLOWMO.easeIn) * (1 - smooth((t - (1 - SLOWMO.easeOut)) / SLOWMO.easeOut));
-  return 1 - (1 - SLOWMO.speed) * dip;
+  return 1 - (1 - SLOWMO.speed) * (1 - SLOWMO_CUT * directNow()) * dip;
 }
 
 /** The pace multiple for a flight this frame: `old` (the throw-away pace) with the switch off, else the hit-only slow-mo. */

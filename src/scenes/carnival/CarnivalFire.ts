@@ -20,6 +20,7 @@ import { setBandLauncher } from './rig/band/bandLauncher';
 import { LauncherFx } from './launchers/LauncherFx';
 import { launcherInPlay } from './launchers/launcherInPlay';
 import { setHitCapStage } from './hitcap/hitCapRules';
+import { setDirectness } from './fastfirst/fastFirst';
 import type { LauncherSpec } from './launchers/launcher.types';
 import { BoltLook } from './projlook/BoltLook';
 import { takePouch } from './projlook/pouchRecord';
@@ -107,6 +108,7 @@ export class CarnivalFire {
     const rarityRank = RARITY_ORDER.indexOf(gun.rarity);
     this.launcher = launcherInPlay({ id: gun.id, rarityRank, powerRating: gun.powerRating });
     setHitCapStage(this.launcher.stage);
+    setDirectness(gun.id);
     setBandLauncher(gun.id);
     // The bomb's own tuned colour is also its splash's, so the two always match.
     this.bombTint = this._look.use({ ...gun, rarityRank });
