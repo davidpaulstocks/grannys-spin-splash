@@ -93,10 +93,10 @@ def floor_tile():
     d = ImageDraw.Draw(im, 'RGBA')
     r = random.Random(11)
     # Oil stains and sawdust, drawn wrapped so the tile stays seamless.
-    for _ in range(3):
-        x, y, rad = r.randrange(512), r.randrange(40, 470), r.randrange(24, 50)
+    for _ in range(1):
+        x, y, rad = r.randrange(512), r.randrange(40, 470), r.randrange(30, 56)
         for dx in (-512, 0, 512):
-            d.ellipse((x + dx - rad, y - rad * .45, x + dx + rad, y + rad * .45), fill=(54, 40, 44, 80))
+            d.ellipse((x + dx - rad, y - rad * .45, x + dx + rad, y + rad * .45), fill=(96, 70, 62, 34))
     for _ in range(160):
         x, y = r.randrange(512), r.randrange(512)
         d.ellipse((x, y, x + 3, y + 2), fill=(236, 206, 150, 150))

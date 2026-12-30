@@ -115,7 +115,7 @@ async function shoot(browser, name, p) {
 }
 async function main() {
   mkdirSync(join(root, 'reports'), { recursive: true });
-  for (let i = 0; existsSync(lockFile); i++) { if (i > 600) throw new Error('lock'); await sleep(1000); }
+  for (let i = 0; existsSync(lockFile); i++) { if (i > 6000) throw new Error('lock'); await sleep(1000); }
   mkdirSync(dirname(lockFile), { recursive: true });
   writeFileSync(lockFile, `look-shot pid ${process.pid}\n`, { flag: 'wx' }); locked = true;
   const tmp = mkdtempSync(join(tmpdir(), 'boss-'));

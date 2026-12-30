@@ -23,7 +23,7 @@ Third place of the journey, built to the Garden's standard: a three.js diorama s
 
 ## Frames
 
-See `reports/ws*-*.png` (phone, tablet, desk) if the run finished; compared with the Garden shot of the same profile.
+`reports/ws2-phone-*.png`, `ws2-tablet-*`, `ws2-desk-*` (Workshop) beside `ws-garden0-*` (Garden). Stage runs on all three: 13 to 17 draw calls, about 22k triangles, 0.3 to 0.4 ms median, no errors. The singer and the boss show on the desk frame; the gang itself was not seen in play.
 
 ## Unverified
 
