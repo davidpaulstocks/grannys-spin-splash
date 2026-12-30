@@ -23,6 +23,8 @@ import { juicePlayer, playJuice } from './juiceAudio';
 import { counterLook, nearMiss, type MissSpot } from './juiceRules';
 import { chimeLayers, flourishLayers, whiffLayers } from './juiceSoundPlan';
 import { WallSplats } from './WallSplats';
+import { SHOT } from '../../../r3d/stage/shot.data';
+import { punchStage } from '../../../r3d/stage/stagePunch';
 
 export interface JuiceHost {
   readonly scene: Phaser.Scene;
@@ -93,6 +95,7 @@ export class Juice implements ChainListener {
   /** A chain of `links` ended at (x, y); `capped` when it reached the most a chain may. */
   end(links: number, x: number, y: number, capped: boolean): void {
     playJuice(flourishLayers(audioOrchestra.currentChordPitches(), links, capped), panOf(x));
+    if (links >= SHOT.chain.from) punchStage('chain', Math.min(1.3, links / SHOT.chain.links));
     if (links < WAVE.from) return;
     this.waves++;
     const n = lightFx() ? WAVE.ringsLow : WAVE.rings.length;

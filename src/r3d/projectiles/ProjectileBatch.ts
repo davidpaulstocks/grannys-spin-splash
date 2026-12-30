@@ -16,6 +16,8 @@ import {
 } from 'three';
 
 import type { P3 } from '../project';
+import { SpeedStreaks } from '../bomb/SpeedStreaks';
+import { STREAK_TINT } from '../stage/shot.data';
 import { inkShare, outlineMaterial, toonMaterial, toonUniforms } from '../toon';
 import { BIT, SHOT_INK_PX } from './projectile.data';
 import type { ProjectileSpec } from './projectile.types';
@@ -97,6 +99,7 @@ export class ProjectileBatch {
   private readonly _dir = new Vector3();
   private readonly _size = new Vector3();
   private readonly _colour = new Color();
+  private readonly _streaks: SpeedStreaks;
   private _n = 0;
   private _dtS = 0;
   private _dealt = 0;
@@ -123,6 +126,7 @@ export class ProjectileBatch {
       toonMaterial(this._uni, { colour: 0xffffff }),
       this._caps.bits,
     );
+    this._streaks = new SpeedStreaks(_scene, this._caps.shots, lowPower);
     for (const m of [this._shots, this._bitMesh]) m.setColorAt(0, this._colour);
     for (const m of [this._shots, this._ink, this._bitMesh]) {
       m.count = 0;
@@ -135,6 +139,7 @@ export class ProjectileBatch {
   begin(dtS: number, view: { readonly width: number; readonly height: number }): void {
     inkShare(this._uni, SHOT_INK_PX, view);
     this._n = 0;
+    this._streaks.begin();
     this._dtS = dtS;
     for (const f of this._flights.values()) f.seen = false;
   }
@@ -144,6 +149,7 @@ export class ProjectileBatch {
     if (this._n >= this._caps.shots) return;
     const f = this._fly(s);
     const { along, across } = wobbleAt(this.spec, f.ageS, s.stretch ?? 1);
+    if (!s.held) this._streaks.add(s.at, s.r, s.dir, s.tint ?? STREAK_TINT);
     this._aim(s.dir);
     this._q.multiply(this._turn.setFromAxisAngle(UP, f.ageS * this.spec.spin));
     this._at.set(s.at.x, s.at.y, s.at.z);
@@ -170,6 +176,7 @@ export class ProjectileBatch {
     stepBits(this._bits, this.spec.gravity, this._dtS);
     this._bits.forEach((b, i) => this._drawBit(b, i));
     this._shots.count = this._ink.count = this._n;
+    this._streaks.end();
     this._bitMesh.count = this._bits.length;
     for (const m of [this._shots, this._ink, this._bitMesh]) {
       m.visible = m.count > 0;
@@ -185,6 +192,7 @@ export class ProjectileBatch {
   }
 
   destroy(): void {
+    this._streaks.destroy();
     for (const m of [this._shots, this._ink, this._bitMesh]) {
       this._scene.remove(m);
       m.geometry.dispose();

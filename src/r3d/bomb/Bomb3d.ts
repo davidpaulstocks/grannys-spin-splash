@@ -13,6 +13,8 @@ import {
 import { LOW_POWER } from '../../config';
 import { spanAt, type P3 } from '../project';
 import { BOMB, DROPS, TOON } from '../r3d.data';
+import { STREAK } from '../stage/shot.data';
+import { SpeedStreaks } from './SpeedStreaks';
 import { outlineMaterial, toonMaterial, toonUniforms } from '../toon';
 
 const UP = new Vector3(0, 1, 0);
@@ -29,6 +31,7 @@ export class Bomb3d {
   private readonly _balls: InstancedMesh;
   private readonly _ink: InstancedMesh;
   private readonly _drops: InstancedMesh;
+  private readonly _streaks: SpeedStreaks;
   private readonly _bits: Drop[] = [];
   private readonly _max = LOW_POWER ? DROPS.maxLow : DROPS.max;
   private readonly _m = new Matrix4();
@@ -49,6 +52,7 @@ export class Bomb3d {
     );
     this._ink = new InstancedMesh(g, outlineMaterial(this._uni, { ink: false }), BOMB.max);
     this._drops = new InstancedMesh(drop, toonMaterial(this._uni, { colour: 0xffffff }), this._max);
+    this._streaks = new SpeedStreaks(_scene, BOMB.max, LOW_POWER);
     for (const m of [this._balls, this._ink, this._drops]) {
       m.setColorAt(0, this._colour);
       m.frustumCulled = false;
@@ -60,12 +64,16 @@ export class Bomb3d {
   /** Starts a frame's bombs. */
   begin(): void {
     this._n = 0;
+    this._streaks.begin();
   }
 
   /** One bomb at `at`, `r` units round, flying along `dir`, stretched `along` it. */
   ball(at: P3, r: number, dir: P3, along: number, tint: number, d: number): void {
     if (this._n >= BOMB.max) return;
     this._at.set(at.x, at.y, at.z);
+    const len = this._streaks.add(at, r, dir, tint);
+    // A fast bomb is smeared a little longer than its shape (skipped on a weak device).
+    if (len > 0 && !LOW_POWER) along *= 1 + STREAK.smear * Math.min(1, len / STREAK.maxLen);
     this._dir.set(dir.x, dir.y, dir.z);
     if (this._dir.lengthSq() < 1e-6) this._dir.copy(UP);
     this._q.setFromUnitVectors(UP, this._dir.normalize());
@@ -103,6 +111,7 @@ export class Bomb3d {
   /** Moves the droplets and closes the frame; true while anything is in the air. */
   end(dtS: number): boolean {
     this._balls.count = this._ink.count = this._n;
+    this._streaks.end();
     this._balls.instanceMatrix.needsUpdate = true;
     this._ink.instanceMatrix.needsUpdate = true;
     if (this._balls.instanceColor) this._balls.instanceColor.needsUpdate = true;
@@ -124,6 +133,7 @@ export class Bomb3d {
   }
 
   destroy(): void {
+    this._streaks.destroy();
     for (const m of [this._balls, this._ink, this._drops]) {
       this._scene.remove(m);
       m.geometry.dispose();
