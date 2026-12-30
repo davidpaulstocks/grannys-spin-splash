@@ -42,6 +42,7 @@ import { attachMeter } from '../powermeter/attachMeter';
 import { attachFreeAim } from '../freeaim/attachFreeAim';
 import { attachLandAt } from '../freeaim/attachLandAt';
 import { attachChaseLand } from '../touchfix/chaseLand';
+import { attachMouseFix } from '../mousefix/mouseFollow';
 
 /** The scene's own fields this reads (protected there). */
 interface Probe {
@@ -124,6 +125,7 @@ export function attachDepthFire(scene: Phaser.Scene): void {
   live.onLand = (b, f, u) => {
     if (splat && splatEarned(f.power, u)) splat.hit(b.x, b.y, p._fire?.bombTint ?? WATER);
   };
+  if (p._fire) attachMouseFix(live, p._fire);
   let said = false;
   const say = (): void => {
     if (said || log.shots === 0) return;
