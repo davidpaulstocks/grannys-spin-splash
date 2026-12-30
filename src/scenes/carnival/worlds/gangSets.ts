@@ -16,6 +16,7 @@ import {
 } from '../gang/gang.data';
 import { KITCHEN_SET } from './kitchenGang.data';
 import { TOY_SET } from './toyshop/gang.toy.data';
+import { WORKSHOP_SET } from './workshop.gang';
 
 export interface GangMarkColours {
   /** The neckerchief's cloth, its patch, the brow (and the neckerchief's edge), and the pale rim behind the brow. */
@@ -23,6 +24,10 @@ export interface GangMarkColours {
   readonly patch: number;
   readonly brow: number;
   readonly edge: number;
+  /** The patch on the point is a hex bolt, not a round button (the Workshop's). */
+  readonly hex?: boolean;
+  /** The kit worn at the neck: the neckerchief (default) or a bow tie with a star at the knot (the Funfair's, its ringmaster's own). */
+  readonly kit?: 'scarf' | 'bowtie';
 }
 
 export interface GangSet {
@@ -56,6 +61,7 @@ export const GANG_SETS: Readonly<Record<string, GangSet>> = {
   garden: GARDEN_SET,
   kitchen: KITCHEN_SET,
   toyshop: TOY_SET,
+  workshop: WORKSHOP_SET,
 };
 
 export const GANG_PLACE_IDS: readonly string[] = Object.keys(GANG_SETS);

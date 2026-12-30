@@ -9,14 +9,22 @@ import { KIND } from './stageMaterial';
 /** What tells the shader that this paint is the open sky (`what.z` below 0): it takes the sky's light, no cut edge and no lean. */
 const OPEN_SKY = -1;
 
-export function sky(b: Builder, s: Stage): void {
+/** A picture's region the sky (or a back wall) is cut from, and the picture's side in px. */
+export interface SkyArt {
+  readonly box: { readonly x: number; readonly y: number; readonly w: number; readonly h: number };
+  readonly px: number;
+}
+
+const GARDEN_SKY: SkyArt = { box: SKY_BOX, px: ATLAS_PX };
+
+export function sky(b: Builder, s: Stage, art: SkyArt = GARDEN_SKY): void {
   const z = -2.2;
   const k = seenAt(z);
   const w = s.width / 2 / k + s.d * 0.3;
   const top = s.eyeY + (s.height / 2 - s.eyeY) / k + s.d * 0.1;
   const low = s.floorY - s.d * 0.4;
-  const u = (x: number): number => (SKY_BOX.x + 2 + x * (SKY_BOX.w - 4)) / ATLAS_PX;
-  const v = (y: number): number => (SKY_BOX.y + 2 + y * (SKY_BOX.h - 4)) / ATLAS_PX;
+  const u = (x: number): number => (art.box.x + 2 + x * (art.box.w - 4)) / art.px;
+  const v = (y: number): number => (art.box.y + 2 + y * (art.box.h - 4)) / art.px;
   // Bands from the top of the dome to its foot: each carries the tint of the sky's light there (look/air; all white with it off).
   const stops = skyStops();
   const p = (x: number, t: number, tu: number): number =>
@@ -38,8 +46,14 @@ export function sky(b: Builder, s: Stage): void {
 }
 
 /** The lawn in strips, darker toward the eye and at the sides, sunlit in the middle. */
-export function lawn(b: Builder, s: Stage): void {
-  const far = (s.tall ? FLOOR.fence.tall : FLOOR.fence.wide) - 0.9;
+export function lawn(
+  b: Builder,
+  s: Stage,
+  /** A place's own floor: where its far edge lies (a share of the eye's distance) and one tile's size (the Garden's by default). */
+  own?: { readonly far: { readonly tall: number; readonly wide: number }; readonly tile: number },
+): void {
+  const far = own ? (s.tall ? own.far.tall : own.far.wide) : (s.tall ? FLOOR.fence.tall : FLOOR.fence.wide) - 0.9;
+  const tile = own?.tile ?? FLOOR.tile;
   const rows = Math.max(9, Math.ceil((FLOOR.near - far) * 4));
   const cols = 6;
   const ids: number[][] = [];
@@ -57,8 +71,8 @@ export function lawn(b: Builder, s: Stage): void {
       ids[r]?.push(
         b.point(
           [px, s.floorY, pz],
-          px / FLOOR.tile + 0.25,
-          pz / FLOOR.tile,
+          px / tile + 0.25,
+          pz / tile,
           rgb,
           1,
           KIND.grass,

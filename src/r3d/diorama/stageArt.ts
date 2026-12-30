@@ -25,7 +25,7 @@ export interface StageArt {
   readonly look: Texture | null;
 }
 
-async function picture(path: string): Promise<Texture> {
+export async function picture(path: string): Promise<Texture> {
   const img = new Image();
   img.src = path;
   await img.decode();

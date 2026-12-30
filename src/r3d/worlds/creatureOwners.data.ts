@@ -1,6 +1,7 @@
 /** Which places a modelled creature belongs to: ONE ROW A WORLD (a world's models are fetched only where it is played). A creature not listed belongs to every place; one listed under several places is shared by them. */
 
 import { KITCHEN_CREATURES } from '../creatures/cast.kitchen.data';
+import { WORKSHOP_CREATURES } from '../creatures/cast.workshop.data';
 
 const TOY_CREATURES: readonly string[] = [
   'windup_mouse',
@@ -14,6 +15,17 @@ const OWNED: Readonly<Record<string, readonly string[]>> = {
   kitchen: Object.keys(KITCHEN_CREATURES),
   // The Toy Shop also wears the Kitchen's chattering teeth and robot vacuum (one model a picture).
   toyshop: [...TOY_CREATURES, 'chatter_teeth', 'robot_vacuum'],
+  // The Workshop's own models, and the pictures it shares with the Kitchen and the Toy Shop.
+  workshop: [
+    ...Object.keys(WORKSHOP_CREATURES),
+    'plug_imp',
+    'windup_mouse',
+    'chatter_teeth',
+    'robot_vacuum',
+    'penny_pincher',
+    'sponge_knight',
+    'tumble_dryer',
+  ],
 };
 
 export const CREATURE_OWNER: Readonly<Record<string, readonly string[]>> = (() => {

@@ -24,7 +24,7 @@ export function attachGang(scene: Phaser.Scene): void {
   setDebugHook('__gang', () => ({
     members: p
       .field()
-      .list.filter((t) => t.alive && t.def.id.startsWith('gang_'))
+      .list.filter((t) => t.alive && (t.def.id.startsWith('gang_') || t.def.id.startsWith('wk_')))
       .map((t) => ({ id: t.def.id, hits: t.hits, hp: t.hp })),
   }));
 }

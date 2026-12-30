@@ -8,12 +8,14 @@
 import { featureOn } from '../../systems/featureSwitch';
 import { KITCHEN_PARAM } from './kitchen/kitchen.data';
 import { TOYSTAGE_PARAM } from './toyshop/toyshop.data';
+import { WORKSHOP_PARAM } from './workshop/workshop.data';
 
 /** The kill switch of each place's stage: `?<param>=0` (test-link builds) puts that place back to its painted picture. The Garden's is `?diorama=0`. One row a world; every switch is listed here and in docs/WORLDS_TEMPLATE_2026-12-30.md. */
 export const STAGE_SWITCH: Readonly<Record<string, string | null>> = {
   garden: null,
   kitchen: KITCHEN_PARAM,
   toyshop: TOYSTAGE_PARAM,
+  workshop: WORKSHOP_PARAM,
 };
 
 export const STAGE_PLACES: readonly string[] = Object.keys(STAGE_SWITCH);

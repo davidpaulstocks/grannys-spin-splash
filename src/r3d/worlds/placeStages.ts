@@ -12,6 +12,7 @@ import type { Sparks } from '../look/life/Sparks';
 import type { AirSpec } from './airSpec';
 import { KITCHEN_STAGE } from './kitchen/kitchenStage';
 import { TOY_STAGE } from './toyshop/toyshopStage';
+import { WORKSHOP_STAGE } from './workshop/workshopStage';
 
 /** What the stage asks of the ambient life of a place. */
 export interface AmbientLike {
@@ -35,6 +36,7 @@ export interface PlaceStage {
 export const PLACE_STAGES: Readonly<Record<string, PlaceStage>> = {
   kitchen: KITCHEN_STAGE,
   toyshop: TOY_STAGE,
+  workshop: WORKSHOP_STAGE,
 };
 
 export const placeStage = (place: string): PlaceStage | undefined =>
