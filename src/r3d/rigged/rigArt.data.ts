@@ -4,6 +4,7 @@
  */
 
 import type { CreatureKind } from '../creatures/cast.data';
+import { BOSS_KINDS_B } from '../bossrig/bossB.data';
 import type { RigId, RigMotion } from './rigged.data';
 
 /** The kill switch of the whole gang's skeletons (`?rigall=0` in a test-link build leaves only the crows as they were). */
@@ -50,6 +51,7 @@ export const RIG_KINDS: Readonly<Record<RigId, CreatureKind>> = {
   wasp: kind(6, 0.75, 0.4, [0.9, 1, 1.3]),
   gnome_rig: kind(1.2, 0.7, 0.3, [0.9, 1, 1.3]),
   sergeant: kind(0.9, 0.6, 0.3, [0.9, 1, 1.3]),
+  ...BOSS_KINDS_B,
 };
 
 /** The ones that hop: their stride is a leap, so they squash on landing and stretch in the air. */

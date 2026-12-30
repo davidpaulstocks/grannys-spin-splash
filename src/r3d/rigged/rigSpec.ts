@@ -6,9 +6,10 @@ import { RIGGED_KINDS } from './rigged.data';
 
 /** `gang`: whether the whole gang is rigged (`?rigall=0` leaves only the crows). */
 export function specOf(
-  a: Pick<Actor, 'body'> & { readonly target: { readonly def: { readonly id: string } } | null },
+  a: Pick<Actor, 'body' | 'boss'> & { readonly target: { readonly def: { readonly id: string } } | null },
   gang: boolean,
 ): RigSpec | null {
+  if (a.boss) return a.boss.spec;
   const own = a.target && gang ? RIG_OF_GANG[a.target.def.id] : undefined;
   if (own) return own;
   return (a.body && RIGGED_KINDS[a.body.id]) || null;

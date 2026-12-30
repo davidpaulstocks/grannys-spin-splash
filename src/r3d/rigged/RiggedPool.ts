@@ -17,6 +17,7 @@ import type { CreatureView } from '../creatures/CreatureBatch';
 import type { Life } from '../creatures/creatureLife';
 import { probe, watch } from '../creatures/lifeStage';
 import { inkShare, toonUniforms } from '../toon';
+import { bossPose, driveOf } from '../bossrig/bossClips';
 import { isAiming, setModelled } from './aimSeam';
 import { BakedAnim } from './baked/BakedAnim';
 import { RigAssets, type RigState } from './RigAssets';
@@ -84,7 +85,7 @@ export class RiggedPool {
 
   begin(view: { readonly width: number; readonly height: number }, ink: number, dtS: number): void {
     inkShare(this._uni, ink, view);
-    for (const s of this._assets.all()) s.batch?.begin(view, ink);
+    for (const s of this._assets.all()) s.batch?.begin(view, ink * s.ink);
     this._dt = dtS;
     this.shown = this.baked = 0;
   }
@@ -95,7 +96,9 @@ export class RiggedPool {
     for (const a of actors) {
       const spec = specOf(a, this._gang);
       if (!spec) continue;
-      if (this._assets.want(spec.rig).tpl) cands.push({ key: this._key(a), size: a.size * Math.max(a.sx, a.sy) });
+      const { tpl } = this._assets.want(spec.rig);
+      // A villain is always baked: one draw on every machine, and the seats stay the gang's.
+      if (tpl && !(a.boss && this._bakes)) cands.push({ key: this._key(a), size: a.size * Math.max(a.sx, a.sy) });
     }
     watch(actors, this._dt);
     this._chosen = chooseRigged(cands, this._held, this._cap);
@@ -148,6 +151,7 @@ export class RiggedPool {
       motion: cls ? (cls === 'fly' ? ('fly' as const) : ('ground' as const)) : spec.motion,
       attacking: a.body?.face === 'wind' || isAiming(a.target),
       wounded: !!a.target && a.target.hits > 0 && a.target.hp < a.target.maxHp && a.target.maxHp > 1,
+      boss: a.boss ? driveOf(a.boss.face, a.target) : null,
     };
     const key = this._key(a);
     const hero = this._chosen.has(key) ? this._heroFor(a, spec.rig) : null;
@@ -177,7 +181,7 @@ export class RiggedPool {
     play: { clip: PoseIn['clip']; clipS: number; phase: number },
   ): CreatureView {
     probe.clip(l.id, play.clip);
-    const p = rigPose(
+    const p = (a.boss ? bossPose : rigPose)(
       {
         yaw: clamp(v.yaw * CLIPS.turnBoost, -CLIPS.maxYaw, CLIPS.maxYaw),
         turning: l.turn,
