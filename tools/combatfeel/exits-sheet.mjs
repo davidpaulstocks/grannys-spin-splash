@@ -13,7 +13,7 @@ const FLAG = (n, d) => { const a = process.argv.find((x) => x === '--' + n || x.
 const OUT = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? join(root, 'reports', 'exits-classes-phone.jpg');
 const DESK = !!FLAG('desk', false);
 const GLASS = !!FLAG('glass', false);
-const IDS = String(FLAG('ids', GLASS ? 'gang_pip,gang_crowling' : 'gang_pip,gang_crowling,balloon_dog,gang_snail,gang_slug,tea_cosy_ghost,cupcake')).split(',');
+const IDS = String(FLAG('ids', GLASS ? 'gang_pip,gang_crowling' : 'gang_pip,gang_crowling,balloon_dog,gang_snail,gang_slug,cupcake')).split(',');
 const AT = GLASS ? [0, 2, 5, 9, 13, 16, 19, 23, 28, 35, 42, 48, 56, 66, 76] : [0, 1, 3, 5, 8, 12, 16, 20, 25, 30, 36, 42, 48, 54];
 const STEP_MS = 16.6667;
 const P = DESK ? { w: 1280, h: 720, scale: 1 } : { w: 390, h: 844, scale: 2 };
