@@ -15,25 +15,19 @@ export const TOY_SIZE = { w: 1536, h: 1024 } as const;
 export const TOY_BOXES = {
   shelf_a: [4, 4, 372, 296],
   shelf_b: [384, 4, 372, 296],
-  window: [764, 4, 300, 384],
+  window: [764, 4, 300, 300],
   bunting: [1072, 4, 456, 120],
   lights: [1072, 132, 456, 70],
   beam: [1072, 210, 456, 84],
   blocks: [4, 308, 230, 262],
   horse: [242, 308, 262, 282],
-  teddy: [512, 308, 210, 250],
   presents: [730, 308, 230, 210],
   balloons: [968, 308, 150, 270],
-  ball: [1126, 308, 140, 140],
-  top: [1274, 308, 120, 150],
   drum: [1402, 308, 126, 130],
   train: [4, 598, 320, 150],
   brick: [332, 598, 210, 170],
   track: [550, 598, 420, 200],
   rug: [978, 598, 550, 300],
-  jack: [4, 776, 150, 200],
-  mobile: [162, 776, 160, 260],
-  soldier: [330, 776, 100, 220],
 } as const satisfies Readonly<Record<string, readonly [number, number, number, number]>>;
 export type ToyProp = keyof typeof TOY_BOXES;
 
@@ -62,13 +56,11 @@ export const TOY_TALL: readonly ToyPlace[] = [
   { prop: 'track', x: -0.1, z: 0.12, h: 0.13, lit: 0.95, extra: true },
   { prop: 'blocks', x: -0.88, z: -0.4, h: 0.2 },
   { prop: 'horse', x: 0.86, z: -0.32, h: 0.2, flip: true },
-  { prop: 'balloons', x: -0.5, z: -0.5, h: 0.17, lift: 0.1, sway: 0.5 },
+  { prop: 'balloons', x: -0.5, z: -0.7, h: 0.15, lift: 0.1, sway: 0.5, lit: 0.82 },
   { prop: 'presents', x: 0.55, z: -0.56, h: 0.07 },
   { prop: 'drum', x: -0.62, z: -0.1, h: 0.065, extra: true },
-  { prop: 'teddy', x: 0.92, z: 0.2, h: 0.17, lit: 0.82 },
-  { prop: 'brick', x: -0.92, z: 0.3, h: 0.1, lit: 0.78 },
-  { prop: 'top', x: 0.58, z: 0.04, h: 0.06, extra: true },
-  { prop: 'soldier', x: -0.28, z: -0.34, h: 0.1, extra: true },
+  { prop: 'brick', x: -0.95, z: -0.55, h: 0.08, lit: 0.72 },
+  { prop: 'train', x: 0.9, z: 0.08, h: 0.07, lit: 0.8, extra: true },
 ];
 
 export const TOY_WIDE: readonly ToyPlace[] = [
@@ -79,13 +71,11 @@ export const TOY_WIDE: readonly ToyPlace[] = [
   { prop: 'track', x: -0.1, z: 0.12, h: 0.18, lit: 0.95, extra: true },
   { prop: 'blocks', x: -0.9, z: -0.5, h: 0.32 },
   { prop: 'horse', x: 0.88, z: -0.45, h: 0.32, flip: true },
-  { prop: 'balloons', x: -0.55, z: -0.6, h: 0.26, lift: 0.1, sway: 0.5 },
+  { prop: 'balloons', x: -0.55, z: -0.75, h: 0.22, lift: 0.1, sway: 0.5, lit: 0.82 },
   { prop: 'presents', x: 0.55, z: -0.62, h: 0.11 },
   { prop: 'drum', x: -0.6, z: -0.12, h: 0.1, extra: true },
-  { prop: 'teddy', x: 0.95, z: 0.1, h: 0.26, lit: 0.82 },
-  { prop: 'brick', x: -0.95, z: 0.22, h: 0.15, lit: 0.78 },
-  { prop: 'top', x: 0.6, z: 0.02, h: 0.09, extra: true },
-  { prop: 'soldier', x: -0.3, z: -0.4, h: 0.15, extra: true },
+  { prop: 'brick', x: -0.95, z: -0.6, h: 0.12, lit: 0.72 },
+  { prop: 'train', x: 0.92, z: 0.05, h: 0.11, lit: 0.8, extra: true },
 ];
 
 /** The shelf wall that stands where the Garden's fence does: its sections' seen height (share of the view's height) and the order of its two looks, and each one's own height and light. */

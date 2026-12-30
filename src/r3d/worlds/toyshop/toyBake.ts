@@ -49,19 +49,13 @@ export function bakeToyAtlas(scale: number): Texture {
   run('beam', (x, y, w, h) => beam(g, x, y, w, h));
   run('blocks', (x, y, w, h) => P.blocks(g, x, y, w, h));
   run('horse', (x, y, w, h) => P.horse(g, x, y, w, h));
-  run('teddy', (x, y, w, h) => P.teddy(g, x, y, w, h));
   run('presents', (x, y, w, h) => P.presents(g, x, y, w, h));
   run('balloons', (x, y, w, h) => P.balloons(g, x, y, w, h));
-  run('ball', (x, y, w) => P.beachBall(g, x, y, w));
-  run('top', (x, y, w, h) => P.top(g, x, y, w, h));
   run('drum', (x, y, w, h) => P.drum(g, x, y, w, h));
   run('train', (x, y, w, h) => P.train(g, x, y, w, h));
   run('brick', (x, y, w, h) => P.brick(g, x, y, w, h));
   run('track', (x, y, w, h) => P.track(g, x, y, w, h));
   run('rug', (x, y, w, h) => P.rug(g, x, y, w, h));
-  run('jack', (x, y, w, h) => P.jack(g, x, y, w, h));
-  run('mobile', (x, y, w) => P.mobile(g, x, y, w));
-  run('soldier', (x, y, w, h) => P.soldier(g, x, y, w, h));
   return textureOf(c, false, false);
 }
 

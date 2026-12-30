@@ -7,6 +7,7 @@ import type { CarnivalTarget } from '../CarnivalTarget';
 import { MARK_DEPTH, MARKS_MAX } from './gang.data';
 import { GANG_ART, bakeGangArt } from './gangArt';
 import { GANG_IDS } from './gangDefs';
+import { placeOfMember, scarfKeyOf } from '../worlds/gangSets';
 import { marksFor } from './marksRules';
 
 interface Pair {
@@ -47,6 +48,8 @@ export class GangMarks {
         .setScale(k * p.brow.scale)
         .setRotation(im.rotation)
         .setAlpha(a);
+      const sk = scarfKeyOf(placeOfMember(t.def.id));
+      if (pair.scarf.texture.key !== sk) pair.scarf.setTexture(sk);
       pair.scarf
         .setVisible(true)
         .setPosition(p.scarf.x, p.scarf.y)

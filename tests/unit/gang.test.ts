@@ -105,7 +105,7 @@ describe('the Garden pools', () => {
     expect(gangFiller('kitchen', 3, VIEW, false)).toBeNull();
     const theme = waveTheme('flyers');
     expect(gangTheme(theme, 'kitchen')).toBeNull();
-    for (const place of ['kitchen', 'workshop', 'toyshop', 'space'])
+    for (const place of ['kitchen', 'workshop', 'funfair', 'space'])
       for (const t of themeSequence(place, 0))
         for (const id of t.pool) expect(GANG_IDS).not.toContain(id);
     expect(throwsSingers('kitchen')).toBe(true);

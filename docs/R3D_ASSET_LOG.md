@@ -192,3 +192,21 @@ Route K (rigged): modelled, rigged and animated by our own Blender scripts, `too
 | asset | script | triangles | bones | clips | bytes | sha256 (first 16) |
 |---|---|---|---|---|---|---|
 | crowling.glb | `tools/r3d/rig/crowling.py`, kit `rigkit.py`, `creature.py` | 1564 | 8 (body, head, jaw, wing_l, wing_r, leg_l, leg_r, tail) | idle, walk, fly, hit, defeat, attack | 39552 | 5e7afd763159f7b6 |
+
+## The Toy Shop (2026-12-30, branch `w-toyshop`)
+
+Everything is ours: drawn in code or modelled in Blender, no AI image output, no downloads, no licence to carry.
+
+**The stage's pictures** are painted on a canvas when the Toy Shop's stage loads (`src/r3d/worlds/toyshop/toyDraw.ts`, `toyMini.ts`, `toyProps1.ts`, `toyProps2.ts`, baked by `toyBake.ts`): an atlas of 21 props (two shelves of mini toys, a window, bunting, fairy lights, a light beam, letter blocks, a rocking horse, a teddy, presents, balloons, a beach ball, a top, a drum, a train, a brick, a wooden track, a rug, a jack-in-the-box, a mobile, a toy soldier), a floorboard tile and a wallpaper-and-panelling tile. No file is shipped for them: they cost nothing in the download.
+
+**Creature models** (`public/r3d/creatures/`; Route A, the creature kit `tools/r3d/models/creature.py`; built with `BLENDER=/opt/homebrew/bin/blender node tools/r3d/build-models.mjs c_<id>`; each wears the picture of the same name):
+
+| asset | script | triangles | bytes | sha256 (first 16) |
+|---|---|---|---|---|
+| spinning_top.glb | `tools/r3d/models/c_spinning_top.py`, kit `creature.py` | 876 | 14996 | f944bdd334b73122 |
+| block_tower.glb | `tools/r3d/models/c_block_tower.py`, kit `creature.py` | 1226 | 13196 | c3caac3df2a4b2d0 |
+| windup_mouse.glb | `tools/r3d/models/c_windup_mouse.py`, kit `creature.py` | 1354 | 18812 | 0da646b5dd665d99 |
+| chatter_teeth.glb | `tools/r3d/models/c_chatter_teeth.py`, kit `creature.py` | 1160 | 20756 | 24316650e4a84ec6 |
+| robot_vacuum.glb | `tools/r3d/models/c_robot_vacuum.py`, kit `creature.py` | 1426 | 14376 | 1175dd2871c260ad |
+| kite.glb | `tools/r3d/models/c_kite.py`, kit `creature.py` | 840 | 11616 | 07d984560baf2508 |
+| bandit_teddy.glb | `tools/r3d/models/c_bandit_teddy.py`, kit `creature.py` | 1414 | 22640 | 0fc7b7315d07000d |

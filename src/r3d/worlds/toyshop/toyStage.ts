@@ -25,7 +25,7 @@ import {
 
 /** The inset that keeps a neighbour's colour out of a prop's edge pixels. */
 const INSET = 1.5;
-const HANGERS: ReadonlySet<ToyProp> = new Set<ToyProp>(['bunting', 'lights', 'mobile']);
+const HANGERS: ReadonlySet<ToyProp> = new Set<ToyProp>(['bunting', 'lights']);
 
 interface Standing extends Stand {
   readonly prop: ToyProp;
