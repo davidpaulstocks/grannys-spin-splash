@@ -91,3 +91,6 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 - 03:35 UTC 2026-12-30: 30a playtest read (docs/PLAYTEST_30A_READ_2026-12-30.md): 3D appeared and worked on 3 players, clean SDK events, no errors; phones leave in wave 1 after few hits or at the wave-1 win; one phone capped to 30 fps. Ranked asks: easier first hits for a finger, wave-1 win flowing into wave 2 with reward, shorter phone opening. Waiting on touchfix round 2, then new upload + fit test.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+- 04:00 UTC 2026-12-30: touchfix round 2 merged and pushed (taps 81/86/86%, pulls 70/71/67% in the harness; mid-band pulls still 44-57%). Tests 6652 passed. Next: new upload (30b), Inspector incl. pause check, one fit test.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
