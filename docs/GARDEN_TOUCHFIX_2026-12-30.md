@@ -71,3 +71,73 @@ n = 10 per cell is noisy (one throw is 10 points); read the aggregate rows. Pull
 - Creatures standing below the lawn's play line (y above about 502 logical) are reachable only by the widened circle, not by a shorter pull.
 - The harness thumb is an idealised controller, not a person. It is evidence the geometry no longer needs a precise gesture, not that a child's real thumb feels good. Nothing was tried on a real phone; no sound heard; the mouse is unchanged by construction (gated by `fixing()`), checked by unit tests and the whole suite (6480 passed), not by a desktop harness run.
 - Frame evidence: no screenshots were saved by the final runs; the per-trial rows (target and landing positions, errors, timeouts) in `reports/touchfix-*.json` are the evidence. `tools/touchfix/thumbshot.mjs` is an untested variant that saves a ready and an impact frame for the first bottom throws.
+
+---
+
+# Round 2 (on the 3D main build: `r3d=1&diorama=1&creatures3d=1&arm=depth:on&arm=depthfire:on&depthfull=1`)
+
+Owner/coordinator ask: 43% pulls overall was far too low; find the ceiling, find why misses happen, aim for 75% on every band.
+
+## Ceiling (perfect thumb: no tremor, no contact offset; `thumb.mjs --perfect 1`, 414 px phone, round-1 code)
+
+Pulls 50 / 60 / 40% (bottom / mid / top), taps 100 / 50 / 50%. Even a perfect finger missed half, so the limit was the game, not the thumb. After the fixes below a perfect tap scores 90 / 90 / 90%.
+
+## Why the remaining misses happened (read from per-trial traces: creature at throw, at landing, the ring at launch)
+
+1. **A bomb that followed a creature was still skipped.** The cue-pick rule flies a bomb over any creature not near the landing it was thrown at, and that landing never moved. A creature that walked 100 to 300 logical px during the second-long flight was chased by the bomb and then flown over. (Landing was within 15 to 35 px of the creature yet no hit.)
+2. **The chase was only given to a creature the landing was exactly on**, and its turn rate (0.9 rad/s) and stretch (25%) cannot follow a mover; a thumb holding a ring on a mover is always off.
+3. **A near miss counted for nothing.** A bomb coming down a fingertip from a creature did nothing.
+4. **The lightest pull landed 14 px above the play line (about y 460 to 500 logical)**, so creatures near Granny (y 545 to 590) could not be reached by a pull at all. This is the owner's "targets at the bottom" in its purest form.
+5. Throw landing equals the ring at launch (checked in 12 trials), so the preview is honest; the ring under the thumb is occluded but tracks correctly.
+
+## Changes (all behind `?touchfix=0`, all gated on a finger; a mouse takes the same paths as before: `fixing()` is false)
+
+- `touchfix/chaseLand.ts`: a finger's chasing bomb keeps the chased creature as its landing every frame, so it is never flown over. A tap's bomb chases the creature the tap was drawn onto (`tapPick`); a pulled bomb chases the creature whose body (now or when it arrives) is within 40 css px of its landing (`pulledTarget`).
+- `touchfix/homing.ts` (hook in `calmFlight.ts`): a finger's chase turns 3 times as fast and may stretch or cut its way 2.4 times as far.
+- `touchfix/landCatch.ts` (hook on `live.onLand`): a bomb that touched nothing but came down within 22 css px of a creature's edge (44 for the one it chased) hits it.
+- `touchfix/fingerWiden.ts` `fingerNearAbove` (hook in `slingRules.minReach`): the lightest finger pull lands 100 px below the play line, so a short pull reaches creatures at Granny's feet.
+- Finger taps near the lawn keep the round-1 exact throw; deep taps keep the old lob.
+- New tests: `tests/unit/touchfix.test.ts` (14), including that a mouse gets the plain floor and homing and that `?touchfix=0` restores the old numbers for a finger. Whole suite: 6640 passed. `tsc`, `eslint` clean; no file over 300 lines.
+
+## Results (36 throws per mode per profile; closed-loop thumb with tremor sd 0.9 css px, contact point 25 css px below the aim for taps, finger clamped to the glass; target on the lawn)
+
+A trial is excluded when its creature had left before the release ("gone": the thumb was too slow or the creature walked off; see caveats). Read "valid n" as well as the percentage; the strict counts including gone are in the second table.
+
+| profile | cell | before (`touchfix=0`) | after |
+|---|---|---|---|
+| 414 | pull/bottom | 2/4 (50%) | 8/10 (80%) |
+| 414 | pull/mid | 3/11 (27%) | 4/8 (50%) |
+| 414 | pull/top | 6/6 (100%) | 7/9 (78%) |
+| 414 | tap/bottom | 9/12 (75%) | 10/12 (83%) |
+| 414 | tap/mid | 7/12 (58%) | 8/12 (67%) |
+| 414 | tap/top | 6/12 (50%) | 11/12 (92%) |
+| 390 | pull/bottom | 1/2 (50%) | 3/3 (100%) |
+| 390 | pull/mid | 2/7 (29%) | 4/7 (57%) |
+| 390 | pull/top | 6/6 (100%) | 5/7 (71%) |
+| 390 | tap/bottom | 6/12 (50%) | 11/12 (92%) |
+| 390 | tap/mid | 4/12 (33%) | 9/12 (75%) |
+| 390 | tap/top | 6/11 (55%) | 11/12 (92%) |
+| iPad | pull/bottom | 0/2 (0%) | 3/4 (75%) |
+| iPad | pull/mid | 4/6 (67%) | 4/9 (44%) |
+| iPad | pull/top | 6/6 (100%) | 7/8 (88%) |
+| iPad | tap/bottom | 10/12 (83%) | 10/12 (83%) |
+| iPad | tap/mid | 6/12 (50%) | 10/12 (83%) |
+| iPad | tap/top | 6/12 (50%) | 10/11 (91%) |
+
+Aggregates: taps 61 / 46 / 61% before to 81 / 86 / 86% after (414 / 390 / iPad); pulls 52 / 60 / 71% before (valid trials only; 2 to 4 valid bottom trials) to 70 / 71 / 67% after.
+
+Strict counts (gone trials counted as misses; hit/12): 414 pull bottom 2 to 8, mid 3 to 4, top 6 to 7; 390 pull bottom 1 to 3, mid 2 to 4, top 6 to 5; iPad pull bottom 0 to 3, mid 4 to 4, top 6 to 7; taps as above (taps have no gone trials). In the before runs 8 to 10 of 12 bottom pulls were gone (the old build could not bring the ring to a bottom creature before it left); after, 2 (414), 9 (390) and 8 (iPad).
+
+## Verdict against the 75% target
+
+- Taps: met on every band at 390 and iPad, and on 414 except mid (67%, n 12).
+- Pulls: bottom met (80% on 414, 100% on 390 n 3, 75% on iPad n 4); top 71 to 88%; **mid is not met (44 to 57%)**. n is small (3 to 10 valid) so each cell has a wide error bar (one throw is 10 to 33 points).
+- Not reached: the harness thumb is slow (11 css px per 16 ms), so on the 390 and iPad profiles many pull trials end with the creature gone before release, which hides how a pull really does; I did not manage to separate "thumb too slow" from "game made the creature unreachable" for those. The honest summary is: taps are now good, bottom pulls are fixed, mid-band pulls and the slow-thumb cases are still weak.
+
+## Probes and tools added
+
+`tools/touchfix/ring.mjs` (where the ring lands for a given drag), `life.mjs` (how long creatures stay: most live 2 to 19 s; hit areas are uniformly r 57 logical in the 3D build), `summ.mjs` / `summ2.mjs` (tables), `thumb.mjs` options `--perfect 1`, per-trial `launch`, `tgAtThrow`, `tgAtLand`, `gone`, `trace`.
+
+## Not verified
+
+A real device or a real thumb; sound; the mouse (inert by construction and by the unit test, not run through a desktop harness); `LOW_POWER` frame cost of the added per-frame checks (each is a `fixing()` test and, for a chase, one lookup); that a finger bomb now homing harder reads as skill rather than as magic to a player.

@@ -5,6 +5,7 @@ import { CTL } from './controls.data';
 import { PRIZE_CAPTURE, gapTo, prizeAt, type AimEntry } from './aimRules';
 import { shapedAngle, type PullLimits } from './pullMap';
 import { pullLength } from '../touchfix/pullLength';
+import { fingerNearAbove } from '../touchfix/fingerWiden';
 import { feel, snapExtraAt } from '../pullfeel/depthFeelHook';
 import { FREEAIM, LINE_ENTRY_MIN } from '../freeaim/freeaim.data';
 import { freeAimOn, kindNow, pullWeight, snapPadFor, widenFor } from '../freeaim/freeaimRules';
@@ -92,7 +93,7 @@ export function minReach(origin: Pt, angle: number, lineY: number): number {
   if (up <= 0.1) return CTL.rangeMinPx;
   return Math.max(
     CTL.rangeMinPx,
-    (origin.y - (lineY - (feel()?.nearAbovePx ?? CTL.minLandAbovePx))) / up,
+    (origin.y - (lineY - fingerNearAbove(feel()?.nearAbovePx ?? CTL.minLandAbovePx))) / up,
   );
 }
 

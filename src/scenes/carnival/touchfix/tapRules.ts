@@ -12,6 +12,15 @@ export interface Pt {
 
 /** The spot a tap at `touch` means: lifted by the thumb's offset, and the led position of the nearest creature within the finger's pad (else the spot). */
 export function tapSpot(touch: Pt, entries: readonly AimEntry[], k: number = cssPerLogical()): Pt {
+  return tapPick(touch, entries, k).spot;
+}
+
+/** The same, with the creature the tap was drawn onto (null when it fell on bare ground). */
+export function tapPick(
+  touch: Pt,
+  entries: readonly AimEntry[],
+  k: number = cssPerLogical(),
+): { spot: Pt; id: number | null } {
   const spot = { x: touch.x, y: touch.y - logicalFor(TOUCHFIX.tapLiftCssPx, k) };
   const pad = logicalFor(TOUCHFIX.tapPadCssPx, k);
   let best: AimEntry | null = null;
@@ -24,5 +33,5 @@ export function tapSpot(touch: Pt, entries: readonly AimEntry[], k: number = css
       best = e;
     }
   }
-  return best ? { x: best.t.x, y: best.t.y } : spot;
+  return best ? { spot: { x: best.t.x, y: best.t.y }, id: best.t.prize ? null : best.id } : { spot, id: null };
 }
