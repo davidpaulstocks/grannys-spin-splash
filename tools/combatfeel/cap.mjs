@@ -269,13 +269,16 @@ await withBrowser('combatfeel-' + TAG, PORT, async (browser, port) => {
   // ---- Scenario 6: the boss: entrance overview, a tapped weak-point hit, a body hit, a pulled weak-point hit, the final blow
   {
     watch = null;
-    await ev('window.__carnivalScene.debug().startBoss(); true');
-    for (let i = 0; i < 900; i += 6) { await cap('s6in', 6, 6, 'boss entrance'); const b = await ev('window.__cap.boss()'); if (b && b.state === 'fight') break; }
+    // he may have come and been beaten by himself already (a long run): then he is asked for again
+    for (let n = 0, on = false; n < 2 && !on; n++) {
+      await ev('window.__carnivalScene.debug().startBoss(); true');
+      for (let i = 0; i < 900 && !on; i += 6) { await cap('s6in', 6, 6, 'boss entrance'); const b = await ev('window.__cap.boss()'); on = !!b && b.state === 'fight'; }
+    }
     await ev('window.__cap.instrument()');
     await cap('s6in', 40, 8, 'fight begins');
     let b = await ev('window.__cap.boss()'); console.log('boss', JSON.stringify(b));
-    // at a slow frame rate the fight may be old by now, and one hit then takes most of him: he is made well again before each hit
-    const well = () => ev(`(() => { const b = window.__carnivalScene._boss; if (!b || b.state !== 'fight' || b.hp > b.maxHp * 0.6) return false; try { const c = b.dmg.pace.stand._clock; c._next = 99; c.left = 0; } catch (e) {} b.hp = b.maxHp; return true; })()`);
+    // at a slow frame rate the fight may be old by now, and one hit then takes all of him (the rubber band multiplies by the fight's age): the fight is made young and he is made well again before each hit
+    const well = () => ev(`(() => { const b = window.__carnivalScene._boss; if (!b || b.state !== 'fight') return false; b._ms = 0; if (b.hp > b.maxHp * 0.6) return false; try { const c = b.dmg.pace.stand._clock; c._next = 99; c.left = 0; } catch (e) {} b.hp = b.maxHp; return true; })()`);
     if (b) await well();
     if (b) {
       for (let i = 0; i < 300 && !(b = await ev('window.__cap.boss()')).vul; i += 6) await cap('s6in', 6, 6, 'waiting for vulnerable');

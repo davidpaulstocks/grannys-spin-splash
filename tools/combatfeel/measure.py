@@ -59,22 +59,41 @@ def flash(sc):
     if f0['f'] - 1 not in by or f0['f'] not in by: return None
     cx, cy = (x - LEFT) * K, (y - TOP) * K; half = THRESH['half']
     x0, x1, y0, y1 = int(max(0, cx - half)), int(min(390, cx + half)), int(max(0, cy - half)), int(min(844, cy + half))
-    ref = lum(by[f0['f'] - 1])[y0:y1, x0:x1].mean()
+    was = lum(by[f0['f'] - 1])[y0:y1, x0:x1]; ref = was.mean()
     jumps = []
     for k in range(0, int(400 / STEP) + 2):
         f = by.get(f0['f'] + k)
-        if f: jumps.append((k * STEP, lum(f)[y0:y1, x0:x1].mean() - ref))
+        if f:
+            now = lum(f)[y0:y1, x0:x1]
+            # the jump is the window's mean; whether the light is back is its median pixel, which a body that has left, a coin or a "+N" does not move
+            jumps.append((k * STEP, now.mean() - ref, float(np.median(now - was))))
     if not jumps: return None
-    peak_win = [j for t, j in jumps if t <= max(50, STEP * 1.01)]
+    peak_win = [j for t, j, _ in jumps if t <= max(50, STEP * 1.01)]
     peak = max(peak_win) if peak_win else None
-    back = next((j for t, j in jumps if t >= THRESH['flash_back_ms']), None)
-    return dict(peak=peak, back=back)
+    back = next((m for t, _, m in jumps if t >= THRESH['flash_back_ms']), None)
+    mean = next((j for t, j, _ in jumps if t >= THRESH['flash_back_ms']), None)
+    raw = back
+    # another body struck beside it so late (a chain) that its own flash is on at the moment looked at: nothing can be said of this one's ('-')
+    if any(e['what'] == 'hits.hitTarget' and abs((e['a'][2] - LEFT) * K - cx) < 2 * half and abs((e['a'][3] - TOP) * K - cy) < 2 * half
+           for g in scen(sc) if g['f'] > f0['f'] and THRESH['flash_back_ms'] - 80 < (g['f'] - f0['f']) * STEP <= THRESH['flash_back_ms'] + STEP for e in g['log']): back = raw = None
+    # so with a moment that lights the whole screen just then
+    late = next((by[f0['f'] + k] for k in range(int(THRESH['flash_back_ms'] / STEP), int(400 / STEP)) if f0['f'] + k in by), None)
+    if late and float(np.median(lum(late) - lum(by[f0['f'] - 1]))) > 12: back = raw = None
+    if back is not None:
+        # The frame before the hit already carries the arriving bomb's own glow (the place reads 8 to 15 darker a little earlier), and the
+        # glow goes with the bomb: so 'back' is the distance from the range the place showed in the 400 ms before the hit, not from that one frame.
+        own = [float(np.median(lum(by[f0['f'] - k])[y0:y1, x0:x1] - was)) for k in range(1, int(400 / STEP) + 1) if f0['f'] - k in by]
+        back = min(0.0, back - min(own)) if back < 0 else max(0.0, back - max(own))
+    return dict(peak=peak, back=back, raw=raw, mean=mean)
 def reward_delay(sc):
     f, _ = first_ev(sc, 'hits._kill')
     if not f: return None
+    # where this frame's kills were paid: something else that pays beside them a frame later (a bonus, another bolt's coin) is not their reward
+    at = [e['a'][1] for e in f['log'] if e['what'] == 'hits.pay']
     for g in scen(sc):
         if g['f'] < f['f']: continue
         for e in g['log']:
+            if e['what'].startswith('fx.') and at and isinstance(e['a'][0], (int, float)) and min(abs(e['a'][0] - x) for x in at) > 2: continue
             if e['what'] in ('fx.coins', 'fx.coinRain') or (e['what'] == 'fx.float' and str(e['a'][2]).startswith('+')):
                 return (g['f'] - f['f']) * STEP
     return None
@@ -104,10 +123,12 @@ def step_after(sc):
     h = hit_event(sc)
     if not h or h[3] == 'boss': return None
     bs = [body(g, h) for g in scen(sc) if h[0]['f'] <= g['f'] <= h[0]['f'] + int(270 / STEP)]
+    if not all(b and b['state'] == 'live' for b in bs): return None  # finished: its exit is its own
     return max([math.hypot(q['x'] - p['x'], q['y'] - p['y']) for p, q in zip(bs, bs[1:]) if p and q] or [0])
 def freeze_after(sc):
     h = hit_event(sc)
     if not h: return None
+    if sc != 's6final' and any(e['what'] == 'hits.missileLanded' for g in scen(sc) if abs(g['f'] - h[0]['f']) <= int(150 / STEP) + 2 for e in g['log']): return None  # Granny was hit just then: that hold is hers
     return max([g['freeze'] for g in scen(sc) if h[0]['f'] <= g['f'] <= h[0]['f'] + int(150 / STEP) + 1] or [0])
 def stalled_bolts(sc):
     h = hit_event(sc)
@@ -130,15 +151,26 @@ def parse_t(s):
 def kick(sc):
     h = hit_event(sc)
     if not h: return None
-    base = None; amp = 0.0; dur = 0
+    base = (0.0, 0.0); amp = 0.0; dur = 0  # at rest there is no transform at all
+    prev = next((g for g in scen(sc) if g['f'] == h[0]['f'] - 1), None)
+    if prev and prev.get('canvasT') and prev['canvasT'][0] not in (None, '', 'none'): return None  # another moment's lean was already on: this hit's own kick cannot be read
+    # a moment that starts later (a combo step's lean, asked for after the hit's own punch) is not the hit's kick: it ends the reading
+    later = [g['f'] for g in scen(sc) if g['f'] > h[0]['f'] + int(50 / STEP) + 1 and any(e['what'] == 'punch.plan' for e in g['log'])]
     for g in scen(sc):
         if not g.get('canvasT'): return None
         p = parse_t(g['canvasT'][0])
-        if base is None: base = p
-        if g['f'] < h[0]['f'] or g['f'] > h[0]['f'] + int(400 / STEP) + 1: continue
+        if g['f'] < h[0]['f'] or g['f'] > h[0]['f'] + int(400 / STEP) + 1 or (sc != 's6final' and later and g['f'] >= later[0]): continue
         d = math.hypot(p[0] - base[0], p[1] - base[1]); amp = max(amp, d)
         if d > 0.5: dur = g['f'] - h[0]['f'] + 1
     return (amp, dur * STEP)
+def bombed(sc):
+    """Whether a bomb was at the hit a frame before it: a body knocked by another or caught by a ripple has no kick of its own, by design."""
+    h = hit_event(sc)
+    if not h or h[3] == 'boss': return True
+    first = next(e for e in h[0]['log'] if e['what'] in ('hits.knock', 'hits.hitTarget'))
+    if first['what'] == 'hits.knock': return False
+    g = next((g for g in scen(sc) if g['f'] == h[0]['f'] - 1), None)
+    return g is None or any(math.hypot(b['x'] - h[1], b['y'] - h[2]) < 150 * max(1, STEP / 16.7) for b in g['bolts'])
 def plan_after(sc):
     """(px, ms) of the longest punch the game asked the browser for within 50 ms of the hit: true at any frame rate."""
     h = hit_event(sc)
@@ -154,6 +186,7 @@ def burst_gap(sc):
     return math.hypot(a[0] - e['a'][1], a[1] - e['a'][2])
 
 def fmt(v, u=''): return 'n/a' if v is None else (f'{v:.1f}{u}' if isinstance(v, float) else f'{v}{u}')
+def sg(v): return '-' if v is None else f'{v:+.0f}'
 def per(fn, scs): return {sc: fn(sc) for sc in scs if scen(sc)}
 
 # ---- rows
@@ -165,10 +198,10 @@ try:
     else:
         best = max(pk); ok = min(pk) >= THRESH['flash_jump'] and all(abs(b) <= THRESH['flash_back'] for b in bk)
         row('Impact frame: brightness jump at hit point', f"+{THRESH['flash_jump']:.0f} or more, back within {THRESH['flash_back']:.0f} by {THRESH['flash_back_ms']} ms",
-            f"peak {min(pk):+.1f}..{best:+.1f}; at 100ms {fmt(agg(bk, lambda v: max(v, key=abs)))}", 'PASS' if ok else 'FAIL', 'ordinary hits: ' + ', '.join(f'{k}={v["peak"]:+.1f}' for k, v in ps.items() if v and v['peak'] is not None))
+            f"peak {min(pk):+.1f}..{best:+.1f}; beyond its range before the hit at 100ms {fmt(agg(bk, lambda v: max(v, key=abs)))}", 'PASS' if ok else 'FAIL', 'peak / then at 100ms: beyond its range, median pixel and mean against the frame before: ' + ', '.join(f'{k}={v["peak"]:+.1f}/{sg(v["back"])}/{sg(v["raw"])}/{v["mean"] or 0:+.0f}' for k, v in ps.items() if v and v['peak'] is not None))
     pb = per(flash, [s for s in BOSS if s in available()])
     bp = [v['peak'] for v in pb.values() if v and v['peak'] is not None]
-    if bp: row('Impact frame: brightness jump, boss hits', f"+{THRESH['flash_jump']:.0f} or more", f"{min(bp):+.1f}..{max(bp):+.1f}", 'PASS' if max(bp) >= THRESH['flash_jump'] else 'FAIL', ', '.join(f'{k}={v["peak"]:+.1f}' for k, v in pb.items() if v and v['peak'] is not None))
+    if bp: row('Impact frame: brightness jump, boss hits', f"+{THRESH['flash_jump']:.0f} or more", f"{min(bp):+.1f}..{max(bp):+.1f}", 'PASS' if min(bp) >= THRESH['flash_jump'] else 'FAIL', ', '.join(f'{k}={v["peak"]:+.1f}' for k, v in pb.items() if v and v['peak'] is not None))
     else: row('Impact frame: brightness jump, boss hits', f"+{THRESH['flash_jump']:.0f} or more", None, 'n/a', 'no boss hit captured')
 except Exception as e: row('Impact frame: brightness jump at hit point', '', None, 'n/a', repr(e)[:80])
 try:
@@ -184,7 +217,7 @@ except Exception as e: row('Reward after impact', '', None, 'n/a', repr(e)[:80])
 try:
     # at a slow frame rate the picture shows a kick once or twice, though the browser moves it at the display's rate: the plan it was given is read
     fn = plan_after if SLOW else kick
-    ks = {k: v for k, v in per(fn, ORD + BOSS).items() if v is not None}
+    ks = {k: v for k, v in per(fn, ORD + BOSS).items() if v is not None and bombed(k)}
     def kick_row(name, scs, lo, hi, d0, d1, note=''):
         got = {k: v for k, v in ks.items() if k in scs}
         tgt = f'{lo:.0f}-{hi:.0f} css px, {d0:.0f}-{d1:.0f} ms'
@@ -192,8 +225,9 @@ try:
         a_, d_ = [v[0] for v in got.values()], [v[1] for v in got.values()]
         ok = lo <= min(a_) and max(a_) <= hi + 0.05 and d0 <= min(d_) and max(d_) <= d1
         row(name, tgt, f'{min(a_):.1f}..{max(a_):.1f} px, {min(d_):.0f}..{max(d_):.0f} ms', 'PASS' if ok else 'FAIL', ', '.join(f'{k}={v[0]:.1f}/{v[1]:.0f}' for k, v in got.items()) + note)
-    kick_row('Kick, creature hits: canvas transform amplitude / duration', ORD, THRESH['kick_min'], THRESH['kick_max'], *THRESH['kick_dur'])
+    kick_row('Kick, creature hits: canvas transform amplitude / duration', [s for s in ORD if s != 's1first_1'], THRESH['kick_min'], THRESH['kick_max'], *THRESH['kick_dur'])
     kick_row('Kick, boss hits (with the 3%% lean toward the hit)' % (), [s for s in BOSS if s != 's6final'], *THRESH['boss_kick'], *THRESH['boss_dur'])
+    kick_row("Kick, the session's first pop (with that moment's own 6% lean)", ['s1first_1'], THRESH['kick_min'], 12.0, 80, 600)
     kick_row('Kick, his last blow (14 px, 7% zoom, 730 ms by design)', ['s6final'], *THRESH['last_kick'], *THRESH['last_dur'])
 except Exception as e: row('Kick', '', None, 'n/a', repr(e)[:80])
 try:
@@ -204,7 +238,7 @@ try:
     elif not num: row('Target hold (struck creature moves < 4 px for %d ms)' % THRESH['hold_ms'], 'under 4 px', 'creature leaves the list at once', 'FAIL', 'removed / flung at the hit frame')
     else: row('Target hold (struck creature moves < 4 px for %d ms)' % THRESH['hold_ms'], 'under 4 px', f"max {max(num.values()):.1f} px" + (f"; {sum(1 for v in hs.values() if v == 'gone')} gone at once" if len(hs) > len(num) else ''), 'PASS' if max(num.values()) < THRESH['hold_px'] and len(hs) == len(num) else 'FAIL')
     st = {k: v for k, v in per(step_after, ORD).items() if v is not None}
-    row('Let go without a jump (biggest one-frame move in 270 ms)', f"under {THRESH['jump_px']:.0f} logical px", f"max {max(st.values()):.1f}" if st else None, ('PASS' if max(st.values()) < THRESH['jump_px'] * max(1, STEP / 16.7) else 'FAIL') if st else 'n/a', ', '.join(f'{k}={v:.0f}' for k, v in st.items()))
+    row('A body that stands is let go without a jump (biggest one-frame move in 270 ms)', f"under {THRESH['jump_px']:.0f} logical px", f"max {max(st.values()):.1f}" if st else None, ('PASS' if max(st.values()) < THRESH['jump_px'] * max(1, STEP / 16.7) else 'FAIL') if st else 'n/a', ', '.join(f'{k}={v:.0f}' for k, v in st.items()))
     fz = {k: v for k, v in per(freeze_after, ORD + [s for s in BOSS if s != 's6final']).items() if v is not None}
     row('World not held by an ordinary hit (state.freezeMs in 150 ms)', '0', f"max {max(fz.values()):.0f} ms" if fz else None, ('PASS' if max(fz.values()) <= 0 else 'FAIL') if fz else 'n/a')
     lf = freeze_after('s6final')
