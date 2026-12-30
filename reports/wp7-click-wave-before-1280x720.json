@@ -1,0 +1,39 @@
+{
+ "info": {
+  "top": 0,
+  "bottom": 720,
+  "left": 0,
+  "right": 1280,
+  "m": {
+   "x": 639.2627641039822,
+   "y": 550.1759734513274
+  },
+  "span": {
+   "nearY": 489.6,
+   "backY": 95.176,
+   "sides": [
+    30,
+    1250
+   ]
+  },
+  "k": 100
+ },
+ "rows": [
+  {
+   "mode": "wave",
+   "clearedAfterS": 29.849,
+   "wave0": 1
+  },
+  {
+   "mode": "wave",
+   "clearedAfterS": 38.265,
+   "wave0": 1
+  },
+  {
+   "mode": "wave",
+   "clearedAfterS": 35.448,
+   "wave0": 1
+  }
+ ],
+ "errors": []
+}

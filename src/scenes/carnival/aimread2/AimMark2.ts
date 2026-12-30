@@ -16,6 +16,7 @@ import { cueState, fadeStep } from '../depthcue/cueRules';
 import type { Landing } from '../depthfire/DepthFire';
 import { lawnY, type Lawn } from '../depthfire/depthFireRules';
 import { heatHook } from '../meterheat/heatHook';
+import { mouseFixing, ringLimits } from '../mousefix/mousefixRules';
 import { aimFeed } from './aimFeed';
 import { bakeAim2, RING_SHARE } from './aim2Art';
 import { arcDots, columnOf, pickHighlights, ringHalves, type Seen } from './aim2Rules';
@@ -139,6 +140,12 @@ export class AimMark2 {
     const { strong, faint } = pickHighlights({ x: at.x, y: at.y }, aimed, crowd);
     this._seen.strong = strong.map((s) => [Math.round(s.x), Math.round(s.y)]);
     this._seen.locks = aimFeed.locks.map((l) => l.id);
+    // A bare mouse (nothing pressed) wears one ring, on the creature under it: no others.
+    const lim = ringLimits(
+      { strong: AIM2.strongMax, faint: LOW_POWER ? 1 : AIM2.faintMax },
+      mouseFixing(),
+      this._scene.input.activePointer.isDown,
+    );
     const pulse = LOW_POWER
       ? 1
       : 1 + AIM2.strongPulse * Math.sin((Math.PI * 2 * now) / AIM2.breathMs);
@@ -159,9 +166,16 @@ export class AimMark2 {
         .setAlpha(alpha);
     };
     this._strong.forEach((img, i) =>
-      place(img, strong[i], AIM2.strongPad, a, COLOUR.sunnyGold, pulse),
+      place(
+        img,
+        i < lim.strong ? strong[i] : undefined,
+        AIM2.strongPad,
+        a,
+        COLOUR.sunnyGold,
+        pulse,
+      ),
     );
-    const faintMax = LOW_POWER ? 1 : AIM2.faintMax;
+    const faintMax = lim.faint;
     this._faint.forEach((img, i) =>
       place(
         img,

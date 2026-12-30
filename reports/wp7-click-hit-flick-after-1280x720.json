@@ -1,0 +1,993 @@
+{
+ "info": {
+  "top": 0,
+  "bottom": 720,
+  "left": 0,
+  "right": 1280,
+  "m": {
+   "x": 639.2627641039822,
+   "y": 478.1759734513274
+  },
+  "span": {
+   "nearY": 489.6,
+   "backY": 95.176,
+   "sides": [
+    30,
+    1250
+   ]
+  },
+  "k": 100
+ },
+ "rows": [
+  {
+   "clickWorld": [
+    1062,
+    201
+   ],
+   "launchDelayMs": 58,
+   "launch": {
+    "x": 899,
+    "y": 507,
+    "ang": -1.085,
+    "left": 348,
+    "exact": true,
+    "tgAt": [
+     1062,
+     200
+    ]
+   },
+   "landAt": [
+    1016,
+    287
+   ],
+   "wild": false,
+   "r": 86.112,
+   "id": 3,
+   "landed": true,
+   "chase": 3,
+   "landHits": [
+    3
+   ],
+   "landOff": 9,
+   "aimOff": 12,
+   "hit": true,
+   "anyHit": true,
+   "gone": true
+  },
+  {
+   "clickWorld": [
+    550,
+    176
+   ],
+   "launchDelayMs": null,
+   "wild": true,
+   "r": 71.75999999999999,
+   "id": 11,
+   "landed": false,
+   "landOff": null,
+   "aimOff": 9,
+   "hit": false,
+   "anyHit": false,
+   "gone": false
+  },
+  {
+   "clickWorld": [
+    923,
+    309
+   ],
+   "launchDelayMs": 55,
+   "launch": {
+    "x": 834,
+    "y": 500,
+    "ang": -1.132,
+    "left": 210,
+    "exact": true,
+    "tgAt": [
+     923,
+     309
+    ]
+   },
+   "landAt": [
+    928,
+    298
+   ],
+   "wild": false,
+   "r": 66.24,
+   "id": 15,
+   "landed": true,
+   "chase": 15,
+   "landHits": [],
+   "landOff": null,
+   "aimOff": 7,
+   "hit": false,
+   "anyHit": false,
+   "gone": true
+  },
+  {
+   "clickWorld": [
+    922,
+    309
+   ],
+   "launchDelayMs": 57,
+   "launch": {
+    "x": 830,
+    "y": 498,
+    "ang": -1.119,
+    "left": 210,
+    "exact": true,
+    "tgAt": [
+     922,
+     309
+    ]
+   },
+   "landAt": [
+    889,
+    377
+   ],
+   "wild": false,
+   "r": 66.24,
+   "id": 19,
+   "landed": true,
+   "chase": 19,
+   "landHits": [
+    19
+   ],
+   "landOff": 9,
+   "aimOff": 3,
+   "hit": true,
+   "anyHit": true,
+   "gone": true
+  },
+  {
+   "clickWorld": [
+    583,
+    233
+   ],
+   "launchDelayMs": 57,
+   "launch": {
+    "x": 591,
+    "y": 479,
+    "ang": -1.618,
+    "left": 247,
+    "exact": true,
+    "tgAt": [
+     580,
+     233
+    ]
+   },
+   "landAt": [
+    567,
+    302
+   ],
+   "wild": false,
+   "r": 66.24,
+   "id": 18,
+   "landed": true,
+   "chase": 18,
+   "landHits": [
+    18
+   ],
+   "landOff": 13,
+   "aimOff": 15,
+   "hit": true,
+   "anyHit": true,
+   "gone": true
+  },
+  {
+   "clickWorld": [
+    832,
+    196
+   ],
+   "launchDelayMs": 56,
+   "launch": {
+    "x": 763,
+    "y": 485,
+    "ang": -1.337,
+    "left": 297,
+    "exact": true,
+    "tgAt": [
+     832,
+     196
+    ]
+   },
+   "landAt": [
+    810,
+    289
+   ],
+   "wild": false,
+   "r": 82.8,
+   "id": 8,
+   "landed": true,
+   "chase": 8,
+   "landHits": [
+    8
+   ],
+   "landOff": 13,
+   "aimOff": 8,
+   "hit": true,
+   "anyHit": true,
+   "gone": true
+  },
+  {
+   "clickWorld": [
+    1182,
+    243
+   ],
+   "launchDelayMs": 54,
+   "launch": {
+    "x": 961,
+    "y": 522,
+    "ang": -1.04,
+    "left": 249,
+    "exact": true,
+    "tgAt": [
+     1184,
+     247
+    ]
+   },
+   "landAt": [
+    1032,
+    364
+   ],
+   "wild": false,
+   "r": 66.24,
+   "id": 30,
+   "landed": true,
+   "chase": 32,
+   "landHits": [
+    32
+   ],
+   "landOff": 37,
+   "aimOff": 4,
+   "hit": false,
+   "anyHit": true,
+   "gone": false
+  },
+  {
+   "clickWorld": [
+    993,
+    303
+   ],
+   "launchDelayMs": 58,
+   "launch": {
+    "x": 927,
+    "y": 525,
+    "ang": -0.727,
+    "left": 244,
+    "exact": true,
+    "tgAt": [
+     992,
+     303
+    ]
+   },
+   "landAt": [
+    1089,
+    347
+   ],
+   "wild": true,
+   "r": 66.24,
+   "id": 31,
+   "landed": true,
+   "chase": 31,
+   "landHits": [
+    30
+   ],
+   "landOff": 20,
+   "aimOff": 10,
+   "hit": false,
+   "anyHit": true,
+   "gone": true
+  },
+  {
+   "clickWorld": [
+    597,
+    260
+   ],
+   "launchDelayMs": 51,
+   "launch": {
+    "x": 603,
+    "y": 479,
+    "ang": -2.359,
+    "left": 402,
+    "exact": true,
+    "tgAt": [
+     593,
+     258
+    ]
+   },
+   "landAt": [
+    436,
+    266
+   ],
+   "wild": false,
+   "r": 82.8,
+   "id": 37,
+   "landed": true,
+   "chase": 41,
+   "landHits": [
+    42
+   ],
+   "landOff": 31,
+   "aimOff": 14,
+   "hit": false,
+   "anyHit": true,
+   "gone": true
+  },
+  {
+   "clickWorld": [
+    482,
+    636
+   ],
+   "launchDelayMs": 96,
+   "launch": {
+    "x": 791,
+    "y": 495,
+    "ang": -1.101,
+    "left": 102,
+    "exact": true,
+    "tgAt": [
+     483,
+     628
+    ]
+   },
+   "landAt": [
+    837,
+    404
+   ],
+   "wild": true,
+   "r": 82.8,
+   "id": 60,
+   "landed": true,
+   "chase": null,
+   "landHits": [],
+   "landOff": 267,
+   "aimOff": 14,
+   "hit": false,
+   "anyHit": false,
+   "gone": false
+  },
+  {
+   "clickWorld": [
+    552,
+    265
+   ],
+   "launchDelayMs": 44,
+   "launch": {
+    "x": 582,
+    "y": 480,
+    "ang": -1.33,
+    "left": 292,
+    "exact": true,
+    "tgAt": [
+     554,
+     270
+    ]
+   },
+   "landAt": [
+    626,
+    294
+   ],
+   "wild": false,
+   "r": 86.112,
+   "id": 5,
+   "landed": true,
+   "chase": 5,
+   "landHits": [
+    5
+   ],
+   "landOff": 5,
+   "aimOff": 9,
+   "hit": true,
+   "anyHit": true,
+   "gone": true
+  },
+  {
+   "clickWorld": [
+    634,
+    227
+   ],
+   "launchDelayMs": 56,
+   "launch": {
+    "x": 641,
+    "y": 478,
+    "ang": -0.384,
+    "left": 200,
+    "exact": true,
+    "tgAt": [
+     643,
+     218
+    ]
+   },
+   "landAt": [
+    826,
+    403
+   ],
+   "wild": false,
+   "r": 66.24,
+   "id": 7,
+   "landed": true,
+   "chase": null,
+   "landHits": [],
+   "landOff": 135,
+   "aimOff": 8,
+   "hit": false,
+   "anyHit": false,
+   "gone": false
+  },
+  {
+   "clickWorld": [
+    832,
+    196
+   ],
+   "launchDelayMs": 55,
+   "launch": {
+    "x": 767,
+    "y": 485,
+    "ang": -1.351,
+    "left": 296,
+    "exact": true,
+    "tgAt": [
+     832,
+     196
+    ]
+   },
+   "landAt": [
+    812,
+    287
+   ],
+   "wild": false,
+   "r": 82.8,
+   "id": 8,
+   "landed": true,
+   "chase": 8,
+   "landHits": [
+    8
+   ],
+   "landOff": 10,
+   "aimOff": 13,
+   "hit": true,
+   "anyHit": true,
+   "gone": true
+  },
+  {
+   "clickWorld": [
+    101,
+    175
+   ],
+   "launchDelayMs": 54,
+   "launch": {
+    "x": 329,
+    "y": 520,
+    "ang": -2.09,
+    "left": 168,
+    "exact": true,
+    "tgAt": [
+     109,
+     166
+    ]
+   },
+   "wild": false,
+   "r": 66.24,
+   "id": 14,
+   "landed": false,
+   "landOff": null,
+   "aimOff": 4,
+   "hit": false,
+   "anyHit": false,
+   "gone": false
+  },
+  {
+   "clickWorld": [
+    1208,
+    309
+   ],
+   "launchDelayMs": 60,
+   "launch": {
+    "x": 992,
+    "y": 539,
+    "ang": -0.819,
+    "left": 314,
+    "exact": true,
+    "tgAt": [
+     1207,
+     309
+    ]
+   },
+   "landAt": [
+    1149,
+    367
+   ],
+   "wild": false,
+   "r": 66.24,
+   "id": 12,
+   "landed": true,
+   "chase": 12,
+   "landHits": [
+    12
+   ],
+   "landOff": 12,
+   "aimOff": 2,
+   "hit": true,
+   "anyHit": true,
+   "gone": true
+  },
+  {
+   "clickWorld": [
+    697,
+    255
+   ],
+   "launchDelayMs": 56,
+   "launch": {
+    "x": 671,
+    "y": 479,
+    "ang": -1.515,
+    "left": 223,
+    "exact": true,
+    "tgAt": [
+     705,
+     271
+    ]
+   },
+   "landAt": [
+    674,
+    335
+   ],
+   "wild": false,
+   "r": 66.24,
+   "id": 14,
+   "landed": true,
+   "chase": 15,
+   "landHits": [
+    15
+   ],
+   "landOff": 126,
+   "aimOff": 12,
+   "hit": false,
+   "anyHit": true,
+   "gone": false
+  },
+  {
+   "clickWorld": [
+    1206,
+    294
+   ],
+   "launchDelayMs": 52,
+   "launch": {
+    "x": 986,
+    "y": 534,
+    "ang": -0.964,
+    "left": 443,
+    "exact": true,
+    "tgAt": [
+     1206,
+     294
+    ]
+   },
+   "landAt": [
+    1198,
+    234
+   ],
+   "wild": false,
+   "r": 66.24,
+   "id": 16,
+   "landed": true,
+   "chase": 19,
+   "landHits": [
+    19
+   ],
+   "landOff": null,
+   "aimOff": 5,
+   "hit": false,
+   "anyHit": true,
+   "gone": true
+  },
+  {
+   "clickWorld": [
+    875,
+    223
+   ],
+   "launchDelayMs": 110,
+   "launch": {
+    "x": 857,
+    "y": 514,
+    "ang": -0.989,
+    "left": 107,
+    "exact": true,
+    "tgAt": [
+     892,
+     240
+    ]
+   },
+   "landAt": [
+    916,
+    425
+   ],
+   "wild": true,
+   "r": 66.24,
+   "id": 18,
+   "landed": true,
+   "chase": null,
+   "landHits": [],
+   "landOff": 182,
+   "aimOff": 5,
+   "hit": false,
+   "anyHit": false,
+   "gone": false
+  },
+  {
+   "clickWorld": [
+    1065,
+    173
+   ],
+   "launchDelayMs": 54,
+   "launch": {
+    "x": 891,
+    "y": 503,
+    "ang": -1.102,
+    "left": 373,
+    "exact": true,
+    "tgAt": [
+     1078,
+     187
+    ]
+   },
+   "landAt": [
+    1023,
+    240
+   ],
+   "wild": false,
+   "r": 66.24,
+   "id": 21,
+   "landed": true,
+   "chase": 16,
+   "landHits": [
+    16
+   ],
+   "landOff": 254,
+   "aimOff": 6,
+   "hit": false,
+   "anyHit": true,
+   "gone": true
+  },
+  {
+   "clickWorld": [
+    174,
+    481
+   ],
+   "launchDelayMs": null,
+   "wild": false,
+   "r": 71.75999999999999,
+   "id": 28,
+   "landed": false,
+   "landOff": null,
+   "aimOff": 2,
+   "hit": false,
+   "anyHit": false,
+   "gone": true
+  },
+  {
+   "clickWorld": [
+    832,
+    198
+   ],
+   "launchDelayMs": 43,
+   "launch": {
+    "x": 760,
+    "y": 484,
+    "ang": -1.326,
+    "left": 296,
+    "exact": true,
+    "tgAt": [
+     832,
+     197
+    ]
+   },
+   "landAt": [
+    810,
+    286
+   ],
+   "wild": false,
+   "r": 82.8,
+   "id": 8,
+   "landed": true,
+   "chase": 8,
+   "landHits": [
+    8
+   ],
+   "landOff": 10,
+   "aimOff": 6,
+   "hit": true,
+   "anyHit": true,
+   "gone": true
+  },
+  {
+   "clickWorld": [
+    617,
+    178
+   ],
+   "launchDelayMs": 111,
+   "launch": {
+    "x": 342,
+    "y": 508,
+    "ang": -2.091,
+    "left": 472,
+    "exact": true,
+    "tgAt": [
+     628,
+     178
+    ]
+   },
+   "landAt": [
+    107,
+    98
+   ],
+   "wild": true,
+   "r": 93.288,
+   "id": 4,
+   "landed": true,
+   "chase": null,
+   "landHits": [],
+   "landOff": 544,
+   "aimOff": 10,
+   "hit": false,
+   "anyHit": false,
+   "gone": false
+  },
+  {
+   "clickWorld": [
+    1118,
+    169
+   ],
+   "launchDelayMs": 54,
+   "launch": {
+    "x": 915,
+    "y": 508,
+    "ang": -0.447,
+    "left": 480,
+    "exact": true,
+    "tgAt": [
+     1127,
+     163
+    ]
+   },
+   "landAt": [
+    1348,
+    300
+   ],
+   "wild": false,
+   "r": 66.24,
+   "id": 6,
+   "landed": true,
+   "chase": null,
+   "landHits": [],
+   "landOff": 76,
+   "aimOff": 14,
+   "hit": false,
+   "anyHit": false,
+   "gone": true
+  },
+  {
+   "clickWorld": [
+    986,
+    209
+   ],
+   "launchDelayMs": 54,
+   "launch": {
+    "x": 763,
+    "y": 485,
+    "ang": -1.344,
+    "left": 288,
+    "exact": true,
+    "tgAt": [
+     990,
+     219
+    ]
+   },
+   "landAt": [
+    785,
+    297
+   ],
+   "wild": true,
+   "r": 93.288,
+   "id": 4,
+   "landed": true,
+   "chase": 3,
+   "landHits": [
+    3
+   ],
+   "landOff": 209,
+   "aimOff": 4,
+   "hit": false,
+   "anyHit": true,
+   "gone": true
+  },
+  {
+   "clickWorld": [
+    1179,
+    178
+   ],
+   "launchDelayMs": 108,
+   "launch": {
+    "x": 905,
+    "y": 505,
+    "ang": -1.201,
+    "left": 326,
+    "exact": true,
+    "tgAt": [
+     1161,
+     190
+    ]
+   },
+   "landAt": [
+    984,
+    265
+   ],
+   "wild": true,
+   "r": 66.24,
+   "id": 14,
+   "landed": true,
+   "chase": 15,
+   "landHits": [
+    15
+   ],
+   "landOff": 35,
+   "aimOff": 5,
+   "hit": false,
+   "anyHit": true,
+   "gone": false
+  },
+  {
+   "clickWorld": [
+    311,
+    202
+   ],
+   "launchDelayMs": 79,
+   "launch": {
+    "x": 429,
+    "y": 498,
+    "ang": -0.752,
+    "left": 313,
+    "exact": true,
+    "tgAt": [
+     322,
+     202
+    ]
+   },
+   "landAt": [
+    595,
+    361
+   ],
+   "wild": false,
+   "r": 66.24,
+   "id": 16,
+   "landed": true,
+   "chase": 10,
+   "landHits": [
+    10
+   ],
+   "landOff": 137,
+   "aimOff": 7,
+   "hit": false,
+   "anyHit": true,
+   "gone": false
+  },
+  {
+   "clickWorld": [
+    952,
+    171
+   ],
+   "launchDelayMs": 50,
+   "launch": {
+    "x": 826,
+    "y": 492,
+    "ang": -0.945,
+    "left": 345,
+    "exact": true,
+    "tgAt": [
+     961,
+     162
+    ]
+   },
+   "landAt": [
+    1147,
+    202
+   ],
+   "wild": false,
+   "r": 66.24,
+   "id": 11,
+   "landed": true,
+   "chase": 11,
+   "landHits": [
+    18
+   ],
+   "landOff": 25,
+   "aimOff": 8,
+   "hit": false,
+   "anyHit": true,
+   "gone": true
+  },
+  {
+   "clickWorld": [
+    1178,
+    183
+   ],
+   "launchDelayMs": 54,
+   "launch": {
+    "x": 949,
+    "y": 514,
+    "ang": -1.841,
+    "left": 178,
+    "exact": true,
+    "tgAt": [
+     1164,
+     182
+    ]
+   },
+   "landAt": [
+    901,
+    343
+   ],
+   "wild": false,
+   "r": 66.24,
+   "id": 20,
+   "landed": true,
+   "chase": null,
+   "landHits": [],
+   "landOff": 74,
+   "aimOff": 9,
+   "hit": false,
+   "anyHit": false,
+   "gone": false
+  },
+  {
+   "clickWorld": [
+    543,
+    263
+   ],
+   "launchDelayMs": null,
+   "wild": true,
+   "r": 71.75999999999999,
+   "id": 22,
+   "landed": false,
+   "landOff": null,
+   "aimOff": 23,
+   "hit": false,
+   "anyHit": false,
+   "gone": false
+  },
+  {
+   "clickWorld": [
+    88,
+    187
+   ],
+   "launchDelayMs": 56,
+   "launch": {
+    "x": 316,
+    "y": 520,
+    "ang": -2.664,
+    "left": 641,
+    "exact": true,
+    "tgAt": [
+     73,
+     199
+    ]
+   },
+   "landAt": [
+    -233,
+    220
+   ],
+   "wild": false,
+   "r": 66.24,
+   "id": 21,
+   "landed": true,
+   "chase": 21,
+   "landHits": [],
+   "landOff": null,
+   "aimOff": 13,
+   "hit": false,
+   "anyHit": false,
+   "gone": true
+  }
+ ],
+ "errors": []
+}

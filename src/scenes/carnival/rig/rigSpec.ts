@@ -41,6 +41,7 @@ import { LAUNCHER_STATE_FORKS } from './launcherStateForks.data';
 import { LAUNCHER_STATES } from './launcherStates.data';
 import { restFit } from './restFit';
 import { bottomSafeLift } from '../bottomsafe/bottomSafe';
+import { mouseRigLift } from '../mousefix/rigFrame';
 import { engineCharge, engineRelease, type ReleasePose } from './engineMotionRules';
 import { releaseKick } from './slingFeelRules';
 import { engOn } from '../launchers/engArm';
@@ -128,7 +129,10 @@ export function rigSpecFor(
           ...(seatLow === undefined ? {} : { seatLow }),
           pullBackPx: launcherPose(1, portrait ? 1 : WIDE_POSE_SHARE, pose).backPx,
         });
-        return { height: fit.heightPx, lift: -fit.sinkPx + bottomSafeLift(portrait) };
+        return {
+          height: fit.heightPx,
+          lift: -fit.sinkPx + bottomSafeLift(portrait) + mouseRigLift(portrait, viewHeight),
+        };
       },
       pose,
       motion: CLASS_MOTION[scale],
@@ -141,7 +145,9 @@ export function rigSpecFor(
     forks: carnival ? launcherForks(gunId, LAUNCHER_FORKS) : null,
     stand: (portrait, viewHeight, boost) => ({
       height: viewHeight * todaysHeight(portrait) * boost,
-      lift: rigLift(portrait) + (carnival ? bottomSafeLift(portrait) : 0),
+      lift:
+        rigLift(portrait) +
+        (carnival ? bottomSafeLift(portrait) + mouseRigLift(portrait, viewHeight) : 0),
     }),
     pose: FULL_POSE,
     motion: carnival ? HAND_MOTION : TODAYS_MOTION,
