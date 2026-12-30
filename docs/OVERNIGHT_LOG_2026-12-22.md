@@ -88,3 +88,6 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 - 03:20 UTC 2026-12-30 (heartbeat): no new branches to merge (touchfix round 2 still running). Playtest of 10 on 30a finished (ten recordings, 6 to 59 s each); helper launched to read them from data files and frames -> docs/PLAYTEST_30A_READ_2026-12-30.md. Usage 5h 11%, weekly 27%. Fit test waits for touchfix merge + new upload.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+- 03:35 UTC 2026-12-30: 30a playtest read (docs/PLAYTEST_30A_READ_2026-12-30.md): 3D appeared and worked on 3 players, clean SDK events, no errors; phones leave in wave 1 after few hits or at the wave-1 win; one phone capped to 30 fps. Ranked asks: easier first hits for a finger, wave-1 win flowing into wave 2 with reward, shorter phone opening. Waiting on touchfix round 2, then new upload + fit test.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
