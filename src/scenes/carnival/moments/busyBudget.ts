@@ -7,6 +7,7 @@
 
 import { calmNow } from '../calm/calmRules';
 import { BUSY } from '../calm/calm.data';
+import { firstLockWaitMs } from '../firstmin/firstLock';
 
 export type BigKind = keyof typeof BUSY.holds;
 
@@ -52,7 +53,7 @@ export class BusyBudget {
 
   /** An earned padlock that has waited `waitedMs`: its turn, or it has waited long enough. */
   lockTurn(waitedMs: number): boolean {
-    return this.may('lock') || waitedMs >= BUSY.lockWaitMaxMs;
+    return this.may('lock') || waitedMs >= firstLockWaitMs(BUSY.lockWaitMaxMs);
   }
 }
 

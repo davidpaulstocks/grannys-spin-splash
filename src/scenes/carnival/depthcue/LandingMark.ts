@@ -13,6 +13,7 @@ import { setDebugHook } from '../../../utils/debugHook';
 import { BAKED_SCALE } from '../../../utils/bake';
 import type { Landing } from '../depthfire/DepthFire';
 import { lawnY, type Lawn } from '../depthfire/depthFireRules';
+import { fingerMark } from '../firstmin/fingerMark';
 import { CUE } from './depthcue.data';
 import { breathAt, cueState, fadeStep, innerShare, markHalf, type CueState } from './cueRules';
 import { bakeMark } from './markArt';
@@ -76,8 +77,9 @@ export class LandingMark {
     const { x, y, half, power, state } = this._at;
     const ready = state === 'ready';
     const breath = breathAt(this._scene.time.now, ready, LOW_POWER);
-    const a = CUE.alpha * this._share * (shadowShare() < 1 ? AIMREAD.shadowAlpha : 1);
-    const outer = (half / CUE.bakePx) * BAKED_SCALE * breath.outer * swell;
+    const mine = fingerMark();
+    const a = CUE.alpha * this._share * (shadowShare() < 1 ? AIMREAD.shadowAlpha : 1) * mine.alpha;
+    const outer = (half / CUE.bakePx) * BAKED_SCALE * breath.outer * swell * mine.scale;
     const heat = heatHook.colour;
     this._puddle
       .setTexture(

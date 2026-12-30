@@ -9,6 +9,7 @@ import { lastSlot, nextSlot, waveAt } from './waves/placePace';
 import type { WaveTheme } from './waves/waveThemes.data';
 import { BarFullGate } from './barfull/BarFullGate';
 import { flowBeats } from './verb/simpleRules';
+import { firstBeats } from './firstmin/firstBeats';
 import { simpleOn } from './verb/verbArms';
 import { bossFillers, roomNow, singerSlots } from './waves/crowdRules';
 import { pickSinger } from './fern/singerIds';
@@ -236,7 +237,7 @@ export class WaveDirector {
   private _newFlow(): WaveFlow {
     const spec = waveSpec(this._wave);
     const theme = themeFor(this._place, spec.inRound, spec.round);
-    const beats = flowBeats(simpleOn());
+    const beats = firstBeats(this._place, spec.inRound, spec.round, flowBeats(simpleOn()));
     return new WaveFlow({
       quota: groupQuota(paceQuota(this._place, spec.inRound, spec.round, theme)),
       gapMs: spec.spawnGapMs,

@@ -1,0 +1,83 @@
+{
+ "tag": "after-d2",
+ "tLoadMs": 3410,
+ "firstThrowAtPageS": 6.07,
+ "log": [
+  {
+   "t": 0.03,
+   "k": "state",
+   "v": "play|waves|run|1|0|0|false gold=0 targets=0"
+  },
+  {
+   "t": 2.76,
+   "k": "firstthrow",
+   "v": "shots=1"
+  },
+  {
+   "t": 3.51,
+   "k": "firsthit",
+   "v": "runMs=833"
+  },
+  {
+   "t": 13.33,
+   "k": "state",
+   "v": "play|waves|clear|1|0|0|false gold=3356 targets=2"
+  },
+  {
+   "t": 14.66,
+   "k": "state",
+   "v": "play|waves|breather|1|0|0|false gold=3384 targets=2"
+  },
+  {
+   "t": 14.74,
+   "k": "state",
+   "v": "play|waves|tease|1|0|0|false gold=3384 targets=2"
+  },
+  {
+   "t": 14.82,
+   "k": "state",
+   "v": "play|waves|run|2|0|0|false gold=3384 targets=8"
+  },
+  {
+   "t": 17.16,
+   "k": "state",
+   "v": "play|waves|run|2|0|1|false gold=5454 targets=10"
+  },
+  {
+   "t": 32.39,
+   "k": "state",
+   "v": "play|waves|clear|2|0|1|false gold=11154 targets=1"
+  },
+  {
+   "t": 33.04,
+   "k": "state",
+   "v": "play|waves|breather|2|0|1|false gold=11154 targets=1"
+  },
+  {
+   "t": 33.71,
+   "k": "state",
+   "v": "play|waves|run|3|0|1|false gold=11154 targets=7"
+  },
+  {
+   "t": 42.4,
+   "k": "state",
+   "v": "play|waves|clear|3|0|1|false gold=11827 targets=2"
+  },
+  {
+   "t": 42.64,
+   "k": "state",
+   "v": "play|calm|clear|3|0|1|false gold=11946 targets=0"
+  },
+  {
+   "t": 44.2,
+   "k": "state",
+   "v": "play|boss|clear|3|0|1|true gold=11946 targets=4"
+  },
+  {
+   "t": 44.93,
+   "k": "state",
+   "v": "play|boss|clear|3|0|2|true gold=13924 targets=4"
+  }
+ ],
+ "errors": []
+}

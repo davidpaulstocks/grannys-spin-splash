@@ -14,6 +14,7 @@ import { FIRST30, LESSONS } from './first30.data';
 import {
   holdsWave,
   leadWay,
+  peeksFromBush,
   lessonSpot,
   lessonsOver,
   newClock,
@@ -21,6 +22,10 @@ import {
   type Ground,
 } from './first30Rules';
 import { setLesson } from './first30State';
+import { enlarge } from '../firstmin/friendly';
+import { FIRSTMIN } from '../firstmin/firstmin.data';
+import { firstminOn } from '../firstmin/firstminRules';
+import { firstHitRecent } from '../firstmin/firstminState';
 
 export interface First30Scene {
   readonly pieces: ScenePieces;
@@ -101,7 +106,9 @@ export class First30 {
   private _come(): void {
     const l = LESSONS[this._clock.step];
     if (!l) return;
-    this._bush = l.id === 'peek' ? coverSpot('bush') : null;
+    const bush = l.id === 'peek' ? coverSpot('bush') : null;
+    const lanes = this._s.pieces.field().lanes;
+    this._bush = bush && peeksFromBush(bush.x, lanes.left, lanes.right) ? bush : null;
     const at = lessonSpot(l, 0, 100, this._ground());
     const t = this._s.pieces
       .field()
@@ -110,6 +117,7 @@ export class First30 {
       this._clock.out = false; // the wall is full: it comes in a moment
       return;
     }
+    if (firstminOn()) enlarge(t, FIRSTMIN.lesson.sizeMul);
     this._s.noteExtra();
     this._t = t;
     holdForLesson(t, true); // no chain or wash takes the lesson away: only a throw does
@@ -160,6 +168,8 @@ export class First30 {
   }
 
   private _cheer(step: number): void {
+    // The session's first splash has just had its own pop: not doubled.
+    if (firstHitRecent(400)) return;
     const p = this._s.pieces;
     const { x, y } = this._at;
     p.fx().ring(x, y, 1.4, COLOUR.sunnyGold);

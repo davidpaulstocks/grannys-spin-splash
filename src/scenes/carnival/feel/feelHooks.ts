@@ -4,6 +4,7 @@
  * `FEEL_ON` off or with no carnival scene attached.
  */
 
+import { firstHitPop } from '../firstmin/firstminState';
 import { buzzBlast, buzzCharge, buzzPop } from './buzz';
 import { FEEL_ON } from './feel.data';
 import type { Feel } from './Feel';
@@ -20,6 +21,7 @@ export function setActiveFeel(f: Feel | null): void {
 
 /** A creature popped at (x, y) while the combo is `chain` long: its note and the phone's tick. */
 export function feelPop(chain: number, x: number, y: number): void {
+  firstHitPop(x, y);
   momentPop(x, y);
   if (!FEEL_ON) return;
   if (active) {

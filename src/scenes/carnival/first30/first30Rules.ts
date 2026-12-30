@@ -1,5 +1,7 @@
 /** The lessons' clock, places and forgiving aim (pure, unit-tested). */
 
+import { FIRSTMIN } from '../firstmin/firstmin.data';
+import { bushCentral, firstminOn } from '../firstmin/firstminRules';
 import { FIRST30, FIRST30_PLACE, LESSONS, type Lesson } from './first30.data';
 
 export interface Pt {
@@ -69,7 +71,7 @@ export const lessonsOver = (c: LessonClock): boolean => c.step >= LESSONS.length
 
 /** The wave stands back while the first creature is alone. */
 export const holdsWave = (c: LessonClock, sinceStartMs: number): boolean =>
-  c.step === 0 && sinceStartMs < FIRST30.holdWavesMs;
+  c.step === 0 && sinceStartMs < (firstminOn() ? FIRSTMIN.holdWavesMs : FIRST30.holdWavesMs);
 
 const ease = (k: number): number => 1 - (1 - Math.min(1, Math.max(0, k))) ** 3;
 
@@ -128,3 +130,7 @@ export function meantFor(l: Lesson, m: Pt, aim: Pt, at: Pt): boolean {
   const off = Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn)));
   return off <= l.cone && thrown >= far * l.reach;
 }
+
+/** Whether the peek rises out of the bush at `x` (with the first minute on, only a bush near the middle: a finger reaches it). */
+export const peeksFromBush = (x: number, left: number, right: number): boolean =>
+  !firstminOn() || bushCentral(x, left, right);
