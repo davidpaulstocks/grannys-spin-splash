@@ -9,6 +9,7 @@ import type Phaser from 'phaser';
 import { dressWorld } from '../../../entities/world/worldBackgrounds';
 import { STILLS } from '../../../r3d/diorama/diorama.data';
 import { dioramaWanted, stageShown } from '../../../r3d/diorama/dioramaFlag';
+import { STILL_PLACES } from '../../../r3d/worlds/stagePlaces.data';
 import { R3D_ON, r3dWanted } from '../../../r3d/r3dFlag';
 import { saveManager } from '../../../systems/SaveManager';
 import { TEST_LINKS_ENABLED } from '../../../systems/testSave';
@@ -28,7 +29,7 @@ export function startBackstage(game: Phaser.Game, placeId: string): void {
   if (!BACKSTAGE_ON || making || !(R3D_ON || TEST_LINKS_ENABLED)) return;
   const stage = dioramaWanted(placeId);
   if (!r3dWanted() && !stage) return;
-  if (stage) {
+  if (stage && STILL_PLACES.includes(placeId)) {
     dressWorld(placeId, STILLS.wide, STILLS.tall);
     stageShown.still = true;
   }

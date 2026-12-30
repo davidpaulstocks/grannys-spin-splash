@@ -60,9 +60,10 @@ describe('the diorama flag', () => {
     expect(dioramaAsked('?verb=carnival', true, true)).toBe(false);
   });
 
-  it('is the Garden only', () => {
+  it('is the Garden and the places with a stage row only', () => {
     expect(dioramaWanted('garden', true)).toBe(true);
-    expect(dioramaWanted('kitchen', true)).toBe(false);
+    expect(dioramaWanted('kitchen', true)).toBe(true);
+    expect(dioramaWanted('castle', true)).toBe(false);
     expect(dioramaWanted('garden', false)).toBe(false);
   });
 });

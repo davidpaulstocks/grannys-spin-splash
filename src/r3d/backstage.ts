@@ -37,6 +37,8 @@ export interface Wanted {
 
 /** A stage standing ready for the scene to take. */
 export interface ReadyStage {
+  /** The place it was made for. */
+  readonly place: string;
   readonly layer: StageLayer;
   readonly stock: CreatureStock | null;
 }
@@ -44,8 +46,9 @@ export interface ReadyStage {
 let ready: ReadyStage | null = null;
 
 /** The stage made ready behind the loading screen, once (null: there is none, make one). */
-export function takeStage(): ReadyStage | null {
+export function takeStage(place: string): ReadyStage | null {
   const r = ready;
+  if (r && r.place !== place) return null;
   ready = null;
   return r;
 }
@@ -69,11 +72,11 @@ async function launcherReady(game: Phaser.Game, w: Wanted): Promise<void> {
   keepLayer(layer, () => [launcher, bombs, wardrobe].forEach((o) => o.destroy()));
 }
 
-async function stageReady(game: Phaser.Game): Promise<void> {
-  const art = await stageArt();
+async function stageReady(game: Phaser.Game, place: string): Promise<void> {
+  const art = await stageArt(place);
   const sharp = tierNow() === 'full' && sharpWanted(LOW_POWER, deviceSays());
   const bodies = sharp && creaturesAsked();
-  const layer = new StageLayer(game.canvas, art, sharp, () => undefined, bodies);
+  const layer = new StageLayer(game.canvas, art, sharp, () => undefined, bodies, place);
   await breathe();
   const s = stageFor(view.width, view.height, eyeDistance(view.height), MID.y - playBottom());
   layer.build(s);
@@ -81,7 +84,7 @@ async function stageReady(game: Phaser.Game): Promise<void> {
   const seen = { midX: MID.x, midY: MID.y, zoom: 1, roll: 0 };
   aimStage(layer.camera, s, seen, 0, { x: 0, y: 0 });
   await breathe();
-  const stock = bodies ? new CreatureStock(layer.world, sharp) : null;
+  const stock = bodies ? new CreatureStock(layer.world, sharp, place) : null;
   await stock?.arrived;
   while (stock?.standNext()) await breathe();
   // One of each, too small to see, so its shader, its points and its colours are all on the chip.
@@ -89,12 +92,12 @@ async function stageReady(game: Phaser.Game): Promise<void> {
   await layer.warm();
   await breathe();
   layer.render(0);
-  ready = { layer, stock };
+  ready = { place, layer, stock };
 }
 
 /** Settles when all of it is ready; whatever fails is left for the scene to try in its own time. */
 export async function makeReady(game: Phaser.Game, w: Wanted): Promise<void> {
-  const parts = [launcherReady(game, w), ...(w.stage ? [stageReady(game)] : [])];
+  const parts = [launcherReady(game, w), ...(w.stage ? [stageReady(game, w.placeId)] : [])];
   for (const r of await Promise.allSettled(parts))
     if (r.status === 'rejected') console.warn('[r3d] not ready ahead:', r.reason);
 }

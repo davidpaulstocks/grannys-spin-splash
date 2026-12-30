@@ -65,10 +65,16 @@ export function skyTint(t: number): readonly [number, number, number] {
 }
 
 /** How many motes and petals a device gets. */
-export function floaterCounts(weak: boolean): { readonly motes: number; readonly petals: number } {
+export function floaterCounts(
+  weak: boolean,
+  floaters: {
+    readonly motes: { readonly full: number; readonly low: number };
+    readonly petals: { readonly full: number; readonly low: number };
+  } = FLOATERS,
+): { readonly motes: number; readonly petals: number } {
   return weak
-    ? { motes: FLOATERS.motes.low, petals: FLOATERS.petals.low }
-    : { motes: FLOATERS.motes.full, petals: FLOATERS.petals.full };
+    ? { motes: floaters.motes.low, petals: floaters.petals.low }
+    : { motes: floaters.motes.full, petals: floaters.petals.full };
 }
 
 export interface Breath {
