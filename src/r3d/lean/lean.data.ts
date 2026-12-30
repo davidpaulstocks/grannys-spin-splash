@@ -29,7 +29,7 @@ export const PLATE = {
   slideMs: 60,
   /** On a slow device a painting is a frame's worth of work: never more often than every so many frames (at rest, sliding). */
   restFrames: 5,
-  slideFrames: 2,
+  slideFrames: 3,
 } as const;
 
 /** ... and of that at the lowest tier. */
