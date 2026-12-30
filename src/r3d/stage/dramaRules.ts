@@ -1,6 +1,7 @@
 /** Pure rules of the stage's eye drama (unit-tested): springs that carry kicks, the charge's draw-in, the boss's framing, and the cap that keeps it all tame. */
 
-import { DRAMA, LOOM } from './stage3d.data';
+import { arrivalRow } from '../../scenes/carnival/farvisible/farVisibleRules';
+import { ARRIVE, DRAMA, LOOM } from './stage3d.data';
 
 export interface Spring {
   x: number;
@@ -128,14 +129,16 @@ export function capDrama(
 /** A creature's arrival: its size and see-through-ness as a share of full, and how far back it stands (shares of its own size), from its age. */
 export function arrival(
   ageS: number,
-  row: {
+  given: {
     readonly fromScale: number;
     readonly ms: number;
     readonly fromSolid: number;
     readonly back: number;
+    readonly solidMs?: number;
   },
   overshoot: number,
 ): { scale: number; solid: number; back: number } {
+  const row = arrivalRow(given, given === ARRIVE.boss);
   const t = clamp((ageS * 1000) / row.ms, 0, 1);
   if (t >= 1) return { scale: 1, solid: 1, back: 0 };
   // Ease-out with a little overshoot past full size, settling to 1.
@@ -144,7 +147,10 @@ export function arrival(
   const grow = clamp(out, 0, 1.2);
   return {
     scale: row.fromScale + (1 - row.fromScale) * grow,
-    solid: row.fromSolid + (1 - row.fromSolid) * smooth(t * 1.4),
+    solid:
+      row.fromSolid +
+      (1 - row.fromSolid) *
+        smooth(row.solidMs ? clamp((ageS * 1000) / row.solidMs, 0, 1) : t * 1.4),
     back: row.back * (1 - smooth(t)),
   };
 }

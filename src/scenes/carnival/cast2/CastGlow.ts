@@ -5,6 +5,7 @@ import type Phaser from 'phaser';
 
 import { BAKED_SCALE, bakeGraphics } from '../../../utils/bake';
 import { LOW_POWER } from '../../../config';
+import { FAR_VISIBLE, farVisibleOn } from '../farvisible/farVisible.data';
 import type { CarnivalTarget } from '../CarnivalTarget';
 import { GLOW_BELOW, GLOW_KEY, GLOW_MAX, GLOW_MAX_LOW, RIM } from './cast2.data';
 import { markIdOf } from './markAlias';
@@ -40,11 +41,14 @@ export class CastGlow {
       n++;
       const im = t.image;
       const px = Math.max(im.displayWidth, im.displayHeight) * RIM.glowScale;
-      g.setVisible(true)
+      // A pale fun body on a pale halo was lost in the light: it gets a deep shade behind it instead.
+      const dark = farVisibleOn() && isFun(t.def.id);
+      g.setTint(dark ? FAR_VISIBLE.darkHalo.colour : RIM.glowColour)
+        .setVisible(true)
         .setPosition(t.x, t.y)
         .setScale((BAKED_SCALE * px) / (RIM.bakeR * 2))
         .setDepth(im.depth - GLOW_BELOW)
-        .setAlpha(Math.min(1, im.alpha) * RIM.glowAlpha);
+        .setAlpha(Math.min(1, im.alpha) * (dark ? FAR_VISIBLE.darkHalo.alpha : RIM.glowAlpha));
     }
     for (let i = n; i < this._pool.length; i++) {
       const g = this._pool[i];

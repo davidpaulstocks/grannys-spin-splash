@@ -23,6 +23,7 @@ import {
 } from 'three';
 
 import { LOW_POWER } from '../../../config';
+import { airGain } from '../../../scenes/carnival/farvisible/farVisibleRules';
 import { MOTION } from '../../diorama/props.data';
 import { seenAt, type Stage } from '../../diorama/dioramaRules';
 import { atSeen } from '../../diorama/stageProps';
@@ -149,6 +150,7 @@ export class AirLayer {
   private _lightGeometry(s: Stage, weak: boolean): BufferGeometry {
     const { SUN, MIST, DAPPLE } = this._air;
     const b = new Builder();
+    const gain = airGain();
     // The sun's glow, up in the sky on the left.
     {
       const g = SUN.glow;
@@ -168,7 +170,17 @@ export class AirLayer {
       const cx = (beam.x * s.width) / 2 / k;
       const lean = (top - s.floorY) * beam.lean;
       const p = (x: number, y: number, u: number, v: number): number =>
-        b.point([x, y, beam.z * s.d], u, v, SUN.colour, SUN.alpha * beam.a, 0, 0, 0, i * 1.9);
+        b.point(
+          [x, y, beam.z * s.d],
+          u,
+          v,
+          SUN.colour,
+          SUN.alpha * beam.a * gain.beam,
+          0,
+          0,
+          0,
+          i * 1.9,
+        );
       b.quad(
         p(cx - half * 0.55, top, -1, 1),
         p(cx + half * 0.55, top, 1, 1),
@@ -183,7 +195,17 @@ export class AirLayer {
       const hh = (c.h * s.height) / k;
       const z = c.z * s.d;
       const p = (x: number, y: number, v: number, x01: number): number =>
-        b.point([x, y, z], x / (s.width * 2.4), v, MIST.colour, c.a, 2, x01, c.speed, i * 0.37);
+        b.point(
+          [x, y, z],
+          x / (s.width * 2.4),
+          v,
+          MIST.colour,
+          c.a * gain.mist,
+          2,
+          x01,
+          c.speed,
+          i * 0.37,
+        );
       b.quad(
         p(-w, s.floorY + hh, 1, 0),
         p(w, s.floorY + hh, 1, 1),

@@ -1,5 +1,6 @@
 /** Pure rules of the diorama (unit-tested): the raised eye's window, where a flat stands, the fence, a creature's shadow. */
 
+import { floorSize } from '../../scenes/carnival/farvisible/farVisibleRules';
 import { DRAMA, stage3dOn } from '../stage/stage3d.data';
 import { ACTORS, EYE, FENCE, FLOOR, type Place } from './diorama.data';
 
@@ -148,5 +149,5 @@ export function dropFor(size: number, up: number, tall: number): Drop {
 export function actorSize(n: number): number {
   const k = clamp(n, 0, 1);
   // As a flat's would: slow far away, quicker as it comes near.
-  return 1 / (1 / ACTORS.far + (1 / ACTORS.near - 1 / ACTORS.far) * k);
+  return floorSize(1 / (1 / ACTORS.far + (1 / ACTORS.near - 1 / ACTORS.far) * k));
 }
