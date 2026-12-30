@@ -1,6 +1,7 @@
 /** Which model stands in for a picture, by the picture's key alone (pure, unit-tested). */
 
 import { bossModelId } from './bossLook';
+import { portraitsOn } from './portraits/portraitsFlag';
 import { CREATURES, type CreatureId, type Face } from './cast.data';
 
 export interface Body {
@@ -21,7 +22,7 @@ const known = (id: string): id is CreatureId => Object.hasOwn(CREATURES, id);
 const body = (id: string, face: Face = 'ok'): Body | null =>
   known(id) ? { id, face, gold: false } : null;
 
-/** Reads a texture key: a visitor's, a regular's, a singer's (weeping or not), the villain's four poses, the parade balloon's, or a golden copy of one. */
+/** Reads a texture key: a visitor's, a regular's, a big surprise's, a singer's (weeping or not), the villain's four poses, the parade balloon's, or a golden copy of one. */
 export function readKey(key: string): Body | null {
   const gold = /^golden(?::(.+):[^:]*|_painted_(.+))$/.exec(key);
   if (gold) {
@@ -31,8 +32,9 @@ export function readKey(key: string): Body | null {
   if (key === 'bm-balloon') return body('bm_balloon');
   const leader = /^carn_leader_(sad_)?(.+)$/.exec(key);
   if (leader) return body(`singer_${leader[2] ?? ''}`, leader[1] ? 'sad' : 'ok');
-  const own = /^(?:visitor|carn_reg)_(.+?)(_flung)?$/.exec(key);
+  const own = /^(?:visitor|carn_reg|surp_big)_(.+?)(_flung)?$/.exec(key);
   if (!own) return null;
+  if (key.startsWith('surp_big_') && !portraitsOn()) return null;
   const id = own[1] ?? '';
   const villain = /^(crow_bar)_(\w+)$/.exec(id);
   if (villain) {

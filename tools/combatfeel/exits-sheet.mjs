@@ -122,6 +122,9 @@ await withBrowser('exits-sheet', 0, async (browser, port) => {
       if (!t) return null;
       window.__exitT = t;
       w.step(14); clear();
+      // Its still is taken from its model once it has stood on the stage.
+      for (let i = 0; i < 60 && window.__stills && (i < 3 || window.__stills.queue().length > 0 || window.__stills.kept().length === 0); i++) { await new Promise((r) => setTimeout(r, 60)); w.step(1); }
+      await new Promise((r) => setTimeout(r, 400));
       t.m.x = t.m.cx = b.left + (b.right - b.left) * 0.42;
       for (let i = 0; i < 4; i++) { await new Promise((r) => setTimeout(r, 120)); w.step(1); }
       return { x: t.x, y: t.y, alive: t.alive, css: w.sc(t.x, t.y) };

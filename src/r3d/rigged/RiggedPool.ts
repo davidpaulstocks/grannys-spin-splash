@@ -19,7 +19,7 @@ import { probe, watch } from '../creatures/lifeStage';
 import { inkShare, toonUniforms } from '../toon';
 import { isAiming, setModelled } from './aimSeam';
 import { BakedAnim } from './baked/BakedAnim';
-import { RigAssets } from './RigAssets';
+import { RigAssets, type RigState } from './RigAssets';
 import { chooseRigged } from './riggedCap';
 import { RiggedSlot } from './RiggedSlot';
 import { rigPose, type PoseIn, type PoseOut } from './rigPose';
@@ -44,6 +44,7 @@ export class RiggedPool {
   private readonly _heroes: Hero[] = [];
   private _cap = LOW_POWER ? RIGGED_CAP_LOW : RIGGED_CAP;
   private readonly _gang = rigallAsked();
+  private readonly _bakes = bakedAsked();
   private _chosen = new Set<number>();
   private _held = new Set<number>();
   private readonly _keys = new WeakMap<object, number>();
@@ -56,7 +57,7 @@ export class RiggedPool {
   private _spent = { ms: 0, frames: 0 };
 
   constructor(private readonly _scene: Scene) {
-    this._assets = new RigAssets(_scene, bakedAsked());
+    this._assets = new RigAssets(_scene, this._bakes);
     setDebugHook('__rigged', {
       shown: () => this.shown,
       baked: () => this.baked,
@@ -105,6 +106,18 @@ export class RiggedPool {
   kindOf(a: Actor): CreatureKind | null {
     const spec = specOf(a, this._gang);
     return spec ? RIG_KINDS[spec.rig] : null;
+  }
+
+  /** What has arrived of a rig (asked for now when nobody has). */
+  assetsOf(rig: RigId): RigState {
+    return this._assets.want(rig);
+  }
+
+  /** Whether `a` is to wear a skeleton that is still on its way. */
+  arriving(a: Actor): boolean {
+    const spec = specOf(a, this._gang);
+    const st = spec && this._assets.want(spec.rig);
+    return !!st && !st.failed && (!st.tpl || (this._bakes && !st.baked));
   }
 
   private _key(a: Actor): number {
