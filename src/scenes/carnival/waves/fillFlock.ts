@@ -13,6 +13,8 @@ import { pick } from '../calm/calmRules';
 import type { ScenePieces } from '../sceneHosts';
 import type { WaveDirector } from '../waveDirector';
 import { setOf } from '../worlds/gangSets';
+import { FLOCK_WP8 } from './thin.data';
+import { waveFlowEnabled } from './thinRules';
 
 /** The balloons of one flock. */
 export const FLOCK_SIZE = 3;
@@ -40,14 +42,14 @@ export interface FlockView {
 }
 
 /** Whether a flock should be sent now (pure): the clear of a wave that is not the last, past the wash. */
-export function flockDue(v: FlockView, alive: number): boolean {
+export function flockDue(v: FlockView, alive: number, afterMs: number = FLOCK_AFTER_MS): boolean {
   return (
     v.directorPhase === 'waves' &&
     !v.approaching &&
     // The simple beats are short (the clear is about 0.7 s): a flock not sent by then goes with the breather or tease.
     (v.flowPhase === 'breather' ||
       v.flowPhase === 'tease' ||
-      (v.flowPhase === 'clear' && v.phaseMs >= FLOCK_AFTER_MS)) &&
+      (v.flowPhase === 'clear' && v.phaseMs >= afterMs)) &&
     alive < pick(FLOCK_SKIP_ALIVE, CALM_WAVES.flock.skipAlive)
   );
 }
@@ -74,9 +76,15 @@ export class FillFlock {
         flowPhase: st.phase,
         phaseMs: st.phaseMs,
       };
-      if (flockDue(view, alive)) {
+      const fast = spectacleNow() && waveFlowEnabled();
+      // The clear's wash is about to take what stands there, so the wall's count says nothing: the flock goes.
+      if (flockDue(view, fast ? 0 : alive, fast ? FLOCK_WP8.afterMs : FLOCK_AFTER_MS)) {
         this._sent = true;
-        this._left = spectacleNow() ? SPECTACLE.flockSize : pick(FLOCK_SIZE, CALM_WAVES.flock.size);
+        this._left = fast
+          ? FLOCK_WP8.size
+          : spectacleNow()
+            ? SPECTACLE.flockSize
+            : pick(FLOCK_SIZE, CALM_WAVES.flock.size);
         this._gap = 0;
       }
     }
@@ -87,7 +95,7 @@ export class FillFlock {
     }
     this._gap -= dtMs;
     if (this._gap > 0) return;
-    this._gap = FLOCK_GAP_MS;
+    this._gap = spectacleNow() && waveFlowEnabled() ? FLOCK_WP8.gapMs : FLOCK_GAP_MS;
     this._left--;
     field.spawn(flockDefFor(this._p.placeId), { speedScale: 1, hpScale: 1 });
   }
