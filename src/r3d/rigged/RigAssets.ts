@@ -4,8 +4,8 @@ import type { Scene } from 'three';
 
 import { bakeRig, type BakedRig } from './baked/bakeRig';
 import { BakedBatch } from './baked/BakedBatch';
-import { RIG_KINDS } from './rigArt.data';
 import { loadRig, type RigTemplate } from './loadRig';
+import { RIG_KINDS } from './rigArt.data';
 import type { RigId } from './rigged.data';
 import { riggedGone } from './riggedFlag';
 
@@ -14,7 +14,7 @@ export interface RigState {
   baked: BakedRig | null;
   batch: BakedBatch | null;
   failed: boolean;
-  /** Its Ink's width as a share of the creatures'. */
+  /** Its line's width as a share of the creatures' (a villain wears a bolder one). */
   readonly ink: number;
 }
 

@@ -1,13 +1,11 @@
-/**
- * How a boss shows it is being hurt, and where to hit it: a glowing weak point, a swing on the line that
- * every body hit kicks, wet sag by health stage, drips and a flung peg per stage (the one health bar is the HUD's). It never decides damage.
- */
+/** How a boss shows it is being hurt, and where to hit it: a glowing weak point, a swing every body hit kicks, wet sag by health stage, drips and a flung peg per stage. Pure looks over a CarnivalTarget (it never decides damage). */
 
 import Phaser from 'phaser';
 
 import { laughLeft } from '../../r3d/bossrig/bossSeam';
 import { BAKED_SCALE } from '../../utils/bake';
 import { COLOUR } from '../../utils/colour';
+import { onHead, struck, taunts } from '../../r3d/rigged/boss/bossSeam';
 import { ART } from './carnivalArt';
 import { targetKey } from './carnivalLoad';
 import { poseFor } from './bosses/bossPoseRules';
@@ -23,6 +21,7 @@ import type { Plate } from './skill/shieldRules';
 import { shieldKnocked } from './charge/shieldKnock';
 import { BossPace } from './bosspace/BossPace';
 import { weakPoint } from './bossRules';
+import { bossClearOn } from './bossread2/bossClearOn';
 import type { BossDefRow } from './boss.data';
 
 export const BOSS_LOOK = {
@@ -49,7 +48,6 @@ const WEAK_LOOK = { glowScale: 0.75, glowAlpha: 0.28, sparkShare: 0.3 } as const
 
 const D = { glow: 11, weak: 12, peg: 13 } as const;
 const GOLD = 0xffd34d;
-
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 
 export class BossDamage {
@@ -122,6 +120,7 @@ export class BossDamage {
   onHit(px: number, py: number, dx: number, weak: boolean): void {
     this._swingV += (dx >= 0 ? 1 : -1) * BOSS_LOOK.swingKick * (weak ? 1.6 : 1);
     this._hurtMs = BOSS_LOOK.hurtMs;
+    struck(this._t);
     this._fx.splash(px, py, weak ? 14 : 9, weak ? 1.5 : 1.1, weak ? GOLD : COLOUR.waterBlue);
     this._fx.ring(px, py, weak ? 1.6 : 0.9, weak ? GOLD : COLOUR.cloud);
     this._guard.hit(px, py, this._isOpen(), () => this._weak);
@@ -156,7 +155,7 @@ export class BossDamage {
     }
     this._weak = weak;
     const open = this._isOpen();
-    this._weakPoint(on && !this.quiet, weak, open);
+    this._weakPoint(on && !this.quiet && !this.pace.stand.covered, weak, open);
     const f = this._t.image.frame;
     const body = { x: this._t.x, y: this._t.y, size: this._t.size, key: this._t.image.texture.key };
     const aspect = f.height / Math.max(1, f.width, f.height);
@@ -170,7 +169,7 @@ export class BossDamage {
 
   /** His weak point now, as the pace draws and counts it. */
   weakOf(row: BossDefRow, t: CarnivalTarget): { x: number; y: number; r: number } {
-    return this.pace.weak(weakPoint(row, t.x, t.y, t.size));
+    return this.pace.weak(onHead(t, weakPoint(row, t.x, t.y, t.size)));
   }
 
   /** His guard is down: after his attack, or knocked aside by a charged blast (`charge/`). */
@@ -206,7 +205,7 @@ export class BossDamage {
       .setPosition(w.x, w.y)
       .setScale((w.r / 60) * (1 + 0.12 * pulse));
     this._spark
-      .setVisible(on)
+      .setVisible(on && !bossClearOn())
       .setPosition(w.x, w.y)
       .setRotation(this._age * 2.4)
       .setScale((w.r / 14) * WEAK_LOOK.sparkShare * (0.9 + 0.3 * pulse));
@@ -235,12 +234,12 @@ export class BossDamage {
 
   /** The villain taunts: its laughing pose (if it has one) shows for `ms`. */
   laugh(ms: number): void {
-    this._laughMs = ms;
+    this._laughMs = taunts(this._t, ms);
   }
 
   /** The villain threatens (as he lands, and as he leaves with the cage still locked): the pose his warning at the start of the world used, for `ms`. */
   menace(ms: number): void {
-    this._menaceMs = ms;
+    this._menaceMs = taunts(this._t, ms);
   }
 
   /** The villain is beaten: its defeated pose shows from now on. */

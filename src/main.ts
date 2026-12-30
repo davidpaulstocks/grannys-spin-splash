@@ -42,7 +42,7 @@ import { PauseScene } from './scenes/PauseScene';
 import { LAZY_RETIRED_SCENES } from './scenes/retiredScenes.flag';
 import { installScreenPunch } from './systems/screenPunch';
 import { carnivalLaunch, pageSearch } from './systems/testSave';
-import { clearCanvas } from './r3d/diorama/dioramaFlag';
+import { canvasConfig, shareWith } from './r3d/lean/oneCanvas';
 
 declare global {
   interface Window {
@@ -101,7 +101,7 @@ async function boot(): Promise<void> {
   // BootScene boots first and preloads the launch art; HUDScene is launched by the scene that needs it.
   const game = new Phaser.Game({
     type: Phaser.AUTO,
-    ...{ backgroundColor: BACKGROUND_COLOUR, ...clearCanvas() },
+    ...{ backgroundColor: BACKGROUND_COLOUR, ...canvasConfig() },
     scale: SCALE_CONFIG,
     // 4 concurrent touch pointers: Phaser's default of 1 cannot see a second finger, and 2 was too
     // few (spec audit, 2026-09-12): a thumb resting on the letterbox bar beside the canvas ate a
@@ -109,6 +109,7 @@ async function boot(): Promise<void> {
     input: { activePointers: 4 },
     scene: [BootScene, CarnivalScene, ...retired, PauseScene],
   });
+  shareWith(game);
   keepCanvasFocused(game); // so Space and the keys work from the first move, in Poki's frame too
   guardGame(game); // frame guard, pause watchdog, texture guard, lost context, light mode on a slow phone
 

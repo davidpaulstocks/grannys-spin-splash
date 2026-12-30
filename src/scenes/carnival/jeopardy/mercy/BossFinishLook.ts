@@ -7,12 +7,14 @@
 import Phaser from 'phaser';
 
 import { LOW_POWER } from '../../../../config';
+import { dazes } from '../../../../r3d/rigged/boss/bossSeam';
 import { BAKED_SCALE } from '../../../../utils/bake';
 import { COLOUR } from '../../../../utils/colour';
 import { view } from '../../../../utils/view';
 import { BOSS_BAR_H, BOSS_BAR_RIM_PX, bossBarLayout } from '../../bossBarRules';
 import { ART } from '../../carnivalArt';
 import type { CarnivalBoss } from '../../CarnivalBoss';
+import { bossClearOn } from '../../bossread2/bossClearOn';
 import { hostOf, type JeopardyHost } from '../jeopardyHost';
 import { setFinishReel } from './finishRuntime';
 import { FINISH } from './mercy.data';
@@ -80,14 +82,17 @@ export class BossFinishLook {
     this._stars.forEach((s, i) => {
       const a = this._t * Math.PI * 2 * FINISH.starTurnHz * reel + (i / FINISH.stars) * Math.PI * 2;
       const near = Math.sin(a) > 0;
-      s.setVisible(true)
+      s.setVisible(!bossClearOn())
         .setPosition(t.x + Math.cos(a) * orbit, headY + Math.sin(a) * orbit * 0.28)
         .setScale(BAKED_SCALE * FINISH.starScale * (near ? 1.15 : 0.8))
         .setAlpha(near ? 1 : 0.65)
         .setRotation(this._t * 3);
     });
+    // A model that is dazed wears stars of its own; in the clear look's bubble he is himself again.
+    if (!(bossClearOn() && boss.dmg.pace.stand.up) && dazes(t))
+      for (const s of this._stars) s.setVisible(false);
     this._sweat -= delta;
-    if (this._sweat <= 0 && !LOW_POWER) {
+    if (this._sweat <= 0 && !LOW_POWER && !bossClearOn()) {
       this._sweat = FINISH.sweatEveryMs;
       const side = Math.random() < 0.5 ? -1 : 1;
       this._h.fx.splash(
@@ -100,8 +105,9 @@ export class BossFinishLook {
     }
     const l = bossBarLayout(view.left, view.right, view.top, view.portrait);
     const flash = 0.5 + 0.5 * Math.sin(this._t * Math.PI * 2 * FINISH.barFlashHz);
+    // The bar's glow is as wide as the old bar: over the glass plate of hearts it is a yellow stripe across the screen.
     this._bar
-      .setVisible(true)
+      .setVisible(!bossClearOn())
       .setPosition(l.cx, l.barY)
       .setDisplaySize(l.width + 4 + BOSS_BAR_RIM_PX * 4, BOSS_BAR_H + BOSS_BAR_RIM_PX * 4)
       .setAlpha(FINISH.barGlowAlpha * flash);
@@ -116,6 +122,8 @@ export class BossFinishLook {
     target.onPlace = (img) => {
       own?.(img);
       if (!this._on || this._boss !== boss) return;
+      // The clear look (`bossread2/`) sways him itself; a mercy's stagger is still this one's.
+      if (bossClearOn() && this._reelMs <= 0) return;
       const k = this._reelMs > 0 ? FINISH.staggerWobble : 1;
       img.rotation += Math.sin(this._t * Math.PI * 2 * FINISH.wobbleHz) * FINISH.wobbleRad * k;
     };

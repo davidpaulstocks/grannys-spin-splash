@@ -27,6 +27,7 @@ import type { CreatureStock } from './CreatureStock';
 import { easeCrowd, inkFor, type Eased } from './crowd';
 import { holdsBack } from './holdRules';
 import { portraitFrame } from './portraitRules';
+import { isVillain } from './pictures';
 import { Portraits, turnOf } from './Portraits';
 import { STILL } from './portraits/portraits.data';
 import { Stills } from './portraits/Stills';
@@ -90,7 +91,7 @@ export class Creatures3d {
     this._mine.length = 0;
     this.shown = this.laid = 0;
     const { actors, halos, glows, above, flat } = gather(this._game, this._field(), (k) => this._stills.wearOf(k));
-    this.villain = actors.some((a) => a.boss || a.target?.isBoss || a.body?.id.startsWith('crow_bar'));
+    this.villain = actors.some((a) => a.boss || a.target?.isBoss || isVillain(a.body?.id ?? ''));
     const ink = inkFor(actors.length, this._sharp);
     for (const b of batches.values()) b.begin(view, ink * (b.kind.ink ?? 1));
     this._stock.rigs?.begin(view, ink, dt);
