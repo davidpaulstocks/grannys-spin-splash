@@ -89,7 +89,9 @@ export class Creatures3d {
     const { batches } = this._stock;
     this._mine.length = 0;
     this.shown = this.laid = 0;
-    const { actors, halos, glows, above, flat } = gather(this._game, this._field(), (k) => this._stills.wearOf(k));
+    const { actors, halos, glows, above, flat } = gather(this._game, this._field(), (k) =>
+      this._stills.wearOf(k),
+    );
     this.villain = actors.some((a) => a.target?.isBoss || a.body?.id.startsWith('crow_bar'));
     const ink = inkFor(actors.length, this._sharp);
     for (const b of batches.values()) b.begin(view, ink * (b.kind.ink ?? 1));
@@ -128,7 +130,7 @@ export class Creatures3d {
   }
 
   private _batchOf(a: Actor): CreatureBatch | undefined {
-    return a.body ? this._stock.batches.get(a.body.id) : undefined;
+    return this._stock.batchFor(a);
   }
 
   /** How it holds itself: its model's, or its skeleton's where it has no model (the gang). */
@@ -247,8 +249,7 @@ export class Creatures3d {
   }
 
   /** Whose body is on its way: no sticker meanwhile. */
-  private _held = (a: Actor): boolean =>
-    holdsBack(true, this._stock.coming(a), this._stock.ageMs);
+  private _held = (a: Actor): boolean => holdsBack(true, this._stock.coming(a), this._stock.ageMs);
 
   /** One the stage draws no body for, laid at its own depth: its model's still when it has a model, or its own picture. */
   private _sticker(

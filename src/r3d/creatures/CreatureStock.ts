@@ -6,6 +6,7 @@ import { TOON } from '../r3d.data';
 import { bossModelId } from './bossLook';
 import { creatureHere } from '../worlds/creatureOwners.data';
 import { CREATURES, type CreatureId } from './cast.data';
+import { isLoot } from './cast.loot.data';
 import { CreatureBatch } from './CreatureBatch';
 import type { CreatureShape } from './creatureShape';
 import { BODY_EVERY } from './creatures.data';
@@ -14,6 +15,8 @@ import { beyondCap } from './crowd';
 import { loadCreature } from './loadCreatures';
 import { earlyIdsFor, splitModels } from './firstScreen';
 import { whenLoadingScreenGone } from '../../systems/loadingScreen';
+import { holdsBack } from './holdRules';
+import { unify3dOn } from './unify3d';
 import { planNow } from '../quality/tierNow';
 import { RiggedPool } from '../rigged/RiggedPool';
 import { riggedAsked } from '../rigged/riggedFlag';
@@ -23,7 +26,9 @@ const REST_WAIT_CAP_MS = 6000;
 
 /** Only the scarecrow model in use is fetched: the smooth one, or the first one when the kill switch is off. */
 const wanted = (id: CreatureId, place: string): boolean =>
-  (!id.startsWith('crow_bar') || id === bossModelId()) && creatureHere(id, place);
+  (!id.startsWith('crow_bar') || id === bossModelId()) &&
+  (!isLoot(id) || unify3dOn()) &&
+  creatureHere(id, place);
 
 /** The models a place may use, split into the ones its first screen waits for and the rest (`firstScreen.ts`). */
 function modelsFor(place: string): { first: readonly string[]; rest: readonly string[] } {
@@ -59,7 +64,7 @@ export class CreatureStock {
     private readonly _sharp: boolean,
     place = 'garden',
   ) {
-    this.rigs = riggedAsked() ? new RiggedPool(_stage) : null;
+    this.rigs = riggedAsked() ? new RiggedPool(_stage, place) : null;
     this._light.position.set(TOON.light.x, TOON.light.y, TOON.light.z);
     _stage.add(this._light);
     this._place = place;
@@ -77,10 +82,14 @@ export class CreatureStock {
     // so they do not share the line with what the first frame still needs (WP4).
     const after = (): Promise<void> =>
       new Promise((go) => whenLoadingScreenGone(() => go(), REST_WAIT_CAP_MS));
-    this.arrived = this.ready.then(after).then(() => grab(rest)).then((all) => {
-      this._done = true;
-      return all;
-    });
+    this.arrived = this.ready
+      .then(after)
+      .then(() => grab(rest))
+      .then((all) => {
+        this._done = true;
+        if (unify3dOn() && !this._over) this.rigs?.askAll();
+        return all;
+      });
   }
 
   /** True while this model is still to stand up (arriving, or arrived and queued), so its picture should not be shown instead. */
@@ -91,7 +100,15 @@ export class CreatureStock {
 
   /** Whether `a` is to have a body that is still on its way. */
   coming(a: Actor): boolean {
-    return a.body ? this.pending(a.body.id) : !!this.rigs?.arriving(a);
+    return (!!a.body && this.pending(a.body.id)) || !!this.rigs?.arriving(a);
+  }
+
+  /** The plain model `a` wears; none while its skeleton is on its way, or it would change bodies in front of the player. */
+  batchFor(a: Actor): CreatureBatch | undefined {
+    if (!a.body) return undefined;
+    if (a.target && unify3dOn() && holdsBack(true, !!this.rigs?.arriving(a), this.ageMs))
+      return undefined;
+    return this.batches.get(a.body.id);
   }
 
   /** Whether this model stands here, or is on its way. */
@@ -128,7 +145,8 @@ export class CreatureStock {
   /** Once a frame, before anyone is stood up: who wears a skeleton, and (a middle tier) who is over the cap of bodies (a boss always has one). */
   choose(actors: readonly Actor[]): void {
     this.rigs?.choose(actors);
-    const model = (a: Actor): boolean => !!((a.body && this.batches.has(a.body.id)) || this.rigs?.kindOf(a));
+    const model = (a: Actor): boolean =>
+      !!((a.body && this.batches.has(a.body.id)) || this.rigs?.kindOf(a));
     this._beyond = beyondCap(actors, planNow().bodyCap, (a) => !a.target?.isBoss && model(a));
   }
 
