@@ -15,6 +15,7 @@ import { DISCO_STAGE } from './disco/discoStage';
 import { KITCHEN_STAGE } from './kitchen/kitchenStage';
 import { FUNFAIR_STAGE } from './funfair/funfairStage';
 import { OFFICE_STAGE } from './office/officeStage';
+import { STADIUM_STAGE } from './stadium/stadiumStage';
 import { TOY_STAGE } from './toyshop/toyshopStage';
 import { WORKSHOP_STAGE } from './workshop/workshopStage';
 
@@ -47,6 +48,7 @@ export const PLACE_STAGES: Readonly<Record<string, PlaceStage>> = {
   office: OFFICE_STAGE,
   bowling: BOWLING_STAGE,
   disco: DISCO_STAGE,
+  stadium: STADIUM_STAGE,
 };
 
 /** Stands `place` up on the shared data (the Garden's own for a place with no overlay): call before the stage is made. */

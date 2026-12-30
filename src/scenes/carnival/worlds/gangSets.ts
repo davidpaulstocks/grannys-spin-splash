@@ -20,6 +20,7 @@ import { TOY_SET } from './toyshop/gang.toy.data';
 import { BOWLING_SET } from './bowling.gang';
 import { FUNFAIR_GANG } from './funfair.gang';
 import { OFFICE_SET } from './office.gang';
+import { STADIUM_GANG } from './stadium.gang';
 import { WORKSHOP_SET } from './workshop.gang';
 
 export interface GangMarkColours {
@@ -70,6 +71,7 @@ export const GANG_SETS: Readonly<Record<string, GangSet>> = {
   office: OFFICE_SET,
   bowling: BOWLING_SET,
   disco: DISCO_SET,
+  stadium: STADIUM_GANG,
 };
 
 export const GANG_PLACE_IDS: readonly string[] = Object.keys(GANG_SETS);

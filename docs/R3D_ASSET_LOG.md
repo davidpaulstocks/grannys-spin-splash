@@ -428,3 +428,21 @@ Pictures: stills of those same ten models, rendered in Blender by `tools/r3d/rig
 | disco_gorilla_flung.webp | 9788 | 13efcfe514912c7e |
 
 The stage (curtain, dance floor, speakers, booth, jukebox, light rig, mirror ball and its light) is drawn in code at load (`src/r3d/worlds/disco/`): no file.
+## The Football Stadium (2026-12-30, branch `w_stadium`, docs/WORLD_STADIUM_2026-12-30.md)
+
+Route P (procedural): our own Blender scripts, no AI service, no network, no bought or downloaded part; the villain is modelled by eye over his painting; vertex colours only. The stage is built and painted in code at load (`src/r3d/worlds/stadium/`) and has no file. Packed by `node tools/r3d/rig/build-rig.mjs st_<id>`, `node tools/r3d/rig/build-boss-b.mjs referee_rig` and `node tools/r3d/build-models.mjs c_golden_football`.
+
+| asset | script | triangles | bones | bytes | sha256 (first 16) |
+| --- | --- | --- | --- | --- | --- |
+| `public/r3d/creatures/st_ball.glb` | `tools/r3d/rig/st_ball.py, a_stadium.py` | 1650 | 6 | 41044 | 7d9bd790cd9ecb3c |
+| `public/r3d/creatures/st_fox.glb` | `tools/r3d/rig/st_fox.py, a_stadium.py` | 2560 | 9 | 58960 | c09edbddbf26125f |
+| `public/r3d/creatures/st_scarf.glb` | `tools/r3d/rig/st_scarf.py, a_stadium.py` | 1948 | 8 | 45616 | f64bd690abaebd7d |
+| `public/r3d/creatures/st_flag.glb` | `tools/r3d/rig/st_flag.py, a_stadium.py` | 1556 | 7 | 41972 | 38ac0175ea65cfd3 |
+| `public/r3d/creatures/st_boot.glb` | `tools/r3d/rig/st_boot.py, a_stadium.py` | 2464 | 7 | 48280 | e136aaae636a09f3 |
+| `public/r3d/creatures/st_tout.glb` | `tools/r3d/rig/st_tout.py, a_stadium.py` | 2508 | 9 | 58192 | 63070c95b301bc56 |
+| `public/r3d/creatures/st_whistle.glb` | `tools/r3d/rig/st_whistle.py, a_stadium.py` | 2100 | 7 | 44016 | f0069ed2d603634a |
+| `public/r3d/creatures/st_drum.glb` | `tools/r3d/rig/st_drum.py, a_stadium.py` | 2212 | 7 | 48596 | 559974267f825af2 |
+| `public/r3d/creatures/st_keeper.glb` | `tools/r3d/rig/st_keeper.py, a_stadium.py` | 2592 | 8 | 55076 | 557215b5a8ce2911 |
+| `public/r3d/creatures/st_hand.glb` | `tools/r3d/rig/st_hand.py, a_stadium.py` | 1888 | 7 | 38000 | 32b78a624000990d |
+| `public/r3d/creatures/referee_rig.glb` | `tools/r3d/rig/referee_rig.py, bosskit_b.py` | 5198 | 19 | 114512 | 0f9fadbac074efa3 |
+| `public/r3d/creatures/golden_football.glb` | `tools/r3d/models/c_golden_football.py` | 1464 | - | 12424 | 99ab9c9b209e7a7b |

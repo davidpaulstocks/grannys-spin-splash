@@ -7,6 +7,7 @@ import { BOSS_CREATURES } from '../creatures/cast.bossa.data';
 import type { CreatureKind } from '../creatures/cast.data';
 import { BOSS_KINDS_B } from '../bossrig/bossB.data';
 import { BOWL_RIG_KINDS, BOWL_RIG_OF_GANG } from '../worlds/bowling/bowlingRigs.data';
+import { STADIUM_HOPPERS, STADIUM_RIG_KINDS, STADIUM_RIG_OF_GANG } from '../worlds/stadium/stadiumRigs.data';
 import type { RigId, RigMotion } from './rigged.data';
 import { OFFICE_HOPPERS, OFFICE_RIG_KINDS, OFFICE_RIG_OF_GANG } from '../worlds/office/office.rigs.data';
 import { DISCO_RIG_KINDS, DISCO_RIG_OF } from './rigs.disco.data';
@@ -35,6 +36,7 @@ export const RIG_OF_GANG: Readonly<Record<string, RigSpec>> = {
   ...OFFICE_RIG_OF_GANG,
   ...BOWL_RIG_OF_GANG,
   ...DISCO_RIG_OF,
+  ...STADIUM_RIG_OF_GANG,
 };
 
 const kind = (hz: number, turn: number, rest: number, wet: CreatureKind['wet']): CreatureKind => ({
@@ -64,10 +66,11 @@ export const RIG_KINDS: Readonly<Record<RigId, CreatureKind>> = {
   ...BOSS_KINDS_B,
   ...OFFICE_RIG_KINDS,
   ...BOWL_RIG_KINDS,
+  ...STADIUM_RIG_KINDS,
 };
 
 /** The ones that hop: their stride is a leap, so they squash on landing and stretch in the air. */
-export const HOPPERS: readonly RigId[] = ['pip', 'd_lava', ...OFFICE_HOPPERS];
+export const HOPPERS: readonly RigId[] = ['pip', 'd_lava', ...OFFICE_HOPPERS, ...STADIUM_HOPPERS];
 
 /** How the gang is thrown about on the stage. Angles are radians, rates radians a second. */
 export const DRAMA = {

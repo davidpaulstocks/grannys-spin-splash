@@ -6,6 +6,7 @@ import { BOSS_CREATURES } from './cast.bossa.data';
 import { KITCHEN_CREATURES } from './cast.kitchen.data';
 import { FUNFAIR_CREATURES } from './cast.funfair.data';
 import { LOOT_CREATURES } from './cast.loot.data';
+import { STADIUM_CREATURES } from './cast.stadium.data';
 import { WORKSHOP_CREATURES } from './cast.workshop.data';
 
 /** How a part swings about its own point: the axis it turns on, how far (radians, the sign says which way first), and what it adds in full flight. */
@@ -262,6 +263,7 @@ export const CREATURES = {
   ...FUNFAIR_CREATURES,
   // The Kitchen's and the Workshop's villains (`cast.bossa.data.ts`).
   ...BOSS_CREATURES,
+  ...STADIUM_CREATURES,
   // The loot of every world (`cast.loot.data.ts`).
   ...LOOT_CREATURES,
 } satisfies Readonly<Record<string, CreatureKind>>;
