@@ -14,6 +14,7 @@ import {
   type KickName,
 } from '../../src/r3d/stage/dramaRules';
 import { foregroundProps } from '../../src/r3d/stage/foreground';
+import { arrivalRow } from '../../src/scenes/carnival/farvisible/farVisibleRules';
 import { ARRIVE, DRAMA } from '../../src/r3d/stage/stage3d.data';
 
 const VIEWS = [
@@ -165,7 +166,7 @@ describe('the stage drama rules', () => {
 
   it('grows an arrival from small and see-through to full, and ends exactly at rest', () => {
     const a0 = arrival(0, ARRIVE.small, ARRIVE.overshoot);
-    expect(a0.scale).toBeCloseTo(ARRIVE.small.fromScale, 5);
+    expect(a0.scale).toBeCloseTo(arrivalRow(ARRIVE.small, false).fromScale, 5);
     expect(a0.solid).toBeLessThan(1);
     expect(a0.back).toBeGreaterThan(0);
     expect(arrival(ARRIVE.small.ms / 1000 + 0.1, ARRIVE.small, ARRIVE.overshoot)).toEqual({

@@ -1,3 +1,4 @@
+import { floorSize } from '../../src/scenes/carnival/farvisible/farVisibleRules';
 import { readFileSync } from 'node:fs';
 import { PerspectiveCamera, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
@@ -151,9 +152,10 @@ describe('creatures on the stage', () => {
   });
 
   it('grow toward the play line', () => {
-    expect(actorSize(0)).toBeCloseTo(ACTORS.far);
+    // The far end is kept at least `FAR_VISIBLE.minSize` (farVisible.test.ts); the rest still grows.
+    expect(actorSize(0)).toBeCloseTo(floorSize(ACTORS.far));
     expect(actorSize(1)).toBeCloseTo(ACTORS.near);
-    expect(actorSize(0.5)).toBeGreaterThan(actorSize(0.4));
+    expect(actorSize(0.9)).toBeGreaterThan(actorSize(0.5));
   });
 });
 
