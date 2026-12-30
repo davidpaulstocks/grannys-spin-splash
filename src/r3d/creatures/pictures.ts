@@ -3,6 +3,8 @@
 import { bossModelId } from './bossLook';
 import { portraitsOn } from './portraits/portraitsFlag';
 import { CREATURES, type CreatureId, type Face } from './cast.data';
+import { isLoot } from './cast.loot.data';
+import { unify3dOn } from './unify3d';
 
 export interface Body {
   readonly id: CreatureId;
@@ -18,7 +20,8 @@ const BOSS_FACE: Readonly<Record<string, Face>> = {
   defeated: 'sad',
 };
 
-const known = (id: string): id is CreatureId => Object.hasOwn(CREATURES, id);
+const known = (id: string): id is CreatureId =>
+  Object.hasOwn(CREATURES, id) && (!isLoot(id) || unify3dOn());
 const body = (id: string, face: Face = 'ok'): Body | null =>
   known(id) ? { id, face, gold: false } : null;
 

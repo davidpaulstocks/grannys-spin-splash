@@ -8,6 +8,7 @@
 
 import { EARLY_IDS } from '../../scenes/carnival/targets.data';
 import { setOf } from '../../scenes/carnival/worlds/gangSets';
+import { isLoot } from './cast.loot.data';
 import { featureOn } from '../../systems/featureSwitch';
 
 /** The kill switch: false waits for every model of the place, as before (`?firstscreen=0` where test links work). */
@@ -41,9 +42,11 @@ export function splitModels(
     `singer_${input.place}`,
     input.villain,
   ]);
-  const first = wanted.filter((id) => ids.has(id));
+  // Loot is a thing the first screen can do without: it is fetched after, like the rest of the cast.
+  const early = (id: string): boolean => ids.has(id) && !isLoot(id);
+  const first = wanted.filter(early);
   if (first.length === 0) return { first: wanted, rest: [] };
-  return { first, rest: wanted.filter((id) => !ids.has(id)) };
+  return { first, rest: wanted.filter((id) => !early(id)) };
 }
 
 /** The ids of `place`'s first seconds: the plain pool, and each opening gang member by the picture (and so the model) it wears. */

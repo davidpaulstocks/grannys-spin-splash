@@ -6,11 +6,15 @@
 
 import type Phaser from 'phaser';
 
+import { turnCage } from '../../r3d/props3d/propSeam';
 import { CAGE_PICTURES } from '../show/cageArt';
 import { CAGE_ASPECT, PADLOCK_HEIGHT_SHARE, PADLOCK_X_SHARES } from './arc.data';
 import { PADLOCK_ART } from './goal/padlockPictures';
 
 type Img = Phaser.GameObjects.Image | null;
+
+/** The two layers' own pictures, far and near (while they turn they wear a print of them: `turnCage`). */
+export const CAGE_KEYS: string[] = CAGE_PICTURES.slice(0, 2).map((p) => p.key);
 
 export interface CageParts {
   readonly back: Img;
@@ -40,6 +44,11 @@ export function buildCagePictures(
   return { back: b, front: f, locks };
 }
 
+/** Turns the two layers together as the cage hangs, and quickly while it shakes (`shake` px); `forward`: how far it stands forward (0 to 1). */
+export function turnLayers(back: Img, front: Img, ageS: number, shake: number, forward: number) {
+  turnCage([back, front], CAGE_KEYS, ageS, shake, forward);
+}
+
 /** The cage's box and layer keys, for the rig's shatter (null with no painted cage). */
 export function cageBoxOf(
   back: Img,
@@ -53,6 +62,6 @@ export function cageBoxOf(
     footY: back.y + (h * m) / 2,
     w: h * CAGE_ASPECT * m,
     h: h * m,
-    keys: [back.texture.key, front.texture.key],
+    keys: CAGE_KEYS,
   };
 }

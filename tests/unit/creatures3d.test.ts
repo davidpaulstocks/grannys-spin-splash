@@ -156,7 +156,7 @@ describe('which model a picture stands for', () => {
   it('leaves every other picture alone', () => {
     for (const k of [
       'carn_leader_office',
-      'visitor_cupcake',
+      'visitor_scone',
       'carn_halo',
       'visitor_crow_bar_x',
       '',

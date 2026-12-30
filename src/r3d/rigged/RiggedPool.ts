@@ -15,6 +15,7 @@ import type { CreatureKind } from '../creatures/cast.data';
 import type { Actor } from '../creatures/castList';
 import type { CreatureView } from '../creatures/CreatureBatch';
 import type { Life } from '../creatures/creatureLife';
+import { unify3dOn } from '../creatures/unify3d';
 import { probe, watch } from '../creatures/lifeStage';
 import { inkShare, toonUniforms } from '../toon';
 import { bossPose, driveOf } from '../bossrig/bossClips';
@@ -24,8 +25,8 @@ import { RigAssets, type RigState } from './RigAssets';
 import { chooseRigged } from './riggedCap';
 import { RiggedSlot } from './RiggedSlot';
 import { rigPose, type PoseIn, type PoseOut } from './rigPose';
-import { HOPPERS, RIG_KINDS } from './rigArt.data';
-import { specOf } from './rigSpec';
+import { HOPPERS, RIG_KINDS, type RigSpec } from './rigArt.data';
+import { NO_SPECS, specOf, specsByPicture } from './rigSpec';
 import { CLIPS, RIGGED_CAP, RIGGED_CAP_LOW, type RigId } from './rigged.data';
 import { bakedAsked, rigallAsked } from './riggedFlag';
 
@@ -57,7 +58,13 @@ export class RiggedPool {
   /** Test read-out: milliseconds the pool's own work took, and over how many frames. */
   private _spent = { ms: 0, frames: 0 };
 
-  constructor(private readonly _scene: Scene) {
+  private readonly _pictures: ReadonlyMap<string, RigSpec>;
+
+  constructor(
+    private readonly _scene: Scene,
+    place: string,
+  ) {
+    this._pictures = unify3dOn() ? specsByPicture(place) : NO_SPECS;
     this._assets = new RigAssets(_scene, this._bakes);
     setDebugHook('__rigged', {
       shown: () => this.shown,
@@ -94,7 +101,7 @@ export class RiggedPool {
   choose(actors: readonly Actor[]): void {
     const cands: { key: number; size: number }[] = [];
     for (const a of actors) {
-      const spec = specOf(a, this._gang);
+      const spec = this._specOf(a);
       if (!spec) continue;
       const { tpl } = this._assets.want(spec.rig);
       // A villain is always baked: one draw on every machine, and the seats stay the gang's.
@@ -105,9 +112,18 @@ export class RiggedPool {
     this._held = new Set<number>();
   }
 
+  /** Asks for every skeleton the place's own cast wears, so nobody is seen in another body first. */
+  askAll(): void {
+    if (this._gang) for (const spec of this._pictures.values()) this._assets.want(spec.rig);
+  }
+
+  private _specOf(a: Actor): RigSpec | null {
+    return specOf(a, this._gang, a.img.texture.key, this._pictures);
+  }
+
   /** How a rigged creature with no model of its own holds itself (null: it is not rigged). */
   kindOf(a: Actor): CreatureKind | null {
-    const spec = specOf(a, this._gang);
+    const spec = this._specOf(a);
     return spec ? RIG_KINDS[spec.rig] : null;
   }
 
@@ -118,7 +134,7 @@ export class RiggedPool {
 
   /** Whether `a` is to wear a skeleton that is still on its way. */
   arriving(a: Actor): boolean {
-    const spec = specOf(a, this._gang);
+    const spec = this._specOf(a);
     const st = spec && this._assets.want(spec.rig);
     return !!st && !st.failed && (!st.tpl || (this._bakes && !st.baked));
   }
@@ -139,7 +155,7 @@ export class RiggedPool {
   }
 
   private _put(a: Actor, l: Life, v: CreatureView): boolean {
-    const spec = specOf(a, this._gang);
+    const spec = this._specOf(a);
     if (!spec) return false;
     const st = this._assets.want(spec.rig);
     if (!st.tpl || st.failed) return false;

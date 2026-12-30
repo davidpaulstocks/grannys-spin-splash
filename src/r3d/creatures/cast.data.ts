@@ -4,6 +4,7 @@ import type { Look } from '../paint/paint.data';
 import { BOSSLOOK } from './bossLook.data';
 import { KITCHEN_CREATURES } from './cast.kitchen.data';
 import { FUNFAIR_CREATURES } from './cast.funfair.data';
+import { LOOT_CREATURES } from './cast.loot.data';
 import { WORKSHOP_CREATURES } from './cast.workshop.data';
 
 /** How a part swings about its own point: the axis it turns on, how far (radians, the sign says which way first), and what it adds in full flight. */
@@ -46,6 +47,8 @@ export interface CreatureKind {
   readonly ink?: number;
   /** How it nods, leans and rises at rest, in place of everyone's (`POSE`). */
   readonly idle?: { readonly nod: number; readonly sway: number; readonly rise: number };
+  /** A thing that turns round and round as it goes, radians a second (loot). */
+  readonly spin?: number;
   /** A hit rocks its lean: radians at a full hit, and rocks a second. */
   readonly jolt?: { readonly roll: number; readonly hz: number };
 }
@@ -256,6 +259,8 @@ export const CREATURES = {
   ...WORKSHOP_CREATURES,
   // The Funfair's own crew (`cast.funfair.data.ts`).
   ...FUNFAIR_CREATURES,
+  // The loot of every world (`cast.loot.data.ts`).
+  ...LOOT_CREATURES,
 } satisfies Readonly<Record<string, CreatureKind>>;
 export type CreatureId = keyof typeof CREATURES;
 

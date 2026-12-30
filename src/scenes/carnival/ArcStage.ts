@@ -18,7 +18,7 @@ import { dropAway, swellAway } from './arcMotion';
 import { ArcCreature } from './ArcCreature';
 import { litBoostFor, placeLocks } from './arcLocks';
 import { cageAlpha, cornerShrink } from './hud/cageBadgeRules';
-import { buildCagePictures, cageBoxOf } from './arcPictures';
+import { buildCagePictures, cageBoxOf, turnLayers } from './arcPictures';
 import { ArcWarden } from './ArcWarden';
 import { dropK, drainK, swoopK } from './arcRules';
 import {
@@ -262,6 +262,7 @@ export class ArcStage {
     this._flashMs = Math.max(0, this._flashMs - dt * 1000);
     if (this._flashMs > 0) this._front?.setTint(FLASH_TINT);
     else this._front?.clearTint();
+    turnLayers(this._back, this._front, this._age, this._shake, this._pres);
     const floorY = cageY + hh * 0.4;
     if (this._free) this._creature.celebrate(this._age, this._cx, floorY, m);
     else
@@ -287,14 +288,13 @@ export class ArcStage {
     if (!this._free) {
       const drain = drainK(ms) * (1 - locks * 0.3);
       this._dim.setAlpha(DRAIN_ALPHA * Math.max(0, drain));
+      this._warden.update(this._age, swoopK(ms), cageY - hh * 0.62);
     }
-    if (!this._free) this._warden.update(this._age, swoopK(ms), cageY - hh * 0.62);
     if (this._celebrate > 0) this._celebrate -= dt * 1000;
   }
 
   destroy(): void {
     for (const o of [this._dim, this._back, this._front, ...this._locks]) o?.destroy();
-    this._creature.destroy();
-    this._warden.destroy();
+    for (const o of [this._creature, this._warden]) o.destroy();
   }
 }

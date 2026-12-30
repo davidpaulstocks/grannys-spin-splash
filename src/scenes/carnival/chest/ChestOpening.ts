@@ -18,6 +18,7 @@ import { PURSE_ART } from '../purse/purseArt.data';
 import type { ScenePieces } from '../sceneHosts';
 import { CHEST_LOOK, OPENING } from './chest.data';
 import { BURST_AT_MS, openingBeat, shakeOffset, skipOpening } from './chestRules';
+import { LID_MS, lidSwings, wearLid, wearTurn } from '../../../r3d/props3d/propSeam';
 import type { Pt } from './chestSeam';
 
 /** The closed chest's lid on its canvas: the rows above the band (`PURSE_CHEST_BODY` starts at 113). */
@@ -64,14 +65,16 @@ export class ChestOpening {
     this._chest = s.add.image(at.x, at.y, first).setDepth(d);
     this._base = height / Math.max(1, this._chest.height);
     this._chest.setScale(this._base);
-    this._lid = this._painted
-      ? s.add
-          .image(at.x, at.y, PURSE_ART.chest1.key)
-          .setDepth(d + 1)
-          .setCrop(0, 0, PURSE_ART.chest1.w, LID_ROWS)
-          .setScale(this._base)
-          .setVisible(false)
-      : null;
+    // A modelled chest's lid swings up on its hinge; a painted one's flies off.
+    this._lid =
+      this._painted && !lidSwings(s)
+        ? s.add
+            .image(at.x, at.y, PURSE_ART.chest1.key)
+            .setDepth(d + 1)
+            .setCrop(0, 0, PURSE_ART.chest1.w, LID_ROWS)
+            .setScale(this._base)
+            .setVisible(false)
+        : null;
     this._flash = s.add
       .rectangle(COVER_LEFT, COVER_TOP, COVER_WIDTH, COVER_HEIGHT, COLOUR.cloud, 1)
       .setOrigin(0, 0)
@@ -148,7 +151,8 @@ export class ChestOpening {
     c.setScale(this._base * pump, this._base * (2 - pump));
     // The lid lifts at each throw's peak: light of the launcher's colour leaks out.
     const ajar = this._painted && k > 0.15 && k < 0.55;
-    if (this._painted) c.setTexture(ajar ? PURSE_ART.chest2.key : PURSE_ART.chest1.key);
+    if (this._painted && ajar) c.setTexture(PURSE_ART.chest2.key);
+    else if (this._painted) wearTurn(c, PURSE_ART.chest1.key, 'chest', x / 12);
     const leak = CHEST_LOOK.leak[i] ?? 1;
     this._leak
       .setPosition(this.at.x + x, this.at.y - this.height * 0.25)
@@ -195,6 +199,7 @@ export class ChestOpening {
       .setAlpha(Math.max(0, 1 - k * 1.6))
       .setScale((BAKED_SCALE * this.height * (1.7 + k * 1.4)) / 440)
       .setPosition(this.mouth.x, this.mouth.y);
+    if (this._painted) wearLid(this._chest, PURSE_ART.chest3.key, (this._t - BURST_AT_MS) / LID_MS);
     // The open chest breathes once as it lands back.
     const sq = k < 0.4 ? Math.sin((k / 0.4) * Math.PI) : 0;
     this._chest.setScale(this._base * (1 + 0.08 * sq), this._base * (1 - 0.08 * sq));
