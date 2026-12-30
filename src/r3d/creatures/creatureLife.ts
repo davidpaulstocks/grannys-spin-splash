@@ -5,6 +5,11 @@ import type { Actor } from './castList';
 import { yawFor, type PoseIn } from './creaturePose';
 import { headWant, stepYaw } from '../../scenes/carnival/grounded/heading';
 import { POSE } from './creatures.data';
+import { crowd, lifeOn, probe, styleOf } from './lifeStage';
+import { blankExtra, idleExtra, recoverExtra, type Extra } from './lifeMood';
+import { MOOD } from './lifeMood.data';
+
+let nextId = 0;
 
 export interface Life {
   x: number;
@@ -20,6 +25,11 @@ export interface Life {
   back: number;
   /** 0 to 1, its own: a crowd is never in step. */
   phase: number;
+  /** What the crowd's mood, its species' idle and the settle after a hit add to its pose. */
+  extra: Extra;
+  id: number;
+  hitS: number;
+  lastSquash: number;
 }
 
 export interface Seen {
@@ -46,6 +56,7 @@ export function poseIn(s: Seen, l: Life, aim: Aim | null): PoseIn {
     aim: aim ? { x: aim.aimX - s.x, y: aim.aimY - s.y } : null,
     squash: s.squash,
     flungS: l.flungS,
+    extra: l.extra,
   };
 }
 
@@ -62,6 +73,10 @@ export function newLife(s: Seen, phase: number): Life {
     flungS: 0,
     back,
     phase,
+    extra: blankExtra(),
+    id: nextId++,
+    hitS: 99,
+    lastSquash: 0,
   };
 }
 
@@ -86,7 +101,20 @@ export function live(l: Life, s: Seen, kind: CreatureKind | null, aim: Aim | nul
       l.turn = want - l.yaw;
     }
   }
+  if (lifeOn && dt > 0) mood(l, s, kind, dt);
+  if (dt > 0 && kind && !s.flung) probe.sample(l.id, [l.yaw + l.extra.yaw, l.extra.pitch, l.extra.roll, s.x, s.y]);
   if (Number.isNaN(l.yaw)) l.yaw = 0;
   l.x = s.x;
   l.y = s.y;
+}
+
+/** The crowd's mood, the species' idle and the settle after a hit, into `l.extra`. */
+function mood(l: Life, s: Seen, kind: CreatureKind | null, dt: number): void {
+  const e = crowd.react(s.x, l.phase, l.extra);
+  if (s.flung || !kind) return;
+  l.hitS = s.squash - l.lastSquash > MOOD.hitRise ? 0 : l.hitS + dt;
+  l.lastSquash = s.squash;
+  const still = 1 - Math.min(1, Math.hypot(l.vx, l.vy) / 90);
+  idleExtra(styleOf(kind), l.ageS, l.phase, still, e);
+  recoverExtra(l.hitS, l.vx < 0 ? -1 : 1, e);
 }

@@ -15,6 +15,7 @@ import type { CreatureKind } from '../creatures/cast.data';
 import type { Actor } from '../creatures/castList';
 import type { CreatureView } from '../creatures/CreatureBatch';
 import type { Life } from '../creatures/creatureLife';
+import { probe, watch } from '../creatures/lifeStage';
 import { inkShare, toonUniforms } from '../toon';
 import { isAiming, setModelled } from './aimSeam';
 import { BakedAnim } from './baked/BakedAnim';
@@ -95,6 +96,7 @@ export class RiggedPool {
       if (!spec) continue;
       if (this._assets.want(spec.rig).tpl) cands.push({ key: this._key(a), size: a.size * Math.max(a.sx, a.sy) });
     }
+    watch(actors, this._dt);
     this._chosen = chooseRigged(cands, this._held, this._cap);
     this._held = new Set<number>();
   }
@@ -161,6 +163,7 @@ export class RiggedPool {
     rig: RigId,
     play: { clip: PoseIn['clip']; clipS: number; phase: number },
   ): CreatureView {
+    probe.clip(l.id, play.clip);
     const p = rigPose(
       {
         yaw: clamp(v.yaw * CLIPS.turnBoost, -CLIPS.maxYaw, CLIPS.maxYaw),

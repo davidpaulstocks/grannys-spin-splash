@@ -19,6 +19,14 @@ export interface PoseIn {
   readonly squash: number;
   /** Seconds since it was sent flying (0: it has not been). */
   readonly flungS: number;
+  /** The crowd's mood and the species' idle (V3 life). */
+  readonly extra?: {
+    readonly yaw: number;
+    readonly pitch: number;
+    readonly roll: number;
+    readonly rise: number;
+    readonly swing: number;
+  };
 }
 
 export interface Pose {
@@ -64,16 +72,18 @@ export function poseFor(kind: CreatureKind, p: PoseIn, yaw: number, face: Face =
   const idle = kind.idle ?? { nod: POSE.nod, sway: POSE.sway, rise: POSE.rise };
   const look = p.aim ? POSE.aimPitch * clamp(p.aim.y / POSE.aimAt, -1, 1) : 0;
   const hurry = 1 + POSE.hurry * clamp(Math.hypot(p.vx, p.vy) / 260, 0, 1);
+  const x = p.extra;
   return {
-    yaw,
-    pitch: (own.pitch ?? 0) + look + Math.sin(slow) * idle.nod - p.squash * POSE.hitPitch,
+    yaw: yaw + (x?.yaw ?? 0),
+    pitch: (x?.pitch ?? 0) + (own.pitch ?? 0) + look + Math.sin(slow) * idle.nod - p.squash * POSE.hitPitch,
     roll:
+      (x?.roll ?? 0) +
       (own.roll ?? 0) +
       Math.sin(slow * 0.5 + 1) * idle.sway +
       (kind.jolt ? joltRoll(p.squash, p.ageS, kind.jolt.hz, kind.jolt.roll) : 0),
-    rise: Math.abs(Math.sin(slow * 0.5)) * idle.rise,
+    rise: Math.abs(Math.sin(slow * 0.5)) * idle.rise + (x?.rise ?? 0),
     deep: 1 + p.squash * POSE.hitDeep,
-    swing: (own.raise ?? 0) + Math.sin(beat) * hurry * (1 + p.squash),
+    swing: (x?.swing ?? 0) + (own.raise ?? 0) + Math.sin(beat) * hurry * (1 + p.squash),
   };
 }
 
