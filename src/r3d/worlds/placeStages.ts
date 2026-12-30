@@ -10,6 +10,7 @@ import type { Stage } from '../diorama/dioramaRules';
 import type { StageArt } from '../diorama/stageArt';
 import type { Sparks } from '../look/life/Sparks';
 import type { AirSpec } from './airSpec';
+import { BOWLING_STAGE } from './bowling/bowlingStage';
 import { KITCHEN_STAGE } from './kitchen/kitchenStage';
 import { FUNFAIR_STAGE } from './funfair/funfairStage';
 import { TOY_STAGE } from './toyshop/toyshopStage';
@@ -41,6 +42,7 @@ export const PLACE_STAGES: Readonly<Record<string, PlaceStage>> = {
   toyshop: TOY_STAGE,
   workshop: WORKSHOP_STAGE,
   funfair: FUNFAIR_STAGE,
+  bowling: BOWLING_STAGE,
 };
 
 /** Stands `place` up on the shared data (the Garden's own for a place with no overlay): call before the stage is made. */
