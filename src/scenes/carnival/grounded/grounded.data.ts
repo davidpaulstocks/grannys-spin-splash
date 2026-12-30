@@ -5,11 +5,13 @@
  * four ways of being in the world, and every number of what that means is here.
  */
 
+import { STADIUM_MOTION, STADIUM_SIDEWAYS } from '../worlds/stadium.motion';
+
 /** The kill switch: false and every creature moves and is drawn as it was. `?grounded=0` in a test-link build. */
 export const GROUNDED_ON = true;
 export const GROUNDED_PARAM = 'grounded';
 /** Where it plays (a place joins by its id; it needs the depth stage's lawn there). */
-export const GROUNDED_PLACES: readonly string[] = ['garden', 'kitchen', 'toyshop', 'workshop', 'funfair'];
+export const GROUNDED_PLACES: readonly string[] = ['garden', 'kitchen', 'toyshop', 'workshop', 'funfair', 'stadium'];
 
 /**
  * ground: walks, scuttles or hops along the lawn, its feet on the row it stands on.
@@ -98,6 +100,7 @@ export const CLASS_OF: Readonly<Record<string, MotionClass>> = {
   gang_ff_hen: 'fly',
   gang_ff_toucan: 'fly',
   gang_ff_pin: 'hover',
+  ...STADIUM_MOTION,
   // Fly: wings and buzzing.
   seagull: 'fly',
   pigeon: 'fly',
@@ -280,4 +283,4 @@ export const HEAD = {
 } as const;
 
 /** These go sideways: they face the camera and scuttle. */
-export const SIDEWAYS: readonly string[] = ['crab', 'peg_crab'];
+export const SIDEWAYS: readonly string[] = ['crab', 'peg_crab', ...STADIUM_SIDEWAYS];

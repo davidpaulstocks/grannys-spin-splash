@@ -32,7 +32,7 @@ export const LANDMARKS: Readonly<Record<string, LandmarkRow>> = {
   sea: { kit: 'coral', nx: -0.64, w: 0.3, tint: '#6fb0c4' },
   dino: { kit: 'volcano', nx: 0.62, w: 0.36, tint: '#b08a78' },
   space: { kit: 'rocket', nx: -0.7, w: 0.2, tint: '#8f9ad0' },
-  stadium: { kit: 'pylon', nx: 0.66, w: 0.26, tint: '#98a8bc' },
+  // The Stadium's stage has its own two lamp towers, so its row is left out on purpose.
   antarctica: { kit: 'iceberg', nx: -0.62, w: 0.36, tint: '#a9cce0' },
   desert: { kit: 'pyramid', nx: 0.62, w: 0.34, tint: '#d4a870' },
   speedboat: { kit: 'bridge', nx: -0.6, w: 0.4, tint: '#9fb3c4' },
