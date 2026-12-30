@@ -3,6 +3,8 @@
 import Phaser from 'phaser';
 
 import { BAKED_SCALE, bakeGraphicsRect } from '../../../utils/bake';
+import { bakePlateAs } from '../../../ui/glass/glassPaint';
+import { glassOn } from '../../../ui/glass/glassOn';
 import { COLOUR } from '../../../utils/colour';
 import type { ArcStage } from '../ArcStage';
 import { CAGE_BADGE as B } from './cageBadge.data';
@@ -21,6 +23,7 @@ export class CageBadge {
   private _broken = 0;
 
   constructor(private readonly _scene: Phaser.Scene) {
+    if (glassOn()) bakePlateAs(_scene, PLATE, 'dark', PLATE_W, PLATE_H, B.radius * 2);
     bakeGraphicsRect(_scene, PLATE, PLATE_W / 2 + B.outline, PLATE_H / 2 + B.outline, (g) => {
       g.fillStyle(COLOUR.cloud, 1);
       g.fillRoundedRect(-PLATE_W / 2, -PLATE_H / 2, PLATE_W, PLATE_H, B.radius * 3);

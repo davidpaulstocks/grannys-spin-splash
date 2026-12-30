@@ -11,6 +11,8 @@
 
 import type Phaser from 'phaser';
 
+import { addGlass } from './glass/GlassPlate';
+import { glassOn } from './glass/glassOn';
 import { COLOUR, COLOUR_HEX } from '../utils/colour';
 import { pillRadius } from '../utils/math';
 import { textStyle } from '../utils/typography';
@@ -38,6 +40,24 @@ const RIBBON_PADDING_X = 40;
 const RIBBON_MIN_WIDTH = 220;
 const RIBBON_OUTLINE_PX = 4;
 
+/** Light glass: it carries Ink words, so it is nearly solid. */
+const glassBody = (scene: Phaser.Scene, c: PanelConfig): Phaser.GameObjects.Image =>
+  addGlass(scene, c.x, c.y, c.width, c.height, 'light', PANEL_RADIUS);
+
+/** The panel before glass: Cloud with an Ink outline. */
+function classicPanel(scene: Phaser.Scene, config: PanelConfig): Phaser.GameObjects.Graphics {
+  const left = config.x - config.width / 2;
+  const top = config.y - config.height / 2;
+  const body = scene.add.graphics();
+  body.fillStyle(COLOUR.ink, SHADOW_ALPHA);
+  body.fillRoundedRect(left, top + SHADOW_DROP, config.width, config.height, PANEL_RADIUS);
+  body.fillStyle(COLOUR.cloud, config.alpha ?? 0.97);
+  body.fillRoundedRect(left, top, config.width, config.height, PANEL_RADIUS);
+  body.lineStyle(PANEL_OUTLINE_PX, COLOUR.ink, 1);
+  body.strokeRoundedRect(left, top, config.width, config.height, PANEL_RADIUS);
+  return body;
+}
+
 /**
  * Draws a panel and returns the objects it made, background first, so a
  * caller building a Container can add them before its own content.
@@ -46,16 +66,9 @@ export function createPanel(
   scene: Phaser.Scene,
   config: PanelConfig,
 ): Phaser.GameObjects.GameObject[] {
-  const left = config.x - config.width / 2;
   const top = config.y - config.height / 2;
 
-  const body = scene.add.graphics();
-  body.fillStyle(COLOUR.ink, SHADOW_ALPHA);
-  body.fillRoundedRect(left, top + SHADOW_DROP, config.width, config.height, PANEL_RADIUS);
-  body.fillStyle(COLOUR.cloud, config.alpha ?? 0.97);
-  body.fillRoundedRect(left, top, config.width, config.height, PANEL_RADIUS);
-  body.lineStyle(PANEL_OUTLINE_PX, COLOUR.ink, 1);
-  body.strokeRoundedRect(left, top, config.width, config.height, PANEL_RADIUS);
+  const body = glassOn() ? glassBody(scene, config) : classicPanel(scene, config);
   if (!config.ribbon) return [body];
 
   const label = scene.add

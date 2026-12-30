@@ -18,6 +18,8 @@ import { oneBombNow } from './onebombRules';
 import { recoilSeam } from './recoil';
 import { ReleasePush } from './ReleasePush';
 import { RowShadows } from './RowShadows';
+import { glassOn } from '../../../ui/glass/glassOn';
+import { StreakPill } from '../glasshud/StreakPill';
 import { StreakCount } from './StreakCount';
 import { attachSuper } from '../superbomb/attachSuper';
 
@@ -47,7 +49,7 @@ export function attachOneBomb(scene: Phaser.Scene): void {
   const shadows = new RowShadows(scene);
   const push = new ReleasePush(scene);
   recoilSeam.px = () => push.recoil;
-  const count = new StreakCount(scene, () => p.fire().host.muzzle());
+  const count = new (glassOn() ? StreakPill : StreakCount)(scene, () => p.fire().host.muzzle());
   let peak = 0;
   let shots = 0;
   /** Where the creature a bomb is on its way to was a frame ago. */

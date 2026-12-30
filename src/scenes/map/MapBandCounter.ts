@@ -8,14 +8,14 @@ import Phaser from 'phaser';
 import { bandleaderFor } from '../../entities/bandleader/bandleader.data';
 import { MAP_PLACES } from '../../entities/world/mapPlaces.data';
 import { helperCount } from '../show/helpers/helperRules';
+import { glassOn } from '../../ui/glass/glassOn';
+import { onGlassText, pillBody } from '../../ui/StatPill';
 import { COLOUR, COLOUR_HEX } from '../../utils/colour';
-import { pillRadius } from '../../utils/math';
 import { widthAtHeight } from '../../utils/onDemandArt';
 import { textStyle } from '../../utils/typography';
 import { BAND_PILL_WIDTH } from './mapLayout';
 
 const HEIGHT = 52;
-const OUTLINE = 4;
 const FACE_HEIGHT = 44;
 const FACE_INSET = 30;
 const TEXT_INSET = 28;
@@ -40,17 +40,13 @@ export class MapBandCounter {
     newestId: string | null,
   ) {
     const width = BAND_PILL_WIDTH;
-    const bg = _scene.add.graphics();
-    bg.fillStyle(COLOUR.cloud, 0.96);
-    bg.fillRoundedRect(-width / 2, -HEIGHT / 2, width, HEIGHT, pillRadius(width, HEIGHT));
-    bg.lineStyle(OUTLINE, COLOUR.ink, 1);
-    bg.strokeRoundedRect(-width / 2, -HEIGHT / 2, width, HEIGHT, pillRadius(width, HEIGHT));
+    const bg = pillBody(_scene, width, HEIGHT);
     this._text = _scene.add
       .text(
         TEXT_INSET,
         0,
         this._label(count),
-        textStyle('menuBody', COLOUR_HEX.ink, COLOUR_HEX.cloud),
+        glassOn() ? onGlassText() : textStyle('menuBody', COLOUR_HEX.ink, COLOUR_HEX.cloud),
       )
       .setOrigin(0.5);
     this._helpers = _scene.add

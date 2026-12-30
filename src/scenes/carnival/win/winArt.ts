@@ -3,6 +3,8 @@
 import type Phaser from 'phaser';
 
 import { bakeGraphics, bakeGraphicsRect } from '../../../utils/bake';
+import { bakePlateAs } from '../../../ui/glass/glassPaint';
+import { glassOn } from '../../../ui/glass/glassOn';
 import { COLOUR } from '../../../utils/colour';
 
 export const WIN_ART = {
@@ -39,6 +41,7 @@ function starPoints(r: number): { x: number; y: number }[] {
 export function bakeCard(scene: Phaser.Scene, w: number, h: number): string {
   const key = cardKey(w, h);
   const c = CARD_LOOK;
+  if (glassOn()) return bakePlateAs(scene, key, 'card', w + c.rim * 2, h + c.rim * 2, c.radius);
   const hw = w / 2 + c.rim;
   const hh = h / 2 + c.rim;
   bakeGraphicsRect(scene, key, hw + c.outline + c.shadow, hh + c.outline + c.shadow, (g) => {
@@ -67,6 +70,7 @@ export function bakeCard(scene: Phaser.Scene, w: number, h: number): string {
 /** Bakes the band pip's plate, `w` by `h` (idempotent): a paper pill with an ink edge and a soft shadow. */
 export function bakePill(scene: Phaser.Scene, w: number, h: number): string {
   const key = pillKey(w, h);
+  if (glassOn()) return bakePlateAs(scene, key, 'card', w, h, h / 2);
   const c = CARD_LOOK;
   const hw = w / 2;
   const hh = h / 2;

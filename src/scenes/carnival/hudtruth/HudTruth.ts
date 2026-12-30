@@ -9,6 +9,8 @@ import { hudLean } from '../hud/hudLeanState';
 import { barShare } from '../level/levelRules';
 import { levelEarned, levelNow, levelXp } from '../level/levelState';
 import type { ScenePieces } from '../sceneHosts';
+import { LivesPlate } from '../glasshud/LivesPlate';
+import { glassOn } from '../../../ui/glass/glassOn';
 import { LeanGold } from './LeanGold';
 import { LevelRing } from './LevelRing';
 import { LEAN_GOLD_ON, LEAN_GOLD_PARAM, LEVEL_RING_ON, LEVEL_RING_PARAM } from './hudtruth.data';
@@ -22,7 +24,7 @@ export interface TruthView {
 }
 
 export class HudTruth {
-  private readonly _gold: LeanGold | null;
+  private readonly _gold: LeanGold | LivesPlate | null;
   private readonly _ring: LevelRing | null;
 
   constructor(
@@ -30,7 +32,8 @@ export class HudTruth {
     private readonly _muzzle: () => { x: number; y: number },
   ) {
     const lean = hudLean();
-    this._gold = lean && featureOn(LEAN_GOLD_PARAM, LEAN_GOLD_ON) ? new LeanGold(_p.scene) : null;
+    const Gold = glassOn() ? LivesPlate : LeanGold;
+    this._gold = lean && featureOn(LEAN_GOLD_PARAM, LEAN_GOLD_ON) ? new Gold(_p.scene) : null;
     this._ring =
       lean && featureOn(LEVEL_RING_PARAM, LEVEL_RING_ON) ? new LevelRing(_p.scene) : null;
   }

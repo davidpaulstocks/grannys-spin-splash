@@ -13,6 +13,7 @@ import { waterSound } from '../../audio/WaterSound';
 import * as poki from '../../poki';
 import { adIsRunning } from '../../systems/AdManager';
 import { watchAwayPause } from '../../systems/awayPause';
+import { frostWaiting, takeFrost } from '../../ui/glass/frost';
 import { PAUSE_FADE_MS } from '../concert/concertPlay.data';
 import { BAND_ON } from './band/band.data';
 
@@ -21,18 +22,20 @@ const SCENE_KEY = 'CarnivalScene';
 
 /** Pauses `scene` now (a no-op when it is paused already, or an ad is running). */
 export function pauseCarnival(scene: Phaser.Scene): void {
-  if (scene.scene.isPaused() || adIsRunning()) return;
+  if (scene.scene.isPaused() || frostWaiting() || adIsRunning()) return;
   const wasLive = poki.isGameplayRunning();
   poki.gameplayStop();
   waterSound.setFiring(false);
   audioBus.fadeOut(PAUSE_FADE_MS);
   audioOrchestra.stop();
-  scene.scene.pause();
-  scene.scene.launch('PauseScene', {
-    gameplayLive: wasLive,
-    sceneKey: SCENE_KEY,
-    menus: false,
-    band: BAND_ON,
+  takeFrost(scene, () => {
+    scene.scene.pause();
+    scene.scene.launch('PauseScene', {
+      gameplayLive: wasLive,
+      sceneKey: SCENE_KEY,
+      menus: false,
+      band: BAND_ON,
+    });
   });
 }
 

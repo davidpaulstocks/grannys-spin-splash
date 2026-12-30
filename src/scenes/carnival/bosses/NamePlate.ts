@@ -6,6 +6,9 @@
 
 import type Phaser from 'phaser';
 
+import { bakePlate } from '../../../ui/glass/glassPaint';
+import { glassOn } from '../../../ui/glass/glassOn';
+import { BAKED_SCALE } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
 import { textStyle } from '../../../utils/typography';
 import { ART } from '../carnivalArt';
@@ -31,6 +34,11 @@ export class NamePlate {
       .setVisible(false);
     this._w = this._text.width + PAD_X * 2;
     this._h = this._text.height + PAD_Y * 2;
+    if (glassOn()) {
+      const key = bakePlate(scene, 'dark', this._w, this._h, this._h / 2);
+      this._back = scene.add.image(0, 0, key).setDepth(depth).setVisible(false);
+      return;
+    }
     this._back = scene.add
       .image(0, 0, ART.dim)
       .setTint(COLOUR.ink)
@@ -47,10 +55,9 @@ export class NamePlate {
     const y = Math.min(atY, playBottom() - this._h / 2 - EDGE_PX);
     const half = this._w / 2 + EDGE_PX;
     const cx = Math.min(right - half, Math.max(left + half, x));
-    this._back
-      .setPosition(cx, y)
-      .setDisplaySize(this._w * k, this._h * k)
-      .setAlpha(PLATE_ALPHA * k);
+    this._back.setPosition(cx, y).setAlpha((glassOn() ? 1 : PLATE_ALPHA) * k);
+    if (glassOn()) this._back.setScale(BAKED_SCALE * k);
+    else this._back.setDisplaySize(this._w * k, this._h * k);
     this._text.setPosition(cx, y).setScale(k).setAlpha(k);
   }
 

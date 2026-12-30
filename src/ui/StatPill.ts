@@ -6,6 +6,8 @@
 
 import Phaser from 'phaser';
 
+import { addGlass } from './glass/GlassPlate';
+import { glassOn } from './glass/glassOn';
 import { COLOUR, COLOUR_HEX, shade } from '../utils/colour';
 import { pillRadius } from '../utils/math';
 import { formatCount } from '../utils/formatCount';
@@ -32,6 +34,26 @@ export interface StatPill {
   setValue(value: number | string): void;
 }
 
+/** Words on a dark glass pill: Cloud, a size up. */
+export const onGlassText = (): Phaser.Types.GameObjects.Text.TextStyle =>
+  textStyle('menuBody', COLOUR_HEX.cloud, COLOUR_HEX.cloud);
+
+/** A pill's body: dark glass, or Cloud with an Ink outline when glass is off. */
+export function pillBody(
+  scene: Phaser.Scene,
+  width: number,
+  height: number,
+): Phaser.GameObjects.Image | Phaser.GameObjects.Graphics {
+  const radius = pillRadius(width, height);
+  if (glassOn()) return addGlass(scene, 0, 0, width, height, 'dark', radius);
+  const bg = scene.add.graphics();
+  bg.fillStyle(COLOUR.cloud, 0.96);
+  bg.fillRoundedRect(-width / 2, -height / 2, width, height, radius);
+  bg.lineStyle(4, COLOUR.ink, 1);
+  bg.strokeRoundedRect(-width / 2, -height / 2, width, height, radius);
+  return bg;
+}
+
 /** Builds a pill centred on (x, y). `value` may be a string for "17 / 24"-style readouts. */
 export function createStatPill(
   scene: Phaser.Scene,
@@ -41,12 +63,8 @@ export function createStatPill(
   value: number | string,
   width = PILL_WIDTH,
 ): StatPill {
-  const radius = pillRadius(width, PILL_HEIGHT);
-  const bg = scene.add.graphics();
-  bg.fillStyle(COLOUR.cloud, 0.96);
-  bg.fillRoundedRect(-width / 2, -PILL_HEIGHT / 2, width, PILL_HEIGHT, radius);
-  bg.lineStyle(4, COLOUR.ink, 1);
-  bg.strokeRoundedRect(-width / 2, -PILL_HEIGHT / 2, width, PILL_HEIGHT, radius);
+  const glass = glassOn();
+  const bg = pillBody(scene, width, PILL_HEIGHT);
 
   const icon = scene.add.graphics({ x: -width / 2 + ICON_INSET, y: 0 });
   if (kind === 'coins') {
@@ -62,7 +80,7 @@ export function createStatPill(
       -width / 2 + TEXT_INSET,
       0,
       display(value),
-      textStyle('bodyL', COLOUR_HEX.ink, COLOUR_HEX.cloud),
+      glass ? onGlassText() : textStyle('bodyL', COLOUR_HEX.ink, COLOUR_HEX.cloud),
     )
     .setOrigin(0, 0.5);
 
