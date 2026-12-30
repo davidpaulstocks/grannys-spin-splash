@@ -4,6 +4,9 @@ import type Phaser from 'phaser';
 
 import { BAKED_SCALE, bakeGraphics } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
+import { STREAK_BOMB } from '../hitfeel/streakLook.data';
+import { chainFeelOn } from '../hitfeel/streakRules';
+import { linkColour } from '../juice/juiceRules';
 import { ONE_HALO } from './onebomb.data';
 
 const KEY = 'onebomb-halo';
@@ -21,15 +24,17 @@ export class BombHalo {
     this._img = scene.add.image(0, 0, KEY).setDepth(ONE_HALO.depth).setVisible(false);
   }
 
-  /** Under a bomb drawn at `of` with radius `r`, `p` of the way there. */
-  show(of: Phaser.GameObjects.Image, r: number, p: number): void {
+  /** Under a bomb drawn at `of` with radius `r`, `p` of the way there; from a `chain` of five it glows in the link's colour. */
+  show(of: Phaser.GameObjects.Image, r: number, p: number, chain = 0): void {
     const H = ONE_HALO;
+    const hot = chainFeelOn() && chain >= STREAK_BOMB.glowFrom;
     const k = Math.max(0, Math.min(1, (p - H.inFrom) / (H.inTo - H.inFrom)));
     this._img
       .setVisible(of.visible && k > 0)
       .setPosition(of.x, of.y)
       .setAlpha(H.alpha * k)
-      .setScale(((r * H.radii) / H.bakePx) * BAKED_SCALE);
+      .setTint(hot ? linkColour(chain) : 0xffffff)
+      .setScale(((r * (hot ? STREAK_BOMB.glowRadii : H.radii)) / H.bakePx) * BAKED_SCALE);
   }
 
   hide(): void {

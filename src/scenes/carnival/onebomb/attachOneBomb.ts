@@ -71,7 +71,7 @@ export function attachOneBomb(scene: Phaser.Scene): void {
       const c = live?.flights.get(b)?.chase;
       aimedY = p.field().list.find((t) => t.id === c?.id)?.y ?? NaN;
       const way = c ? c.flown / Math.max(1, live?.flights.get(b)?.meet ?? 1) : 0;
-      halo.show(b.img, drawRadius(b.size) * (live?.scale(b) ?? 1), way);
+      halo.show(b.img, drawRadius(b.size) * (live?.scale(b) ?? 1), way, p.combo.chain);
     }
     peak = Math.max(peak, up);
     if (up === 0) halo.hide();
@@ -94,5 +94,11 @@ export function attachOneBomb(scene: Phaser.Scene): void {
     oneRow.place = null;
     recoilSeam.px = null;
   });
-  setDebugHook('__onebomb', () => ({ peak, airMs: airMs(), chain: p.combo.chain, down }));
+  setDebugHook('__onebomb', () => ({
+    peak,
+    airMs: airMs(),
+    chain: p.combo.chain,
+    down,
+    count: count.at,
+  }));
 }
