@@ -289,6 +289,15 @@ Same route K, same licence and tools; `rigkit.py` gained `key`, `cycle`, `once` 
 | gnome_rig.glb | `tools/r3d/rig/gnome_rig.py, a_biped.py`, kit `rigkit.py` | 1354 | 7 | 43668 | 61b127fd55e04972 |
 | sergeant.glb | `tools/r3d/rig/sergeant.py, a_biped.py`, kit `rigkit.py` | 1616 | 7 | 45300 | 5745b906a45beebd |
 
+### Two villains' skeletons: Toy Shop and Funfair (2026-12-30, branch `boss3db`, docs/BOSS3D_B_2026-12-30.md)
+
+Same route K, same licence and tools: every vertex, bone and key is written by our own scripts and run through Blender 5.2; no AI-generated 3D, no AI image output, no texture, no download. The painted pictures (`visitor_jack_*`, `visitor_grimm_*`) were looked at as the design and are not in the files. Built by `node tools/r3d/rig/build-boss-b.mjs`; clips `idle`, `attack`, `throw`, `hit`, `dizzy`, `defeat`, `gloat`.
+
+| asset | script | triangles | bones | bytes | sha256 (first 16) |
+|---|---|---|---|---|---|
+| jack_rig.glb | `tools/r3d/rig/jack_rig.py, bosskit_b.py`, kit `rigkit.py` | 5194 | 22 | 133152 | ca9d7ff770bae0b2 |
+| grimm_rig.glb | `tools/r3d/rig/grimm_rig.py, bosskit_b.py`, kit `rigkit.py` | 5174 | 20 | 119332 | 734a4d056a8fb3eb |
+
 ## Environment life, V5 (2026-12-30, branch `v5env`)
 
 No file was added and nothing was fetched. The 25 landmark silhouettes (`src/r3d/look/life/env/landmarkKits1.ts`, `landmarkKits2.ts`, `landmarkSpin.ts`) and the balloon and bird drifters (`envArt.ts`) are drawn in code on 2D canvases at run time and baked once into textures. Licence: ours; procedural only; no AI image output, no model, no download.

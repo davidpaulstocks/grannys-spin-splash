@@ -1,11 +1,11 @@
 /**
  * How a boss shows it is being hurt, and where to hit it: a glowing weak point, a swing on the line that
- * every body hit kicks, wet sag by health stage, drips and a flung peg per stage (the one health bar is the HUD's).
- * Pure looks over a CarnivalTarget (it never decides damage).
+ * every body hit kicks, wet sag by health stage, drips and a flung peg per stage (the one health bar is the HUD's). It never decides damage.
  */
 
 import Phaser from 'phaser';
 
+import { laughLeft } from '../../r3d/bossrig/bossSeam';
 import { BAKED_SCALE } from '../../utils/bake';
 import { COLOUR } from '../../utils/colour';
 import { ART } from './carnivalArt';
@@ -133,7 +133,7 @@ export class BossDamage {
     this.pace.step(this._age * 1000, on);
     this._share = clamp01(share);
     this._hurtMs = Math.max(0, this._hurtMs - dt * 1000);
-    this._laughMs = Math.max(0, this._laughMs - dt * 1000);
+    this._laughMs = laughLeft(this._t, this._laughMs, dt * 1000);
     this._menaceMs = Math.max(0, this._menaceMs - dt * 1000);
     this._swingV += (-BOSS_LOOK.swingK * this._swing - BOSS_LOOK.swingDamp * this._swingV) * dt;
     this._swing += this._swingV * dt;
