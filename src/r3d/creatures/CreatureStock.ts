@@ -89,6 +89,16 @@ export class CreatureStock {
     return !this._done || this._waiting.some(([w]) => w === id);
   }
 
+  /** Whether `a` is to have a body that is still on its way. */
+  coming(a: Actor): boolean {
+    return a.body ? this.pending(a.body.id) : !!this.rigs?.arriving(a);
+  }
+
+  /** Whether this model stands here, or is on its way. */
+  has(id: CreatureId): boolean {
+    return this.batches.has(id) || this.pending(id);
+  }
+
   /** Ms since the stock was made. */
   get ageMs(): number {
     return performance.now() - this._born;

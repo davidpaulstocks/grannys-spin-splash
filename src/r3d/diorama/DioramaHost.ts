@@ -134,7 +134,6 @@ export class DioramaHost {
     this._watch();
   }
 
-  /** The place this scene plays in. */
   private get _place(): string {
     return this._in._placeId ?? DIORAMA_PLACE;
   }
@@ -154,6 +153,7 @@ export class DioramaHost {
       () => this._in._field,
       () => this._covers?.pictures ?? [],
       () => void layer.warm(),
+      this._place,
     );
   }
 

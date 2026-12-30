@@ -1,4 +1,4 @@
-/** The creature that hits the glass: its own painted picture flies at the eye, flattens, slides down with a squeak and drops off; a wet smear is wiped after it. One picture and one smear, on the glass, over the play. */
+/** The creature that hits the glass: the still taken from its 3D model (its painting where it has none) flies at the eye, flattens, slides down with a squeak and drops off; a wet smear is wiped after it. One picture and one smear, on the glass, over the play. */
 
 import type Phaser from 'phaser';
 
@@ -15,6 +15,8 @@ const mix = (a: number, b: number, k: number): number => a + (b - a) * k;
 
 export interface GlassFrom {
   readonly key: string;
+  /** The part of it to show (a still taken from its model); the whole picture without. */
+  readonly frame?: string;
   readonly flip: boolean;
   readonly x: number;
   readonly y: number;
@@ -62,7 +64,7 @@ export class ScreenSplat {
     this._x = Math.max(view.left + side, Math.min(view.right - side, from.x));
     this._y = mix(area.top, area.bottom, GLASS.downAt);
     this._tilt = (Math.random() - 0.5) * 2 * GLASS.tilt;
-    this._body.setTexture(from.key).setFlipX(from.flip).setAlpha(1).setVisible(false);
+    this._body.setTexture(from.key, from.frame).setFlipX(from.flip).setAlpha(1).setVisible(false);
     // Cut to its own whole frame: the stage swaps an uncut picture of a creature for a portrait it bakes from
     // the model when first asked, which would change the creature half way down the glass.
     this._body.setCrop(0, 0, this._body.width, this._body.height);

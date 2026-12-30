@@ -13,6 +13,7 @@ import { COVER_DEPTH } from '../diorama/occluder.data';
 import { FIELD_DEPTH, FLOCK_DEPTH, LIFTED_DEPTH } from './creatures.data';
 import type { Seen } from './creatureLife';
 import { bodyOf, type Body } from './pictures';
+import type { Wear } from './portraits/Worn';
 import { canLay } from './StickerQuads';
 
 export type Img = Phaser.GameObjects.Image;
@@ -39,6 +40,8 @@ export interface Gathered {
   readonly glows: Img[];
   /** Pictures of a creature drawn above the field, wherever they are. */
   readonly above: { img: Img; body: Body }[];
+  /** Pictures of a skeleton's creature that nothing on the stage stands for: they wear its still. */
+  readonly flat: { img: Img; wear: Wear }[];
 }
 
 function ofField(t: CarnivalTarget, field: TargetField): Actor | null {
@@ -83,8 +86,12 @@ function loose(img: Img, body: Body): Actor {
 }
 
 /** Reads the scene as it is now. */
-export function gather(scene: Phaser.Scene, field: TargetField | undefined): Gathered {
-  const out: Gathered = { actors: [], halos: [], glows: [], above: [] };
+export function gather(
+  scene: Phaser.Scene,
+  field: TargetField | undefined,
+  wearOf: (key: string) => Wear | null = () => null,
+): Gathered {
+  const out: Gathered = { actors: [], halos: [], glows: [], above: [], flat: [] };
   const taken = new Set<Img>();
   for (const t of field?.list ?? []) {
     taken.add(t.image);
@@ -110,8 +117,14 @@ export function gather(scene: Phaser.Scene, field: TargetField | undefined): Gat
         out.glows.push(o);
       return;
     }
+    if (taken.has(o) || o.tintFill || o.isCropped) return;
+    const wear = wearOf(o.texture.key);
+    if (wear) {
+      out.flat.push({ img: o, wear });
+      return;
+    }
     const body = bodyOf(o.texture.key);
-    if (!body || taken.has(o) || o.tintFill || o.isCropped) return;
+    if (!body) return;
     const flock = body.id === 'crow_dive' || body.id === 'crow_cage';
     if (!inside && !body.gold && o.depth <= (flock ? FLOCK_DEPTH : LIFTED_DEPTH))
       out.actors.push(loose(o, body));

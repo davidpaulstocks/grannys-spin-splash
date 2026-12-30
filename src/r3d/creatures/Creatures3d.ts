@@ -27,8 +27,12 @@ import type { CreatureStock } from './CreatureStock';
 import { easeCrowd, inkFor, type Eased } from './crowd';
 import { holdsBack } from './holdRules';
 import { portraitFrame } from './portraitRules';
-import { Portraits, Worn } from './Portraits';
+import { Portraits, turnOf } from './Portraits';
+import { STILL } from './portraits/portraits.data';
+import { Stills } from './portraits/Stills';
+import { Worn, type Wear } from './portraits/Worn';
 import { StickerQuads } from './StickerQuads';
+import { dyed, lightOf, shaded } from './tints';
 import { isAiming } from '../rigged/aimSeam';
 
 interface Eye {
@@ -41,24 +45,8 @@ interface Slot {
   readonly k: number;
 }
 
-/** `tint` taken only in part. */
-const dyed = (tint: Rgb, share = 1): Rgb =>
-  share === 1
-    ? tint
-    : [1 + (tint[0] - 1) * share, 1 + (tint[1] - 1) * share, 1 + (tint[2] - 1) * share];
-
-/** A sticker's tint (0xRRGGBB as seen) as the light it lets through. */
-const lightOf = (hex: number): Rgb => {
-  const [r, g, b] = [hex >> 16, hex >> 8, hex].map((v) => ((v & 255) / 255) ** 2.2);
-  return [r ?? 1, g ?? 1, b ?? 1];
-};
-const shaded = (c: Rgb, crowd: number): Rgb => {
-  const [r, g, b] = CROWD.shade.map((s) => 1 + (s - 1) * crowd);
-  return [c[0] * (r ?? 1), c[1] * (g ?? 1), c[2] * (b ?? 1)];
-};
-
 export class Creatures3d {
-  /** How many models were drawn last frame, and how many pictures were laid among them (the test hook reads them). */
+  /** Models drawn last frame, and pictures laid among them (the test hook). */
   shown = 0;
   laid = 0;
   /** A villain (the boss, or the scarecrow of the opening) is in view: the stage does not give the models up under him. */
@@ -67,8 +55,9 @@ export class Creatures3d {
   private _born = 0;
   private readonly _quads: StickerQuads;
   private readonly _portraits: Portraits;
+  private readonly _stills: Stills;
   private readonly _worn = new Worn();
-  private _above: { img: Img; key: string; turn: number }[] = [];
+  private _above: { img: Img; wear: Wear }[] = [];
   /** The pictures drawn on the stage instead, and those of them put out of this drawing. */
   private readonly _mine: Img[] = [];
   private readonly _out: Img[] = [];
@@ -83,9 +72,11 @@ export class Creatures3d {
     private readonly _covers: () => readonly Img[],
     /** Called when a new body has been stood up: its shaders are made before it is wanted. */
     private readonly _onBody: () => void,
+    place: string,
   ) {
     this._quads = new StickerQuads(stage);
     this._portraits = new Portraits(_game, gl, (id) => _stock.shapes.get(id));
+    this._stills = new Stills(_game, gl, _stock, place);
     const e = Phaser.Scenes.Events;
     _game.events.on(e.PRE_RENDER, this._hide, this);
     _game.events.on(e.RENDER, this._unhide, this);
@@ -98,7 +89,7 @@ export class Creatures3d {
     const { batches } = this._stock;
     this._mine.length = 0;
     this.shown = this.laid = 0;
-    const { actors, halos, glows, above } = gather(this._game, this._field());
+    const { actors, halos, glows, above, flat } = gather(this._game, this._field(), (k) => this._stills.wearOf(k));
     this.villain = actors.some((a) => a.target?.isBoss || a.body?.id.startsWith('crow_bar'));
     const ink = inkFor(actors.length, this._sharp);
     for (const b of batches.values()) b.begin(view, ink * (b.kind.ink ?? 1));
@@ -128,10 +119,12 @@ export class Creatures3d {
     this._stock.rigs?.end();
     this._quads.end();
     this._portraits.step();
+    this._stills.step(actors);
     this._above = above.flatMap(({ img, body }, i) => {
       const key = this._portraits.keyFor(body);
-      return key ? [{ img, key, turn: portraitFrame(this._ms, i * 0.27) }] : [];
+      return key ? [{ img, wear: turnOf(key, portraitFrame(this._ms, i * 0.27)) }] : [];
     });
+    this._above.push(...flat);
   }
 
   private _batchOf(a: Actor): CreatureBatch | undefined {
@@ -187,23 +180,26 @@ export class Creatures3d {
     grow: number,
     shade?: Rgb,
     lean = 0,
+    still: Phaser.Textures.Frame | null = null,
   ) {
     const [px, py] = [x - MID.x, MID.y - y];
     // The stage's lit copy of the picture, when there is one.
     const lit = `${img.texture.key}__vol`;
-    const frame = this._game.textures.exists(lit) ? this._game.textures.getFrame(lit) : img.frame;
+    const own = this._game.textures.exists(lit) ? this._game.textures.getFrame(lit) : img.frame;
+    // A still is a square with room round it; the model fills its picture's longest side.
+    const box = still ? Math.max(img.width, img.height) * STILL.room : 0;
     this._quads.lay(
       img,
       {
         x: eye.x + (px - eye.x) * slot.k,
         y: eye.y + (py - eye.y) * slot.k,
         z: slot.z,
-        wide: img.displayWidth * grow * slot.k,
-        tall: img.displayHeight * grow * slot.k,
+        wide: (still ? box * Math.abs(img.scaleX) : img.displayWidth) * grow * slot.k,
+        tall: (still ? box * Math.abs(img.scaleY) : img.displayHeight) * grow * slot.k,
         rotation: img.rotation + lean,
         ...(shade && { shade }),
       },
-      frame,
+      still ?? own,
     );
     this.laid++;
   }
@@ -247,14 +243,14 @@ export class Creatures3d {
     };
     const drawn = (this._stock.rigs?.put(a, l, v) ?? false) || (b?.add(v) ?? false);
     if (drawn) this.shown++;
-    return drawn || (!b && this._sticker(a, l, e, eye, slot, look.lift, rock));
+    return drawn || (!b && (this._held(a) || this._sticker(a, l, e, eye, slot, look.lift, rock)));
   }
 
-  /** Whose model is on its way: no sticker meanwhile, so nobody shows twice. */
+  /** Whose body is on its way: no sticker meanwhile. */
   private _held = (a: Actor): boolean =>
-    !!a.body && holdsBack(true, this._stock.pending(a.body.id), this._stock.ageMs);
+    holdsBack(true, this._stock.coming(a), this._stock.ageMs);
 
-  /** A creature with no model: its own picture, laid on the stage at its own depth. */
+  /** One the stage draws no body for, laid at its own depth: its model's still when it has a model, or its own picture. */
   private _sticker(
     a: Actor,
     l: Life,
@@ -268,7 +264,8 @@ export class Creatures3d {
     const shy = (1 - (1 - POSE.behind) * l.back) * (1 - CROWD.smaller * e.crowd);
     const grow = (a.size / a.target.size) * shy;
     const shade = flashed(a.target, shaded([1, 1, 1], e.crowd));
-    this._lay(a.img, eye, slot, a.x + e.dx, a.y + e.dy - lift, grow, shade, rock);
+    const still = this._stills.frameOf(a);
+    this._lay(a.img, eye, slot, a.x + e.dx, a.y + e.dy - lift, grow, shade, rock, still);
     return true;
   }
 
@@ -278,7 +275,7 @@ export class Creatures3d {
       img.setVisible(false);
       this._out.push(img);
     }
-    for (const { img, key, turn } of this._above) if (img.active) this._worn.put(img, key, turn);
+    for (const { img, wear } of this._above) if (img.active) this._worn.put(img, wear);
   }
 
   private _unhide(): void {
@@ -295,6 +292,7 @@ export class Creatures3d {
     this._mine.length = this._above.length = 0;
     this._quads.destroy();
     this._portraits.destroy();
+    this._stills.destroy();
     this._stock.destroy();
   }
 }
