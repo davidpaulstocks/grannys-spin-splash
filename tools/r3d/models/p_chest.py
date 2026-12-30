@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from prop import *  # noqa: E402,F403
 
 WOOD, WOOD_LT, WOOD_DK, LINING = '#7e4a33~wood', '#8d563c~wood', '#573021~wood', '#9c2c38'
-BAND, BAND_LT, COIN, COIN_DK, HOLE = '#bf9446~gold', '#d2aa5c~gold', '#ddb558~gold', '#b58a3c~gold', '#1f2138'
+BAND, BAND_LT, COIN, COIN_DK, HOLE = '#ba9850~gold', '#ccae66~gold', '#d8b75e~gold', '#ae8e46~gold', '#1f2138'
 CX, W, D = 160, 88, 56
 TOP, FOOT = 118, 206
 m = Prop('chest', 320, 243, 320).part('body')

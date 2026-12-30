@@ -5,7 +5,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from prop import *  # noqa: E402,F403
 
-GOLD_B, FIELD, RIM, DEEP, SHACKLE = '#cfa04a~gold', '#b98c3c~gold', '#dfba68~gold', '#54341c', '#d0a24c~gold'
+GOLD_B, FIELD, RIM, DEEP, SHACKLE = '#c4a052~gold', '#ab8a42~gold', '#d6bc74~gold', '#4c3320', '#c6a354~gold'
 CX = 120
 m = Prop('padlock', 240, 320, 320).limb('shackle', 52, 128, -30)
 m.tube(spline([(52, 158, -30, 15), (52, 100, -30, 15), (54, 62, -30, 15), (80, 27, -30, 15), (120, 17, -30, 15),
