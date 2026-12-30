@@ -4,7 +4,7 @@
  * last one sends it off the stage. One-hit targets pass straight through. Rules in `soakRules.ts`.
  */
 
-import { LOW_POWER } from '../../../config';
+import { lowFeel } from '../../../systems/feelTier';
 import { splashDamage } from '../skill/skillHits';
 import { view } from '../../../utils/view';
 import type { HitCtx } from '../CarnivalHits';
@@ -91,7 +91,7 @@ const plans = new WeakMap<CarnivalTarget, SendOff>();
 export function sendOff(c: HitCtx, t: CarnivalTarget): Reaction | null {
   const n = total(t);
   if (n < 2 || t.def.kind === 'singer') return null;
-  const s = sendOffFor(n, t.size, t.def.kind, t.def.behaviour, LOW_POWER);
+  const s = sendOffFor(n, t.size, t.def.kind, t.def.behaviour, lowFeel());
   plans.set(t, s);
   const soak = c.fx.impact.soak;
   soak.wet(t, 1);

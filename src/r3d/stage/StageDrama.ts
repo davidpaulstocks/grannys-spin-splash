@@ -2,7 +2,7 @@
 
 import type Phaser from 'phaser';
 
-import { LOW_POWER } from '../../config';
+import { lowFeel } from '../../systems/feelTier';
 import { setDebugHook } from '../../utils/debugHook';
 import type { TargetField } from '../../scenes/carnival/TargetField';
 import { dollyNow } from '../CamRig';
@@ -76,7 +76,7 @@ export class StageDrama {
     const phase = this._boss(me, dtMs);
     const out = stepDrama(
       this._s,
-      { charge, base, phase, bossAgeS: this._bossAgeS, shake: !LOW_POWER },
+      { charge, base, phase, bossAgeS: this._bossAgeS, shake: !lowFeel() },
       dtMs,
     );
     if (this.hold) return capDrama(base, this.hold);
@@ -106,7 +106,7 @@ export class StageDrama {
         aiming: charge > 0.05,
         gloat: isGloating() || this._forced === 'gloat',
         win: (me._freed?.active ?? false) || this._forced === 'win',
-        low: LOW_POWER,
+        low: lowFeel(),
       },
       dtMs,
       this._side,

@@ -10,7 +10,7 @@ import {
   type Scene,
 } from 'three';
 
-import { LOW_POWER } from '../../config';
+import { lowFeel } from '../../systems/feelTier';
 import { spanAt, type P3 } from '../project';
 import { BOMB, DROPS, TOON } from '../r3d.data';
 import { STREAK } from '../stage/shot.data';
@@ -33,7 +33,7 @@ export class Bomb3d {
   private readonly _drops: InstancedMesh;
   private readonly _streaks: SpeedStreaks;
   private readonly _bits: Drop[] = [];
-  private readonly _max = LOW_POWER ? DROPS.maxLow : DROPS.max;
+  private readonly _max = lowFeel() ? DROPS.maxLow : DROPS.max;
   private readonly _m = new Matrix4();
   private readonly _q = new Quaternion();
   private readonly _at = new Vector3();
@@ -52,7 +52,7 @@ export class Bomb3d {
     );
     this._ink = new InstancedMesh(g, outlineMaterial(this._uni, { ink: false }), BOMB.max);
     this._drops = new InstancedMesh(drop, toonMaterial(this._uni, { colour: 0xffffff }), this._max);
-    this._streaks = new SpeedStreaks(_scene, BOMB.max, LOW_POWER);
+    this._streaks = new SpeedStreaks(_scene, BOMB.max, lowFeel());
     for (const m of [this._balls, this._ink, this._drops]) {
       m.setColorAt(0, this._colour);
       m.frustumCulled = false;
@@ -73,7 +73,7 @@ export class Bomb3d {
     this._at.set(at.x, at.y, at.z);
     const len = this._streaks.add(at, r, dir, tint);
     // A fast bomb is smeared a little longer than its shape (skipped on a weak device).
-    if (len > 0 && !LOW_POWER) along *= 1 + STREAK.smear * Math.min(1, len / STREAK.maxLen);
+    if (len > 0 && !lowFeel()) along *= 1 + STREAK.smear * Math.min(1, len / STREAK.maxLen);
     this._dir.set(dir.x, dir.y, dir.z);
     if (this._dir.lengthSq() < 1e-6) this._dir.copy(UP);
     this._q.setFromUnitVectors(UP, this._dir.normalize());

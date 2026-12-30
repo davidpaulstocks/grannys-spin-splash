@@ -1,7 +1,7 @@
 /** The show that starts a dramatic exit at the target's spot: pieces, rings, a whoosh or a ping. Pooled effects only; lighter on a slow phone. */
 
 import { waterSound } from '../../../audio/WaterSound';
-import { LOW_POWER } from '../../../config';
+import { lowFeel } from '../../../systems/feelTier';
 import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
 import type { CarnivalFx } from '../CarnivalFx';
@@ -26,7 +26,7 @@ export function showExit(
   dx: number,
   dy: number,
 ): void {
-  const half = (n: number): number => (LOW_POWER ? Math.ceil(n / 2) : n);
+  const half = (n: number): number => (lowFeel() ? Math.ceil(n / 2) : n);
   if (exit === 'burst') {
     fx.splash(x, y, half(BURST_DROPS), 1.5, IMPACT_TINT);
     fx.confetti(x, y, half(BURST_PIECES));

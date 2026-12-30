@@ -4,7 +4,7 @@
  * "skin" thud that was here could not be heard on a laptop's or a phone's speaker.
  */
 
-import { LOW_POWER } from '../../../config';
+import { lowFeel } from '../../../systems/feelTier';
 import { COLOUR } from '../../../utils/colour';
 import type { CarnivalFx } from '../CarnivalFx';
 import { CHAIN_POP_FROM, CHAIN_POP_BIG_FROM, IMPACT_TINT } from './impact.data';
@@ -35,5 +35,5 @@ export function showImpact(
       chain >= CHAIN_POP_BIG_FROM ? CHAIN_BIG_COLOUR : CHAIN_COLOUR,
       chain >= CHAIN_POP_BIG_FROM,
     );
-  return hitStopMs(strength, LOW_POWER);
+  return hitStopMs(strength, lowFeel());
 }

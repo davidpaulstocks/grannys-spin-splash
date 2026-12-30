@@ -9,7 +9,7 @@
  * kill, a send-off, a boss's weak point, a drench, a solo), may hold the world, for at most
  * `HIT_FREEZE.maxMs`, never on a phone, never while already frozen and never within `gapMs` of the
  * last. Set pieces (the cage's crack, a boss's defeat, a knock-out) keep their own holds. Pure (no
- * Phaser): `hitFreeze.ts` asks it with the device's own `LOW_POWER`.
+ * Phaser): `hitFreeze.ts` asks it with the session's own `lowFeel()`.
  */
 
 import { HOLD_MS } from '../onebomb/onebomb.weight.data';

@@ -4,6 +4,7 @@ import { targetSize } from './spectacle/targetSize';
 import Phaser from 'phaser';
 
 import { makeTransform } from './transformFor';
+import { fitScale, swapPicture } from './targetPicture';
 import { startFlight, stepFlight, type FlightState } from './targetFlight';
 import { dyingLook, tintFor } from './targetLook';
 import { targetKey } from './carnivalLoad';
@@ -42,12 +43,6 @@ export type TargetState = 'live' | 'flung' | 'dying';
 const DEPTH = 10;
 const WOBBLE_MS = 250;
 
-/** The scale that draws `key`'s longest side at `size` px. */
-function fitScale(scene: Phaser.Scene, key: string, size: number): number {
-  const frame = scene.textures.getFrame(key);
-  return size / Math.max(1, Math.max(frame.width, frame.height));
-}
-
 let nextId = 1;
 
 export class CarnivalTarget {
@@ -80,7 +75,8 @@ export class CarnivalTarget {
   /** The code transform layer (singers and tough characters); null for one-hit ones. */
   readonly tf: TargetTransform | null;
   hits = 0;
-  private _key: string;
+  /** The picture it wears (`targetPicture.ts` changes it). */
+  picture: string;
   squash = 0; // 1 = biggest squash (a hit sets it, a lock-on nudges it)
   private _wobAmp = 0.25;
   private _flash = 0;
@@ -113,7 +109,7 @@ export class CarnivalTarget {
     this.image = scene.add.image(0, 0, have ? key : ART.blades).setDepth(DEPTH);
     this.baseScale = have ? fitScale(scene, key, this.size) : this.size / 190;
     this.image.setScale(this.baseScale);
-    this._key = key;
+    this.picture = key;
     this._facesLeft = def.art.type === 'visitor' && VISITOR_ART_FACES_LEFT.includes(def.art.id);
     this.bag =
       def.kind === 'thief'
@@ -126,7 +122,11 @@ export class CarnivalTarget {
     this.maxHp = hpOverride ?? capHp(def.hp, hpScale, def.shield, def.kind, hitCapCut());
     this.hp = this.maxHp;
     this.tf = hpOverride === undefined ? makeTransform(scene, def, key, this.maxHp) : null;
-    if (this.tf) this._swap(this.tf.initialKey((k) => scene.textures.exists(k)));
+    if (this.tf)
+      swapPicture(
+        this,
+        this.tf.initialKey((k) => scene.textures.exists(k)),
+      );
     this.shield = def.shield;
     this.m = spawnMotion(def.behaviour, this.size, def.speed * speedScale, bounds, rng);
     this.place();
@@ -151,20 +151,6 @@ export class CarnivalTarget {
     return this.alive && this.state === 'live' && seen >= GHOST_SOLID;
   }
 
-  /** Counts a hit toward the transform (dormant, activated, showpiece) and swaps the picture if it changed. */
-  noteHit(): void {
-    this.hits++;
-    const key = this.tf?.hit(this.hits, (k) => this.scene.textures.exists(k));
-    if (key) this._swap(key);
-  }
-
-  private _swap(key: string): void {
-    if (key === this._key || !this.scene.textures.exists(key)) return;
-    this._key = key;
-    this.image.setTexture(key);
-    this.baseScale = fitScale(this.scene, key, this.size);
-  }
-
   /** A press of water: squash and stretch, a flash, a knock along (dx, dy) and a wobble, all scaled by `force`. */
   hitReact(dx: number, dy: number, big: boolean, force = 1): void {
     const r = recoilFor(force, big, this.size);
@@ -185,7 +171,7 @@ export class CarnivalTarget {
     if (reaction in FLIGHT) {
       this._flight = startFlight(reaction, dx / len, dy / len);
       this.state = 'flung';
-      if (this.def.flung) this._swap(this.def.flung);
+      if (this.def.flung) swapPicture(this, this.def.flung);
       this.m.x = this.x;
       this.m.y = this.y;
       this._knockX = this._knockY = 0;

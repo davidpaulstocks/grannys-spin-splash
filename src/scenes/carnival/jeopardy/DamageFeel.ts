@@ -9,7 +9,7 @@
 
 import Phaser from 'phaser';
 
-import { LOW_POWER } from '../../../config';
+import { lowFeel } from '../../../systems/feelTier';
 import { pageSearch, TEST_LINKS_ENABLED } from '../../../systems/testSave';
 import { BAKED_SCALE } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
@@ -88,13 +88,13 @@ export class DamageFeel {
     const scene = _h.scene;
     bakeFeelArt(scene);
     this.motion = motionScale({
-      lowPower: LOW_POWER,
+      lowPower: lowFeel(),
       reducedMotion: reducedMotion(),
       override: TEST_LINKS_ENABLED ? feelOverride(pageSearch()) : null,
     });
-    this._shake = new ScreenShake(scene, this.motion, LOW_POWER);
-    this._edge = new EdgeVignette(scene, LOW_POWER);
-    this._decal = new ImpactDecal(scene, LOW_POWER);
+    this._shake = new ScreenShake(scene, this.motion, lowFeel());
+    this._edge = new EdgeVignette(scene, lowFeel());
+    this._decal = new ImpactDecal(scene, lowFeel());
     this._slam = new MinionSlam(scene);
     this._blow = bossHitOn() ? new BossBlow(_h) : null;
     setActiveBlow(this._blow);
@@ -105,7 +105,7 @@ export class DamageFeel {
       .setTint(HEAL.gold)
       .setBlendMode(Phaser.BlendModes.ADD)
       .setVisible(false);
-    this._tunnel = LOW_POWER
+    this._tunnel = lowFeel()
       ? null
       : scene.add
           .image(view.centreX, view.centreY, ART.vignette)

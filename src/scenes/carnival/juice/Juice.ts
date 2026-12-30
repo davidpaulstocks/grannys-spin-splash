@@ -9,7 +9,7 @@ import { oneBombNow } from '../onebomb/onebombRules';
 import type Phaser from 'phaser';
 
 import { audioOrchestra } from '../../../audio/AudioOrchestra';
-import { LOW_POWER } from '../../../config';
+import { lowFeel } from '../../../systems/feelTier';
 import { lightFx } from '../../../systems/lightFx';
 import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
@@ -47,7 +47,7 @@ const panOf = (x: number): number =>
   Math.max(-1, Math.min(1, ((x - view.left) / Math.max(1, view.width)) * 2 - 1));
 
 export class Juice implements ChainListener {
-  private readonly _low = LOW_POWER;
+  private readonly _low = lowFeel();
   private readonly _thread: ChainThread;
   private readonly _splats: WallSplats;
   private readonly _wave: Pending[] = Array.from({ length: WAVE_SLOTS }, () => ({

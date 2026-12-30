@@ -2,43 +2,41 @@
 import { spectacleChain } from './spectacle/spectacleChain';
 import { COLOUR } from '../../utils/colour';
 import { view } from '../../utils/view';
-import { BOSS_BODY_GOLD, HITSTOP_BODY_MS } from './boss.data';
+import { bossHitShow } from './bosshit/bossHitShow';
 import type { CarnivalAudio } from './CarnivalAudio';
 import type { CarnivalBoss, Missile } from './CarnivalBoss';
 import type { CarnivalFx } from './CarnivalFx';
 import type { CarnivalHud } from './CarnivalHud';
 import { CarnivalLosses } from './CarnivalLosses';
 import type { CarnivalTarget } from './CarnivalTarget';
+import { noteHit } from './targetPicture';
 import {
   COINS_PER_POP_MAX,
   GOLD_PER_COIN,
   HIT_DROPLETS,
   HITSTOP_BIG_MS,
   HITSTOP_HIT_MS,
-  HITSTOP_KILL_MS,
-  KILL_DROPLETS,
-  THIEF_RETURN_BONUS,
 } from './carnival.data';
-import { Combo, goldMultiplier, payOrientation } from './carnivalRules';
+import { Combo, payOrientation } from './carnivalRules';
 import type { CarnivalState } from './carnivalState';
 import { SLOWMO_MS } from './power.data';
-import { damageFor, isFlight, qualityOf, reactionFor } from './reactions';
-import { REACTION_WORDS, type Quality, type Reaction } from './reactions.data';
-import { COMEBACK_WORDS, SOAK_HIT_GOLD } from './splash.data';
-import { finishGold, isThreat } from './splashRules';
+import { damageFor, qualityOf } from './reactions';
+import type { Quality, Reaction } from './reactions.data';
+import { finishGold } from './splashRules';
 import { singerHit } from './SingerHit';
+import { impacted } from './hitfeel/hooks';
 import { chooseExit } from './impact/exitRules';
-import { showExit } from './impact/showExit';
+import { killShow } from './impact/killShow';
 import { impactStrength } from './impact/impactRules';
 import { showImpact } from './impact/showImpact';
-import { askHitFreeze, perfectSlowMs, slowMoAllowed } from './impact/hitFreeze';
+import { askHitFreeze } from './impact/hitFreeze';
 import { afterHit } from './impact/dropRules';
-import { boostOf, finalShareOf, launch, sendOff, soakHit } from './impact/MultiHit';
+import { boostOf, finalShareOf, sendOff, soakHit } from './impact/MultiHit';
 import type { TargetField } from './TargetField';
 import { floatPaid, hitPay, scaledPay } from './hitpay/hitPayRules';
 import { chainFlair } from './chain/chainFlair';
 import { feelPop } from './feel/feelHooks';
-import { bossShotGold, splashDamage } from './skill/skillHits';
+import { splashDamage } from './skill/skillHits';
 
 export interface HitCtx {
   readonly state: CarnivalState;
@@ -53,7 +51,6 @@ export interface HitCtx {
   killed?(kind: string): void;
 }
 
-const pick = <T>(xs: readonly T[]): T => xs[Math.floor(Math.random() * xs.length)] as T;
 export class CarnivalHits {
   private readonly _losses: CarnivalLosses;
   /** Multiplies every payment (the idle lure's shot pays half). */
@@ -123,7 +120,7 @@ export class CarnivalHits {
       bullseye: q === 'bullseye',
     };
     c.audio.hitTarget(c.now(), t.def, t.id, px, view.width, feel);
-    t.noteHit();
+    noteHit(t);
     const power = impactStrength(size, chain, q) * c.state.punch;
     t.hitReact(dx, dy, q !== 'graze', power * boostOf(t));
     this._freeze(showImpact(c.fx, px, py, dx, dy, power, chain, q === 'bullseye'));
@@ -138,7 +135,8 @@ export class CarnivalHits {
         () => this._freeze(HITSTOP_BIG_MS, true),
       );
     t.hp = afterHit(t.hp, dmg);
-    if (t.hp <= 0) this._kill(t, q, dx, dy);
+    impacted({ t, x: px, y: py, dx, dy, strength: power, chain, quality: q, final: t.hp <= 0 });
+    if (t.hp <= 0) this._kill(t, q, dx, dy, power);
     else soakHit(c, t, px, py, dx, dy, paid);
   }
 
@@ -153,7 +151,7 @@ export class CarnivalHits {
     return chain;
   }
 
-  private _kill(t: CarnivalTarget, q: Quality, dx: number, dy: number): void {
+  private _kill(t: CarnivalTarget, q: Quality, dx: number, dy: number, strength: number): void {
     const c = this._c;
     const s = c.state;
     const base = t.def.gold;
@@ -165,49 +163,10 @@ export class CarnivalHits {
     const exit =
       sendOff(c, t) ??
       chooseExit(t.def.kind, q === 'bullseye', this._lastExit, Math.random(), t.def.id);
-    const reaction = exit ?? reactionFor(t.def.kind, q);
-    if (exit) {
-      this._lastExit = exit;
-      showExit(c.fx, exit, t.x, t.y, dx, dy);
-    }
-    const paid = this.pay(gold, t.x, t.y, reaction !== 'coinburst');
-    floatPaid(
-      c.fx,
-      t.x,
-      t.y - t.size * 0.55,
-      paid,
-      q === 'bullseye' ? '#FFC93C' : '#F5F2E8',
-      q === 'bullseye',
+    if (exit) this._lastExit = exit;
+    killShow(c, { t, q, dx, dy, strength, gold, exit }, (g, x, y, coins) =>
+      this.pay(g, x, y, coins),
     );
-    c.fx.float(
-      t.x + 30,
-      t.y + t.size * 0.4,
-      pick(isThreat(t.def.kind) ? COMEBACK_WORDS : REACTION_WORDS[reaction]),
-      '#7FD9A8',
-    );
-    if (t.loot > 0) {
-      const back = Math.round(t.loot * THIEF_RETURN_BONUS);
-      const got = this.pay(back, t.x, t.y);
-      c.fx.float(t.x, t.y - t.size * 0.9, `Got it back! +${got}`, '#7FD9A8', true);
-      t.loot = 0;
-    }
-    if (reaction === 'coinburst')
-      c.fx.coins(t.x, t.y, Math.min(COINS_PER_POP_MAX + 6, 4 + Math.round(gold / GOLD_PER_COIN)));
-    if (reaction === 'confetti' || reaction === 'coinburst') c.fx.confetti(t.x, t.y, 20);
-    c.fx.splash(t.x, t.y, KILL_DROPLETS, 1.2);
-    c.fx.impact.kill(t.x, t.y, t.size, c.combo.chain, q === 'bullseye');
-    c.fx.kick(q === 'bullseye');
-    this._freeze(q === 'bullseye' ? HITSTOP_BIG_MS : HITSTOP_KILL_MS, true);
-    if (q === 'bullseye') {
-      s.perfects++;
-      if (slowMoAllowed()) s.slowMs = perfectSlowMs(t.x, t.y);
-      c.hud.shout('PERFECT!', '#FFC93C', 520);
-      c.audio.accent('full');
-    }
-    const len = Math.hypot(dx, dy) || 1;
-    t.pop(reaction, dx / len, dy / len);
-    if (isFlight(reaction)) t.onTrail = (x, y) => c.fx.trail(x, y);
-    launch(c, t);
   }
 
   private _hitBoss(
@@ -219,38 +178,17 @@ export class CarnivalHits {
     perfect: boolean,
   ): void {
     const c = this._c;
-    if (!boss.vulnerable) {
-      this._flair(c.combo.hit(c.now()));
-      c.audio.bossHit('muted', boss, px, view.width);
-      c.fx.splash(px, py, 6, 1);
-      floatPaid(
-        c.fx,
-        px,
-        py - 20,
-        this.pay(Math.max(SOAK_HIT_GOLD, hitPay(c.combo.chain)), px, py),
-      );
-      return;
+    const weak = boss.vulnerable ? boss.hit(px, py, perfect ? 2 : 1) : null;
+    if (weak !== null) {
+      boss.target.hitReact(dx, dy, true);
+      boss.dmg.onHit(px, py, dx, weak);
     }
-    const weak = boss.hit(px, py, perfect ? 2 : 1);
-    boss.target.hitReact(dx, dy, true);
-    boss.dmg.onHit(px, py, dx, weak);
-    if (weak) {
-      const chain = c.combo.hit(c.now());
-      this._flair(chain);
-      c.audio.bossHit('weak', boss, px, view.width, chain);
-      c.fx.splash(px, py, 10, 1.4, COLOUR.sunnyGold);
-      c.fx.ring(px, py, 1, COLOUR.sunnyGold);
-      c.fx.float(px, py - 40, 'BULLSEYE!', '#FFC93C');
-      this.pay(Math.round(30 * goldMultiplier(c.combo.chain) * bossShotGold()), px, py, false);
-      this._freeze(HITSTOP_KILL_MS, true);
-      c.fx.kick();
-    } else {
-      this._flair(c.combo.hit(c.now()));
-      const gold = Math.max(BOSS_BODY_GOLD, hitPay(c.combo.chain));
-      floatPaid(c.fx, px, py - 20, this.pay(gold, px, py), '#FFC93C');
-      this._freeze(HITSTOP_BODY_MS);
-      c.audio.bossHit('body', boss, px, view.width);
-    }
+    const chain = c.combo.hit(c.now());
+    this._flair(chain);
+    const land = weak === null ? 'muted' : weak ? 'weak' : 'body';
+    bossHitShow(c, { boss, land, px, py, dx, dy, chain }, (g, x, y, coins) =>
+      this.pay(g, x, y, coins),
+    );
   }
 
   /** A flung body knocked `victim`: it takes a hit as if shot (never a singer). */

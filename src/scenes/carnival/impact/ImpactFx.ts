@@ -7,7 +7,7 @@
 import { oneBombNow } from '../onebomb/onebombRules';
 import Phaser from 'phaser';
 
-import { LOW_POWER } from '../../../config';
+import { lowFeel } from '../../../systems/feelTier';
 import { ART } from '../carnivalArt';
 import { makeBits, moveBits, type Bit } from '../water/waterBits';
 import { splashRing } from '../standins/paintedWater';
@@ -33,7 +33,7 @@ export class ImpactFx {
   private readonly _cores: Bit[];
   private readonly _streaks: Bit[];
   private readonly _all: Bit[][];
-  private readonly _low = LOW_POWER;
+  private readonly _low = lowFeel();
 
   constructor(private readonly _scene: Phaser.Scene) {
     bakeGlowArt(_scene);

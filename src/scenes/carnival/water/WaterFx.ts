@@ -12,7 +12,7 @@ import { fewer } from '../calm/calmRules';
 import Phaser from 'phaser';
 
 import { waterSound } from '../../../audio/WaterSound';
-import { LOW_POWER } from '../../../config';
+import { lowFeel } from '../../../systems/feelTier';
 import { lightFx } from '../../../systems/lightFx';
 import { ART } from '../carnivalArt';
 import { CAPS, CROWN, DROPS, PUDDLE, SPLAT } from './waterBomb.data';
@@ -38,7 +38,7 @@ export class WaterFx {
   private readonly _splats: Bit[];
   private readonly _crowns: Bit[];
   private readonly _puddles: Bit[];
-  private readonly _low = LOW_POWER;
+  private readonly _low = lowFeel();
   private _variant = 0;
 
   constructor(scene: Phaser.Scene) {

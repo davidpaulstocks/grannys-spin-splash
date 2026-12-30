@@ -9,7 +9,7 @@
 import { oneBombNow } from '../onebomb/onebombRules';
 import Phaser from 'phaser';
 
-import { LOW_POWER } from '../../../config';
+import { lowFeel } from '../../../systems/feelTier';
 import { lightFx } from '../../../systems/lightFx';
 import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
@@ -45,7 +45,7 @@ export class Feel {
   constructor(private readonly _p: ScenePieces) {
     const scene = _p.scene;
     bakeFeelArt(scene);
-    this._edge = new EdgeVignette(scene, LOW_POWER);
+    this._edge = new EdgeVignette(scene, lowFeel());
     this._stamp = new ComboStamp(scene);
     this._bloom = scene.add
       .image(0, 0, ART.glow)
@@ -153,7 +153,7 @@ export class Feel {
       this._stamp.show(this.lastX, this.lastY, t.at, t.tier);
     if (t.ring > 0)
       fx.ring(this.lastX, this.lastY, light ? t.ring * 0.7 : t.ring, COLOUR.sunnyGold);
-    if (t.hitStopMs > 0 && !LOW_POWER && s.freezeMs <= 0 && !quiet)
+    if (t.hitStopMs > 0 && !lowFeel() && s.freezeMs <= 0 && !quiet)
       s.freezeMs = Math.max(s.freezeMs, t.hitStopMs);
     const coins = light ? t.coinsLow : t.coins;
     if (coins > 0) fx.coinRain(coins);

@@ -7,7 +7,7 @@
 
 import type Phaser from 'phaser';
 
-import { LOW_POWER } from '../../../config';
+import { lowFeel } from '../../../systems/feelTier';
 import { COLOUR } from '../../../utils/colour';
 import { ART } from '../carnivalArt';
 import { makeBits, moveBits, type Bit } from '../water/waterBits';
@@ -41,13 +41,13 @@ export class SoakFx {
     this._drips = makeBits(
       scene,
       ART.droplet,
-      LOW_POWER ? SOAK_CAPS.dripsLow : SOAK_CAPS.drips,
+      lowFeel() ? SOAK_CAPS.dripsLow : SOAK_CAPS.drips,
       DEPTH - 2,
     );
     this._stars = makeBits(
       scene,
       ART.spark,
-      LOW_POWER ? SOAK_CAPS.starsLow : SOAK_CAPS.stars,
+      lowFeel() ? SOAK_CAPS.starsLow : SOAK_CAPS.stars,
       DEPTH,
     );
   }

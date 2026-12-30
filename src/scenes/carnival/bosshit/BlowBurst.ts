@@ -2,7 +2,7 @@
 
 import Phaser from 'phaser';
 
-import { LOW_POWER } from '../../../config';
+import { lowFeel } from '../../../systems/feelTier';
 import { BAKED_SCALE } from '../../../utils/bake';
 import { textStyle } from '../../../utils/typography';
 import { view } from '../../../utils/view';
@@ -53,7 +53,7 @@ export class BlowBurst {
       vy: 0,
       spin: 0,
     });
-    this._bits = Array.from({ length: LOW_POWER ? BLOW.lowPieces : BLOW.pieces }, (_, i) =>
+    this._bits = Array.from({ length: lowFeel() ? BLOW.lowPieces : BLOW.pieces }, (_, i) =>
       bit(i % 2 === 0 ? HIT_ART.feather : HIT_ART.straw, 77),
     );
     this._crows = Array.from({ length: WARN.crows }, () => bit(HIT_ART.crow, WARN.crowDepth));
@@ -85,7 +85,7 @@ export class BlowBurst {
     this._powScale = k;
     this._pow.setPosition(at.x, at.y - 20).setRotation((Math.random() - 0.5) * 0.4);
     this._flashMs = 0;
-    this._flashPeak = (LOW_POWER ? BLOW.flashLowAlpha : BLOW.flashAlpha) * Math.min(1, k);
+    this._flashPeak = (lowFeel() ? BLOW.flashLowAlpha : BLOW.flashAlpha) * Math.min(1, k);
     this._bits.forEach((b, i) => {
       const a =
         -Math.PI / 2 + ((i / this._bits.length) * 2 - 1) * 1.3 + (Math.random() - 0.5) * 0.3;

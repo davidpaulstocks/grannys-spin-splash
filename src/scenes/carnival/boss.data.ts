@@ -70,9 +70,8 @@ export const SILENCE_MS = 2200;
 /** Missiles land (cost something) when they pass this far down. */
 export const MISSILE_LAND_STRIP_PX = 70;
 export const BOSS_COIN_SHOWER = 46;
-/** Gold and hit-stop (ms) for a body hit off the weak point. */
+/** Gold for a body hit off the weak point. */
 export const BOSS_BODY_GOLD = 4;
-export const HITSTOP_BODY_MS = 35;
 export const BOSS_GOLD_PAYOUT = 900;
 
 const PHASES: readonly BossPhase[] = [
