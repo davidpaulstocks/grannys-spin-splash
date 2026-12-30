@@ -28,6 +28,9 @@ export class CreatureStock {
   private readonly _waiting: [CreatureId, CreatureShape][] = [];
   private _rest = 0;
   private _over = false;
+  private readonly _place: string;
+  private _done = false;
+  private readonly _born = performance.now();
 
   constructor(
     private readonly _stage: Scene,
@@ -37,6 +40,7 @@ export class CreatureStock {
     this.rigs = riggedAsked() ? new RiggedPool(_stage) : null;
     this._light.position.set(TOON.light.x, TOON.light.y, TOON.light.z);
     _stage.add(this._light);
+    this._place = place;
     this.arrived = Promise.all(
       (Object.keys(CREATURES) as CreatureId[])
         .filter((id) => wanted(id, place))
@@ -45,7 +49,21 @@ export class CreatureStock {
             if (shape && !this._over) this._waiting.push([id, shape]);
           }),
         ),
-    );
+    ).then((all) => {
+      this._done = true;
+      return all;
+    });
+  }
+
+  /** True while this model is still to stand up (arriving, or arrived and queued), so its picture should not be shown instead. */
+  pending(id: CreatureId): boolean {
+    if (this.batches.has(id) || !wanted(id, this._place)) return false;
+    return !this._done || this._waiting.some(([w]) => w === id);
+  }
+
+  /** Ms since the stock was made. */
+  get ageMs(): number {
+    return performance.now() - this._born;
   }
 
   /** Stands up the next one that has arrived, one every few frames; true when it did. */

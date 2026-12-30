@@ -3,6 +3,7 @@
 import type Phaser from 'phaser';
 
 import { dioramaWanted } from '../../../r3d/diorama/dioramaFlag';
+import { holdBodies, releaseBodies } from '../../../r3d/creatures/PendingBodies';
 import { r3dAvailable, r3dWanted } from '../../../r3d/r3dFlag';
 import { world3dOn } from '../../../r3d/world3d/world3dArm';
 import { r3dLate } from '../../../r3d/world3d/world3dFunnel';
@@ -15,6 +16,8 @@ const LIFT_CAP_MS = 1500;
 export function raise3d(scene: Phaser.Scene, placeId: string | undefined): Promise<unknown> {
   const stage = dioramaWanted(placeId);
   if (!r3dAvailable() || !(r3dWanted() || stage)) return Promise.resolve();
+  // The creatures' pictures stay out of sight until their bodies stand: no sticker, then a model.
+  if (stage) holdBodies(scene);
   const up = backstageDone()
     .then(() => import('../../../r3d/carnival/R3dCarnivalHost'))
     .then(async (m) => {
@@ -25,7 +28,7 @@ export function raise3d(scene: Phaser.Scene, placeId: string | undefined): Promi
     });
   // `late`: the scene went on without it (the cap came first); a player dealt the arm is counted when it shows late.
   let late = false;
-  void up.then(() => world3dOn() && late && r3dLate()).catch(() => undefined);
+  void up.then(() => world3dOn() && late && r3dLate()).catch(() => stage && releaseBodies(scene));
   return Promise.race([
     up,
     new Promise((r) =>

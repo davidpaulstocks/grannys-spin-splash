@@ -33,11 +33,15 @@ import { eyeSlide, stageFor, type Stage } from './dioramaRules';
 import { occludersFor, type Occluders } from './Occluders';
 import { PushIn } from './PushIn';
 import { takeStage, type ReadyStage } from '../backstage';
+import { holdBodies, releaseBodies } from '../creatures/PendingBodies';
 import { CreatureStock } from '../creatures/CreatureStock';
 import { stageArt } from './stageArt';
 import { StageLayer } from './StageLayer';
 import { enterPlace } from '../worlds/placeStages';
 import { aimStage } from './stageLens';
+
+/** The longest a slow device keeps the villain's model before it gives the models up, ms. */
+const DEFER_MS = 4000;
 
 interface Inside {
   readonly _placeId?: string;
@@ -63,6 +67,7 @@ export class DioramaHost {
   private _back: Phaser.GameObjects.Image | null = null;
   private _fill: Phaser.Display.Color | null = null;
   private _over = false;
+  private _deferMs = 0;
 
   constructor(private readonly _scene: Phaser.Scene) {
     const e = Phaser.Scenes.Events;
@@ -81,6 +86,7 @@ export class DioramaHost {
       return;
     }
     const place = this._place;
+    holdBodies(_scene);
     stageArt(place).then(
       (a) => {
         if (this._over) return;
@@ -103,6 +109,7 @@ export class DioramaHost {
 
   /** Takes a stage up: from here on this scene plays on it. */
   private _set({ layer, stock }: ReadyStage): void {
+    releaseBodies(this._scene);
     layer.onLost = () => this._leave('context lost');
     this._layer = layer;
     this._dress = new ActorDress(this._scene, layer, () => this._in._field);
@@ -183,6 +190,9 @@ export class DioramaHost {
     // The first window is the probe: it goes straight to the picture this device can carry.
     const said = this.perf.watch.fps > 0 ? probe(this.perf.watch.fps) : null;
     if (!slow) return;
+    // Never swap a villain from his model to his sticker in front of the player: wait until he is gone (a few seconds at most).
+    if (this._cast?.villain && (this._deferMs += dt) < DEFER_MS) return;
+    this._deferMs = 0;
     if (this.perf.watch.crawling || said === 'flat') return this._tooSlow();
     const stood = this._unstand('slow');
     if (stood && said !== 'reduced') return this._watch();
@@ -274,6 +284,7 @@ export class DioramaHost {
     this._giveBack();
     this._giveFill();
     if (this._layer) this._glows(false);
+    releaseBodies(this._scene);
     this._life?.destroy();
     this._cast?.destroy();
     this._covers?.destroy();

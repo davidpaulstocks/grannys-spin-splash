@@ -25,6 +25,7 @@ import { poseFor, slotsFor } from './creaturePose';
 import { CROWD, POSE } from './creatures.data';
 import type { CreatureStock } from './CreatureStock';
 import { easeCrowd, inkFor, type Eased } from './crowd';
+import { holdsBack } from './holdRules';
 import { portraitFrame } from './portraitRules';
 import { Portraits, Worn } from './Portraits';
 import { StickerQuads } from './StickerQuads';
@@ -60,6 +61,8 @@ export class Creatures3d {
   /** How many models were drawn last frame, and how many pictures were laid among them (the test hook reads them). */
   shown = 0;
   laid = 0;
+  /** A villain (the boss, or the scarecrow of the opening) is in view: the stage does not give the models up under him. */
+  villain = false;
   private readonly _life = new WeakMap<Img, Life>();
   private _born = 0;
   private readonly _quads: StickerQuads;
@@ -70,7 +73,6 @@ export class Creatures3d {
   private readonly _mine: Img[] = [];
   private readonly _out: Img[] = [];
   private _ms = 0;
-
   constructor(
     private readonly _game: Phaser.Scene,
     stage: Scene,
@@ -89,7 +91,6 @@ export class Creatures3d {
     _game.events.on(e.RENDER, this._unhide, this);
   }
 
-  /** Stands everyone up for this frame; before the stage is drawn. */
   step(eye: Eye, aim: Aim | null, dtMs: number): void {
     const dt = Math.min(dtMs, 50) / 1000;
     this._ms += dtMs;
@@ -98,12 +99,12 @@ export class Creatures3d {
     this._mine.length = 0;
     this.shown = this.laid = 0;
     const { actors, halos, glows, above } = gather(this._game, this._field());
+    this.villain = actors.some((a) => a.target?.isBoss || a.body?.id.startsWith('crow_bar'));
     const ink = inkFor(actors.length, this._sharp);
     for (const b of batches.values()) b.begin(view, ink * (b.kind.ink ?? 1));
     this._stock.rigs?.begin(view, ink, dt);
     this._quads.begin();
 
-    // Nearest first: those before the bushes, then those behind; lower on the wall is nearer.
     actors.sort((a, b) => Number(a.behind) - Number(b.behind) || b.y - a.y);
     this._stock.rigs?.choose(actors);
     const lives = actors.map((a) => this._follow(a, aim, dt));
@@ -113,7 +114,6 @@ export class Creatures3d {
     const slots = slotsFor(sizes, eye.z);
     const eased = easeCrowd(actors);
     this._under(glows, eye, slots.at(-1));
-    // Farthest first, as what is half clear must be.
     for (let i = actors.length; i >= 0; i--) {
       if (i === front) this._cover(eye, slots[i]);
       const a = actors[i];
@@ -150,7 +150,6 @@ export class Creatures3d {
     return l;
   }
 
-  /** The bush and the tree stand on their feet, the pictures' bottom middle. */
   private _cover(eye: Eye, slot: Slot | undefined): void {
     if (!slot) return;
     for (const img of this._covers()) {
@@ -160,7 +159,6 @@ export class Creatures3d {
     }
   }
 
-  /** A singer's glow, just behind it. */
   private _halo(a: Actor, halos: readonly Img[], eye: Eye, slot: Slot): void {
     if (!a.target?.tf) return;
     for (const h of halos) {
@@ -171,7 +169,6 @@ export class Creatures3d {
     }
   }
 
-  /** The lights under the field, behind everyone. */
   private _under(glows: readonly Img[], eye: Eye, last: Slot | undefined): void {
     if (!last) return;
     for (const g of [...worldPictures(), ...glows]) {
@@ -222,7 +219,7 @@ export class Creatures3d {
     const look = a.lively && !a.flung ? lookFor(a, l) : NO_LOOK;
     const rock = cutoutWobble(a.squash, l.flungS);
     const face = body?.face ?? (isAiming(a.target) ? 'wind' : 'ok');
-    if (!kind) return this._sticker(a, l, e, eye, slot, look.lift, rock);
+    if (!kind) return this._held(a) || this._sticker(a, l, e, eye, slot, look.lift, rock);
     const p = holdPose(poseFor(kind, poseIn(a, l, aim), l.yaw, face), a, l);
     const come =
       stage3dOn() && !a.flung
@@ -251,9 +248,12 @@ export class Creatures3d {
     };
     const drawn = (this._stock.rigs?.put(a, l, v) ?? false) || (b?.add(v) ?? false);
     if (drawn) this.shown++;
-    // A creature with no body of its own and no skeleton yet stays the picture it was.
     return drawn || (!b && this._sticker(a, l, e, eye, slot, look.lift, rock));
   }
+
+  /** Whose model is on its way: no sticker meanwhile, so nobody shows twice. */
+  private _held = (a: Actor): boolean =>
+    !!a.body && holdsBack(true, this._stock.pending(a.body.id), this._stock.ageMs);
 
   /** A creature with no model: its own picture, laid on the stage at its own depth. */
   private _sticker(

@@ -6,6 +6,9 @@ export const CREATURES3D_ON = true;
 /** The most of one kind drawn at once: past it the rest stay stickers. */
 export const MAX_OF_A_KIND = 26;
 
+/** How long a picture whose model has not arrived is held back, ms, before the sticker is let show (a stalled download). */
+export const PENDING_GIVE_UP_MS = 5000;
+
 /** Frames between two models stood up on a stage that already plays. */
 export const BODY_EVERY = 4;
 
