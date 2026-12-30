@@ -15,7 +15,7 @@ import { Bomb3d } from './bomb/Bomb3d';
 import { BombsInAir } from './carnival/bombsInAir';
 import { Wardrobe } from './carnival/Wardrobe';
 import { creaturesAsked } from './creatures/creaturesFlag';
-import { CreatureStock } from './creatures/CreatureStock';
+import { CreatureStock, prefetchFirstScreen } from './creatures/CreatureStock';
 import { stageFor } from './diorama/dioramaRules';
 import { enterPlace } from './worlds/placeStages';
 import { stageArt } from './diorama/stageArt';
@@ -75,9 +75,11 @@ async function launcherReady(game: Phaser.Game, w: Wanted): Promise<void> {
 
 async function stageReady(game: Phaser.Game, place: string): Promise<void> {
   enterPlace(place);
-  const art = await stageArt(place);
   const sharp = tierNow() === 'full' && sharpWanted(LOW_POWER, deviceSays());
   const bodies = sharp && creaturesAsked();
+  // The first screen's models download while the stage's pictures do, not after them (WP4).
+  if (bodies) prefetchFirstScreen(place);
+  const art = await stageArt(place);
   const layer = new StageLayer(game.canvas, art, sharp, () => undefined, bodies, place);
   await breathe();
   const s = stageFor(view.width, view.height, eyeDistance(view.height), MID.y - playBottom());
@@ -87,7 +89,7 @@ async function stageReady(game: Phaser.Game, place: string): Promise<void> {
   aimStage(layer.camera, s, seen, 0, { x: 0, y: 0 });
   await breathe();
   const stock = bodies ? new CreatureStock(layer.world, sharp, place) : null;
-  await stock?.arrived;
+  await stock?.ready;
   while (stock?.standNext()) await breathe();
   // One of each, too small to see, so its shader, its points and its colours are all on the chip.
   stock?.batches.forEach((b) => b.rehearse());

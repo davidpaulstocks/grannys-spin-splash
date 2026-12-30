@@ -10,6 +10,7 @@
  */
 
 import { resumePlace } from './carnival/resume';
+import { lateAudioOn } from './carnival/warm/lateAudio';
 import { startBackstage } from './carnival/warm/backstageGate';
 import Phaser from 'phaser';
 
@@ -156,7 +157,8 @@ export class BootScene extends Phaser.Scene {
     // A launch into the Concert keeps the page's loading screen up until that scene's first frame.
     const lean = this._leanLaunch();
     if (lean) {
-      audioOrchestra.preload();
+      // A Carnival launch starts the instruments after its first frame (carnival/warm/lateAudio.ts).
+      if (!carnivalLaunch(pageSearch()) || !lateAudioOn()) audioOrchestra.preload();
       if (!carnivalLaunch(pageSearch()))
         scheduleDeferredArt(this.game, ['RestoreScene', 'ConcertScene', 'LiveHandover', 'TourBus']);
     } else if (!restoreActive()) hideLoadingScreen(); // RestoreScene takes it away at its first frame (a lean launch keeps it up)

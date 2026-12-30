@@ -15,6 +15,7 @@ import { attachWin } from './win/attachWin';
 import { attachProgress } from './progress/attachProgress';
 import { attachPurpose } from './purpose/attachPurpose';
 import { raise3d } from './warm/raise3d';
+import { startAudioAfterFirstFrame } from './warm/lateAudio';
 import { setDebugHook } from '../../utils/debugHook';
 
 export function announceReady(scene: Phaser.Scene): void {
@@ -22,7 +23,10 @@ export function announceReady(scene: Phaser.Scene): void {
     String((scene.scene.settings.data as { placeId?: string } | undefined)?.placeId ?? 'garden'),
   );
   const { _placeId: place } = scene as unknown as { _placeId?: string };
-  void raise3d(scene, place).finally(hideLoadingScreen);
+  void raise3d(scene, place).finally(() => {
+    hideLoadingScreen();
+    startAudioAfterFirstFrame();
+  });
   quietIdleScenes(scene.game);
   warmCarnival(scene);
   resumeAfterTurn(scene);
