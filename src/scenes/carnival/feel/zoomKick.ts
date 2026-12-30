@@ -3,11 +3,15 @@
  * moved part of the way toward it, then out again. One at a time; never on a slow phone (the caller
  * asks `lightFx()`), and the camera is always handed back to the scene's own fit at the end, so a
  * resize mid-lean leaves nothing wrong.
+ *
+ * With the screen punch on (systems/screenPunch.ts) the lean is run by the browser's compositor on the
+ * page's layers instead, so it stays smooth however slowly the game draws, and the camera is left alone.
  */
 
 import type Phaser from 'phaser';
 
 import { fitCameraToLogicalSize } from '../../../config';
+import { punchReady, screenZoom } from '../../../systems/screenPunch';
 import { leanScroll } from './feelRules';
 
 export interface Lean {
@@ -25,6 +29,13 @@ const busy = new WeakSet<Phaser.Scene>();
 export function zoomKick(scene: Phaser.Scene, x: number, y: number, l: Lean): boolean {
   const cam = scene.cameras?.main;
   if (!cam || busy.has(scene)) return false;
+  if (punchReady()) {
+    const zoom = { by: l.zoom, inMs: l.inMs, holdMs: l.holdMs ?? 0, outMs: l.outMs };
+    if (!screenZoom({ x, y }, zoom)) return false;
+    busy.add(scene);
+    window.setTimeout(() => busy.delete(scene), zoom.inMs + zoom.holdMs + zoom.outMs);
+    return true;
+  }
   busy.add(scene);
   const z0 = cam.zoom;
   const to = leanScroll(cam.scrollX, cam.scrollY, cam.width, cam.height, x, y, l.lean);

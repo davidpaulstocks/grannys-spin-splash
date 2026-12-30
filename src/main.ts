@@ -39,6 +39,7 @@ import { BootScene } from './scenes/BootScene';
 import { CarnivalScene } from './scenes/CarnivalScene';
 import { PauseScene } from './scenes/PauseScene';
 import { LAZY_RETIRED_SCENES } from './scenes/retiredScenes.flag';
+import { installScreenPunch } from './systems/screenPunch';
 import { carnivalLaunch, pageSearch } from './systems/testSave';
 import { clearCanvas } from './r3d/diorama/dioramaFlag';
 
@@ -207,6 +208,7 @@ async function boot(): Promise<void> {
     for (const scene of game.scene.getScenes(true)) fitCameraToLogicalSize(scene);
     redrawNow(game);
   });
+  installScreenPunch(game.canvas);
   if (import.meta.env.DEV) {
     window.__gameForDebug = game;
     // Dev-only handles for measuring the orchestra (offline renders, level

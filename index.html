@@ -64,6 +64,36 @@
       }
 
       /*
+        The screen punch's two layers (src/systems/screenPunch.ts): a soft flash at the hit, and a dim with a
+        clear circle round it. Small pictures that only ever change transform and opacity, so the compositor
+        moves them alone; `will-change` keeps them as layers of their own so a hit never waits for a repaint.
+      */
+      .punch {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 256px;
+        height: 256px;
+        opacity: 0;
+        pointer-events: none;
+        will-change: transform, opacity;
+      }
+      #punch-dim {
+        z-index: 2;
+        background: radial-gradient(circle closest-side, transparent 6%, #000 17%);
+      }
+      #punch-flash {
+        z-index: 3;
+        background: radial-gradient(
+          circle closest-side,
+          rgba(255, 255, 255, 1) 0%,
+          rgba(255, 255, 255, 0.92) 30%,
+          rgba(255, 252, 240, 0.45) 62%,
+          rgba(255, 252, 240, 0) 100%
+        );
+      }
+
+      /*
         The loading screen (2026-12-08): plain HTML and CSS so it shows before any script has loaded.
         Backdrop: the wide picture, or the tall one when the window is taller than wide (only the one
         that matches is ever fetched). Colours are CLAUDE.md section 5.1: Cloud track, Water Blue fill,
