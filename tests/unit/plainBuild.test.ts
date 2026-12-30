@@ -126,7 +126,7 @@ describe("Poki's gameplay events", () => {
     expect(calls).toEqual(['start', 'stop', 'start']);
   });
 
-  it('a commercial break comes only after a world is finished, and play is stopped before it', async () => {
+  it('no break is asked at the first seams: two worlds and three minutes first (WP1, EARLY_BREAK_GATE)', async () => {
     const poki = await import('../../src/poki');
     const { betweenWorlds } = await import('../../src/scenes/carnival/resume');
     const { adManager } = await import('../../src/systems/AdManager');
@@ -139,7 +139,24 @@ describe("Poki's gameplay events", () => {
       calls.push('next world');
     });
     expect(loaded).toBe(true);
-    expect(calls).toEqual(['start', 'stop', 'ad', 'next world']);
+    expect(calls).toEqual(['start', 'stop', 'next world']);
+  });
+
+  it('after two worlds and three minutes a break comes, and play is stopped before it', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-12-30T10:00:00Z'));
+      const poki = await import('../../src/poki');
+      const { betweenWorlds } = await import('../../src/scenes/carnival/resume');
+      poki.gameplayStart();
+      poki.gameplayStop();
+      await betweenWorlds(() => calls.push('world 2')); // one finished, 0 s on: no break
+      vi.setSystemTime(new Date('2026-12-30T10:03:01Z'));
+      await betweenWorlds(() => calls.push('world 3')); // two finished, 181 s on: asks
+      expect(calls).toEqual(['start', 'stop', 'world 2', 'ad', 'world 3']);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

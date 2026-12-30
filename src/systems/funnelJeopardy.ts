@@ -33,9 +33,13 @@ export function reviveFree(): void {
   poki.measure('jeo', 'revive', 'free');
 }
 
-/** A rewarded revive was granted, only after the video was shown: `jeo/revive/ad`. */
+/**
+ * A rewarded revive was granted, only after the video was shown. `jeo/revive/ad` is RETIRED (2026-12-30,
+ * docs/WP1_SYSTEMS_2026-12-30.md): the knock-out card never opens, so no rewarded ad is reachable. When one is
+ * (opportunity 33) a name has to be freed first.
+ */
 export function reviveByAd(): void {
-  poki.measure('jeo', 'revive', 'ad');
+  // Retired: nothing is sent.
 }
 
 /** Gentle mode turned on (once a session): `jeo/gentle/start`. */
