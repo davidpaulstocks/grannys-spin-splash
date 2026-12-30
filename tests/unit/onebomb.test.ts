@@ -147,11 +147,11 @@ describe('a throw', () => {
 });
 
 describe('hits in a row', () => {
-  it('end at a miss', () => {
+  it('lose one at a miss (HUD truth: a miss no longer clears the chain)', () => {
     const p = { combo: { chain: 7 } };
     let told = 0;
     missEnds(p as never, () => told++)(0, 0);
-    expect(p.combo.chain).toBe(0);
+    expect(p.combo.chain).toBe(6);
     expect(told).toBe(1);
     forceOneBomb(false);
     p.combo.chain = 7;

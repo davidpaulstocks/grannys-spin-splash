@@ -22,6 +22,8 @@ export class AudioBus {
   private _ctx: AudioContext | null = null;
   private _master: GainNode | null = null;
   private _muted = false;
+  /** The player's own mute (the pause card's toggle, session only): an ad's unmute must not undo it. */
+  private _playerMuted = false;
   private readonly _buses = new Map<string, GainNode>();
 
   /** Creates the AudioContext + master gain. Safe to call more than once — only the first call does anything. */
@@ -99,7 +101,20 @@ export class AudioBus {
     if (this._master) this._master.gain.value = 0;
   }
 
+  /** The player's mute is on. */
+  get playerMuted(): boolean {
+    return this._playerMuted;
+  }
+
+  /** Turns the player's own mute on or off (the pause card); off unmutes. */
+  setPlayerMute(on: boolean): void {
+    this._playerMuted = on;
+    if (on) this.mute();
+    else this.unmute();
+  }
+
   unmute(): void {
+    if (this._playerMuted) return;
     this._muted = false;
     if (this._master) this._master.gain.value = BASE_VOLUME;
   }
