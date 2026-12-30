@@ -43,7 +43,8 @@ import {
   depthFireStarted,
   resetDepthFireArm,
 } from '../../src/scenes/carnival/depthfire/depthFireArm';
-import { gardenLenMark, resetGardenLen } from '../../src/scenes/carnival/gardenlen/gardenLen';
+import { resetGardenLen } from '../../src/scenes/carnival/gardenlen/gardenLen';
+import { quickAlive } from '../../src/scenes/carnival/gardenlen/quickMarks';
 import { FEAT_IDS, featUsed, resetFeatFunnel } from '../../src/systems/funnelFeat';
 
 /** Every jeopardy event name there is (13), for the budget count. */
@@ -81,9 +82,7 @@ function depthFunnelCalls(): void {
 
 /** The Garden's length arm (2), as it is while dealt. */
 function gardenLenCalls(): void {
-  resetGardenLen('quick');
-  gardenLenMark('garden', 'start', true);
-  gardenLenMark('garden', 'complete', true);
+  for (const arm of ['quick', 'long'] as const) for (const s of [30, 60, 180]) quickAlive(arm, s, true);
   resetGardenLen();
 }
 

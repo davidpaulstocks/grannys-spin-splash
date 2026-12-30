@@ -1,13 +1,7 @@
 /** The story's pure rules (unit-tested): the opening beats, padlock progress and the drain. */
 
-import {
-  ARC,
-  DRENCH_PROGRESS,
-  LOCK_ROUND_SCALE,
-  LOCK_THRESHOLDS,
-  MERCY_FROM_MS,
-  MERCY_PER_S,
-} from './arc.data';
+import { ARC, DRENCH_PROGRESS, LOCK_ROUND_SCALE } from './arc.data';
+import { lockMarks } from './gardenlen/lockMarks';
 
 export type Beat = 'dance' | 'swoop' | 'drop' | 'locked';
 
@@ -35,23 +29,30 @@ export function drainK(ms: number): number {
   return clamp01((ms - ARC.dropAtMs - ARC.dropMs) / ARC.drainMs);
 }
 
-/** Progress toward the padlocks: pops, drenched singers, and a mercy that grows once the run is long. */
-export function lockProgress(pops: number, drenches: number, roundMs: number): number {
-  const mercy = Math.max(0, (roundMs - MERCY_FROM_MS) / 1000) * MERCY_PER_S;
-  return pops + drenches * DRENCH_PROGRESS + mercy;
+/** Progress toward the padlocks: pops, drenched singers, and a mercy that grows once the run is long. A padlock's mark is not passed before its `earliestMs` (the quick Garden's story beats). */
+export function lockProgress(pops: number, drenches: number, roundMs: number, round = 0): number {
+  const m = lockMarks();
+  const mercy = Math.max(0, (roundMs - m.mercyFromMs) / 1000) * m.mercyPerS;
+  const scale = 1 + LOCK_ROUND_SCALE * round;
+  let p = pops + drenches * DRENCH_PROGRESS + mercy;
+  m.thresholds.forEach((t, i) => {
+    if (roundMs < (m.earliestMs[i] ?? 0)) p = Math.min(p, t * scale - 0.001);
+  });
+  return p;
 }
 
 /** Padlocks broken (0 to 3) at `progress` in round `round` (0-based). */
 export function locksBroken(progress: number, round: number): number {
   const scale = 1 + LOCK_ROUND_SCALE * round;
-  return LOCK_THRESHOLDS.filter((t) => progress >= t * scale).length;
+  return lockMarks().thresholds.filter((t) => progress >= t * scale).length;
 }
 
 /** 0 to 1: how far toward the next padlock. */
 export function nextLockShare(progress: number, round: number): number {
   const scale = 1 + LOCK_ROUND_SCALE * round;
   const broken = locksBroken(progress, round);
-  const lo = broken === 0 ? 0 : (LOCK_THRESHOLDS[broken - 1] ?? 0) * scale;
-  const hi = (LOCK_THRESHOLDS[broken] ?? lo + 1) * scale;
+  const marks = lockMarks().thresholds;
+  const lo = broken === 0 ? 0 : (marks[broken - 1] ?? 0) * scale;
+  const hi = (marks[broken] ?? lo + 1) * scale;
   return clamp01((progress - lo) / (hi - lo));
 }

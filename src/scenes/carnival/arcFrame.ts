@@ -31,7 +31,7 @@ export function arcFrame(
   const { state: s, arc } = p;
   if (!arc) return;
   const progress = gateLockProgress(
-    lockProgress(s.kills, s.drenches, s.roundMs),
+    lockProgress(s.kills, s.drenches, s.roundMs, s.round),
     s.round,
     s.wavesCleared,
     paceFor(arc.placeId).lockAfter,
