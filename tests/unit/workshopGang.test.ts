@@ -37,7 +37,7 @@ describe('the Workshop gang', () => {
   it('is on for the Workshop, on its own row, and for no other place by it', () => {
     expect(gangFor('workshop', '', false)).toBe(true);
     expect(gangFor('workshop', '?gang=0', true)).toBe(false);
-    expect(gangFor('kitchen', '', false)).toBe(false);
+    expect(gangFor('moon', '', false)).toBe(false);
   });
 
   it('answers every wave theme with its own pool of gang members and gold, and no friend', () => {

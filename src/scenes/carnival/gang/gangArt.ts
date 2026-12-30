@@ -5,13 +5,8 @@ import type Phaser from 'phaser';
 import { bakeGraphics } from '../../../utils/bake';
 import type { GangMarkColours } from '../worlds/gangSets';
 import { setOf } from '../worlds/gangSets';
+import { gangArtKeys } from './gangArtKeys';
 import { BROW_R, GANG_COLOURS, SCARF_R } from './gang.data';
-
-/** The texture keys of a place's marks (the Garden's keep their first names). */
-export const gangArtKeys = (placeId: string): { brow: string; scarf: string } =>
-  placeId === 'garden'
-    ? { brow: 'gang_brow', scarf: 'gang_scarf' }
-    : { brow: `gang_brow_${placeId}`, scarf: `gang_scarf_${placeId}` };
 
 function drawBrow(g: Phaser.GameObjects.Graphics, GANG_COLOURS: GangMarkColours): void {
   // Two heavy bars, their inner ends low: one thick V over the eyes. A pale rim keeps it readable on a dark body.

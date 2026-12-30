@@ -4,24 +4,40 @@
  * so the Garden's own air objects (`GARDEN_AIR`) are the Funfair's while it plays.
  */
 
-import { loadStageArt } from '../../diorama/stageArt';
-import { stageGeometry } from '../../diorama/stageMesh';
-import { GARDEN_AIR } from '../airSpec';
-import type { PlaceStage } from '../placeStages';
-import { setStagePlace } from '../stagePlace';
+import type { BufferGeometry } from 'three';
 
-const enter = (): void => void setStagePlace('funfair');
+import type { Stage } from '../../diorama/dioramaRules';
+import type { StageArt } from '../../diorama/stageArt';
+import { GARDEN_AIR } from '../airSpec';
+import { setStander, type PlaceStage } from '../placeStages';
+
+/** The Garden's data objects stay out of the start-up code: fetched with the Funfair's art. */
+let stand: ((id: string) => string) | null = null;
+const enter = (): void => void stand?.('funfair');
+
+type Mesh = (s: Stage, flats: StageArt['flats'], full: boolean) => BufferGeometry;
+/** The Garden's builder, fetched with the Funfair's pictures (asked for only where the Funfair plays). */
+let build: Mesh | null = null;
 
 export const FUNFAIR_STAGE: PlaceStage = {
   id: 'funfair',
   enter,
-  art: () => {
+  art: async () => {
+    const [{ loadStageArt }, { stageGeometry }, { setStagePlace }] = await Promise.all([
+      import('../../diorama/stageArt'),
+      import('../../diorama/stageMesh'),
+      import('../stagePlace'),
+    ]);
+    stand = setStagePlace;
+    setStander(setStagePlace);
     enter();
+    build = stageGeometry;
     return loadStageArt();
   },
   geometry: (s, full, art) => {
     enter();
-    return stageGeometry(s, art.flats, full);
+    if (!build) throw new Error('the Funfair stage was asked for before its art');
+    return build(s, art.flats, full);
   },
   air: GARDEN_AIR,
 };

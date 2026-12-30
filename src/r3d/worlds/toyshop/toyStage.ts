@@ -2,7 +2,6 @@
 
 import type { BufferGeometry } from 'three';
 
-import { LOW_POWER } from '../../../config';
 import { EYE, FLOOR } from '../../diorama/diorama.data';
 import { seenAt, standAt, type Stage } from '../../diorama/dioramaRules';
 import type { StageArt } from '../../diorama/stageArt';
@@ -85,14 +84,16 @@ export function toyGeometry(s: Stage, full: boolean): BufferGeometry {
 }
 
 /** Bakes the shop's three pictures and hands the stage its own rules. */
-export function toyArt(): Promise<StageArt> {
+export async function toyArt(): Promise<StageArt> {
+  // The config is fetched here, not at import, so the stage tables stay free of the game engine.
+  const { LOW_POWER } = await import('../../../config');
   const k = LOW_POWER ? 0.7 : 1;
   const props = bakeToyAtlas(k);
-  return Promise.resolve({
+  return {
     flats: new Map(),
     atlas: bakeWall(k),
     grass: bakeFloor(k),
     props,
     look: null,
-  });
+  };
 }

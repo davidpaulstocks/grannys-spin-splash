@@ -3,7 +3,8 @@
 import type { BufferGeometry } from 'three';
 
 import type { Stage } from '../../diorama/dioramaRules';
-import { picture, type StageArt } from '../../diorama/stageArt';
+import type { StageArt } from '../../diorama/stageArt';
+import { picture } from '../../diorama/stagePicture';
 import { Builder } from '../../diorama/stageBuilder';
 import { lawn, sky } from '../../diorama/stageGround';
 import { drawSet, standing, type PropSetData } from '../propSet';

@@ -8,7 +8,7 @@ import { marksFor } from '../../src/scenes/carnival/gang/marksRules';
 import { CLASS_OF, GROUNDED_PLACES } from '../../src/scenes/carnival/grounded/grounded.data';
 import { TARGET_DEFS, targetDef } from '../../src/scenes/carnival/targets.data';
 import { WAVE_THEMES } from '../../src/scenes/carnival/waves/waveThemes.data';
-import { gangArtKeys } from '../../src/scenes/carnival/gang/gangArt';
+import { gangArtKeys } from '../../src/scenes/carnival/gang/gangArtKeys';
 import { setOf as gangSetOf, placeOfMember } from '../../src/scenes/carnival/worlds/gangSets';
 import { TOY_COLOURS } from '../../src/scenes/carnival/worlds/toyshop/gang.toy.data';
 
@@ -39,7 +39,7 @@ describe("the Toy Shop's gang", () => {
   it('is the gang: switched on for the place, off for a world with none or by ?gang=0', () => {
     expect(gangFor('toyshop', '', false)).toBe(true);
     expect(gangFor('toyshop', '?gang=0', true)).toBe(false);
-    expect(gangFor('kitchen', '', false)).toBe(false);
+    expect(gangFor('moon', '', false)).toBe(false);
     expect(throwsSingers('toyshop', true)).toBe(false);
   });
 

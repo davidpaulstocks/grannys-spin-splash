@@ -11,7 +11,6 @@ import type { StageArt } from '../diorama/stageArt';
 import type { Sparks } from '../look/life/Sparks';
 import type { AirSpec } from './airSpec';
 import { KITCHEN_STAGE } from './kitchen/kitchenStage';
-import { restoreGarden } from './stagePlace';
 import { FUNFAIR_STAGE } from './funfair/funfairStage';
 import { TOY_STAGE } from './toyshop/toyshopStage';
 import { WORKSHOP_STAGE } from './workshop/workshopStage';
@@ -45,10 +44,15 @@ export const PLACE_STAGES: Readonly<Record<string, PlaceStage>> = {
 };
 
 /** Stands `place` up on the shared data (the Garden's own for a place with no overlay): call before the stage is made. */
+/** The overlay's setter, once something has fetched it (a place built on the Garden's pipeline). */
+let stand: ((id: string) => string) | null = null;
+export const setStander = (f: (id: string) => string): void => {
+  stand = f;
+};
 export const enterPlace = (place: string): void => {
   const own = placeStage(place);
   if (own?.enter) own.enter();
-  else restoreGarden();
+  else if (stand) stand('garden');
 };
 
 export const placeStage = (place: string): PlaceStage | undefined =>

@@ -1,15 +1,10 @@
 /** Fetches the stage's model and its two pictures (about 330 KB, asked for only when the stage plays). */
 
-import {
-  LinearFilter,
-  LinearMipmapLinearFilter,
-  NoColorSpace,
-  RepeatWrapping,
-  Texture,
-} from 'three';
+import { RepeatWrapping, type Texture } from 'three';
 
 import { ART, DIORAMA_PLACE, type PartName } from './diorama.data';
 import { placeStage } from '../worlds/placeStages';
+import { picture } from './stagePicture';
 import { flatsOf, type Flat } from './flats';
 import { groundOn } from '../look/ground/ground.data';
 import { bakeLawnTexture } from '../look/ground/lawnBake';
@@ -22,20 +17,6 @@ export interface StageArt {
   readonly props: Texture;
   /** The ground look's baked sheet (null with it off). */
   readonly look: Texture | null;
-}
-
-export async function picture(path: string): Promise<Texture> {
-  const img = new Image();
-  img.src = path;
-  await img.decode();
-  const t = new Texture(img);
-  // Painted colours go straight through: no light is worked out on them.
-  t.colorSpace = NoColorSpace;
-  t.flipY = false;
-  t.minFilter = LinearMipmapLinearFilter;
-  t.magFilter = LinearFilter;
-  t.needsUpdate = true;
-  return t;
 }
 
 const kept = new Map<string, Promise<StageArt>>();

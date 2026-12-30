@@ -8,7 +8,7 @@ export const FUNFAIR_CREATURES = {
     hz: 1.2,
     turn: 0.55,
     rest: 0.3,
-    limbs: { pole: { axis: 'z', swing: 0.14 } },
+    limbs: {},
     wet: [0.95, 1.05, 1.15],
   },
 } as const satisfies Readonly<Record<string, CreatureKind>>;

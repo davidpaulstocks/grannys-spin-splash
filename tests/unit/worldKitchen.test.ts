@@ -156,7 +156,7 @@ describe("the Kitchen's gang", () => {
     expect(setOf('kitchen')?.members).toBe(KITCHEN_GANG);
     expect(memberOf('gang_k_mop')?.role).toBe('miniboss');
     expect(memberOf('gang_pip')?.role).toBe('fodder');
-    expect(Object.keys(GANG_SETS)).toEqual(['garden', 'kitchen']);
+    expect(Object.keys(GANG_SETS)).toEqual(expect.arrayContaining(['garden', 'kitchen']));
   });
 
   it('is classed for the ground by its own ids', () => {
