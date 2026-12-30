@@ -6,6 +6,7 @@
 
 import type Phaser from 'phaser';
 
+import { backstageWaitMs } from '../../../phone1/phoneWait';
 import { dressWorld } from '../../../entities/world/worldBackgrounds';
 import { STILLS } from '../../../r3d/diorama/diorama.data';
 import { dioramaWanted, stageShown } from '../../../r3d/diorama/dioramaFlag';
@@ -59,6 +60,6 @@ export function whenBackstage(scene: Phaser.Scene, then: () => void): void {
     window.clearTimeout(timer);
     if (scene.sys.isActive()) then();
   };
-  const timer = window.setTimeout(go, BACKSTAGE_CAP_MS);
+  const timer = window.setTimeout(go, backstageWaitMs(BACKSTAGE_CAP_MS));
   void making.then(go);
 }

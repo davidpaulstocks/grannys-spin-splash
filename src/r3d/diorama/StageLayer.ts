@@ -28,6 +28,7 @@ export class StageLayer {
   private readonly _air: AirLayer | null;
   private _box = '';
   private _drop = 0;
+  private _drawn = false;
 
   constructor(
     private readonly _under: HTMLCanvasElement,
@@ -100,6 +101,16 @@ export class StageLayer {
     return (this._still.geometry.getIndex()?.count ?? 0) / 3;
   }
 
+  /** The canvas is sized and has drawn at least one frame. */
+  get drawn(): boolean {
+    return this._drawn && this._box !== '';
+  }
+
+  /** Shows or hides the canvas (hidden until the game's own picture is up: phone1). */
+  show(on: boolean): void {
+    this._canvas.style.visibility = on ? 'visible' : 'hidden';
+  }
+
   /** Fewer pixels and fewer flats from here on (then `build` again); false when it already draws the few. */
   soften(): boolean {
     if (!this._sharp) return false;
@@ -162,6 +173,7 @@ export class StageLayer {
     if (t) t.value = timeS;
     this._air?.step(timeS);
     this._gl.render(this.world, this.camera);
+    this._drawn = true;
     return { calls: this._gl.info.render.calls, triangles: this._gl.info.render.triangles };
   }
 

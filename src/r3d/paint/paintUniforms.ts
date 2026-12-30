@@ -11,6 +11,7 @@ import {
 } from 'three';
 
 import { RAMP_ROWS, brushPixels, rampPixels } from './brush';
+import { creatureLiftMul, fogMul } from '../../phone1/gardenLift';
 import { BRUSH, R3D_PAINT_ON, RAMP, lightOf } from './paint.data';
 
 /** A colour kept as the painter's own numbers: the paint is mixed as the eye sees it, not as light adds. */
@@ -63,7 +64,10 @@ export function lightPlace(placeId: string | undefined): void {
   u.uRim.value.copy(seen(l.rim));
   u.uGround.value.copy(seen(l.ground));
   u.uFog.value.copy(seen(l.fog));
-  u.uFogShare.value = l.fogShare;
+  u.uFogShare.value = l.fogShare * fogMul(placeId ?? 'garden');
+  const lift = creatureLiftMul(placeId ?? 'garden');
+  u.uKeyColour.value.multiplyScalar(lift);
+  u.uFill.value.multiplyScalar(lift);
   u.uInkLit.value.copy(seen(l.inkLit));
   u.uInkDeep.value.copy(seen(l.inkDeep));
   u.uShadow.value.copy(seen(l.shadow));

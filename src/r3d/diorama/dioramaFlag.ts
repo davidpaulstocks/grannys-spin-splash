@@ -1,7 +1,7 @@
 /** Whether the diorama plays: `?diorama=1` where test links work, in its one place (pure over its inputs, unit-tested). */
 
 import { TEST_LINKS_ENABLED, pageSearch } from '../../systems/testSave';
-import { tierNow } from '../quality/tierNow';
+import { keepTier, tierNow } from '../quality/tierNow';
 import { world3dOn } from '../world3d/world3dArm';
 import { r3dOffAuto } from '../world3d/world3dFunnel';
 import { inStagePlaces } from '../worlds/stagePlaces.data';
@@ -32,6 +32,8 @@ export function dioramaWanted(placeId: string | undefined, asked = dioramaAsked(
 /** Takes it away for the session (too slow, broken, no WebGL 2). */
 export function dioramaGone(why: string): void {
   gone = why;
+  // Too slow for the stage: the session's picture is the flat one from here (phone1), so the next page load starts there.
+  if (why === 'slow') keepTier('flat');
   if (world3dOn()) r3dOffAuto();
 }
 

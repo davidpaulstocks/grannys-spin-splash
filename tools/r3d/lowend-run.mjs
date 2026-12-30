@@ -33,6 +33,7 @@ const WHICH = positional.find((p) => !/^https?:/.test(p)) ?? 'all';
 const PROFILES = {
   'low4': { w: 390, h: 844, scale: 2, cpu: 4, touch: true },
   'low6': { w: 390, h: 844, scale: 3, cpu: 6, touch: true },
+  'low20': { w: 390, h: 844, scale: 3, cpu: 20, touch: true },
   'low4d1': { w: 390, h: 844, scale: 1, cpu: 4, touch: true },
   'low4d15': { w: 390, h: 844, scale: 1.5, cpu: 4, touch: true },
 };
@@ -42,6 +43,8 @@ const QUERY = flag('query', '');
 const PROF = flag('cpuprofile', '');
 const MEM = flag('mem', '');
 const CORES = flag('cores', '');
+/** `--eval "6:js"` runs js in the page once at 6 s (repeatable with `;;` between): phone1 uses it to restart the scene in another place. */
+const EVALS = (flag('eval', '') || '').split(';;').filter(Boolean).map((e) => { const i = e.indexOf(':'); return { t: Number(e.slice(0, i)), js: e.slice(i + 1), done: false }; });
 const SHOTS = (flag('shots', '') || '').split(',').filter(Boolean).map(Number);
 const common = execSync('git rev-parse --path-format=absolute --git-common-dir', { cwd: root }).toString().trim();
 const lockFile = join(dirname(common), '.claude', 'chrome.lock');
@@ -111,6 +114,8 @@ async function runProfile(browser, name, p) {
   };
   await s('Runtime.enable'); await s('Page.enable');
   await s('Emulation.setDeviceMetricsOverride', { width: p.w, height: p.h, deviceScaleFactor: p.scale, mobile: p.touch });
+  // `--ua android`: the headless Chrome on a Mac still says Macintosh, which the tier rules read as an iPad (full tier); say Android instead.
+  if (flag('ua', '') === 'android') await s('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (Linux; Android 11; SM-A125F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36' });
   await s('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
   await s('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { const r = window.__lf = { gaps: [], ts: [], last: 0, t0: performance.now() }; const tick = (t) => { if (r.last) { r.gaps.push(t - r.last); r.ts.push(t - r.t0); } r.last = t; requestAnimationFrame(tick); }; requestAnimationFrame(tick); })();` });
   if (MEM || CORES) await s('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { ${MEM ? `Object.defineProperty(navigator, 'deviceMemory', { get: () => ${MEM} });` : ''} ${CORES ? `Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => ${CORES} });` : ''} })();` });
@@ -135,6 +140,7 @@ async function runProfile(browser, name, p) {
     }
     if (PROF && !profOn && tNow >= 6) { profOn = true; await s('Profiler.setSamplingInterval', { interval: 500 }); await s('Profiler.start'); }
     if (PROF && profOn && !profData && tNow >= 16) { profData = (await s('Profiler.stop')).profile; }
+    for (const e of EVALS) if (!e.done && tNow >= e.t) { e.done = true; await ev(e.js).catch((x) => console.log('eval failed', String(x).slice(0, 120))); }
     for (const sh of [...shots]) if (tNow >= sh) { shots.delete(sh); const r = await s('Page.captureScreenshot', { format: 'jpeg', quality: 60 }); writeFileSync(join(root, 'reports', `lowend-${name}-${SUFFIX}-${sh}s.jpg`), Buffer.from(r.data, 'base64')); doneShots.push(sh); }
     // a sling pull now and then
     if (st && st.scene && pulls < 200) {

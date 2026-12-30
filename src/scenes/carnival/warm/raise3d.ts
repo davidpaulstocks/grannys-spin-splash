@@ -2,6 +2,7 @@
 
 import type Phaser from 'phaser';
 
+import { liftWaitMs } from '../../../phone1/phoneWait';
 import { dioramaWanted } from '../../../r3d/diorama/dioramaFlag';
 import { holdBodies, releaseBodies } from '../../../r3d/creatures/PendingBodies';
 import { r3dAvailable, r3dWanted } from '../../../r3d/r3dFlag';
@@ -35,7 +36,7 @@ export function raise3d(scene: Phaser.Scene, placeId: string | undefined): Promi
       window.setTimeout(() => {
         late = true;
         r(undefined);
-      }, LIFT_CAP_MS),
+      }, liftWaitMs(LIFT_CAP_MS)),
     ),
   ]);
 }

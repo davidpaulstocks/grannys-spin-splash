@@ -2,6 +2,7 @@
 
 import Phaser from 'phaser';
 
+import { renderCap } from './phone1/phoneScale';
 import { noteRefit } from './utils/cameraNudge';
 import { COLOUR_HEX } from './utils/colour';
 import { setViewSize, view, viewSizeFor, type ViewSize } from './utils/view';
@@ -49,7 +50,7 @@ export const LOW_POWER: boolean =
  * once at boot: a later resize just scales the canvas, as before (the view's
  * width, though, follows the window: see `windowViewWidth`).
  */
-export const RENDER_SCALE = ((): number => {
+export let RENDER_SCALE = ((): number => {
   if (typeof window === 'undefined') return 1;
   // A tab opened in the background reports a 0x0 viewport until it is first
   // shown; the screen's own size is the safe stand-in (it can only over-
@@ -63,9 +64,16 @@ export const RENDER_SCALE = ((): number => {
   const shownShort = Math.min(short, (long * GAME_HEIGHT) / GAME_WIDTH);
   const needed = (shownShort * (window.devicePixelRatio || 1)) / GAME_HEIGHT;
   const stepped = Math.round(needed / RENDER_SCALE_STEP) * RENDER_SCALE_STEP;
-  const cap = LOW_POWER ? HANDHELD_MAX_RENDER_SCALE : MAX_RENDER_SCALE;
+  const cap = LOW_POWER ? renderCap(HANDHELD_MAX_RENDER_SCALE) : MAX_RENDER_SCALE;
   return Math.min(cap, Math.max(1, stepped));
 })();
+
+/** Drops the canvas to `scale` pixels per logical px (a phone too slow to draw more): every camera zoom reads the new value; pictures baked at the old density just show a little smaller in pixels. Never raises it. */
+export function lowerRenderScale(scale: number): boolean {
+  if (!(scale >= 0.5) || scale >= RENDER_SCALE) return false;
+  RENDER_SCALE = scale;
+  return true;
+}
 
 /**
  * Whether an upright screen gets the portrait layout. On since 2026-11-30: every screen is laid

@@ -4,6 +4,7 @@
  * here plus a `boss_*` row in targets.data.ts for its picture. Nothing a boss does ever ends the run.
  */
 
+import { rescueMs } from '../../phone1/handover';
 import type { BehaviourId } from './targets.data';
 
 /** missile patterns: volley aims a run of shots at the blaster; fan a spread downward; rain falls from above; ring spreads from the boss. */
@@ -51,7 +52,7 @@ export const BODY_DAMAGE = 0.5;
 export const BOSS_INTRO_MS = 1800;
 /** His fall after the last hit (2,600 until playtest 25f, where a player left in the 8 s from his fall to the next world). */
 export const BOSS_DEFEAT_MS = 2000;
-export const RESCUE_MS = 2600;
+export const RESCUE_MS = rescueMs(2600);
 /** A boss that is not beaten in this long gives up and floats away, ms. */
 export const BOSS_GIVE_UP_MS = 42000;
 /** Missiles: size px, hit radius px, gold for shooting one down, coin cost if it lands (share of counter, floor). */

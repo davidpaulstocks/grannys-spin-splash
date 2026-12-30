@@ -28,6 +28,7 @@ import type { MapDebug } from './dev/mapDebug';
 import type { ConcertDebug } from './dev/concertDebug';
 import type { RestoreDebug } from './dev/restoreDebug';
 import type { ShowDebug } from './dev/showDebug';
+import { installFlatWatch } from './phone1/installFlatWatch';
 import { keepCanvasFocused } from './utils/canvasFocus';
 import { redrawNow, resizeIfChanged } from './utils/canvasRefit';
 import { ConcertLayoutWatch } from './utils/concertResize';
@@ -199,6 +200,13 @@ async function boot(): Promise<void> {
     new ResizeObserver(onResize).observe(document.documentElement);
   }
   fitCanvas();
+  // A phone too slow even for the plain 2D drops its canvas to the flat density (phone1).
+  installFlatWatch(game, () => {
+    resizeIfChanged(game, view.width * RENDER_SCALE, view.height * RENDER_SCALE);
+    fitCanvas();
+    for (const scene of game.scene.getScenes(true)) fitCameraToLogicalSize(scene);
+    redrawNow(game);
+  });
   if (import.meta.env.DEV) {
     window.__gameForDebug = game;
     // Dev-only handles for measuring the orchestra (offline renders, level

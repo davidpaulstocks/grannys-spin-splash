@@ -1,5 +1,7 @@
 /** The tier rules (pure, unit-tested): where a device starts, what a frame rate asks for, and the watch that steps a session down. */
 
+import { HOPELESS_FPS } from '../../phone1/phone1.data';
+import { phone1On } from '../../phone1/phone1';
 import { START, TIER, type Tier } from './quality.data';
 
 const ORDER: readonly Tier[] = ['flat', 'reduced', 'mid', 'full'];
@@ -70,7 +72,8 @@ export class TierWatch {
     this._ms = this._frames = 0;
     this.target = within(tier, tierFor(this._fps), this._fps < TIER.skipFps ? 2 : 1);
     if (tier === 'reduced' && this._fps < TIER.offFps) {
-      return ++this._crawls >= TIER.offWindows ? 'off' : 'stay';
+      // A hopeless crawl (phone1) is one window, not two: nothing lighter can save it.
+      return ++this._crawls >= (this._fps < HOPELESS_FPS && phone1On() ? 1 : TIER.offWindows) ? 'off' : 'stay';
     }
     this._crawls = 0;
     return this.target !== tier ? 'down' : 'stay';

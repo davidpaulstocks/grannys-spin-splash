@@ -11,6 +11,7 @@ import type Phaser from 'phaser';
 import { LOW_POWER, RENDER_SCALE } from '../../../../config';
 import { bakeGraphicsAt } from '../../../../utils/bake';
 import { COLOUR } from '../../../../utils/colour';
+import { ringMul } from '../../../../phone1/gardenLift';
 import { dashedPic, type AimPic } from '../aim/aimArt';
 import { aimDensity, ringBucket } from '../aim/aimLookRules';
 
@@ -27,8 +28,8 @@ export const RING_DASHES = 8;
 /** The bomb icon's radius, px. */
 export const BOMB_ICON_R = 9;
 /** Bracket lines: white and the Ink outline, px; the rounding of the corner. */
-const WHITE_W = 2.8;
-const INK_W = 5.6;
+const WHITE_W = 2.8 * ringMul();
+const INK_W = 5.6 * ringMul();
 const ROUND = 4.5;
 const PAD = 4;
 

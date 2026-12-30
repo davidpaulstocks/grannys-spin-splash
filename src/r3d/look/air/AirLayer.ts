@@ -24,6 +24,7 @@ import {
 
 import { LOW_POWER } from '../../../config';
 import { planNow } from '../../quality/tierNow';
+import { fogMul } from '../../../phone1/gardenLift';
 import { airGain } from '../../../scenes/carnival/farvisible/farVisibleRules';
 import { MOTION } from '../../diorama/props.data';
 import { seenAt, type Stage } from '../../diorama/dioramaRules';
@@ -117,7 +118,7 @@ export class AirLayer {
           uShade: { value: new Vector3(...SCREEN.shade) },
           uWarm: { value: new Vector3(...SCREEN.warm) },
           uCool: { value: new Vector3(0.1, 0.16, 0.3) },
-          uAmount: { value: new Vector4(SCREEN.edge, SCREEN.warmAmount, SCREEN.coolAmount, 0) },
+          uAmount: { value: new Vector4(SCREEN.edge * fogMul(gradePlace()), SCREEN.warmAmount, SCREEN.coolAmount, 0) },
           uTime: { value: 0 },
         },
       }),
@@ -205,7 +206,7 @@ export class AirLayer {
           x / (s.width * 2.4),
           v,
           MIST.colour,
-          c.a * gain.mist,
+          c.a * gain.mist * fogMul(gradePlace()),
           2,
           x01,
           c.speed,
@@ -231,7 +232,7 @@ export class AirLayer {
           x / DAPPLE.scale + 0.2,
           z / DAPPLE.scale,
           DAPPLE.shade,
-          DAPPLE.alpha,
+          DAPPLE.alpha * fogMul(gradePlace()),
           3,
           xn,
           near,

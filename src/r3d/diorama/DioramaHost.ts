@@ -27,6 +27,7 @@ import { Life } from '../look/life/Life';
 import { lifeOn } from '../look/life/life.data';
 import { ActorDress } from './ActorDress';
 import { TierGovernor } from './TierGovernor';
+import { StageGateClock } from '../../phone1/StageGateClock';
 import { DIORAMA_PLACE, EYE, STAGE_LAYER } from './diorama.data';
 import { dioramaGone, stageShown } from './dioramaFlag';
 import { eyeSlide, stageFor, type Stage } from './dioramaRules';
@@ -66,6 +67,8 @@ export class DioramaHost {
   private _back: Phaser.GameObjects.Image | null = null;
   private _fill: Phaser.Display.Color | null = null;
   private _over = false;
+  /** Frames Phaser has drawn with this host and how long it has been (the stage shows only once the HUD is up: phone1). */
+  private readonly _gate = new StageGateClock();
   private readonly _tiers = new TierGovernor(
     {
       unstand: (why) => this._unstand(why),
@@ -240,14 +243,19 @@ export class DioramaHost {
     this.perf.drew(calls, triangles);
     this._hideBackdrop(dt);
   }
-
-  /** The painting fades off the stage, and a new one the scene puts up is hidden as well. */
+  /** The painting fades off the stage (a camera filled with a colour would paint over it); the phone gate holds it until the stage is up. */
   private _hideBackdrop(dt: number): void {
-    // A camera filled with a colour (a scene come back to) would paint over the stage.
     const cam = this._scene.cameras.main;
     if (!cam.transparent) {
       this._fill = cam.backgroundColor;
       cam.setBackgroundColor();
+    }
+    const open = this._gate.step(Math.min(dt, STAGE_LAYER.fadeMs), this._layer?.drawn ?? false);
+    this._layer?.show(open);
+    if (!open) {
+      stageShown.share = 0;
+      this._back = findBackdrop(this._scene)?.setAlpha(1) ?? null;
+      return;
     }
     this._shown = stageShown.share = Math.min(1, this._shown + dt / STAGE_LAYER.fadeMs);
     const back = findBackdrop(this._scene);
