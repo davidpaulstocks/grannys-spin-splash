@@ -15,6 +15,7 @@ import {
   type GangMember,
 } from '../gang/gang.data';
 import { KITCHEN_SET } from './kitchenGang.data';
+import { TOY_SET } from './toyshop/gang.toy.data';
 
 export interface GangMarkColours {
   /** The neckerchief's cloth, its patch, the brow (and the neckerchief's edge), and the pale rim behind the brow. */
@@ -36,6 +37,8 @@ export interface GangSet {
   readonly colours: GangMarkColours;
   /** What the first-run lessons throw in place of the duck and the gull here. */
   readonly standIn: Readonly<Record<string, string>>;
+  /** Cute things that are scenery here and must never be thrown (the global parades read this). */
+  readonly retired?: readonly string[];
 }
 
 const GARDEN_SET: GangSet = {
@@ -52,6 +55,7 @@ const GARDEN_SET: GangSet = {
 export const GANG_SETS: Readonly<Record<string, GangSet>> = {
   garden: GARDEN_SET,
   kitchen: KITCHEN_SET,
+  toyshop: TOY_SET,
 };
 
 export const GANG_PLACE_IDS: readonly string[] = Object.keys(GANG_SETS);
@@ -71,3 +75,7 @@ export const memberOf = (id: string | undefined): GangMember | undefined =>
 export const ALL_LOOT: readonly string[] = [
   ...new Set(Object.values(GANG_SETS).flatMap((s) => s.loot)),
 ];
+
+/** The place whose gang a member id belongs to (the Garden when it is nobody's). */
+export const placeOfMember = (id: string): string =>
+  Object.entries(GANG_SETS).find(([, s]) => s.members.some((m) => m.id === id))?.[0] ?? 'garden';

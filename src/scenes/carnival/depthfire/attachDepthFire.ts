@@ -22,7 +22,7 @@ import { DepthFire, depthFire, type Landing } from './DepthFire';
 import { depthFireOn, depthFireStarted } from './depthFireArm';
 import { deepGardenOn } from '../../../r3d/diorama/deepGarden.data';
 import { lawnShares } from '../../../r3d/diorama/lawnShares';
-import { DEPTHFIRE_ON, DEPTHFIRE_PLACE, LAWN, TOP_KEEP_PX } from './depthfire.data';
+import { DEPTHFIRE_ON, DEPTHFIRE_PLACE, DEPTHFIRE_PLACES, LAWN, TOP_KEEP_PX } from './depthfire.data';
 import { flightSeconds, spanFor, type DepthSpan, type Lawn } from './depthFireRules';
 import { DepthFireLog } from './DepthFireLog';
 import type { CarnivalFx } from '../CarnivalFx';
@@ -91,7 +91,7 @@ export function attachDepthFire(scene: Phaser.Scene): void {
   const p = scene as unknown as Probe;
   const place = p._placeId ?? DEPTHFIRE_PLACE;
   attachFreeAim(p._fire, (f) => scene.events.once(Phaser.Scenes.Events.SHUTDOWN, f));
-  if (!DEPTHFIRE_ON || place !== DEPTHFIRE_PLACE || !(depthFireOn() || calmFor(place))) return;
+  if (!DEPTHFIRE_ON || !DEPTHFIRE_PLACES.includes(place) || !(depthFireOn() || calmFor(place))) return;
   if (depthFireOn()) depthFireStarted();
   let stage = onStage();
   const live = new DepthFire({

@@ -1,16 +1,30 @@
-/** Which place's own cast a modelled creature belongs to: ONE ROW A WORLD (a world's models are fetched only where it is played). A creature not listed belongs to every place. */
+/** Which places a modelled creature belongs to: ONE ROW A WORLD (a world's models are fetched only where it is played). A creature not listed belongs to every place; one listed under several places is shared by them. */
 
 import { KITCHEN_CREATURES } from '../creatures/cast.kitchen.data';
 
-const own = (place: string, ids: readonly string[]): [string, string][] =>
-  ids.map((id) => [id, place]);
+const TOY_CREATURES: readonly string[] = [
+  'windup_mouse',
+  'bandit_teddy',
+  'spinning_top',
+  'block_tower',
+  'kite',
+];
 
-export const CREATURE_OWNER: Readonly<Record<string, string>> = Object.fromEntries([
-  ...own('kitchen', Object.keys(KITCHEN_CREATURES)),
-]);
+const OWNED: Readonly<Record<string, readonly string[]>> = {
+  kitchen: Object.keys(KITCHEN_CREATURES),
+  // The Toy Shop also wears the Kitchen's chattering teeth and robot vacuum (one model a picture).
+  toyshop: [...TOY_CREATURES, 'chatter_teeth', 'robot_vacuum'],
+};
 
-/** Whether the creature `id` is wanted in `place`: its own place's, or everyone's. */
+export const CREATURE_OWNER: Readonly<Record<string, readonly string[]>> = (() => {
+  const out: Record<string, string[]> = {};
+  for (const [place, ids] of Object.entries(OWNED))
+    for (const id of ids) (out[id] ??= []).push(place);
+  return out;
+})();
+
+/** Whether the creature `id` is wanted in `place`: one of its own places, or everyone's. */
 export const creatureHere = (id: string, place: string): boolean => {
-  const owner = Object.hasOwn(CREATURE_OWNER, id) ? CREATURE_OWNER[id] : undefined;
-  return owner === undefined || owner === place;
+  const owners = Object.hasOwn(CREATURE_OWNER, id) ? CREATURE_OWNER[id] : undefined;
+  return owners === undefined || owners.includes(place);
 };

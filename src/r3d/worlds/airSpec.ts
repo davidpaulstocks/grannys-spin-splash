@@ -33,6 +33,7 @@ export interface AirSpec {
     }[];
     readonly colour: Rgb;
   };
+  /** `null`: no shade on the floor. */
   readonly DAPPLE: {
     readonly zFrom: number;
     readonly zTo: number;
@@ -43,7 +44,7 @@ export interface AirSpec {
     readonly clear: number;
     readonly lit: Rgb;
     readonly litAlpha: number;
-  };
+  } | null;
   readonly FLOATERS: {
     readonly motes: {
       readonly full: number;

@@ -5,7 +5,18 @@
  * the flag code does not load any world's painting code.
  */
 
-export const STAGE_PLACES: readonly string[] = ['garden', 'kitchen'];
+import { featureOn } from '../../systems/featureSwitch';
+import { KITCHEN_PARAM } from './kitchen/kitchen.data';
+import { TOYSTAGE_PARAM } from './toyshop/toyshop.data';
+
+/** The kill switch of each place's stage: `?<param>=0` (test-link builds) puts that place back to its painted picture. The Garden's is `?diorama=0`. One row a world; every switch is listed here and in docs/WORLDS_TEMPLATE_2026-12-30.md. */
+export const STAGE_SWITCH: Readonly<Record<string, string | null>> = {
+  garden: null,
+  kitchen: KITCHEN_PARAM,
+  toyshop: TOYSTAGE_PARAM,
+};
+
+export const STAGE_PLACES: readonly string[] = Object.keys(STAGE_SWITCH);
 
 /** Places whose stage is a still picture shown while it loads (only the Garden has painted stills). */
 /** The places with painted bushes and trees to hide behind (`Occluders`); a place without them has none, not the Garden's. */
@@ -14,4 +25,6 @@ export const COVER_PLACES: readonly string[] = ['garden'];
 export const STILL_PLACES: readonly string[] = ['garden'];
 
 export const inStagePlaces = (placeId: string | undefined): boolean =>
-  placeId !== undefined && STAGE_PLACES.includes(placeId);
+  placeId !== undefined &&
+  Object.hasOwn(STAGE_SWITCH, placeId) &&
+  (STAGE_SWITCH[placeId] === null || featureOn(STAGE_SWITCH[placeId] as string, true));

@@ -106,6 +106,9 @@ async function shoot(browser, name, p) {
   };
   await snap('a');
   await sleep(2500); await snap('b');
+  // --wait <ms>: a third frame later in the run (and a fourth a second after it), when the first waves are out.
+  const later = Number(flag('wait', 0));
+  if (later) { await sleep(later); await snap('c'); await sleep(1200); await snap('d'); }
   try { console.log(name, 'perf', await ev('JSON.stringify(window.__carnivalPerf ? window.__carnivalPerf() : null)')); } catch (e) { console.log('perf failed', String(e).slice(0, 200)); }
   try { console.log(name, 'diorama', await ev('JSON.stringify(window.__dioramaPerf ? window.__dioramaPerf() : null)')); } catch {}
   const extra = flag('eval', '');

@@ -192,7 +192,7 @@ export class AirLayer {
       );
     }
     // Dappled shade on the lawn near the eye, kept off the middle.
-    if (!weak) {
+    if (!weak && DAPPLE) {
       const z0 = DAPPLE.zFrom * s.d;
       const z1 = DAPPLE.zTo * s.d;
       const h0 = (s.width / 2 / seenAt(DAPPLE.zFrom)) * 1.1;

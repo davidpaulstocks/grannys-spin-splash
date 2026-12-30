@@ -9,7 +9,7 @@
 export const GROUNDED_ON = true;
 export const GROUNDED_PARAM = 'grounded';
 /** Where it plays (a place joins by its id; it needs the depth stage's lawn there). */
-export const GROUNDED_PLACES: readonly string[] = ['garden', 'kitchen'];
+export const GROUNDED_PLACES: readonly string[] = ['garden', 'kitchen', 'toyshop'];
 
 /**
  * ground: walks, scuttles or hops along the lawn, its feet on the row it stands on.
@@ -65,6 +65,17 @@ export const CLASS_OF: Readonly<Record<string, MotionClass>> = {
   gang_k_sponge: 'ground',
   gang_k_dryer: 'ground',
   gang_k_mop: 'hover',
+  // The Toy Shop's gang (`worlds/toyshop/gang.toy.data.ts`).
+  gang_toy_mouse: 'ground',
+  gang_toy_teeth: 'ground',
+  gang_toy_vac: 'ground',
+  gang_toy_ted: 'ground',
+  gang_toy_robot: 'ground',
+  gang_toy_tower: 'ground',
+  gang_toy_top: 'mixed',
+  gang_toy_chick: 'mixed',
+  gang_toy_kite: 'fly',
+  gang_toy_big: 'hover',
   // Fly: wings and buzzing.
   seagull: 'fly',
   pigeon: 'fly',
