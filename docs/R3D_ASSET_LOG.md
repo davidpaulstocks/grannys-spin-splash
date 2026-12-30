@@ -288,3 +288,7 @@ Same route K, same licence and tools; `rigkit.py` gained `key`, `cycle`, `once` 
 | wasp.glb | `tools/r3d/rig/wasp.py`, kit `rigkit.py` | 1856 | 7 | 40584 | e8f725675bda5b94 |
 | gnome_rig.glb | `tools/r3d/rig/gnome_rig.py, a_biped.py`, kit `rigkit.py` | 1354 | 7 | 43668 | 61b127fd55e04972 |
 | sergeant.glb | `tools/r3d/rig/sergeant.py, a_biped.py`, kit `rigkit.py` | 1616 | 7 | 45300 | 5745b906a45beebd |
+
+## Environment life, V5 (2026-12-30, branch `v5env`)
+
+No file was added and nothing was fetched. The 25 landmark silhouettes (`src/r3d/look/life/env/landmarkKits1.ts`, `landmarkKits2.ts`, `landmarkSpin.ts`) and the balloon and bird drifters (`envArt.ts`) are drawn in code on 2D canvases at run time and baked once into textures. Licence: ours; procedural only; no AI image output, no model, no download.

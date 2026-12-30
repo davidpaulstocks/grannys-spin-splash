@@ -10,9 +10,13 @@ import { BITS } from './life.data';
 import { setLifeListener, type SplashEvent } from './lifeBus';
 import { Juice } from './Juice';
 import { Sparks } from './Sparks';
+import { EnvLife } from './env/EnvLife';
 
 /** The least time between two full splashes' worth of bits (a long chain must not eat the pool). */
 const SPLASH_GAP_S = 0.04;
+
+/** A place with no small friends of its own has none (the Garden's butterflies, bee, sparrows, sprinkler and sleeping cat are the Garden's). */
+const NO_AMBIENT = { scare: (): void => undefined, step: (): void => undefined, destroy: (): void => undefined };
 
 export class Life {
   private readonly _sparks: Sparks;
@@ -22,6 +26,7 @@ export class Life {
     destroy(): void;
   };
   private readonly _juice: Juice;
+  private readonly _env: EnvLife;
   private _stage: Stage | null = null;
   private _age = 0;
   private _since = 9;
@@ -37,8 +42,11 @@ export class Life {
     const own = placeStage(place)?.life;
     this._ambient = own
       ? own(_layer.world, this._sparks, _low)
-      : new Ambient(_layer.world, this._sparks, _low);
+      : place === 'garden'
+        ? new Ambient(_layer.world, this._sparks, _low)
+        : NO_AMBIENT;
     this._juice = new Juice(_layer.world, this._sparks, _low);
+    this._env = new EnvLife(_layer.world, place, _low, () => this._layer.renderer.getPixelRatio());
     setLifeListener({
       splash: (e) => this.splash(e),
       freed: (x, y) => this.freed(x, y),
@@ -71,12 +79,14 @@ export class Life {
     this._since += dt;
     this._sparks.setView(this._layer.renderer.getPixelRatio(), s.d);
     this._ambient.step(s, dt, this._age);
+    this._env.step(s, dtMs);
     this._juice.step(s, dt);
     this._sparks.step(dt, (x, z) => this._juice.landed(s, x, z));
   }
 
   destroy(): void {
     setLifeListener(null);
+    this._env.destroy();
     this._ambient.destroy();
     this._juice.destroy();
     this._layer.world.remove(this._sparks.points);

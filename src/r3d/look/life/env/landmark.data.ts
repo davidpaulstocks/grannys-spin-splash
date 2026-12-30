@@ -1,0 +1,45 @@
+/** One landmark a place: a big silhouette far back that says where you are. Data only, so a world with no stage yet already has its row. `nx` is the side it stands on (a share of the half width, kept off the middle), `w` its width as a share of the view, `tint` the silhouette's colour (a soft, hazy tone: it is far away). */
+
+export type Kit =
+  | 'windmill' | 'fridge' | 'gear' | 'blocks' | 'wheel' | 'discoball' | 'mast' | 'temple' | 'castle'
+  | 'lighthouse' | 'watertower' | 'mansion' | 'coral' | 'volcano' | 'rocket' | 'pylon' | 'iceberg'
+  | 'pyramid' | 'bridge' | 'skyline' | 'pavilion' | 'pin' | 'billboard' | 'viaduct' | 'peaks';
+
+export interface LandmarkRow {
+  readonly kit: Kit;
+  readonly nx: number;
+  readonly w: number;
+  readonly tint: string;
+  /** Where it stands (a share of the eye's distance, behind the plane is negative); the far horizon by default. The Garden's backdrop is painted fence and trees, so its landmark stands just in front of the fence. */
+  readonly z?: number;
+  /** The side it stands on in an upright view, where the scenery's gaps differ. */
+  readonly nxTall?: number;
+}
+
+export const LANDMARKS: Readonly<Record<string, LandmarkRow>> = {
+  garden: { kit: 'windmill', nx: 0.66, w: 0.26, tint: '#b08a62', z: -0.55, nxTall: -0.5 },
+  // The Kitchen's row is left out on purpose: its wall is all cabinets and worktop, nothing stands behind them (a fridge at -0.9 and -0.78 was hidden both times).
+  workshop: { kit: 'gear', nx: 0.66, w: 0.3, tint: '#7d7873' },
+  toyshop: { kit: 'blocks', nx: -0.7, w: 0.2, tint: '#d19ab4', z: -1.5 },
+  funfair: { kit: 'wheel', nx: 0.62, w: 0.3, tint: '#c58fb8', z: -0.6 },
+  disco: { kit: 'discoball', nx: -0.62, w: 0.26, tint: '#a58fd0' },
+  ship: { kit: 'mast', nx: 0.64, w: 0.32, tint: '#7f9fb4' },
+  jungle: { kit: 'temple', nx: -0.64, w: 0.32, tint: '#7fa98a' },
+  castle: { kit: 'castle', nx: 0.62, w: 0.34, tint: '#a2a7c4' },
+  beach: { kit: 'lighthouse', nx: 0.68, w: 0.2, tint: '#d8a9a0' },
+  saloon: { kit: 'watertower', nx: -0.66, w: 0.24, tint: '#c49a78' },
+  haunted: { kit: 'mansion', nx: 0.62, w: 0.34, tint: '#7d7499' },
+  sea: { kit: 'coral', nx: -0.64, w: 0.3, tint: '#6fb0c4' },
+  dino: { kit: 'volcano', nx: 0.62, w: 0.36, tint: '#b08a78' },
+  space: { kit: 'rocket', nx: -0.7, w: 0.2, tint: '#8f9ad0' },
+  stadium: { kit: 'pylon', nx: 0.66, w: 0.26, tint: '#98a8bc' },
+  antarctica: { kit: 'iceberg', nx: -0.62, w: 0.36, tint: '#a9cce0' },
+  desert: { kit: 'pyramid', nx: 0.62, w: 0.34, tint: '#d4a870' },
+  speedboat: { kit: 'bridge', nx: -0.6, w: 0.4, tint: '#9fb3c4' },
+  office: { kit: 'skyline', nx: 0.6, w: 0.36, tint: '#9aa6bc' },
+  cricket: { kit: 'pavilion', nx: -0.64, w: 0.32, tint: '#9cb89a' },
+  bowling: { kit: 'pin', nx: 0.66, w: 0.2, tint: '#d99aa0' },
+  car: { kit: 'billboard', nx: -0.64, w: 0.3, tint: '#b0a49a' },
+  train: { kit: 'viaduct', nx: 0.56, w: 0.42, tint: '#a6a29a' },
+  mountains: { kit: 'peaks', nx: -0.6, w: 0.44, tint: '#9db0c8' },
+};
