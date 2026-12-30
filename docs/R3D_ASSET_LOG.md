@@ -292,3 +292,6 @@ Same route K, same licence and tools; `rigkit.py` gained `key`, `cycle`, `once` 
 ## Environment life, V5 (2026-12-30, branch `v5env`)
 
 No file was added and nothing was fetched. The 25 landmark silhouettes (`src/r3d/look/life/env/landmarkKits1.ts`, `landmarkKits2.ts`, `landmarkSpin.ts`) and the balloon and bird drifters (`envArt.ts`) are drawn in code on 2D canvases at run time and baked once into textures. Licence: ours; procedural only; no AI image output, no model, no download.
+
+## Boss ammo extras (2026-12-30)
+Source: Flow (Nano Banana 3, 2K) sheet `Cartoon_game_assets_sheet_7a6f5147.jpg`, kept in `_art_inbox/ammo/sheet-01.jpg` (ignored). Edited: cut from white, matte fringe tightened, cropped, scaled to 256 px, WebP under 30 KB, by `tools/cut-ammo.py`. Files in `public/sprites/ammo/`: `bomb` (the baked-bomb stand-in, used by every boss with no row of its own), `alien` (Space Station's Captain Zorp throws this), `bomb_tumble` and `alien_tumble` (second pose, not wired yet), `landing` (red landing decal), `warn` (warning sign). Not yet seen by the owner.

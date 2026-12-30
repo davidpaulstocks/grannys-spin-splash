@@ -9,6 +9,7 @@ import type Phaser from 'phaser';
 import { bakeGraphics, bakeGraphicsRect } from '../../../utils/bake';
 import { COLOUR, shade } from '../../../utils/colour';
 import { queuePicture } from '../../../utils/onDemandArt';
+import { featureOn } from '../../../systems/featureSwitch';
 import { BOMB_ART } from '../bossBombArt';
 import { paintAmmoHalo, paintHeat } from '../standins/paintedLight';
 import type { AmmoDef, BitId } from './ammo.types';
@@ -18,16 +19,34 @@ import { ammoFor } from './bossAmmo.data';
 export const ammoKey = (id: string): string => `carn_ammo_${id}`;
 export const ammoPath = (id: string): string => `sprites/villains/ammo/${id}.webp`;
 
-/** The texture a missile is drawn with: its painting when it is in, else the baked bomb. */
+/** Kill switch for the painted bomb, alien orb, landing decal and warning sign (`?ammoart=0` where test links work). */
+export const AMMOART_ON = true;
+export const ammoArtOn = (): boolean => featureOn('ammoart', AMMOART_ON);
+
+/** The painted extras (`tools/cut-ammo.py`, docs/R3D_ASSET_LOG.md): the bomb and the alien's orb, the red landing decal, the warning sign. */
+export const AMMO_PIC = {
+  bomb: 'carn_ammo_bomb',
+  landing: 'carn_ammo_landing',
+  warn: 'carn_ammo_warn',
+} as const;
+const picPath = (name: string): string => `sprites/ammo/${name}.webp`;
+
+/** The texture a missile is drawn with: its painting when it is in, else the painted bomb, else the baked one. */
 export function ammoTexture(scene: Phaser.Scene, def: AmmoDef): string {
   const key = ammoKey(def.id);
-  return def.id !== 'bomb' && scene.textures.exists(key) ? key : BOMB_ART.bomb;
+  if (def.id !== 'bomb') return scene.textures.exists(key) ? key : BOMB_ART.bomb;
+  return scene.textures.exists(AMMO_PIC.bomb) ? AMMO_PIC.bomb : BOMB_ART.bomb;
 }
 
 /** Queues a place's missile picture on the scene's loader (call from `preload`, with the boss's art). */
 export function queueAmmoArt(scene: Phaser.Scene, placeId: string): void {
   const def = ammoFor(placeId);
   if (def.id !== 'bomb') queuePicture(scene, ammoKey(def.id), ammoPath(def.id));
+  else if (ammoArtOn()) queuePicture(scene, AMMO_PIC.bomb, picPath(placeId === 'space' ? 'alien' : 'bomb'));
+  if (ammoArtOn()) {
+    queuePicture(scene, AMMO_PIC.landing, picPath('landing'));
+    queuePicture(scene, AMMO_PIC.warn, picPath('warn'));
+  }
 }
 
 export const AMMO_ART = {
