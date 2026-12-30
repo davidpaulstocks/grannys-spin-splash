@@ -35,7 +35,7 @@ export function stepBoss(
   s: BossState,
   i: BossIn,
   dtS: number,
-  t: { readonly throwFrom: number; readonly throwS: number },
+  t: { readonly throwFrom: number; readonly throwS: number; readonly goneS: number },
 ): ClipOut & { readonly state: BossState } {
   const armed = s.armed || i.squash < CLIPS.hitRearm;
   const sinceWind = i.pose === 'windup' ? 0 : s.sinceWind + dtS;
@@ -54,7 +54,8 @@ export function stepBoss(
   };
   if (i.pose === 'defeated') return pick('defeat');
   const throwing = s.clip === 'throw' && age < t.throwS;
-  if (armed && i.squash > CLIPS.hitOn && !throwing)
+  // A hit never stops a throw, but once the thing has left his hand he reels as he would at rest.
+  if (armed && i.squash > CLIPS.hitOn && !(throwing && age < t.goneS))
     return pick('hit', { armed: false, broken: winding || s.clip === 'wind' }, 0, true);
   if (s.clip === 'hit' && age < (s.broken ? B.hitWindS : B.hitS))
     return pick('hit', { broken: s.broken });

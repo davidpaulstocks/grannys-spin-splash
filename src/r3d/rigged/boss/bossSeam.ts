@@ -54,3 +54,13 @@ export function onHead<W extends { readonly x: number; readonly y: number }>(
   const s = heard(who, now);
   return s ? { ...w, x: who.x + s.head.x, y: who.y + s.head.y } : w;
 }
+
+const splashed = new WeakSet<object>();
+
+/** The fight says a splash has landed on `who`. */
+export function struck(who: object): void {
+  splashed.add(who);
+}
+
+/** Whether one has landed since this was last asked. The body asks, not his squash: at 45 frames a second and under that has faded before it is first read. */
+export const wasStruck = (who: object): boolean => splashed.delete(who);

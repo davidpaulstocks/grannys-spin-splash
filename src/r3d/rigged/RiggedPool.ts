@@ -17,6 +17,7 @@ import type { CreatureView } from '../creatures/CreatureBatch';
 import type { Life } from '../creatures/creatureLife';
 import { probe, watch } from '../creatures/lifeStage';
 import { inkShare, toonUniforms } from '../toon';
+import { bossPose, driveOf } from '../bossrig/bossClips';
 import { isAiming, setModelled } from './aimSeam';
 import { BakedAnim } from './baked/BakedAnim';
 import { BossBody } from './boss/BossBody';
@@ -59,6 +60,7 @@ export class RiggedPool {
   private _newBody = false;
   /** Test read-out: milliseconds the pool's own work took, and over how many frames. */
   private _spent = { ms: 0, frames: 0 };
+  private _playing = '';
 
   constructor(private readonly _scene: Scene) {
     this._assets = new RigAssets(_scene, this._bakes);
@@ -71,6 +73,8 @@ export class RiggedPool {
         this._cap = Math.max(0, n);
       },
       built: () => this._heroes.length > 0,
+      /** The clip the villain's own body is in. */
+      villain: () => this._playing,
       cost: (reset?: boolean) => {
         const out = { ms: this._spent.ms, frames: this._spent.frames };
         if (reset) this._spent = { ms: 0, frames: 0 };
@@ -99,7 +103,10 @@ export class RiggedPool {
     for (const a of actors) {
       const spec = specOf(a, this._gang);
       if (!spec) continue;
-      if (this._assets.want(spec.rig).tpl && !bossOfRig(spec.rig)) cands.push({ key: this._key(a), size: a.size * Math.max(a.sx, a.sy) });
+      const { tpl } = this._assets.want(spec.rig);
+      // A villain is always baked: one draw on every machine, and the seats stay the gang's.
+      const villain = bossOfRig(spec.rig) || (a.boss && this._bakes);
+      if (tpl && !villain) cands.push({ key: this._key(a), size: a.size * Math.max(a.sx, a.sy) });
     }
     watch(actors, this._dt);
     this._chosen = chooseRigged(cands, this._held, this._cap);
@@ -154,6 +161,7 @@ export class RiggedPool {
       motion: cls ? (cls === 'fly' ? ('fly' as const) : ('ground' as const)) : spec.motion,
       attacking: a.body?.face === 'wind' || isAiming(a.target),
       wounded: !!a.target && a.target.hits > 0 && a.target.hp < a.target.maxHp && a.target.maxHp > 1,
+      boss: a.boss ? driveOf(a.boss.face, a.target) : null,
     };
     const key = this._key(a);
     const hero = this._chosen.has(key) ? this._heroFor(a, spec.rig) : null;
@@ -180,6 +188,7 @@ export class RiggedPool {
     let b = this._bosses.get(a.img);
     if (!b) this._bosses.set(a.img, (b = new BossBody(st.baked, st.tpl, row)));
     const out = b.step(a, l, this._dt);
+    this._playing = b.clip;
     if (!st.batch.add(b.view(v, a, l, this._dt), out)) return false;
     this.baked++;
     return true;
@@ -194,7 +203,7 @@ export class RiggedPool {
     play: { clip: PoseIn['clip']; clipS: number; phase: number },
   ): CreatureView {
     probe.clip(l.id, play.clip);
-    const p = rigPose(
+    const p = (a.boss ? bossPose : rigPose)(
       {
         yaw: clamp(v.yaw * CLIPS.turnBoost, -CLIPS.maxYaw, CLIPS.maxYaw),
         turning: l.turn,

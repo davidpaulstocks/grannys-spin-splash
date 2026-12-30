@@ -1,7 +1,6 @@
 /**
- * The carnival's HUD: the boss bar and the one big shout (and, with the cuts or the launcher shop off,
- * the old gold counter, chain meter and wave pips). With the shop on, the next launcher's gold bar is the
- * coin feedback (`hud/hud.data.ts`): there is no counter in play, and coins taken leave from the bar.
+ * The carnival's HUD: the boss bar and the one big shout (and, with the cuts or the launcher shop off, the old gold
+ * counter, chain meter and wave pips). With the shop on, coins taken leave from the next launcher's bar.
  */
 
 import Phaser from 'phaser';
@@ -29,6 +28,7 @@ import { setBannerShout } from './words/bannerShout';
 import { BannerFace } from './words/BannerFace';
 import { prizeOn, simpleOn } from './verb/verbArms';
 import { launcherLayout } from './hud/hudLayout';
+import { bossPlate } from './glasshud/bossPlate';
 
 const DEPTH = 70;
 const MARGIN = 22;
@@ -55,10 +55,9 @@ export class CarnivalHud {
   private readonly _bossRim: Phaser.GameObjects.Image;
   private readonly _bossBar: Phaser.GameObjects.Image;
   private readonly _bossName: Phaser.GameObjects.Text;
-  /** The gold chunk a hit leaves on the bar, and the bar's pop. */
   private readonly _bossTrail: BossBarTrail;
   private _bossShare = 1;
-  /** The boss's health as hearts (`bosshit/`), in place of the bar; null brings the bar back (`?bossheart=0`). */
+  /** The boss's health as hearts (`bosshit/`); null brings the bar back (`?bossheart=0`). */
   private readonly _bossHearts: BossHearts | null;
   private readonly _shout: Phaser.GameObjects.Text;
   private _shownGold = 0;
@@ -211,6 +210,7 @@ export class CarnivalHud {
     for (const p of this._pips) p.setVisible(!on && !this._clear && !this._simple);
     if (!on) {
       hearts?.hide();
+      bossPlate(this._bossName, null);
       return this._bossTrail.hide();
     }
     const l = bossBarLayout(view.left, view.right, view.top, view.portrait);
@@ -228,6 +228,7 @@ export class CarnivalHud {
     // A long name is shrunk to fit over the bar (upright the bar is narrower: it sits beside the cage).
     const fit = l.nameMaxW / Math.max(1, this._bossName.width);
     this._bossName.setScale(Math.min(1, fit, l.nameH / BOSS_NAME_H));
+    bossPlate(this._bossName, l);
   }
 
   /** The bar's health and its pop: drawn each frame so a hit's chunk drains and the bar jumps. */

@@ -23,7 +23,9 @@ export type RigId =
   | 'gnome_rig'
   | 'sergeant'
   | 'chef_rig'
-  | 'rivet_rig';
+  | 'rivet_rig'
+  | 'jack_rig'
+  | 'grimm_rig';
 
 /** Every rig file in `public/r3d/creatures/` that is not a static model (tools/r3d/rig/<id>.py; the rest of the table is `rigArt.data.ts`). */
 export const RIG_IDS: readonly RigId[] = [
@@ -39,6 +41,8 @@ export const RIG_IDS: readonly RigId[] = [
   'sergeant',
   'chef_rig',
   'rivet_rig',
+  'jack_rig',
+  'grimm_rig',
 ];
 export type RigMotion = 'fly' | 'ground';
 

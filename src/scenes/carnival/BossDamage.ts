@@ -1,13 +1,11 @@
-/**
- * How a boss shows it is being hurt, and where to hit it: a glowing weak point, a swing every body hit kicks, wet sag
- * by health stage, drips and a flung peg per stage. Pure looks over a CarnivalTarget (it never decides damage).
- */
+/** How a boss shows it is being hurt, and where to hit it: a glowing weak point, a swing every body hit kicks, wet sag by health stage, drips and a flung peg per stage. Pure looks over a CarnivalTarget (it never decides damage). */
 
 import Phaser from 'phaser';
 
+import { laughLeft } from '../../r3d/bossrig/bossSeam';
 import { BAKED_SCALE } from '../../utils/bake';
 import { COLOUR } from '../../utils/colour';
-import { onHead, taunts } from '../../r3d/rigged/boss/bossSeam';
+import { onHead, struck, taunts } from '../../r3d/rigged/boss/bossSeam';
 import { ART } from './carnivalArt';
 import { targetKey } from './carnivalLoad';
 import { poseFor } from './bosses/bossPoseRules';
@@ -122,6 +120,7 @@ export class BossDamage {
   onHit(px: number, py: number, dx: number, weak: boolean): void {
     this._swingV += (dx >= 0 ? 1 : -1) * BOSS_LOOK.swingKick * (weak ? 1.6 : 1);
     this._hurtMs = BOSS_LOOK.hurtMs;
+    struck(this._t);
     this._fx.splash(px, py, weak ? 14 : 9, weak ? 1.5 : 1.1, weak ? GOLD : COLOUR.waterBlue);
     this._fx.ring(px, py, weak ? 1.6 : 0.9, weak ? GOLD : COLOUR.cloud);
     this._guard.hit(px, py, this._isOpen(), () => this._weak);
@@ -133,7 +132,7 @@ export class BossDamage {
     this.pace.step(this._age * 1000, on);
     this._share = clamp01(share);
     this._hurtMs = Math.max(0, this._hurtMs - dt * 1000);
-    this._laughMs = Math.max(0, this._laughMs - dt * 1000);
+    this._laughMs = laughLeft(this._t, this._laughMs, dt * 1000);
     this._menaceMs = Math.max(0, this._menaceMs - dt * 1000);
     this._swingV += (-BOSS_LOOK.swingK * this._swing - BOSS_LOOK.swingDamp * this._swingV) * dt;
     this._swing += this._swingV * dt;

@@ -209,7 +209,18 @@ async function shoot(browser, name, p) {
       await waitFor(() => ev(`${B}.atk.tell <= 0`), 10000, 'its end');
       await sleep(1250);
     }
-    if (what === 'hit') await take('hit', 6, 800, () => ev(`${S}.debug().hurtBoss(1); true`));
+    if (what === 'hit') {
+      await ev(
+        `window.__clips = []; clearInterval(window.__clipT); window.__clipT = setInterval(() => { const c = window.__rigged.villain(), l = window.__clips; if (l.at(-1)?.[0] !== c || ${B}.target.squash > 0.02) l.push([c, Math.round(performance.now()), +${B}.target.squash.toFixed(2)]); }, 8); true`,
+      );
+      // As a splash of the player's lands (`hurtBoss` only takes his health).
+      await take('hit', 10, 1100, () =>
+        ev(
+          `(() => { const b = ${B}, w = b.weakNow(); ${S}._hits.hitTarget(b.target, 0, w.x, w.y, 0.3, -1, false); return true; })()`,
+        ),
+      );
+      console.log('clips', await ev('JSON.stringify(window.__clips)'));
+    }
     if (what === 'laugh') await take('laugh', 4, 900, () => ev(`${B}.dmg.laugh(2500); true`));
     if (what === 'woozy')
       await take('woozy', 4, 1800, () => ev(`${B}.hp = ${B}.maxHp * 0.15; true`));

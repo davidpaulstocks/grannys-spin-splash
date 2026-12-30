@@ -19,6 +19,8 @@ import {
   carriesOwn,
   loadLeft,
   onHead,
+  struck,
+  wasStruck,
   stillTaunts,
   taunts,
 } from '../../src/r3d/rigged/boss/bossSeam';
@@ -136,6 +138,9 @@ describe('the clips of a villain', () => {
   it('is not stopped in the middle of a throw', () => {
     const s: BossState = { ...BOSS_START, clip: 'throw', ageS: 0.2 };
     expect(stepBoss(s, { ...calm, squash: 1 }, 1 / 60, T).state.clip).toBe('throw');
+    // Once it has left his hand, a hit makes him reel.
+    const gone: BossState = { ...s, ageS: T.goneS };
+    expect(stepBoss(gone, { ...calm, squash: 1 }, 1 / 60, T).state.clip).toBe('hit');
   });
 
   it('is woozy when he is nearly beaten, laughs when he taunts, and drops when he is beaten', () => {
@@ -177,6 +182,14 @@ describe('what the fight and the body tell each other', () => {
     expect(onHead(who, w, 1016)).toEqual({ x: 570, y: 140, r: 50 });
     expect(onHead(who, w, 1300)).toBe(w);
     expect(carriesOwn(who, 200, 1300)).toBe(false);
+  });
+
+  it('hears of each splash once', () => {
+    const who = {};
+    expect(wasStruck(who)).toBe(false);
+    struck(who);
+    expect(wasStruck(who)).toBe(true);
+    expect(wasStruck(who)).toBe(false);
   });
 
   it('glows only at the end of the wind-up, and leaves gold and the white flash alone', () => {

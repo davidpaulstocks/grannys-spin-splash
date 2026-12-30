@@ -3,8 +3,10 @@
 import type Phaser from 'phaser';
 
 import { bakeGraphicsRect, bakeGraphics } from '../../../utils/bake';
+import { glassOn } from '../../../ui/glass/glassOn';
 import { COLOUR, shade } from '../../../utils/colour';
 import { GOALBAR as G } from './goalbar.data';
+import { glassBar, glassParts } from './goalbarGlass';
 
 export const GB_KEYS = {
   star: 'gb_star',
@@ -21,6 +23,7 @@ export function barKeys(w: number, h: number): { back: string; fill: string } {
 
 export function bakeBar(scene: Phaser.Scene, w: number, h: number): void {
   const k = barKeys(w, h);
+  if (glassOn()) return glassBar(scene, k, w, h);
   const r = h / 2;
   bakeGraphicsRect(scene, k.back, w / 2 + 4, h / 2 + 4, (g) => {
     g.fillStyle(COLOUR.ink, 1).fillRoundedRect(-w / 2 - 3, -h / 2 - 3, w + 6, h + 6, r + 3);
@@ -51,6 +54,7 @@ export function bakeParts(scene: Phaser.Scene, lockPx: number, faceD: number): v
     g.lineStyle(5, COLOUR.ink, 1).strokePoints(pts, true, true);
     g.fillStyle(0xffffff, 1).fillPoints(pts, true, true);
   });
+  if (glassOn()) return glassParts(scene, GB_KEYS, lockPx, faceD);
   const half = lockPx / 2 + 4;
   for (const open of [false, true])
     bakeGraphicsRect(scene, open ? GB_KEYS.lockOpen : GB_KEYS.lockShut, half, half, (g) => {

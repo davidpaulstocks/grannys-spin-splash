@@ -14,11 +14,13 @@ export interface BossRig {
   readonly throwFrom: number;
   /** Seconds the throw holds him before he goes back to moving. */
   readonly throwS: number;
+  /** Seconds into the throw from which a hit can make him reel: what he held has left his hand. */
+  readonly goneS: number;
 }
 
 export const BOSS_RIGS = {
-  chef: { rig: 'chef_rig', place: 'kitchen', throwFrom: 0, throwS: 1 },
-  rivet: { rig: 'rivet_rig', place: 'workshop', throwFrom: 0.1, throwS: 1.05 },
+  chef: { rig: 'chef_rig', place: 'kitchen', throwFrom: 0, throwS: 1, goneS: 0.5 },
+  rivet: { rig: 'rivet_rig', place: 'workshop', throwFrom: 0.1, throwS: 1.05, goneS: 0.6 },
 } as const satisfies Readonly<Record<string, BossRig>>;
 export type BossRigId = keyof typeof BOSS_RIGS;
 

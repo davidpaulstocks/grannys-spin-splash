@@ -10,7 +10,7 @@ import type { RigTemplate } from '../loadRig';
 import { BOSS_CLIPS as B, type BossRig } from './boss3d.data';
 import { readBossPicture } from './bossRig';
 import { BOSS_START, stepBoss, type BossState } from './bossClips';
-import { bodySays, loadLeft, stillTaunts } from './bossSeam';
+import { bodySays, loadLeft, stillTaunts, wasStruck } from './bossSeam';
 import { HeadTrack } from './HeadTrack';
 
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
@@ -38,13 +38,19 @@ export class BossBody {
     this._head = new HeadTrack(rig, tpl);
   }
 
+  /** What he is playing. */
+  get clip(): string {
+    return this._state.clip;
+  }
+
   /** One frame on: his clips for the baked draw. */
   step(a: Actor, l: Life, dtS: number): AnimOut {
     const pose = readBossPicture(a.img.texture.key.replace(/^visitor_/, ''))?.pose ?? 'idle';
     const laughing = !!a.target && stillTaunts(a.target, dtS * 1000);
+    const squash = a.target && wasStruck(a.target) ? 1 : a.squash;
     const r = stepBoss(
       this._state,
-      { pose, squash: a.squash, speed: Math.abs(l.vx), laughing },
+      { pose, squash, speed: Math.abs(l.vx), laughing },
       dtS,
       this._row,
     );

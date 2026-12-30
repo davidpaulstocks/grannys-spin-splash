@@ -9,6 +9,8 @@ import type Phaser from 'phaser';
 
 import { MIN_TAP } from '../../../ui/menu/menuFrame';
 import { MAP_PLACES } from '../../../entities/world/mapPlaces.data';
+import { BigNumber } from '../../../ui/glass/BigNumber';
+import { glassOn } from '../../../ui/glass/glassOn';
 import { BAKED_SCALE } from '../../../utils/bake';
 import { COLOUR } from '../../../utils/colour';
 import { textStyle } from '../../../utils/typography';
@@ -22,11 +24,13 @@ import type { WinFrame } from './winRules';
 const PAD = 8;
 const FACE_SHARE = 0.84;
 const TEXT_GAP = 10;
+/** The count's size on glass. */
+const COUNT_PX = 44;
 
 export class CollectionPip {
   private readonly _box: Phaser.GameObjects.Container;
   private readonly _face: Phaser.GameObjects.Image;
-  private readonly _count: Phaser.GameObjects.Text;
+  private readonly _count: Phaser.GameObjects.Text | BigNumber;
   private readonly _faceD: number;
   private _ticked = false;
   /** Where the singer's face goes, on the screen, and how big it is. */
@@ -49,10 +53,16 @@ export class CollectionPip {
     this._face = _scene.add.image(fx, 0, WIN_ART.mystery);
     this._setFace('shadow');
     this._box.add(this._face);
-    this._count = _scene.add
-      .text(fx + this._faceD / 2 + TEXT_GAP, 2, '', textStyle('displayM', '#1F2138', '#1F2138'))
-      .setOrigin(0, 0.5);
-    this._box.add(this._count);
+    const tx = fx + this._faceD / 2 + TEXT_GAP;
+    if (glassOn()) {
+      this._count = new BigNumber(_scene, { px: COUNT_PX, align: 'left' });
+      this._box.add(this._count.root.setX(tx + 4));
+    } else {
+      this._count = _scene.add
+        .text(tx, 2, '', textStyle('displayM', '#1F2138', '#1F2138'))
+        .setOrigin(0, 0.5);
+      this._box.add(this._count);
+    }
     this._setCount(before);
   }
 
@@ -76,7 +86,9 @@ export class CollectionPip {
   }
 
   private _setCount(n: number): void {
-    this._count.setText(`${n}/${MAP_PLACES.length}`);
+    const c = this._count;
+    if (c instanceof BigNumber) c.set(String(n), `/${MAP_PLACES.length}`);
+    else c.setText(`${n}/${MAP_PLACES.length}`);
   }
 
   /** The singer has landed: its face fills the plate and the count ticks. */
