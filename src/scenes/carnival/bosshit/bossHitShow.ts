@@ -2,6 +2,7 @@
 
 import { COLOUR } from '../../../utils/colour';
 import { view } from '../../../utils/view';
+import { bossRead } from '../bossread/bossReadOn';
 import { BOSS_BODY_GOLD } from '../boss.data';
 import { HITSTOP_KILL_MS } from '../carnival.data';
 import type { CarnivalBoss } from '../CarnivalBoss';
@@ -30,13 +31,17 @@ export interface BossHit {
 export function bossHitShow(c: HitCtx, h: BossHit, pay: Pay): void {
   const { boss, land, px, py, dx, dy, chain } = h;
   const t = boss.target;
-  if (land !== 'muted')
-    c.fx.blow.strike(
-      t,
-      land === 'weak' ? 'bossWeak' : 'bossBody',
-      { x: px, y: py, dx, dy },
-      c.field.bounds,
-    );
+  if (land !== 'muted') {
+    const strike = (): void =>
+      c.fx.blow.strike(
+        t,
+        land === 'weak' ? 'bossWeak' : 'bossBody',
+        { x: px, y: py, dx, dy },
+        c.field.bounds,
+      );
+    if (bossRead.show) bossRead.show.struck(h, strike);
+    else strike();
+  }
   if (land === 'muted') {
     c.audio.bossHit('muted', boss, px, view.width);
     c.fx.splash(px, py, 6, 1);

@@ -43,6 +43,7 @@ import { attachFreeAim } from '../freeaim/attachFreeAim';
 import { attachLandAt } from '../freeaim/attachLandAt';
 import { attachChaseLand } from '../touchfix/chaseLand';
 import { attachMouseFix } from '../mousefix/mouseFollow';
+import { attachBossRead } from '../bossread/attachBossRead';
 
 /** The scene's own fields this reads (protected there). */
 interface Probe {
@@ -93,6 +94,7 @@ export function attachDepthFire(scene: Phaser.Scene): void {
   const p = scene as unknown as Probe;
   const place = p._placeId ?? DEPTHFIRE_PLACE;
   attachFreeAim(p._fire, (f) => scene.events.once(Phaser.Scenes.Events.SHUTDOWN, f));
+  attachBossRead(scene, p._fire);
   if (!DEPTHFIRE_ON || !DEPTHFIRE_PLACES.includes(place) || !(depthFireOn() || calmFor(place))) return;
   if (depthFireOn()) depthFireStarted();
   let stage = onStage();

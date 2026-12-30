@@ -258,6 +258,9 @@ await withBrowser('combatfeel-' + TAG, PORT, async (browser, port) => {
     await ev('window.__cap.instrument()');
     await cap('s6in', 40, 8, 'fight begins');
     let b = await ev('window.__cap.boss()'); console.log('boss', JSON.stringify(b));
+    // at a slow frame rate the fight may be old by now, and one hit then takes most of him: he is made well again before each hit
+    const well = () => ev(`(() => { const b = window.__carnivalScene._boss; if (!b || b.state !== 'fight' || b.hp > b.maxHp * 0.6) return false; try { const c = b.dmg.pace.stand._clock; c._next = 99; c.left = 0; } catch (e) {} b.hp = b.maxHp; return true; })()`);
+    if (b) await well();
     if (b) {
       for (let i = 0; i < 300 && !(b = await ev('window.__cap.boss()')).vul; i += 6) await cap('s6in', 6, 6, 'waiting for vulnerable');
       await mark('s6weak', 'boss before', { b });
@@ -265,11 +268,13 @@ await withBrowser('combatfeel-' + TAG, PORT, async (browser, port) => {
       b = await ev('window.__cap.boss()');
       await tapAt('s6weak', { x: b.weakCss.x, y: b.weakCss.y + 10 }, 84, 'boss weak-point hit (tap)');
       b = await ev('window.__cap.boss()'); await mark('s6weak', 'boss after', { b });
+      await well();
       const off = b.body.size * 0.3; const bodyPt = await cssOf(b.body.x + (b.weak.x > b.body.x ? -off : off), b.body.y + b.body.size * 0.28);
       await mark('s6body', 'boss before', { b });
       await cap('s6body', 3, 1, 'boss body hit (before)');
       await tapAt('s6body', { x: bodyPt.x, y: bodyPt.y }, 84, 'boss body hit (tap)');
       b = await ev('window.__cap.boss()'); await mark('s6body', 'boss after', { b });
+      await well();
       if (!DESK && !LITE) {
         // a pulled throw at him: straight back from below the launcher, held until the ring is on his weak point or for 40 frames
         const sc = 's6pull'; const inf = await ev('window.__cap.info()'); const m = inf.muzzleCss; const kCss = (await cssOf(100, 0)).x - (await cssOf(0, 0)).x; const cpl = kCss / 100;
@@ -288,11 +293,17 @@ await withBrowser('combatfeel-' + TAG, PORT, async (browser, port) => {
         b = await ev('window.__cap.boss()'); await mark(sc, 'boss after', { b });
       }
       // the final blow (his health gates are stood down first so one throw can finish him; the blow itself is the game's own)
-      await ev('(() => { const b = window.__carnivalScene._boss; try { const c = b.dmg.pace.stand._clock; c._next = 99; c.left = 0; } catch (e) {} b.hp = 0.25; return true; })()');
-      for (let i = 0; i < 300 && !(b = await ev('window.__cap.boss()')).vul; i += 6) await cap('s6in', 6, 6, 'waiting for vulnerable');
-      b = await ev('window.__cap.boss()'); await mark('s6final', 'boss before', { b });
-      await cap('s6final', 3, 1, 'final blow (before)');
-      await tapAt('s6final', { x: b.weakCss.x, y: b.weakCss.y + 10 }, 150, 'final blow on the boss');
+      // a bomb he has thrown, or a creature, may take the throw: such a try is kept as 's6missed' and thrown again
+      for (let k = 1; k <= 5; k++) {
+        await ev('(() => { const b = window.__carnivalScene._boss; try { const c = b.dmg.pace.stand._clock; c._next = 99; c.left = 0; } catch (e) {} b.hp = 0.25; return true; })()');
+        for (let i = 0; i < 300 && !(b = await ev('window.__cap.boss()')).vul; i += 6) await cap('s6in', 6, 6, 'waiting for vulnerable');
+        b = await ev('window.__cap.boss()'); await mark('s6final', 'boss before', { b });
+        await cap('s6final', 3, 1, 'final blow (before)');
+        await tapAt('s6final', { x: b.weakCss.x, y: b.weakCss.y + 10 }, LITE ? 60 : 150, 'final blow on the boss');
+        b = await ev('window.__cap.boss()'); console.log('final blow, try', k, b && b.state);
+        if (k === 5 || !b || b.state !== 'fight') break;
+        for (const q of [...frames, ...marks]) if (q.sc === 's6final') q.sc = 's6missed';
+      }
       await cap('s6final', LITE ? 60 : 420, 3, 'after the fall');
       await mark('s6final', 'boss after', { b: await ev('window.__cap.boss()') });
     }
