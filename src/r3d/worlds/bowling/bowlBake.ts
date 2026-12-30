@@ -3,6 +3,7 @@
 import { LinearFilter, LinearMipmapLinearFilter, NoColorSpace, RepeatWrapping, Texture } from 'three';
 
 import { seeded, shade, type Ctx } from '../toyshop/toyDraw';
+import * as N from './bowlNeon';
 import * as W from './bowlProps1';
 import * as P from './bowlProps2';
 import { BOARDS, BOWL_BOXES, BOWL_SIZE, WALL, type BowlProp } from './bowling.data';
@@ -19,12 +20,12 @@ const PAINT: Readonly<Record<BowlProp, Draw>> = {
   monitor: W.monitor,
   post: W.post,
   pit: W.pit,
-  sign: W.sign,
-  boomer_a: (g, x, y, w, h) => W.boomerang(g, x, y, w, h, '#ff7fae', true),
-  boomer_b: (g, x, y, w, h) => W.boomerang(g, x, y, w, h, '#8fe3c4', false),
-  burst: W.burst,
-  diamond: W.diamond,
-  lamp: W.lamp,
+  sign: N.sign,
+  boomer_a: (g, x, y, w, h) => N.boomerang(g, x, y, w, h, '#ff7fae', true),
+  boomer_b: (g, x, y, w, h) => N.boomerang(g, x, y, w, h, '#8fe3c4', false),
+  burst: N.burst,
+  diamond: N.diamond,
+  lamp: N.lamp,
   pin: (g, x, y, w, h) => W.pin(g, x, y, w, h, 5),
   ball_pink: (g, x, y, w, h) => P.bowl(g, x, y, w, h, BALLS.ball_pink),
   ball_blue: (g, x, y, w, h) => P.bowl(g, x, y, w, h, BALLS.ball_blue),

@@ -298,6 +298,24 @@ Same route K, same licence and tools: every vertex, bone and key is written by o
 | jack_rig.glb | `tools/r3d/rig/jack_rig.py, bosskit_b.py`, kit `rigkit.py` | 5194 | 22 | 133152 | ca9d7ff770bae0b2 |
 | grimm_rig.glb | `tools/r3d/rig/grimm_rig.py, bosskit_b.py`, kit `rigkit.py` | 5174 | 20 | 119332 | 734a4d056a8fb3eb |
 
+### The Bowling Alley: ten gang members and Sir Gutterball (2026-12-30, branch `w_bowling`, docs/WORLD_BOWLING_2026-12-30.md)
+
+Same route K, same licence and tools: every vertex, bone and key is written by our own scripts and run through Blender 5.2; no AI-generated 3D, no AI image output, no texture, no download. The painted pictures (`visitor_gutter_*`, the bowling visitors) were looked at as the design and are not in the files. Gang built by `node tools/r3d/rig/build-rig.mjs <id>`, the villain by `node tools/r3d/rig/build-boss-b.mjs gutter_rig`. The stage has no file: its props, boards and wall are drawn in code at run time (`src/r3d/worlds/bowling/bowlProps*.ts`), its geometry is `bowlGeometry.ts`.
+
+| asset | script | triangles | bones | bytes | sha256 (first 16) |
+|---|---|---|---|---|---|
+| wobble_pin.glb | `tools/r3d/rig/wobble_pin.py, bowlkit.py`, kits `bosskit_b.py`, `rigkit.py` | 2504 | 6 | 47624 | 4258a3a62ed1f2bb |
+| rolly_ball.glb | `tools/r3d/rig/rolly_ball.py, bowlkit.py`, kits `bosskit_b.py`, `rigkit.py` | 2068 | 6 | 43164 | 169c41d85131d3b2 |
+| stinky_shoe.glb | `tools/r3d/rig/stinky_shoe.py, bowlkit.py`, kits `bosskit_b.py`, `rigkit.py` | 2488 | 7 | 47572 | 98363c4c2673b851 |
+| neon_moth.glb | `tools/r3d/rig/neon_moth.py, bowlkit.py`, kits `bosskit_b.py`, `rigkit.py` | 2540 | 7 | 46996 | 5a9370723d8dc552 |
+| fizz_rocket.glb | `tools/r3d/rig/fizz_rocket.py, bowlkit.py`, kits `bosskit_b.py`, `rigkit.py` | 2514 | 7 | 49920 | f576d398e055d75d |
+| hustler_hamster.glb | `tools/r3d/rig/hustler_hamster.py, bowlkit.py`, kits `bosskit_b.py`, `rigkit.py` | 2586 | 7 | 54044 | 28830fe6e18815c7 |
+| grabby_glove.glb | `tools/r3d/rig/grabby_glove.py, bowlkit.py`, kits `bosskit_b.py`, `rigkit.py` | 2074 | 7 | 51840 | 891481f9a41de897 |
+| triple_pin.glb | `tools/r3d/rig/triple_pin.py, bowlkit.py`, kits `bosskit_b.py`, `rigkit.py` | 2466 | 8 | 55568 | 7a5d7f75d8f0d121 |
+| return_beast.glb | `tools/r3d/rig/return_beast.py, bowlkit.py`, kits `bosskit_b.py`, `rigkit.py` | 2428 | 8 | 56468 | 89cedbc2ee941c1f |
+| king_pin.glb | `tools/r3d/rig/king_pin.py, bowlkit.py`, kits `bosskit_b.py`, `rigkit.py` | 2360 | 8 | 52472 | bcff01a745c89162 |
+| gutter_rig.glb | `tools/r3d/rig/gutter_rig.py`, kits `bosskit_b.py`, `rigkit.py` | 4904 | 20 | 119040 | 2f8e6b298bb3d069 |
+
 ## Environment life, V5 (2026-12-30, branch `v5env`)
 
 No file was added and nothing was fetched. The 25 landmark silhouettes (`src/r3d/look/life/env/landmarkKits1.ts`, `landmarkKits2.ts`, `landmarkSpin.ts`) and the balloon and bird drifters (`envArt.ts`) are drawn in code on 2D canvases at run time and baked once into textures. Licence: ours; procedural only; no AI image output, no model, no download.

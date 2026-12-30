@@ -9,7 +9,7 @@ import { MID } from '../../project';
 import type { AmbientLike } from '../placeStages';
 import { bakeGlow, bakeOne } from './bowlBake';
 import { alleyOf, pinAt } from './bowlGeometry';
-import { BOWL_LIFE as L, LANES, LIVE_LANE, NEON, PITS, TEN_PINS, WALL } from './bowling.data';
+import { BOWL_LIFE as L, LIVE_LANE, NEON, PITS, TEN_PINS, WALL } from './bowling.data';
 import { ballShare, pinPose, strikeLength } from './strikeRules';
 
 const N = TEN_PINS.length;
@@ -116,6 +116,3 @@ export function bowlLife(scene: Scene, _sparks: unknown, low: boolean): AmbientL
     },
   };
 }
-
-/** The live lane starts at the foul line, as every lane does. */
-export const LIVE_FROM = LANES.foul;
