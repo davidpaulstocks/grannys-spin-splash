@@ -16,6 +16,8 @@ import {
   type ArcBand,
 } from './depthfire.data';
 import { feel } from '../pullfeel/depthFeelHook';
+import { FAST_ARCS } from '../fastfirst/fastfirst.data';
+import { directNow, mixRow } from '../fastfirst/fastFirst';
 
 export interface Pt {
   readonly x: number;
@@ -34,8 +36,17 @@ export interface Lawn {
   readonly footY: number;
 }
 
-/** The arcs flown now. */
-const arcs = (): typeof ARCS => pick(ARCS, CALM_ARCS);
+/** The arcs flown now: the world's own, flattened toward the fast first throw while a launcher low on the ladder is in hand. */
+const arcs = (): typeof ARCS => {
+  const base = pick(ARCS, CALM_ARCS);
+  const d = directNow();
+  if (d <= 0) return base;
+  return {
+    lob: mixRow(base.lob, FAST_ARCS.lob, d),
+    throw: mixRow(base.throw, FAST_ARCS.throw, d),
+    zinger: mixRow(base.zinger, FAST_ARCS.zinger, d),
+  };
+};
 
 export const unit = (v: number): number => Math.max(0, Math.min(1, v));
 const mix = (a: number, b: number, k: number): number => a + (b - a) * k;
@@ -47,7 +58,8 @@ export function spanFor(fieldTop: number, playLineY: number, strikeY = 0): Depth
 }
 
 /** How deep a pull of `power` lands. */
-export const depthFor = (power: number): number => Math.pow(unit(power), feel()?.curve ?? DEPTH_CURVE);
+export const depthFor = (power: number): number =>
+  Math.pow(unit(power), feel()?.curve ?? DEPTH_CURVE);
 
 /** How deep screen height `y` stands. */
 export function depthAt(y: number, s: DepthSpan): number {

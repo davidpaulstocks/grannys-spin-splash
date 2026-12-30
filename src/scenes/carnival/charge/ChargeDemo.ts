@@ -151,7 +151,7 @@ export class ChargeDemo {
     else this._audio.stop();
     if (f.beat === 'release' && !this._fired) {
       this._fired = true;
-      this._geyser(m);
+      if (this._host.pack().length > 0) this._geyser(m);
     }
   }
 
