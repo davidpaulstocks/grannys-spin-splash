@@ -244,7 +244,7 @@ export class CarnivalScene extends CarnivalBase {
     const next = nextPlaceId(this._placeId);
     this._freed?.hide();
     if (!next) return this._nextRound();
-    betweenWorlds(() => this.scene.restart({ placeId: next, gold: this.state.gold }));
+    betweenWorlds(() => this.scene.restart({ placeId: next, gold: this.state.gold }), next);
   }
 
   protected _nextRound(): void {
