@@ -29,6 +29,7 @@ import { ShopPurse } from './purse/ShopPurse';
 import type { ScenePieces } from './sceneHosts';
 import { chainOn, prizeOn, simpleOn } from './verb/verbArms';
 import { Level } from './level/Level';
+import { HudTruth } from './hudtruth/HudTruth';
 import { LEVEL_ON } from './level/level.data';
 import { Chest } from './chest/Chest';
 import { attachWallBounce } from './wallbounce/attachWallBounce';
@@ -85,6 +86,8 @@ export class CarnivalExtras {
   readonly lend: LendMoment;
   /** The session's level bar and its level-ups (docs/UPLIFT_2026-12-25.md package 2). */
   readonly level: Level | null;
+  /** The lean HUD's coin total and level ring (`hudtruth/`). */
+  readonly truth: HudTruth;
   /** One launcher a place, out of the villain's chest (docs/UPLIFT2_2026-12-25.md bet 2). */
   readonly chest: Chest | null;
   /** The pause button, top centre. */
@@ -119,6 +122,7 @@ export class CarnivalExtras {
     this.lend = new LendMoment(h, this.shop);
     this.level = LEVEL_ON ? new Level(h.pieces, () => this.prize?.showing ?? false) : null;
     this.chest = this.prize ? new Chest(h, this.prize, this.shop) : null;
+    this.truth = new HudTruth(h.pieces, () => h.fire.host.muzzle());
     h.fire.onLand = (x, y) => (this._simple ? undefined : this.hidden.landed(x, y));
     h.fire.onStep = (x0, y0, x1, y1, angle, size) => {
       const now = this._scene.time.now;
@@ -144,6 +148,7 @@ export class CarnivalExtras {
     this.goalBar?.update(dtMs, v.mode);
     this.lend.update(dtS * 1000, v);
     this.level?.update(dtS * 1000, v);
+    this.truth.update(dtMs, v);
     // Out of the way while the stage is taken (the cage's climax, a win, a reveal).
     this._pauseHud.setVisible(
       v.mode === 'play' &&
@@ -181,6 +186,7 @@ export class CarnivalExtras {
     this.goalBar?.destroy();
     this.lend.destroy();
     this.level?.destroy();
+    this.truth.destroy();
     this.chest?.destroy();
     this._pauseHud.destroy();
   }

@@ -34,6 +34,7 @@ import {
 import { COVER_HEIGHT, COVER_LEFT, COVER_TOP, COVER_WIDTH } from '../utils/view';
 import { addBandButton } from './carnival/band/bandPauseButton';
 import { showBand } from './carnival/band/openBand';
+import { addMuteButton, pauseMuteOn } from './carnival/hudtruth/MuteButton';
 
 const DIM_ALPHA = 0.7;
 
@@ -145,6 +146,10 @@ export class PauseScene extends Phaser.Scene {
       if (this._band) {
         const x = CENTRE_X + PANEL_WIDTH_ALONE / 2 - BAND_BUTTON_INSET;
         addBandButton(this, x, CENTRE_Y + BADGE_DY.alone, () => this._openBand());
+      }
+      if (pauseMuteOn()) {
+        const x = CENTRE_X - PANEL_WIDTH_ALONE / 2 + BAND_BUTTON_INSET;
+        addMuteButton(this, x, CENTRE_Y + BADGE_DY.alone);
       }
       // Any key carries on (on release, so the key that paused cannot also resume).
       this.input.keyboard?.on('keyup', () => {
