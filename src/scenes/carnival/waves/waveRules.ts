@@ -1,6 +1,7 @@
 /** The rules of the five waves (pure, unit-tested): which theme stands in which wave, how many things it throws, what a clear pays, which padlock it lights. */
 
-import { LOCK_ROUND_SCALE, LOCK_THRESHOLDS } from '../arc.data';
+import { LOCK_ROUND_SCALE } from '../arc.data';
+import { lockMarks } from '../gardenlen/lockMarks';
 import { WAVES_PER_ROUND } from '../carnival.data';
 import {
   CLEAR_PAY,
@@ -89,10 +90,12 @@ export function gateLockProgress(
   cleared: number,
   lockAfter: readonly number[] = LOCK_AFTER_WAVE,
 ): number {
+  const marks = lockMarks();
+  if (!marks.gateByWaves) return progress;
   const scale = 1 + LOCK_ROUND_SCALE * round;
   let p = progress;
   lockAfter.forEach((wave, i) => {
-    const mark = (LOCK_THRESHOLDS[i] ?? Infinity) * scale;
+    const mark = (marks.thresholds[i] ?? Infinity) * scale;
     if (cleared < wave) p = Math.min(p, mark - 0.001);
     else p = Math.max(p, mark);
   });

@@ -1,11 +1,18 @@
 /** Which Garden this player walks: `?garden=quick|long` or `?arm=gardenlen:quick` in a test link, the dealt arm while it is dealt, else the data flag. */
 
-import * as poki from '../../../poki';
 import { armOf, forcedArms } from '../../../systems/experiments';
 import { GARDENLEN_EXPERIMENT } from '../../../systems/experiments.data';
 import { TEST_LINKS_ENABLED, pageSearch } from '../../../systems/testSave';
 import type { PlacePace } from '../waves/placePace.data';
-import { GARDENLEN_DEALT, GARDENLEN_PLACE, GARDEN_QUICK, QUICK_PACE } from './gardenLen.data';
+import { featureOn } from '../../../systems/featureSwitch';
+import {
+  GARDENLEN_DEALT,
+  GARDENLEN_PLACE,
+  GARDEN_QUICK,
+  QUICK_ON,
+  QUICK_PACE,
+  QUICK_PARAM,
+} from './gardenLen.data';
 
 export type GardenLen = 'long' | 'quick';
 
@@ -30,7 +37,6 @@ export function lenFor(o: {
 }
 
 let settled: GardenLen | null = null;
-const sent = new Set<string>();
 
 /** This player's Garden: settled once a session, so a wave never changes its mind about the path it is on. */
 export function gardenLen(): GardenLen {
@@ -43,24 +49,22 @@ export function gardenLen(): GardenLen {
   return settled;
 }
 
-/** The quick round's shape, or null where the usual one stands. */
-export function quickPace(placeId: string): PlacePace | null {
-  return placeId === GARDENLEN_PLACE && gardenLen() === 'quick' ? QUICK_PACE : null;
+/** Whether the quick Garden's own rules are on: the constant, and `?quick=0` puts them off in a test build. */
+export function quickRulesOn(
+  search: string = pageSearch(),
+  links: boolean = TEST_LINKS_ENABLED,
+): boolean {
+  return featureOn(QUICK_PARAM, QUICK_ON, search, links);
 }
 
-/** `gardenlen/quick/start|complete`, each once a session, only while the arm is dealt. The long arm is the Garden's own `place/garden` count less these. */
-export function gardenLenMark(
-  placeId: string,
-  step: 'start' | 'complete',
-  dealt: boolean = GARDENLEN_DEALT,
-): void {
-  if (!dealt || placeId !== GARDENLEN_PLACE || gardenLen() !== 'quick' || sent.has(step)) return;
-  sent.add(step);
-  poki.measure(GARDENLEN_EXPERIMENT.name, 'quick', step);
+/** The quick round's shape, or null where the usual one stands. */
+export function quickPace(placeId: string): PlacePace | null {
+  return placeId === GARDENLEN_PLACE && gardenLen() === 'quick' && quickRulesOn()
+    ? QUICK_PACE
+    : null;
 }
 
 /** Forgets the session (tests); `len` settles it. */
 export function resetGardenLen(len: GardenLen | null = null): void {
   settled = len;
-  sent.clear();
 }

@@ -1,6 +1,7 @@
 /** The cage's goal cues as pure rules (unit-tested): which padlock the sparks fill, how full it is, when the singer calls. */
 
-import { LOCK_ROUND_SCALE, LOCK_THRESHOLDS } from '../arc.data';
+import { LOCK_ROUND_SCALE } from '../arc.data';
+import { lockMarks } from '../gardenlen/lockMarks';
 import { CALL } from './goal.data';
 
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
@@ -18,8 +19,9 @@ export function sparkLock(broken: number, finale: boolean): number | null {
 /** 0 to 1: how far the story's progress is toward padlock `i` (the padlocks before it already counted). */
 export function lockShare(i: number, progress: number, round: number): number {
   const scale = 1 + LOCK_ROUND_SCALE * round;
-  const lo = i <= 0 ? 0 : (LOCK_THRESHOLDS[i - 1] ?? 0) * scale;
-  const hi = (LOCK_THRESHOLDS[i] ?? lo + 1) * scale;
+  const marks = lockMarks().thresholds;
+  const lo = i <= 0 ? 0 : (marks[i - 1] ?? 0) * scale;
+  const hi = (marks[i] ?? lo + 1) * scale;
   return clamp01((progress - lo) / Math.max(1e-6, hi - lo));
 }
 

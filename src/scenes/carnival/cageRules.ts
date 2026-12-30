@@ -1,7 +1,8 @@
 /** The cage's rules (pure, unit-tested): which padlock is earned, when it pops by itself, and the final cage as a target (its fill, leak and the aim's pull). */
 
 import { CAGE } from './carnival.data';
-import { LOCK_ROUND_SCALE, LOCK_THRESHOLDS } from './arc.data';
+import { LOCK_ROUND_SCALE } from './arc.data';
+import { lockMarks } from './gardenlen/lockMarks';
 
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 
@@ -12,7 +13,7 @@ const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 export function litLock(progress: number, round: number, cracked: number): number {
   if (cracked >= CAGE.milestoneLocks) return -1;
   const scale = 1 + LOCK_ROUND_SCALE * round;
-  const need = (LOCK_THRESHOLDS[cracked] ?? Infinity) * scale;
+  const need = (lockMarks().thresholds[cracked] ?? Infinity) * scale;
   return progress >= need ? cracked : -1;
 }
 
