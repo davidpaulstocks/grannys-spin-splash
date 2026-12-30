@@ -77,6 +77,10 @@ interface Bit {
   /** The lawn's height: a droplet that reaches it lands (and the owner is told). */
   floor: number;
   flutter: number;
+  /** A steady sideways sway (px a second at its peak) that leaves the fall alone. */
+  sway: number;
+  /** The most it shows (0 to 1, a whole bit by default). */
+  amax: number;
   on: boolean;
 }
 
@@ -120,6 +124,8 @@ export class Sparks {
       shape: DOT,
       floor: -1e9,
       flutter: 0,
+      sway: 0,
+      amax: 1,
       on: false,
     }));
     this._geo.setAttribute('position', new BufferAttribute(this._pos, 3));
@@ -202,6 +208,8 @@ export class Sparks {
         shape: DOT,
         floor: -1e9,
         flutter: 0,
+        sway: 0,
+        amax: 1,
       },
       b,
       { on: true },
@@ -229,6 +237,7 @@ export class Sparks {
       b.x += b.vx * dt;
       b.y += b.vy * dt;
       b.z += b.vz * dt;
+      if (b.sway > 0) b.x += Math.sin(b.age * 2.3 + i) * b.sway * dt;
       if (b.flutter > 0) {
         b.x += Math.sin(b.age * 9 + i) * b.flutter * dt;
         b.vy *= 1 - Math.min(1, dt * 2.2);
@@ -241,7 +250,7 @@ export class Sparks {
       }
       const k = b.age / b.life;
       const fade = k < 0.15 ? k / 0.15 : k > 0.6 ? (1 - k) / 0.4 : 1;
-      this._write(slot, b.x, b.y, b.z, b.s0 + (b.s1 - b.s0) * k, Math.max(0, fade), b.rgb, b.shape);
+      this._write(slot, b.x, b.y, b.z, b.s0 + (b.s1 - b.s0) * k, Math.max(0, fade) * b.amax, b.rgb, b.shape);
     }
     for (const a of ['position', 'aColor', 'aSize', 'aAlpha', 'aShape'])
       this._geo.getAttribute(a).needsUpdate = true;
