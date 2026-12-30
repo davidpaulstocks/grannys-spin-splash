@@ -212,7 +212,7 @@ export class R3dCarnivalHost {
       nowMs: now,
       held,
     };
-    this._where = [r._turn, muzzle.x, muzzle.y];
+    this._where = [r._turn, muzzle.x, muzzle.y, snap.pivot.y];
     this._pose = this._launcher.pose(snap, loosed, view);
     if (snap.pouch) this._loose.drawnFrom = this._pose.pouchOwn;
     this._layer.canvas.style.opacity = r._blink < 1 ? String(r._blink) : '';

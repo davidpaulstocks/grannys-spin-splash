@@ -29,6 +29,7 @@ import {
 } from './meterRules';
 import { METER } from './powermeter.data';
 import { ChargeRing } from '../superbomb/ChargeRing';
+import { marksLean } from '../hitfeel/throw/throwRules';
 import { superCharge } from '../superbomb/superState';
 import { HeatBridge } from '../meterheat/HeatBridge';
 import { meterHeatOn } from '../meterheat/heatRules';
@@ -151,7 +152,7 @@ export class PowerMeter {
     superCharge.feed(pulling && isReady(this._live._power), dt);
     this._share = meterFade(this._share, pulling, dt);
     this._shown = levelStep(this._shown, this._target, dt);
-    if (this._share <= 0) return this._hide();
+    if (this._share <= 0 || marksLean()) return this._hide();
     const ready = pulling && isReady(this._live._power);
     if (ready && this._readySince < 0) this._readySince = now;
     if (!ready) this._readySince = -1;
