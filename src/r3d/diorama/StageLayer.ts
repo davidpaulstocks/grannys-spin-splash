@@ -56,7 +56,7 @@ export class StageLayer {
       _art.grass,
       _art.props,
       stageLight(_place),
-      gradeFor(),
+      gradeFor(undefined, _place),
       _art.look ?? _art.props,
     );
     this._still = new Mesh(undefined, this._paint);

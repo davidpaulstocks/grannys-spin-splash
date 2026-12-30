@@ -1,7 +1,11 @@
-/** What the stage's shader and sky are told of the air's colour (pure over the switch, unit-tested): all of it is neutral with the air off. */
+/** What the stage's shader and sky are told of the air's colour (pure over the switch, unit-tested): all of it is neutral with the air off. A place with a row of its own (`placeLook.data.ts`) is graded by it; the Garden and the Funfair by `air.data.ts`. */
 
 import { GRADE, SKY_BANDS, airOn } from './air.data';
 import { skyTint as bandTint } from './airRules';
+import { trackLights } from './lookDrift';
+import { LOOKS } from './placeLook.data';
+import { gradeOfRow, ownsGrade, skyBandsOfRow, tintAt } from './placeLookRules';
+import { v1LookOn } from './lookSwitch';
 
 export interface StageGrade {
   /** x on, y saturation kept, z and w the luma the lights begin and end at. */
@@ -18,24 +22,35 @@ export const NO_GRADE: StageGrade = {
   far: [1, 1, 1],
 };
 
-/** The grade the stage takes up (the plain one with the air off). */
-export function gradeFor(on: boolean = airOn()): StageGrade {
-  return on
-    ? {
-        on: [1, GRADE.sat, GRADE.from, GRADE.to],
-        light: GRADE.light,
-        dark: GRADE.dark,
-        far: GRADE.far,
-      }
-    : NO_GRADE;
+/** The place whose grade was asked for last (the stage asks before it builds its sky). */
+let placeNow = '';
+
+/** The place the stage was last graded for ('' before any). */
+export const gradePlace = (): string => placeNow;
+
+const own = (): boolean => v1LookOn() && ownsGrade(placeNow);
+
+/** The grade the stage takes up (the plain one with the air off); `place` names the stage it is for. */
+export function gradeFor(on: boolean = airOn(), place?: string): StageGrade {
+  if (place !== undefined) placeNow = place;
+  if (!on) return NO_GRADE;
+  const row = own() ? LOOKS[placeNow] : undefined;
+  const g = row ? gradeOfRow(row) : GRADE;
+  const light = [...g.light];
+  trackLights(light);
+  return { on: [1, g.sat, g.from, g.to], light, dark: [...g.dark], far: [...g.far] };
 }
 
 /** Where the sky's strips break, top (0) to foot (1): one strip with the air off. */
 export function skyStops(on: boolean = airOn()): readonly number[] {
-  return on ? SKY_BANDS.map((b) => b.t) : [0, 1];
+  if (!on) return [0, 1];
+  const row = own() ? LOOKS[placeNow] : undefined;
+  return (row ? skyBandsOfRow(row) : SKY_BANDS).map((b) => b.t);
 }
 
 /** The tint of the sky at `t`: white with the air off. */
 export function skyTint(t: number, on: boolean = airOn()): readonly number[] {
-  return on ? bandTint(t) : [1, 1, 1];
+  if (!on) return [1, 1, 1];
+  const row = own() ? LOOKS[placeNow] : undefined;
+  return row ? tintAt(skyBandsOfRow(row), t) : bandTint(t);
 }
