@@ -100,7 +100,7 @@ export class DioramaHost {
     layer.onLost = () => this._leave('context lost');
     this._layer = layer;
     this._dress = new ActorDress(this._scene, layer, () => this._in._field);
-    this._covers = occludersFor(this._scene);
+    this._covers = occludersFor(this._scene, this._place);
     if (stock) this._cast = this._stand(layer, stock);
     if (lifeOn()) this._life = new Life(layer, undefined, this._place);
     this._glows(true);

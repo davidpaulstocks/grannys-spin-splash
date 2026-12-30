@@ -8,6 +8,9 @@
 export const STAGE_PLACES: readonly string[] = ['garden', 'kitchen'];
 
 /** Places whose stage is a still picture shown while it loads (only the Garden has painted stills). */
+/** The places with painted bushes and trees to hide behind (`Occluders`); a place without them has none, not the Garden's. */
+export const COVER_PLACES: readonly string[] = ['garden'];
+
 export const STILL_PLACES: readonly string[] = ['garden'];
 
 export const inStagePlaces = (placeId: string | undefined): boolean =>
